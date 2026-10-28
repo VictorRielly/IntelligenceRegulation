@@ -1,0 +1,94 @@
+# Proven Media (local demo)
+
+Proven Media is a media feed in which every item carries **proved content labels**. At creation,
+the item is classified once per category: **sexual / explicit**, **graphic violence** and **hate /
+harassment**. Each category has one fixed policy and one threshold. Every label, yes or no, is
+published with its proof and travels with the item in a **signed proof manifest**. The platform
+uses the proved labels to decide **who receives the item**: minors never receive an item unless it
+is proved "no" in all three categories. Long items are split into **chunks**, and each chunk is
+proved separately per category. The chunk size depends on the hardware profile. (D37, D38, D39,
+D41.)
+
+**What runs today: a demo stub.**
+- Each chunk gets a real zero-knowledge proof that the approved TinyLlama-1.1B integer model ran
+  on the hidden text (today's next-token CLI).
+- That proof is verified in a fresh process, published to a local content-addressed store,
+  anchored in a local hash-chained ledger and listed in an Ed25519-signed manifest (local dev key).
+- One stub run per chunk stands in for that chunk's three Shieldstral category proofs. **The
+  labels come from a placeholder and are not bound by the proof.** The UI says this everywhere.
+- Images are canonicalised to the 224-px canvas the classifier will see and stay "pending
+  verification", visible to their author only, until the image proof path exists. Video and
+  audio are deferred.
+
+Design: `DESIGN.md`. Ledger: `PROGRESS.md`.
+
+## Run it
+
+```bash
+# one-time setup (already done on the WSL box)
+/home/victor/.local/bin/uv venv --python /usr/bin/python3 /home/victor/IntelligenceRegulation/apps/proven-media/.venv
+/home/victor/.local/bin/uv pip install --python /home/victor/IntelligenceRegulation/apps/proven-media/.venv/bin/python \
+    -r /home/victor/IntelligenceRegulation/apps/proven-media/requirements.txt
+
+# start the server (detached, so it survives the terminal; logs in the private data root)
+setsid nohup /home/victor/IntelligenceRegulation/apps/proven-media/.venv/bin/python \
+    /home/victor/IntelligenceRegulation/apps/proven-media/serve.py --port 8765 \
+    >> /home/victor/zk60-owner-private/proven-media/server.log 2>&1 < /dev/null &
+
+# open http://localhost:8765/?as=victor            (from Windows too: WSL forwards localhost)
+#      http://localhost:8765/?as=victor&audience=minor   to start as a minor viewer
+
+# stop it (no signals needed; running proof jobs are detached and are not affected)
+touch /home/victor/zk60-owner-private/proven-media/STOP-SERVER
+```
+
+* **Hardware profile.** Chunk size, overlap and the maximum chunk count come from
+  `apps/proven-media/deploy.json`: laptop 40 / 8 / 4, workstation 168 / 16 / 8, server 424 / 32 /
+  16. Edit `active_profile`, or start with `PM_PROFILE=workstation` via `/usr/bin/env`, then
+  restart. The **Status** page shows the active profile and the effective values; the stub caps
+  the chunk size at 31 tokens.
+* **Quiet the box before a live showing.** Every proof waits for the project's resource guard
+  (`python3 /home/victor/IntelligenceRegulation/scripts/zk60_resource_guard.py status`). Each
+  chunk takes about 2.5 min of work, plus any wait for other lanes' jobs.
+* **Anchor batches.** `PM_BATCH_SECS=60` closes them every minute instead of every 10. The Ledger
+  page also has a "Close the batch now" button.
+* **Fake prover.** `PM_PROVER=fake`, with `PM_PRIVATE_DIR` / `PM_PUBLIC_DIR` pointing at scratch
+  directories, runs the UI with **no proof at all**, for design work. A red banner says so.
+* **Pausing the queue.** The coordinator runs `touch
+  /home/victor/IntelligenceRegulation/results/zk60_media_app_20261021/HOLD`; removing the file
+  resumes it.
+* **Tests** (no proof is run): `/home/victor/IntelligenceRegulation/apps/proven-media/.venv/bin/python -m unittest
+  discover -s /home/victor/IntelligenceRegulation/apps/proven-media/tests`.
+* **Third-party checks** from public data:
+  - `.venv/bin/python tools/verify_manifest.py <item>.manifest.json [--rehash] [--run-verifier]`
+    checks the signature, every entry's anchor and Merkle path, and optionally re-runs each
+    proof's verifier through the guard;
+  - `tools/verify_publication.py --post-id ID --category CAT --chunk N` checks one proof.
+
+Data lives outside the repository:
+- `~/zk60-owner-private/proven-media/` is private (0700): the database, the salts, the signing dev
+  key, the prompt files and the openings.
+- `~/zk60-artifacts/proven-media/` is public: the proofs, the bundle store and the local chain.
+
+Post text never appears on a command line: the prover reads it from a 0600 file.
+
+## Known limits
+
+* **Stub.** One TinyLlama-1.1B next-token proof per chunk stands in for the three Shieldstral
+  category proofs. The labels come from a placeholder keyword list and are not bound by the proof.
+* **Coverage.** Text only. Laptop profile: chunks of at most 31 tokens (the stub's cap of the
+  configured 40), overlap 8, at most 4 chunks (100 tokens) per post. Images are pending (author
+  only). Video and audio are deferred.
+* **Refusals.** Some texts cannot be represented by the stub's integer model. Their chunk has no
+  accepted proof, so every category counts as the most restrictive label (fail closed).
+* **Speed.** About 2.5 min of work per chunk plus waits for the shared machine, one proof job at
+  a time. Each chunk's receipt is 255 MB.
+* **Binding to the shown text.** The platform checks it with its private opening (D21). Viewers
+  can check the salted commitment, but that commitment is not yet bound inside the proof.
+* **Local stubs.** Publication and signing are local: no chain, network, wallet or real keys.
+* **Policies.** The category policies are short placeholders until the calibration lane's exact
+  texts land; each new text gets a new registered id.
+* **Privacy, audit and fidelity.** No privacy acceptance and no external audit. Soundness is
+  about 2^-95 per run, and the integer model's fidelity is below the D32 bar.
+* **Accounts.** None: authors are matched by handle, and "minor" is a viewer toggle, not an
+  age check.
