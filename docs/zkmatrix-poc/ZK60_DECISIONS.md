@@ -78,6 +78,8 @@ proposal is accepted by this performance direction. No speed result is claimed.
 | D49 | *(Removed from the public record on 2026-12-04: not a technical ruling.)* | — | — | — |
 | D50 | **Always a researcher on efficiency.** A researcher works on proving efficiency at all times. The standing hourly explorer (`research/zkp-efficiency/`, `scripts/zk60_explorer.py`) is that researcher, and its AGENDA now carries the DeepProve speed-gap question. The coordinator checks its health on every resume and restarts it per its own supervisor if it is down, never as a duplicate. Speed never trades away the decided privacy requirements | **standing direction (Victor)**; gap study `results/zk60_deepprove_gap_20261030/` commissioned | 2026-10-30 20:21 | Victor (console: "Make sure there is always a researcher digging into the efficiency side of things. Could our proofs use some of the techniques employed by DeepProve to catch that 100x speedup?") |
 | D51 | *(Removed from the public record on 2026-12-04: not a technical ruling.)* | — | — | — |
+| D52 | *(Removed from the public record on 2026-12-04: not a technical ruling.)* | — | — | — |
+| D53 | **Nothing is published until GPU proving and verification exist.** The open release, blog, ePrint, outreach and challenge all wait until proofs and verifications run on the GPU. A CPU-only release would undercut the project's credibility on efficiency. Coordinator's reading (not rulings): GPU receipts must be byte-identical to the CPU path, so the privacy statements carry over by evidence and only the named binaries change. The project's measured cost model predicts about 13–16× from moving the whole prover to the GPU at today's kernel efficiency (8B T512 on a 5090: 0.55 → about 7–9 positions/s); 50 needs kernels at 23–34 % of the 5090's bandwidth (today 12–19 % on the clock-capped laptop). Real measurements need the RTX 5090 Linux desktop (`ZK60_5090_LINUX_BRINGUP.md`, Victor's bring-up); kernel development and byte-identity checks run on the laptop 4070 through the guard's gpu class (VRAM cap 7,400 MiB, one GPU job at a time, never chained in one script) | **product direction (Victor)**; GPU lane resumed 2026-10-30 (`results/zk60_gpu_classifier_20261030/`) | 2026-10-30 20:52 | Victor (console: "Before we publish anything, we need a GPU version of the proofs and verifications … Having a cpu only version seems somewhat unprofessional considering the importance of efficiency here") |
 | D35 | **Next-token statement at calibration `pg_rot1_b4_T32_cal128`: which block-layer evidence carries from D33's calibration.** The calibration-SENSITIVE block controls were run at b4 inside the token captures and fire (NC-1: `sh_z` moved, fails exactly at slot 14; NC-2: the frozen-calibration fallback fails exactly at slots 2, 14, 15, 16, 18; NC-3: the cross-check; NC-4: a per-layer table swap), and the absorbed calibration word recomputed from the b4 export and the named embedding / head tables equals the statement header in 5 of 5 cases and 10 of 10 captures (gate round 10, PR4-9, tools v16). The remaining block control families — CT, GQ, P, M, X, C, CH, M9, the pin controls and G-10 — test the tools and the block shape, not the calibration constants; they were exercised at pg_rot1 on the same block shape and tools, and are recorded as carrying to b4. The token run's own integrity controls (TC-1..TC-12, J-1..J-3) fire on all ten token captures. In plain words: the parts of the privacy checks that depend on the calibration numbers were re-run at the new calibration; the parts that only test the machinery are not repeated | **statement-evidence note (security owner); not a privacy acceptance** — lapses if a carried family is found to read a calibration constant, or the block shape or the tools differ between the D33 runs and the b4 captures | 2026-10-20 04:34 | Claude (coordinating session as security owner), on privacy review round 4 PR4-9 ("can carry, if the owner records it") and gate round 10 (`results/zk60_gate_tinyllama_20261017/round9/PRIVACY_STATEMENT_NEXT_TOKEN_T32_DRAFT.ADDENDUM-20261020.md`) |
 | — | RTX 5090 install (an action, not a ruling; the 600 W bound was ruled on 2026-09-04) | **go**; date, machine and host RAM still to be named | 2026-09-19 | Victor (Telegram 11:50) |
 
@@ -1722,4 +1724,24 @@ Write-up: `results/zk60_gate_tinyllama_20261017/round24/R24_SUMMARY.md`.)
   - the batch path's one-post corollary for several runs in one process (J ≤ 22), and R18-1 closed.
 
 Not a privacy acceptance.
+
+**DeepProve speed-gap study (D50, 2026-10-30, recorded 21:10 UTC):** `results/zk60_deepprove_gap_20261030/GAP_ANALYSIS.md`.
+Competitors' figures are the authors' claims; ours are measured, n = 1.
+- **Per multiply-add, DeepProve on CPU is behind us.** Its Gemma-3-1B run (24-core EPYC, nothing hidden) does about
+  3.3–4.6e8 MAC/s; our hidden Shieldstral-3B T128 does 8.6e8 on 8 laptop threads.
+- The "100×" is DeepProve's distributed figure (1,855 tokens/min, node count unpublished).
+- The real leaders run on datacenter GPUs: zkLLM's 40× is explained by A100 bandwidth × our measured CPU→GPU gain;
+  Attestable's claim leaves about ×20 after hardware.
+- **Hiding the content costs about 12 % of block time** (measured, TinyLlama T128); its real price is design work.
+- **DeepProve is far ahead on proof size** (30–37× smaller) **and verification** (16× faster).
+- **Ranked levers:**
+  1. The whole prover on the GPU (×10–100; GPU lane, D53).
+  2. Zero-knowledge LogUp-GKR in place of the committed helper columns (about ×1.4–1.6 on GPU, receipts −40–50 %;
+     needs a ZK-GKR design, a simulator, review and a ruling).
+  3. Wider limbs (×1.05–1.3).
+  4. Deriving linear-only values (×1.05–1.12).
+
+  Items 2–4 lower the kernel efficiency 50 tokens/s needs from about 34 % to 17–23 % of the 5090's bandwidth.
+- Explorer handoff: `research/zkp-efficiency/handoffs/20261030-deepprove-gap.md` (the LogUp-GKR prototype, with its kill
+  rule). Not measured: DeepProve's paper body (403), Attestable's privacy model.
 
