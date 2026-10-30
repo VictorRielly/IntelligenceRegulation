@@ -77,6 +77,7 @@ chain, network, wallet or real key.
 
    The item is never re-proved. Existing D45 reservation and retry rules remain:
    a retry is eligible only if no proof ever started and the reserved context matches.
+
 6. **Viewer audience.** A pill in the top bar ("Viewing as Adult / Minor") and the "Your audience"
    panel select the profile:
    - **Adult** receives every labelled item and may additionally hide any category.
