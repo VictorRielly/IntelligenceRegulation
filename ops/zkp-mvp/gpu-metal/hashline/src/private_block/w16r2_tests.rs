@@ -364,6 +364,82 @@ fn w16r2_rung_cpu_and_metal_digests_equal_the_golden() {
     assert!(ran > 0.0, "no sumcheck round ran on the device");
 }
 
+/// **[OPT-NEXT-2b] `HL_METAL_OPEN_FAST=1` (alone and combined with `HL_METAL_FUSED_RS=1`)
+/// preserves the exact W16R2 rung golden digest `96e4f0b6`** and raises `OPEN_FAST_CALLS`
+/// and `HOST_TILED_GATHER_CALLS` (exact count 2: A and H openings). Toggles `HL_GPU` and
+/// process-wide test switches, so it is ignored and run alone by name on a Mac.
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[test]
+#[ignore = "OPT-NEXT-2b: toggles HL_GPU and open_fast/fused_rs in-process; run alone by name on a Mac"]
+fn open_fast_w16r2_rung_golden() {
+    struct Guard(Option<bool>, Option<bool>, Option<String>);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            crate::gpu::set_open_fast_for_test(self.0);
+            crate::gpu::set_fused_rs_for_test(self.1);
+            match &self.2 {
+                Some(v) => std::env::set_var("HL_GPU", v),
+                None => std::env::remove_var("HL_GPU"),
+            }
+        }
+    }
+    let _guard = Guard(
+        crate::gpu::set_open_fast_for_test(Some(false)),
+        crate::gpu::set_fused_rs_for_test(Some(false)),
+        std::env::var("HL_GPU").ok(),
+    );
+
+    let (sh, blk, w) = rung_case(shape::W16R2_RUNG_H24);
+    std::env::set_var("HL_GPU", "1");
+
+    // 1. Baseline Metal (of0, frs0): golden digest and zero fast-path calls.
+    let of0 = crate::gpu::open_fast_calls_for_test();
+    let hg0 = crate::gpu::host_tiled_gather_calls_for_test();
+    let frs0 = crate::gpu::fused_rs_calls_for_test();
+    let base = seeded_digest(&sh, &blk, copy(&w));
+    assert!(base.starts_with(W16R2_RUNG_GOLDEN), "W16R2 rung baseline digest moved: {base}");
+    assert_eq!(crate::gpu::open_fast_calls_for_test() - of0, 0, "of0 executed open_zk_fast");
+    assert_eq!(crate::gpu::host_tiled_gather_calls_for_test() - hg0, 0, "of0 executed host tiled gather");
+    assert_eq!(crate::gpu::fused_rs_calls_for_test() - frs0, 0, "frs0 executed fused_rs");
+
+    // 2. HL_METAL_OPEN_FAST=1 (of1, frs0): exact golden digest + A/H open_zk_fast & host gather.
+    crate::gpu::set_open_fast_for_test(Some(true));
+    let of1 = crate::gpu::open_fast_calls_for_test();
+    let hg1 = crate::gpu::host_tiled_gather_calls_for_test();
+    let frs1 = crate::gpu::fused_rs_calls_for_test();
+    let fast = seeded_digest(&sh, &blk, copy(&w));
+    let of_d1 = crate::gpu::open_fast_calls_for_test() - of1;
+    let hg_d1 = crate::gpu::host_tiled_gather_calls_for_test() - hg1;
+    let frs_d1 = crate::gpu::fused_rs_calls_for_test() - frs1;
+    assert_eq!(fast, base, "W16R2 rung digest with open_fast=1 differs from baseline");
+    assert!(fast.starts_with(W16R2_RUNG_GOLDEN), "W16R2 rung open_fast=1 digest is not golden: {fast}");
+    assert_eq!(of_d1, 2, "W16R2 rung (of1+frs0): expected 2 open_zk_fast calls (A, H), got {of_d1}");
+    assert_eq!(hg_d1, 2, "W16R2 rung (of1+frs0): expected 2 host tiled gather calls (A, H), got {hg_d1}");
+    assert_eq!(frs_d1, 0, "W16R2 rung (of1+frs0): frs0 unexpectedly executed fused_rs");
+
+    // 3. HL_METAL_FUSED_RS=1 + HL_METAL_OPEN_FAST=1 (of1, frs1): exact golden digest + all counters raised.
+    crate::gpu::set_fused_rs_for_test(Some(true));
+    let of2 = crate::gpu::open_fast_calls_for_test();
+    let hg2 = crate::gpu::host_tiled_gather_calls_for_test();
+    let frs2 = crate::gpu::fused_rs_calls_for_test();
+    let both = seeded_digest(&sh, &blk, w);
+    let of_d2 = crate::gpu::open_fast_calls_for_test() - of2;
+    let hg_d2 = crate::gpu::host_tiled_gather_calls_for_test() - hg2;
+    let frs_d2 = crate::gpu::fused_rs_calls_for_test() - frs2;
+    assert_eq!(both, base, "W16R2 rung digest with fused_rs=1 + open_fast=1 differs from baseline");
+    assert!(both.starts_with(W16R2_RUNG_GOLDEN), "W16R2 rung fused_rs=1 + open_fast=1 digest is not golden: {both}");
+    assert_eq!(of_d2, 2, "W16R2 rung (of1+frs1): expected 2 open_zk_fast calls (A, H), got {of_d2}");
+    assert_eq!(hg_d2, 2, "W16R2 rung (of1+frs1): expected 2 host tiled gather calls (A, H), got {hg_d2}");
+    assert_eq!(frs_d2, 2, "W16R2 rung (of1+frs1): expected 2 fused_rs calls (A, H), got {frs_d2}");
+    eprintln!(
+        "OPT-NEXT-2b W16R2-RUNG {}: base={} of1={} (open_fast={of_d1}, host_gather={hg_d1}) frs1+of1={} (open_fast={of_d2}, host_gather={hg_d2}, fused_rs={frs_d2})",
+        sh.name,
+        &base[..8],
+        &fast[..8],
+        &both[..8]
+    );
+}
+
 /// **[A11] the pool a proof runs in changes no byte (CPU).** The seeded W16R2
 /// rung proof as a fork worker's own pool runs it (`run_fork.rs`,
 /// `HL_D55_FORK_POOL`): inside a rayon pool of one thread, of two and of three,

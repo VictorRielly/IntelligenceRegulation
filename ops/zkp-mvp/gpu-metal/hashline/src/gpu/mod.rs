@@ -118,6 +118,14 @@ pub fn metal_sc_chain_fast_batches_for_test() -> u64 {
 pub fn metal_sc_chain_fast_fallbacks_for_test() -> u64 {
     0
 }
+// [OPT-NEXT-2b] fast `open_zk_fast` + row-outer tiled host gather (`HL_METAL_OPEN_FAST=1`, default off)
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub use metal::{
+    gather_columns_host_tiled, host_tiled_gather_calls_for_test, open_fast_calls_for_test,
+    open_fast_for_test, open_fast_on, set_open_fast_for_test,
+};
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub(crate) use metal::record_open_fast_call;
 
 /// [A4] Without the Metal backend no witness product runs on a device: `Ok(None)`
 /// sends every caller to its CPU path.
@@ -142,6 +150,36 @@ pub fn fused_rs_for_test() -> bool {
 /// [OPT-NEXT-1] Without the Metal backend zero fused RS calls occur.
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
 pub fn fused_rs_calls_for_test() -> u64 {
+    0
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` path is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_on() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` test switch is a constant-false stub.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn set_open_fast_for_test(_on: Option<bool>) -> Option<bool> {
+    None
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` path is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_for_test() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend zero `open_zk_fast` fast-path calls occur.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_calls_for_test() -> u64 {
+    0
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend zero row-outer tiled host gather calls occur.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn host_tiled_gather_calls_for_test() -> u64 {
     0
 }
 
