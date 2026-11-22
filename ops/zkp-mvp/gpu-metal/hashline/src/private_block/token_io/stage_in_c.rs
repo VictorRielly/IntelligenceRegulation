@@ -382,13 +382,13 @@ pub(crate) fn prove(
     let [ac, mut hc, ic, oc] = acc.claims;
     hc.push(lay.logup_sum_claim());
     protocol::check_opening(&ac, lay.log_n, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, A_GROUPS, tr)?;
-    let a_open = pcs::open_zk(&a, &ac, tr);
+    let a_open = pcs::open_zk_fast(&a, &ac, tr);
     drop(a);
     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
-    let h_open = pcs::open_zk(&h, &hc, tr);
+    let h_open = pcs::open_zk_fast(&h, &hc, tr);
     drop(h);
     check_token_endpoint_opening(&ic, ep_data_rows, cp.tier.ep_n(), tr)?;
-    let ep_open = pcs::open_zk(&ep, &ic, tr);
+    let ep_open = pcs::open_zk_fast(&ep, &ic, tr);
     let decommitment = Decommitment { data: ep.data.clone(), pads: ep.pads.clone(), salts: ep.salts.clone() };
     drop(ep);
     Ok(InCProved { seg: StageSegment { b_root: Some(b_owner.root()), a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] }, pending_b: oc, b_owner, decommitment })

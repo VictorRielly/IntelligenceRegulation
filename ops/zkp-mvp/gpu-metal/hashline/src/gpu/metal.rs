@@ -348,6 +348,9 @@ static BYTES_ENCODED: AtomicU64 = AtomicU64::new(0);
 static FUSED_RS_CALLS: AtomicU64 = AtomicU64::new(0);
 static SPARSE_FOLD_CALLS: AtomicU64 = AtomicU64::new(0);
 static SPARSE_FOLD_FALLBACKS: AtomicU64 = AtomicU64::new(0);
+static SPARSE_FOLD_ERR_LOGGED: AtomicBool = AtomicBool::new(false);
+static OPEN_FAST_CALLS: AtomicU64 = AtomicU64::new(0);
+static HOST_TILED_GATHER_CALLS: AtomicU64 = AtomicU64::new(0);
 
 /// [OPT-NEXT-1] Total commitments that executed the fused DIF-INTT -> DIT-FWD path (anti-vacuity counter for tests).
 pub fn fused_rs_calls_for_test() -> u64 {
@@ -362,6 +365,21 @@ pub fn sparse_fold_calls_for_test() -> u64 {
 /// [Opt 1] Total opening folds that declined/errored on the sparse GPU path and fell back to host.
 pub fn sparse_fold_fallbacks_for_test() -> u64 {
     SPARSE_FOLD_FALLBACKS.load(Ordering::Relaxed)
+}
+
+/// [OPT-NEXT-2b] Record one `open_zk_fast` fast-path execution (called by `crate::pcs::open_zk_fast`).
+pub(crate) fn record_open_fast_call() {
+    OPEN_FAST_CALLS.fetch_add(1, Ordering::Relaxed);
+}
+
+/// [OPT-NEXT-2b] Total openings that executed the `open_zk_fast` fast path (anti-vacuity counter for tests).
+pub fn open_fast_calls_for_test() -> u64 {
+    OPEN_FAST_CALLS.load(Ordering::Relaxed)
+}
+
+/// [OPT-NEXT-2b] Total calls that executed `gather_columns_host_tiled` (anti-vacuity counter for tests).
+pub fn host_tiled_gather_calls_for_test() -> u64 {
+    HOST_TILED_GATHER_CALLS.load(Ordering::Relaxed)
 }
 
 /// (commitments made on the device, their summed wall seconds, encoded bytes)
@@ -489,6 +507,44 @@ pub fn set_fused_rs_for_test(on: Option<bool>) -> Option<bool> {
 /// [OPT-NEXT-1] whether the fused DIF-INTT -> DIT-FWD RS encoder is currently active.
 pub fn fused_rs_for_test() -> bool {
     fused_rs_on()
+}
+
+/// [OPT-NEXT-2b] tests: 0 lets `HL_METAL_OPEN_FAST=1` decide (default off), 1 forces off, 2 forces on.
+static OPEN_FAST_TEST: AtomicUsize = AtomicUsize::new(0);
+
+/// **[OPT-NEXT-2b] `HL_METAL_OPEN_FAST=1`** (default off): fast `open_zk_fast` path
+/// (sparse `ZPart` row-weight accumulation without dead `cw` column-weight table allocation,
+/// plus row-outer tiled host gather instead of `k_gather_cols` Metal CB).
+/// Produces bit-identical `OpeningZk` bytes and `Transcript` state to `zkp_core::pcs::open_zk`.
+pub fn open_fast_on() -> bool {
+    match OPEN_FAST_TEST.load(Ordering::Relaxed) {
+        1 => false,
+        2 => true,
+        _ => {
+            static ENV: OnceLock<bool> = OnceLock::new();
+            *ENV.get_or_init(|| std::env::var("HL_METAL_OPEN_FAST").map(|v| v == "1").unwrap_or(false))
+        }
+    }
+}
+
+/// [OPT-NEXT-2b] in-process test override for `HL_METAL_OPEN_FAST` (`Some(true)` forces on,
+/// `Some(false)` forces off, `None` restores the environment setting); returns the previous override.
+pub fn set_open_fast_for_test(on: Option<bool>) -> Option<bool> {
+    let v = match on {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    };
+    match OPEN_FAST_TEST.swap(v, Ordering::Relaxed) {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
+/// [OPT-NEXT-2b] whether the fast `open_zk_fast` path is currently active.
+pub fn open_fast_for_test() -> bool {
+    open_fast_on()
 }
 
 /// **[A27] `HL_A27_NTT4`** (default on; `0`: one radix-2 stage per pass, as before): the
@@ -1751,6 +1807,28 @@ impl MetalCommit {
         }
         Ok(out)
     }
+
+    /// [OPT-NEXT-2b] Row-outer tiled host gather of the encoded columns at `idx`
+    /// (each `rows` entries), in the order of `idx`. Eliminates the `k_gather_cols`
+    /// Metal command-buffer round-trip while keeping each row's working set within
+    /// L1 DTLB (~16 VM pages at `nn = 32768`).
+    pub fn columns_host_tiled(&self, idx: &[usize]) -> Result<Vec<Vec<Fp>>, String> {
+        if let Some(&j) = idx.iter().find(|&&j| j >= self.nn) {
+            return Err(format!("metal columns: index {j} >= {}", self.nn));
+        }
+        let t = std::time::Instant::now();
+        let enc = as_u64s(&self.enc, self.rows * self.nn);
+        let out = gather_columns_host_tiled(enc, self.rows, self.nn, idx);
+        if std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false) {
+            eprintln!(
+                "[ZK60-METAL] store columns (host tiled): {} x {} rows in {:.4} s",
+                idx.len(),
+                self.rows,
+                t.elapsed().as_secs_f64()
+            );
+        }
+        Ok(out)
+    }
 }
 
 #[repr(C)]
@@ -1850,6 +1928,129 @@ fn gather_columns_device(enc: &Buffer, rows: usize, nn: usize, idx: &[usize]) ->
         let o = as_u64s(&ob, idx.len() * rows);
         Ok(o.chunks_exact(rows).map(|col| col.iter().map(|&v| Fp(v)).collect()).collect())
     })
+}
+
+/// [OPT-NEXT-2b] One row strip (`r0..r1`) of [`gather_columns_host_tiled`]: reads `enc`
+/// row-outer in ascending column order into a compact strip-local tile (keeping the L1
+/// DTLB footprint to a single encoded row plus the contiguous tile), then scatters each
+/// column sequentially into `strip_cols[slot]`.
+#[inline]
+#[allow(clippy::too_many_arguments)]
+fn gather_strip_host_tiled(
+    enc: &[u64],
+    nn: usize,
+    order: &[(u32, u32)],
+    stride: usize,
+    r0: usize,
+    r1: usize,
+    tile: &mut Vec<Fp>,
+    strip_cols: &mut [&mut [Fp]],
+) {
+    const PF_ROWS: usize = 2;
+    let q = order.len();
+    let tile_len = r1 - r0;
+    let pad = stride - q;
+    tile.clear();
+    for i in r0..r1 {
+        let row = &enc[i * nn..(i + 1) * nn];
+        if i + PF_ROWS < r1 {
+            let pf_row = &enc[(i + PF_ROWS) * nn..(i + PF_ROWS + 1) * nn];
+            for &(col, _) in order {
+                let c = col as usize;
+                a8_prefetch(&pf_row[c]);
+                tile.push(Fp(row[c]));
+            }
+        } else {
+            for &(col, _) in order {
+                tile.push(Fp(row[col as usize]));
+            }
+        }
+        for _ in 0..pad {
+            tile.push(Fp::ZERO);
+        }
+    }
+    debug_assert_eq!(tile.len(), tile_len * stride);
+    for (k, &(_, slot)) in order.iter().enumerate() {
+        let dst = &mut strip_cols[slot as usize];
+        debug_assert_eq!(dst.len(), tile_len);
+        for (local, out_val) in dst.iter_mut().enumerate() {
+            *out_val = tile[local * stride + k];
+        }
+    }
+}
+
+/// [OPT-NEXT-2b] Row-outer tiled host gather over canonical Goldilocks words in `enc`
+/// (`rows x nn`, row-major): returns `idx.len()` columns of length `rows` in caller order,
+/// handling duplicate indices identically to [`gather_columns_device`].
+///
+/// Sorting `(col_idx, out_slot)` by `col_idx` and walking `TILE_R = 64`-row strips row-outer
+/// keeps each row within ~16 VM pages (at `nn = 32768`) in the L1 DTLB while scattering through
+/// a strip-local contiguous tile to avoid destination TLB thrashing across ~280 output vectors.
+/// Small matrices (`rows < 128`, e.g. boundary commitments) run single-threaded to avoid rayon overhead.
+pub fn gather_columns_host_tiled(enc: &[u64], rows: usize, nn: usize, idx: &[usize]) -> Vec<Vec<Fp>> {
+    HOST_TILED_GATHER_CALLS.fetch_add(1, Ordering::Relaxed);
+    if idx.is_empty() {
+        return Vec::new();
+    }
+    if rows == 0 {
+        return vec![Vec::new(); idx.len()];
+    }
+    let total = rows.checked_mul(nn).expect("gather_columns_host_tiled: rows * nn overflow");
+    assert!(
+        enc.len() >= total,
+        "gather_columns_host_tiled: enc length {} < rows * nn ({rows} * {nn})",
+        enc.len()
+    );
+    if let Some(&bad) = idx.iter().find(|&&j| j >= nn) {
+        panic!("gather_columns_host_tiled: index {bad} >= {nn}");
+    }
+    assert!(nn <= u32::MAX as usize, "gather_columns_host_tiled: nn {nn} exceeds u32::MAX");
+    assert!(
+        idx.len() <= u32::MAX as usize,
+        "gather_columns_host_tiled: idx len {} exceeds u32::MAX",
+        idx.len()
+    );
+
+    const TILE_R: usize = 64;
+    const PAR_MIN_ROWS: usize = 128;
+
+    let q = idx.len();
+    // Avoid power-of-two L1D cache-set aliasing during the tile transpose (e.g. q = 256).
+    let stride = if q & 15 == 0 { q + 1 } else { q };
+    let mut order: Vec<(u32, u32)> = idx
+        .iter()
+        .enumerate()
+        .map(|(slot, &col)| (col as u32, slot as u32))
+        .collect();
+    order.sort_unstable_by_key(|&(col, _)| col);
+
+    let mut out: Vec<Vec<Fp>> = (0..q).map(|_| vec![Fp::ZERO; rows]).collect();
+    let n_strips = rows.div_ceil(TILE_R);
+    let mut strips: Vec<Vec<&mut [Fp]>> = (0..n_strips).map(|_| Vec::with_capacity(q)).collect();
+    for col_vec in out.iter_mut() {
+        for (s, chunk) in col_vec.chunks_mut(TILE_R).enumerate() {
+            strips[s].push(chunk);
+        }
+    }
+
+    if rows < PAR_MIN_ROWS {
+        let mut tile: Vec<Fp> = Vec::with_capacity(rows.min(TILE_R) * stride);
+        for (si, mut strip_cols) in strips.into_iter().enumerate() {
+            let r0 = si * TILE_R;
+            let r1 = (r0 + TILE_R).min(rows);
+            gather_strip_host_tiled(enc, nn, &order, stride, r0, r1, &mut tile, &mut strip_cols);
+        }
+    } else {
+        strips.into_par_iter().enumerate().for_each_init(
+            || Vec::with_capacity(TILE_R * stride),
+            |tile, (si, mut strip_cols)| {
+                let r0 = si * TILE_R;
+                let r1 = (r0 + TILE_R).min(rows);
+                gather_strip_host_tiled(enc, nn, &order, stride, r0, r1, tile, &mut strip_cols);
+            },
+        );
+    }
+    out
 }
 
 /// [A7] tests: 0 lets `HL_METAL_DEVICE_FOLD=1` decide (read at each fold, as

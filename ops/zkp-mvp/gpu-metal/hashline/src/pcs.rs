@@ -141,6 +141,246 @@ pub fn commit_zk_owned_tagged(params: &PcsParams, data: Vec<Fp>, ntt: &NttTables
     zkp_core::pcs::commit_zk_owned_with_tag(&backend(), params, data, ntt, zk, rng, tag)
 }
 
+/// [OPT-NEXT-2b] Fast hiding opening behind `HL_METAL_OPEN_FAST=1` (default OFF).
+///
+/// When `HL_METAL_OPEN_FAST` is off (the default) or the store is not a Metal
+/// device store (`Store::Device(MetalCommit)`), this delegates straight to
+/// `zkp_core::pcs::open_zk` with zero behavioral change.
+///
+/// When enabled on a Metal commitment, it computes the exact same `OpeningZk`
+/// bytes and `Transcript` state as `zkp_core::pcs::open_zk` while:
+/// 1. Grouping `claims` by column-weight `ZKey` without computing or allocating
+///    the verifier-only `2^log_cols` column-weight tables `cw`.
+/// 2. Accumulating sparse `ZPart` row weights (`1..=128` rows per part) directly
+///    into each group's `rho` without per-part dense `rows`-length allocations.
+/// 3. Gathering opened encoded columns on the host in row-outer `TILE_R = 64`
+///    strips (`MetalCommit::columns_host_tiled`) instead of submitting a
+///    `k_gather_cols` Metal command buffer.
+///
+/// Note: callers that read `zkp_core::pcs::last_mask_sites()` (e.g. `zk.rs`)
+/// keep calling `pcs::open_zk`; `open_zk_fast` still enforces the identical
+/// `zkp_core::pcs::assert_mask_sites` invariants.
+pub fn open_zk_fast(cmz: &CommittedZk, claims: &[ZClaim], tr: &mut Transcript) -> OpeningZk {
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    {
+        if crate::gpu::open_fast_on() {
+            if let zkp_core::pcs::Store::Device(dc) = &cmz.cm.store {
+                return open_zk_fast_metal(cmz, dc, claims, tr);
+            }
+        }
+    }
+    zkp_core::pcs::open_zk(cmz, claims, tr)
+}
+
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ZKeyRef<'a> {
+    tail: &'a [crate::field::Fp2],
+    c0: usize,
+    len: usize,
+}
+
+/// Borrowed column-weight key + exact shape/bounds assertions matching
+/// `zkp_core::pcs::zpart_weights`.
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+fn zpart_key_and_check(p: &ZPart, rows: usize, log_cols: u32) -> ZKeyRef<'_> {
+    let n = 1usize << log_cols;
+    let ls = p.slice.log_size;
+    if p.point.is_empty() {
+        if ls >= log_cols {
+            assert!(p.slice.offset % n == 0);
+            let r0 = p.slice.offset / n;
+            let n_rows = 1usize.checked_shl(ls - log_cols).expect("zk claim: slice row count overflow");
+            assert!(
+                r0.checked_add(n_rows).is_some_and(|end| end <= rows),
+                "zk claim: slice rows {r0}..+{n_rows} out of bounds for {rows} rows"
+            );
+            ZKeyRef { tail: &[], c0: 0, len: n }
+        } else {
+            let r0 = p.slice.offset / n;
+            let c0 = p.slice.offset % n;
+            assert!(c0 + (1usize << ls) <= n);
+            assert!(r0 < rows, "zk claim: slice row {r0} out of bounds for {rows} rows");
+            ZKeyRef { tail: &[], c0, len: 1usize << ls }
+        }
+    } else {
+        assert_eq!(p.point.len() as u32, ls, "zk claim: point arity != slice size");
+        if ls >= log_cols {
+            assert!(p.slice.offset % n == 0);
+            let lr = (ls - log_cols) as usize;
+            let r0 = p.slice.offset / n;
+            let n_rows = 1usize.checked_shl(ls - log_cols).expect("zk claim: slice row count overflow");
+            assert!(
+                r0.checked_add(n_rows).is_some_and(|end| end <= rows),
+                "zk claim: slice rows {r0}..+{n_rows} out of bounds for {rows} rows"
+            );
+            ZKeyRef { tail: &p.point[lr..], c0: 0, len: n }
+        } else {
+            let r0 = p.slice.offset / n;
+            let c0 = p.slice.offset % n;
+            assert!(c0 + (1usize << ls) <= n);
+            assert!(r0 < rows, "zk claim: slice row {r0} out of bounds for {rows} rows");
+            ZKeyRef { tail: &p.point[..], c0, len: 1usize << ls }
+        }
+    }
+}
+
+/// Accumulate `lam * rw(p)` directly into `rho` over only the rows `p` touches.
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+fn add_zpart_to_rho(p: &ZPart, lam: crate::field::Fp2, log_cols: u32, rho: &mut [crate::field::Fp2]) {
+    let scale = lam.mul(p.coef);
+    if scale.is_zero() {
+        return;
+    }
+    let n = 1usize << log_cols;
+    let ls = p.slice.log_size;
+    let r0 = p.slice.offset / n;
+    if ls < log_cols {
+        rho[r0] = rho[r0].add(scale);
+    } else if p.point.is_empty() {
+        let n_rows = 1usize << (ls - log_cols);
+        for slot in &mut rho[r0..r0 + n_rows] {
+            *slot = slot.add(scale);
+        }
+    } else {
+        let lr = (ls - log_cols) as usize;
+        if lr == 0 {
+            rho[r0] = rho[r0].add(scale);
+        } else {
+            let eq_r = zkp_core::mle::eq_table_msb(&p.point[..lr]);
+            for (slot, &e) in rho[r0..r0 + eq_r.len()].iter_mut().zip(eq_r.iter()) {
+                if !e.is_zero() {
+                    *slot = slot.add(scale.mul(e));
+                }
+            }
+        }
+    }
+}
+
+/// Fallback host pad fold when `MetalCommit::fold_rows_with_pads` declines
+/// (e.g. `HL_METAL_DEVICE_FOLD=1` or `A8Form::M11`).
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+fn fold_pads_host(pads: &[Fp], rows: usize, q: usize, rhos: &[Vec<crate::field::Fp2>]) -> Vec<Vec<crate::field::Fp2>> {
+    use crate::field::Fp2;
+    use rayon::prelude::*;
+    assert_eq!(pads.len(), rows * q);
+    rhos.par_iter()
+        .map(|rho| {
+            let mut out = vec![Fp2::ZERO; q];
+            if q == 0 {
+                return out;
+            }
+            for (i, &r) in rho.iter().enumerate().take(rows) {
+                if r.is_zero() {
+                    continue;
+                }
+                let row = &pads[i * q..(i + 1) * q];
+                for (o, &v) in out.iter_mut().zip(row.iter()) {
+                    if !v.is_zero() {
+                        *o = o.add(r.mul_base(v));
+                    }
+                }
+            }
+            out
+        })
+        .collect()
+}
+
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+fn open_zk_fast_metal(
+    cmz: &CommittedZk,
+    dc: &crate::gpu::MetalCommit,
+    claims: &[ZClaim],
+    tr: &mut Transcript,
+) -> OpeningZk {
+    use crate::field::Fp2;
+    use crate::merkle::Digest;
+
+    crate::gpu::record_open_fast_call();
+
+    let cm = &cmz.cm;
+    let rows = cm.rows;
+    let log_cols = cm.params.log_cols;
+    let n = cm.params.cols();
+    let q = cmz.zk.q_pad;
+
+    let mut keys: Vec<ZKeyRef<'_>> = Vec::new();
+    let mut groups: Vec<Vec<&ZClaim>> = Vec::new();
+    for c in claims {
+        assert!(!c.parts.is_empty());
+        let key = zpart_key_and_check(&c.parts[0], rows, log_cols);
+        for p in &c.parts[1..] {
+            let key2 = zpart_key_and_check(p, rows, log_cols);
+            assert!(key2 == key, "zk claim: parts with different column weights");
+        }
+        if let Some(gi) = keys.iter().position(|k| *k == key) {
+            groups[gi].push(c);
+        } else {
+            keys.push(key);
+            groups.push(vec![c]);
+        }
+    }
+
+    let mut rhos: Vec<Vec<Fp2>> = Vec::with_capacity(groups.len() + 1);
+    for members in &groups {
+        let lambdas = tr.challenge_fp2_vec(members.len());
+        let mut rho = vec![Fp2::ZERO; rows];
+        for (c, &lam) in members.iter().zip(lambdas.iter()) {
+            if lam.is_zero() {
+                continue;
+            }
+            for p in &c.parts {
+                add_zpart_to_rho(p, lam, log_cols, &mut rho);
+            }
+        }
+        rhos.push(rho);
+    }
+    let prox_rho = tr.challenge_fp2_vec(rows);
+    rhos.push(prox_rho);
+
+    let _sites = zkp_core::pcs::assert_mask_sites(cmz, &rhos);
+
+    let mut vecs = match dc.fold_rows_with_pads(&rhos, &cmz.pads, q) {
+        Some(r) => {
+            let v = r.expect("pcs: external store row-combination (with pads)");
+            assert!(
+                v.len() == rhos.len() && v.iter().all(|x| x.len() == n + q),
+                "pcs: external store returned vectors of the wrong shape"
+            );
+            v
+        }
+        None => {
+            let msg = dc.fold_rows(&rhos).expect("pcs: external store row-combination");
+            let padf = fold_pads_host(&cmz.pads, rows, q, &rhos);
+            msg.into_iter()
+                .zip(padf.into_iter())
+                .map(|(mut m, p)| {
+                    m.extend(p);
+                    m
+                })
+                .collect()
+        }
+    };
+
+    let prox_vec = vecs.pop().unwrap();
+    for v in &vecs {
+        tr.absorb_fp2(b"pcs-vec", v);
+    }
+    tr.absorb_fp2(b"pcs-prox", &prox_vec);
+    let idx = tr.challenge_indices(cm.params.num_col_checks, cm.params.enc_cols());
+
+    let cols = dc
+        .columns_host_tiled(&idx)
+        .expect("pcs: external store column gather (host tiled)");
+    let columns: Vec<(usize, Vec<Fp>, [u8; 32], Vec<Digest>)> = idx
+        .iter()
+        .zip(cols.into_iter())
+        .map(|(&j, col)| (j, col, cmz.salts[j], cm.tree.path(j)))
+        .collect();
+
+    OpeningZk { group_vecs: vecs, prox_vec, columns }
+}
+
 /// [UPERF3-ZA] Commit a DEVICE-resident data buffer in ZK mode (the H
 /// commitment on the GPU path: the helper columns were computed on the
 /// device; `host_data` holds the host-known rows — the masks, the table

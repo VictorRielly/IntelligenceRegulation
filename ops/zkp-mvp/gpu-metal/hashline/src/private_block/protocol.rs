@@ -2159,11 +2159,11 @@ pub(crate) fn prove_inner_at(sh: &Shape, blk: &BlockPublic, wit: Witness, expect
     let core = prove_core(sh, &lay, blk, wit, [ein.data.as_slice(), eout.data.as_slice()], &ntt, &mut rng, &mut tr, &mut ph, &mut phases, &mut tick)?;
     let [ic, oc] = core.io_claims;
     check_endpoint_opening(&ic, sh, &tr)?;
-    let in_open = pcs::open_zk(&ein, &ic, &mut tr);
+    let in_open = pcs::open_zk_fast(&ein, &ic, &mut tr);
     drop(ein);
     ph.mark(Half::Open, "open endpoint IN (pcs::open_zk)", sh.endpoint_rows as u64, "rows");
     check_endpoint_opening(&oc, sh, &tr)?;
-    let out_open = pcs::open_zk(&eout, &oc, &mut tr);
+    let out_open = pcs::open_zk_fast(&eout, &oc, &mut tr);
     drop(eout);
     ph.mark(Half::Open, "open endpoint OUT (pcs::open_zk)", sh.endpoint_rows as u64, "rows");
     lap(&mut phases, &mut tick, "M + A + H + endpoint openings");
@@ -2866,13 +2866,13 @@ pub(crate) fn prove_core_after_with(
     let order = acc.order;
     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
-    let a_open = pcs::open_zk(&a, &ac, tr);
+    let a_open = pcs::open_zk_fast(&a, &ac, tr);
     drop(a);
     // ROUND 5: counted as the committed words the opening combines
     ph.mark_bytes(Half::Open, "open A (schedule audit + pcs::open_zk)", (lay.a_rows * lay.n()) as u64, "words", 8 * (lay.a_rows * lay.n()) as u64);
     let _ = ac.len();
     check_opening(&hc, sh.log_cols, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, sh.h_groups(), tr)?;
-    let h_open = pcs::open_zk(&h, &hc, tr);
+    let h_open = pcs::open_zk_fast(&h, &hc, tr);
     drop(h);
     ph.mark_bytes(Half::Open, "open H (schedule audit + pcs::open_zk)", (lay.h_rows * lay.n()) as u64, "words", 8 * (lay.h_rows * lay.n()) as u64);
     let _ = hc.len();
