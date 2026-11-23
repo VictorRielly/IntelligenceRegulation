@@ -163,7 +163,7 @@ pub fn commit_zk_owned_tagged(params: &PcsParams, data: Vec<Fp>, ntt: &NttTables
 pub fn open_zk_fast(cmz: &CommittedZk, claims: &[ZClaim], tr: &mut Transcript) -> OpeningZk {
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
     {
-        if crate::gpu::open_fast_on() {
+        if crate::gpu::open_skip_tables_on() {
             if let zkp_core::pcs::Store::Device(dc) = &cmz.cm.store {
                 return open_zk_fast_metal(cmz, dc, claims, tr);
             }
@@ -370,8 +370,8 @@ fn open_zk_fast_metal(
     let idx = tr.challenge_indices(cm.params.num_col_checks, cm.params.enc_cols());
 
     let cols = dc
-        .columns_host_tiled(&idx)
-        .expect("pcs: external store column gather (host tiled)");
+        .columns(&idx)
+        .expect("pcs: external store column gather");
     let columns: Vec<(usize, Vec<Fp>, [u8; 32], Vec<Digest>)> = idx
         .iter()
         .zip(cols.into_iter())
