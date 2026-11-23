@@ -6972,6 +6972,10 @@ mod a22 {
         assert_eq!(on.frs, Some(true));
         assert_eq!(on.sf, Some(true));
         assert_eq!(on.sparse_fold_reg8, Some(true));
+        let both = a22_arm("serve8+lanes2+ba1+frs1+sf1+of1+r81");
+        assert_eq!(both.of, Some(true));
+        assert_eq!(both.sparse_fold_reg8, Some(true));
+        assert_eq!(both.sf, Some(true));
     }
 
     /// [A22] one stream's clocks: each request's completion and latency (from its arrival

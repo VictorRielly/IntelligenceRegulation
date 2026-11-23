@@ -1044,6 +1044,28 @@ mod device {
                         assert_eq!(t_sf.state(), tc.state(), "shape {si}: sf1+of1 transcript state != CPU");
                         assert_eq!(t_sf.counter(), tc.counter(), "shape {si}: sf1+of1 transcript counter != CPU");
                         assert_eq!(Transcript::clone_state(&t_sf).challenge_fp2(), tc_next, "shape {si}: sf1+of1 post-open challenge != CPU");
+
+                        // 4c. Compose `frs1 + sf1 + r81 + of1` (full bundle: reg8 sparse fold + open_zk_fast + host tiled gather).
+                        struct Reg8Guard(Option<bool>);
+                        impl Drop for Reg8Guard {
+                            fn drop(&mut self) { hashline::gpu::metal_set_sparse_fold_reg8_for_test(self.0); }
+                        }
+                        let _r8_guard = Reg8Guard(hashline::gpu::metal_set_sparse_fold_reg8_for_test(Some(true)));
+                        assert!(hashline::gpu::metal_sparse_fold_reg8_for_test(), "shape {si}: r81 must be active");
+                        let of_r8 = hashline::gpu::open_fast_calls_for_test();
+                        let hg_r8 = hashline::gpu::host_tiled_gather_calls_for_test();
+                        let sf_r8 = hashline::gpu::metal_sparse_fold_calls_for_test();
+                        let mut t_r8 = Transcript::new(b"open-zk-fast-parity");
+                        let o_r8 = hashline::pcs::open_zk_fast(&dev, &cl, &mut t_r8);
+                        assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 open_fast call");
+                        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 host tiled gather call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_calls_for_test() - sf_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 sparse GPU fold call");
+                        let mut b_r8 = Vec::new();
+                        o_r8.write_bytes(&mut b_r8);
+                        assert_eq!(b_r8, bc, "shape {si}: frs1+sf1+r81+of1 OpeningZk bytes != CPU");
+                        assert_eq!(t_r8.state(), tc.state(), "shape {si}: frs1+sf1+r81+of1 transcript state != CPU");
+                        assert_eq!(t_r8.counter(), tc.counter(), "shape {si}: frs1+sf1+r81+of1 transcript counter != CPU");
+                        assert_eq!(Transcript::clone_state(&t_r8).challenge_fp2(), tc_next, "shape {si}: frs1+sf1+r81+of1 post-open challenge != CPU");
                     }
                 }
 

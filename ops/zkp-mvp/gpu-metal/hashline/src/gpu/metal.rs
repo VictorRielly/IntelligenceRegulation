@@ -2274,10 +2274,6 @@ pub fn sparse_fold_reg8_for_test() -> bool {
     sparse_fold_reg8_on()
 }
 
-fn log_sparse_fold_err(site: &str, err: &str) {
-    eprintln!("[ZK60-METAL] sparse fold ({site}) error, falling back to host: {err}");
-}
-
 #[repr(C)]
 struct SparseFoldArgs {
     n: u64,
