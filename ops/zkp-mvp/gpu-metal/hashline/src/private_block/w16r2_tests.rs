@@ -5473,6 +5473,425 @@ fn w16_histograms_cols_u32_matches_reference_with_and_without_misses() {
     assert_eq!(empty_got.2, 0);
 }
 
+/// **[Tick 41 T-occ & per-vector histogram, ignored]** Captures the real A and H
+/// opening folds of one synthetic `W16R2_8B_T128_H24` block, prints the full
+/// per-vector `nnz` histogram of both A (`k=37`) and H (`k=10`), and runs
+/// Claude's falsifiable occupancy test `T-occ` (`research/zkp-efficiency/handoffs/
+/// 20261122-claude-tick41-spfold-kernel.md`): median of 20 GPU buffer timings
+/// (`gpu_end - gpu_start`, after 3 warmups) on A@18944 B, H@5120 B, and H@18944 B,
+/// checking byte-identity against the per-term CPU reference.
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[test]
+#[ignore = "Tick 41 T-occ: captures one 8B block on Metal and times spfold GPU buffers; run alone by name with HL_PB_ORACLE=0"]
+fn tick41_spfold_t_occ_and_histogram() {
+    use crate::private_block::shape::NormCalibration;
+    struct Reset {
+        prev_tg: u64,
+        prev_gpu: Option<String>,
+        prev_sf: Option<bool>,
+        prev_reg8: Option<bool>,
+    }
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            crate::gpu::metal_set_sparse_fold_min_tg_for_test(self.prev_tg);
+            crate::gpu::metal_set_sparse_fold_for_test(self.prev_sf);
+            crate::gpu::metal_set_sparse_fold_reg8_for_test(self.prev_reg8);
+            crate::gpu::metal_fold_capture_for_test(false);
+            let _ = crate::gpu::gpu_timeline_take();
+            match &self.prev_gpu {
+                Some(v) => std::env::set_var("HL_GPU", v),
+                None => std::env::remove_var("HL_GPU"),
+            }
+        }
+    }
+    let _guard = Reset {
+        prev_tg: crate::gpu::metal_set_sparse_fold_min_tg_for_test(0),
+        prev_gpu: std::env::var("HL_GPU").ok(),
+        prev_sf: crate::gpu::metal_set_sparse_fold_for_test(Some(false)),
+        prev_reg8: crate::gpu::metal_set_sparse_fold_reg8_for_test(Some(false)),
+    };
+    let name = std::env::var("HL_T41_PROFILE").unwrap_or_else(|_| "W16R2_8B_T128_H24".to_string());
+    let spec = shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).find(|s| s.name == name).unwrap_or_else(|| panic!("{name}: unknown profile"));
+    let cal = NormCalibration { tn: if spec.width >= 3072 { 9 } else { 10 }, cn_a: 100, cn_m: 100, ceps: 1, sh_ao: 7, sh_qkv: 8, sh_s: 6, sh_o: 9, sh_g: 8, sh_h: 14, sh_z: 6 };
+    let original = Shape::accuracy_trained(spec.profile, &cal, if spec.tokens == 32 { 12 } else { 9 }, 20).unwrap();
+    let (sh, data, public, ff) = super::range16_tests::case(original, 3);
+    let blk = BlockPublic::new(public.clone(), ff.clone()).with_accuracy(data.clone());
+    let mut seed = 0usize;
+    let input = loop {
+        let input: Vec<i16> = (0..sh.tokens * sh.width).map(|i| ((i * 37 + 11 + seed) % (41 + 20 * (seed % 3))) as i16 - 20).collect();
+        match super::witness::build_accuracy(&sh, &public, &ff, &data, &input) {
+            Ok(_) => break input,
+            Err(_) if seed < 6 => seed += 1,
+            Err(e) => panic!("{}: no admissible synthetic input: {e}", sh.name),
+        }
+    };
+    let lay = Layout::for_shape(&sh).unwrap();
+    std::env::set_var("HL_GPU", "1");
+    let w = super::witness::build_accuracy(&sh, &public, &ff, &data, &input).unwrap();
+    let (ein, eout) = io_planes(&sh, &w);
+    let ntt = NttTables::new(protocol::ntt_log_at(&sh));
+    let mut rng = ZkRng::new(20261101, b"zk60 W16R2 core");
+    let mut tr = header(&sh, &lay);
+    let own_a8 = crate::gpu::metal_set_a8_fold_for_test(Some(crate::gpu::MetalA8Form::Sparse));
+    crate::gpu::metal_fold_capture_for_test(true);
+    let mut ph = super::timing::Phases::start();
+    let (mut phases, mut tick) = (Vec::new(), std::time::Instant::now());
+    let _core = protocol::prove_core(&sh, &lay, &blk, w, [ein.as_slice(), eout.as_slice()], &ntt, &mut rng, &mut tr, &mut ph, &mut phases, &mut tick).expect("T41 capture prove_core");
+    let caps = crate::gpu::metal_fold_capture_for_test(false);
+    crate::gpu::metal_set_a8_fold_for_test(own_a8);
+    assert!(caps.len() >= 2, "expected A and H captures, got {}", caps.len());
+
+    // Per-vector nnz histogram for each captured fold
+    for (ci, c) in caps.iter().enumerate() {
+        let k = c.rhos.len();
+        let rows = c.rows;
+        let q = c.pads.as_ref().map(|(_, q)| *q).unwrap_or(0);
+        let mut nnz_vec: Vec<usize> = c.rhos.iter().map(|r| r[..rows].iter().filter(|x| !x.is_zero()).count()).collect();
+        let total_nnz: usize = nnz_vec.iter().sum();
+        let active_rows = (0..rows).filter(|&i| c.rhos.iter().any(|r| !r[i].is_zero())).count();
+        let zero_words = c.src.iter().filter(|&&v| v == 0).count();
+        let zero_pct = 100.0 * (zero_words as f64) / (c.src.len().max(1) as f64);
+        let mean = (total_nnz as f64) / (k.max(1) as f64);
+        let mut sorted = nnz_vec.clone();
+        sorted.sort_unstable();
+        let min_v = sorted[0];
+        let med_v = sorted[sorted.len() / 2];
+        let max_v = sorted[sorted.len() - 1];
+        let ratio = (max_v as f64) / mean.max(1e-9);
+        nnz_vec.sort_unstable_by(|a, b| b.cmp(a));
+        eprintln!(
+            "T41-HIST cap[{ci}] rows={rows} active={active_rows} n={} nn={} ir={} q={q} k={k} total_nnz={total_nnz} zero_words={zero_pct:.2}% | per-vec min={min_v} med={med_v} mean={mean:.1} max={max_v} max/mean={ratio:.2}x | desc={:?}",
+            c.n, c.nn, c.ir, nnz_vec
+        );
+    }
+
+    // Time helper: 3 warmups + 20 timed dispatches; returns (gpu_ms sorted, host_ms median, last output)
+    let time_spfold = |label: &str, c: &crate::gpu::MetalFoldCapture, min_tg: u64| -> (f64, Vec<Vec<Fp2>>) {
+        let pads = c.pads.as_ref().map(|(p, q)| (p.as_slice(), *q));
+        crate::gpu::metal_set_sparse_fold_min_tg_for_test(min_tg);
+        let mut last = Vec::new();
+        for _ in 0..3 {
+            last = crate::gpu::metal_fold_rows_sparse_for_test(&c.src, c.rows, c.n, c.nn, c.ir, &c.rhos, pads)
+                .unwrap_or_else(|e| panic!("{label} warmup error: {e}"))
+                .unwrap_or_else(|| panic!("{label} warmup fell back"));
+        }
+        let mut gpu_ms = Vec::with_capacity(20);
+        for _ in 0..20 {
+            crate::gpu::gpu_timeline_start();
+            last = crate::gpu::metal_fold_rows_sparse_for_test(&c.src, c.rows, c.n, c.nn, c.ir, &c.rhos, pads)
+                .unwrap_or_else(|e| panic!("{label} timed error: {e}"))
+                .unwrap_or_else(|| panic!("{label} timed fell back"));
+            let spans = crate::gpu::gpu_timeline_take();
+            let sp = spans.iter().find(|s| s.tag == "spfold").unwrap_or_else(|| panic!("{label}: missing spfold span"));
+            gpu_ms.push((sp.gpu_end - sp.gpu_start) * 1e3);
+        }
+        let mut sorted = gpu_ms.clone();
+        sorted.sort_by(|a, b| a.total_cmp(b));
+        let med = 0.5 * (sorted[9] + sorted[10]);
+        let p10 = sorted[2];
+        let p90 = sorted[17];
+        eprintln!(
+            "T41-TIME [{label}] k={} min_tg={min_tg} | median={med:.3} ms (p10={p10:.3}, p90={p90:.3}) | all20={}",
+            c.rhos.len(),
+            gpu_ms.iter().map(|v| format!("{v:.3}")).collect::<Vec<_>>().join(",")
+        );
+        (med, last)
+    };
+
+    // Identify A (largest k, ~37) and H (smaller k, ~10)
+    let (idx_a, _) = caps.iter().enumerate().max_by_key(|(_, c)| c.rhos.len()).unwrap();
+    let (idx_h, _) = caps.iter().enumerate().min_by_key(|(_, c)| c.rhos.len()).unwrap();
+    let cap_a = &caps[idx_a];
+    let cap_h = &caps[idx_h];
+    let tg_a = (cap_a.rhos.len() * 32 * 16) as u64;
+
+    let (med_a, out_a) = time_spfold("A_default", cap_a, 0);
+    let (med_h_def, out_h_def) = time_spfold("H_default", cap_h, 0);
+    let (med_h_tocc, out_h_tocc) = time_spfold("H_Tocc_tgA", cap_h, tg_a);
+
+    // Byte-identity checks
+    assert_eq!(out_h_tocc, out_h_def, "H_Tocc_tgA output != H_default output");
+    let ref_a = a8_reference(&cap_a.src, cap_a.rows, cap_a.n, cap_a.nn, cap_a.ir, &cap_a.rhos, cap_a.pads.as_ref().map(|(p, q)| (p.as_slice(), *q)));
+    assert_eq!(out_a, ref_a, "A_default sparse GPU != CPU reference");
+    let ref_h = a8_reference(&cap_h.src, cap_h.rows, cap_h.n, cap_h.nn, cap_h.ir, &cap_h.rhos, cap_h.pads.as_ref().map(|(p, q)| (p.as_slice(), *q)));
+    assert_eq!(out_h_def, ref_h, "H_default sparse GPU != CPU reference");
+
+    let verdict = if med_h_tocc >= 3.0 {
+        "CONFIRMED (>= 3.0 ms: TG memory occupancy limits A)"
+    } else if med_h_tocc <= 2.2 {
+        "REFUTED (<= 2.2 ms: TG memory is NOT the primary bottleneck)"
+    } else {
+        "INCONCLUSIVE (between 2.2 and 3.0 ms)"
+    };
+    eprintln!(
+        "T41-VERDICT A_default={med_a:.3} ms (tg={tg_a} B) | H_default={med_h_def:.3} ms (tg={} B) | H_Tocc={med_h_tocc:.3} ms (tg={tg_a} B, ratio={:.2}x) => {verdict}",
+        cap_h.rhos.len() * 32 * 16,
+        med_h_tocc / med_h_def.max(1e-9)
+    );
+
+    // Sorted G_CHUNK = 8 register-only sparse fold (0 B TG memory): 3 warmups + 20 timed calls
+    let time_spfold_reg8 = |label: &str, c: &crate::gpu::MetalFoldCapture| -> (f64, f64, f64, Vec<Vec<Fp2>>) {
+        let pads = c.pads.as_ref().map(|(p, q)| (p.as_slice(), *q));
+        let mut last = Vec::new();
+        for _ in 0..3 {
+            last = crate::gpu::metal_fold_rows_sparse_reg8_for_test(&c.src, c.rows, c.n, c.nn, c.ir, &c.rhos, pads)
+                .unwrap_or_else(|e| panic!("{label} warmup error: {e}"))
+                .unwrap_or_else(|| panic!("{label} warmup fell back"));
+        }
+        let mut gpu_ms = Vec::with_capacity(20);
+        let mut prep_ms = Vec::with_capacity(20);
+        let mut total_ms = Vec::with_capacity(20);
+        for _ in 0..20 {
+            crate::gpu::gpu_timeline_start();
+            last = crate::gpu::metal_fold_rows_sparse_reg8_for_test(&c.src, c.rows, c.n, c.nn, c.ir, &c.rhos, pads)
+                .unwrap_or_else(|e| panic!("{label} timed error: {e}"))
+                .unwrap_or_else(|| panic!("{label} timed fell back"));
+            let spans = crate::gpu::gpu_timeline_take();
+            let sp = spans.iter().find(|s| s.tag == "spfold").unwrap_or_else(|| panic!("{label}: missing spfold span"));
+            gpu_ms.push((sp.gpu_end - sp.gpu_start) * 1e3);
+            let (p_ms, tot_ms) = crate::gpu::metal_last_sparse_fold_reg8_timings_for_test();
+            prep_ms.push(p_ms);
+            total_ms.push(tot_ms);
+        }
+        let stats = |v: &[f64]| -> (f64, f64, f64) {
+            let mut s = v.to_vec();
+            s.sort_by(|a, b| a.total_cmp(b));
+            (0.5 * (s[9] + s[10]), s[2], s[17])
+        };
+        let (med_gpu, p10_gpu, p90_gpu) = stats(&gpu_ms);
+        let (med_prep, _, _) = stats(&prep_ms);
+        let (med_tot, _, _) = stats(&total_ms);
+        eprintln!(
+            "T41-REG8-TIME [{label}] k={} tg=0 B | gpu_med={med_gpu:.3} ms (p10={p10_gpu:.3}, p90={p90_gpu:.3}) | prep_med={med_prep:.3} ms | total_med={med_tot:.3} ms | all20={}",
+            c.rhos.len(),
+            gpu_ms.iter().map(|v| format!("{v:.3}")).collect::<Vec<_>>().join(",")
+        );
+        (med_gpu, med_prep, med_tot, last)
+    };
+
+    let (med_a_reg8, prep_a_reg8, tot_a_reg8, out_a_reg8) = time_spfold_reg8("A_reg8", cap_a);
+    let (med_h_reg8, prep_h_reg8, tot_h_reg8, out_h_reg8) = time_spfold_reg8("H_reg8", cap_h);
+    assert_eq!(out_a_reg8, ref_a, "A_reg8 sparse GPU != CPU reference");
+    assert_eq!(out_h_reg8, ref_h, "H_reg8 sparse GPU != CPU reference");
+
+    let reg8_verdict = if med_a_reg8 >= 3.5 {
+        "KILL (A >= 3.5 ms)"
+    } else if med_a_reg8 <= 2.1 && med_h_reg8 <= 1.4 {
+        "PASS (A <= 2.1 ms AND H <= 1.4 ms)"
+    } else {
+        "PARTIAL (below 3.5 ms kill bar, above pass bar)"
+    };
+    eprintln!(
+        "T41-REG8-VERDICT A_reg8={med_a_reg8:.3} ms (prep={prep_a_reg8:.3}, total={tot_a_reg8:.3}, vs A_default={med_a:.3} ms, {:.2}x) | H_reg8={med_h_reg8:.3} ms (prep={prep_h_reg8:.3}, total={tot_h_reg8:.3}, vs H_default={med_h_def:.3} ms, {:.2}x) => {reg8_verdict}",
+        med_a / med_a_reg8.max(1e-9),
+        med_h_def / med_h_reg8.max(1e-9),
+    );
+}
+
+/// **[Opt 1, reg8] Sorted `G_CHUNK = 8` register-only sparse fold matches the
+/// per-term host fold word-for-word** across all boundary vector counts
+/// (`k = 0, 1, 7, 8, 9, 16, 37, 70`), `q = 0` and `q > 0`, `ir = 1` and `ir = 3`,
+/// non-power-of-two `n`, `rows = 0`, `active_rows = 0`, mixed all-zero vectors,
+/// single-row chunks alongside multi-block chunks (`blocks == 1` vs `blocks > 1`
+/// at `active_rows = 127 / 128`), and `HL_METAL_SPARSE_FOLD_REG8=1` delegation.
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[test]
+#[ignore = "Opt 1 reg8: runs Metal reg8 sparse-fold kernels directly; run alone by name on a Mac with HL_GPU=1 HL_GPU_REQUIRED=1"]
+fn sparse_fold_reg8_matches_reference_all_shapes() {
+    let p = crate::field::P;
+    let h = 1u64 << 15;
+    let edges = [0u64, 1, h - 1, h, p - h, p - h - 1, 1 << 16, (1 << 16) - 1, p - 1, p - 2];
+    let mut seed = 0x0808_2026_1123u64;
+
+    let make_src_pads = |rows: usize, nn: usize, q: Option<usize>, seed: &mut u64| -> (Vec<u64>, Option<Vec<u64>>) {
+        let word = |s: &mut u64| -> u64 {
+            let r = a8_mix(s);
+            match r % 5 {
+                0 => 0,
+                1 => edges[(r >> 4) as usize % edges.len()],
+                2 => r % h,
+                3 => p - 1 - (r >> 8) % h,
+                _ => r % p,
+            }
+        };
+        let src: Vec<u64> = (0..rows * nn).map(|_| word(seed)).collect();
+        let pads = q.map(|qv| (0..rows * qv).map(|_| word(seed)).collect());
+        (src, pads)
+    };
+
+    let rand_fp2 = |seed: &mut u64| -> Fp2 {
+        let r = a8_mix(seed);
+        match r % 6 {
+            0 => Fp2::new(Fp(p - 1), Fp(p - 2)),
+            1 => Fp2::new(Fp(1), Fp(0)),
+            2 => Fp2::new(Fp(0), Fp(p - 1)),
+            _ => Fp2::new(Fp(a8_mix(seed) % p), Fp(a8_mix(seed) % p)),
+        }
+    };
+
+    let make_rhos = |rows: usize, k: usize, skewed: bool, seed: &mut u64| -> Vec<Vec<Fp2>> {
+        (0..k)
+            .map(|g| {
+                (0..rows)
+                    .map(|i| {
+                        let on = if skewed {
+                            if g < 8 {
+                                i < rows / 2 || (i + g) % 5 == 0
+                            } else if g < 16 {
+                                i % 7 == g % 7
+                            } else {
+                                i == (g * 13) % rows.max(1)
+                            }
+                        } else {
+                            match g % 4 {
+                                0 => true,
+                                1 => (i + g) % 3 == 0,
+                                2 => a8_mix(seed) % 5 == 0,
+                                _ => i == (g * 7) % rows.max(1),
+                            }
+                        };
+                        if on { rand_fp2(seed) } else { Fp2::ZERO }
+                    })
+                    .collect()
+            })
+            .collect()
+    };
+
+    let check_case = |label: &str, src: &[u64], rows: usize, n: usize, nn: usize, ir: usize, rhos: &[Vec<Fp2>], pads: Option<(&[u64], usize)>| {
+        let pads_ref = pads.filter(|&(_, qv)| qv > 0);
+        let want = a8_reference(src, rows, n, nn, ir, rhos, pads_ref);
+        let calls_before = crate::gpu::metal_sparse_fold_calls_for_test();
+        let fb_before = crate::gpu::metal_sparse_fold_fallbacks_for_test();
+        let got = crate::gpu::metal_fold_rows_sparse_reg8_for_test(src, rows, n, nn, ir, rhos, pads)
+            .unwrap_or_else(|e| panic!("{label}: reg8 errored: {e}"))
+            .unwrap_or_else(|| panic!("{label}: reg8 unexpectedly fell back"));
+        assert_eq!(got, want, "{label}: reg8 output differs from per-term host reference");
+        let total_cols = n + pads.map(|(_, qv)| qv).unwrap_or(0);
+        let expected_calls = if !rhos.is_empty() && rows > 0 && total_cols > 0 && rhos.iter().any(|r| r[..rows].iter().any(|v| !v.is_zero())) {
+            1
+        } else {
+            0
+        };
+        assert_eq!(crate::gpu::metal_sparse_fold_calls_for_test() - calls_before, expected_calls, "{label}: SPARSE_FOLD_CALLS delta");
+        assert_eq!(crate::gpu::metal_sparse_fold_fallbacks_for_test() - fb_before, 0, "{label}: unexpected SPARSE_FOLD_FALLBACKS");
+    };
+
+    let mut checked = 0usize;
+
+    // 1. Core shape matrix covering k = 0, 1, 7, 8, 9, 16, 37, 70; q = 0 and q > 0; ir = 1 and ir = 3; non-pow2 n
+    let shapes: [(usize, usize, usize, usize, usize, Option<usize>, bool, &str); 16] = [
+        (32, 64, 64, 1, 0, None, false, "k=0 q=None"),
+        (32, 33, 33, 1, 0, Some(7), false, "k=0 q=7"),
+        (1, 1, 1, 1, 1, None, false, "k=1 rows=1 n=1 q=None"),
+        (180, 97, 97, 1, 1, Some(0), false, "k=1 explicit q=0 non-pow2 n=97"),
+        (200, 65, 65, 1, 7, Some(1), false, "k=7 q=1 non-pow2 n=65"),
+        (220, 33, 33, 1, 8, Some(280), true, "k=8 exact 1 chunk n=33+q=280"),
+        (240, 129, 129, 1, 9, Some(7), true, "k=9 (8+1 chunks) non-pow2 n=129"),
+        (300, 100, 300, 3, 9, None, true, "k=9 strided ir=3 q=None"),
+        (260, 111, 333, 3, 16, Some(29), true, "k=16 strided ir=3 q=29"),
+        (320, 300, 300, 1, 37, Some(280), true, "k=37 A-like 5 chunks n=300+q=280"),
+        (200, 73, 219, 3, 37, None, false, "k=37 strided ir=3 q=None"),
+        (280, 65, 65, 1, 70, Some(19), true, "k=70 (>64 cap) 9 chunks skewed"),
+        (150, 45, 135, 3, 70, Some(11), false, "k=70 strided ir=3 q=11"),
+        (40, 513, 1539, 3, 16, None, false, "blocks==1 strided ir=3 n=513"),
+        (127, 64, 64, 1, 8, Some(7), false, "active_rows=127 threshold (blocks==1)"),
+        (128, 64, 64, 1, 8, Some(7), false, "active_rows=128 threshold (blocks>1)"),
+    ];
+    for &(rows, n, nn, ir, k, q, skewed, label) in &shapes {
+        let (src, pads) = make_src_pads(rows, nn, q, &mut seed);
+        let rhos = make_rhos(rows, k, skewed, &mut seed);
+        let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q.unwrap()));
+        check_case(label, &src, rows, n, nn, ir, &rhos, pads_arg);
+        checked += 1;
+    }
+
+    // 2. rows == 0 (with q = 0 and q = 280)
+    for (q_opt, label) in [(None, "rows=0 no pads"), (Some(280usize), "rows=0 with q=280")] {
+        let rhos = vec![Vec::<Fp2>::new(); 9];
+        let pads_arg = q_opt.map(|qv| (&[][..], qv));
+        check_case(label, &[], 0, 33, 33, 1, &rhos, pads_arg);
+        checked += 1;
+    }
+
+    // 3. active_rows == 0 (all-zero rhos across multiple chunks)
+    {
+        let (rows, n, k, q) = (180, 97, 16, 13);
+        let (src, pads) = make_src_pads(rows, n, Some(q), &mut seed);
+        let rhos = vec![vec![Fp2::ZERO; rows]; k];
+        let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q));
+        check_case("active_rows=0 (all-zero rhos)", &src, rows, n, n, 1, &rhos, pads_arg);
+        checked += 1;
+    }
+
+    // 4. Mixed all-zero vectors + active vectors (verifies pooled out_buf never leaks into zero vectors)
+    {
+        let (rows, n, k, q) = (200, 77, 16, 23);
+        let (src, pads) = make_src_pads(rows, n, Some(q), &mut seed);
+        let mut rhos = make_rhos(rows, k, false, &mut seed);
+        for &z in &[0usize, 3, 7, 8, 12, 15] {
+            rhos[z].fill(Fp2::ZERO);
+        }
+        let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q));
+        check_case("mixed all-zero and active vectors (k=16)", &src, rows, n, n, 1, &rhos, pads_arg);
+        checked += 1;
+    }
+
+    // 5. Multi-chunk composition: 2 multi-block chunks (blocks > 1 sharing disjoint part_buf slices)
+    //    + 1 single-row chunk (active_rows == 1, blocks == 1 writing directly to out_buf)
+    {
+        let (rows, n, k, q) = (320, 65, 18, 17);
+        let (src, pads) = make_src_pads(rows, n, Some(q), &mut seed);
+        let mut rhos = vec![vec![Fp2::ZERO; rows]; k];
+        // Place chunks in scrambled original g indices so sorting & g_map permutation are exercised.
+        let perm: [usize; 18] = [17, 2, 14, 5, 11, 0, 8, 15, 3, 16, 6, 12, 1, 9, 13, 4, 7, 10];
+        for (rank, &g) in perm.iter().enumerate() {
+            if rank < 8 {
+                for i in 0..250 {
+                    rhos[g][i] = rand_fp2(&mut seed);
+                }
+            } else if rank < 16 {
+                for i in 120..260 {
+                    rhos[g][i] = rand_fp2(&mut seed);
+                }
+            } else {
+                // Single-row chunk: both vectors share ONLY row 319 -> active_rows == 1!
+                rhos[g][319] = rand_fp2(&mut seed);
+            }
+        }
+        let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q));
+        check_case("2 multi-block chunks + 1 single-row chunk (scrambled g_map)", &src, rows, n, n, 1, &rhos, pads_arg);
+        checked += 1;
+    }
+
+    // 6. Delegation check: HL_METAL_SPARSE_FOLD_REG8=1 via metal_fold_rows_sparse_for_test handles k=70 with 0 fallbacks
+    {
+        struct Reg8Guard(Option<bool>);
+        impl Drop for Reg8Guard {
+            fn drop(&mut self) {
+                crate::gpu::metal_set_sparse_fold_reg8_for_test(self.0);
+            }
+        }
+        let _rg = Reg8Guard(crate::gpu::metal_set_sparse_fold_reg8_for_test(Some(true)));
+        assert!(crate::gpu::metal_sparse_fold_reg8_for_test(), "reg8 test override must be active");
+        let (rows, n, k, q) = (180, 65, 70, 11);
+        let (src, pads) = make_src_pads(rows, n, Some(q), &mut seed);
+        let rhos = make_rhos(rows, k, true, &mut seed);
+        let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q));
+        let want = a8_reference(&src, rows, n, n, 1, &rhos, pads_arg);
+        let calls_before = crate::gpu::metal_sparse_fold_calls_for_test();
+        let fb_before = crate::gpu::metal_sparse_fold_fallbacks_for_test();
+        let got = crate::gpu::metal_fold_rows_sparse_for_test(&src, rows, n, n, 1, &rhos, pads_arg)
+            .expect("reg8 delegation errored")
+            .expect("reg8 delegation unexpectedly fell back for k=70");
+        assert_eq!(got, want, "reg8 delegation k=70 output differs");
+        assert_eq!(crate::gpu::metal_sparse_fold_calls_for_test() - calls_before, 1);
+        assert_eq!(crate::gpu::metal_sparse_fold_fallbacks_for_test() - fb_before, 0);
+        checked += 1;
+    }
+
+    eprintln!("OPT1-REG8-SPARSE-FOLD-EQUAL: {checked} shapes/edge cases verified word-for-word against per-term host reference");
+}
+
 // D63 lane L10 (2026-11-07): the Lean lane's export of this rung's M / A / H openings (test only; the file is in `src/`)
 #[path = "../lean_l10_export_tests.rs"]
 mod lean_l10_export_tests;
