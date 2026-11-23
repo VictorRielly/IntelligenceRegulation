@@ -4583,6 +4583,14 @@ fn a18_the_8b_block_proves_the_same_under_every_a18_setting() {
 #[test]
 #[ignore = "Opt 1: runs Metal sparse-fold kernels directly; run alone by name on a Mac with HL_GPU=1 HL_GPU_REQUIRED=1"]
 fn sparse_fold_device_equals_per_term_fold_word_for_word() {
+    struct Reg8OffGuard(Option<bool>);
+    impl Drop for Reg8OffGuard {
+        fn drop(&mut self) {
+            crate::gpu::metal_set_sparse_fold_reg8_for_test(self.0);
+        }
+    }
+    let _reg8_off = Reg8OffGuard(crate::gpu::metal_set_sparse_fold_reg8_for_test(Some(false)));
+    let reg8_before = crate::gpu::metal_sparse_fold_reg8_calls_for_test();
     let p = crate::field::P;
     let h = 1u64 << 15;
     let small_edges = [0u64, 1, h - 1, p - h, p - 1];
@@ -4750,6 +4758,11 @@ fn sparse_fold_device_equals_per_term_fold_word_for_word() {
         checked += 1;
     }
 
+    assert_eq!(
+        crate::gpu::metal_sparse_fold_reg8_calls_for_test() - reg8_before,
+        0,
+        "old sparse-fold parity test must keep reg8 disabled"
+    );
     eprintln!("OPT1-SPARSE-FOLD-EQUAL: {checked} shapes/edge cases verified word-for-word against per-term fold (incl. all 7 installed shapes, k=64 cap & k=65 fallback)");
 }
 
@@ -4764,14 +4777,18 @@ fn sparse_fold_device_equals_per_term_fold_word_for_word() {
 fn sparse_fold_w16r2_rung_golden() {
     struct Reset {
         prev_sf: Option<bool>,
+        prev_reg8: Option<bool>,
         prev_frs: Option<bool>,
+        prev_of: Option<bool>,
         prev_q: bool,
         prev_gpu: Option<String>,
     }
     impl Drop for Reset {
         fn drop(&mut self) {
             crate::gpu::metal_set_sparse_fold_for_test(self.prev_sf);
+            crate::gpu::metal_set_sparse_fold_reg8_for_test(self.prev_reg8);
             crate::gpu::set_fused_rs_for_test(self.prev_frs);
+            crate::gpu::set_open_fast_for_test(self.prev_of);
             crate::gpu::metal_set_queues_for_test(self.prev_q);
             crate::gpu::metal_fold_capture_for_test(false);
             match &self.prev_gpu {
@@ -4782,7 +4799,9 @@ fn sparse_fold_w16r2_rung_golden() {
     }
     let _guard = Reset {
         prev_sf: crate::gpu::metal_set_sparse_fold_for_test(None),
+        prev_reg8: crate::gpu::metal_set_sparse_fold_reg8_for_test(Some(false)),
         prev_frs: crate::gpu::set_fused_rs_for_test(None),
+        prev_of: crate::gpu::set_open_fast_for_test(Some(false)),
         prev_q: crate::gpu::metal_set_queues_for_test(false),
         prev_gpu: std::env::var("HL_GPU").ok(),
     };
@@ -4793,31 +4812,52 @@ fn sparse_fold_w16r2_rung_golden() {
 
     std::env::set_var("HL_GPU", "1");
     crate::gpu::metal_set_sparse_fold_for_test(Some(true));
-    for (frs_on, arm) in [(false, "frs0+sf1"), (true, "frs1+sf1")] {
+    for (frs_on, reg8_on, of_on, arm) in [
+        (false, false, false, "frs0+sf1+r80"),
+        (true, false, false, "frs1+sf1+r80"),
+        (false, true, false, "frs0+sf1+r81"),
+        (true, true, true, "frs1+sf1+r81+of1"),
+    ] {
         crate::gpu::set_fused_rs_for_test(Some(frs_on));
+        crate::gpu::metal_set_sparse_fold_reg8_for_test(Some(reg8_on));
+        crate::gpu::set_open_fast_for_test(Some(of_on));
         for (per_thread, qname) in [(false, "shared"), (true, "thread")] {
             crate::gpu::metal_set_queues_for_test(per_thread);
             let before = crate::gpu::metal_sumcheck_stats().1;
             let sf_before = crate::gpu::metal_sparse_fold_calls_for_test();
+            let r8_before = crate::gpu::metal_sparse_fold_reg8_calls_for_test();
             let fb_before = crate::gpu::metal_sparse_fold_fallbacks_for_test();
             let frs_before = crate::gpu::fused_rs_calls_for_test();
+            let of_before = crate::gpu::open_fast_calls_for_test();
             crate::gpu::metal_fold_capture_for_test(true);
             let d = seeded_digest(&sh, &blk, copy(&w));
             let caps = crate::gpu::metal_fold_capture_for_test(false);
             let ran = crate::gpu::metal_sumcheck_stats().1 - before;
             let sf_delta = crate::gpu::metal_sparse_fold_calls_for_test() - sf_before;
+            let r8_delta = crate::gpu::metal_sparse_fold_reg8_calls_for_test() - r8_before;
             let fb_delta = crate::gpu::metal_sparse_fold_fallbacks_for_test() - fb_before;
             let frs_delta = crate::gpu::fused_rs_calls_for_test() - frs_before;
+            let of_delta = crate::gpu::open_fast_calls_for_test() - of_before;
             assert_eq!(d, cpu, "Metal W16R2 rung digest under {arm} ({qname}) differs from CPU");
             assert!(d.starts_with(W16R2_RUNG_GOLDEN), "Metal W16R2 rung digest {arm} ({qname}) != golden: {d}");
             assert!(ran > 0.0, "no sumcheck round ran on Metal {arm} ({qname})");
             assert!(!caps.is_empty(), "no store fold was captured {arm} ({qname})");
             assert_eq!(sf_delta, caps.len() as u64, "{arm} ({qname}): expected every captured fold to execute sparse GPU kernel");
+            if reg8_on {
+                assert_eq!(r8_delta, caps.len() as u64, "{arm} ({qname}): expected every captured fold to execute reg8 kernel");
+            } else {
+                assert_eq!(r8_delta, 0, "{arm} ({qname}): r80 must not dispatch reg8 kernel");
+            }
             assert_eq!(fb_delta, 0, "{arm} ({qname}): unexpected sparse fold fallback inside rung proof");
             if frs_on {
                 assert!(frs_delta > 0, "{arm} ({qname}): expected fused RS dispatches inside rung proof");
             } else {
                 assert_eq!(frs_delta, 0, "{arm} ({qname}): frs0 must not dispatch fused RS");
+            }
+            if of_on {
+                assert_eq!(of_delta, caps.len() as u64, "{arm} ({qname}): expected open_fast on every opening");
+            } else {
+                assert_eq!(of_delta, 0, "{arm} ({qname}): of0 must not dispatch open_fast");
             }
             for (ci, c) in caps.iter().enumerate() {
                 let pads = c.pads.as_ref().map(|(p, q)| (p.as_slice(), *q));
@@ -4827,7 +4867,7 @@ fn sparse_fold_w16r2_rung_golden() {
                     .unwrap_or_else(|| panic!("rung fold {ci} {arm} ({qname}) fell back unexpectedly"));
                 assert_eq!(got, want, "rung fold {ci} {arm} ({qname}) sparse GPU != per-term reference");
             }
-            eprintln!("OPT1-RUNG {} arm={arm} queues={qname}: digest {} (golden); {sf_delta} sparse folds (0 fallbacks), {frs_delta} fused RS", sh.name, &d[..8]);
+            eprintln!("OPT1-RUNG {} arm={arm} queues={qname}: digest {} (golden); {sf_delta} sparse folds ({r8_delta} reg8, 0 fallbacks), {frs_delta} fused RS, {of_delta} open_fast", sh.name, &d[..8]);
         }
     }
 }
@@ -5889,13 +5929,24 @@ fn sparse_fold_reg8_matches_reference_all_shapes() {
         let pads_arg = pads.as_ref().map(|v| (v.as_slice(), q));
         let want = a8_reference(&src, rows, n, n, 1, &rhos, pads_arg);
         let calls_before = crate::gpu::metal_sparse_fold_calls_for_test();
+        let reg8_before = crate::gpu::metal_sparse_fold_reg8_calls_for_test();
         let fb_before = crate::gpu::metal_sparse_fold_fallbacks_for_test();
         let got = crate::gpu::metal_fold_rows_sparse_for_test(&src, rows, n, n, 1, &rhos, pads_arg)
             .expect("reg8 delegation errored")
             .expect("reg8 delegation unexpectedly fell back for k=70");
         assert_eq!(got, want, "reg8 delegation k=70 output differs");
         assert_eq!(crate::gpu::metal_sparse_fold_calls_for_test() - calls_before, 1);
+        assert_eq!(crate::gpu::metal_sparse_fold_reg8_calls_for_test() - reg8_before, 1);
         assert_eq!(crate::gpu::metal_sparse_fold_fallbacks_for_test() - fb_before, 0);
+        checked += 1;
+    }
+
+    // 7. Large column count (L4: total_cols >= 262,144 forces target == 1 block).
+    {
+        let (rows, n, k) = (4, 262_144, 4);
+        let (src, _) = make_src_pads(rows, n, None, &mut seed);
+        let rhos = make_rhos(rows, k, false, &mut seed);
+        check_case("large total_cols=262144 (target=1 block)", &src, rows, n, n, 1, &rhos, None);
         checked += 1;
     }
 

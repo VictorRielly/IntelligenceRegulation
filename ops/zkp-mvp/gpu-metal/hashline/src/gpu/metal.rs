@@ -374,6 +374,7 @@ static N_COMMITS: AtomicU64 = AtomicU64::new(0);
 static BYTES_ENCODED: AtomicU64 = AtomicU64::new(0);
 static FUSED_RS_CALLS: AtomicU64 = AtomicU64::new(0);
 static SPARSE_FOLD_CALLS: AtomicU64 = AtomicU64::new(0);
+static SPARSE_FOLD_REG8_CALLS: AtomicU64 = AtomicU64::new(0);
 static SPARSE_FOLD_FALLBACKS: AtomicU64 = AtomicU64::new(0);
 static SPARSE_FOLD_ERR_LOGGED: AtomicBool = AtomicBool::new(false);
 static OPEN_FAST_CALLS: AtomicU64 = AtomicU64::new(0);
@@ -395,6 +396,11 @@ pub fn fused_rs_calls_for_test() -> u64 {
 /// [Opt 1] Total opening folds that executed the sparse GPU kernel path (anti-vacuity counter for tests).
 pub fn sparse_fold_calls_for_test() -> u64 {
     SPARSE_FOLD_CALLS.load(Ordering::Relaxed)
+}
+
+/// [Opt 1, reg8] Total opening folds that executed the register-only reg8 sparse GPU kernel path.
+pub fn sparse_fold_reg8_calls_for_test() -> u64 {
+    SPARSE_FOLD_REG8_CALLS.load(Ordering::Relaxed)
 }
 
 /// [Opt 1] Total opening folds that declined/errored on the sparse GPU path and fell back to host.
@@ -2970,6 +2976,7 @@ fn fold_rows_sparse_reg8_device(
             now
         };
         SPARSE_FOLD_CALLS.fetch_add(1, Ordering::Relaxed);
+        SPARSE_FOLD_REG8_CALLS.fetch_add(1, Ordering::Relaxed);
         let o = as_u64s(&out_buf, k * total_cols * 2);
         let read_vec = |g: usize| -> Vec<Fp2> {
             if nnz[g] == 0 {
