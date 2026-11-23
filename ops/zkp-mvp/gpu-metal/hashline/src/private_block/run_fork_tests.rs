@@ -6857,8 +6857,12 @@ mod a22 {
         /// [K9] `sc0` / `sc1`: fast sumcheck dependent chain (`HL_METAL_SC_CHAIN_FAST`);
         /// default OFF: `sc1` turns it on, `sc0` forces it off
         sc: Option<bool>,
-        /// [OPT-NEXT-2b] `of0` / `of1`: fast `open_zk_fast` + row-outer tiled host gather (`HL_METAL_OPEN_FAST`, default off)
+        /// [OPT-NEXT-2b] `of0` / `of1`: composite `HL_METAL_OPEN_FAST` (both unread-table skip and host tiled gather, default off)
         of: Option<bool>,
+        /// [OPT-NEXT-2b half 1] `st0` / `st1`: host-only unread-table skip (`HL_METAL_OPEN_SKIP_TABLES`, default off)
+        st: Option<bool>,
+        /// [OPT-NEXT-2b half 2] `hg0` / `hg1`: row-outer tiled host gather (`HL_METAL_OPEN_HOST_GATHER`, default off)
+        hg: Option<bool>,
     }
 
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
@@ -6872,7 +6876,7 @@ mod a22 {
         } else {
             panic!("HL_A22_AB: an arm starts with serve<R> or harness<R>, not {first:?}")
         };
-        let mut a = A22Arm { harness, r: r.max(1), a18: A18Arm::default(), dig: None, lanes: None, a23: A23Set::default(), seal: None, ba: None, frs: None, sf: None, sc: None, of: None };
+        let mut a = A22Arm { harness, r: r.max(1), a18: A18Arm::default(), dig: None, lanes: None, a23: A23Set::default(), seal: None, ba: None, frs: None, sf: None, sc: None, of: None, st: None, hg: None };
         for w in words {
             match w {
                 "ba0" => a.ba = Some(false),
@@ -6885,6 +6889,10 @@ mod a22 {
                 "sc1" => a.sc = Some(true),
                 "of0" => a.of = Some(false),
                 "of1" => a.of = Some(true),
+                "st0" => a.st = Some(false),
+                "st1" => a.st = Some(true),
+                "hg0" => a.hg = Some(false),
+                "hg1" => a.hg = Some(true),
                 "dig0" => a.dig = Some(false),
                 "dig1" => a.dig = Some(true),
                 "share0" => a.a23.share = Some(false),
@@ -6914,6 +6922,14 @@ mod a22 {
         assert_eq!(a22_arm("serve4+sc1").sc, Some(true));
         assert_eq!(a22_arm("serve4+of0").of, Some(false));
         assert_eq!(a22_arm("serve4+of1").of, Some(true));
+        assert_eq!(a22_arm("serve4+st0").st, Some(false));
+        assert_eq!(a22_arm("serve4+st1").st, Some(true));
+        assert_eq!(a22_arm("serve4+hg0").hg, Some(false));
+        assert_eq!(a22_arm("serve4+hg1").hg, Some(true));
+        let split_st = a22_arm("serve4+frs1+sf1+st1+hg0");
+        assert_eq!(split_st.st, Some(true));
+        assert_eq!(split_st.hg, Some(false));
+        assert_eq!(split_st.of, None);
         let combined = a22_arm("harness4+ba1+frs1+sf1+sc1");
         assert!(combined.harness);
         assert_eq!(combined.r, 4);
@@ -7106,6 +7122,8 @@ mod a22 {
             crate::gpu::metal_set_sparse_fold_for_test(a.sf);
             crate::gpu::metal_set_sc_chain_fast_for_test(a.sc);
             crate::gpu::set_open_fast_for_test(a.of);
+            crate::gpu::set_open_skip_tables_for_test(a.st);
+            crate::gpu::set_open_host_gather_for_test(a.hg);
         };
         let reset = || {
             a18_apply(&A18Arm::default());
@@ -7118,6 +7136,8 @@ mod a22 {
             crate::gpu::metal_set_sparse_fold_for_test(None);
             crate::gpu::metal_set_sc_chain_fast_for_test(None);
             crate::gpu::set_open_fast_for_test(None);
+            crate::gpu::set_open_skip_tables_for_test(None);
+            crate::gpu::set_open_host_gather_for_test(None);
         };
         // one cold request through the server (kernel compiles), verified
         let cold = serve("serve1 (cold)", 1, None, true);
@@ -7129,7 +7149,7 @@ mod a22 {
                 let (a, label) = (&arms[ai], &labels[ai]);
                 apply(a);
                 let settings = format!(
-                    "window {}, digests ahead {}, lanes {}, shared blocks {}, startup checks {}, seal pool {}, bounds ahead {}, fused rs {}, sparse fold {}, sc chain fast {}, open fast {}",
+                    "window {}, digests ahead {}, lanes {}, shared blocks {}, startup checks {}, seal pool {}, bounds ahead {}, fused rs {}, sparse fold {}, sc chain fast {}, skip tables {}, host gather {}",
                     run::fork::ahead_window(),
                     a22_digest_ahead(),
                     a22_lanes(),
@@ -7140,7 +7160,8 @@ mod a22 {
                     crate::gpu::fused_rs_for_test(),
                     crate::gpu::metal_sparse_fold_for_test(),
                     crate::gpu::metal_sc_chain_fast_for_test(),
-                    crate::gpu::open_fast_for_test()
+                    crate::gpu::open_skip_tables_for_test(),
+                    crate::gpu::open_host_gather_for_test()
                 );
                 let s = if a.harness { harness(label, a.r, p == 0) } else { serve(label, a.r, Some(p), p == 0) };
                 reset();

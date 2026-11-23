@@ -352,6 +352,14 @@ static SPARSE_FOLD_ERR_LOGGED: AtomicBool = AtomicBool::new(false);
 static OPEN_FAST_CALLS: AtomicU64 = AtomicU64::new(0);
 static HOST_TILED_GATHER_CALLS: AtomicU64 = AtomicU64::new(0);
 
+/// [Opt 1] Emit a single diagnostic line on the first error-caused sparse-fold fallback
+/// (not on expected design declines such as `k > SPARSE_FOLD_MAX_K`).
+fn log_sparse_fold_err(where_: &str, err: &str) {
+    if !SPARSE_FOLD_ERR_LOGGED.swap(true, Ordering::Relaxed) {
+        eprintln!("[ZK60-METAL] sparse-fold first error fallback ({where_}): {err}");
+    }
+}
+
 /// [OPT-NEXT-1] Total commitments that executed the fused DIF-INTT -> DIT-FWD path (anti-vacuity counter for tests).
 pub fn fused_rs_calls_for_test() -> u64 {
     FUSED_RS_CALLS.load(Ordering::Relaxed)
@@ -509,26 +517,103 @@ pub fn fused_rs_for_test() -> bool {
     fused_rs_on()
 }
 
-/// [OPT-NEXT-2b] tests: 0 lets `HL_METAL_OPEN_FAST=1` decide (default off), 1 forces off, 2 forces on.
+/// [OPT-NEXT-2b] tests: 0 lets env decide (default off), 1 forces off, 2 forces on.
 static OPEN_FAST_TEST: AtomicUsize = AtomicUsize::new(0);
+static OPEN_SKIP_TABLES_TEST: AtomicUsize = AtomicUsize::new(0);
+static OPEN_HOST_GATHER_TEST: AtomicUsize = AtomicUsize::new(0);
 
-/// **[OPT-NEXT-2b] `HL_METAL_OPEN_FAST=1`** (default off): fast `open_zk_fast` path
-/// (sparse `ZPart` row-weight accumulation without dead `cw` column-weight table allocation,
-/// plus row-outer tiled host gather instead of `k_gather_cols` Metal CB).
-/// Produces bit-identical `OpeningZk` bytes and `Transcript` state to `zkp_core::pcs::open_zk`.
-pub fn open_fast_on() -> bool {
-    match OPEN_FAST_TEST.load(Ordering::Relaxed) {
+fn open_fast_env() -> bool {
+    static ENV: OnceLock<bool> = OnceLock::new();
+    *ENV.get_or_init(|| std::env::var("HL_METAL_OPEN_FAST").map(|v| v == "1").unwrap_or(false))
+}
+
+/// **[OPT-NEXT-2b half 1] `HL_METAL_OPEN_SKIP_TABLES=1`** (or composite `HL_METAL_OPEN_FAST=1`, default off):
+/// host-only unread-table skip in `pcs::open_zk_fast` (skips dead `cw` column-weight table allocation and
+/// dense per-part `row_w` materialization while keeping whatever column gather `MetalCommit::columns` uses).
+pub fn open_skip_tables_on() -> bool {
+    match OPEN_SKIP_TABLES_TEST.load(Ordering::Relaxed) {
         1 => false,
         2 => true,
-        _ => {
-            static ENV: OnceLock<bool> = OnceLock::new();
-            *ENV.get_or_init(|| std::env::var("HL_METAL_OPEN_FAST").map(|v| v == "1").unwrap_or(false))
-        }
+        _ => match OPEN_FAST_TEST.load(Ordering::Relaxed) {
+            1 => false,
+            2 => true,
+            _ => {
+                static ENV: OnceLock<bool> = OnceLock::new();
+                *ENV.get_or_init(|| {
+                    std::env::var("HL_METAL_OPEN_SKIP_TABLES").map(|v| v == "1").unwrap_or(false)
+                }) || open_fast_env()
+            }
+        },
     }
 }
 
-/// [OPT-NEXT-2b] in-process test override for `HL_METAL_OPEN_FAST` (`Some(true)` forces on,
-/// `Some(false)` forces off, `None` restores the environment setting); returns the previous override.
+/// [OPT-NEXT-2b half 1] in-process test override for `HL_METAL_OPEN_SKIP_TABLES`.
+pub fn set_open_skip_tables_for_test(on: Option<bool>) -> Option<bool> {
+    let v = match on {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    };
+    match OPEN_SKIP_TABLES_TEST.swap(v, Ordering::Relaxed) {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
+/// [OPT-NEXT-2b half 1] whether the host-only unread-table skip path is currently active.
+pub fn open_skip_tables_for_test() -> bool {
+    open_skip_tables_on()
+}
+
+/// **[OPT-NEXT-2b half 2] `HL_METAL_OPEN_HOST_GATHER=1`** (or composite `HL_METAL_OPEN_FAST=1`, default off):
+/// row-outer tiled host gather (`MetalCommit::columns_host_tiled`) inside `MetalCommit::columns`
+/// instead of submitting the `k_gather_cols` Metal command buffer.
+pub fn open_host_gather_on() -> bool {
+    match OPEN_HOST_GATHER_TEST.load(Ordering::Relaxed) {
+        1 => false,
+        2 => true,
+        _ => match OPEN_FAST_TEST.load(Ordering::Relaxed) {
+            1 => false,
+            2 => true,
+            _ => {
+                static ENV: OnceLock<bool> = OnceLock::new();
+                *ENV.get_or_init(|| {
+                    std::env::var("HL_METAL_OPEN_HOST_GATHER").map(|v| v == "1").unwrap_or(false)
+                }) || open_fast_env()
+            }
+        },
+    }
+}
+
+/// [OPT-NEXT-2b half 2] in-process test override for `HL_METAL_OPEN_HOST_GATHER`.
+pub fn set_open_host_gather_for_test(on: Option<bool>) -> Option<bool> {
+    let v = match on {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    };
+    match OPEN_HOST_GATHER_TEST.swap(v, Ordering::Relaxed) {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
+/// [OPT-NEXT-2b half 2] whether the row-outer tiled host gather path is currently active.
+pub fn open_host_gather_for_test() -> bool {
+    open_host_gather_on()
+}
+
+/// **[OPT-NEXT-2b composite] `HL_METAL_OPEN_FAST=1`** (default off): enables both
+/// `HL_METAL_OPEN_SKIP_TABLES` and `HL_METAL_OPEN_HOST_GATHER`.
+/// Produces bit-identical `OpeningZk` bytes and `Transcript` state to `zkp_core::pcs::open_zk`.
+pub fn open_fast_on() -> bool {
+    open_skip_tables_on() && open_host_gather_on()
+}
+
+/// [OPT-NEXT-2b] in-process test override for composite `HL_METAL_OPEN_FAST` (`Some(true)` forces both
+/// halves on unless individually overridden, `Some(false)` forces both off, `None` restores env).
 pub fn set_open_fast_for_test(on: Option<bool>) -> Option<bool> {
     let v = match on {
         None => 0,
@@ -542,7 +627,7 @@ pub fn set_open_fast_for_test(on: Option<bool>) -> Option<bool> {
     }
 }
 
-/// [OPT-NEXT-2b] whether the fast `open_zk_fast` path is currently active.
+/// [OPT-NEXT-2b] whether both `open_zk_fast` halves are currently active.
 pub fn open_fast_for_test() -> bool {
     open_fast_on()
 }
@@ -1723,8 +1808,9 @@ impl MetalCommit {
                     return Ok(out);
                 }
                 Ok(None) => {}
-                Err(_) => {
+                Err(e) => {
                     SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                    log_sparse_fold_err("fold_rows", &e);
                 }
             }
         }
@@ -1776,8 +1862,9 @@ impl MetalCommit {
                     return Some(Ok(out));
                 }
                 Ok(None) => {}
-                Err(_) => {
+                Err(e) => {
                     SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                    log_sparse_fold_err("fold_rows_with_pads", &e);
                 }
             }
         }
@@ -1791,6 +1878,9 @@ impl MetalCommit {
 
     /// The encoded columns at `idx` (each `rows` entries), in the order of `idx`.
     pub fn columns(&self, idx: &[usize]) -> Result<Vec<Vec<Fp>>, String> {
+        if open_host_gather_on() {
+            return self.columns_host_tiled(idx);
+        }
         let enc = as_u64s(&self.enc, self.rows * self.nn);
         if let Some(&j) = idx.iter().find(|&&j| j >= self.nn) {
             return Err(format!("metal columns: index {j} >= {}", self.nn));
@@ -2159,8 +2249,9 @@ fn fold_rows_sparse_device(
     let c = ctx()?;
     let sp = match sparse_fold_pipes(c) {
         Ok(p) => p,
-        Err(_) => {
+        Err(e) => {
             SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+            log_sparse_fold_err("sparse_fold_pipes", &e);
             return Ok(None);
         }
     };

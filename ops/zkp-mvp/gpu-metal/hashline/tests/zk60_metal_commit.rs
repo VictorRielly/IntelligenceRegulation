@@ -50,10 +50,25 @@ mod device {
         }
     }
 
-    struct OpenFastGuard(Option<bool>);
+    struct OpenFastGuard {
+        of: Option<bool>,
+        st: Option<bool>,
+        hg: Option<bool>,
+    }
+    impl OpenFastGuard {
+        fn new(of: Option<bool>, st: Option<bool>, hg: Option<bool>) -> Self {
+            Self {
+                of: hashline::gpu::set_open_fast_for_test(of),
+                st: hashline::gpu::set_open_skip_tables_for_test(st),
+                hg: hashline::gpu::set_open_host_gather_for_test(hg),
+            }
+        }
+    }
     impl Drop for OpenFastGuard {
         fn drop(&mut self) {
-            hashline::gpu::set_open_fast_for_test(self.0);
+            hashline::gpu::set_open_fast_for_test(self.of);
+            hashline::gpu::set_open_skip_tables_for_test(self.st);
+            hashline::gpu::set_open_host_gather_for_test(self.hg);
         }
     }
 
@@ -841,12 +856,21 @@ mod device {
     fn m1_open_zk_fast_matches_core_open_zk_byte_for_byte() {
         let _lock = lock_device();
         require_device();
-        let _of_guard = OpenFastGuard(hashline::gpu::set_open_fast_for_test(Some(false)));
+        let _of_guard = OpenFastGuard::new(Some(false), None, None);
         let _frs_guard = FusedRsGuard(hashline::gpu::set_fused_rs_for_test(Some(false)));
 
         assert!(!hashline::gpu::open_fast_for_test(), "of0 override did not disable open_fast");
+        assert!(!hashline::gpu::open_skip_tables_for_test(), "of0 override did not disable skip_tables");
+        assert!(!hashline::gpu::open_host_gather_for_test(), "of0 override did not disable host_gather");
         assert_eq!(hashline::gpu::set_open_fast_for_test(Some(true)), Some(false));
         assert!(hashline::gpu::open_fast_for_test(), "of1 override did not enable open_fast");
+        assert!(hashline::gpu::open_skip_tables_for_test(), "of1 override did not enable skip_tables");
+        assert!(hashline::gpu::open_host_gather_for_test(), "of1 override did not enable host_gather");
+        assert_eq!(hashline::gpu::set_open_skip_tables_for_test(Some(false)), None);
+        assert!(!hashline::gpu::open_skip_tables_for_test(), "st0 must override of1");
+        assert!(hashline::gpu::open_host_gather_for_test(), "st0 must leave hg1 on");
+        assert!(!hashline::gpu::open_fast_for_test(), "open_fast must be false when st0");
+        assert_eq!(hashline::gpu::set_open_skip_tables_for_test(None), Some(false));
         assert_eq!(hashline::gpu::set_open_fast_for_test(Some(false)), Some(true));
 
         let ntt = NttTables::new(18);
@@ -919,6 +943,38 @@ mod device {
                     assert_eq!(b0, bc, "shape {si} (tag={use_tag}, frs={frs}): of0 OpeningZk bytes != CPU");
                     assert_eq!(t0.state(), tc.state(), "shape {si}: of0 transcript state != CPU");
                     assert_eq!(t0.counter(), tc.counter(), "shape {si}: of0 transcript counter != CPU");
+
+                    // 1b. Split half 1 (st1+hg0): unread-table skip ONLY, device column gather.
+                    hashline::gpu::set_open_skip_tables_for_test(Some(true));
+                    hashline::gpu::set_open_host_gather_for_test(Some(false));
+                    let of_bs = hashline::gpu::open_fast_calls_for_test();
+                    let hg_bs = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut ts = Transcript::new(b"open-zk-fast-parity");
+                    let os = hashline::pcs::open_zk_fast(&dev, &cl, &mut ts);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_bs, 1, "shape {si}: st1+hg0 expected 1 open_fast call");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_bs, 0, "shape {si}: st1+hg0 must keep device gather");
+                    let mut bs = Vec::new();
+                    os.write_bytes(&mut bs);
+                    assert_eq!(bs, bc, "shape {si} (tag={use_tag}, frs={frs}): st1+hg0 OpeningZk bytes != CPU");
+                    assert_eq!(ts.state(), tc.state(), "shape {si}: st1+hg0 transcript state != CPU");
+                    assert_eq!(ts.counter(), tc.counter(), "shape {si}: st1+hg0 transcript counter != CPU");
+
+                    // 1c. Split half 2 (st0+hg1): core table path + host tiled gather ONLY.
+                    hashline::gpu::set_open_skip_tables_for_test(Some(false));
+                    hashline::gpu::set_open_host_gather_for_test(Some(true));
+                    let of_bg = hashline::gpu::open_fast_calls_for_test();
+                    let hg_bg = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut tg = Transcript::new(b"open-zk-fast-parity");
+                    let og = hashline::pcs::open_zk_fast(&dev, &cl, &mut tg);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_bg, 0, "shape {si}: st0+hg1 must skip open_fast");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_bg, 1, "shape {si}: st0+hg1 expected 1 host tiled gather call");
+                    let mut bg = Vec::new();
+                    og.write_bytes(&mut bg);
+                    assert_eq!(bg, bc, "shape {si} (tag={use_tag}, frs={frs}): st0+hg1 OpeningZk bytes != CPU");
+                    assert_eq!(tg.state(), tc.state(), "shape {si}: st0+hg1 transcript state != CPU");
+                    assert_eq!(tg.counter(), tc.counter(), "shape {si}: st0+hg1 transcript counter != CPU");
+                    hashline::gpu::set_open_skip_tables_for_test(None);
+                    hashline::gpu::set_open_host_gather_for_test(None);
 
                     // 2. Fast ON (of1): executes open_zk_fast + host tiled gather with exact deltas == 1.
                     hashline::gpu::set_open_fast_for_test(Some(true));
