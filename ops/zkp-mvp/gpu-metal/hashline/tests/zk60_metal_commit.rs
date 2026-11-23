@@ -50,6 +50,13 @@ mod device {
         }
     }
 
+    struct SparseFoldGuard(Option<bool>);
+    impl Drop for SparseFoldGuard {
+        fn drop(&mut self) {
+            hashline::gpu::metal_set_sparse_fold_for_test(self.0);
+        }
+    }
+
     struct OpenFastGuard {
         of: Option<bool>,
         st: Option<bool>,
@@ -595,13 +602,6 @@ mod device {
         );
     }
 
-    struct SparseFoldGuard(Option<bool>);
-    impl Drop for SparseFoldGuard {
-        fn drop(&mut self) {
-            hashline::gpu::metal_set_sparse_fold_for_test(self.0);
-        }
-    }
-
     /// [Opt 1 + OPT-NEXT-1, M4 + L8] Composed sparse-fold + fused-RS byte parity
     /// across installed classifier shapes (holding `METAL_TEST_LOCK`), asserting
     /// exact `SPARSE_FOLD_CALLS`, `SPARSE_FOLD_FALLBACKS`, and `FUSED_RS_CALLS` deltas.
@@ -1025,6 +1025,25 @@ mod device {
                         assert_eq!(b_df, bc, "shape {si}: device-fold fallback OpeningZk bytes != CPU");
                         assert_eq!(t_df.state(), tc.state(), "shape {si}: device-fold fallback transcript state != CPU");
                         assert_eq!(t_df.counter(), tc.counter(), "shape {si}: device-fold fallback transcript counter != CPU");
+                    }
+
+                    // 4b. Compose `sf1 + of1` (sparse GPU opening fold + open_zk_fast + host tiled gather).
+                    if log_cols == 14 && use_tag && frs {
+                        let _sf_guard = SparseFoldGuard(hashline::gpu::metal_set_sparse_fold_for_test(Some(true)));
+                        let of_sf = hashline::gpu::open_fast_calls_for_test();
+                        let hg_sf = hashline::gpu::host_tiled_gather_calls_for_test();
+                        let sf_b = hashline::gpu::metal_sparse_fold_calls_for_test();
+                        let mut t_sf = Transcript::new(b"open-zk-fast-parity");
+                        let o_sf = hashline::pcs::open_zk_fast(&dev, &cl, &mut t_sf);
+                        assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_sf, 1, "shape {si}: sf1+of1 expected 1 open_fast call");
+                        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_sf, 1, "shape {si}: sf1+of1 expected 1 host tiled gather call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_calls_for_test() - sf_b, 1, "shape {si}: sf1+of1 expected 1 sparse GPU fold call");
+                        let mut b_sf = Vec::new();
+                        o_sf.write_bytes(&mut b_sf);
+                        assert_eq!(b_sf, bc, "shape {si}: sf1+of1 OpeningZk bytes != CPU");
+                        assert_eq!(t_sf.state(), tc.state(), "shape {si}: sf1+of1 transcript state != CPU");
+                        assert_eq!(t_sf.counter(), tc.counter(), "shape {si}: sf1+of1 transcript counter != CPU");
+                        assert_eq!(Transcript::clone_state(&t_sf).challenge_fp2(), tc_next, "shape {si}: sf1+of1 post-open challenge != CPU");
                     }
                 }
 

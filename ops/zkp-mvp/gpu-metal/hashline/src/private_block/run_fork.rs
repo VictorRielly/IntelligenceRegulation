@@ -1875,7 +1875,7 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     let in_open = pcs::open_zk_fast(&ein, ic, &mut tr);
     drop(ein);
     let oc = &outs[l - 1].claims[1];
-    protocol::check_endpoint_opening(oc, sh, &mut tr)?;
+    protocol::check_endpoint_opening(oc, sh, &tr)?;
     let out_open = pcs::open_zk_fast(&eout, oc, &mut tr);
     drop(eout);
     let end_tag = position_tag(&tr);

@@ -141,25 +141,34 @@ pub fn commit_zk_owned_tagged(params: &PcsParams, data: Vec<Fp>, ntt: &NttTables
     zkp_core::pcs::commit_zk_owned_with_tag(&backend(), params, data, ntt, zk, rng, tag)
 }
 
-/// [OPT-NEXT-2b] Fast hiding opening behind `HL_METAL_OPEN_FAST=1` (default OFF).
+/// [OPT-NEXT-2b] Fast hiding opening behind `HL_METAL_OPEN_SKIP_TABLES=1` or
+/// composite `HL_METAL_OPEN_FAST=1` (both default OFF).
 ///
-/// When `HL_METAL_OPEN_FAST` is off (the default) or the store is not a Metal
-/// device store (`Store::Device(MetalCommit)`), this delegates straight to
-/// `zkp_core::pcs::open_zk` with zero behavioral change.
+/// Gate: `crate::gpu::open_skip_tables_on()`. When that switch is off (the
+/// default), on non-Metal builds, or on a `Store::Host` commitment, this
+/// delegates straight to `zkp_core::pcs::open_zk` with zero behavioral change.
 ///
-/// When enabled on a Metal commitment, it computes the exact same `OpeningZk`
-/// bytes and `Transcript` state as `zkp_core::pcs::open_zk` while:
-/// 1. Grouping `claims` by column-weight `ZKey` without computing or allocating
-///    the verifier-only `2^log_cols` column-weight tables `cw`.
+/// When `open_skip_tables_on()` is true on a Metal commitment
+/// (`Store::Device(MetalCommit)`), `open_zk_fast_metal` computes the exact same
+/// `OpeningZk` bytes and `Transcript` state as `zkp_core::pcs::open_zk` while:
+/// 1. Grouping `claims` by borrowed column-weight `ZKeyRef` without computing
+///    or allocating the verifier-only `2^log_cols` column-weight tables `cw`.
 /// 2. Accumulating sparse `ZPart` row weights (`1..=128` rows per part) directly
 ///    into each group's `rho` without per-part dense `rows`-length allocations.
-/// 3. Gathering opened encoded columns on the host in row-outer `TILE_R = 64`
-///    strips (`MetalCommit::columns_host_tiled`) instead of submitting a
-///    `k_gather_cols` Metal command buffer.
+/// 3. Calling `MetalCommit::columns(&idx)`, which uses the row-outer tiled host
+///    gather (`MetalCommit::columns_host_tiled`) when `HL_METAL_OPEN_HOST_GATHER=1`
+///    (or composite `HL_METAL_OPEN_FAST=1`) is enabled, or `gather_columns_device`
+///    otherwise. Note that because `HL_METAL_OPEN_HOST_GATHER=1` sits inside
+///    `MetalCommit::columns` (`EncodedStore::columns` in `src/gpu/metal.rs`),
+///    enabling it also serves unswapped `MetalCommit` gathers in `src/zk.rs`
+///    and non-hiding `pcs::open`.
 ///
-/// Note: callers that read `zkp_core::pcs::last_mask_sites()` (e.g. `zk.rs`)
-/// keep calling `pcs::open_zk`; `open_zk_fast` still enforces the identical
-/// `zkp_core::pcs::assert_mask_sites` invariants.
+/// Note on `last_mask_sites()`: `open_zk_fast_metal` enforces the identical
+/// `zkp_core::pcs::assert_mask_sites` invariants, **but does NOT update
+/// `zkp_core::pcs`'s private thread-local `LAST_SITES`** (`last_mask_sites()`
+/// after a fast opening returns whatever the previous core `open_zk` on that
+/// thread recorded). Callers that read `zkp_core::pcs::last_mask_sites()` (e.g.
+/// `src/zk.rs`) therefore keep calling `pcs::open_zk`.
 pub fn open_zk_fast(cmz: &CommittedZk, claims: &[ZClaim], tr: &mut Transcript) -> OpeningZk {
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
     {
@@ -350,6 +359,13 @@ fn open_zk_fast_metal(
             v
         }
         None => {
+            // `MetalCommit::fold_batch()` is `usize::MAX`, so folding all `rhos` in a single
+            // call matches `zkp_core::pcs::fold_rows_multi_zk`'s `rhos.chunks(dc.fold_batch())`.
+            assert_eq!(
+                <crate::gpu::MetalCommit as zkp_core::pcs::EncodedStore>::fold_batch(dc),
+                usize::MAX,
+                "pcs: open_zk_fast_metal assumes MetalCommit::fold_batch() == usize::MAX"
+            );
             let msg = dc.fold_rows(&rhos).expect("pcs: external store row-combination");
             let padf = fold_pads_host(&cmz.pads, rows, q, &rhos);
             msg.into_iter()
