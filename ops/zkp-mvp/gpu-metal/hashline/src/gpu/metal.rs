@@ -568,7 +568,9 @@ pub fn open_skip_tables_for_test() -> bool {
 
 /// **[OPT-NEXT-2b half 2] `HL_METAL_OPEN_HOST_GATHER=1`** (or composite `HL_METAL_OPEN_FAST=1`, default off):
 /// row-outer tiled host gather (`MetalCommit::columns_host_tiled`) inside `MetalCommit::columns`
-/// instead of submitting the `k_gather_cols` Metal command buffer.
+/// instead of submitting the `k_gather_cols` Metal command buffer. Because this sits inside
+/// `MetalCommit::columns` (`EncodedStore::columns`), when enabled it also covers unswapped
+/// `MetalCommit` gathers in `src/zk.rs` and non-hiding `pcs::open`.
 pub fn open_host_gather_on() -> bool {
     match OPEN_HOST_GATHER_TEST.load(Ordering::Relaxed) {
         1 => false,
