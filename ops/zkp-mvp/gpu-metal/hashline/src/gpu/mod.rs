@@ -108,8 +108,8 @@ pub fn metal_fold_rows_sparse_reg8_for_test(
     Ok(None)
 }
 #[cfg(all(test, not(all(feature = "gpu-metal", not(feature = "gpu-cuda")))))]
-pub fn metal_last_sparse_fold_reg8_timings_for_test() -> (f64, f64) {
-    (0.0, 0.0)
+pub fn metal_last_sparse_fold_reg8_timings_for_test() -> (f64, f64, f64, f64) {
+    (0.0, 0.0, 0.0, 0.0)
 }
 // [A4] the witness weight products on the device (exact; the CPU stays the
 // reference and the default, `private_block/witness.rs`)
