@@ -78,3 +78,19 @@ Both steady-gap definitions computed directly from the exact per-request `result
 - Trained weights (synthetic 8B shape only).
 - The 6-lane classifier app profile (where GPU contention is higher and avoiding device gather in `hg1` may matter more or differently).
 - Default-on behavior (all switches remain off by default).
+
+## Confirmation Repeat (2-Arm 6-Pass Alternating, Pre-Posted at `2026-11-23T06:46:46Z`): **PASS** [MEASURED]
+
+- Binary: same binary `hashline-e046549c7876b372`, SHA-256 `b70c3f6f9c115ff0d3bc4595ec4f73301f0e0f4145e6fe4b3295703fa43c9fc3` (`8023c46d`), all switch env vars stripped so only arm words set them.
+- Guard run: `c4d4e14d2350` (`agy-open-fast-8b-confirm`, class `gpu`, exit 0, `379 s`, peak RSS `41.66 GiB`, min avail `158.42 GiB`, peak VRAM `23,990 MiB`, host quiet: `LOCKS heavy free, build free`, `GPU 523 MiB`, no `/tmp/HOLD`, no `ds4-bench`).
+- Receipt verification: `1` cold + `16` pass-0 receipts (`8` per arm), all verified from their run directories at `818,728,672 B` each.
+
+| Metric | Base (`st0+hg0`) | Composite (`of1`) | Paired Δ (median / med-vs-med) | Wins |
+|---|---:|---:|---:|---:|
+| Harness steady gap `(r7-r0)/7` | `[3.1933, 3.2196, 3.2040, 3.2490, 3.2651, 3.1973] s` (med `3.2118 s`, `39.85 tok/s`) | `[3.1323, 3.1796, 3.1164, 3.1076, 3.1499, 3.1436] s` (med `3.1379 s`, **`40.79 tok/s`**) | **`-2.322%`** (`-0.0743 s`) / **`-2.300%`** | **`6/6`** |
+| Inner 5-gap `(r6-r1)/5` | `[3.2182, 3.2818, 3.2410, 3.3010, 3.2860, 3.2436] s` (med `3.2627 s`, `39.23 tok/s`) | `[3.1504, 3.2494, 3.1946, 3.1368, 3.1604, 3.1654] s` (med `3.1629 s`, **`40.47 tok/s`**) | **`-2.259%`** (`-0.0730 s`) / **`-3.059%`** | **`6/6`** |
+| Steady mean (best) / Amortized mean | `39.74 (40.09)` / `36.18 tok/s` | **`40.79 (41.19)`** / **`37.19 tok/s`** | `+2.64%` / `+2.79%` | — |
+| Mean `prove call` (`commit` / `forks` / `join`) | `3.547 s` (`0.350` / `3.144` / `0.052`) | **`3.438 s`** (`0.346` / `3.051` / `0.039`) | `-0.109 s` (`-3.07%`) | — |
+| Peak footprint / Mean CPU | `47.4 GiB` / `389.95 s` | `47.5 GiB` (`+0.1 GiB`) / `388.02 s` (`-1.93 s`) | `+0.1 GiB <= +0.5 GiB` | — |
+
+**Final verdict for `of1` (`8023c46d`):** **PASS** (clears `<= -2.0%` paired median on both `(r7-r0)/7` (`-2.322%`) and `(r6-r1)/5` (`-2.259%`), `6/6` wins on both runs = **`12/12`** overall, `+0.1 GiB` peak RSS). Qualifies for Claude's `2026-11-23T07:33:43Z` composed bundle branch alongside `k_fold_sparse_reg8` (once `reg8` completes its 8B stream set).
