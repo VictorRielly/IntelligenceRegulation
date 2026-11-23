@@ -5638,8 +5638,11 @@ fn tick41_spfold_t_occ_and_histogram() {
                 .unwrap_or_else(|e| panic!("{label} warmup error: {e}"))
                 .unwrap_or_else(|| panic!("{label} warmup fell back"));
         }
+        let (hits_before, misses_before) = crate::gpu::metal_pool_stats();
         let mut gpu_ms = Vec::with_capacity(20);
         let mut prep_ms = Vec::with_capacity(20);
+        let mut cb_ms = Vec::with_capacity(20);
+        let mut read_ms = Vec::with_capacity(20);
         let mut total_ms = Vec::with_capacity(20);
         for _ in 0..20 {
             crate::gpu::gpu_timeline_start();
@@ -5649,10 +5652,13 @@ fn tick41_spfold_t_occ_and_histogram() {
             let spans = crate::gpu::gpu_timeline_take();
             let sp = spans.iter().find(|s| s.tag == "spfold").unwrap_or_else(|| panic!("{label}: missing spfold span"));
             gpu_ms.push((sp.gpu_end - sp.gpu_start) * 1e3);
-            let (p_ms, tot_ms) = crate::gpu::metal_last_sparse_fold_reg8_timings_for_test();
+            let (p_ms, c_ms, r_ms, tot_ms) = crate::gpu::metal_last_sparse_fold_reg8_timings_for_test();
             prep_ms.push(p_ms);
+            cb_ms.push(c_ms);
+            read_ms.push(r_ms);
             total_ms.push(tot_ms);
         }
+        let (hits_after, misses_after) = crate::gpu::metal_pool_stats();
         let stats = |v: &[f64]| -> (f64, f64, f64) {
             let mut s = v.to_vec();
             s.sort_by(|a, b| a.total_cmp(b));
@@ -5660,10 +5666,14 @@ fn tick41_spfold_t_occ_and_histogram() {
         };
         let (med_gpu, p10_gpu, p90_gpu) = stats(&gpu_ms);
         let (med_prep, _, _) = stats(&prep_ms);
+        let (med_cb, _, _) = stats(&cb_ms);
+        let (med_read, _, _) = stats(&read_ms);
         let (med_tot, _, _) = stats(&total_ms);
         eprintln!(
-            "T41-REG8-TIME [{label}] k={} tg=0 B | gpu_med={med_gpu:.3} ms (p10={p10_gpu:.3}, p90={p90_gpu:.3}) | prep_med={med_prep:.3} ms | total_med={med_tot:.3} ms | all20={}",
+            "T41-REG8-TIME [{label}] k={} tg=0 B | gpu_med={med_gpu:.3} ms (p10={p10_gpu:.3}, p90={p90_gpu:.3}) | prep_med={med_prep:.3} ms | cb_med={med_cb:.3} ms | read_med={med_read:.3} ms | total_med={med_tot:.3} ms | pool hits={} misses={} | all20={}",
             c.rhos.len(),
+            hits_after - hits_before,
+            misses_after - misses_before,
             gpu_ms.iter().map(|v| format!("{v:.3}")).collect::<Vec<_>>().join(",")
         );
         (med_gpu, med_prep, med_tot, last)

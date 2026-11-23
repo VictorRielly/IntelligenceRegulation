@@ -2548,14 +2548,20 @@ pub fn fold_rows_sparse_for_test(
 #[cfg(test)]
 static SPARSE_FOLD_REG8_LAST_PREP_NS: AtomicU64 = AtomicU64::new(0);
 #[cfg(test)]
+static SPARSE_FOLD_REG8_LAST_CB_NS: AtomicU64 = AtomicU64::new(0);
+#[cfg(test)]
+static SPARSE_FOLD_REG8_LAST_READ_NS: AtomicU64 = AtomicU64::new(0);
+#[cfg(test)]
 static SPARSE_FOLD_REG8_LAST_TOTAL_NS: AtomicU64 = AtomicU64::new(0);
 
-/// [Opt 1, reg8, tests] `(prep_ms, total_ms)` of the most recent `fold_rows_sparse_reg8_device`
-/// call (excluding the test harness's `src` upload).
+/// [Opt 1, reg8, tests] `(prep_ms, cb_ms, read_ms, total_ms)` of the most recent
+/// `fold_rows_sparse_reg8_device` call (excluding the test harness's `src` upload).
 #[cfg(test)]
-pub fn last_sparse_fold_reg8_timings_for_test() -> (f64, f64) {
+pub fn last_sparse_fold_reg8_timings_for_test() -> (f64, f64, f64, f64) {
     (
         SPARSE_FOLD_REG8_LAST_PREP_NS.load(Ordering::Relaxed) as f64 * 1e-6,
+        SPARSE_FOLD_REG8_LAST_CB_NS.load(Ordering::Relaxed) as f64 * 1e-6,
+        SPARSE_FOLD_REG8_LAST_READ_NS.load(Ordering::Relaxed) as f64 * 1e-6,
         SPARSE_FOLD_REG8_LAST_TOTAL_NS.load(Ordering::Relaxed) as f64 * 1e-6,
     )
 }
@@ -2563,11 +2569,22 @@ pub fn last_sparse_fold_reg8_timings_for_test() -> (f64, f64) {
 /// **[Opt 1, reg8] Sorted `G_CHUNK = 8` register-only sparse GPU opening fold**
 /// over `[data | pads]` (`0 B` threadgroup memory, no `k <= 64` cap).
 /// Sorts active rho vectors by descending `nnz`, partitions them into chunks of
-/// at most 8 vectors, packs all chunk CSRs into shared metadata/term buffers,
-/// and dispatches all chunks in a single `"spfold"` command buffer. Chunks with
-/// `active_rows < 128` use `blocks = 1` and write directly into `out_buf` (zero
-/// partials, zero reduce); multi-block chunks write to disjoint slices of one
-/// `part_buf` and reduce into `out_buf` via `g_map`.
+/// at most 8 vectors, packs all chunk CSRs and coefficients into one pooled
+/// `meta_buf`, and dispatches all chunks in a single `"spfold"` command buffer.
+/// Chunks with `active_rows < 128` use `blocks = 1` and write directly into
+/// `out_buf` (zero partials, zero reduce); multi-block chunks write to disjoint
+/// slices of one pooled `part_buf` and reduce into `out_buf` via `g_map`.
+///
+/// Pooled-buffer reuse safety (concurrent `N = 6` fork workers):
+/// - Every `PBuf` (`pads_buf`, `meta_buf`, `out_buf`, `part_buf`) is exclusively
+///   checked out from `POOL` for this call and returned on `Drop` strictly after
+///   `run_tagged` completes and `out` has been copied out.
+/// - Every active byte of `meta_buf` and `pads_buf` is overwritten before launch;
+///   every `(b, lg, j)` of `part_buf` is written by `partial` before `reduce`;
+///   every column `0..total_cols` of every active vector (`nnz[g] > 0`) in
+///   `out_buf` is written by `partial` (`blocks == 1`) or `reduce` (`blocks > 1`);
+///   inactive vectors (`nnz[g] == 0`) are never read from `out_buf` (filled as
+///   `Fp2::ZERO` directly on host), so stale pooled bytes are never observed.
 #[allow(clippy::too_many_arguments)]
 fn fold_rows_sparse_reg8_device(
     data: &Buffer,
@@ -2591,6 +2608,8 @@ fn fold_rows_sparse_reg8_device(
         #[cfg(test)]
         {
             SPARSE_FOLD_REG8_LAST_PREP_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_CB_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_READ_NS.store(0, Ordering::Relaxed);
             SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(0, Ordering::Relaxed);
         }
         return Ok(Some(vec![vec![Fp2::ZERO; total_cols]; k]));
@@ -2624,6 +2643,8 @@ fn fold_rows_sparse_reg8_device(
         #[cfg(test)]
         {
             SPARSE_FOLD_REG8_LAST_PREP_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_CB_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_READ_NS.store(0, Ordering::Relaxed);
             SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(0, Ordering::Relaxed);
         }
         return Ok(Some(vec![vec![Fp2::ZERO; total_cols]; k]));
@@ -2784,10 +2805,11 @@ fn fold_rows_sparse_reg8_device(
         ch.bs_end = bs_end;
     }
 
-    // Pack all chunks into one meta_buf, one term_r_buf, and disjoint slices of one part_buf.
+    // Pack all chunks' CSR metadata AND term_r into ONE pooled meta_buf (256-byte aligned
+    // sections; rounded to power-of-two >= 4 KiB for reliable pool reuse across varying
+    // per-layer nnz), and all multi-block partials into disjoint slices of ONE pooled part_buf.
     let align256 = |x: usize| (x + 255) & !255;
     let mut meta_cursor = 0usize;
-    let mut tr_cursor = 0usize;
     let mut part_cursor = 0u64;
     for ch in &mut chunks {
         ch.off_row_idx = meta_cursor;
@@ -2798,9 +2820,8 @@ fn fold_rows_sparse_reg8_device(
         meta_cursor = align256(meta_cursor + (ch.tl_end - ch.tl_start));
         ch.off_blk_starts = meta_cursor;
         meta_cursor = align256(meta_cursor + (ch.bs_end - ch.bs_start) * 4);
-
-        ch.off_term_r = tr_cursor;
-        tr_cursor = align256(tr_cursor + (ch.tr_end - ch.tr_start) * 8);
+        ch.off_term_r = meta_cursor;
+        meta_cursor = align256(meta_cursor + (ch.tr_end - ch.tr_start) * 8);
 
         if ch.blocks > 1 {
             ch.off_part = part_cursor;
@@ -2818,6 +2839,29 @@ fn fold_rows_sparse_reg8_device(
                 .ok_or_else(|| "metal sparse fold reg8: total partial buffer size overflow".to_string())?;
         }
     }
+    let max_buf = c.device.max_buffer_length();
+    let meta_req = meta_cursor as u64;
+    let meta_alloc = meta_req
+        .checked_next_power_of_two()
+        .unwrap_or(meta_req)
+        .max(4096)
+        .min(max_buf.max(meta_req));
+    let part_alloc = if part_cursor == 0 {
+        0
+    } else if part_cursor < (1u64 << 20) {
+        part_cursor
+            .checked_next_power_of_two()
+            .unwrap_or(part_cursor)
+            .max(4096)
+            .min(max_buf.max(part_cursor))
+    } else {
+        let step = 1u64 << 20;
+        part_cursor
+            .checked_add(step - 1)
+            .map(|v| v & !(step - 1))
+            .unwrap_or(part_cursor)
+            .min(max_buf.max(part_cursor))
+    };
     let out_bytes = (k as u64)
         .checked_mul(total_cols as u64)
         .and_then(|v| v.checked_mul(16))
@@ -2825,13 +2869,11 @@ fn fold_rows_sparse_reg8_device(
 
     objc::rc::autoreleasepool(|| {
         let pads_buf = if q > 0 { Some(upload(c, pads)?) } else { None };
-        let meta_buf = shared_buffer(c, meta_cursor as u64)?;
-        let term_r_buf = shared_buffer(c, tr_cursor as u64)?;
-        // SAFETY: meta_buf (>= meta_cursor B) and term_r_buf (>= tr_cursor B) are exclusively
-        // owned shared buffers; every chunk slice is disjoint and 256-byte aligned.
+        let meta_buf = shared_buffer(c, meta_alloc)?;
+        // SAFETY: meta_buf (>= meta_alloc >= meta_cursor B) is an exclusively owned
+        // pooled shared buffer; every chunk section is disjoint and 256-byte aligned.
         unsafe {
             let base = meta_buf.contents() as *mut u8;
-            let tr_base = term_r_buf.contents() as *mut u8;
             for ch in &chunks {
                 let ri = &all_row_idx[ch.ri_start..ch.ri_end];
                 let rs = &all_row_starts[ch.rs_start..ch.rs_end];
@@ -2842,12 +2884,12 @@ fn fold_rows_sparse_reg8_device(
                 std::ptr::copy_nonoverlapping(rs.as_ptr(), base.add(ch.off_row_starts) as *mut u32, rs.len());
                 std::ptr::copy_nonoverlapping(tl.as_ptr(), base.add(ch.off_term_lg), tl.len());
                 std::ptr::copy_nonoverlapping(bs.as_ptr(), base.add(ch.off_blk_starts) as *mut u32, bs.len());
-                std::ptr::copy_nonoverlapping(tr.as_ptr(), tr_base.add(ch.off_term_r) as *mut u64, tr.len());
+                std::ptr::copy_nonoverlapping(tr.as_ptr(), base.add(ch.off_term_r) as *mut u64, tr.len());
             }
         }
         let out_buf = shared_buffer(c, out_bytes)?;
-        let part_buf = if part_cursor > 0 {
-            Some(shared_buffer(c, part_cursor)?)
+        let part_buf = if part_alloc > 0 {
+            Some(shared_buffer(c, part_alloc)?)
         } else {
             None
         };
@@ -2860,7 +2902,11 @@ fn fold_rows_sparse_reg8_device(
             )
         });
         #[cfg(test)]
-        SPARSE_FOLD_REG8_LAST_PREP_NS.store(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let t_cb = {
+            let now = std::time::Instant::now();
+            SPARSE_FOLD_REG8_LAST_PREP_NS.store((now - t0).as_nanos() as u64, Ordering::Relaxed);
+            now
+        };
         run_tagged(c, "spfold", |enc| {
             // Phase 1: partial pass for every chunk (0 B TG memory, 32-thread SIMD groups).
             // Chunks with blocks == 1 write directly into out_buf[g_map[lg]]; multi-block
@@ -2887,7 +2933,7 @@ fn fold_rows_sparse_reg8_device(
                 };
                 enc.set_buffer(2, Some(&meta_buf), ch.off_row_idx as u64);
                 enc.set_buffer(3, Some(&meta_buf), ch.off_row_starts as u64);
-                enc.set_buffer(4, Some(&term_r_buf), ch.off_term_r as u64);
+                enc.set_buffer(4, Some(&meta_buf), ch.off_term_r as u64);
                 enc.set_buffer(5, Some(&meta_buf), ch.off_term_lg as u64);
                 enc.set_buffer(6, Some(&meta_buf), ch.off_blk_starts as u64);
                 enc.set_buffer(7, Some(dst_buf), dst_off);
@@ -2921,6 +2967,12 @@ fn fold_rows_sparse_reg8_device(
             }
             Ok(())
         })?;
+        #[cfg(test)]
+        let t_read = {
+            let now = std::time::Instant::now();
+            SPARSE_FOLD_REG8_LAST_CB_NS.store((now - t_cb).as_nanos() as u64, Ordering::Relaxed);
+            now
+        };
         SPARSE_FOLD_CALLS.fetch_add(1, Ordering::Relaxed);
         let o = as_u64s(&out_buf, k * total_cols * 2);
         let read_vec = |g: usize| -> Vec<Fp2> {
@@ -2928,7 +2980,16 @@ fn fold_rows_sparse_reg8_device(
                 vec![Fp2::ZERO; total_cols]
             } else {
                 let row = &o[g * total_cols * 2..(g + 1) * total_cols * 2];
-                row.chunks_exact(2).map(|p| Fp2::new(Fp(p[0]), Fp(p[1]))).collect()
+                let mut v = Vec::with_capacity(total_cols);
+                for (slot, pair) in v.spare_capacity_mut()[..total_cols].iter_mut().zip(row.chunks_exact(2)) {
+                    slot.write(Fp2::new(Fp(pair[0]), Fp(pair[1])));
+                }
+                // SAFETY: `row.len() == total_cols * 2`, so `chunks_exact(2)` yields exact
+                // `total_cols` items and initializes every element of `v[..total_cols]`.
+                unsafe {
+                    v.set_len(total_cols);
+                }
+                v
             }
         };
         let out: Vec<Vec<Fp2>> = if k > 1 && k * total_cols >= 65_536 {
@@ -2937,7 +2998,11 @@ fn fold_rows_sparse_reg8_device(
             (0..k).map(read_vec).collect()
         };
         #[cfg(test)]
-        SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        {
+            let now = std::time::Instant::now();
+            SPARSE_FOLD_REG8_LAST_READ_NS.store((now - t_read).as_nanos() as u64, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_TOTAL_NS.store((now - t0).as_nanos() as u64, Ordering::Relaxed);
+        }
         Ok(Some(out))
     })
 }
