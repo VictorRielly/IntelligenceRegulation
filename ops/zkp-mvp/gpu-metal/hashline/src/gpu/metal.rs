@@ -81,6 +81,13 @@ struct ScChainFastPipes {
     fold_dev3_xy: ComputePipelineState,
 }
 
+/// [Opt 1, reg8] Lazily compiled register-only (0 B TG memory) G_CHUNK=8
+/// sparse-fold pipelines; untouched when `HL_METAL_SPARSE_FOLD_REG8` is off.
+struct SparseFoldReg8Pipes {
+    partial: ComputePipelineState,
+    reduce: ComputePipelineState,
+}
+
 struct Ctx {
     device: Device,
     /// compiled kernel library, retained for lazy opt-in pipeline creation
@@ -95,6 +102,8 @@ struct Ctx {
     sparse_fold_pipes: OnceLock<Result<SparseFoldPipes, String>>,
     /// [K9] lazy fast sumcheck-chain pipelines (created on first enabled dispatch)
     sc_chain_fast_pipes: OnceLock<Result<ScChainFastPipes, String>>,
+    /// [Opt 1, reg8] lazy reg8 sparse-fold pipelines (created on first enabled dispatch)
+    sparse_fold_reg8_pipes: OnceLock<Result<SparseFoldReg8Pipes, String>>,
     /// (forward, inverse) twiddle buffers per NttTables::max_log
     twiddles: Mutex<HashMap<u32, (Buffer, Buffer)>>,
     /// [M12] the compact head twiddles (forward, inverse) per max_log: the
@@ -127,6 +136,7 @@ fn ctx() -> Result<&'static Ctx, String> {
                 fused_rs_pipes: OnceLock::new(),
                 sparse_fold_pipes: OnceLock::new(),
                 sc_chain_fast_pipes: OnceLock::new(),
+                sparse_fold_reg8_pipes: OnceLock::new(),
                 twiddles: Mutex::new(HashMap::new()),
                 head_tw: Mutex::new(HashMap::new()),
                 sc_pipes: Mutex::new(HashMap::new()),
@@ -185,6 +195,23 @@ fn sc_chain_fast_pipes(c: &Ctx) -> Result<&ScChainFastPipes, &String> {
                 Ok(ScChainFastPipes {
                     fs_step_v3: make("k_sc_fs_step_v3")?,
                     fold_dev3_xy: make("k_fold_tables_dev3_xy")?,
+                })
+            })
+        })
+        .as_ref()
+}
+
+fn sparse_fold_reg8_pipes(c: &Ctx) -> Result<&SparseFoldReg8Pipes, &String> {
+    c.sparse_fold_reg8_pipes
+        .get_or_init(|| {
+            objc::rc::autoreleasepool(|| {
+                let make = |k: &str| -> Result<ComputePipelineState, String> {
+                    let f = c.lib.get_function(k, None).map_err(|e| format!("metal function {k}: {e}"))?;
+                    c.device.new_compute_pipeline_state_with_function(&f).map_err(|e| format!("metal pipeline {k}: {e}"))
+                };
+                Ok(SparseFoldReg8Pipes {
+                    partial: make("k_fold_sparse_reg8_partial")?,
+                    reduce: make("k_fold_sparse_reg8_reduce")?,
                 })
             })
         })
@@ -1805,7 +1832,8 @@ impl MetalCommit {
             match fold_rows_sparse_device(buf, self.rows, self.n, nn, ir, rhos, &[], 0) {
                 Ok(Some(out)) => {
                     if std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false) {
-                        eprintln!("[ZK60-METAL] store fold (sparse-gpu): {} rho x {} rows x {} cols ({}) in {:.4} s", rhos.len(), self.rows, self.n, if self.data.is_some() { "zk data" } else { "systematic" }, t.elapsed().as_secs_f64());
+                        let kind = if sparse_fold_reg8_on() { "sparse-gpu-reg8" } else { "sparse-gpu" };
+                        eprintln!("[ZK60-METAL] store fold ({kind}): {} rho x {} rows x {} cols ({}) in {:.4} s", rhos.len(), self.rows, self.n, if self.data.is_some() { "zk data" } else { "systematic" }, t.elapsed().as_secs_f64());
                     }
                     return Ok(out);
                 }
@@ -1859,7 +1887,8 @@ impl MetalCommit {
             match fold_rows_sparse_device(data, self.rows, self.n, self.n, 1, rhos, pads, q) {
                 Ok(Some(out)) => {
                     if std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false) {
-                        eprintln!("[ZK60-METAL] store fold with pads (sparse-gpu): {} rho x {} rows x ({} + {q}) cols (zk data) in {:.4} s", rhos.len(), self.rows, self.n, t.elapsed().as_secs_f64());
+                        let kind = if sparse_fold_reg8_on() { "sparse-gpu-reg8" } else { "sparse-gpu" };
+                        eprintln!("[ZK60-METAL] store fold with pads ({kind}): {} rho x {} rows x ({} + {q}) cols (zk data) in {:.4} s", rhos.len(), self.rows, self.n, t.elapsed().as_secs_f64());
                     }
                     return Some(Ok(out));
                 }
@@ -2210,6 +2239,45 @@ pub fn sparse_fold_for_test() -> bool {
     sparse_fold_on()
 }
 
+/// [Opt 1, reg8, tests] 0 lets `HL_METAL_SPARSE_FOLD_REG8=1` decide, 1 forces off, 2 forces on
+static SPARSE_FOLD_REG8_TEST: AtomicUsize = AtomicUsize::new(0);
+
+/// [Opt 1, reg8] `HL_METAL_SPARSE_FOLD_REG8=1` (default OFF): sorted G_CHUNK=8
+/// register-only (0 B threadgroup memory) GPU opening fold when `HL_METAL_SPARSE_FOLD=1`.
+fn sparse_fold_reg8_on() -> bool {
+    match SPARSE_FOLD_REG8_TEST.load(Ordering::Relaxed) {
+        1 => false,
+        2 => true,
+        _ => {
+            static ENV: OnceLock<bool> = OnceLock::new();
+            *ENV.get_or_init(|| std::env::var("HL_METAL_SPARSE_FOLD_REG8").map(|v| v == "1").unwrap_or(false))
+        }
+    }
+}
+
+/// [Opt 1, reg8] in-process test override for `HL_METAL_SPARSE_FOLD_REG8` (`None`: env); returns previous override
+pub fn set_sparse_fold_reg8_for_test(on: Option<bool>) -> Option<bool> {
+    let v = match on {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    };
+    match SPARSE_FOLD_REG8_TEST.swap(v, Ordering::Relaxed) {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
+/// [Opt 1, reg8] whether the reg8 sparse GPU opening fold switch is active
+pub fn sparse_fold_reg8_for_test() -> bool {
+    sparse_fold_reg8_on()
+}
+
+fn log_sparse_fold_err(site: &str, err: &str) {
+    eprintln!("[ZK60-METAL] sparse fold ({site}) error, falling back to host: {err}");
+}
+
 #[repr(C)]
 struct SparseFoldArgs {
     n: u64,
@@ -2220,7 +2288,22 @@ struct SparseFoldArgs {
     blocks: u32,
 }
 
+#[repr(C)]
+struct SparseFoldReg8Args {
+    n: u64,
+    nn: u64,
+    ir: u64,
+    q: u64,
+    ck: u32,
+    blocks: u32,
+    g_map: [u32; 8],
+}
+
+const _: () = assert!(std::mem::size_of::<SparseFoldReg8Args>() == 72);
+
 /// **[Opt 1] 1-CB row-sparse GPU opening fold** over `[data | pads]`.
+/// When `HL_METAL_SPARSE_FOLD_REG8=1` is also set, delegates to
+/// [`fold_rows_sparse_reg8_device`] (0 B TG memory, no `k <= 64` cap).
 /// Returns `Ok(None)` when runtime limits (e.g. `k > 64`, threadgroup memory,
 /// or `u32` index ceiling) are exceeded so the caller falls back cleanly to
 /// `fold_segments_a8_opts` with bit-identical canonical outputs.
@@ -2235,6 +2318,9 @@ fn fold_rows_sparse_device(
     pads: &[Fp],
     q: usize,
 ) -> Result<Option<Vec<Vec<Fp2>>>, String> {
+    if sparse_fold_reg8_on() {
+        return fold_rows_sparse_reg8_device(data, rows, n, nn, ir, rhos, pads, q);
+    }
     let k = rhos.len();
     let total_cols = n + q;
     if k == 0 || total_cols == 0 || rows == 0 {
@@ -2258,6 +2344,9 @@ fn fold_rows_sparse_device(
         }
     };
     let p_part = &sp.partial;
+    #[cfg(test)]
+    let tg_bytes = ((k * 32 * 16) as u64).max(SPARSE_FOLD_MIN_TG_BYTES.load(Ordering::Relaxed));
+    #[cfg(not(test))]
     let tg_bytes = (k * 32 * 16) as u64;
     let max_tg = c
         .device
@@ -2420,6 +2509,14 @@ fn fold_rows_sparse_device(
     })
 }
 
+#[cfg(test)]
+static SPARSE_FOLD_MIN_TG_BYTES: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(test)]
+pub fn set_sparse_fold_min_tg_for_test(min_bytes: u64) -> u64 {
+    SPARSE_FOLD_MIN_TG_BYTES.swap(min_bytes, Ordering::Relaxed)
+}
+
 /// [Opt 1, tests] run `fold_rows_sparse_device` directly on host slices (uploading
 /// `src` to a temporary shared buffer). Returns `Ok(None)` on clean fallback.
 #[cfg(test)]
@@ -2445,6 +2542,431 @@ pub fn fold_rows_sparse_for_test(
             upload(c, src_fp)?
         };
         fold_rows_sparse_device(&data_buf, rows, n, nn, ir, rhos, pads_fp, q)
+    })
+}
+
+#[cfg(test)]
+static SPARSE_FOLD_REG8_LAST_PREP_NS: AtomicU64 = AtomicU64::new(0);
+#[cfg(test)]
+static SPARSE_FOLD_REG8_LAST_TOTAL_NS: AtomicU64 = AtomicU64::new(0);
+
+/// [Opt 1, reg8, tests] `(prep_ms, total_ms)` of the most recent `fold_rows_sparse_reg8_device`
+/// call (excluding the test harness's `src` upload).
+#[cfg(test)]
+pub fn last_sparse_fold_reg8_timings_for_test() -> (f64, f64) {
+    (
+        SPARSE_FOLD_REG8_LAST_PREP_NS.load(Ordering::Relaxed) as f64 * 1e-6,
+        SPARSE_FOLD_REG8_LAST_TOTAL_NS.load(Ordering::Relaxed) as f64 * 1e-6,
+    )
+}
+
+/// **[Opt 1, reg8] Sorted `G_CHUNK = 8` register-only sparse GPU opening fold**
+/// over `[data | pads]` (`0 B` threadgroup memory, no `k <= 64` cap).
+/// Sorts active rho vectors by descending `nnz`, partitions them into chunks of
+/// at most 8 vectors, packs all chunk CSRs into shared metadata/term buffers,
+/// and dispatches all chunks in a single `"spfold"` command buffer. Chunks with
+/// `active_rows < 128` use `blocks = 1` and write directly into `out_buf` (zero
+/// partials, zero reduce); multi-block chunks write to disjoint slices of one
+/// `part_buf` and reduce into `out_buf` via `g_map`.
+#[allow(clippy::too_many_arguments)]
+fn fold_rows_sparse_reg8_device(
+    data: &Buffer,
+    rows: usize,
+    n: usize,
+    nn: usize,
+    ir: usize,
+    rhos: &[Vec<Fp2>],
+    pads: &[Fp],
+    q: usize,
+) -> Result<Option<Vec<Vec<Fp2>>>, String> {
+    #[cfg(test)]
+    let t0 = std::time::Instant::now();
+
+    let k = rhos.len();
+    let Some(total_cols) = n.checked_add(q) else {
+        SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+        return Ok(None);
+    };
+    if k == 0 || total_cols == 0 || rows == 0 {
+        #[cfg(test)]
+        {
+            SPARSE_FOLD_REG8_LAST_PREP_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(0, Ordering::Relaxed);
+        }
+        return Ok(Some(vec![vec![Fp2::ZERO; total_cols]; k]));
+    }
+    if rows > u32::MAX as usize || k > u32::MAX as usize || total_cols > (u32::MAX as usize - 31) {
+        SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+        return Ok(None);
+    }
+    if n > 0 && ir == 0 {
+        return Err("metal sparse fold reg8: ir must be >= 1".to_string());
+    }
+    if pads.len() != rows * q {
+        return Err(format!("metal sparse fold reg8: {} pad words for {rows} rows x q = {q}", pads.len()));
+    }
+    if let Some(r) = rhos.iter().find(|r| r.len() < rows) {
+        return Err(format!("metal sparse fold reg8: rho of {} entries for {rows} rows", r.len()));
+    }
+
+    let c = ctx()?;
+    let sp = sparse_fold_reg8_pipes(c).map_err(Clone::clone)?;
+    let p_part = &sp.partial;
+    if p_part.max_total_threads_per_threadgroup() < 32 {
+        SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+        return Ok(None);
+    }
+
+    // Pass 1: per-vector nnz count (contiguous scan per rho), drop zero vectors, sort descending.
+    let nnz: Vec<usize> = rhos.iter().map(|r| r[..rows].iter().filter(|x| !x.is_zero()).count()).collect();
+    let mut active_order: Vec<usize> = (0..k).filter(|&g| nnz[g] > 0).collect();
+    if active_order.is_empty() {
+        #[cfg(test)]
+        {
+            SPARSE_FOLD_REG8_LAST_PREP_NS.store(0, Ordering::Relaxed);
+            SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(0, Ordering::Relaxed);
+        }
+        return Ok(Some(vec![vec![Fp2::ZERO; total_cols]; k]));
+    }
+    active_order.sort_unstable_by(|&a, &b| nnz[b].cmp(&nnz[a]).then_with(|| a.cmp(&b)));
+
+    struct Reg8Chunk {
+        ck: usize,
+        g_map: [u32; 8],
+        ri_start: usize,
+        ri_end: usize,
+        rs_start: usize,
+        rs_end: usize,
+        tl_start: usize,
+        tl_end: usize,
+        tr_start: usize,
+        tr_end: usize,
+        bs_start: usize,
+        bs_end: usize,
+        active_rows: usize,
+        nnz: usize,
+        blocks: usize,
+        off_row_idx: usize,
+        off_row_starts: usize,
+        off_term_lg: usize,
+        off_blk_starts: usize,
+        off_term_r: usize,
+        off_part: u64,
+    }
+
+    // Pass 2: build per-chunk active-row CSRs into flat backing vectors (4 allocations total).
+    let total_nnz: usize = active_order.iter().map(|&g| nnz[g]).sum();
+    let n_chunks = active_order.len().div_ceil(8);
+    let est_active_rows: usize = active_order
+        .chunks(8)
+        .map(|cg| cg.iter().map(|&g| nnz[g]).sum::<usize>().min(rows))
+        .sum();
+    let mut all_row_idx: Vec<u32> = Vec::with_capacity(est_active_rows);
+    let mut all_row_starts: Vec<u32> = Vec::with_capacity(est_active_rows + n_chunks);
+    let mut all_term_lg: Vec<u8> = Vec::with_capacity(total_nnz);
+    let mut all_term_r: Vec<u64> = Vec::with_capacity(total_nnz * 2);
+    let mut chunks: Vec<Reg8Chunk> = Vec::with_capacity(n_chunks);
+
+    for chunk_gs in active_order.chunks(8) {
+        let ck = chunk_gs.len();
+        let mut g_map = [0u32; 8];
+        let mut slice_refs: [&[Fp2]; 8] = [&[]; 8];
+        for (lg, &g) in chunk_gs.iter().enumerate() {
+            g_map[lg] = g as u32;
+            slice_refs[lg] = &rhos[g][..rows];
+        }
+        let ri_start = all_row_idx.len();
+        let rs_start = all_row_starts.len();
+        let tl_start = all_term_lg.len();
+        let tr_start = all_term_r.len();
+        all_row_starts.push(0u32);
+        let mut local_terms = 0usize;
+        for i in 0..rows {
+            let before = local_terms;
+            for (lg, &rho_slice) in slice_refs[..ck].iter().enumerate() {
+                let r = rho_slice[i];
+                if !r.is_zero() {
+                    all_term_r.push(r.c0.0);
+                    all_term_r.push(r.c1.0);
+                    all_term_lg.push(lg as u8);
+                    local_terms += 1;
+                }
+            }
+            if local_terms > before {
+                if local_terms > u32::MAX as usize {
+                    SPARSE_FOLD_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                    return Ok(None);
+                }
+                all_row_idx.push(i as u32);
+                all_row_starts.push(local_terms as u32);
+            }
+        }
+        let ri_end = all_row_idx.len();
+        let rs_end = all_row_starts.len();
+        let tl_end = all_term_lg.len();
+        let tr_end = all_term_r.len();
+        let active_rows = ri_end - ri_start;
+        debug_assert!(active_rows > 0 && local_terms > 0);
+        debug_assert_eq!(rs_end - rs_start, active_rows + 1);
+        debug_assert_eq!(tl_end - tl_start, local_terms);
+        debug_assert_eq!(tr_end - tr_start, local_terms * 2);
+        chunks.push(Reg8Chunk {
+            ck,
+            g_map,
+            ri_start,
+            ri_end,
+            rs_start,
+            rs_end,
+            tl_start,
+            tl_end,
+            tr_start,
+            tr_end,
+            bs_start: 0,
+            bs_end: 0,
+            active_rows,
+            nnz: local_terms,
+            blocks: 1,
+            off_row_idx: 0,
+            off_row_starts: 0,
+            off_term_lg: 0,
+            off_blk_starts: 0,
+            off_term_r: 0,
+            off_part: 0,
+        });
+    }
+
+    // Choose per-chunk block counts and NNZ-balanced block partitions; bound total
+    // partial buffer across all multi-block chunks to <= 128 MiB.
+    let target = 262_144usize.div_ceil(total_cols.max(1)).clamp(1, 16);
+    let want_multi = chunks.iter().filter(|ch| ch.active_rows >= 128).count();
+    let chunk_mem_budget = (128usize << 20) / want_multi.max(1);
+    let mut all_blk_starts: Vec<u32> = Vec::with_capacity(chunks.len() * 17);
+    let mut max_blocks = 1usize;
+
+    for ch in &mut chunks {
+        let blocks = if ch.active_rows < 128 {
+            1usize
+        } else {
+            let per_blk_bytes = ch.ck.saturating_mul(total_cols).saturating_mul(16).max(1);
+            let max_by_mem = (chunk_mem_budget / per_blk_bytes).max(1);
+            let max_by_rows = (ch.active_rows / 64).max(1);
+            target.min(max_by_mem).min(max_by_rows).min(ch.active_rows).max(1)
+        };
+        ch.blocks = blocks;
+        max_blocks = max_blocks.max(blocks);
+
+        let bs_start = all_blk_starts.len();
+        all_blk_starts.push(0);
+        if blocks == 1 {
+            all_blk_starts.push(ch.active_rows as u32);
+        } else {
+            let rs = &all_row_starts[ch.rs_start..ch.rs_end];
+            let total_w: u64 = (ch.active_rows as u64) + (ch.nnz as u64);
+            let mut acc_w: u64 = 0;
+            let mut next_b: usize = 1;
+            for r in 0..ch.active_rows {
+                let row_nnz = (rs[r + 1] - rs[r]) as u64;
+                acc_w += 1 + row_nnz;
+                while next_b < blocks && acc_w * (blocks as u64) >= total_w * (next_b as u64) {
+                    all_blk_starts.push((r + 1) as u32);
+                    next_b += 1;
+                }
+            }
+            while all_blk_starts.len() - bs_start <= blocks {
+                all_blk_starts.push(ch.active_rows as u32);
+            }
+        }
+        let bs_end = all_blk_starts.len();
+        debug_assert_eq!(bs_end - bs_start, blocks + 1);
+        debug_assert_eq!(all_blk_starts[bs_start], 0);
+        debug_assert_eq!(all_blk_starts[bs_end - 1], ch.active_rows as u32);
+        ch.bs_start = bs_start;
+        ch.bs_end = bs_end;
+    }
+
+    // Pack all chunks into one meta_buf, one term_r_buf, and disjoint slices of one part_buf.
+    let align256 = |x: usize| (x + 255) & !255;
+    let mut meta_cursor = 0usize;
+    let mut tr_cursor = 0usize;
+    let mut part_cursor = 0u64;
+    for ch in &mut chunks {
+        ch.off_row_idx = meta_cursor;
+        meta_cursor = align256(meta_cursor + (ch.ri_end - ch.ri_start) * 4);
+        ch.off_row_starts = meta_cursor;
+        meta_cursor = align256(meta_cursor + (ch.rs_end - ch.rs_start) * 4);
+        ch.off_term_lg = meta_cursor;
+        meta_cursor = align256(meta_cursor + (ch.tl_end - ch.tl_start));
+        ch.off_blk_starts = meta_cursor;
+        meta_cursor = align256(meta_cursor + (ch.bs_end - ch.bs_start) * 4);
+
+        ch.off_term_r = tr_cursor;
+        tr_cursor = align256(tr_cursor + (ch.tr_end - ch.tr_start) * 8);
+
+        if ch.blocks > 1 {
+            ch.off_part = part_cursor;
+            let part_sz = (ch.blocks as u64)
+                .checked_mul(ch.ck as u64)
+                .and_then(|v| v.checked_mul(total_cols as u64))
+                .and_then(|v| v.checked_mul(16))
+                .ok_or_else(|| "metal sparse fold reg8: partial buffer size overflow".to_string())?;
+            let aligned_sz = part_sz
+                .checked_add(255)
+                .map(|v| v & !255)
+                .ok_or_else(|| "metal sparse fold reg8: aligned partial buffer size overflow".to_string())?;
+            part_cursor = part_cursor
+                .checked_add(aligned_sz)
+                .ok_or_else(|| "metal sparse fold reg8: total partial buffer size overflow".to_string())?;
+        }
+    }
+    let out_bytes = (k as u64)
+        .checked_mul(total_cols as u64)
+        .and_then(|v| v.checked_mul(16))
+        .ok_or_else(|| "metal sparse fold reg8: output buffer size overflow".to_string())?;
+
+    objc::rc::autoreleasepool(|| {
+        let pads_buf = if q > 0 { Some(upload(c, pads)?) } else { None };
+        let meta_buf = shared_buffer(c, meta_cursor as u64)?;
+        let term_r_buf = shared_buffer(c, tr_cursor as u64)?;
+        // SAFETY: meta_buf (>= meta_cursor B) and term_r_buf (>= tr_cursor B) are exclusively
+        // owned shared buffers; every chunk slice is disjoint and 256-byte aligned.
+        unsafe {
+            let base = meta_buf.contents() as *mut u8;
+            let tr_base = term_r_buf.contents() as *mut u8;
+            for ch in &chunks {
+                let ri = &all_row_idx[ch.ri_start..ch.ri_end];
+                let rs = &all_row_starts[ch.rs_start..ch.rs_end];
+                let tl = &all_term_lg[ch.tl_start..ch.tl_end];
+                let bs = &all_blk_starts[ch.bs_start..ch.bs_end];
+                let tr = &all_term_r[ch.tr_start..ch.tr_end];
+                std::ptr::copy_nonoverlapping(ri.as_ptr(), base.add(ch.off_row_idx) as *mut u32, ri.len());
+                std::ptr::copy_nonoverlapping(rs.as_ptr(), base.add(ch.off_row_starts) as *mut u32, rs.len());
+                std::ptr::copy_nonoverlapping(tl.as_ptr(), base.add(ch.off_term_lg), tl.len());
+                std::ptr::copy_nonoverlapping(bs.as_ptr(), base.add(ch.off_blk_starts) as *mut u32, bs.len());
+                std::ptr::copy_nonoverlapping(tr.as_ptr(), tr_base.add(ch.off_term_r) as *mut u64, tr.len());
+            }
+        }
+        let out_buf = shared_buffer(c, out_bytes)?;
+        let part_buf = if part_cursor > 0 {
+            Some(shared_buffer(c, part_cursor)?)
+        } else {
+            None
+        };
+        let pads_ref: &Buffer = pads_buf.as_deref().unwrap_or(data);
+        trace_detail(|| {
+            format!(
+                "reg8 rows={rows} active_vecs={} chunks={} nnz={total_nnz} n={n} q={q} k={k} max_blocks={max_blocks}",
+                active_order.len(),
+                chunks.len()
+            )
+        });
+        #[cfg(test)]
+        SPARSE_FOLD_REG8_LAST_PREP_NS.store(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        run_tagged(c, "spfold", |enc| {
+            // Phase 1: partial pass for every chunk (0 B TG memory, 32-thread SIMD groups).
+            // Chunks with blocks == 1 write directly into out_buf[g_map[lg]]; multi-block
+            // chunks write to their disjoint 256-byte-aligned slice in part_buf.
+            enc.set_compute_pipeline_state(p_part);
+            enc.set_buffer(0, Some(data), 0);
+            enc.set_buffer(1, Some(pads_ref), 0);
+            let out_ref: &Buffer = &out_buf;
+            let grid_x = total_cols.div_ceil(32) as u64;
+            for ch in &chunks {
+                let (dst_buf, dst_off): (&Buffer, u64) = if ch.blocks == 1 {
+                    (out_ref, 0)
+                } else {
+                    (part_buf.as_deref().expect("part_buf allocated for blocks > 1"), ch.off_part)
+                };
+                let args = SparseFoldReg8Args {
+                    n: n as u64,
+                    nn: nn as u64,
+                    ir: ir as u64,
+                    q: q as u64,
+                    ck: ch.ck as u32,
+                    blocks: ch.blocks as u32,
+                    g_map: ch.g_map,
+                };
+                enc.set_buffer(2, Some(&meta_buf), ch.off_row_idx as u64);
+                enc.set_buffer(3, Some(&meta_buf), ch.off_row_starts as u64);
+                enc.set_buffer(4, Some(&term_r_buf), ch.off_term_r as u64);
+                enc.set_buffer(5, Some(&meta_buf), ch.off_term_lg as u64);
+                enc.set_buffer(6, Some(&meta_buf), ch.off_blk_starts as u64);
+                enc.set_buffer(7, Some(dst_buf), dst_off);
+                set_args(enc, 8, &args);
+                enc.dispatch_thread_groups(
+                    MTLSize::new(grid_x, ch.blocks as u64, 1),
+                    MTLSize::new(32, 1, 1),
+                );
+            }
+            // Phase 2: reduce pass for every multi-block chunk. Serial compute encoder
+            // guarantees all Phase 1 writes to part_buf complete before Phase 2 reads.
+            if let Some(part) = part_buf.as_deref() {
+                for ch in &chunks {
+                    if ch.blocks <= 1 {
+                        continue;
+                    }
+                    let args = SparseFoldReg8Args {
+                        n: n as u64,
+                        nn: nn as u64,
+                        ir: ir as u64,
+                        q: q as u64,
+                        ck: ch.ck as u32,
+                        blocks: ch.blocks as u32,
+                        g_map: ch.g_map,
+                    };
+                    enc.set_buffer(0, Some(part), ch.off_part);
+                    enc.set_buffer(1, Some(&out_buf), 0);
+                    set_args(enc, 2, &args);
+                    dispatch_2d_pipe(enc, &sp.reduce, total_cols as u64, ch.ck as u64);
+                }
+            }
+            Ok(())
+        })?;
+        SPARSE_FOLD_CALLS.fetch_add(1, Ordering::Relaxed);
+        let o = as_u64s(&out_buf, k * total_cols * 2);
+        let read_vec = |g: usize| -> Vec<Fp2> {
+            if nnz[g] == 0 {
+                vec![Fp2::ZERO; total_cols]
+            } else {
+                let row = &o[g * total_cols * 2..(g + 1) * total_cols * 2];
+                row.chunks_exact(2).map(|p| Fp2::new(Fp(p[0]), Fp(p[1]))).collect()
+            }
+        };
+        let out: Vec<Vec<Fp2>> = if k > 1 && k * total_cols >= 65_536 {
+            (0..k).into_par_iter().map(read_vec).collect()
+        } else {
+            (0..k).map(read_vec).collect()
+        };
+        #[cfg(test)]
+        SPARSE_FOLD_REG8_LAST_TOTAL_NS.store(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        Ok(Some(out))
+    })
+}
+
+/// [Opt 1, reg8, tests] run `fold_rows_sparse_reg8_device` directly on host slices
+/// (uploading `src` to a temporary shared buffer). Returns `Ok(None)` on clean fallback.
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub fn fold_rows_sparse_reg8_for_test(
+    src: &[u64],
+    rows: usize,
+    n: usize,
+    nn: usize,
+    ir: usize,
+    rhos: &[Vec<Fp2>],
+    pads: Option<(&[u64], usize)>,
+) -> Result<Option<Vec<Vec<Fp2>>>, String> {
+    let c = ctx()?;
+    let (pw, q) = pads.unwrap_or((&[], 0));
+    objc::rc::autoreleasepool(|| {
+        // SAFETY: Fp is repr(transparent) over u64
+        let src_fp: &[Fp] = unsafe { std::slice::from_raw_parts(src.as_ptr() as *const Fp, src.len()) };
+        let pads_fp: &[Fp] = unsafe { std::slice::from_raw_parts(pw.as_ptr() as *const Fp, pw.len()) };
+        let data_buf = if src_fp.is_empty() {
+            shared_buffer(c, 8)?
+        } else {
+            upload(c, src_fp)?
+        };
+        fold_rows_sparse_reg8_device(&data_buf, rows, n, nn, ir, rhos, pads_fp, q)
     })
 }
 
