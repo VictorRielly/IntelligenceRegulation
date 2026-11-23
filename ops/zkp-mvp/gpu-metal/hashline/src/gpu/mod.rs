@@ -55,6 +55,7 @@ pub use metal::{
     sparse_fold_calls_for_test as metal_sparse_fold_calls_for_test,
     sparse_fold_fallbacks_for_test as metal_sparse_fold_fallbacks_for_test,
     sparse_fold_for_test as metal_sparse_fold_for_test,
+    sparse_fold_reg8_calls_for_test as metal_sparse_fold_reg8_calls_for_test,
     sparse_fold_reg8_for_test as metal_sparse_fold_reg8_for_test,
 };
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
@@ -75,6 +76,10 @@ pub fn metal_sparse_fold_reg8_for_test() -> bool {
 }
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
 pub fn metal_sparse_fold_calls_for_test() -> u64 {
+    0
+}
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn metal_sparse_fold_reg8_calls_for_test() -> u64 {
     0
 }
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
