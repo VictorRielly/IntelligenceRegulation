@@ -45,6 +45,26 @@ key through a trusted channel. From this app directory, using Python with
 python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key TRUSTED_KEY_HEX
 ```
 
+The operator can save the public key from their own running instance and give it
+to the guest through an independently authenticated channel. On the operator Mac,
+run this in the directory where the public key document should be saved.
+
+```sh
+curl --fail --silent --show-error --output publisher-key.json http://127.0.0.1:8765/api/publisher-key
+```
+
+With the current checkout, the guest can use that file directly, offline.
+
+```sh
+python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key-file publisher-key.json
+```
+
+The same file option works with ledger and native-proof checks. For the previously
+packaged reader or signature example, use the `public_key` field from the trusted
+file with the `--public-key` command above. The archive, signed manifest, and public
+key can be copied independently. The guest’s trust in the publisher comes from
+how they authenticated the key.
+
 An accepted result with scope `publisher_signature_only` authenticates the
 publisher's signed labels. To replay a model proof, use the category commands
 in the bundle's `VERIFY.md` with the named native verifier and public model
