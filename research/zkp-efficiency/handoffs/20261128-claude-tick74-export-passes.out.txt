@@ -1,0 +1,41 @@
+raw int8 bytes a layer         116,398,080  (116.4 MB)
+padded int8 bytes a layer      243,277,824  (243.3 MB)   [A20 README: 243,277,824 at 8B, same d_pad f_pad]
+  software SHA-256     7,698,241,104  whole checkpoint file (derive.rs:198-216)
+  software SHA-256       805,306,368  tied tensor rows (tensor_hash, :313)
+  software SHA-256       805,306,368  derived embedding bytes (embedding_hash, :320)
+  software SHA-256       402,653,184  derived head bytes (head_hash, :322)
+  software SHA-256         1,048,576  derived multipliers (multiplier_hash, :328)
+  software SHA-256       805,306,368  token_io embedding file (hash_regular_exact, trained_block.rs:633)
+  software SHA-256       402,653,184  token_io head file (same)
+  software SHA-256         1,048,576  token_io multipliers file (same)
+tied part of the digest pass, software SHA-256 bytes: 10,921,563,728 (10.92 GB)
+  at 0.51 GB/s [MEASURED, A21 README, same crate]: 21.4 s  of 37.88 s = 57%
+  (if it ran on the instructions, 2.31 GB/s: 4.7 s; the tied code calls sha2 directly, not run_sink::a21_sha)
+tied classifier tables row: the embedding file streamed through sha2 again: 1.58 s  vs 1.66 s measured
+statement door row: embedding digest BLAKE3 0.81 GB; measured row 0.44 s -> 1.8 GB/s implied
+layer hashing in pass A a layer: raw 50 ms + padded 105 ms + BLAKE3 115 ms = 271 ms (ASSUMED that a21_sha is on in the pinned binary)
+  x 26 layers = 7.0 s
+pass B a block 454 ms; pass C a block 422 ms; pass A a layer if all of it were layers 1457 ms
+  with a check_for_shape of 15 ms (ASSUMED): reload 324 ms (it holds one check inside), pass A layers 15.5 s, tied remainder 22.4 s
+  with a check_for_shape of 40 ms (ASSUMED): reload 299 ms (it holds one check inside), pass A layers 14.8 s, tied remainder 23.1 s
+
+per block, one standalone verify:
+  loads from files        : 3  (A full, B reload, C reload; B and C skip the per-array SHA-256 and the padded-word SHA-256s)
+  BLAKE3 block digests    : 3  (A of_block, B and C stage_block_is_the_statements)  x 243.3 MB
+  check_accuracy_for_shape: 6  (A:1 inside the load; B:2 = load + statement; C:3 = load + statement + verify_core)
+  whole-matrix i8::MIN scans of 243.3 MB: 6 (one inside each check_accuracy_for_shape)
+  manifest.json read + SHA-256: run_constants 1 + A 1 + B 1 + C 1 = 4 (plus sha256(&mbytes) at :1432 in each load = 3 more)
+  weights_vanish_off_support full sets: 3 loads x 2 (new_shaped) + 6 checks x 2 = 18 half-block sets
+  BLAKE3 bytes over 26 blocks: 18.98 GB ; software+instruction SHA over layers: 9.35 GB
+  i8::MIN scan bytes over 26 blocks: 37.95 GB
+
+resident checker per request, one thread, ASSUMED check cost c per check_for_shape:
+  c = 15 ms: 26 x (2 x 114.8 + 3 x c) = 7.1 s   vs 9.62 s of block proof checks [MEASURED, one thread]
+  c = 40 ms: 26 x (2 x 114.8 + 3 x c) = 9.1 s   vs 9.62 s of block proof checks [MEASURED, one thread]
+A26 verify-once [MEASURED, bi1, 3 categories at once, 4 threads each, 6.1 vs 7.3 s]: 46 ms a block for one check + one digest
+
+digest pass: one thread 37.878 s, default pool 31.029 s -> only 6.85 s (18%) shorter
+pre-header pass: one thread 11.81 s, default pool 2.046 s -> 5.8x faster
+  if the layer part speeds up 4.0x and the rest is serial: layer part 9.1 s, serial rest 28.7 s (76% of the pass)
+  if the layer part speeds up 5.8x and the rest is serial: layer part 8.3 s, serial rest 29.6 s (78% of the pass)
+  if the layer part speeds up 10.0x and the rest is serial: layer part 7.6 s, serial rest 30.3 s (80% of the pass)

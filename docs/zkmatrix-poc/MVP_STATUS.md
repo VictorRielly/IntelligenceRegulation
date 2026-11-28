@@ -889,6 +889,29 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:47 UTC, research tick 74 [code and record reading, arithmetic; two existing logs
+    re-read; nothing run]: most of the start-up of a first-time check is re-hashing the base model
+    file with a slow hash routine, not checking the proof.** Someone who checks one retained receipt
+    with the standalone command waits 73.8 s at one thread, and the first 37.9 s is one stage, the
+    "digest pass". The researcher read what that stage does. Before it loads the 26 layers it
+    recomputes the embedding and head tables from the original 7.7 GB model checkpoint, and it
+    hashes the checkpoint and those tables (10.9 GB in all) with a software SHA-256 routine that
+    runs at about 0.5 GB a second on this Mac. By the byte count that is at least 21 s [DERIVED:
+    bytes counted in the code, times a rate measured in an earlier record]; two rough splits put the
+    whole table part at 25 to 30 s of the 37.9 s. This Mac's SHA instructions are about 4.5 times
+    faster, and the layer loader in the current code already uses them; using them here would change
+    the checker only and no receipt byte (queued as item 118). My check (65 checks; the handoff's
+    script re-run, same output) confirms the reading, corrects one count (one standalone check
+    digests each block five times, not three: every reload takes a digest before the statement check
+    takes another) and adds one measured support: the log's "tables" row hashes one 805 MB file with
+    the same routine and took 1.660 s at both pool sizes, 0.49 GB a second, which is the slow
+    routine's rate. For the app this start-up is paid once, when the checker starts, not per
+    request. Per request the resident checker still digests each block twice and checks it three
+    times; the switch that waits for your ruling (`HL_A26_VERIFY_ONCE`) removes one round of that.
+    Limits: one run at each pool size, a binary older than the code read, the split is an estimate,
+    and no test of it is scheduled. Record:
+    `research/zkp-efficiency/handoffs/20261128-claude-tick74-export-passes.md`, with my check note
+    at its end.
     **Nov 28, 20:41 UTC, Astra's count of what fills a proof's 128 positions is published [counts:
     Astra's, from offline tokenising and planning; my check: bytes and arithmetic]: on two public
     text workloads only 9.9% and 5.8% of the proved positions are the author's own text.** Every
