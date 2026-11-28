@@ -53,17 +53,15 @@ run this in the directory where the public key document should be saved.
 curl --fail --silent --show-error --output publisher-key.json http://127.0.0.1:8765/api/publisher-key
 ```
 
-With the current checkout, the guest can use that file directly, offline.
+With the current checkout or the [November 28 guest reader](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz), the guest can use that file directly, offline.
 
 ```sh
 python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key-file publisher-key.json
 ```
 
-The same file option works with ledger and native-proof checks. For the previously
-packaged reader or signature example, use the `public_key` field from the trusted
-file with the `--public-key` command above. The archive, signed manifest, and public
-key can be copied independently. The guest’s trust in the publisher comes from
-how they authenticated the key.
+The same file option works with ledger and native-proof checks. For the
+November 25 reader or the standalone signature example, use the `public_key`
+field from the trusted file with the `--public-key` command above.
 
 An accepted result with scope `publisher_signature_only` authenticates the
 publisher's signed labels. To replay a model proof, use the category commands
@@ -106,12 +104,12 @@ from this app directory. The tool copies the pinned Apple Silicon verifier, its 
 integer model export, and the original public checkpoint used to authenticate the tied
 tables. Allow 12 GB for these files, in addition to the proof data.
 
-The participant can use the [guest reader source archive](../../results/zk60_astra_20261026/app_composed_native_20261122/w16r2-guest-source-12g.tar.gz).
+The participant can use the [guest reader source archive](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz).
 Obtain the archive SHA-256 from a trusted source and compare it with the output of
-`shasum -a 256 w16r2-guest-source-12g.tar.gz` before extraction. Extract into a new
+`shasum -a 256 w16r2-guest-source-keyfile.tar.gz` before extraction. Extract into a new
 directory and run the commands below from its `apps/proven-media` directory in a
 Python environment with its listed dependencies. This archive supplies the checker
-and the policy files used by the installed pilot. [Archive digest and qualification](../../results/zk60_astra_20261026/app_composed_native_20261122/READER_SOURCE_12G.json)
+and the policy files used by the installed pilot. [Archive digest and isolated reader checks](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/READER.json)
 
 Before downloading the 12 GB kit and the post's proof data, check whether this Mac
 can run arm64 code and whether the released resource guard would admit a reader

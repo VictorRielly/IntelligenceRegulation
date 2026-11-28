@@ -1,0 +1,18 @@
+{
+  "files": 34,
+  "bytes": 104048,
+  "sha256": "559809b36d2555f852ad3dc7ac4670335bef04520e02092780b39b34260c3e1b",
+  "previous_archive_sha256": "df6f1ceead22165be82c2cbff456e6459ff9eb943539e7760d1d8377faac9d57",
+  "changed_members": [
+    "apps/proven-media/tools/verify_manifest.py"
+  ],
+  "rebuild_byte_identical": true,
+  "signature_and_ledger_results_match_hex": true,
+  "checks": {
+    "signature": 3,
+    "ledger": 16
+  },
+  "different_publisher_refused": true,
+  "source_pilot": "qualification-20261125T070919.014403Z",
+  "new_native_verifier_runs": 0
+}
