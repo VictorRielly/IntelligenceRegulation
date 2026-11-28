@@ -902,6 +902,19 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:53 UTC, two reproduction gaps in Astra's published records are closed [Astra's
+    report for the rebuild; bytes and contents: my check].** The benchmark-coverage checker
+    published earlier today imports an auditor and links a report of Nov 12 that were on the
+    project's machine only. Astra rebuilt those scores in isolation (its report: all 4,872 stored
+    predictions reproduce the historical report byte for byte) and approved the four files for
+    publication; they hold code and aggregate scores, no text of any post and no single model
+    output. The app's README now also tells an operator how to check, before starting a publisher
+    pilot, whether the machine would admit it; Astra ran that check and it reported 190.4 GiB
+    available against the 197 GiB needed. I checked the five files against Astra's list (sizes and
+    SHA-256, in the working tree and as staged), read the README change and scanned the four support
+    files; I did not run the rebuild, and I carry no quality figure from the Nov 12 report here
+    because I have not read what each one counts. Record:
+    `results/zk60_astra_20261026/app_multichunk_quality_20261128/REPRODUCTION_FILES.json`.
     **Nov 28, 21:42 UTC, a survey of every runtime switch on the verifier's path [reading; a
     citation script of 101 checks re-run by me; two rows read by me]: two more default paths of the
     installed verifier have no Lean theorem, and they are my next Lean items.** Three times this

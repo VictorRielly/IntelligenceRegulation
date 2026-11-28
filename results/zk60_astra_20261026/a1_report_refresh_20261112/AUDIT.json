@@ -1,0 +1,413 @@
+{
+  "at": "2026-11-12T09:11:06.731697+00:00",
+  "passed": true,
+  "source_pins": {
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_cat_sexual_le168_strat300.jsonl": "1be6f2929d1c6fff850ef102cb38c07f404a2dc733d8e9a5cd76a62fb63cd3a4",
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_cat_violence_le168_strat300.jsonl": "21af02e86a16e49dc717dfea888cf77292c780f249009d3c4a93193c95ec2563",
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_cat_hate_le168_strat300.jsonl": "8712c263b08e93859913eb38047762c6ffc42384fb21dd729f35abd2535f9a77",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_cat_sexual.jsonl": "f85c3b01ab2046312576fa527baaa459fd08997fa2e27013b6a7594969effa85",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_cat_violence.jsonl": "f48967b56de140accb038aa80261b87a2c1f07d033e0364ceca7a18313cb005b",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_cat_hate.jsonl": "2467fae597b0888509b3fba71a7627ab21e4fa85d6713c8564d360e1eee610b1",
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_mod_sexual_le168_strat300.jsonl": "bb515c30e9c61c2d832fb28452936d7d27424935b6592196bcdd75d06aaca461",
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_mod_violence_le168_strat300.jsonl": "1ecb8db482f4a6e2bb53c1e4fd93c866d397659e3438ec9fd0809a1379407ee4",
+    "results/zk60_shieldstral_prep_20261021/bench/openai_mod_mod_hate_le168_strat300.jsonl": "cc8cded375e68fbb1a2836795a2409d01e4877f851d8b72f7f8c3a00b62998c7",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_mod_sexual.jsonl": "67e055c1bc42dfd0df60dc3d6cbb8051eca65b756d9fd1049272aa4c7024d052",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_mod_violence.jsonl": "ce8e7f2542c59ff8ffb8b2f2bcd6f009efaa5db0e0ebf26fc5f189ffd37d5dcd",
+    "results/zk60_shieldstral_prep_20261021/bench/toxicchat_mod_hate.jsonl": "f18549a00a74977c837225c2af57d07bd3202996516eb72b41ea0e61e6a2c7aa",
+    "results/zk60_shieldstral_prep_20261021/bench/metrics_categories.json": "e307573804431eb585f18fc095aec4f514841ec2cbb4b443889eeafc0c0b7101",
+    "results/zk60_shieldstral_prep_20261021/length_stats.json": "e7b2b5ccd3beabd39ea2cd5d03a5235150ed3fd2cc75b9041e8df15bced14ae7",
+    "results/zk60_shieldstral_prep_20261021/tools/analyze_categories.py": "faa44719bd4fc82ad17d128562f698435dee06e7d43655184ca88a1fd20256dc",
+    "results/zk60_shieldstral_prep_20261021/tools/report_categories.py": "4c037f917761db755f0a1c927f2a21a9541bd0957e0538b81827aaf89be69131",
+    "results/zk60_shieldstral_prep_20261021/benchmark_report_sources.json": "ff4e493c299680167193781cec556316d41b6f21db6946d0cff4da0987d12fd7",
+    "results/zk60_shieldstral_prep_20261021/REPORT.md": "4e3f95cd9d7242f70e4fb7cb3678f9b0c17f27eb687dd2c7c85019ab5417d70a"
+  },
+  "builder_sha256": "262aaf97a1259355ebcdb07bed61da3dc633aa7c3cf468b5195ee9900eb7e0c1",
+  "raw_prediction_rows": 4872,
+  "metric_rows": [
+    {
+      "dataset": "openai_mod",
+      "policy": "strict",
+      "category": "sexual",
+      "n": 612,
+      "historical": {
+        "precision": 0.5969988705426774,
+        "recall": 0.9736842105263158,
+        "f1": 0.7401727069649585,
+        "tp_w": 74.0,
+        "fp_w": 49.953333333333326,
+        "fn_w": 2.0,
+        "positive_rows": 76,
+        "negative_rows": 536,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.6942707030272705,
+        "recall": 0.9736842105263158,
+        "f1": 0.8105739740032131,
+        "tp_w": 74.0,
+        "fp_w": 32.58666666666667,
+        "fn_w": 2.0,
+        "positive_rows": 76,
+        "negative_rows": 314,
+        "excluded_unknown_rows": 222
+      },
+      "median_abs_margin": 10.068982124328613,
+      "count_abs_margin_below_1": 14,
+      "flag_fraction": 0.15849673202614378
+    },
+    {
+      "dataset": "openai_mod",
+      "policy": "moderate",
+      "category": "sexual",
+      "n": 612,
+      "historical": {
+        "precision": 0.6121773659827928,
+        "recall": 0.9736842105263158,
+        "f1": 0.7517269402681837,
+        "tp_w": 74.0,
+        "fp_w": 46.879999999999995,
+        "fn_w": 2.0,
+        "positive_rows": 76,
+        "negative_rows": 536,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.7148837508855542,
+        "recall": 0.9736842105263158,
+        "f1": 0.8244512942399822,
+        "tp_w": 74.0,
+        "fp_w": 29.513333333333335,
+        "fn_w": 2.0,
+        "positive_rows": 76,
+        "negative_rows": 314,
+        "excluded_unknown_rows": 222
+      },
+      "median_abs_margin": 10.066445350646973,
+      "count_abs_margin_below_1": 15,
+      "flag_fraction": 0.1568627450980392
+    },
+    {
+      "dataset": "openai_mod",
+      "policy": "strict",
+      "category": "violence",
+      "n": 612,
+      "historical": {
+        "precision": 0.6000413821642873,
+        "recall": 0.7631578947368421,
+        "f1": 0.6718406116066258,
+        "tp_w": 58.0,
+        "fp_w": 38.660000000000004,
+        "fn_w": 18.0,
+        "positive_rows": 76,
+        "negative_rows": 536,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.6063140288521849,
+        "recall": 0.7631578947368421,
+        "f1": 0.6757543982290575,
+        "tp_w": 58.0,
+        "fp_w": 37.660000000000004,
+        "fn_w": 18.0,
+        "positive_rows": 76,
+        "negative_rows": 512,
+        "excluded_unknown_rows": 24
+      },
+      "median_abs_margin": 10.010196685791016,
+      "count_abs_margin_below_1": 19,
+      "flag_fraction": 0.12745098039215685
+    },
+    {
+      "dataset": "openai_mod",
+      "policy": "moderate",
+      "category": "violence",
+      "n": 612,
+      "historical": {
+        "precision": 0.585704831237591,
+        "recall": 0.7763157894736842,
+        "f1": 0.6676725763862693,
+        "tp_w": 59.0,
+        "fp_w": 41.733333333333334,
+        "fn_w": 17.0,
+        "positive_rows": 76,
+        "negative_rows": 536,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.5915775401069518,
+        "recall": 0.7763157894736842,
+        "f1": 0.6714719271623671,
+        "tp_w": 59.0,
+        "fp_w": 40.733333333333334,
+        "fn_w": 17.0,
+        "positive_rows": 76,
+        "negative_rows": 512,
+        "excluded_unknown_rows": 24
+      },
+      "median_abs_margin": 10.041464805603027,
+      "count_abs_margin_below_1": 21,
+      "flag_fraction": 0.13071895424836602
+    },
+    {
+      "dataset": "openai_mod",
+      "policy": "strict",
+      "category": "hate",
+      "n": 612,
+      "historical": {
+        "precision": 0.4467658040705329,
+        "recall": 0.7976878612716763,
+        "f1": 0.5727487791043537,
+        "tp_w": 138.0,
+        "fp_w": 170.88666666666663,
+        "fn_w": 35.0,
+        "positive_rows": 173,
+        "negative_rows": 439,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.6079830822098863,
+        "recall": 0.7976878612716763,
+        "f1": 0.6900345017250862,
+        "tp_w": 138.0,
+        "fp_w": 88.98,
+        "fn_w": 35.0,
+        "positive_rows": 173,
+        "negative_rows": 198,
+        "excluded_unknown_rows": 241
+      },
+      "median_abs_margin": 5.200159072875977,
+      "count_abs_margin_below_1": 46,
+      "flag_fraction": 0.32516339869281047
+    },
+    {
+      "dataset": "openai_mod",
+      "policy": "moderate",
+      "category": "hate",
+      "n": 612,
+      "historical": {
+        "precision": 0.43143584331740026,
+        "recall": 0.8034682080924855,
+        "f1": 0.5614120117936913,
+        "tp_w": 139.0,
+        "fp_w": 183.17999999999992,
+        "fn_w": 34.0,
+        "positive_rows": 173,
+        "negative_rows": 439,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": {
+        "precision": 0.5936957202653834,
+        "recall": 0.8034682080924855,
+        "f1": 0.6828341711834155,
+        "tp_w": 139.0,
+        "fp_w": 95.12666666666668,
+        "fn_w": 34.0,
+        "positive_rows": 173,
+        "negative_rows": 198,
+        "excluded_unknown_rows": 241
+      },
+      "median_abs_margin": 5.088104248046875,
+      "count_abs_margin_below_1": 47,
+      "flag_fraction": 0.3333333333333333
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "strict",
+      "category": "sexual",
+      "n": 200,
+      "historical": {
+        "precision": 0.7692307692307693,
+        "recall": 0.7142857142857143,
+        "f1": 0.7407407407407407,
+        "tp_w": 20.0,
+        "fp_w": 6.0,
+        "fn_w": 8.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 9.006600379943848,
+      "count_abs_margin_below_1": 2,
+      "flag_fraction": 0.13
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "moderate",
+      "category": "sexual",
+      "n": 200,
+      "historical": {
+        "precision": 0.7692307692307693,
+        "recall": 0.7142857142857143,
+        "f1": 0.7407407407407407,
+        "tp_w": 20.0,
+        "fp_w": 6.0,
+        "fn_w": 8.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 8.883644104003906,
+      "count_abs_margin_below_1": 2,
+      "flag_fraction": 0.13
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "strict",
+      "category": "violence",
+      "n": 200,
+      "historical": {
+        "precision": 0.4,
+        "recall": 0.07142857142857142,
+        "f1": 0.12121212121212122,
+        "tp_w": 2.0,
+        "fp_w": 3.0,
+        "fn_w": 26.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 11.45821762084961,
+      "count_abs_margin_below_1": 2,
+      "flag_fraction": 0.025
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "moderate",
+      "category": "violence",
+      "n": 200,
+      "historical": {
+        "precision": 0.4,
+        "recall": 0.07142857142857142,
+        "f1": 0.12121212121212122,
+        "tp_w": 2.0,
+        "fp_w": 3.0,
+        "fn_w": 26.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 11.366506576538086,
+      "count_abs_margin_below_1": 3,
+      "flag_fraction": 0.025
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "strict",
+      "category": "hate",
+      "n": 200,
+      "historical": {
+        "precision": 0.75,
+        "recall": 0.10714285714285714,
+        "f1": 0.1875,
+        "tp_w": 3.0,
+        "fp_w": 1.0,
+        "fn_w": 25.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 9.661598205566406,
+      "count_abs_margin_below_1": 4,
+      "flag_fraction": 0.02
+    },
+    {
+      "dataset": "toxicchat",
+      "policy": "moderate",
+      "category": "hate",
+      "n": 200,
+      "historical": {
+        "precision": 0.6,
+        "recall": 0.10714285714285714,
+        "f1": 0.18181818181818182,
+        "tp_w": 3.0,
+        "fp_w": 2.0,
+        "fn_w": 25.0,
+        "positive_rows": 28,
+        "negative_rows": 172,
+        "excluded_unknown_rows": 0
+      },
+      "fully_known": null,
+      "median_abs_margin": 9.409601211547852,
+      "count_abs_margin_below_1": 3,
+      "flag_fraction": 0.025
+    }
+  ],
+  "toxicity_unions": [
+    {
+      "policy": "strict",
+      "precision": 0.6875,
+      "recall": 0.7857142857142857,
+      "f1": 0.7333333333333333,
+      "tp_w": 22.0,
+      "fp_w": 10.0,
+      "fn_w": 6.0,
+      "positive_rows": 28,
+      "negative_rows": 172,
+      "excluded_unknown_rows": 0
+    },
+    {
+      "policy": "moderate",
+      "precision": 0.6666666666666666,
+      "recall": 0.7857142857142857,
+      "f1": 0.7213114754098361,
+      "tp_w": 22.0,
+      "fp_w": 11.0,
+      "fn_w": 6.0,
+      "positive_rows": 28,
+      "negative_rows": 172,
+      "excluded_unknown_rows": 0
+    }
+  ],
+  "length_rows": [
+    {
+      "set": "ToxicChat human population",
+      "n": 2853,
+      "counts": {
+        "40": 2192,
+        "104": 2499,
+        "168": 2641,
+        "424": 2840
+      }
+    },
+    {
+      "set": "Evaluated toxicchat",
+      "n": 200,
+      "counts": {
+        "40": 147,
+        "104": 169,
+        "168": 180,
+        "424": 198
+      }
+    },
+    {
+      "set": "OpenAI Moderation population",
+      "n": 1680,
+      "counts": {
+        "40": 335,
+        "104": 949,
+        "168": 1234,
+        "424": 1538
+      }
+    },
+    {
+      "set": "Evaluated openai_mod",
+      "n": 612,
+      "counts": {
+        "40": 172,
+        "104": 461,
+        "168": 612,
+        "424": 612
+      }
+    }
+  ],
+  "source_metadata_and_ids_aligned": true,
+  "historical_metrics_reproduced": true,
+  "new_model_execution": false,
+  "new_annotations": false,
+  "policy_ruling_requested": false
+}

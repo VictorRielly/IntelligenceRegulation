@@ -28,10 +28,23 @@ On the configured Mac, select `PM_PROVER=shieldstral-fast-w16r2` and the residen
 writer. The operator starts the local app and provides an ordinary author key
 using `tools/create_author.py HANDLE`. An invited author can sign in, submit
 short text already intended to be public, and follow it under **Your submissions**.
-A guest can open the feed without an account. After all three category proofs
-pass, the guest can read the text, inspect the labels, check the local ledger
+A guest can open the feed without an account. After the proofs for every chunk
+in all three categories pass, the guest can read the text, inspect the labels, check the local ledger
 batch and download the signed manifest and proof bundle. The author can also
 request a new verification of the stored proofs and their binding to the post.
+
+Before starting a publisher pilot, the operator can check current admission
+from this app directory, in the same environment used to start the service.
+
+```sh
+python3 ../../scripts/zk60_resource_guard.py check --class gpu --need-gib 196
+```
+
+The installed resident publisher requests 196 GiB. The guard also checks its
+memory margin, disk space, GPU and job locks. `WOULD WAIT/REFUSE` gives the
+current reason. `OK to start now` describes that moment. The publisher takes
+the lock and checks again when work is submitted. [Installed profile](deploy.json) ·
+[Four-receipt pilot admission record](../../results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md)
 
 To try the signature check before setting up the app, download the
 [62 KiB offline example](../../results/zk60_astra_20261026/app_pilot_sample_20261126/proven-media-signature-example.zip).
