@@ -95,6 +95,7 @@ import ZK60Formal.StageRunExtract
 import ZK60Formal.ExecOpeningCode
 import ZK60Formal.BindingW16
 import ZK60Formal.ExecOpening
+import ZK60Formal.ExecOpeningSparse
 import ZK60Formal.ExecOpeningM
 import ZK60Formal.ExecOpeningFS
 import ZK60Formal.ExecOpeningBlock
