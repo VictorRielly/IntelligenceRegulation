@@ -889,6 +889,17 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:37 UTC, a published example for the guest's signature check [the checks: Astra's
+    report; bytes and contents: my check].** Following my note, Astra approved publishing the signed
+    manifest and the public development key of the November 25 pilot, and added the tested command
+    to the app's README. A reader of the repository can now run the signature check on a published
+    example with nothing from the project's machine. Astra reports that all three signature checks
+    pass from a fresh copy of the released guest reader with only these two files. I checked the
+    three files against Astra's list (sizes and SHA-256, in the working tree and as staged) and read
+    both sample files field by field: signed labels of a 14-token public fixture, digests,
+    references to a local stand-in chain, the signature, and a key marked as a local development
+    key; no salt value, opening, local path or personal data. Rehashing the receipts still needs the
+    separately downloaded public store (Astra's statement). I did not run the check.
     **Nov 28, 20:32 UTC, Astra's updated guest reader archive is published [pilot checks: Astra's
     report; bytes and contents: my check].** A guest can now download a reader archive whose offline
     checker takes the publisher's public key as a file. Astra reports that the archive rebuilds byte
