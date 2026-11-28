@@ -140,3 +140,38 @@ class lists partition the names). Output of the second:
   Lean theorem: the embedding fold (`HL_A26_EMB`) and the weight folds (`HL_FSP_ROW_FOLD`,
   `HL_FSP_COL_FOLD`). Each needs a model of the integer sums, a proof that they do not overflow, and a proof that
   one reduction gives the field sum. They are my next Lean items, the embedding fold first.
+
+## Update, later on 2026-11-28: the two differences now have Lean theorems
+
+Rows 1 and 2 of "Rows where the Lean model does not follow the default path" each have a Lean file now, merged after
+a reading by an agent that did not write it.
+
+- **HL_A26_EMB:** `formal/ZK60Formal/ExecEmbFoldLimb.lean`. A model of the limb form (`embLimbRow`, `embFoldLimb`;
+  the switch is a `Bool` argument, the length test and its fallback are modelled), bounds showing that no `i64`
+  partial sum and no `i128` step leaves its range (`embLimbSums_partial_bound`, `embLimbReduce_arg_bound`), and
+  `embFoldLimb_eq`: for both settings of the switch and every point the list equals `embFoldL` as `Fp2` words, from
+  `P.Valid` alone. Reading: `EMB_LIMB_READ_20261128.md` (six verdicts, all "stands", two with a limit).
+- **HL_FSP_ROW_FOLD, HL_FSP_COL_FOLD:** `formal/ZK60Formal/ExecWeightFoldDeferred.lean`. Models of `fold_rows_i8`
+  and `fold_cols_i8` in both forms, bounds for every product and every partial sum in `i128` for any 64-bit
+  coefficient words (`wf_term_bound`, `wf_partial_bound`), `wf_out_eq` (one output, word equality),
+  `wf_foldRows_eq` and `wf_foldCols_eq` (the switch changes no word, for every shape), and a lemma
+  `wf_fieldOut_wsumF` toward the form of `foldTab`'s entries. Reading: `WFOLD_DEFERRED_READ_20261128.md` (six
+  verdicts, all "stands", three with a limit).
+
+Limits, from the two readings:
+
+- The Rust's `i64` and `i128` arithmetic is not modelled as wrapping arithmetic. The files prove that every
+  intermediate value stays inside the type's range; that a wrapping sum then equals the integer sum is said in
+  comments, not proved.
+- The embedding model fixes the row width at 3072 (the installed classifier's). The chunked walk and the parallel
+  iterators of the weight folds are argued in comments.
+- Nothing in the tree is restated on the new definitions; the run-level theorems still name `embFoldL` and
+  `foldTab`. For the weight folds one step is missing between `wf_fieldOut_wsumF` and `foldTab`: the public
+  multipliers, the index maps and the transposed axis. The code multiplies the multipliers into the eq words
+  (`accuracy_fold.rs` 1076-1079); the Lean weights at the export check's embedding hold them inside each weight value
+  (`BlockR13HostExportCheck.lean` 520-530). That answers the point left "not determined" in row 1 above.
+- A finding about the code: the comment at `accuracy_fold.rs` 1147-1148 says the verifier side never reads speed
+  switches, but its call at 1150 reaches `mle.rs` 160 and 185, which read these two. By the theorems above they
+  change no word; the sentence itself is inaccurate.
+- Not covered: the `i32` folds (`fold_rows_i32`, called from `hashline/src/zk.rs` and `layer.rs`). Whether those
+  call sites are on the installed profile's verifier path is not determined.
