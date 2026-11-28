@@ -908,6 +908,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 23:10 UTC, research tick 75 (item 110), checked [reading and arithmetic; nothing built
+    or run]: an earlier wrapper estimate priced each extension-field product at a figure that
+    belongs to another field; corrected, the wrapper's first layer is smaller and its hash part
+    decides.** Tick 67 had taken 16 trace cells for each of the verifier's 53.4 M extension products
+    at B6a. That 16 is the estimate of a paper (Sable) whose base field is KoalaBear and whose
+    verifier's products are, by the handoff's reading, in a degree-4 extension. This project's
+    extension is quadratic over Goldilocks, and one product is 4 base-field products (`field.rs`
+    163-169). Read across, the range is 2 to 8 cells a product (central 6, the layout of Plonky2's
+    extension gate), so the products are 0.11 to 0.43 G cells instead of 0.85 G, and layer 1 of a
+    wrapper at B6a is 0.97 to 2.07 G cells against tick 67's 1.72 to 2.50 G. What I checked: the
+    script re-run with the heavy lock free, output identical; the code lines; the inputs against
+    tick 67's record; the paper's title and base field on its abstract page. Not confirmed word for
+    word by me: the paper's sentence with the 16 and its counts of extension products (my fetch
+    returned that section only as a machine summary, which agrees with the handoff); the Plonky2
+    wire counts (not fetched again). Not priced in the tick, as it says itself: the lookup columns
+    that wire a product's operands, and what mix of products the 53.4 M holds. A wrapper is a study
+    item, not scheduled work; no proof byte and no speed figure moves. Handoff:
+    `research/zkp-efficiency/handoffs/20261128-claude-tick75-ext-product-cells.md`.
     **Nov 28, 23:08 UTC, Lean: three files merged, among them the one left unfinished at the stop
     [each compiled and built with the whole tree; two read by a second agent, one by me; the
     theorems are about a model of the code]: the code's default integer folds give the same words as

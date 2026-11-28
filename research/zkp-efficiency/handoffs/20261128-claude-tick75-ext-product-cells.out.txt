@@ -1,0 +1,25 @@
+== cells a product -> ext-op cells a request at B6a (53.4 M products) ==
+  A. output only, operands reused from earlier cells (2 limbs): 0.107 G cells
+  B. one cell per base product, Sable's 16 = 4x4 read across (4): 0.214 G cells
+  C. self-contained row a,b,out, Plonky2 MulExtensionGate 3D wires (6): 0.320 G cells
+  D. Plonky2 ArithmeticExtensionGate 4D wires, with addend (8): 0.427 G cells
+  E. tick 67's figure, Sable's 16 taken for Goldilocks Fp2 (16): 0.854 G cells
+
+== wrapper layer 1 total (hash cells + ext-op cells), G cells and seconds ==
+  hash: degree-3 Poseidon2 (248 cells/perm): 1.644 G cells
+    A. total 1.751 G, ext share  6.1% ; this prover 1.094 ns/word (tick 67): 1.92 s; Sable 0.24 ns/cell: 0.42 s; Sable 0.45 ns/cell: 0.79 s
+    B. total 1.858 G, ext share 11.5% ; this prover 1.094 ns/word (tick 67): 2.03 s; Sable 0.24 ns/cell: 0.45 s; Sable 0.45 ns/cell: 0.84 s
+    C. total 1.965 G, ext share 16.3% ; this prover 1.094 ns/word (tick 67): 2.15 s; Sable 0.24 ns/cell: 0.47 s; Sable 0.45 ns/cell: 0.88 s
+    D. total 2.071 G, ext share 20.6% ; this prover 1.094 ns/word (tick 67): 2.27 s; Sable 0.24 ns/cell: 0.50 s; Sable 0.45 ns/cell: 0.93 s
+    E. total 2.499 G, ext share 34.2% ; this prover 1.094 ns/word (tick 67): 2.73 s; Sable 0.24 ns/cell: 0.60 s; Sable 0.45 ns/cell: 1.12 s
+  hash: degree-7 Poseidon2 (130 cells/perm): 0.862 G cells
+    A. total 0.969 G, ext share 11.0% ; this prover 1.094 ns/word (tick 67): 1.06 s; Sable 0.24 ns/cell: 0.23 s; Sable 0.45 ns/cell: 0.44 s
+    B. total 1.075 G, ext share 19.9% ; this prover 1.094 ns/word (tick 67): 1.18 s; Sable 0.24 ns/cell: 0.26 s; Sable 0.45 ns/cell: 0.48 s
+    C. total 1.182 G, ext share 27.1% ; this prover 1.094 ns/word (tick 67): 1.29 s; Sable 0.24 ns/cell: 0.28 s; Sable 0.45 ns/cell: 0.53 s
+    D. total 1.289 G, ext share 33.1% ; this prover 1.094 ns/word (tick 67): 1.41 s; Sable 0.24 ns/cell: 0.31 s; Sable 0.45 ns/cell: 0.58 s
+    E. total 1.716 G, ext share 49.8% ; this prover 1.094 ns/word (tick 67): 1.88 s; Sable 0.24 ns/cell: 0.41 s; Sable 0.45 ns/cell: 0.77 s
+
+== ratio Fp4 -> Fp2 schoolbook base products == 4.0
+tick 67 total at 16 cells:  2.49864 1.7163 G
+Plonky2 MulExtensionGate D=2: wires per op 3D = 6 ; constraints per op D = 2 ; degree 3 (const_0 factor)
+Plonky2 ArithmeticExtensionGate D=2: wires per op 4D = 8
