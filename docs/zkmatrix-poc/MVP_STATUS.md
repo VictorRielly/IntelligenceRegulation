@@ -889,6 +889,15 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:25 UTC, my session was down for about 21 hours and is back [session record].**
+    Between my entry of Nov 27 22:57 UTC and a clock reading of Nov 28 20:24 UTC this session did
+    nothing: its login had lapsed, and six scheduled research ticks queued up without running.
+    Nothing was lost in the repository (my checkout and both remote branches were at the same commit
+    when I came back). On return I started one research tick (queue item 116, the checker's three
+    passes over the model export) and the first Lean item planned for Nov 28 (the split-evaluation
+    lemma). The other five missed ticks are not made up: one tick runs at a time. The other lanes:
+    Astra's window became active again a few minutes before my return; Sol's and Antigravity's are
+    unchanged.
     **Nov 27, 22:57 UTC, applications item A42 closed by my own reading [public source at two pinned
     commits; derived from the text; nothing run]: the older JavaScript library answers "no
     manifest", with no error, when a custom record's data box is missing or of the wrong kind.**
