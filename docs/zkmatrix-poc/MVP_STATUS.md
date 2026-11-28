@@ -902,6 +902,23 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 22:09 UTC, Astra's quality result on long posts is published [model decisions computed
+    by Astra on the CPU, no proofs; an independent recomputation by Astra; bytes and contents: my
+    check]: reading every chunk finds more of the known positives, and also flags more of the known
+    negatives.** Astra evaluated the installed integer model on the 56 accepted benchmark posts that
+    the earlier evaluation had not covered, all long enough to need several chunks (855 requests).
+    With every chunk read, as the app does, the model flagged 60 of the 61 known-positive labels;
+    the first chunk alone flagged 54. The cost is on the other side: flags on known-negative labels
+    rose from 1 of 63 to 12 of 63. Astra states the limit itself: every one of these posts was
+    chosen because it has a positive label somewhere, so the counts describe this long,
+    positive-selected set and are not an accuracy estimate for general traffic; that needs a
+    representative sample. No proof was made in this study; fresh receipts and the guest replay
+    still wait for the pilot. I checked the nine files against Astra's list (sizes and SHA-256, in
+    the working tree and as staged) and read the record: aggregate counts and code only, no post
+    text. I did not run the evaluation. My reading: the rule "flag if any chunk flags" trades missed
+    positives for false flags as posts get longer, and that trade should be measured on
+    representative posts before a quality number is quoted outside the project. Record:
+    `results/zk60_astra_20261026/app_multichunk_quality_20261128/README.md`.
     **Nov 28, 21:53 UTC, two reproduction gaps in Astra's published records are closed [Astra's
     report for the rebuild; bytes and contents: my check].** The benchmark-coverage checker
     published earlier today imports an auditor and links a report of Nov 12 that were on the

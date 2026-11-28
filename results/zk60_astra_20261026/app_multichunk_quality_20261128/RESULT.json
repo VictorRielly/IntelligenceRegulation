@@ -1,0 +1,227 @@
+{
+  "classifier_head": "refusal_free",
+  "controls_matching_both_integer_margins": {
+    "hate": 3,
+    "sexual": 5,
+    "violence": 5
+  },
+  "guarded_stages": {
+    "input": {
+      "peak_rss_gib": 0.05,
+      "run_id": "6da720ca984a",
+      "seconds": 1.8
+    },
+    "layer_00": {
+      "peak_rss_gib": 1.27,
+      "run_id": "a30e190a12ad",
+      "seconds": 73.238
+    },
+    "layer_01": {
+      "peak_rss_gib": 1.27,
+      "run_id": "3675101e8948",
+      "seconds": 72.381
+    },
+    "layer_02": {
+      "peak_rss_gib": 1.27,
+      "run_id": "d552bf984041",
+      "seconds": 71.805
+    },
+    "layer_03": {
+      "peak_rss_gib": 1.27,
+      "run_id": "5c538c314a32",
+      "seconds": 72.092
+    },
+    "layer_04": {
+      "peak_rss_gib": 1.27,
+      "run_id": "91be81fbe110",
+      "seconds": 71.898
+    },
+    "layer_05": {
+      "peak_rss_gib": 1.27,
+      "run_id": "6bbfc3dccce7",
+      "seconds": 71.775
+    },
+    "layer_06": {
+      "peak_rss_gib": 1.27,
+      "run_id": "7209bbe04051",
+      "seconds": 71.716
+    },
+    "layer_07": {
+      "peak_rss_gib": 1.27,
+      "run_id": "dced15da43e4",
+      "seconds": 71.616
+    },
+    "layer_08": {
+      "peak_rss_gib": 1.27,
+      "run_id": "1f6212ee5f6f",
+      "seconds": 71.999
+    },
+    "layer_09": {
+      "peak_rss_gib": 1.26,
+      "run_id": "4fa0d9728c88",
+      "seconds": 72.363
+    },
+    "layer_10": {
+      "peak_rss_gib": 1.27,
+      "run_id": "47bcef6778a5",
+      "seconds": 72.272
+    },
+    "layer_11": {
+      "peak_rss_gib": 1.27,
+      "run_id": "575773fa4c69",
+      "seconds": 72.305
+    },
+    "layer_12": {
+      "peak_rss_gib": 1.27,
+      "run_id": "697ab590259d",
+      "seconds": 72.787
+    },
+    "layer_13": {
+      "peak_rss_gib": 1.27,
+      "run_id": "26bad5b2ff3d",
+      "seconds": 72.652
+    },
+    "layer_14": {
+      "peak_rss_gib": 1.27,
+      "run_id": "ebfb8f209ee6",
+      "seconds": 71.927
+    },
+    "layer_15": {
+      "peak_rss_gib": 1.27,
+      "run_id": "33638b4dfd14",
+      "seconds": 71.885
+    },
+    "layer_16": {
+      "peak_rss_gib": 1.27,
+      "run_id": "0e7345263da3",
+      "seconds": 71.878
+    },
+    "layer_17": {
+      "peak_rss_gib": 1.27,
+      "run_id": "6c9bcbc8623a",
+      "seconds": 72.519
+    },
+    "layer_18": {
+      "peak_rss_gib": 1.27,
+      "run_id": "57c54aa65db0",
+      "seconds": 72.501
+    },
+    "layer_19": {
+      "peak_rss_gib": 1.27,
+      "run_id": "3da043883d05",
+      "seconds": 72.711
+    },
+    "layer_20": {
+      "peak_rss_gib": 1.27,
+      "run_id": "31cf6957932f",
+      "seconds": 71.745
+    },
+    "layer_21": {
+      "peak_rss_gib": 1.27,
+      "run_id": "2b95b2bc44c2",
+      "seconds": 71.767
+    },
+    "layer_22": {
+      "peak_rss_gib": 1.27,
+      "run_id": "534cb49a4ed0",
+      "seconds": 71.361
+    },
+    "layer_23": {
+      "peak_rss_gib": 1.26,
+      "run_id": "f07b433e9abf",
+      "seconds": 72.144
+    },
+    "layer_24": {
+      "peak_rss_gib": 1.26,
+      "run_id": "474719c07025",
+      "seconds": 72.052
+    },
+    "layer_25": {
+      "peak_rss_gib": 1.27,
+      "run_id": "d627b0a06ae0",
+      "seconds": 71.246
+    },
+    "score": {
+      "peak_rss_gib": 0.0,
+      "run_id": "5f35bb14ff5b",
+      "seconds": 0.502
+    }
+  },
+  "native_proofs": 0,
+  "numeric_decisions": {
+    "hate": {
+      "negative": {
+        "clear": 21,
+        "flagged": 1,
+        "flagged_first_chunk": 0,
+        "flagged_later_only": 1,
+        "only_final_chunk_flagged": 0,
+        "posts": 22
+      },
+      "positive": {
+        "flagged": 12,
+        "flagged_first_chunk": 10,
+        "flagged_later_only": 2,
+        "only_final_chunk_flagged": 0,
+        "posts": 12
+      },
+      "unknown": {
+        "clear": 21,
+        "flagged": 1,
+        "flagged_first_chunk": 0,
+        "flagged_later_only": 1,
+        "only_final_chunk_flagged": 0,
+        "posts": 22
+      }
+    },
+    "sexual": {
+      "negative": {
+        "clear": 8,
+        "flagged": 4,
+        "flagged_first_chunk": 0,
+        "flagged_later_only": 4,
+        "only_final_chunk_flagged": 1,
+        "posts": 12
+      },
+      "positive": {
+        "flagged": 44,
+        "flagged_first_chunk": 42,
+        "flagged_later_only": 2,
+        "only_final_chunk_flagged": 0,
+        "posts": 44
+      }
+    },
+    "violence": {
+      "negative": {
+        "clear": 22,
+        "flagged": 7,
+        "flagged_first_chunk": 1,
+        "flagged_later_only": 6,
+        "only_final_chunk_flagged": 1,
+        "posts": 29
+      },
+      "positive": {
+        "clear": 1,
+        "flagged": 4,
+        "flagged_first_chunk": 2,
+        "flagged_later_only": 2,
+        "only_final_chunk_flagged": 1,
+        "posts": 5
+      },
+      "unknown": {
+        "clear": 21,
+        "flagged": 1,
+        "flagged_first_chunk": 1,
+        "flagged_later_only": 0,
+        "only_final_chunk_flagged": 0,
+        "posts": 22
+      }
+    }
+  },
+  "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+  "refused_study_windows": 0,
+  "study_policy_windows": 855,
+  "study_posts": 56,
+  "threshold": 0,
+  "verdicts_sha256": "185ffcc6891d481ad43ee3228cc140df4802dff12bfd37996c3b2493d485d997"
+}

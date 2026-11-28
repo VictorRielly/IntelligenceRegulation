@@ -1,0 +1,19 @@
+{
+  "posts": 56,
+  "policy_windows": 855,
+  "positive_policy_windows": 303,
+  "positive_posts_by_policy": {
+    "sexual": 44,
+    "violence": 5,
+    "hate": 12
+  },
+  "exact_reference_controls": {
+    "sexual": 5,
+    "violence": 5,
+    "hate": 3
+  },
+  "context_tokens": 128,
+  "all_windows_full": true,
+  "all_prompt_ids_sha256": "dac504d65fd72f73b4b58cc3333ffb546220267ddd5d412ed04cf9dc82cdcc25",
+  "rows_sha256": "97758b3a63c1685b788341303b7b27ebc740c87eb90d66f2d7f4a10b74b1a920"
+}
