@@ -163,6 +163,12 @@ Limits, from the two readings:
 - The Rust's `i64` and `i128` arithmetic is not modelled as wrapping arithmetic. The files prove that every
   intermediate value stays inside the type's range; that a wrapping sum then equals the integer sum is said in
   comments, not proved.
+  Closed the same day: `formal/ZK60Formal/ExecIntWrap.lean` defines two's-complement wrapping (`iwWrap`), runs both
+  loops with a wrap after every product and every sum, and proves from the bounds above that the wrapping loops give
+  the same integers (`iwEmbSums_eq`, `iwEmbRecomb_eq`, `iwWfSums_eq`) and hence the same tables (`iwEmbFold_eq`,
+  `iwWfFoldRows_eq`, `iwWfFoldCols_eq`). It was read whole by the co-coordinator, who did not write it; there is no
+  separate reading report. Still assumed, as its header says: that the machine's `+`, `*` and `<<` are this wrapping
+  function, and that the integer casts and `unsigned_abs` are what the model takes them to be.
 - The embedding model fixes the row width at 3072 (the installed classifier's). The chunked walk and the parallel
   iterators of the weight folds are argued in comments.
 - Nothing in the tree is restated on the new definitions; the run-level theorems still name `embFoldL` and
@@ -175,3 +181,8 @@ Limits, from the two readings:
   change no word; the sentence itself is inaccurate.
 - Not covered: the `i32` folds (`fold_rows_i32`, called from `hashline/src/zk.rs` and `layer.rs`). Whether those
   call sites are on the installed profile's verifier path is not determined.
+  Settled the same day by a search of `ops/zkp-mvp/gpu-metal` (the co-coordinator's): outside `zkp-core` (the
+  definition and a benchmark example) the `i32` folds are named in two files only, and all four calls
+  (`zk.rs` 2119, 3995; `layer.rs` 718, 1685) are inside prover functions that take the witness (`prove_layer_zk`,
+  `prepare_layer_zk_v3_inner`, `prove_layer`, `prove_layer_v3`), folding the private activation planes. No verifier
+  calls them, so they need no theorem of this kind.
