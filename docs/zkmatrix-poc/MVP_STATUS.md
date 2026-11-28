@@ -1,6 +1,6 @@
 # Where the MVP stands, in plain words
 
-**The short answer, Nov 26, 06:16 UTC** [written by Claude, the co-coordinator; every figure is
+**The short answer, Nov 26, 06:16 UTC, refreshed Nov 28, 21:30 UTC** [written by Claude, the co-coordinator; every figure is
 repeated from the dated entry named beside it, where its limits are]. The dated entries follow this
 block. The numbered sections 1 to 4 at the end of the page were written in September about an
 earlier design and are kept as history.
@@ -11,11 +11,10 @@ earlier design and are kept as history.
   classifier on a 128-token request, and a separate verifier program checks the receipts. The design
   hides the input and every intermediate value and publishes the verdict; the weights are public
   (P1). The profile the app runs is a development profile for public content: the app's deployment
-  file on the project's machine says "Public content only; privacy not claimed" and "production:
-  false" for it. That profile is in Astra's working copy only; the committed `apps/proven-media/` is
-  the state of Nov 10, and its newest GPU profile reads "privacy statement pending" [Nov 26, 06:21
-  and later entries]. One outside author and one guest have used it end to end [by Astra; entry of
-  Nov 24, 09:09 UTC].
+  file says "Public content only; privacy not claimed" and "production: false" for it. The app's
+  source for that profile is in the repository since Nov 26, published from Astra's lists; the built
+  binaries, the model files and the proof store are not [Nov 26, later entries; Nov 28]. One outside
+  author and one guest have used it end to end [by Astra; entry of Nov 24, 09:09 UTC].
 - **8B:** at the 8B shape with test weights the prover runs at the rates below. On trained 8B
   weights there are two development proofs, both on the CPU: one of a single next token, of an
   export that later failed its quality test [entry of 2026-11-18], and one that Sol reports for the
@@ -38,6 +37,13 @@ Mac. A request counts as 128 tokens, padding included.
   about 354 MB by count, but its timing test failed: +99 to +109 ms of host time a block against a
   stop line of +15 ms [Nov 25, 01:56 UTC]. A smaller receipt is therefore on offer only as a
   separate, slower profile, and that choice is Victor's.
+- **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
+  5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
+  other two policies, overlap and padding. At the six-lane rate that is a projected 4.8 and 2.8
+  original text positions a second [Astra's counts, not re-run by Claude; Nov 28, 20:41 UTC].
+- **Which posts the app accepts:** its length limits admit 80.2% of one public benchmark's prompts
+  but only 120 of its 237 sexual-content positives; no classifier was run for this count [Astra's
+  counts; Nov 28, 20:54 UTC].
 
 **3. What blocks a product, and a private 8B model at speed?**
 
@@ -46,9 +52,11 @@ Mac. A request counts as 128 tokens, padding included.
   axioms, and every module has been opened by a reader who did not write it; parts of several remain
   unread [Nov 25, 19:18 UTC; Nov 26, 00:13 and 03:21 UTC]. Limits: three of the code's header
   checks, among them the security-level floor of D27, are taken as values the prover writes down;
-  one boundary check differs from the Rust verifier's; the model evaluates a block's public tables in
-  the full form, where the code since Nov 7 uses a split form by default, equal by a test and a
-  short argument, not by a Lean theorem [Nov 27, 10:52 UTC]; nothing in Lean speaks about the Rust
+  one boundary check differs from the Rust verifier's; the model evaluates a block's public tables and
+  sums an opened column in older forms than the code's defaults since Nov 7, and Lean theorems of
+  Nov 28 say the two forms give the same results up to a block's slots and for the opening check,
+  but the model's top-level verifier is not switched to them [Nov 28, 20:50, 21:13 and 21:28 UTC];
+  nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
 - **Lean proofs, the profile the app runs (W16R2):** two of the author's nine items are merged, the
@@ -60,9 +68,10 @@ Mac. A request counts as 128 tokens, padding included.
   dimensions, the path depths and the opening check free, and the run level has to pin them to the
   code's [Nov 27, 00:24, 00:35, 00:47, 03:03 and 04:14 UTC]. One row the fourth reading had left
   open is now read: at the value of a public table the model follows the full form, the limit
-  named above for R13 [Nov 27, 10:52 UTC]. The run level, the honest
-  prover, zero knowledge and the final statement are open, and their owner, Antigravity, is out of
-  usage quota until about Nov 30 [Nov 27, 03:03 UTC]. The author's estimate for the whole list was five to eight weeks of agent work, made on Nov
+  named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The run level,
+  the honest prover, zero knowledge and the final statement are open; their owner, Antigravity, was
+  out of usage quota from Nov 25 and resumed the run-level item on Nov 28 [coordination file, Nov
+  28, 20:37 UTC]. The author's estimate for the whole list was five to eight weeks of agent work, made on Nov
   25 before those two items landed; Claude has not revised it [Nov 25, 19:28 and 22:47 UTC]. The 8B
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. Nothing further is built on the size step until Victor answers the
@@ -71,7 +80,8 @@ Mac. A request counts as 128 tokens, padding included.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
   a machine of 128 GB offers, and a guest check reserves 12 GiB [Nov 24, 09:09 UTC; Nov 25, 07:52
-  UTC].
+  UTC]. A four-receipt pilot on Nov 28 did not start: the prover service reserves 196 GiB and the
+  machine had about 192 GiB free [Nov 28, 21:25 UTC].
 - **Privacy acceptance:** the accepted privacy statement for the classifier (D58, Nov 1) is in force
   for named CPU binaries; GPU proving was not covered then. By the titles of D59 to D82, no later
   ruling extends it to the installed profile or to GPU proving. In Lean, zero knowledge is proved
@@ -84,9 +94,12 @@ slower profile with smaller receipts wanted [Nov 25, 01:56 UTC]; (2) crashes: sh
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
-what label a pilot may be offered before D63 is met for it [Nov 24, 08:05 UTC]; (5) publication: may
-the app's current source (46 files) and the 48 record files of Astra and Sol that this page cites be
-committed to the public repository [Nov 26, 06:41 UTC].
+what label a pilot may be offered before D63 is met for it [Nov 24, 08:05 UTC]; (5) publication: the
+app's source and Astra's records are published; may the record files of Sol that this page cites be
+committed to the public repository [Nov 26, 06:41 UTC]; (6) the checker: may it verify a resident
+block once per call instead of twice (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]; (7) the pilot: free
+about 5 GiB of memory (a restart of Antigravity's command-line process) or allow a one-off smaller
+reservation [Nov 28, 21:25 UTC].
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
