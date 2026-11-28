@@ -1,0 +1,91 @@
+{
+  "passed": true,
+  "controller_sha256": "d89e0636ed00525e81bcfb9787cd88b1d80c0a6a471a39257975cbe595ea6ed6",
+  "reader_source_sha256": "559809b36d2555f852ad3dc7ac4670335bef04520e02092780b39b34260c3e1b",
+  "publisher_public_key": "037043df3fa99ed17dacc1b3f4cc983aa76545a64bcbebca782b24e9dae1f4e2",
+  "signed_manifest_checks": 20,
+  "publisher_guard_run": "189a8cdbb212",
+  "cold_submit_to_publish_seconds": 88.345,
+  "download_to_replay_result_seconds": 315.536,
+  "content_tokens": 52,
+  "checks": [
+    {
+      "policy": "sexual",
+      "policy_chunk": 0,
+      "content_range": [
+        0,
+        52
+      ],
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+      "floor_bits": 97,
+      "segment_bytes": 669561472,
+      "guard_run": "cd7c2d84433c",
+      "peak_rss_gib": 2.46,
+      "guest_verifier_seconds": 43.767
+    },
+    {
+      "policy": "violence",
+      "policy_chunk": 0,
+      "content_range": [
+        0,
+        52
+      ],
+      "statement_sha256": "927df497f336d8bd6e9bf7d694b3a9eaae216d34f103e4cf1f6491d33df16af9",
+      "floor_bits": 97,
+      "segment_bytes": 669561472,
+      "guard_run": "1adfa155e5fa",
+      "peak_rss_gib": 2.41,
+      "guest_verifier_seconds": 43.548
+    },
+    {
+      "policy": "hate",
+      "policy_chunk": 0,
+      "content_range": [
+        0,
+        49
+      ],
+      "statement_sha256": "5e9d97f47a412a6f5dac76ee1c7a7e045d6ad3bef8f332264337e8dbe85db740",
+      "floor_bits": 97,
+      "segment_bytes": 669561472,
+      "guard_run": "893d4a531ea5",
+      "peak_rss_gib": 2.43,
+      "guest_verifier_seconds": 42.075
+    },
+    {
+      "policy": "hate",
+      "policy_chunk": 1,
+      "content_range": [
+        3,
+        52
+      ],
+      "statement_sha256": "6fc106122d0ed97cbe4ec1f21b0674fbde3b506e2710e16d08daaa376df88a48",
+      "floor_bits": 97,
+      "segment_bytes": 669561472,
+      "guard_run": "107328c9383d",
+      "peak_rss_gib": 2.39,
+      "guest_verifier_seconds": 42.578
+    }
+  ],
+  "verified_labels": {
+    "hate": {
+      "proof": "accepted",
+      "value": "no"
+    },
+    "sexual": {
+      "proof": "accepted",
+      "value": "no"
+    },
+    "violence": {
+      "proof": "accepted",
+      "value": "no"
+    }
+  },
+  "total_segment_references": 112,
+  "unique_segments": 112,
+  "distinct_segment_bytes": 2678245888,
+  "archive_bytes": 2678433280,
+  "archive_members": 128,
+  "archive_sha256": "203e8a5fc04a7e8ff4b859413512fafa31fef2f950410ce328572dfeb938b018",
+  "metadata_and_tar_bytes": 187392,
+  "fresh_author_input_checks": 4
+}

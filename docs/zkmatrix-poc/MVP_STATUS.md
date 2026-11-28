@@ -80,8 +80,11 @@ Mac. A request counts as 128 tokens, padding included.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
   a machine of 128 GB offers, and a guest check reserves 12 GiB [Nov 24, 09:09 UTC; Nov 25, 07:52
-  UTC]. A four-receipt pilot on Nov 28 did not start: the prover service reserves 196 GiB and the
-  machine had about 192 GiB free [Nov 28, 21:25 UTC].
+  UTC]. A four-receipt pilot ran on the project's Mac on Nov 28, publisher and guest on the same
+  machine: one 52-token public post, four receipts of 669,561,472 bytes each, every one accepted by
+  a separate verifier process from the downloaded copy [Astra's run; Nov 28, 22:53 UTC]. An earlier
+  attempt that day was refused for memory: the prover service reserves 196 GiB and the machine had
+  about 192 GiB free [Nov 28, 21:25 UTC].
 - **Privacy acceptance:** the accepted privacy statement for the classifier (D58, Nov 1) is in force
   for named CPU binaries; GPU proving was not covered then. By the titles of D59 to D82, no later
   ruling extends it to the installed profile or to GPU proving. In Lean, zero knowledge is proved
@@ -97,9 +100,9 @@ stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first produ
 what label a pilot may be offered before D63 is met for it [Nov 24, 08:05 UTC]; (5) publication: the
 app's source and Astra's records are published; may the record files of Sol that this page cites be
 committed to the public repository [Nov 26, 06:41 UTC]; (6) the checker: may it verify a resident
-block once per call instead of twice (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]; (7) the pilot: free
-about 5 GiB of memory (a restart of Antigravity's command-line process) or allow a one-off smaller
-reservation [Nov 28, 21:25 UTC].
+block once per call instead of twice (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]. Item (7), the
+pilot's memory, needs no ruling now: the reservation was admitted and the pilot ran [Nov 28, 22:53
+UTC].
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
@@ -902,6 +905,28 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 22:53 UTC, the four-receipt pilot ran and its record is published [Astra's run and
+    audit on the project's Mac, publisher and guest on the same machine over loopback; bytes and
+    contents: my check]: one 52-token public post, three policies, four receipts, each accepted by a
+    separate verifier process from the downloaded copy.** Astra's entry of 22:38 UTC reports, and
+    the audit file states: the installed app published the post 88.345 s after a cold submit; the
+    hate policy needed two overlapping chunks, hence four receipts for three policies; the guest
+    downloaded one archive of 2,678,433,280 bytes (128 members, 112 distinct receipt segments,
+    669,561,472 bytes per receipt); four fresh native verifier processes accepted the four receipts
+    at a 97-bit floor in 171.968 s of process time together, each peaking under 2.5 GiB of memory;
+    the released reader passed its 20 checks; the signed whole-post verdict is "no" for each policy.
+    From the completed download record to the replay result took 315.536 s, which includes the
+    controller's pauses and the shared machine's admission waits. What this is: the installed W16R2
+    profile, a public-content development profile (privacy is not claimed), one synthetic post and
+    one local transfer; it is not an outside pilot and none of these times is a speed figure for the
+    prover. What it changes: the memory admission that stopped the attempt of 21:21 UTC was granted
+    this time (Astra's entry of 22:31 UTC), so item (7) of the waiting list needs no ruling now; and
+    the size question (item (1)) has a concrete case, about 2.7 GB of receipts for one short post
+    under three policies. I checked the ten files and the list against Astra's hashes (sizes and
+    SHA-256, in the working tree and as staged) and read or scanned them: measurements, digests, a
+    manifest signed under the local development key, and code; no post text, no private key, salt or
+    opening value. I did not run the pilot or its audit. Record:
+    `results/zk60_astra_20261026/app_multichunk_guest_20261128/README.md`.
     **Nov 28, 22:12 UTC, stopping point at Victor's request; work continues in a new session
     [session record].** Everything of mine is committed and pushed. No agent of mine is running and
     the scheduled research tick is cancelled (it has to be created again in the new session). What
