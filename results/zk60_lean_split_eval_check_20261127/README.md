@@ -48,3 +48,18 @@ of the system. Closing it takes one Lean lemma and a verifier model that follows
 
 - `check_split_eval.py`: 25 checks. Run from anywhere: `python3 -I check_split_eval.py`.
 - `check_split_eval.out.txt`: its output on 2026-11-27.
+
+## Update, 2026-11-28: the lemma is in the tree
+
+`formal/ZK60Formal/ExecMleSplit.lean` (new; one import line added to the root file) holds a list model of `SplitEq`
+and three theorems. `splitEq_evalExt`: for a canonical `r` of any length and any `v`, the split evaluation equals
+`evalMleExt v r` as `Option Fp2`, refusals included. `Block.tabValSplit_mapError` and
+`Block.tabValsSplit_mapError`: twins of `tabVal` and `tabVals` on the split form agree with the originals once the
+refusal text is mapped away. Axioms as printed: propext, Classical.choice, Quot.sound. The whole tree builds with the
+file (4047 jobs). An independent reading is in `results/zk60_claude_review_20261116/SPLIT_EVAL_READ_20261128.md`
+(six verdicts, all "stands", two with a limit).
+
+Still open, the second half of "a verifier model that follows the default branch": `slotStep`
+(`ExecBlockVerify.lean:327-354`) still calls `tabVals`; there is no twin of `slotStep`, and the theorems' one
+hypothesis (the words of rho canonical) is not stated at `slotStep`. The tree sum of the parallel reduce is argued in
+a comment, as it is for `eval_mle_ext`, not proved.
