@@ -902,6 +902,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:42 UTC, a survey of every runtime switch on the verifier's path [reading; a
+    citation script of 101 checks re-run by me; two rows read by me]: two more default paths of the
+    installed verifier have no Lean theorem, and they are my next Lean items.** Three times this
+    week a switch that is on by default made the Rust verifier run a faster form than the one the
+    Lean model follows. An agent read all the switches in the prover and verifier source (137 names
+    by its count) and sorted them: 13 can change what a verifier runs, 95 are prover-only, 21 are
+    timing or logging, 8 are test-harness names it could not place. Of the 13, two are now covered
+    by today's Lean theorems (the table evaluation and the opening sum), and two are off by default
+    with the model following the default. Two differences of the same kind remain on the installed
+    profile's path, each known equal only from Rust tests and a comment: the embedding fold in the
+    first stage (the code sums in exact integer limbs and reduces once; the model sums field words)
+    and the folds of the seven weight matrices (the code uses exact integer sums; the model's table
+    is a field sum). I read both rows in the code and in the Lean and they are as reported. The rest
+    concern hashing, which the model treats as given values, and three switches of an older
+    attention verifier and a public-receipt verifier for which no Lean model exists; I have not
+    checked whether a product path uses those. No error in the system is implied: these are places
+    where the proof is about a slightly different, older form of the code. Record:
+    `results/zk60_claude_review_20261116/VERIFIER_SWITCH_SURVEY_20261128.md`.
     **Nov 28, 21:28 UTC, Lean: the opening check's default sum over nonzero rows is now proved equal
     to the every-row sum the model uses [Lean, compiled; whole tree built; read by a second
     agent].** The Rust opening verifier tests each opened column against every group's row weights.
