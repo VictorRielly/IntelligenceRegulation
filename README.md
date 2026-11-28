@@ -60,9 +60,11 @@ entry there, where its limits are stated.
     it; parts remain unread.
   - Limits: three of the code's header checks are taken as values the prover writes down, one boundary check
     differs from the Rust verifier's, the model evaluates a block's public tables and sums an opened column in
-    older forms than the code's defaults (Lean theorems of 2026-11-28 say the two forms give the same results up to a
-    block's slots and for the opening check; the model's top-level verifier is not switched to them; this holds for
-    both profiles), nothing in Lean speaks about the Rust binary itself, and there is no compiled Lean verifier.
+    older forms than the code's defaults (Lean theorems of 2026-11-28 say the two forms give the same results up to
+    the block, fork and stage-loop verifiers and for the opening check, and that the code's integer folds of the
+    embedding table and of the weight matrices give the model's field words; the model's run-level verifier is not
+    switched to these forms; this holds for both profiles), nothing in Lean speaks about the Rust binary itself, and
+    there is no compiled Lean verifier.
   - For the profile the app runs (W16R2), the port has begun: the shape of the 26 layers and single-block soundness
     are merged. The run level, zero knowledge and the final statement are open, so by our own rule this profile is
     not production.

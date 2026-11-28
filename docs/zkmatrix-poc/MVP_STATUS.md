@@ -56,9 +56,10 @@ Mac. A request counts as 128 tokens, padding included.
   sums an opened column in older forms than the code's defaults since Nov 7, and Lean theorems of
   Nov 28 say the two forms give the same results up to the block, fork and stage-loop verifiers and
   for the opening check; two more default paths of the code, the embedding fold and the weight folds
-  in exact integers, have Lean theorems of the same day that they give the model's field words (with
-  the limit that machine wrapping is bounded away, not modelled); the model's run-level verifier is
-  not switched to any of these forms [Nov 28, 20:50, 21:13, 21:28 and 23:08 UTC];
+  in exact integers, have Lean theorems of the same day that they give the model's field words, with
+  the machine's wrapping arithmetic modelled and shown not to wrap; the model's run-level verifier
+  is not switched to any of these forms, and the weight folds are one step short of the model's
+  table form [Nov 28, 20:50, 21:13, 21:28, 23:08 and 23:16 UTC];
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
@@ -908,6 +909,28 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 23:16 UTC, Lean: the two integer folds now have a model of the machine's wrapping
+    arithmetic, which closes the main limit of the two readings of 23:08 UTC [compiled, built with
+    the whole tree, read whole by me, who did not write it; a model of the code].** Those readings
+    said that the fold files prove every intermediate integer inside its machine range but leave "so
+    the wrapping machine sum is the integer sum" to a comment. `ExecIntWrap.lean` makes it a
+    theorem. It defines two's-complement wrapping to n bits, runs the embedding fold's four `i64`
+    accumulators and the weight folds' two `i128` accumulators with a wrap after every product and
+    every sum, and proves from the bounds merged earlier that the wrapping loops compute the same
+    integers, so that the tables the machine computes are the model's (the embedding table with its
+    switch on or off; the weight folds with the switch on against the field form). The earlier bound
+    theorems, which nothing used, are now what these proofs rest on. Still assumed, and said in the
+    file's header: that the machine's `+`, `*` and `<<` are this wrapping function and that the
+    integer casts and the absolute value are what the model takes them to be. The release profiles
+    of the two crates have no line turning overflow checks on, so by the language's default a
+    release build wraps; with the bounds proved, no overflow occurs under either setting. Also
+    settled by a search of the prover's source: the 32-bit folds, which the weight-fold reading had
+    left open, are called only inside prover functions that take the witness, so no verifier runs
+    them. Gate: the tree builds with the file in a scratch copy identical to the repository's (4053
+    jobs); 35 new declaration names, none used elsewhere; no separate reader for this small file.
+    The README's Lean line is brought in step. Still one step short, unchanged: the weight folds are
+    not yet connected to the model's table form. Record: the update in
+    `results/zk60_claude_review_20261116/VERIFIER_SWITCH_SURVEY_20261128.md`.
     **Nov 28, 23:10 UTC, research tick 75 (item 110), checked [reading and arithmetic; nothing built
     or run]: an earlier wrapper estimate priced each extension-field product at a figure that
     belongs to another field; corrected, the wrapper's first layer is smaller and its hash part
