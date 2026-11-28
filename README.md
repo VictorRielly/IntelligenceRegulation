@@ -13,7 +13,7 @@ Why we are doing this: [docs/VISION.md](docs/VISION.md).
 > (decision D63) is that nothing goes into production before its soundness and zero-knowledge statements are proved
 > in Lean. See [SECURITY.md](SECURITY.md) to report a break.
 
-## Where it stands (2026-11-26)
+## Where it stands (2026-11-28)
 
 Plain-words status with labelled numbers, starting with a short answer:
 [docs/zkmatrix-poc/MVP_STATUS.md](docs/zkmatrix-poc/MVP_STATUS.md). Each figure below is repeated from a dated
@@ -42,6 +42,8 @@ entry there, where its limits are stated.
   - An 8B shape with test weights (not a trained 8B model), as a stream: 37.2 proved tokens/s at the defaults,
     40.2 with two optional GPU switches turned on.
   - The target is ≥ 50 proved tokens/s for a private 8B model on one high-end GPU.
+  - Of the classifier's proved positions, the author's own text is 9.9% and 5.8% on two public text workloads
+    (counted offline, 2026-11-28); the rest is fixed policy text, repeats and padding.
 - **Receipt size** [MEASURED]: 669.6 MB for one classifier request, 818.7 MB at the 8B shape. Making receipts
   smaller is current work; the first step about halves them by count but failed its timing test, so today it
   would be a separate, slower profile.
@@ -57,9 +59,10 @@ entry there, where its limits are stated.
     and the verifier, on Lean's three standard axioms. Every module has been opened by a reader who did not write
     it; parts remain unread.
   - Limits: three of the code's header checks are taken as values the prover writes down, one boundary check
-    differs from the Rust verifier's, the model evaluates a block's public tables in a full form where the code
-    uses a split form by default (equal by a test, not by a Lean theorem; this holds for both profiles), nothing in
-    Lean speaks about the Rust binary itself, and there is no compiled Lean verifier.
+    differs from the Rust verifier's, the model evaluates a block's public tables and sums an opened column in
+    older forms than the code's defaults (Lean theorems of 2026-11-28 say the two forms give the same results up to a
+    block's slots and for the opening check; the model's top-level verifier is not switched to them; this holds for
+    both profiles), nothing in Lean speaks about the Rust binary itself, and there is no compiled Lean verifier.
   - For the profile the app runs (W16R2), the port has begun: the shape of the 26 layers and single-block soundness
     are merged. The run level, zero knowledge and the final statement are open, so by our own rule this profile is
     not production.
