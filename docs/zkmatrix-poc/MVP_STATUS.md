@@ -57,9 +57,11 @@ Mac. A request counts as 128 tokens, padding included.
   Nov 28 say the two forms give the same results up to the block, fork and stage-loop verifiers and
   for the opening check; two more default paths of the code, the embedding fold and the weight folds
   in exact integers, have Lean theorems of the same day that they give the model's field words, with
-  the machine's wrapping arithmetic modelled and shown not to wrap; the model's run-level verifier
-  is not switched to any of these forms, and the weight folds are one step short of the model's
-  table form [Nov 28, 20:50, 21:13, 21:28, 23:08 and 23:16 UTC];
+  the machine's wrapping arithmetic modelled and shown not to wrap, and for the weight folds the
+  code's caller is proved to return the model's table for weights in the natural index order; the
+  model's run-level verifier is not switched to any of these forms, and placing the model's own
+  weights into that order is left to the run level [Nov 28, 20:50, 21:13, 21:28, 23:08, 23:16 and
+  23:28 UTC];
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
@@ -909,6 +911,25 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 23:28 UTC, Lean: the weight folds are connected to the model's table form [compiled,
+    built with the whole tree, read whole by me, who did not write it, with a small numeric check; a
+    model of the code].** The readings of 23:08 UTC left the weight folds one step short: the code
+    multiplies each public multiplier into its eq word before folding, while the model's table
+    (`foldTab`) holds "matrix entry times multiplier" as one field value. `ExecWeightFoldTab.lean`
+    models the code's caller on the verifier's path (`fold_with_mode`: the shape and coefficient
+    checks, the refusal of a matrix holding -128, the multiplied eq words, then the fold) and
+    proves, for both axes and both settings of the switch, that what it returns is the model's table
+    for those weights in the natural row-major order, word for word; the same holds with the
+    machine's wrapping folds, and a further theorem says the model refuses when any one check fails.
+    No hypothesis on the challenge words is needed. My check beside the reading: twelve evaluations
+    of the model (four folds of a 2 by 2 matrix on each path, a boundary case with the largest
+    multiplier and -127, four refusals) agree with values I worked out by hand from the Rust text.
+    With this the chain for the weight folds runs from the machine's loop to the model's table; what
+    is left is the placement of the model's own weights (their head-slot index conventions) into
+    that natural order, which is a statement at the run level and not mine to write alone. Gate: the
+    tree builds with the file in a scratch copy identical to the repository's (4054 jobs); 37 new
+    declaration names, none declared elsewhere; no separate reader. Record: the update in
+    `results/zk60_claude_review_20261116/VERIFIER_SWITCH_SURVEY_20261128.md`.
     **Nov 28, 23:16 UTC, Lean: the two integer folds now have a model of the machine's wrapping
     arithmetic, which closes the main limit of the two readings of 23:08 UTC [compiled, built with
     the whole tree, read whole by me, who did not write it; a model of the code].** Those readings

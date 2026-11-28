@@ -176,6 +176,16 @@ Limits, from the two readings:
   multipliers, the index maps and the transposed axis. The code multiplies the multipliers into the eq words
   (`accuracy_fold.rs` 1076-1079); the Lean weights at the export check's embedding hold them inside each weight value
   (`BlockR13HostExportCheck.lean` 520-530). That answers the point left "not determined" in row 1 above.
+  Closed the same day for the fold itself: `formal/ZK60Formal/ExecWeightFoldTab.lean` models `fold_with_mode` on the
+  verifier's path (its shape and coefficient checks, the refusal of `-128`, the multipliers multiplied into the eq
+  words) and proves, for both axes and both settings of the switch, that its result is `foldTab` for the weight
+  "matrix entry times multiplier" in the natural row-major index order (`wt_foldWithMode_columns`,
+  `wt_foldWithMode_rows`; the same on the machine's wrapping folds; `wt_foldWithMode_refuses` for the refusals). It
+  was read whole by the co-coordinator, who did not write it, and twelve evaluations of the model (four folds on a
+  2 by 2 matrix on each path, a boundary case, four refusals) agree with values worked out by hand from the Rust
+  text; there is no separate reading report. What is left is the placement of the model's own weights `B.Wq` to
+  `B.Wd` (the head-slot index conventions of the export check's `natF`) into that natural order, a statement at the
+  run level.
 - A finding about the code: the comment at `accuracy_fold.rs` 1147-1148 says the verifier side never reads speed
   switches, but its call at 1150 reaches `mle.rs` 160 and 185, which read these two. By the theorems above they
   change no word; the sentence itself is inaccurate.
