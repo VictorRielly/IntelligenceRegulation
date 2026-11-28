@@ -63,3 +63,17 @@ Still open, the second half of "a verifier model that follows the default branch
 (`ExecBlockVerify.lean:327-354`) still calls `tabVals`; there is no twin of `slotStep`, and the theorems' one
 hypothesis (the words of rho canonical) is not stated at `slotStep`. The tree sum of the parallel reduce is argued in
 a comment, as it is for `eval_mle_ext`, not proved.
+
+## Update 2, 2026-11-28: carried up to the slot, the slot loop and the block's slots
+
+`formal/ZK60Formal/ExecBlockVerifySplit.lean` (new; one more import line in the root file): `scVerify_canon` (whenever
+the sumcheck verifier accepts, every returned challenge word is canonical; no side condition, any degree), twins
+`slotStepSplit`, `slotsLoopSplit`, `blockSlotsSplit` that differ from the originals only in calling the split form,
+and three theorems that each twin equals its original once the refusal text is mapped away; no hypothesis. Axioms as
+printed: within propext, Classical.choice, Quot.sound. Independent reading:
+`results/zk60_claude_review_20261116/SLOT_TWIN_READ_20261128.md` (six verdicts, all "stands", three with a limit; its
+one defect finding, a helper name that clashed with an existing lemma, is fixed in the merged file).
+
+Still open: `blockVerify` and everything above it call the originals (the step is the same pattern, not written);
+about 63 theorems in the tree are stated about the originals by name; the stage-level verifier and the record
+checkers use the full form; that the differing refusal cannot be reached inside `slotStep` is argued, not proved.

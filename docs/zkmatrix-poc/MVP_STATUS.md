@@ -889,6 +889,23 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:13 UTC, Lean: the split form is carried up to the slot step, the slot loop and the
+    block's slots; an independent reader found a name clash that my build gate had missed, fixed
+    before merging [Lean, compiled; whole tree built; read by a second agent].** The second new
+    file, `formal/ZK60Formal/ExecBlockVerifySplit.lean`, proves that whenever the sumcheck verifier
+    accepts, its challenges are canonical words (no side condition), and gives twins of three
+    functions of the verifier model that call the split form, each with a theorem that the twin
+    makes the same accept or refuse decision as the original and returns the same results when it
+    accepts. None of these theorems has a hypothesis. A second agent that did not write the file
+    read it: six verdicts, all "stands", three with a limit. Its one defect finding was real: a
+    helper lemma had the same full name as an existing lemma in another file, and a whole-tree build
+    with both had still succeeded, so my gate had not caught it. I renamed the helper (two lines),
+    re-ran the reader's clash test and the whole-tree build (4,048 jobs, no error), and added a name
+    scan to the gate. Not closed yet: the model's top function and everything above it still call
+    the originals, about 63 theorems are stated about the originals, and the model is not switched
+    over. This does not move how far the two production statements are from proved. Records:
+    `results/zk60_claude_review_20261116/SLOT_TWIN_READ_20261128.md`,
+    `results/zk60_lean_split_eval_check_20261127/README.md`.
     **Nov 28, 21:05 UTC, applications item A40 [reading of public source at one pinned commit;
     nothing run]: in the current open reader library one badly formed custom record makes the whole
     result "Invalid", although its hash check passes.** The researcher read what the library reports
