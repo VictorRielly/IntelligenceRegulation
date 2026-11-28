@@ -1,0 +1,9 @@
+# Four-receipt guest pilot on the installed Mac
+
+**The November 28 attempt ended before the publisher started.** From 20:21:33 through 21:21:33 UTC, the resource guard waited for the configured 196 GiB reservation plus its 1 GiB margin. At the deadline it reported 191.8 GiB available and returned exit 70. Its child exit and child wall time were both empty. The attempt produced zero native receipts. The four-receipt download size and guest replay time remain unmeasured. [Terminal record](ADMISSION.json)
+
+The preflight checked the pinned app profile, tokenizer, prover, verifier and resident writer. It selected two complete sentences from the existing public fixture and counted 52 content tokens. The sexual and violence policies each plan one request for `[0, 52)`. The hate policy plans `[0, 49)` and `[3, 52)`. Those ranges share 46 tokens. [Preflight and binary digests](PREFLIGHT.json) · [Public fixture](../../zk60_a24_app_20261107/posts/long.json)
+
+Across 58 captured admission messages between 12:21:33 and 13:19:42 Pacific, available memory ranged from 189.4 to 193.9 GiB. Seven messages also reported another heavy job. The terminal refusal names memory. The host needs 197 GiB available and a free heavy-job slot for this publisher to start. [Captured readings](admission_samples.csv)
+
+The [run controller](run.py) submits the post over loopback, checks the author's input binding for each receipt, measures the guest archive while downloading it, then requests a standalone verifier process for every signed receipt. The November 28 run reached the author's submission and the publisher's admission wait. The earlier three-receipt post remains the measured download example. [Previous transfer and replay](../app_composed_native_20261122/PILOT.md) · [A34 projections](../../../research/applications/handoffs/20261126-apps-proving-capacity-by-workload.md)

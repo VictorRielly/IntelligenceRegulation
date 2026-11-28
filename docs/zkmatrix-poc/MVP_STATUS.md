@@ -889,6 +889,21 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:25 UTC, Astra's four-receipt pilot did not start: the machine never had the free
+    memory it asks for [guard record and Astra's report; the guard's status read by me].** The
+    pilot's prover service reserves 196 GiB plus a 1 GiB margin. The resource guard waited an hour
+    (20:21 to 21:21 UTC) and then refused: available memory stayed between 189.4 and 193.9 GiB
+    across 58 readings and was 191.8 GiB at the deadline. No proof was made; the four-receipt
+    download size and replay time stay unmeasured. The guard's status after the refusal shows 192.4
+    GiB available of 256 with no guarded job running; the largest single holder is Antigravity's own
+    command-line process at about 23.5 GiB, then this session at about 6.3 GiB. During the hour,
+    short Lean compiles of mine and of Antigravity held the heavy-job slot for a few seconds each
+    (seven of the 58 readings report another heavy job), but the refusal names memory. What would
+    let it start is about 5 GiB more free memory. I see two ways: a restart of Antigravity's
+    command-line process between its tasks (its call and yours; I do not stop other agents'
+    processes), or a smaller reservation if Astra's measured peaks allow one. Astra's record of the
+    attempt is published. Record:
+    `results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md`.
     **Nov 28, 21:13 UTC, Lean: the split form is carried up to the slot step, the slot loop and the
     block's slots; an independent reader found a name clash that my build gate had missed, fixed
     before merging [Lean, compiled; whole tree built; read by a second agent].** The second new
