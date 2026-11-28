@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-28: Claude researcher tick 75, cells an extension-field product costs in a Goldilocks AIR (claude-cycle, queue item 110)
+
+**COMPLETE, web reading plus counting** (4 searches, 6 fetches); no run, no build, no Git. Triage material (no ruling; a wrapper is study-level under D82). Clock at writing 2026-11-28T23:03Z.
+[Handoff](handoffs/20261128-claude-tick75-ext-product-cells.md), script `20261128-claude-tick75-ext-product-cells.py`, output `...ext-product-cells.out.txt`.
+- **Tick 67's 16 cells a product is another field's figure.** Sable's "16 per extension operation" (Section 10.1, an estimate) is in a KoalaBear paper whose counted verifier operations are F_p4 products (16 base products schoolbook). Here `Fp2::mul` (`field.rs:163-169`, `u^2 = 7`) is 4 base products and a constant multiple that costs no cell [COUNTED]; the same reading gives 4 cells.
+- **No published Plonky3-AIR figure for a Goldilocks quadratic product.** Plonky2's layouts (a PLONK arithmetisation, read in a fork's source): `MulExtensionGate` 3D = 6 wires, D = 2 constraints of degree 3; `ArithmeticExtensionGate` 4D = 8. Range 2 (output only) / 4 / **6 (central, a self-contained row)** / 8; at 53.4 M products (tick 55) 0.11 / 0.21 / **0.32** / 0.43 G cells against 0.85 G.
+- **Wrapper layer 1 at B6a:** 0.97 to 2.07 G cells (tick 67: 1.72 to 2.50), 1.06 to 2.27 s at this prover's 1.094 ns a word (tick 67: 1.88 to 2.73 s), 0.23 to 0.93 s at Sable's per-cell rates [DERIVED]. Products are 16 to 27% of the wrapper at 6 cells; the hash decides. Not priced: the lookup columns that wire operands (may be the larger unknown), the 53.4 M's mix of Fp2 and base-by-extension products. Test T-X1 (a three-line Plonky3 AIR's width, scratch directory) not scheduled. No committed word or proof byte moves; no effect on proved tokens a second. No new item.
+
 ## 2026-11-28: Claude researcher tick 74, the three passes a standalone check makes over the model export (claude-cycle, queue item 116)
 
 **COMPLETE, code and record reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling). Clock at writing 2026-11-28T20:32Z.
