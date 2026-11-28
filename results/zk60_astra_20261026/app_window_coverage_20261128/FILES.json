@@ -1,0 +1,30 @@
+{
+  "base_commit": "70359808e5b7a2c4c40beb8a0622b1f25a939570",
+  "files": [
+    {
+      "path": "apps/proven-media/README.md",
+      "bytes": 36299,
+      "sha256": "896b2c269723d3ce3a8ae5101d2eb892cd6298217a88cc9938bea96af90d626e"
+    },
+    {
+      "path": "apps/proven-media/static/app.js",
+      "bytes": 74452,
+      "sha256": "e8fc7daa90ec93fb5a9026c13ea035c5b7f7efe50f9ba65c1c40ded09ab3f6b6"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_window_coverage_20261128/README.md",
+      "bytes": 2890,
+      "sha256": "b9a19d7e23b594a62cff0bb9d97aa05a9f7dce2c19e56f3d1354ec26f4c280ec"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_window_coverage_20261128/count_positions.py",
+      "bytes": 5426,
+      "sha256": "5ab140247858bfb9c2a3db5bb898b36e5eec0cca32c9b7f2906ed8d55aaa2dc1"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_window_coverage_20261128/COUNTS.json",
+      "bytes": 1620,
+      "sha256": "20f96c772424c4c6cead5f3b58b587a056135efe405e046df26d5c916e0aa7c0"
+    }
+  ]
+}

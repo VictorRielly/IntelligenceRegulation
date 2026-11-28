@@ -280,7 +280,8 @@ rejection withdraws the whole item while retaining existing chain history.
 The current laptop's real classifier profile is recorded separately from the
 stub profiles in `deploy.json`, under `classifier_profiles.shieldstral-laptop`.
 It specifies CPU execution, two threads, T128, category content capacities
-55/55/49, overlap8, at most8 chunks per category and a336-token whole-post limit.
+55/55/49, a minimum overlap of 8 tokens, at most 8 chunks per category
+and a 336-token whole-post limit.
 The prover reservation is10.4GiB with an11.5GiB cap. `shieldstral_runtime.py`
 remains authoritative; the profile checker refuses changed geometry, model
 pins, verification floors or resource declarations. Choosing a hardware label
@@ -342,8 +343,11 @@ native aggregates before any proof is published. Every accepted label must be
 bound by its proof. There is no automatic retry after proof work has started.
 
 The three moderate policies use content chunks of 55, 55 and 49 tokens, with
-8-token overlap and at most 8 chunks per category. Their differing prefixes
-fill a 128-token context; short posts retain their actual suffix position.
+at most 8 chunks per category. Adjacent chunks overlap by at least 8 tokens.
+The final full chunk ends at the end of the post. For example, on a 52-token
+post the hate policy's two 49-token chunks overlap by 46 tokens. Each policy
+uses a 128-token context. Short posts retain their actual suffix position.
+See the [position counts for two public text workloads](../../results/zk60_astra_20261026/app_window_coverage_20261128/README.md).
 The private activation files and owner openings remain outside the public
 bundle. The interface shows **CPU privacy statement accepted** for the named
 per-category CPU profile and retains pending status for other proving paths.

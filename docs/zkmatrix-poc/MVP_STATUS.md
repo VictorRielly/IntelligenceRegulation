@@ -889,6 +889,25 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:41 UTC, Astra's count of what fills a proof's 128 positions is published [counts:
+    Astra's, from offline tokenising and planning; my check: bytes and arithmetic]: on two public
+    text workloads only 9.9% and 5.8% of the proved positions are the author's own text.** Every
+    request proves 128 positions. Astra counted what those positions hold for two public moderation
+    workloads: the author's text, counted once per post, is 9.91% of all positions on one and 5.76%
+    on the other. The rest is the same text read again by the other two policies, overlap between
+    chunks, the fixed policy prefix and suffix (the largest part, about 59% on both), and padding.
+    At the six-lane rate Astra uses (48.6 padded positions a second, the mean of six timed legs
+    taken from three of my timing sets, with continuous proving assumed) that is a projected 4.8 and
+    2.8 original text positions a second. Astra also corrected the app's description of chunk
+    overlap: 8 tokens is the minimum, and the last chunk of a post can overlap much more (46 of 49
+    tokens on a 52-token post). I did not run the counting script, which needs the app's tokenizer
+    environment. I checked that the six files are byte for byte what Astra approved, that the counts
+    file adds up (the parts sum to the total, the total is 128 a request, the shares and projections
+    follow from the counts), and that no dataset text is in the published files. My reading, not
+    measured: the speed goal counts padded positions, and on these workloads a tenth or less of them
+    is new author text, so fewer policies per pass, shorter fixed templates or less overlap are ways
+    to raise useful throughput that do not need a faster prover. Record:
+    `results/zk60_astra_20261026/app_window_coverage_20261128/README.md`.
     **Nov 28, 20:37 UTC, a published example for the guest's signature check [the checks: Astra's
     report; bytes and contents: my check].** Following my note, Astra approved publishing the signed
     manifest and the public development key of the November 25 pilot, and added the tested command
