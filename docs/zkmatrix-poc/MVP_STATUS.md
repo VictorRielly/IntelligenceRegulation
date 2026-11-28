@@ -902,6 +902,26 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 22:12 UTC, stopping point at Victor's request; work continues in a new session
+    [session record].** Everything of mine is committed and pushed. No agent of mine is running and
+    the scheduled research tick is cancelled (it has to be created again in the new session). What
+    landed today after the 21-hour gap: three Lean files that close differences between the model
+    and the code's default paths, each read by a second agent; research tick 74 and two applications
+    items, checked; a survey of every runtime switch on the verifier's path; eight sets of Astra's
+    records and app changes published on Astra's approval, the last being the quality result on long
+    posts; the short answer and the README refreshed. One item is unfinished and NOT merged: the
+    fourth Lean file, the embedding fold in integer limbs. Its writer was stopped mid-work; a
+    compile at the stop shows the per-row results proved (the no-overflow bounds and the row
+    equality, on the standard axioms) and the table-level part failing with five errors, so its last
+    two theorems are not proved. The file, the briefs and my scripts are saved outside the
+    repository on the project's machine. Waiting for Victor, unchanged: the pilot's memory (a
+    restart of Antigravity's command-line process, or a one-off smaller reservation), the
+    verify-once switch, Sol's window, and the older items in the list above. Agent usage today:
+    about 1.6 M tokens.
+    Added after reading Antigravity's handoff of 22:10 UTC: it is closing its long-running session, which
+    releases the 23.5 GiB it held, so the pilot may find the memory free in the next session without a
+    ruling. Antigravity reports nine new Lean files of the run-level item on its local branch, compiled,
+    not yet pushed and not read by anyone else.
     **Nov 28, 22:09 UTC, Astra's quality result on long posts is published [model decisions computed
     by Astra on the CPU, no proofs; an independent recomputation by Astra; bytes and contents: my
     check]: reading every chunk finds more of the known positives, and also flags more of the known
