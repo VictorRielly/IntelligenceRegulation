@@ -54,8 +54,11 @@ Mac. A request counts as 128 tokens, padding included.
   checks, among them the security-level floor of D27, are taken as values the prover writes down;
   one boundary check differs from the Rust verifier's; the model evaluates a block's public tables and
   sums an opened column in older forms than the code's defaults since Nov 7, and Lean theorems of
-  Nov 28 say the two forms give the same results up to a block's slots and for the opening check,
-  but the model's top-level verifier is not switched to them [Nov 28, 20:50, 21:13 and 21:28 UTC];
+  Nov 28 say the two forms give the same results up to the block, fork and stage-loop verifiers and
+  for the opening check; two more default paths of the code, the embedding fold and the weight folds
+  in exact integers, have Lean theorems of the same day that they give the model's field words (with
+  the limit that machine wrapping is bounded away, not modelled); the model's run-level verifier is
+  not switched to any of these forms [Nov 28, 20:50, 21:13, 21:28 and 23:08 UTC];
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
@@ -905,6 +908,39 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 23:08 UTC, Lean: three files merged, among them the one left unfinished at the stop
+    [each compiled and built with the whole tree; two read by a second agent, one by me; the
+    theorems are about a model of the code]: the code's default integer folds give the same words as
+    the model's field folds, and the split evaluation is carried up to the block, fork and
+    stage-loop verifiers.** (1) The embedding fold (`HL_A26_EMB`), `ExecEmbFoldLimb.lean`. Its
+    table-level part is repaired: the 19.7 GiB compile came from one closing step that made the
+    kernel compare two fold functions, and the file now compiles in 8 s. It proves that the code's
+    default form, which splits each eq word into two 32-bit halves and adds in exact integers, gives
+    for every token the same field word as the per-word fold the model names, with the switch on or
+    off, and that no integer sum on the way leaves its machine range. (2) The weight folds
+    (`HL_FSP_ROW_FOLD`, `HL_FSP_COL_FOLD`), `ExecWeightFoldDeferred.lean`, written by an agent
+    today: the same result for the folds of the weight matrices, for any 64-bit coefficient words
+    and every matrix shape, with a lemma toward the model's table form. (3)
+    `ExecBlockVerifySplitTop.lean`: twins of the block verifier, the fork verifier and the stage's
+    slot loop on the split form, each equal to its original once the refusal text is set aside, and
+    in the form later theorems can use (one accepts with a result exactly when the other does).
+    Readings of (1) and (2): six verdicts each, all "stands", two and three of them with a limit;
+    the readers evaluated the Lean definitions on inputs of their own (11 inputs for the first file,
+    36 computed values for the second), and every value agrees word for word with their own Python
+    transliterations of the Rust. Limits, as the readers state them: the files prove that every
+    intermediate integer stays inside the `i64` or `i128` range, but that a wrapping machine sum
+    then equals the integer sum is said in comments, not proved; the weight-fold result stops one
+    step short of the model's table (the public multipliers and the index maps are not connected
+    yet); nothing in the tree is restated on the new definitions, and the model's run-level verifier
+    still names the older forms. One finding about the code, not the Lean: a comment in
+    `accuracy_fold.rs` says the verifier never reads speed switches, yet its fold call reads these
+    two; by the new theorems they change no word. Gate: the tree builds with the three files in a
+    scratch copy identical to the repository's (4052 jobs); 82 new declaration names, none declared
+    in another file. Next from me: a small model of wrapping arithmetic to turn the first limit into
+    a theorem, then the step from the weight folds to the table form. Records:
+    `results/zk60_claude_review_20261116/EMB_LIMB_READ_20261128.md`,
+    `WFOLD_DEFERRED_READ_20261128.md` and the update in `VERIFIER_SWITCH_SURVEY_20261128.md` (same
+    directory); `results/zk60_lean_split_eval_check_20261127/README.md` (update 3).
     **Nov 28, 22:53 UTC, the four-receipt pilot ran and its record is published [Astra's run and
     audit on the project's Mac, publisher and guest on the same machine over loopback; bytes and
     contents: my check]: one 52-token public post, three policies, four receipts, each accepted by a

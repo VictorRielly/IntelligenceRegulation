@@ -84,6 +84,7 @@ import ZK60Formal.ExecBlockWire
 import ZK60Formal.ExecBlockVerify
 import ZK60Formal.ExecMleSplit
 import ZK60Formal.ExecBlockVerifySplit
+import ZK60Formal.ExecBlockVerifySplitTop
 import ZK60Formal.ExecBlockFS
 import ZK60Formal.StageExtractCore
 import ZK60Formal.StageInExtract
@@ -305,6 +306,7 @@ import ZK60Formal.RunCoverPSomeL
 import ZK60Formal.RunCoverPRk
 import ZK60Formal.BlockHostBase
 import ZK60Formal.BlockHostPub
+import ZK60Formal.ExecWeightFoldDeferred
 import ZK60Formal.BlockR13Prog
 import ZK60Formal.BlockR13ProgCnt
 import ZK60Formal.BlockR13ProgOk
@@ -597,6 +599,7 @@ import ZK60Formal.RunStgShieldOutSat
 import ZK60Formal.RunStgShieldOutDoomC
 import ZK60Formal.RunStgShieldClTopOC
 import ZK60Formal.RunStgShieldEmbFold
+import ZK60Formal.ExecEmbFoldLimb
 import ZK60Formal.RunStgShieldClTopEF
 import ZK60Formal.RunStgShieldHdrFit
 import ZK60Formal.RunStgShieldSlotDeg

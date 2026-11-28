@@ -77,3 +77,22 @@ one defect finding, a helper name that clashed with an existing lemma, is fixed 
 Still open: `blockVerify` and everything above it call the originals (the step is the same pattern, not written);
 about 63 theorems in the tree are stated about the originals by name; the stage-level verifier and the record
 checkers use the full form; that the differing refusal cannot be reached inside `slotStep` is argued, not proved.
+
+## Update 3, 2026-11-28: carried up to the block, the fork and the stage's slot loop
+
+`formal/ZK60Formal/ExecBlockVerifySplitTop.lean` (new; one more import line in the root file): twins
+`blockVerifySplit`, `forkVerifySplit` and `stSlotsLoopSplit` of `blockVerify`, `forkVerify` (`ExecBlockVerify.lean`)
+and `stSlotsLoop` (`StageVerifyExecLay.lean`), each differing from its original in the one call (for the loop, also
+its recursive call); three theorems that each twin equals its original once the refusal text is mapped away, with no
+hypothesis; and for each pair the acceptance form (`blockVerifySplit_ok_iff`, `forkVerifySplit_ok_iff`,
+`stSlotsLoopSplit_ok_iff`: the twin accepts with a result exactly when the original accepts with it). Axioms as
+printed: within propext, Classical.choice, Quot.sound. The file was written by an agent and read whole by the
+co-coordinator, who did not write it; a mechanical comparison of each twin with its original shows only the name line
+and the changed call. There is no separate reading report for this file.
+
+Still open, by the writer's reading of the callers (not re-read): the block profile `d12aBlockProf`
+(`ProtocolClassifyR13.lean`) sets its verifier field to `blockVerify`, so a whole-run statement on the split form
+needs a twin profile and a run-level congruence; the two stage verifiers (`StageVerifyExec.lean`) reach the slots
+through `IncV.slots` and `StageFS.stageSlots`, which have no twins; `BlockAcc` (`OpenKnowBlock.lean`) is a statement
+about acceptance and is carried by the acceptance form as it stands. Inside `slotStep`, that the differing refusal
+cannot be reached is still argued, not proved.
