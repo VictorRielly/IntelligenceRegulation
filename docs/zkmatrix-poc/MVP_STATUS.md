@@ -889,6 +889,23 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:50 UTC, Lean: the split-evaluation lemma is in the tree [Lean, compiled; whole tree
+    built; read by a second agent].** The Rust verifier evaluates each public table through a split
+    form (on by default), while the Lean model of the verifier used the full form; the check of Nov
+    27 found that the two were known to agree only by an argument on paper and a test. Now a Lean
+    theorem says so: `splitEq_evalExt` in the new file `formal/ZK60Formal/ExecMleSplit.lean` (for a
+    canonical point of any length and any table, both forms give the same result, refusals
+    included), with twins of the two table-evaluation functions and theorems that the twins agree
+    with the originals. The three theorems rest on the three standard axioms only, and the whole
+    Lean tree builds with the file (4,047 jobs, no error). A second agent that did not write it read
+    it against the Rust line by line and evaluated both forms on inputs of its own against its own
+    Python copy of the Rust: six verdicts, all "stands", two with a limit. Not closed yet: the
+    verifier model's slot step still calls the full form, and no theorem yet says that the model
+    with the twin is the same verifier; that is my next Lean item. The tree sum of the parallel
+    reduce is argued in a comment, as it already is for the full form. This does not move how far
+    the two production statements are from proved; it removes one named difference between the model
+    and the code. Records: `results/zk60_claude_review_20261116/SPLIT_EVAL_READ_20261128.md`,
+    `results/zk60_lean_split_eval_check_20261127/README.md`.
     **Nov 28, 20:47 UTC, research tick 74 [code and record reading, arithmetic; two existing logs
     re-read; nothing run]: most of the start-up of a first-time check is re-hashing the base model
     file with a slow hash routine, not checking the proof.** Someone who checks one retained receipt
