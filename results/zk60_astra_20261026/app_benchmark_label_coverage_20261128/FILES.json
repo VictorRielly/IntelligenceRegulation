@@ -1,0 +1,20 @@
+{
+  "base_commit": "b56d8495aface02427e392a4bc508434abda4d28",
+  "files": [
+    {
+      "path": "results/zk60_astra_20261026/app_benchmark_label_coverage_20261128/README.md",
+      "bytes": 3677,
+      "sha256": "5f2aa0c804989f22261956944c9aa383e05c28b7220bfe3d7c573061deea75f3"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_benchmark_label_coverage_20261128/check.py",
+      "bytes": 6137,
+      "sha256": "5e8beb5190456ecaaf3cba7c3e2a4606e02e64edf37bbf59323d80bc2cfe1322"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_benchmark_label_coverage_20261128/COUNTS.json",
+      "bytes": 3796,
+      "sha256": "1101f1fab50ce4f359e88d58b863099d7de9e8b3ca553655860a408b65524bac"
+    }
+  ]
+}

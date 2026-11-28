@@ -889,6 +889,22 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:54 UTC, Astra's count of which benchmark positives the installed app can accept is
+    published [counts: Astra's, offline, no new predictions or native runs; my check: bytes and
+    arithmetic]: the app's length limits exclude almost half of the benchmark's sexual-content
+    positives before any classification.** The installed app accepts 1,348 of the 1,680 prompts of
+    one public moderation benchmark (80.2%), but only 120 of the 237 annotated positive for sexual
+    content (50.6%); it accepts 81 of 94 violence positives and 185 of 207 hate or harassment
+    positives. On the second public set it accepts 314 of 362 toxicity-positive messages (86.7%).
+    Astra also found a gap in the earlier quality evaluation: 56 accepted positive texts were never
+    evaluated, and every one of their 61 positive policy labels needs more than one chunk;
+    exercising them on all three policies would take 855 native requests, or 303 for the positive
+    policies only. These are eligibility counts, not recall: no classifier was run. I did not run
+    the counting script. I checked the three files against Astra's list, that they hold only code
+    and aggregate counts, and that the shares follow from the counts. My reading: an accuracy figure
+    measured on accepted posts would leave out the longest positives, so the length limit and the
+    multi-chunk path need their own evaluation before any quality number is quoted outside the
+    project. Record: `results/zk60_astra_20261026/app_benchmark_label_coverage_20261128/README.md`.
     **Nov 28, 20:50 UTC, Lean: the split-evaluation lemma is in the tree [Lean, compiled; whole tree
     built; read by a second agent].** The Rust verifier evaluates each public table through a split
     form (on by default), while the Lean model of the verifier used the full form; the check of Nov

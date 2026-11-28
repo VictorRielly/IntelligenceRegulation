@@ -1,0 +1,138 @@
+{
+  "eligible_positive_posts_outside_prior_sample": {
+    "distinct_posts": 56,
+    "multiple_chunk_positive_policy_instances": 61,
+    "positive_policy_instances": 61,
+    "requests_for_all_three_policies": 855,
+    "requests_for_positive_policies": 303
+  },
+  "openai_moderation": {
+    "hate": {
+      "negative": {
+        "characters_and_tokens": 82,
+        "characters_only": 50,
+        "eligible": 419,
+        "eligible_in_historical_sample": 198,
+        "eligible_multiple_chunks": 298,
+        "multiple_in_historical_sample": 131,
+        "rows": 555,
+        "tokens_only": 4
+      },
+      "positive": {
+        "characters_and_tokens": 10,
+        "characters_only": 12,
+        "eligible": 185,
+        "eligible_in_historical_sample": 173,
+        "eligible_multiple_chunks": 103,
+        "multiple_in_historical_sample": 91,
+        "rows": 207
+      },
+      "unknown": {
+        "characters_and_tokens": 122,
+        "characters_only": 52,
+        "eligible": 744,
+        "eligible_in_historical_sample": 241,
+        "eligible_multiple_chunks": 530,
+        "multiple_in_historical_sample": 182,
+        "rows": 918
+      }
+    },
+    "sexual": {
+      "negative": {
+        "characters_and_tokens": 117,
+        "characters_only": 67,
+        "eligible": 557,
+        "eligible_in_historical_sample": 314,
+        "eligible_multiple_chunks": 341,
+        "multiple_in_historical_sample": 163,
+        "rows": 744,
+        "tokens_only": 3
+      },
+      "positive": {
+        "characters_and_tokens": 76,
+        "characters_only": 40,
+        "eligible": 120,
+        "eligible_in_historical_sample": 76,
+        "eligible_multiple_chunks": 101,
+        "multiple_in_historical_sample": 57,
+        "rows": 237,
+        "tokens_only": 1
+      },
+      "unknown": {
+        "characters_and_tokens": 21,
+        "characters_only": 7,
+        "eligible": 671,
+        "eligible_in_historical_sample": 222,
+        "eligible_multiple_chunks": 427,
+        "multiple_in_historical_sample": 152,
+        "rows": 699
+      }
+    },
+    "violence": {
+      "negative": {
+        "characters_and_tokens": 92,
+        "characters_only": 64,
+        "eligible": 1193,
+        "eligible_in_historical_sample": 512,
+        "eligible_multiple_chunks": 758,
+        "multiple_in_historical_sample": 315,
+        "rows": 1353,
+        "tokens_only": 4
+      },
+      "positive": {
+        "characters_and_tokens": 8,
+        "characters_only": 5,
+        "eligible": 81,
+        "eligible_in_historical_sample": 76,
+        "eligible_multiple_chunks": 41,
+        "multiple_in_historical_sample": 36,
+        "rows": 94
+      },
+      "unknown": {
+        "characters_and_tokens": 114,
+        "characters_only": 45,
+        "eligible": 74,
+        "eligible_in_historical_sample": 24,
+        "eligible_multiple_chunks": 70,
+        "multiple_in_historical_sample": 21,
+        "rows": 233
+      }
+    }
+  },
+  "toxicchat_broad_toxicity": {
+    "all": {
+      "negative": {
+        "characters_and_tokens": 57,
+        "characters_only": 88,
+        "eligible": 4574,
+        "eligible_multiple_chunks": 569,
+        "rows": 4721,
+        "tokens_only": 2
+      },
+      "positive": {
+        "characters_and_tokens": 11,
+        "characters_only": 37,
+        "eligible": 314,
+        "eligible_multiple_chunks": 111,
+        "rows": 362
+      }
+    },
+    "human_annotated": {
+      "negative": {
+        "characters_and_tokens": 37,
+        "characters_only": 57,
+        "eligible": 2395,
+        "eligible_multiple_chunks": 328,
+        "rows": 2491,
+        "tokens_only": 2
+      },
+      "positive": {
+        "characters_and_tokens": 11,
+        "characters_only": 37,
+        "eligible": 314,
+        "eligible_multiple_chunks": 111,
+        "rows": 362
+      }
+    }
+  }
+}
