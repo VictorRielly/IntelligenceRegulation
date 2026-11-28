@@ -1,0 +1,55 @@
+{
+  "base_commit": "88fc5527a8ac54d0b17591e7dd7ac5ae92a02ce4",
+  "files": [
+    {
+      "path": "apps/proven-media/README.md",
+      "bytes": 37292,
+      "sha256": "36d47c72fbd931da72aea10fec41885dfdf28d2ea67e243396b347f69d836c90"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/README.md",
+      "bytes": 2881,
+      "sha256": "74318201fcb5ab68ea77e775b70da5caec8b5e30d9a2a80406cca688c5e84881"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/run.py",
+      "bytes": 16030,
+      "sha256": "d89e0636ed00525e81bcfb9787cd88b1d80c0a6a471a39257975cbe595ea6ed6"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/audit.py",
+      "bytes": 8852,
+      "sha256": "9ebbf5eed8b778f0181ac18785e11ced0f6dccd5d6531cd972b3ac3da8e926fb"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/AUDIT.json",
+      "bytes": 2554,
+      "sha256": "0e4c57aa4bc6ba67648606a97634224a4f1322dcf4e01a9b0d7d6bf8836b367f"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/native/manifest.json",
+      "bytes": 8348,
+      "sha256": "3dc03eb1d63b8dbef2b513ea4ea31259bdb88258d5aeb05cf7554c8a38932a94"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/native/c0.sexual.publication.json",
+      "bytes": 4298,
+      "sha256": "07258766ac5119d0255ba0f45219d27db25d0856a647b599706082d104c132ab"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/native/c1.violence.publication.json",
+      "bytes": 4300,
+      "sha256": "4f6fee35c5a543f7f95a504d8d8fb3bf8047b3a30cb9dc5c9c0a84ad8d5e28aa"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/native/c2.hate.publication.json",
+      "bytes": 4296,
+      "sha256": "182775e99911af657686432e08f4e18de2cf1fd69a3b2e8ce2c5a5f50a144ae6"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_guest_20261128/native/c3.hate.publication.json",
+      "bytes": 4296,
+      "sha256": "b921f57acda9119cb3050cae0c492ecf19af2eb5e9470dedfb51e65a060bd0e6"
+    }
+  ]
+}

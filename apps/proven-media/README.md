@@ -44,7 +44,7 @@ The installed resident publisher requests 196 GiB. The guard also checks its
 memory margin, disk space, GPU and job locks. `WOULD WAIT/REFUSE` gives the
 current reason. `OK to start now` describes that moment. The publisher takes
 the lock and checks again when work is submitted. [Installed profile](deploy.json) ·
-[Four-receipt pilot admission record](../../results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md)
+[Earlier admission wait](../../results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md)
 
 To try the signature check before setting up the app, download the
 [62 KiB offline example](../../results/zk60_astra_20261026/app_pilot_sample_20261126/proven-media-signature-example.zip).
@@ -123,6 +123,10 @@ test -n "$etag" && curl --fail --continue-at - --header "If-Match: $etag" --outp
 
 When the download completes, extract it and follow `VERIFY.md` to authenticate
 the signed manifest and proofs. [Test on the full pilot archive](../../results/zk60_astra_20261026/app_composed_native_20261122/DOWNLOAD_RESUME.json)
+
+For a measured example, a 52-token post needed four receipts because the hate
+policy used two overlapping chunks. The guest downloaded 2,678,433,280 bytes
+and verified all four receipts on the publisher’s Mac. [Four-receipt pilot](../../results/zk60_astra_20261026/app_multichunk_guest_20261128/README.md)
 
 ### Full W16R2 verification on another Mac
 

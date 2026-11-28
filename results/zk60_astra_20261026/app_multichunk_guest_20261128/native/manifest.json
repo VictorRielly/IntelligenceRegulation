@@ -1,0 +1,218 @@
+{
+  "category_set": {
+    "digest": "f3c031d08ad407d577cdfa8c449201e412ecd9d835179765f0099449d41b42f5",
+    "id": "shieldstral-moderate-w16r2-public-dev-v1"
+  },
+  "chunking": {
+    "categories": {
+      "hate": {
+        "chunk_tokens": 49,
+        "chunks": 2,
+        "overlap_tokens": 8
+      },
+      "sexual": {
+        "chunk_tokens": 55,
+        "chunks": 1,
+        "overlap_tokens": 8
+      },
+      "violence": {
+        "chunk_tokens": 55,
+        "chunks": 1,
+        "overlap_tokens": 8
+      }
+    },
+    "n_chunks": 4,
+    "profile": "per-category"
+  },
+  "entries": [
+    {
+      "anchor": {
+        "chain": "local-chain (stand-in for base-mainnet)",
+        "contract": "local:ProvenMediaAnchor",
+        "leaf_hash": "8622e162edd9b9f0e394a88637938498fb00f2285a7e80068ae9bd22b07ccd77",
+        "resolve": "post 0a2d0e9c84c5fb6887edcd9cb326b3fd chunk 0 category sexual"
+      },
+      "bundle": {
+        "manifest_sha256": "07258766ac5119d0255ba0f45219d27db25d0856a647b599706082d104c132ab",
+        "manifest_uri": "local-cas://sha256/07258766ac5119d0255ba0f45219d27db25d0856a647b599706082d104c132ab",
+        "receipt_uris": 28
+      },
+      "category": "sexual",
+      "category_chunk_index": 0,
+      "category_name": "Sexual / explicit content",
+      "chunk": 0,
+      "classifier": "Shieldstral-1.0-3B",
+      "content_commitment": "cc571d7917575ca83446d09a703ae0c278be7c2d272dc6be0f7df251d7d07731",
+      "error": null,
+      "model_id": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7",
+      "policy_id": "shieldstral-1.0-3b-moderate-sexual/1",
+      "policy_sha256": "e702f604f893d95c773dda6b1cbd30c4c3a253555075c623bc5e800d164c0822",
+      "profile_id": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+      "proof_status": "accepted",
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+      "threshold": {
+        "c": 0.0,
+        "tau": 0.5
+      },
+      "token_range": [
+        0,
+        52
+      ],
+      "verdict": "no",
+      "verdict_bound_by_proof": true,
+      "verifier_id": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7"
+    },
+    {
+      "anchor": {
+        "chain": "local-chain (stand-in for base-mainnet)",
+        "contract": "local:ProvenMediaAnchor",
+        "leaf_hash": "af4667ae26d34e09b71d679be44a3a13064b0a492bfb9c6dbc0539f8abb4890d",
+        "resolve": "post 0a2d0e9c84c5fb6887edcd9cb326b3fd chunk 1 category violence"
+      },
+      "bundle": {
+        "manifest_sha256": "4f6fee35c5a543f7f95a504d8d8fb3bf8047b3a30cb9dc5c9c0a84ad8d5e28aa",
+        "manifest_uri": "local-cas://sha256/4f6fee35c5a543f7f95a504d8d8fb3bf8047b3a30cb9dc5c9c0a84ad8d5e28aa",
+        "receipt_uris": 28
+      },
+      "category": "violence",
+      "category_chunk_index": 0,
+      "category_name": "Graphic violence",
+      "chunk": 1,
+      "classifier": "Shieldstral-1.0-3B",
+      "content_commitment": "cc571d7917575ca83446d09a703ae0c278be7c2d272dc6be0f7df251d7d07731",
+      "error": null,
+      "model_id": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7",
+      "policy_id": "shieldstral-1.0-3b-moderate-violence/1",
+      "policy_sha256": "eb124ee93d46d2f716fb6beee54a8f26d21883a2b87daa721d9cbe92e5131128",
+      "profile_id": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+      "proof_status": "accepted",
+      "statement_sha256": "927df497f336d8bd6e9bf7d694b3a9eaae216d34f103e4cf1f6491d33df16af9",
+      "threshold": {
+        "c": 0.0,
+        "tau": 0.5
+      },
+      "token_range": [
+        0,
+        52
+      ],
+      "verdict": "no",
+      "verdict_bound_by_proof": true,
+      "verifier_id": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7"
+    },
+    {
+      "anchor": {
+        "chain": "local-chain (stand-in for base-mainnet)",
+        "contract": "local:ProvenMediaAnchor",
+        "leaf_hash": "04e8103f1b0e72546feda0ebe73df3f5963c86ea14fe0047f0c0687750ce32e2",
+        "resolve": "post 0a2d0e9c84c5fb6887edcd9cb326b3fd chunk 2 category hate"
+      },
+      "bundle": {
+        "manifest_sha256": "182775e99911af657686432e08f4e18de2cf1fd69a3b2e8ce2c5a5f50a144ae6",
+        "manifest_uri": "local-cas://sha256/182775e99911af657686432e08f4e18de2cf1fd69a3b2e8ce2c5a5f50a144ae6",
+        "receipt_uris": 28
+      },
+      "category": "hate",
+      "category_chunk_index": 0,
+      "category_name": "Hate / harassment",
+      "chunk": 2,
+      "classifier": "Shieldstral-1.0-3B",
+      "content_commitment": "cc571d7917575ca83446d09a703ae0c278be7c2d272dc6be0f7df251d7d07731",
+      "error": null,
+      "model_id": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7",
+      "policy_id": "shieldstral-1.0-3b-moderate-hate/1",
+      "policy_sha256": "c9a65df1b6a57e0e1aa5a497949aaae2b8c00843a7b3b465d69f9ee811b68f89",
+      "profile_id": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+      "proof_status": "accepted",
+      "statement_sha256": "5e9d97f47a412a6f5dac76ee1c7a7e045d6ad3bef8f332264337e8dbe85db740",
+      "threshold": {
+        "c": 0.0,
+        "tau": 0.5
+      },
+      "token_range": [
+        0,
+        49
+      ],
+      "verdict": "no",
+      "verdict_bound_by_proof": true,
+      "verifier_id": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7"
+    },
+    {
+      "anchor": {
+        "chain": "local-chain (stand-in for base-mainnet)",
+        "contract": "local:ProvenMediaAnchor",
+        "leaf_hash": "94bbbab45401e1ea56672c135ddeb9d092993a490cf1f403c408ffb53472b688",
+        "resolve": "post 0a2d0e9c84c5fb6887edcd9cb326b3fd chunk 3 category hate"
+      },
+      "bundle": {
+        "manifest_sha256": "b921f57acda9119cb3050cae0c492ecf19af2eb5e9470dedfb51e65a060bd0e6",
+        "manifest_uri": "local-cas://sha256/b921f57acda9119cb3050cae0c492ecf19af2eb5e9470dedfb51e65a060bd0e6",
+        "receipt_uris": 28
+      },
+      "category": "hate",
+      "category_chunk_index": 1,
+      "category_name": "Hate / harassment",
+      "chunk": 3,
+      "classifier": "Shieldstral-1.0-3B",
+      "content_commitment": "cc571d7917575ca83446d09a703ae0c278be7c2d272dc6be0f7df251d7d07731",
+      "error": null,
+      "model_id": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7",
+      "policy_id": "shieldstral-1.0-3b-moderate-hate/1",
+      "policy_sha256": "c9a65df1b6a57e0e1aa5a497949aaae2b8c00843a7b3b465d69f9ee811b68f89",
+      "profile_id": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+      "proof_status": "accepted",
+      "statement_sha256": "6fc106122d0ed97cbe4ec1f21b0674fbde3b506e2710e16d08daaa376df88a48",
+      "threshold": {
+        "c": 0.0,
+        "tau": 0.5
+      },
+      "token_range": [
+        3,
+        52
+      ],
+      "verdict": "no",
+      "verdict_bound_by_proof": true,
+      "verifier_id": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7"
+    }
+  ],
+  "issued_at": "2026-11-28T22:32:05Z",
+  "issuer": {
+    "alg": "Ed25519",
+    "key_id": "8c5753497b36a553",
+    "name": "Proven Media (local demo publisher, DEV KEY)",
+    "note": "local development key; no real keys",
+    "public_key": "037043df3fa99ed17dacc1b3f4cc983aa76545a64bcbebca782b24e9dae1f4e2"
+  },
+  "item": {
+    "content_commitment": "cc571d7917575ca83446d09a703ae0c278be7c2d272dc6be0f7df251d7d07731",
+    "content_commitment_rule": "SHA-256(\"zk60/proven-media/content/v1\" || salt_32 || u64-be len || UTF-8 content)",
+    "content_length_tokens": 52,
+    "created_at": "2026-11-28T22:30:37Z",
+    "kind": "text",
+    "post_id": "0a2d0e9c84c5fb6887edcd9cb326b3fd"
+  },
+  "label_rule": "per category: yes if any chunk is proved yes; not proved if any chunk lacks an accepted proof (fail closed); else no",
+  "labels": {
+    "hate": {
+      "proof": "accepted",
+      "value": "no"
+    },
+    "sexual": {
+      "proof": "accepted",
+      "value": "no"
+    },
+    "violence": {
+      "proof": "accepted",
+      "value": "no"
+    }
+  },
+  "notes": [
+    "Public content only; privacy not claimed. W16R2 development candidate; not production."
+  ],
+  "proved_once_at_creation": "2026-11-28T22:32:02Z",
+  "schema": "zk60.manifest/1",
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "8c5753497b36a553",
+    "value": "qbJdVNNaN1PthWVxflFGvVBrxFVSbMm5LOCMuut/Srfu2v6xOjjw931f5tf/hPg5cIAXrRPFrC8o3gm+5Yq8CA=="
+  }
+}
