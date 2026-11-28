@@ -1,0 +1,82 @@
+-- 1. pass A, the digest pass: every layer loaded in full, and before that the tied-table derivation
+ok   load.rs:230 contains 'let ex = TrainedExport::load(export)?;'
+ok   load.rs:239 contains 'let t = ex.load_layer(&sh, &c, k, false)?;'
+ok   trained_block.rs:922 contains 'pub(crate) fn load(dir: &Path) -> Result<TrainedExport, String> {'
+ok   trained_block.rs:1111 contains 'tied_of_with_derivation(dir, &p, geometry, &source)'
+ok   trained_block.rs:633 contains 'super::tied_tables::hash_regular_exact(&td.join(file), length)?;'
+ok   trained_block.rs:641 contains 'recompute_declared_tied_tables_with_margin(dir, p, Some(m))'
+ok   tied_tables.rs:9 contains 'use sha2::{Digest, Sha256};'
+ok   tied_tables.rs:61 contains 'pub(crate) fn hash_regular_exact(path: &Path, length: u64) -> Result<[u8; 32], String> {'
+ok   derive.rs:9 contains 'const CHECKPOINT_BYTES: u64 = 7698241104;'
+ok   derive.rs:198 contains 'let mut hasher = Sha256::new();'
+ok   derive.rs:202 contains 'while offset < size {'
+ok   derive.rs:205 contains 'hasher.update(&buffer[..count]);'
+ok   derive.rs:216 contains 'if <[u8;32]>::from(hasher.finalize()) != pin.weights_sha256'
+ok   derive.rs:308 contains 'let (mut tensor_hash,mut embedding_hash,mut head_hash) = (Sha256::new(),Sha256::new(),Sha256::new());'
+ok   derive.rs:313 contains 'tensor_hash.update(&raw_bytes);'
+ok   derive.rs:320 contains 'embedding_hash.update(&encoded);'
+ok   derive.rs:322 contains 'head_hash.update('
+ok   trained_block.rs:289 contains 'super::run_sink::a21_sha::sha256(bytes)'
+ok   trained_block.rs:412 contains 'let got = if check_sha { sha256(&bytes) } else { want };'
+ok   trained_block.rs:1415 contains 'blk.check_accuracy_for_shape(&local).map_err(ctx)?;'
+ok   trained_block.rs:1431 contains 'let mut record = if full { LayerRecord::of_block(index, &blk, source_tensors) } else { LayerRecord::unhashed(index) };'
+ok   trained_statement.rs:602 contains 'rayon::join(|| (hash_words(), hash_tables()), || blk.digest())'
+ok   trained_statement.rs:606 contains '((w, t), blk.digest())'
+-- 2. the crate behind those hashes: sha2 0.10 without its asm feature, whose Arm path is behind that feature
+ok   hashline/Cargo.toml:36 is exactly sha2 = "0.10" (no feature list)
+ok   hashline/Cargo.lock has sha2 0.10.9 and no sha2-asm package, so the asm feature is on for no crate of the build
+ok   the crate's sha256.rs:19 selects the aarch64 path only under feature asm (local registry copy)
+-- 3. passes B and C: the reload digests the block, and the statement check digests it again
+ok   load.rs:284 contains 'if let Some((j, a)) = &self.cur {'
+ok   load.rs:290 contains 'self.cur = None;'
+ok   load.rs:293 contains 'let blk = self.p.ex.reload_block(&self.p.sh, &self.p.c, layer, false)?;'
+ok   load.rs:294 contains 'if blk.digest() != self.p.digests[k] {'
+ok   trained_block.rs:1254 contains 'Ok(self.load_layer_mode(sh, c, index, rope_from_export, false)?.blk)'
+ok   classify_run.rs:81 contains 'blk.check_for_shape(&st.stage_shape(k)?)'
+ok   classify_run.rs:82 contains 'if cs6 && blk.digest() != st.block_digests[k] {'
+ok   classify_run.rs:903 contains 'let once = a26_verify_once_on() && blocks.resident();'
+ok   classify_run.rs:907 contains 'let blk = blocks.block(k)?;'
+ok   classify_run.rs:908 contains 'stage_block_is_the_statements(st, k, &blk, true)?;'
+ok   classify_run.rs:951 contains 'let blk = blocks.block(k)?;'
+ok   classify_run.rs:952 contains 'if passed[k] != Some(&*blk as *const BlockPublic as usize) {'
+ok   classify_run.rs:953 contains 'stage_block_is_the_statements(st, k, &blk, true)?;'
+ok   protocol.rs:4332 contains 'blk.check_for_shape(sh)?;'
+ok   private_block.rs:972-976, 1030: digest() computes the digest on every call (no kept value)
+ok   private_block.rs:952-954: at a non-legacy stack check_for_shape is check_accuracy_for_shape
+ok   private_block.rs:923-935: that check runs both halves and scans every weight word for i8::MIN
+ok   the handoff counts 3 block digests a block (its table, section 2)
+ok   by the lines above: digests a block A 1 (of_block), B 2 and C 2 (load.rs:294 and classify_run.rs:82) = 5, not 3; checks A 1, B 2, C 3 = 6 as the handoff says
+     over 26 blocks: 130 digests, 31,626,117,120 bytes through BLAKE3 (31.63 GB; the handoff: 18.98 GB)
+-- 4. the two logs (one run each: one thread, and the smoke before it at the default pool)
+ok   digest pass: 37.878 s at one thread, 31.029 s in the smoke
+ok   pre-header pass: 11.809 s at one thread, 2.046 s in the smoke
+ok   tied classifier tables row: 1.660 s in both runs
+ok   the record says the smoke ran first, at the default pool
+-- 5. the borrowed rates, each with the sentence it comes from
+ok   a21/README.md:36: SHA-256 on the instructions 2.31 GB/s against sha2 0.51
+ok   a21/README.md:62: the two rates are of one 67,108,864-byte word (132.7 ms and 29.0 ms)
+ok   a20/README.md:70: 114.8 ms is one BLAKE3 pass on one thread, copies included, of the 8B block
+ok   a20/README.md:56: that block has 243,277,824 B of padded words
+ok   zk60_a26_app_20261107/README.md:291-292: per category, three at once on 3 x 4 threads: 7.19 to 7.50 s, with verify-once 5.93 to 6.18 s
+-- 6. arithmetic
+ok   software SHA-256 bytes inside pass A: checkpoint + 3 x 805,306,368 + 2 x 402,653,184 + 2 x 1,048,576 = 10,921,563,728
+     at 0.51 GB/s: 21.4 s of the 37.88 s pass (57%); at 2.31 GB/s it would be 4.7 s
+ok   load.rs:135 contains 'let mut h = sha2::Sha256::new();'
+ok   classify_tied.rs:523 contains 'super::classify_cli::read_classifier_files(tables, sh.width)?;'
+ok   classify_cli.rs:380 contains 'read_exact_streamed(&dir.join("embedding_int16.bin"), 2 * n, &emb_sha,'
+ok   the tables row streams 805,306,368 B through sha2 in 1.660 s (both runs): 0.485 GB/s, the software rate; at 2.31 GB/s the hashing would be 0.35 s
+     check cost 15 ms (ASSUMED by the handoff): reload 324 ms with one digest in pass B (the handoff), 210 ms with two; layers in pass A 15.5 s -> 12.5 s; tied remainder 22.4 s -> 25.4 s
+     check cost 40 ms (ASSUMED by the handoff): reload 299 ms with one digest in pass B (the handoff), 185 ms with two; layers in pass A 14.8 s -> 11.8 s; tied remainder 23.1 s -> 26.0 s
+     two-log route, layer part 4.0x faster in the smoke: layer part 9.1 s, rest 28.7 s
+     two-log route, layer part 5.8x faster in the smoke: layer part 8.3 s, rest 29.6 s
+     two-log route, layer part 10.0x faster in the smoke: layer part 7.6 s, rest 30.3 s
+ok   the smoke digest pass is 6.849 s shorter; it ran first, and the file cache state of either run is not recorded
+-- 7. the resident checker
+ok   classify_serve.rs:80 contains 'The verifier server never reads the records.'
+ok   classify_serve.rs:773 contains 'verify_classify_run_with(&st, &mut KeptResidentBlocks(&r.blocks), &r.bound, &segs,'
+ok   run.rs:791 contains 'BlockRef::Borrowed(b.block())'
+ok   run.rs:794 contains 'true'
+ok   so a request reloads nothing and runs, a block, 2 digests (B, C) and 3 checks (B, C, verify_core): 52 and 78 over 26 blocks, as the handoff says
+     52 digests x 114.8 ms = 6.0 s at one thread, if A20's figure holds for the installed binary; the checks are not priced (no measured figure)
+     A26, measured: verify-once saves 39 to 60 ms a block per category at 3 x 4 threads
+65 checks, 0 failed
