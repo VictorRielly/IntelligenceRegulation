@@ -1,0 +1,51 @@
+{
+  "base_commit": "1d3a333a5a31bcb0152be10e8e89df1f4f927efe",
+  "source_pin": "4d3109cd509a1566c80b86d555954060b09753c2d7351acd44c5345738be4126",
+  "files": [
+    {
+      "path": "results/zk60_astra_20261026/app_benchmark_label_coverage_20261128/README.md",
+      "bytes": 4072,
+      "sha256": "fd9b82b9919593a14352a1f302938db9dd81d2f282b27e029f32df4e18aea0d5"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/README.md",
+      "bytes": 4294,
+      "sha256": "4f9242fa5d6ce6ecb408c14f287e075aa9c266f0d41222ae57a39227ace1d2ac"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/inputs.py",
+      "bytes": 5529,
+      "sha256": "682629e94b2ac6b8adb3a7c93d2bfb7d7e7d382bb6bd6280c4d28d46d487e1d3"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/study.py",
+      "bytes": 9873,
+      "sha256": "45b67be614a27c1950226380d08c44bccb83a6052b1cb43741493538d356d198"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/audit.py",
+      "bytes": 7923,
+      "sha256": "cc35242ea558e68ddd585b3cbc4310872254125a5173bb63b22a494e50d79364"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/PREFLIGHT.json",
+      "bytes": 486,
+      "sha256": "4ca9533d45375771d4c27463f5151a7edfc2bee4a87de3a7f5627e341f40e44c"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/REFERENCE.json",
+      "bytes": 134,
+      "sha256": "8978ee92dee6cc092b555c90a37a4fce2c668f44c36a38376bb59612095dd57c"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/RESULT.json",
+      "bytes": 5143,
+      "sha256": "d2c9470298fec574038545d5cb05c8ed82d7d02e2911f8d4438516f6515c13c7"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_quality_20261128/AUDIT.json",
+      "bytes": 822,
+      "sha256": "43d9ae27a10764c5d24d38185aacc01c840c8b35e46bfc3695663279f6567fe3"
+    }
+  ]
+}
