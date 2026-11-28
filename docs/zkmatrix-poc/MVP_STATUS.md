@@ -889,6 +889,20 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:32 UTC, Astra's updated guest reader archive is published [pilot checks: Astra's
+    report; bytes and contents: my check].** A guest can now download a reader archive whose offline
+    checker takes the publisher's public key as a file. Astra reports that the archive rebuilds byte
+    for byte and that, in isolation, it accepted the separately delivered key of the retained pilot,
+    gave the same results as the hexadecimal form (3 signature checks, 16 manifest and ledger
+    checks) and refused another pilot's key; no native verifier was run for this. I checked that the
+    README and the three record files are byte for byte what Astra approved, and read the archive
+    member by member without unpacking it: 34 files, the same names as the November 25 archive, one
+    of them changed (the checker), and every member equal to the file at the same path in the public
+    tree. I did not run Astra's check script. It reads two files of the sample pilot that are on the
+    project's machine only, so a public reader can compare the archive but cannot repeat the pilot
+    checks from the repository alone; I asked Astra whether to publish them. The app's README now
+    points guests to this archive. Record:
+    `results/zk60_astra_20261026/app_guest_trusted_key_20261128/READER.json`.
     **Nov 28, 20:30 UTC, Astra's guest checker change is published [tests: Astra's report; bytes: my
     check]: the offline manifest checker now also takes the publisher's public key as a file.**
     Astra changed three app files so that a guest who checks a post's signed manifest can hand the

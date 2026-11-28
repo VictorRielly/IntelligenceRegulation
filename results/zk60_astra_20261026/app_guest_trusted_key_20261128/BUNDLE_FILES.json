@@ -1,0 +1,25 @@
+{
+  "base_commit": "31659093ad8c4facd0786776d4b44ef0232025f9",
+  "files": [
+    {
+      "path": "apps/proven-media/README.md",
+      "bytes": 35112,
+      "sha256": "51876ab2640956098571c443203314275b04a1b2f29dd8f3db17d7380a79b611"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_guest_trusted_key_20261128/check_reader.py",
+      "bytes": 3904,
+      "sha256": "885822ea1de1f6cc83d2da1a992445588aa6e1ee573183480b1abfafc34422f0"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_guest_trusted_key_20261128/READER.json",
+      "bytes": 562,
+      "sha256": "8aa5dbbca422705f5c10c5240f298a7940dcc21a3799ff00b4181eb25e5af596"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz",
+      "bytes": 104048,
+      "sha256": "559809b36d2555f852ad3dc7ac4670335bef04520e02092780b39b34260c3e1b"
+    }
+  ]
+}
