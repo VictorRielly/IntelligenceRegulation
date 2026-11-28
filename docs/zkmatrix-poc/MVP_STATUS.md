@@ -889,6 +889,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:28 UTC, Lean: the opening check's default sum over nonzero rows is now proved equal
+    to the every-row sum the model uses [Lean, compiled; whole tree built; read by a second
+    agent].** The Rust opening verifier tests each opened column against every group's row weights.
+    By default it sums over a weight's nonzero rows only (a switch added on 7 November), while the
+    Lean model of the opening verifier sums every row; the code's comment argued the two agree. The
+    new file `formal/ZK60Formal/ExecOpeningSparse.lean` makes that a theorem with no hypothesis: the
+    sparse sum gives the same field word as the full sum for every weight and column, and twins of
+    the model's column test, column loop, opening verifier and the two profile checks are each
+    plainly equal to the originals, refusals included, for both settings of the switch. The seven
+    theorems rest on the standard axioms only; the whole Lean tree builds with the file (4,049 jobs,
+    no error); the name scan finds no clash. A second agent that did not write it read it against
+    the Rust and found no error: six verdicts, all "stands", two with a limit; it evaluated 12
+    inputs of its own and 24 cases of the column test against its own Python copy of the Rust field
+    code, equal word for word. Not closed: 56 theorems still name the originals (they carry over by
+    one rewrite, not yet done). This is the third file of the day of the same kind; a survey of
+    every runtime switch on the verifier's path is running now, to find any others. It does not move
+    how far the two production statements are from proved. Record:
+    `results/zk60_claude_review_20261116/OPEN_SPARSE_READ_20261128.md`.
     **Nov 28, 21:25 UTC, Astra's four-receipt pilot did not start: the machine never had the free
     memory it asks for [guard record and Astra's report; the guard's status read by me].** The
     pilot's prover service reserves 196 GiB plus a 1 GiB margin. The resource guard waited an hour
