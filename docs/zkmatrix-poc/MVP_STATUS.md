@@ -889,6 +889,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 21:05 UTC, applications item A40 [reading of public source at one pinned commit;
+    nothing run]: in the current open reader library one badly formed custom record makes the whole
+    result "Invalid", although its hash check passes.** The researcher read what the library reports
+    for a custom record whose CBOR or JSON does not parse. It logs a specific failure code for the
+    record at load. The record's hash is still checked later against the signed claim, and that
+    check passes when the signer hashed the same bytes, because nothing on that path decodes the
+    record. Any such failure makes the state of the whole result `Invalid`. My check on my own
+    downloads (the same eleven files by hash; 68 checks) confirms this and settles the two points
+    the researcher left open, from three files it had not read: the manifest's failure to load is
+    reported under a third code that names a different fault ("required assertion missing"; the
+    source marks this with a to-do note), and the bytes hashed are the stored bytes whatever they
+    contain. That also answers the follow-up item the tick had queued (A44), which I closed. For a
+    product: a record of ours with a badly formed box would not show as "present but unreadable";
+    the file would read as invalid, with a misleading code beside the real one. The release rule
+    stands and gets sharper: read each written file back and require a manifest and a state that is
+    not `Invalid`. Limits: one source tree at one commit; no file with a bad record was read by the
+    library; nothing here says what any service does. Record:
+    `research/applications/handoffs/20261128-apps-malformed-box-status.md` and the check beside it.
     **Nov 28, 20:54 UTC, Astra's count of which benchmark positives the installed app can accept is
     published [counts: Astra's, offline, no new predictions or native runs; my check: bytes and
     arithmetic]: the app's length limits exclude almost half of the benchmark's sexual-content
