@@ -601,6 +601,7 @@ import ZK60Formal.RunStgShieldClTopOC
 import ZK60Formal.RunStgShieldEmbFold
 import ZK60Formal.ExecEmbFoldLimb
 import ZK60Formal.ExecIntWrap
+import ZK60Formal.ExecWeightFoldTab
 import ZK60Formal.RunStgShieldClTopEF
 import ZK60Formal.RunStgShieldHdrFit
 import ZK60Formal.RunStgShieldSlotDeg
