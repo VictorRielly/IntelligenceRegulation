@@ -1,0 +1,78 @@
+ok   each of the eleven own copies has the byte length and SHA-256 the handoff lists for it, at the pinned commit
+ok   the three further files (error.rs, manifest.rs, jumbf/boxes.rs) have the lengths and hashes written in this script
+ok   the handoff names those three files as not read
+-- 1. the strings and the mapping of an error to a code
+ok   validation_status.rs:25 contains 'pub use crate::validation_results::validation_codes::*;'
+ok   validation_results.rs:1208 contains 'pub const ASSERTION_REQUIRED_MISSING: &str = "assertion.required.missing";'
+ok   validation_results.rs:1213 contains 'pub const ASSERTION_JSON_INVALID: &str = "assertion.json.invalid";'
+ok   validation_results.rs:1218 contains 'pub const ASSERTION_CBOR_INVALID: &str = "assertion.cbor.invalid";'
+ok   validation_status.rs:168 contains "pub(crate) fn code_from_error(error: &Error) -> &'static str {"
+ok   validation_status.rs:172 contains 'Error::AssertionDecoding(_code) => ASSERTION_REQUIRED_MISSING, /* todo detect json/cbor errors */'
+ok   validation_status.rs:176 contains '_ => GENERAL_ERROR,'
+ok   reader.rs:932 contains 'let code = ValidationStatus::code_from_error(&e);'
+ok   reader.rs:934 contains '.validation_status(code)'
+-- 2. at load: the box is tested, the code logged, the assertion built from the raw bytes and hashed
+ok   store/store_core.rs:663 contains 'let assertion = Assertion::from_data_json(&raw_label, json_box.json())?;'
+ok   store/store_core.rs:666 contains 'if let Err(e) = serde_json::from_slice::<serde_json::Value>(json_box.json()) {'
+ok   store/store_core.rs:672 contains '.validation_status(ASSERTION_JSON_INVALID)'
+ok   store/store_core.rs:681 contains 'let hash = Claim::calc_assertion_box_hash(&label, &assertion, salt.clone(), &alg)?;'
+ok   store/store_core.rs:715 contains 'let assertion = Assertion::from_data_cbor(&raw_label, cbor_box.cbor());'
+ok   store/store_core.rs:718 contains 'if let Err(e) = c2pa_cbor::from_slice::<c2pa_cbor::Value>(cbor_box.cbor()) {'
+ok   store/store_core.rs:724 contains '.validation_status(ASSERTION_CBOR_INVALID)'
+ok   store/store_core.rs:733 contains 'let hash = Claim::calc_assertion_box_hash(&label, &assertion, salt.clone(), &alg)?;'
+ok   assertion.rs:429 contains 'AssertionData::Cbor(binary_data.to_vec()),'
+ok   assertion.rs:324 contains 'AssertionData::Json(x) => x.as_bytes(), // json encoded data'
+ok   assertion.rs:326 contains 'AssertionData::Cbor(x) => x,'
+-- 3. the hash is of a rebuilt box; no decoding on the way
+ok   claim/claim_core.rs:1145 contains 'c2pa_encoding::calc_assertion_box_hash(label, assertion, salt, alg)'
+ok   jumbf/c2pa_encoding.rs:59 contains 'assertion_box.add_json(assertion.data().to_vec());'
+ok   jumbf/c2pa_encoding.rs:75 contains 'assertion_box.add_cbor(assertion.data().to_vec());'
+ok   jumbf/c2pa_encoding.rs:104 contains 'let assertion_box = build_assertion_box(label, assertion, salt)?;'
+ok   jumbf/c2pa_encoding.rs:108 contains '.write_box_payload(&mut hash_bytes)?;'
+ok   jumbf/c2pa_encoding.rs:109 contains 'Ok(hash_by_alg(alg, &hash_bytes, None))'
+-- 4. at verification: the hash comparison, and no mention of the box codes
+ok   store/store_verify.rs:638 contains 'Claim::verify_claim(claim, &svi, true, &store.ctp, validation_log, context)?;'
+ok   claim/claim_verify.rs:306 contains 'let result = Claim::verify_internal(claim, svi, verified, validation_log, context);'
+ok   claim/claim_verify.rs:1873 contains 'for assertion in claim.assertions() {'
+ok   claim/claim_verify.rs:1942 contains 'if !vec_compare(ca.hash(), &assertion.hash()) {'
+ok   claim/claim_verify.rs:1948 contains '.validation_status(validation_status::ASSERTION_HASHEDURI_MISMATCH)'
+ok   claim/claim_verify.rs:1962 contains '.validation_status(validation_status::ASSERTION_HASHEDURI_MATCH)'
+ok   claim/claim_verify.rs names none of ASSERTION_CBOR_INVALID, ASSERTION_JSON_INVALID, as_json_object, AssertionDecoding
+ok   store/store_verify.rs names none of ASSERTION_CBOR_INVALID, ASSERTION_JSON_INVALID, as_json_object, AssertionDecoding
+ok   store/store_io.rs:1322 contains 'if context.settings().verify.verify_after_reading {'
+ok   store/store_io.rs:1326 contains 'Store::verify_store(&store, Some(&mut asset_data), validation_log, context)'
+ok   settings/mod.rs:762 contains 'verify_after_reading: true,'
+ok   settings/mod.rs:763 contains 'verify_after_sign: true,'
+-- 5. the state of the whole result
+ok   validation_results.rs:167 contains 'fn is_tolerated_manifest_failure_code(code: &str) -> bool {'
+ok   validation_results.rs:168 contains 'code == validation_status::SIGNING_CREDENTIAL_UNTRUSTED'
+ok   validation_results.rs:399 contains '&& (active_manifest.failure().is_empty()'
+ok   validation_results.rs:403 contains '.all(|status| is_tolerated_manifest_failure_code(status.code())))'
+ok   validation_results.rs:438 contains 'ValidationState::Invalid'
+ok   store/store_verify.rs:687 contains 'if validation_results.validation_state() == ValidationState::Invalid {'
+ok   store/store_verify.rs:688 contains 'return Err(Error::InvalidManifest(Box::new(validation_results)));'
+ok   store/store_io.rs:575 contains 'self.verify_store_strict(asset_data.as_mut(), context)?;'
+-- 6. added: the error type of the manifest conversion (the handoff: not determined)
+ok   assertion.rs:333 contains 'pub(crate) fn as_json_object(&self) -> AssertionDecodeResult<Value> {'
+ok   assertion.rs:642 contains 'pub(crate) type AssertionDecodeResult<T> = std::result::Result<T, AssertionDecodeError>;'
+ok   manifest.rs:634 contains 'let value = assertion.as_json_object()?;'
+ok   manifest.rs:673 contains 'let value = assertion.as_json_object()?;'
+ok   manifest.rs:681 contains 'let value = assertion.as_json_object()?;'
+ok   manifest.rs 634, 673 and 681 are inside from_store, which opens at 443
+ok   error.rs:54 contains 'AssertionDecoding(#[from] crate::assertion::AssertionDecodeError),'
+ok   error.rs names AssertionDecodeError on line 54 only, so the conversion behind those question marks is the derived one into AssertionDecoding
+ok   no hand-written impl block of error.rs is about an assertion error
+     so the conversion failure is Error::AssertionDecoding, and code_from_error gives assertion.required.missing (not the general code)
+-- 7. added: the rebuilt content bytes are the stored bytes, whatever they hold (the handoff: derived, not shown)
+ok   jumbf/boxes.rs:607 contains 'json: Vec<u8>, // arbitrary bunch of bytes...'
+ok   jumbf/boxes.rs:626 contains 'write_all!(writer, &self.json);'
+ok   jumbf/boxes.rs:640 contains 'JUMBFJSONContentBox { json: json_in }'
+ok   jumbf/boxes.rs:650 contains 'cbor: Vec<u8>, // arbitrary bunch of bytes...'
+ok   jumbf/boxes.rs:669 contains 'write_all!(writer, &self.cbor);'
+ok   jumbf/boxes.rs:683 contains 'JUMBFCBORContentBox { cbor: cbor_in }'
+ok   jumbf/boxes.rs:1163 contains 'pub fn add_json(&mut self, json_in: Vec<u8>) {'
+ok   jumbf/boxes.rs:1164 contains 'let assertion_content = JUMBFJSONContentBox::new(json_in);'
+ok   jumbf/boxes.rs:1214 contains 'pub fn add_cbor(&mut self, cbor_in: Vec<u8>) {'
+ok   jumbf/boxes.rs:1215 contains 'let assertion_content = JUMBFCBORContentBox::new(cbor_in);'
+     the content box keeps the bytes it is given and writes them unchanged; nothing on this path parses them
+68 checks, 0 failed
