@@ -1,0 +1,31 @@
+{
+  "outcome": "guard_refused_before_publisher_start",
+  "guard_run": "271b0a85e6f4",
+  "start_utc": "2026-11-28T20:21:33Z",
+  "end_utc": "2026-11-28T21:21:33Z",
+  "elapsed_seconds": 3600,
+  "requested_gib": 196.0,
+  "margin_gib": 1.0,
+  "cap_gib": 220.0,
+  "terminal_refusal": "after waiting: MemAvailable 191.8 GiB < need 196 + margin 1",
+  "guard_exit": 70,
+  "child_exit": null,
+  "child_wall_seconds": null,
+  "captured_wait_samples": {
+    "observations": 58,
+    "first_local": "12:21:33",
+    "last_local": "13:19:42",
+    "time_zone": "America/Los_Angeles",
+    "minimum_available_gib": 189.4,
+    "maximum_available_gib": 193.9,
+    "also_reported_another_heavy_job": 7
+  },
+  "content_tokens": 52,
+  "planned_requests": 4,
+  "fresh_native_receipts": 0,
+  "guest_archive_bytes": null,
+  "guest_native_replays": 0,
+  "controller_sha256": "d89e0636ed00525e81bcfb9787cd88b1d80c0a6a471a39257975cbe595ea6ed6",
+  "guard_record_sha256": "50133b9925f10d88fcc954b91ead0bcf5bb4d009e1c7b8b058730579d7687523",
+  "failure_record_sha256": "6844dc56bcaf061316867ad55443a71c4b220cd3def1f61e46873fc3819a68cb"
+}

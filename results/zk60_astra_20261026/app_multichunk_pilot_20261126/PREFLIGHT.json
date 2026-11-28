@@ -1,0 +1,31 @@
+{
+  "fixture_sha256": "1069cbe0e5479fc4aa9a9e1cf676b1240f077aebc56ee0c25c535e608a3f01d1",
+  "text_sha256": "c571e1340e3f375d99ffc8431236a391841c46d003bf11f13b429e1e729ef455",
+  "content_tokens": 52,
+  "plan": [
+    [
+      "sexual",
+      0,
+      52
+    ],
+    [
+      "violence",
+      0,
+      52
+    ],
+    [
+      "hate",
+      0,
+      49
+    ],
+    [
+      "hate",
+      3,
+      52
+    ]
+  ],
+  "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+  "prover_sha256": "3a540c08b3cc00d559e3cd44ed38c6ab45cdc4007087e03b3503bb08f068da8f",
+  "verifier_sha256": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7",
+  "controller_sha256": "d89e0636ed00525e81bcfb9787cd88b1d80c0a6a471a39257975cbe595ea6ed6"
+}

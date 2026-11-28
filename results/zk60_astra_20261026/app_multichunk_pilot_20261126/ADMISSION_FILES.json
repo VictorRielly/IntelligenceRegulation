@@ -1,0 +1,30 @@
+{
+  "base_commit": "15fbd56c9477df5b1ad84593f81d2c77e1e02aa0",
+  "files": [
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md",
+      "bytes": 1875,
+      "sha256": "0de01c127ca47e96b534610a74257bf791f3983a5154f7ec5fcb0e4480e12093"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_pilot_20261126/ADMISSION.json",
+      "bytes": 1104,
+      "sha256": "df2fc263c7211e4800d89586cef23778857874af03456737604ae7df1690859e"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_pilot_20261126/admission_samples.csv",
+      "bytes": 1037,
+      "sha256": "4f1fbf82824acfdd3c92ac28aead695d0bc85b04ec5445a0fd55932e2cf6262d"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_pilot_20261126/PREFLIGHT.json",
+      "bytes": 757,
+      "sha256": "5f3134c2c59b681bd314242eba3ff8b864b8ab596a055c1d14d9e91e4931e030"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_multichunk_pilot_20261126/run.py",
+      "bytes": 16030,
+      "sha256": "d89e0636ed00525e81bcfb9787cd88b1d80c0a6a471a39257975cbe595ea6ed6"
+    }
+  ]
+}
