@@ -405,7 +405,7 @@ function honestLimits() {
     <li><b>Publication.</b> ${esc(S.cfg.publisher?.description || "Publication configuration unavailable.")} Audience filters still apply.</li></ul>`;
   if (isShieldstral()) return `<ul class="limits small">
     <li><b>${esc(privacyLabel())}.</b> ${esc(S.cfg.prover.privacy_statement?.scope || "Privacy review remains separate from proof verification.")} Deployment conditions for non-public posts still apply.</li>
-    <li><b>Real text classifier.</b> Three moderate categories, with 55 / 55 / 49 content tokens per chunk, overlap 8. Image proofs remain in development.</li>
+    <li><b>Real text classifier.</b> Three moderate categories, with 55 / 55 / 49 content tokens per chunk. Adjacent chunks overlap by at least 8 tokens. Image proofs remain in development.</li>
     <li><b>Runtime.</b> ${S.cfg.prover.kind === "shieldstral-fast" ? "This development mode runs category proofs concurrently on the Mac. Queueing and verification add to the proof time." : "Earlier laptop CPU runs took about 7.5 minutes to prove each category, plus about a minute each for verification, input binding and aggregation. Work may wait for the shared machine."}</li>
     <li><b>Content binding.</b> The platform checks each sealed input against the post. The statement hash is included in the anchored publication.</li>
     <li><b>Model quality.</b> The full integer/float benchmark comparison is complete. The original arithmetic had six refusals; a revised candidate passed the same cases and awaits native review.</li>
@@ -609,7 +609,11 @@ function publicTable(rec) {
     ${row("Token profile", `<span class="hash">${short(pr.token_profile_digest, 24)}</span>`)}
     ${row("Category set", `${esc(S.cfg.category_set.id)} <span class="hash">${short(S.cfg.category_set.digest, 16)}</span>`)}
     ${row("Content length", `${esc(rec.content_length)} tokens <span class="muted">(public, D45)</span>`)}
-    ${row("Chunking", ch.categories ? Object.entries(ch.categories).map(([c, v]) => `${esc(c)}: ${esc(v.chunks)} chunks of ≤ ${esc(v.chunk_tokens)} tokens, overlap ${esc(v.overlap_tokens)}`).join('; ')
+    ${row("Chunking", ch.categories ? Object.entries(ch.categories).map(([category, plan]) => {
+        const size = `of ≤ ${esc(plan.chunk_tokens)} tokens`;
+        if (plan.chunks === 1) return `${esc(category)}: 1 chunk ${size}`;
+        return `${esc(category)}: ${esc(plan.chunks)} chunks ${size}, overlap of at least ${esc(plan.overlap_tokens)} tokens`;
+      }).join('; ')
       : `${esc(ch.n_chunks)} chunk${ch.n_chunks > 1 ? "s" : ""} of ≤ ${esc(ch.chunk_tokens)} tokens, overlap ${esc(ch.overlap_tokens)} (profile ${esc(ch.profile)})`)}
     ${row(isPublicContent(pr) ? "Input commitments (public content)" : "Hidden-input commitments (in the proofs)", `one per proof, inside its statement (first: <span class="hash">${short(cc.value, 16)}</span>); ${esc(cc.kind || "")}. The anchor binds the statement hash; ${isPublicContent(pr) ? "privacy is not claimed" : "the opening stays private"}.`)}
     ${row("Receipts", `${esc(rec.receipt.segments)} sealed segments in total · ${fmtBytes(rec.receipt.bytes)}`)}
