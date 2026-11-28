@@ -168,6 +168,38 @@ class RealManifestMetadata(unittest.TestCase):
             self.assertFalse((root/'absent-public').exists())
             self.assertFalse((root/'absent-private').exists())
 
+    def test_offline_cli_uses_operator_key_document(self):
+        from proven_media.app import api_publisher_key
+        tool = Path(__file__).resolve().parents[1] / 'tools/verify_manifest.py'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(config, 'SIGNING_KEY', root/'signer'):
+                key_doc = api_publisher_key()
+                signed = manifest.sign({'schema': manifest.SCHEMA, 'item': {'post_id': 'example'}})
+            with patch.object(config, 'SIGNING_KEY', root/'other-signer'):
+                other = api_publisher_key()
+            post, key = root/'post.json', root/'publisher.json'
+            post.write_text(json.dumps(signed))
+            env = dict(os.environ, PM_PUBLIC_DIR=str(root/'absent-public'), PM_PRIVATE_DIR=str(root/'absent-private'))
+            command = [sys.executable, '-B', str(tool), str(post), '--signature-only', '--public-key-file', str(key)]
+            def check(document, expected_exit):
+                key.write_text(document)
+                result = subprocess.run(command, capture_output=True, text=True, env=env, timeout=15)
+                self.assertEqual(result.returncode, expected_exit, result.stdout)
+                return json.loads(result.stdout)
+            self.assertTrue(check(json.dumps(key_doc), 0)['accepted'])
+            self.assertFalse(check(json.dumps(other), 1)['checks']['issuer_key'])
+            self.assertEqual(subprocess.run(command + ['--public-key', key_doc['public_key']],
+                                            capture_output=True, env=env).returncode, 2)
+            for invalid in ({'alg':'Ed25519'}, dict(key_doc, key_id='wrong'), dict(key_doc, alg='other'),
+                            dict(key_doc, public_key='00'), signed):
+                report = check(json.dumps(invalid), 1)
+                self.assertFalse(report['accepted'])
+                self.assertEqual(report['scope'], 'publisher_signature_only')
+            self.assertFalse(check('{"alg":"Ed25519","alg":"Ed25519"}', 1)['accepted'])
+            self.assertFalse((root/'absent-public').exists())
+            self.assertFalse((root/'absent-private').exists())
+
     def test_signed_metadata_must_match_publication_profile_and_verifier(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(config, 'SIGNING_KEY', Path(tmp)/'key'):
             entry = {'category': 'sexual', 'chunk': 0, 'verdict': 'no', 'statement_sha256': '11'*32,

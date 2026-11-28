@@ -3,8 +3,9 @@
 
 usage: verify_manifest.py MANIFEST.json [--public-dir DIR] [--public-key HEX] [--rehash] [--run-verifier]
        verify_manifest.py MANIFEST.json --signature-only --public-key HEX
+       verify_manifest.py MANIFEST.json --signature-only --public-key-file PUBLISHER_KEY.json
 
-The second form needs only the downloaded manifest and a separately trusted publisher key.
+Signature-only checking needs only the downloaded manifest and a separately trusted publisher key.
 It reports publisher_signature_only and performs no publication or model proof checks.
 
 1. the Ed25519 signature over the canonical manifest (against --public-key if given: pin the
@@ -18,6 +19,7 @@ Prints one JSON object; exit 0 if accepted (anchoring may still be pending: see 
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from proven_media import config  # noqa: E402
-from proven_media.manifest import verify_manifest, verify_signature  # noqa: E402
+from proven_media.manifest import key_id, verify_manifest, verify_signature  # noqa: E402
 
 
 def unique_fields(pairs):
@@ -39,6 +41,22 @@ def unique_fields(pairs):
 
 def reject_constant(value):
     raise ValueError(f"unexpected JSON number {value}")
+
+
+def read_json(path):
+    return json.loads(Path(path).read_bytes(), object_pairs_hook=unique_fields, parse_constant=reject_constant)
+
+
+def publisher_key_file(path):
+    document = read_json(path)
+    if not isinstance(document, dict) or document.get("alg") != "Ed25519":
+        raise ValueError("expected an Ed25519 publisher-key document")
+    key = document.get("public_key")
+    if not isinstance(key, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", key):
+        raise ValueError("expected a 32-byte hexadecimal public_key")
+    if document.get("key_id") != key_id(key):
+        raise ValueError("the key_id differs from the public key")
+    return key.lower()
 
 
 def verify_proofs(m, pub, report, run_verifier):
@@ -80,19 +98,26 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("manifest")
     ap.add_argument("--public-dir")
-    ap.add_argument("--public-key")
+    key_options = ap.add_mutually_exclusive_group()
+    key_options.add_argument("--public-key")
+    key_options.add_argument("--public-key-file", metavar="FILE",
+                             help="use an independently trusted /api/publisher-key JSON document")
     ap.add_argument("--signature-only", action="store_true",
                     help="check the downloaded manifest against a separately trusted --public-key, offline")
     ap.add_argument("--sepolia-config", help="public RPC/contract pins, no signing key required")
     ap.add_argument("--rehash", action="store_true")
     ap.add_argument("--run-verifier", action="store_true")
     a = ap.parse_args()
-    if a.signature_only and (not a.public_key or a.public_dir or a.sepolia_config or a.rehash or a.run_verifier):
-        ap.error("--signature-only requires --public-key and accepts no store, ledger or proof options")
+    if a.signature_only and (not (a.public_key or a.public_key_file) or a.public_dir or a.sepolia_config or a.rehash or a.run_verifier):
+        ap.error("--signature-only requires --public-key or --public-key-file and accepts no store, ledger or proof options")
+    source = "manifest"
     try:
-        m = json.loads(Path(a.manifest).read_bytes(), object_pairs_hook=unique_fields, parse_constant=reject_constant)
+        m = read_json(a.manifest)
+        if a.public_key_file is not None:
+            source = "publisher key file"
+            a.public_key = publisher_key_file(a.public_key_file)
     except (OSError, ValueError, RecursionError) as exc:
-        result = {"accepted": False, "reasons": [f"Cannot read manifest: {exc}"]}
+        result = {"accepted": False, "reasons": [f"Cannot read {source}: {exc}"]}
         if a.signature_only:
             result["scope"] = "publisher_signature_only"
         print(json.dumps(result))

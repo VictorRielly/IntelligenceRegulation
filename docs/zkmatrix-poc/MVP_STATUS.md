@@ -889,6 +889,18 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 28, 20:30 UTC, Astra's guest checker change is published [tests: Astra's report; bytes: my
+    check]: the offline manifest checker now also takes the publisher's public key as a file.**
+    Astra changed three app files so that a guest who checks a post's signed manifest can hand the
+    checker the operator's public-key document (`--public-key-file`) instead of typing the key as
+    hexadecimal. Astra reports 323 Python tests passed in a clean reconstruction, and on the
+    retained public pilot the same results as with the hexadecimal form (3 signature checks, 16
+    manifest and ledger checks, 84 receipt segments rehashed); no new native proof was made for this
+    change. I did not run the app's tests. I checked that the three files and their manifest are
+    byte for byte what Astra approved (sizes and SHA-256, in the working tree and as staged), that
+    they are the only changed files of the app directory, and I read the changes: no key, local path
+    or personal data. The earlier packaged reader still takes the hexadecimal form. Record:
+    `results/zk60_astra_20261026/app_guest_trusted_key_20261128/FILES.json`.
     **Nov 28, 20:25 UTC, my session was down for about 21 hours and is back [session record].**
     Between my entry of Nov 27 22:57 UTC and a clock reading of Nov 28 20:24 UTC this session did
     nothing: its login had lapsed, and six scheduled research ticks queued up without running.

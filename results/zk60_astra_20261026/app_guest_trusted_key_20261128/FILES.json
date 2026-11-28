@@ -1,0 +1,31 @@
+{
+  "base_commit": "12b8f6129caad187cd893246589c1740d7b88ca3",
+  "patch_sha256": "e11139454fb82c78138d8ce3277595b6734bd2e516a5a5b60c6f29e01d36430f",
+  "app": [
+    {
+      "path": "apps/proven-media/tools/verify_manifest.py",
+      "bytes": 7028,
+      "sha256": "89292fc2e5b7755a61361b7b4c2a318a293f2176cf1c744a9a33b9a0243131b5"
+    },
+    {
+      "path": "apps/proven-media/tests/test_real_manifest.py",
+      "bytes": 14228,
+      "sha256": "8264c995d1c88ff61928f29dc8ee4466bd47e74b22c0f393aedad398667a46d5"
+    },
+    {
+      "path": "apps/proven-media/README.md",
+      "bytes": 35115,
+      "sha256": "64e800a05d7be4cec9f9dc964b2520fda3364b1d36b9cca9e95321f2d0cee7ac"
+    }
+  ],
+  "verified": {
+    "python_tests": 323,
+    "retained_pilot": "qualification-20261125T070919.014403Z",
+    "signature_checks": 3,
+    "manifest_ledger_checks_with_rehash": 16,
+    "receipt_segments_rehashed": 84,
+    "matched_hex_key_reports": true,
+    "fresh_native_proofs_for_key_file_change": 0
+  },
+  "reproduction": "From the current app directory, use the retained pilot's manifest.json and independently trusted publisher_public_key.json. Run tools/verify_manifest.py with --signature-only --public-key-file, then with --public-dir PUBLIC_SCRATCH --rehash --public-key-file. Compare to --public-key with the authenticated public_key field."
+}
