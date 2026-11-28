@@ -1,0 +1,20 @@
+{
+  "base_commit": "5148db7c73ddf69154d5317a535b1b39654a860b",
+  "files": [
+    {
+      "path": "apps/proven-media/README.md",
+      "bytes": 35990,
+      "sha256": "45afb98206e2130937e2dae78b36793eadf3ce054e6bb3d89ce9d4eede6af5b3"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/manifest.json",
+      "bytes": 6264,
+      "sha256": "d5db0953ec8a803f3edccc770d2fa53afbd4c76bad0e3eecf3f985a7b2c4d748"
+    },
+    {
+      "path": "results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/publisher_public_key.json",
+      "bytes": 174,
+      "sha256": "3b720ad608ab7af8c3b094925fb788e9feca7e331b99e9d2e27c25e1865b6ff2"
+    }
+  ]
+}

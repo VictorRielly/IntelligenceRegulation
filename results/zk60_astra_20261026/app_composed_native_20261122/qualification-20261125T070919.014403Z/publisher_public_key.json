@@ -1,0 +1,6 @@
+{
+  "alg": "Ed25519",
+  "public_key": "0ce1e6dd14895a04c711b665723dc1de31118479e365dd9116bdf54b8303bebb",
+  "key_id": "22ef84dd76405649",
+  "note": "local development key"
+}

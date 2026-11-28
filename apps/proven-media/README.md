@@ -59,6 +59,20 @@ With the current checkout or the [November 28 guest reader](../../results/zk60_a
 python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key-file publisher-key.json
 ```
 
+To try the command with a published example, use the November 25 pilot's
+[signed manifest](../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/manifest.json)
+and its [public development key](../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/publisher_public_key.json).
+From this app directory in a repository checkout, run
+
+```sh
+sample=../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z
+python tools/verify_manifest.py "$sample/manifest.json" --signature-only --public-key-file "$sample/publisher_public_key.json"
+```
+
+The example checks the signature on a 14-token public fixture using the recorded
+development key. Verifying a new publisher's identity requires obtaining its key
+through the trusted channel described above.
+
 The same file option works with ledger and native-proof checks. For the
 November 25 reader or the standalone signature example, use the `public_key`
 field from the trusted file with the `--public-key` command above.
