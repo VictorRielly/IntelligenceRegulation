@@ -934,6 +934,20 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 20:02 UTC, receipt size, D84: the first speed fix is measured: GPU encoding of the
+    small profile's wide commitments takes its proof generation from 548.3 s to 413.0 s on the same
+    trained request (-24.7%) [MEASURED, Antigravity, guard 82ba5a8f06bc; the receipt accepted by the
+    unchanged frozen CPU-only verifier].** The GPU encoder (`metal_wide.rs`, behind Sol's hook, with
+    CPU fallback) did the 78 encodings of the 26 blocks in 2.1 s in all; the three commitments'
+    total time (A, H and W2: encoding, salting, hashing and tree building) fell from 173.8 s to
+    33.4 s. What remains, by Antigravity's per-phase split (full report in
+    `results/zk60_agy_b6b_speed_20261129/LEVER1_METAL_PROFILE.md`): the first fold's rounds 324.1 s,
+    the commitments' salting, hashing and coefficient preparation about 33 s, the verifier-side
+    batching 37.0 s, everything else under 12 s. The fold rounds are the next fix (Sol's kernel,
+    staged, waiting for its byte-identity check), then the commitments' remaining single-threaded
+    work. The installed profile proves the same request in 11.3 s. In Lean, Antigravity has written
+    the launcher's statements (tiled equals sequential, any two tile sizes agree, and the fold
+    round's tiled form) on its own branch; its build and an independent read come before any merge.
     **Nov 29, 19:50 UTC, receipt size: the small profile's long proving time is measured to be
     mostly two single-threaded functions, not the protocol [MEASURED, Astra's instrumented run of
     record on the same trained request, guards a62b83b3bb53 and 05157d863698; totals recounted
