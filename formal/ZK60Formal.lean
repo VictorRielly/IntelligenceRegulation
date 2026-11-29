@@ -705,3 +705,4 @@ import ZK60Formal.HonestShieldU1ZKProgView
 import ZK60Formal.HonestShieldU1ZKProgInst
 import ZK60Formal.KernelLaunch
 import ZK60Formal.BatKernel
+import ZK60Formal.OracleKernel
