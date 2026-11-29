@@ -1,0 +1,56 @@
+{
+  "scope": "D84 tiled Batch::round. The trained first-block fixed-seed comparison passed. Clean retained receipt replays and timing of the combined speed build are separate gates.",
+  "guard": {
+    "run_id": "7b30a6dfac3b",
+    "ts_end": "2026-11-29T20:10:09Z",
+    "exit": 0,
+    "child_wall_seconds": 567.0395429134369,
+    "peak_rss_gib": 6.7
+  },
+  "fixture_source": {
+    "reference_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "frozen_tree_sha256": "01c68754cae3ad7ef592b0bb6331886603f524c5474c990cdd9d9152c66081cd",
+    "tiled_tree_sha256": "81aca6d9bff0e1be11ba703cbba1fe46b11f015ce0d43cdd97538836dfccf159",
+    "test_only": true
+  },
+  "unseeded_source": {
+    "base_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "candidate_tree_sha256": "07f93701a796d498e148e5d5cb06edf507592198f4225b10d6e1224867920787",
+    "changed_sources": {
+      "wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+      "wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+      "zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+      "zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+    },
+    "receipt_replays_are_unseeded": true
+  },
+  "fixture_result_sha256": "39a1d79bfdd770b3f5ba1bcf9c0fb17d0e23f256e1b8fa0cb644347e7f5a71f7",
+  "comparison": {
+    "frame_bytes": 1617200,
+    "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+    "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+    "transcript_draws": 1812
+  },
+  "frozen": {
+    "workers": 1,
+    "elapsed_seconds": 156.9012949168682,
+    "binary_sha256": "bd0c074c9013aed3b7875ef1f814cf44d0618365c0f2cd24cbf8061d97c1c4de"
+  },
+  "tiled": {
+    "tiled-w1": {
+      "workers": 1,
+      "elapsed_seconds": 150.96044558286667,
+      "binary_sha256": "36305b3be5f6e6fefa70cdfd48becaec66a57ab70f8cd10316ffb98ae9968365"
+    },
+    "tiled-w3": {
+      "workers": 3,
+      "elapsed_seconds": 83.21719416696578,
+      "binary_sha256": "36305b3be5f6e6fefa70cdfd48becaec66a57ab70f8cd10316ffb98ae9968365"
+    },
+    "tiled-w8": {
+      "workers": 8,
+      "elapsed_seconds": 58.60738716600463,
+      "binary_sha256": "36305b3be5f6e6fefa70cdfd48becaec66a57ab70f8cd10316ffb98ae9968365"
+    }
+  }
+}
