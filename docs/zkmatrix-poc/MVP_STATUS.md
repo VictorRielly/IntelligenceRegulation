@@ -96,7 +96,8 @@ Mac. A request counts as 128 tokens, padding included.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked); what
   blocks its use is proving time (about 53 times longer to generate the proof, 14 times end to
-  end), privacy acceptance and Lean [Nov 29,
+  end; measured to be mostly two single-threaded functions, being converted under D84 [Nov 29,
+  19:50 UTC]), privacy acceptance and Lean [Nov 29,
   18:34 and 18:43 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
@@ -933,6 +934,22 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 19:50 UTC, receipt size: the small profile's long proving time is measured to be
+    mostly two single-threaded functions, not the protocol [MEASURED, Astra's instrumented run of
+    record on the same trained request, guards a62b83b3bb53 and 05157d863698; totals recounted
+    independently by Sol].** Of 548.3 s of native proof time, the 182 calls of the first fold's
+    round function (`Batch::round`, a recursive evaluation over the 155 real claims on one thread)
+    took 305.0 s, 55.6%; of the CPU verifier's 42.8 s, one batching check (`verify_w2_batch`,
+    single-threaded transforms of 2^21 points and per-term updates) took 35.2 s, 82.4%. The slot
+    tables found no GPU residency at all (286 host fallbacks, no hits). The installed profile proves
+    the same request in 11.3 s and checks it in about 6 s. So the earlier "53 times longer" is in
+    mechanism an execution artifact: code paths that run on one thread or on the CPU where today's
+    profile runs on many threads or on the GPU. The fixes are under D84 and change no byte of a
+    receipt; the first, the round function as a parallel kernel with a table in place of the
+    recursion, is staged and waits for its byte-identity check against the tagged code. One detail
+    on size: this instrumented run's receipt is 45,832,464 bytes against the frozen one's
+    45,808,552, because the shared Merkle path encoding depends on the random sample positions; the
+    profile's fixed upper bound is 46,754,112 bytes.
     **Nov 29, 19:34 UTC, receipt size: the small development profile is integrated into the prover's
     source and marked with the repository's first tag, `w16b6b-dev-v1` [merge commit `a9b770960` of
     branch `size/w16b6b`; gate MEASURED by Astra].** The profile's code (Sol's additive patch: the
