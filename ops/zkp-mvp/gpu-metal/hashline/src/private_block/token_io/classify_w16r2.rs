@@ -35,6 +35,7 @@ use super::super::super::shape::{W16R2_SHIELD_T128_H24, R13_SHIELD_T128_H24};
 /// **the switch** that opts one command into the W16R2 development classifier profile
 pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
 pub(crate) const DEV_W16B6B_SWITCH: &str = "--dev-w16b6b-public-content-only";
+pub(crate) const DEV_W16B6B_V2_SWITCH: &str = "--dev-w16b6b-v2-public-content-only";
 pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
 
 /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
@@ -75,6 +76,9 @@ pub(crate) fn w16r2_dev_seed_of(seed: &Shape) -> Result<Shape, String> {
 
 /// the W16R2 development classifier run profile of a W16R2 twin block shape
 pub(crate) fn w16r2_dev_run_profile_of(sh: &Shape) -> Result<&'static str, String> {
+    if sh.profile == super::super::super::shape::W16B6B_SHIELD_T128_H24_V2 {
+        return Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2);
+    }
     if sh.profile == super::super::super::shape::W16B6B_SHIELD_T128_H24 {
         return Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV);
     }
@@ -95,17 +99,30 @@ pub(crate) fn load_export_w16r2(path: &Path, keep: bool) -> Result<(ExportPublic
     ExportPublic::load_keeping_at(path, w16r2_dev_seed_of, w16r2_dev_run_profile_of, keep)
 }
 
-pub(crate) fn wants_w16b6b(f: &[(String, String)]) -> bool {
-    flag(f, DEV_W16B6B_SWITCH).is_some()
+pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
+    let v1 = flag(f, DEV_W16B6B_SWITCH).is_some();
+    let v2 = flag(f, DEV_W16B6B_V2_SWITCH).is_some();
+    if (v1 && v2) || ((v1 || v2) && wants_w16r2(f)) { return Err("choose one development profile".into()); }
+    Ok(if v2 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2) }
+       else if v1 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24) } else { None })
 }
 
-pub(crate) fn load_export_w16b6b(path: &Path) -> Result<ExportPublic, String> {
-    let pick = |seed: &Shape| {
+pub(crate) fn load_export_w16b6b(path: &Path, block_profile: &'static str) -> Result<ExportPublic, String> {
+    use super::super::super::shape::{W16B6B_SHIELD_T128_H24, W16B6B_SHIELD_T128_H24_V2};
+    let pick: fn(&Shape) -> Result<Shape, String> = match block_profile {
+        W16B6B_SHIELD_T128_H24 => |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24),
+        W16B6B_SHIELD_T128_H24_V2 => |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2),
+        _ => return Err("unknown compact classifier profile".into()),
+    };
+    ExportPublic::load_keeping_at(path, pick, w16r2_dev_run_profile_of, false).map(|(p,_)| p)
+}
+
+fn w16b6b_dev_seed_of(seed: &Shape, block_profile: &'static str) -> Result<Shape, String> {
         if seed.profile != R13_SHIELD_T128_H24 {
             return Err("B6b classifier only admits the pinned Shieldstral T128 export".into());
         }
         let compare = w16r2_dev_seed_of(seed)?;
-        let sh = Shape::accuracy_trained(super::super::super::shape::W16B6B_SHIELD_T128_H24,
+        let sh = Shape::accuracy_trained(block_profile,
             &seed.norm_calibration(), seed.f_e, seed.accuracy_gate_shift)?;
         sh.check_trained_class()?;
         if (sh.tokens, sh.width, sh.hidden, sh.q_heads, sh.head_dim, sh.kv_heads, sh.log_cols)
@@ -118,8 +135,6 @@ pub(crate) fn load_export_w16b6b(path: &Path) -> Result<ExportPublic, String> {
             return Err("B6b profile changes the installed integer relation".into());
         }
         Ok(sh)
-    };
-    ExportPublic::load_keeping_at(path, pick, w16r2_dev_run_profile_of, false).map(|(p,_)| p)
 }
 
 /// whether a command's flags carry the switch
@@ -130,6 +145,23 @@ pub(crate) fn wants_w16r2(f: &[(String, String)]) -> bool {
 /// whether `run_profile` is a W16R2 development classifier run profile
 pub(crate) fn is_dev(run_profile: &str) -> bool {
     super::super::super::run::is_w16r2_dev_classify_run_profile(run_profile)
+}
+
+#[cfg(test)]
+#[test]
+fn compact_revision_selectors_never_alias() {
+    let f = |names: &[&str]| names.iter().map(|n| ((*n).to_owned(), "true".to_owned())).collect::<Vec<_>>();
+    assert_eq!(selected_w16b6b_block(&f(&[])).unwrap(), None);
+    assert_eq!(selected_w16b6b_block(&f(&[DEV_W16R2_SWITCH])).unwrap(), None);
+    assert_eq!(selected_w16b6b_block(&f(&[DEV_W16B6B_SWITCH])).unwrap(), Some(super::super::super::shape::W16B6B_SHIELD_T128_H24));
+    assert_eq!(selected_w16b6b_block(&f(&[DEV_W16B6B_V2_SWITCH])).unwrap(), Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2));
+    for pair in [[DEV_W16B6B_SWITCH, DEV_W16B6B_V2_SWITCH], [DEV_W16R2_SWITCH, DEV_W16B6B_SWITCH],
+                 [DEV_W16R2_SWITCH, DEV_W16B6B_V2_SWITCH]] {
+        assert!(selected_w16b6b_block(&f(&pair)).is_err());
+    }
+    let missing = Path::new("not-an-export");
+    assert!(load_export_w16b6b(missing, super::super::super::shape::W16B6B_SHIELD_T128_H24).is_err());
+    assert!(load_export_w16b6b(missing, super::super::super::shape::W16B6B_SHIELD_T128_H24_V2).is_err());
 }
 
 // [A25] the W16R2 development profile's tests (test code only)

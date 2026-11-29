@@ -5,7 +5,7 @@ use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
 use astra_column_multiproof::wide::TowerWire;
 use crate::gpu::metal_wide::WideBackendMode;
 use zk60_b6b_opening_dev::{
-    RowUnion,
+    Layout as WideLayout, RowUnion,
     row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof, WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder}},
 };
 
@@ -25,7 +25,9 @@ fn wide_encoder() -> Result<WideBridge, String> {
         .map_err(|e| format!("B6b wide encoder: {e}"))
 }
 
-pub(super) fn enabled(sh: &Shape) -> bool { sh.profile == W16B6B_SHIELD_T128_H24 }
+pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
+
+pub(super) fn revision2(sh: &Shape) -> bool { sh.profile == super::shape::W16B6B_SHIELD_T128_H24_V2 }
 
 fn policy(q: usize) -> PadPolicy { PadPolicy { words_per_row: q, sample_count: q } }
 fn err(e: impl std::fmt::Debug) -> String { format!("B6b compact block: {e:?}") }
@@ -47,34 +49,57 @@ fn schedules(lay: &Layout) -> Result<[SourceSchedule; 2], String> {
 
 pub(super) fn tower(lay: &Layout) -> Result<Tower, String> {
     let [a,h] = schedules(lay)?;
-    let union = RowUnion::new(a.layout(), h.layout()).map_err(err)?;
-    let first = Geometry::from_layouts(union, policy(275), 21, 1<<15, policy(120), 20).map_err(err)?;
-    Tower::new(first,
+    tower_at(a.layout(), h.layout(), revision2(lay.shape()))
+}
+
+// /2 fixes the measured rate 1/8; the /1 geometry is unchanged.
+const V2_W2_CHECKS: usize = 138;
+const V2_W2_CODE_LOG: u32 = 18;
+
+fn tower_at(a: WideLayout, h: WideLayout, v2: bool) -> Result<Tower, String> {
+    let union = RowUnion::new(a, h).map_err(err)?;
+    let (w2_checks, w2_code_log) = if v2 { (V2_W2_CHECKS, V2_W2_CODE_LOG) } else { (120, 20) };
+    let first = Geometry::from_layouts(union, policy(275), 21, 1<<15, policy(w2_checks), w2_code_log).map_err(err)?;
+    let tower = Tower::new(first,
         Code { width: 1024, policy: policy(120), code_log: 15 },
         Code { width: 2048, policy: policy(120), code_log: 16 },
-    ).map_err(err)
+    ).map_err(err)?;
+    let s = tower.wire_shapes();
+    let geometry = |x: zk60_b6b_opening_dev::row_fold::native::Shape| (x.width(), x.pads(), x.checks(), x.depth());
+    if geometry(s.a) != geometry(s.h) { return Err("W16B6B sources have inconsistent code geometry".into()); }
+    Ok(if v2 { tower.allow_zero_draws() } else { tower })
 }
 
 pub(super) struct Source {
-    scratch: Vec<Fp>,
+    data: Vec<Fp>,
+    masks: Option<super::argument::CompactSlotMasks>,
     commitment: CommittedSource<'static>,
 }
 
 impl Source {
-    pub(super) fn new(lay: &Layout, mut scratch: Vec<Fp>, is_h: bool, ntt: &NttTables) -> Result<Self, String> {
+    pub(super) fn new(lay: &Layout, mut data: Vec<Fp>, is_h: bool, ntt: &NttTables) -> Result<Self, String> {
         let compact = tower(lay)?;
         let mut coins = Coins::from_os().map_err(err)?;
-        let data = schedules(lay)?[usize::from(is_h)].prepare_prover(&mut scratch, &mut coins).map_err(err)?;
+        let mask_base = if is_h { lay.h_mask_base } else { lay.a_mask_base };
+        let schedule = schedules(lay)?[usize::from(is_h)];
+        let (packed, masks) = if revision2(lay.shape()) {
+            data.truncate(mask_base * lay.n());
+            let (packed, masks) = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?;
+            (packed, Some(super::argument::CompactSlotMasks::new(mask_base, masks)))
+        } else {
+            (schedule.prepare_prover(&mut data, &mut coins).map_err(err)?, None)
+        };
         let g = compact.source_geometry();
         let encoder = wide_encoder()?;
-        let commitment = if is_h { g.commit_h_owned_with(data, ntt, &mut coins, &encoder) }
-            else { g.commit_a_owned_with(data, ntt, &mut coins, &encoder) }.map_err(err)?;
-        Ok(Self { scratch, commitment })
+        let commitment = if is_h { g.commit_h_owned_with(packed, ntt, &mut coins, &encoder) }
+            else { g.commit_a_owned_with(packed, ntt, &mut coins, &encoder) }.map_err(err)?;
+        Ok(Self { data, masks, commitment })
     }
-    pub(super) fn words(&self) -> &[Fp] { &self.scratch }
+    pub(super) fn data_words(&self) -> &[Fp] { &self.data }
+    pub(super) fn slot_masks(&self) -> Option<&super::argument::CompactSlotMasks> { self.masks.as_ref() }
     pub(super) fn root(&self) -> [u8;32] { self.commitment.root() }
     pub(super) fn host_bytes(&self) -> usize {
-        self.scratch.capacity()*8 + self.commitment.owned_host_bytes()
+        self.data.capacity()*8 + self.masks.as_ref().map_or(0, super::argument::CompactSlotMasks::host_bytes) + self.commitment.owned_host_bytes()
     }
 }
 
@@ -136,6 +161,41 @@ pub(super) fn tower_error() -> f64 {
     fold_lines + columns + ((1u64<<16)+4096) as f64/field
 }
 
+pub(super) fn classifier_tower_error(sh: &Shape) -> f64 {
+    if !enabled(sh) { return 0.0; }
+    if !revision2(sh) { return tower_error(); }
+    static V2: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+    *V2.get_or_init(|| {
+        let layout = |rows: usize, sites| WideLayout::new(20, rows << 14, sites).expect("fixed installed W16B6B schedule");
+        let tower = tower_at(layout(2280, 111), layout(2516, 44), true).expect("fixed installed W16B6B tower");
+        tower_error_of(&tower)
+    })
+}
+
+/// W16B6B checked accounting (W16B6B_RUN_ACCOUNTING_20261129.md): the same
+/// per-block sum as `tower_error`, derived from the verifier-owned wire shapes
+/// so that a changed tower cannot keep a stale constant. Each column term is
+/// the delta/2 rule (1 - (e + 1)/N)^t, e = floor((N - K)/2), K = width + pads:
+/// two position lists (folded source, U row) at A/H, W2 and W3, one at BASE.
+/// One line N/p^2 per fold round at A/H, W2 and W3, and BASE's lambda line at
+/// W4. The 1,232 counted small-field events stay inside the carried 4096.
+pub(super) fn tower_error_of(t: &Tower) -> f64 {
+    let s = t.wire_shapes();
+    let field = (crate::field::P as f64).powi(2);
+    let miss = |w: usize, p: usize, q: usize, d: u32| {
+        let n = 1u64 << d;
+        let e = (n - (w + p) as u64) / 2;
+        (1.0 - ((e + 1) as f64) / (n as f64)).powi(q as i32)
+    };
+    let columns = 2.0 * (miss(s.a.width(), s.a.pads(), s.a.checks(), s.a.depth())
+        + miss(s.w2.width(), s.w2.pads(), s.w2.checks(), s.w2.depth())
+        + miss(s.w3.width(), s.w3.pads(), s.w3.checks(), s.w3.depth()))
+        + miss(s.w4.width(), s.w4.pads(), s.w4.checks(), s.w4.depth());
+    let lines = ((s.fold_rounds[0] as u64) << s.a.depth()) + ((s.fold_rounds[1] as u64) << s.w2.depth())
+        + ((s.fold_rounds[2] as u64) << s.w3.depth()) + (1u64 << s.w4.depth());
+    lines as f64 / field + columns + 4096.0 / field
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,5 +228,75 @@ mod tests {
         assert_ne!(baseline.hash_tag(), compact.hash_tag());
         assert_eq!((b.a_mask_base, b.h_mask_base, b.m_rows()), (2280, 2516, 50));
         assert_eq!(tower(&b).unwrap().ordinary_payload_bytes(), 1_006_408);
+    }
+
+    #[test]
+    fn b6b_v2_parameter_words_match_the_coordinator_text() {
+        // Public test statement with the installed T128 geometry and D27
+        // tier. No witness, published proof or checkpoint is generated.
+        let (st, _, _) = classify::census_classify_statement(run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, 26);
+        let line = st.parameter_line().unwrap();
+        let words = line.split('/').find(|part| part.starts_with("whole-run-floor-")).unwrap();
+        assert_eq!(words, "whole-run-floor-97-bits-60-openings-column-plus-logup-derived-plus-pcs-field-and-sumcheck-plus-one-b6b-attached-tower-per-block-delta-half-bound-with-27-boundary-openings-at-the-unique-decoding-radius-d59");
+        println!("W16B6B_V2_WHOLE_RUN={words}");
+    }
+
+    #[test]
+    fn b6b_v2_is_a_separate_opt_in_with_exact_opening_counts() {
+        let c = shape::NormCalibration {
+            tn: 9, cn_a: 848, cn_m: 1716, ceps: 2439,
+            sh_ao: 7, sh_qkv: 8, sh_s: 7, sh_o: 9, sh_g: 8, sh_h: 16, sh_z: 8,
+        };
+        let v1 = Shape::accuracy_trained(W16B6B_SHIELD_T128_H24, &c, 9, 20).unwrap();
+        let v2 = Shape::accuracy_trained(shape::W16B6B_SHIELD_T128_H24_V2, &c, 9, 20).unwrap();
+        assert!(!revision2(&v1) && revision2(&v2));
+        assert_ne!(v1.hash_tag(), v2.hash_tag());
+        assert!(run::RunShape::new(v1.clone(), 26, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV).is_ok());
+        assert!(run::RunShape::new(v2.clone(), 26, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2).is_ok());
+        assert!(run::RunShape::new(v1.clone(), 26, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2).is_err());
+        assert!(run::RunShape::new(v2.clone(), 26, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV).is_err());
+        assert!(!run::CLASSIFY_RUN_PROFILES.contains(&run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2));
+        let mut v1_col = vec![0.0; 7];
+        let mut v2_col = vec![0.0; 7];
+        let (v1_special, _) = crate::private_block::token_io::run::push_classifier_block_openings(&v1, 26, &mut v1_col);
+        let (v2_special, _) = crate::private_block::token_io::run::push_classifier_block_openings(&v2, 26, &mut v2_col);
+        assert_eq!((v1_col.len(), v1_special), (112, 79));
+        assert_eq!((v2_col.len(), v2_special), (60, 27));
+        // The shared token-run accountant still has its original rule.
+        let mut other = vec![0.0; 7];
+        let (other_special, _) = crate::private_block::token_io::run::push_block_openings(&v2, 26, &mut other);
+        assert_eq!((other.len(), other_special), (112, 79));
+        let tower_v1 = tower(&Layout::for_shape(&v1).unwrap()).unwrap();
+        let tower_v2 = tower(&Layout::for_shape(&v2).unwrap()).unwrap();
+        let g1 = tower_v1.wire_shapes().w2;
+        let g2 = tower_v2.wire_shapes().w2;
+        assert_eq!((g1.width(), g1.pads(), g1.checks(), g1.depth()), (1<<15, 120, 120, 20));
+        assert_eq!((g2.width(), g2.pads(), g2.checks(), g2.depth()), (1<<15, 138, 138, 18));
+        assert_eq!(g1.logical_rows(), g2.logical_rows());
+        assert_eq!(tower_v1.wire_shapes().fold_rounds, tower_v2.wire_shapes().fold_rounds);
+        assert_eq!(classifier_tower_error(&v2), tower_error_of(&tower_v2));
+    }
+
+    #[test]
+    fn b6b_tower_allowance_is_the_itemised_sum_of_its_wire_shapes() {
+        let c = shape::NormCalibration {
+            tn: 9, cn_a: 848, cn_m: 1716, ceps: 2439,
+            sh_ao: 7, sh_qkv: 8, sh_s: 7, sh_o: 9, sh_g: 8, sh_h: 16, sh_z: 8,
+        };
+        let compact = Shape::accuracy_trained(W16B6B_SHIELD_T128_H24, &c, 9, 20).unwrap();
+        let t = tower(&Layout::for_shape(&compact).unwrap()).unwrap();
+        let s = t.wire_shapes();
+        assert_eq!(s.fold_rounds, [7, 6, 6]);
+        for x in [s.a, s.h] {
+            assert_eq!((x.width(), x.pads(), x.checks(), x.depth()), (1 << 20, 275, 275, 21));
+        }
+        assert_eq!((s.w2.width(), s.w2.pads(), s.w2.checks(), s.w2.depth(), s.w2.logical_rows()), (1 << 15, 120, 120, 20, 33));
+        assert_eq!((s.w3.width(), s.w3.pads(), s.w3.checks(), s.w3.depth(), s.w3.logical_rows()), (1024, 120, 120, 15, 33));
+        assert_eq!((s.w4.width(), s.w4.pads(), s.w4.checks(), s.w4.depth(), s.w4.logical_rows()), (2048, 120, 120, 16, 1));
+        let (fixed, derived) = (tower_error(), tower_error_of(&t));
+        assert!((fixed - derived).abs() <= 1e-12 * fixed, "{fixed:e} {derived:e}");
+        // w16b6b_run_accounting.out.txt: 2^-103.6534 a block, 2^-98.9530 over 26 blocks
+        assert!((-fixed.log2() - 103.6534).abs() < 1e-3);
+        assert!((-(26.0 * fixed).log2() - 98.9530).abs() < 1e-3);
     }
 }

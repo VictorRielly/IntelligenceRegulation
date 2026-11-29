@@ -258,6 +258,7 @@ fn installed_shape_prices_two_paths_and_no_extra_switch_row_for_u() {
         k: 7,
         targets: Fp2::ZERO,
         terms: vec![],
+        allow_zero: false,
     };
     let source = PadPolicy {
         words_per_row: 275,

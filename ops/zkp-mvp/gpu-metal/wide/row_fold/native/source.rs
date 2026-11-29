@@ -80,6 +80,20 @@ impl SourceSchedule {
         )?)
     }
 
+    /// Compact preparation with no materialised legacy mask rows. The same
+    /// two field words are drawn per site, then the same compact cells are
+    /// packed in the same order as prepare_prover.
+    pub fn prepare_data_and_site_masks(
+        self,
+        native_data: &[Fp],
+        coins: &mut Coins,
+    ) -> Result<(Vec<Fp>, Vec<Fp2>), Error> {
+        if native_data.len() != self.original_words { return Err(Error::Geometry); }
+        let masks: Vec<_> = (0..self.wide.eval_sites).map(|_| [coins.base(), coins.base()]).collect();
+        let packed = self.wide.pack_owned(native_data.to_vec(), &masks, || coins.base())?;
+        Ok((packed, masks.into_iter().map(|[a, b]| Fp2::new(a,b)).collect()))
+    }
+
     fn eval_claims(self, source: &[ZClaim]) -> Result<Vec<Claim>, Error> {
         if source.len() != self.wide.eval_sites {
             return Err(crate::Error::SiteSchedule.into());
@@ -230,14 +244,20 @@ impl SourceClaims {
         a_root: Digest,
         h_root: Digest,
     ) -> Result<BoundClaims<'_>, Error> {
+        self.bind_with_zero_policy(tr, a_root, h_root, false)
+    }
+
+    pub(super) fn bind_with_zero_policy(
+        &self, tr: &mut Transcript, a_root: Digest, h_root: Digest, allow_zero: bool,
+    ) -> Result<BoundClaims<'_>, Error> {
         let key = tr.fs_key().ok_or(Error::Geometry)?;
         tr.absorb(b"b6b-source-bat-a-root", &a_root);
         tr.absorb(b"b6b-source-bat-h-root", &h_root);
         tr.absorb_fp2(b"b6b-source-bat-a-values", &self.values[0]);
         tr.absorb_fp2(b"b6b-source-bat-h-values", &self.values[1]);
-        let a = publications(&self.a, &self.values[0], tr)?;
-        let h = publications(&self.h, &self.values[1], tr)?;
-        let batch = Batch::new(self.union, &a, &h)?;
+        let a = publications(&self.a, &self.values[0], tr, allow_zero)?;
+        let h = publications(&self.h, &self.values[1], tr, allow_zero)?;
+        let batch = Batch::with_zero_policy(self.union, &a, &h, allow_zero)?;
         let tag = HashTag::for_profile(OPENING_PROFILE);
         let mut parent = Transcript::new_tagged(
             b"b6b-source-bat-outer-anchor",
@@ -257,6 +277,7 @@ fn publications<'a>(
     claims: &'a [Claim],
     values: &[Fp2],
     tr: &mut Transcript,
+    allow_zero: bool,
 ) -> Result<Vec<Published<'a>>, Error> {
     claims
         .iter()
@@ -265,7 +286,7 @@ fn publications<'a>(
             Ok(Published {
                 claim,
                 value,
-                weight: bat::nonzero(tr)?,
+                weight: bat::draw_field(tr, allow_zero)?,
             })
         })
         .collect()
