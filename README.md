@@ -41,8 +41,10 @@ entry there, where its limits are stated.
   - The trained 3B classifier, six requests proved side by side: 48.6 to 50.0 proved tokens/s.
   - An 8B shape with test weights (not a trained 8B model), as a stream: 37.2 proved tokens/s at the defaults,
     40.2 with two optional GPU switches turned on.
-  - The target is ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt
-    verified (FlashProve's rate); ≥ 50 is the milestone on the way.
+  - The governing measure is the overhead factor: unproved inference throughput over proof throughput on the same
+    machine, which must become a small constant for regulating AI companies (D86). The absolute headline is
+    ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt verified
+    (FlashProve's rate); ≥ 50 is the milestone on the way.
   - Of the classifier's proved positions, the author's own text is 9.9% and 5.8% on two public text workloads
     (counted offline, 2026-11-28); the rest is fixed policy text, repeats and padding.
 - **Receipt size** [MEASURED]: 669.6 MB for one classifier request in the installed profile, 818.7 MB at the 8B
