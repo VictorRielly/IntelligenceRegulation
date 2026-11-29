@@ -47,9 +47,9 @@ entry there, where its limits are stated.
 - **Receipt size** [MEASURED]: 669.6 MB for one classifier request in the installed profile, 818.7 MB at the 8B
   shape. On 2026-11-29 a separate development profile proved the same kind of classifier request in **45.8 MB**,
   accepted by an independently built CPU-only verifier, at 97.38 bits of soundness for the whole run (checked;
-  97.96 in the installed profile); generating its proof takes 94.6 s against 11.3 s for the installed profile,
-  and checking it 12.2 s on a CPU (down from 612 s and 42 s after the first byte-neutral speed batch, with more
-  under way), and it is not production.
+  97.96 in the installed profile). Its second revision (tag `w16b6b-dev-v2`) takes 46.2 MB; generating its proof
+  takes 88.4 s against 11.3 s for the installed profile, and checking it 12.2 s on a CPU (down from 612 s and
+  42 s after the first byte-neutral speed batch, with more under way), and it is not production.
 - **Trained 8B:** two development proofs on the CPU exist (one reported by its author and not yet read by a
   second party). Neither is at speed, and neither has a privacy acceptance.
 - **Privacy evidence** (as of 2026-11-04):
