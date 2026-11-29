@@ -45,12 +45,16 @@ pub fn launch_reduce<A: Send>(n_tiles: usize, body: impl Fn(usize) -> A + Sync, 
 #[cfg(test)] pub fn with_workers<R>(n: usize, f: impl FnOnce() -> R + Send) -> R; // runs f in a pool of n workers
 ```
 
-## Order of conversion (from the two code audits of 19:23Z)
+## Order of conversion (from the two code audits of 19:23Z, reordered by Astra's first measured block, 19:35Z)
 
-1. `wide/row_fold/native.rs` `Oracle::commit`: the per-row encode (one tile a row), salts and keyed leaves (tiles of
+Astra's run of record, block 0 of the trained request (22.394 s wall): the seven `Batch::round` calls 11.655 s, the
+A and H source trees 2.580 and 2.355 s, W2's commitment 2.231 s, W2's replay and batching 1.504 s; 11 A12 declines and
+no resident hits. Hence:
+
+1. `wide/row_fold.rs` `Batch::round`: the fold rounds over the claim terms (tiles of terms, ordered combine), with
+   the recursive evaluation replaced by a tabulated one where values are identical. About half of a block today.
+2. `wide/row_fold/native.rs` `Oracle::commit`: the per-row encode (one tile a row), salts and keyed leaves (tiles of
    columns, salts pre-drawn), column hashing. Used for A, H, the U lanes and W2.
-2. `wide/row_fold.rs` `Batch::round`: the fold rounds over the claim terms (tiles of terms, ordered combine), with
-   the recursive evaluation replaced by a tabulated one where values are identical.
 3. `wide/row_fold/native/bat.rs` `batch_next`: the per-row transforms and per-term `add_eq`; this path also runs in
    the verifier, so it is measured on the CPU guest too.
 4. Restoring A12 slot-table residency for the compact A and H planes (a dispatch change, not a kernel; Sol's item).
