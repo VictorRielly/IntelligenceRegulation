@@ -1,0 +1,2094 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+@@ -0,0 +1,1136 @@
++//! Standalone wide-row forward NTT backend for the unregistered public-content
++//! development profile `w16b6b-dev-only`.
++//!
++//! Contract (Sol handoff 2026-11-29T18:39:08Z):
++//! - Prover-only trait [`WideRowEncoder::forward_rows`], called from
++//!   `row_fold/native.rs::Oracle::commit` immediately before `ntt.forward`.
++//! - Input: checked row-major `&mut [Fp]` of physical base-field lanes, each
++//!   `N = 1 << row_log` canonical Goldilocks words, already zero-padded and
++//!   coset-scaled as coefficients of `D(z) + (z^width - 1) P(z)`.
++//! - Output: replaces `coeff_rows` in place with `ntt.forward`'s natural-order
++//!   evaluations (no inverse pass, no second coset, no extension
++//!   reinterpretation, no column transposition).
++//! - Isolation: self-contained Metal device/queue/pipeline/twiddle cache with
++//!   bounded scratch chunks (default 256 MiB per buffer = 512 MiB max scratch).
++//!   Touches zero lines of `src/gpu/metal.rs` and leaves every installed
++//!   profile's NTT limit, pool, and dispatch completely untouched.
++//! - Failure semantics: an explicit Metal error returns `Err(WideEncodeError)`
++//!   and fails that run; callers must never re-run a partially overwritten
++//!   slice on CPU. The default path and independent verifier stay CPU.
++//! - Confidentiality / hygiene: receives no coins, salts, tree keys, or
++//!   transcript, and never logs buffer contents.
++
++use crate::field::Fp;
++use crate::ntt::NttTables;
++use rayon::prelude::*;
++use std::fmt;
++use std::sync::atomic::{AtomicU64, Ordering};
++
++/// Maximum transform log supported by the two-pass `TILE_LOG = 11` Metal
++/// kernels (`G = row_log - 11` must lie in `1..=11`, so `row_log <= 22`).
++pub const MAX_WIDE_ROW_LOG: u32 = 22;
++
++/// Default maximum bytes per temporary device scratch buffer (256 MiB).
++/// Two buffers (`src`, `dst`) are held, bounding temporary GPU scratch to
++/// 512 MiB regardless of row count (`A` = 36 rows @ 16 MiB, `H` = 42 rows @
++/// 16 MiB, `W2` = 68 rows @ 8 MiB or 2 MiB).
++pub const DEFAULT_MAX_CHUNK_BYTES: usize = 256 << 20;
++
++/// Explicit error returned by [`WideRowEncoder::forward_rows`].
++///
++/// Callers must propagate this error and abort the run rather than retrying a
++/// partially overwritten slice on CPU.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct WideEncodeError(pub String);
++
++impl WideEncodeError {
++    pub fn new(msg: impl Into<String>) -> Self {
++        Self(msg.into())
++    }
++}
++
++impl fmt::Display for WideEncodeError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(&self.0)
++    }
++}
++
++impl std::error::Error for WideEncodeError {}
++
++/// Prover-only wide-row forward NTT hook matching Sol's `Oracle::commit`
++/// boundary.
++pub trait WideRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError>;
++}
++
++/// Exact CPU reference encoder (`ntt.forward` per row).
++#[derive(Clone, Copy, Debug)]
++pub struct CpuWideRowEncoder {
++    /// When true, encodes independent rows in parallel with Rayon.
++    /// Each row runs the exact same `ntt.forward` and produces identical words.
++    pub parallel: bool,
++}
++
++impl Default for CpuWideRowEncoder {
++    fn default() -> Self {
++        Self { parallel: false }
++    }
++}
++
++impl CpuWideRowEncoder {
++    pub const fn sequential() -> Self {
++        Self { parallel: false }
++    }
++
++    pub const fn parallel() -> Self {
++        Self { parallel: true }
++    }
++}
++
++fn validate_shape(
++    coeff_rows: &[Fp],
++    row_log: u32,
++    ntt: &NttTables,
++    max_log_supported: u32,
++) -> Result<(usize, usize), WideEncodeError> {
++    if row_log > max_log_supported {
++        return Err(WideEncodeError::new(format!(
++            "wide forward_rows: row_log {row_log} exceeds maximum {max_log_supported}"
++        )));
++    }
++    if row_log > ntt.max_log {
++        return Err(WideEncodeError::new(format!(
++            "wide forward_rows: row_log {row_log} exceeds NttTables::max_log {}",
++            ntt.max_log
++        )));
++    }
++    let row_len = 1usize
++        .checked_shl(row_log)
++        .ok_or_else(|| WideEncodeError::new(format!("wide forward_rows: row_log {row_log} overflow")))?;
++    if coeff_rows.len() % row_len != 0 {
++        return Err(WideEncodeError::new(format!(
++            "wide forward_rows: slice length {} is not a multiple of 2^{row_log} ({row_len})",
++            coeff_rows.len()
++        )));
++    }
++    Ok((coeff_rows.len() / row_len, row_len))
++}
++
++impl WideRowEncoder for CpuWideRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        let (rows, row_len) = validate_shape(coeff_rows, row_log, ntt, 31)?;
++        if rows == 0 || row_log == 0 {
++            return Ok(());
++        }
++        if self.parallel && rows > 1 {
++            coeff_rows
++                .par_chunks_exact_mut(row_len)
++                .for_each(|row| ntt.forward(row));
++        } else {
++            for row in coeff_rows.chunks_exact_mut(row_len) {
++                ntt.forward(row);
++            }
++        }
++        Ok(())
++    }
++}
++
++/// Process-wide dispatch counters for `MetalWideRowEncoder` (separate from
++/// `src/gpu/metal.rs` installed-profile counters).
++static WIDE_METAL_CALLS: AtomicU64 = AtomicU64::new(0);
++static WIDE_METAL_ROWS: AtomicU64 = AtomicU64::new(0);
++static WIDE_METAL_WORDS: AtomicU64 = AtomicU64::new(0);
++static WIDE_METAL_NS: AtomicU64 = AtomicU64::new(0);
++static WIDE_METAL_CHUNKS: AtomicU64 = AtomicU64::new(0);
++static WIDE_METAL_FALLBACKS: AtomicU64 = AtomicU64::new(0);
++
++/// Returns `(calls, chunks, rows, words, secs)` executed by
++/// [`MetalWideRowEncoder`].
++pub fn metal_wide_stats() -> (u64, u64, u64, u64, f64) {
++    (
++        WIDE_METAL_CALLS.load(Ordering::Relaxed),
++        WIDE_METAL_CHUNKS.load(Ordering::Relaxed),
++        WIDE_METAL_ROWS.load(Ordering::Relaxed),
++        WIDE_METAL_WORDS.load(Ordering::Relaxed),
++        WIDE_METAL_NS.load(Ordering::Relaxed) as f64 * 1e-9,
++    )
++}
++
++/// Number of chunk-atomic CPU fallbacks taken after a declined/failed Metal
++/// wide-row call (only possible when `HL_GPU_REQUIRED != 1`).
++pub fn metal_wide_fallbacks() -> u64 {
++    WIDE_METAL_FALLBACKS.load(Ordering::Relaxed)
++}
++
++/// Reset process-wide wide-row Metal counters (useful for per-test checks).
++pub fn reset_metal_wide_stats() {
++    WIDE_METAL_CALLS.store(0, Ordering::Relaxed);
++    WIDE_METAL_CHUNKS.store(0, Ordering::Relaxed);
++    WIDE_METAL_ROWS.store(0, Ordering::Relaxed);
++    WIDE_METAL_WORDS.store(0, Ordering::Relaxed);
++    WIDE_METAL_NS.store(0, Ordering::Relaxed);
++    WIDE_METAL_FALLBACKS.store(0, Ordering::Relaxed);
++}
++
++/// Standalone Metal GPU wide-row forward NTT encoder.
++///
++/// Uses bounded row chunks so temporary shared device memory stays capped even
++/// at `row_log = 21` (`16 MiB/row`).
++#[derive(Clone, Copy, Debug)]
++pub struct MetalWideRowEncoder {
++    /// Maximum bytes per temporary scratch buffer (`src` and `dst` each).
++    pub max_chunk_bytes: usize,
++}
++
++impl Default for MetalWideRowEncoder {
++    fn default() -> Self {
++        Self {
++            max_chunk_bytes: DEFAULT_MAX_CHUNK_BYTES,
++        }
++    }
++}
++
++impl MetalWideRowEncoder {
++    pub fn with_max_chunk_bytes(max_chunk_bytes: usize) -> Self {
++        Self { max_chunk_bytes }
++    }
++}
++
++/// Runtime selector for W16B6B wide-row dispatch, strictly capped by
++/// `src/gpu/mod.rs`:
++/// - When `!crate::gpu::enabled()` (`HL_GPU != 1` or built without `gpu-metal`),
++///   Metal is never selected even if `HL_B6B_WIDE_NTT=metal`.
++/// - When `crate::gpu::enabled()`, Metal is used with chunk-atomic CPU suffix
++///   fallback unless `HL_B6B_WIDE_NTT` selects `cpu` or `cpu-par`.
++/// - Fail-closed behavior on device error is tied exclusively to
++///   `crate::gpu::required()` (`HL_GPU_REQUIRED=1`).
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum WideBackendMode {
++    CpuSequential,
++    CpuParallel,
++    /// Optional Metal with chunk-atomic CPU suffix fallback unless
++    /// `HL_GPU_REQUIRED=1` (never re-transforms already-completed chunks).
++    Metal,
++}
++
++impl WideBackendMode {
++    pub fn from_env() -> Result<Self, WideEncodeError> {
++        let metal_enabled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")))
++            && crate::gpu::enabled();
++        Self::resolve(std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(), metal_enabled)
++    }
++
++    pub fn resolve(override_val: Option<&str>, gpu_enabled: bool) -> Result<Self, WideEncodeError> {
++        match override_val {
++            None | Some("") => Ok(if gpu_enabled { Self::Metal } else { Self::CpuSequential }),
++            Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
++            Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
++            Some("1") | Some("metal") | Some("gpu") => {
++                // Capped by the prover's existing GPU gate (`HL_GPU=1` + `gpu-metal`).
++                Ok(if gpu_enabled { Self::Metal } else { Self::CpuSequential })
++            }
++            Some(other) => Err(WideEncodeError::new(format!(
++                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
++            ))),
++        }
++    }
++
++    pub fn forward_rows(
++        self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        match self {
++            Self::CpuSequential => CpuWideRowEncoder::sequential().forward_rows(coeff_rows, row_log, ntt),
++            Self::CpuParallel => CpuWideRowEncoder::parallel().forward_rows(coeff_rows, row_log, ntt),
++            Self::Metal => MetalWideRowEncoder::default().forward_rows_optional(coeff_rows, row_log, ntt),
++        }
++    }
++}
++
++/// Fault-injection point for unit tests proving chunk-atomic suffix preservation.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum ChunkFault {
++    /// Fail before launching device work for chunk `c`.
++    BetweenChunks(usize),
++    /// Fail inside the device path for chunk `c` after upload and GPU execution,
++    /// strictly before copying results back into `coeff_rows`.
++    BeforeDownload(usize),
++}
++
++impl MetalWideRowEncoder {
++    /// Execute `forward_rows` on Metal with chunk-atomic CPU suffix fallback
++    /// when `!crate::gpu::required()`.
++    ///
++    /// Satisfies both the prover's optional-GPU discipline (`src/gpu/mod.rs`:
++    /// fall back to CPU on device decline unless `HL_GPU_REQUIRED=1`) and the
++    /// never-retransform invariant (Sol 2026-11-29T18:39:08Z): on failure at
++    /// `completed_words`, `coeff_rows[..completed_words]` already holds exact
++    /// completed Metal outputs while `coeff_rows[completed_words..]` was never
++    /// written to, so only `&mut coeff_rows[completed_words..]` runs on CPU.
++    pub fn forward_rows_optional(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        self.forward_rows_optional_with_fault(coeff_rows, row_log, ntt, None)
++    }
++
++    #[allow(unused_variables)]
++    pub(crate) fn forward_rows_optional_with_fault(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++        fault: Option<ChunkFault>,
++    ) -> Result<(), WideEncodeError> {
++        // Shape errors are caller/geometry bugs, never device declines.
++        let (total_rows, _row_len) = validate_shape(coeff_rows, row_log, ntt, MAX_WIDE_ROW_LOG)?;
++        if total_rows == 0 || row_log == 0 {
++            return Ok(());
++        }
++        match self.forward_rows_device_chunks(coeff_rows, row_log, ntt, fault) {
++            Ok(()) => Ok(()),
++            Err((completed_words, err)) => {
++                WIDE_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
++                if crate::gpu::required() {
++                    return Err(err);
++                }
++                crate::gpu::declined("b6b_wide_ntt", &err.0);
++                // Only the pristine untransformed suffix [completed_words..] runs on CPU.
++                CpuWideRowEncoder::parallel().forward_rows(&mut coeff_rows[completed_words..], row_log, ntt)
++            }
++        }
++    }
++}
++
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++impl MetalWideRowEncoder {
++    pub(crate) fn forward_rows_device_chunks(
++        &self,
++        _coeff_rows: &mut [Fp],
++        _row_log: u32,
++        _ntt: &NttTables,
++        _fault: Option<ChunkFault>,
++    ) -> Result<(), (usize, WideEncodeError)> {
++        Err((
++            0,
++            WideEncodeError::new("MetalWideRowEncoder unavailable: binary built without gpu-metal feature"),
++        ))
++    }
++}
++
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++impl WideRowEncoder for MetalWideRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        self.forward_rows_device_chunks(coeff_rows, row_log, ntt, None)
++            .map_err(|(_, e)| e)
++    }
++}
++
++#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++mod metal_impl {
++    use super::*;
++    use metal::{
++        Buffer, CommandQueue, CompileOptions, ComputePipelineState, Device, MTLCommandBufferStatus,
++        MTLResourceOptions, MTLSize,
++    };
++    use std::collections::HashMap;
++    use std::ffi::c_void;
++    use std::sync::{Mutex, OnceLock};
++    use std::time::Instant;
++
++    const TILE_LOG: u32 = 11;
++    const PAR_COPY_MIN_WORDS: usize = 1 << 20;
++    const PAR_COPY_CHUNK_WORDS: usize = 1 << 17;
++
++    /// Minimal self-contained MSL forward NTT kernels (two-pass Cooley-Tukey
++    /// radix-4/radix-2, canonical Goldilocks arithmetic, `TILE_LOG = 11`,
++    /// natural-order input -> natural-order output, `log_n <= 22`).
++    const WIDE_NTT_MSL: &str = r#"
++#include <metal_stdlib>
++using namespace metal;
++
++constant ulong GL_P = 0xFFFFFFFF00000001UL;
++constant ulong GL_EPS = 0xFFFFFFFFUL;
++
++inline ulong gl_canon(ulong v) { return v >= GL_P ? v - GL_P : v; }
++
++inline ulong gl_add(ulong a, ulong b) {
++    ulong r = a + b;
++    if (r < a) { r += GL_EPS; }
++    return gl_canon(r);
++}
++
++inline ulong gl_sub(ulong a, ulong b) {
++    ulong r = a - b;
++    if (a < b) { r -= GL_EPS; }
++    return r;
++}
++
++inline void mul_64x64(ulong a, ulong b, thread ulong &lo, thread ulong &hi) {
++    ulong a0 = a & 0xFFFFFFFFUL, a1 = a >> 32;
++    ulong b0 = b & 0xFFFFFFFFUL, b1 = b >> 32;
++    ulong p00 = a0 * b0;
++    ulong p01 = a0 * b1;
++    ulong p10 = a1 * b0;
++    ulong p11 = a1 * b1;
++    ulong mid = (p00 >> 32) + (p01 & 0xFFFFFFFFUL) + (p10 & 0xFFFFFFFFUL);
++    lo = (p00 & 0xFFFFFFFFUL) | (mid << 32);
++    hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
++}
++
++inline ulong gl_reduce128(ulong x_lo, ulong x_hi) {
++    ulong x_hi_hi = x_hi >> 32;
++    ulong x_hi_lo = x_hi & GL_EPS;
++    ulong t0 = x_lo - x_hi_hi;
++    if (x_lo < x_hi_hi) { t0 -= GL_EPS; }
++    ulong t1 = x_hi_lo * GL_EPS;
++    ulong res = t0 + t1;
++    if (res < t0) { res += GL_EPS; }
++    return gl_canon(res);
++}
++
++inline ulong gl_mul(ulong a, ulong b) {
++    ulong lo, hi;
++    mul_64x64(a, b, lo, hi);
++    return gl_reduce128(lo, hi);
++}
++
++inline ulong gl_neg(ulong a) { return a == 0UL ? 0UL : GL_P - a; }
++
++inline ulong gl_mul_pow2(ulong x, uint e) {
++    uint neg = e >= 96u ? 1u : 0u;
++    uint e2 = neg != 0u ? e - 96u : e;
++    uint top = e2 >= 64u ? 1u : 0u;
++    uint e3 = top != 0u ? e2 - 64u : e2;
++    ulong y = gl_reduce128(x << e3, e3 == 0u ? 0UL : x >> (64u - e3));
++    ulong z = top != 0u ? gl_reduce128(0UL, y) : y;
++    return neg != 0u ? gl_neg(z) : z;
++}
++
++inline ulong rev_bits(ulong i, uint log_n) {
++    uint lo = uint(i & 0xFFFFFFFFUL);
++    uint r = reverse_bits(lo);
++    return log_n == 0u ? 0UL : ulong(r >> (32u - log_n));
++}
++
++#define TILE_LOG 11u
++#define TILE (1u << TILE_LOG)
++
++struct WideHeadArgs {
++    ulong rows;
++    uint log_n;
++    uint max_log;
++    uint use_hw;
++    uint pow2;
++    uint r4;
++    uint pad0;
++};
++
++inline ulong head_twiddle_mul(
++    uint s, uint k, ulong x, constant WideHeadArgs &args,
++    device const ulong *hw, device const uint *hx, device const ulong *tw
++) {
++    if (s <= args.pow2) {
++        return gl_mul_pow2(x, hx[k << (6u - s)]);
++    }
++    ulong w = args.use_hw != 0u
++        ? hw[ulong(k) << (TILE_LOG - s)]
++        : tw[ulong(k) * (1UL << (args.max_log - s))];
++    return gl_mul(x, w);
++}
++
++kernel void k_wide_ntt_head(
++    device const ulong *src [[buffer(0)]],
++    device ulong *dst [[buffer(1)]],
++    device const ulong *tw [[buffer(2)]],
++    device const ulong *hw [[buffer(3)]],
++    device const uint *hx [[buffer(4)]],
++    constant WideHeadArgs &args [[buffer(5)]],
++    uint2 tid2 [[thread_position_in_threadgroup]],
++    uint2 nth2 [[threads_per_threadgroup]],
++    uint2 tg [[threadgroup_position_in_grid]]
++) {
++    uint tid = tid2.x;
++    uint nth = nth2.x;
++    threadgroup ulong sh[TILE];
++    uint L = min(args.log_n, TILE_LOG);
++    uint tile = 1u << L;
++    ulong r = ulong(tg.y);
++    ulong base = ulong(tg.x) << L;
++    for (uint k = tid; k < tile; k += nth) {
++        ulong g = base + ulong(k);
++        sh[k] = src[(r << args.log_n) + rev_bits(g, args.log_n)];
++    }
++    threadgroup_barrier(mem_flags::mem_threadgroup);
++    uint s0 = 1u;
++    if (args.r4 != 0u) {
++        for (; s0 + 1u <= L; s0 += 2u) {
++            uint h = 1u << (s0 - 1u);
++            for (uint b = tid; b < (tile >> 2); b += nth) {
++                uint grp = b >> (s0 - 1u);
++                uint k = b & (h - 1u);
++                uint i0 = (grp << (s0 + 1u)) + k;
++                ulong a = sh[i0], bb = sh[i0 + h], c = sh[i0 + 2u * h], d = sh[i0 + 3u * h];
++                ulong t1 = head_twiddle_mul(s0, k, bb, args, hw, hx, tw);
++                ulong a1 = gl_add(a, t1), b1 = gl_sub(a, t1);
++                ulong t2 = head_twiddle_mul(s0, k, d, args, hw, hx, tw);
++                ulong c1 = gl_add(c, t2), d1 = gl_sub(c, t2);
++                ulong t3 = head_twiddle_mul(s0 + 1u, k, c1, args, hw, hx, tw);
++                ulong t4 = head_twiddle_mul(s0 + 1u, k + h, d1, args, hw, hx, tw);
++                sh[i0] = gl_add(a1, t3);
++                sh[i0 + 2u * h] = gl_sub(a1, t3);
++                sh[i0 + h] = gl_add(b1, t4);
++                sh[i0 + 3u * h] = gl_sub(b1, t4);
++            }
++            threadgroup_barrier(mem_flags::mem_threadgroup);
++        }
++    }
++    for (uint s = s0; s <= L; s++) {
++        uint half_len = 1u << (s - 1u);
++        ulong stride = 1UL << (args.max_log - s);
++        for (uint b = tid; b < (tile >> 1); b += nth) {
++            uint grp = b >> (s - 1u);
++            uint k = b & (half_len - 1u);
++            uint i0 = (grp << s) + k;
++            ulong u = sh[i0];
++            ulong v;
++            if (s <= args.pow2) {
++                v = gl_mul_pow2(sh[i0 + half_len], hx[k << (6u - s)]);
++            } else {
++                ulong w = args.use_hw != 0u ? hw[ulong(k) << (TILE_LOG - s)] : tw[ulong(k) * stride];
++                v = gl_mul(sh[i0 + half_len], w);
++            }
++            sh[i0] = gl_add(u, v);
++            sh[i0 + half_len] = gl_sub(u, v);
++        }
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++    }
++    device ulong *row = dst + (r << args.log_n) + base;
++    for (uint k = tid; k < tile; k += nth) {
++        row[k] = sh[k];
++    }
++}
++
++struct WideTailArgs {
++    ulong rows;
++    uint log_n;
++    uint max_log;
++    uint r4;
++    uint pad0;
++};
++
++kernel void k_wide_ntt_tail(
++    device ulong *a [[buffer(0)]],
++    device const ulong *tw [[buffer(1)]],
++    constant WideTailArgs &args [[buffer(2)]],
++    uint2 tid2 [[thread_position_in_threadgroup]],
++    uint2 nth2 [[threads_per_threadgroup]],
++    uint2 tg [[threadgroup_position_in_grid]]
++) {
++    uint tid = tid2.x;
++    uint nth = nth2.x;
++    threadgroup ulong sh[TILE];
++    uint G = args.log_n - TILE_LOG;
++    uint C = TILE >> G;
++    ulong low0 = ulong(tg.x) * ulong(C);
++    device ulong *row = a + (ulong(tg.y) << args.log_n);
++    for (uint t = tid; t < TILE; t += nth) {
++        uint c = t % C;
++        uint h = t / C;
++        sh[h * C + c] = row[low0 + ulong(c) + (ulong(h) << TILE_LOG)];
++    }
++    threadgroup_barrier(mem_flags::mem_threadgroup);
++    uint s0 = TILE_LOG + 1u;
++    if (args.r4 != 0u) {
++        for (; s0 + 1u <= args.log_n; s0 += 2u) {
++            uint hs = s0 - TILE_LOG - 1u;
++            uint H = 1u << hs;
++            ulong st0 = 1UL << (args.max_log - s0);
++            ulong st1 = 1UL << (args.max_log - s0 - 1u);
++            for (uint b = tid; b < (TILE >> 2); b += nth) {
++                uint c = b % C;
++                uint hb = b / C;
++                uint grp = hb >> hs;
++                uint kh = hb & (H - 1u);
++                uint h0 = (grp << (hs + 2u)) + kh;
++                ulong kk = low0 + ulong(c) + (ulong(kh) << TILE_LOG);
++                ulong w0 = tw[kk * st0];
++                ulong w1 = tw[kk * st1];
++                ulong w2 = tw[(kk + (ulong(H) << TILE_LOG)) * st1];
++                ulong x0 = sh[h0 * C + c];
++                ulong x1 = sh[(h0 + H) * C + c];
++                ulong x2 = sh[(h0 + 2u * H) * C + c];
++                ulong x3 = sh[(h0 + 3u * H) * C + c];
++                ulong t = gl_mul(x1, w0);
++                ulong y0 = gl_add(x0, t), y1 = gl_sub(x0, t);
++                t = gl_mul(x3, w0);
++                ulong y2 = gl_add(x2, t), y3 = gl_sub(x2, t);
++                t = gl_mul(y2, w1);
++                sh[h0 * C + c] = gl_add(y0, t);
++                sh[(h0 + 2u * H) * C + c] = gl_sub(y0, t);
++                t = gl_mul(y3, w2);
++                sh[(h0 + H) * C + c] = gl_add(y1, t);
++                sh[(h0 + 3u * H) * C + c] = gl_sub(y1, t);
++            }
++            threadgroup_barrier(mem_flags::mem_threadgroup);
++        }
++    }
++    for (uint s = s0; s <= args.log_n; s++) {
++        uint hs = s - TILE_LOG - 1u;
++        uint half_h = 1u << hs;
++        ulong stride = 1UL << (args.max_log - s);
++        for (uint b = tid; b < (TILE >> 1); b += nth) {
++            uint c = b % C;
++            uint hb = b / C;
++            uint grp = hb >> hs;
++            uint kh = hb & (half_h - 1u);
++            uint h0 = (grp << (hs + 1u)) + kh;
++            uint h1 = h0 + half_h;
++            ulong k = low0 + ulong(c) + (ulong(kh) << TILE_LOG);
++            ulong w = tw[k * stride];
++            ulong u = sh[h0 * C + c];
++            ulong v = gl_mul(sh[h1 * C + c], w);
++            sh[h0 * C + c] = gl_add(u, v);
++            sh[h1 * C + c] = gl_sub(u, v);
++        }
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++    }
++    for (uint t = tid; t < TILE; t += nth) {
++        uint c = t % C;
++        uint h = t / C;
++        row[low0 + ulong(c) + (ulong(h) << TILE_LOG)] = sh[h * C + c];
++    }
++}
++"#;
++
++    #[repr(C)]
++    struct WideHeadArgs {
++        rows: u64,
++        log_n: u32,
++        max_log: u32,
++        use_hw: u32,
++        pow2: u32,
++        r4: u32,
++        pad0: u32,
++    }
++
++    #[repr(C)]
++    struct WideTailArgs {
++        rows: u64,
++        log_n: u32,
++        max_log: u32,
++        r4: u32,
++        pad0: u32,
++    }
++
++    struct TwiddleEntry {
++        tw: Buffer,
++        hw: Option<Buffer>,
++        hx: Option<Buffer>,
++    }
++
++    struct ScratchPair {
++        src: Buffer,
++        dst: Buffer,
++        cap_bytes: u64,
++    }
++
++    struct WideCtx {
++        device: Device,
++        queue: CommandQueue,
++        head: ComputePipelineState,
++        tail: ComputePipelineState,
++        twiddles: Mutex<HashMap<u32, TwiddleEntry>>,
++        scratch: Mutex<Option<ScratchPair>>,
++    }
++
++    static WIDE_CTX: OnceLock<Result<WideCtx, String>> = OnceLock::new();
++
++    fn ctx() -> Result<&'static WideCtx, WideEncodeError> {
++        WIDE_CTX
++            .get_or_init(|| {
++                objc::rc::autoreleasepool(|| {
++                    use metal::foreign_types::ForeignType;
++                    let device = Device::system_default().ok_or_else(|| "metal_wide: no Metal device".to_string())?;
++                    let opts = CompileOptions::new();
++                    let lib = device
++                        .new_library_with_source(WIDE_NTT_MSL, &opts)
++                        .map_err(|e| format!("metal_wide compile: {e}"))?;
++                    let make = |name: &str| -> Result<ComputePipelineState, String> {
++                        let f = lib
++                            .get_function(name, None)
++                            .map_err(|e| format!("metal_wide function {name}: {e}"))?;
++                        device
++                            .new_compute_pipeline_state_with_function(&f)
++                            .map_err(|e| format!("metal_wide pipeline {name}: {e}"))
++                    };
++                    let head = make("k_wide_ntt_head")?;
++                    let tail = make("k_wide_ntt_tail")?;
++                    let queue = device.new_command_queue();
++                    if queue.as_ptr().is_null() {
++                        return Err("metal_wide: failed to create command queue".to_string());
++                    }
++                    Ok(WideCtx {
++                        device,
++                        queue,
++                        head,
++                        tail,
++                        twiddles: Mutex::new(HashMap::new()),
++                        scratch: Mutex::new(None),
++                    })
++                })
++            })
++            .as_ref()
++            .map_err(|e| WideEncodeError::new(e.clone()))
++    }
++
++    fn alloc_shared(device: &Device, bytes: u64) -> Result<Buffer, WideEncodeError> {
++        if bytes == 0 {
++            return Err(WideEncodeError::new("metal_wide: zero-byte buffer allocation"));
++        }
++        let max_len = device.max_buffer_length();
++        if bytes > max_len {
++            return Err(WideEncodeError::new(format!(
++                "metal_wide: buffer {bytes} B exceeds device max {max_len} B"
++            )));
++        }
++        use metal::foreign_types::ForeignType;
++        let b = device.new_buffer(bytes, MTLResourceOptions::StorageModeShared);
++        if b.as_ptr().is_null() {
++            return Err(WideEncodeError::new(format!(
++                "metal_wide: failed to allocate shared buffer of {bytes} B"
++            )));
++        }
++        Ok(b)
++    }
++
++    fn upload_u64s_into(dst_buf: &Buffer, src: &[Fp]) {
++        // SAFETY: dst_buf has at least src.len() * 8 bytes of shared CPU-visible
++        // memory and is exclusively locked while not in use by the GPU.
++        // Fp is #[repr(transparent)] over u64.
++        let dst = unsafe { std::slice::from_raw_parts_mut(dst_buf.contents() as *mut u64, src.len()) };
++        let src_u64 = unsafe { std::slice::from_raw_parts(src.as_ptr() as *const u64, src.len()) };
++        if src.len() < PAR_COPY_MIN_WORDS {
++            dst.copy_from_slice(src_u64);
++        } else {
++            dst.par_chunks_mut(PAR_COPY_CHUNK_WORDS)
++                .zip(src_u64.par_chunks(PAR_COPY_CHUNK_WORDS))
++                .for_each(|(d, s)| d.copy_from_slice(s));
++        }
++    }
++
++    fn download_u64s_from(src_buf: &Buffer, dst: &mut [Fp]) {
++        // SAFETY: src_buf has at least dst.len() * 8 bytes of shared memory
++        // whose GPU command buffer has already reached Completed status.
++        let src = unsafe { std::slice::from_raw_parts(src_buf.contents() as *const u64, dst.len()) };
++        let dst_u64 = unsafe { std::slice::from_raw_parts_mut(dst.as_mut_ptr() as *mut u64, dst.len()) };
++        if dst.len() < PAR_COPY_MIN_WORDS {
++            dst_u64.copy_from_slice(src);
++        } else {
++            dst_u64
++                .par_chunks_mut(PAR_COPY_CHUNK_WORDS)
++                .zip(src.par_chunks(PAR_COPY_CHUNK_WORDS))
++                .for_each(|(d, s)| d.copy_from_slice(s));
++        }
++    }
++
++    fn get_twiddles(c: &WideCtx, ntt: &NttTables) -> Result<(Buffer, Option<Buffer>, Option<Buffer>), WideEncodeError> {
++        let mut map = c
++            .twiddles
++            .lock()
++            .map_err(|_| WideEncodeError::new("metal_wide: twiddle cache poisoned"))?;
++        if let Some(entry) = map.get(&ntt.max_log) {
++            return Ok((entry.tw.clone(), entry.hw.clone(), entry.hx.clone()));
++        }
++        let (fw, _) = ntt.twiddle_tables();
++        let tw = alloc_shared(&c.device, (fw.len() * 8) as u64)?;
++        upload_u64s_into(&tw, fw);
++
++        let (hw, hx) = if ntt.max_log >= TILE_LOG {
++            let sh = ntt.max_log - TILE_LOG;
++            let hw_vals: Vec<Fp> = (0..(1usize << (TILE_LOG - 1)))
++                .map(|m| fw[m << sh])
++                .collect();
++            let hw_buf = alloc_shared(&c.device, (hw_vals.len() * 8) as u64)?;
++            upload_u64s_into(&hw_buf, &hw_vals);
++
++            let mut pow = HashMap::with_capacity(192);
++            let mut x = Fp::ONE;
++            for e in 0..192u32 {
++                pow.insert(x.0, e);
++                x = x.add(x);
++            }
++            let exps: Option<Vec<u32>> = (0..32usize)
++                .map(|j| pow.get(&fw[(32 * j) << sh].0).copied())
++                .collect();
++            let hx_buf = match exps {
++                Some(v) => {
++                    let b = alloc_shared(&c.device, (v.len() * 4) as u64)?;
++                    // SAFETY: fresh shared buffer of v.len() u32 words.
++                    unsafe {
++                        std::ptr::copy_nonoverlapping(v.as_ptr(), b.contents() as *mut u32, v.len());
++                    }
++                    Some(b)
++                }
++                None => None,
++            };
++            (Some(hw_buf), hx_buf)
++        } else {
++            (None, None)
++        };
++
++        let out = (tw.clone(), hw.clone(), hx.clone());
++        map.insert(ntt.max_log, TwiddleEntry { tw, hw, hx });
++        Ok(out)
++    }
++
++    fn set_bytes<T>(enc: &metal::ComputeCommandEncoderRef, idx: u64, v: &T) {
++        enc.set_bytes(idx, std::mem::size_of::<T>() as u64, v as *const T as *const c_void);
++    }
++
++    impl MetalWideRowEncoder {
++        /// Single chunk-loop device executor returning `Err((completed_words, err))`
++        /// on any device failure. Guarantees that `coeff_rows[..completed_words]`
++        /// holds exact evaluations from completed command buffers and
++        /// `coeff_rows[completed_words..]` has not been written to.
++        pub(crate) fn forward_rows_device_chunks(
++            &self,
++            coeff_rows: &mut [Fp],
++            row_log: u32,
++            ntt: &NttTables,
++            fault: Option<ChunkFault>,
++        ) -> Result<(), (usize, WideEncodeError)> {
++            let (total_rows, row_len) =
++                validate_shape(coeff_rows, row_log, ntt, MAX_WIDE_ROW_LOG).map_err(|e| (0, e))?;
++            if total_rows == 0 || row_log == 0 {
++                return Ok(());
++            }
++            let row_bytes = row_len
++                .checked_mul(8)
++                .ok_or_else(|| (0, WideEncodeError::new("metal_wide: row byte length overflow")))?;
++            let max_chunk_bytes = self.max_chunk_bytes.max(row_bytes);
++            let chunk_rows = (max_chunk_bytes / row_bytes).max(1).min(total_rows);
++            let need_bytes = (chunk_rows * row_bytes) as u64;
++
++            let t0 = Instant::now();
++            let c = ctx().map_err(|e| (0, e))?;
++            let (tw, hw, hx) = get_twiddles(c, ntt).map_err(|e| (0, e))?;
++
++            let mut scratch_guard = c
++                .scratch
++                .lock()
++                .map_err(|_| (0, WideEncodeError::new("metal_wide: scratch mutex poisoned")))?;
++            let realloc = match scratch_guard.as_ref() {
++                Some(pair) => pair.cap_bytes < need_bytes,
++                None => true,
++            };
++            if realloc {
++                // Drop existing pair first so peak VRAM stays strictly bounded.
++                *scratch_guard = None;
++                let src = alloc_shared(&c.device, need_bytes).map_err(|e| (0, e))?;
++                let dst = alloc_shared(&c.device, need_bytes).map_err(|e| (0, e))?;
++                *scratch_guard = Some(ScratchPair {
++                    src,
++                    dst,
++                    cap_bytes: need_bytes,
++                });
++            }
++            let pair = scratch_guard
++                .as_ref()
++                .ok_or_else(|| (0, WideEncodeError::new("metal_wide: scratch pair missing")))?;
++
++            let l = row_log.min(TILE_LOG);
++            let tile = 1u64 << l;
++            let head_r4 = u32::from(l >= 2);
++            let head_per = if head_r4 != 0 { 4u64 } else { 2u64 };
++            let head_th = (tile / head_per)
++                .max(1)
++                .min(c.head.max_total_threads_per_threadgroup());
++            let use_hw = u32::from(hw.is_some());
++            let pow2 = if hx.is_some() { l.min(6) } else { 0 };
++            let tail_r4 = 1u32;
++            let tail_th = ((1u64 << TILE_LOG) / 4)
++                .min(c.tail.max_total_threads_per_threadgroup());
++
++            let mut completed_words = 0usize;
++            let mut chunks_done = 0u64;
++            for (chunk_idx, chunk) in coeff_rows.chunks_mut(chunk_rows * row_len).enumerate() {
++                if fault == Some(ChunkFault::BetweenChunks(chunk_idx)) {
++                    return Err((
++                        completed_words,
++                        WideEncodeError::new(format!(
++                            "metal_wide: injected inter-chunk failure at chunk {chunk_idx}"
++                        )),
++                    ));
++                }
++                let c_rows = (chunk.len() / row_len) as u64;
++                // Upload reads `chunk` only; `coeff_rows[completed_words..]` remains untouched.
++                upload_u64s_into(&pair.src, chunk);
++
++                let status = objc::rc::autoreleasepool(|| -> Result<(), WideEncodeError> {
++                    let cb = c.queue.new_command_buffer();
++                    let enc = cb.new_compute_command_encoder();
++
++                    enc.set_compute_pipeline_state(&c.head);
++                    enc.set_buffer(0, Some(&pair.src), 0);
++                    enc.set_buffer(1, Some(&pair.dst), 0);
++                    enc.set_buffer(2, Some(&tw), 0);
++                    enc.set_buffer(3, Some(hw.as_ref().unwrap_or(&tw)), 0);
++                    enc.set_buffer(4, Some(hx.as_ref().unwrap_or(&tw)), 0);
++                    set_bytes(
++                        enc,
++                        5,
++                        &WideHeadArgs {
++                            rows: c_rows,
++                            log_n: row_log,
++                            max_log: ntt.max_log,
++                            use_hw,
++                            pow2,
++                            r4: head_r4,
++                            pad0: 0,
++                        },
++                    );
++                    enc.dispatch_thread_groups(
++                        MTLSize::new((1u64 << row_log) / tile, c_rows, 1),
++                        MTLSize::new(head_th, 1, 1),
++                    );
++
++                    if row_log > TILE_LOG {
++                        enc.set_compute_pipeline_state(&c.tail);
++                        enc.set_buffer(0, Some(&pair.dst), 0);
++                        enc.set_buffer(1, Some(&tw), 0);
++                        set_bytes(
++                            enc,
++                            2,
++                            &WideTailArgs {
++                                rows: c_rows,
++                                log_n: row_log,
++                                max_log: ntt.max_log,
++                                r4: tail_r4,
++                                pad0: 0,
++                            },
++                        );
++                        enc.dispatch_thread_groups(
++                            MTLSize::new(1u64 << (row_log - TILE_LOG), c_rows, 1),
++                            MTLSize::new(tail_th, 1, 1),
++                        );
++                    }
++
++                    enc.end_encoding();
++                    cb.commit();
++                    cb.wait_until_completed();
++                    if cb.status() != MTLCommandBufferStatus::Completed {
++                        return Err(WideEncodeError::new(format!(
++                            "metal_wide: command buffer failed with status {:?}",
++                            cb.status()
++                        )));
++                    }
++                    if fault == Some(ChunkFault::BeforeDownload(chunk_idx)) {
++                        return Err(WideEncodeError::new(format!(
++                            "metal_wide: injected device failure before download at chunk {chunk_idx}"
++                        )));
++                    }
++                    Ok(())
++                });
++                if let Err(err) = status {
++                    return Err((completed_words, err));
++                }
++                // Copy-back happens strictly after command completion and error checks.
++                download_u64s_from(&pair.dst, chunk);
++                completed_words += chunk.len();
++                chunks_done += 1;
++            }
++
++            let elapsed_ns = t0.elapsed().as_nanos() as u64;
++            WIDE_METAL_CALLS.fetch_add(1, Ordering::Relaxed);
++            WIDE_METAL_CHUNKS.fetch_add(chunks_done, Ordering::Relaxed);
++            WIDE_METAL_ROWS.fetch_add(total_rows as u64, Ordering::Relaxed);
++            WIDE_METAL_WORDS.fetch_add(coeff_rows.len() as u64, Ordering::Relaxed);
++            WIDE_METAL_NS.fetch_add(elapsed_ns, Ordering::Relaxed);
++            Ok(())
++        }
++    }
++
++    impl WideRowEncoder for MetalWideRowEncoder {
++        fn forward_rows(
++            &self,
++            coeff_rows: &mut [Fp],
++            row_log: u32,
++            ntt: &NttTables,
++        ) -> Result<(), WideEncodeError> {
++            self.forward_rows_device_chunks(coeff_rows, row_log, ntt, None)
++                .map_err(|(_, e)| e)
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn seeded_rows(rows: usize, row_log: u32, width: usize, pads: usize, seed: u64, zero_tail_rows: usize) -> Vec<Fp> {
++        let n = 1usize << row_log;
++        let mut out = vec![Fp::ZERO; rows * n];
++        let mut s = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
++        let mut next_fp = || {
++            s ^= s << 13;
++            s ^= s >> 7;
++            s ^= s << 17;
++            Fp::new(s % crate::field::P)
++        };
++        let active_rows = rows.saturating_sub(zero_tail_rows);
++        for r in 0..rows {
++            let row = &mut out[r * n..(r + 1) * n];
++            let limit = if r < active_rows {
++                (width + pads).min(n)
++            } else {
++                // Model H's U-mask zero tail: nonzero only on low prefix, zero tail above
++                (width / 4 + pads).min(n)
++            };
++            for v in &mut row[..limit] {
++                *v = next_fp();
++            }
++        }
++        out
++    }
++
++    #[test]
++    fn cpu_parallel_matches_cpu_sequential_word_for_word() {
++        let ntt = NttTables::new(16);
++        let input = seeded_rows(12, 16, 1 << 14, 120, 42, 2);
++        let mut seq = input.clone();
++        let mut par = input;
++        CpuWideRowEncoder::sequential().forward_rows(&mut seq, 16, &ntt).unwrap();
++        CpuWideRowEncoder::parallel().forward_rows(&mut par, 16, &ntt).unwrap();
++        assert_eq!(seq, par);
++    }
++
++    #[test]
++    fn validation_refuses_bad_shapes_without_mutating_slice() {
++        let ntt = NttTables::new(16);
++        let orig = vec![Fp::new(7), Fp::new(11), Fp::new(13)];
++        let mut buf = orig.clone();
++        assert!(CpuWideRowEncoder::sequential().forward_rows(&mut buf, 2, &ntt).is_err());
++        assert_eq!(buf, orig);
++        let mut ok_len = vec![Fp::new(5); 16];
++        let orig_ok = ok_len.clone();
++        assert!(CpuWideRowEncoder::sequential().forward_rows(&mut ok_len, 17, &ntt).is_err());
++        assert_eq!(ok_len, orig_ok);
++    }
++
++    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++    #[test]
++    fn metal_wide_matches_cpu_exact_across_all_b6b_logs_and_chunks() {
++        let ntt = NttTables::new(21);
++        let cases: &[(usize, u32, usize, usize, usize, usize)] = &[
++            // (rows, row_log, width, pads, zero_tail_rows, max_chunk_bytes)
++            (3, 1, 1, 0, 0, DEFAULT_MAX_CHUNK_BYTES),
++            (5, 5, 16, 4, 1, DEFAULT_MAX_CHUNK_BYTES),
++            (4, 11, 1024, 32, 1, DEFAULT_MAX_CHUNK_BYTES),
++            (4, 12, 2048, 64, 1, DEFAULT_MAX_CHUNK_BYTES),
++            (6, 15, 1024, 120, 2, DEFAULT_MAX_CHUNK_BYTES),
++            (4, 16, 2048, 120, 0, DEFAULT_MAX_CHUNK_BYTES),
++            // W2 rate-1/8 geometry (68 lanes @ log 18, multi-chunk test)
++            (10, 18, 1 << 15, 120, 2, 3 * (1 << 18) * 8),
++            // W2 rate-1/32 geometry (paired lanes @ log 20, multi-chunk test)
++            (7, 20, 1 << 15, 120, 2, 3 * (1 << 20) * 8),
++            // A/H geometry (log 21, width = 2^20 + 275 pads > 2^20, U zero tail, multi-chunk)
++            (5, 21, 1 << 20, 275, 2, 2 * (1 << 21) * 8),
++        ];
++        reset_metal_wide_stats();
++        for &(rows, row_log, width, pads, ztail, chunk_b) in cases {
++            let input = seeded_rows(rows, row_log, width, pads, 0xB6B0_0000 ^ (row_log as u64), ztail);
++            let mut cpu = input.clone();
++            let mut gpu = input;
++            CpuWideRowEncoder::parallel().forward_rows(&mut cpu, row_log, &ntt).unwrap();
++            MetalWideRowEncoder::with_max_chunk_bytes(chunk_b)
++                .forward_rows(&mut gpu, row_log, &ntt)
++                .unwrap();
++            assert_eq!(cpu, gpu, "mismatch at rows={rows} row_log={row_log}");
++        }
++        let (calls, chunks, rows, _words, _secs) = metal_wide_stats();
++        assert_eq!(calls, cases.len() as u64);
++        assert!(chunks > calls, "multi-chunk splitting must exercise >1 chunk");
++        assert_eq!(rows, cases.iter().map(|c| c.0 as u64).sum::<u64>());
++    }
++
++    #[test]
++    fn backend_selector_is_capped_by_gpu_gate() {
++        assert_eq!(WideBackendMode::resolve(None, false).unwrap(), WideBackendMode::CpuSequential);
++        assert_eq!(WideBackendMode::resolve(Some("metal"), false).unwrap(), WideBackendMode::CpuSequential);
++        assert_eq!(WideBackendMode::resolve(Some("1"), false).unwrap(), WideBackendMode::CpuSequential);
++        assert_eq!(WideBackendMode::resolve(Some("cpu-par"), false).unwrap(), WideBackendMode::CpuParallel);
++        assert_eq!(WideBackendMode::resolve(None, true).unwrap(), WideBackendMode::Metal);
++        assert_eq!(WideBackendMode::resolve(Some("metal"), true).unwrap(), WideBackendMode::Metal);
++        assert_eq!(WideBackendMode::resolve(Some("0"), true).unwrap(), WideBackendMode::CpuSequential);
++        assert!(WideBackendMode::resolve(Some("metal-strict"), true).is_err());
++    }
++
++    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++    #[test]
++    fn mid_chunk_fallback_preserves_completed_prefix_and_respects_required() {
++        let _local = crate::gpu::LocalDeclinesGuard::enter();
++        let ntt = NttTables::new(16);
++        let input = seeded_rows(9, 16, 1 << 14, 120, 0xF00D_1234, 1);
++        let mut expected = input.clone();
++        CpuWideRowEncoder::parallel().forward_rows(&mut expected, 16, &ntt).unwrap();
++
++        // Chunk size = 3 rows -> 3 chunks total (3 * 2^16 = 196,608 words per chunk).
++        let chunk_words = 3 * (1usize << 16);
++        let enc = MetalWideRowEncoder::with_max_chunk_bytes(chunk_words * 8);
++
++        // (a) Direct device-chunk check: injected failure INSIDE device path before download
++        //     at chunk 1 returns completed_words == chunk_words with prefix transformed and
++        //     suffix 100% pristine (identical to original input).
++        {
++            let mut probe = input.clone();
++            let (completed, _err) = enc
++                .forward_rows_device_chunks(&mut probe, 16, &ntt, Some(ChunkFault::BeforeDownload(1)))
++                .expect_err("BeforeDownload(1) must return Err");
++            assert_eq!(completed, chunk_words);
++            assert_eq!(&probe[..completed], &expected[..completed], "completed prefix must match exact NTT");
++            assert_eq!(&probe[completed..], &input[completed..], "uncompleted suffix must remain pristine");
++        }
++
++        // (b) Both BetweenChunks(1) and BeforeDownload(1) under HL_GPU_REQUIRED=0 fall back
++        //     cleanly on only the pristine suffix and match pure CPU word-for-word.
++        for (idx, fault) in [ChunkFault::BetweenChunks(1), ChunkFault::BeforeDownload(1)].into_iter().enumerate() {
++            let _req = crate::gpu::RequiredGuard::set(Some(false));
++            let before_fb = metal_wide_fallbacks();
++            let mut got = input.clone();
++            enc.forward_rows_optional_with_fault(&mut got, 16, &ntt, Some(fault))
++                .expect("optional GPU must fall back cleanly on untouched suffix");
++            assert_eq!(got, expected, "mid-chunk fallback output mismatch for {fault:?}");
++            assert_eq!(metal_wide_fallbacks(), before_fb + 1);
++            assert_eq!(crate::gpu::declines(), idx + 1);
++        }
++
++        // (c) Both fault modes under HL_GPU_REQUIRED=1 fail closed with Err, never touching CPU.
++        for fault in [ChunkFault::BetweenChunks(1), ChunkFault::BeforeDownload(1)] {
++            let _req = crate::gpu::RequiredGuard::set(Some(true));
++            let mut got = input.clone();
++            let err = enc.forward_rows_optional_with_fault(&mut got, 16, &ntt, Some(fault));
++            assert!(err.is_err(), "HL_GPU_REQUIRED=1 must fail closed for {fault:?}");
++            assert_eq!(&got[chunk_words..], &input[chunk_words..], "failed suffix must stay untouched");
++        }
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
+@@ -18,6 +18,7 @@
+ 
+ #[cfg(feature = "gpu-cuda")]
+ mod cuda;
++pub mod metal_wide;
+ 
+ // [ZK60-METAL] the Apple GPU backend: commitments only (zkp-core's Backend
+ // seam). Every other device entry point stays CUDA-only, so a gpu-metal build
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -3,10 +3,27 @@
+ use super::{layout::Layout, shape::{Shape, W16B6B_SHIELD_T128_H24}};
+ use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
+ use astra_column_multiproof::wide::TowerWire;
++use crate::gpu::metal_wide::WideBackendMode;
+ use zk60_b6b_opening_dev::{
+     RowUnion,
+-    row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof}},
++    row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof, WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder}},
+ };
++
++struct WideBridge(WideBackendMode);
++
++impl B6bWideRowEncoder for WideBridge {
++    fn forward_rows(&self, coeff_rows: &mut [Fp], row_log: u32, ntt: &NttTables) -> Result<(), B6bWideEncodeError> {
++        self.0
++            .forward_rows(coeff_rows, row_log, ntt)
++            .map_err(|e| B6bWideEncodeError(e.0))
++    }
++}
++
++fn wide_encoder() -> Result<WideBridge, String> {
++    WideBackendMode::from_env()
++        .map(WideBridge)
++        .map_err(|e| format!("B6b wide encoder: {e}"))
++}
+ 
+ pub(super) fn enabled(sh: &Shape) -> bool { sh.profile == W16B6B_SHIELD_T128_H24 }
+ 
+@@ -49,8 +66,9 @@
+         let mut coins = Coins::from_os().map_err(err)?;
+         let data = schedules(lay)?[usize::from(is_h)].prepare_prover(&mut scratch, &mut coins).map_err(err)?;
+         let g = compact.source_geometry();
+-        let commitment = if is_h { g.commit_h_owned(data, ntt, &mut coins) }
+-            else { g.commit_a_owned(data, ntt, &mut coins) }.map_err(err)?;
++        let encoder = wide_encoder()?;
++        let commitment = if is_h { g.commit_h_owned_with(data, ntt, &mut coins, &encoder) }
++            else { g.commit_a_owned_with(data, ntt, &mut coins, &encoder) }.map_err(err)?;
+         Ok(Self { scratch, commitment })
+     }
+     pub(super) fn words(&self) -> &[Fp] { &self.scratch }
+@@ -72,7 +90,8 @@
+     ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<TowerProof, String> {
+     let mut coins = Coins::from_os().map_err(err)?;
+-    tower(lay)?.prove_attached(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins).map_err(err)
++    let encoder = wide_encoder()?;
++    tower(lay)?.prove_attached_with(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
+ }
+ 
+ pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+@@ -7,6 +7,7 @@
+ use super::{canonical, eq, Claim, ClaimKind, Layout, RowUnion};
+ use crate::field::{Fp, Fp2, P};
+ 
++mod round_kernel;
+ pub mod switch;
+ #[cfg(feature = "native")]
+ pub mod native;
+@@ -112,33 +113,25 @@
+     /// Keep C sparse: a source term contributes only to its own dyadic
+     /// columns and one row in the remaining domain. Never expand C into
+     /// an A/H-sized field matrix.
+-    fn round(&self, prefix: &[Fp2], mut word: impl FnMut(usize, usize) -> Fp2) -> [Fp2; 3] {
++    fn round(&self, prefix: &[Fp2], word: impl Fn(usize, usize) -> Fp2 + Sync) -> [Fp2; 3] {
++        use round_kernel::{add_partials, round_tile, TERMS_PER_TILE};
+         let half = self.extent >> (prefix.len() + 1);
+-        let tail = 2 * half;
+-        let mut out = [Fp2::ZERO; 3];
+-        for t in &self.terms {
+-            let low = t.row % half;
+-            let scale = t.coefficient.mul(eq(prefix, t.row / tail));
+-            let row_dot = |read: &mut dyn FnMut(usize) -> Fp2| -> Fp2 {
+-                match t.point {
+-                    Some(point) => mle_read(point, 0, read),
+-                    None => (0..t.len).fold(Fp2::ZERO, |s, i| s.add(read(i))),
+-                }
+-            };
+-            let left = row_dot(&mut |i| word(low, t.column + i));
+-            let right = row_dot(&mut |i| word(low + half, t.column + i));
+-            let delta = right.sub(left);
+-            // c is zero on the opposite half; m is L + X(R-L).
+-            let monomials = if t.row & half == 0 {
+-                [left, delta.sub(left), delta.neg()]
+-            } else {
+-                [Fp2::ZERO, left, delta]
+-            };
+-            for (dst, src) in out.iter_mut().zip(monomials) {
+-                *dst = dst.add(scale.mul(src));
+-            }
+-        }
+-        out
++        let n_tiles = self.terms.len().div_ceil(TERMS_PER_TILE);
++        let body = |i: usize| {
++            let start = i * TERMS_PER_TILE;
++            let end = (start + TERMS_PER_TILE).min(self.terms.len());
++            round_tile(&self.terms[start..end], prefix, half, &word)
++        };
++        #[cfg(feature = "native")]
++        {
++            zkp_core::kernel::launch_reduce(n_tiles, body, add_partials, [Fp2::ZERO; 3])
++        }
++        // The dependency-free algebra harness has no Rayon or prover. It
++        // reads the same fixed tiles and uses the same arithmetic body.
++        #[cfg(not(feature = "native"))]
++        {
++            (0..n_tiles).map(body).fold([Fp2::ZERO; 3], add_partials)
++        }
+     }
+ 
+     /// Evaluate the terminal linear functional on a proposed carry.
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -29,6 +29,50 @@
+ pub const OPENING_PROFILE: &str = "hashline-zk-mr1/b6b-wide-opening-dev-only/1";
+ const DEV_CODE_LOG_LIMIT: u32 = 21;
+ 
++#[derive(Clone, Debug, Eq, PartialEq)]
++pub struct WideEncodeError(pub String);
++
++impl std::fmt::Display for WideEncodeError {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.write_str(&self.0)
++    }
++}
++
++impl std::error::Error for WideEncodeError {}
++
++/// Prover-only wide-row forward NTT hook (Sol handoff 2026-11-29T18:39:08Z).
++pub trait WideRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError>;
++}
++
++/// Default sequential CPU wide-row encoder (`ntt.forward` per row).
++pub struct CpuWideRowEncoder;
++
++impl WideRowEncoder for CpuWideRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        let row_len = 1usize
++            .checked_shl(row_log)
++            .ok_or_else(|| WideEncodeError("row_log overflow".into()))?;
++        if coeff_rows.len() % row_len != 0 {
++            return Err(WideEncodeError("misaligned row slice".into()));
++        }
++        for row in coeff_rows.chunks_exact_mut(row_len) {
++            ntt.forward(row);
++        }
++        Ok(())
++    }
++}
++
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub enum Error {
+     Geometry,
+@@ -36,6 +80,7 @@
+     Authentication,
+     Terminal,
+     Allocation,
++    Backend,
+     Source(crate::Error),
+     Fold(FoldError),
+ }
+@@ -341,12 +386,11 @@
+ }
+ 
+ /// Coefficient basis, not the installed evaluation-basis PCS encoder:
+-/// D(z) + (z^n - 1)P(z), at z = generator * omega_N^i.
+-fn encode(
++/// fills coset-scaled coefficients of D(z) + (z^n - 1)P(z) before forward NTT.
++fn prepare_coeffs(
+     out: &mut [Fp],
+     shape: Shape,
+     coset: &[Fp],
+-    ntt: &NttTables,
+     message: impl Fn(usize) -> Fp,
+     pads: impl Fn(usize) -> Fp,
+ ) -> Result<(), Error> {
+@@ -367,7 +411,6 @@
+     for (v, &z) in out.iter_mut().zip(coset) {
+         *v = v.mul(z);
+     }
+-    ntt.forward(out);
+     Ok(())
+ }
+ 
+@@ -378,6 +421,17 @@
+         pads: impl Fn(usize, usize) -> Fp,
+         ntt: &NttTables,
+         coins: &mut Coins,
++    ) -> Result<Self, Error> {
++        Self::commit_with(shape, message, pads, ntt, coins, &CpuWideRowEncoder)
++    }
++
++    fn commit_with(
++        shape: Shape,
++        message: impl Fn(usize, usize) -> Fp,
++        pads: impl Fn(usize, usize) -> Fp,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
+     ) -> Result<Self, Error> {
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+@@ -392,15 +446,17 @@
+         encoded.resize(len, Fp::ZERO);
+         let coset = coset_powers(Fp::new(GENERATOR), size);
+         for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
+-            encode(
++            prepare_coeffs(
+                 codeword,
+                 shape,
+                 &coset,
+-                ntt,
+                 |i| message(row, i),
+                 |i| pads(row, i),
+             )?;
+         }
++        encoder
++            .forward_rows(&mut encoded, shape.code_log, ntt)
++            .map_err(|_| Error::Backend)?;
+         let tag = shape.role.tag();
+         let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+         let mut salts = Vec::new();
+@@ -500,6 +556,7 @@
+     mask_words: usize,
+     ntt: &NttTables,
+     coins: &mut Coins,
++    encoder: &dyn WideRowEncoder,
+ ) -> Result<CommittedSource<'a>, Error> {
+     if shape.rows.checked_mul(shape.width) != Some(message.len()) {
+         return Err(Error::Geometry);
+@@ -516,7 +573,7 @@
+     })
+         .map(|_| coins.extension())
+         .collect();
+-    let oracle = Oracle::commit(
++    let oracle = Oracle::commit_with(
+         shape,
+         |r, c| {
+             if r < shape.rows {
+@@ -536,6 +593,7 @@
+         },
+         ntt,
+         coins,
++        encoder,
+     )?;
+     Ok(CommittedSource {
+         oracle,
+@@ -552,7 +610,7 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<CommittedSource<'a>, Error> {
+-        source(self.a, Cow::Borrowed(message), 0, ntt, coins)
++        source(self.a, Cow::Borrowed(message), 0, ntt, coins, &CpuWideRowEncoder)
+     }
+     pub fn commit_h<'a>(
+         &self,
+@@ -560,7 +618,25 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<CommittedSource<'a>, Error> {
+-        source(self.h, Cow::Borrowed(message), self.mask_words, ntt, coins)
++        source(self.h, Cow::Borrowed(message), self.mask_words, ntt, coins, &CpuWideRowEncoder)
++    }
++    pub fn commit_a_with<'a>(
++        &self,
++        message: &'a [Fp],
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
++    ) -> Result<CommittedSource<'a>, Error> {
++        source(self.a, Cow::Borrowed(message), 0, ntt, coins, encoder)
++    }
++    pub fn commit_h_with<'a>(
++        &self,
++        message: &'a [Fp],
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
++    ) -> Result<CommittedSource<'a>, Error> {
++        source(self.h, Cow::Borrowed(message), self.mask_words, ntt, coins, encoder)
+     }
+ 
+     /// Own the compact source words across the native prover's pre-LogUp
+@@ -571,7 +647,7 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<CommittedSource<'static>, Error> {
+-        source(self.a, Cow::Owned(message), 0, ntt, coins)
++        source(self.a, Cow::Owned(message), 0, ntt, coins, &CpuWideRowEncoder)
+     }
+ 
+     pub fn commit_h_owned(
+@@ -580,7 +656,27 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<CommittedSource<'static>, Error> {
+-        source(self.h, Cow::Owned(message), self.mask_words, ntt, coins)
++        source(self.h, Cow::Owned(message), self.mask_words, ntt, coins, &CpuWideRowEncoder)
++    }
++
++    pub fn commit_a_owned_with(
++        &self,
++        message: Vec<Fp>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
++    ) -> Result<CommittedSource<'static>, Error> {
++        source(self.a, Cow::Owned(message), 0, ntt, coins, encoder)
++    }
++
++    pub fn commit_h_owned_with(
++        &self,
++        message: Vec<Fp>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
++    ) -> Result<CommittedSource<'static>, Error> {
++        source(self.h, Cow::Owned(message), self.mask_words, ntt, coins, encoder)
+     }
+ }
+ 
+@@ -626,6 +722,16 @@
+     witness: switch::OracleWitness,
+     ntt: &NttTables,
+     coins: &mut Coins,
++) -> Result<ProverSwitch, Error> {
++    commit_switch_with(shape, witness, ntt, coins, &CpuWideRowEncoder)
++}
++
++fn commit_switch_with(
++    shape: Shape,
++    witness: switch::OracleWitness,
++    ntt: &NttTables,
++    coins: &mut Coins,
++    encoder: &dyn WideRowEncoder,
+ ) -> Result<ProverSwitch, Error> {
+     let prefix = match shape.role {
+         Role::W2 | Role::W3 => shape.fold_mask_words(),
+@@ -635,7 +741,7 @@
+     let mask: Vec<_> = (0..if prefix == 0 { 0 } else { prefix + shape.pads })
+         .map(|_| coins.extension())
+         .collect();
+-    let oracle = Oracle::commit(
++    let oracle = Oracle::commit_with(
+         shape,
+         |r, c| {
+             let (r, l) = (r / 2, r % 2);
+@@ -661,6 +767,7 @@
+         },
+         ntt,
+         coins,
++        encoder,
+     )?;
+     Ok(ProverSwitch {
+         witness,
+@@ -678,6 +785,19 @@
+         h: &CommittedSource<'_>,
+         ntt: &NttTables,
+         coins: &mut Coins,
++    ) -> Result<(Rung, ProverSwitch), Error> {
++        self.prove_first_with(batch, parent, a, h, ntt, coins, &CpuWideRowEncoder)
++    }
++
++    pub fn prove_first_with(
++        &self,
++        batch: &Batch<'_>,
++        parent: Digest,
++        a: &CommittedSource<'_>,
++        h: &CommittedSource<'_>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn WideRowEncoder,
+     ) -> Result<(Rung, ProverSwitch), Error> {
+         self.check_batch(batch)?;
+         if a.oracle.shape != self.a
+@@ -711,7 +831,7 @@
+         let witness = self
+             .switch
+             .pack(folded_source, &h.mask, || coins.extension())?;
+-        let switched = commit_switch(self.w2, witness, ntt, coins)?;
++        let switched = commit_switch_with(self.w2, witness, ntt, coins, encoder)?;
+         let w2_root = switched.oracle.root();
+         let old_columns = self
+             .source_positions(&mut tr, &w2_root)
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+@@ -5,6 +5,9 @@
+     Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape, Transcript, GENERATOR,
+ };
+ use crate::{eq, row_fold::FoldError};
++
++#[path = "bat_kernel.rs"]
++mod bat_kernel;
+ 
+ pub struct SwitchBatch {
+     pub(super) rows: usize,
+@@ -38,17 +41,6 @@
+         return Err(FoldError::DegenerateChallenge.into());
+     }
+     Ok(w)
+-}
+-
+-/// Add one tensor without walking its bit vector separately per word.
+-fn add_eq(dst: &mut [Fp2], point: &[Fp2], scale: Fp2) {
+-    if let Some((&x, sub)) = point.split_first() {
+-        let (l, r) = dst.split_at_mut(dst.len() / 2);
+-        add_eq(l, sub, scale.mul(Fp2::ONE.sub(x)));
+-        add_eq(r, sub, scale.mul(x));
+-    } else {
+-        dst[0] = dst[0].add(scale);
+-    }
+ }
+ 
+ fn add_powers(dst: &mut [Fp2], z: Fp, mut power: Fp2) {
+@@ -113,26 +105,10 @@
+         return Err(Error::Geometry);
+     }
+     let mut weights = zero_words(cells, Fp2::ZERO)?;
+-    let mut scratch = zero_words(source.domain(), Fp::ZERO)?;
++    let domain = source.domain();
++    let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
+     let coset = Fp::new(GENERATOR);
+-    for lane in 0..2 {
+-        scratch.fill(Fp::ZERO);
+-        for &(at, a, _) in &draws.pairs {
+-            let v = if lane == 0 { a.c0 } else { a.c1 };
+-            scratch[at] = scratch[at].add(v);
+-        }
+-        ntt.forward(&mut scratch);
+-        let mut h = Fp::ONE;
+-        for (dst, &word) in weights[..n].iter_mut().zip(&scratch) {
+-            let c = word.mul(h);
+-            if lane == 0 {
+-                dst.c0 = c;
+-            } else {
+-                dst.c1 = c;
+-            }
+-            h = h.mul(coset);
+-        }
+-    }
++    bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset);
+     drop(scratch);
+     let omega = Fp::two_adic_root(source.code_log);
+     for &(at, a, u) in &draws.pairs {
+@@ -178,17 +154,13 @@
+         )?;
+         let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
+         let scale = draws.scalar.mul(self.scalar.epsilon);
+-        for t in &self.batch.terms {
+-            let range = &mut weights[t.column..t.column + t.len];
+-            let w = scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row));
+-            if let Some(point) = t.point {
+-                add_eq(range, point, w);
+-            } else {
+-                for cell in range {
+-                    *cell = cell.add(w);
+-                }
+-            }
+-        }
++        let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
++            column: t.column,
++            len: t.len,
++            point: t.point,
++            amount: scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row)),
++        }).collect();
++        bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
+         let u_base = g.a.width + g.a.pads;
+         add_mask_target(&mut weights[u_base..], &self.scalar.point, draws.scalar);
+         Ok(SwitchBatch {
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
+@@ -0,0 +1,140 @@
++//! D84 W2 batching kernels shared by prover and CPU verifier.
++
++use super::{Fp, Fp2, NttTables};
++use zkp_core::kernel::launch_tiles;
++
++const TILE_WORDS: usize = 1 << 12;
++
++pub(super) fn generator_message(
++    message: &mut [Fp2],
++    scratch: &mut [Fp],
++    pairs: &[(usize, Fp2, Fp2)],
++    ntt: &NttTables,
++    coset: Fp,
++) {
++    let domain = scratch.len() / 2;
++    // Each lane accumulates the same ordered duplicate positions as before.
++    // The caller gives a fresh zeroed two-lane scratch buffer.
++    launch_tiles(scratch, domain, |lane, tile| {
++        for &(at, a, _) in pairs {
++            let v = if lane == 0 { a.c0 } else { a.c1 };
++            tile[at] = tile[at].add(v);
++        }
++        ntt.forward(tile);
++    });
++    let (re, im) = scratch.split_at(domain);
++    launch_tiles(message, TILE_WORDS, |tile, dst| {
++        let start = tile * TILE_WORDS;
++        let mut h = coset.pow(start as u64);
++        for (i, cell) in dst.iter_mut().enumerate() {
++            *cell = Fp2::new(re[start + i].mul(h), im[start + i].mul(h));
++            h = h.mul(coset);
++        }
++    });
++}
++
++pub(super) struct Term<'a> {
++    pub(super) column: usize,
++    pub(super) len: usize,
++    pub(super) point: Option<&'a [Fp2]>,
++    pub(super) amount: Fp2,
++}
++
++/// Intersect one dyadic tensor with the current output tile. Follow exactly
++/// the frozen MSB-first recursion, skipping subtrees outside `[skip, end)`.
++/// This initializes no per-term dense vector and never touches another tile.
++fn add_eq_slice(dst: &mut [Fp2], skip: usize, span: usize, point: &[Fp2], scale: Fp2) {
++    if let Some((&x, rest)) = point.split_first() {
++        let mid = span / 2;
++        let split = mid.saturating_sub(skip).min(dst.len());
++        let (left, right) = dst.split_at_mut(split);
++        if !left.is_empty() {
++            add_eq_slice(left, skip, mid, rest, scale.mul(Fp2::ONE.sub(x)));
++        }
++        if !right.is_empty() {
++            add_eq_slice(right, skip + split - mid, mid, rest, scale.mul(x));
++        }
++    } else {
++        debug_assert_eq!((span, skip, dst.len()), (1, 0, 1));
++        dst[0] = dst[0].add(scale);
++    }
++}
++
++pub(super) fn add_terms(weights: &mut [Fp2], terms: &[Term<'_>]) {
++    debug_assert!(terms.iter().all(|t| t.column + t.len <= weights.len()
++        && t.point.is_none_or(|point| t.len == 1 << point.len())));
++    launch_tiles(weights, TILE_WORDS, |tile, dst| {
++        let start = tile * TILE_WORDS;
++        let end = start + dst.len();
++        for t in terms {
++            let lo = start.max(t.column);
++            let hi = end.min(t.column + t.len);
++            if lo >= hi {
++                continue;
++            }
++            let range = &mut dst[lo - start..hi - start];
++            if let Some(point) = t.point {
++                add_eq_slice(range, lo - t.column, t.len, point, t.amount);
++            } else {
++                for x in range {
++                    *x = x.add(t.amount);
++                }
++            }
++        }
++    });
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::{eq, field::Fp};
++
++    #[test]
++    fn two_lanes_and_tiled_coset_match_frozen_generator_with_duplicate_draws() {
++        let domain = 1 << 13;
++        let ntt = NttTables::new(13);
++        let coset = Fp::new(7);
++        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
++        let pairs = [(0, f(5, 7), Fp2::ONE), (71, f(13, 19), Fp2::ZERO),
++            (71, f(23, 29), f(31, 37)), (domain - 1, f(41, 43), f(47, 53))];
++        let mut tiled = vec![Fp2::ZERO; TILE_WORDS + 23];
++        let mut expected = tiled.clone();
++        for lane in 0..2 {
++            let mut row = vec![Fp::ZERO; domain];
++            for &(at, a, _) in &pairs {
++                row[at] = row[at].add(if lane == 0 { a.c0 } else { a.c1 });
++            }
++            ntt.forward(&mut row);
++            let mut h = Fp::ONE;
++            for (dst, v) in expected.iter_mut().zip(row) {
++                if lane == 0 { dst.c0 = v.mul(h); } else { dst.c1 = v.mul(h); }
++                h = h.mul(coset);
++            }
++        }
++        generator_message(&mut tiled, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset);
++        assert_eq!(tiled, expected);
++    }
++
++    #[test]
++    fn w2_candidate_tiles_equal_frozen_tensor_with_overlap_and_short_tail() {
++        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
++        let point = [f(71, 3), Fp2::ZERO, f(9, 15), f(23, 29), Fp2::ONE,
++            f(11, 7), f(19, 81), f(13, 17), f(7, 33), f(61, 19), f(27, 31), f(37, 41), f(43, 47)];
++        let terms = [
++            Term { column: 17, len: 1 << 13, point: Some(&point), amount: f(5, 7) },
++            Term { column: TILE_WORDS - 9, len: 16, point: Some(&point[..4]), amount: f(31, 37) },
++            Term { column: TILE_WORDS, len: 1 << 12, point: None, amount: f(53, 59) },
++            Term { column: 2 * TILE_WORDS + 16, len: 1, point: Some(&[]), amount: f(61, 83) },
++        ];
++        let mut got: Vec<_> = (0..2 * TILE_WORDS + 33).map(|i| f(i as u64, (11 * i) as u64)).collect();
++        let mut expected = got.clone();
++        for t in &terms {
++            for (i, x) in expected[t.column..t.column + t.len].iter_mut().enumerate() {
++                let w = t.point.map_or(Fp2::ONE, |p| eq(p, i));
++                *x = x.add(t.amount.mul(w));
++            }
++        }
++        add_terms(&mut got, &terms);
++        assert_eq!(got, expected);
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+@@ -556,10 +556,10 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<TowerProof, Error> {
+-        Ok(self.prove_inner(batch, parent, a, h, ntt, coins)?.0)
+-    }
+-
+-    fn prove_inner(
++        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, &super::CpuWideRowEncoder)?.0)
++    }
++
++    pub fn prove_with(
+         &self,
+         batch: &Batch<'_>,
+         parent: Digest,
+@@ -567,9 +567,23 @@
+         h: &CommittedSource<'_>,
+         ntt: &NttTables,
+         coins: &mut Coins,
++        encoder: &dyn super::WideRowEncoder,
++    ) -> Result<TowerProof, Error> {
++        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, encoder)?.0)
++    }
++
++    fn prove_inner_with(
++        &self,
++        batch: &Batch<'_>,
++        parent: Digest,
++        a: &CommittedSource<'_>,
++        h: &CommittedSource<'_>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn super::WideRowEncoder,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
+-        let (first, w2) = self.first.prove_first(batch, parent, a, h, ntt, coins)?;
++        let (first, w2) = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?;
+         let b2 = self
+             .first
+             .replay_first(batch, parent, a.root(), h.root(), &first)?
+@@ -647,9 +661,22 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<TowerProof, Error> {
++        self.prove_attached_with(claims, outer, a, h, ntt, coins, &super::CpuWideRowEncoder)
++    }
++
++    pub fn prove_attached_with(
++        &self,
++        claims: &SourceClaims,
++        outer: &mut Transcript,
++        a: &CommittedSource<'_>,
++        h: &CommittedSource<'_>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn super::WideRowEncoder,
++    ) -> Result<TowerProof, Error> {
+         let mut trial = Transcript::clone_state(outer);
+         let bound = claims.bind(&mut trial, a.root(), h.root())?;
+-        let (proof, terminal) = self.prove_inner(&bound.batch, bound.parent, a, h, ntt, coins)?;
++        let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+         Ok(proof)
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs
+@@ -0,0 +1,152 @@
++//! One CPU body for a tile of the sparse first B6b fold.
++
++use super::{eq, Fp2, Weighted};
++
++pub(super) const TERMS_PER_TILE: usize = 8;
++const TABLE_LOG: usize = 8;
++const TABLE_WORDS: usize = 1 << TABLE_LOG;
++
++pub(super) fn add_partials(mut left: [Fp2; 3], right: [Fp2; 3]) -> [Fp2; 3] {
++    for (sum, term) in left.iter_mut().zip(right) {
++        *sum = sum.add(term);
++    }
++    left
++}
++
++/// Evaluate the two row restrictions with the same suffix weight table.
++/// The table has at most 256 words regardless of the dyadic column width.
++fn row_pair(
++    term: &Weighted<'_>,
++    rows: [usize; 2],
++    read: &impl Fn(usize, usize) -> Fp2,
++) -> [Fp2; 2] {
++    let mut sum = [Fp2::ZERO; 2];
++    let Some(point) = term.point else {
++        for col in term.column..term.column + term.len {
++            for lane in 0..2 {
++                sum[lane] = sum[lane].add(read(rows[lane], col));
++            }
++        }
++        return sum;
++    };
++    let (hi, lo) = point.split_at(point.len().saturating_sub(TABLE_LOG));
++    let len_lo = 1 << lo.len();
++    let mut weights = [Fp2::ZERO; TABLE_WORDS];
++    weights[0] = Fp2::ONE;
++    for (bit, &x) in lo.iter().enumerate() {
++        let comp = Fp2::ONE.sub(x);
++        for i in (0..1 << bit).rev() {
++            let w = weights[i];
++            weights[2 * i] = w.mul(comp);
++            weights[2 * i + 1] = w.mul(x);
++        }
++    }
++    for high in 0..1 << hi.len() {
++        let high_weight = eq(hi, high);
++        let base = term.column + high * len_lo;
++        let mut partial = [Fp2::ZERO; 2];
++        for (col, &weight) in weights[..len_lo].iter().enumerate() {
++            for lane in 0..2 {
++                partial[lane] = partial[lane].add(weight.mul(read(rows[lane], base + col)));
++            }
++        }
++        for lane in 0..2 {
++            sum[lane] = sum[lane].add(high_weight.mul(partial[lane]));
++        }
++    }
++    sum
++}
++
++pub(super) fn round_tile(
++    terms: &[Weighted<'_>],
++    prefix: &[Fp2],
++    half: usize,
++    read: &impl Fn(usize, usize) -> Fp2,
++) -> [Fp2; 3] {
++    let tail = 2 * half;
++    let mut sum = [Fp2::ZERO; 3];
++    for term in terms {
++        let low = term.row % half;
++        let scale = term.coefficient.mul(eq(prefix, term.row / tail));
++        let [left, right] = row_pair(term, [low, low + half], read);
++        let delta = right.sub(left);
++        let monomials = if term.row & half == 0 {
++            [left, delta.sub(left), delta.neg()]
++        } else {
++            [Fp2::ZERO, left, delta]
++        };
++        sum = add_partials(sum, monomials.map(|m| scale.mul(m)));
++    }
++    sum
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::field::Fp;
++
++    fn f(a: u64, b: u64) -> Fp2 {
++        Fp2::new(Fp::new(a), Fp::new(b))
++    }
++
++    #[test]
++    fn tabulated_row_pair_matches_frozen_recursive_formula() {
++        let read = |row: usize, col: usize| {
++            let col = col as u64;
++            f(11 + 7 * row as u64 + col, 23 + col * col)
++        };
++        let coordinates = [Fp2::ZERO, Fp2::ONE, f(29, 13), f(59, 31), f(83, 47),
++            f(2, 7), f(3, 11), f(5, 13), f(7, 17), f(11, 19), f(13, 23)];
++        for len in 0..=coordinates.len() {
++            for point in [Some(&coordinates[..len]), None] {
++                let term = Weighted { row: 3, column: 19, point, len: 1 << len, coefficient: f(3, 5) };
++                let control = [1, 4].map(|row| match point {
++                    Some(p) => super::super::mle_read(p, 0, &mut |i| read(row, term.column + i)),
++                    None => (0..term.len).fold(Fp2::ZERO, |s, i| s.add(read(row, term.column + i))),
++                });
++                assert_eq!(row_pair(&term, [1, 4], &read), control, "point log {len}");
++            }
++        }
++    }
++
++    #[test]
++    fn unequal_terms_and_short_final_tile_match_the_frozen_round() {
++        let point = [f(2, 3), f(5, 7), f(11, 13), f(17, 19), f(23, 29),
++            f(31, 37), f(41, 43), f(47, 53), f(59, 61)];
++        let prefix = [f(71, 73)];
++        let terms: Vec<_> = (0..2 * TERMS_PER_TILE + 3).map(|i| {
++            let log = i % (point.len() + 1);
++            Weighted { row: i % 8, column: 17 * i, point: (i % 4 != 0).then_some(&point[..log]),
++                len: 1 << log, coefficient: f(i as u64 + 1, 7) }
++        }).collect();
++        let word = |r: usize, c: usize| f(13 + r as u64 + c as u64, 11 + (r * c) as u64);
++        let half = 2;
++        let mut old = [Fp2::ZERO; 3];
++        for t in &terms {
++            let read = |row| match t.point {
++                Some(p) => super::super::mle_read(p, 0, &mut |i| word(row, t.column + i)),
++                None => (0..t.len).fold(Fp2::ZERO, |s, i| s.add(word(row, t.column + i))),
++            };
++            let low = t.row % half;
++            let left = read(low);
++            let delta = read(low + half).sub(left);
++            let scale = t.coefficient.mul(eq(&prefix, t.row / (2 * half)));
++            let m = if t.row & half == 0 { [left, delta.sub(left), delta.neg()] }
++                else { [Fp2::ZERO, left, delta] };
++            for (dst, m) in old.iter_mut().zip(m) {
++                *dst = dst.add(scale.mul(m));
++            }
++        }
++        let body = |i: usize| {
++            let start = i * TERMS_PER_TILE;
++            let end = (start + TERMS_PER_TILE).min(terms.len());
++            round_tile(&terms[start..end], &prefix, half, &word)
++        };
++        let tiles = terms.len().div_ceil(TERMS_PER_TILE);
++        #[cfg(feature = "native")]
++        let got = zkp_core::kernel::launch_reduce(tiles, body, add_partials, [Fp2::ZERO; 3]);
++        #[cfg(not(feature = "native"))]
++        let got = (0..tiles).map(body).fold([Fp2::ZERO; 3], add_partials);
++        assert_eq!(got, old);
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs
+@@ -0,0 +1,69 @@
++//! D84 launcher for pure, shape-indexed CPU kernels.
++//!
++//! Partitioning and reduction order are independent of Rayon pool size.
++//! Callers keep coins, transcripts and mutable shared state outside a body.
++
++use rayon::prelude::*;
++
++/// Run the same body on each fixed slice of `out`, including a short tail.
++pub fn launch_tiles<T: Send>(
++    out: &mut [T],
++    tile_len: usize,
++    body: impl Fn(usize, &mut [T]) + Sync,
++) {
++    assert!(tile_len > 0, "tile length is nonzero");
++    out.par_chunks_mut(tile_len)
++        .enumerate()
++        .for_each(|(tile, out)| body(tile, out));
++}
++
++/// Compute indexed partials on the pool, then combine in increasing tile order.
++pub fn launch_reduce<A: Send>(
++    tiles: usize,
++    body: impl Fn(usize) -> A + Sync,
++    combine: impl Fn(A, A) -> A,
++    zero: A,
++) -> A {
++    let partials: Vec<A> = (0..tiles).into_par_iter().map(&body).collect();
++    partials.into_iter().fold(zero, combine)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn one_three_and_pool_workers_keep_tiles_and_combine_order() {
++        let run = |workers| {
++            rayon::ThreadPoolBuilder::new()
++                .num_threads(workers)
++                .build()
++                .expect("test worker pool")
++                .install(|| {
++                    let mut words = [usize::MAX; 23];
++                    launch_tiles(&mut words, 5, |tile, out| {
++                        for (i, word) in out.iter_mut().enumerate() {
++                            *word = 5 * tile + i;
++                        }
++                    });
++                    let order = launch_reduce(
++                        22,
++                        |i| vec![i],
++                        |mut left, right| {
++                            left.extend(right);
++                            left
++                        },
++                        Vec::new(),
++                    );
++                    (words, order)
++                })
++        };
++        let (words, order) = run(1);
++        assert_eq!(words, std::array::from_fn(|i| i));
++        assert_eq!(order, (0..22).collect::<Vec<_>>());
++        assert_eq!(run(3), run(1));
++        assert_eq!(run(rayon::current_num_threads()), run(1));
++        launch_tiles::<u8>(&mut [], 1, |_, _| panic!("no empty tile"));
++        assert_eq!(launch_reduce(0, |_| 4, |a, b| a + b, 11), 11);
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs
+@@ -19,6 +19,7 @@
+ /// legacy unkeyed rule is the default and every existing function keeps its
+ /// body.
+ pub mod hashtag;
++pub mod kernel;
+ pub mod merkle;
+ pub mod mle;
+ pub mod ntt;
