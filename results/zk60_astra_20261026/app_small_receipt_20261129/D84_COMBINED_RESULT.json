@@ -1,0 +1,865 @@
+{
+  "source": {
+    "gated_round_tree": "07f93701a796d498e148e5d5cb06edf507592198f4225b10d6e1224867920787",
+    "gated_round_sources": {
+      "wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+      "wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+      "zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+      "zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+    },
+    "metal_encoder_sha256": "d079564bd1c838ab512e6659355f4c90997cfff3498d118314fa94544ae5f5a4",
+    "base_tag_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "combined_tree_sha256": "da73c813f727565d85dc76d8327e4f421e2b1a5b8cc439c247cff6573b8de5ea",
+    "timed_tree_sha256": "6c70a829a7c4e59542d9bf0752f330638997498afed1a162e92ba055a1ab82a0"
+  },
+  "fixture": {
+    "content_ids_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_manifest_sha256": "ff56ea65b53f7d360100f9090e4e581f70fccf7509aff347439b0aacbd33011a",
+    "verified_planes": 52
+  },
+  "guards": {
+    "combined-build": {
+      "run_id": "3f8542e0a8bc",
+      "ts_end": "2026-11-29T20:23:33Z",
+      "child_wall_seconds": 71.34996795654297,
+      "peak_rss_gib": 1.96,
+      "peak_vram_mib": null
+    },
+    "combined-prove": {
+      "run_id": "6e91afabeff7",
+      "ts_end": "2026-11-29T20:26:15Z",
+      "child_wall_seconds": 162.45142912864685,
+      "peak_rss_gib": 7.95,
+      "peak_vram_mib": 3022
+    },
+    "retained-verify": {
+      "run_id": "b43b6239db75",
+      "ts_end": "2026-11-29T20:27:30Z",
+      "child_wall_seconds": 74.55030608177185,
+      "peak_rss_gib": 1.81,
+      "peak_vram_mib": null
+    }
+  },
+  "census": {
+    "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1",
+    "trained_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+    "floor_bits": 97,
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+    "verdict": "not-flagged",
+    "content_length": 52,
+    "proof_bytes": 45836416,
+    "statement_bytes": 5071,
+    "total_file_bytes": 45841487,
+    "canonical_wire_limit": 46754112,
+    "tower_wire_limit": 863196,
+    "components": {
+      "framing": 6928,
+      "slots": 721728,
+      "M": 4592224,
+      "A": 1806488,
+      "H": 1102008,
+      "token_input": 55780,
+      "block_AH_tower": 22055296,
+      "boundary": 15495964
+    },
+    "segment_bytes": [
+      1121312,
+      1620352,
+      1615904,
+      1616768,
+      1618256,
+      1616944,
+      1621600,
+      1617536,
+      1617024,
+      1621456,
+      1623984,
+      1619008,
+      1620720,
+      1620144,
+      1623584,
+      1616992,
+      1615632,
+      1616640,
+      1618304,
+      1620144,
+      1619984,
+      1618016,
+      1614112,
+      1615760,
+      1616240,
+      1619232,
+      1619360,
+      2631408
+    ],
+    "segment_sha256": [
+      "4ca2829378ca5710b3f8b6bf14dc6c434d2dce4dc771de9caa322b1ae1b3796d",
+      "928f922009fd540fbde121daa01fed23f774b1ffe54237dcb56bdd1287142c7c",
+      "45c8461c0e83f60a94d8d948e92929b549819748dd1f11561db878245b0859f7",
+      "1f03d48a2940cf5e33e7de35333ca2bb16b09d53e70c81d6a1d896023fac11da",
+      "3b8655270cb623ee65061a9182d2d6688ec6582ceea923583daea64c09331de5",
+      "b0744d6f4a5948115f5e53bd03df7a6d278c7c1b595e63b7a5818b3f84722814",
+      "2cc943ecbfbdf18d276cae4c406a0b48e74afab2e94ab88478e3bbe79623c4ed",
+      "df5724f1963ea3e69dd4accdd57f49d4e7e9674087d85d8d69d41d9257a735e6",
+      "eb2972fb43a372cb8fbf4ae48532d2d0d2b1e0a52b5128bcd990ab5cf3e76ce0",
+      "81f96438785bd17fe9d3696bfeda0707bc5900b01d273713e5f10626ab31e27e",
+      "8dbaf1893d213bdf69fdda7b9d26a6b57a7a8fd5b48ec1ba842dfe23ae174377",
+      "cd6a8691ff161e2af08ac3c11481eda298283a64264ec4ead71977cf0c019e41",
+      "30f7092db8716f6291099e62dafdd9b972fd3cab21f7c05f4dcfcb9b0ca6e999",
+      "fc73e5ec7923e01074a69d1487f1028c483a4900089e5ae594b51f8448258bd1",
+      "d0390d3011179ad4097af0f8a09cee17f905c2d5cad56a6d3309d3c61ed1a7f6",
+      "dfab42b2bd3e0011e4a5f8efb613544e1a2e9a1268fe0f8255559748bf888b63",
+      "d82b6b8b35df86e5e7e5470ff439a43b28de898b5ae8f71b9a957e6dd01788ec",
+      "1fd766f9a9d6ab012758fc01d9c4a658a9ad19f6d1f0c5c6d77dc66880ba4444",
+      "40aca53887eb886f479318e39d00d11319825f4f091038ca791128acee804283",
+      "8c55c2c33a5d1bcb63674fb702a91f0de4776b5862c40ec87c3fe8d131e7072f",
+      "0c734c09b0958f3238b57a064151e87d3b73a8e02d3d10d888debe8d827d3f35",
+      "e693d79339d64963defa88744f925dd5019168a2b5eaa457899e70f3764f27db",
+      "1aa104b07112ad9749cadf3ee117b68728290613de3b616da68a59a013df3348",
+      "9eee1dd8e51ad6fafb38d0464d20fa8b64c9f4fbdb982b1e4e193fb9349ed00e",
+      "14ab2759115f1e9bc75f716ad6d5497780eb48ed7421c646eaf35fa9176d63b9",
+      "6959965abf7f5983f75eeec494d717ab4730b4aab360ef54860d50b8f54cb80f",
+      "8036cb8d0fd48b0c7ed4ba8276efa2a86808e6fdbdf7fb4052f6b2fca6358cbf",
+      "7a92a84247aed299a8c640dee1045665f0ec08aaa0cf095798234b8787e0e23d"
+    ],
+    "tower_bytes": [
+      848348,
+      847068,
+      849244,
+      848092,
+      845020,
+      848796,
+      847836,
+      846300,
+      847644,
+      849756,
+      849116,
+      849500,
+      848540,
+      850396,
+      848348,
+      846748,
+      850012,
+      847516,
+      849180,
+      848540,
+      849500,
+      849628,
+      848988,
+      847004,
+      845148,
+      848924
+    ],
+    "statement_sha256": "2a6434f5bd4ebecb0ccb4725470aaebde955c90aa385b0208d804654d506a2f9"
+  },
+  "proving": {
+    "event": "proved",
+    "verdict": "not-flagged",
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+    "chunk": 0,
+    "chunks": 1,
+    "segments": 28,
+    "receipt_bytes": 45836416,
+    "prove_seconds": 126.018,
+    "whole_run_floor_bits": 97,
+    "total_seconds": 161.454,
+    "settings": {
+      "HL_A26_KEPT": "1",
+      "HL_A26_VERIFY_ONCE": "0",
+      "HL_A28_SEAL_AHEAD": "0",
+      "HL_A28_STAGGER_MS": "300",
+      "HL_A30_B3PAR": "1",
+      "HL_CLASSIFY_HOST_FAST": "1",
+      "HL_GPU": "1",
+      "HL_GPU_REQUIRED": "0",
+      "HL_HOST_FAST": "1",
+      "HL_METAL_FUSED_RS": "1",
+      "HL_METAL_QUEUES": "thread",
+      "HL_METAL_SC_CHAIN_FAST": "1",
+      "HL_METAL_SPARSE_FOLD": "1",
+      "HL_METAL_SPIN_US": "200",
+      "HL_PB_ORACLE": "0",
+      "HL_PB_TIMING": "1",
+      "RAYON_NUM_THREADS": "8"
+    },
+    "binary_sha256": "5e346e54a5a324b0a3726ef732c32acd2d61d15542778cc286a8e0847916ec6b"
+  },
+  "retained_cpu_replay": {
+    "event": "classified",
+    "verdict": "not-flagged",
+    "chunk": 0,
+    "chunks": 1,
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+    "trained_statement_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+    "verify_seconds": 43.727,
+    "whole_run_floor_bits": 97,
+    "published_by": "this verifier",
+    "binary_sha256": "a0be8678860a416440334448b49e1f3d14aa80988f94d6d20e0604b0b84bed41"
+  },
+  "phase_totals": {
+    "result_meta": {
+      "prove_seconds": 126.018,
+      "total_seconds": 161.454,
+      "proof_bytes": 45836416,
+      "segment_count": 28,
+      "whole_run_floor_bits": 97,
+      "verdict": "not-flagged",
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1"
+    },
+    "blocks_measured": 26,
+    "pb_blocks_wall_sum_s": 124.176,
+    "pb_blocks_phase_sum_s": 124.17,
+    "endpoints": {
+      "in_c_s": 0.0595,
+      "out_c_s": 0.0498,
+      "total_s": 0.1093,
+      "raw": {
+        "IN-C": {
+          "stage": "IN-C",
+          "prove_ms": 56.275,
+          "wire_ms": 3.237,
+          "bytes": 1121312
+        },
+        "OUT-C": {
+          "stage": "OUT-C",
+          "prove_ms": 45.454,
+          "wire_ms": 4.369,
+          "bytes": 2631408
+        }
+      }
+    },
+    "pb_buckets_s": {
+      "b6b_attached_tower": 88.385,
+      "mask_opening": 0.102,
+      "other_block_work": 4.295,
+      "sequential_boundary_work": 0.389,
+      "slot_arguments": 4.546,
+      "source_a_commit": 12.257,
+      "source_h_commit": 14.217
+    },
+    "b6b_direct_s": {
+      "source_a_tree_s": 11.7435,
+      "source_h_tree_s": 13.2645,
+      "tower_claims_s": 0.0048,
+      "tower_prove_attached_s": 88.2695,
+      "src_hook": {
+        "commit_owned_s": 25.0182,
+        "prepare_prover_s": 1.4541
+      },
+      "tower_rungs": {
+        "base_s": 0.3453,
+        "first_s": 44.9372,
+        "second_s": 3.4253,
+        "third_s": 0.3907,
+        "w2_batch_s": 36.8841,
+        "w3_batch_s": 2.2125,
+        "w4_batch_s": 0.0721
+      },
+      "first_fold_split": {
+        "first_fold_s": 36.4916,
+        "first_reads_s": 0.0143,
+        "switch_pack_s": 0.024,
+        "w2_commit_s": 8.4066
+      }
+    },
+    "trees": {
+      "A": {
+        "count": 26,
+        "rows": 36,
+        "log_n": 21,
+        "total_s": {
+          "alloc_s": 0.0957,
+          "coeff_s": 2.1448,
+          "coset_s": 0.1848,
+          "encode_s": 2.8279,
+          "hash_s": 2.4813,
+          "merkle_s": 0.4939,
+          "ntt_s": 0.6831,
+          "salt_s": 5.66,
+          "total_s": 11.7435
+        },
+        "mean_ms": {
+          "alloc_ms": 3.68,
+          "coeff_ms": 82.493,
+          "coset_ms": 7.106,
+          "encode_ms": 108.766,
+          "hash_ms": 95.436,
+          "merkle_ms": 18.995,
+          "ntt_ms": 26.272,
+          "salt_ms": 217.692,
+          "total_ms": 451.674
+        }
+      },
+      "BaseMask": {
+        "count": 26,
+        "rows": 2,
+        "log_n": 16,
+        "total_s": {
+          "alloc_s": 0.0001,
+          "coeff_s": 0.0028,
+          "coset_s": 0.0057,
+          "encode_s": 0.105,
+          "hash_s": 0.0212,
+          "merkle_s": 0.0339,
+          "ntt_s": 0.1021,
+          "salt_s": 0.174,
+          "total_s": 0.3399
+        },
+        "mean_ms": {
+          "alloc_ms": 0.005,
+          "coeff_ms": 0.108,
+          "coset_ms": 0.22,
+          "encode_ms": 4.037,
+          "hash_ms": 0.816,
+          "merkle_ms": 1.304,
+          "ntt_ms": 3.928,
+          "salt_ms": 6.693,
+          "total_ms": 13.074
+        }
+      },
+      "H": {
+        "count": 26,
+        "rows": 42,
+        "log_n": 21,
+        "total_s": {
+          "alloc_s": 0.7984,
+          "coeff_s": 2.5053,
+          "coset_s": 0.1851,
+          "encode_s": 3.1086,
+          "hash_s": 2.9275,
+          "merkle_s": 0.5128,
+          "ntt_s": 0.6033,
+          "salt_s": 5.7321,
+          "total_s": 13.2645
+        },
+        "mean_ms": {
+          "alloc_ms": 30.707,
+          "coeff_ms": 96.359,
+          "coset_ms": 7.12,
+          "encode_ms": 119.563,
+          "hash_ms": 112.595,
+          "merkle_ms": 19.722,
+          "ntt_ms": 23.204,
+          "salt_ms": 220.467,
+          "total_ms": 510.174
+        }
+      },
+      "W2": {
+        "count": 26,
+        "rows": 68,
+        "log_n": 20,
+        "total_s": {
+          "alloc_s": 0.6642,
+          "coeff_s": 1.497,
+          "coset_s": 0.0942,
+          "encode_s": 2.2225,
+          "hash_s": 2.2721,
+          "merkle_s": 0.2638,
+          "ntt_s": 0.7255,
+          "salt_s": 2.8874,
+          "total_s": 8.4042
+        },
+        "mean_ms": {
+          "alloc_ms": 25.546,
+          "coeff_ms": 57.578,
+          "coset_ms": 3.625,
+          "encode_ms": 85.482,
+          "hash_ms": 87.387,
+          "merkle_ms": 10.145,
+          "ntt_ms": 27.904,
+          "salt_ms": 111.053,
+          "total_ms": 323.239
+        }
+      },
+      "W3": {
+        "count": 26,
+        "rows": 68,
+        "log_n": 15,
+        "total_s": {
+          "alloc_s": 0.0023,
+          "coeff_s": 0.048,
+          "coset_s": 0.0029,
+          "encode_s": 1.6223,
+          "hash_s": 0.0769,
+          "merkle_s": 0.0221,
+          "ntt_s": 1.5742,
+          "salt_s": 0.0871,
+          "total_s": 1.8136
+        },
+        "mean_ms": {
+          "alloc_ms": 0.088,
+          "coeff_ms": 1.847,
+          "coset_ms": 0.111,
+          "encode_ms": 62.395,
+          "hash_ms": 2.958,
+          "merkle_ms": 0.85,
+          "ntt_ms": 60.548,
+          "salt_ms": 3.35,
+          "total_ms": 69.752
+        }
+      },
+      "W4": {
+        "count": 26,
+        "rows": 2,
+        "log_n": 16,
+        "total_s": {
+          "alloc_s": 0.0001,
+          "coeff_s": 0.0028,
+          "coset_s": 0.0057,
+          "encode_s": 0.1005,
+          "hash_s": 0.0209,
+          "merkle_s": 0.0331,
+          "ntt_s": 0.0977,
+          "salt_s": 0.1761,
+          "total_s": 0.3364
+        },
+        "mean_ms": {
+          "alloc_ms": 0.005,
+          "coeff_ms": 0.109,
+          "coset_ms": 0.22,
+          "encode_ms": 3.867,
+          "hash_ms": 0.803,
+          "merkle_ms": 1.273,
+          "ntt_ms": 3.758,
+          "salt_ms": 6.771,
+          "total_ms": 12.94
+        }
+      }
+    },
+    "gpu_stats": {
+      "metal_commits": 32,
+      "metal_commit_s": 0.147,
+      "metal_commit_bytes": 978812928,
+      "fused_rs": 4,
+      "sparse_fold": 32,
+      "sc_batches": 313,
+      "sc_batch_rounds": 3783,
+      "sc_fast_batches": 313,
+      "sc_compile_s": 0.785,
+      "sc_round_s": 1.972,
+      "pool_hits": 3205,
+      "pool_misses": 78
+    },
+    "wide_stats": {
+      "calls": 78,
+      "chunks": 234,
+      "rows": 3796,
+      "words": 6106906624,
+      "secs": 2.0118,
+      "env": "metal"
+    },
+    "pb_phases": [
+      {
+        "phase": "open A+H compact (B6b tower prove)",
+        "half": "openings",
+        "bucket": "b6b_attached_tower",
+        "count": 26,
+        "total_s": 88.274,
+        "mean_ms": 3395.154
+      },
+      {
+        "phase": "H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+        "half": "commit",
+        "bucket": "source_h_commit",
+        "count": 26,
+        "total_s": 14.217,
+        "mean_ms": 546.808
+      },
+      {
+        "phase": "A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+        "half": "commit",
+        "bucket": "source_a_commit",
+        "count": 26,
+        "total_s": 12.257,
+        "mean_ms": 471.423
+      },
+      {
+        "phase": "run: block load + statement check",
+        "half": "run (witness, boundary)",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 1.854,
+        "mean_ms": 71.308
+      },
+      {
+        "phase": "run: witness (CliSource)",
+        "half": "run (witness, boundary)",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 1.478,
+        "mean_ms": 56.846
+      },
+      {
+        "phase": "slot 18 14 F zero-check (hosts 13G, 13U)",
+        "half": "feed-forward",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 1.136,
+        "mean_ms": 43.692
+      },
+      {
+        "phase": "slot 14 03 D zero-check (hosts 12, 13D)",
+        "half": "residual",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.905,
+        "mean_ms": 34.808
+      },
+      {
+        "phase": "slot 17 06 softmax zero-check (hosts 07, 10)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.436,
+        "mean_ms": 16.769
+      },
+      {
+        "phase": "slot 15 04 Q zero-check (hosts 09Q, 11)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.386,
+        "mean_ms": 14.846
+      },
+      {
+        "phase": "H: release the four witness buffers (S2 drops)",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.366,
+        "mean_ms": 14.077
+      },
+      {
+        "phase": "slot 19 TAB table helper zero-check",
+        "half": "lookup-table",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.327,
+        "mean_ms": 12.577
+      },
+      {
+        "phase": "H: LogUp helper inverses (six lookup domains)",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.241,
+        "mean_ms": 9.269
+      },
+      {
+        "phase": "run: boundary B_k commitment",
+        "half": "run (witness, boundary)",
+        "bucket": "sequential_boundary_work",
+        "count": 26,
+        "total_s": 0.215,
+        "mean_ms": 8.269
+      },
+      {
+        "phase": "slot 16 05 KV zero-check (hosts 09K, 09V)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.192,
+        "mean_ms": 7.385
+      },
+      {
+        "phase": "run: boundary B_(k-1) opening",
+        "half": "openings",
+        "bucket": "sequential_boundary_work",
+        "count": 26,
+        "total_s": 0.174,
+        "mean_ms": 6.692
+      },
+      {
+        "phase": "slot 00 01 SS row sums norm_a (private)",
+        "half": "norm",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.151,
+        "mean_ms": 5.808
+      },
+      {
+        "phase": "A: lookup values + the byte histogram",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.147,
+        "mean_ms": 5.654
+      },
+      {
+        "phase": "slot 04 07 masked row sums + selector (private)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.131,
+        "mean_ms": 5.038
+      },
+      {
+        "phase": "slot 01 01m SS row sums norm_m (private)",
+        "half": "norm",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.117,
+        "mean_ms": 4.5
+      },
+      {
+        "phase": "open A+H compact (TowerWire encode)",
+        "half": "openings",
+        "bucket": "b6b_attached_tower",
+        "count": 26,
+        "total_s": 0.111,
+        "mean_ms": 4.269
+      },
+      {
+        "phase": "A: allocate + witness planes -> committed rows",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.099,
+        "mean_ms": 3.808
+      },
+      {
+        "phase": "slot 03 08 limb zero-check",
+        "half": "norm",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.099,
+        "mean_ms": 3.808
+      },
+      {
+        "phase": "slot 13 13D down matmul (private)",
+        "half": "feed-forward",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.086,
+        "mean_ms": 3.308
+      },
+      {
+        "phase": "slot 21 IO-in endpoint equality",
+        "half": "endpoints",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.085,
+        "mean_ms": 3.269
+      },
+      {
+        "phase": "slot 22 IO-out endpoint equality",
+        "half": "endpoints",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.082,
+        "mean_ms": 3.154
+      },
+      {
+        "phase": "slot 05 09Q matmul (private)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.078,
+        "mean_ms": 3.0
+      },
+      {
+        "phase": "slot 10 12 Wo matmul (private)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.062,
+        "mean_ms": 2.385
+      },
+      {
+        "phase": "M: mask commit (zk::mask_commit, ONE call)",
+        "half": "commit",
+        "bucket": "mask_opening",
+        "count": 26,
+        "total_s": 0.061,
+        "mean_ms": 2.346
+      },
+      {
+        "phase": "slot 11 13G gate matmul (private)",
+        "half": "feed-forward",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.059,
+        "mean_ms": 2.269
+      },
+      {
+        "phase": "slot 12 13U up matmul (private)",
+        "half": "feed-forward",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.053,
+        "mean_ms": 2.038
+      },
+      {
+        "phase": "slot 20 ZS zero-sum row",
+        "half": "lookup-table",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.052,
+        "mean_ms": 2.0
+      },
+      {
+        "phase": "A: exp/act indices + their two histograms",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.049,
+        "mean_ms": 1.885
+      },
+      {
+        "phase": "open M (zk::mask_open, ONE call)",
+        "half": "openings",
+        "bucket": "mask_opening",
+        "count": 26,
+        "total_s": 0.041,
+        "mean_ms": 1.577
+      },
+      {
+        "phase": "H: exp + activation helper inverses",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "H: mask rows + the zero-sum rows",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "slot 06 09K matmul (private)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "slot 07 09V matmul (private)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "slot 08 10 score matmul (private, bilinear)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "slot 09 11 PV matmul (private, bilinear)",
+        "half": "attention",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.026,
+        "mean_ms": 1.0
+      },
+      {
+        "phase": "H: the three table helpers",
+        "half": "commit",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.009,
+        "mean_ms": 0.346
+      },
+      {
+        "phase": "slot 02 02 norm squares zero-check (hosts 01, 01m)",
+        "half": "norm",
+        "bucket": "slot_arguments",
+        "count": 26,
+        "total_s": 0.005,
+        "mean_ms": 0.192
+      },
+      {
+        "phase": "frame+sink: enqueue async segment",
+        "half": "frame",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.0,
+        "mean_ms": 0.0
+      },
+      {
+        "phase": "run: drop block",
+        "half": "run (witness, boundary)",
+        "bucket": "other_block_work",
+        "count": 26,
+        "total_s": 0.0,
+        "mean_ms": 0.0
+      }
+    ]
+  },
+  "round_calls": 182,
+  "round_seconds": 19.63580612,
+  "launches_by_distinct_pool_workers": {
+    "8": 182
+  },
+  "launches_with_external_caller": 0,
+  "a12_cumulative": {
+    "device_builds": 0,
+    "device_tables": 0,
+    "host_tables_alongside": 0,
+    "mapped_data_views": 0,
+    "data_copies": 0,
+    "resident_data_hits": 0,
+    "deferred_builds": 0,
+    "host_declines": 286
+  },
+  "wide_fallbacks": 0,
+  "input_log_sha256": {
+    "prove": "66360b8a3349757ac64328bdbb892b20cb738890df7c6e891bcfbb975ab1cc34",
+    "verify": "c16254800fcda9763846c2ac7311ead2ab0c774b2d6c256d969f1e49b306b4ba"
+  },
+  "combined_cpu_frozen_receipts": {
+    "combined_tree_sha256": "da73c813f727565d85dc76d8327e4f421e2b1a5b8cc439c247cff6573b8de5ea",
+    "cpu_guest_sha256": "b36cc6f31fe3893cf9a9606cd4c86af5511ce60b35d6fa9ea905c3f62ffcfa47",
+    "guards": {
+      "cpu-build": {
+        "run_id": "890a8ef71624",
+        "ts_end": "2026-11-29T20:28:47Z",
+        "exit": 0,
+        "child_wall_seconds": 61.08992290496826,
+        "peak_rss_gib": 1.76
+      },
+      "frozen-compact": {
+        "run_id": "6a83f5c43aca",
+        "ts_end": "2026-11-29T20:30:02Z",
+        "exit": 0,
+        "child_wall_seconds": 74.75997996330261,
+        "peak_rss_gib": 1.81
+      },
+      "frozen-legacy": {
+        "run_id": "27e41fa66136",
+        "ts_end": "2026-11-29T20:30:41Z",
+        "exit": 0,
+        "child_wall_seconds": 38.31655812263489,
+        "peak_rss_gib": 2.47
+      }
+    },
+    "compact": {
+      "accepted": true,
+      "native_seconds": 42.396,
+      "proof_bytes": 45808552,
+      "frames": 28,
+      "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+      "guest_binary_sha256": "b36cc6f31fe3893cf9a9606cd4c86af5511ce60b35d6fa9ea905c3f62ffcfa47",
+      "selected_flag": "--dev-w16b6b-public-content-only",
+      "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+    },
+    "legacy": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+      "legacy_frames_rehashed": 28,
+      "proof_bytes": 669561472,
+      "whole_run_floor_bits": 97,
+      "verified": true,
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+      "verifier_sha256": "b36cc6f31fe3893cf9a9606cd4c86af5511ce60b35d6fa9ea905c3f62ffcfa47"
+    }
+  }
+}
