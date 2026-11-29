@@ -1,0 +1,39 @@
+FINDING: SURPRISE in C-noaprime, C-g-thin (see the table).
+Honest verifier equations: all held in every configuration and draw.
+B6b slot mask in H (toy; exact arithmetic over F_65537, Fp2 = F_p[u]/(u^2 - 3))
+slot: S = sum_x T(x) w(x), T 16 private base cells, w public; 5 variables (4 + extension y); g degree 2 per variable plus a' (12 Fp2 coefficients)
+rows of 32 base cells: A row (30 witness, one site pair); H row 0 (T, 14 witness, m_T's pair); H row 1 (g's coefficients re/im, then other H data); one fold over the 3 rows (k 2), U in an extra H row
+q1 = t1 = 2 unless stated, N1 64; W2 width 8, q2 = t2 = 2, N2 16; U2 oracle; BASE; Gamma not modelled (one slot)
+draws per configuration: 4
+
+config             expect hidden deficit/draw  eqs   verdict     description
+honest             hide   4/4    0,0,0,0       4/4   as expected g in H row 1 under H's pads; g(rho) an unpaired claim on H; m_T with its pair
+                   view rows 136, witness unknowns 68, randomness unknowns 134, equations checked 34
+C-noaprime         leak   4/4    0,0,0,0       4/4   SURPRISE    g without a'
+                   view rows 136, witness unknowns 70, randomness unknowns 132, equations checked 34
+C-sendG            leak   0/4    1,1,1,1       4/4   as expected G published besides S + c G
+                   view rows 138, witness unknowns 68, randomness unknowns 134, equations checked 34
+C-g-thin           leak   4/4    0,0,0,0       4/4   SURPRISE    g's row read at t1 = its pads + 1 (other rows unchanged)
+                   view rows 136, witness unknowns 68, randomness unknowns 133, equations checked 34
+C-g-thin2 (extra)  open   4/4    0,0,0,0       4/4   reported    g's row read at t1 = its pads + 2
+                   view rows 136, witness unknowns 68, randomness unknowns 132, equations checked 34
+C-g-thin3 (extra)  leak   0/4    1,1,1,1       4/4   as expected q1 = t1 = 3; g's row: no pads
+                   view rows 140, witness unknowns 68, randomness unknowns 131, equations checked 37
+C-g-thin-noa'      leak   0/4    1,1,1,1       4/4   as expected g without a', g's row t1 = pads + 1
+                   view rows 136, witness unknowns 70, randomness unknowns 131, equations checked 34
+C-T-nopair         leak   0/4    2,2,2,2       4/4   as expected the terminal m_T without its compact pair
+                   view rows 136, witness unknowns 68, randomness unknowns 134, equations checked 34
+C-base-g (extra)   open   0/4    10,10,10,10   4/4   reported    g's coefficients in F_p instead of Fp2
+                   view rows 136, witness unknowns 80, randomness unknowns 122, equations checked 34
+C-noU (extra)      leak   0/4    2,2,2,2       4/4   as expected H's fold without U
+                   view rows 134, witness unknowns 68, randomness unknowns 124, equations checked 34
+V-gfill honest     open   4/4    0,0,0,0       4/4   reported    variant: rest of g's row uniform fill instead of data
+                   view rows 136, witness unknowns 60, randomness unknowns 142, equations checked 34
+V-gfill noaprime   open   4/4    0,0,0,0       4/4   reported    variant with fill: g without a'
+                   view rows 136, witness unknowns 60, randomness unknowns 142, equations checked 34
+V-gfill g-thin     open   4/4    0,0,0,0       4/4   reported    variant with fill: g's row thin
+                   view rows 136, witness unknowns 60, randomness unknowns 141, equations checked 34
+V-gfill noU        open   4/4    0,0,0,0       4/4   reported    variant with fill: H's fold without U
+                   view rows 134, witness unknowns 60, randomness unknowns 132, equations checked 34
+
+runtime 1.1 s
