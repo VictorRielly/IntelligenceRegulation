@@ -11,10 +11,23 @@ pub fn launch_tiles<T: Send>(
     tile_len: usize,
     body: impl Fn(usize, &mut [T]) + Sync,
 ) {
+    let Ok(()) = launch_try_tiles(out, tile_len, |tile, dst| {
+        body(tile, dst);
+        Ok::<(), std::convert::Infallible>(())
+    });
+}
+
+/// Fixed tiles with shape-ordered error selection. Even if different
+/// workers find errors, the first error by tile index is returned.
+pub fn launch_try_tiles<T: Send, E: Send>(
+    out: &mut [T],
+    tile_len: usize,
+    body: impl Fn(usize, &mut [T]) -> Result<(), E> + Sync,
+) -> Result<(), E> {
     assert!(tile_len > 0, "tile length is nonzero");
-    out.par_chunks_mut(tile_len)
-        .enumerate()
-        .for_each(|(tile, out)| body(tile, out));
+    let outcomes: Vec<_> = out.par_chunks_mut(tile_len).enumerate()
+        .map(|(tile, out)| body(tile, out)).collect();
+    outcomes.into_iter().collect()
 }
 
 /// Compute indexed partials on the pool, then combine in increasing tile order.
@@ -31,6 +44,21 @@ pub fn launch_reduce<A: Send>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fallible_tiles_report_lowest_failed_tile_at_every_worker_count() {
+        for workers in [1, 3, rayon::current_num_threads()] {
+            rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(|| {
+                let mut out = [0usize; 19];
+                let got = launch_try_tiles(&mut out, 4, |tile, dst| {
+                    dst.fill(tile);
+                    if tile == 1 || tile == 4 { Err(tile) } else { Ok(()) }
+                });
+                assert_eq!(got, Err(1));
+                assert_eq!(out, std::array::from_fn(|i| i / 4));
+            });
+        }
+    }
 
     #[test]
     fn one_three_and_pool_workers_keep_tiles_and_combine_order() {

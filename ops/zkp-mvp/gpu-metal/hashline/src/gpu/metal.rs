@@ -4458,6 +4458,28 @@ impl Drop for ResidentRows<'_> {
     }
 }
 
+fn register_resident_rows<'a>(pairs: &[(&'a [Fp], &Buffer)]) -> ResidentRows<'a> {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    let mut ids = Vec::with_capacity(pairs.len());
+    RESIDENT.with(|r| {
+        let mut r = r.borrow_mut();
+        for (rows, data) in pairs {
+            if !rows.is_empty() && data.length() >= std::mem::size_of_val(*rows) as u64 {
+                let id = NEXT.fetch_add(1, Ordering::Relaxed);
+                r.push((id, rows.as_ptr() as usize, rows.len(), (*data).clone()));
+                ids.push(id);
+            }
+        }
+    });
+    ResidentRows { ids, _rows: std::marker::PhantomData, _here: std::marker::PhantomData }
+}
+
+struct CompactSlotRows<'a> {
+    // Unregister before the two buffers can return to their pool.
+    _registration: ResidentRows<'a>,
+    _uploaded: [PBuf; 2],
+}
+
 impl MetalCommit {
     /// **[A12] While the returned value lives, the table kernels read each
     /// `rows` slice from its commitment's own device copy** (the hiding
@@ -4469,27 +4491,32 @@ impl MetalCommit {
     /// commitment made of it (`CommittedZk::data` and its store); the borrow
     /// keeps both alive and the rows unchanged for as long as it is held.
     pub fn resident_rows<'a>(pairs: &[(&'a [Fp], &'a MetalCommit)]) -> impl Sized + 'a {
-        static NEXT: AtomicU64 = AtomicU64::new(1);
-        let mut ids = Vec::new();
-        RESIDENT.with(|r| {
-            let mut r = r.borrow_mut();
-            for (rows, mc) in pairs {
-                if let Some(d) = &mc.data {
-                    if !rows.is_empty() && mc.rows * mc.n == rows.len() && d.length() >= std::mem::size_of_val(*rows) as u64 {
-                        let id = NEXT.fetch_add(1, Ordering::Relaxed);
-                        r.push((id, rows.as_ptr() as usize, rows.len(), (**d).clone()));
-                        ids.push(id);
-                    }
-                }
-            }
-        });
-        ResidentRows { ids, _rows: std::marker::PhantomData, _here: std::marker::PhantomData }
+        let data: Vec<_> = pairs.iter().filter_map(|&(rows, mc)| {
+            let d = mc.data.as_ref()?;
+            (mc.rows * mc.n == rows.len()).then_some((rows, &**d))
+        }).collect();
+        register_resident_rows(&data)
     }
 }
 
 /// [A12] the commitment's resident copy of exactly `d`, if this thread registered one
 fn resident(d: &[Fp]) -> Option<Buffer> {
     RESIDENT.with(|r| r.borrow().iter().find(|e| e.1 == d.as_ptr() as usize && e.2 == d.len()).map(|e| e.3.clone()))
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "needs the guarded Metal slot; run alone with HL_GPU=1"]
+fn a12_compact_upload_registration_drops_with_the_lease() {
+    let a = vec![Fp::ONE; 16];
+    let h = vec![Fp::new(7); 32];
+    assert!(resident(&a).is_none() && resident(&h).is_none());
+    {
+        let _lease = MetalTables::resident_compact_inputs(&a, &h).unwrap().expect("Metal enabled");
+        assert!(resident(&a).is_some() && resident(&h).is_some());
+        assert!(resident(&a[1..]).is_none());
+    }
+    assert!(resident(&a).is_none() && resident(&h).is_none());
 }
 
 /// **[A12] the largest committed slice the table kernels map anew** (words):
@@ -4647,6 +4674,17 @@ fn run_tagged_pre(c: &Ctx, tag: &'static str, pre: Option<(&TabBuild, &metal::Bu
 }
 
 impl MetalTables {
+    /// Stage the exact slices read by the slot table builder, not the codewords.
+    /// No entry becomes visible until both uploads have succeeded.
+    pub(crate) fn resident_compact_inputs<'a>(a: &'a [Fp], h: &'a [Fp]) -> Result<Option<impl Sized + 'a>, String> {
+        if !enabled() { return Ok(None); }
+        if a.is_empty() || h.is_empty() { return Err("compact slot source is empty".into()); }
+        let c = ctx()?;
+        let uploaded = [upload(c, a)?, upload(c, h)?];
+        let registration = register_resident_rows(&[(a, &*uploaded[0]), (h, &*uploaded[1])]);
+        Ok(Some(CompactSlotRows { _registration: registration, _uploaded: uploaded }))
+    }
+
     /// [A12] (device builds, device tables, host tables beside them, no-copy
     /// data views, data copies, resident data, deferred builds, builds left to
     /// the host) since the process started (diagnostics)

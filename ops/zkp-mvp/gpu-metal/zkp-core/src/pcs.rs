@@ -201,7 +201,7 @@ pub fn hash_columns(encoded: &[Fp], rows: usize, nn: usize) -> Vec<Digest> {
 pub fn hash_columns_keyed(encoded: &[Fp], rows: usize, nn: usize, key: Option<&[u8; 32]>) -> Vec<Digest> {
     let tile = 64usize;
     let mut leaves = vec![[0u8; 32]; nn];
-    leaves.par_chunks_mut(tile).enumerate().for_each(|(ti, out)| {
+    crate::kernel::launch_tiles(&mut leaves, tile, |ti, out| {
         let c0 = ti * tile;
         let w = out.len();
         let mut bufs: Vec<Vec<u8>> = (0..w).map(|_| Vec::with_capacity(rows * 8)).collect();

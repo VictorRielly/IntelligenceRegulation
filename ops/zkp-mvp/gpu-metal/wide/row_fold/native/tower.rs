@@ -3,7 +3,7 @@
 //! and binds the exact A/LogUp/H/slot/BAT prefix.
 
 use super::{
-    authenticate, bat, commit_switch, lane, switch, Batch, Coins, Column, CommittedSource, Digest,
+    authenticate, bat, commit_switch, commit_switch_with, lane, switch, Batch, Coins, Column, CommittedSource, Digest,
     Error, FoldError, FoldProof, Fp2, GeneratorTarget, Geometry, HashTag, NttTables, Oracle,
     PadPolicy, ProverSwitch, Role, Rung, Shape, SourceClaims, SwitchBatch, Transcript,
     OPENING_PROFILE,
@@ -128,7 +128,11 @@ impl Transition {
             &before.mask,
             || coins.extension(),
         )?;
-        let next = commit_switch(self.next, witness, ntt, coins)?;
+        let next = if self.next.role == Role::W3 {
+            commit_switch_with(self.next, witness, ntt, coins, &super::CpuW3RowEncoder)?
+        } else {
+            commit_switch(self.next, witness, ntt, coins)?
+        };
         let next_root = next.oracle.root();
         let columns = self
             .positions(&mut tr, &next_root)
