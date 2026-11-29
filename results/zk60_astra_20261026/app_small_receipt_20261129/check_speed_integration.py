@@ -115,7 +115,7 @@ def block_timings(path, side):
     return {name: {"count": len(values), "seconds": float(sum(values))} for name, values in samples.items()}
 
 
-def check(commit, manifest_path, work, fixture, prepare_only, include_bat):
+def check(commit, manifest_path, work, fixture, prepare_only, include_bat, reuse=None):
     os.umask(0o077)
     manifest = json.loads(manifest_path.read_bytes())
     changes = manifest["changed_sources"]
@@ -145,6 +145,16 @@ def check(commit, manifest_path, work, fixture, prepare_only, include_bat):
                     original_integration_tests_retained=len(prior_tests), author_manifest_base=base)
     for name in CRATES:
         shutil.copytree(native / name, seeded / "source" / name)
+    if reuse:
+        record = json.loads((reuse / "SPEED_SOURCE_CHECK.json").read_bytes())
+        require(record["commit"] == commit and record["reviewed_changes_sha256"] == sha(manifest_path),
+                "existing build belongs to the same exact commit and manifest")
+        prior_native = (reuse / "prover-source" / NATIVE).resolve(strict=True)
+        cached = {p.relative_to(prior_native).as_posix(): sha(p) for name in CRATES
+                  for p in (prior_native / name).rglob("*") if p.is_file() and "target" not in p.relative_to(prior_native).parts}
+        require(cached == inventory, "every file in the existing build's source matches the fresh Git extraction")
+        native = prior_native
+        metal = native / "hashline/Cargo.toml"
     phases = {}
     binaries = {}
     replays = {}
@@ -184,10 +194,17 @@ def check(commit, manifest_path, work, fixture, prepare_only, include_bat):
         manifest = native / crate / "Cargo.toml"
         # The dependency-free private-block-kernel has no standalone lockfile in the tag.
         flags = build if manifest.with_name("Cargo.lock").exists() else ["--release", "--offline", "-j", "3"]
-        output = run("speed-suite-" + crate.replace("/", "-"), [*suite_env, "cargo", "test", "--no-fail-fast", *flags, *build_flags,
-                     manifest, *features, "--", "--test-threads=" + ("8" if crate == "hashline" else "1")],
-                     "gpu" if crate == "hashline" else "build",
-                     need=32 if crate == "hashline" else 12, cap=64, timeout=3600)
+        command = [*suite_env, "cargo", "test", "--no-fail-fast", *flags, *build_flags, manifest, *features]
+        if crate == "hashline":
+            # The two journal cases create same-PID, timestamp-named scratch directories.
+            # Serialize outer integration cases; each case still starts the competing clients itself.
+            tests = [arg for path in prior_tests for arg in ("--test", Path(path).stem)]
+            groups = [("integration", tests, "1"), ("docs", ["--doc"], "1"), ("lib-bins", ["--lib", "--bins"], "8")]
+            output = b"\n".join(run("speed-suite-hashline-" + group, [*command, *targets, "--", "--test-threads=" + count],
+                                    "gpu", need=32, cap=64, timeout=3600) for group, targets, count in groups)
+        else:
+            output = run("speed-suite-" + crate.replace("/", "-"), [*command, "--", "--test-threads=1"],
+                         "build", need=12, cap=64, timeout=3600)
         suites[crate] = suite_counts(output)
         if crate == "hashline":
             binaries_run = {name.decode() for name in re.findall(rb"Running (?:[^\s]+/)?tests/([^\s]+\.rs) \(", output)}
@@ -253,9 +270,12 @@ if __name__ == "__main__":
     cli.add_argument("reviewed_changes", type=Path, help="SPEED_D84_1_MANIFEST.json from the authors' release assembly")
     cli.add_argument("work", type=Path, help="new working directory")
     cli.add_argument("--fixture", type=Path, help="installed 52-token trained fixture (required for a full run)")
+    cli.add_argument("--reuse-test-build-from", type=Path,
+                     help="reuse an earlier build after comparing its full native inventory with a fresh exact-commit archive")
     cli.add_argument("--without-bat", action="store_true", help="use only if the coordinator defers the BAT kernel")
     cli.add_argument("--prepare-only", action="store_true", help="validate sources and isolated offline Cargo metadata")
     args = cli.parse_args()
-    result = check(args.commit, args.reviewed_changes, args.work, args.fixture, args.prepare_only, not args.without_bat)
+    result = check(args.commit, args.reviewed_changes, args.work, args.fixture, args.prepare_only,
+                   not args.without_bat, args.reuse_test_build_from)
     print(json.dumps({"commit": result["commit"], "native_changes": len(result["reviewed_native_changes"]),
                       "replays_completed": "frozen_receipts" in result}))
