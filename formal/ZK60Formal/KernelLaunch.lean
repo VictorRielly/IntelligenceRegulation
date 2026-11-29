@@ -251,11 +251,4 @@ theorem batchRound_tile_indep {β : Type*} [AddCommMonoid β]
     batchRoundTiled termContribution n t = batchRoundTiled termContribution n t' :=
   launchReduce_tile_indep termContribution n t t' ht ht'
 
-#print axioms tiles_flatten
-#print axioms launchMap_eq
-#print axioms launchReduce_eq
-#print axioms launchReduce_tile_indep
-#print axioms launchReduceFold_eq
-#print axioms batchRound_tiled_eq_seq
-
 end ZK60.Kernel
