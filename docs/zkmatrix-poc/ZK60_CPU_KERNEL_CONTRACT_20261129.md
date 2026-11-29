@@ -25,7 +25,10 @@ without code duplication, and model the structure in Lean. It starts after the `
    tiles in any order; outputs land in fixed places.
 4. **Ordered combine.** A reduction returns one partial per tile and the launcher combines partials in tile order.
    Field arithmetic is exact, so order cannot change a value, but the order is fixed anyway so that any byte stream
-   (hashing, serialisation) built from partials is reproducible.
+   (hashing, serialisation) built from partials is reproducible. Where terms write overlapping output ranges (for
+   example `batch_next`'s per-term coefficient updates), tile the output so that tiles are disjoint, or keep bounded
+   tile-local partials before the ordered combine; never a dense full-domain accumulator per term or per worker,
+   which would spend the memory the compact profile saves (Astra, 19:35:59Z).
 5. **Placement.** The launcher is one additive module in `ops/zkp-mvp/gpu-metal/zkp-core` (`kernel`), which
    already depends on rayon and is a dependency of both `hashline` and the `wide` crate; bodies live next to the
    operation they implement. No new dependency.
@@ -64,7 +67,7 @@ no resident hits. Hence:
 ## Acceptance of each batch
 
 - Determinism tests for every converted body: the launcher at 1, 3 and the pool's worker count gives identical
-  outputs, word for word.
+  outputs, word for word, on shapes that include an incomplete last tile; peak RSS reported at installed sizes.
 - Fixed-seed equality against the pre-change code: codewords, salts, leaves, roots, transcript state and draw
   count, and the full proof bytes of a block.
 - A build of the batch accepts both frozen receipts (W16R2 669,561,472 B; W16B6B/1 45,808,552 B) and passes the
