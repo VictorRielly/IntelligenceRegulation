@@ -22,6 +22,32 @@ from trained_receipt import inspect_receipt
 
 TAG = "a9b7709603193dc90e29f856cf9ffd23d8ff9435"
 CRATES = ("hashline", "zkp-core", "wide", "multiproof", "private-block-kernel", "private-block-kernel-shaped")
+R13_FIXTURE_DIGEST = "c329d96a09d7104d3e17b5c94643e1040eb377c0dbd29f58e3364c1ffe209b5d"
+OLD_RECEIPTS = {
+    "zk60_attention_integration_20260919/block_public": "77186742500cbd6eea41d28868919fbad92b58e4ca83d2a9630dcdd2ed19fdf7",
+    "zk60_private_block_evidence/owner_run1": "190064a8faa314213817f0ebae444a3067ef7a49dbd0f339fa09d83055d3f857",
+    "zk60_rowfold_20260919/integration/native-block-0": "d97f1a36f749d926d5c48dea473e0fbc5ae7249bf63b3184945d38d2b2a398d5",
+    "zk60_rowfold_20260919/integration/native-block-1": "d786b24b2f7270e2cc778850c65eeb7382f9a40d5f7e060103b64223fa35f2d7",
+}
+
+
+def stage_suite_fixtures(native, work):
+    installed = REPO / "results/zk60_sol_20261031/r14-security-tier/loader-fixtures"
+    local = work / "loader-fixtures"
+    shutil.copytree(installed, local)
+    inventory = {p.relative_to(local).as_posix(): sha(p) for p in local.rglob("*") if p.is_file()}
+    require(len(inventory) == 128 and
+            sha256(json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode()).hexdigest() == R13_FIXTURE_DIGEST,
+            "complete recovered R13 loader inputs including the three independent integer traces")
+    for name, expected in OLD_RECEIPTS.items():
+        record = Path("results") / name
+        archive = REPO / record
+        dest = native / record
+        require(sha(archive / "block_receipt.bin") == expected and
+                sha(archive / "block_expected.bin") == sha(dest / "block_expected.bin"),
+                "pre-F12 toy receipt matches the archive and its committed statement: " + name)
+        shutil.copyfile(archive / "block_receipt.bin", dest / "block_receipt.bin")
+    return local
 
 
 def check_sources(commit, changes, include_bat):
@@ -135,6 +161,17 @@ def check(commit, manifest_path, work, fixture, prepare_only, include_bat):
     (work / "SPEED_SOURCE_CHECK.json").write_text(json.dumps(evidence, indent=2) + "\n")
     if prepare_only:
         return evidence
+    loader_fixtures = stage_suite_fixtures(native, work)
+    env.append("HL_R13_LOADER_FIXTURES=" + str(loader_fixtures))
+    suite_temp = work / "suite-tmp"
+    suite_temp.mkdir(mode=0o700)
+    # The CLI permission test deliberately creates a 0644 prompt. Keep the directory private
+    # and use the usual shell mask in the suite so the operating system preserves that mode.
+    suite_env = ["env", "-u", "HL_GPU", "-u", "HL_GPU_REQUIRED", "-u", "HL_PB_ORACLE",
+                 "-u", "HL_FOLD", "-u", "HL_NO_FOLD", "TMPDIR=" + str(suite_temp),
+                 "/bin/sh", "-c", 'umask 022 && exec "$@"', "suite"]
+    evidence["suite_fixtures"] = {"loader_files": 128, "loader_inventory_sha256": R13_FIXTURE_DIGEST,
+                                  "original_pre_f12_receipts": OLD_RECEIPTS}
     require(evidence["metal_capability_selector_changed"], "approved CUDA/Metal selector correction")
     evidence["selector_matrix"] = exercise((native / "hashline/src/gpu/metal_wide.rs").read_text(), work)
     require(fixture is not None, "pinned public 52-token fixture directory")
@@ -147,8 +184,9 @@ def check(commit, manifest_path, work, fixture, prepare_only, include_bat):
         manifest = native / crate / "Cargo.toml"
         # The dependency-free private-block-kernel has no standalone lockfile in the tag.
         flags = build if manifest.with_name("Cargo.lock").exists() else ["--release", "--offline", "-j", "3"]
-        output = run("speed-suite-" + crate.replace("/", "-"), ["cargo", "test", "--no-fail-fast", *flags, *build_flags,
-                     manifest, *features, "--", "--test-threads=1"], "gpu" if crate == "hashline" else "build",
+        output = run("speed-suite-" + crate.replace("/", "-"), [*suite_env, "cargo", "test", "--no-fail-fast", *flags, *build_flags,
+                     manifest, *features, "--", "--test-threads=" + ("8" if crate == "hashline" else "1")],
+                     "gpu" if crate == "hashline" else "build",
                      need=32 if crate == "hashline" else 12, cap=64, timeout=3600)
         suites[crate] = suite_counts(output)
         if crate == "hashline":
