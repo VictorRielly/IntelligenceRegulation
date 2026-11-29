@@ -933,6 +933,20 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 19:34 UTC, receipt size: the small development profile is integrated into the prover's
+    source and marked with the repository's first tag, `w16b6b-dev-v1` [merge commit `a9b770960` of
+    branch `size/w16b6b`; gate MEASURED by Astra].** The profile's code (Sol's additive patch: the
+    compact block and wire modules, the new tower crate and the codec crate) now lives in
+    `ops/zkp-mvp/gpu-metal/` behind its own development switch, with the lanes' evidence records
+    published from their own manifests. Before the merge Astra built the exact source and showed:
+    the installed profile's frozen tests pass (registry, circuit layout, seeded digest), and a
+    freshly built prover and a separately built CPU-only verifier each accept both frozen receipts,
+    the 669.6 MB one and the 45.8 MB one. The tag's message records the profile string, the 28 frame
+    and statement hashes, the archive's hash, the binaries that produced and accepted the frozen
+    receipt, the rebuilt binaries' hashes and the guard IDs; the rebuilt binaries are not
+    byte-identical to the frozen ones, and the tag says so. The 45.8 MB receipt itself is not in the
+    repository; publishing it is Victor's decision. Next, under D84: the prover's CPU hot paths
+    restructured as kernels, byte-neutral, with the measurements of record before and after.
     **Nov 29, 18:43 UTC, receipt size: the small receipt's security figure is checked: 97.38 bits
     for the whole run, against 97.96 for the installed profile, both above the policy minimum of 95
     [an independent accounting from the native code,
