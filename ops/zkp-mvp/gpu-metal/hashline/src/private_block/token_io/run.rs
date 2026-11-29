@@ -956,7 +956,7 @@ pub(crate) fn prove_token_run_with(
         let in_open = powner.into_opening(&pspec, &claims, &mut tr)?;
         pending = oc;
         let end = position_tag(&tr);
-        let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+        let seg = Segment { b6b_open: None, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
         let bytes = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?;
         drop(seg);
         stats.segment_bytes.push(bytes.len());
@@ -1048,7 +1048,7 @@ pub(crate) fn verify_token_run_with(st: &TokenRunStatement, blocks: &mut dyn Tok
         let spec = st.boundary_spec(k + 1)?;
         let root = seg.b_root.ok_or_else(|| format!("token I/O run: block segment {k} carries no boundary root"))?;
         protocol::absorb_root(&mut tr, b"B", &root, spec.commitment_rows(), spec.log_n());
-        let view = CoreView { a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
+        let view = CoreView { b6b_open: None, a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
         let ssh = st.stage_shape(k)?;
         let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, &blk, view, &ntt, &mut tr, &mut ph).map_err(|e| format!("block {k}: {e}"))?;
         drop(blk);

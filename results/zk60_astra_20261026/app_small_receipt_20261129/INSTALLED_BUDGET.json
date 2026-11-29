@@ -1,0 +1,35 @@
+{
+  "target_exclusive": 50000000,
+  "native_boundary": {
+    "rows": 134,
+    "width": 4096,
+    "checks": 280,
+    "depth": 15,
+    "term_bits_general": 137.67880388070245,
+    "term_bits_unique": 229.38611295983603,
+    "prior_unique_bits": 113.93219991240215
+  },
+  "components": {
+    "native_framing_slots_and_envelopes": 729312,
+    "input_M": 100352,
+    "input_A": 421888,
+    "input_H": 563200,
+    "input_token_input": 63488,
+    "M": 4632576,
+    "boundary": 15729984,
+    "output_M": 116736,
+    "output_A": 1398784,
+    "output_H": 555008,
+    "model_first_columns": 10747568,
+    "model_first_fold_messages": 6240,
+    "model_later_tower_with_full_paths": 9976512
+  },
+  "model_subtotal_bytes": 45041648,
+  "available_for_unpriced_items_bytes": 4958351,
+  "qualifications": [
+    "First A/H column count uses Sol's 76-row two-root plan.",
+    "Later tower uses the design model's full paths and BASE accounting.",
+    "Fresh first-fold mask commitment, its openings, and candidate-specific framing still need physical counts.",
+    "No change to the 27-commitment sequential boundary schedule."
+  ]
+}

@@ -1,0 +1,69 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs
+@@ -294,7 +294,7 @@
+ // census row and pinned by s33's sixty-three-byte test for both rungs).
+ // Accounting: `results/zk60_w16r2_20261101/ACCOUNTING.md`.
+ pub(crate) const W16R2_RUNG_H24: &str = "hashline-zk-mr1/private-block-rung-lh-t32-w16r2-d/2";
+-pub(crate) const W16R2_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r2/2";
++pub(crate) const W16R2_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b1/1";
+ pub(crate) const W16R2_8B_T128_H24: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r2/2";
+ pub(crate) const W16R2_PROFILES:[AccuracyProfile;3]=[
+ AccuracyProfile{profile:W16R2_RUNG_H24,name:"W16R2_RUNG_H24",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
+@@ -692,11 +692,15 @@
+ /// constructors build through it.
+ fn trained_geometry(profile: &str, f_e: u32) -> Option<Result<Shape, String>> {
+     if let Some(s)=accuracy_spec(profile) {
+-        let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<s.log_cols).max(1)+super::endpoint_g::MASK_ROWS;
++        // Candidate W16B1 changes only the classifier's internal boundary geometry.
++        // The external token endpoint uses the classifier tier's own parameters.
++        let edge_log = if profile == W16R2_SHIELD_T128_H24 { 12 } else { s.log_cols };
++        let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<edge_log).max(1)+super::endpoint_g::MASK_ROWS;
+         // D59: a W16R2 profile's registered rate is 1/2 (the endpoints follow
+         // the core rate, `endpoint_inv_rate: None`); every other one keeps 1/4
+         let inv_rate=if is_w16r2_profile(s.profile) {W16R2_INV_RATE} else {4};
+-        return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,None,None,None,None));
++        let edge_rate = if profile == W16R2_SHIELD_T128_H24 { 8 } else { inv_rate };
++        return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,Some(edge_log),Some(edge_rate),None,None));
+     }
+     let mask = super::endpoint_g::MASK_ROWS;
+     let tl = |name: &'static str, p: &'static str, tokens: usize, lc: usize| Shape::build(name, p, tokens, 2048, 5632, 32, 64, 4, lc, 4, f_e, ((tokens * 2048) >> lc) + mask, None, None, None, None);
+@@ -1081,9 +1085,10 @@
+         // does not fix. The verifier's PCS parameters are the shape's
+         // (`protocol::pcs_params_at`), never a receipt's.
+         let opened_cols = if is_w16r2_profile(profile) {
+-            if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || e_rate != inv_rate || e_log_n != log_cols {
++            let expected_edge = if profile == W16R2_SHIELD_T128_H24 { (12, 8) } else { (W16R2_LOG_COLS, W16R2_INV_RATE) };
++            if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || (e_log_n, e_rate) != expected_edge {
+                 return Err(format!(
+-                    "private block shape: D59 — the W16R2 profile {profile:?} fixes rate 1/{W16R2_INV_RATE} and Q = {W16R2_OPENED_COLS} at log_cols {W16R2_LOG_COLS} for A, H, the boundaries and both endpoints; the shape declares rate 1/{inv_rate} at log_cols {log_cols}, endpoints rate 1/{e_rate} at log_n {e_log_n}"
++                    "private block shape: {profile:?} requires fixed geometry for block and boundary, expected boundary {expected_edge:?}, got ({e_log_n}, {e_rate})"
+                 ));
+             }
+             W16R2_OPENED_COLS
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+@@ -184,7 +184,7 @@
+ /// on GPU-made bundles, D60's conditions and Victor's ruling, and nothing here is production
+ /// (D63). Its string is 73 bytes, the R13 Shieldstral T128 classifier profile's length, so its
+ /// transcript constructor is 85 bytes (s25's W-2 census measures it).
+-pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2";
++pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b1-dev-only/1";
+ /// [A25] each W16R2 development classifier run profile and the ONE block profile it names (CS-7)
+ pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
+ /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
+@@ -33,11 +33,11 @@
+ use super::super::super::shape::{W16R2_SHIELD_T128_H24, R13_SHIELD_T128_H24};
+ 
+ /// **the switch** that opts one command into the W16R2 development classifier profile
+-pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
++pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16b1-public-content-only";
+ 
+ /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
+ /// scope it had, byte for byte)
+-pub(crate) const DEV_SCOPE: &str = "a DEVELOPMENT classifier proof (lane A25) under the UNREGISTERED W16R2 development run profile (blocks at W16R2_SHIELD_T128_H24: D59 rate 1/2, Q 280): for PUBLIC development content only; not registered for real content (efficiency plan A10 awaits the W16R2 privacy gate on GPU-made bundles, D60's conditions and Victor's ruling); the approved integer model's verdict on the content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); NOT a privacy acceptance; not production (D63)";
++pub(crate) const DEV_SCOPE: &str = "W16B1 isolated development classifier for public content. The signed model, policy, token input and verdict use the classifier relation. The block commitments use 16384-word rows at rate 1/2 and the internal boundaries use 4096-word rows at rate 1/8, with 280 sampled columns in both. Development only, pending review.";
+ 
+ /// the W16R2 twin of each R13 seed this switch admits (the export's own block profile, then
+ /// the block profile the development run is proved at)

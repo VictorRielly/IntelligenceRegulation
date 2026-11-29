@@ -86,7 +86,7 @@ fn verify_fork_bytes(sh: &Shape, lay: &Layout, blk: &BlockPublic, binding: &[u8;
     super::super::hash_domain::paths_are_the_tree_depth("A", &bp, &frame.a_open)?;
     super::super::hash_domain::paths_are_the_tree_depth("H", &bp, &frame.h_open)?;
     super::super::hash_domain::mask_paths_are_the_tree_depth(&frame.mask_open)?;
-    let view = CoreView { a_root: frame.a_root, h_root: frame.h_root, mask_root: frame.mask_root, slots: &frame.slots, mask_open: &frame.mask_open, a_open: &frame.a_open, h_open: &frame.h_open };
+    let view = CoreView { b6b_open: None, a_root: frame.a_root, h_root: frame.h_root, mask_root: frame.mask_root, slots: &frame.slots, mask_open: &frame.mask_open, a_open: &frame.a_open, h_open: &frame.h_open };
     let ntt = NttTables::new(protocol::ntt_log_at(sh));
     let mut f = start;
     let mut ph = super::super::timing::Phases::start();
@@ -127,7 +127,7 @@ fn lean_l9_export_the_w16r2_rung_block() {
     let ntt = NttTables::new(protocol::ntt_log_at(&sh));
     let end = {
         let mut f = header(&sh, &lay);
-        let view = CoreView { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
+        let view = CoreView { b6b_open: None, a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
         let mut ph = super::super::timing::Phases::start();
         protocol::verify_core(&sh, &lay, &blk, view, &ntt, &mut f, &mut ph).unwrap();
         f

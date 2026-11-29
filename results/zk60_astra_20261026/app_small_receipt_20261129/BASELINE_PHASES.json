@@ -1,0 +1,1286 @@
+[
+  {
+    "profile": "r2",
+    "proof_bytes": 669561472,
+    "reported_floor": 97,
+    "prove_seconds": 11.308,
+    "native_total_seconds": 46.762,
+    "verify_seconds": 6.553,
+    "settings": {
+      "HL_A26_KEPT": "1",
+      "HL_A26_VERIFY_ONCE": "0",
+      "HL_A28_SEAL_AHEAD": "0",
+      "HL_A28_STAGGER_MS": "300",
+      "HL_A30_B3PAR": "1",
+      "HL_CLASSIFY_HOST_FAST": "1",
+      "HL_GPU": "1",
+      "HL_GPU_REQUIRED": "0",
+      "HL_HOST_FAST": "1",
+      "HL_METAL_FUSED_RS": "1",
+      "HL_METAL_QUEUES": "thread",
+      "HL_METAL_SC_CHAIN_FAST": "1",
+      "HL_METAL_SPARSE_FOLD": "1",
+      "HL_METAL_SPIN_US": "200",
+      "HL_PB_ORACLE": "0",
+      "HL_PB_TIMING": "1",
+      "RAYON_NUM_THREADS": "8"
+    },
+    "prover_binary_sha256": "1c5da9f5543076203b05fbebf429df3e85d263aa9ebe0177ed9d89954fb576c7",
+    "verifier_binary_sha256": "a0be8678860a416440334448b49e1f3d14aa80988f94d6d20e0604b0b84bed41",
+    "guard_records": {
+      "build": {
+        "run_id": "5f3c18118662",
+        "ts_end": "2026-11-29T18:55:40Z",
+        "child_wall_seconds": 68.81191873550415,
+        "peak_rss_gib": 1.95,
+        "peak_vram_mib": null
+      },
+      "prove": {
+        "run_id": "b07a06bdde8f",
+        "ts_end": "2026-11-29T18:57:21Z",
+        "child_wall_seconds": 47.27533173561096,
+        "peak_rss_gib": 4.01,
+        "peak_vram_mib": 4872
+      },
+      "verify": {
+        "run_id": "ba7ec5553a7c",
+        "ts_end": "2026-11-29T18:58:00Z",
+        "child_wall_seconds": 38.675267934799194,
+        "peak_rss_gib": 2.48,
+        "peak_vram_mib": null
+      }
+    },
+    "phases": {
+      "other_block": {
+        "seconds": 4.05386166,
+        "intervals": 312,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "boundary_commit": {
+        "seconds": 0.12635037699999999,
+        "intervals": 27,
+        "metal_commits": 27,
+        "metal_fused_rs": 27,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "source_A_commit": {
+        "seconds": 0.559645249,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "mask_commit": {
+        "seconds": 0.046441165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "source_H_commit": {
+        "seconds": 0.554535494,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot_arguments": {
+        "seconds": 3.372895493,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 313,
+        "metal_batched_rounds": 3609,
+        "metal_round_ns": 1811542410
+      },
+      "mask_open": {
+        "seconds": 0.025340542,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "legacy_A_open": {
+        "seconds": 0.444883165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "legacy_H_open": {
+        "seconds": 0.20259074800000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "boundary_open": {
+        "seconds": 0.055478916,
+        "intervals": 27,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 27,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block_framing": {
+        "seconds": 0.000251917,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block_time_outside_marks": {
+        "seconds": 0.04342189800000007
+      },
+      "input_endpoint": {
+        "seconds": 0.040779167,
+        "intervals": 1,
+        "metal_commits": 2,
+        "metal_fused_rs": 2,
+        "metal_sparse_folds": 3,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "output_endpoint": {
+        "seconds": 0.055534875000000004,
+        "intervals": 1,
+        "metal_commits": 2,
+        "metal_fused_rs": 2,
+        "metal_sparse_folds": 2,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "run_outside_stages": {
+        "seconds": 1.7259893339999994
+      }
+    },
+    "stage_counters": {
+      "seconds": 9.582010666,
+      "intervals": 28,
+      "metal_commits": 83,
+      "metal_fused_rs": 83,
+      "metal_sparse_folds": 84,
+      "metal_batches": 313,
+      "metal_batched_rounds": 3609,
+      "metal_round_ns": 1811542410
+    },
+    "native_phase_details": {
+      "block/A: allocate + witness planes -> committed rows": {
+        "seconds": 0.098721666,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 0.559645249,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: exp/act indices + their two histograms": {
+        "seconds": 0.041991205,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: lookup values + the byte histogram": {
+        "seconds": 0.140890875,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: mask + proximity rows (fresh randomness)": {
+        "seconds": 0.186941875,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: LogUp helper inverses (six lookup domains)": {
+        "seconds": 0.23639875300000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 0.554535494,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: exp + activation helper inverses": {
+        "seconds": 0.022350206,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: mask rows + the zero-sum rows": {
+        "seconds": 0.094038334,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: release the four witness buffers (S2 drops)": {
+        "seconds": 0.034347916,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: the three table helpers": {
+        "seconds": 0.011208708,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/M: mask commit (zk::mask_commit, ONE call)": {
+        "seconds": 0.046441165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame+sink: enqueue async segment": {
+        "seconds": 0.000251917,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open A (schedule audit + pcs::open_zk)": {
+        "seconds": 0.444883165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open H (schedule audit + pcs::open_zk)": {
+        "seconds": 0.20259074800000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open M (zk::mask_open, ONE call)": {
+        "seconds": 0.025340542,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 2.029946081,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_(k-1) opening": {
+        "seconds": 0.052854541,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_k commitment": {
+        "seconds": 0.115958419,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: drop block": {
+        "seconds": 4.249e-06,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: witness (CliSource)": {
+        "seconds": 1.157021792,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.114180665,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 289,
+        "metal_round_ns": 54946289
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.087746208,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 285,
+        "metal_round_ns": 53210961
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.00820717,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.625034206,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 395,
+        "metal_round_ns": 411184957
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.309130332,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 367,
+        "metal_round_ns": 152099752
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.179831376,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 309,
+        "metal_round_ns": 85402665
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.312991459,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 368,
+        "metal_round_ns": 207616126
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.093696212,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 281,
+        "metal_round_ns": 54736374
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.093253626,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 209,
+        "metal_round_ns": 43234210
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.025426459,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.07113125000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.025555459,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.022215082,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.021052083,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.059030292,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.077836957,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.053089958,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.046865082,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 0.67207154,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 421,
+        "metal_round_ns": 553033496
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.073370456,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 222,
+        "metal_round_ns": 40928039
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.071934206,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 217,
+        "metal_round_ns": 40641249
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.28163625,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 241,
+        "metal_round_ns": 113295501
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.047609165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 1,
+        "metal_batched_rounds": 5,
+        "metal_round_ns": 1212791
+      }
+    }
+  },
+  {
+    "profile": "b1",
+    "proof_bytes": 659442304,
+    "reported_floor": 97,
+    "prove_seconds": 12.423,
+    "native_total_seconds": 46.641,
+    "verify_seconds": 6.08,
+    "settings": {
+      "HL_A26_KEPT": "1",
+      "HL_A26_VERIFY_ONCE": "0",
+      "HL_A28_SEAL_AHEAD": "0",
+      "HL_A28_STAGGER_MS": "300",
+      "HL_A30_B3PAR": "1",
+      "HL_CLASSIFY_HOST_FAST": "1",
+      "HL_GPU": "1",
+      "HL_GPU_REQUIRED": "0",
+      "HL_HOST_FAST": "1",
+      "HL_METAL_FUSED_RS": "1",
+      "HL_METAL_QUEUES": "thread",
+      "HL_METAL_SC_CHAIN_FAST": "1",
+      "HL_METAL_SPARSE_FOLD": "1",
+      "HL_METAL_SPIN_US": "200",
+      "HL_PB_ORACLE": "0",
+      "HL_PB_TIMING": "1",
+      "RAYON_NUM_THREADS": "8"
+    },
+    "prover_binary_sha256": "1458f4568de187dfd905c2657516e41c5f69b0b5896ff32aabeaafef8287d6fe",
+    "verifier_binary_sha256": "c94e651aded95b4e9449c8356f0b844e061e7546d461d45811fdbc9a6d3279ea",
+    "guard_records": {
+      "build": {
+        "run_id": "cb806436517e",
+        "ts_end": "2026-11-29T18:54:29Z",
+        "child_wall_seconds": 69.25452303886414,
+        "peak_rss_gib": 1.98,
+        "peak_vram_mib": null
+      },
+      "prove": {
+        "run_id": "7577a20d6e85",
+        "ts_end": "2026-11-29T18:58:48Z",
+        "child_wall_seconds": 47.69925594329834,
+        "peak_rss_gib": 4.02,
+        "peak_vram_mib": 4799
+      },
+      "verify": {
+        "run_id": "204b9bb9f1be",
+        "ts_end": "2026-11-29T18:59:26Z",
+        "child_wall_seconds": 38.15018105506897,
+        "peak_rss_gib": 2.43,
+        "peak_vram_mib": null
+      }
+    },
+    "phases": {
+      "other_block": {
+        "seconds": 4.399402244,
+        "intervals": 312,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "boundary_commit": {
+        "seconds": 0.154987414,
+        "intervals": 27,
+        "metal_commits": 27,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "source_A_commit": {
+        "seconds": 0.592345335,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "mask_commit": {
+        "seconds": 0.051588169,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "source_H_commit": {
+        "seconds": 0.577901461,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot_arguments": {
+        "seconds": 3.603273568,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 312,
+        "metal_batched_rounds": 3632,
+        "metal_round_ns": 1797593724
+      },
+      "mask_open": {
+        "seconds": 0.026861045,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "legacy_A_open": {
+        "seconds": 0.464223793,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "legacy_H_open": {
+        "seconds": 0.209579375,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "boundary_open": {
+        "seconds": 0.036033872,
+        "intervals": 27,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 27,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block_framing": {
+        "seconds": 0.000279248,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block_time_outside_marks": {
+        "seconds": 0.04939868299999972
+      },
+      "input_endpoint": {
+        "seconds": 0.052919293,
+        "intervals": 1,
+        "metal_commits": 2,
+        "metal_fused_rs": 2,
+        "metal_sparse_folds": 3,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "output_endpoint": {
+        "seconds": 0.04426525,
+        "intervals": 1,
+        "metal_commits": 2,
+        "metal_fused_rs": 2,
+        "metal_sparse_folds": 2,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "run_outside_stages": {
+        "seconds": 2.1599412499999993
+      }
+    },
+    "stage_counters": {
+      "seconds": 10.26305875,
+      "intervals": 28,
+      "metal_commits": 83,
+      "metal_fused_rs": 56,
+      "metal_sparse_folds": 84,
+      "metal_batches": 312,
+      "metal_batched_rounds": 3632,
+      "metal_round_ns": 1797593724
+    },
+    "native_phase_details": {
+      "block/A: allocate + witness planes -> committed rows": {
+        "seconds": 0.108512793,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 0.592345335,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: exp/act indices + their two histograms": {
+        "seconds": 0.045599036,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: lookup values + the byte histogram": {
+        "seconds": 0.147041002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: mask + proximity rows (fresh randomness)": {
+        "seconds": 0.190427081,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: LogUp helper inverses (six lookup domains)": {
+        "seconds": 0.247537918,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 0.577901461,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 26,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: exp + activation helper inverses": {
+        "seconds": 0.024720918,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: mask rows + the zero-sum rows": {
+        "seconds": 0.097690207,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: release the four witness buffers (S2 drops)": {
+        "seconds": 0.036776209,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: the three table helpers": {
+        "seconds": 0.011760208,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/M: mask commit (zk::mask_commit, ONE call)": {
+        "seconds": 0.051588169,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame+sink: enqueue async segment": {
+        "seconds": 0.000279248,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open A (schedule audit + pcs::open_zk)": {
+        "seconds": 0.464223793,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open H (schedule audit + pcs::open_zk)": {
+        "seconds": 0.209579375,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open M (zk::mask_open, ONE call)": {
+        "seconds": 0.026861045,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 2.141588915,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_(k-1) opening": {
+        "seconds": 0.035136789,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_k commitment": {
+        "seconds": 0.137189623,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: drop block": {
+        "seconds": 6.374e-06,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: witness (CliSource)": {
+        "seconds": 1.347741583,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.133003624,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 289,
+        "metal_round_ns": 54927211
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.093455,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 287,
+        "metal_round_ns": 51684292
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.009521749999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.675866458,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 401,
+        "metal_round_ns": 404576042
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.329058415,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 366,
+        "metal_round_ns": 151470919
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.199297792,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 312,
+        "metal_round_ns": 84612041
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.340492581,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 371,
+        "metal_round_ns": 206466751
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.099138581,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 284,
+        "metal_round_ns": 53394291
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.101195373,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 209,
+        "metal_round_ns": 41957837
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.027082873,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.072857334,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.02636279,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.023678752,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.023406958,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.061473959,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.080865791,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.056217416,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.04991175,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 0.702483331,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 436,
+        "metal_round_ns": 555180918
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.075795168,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 218,
+        "metal_round_ns": 37587043
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.072135371,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 216,
+        "metal_round_ns": 35362252
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.327047916,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 243,
+        "metal_round_ns": 120374127
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.022924585,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      }
+    }
+  }
+]

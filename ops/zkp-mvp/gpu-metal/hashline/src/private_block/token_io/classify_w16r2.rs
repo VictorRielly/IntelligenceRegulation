@@ -34,6 +34,8 @@ use super::super::super::shape::{W16R2_SHIELD_T128_H24, R13_SHIELD_T128_H24};
 
 /// **the switch** that opts one command into the W16R2 development classifier profile
 pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
+pub(crate) const DEV_W16B6B_SWITCH: &str = "--dev-w16b6b-public-content-only";
+pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
 
 /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
 /// scope it had, byte for byte)
@@ -73,6 +75,9 @@ pub(crate) fn w16r2_dev_seed_of(seed: &Shape) -> Result<Shape, String> {
 
 /// the W16R2 development classifier run profile of a W16R2 twin block shape
 pub(crate) fn w16r2_dev_run_profile_of(sh: &Shape) -> Result<&'static str, String> {
+    if sh.profile == super::super::super::shape::W16B6B_SHIELD_T128_H24 {
+        return Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV);
+    }
     #[cfg(test)]
     if sh.profile == super::super::super::shape::W16R2_RUNG_H24 {
         return Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST);
@@ -88,6 +93,33 @@ pub(crate) fn w16r2_dev_run_profile_of(sh: &Shape) -> Result<&'static str, Strin
 /// servers' form): `ExportPublic::load_keeping_at` with the twin of the export's seed
 pub(crate) fn load_export_w16r2(path: &Path, keep: bool) -> Result<(ExportPublic, Vec<BlockPublic>), String> {
     ExportPublic::load_keeping_at(path, w16r2_dev_seed_of, w16r2_dev_run_profile_of, keep)
+}
+
+pub(crate) fn wants_w16b6b(f: &[(String, String)]) -> bool {
+    flag(f, DEV_W16B6B_SWITCH).is_some()
+}
+
+pub(crate) fn load_export_w16b6b(path: &Path) -> Result<ExportPublic, String> {
+    let pick = |seed: &Shape| {
+        if seed.profile != R13_SHIELD_T128_H24 {
+            return Err("B6b classifier only admits the pinned Shieldstral T128 export".into());
+        }
+        let compare = w16r2_dev_seed_of(seed)?;
+        let sh = Shape::accuracy_trained(super::super::super::shape::W16B6B_SHIELD_T128_H24,
+            &seed.norm_calibration(), seed.f_e, seed.accuracy_gate_shift)?;
+        sh.check_trained_class()?;
+        if (sh.tokens, sh.width, sh.hidden, sh.q_heads, sh.head_dim, sh.kv_heads, sh.log_cols)
+            != (compare.tokens, compare.width, compare.hidden, compare.q_heads, compare.head_dim, compare.kv_heads, compare.log_cols)
+            || sh.norm_calibration() != compare.norm_calibration()
+            || sh.accuracy_stack() != compare.accuracy_stack()
+            || sh.accuracy_registry() != compare.accuracy_registry()
+            || sh.q_pad() != compare.q_pad()
+        {
+            return Err("B6b profile changes the installed integer relation".into());
+        }
+        Ok(sh)
+    };
+    ExportPublic::load_keeping_at(path, pick, w16r2_dev_run_profile_of, false).map(|(p,_)| p)
 }
 
 /// whether a command's flags carry the switch

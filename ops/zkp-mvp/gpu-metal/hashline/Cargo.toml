@@ -13,6 +13,7 @@ name = "hashline"
 path = "src/bin/hashline.rs"
 
 [features]
+b6b-core-probe = []
 # Host-only, opt-in protected registration storage. No dependency enters zkp-core.
 stable-weight-storage = ["dep:chacha20poly1305", "dep:zeroize"]
 # [UPERF3-XX] The GPU port: CUDA via cudarc (driver API + NVRTC runtime
@@ -31,6 +32,8 @@ gpu-metal = ["dep:metal", "dep:objc"]
 
 [dependencies]
 zkp-core = { path = "../zkp-core" }
+zk60-b6b-opening-dev = { path = "../wide/native" }
+astra-column-multiproof = { path = "../multiproof", features = ["wide-rung"] }
 blake3 = "1.8"
 rayon = "1.11"
 sha2 = "0.10"

@@ -1830,14 +1830,14 @@ fn production_sources() -> Vec<(String, String)> {
     // `slot_ir`'s `#[path]` child `slot_ir_accuracy.rs` below.
     const PB: &str = "src/private_block.rs";
     let mut want: Vec<(String, String)> = [
-        "accuracy", "accuracy_act", "accuracy_aligned", "accuracy_fold", "accuracy_groups", "accuracy_layout", "accuracy_precision", "accuracy_public", "accuracy_tables", "argument", "boundary", "endpoint_g",
+        "accuracy", "accuracy_act", "accuracy_aligned", "accuracy_fold", "accuracy_groups", "accuracy_layout", "accuracy_precision", "accuracy_public", "accuracy_tables", "argument", "block_compact", "boundary", "endpoint_g",
         "hash_domain", "layout", "metal_slot", "mvp_driver", "pad", "protocol", "range16", "rope", "run", "run_sink", "shape", "slot_ir", "tied_tables", "timing", "token_io", "trained_block", "trained_statement", "wire", "witness",
     ]
     .iter()
     .map(|m| (PB.to_string(), format!("src/private_block/{m}.rs")))
     .collect();
     want.extend(
-        ["classify", "classify_cli", "classify_run", "classify_tied", "cli", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
+        ["classify", "classify_cli", "classify_run", "classify_tied", "cli", "compact_wire", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
             .iter()
             .map(|m| ("src/private_block/token_io.rs".to_string(), format!("src/private_block/token_io/{m}.rs"))),
     );
@@ -1849,6 +1849,7 @@ fn production_sources() -> Vec<(String, String)> {
             // `wire.rs` (test builds only until D60)
             ("src/private_block/run.rs", "src/private_block/run_fork.rs"),
             ("src/private_block/wire.rs", "src/private_block/run_fork_wire.rs"),
+            ("src/private_block/wire.rs", "src/private_block/wire/compact.rs"),
             ("src/private_block/slot_ir.rs", "src/private_block/slot_ir_accuracy.rs"),
             ("src/private_block/tied_tables.rs", "src/private_block/tied_tables/derive.rs"),
             ("src/private_block/token_io/classify_batch.rs", "src/private_block/token_io/classify_batch_plan.rs"),
@@ -1866,8 +1867,9 @@ fn production_sources() -> Vec<(String, String)> {
     want.sort();
     assert_eq!(graph.edges, want, "the production module graph of the path moved (REVIEW A5 finding 2, REVIEW_R18 R18-2): read each new module, then list its edge here");
     // M26: 47 + range16, slot_ir, metal_slot and slot_ir_accuracy; D60: +
-    // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2
-    assert_eq!(graph.files.len(), 55, "the path's production files are no longer the 55 this census was written against");
+    // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2;
+    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
+    assert_eq!(graph.files.len(), 58, "the path's production files are no longer the 58 this census was written against");
     graph.files.into_iter().map(|(f, _)| {
         let t = source(&f);
         (f, t)

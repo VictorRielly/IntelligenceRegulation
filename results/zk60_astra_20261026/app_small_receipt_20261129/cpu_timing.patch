@@ -1,0 +1,152 @@
+--- a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs
+@@ -382,6 +382,7 @@
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+         }
++        let phase_total = std::time::Instant::now();
+         let size = shape.domain();
+         let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+         let len = rows * size;
+@@ -391,7 +392,10 @@
+             .map_err(|_| Error::Allocation)?;
+         encoded.resize(len, Fp::ZERO);
+         let coset = coset_powers(Fp::new(GENERATOR), size);
++        let phase_rows = std::time::Instant::now();
++        let mut mask_ms = 0.0;
+         for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
++            let one_row = std::time::Instant::now();
+             encode(
+                 codeword,
+                 shape,
+@@ -400,7 +404,11 @@
+                 |i| message(row, i),
+                 |i| pads(row, i),
+             )?;
+-        }
++            let mask = match shape.role { Role::H => row >= shape.rows, Role::W2 | Role::W3 => row >= 2*shape.rows, _ => false };
++            if mask { mask_ms += one_row.elapsed().as_secs_f64()*1000.0; }
++        }
++        let encode_ms = phase_rows.elapsed().as_secs_f64()*1000.0;
++        let phase_merkle = std::time::Instant::now();
+         let tag = shape.role.tag();
+         let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+         let mut salts = Vec::new();
+@@ -413,6 +421,7 @@
+             salts.push(salt);
+         }
+         let tree = MerkleTree::build_keyed(leaves, tag.node_key());
++        eprintln!("TREE {:?} {:.3} {:.3} {:.3} {:.3}", shape.role, phase_total.elapsed().as_secs_f64()*1000.0, encode_ms, mask_ms, phase_merkle.elapsed().as_secs_f64()*1000.0);
+         Ok(Self {
+             shape,
+             encoded,
+@@ -700,6 +709,7 @@
+             a_pads: &a.pads,
+             h_pads: &h.pads,
+         };
++        let fold_time = std::time::Instant::now();
+         let (fold, _, folded_source) = prove(
+             batch,
+             self.source,
+@@ -708,11 +718,13 @@
+             &h.mask[..self.mask_words],
+             &mut tr,
+         )?;
++        eprintln!("PHASE first_fold {:.3}", fold_time.elapsed().as_secs_f64() * 1000.0);
+         let witness = self
+             .switch
+             .pack(folded_source, &h.mask, || coins.extension())?;
+         let switched = commit_switch(self.w2, witness, ntt, coins)?;
+         let w2_root = switched.oracle.root();
++        let read_time = std::time::Instant::now();
+         let old_columns = self
+             .source_positions(&mut tr, &w2_root)
+             .into_iter()
+@@ -722,6 +734,7 @@
+                 h: h.oracle.open(at),
+             })
+             .collect();
++        eprintln!("PHASE first_column_reads {:.3}", read_time.elapsed().as_secs_f64() * 1000.0);
+         Ok((
+             Rung {
+                 w2_root,
+--- a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs
+@@ -85,6 +85,7 @@
+         if before.mask.len() != m + self.source.pads {
+             return Err(Error::Geometry);
+         }
++        let fold_time = std::time::Instant::now();
+         let mask = Mask::new(k, &before.mask[..m])?;
+         let mut tr = batch.transcript();
+         let (epsilon, mut target) =
+@@ -128,8 +129,10 @@
+             &before.mask,
+             || coins.extension(),
+         )?;
++        eprintln!("PHASE {:?}_fold_and_pack {:.3}", self.source.role, fold_time.elapsed().as_secs_f64()*1000.0);
+         let next = commit_switch(self.next, witness, ntt, coins)?;
+         let next_root = next.oracle.root();
++        let reads = std::time::Instant::now();
+         let columns = self
+             .positions(&mut tr, &next_root)
+             .into_iter()
+@@ -138,6 +141,7 @@
+                 column: before.oracle.open(at),
+             })
+             .collect();
++        eprintln!("PHASE {:?}_column_reads {:.3}", self.source.role, reads.elapsed().as_secs_f64()*1000.0);
+         Ok((
+             LaterRung {
+                 next_root,
+@@ -379,6 +383,7 @@
+     };
+     let message_response = response(message, &dm);
+     let pad_response = response(pads, &dp);
++    let reads = std::time::Instant::now();
+     let columns = base_positions(&mut tr, shape, &message_response, &pad_response)?
+         .into_iter()
+         .map(|at| BaseColumn {
+@@ -387,6 +392,7 @@
+             mask: masking.open(at),
+         })
+         .collect();
++        eprintln!("PHASE base_column_reads {:.3}", reads.elapsed().as_secs_f64() * 1000.0);
+     Ok((
+         BaseProof {
+             mask_root,
+@@ -569,20 +575,34 @@
+         coins: &mut Coins,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
++        let phase_first = std::time::Instant::now();
+         let (first, w2) = self.first.prove_first(batch, parent, a, h, ntt, coins)?;
++        eprintln!("PHASE first {:.3}", phase_first.elapsed().as_secs_f64() * 1000.0);
++        let phase_w2_batch = std::time::Instant::now();
+         let b2 = self
+             .first
+             .replay_first(batch, parent, a.root(), h.root(), &first)?
+             .batch_next(ntt)?;
++        eprintln!("PHASE w2_batch {:.3}", phase_w2_batch.elapsed().as_secs_f64() * 1000.0);
++        let phase_second = std::time::Instant::now();
+         let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
++        eprintln!("PHASE second {:.3}", phase_second.elapsed().as_secs_f64() * 1000.0);
+         drop(w2);
++        let phase_w3_batch = std::time::Instant::now();
+         let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
++        eprintln!("PHASE w3_batch {:.3}", phase_w3_batch.elapsed().as_secs_f64() * 1000.0);
+         drop(b2);
++        let phase_third = std::time::Instant::now();
+         let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
++        eprintln!("PHASE third {:.3}", phase_third.elapsed().as_secs_f64() * 1000.0);
+         drop(w3);
++        let phase_w4_batch = std::time::Instant::now();
+         let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++        eprintln!("PHASE w4_batch {:.3}", phase_w4_batch.elapsed().as_secs_f64() * 1000.0);
+         drop(b3);
++        let phase_base = std::time::Instant::now();
+         let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        eprintln!("PHASE base {:.3}", phase_base.elapsed().as_secs_f64() * 1000.0);
+         Ok((
+             TowerProof {
+                 first,

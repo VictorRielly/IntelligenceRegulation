@@ -379,7 +379,7 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         assert!(!u.label.is_empty() && !u.site.is_empty() && !u.data.is_empty(), "the table entry for `{}` is incomplete", u.label);
     }
     let table: Vec<String> = entries.iter().map(|u| u.label.to_string()).collect();
-    let lane: [(&str, &str); 55] = [
+    let lane: [(&str, &str); 58] = [
         ("argument_accuracy.rs", include_str!("argument_accuracy.rs")),
         ("accuracy_act.rs", include_str!("accuracy_act.rs")),
         ("accuracy_fold.rs", include_str!("accuracy_fold.rs")),
@@ -462,6 +462,10 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         // the frames' file absorbs nothing
         ("run_fork.rs", include_str!("run_fork.rs")),
         ("run_fork_wire.rs", include_str!("run_fork_wire.rs")),
+        // W16B6B additive compact block core and canonical wire framing
+        ("block_compact.rs", include_str!("block_compact.rs")),
+        ("token_io/compact_wire.rs", include_str!("token_io/compact_wire.rs")),
+        ("wire/compact.rs", include_str!("wire/compact.rs")),
     ];
     // TOKEN ROUND 18 (REVIEW A5 finding 2) and ROUND 19 (REVIEW_R18 R18-2),
     // FAIL-CLOSED over every module line: every production FILE module a
@@ -497,14 +501,18 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // derive, argument / witness / trained_block / slot_ir -> their accuracy
     // children, classify_cli -> classify_batch -> classify_batch_plan; D60:
     // run -> run_fork and wire -> run_fork_wire
-    // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2
-    assert_eq!(followed, 53, "the scanned files' production modules moved");
+    // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2;
+    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
+    assert_eq!(followed, 56, "the scanned files' production modules moved");
     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
     // the run capture's rebuild of that header; the shared table, and so every
     // other profile's length set, does not carry them (s25's classifier
     // census lists them with their lengths). Anywhere else they fail here.
     let classify_header: [&str; 2] = ["classify-verdict", "classify-chunk"];
+    // W16B6B compact source metadata labels absorbed only in `block_compact.rs`
+    // for the tagged W16B6B profile (never on frozen legacy profiles).
+    let b6b_source_labels: [&str; 3] = ["b6b-source-data-rows", "b6b-source-code-log", "b6b-source-pads"];
     // D55 REVIEW F5 (2026-11-01): the run capture's recorder rebuilds a D55
     // fork run's transcript INDEPENDENTLY (commit, fork start, join), so it
     // absorbs the fork run's own labels — in `run_capture.rs` alone, and only
@@ -516,9 +524,10 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         for l in absorb_labels(name, src) {
             seen += 1;
             let classify_ok = (name == "token_io/classify.rs" || name == "run_capture.rs") && classify_header.contains(&l.as_str());
+            let b6b_ok = name == "block_compact.rs" && b6b_source_labels.contains(&l.as_str());
             // (D60: and the fork run's own file, production since D60)
             let d55_replay_ok = (name == "run_capture.rs" || name == "run_fork.rs") && d55_labels.contains(&l.as_str());
-            assert!(table.contains(&l) || classify_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
+            assert!(table.contains(&l) || classify_ok || b6b_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
         }
     }
     assert!(seen >= 40, "the lane source scan found only {seen} labelled absorbs; it has stopped working");
@@ -631,7 +640,7 @@ fn verify_core_on(blk: &BlockPublic, expected: &ExpectedIo, r: &Receipt) -> Resu
     let mut tr = super::super::protocol::transcript(blk, expected, &lay);
     let mut ph = super::super::timing::Phases::start();
     let view = super::super::protocol::CoreView {
-        a_root: r.a_root,
+        b6b_open: None, a_root: r.a_root,
         h_root: r.h_root,
         mask_root: r.mask_root,
         slots: &r.slots,

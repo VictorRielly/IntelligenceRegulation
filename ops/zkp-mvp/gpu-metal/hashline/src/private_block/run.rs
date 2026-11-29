@@ -186,6 +186,7 @@ pub(crate) const RUN_PROFILE_CLASSIFY_R13_RUNG_H24_TEST: &str = "hashline-zk-mr1
 /// transcript constructor is 85 bytes (s25's W-2 census measures it).
 pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2";
 /// [A25] each W16R2 development classifier run profile and the ONE block profile it names (CS-7)
+pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1";
 pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
 /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
 /// rung (`W16R2_RUNG_H24`, T32, width 384), the counterpart of
@@ -195,6 +196,9 @@ pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROF
 pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST: &str = "hashline-zk-mr1/private-classify-run-rung-lh-t32-w16r2-dev-test/2";
 /// [A25] the block profile a W16R2 development classifier run profile names (`None`: not one)
 pub(crate) fn w16r2_dev_classify_block(run: &str) -> Option<&'static str> {
+    if run == RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {
+        return Some(super::shape::W16B6B_SHIELD_T128_H24);
+    }
     #[cfg(test)]
     if run == RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST {
         return Some(super::shape::W16R2_RUNG_H24);
@@ -1366,7 +1370,7 @@ pub(crate) fn prove_run_with(st: &RunStatement, blocks: &mut dyn BlockSource, sr
         };
         ph.report("prove", st.rs.profile);
         let end_tag = position_tag(&tr);
-        let seg = Segment {
+        let seg = Segment { b6b_open: None,
             b_root: cur.as_ref().map(|(_, p)| p.root()),
             a_root: core.a_root,
             h_root: core.h_root,
@@ -1472,6 +1476,7 @@ impl<'a> RunVerifier<'a> {
             _ => return Err(format!("private run: segment {k}'s boundary root is not what the run schedule declares")),
         };
         let view = CoreView {
+            b6b_open: None,
             a_root: seg.a_root,
             h_root: seg.h_root,
             mask_root: seg.mask_root,

@@ -1,0 +1,514 @@
+--- a/src/private_block/run.rs
++++ b/src/private_block/run.rs
+@@ -1370,7 +1370,7 @@
+         };
+         ph.report("prove", st.rs.profile);
+         let end_tag = position_tag(&tr);
+-        let seg = Segment {
++        let seg = Segment { b6b_open: None,
+             b_root: cur.as_ref().map(|(_, p)| p.root()),
+             a_root: core.a_root,
+             h_root: core.h_root,
+--- a/src/private_block/token_io/classify.rs
++++ b/src/private_block/token_io/classify.rs
+@@ -1984,13 +1984,27 @@
+         Ok(self.transcript()?.state())
+     }
+ 
++    pub(crate) fn fixed_segment_lengths(&self) -> bool {
++        !wire::compact::selected(self.sh())
++    }
++
++    pub(crate) fn check_written_lengths(&self, actual: &[usize]) -> Result<(), String> {
++        let expected = self.segment_lens()?;
++        let fixed = self.fixed_segment_lengths();
++        if actual.len() != expected.len() || actual.iter().zip(expected).any(|(&n, bound)|
++            n == 0 || n > bound || (fixed && n != bound)) {
++            return Err("classifier run: written segment lengths differ from expected geometry".into());
++        }
++        Ok(())
++    }
++
+     pub(crate) fn segment_lens(&self) -> Result<Vec<usize>, String> {
+         let sh = self.sh();
+-        let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).len()];
++        let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).classify_limit(sh)];
+         for k in 0..self.l() {
+             v.push(wire::segment_len(&self.block_layout(k)?, self.block_geom(k)?));
+         }
+-        v.push(self.out_geom(&super::stage_out_c::layout(sh, &self.cp))?.len());
++        v.push(self.out_geom(&super::stage_out_c::layout(sh, &self.cp))?.classify_limit(sh));
+         Ok(v)
+     }
+ }
+--- a/src/private_block/token_io/classify_cli.rs
++++ b/src/private_block/token_io/classify_cli.rs
+@@ -980,9 +980,7 @@
+     if src.parity != p.layers.len() {
+         return Err(format!("classifier run: parity was checked at {} of {} layers", src.parity, p.layers.len()));
+     }
+-    if disk.lengths() != st.segment_lens()?.as_slice() {
+-        return Err("classifier run: the written segments are not the counted lengths".into());
+-    }
++    st.check_written_lengths(disk.lengths())?;
+     write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+     write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
+     std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
+@@ -1126,9 +1124,7 @@
+     if src.parity != p.layers.len() {
+         return Err(format!("classifier run: parity was checked at {} of {} layers", src.parity, p.layers.len()));
+     }
+-    if disk.lengths() != st.segment_lens()?.as_slice() {
+-        return Err("classifier run: the written segments are not the counted lengths".into());
+-    }
++    st.check_written_lengths(disk.lengths())?;
+     // Release the lane's GPU run gate once the run and segment length check complete so the
+     // final `input.dec` / `statement.json` / rename fsyncs don't block the next queued run
+     // (`Claimed` continues to guard this request's directories).
+@@ -1275,7 +1271,7 @@
+     let paths = run_sink::segment_paths(art, lens.len())?;
+     let mut segs = Vec::with_capacity(lens.len());
+     for (path, n) in paths.iter().zip(lens.iter()) {
+-        segs.push(read_regular_file_bounded(path, *n as u64, true)?);
++        segs.push(read_regular_file_bounded(path, *n as u64, st.fixed_segment_lengths())?);
+     }
+     cli_phase("verify", "statement door (re-render, byte compare) + segment reads", tp);
+     Ok((st, segs, writer == Writer::Verifier))
+--- a/src/private_block/token_io/classify_run.rs
++++ b/src/private_block/token_io/classify_run.rs
+@@ -520,7 +520,7 @@
+     let b0 = st.boundary_spec(0)?;
+     let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, &ntt, &mut rng, &mut tr, &tag)?;
+     let end = position_tag(&tr);
+-    let bytes = st.in_geom(&in_lay).encode(&inp.seg, &binding, &start, &end)?;
++    let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
+     stats.segment_bytes.push(bytes.len());
+     sink(0, bytes)?;
+     stats.prove_s.push(t0.elapsed().as_secs_f64());
+@@ -570,7 +570,7 @@
+         ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
+         pending = oc;
+         let end = position_tag(&tr);
+-        let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
++        let seg = Segment { b6b_open: core.b6b_open, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+         let bytes = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?;
+         drop(seg);
+         let nbytes = bytes.len() as u64;
+@@ -591,7 +591,7 @@
+     let (bspec, bowner) = prev;
+     let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, &ntt, &mut rng, &mut tr, &tag)?;
+     let end = position_tag(&tr);
+-    let bytes = st.out_geom(&out_lay)?.encode(&outp.seg, &binding, &start, &end)?;
++    let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
+     stats.segment_bytes.push(bytes.len());
+     sink(l + 1, bytes)?;
+     stats.prove_s.push(t0.elapsed().as_secs_f64());
+@@ -742,7 +742,7 @@
+             let b0 = st.boundary_spec(0)?;
+             let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, ntt, rng, tr, tag)?;
+             let end = position_tag(tr);
+-            let bytes = st.in_geom(&in_lay).encode(&inp.seg, &binding, &start, &end)?;
++            let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
+             dispatcher.send_raw(0, bytes, &mut stats, &mut *sink)?;
+             stats.prove_s.push(t0.elapsed().as_secs_f64());
+             let in_dec = inp.decommitment;
+@@ -783,7 +783,7 @@
+                 ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
+                 pending = oc;
+                 let end = position_tag(tr);
+-                let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
++                let seg = Segment { b6b_open: core.b6b_open, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+                 let geom = st.block_geom(k)?;
+                 dispatcher.send_block(k + 1, seg, lay, geom, binding, start, end, &mut ph, &mut stats, &mut *sink)?;
+                 #[cfg(test)]
+@@ -811,7 +811,7 @@
+             let (bspec, bowner) = prev;
+             let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, ntt, rng, tr, tag)?;
+             let end = position_tag(tr);
+-            let bytes = st.out_geom(&out_lay)?.encode(&outp.seg, &binding, &start, &end)?;
++            let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
+             dispatcher.send_raw(l + 1, bytes, &mut stats, &mut *sink)?;
+             stats.prove_s.push(t0.elapsed().as_secs_f64());
+             Ok((stats, in_dec))
+@@ -925,7 +925,7 @@
+     let t_stage = Instant::now();
+     let in_lay = super::stage_in_c::layout(sh, cp);
+     let start = position_tag(&tr);
+-    let (seg, end) = st.in_geom(&in_lay).decode(&segments[0], &binding, &start)?;
++    let (seg, end) = st.in_geom(&in_lay).decode_classifier(sh, &segments[0], &binding, &start, &st.in_root())?;
+     let b0 = st.boundary_spec(0)?;
+     // ROUND 12 (gate round 16 capture request 2.2): the run capture opens
+     // stage IN-C where the token run opens stage IN (decoded, before the
+@@ -955,7 +955,7 @@
+         ph.mark(timing::Half::Run, "run: block load + statement check", 1, "block");
+         let lay = st.block_layout(k)?;
+         let start = position_tag(&tr);
+-        let (seg, end) = wire::decode_segment(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start)?;
++        let (seg, end) = wire::decode_segment_with_root(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start, Some(&prev.1))?;
+         super::super::hash_domain::segment_paths_are_the_tree_depth(&seg, sh)?;
+         ph.mark(timing::Half::Frame, "frame: decode segment + path depths", segments[k + 1].len() as u64, "bytes");
+         #[cfg(test)]
+@@ -965,7 +965,7 @@
+         let spec = st.boundary_spec(k + 1)?;
+         let root = seg.b_root.ok_or_else(|| format!("classifier run: block segment {k} carries no boundary root"))?;
+         protocol::absorb_root(&mut tr, b"B", &root, spec.commitment_rows(), spec.log_n());
+-        let view = CoreView { b6b_open: None, a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
++        let view = CoreView { b6b_open: seg.b6b_open.as_deref(), a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
+         let ssh = st.stage_shape(k)?;
+         let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, &blk, view, &ntt, &mut tr, &mut ph).map_err(|e| format!("block {k}: {e}"))?;
+         drop(blk);
+@@ -1018,7 +1018,7 @@
+     let out_lay = super::stage_out_c::layout(sh, cp);
+     let t_stage = Instant::now();
+     let start = position_tag(&tr);
+-    let (seg, end) = st.out_geom(&out_lay)?.decode(&segments[l + 1], &binding, &start)?;
++    let (seg, end) = st.out_geom(&out_lay)?.decode_classifier(sh, &segments[l + 1], &binding, &start, &prev.1)?;
+     let (bspec, broot) = prev;
+     #[cfg(test)]
+     super::super::run_capture::stage_begin_stage(l + 1, "OUT-C", &segments[l + 1], start, seg.b_root, seg.a_root, seg.h_root, seg.mask_root, super::stage_out_c::capture_planes(&out_lay), &tr);
+--- /dev/null
++++ b/src/private_block/token_io/compact_wire.rs
+@@ -0,0 +1,46 @@
++//! Keep the native endpoint verifier and its transcript, with compact
++//! authenticated paths selected by the classifier's expected block profile.
++
++use super::*;
++use super::super::wire::compact;
++use astra_column_multiproof::retained::{EndpointFrame, Opening};
++
++impl StageSegGeom<'_> {
++    fn compact_endpoint(&self) -> Result<EndpointFrame, String> {
++        let [(edge, groups, rows)] = self.closes.as_slice() else {
++            return Err("compact classifier endpoint requires one closing".into());
++        };
++        let bd = Dim::of(&self.lay.params);
++        let hiding = |d: &Dim, groups: usize, rows: usize| -> Opening {
++            compact::opening((groups + 1) * d.vec * 16, d.checks, rows, d.path)
++        };
++        let openings = [
++            compact::opening(2 * MASK_VEC * 16, self.mask_checks(), self.lay.m_rows(), MASK_PATH),
++            hiding(&bd, self.a_groups, self.lay.a_rows),
++            hiding(&bd, self.h_groups, self.lay.h_rows),
++            hiding(edge, *groups, *rows),
++        ];
++        let prefix_bytes = self.len() - SEG_TRAILER - openings.iter()
++            .map(|o| o.native_len()).collect::<Result<Vec<_>, _>>()?.into_iter().sum::<usize>();
++        Ok(EndpointFrame { prefix_bytes, commits_boundary: self.has_b_root, openings })
++    }
++
++    pub(crate) fn classify_limit(&self, sh: &Shape) -> usize {
++        self.len() + if compact::selected(sh) { 8 + 4 * 4 } else { 0 }
++    }
++
++    pub(crate) fn encode_classifier(&self, sh: &Shape, segment: &StageSegment,
++              binding: &Digest, start: &Digest, end: &Digest) -> Result<Vec<u8>, String> {
++        let native = self.encode(segment, binding, start, end)?;
++        if !compact::selected(sh) { return Ok(native); }
++        Ok(self.compact_endpoint()?.encode(&native, &sh.hash_tag())?)
++    }
++
++    pub(crate) fn decode_classifier(&self, sh: &Shape, bytes: &[u8], binding: &Digest,
++              start: &Digest, incoming: &Digest) -> Result<(StageSegment, Digest), String> {
++        if !compact::selected(sh) { return self.decode(bytes, binding, start); }
++        if bytes.len() > self.classify_limit(sh) { return Err("compact endpoint exceeds limit".into()); }
++        let raw = self.compact_endpoint()?.decode(bytes, incoming, &sh.hash_tag())?;
++        self.decode(&raw, binding, start)
++    }
++}
+--- a/src/private_block/token_io/run.rs
++++ b/src/private_block/token_io/run.rs
+@@ -956,7 +956,7 @@
+         let in_open = powner.into_opening(&pspec, &claims, &mut tr)?;
+         pending = oc;
+         let end = position_tag(&tr);
+-        let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
++        let seg = Segment { b6b_open: None, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+         let bytes = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?;
+         drop(seg);
+         stats.segment_bytes.push(bytes.len());
+--- a/src/private_block/token_io.rs
++++ b/src/private_block/token_io.rs
+@@ -1676,3 +1676,5 @@
+     }
+     Ok(dec.data[..spec.len()].to_vec())
+ }
++
++mod compact_wire;
+--- a/src/private_block/w16r2_tests.rs
++++ b/src/private_block/w16r2_tests.rs
+@@ -4638,7 +4638,7 @@
+                 sc_counts[k + 1] = crate::gpu::metal_sc_chain_fast_batches_for_test() - sc_b;
+                 pending = oc;
+                 let end = pos_tag(&tr);
+-                let seg = wire::Segment {
++                let seg = wire::Segment { b6b_open: None,
+                     b_root: Some(cur.root()),
+                     a_root: core.a_root,
+                     h_root: core.h_root,
+@@ -5150,7 +5150,7 @@
+                 let in_open = powner.into_opening(&pspec, &claims, &mut tr).expect("classify boundary into_opening");
+                 pending = oc;
+                 let end = pos_tag(&tr);
+-                let seg = wire::Segment {
++                let seg = wire::Segment { b6b_open: None,
+                     b_root: Some(cur.root()),
+                     a_root: core.a_root,
+                     h_root: core.h_root,
+@@ -6918,7 +6918,7 @@
+                 let in_open = powner.into_opening(&pspec, &claims, &mut tr).expect("classify boundary into_opening");
+                 pending = oc;
+                 let end = pos_tag(&tr);
+-                let seg = wire::Segment {
++                let seg = wire::Segment { b6b_open: None,
+                     b_root: Some(cur.root()),
+                     a_root: core.a_root,
+                     h_root: core.h_root,
+--- /dev/null
++++ b/src/private_block/wire/compact.rs
+@@ -0,0 +1,87 @@
++use super::*;
++use astra_column_multiproof::{retained::Opening, Columns};
++use zkp_core::hashtag::HashTag;
++
++pub(super) const MAGIC: &[u8; 8] = b"HLB6BB01";
++// File-format allocation ceiling. Native tower verification checks each
++// position, path depth, fold count, response size and commitment separately.
++pub(super) const MAX_TOWER: usize = 1 << 20;
++
++pub(crate) fn selected(sh: &super::super::shape::Shape) -> bool {
++    sh.profile == super::super::shape::W16B6B_SHIELD_T128_H24
++}
++
++pub(crate) fn opening(clear: usize, count: usize, rows: usize, depth: usize) -> Opening {
++    Opening { clear_bytes: clear, columns: Columns { count, rows, depth: depth as u32 } }
++}
++
++pub(super) fn empty() -> OpeningZk {
++    OpeningZk { group_vecs: Vec::new(), prox_vec: Vec::new(), columns: Vec::new() }
++}
++
++fn is_empty(o: &OpeningZk) -> bool {
++    o.group_vecs.is_empty() && o.prox_vec.is_empty() && o.columns.is_empty()
++}
++
++pub(super) fn valid_ah(seg: &Segment, layout: &Layout, geom: SegGeom) -> bool {
++    let sh = layout.shape();
++    if selected(sh) {
++        geom.l == 28 && geom.k > 0 && geom.k + 1 < geom.l && geom.sites == 2
++            && is_empty(&seg.a_open) && is_empty(&seg.h_open)
++            && seg.b6b_open.as_ref().is_some_and(|b| !b.is_empty() && b.len() <= MAX_TOWER)
++    } else {
++        let d = Dim::block(layout);
++        seg.b6b_open.is_none() && d.hiding_ok(&seg.a_open, sh.a_groups(), layout.a_rows)
++            && d.hiding_ok(&seg.h_open, sh.h_groups(), layout.h_rows)
++    }
++}
++
++fn mask(layout: &Layout) -> Opening {
++    opening(2 * MASK_VEC * 16, MASK_CHECKS, layout.m_rows(), MASK_PATH)
++}
++
++fn boundary(layout: &Layout, geom: SegGeom) -> Opening {
++    let d = Dim::endpoint(layout);
++    opening((geom.sites + 1) * d.vec * 16, d.checks, geom.boundary_rows, d.path)
++}
++
++pub(super) fn write(out: &mut Vec<u8>, s: &Segment, layout: &Layout, geom: SegGeom) -> Result<(), String> {
++    let tag = layout.shape().hash_tag();
++    let tower = s.b6b_open.as_ref().ok_or("missing compact A/H opening")?;
++    let mut bytes = Vec::new();
++    s.mask_open.write_bytes(&mut bytes);
++    mask(layout).encode(out, &bytes, &tag)?;
++    out.extend_from_slice(&(tower.len() as u32).to_le_bytes());
++    out.extend_from_slice(tower);
++    bytes.clear();
++    s.in_open.write_bytes(&mut bytes);
++    boundary(layout, geom).encode(out, &bytes, &tag)?;
++    Ok(())
++}
++
++fn restore(r: &mut Reader<'_>, opening: Opening, root: &Digest, tag: &HashTag) -> Result<Vec<u8>, String> {
++    let mut rest = &r.bytes[r.pos..];
++    let bytes = opening.decode(&mut rest, root, tag)?;
++    r.pos = r.bytes.len() - rest.len();
++    Ok(bytes)
++}
++
++pub(super) fn read(r: &mut Reader<'_>, layout: &Layout, geom: SegGeom,
++                   mask_root: &Digest, incoming: &Digest) -> Result<(MaskOpening, Vec<u8>, OpeningZk), String> {
++    let tag = layout.shape().hash_tag();
++    let mask_bytes = restore(r, mask(layout), mask_root, &tag)?;
++    let mut mr = Reader { bytes: &mask_bytes, pos: 0 };
++    let mask = mr.mask(layout.m_rows())?;
++    let len = u32::from_le_bytes(r.take::<4>()?) as usize;
++    if len == 0 || len > MAX_TOWER { return Err("compact A/H opening exceeds limit".into()); }
++    let end = r.pos.checked_add(len).ok_or("compact A/H extent overflow")?;
++    let tower = r.bytes.get(r.pos..end).ok_or("truncated compact A/H opening")?.to_vec();
++    r.pos = end;
++    let data = restore(r, boundary(layout, geom), incoming, &tag)?;
++    let mut br = Reader { bytes: &data, pos: 0 };
++    let edge = br.hiding(Dim::endpoint(layout), geom.sites, geom.boundary_rows)?;
++    if mr.pos != mask_bytes.len() || br.pos != data.len() {
++        return Err("compact opening disagrees with native geometry".into());
++    }
++    Ok((mask, tower, edge))
++}
+--- a/src/private_block/wire.rs
++++ b/src/private_block/wire.rs
+@@ -231,6 +231,12 @@
+         let path = (0..path).map(|_| self.take::<32>()).collect::<Result<Vec<Digest>, String>>()?;
+         Ok((j as usize, col, salt, path))
+     }
++    fn mask(&mut self, rows: usize) -> Result<MaskOpening, String> {
++        let q = self.fp2_vec(MASK_VEC)?;
++        let prox = self.fp2_vec(MASK_VEC)?;
++        let columns = (0..MASK_CHECKS).map(|_| self.column(rows, MASK_DOM, MASK_PATH)).collect::<Result<Vec<_>, String>>()?;
++        Ok(MaskOpening { q, prox, columns })
++    }
+     fn hiding(&mut self, d: Dim, groups: usize, rows: usize) -> Result<OpeningZk, String> {
+         let group_vecs = (0..groups).map(|_| self.fp2_vec(d.vec)).collect::<Result<Vec<_>, String>>()?;
+         let prox_vec = self.fp2_vec(d.vec)?;
+@@ -305,6 +311,8 @@
+     pub mask_root: Digest,
+     pub slots: Vec<SlotProof>,
+     pub mask_open: MaskOpening,
++    /// Present only for a compact classifier stage.
++    pub b6b_open: Option<Vec<u8>>,
+     pub a_open: OpeningZk,
+     pub h_open: OpeningZk,
+     /// the opening of the commitment this stage CLOSES: `B_{k-1}` with its two
+@@ -357,13 +365,17 @@
+     let slots: usize = (0..lay.n_slots()).map(|s| (1 + (sl[s].0 + sl[s].1) * (sl[s].2 + 1) + lay.slot_terms(s)) * 16).sum();
+     let mask = 2 * MASK_VEC * 16 + MASK_CHECKS * (8 + lay.m_rows() * 8 + 32 + MASK_PATH * 32);
+     let (gi, ri) = g.incoming(sh.endpoint_rows);
++    let ah = if compact::selected(sh) {
++        compact::MAX_TOWER + 12 // tower length and two retained-frontier lengths
++    } else {
++        bd.opening_len(sh.a_groups(), lay.a_rows) + bd.opening_len(sh.h_groups(), lay.h_rows)
++    };
+     RUN_HEADER
+         + usize::from(g.commits_boundary()) * 32
+         + 3 * 32
+         + slots
+         + mask
+-        + bd.opening_len(sh.a_groups(), lay.a_rows)
+-        + bd.opening_len(sh.h_groups(), lay.h_rows)
++        + ah
+         + ed.opening_len(gi, ri)
+         + usize::from(g.closes_output()) * ed.opening_len(1, sh.endpoint_rows)
+         + RUN_TRAILER
+@@ -373,7 +385,7 @@
+ /// the verifier's decoder alike.
+ fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String> {
+     let sh = lay.shape();
+-    let (bd, ed) = (Dim::block(lay), Dim::endpoint(lay));
++    let ed = Dim::endpoint(lay);
+     if s.slots.len() != lay.n_slots() {
+         return Err("private run wire: slot count".into());
+     }
+@@ -392,8 +404,7 @@
+         || m.prox.len() != MASK_VEC
+         || m.columns.len() != MASK_CHECKS
+         || m.columns.iter().any(|(j, c, _, p)| *j >= MASK_DOM || c.len() != lay.m_rows() || p.len() != MASK_PATH)
+-        || !bd.hiding_ok(&s.a_open, sh.a_groups(), lay.a_rows)
+-        || !bd.hiding_ok(&s.h_open, sh.h_groups(), lay.h_rows)
++        || !compact::valid_ah(s, lay, g)
+         || !ed.hiding_ok(&s.in_open, gi, ri)
+         || s.out_open.as_ref().is_some_and(|o| !ed.hiding_ok(o, 1, sh.endpoint_rows))
+     {
+@@ -411,7 +422,8 @@
+         return Err("private run wire: segment exceeds bound".into());
+     }
+     let mut out = Vec::with_capacity(len);
+-    out.extend_from_slice(RUN_MAGIC);
++    let wide = compact::selected(lay.shape());
++    out.extend_from_slice(if wide { compact::MAGIC } else { RUN_MAGIC });
+     out.extend_from_slice(binding);
+     out.extend_from_slice(&(g.l as u64).to_le_bytes());
+     out.extend_from_slice(&(g.k as u64).to_le_bytes());
+@@ -429,15 +441,19 @@
+             out.extend_from_slice(&t.to_bytes());
+         }
+     }
+-    s.mask_open.write_bytes(&mut out);
+-    s.a_open.write_bytes(&mut out);
+-    s.h_open.write_bytes(&mut out);
+-    s.in_open.write_bytes(&mut out);
++    if wide {
++        compact::write(&mut out, s, lay, g)?;
++    } else {
++        s.mask_open.write_bytes(&mut out);
++        s.a_open.write_bytes(&mut out);
++        s.h_open.write_bytes(&mut out);
++        s.in_open.write_bytes(&mut out);
++    }
+     if let Some(o) = &s.out_open {
+         o.write_bytes(&mut out);
+     }
+     out.extend_from_slice(end_tag);
+-    if out.len() != len {
++    if out.len() > len || (!wide && out.len() != len) {
+         return Err(format!("private run wire: segment {} is {} B, the counted length is {len}", g.k, out.len()));
+     }
+     Ok(out)
+@@ -448,14 +464,19 @@
+ /// none of it is absorbed or adopted (ruling M-6). The trailer is returned for
+ /// the caller to compare once the stage has been replayed.
+ pub(crate) fn decode_segment(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &Digest, start_tag: &[u8; 32]) -> Result<(Segment, [u8; 32]), String> {
++    decode_segment_with_root(bytes, lay, g, binding, start_tag, None)
++}
++
++pub(crate) fn decode_segment_with_root(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &Digest, start_tag: &[u8; 32], incoming: Option<&Digest>) -> Result<(Segment, [u8; 32]), String> {
+     let sh = lay.shape();
+     let len = segment_len(lay, g);
+-    if bytes.len() != len || len > wire_ceiling(sh) {
++    let wide = compact::selected(sh);
++    if bytes.len() > len || (!wide && bytes.len() != len) || len > wire_ceiling(sh) {
+         return Err(format!("private run wire: segment {} is {} B, the counted length is {len}", g.k, bytes.len()));
+     }
+     let (bd, ed) = (Dim::block(lay), Dim::endpoint(lay));
+     let mut r = Reader { bytes, pos: 0 };
+-    if &r.take::<8>()? != RUN_MAGIC {
++    if &r.take::<8>()? != (if wide { compact::MAGIC } else { RUN_MAGIC }) {
+         return Err("private run wire: segment profile".into());
+     }
+     if &r.take::<32>()? != binding {
+@@ -477,20 +498,23 @@
+         let terms = r.fp2_vec(lay.slot_terms(s))?;
+         slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
+     }
+-    let q = r.fp2_vec(MASK_VEC)?;
+-    let prox = r.fp2_vec(MASK_VEC)?;
+-    let columns = (0..MASK_CHECKS).map(|_| r.column(lay.m_rows(), MASK_DOM, MASK_PATH)).collect::<Result<Vec<_>, String>>()?;
+-    let mask_open = MaskOpening { q, prox, columns };
+-    let a_open = r.hiding(bd, sh.a_groups(), lay.a_rows)?;
+-    let h_open = r.hiding(bd, sh.h_groups(), lay.h_rows)?;
+-    let (gi, ri) = g.incoming(sh.endpoint_rows);
+-    let in_open = r.hiding(ed, gi, ri)?;
++    let (mask_open, b6b_open, a_open, h_open, in_open) = if wide {
++        let root = incoming.ok_or("compact classifier requires the previous commitment")?;
++        let (mask, tower, edge) = compact::read(&mut r, lay, g, &mask_root, root)?;
++        (mask, Some(tower), compact::empty(), compact::empty(), edge)
++    } else {
++        let mask = r.mask(lay.m_rows())?;
++        let a = r.hiding(bd, sh.a_groups(), lay.a_rows)?;
++        let h = r.hiding(bd, sh.h_groups(), lay.h_rows)?;
++        let (gi, ri) = g.incoming(sh.endpoint_rows);
++        (mask, None, a, h, r.hiding(ed, gi, ri)?)
++    };
+     let out_open = if g.closes_output() { Some(r.hiding(ed, 1, sh.endpoint_rows)?) } else { None };
+     let end_tag = r.take::<32>()?;
+     if r.pos != bytes.len() {
+         return Err("private run wire: trailing bytes".into());
+     }
+-    let seg = Segment { b_root, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, in_open, out_open };
++    let seg = Segment { b6b_open, b_root, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, in_open, out_open };
+     validate_segment(&seg, lay, g)?;
+     Ok((seg, end_tag))
+ }
+@@ -499,3 +523,5 @@
+ // fork, join" receipt, production code since D60; see `run_fork_wire.rs`.
+ #[path = "run_fork_wire.rs"]
+ pub(crate) mod fork;
++
++pub(crate) mod compact;

@@ -108,7 +108,7 @@ fn lean_l18_export_the_classify_run_framing() {
             trs(&tr)
         )
         .unwrap();
-        let view = CoreView { a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
+        let view = CoreView { b6b_open: None, a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
         let ssh = st.stage_shape(k).unwrap();
         let mut ph = timing::Phases::start();
         let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, blk, view, &ntt, &mut tr, &mut ph).expect("verify_core");

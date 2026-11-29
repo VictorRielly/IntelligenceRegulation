@@ -1,0 +1,68 @@
+{
+  "scope": "Supplementary checks against the retained trained receipt and native compact wire",
+  "wire_unit": {
+    "run_id": "3a3a672be39e",
+    "label": "astra-native-b6b-wire-regression",
+    "ts_end": "2026-11-29T17:27:58Z",
+    "exit": 0,
+    "child_wall_seconds": 0.7800860404968262,
+    "peak_rss_gib": 0.04,
+    "cases": [
+      "tests::exact_root_canonical_words_paths_and_extent",
+      "tests::compact_endpoint_replays_the_verifiers_incoming_root",
+      "tests::all_query_subsets_with_repetitions_and_nonmonotonic_order"
+    ]
+  },
+  "guest_missing_public_claim": {
+    "run_id": "649081f43417",
+    "label": "astra-b6b-independent-statement",
+    "ts_end": "2026-11-29T17:28:31Z",
+    "exit": 1,
+    "child_wall_seconds": 32.304314851760864,
+    "peak_rss_gib": 1.54,
+    "classified": false,
+    "reason": "Missing required public statement"
+  },
+  "guest_public_claim_republication": {
+    "run_id": "5b4480d56b2b",
+    "label": "astra-b6b-guest-publish-statement",
+    "ts_end": "2026-11-29T17:33:22Z",
+    "exit": 0,
+    "child_wall_seconds": 74.29909610748291,
+    "peak_rss_gib": 1.81,
+    "input": "same public claims presented in canonical unverified form; no prior verifier statement in artifact directory",
+    "classified": {
+      "event": "classified",
+      "verdict": "not-flagged",
+      "chunk": 0,
+      "chunks": 1,
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "trained_statement_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+      "input_token_endpoint_root": "62431a9ffcb98fe42204e160c8a5dd227860c6f234ad0d322bc783a3a31c5785",
+      "verify_seconds": 43.628,
+      "whole_run_floor_bits": 97,
+      "published_by": "this verifier"
+    },
+    "statement_sha256": "58786359a3fe67b54f6bff8101693c012fd0d572cc73ca2e518eeae8fa63d9e0",
+    "identical_to_archived_statement": true
+  },
+  "native_prove_seconds": 611.75,
+  "native_guest_seconds": 43.452,
+  "peak_prover_vram_mib": 2471,
+  "guest_frozen_compact_under_w16r2": {
+    "run_id": "fdae6d55f7ae",
+    "label": "astra-frozen-profile-refusal-preflight",
+    "ts_end": "2026-11-29T19:02:19Z",
+    "child_wall_seconds": 32.39027404785156,
+    "peak_rss_gib": 1.57,
+    "test_exit": 0,
+    "accepted": false,
+    "reason": "canonical statement differs under the selected profile",
+    "proof_bytes": 45808552,
+    "frames": 28,
+    "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+    "guest_binary_sha256": "a0be8678860a416440334448b49e1f3d14aa80988f94d6d20e0604b0b84bed41",
+    "selected_flag": "--dev-w16r2-public-content-only",
+    "expected_identity": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7"
+  }
+}

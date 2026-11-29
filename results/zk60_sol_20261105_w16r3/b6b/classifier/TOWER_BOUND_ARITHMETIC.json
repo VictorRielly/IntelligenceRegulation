@@ -1,0 +1,52 @@
+{
+  "scope": "Exact arithmetic cross-check of the native per-attempt tower allowance only",
+  "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1",
+  "stages": [
+    {
+      "width": 1048576,
+      "domain": 2097152,
+      "samples": 275,
+      "fold_rounds": 7,
+      "distinct_relations": 2,
+      "unique_decoding_radius": 524150,
+      "minus_log2_column_one_relation": 114.10075675927966
+    },
+    {
+      "width": 32768,
+      "domain": 1048576,
+      "samples": 120,
+      "fold_rounds": 6,
+      "distinct_relations": 2,
+      "unique_decoding_radius": 507844,
+      "minus_log2_column_one_relation": 114.6538148825276
+    },
+    {
+      "width": 1024,
+      "domain": 32768,
+      "samples": 120,
+      "fold_rounds": 6,
+      "distinct_relations": 2,
+      "unique_decoding_radius": 15812,
+      "minus_log2_column_one_relation": 114.06922033046482
+    },
+    {
+      "width": 2048,
+      "domain": 65536,
+      "samples": 120,
+      "fold_rounds": 0,
+      "distinct_relations": 1,
+      "unique_decoding_radius": 31684,
+      "minus_log2_column_one_relation": 114.37070004507204
+    }
+  ],
+  "field_fold_line_numerator": 21168128,
+  "field_base_line_numerator": 65536,
+  "small_field_allowance_including_nonzero_and_bat": 1232,
+  "native_small_field_allowance": 4096,
+  "sampling_relations_per_block": 7,
+  "arithmetic_bound_dominated_by_native_allowance": true,
+  "negative_log2_native_tower_allowance_per_block": 103.65341314127515,
+  "negative_log2_native_tower_allowance_26_blocks": 98.95297342313405,
+  "native_preserves_all_legacy_classifier_allowances": true,
+  "whole_run_floor_reported_and_accepted_by_guest": 97
+}

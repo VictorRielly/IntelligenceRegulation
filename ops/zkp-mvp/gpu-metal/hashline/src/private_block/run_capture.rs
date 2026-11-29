@@ -226,7 +226,7 @@ pub(super) const SHARED_SOURCE_FILES: [&str; 31] = [
     "src/gpu/metal_kernels.metal",
 ];
 
-pub(super) const OWN_SOURCE_FILES: [&str; 44] = [
+pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
     "src/private_block/argument_accuracy.rs",
     "src/private_block/accuracy_act.rs",
     "src/private_block/accuracy_fold.rs",
@@ -330,6 +330,10 @@ pub(super) const OWN_SOURCE_FILES: [&str; 44] = [
     // since D60. PURE ADDITION: bundles already recorded keep their pins.
     "src/private_block/run_fork.rs",
     "src/private_block/run_fork_wire.rs",
+    // W16B6B: additive compact block core and canonical wire framing
+    "src/private_block/block_compact.rs",
+    "src/private_block/token_io/compact_wire.rs",
+    "src/private_block/wire/compact.rs",
 ];
 
 /// **The production modules of `private_block` that are NOT source pins, with

@@ -231,6 +231,12 @@ impl Reader<'_> {
         let path = (0..path).map(|_| self.take::<32>()).collect::<Result<Vec<Digest>, String>>()?;
         Ok((j as usize, col, salt, path))
     }
+    fn mask(&mut self, rows: usize) -> Result<MaskOpening, String> {
+        let q = self.fp2_vec(MASK_VEC)?;
+        let prox = self.fp2_vec(MASK_VEC)?;
+        let columns = (0..MASK_CHECKS).map(|_| self.column(rows, MASK_DOM, MASK_PATH)).collect::<Result<Vec<_>, String>>()?;
+        Ok(MaskOpening { q, prox, columns })
+    }
     fn hiding(&mut self, d: Dim, groups: usize, rows: usize) -> Result<OpeningZk, String> {
         let group_vecs = (0..groups).map(|_| self.fp2_vec(d.vec)).collect::<Result<Vec<_>, String>>()?;
         let prox_vec = self.fp2_vec(d.vec)?;
@@ -305,6 +311,8 @@ pub(crate) struct Segment {
     pub mask_root: Digest,
     pub slots: Vec<SlotProof>,
     pub mask_open: MaskOpening,
+    /// Present only for a compact classifier stage.
+    pub b6b_open: Option<Vec<u8>>,
     pub a_open: OpeningZk,
     pub h_open: OpeningZk,
     /// the opening of the commitment this stage CLOSES: `B_{k-1}` with its two
@@ -357,13 +365,17 @@ pub(crate) fn segment_len(lay: &Layout, g: SegGeom) -> usize {
     let slots: usize = (0..lay.n_slots()).map(|s| (1 + (sl[s].0 + sl[s].1) * (sl[s].2 + 1) + lay.slot_terms(s)) * 16).sum();
     let mask = 2 * MASK_VEC * 16 + MASK_CHECKS * (8 + lay.m_rows() * 8 + 32 + MASK_PATH * 32);
     let (gi, ri) = g.incoming(sh.endpoint_rows);
+    let ah = if compact::selected(sh) {
+        compact::MAX_TOWER + 12 // tower length and two retained-frontier lengths
+    } else {
+        bd.opening_len(sh.a_groups(), lay.a_rows) + bd.opening_len(sh.h_groups(), lay.h_rows)
+    };
     RUN_HEADER
         + usize::from(g.commits_boundary()) * 32
         + 3 * 32
         + slots
         + mask
-        + bd.opening_len(sh.a_groups(), lay.a_rows)
-        + bd.opening_len(sh.h_groups(), lay.h_rows)
+        + ah
         + ed.opening_len(gi, ri)
         + usize::from(g.closes_output()) * ed.opening_len(1, sh.endpoint_rows)
         + RUN_TRAILER
@@ -373,7 +385,7 @@ pub(crate) fn segment_len(lay: &Layout, g: SegGeom) -> usize {
 /// the verifier's decoder alike.
 fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String> {
     let sh = lay.shape();
-    let (bd, ed) = (Dim::block(lay), Dim::endpoint(lay));
+    let ed = Dim::endpoint(lay);
     if s.slots.len() != lay.n_slots() {
         return Err("private run wire: slot count".into());
     }
@@ -392,8 +404,7 @@ fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String>
         || m.prox.len() != MASK_VEC
         || m.columns.len() != MASK_CHECKS
         || m.columns.iter().any(|(j, c, _, p)| *j >= MASK_DOM || c.len() != lay.m_rows() || p.len() != MASK_PATH)
-        || !bd.hiding_ok(&s.a_open, sh.a_groups(), lay.a_rows)
-        || !bd.hiding_ok(&s.h_open, sh.h_groups(), lay.h_rows)
+        || !compact::valid_ah(s, lay, g)
         || !ed.hiding_ok(&s.in_open, gi, ri)
         || s.out_open.as_ref().is_some_and(|o| !ed.hiding_ok(o, 1, sh.endpoint_rows))
     {
@@ -411,7 +422,8 @@ pub(crate) fn encode_segment(s: &Segment, lay: &Layout, g: SegGeom, binding: &Di
         return Err("private run wire: segment exceeds bound".into());
     }
     let mut out = Vec::with_capacity(len);
-    out.extend_from_slice(RUN_MAGIC);
+    let wide = compact::selected(lay.shape());
+    out.extend_from_slice(if wide { compact::MAGIC } else { RUN_MAGIC });
     out.extend_from_slice(binding);
     out.extend_from_slice(&(g.l as u64).to_le_bytes());
     out.extend_from_slice(&(g.k as u64).to_le_bytes());
@@ -429,15 +441,19 @@ pub(crate) fn encode_segment(s: &Segment, lay: &Layout, g: SegGeom, binding: &Di
             out.extend_from_slice(&t.to_bytes());
         }
     }
-    s.mask_open.write_bytes(&mut out);
-    s.a_open.write_bytes(&mut out);
-    s.h_open.write_bytes(&mut out);
-    s.in_open.write_bytes(&mut out);
+    if wide {
+        compact::write(&mut out, s, lay, g)?;
+    } else {
+        s.mask_open.write_bytes(&mut out);
+        s.a_open.write_bytes(&mut out);
+        s.h_open.write_bytes(&mut out);
+        s.in_open.write_bytes(&mut out);
+    }
     if let Some(o) = &s.out_open {
         o.write_bytes(&mut out);
     }
     out.extend_from_slice(end_tag);
-    if out.len() != len {
+    if out.len() > len || (!wide && out.len() != len) {
         return Err(format!("private run wire: segment {} is {} B, the counted length is {len}", g.k, out.len()));
     }
     Ok(out)
@@ -448,14 +464,19 @@ pub(crate) fn encode_segment(s: &Segment, lay: &Layout, g: SegGeom, binding: &Di
 /// none of it is absorbed or adopted (ruling M-6). The trailer is returned for
 /// the caller to compare once the stage has been replayed.
 pub(crate) fn decode_segment(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &Digest, start_tag: &[u8; 32]) -> Result<(Segment, [u8; 32]), String> {
+    decode_segment_with_root(bytes, lay, g, binding, start_tag, None)
+}
+
+pub(crate) fn decode_segment_with_root(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &Digest, start_tag: &[u8; 32], incoming: Option<&Digest>) -> Result<(Segment, [u8; 32]), String> {
     let sh = lay.shape();
     let len = segment_len(lay, g);
-    if bytes.len() != len || len > wire_ceiling(sh) {
+    let wide = compact::selected(sh);
+    if bytes.len() > len || (!wide && bytes.len() != len) || len > wire_ceiling(sh) {
         return Err(format!("private run wire: segment {} is {} B, the counted length is {len}", g.k, bytes.len()));
     }
     let (bd, ed) = (Dim::block(lay), Dim::endpoint(lay));
     let mut r = Reader { bytes, pos: 0 };
-    if &r.take::<8>()? != RUN_MAGIC {
+    if &r.take::<8>()? != (if wide { compact::MAGIC } else { RUN_MAGIC }) {
         return Err("private run wire: segment profile".into());
     }
     if &r.take::<32>()? != binding {
@@ -477,20 +498,23 @@ pub(crate) fn decode_segment(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &D
         let terms = r.fp2_vec(lay.slot_terms(s))?;
         slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
     }
-    let q = r.fp2_vec(MASK_VEC)?;
-    let prox = r.fp2_vec(MASK_VEC)?;
-    let columns = (0..MASK_CHECKS).map(|_| r.column(lay.m_rows(), MASK_DOM, MASK_PATH)).collect::<Result<Vec<_>, String>>()?;
-    let mask_open = MaskOpening { q, prox, columns };
-    let a_open = r.hiding(bd, sh.a_groups(), lay.a_rows)?;
-    let h_open = r.hiding(bd, sh.h_groups(), lay.h_rows)?;
-    let (gi, ri) = g.incoming(sh.endpoint_rows);
-    let in_open = r.hiding(ed, gi, ri)?;
+    let (mask_open, b6b_open, a_open, h_open, in_open) = if wide {
+        let root = incoming.ok_or("compact classifier requires the previous commitment")?;
+        let (mask, tower, edge) = compact::read(&mut r, lay, g, &mask_root, root)?;
+        (mask, Some(tower), compact::empty(), compact::empty(), edge)
+    } else {
+        let mask = r.mask(lay.m_rows())?;
+        let a = r.hiding(bd, sh.a_groups(), lay.a_rows)?;
+        let h = r.hiding(bd, sh.h_groups(), lay.h_rows)?;
+        let (gi, ri) = g.incoming(sh.endpoint_rows);
+        (mask, None, a, h, r.hiding(ed, gi, ri)?)
+    };
     let out_open = if g.closes_output() { Some(r.hiding(ed, 1, sh.endpoint_rows)?) } else { None };
     let end_tag = r.take::<32>()?;
     if r.pos != bytes.len() {
         return Err("private run wire: trailing bytes".into());
     }
-    let seg = Segment { b_root, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, in_open, out_open };
+    let seg = Segment { b6b_open, b_root, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, in_open, out_open };
     validate_segment(&seg, lay, g)?;
     Ok((seg, end_tag))
 }
@@ -499,3 +523,5 @@ pub(crate) fn decode_segment(bytes: &[u8], lay: &Layout, g: SegGeom, binding: &D
 // fork, join" receipt, production code since D60; see `run_fork_wire.rs`.
 #[path = "run_fork_wire.rs"]
 pub(crate) mod fork;
+
+pub(crate) mod compact;

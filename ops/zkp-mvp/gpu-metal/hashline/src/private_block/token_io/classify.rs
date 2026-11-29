@@ -289,6 +289,9 @@ pub(crate) const CHUNK_OVERLAPS: [(&str, usize); 3] = [
 pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
 
 pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
+    if run_profile == super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {
+        return Ok(8);
+    }
     #[cfg(test)]
     if run_profile == super::super::run::RUN_PROFILE_CLASSIFY_R13_RUNG_H24_TEST || run_profile == super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST {
         return Ok(4);
@@ -374,6 +377,7 @@ pub(crate) fn registered_classify_runs() -> Vec<(&'static str, Shape)> {
     for (run, block) in super::super::run::W16R2_DEV_CLASSIFY_RUN_PROFILES {
         v.push((run, Shape::accuracy_trained(block, &r13_census_calibration(), 9, 20).expect("the W16R2 Shieldstral block shape")));
     }
+    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
     v
 }
@@ -1408,7 +1412,8 @@ pub(crate) fn whole_run_of_classifier(sh: &Shape, l: usize, cp: &ClassifierProfi
     let lg = clog2(cp.d_pad) as u128;
     num += (n_in + r_in * (3 + lg) + cp.tokens as u128 * lg) as f64;
     let logup = num * (-field_log2).exp2();
-    let omitted = super::run::omitted_bound(col.len(), special, special_field, l + 2);
+    let omitted = super::run::omitted_bound(col.len(), special, special_field, l + 2)
+        + if super::super::block_compact::enabled(sh) {l as f64 * super::super::block_compact::tower_error()} else {0.0};
     let total_log2 = (column + logup + omitted).log2();
     WholeRun { openings: col.len(), column_log2: column.log2(), logup_log2: logup.log2(), omitted_log2: omitted.log2(), total_log2, floor_bits: (-total_log2).floor() as u32, block_regime: sh.column_regime(), block_regime_openings: special }
 }
@@ -1980,13 +1985,27 @@ impl ClassifyRunStatement {
         Ok(self.transcript()?.state())
     }
 
+    pub(crate) fn fixed_segment_lengths(&self) -> bool {
+        !wire::compact::selected(self.sh())
+    }
+
+    pub(crate) fn check_written_lengths(&self, actual: &[usize]) -> Result<(), String> {
+        let expected = self.segment_lens()?;
+        let fixed = self.fixed_segment_lengths();
+        if actual.len() != expected.len() || actual.iter().zip(expected).any(|(&n, bound)|
+            n == 0 || n > bound || (fixed && n != bound)) {
+            return Err("classifier run: written segment lengths differ from expected geometry".into());
+        }
+        Ok(())
+    }
+
     pub(crate) fn segment_lens(&self) -> Result<Vec<usize>, String> {
         let sh = self.sh();
-        let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).len()];
+        let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).classify_limit(sh)];
         for k in 0..self.l() {
             v.push(wire::segment_len(&self.block_layout(k)?, self.block_geom(k)?));
         }
-        v.push(self.out_geom(&super::stage_out_c::layout(sh, &self.cp))?.len());
+        v.push(self.out_geom(&super::stage_out_c::layout(sh, &self.cp))?.classify_limit(sh));
         Ok(v)
     }
 }
