@@ -67,3 +67,27 @@ weight zero, so the U claims need their own weights (the toy supplies them). Bot
 - The installed slot schedule and real claim shapes; only toy cubes are claimed.
 - That the rank criterion at these sizes carries over: each control shows the toy can see a leak, not that the real
   geometry has no other one.
+
+## The joint boundary J: one plane in three places (`b6b_joint_boundary_toy.py`, `.out.txt`)
+Tests section 4's open obligation in `docs/zkmatrix-poc/ZK60_SIZE_JOINT_BOUNDARY_20261129.md`. [MODEL, 4 draws each, 0.7 s]
+- **Dependence.** B is 16 witness cells. The same unknowns are block k's row 1 (its output), block k+1's row 0 (its
+  input) and J's row 0; block k+1's row 1 is a public linear image L(B)_j = B_j + 2·B_(j+1 mod 16). Other block data
+  are free witness cells (a non-linear dependence is not expressible here; free cells give a stronger test).
+- **J:** rows B, a second plane B2, and the pair row (3 sites, then uniform fill) in the fold domain (k = 2); U as a
+  real-part row and an imaginary-part row outside it, each with pads. J publishes block k's outgoing claim and block
+  k+1's incoming claim on B, and one claim on B2, each with its own J pair.
+- **Blocks:** each block publishes its own site claim on its copy of B at the same point (with its own pair, in its
+  own tree) and one claim on its private row. U in one extra row (as P-H). Each of the three trees has its own pads
+  (q1 = t1 = 2), first fold, switch, W2 BAT, U2 fold and BASE, exactly as in the first toy.
+
+| Configuration | Hidden | Deficit |
+|---|---|---|
+| honest | 4/4 | 0 |
+| J's site values without pairs | 0/4 | 6 |
+| block k's first fold without U | 0/4 | 4 |
+| J opened at t1 = q1 + 1 | 0/4 | 2 |
+| J's two claims on B sharing one pair | 0/4 | 2 |
+| extra: block k+1 without U / J without U / block k+1 at t1 = q1 + 1 | 0/4 | 6 / 4 / 3 |
+
+**No surprise:** the three-place joint view hides, and every control leaks. All 77 to 81 honest equations held in
+every run. Not modelled: how the two published values of one point (J's and the block's) are tied by the verifier.
