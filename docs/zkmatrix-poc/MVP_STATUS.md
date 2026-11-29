@@ -38,8 +38,9 @@ Mac. A request counts as 128 tokens, padding included.
   stop line of +15 ms [Nov 25, 01:56 UTC]. On Nov 29 Victor asked for receipts in the tens of
   megabytes (D83). The same day a development profile proved one installed classifier request in
   **45.8 MB** (45,808,552 bytes), accepted by a separately built CPU-only verifier [MEASURED; Nov
-  29, 18:34 UTC]. Its cost is proving time: 611.75 s against 46.26 s for the same request with only
-  the boundaries changed, about 14 times longer; how much speed a small receipt may cost is Victor's
+  29, 18:34 UTC]. Its cost is proving time: 611.75 s of proof generation against 11.46 s for the
+  same request with only the boundaries changed, about 53 times longer (14 times for the whole
+  command, 646.7 s against 46.2 s) [corrected Nov 29, 18:55 UTC]; how much speed a small receipt may cost is Victor's
   ruling. Its security figure is checked: 97.38 bits for the whole run against 97.96 for the
   installed profile, both above the minimum of 95 [Nov 29, 18:43 UTC]; no privacy acceptance, no
   Lean, not production.
@@ -94,7 +95,8 @@ Mac. A request counts as 128 tokens, padding included.
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked); what
-  blocks its use is proving time (about 14 times longer), privacy acceptance and Lean [Nov 29,
+  blocks its use is proving time (about 53 times longer to generate the proof, 14 times end to
+  end), privacy acceptance and Lean [Nov 29,
   18:34 and 18:43 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
@@ -116,7 +118,8 @@ Mac. A request counts as 128 tokens, padding included.
   files it pins have changed since [Nov 26, 06:21 UTC].
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
-by D83; a 45.8 MB development receipt now exists and proves about 14 times slower than the same
+by D83; a 45.8 MB development receipt now exists and takes about 53 times longer to generate (14
+times end to end) than the same
 request with large openings; how much proving speed a small receipt may cost is open [Nov 29,
 18:34 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
@@ -949,7 +952,9 @@ item was re-checked against the source by the coordinator.
     **Nov 29, 18:34 UTC, receipt size: the first complete small receipt [MEASURED; a development
     profile, not production]: one installed classifier request (the 52-token public pilot, all 26
     trained layers) proved in 45,808,552 bytes instead of 669,561,472, accepted by a separately
-    built CPU-only verifier; the cost is proving time, about 14 times longer.** Profile
+    built CPU-only verifier; the cost is proving time, about 53 times longer to generate the proof
+    and 14 times longer end to end (corrected 18:55 UTC; the first version compared different timer
+    scopes and said 14 times for both).** Profile
     `w16b6b-dev-only` (Sol's wide-row tower for the blocks and Astra's W16B1 boundaries, both added
     beside the installed profile, which is unchanged). Evidence, in Astra's
     `results/zk60_astra_20261026/app_small_receipt_20261129/` (TEST_REPORT.md, TRAINED_RESULT.json)
@@ -960,7 +965,8 @@ item was re-checked against the source by the coordinator.
     669.6 MB receipt; Antigravity's audit passed its 57 security gates and 5 tamper suites. Where
     the bytes are: block openings and towers 22.0 MB, boundaries 15.5 MB, slot masks 4.6 MB, the two
     stages' openings 2.9 MB, the rest under 1 MB. **Proving time:** 611.75 s of proof generation
-    (646.8 s guarded) on the M3 Ultra, against 46.26 s for the W16B1-only proof of the same request;
+    against 11.46 s for the W16B1-only proof of the same request (53 times), and 646.7 s against
+    46.2 s for the whole command (14 times), on the M3 Ultra (Astra's correction of 18:54 UTC);
     the tower's code switch encodes on the CPU at a low rate, and a cheaper rate and GPU encoding
     are the first things to try. How much speed the small profile may cost is Victor's ruling
     (waiting item 1). **Security figure:** the statement reports 97 bits; Sol's exact recomputation
