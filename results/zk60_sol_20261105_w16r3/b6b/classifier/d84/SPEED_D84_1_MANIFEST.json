@@ -1,0 +1,41 @@
+{
+  "scope": "Tagged native integration tree only, no benchmark overlays, seeded sources, or helpers",
+  "base_commit": "53dada9dbf1870a1a21be242013945d61eda0d8e",
+  "base_native_git_tree": "4a81dcd854b00741ca98d5f23009d7bad470a014",
+  "patch_sha256": "6d4d480ef0d098ae168211725cbf22366ef983668bbb7383a36e37bce4619eeb",
+  "inventory_crates": [
+    "hashline",
+    "wide",
+    "multiproof",
+    "zkp-core",
+    "private-block-kernel",
+    "private-block-kernel-shaped"
+  ],
+  "native_file_count": 349,
+  "changed_sources": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "5f1d4a7ff5b481bb700ce65542d725bd402fb2c514648913d3fca9ae92cbbe5c",
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs": "333d1d0f4696ac3be579fdd26192f290aaaa23d73d0efb47b735aba35a9a1b3c",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "06d6af435ba36c687ba3621a815e7ee2b87af3fdd813b8560b791ab82aedcc42",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "2f096116548933514a58d52ae8cf9bb3248b16bd653e00190eb630165353e828",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "225c7d096b114402c1430ec8efe6e806f75225459b08b02379919a4b3e243993",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+  },
+  "post_patch_native_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "base_native_sha256": "f7fa3e2da475bbfcfbd978e4118facfd2c65f2162f986125d8cc547cfe91ea20",
+  "tagged_hashline_integration_files_retained": 27,
+  "bat_gate": {
+    "run_id": "1ad52f847340",
+    "artifact_sha256": "774d228d77652bcbcda4beb80195978dd807461e47045bc2111ba19e66f792f3",
+    "bat_sources": {
+      "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+      "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0"
+    }
+  },
+  "metal_encoder_reviewed_base_sha256": "d079564bd1c838ab512e6659355f4c90997cfff3498d118314fa94544ae5f5a4",
+  "metal_encoder_delta": "require the Metal build feature without CUDA before consulting the common runtime GPU switch"
+}
