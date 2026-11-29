@@ -1,0 +1,866 @@
+//! Isolated CPU adapter for the first authenticated B6b switch.
+//!
+//! This is not a proof verifier. The returned scalar and generator targets
+//! still require a masked PCS proof against the new commitment.
+
+use super::{
+    prove, replay, switch, Batch, Channel, FoldError, FoldProof, PadPolicy, Pending, Roots, Source,
+};
+use crate::field::{Fp, Fp2, GENERATOR, P};
+use std::borrow::Cow;
+use zkp_core::{
+    hashtag::{hasher, HashTag},
+    merkle::{Digest, MerkleTree},
+    ntt::NttTables,
+    pcs::{coset_powers, hash_columns_keyed, salt_leaf_keyed},
+    rng::ZkRng,
+    transcript::Transcript,
+};
+
+mod bat;
+mod source;
+mod tower;
+pub use bat::SwitchBatch;
+pub use source::{BoundClaims, SourceClaims, SourceSchedule};
+pub use tower::{
+    BaseColumn, BaseProof, Code, LaterRung, OpenedColumn, Tower, TowerProof, WireShapes,
+};
+
+pub const OPENING_PROFILE: &str = "hashline-zk-mr1/b6b-wide-opening-dev-only/1";
+const DEV_CODE_LOG_LIMIT: u32 = 21;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Error {
+    Geometry,
+    NonCanonical,
+    Authentication,
+    Terminal,
+    Allocation,
+    Source(crate::Error),
+    Fold(FoldError),
+}
+
+impl From<FoldError> for Error {
+    fn from(value: FoldError) -> Self {
+        Self::Fold(value)
+    }
+}
+
+impl From<crate::Error> for Error {
+    fn from(value: crate::Error) -> Self {
+        Self::Source(value)
+    }
+}
+
+impl Channel for Transcript {
+    fn absorb(&mut self, label: &[u8], bytes: &[u8]) {
+        Transcript::absorb(self, label, bytes);
+    }
+    fn draw(&mut self) -> Fp2 {
+        self.challenge_fp2()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Role {
+    A,
+    H,
+    W2,
+    W3,
+    W4,
+    BaseMask,
+}
+
+impl Role {
+    fn tag(self) -> HashTag {
+        let role = match self {
+            Self::A => "source-a",
+            Self::H => "source-h",
+            Self::W2 => "switch-w2",
+            Self::W3 => "switch-w3",
+            Self::W4 => "switch-w4",
+            Self::BaseMask => "switch-base-mask",
+        };
+        HashTag::for_profile(&format!("{OPENING_PROFILE}/{role}"))
+    }
+}
+
+/// Used only behind the boundary for creating secret native material.
+/// Unlike reduction, rejection sampling introduces no field-element bias.
+pub struct Coins(ZkRng);
+
+impl Coins {
+    pub fn from_os() -> std::io::Result<Self> {
+        ZkRng::from_os(OPENING_PROFILE.as_bytes()).map(Self)
+    }
+    pub fn base(&mut self) -> Fp {
+        loop {
+            let word = self.0.next_u64();
+            if word < P {
+                return Fp(word);
+            }
+        }
+    }
+    pub fn extension(&mut self) -> Fp2 {
+        Fp2::new(self.base(), self.base())
+    }
+    fn salt(&mut self) -> [u8; 32] {
+        self.0.bytes32()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Shape {
+    role: Role,
+    rows: usize,
+    width: usize,
+    pads: usize,
+    checks: usize,
+    code_log: u32,
+}
+
+impl Shape {
+    pub fn logical_rows(self) -> usize {
+        self.rows
+    }
+
+    /// Number of base-field words in an authenticated column, including
+    /// both physical lanes of any extension-valued mask row.
+    pub fn physical_lanes(self) -> usize {
+        self.physical_rows().expect("validated commitment geometry")
+    }
+
+    pub fn width(self) -> usize {
+        self.width
+    }
+
+    pub fn pads(self) -> usize {
+        self.pads
+    }
+
+    pub fn checks(self) -> usize {
+        self.checks
+    }
+
+    pub fn depth(self) -> u32 {
+        self.code_log
+    }
+
+    pub fn hash_tag(self) -> HashTag {
+        self.role.tag()
+    }
+
+    fn new(
+        role: Role,
+        rows: usize,
+        width: usize,
+        policy: PadPolicy,
+        code_log: u32,
+    ) -> Result<Self, Error> {
+        if rows == 0
+            || !width.is_power_of_two()
+            || width < 2
+            || policy.sample_count == 0
+            || policy.sample_count > policy.words_per_row
+            || policy.words_per_row > width
+            || !(2..=DEV_CODE_LOG_LIMIT).contains(&code_log)
+            || width
+                .checked_add(policy.words_per_row)
+                .and_then(|s| s.checked_add(2))
+                .is_none_or(|n| n > 1 << code_log)
+        {
+            return Err(Error::Geometry);
+        }
+        let s = Self {
+            role,
+            rows,
+            width,
+            pads: policy.words_per_row,
+            checks: policy.sample_count,
+            code_log,
+        };
+        if matches!(role, Role::W2 | Role::W3) && (rows < 2 || s.fold_mask_words() > width) {
+            return Err(Error::Geometry);
+        }
+        // Bound the exact encoded allocation independently of trusted dimensions.
+        s.physical_rows()
+            .and_then(|r| r.checked_mul(s.domain()))
+            .and_then(|v| v.checked_mul(std::mem::size_of::<Fp>()))
+            .filter(|&n| n <= isize::MAX as usize)
+            .ok_or(Error::Geometry)?;
+        Ok(s)
+    }
+    fn physical_rows(self) -> Option<usize> {
+        match self.role {
+            Role::A => Some(self.rows),
+            Role::H => self.rows.checked_add(2), // Two extension lanes for U, outside the H row fold.
+            Role::W2 | Role::W3 => self.rows.checked_add(1)?.checked_mul(2),
+            Role::W4 | Role::BaseMask => self.rows.checked_mul(2),
+        }
+    }
+    fn row_variables(self) -> usize {
+        (usize::BITS - (self.rows - 1).leading_zeros()) as usize
+    }
+    fn fold_mask_words(self) -> usize {
+        1 + 2 * self.row_variables()
+    }
+    fn domain(self) -> usize {
+        1 << self.code_log
+    }
+    fn absorb(self, tr: &mut Transcript, label: &[u8]) {
+        let mut bytes = [0; 40];
+        for (out, n) in bytes.chunks_exact_mut(8).zip([
+            self.rows,
+            self.width,
+            self.pads,
+            self.checks,
+            self.code_log as usize,
+        ]) {
+            out.copy_from_slice(&(n as u64).to_le_bytes());
+        }
+        tr.absorb(label, &bytes);
+    }
+}
+
+/// Dimensions chosen by the verifier, never by the proof. U is an extra
+/// extension-field row in H, not a term in the row fold. It uses H's
+/// divisor z^n - 1, its own fresh pads, and zero coefficients beyond the
+/// 2k+1 U words. The switch can have a different domain.
+pub struct Geometry {
+    a: Shape,
+    h: Shape,
+    w2: Shape,
+    switch: switch::Geometry,
+    row_variables: usize,
+    mask_words: usize,
+    source: PadPolicy,
+}
+
+impl Geometry {
+    pub fn new(
+        batch: &Batch<'_>,
+        source: PadPolicy,
+        source_log: u32,
+        next_width: usize,
+        next: PadPolicy,
+        next_log: u32,
+    ) -> Result<Self, Error> {
+        Self::from_layouts(batch.union, source, source_log, next_width, next, next_log)
+    }
+
+    /// Construct verifier-owned commitment geometry before any slot claims
+    /// exist, so A is committed before LogUp and H before slot challenges.
+    pub fn from_layouts(
+        union: crate::RowUnion,
+        source: PadPolicy,
+        source_log: u32,
+        next_width: usize,
+        next: PadPolicy,
+        next_log: u32,
+    ) -> Result<Self, Error> {
+        let width = 1usize
+            .checked_shl(union.a.width_log)
+            .ok_or(Error::Geometry)?;
+        let extent = union
+            .rows
+            .checked_next_power_of_two()
+            .ok_or(Error::Geometry)?;
+        let k = extent.trailing_zeros() as usize;
+        let a = Shape::new(Role::A, union.a.rows, width, source, source_log)?;
+        let h = Shape::new(Role::H, union.h.rows, width, source, source_log)?;
+        let mask_words = 2 * k + 1;
+        if k == 0 || mask_words > width {
+            return Err(Error::Geometry);
+        }
+        let switch = switch::Geometry::new(a.width, a.pads, mask_words + h.pads, next_width, next)?;
+        let w2 = Shape::new(Role::W2, switch.rows(), next_width, next, next_log)?;
+        Ok(Self {
+            a,
+            h,
+            w2,
+            switch,
+            row_variables: k,
+            mask_words,
+            source,
+        })
+    }
+
+    fn check_batch(&self, batch: &Batch<'_>) -> Result<(), Error> {
+        if self.a.rows != batch.union.a.rows
+            || self.h.rows != batch.union.h.rows
+            || self.a.width != batch.width
+            || self.row_variables != batch.k
+        {
+            return Err(Error::Geometry);
+        }
+        Ok(())
+    }
+
+    /// Parent context must already bind the block statement, ordered A then H
+    /// commitments, actual slot claims and BAT draws. This adapter does not
+    /// manufacture those claims or alter the installed block transcript.
+    fn transcript(&self, parent: Digest) -> Transcript {
+        let tag = HashTag::for_profile(OPENING_PROFILE);
+        let mut tr =
+            Transcript::new_tagged(OPENING_PROFILE.as_bytes(), *tag.transcript_key().unwrap());
+        tr.absorb(b"b6b-native-rung-parent", &parent);
+        self.a.absorb(&mut tr, b"b6b-a-geometry");
+        self.h.absorb(&mut tr, b"b6b-h-geometry");
+        tr.absorb_u64(b"b6b-u-coefficients-in-h", self.mask_words as u64);
+        self.w2.absorb(&mut tr, b"b6b-w2-geometry");
+        tr
+    }
+
+    fn source_positions(&self, tr: &mut Transcript, w2_root: &Digest) -> Vec<usize> {
+        tr.absorb(b"b6b-bind-w2-before-old-positions", w2_root);
+        tr.challenge_indices(self.a.checks, self.a.domain())
+    }
+
+    /// Layout of one old position without duplicate indices across roles.
+    pub fn old_position_bytes(&self) -> usize {
+        8 + [self.a, self.h]
+            .into_iter()
+            .map(|s| 8 * s.physical_rows().unwrap() + 32 + 32 * s.code_log as usize)
+            .sum::<usize>()
+    }
+
+    pub fn first_shapes(&self) -> (Shape, Shape, Shape) {
+        (self.a, self.h, self.w2)
+    }
+
+    pub fn first_fold_rounds(&self) -> usize {
+        self.row_variables
+    }
+}
+
+struct Oracle {
+    shape: Shape,
+    encoded: Vec<Fp>,
+    salts: Vec<[u8; 32]>,
+    tree: MerkleTree,
+}
+
+/// Coefficient basis, not the installed evaluation-basis PCS encoder:
+/// D(z) + (z^n - 1)P(z), at z = generator * omega_N^i.
+fn encode(
+    out: &mut [Fp],
+    shape: Shape,
+    coset: &[Fp],
+    ntt: &NttTables,
+    message: impl Fn(usize) -> Fp,
+    pads: impl Fn(usize) -> Fp,
+) -> Result<(), Error> {
+    for (i, coefficient) in out[..shape.width].iter_mut().enumerate() {
+        *coefficient = message(i);
+        if coefficient.0 >= P {
+            return Err(Error::NonCanonical);
+        }
+    }
+    for i in 0..shape.pads {
+        let p = pads(i);
+        if p.0 >= P {
+            return Err(Error::NonCanonical);
+        }
+        out[i] = out[i].sub(p);
+        out[shape.width + i] = p;
+    }
+    for (v, &z) in out.iter_mut().zip(coset) {
+        *v = v.mul(z);
+    }
+    ntt.forward(out);
+    Ok(())
+}
+
+impl Oracle {
+    fn commit(
+        shape: Shape,
+        message: impl Fn(usize, usize) -> Fp,
+        pads: impl Fn(usize, usize) -> Fp,
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<Self, Error> {
+        if ntt.max_log < shape.code_log {
+            return Err(Error::Geometry);
+        }
+        let size = shape.domain();
+        let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+        let len = rows * size;
+        let mut encoded = Vec::new();
+        encoded
+            .try_reserve_exact(len)
+            .map_err(|_| Error::Allocation)?;
+        encoded.resize(len, Fp::ZERO);
+        let coset = coset_powers(Fp::new(GENERATOR), size);
+        for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
+            encode(
+                codeword,
+                shape,
+                &coset,
+                ntt,
+                |i| message(row, i),
+                |i| pads(row, i),
+            )?;
+        }
+        let tag = shape.role.tag();
+        let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+        let mut salts = Vec::new();
+        salts
+            .try_reserve_exact(size)
+            .map_err(|_| Error::Allocation)?;
+        for leaf in &mut leaves {
+            let salt = coins.salt();
+            *leaf = salt_leaf_keyed(leaf, &salt, tag.leaf_key());
+            salts.push(salt);
+        }
+        let tree = MerkleTree::build_keyed(leaves, tag.node_key());
+        Ok(Self {
+            shape,
+            encoded,
+            salts,
+            tree,
+        })
+    }
+    fn root(&self) -> Digest {
+        self.tree.root()
+    }
+    fn open(&self, at: usize) -> Column {
+        Column {
+            words: self
+                .encoded
+                .chunks_exact(self.shape.domain())
+                .map(|row| row[at])
+                .collect(),
+            salt: self.salts[at],
+            path: self.tree.path(at),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Column {
+    pub words: Vec<Fp>,
+    pub salt: [u8; 32],
+    pub path: Vec<Digest>,
+}
+
+fn authenticate(shape: Shape, root: &Digest, at: usize, opening: &Column) -> Result<(), Error> {
+    if at >= shape.domain()
+        || Some(opening.words.len()) != shape.physical_rows()
+        || opening.path.len() != shape.code_log as usize
+    {
+        return Err(Error::Geometry);
+    }
+    let tag = shape.role.tag();
+    let mut hash = hasher(tag.column_key());
+    for &word in &opening.words {
+        if word.0 >= P {
+            return Err(Error::NonCanonical);
+        }
+        hash.update(&word.to_bytes());
+    }
+    let leaf = salt_leaf_keyed(hash.finalize().as_bytes(), &opening.salt, tag.leaf_key());
+    if !MerkleTree::verify_path_keyed(root, at, &leaf, &opening.path, tag.node_key()) {
+        return Err(Error::Authentication);
+    }
+    Ok(())
+}
+
+/// The A/H source messages are supplied by the native caller after it has
+/// sampled the compact site masks and unused fill. This object draws its
+/// own RS pads, commits, and retains only the material needed for the rung.
+pub struct CommittedSource<'a> {
+    oracle: Oracle,
+    message: Cow<'a, [Fp]>,
+    pads: Vec<Fp>,
+    mask: Vec<Fp2>,
+}
+
+impl CommittedSource<'_> {
+    pub fn root(&self) -> Digest {
+        self.oracle.root()
+    }
+
+    /// Owned payload bytes for the host's ahead-of-LogUp cache accounting.
+    /// A borrowed source message stays in the caller's memory budget.
+    pub fn owned_host_bytes(&self) -> usize {
+        let messages = match &self.message {
+            Cow::Borrowed(_) => 0,
+            Cow::Owned(words) => words.capacity(),
+        };
+        (messages + self.pads.capacity() + self.oracle.encoded.capacity())
+            * std::mem::size_of::<Fp>()
+            + self.mask.capacity() * std::mem::size_of::<Fp2>()
+            + (self.oracle.salts.capacity() + 2 * self.oracle.tree.num_leaves() - 1) * 32
+    }
+}
+
+fn source<'a>(
+    shape: Shape,
+    message: Cow<'a, [Fp]>,
+    mask_words: usize,
+    ntt: &NttTables,
+    coins: &mut Coins,
+) -> Result<CommittedSource<'a>, Error> {
+    if shape.rows.checked_mul(shape.width) != Some(message.len()) {
+        return Err(Error::Geometry);
+    }
+    let pad_len = shape.rows * shape.pads;
+    let mut pads = Vec::new();
+    pads.try_reserve_exact(pad_len)
+        .map_err(|_| Error::Allocation)?;
+    pads.resize_with(pad_len, || coins.base());
+    let mask: Vec<_> = (0..if shape.role == Role::H {
+        mask_words + shape.pads
+    } else {
+        0
+    })
+        .map(|_| coins.extension())
+        .collect();
+    let oracle = Oracle::commit(
+        shape,
+        |r, c| {
+            if r < shape.rows {
+                message[r * shape.width + c]
+            } else if c < mask_words {
+                lane(mask[c], r - shape.rows)
+            } else {
+                Fp::ZERO
+            }
+        },
+        |r, c| {
+            if r < shape.rows {
+                pads[r * shape.pads + c]
+            } else {
+                lane(mask[mask_words + c], r - shape.rows)
+            }
+        },
+        ntt,
+        coins,
+    )?;
+    Ok(CommittedSource {
+        oracle,
+        message,
+        pads,
+        mask,
+    })
+}
+
+impl Geometry {
+    pub fn commit_a<'a>(
+        &self,
+        message: &'a [Fp],
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<CommittedSource<'a>, Error> {
+        source(self.a, Cow::Borrowed(message), 0, ntt, coins)
+    }
+    pub fn commit_h<'a>(
+        &self,
+        message: &'a [Fp],
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<CommittedSource<'a>, Error> {
+        source(self.h, Cow::Borrowed(message), self.mask_words, ntt, coins)
+    }
+
+    /// Own the compact source words across the native prover's pre-LogUp
+    /// stage without a self-referential borrow of its staging buffer.
+    pub fn commit_a_owned(
+        &self,
+        message: Vec<Fp>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<CommittedSource<'static>, Error> {
+        source(self.a, Cow::Owned(message), 0, ntt, coins)
+    }
+
+    pub fn commit_h_owned(
+        &self,
+        message: Vec<Fp>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<CommittedSource<'static>, Error> {
+        source(self.h, Cow::Owned(message), self.mask_words, ntt, coins)
+    }
+}
+
+fn lane(v: Fp2, lane_index: usize) -> Fp {
+    if lane_index == 0 {
+        v.c0
+    } else {
+        v.c1
+    }
+}
+
+#[derive(Clone)]
+pub struct OldColumn {
+    pub at: usize,
+    pub a: Column,
+    pub h: Column,
+}
+
+#[derive(Clone)]
+pub struct Rung {
+    pub w2_root: Digest,
+    pub fold: FoldProof,
+    pub old_columns: Vec<OldColumn>,
+}
+
+pub struct ProverSwitch {
+    pub witness: switch::OracleWitness,
+    oracle: Oracle,
+    mask: Vec<Fp2>,
+}
+
+impl ProverSwitch {
+    pub fn open(&self, at: usize) -> Result<Column, Error> {
+        if at >= self.oracle.shape.domain() {
+            return Err(Error::Geometry);
+        }
+        Ok(self.oracle.open(at))
+    }
+}
+
+fn commit_switch(
+    shape: Shape,
+    witness: switch::OracleWitness,
+    ntt: &NttTables,
+    coins: &mut Coins,
+) -> Result<ProverSwitch, Error> {
+    let prefix = match shape.role {
+        Role::W2 | Role::W3 => shape.fold_mask_words(),
+        Role::W4 => 0,
+        _ => return Err(Error::Geometry),
+    };
+    let mask: Vec<_> = (0..if prefix == 0 { 0 } else { prefix + shape.pads })
+        .map(|_| coins.extension())
+        .collect();
+    let oracle = Oracle::commit(
+        shape,
+        |r, c| {
+            let (r, l) = (r / 2, r % 2);
+            if r < shape.rows {
+                lane(witness.row(r).expect("validated switch dimensions").0[c], l)
+            } else {
+                lane(
+                    mask.get(c)
+                        .copied()
+                        .filter(|_| c < prefix)
+                        .unwrap_or(Fp2::ZERO),
+                    l,
+                )
+            }
+        },
+        |r, c| {
+            let (r, l) = (r / 2, r % 2);
+            if r < shape.rows {
+                lane(witness.row(r).expect("validated switch dimensions").1[c], l)
+            } else {
+                lane(mask[prefix + c], l)
+            }
+        },
+        ntt,
+        coins,
+    )?;
+    Ok(ProverSwitch {
+        witness,
+        oracle,
+        mask,
+    })
+}
+
+impl Geometry {
+    pub fn prove_first(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+    ) -> Result<(Rung, ProverSwitch), Error> {
+        self.check_batch(batch)?;
+        if a.oracle.shape != self.a
+            || h.oracle.shape != self.h
+            || h.mask.len() != self.mask_words + self.h.pads
+        {
+            return Err(Error::Geometry);
+        }
+        let mut tr = self.transcript(parent);
+        // Both transcript roles refer to the same H root. Its final two
+        // physical lanes are authenticated together with the base H rows.
+        let roots = Roots {
+            a: a.root(),
+            h: h.root(),
+            mask: h.root(),
+        };
+        let start = Source {
+            a_message: &a.message,
+            h_message: &h.message,
+            a_pads: &a.pads,
+            h_pads: &h.pads,
+        };
+        let (fold, _, folded_source) = prove(
+            batch,
+            self.source,
+            start,
+            roots,
+            &h.mask[..self.mask_words],
+            &mut tr,
+        )?;
+        let witness = self
+            .switch
+            .pack(folded_source, &h.mask, || coins.extension())?;
+        let switched = commit_switch(self.w2, witness, ntt, coins)?;
+        let w2_root = switched.oracle.root();
+        let old_columns = self
+            .source_positions(&mut tr, &w2_root)
+            .into_iter()
+            .map(|at| OldColumn {
+                at,
+                a: a.oracle.open(at),
+                h: h.oracle.open(at),
+            })
+            .collect();
+        Ok((
+            Rung {
+                w2_root,
+                fold,
+                old_columns,
+            },
+            switched,
+        ))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct GeneratorTarget {
+    pub at: usize,
+    pub folded_source: Fp2,
+    pub u: Fp2,
+}
+
+/// Every target refers to exactly this W2 root. The verifier still has to
+/// prove that its evaluations and scalar target hold on the same W2 data.
+pub struct PendingSwitch<'g, 'b, 'claims> {
+    geometry: &'g Geometry,
+    batch: &'b Batch<'claims>,
+    root: Digest,
+    scalar: Pending,
+    generators: Vec<GeneratorTarget>,
+    transcript: Transcript,
+}
+
+impl PendingSwitch<'_, '_, '_> {
+    pub fn root(&self) -> Digest {
+        self.root
+    }
+    pub fn scalar_target(&self) -> Fp2 {
+        self.scalar.target
+    }
+    pub fn generators(&self) -> &[GeneratorTarget] {
+        &self.generators
+    }
+
+    /// The next stage can continue from this binding, without starting a new
+    /// independent Fiat–Shamir transcript that forgets the sample positions.
+    pub fn transcript(&self) -> Transcript {
+        Transcript::clone_state(&self.transcript)
+    }
+
+    pub fn verify_w2_column(&self, at: usize, opening: &Column) -> Result<(), Error> {
+        authenticate(self.geometry.w2, &self.root, at, opening)
+    }
+
+    pub fn target_weight(&self, row: usize, col: usize) -> Result<Fp2, Error> {
+        Ok(self
+            .geometry
+            .switch
+            .carried_target_weight(self.batch, &self.scalar, row, col)?)
+    }
+
+    pub fn source_weight(&self, at: usize, row: usize, col: usize) -> Result<Fp, Error> {
+        Ok(self
+            .geometry
+            .switch
+            .source_generator_weight(self.geometry.a.code_log, at, row, col)?)
+    }
+
+    /// This includes the entirety of the U message and its original pads.
+    /// W2's independent pads have no coordinate in either old generator.
+    pub fn u_weight(&self, at: usize, row: usize, col: usize) -> Result<Fp, Error> {
+        let g = self.geometry;
+        if at >= g.h.domain() || row >= g.w2.rows || col >= g.w2.width {
+            return Err(Error::Geometry);
+        }
+        let base = g.a.width + g.a.pads;
+        let flat = row * g.w2.width + col;
+        if flat < base || flat >= base + g.mask_words + g.h.pads {
+            return Ok(Fp::ZERO);
+        }
+        let z = Fp::new(GENERATOR).mul(Fp::two_adic_root(g.h.code_log).pow(at as u64));
+        let offset = flat - base;
+        Ok(if offset < g.mask_words {
+            z.pow(offset as u64)
+        } else {
+            z.pow(g.h.width as u64)
+                .sub(Fp::ONE)
+                .mul(z.pow((offset - g.mask_words) as u64))
+        })
+    }
+}
+
+impl Geometry {
+    pub fn replay_first<'g, 'b, 'claims>(
+        &'g self,
+        batch: &'b Batch<'claims>,
+        parent: Digest,
+        a_root: Digest,
+        h_root: Digest,
+        proof: &Rung,
+    ) -> Result<PendingSwitch<'g, 'b, 'claims>, Error> {
+        self.check_batch(batch)?;
+        let roots = Roots {
+            a: a_root,
+            h: h_root,
+            mask: h_root,
+        };
+        let mut tr = self.transcript(parent);
+        let scalar = replay(batch, self.source, roots, &proof.fold, &mut tr)?;
+        let positions = self.source_positions(&mut tr, &proof.w2_root);
+        if proof.old_columns.len() != positions.len() {
+            return Err(Error::Geometry);
+        }
+        let mut generators = Vec::with_capacity(positions.len());
+        for (at, opened) in positions.into_iter().zip(&proof.old_columns) {
+            if at != opened.at {
+                return Err(Error::Authentication);
+            }
+            authenticate(self.a, &a_root, at, &opened.a)?;
+            authenticate(self.h, &h_root, at, &opened.h)?;
+            let (h, u) = opened.h.words.split_at(self.h.rows);
+            generators.push(GeneratorTarget {
+                at,
+                folded_source: batch.fold_source_column(&scalar, &opened.a.words, h)?,
+                u: Fp2::new(u[0], u[1]),
+            });
+        }
+        // Explicitly bind the public targets before any future BAT draws.
+        tr.absorb_fp2(b"b6b-w2-scalar-target", &[scalar.target]);
+        for g in &generators {
+            tr.absorb_u64(b"b6b-w2-old-index", g.at as u64);
+            tr.absorb_fp2(b"b6b-w2-old-targets", &[g.folded_source, g.u]);
+        }
+        Ok(PendingSwitch {
+            geometry: self,
+            batch,
+            root: proof.w2_root,
+            scalar,
+            generators,
+            transcript: tr,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests;

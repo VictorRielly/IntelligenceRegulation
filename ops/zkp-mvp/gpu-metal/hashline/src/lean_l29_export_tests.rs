@@ -230,7 +230,7 @@ fn lean_l29_export_the_classify_stages() {
         let spec = st.boundary_spec(k + 1).unwrap();
         let root = bseg.b_root.expect("a block segment carries its boundary root");
         protocol::absorb_root(&mut tr, b"B", &root, spec.commitment_rows(), spec.log_n());
-        let view = CoreView { a_root: bseg.a_root, h_root: bseg.h_root, mask_root: bseg.mask_root, slots: &bseg.slots, mask_open: &bseg.mask_open, a_open: &bseg.a_open, h_open: &bseg.h_open };
+        let view = CoreView { b6b_open: None, a_root: bseg.a_root, h_root: bseg.h_root, mask_root: bseg.mask_root, slots: &bseg.slots, mask_open: &bseg.mask_open, a_open: &bseg.a_open, h_open: &bseg.h_open };
         let ssh = st.stage_shape(k).unwrap();
         let mut ph = timing::Phases::start();
         let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, blk, view, &ntt, &mut tr, &mut ph).expect("verify_core");

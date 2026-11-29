@@ -60,7 +60,9 @@ fn every_shape() -> Vec<Shape> {
 /// unregistered class, its strings in `shape.rs` beside W16's, each with its
 /// own four keys; measured here exactly as W16's are.
 pub(super) fn opt_in_unregistered_shapes() -> Vec<Shape> {
-    super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect()
+    let mut v: Vec<Shape> = super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect();
+    v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24));
+    v
 }
 
 /// `clog2`, as `Shape::natural_log` uses it
@@ -210,12 +212,19 @@ fn every_registered_profile_is_covered_and_every_tagged_ones_keys_are_pairwise_d
     // accuracy run. They are then measured with the registered ones (their
     // keys enter (3) below), and the registry comparison holds over both.
     let opt_in = opt_in_unregistered_shapes();
-    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len());
+    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 1);
     for sh in &opt_in {
         assert!(sh.range16(), "{}: an opt-in W16 profile does not build a W16 shape", sh.name);
-        // D59: a W16R2 entry is at rate 1/2 with its Q, every W16 one at 1/4 with 256
-        let want = if super::shape::is_w16r2_profile(sh.profile) { (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS) } else { (4, 256) };
-        assert_eq!((sh.inv_rate, sh.opened_cols, sh.endpoint_inv_rate), (want.0, want.1, want.0), "{}: an opt-in profile's PCS geometry is not its family's", sh.name);
+        // D59 / W16B6B: W16B6B pairs rate-1/2 block Q=280 with rate-1/8 W16B1 endpoints;
+        // W16R2 entries are at rate 1/2 with Q=280, every W16 one at 1/4 with 256.
+        let want = if sh.profile == super::shape::W16B6B_SHIELD_T128_H24 {
+            (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, 8)
+        } else if super::shape::is_w16r2_profile(sh.profile) {
+            (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, super::shape::W16R2_INV_RATE)
+        } else {
+            (4, 256, 4)
+        };
+        assert_eq!((sh.inv_rate, sh.opened_cols, sh.endpoint_inv_rate), want, "{}: an opt-in profile's PCS geometry is not its family's", sh.name);
         assert!(!shapes.iter().any(|r| r.profile == sh.profile), "{}: a W16 profile is on a registered block list; it is no longer opt-in, so move it", sh.profile);
         assert!(!runs.contains(&sh.profile), "{}: a W16 profile is a registered run profile", sh.profile);
         assert!(super::run::accuracy_run_profile(sh.profile).is_none(), "{}: a W16 block profile has a registered run profile", sh.profile);
@@ -519,6 +528,7 @@ fn the_capture_writer_pins_every_run_layer_source_it_depends_on() {
             "src/private_block/accuracy_public.rs",
             "src/private_block/accuracy_tables.rs",
             "src/private_block/argument.rs",
+            "src/private_block/block_compact.rs",
             "src/private_block/boundary.rs",
             "src/private_block/endpoint_g.rs",
             "src/private_block/hash_domain.rs",

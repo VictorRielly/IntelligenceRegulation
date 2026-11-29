@@ -1,0 +1,28 @@
+{
+  "build_and_legacy_replay_guard": "b4d61b7bb32c",
+  "compact_replay_guard": "3bdc9f822a03",
+  "verifier_sha256": "f4faa8df2324779e44c0a89eefe247753ea6828cdb8c6d27730070e164c859fb",
+  "targeted_source_tests_passed": [
+    "w16r2_profiles_fix_rate_one_half_and_q_280_and_change_nothing_else",
+    "b6b_is_additive_and_keeps_the_native_circuit_layout",
+    "w16r2_rung_core_proves_and_verifies_and_its_golden_digest_is_pinned"
+  ],
+  "legacy_seeded_digest": "96e4f0b6f34f78762df36c5fc9a19b8578f067521de101244c7cd43f996479f0",
+  "legacy_proof_bytes": 669561472,
+  "legacy_frames_rehashed_and_verified": 28,
+  "retained_compact_proof_bytes": 45808552,
+  "compact_frames_rehashed_and_verified": 28,
+  "changed_protocol_binding_fields": [
+    "block_profile",
+    "classifier_profile_digest",
+    "input_token_endpoint_root",
+    "parameter_line",
+    "run_profile",
+    "scope",
+    "trained_statement_identity"
+  ],
+  "other_canonical_fields_unchanged": 31,
+  "reported_whole_run_floor_bits_for_both": 97,
+  "verdict_for_both": "not-flagged",
+  "corrected_build_compact_native_verify_seconds": 42.47
+}

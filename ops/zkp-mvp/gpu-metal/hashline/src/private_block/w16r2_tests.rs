@@ -139,7 +139,7 @@ fn verify(sh: &Shape, blk: &BlockPublic, core: &CoreProof) -> Result<(), String>
     let lay = Layout::for_shape(sh)?;
     let ntt = NttTables::new(protocol::ntt_log_at(sh));
     let mut vt = header(sh, &lay);
-    let view = CoreView { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
+    let view = CoreView { b6b_open: None, a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
     let mut vph = super::timing::Phases::start();
     protocol::verify_core(sh, &lay, blk, view, &ntt, &mut vt, &mut vph).map(|_| ())
 }
@@ -823,13 +823,13 @@ fn w16r2_control_b_a_wrong_opened_column_is_rejected() {
     let core = prove(&sh, &blk, w).unwrap();
     verify(&sh, &blk, &core).expect("the honest W16R2 rung core");
     for which in ["A", "H"] {
-        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
+        let mut bad = CoreProof { b6b_open: None, slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
         let o = if which == "A" { &mut bad.a_open } else { &mut bad.h_open };
         o.columns[0].1[0] = o.columns[0].1[0].add(Fp::ONE);
         let e = verify(&sh, &blk, &bad).expect_err("CONTROL (b): AN EDITED BLOCK COLUMN WAS ACCEPTED");
         assert!(e.starts_with(&format!("{which}: pcs zk: Merkle path")), "{e}");
         eprintln!("W16R2 control (b) rung block, one {which} column entry changed: REJECTED: {e}");
-        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
+        let mut bad = CoreProof { b6b_open: None, slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
         let o = if which == "A" { &mut bad.a_open } else { &mut bad.h_open };
         let k = (1..o.columns.len()).find(|&k| o.columns[k].0 != o.columns[0].0).unwrap();
         o.columns.swap(0, k);
@@ -1177,7 +1177,7 @@ fn w16r2_control_d_a_forged_pad_half_is_rejected() {
     assert!(accepted as f64 <= mean + 5.0 * sd, "the pad-only forgery is accepted above its exact rate: a pad half is not bound like a data half");
     // a real block proof
     let core = prove(&sh, &blk, w).unwrap();
-    let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
+    let mut bad = CoreProof { b6b_open: None, slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
     bad.a_open.group_vecs[0][n] = bad.a_open.group_vecs[0][n].add(Fp2::ONE);
     let e = verify(&sh, &blk, &bad).expect_err("CONTROL (d): A FORGED PAD ENTRY IN A BLOCK PROOF WAS ACCEPTED");
     assert!(e.starts_with("A: pcs zk"), "{e}");
@@ -1213,7 +1213,7 @@ fn w16r2_control_e_a_receipt_at_another_rate_or_q_is_rejected() {
         ("every A clear vector cut to n + 256 (256 pads)", |o, n| { for v in o.group_vecs.iter_mut() { v.truncate(n + 256); } o.prox_vec.truncate(n + 256); }, "A: pcs zk: group vector 0 has length 16640"),
     ];
     for (what, edit, want) in edits {
-        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
+        let mut bad = CoreProof { b6b_open: None, slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
         edit(&mut bad.a_open, n);
         let e = verify(&sh, &blk, &bad).expect_err("CONTROL (e): A RECEIPT WITH ANOTHER Q VERIFIED");
         assert!(e.starts_with(want), "{what}: {e}");
@@ -4638,7 +4638,7 @@ fn sc_chain_fast_all_call_sites_byte_identical() {
                 sc_counts[k + 1] = crate::gpu::metal_sc_chain_fast_batches_for_test() - sc_b;
                 pending = oc;
                 let end = pos_tag(&tr);
-                let seg = wire::Segment {
+                let seg = wire::Segment { b6b_open: None,
                     b_root: Some(cur.root()),
                     a_root: core.a_root,
                     h_root: core.h_root,
@@ -5150,7 +5150,7 @@ fn host_fast_all_call_sites_byte_identical() {
                 let in_open = powner.into_opening(&pspec, &claims, &mut tr).expect("classify boundary into_opening");
                 pending = oc;
                 let end = pos_tag(&tr);
-                let seg = wire::Segment {
+                let seg = wire::Segment { b6b_open: None,
                     b_root: Some(cur.root()),
                     a_root: core.a_root,
                     h_root: core.h_root,
@@ -6918,7 +6918,7 @@ fn host_fast_w2_all_call_sites_byte_identical() {
                 let in_open = powner.into_opening(&pspec, &claims, &mut tr).expect("classify boundary into_opening");
                 pending = oc;
                 let end = pos_tag(&tr);
-                let seg = wire::Segment {
+                let seg = wire::Segment { b6b_open: None,
                     b_root: Some(cur.root()),
                     a_root: core.a_root,
                     h_root: core.h_root,
@@ -7073,7 +7073,7 @@ fn host_fast_all_three_switches_verifier_isolation_gate() {
         vtr.absorb(b"schedule", &lay.schedule_digest());
         let mut vph = super::timing::Phases::start();
         let view = protocol::CoreView {
-            a_root: core.a_root,
+            b6b_open: None, a_root: core.a_root,
             h_root: core.h_root,
             mask_root: core.mask_root,
             slots: &core.slots,

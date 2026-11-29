@@ -190,7 +190,7 @@ fn lean_l10_export_the_w16r2_rung_openings() {
     // the replay IS the body: the same transcript after H
     {
         let mut vt = header(&sh, &lay);
-        let view = CoreView { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
+        let view = CoreView { b6b_open: None, a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
         let mut vph = super::timing::Phases::start();
         protocol::verify_core(&sh, &lay, &blk, view, &ntt, &mut vt, &mut vph).expect("the honest core verifies");
         assert_eq!(vt.state(), tr.state(), "the step-by-step replay left the body's transcript");

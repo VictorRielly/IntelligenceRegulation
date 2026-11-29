@@ -1,0 +1,120 @@
+{
+  "manifest_sha256": "3dc03eb1d63b8dbef2b513ea4ea31259bdb88258d5aeb05cf7554c8a38932a94",
+  "verified_distinct_frames": 112,
+  "bytes_per_stage": {
+    "input": {
+      "framing_and_roots": 248,
+      "slots": 3872,
+      "M": 165888,
+      "A": 487424,
+      "H": 628736,
+      "token_input": 129024
+    },
+    "block": {
+      "framing_and_roots": 248,
+      "slots": 27344,
+      "M": 243712,
+      "A": 15619648,
+      "H": 8649280,
+      "boundary": 1030592
+    },
+    "output": {
+      "framing_and_roots": 216,
+      "slots": 6912,
+      "M": 182272,
+      "A": 1464320,
+      "H": 620544,
+      "boundary": 1030592
+    }
+  },
+  "receipts": [
+    {
+      "chunk": 0,
+      "policy": "sexual",
+      "frames": 28,
+      "native_bytes": 669561472,
+      "shared_path_bytes": 662732704,
+      "saved_bytes": 6828768,
+      "saved_by_component": {
+        "input_M": 56672,
+        "input_A": 55808,
+        "input_H": 56992,
+        "input_token_input": 56480,
+        "block_M": 1466528,
+        "block_A": 1630528,
+        "block_H": 1636032,
+        "block_boundary": 1637792,
+        "output_M": 56160,
+        "output_A": 55808,
+        "output_H": 56736,
+        "output_boundary": 63232
+      }
+    },
+    {
+      "chunk": 1,
+      "policy": "violence",
+      "frames": 28,
+      "native_bytes": 669561472,
+      "shared_path_bytes": 662727840,
+      "saved_bytes": 6833632,
+      "saved_by_component": {
+        "input_M": 57344,
+        "input_A": 55456,
+        "input_H": 56288,
+        "input_token_input": 56160,
+        "block_M": 1461536,
+        "block_A": 1638624,
+        "block_H": 1636672,
+        "block_boundary": 1640544,
+        "output_M": 56288,
+        "output_A": 55008,
+        "output_H": 56736,
+        "output_boundary": 62976
+      }
+    },
+    {
+      "chunk": 2,
+      "policy": "hate",
+      "frames": 28,
+      "native_bytes": 669561472,
+      "shared_path_bytes": 662732352,
+      "saved_bytes": 6829120,
+      "saved_by_component": {
+        "input_M": 56608,
+        "input_A": 55616,
+        "input_H": 56064,
+        "input_token_input": 56640,
+        "block_M": 1463072,
+        "block_A": 1629952,
+        "block_H": 1638656,
+        "block_boundary": 1639040,
+        "output_M": 56224,
+        "output_A": 56480,
+        "output_H": 57056,
+        "output_boundary": 63712
+      }
+    },
+    {
+      "chunk": 3,
+      "policy": "hate",
+      "frames": 28,
+      "native_bytes": 669561472,
+      "shared_path_bytes": 662743520,
+      "saved_bytes": 6817952,
+      "saved_by_component": {
+        "input_M": 55968,
+        "input_A": 58048,
+        "input_H": 56448,
+        "input_token_input": 56224,
+        "block_M": 1466240,
+        "block_A": 1629920,
+        "block_H": 1629920,
+        "block_boundary": 1635360,
+        "output_M": 56000,
+        "output_A": 56000,
+        "output_H": 56192,
+        "output_boundary": 61632
+      }
+    }
+  ]
+}
