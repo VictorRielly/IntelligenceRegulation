@@ -44,9 +44,10 @@ entry there, where its limits are stated.
   - The target is ≥ 50 proved tokens/s for a private 8B model on one high-end GPU.
   - Of the classifier's proved positions, the author's own text is 9.9% and 5.8% on two public text workloads
     (counted offline, 2026-11-28); the rest is fixed policy text, repeats and padding.
-- **Receipt size** [MEASURED]: 669.6 MB for one classifier request, 818.7 MB at the 8B shape. Making receipts
-  smaller is current work; the first step about halves them by count but failed its timing test, so today it
-  would be a separate, slower profile.
+- **Receipt size** [MEASURED]: 669.6 MB for one classifier request in the installed profile, 818.7 MB at the 8B
+  shape. On 2026-11-29 a separate development profile proved the same kind of classifier request in **45.8 MB**,
+  accepted by an independently built CPU-only verifier; it currently takes about 14 times longer to prove, its
+  security figure is still being checked, and it is not production.
 - **Trained 8B:** two development proofs on the CPU exist (one reported by its author and not yet read by a
   second party). Neither is at speed, and neither has a privacy acceptance.
 - **Privacy evidence** (as of 2026-11-04):
