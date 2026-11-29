@@ -1,0 +1,32 @@
+{
+  "scope": "Detached prover and guest stage integration through the common classifier entry points. CLI profile selection and parameter wording are tracked separately. No J proof was generated.",
+  "tag": "w16b6b-dev-v2",
+  "native_before_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "ordered_patches": [
+    {
+      "file": "JOINT_FRAMES_DRAFT.patch",
+      "sha256": "2c04d9a9ead695d3792abd9b8fa90a90aaf911696501f0904aaec7086902aad9",
+      "native_after_sha256": "afd556b2b22c715e6f2d1606028260d42a74b714b0359b0239f1e5e520f26b89"
+    },
+    {
+      "file": "JOINT_PROVER_APPROVED.patch",
+      "sha256": "3474ad01fc1d50767e7753158c816c56b2aec8fd4b505bb77c403e53252925d2",
+      "native_after_sha256": "e77a9e749bc25dc8fb2a84f33c2df8a6080f221291a9d623beac0d8a54162ec3"
+    },
+    {
+      "file": "joint_classifier_run.patch",
+      "sha256": "d98be21de8802bd9d5382c10202f123e683679e648044f2c98a3a084fda566a1",
+      "native_after_sha256": "f902ba6ded072050497a625165584099da2deeda3cf296456e80066e25c61d22"
+    }
+  ],
+  "reverse_checked": true,
+  "cpu_classifier_typecheck": {
+    "run_id": "6b4de0f1096f",
+    "ts_end": "2026-11-29T22:40:43Z",
+    "exit": 0,
+    "child_wall_seconds": 8.28153920173645,
+    "peak_rss_gib": 0.79
+  },
+  "typecheck_log_sha256": "78f9246bfe3c25b1ddaeb7bf617e7107273d8ceff1c8d7e63c49c7414d0e6b1d",
+  "frame_census_sha256": "4c9b9abdc97fd882b0e03c3f4ea88f2ec0c40790e22277256b092ca29b77f555"
+}

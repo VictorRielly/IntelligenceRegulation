@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boundary_run as base
-from candidate_spec import FROZEN
+from candidate_spec import FROZEN, read_candidate
 from proven_media.classifier_cli import CONTEXT
 from proven_media.shieldstral_fast_runtime import NATIVE_MODELS
 from proven_media.w16r2_runtime import NATIVE_SETTINGS
@@ -17,6 +17,7 @@ PROFILES = {
     "r2": ("--dev-w16r2-public-content-only", 669_561_472),
     "b1": ("--dev-w16b1-public-content-only", 659_442_304),
     "b6b": (FROZEN.flag, None),
+    "b6b-v2": ("--dev-w16b6b-v2-public-content-only", None),
 }
 
 
@@ -49,6 +50,14 @@ def run(args):
     root = args.work.resolve(strict=True)
     base.require(not (root.stat().st_mode & 0o077), "owner-only measurement directory")
     flag, extent = PROFILES[args.profile]
+    compact = FROZEN
+    if args.profile == "b6b-v2":
+        from replay_revision2 import SPEC
+        compact = read_candidate(SPEC)
+        record = base.read(base.HERE / "REVISION2_TRAINED_RESULT.json")
+        base.require(flag == compact.flag and compact.profile == record["profile"] and
+                     base.sha(SPEC) == record["qualification_inputs_and_crosschecks"]["chosen_spec_sha256"],
+                     "qualified revision 2 parameters")
     binary = args.binary.resolve(strict=True)
     public_dir = root / "public"
     public_dir.mkdir(mode=0o700, exist_ok=True)
@@ -59,6 +68,8 @@ def run(args):
         model_pin = base.read(base.PILOT / "native/c0.sexual.native.json")["verified"]["trained_statement_identity"]
     elif args.profile == "b1":
         model_pin = base.read(base.HERE / "BOUNDARY_RESULT.json")["result"]["model_identity"]
+    elif args.profile == "b6b-v2":
+        model_pin = record["trained_identity"]
     else:
         model_pin = base.read(base.HERE / "TRAINED_RESULT.json")["trained_identity"]
     command = [str(binary), args.phase, flag, "--export", str(kit), "--tables", str(kit / "token_io"),
@@ -74,7 +85,7 @@ def run(args):
         env.update(NATIVE_SETTINGS, HL_PB_TIMING="1")
     else:
         command.extend(["--expect-statement", model_pin, "--min-bits", "97", "--artifact", str(proof)])
-        if args.profile == "b6b":
+        if args.profile in ("b6b", "b6b-v2"):
             env["HL_PB_TIMING"] = "1"
     log = root / (args.phase + ".native.log")
     with log.open("xb") as f:
@@ -95,7 +106,9 @@ def run(args):
     else:
         st = base.read(proof / "statement/statement.json")
         name = {"b1":base.PROFILE, "r2":base.PROFILE.replace("w16b1-dev-only/1","w16r2-dev-only/2"),
-                "b6b":FROZEN.profile}[args.profile]
+                "b6b":FROZEN.profile, "b6b-v2":compact.profile}[args.profile]
+        if compact.parameter_line is not None:
+            base.require(st["parameter_line"] == compact.parameter_line, "qualified parameter wording")
         base.require(st["run_profile"] == name and st["T"] == 128 and st["blocks"] == 26 and
                      st["content_length_n"] == 52 and st["trained_statement_identity"] == model_pin, "trained statement")
     public["binary_sha256"] = base.sha(binary)

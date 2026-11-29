@@ -1,0 +1,694 @@
+--- a/hashline/src/private_block/argument.rs
++++ b/hashline/src/private_block/argument.rs
+@@ -1989,7 +1989,8 @@
+                                 }
+                             }
+                         };
+-                        if !dev {
++                        eprintln!("B6B-TABLE|{s}|{}", if dev {"device"} else {"host_fallback"});
++if !dev {
+                             build_tables_into_with(&def.tabs, &def.pub_gens, n, pd, mt.tables_mut(), s, fold_cache.as_deref_mut());
+                         }
+                         #[cfg(test)]
+--- a/hashline/src/private_block/block_compact.rs
++++ b/hashline/src/private_block/block_compact.rs
+@@ -84,7 +84,7 @@
+         let schedule = schedules(lay)?[usize::from(is_h)];
+         let (packed, masks) = if revision2(lay.shape()) {
+             data.truncate(mask_base * lay.n());
+-            let (packed, masks) = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?;
++            let (packed, masks) = { let astra_timer = std::time::Instant::now(); let astra_value = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?; eprintln!("B6B-DETAIL|pack_source_{}|{:.9}", if is_h {"H"} else {"A"}, astra_timer.elapsed().as_secs_f64()); astra_value };
+             (packed, Some(super::argument::CompactSlotMasks::new(mask_base, masks)))
+         } else {
+             (schedule.prepare_prover(&mut data, &mut coins).map_err(err)?, None)
+@@ -116,13 +116,13 @@
+ ) -> Result<TowerProof, String> {
+     let mut coins = Coins::from_os().map_err(err)?;
+     let encoder = wide_encoder()?;
+-    tower(lay)?.prove_attached_with(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
++    tower(lay)?.prove_attached_with(&{ let astra_timer = std::time::Instant::now(); let astra_value = claims(lay,ac,hc)?; eprintln!("B6B-DETAIL|make_claims|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
+ }
+ 
+ pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+     proof: &TowerProof, ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<(), String> {
+-    tower(lay)?.verify_attached(&claims(lay,ac,hc)?, tr, a, h, proof, ntt).map_err(err)
++    tower(lay)?.verify_attached(&{ let astra_timer = std::time::Instant::now(); let astra_value = claims(lay,ac,hc)?; eprintln!("B6B-DETAIL|make_claims|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }, tr, a, h, proof, ntt).map_err(err)
+ }
+ 
+ pub(super) fn wire(lay: &Layout) -> Result<TowerWire, String> {
+--- a/hashline/src/private_block/protocol.rs
++++ b/hashline/src/private_block/protocol.rs
+@@ -4273,10 +4273,12 @@
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (&a_wide, &h_wide) {
+-        let proof = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
+-        let wire = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
++        let proof = { let astra_timer = std::time::Instant::now(); let astra_value = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?; eprintln!("B6B-DETAIL|direct_tower|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        ph.mark(Half::Open, "compact: attached tower", 1, "tower");
++let wire = { let astra_timer = std::time::Instant::now(); let astra_value = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root); eprintln!("B6B-DETAIL|direct_tower_wire|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }
+             .map_err(|e| format!("compact A/H wire: {e}"))?;
+-        (pcs::OpeningZk::default(), pcs::OpeningZk::default(), Some(wire))
++        ph.mark(Half::Open, "compact: encode tower", 1, "tower");
++(pcs::OpeningZk::default(), pcs::OpeningZk::default(), Some(wire))
+     } else {
+         let mut a = a.ok_or("missing legacy A")?;
+         let mut h = h.ok_or("missing legacy H")?;
+@@ -4448,9 +4450,11 @@
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     if let Some(wire) = v.b6b_open {
+-        let proof = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root)
++        let proof = { let astra_timer = std::time::Instant::now(); let astra_value = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root); eprintln!("B6B-DETAIL|direct_tower_wire|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }
+             .map_err(|e| format!("compact A/H wire: {e}"))?;
+-        super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?;
++        ph.mark(Half::Open, "compact: decode tower", 1, "tower");
++{ let astra_timer = std::time::Instant::now(); let astra_value = super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?; eprintln!("B6B-DETAIL|direct_tower|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        ph.mark(Half::Open, "compact: verify tower", 1, "tower");
+         return Ok(([ic, oc], order));
+     }
+     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
+--- a/hashline/src/private_block/timing.rs
++++ b/hashline/src/private_block/timing.rs
+@@ -195,6 +195,42 @@
+     (field("VmRSS:"), field("VmHWM:"))
+ }
+ 
++
++// Benchmark-only snapshot of successful backend calls. No transcript or proof data.
++#[cfg(not(feature="gpu-metal"))]
++pub(crate) fn phase_devices() -> [u64; 6] { [0; 6] }
++#[cfg(feature="gpu-metal")]
++pub(crate) fn phase_devices() -> [u64; 6] {
++    let (commits, _, _) = crate::gpu::metal_stats();
++    let (batches, rounds) = crate::gpu::metal_batch_stats();
++    let (_, round_seconds) = crate::gpu::metal_sumcheck_stats();
++    [commits, crate::gpu::fused_rs_calls_for_test(),
++     crate::gpu::metal_sparse_fold_calls_for_test(), batches, rounds,
++     (round_seconds * 1e9).round() as u64]
++}
++pub(crate) fn phase_sample(kind: &str, name: &str, before: [u64; 6], seconds: f64) {
++    #[cfg(feature="gpu-metal")]
++    if kind == "stage" {
++        let (calls, chunks, rows, words, seconds) = crate::gpu::metal_wide::metal_wide_stats();
++        eprintln!("B6B-WIDE|{name}|{calls}|{chunks}|{rows}|{words}|{seconds:.9}|{}", crate::gpu::metal_wide::metal_wide_fallbacks());
++eprintln!("B6B-A12|{name}|{:?}", crate::gpu::MetalTables::build_stats());
++    }
++let end = phase_devices();
++    let d: [u64; 6] = std::array::from_fn(|i| end[i] - before[i]);
++    eprintln!("ASTRA-PHASE|{kind}|{name}|{seconds:.9}|{}|{}|{}|{}|{}|{}",
++              d[0], d[1], d[2], d[3], d[4], d[5]);
++}
++
++
++fn astra_process_cpu() -> f64 {
++    #[repr(C)]
++    struct Timespec { sec: std::os::raw::c_long, nsec: std::os::raw::c_long }
++    unsafe extern "C" { fn clock_gettime(id: i32, stamp: *mut Timespec) -> i32; }
++    let mut stamp = Timespec { sec: 0, nsec: 0 };
++    assert_eq!(unsafe { clock_gettime(12, &mut stamp) }, 0);
++    stamp.sec as f64 + stamp.nsec as f64 * 1e-9
++}
++
+ struct Row {
+     label: &'static str,
+     /// the slot index, for a row that is one slot of the argument
+@@ -218,6 +254,8 @@
+     t0: Instant,
+     tick: Instant,
+     rows: Vec<Row>,
++    cpu_at: f64,
++    device_at: [u64; 6],
+ }
+ 
+ impl Phases {
+@@ -225,7 +263,7 @@
+     /// not allocate.
+     pub(crate) fn start() -> Phases {
+         let now = Instant::now();
+-        Phases { on: enabled(), t0: now, tick: now, rows: Vec::new() }
++        Phases { on: enabled(), t0: now, tick: now, rows: Vec::new(), cpu_at: astra_process_cpu(), device_at: phase_devices() }
+     }
+ 
+     // There is deliberately NO accessor for `on`: nothing outside this module
+@@ -290,6 +328,11 @@
+ 
+     fn push(&mut self, half: Half, label: &'static str, slot: Option<usize>, size: u64, unit: &'static str, bytes: u64) {
+         let secs = self.tick.elapsed().as_secs_f64();
++        let cpu_end = astra_process_cpu();
++        eprintln!("B6B-CPU|{}|{label}|{:.9}", if slot.is_some() {"slot"} else {"block"}, cpu_end-self.cpu_at);
++        self.cpu_at = cpu_end;
++phase_sample(if slot.is_some() { "slot" } else { "block" }, label, self.device_at, secs);
++        self.device_at = phase_devices();
+         let (rss, hwm) = mem_mib();
+         self.rows.push(Row { label, slot, half, secs, size, unit, bytes, rss, hwm });
+         // the clock restarts AFTER the `/proc` read, so the reading's own cost
+@@ -354,7 +397,7 @@
+     let t = Instant::now();
+     let out = f();
+     let secs = t.elapsed().as_secs_f64();
+-    println!("PB-SLOTSTEP slot {slot:02} | {label:<34} | {secs:>8.3} s | {size:>12} |");
++    println!("PB-SLOTSTEP slot {slot:02} | {label:<34} | {secs:>10.6} s | {size:>12} |");
+     out
+ }
+ 
+--- a/hashline/src/private_block/token_io/classify_run.rs
++++ b/hashline/src/private_block/token_io/classify_run.rs
+@@ -369,7 +369,7 @@
+     ) -> Result<(), String> {
+         match self {
+             SegmentDispatcher::Sync => {
+-                let bytes = wire::encode_segment(&seg, &lay, geom, &binding, &start, &end)?;
++                let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = wire::encode_segment(&seg, &lay, geom, &binding, &start, &end); eprintln!("B6B-DETAIL|pack_stage_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }?;
+                 drop(seg);
+                 let nbytes = bytes.len() as u64;
+                 ph.mark(timing::Half::Frame, "frame: encode segment", nbytes, "bytes");
+@@ -484,7 +484,7 @@
+     }
+     let mut rng = ZkRng::from_os(&super::super::hash_domain::run_seed_domain(st.profile())).map_err(|e| format!("classifier run randomness: {e}"))?;
+     let tag = sh.hash_tag();
+-    let ntt = NttTables::new(st.ntt_log());
++    let ntt = { let astra_timer = std::time::Instant::now(); let astra_value = NttTables::new(st.ntt_log()); eprintln!("B6B-DETAIL|ntt_tables|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     let mut tr = st.transcript()?;
+     #[cfg(test)]
+     CLASSIFY_HEADERS.with(|c| c.set(c.get() + 1));
+@@ -514,23 +514,27 @@
+     let mut stats = ClassifyRunStats::default();
+ 
+     // ---- stage IN-C
+-    let t0 = Instant::now();
++    let stage_devices = timing::phase_devices();
++            let t0 = Instant::now();
+     let start = position_tag(&tr);
+     let in_lay = super::stage_in_c::layout(sh, cp);
+     let b0 = st.boundary_spec(0)?;
+     let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, &ntt, &mut rng, &mut tr, &tag)?;
+     let end = position_tag(&tr);
+-    let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
++    let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?; eprintln!("B6B-DETAIL|pack_input_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     stats.segment_bytes.push(bytes.len());
+     sink(0, bytes)?;
+-    stats.prove_s.push(t0.elapsed().as_secs_f64());
++    let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+     let in_dec = inp.decommitment;
+     let mut pending: Vec<ZClaim> = inp.pending_b;
+     let mut prev: (BoundarySpec, PreparedBoundary) = (b0, inp.b_owner);
+ 
+     // ---- the blocks, unchanged
+     for k in 0..l {
+-        let t0 = Instant::now();
++        let stage_devices = timing::phase_devices();
++            let t0 = Instant::now();
+         let mut ph = timing::Phases::start();
+         let mut phases: Vec<(&'static str, f64)> = Vec::new();
+         let mut tick = Instant::now();
+@@ -571,7 +575,7 @@
+         pending = oc;
+         let end = position_tag(&tr);
+         let seg = Segment { b6b_open: core.b6b_open, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+-        let bytes = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?;
++        let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?; eprintln!("B6B-DETAIL|pack_stage_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(seg);
+         let nbytes = bytes.len() as u64;
+         ph.mark(timing::Half::Frame, "frame: encode segment", nbytes, "bytes");
+@@ -582,19 +586,24 @@
+         drop(blk);
+         ph.mark(timing::Half::Run, "run: drop block", 1, "block");
+         ph.report("prove", st.profile());
+-        stats.prove_s.push(t0.elapsed().as_secs_f64());
++        let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+     }
+ 
+     // ---- stage OUT-C
+-    let t0 = Instant::now();
++    let stage_devices = timing::phase_devices();
++            let t0 = Instant::now();
+     let start = position_tag(&tr);
+     let (bspec, bowner) = prev;
+     let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, &ntt, &mut rng, &mut tr, &tag)?;
+     let end = position_tag(&tr);
+-    let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
++    let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?; eprintln!("B6B-DETAIL|pack_output_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     stats.segment_bytes.push(bytes.len());
+     sink(l + 1, bytes)?;
+-    stats.prove_s.push(t0.elapsed().as_secs_f64());
++    let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+     Ok((stats, in_dec))
+ }
+ 
+@@ -712,7 +721,7 @@
+                             SegmentSink::accept(disk, index, bytes).map(|()| (index, n))
+                         }
+                         SinkJob::Block { index, seg, lay, geom, binding, start, end } => {
+-                            let enc = wire::encode_segment(&seg, &lay, geom, &binding, &start, &end);
++                            let enc = { let astra_timer = std::time::Instant::now(); let astra_value = wire::encode_segment(&seg, &lay, geom, &binding, &start, &end); eprintln!("B6B-DETAIL|pack_stage_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+                             drop(seg);
+                             enc.and_then(|bytes| {
+                                 let n = bytes.len();
+@@ -736,22 +745,26 @@
+             let mut stats = ClassifyRunStats::default();
+ 
+             // ---- stage IN-C
++            let stage_devices = timing::phase_devices();
+             let t0 = Instant::now();
+             let start = position_tag(tr);
+             let in_lay = super::stage_in_c::layout(sh, cp);
+             let b0 = st.boundary_spec(0)?;
+             let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, ntt, rng, tr, tag)?;
+             let end = position_tag(tr);
+-            let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
++            let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?; eprintln!("B6B-DETAIL|pack_input_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+             dispatcher.send_raw(0, bytes, &mut stats, &mut *sink)?;
+-            stats.prove_s.push(t0.elapsed().as_secs_f64());
++            let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+             let in_dec = inp.decommitment;
+             let mut pending: Vec<ZClaim> = inp.pending_b;
+             let mut prev: (BoundarySpec, PreparedBoundary) = (b0, inp.b_owner);
+ 
+             // ---- the blocks, unchanged
+             for k in 0..l {
+-                let t0 = Instant::now();
++                let stage_devices = timing::phase_devices();
++            let t0 = Instant::now();
+                 let mut ph = timing::Phases::start();
+                 let mut phases: Vec<(&'static str, f64)> = Vec::new();
+                 let mut tick = Instant::now();
+@@ -802,18 +815,23 @@
+                 drop(blk);
+                 ph.mark(timing::Half::Run, "run: drop block", 1, "block");
+                 ph.report("prove", st.profile());
+-                stats.prove_s.push(t0.elapsed().as_secs_f64());
++                let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+             }
+ 
+             // ---- stage OUT-C
++            let stage_devices = timing::phase_devices();
+             let t0 = Instant::now();
+             let start = position_tag(tr);
+             let (bspec, bowner) = prev;
+             let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, ntt, rng, tr, tag)?;
+             let end = position_tag(tr);
+-            let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
++            let bytes = { let astra_timer = std::time::Instant::now(); let astra_value = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?; eprintln!("B6B-DETAIL|pack_output_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+             dispatcher.send_raw(l + 1, bytes, &mut stats, &mut *sink)?;
+-            stats.prove_s.push(t0.elapsed().as_secs_f64());
++            let stage_s = t0.elapsed().as_secs_f64();
++            timing::phase_sample("stage", &stats.prove_s.len().to_string(), stage_devices, stage_s);
++            stats.prove_s.push(stage_s);
+             Ok((stats, in_dec))
+         })(&mut dispatcher, &mut *sink);
+ 
+@@ -917,7 +935,7 @@
+     }
+     let tables = tables.tables();
+     let tag = sh.hash_tag();
+-    let ntt = NttTables::new(st.ntt_log());
++    let ntt = { let astra_timer = std::time::Instant::now(); let astra_value = NttTables::new(st.ntt_log()); eprintln!("B6B-DETAIL|ntt_tables|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     let mut tr = st.transcript()?;
+     let binding = tr.state();
+ 
+@@ -941,12 +959,14 @@
+     let mut prev: (BoundarySpec, Digest) = (b0, b_root);
+     // [GPU-CLASSIFIER LANE, diagnostic only]
+     if timing::enabled() {
+-        println!("PB-CLI verify | stage IN-C | {:.3} s", t_stage.elapsed().as_secs_f64());
++        timing::phase_sample("stage", &(0).to_string(), [0;6], t_stage.elapsed().as_secs_f64());
++println!("PB-CLI verify | stage IN-C | {:.3} s", t_stage.elapsed().as_secs_f64());
+     }
+ 
+     // ---- the blocks
+     for k in 0..l {
+         // [GPU-CLASSIFIER LANE, diagnostic only] the recorder starts before the block load
++        let astra_verify_block = Instant::now();
+         let mut ph = timing::Phases::start();
+         let blk = blocks.block(k)?;
+         if passed[k] != Some(&*blk as *const BlockPublic as usize) {
+@@ -955,7 +975,7 @@
+         ph.mark(timing::Half::Run, "run: block load + statement check", 1, "block");
+         let lay = st.block_layout(k)?;
+         let start = position_tag(&tr);
+-        let (seg, end) = wire::decode_segment_with_root(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start, Some(&prev.1))?;
++        let (seg, end) = { let astra_timer = std::time::Instant::now(); let astra_value = wire::decode_segment_with_root(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start, Some(&prev.1))?; eprintln!("B6B-DETAIL|unpack_stage_frame|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         super::super::hash_domain::segment_paths_are_the_tree_depth(&seg, sh)?;
+         ph.mark(timing::Half::Frame, "frame: decode segment + path depths", segments[k + 1].len() as u64, "bytes");
+         #[cfg(test)]
+@@ -1011,7 +1031,8 @@
+         }
+         #[cfg(test)]
+         super::super::run_capture::stage_end(k + 1, end, &tr);
+-        ph.report("verify", st.profile());
++        timing::phase_sample("stage", &(k+1).to_string(), [0;6], astra_verify_block.elapsed().as_secs_f64());
++ph.report("verify", st.profile());
+     }
+ 
+     // ---- stage OUT-C
+@@ -1028,7 +1049,8 @@
+     }
+     // [GPU-CLASSIFIER LANE, diagnostic only]
+     if timing::enabled() {
+-        println!("PB-CLI verify | stage OUT-C | {:.3} s", t_stage.elapsed().as_secs_f64());
++        timing::phase_sample("stage", &(l+1).to_string(), [0;6], t_stage.elapsed().as_secs_f64());
++println!("PB-CLI verify | stage OUT-C | {:.3} s", t_stage.elapsed().as_secs_f64());
+     }
+     #[cfg(test)]
+     {
+--- a/hashline/src/private_block/token_io/stage_in_c.rs
++++ b/hashline/src/private_block/token_io/stage_in_c.rs
+@@ -316,12 +316,14 @@
+     }
+     tr.absorb_u64(b"pb-run-stage", 0);
+     tr.absorb(b"pb-run-block", &cp.emb_digest);
++    let astra_edge = (std::time::Instant::now(), super::super::timing::phase_devices());
+     let b_words: Vec<Fp> = b_plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
+     let b_owner = if super::classify::classify_host_fast_on() {
+         boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
+     } else {
+         boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
+     };
++    super::super::timing::phase_sample("edge", "boundary_commit", astra_edge.1, astra_edge.0.elapsed().as_secs_f64());
+     protocol::absorb_root(tr, b"B", &b_owner.root(), b_spec.commitment_rows(), b_spec.log_n());
+     let params = lay.params;
+     let zko = ZkOpts::standard(&params);
+--- a/hashline/src/private_block/token_io/stage_out_c.rs
++++ b/hashline/src/private_block/token_io/stage_out_c.rs
+@@ -646,9 +646,11 @@
+     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
+     let h_open = pcs::open_zk(&h, &hc, tr);
+     drop(h);
++    let astra_edge = (std::time::Instant::now(), super::super::timing::phase_devices());
+     let mut claims = pending_b;
+     claims.extend(ic);
+     let b_open = b_owner.into_opening(b_spec, &claims, tr)?;
++    super::super::timing::phase_sample("edge", "boundary_open", astra_edge.1, astra_edge.0.elapsed().as_secs_f64());
+     Ok(OutCProved { seg: StageSegment { b_root: None, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![b_open] } })
+ }
+ 
+@@ -714,7 +716,8 @@
+     pcs::verify_zk_tagged(&params, &zko, &protocol::commitment(seg.h_root, lay.h_rows, lay.log_n), &hc, &seg.h_open, ntt, tr, tag).map_err(|e| format!("stage OUT-C H (the LogUp sum claim is part of this opening): {e}"))?;
+     #[cfg(test)]
+     super::super::run_capture::pcs(capture_h_geom("H-out", "stage-out-c", lay, seg.h_root), &hc, &seg.h_open, ntt, rc_before, tr);
+-    let mut claims = pending_b;
++    let astra_verify_boundary = std::time::Instant::now();
++let mut claims = pending_b;
+     #[cfg(test)]
+     let (pending_n, incoming_n) = (claims.len(), ic.len());
+     claims.extend(ic);
+@@ -723,7 +726,8 @@
+     #[cfg(test)]
+     let rc_before = super::super::run_capture::checkpoint(tr);
+     pcs::verify_zk_tagged(&bp, &ZkOpts::standard(&bp), &protocol::commitment(*b_root, b_spec.commitment_rows(), b_spec.log_n()), &claims, &seg.closes[0], ntt, tr, tag).map_err(|e| format!("B_out: {e}"))?;
+-    // B_out: the last block's outgoing equality slot's claims, then OUTC-00's
++    super::super::timing::phase_sample("edge", "boundary_open", [0;6], astra_verify_boundary.elapsed().as_secs_f64());
++// B_out: the last block's outgoing equality slot's claims, then OUTC-00's
+     #[cfg(test)]
+     super::super::run_capture::pcs(
+         super::super::run_capture::Geom {
+--- a/wide/row_fold/native/bat.rs
++++ b/wide/row_fold/native/bat.rs
+@@ -110,7 +110,7 @@
+     let domain = source.domain();
+     let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
+     let coset = Fp::new(GENERATOR);
+-    bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset);
++    { let astra_timer = std::time::Instant::now(); let astra_value = bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset); eprintln!("B6B-DETAIL|batch_generator_message|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     drop(scratch);
+     let omega = Fp::two_adic_root(source.code_log);
+     for &(at, a, u) in &draws.pairs {
+@@ -155,7 +155,7 @@
+             &self.generators,
+             self.batch.allow_zero,
+         )?;
+-        let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
++        let mut weights = { let astra_timer = std::time::Instant::now(); let astra_value = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?; eprintln!("B6B-DETAIL|w2_generator_weights|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         let scale = draws.scalar.mul(self.scalar.epsilon);
+         let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
+             column: t.column,
+@@ -163,7 +163,7 @@
+             point: t.point,
+             amount: scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row)),
+         }).collect();
+-        bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
++        { let astra_timer = std::time::Instant::now(); let astra_value = bat_kernel::add_terms(&mut weights[..g.a.width], &terms); eprintln!("B6B-DETAIL|w2_add_terms|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         let u_base = g.a.width + g.a.pads;
+         add_mask_target(&mut weights[u_base..], &self.scalar.point, draws.scalar);
+         Ok(SwitchBatch {
+--- a/wide/row_fold/native/bat_kernel.rs
++++ b/wide/row_fold/native/bat_kernel.rs
+@@ -20,7 +20,7 @@
+             let v = if lane == 0 { a.c0 } else { a.c1 };
+             tile[at] = tile[at].add(v);
+         }
+-        ntt.forward(tile);
++        { let astra_timer = std::time::Instant::now(); let astra_value = ntt.forward(tile); eprintln!("B6B-DETAIL|batch_generator_ntt|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+     });
+     let (re, im) = scratch.split_at(domain);
+     launch_tiles(message, TILE_WORDS, |tile, dst| {
+--- a/wide/row_fold/native/tower.rs
++++ b/wide/row_fold/native/tower.rs
+@@ -594,20 +594,20 @@
+         encoder: &dyn super::WideRowEncoder,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
+-        let (first, w2) = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?;
+-        let b2 = self
++        let (first, w2) = { let astra_timer = std::time::Instant::now(); let astra_value = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?; eprintln!("B6B-DETAIL|first|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        let b2 = { let astra_timer = std::time::Instant::now(); let astra_value = self
+             .first
+             .replay_first(batch, parent, a.root(), h.root(), &first)?
+-            .batch_next(ntt)?;
+-        let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
++            .batch_next(ntt)?; eprintln!("B6B-DETAIL|w2_batch|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        let (second, w3) = { let astra_timer = std::time::Instant::now(); let astra_value = self.second.prove(&w2, &b2, ntt, coins)?; eprintln!("B6B-DETAIL|second|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(w2);
+-        let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
++        let b3 = { let astra_timer = std::time::Instant::now(); let astra_value = self.second.replay(&first.w2_root, &b2, &second, ntt)?; eprintln!("B6B-DETAIL|w3_batch|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(b2);
+-        let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
++        let (third, w4) = { let astra_timer = std::time::Instant::now(); let astra_value = self.third.prove(&w3, &b3, ntt, coins)?; eprintln!("B6B-DETAIL|third|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(w3);
+-        let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++        let b4 = { let astra_timer = std::time::Instant::now(); let astra_value = self.third.replay(&second.next_root, &b3, &third, ntt)?; eprintln!("B6B-DETAIL|w4_batch|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(b3);
+-        let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        let (base, terminal) = { let astra_timer = std::time::Instant::now(); let astra_value = prove_base(self.third.next, &w4, &b4, ntt, coins)?; eprintln!("B6B-DETAIL|base|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         Ok((
+             TowerProof {
+                 first,
+@@ -644,19 +644,19 @@
+         ntt: &NttTables,
+     ) -> Result<Transcript, Error> {
+         let parent = self.context(parent);
+-        let b2 = self
++        let b2 = { let astra_timer = std::time::Instant::now(); let astra_value = self
+             .first
+-            .replay_first(batch, parent, a_root, h_root, &proof.first)?
+-            .batch_next(ntt)?;
+-        let b3 = self
++            .replay_first(batch, parent, a_root, h_root, &proof.first)?; eprintln!("B6B-DETAIL|verify_first_replay|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        let b2 = { let astra_timer = std::time::Instant::now(); let astra_value = b2.batch_next(ntt)?; eprintln!("B6B-DETAIL|verify_w2_batch|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        let b3 = { let astra_timer = std::time::Instant::now(); let astra_value = self
+             .second
+-            .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
++            .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?; eprintln!("B6B-DETAIL|verify_w3_replay|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(b2);
+-        let b4 = self
++        let b4 = { let astra_timer = std::time::Instant::now(); let astra_value = self
+             .third
+-            .replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++            .replay(&proof.second.next_root, &b3, &proof.third, ntt)?; eprintln!("B6B-DETAIL|verify_w4_replay|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         drop(b3);
+-        verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base)
++        { let astra_timer = std::time::Instant::now(); let astra_value = verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base); eprintln!("B6B-DETAIL|verify_base|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value }
+     }
+ 
+     /// Resume the live classifier transcript after source opening proof.
+@@ -686,7 +686,7 @@
+         encoder: &dyn super::WideRowEncoder,
+     ) -> Result<TowerProof, Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+-        let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
++        let bound = { let astra_timer = std::time::Instant::now(); let astra_value = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?; eprintln!("B6B-DETAIL|bind_claims|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+@@ -703,7 +703,7 @@
+         ntt: &NttTables,
+     ) -> Result<(), Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+-        let bound = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
++        let bound = { let astra_timer = std::time::Instant::now(); let astra_value = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?; eprintln!("B6B-DETAIL|bind_claims|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         let terminal = self.verify_inner(&bound.batch, bound.parent, a_root, h_root, proof, ntt)?;
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+--- a/wide/row_fold/native.rs
++++ b/wide/row_fold/native.rs
+@@ -437,16 +437,21 @@
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+         }
+-        let size = shape.domain();
++        let tree_start = std::time::Instant::now();
++let size = shape.domain();
+         let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+         let len = rows * size;
+         let mut encoded = Vec::new();
+         encoded
+             .try_reserve_exact(len)
+             .map_err(|_| Error::Allocation)?;
+-        encoded.resize(len, Fp::ZERO);
+-        let coset = coset_powers(Fp::new(GENERATOR), size);
+-        for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
++        { let astra_timer = std::time::Instant::now(); let astra_value = encoded.resize(len, Fp::ZERO); eprintln!("B6B-DETAIL|alloc_{:?}|{:.9}", shape.role, astra_timer.elapsed().as_secs_f64()); astra_value };
++        let coset = { let astra_timer = std::time::Instant::now(); let astra_value = coset_powers(Fp::new(GENERATOR), size); eprintln!("B6B-DETAIL|coset_{:?}|{:.9}", shape.role, astra_timer.elapsed().as_secs_f64()); astra_value };
++        let rows_start = std::time::Instant::now();
++        let mut mask_seconds = 0.0;
++for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
++            let is_mask = match shape.role { Role::H => row >= shape.rows, Role::W2 | Role::W3 => row >= 2 * shape.rows, _ => false };
++            let mask_start = is_mask.then(std::time::Instant::now);
+             prepare_coeffs(
+                 codeword,
+                 shape,
+@@ -454,13 +459,17 @@
+                 |i| message(row, i),
+                 |i| pads(row, i),
+             )?;
+-        }
+-        encoder
+-            .forward_rows(&mut encoded, shape.code_log, ntt)
++            if let Some(start) = mask_start { mask_seconds += start.elapsed().as_secs_f64(); }
++        }
++        { let astra_timer = std::time::Instant::now(); let astra_value = encoder
++            .forward_rows(&mut encoded, shape.code_log, ntt); eprintln!("B6B-DETAIL|ntt_{:?}|{:.9}", shape.role, astra_timer.elapsed().as_secs_f64()); astra_value }
+             .map_err(|_| Error::Backend)?;
+-        let tag = shape.role.tag();
+-        let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+-        let mut salts = Vec::new();
++        let encode_seconds = rows_start.elapsed().as_secs_f64();
++        let hash_start = std::time::Instant::now();
++let tag = shape.role.tag();
++        let mut leaves = { let astra_timer = std::time::Instant::now(); let astra_value = hash_columns_keyed(&encoded, rows, size, tag.column_key()); eprintln!("B6B-DETAIL|hash_{:?}|{:.9}", shape.role, astra_timer.elapsed().as_secs_f64()); astra_value };
++        let salt_start = std::time::Instant::now();
++let mut salts = Vec::new();
+         salts
+             .try_reserve_exact(size)
+             .map_err(|_| Error::Allocation)?;
+@@ -469,8 +478,10 @@
+             *leaf = salt_leaf_keyed(leaf, &salt, tag.leaf_key());
+             salts.push(salt);
+         }
+-        let tree = MerkleTree::build_keyed(leaves, tag.node_key());
+-        Ok(Self {
++        eprintln!("B6B-DETAIL|salt_{:?}|{:.9}", shape.role, salt_start.elapsed().as_secs_f64());
++let tree = { let astra_timer = std::time::Instant::now(); let astra_value = MerkleTree::build_keyed(leaves, tag.node_key()); eprintln!("B6B-DETAIL|merkle_{:?}|{:.9}", shape.role, astra_timer.elapsed().as_secs_f64()); astra_value };
++        eprintln!("TREE {:?} {:.6} {:.6} {:.6} {:.6}", shape.role, tree_start.elapsed().as_secs_f64()*1e3, encode_seconds*1e3, mask_seconds*1e3, hash_start.elapsed().as_secs_f64()*1e3);
++Ok(Self {
+             shape,
+             encoded,
+             salts,
+@@ -821,17 +832,17 @@
+             a_pads: &a.pads,
+             h_pads: &h.pads,
+         };
+-        let (fold, _, folded_source) = prove(
++        let (fold, _, folded_source) = { let astra_timer = std::time::Instant::now(); let astra_value = prove(
+             batch,
+             self.source,
+             start,
+             roots,
+             &h.mask[..self.mask_words],
+             &mut tr,
+-        )?;
+-        let witness = self
++        )?; eprintln!("B6B-DETAIL|first_fold|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
++        let witness = { let astra_timer = std::time::Instant::now(); let astra_value = self
+             .switch
+-            .pack(folded_source, &h.mask, || coins.extension())?;
++            .pack(folded_source, &h.mask, || coins.extension())?; eprintln!("B6B-DETAIL|switch_pack|{:.9}", astra_timer.elapsed().as_secs_f64()); astra_value };
+         let switched = commit_switch_with(self.w2, witness, ntt, coins, encoder)?;
+         let w2_root = switched.oracle.root();
+         let old_columns = self
+--- a/wide/row_fold.rs
++++ b/wide/row_fold.rs
+@@ -126,7 +126,8 @@
+     /// an A/H-sized field matrix.
+     fn round(&self, prefix: &[Fp2], word: impl Fn(usize, usize) -> Fp2 + Sync) -> [Fp2; 3] {
+         use round_kernel::{add_partials, round_tile, TERMS_PER_TILE};
+-        let half = self.extent >> (prefix.len() + 1);
++        let astra_round = std::time::Instant::now();
++let half = self.extent >> (prefix.len() + 1);
+         let n_tiles = self.terms.len().div_ceil(TERMS_PER_TILE);
+         let body = |i: usize| {
+             let start = i * TERMS_PER_TILE;
+@@ -135,7 +136,9 @@
+         };
+         #[cfg(feature = "native")]
+         {
+-            zkp_core::kernel::launch_reduce(n_tiles, body, add_partials, [Fp2::ZERO; 3])
++            let out = zkp_core::kernel::launch_reduce(n_tiles, body, add_partials, [Fp2::ZERO; 3]);
++            eprintln!("B6B-DETAIL|first_batch_round|{:.9}", astra_round.elapsed().as_secs_f64());
++            out
+         }
+         // The dependency-free algebra harness has no Rayon or prover. It
+         // reads the same fixed tiles and uses the same arithmetic body.
+--- a/zkp-core/src/kernel.rs
++++ b/zkp-core/src/kernel.rs
+@@ -4,27 +4,45 @@
+ //! Callers keep coins, transcripts and mutable shared state outside a body.
+ 
+ use rayon::prelude::*;
++use std::sync::atomic::{AtomicU64, Ordering};
++fn timing_worker(mask: &AtomicU64) {
++    // The high bit denotes execution on the calling thread outside the pool.
++    let bit = 1u64 << rayon::current_thread_index().unwrap_or(63).min(63);
++    if mask.load(Ordering::Relaxed) & bit == 0 { mask.fetch_or(bit, Ordering::Relaxed); }
++}
++#[track_caller]
++fn timing_workers(mask: AtomicU64) {
++    let at = std::panic::Location::caller();
++    let file = at.file().rsplit('/').next().unwrap();
++    eprintln!("B6B-WORKERS|{file}:{}|{}", at.line(), mask.into_inner());
++}
+ 
+ /// Run the same body on each fixed slice of `out`, including a short tail.
++#[track_caller]
+ pub fn launch_tiles<T: Send>(
+     out: &mut [T],
+     tile_len: usize,
+     body: impl Fn(usize, &mut [T]) + Sync,
+ ) {
+     assert!(tile_len > 0, "tile length is nonzero");
+-    out.par_chunks_mut(tile_len)
++    let workers = AtomicU64::new(0);
++out.par_chunks_mut(tile_len)
+         .enumerate()
+-        .for_each(|(tile, out)| body(tile, out));
++        .for_each(|(tile, out)| { timing_worker(&workers); body(tile, out) });
++    timing_workers(workers);
+ }
+ 
+ /// Compute indexed partials on the pool, then combine in increasing tile order.
++#[track_caller]
+ pub fn launch_reduce<A: Send>(
+     tiles: usize,
+     body: impl Fn(usize) -> A + Sync,
+     combine: impl Fn(A, A) -> A,
+     zero: A,
+ ) -> A {
+-    let partials: Vec<A> = (0..tiles).into_par_iter().map(&body).collect();
++    let workers = AtomicU64::new(0);
++let partials: Vec<A> = (0..tiles).into_par_iter().map(|tile| { timing_worker(&workers); body(tile) }).collect();
++    timing_workers(workers);
+     partials.into_iter().fold(zero, combine)
+ }
+ 
