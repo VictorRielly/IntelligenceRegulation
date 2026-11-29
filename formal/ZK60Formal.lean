@@ -703,3 +703,4 @@ import ZK60Formal.HonestShieldU1ZKProgHelpers
 import ZK60Formal.HonestShieldU1ZKProgSegExt
 import ZK60Formal.HonestShieldU1ZKProgView
 import ZK60Formal.HonestShieldU1ZKProgInst
+import ZK60Formal.KernelLaunch
