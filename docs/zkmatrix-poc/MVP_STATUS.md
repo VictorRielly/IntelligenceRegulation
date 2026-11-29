@@ -44,8 +44,8 @@ Mac. A request counts as 128 tokens, padding included.
   94.6 s, with its CPU-only check at 12.2 s [MEASURED; Nov 29, 21:41 UTC]. Its second revision
   (`/2`, tagged `w16b6b-dev-v2`) proves the same request in **46.2 MB** with 88.4 s of proof
   generation, about 7.8 times the installed profile's 11.3 s, and a 12.2 s CPU-only check; more
-  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; how much speed a small receipt may cost is
-  Victor's ruling. Its security figure is checked: 97.38 bits for the whole run for `/1` (about
+  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; up to 10 minutes a request is acceptable
+  and tokens per second is the measure (D85). Its security figure is checked: 97.38 bits for the whole run for `/1` (about
   97.49 for `/2` by the same sum) against 97.96 for the installed profile, all above the minimum of
   95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
@@ -99,10 +99,10 @@ Mac. A request counts as 128 tokens, padding included.
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
-  revision `/2`, 46.2 MB); what blocks its use is proving time (88.4 s for `/2` against 11.3 s,
-  from 611.75 s at first; more conversions staged [Nov 29, 19:50, 21:41 and 22:24 UTC]), privacy
-  acceptance and Lean [Nov 29,
-  18:34 and 18:43 UTC].
+  revision `/2`, 46.2 MB); its proving time (88.4 s for `/2` against 11.3 s, from 611.75 s at
+  first) is within the 10 minutes D85 accepts, and what it costs in tokens per second is the
+  open measure; what blocks its use is privacy acceptance and Lean [Nov 29, 18:34, 18:43 and
+  23:27 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
@@ -122,11 +122,10 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
-by D83; a 46.2 MB development receipt (`/2`) now exists and takes about 7.8 times longer to
-generate (88.4 s after the first merged D84 batch, from 53 times at first) than the same
-request with large openings; how much proving speed a small receipt may cost is open [Nov 29,
-18:34 UTC]; (2) crashes: should a server
+**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83
+and D85: up to 10 minutes of proving a request is acceptable, tokens per second is the measure,
+no large generated data is published, and the two D63 Lean statements come once performance and
+resource usage are settled [Nov 29, 23:27 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
