@@ -64,10 +64,12 @@ entry there, where its limits are stated.
     for the table evaluation up to a whole run of the installed profile, for the opening check, and for the code's
     integer folds of the embedding table and of the weight matrices; the model's run-level verifier is not switched
     to the last two), nothing in Lean speaks about the Rust binary itself, and there is no compiled Lean verifier.
-  - For the profile the app runs (W16R2), the port is under way: the shape of the 26 layers, single-block soundness
-    and (since 2026-11-29) a run-level statement are merged. The run-level statement is a conditional theorem: it
-    assumes the honest prover's completeness and the zero-knowledge bound, which are still open, as is the final
-    statement. By our own rule this profile is not production.
+  - For the profile the app runs (W16R2), the shape of the 26 layers, single-block soundness, the run-level statement
+    and (since 2026-11-29) the honest prover, the refusal cover and zero knowledge are merged, so the approved
+    production statement is proved about a Lean model of this profile too, with the same kind of limits as R13's
+    and two more: nothing in Lean ties the installed export to the theorem's run data, and the first stage reuses the
+    earlier profile's verifier. Four independent readings found no error; the proofs were not read line by line.
+    Whether this meets our production rule is the owner's ruling; until then the profile is not production.
 - Every product and security ruling: [docs/zkmatrix-poc/ZK60_DECISIONS.md](docs/zkmatrix-poc/ZK60_DECISIONS.md).
 
 ## How this relates to Anthropic's FlashProve

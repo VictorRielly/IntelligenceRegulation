@@ -1,6 +1,6 @@
 # Where the MVP stands, in plain words
 
-**The short answer, Nov 26, 06:16 UTC, refreshed Nov 28, 21:30 UTC** [written by Claude, the co-coordinator; every figure is
+**The short answer, Nov 26, 06:16 UTC, refreshed Nov 29, 16:22 UTC** [written by Claude, the co-coordinator; every figure is
 repeated from the dated entry named beside it, where its limits are]. The dated entries follow this
 block. The numbered sections 1 to 4 at the end of the page were written in September about an
 earlier design and are kept as history.
@@ -67,22 +67,24 @@ Mac. A request counts as 128 tokens, padding included.
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
-- **Lean proofs, the profile the app runs (W16R2):** three of the author's nine items are merged at
+- **Lean proofs, the profile the app runs (W16R2):** four of the author's nine items are merged at
   the level "builds, read in part": the shape of the 26 layers and single-block soundness [Nov 26,
-  00:25 and 02:13 UTC], and the run-level statement, which is a conditional theorem: it assumes the
-  honest prover's completeness, the refusal cover and the zero-knowledge bound, and its block
-  verifier's parameter record still carries placeholders [Nov 29, 00:16 UTC]. Five readings on Nov 27 found the Lean model equal to the Rust verifier on
+  00:25 and 02:13 UTC], the run-level statement [Nov 29, 00:16 UTC], and the honest prover, the
+  refusal cover and zero knowledge, so that the approved production statement is now proved about a
+  Lean model of this profile's prover and verifier with none of those assumed [Nov 29, 16:22 UTC].
+  Four readings found no error; the proofs were not read line by line. Limits: a random oracle and
+  ideal coins; the header and boundary limits named above for R13; a block's shape checks pass
+  unconditionally in the model; nothing in Lean ties the installed export to the theorem's run data
+  or exhibits an accepted input; the first stage reuses R13's verifier and was not compared with the
+  code's. Whether this meets D63 for the profile is Victor's ruling; the app still says "production:
+  false". Three more of Antigravity's branches are unread. Five readings on Nov 27 found the Lean model equal to the Rust verifier on
   every parameter the single-block statement fixes, on the six slot definitions specific to this
   profile family, on the numbering and placement of the planes, on the way a slot definition is
   used, and on the laws it assumes of the public tables; the statement leaves the opening
   dimensions, the path depths and the opening check free, and the run level has to pin them to the
   code's [Nov 27, 00:24, 00:35, 00:47, 03:03 and 04:14 UTC]. One row the fourth reading had left
   open is now read: at the value of a public table the model follows the full form, the limit
-  named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The honest
-  prover, zero knowledge and the final statement are open, and the run-level theorem assumes them;
-  their owner, Antigravity, has started the next item [coordination file, Nov 28, 23:46 UTC]. The
-  author's estimate for the whole list was five to eight weeks of agent work, made on Nov 25 before
-  any of the three items landed; Claude has not revised it [Nov 25, 19:28 and 22:47 UTC]. The 8B
+  named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. Nothing further is built on the size step until Victor answers the
   slower-profile question.
@@ -100,7 +102,8 @@ Mac. A request counts as 128 tokens, padding included.
 - **Privacy acceptance:** the accepted privacy statement for the classifier (D58, Nov 1) is in force
   for named CPU binaries; GPU proving was not covered then. By the titles of D59 to D82, no later
   ruling extends it to the installed profile or to GPU proving. In Lean, zero knowledge is proved
-  for the R13 profile's model only. The privacy evidence gate has no recorded run on the installed
+  for the R13 profile's model and, since Nov 29, for the installed profile's model (random oracle,
+  ideal coins) [Nov 29, 16:22 UTC]. The privacy evidence gate has no recorded run on the installed
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
@@ -917,6 +920,44 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 16:22 UTC, Lean, the profile the app runs (W16R2): the approved production statement
+    is now proved about a Lean model of the prover and the verifier, with nothing assumed about the
+    honest prover, the refusals or zero knowledge [merged at the level "builds, read in part": whole
+    tree built by Claude, 4093 jobs, Lean's three standard axioms; four independent readings of
+    statements, structures and hypotheses, no error found; the proofs themselves were not read line
+    by line and rest on Lean's kernel].** This is Antigravity's Item (7): 24 files, 41,784 lines
+    (`formal/ZK60Formal/HonestShieldU1*.lean`), final theorems
+    `shdU1_honest_productionReadyL_complete` and its split-form twin. Yesterday's run-level theorem
+    assumed five things (the honest prover completes each of the three kinds of segment, the refusal
+    cover, the zero-knowledge bound); each is now discharged by a proved lemma, and the conclusion
+    is about the same verifier. In plain words it says, for any run data with the 26 registered
+    layer calibrations and valid public tables: the honest receipt of an admissible input is
+    accepted except with probability 2^-40; a cheating prover is caught and bound at the approved
+    error; and a simulator that sees only the verdict, the lengths and whether the request was
+    served matches honest receipts within the approved zero-knowledge error. **What the readers
+    confirmed against the code:** their own recount of the run's 112 Merkle trees (79 openings at
+    280 queries, 5 at 256, 28 masks at 256), the nine constants of the top theorem, and that no
+    run-level check accepts everything; one reader compiled an instance showing that all the
+    hypotheses can hold together. **Limits, the weightiest first.** (1) It is about a Lean model,
+    not the Rust binary: the hash is a random oracle and the prover's coins are ideal; the variant
+    for the operating system's random generator is a separate theorem under a named assumption that
+    nothing discharges. (2) Carried from the earlier profile: the security-level floor, the tier and
+    the table-size fit are values the prover writes in the header (the code computes them); the
+    model's boundary check makes none of the challenge refusals the code makes; a block's shape
+    checks are modelled as always passing (the code runs three). (3) New here: nothing in Lean says
+    that the installed export is such run data, and no admissible input is exhibited, so that the
+    statement has content for an accepted run rests on one existing (the compiled instance is at
+    zero weights); the first stage reuses the earlier profile's verifier and nobody has compared the
+    code's first stage for this profile; the per-segment transcript counts are typed numbers checked
+    against the Lean program only. (4) Coverage: in two of the largest files 143 changed statements
+    were classified by a script and sampled. **What it does not change:** the app's deployment file
+    still says "production: false" for this profile, the privacy acceptance (D58) is not extended,
+    there is no compiled Lean verifier, and whether the profile now meets the production rule (D63)
+    is Victor's ruling. Three further branches of Antigravity's are unread, one of which claims to
+    close the header and boundary limits. Reports:
+    `results/zk60_claude_review_20261116/AGY7_TOP_READ_20261129.md`,
+    `AGY7_NUMBERS_READ_20261129.md`, `AGY7_COMPLETENESS_READ_20261129.md`,
+    `AGY7_ZK_READ_20261129.md`.
     **Nov 29, 12:20 UTC, research tick 77 (item 114), checked [code reading, a record and
     arithmetic; formulas tested at small sizes only; nothing built or run]: the verifier builds
     about 9.6 million public table entries a block that it does not need to build; evaluating them
