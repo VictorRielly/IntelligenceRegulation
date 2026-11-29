@@ -23,10 +23,11 @@ earlier design and are kept as history.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
 
-**2. How fast, against the target?** The governing measure is the overhead factor, unproved inference
-throughput over proof throughput for the same model and machine: for the final application, regulating
-AI companies, it must be a reasonably small constant; other applications may run slower (D86, Nov 29;
-the inference baseline is not measured yet). The absolute headline is at least 110 proved tokens a
+**2. How fast, against the target?** The governing measure is the overhead factor: raw inference
+throughput (no proving running) over proof throughput, same model and machine. For the final
+application, regulating AI companies, 1× is the target, 5× a cause for concern and 10× too slow;
+Victor expects the factor to fall as models grow, so each figure is stated at its model size; other
+applications may run slower (D86, Nov 29; the inference baseline is not measured yet). The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -49,8 +50,8 @@ Mac. A request counts as 128 tokens, padding included.
   94.6 s, with its CPU-only check at 12.2 s [MEASURED; Nov 29, 21:41 UTC]. Its second revision
   (`/2`, tagged `w16b6b-dev-v2`) proves the same request in **46.2 MB** with 88.4 s of proof
   generation, about 7.8 times the installed profile's 11.3 s, and a 12.2 s CPU-only check; more
-  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; up to 10 minutes a request is acceptable
-  and tokens per second is the measure (D85). Its security figure is checked: 97.38 bits for the whole run for `/1` (about
+  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; speed is judged by D86's factor against raw
+  inference. Its security figure is checked: 97.38 bits for the whole run for `/1` (about
   97.49 for `/2` by the same sum) against 97.96 for the installed profile, all above the minimum of
   95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
@@ -105,9 +106,8 @@ Mac. A request counts as 128 tokens, padding included.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
   revision `/2`, 46.2 MB); its proving time (88.4 s for `/2` against 11.3 s, from 611.75 s at
-  first) is within the 10 minutes D85 accepts, and what it costs in tokens per second is the
-  open measure; what blocks its use is privacy acceptance and Lean [Nov 29, 18:34, 18:43 and
-  23:27 UTC].
+  first) matters through D86's factor against raw inference, which is not yet measured; what
+  blocks its use is the factor, privacy acceptance and Lean [Nov 29, 18:34, 18:43 and 23:53 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
@@ -128,11 +128,10 @@ Mac. A request counts as 128 tokens, padding included.
   files it pins have changed since [Nov 26, 06:21 UTC].
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83,
-and provisionally by D85 (given at the console by someone filling in for Victor; his confirmation
-is pending): up to 10 minutes of proving a request is acceptable, throughput on D65's clock
-(target ≥ 110 proved tokens/s) is the measure, no large generated data is published, and the two
-D63 Lean statements come once performance and resource usage are settled [Nov 29, 23:27 and
-23:33 UTC]; (2) crashes: should a server
+D85 and D86 (from a collaborator filling in for Victor, with Victor's own note in D86): speed is
+judged by the factor of raw inference over proof throughput (target 1×, 5× a concern, 10× too slow),
+no large generated data is published, and the two D63 Lean statements come once performance and
+resource usage are settled [Nov 29, 23:27, 23:39 and 23:53 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
