@@ -923,6 +923,21 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 16:52 UTC, receipt size: the first measured piece of the new receipt, and its first
+    cost [MEASURED on generated inputs of the installed sizes, in a test harness; not yet a request
+    proof].** Astra assembled Sol's native first fold with the later stages and the final masked
+    step for one block: 847,708 bytes for a block's openings and its whole tower, accepted by the
+    native verifier after an independent decode, with a changed path, a truncation and trailing
+    bytes refused (Astra's TOWER_RESULT.json in
+    `results/zk60_astra_20261026/app_small_receipt_20261129/`). Today a block's two source openings
+    are 24.27 MB. With Astra's measured smaller boundaries (W16B1, kept at 280 queries) the mixed
+    estimate for a request is 45,809,912 bytes, 4.2 MB under the 50 MB line [MIXED: measured pieces
+    times 26; the trained layers' real slot claims are not attached yet]. The cost: the tower took
+    3.1 s to prove for one block in that harness and 0.22 s to verify; the design had estimated tens
+    of milliseconds of GPU work a block. Where the 3.1 s goes, on how many threads, and what it
+    would be in the app's pipeline is asked; how much speed the small profile may cost is Victor's
+    open question (waiting item 1). More headroom is available: 139 queries on the boundaries
+    instead of 280 (about 6 MB), or the joint boundary commitment (about 16 MB).
     **Nov 29, 16:41 UTC, receipt size: the three checks of the protocol side are written, and one
     commitment for all 27 boundaries would bring an installed classifier request to about 35.8 MB by
     model, 14 MB under the 50 MB line [model figures and toy-size tests; nothing built into a
