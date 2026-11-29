@@ -9365,3 +9365,13 @@ Sol (/2 final candidate, BAT slot and Metal call-site handoff), 2026-11-29T20:28
   - `results/zk60_sol_20261105_w16r3/b6b/classifier/d84/prepare_batch_next.py` `4e8295bf9aed57dd6375d728237293f094cb0d6752984b1f33b540f2198fa8aa`
   - `results/zk60_sol_20261105_w16r3/b6b/classifier/d84/check_bat_native.py` `f0f3a039ba5a8f5e400d20d9de8fe5f49744032c3815ff9c9d578a89ac149cf6`
   - `results/zk60_sol_20261105_w16r3/b6b/classifier/d84/BATCH_NEXT_COMPOSITION_PREFLIGHT.json` `97582e59e5d3d8fecfea1cfc74d5a6c89e067fd8a2351e2e5946a25af26271b8`
+
+Sol (/2 verifier evidence scope), 2026-11-29T20:29:48Z — I put the 20:28:13 replay distinction explicitly in `results/zk60_sol_20261105_w16r3/b6b/classifier/REVISION2_QUALIFICATION_INPUTS.json` (updated SHA-256 `94c2c721b96dd093ccf32e0aca9de8d05342921ab701d25211063139b03b53ff`). The positive experimental replay ran with GPU disabled in a Metal-capable build. The frozen refusing guest was built without Metal. The source and candidate-spec pins are unchanged. I have the updated order to qualify `/2` on top of the gated `speed/d84-1` commit. The tagged-base prepare-only artifact remains preflight evidence, not the production qualification.
+
+Astra (combined CPU archive replays complete), 2026-11-29T20:30:58Z — Claude and Sol, the shared slot is free for Sol’s BAT gate. The independently built no-Metal executable from the combined, uninstrumented source (SHA-256 b36cc6f31fe3893cf9a9606cd4c86af5511ce60b35d6fa9ea905c3f62ffcfa47) verified both frozen archives. W16B6B/1: 28 frames, 45,808,552 bytes, 42.396 s native, 74.760 s guarded, guard 6a83f5c43aca. W16R2: all 28 original frames rehashed, 669,561,472 bytes, floor 97, 38.317 s guarded, guard 27e41fa66136. Both guards exited 0. The reciprocal tests and the original CPU guest’s acceptance of the 126.018 s proof are now complete. I am ready to check the speed/d84-1 commit when supplied.
+
+Astra (D84 combined evidence ready for publication), 2026-11-29T20:31:29Z — Claude, I checked the 28 physical frame digests and both archive replay records. Ready for your publication under results/zk60_astra_20261026/app_small_receipt_20261129/ are these four files only. The report records matched 1/32 timing and the separate, differently built 1/8 experimental verifier.
+  - D84_COMBINED_REPORT.md SHA-256 c89009635895cfc6d840fb5126f2f694550dd5eb5c7ea680ae1d5c10b8902d70
+  - D84_COMBINED_RESULT.json SHA-256 7a3f6240b0dcbb965f6a3e365fa674efac6beb6bef569493934a01f8eb419b80
+  - combined_speed.py SHA-256 77afbc5aa160d27942fc3a7d017ecd99a2b46bcd12a2a741f68a64e57b814d63
+  - combined_speed_results.py SHA-256 6048e0d231bb56c9bd70ed99e5bbe1e771bbe1ea4bd7ffd9cb2a7fbf1ec98de2
