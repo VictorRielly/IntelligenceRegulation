@@ -1,0 +1,80 @@
+== part 1: formulas against the brute-force MLE (prime 2^61-1) ==
+ok   causal mask closed form, 2 head bits, 3 position bits
+ok   causal mask closed form, 1 head bits, 4 position bits
+ok   causal mask closed form, 3 head bits, 2 position bits
+ok   threshold [j < 24] on 6 bits, one product a bit
+ok   threshold [j < 40] on 6 bits, one product a bit
+ok   threshold [j < 36] on 6 bits, one product a bit
+ok   threshold [j < 20] on 5 bits, one product a bit
+ok   threshold [j < 12] on 4 bits, one product a bit
+ok   threshold [j < 8] on 4 bits, one product a bit
+ok   threshold [j < 100] on 7 bits, one product a bit
+ok   BitForm::NotAllOne, lim = 48 of 64: 1 - x5*x4 (one product)
+     8B  supp(F): lim 14336, pad 16384, pad-lim = 2048 (power of two: True )
+     inst supp(F): lim 9216, pad 16384, pad-lim = 7168 (power of two: False ); lim power of two: False
+     inst supp(D): lim 3072, pad 4096, pad-lim = 1024 (power of two: True )
+ok   installed supp(F): [j < 9216] = (1-x13) + x13 (1-x12)(1-x11)(1-x10), equals the recursion
+ok   installed supp(F) against the 2^14 brute table
+ok   periodic table: MLE = MLE of the 16 source words at the last 4 coordinates
+ok   periodic table: MLE = MLE of the 8 source words at the last 3 coordinates
+ok   rope cos: MLE = MLE of the tokens*half source words at (t bits, low i bits); head axis and top i bit drop out
+ok   rope sin: the same sum times (2*r_top_i - 1)
+ok   group column: MLE = sum of ids[j] against the column coordinates (rows all live)
+ok   range column width 3, sub-plane 0: linear form, no extension product
+ok   range column width 3, sub-plane 2: linear form, no extension product
+ok   range column width 6, sub-plane 0: linear form, no extension product
+ok   range column width 6, sub-plane 2: linear form, no extension product
+ok   range column width 9, sub-plane 0: linear form, no extension product
+ok   range column width 9, sub-plane 2: linear form, no extension product
+
+== part 2: counts per class (Fp2 products; a product is what A26's SplitEq.eval_ext does per entry) ==
+ok   cube sizes: D 2^19, Q 2^19, Kv 2^17, S 2^19, F 2^21, Tab 2^14 (tick 70 section 3)
+ok   rope source words tokens*half = 8,192 (the retained export's rope_cos.bin is 65,536 B = 8,192 int64)
+   causal mask, slots 4 and 17                      entries  1,048,576  products after       28  (closed form)
+   gamma_a, gamma_m, slot 14                        entries  1,048,576  products after    8,192  (sum over d_pad source words)
+   rope cos+sin, slot 15 (Q)                        entries  1,048,576  products after   16,384  (sum over tokens*half source words, twice)
+   rope cos+sin, slot 16 (Kv)                       entries    262,144  products after   16,384  (sum over tokens*half source words, twice)
+   group_col, slot 18 (8B hidden 14,336)            entries  2,097,152  products after   14,336  (sum over hidden source words)
+   supp(F), slot 18 (8B: BitForm, two products)     entries  2,097,152  products after        2  (closed form)
+   slot 19, 25 tables (low)                         entries    409,600  products after   12,593  (exp 256 words + act 12,288 words + supports; byte and 13 range columns linear)
+   folded public weights, slots 5-7, 10-13          entries     40,960  products after   40,960  (data: stays a table)
+ok   8B entries a block total 8,052,736 (tick 70)
+   8B total: 8,052,736 entries -> 108,879 to 129,359 products (x62 to x74 fewer)
+ok   installed entries a block total 9,625,600 (tick 71)
+   installed total: 9,625,600 entries -> 103,764 to 124,244 products (x77 to x93 fewer)
+
+   installed entries by form:
+     closed form (mask, supp D, supp F)          4,718,592   49.0%
+     reduced sum (gamma, rope, group_col)        4,456,448   46.3%
+     slot 19 (mixed)                               409,600    4.3%
+     stays a table (folded weights)                 40,960    0.4%
+ok   installed form shares sum to the total
+
+== the structure of silu_group_ids in the installed profile's retained verifier export ==
+ok   26 layers of 9,216 ids
+   distinct ids per layer: Counter({4: 14, 3: 12})
+   runs per layer: min 1943 max 5824
+ok   every layer has at least 1,000 runs (interleaved: no run-length closed form)
+
+== part 3: the measured rows against the counts (one thread, installed profile, results/zk60_verify_1t_installed_20261127) ==
+   sum of the nine medians 52.81 ms (the record's own S_pub median 52.5 ms; medians do not add exactly)
+   slot  0:   3.43 ms over   524,288 public entries =  6.54 ns an entry (the row holds more than the tables)
+   slot  1:   3.41 ms over   524,288 public entries =  6.50 ns an entry (the row holds more than the tables)
+   slot  4:   2.92 ms over   524,288 public entries =  5.57 ns an entry (the row holds more than the tables)
+   slot 14:   8.40 ms over 1,572,864 public entries =  5.34 ns an entry (the row holds more than the tables)
+   slot 15:   6.11 ms over 1,048,576 public entries =  5.83 ns an entry (the row holds more than the tables)
+   slot 16:   1.66 ms over   262,144 public entries =  6.33 ns an entry (the row holds more than the tables)
+   slot 17:   2.97 ms over   524,288 public entries =  5.66 ns an entry (the row holds more than the tables)
+   slot 18:  21.36 ms over 4,194,304 public entries =  5.09 ns an entry (the row holds more than the tables)
+   slot 19:   2.55 ms over   409,600 public entries =  6.23 ns an entry (the row holds more than the tables)
+   proxy for the table-free part of a slot row: the seven slots with no public table take 1.6 ms, 0.23 ms each
+   nine rows' table-free part, proxy 2.06 ms; at three times the proxy 6.17 ms
+   leftover products 103,764 to 124,244 at <= 5.5 ns: 0.57 to 0.68 ms
+   saving a block, one thread: 45.6 to 49.9 ms (DERIVED; ceiling 52.5 ms)
+   share of a block's proof checking (338.9 ms): 13.5% to 14.7%
+   share of a table's wall (740.0 ms): 6.2% to 6.7%
+   26 blocks: 1.19 to 1.30 s of the 9.62 s of proof checks; 1.6% to 1.8% of the 73.8 s command
+   memory: 154.0 MB of Fp2 tables a block at 16 B (installed) -> 1.99 MB of source words at most
+ok   saving range is positive and under the 52.5 ms ceiling
+
+all checks passed 
