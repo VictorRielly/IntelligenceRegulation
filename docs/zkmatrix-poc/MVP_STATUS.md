@@ -88,7 +88,9 @@ Mac. A request counts as 128 tokens, padding included.
   a machine of 128 GB offers, and a guest check reserves 12 GiB [Nov 24, 09:09 UTC; Nov 25, 07:52
   UTC]. A four-receipt pilot ran on the project's Mac on Nov 28, publisher and guest on the same
   machine: one 52-token public post, four receipts of 669,561,472 bytes each, every one accepted by
-  a separate verifier process from the downloaded copy [Astra's run; Nov 28, 22:53 UTC]. An earlier
+  a separate verifier process reading the receipts from the downloaded copy; the verifier's own
+  export may have been taken from the operator's side, which is asked [Astra's run; Nov 28, 22:53
+  UTC; corrected Nov 29, 00:06 UTC]. An earlier
   attempt that day was refused for memory: the prover service reserves 196 GiB and the machine had
   about 192 GiB free [Nov 28, 21:25 UTC].
 - **Privacy acceptance:** the accepted privacy statement for the classifier (D58, Nov 1) is in force
@@ -911,6 +913,30 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 00:06 UTC, a correction to my pilot paragraph of Nov 28, 22:53 UTC, and what a review
+    of the lanes' latest work found [three read-only reviews by agents of mine, made for Victor's
+    question about each agent's work; the points below spot-checked by me in the files].**
+    Correction: I wrote that the four receipts were verified "from the downloaded copy". The receipt
+    segments were read from it, but the pilot's controller moves a directory named
+    `verifier-export-w16r2-94643880` from the operator's directory into the guest's store when the
+    store lacks it (`run.py` 208-210), and the archive the guest downloaded holds the receipt
+    segments and metadata. Whether that move ran in this pilot, and what the export holds, are not
+    determined; if it ran, the guest did not obtain that material independently of the operator. My
+    check of 22:53 scanned that script and did not read it, and the pilot's README does not state
+    the point either; Astra is asked. Also from that review: the pilot carried only "not flagged"
+    verdicts through the guest's path, and all six figures picked from the day's READMEs match their
+    data files. Sol: its paired-proof run of Nov 28 on the trained 8B export ended with the
+    controller's exit 1 at 22:55 UTC, because the controller required a field in the public refusal
+    message that the tool does not emit (`run_d26_native_pair708.py` 185-186); a resume script with
+    that check relaxed was running at the review; that run's proofs are kept under `/private/tmp`,
+    which a reboot clears; none of Sol's records is in the repository, and its last coordination
+    entry is of Nov 26. Antigravity: the run-level item for the installed profile is complete on its
+    local branch (13 new Lean files, 18,074 lines; its own build and name scan reported clean). A
+    first reading found no `sorry`, no added axiom and no name clash; the top theorems are
+    conditional on the honest prover completing every segment, on the refusal cover and on the
+    zero-knowledge bound, all deferred to its next item; three files repeat 40 to 50% of an earlier
+    profile's file; the profile's constants are not traced to the Rust; four of the 13 files were
+    not read in substance. It is not merged; three focused readings are started.
     **Nov 28, 23:28 UTC, Lean: the weight folds are connected to the model's table form [compiled,
     built with the whole tree, read whole by me, who did not write it, with a small numeric check; a
     model of the code].** The readings of 23:08 UTC left the weight folds one step short: the code
