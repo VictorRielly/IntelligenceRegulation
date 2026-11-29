@@ -47,6 +47,10 @@ def replay(binary, archive, record_path, spec_path, scratch, original_guest):
             original = json.loads((HERE / "TRAINED_RESULT.json").read_bytes())
             require(binary_hash == original["guest_binary_sha256"], "original frozen revision 1 CPU-only binary")
             outcome = corrupt(work, binary, "v2-under-v1", candidate)
+            # The native diagnostic prefixes the public rejection reason with its private scratch path.
+            reason = "not byte for byte the canonical statement"
+            require(reason in outcome["error"], "original guest refused the canonical statement")
+            outcome["error"] = outcome["error"][outcome["error"].index(reason):]
             selector = FROZEN.flag
         else:
             (work / "model-pin").write_text(record["trained_identity"] + "\n")
