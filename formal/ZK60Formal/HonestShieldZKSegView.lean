@@ -1028,7 +1028,7 @@ theorem hdH_of_logupSumClaim_true {logN d g : ℕ}
         unfold hRowOf rowAt Hiding.zsRow
         dsimp only
         rw [dite_eq_left col.isLt, dite_eq_right (by omega), dite_eq_left (by omega)]
-        simp [show d + 1 ≠ d by omega]
+        simp
       simp_rw [h1, ← map_sum, shdP_zsGen_sum_zero (Nat.two_pow_pos logN), map_zero]
     rw [hU0, hU1, mul_zero, mul_zero, add_zero, add_zero, Finset.sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -1157,7 +1157,7 @@ noncomputable def pcsAHData_of_audit {Dt : Type} (logN lr dA gA dH gH : ℕ) (hk
 
 /-- Map each claim `i : Fin clH.length` (`clH.length = gH + 1`) to its individual claim row vector
 inside `Hiding.ViewH`: `i < gH ↦ vwH.2.1 (permH.symm ⟨i, _⟩)` and `i = gH ↦ vwH.1`! -/
-def hClaimVecOfView {n dH gH kOpen : ℕ} (clH : List Block.ZClaim) (hLenH : clH.length = gH + 1)
+def hClaimVecOfView {n dH gH kOpen : ℕ} (clH : List Block.ZClaim) (_hLenH : clH.length = gH + 1)
     (permH : Fin gH ≃ Fin gH) (vwH : Hiding.ViewH GF shdP_K n 256 kOpen (Fin dH) (Fin gH))
     (i : Fin clH.length) : Hiding.Row shdP_K n 256 :=
   if h : i.val < gH then vwH.2.1 (permH.symm ⟨i.val, h⟩) else vwH.1
@@ -1190,6 +1190,7 @@ theorem hClaim_combAt_eq_of_audit {logN lr dH gH kOpen : ℕ}
         pb := (proxRH.getD (dH + 2 + 2 * gH + 1) Fp2.zero).toK shdP_U }
     (combAt (claimWeights (toZClaim clH[i.val]) (dH + 2 + 2 * gH + 2) logN).1 Trows k).toK shdP_U
       = rowAt (hClaimVecOfView clH hLenH permH (Hiding.openingViewH E shdP_zsGen ωH datH cH) i) k := by
+  have _ := lr
   intro permH ωH
   have hbij := auditClaims_h_bijection logN dH (dH + 1) (dH + 2) gH (dH + 2 + 2 * gH)
     (dH + 2 + 2 * gH + 2) le_rfl rfl clH hLenH haudH

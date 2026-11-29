@@ -95,6 +95,7 @@ noncomputable def ioDefSchedB (P : BlockParams) (n : ℕ) (h21 : n ≤ P.draws 2
   Gd cu rt hx s _ :=
     (s = 21 → ∀ b, aIn cu rt b = bIn hx b) ∧ (s = 22 → ∀ b, aOut cu rt b = bOut hx b)
 
+omit [Algebra GF K] in
 /-- **`RdBlkR13B.hIOΦ` for `ioDefSchedB`**: vanishing of slot 21/22's draw polynomial forces plane equality. -/
 theorem ioDefSchedB_hIOΦ (P : BlockParams) (n : ℕ) (h21 : n ≤ P.draws 21) (h22 : n ≤ P.draws 22)
     (aIn aOut : Cuts3 Lq → RootsO → (Fin n → Bool) → K)

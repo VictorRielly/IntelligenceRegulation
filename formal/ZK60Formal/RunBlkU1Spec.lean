@@ -5,8 +5,8 @@ single-block-to-run bridge lemmas, adversary-free lookup cover bridge, W16R2 Sta
 verifier, W16R2 run domain, and `shdU1_rtRun` / `shdU1_rtProf_valid`.**
 
 Reuses `covDimW16`, `covRowsW16`, `covParamsW16`, `cov_isShieldW16`, `cov_layR_c0`, and
-`cov_paths_agree` directly from `BlockW16U1Cover.lean` (zero duplication of the independently
-consistency-audited W16U1 `BlockParams` record), and keeps zero dependency on `RunW16Kinds`
+`cov_paths_agree` directly from `BlockW16U1Cover.lean` (see `shdU1_blkParams` below for the
+field-by-field audit of placeholders), and keeps zero dependency on `RunW16Kinds`
 or `RunStgShieldU1Alg`:
 
 1. **`progW16_shieldU1` slot-count, IO-slot, and host-identity helpers**:
@@ -568,8 +568,34 @@ abbrev shdU1_blkDim : Exec.Block.Dim := covDimW16
 reused directly from `BlockW16U1Cover.covRowsW16`. -/
 abbrev shdU1_rowsOf : Cm → ℕ := covRowsW16
 
+/-- Connects the `A` (`2504`) and `H` (`2606`) commitment row counts in `shdU1_rowsOf` directly to
+the derived data-row and site counts from `BlockDefineW16Shield.dataRows_shieldU1` and
+`BlockInstW16Shield.cnt_sums_w16_shield`: `2504 = 2280 + 222 + 2` (`2 * 111` site rows + `2` prox)
+and `2606 = 2516 + 88 + 2` (`2 * 44` site rows + `2` prox). -/
+theorem shdU1_rowsOf_derived (cnA cnM : ℕ) :
+    shdU1_rowsOf .a = Exec.Block.DefW16.aDataRows (cfgU1 cnA cnM)
+        + 2 * Exec.Block.sumFrom (fun k => Exec.Link.aCntW16Shield.getD k 0) 0 23 + 2
+      ∧ shdU1_rowsOf .a = 2280 + 222 + 2
+      ∧ shdU1_rowsOf .h = Exec.Block.DefW16.hDataRows (cfgU1 cnA cnM)
+        + 2 * Exec.Block.sumFrom (fun k => Exec.Link.hCntW16Shield.getD k 0) 0 23 + 2
+      ∧ shdU1_rowsOf .h = 2516 + 88 + 2 := by
+  have hd : Exec.Block.DefW16.aDataRows (cfgU1 cnA cnM) = 2280
+      ∧ Exec.Block.DefW16.hDataRows (cfgU1 cnA cnM) = 2516 :=
+    Exec.Block.DefW16.dataRows_shieldU1 cnA cnM
+  have hs := Exec.Link.cnt_sums_w16_shield
+  exact ⟨by show 2504 = _; omega, rfl, by show 2606 = _; omega, rfl⟩
+
 /-- Concrete `BlockParams` for one W16U1 Shieldstral layer `(Ly, Pb)`, reused directly from
-`BlockW16U1Cover.covParamsW16` (definitionally identical to the independently consistency-audited record). -/
+`BlockW16U1Cover.covParamsW16`. Field-by-field note on the three fields flagged in
+`BlockW16U1Cover.lean:34-38`:
+* `preChecks := .ok ()` strictly widens the Lean block verifier (accepting any input accepted by a
+  verifier with extra pre-checks), which is sound for soundness/knowledge statements;
+* `checkOpening` is kept as an explicit parameter here and instantiated at the top-level run
+  verifier (e.g., `checkField shdU1_blkOpenGeom`);
+* `covRowsW16` maps endpoint commitments to `38` (the Rust code's row count on internal boundaries
+  `B_0..25`; the two external endpoints have `37`), which is never read by `blockVerify`
+  (`ExecBlockVerify.lean:403-407` invokes `P.pcsVerify` only on `.a` and `.h`);
+* `name s := toString s` is a diagnostic label only. -/
 abbrev shdU1_blkParams := covParamsW16
 
 /-- Concrete W16R2 segment geometry for block `k`: `l = 28 = 26 + 2`, segment index `k + 1`,

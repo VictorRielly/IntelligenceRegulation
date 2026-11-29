@@ -25,8 +25,8 @@ What remains (exactly mirroring `BlockLookDone.block_knowledge_look_w16r2_rung`)
 * run-level premises (`U, hU, hK2, key, domain, hs, hL, hL64, hL20, hdrLen, hdrSq, hh, hq, csE, rE, QE, XE, hcsE, q, A, hA, εend, hEnd`);
 * the verifier IS the code's W16R2 Shieldstral block verifier for layer `Ly` (`hP : Link.IsShieldW16`,
   `hdef` at `DefW16.progW16 (cfgU1 Ly.cnA Ly.cnM)` and `pubsU1`, `hlc`, `hep`, `hk3`, `hk19`, `hk20`, `hls`);
-* public block data and layout validity (`Pb`, `Lay`, `B`, `hLay : LayR Lay`; note `LayR` is
-  non-vacuous via `RunShieldBlkInst.shdP_bitLay_layR Ly` on the identical axis types `CtU1..CfU1`).
+* public block data and layout validity (`Pb`, `Lay`, `B`, `hLay : LayR (c := c0) Lay`; non-vacuous
+  via `BlockW16U1Cover.cov_layR_c0 Ly` on the axis types `CtU1..CfU1` at U1 config `c0`).
 
 Only standard Lean foundations (`propext`, `Classical.choice`, `Quot.sound`); zero `sorry`.
 -/

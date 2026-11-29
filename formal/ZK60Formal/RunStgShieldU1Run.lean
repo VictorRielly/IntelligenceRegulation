@@ -422,37 +422,6 @@ private theorem shdU1_RkDU_lu27 :
     (fun j => (BpU j).nA) (fun j => (BpU j).nH) (fun j => (BpU j).nIn) (fun j => (BpU j).nOut)
     (fun j => (PXkU j).rows) P0inU P0outU CsIOIU CsIOOU shdP_eI shdP_eO ΛIU ΛOU).hlu
 
-private theorem shdU1_RkDU_nil0 :
-    (RkDU).r1 0 = [] ∧ (RkDU).h0 0 = [] ∧ (RkDU).h1 0 = [] := by
-  rw [shdU1_RkDU_eq_ebData]
-  have h0 := shdU1_hb0 U hbij tag shieldDPos0 Lq (le64_of_le20 hL20) hL20 key domain hs hL 26 shdU1_zero_lt_26_run
-    (RnU).pf PkU HPkU ViU FoU (ViU).lay.logupSumClaim (FoU 0).lay.logupSumClaim PinU PoutU
-    15 8 14 (IinU).pA.rows (IinU).pH.rows (IinU).pX.rows (IinU).nA (IinU).nH (IinU).nIn (IinU).nOut
-    (OoutU).pA.rows (OoutU).pH.rows (OoutU).pX.rows (OoutU).nA (OoutU).nH (OoutU).nIn
-    (fun j => (BpU j).S) (fun j => (BpU j).pA.rows) (fun j => (BpU j).pH.rows)
-    (fun j => (BpU j).nA) (fun j => (BpU j).nH) (fun j => (BpU j).nIn) (fun j => (BpU j).nOut)
-    (fun j => (PXkU j).rows) P0inU P0outU CsIOIU CsIOOU shdP_eI shdP_eO ΛIU ΛOU
-  exact ⟨h0.hr1, h0.hh0, h0.hh1⟩
-
-private theorem shdU1_RkDU_nil27 :
-    (RkDU).r1 27 = [] ∧ (RkDU).h0 27 = [] ∧ (RkDU).h1 27 = [] := by
-  rw [shdU1_RkDU_eq_ebData]
-  have hL' := shdU1_hbL U hbij tag shieldDPos0 Lq (le64_of_le20 hL20) hL20 key domain hs hL 26 shdU1_zero_lt_26_run
-    (RnU).pf PkU HPkU ViU FoU (ViU).lay.logupSumClaim (FoU 0).lay.logupSumClaim PinU PoutU
-    15 8 14 (IinU).pA.rows (IinU).pH.rows (IinU).pX.rows (IinU).nA (IinU).nH (IinU).nIn (IinU).nOut
-    (OoutU).pA.rows (OoutU).pH.rows (OoutU).pX.rows (OoutU).nA (OoutU).nH (OoutU).nIn
-    (fun j => (BpU j).S) (fun j => (BpU j).pA.rows) (fun j => (BpU j).pH.rows)
-    (fun j => (BpU j).nA) (fun j => (BpU j).nH) (fun j => (BpU j).nIn) (fun j => (BpU j).nOut)
-    (fun j => (PXkU j).rows) P0inU P0outU CsIOIU CsIOOU shdP_eI shdP_eO ΛIU ΛOU
-  have hOut := rxPs_out (BaseU) 26
-    (rxDinG ogStage (RnU).pf (PinU).S 8 (IinU).pA.rows (IinU).pH.rows (IinU).nA (IinU).nH 15)
-    (fun k => rxDblkG ogW16 (RnU).pf k (BpU k).S (PkU k).nFunctionals (BpU k).pA.rows (BpU k).pH.rows
-      (BpU k).nA (BpU k).nH)
-    (rxDoutG ogStage (RnU).pf 26 (PoutU).S 14 (OoutU).pA.rows (OoutU).pH.rows (OoutU).nA (OoutU).nH)
-  exact ⟨(congrArg RkPart.r1 hOut).trans hL'.hr1,
-    (congrArg RkPart.h0 hOut).trans hL'.hh0,
-    (congrArg RkPart.h1 hOut).trans hL'.hh1⟩
-
 /-! ### 2.1 Opening & Mask Kinds Alive across ALL 28 Parts (`rtKBW`, `rtKMW`, `rtKAW`) -/
 
 /-- **Kind 1 (`rtKBW`) alive across all 28 parts** on any accepted W16R2 Shieldstral `export_u1` run outside
@@ -1009,9 +978,9 @@ theorem shdU1_inst_hal_r1_stg (lg : List (QB Lq × Dig)) (τ : List (TItem × Di
     (∀ sx ∈ (RkDU).r1 0, subSt W1 (sqSub U sx lg) τ)
       ∧ (∀ sx ∈ (RkDU).r1 27, subSt W1 (sqSub U sx lg) τ) :=
   stg_hal_nil U (RkDU).r1 26
-    (shdU1_RkDU_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).1
-    (shdU1_RkDU_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).1
     lg τ
 
@@ -1020,9 +989,9 @@ theorem shdU1_inst_hal_h0_stg (lg : List (QB Lq × Dig)) (τ : List (TItem × Di
     (∀ sx ∈ (RkDU).h0 0, subSt W1 (sqSub U sx lg) τ)
       ∧ (∀ sx ∈ (RkDU).h0 27, subSt W1 (sqSub U sx lg) τ) :=
   stg_hal_nil U (RkDU).h0 26
-    (shdU1_RkDU_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.1
-    (shdU1_RkDU_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.1
     lg τ
 
@@ -1031,9 +1000,9 @@ theorem shdU1_inst_hal_h1_stg (lg : List (QB Lq × Dig)) (τ : List (TItem × Di
     (∀ sx ∈ (RkDU).h1 0, subSt W1 (sqSub U sx lg) τ)
       ∧ (∀ sx ∈ (RkDU).h1 27, subSt W1 (sqSub U sx lg) τ) :=
   stg_hal_nil U (RkDU).h1 26
-    (shdU1_RkDU_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.2
-    (shdU1_RkDU_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
+    (shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR
       embDigest embFold bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.2
     lg τ
 

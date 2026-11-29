@@ -1462,15 +1462,13 @@ theorem shdP_runFixedSliceSpec {Hdr : Type} {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq)
     · rcases ho with h | h | h <;> cases h
   have hdisjIB : ∀ tid, incTreeSet tid → ¬ (blkChainTreeSet 0 26 tid ∨ outcTreeSet tid) := by
     rintro tid ht (⟨k, _, _, hb⟩ | ho)
-    · rcases ht with rfl | rfl | rfl | rfl <;> rcases hb with h | h | h | h <;>
-        (first | (cases h; done) | (injection h with h'; have := congrArg Fin.val h'; dsimp at this; omega))
-    · rcases ht with rfl | rfl | rfl | rfl <;> rcases ho with h | h | h <;>
-        (first | (cases h; done) | (injection h with h'; have := congrArg Fin.val h'; dsimp at this; omega))
+    · rcases ht with rfl | rfl | rfl | rfl <;> rcases hb with h | h | h | h <;> cases h
+    · rcases ht with rfl | rfl | rfl | rfl <;> rcases ho with h | h | h <;> cases h
   have hdisjBO : ∀ tid, blkChainTreeSet 0 26 tid → ¬ outcTreeSet tid := by
     rintro tid ⟨k, _, _, ht⟩ ho
     have hk := k.isLt
     rcases ht with rfl | rfl | rfl | rfl <;> rcases ho with h | h | h <;>
-      (first | (cases h; done) | (injection h with h'; have := congrArg Fin.val h'; dsimp at this; omega))
+      (first | cases h | (injection h with h'; have := congrArg Fin.val h'; dsimp at this; omega))
   -- Step 1: TE (`0 .. bTE`)
   refine SliceSpec.congr (post := fun _ _ _ => True) (hTE.andThen
     (len₂ := shdP_zkPts - bTE) (nQ₂ := shdP_zkQueries - 6143)
