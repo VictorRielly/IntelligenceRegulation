@@ -1,0 +1,1968 @@
+{
+  "source": {
+    "tag": "w16b6b-dev-v2",
+    "commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+    "native_files": 349,
+    "candidate_tree_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+    "instrumented_tree_sha256": "c90ca7d2adfcebc59c63cb374967516bd31b1d737a00114b7c6498a5736c3d49",
+    "clock_patch_sha256": "e59822e56c0291fdf7a3b83a1d8203f7112df5f16ea22b093685bcd6aa1c4a74",
+    "changed_rust_files": {
+      "hashline/src/private_block/protocol.rs": "90861bee5a14d4ed2d059b7d8a62f9ceb472834251232404fd67b9c17e94629e",
+      "hashline/src/private_block/argument.rs": "ea6740eec417fa92359f80791097d20bd9e637edacd8f9cfe34351245320ea91",
+      "hashline/src/private_block/block_compact.rs": "4bfd2416372709eb570f6a9c7717e39dcff64c67be4f52bd3bcb61c0e8d19fd8",
+      "hashline/src/private_block/timing.rs": "22362874bf8756e6a9eee61b6fe8be04a017062bbca33cb919bace0595734530",
+      "hashline/src/private_block/token_io/classify_run.rs": "b50a0e34d4b75fbe4c7f8010586e7f885d4f2aa1fed4209e63e80842578818ee",
+      "hashline/src/private_block/token_io/stage_in_c.rs": "44661b1ca0088da78699b210568963782887ec719db0ea30fec62803c8558d69",
+      "hashline/src/private_block/token_io/stage_out_c.rs": "90b7e28f9336b31cf9f2878c761fa0be2dfac8a5ab5a47af73cbf4932844ef1a",
+      "zkp-core/src/kernel.rs": "2d19057dc29aef3105a00475e7c23a8a9e428e19c7fcdd0bfda0941952051124",
+      "wide/row_fold.rs": "ea04a7ec145cb4ee6859de40601e3e3aafa61a1e0a49a8703606843f4f540934",
+      "wide/row_fold/native.rs": "ead5c74d88659d6e11de71a530fe9b868159c6d313202a3cb96170db84add6dd",
+      "wide/row_fold/native/bat.rs": "a0294ae1c39cec4307391c3aeb2984b5f2742339bffb257382468eceae1b7610",
+      "wide/row_fold/native/bat_kernel.rs": "f90d3b2c041da4794061f09c7783b7e1d06bce74ddf7beba68f510300aaa7f70",
+      "wide/row_fold/native/tower.rs": "4e9ceded5a8a18f6b20087c9cb43ead439c572542ed3ac304500b6ceb48d211b"
+    }
+  },
+  "guards": {
+    "prover-build": {
+      "run_id": "cb9b2d23ba50",
+      "ts_end": "2026-11-29T22:41:59Z",
+      "child_wall_seconds": 70.52216601371765,
+      "peak_rss_gib": 1.96,
+      "peak_vram_mib": null
+    },
+    "guest-build": {
+      "run_id": "38a6e961d76c",
+      "ts_end": "2026-11-29T22:43:01Z",
+      "child_wall_seconds": 61.8059446811676,
+      "peak_rss_gib": 1.82,
+      "peak_vram_mib": null
+    },
+    "prove": {
+      "run_id": "49886caf95f8",
+      "ts_end": "2026-11-29T23:26:36Z",
+      "child_wall_seconds": 125.56219601631165,
+      "peak_rss_gib": 7.56,
+      "peak_vram_mib": 2992
+    },
+    "verify": {
+      "run_id": "132dd0642627",
+      "ts_end": "2026-11-29T23:27:21Z",
+      "child_wall_seconds": 43.97770690917969,
+      "peak_rss_gib": 1.81,
+      "peak_vram_mib": null
+    }
+  },
+  "settings": {
+    "HL_A26_KEPT": "1",
+    "HL_A26_VERIFY_ONCE": "0",
+    "HL_A28_SEAL_AHEAD": "0",
+    "HL_A28_STAGGER_MS": "300",
+    "HL_A30_B3PAR": "1",
+    "HL_CLASSIFY_HOST_FAST": "1",
+    "HL_GPU": "1",
+    "HL_GPU_REQUIRED": "0",
+    "HL_HOST_FAST": "1",
+    "HL_METAL_FUSED_RS": "1",
+    "HL_METAL_QUEUES": "thread",
+    "HL_METAL_SC_CHAIN_FAST": "1",
+    "HL_METAL_SPARSE_FOLD": "1",
+    "HL_METAL_SPIN_US": "200",
+    "HL_PB_ORACLE": "0",
+    "HL_PB_TIMING": "1",
+    "RAYON_NUM_THREADS": "8"
+  },
+  "receipt": {
+    "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2",
+    "trained_identity": "436fe34a4527d248b510280e6d1910e40ff53263629d06d539da748179ee1224",
+    "floor_bits": 97,
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+    "verdict": "not-flagged",
+    "content_length": 52,
+    "proof_bytes": 46137608,
+    "statement_bytes": 5109,
+    "total_file_bytes": 46142717,
+    "canonical_wire_limit": 47097312,
+    "tower_wire_limit": 876396,
+    "components": {
+      "framing": 6928,
+      "slots": 721728,
+      "M": 4562704,
+      "A": 1805152,
+      "H": 1103480,
+      "token_input": 56084,
+      "block_AH_tower": 22393136,
+      "boundary": 15488396
+    },
+    "segment_bytes": [
+      1124088,
+      1628368,
+      1627776,
+      1627232,
+      1628192,
+      1629616,
+      1637600,
+      1633712,
+      1628352,
+      1624224,
+      1629840,
+      1628688,
+      1628352,
+      1630112,
+      1628992,
+      1630272,
+      1627920,
+      1634496,
+      1632704,
+      1635616,
+      1631952,
+      1632544,
+      1631728,
+      1628832,
+      1628864,
+      1628704,
+      1631600,
+      2627232
+    ],
+    "segment_sha256": [
+      "469aa125d3b8a722cc5c21680f89b11d226bad98841b63221007497f12ef2107",
+      "215ff0ec64ab3fcd4464ffa65d9ef80c8c2dd6fbb5be255a7f27e4a13d6adea1",
+      "9e76f75dc1780243bee8093fb0a360fc90fa00e64f9501c9dd71196a8ad8687b",
+      "9fc241f68299e277f3f925a1b6b464c12681c87ae687e391787410bcb29aa39b",
+      "f2fbb68e43ca9d4e538fcb9b19f3c54a066472b7cff782bec829ea7d4199e6c5",
+      "07cf5be7d35980f8c38107141871b0f2fc8d03b4e280b083be196d2d910694d2",
+      "82037f7f8e7c4f2231405d672c2b252686827b1c34d544bb790401545273de58",
+      "b7a47cd744b2144a71dda2d72df7a01b89cc8fb6b632db6290d59296bf83dc28",
+      "f30197b9be39d6f1f66ed46801ac2a4ad67eb40a6b2a71b06a5b30a71afbc45c",
+      "a27321790723ae101557a4cc4415733424b96c49cad64cf0800ce424788f6e0c",
+      "e092c1e296c6411f5e1c69679c5b71cb903cfaa7179d3171d88c6ac7e3612761",
+      "b63f1b2f2f3cbf73289cb3196604a0bcf1400c8df2f9248c5821e12311b06186",
+      "4d9c3e844ab651ded7ef8a4be8f454b1ea027d39c4a6454c155d9dbfeda4b204",
+      "238215866a1830aad78275be6fa41e473f7ed777796662a16cadb19089e0e15e",
+      "878077090df4b61c5eac168382a08641cc4008c85560094e9e7e8c544cd2682c",
+      "7456838e8648dc88885dc59f6c232c0b0353426f8b157ef83a10683059cb4c6c",
+      "cf4f77b08c0dc7f0038dfc009d28271fe8f6c1b2888e0139ca0318a45f23da01",
+      "aa3fdae41d56cf0b03e4f6dff0b333982fb4aafd1e72b7c6ce4c157ade4844ee",
+      "45158fa31a5c048466c7c269653e66ba55152591cd9d14218b5bfff2ccc64450",
+      "4735c72a31a0b98ba37af9ca82201bde0bd6643a91ce0df45ab0ee9157bc7dcb",
+      "bcfdeca7dececa1de7f3506d02f8fbf6626151effa5c6e4b42defde8d011c83c",
+      "596b2dc673a0c17fc5888de5dda481c88e5daa5eb5ea1980fb852376fd06b11b",
+      "f02c4b633d1429145e4de8ae31c52299a3f5a2b56a9386093a0c51082639a614",
+      "d5c0e9ebba6d1dd25c3b0834993041b7602e6a41f545ec9c11dd629c0df246f8",
+      "a5c43124cc5c6d40b5621c1ca00778550c20631ffa235f0ca00e720f2621d78e",
+      "7118dbc39ca85406abe5024277be4df9bbe0f074fc16559960f8d7a7ac3c97b9",
+      "c5317bdae5fd70ece9033d6f43eb06464776989dc5411282c138403afc92449a",
+      "d66114ee7e8e4b8eae7e2708d794c7ba4e57312eb80e81881a877bcaadb6c0a1"
+    ],
+    "tower_bytes": [
+      860156,
+      860204,
+      860332,
+      862700,
+      860140,
+      862892,
+      862700,
+      861676,
+      859884,
+      861036,
+      860588,
+      860140,
+      862956,
+      859692,
+      860908,
+      859564,
+      863212,
+      861612,
+      863916,
+      862700,
+      860460,
+      862956,
+      862188,
+      860268,
+      858924,
+      861228
+    ],
+    "statement_sha256": "5b792e5b233a2f2caf9ec340abd39e92afb8346c5f0b7070aeaaabf5311c353e"
+  },
+  "proof_bytes": 46137608,
+  "floor_bits": 97,
+  "verdict": "not-flagged",
+  "prover_sha256": "1254a88a1c1442b70a9adafd769100761fe9978696df7706f3c191037ba21246",
+  "guest_sha256": "168d5f90b06b89e07739a0d0334de6eb3e9e15243ef468790b11dc9a3a190985",
+  "native_prover_total": 123.579,
+  "prove": {
+    "native_seconds": 88.726,
+    "endpoint_seconds": 0.10840795800000001,
+    "endpoint_device_counters": {
+      "metal_commits": 4,
+      "metal_fused_rs": 4,
+      "metal_sparse_folds": 5,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "boundary_seconds": 0.258726626,
+    "block_core_seconds": 86.185373247,
+    "outside_stages_seconds": 2.1734921689999993,
+    "groups": {
+      "other": {
+        "seconds": 4.261713922,
+        "intervals": 286,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 23.220748000000007,
+        "seconds_including_unmarked": 4.362722246000004
+      },
+      "boundary": {
+        "seconds": 0.258726626,
+        "intervals": 54,
+        "metal_commits": 27,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 27,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.34563399999999994
+      },
+      "source_A": {
+        "seconds": 12.34827396,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 34.626283
+      },
+      "M": {
+        "seconds": 0.104621004,
+        "intervals": 52,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.3383840000000001
+      },
+      "source_H": {
+        "seconds": 14.404627708,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 38.792409
+      },
+      "slots": {
+        "seconds": 4.606117789,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 313,
+        "metal_batched_rounds": 3744,
+        "metal_round_ns": 1960070325,
+        "process_cpu_seconds": 10.373491999999997
+      },
+      "tower": {
+        "seconds": 50.250779251,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 221.481539
+      },
+      "tower_wire": {
+        "seconds": 0.107930707,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.10930600000000001
+      },
+      "stage_wire": {
+        "seconds": 0.000300582,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.001791
+      }
+    },
+    "stage_counters": {
+      "seconds": 86.552507831,
+      "intervals": 28,
+      "metal_commits": 31,
+      "metal_fused_rs": 4,
+      "metal_sparse_folds": 32,
+      "metal_batches": 313,
+      "metal_batched_rounds": 3744,
+      "metal_round_ns": 1960070325
+    },
+    "a12": {
+      "trained_blocks": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 286
+      },
+      "all_stages": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 286
+      }
+    },
+    "direct_slot_table_routes": {
+      "host_fallback": 286
+    },
+    "subphases": {
+      "alloc_A": {
+        "seconds": 0.101752835,
+        "intervals": 26
+      },
+      "alloc_BaseMask": {
+        "seconds": 0.000146997,
+        "intervals": 26
+      },
+      "alloc_H": {
+        "seconds": 0.813684212,
+        "intervals": 26
+      },
+      "alloc_W2": {
+        "seconds": 0.166384084,
+        "intervals": 26
+      },
+      "alloc_W3": {
+        "seconds": 0.002171795,
+        "intervals": 26
+      },
+      "alloc_W4": {
+        "seconds": 0.000198749,
+        "intervals": 26
+      },
+      "base": {
+        "seconds": 0.354553373,
+        "intervals": 26
+      },
+      "batch_generator_message": {
+        "seconds": 2.320170331,
+        "intervals": 78
+      },
+      "batch_generator_ntt": {
+        "seconds": 4.2619291729999995,
+        "intervals": 156
+      },
+      "bind_claims": {
+        "seconds": 0.001118543,
+        "intervals": 26
+      },
+      "coset_A": {
+        "seconds": 0.185871162,
+        "intervals": 26
+      },
+      "coset_BaseMask": {
+        "seconds": 0.005822415,
+        "intervals": 26
+      },
+      "coset_H": {
+        "seconds": 0.188263127,
+        "intervals": 26
+      },
+      "coset_W2": {
+        "seconds": 0.023357626,
+        "intervals": 26
+      },
+      "coset_W3": {
+        "seconds": 0.002939416,
+        "intervals": 26
+      },
+      "coset_W4": {
+        "seconds": 0.005885708,
+        "intervals": 26
+      },
+      "direct_tower": {
+        "seconds": 50.250528085,
+        "intervals": 26
+      },
+      "direct_tower_wire": {
+        "seconds": 0.107586914,
+        "intervals": 26
+      },
+      "encode_A": {
+        "seconds": 2.806496876,
+        "intervals": 26
+      },
+      "encode_BaseMask": {
+        "seconds": 0.115966418,
+        "intervals": 26
+      },
+      "encode_H": {
+        "seconds": 3.1637785,
+        "intervals": 26
+      },
+      "encode_W2": {
+        "seconds": 0.76889425,
+        "intervals": 26
+      },
+      "encode_W3": {
+        "seconds": 1.764588292,
+        "intervals": 26
+      },
+      "encode_W4": {
+        "seconds": 0.115610997,
+        "intervals": 26
+      },
+      "first": {
+        "seconds": 38.948495623,
+        "intervals": 26
+      },
+      "first_batch_round": {
+        "seconds": 19.717818292,
+        "intervals": 182
+      },
+      "first_fold": {
+        "seconds": 36.518472126,
+        "intervals": 26
+      },
+      "hash_A": {
+        "seconds": 2.599363041,
+        "intervals": 26
+      },
+      "hash_BaseMask": {
+        "seconds": 0.020213125,
+        "intervals": 26
+      },
+      "hash_H": {
+        "seconds": 2.978428499,
+        "intervals": 26
+      },
+      "hash_W2": {
+        "seconds": 0.627268457,
+        "intervals": 26
+      },
+      "hash_W3": {
+        "seconds": 0.077887625,
+        "intervals": 26
+      },
+      "hash_W4": {
+        "seconds": 0.020181874,
+        "intervals": 26
+      },
+      "hash_salt_merkle_A": {
+        "seconds": 8.744183709,
+        "intervals": 26
+      },
+      "hash_salt_merkle_BaseMask": {
+        "seconds": 0.227864914,
+        "intervals": 26
+      },
+      "hash_salt_merkle_H": {
+        "seconds": 9.274582249,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W2": {
+        "seconds": 1.428929334,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W3": {
+        "seconds": 0.190007499,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W4": {
+        "seconds": 0.224013333,
+        "intervals": 26
+      },
+      "make_claims": {
+        "seconds": 0.00355358,
+        "intervals": 26
+      },
+      "mask_encode_A": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "mask_encode_BaseMask": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "mask_encode_H": {
+        "seconds": 0.108991291,
+        "intervals": 26
+      },
+      "mask_encode_W2": {
+        "seconds": 0.011528876,
+        "intervals": 26
+      },
+      "mask_encode_W3": {
+        "seconds": 0.001408121,
+        "intervals": 26
+      },
+      "mask_encode_W4": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "merkle_A": {
+        "seconds": 0.491090333,
+        "intervals": 26
+      },
+      "merkle_BaseMask": {
+        "seconds": 0.030075291,
+        "intervals": 26
+      },
+      "merkle_H": {
+        "seconds": 0.503715003,
+        "intervals": 26
+      },
+      "merkle_W2": {
+        "seconds": 0.082189124,
+        "intervals": 26
+      },
+      "merkle_W3": {
+        "seconds": 0.022043623000000002,
+        "intervals": 26
+      },
+      "merkle_W4": {
+        "seconds": 0.029243165,
+        "intervals": 26
+      },
+      "ntt_A": {
+        "seconds": 0.64787454,
+        "intervals": 26
+      },
+      "ntt_BaseMask": {
+        "seconds": 0.112714251,
+        "intervals": 26
+      },
+      "ntt_H": {
+        "seconds": 0.616449167,
+        "intervals": 26
+      },
+      "ntt_W2": {
+        "seconds": 0.366204249,
+        "intervals": 26
+      },
+      "ntt_W3": {
+        "seconds": 1.703805834,
+        "intervals": 26
+      },
+      "ntt_W4": {
+        "seconds": 0.112326667,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "seconds": 0.005187959,
+        "intervals": 1
+      },
+      "pack_input_frame": {
+        "seconds": 0.004069792,
+        "intervals": 1
+      },
+      "pack_output_frame": {
+        "seconds": 0.004615417,
+        "intervals": 1
+      },
+      "pack_source_A": {
+        "seconds": 0.503355127,
+        "intervals": 26
+      },
+      "pack_source_H": {
+        "seconds": 0.956716793,
+        "intervals": 26
+      },
+      "pack_stage_frame": {
+        "seconds": 0.066177919,
+        "intervals": 26
+      },
+      "salt_A": {
+        "seconds": 5.65086279,
+        "intervals": 26
+      },
+      "salt_BaseMask": {
+        "seconds": 0.17591246,
+        "intervals": 26
+      },
+      "salt_H": {
+        "seconds": 5.789634376,
+        "intervals": 26
+      },
+      "salt_W2": {
+        "seconds": 0.717182333,
+        "intervals": 26
+      },
+      "salt_W3": {
+        "seconds": 0.088178165,
+        "intervals": 26
+      },
+      "salt_W4": {
+        "seconds": 0.172728707,
+        "intervals": 26
+      },
+      "second": {
+        "seconds": 3.550599414,
+        "intervals": 26
+      },
+      "switch_pack": {
+        "seconds": 0.023843499,
+        "intervals": 26
+      },
+      "third": {
+        "seconds": 0.398394955,
+        "intervals": 26
+      },
+      "tree_A": {
+        "seconds": 11.839164581,
+        "intervals": 26
+      },
+      "tree_BaseMask": {
+        "seconds": 0.350380248,
+        "intervals": 26
+      },
+      "tree_H": {
+        "seconds": 13.441944123,
+        "intervals": 26
+      },
+      "tree_W2": {
+        "seconds": 2.389026874,
+        "intervals": 26
+      },
+      "tree_W3": {
+        "seconds": 1.960990371,
+        "intervals": 26
+      },
+      "tree_W4": {
+        "seconds": 0.346352248,
+        "intervals": 26
+      },
+      "w2_add_terms": {
+        "seconds": 4.188485503,
+        "intervals": 26
+      },
+      "w2_batch": {
+        "seconds": 6.341500295,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "seconds": 2.076454332,
+        "intervals": 26
+      },
+      "w3_batch": {
+        "seconds": 0.588298,
+        "intervals": 26
+      },
+      "w4_batch": {
+        "seconds": 0.054945293,
+        "intervals": 26
+      }
+    },
+    "slot_steps": {
+      "claimed sum: total (argument.rs)": {
+        "seconds": 0.026261,
+        "intervals": 598
+      },
+      "extension rounds (mask_eval + zk.rs)": {
+        "seconds": 0.004797,
+        "intervals": 598
+      },
+      "masked sumcheck (zk.rs, shared)": {
+        "seconds": 3.240709,
+        "intervals": 598
+      },
+      "tables: build (argument.rs)": {
+        "seconds": 0.943363,
+        "intervals": 598
+      }
+    },
+    "original_block_marks": {
+      "block/A: allocate + witness planes -> committed rows": {
+        "seconds": 0.139330543,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 12.34827396,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: exp/act indices + their two histograms": {
+        "seconds": 0.044972543,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: lookup values + the byte histogram": {
+        "seconds": 0.146827874,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: LogUp helper inverses (six lookup domains)": {
+        "seconds": 0.248608,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 14.404627708,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: exp + activation helper inverses": {
+        "seconds": 0.025322503,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: mask rows + the zero-sum rows": {
+        "seconds": 0.015656876,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: release the four witness buffers (S2 drops)": {
+        "seconds": 0.32348583,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: the three table helpers": {
+        "seconds": 0.01217096,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/M: mask commit (zk::mask_commit, ONE call)": {
+        "seconds": 0.059295833,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: attached tower": {
+        "seconds": 50.250779251,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: encode tower": {
+        "seconds": 0.107930707,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame+sink: enqueue async segment": {
+        "seconds": 0.000300582,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open M (zk::mask_open, ONE call)": {
+        "seconds": 0.045325171,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 1.920459417,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_(k-1) opening": {
+        "seconds": 0.076805791,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_k commitment": {
+        "seconds": 0.161370252,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: drop block": {
+        "seconds": 6.083e-06,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: witness (CliSource)": {
+        "seconds": 1.384873293,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.142784711,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 287,
+        "metal_round_ns": 76877123
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.116150669,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 290,
+        "metal_round_ns": 57435998
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.007188582,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.958816081,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 417,
+        "metal_round_ns": 489607375
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.402104289,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 379,
+        "metal_round_ns": 152251956
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.198430042,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 313,
+        "metal_round_ns": 69128499
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.458434044,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 393,
+        "metal_round_ns": 213840917
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.132813503,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 283,
+        "metal_round_ns": 62890956
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.097972543,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 209,
+        "metal_round_ns": 44562961
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.02252029,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.069803211,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.023117041,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.014635294,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.014151083,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.05701075,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.076878167,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.052160329,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.044498043,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 1.1596567070000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 454,
+        "metal_round_ns": 599013458
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.088831246,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 236,
+        "metal_round_ns": 32919001
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.087528624,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 230,
+        "metal_round_ns": 32957372
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.336707374,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 249,
+        "metal_round_ns": 127386167
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.043925166,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 1,
+        "metal_batched_rounds": 4,
+        "metal_round_ns": 1198542
+      }
+    },
+    "kernel_workers": {
+      "bat_kernel.rs:18": {
+        "launches": 78,
+        "with_external_caller": 0,
+        "with_2_pool_workers": 78
+      },
+      "bat_kernel.rs:26": {
+        "launches": 78,
+        "with_external_caller": 26,
+        "with_8_pool_workers": 31,
+        "with_0_pool_workers": 26,
+        "with_7_pool_workers": 14,
+        "with_6_pool_workers": 6,
+        "with_5_pool_workers": 1
+      },
+      "bat_kernel.rs:66": {
+        "launches": 26,
+        "with_external_caller": 0,
+        "with_8_pool_workers": 26
+      },
+      "row_fold.rs:139": {
+        "launches": 182,
+        "with_external_caller": 0,
+        "with_8_pool_workers": 182
+      }
+    },
+    "wide_metal": {
+      "calls": 78,
+      "chunks": 182,
+      "rows": 3796,
+      "words": 4716494848,
+      "seconds": 1.630410502,
+      "fallbacks": 0
+    },
+    "wide_metal_per_stage": [
+      {
+        "calls": 0,
+        "chunks": 0,
+        "rows": 0,
+        "words": 0,
+        "seconds": 0.0,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.1674165,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05971016500000001,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05411329300000001,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.055279458000000004,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05984087499999996,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06273983200000005,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06367150099999996,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.053400041000000065,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05729283299999999,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.054709998999999954,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05990604200000005,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.062483666999999965,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.055022000000000015,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05744141699999994,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06030320900000008,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06068566799999986,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.060355958000000154,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05496729099999986,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05491962500000014,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05798354100000003,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06663279199999983,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.06625700000000001,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.05829037599999998,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.055317168000000194,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.055470665999999946,
+        "fallbacks": 0
+      },
+      {
+        "calls": 3,
+        "chunks": 7,
+        "rows": 146,
+        "words": 181403648,
+        "seconds": 0.056199584999999885,
+        "fallbacks": 0
+      },
+      {
+        "calls": 0,
+        "chunks": 0,
+        "rows": 0,
+        "words": 0,
+        "seconds": 0.0,
+        "fallbacks": 0
+      }
+    ],
+    "stage_seconds": [
+      0.078296958,
+      4.765518958,
+      3.065240583,
+      3.20520825,
+      3.199744,
+      3.485022166,
+      3.5944845,
+      3.3574115,
+      3.041332417,
+      2.982415666,
+      3.210534666,
+      3.604485625,
+      3.504855875,
+      2.989304583,
+      2.988513417,
+      3.007346375,
+      3.459538792,
+      3.669368708,
+      3.287159792,
+      3.055707459,
+      3.018360875,
+      3.179943083,
+      3.695305458,
+      3.568366458,
+      3.117315209,
+      3.205660375,
+      3.1654045,
+      0.050661583
+    ],
+    "raw_log_sha256": "879af4bd7c1278c98f81d89647c556cf14812e01fa504d3d7f64ee7b7e9dbf34"
+  },
+  "verify": {
+    "native_seconds": 11.842,
+    "endpoint_seconds": 0.077030041,
+    "endpoint_device_counters": {
+      "metal_commits": 0,
+      "metal_fused_rs": 0,
+      "metal_sparse_folds": 0,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "boundary_seconds": 0.058484421,
+    "block_core_seconds": 9.941584159000001,
+    "outside_stages_seconds": 1.7649013790000012,
+    "groups": {
+      "other": {
+        "seconds": 2.105408088,
+        "intervals": 52,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 14.250729000000003,
+        "seconds_including_unmarked": 2.1458970850000014
+      },
+      "stage_wire": {
+        "seconds": 0.051626956,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.055229
+      },
+      "slots": {
+        "seconds": 1.200149909,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 6.3804229999999995
+      },
+      "M": {
+        "seconds": 0.090099335,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.09106700000000001
+      },
+      "tower_wire": {
+        "seconds": 0.085232249,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.08626099999999999
+      },
+      "tower": {
+        "seconds": 6.368578625,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 37.800717000000006
+      },
+      "boundary": {
+        "seconds": 0.058484421,
+        "intervals": 27,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.174103
+      }
+    },
+    "stage_counters": {
+      "seconds": 10.077098621,
+      "intervals": 28,
+      "metal_commits": 0,
+      "metal_fused_rs": 0,
+      "metal_sparse_folds": 0,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "a12": {},
+    "direct_slot_table_routes": {},
+    "subphases": {
+      "batch_generator_message": {
+        "seconds": 1.495339796,
+        "intervals": 78
+      },
+      "batch_generator_ntt": {
+        "seconds": 2.931632877,
+        "intervals": 156
+      },
+      "bind_claims": {
+        "seconds": 0.001104709,
+        "intervals": 26
+      },
+      "direct_tower": {
+        "seconds": 6.368429917,
+        "intervals": 26
+      },
+      "direct_tower_wire": {
+        "seconds": 0.084995332,
+        "intervals": 26
+      },
+      "make_claims": {
+        "seconds": 0.003050206,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "seconds": 0.003372334,
+        "intervals": 1
+      },
+      "unpack_stage_frame": {
+        "seconds": 0.049727919,
+        "intervals": 26
+      },
+      "verify_base": {
+        "seconds": 0.103526376,
+        "intervals": 26
+      },
+      "verify_first_replay": {
+        "seconds": 0.066654042,
+        "intervals": 26
+      },
+      "verify_w2_batch": {
+        "seconds": 5.681916834,
+        "intervals": 26
+      },
+      "verify_w3_replay": {
+        "seconds": 0.469826959,
+        "intervals": 26
+      },
+      "verify_w4_replay": {
+        "seconds": 0.040135583,
+        "intervals": 26
+      },
+      "w2_add_terms": {
+        "seconds": 4.335170166,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "seconds": 1.340412125,
+        "intervals": 26
+      }
+    },
+    "slot_steps": {},
+    "original_block_marks": {
+      "block/compact: decode tower": {
+        "seconds": 0.085232249,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: verify tower": {
+        "seconds": 6.368578625,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame: decode segment + path depths": {
+        "seconds": 0.051626956,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 1.868842751,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/transcript header + the A and H roots": {
+        "seconds": 0.23656533700000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/verify M (zk::mask_verify, ONE call)": {
+        "seconds": 0.090099335,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/verify boundary B_(k-1) opening (pcs::verify_zk)": {
+        "seconds": 0.056156879,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.044916416,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.04427175,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.005380038,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.079403667,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.067923831,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.022459709,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.031662546,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.031055625,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.008363623,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.025114502,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.069522208,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.024799248,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.005280333,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.005038956,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.063141168,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.152238834,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.150479794,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.152671039,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 0.154986998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.005368167,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.005099249,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.043780166,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.007192042,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      }
+    },
+    "kernel_workers": {
+      "bat_kernel.rs:18": {
+        "launches": 78,
+        "with_external_caller": 0,
+        "with_2_pool_workers": 78
+      },
+      "bat_kernel.rs:26": {
+        "launches": 78,
+        "with_external_caller": 26,
+        "with_8_pool_workers": 32,
+        "with_7_pool_workers": 17,
+        "with_0_pool_workers": 26,
+        "with_6_pool_workers": 3
+      },
+      "bat_kernel.rs:66": {
+        "launches": 26,
+        "with_external_caller": 0,
+        "with_8_pool_workers": 26
+      }
+    },
+    "stage_seconds": [
+      0.062693083,
+      0.363308833,
+      0.369413333,
+      0.370916333,
+      0.369536542,
+      0.369356583,
+      0.369854542,
+      0.370556,
+      0.368261375,
+      0.369416791,
+      0.369733084,
+      0.368104083,
+      0.371303459,
+      0.370143291,
+      0.371682291,
+      0.369052875,
+      0.368269667,
+      0.372298,
+      0.369799167,
+      0.371404041,
+      0.396874916,
+      0.427409791,
+      0.427944125,
+      0.429686625,
+      0.429123416,
+      0.434286458,
+      0.430005417,
+      0.0166645
+    ],
+    "raw_log_sha256": "6083bede42893992eb6fba5bbf0db4507a94445bf87b60d8f710d44fa947136c"
+  },
+  "fixture": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activated_planes_compared_to_original": 52
+  },
+  "builds": {
+    "prover": {
+      "binary_sha256": "1254a88a1c1442b70a9adafd769100761fe9978696df7706f3c191037ba21246",
+      "linked_metal": true
+    },
+    "guest": {
+      "binary_sha256": "168d5f90b06b89e07739a0d0334de6eb3e9e15243ef468790b11dc9a3a190985",
+      "linked_metal": false
+    }
+  },
+  "measurement_tools_sha256": {
+    "profile_revision2.py": "f293080635711ef024452b13d4ec3a598f175a9e2aa7754b64a79597bd042259",
+    "phase_benchmark.py": "fe72a64fba2f245abc3899e350cda1d4dcd07c176a6bc6a58f9248dfe3b8ed9d",
+    "compact_phase_results.py": "e8bbc6845b7919e5fa75290a0f4b70f28297cb72b8f46640c15063dd6c51f73b",
+    "phase_results.py": "3fcbbe055b244a7cbc12d864b5967170e51fa2c6f103c779ea689723770294b5",
+    "revision2_phase_clocks.patch": "e59822e56c0291fdf7a3b83a1d8203f7112df5f16ea22b093685bcd6aa1c4a74"
+  }
+}
