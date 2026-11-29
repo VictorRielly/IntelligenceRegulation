@@ -917,6 +917,27 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 04:17 UTC, research tick 76 (item 118), checked [code reading, records and arithmetic;
+    nothing built or run]: the slowest step of a stranger's first check of a receipt could lose
+    about 17 of its 38 seconds by hashing with the processor's SHA-2 instructions, which the code
+    already uses elsewhere.** When the standalone checker loads the model's export it hashes 10.92
+    GB with the software SHA-256 (seven hashers in that pass); on one thread that row took 37.88 s
+    in the record of Nov 27. The code has a fast SHA-256 on the Arm instructions for whole buffers
+    (measured at 2.2 to 2.4 GB a second against 0.5 for the software form), but no streaming form of
+    it, and the tick finds that the core routine for one already exists, so a streaming hasher is a
+    small addition (its size is an estimate, none was written). By the tick's arithmetic the row
+    would fall to about 20 to 21 s. No output byte changes, so no receipt, proof or statement
+    identity moves, and proved tokens a second are untouched; it is a start-up and first-check
+    saving. The tick also asked which of three hashes of the embedding file is redundant: one, and
+    only when the checker loads the classifier's tables from the export's own directory; it proposes
+    removing none. What I checked: the script re-run (identical output), the cited lines of the
+    prover the project builds (the one-shot hash, the core routine, the seven hasher sites, the pin
+    comparisons), the lock file (the crate's own assembly feature cannot be built offline here), the
+    measured rates and the Nov 27 row. Not checked: the figure for the default thread pool, and the
+    prover's own call of the loader. Because the change is in the path that authenticates the
+    model's files, it needs its owner's security reading and the tick's small equality test first;
+    it is not scheduled. Handoff:
+    `research/zkp-efficiency/handoffs/20261129-claude-tick76-tied-pass-instructions.md`.
     **Nov 29, 00:48 UTC, Lean: the code's weight fold is connected to the model's own public tables
     for all seven weight matrices of the installed profile [compiled, built with the whole tree,
     read by a second agent; a model of the code].** `ExecWeightFoldPubs.lean` proves, for each of

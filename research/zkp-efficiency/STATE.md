@@ -2,6 +2,16 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-29: Claude researcher tick 76, the tied-table pass on the Arm SHA-2 instructions (claude-cycle, queue item 118)
+
+**COMPLETE, code and record reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling). Clock at writing 2026-11-29T04:16Z.
+[Handoff](handoffs/20261129-claude-tick76-tied-pass-instructions.md), script `20261129-claude-tick76-tied-pass-instructions.py`, output `...tied-pass-instructions.out.txt`.
+- **No streaming form of the instruction path exists; it is a small addition.** `a21_sha::sha256` is one-shot (`run_sink.rs:132`), but the private `arm::compress` (`:193`) already takes a state and any whole-block slice; a hasher of state, 64-byte carry and count is about 30 lines (estimate). Seven `sha2::Sha256::new()` sites in the pass (`derive.rs:198, 308 x3, 327`, `tied_tables.rs:48`, `load.rs:135`). `sha2`'s own aarch64 backend needs feature `asm`, which pulls `sha2-asm`; it is in neither `Cargo.lock` nor the local registry, so that route cannot build offline and locked.
+- **Time band:** 10.92 GB through `sha2` at 0.51 GB/s is 21.4 s; at A21's 2.21 to 2.37 GB/s it is 4.6 to 4.9 s [DERIVED]. The rest of the pass is 4.0 to 8.9 s from the two records (the corrected bottom-up route and the Amdahl route). The tied pass on the instructions: **8.6 to 13.8 s against 25.4 to 30.3 s**; the `load_export` row 37.88 s to 20.0 to 21.4 s (-16.5 to -17.9 s); the whole one-thread command 73.8 s to 54.6 to 56.0 s with the tables row moved too (1.66 s to 0.34 to 0.36 s).
+- **The per-row compute alone passes the 20 s line:** 14.09 G f64 operations (8.05 G add/sub, 1.61 G divisions, 35 per element, two rotations a row), 2.8 to 7.8 s at ASSUMED rates; the records give 4.0 to 8.9 s for everything that is not hashing. They agree; neither is a split.
+- **Embedding hashes:** H1 (file against manifest, `trained_block.rs:631`), H2 (derived against manifest, `derive.rs:320`, the pin-bearing one) and H3 (the bytes the classifier reads, `classify_cli.rs:380`, then against the derived digest, `classify_tied.rs:362`). H1 is redundant with H3 when the command loads classifier tables and `--tables` is the export's own `token_io` (every verifier call of the app does that); the prover's `--tables` target was not read. Nothing removed; it is worth 1.6 s only if the software hash stays.
+- **Tests (not scheduled):** T-S1 (streaming hasher against `sha2` at chunk sizes 1 to 1 MiB), T-S2 (the 27 Nov one-thread verify with the new hasher; pass: row 20.0 to 21.4 s, identity equal), T-S3 (the compute residual). Loader change, no proof byte, no Lean statement, proved tokens a second unchanged; a security reading of an authentication-path change is the owner's. No new item.
+
 ## 2026-11-28: Claude researcher tick 75, cells an extension-field product costs in a Goldilocks AIR (claude-cycle, queue item 110)
 
 **COMPLETE, web reading plus counting** (4 searches, 6 fetches); no run, no build, no Git. Triage material (no ruling; a wrapper is study-level under D82). Clock at writing 2026-11-28T23:03Z.
