@@ -1,0 +1,50 @@
+{
+  "scope": "Additive native /2 patch and source pins. Runtime qualification and exact-commit integration are separate gates.",
+  "base_commit": "1e9c0aaf694f95fab98c9b361b0323095be85ba2",
+  "base_native_git_tree": "aabf6a88da645ded018f782b7752c1bb39807075",
+  "qualification_integrated_base": "178fb24679dfd867d659504b4caa22b85991f487",
+  "base_native_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "patch_sha256": "842c21c6ed2e4a446e79cf60e498f23e2fad0ce917dcc9f6fdf1a7b5a5a3de6f",
+  "post_patch_native_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "native_file_count": 349,
+  "inventory_crates": [
+    "hashline",
+    "wide",
+    "multiproof",
+    "zkp-core",
+    "private-block-kernel",
+    "private-block-kernel-shaped"
+  ],
+  "changed_sources": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs": "caf4e7fce7ef8ee3c1df2c5fa740d0c86e4ba81ecc87e498edbc4c853bd28926",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "439424696c95081864fbc0f1159eb3ef5d8f679965d598e3d9d1c95ed27a16d0",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": "bc78b96d55f2ef13d21d31527fe7ccaee7d0881b8e94a7f4edfb43165424062a",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs": "1e030b5486306d7a1e1ce87cb83f58ed53fc5c20c4e4643e59bfb4610ba6f491",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs": "1af90595225922bb240481313b65f227960f87a76c472df80488afaa296c89d9",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs": "7998b8a784f986b35d3d83c233c0150ace1ec290808cf00ad9fef8bf70268dee",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs": "a47cec22d9645beb8ebd378b171c5f93f5c4d813c96538ce4d4500617c6f8bd9",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs": "14026240c1262a3dc1dcda14614d550dc535a402780f02c05e676872dde9a4b1",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs": "4de01a3e77c20b7be4da53fc8cf42fa9e0607405e1bfc46018f580fc153e557a",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs": "e71635d7f96adc9908cc5d1b9a01d255d4c7c8089eca345b3d75fb73010d7497",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs": "4239e2a0606e4979c26fcc55fb9993ea9c672179d2d49dbcf1615f37fca758a1",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs": "cd649f92b82b3a7cdc0b08f83676ee3405a2ac8741c4ba108b5fad75d6b88b9e",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "bd6338677060552d3ef671065e5db7e01a619e59438507c76919bc5492f648c7",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "f9b33fc858b6eb5cd221d3ed46bc8f320b376b9e76eb99070f46020fd4b707e6",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "cca554b48fa3fbfc164601e5177ec3e808ab8df0736bd5258a512d0b0c374e8c",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/source.rs": "21787fc91176cd5a03dc441eb8e51b69c349530b41abc5147b07f62e233c7a6f",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/source/tests.rs": "4ce5783974bc6735206531e6fee5abf37e0ecf6fb81394d15a5c4dfeb4f1f0b5",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs": "4b84c201112cdfb9e434784ca25b6a14b831ec2e2c4f5fa8487f2979f8566af0",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "8149b5fcbc006dbd389dab4ea6fd27b4740d3ebcc82adb73fe79040fc56f4e38",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/tests.rs": "2db798cbfcdd9c70812fab457a27ddb62726d0cc512001450322bc5ad9da83fc",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/transcript.rs": "9f6e6d8bf495c686d72c2085ccdc32961db39137cf049972b5870008cfb2a377"
+  },
+  "unchanged_hashline_integration_test_files": 27,
+  "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2",
+  "qualification_build_inputs_sha256": "dca71223cb0a56d534229b2ec32181bdc9628612da8f26a8c66c6b9c387ca8a4",
+  "qualification_build_guard_run_ids": {
+    "build": "4da7ee61475f",
+    "guest-build": "fe2787214e6a"
+  },
+  "approved_candidate_sha256": "fff8de6dbe8f76bc7a7d73b4b0cd7a567b47b63e630cfe50944eedc4230d330d",
+  "observed_qualification_prover_and_guest_source_equal": true
+}
