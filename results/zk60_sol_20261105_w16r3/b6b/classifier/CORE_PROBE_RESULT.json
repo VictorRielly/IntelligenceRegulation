@@ -1,0 +1,27 @@
+{
+  "scope": "first trained classifier block only, native slot and M verification with attached B6b tower",
+  "block_opening_bytes": 849372,
+  "accepted_core_view": true,
+  "verified_outer_transcript_agreement": true,
+  "full_classifier_proved": false,
+  "binary_sha256": "c7b69d8df4b3e855573f64bb7fdca22940346034dee137792ef444a094c75625",
+  "build_guard": {
+    "run_id": "0fe3865a1c03",
+    "ts_end": "2026-11-29T17:03:17Z",
+    "exit": 0,
+    "child_wall_seconds": 70.11974024772644,
+    "peak_rss_gib": 1.97
+  },
+  "probe_guard": {
+    "run_id": "2f065a134d30",
+    "ts_end": "2026-11-29T17:06:50Z",
+    "exit": 0,
+    "child_wall_seconds": 69.85170292854309,
+    "peak_rss_gib": 27.33
+  },
+  "source_sha256": {
+    "overlay.py": "0e902babe23b207466fd21278f2c0363f9b98e6f58cf6de4f9e8fcd0e5eaa579",
+    "block_compact.rs": "76651ce370c18a8312801cca0c85b15a06629cc820112451317b26b63cb4a1fd",
+    "probe.py": "176a9c960120f0ffa9e61e21504473a9efdda3b71ac9cd19dbf183585052fdf9"
+  }
+}

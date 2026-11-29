@@ -117,6 +117,7 @@ mod layout;
 // PZ-1 and PZ-2 live in its own `mod tests`.
 mod pad;
 mod protocol;
+mod block_compact;
 // STAGE 12: the private RUN of `L` blocks under ONE transcript — the run
 // statement, the stage order, the segmented receipt, and the prover and
 // verifier that drive them. A run is a NEW profile (D17) beside the

@@ -1,0 +1,206 @@
+{
+  "scope": "A/H opening on generated public component fixtures. Installed mode uses physical installed dimensions. It uses point claims over generated messages, not the trained classifier slot claims.",
+  "runs": {
+    "first_small": {
+      "geometry": "small",
+      "a_rows": 3,
+      "h_rows": 2,
+      "query_count": 3,
+      "full_path_bytes": 1304,
+      "compact_bytes": 984,
+      "replayed_first_rung": true,
+      "guard": {
+        "run_id": "fe382bd5d709",
+        "ts_end": "2026-11-29T16:46:07Z",
+        "child_wall_seconds": 0.5538730621337891,
+        "peak_rss_gib": 0.0
+      }
+    },
+    "first_installed": {
+      "geometry": "installed",
+      "a_rows": 36,
+      "h_rows": 40,
+      "query_count": 275,
+      "full_path_bytes": 561280,
+      "compact_bytes": 403456,
+      "replayed_first_rung": true,
+      "guard": {
+        "run_id": "66eb99efccba",
+        "ts_end": "2026-11-29T16:46:25Z",
+        "child_wall_seconds": 6.808413982391357,
+        "peak_rss_gib": 3.76
+      }
+    },
+    "tower_small": {
+      "geometry": "small",
+      "a_rows": 3,
+      "h_rows": 2,
+      "query_count": 3,
+      "ordinary_payload_bytes": 4848,
+      "first_wire_bytes": 984,
+      "tower_wire_bytes": 4548,
+      "verified_complete_tower": true,
+      "tamper_controls": 3,
+      "prove_s": 0.0,
+      "verify_s": 0.0,
+      "guard": {
+        "run_id": "6196d2ba4b1f",
+        "ts_end": "2026-11-29T16:48:56Z",
+        "child_wall_seconds": 2.379040002822876,
+        "peak_rss_gib": 0.35
+      }
+    },
+    "tower_installed": {
+      "geometry": "installed",
+      "a_rows": 36,
+      "h_rows": 40,
+      "query_count": 275,
+      "ordinary_payload_bytes": 1006408,
+      "first_wire_bytes": 402560,
+      "tower_wire_bytes": 847708,
+      "verified_complete_tower": true,
+      "tamper_controls": 3,
+      "prove_s": 3.116,
+      "verify_s": 0.223,
+      "guard": {
+        "run_id": "b26d252b7b39",
+        "ts_end": "2026-11-29T16:49:24Z",
+        "child_wall_seconds": 11.38114309310913,
+        "peak_rss_gib": 3.97
+      }
+    },
+    "tower_installed_verifier_shapes": {
+      "geometry": "installed",
+      "a_rows": 36,
+      "h_rows": 40,
+      "query_count": 275,
+      "ordinary_payload_bytes": 1006408,
+      "first_wire_bytes": 401408,
+      "tower_wire_bytes": 846556,
+      "verified_complete_tower": true,
+      "tamper_controls": 3,
+      "prove_s": 4.529,
+      "verify_s": 0.3,
+      "guard": {
+        "run_id": "1b43ab8d510c",
+        "ts_end": "2026-11-29T16:52:21Z",
+        "child_wall_seconds": 12.64777398109436,
+        "peak_rss_gib": 3.97
+      }
+    },
+    "tower_installed_profiled": {
+      "geometry": "installed",
+      "a_rows": 36,
+      "h_rows": 40,
+      "query_count": 275,
+      "ordinary_payload_bytes": 1006408,
+      "first_wire_bytes": 402112,
+      "tower_wire_bytes": 847260,
+      "verified_complete_tower": true,
+      "tamper_controls": 3,
+      "prove_s": 3.095,
+      "verify_s": 0.205,
+      "guard": {
+        "run_id": "e1a6b80d1881",
+        "ts_end": "2026-11-29T16:54:23Z",
+        "child_wall_seconds": 19.38373613357544,
+        "peak_rss_gib": 3.97
+      },
+      "rayon_threads_configured": 8,
+      "backend": "CPU",
+      "unit": "milliseconds",
+      "commitments": {
+        "A": {
+          "commit_total": 3137.151,
+          "row_encode_and_ntt": 2781.182,
+          "mask_rows_within_encode": 0.0,
+          "merkle_hash_salt_and_tree": 315.651
+        },
+        "H": {
+          "commit_total": 2839.703,
+          "row_encode_and_ntt": 2470.576,
+          "mask_rows_within_encode": 115.925,
+          "merkle_hash_salt_and_tree": 334.195
+        },
+        "W2": {
+          "commit_total": 2168.717,
+          "row_encode_and_ntt": 1944.788,
+          "mask_rows_within_encode": 57.012,
+          "merkle_hash_salt_and_tree": 197.395
+        },
+        "W3": {
+          "commit_total": 55.734,
+          "row_encode_and_ntt": 48.06,
+          "mask_rows_within_encode": 1.299,
+          "merkle_hash_salt_and_tree": 6.78
+        },
+        "W4": {
+          "commit_total": 11.798,
+          "row_encode_and_ntt": 2.867,
+          "mask_rows_within_encode": 0.0,
+          "merkle_hash_salt_and_tree": 8.7
+        },
+        "BaseMask": {
+          "commit_total": 11.434,
+          "row_encode_and_ntt": 3.444,
+          "mask_rows_within_encode": 0.0,
+          "merkle_hash_salt_and_tree": 7.787
+        }
+      },
+      "phases": {
+        "first_fold": 577.257,
+        "first_column_reads": 0.64,
+        "first": 2747.537,
+        "w2_batch": 138.671,
+        "W2_fold_and_pack": 56.208,
+        "W2_column_reads": 0.232,
+        "second": 112.279,
+        "w3_batch": 68.325,
+        "W3_fold_and_pack": 1.716,
+        "W3_column_reads": 0.079,
+        "third": 13.686,
+        "w4_batch": 2.37,
+        "base_column_reads": 0.067,
+        "base": 11.611
+      },
+      "timing_source_base_sha256": {
+        "results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs": "3850c6067fe5747ab9dcfc81eb0841d77289d30a1bf9839d8c76d5c3cd87ef21",
+        "results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs": "1341c0e5e8452807a22e0b0213f40d891ba1dd8f3e30c033b88e2eb214f741eb"
+      }
+    }
+  },
+  "mixed_projection": {
+    "observed_w16b1_compact_proof_bytes": 649387952,
+    "baseline_block_AH_raw_bytes": 630992128,
+    "frontier_savings_on_block_AH_columns": 5373888,
+    "block_AH_length_prefix_bytes": 208,
+    "current_block_AH_on_wire_bytes": 625618448,
+    "retained_observed_bytes": 23769504,
+    "sample_tower_wire_bytes": 847708,
+    "repeated_component_count": 26,
+    "sample_tower_bytes_times_26": 22040408,
+    "estimated_receipt_bytes": 45809912,
+    "space_under_exclusive_target": 4190087,
+    "assumptions": "Reuse the measured W16B1 retained extents, price each of 26 replacement block openings at this one sample, and assume no additional integration wire."
+  },
+  "measurements_vary_with_query_draws": true,
+  "unverified": [
+    "trained classifier claims and real parent transcript in the B6b run",
+    "complete combined receipt and independent guest replay",
+    "whole-run hiding and soundness of the candidate"
+  ],
+  "receipt_reaudit": {
+    "native_bytes": 659442304,
+    "compact_bytes": 649387952,
+    "packet_bytes": 649393199,
+    "matching_frames": 28,
+    "retained_bytes": 23769504,
+    "estimated_combined_bytes": 45809912,
+    "guard": {
+      "run_id": "f9751942b5f9",
+      "ts_end": "2026-11-29T16:52:51Z",
+      "child_wall_seconds": 0.7876310348510742,
+      "peak_rss_gib": 0.02
+    }
+  }
+}

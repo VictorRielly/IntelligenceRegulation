@@ -361,7 +361,7 @@ pub(super) fn prove_and_verify_core(sh: &Shape, blk: &BlockPublic, w: Witness, t
     tamper(&mut core);
     let mut vt = Transcript::new(b"zk60 W16 core");
     header(&mut vt);
-    let view = super::protocol::CoreView { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
+    let view = super::protocol::CoreView { b6b_open: None, a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: &core.slots, mask_open: &core.mask_open, a_open: &core.a_open, h_open: &core.h_open };
     let mut vph = super::timing::Phases::start();
     super::protocol::verify_core(sh, &lay, blk, view, &ntt, &mut vt, &mut vph)?;
     Ok(prove_s)
