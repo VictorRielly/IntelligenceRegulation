@@ -1,0 +1,85 @@
+{
+  "scope": "Release integration harness controls and diagnostic initial suite attempt",
+  "first_suite_guard": {
+    "run_id": "f52a711d5c5c",
+    "ts_end": "2026-11-29T21:00:41Z",
+    "exit": 101,
+    "child_wall_seconds": 675.3429608345032,
+    "peak_rss_gib": 10.55,
+    "guard_killed": null
+  },
+  "first_suite_failed_targets": {
+    "hashline lib": {
+      "passed": 1054,
+      "failed": 1,
+      "ignored": 156
+    },
+    "tests/zk60_attention_schedule.rs": {
+      "passed": 3,
+      "failed": 1,
+      "ignored": 0
+    },
+    "tests/zk60_public_chain.rs": {
+      "passed": 1,
+      "failed": 11,
+      "ignored": 0
+    },
+    "tests/zk60_public_receipt.rs": {
+      "passed": 2,
+      "failed": 6,
+      "ignored": 0
+    },
+    "tests/zk60_public_wire.rs": {
+      "passed": 0,
+      "failed": 8,
+      "ignored": 0
+    }
+  },
+  "first_suite_log_sha256": "66e3f0575072005f32ab06641fa46d63d30ce7513c5d09bb3b8519aed8863173",
+  "permission_control_guard": {
+    "run_id": "e8a29b640fdd",
+    "ts_end": "2026-11-29T21:05:09Z",
+    "exit": 0,
+    "child_wall_seconds": 214.1255111694336,
+    "peak_rss_gib": 4.93,
+    "guard_killed": null
+  },
+  "test": "private_block::token_io::cli_tests::pr4_17_the_prompt_never_goes_on_the_command_line",
+  "unchanged_test_sha256": "0ee5d4e8fe7e4af7b9e94a7eb63c630c2595d03c0d3babceb1f5b11d6cdf8e5e",
+  "results": {
+    "tag-077": {
+      "commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+      "mask": "077",
+      "cargo_exit": 101,
+      "test_passed": false,
+      "expected_permission_fixture_failure": true,
+      "log_sha256": "30f6e170b1f1f0d237d46e2228ea0754c8728c50d8ac25e909d34dd952daa71b"
+    },
+    "tag-022": {
+      "commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+      "mask": "022",
+      "cargo_exit": 0,
+      "test_passed": true,
+      "expected_permission_fixture_failure": false,
+      "log_sha256": "135c88eb252949cb3142240730158052d913c8765c9768514f093353612096a9"
+    },
+    "speed-077": {
+      "commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+      "mask": "077",
+      "cargo_exit": 101,
+      "test_passed": false,
+      "expected_permission_fixture_failure": true,
+      "log_sha256": "1f82e0a8e0ced7c0695be8998402873cfe69aaadac1f31ddd9f148cee8f4056f"
+    },
+    "speed-022": {
+      "commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+      "mask": "022",
+      "cargo_exit": 0,
+      "test_passed": true,
+      "expected_permission_fixture_failure": false,
+      "log_sha256": "9b2fa1ed9dcfaf08e45aef49abdeda351ccb4b1f5cf4c1b85d77a19d9db16ab3"
+    }
+  },
+  "observed_fixture_behavior": "Under 077 the operating system masks the synthetic file created with requested mode 0644 to 0600. Both commits then accept that private input. Under 022 the test exercises both a real 0644 refusal and a 0600 acceptance.",
+  "default_gpu_suite_observation": "Four legacy public integration test binaries require HL_GPU to be absent. The first harness exported the string 0. The repeated full suite clears the selection variables."
+}
