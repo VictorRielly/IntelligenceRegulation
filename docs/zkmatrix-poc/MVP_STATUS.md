@@ -38,10 +38,11 @@ Mac. A request counts as 128 tokens, padding included.
   stop line of +15 ms [Nov 25, 01:56 UTC]. On Nov 29 Victor asked for receipts in the tens of
   megabytes (D83). The same day a development profile proved one installed classifier request in
   **45.8 MB** (45,808,552 bytes), accepted by a separately built CPU-only verifier [MEASURED; Nov
-  29, 18:34 UTC]. Its cost is proving time: 611.75 s of proof generation against 11.46 s for the
-  same request with only the boundaries changed, about 53 times longer (14 times for the whole
-  command, 646.7 s against 46.2 s) [corrected Nov 29, 18:55 UTC]; how much speed a small receipt may cost is Victor's
-  ruling. Its security figure is checked: 97.38 bits for the whole run against 97.96 for the
+  29, 18:34 UTC]. Its cost is proving time: first measured at 611.75 s of proof generation
+  against 11.46 s for the same request with only the boundaries changed (53 times); the cause was
+  single-threaded CPU code, and the first two byte-neutral fixes (D84) brought it to 126.0 s,
+  about 11 times the installed profile's 11.3 s, with more fixes under way [MEASURED; Nov 29,
+  20:27 UTC]; how much speed a small receipt may cost is Victor's ruling. Its security figure is checked: 97.38 bits for the whole run against 97.96 for the
   installed profile, both above the minimum of 95 [Nov 29, 18:43 UTC]; no privacy acceptance, no
   Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
@@ -95,9 +96,9 @@ Mac. A request counts as 128 tokens, padding included.
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked); what
-  blocks its use is proving time (about 53 times longer to generate the proof, 14 times end to
-  end; measured to be mostly two single-threaded functions, being converted under D84 [Nov 29,
-  19:50 UTC]), privacy acceptance and Lean [Nov 29,
+  blocks its use is proving time (126.0 s against 11.3 s after the first two D84 fixes, from
+  611.75 s; being converted further under D84 [Nov 29, 19:50 and 20:27 UTC]), privacy
+  acceptance and Lean [Nov 29,
   18:34 and 18:43 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
@@ -119,8 +120,8 @@ Mac. A request counts as 128 tokens, padding included.
   files it pins have changed since [Nov 26, 06:21 UTC].
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
-by D83; a 45.8 MB development receipt now exists and takes about 53 times longer to generate (14
-times end to end) than the same
+by D83; a 45.8 MB development receipt now exists and takes about 11 times longer to generate
+(126.0 s after the first D84 fixes, from 53 times at first) than the same
 request with large openings; how much proving speed a small receipt may cost is open [Nov 29,
 18:34 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
@@ -934,6 +935,20 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 20:27 UTC, receipt size, D84: the small profile's proof generation is down from 548.3
+    s to 126.0 s on the same trained request, with two byte-neutral changes [MEASURED, Astra's
+    combined run, guard 6e91afabeff7; the CPU replay of this receipt is running and its acceptance
+    is not yet recorded].** The two changes: the first fold's round function as a CPU kernel with a
+    table in place of the recursion (Sol; its byte-identity gate passed at 1, 3 and 8 workers on a
+    trained block), and the GPU encoder for the wide commitments (Antigravity). The round function
+    went from 305.0 s to 19.6 s over the 182 calls, with all eight workers running tiles; the GPU
+    encodings took 2.0 s. Receipt 45,836,416 bytes. What remains: W2's batching 36.9 s (the next
+    conversion, shared with the verifier), the rest of the first fold about 17 s, the commitments'
+    single-threaded salting and hashing, and the slot tables still without GPU residency (0 of 286).
+    The installed profile proves the same request in 11.3 s. Separately, the next profile revision
+    (`/2`) will encode W2 at a higher rate: measured on the earlier build it saves 7.1 s of proof
+    generation for 307,256 more bytes (46.15 MB), and a CPU-only verifier accepted that receipt
+    while the frozen `/1` verifier refused it, as it should [Antigravity, guard 09a1558473f7].
     **Nov 29, 20:02 UTC, receipt size, D84: the first speed fix is measured: GPU encoding of the
     small profile's wide commitments takes its proof generation from 548.3 s to 413.0 s on the same
     trained request (-24.7%) [MEASURED, Antigravity, guard 82ba5a8f06bc; the receipt accepted by the
