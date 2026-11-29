@@ -122,10 +122,12 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83
-and D85: up to 10 minutes of proving a request is acceptable, tokens per second is the measure,
-no large generated data is published, and the two D63 Lean statements come once performance and
-resource usage are settled [Nov 29, 23:27 UTC]; (2) crashes: should a server
+**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83,
+and provisionally by D85 (given at the console by someone filling in for Victor; his confirmation
+is pending): up to 10 minutes of proving a request is acceptable, throughput on D65's clock
+(target ≥ 110 proved tokens/s) is the measure, no large generated data is published, and the two
+D63 Lean statements come once performance and resource usage are settled [Nov 29, 23:27 and
+23:33 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
