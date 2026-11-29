@@ -41,11 +41,13 @@ Mac. A request counts as 128 tokens, padding included.
   29, 18:34 UTC]. Its cost is proving time: first measured at 611.75 s of proof generation
   against 11.46 s for the same request with only the boundaries changed (53 times); the cause was
   single-threaded CPU code, and the first speed batch (D84, byte-neutral, merged) brought it to
-  94.6 s, about 8.4 times the installed profile's 11.3 s, with its CPU-only check at 12.2 s, and
-  more fixes are staged [MEASURED; Nov 29, 21:41 UTC]; how much speed a small receipt may cost is
-  Victor's ruling. Its security figure is checked: 97.38 bits for the whole run against 97.96 for the
-  installed profile, both above the minimum of 95 [Nov 29, 18:43 UTC]; no privacy acceptance, no
-  Lean, not production.
+  94.6 s, with its CPU-only check at 12.2 s [MEASURED; Nov 29, 21:41 UTC]. Its second revision
+  (`/2`, tagged `w16b6b-dev-v2`) proves the same request in **46.2 MB** with 88.4 s of proof
+  generation, about 7.8 times the installed profile's 11.3 s, and a 12.2 s CPU-only check; more
+  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; how much speed a small receipt may cost is
+  Victor's ruling. Its security figure is checked: 97.38 bits for the whole run for `/1` (about
+  97.49 for `/2` by the same sum) against 97.96 for the installed profile, all above the minimum of
+  95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
   5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
   other two policies, overlap and padding. At the six-lane rate that is a projected 4.8 and 2.8
@@ -96,9 +98,9 @@ Mac. A request counts as 128 tokens, padding included.
   named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
-  a development profile (45.8 MB, measured, independently verified, 97.38 bits checked); what
-  blocks its use is proving time (94.6 s against 11.3 s after the first merged D84 batch, from
-  611.75 s; more conversions staged [Nov 29, 19:50 and 21:41 UTC]), privacy
+  a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
+  revision `/2`, 46.2 MB); what blocks its use is proving time (88.4 s for `/2` against 11.3 s,
+  from 611.75 s at first; more conversions staged [Nov 29, 19:50, 21:41 and 22:24 UTC]), privacy
   acceptance and Lean [Nov 29,
   18:34 and 18:43 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
@@ -121,8 +123,8 @@ Mac. A request counts as 128 tokens, padding included.
   files it pins have changed since [Nov 26, 06:21 UTC].
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
-by D83; a 45.8 MB development receipt now exists and takes about 8.4 times longer to generate
-(94.6 s after the first merged D84 batch, from 53 times at first) than the same
+by D83; a 46.2 MB development receipt (`/2`) now exists and takes about 7.8 times longer to
+generate (88.4 s after the first merged D84 batch, from 53 times at first) than the same
 request with large openings; how much proving speed a small receipt may cost is open [Nov 29,
 18:34 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
@@ -936,6 +938,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 22:24 UTC, receipt size: revision `/2` of the small profile is integrated and tagged
+    `w16b6b-dev-v2`; it proves the trained classifier request in 46,175,696 bytes (46.2 MB) with 88.4 s
+    of proof generation and a 12.2 s check by a separately built CPU-only verifier, floor 97 bits
+    [MEASURED by Astra's single qualification on the speed merge, guards 2e953f638eef and
+    4887aac1c8e6; merge commit `e77e6cf4e`].** `/2` is a separate profile string: the third
+    stage's code runs at rate 1/8 (0.37 MB larger than `/1`, and 6.2 s faster to prove than `/1` on
+    the same merged prover, 94.6 s), the whole-run accounting
+    names exactly the 60 openings it pays for (about 97.49 bits by the same conservative sum that
+    gave `/1` 97.38), and Sol's hardening is in (each compact mask read once, a transcript copy that
+    fails cleanly). The owner opened all 52 tokens; three damaged receipts were refused; the new
+    verifier accepts the frozen `/1` and installed-profile receipts and refuses each small-receipt
+    revision under the other's selector. Before the merge, Astra's gate on the exact commit ran 1,351
+    tests (none failing), rebuilt the GPU and CPU-only verifiers from it, and had each accept all
+    three frozen receipts, while the frozen `/1` verifier refused `/2`; Antigravity read all 21
+    changed files and found no blocking issue. The installed profile proves the same request in
+    11.3 s, so `/2` takes about 7.8 times as long. Next: a phase profile of `/2` to aim the second
+    speed batch, and the joint boundary commitment, which would remove most of the 15.5 MB of
+    boundary openings (about 31 MB by the proposal's model, not measured).
     **Nov 29, 21:41 UTC, receipt size, D84: the first speed batch is merged into the prover's
     source; the small profile's proof generation is now 94.6 s and its CPU-only check 12.2 s,
     against 548.3 s and 42.4 s before D84 [MEASURED by Astra's exact-commit gate on `speed/d84-1`,
