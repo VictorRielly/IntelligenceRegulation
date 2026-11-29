@@ -52,6 +52,7 @@ pub struct Batch<'a> {
     k: usize,
     targets: Fp2,
     terms: Vec<Weighted<'a>>,
+    allow_zero: bool,
 }
 
 impl<'a> Batch<'a> {
@@ -59,6 +60,15 @@ impl<'a> Batch<'a> {
         union: RowUnion,
         a: &[Published<'a>],
         h: &[Published<'a>],
+    ) -> Result<Self, FoldError> {
+        Self::with_zero_policy(union, a, h, false)
+    }
+
+    fn with_zero_policy(
+        union: RowUnion,
+        a: &[Published<'a>],
+        h: &[Published<'a>],
+        allow_zero: bool,
     ) -> Result<Self, FoldError> {
         if a.is_empty() || h.is_empty() {
             return Err(FoldError::Geometry);
@@ -84,7 +94,7 @@ impl<'a> Batch<'a> {
                 if !(canonical(p.value) && canonical(p.weight)) {
                     return Err(FoldError::NonCanonical);
                 }
-                if p.weight.is_zero() {
+                if !allow_zero && p.weight.is_zero() {
                     return Err(FoldError::DegenerateChallenge);
                 }
                 targets = targets.add(p.weight.mul(p.value));
@@ -106,6 +116,7 @@ impl<'a> Batch<'a> {
             k,
             targets,
             terms,
+            allow_zero,
         })
     }
 
@@ -396,7 +407,7 @@ fn start(
     if !canonical(epsilon) {
         return Err(FoldError::NonCanonical);
     }
-    if epsilon.is_zero() {
+    if !batch.allow_zero && epsilon.is_zero() {
         return Err(FoldError::DegenerateChallenge);
     }
     Ok((epsilon, sum.add(epsilon.mul(batch.targets))))

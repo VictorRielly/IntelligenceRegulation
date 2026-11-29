@@ -15,6 +15,7 @@ pub struct SwitchBatch {
     pub(super) weights: Vec<Fp2>,
     pub(super) target: Fp2,
     pub(super) transcript: Transcript,
+    pub(super) allow_zero: bool,
 }
 
 impl SwitchBatch {
@@ -35,9 +36,9 @@ impl SwitchBatch {
     }
 }
 
-pub(super) fn nonzero(tr: &mut Transcript) -> Result<Fp2, Error> {
+pub(super) fn draw_field(tr: &mut Transcript, allow_zero: bool) -> Result<Fp2, Error> {
     let w = tr.challenge_fp2();
-    if w.is_zero() {
+    if !allow_zero && w.is_zero() {
         return Err(FoldError::DegenerateChallenge.into());
     }
     Ok(w)
@@ -61,14 +62,15 @@ pub(super) fn draws(
     label: &[u8],
     target: Fp2,
     generators: &[GeneratorTarget],
+    allow_zero: bool,
 ) -> Result<Draws, Error> {
     tr.absorb(label, b"scalar,ordered-source-and-u");
-    let scalar = nonzero(tr)?;
+    let scalar = draw_field(tr, allow_zero)?;
     let mut target = target.mul(scalar);
     let mut pairs = Vec::with_capacity(generators.len());
     for check in generators {
-        let a = nonzero(tr)?;
-        let u = nonzero(tr)?;
+        let a = draw_field(tr, allow_zero)?;
+        let u = draw_field(tr, allow_zero)?;
         target = target.add(a.mul(check.folded_source)).add(u.mul(check.u));
         pairs.push((check.at, a, u));
     }
@@ -151,6 +153,7 @@ impl PendingSwitch<'_, '_, '_> {
             b"b6b-w2-bat-weights",
             self.scalar_target(),
             &self.generators,
+            self.batch.allow_zero,
         )?;
         let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
         let scale = draws.scalar.mul(self.scalar.epsilon);
@@ -169,6 +172,7 @@ impl PendingSwitch<'_, '_, '_> {
             weights,
             target: draws.target,
             transcript: tr,
+            allow_zero: self.batch.allow_zero,
         })
     }
 }

@@ -304,9 +304,8 @@ pub(crate) fn load_export(path: &Path) -> Result<ExportPublic, String> {
 /// [A25] a command's export: [`load_export`], or under the W16R2 DEVELOPMENT classifier
 /// profile when its flags carry `--dev-w16r2-public-content-only` (`classify_w16r2.rs`)
 fn load_export_for(path: &Path, f: &[(String, String)]) -> Result<ExportPublic, String> {
-    if w16r2::wants_w16b6b(f) {
-        if w16r2::wants_w16r2(f) { return Err("choose one development profile".into()); }
-        w16r2::load_export_w16b6b(path)
+    if let Some(block) = w16r2::selected_w16b6b_block(f)? {
+        w16r2::load_export_w16b6b(path, block)
     } else if w16r2::wants_w16r2(f) {
         w16r2::load_export_w16r2(path, false).map(|(p, _)| p)
     } else {
@@ -426,7 +425,7 @@ fn render(p: &ExportPublic, st: &ClassifyRunStatement, label: &str, writer: Writ
         "{{\n \"schema\": {},\n \"scope\": {},\n \"statement_written_by\": {},\n \"run_profile\": {},\n \"block_profile\": {},\n \"blocks\": {},\n \"export_variant\": {},\n \"trained_statement_identity\": {},\n \"policy\": {},\n \"verdict\": {},\n \"verdict_bit\": {},\n \"threshold_c\": {},\n \"yes_id\": {},\n \"no_id\": {},\n \"template_prefix_ids\": {},\n \"template_suffix_ids\": {},\n \"content_length_n\": {},\n \"chunk\": {{\"index\": {}, \"count\": {}, \"range\": [{}, {}], \"content_total\": {}, \"chunk_size\": {}, \"overlap\": {}, \"split\": \"end-aligned (DESIGN v2.2 13.1); a short content is one chunk of its length (v2.4 15)\"}},\n \"T\": {},\n \"item_length\": {},\n \"pad_id\": {},\n \"pad_positions\": {},\n \"verdict_row\": {},\n \"control_ids_below\": {},\n \"tokenizer\": {},\n \"margin_vector_digest\": {},\n \"margin_scale\": {:e},\n \"tied_source\": {},\n \"embedding_digest\": {},\n \"bos\": {},\n \"final_norm\": {{\"g0\": {}, \"cn\": {}, \"tn\": {}, \"ceps\": {}}},\n \"classifier_profile_digest\": {},\n \"rulings\": {},\n \"context_label\": {},\n \"context\": {},\n \"input_token_endpoint_root\": {},\n \"whole_run_floor_bits\": {},\n \"parameter_line\": {}\n}}\n",
         js(CLASSIFY_STATEMENT_SCHEMA),
         // [A25] a W16R2 development profile's statement says what it is
-        js(if st.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
+        js(if super::super::shape::is_w16b6b_profile(st.sh().profile) {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
         js(writer.text()),
         js(st.profile()),
         js(st.sh().profile),
@@ -773,7 +772,7 @@ pub fn classify_prove_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify prove: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify prove: {e}");
@@ -1279,7 +1278,7 @@ fn door_statement(p: &ExportPublic, tables: &super::classify_tied::BoundClassifi
 
 /// `zk60_classify verify ...`
 pub fn classify_verify_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify verify: {e}");
@@ -1328,7 +1327,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify input-owner: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify input-owner: {e}");
@@ -1363,7 +1362,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
 /// own token count, is required and is checked against the chunk runs
 /// ([`aggregate_label`]) before any label is printed.
 pub fn classify_label_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify label: {e}");
