@@ -10,7 +10,8 @@ sys.path.insert(0, str(HERE.parent))
 
 from integrated_base import materialize
 from overlay import edit
-from prepare_revision2 import INTEGRATED_V1_BASE
+
+INTEGRATED_V1_BASE = "a9b7709603193dc90e29f856cf9ffd23d8ff9435"
 
 
 def apply_batch_round(core, wide):
