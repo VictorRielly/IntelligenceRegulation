@@ -1,0 +1,40 @@
+W16B6B whole-run accounting, 2026-11-29 (p = 2^64 - 2^32 + 1, |E| = p^2 = 2^128.000000)
+LogUp numerator: block 34,965,503  in 1,971,712  out 54,015  total 911,128,805  -> 2^-98.237
+
+Per-opening terms (log2 of the column miss; field term separately):
+  old A/H, 2^14 rate 1/2 Q 280         K  16,664 N  32,768 e   8,052  column 2^-113.93  field 2^-112.83
+  W16R2 boundary                       K  16,664 N  32,768 e   8,052  column 2^-113.93  field 2^-112.83
+  W16B1 boundary, 2^12 rate 1/8 Q 280  K   4,376 N  32,768 e  14,196  column 2^-229.39  field 2^-112.83
+  stage A/H (tier, delta/3)            column 2^-103.69  field 2^-113.00
+  M (delta/3)                          column 2^-106.25  field 2^-113.00
+  token endpoint in (tier, delta/3)    column 2^-106.25  field 2^-113.00
+
+Tower, per block (derived shapes: k1 7, W2 rows 33, k2 6, W3 rows 33, k3 6, W4 rows 1):
+  first N 2^21 K 1,048,851 e   524,150 t 275 lists 2  column/list 2^-114.10  line rounds 7  lines 2^-104.19
+  W2    N 2^20 K    32,888 e   507,844 t 120 lists 2  column/list 2^-114.65  line rounds 6  lines 2^-105.42
+  W3    N 2^15 K     1,144 e    15,812 t 120 lists 2  column/list 2^-114.07  line rounds 6  lines 2^-110.42
+  BASE  N 2^16 K     2,168 e    31,684 t 120 lists 1  column/list 2^-114.37  line rounds 1  lines 2^-112.00
+  columns 2^-111.460; lines numerator 21,233,664 -> 2^-103.660; small-field count 1232 (native allowance 4096)
+  per block: itemised 2^-103.6536; native allowance exact 2^-103.6534; native f64 2^-103.6534
+  26 blocks: itemised 2^-98.9532; native 2^-98.9530
+
+[today: installed W16R2] openings 112 (unique-decoding 79); towers 0
+  column  100.524   logup   98.237   pcs field  106.071   sumcheck  112.393   towers      inf
+  whole run, exact 97.9628 bits; native f64 order 97.9628 bits; floor 97
+
+[candidate as priced: old A/H allowances + W16B1 boundaries + towers] openings 112 (unique-decoding 79); towers 26
+  column  100.528   logup   98.237   pcs field  106.071   sumcheck  112.393   towers   98.953
+  whole run, exact 97.3749 bits; native f64 order 97.3749 bits; floor 97
+
+[candidate, true: no old A/H, W16B1 boundaries, itemised towers] openings 60 (unique-decoding 27); towers 26
+  column  100.535   logup   98.237   pcs field  107.014   sumcheck  112.393   towers   98.953
+  whole run, exact 97.3774 bits; native f64 order 97.3774 bits; floor 97
+
+[candidate, proposed native (part B): no old A/H, native tower allowance] openings 60 (unique-decoding 27); towers 26
+  column  100.535   logup   98.237   pcs field  107.014   sumcheck  112.393   towers   98.953
+  whole run, exact 97.3774 bits; native f64 order 97.3774 bits; floor 97
+
+Pricing excess of the old A/H allowances: 52 x (column + field) = 2^-106.578
+Conservative check: priced >= true  <=>  97.3749 <= 97.3774: True
+Floors: today 97, priced 97, true 97, proposed 97; D27 classifier minimum 95 (classify_tied.rs:554-560)
+Parameter-line counts: priced 112 openings / 79 at unique decoding; part B 60 / 27

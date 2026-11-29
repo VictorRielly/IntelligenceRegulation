@@ -40,7 +40,8 @@ Mac. A request counts as 128 tokens, padding included.
   **45.8 MB** (45,808,552 bytes), accepted by a separately built CPU-only verifier [MEASURED; Nov
   29, 18:34 UTC]. Its cost is proving time: 611.75 s against 46.26 s for the same request with only
   the boundaries changed, about 14 times longer; how much speed a small receipt may cost is Victor's
-  ruling. Its security figure (97 bits reported) is still being checked; no privacy acceptance, no
+  ruling. Its security figure is checked: 97.38 bits for the whole run against 97.96 for the
+  installed profile, both above the minimum of 95 [Nov 29, 18:43 UTC]; no privacy acceptance, no
   Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
   5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
@@ -92,9 +93,9 @@ Mac. A request counts as 128 tokens, padding included.
   named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
-  a development profile (45.8 MB, measured, independently verified); what blocks its use is proving
-  time (about 14 times longer), the unchecked security figure, privacy acceptance and Lean [Nov 29,
-  18:34 UTC].
+  a development profile (45.8 MB, measured, independently verified, 97.38 bits checked); what
+  blocks its use is proving time (about 14 times longer), privacy acceptance and Lean [Nov 29,
+  18:34 and 18:43 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
@@ -929,6 +930,22 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 18:43 UTC, receipt size: the small receipt's security figure is checked: 97.38 bits
+    for the whole run, against 97.96 for the installed profile, both above the policy minimum of 95
+    [an independent accounting from the native code,
+    `results/zk60_claude_size_20261129/W16B6B_RUN_ACCOUNTING_20261129.md`, its script re-run by
+    Claude with identical output].** The native code adds every term of a run together rather than
+    taking the largest; for the installed profile that gives 97.96 bits. The new profile has no
+    block A/H openings any more; each block's tower adds about 2^-103.65, mostly the fold's line
+    terms, 2^-98.95 over the 26 blocks; the smaller boundaries cost almost nothing at their rate.
+    The whole run comes to 97.38 bits, so the floor of 97 that the candidate's statement reports is
+    correct, and the way the candidate currently prices it (the true terms plus the old A/H
+    allowances) is slightly conservative, 97.37. Sol's own exact recomputation agrees term for term.
+    The parameter line the transcript absorbs does not need to change for this receipt to stand; a
+    proposed correction that describes the new openings exactly would need a fresh proof and can
+    wait for the next batch of changes. The loss against today is 0.59 bit. This is an interactive,
+    per-attempt count in the project's usual sense, under the same assumptions as today (the hash as
+    a random oracle); it is not a Lean statement.
     **Nov 29, 18:34 UTC, receipt size: the first complete small receipt [MEASURED; a development
     profile, not production]: one installed classifier request (the 52-token public pilot, all 26
     trained layers) proved in 45,808,552 bytes instead of 669,561,472, accepted by a separately

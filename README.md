@@ -46,8 +46,8 @@ entry there, where its limits are stated.
     (counted offline, 2026-11-28); the rest is fixed policy text, repeats and padding.
 - **Receipt size** [MEASURED]: 669.6 MB for one classifier request in the installed profile, 818.7 MB at the 8B
   shape. On 2026-11-29 a separate development profile proved the same kind of classifier request in **45.8 MB**,
-  accepted by an independently built CPU-only verifier; it currently takes about 14 times longer to prove, its
-  security figure is still being checked, and it is not production.
+  accepted by an independently built CPU-only verifier, at 97.38 bits of soundness for the whole run (checked;
+  97.96 in the installed profile); it currently takes about 14 times longer to prove, and it is not production.
 - **Trained 8B:** two development proofs on the CPU exist (one reported by its author and not yet read by a
   second party). Neither is at speed, and neither has a privacy acceptance.
 - **Privacy evidence** (as of 2026-11-04):
