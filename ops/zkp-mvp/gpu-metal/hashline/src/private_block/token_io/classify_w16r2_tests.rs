@@ -420,3 +420,6 @@ fn a30_table_and_block_digests_are_identical_with_switch_on_and_off() {
     assert_eq!(blk_par, blk_seq, "BlockPublic::digest moved under Words16Le/Words64Le");
     assert_eq!(blk_1k, blk_seq, "BlockPublic::a21_digest_tree(1024) moved under Words16Le/Words64Le");
 }
+
+// D63 Item (9c): W16R2_SHIELD_T128_H24 layout count audit and 26-layer export_u1 witness parity reference (test only; lives in `src/`)
+#[cfg(test)] #[path = "../../d63_item9_export_u1_tests.rs"] mod d63_item9_export_u1_tests;
