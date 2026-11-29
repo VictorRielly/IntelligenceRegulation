@@ -35,8 +35,9 @@ Mac. A request counts as 128 tokens, padding included.
 - **Receipt size:** 669.6 MB for a classifier request and 818.7 MB at the 8B shape [MEASURED;
   entries of Nov 24, 08:29 and 08:44 UTC]. The first size step would bring a classifier receipt to
   about 354 MB by count, but its timing test failed: +99 to +109 ms of host time a block against a
-  stop line of +15 ms [Nov 25, 01:56 UTC]. A smaller receipt is therefore on offer only as a
-  separate, slower profile, and that choice is Victor's.
+  stop line of +15 ms [Nov 25, 01:56 UTC]. On Nov 29 Victor asked for receipts in the tens of
+  megabytes (D83); the lanes are building the second, larger step as a separate profile, about
+  36 MB a classifier request by their models, unmeasured [Nov 29, 16:29 UTC].
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
   5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
   other two policies, overlap and padding. At the six-lane rate that is a projected 4.8 and 2.8
@@ -86,8 +87,9 @@ Mac. A request counts as 128 tokens, padding included.
   open is now read: at the value of a public table the model follows the full form, the limit
   named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
-- **Receipt size:** see 2. Nothing further is built on the size step until Victor answers the
-  slower-profile question.
+- **Receipt size:** see 2. Since Nov 29 all four lanes work toward one installed classifier
+  request under 50 MB under a separate profile (D83); about 36 MB by the lanes' models, nothing
+  measured yet [Nov 29, 16:29 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
@@ -107,8 +109,9 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor** (each is explained in the entry named): (1) receipt size: is a separate,
-slower profile with smaller receipts wanted [Nov 25, 01:56 UTC]; (2) crashes: should a server
+**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
+by D83 (a separate profile, toward tens of megabytes); how much proving speed it may cost is still
+open [Nov 29, 16:29 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
@@ -920,6 +923,29 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 16:29 UTC, receipt size: Victor has asked all four lanes for receipts in the tens of
+    megabytes, and the lanes have taken one installed 128-token classifier request under 50,000,000
+    bytes, under a separately named profile, as the working target [direction recorded as D83;
+    nothing built into a profile yet].** Today such a request is 669,561,472 bytes; Astra's census
+    of the four pilot receipts
+    (`results/zk60_astra_20261026/app_small_receipt_20261129/CENSUS.json`) accounts for every byte:
+    the 26 blocks' two source openings are 631.0 MB (94%), the 27 boundary openings 27.8 MB, the
+    mask commitments 6.7 MB, the two stages' openings 3.2 MB, and the rest under 1 MB. The route is
+    step B6b of the Nov 5 design (rows of 2^20 entries, two random cells per published value instead
+    of two full mask rows, the clear vectors replaced by a masked fold and a code switch, one
+    commitment for all boundaries). By the lanes' models it comes to about 36 MB [DERIVED from model
+    figures: Sol's 14.5 MB for the blocks' first openings, the design's 0.38 MB a block for the
+    later tower and about 1 MB for a joint boundary commitment, Astra's census for the rest]; none
+    of it is measured. Who does what: Sol builds the wide-row tower in an isolated candidate (21
+    tests of its first fold and code switch pass on a test channel, not the native hash); Astra
+    counts the bytes, owns the wire format, the guest verifier and the boundary transport;
+    Antigravity audits each piece as it lands and has re-run Sol's checks; Claude reviews the
+    protocol's soundness and hiding. Claude's first finding: the fold's hiding polynomial has only
+    15 coefficients, so its commitment must carry its own random pads, or the sample positions
+    reveal it and with it the fold's messages about the private data; the cheapest safe place for it
+    is one extra row of an existing commitment. The speed cost is not measured: the design estimated
+    13 to 42 ms of GPU work a block, and the first, smaller size step failed its timing test on Nov
+    25. Existing profiles and receipts do not change.
     **Nov 29, 16:22 UTC, Lean, the profile the app runs (W16R2): the approved production statement
     is now proved about a Lean model of the prover and the verifier, with nothing assumed about the
     honest prover, the refusals or zero knowledge [merged at the level "builds, read in part": whole
