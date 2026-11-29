@@ -1,0 +1,107 @@
+PASS 1 sdk__src__store__store_io.rs 478 'pub(crate) fn save_to_stream('
+PASS 2 sdk__src__store__store_io.rs 543 'let jumbf_bytes = self.to_jumbf_internal(signer.reserve_size())?;'
+PASS 3 sdk__src__store__store_io.rs 566 'if context.settings().verify.verify_after_sign {'
+PASS 4 sdk__src__store__store_io.rs 575 'self.verify_store_strict(asset_data.as_mut(), context)?;'
+PASS 5 sdk__src__store__store_io.rs 577 'self.verify_store_strict_async(asset_data.as_mut(), context)'
+PASS 6 sdk__src__store__store_core.rs 1446 'pub fn sign_manifest('
+PASS 7 sdk__src__store__store_core.rs 1510 'let mut jumbf_bytes = self.to_jumbf_internal(signer.reserve_size())?;'
+PASS 8 sdk__src__store__store_core.rs 1512 'if context.settings().verify.verify_after_sign {'
+PASS 9 sdk__src__store__store_core.rs 1513 'self.verify_store_strict(None, context)?;'
+PASS 10 sdk__src__store__store_verify.rs 674 'pub(crate) fn verify_store_strict('
+PASS 11 sdk__src__store__store_verify.rs 675 '&mut self,'
+PASS 12 sdk__src__store__store_verify.rs 679 'let mut validation_log = StatusTracker::default();'
+PASS 13 sdk__src__store__store_verify.rs 681 'Store::verify_store(self, asset_data, &mut validation_log, context)?;'
+PASS 14 sdk__src__store__store_verify.rs 687 'if validation_results.validation_state() == ValidationState::Invalid {'
+PASS 15 sdk__src__store__store_verify.rs 581 'pub fn verify_store('
+PASS 16 sdk__src__store__store_verify.rs 588 'let claim = match store.provenance_claim() {'
+PASS 17 sdk__src__store__store_verify.rs 638 'Claim::verify_claim(claim, &svi, true, &store.ctp, validation_log, context)?;'
+PASS 18 sdk__src__store__store_core.rs 978 'pub fn from_jumbf_with_context('
+PASS 19 sdk__src__store__store_core.rs 1912 'pub fn load_ingredient_to_claim('
+PASS 20 sdk__src__store__store_core.rs 1924 'let mut report = StatusTracker::with_error_behavior(ErrorBehavior::StopOnFirstError);'
+PASS 21 sdk__src__store__store_core.rs 1925 'let i_store = Store::from_jumbf_with_context(data, &mut report, context)?;'
+PASS 22 sdk__src__store__store_core.rs 2064 'let mut i_store_mut = Store::from_jumbf_with_context(data, &mut report, context)?;'
+PASS 23 sdk__src__store__store_io.rs 1222 'pub fn from_stream('
+PASS 24 sdk__src__store__store_io.rs 1304 'pub(crate) fn from_manifest_data_and_stream_with_embedded('
+PASS 25 sdk__src__store__store_io.rs 1315 'let mut store = Store::from_jumbf_with_context(c2pa_data, validation_log, context)'
+PASS 26 sdk__src__store__store_io.rs 1322 'if context.settings().verify.verify_after_reading {'
+PASS 27 sdk__src__store__store_io.rs 1351 'let store = Store::from_jumbf_with_context(&manifest_bytes, validation_log, context)?;'
+PASS 28 sdk__src__store__store_io.rs 1400 'let store = Store::from_jumbf_with_context(&manifest_bytes, validation_log, context)?;'
+PASS 29 sdk__src__store__store_core.rs 666 'if let Err(e) = serde_json::from_slice::<serde_json::Value>(json_box.json()) {'
+PASS 30 sdk__src__store__store_core.rs 672 '.validation_status(ASSERTION_JSON_INVALID)'
+PASS 31 sdk__src__store__store_core.rs 718 'if let Err(e) = c2pa_cbor::from_slice::<c2pa_cbor::Value>(cbor_box.cbor()) {'
+PASS 32 sdk__src__store__store_core.rs 724 '.validation_status(ASSERTION_CBOR_INVALID)'
+PASS 33 sdk__src__builder.rs 1561 'fn to_claim(&self) -> Result<Claim> {'
+PASS 34 sdk__src__builder.rs 1754 '_ => match &manifest_assertion.data {'
+PASS 35 sdk__src__builder.rs 1758 '&User::new(manifest_assertion.label(), &serde_json::to_string(&value)?),'
+PASS 36 sdk__src__builder.rs 1765 '&UserCbor::new(manifest_assertion.label(), c2pa_cbor::to_vec(value)?),'
+PASS 37 sdk__src__builder.rs 825 'pub(crate) fn add_assertion_impl<S, T>('
+PASS 38 sdk__src__builder.rs 839 'Some(ManifestAssertionKind::Json) => AssertionData::Json(serde_json::to_value(data)?),'
+PASS 39 sdk__src__builder.rs 841 'let mut value = crate::utils::json_b64::from_json_b64(data)?;'
+PASS 40 sdk__src__builder.rs 865 'pub fn add_assertion<S, T>(&mut self, label: S, data: &T) -> Result<&mut Self>'
+PASS 41 sdk__src__builder.rs 883 'pub fn add_assertion_json<S, T>(&mut self, label: S, data: &T) -> Result<&mut Self>'
+PASS 42 sdk__src__builder.rs 3272 'let mut claim = self.to_claim()?;'
+PASS 43 sdk__src__builder.rs 3299 'let mut store = self.to_store_with_claim(claim)?;'
+PASS 44 sdk__src__builder.rs 3303 'store.save_to_stream(&format, source, dest, signer, &self.context)'
+PASS 45 sdk__src__builder.rs 1547 'let store = Store::from_stream('
+PASS 46 sdk__src__builder.rs 1539 'Self::old_from_archive(&mut stream).or_else(|_| {'
+PASS 47 sdk__src__builder.rs 1543 'let mut validation_log = crate::status_tracker::StatusTracker::default();'
+PASS 48 sdk__src__claim__claim_core.rs 1150 'pub fn add_assertion('
+PASS 49 sdk__src__claim__claim_core.rs 1268 'fn add_assertion_impl('
+PASS 50 sdk__src__claim__claim_core.rs 1283 '// make sure the assertion is valid'
+PASS 51 sdk__src__claim__claim_core.rs 1284 'let assertion = assertion_builder.to_assertion()?;'
+PASS 52 sdk__src__claim__claim_core.rs 1312 'let hash = Claim::calc_assertion_box_hash(&as_label, &assertion, salt.clone(), self.alg())?;'
+PASS 53 sdk__src__assertions__user.rs 23 'pub struct User {'
+PASS 54 sdk__src__assertions__user.rs 30 'pub fn new(label: &str, data: &str) -> User {'
+PASS 55 sdk__src__assertions__user.rs 45 "// validate that the string is valid json, but don't modify it"
+PASS 56 sdk__src__assertions__user.rs 46 'let _json_value: serde_json::Value = serde_json::from_str(&self.data)'
+PASS 57 sdk__src__assertions__user.rs 47 '.map_err(|err| Error::AssertionEncoding(err.to_string()))?;'
+PASS 58 sdk__src__assertions__user_cbor.rs 23 'pub struct UserCbor {'
+PASS 59 sdk__src__assertions__user_cbor.rs 30 'pub fn new(label: &str, data: Vec<u8>) -> UserCbor {'
+PASS 60 sdk__src__assertions__user_cbor.rs 45 '// validate cbor'
+PASS 61 sdk__src__assertions__user_cbor.rs 46 'let _value: c2pa_cbor::Value = c2pa_cbor::from_slice(&self.cbor_data)'
+PASS 62 sdk__src__assertions__user_cbor.rs 47 '.map_err(|err| Error::AssertionEncoding(err.to_string()))?;'
+PASS 63 sdk__src__assertions__user_cbor.rs 94 'fn assertion_user_cbor_invalid_to() {'
+PASS 64 sdk__src__assertions__user_cbor.rs 98 '.to_assertion()'
+PASS 65 sdk__src__assertions__user_cbor.rs 99 '.expect_err("Assertion encoding error expected");'
+PASS 66 sdk__src__assertions__mod.rs 82 'mod user;'
+PASS 67 sdk__src__assertions__mod.rs 83 'pub(crate) use user::User;'
+PASS 68 sdk__src__assertions__mod.rs 85 'mod user_cbor;'
+PASS 69 sdk__src__assertions__mod.rs 86 'pub(crate) use user_cbor::UserCbor;'
+PASS 70 sdk__src__lib.rs 198 'pub mod assertions;'
+PASS 71 sdk__src__lib.rs 243 'pub use builder::{Builder, BuilderIntent, HashType, ManifestDefinition};'
+PASS 72 sdk__src__lib.rs 287 'pub(crate) mod assertion;'
+PASS 73 sdk__src__lib.rs 292 'pub(crate) mod claim;'
+PASS 74 sdk__src__lib.rs 316 'pub(crate) mod store;'
+
+checks: 74 failed: 0
+
+2786 cfab09f62db30edd68101d2b0500d71791e2bc8a6c833187644902fca0942463 sdk__src__assertions__mod.rs
+3675 9868919b0faa7b345dbc9fff1e44c72013720d38ef0cff0ecd21ffa894feaee8 sdk__src__assertions__user.rs
+3801 d7e49b44c186af51e8c8c52d3486963fe78b0b1c308dcba47e5224f166379407 sdk__src__assertions__user_cbor.rs
+535729 0e7d6b8ba7019134f5a57af120ba64f2548c6859e7955e7dc1cfc3467d8ea7e9 sdk__src__builder.rs
+94523 e771a7da9355136f4b989b608c7dc72634ef4e898f80df5d3da3286a25a76b5c sdk__src__claim__claim_core.rs
+11896 18f5e332d5090ec880a9432e5a66dea877e1c66165961faf9c9bc3d5f515cbde sdk__src__lib.rs
+86385 971165e2d2f75256b394c13e59e125199a6531522a5b776b89daea4b01797c0d sdk__src__store__store_core.rs
+58633 132fc603d472141248131e05bfa940e73aedba5cdb2fa68c72aadccb56bfc1a4 sdk__src__store__store_io.rs
+42935 a00d531932e7c4cfe3c4142677a5a4b21abc5958e6e80e757e6d43f136336d19 sdk__src__store__store_verify.rs
+
+from_jumbf_with_context( call lines, non-test, per file read:
+  sdk__src__store__store_io.rs [1315, 1351, 1400]
+  sdk__src__store__store_core.rs [978, 1925, 2064]
+  sdk__src__store__store_verify.rs []
+  sdk__src__builder.rs []
+  sdk__src__claim__claim_core.rs []
+load_ingredient_to_claim mentions per file read:
+  sdk__src__store__store_io.rs []
+  sdk__src__store__store_core.rs [1912]
+  sdk__src__store__store_verify.rs []
+  sdk__src__builder.rs []
+  sdk__src__claim__claim_core.rs []
+  sdk__src__assertions__user.rs []
+  sdk__src__assertions__user_cbor.rs []
+  sdk__src__assertions__mod.rs []
+  sdk__src__lib.rs []
+Store::from_stream / from_manifest_data lines in builder.rs:
+  [1547, 11768]
+verify_store lines in builder.rs (any): []
+from_jumbf / from_stream lines in store_verify.rs: []

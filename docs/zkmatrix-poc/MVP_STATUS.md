@@ -917,6 +917,41 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 08:17 UTC, applications item A45, checked [read as text from a public library's source
+    at a pinned release; nothing run]: the content-credentials library checks a manifest it has just
+    signed without loading it again, and its own builder cannot write a malformed custom record.**
+    The earlier items showed what a reader does with a custom record that does not parse (the kind
+    of record a proof of ours would travel in). This one asked whether the signing side would catch
+    such a record itself. It would not by reloading: after signing, the library verifies the store
+    it holds in memory, and none of the loader calls that log the "invalid record" codes is on that
+    path. But its builder cannot produce such a record in the first place: both custom record types
+    parse their content when they are turned into an assertion, before hashing, and a caller of the
+    published interface cannot reach the constructors that take raw bytes. So a malformed custom
+    record can only come from a writer that is not this library, and it is the reader's side that
+    reports it (items A39, A40, A43). For a product: a writer of our own must parse back each custom
+    record before signing, as said before. Not covered by the tick: the archive and ingredient
+    routes (two queued items). What I checked: my own downloads of the nine source files, the
+    handoff's 74 line-and-text checks re-run on them, and three passages by eye. Handoff:
+    `research/applications/handoffs/20261129-apps-signing-path-reload.md`.
+    **Nov 29, 08:14 UTC, four branches of Antigravity's are waiting for an independent read; none is
+    merged [the author's reports, plus my own build and axiom print for the first; not read].** (1)
+    The item that is to make the installed profile's top theorem unconditional: 24 new Lean files,
+    41,808 lines (the honest prover, the refusal cover, the zero-knowledge witness). The author
+    reports theorems with no completeness, cover or zero-knowledge premise, on the original protocol
+    and on the split-form one. My own whole-tree build of that branch passed (4093 jobs, no warning
+    or error from the 24 files), and from my build its top theorems print only the three standard
+    axioms; I read its final file, where the remaining hypotheses are key separation, a header that
+    fits, a policy floor, the registered profile and valid public data. That shows the claim
+    compiles as stated, not that the statements mean what the headers say. (2) Two more modules on
+    top of it that the author says close two older limits of the model for both profiles (the header
+    checks the prover used to write down, and the boundary check that differed from the code's). (3)
+    A cleanup branch that edits 23 existing files (176 build warnings to none, and the docstring and
+    record findings from my reading of the run-level item). (4) Checks outside Lean: a replay of the
+    first branch in Lean's own kernel checker, a validator of the exported model's files, and a
+    comparison of the Rust and the Lean integer model that the author reports as 0 mismatches in
+    21,239,808 values; it adds a test file to the prover's source. Until these are read, the status
+    of the installed profile stays as in the short answer: the run-level statement is conditional.
+    The reading of (1) is the next piece of work.
     **Nov 29, 04:17 UTC, research tick 76 (item 118), checked [code reading, records and arithmetic;
     nothing built or run]: the slowest step of a stranger's first check of a receipt could lose
     about 17 of its 38 seconds by hashing with the processor's SHA-2 instructions, which the code
