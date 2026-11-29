@@ -96,3 +96,24 @@ needs a twin profile and a run-level congruence; the two stage verifiers (`Stage
 through `IncV.slots` and `StageFS.stageSlots`, which have no twins; `BlockAcc` (`OpenKnowBlock.lean`) is a statement
 about acceptance and is carried by the acceptance form as it stands. Inside `slotStep`, that the differing refusal
 cannot be reached is still argued, not proved.
+
+## Update 4, 2026-11-29: carried up to a whole classifier run of the installed profile
+
+`formal/ZK60Formal/ExecRunSplit.lean` (new; one import line at the end of the root file): twins of the block profile
+(`d12aBlockProfSplit`), of the stage functions (`StageFS.stageSlotsSplit`, `IncV.slotsSplit`, `IncV.verifySplit`,
+`OutcV.verifySplit`, `incStageVSplit`, `outcStageVSplit`, `classifyRunVSplit`) and of the installed profile's block
+profile and run verifier (`shdU1_blockProfSplit`, `shdU1_runVSplit`); general congruence lemmas for segments and runs;
+`shdU1_runVSplit_ok_iff`: the twin run verifier accepts exactly when `shdU1_runV` does, with no hypothesis; a twin
+protocol `classifyProtocolUExecPSplit`, proved equal to the original protocol, and
+`sshU1_productionReadyL_epP_openShellSplit`, the installed profile's top theorem for the twin protocol from the same
+premises. Axioms within propext, Classical.choice, Quot.sound. Independent reading:
+`results/zk60_claude_review_20261116/RUN_SPLIT_READ_20261129.md` (six verdicts: three "stands", three "stands with a
+limit"; its first version had read an older copy of the prover and was corrected by its author once the coordinator
+gave the path of the one the project builds).
+
+Limits, from the reading: the transferred theorem's premises (the honest prover's completeness per segment, the
+cover, the zero-knowledge bound) still name the original run verifier, and the transfer works by the equation of the
+two protocols; no theorem states that `shdU1_runVSplit` is the verifier inside the twin protocol (the two are equal by
+unfolding); nothing shows that an accepting run exists; the file twins the table evaluation only. For the earlier
+profile the generic lemmas (`classifyRunVSplit_ok_iff`, `d12aBlockProfSplit_segAgree`) apply, but no theorem is stated
+at its instance.
