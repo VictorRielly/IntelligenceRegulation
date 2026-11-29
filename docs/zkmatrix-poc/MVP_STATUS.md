@@ -65,20 +65,22 @@ Mac. A request counts as 128 tokens, padding included.
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
-- **Lean proofs, the profile the app runs (W16R2):** two of the author's nine items are merged, the
-  shape of the 26 layers and single-block soundness, at the level "builds, read in part" [Nov 26,
-  00:25 and 02:13 UTC]. Five readings on Nov 27 found the Lean model equal to the Rust verifier on
+- **Lean proofs, the profile the app runs (W16R2):** three of the author's nine items are merged at
+  the level "builds, read in part": the shape of the 26 layers and single-block soundness [Nov 26,
+  00:25 and 02:13 UTC], and the run-level statement, which is a conditional theorem: it assumes the
+  honest prover's completeness, the refusal cover and the zero-knowledge bound, and its block
+  verifier's parameter record still carries placeholders [Nov 29, 00:16 UTC]. Five readings on Nov 27 found the Lean model equal to the Rust verifier on
   every parameter the single-block statement fixes, on the six slot definitions specific to this
   profile family, on the numbering and placement of the planes, on the way a slot definition is
   used, and on the laws it assumes of the public tables; the statement leaves the opening
   dimensions, the path depths and the opening check free, and the run level has to pin them to the
   code's [Nov 27, 00:24, 00:35, 00:47, 03:03 and 04:14 UTC]. One row the fourth reading had left
   open is now read: at the value of a public table the model follows the full form, the limit
-  named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The run level,
-  the honest prover, zero knowledge and the final statement are open; their owner, Antigravity, was
-  out of usage quota from Nov 25 and resumed the run-level item on Nov 28 [coordination file, Nov
-  28, 20:37 UTC]. The author's estimate for the whole list was five to eight weeks of agent work, made on Nov
-  25 before those two items landed; Claude has not revised it [Nov 25, 19:28 and 22:47 UTC]. The 8B
+  named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The honest
+  prover, zero knowledge and the final statement are open, and the run-level theorem assumes them;
+  their owner, Antigravity, has started the next item [coordination file, Nov 28, 23:46 UTC]. The
+  author's estimate for the whole list was five to eight weeks of agent work, made on Nov 25 before
+  any of the three items landed; Claude has not revised it [Nov 25, 19:28 and 22:47 UTC]. The 8B
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. Nothing further is built on the size step until Victor answers the
   slower-profile question.
@@ -913,6 +915,32 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 00:16 UTC, Lean: Antigravity's run-level item for the installed profile is merged at
+    the level "builds, read in part" [my own build of the whole tree; four readings by agents that
+    did not write the files; a model of the code]: 13 files, 18,061 lines, a run-level statement for
+    the 26-layer classifier that is conditional on the author's next item.** What it is: the run of
+    28 segments (first stage, 26 blocks, last stage) for the profile the app runs, and a top theorem
+    in the shape of the approved production statement. What it rests on: the top theorem assumes
+    that the honest prover completes every segment, the refusal cover and the zero-knowledge bound.
+    After renaming it is word for word the earlier profile's theorem at the same stage, and the
+    author has started the item that is to discharge those premises. So this is not yet "the
+    installed profile is proved". What the readings found: no `sorry`, no added axiom, no name
+    clash; every profile constant that was traced agrees with the Rust and the app (the opening
+    parameters, the row counts, the order of the 28 segments, the run's domain string byte for byte,
+    the vocabulary of 131,072), and a run meeting the public-data premises is constructed in the
+    tree; the copied statements equal their originals of the earlier profile, with one bound moved
+    from a bundle to an explicit premise and discharged at 26 layers. Limits: the block verifier's
+    parameter record is the earlier satisfiability record reused unchanged, and that record's own
+    header lists placeholders (an endpoint row count of 38 where the code has 37 at the two outer
+    endpoints, pre-checks that accept everything, the opening check left as a parameter); one bound
+    carries the earlier profile's constant (451 draws a slot where this profile's largest slot has
+    39: sound, but loose); two claim counts and the budget constants are proved from the Lean model
+    and not compared with the Rust; two docstrings name fewer hypotheses than their theorems take;
+    six public theorems are unused and several helpers are proved more than once; most proofs and
+    one file were read by nobody but the author. Gate: my build of the merged tree, 4067 jobs, with
+    no warning or error from the 13 new modules; 486 public names, none declared twice. Reports:
+    `results/zk60_claude_review_20261116/AGY6_CONSTANTS_READ_20261129.md`,
+    `AGY6_COPIES_READ_20261129.md` and `AGY6_FOUR_FILES_READ_20261129.md`.
     **Nov 29, 00:06 UTC, a correction to my pilot paragraph of Nov 28, 22:53 UTC, and what a review
     of the lanes' latest work found [three read-only reviews by agents of mine, made for Victor's
     question about each agent's work; the points below spot-checked by me in the files].**

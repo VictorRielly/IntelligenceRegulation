@@ -65,9 +65,10 @@ entry there, where its limits are stated.
     embedding table and of the weight matrices give the model's field words; the model's run-level verifier is not
     switched to these forms; this holds for both profiles), nothing in Lean speaks about the Rust binary itself, and
     there is no compiled Lean verifier.
-  - For the profile the app runs (W16R2), the port has begun: the shape of the 26 layers and single-block soundness
-    are merged. The run level, zero knowledge and the final statement are open, so by our own rule this profile is
-    not production.
+  - For the profile the app runs (W16R2), the port is under way: the shape of the 26 layers, single-block soundness
+    and (since 2026-11-29) a run-level statement are merged. The run-level statement is a conditional theorem: it
+    assumes the honest prover's completeness and the zero-knowledge bound, which are still open, as is the final
+    statement. By our own rule this profile is not production.
 - Every product and security ruling: [docs/zkmatrix-poc/ZK60_DECISIONS.md](docs/zkmatrix-poc/ZK60_DECISIONS.md).
 
 ## How this relates to Anthropic's FlashProve
