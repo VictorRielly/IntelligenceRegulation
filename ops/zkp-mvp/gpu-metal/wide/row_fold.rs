@@ -7,6 +7,7 @@
 use super::{canonical, eq, Claim, ClaimKind, Layout, RowUnion};
 use crate::field::{Fp, Fp2, P};
 
+mod round_kernel;
 pub mod switch;
 #[cfg(feature = "native")]
 pub mod native;
@@ -112,33 +113,25 @@ impl<'a> Batch<'a> {
     /// Keep C sparse: a source term contributes only to its own dyadic
     /// columns and one row in the remaining domain. Never expand C into
     /// an A/H-sized field matrix.
-    fn round(&self, prefix: &[Fp2], mut word: impl FnMut(usize, usize) -> Fp2) -> [Fp2; 3] {
+    fn round(&self, prefix: &[Fp2], word: impl Fn(usize, usize) -> Fp2 + Sync) -> [Fp2; 3] {
+        use round_kernel::{add_partials, round_tile, TERMS_PER_TILE};
         let half = self.extent >> (prefix.len() + 1);
-        let tail = 2 * half;
-        let mut out = [Fp2::ZERO; 3];
-        for t in &self.terms {
-            let low = t.row % half;
-            let scale = t.coefficient.mul(eq(prefix, t.row / tail));
-            let row_dot = |read: &mut dyn FnMut(usize) -> Fp2| -> Fp2 {
-                match t.point {
-                    Some(point) => mle_read(point, 0, read),
-                    None => (0..t.len).fold(Fp2::ZERO, |s, i| s.add(read(i))),
-                }
-            };
-            let left = row_dot(&mut |i| word(low, t.column + i));
-            let right = row_dot(&mut |i| word(low + half, t.column + i));
-            let delta = right.sub(left);
-            // c is zero on the opposite half; m is L + X(R-L).
-            let monomials = if t.row & half == 0 {
-                [left, delta.sub(left), delta.neg()]
-            } else {
-                [Fp2::ZERO, left, delta]
-            };
-            for (dst, src) in out.iter_mut().zip(monomials) {
-                *dst = dst.add(scale.mul(src));
-            }
+        let n_tiles = self.terms.len().div_ceil(TERMS_PER_TILE);
+        let body = |i: usize| {
+            let start = i * TERMS_PER_TILE;
+            let end = (start + TERMS_PER_TILE).min(self.terms.len());
+            round_tile(&self.terms[start..end], prefix, half, &word)
+        };
+        #[cfg(feature = "native")]
+        {
+            zkp_core::kernel::launch_reduce(n_tiles, body, add_partials, [Fp2::ZERO; 3])
         }
-        out
+        // The dependency-free algebra harness has no Rayon or prover. It
+        // reads the same fixed tiles and uses the same arithmetic body.
+        #[cfg(not(feature = "native"))]
+        {
+            (0..n_tiles).map(body).fold([Fp2::ZERO; 3], add_partials)
+        }
     }
 
     /// Evaluate the terminal linear functional on a proposed carry.

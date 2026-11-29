@@ -1,0 +1,14 @@
+{
+  "scope": "Detached composition rehearsal, not publication or proof qualification",
+  "before": "da73c813f727565d85dc76d8327e4f421e2b1a5b8cc439c247cff6573b8de5ea",
+  "after": "e03b1fb8e34a8cf0678efcc76116d9b2b4419c513c5a38670e20d1cf53a6d8f6",
+  "bat_sources": {
+    "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+    "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0"
+  },
+  "unchanged_metal_encoder_sha256": "d079564bd1c838ab512e6659355f4c90997cfff3498d118314fa94544ae5f5a4",
+  "offline_locked_metadata_backends": [
+    "cpu",
+    "metal"
+  ]
+}

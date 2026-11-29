@@ -6,6 +6,9 @@ use super::{
 };
 use crate::{eq, row_fold::FoldError};
 
+#[path = "bat_kernel.rs"]
+mod bat_kernel;
+
 pub struct SwitchBatch {
     pub(super) rows: usize,
     pub(super) width: usize,
@@ -38,17 +41,6 @@ pub(super) fn nonzero(tr: &mut Transcript) -> Result<Fp2, Error> {
         return Err(FoldError::DegenerateChallenge.into());
     }
     Ok(w)
-}
-
-/// Add one tensor without walking its bit vector separately per word.
-fn add_eq(dst: &mut [Fp2], point: &[Fp2], scale: Fp2) {
-    if let Some((&x, sub)) = point.split_first() {
-        let (l, r) = dst.split_at_mut(dst.len() / 2);
-        add_eq(l, sub, scale.mul(Fp2::ONE.sub(x)));
-        add_eq(r, sub, scale.mul(x));
-    } else {
-        dst[0] = dst[0].add(scale);
-    }
 }
 
 fn add_powers(dst: &mut [Fp2], z: Fp, mut power: Fp2) {
@@ -113,26 +105,10 @@ pub(super) fn generator_weights(
         return Err(Error::Geometry);
     }
     let mut weights = zero_words(cells, Fp2::ZERO)?;
-    let mut scratch = zero_words(source.domain(), Fp::ZERO)?;
+    let domain = source.domain();
+    let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
     let coset = Fp::new(GENERATOR);
-    for lane in 0..2 {
-        scratch.fill(Fp::ZERO);
-        for &(at, a, _) in &draws.pairs {
-            let v = if lane == 0 { a.c0 } else { a.c1 };
-            scratch[at] = scratch[at].add(v);
-        }
-        ntt.forward(&mut scratch);
-        let mut h = Fp::ONE;
-        for (dst, &word) in weights[..n].iter_mut().zip(&scratch) {
-            let c = word.mul(h);
-            if lane == 0 {
-                dst.c0 = c;
-            } else {
-                dst.c1 = c;
-            }
-            h = h.mul(coset);
-        }
-    }
+    bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset);
     drop(scratch);
     let omega = Fp::two_adic_root(source.code_log);
     for &(at, a, u) in &draws.pairs {
@@ -178,17 +154,13 @@ impl PendingSwitch<'_, '_, '_> {
         )?;
         let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
         let scale = draws.scalar.mul(self.scalar.epsilon);
-        for t in &self.batch.terms {
-            let range = &mut weights[t.column..t.column + t.len];
-            let w = scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row));
-            if let Some(point) = t.point {
-                add_eq(range, point, w);
-            } else {
-                for cell in range {
-                    *cell = cell.add(w);
-                }
-            }
-        }
+        let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
+            column: t.column,
+            len: t.len,
+            point: t.point,
+            amount: scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row)),
+        }).collect();
+        bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
         let u_base = g.a.width + g.a.pads;
         add_mask_target(&mut weights[u_base..], &self.scalar.point, draws.scalar);
         Ok(SwitchBatch {

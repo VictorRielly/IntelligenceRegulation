@@ -3,10 +3,27 @@
 use super::{layout::Layout, shape::{Shape, W16B6B_SHIELD_T128_H24}};
 use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
 use astra_column_multiproof::wide::TowerWire;
+use crate::gpu::metal_wide::WideBackendMode;
 use zk60_b6b_opening_dev::{
     RowUnion,
-    row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof}},
+    row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof, WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder}},
 };
+
+struct WideBridge(WideBackendMode);
+
+impl B6bWideRowEncoder for WideBridge {
+    fn forward_rows(&self, coeff_rows: &mut [Fp], row_log: u32, ntt: &NttTables) -> Result<(), B6bWideEncodeError> {
+        self.0
+            .forward_rows(coeff_rows, row_log, ntt)
+            .map_err(|e| B6bWideEncodeError(e.0))
+    }
+}
+
+fn wide_encoder() -> Result<WideBridge, String> {
+    WideBackendMode::from_env()
+        .map(WideBridge)
+        .map_err(|e| format!("B6b wide encoder: {e}"))
+}
 
 pub(super) fn enabled(sh: &Shape) -> bool { sh.profile == W16B6B_SHIELD_T128_H24 }
 
@@ -49,8 +66,9 @@ impl Source {
         let mut coins = Coins::from_os().map_err(err)?;
         let data = schedules(lay)?[usize::from(is_h)].prepare_prover(&mut scratch, &mut coins).map_err(err)?;
         let g = compact.source_geometry();
-        let commitment = if is_h { g.commit_h_owned(data, ntt, &mut coins) }
-            else { g.commit_a_owned(data, ntt, &mut coins) }.map_err(err)?;
+        let encoder = wide_encoder()?;
+        let commitment = if is_h { g.commit_h_owned_with(data, ntt, &mut coins, &encoder) }
+            else { g.commit_a_owned_with(data, ntt, &mut coins, &encoder) }.map_err(err)?;
         Ok(Self { scratch, commitment })
     }
     pub(super) fn words(&self) -> &[Fp] { &self.scratch }
@@ -72,7 +90,8 @@ pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc
     ntt: &NttTables, tr: &mut Transcript,
 ) -> Result<TowerProof, String> {
     let mut coins = Coins::from_os().map_err(err)?;
-    tower(lay)?.prove_attached(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins).map_err(err)
+    let encoder = wide_encoder()?;
+    tower(lay)?.prove_attached_with(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
 }
 
 pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],

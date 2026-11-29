@@ -1,0 +1,82 @@
+{
+  "scope": "D84 BAT first trained block and clean retained-receipt CPU replay",
+  "parity_record_sha256": "a06535ecf4ce5c3517f16bf7b731cd728a66660f20fc92ff812987de896af459",
+  "replay_record_sha256": "2476ecd2247fa43649d805ff0e984a240d5c094e807c613ac6b875a2fe7689b1",
+  "parity": {
+    "scope": "first full native trained block frame only, without publishing seeded proof material",
+    "variant": "batch-next",
+    "reference_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "control": "qualified tiled round, original BAT",
+    "comparison": {
+      "frame_bytes": 1617200,
+      "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+      "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+      "transcript_draws": 1812
+    },
+    "reference": {
+      "workers": 1,
+      "elapsed_seconds": 148.9669990001712,
+      "binary_sha256": "afd5ab07b066e5762936ceba7286f490260af03ba18f853586db840578e5fb0a"
+    },
+    "candidate": {
+      "tiled-w1": {
+        "workers": 1,
+        "elapsed_seconds": 149.69279474997893,
+        "binary_sha256": "8ce7944baa4f4a147f1522c3588ed8de7571a24d86ca12d2326190ebc694bb77"
+      },
+      "tiled-w3": {
+        "workers": 3,
+        "elapsed_seconds": 82.03486416721717,
+        "binary_sha256": "8ce7944baa4f4a147f1522c3588ed8de7571a24d86ca12d2326190ebc694bb77"
+      },
+      "tiled-w8": {
+        "workers": 8,
+        "elapsed_seconds": 56.3281702499371,
+        "binary_sha256": "8ce7944baa4f4a147f1522c3588ed8de7571a24d86ca12d2326190ebc694bb77"
+      }
+    },
+    "previous_round_gate_sha256": "39a1d79bfdd770b3f5ba1bcf9c0fb17d0e23f256e1b8fa0cb644347e7f5a71f7"
+  },
+  "replays": {
+    "source": {
+      "variant": "batch-next",
+      "base_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+      "candidate_tree_sha256": "1221d2aacab869a23226506eb7b7a3e4c32151089f3b73449fc6f8c963da83b0",
+      "changed_sources": {
+        "wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+        "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+        "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0",
+        "wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+        "zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+        "zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+      },
+      "receipt_replays_are_unseeded": true
+    },
+    "cpu_guest_sha256": "8be4174b2cd2ef1fbed614197a1b5588e604a51dc1f97f6a5505d0380052226c",
+    "tests": [
+      "private_block::w16r2_tests::w16r2_profiles_fix_rate_one_half_and_q_280_and_change_nothing_else",
+      "private_block::block_compact::tests::b6b_is_additive_and_keeps_the_native_circuit_layout",
+      "private_block::w16r2_tests::w16r2_rung_core_proves_and_verifies_and_its_golden_digest_is_pinned"
+    ],
+    "seeded_w16r2_digest": "96e4f0b6f34f78762df36c5fc9a19b8578f067521de101244c7cd43f996479f0",
+    "frozen_compact": {
+      "accepted": true,
+      "native_seconds": 12.958,
+      "proof_bytes": 45808552,
+      "frames": 28,
+      "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+      "guest_binary_sha256": "8be4174b2cd2ef1fbed614197a1b5588e604a51dc1f97f6a5505d0380052226c",
+      "selected_flag": "--dev-w16b6b-public-content-only",
+      "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+    },
+    "frozen_legacy": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+      "legacy_frames_rehashed": 28,
+      "proof_bytes": 669561472,
+      "whole_run_floor_bits": 97,
+      "verified": true,
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+      "verifier_sha256": "8be4174b2cd2ef1fbed614197a1b5588e604a51dc1f97f6a5505d0380052226c"
+    }
+  }
+}

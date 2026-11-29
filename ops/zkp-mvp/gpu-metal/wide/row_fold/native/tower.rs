@@ -556,10 +556,10 @@ impl Tower {
         ntt: &NttTables,
         coins: &mut Coins,
     ) -> Result<TowerProof, Error> {
-        Ok(self.prove_inner(batch, parent, a, h, ntt, coins)?.0)
+        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, &super::CpuWideRowEncoder)?.0)
     }
 
-    fn prove_inner(
+    pub fn prove_with(
         &self,
         batch: &Batch<'_>,
         parent: Digest,
@@ -567,9 +567,23 @@ impl Tower {
         h: &CommittedSource<'_>,
         ntt: &NttTables,
         coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+    ) -> Result<TowerProof, Error> {
+        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, encoder)?.0)
+    }
+
+    fn prove_inner_with(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
     ) -> Result<(TowerProof, Transcript), Error> {
         let parent = self.context(parent);
-        let (first, w2) = self.first.prove_first(batch, parent, a, h, ntt, coins)?;
+        let (first, w2) = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?;
         let b2 = self
             .first
             .replay_first(batch, parent, a.root(), h.root(), &first)?
@@ -647,9 +661,22 @@ impl Tower {
         ntt: &NttTables,
         coins: &mut Coins,
     ) -> Result<TowerProof, Error> {
+        self.prove_attached_with(claims, outer, a, h, ntt, coins, &super::CpuWideRowEncoder)
+    }
+
+    pub fn prove_attached_with(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+    ) -> Result<TowerProof, Error> {
         let mut trial = Transcript::clone_state(outer);
         let bound = claims.bind(&mut trial, a.root(), h.root())?;
-        let (proof, terminal) = self.prove_inner(&bound.batch, bound.parent, a, h, ntt, coins)?;
+        let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
         absorb_terminal(&mut trial, &terminal);
         *outer = trial;
         Ok(proof)
