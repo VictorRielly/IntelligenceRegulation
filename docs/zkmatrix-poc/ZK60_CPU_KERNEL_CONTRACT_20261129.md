@@ -88,3 +88,46 @@ Lean models the algorithm, not the binary, the threads or the GPU; those stay wi
    folds and public tables). The B6b tower has no Lean model yet, so its kernels get statements 1 and 2 only.
 4. Axioms within `propext`, `Classical.choice`, `Quot.sound`; the usual merge gate (compile, whole-tree build,
    duplicate-name scan, an independent read).
+
+### Draft statements (Claude; for Antigravity to prove, rename and place, e.g. `formal/ZK60Formal/KernelLaunch.lean`)
+
+```lean
+namespace ZK60.Kernel
+
+/-- The fixed tiling of the index range `[0, n)` into tiles of `t` consecutive indices; the last tile may be short.
+It depends on `n` and `t` only, never on a number of workers (contract rule 3). -/
+def tiles (n t : ℕ) : List (List ℕ) :=
+  (List.range ((n + t - 1) / t)).map (fun i => (List.range t).map (fun j => i * t + j) |>.filter (· < n))
+
+/-- The launcher, map form: each tile's outputs, placed in tile order. -/
+def launchMap {α : Type*} (f : ℕ → α) (n t : ℕ) : List α := ((tiles n t).map (fun tl => tl.map f)).flatten
+
+/-- The launcher, reduce form: one partial per tile, combined in tile order (contract rule 4). -/
+def launchReduce {β : Type*} [AddCommMonoid β] (f : ℕ → β) (n t : ℕ) : β :=
+  ((tiles n t).map (fun tl => (tl.map f).sum)).sum
+
+/-- The tiles cover the range exactly once, in order. -/
+theorem tiles_flatten (n t : ℕ) (ht : 0 < t) : (tiles n t).flatten = List.range n
+
+/-- Map form equals the sequential map. -/
+theorem launchMap_eq {α : Type*} (f : ℕ → α) (n t : ℕ) (ht : 0 < t) : launchMap f n t = (List.range n).map f
+
+/-- Reduce form equals the sequential sum. -/
+theorem launchReduce_eq {β : Type*} [AddCommMonoid β] (f : ℕ → β) (n t : ℕ) (ht : 0 < t) :
+    launchReduce f n t = ((List.range n).map f).sum
+
+/-- Independence of the tile size: any two tilings give the same result (the 1/3/N determinism test's statement). -/
+theorem launchReduce_tile_indep {β : Type*} [AddCommMonoid β] (f : ℕ → β) (n t t' : ℕ) (ht : 0 < t) (ht' : 0 < t') :
+    launchReduce f n t = launchReduce f n t'
+
+end ZK60.Kernel
+```
+
+Notes for the proofs: `tiles_flatten` is the only lemma with content (a `List.range` split by `t`); the other three
+follow from it with `List.map_flatten`/`List.flatten_map` and `List.sum_flatten`. The worker count does not appear
+anywhere: in the code it only decides which worker runs which tile, and the model's outputs are indexed by tile.
+Per-kernel statements then take the form "the operation's model equals `launchMap`/`launchReduce` of its per-index
+body" (for `Batch::round`: the round polynomial's coefficients are the `launchReduce` over claim terms of each term's
+contribution), and connect to existing model functions where they exist. Avoid closing goals with `rfl` between
+folds over different step functions (the deep-recursion trap recorded on 2026-11-28); rewrite with the `foldl`/`map`
+lemmas instead.
