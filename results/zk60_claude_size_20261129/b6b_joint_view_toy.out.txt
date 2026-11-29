@@ -1,0 +1,64 @@
+FINDING: no surprise: every expected-to-hide configuration hid at every draw and every control leaked at every draw, in both geometries.
+Honest verifier equations: all held in every configuration and draw.
+B6b joint-view rank test (toy; exact arithmetic over F_65537)
+Fp2 = F_p[u]/(u^2 - 3); 3 is a non-residue by Euler's criterion: True
+encoder = generator_at formula = m(z) + (z^n - 1) pad(z), all positions: True
+G1: A 2 rows, H 2 rows (k 2); n 16 base cells, q1 2, N1 32; A sites 2, H sites 1, H balance; W2 n2 8 Fp2 cells, q2 2, N2 16
+G2: A 3 rows, H 2 rows (k 3, three absent zero rows); n 16, q1 3, N1 32; A sites 3 (one spans two rows), H sites 2, H balance; W2 n2 8, q2 2, N2 16
+t1 = q1 and t2 = q2 unless a configuration says otherwise; U2 in its own oracle F (n2 cells: U2's words then uniform fill, q2 pads) read at W2's positions; BASE as model.py
+draws per configuration and geometry: 4
+
+config           expect hidden deficit/draw  eqs   verdict     description
+G1 P-H           hide   4/4    0,0,0,0       4/4   as expected U as an extra row of H's tree, q1 pads, outside the fold domain
+                 view rows 106, witness unknowns 57, randomness unknowns 106, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 P-sep         hide   4/4    0,0,0,0       4/4   as expected U in its own Fp2 oracle with qU = t1 pads
+                 view rows 108, witness unknowns 57, randomness unknowns 128, W2 meaningful 25 cells in 4 rows, fill 7, equations checked 25
+G1 I-zerofill    hide   4/4    0,0,0,0       4/4   as expected P-H, W2's unused cells zero, t2 = q2
+                 view rows 106, witness unknowns 57, randomness unknowns 102, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 N-sep0        leak   0/4    4,4,4,4       4/4   as expected U oracle without pads
+                 view rows 104, witness unknowns 57, randomness unknowns 108, W2 meaningful 23 cells in 3 rows, fill 1, equations checked 25
+G1 N-noU         leak   0/4    6,6,6,6       4/4   as expected U = 0
+                 view rows 104, witness unknowns 57, randomness unknowns 96, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 N-fill        leak   0/4    7,7,6,6       4/4   as expected W2's unused cells zero, t2 = q2 + 1
+                 view rows 120, witness unknowns 57, randomness unknowns 102, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 27
+G1 N-t2          leak   0/4    6,6,5,5       4/4   as expected uniform fill (W2's last row only), t2 = q2 + 1
+                 view rows 120, witness unknowns 57, randomness unknowns 106, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 27
+G1 N-nomask      leak   0/4    6,6,6,6       4/4   as expected published values without the compact pairs
+                 view rows 106, witness unknowns 57, randomness unknowns 106, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 N-q1          leak   0/4    5,5,5,5       4/4   as expected t1 = q1 + 1
+                 view rows 111, witness unknowns 57, randomness unknowns 106, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 28
+G1 N-revealU     leak   0/4    2,2,2,2       4/4   as expected U at the fold point published
+                 view rows 108, witness unknowns 57, randomness unknowns 106, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 N-noBASEmask  leak   0/4    18,18,18,18   4/4   as expected BASE without M*, R*
+                 view rows 96, witness unknowns 57, randomness unknowns 66, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G1 N-noU2        leak   0/4    4,4,4,4       4/4   as expected extra: W2's fold without U2
+                 view rows 104, witness unknowns 57, randomness unknowns 96, W2 meaningful 30 cells in 4 rows, fill 2, equations checked 25
+G2 P-H           hide   4/4    0,0,0,0       4/4   as expected U as an extra row of H's tree, q1 pads, outside the fold domain
+                 view rows 130, witness unknowns 69, randomness unknowns 130, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 P-sep         hide   4/4    0,0,0,0       4/4   as expected U in its own Fp2 oracle with qU = t1 pads
+                 view rows 125, witness unknowns 69, randomness unknowns 141, W2 meaningful 29 cells in 4 rows, fill 3, equations checked 30
+G2 I-zerofill    hide   4/4    0,0,0,0       4/4   as expected P-H, W2's unused cells zero, t2 = q2
+                 view rows 130, witness unknowns 69, randomness unknowns 122, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 N-sep0        leak   0/4    6,6,6,6       4/4   as expected U oracle without pads
+                 view rows 125, witness unknowns 69, randomness unknowns 141, W2 meaningful 26 cells in 4 rows, fill 6, equations checked 30
+G2 N-noU         leak   0/4    12,12,12,12   4/4   as expected U = 0
+                 view rows 128, witness unknowns 69, randomness unknowns 116, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 N-fill        leak   0/4    8,8,8,8       4/4   as expected W2's unused cells zero, t2 = q2 + 1
+                 view rows 146, witness unknowns 69, randomness unknowns 122, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 34
+G2 N-t2          leak   0/4    7,7,7,7       4/4   as expected uniform fill (W2's last row only), t2 = q2 + 1
+                 view rows 146, witness unknowns 69, randomness unknowns 130, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 34
+G2 N-nomask      leak   0/4    10,10,10,10   4/4   as expected published values without the compact pairs
+                 view rows 130, witness unknowns 69, randomness unknowns 130, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 N-q1          leak   0/4    6,6,6,6       4/4   as expected t1 = q1 + 1
+                 view rows 136, witness unknowns 69, randomness unknowns 130, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 35
+G2 N-revealU     leak   0/4    2,2,2,2       4/4   as expected U at the fold point published
+                 view rows 132, witness unknowns 69, randomness unknowns 130, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 N-noBASEmask  leak   0/4    18,18,18,18   4/4   as expected BASE without M*, R*
+                 view rows 120, witness unknowns 69, randomness unknowns 90, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+G2 N-noU2        leak   0/4    6,6,6,6       4/4   as expected extra: W2's fold without U2
+                 view rows 128, witness unknowns 69, randomness unknowns 116, W2 meaningful 36 cells in 5 rows, fill 4, equations checked 32
+
+Mutation self-test (the equations are not vacuous): G1 P-H with the carried folded pads replaced by zero in W2 fails: ['BASE claim', 'fold 2 (W2): fold round 0: 2c + l + s = target', 'fold 2 (W2): fold round 0: replayed linear term', 'fold 2 (W2): fold round 1: 2c + l + s = target', 'fold 2 (W2): fold round 1: replayed linear term', 'fold 2 (W2): pending target = evaluate_carry', 'source generator claim holds on W2']
+
+Layout note (not a hiding result): with U riding as base cells (re, im) in H's extra row, the carried target needs weight w on a word's real cell and u*w on its imaginary cell; switch.rs carried_target_weight applied literally to that aux layout makes the carried claim hold: [False] (it fits the P-sep layout of 2k+1 Fp2 words, where it is used).
+runtime 1.0 s
