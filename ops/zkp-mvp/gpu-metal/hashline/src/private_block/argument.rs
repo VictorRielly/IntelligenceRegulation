@@ -365,6 +365,35 @@ pub(crate) struct SlotProof {
     pub terms: Vec<Fp2>,
 }
 
+/// Only the extension-round slot evaluator can read these mask scalars.
+/// They never appear in any `ProverData.data` slice or legacy PCS input.
+pub(super) struct CompactSlotMasks {
+    first_row: usize,
+    pairs: Vec<(Fp2, std::cell::Cell<bool>)>,
+}
+
+impl CompactSlotMasks {
+    pub(super) fn new(first_row: usize, masks: Vec<Fp2>) -> Self {
+        Self { first_row, pairs: masks.into_iter().map(|v| (v, std::cell::Cell::new(false))).collect() }
+    }
+
+    pub(super) fn host_bytes(&self) -> usize {
+        self.pairs.capacity() * std::mem::size_of::<(Fp2, std::cell::Cell<bool>)>()
+    }
+
+    fn consume(&self, row: usize) -> Result<Fp2, String> {
+        let (value, used) = row.checked_sub(self.first_row).filter(|r| r % 2 == 0)
+            .and_then(|r| self.pairs.get(r / 2)).ok_or("invalid compact slot mask site")?;
+        if used.replace(true) { return Err("duplicate compact slot mask site".into()); }
+        Ok(*value)
+    }
+
+    fn finish(&self) -> Result<(), String> {
+        if self.pairs.iter().any(|(_, used)| !used.get()) { return Err("missing compact slot mask site".into()); }
+        Ok(())
+    }
+}
+
 pub(crate) struct ProverData<'a> {
     /// committed data of A, H, the input endpoint, the output endpoint
     pub data: [&'a [Fp]; 4],
@@ -1843,10 +1872,10 @@ fn a26_mle_on() -> bool {
 }
 
 pub(crate) fn run_slot(side: &mut Side, acc: &mut Acc, def: SlotDef, tr: &mut Transcript) -> Result<(), String> {
-    run_slot_with(side, acc, def, tr, None)
+    run_slot_with(side, acc, def, tr, None, None)
 }
 
-fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>) -> Result<(), String> {
+fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<(), String> {
     let s = def.slot;
     let sh = def.sh.clone();
     let (n, ext, degree) = sh.slots()[s];
@@ -2220,7 +2249,17 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                             None => usize::MAX,
                         })
                         .collect();
-                    let exts: Vec<Fp2> = if crate::zk::host_fast_w2_on() {
+                    let exts: Vec<Fp2> = if let Some([a, h]) = compact {
+                        // Evaluating a constant mask row at any tail gives its
+                        // scalar: the equality weights sum to exactly one.
+                        // I/O endpoints still read their original mask rows.
+                        def.tabs.iter().zip(&tails).map(|(tab, tail)| match (tab, tail) {
+                            (Tab::Priv(p), Some(_)) if p.cm == Cm::A => a.consume(p.mask_row),
+                            (Tab::Priv(p), Some(_)) if p.cm == Cm::H => h.consume(p.mask_row),
+                            (Tab::Priv(p), Some(point)) => Ok(mask_eval_eq(&sh, p, pd.data[p.cm as usize], &eq_table_msb(point))),
+                            _ => Ok(Fp2::ZERO),
+                        }).collect::<Result<_, String>>()?
+                    } else if crate::zk::host_fast_w2_on() {
                         eval_ext_round_w2(&sh, &def.tabs, &pd, &uniq, &which)
                     } else {
                         let eqs: Vec<Vec<Fp2>> = uniq.par_iter().map(|u| eq_table_msb(u)).collect();
@@ -2239,7 +2278,8 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                     }
                     prev.push(e);
                 }
-            });
+                Ok::<(), String>(())
+            })?;
             let terms: Vec<Fp2> = def.tabs.iter().zip(cur.iter()).filter(|(t, _)| matches!(t, Tab::Priv(_))).map(|(_, v)| *v).collect();
             let g_val = mask.eval(&prev);
             let es = prev[n..].to_vec();
@@ -4104,6 +4144,19 @@ fn try_attach_cached_metal_slot(ir: &super::slot_ir::SlotIr, deg: usize, def: &m
 }
 
 pub(crate) fn argument_with(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases, checked: Option<&super::protocol::CheckedPublic<'_>>) -> Result<Acc, String> {
+    argument_with_inner(side, ctx, tr, ph, checked, None)
+}
+
+pub(super) fn argument_with_compact_masks(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
+    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: [&CompactSlotMasks; 2]) -> Result<Acc, String> {
+    if !matches!(side, Side::Prove { .. }) || !super::block_compact::revision2(ctx.lay.shape()) {
+        return Err("compact slot mask caller mismatch".into());
+    }
+    argument_with_inner(side, ctx, tr, ph, checked, Some(compact))
+}
+
+fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
+    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<Acc, String> {
     let mut acc = Acc::default();
     let mut pts = Points::default();
     let sh = ctx.lay.shape();
@@ -4204,10 +4257,11 @@ pub(crate) fn argument_with(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph:
         // `2^(main + extension rounds)` times its table count — a function of
         // the shape and the declared schedule, nothing private
         let n_tabs = def.tabs.len() as u64;
-        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache))?;
+        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache), compact)?;
         let (main, ext, _) = sh.slots()[slot];
         ph.slot_work(slot, (1u64 << (main + ext)) * n_tabs);
     }
+    if let Some([a, h]) = compact { a.finish()?; h.finish()?; }
     let hosts = std::mem::take(&mut acc.host_fs);
     acc.fs.extend(hosts);
     if acc.fs.len() != sh.n_functionals() {
@@ -4219,6 +4273,26 @@ pub(crate) fn argument_with(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compact_slot_mask_equals_legacy_constant_and_is_read_exactly_once() {
+        let sh = Shape::toy();
+        let n = 1 << row_log(&sh, Cm::A);
+        let p = Priv { cm: Cm::A, slices: vec![(2, Fp2::ONE)], log: 1, coords: vec![Coord::Rho(0)], mask_row: 2, ext_round: 0 };
+        let mask = Fp2::new(Fp::new(21), Fp::new(37));
+        let mut rows = vec![Fp::ZERO; 4*n];
+        rows[2*n..3*n].fill(mask.c0);
+        rows[3*n..].fill(mask.c1);
+        let point = [Fp2::new(Fp::new(11), Fp::new(19))];
+        let expected = mask_eval_eq(&sh, &p, &rows, &eq_table_msb(&point));
+        let opaque = CompactSlotMasks::new(2, vec![mask]);
+        assert!(opaque.consume(0).is_err());
+        assert!(opaque.consume(3).is_err());
+        assert!(opaque.finish().is_err());
+        assert_eq!(opaque.consume(2).unwrap(), expected);
+        assert!(opaque.consume(2).is_err());
+        opaque.finish().unwrap();
+    }
 
     #[test]
     fn host_fast_m4_h5_priv_table_fill_and_fold_cache_edges() {

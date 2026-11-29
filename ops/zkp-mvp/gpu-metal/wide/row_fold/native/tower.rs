@@ -61,7 +61,7 @@ impl Transition {
         tr.absorb(b"b6b-later-fold-data-and-u-root", root);
         tr.absorb_fp2(b"b6b-later-fold-batched-target", &[batch.target]);
         tr.absorb_fp2(b"b6b-later-fold-u-sum", &[mask_sum]);
-        let epsilon = bat::nonzero(tr)?;
+        let epsilon = bat::draw_field(tr, batch.allow_zero)?;
         Ok((epsilon, mask_sum.add(epsilon.mul(batch.target))))
     }
 
@@ -209,6 +209,7 @@ impl Transition {
             b"b6b-later-bat-weights",
             pending.target,
             &generators,
+            batch.allow_zero,
         )?;
         let mut weights = bat::generator_weights(
             self.source,
@@ -229,6 +230,7 @@ impl Transition {
             weights,
             target: draws.target,
             transcript: tr,
+            allow_zero: batch.allow_zero,
         })
     }
 }
@@ -315,7 +317,7 @@ fn base_start(
     tr.absorb(b"b6b-base-data-root", root);
     tr.absorb(b"b6b-base-independent-mask-root", mask_root);
     tr.absorb_fp2(b"b6b-base-targets", &[batch.target, mask_target]);
-    let lambda = bat::nonzero(&mut tr)?;
+    let lambda = bat::draw_field(&mut tr, batch.allow_zero)?;
     Ok((tr, lambda))
 }
 
@@ -457,6 +459,7 @@ pub struct Tower {
     first: Geometry,
     second: Transition,
     third: Transition,
+    allow_zero: bool,
 }
 
 /// Opaque, profile-selected commitment shapes for the wire adapter. Shape
@@ -484,7 +487,15 @@ impl Tower {
             first,
             second,
             third,
+            allow_zero: false,
         })
+    }
+
+    /// For a separately named revision whose per-attempt allowance includes
+    /// degenerate tower draws. The default keeps the /1 refusal policy.
+    pub fn allow_zero_draws(mut self) -> Self {
+        self.allow_zero = true;
+        self
     }
 
     pub fn source_geometry(&self) -> &Geometry {
@@ -674,8 +685,8 @@ impl Tower {
         coins: &mut Coins,
         encoder: &dyn super::WideRowEncoder,
     ) -> Result<TowerProof, Error> {
-        let mut trial = Transcript::clone_state(outer);
-        let bound = claims.bind(&mut trial, a.root(), h.root())?;
+        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+        let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
         let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
         absorb_terminal(&mut trial, &terminal);
         *outer = trial;
@@ -691,8 +702,8 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
     ) -> Result<(), Error> {
-        let mut trial = Transcript::clone_state(outer);
-        let bound = claims.bind(&mut trial, a_root, h_root)?;
+        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+        let bound = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
         let terminal = self.verify_inner(&bound.batch, bound.parent, a_root, h_root, proof, ntt)?;
         absorb_terminal(&mut trial, &terminal);
         *outer = trial;

@@ -8,7 +8,7 @@ pub(super) const MAGIC: &[u8; 8] = b"HLB6BB01";
 pub(super) const MAX_TOWER: usize = 1 << 20;
 
 pub(crate) fn selected(sh: &super::super::shape::Shape) -> bool {
-    sh.profile == super::super::shape::W16B6B_SHIELD_T128_H24
+    super::super::shape::is_w16b6b_profile(sh.profile)
 }
 
 pub(crate) fn opening(clear: usize, count: usize, rows: usize, depth: usize) -> Opening {

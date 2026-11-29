@@ -62,6 +62,7 @@ fn every_shape() -> Vec<Shape> {
 pub(super) fn opt_in_unregistered_shapes() -> Vec<Shape> {
     let mut v: Vec<Shape> = super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect();
     v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24));
+    v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24_V2));
     v
 }
 
@@ -212,12 +213,12 @@ fn every_registered_profile_is_covered_and_every_tagged_ones_keys_are_pairwise_d
     // accuracy run. They are then measured with the registered ones (their
     // keys enter (3) below), and the registry comparison holds over both.
     let opt_in = opt_in_unregistered_shapes();
-    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 1);
+    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 2);
     for sh in &opt_in {
         assert!(sh.range16(), "{}: an opt-in W16 profile does not build a W16 shape", sh.name);
         // D59 / W16B6B: W16B6B pairs rate-1/2 block Q=280 with rate-1/8 W16B1 endpoints;
         // W16R2 entries are at rate 1/2 with Q=280, every W16 one at 1/4 with 256.
-        let want = if sh.profile == super::shape::W16B6B_SHIELD_T128_H24 {
+        let want = if super::shape::is_w16b6b_profile(sh.profile) {
             (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, 8)
         } else if super::shape::is_w16r2_profile(sh.profile) {
             (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, super::shape::W16R2_INV_RATE)

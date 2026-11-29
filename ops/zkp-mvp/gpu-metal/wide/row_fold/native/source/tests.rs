@@ -157,6 +157,20 @@ fn native_claim_schedule_and_attached_tower_preserve_values_and_chain_state() {
     assert_eq!(pr.counter(), tr.counter() + 4);
     assert_eq!(pr.challenge_fp2(), replay.challenge_fp2());
 
+    struct Passthrough;
+    impl zkp_core::transcript::RoundMask for Passthrough {
+        fn mask_round(&mut self, sums: &[Fp2]) -> Vec<Fp2> { sums.to_vec() }
+        fn note_challenge(&mut self, _: Fp2) {}
+    }
+    let mut active = Transcript::clone_state(&tr);
+    active.set_masker(Box::new(Passthrough));
+    let checkpoint = (active.state(), active.counter(), active.fs_key());
+    assert!(matches!(tower.prove_attached(&claims, &mut active, &a, &h, &ntt, &mut coins), Err(Error::CallerState)));
+    assert!(matches!(tower.verify_attached(&claims, &mut active, a.root(), h.root(), &proof, &ntt), Err(Error::CallerState)));
+    assert_eq!((active.state(), active.counter(), active.fs_key()), checkpoint);
+    assert!(active.take_masker().0.is_some());
+    assert!(Transcript::try_clone_state(&active).is_some());
+
     let mut bad = proof.clone();
     bad.base.columns[0].data.path[0][0] ^= 1;
     let checkpoint = (tr.state(), tr.counter());
@@ -180,4 +194,22 @@ fn native_claim_schedule_and_attached_tower_preserve_values_and_chain_state() {
         claims.bind(&mut legacy, a.root(), h.root()),
         Err(Error::Geometry)
     ));
+}
+
+
+#[test]
+fn compact_preparation_preserves_packed_words_and_draw_order() {
+    let plan = SourceSchedule::new(2, 4, 3, 3).unwrap();
+    let mut old_data = (0..48).map(|i| Fp::new(1 + i)).collect::<Vec<_>>();
+    let mut old_coins = Coins(zkp_core::rng::ZkRng::new(19, b"compact-mask-parity-test"));
+    let mut compact_coins = Coins(zkp_core::rng::ZkRng::new(19, b"compact-mask-parity-test"));
+    let (new, masks) = plan.prepare_data_and_site_masks(&old_data[..16], &mut compact_coins).unwrap();
+    let old = plan.prepare_prover(&mut old_data, &mut old_coins).unwrap();
+    assert_eq!(old, new);
+    assert_eq!(old_coins.extension(), compact_coins.extension());
+    assert_eq!(masks.len(), 3);
+    for (i, m) in masks.iter().enumerate() {
+        assert_eq!(&old_data[16+8*i..20+8*i], &[m.c0; 4]);
+        assert_eq!(&old_data[20+8*i..24+8*i], &[m.c1; 4]);
+    }
 }
