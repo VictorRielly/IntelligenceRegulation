@@ -1,0 +1,1577 @@
+{
+  "source": {
+    "commit": "74a4be97fdfa41bf1005a577f79795d01967cc42",
+    "rust_sha256": "4c4bbc8c0379b70ea1c35ba7fe298bf94b3abecb0119ab5eb23326576ac17df1"
+  },
+  "guards": {
+    "prover-build": {
+      "run_id": "0e0ffceb441e",
+      "ts_end": "2026-11-29T19:32:41Z",
+      "child_wall_seconds": 69.93539309501648,
+      "peak_rss_gib": 1.94,
+      "peak_vram_mib": null
+    },
+    "guest-build": {
+      "run_id": "21e464020999",
+      "ts_end": "2026-11-29T19:33:43Z",
+      "child_wall_seconds": 61.33849000930786,
+      "peak_rss_gib": 1.77,
+      "peak_vram_mib": null
+    },
+    "prove": {
+      "run_id": "a62b83b3bb53",
+      "ts_end": "2026-11-29T19:43:27Z",
+      "child_wall_seconds": 584.2727811336517,
+      "peak_rss_gib": 7.44,
+      "peak_vram_mib": 2471
+    },
+    "verify": {
+      "run_id": "05157d863698",
+      "ts_end": "2026-11-29T19:44:42Z",
+      "child_wall_seconds": 74.59255719184875,
+      "peak_rss_gib": 1.81,
+      "peak_vram_mib": null
+    }
+  },
+  "settings": {
+    "HL_A26_KEPT": "1",
+    "HL_A26_VERIFY_ONCE": "0",
+    "HL_A28_SEAL_AHEAD": "0",
+    "HL_A28_STAGGER_MS": "300",
+    "HL_A30_B3PAR": "1",
+    "HL_CLASSIFY_HOST_FAST": "1",
+    "HL_GPU": "1",
+    "HL_GPU_REQUIRED": "0",
+    "HL_HOST_FAST": "1",
+    "HL_METAL_FUSED_RS": "1",
+    "HL_METAL_QUEUES": "thread",
+    "HL_METAL_SC_CHAIN_FAST": "1",
+    "HL_METAL_SPARSE_FOLD": "1",
+    "HL_METAL_SPIN_US": "200",
+    "HL_PB_ORACLE": "0",
+    "HL_PB_TIMING": "1",
+    "RAYON_NUM_THREADS": "8"
+  },
+  "receipt": {
+    "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1",
+    "trained_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+    "floor_bits": 97,
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+    "verdict": "not-flagged",
+    "content_length": 52,
+    "proof_bytes": 45832464,
+    "statement_bytes": 5071,
+    "total_file_bytes": 45837535,
+    "canonical_wire_limit": 46754112,
+    "tower_wire_limit": 863196,
+    "components": {
+      "framing": 6928,
+      "slots": 721728,
+      "M": 4576848,
+      "A": 1807336,
+      "H": 1100136,
+      "token_input": 56356,
+      "block_AH_tower": 22059200,
+      "boundary": 15503932
+    },
+    "segment_bytes": [
+      1122192,
+      1614864,
+      1619440,
+      1617744,
+      1612944,
+      1620240,
+      1619248,
+      1615968,
+      1619056,
+      1615712,
+      1616656,
+      1622608,
+      1615536,
+      1619376,
+      1620928,
+      1617312,
+      1619216,
+      1618848,
+      1614512,
+      1621712,
+      1618144,
+      1620800,
+      1620528,
+      1619568,
+      1620992,
+      1623232,
+      1617648,
+      2627440
+    ],
+    "segment_sha256": [
+      "73db66fd3d32070083f2b0bfd9ec961e8edf1c32b5ba2626036d5ed8618a095a",
+      "8ef76ba48d1e3566fb7d315ce504e7f7c57317e56c68d5427398fb879137f3df",
+      "788ae7bc7dd7592430f684819ff45bb0a0ba87cb6dfa4e7349d01ae7773e333b",
+      "dbd8d1f9b40197c9ad02d9824802bc0005c6fb4395055db40d9a4e231b29f4a8",
+      "4adf9c8550baca51abc56dcdb976fc1533a35fdf1234ed4792d2bca4c7f8d431",
+      "e63ce8bc9cdb828cbdc6734f4c2bbef2a748ed705cfdd8283736adae6c71b792",
+      "431ff1a62b35bf29bf27bdf278e127d8260cf4b01e05594a44ba3fb174c4ca4b",
+      "57e8c2541683150d9009132020c9ba0352f6eab22be9772e3491f61573675fee",
+      "302e98119f7033c8f7e6fa5c6c815ced9f54b226e8f4fadf3b5337da22fbcdcf",
+      "797298991985b49f3e40ad93299304186972a544e399f6c765d5bcc258dfa436",
+      "86898c51201df1659a0618702c8a32f6d7d3fa2531db823bf9e6909b6b12b8e0",
+      "fff1de227491805b39c8508ec88a502863897fe2675256844628e5a4659a0989",
+      "8f492bc1902b8e2bb44c2148d58c9801c0b40d4079d29590dad403839737d787",
+      "fc3cbe5c62c8fe238e1fc7640acb69bc051c8815f4cd1691cf84630353e2485a",
+      "c75543676f0f2e913894bf36c20f735f5d705e7f7c278b4f8365576a1f65221d",
+      "9e741d2e2a9d3c59312dd7e3c8e9d75c494ef2841028b026ad43f6d02842e479",
+      "714427b18eb44678dca49402e401933fc64655f58b41dd65c63acf6108d5745f",
+      "4d37bd0031eadfdba808fcea79c53d0177514d197d3926b38ecae42d6620164c",
+      "2952c252c89a67f950dbe7ababac005c42f5912df98d26c23e7251e4bdd4ba35",
+      "7494f6a3447ad29ab4292b4fdd422648807363aebc6a7bb5af268e989efd6704",
+      "cad7b6f4edaea10e4d671b57cbe5b21a0684784cde7a808b48c75e3ad550a48d",
+      "f05d11c0837b803c325778eb7d6bacb38fb9760e3555e764c88ff88af6855c02",
+      "3ec663e1498c3150398b1fc91ad34629571ea625e137fb79e6f439f10ca4bffe",
+      "33e2f14dc4ad4c689ec8a556f972fe23de8348f3bf1431271da31b1cd812564a",
+      "052b17ee7d62db9e90459d799c98c89d389bb8abb42aef03d90173841bcf5984",
+      "3b02d456b46fa17417b5df6db59b15f16e94012084a4ff87772770ba64d5ff57",
+      "0fe5c9df83b705634fce978b7e1b56fb0c0ac50e58be36843ca9c64f579049ec",
+      "a896f3a6c4970de15623ddfcdf59541fa434eab6ec35ef28d73e4b4db1a7dfd0"
+    ],
+    "tower_bytes": [
+      848156,
+      848988,
+      846108,
+      845148,
+      847644,
+      850076,
+      849756,
+      847964,
+      848092,
+      846620,
+      849884,
+      848668,
+      848476,
+      848476,
+      847516,
+      848924,
+      849372,
+      846556,
+      849692,
+      848796,
+      850972,
+      848156,
+      848476,
+      848220,
+      849692,
+      848668
+    ],
+    "statement_sha256": "4cee216920a429927817eb15a4fe1f7c817f8262a9e9a108ae9151aca98e57d6"
+  },
+  "proof_bytes": 45832464,
+  "floor_bits": 97,
+  "verdict": "not-flagged",
+  "prover_sha256": "7dadb9ecdb6e8f90c1ed0ae1c26398121f8b5ccefe501e4fb5beccfb3749f22e",
+  "guest_sha256": "7da900694ffeab886551e7f437123011d4071c6606e281280e642ff26fde4adc",
+  "native_prover_total": 583.222,
+  "prove": {
+    "native_seconds": 548.322,
+    "endpoint_seconds": 0.10195637399999999,
+    "endpoint_device_counters": {
+      "metal_commits": 4,
+      "metal_fused_rs": 4,
+      "metal_sparse_folds": 5,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "boundary_seconds": 0.520397167,
+    "block_core_seconds": 545.403237083,
+    "outside_stages_seconds": 2.2964093760000424,
+    "groups": {
+      "other": {
+        "seconds": 4.364855175,
+        "intervals": 286,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 23.156962999999998,
+        "seconds_including_unmarked": 4.441123095999956
+      },
+      "boundary": {
+        "seconds": 0.520397167,
+        "intervals": 54,
+        "metal_commits": 27,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 27,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.610757
+      },
+      "source_A": {
+        "seconds": 57.294108082,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 78.90176100000001
+      },
+      "M": {
+        "seconds": 0.086954876,
+        "intervals": 52,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.28904300000000005
+      },
+      "source_H": {
+        "seconds": 66.575718753,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 89.920883
+      },
+      "slots": {
+        "seconds": 4.719678607,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 313,
+        "metal_batched_rounds": 3774,
+        "metal_round_ns": 2172335130,
+        "process_cpu_seconds": 10.797376999999996
+      },
+      "tower": {
+        "seconds": 412.17853896,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 430.6394100000001
+      },
+      "tower_wire": {
+        "seconds": 0.106807209,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.10846300000000002
+      },
+      "stage_wire": {
+        "seconds": 0.0003075,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.00207
+      }
+    },
+    "stage_counters": {
+      "seconds": 546.025590624,
+      "intervals": 28,
+      "metal_commits": 31,
+      "metal_fused_rs": 4,
+      "metal_sparse_folds": 32,
+      "metal_batches": 313,
+      "metal_batched_rounds": 3774,
+      "metal_round_ns": 2172335130
+    },
+    "a12": {
+      "trained_blocks": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 286
+      },
+      "all_stages": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 286
+      }
+    },
+    "direct_slot_table_routes": {
+      "host_fallback": 286
+    },
+    "subphases": {
+      "W2_column_reads": {
+        "seconds": 0.007575,
+        "intervals": 26
+      },
+      "W2_fold_and_pack": {
+        "seconds": 1.640845,
+        "intervals": 26
+      },
+      "W3_column_reads": {
+        "seconds": 0.001364,
+        "intervals": 26
+      },
+      "W3_fold_and_pack": {
+        "seconds": 0.050559,
+        "intervals": 26
+      },
+      "alloc_A": {
+        "seconds": 0.101608833,
+        "intervals": 26
+      },
+      "alloc_BaseMask": {
+        "seconds": 0.000132625,
+        "intervals": 26
+      },
+      "alloc_H": {
+        "seconds": 0.81405204,
+        "intervals": 26
+      },
+      "alloc_W2": {
+        "seconds": 0.664219416,
+        "intervals": 26
+      },
+      "alloc_W3": {
+        "seconds": 0.002171502,
+        "intervals": 26
+      },
+      "alloc_W4": {
+        "seconds": 0.000146958,
+        "intervals": 26
+      },
+      "base": {
+        "seconds": 0.310867,
+        "intervals": 26
+      },
+      "base_column_reads": {
+        "seconds": 0.00164,
+        "intervals": 26
+      },
+      "batch_generator_ntt": {
+        "seconds": 3.888773248,
+        "intervals": 156
+      },
+      "bind_claims": {
+        "seconds": 0.001140129,
+        "intervals": 26
+      },
+      "coset_A": {
+        "seconds": 0.185449372,
+        "intervals": 26
+      },
+      "coset_BaseMask": {
+        "seconds": 0.0057687120000000005,
+        "intervals": 26
+      },
+      "coset_H": {
+        "seconds": 0.190272876,
+        "intervals": 26
+      },
+      "coset_W2": {
+        "seconds": 0.09422475,
+        "intervals": 26
+      },
+      "coset_W3": {
+        "seconds": 0.002914747,
+        "intervals": 26
+      },
+      "coset_W4": {
+        "seconds": 0.00583346,
+        "intervals": 26
+      },
+      "encode_A": {
+        "seconds": 47.691559,
+        "intervals": 26
+      },
+      "encode_BaseMask": {
+        "seconds": 0.065578,
+        "intervals": 26
+      },
+      "encode_H": {
+        "seconds": 55.451,
+        "intervals": 26
+      },
+      "encode_W2": {
+        "seconds": 43.647138,
+        "intervals": 26
+      },
+      "encode_W3": {
+        "seconds": 1.020603,
+        "intervals": 26
+      },
+      "encode_W4": {
+        "seconds": 0.06619900000000001,
+        "intervals": 26
+      },
+      "first": {
+        "seconds": 371.08968600000003,
+        "intervals": 26
+      },
+      "first_batch_round": {
+        "seconds": 304.952509299,
+        "intervals": 182
+      },
+      "first_column_reads": {
+        "seconds": 0.01418,
+        "intervals": 26
+      },
+      "first_fold": {
+        "seconds": 321.155438,
+        "intervals": 26
+      },
+      "hash_A": {
+        "seconds": 2.635150293,
+        "intervals": 26
+      },
+      "hash_BaseMask": {
+        "seconds": 0.020736915,
+        "intervals": 26
+      },
+      "hash_H": {
+        "seconds": 2.967866039,
+        "intervals": 26
+      },
+      "hash_W2": {
+        "seconds": 2.289393794,
+        "intervals": 26
+      },
+      "hash_W3": {
+        "seconds": 0.077218625,
+        "intervals": 26
+      },
+      "hash_W4": {
+        "seconds": 0.020589044,
+        "intervals": 26
+      },
+      "hash_salt_merkle_A": {
+        "seconds": 8.794239,
+        "intervals": 26
+      },
+      "hash_salt_merkle_BaseMask": {
+        "seconds": 0.234187,
+        "intervals": 26
+      },
+      "hash_salt_merkle_H": {
+        "seconds": 9.143188,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W2": {
+        "seconds": 5.487083,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W3": {
+        "seconds": 0.191561,
+        "intervals": 26
+      },
+      "hash_salt_merkle_W4": {
+        "seconds": 0.234798,
+        "intervals": 26
+      },
+      "make_claims": {
+        "seconds": 0.0033970420000000003,
+        "intervals": 26
+      },
+      "mask_encode_A": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "mask_encode_BaseMask": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "mask_encode_H": {
+        "seconds": 2.629531,
+        "intervals": 26
+      },
+      "mask_encode_W2": {
+        "seconds": 1.263975,
+        "intervals": 26
+      },
+      "mask_encode_W3": {
+        "seconds": 0.029679999999999998,
+        "intervals": 26
+      },
+      "mask_encode_W4": {
+        "seconds": 0.0,
+        "intervals": 26
+      },
+      "merkle_A": {
+        "seconds": 0.500540626,
+        "intervals": 26
+      },
+      "merkle_BaseMask": {
+        "seconds": 0.033455999,
+        "intervals": 26
+      },
+      "merkle_H": {
+        "seconds": 0.506197918,
+        "intervals": 26
+      },
+      "merkle_W2": {
+        "seconds": 0.268563001,
+        "intervals": 26
+      },
+      "merkle_W3": {
+        "seconds": 0.023073958,
+        "intervals": 26
+      },
+      "merkle_W4": {
+        "seconds": 0.03359246,
+        "intervals": 26
+      },
+      "ntt_A": {
+        "seconds": 45.540597547,
+        "intervals": 26
+      },
+      "ntt_BaseMask": {
+        "seconds": 0.06268570700000001,
+        "intervals": 26
+      },
+      "ntt_H": {
+        "seconds": 52.937147192,
+        "intervals": 26
+      },
+      "ntt_W2": {
+        "seconds": 42.149612924,
+        "intervals": 26
+      },
+      "ntt_W3": {
+        "seconds": 0.9674966110000001,
+        "intervals": 26
+      },
+      "ntt_W4": {
+        "seconds": 0.063282876,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "seconds": 0.004595375,
+        "intervals": 1
+      },
+      "pack_input_frame": {
+        "seconds": 0.003681083,
+        "intervals": 1
+      },
+      "pack_output_frame": {
+        "seconds": 0.004574125,
+        "intervals": 1
+      },
+      "pack_source_A": {
+        "seconds": 0.514639624,
+        "intervals": 26
+      },
+      "pack_source_H": {
+        "seconds": 0.969394289,
+        "intervals": 26
+      },
+      "pack_stage_frame": {
+        "seconds": 0.065575791,
+        "intervals": 26
+      },
+      "salt_A": {
+        "seconds": 5.654479873,
+        "intervals": 26
+      },
+      "salt_BaseMask": {
+        "seconds": 0.177874501,
+        "intervals": 26
+      },
+      "salt_H": {
+        "seconds": 5.664795,
+        "intervals": 26
+      },
+      "salt_W2": {
+        "seconds": 2.924666168,
+        "intervals": 26
+      },
+      "salt_W3": {
+        "seconds": 0.08827121,
+        "intervals": 26
+      },
+      "salt_W4": {
+        "seconds": 0.17816225,
+        "intervals": 26
+      },
+      "second": {
+        "seconds": 2.868875,
+        "intervals": 26
+      },
+      "switch_pack": {
+        "seconds": 0.023792336,
+        "intervals": 26
+      },
+      "third": {
+        "seconds": 0.361318,
+        "intervals": 26
+      },
+      "tree_A": {
+        "seconds": 56.773741,
+        "intervals": 26
+      },
+      "tree_BaseMask": {
+        "seconds": 0.306371,
+        "intervals": 26
+      },
+      "tree_H": {
+        "seconds": 65.600112,
+        "intervals": 26
+      },
+      "tree_W2": {
+        "seconds": 49.894253,
+        "intervals": 26
+      },
+      "tree_W3": {
+        "seconds": 1.218099,
+        "intervals": 26
+      },
+      "tree_W4": {
+        "seconds": 0.307626,
+        "intervals": 26
+      },
+      "w2_batch": {
+        "seconds": 35.898842,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "seconds": 2.807041207,
+        "intervals": 26
+      },
+      "w3_batch": {
+        "seconds": 1.579263,
+        "intervals": 26
+      },
+      "w4_batch": {
+        "seconds": 0.054649,
+        "intervals": 26
+      }
+    },
+    "slot_steps": {
+      "claimed sum: total (argument.rs)": {
+        "seconds": 0.027282,
+        "intervals": 598
+      },
+      "extension rounds (mask_eval + zk.rs)": {
+        "seconds": 0.148766,
+        "intervals": 598
+      },
+      "masked sumcheck (zk.rs, shared)": {
+        "seconds": 3.219818,
+        "intervals": 598
+      },
+      "tables: build (argument.rs)": {
+        "seconds": 0.934877,
+        "intervals": 598
+      }
+    },
+    "original_block_marks": {
+      "block/A: allocate + witness planes -> committed rows": {
+        "seconds": 0.109322501,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 57.294108082,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: exp/act indices + their two histograms": {
+        "seconds": 0.045451667,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/A: lookup values + the byte histogram": {
+        "seconds": 0.149179248,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: LogUp helper inverses (six lookup domains)": {
+        "seconds": 0.252820002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "seconds": 66.575718753,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: exp + activation helper inverses": {
+        "seconds": 0.025786672,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: mask rows + the zero-sum rows": {
+        "seconds": 0.01516375,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: release the four witness buffers (S2 drops)": {
+        "seconds": 0.377721708,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/H: the three table helpers": {
+        "seconds": 0.01212575,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/M: mask commit (zk::mask_commit, ONE call)": {
+        "seconds": 0.054568751,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: attached tower": {
+        "seconds": 412.17853896,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: encode tower": {
+        "seconds": 0.106807209,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame+sink: enqueue async segment": {
+        "seconds": 0.0003075,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/open M (zk::mask_open, ONE call)": {
+        "seconds": 0.032386125,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 1.869784297,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_(k-1) opening": {
+        "seconds": 0.237036626,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 26,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: boundary B_k commitment": {
+        "seconds": 0.264369207,
+        "intervals": 26,
+        "metal_commits": 26,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: drop block": {
+        "seconds": 4.373e-06,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: witness (CliSource)": {
+        "seconds": 1.507495207,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.243924293,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 301,
+        "metal_round_ns": 175558168
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.11247929200000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 292,
+        "metal_round_ns": 55281294
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.009787706,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.983575083,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 416,
+        "metal_round_ns": 572069002
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.385625623,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 376,
+        "metal_round_ns": 148656374
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.188814539,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 316,
+        "metal_round_ns": 70866540
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.448085709,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 391,
+        "metal_round_ns": 214452163
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.128273206,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 288,
+        "metal_round_ns": 59550378
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.093379542,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 213,
+        "metal_round_ns": 41810667
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.027058417,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.07343558,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.026818831,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.023773248,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.023429623,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.061774169000000004,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.081651293,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.055450455,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.050665124,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 1.129059835,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 455,
+        "metal_round_ns": 593683168
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.09101870499999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 238,
+        "metal_round_ns": 37654167
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.084519292,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 226,
+        "metal_round_ns": 32204040
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.346907877,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 26,
+        "metal_batched_rounds": 258,
+        "metal_round_ns": 169350752
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.050171165,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 1,
+        "metal_batched_rounds": 4,
+        "metal_round_ns": 1198417
+      }
+    }
+  },
+  "verify": {
+    "native_seconds": 42.758,
+    "endpoint_seconds": 0.07468620799999999,
+    "endpoint_device_counters": {
+      "metal_commits": 0,
+      "metal_fused_rs": 0,
+      "metal_sparse_folds": 0,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "boundary_seconds": 0.058978372,
+    "block_core_seconds": 40.601952962,
+    "outside_stages_seconds": 2.0223824580000027,
+    "groups": {
+      "other": {
+        "seconds": 2.076200165,
+        "intervals": 52,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 13.864515999999997,
+        "seconds_including_unmarked": 2.1174198019999935
+      },
+      "stage_wire": {
+        "seconds": 0.053586128,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.056844000000000006
+      },
+      "slots": {
+        "seconds": 1.235161282,
+        "intervals": 598,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 6.444513999999999
+      },
+      "M": {
+        "seconds": 0.09209475,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.093185
+      },
+      "tower_wire": {
+        "seconds": 0.088584711,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.08969200000000001
+      },
+      "tower": {
+        "seconds": 37.015106289,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 37.014633999999994
+      },
+      "boundary": {
+        "seconds": 0.058978372,
+        "intervals": 27,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0,
+        "process_cpu_seconds": 0.17815299999999998
+      }
+    },
+    "stage_counters": {
+      "seconds": 40.735617542,
+      "intervals": 28,
+      "metal_commits": 0,
+      "metal_fused_rs": 0,
+      "metal_sparse_folds": 0,
+      "metal_batches": 0,
+      "metal_batched_rounds": 0,
+      "metal_round_ns": 0
+    },
+    "a12": {},
+    "direct_slot_table_routes": {},
+    "subphases": {
+      "batch_generator_ntt": {
+        "seconds": 3.797922952,
+        "intervals": 156
+      },
+      "bind_claims": {
+        "seconds": 0.001085209,
+        "intervals": 26
+      },
+      "make_claims": {
+        "seconds": 0.003277752,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "seconds": 0.003356584,
+        "intervals": 1
+      },
+      "unpack_stage_frame": {
+        "seconds": 0.051428877,
+        "intervals": 26
+      },
+      "verify_base": {
+        "seconds": 0.106232208,
+        "intervals": 26
+      },
+      "verify_first_replay": {
+        "seconds": 0.069372375,
+        "intervals": 26
+      },
+      "verify_w2_batch": {
+        "seconds": 35.228466832,
+        "intervals": 26
+      },
+      "verify_w3_replay": {
+        "seconds": 1.550530416,
+        "intervals": 26
+      },
+      "verify_w4_replay": {
+        "seconds": 0.053146792,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "seconds": 2.737888041,
+        "intervals": 26
+      }
+    },
+    "slot_steps": {},
+    "original_block_marks": {
+      "block/compact: decode tower": {
+        "seconds": 0.088584711,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/compact: verify tower": {
+        "seconds": 37.015106289,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/frame: decode segment + path depths": {
+        "seconds": 0.053586128,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "seconds": 1.843838209,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/transcript header + the A and H roots": {
+        "seconds": 0.232361956,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/verify M (zk::mask_verify, ONE call)": {
+        "seconds": 0.09209475,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "block/verify boundary B_(k-1) opening (pcs::verify_zk)": {
+        "seconds": 0.057016997,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "seconds": 0.045720375,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "seconds": 0.04600454,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "seconds": 0.005466623,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "seconds": 0.082801625,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "seconds": 0.070210331,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "seconds": 0.022820166,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "seconds": 0.032965417,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "seconds": 0.032024499,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/08 limb zero-check": {
+        "seconds": 0.00858425,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09K matmul (private)": {
+        "seconds": 0.026758877,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "seconds": 0.070355877,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "seconds": 0.026690458,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "seconds": 0.005385167,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "seconds": 0.005162501,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "seconds": 0.062318038,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "seconds": 0.150576748,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "seconds": 0.149539917,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "seconds": 0.14995745900000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "seconds": 0.167476082,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/IO-in endpoint equality": {
+        "seconds": 0.005448793,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/IO-out endpoint equality": {
+        "seconds": 0.005315541,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/TAB table helper zero-check": {
+        "seconds": 0.055802335,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      },
+      "slot/ZS zero-sum row": {
+        "seconds": 0.007775663,
+        "intervals": 26,
+        "metal_commits": 0,
+        "metal_fused_rs": 0,
+        "metal_sparse_folds": 0,
+        "metal_batches": 0,
+        "metal_batched_rounds": 0,
+        "metal_round_ns": 0
+      }
+    }
+  }
+}

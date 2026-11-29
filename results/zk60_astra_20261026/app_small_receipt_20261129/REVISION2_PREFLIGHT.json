@@ -1,0 +1,32 @@
+{
+  "scope": "Detached revision /2 preflight on a synthetic statement and independent audit of frozen /1 frame extents. W2 selection pending.",
+  "guard": {
+    "run_id": "203285dc1b53",
+    "exit": 0,
+    "ts_end": "2026-11-29T19:20:08Z",
+    "child_wall_seconds": 307.7495141029358
+  },
+  "native_tower_tests": 27,
+  "classifier_tests": 63,
+  "approved_clause_utc": "2026-11-29T19:02:04Z",
+  "printed_native_clause": "whole-run-floor-97-bits-60-openings-column-plus-logup-derived-plus-pcs-field-and-sumcheck-plus-one-b6b-attached-tower-per-block-delta-half-bound-with-27-boundary-openings-at-the-unique-decoding-radius-d59",
+  "clause_sha256": "f925ff0b64e165ec56be842f71e618422645dbcf403b93f9148c492888d5865f",
+  "clause_bytes": 204,
+  "frozen_frames_checked": 28,
+  "frozen_census_reproduced": true,
+  "wrong_w2_rejected_by_frame_audit": true,
+  "geometry_models": [
+    {
+      "w2_depth": 20,
+      "w2_queries": 120,
+      "fixed_tower_tail_bytes": 445136,
+      "canonical_full_receipt_ceiling_bytes": 46754112
+    },
+    {
+      "w2_depth": 18,
+      "w2_queries": 138,
+      "fixed_tower_tail_bytes": 458336,
+      "canonical_full_receipt_ceiling_bytes": 47097312
+    }
+  ]
+}
