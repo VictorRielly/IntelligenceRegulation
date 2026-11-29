@@ -61,7 +61,7 @@ The wide Metal encoder recorded 78 calls across 182 chunks, covering 3,796 rows,
 
 The 27 sequential boundary openings occupied **15,488,396 proof bytes**, while their measured proving and checking work occupied only **0.259 s** and **0.058 s**. Replacing these openings could reduce receipt size substantially. The joint design's added time and memory still require a native measurement. The first fold and A/H source commitments dominate this request's prover latency. [Receipt census](REVISION2_PHASES.json) · [Joint proof test criteria](JOINT_BOUNDARY_BUILD_PLAN.md)
 
-The project targets about 50 proved tokens/s over a stream of trained requests, with witness work included and every receipt verified. This single proof supplies latency and memory baselines. The matched installed-versus-small-receipt stream test follows the second speed gate and precedes the standalone joint-proof test. [Throughput clock and decision D85](../../../docs/zkmatrix-poc/ZK60_DECISIONS.md)
+D65 sets a target of at least 110 proved tokens/s for a complete private 8B forward pass on one GPU. Its stream clock includes witness work and requires verification of every receipt. This experiment used the 3B classifier. This single proof supplies latency and memory baselines. The matched installed-versus-small-receipt stream test follows the second speed gate and precedes the standalone joint-proof test. [Throughput clock and decision D85](../../../docs/zkmatrix-poc/ZK60_DECISIONS.md)
 
 ## Reproduce the measurement
 
