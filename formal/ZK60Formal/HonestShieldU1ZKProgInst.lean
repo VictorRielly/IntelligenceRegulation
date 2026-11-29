@@ -18,6 +18,7 @@ Only standard Lean/Mathlib foundations (`propext`, `Classical.choice`, `Quot.sou
 -/
 import ZK60Formal.HonestShieldU1ZKCountInst
 import ZK60Formal.HonestShieldU1ZKProgView
+import ZK60Formal.ExecRunSplit
 
 set_option autoImplicit false
 set_option linter.constructorNameAsVariable false
@@ -138,6 +139,60 @@ theorem shdU1_honest_productionReadyL_complete
       reg.embDigest 32 reg.wDigest 34 regBlkDig
       (fun r v k => (shdDigest_honest reg regBlkDig w hwFit wholeRunBits r v k.val k.isLt).trans
         (by unfold shdBlkDigFn; exact dite_eq_left k.isLt)))
+
+/-- **COMPLETE UNCONDITIONAL CONCRETE-HOOK `ProductionReadyL` ON THE SPLIT-EVAL RUN VERIFIER
+(`shdU1_honest_productionReadyL_complete_split`)**: lifts `shdU1_honest_productionReadyL_complete`
+directly onto `ExecRunSplit.classifyProtocolUExecPSplit` (whose block cores call `blockVerifySplit`
+and whose stages run `stSlotsLoopSplit`/`stageSlotsSplit`, matching the Rust verifier's default split
+path) via `classifyProtocolUExecPSplit_eq`, with ZERO open `W_zk` or hook premises! -/
+theorem shdU1_honest_productionReadyL_complete_split
+    (tag : MTag) (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64)
+    (key : Option Dig) (hsep : KeySep tag key)
+    (policy : ShdPolicy) (reg : ShdRegTables) (regBlkDig : Fin 26 → Dig)
+    (w : ClsHdrW) (hwFit : 64 + (w.shape.length + w.params.length + w.chunk.length + 84) ≤ Lq)
+    (wholeRunBits : ℕ) (hfloor : policy.minWholeRunBits ≤ wholeRunBits)
+    (Rp : ClassifyRunPublicP shieldS0) (hReg : ShieldU1RunReg Rp)
+    (refused : ClsStmt (ShdHdr Lq))
+    (hweights : ∀ b ∈ Rp.blks, b.pub.Valid) (hinPub : Rp.inp.Valid) (houtPub : Rp.out.Valid) :
+    ProductionReadyL (classifyModelP Rp) (classifyArithP Rp)
+      (classifyProtocolUExecPSplit Rp Lq 26 (shdPreA policy reg) (shdPreB regBlkDig)
+        (clsStart shdU1_runDomain key shdHdrW)
+        (fun _ => shdP_incV tag Rp reg.embDigest (embFoldL Rp.inp) 32)
+        (fun _ => rcIncGeom (shdP_incV tag Rp reg.embDigest (embFoldL Rp.inp) 32) 28)
+        (d12aBlockProfSplit (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp)
+          (shdU1_sgeom (ShdHdr Lq) (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp))
+          (vdChk (shdCheck0 regBlkDig)) shdU1_segPaths shdDigest (fun _ => 38) (fun _ => 14)
+          (fun _ _ cl _ => shdP_bndCheckPure cl) (shdU1_bndOpen tag 38))
+        (fun _ v => shdU1_outcV tag Rp reg.wDigest 34 v)
+        (fun _ => rcOutcGeom (shdU1_outcV tag Rp reg.wDigest 34 0) 28)
+        (shdU1_honestRunP_zk tag Rp hReg.1 hweights hinPub houtPub
+          (shdHonestHdr reg regBlkDig w hwFit wholeRunBits) refused 34 32
+          (checkField shdU1_blkOpenGeom) reg.embDigest 32 reg.wDigest 34
+          (shdCheck0 regBlkDig) shdDigest
+          shdU1EpBase shdU1IncRndOf shdU1BlkRndOf shdU1OutcRndOf)
+        (shdP_cin (ShdHdr Lq) tag) (le64_of_le20 hL20) (shdP_hr tag hL20)
+        (shdP_honestIn (Hdr := ShdHdr Lq) tag shdU1EpBase).base 768)
+      (classifyLeakP Rp) εcTarget εsTarget εsTarget εzkTarget := by
+  rw [classifyProtocolUExecPSplit_eq Rp Lq 26 (shdPreA policy reg) (shdPreB regBlkDig)
+    (clsStart shdU1_runDomain key shdHdrW)
+    (fun _ => shdP_incV tag Rp reg.embDigest (embFoldL Rp.inp) 32)
+    (fun _ => rcIncGeom (shdP_incV tag Rp reg.embDigest (embFoldL Rp.inp) 32) 28)
+    (d12aBlockProf (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp)
+      (shdU1_sgeom (ShdHdr Lq) (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp))
+      (vdChk (shdCheck0 regBlkDig)) shdU1_segPaths shdDigest (fun _ => 38) (fun _ => 14)
+      (fun _ _ cl _ => shdP_bndCheckPure cl) (shdU1_bndOpen tag 38))
+    (d12aBlockProfSplit (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp)
+      (shdU1_sgeom (ShdHdr Lq) (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp))
+      (vdChk (shdCheck0 regBlkDig)) shdU1_segPaths shdDigest (fun _ => 38) (fun _ => 14)
+      (fun _ _ cl _ => shdP_bndCheckPure cl) (shdU1_bndOpen tag 38))
+    (fun _ v => shdU1_outcV tag Rp reg.wDigest 34 v)
+    (fun _ => rcOutcGeom (shdU1_outcV tag Rp reg.wDigest 34 0) 28)
+    (d12aBlockProfSplit_segAgree (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp)
+      (shdU1_sgeom (ShdHdr Lq) (shdU1_Pk0 tag 34 32 (checkField shdU1_blkOpenGeom) Rp))
+      (vdChk (shdCheck0 regBlkDig)) shdU1_segPaths shdDigest (fun _ => 38) (fun _ => 14)
+      (fun _ _ cl _ => shdP_bndCheckPure cl) (shdU1_bndOpen tag 38))]
+  exact shdU1_honest_productionReadyL_complete tag Lq hL20 hL64 key hsep policy reg regBlkDig w
+    hwFit wholeRunBits hfloor Rp hReg refused hweights hinPub houtPub
 
 end MasterWitnessAndProductionReadyLU1
 
