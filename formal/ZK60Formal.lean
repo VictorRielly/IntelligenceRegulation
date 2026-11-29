@@ -678,3 +678,4 @@ import ZK60Formal.RunStgShieldU1Bridges
 import ZK60Formal.RunStgShieldU1Run
 import ZK60Formal.RunShieldU1OpenShell
 import ZK60Formal.ExecRunSplit
+import ZK60Formal.ExecWeightFoldPubs

@@ -59,10 +59,11 @@ Mac. A request counts as 128 tokens, padding included.
   default paths of the code, the embedding fold and the weight folds
   in exact integers, have Lean theorems of the same day that they give the model's field words, with
   the machine's wrapping arithmetic modelled and shown not to wrap, and for the weight folds the
-  code's caller is proved to return the model's table for weights in the natural index order; the
-  model's run-level verifier is not switched to the sparse opening sum or to the integer folds,
-  and placing the model's own weights into that order is in work [Nov 28, 20:50, 21:13, 21:28,
-  23:08, 23:16 and 23:28 UTC; Nov 29, 00:37 UTC];
+  code's caller is proved to return the model's table for weights in the natural index order,
+  and the installed profile's own weight tables are proved to be what that caller returns (with
+  the gate's multipliers and the identity of the model's data with the exported model left as
+  limits); the sparse opening sum is not carried to the run level [Nov 28, 20:50, 21:13, 21:28,
+  23:08, 23:16 and 23:28 UTC; Nov 29, 00:37 and 00:48 UTC];
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
@@ -916,6 +917,29 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 00:48 UTC, Lean: the code's weight fold is connected to the model's own public tables
+    for all seven weight matrices of the installed profile [compiled, built with the whole tree,
+    read by a second agent; a model of the code].** `ExecWeightFoldPubs.lean` proves, for each of
+    the seven matmul slots, that the model of the code's fold (with its public multipliers, either
+    setting of the integer-fold switch, and also on the machine's wrapping arithmetic) returns
+    exactly table 0 of that slot in the verifier model, first under the stated interface "the
+    record's weight is entry times multiplier of these stored arrays", and then for the installed
+    profile's actual record with one hypothesis only, that the block's public data is valid. The
+    arrays are defined in the file from the model's public data. This was the second of the two
+    steps left at the run level; with the file of 23:28 UTC the chain for the weight folds now runs
+    from the machine's loop to the tables the model's verifier reads. What the reading found (six
+    verdicts, two with a limit, no error): the seven statements agree with the model's table calls
+    and with the Rust call sites on matrix, sizes, axis and draw offset; the arrays' shape, zero
+    padding and row order agree with the loader of the prover the project builds; the head placement
+    is the identity at this profile's 32 heads. Limits: for the gate matrix the code folds with
+    multipliers that it derives by a per-channel shift, and nothing ties the model's gate
+    multipliers to those values; that the model's public data holds the exported model's numbers is
+    a modelling premise, not proved; and the path by which the verifier reaches this fold is not
+    modelled. One citation in an older Lean file names the wrong lines of the Rust for the
+    multiplier bound (the check is at `accuracy_fold.rs` 1058); it is a comment, to be corrected.
+    Gate: my compile (4 s, 3.9 GiB, no warning, 74 theorems on the standard axioms), the whole tree
+    (4069 jobs), 108 new names, none declared twice. Record:
+    `results/zk60_claude_review_20261116/FOLD_PUBS_READ_20261129.md`.
     **Nov 29, 00:37 UTC, Lean: the split evaluation is carried up to a whole classifier run of the
     installed profile [compiled, built with the whole tree, read by a second agent; a model of the
     code].** `ExecRunSplit.lean` defines the split-form versions of the block profile, the two
