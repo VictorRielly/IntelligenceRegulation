@@ -186,6 +186,13 @@ Limits, from the two readings:
   text; there is no separate reading report. What is left is the placement of the model's own weights `B.Wq` to
   `B.Wd` (the head-slot index conventions of the export check's `natF`) into that natural order, a statement at the
   run level.
+  Done on 2026-11-29: `formal/ZK60Formal/ExecWeightFoldPubs.lean` proves for each of the seven slots that
+  `wtFoldWithMode` returns table 0 of `pubsR13`, under the interface "the record's weight is `wtWRows` / `wtWCols` of
+  stored arrays", and discharges that interface for the installed profile's record `shdP_w16Pub` with arrays defined
+  from the block's public data, leaving `Pb.Valid` as the only hypothesis. Reading: `FOLD_PUBS_READ_20261129.md`
+  (six verdicts, two with a limit, no error). Limits: the gate's multipliers in the code are derived by a
+  per-channel shift (`accuracy_groups.rs` 48-61) and nothing ties `Pb.mg` to them; that `Pb` holds the export's
+  numbers is supported by reading the loader, not proved; the verifier's route to the fold is not modelled.
 - A finding about the code: the comment at `accuracy_fold.rs` 1147-1148 says the verifier side never reads speed
   switches, but its call at 1150 reaches `mle.rs` 160 and 185, which read these two. By the theorems above they
   change no word; the sentence itself is inaccurate.
