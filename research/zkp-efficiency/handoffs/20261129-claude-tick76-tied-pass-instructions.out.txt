@@ -1,0 +1,30 @@
+bytes through sha2 inside load_export: 10921563728
+plus the tables row (H3): 805306368 -> total 11726870096
+
+today (software):   21.4 s at 0.51 GB/s, 22.5 s at 0.485 GB/s
+instructions:       4.61 to 4.94 s (2.37 to 2.21 GB/s)  [2.31 GB/s: 4.73 s]
+tables row (H3):    0.34 to 0.36 s on instructions vs 1.66 s measured
+hash saving:        16.5 to 17.9 s a standalone check
+
+  per row bf16 -> f64 convert                           3072
+  per row embedding rotation (adds+signs+divs)         36864
+  per row f32 round (two converts)                      6144
+  per row embedding quantize (div, add, floor)          9216
+  per row head: x * norm                                3072
+  per row head rotation (adds+signs+divs)              36864
+  per row head: max |x| scan                            3072
+  per row head quantize (div, add, floor)               9216
+per row total FP ops: 107520 (adds/subs 61440, divisions 12288)
+131,072 rows: 14.09 G FP ops, 1.61 G divisions, 8.05 G add/sub  (402.65 M elements, 35.0 ops each)
+compute band from the count, ASSUMED rates: 2.8 to 7.8 s (alloc 0.3 to 1.6 s inside)
+
+hash at 0.51 GB/s: 21.4 s; tied remainder 25.4 to 30.3 s => everything else in the pass 4.0 to 8.9 s
+   (compute, the checkpoint and file reads, allocation; the bottom-up route 4.0 to 4.6 s, the two-log route 7.3 to 8.9 s)
+tied pass on the instructions, one thread: 8.6 to 13.8 s (today 25.4 to 30.3 s)
+load_export row 37.88 s -> 20.0 to 21.4 s; saving 16.5 to 17.9 s
+standalone command at one thread 73.8 s -> 55.9 to 57.3 s (22 to 24% less)
+default-pool row 31.03 s -> 13.1 to 14.6 s
+with the tables row: + 1.30 to 1.32 s more saved
+
+Sha256::new() sites in the tied pass: 7 {'derive.rs:198 checkpoint': 1, 'derive.rs:308 tensor, embedding, head': 3, 'derive.rs:327 multiplier': 1, 'tied_tables.rs:48 range_hash': 1, 'load.rs:135 read_exact_streamed': 1}
+updates a row in derive.rs: tensor 6144 B, embedding 6144 B, head 3072 B (one small update each)
