@@ -915,6 +915,22 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 00:18 UTC, applications item A43, checked [read as text from a public library's source
+    at a pinned revision; nothing run]: an older content-credentials reader reports a malformed
+    custom record in its result instead of failing silently, with one case that may reject the whole
+    file.** The question came from the earlier items on what a reader does with a custom record that
+    does not parse (the kind of record a proof of ours would travel in). At the revision the older
+    JavaScript toolkit pins, the Rust reader logs a failure with the code `assertion.cbor.invalid`
+    or `assertion.json.invalid`, puts it in both result fields of the store it hands on, adds a
+    second failure when the manifest cannot be converted, and still returns a store; so an
+    integrator can see the problem, provided it reads the status list and not only the manifests.
+    The exception the tick found: a record whose label ends in `.metadata`, on a newer claim
+    version, goes through a metadata check that may fail the whole load (the decoding step inside it
+    was not read; it is the next queued item). What I checked: my own downloads of the ten source
+    files (same sizes and hash prefixes as the handoff), the handoff's 101 line-and-text checks
+    re-run on them, and two passages by eye. For a product this repeats the earlier advice: our
+    writer should parse back each custom record before signing and avoid labels ending in
+    `.metadata`. Handoff: `research/applications/handoffs/20261129-apps-box-invalid-result-list.md`.
     **Nov 29, 00:16 UTC, Lean: Antigravity's run-level item for the installed profile is merged at
     the level "builds, read in part" [my own build of the whole tree; four readings by agents that
     did not write the files; a model of the code]: 13 files, 18,061 lines, a run-level statement for

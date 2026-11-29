@@ -1,0 +1,102 @@
+PASS sdk__src__validation_status.rs 29 pub use crate::validation_results::validation_codes::*;
+PASS sdk__src__validation_status.rs 40 #[derive(Clone, Debug, Deserialize, Serialize, Eq)]
+PASS sdk__src__validation_status.rs 43 code: String,
+PASS sdk__src__validation_status.rs 55 #[serde(skip)]
+PASS sdk__src__validation_status.rs 57 kind: LogKind,
+PASS sdk__src__validation_status.rs 161 Error::AssertionDecoding(_code) => ASSERTION_REQUIRED_MISSING
+PASS sdk__src__validation_status.rs 170 pub(crate) fn from_error(error: &Error) -> Self {
+PASS sdk__src__validation_status.rs 174 Self::new_failure(code.to_string()).set_explanation(error.to_string())
+PASS sdk__src__validation_status.rs 178 pub(crate) fn from_log_item(item: &LogItem) -> Option<Self> {
+PASS sdk__src__validation_status.rs 181 let mut vi = Self::new(status.to_string())
+PASS sdk__src__validation_status.rs 182 .set_url(item.label.to_string())
+PASS sdk__src__validation_status.rs 183 .set_kind(item.kind.clone())
+PASS sdk__src__validation_status.rs 184 .set_explanation(item.description.to_string());
+PASS sdk__src__validation_results.rs 640 ASSERTION_JSON_INVALID: &str = "assertion.json.invalid"
+PASS sdk__src__validation_results.rs 645 ASSERTION_CBOR_INVALID: &str = "assertion.cbor.invalid"
+PASS sdk__src__validation_results.rs 635 ASSERTION_REQUIRED_MISSING: &str = "assertion.required.missing"
+PASS sdk__src__validation_results.rs 103 pub(crate) fn from_store(store: &Store, validation_log: &StatusTracker
+PASS sdk__src__validation_results.rs 106 let mut statuses: Vec<ValidationStatus> = validation_log
+PASS sdk__src__validation_results.rs 109 .filter_map(ValidationStatus::from_log_item)
+PASS sdk__src__validation_results.rs 113 if let Some(claim) = store.provenance_claim() {
+PASS sdk__src__validation_results.rs 118 uri.is_some_and(|uri| manifest_label_from_uri(uri) == active_manifest)
+PASS sdk__src__validation_results.rs 158 if statuses.iter().any(|s| !is_active_manifest(s.url())) {
+PASS sdk__src__validation_results.rs 171 statuses.retain(|s| {
+PASS sdk__src__validation_results.rs 172 is_active_manifest(s.url()) || !ingredient_statuses.iter().any(|i| i =
+PASS sdk__src__validation_results.rs 175 for status in statuses {
+PASS sdk__src__validation_results.rs 176 results.add_status(status);
+PASS sdk__src__validation_results.rs 187 return ValidationState::Invalid;
+PASS sdk__src__validation_results.rs 209 pub(crate) fn validation_errors(&self) -> Option<Vec<ValidationStatus>
+PASS sdk__src__validation_results.rs 212 status_vec.extend(active_manifest.failure().to_vec());
+PASS sdk__src__validation_results.rs 245 pub fn add_status(&mut self, status: ValidationStatus) -> &mut Self {
+PASS sdk__src__validation_results.rs 247 None => {
+PASS sdk__src__validation_results.rs 251 scm.add_status(status);
+PASS sdk__src__validation_results.rs 56 LogKind::Failure => self.failure.push(status),
+PASS sdk__src__manifest_store.rs 38 #[derive(Debug, Serialize, Deserialize)]
+PASS sdk__src__manifest_store.rs 44 active_manifest: Option<String>,
+PASS sdk__src__manifest_store.rs 47 manifests: HashMap<String, Manifest>,
+PASS sdk__src__manifest_store.rs 50 validation_status: Option<Vec<ValidationStatus>>,
+PASS sdk__src__manifest_store.rs 54 validation_results: Option<ValidationResults>,
+PASS sdk__src__manifest_store.rs 203 let mut validation_results = ValidationResults::from_store(&store, val
+PASS sdk__src__manifest_store.rs 206 manifest_store.active_manifest = store.provenance_label();
+PASS sdk__src__manifest_store.rs 213 Manifest::from_store_async(store, manifest_label, options).await;
+PASS sdk__src__manifest_store.rs 224 validation_results.add_status(ValidationStatus::from_error(&e));
+PASS sdk__src__manifest_store.rs 229 manifest_store.validation_status = validation_results.validation_error
+PASS sdk__src__manifest_store.rs 230 manifest_store.validation_results = Some(validation_results);
+PASS sdk__src__manifest_store.rs 166 let mut validation_results = ValidationResults::from_store(&store, val
+PASS sdk__src__manifest_store.rs 187 validation_results.add_status(ValidationStatus::from_error(&e));
+PASS sdk__src__manifest_store.rs 259 let mut validation_log = StatusTracker::default();
+PASS sdk__src__manifest_store.rs 272 Ok(Self::from_store_async(store, &validation_log).await)
+PASS sdk__src__manifest_store.rs 275 Err(e) => Err(e),
+PASS sdk__src__manifest_store.rs 454 let store = Store::from_jumbf(manifest_bytes, &mut validation_log)?;
+PASS sdk__src__manifest_store.rs 456 Store::verify_store_async(
+PASS sdk__src__manifest_store.rs 463 Ok(Self::from_store_async(store, &validation_log).await)
+PASS sdk__src__store.rs 763 let (raw_label, instance) = Claim::assertion_label_from_link(label);
+PASS sdk__src__store.rs 805 .validation_status(ASSERTION_JSON_INVALID)
+PASS sdk__src__store.rs 811 )?;
+PASS sdk__src__store.rs 857 .validation_status(ASSERTION_CBOR_INVALID)
+PASS sdk__src__store.rs 863 )?;
+PASS sdk__src__store.rs 814 let hash = Claim::calc_assertion_box_hash(label, &assertion, salt.clon
+PASS sdk__src__store.rs 1369 let label = assertion_desc_box.label();
+PASS sdk__src__store.rs 1377 Ok(assertion) => {
+PASS sdk__src__store.rs 1378 claim.put_assertion_store(assertion);
+PASS sdk__src__store.rs 1391 return Err(e);
+PASS sdk__src__store.rs 1928 pub fn verify_store(
+PASS sdk__src__store.rs 1945 let svi = store.get_store_validation_info(claim, asset_data, validatio
+PASS sdk__src__store.rs 1953 Claim::verify_claim_async(claim, asset_data, &svi, true, &store.ctp, v
+PASS sdk__src__store.rs 1956 Store::ingredient_checks_async(store, claim, &svi, asset_data, validat
+PASS sdk__src__store.rs 4355 let store = Store::get_store_from_memory(asset_type, data, validation_
+PASS sdk__src__store.rs 4360 Store::verify_store_async(
+PASS sdk__src__store.rs 4365 .await?;
+PASS sdk__src__store.rs 4368 Ok(store)
+PASS sdk__src__store.rs 1505 .push_ingredient_uri(jumbf::labels::to_assertion_uri(claim.label(), &i
+PASS sdk__src__status_tracker__mod.rs 84 pub fn add_error<E>(&mut self, mut log_item: LogItem, err: E) -> Resul
+PASS sdk__src__status_tracker__mod.rs 85 if let Some(ingredient_uri) = self.ingredient_uris.last() {
+PASS sdk__src__status_tracker__mod.rs 94 self.logged_items.push(log_item);
+PASS sdk__src__status_tracker__mod.rs 98 ErrorBehavior::ContinueWhenPossible => Ok(err),
+PASS sdk__src__status_tracker__mod.rs 192 Self::ContinueWhenPossible
+PASS sdk__src__status_tracker__log_item.rs 236 self.kind = LogKind::Failure;
+PASS sdk__src__status_tracker__log_item.rs 238 tracker.add_error(self, err)
+PASS sdk__src__jumbf__labels.rs 28 pub const MANIFEST_STORE: &str = "c2pa";
+PASS sdk__src__jumbf__labels.rs 152 pub(crate) fn manifest_label_from_uri(uri: &str) -> Option<String> {
+PASS sdk__src__jumbf__labels.rs 155 if parts.len() > 2 && parts[1] == MANIFEST_STORE {
+PASS sdk__src__jumbf__labels.rs 108 let uri_parts: Vec<&str> = uri.split('=').collect();
+PASS sdk__src__claim.rs 1239 let d = assertion.decode_data();
+PASS sdk__src__claim.rs 1250 json_data.super_box().write_box_payload(&mut hash_bytes)?;
+PASS sdk__src__claim.rs 1267 cbor_data.super_box().write_box_payload(&mut hash_bytes)?;
+PASS sdk__src__claim.rs 1817 pub(crate) async fn verify_claim_async(
+PASS sdk__src__claim.rs 1876 let result = Claim::verify_internal(claim, asset_data, svi, verified, 
+PASS sdk__src__claim.rs 3228 if !vec_compare(ca.hash(), &assertion.hash()) {
+PASS sdk__src__claim.rs 3248 .validation_status(validation_status::ASSERTION_HASHEDURI_MATCH)
+PASS sdk__src__claim.rs 3298 if claim.version() >= 2 {
+PASS sdk__src__claim.rs 3300 Claim::verify_metadata(claim, validation_log)?;
+PASS sdk__src__claim.rs 3309 let metadata_assertion = Metadata::from_assertion(metadata_assertion.a
+PASS sdk__src__claim.rs 3332 .filter(|x| METADATA_LABEL_REGEX.is_match(&x.label_raw()))
+PASS sdk__src__assertions__labels.rs 222 Must have a label that ends in '.metadata'
+PASS sdk__src__assertions__labels.rs 227 \.metadata$
+PASS packages__toolkit__src__lib.rs 82 #[derive(Serialize)]
+PASS packages__toolkit__src__lib.rs 84 manifest_store: c2pa::ManifestStore,
+PASS packages__toolkit__src__lib.rs 156 let report = AssetReport {
+PASS packages__toolkit__src__lib.rs 157 manifest_store,
+PASS packages__toolkit__src__lib.rs 163 .serialize(&serializer)
+PASS packages__toolkit__src__lib.rs 66 js_err.set_name(&format!("{:?}", err));
+101 pass, 0 fail
