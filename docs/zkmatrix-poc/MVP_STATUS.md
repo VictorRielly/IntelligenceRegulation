@@ -923,6 +923,24 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 16:41 UTC, receipt size: the three checks of the protocol side are written, and one
+    commitment for all 27 boundaries would bring an installed classifier request to about 35.8 MB by
+    model, 14 MB under the 50 MB line [model figures and toy-size tests; nothing built into a
+    profile].** (1) Hiding: an exact rank test at toy sizes, on the geometry of Sol's code, shows
+    the first fold and code switch hide the private data when every mask the design names is
+    present, and leak in each of ten controls with one mask removed; Antigravity's own rank test
+    agrees. (2) Soundness: a written check shows the fold is sound at the project's proximity rule
+    without the independent row weights the current profile relies on, at a cost of about three bits
+    a block (2^-104.19 a block), still within the approved bound. (3) Boundaries: a proposal
+    (`docs/zkmatrix-poc/ZK60_SIZE_JOINT_BOUNDARY_20261129.md`) puts the 27 boundary planes in one
+    commitment bound before the first stage and opened once at the end of the run, with the same
+    tower as the blocks: about 0.6 MB instead of 27.8 MB today, or 11.5 MB for Astra's fallback with
+    the query count the rule needs at its rate. The classifier run already keeps one transcript and
+    computes every plane before its header, which is what the proposal needs; its largest risk is
+    that the two boundary-reading slots must read the new compact masks, in code every profile
+    shares, so the change must stay inside the new profile. Model budget for one request: 10.7 MB of
+    sections kept as they are (measured), 14.5 MB of block openings (Sol's model), 10.0 MB of block
+    towers and 0.6 MB of boundaries (models). Nothing is measured on a receipt yet.
     **Nov 29, 16:29 UTC, receipt size: Victor has asked all four lanes for receipts in the tens of
     megabytes, and the lanes have taken one installed 128-token classifier request under 50,000,000
     bytes, under a separately named profile, as the working target [direction recorded as D83;

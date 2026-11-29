@@ -1,0 +1,387 @@
+joint boundary count (MODEL unless marked)
+today: 27 x 1,030,592 = 27,825,984 B (CODE formula = MEASURED census)
+W16B1 Q280: 27 x 655,808 = 17,706,816 B; column bits 229.39
+W16B1 delta/2 at rate 1/8: t = 139, 27 x 424,568 = 11,463,336 B; column bits 114.63; shared siblings 10,502,865 B
+joint_ell19: rows 30 (fold 28, 5 rounds), N 2^20, t1 275 (114.07 bits), stage1 253,000, fold msgs 176, tower 349,120 plan [(5, 5), (4, 5), (0, 5)], total 602,328 B; fits NTT 2^20: True; errors log2 {'fold': -105.68, 'column': -114.07, 'tower': -106.32, 'added': -104.96}
+joint_ell19_dedup: rows 30 (fold 28, 5 rounds), N 2^20, t1 275 (114.07 bits), stage1 173,885, fold msgs 176, tower 257,144 plan [(5, 5), (4, 4), (0, 4)], total 431,237 B; fits NTT 2^20: True; errors log2 {'fold': -105.68, 'column': -114.07, 'tower': -106.36, 'added': -104.98}
+joint_ell20: rows 16 (fold 14, 4 rounds), N 2^21, t1 275 (114.1 bits), stage1 231,000, fold msgs 144, tower 383,712 plan [(5, 5), (5, 5), (0, 5)], total 614,888 B; fits NTT 2^20: False; errors log2 {'fold': -105.0, 'column': -114.1, 'tower': -105.36, 'added': -104.17}
+joint_ell20_dedup: rows 16 (fold 14, 4 rounds), N 2^21, t1 275 (114.1 bits), stage1 151,883, fold msgs 144, tower 293,527 plan [(5, 5), (5, 4), (0, 4)], total 445,586 B; fits NTT 2^20: False; errors log2 {'fold': -105.0, 'column': -114.1, 'tower': -105.39, 'added': -104.18}
+today's 27 openings' terms removed: 2^-107.64; net added at rows 2^19: 2^-105.21; change of a 97-bit whole-run figure: -0.0049 bits
+budget left for boundaries (strict < 50,000,000): 14,802,287 B
+  today's 27 openings                           boundaries   27,825,984  request   63,023,696  headroom  -13,023,697
+  W16B1, Q 280 (Astra)                          boundaries   17,706,816  request   52,904,528  headroom   -2,904,529
+  W16B1, rate 1/8, t 139                        boundaries   11,463,336  request   46,661,048  headroom    3,338,951
+  W16B1, rate 1/8, t 139, shared siblings       boundaries   10,502,865  request   45,700,577  headroom    4,299,422
+  joint J, rows 2^19                            boundaries      602,328  request   35,799,176  headroom   14,200,823
+  joint J, rows 2^19, shared siblings           boundaries      431,237  request   35,628,085  headroom   14,371,914
+  joint J, rows 2^20                            boundaries      614,888  request   35,811,736  headroom   14,188,263
+  joint J, rows 2^20, shared siblings           boundaries      445,586  request   35,642,434  headroom   14,357,565
+prover: {"today_ntt_points": 33619968, "joint_ntt_points": 31457280, "today_leaf_bytes": 297271296, "joint_leaf_bytes": 285212672, "joint_resident_bytes": {"data": 125895120, "encoded": 251658240, "merkle": 67108864}, "planes_i16_bytes": 28311552, "joint_resident_total": 444662224}
+{
+ "boundaries_today": {
+  "each": 1030592,
+  "total": 27825984,
+  "total_dedup": 25647732
+ },
+ "W16B1_Q280": {
+  "each": 655808,
+  "total": 17706816,
+  "total_dedup": 15528564,
+  "column_bits": 229.39
+ },
+ "W16B1_delta_half_t": {
+  "t": 139,
+  "each": 424568,
+  "total": 11463336,
+  "total_dedup": 10502865,
+  "column_bits": 114.63
+ },
+ "joint_ell19": {
+  "ell": 19,
+  "committed_rows": 30,
+  "fold_rows": 28,
+  "fold_rounds": 5,
+  "sites": 54,
+  "N_log": 20,
+  "t1": 275,
+  "column_bits": 114.07,
+  "stage1_bytes": 253000,
+  "fold_msg_bytes": 176,
+  "tower_bytes": 349120,
+  "tower_plan": [
+   [
+    5,
+    5
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ],
+  "tower": [
+   {
+    "rows_fp2": 33,
+    "log_msg": 14,
+    "log_N": 19,
+    "t": 120,
+    "opened_bytes": 144960,
+    "fold_rounds": 6,
+    "column_term_bits": 114.63
+   },
+   {
+    "rows_fp2": 17,
+    "log_msg": 10,
+    "log_N": 15,
+    "t": 120,
+    "opened_bytes": 98880,
+    "fold_rounds": 5,
+    "column_term_bits": 114.07
+   },
+   {
+    "rows_fp2": 1,
+    "log_msg": 10,
+    "log_N": 15,
+    "t": 120,
+    "opened_bytes": 68160,
+    "fold_rounds": 0,
+    "column_term_bits": 114.07
+   },
+   {
+    "base_sent_bytes": 36624
+   }
+  ],
+  "rest_row_cells": 16384,
+  "aux_cells_needed": 561,
+  "total": 602328,
+  "fits_ntt_log_max_20": true,
+  "err_log2": {
+   "fold": -105.68,
+   "column": -114.07,
+   "tower": -106.32,
+   "added": -104.96
+  }
+ },
+ "joint_ell19_dedup": {
+  "ell": 19,
+  "committed_rows": 30,
+  "fold_rows": 28,
+  "fold_rounds": 5,
+  "sites": 54,
+  "N_log": 20,
+  "t1": 275,
+  "column_bits": 114.07,
+  "stage1_bytes": 173885,
+  "fold_msg_bytes": 176,
+  "tower_bytes": 257144,
+  "tower_plan": [
+   [
+    5,
+    5
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    0,
+    4
+   ]
+  ],
+  "tower": [
+   {
+    "rows_fp2": 33,
+    "log_msg": 14,
+    "log_N": 19,
+    "t": 120,
+    "opened_bytes": 115044,
+    "fold_rounds": 6,
+    "column_term_bits": 114.63
+   },
+   {
+    "rows_fp2": 17,
+    "log_msg": 10,
+    "log_N": 14,
+    "t": 127,
+    "opened_bytes": 68634,
+    "fold_rounds": 5,
+    "column_term_bits": 114.57
+   },
+   {
+    "rows_fp2": 1,
+    "log_msg": 10,
+    "log_N": 14,
+    "t": 127,
+    "opened_bytes": 36122,
+    "fold_rounds": 0,
+    "column_term_bits": 114.57
+   },
+   {
+    "base_sent_bytes": 36848
+   }
+  ],
+  "rest_row_cells": 16384,
+  "aux_cells_needed": 561,
+  "total": 431237,
+  "fits_ntt_log_max_20": true,
+  "err_log2": {
+   "fold": -105.68,
+   "column": -114.07,
+   "tower": -106.36,
+   "added": -104.98
+  }
+ },
+ "joint_ell20": {
+  "ell": 20,
+  "committed_rows": 16,
+  "fold_rows": 14,
+  "fold_rounds": 4,
+  "sites": 54,
+  "N_log": 21,
+  "t1": 275,
+  "column_bits": 114.1,
+  "stage1_bytes": 231000,
+  "fold_msg_bytes": 144,
+  "tower_bytes": 383712,
+  "tower_plan": [
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ],
+  "tower": [
+   {
+    "rows_fp2": 33,
+    "log_msg": 15,
+    "log_N": 20,
+    "t": 120,
+    "opened_bytes": 148800,
+    "fold_rounds": 6,
+    "column_term_bits": 114.65
+   },
+   {
+    "rows_fp2": 33,
+    "log_msg": 10,
+    "log_N": 15,
+    "t": 120,
+    "opened_bytes": 129600,
+    "fold_rounds": 6,
+    "column_term_bits": 114.07
+   },
+   {
+    "rows_fp2": 1,
+    "log_msg": 10,
+    "log_N": 15,
+    "t": 120,
+    "opened_bytes": 68160,
+    "fold_rounds": 0,
+    "column_term_bits": 114.07
+   },
+   {
+    "base_sent_bytes": 36624
+   }
+  ],
+  "rest_row_cells": 32768,
+  "aux_cells_needed": 559,
+  "total": 614888,
+  "fits_ntt_log_max_20": false,
+  "err_log2": {
+   "fold": -105.0,
+   "column": -114.1,
+   "tower": -105.36,
+   "added": -104.17
+  }
+ },
+ "joint_ell20_dedup": {
+  "ell": 20,
+  "committed_rows": 16,
+  "fold_rows": 14,
+  "fold_rounds": 4,
+  "sites": 54,
+  "N_log": 21,
+  "t1": 275,
+  "column_bits": 114.1,
+  "stage1_bytes": 151883,
+  "fold_msg_bytes": 144,
+  "tower_bytes": 293527,
+  "tower_plan": [
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    0,
+    4
+   ]
+  ],
+  "tower": [
+   {
+    "rows_fp2": 33,
+    "log_msg": 15,
+    "log_N": 20,
+    "t": 120,
+    "opened_bytes": 118883,
+    "fold_rounds": 6,
+    "column_term_bits": 114.65
+   },
+   {
+    "rows_fp2": 33,
+    "log_msg": 10,
+    "log_N": 14,
+    "t": 127,
+    "opened_bytes": 101146,
+    "fold_rounds": 6,
+    "column_term_bits": 114.57
+   },
+   {
+    "rows_fp2": 1,
+    "log_msg": 10,
+    "log_N": 14,
+    "t": 127,
+    "opened_bytes": 36122,
+    "fold_rounds": 0,
+    "column_term_bits": 114.57
+   },
+   {
+    "base_sent_bytes": 36848
+   }
+  ],
+  "rest_row_cells": 32768,
+  "aux_cells_needed": 559,
+  "total": 445586,
+  "fits_ntt_log_max_20": false,
+  "err_log2": {
+   "fold": -105.0,
+   "column": -114.1,
+   "tower": -105.39,
+   "added": -104.18
+  }
+ },
+ "err_removed_log2": -107.64,
+ "err_net_log2_ell19": -105.21,
+ "floor_change_bits_at_97": -0.0049,
+ "budget": {
+  "retained": 10743360,
+  "sol_first_opening": 14471600,
+  "block_towers": 9982752,
+  "left_for_boundaries": 14802287
+ },
+ "request_table": [
+  {
+   "option": "today's 27 openings",
+   "boundary_bytes": 27825984,
+   "request_bytes": 63023696,
+   "headroom": -13023697
+  },
+  {
+   "option": "W16B1, Q 280 (Astra)",
+   "boundary_bytes": 17706816,
+   "request_bytes": 52904528,
+   "headroom": -2904529
+  },
+  {
+   "option": "W16B1, rate 1/8, t 139",
+   "boundary_bytes": 11463336,
+   "request_bytes": 46661048,
+   "headroom": 3338951
+  },
+  {
+   "option": "W16B1, rate 1/8, t 139, shared siblings",
+   "boundary_bytes": 10502865,
+   "request_bytes": 45700577,
+   "headroom": 4299422
+  },
+  {
+   "option": "joint J, rows 2^19",
+   "boundary_bytes": 602328,
+   "request_bytes": 35799176,
+   "headroom": 14200823
+  },
+  {
+   "option": "joint J, rows 2^19, shared siblings",
+   "boundary_bytes": 431237,
+   "request_bytes": 35628085,
+   "headroom": 14371914
+  },
+  {
+   "option": "joint J, rows 2^20",
+   "boundary_bytes": 614888,
+   "request_bytes": 35811736,
+   "headroom": 14188263
+  },
+  {
+   "option": "joint J, rows 2^20, shared siblings",
+   "boundary_bytes": 445586,
+   "request_bytes": 35642434,
+   "headroom": 14357565
+  }
+ ],
+ "prover": {
+  "today_ntt_points": 33619968,
+  "joint_ntt_points": 31457280,
+  "today_leaf_bytes": 297271296,
+  "joint_leaf_bytes": 285212672,
+  "joint_resident_bytes": {
+   "data": 125895120,
+   "encoded": 251658240,
+   "merkle": 67108864
+  },
+  "planes_i16_bytes": 28311552,
+  "joint_resident_total": 444662224
+ }
+}
