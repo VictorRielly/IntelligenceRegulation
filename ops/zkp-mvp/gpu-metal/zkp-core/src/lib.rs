@@ -19,6 +19,7 @@ pub mod field;
 /// legacy unkeyed rule is the default and every existing function keeps its
 /// body.
 pub mod hashtag;
+pub mod kernel;
 pub mod merkle;
 pub mod mle;
 pub mod ntt;
