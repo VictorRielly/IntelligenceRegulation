@@ -1,0 +1,47 @@
+{
+  "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1",
+  "scope": "arithmetic reconstruction of the retained per-attempt allowance only",
+  "pinned_export_profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+  "blocks": 26,
+  "inherited_opening_allowance_counts": {
+    "ordinary": 112,
+    "at_unique_decoding_radius": 79,
+    "retained_ordinary_openings": 60,
+    "unused_legacy_ah_allowances_kept": 52
+  },
+  "tower_sampling_relations_per_block": 7,
+  "lookup_census": {
+    "padded_domain_extents": {
+      "L": 16384,
+      "D": 524288,
+      "F": 2097152,
+      "Q": 524288,
+      "Kv": 131072,
+      "S": 524288
+    },
+    "queries_per_position": {
+      "L": 2,
+      "D": 19,
+      "F": 7,
+      "Q": 6,
+      "Kv": 6,
+      "S": 7
+    },
+    "block_adjusted_numerator": 34965503,
+    "input_adjusted_numerator": 1971712,
+    "output_adjusted_numerator": 54015,
+    "classifier_total_numerator": 911128805
+  },
+  "negative_log2_allowances": {
+    "inherited_columns": 100.52781944129035,
+    "lookup": 98.23692022001194,
+    "inherited_pcs_field": 106.07074159087313,
+    "inherited_sumcheck": 112.3926450779424,
+    "towers": 98.95297342313405,
+    "all_terms": 97.37492787409128,
+    "all_terms_lower_bound_bits": 97.37492140718771,
+    "all_terms_upper_bound_bits": 97.37494638584047
+  },
+  "arithmetic_whole_bit_floor": 97,
+  "agrees_with_independent_cpu_receipt": true
+}

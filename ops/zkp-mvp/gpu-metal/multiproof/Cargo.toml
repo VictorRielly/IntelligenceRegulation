@@ -1,0 +1,16 @@
+[package]
+name = "astra-column-multiproof"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+wide-rung = ["dep:zk60-b6b-opening-dev"]
+
+[dependencies]
+zkp-core = { path = "../zkp-core" }
+zk60-b6b-opening-dev = { path = "../wide/native", optional = true }
+
+[[example]]
+name = "first_rung"
+required-features = ["wide-rung"]

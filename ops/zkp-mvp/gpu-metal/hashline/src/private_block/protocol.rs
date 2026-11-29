@@ -38,6 +38,7 @@ use crate::zk::{self, ZkRng};
 /// that size exactly, and `new(enc_log)` for the generalised endpoint —
 /// finding S11b-F3.)
 pub(super) fn ntt_log_at(sh: &Shape) -> u32 {
+    if super::block_compact::enabled(sh) { return 21; }
     ((sh.log_cols + log2_exact(sh.inv_rate)) as u32).max(zk::MASK_LOG_DOM)
 }
 
@@ -58,7 +59,8 @@ fn log2_exact(v: usize) -> usize {
 /// whose two constructions have their own, different ceilings.
 pub(crate) fn fits_the_ntt_tables(sh: &Shape) -> Result<(), String> {
     let need = [ntt_log_at(sh) as usize, sh.endpoint_log_n + log2_exact(sh.endpoint_inv_rate)];
-    if need.iter().any(|k| *k > NTT_LOG_MAX as usize) {
+    let cap = if super::block_compact::enabled(sh) {21} else {NTT_LOG_MAX};
+    if need.iter().any(|k| *k > cap as usize) {
         return Err(format!("private block: this shape's evaluation domain (2^{}) exceeds the module's ceiling (2^{NTT_LOG_MAX})", need.iter().max().expect("two entries")));
     }
     Ok(())
@@ -2938,6 +2940,7 @@ fn lap(phases: &mut Vec<(&'static str, f64)>, tick: &mut std::time::Instant, nam
 /// block's slot 21 has raised it. `io_claims` hands those two claim lists back
 /// to the caller unopened.
 pub(crate) struct CoreProof {
+    pub b6b_open: Option<Vec<u8>>,
     pub a_root: crate::merkle::Digest,
     pub h_root: crate::merkle::Digest,
     pub mask_root: crate::merkle::Digest,
@@ -3065,7 +3068,8 @@ pub(crate) struct CoreAhead {
     act_missed: usize,
     deltas: Vec<i64>,
     act_idx: Vec<i64>,
-    a: pcs::CommittedZk,
+    a: Option<pcs::CommittedZk>,
+    a_wide: Option<super::block_compact::Source>,
     a_root: crate::merkle::Digest,
     mc: zk::MaskCommit,
     mask_root: crate::merkle::Digest,
@@ -3082,7 +3086,9 @@ impl CoreAhead {
         let wit: usize = self.wit.planes.iter().map(|p| p.len() * 8).sum();
         let looked: usize = self.looked.iter().map(|(_, cols)| cols.iter().map(|c| c.len() * 8).sum::<usize>()).sum();
         let built: usize = self.built.iter().map(|(_, cols)| cols.iter().flatten().map(|c| c.len() * 8).sum::<usize>()).sum();
-        wit + looked + built + 8 * (self.deltas.len() + self.act_idx.len() + self.a.data.len() + self.a.pads.len() + self.mc.encoded.len()) + 32 * self.a.salts.len()
+        wit + looked + built + 8 * (self.deltas.len() + self.act_idx.len() + self.mc.encoded.len())
+            + self.a.as_ref().map_or(0, |a| 8*(a.data.len()+a.pads.len())+32*a.salts.len())
+            + self.a_wide.as_ref().map_or(0, super::block_compact::Source::host_bytes)
     }
 }
 
@@ -3366,15 +3372,20 @@ pub(crate) fn prove_core_before_sealed(
     }
     // [ZK60-METAL M4d] the same draws in the same order, filled in parallel
     // (`ZkRng::fill_fp` leaves the stream where the `fp()` loop left it)
-    rng.fill_fp(&mut a_data[lay.a_mask_base * n..]);
-    ph.mark(Half::Commit, "A: mask + proximity rows (fresh randomness)", ((lay.a_rows - lay.a_mask_base) * n) as u64, "words");
-    // STAGE 17 (ruling T-1): this profile's hash tag. At a legacy-rule
-    // profile `HashTag::legacy()` makes this the identical unkeyed call.
     let tag = sh.hash_tag();
-    let mut a = pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, &tag);
-    a.mask_rows = lay.a_site_rows();
-    a.prox_mask_row = Some(lay.a_prox);
-    let a_root = a.commitment().root;
+    let (a, a_wide, a_root) = if super::block_compact::enabled(sh) {
+        let compact = super::block_compact::Source::new(lay, a_data, false, ntt)?;
+        let root = compact.root();
+        (None, Some(compact), root)
+    } else {
+        rng.fill_fp(&mut a_data[lay.a_mask_base * n..]);
+        ph.mark(Half::Commit, "A: mask + proximity rows (fresh randomness)", ((lay.a_rows - lay.a_mask_base) * n) as u64, "words");
+        let mut a = pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, &tag);
+        a.mask_rows = lay.a_site_rows();
+        a.prox_mask_row = Some(lay.a_prox);
+        let root = a.commitment().root;
+        (Some(a), None, root)
+    };
     // [A13] `A`'s root is absorbed by `prove_core_after_with`, right before
     // `M`'s: the mask commitment below reads no transcript, so the transcript
     // sees the same two absorbs in the same order and the generator the same
@@ -3426,6 +3437,7 @@ pub(crate) fn prove_core_before_sealed(
         deltas,
         act_idx,
         a,
+        a_wide,
         a_root,
         mc,
         mask_root,
@@ -3847,7 +3859,8 @@ pub(crate) fn prove_core_after_with(
         act_missed,
         deltas,
         act_idx,
-        mut a,
+        a,
+        a_wide,
         a_root,
         mc,
         mask_root,
@@ -3860,6 +3873,9 @@ pub(crate) fn prove_core_after_with(
     if blk_at != block_at(blk) {
         return Err("private block: the before-challenge state was made for another block".into());
     }
+    #[cfg(feature = "b6b-core-probe")]
+    let mut probe_prefix = (super::block_compact::enabled(sh) && std::env::var_os("HL_B6B_CORE_PROBE").is_some())
+        .then(|| Transcript::clone_state(tr));
     let hf_hits_start = crate::zk::host_fast_hits_for_test();
     let hf_fb_start = crate::zk::host_fast_fallbacks_for_test();
     let w2_timing_after = if crate::zk::host_fast_w2_on() && crate::zk::host_fast_timing_on() {
@@ -3870,7 +3886,7 @@ pub(crate) fn prove_core_after_with(
     let (public, ff) = (blk.attention(), blk.feed_forward());
     let (ids, hids, n) = (lay.ids(), lay.hids(), lay.n());
     // ---- the first transcript use: the A root, then the M root ----
-    absorb_root(tr, b"A", &a_root, lay.a_rows, sh.log_cols);
+    super::block_compact::absorb_source(lay, false, &a_root, tr)?;
     tr.absorb(b"M", &mask_root);
 
     // ---- LogUp challenges, helpers, table helpers, the zero-sum pair, commit H ----
@@ -4196,7 +4212,7 @@ pub(crate) fn prove_core_after_with(
     }
     // [ZK60-METAL M4d] the same draws in the same order as the `fp()` loops:
     // every mask row first, then each zero-sum row's first `n - 1` words
-    rng.fill_fp(&mut h_data[lay.h_mask_base * n..]);
+    if !super::block_compact::enabled(sh) { rng.fill_fp(&mut h_data[lay.h_mask_base * n..]); }
     for r in lay.h_u_rows() {
         let row = &mut h_data[r * n..(r + 1) * n];
         rng.fill_fp(&mut row[..n - 1]);
@@ -4204,25 +4220,34 @@ pub(crate) fn prove_core_after_with(
         row[n - 1] = sum.neg();
     }
     ph.mark(Half::Commit, "H: mask rows + the zero-sum rows", ((lay.h_rows - lay.h_mask_base) * n) as u64, "words");
-    let mut h = pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, &tag);
-    h.mask_rows = lay.h_site_rows().into_iter().chain(lay.h_u_rows()).collect();
-    h.prox_mask_row = Some(lay.h_prox);
-    let h_root = h.commitment().root;
-    absorb_root(tr, b"H", &h_root, lay.h_rows, sh.log_cols);
+    let (h, h_wide, h_root) = if super::block_compact::enabled(sh) {
+        let compact = super::block_compact::Source::new(lay, h_data, true, ntt)?;
+        let root = compact.root();
+        (None, Some(compact), root)
+    } else {
+        let mut h = pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, &tag);
+        h.mask_rows = lay.h_site_rows().into_iter().chain(lay.h_u_rows()).collect();
+        h.prox_mask_row = Some(lay.h_prox);
+        let root = h.commitment().root;
+        (Some(h), None, root)
+    };
+    super::block_compact::absorb_source(lay, true, &h_root, tr)?;
     ph.mark_bytes(Half::Commit, "H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)", (lay.h_rows * n) as u64, "words", 8 * (lay.h_rows * n * sh.inv_rate) as u64);
     lap(phases, tick, "LogUp helpers + commit H");
 
     // ---- the twenty-three slots ----
     let g_dd = gamma.mul_base(Fp::new(TAG_DD));
     let ctx = Ctx { accuracy:blk.accuracy(), lay, public, ff, alpha, beta, g_u8, g_exp, g_act, g_dd };
-    let pd = ProverData { data: [a.data.as_slice(), h.data.as_slice(), io_data[0], io_data[1]], masks: &mc.masks };
+    let aw = if let Some(c) = &a_wide { c.words() } else { &a.as_ref().ok_or("missing A commitment")?.data };
+    let hw = if let Some(c) = &h_wide { c.words() } else { &h.as_ref().ok_or("missing H commitment")?.data };
+    let pd = ProverData { data: [aw, hw, io_data[0], io_data[1]], masks: &mc.masks };
     let mut side = Side::Prove { pd, out: Vec::new() };
     let acc = {
         // [A12] the device slots' table kernels read A's and H's rows from the
         // commitments' own device copies while the slots run (no byte changes:
         // the same words, `argument::resident_rows`)
         #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
-        let _resident = super::argument::resident_rows(&a, &h);
+        let _resident = a.as_ref().zip(h.as_ref()).map(|(a,h)| super::argument::resident_rows(a,h));
         // [A18] `HL_A18_REGISTRY`: the preflight's record (when it is for this
         // very block's accuracy data at this shape) stands in for `define`'s
         // per-slot registry re-check
@@ -4240,6 +4265,14 @@ pub(crate) fn prove_core_after_with(
     ph.mark(Half::Open, "open M (zk::mask_open, ONE call)", lay.m_rows() as u64, "rows");
     let order = acc.order;
     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+    let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (&a_wide, &h_wide) {
+        let proof = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
+        let wire = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
+            .map_err(|e| format!("compact A/H wire: {e}"))?;
+        (pcs::OpeningZk::default(), pcs::OpeningZk::default(), Some(wire))
+    } else {
+        let mut a = a.ok_or("missing legacy A")?;
+        let mut h = h.ok_or("missing legacy H")?;
     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
     let a_open = pcs::open_zk(&a, &ac, tr);
     // [HOST-FAST-W2 W2-3b] Synchronously drop `a` first so `MetalCommit`'s GPU
@@ -4266,6 +4299,8 @@ pub(crate) fn prove_core_after_with(
     }
     ph.mark_bytes(Half::Open, "open H (schedule audit + pcs::open_zk)", (lay.h_rows * lay.n()) as u64, "words", 8 * (lay.h_rows * lay.n()) as u64);
     let _ = hc.len();
+        (a_open, h_open, None)
+    };
     // Note: HOST_FAST_HITS/FALLBACKS are process-wide atomics, so in multi-lane runs
     // per-block deltas include concurrent lanes' hits; fallback totals remain exact process-wide.
     if crate::zk::host_fast_on() && crate::zk::host_fast_timing_on() {
@@ -4283,7 +4318,8 @@ pub(crate) fn prove_core_after_with(
     if let Some((w2_hits_start, w2_fb_start)) = w2_timing_after {
         log_w2_timing(w2_hits_start, w2_fb_start, w2_timing_before.as_deref());
     }
-    Ok(CoreProof {
+    let result = CoreProof {
+        b6b_open,
         a_root,
         h_root,
         mask_root,
@@ -4295,7 +4331,26 @@ pub(crate) fn prove_core_after_with(
         order,
         // W16: the first total counts the byte and range lookups together
         lookups: [(m_u8.iter().sum::<u64>() + m_rng.iter().flatten().sum::<u64>()) as usize, m_exp.iter().sum::<u64>() as usize, m_act.iter().sum::<u64>() as usize],
-    })
+    };
+    #[cfg(feature = "b6b-core-probe")]
+    if let Some(ref mut replay) = probe_prefix {
+        let view = CoreView {
+            b6b_open: result.b6b_open.as_deref(),
+            a_root: result.a_root, h_root: result.h_root, mask_root: result.mask_root,
+            slots: &result.slots, mask_open: &result.mask_open,
+            a_open: &result.a_open, h_open: &result.h_open,
+        };
+        let mut replay_phases = timing::Phases::start();
+        let (io_claims, _) = verify_core(sh, lay, blk, view, ntt, replay, &mut replay_phases)?;
+        if (replay.state(), replay.counter()) != (tr.state(), tr.counter())
+            || io_claims.iter().zip(&result.io_claims).any(|(a,b)| a.len()!=b.len())
+        {
+            return Err("B6b real block core: prover/verifier sequence drift".into());
+        }
+        let n = result.b6b_open.as_ref().ok_or("missing B6b probe proof")?.len();
+        return Err(format!("B6B_REAL_CORE_PROBE_ACCEPTED: {n} compact A/H bytes, verified M and native slots; intentionally stopped before frame transport"));
+    }
+    Ok(result)
 }
 
 // ---------------------------------------------------------------- verifier
@@ -4304,6 +4359,7 @@ pub(crate) fn prove_core_after_with(
 /// one stage of a run, or the whole of a single block. Every count the
 /// verifier needs comes from its own [`Layout`], never from this view.
 pub(crate) struct CoreView<'a> {
+    pub b6b_open: Option<&'a [u8]>,
     pub a_root: crate::merkle::Digest,
     pub h_root: crate::merkle::Digest,
     pub mask_root: crate::merkle::Digest,
@@ -4344,10 +4400,19 @@ pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreVi
     // `wire.rs` reading a fixed path count out of the layout; it is a named
     // check of the verifier now, and it holds for a structure that never
     // went through a wire.
-    super::hash_domain::paths_are_the_tree_depth("A", &params, v.a_open)?;
-    super::hash_domain::paths_are_the_tree_depth("H", &params, v.h_open)?;
+    if super::block_compact::enabled(sh) != v.b6b_open.is_some() {
+        return Err("block opening does not match the expected profile".into());
+    }
+    if v.b6b_open.is_some() {
+        if [v.a_open, v.h_open].iter().any(|o| !o.group_vecs.is_empty() || !o.prox_vec.is_empty() || !o.columns.is_empty()) {
+            return Err("legacy and compact A/H openings cannot coexist".into());
+        }
+    } else {
+        super::hash_domain::paths_are_the_tree_depth("A", &params, v.a_open)?;
+        super::hash_domain::paths_are_the_tree_depth("H", &params, v.h_open)?;
+    }
     super::hash_domain::mask_paths_are_the_tree_depth(v.mask_open)?;
-    absorb_root(tr, b"A", &v.a_root, lay.a_rows, sh.log_cols);
+    super::block_compact::absorb_source(lay, false, &v.a_root, tr)?;
     tr.absorb(b"M", &v.mask_root);
     let beta = tr.challenge_fp2();
     let gamma = tr.challenge_fp2();
@@ -4355,7 +4420,7 @@ pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreVi
     let g_u8 = gamma.mul_base(Fp::new(TAG_U8));
     let g_exp = gamma.mul_base(Fp::new(TAG_EXP));
     let g_act = gamma.mul_base(Fp::new(TAG_ACT));
-    absorb_root(tr, b"H", &v.h_root, lay.h_rows, sh.log_cols);
+    super::block_compact::absorb_source(lay, true, &v.h_root, tr)?;
     let g_dd = gamma.mul_base(Fp::new(TAG_DD));
     let ctx = Ctx { accuracy:blk.accuracy(), lay, public, ff, alpha, beta, g_u8, g_exp, g_act, g_dd };
     let mut side = Side::Verify { slots: v.slots };
@@ -4375,6 +4440,12 @@ pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreVi
     ph.mark(Half::Open, "verify M (zk::mask_verify, ONE call)", lay.m_rows() as u64, "rows");
     let order = acc.order;
     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+    if let Some(wire) = v.b6b_open {
+        let proof = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root)
+            .map_err(|e| format!("compact A/H wire: {e}"))?;
+        super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?;
+        return Ok(([ic, oc], order));
+    }
     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
     #[cfg(test)]
     let capture_before = super::capture::checkpoint(tr);
@@ -4474,6 +4545,7 @@ pub(crate) fn verify_inner_at(sh: &Shape, blk: &BlockPublic, expected: &Expected
     ph.mark(Half::Setup, "setup: NTT tables", 1u64 << ntt_log_at(sh), "domain");
     let mut tr = transcript(blk, expected, &lay);
     let view = CoreView {
+        b6b_open: None,
         a_root: receipt.a_root,
         h_root: receipt.h_root,
         mask_root: receipt.mask_root,
@@ -5032,6 +5104,7 @@ mod tests {
             vtr.absorb(b"schedule", &lay.schedule_digest());
             let mut vph = timing::Phases::start();
             let view = CoreView {
+                b6b_open: None,
                 a_root: core.a_root,
                 h_root: core.h_root,
                 mask_root: core.mask_root,

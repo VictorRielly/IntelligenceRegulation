@@ -1676,3 +1676,5 @@ pub(crate) fn owner_rebuild_root(spec: &super::endpoint_g::EndpointSpecG, root: 
     }
     Ok(dec.data[..spec.len()].to_vec())
 }
+
+mod compact_wire;

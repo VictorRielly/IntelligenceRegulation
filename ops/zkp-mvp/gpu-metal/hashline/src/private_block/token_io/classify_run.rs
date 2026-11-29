@@ -520,7 +520,7 @@ pub(crate) fn prove_classify_run_with(
     let b0 = st.boundary_spec(0)?;
     let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, &ntt, &mut rng, &mut tr, &tag)?;
     let end = position_tag(&tr);
-    let bytes = st.in_geom(&in_lay).encode(&inp.seg, &binding, &start, &end)?;
+    let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
     stats.segment_bytes.push(bytes.len());
     sink(0, bytes)?;
     stats.prove_s.push(t0.elapsed().as_secs_f64());
@@ -570,7 +570,7 @@ pub(crate) fn prove_classify_run_with(
         ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
         pending = oc;
         let end = position_tag(&tr);
-        let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+        let seg = Segment { b6b_open: core.b6b_open, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
         let bytes = wire::encode_segment(&seg, &lay, st.block_geom(k)?, &binding, &start, &end)?;
         drop(seg);
         let nbytes = bytes.len() as u64;
@@ -591,7 +591,7 @@ pub(crate) fn prove_classify_run_with(
     let (bspec, bowner) = prev;
     let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, &ntt, &mut rng, &mut tr, &tag)?;
     let end = position_tag(&tr);
-    let bytes = st.out_geom(&out_lay)?.encode(&outp.seg, &binding, &start, &end)?;
+    let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
     stats.segment_bytes.push(bytes.len());
     sink(l + 1, bytes)?;
     stats.prove_s.push(t0.elapsed().as_secs_f64());
@@ -742,7 +742,7 @@ fn prove_classify_run_loop_fast(
             let b0 = st.boundary_spec(0)?;
             let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, ntt, rng, tr, tag)?;
             let end = position_tag(tr);
-            let bytes = st.in_geom(&in_lay).encode(&inp.seg, &binding, &start, &end)?;
+            let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
             dispatcher.send_raw(0, bytes, &mut stats, &mut *sink)?;
             stats.prove_s.push(t0.elapsed().as_secs_f64());
             let in_dec = inp.decommitment;
@@ -783,7 +783,7 @@ fn prove_classify_run_loop_fast(
                 ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
                 pending = oc;
                 let end = position_tag(tr);
-                let seg = Segment { b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
+                let seg = Segment { b6b_open: core.b6b_open, b_root: Some(cur.root()), a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open, in_open, out_open: None };
                 let geom = st.block_geom(k)?;
                 dispatcher.send_block(k + 1, seg, lay, geom, binding, start, end, &mut ph, &mut stats, &mut *sink)?;
                 #[cfg(test)]
@@ -811,7 +811,7 @@ fn prove_classify_run_loop_fast(
             let (bspec, bowner) = prev;
             let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, ntt, rng, tr, tag)?;
             let end = position_tag(tr);
-            let bytes = st.out_geom(&out_lay)?.encode(&outp.seg, &binding, &start, &end)?;
+            let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
             dispatcher.send_raw(l + 1, bytes, &mut stats, &mut *sink)?;
             stats.prove_s.push(t0.elapsed().as_secs_f64());
             Ok((stats, in_dec))
@@ -925,7 +925,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
     let t_stage = Instant::now();
     let in_lay = super::stage_in_c::layout(sh, cp);
     let start = position_tag(&tr);
-    let (seg, end) = st.in_geom(&in_lay).decode(&segments[0], &binding, &start)?;
+    let (seg, end) = st.in_geom(&in_lay).decode_classifier(sh, &segments[0], &binding, &start, &st.in_root())?;
     let b0 = st.boundary_spec(0)?;
     // ROUND 12 (gate round 16 capture request 2.2): the run capture opens
     // stage IN-C where the token run opens stage IN (decoded, before the
@@ -955,7 +955,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
         ph.mark(timing::Half::Run, "run: block load + statement check", 1, "block");
         let lay = st.block_layout(k)?;
         let start = position_tag(&tr);
-        let (seg, end) = wire::decode_segment(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start)?;
+        let (seg, end) = wire::decode_segment_with_root(&segments[k + 1], &lay, st.block_geom(k)?, &binding, &start, Some(&prev.1))?;
         super::super::hash_domain::segment_paths_are_the_tree_depth(&seg, sh)?;
         ph.mark(timing::Half::Frame, "frame: decode segment + path depths", segments[k + 1].len() as u64, "bytes");
         #[cfg(test)]
@@ -965,7 +965,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
         let spec = st.boundary_spec(k + 1)?;
         let root = seg.b_root.ok_or_else(|| format!("classifier run: block segment {k} carries no boundary root"))?;
         protocol::absorb_root(&mut tr, b"B", &root, spec.commitment_rows(), spec.log_n());
-        let view = CoreView { a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
+        let view = CoreView { b6b_open: seg.b6b_open.as_deref(), a_root: seg.a_root, h_root: seg.h_root, mask_root: seg.mask_root, slots: &seg.slots, mask_open: &seg.mask_open, a_open: &seg.a_open, h_open: &seg.h_open };
         let ssh = st.stage_shape(k)?;
         let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, &blk, view, &ntt, &mut tr, &mut ph).map_err(|e| format!("block {k}: {e}"))?;
         drop(blk);
@@ -1018,7 +1018,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
     let out_lay = super::stage_out_c::layout(sh, cp);
     let t_stage = Instant::now();
     let start = position_tag(&tr);
-    let (seg, end) = st.out_geom(&out_lay)?.decode(&segments[l + 1], &binding, &start)?;
+    let (seg, end) = st.out_geom(&out_lay)?.decode_classifier(sh, &segments[l + 1], &binding, &start, &prev.1)?;
     let (bspec, broot) = prev;
     #[cfg(test)]
     super::super::run_capture::stage_begin_stage(l + 1, "OUT-C", &segments[l + 1], start, seg.b_root, seg.a_root, seg.h_root, seg.mask_root, super::stage_out_c::capture_planes(&out_lay), &tr);

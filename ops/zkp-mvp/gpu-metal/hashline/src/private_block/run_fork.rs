@@ -2781,7 +2781,7 @@ fn verify_one_fork(fr: &ForkRun, blocks: &dyn ForkBlocks, roots: &[Digest], ntt:
     // builds; a no-op unless one is attached on this thread)
     #[cfg(test)]
     capture::fork_stage_begin(k, bytes, start_tag, frame.a_root, frame.h_root, frame.mask_root, &lay, &f);
-    let view = CoreView { a_root: frame.a_root, h_root: frame.h_root, mask_root: frame.mask_root, slots: &frame.slots, mask_open: &frame.mask_open, a_open: &frame.a_open, h_open: &frame.h_open };
+    let view = CoreView { b6b_open: None, a_root: frame.a_root, h_root: frame.h_root, mask_root: frame.mask_root, slots: &frame.slots, mask_open: &frame.mask_open, a_open: &frame.a_open, h_open: &frame.h_open };
     let blk = blocks.get(k)?;
     let ssh = st.stage_shape(k)?;
     let mut ph = timing::Phases::start();

@@ -235,7 +235,7 @@ AccuracyProfile{profile:R13_RUNG_H24,name:"R13_RUNG_H24",legacy:TRAINED_HD_RUNG_
 AccuracyProfile{profile:R13_RUNG_LOW_DD,name:"R13_RUNG_LOW_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::Low,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
 AccuracyProfile{profile:R13_RUNG_H24_DD,name:"R13_RUNG_H24_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
  ];
-pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)}
+pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {if profile == W16B6B_SHIELD_T128_H24 {return Some(&W16B6B_SPEC); } ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)}
 
 // **W16 (D54): 16-bit tagged range lookups, opt-in by profile.** Each is an
 // R13 geometry under a NEW profile string, so its transcript can never be
@@ -296,6 +296,8 @@ AccuracyProfile{profile:W16_8B_T512_H24,name:"W16_8B_T512_H24",legacy:LLAMA3_8B_
 pub(crate) const W16R2_RUNG_H24: &str = "hashline-zk-mr1/private-block-rung-lh-t32-w16r2-d/2";
 pub(crate) const W16R2_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r2/2";
 pub(crate) const W16R2_8B_T128_H24: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r2/2";
+pub(crate) const W16B6B_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/1";
+static W16B6B_SPEC: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24,name:"W16B6B_SHIELD_T128_H24",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
 pub(crate) const W16R2_PROFILES:[AccuracyProfile;3]=[
 AccuracyProfile{profile:W16R2_RUNG_H24,name:"W16R2_RUNG_H24",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
 AccuracyProfile{profile:W16R2_SHIELD_T128_H24,name:"W16R2_SHIELD_T128_H24",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14},
@@ -324,13 +326,13 @@ pub(crate) const W16R2_LOG_COLS: usize = 14;
 /// **D59:** is this one of the rate-1/2 profiles? A profile fact, never a
 /// caller flag: `Shape::build` derives the rate's consequences from it.
 pub(crate) fn is_w16r2_profile(profile: &str) -> bool {
-    W16R2_PROFILES.iter().any(|s| s.profile == profile)
+    profile == W16B6B_SHIELD_T128_H24 || W16R2_PROFILES.iter().any(|s| s.profile == profile)
 }
 /// W16 (D54) or W16R2 (D59): a profile proved with 16-bit tagged range
 /// lookups. One predicate for every site that admits the W16 family, so the
 /// rate-1/2 strings cannot be admitted at one site and missed at another.
 pub(crate) fn is_w16_family_profile(profile: &str) -> bool {
-    W16_PROFILES.iter().chain(W16R2_PROFILES.iter()).any(|s| s.profile == profile)
+    W16_PROFILES.iter().any(|s| s.profile == profile) || is_w16r2_profile(profile)
 }
 /// **D59: the column-test regime a profile's regular openings are COUNTED
 /// under** (D27: a tier lever is a profile parameter, never a constant). It
@@ -692,11 +694,14 @@ fn registered_block_shape(profile: &str, f_e: u32) -> Option<Result<Shape, Strin
 /// constructors build through it.
 fn trained_geometry(profile: &str, f_e: u32) -> Option<Result<Shape, String>> {
     if let Some(s)=accuracy_spec(profile) {
-        let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<s.log_cols).max(1)+super::endpoint_g::MASK_ROWS;
+        let edge_log = if profile == W16B6B_SHIELD_T128_H24 {12} else {s.log_cols};
+        let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<edge_log).max(1)+super::endpoint_g::MASK_ROWS;
         // D59: a W16R2 profile's registered rate is 1/2 (the endpoints follow
         // the core rate, `endpoint_inv_rate: None`); every other one keeps 1/4
         let inv_rate=if is_w16r2_profile(s.profile) {W16R2_INV_RATE} else {4};
-        return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,None,None,None,None));
+        return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,
+            (profile == W16B6B_SHIELD_T128_H24).then_some(12),
+            (profile == W16B6B_SHIELD_T128_H24).then_some(8),None,None));
     }
     let mask = super::endpoint_g::MASK_ROWS;
     let tl = |name: &'static str, p: &'static str, tokens: usize, lc: usize| Shape::build(name, p, tokens, 2048, 5632, 32, 64, 4, lc, 4, f_e, ((tokens * 2048) >> lc) + mask, None, None, None, None);
@@ -1081,7 +1086,8 @@ impl Shape {
         // does not fix. The verifier's PCS parameters are the shape's
         // (`protocol::pcs_params_at`), never a receipt's.
         let opened_cols = if is_w16r2_profile(profile) {
-            if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || e_rate != inv_rate || e_log_n != log_cols {
+            let edge = if profile == W16B6B_SHIELD_T128_H24 {(12,8)} else {(log_cols,inv_rate)};
+            if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || (e_log_n,e_rate) != edge {
                 return Err(format!(
                     "private block shape: D59 — the W16R2 profile {profile:?} fixes rate 1/{W16R2_INV_RATE} and Q = {W16R2_OPENED_COLS} at log_cols {W16R2_LOG_COLS} for A, H, the boundaries and both endpoints; the shape declares rate 1/{inv_rate} at log_cols {log_cols}, endpoints rate 1/{e_rate} at log_n {e_log_n}"
                 ));

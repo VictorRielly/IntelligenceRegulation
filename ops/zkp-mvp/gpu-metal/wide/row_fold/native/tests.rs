@@ -1,0 +1,484 @@
+use super::*;
+use crate::row_fold::{generator_at, tests::fixture, Mask};
+
+const SOURCE: PadPolicy = PadPolicy {
+    words_per_row: 3,
+    sample_count: 3,
+};
+const NEXT: PadPolicy = PadPolicy {
+    words_per_row: 2,
+    sample_count: 2,
+};
+const PARENT: Digest = [9; 32];
+
+fn native_fixture(
+    visit: impl FnOnce(
+        &Batch<'_>,
+        &Geometry,
+        &CommittedSource<'_>,
+        &CommittedSource<'_>,
+        &Rung,
+        &ProverSwitch,
+    ),
+) {
+    let mut visit = Some(visit);
+    fixture(|batch, source, _, _, _, _| {
+        let geo = Geometry::new(batch, SOURCE, 4, 8, NEXT, 4).unwrap();
+        let mut coins = Coins::from_os().unwrap();
+        let ntt = NttTables::new(4);
+        let a = geo.commit_a(source.a_message, &ntt, &mut coins).unwrap();
+        let h = geo.commit_h(source.h_message, &ntt, &mut coins).unwrap();
+        let (proof, next) = geo
+            .prove_first(batch, PARENT, &a, &h, &ntt, &mut coins)
+            .unwrap();
+        visit.take().unwrap()(batch, &geo, &a, &h, &proof, &next);
+    });
+}
+
+#[test]
+fn native_rung_binds_and_carries_every_authenticated_target() {
+    native_fixture(|batch, geo, a, h, proof, next| {
+        let pending = geo
+            .replay_first(batch, PARENT, a.root(), h.root(), proof)
+            .unwrap();
+        let g = geo.w2;
+        assert_eq!(pending.root(), next.oracle.root());
+        assert_eq!((g.rows, geo.mask_words, geo.h.pads), (3, 7, 3));
+        let mut scalar = Fp2::ZERO;
+        for r in 0..g.rows {
+            let (d, _) = next.witness.row(r).unwrap();
+            for (c, word) in d.iter().copied().enumerate() {
+                scalar = scalar.add(pending.target_weight(r, c).unwrap().mul(word));
+            }
+        }
+        assert_eq!(scalar, pending.scalar_target());
+        let flat: Vec<_> = (0..g.rows)
+            .flat_map(|r| next.witness.row(r).unwrap().0.iter().copied())
+            .collect();
+        let m = geo.a.width;
+        let u = m + geo.a.pads;
+        assert_eq!(
+            Mask::new(batch.k, &flat[u..u + 2 * batch.k + 1])
+                .unwrap()
+                .total(),
+            proof.fold.mask_sum
+        );
+        assert_eq!(h.mask, flat[u..u + geo.mask_words + geo.h.pads]);
+        let mut u_message = h.mask[..geo.mask_words].to_vec();
+        u_message.resize(geo.h.width, Fp2::ZERO);
+        for target in pending.generators() {
+            let (mut a_eval, mut u_eval) = (Fp2::ZERO, Fp2::ZERO);
+            for (i, word) in flat.iter().copied().enumerate() {
+                let (r, c) = (i / g.width, i % g.width);
+                a_eval = a_eval.add(word.mul_base(pending.source_weight(target.at, r, c).unwrap()));
+                u_eval = u_eval.add(word.mul_base(pending.u_weight(target.at, r, c).unwrap()));
+            }
+            assert_eq!(a_eval, target.folded_source);
+            assert_eq!(u_eval, target.u);
+            assert_eq!(
+                generator_at(&flat[..m], &flat[m..u], geo.a.code_log, target.at).unwrap(),
+                a_eval
+            );
+            assert_eq!(
+                generator_at(
+                    &u_message,
+                    &flat[u + geo.mask_words..u + geo.mask_words + geo.h.pads],
+                    geo.h.code_log,
+                    target.at,
+                )
+                .unwrap(),
+                u_eval
+            );
+        }
+        for i in 0..g.domain() {
+            let opened = next.open(i).unwrap();
+            pending.verify_w2_column(i, &opened).unwrap();
+            for (r, lanes) in opened.words[..2 * g.rows].chunks_exact(2).enumerate() {
+                let (m, p) = next.witness.row(r).unwrap();
+                assert_eq!(
+                    Fp2::new(lanes[0], lanes[1]),
+                    generator_at(m, p, g.code_log, i).unwrap()
+                );
+            }
+            let mut mask = next.mask[..g.fold_mask_words()].to_vec();
+            mask.resize(g.width, Fp2::ZERO);
+            let p = &next.mask[g.fold_mask_words()..];
+            assert_eq!(
+                Fp2::new(opened.words[2 * g.rows], opened.words[2 * g.rows + 1]),
+                generator_at(&mask, p, g.code_log, i).unwrap(),
+            );
+        }
+    });
+}
+
+#[test]
+fn source_domains_and_column_encodings_are_exact_and_separate() {
+    native_fixture(|_, geo, a, h, _, _| {
+        // Cross-check over all positions, not just the three sampled ones.
+        let to_extension = |v: &[Fp]| v.iter().copied().map(Fp2::from_base).collect::<Vec<_>>();
+        for source in [a, h] {
+            let s = source.oracle.shape;
+            for at in 0..s.domain() {
+                let opened = source.oracle.open(at);
+                authenticate(s, &source.root(), at, &opened).unwrap();
+                for (r, &word) in opened.words[..s.rows].iter().enumerate() {
+                    let m = to_extension(&source.message[r * s.width..(r + 1) * s.width]);
+                    let p = to_extension(&source.pads[r * s.pads..(r + 1) * s.pads]);
+                    assert_eq!(
+                        Fp2::from_base(word),
+                        generator_at(&m, &p, s.code_log, at).unwrap()
+                    );
+                }
+                let mut wrong_role = s;
+                wrong_role.role = if s.role == Role::A { Role::H } else { Role::A };
+                if s.role == Role::A {
+                    // A wrong H role with equal shape still fails at the Merkle check.
+                    wrong_role.rows = s.rows - 2;
+                } else {
+                    wrong_role.rows = s.rows + 2;
+                }
+                assert_eq!(
+                    authenticate(wrong_role, &source.root(), at, &opened),
+                    Err(Error::Authentication)
+                );
+            }
+        }
+        let mut message = h.mask[..geo.mask_words].to_vec();
+        message.resize(geo.h.width, Fp2::ZERO);
+        for at in 0..geo.h.domain() {
+            let opened = h.oracle.open(at);
+            let u = &opened.words[geo.h.rows..];
+            assert_eq!(
+                Fp2::new(u[0], u[1]),
+                generator_at(&message, &h.mask[geo.mask_words..], geo.h.code_log, at).unwrap()
+            );
+        }
+    });
+}
+
+#[test]
+fn native_replay_refuses_bad_samples_and_canonicality() {
+    native_fixture(|batch, geo, a, h, proof, next| {
+        let verify = |p| geo.replay_first(batch, PARENT, a.root(), h.root(), p).err();
+        let mut p = proof.clone();
+        p.old_columns[0].h.words[geo.h.rows + 1] = Fp(P);
+        assert_eq!(verify(&p), Some(Error::NonCanonical));
+        let mut p = proof.clone();
+        p.old_columns[0].h.words[geo.h.rows] = p.old_columns[0].h.words[geo.h.rows].add(Fp::ONE);
+        assert_eq!(verify(&p), Some(Error::Authentication));
+        let mut p = proof.clone();
+        p.old_columns[0].a.salt[1] ^= 1;
+        assert_eq!(verify(&p), Some(Error::Authentication));
+        let mut p = proof.clone();
+        p.old_columns[0].h.path[0][0] ^= 1;
+        assert_eq!(verify(&p), Some(Error::Authentication));
+        let mut p = proof.clone();
+        p.old_columns[0].at ^= 1;
+        assert_eq!(verify(&p), Some(Error::Authentication));
+        let mut p = proof.clone();
+        p.old_columns[0].h.path.pop();
+        assert_eq!(verify(&p), Some(Error::Geometry));
+        let mut p = proof.clone();
+        p.old_columns[0].h.words.pop();
+        assert_eq!(verify(&p), Some(Error::Geometry));
+        let mut p = proof.clone();
+        p.old_columns.pop();
+        assert_eq!(verify(&p), Some(Error::Geometry));
+        let pending = geo
+            .replay_first(batch, PARENT, a.root(), h.root(), proof)
+            .unwrap();
+        let mut w = next.open(0).unwrap();
+        w.words[1] = w.words[1].add(Fp::ONE);
+        assert_eq!(pending.verify_w2_column(0, &w), Err(Error::Authentication));
+    });
+}
+
+#[test]
+fn switch_root_precedes_samples_and_claim_bytes_precede_next_bat() {
+    native_fixture(|batch, geo, a, h, proof, _| {
+        let roots = Roots {
+            a: a.root(),
+            h: h.root(),
+            mask: h.root(),
+        };
+        let mut prefix = geo.transcript(PARENT);
+        let pending0 = replay(batch, SOURCE, roots, &proof.fold, &mut prefix).unwrap();
+        let positions = |root: Digest| {
+            let mut tr = Transcript::clone_state(&prefix);
+            tr.absorb(b"b6b-bind-w2-before-old-positions", &root);
+            let samples = tr.challenge_indices(SOURCE.sample_count, 16);
+            (tr, samples)
+        };
+        let (mut expected, samples) = positions(proof.w2_root);
+        assert_eq!(
+            samples,
+            proof.old_columns.iter().map(|p| p.at).collect::<Vec<_>>()
+        );
+        let wrong = (0..=u8::MAX)
+            .find_map(|byte| {
+                let trial = [byte; 32];
+                (positions(trial).1 != samples).then_some(trial)
+            })
+            .unwrap();
+        let mut bad = proof.clone();
+        bad.w2_root = wrong;
+        assert_eq!(
+            geo.replay_first(batch, PARENT, a.root(), h.root(), &bad)
+                .err(),
+            Some(Error::Authentication)
+        );
+        let pending = geo
+            .replay_first(batch, PARENT, a.root(), h.root(), proof)
+            .unwrap();
+        expected.absorb_fp2(b"b6b-w2-scalar-target", &[pending0.target]);
+        for g in pending.generators() {
+            expected.absorb_u64(b"b6b-w2-old-index", g.at as u64);
+            expected.absorb_fp2(b"b6b-w2-old-targets", &[g.folded_source, g.u]);
+        }
+        let mut observed = pending.transcript();
+        assert_eq!(
+            (expected.state(), expected.counter()),
+            (observed.state(), observed.counter())
+        );
+        assert_eq!(expected.challenge_fp2(), observed.challenge_fp2());
+    });
+}
+
+#[test]
+fn installed_shape_prices_two_paths_and_no_extra_switch_row_for_u() {
+    use crate::{Layout, RowUnion};
+    let a = Layout::new(20, 2280 * (1 << 14), 111).unwrap();
+    let h = Layout::new(20, 2516 * (1 << 14), 44).unwrap();
+    // A layout-only fixture. No installed witness, encoded rows or tables
+    // are created in this test.
+    let batch = Batch {
+        union: RowUnion::new(a, h).unwrap(),
+        width: 1 << 20,
+        extent: 128,
+        k: 7,
+        targets: Fp2::ZERO,
+        terms: vec![],
+    };
+    let source = PadPolicy {
+        words_per_row: 275,
+        sample_count: 275,
+    };
+    let next = PadPolicy {
+        words_per_row: 120,
+        sample_count: 120,
+    };
+    let geo = Geometry::new(&batch, source, 21, 1 << 15, next, 20).unwrap();
+    assert_eq!(
+        (geo.a.rows, geo.h.rows, geo.h.physical_rows()),
+        (36, 40, Some(42))
+    );
+    assert_eq!(geo.mask_words, 15);
+    // The old A/H pads, U coefficients, and U pads together fit in the
+    // one additional W2 data row. W2's own pads are always separate.
+    assert_eq!(geo.w2.rows, 33);
+    assert_eq!(geo.old_position_bytes() * 275, 561_000);
+    assert_eq!(geo.w2.rows * (geo.w2.width + geo.w2.pads), 1_085_304);
+    assert!(matches!(
+        Geometry::new(&batch, source, 20, 1 << 15, next, 20),
+        Err(Error::Geometry)
+    ));
+    let tower = Tower::new(
+        geo,
+        Code {
+            width: 1024,
+            policy: next,
+            code_log: 15,
+        },
+        Code {
+            width: 2048,
+            policy: next,
+            code_log: 16,
+        },
+    )
+    .unwrap();
+    assert_eq!(tower.ordinary_payload_bytes(), 1_006_408);
+    let wire = tower.wire_shapes();
+    assert_eq!(wire.fold_rounds, [7, 6, 6]);
+    assert_eq!(wire.h.logical_rows(), 40);
+    assert_eq!(wire.h.physical_lanes(), 42);
+    assert_eq!(wire.a.pads(), 275);
+    assert_eq!(wire.w2.physical_lanes(), 68);
+    assert_eq!(wire.w3.checks(), 120);
+    assert_eq!(wire.w4.width(), 2048);
+    assert_eq!(wire.w4.depth(), 16);
+    assert_ne!(
+        wire.base_mask.hash_tag().column_key(),
+        wire.w4.hash_tag().column_key()
+    );
+}
+
+#[test]
+fn second_batch_ntt_agrees_with_direct_weights_and_private_witness() {
+    native_fixture(|batch, geo, a, h, proof, next| {
+        let pending = geo
+            .replay_first(batch, PARENT, a.root(), h.root(), proof)
+            .unwrap();
+        let ntt = NttTables::new(geo.a.code_log);
+        let bat = pending.batch_next(&ntt).unwrap();
+        let mut direct = pending.transcript();
+        direct.absorb(b"b6b-w2-bat-weights", b"scalar,ordered-source-and-u");
+        let scalar = direct.challenge_fp2();
+        let pairs: Vec<_> = pending
+            .generators()
+            .iter()
+            .map(|g| (g.at, direct.challenge_fp2(), direct.challenge_fp2()))
+            .collect();
+        assert_eq!(
+            (direct.state(), direct.counter()),
+            (bat.transcript().state(), bat.transcript().counter())
+        );
+        let mut dot = Fp2::ZERO;
+        for r in 0..geo.w2.rows {
+            let (data, _) = next.witness.row(r).unwrap();
+            for (c, (&value, &w)) in data.iter().zip(bat.row_weights(r).unwrap()).enumerate() {
+                let mut sum = pending.target_weight(r, c).unwrap().mul(scalar);
+                for &(at, a, u) in &pairs {
+                    sum = sum
+                        .add(a.mul_base(pending.source_weight(at, r, c).unwrap()))
+                        .add(u.mul_base(pending.u_weight(at, r, c).unwrap()));
+                }
+                assert_eq!(w, sum);
+                dot = dot.add(value.mul(w));
+            }
+        }
+        assert_eq!(dot, bat.target());
+        assert!(bat.row_weights(geo.w2.rows).is_none());
+        assert!(matches!(
+            pending.batch_next(&NttTables::new(geo.a.code_log - 1)),
+            Err(Error::Geometry)
+        ));
+    });
+}
+
+#[test]
+fn complete_masked_tower_verifies_and_refuses_changes_at_every_rung() {
+    fixture(|batch, source, _, _, _, _| {
+        let first = Geometry::new(batch, SOURCE, 4, 8, NEXT, 4).unwrap();
+        let terminal = Code {
+            width: 32,
+            policy: SOURCE,
+            code_log: 6,
+        };
+        let middle = Code {
+            width: 8,
+            policy: SOURCE,
+            code_log: 5,
+        };
+        let tower = Tower::new(first, middle, terminal).unwrap();
+        let ntt = NttTables::new(6);
+        let mut coins = Coins::from_os().unwrap();
+        let geo = tower.source_geometry();
+        let a = geo.commit_a(source.a_message, &ntt, &mut coins).unwrap();
+        let h = geo.commit_h(source.h_message, &ntt, &mut coins).unwrap();
+        let proof = tower
+            .prove(batch, PARENT, &a, &h, &ntt, &mut coins)
+            .unwrap();
+        let verify = |x| tower.verify(batch, PARENT, a.root(), h.root(), x, &ntt);
+        verify(&proof).unwrap();
+        assert_eq!(
+            (
+                proof.first.fold.rounds.len(),
+                proof.second.fold.rounds.len(),
+                proof.third.fold.rounds.len()
+            ),
+            (3, 2, 2)
+        );
+        assert!(tower
+            .verify(batch, [8; 32], a.root(), h.root(), &proof, &ntt)
+            .is_err());
+        assert!(tower
+            .verify(batch, PARENT, h.root(), a.root(), &proof, &ntt)
+            .is_err());
+
+        let fixture_bytes =
+            |c: &Column| (8 * c.words.len() + c.salt.len() + 32 * c.path.len()) as u128;
+        let prices = |p: &FoldProof| (16 + 32 * p.rounds.len()) as u128;
+        let first = 32
+            + prices(&proof.first.fold)
+            + proof
+                .first
+                .old_columns
+                .iter()
+                .map(|c| 8 + fixture_bytes(&c.a) + fixture_bytes(&c.h))
+                .sum::<u128>();
+        let latter = |r: &LaterRung| {
+            32 + prices(&r.fold)
+                + r.columns
+                    .iter()
+                    .map(|c| 8 + fixture_bytes(&c.column))
+                    .sum::<u128>()
+        };
+        let base = 48
+            + 16 * (proof.base.message_response.len() + proof.base.pad_response.len()) as u128
+            + proof
+                .base
+                .columns
+                .iter()
+                .map(|c| 8 + fixture_bytes(&c.data) + fixture_bytes(&c.mask))
+                .sum::<u128>();
+        assert_eq!(
+            first + latter(&proof.second) + latter(&proof.third) + base,
+            tower.ordinary_payload_bytes()
+        );
+
+        let mut p = proof.clone();
+        p.first.old_columns[0].h.path[0][0] ^= 1;
+        assert_eq!(verify(&p), Err(Error::Authentication));
+        let mut p = proof.clone();
+        p.second.columns[0].column.words.last_mut().unwrap().0 = P;
+        assert_eq!(verify(&p), Err(Error::NonCanonical));
+        let mut p = proof.clone();
+        p.second.fold.rounds[0][1].c0 = Fp(P);
+        assert_eq!(verify(&p), Err(Error::Fold(FoldError::NonCanonical)));
+        let mut p = proof.clone();
+        p.third.columns[0].column.salt[0] ^= 1;
+        assert_eq!(verify(&p), Err(Error::Authentication));
+        let mut p = proof.clone();
+        p.third.next_root[1] ^= 1;
+        assert!(verify(&p).is_err());
+        let mut p = proof.clone();
+        p.base.pad_response.pop();
+        assert_eq!(verify(&p), Err(Error::Geometry));
+        let mut p = proof.clone();
+        p.base.pad_response[0].c1 = Fp(P);
+        assert_eq!(verify(&p), Err(Error::NonCanonical));
+        let mut p = proof.clone();
+        p.base.mask_target = p.base.mask_target.add(Fp2::ONE);
+        assert!(verify(&p).is_err());
+        let mut p = proof.clone();
+        p.base.columns[0].mask.path[0][0] ^= 1;
+        assert_eq!(verify(&p), Err(Error::Authentication));
+        let mut p = proof.clone();
+        p.base.columns[0].data.words[0] = p.base.columns[0].data.words[0].add(Fp::ONE);
+        assert_eq!(verify(&p), Err(Error::Authentication));
+        let mut p = proof.clone();
+        p.base.message_response[0] = p.base.message_response[0].add(Fp2::ONE);
+        assert!(verify(&p).is_err());
+    });
+}
+
+#[test]
+fn base_requires_enough_data_capacity_and_defers_untrusted_dimensions() {
+    fixture(|batch, _, _, _, _, _| {
+        let first = Geometry::new(batch, SOURCE, 4, 8, NEXT, 4).unwrap();
+        let middle = Code {
+            width: 8,
+            policy: SOURCE,
+            code_log: 5,
+        };
+        let short_base = Code {
+            width: 16,
+            policy: SOURCE,
+            code_log: 6,
+        };
+        assert!(matches!(
+            Tower::new(first, middle, short_base),
+            Err(Error::Geometry)
+        ));
+    });
+}
