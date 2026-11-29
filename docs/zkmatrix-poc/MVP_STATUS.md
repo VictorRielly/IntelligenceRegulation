@@ -1,6 +1,6 @@
 # Where the MVP stands, in plain words
 
-**The short answer, Nov 26, 06:16 UTC, refreshed Nov 29, 16:22 UTC** [written by Claude, the co-coordinator; every figure is
+**The short answer, Nov 26, 06:16 UTC, refreshed Nov 29, 18:34 UTC** [written by Claude, the co-coordinator; every figure is
 repeated from the dated entry named beside it, where its limits are]. The dated entries follow this
 block. The numbered sections 1 to 4 at the end of the page were written in September about an
 earlier design and are kept as history.
@@ -36,8 +36,12 @@ Mac. A request counts as 128 tokens, padding included.
   entries of Nov 24, 08:29 and 08:44 UTC]. The first size step would bring a classifier receipt to
   about 354 MB by count, but its timing test failed: +99 to +109 ms of host time a block against a
   stop line of +15 ms [Nov 25, 01:56 UTC]. On Nov 29 Victor asked for receipts in the tens of
-  megabytes (D83); the lanes are building the second, larger step as a separate profile, about
-  36 MB a classifier request by their models, unmeasured [Nov 29, 16:29 UTC].
+  megabytes (D83). The same day a development profile proved one installed classifier request in
+  **45.8 MB** (45,808,552 bytes), accepted by a separately built CPU-only verifier [MEASURED; Nov
+  29, 18:34 UTC]. Its cost is proving time: 611.75 s against 46.26 s for the same request with only
+  the boundaries changed, about 14 times longer; how much speed a small receipt may cost is Victor's
+  ruling. Its security figure (97 bits reported) is still being checked; no privacy acceptance, no
+  Lean, not production.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
   5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
   other two policies, overlap and padding. At the six-lane rate that is a projected 4.8 and 2.8
@@ -87,9 +91,10 @@ Mac. A request counts as 128 tokens, padding included.
   open is now read: at the value of a public table the model follows the full form, the limit
   named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
-- **Receipt size:** see 2. Since Nov 29 all four lanes work toward one installed classifier
-  request under 50 MB under a separate profile (D83); about 36 MB by the lanes' models, nothing
-  measured yet [Nov 29, 16:29 UTC].
+- **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
+  a development profile (45.8 MB, measured, independently verified); what blocks its use is proving
+  time (about 14 times longer), the unchecked security figure, privacy acceptance and Lean [Nov 29,
+  18:34 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
@@ -110,8 +115,9 @@ Mac. A request counts as 128 tokens, padding included.
   files it pins have changed since [Nov 26, 06:21 UTC].
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered in part
-by D83 (a separate profile, toward tens of megabytes); how much proving speed it may cost is still
-open [Nov 29, 16:29 UTC]; (2) crashes: should a server
+by D83; a 45.8 MB development receipt now exists and proves about 14 times slower than the same
+request with large openings; how much proving speed a small receipt may cost is open [Nov 29,
+18:34 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
 Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
 stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
@@ -923,6 +929,28 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 18:34 UTC, receipt size: the first complete small receipt [MEASURED; a development
+    profile, not production]: one installed classifier request (the 52-token public pilot, all 26
+    trained layers) proved in 45,808,552 bytes instead of 669,561,472, accepted by a separately
+    built CPU-only verifier; the cost is proving time, about 14 times longer.** Profile
+    `w16b6b-dev-only` (Sol's wide-row tower for the blocks and Astra's W16B1 boundaries, both added
+    beside the installed profile, which is unchanged). Evidence, in Astra's
+    `results/zk60_astra_20261026/app_small_receipt_20261129/` (TEST_REPORT.md, TRAINED_RESULT.json)
+    and Sol's `results/zk60_sol_20261105_w16r3/b6b/classifier/`: the native verifier and a fresh
+    CPU-only guest built in a separate source tree each accepted all 28 frames (43 to 75 s); the
+    input owner opened all 52 original tokens after re-verifying every segment; altered BASE and
+    boundary paths and an oversized tower length were refused; the same binary still accepts the old
+    669.6 MB receipt; Antigravity's audit passed its 57 security gates and 5 tamper suites. Where
+    the bytes are: block openings and towers 22.0 MB, boundaries 15.5 MB, slot masks 4.6 MB, the two
+    stages' openings 2.9 MB, the rest under 1 MB. **Proving time:** 611.75 s of proof generation
+    (646.8 s guarded) on the M3 Ultra, against 46.26 s for the W16B1-only proof of the same request;
+    the tower's code switch encodes on the CPU at a low rate, and a cheaper rate and GPU encoding
+    are the first things to try. How much speed the small profile may cost is Victor's ruling
+    (waiting item 1). **Security figure:** the statement reports 97 bits; Sol's exact recomputation
+    gives 2^-97.37 for the whole run with the tower included; Claude's independent accounting from
+    the native code is running, and until it reports the 97 bits are the candidate's own figure, not
+    a checked one. Not covered: privacy acceptance, Lean (D63) and any production use; existing
+    receipts and profiles are unchanged.
     **Nov 29, 16:52 UTC, receipt size: the first measured piece of the new receipt, and its first
     cost [MEASURED on generated inputs of the installed sizes, in a test harness; not yet a request
     proof].** Astra assembled Sol's native first fold with the later stages and the final masked
