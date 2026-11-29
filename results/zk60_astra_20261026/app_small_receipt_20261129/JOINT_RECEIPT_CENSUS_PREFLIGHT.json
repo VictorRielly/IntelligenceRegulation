@@ -1,0 +1,32 @@
+{
+  "scope": "Structural fixtures with frozen /2 components and an inert J body. Native proof qualification is pending.",
+  "tagged_v2_archive_sha256": "432bf88def2824a95f35e68c5e60d6643859593ae4c610cfa0eb4543f965eba7",
+  "structural_frames_accepted": 28,
+  "rejected_controls": {
+    "truncated": 28,
+    "trailing_byte": 28,
+    "sequential_magic": 28,
+    "wrong_index": 28,
+    "missing_root": 1,
+    "extra_interior_root": 1,
+    "missing_final_opening": 1,
+    "duplicate_final_opening": 1,
+    "wrong_inner_version": 1,
+    "source_position_outside_domain": 1
+  },
+  "controls_rejected": 118,
+  "synthetic_frame_bytes": 31323492,
+  "components": {
+    "framing": 6048,
+    "slots": 721728,
+    "joint_root": 32,
+    "M": 4583968,
+    "A": 1805864,
+    "H": 1099480,
+    "token_input": 56916,
+    "block_AH_tower": 22401056,
+    "joint_opening": 648400
+  },
+  "full_path_joint_bytes": 648432,
+  "canonical_geometry_ceiling": 32014772
+}
