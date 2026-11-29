@@ -1,0 +1,101 @@
+W16B6B accounting, proposed patch (not applied), 2026-11-29. See W16B6B_RUN_ACCOUNTING_20261129.md.
+
+PART A (block_compact.rs): no transcript change. Adds tower_error_of, the same per-block sum derived from
+the verifier-owned wire shapes, and a test that ties the shapes, the fold rounds and the fixed constant
+(2^-103.6534 a block, 2^-98.9530 over 26 blocks) together. tower_error and its float are unchanged, so the
+parameter line, the 97-bit floor and the proof Astra ran stay valid; Sol's audit_tower_bound.py anchors hold.
+
+PART B (overlay.py): TRANSCRIPT-CHANGING, for registration, not needed for acceptance. push_block_openings
+stops counting the old A/H allowances at a W16B6B shape (60 openings, 27 at unique decoding instead of
+112 / 79) and the whole-run words name the tower. The floor stays 97 (97.3774 bits). It changes the
+parameter line, so it needs a fresh complete proof, and audit_classifier_floor.py's 112/79 anchor must move.
+Apply Part A alone by taking only the first file below.
+
+--- a/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs
+@@ -115,6 +115,30 @@
+     let columns = 2.0*(miss(1<<20,1<<21,275) + miss(1<<15,1<<20,120) + miss(1024,1<<15,120))
+         + miss(2048,1<<16,120);
+     fold_lines + columns + ((1u64<<16)+4096) as f64/field
++}
++
++/// W16B6B checked accounting (W16B6B_RUN_ACCOUNTING_20261129.md): the same
++/// per-block sum as `tower_error`, derived from the verifier-owned wire shapes
++/// so that a changed tower cannot keep a stale constant. Each column term is
++/// the delta/2 rule (1 - (e + 1)/N)^t, e = floor((N - K)/2), K = width + pads:
++/// two position lists (folded source, U row) at A/H, W2 and W3, one at BASE.
++/// One line N/p^2 per fold round at A/H, W2 and W3, and BASE's lambda line at
++/// W4. The 1,232 counted small-field events stay inside the carried 4096.
++pub(super) fn tower_error_of(t: &Tower) -> f64 {
++    let s = t.wire_shapes();
++    let field = (crate::field::P as f64).powi(2);
++    let miss = |w: usize, p: usize, q: usize, d: u32| {
++        let n = 1u64 << d;
++        let e = (n - (w + p) as u64) / 2;
++        (1.0 - ((e + 1) as f64) / (n as f64)).powi(q as i32)
++    };
++    let columns = 2.0 * (miss(s.a.width(), s.a.pads(), s.a.checks(), s.a.depth())
++        + miss(s.w2.width(), s.w2.pads(), s.w2.checks(), s.w2.depth())
++        + miss(s.w3.width(), s.w3.pads(), s.w3.checks(), s.w3.depth()))
++        + miss(s.w4.width(), s.w4.pads(), s.w4.checks(), s.w4.depth());
++    let lines = (s.fold_rounds[0] << s.a.depth()) + (s.fold_rounds[1] << s.w2.depth())
++        + (s.fold_rounds[2] << s.w3.depth()) + (1usize << s.w4.depth());
++    lines as f64 / field + columns + 4096.0 / field
+ }
+ 
+ #[cfg(test)]
+@@ -150,4 +174,27 @@
+         assert_eq!((b.a_mask_base, b.h_mask_base, b.m_rows()), (2280, 2516, 50));
+         assert_eq!(tower(&b).unwrap().ordinary_payload_bytes(), 1_006_408);
+     }
+-}
++
++    #[test]
++    fn b6b_tower_allowance_is_the_itemised_sum_of_its_wire_shapes() {
++        let c = shape::NormCalibration {
++            tn: 9, cn_a: 848, cn_m: 1716, ceps: 2439,
++            sh_ao: 7, sh_qkv: 8, sh_s: 7, sh_o: 9, sh_g: 8, sh_h: 16, sh_z: 8,
++        };
++        let compact = Shape::accuracy_trained(W16B6B_SHIELD_T128_H24, &c, 9, 20).unwrap();
++        let t = tower(&Layout::for_shape(&compact).unwrap()).unwrap();
++        let s = t.wire_shapes();
++        assert_eq!(s.fold_rounds, [7, 6, 6]);
++        for x in [s.a, s.h] {
++            assert_eq!((x.width(), x.pads(), x.checks(), x.depth()), (1 << 20, 275, 275, 21));
++        }
++        assert_eq!((s.w2.width(), s.w2.pads(), s.w2.checks(), s.w2.depth(), s.w2.logical_rows()), (1 << 15, 120, 120, 20, 33));
++        assert_eq!((s.w3.width(), s.w3.pads(), s.w3.checks(), s.w3.depth(), s.w3.logical_rows()), (1024, 120, 120, 15, 33));
++        assert_eq!((s.w4.width(), s.w4.pads(), s.w4.checks(), s.w4.depth(), s.w4.logical_rows()), (2048, 120, 120, 16, 1));
++        let (fixed, derived) = (tower_error(), tower_error_of(&t));
++        assert!((fixed - derived).abs() <= 1e-12 * fixed, "{fixed:e} {derived:e}");
++        // w16b6b_run_accounting.out.txt: 2^-103.6534 a block, 2^-98.9530 over 26 blocks
++        assert!((-fixed.log2() - 103.6534).abs() < 1e-3);
++        assert!((-(26.0 * fixed).log2() - 98.9530).abs() < 1e-3);
++    }
++}
+--- a/results/zk60_sol_20261105_w16r3/b6b/classifier/overlay.py
++++ b/results/zk60_sol_20261105_w16r3/b6b/classifier/overlay.py
+@@ -92,6 +92,23 @@
+         ("let omitted = super::run::omitted_bound(col.len(), special, special_field, l + 2);",
+          "let omitted = super::run::omitted_bound(col.len(), special, special_field, l + 2)\n"
+          "        + if super::super::block_compact::enabled(sh) {l as f64 * super::super::block_compact::tower_error()} else {0.0};"),
++        # PART B (transcript-changing; see W16B6B_RUN_ACCOUNTING_20261129.md section 5)
++        ('super::run::whole_run_words(&self.whole_run, "column-plus-logup-derived-plus-pcs-field-and-sumcheck-bound")',
++         'super::run::whole_run_words(&self.whole_run, if super::super::block_compact::enabled(sh) '
++         '{"column-plus-logup-derived-plus-pcs-field-and-sumcheck-plus-one-b6b-attached-tower-per-block-delta-half-bound"} '
++         'else {"column-plus-logup-derived-plus-pcs-field-and-sumcheck-bound"})'),
++    ])
++    # PART B: a W16B6B block's A and H are opened only inside its tower; count M and the boundaries only
++    edit(cli / "run.rs", [
++        ("    for _ in 0..l {\n        col.push(core);\n        col.push(core);\n        col.push(mask_opening_log2());\n    }",
++         "    // W16B6B: A and H are opened only inside the attached tower, priced by\n"
++         "    // block_compact::tower_error in the classifier's omitted bound\n"
++         "    let compact = super::super::block_compact::enabled(sh);\n"
++         "    for _ in 0..l {\n        if !compact {\n            col.push(core);\n            col.push(core);\n        }\n"
++         "        col.push(mask_opening_log2());\n    }"),
++        ("    (3 * l + 1, (2 * l) as f64 * core_f.exp2() + (l + 1) as f64 * edge_f.exp2())",
++         "    let ah = if compact { 0 } else { 2 * l };\n"
++         "    (ah + l + 1, ah as f64 * core_f.exp2() + (l + 1) as f64 * edge_f.exp2())"),
+     ])
+     edit(cli / "classify_w16r2.rs", [
+         ('pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";',
