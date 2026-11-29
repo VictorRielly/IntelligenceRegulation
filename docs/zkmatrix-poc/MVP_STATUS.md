@@ -23,9 +23,12 @@ earlier design and are kept as history.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
 
-**2. How fast, against the target?** The target is at least 110 proved tokens a second for a private 8B
-model on one GPU, amortized with every receipt verified (D64/D65); 50 is the milestone on the way (D64),
-the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
+**2. How fast, against the target?** The governing measure is the overhead factor, unproved inference
+throughput over proof throughput for the same model and machine: for the final application, regulating
+AI companies, it must be a reasonably small constant; other applications may run slower (D86, Nov 29;
+the inference baseline is not measured yet). The absolute headline is at least 110 proved tokens a
+second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
+milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
 
 - **The app's classifier profile, six prover lanes: 48.6 to 50.0** [MEASURED Nov 22; the first dated
