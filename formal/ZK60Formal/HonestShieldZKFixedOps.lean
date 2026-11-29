@@ -2054,7 +2054,7 @@ def squeezeVecSched (base tip : ℕ) (j : ℕ) : RawPtSpec :=
 /-- **`trSqueezeVecKeyed` slice (`n` `.squeeze`s)**: `res` returns `[v base, ..., v (base+n-1)]`! -/
 theorem trSqueezeVecSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {key : Option Dig}
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins) :
-    ∀ (n : ℕ) (t : Tr) (base : ℕ) (st : TrChainState base) (htip : st.hasTip = true) (hnoPos : st.afterPosTag = false),
+    ∀ (n : ℕ) (t : Tr) (base : ℕ) (st : TrChainState base), st.hasTip = true → st.afterPosTag = false →
     SliceSpec Lq tag key domain shape c
       (trSqueezeVecKeyed Lq h47 key n t)
       base n n n n 0 0 st (trChainAfterVec base st n) (fun _ => False) (squeezeVecSched base st.trTip)
@@ -2116,7 +2116,7 @@ theorem trSqueezeVecSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {key : O
       h1.seq h2 (fun _ hf => False.elim hf)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         ⟨by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn],
-         by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn] <;> omega,
+         by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn],
          by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn]⟩
         (fun _ h => by rcases h with h | h <;> exact h) (fun _ _ hp => hp)
         (fun _ _ res _ hr => ⟨hr.1, by simp only [trChainAfterVec, Nat.succ_ne_zero, ↓reduceDIte]; exact hr.2⟩)
@@ -2179,7 +2179,7 @@ theorem trSqueezeVecSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {key : O
 /-- **`trChallengeFp2VecKeyed` slice (`n` `.squeeze`s)**: `res` returns `[(challengeFp2Of (v (base+k))) | k < n]`! -/
 theorem trChallengeFp2VecSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {key : Option Dig}
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins) :
-    ∀ (n : ℕ) (t : Tr) (base : ℕ) (st : TrChainState base) (htip : st.hasTip = true) (hnoPos : st.afterPosTag = false),
+    ∀ (n : ℕ) (t : Tr) (base : ℕ) (st : TrChainState base), st.hasTip = true → st.afterPosTag = false →
     SliceSpec Lq tag key domain shape c
       (trChallengeFp2VecKeyed Lq h47 key n t)
       base n n n n 0 0 st (trChainAfterVec base st n) (fun _ => False) (squeezeVecSched base st.trTip)
@@ -2241,7 +2241,7 @@ theorem trChallengeFp2VecSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {ke
       h1.seq h2 (fun _ hf => False.elim hf)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         ⟨by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn],
-         by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn] <;> omega,
+         by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn],
          by unfold st1 trChainAfterVec trChainTip; by_cases hn : n = 0 <;> simp [hn]⟩
         (fun _ h => by rcases h with h | h <;> exact h) (fun _ _ hp => hp)
         (fun _ _ res _ hr => ⟨hr.1, by simp only [trChainAfterVec, Nat.succ_ne_zero, ↓reduceDIte]; exact hr.2⟩)
@@ -2360,10 +2360,10 @@ theorem posTagSliceSpec {Lq : ℕ} (h47 : 47 ≤ Lq) {tag : MTag} {key : Option 
           refine Finset.filter_eq_empty_iff.mpr fun k _ hk => ?_
           dsimp only [sched] at hk; split_ifs at hk <;> cases hk
         rw [hemp, Finset.card_empty]
-      hleaf_tree := fun j _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs <;> cases hs
-      hleaf_inj := fun i _ _ _ _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs <;> cases hs
-      hnode_bounds := fun j _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs <;> cases hs
-      hnode_inj := fun i _ _ _ _ _ _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs <;> cases hs
+      hleaf_tree := fun j _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs
+      hleaf_inj := fun i _ _ _ _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs
+      hnode_bounds := fun j _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs
+      hnode_inj := fun i _ _ _ _ _ _ _ _ _ hs => by dsimp only [sched] at hs; split_ifs at hs
       htr_lt := fun j h1' h2' _ => by
         dsimp only [sched]
         by_cases hjb : j = base
@@ -2712,10 +2712,10 @@ theorem hdrSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag} {key : Optio
           refine Finset.filter_eq_empty_iff.mpr fun k _ hk => ?_
           unfold hdrSched at hk; split_ifs at hk <;> cases hk
         rw [hemp, Finset.card_empty]
-      hleaf_tree := fun j _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs <;> cases hs
-      hleaf_inj := fun i _ _ _ _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs <;> cases hs
-      hnode_bounds := fun j _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs <;> cases hs
-      hnode_inj := fun i _ _ _ _ _ _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs <;> cases hs
+      hleaf_tree := fun j _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs
+      hleaf_inj := fun i _ _ _ _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs
+      hnode_bounds := fun j _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs
+      hnode_inj := fun i _ _ _ _ _ _ _ _ _ hs => by unfold hdrSched at hs; split_ifs at hs
       htr_lt := fun j h1 h2 _ => by
         unfold hdrSched
         by_cases hjb : j = base
@@ -2795,7 +2795,7 @@ def scFixedSched (base tip : ℕ) (j : ℕ) : RawPtSpec :=
 theorem scProveFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag} {key : Option Dig}
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins) :
     ∀ (n : ℕ) (active : Bool) (p : WProver n) (t : Tr) (base : ℕ)
-      (st : TrChainState base) (htip : st.hasTip = true) (hnoPos : st.afterPosTag = false),
+      (st : TrChainState base), st.hasTip = true → st.afterPosTag = false →
     SliceSpec Lq tag key domain shape c
       (scProveFixedProg Lq hL20 key n active p t)
       base (2 * n) (2 * n) (2 * n) (2 * n) 0 0 st (trChainAfterVec base st (2 * n))
@@ -2987,7 +2987,7 @@ def absorbVecSched (base tip : ℕ) (j : ℕ) : RawPtSpec :=
 theorem trAbsorbVecsFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag} {key : Option Dig}
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins) :
     ∀ (k : ℕ) (vs : List (List Fp2)) (t : Tr) (base : ℕ)
-      (st : TrChainState base) (htip : st.hasTip = true),
+      (st : TrChainState base), st.hasTip = true →
     SliceSpec Lq tag key domain shape c
       (trAbsorbVecsFixed Lq hL20 key k vs t)
       base k k k k 0 0 st (trChainAfterVec base st k) (fun _ => False) (absorbVecSched base st.trTip)
@@ -3019,7 +3019,7 @@ theorem trAbsorbVecsFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag
         (fun _ v t' => t'.state = v (trChainAfterVec base st (k + 1)).trTip) :=
       h1.seq h2 (fun _ hf => False.elim hf) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         ⟨by unfold st1 trChainAfterVec trChainTip; by_cases hk : k = 0 <;> simp [hk],
-         by unfold st1 trChainAfterVec trChainTip; by_cases hk : k = 0 <;> simp [hk] <;> omega,
+         by unfold st1 trChainAfterVec trChainTip; by_cases hk : k = 0 <;> simp [hk],
          by unfold st1 trChainAfterVec trChainTip; by_cases hk : k = 0 <;> simp [hk]⟩
         (fun _ h => by rcases h with h | h <;> exact h) (fun _ _ hp => hp)
         (fun _ _ t' _ ht' => by
@@ -3237,7 +3237,6 @@ theorem slotProve_key (H : HIn → Dig) (P : BlockParams) (D : SlotData P) (s : 
   split at h
   · cases h
   · split_ifs at h
-    all_goals try cases h
     split at h
     · cases h
     · split at h
@@ -3727,7 +3726,7 @@ theorem slotsProveFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag} 
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins)
     (P : BlockParams) (D : SlotData P) (b g a : Fp2) :
     ∀ (m : ℕ) (active : Bool) (recs : List SlotRec) (s : ℕ) (acc : Acc) (t : Tr)
-      (base : ℕ) (st : TrChainState base) (htip : st.hasTip = true) (hnoPos : st.afterPosTag = false),
+      (base : ℕ) (st : TrChainState base), st.hasTip = true → st.afterPosTag = false →
     SliceSpec Lq tag key domain shape c
       (slotsProveFixedProg Lq hL20 key P D b g a m active recs s acc t)
       base (slotsFixedLen P s m) (slotsFixedLen P s m) (slotsFixedLen P s m) (slotsFixedLen P s m) 0 0
@@ -3967,7 +3966,7 @@ theorem zkBMaskFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag} {ke
         (fun _ v res => res.2.state = v (b4 + 64 - 1)) := fun qw t1 =>
     let hch := (trChallengeFp2VecSliceSpec (Lq := Lq) (by omega) hsep domain shape c (2 * S + 2) t1 b2 st2 rfl rfl).congr
       rfl le_rfl le_rfl le_rfl le_rfl le_rfl
-      (by apply TrChainState.ext <;> simp [TrChainState.cast, trChainAfterVec, st3, show 2 * S + 2 ≠ 0 by omega])
+      (by apply TrChainState.ext <;> simp [TrChainState.cast, trChainAfterVec, st3])
       (fun _ h => h) (fun _ _ hp => hp) (fun _ _ r _ hr => by
         unfold trChainAfterVec at hr; rw [dite_eq_right (by omega)] at hr; exact hr)
     hch.seq
@@ -4085,6 +4084,7 @@ theorem openingAuditFixedProg_run_core (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (tag : 
         ((t.challengeFp2Vec (liftH G) nClaims).2.challengeFp2Vec (liftH G) rows).1 g.rows g.prox = true then
       res = (some (bOpen (liftH G) tag prm depth T cl t).1, (bOpen (liftH G) tag prm depth T cl t).2)
     else res.1 = none := by
+  have _ := hgr
   dsimp only
   unfold openingAuditFixedProg
   simp only [Bool.true_and, decide_eq_true hsum, decide_eq_true hglen]

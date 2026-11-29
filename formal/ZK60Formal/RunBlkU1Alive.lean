@@ -1759,54 +1759,6 @@ private theorem shdU1A_inst_vd_hW_of_E (G : QB Lq → Dig) (s : ClsStmt Hdr) (rc
   unfold vdWout
   rw [vdByte_eq _ _ habs (by omega)]
 
-private theorem shdU1A_inst_r1_zero : (DI).r1 0 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  exact (shdU1_hb0 U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hr1
-
-private theorem shdU1A_inst_r1_out : (DI).r1 27 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  dsimp only [ebData, rkData]
-  rw [show (27 : ℕ) = 26 + 1 from rfl, rxPs_out]
-  exact (shdU1_hbL U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hr1
-
-private theorem shdU1A_inst_h0_zero : (DI).h0 0 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  exact (shdU1_hb0 U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hh0
-
-private theorem shdU1A_inst_h0_out : (DI).h0 27 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  dsimp only [ebData, rkData]
-  rw [show (27 : ℕ) = 26 + 1 from rfl, rxPs_out]
-  exact (shdU1_hbL U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hh0
-
-private theorem shdU1A_inst_h1_zero : (DI).h1 0 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  exact (shdU1_hb0 U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hh1
-
-private theorem shdU1A_inst_h1_out : (DI).h1 27 = [] := by
-  unfold shdU1_RkD_inst
-  rw [shdU1_RkD_eq_ebData]
-  dsimp only [ebData, rkData]
-  rw [show (27 : ℕ) = 26 + 1 from rfl, rxPs_out]
-  exact (shdU1_hbL U hbij tag shieldDPos0 Lq (shdU1A_le64 hL20) hL20 key domain hs hL 26 shdU1A_zero_lt_26
-    (RnI).pf PkI (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).hh1
-
 include hU in
 /-- **Concrete `shdU1_RkD_inst` block slots alive (`RaTermAtB`) across all 26 blocks.** -/
 theorem shdU1_inst_hsl_blk
@@ -1946,8 +1898,11 @@ theorem shdU1_inst_hsl_blk
     _ _ _ _ (shdU1_blks_length hR).symm A G hE hW.1 hW.2 (fun h => hBad (Or.inl h)) hA hM
 
 include hU in
-/-- **Concrete `shdU1_RkD_inst` `rtKslW.Al` combiner**: takes ONLY stage `0` and stage `27` slot aliveness and
-discharges all 26 blocks automatically via `ra_hal_slBW` + `shdU1_inst_hsl_blk`. -/
+/-- **Concrete `shdU1_RkD_inst` `rtKslW.Al` combiner**: discharges all 26 interior blocks automatically
+via `ra_hal_slBW` + `shdU1_inst_hsl_blk`, given the run-level setting hypotheses (`hU`, `hbij`,
+`hL20`, `hL64`, `hs`, `hL`, `hhdrFit`, `hR`), validity `hD`, acceptance `hE`, event-avoidance
+hypotheses (`hBad : ¬ BadI A G`, `hA : ¬ rtKAW.Dm`, `hM : ¬ rtKMW.Dm`), and stage `0` / stage `27`
+slot aliveness (`hS0`, `hS1`). -/
 theorem shdU1_inst_KslW_al
     (hD : (DI).ValidW (Exec.Block.absOfC (chainEncB key domain hs Lq hL)) (RnI).pf)
     (A : OC (QB Lq) Dig (ClsStmt Hdr × ClsReceipt)) (G : QB Lq → Dig)
@@ -2171,8 +2126,14 @@ theorem shdU1_inst_KR1W_al
     (Rp.blks.length + 2) (A.runLog G).2 G (A.run G).1 (A.run G).2 hE
     (shdU1_inst_hR1_blk U hbij Lq hL20 hL64 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold
       bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck hD A G hR0)
-    (fun _ h => by rw [shdU1A_inst_r1_zero] at h; exact absurd h List.not_mem_nil)
-    (fun _ h => by rw [shdU1A_inst_r1_out] at h; exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).1] at h
+      exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).1] at h
+      exact absurd h List.not_mem_nil)
 
 /-- **Concrete `shdU1_RkD_inst` `hH0_blk` across all 26 blocks.** -/
 theorem shdU1_inst_hH0_blk
@@ -2245,8 +2206,14 @@ theorem shdU1_inst_KH0W_al
     (Rp.blks.length + 2) (A.runLog G).2 G (A.run G).1 (A.run G).2 hE
     (shdU1_inst_hH0_blk U hbij Lq hL20 hL64 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold
       bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck hD A G hR1)
-    (fun _ h => by rw [shdU1A_inst_h0_zero] at h; exact absurd h List.not_mem_nil)
-    (fun _ h => by rw [shdU1A_inst_h0_out] at h; exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.1] at h
+      exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.1] at h
+      exact absurd h List.not_mem_nil)
 
 include hU in
 /-- **Concrete `shdU1_RkD_inst` `hH1_blk` across all 26 blocks.** -/
@@ -2352,8 +2319,14 @@ theorem shdU1_inst_KH1W_al
     (Rp.blks.length + 2) (A.runLog G).2 G (A.run G).1 (A.run G).2 hE
     (shdU1_inst_hH1_blk U hU hbij Lq hL20 hL64 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold
       bInRow wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck hD A G hE hBad hM hsl)
-    (fun _ h => by rw [shdU1A_inst_h1_zero] at h; exact absurd h List.not_mem_nil)
-    (fun _ h => by rw [shdU1A_inst_h1_out] at h; exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil0 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.2] at h
+      exact absurd h List.not_mem_nil)
+    (fun _ h => by
+      rw [(shdU1_RkD_inst_nil27 U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+        wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck).2.2] at h
+      exact absurd h List.not_mem_nil)
 
 include hU in
 /-- **Concrete `shdU1_RkD_inst` `hLU_blk` across all 26 blocks.** -/

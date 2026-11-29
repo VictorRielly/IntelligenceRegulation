@@ -147,8 +147,8 @@ theorem slotProveFixedProg_canon_shape (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : 
           ((polySlotData P shdP_U shdP_hbij scalar poly terms).strat s hist acc df (challengeFp2Of (v (base + P.draws s + 1)))) _).res
           H v (base + P.draws s + 1 + 1 + 1)
         by_cases hes : ((scr.2.1.drop (Exec.Block.slotShape P s).1).any (fun x => x.isZero || decide (x = Fp2.one))) = true
-        · rw [if_pos hes] at h1; cases h1
-        · rw [if_neg hes] at h1
+        · rw [ite_eq_left hes] at h1; cases h1
+        · rw [ite_eq_right hes] at h1
           cases hchk : Exec.Block.slotDefChecks P s acc df with
           | error _ => rw [hchk] at h1; cases h1
           | ok _ =>
@@ -160,7 +160,7 @@ theorem slotProveFixedProg_canon_shape (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : 
               cases htv : Exec.Block.tabVals _ _ _ df.tabs 0 with
               | error _ => rw [htv] at h1; cases h1
               | ok _ =>
-                rw [htv] at h1; simp only [Option.some.injEq, Prod.mk.injEq] at h1
+                rw [htv] at h1
                 obtain ⟨rfl, -, -⟩ := h1
                 dsimp only [scr, polySlotData]
                 refine ⟨⟨hSc s hist acc df _,
@@ -1308,7 +1308,7 @@ theorem blkSegFixedProg_decode_ptAt_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
     (fun _ => merkleTableProg_ptAt_eq Lq (by omega) tag 16 4577 (by omega) _ _ _ _ H vf _ j fun r hr => by
       have hdA : shdTreeDepthOf (.a s) = 16 := by unfold shdTreeDepthOf shdAHDepth; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]
       have ho := hVis (.a s) (Fin.cast (by rw [hdA]) r) (by
-        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, base, Nat.add_sub_cancel, Fin.val_cast] at hr ⊢; omega)
+        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, Nat.add_sub_cancel, Fin.val_cast] at hr ⊢; omega)
       refine hACols r.val ?_
       dsimp only [Fin.val_cast] at ho
       unfold shdOpenedCols shdTreeSqBase at ho; dsimp only at ho; rw [hdA, ite_eq_right hs0, ite_eq_right hs27] at ho
@@ -1320,7 +1320,7 @@ theorem blkSegFixedProg_decode_ptAt_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
   refine ptAt_andThen_same (merkleTableProg_ptLen Lq (by omega) tag 12 50 (by omega) _ _) (merkleTableProg_ptLen Lq (by omega) tag 12 50 (by omega) _ _) (merkleTableProg_res ..) (merkleTableProg_res ..)
     (fun _ => merkleTableProg_ptAt_eq Lq (by omega) tag 12 50 (by omega) _ _ _ _ H vf _ j fun r hr => by
       have ho := hVis (.m s) r (by
-        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, base, Nat.add_sub_cancel] at hr ⊢; omega)
+        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, Nat.add_sub_cancel] at hr ⊢; omega)
       refine hMCols r.val ?_
       unfold shdOpenedCols shdTreeDepthOf shdTreeSqBase at ho; dsimp only at ho; rw [ite_eq_right hs0, ite_eq_right hs27] at ho
       have hidx : 209507 + blkStepFixedLen * k.val + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 1 + 1 + 1 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + 1283 + 2 * 23 + 5
@@ -1335,7 +1335,7 @@ theorem blkSegFixedProg_decode_ptAt_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
     (fun _ => merkleTableProg_ptAt_eq Lq (by omega) tag 16 4390 (by omega) _ _ _ _ H vf _ j fun r hr => by
       have hdH : shdTreeDepthOf (.h s) = 16 := by unfold shdTreeDepthOf shdAHDepth; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]
       have ho := hVis (.h s) (Fin.cast (by rw [hdH]) r) (by
-        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, base, Nat.add_sub_cancel, Fin.val_cast] at hr ⊢; omega)
+        unfold shdTreeBase; dsimp only; rw [ite_eq_right hs0, ite_eq_right hs27]; simp only [s, Nat.add_sub_cancel, Fin.val_cast] at hr ⊢; omega)
       refine hHCols r.val ?_
       dsimp only [Fin.val_cast] at ho
       unfold shdOpenedCols shdTreeSqBase at ho; dsimp only at ho; rw [hdH, ite_eq_right hs0, ite_eq_right hs27] at ho
@@ -1417,7 +1417,7 @@ private theorem blkSegFixedProg_snd_cr_indep {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^
       cases ho with
       | none => rfl
       | some _ =>
-        cases bo₁ <;> cases bo₂ <;> simp only [BlkSegSndEq, PProg.res] <;> (try split) <;> (try split) <;> rfl
+        cases bo₁ <;> cases bo₂ <;> simp only [BlkSegSndEq, PProg.res] <;> (try split) <;> rfl
 
 private theorem seg_snd_trans
     {a b c : Option ((Dig → List UInt8) × Carry) × MerkleLevels 16 × Tr}
@@ -1752,7 +1752,7 @@ theorem outcSegFixedProg_decode_ptAt_eq (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
       unfold shdOpenedCols shdTreeDepthOf shdTreeSqBase at hr; dsimp only at hr; rw [ite_eq_right (by omega)] at hr
       have hidx : 209507 + blkStepFixedLen * 26 + 1 + 1 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 2 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 290 + zkBMaskFixedLen 8 + openingAuditFixedLen 29 76 16 shdP_stgPrm.nQ + openingAuditFixedLen 10 38 5 shdP_stgPrm.nQ + 2 + 38 + 2 + 1
           = 209507 + blkStepFixedLen * 26 + outcSegFixedLen - 64 := by
-        simp only [outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm, Exec.R13.r13Prm]; omega
+        simp only [outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm]; omega
       rw [hidx]; exact hr),
     fun j hVis => ?_⟩
   unfold outcSegFixedProg
