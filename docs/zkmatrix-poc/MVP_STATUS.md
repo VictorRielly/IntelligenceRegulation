@@ -937,8 +937,9 @@ item was re-checked against the source by the coordinator.
     where it comes from is not known. The next tick fits it from the traces.
     **Nov 29, 20:27 UTC, receipt size, D84: the small profile's proof generation is down from 548.3
     s to 126.0 s on the same trained request, with two byte-neutral changes [MEASURED, Astra's
-    combined run, guard 6e91afabeff7; the CPU replay of this receipt is running and its acceptance
-    is not yet recorded].** The two changes: the first fold's round function as a CPU kernel with a
+    combined run, guard 6e91afabeff7; the receipt accepted by the retained frozen `/1` CPU-only
+    verifier, the one that accepted the original receipt, not flagged, floor 97, Astra's guard
+    b43b6239, recorded 20:29 UTC].** The two changes: the first fold's round function as a CPU kernel with a
     table in place of the recursion (Sol; its byte-identity gate passed at 1, 3 and 8 workers on a
     trained block), and the GPU encoder for the wide commitments (Antigravity). The round function
     went from 305.0 s to 19.6 s over the 182 calls, with all eight workers running tiles; the GPU
