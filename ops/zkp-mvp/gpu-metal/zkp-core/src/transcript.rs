@@ -187,11 +187,17 @@ impl Transcript {
     /// [UPERF3-XX] A copy of the transcript (state + counter) so a device
     /// attempt can be abandoned without disturbing the caller's transcript.
     pub fn clone_state(tr: &Transcript) -> Transcript {
-        assert!(tr.masker.is_none(), "transcript: clone_state with a masker installed");
+        Self::try_clone_state(tr).expect("transcript: clone_state with a masker installed")
+    }
+
+    /// Fallible counterpart for a caller that must refuse while a round
+    /// masker is active. Failure leaves the original completely unchanged.
+    pub fn try_clone_state(tr: &Transcript) -> Option<Transcript> {
+        if tr.masker.is_some() { return None; }
         // [ZK60 D19, ruling T-7] the MODE travels with the clone: the run's
         // position tags are squeezed from a discarded clone, and a clone that
         // dropped the key would squeeze them under the legacy function.
-        Transcript { state: tr.state, counter: tr.counter, masker: None, masked_rounds: Vec::new(), key: tr.key }
+        Some(Transcript { state: tr.state, counter: tr.counter, masker: None, masked_rounds: Vec::new(), key: tr.key })
     }
 }
 

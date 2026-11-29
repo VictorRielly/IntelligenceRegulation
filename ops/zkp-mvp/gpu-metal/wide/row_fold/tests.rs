@@ -409,6 +409,27 @@ fn prover_refuses_a_false_batched_claim_before_emitting_a_fold_round() {
 }
 
 #[test]
+fn only_opt_in_first_fold_continues_past_a_zero_draw() {
+    fixture(|_, source, mask, union, aa, hh| {
+        let a0 = aa.iter().map(|p| Published { weight: Fp2::ZERO, ..*p }).collect::<Vec<_>>();
+        let h0 = hh.iter().map(|p| Published { weight: Fp2::ZERO, ..*p }).collect::<Vec<_>>();
+        assert!(matches!(Batch::new(union, &a0, &h0), Err(FoldError::DegenerateChallenge)));
+        let batch = Batch::with_zero_policy(union, &a0, &h0, true).unwrap();
+        assert_eq!(batch.targets, Fp2::ZERO);
+        let zero = || Scripted { force_zero: true, ..Scripted::new() };
+        let mut prover = zero();
+        let (p0, s0, carry0) = prove(&batch, POLICY, source, roots(), mask, &mut prover).unwrap();
+        let mut verifier = zero();
+        let v0 = replay(&batch, POLICY, roots(), &p0, &mut verifier).unwrap();
+        assert_eq!(s0, v0);
+        assert_eq!(s0.epsilon, Fp2::ZERO);
+        assert_eq!(s0.target, batch.evaluate_carry(&v0, &carry0.message, mask).unwrap());
+        assert_eq!(prover.log, verifier.log);
+        assert_eq!(prover.state, verifier.state);
+    });
+}
+
+#[test]
 fn first_fold_admission_requires_every_site_and_the_terminal_h_balance() {
     fixture(|_, _, _, union, aa, hh| {
         assert!(matches!(

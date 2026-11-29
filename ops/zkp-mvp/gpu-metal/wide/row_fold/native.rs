@@ -79,6 +79,7 @@ pub enum Error {
     NonCanonical,
     Authentication,
     Terminal,
+    CallerState,
     Allocation,
     Backend,
     Source(crate::Error),

@@ -289,7 +289,7 @@ pub(crate) const CHUNK_OVERLAPS: [(&str, usize); 3] = [
 pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
 
 pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
-    if run_profile == super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {
+    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2) {
         return Ok(8);
     }
     #[cfg(test)]
@@ -378,6 +378,7 @@ pub(crate) fn registered_classify_runs() -> Vec<(&'static str, Shape)> {
         v.push((run, Shape::accuracy_trained(block, &r13_census_calibration(), 9, 20).expect("the W16R2 Shieldstral block shape")));
     }
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
     v
 }
@@ -1393,7 +1394,7 @@ pub(crate) fn whole_run_of_classifier(sh: &Shape, l: usize, cp: &ClassifierProfi
     col.push(t.per_opening_log2(t.ep_log_n, t.ep_inv_rate));
     // the L blocks (A, H, M) and the L + 1 boundaries, under the block
     // profile's regime (W16R2 review F6; the token run's helper, same order)
-    let (special, special_field) = super::run::push_block_openings(sh, l, &mut col);
+    let (special, special_field) = super::run::push_classifier_block_openings(sh, l, &mut col);
     let mut lk = vec![super::stage_out_c::logup_size(&super::stage_out_c::layout(sh, cp))];
     let field_log2 = 2.0 * (P as f64).log2();
     let column: f64 = col.iter().map(|x| x.exp2()).sum();
@@ -1413,7 +1414,7 @@ pub(crate) fn whole_run_of_classifier(sh: &Shape, l: usize, cp: &ClassifierProfi
     num += (n_in + r_in * (3 + lg) + cp.tokens as u128 * lg) as f64;
     let logup = num * (-field_log2).exp2();
     let omitted = super::run::omitted_bound(col.len(), special, special_field, l + 2)
-        + if super::super::block_compact::enabled(sh) {l as f64 * super::super::block_compact::tower_error()} else {0.0};
+        + l as f64 * super::super::block_compact::classifier_tower_error(sh);
     let total_log2 = (column + logup + omitted).log2();
     WholeRun { openings: col.len(), column_log2: column.log2(), logup_log2: logup.log2(), omitted_log2: omitted.log2(), total_log2, floor_bits: (-total_log2).floor() as u32, block_regime: sh.column_regime(), block_regime_openings: special }
 }
@@ -1744,7 +1745,7 @@ impl ClassifyRunStatement {
             t.stage_inv_rate,
             t.opened_cols,
             self.cp.describe_under(self.profile()),
-            super::run::whole_run_words(&self.whole_run, "column-plus-logup-derived-plus-pcs-field-and-sumcheck-bound")
+            super::run::classifier_whole_run_words(sh, &self.whole_run)
         ))
     }
 

@@ -4238,8 +4238,8 @@ pub(crate) fn prove_core_after_with(
     // ---- the twenty-three slots ----
     let g_dd = gamma.mul_base(Fp::new(TAG_DD));
     let ctx = Ctx { accuracy:blk.accuracy(), lay, public, ff, alpha, beta, g_u8, g_exp, g_act, g_dd };
-    let aw = if let Some(c) = &a_wide { c.words() } else { &a.as_ref().ok_or("missing A commitment")?.data };
-    let hw = if let Some(c) = &h_wide { c.words() } else { &h.as_ref().ok_or("missing H commitment")?.data };
+    let aw = if let Some(c) = &a_wide { c.data_words() } else { &a.as_ref().ok_or("missing A commitment")?.data };
+    let hw = if let Some(c) = &h_wide { c.data_words() } else { &h.as_ref().ok_or("missing H commitment")?.data };
     let pd = ProverData { data: [aw, hw, io_data[0], io_data[1]], masks: &mc.masks };
     let mut side = Side::Prove { pd, out: Vec::new() };
     let acc = {
@@ -4251,7 +4251,14 @@ pub(crate) fn prove_core_after_with(
         // [A18] `HL_A18_REGISTRY`: the preflight's record (when it is for this
         // very block's accuracy data at this shape) stands in for `define`'s
         // per-slot registry re-check
-        super::argument::argument_with(&mut side, &ctx, tr, ph, hints.checked.filter(|_| registry_record_on()))?
+        let checked = hints.checked.filter(|_| registry_record_on());
+        if super::block_compact::revision2(sh) {
+            let a = a_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact A slot masks")?;
+            let h = h_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact H slot masks")?;
+            super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
+        } else {
+            super::argument::argument_with(&mut side, &ctx, tr, ph, checked)?
+        }
     };
     let slots = match side {
         Side::Prove { out, .. } => out,

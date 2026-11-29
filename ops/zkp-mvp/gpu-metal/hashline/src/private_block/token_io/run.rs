@@ -137,6 +137,20 @@ pub(crate) fn push_block_openings(sh: &Shape, l: usize, col: &mut Vec<f64>) -> (
     (3 * l + 1, (2 * l) as f64 * core_f.exp2() + (l + 1) as f64 * edge_f.exp2())
 }
 
+/// Price only the retained commitments here in /2. The classifier caller
+/// adds the complete tower allowance separately. The shared token-run rule
+/// and the legacy classifier rule are not changed.
+pub(crate) fn push_classifier_block_openings(sh: &Shape, l: usize, col: &mut Vec<f64>) -> (usize, f64) {
+    if !super::super::block_compact::revision2(sh) { return push_block_openings(sh, l, col); }
+    let mask = mask_opening_log2();
+    for _ in 0..l { col.push(mask); }
+    let r = sh.column_regime();
+    let edge = regular_opening_log2(r, sh.endpoint_log_n, sh.endpoint_inv_rate, sh.opened_cols);
+    for _ in 0..=l { col.push(edge); }
+    let field = regular_opening_field_log2(r, sh.endpoint_log_n, sh.endpoint_inv_rate);
+    (l + 1, (l + 1) as f64 * field.exp2())
+}
+
 /// the explicit PCS-field-and-sumcheck bound of a run with `openings`
 /// openings of which `special` carry their own field term (`special_field`,
 /// from [`push_block_openings`]) over `stages` stages:
@@ -237,10 +251,21 @@ pub(crate) fn whole_run_of(sh: &Shape, l: usize, tp: &TokenProfile) -> WholeRun 
 /// it priced, so the claim a receipt binds names the lemma behind its floor.
 /// Every registered profile's text is unchanged byte for byte.
 pub(crate) fn whole_run_words(w: &WholeRun, figure: &str) -> String {
+    whole_run_words_in_scope(w, figure, "block-and-boundary")
+}
+
+pub(crate) fn classifier_whole_run_words(sh: &Shape, w: &WholeRun) -> String {
+    if super::super::block_compact::revision2(sh) {
+        return whole_run_words_in_scope(w, "column-plus-logup-derived-plus-pcs-field-and-sumcheck-plus-one-b6b-attached-tower-per-block-delta-half-bound", "boundary");
+    }
+    whole_run_words(w, "column-plus-logup-derived-plus-pcs-field-and-sumcheck-bound")
+}
+
+fn whole_run_words_in_scope(w: &WholeRun, figure: &str, openings: &str) -> String {
     let base = format!("whole-run-floor-{}-bits-{}-openings-{figure}", w.floor_bits, w.openings);
     match w.block_regime {
         ColumnRegime::GeneralCode => base,
-        ColumnRegime::UniqueDecoding => format!("{base}-with-{}-block-and-boundary-openings-at-the-unique-decoding-radius-d59", w.block_regime_openings),
+        ColumnRegime::UniqueDecoding => format!("{base}-with-{}-{openings}-openings-at-the-unique-decoding-radius-d59", w.block_regime_openings),
     }
 }
 
