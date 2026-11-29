@@ -54,14 +54,15 @@ Mac. A request counts as 128 tokens, padding included.
   checks, among them the security-level floor of D27, are taken as values the prover writes down;
   one boundary check differs from the Rust verifier's; the model evaluates a block's public tables and
   sums an opened column in older forms than the code's defaults since Nov 7, and Lean theorems of
-  Nov 28 say the two forms give the same results up to the block, fork and stage-loop verifiers and
-  for the opening check; two more default paths of the code, the embedding fold and the weight folds
+  Nov 28 and 29 say the two forms give the same results up to a whole run of the installed profile
+  (a split-form run verifier proved to accept the same runs) and for the opening check; two more
+  default paths of the code, the embedding fold and the weight folds
   in exact integers, have Lean theorems of the same day that they give the model's field words, with
   the machine's wrapping arithmetic modelled and shown not to wrap, and for the weight folds the
   code's caller is proved to return the model's table for weights in the natural index order; the
-  model's run-level verifier is not switched to any of these forms, and placing the model's own
-  weights into that order is left to the run level [Nov 28, 20:50, 21:13, 21:28, 23:08, 23:16 and
-  23:28 UTC];
+  model's run-level verifier is not switched to the sparse opening sum or to the integer folds,
+  and placing the model's own weights into that order is in work [Nov 28, 20:50, 21:13, 21:28,
+  23:08, 23:16 and 23:28 UTC; Nov 29, 00:37 UTC];
   nothing in Lean speaks about the Rust
   binary; and, by the author's list, the compiled Lean verifier that the approved statements ask for does
   not exist.
@@ -915,6 +916,26 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 00:37 UTC, Lean: the split evaluation is carried up to a whole classifier run of the
+    installed profile [compiled, built with the whole tree, read by a second agent; a model of the
+    code].** `ExecRunSplit.lean` defines the split-form versions of the block profile, the two
+    stages and the installed profile's run verifier, and proves with no hypothesis that the
+    split-form run verifier accepts a run exactly when the model's original verifier does. It also
+    gives the installed profile's top theorem for the protocol built on the split-form verifier,
+    from the same premises as the theorem merged at 00:16 UTC. With this, the limit "the model's
+    run-level verifier does not follow the code's default table evaluation" is answered for the
+    installed profile's run: the two verifiers are proved to accept the same runs. What it does not
+    change: the top theorem is still conditional on the honest prover's completeness, the refusal
+    cover and the zero-knowledge bound; those premises are still stated on the original verifier,
+    and the transfer works through an equation of the two protocols. The reading (six verdicts,
+    three with a limit, no error) compared each of the ten split-form definitions with its original
+    by script: every difference is a call to another split-form definition. Its first version had
+    read an older copy of the Rust prover kept in the repository and said the split form was not in
+    the code; given the path of the prover the project builds, the reader corrected its report (the
+    split form is at `argument.rs` 2262-2268, on by default), and I read those lines myself. Gate:
+    my compile (3 s, 3.9 GiB, no warning), the whole tree (4068 jobs), 52 new names, none declared
+    twice. Records: `results/zk60_claude_review_20261116/RUN_SPLIT_READ_20261129.md`;
+    `results/zk60_lean_split_eval_check_20261127/README.md` (update 4).
     **Nov 29, 00:18 UTC, applications item A43, checked [read as text from a public library's source
     at a pinned revision; nothing run]: an older content-credentials reader reports a malformed
     custom record in its result instead of failing silently, with one case that may reject the whole
