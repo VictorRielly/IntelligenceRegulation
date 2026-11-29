@@ -1600,6 +1600,19 @@ pub(super) fn resident_rows<'a>(a: &'a crate::pcs::CommittedZk, h: &'a crate::pc
     crate::gpu::MetalCommit::resident_rows(&pairs)
 }
 
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub(super) fn resident_compact_rows<'a>(a: &'a [Fp], h: &'a [Fp]) -> Result<Option<impl Sized + 'a>, String> {
+    if device_tables_mode() == DT_HOST { return Ok(None); }
+    match crate::gpu::MetalTables::resident_compact_inputs(a, h) {
+        Ok(lease) => Ok(lease),
+        Err(err) if crate::gpu::required() => Err(format!("A12 compact slot sources: {err}")),
+        Err(err) => {
+            crate::gpu::declined("[ZK60-METAL A12] compact slot sources", &err);
+            Ok(None)
+        }
+    }
+}
+
 /// TEST ONLY ([A12]): per slot, the nanoseconds the prover spent building its
 /// tables, the builds, and how many of them were on the device (process-wide;
 /// the D55 harness takes them per call)
