@@ -1,0 +1,32 @@
+diff --git a/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs b/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs
+index b86d05c..4708c36 100644
+--- a/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/classifier/block_compact.rs
+@@ -31,7 +31,7 @@ fn schedules(lay: &Layout) -> Result<[SourceSchedule; 2], String> {
+ pub(super) fn tower(lay: &Layout) -> Result<Tower, String> {
+     let [a,h] = schedules(lay)?;
+     let union = RowUnion::new(a.layout(), h.layout()).map_err(err)?;
+-    let first = Geometry::from_layouts(union, policy(275), 21, 1<<15, policy(120), 20).map_err(err)?;
++    let first = Geometry::from_layouts(union, policy(275), 21, 1<<15, policy(138), 18).map_err(err)?;
+     Tower::new(first,
+         Code { width: 1024, policy: policy(120), code_log: 15 },
+         Code { width: 2048, policy: policy(120), code_log: 16 },
+@@ -111,8 +111,8 @@ pub(super) fn tower_error() -> f64 {
+         let e = (n-w-q)/2;
+         (1.0 - ((e+1) as f64)/(n as f64)).powi(q as i32)
+     };
+-    let fold_lines = ((7u64<<21) + (6u64<<20) + (6u64<<15)) as f64/field;
+-    let columns = 2.0*(miss(1<<20,1<<21,275) + miss(1<<15,1<<20,120) + miss(1024,1<<15,120))
++    let fold_lines = ((7u64<<21) + (6u64<<18) + (6u64<<15)) as f64/field;
++    let columns = 2.0*(miss(1<<20,1<<21,275) + miss(1<<15,1<<18,138) + miss(1024,1<<15,120))
+         + miss(2048,1<<16,120);
+     fold_lines + columns + ((1u64<<16)+4096) as f64/field
+ }
+@@ -148,6 +148,6 @@ mod tests {
+         assert!(!enabled(&baseline) && enabled(&compact));
+         assert_ne!(baseline.hash_tag(), compact.hash_tag());
+         assert_eq!((b.a_mask_base, b.h_mask_base, b.m_rows()), (2280, 2516, 50));
+-        assert_eq!(tower(&b).unwrap().ordinary_payload_bytes(), 1_006_408);
++        assert_eq!(tower(&b).unwrap().ordinary_payload_bytes(), 1_019_608);
+     }
+ }

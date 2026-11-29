@@ -1,0 +1,599 @@
+{
+  "result_meta": {
+    "prove_seconds": 413.01,
+    "total_seconds": 447.82,
+    "proof_bytes": 45843992,
+    "segment_count": 28,
+    "whole_run_floor_bits": 97,
+    "verdict": "not-flagged",
+    "policy": "shieldstral-1.0-3b-moderate-sexual/1"
+  },
+  "blocks_measured": 26,
+  "pb_blocks_wall_sum_s": 411.145,
+  "pb_blocks_phase_sum_s": 411.142,
+  "endpoints": {
+    "in_c_s": 0.0611,
+    "out_c_s": 0.0618,
+    "total_s": 0.123,
+    "raw": {
+      "IN-C": {
+        "stage": "IN-C",
+        "prove_ms": 57.83,
+        "wire_ms": 3.315,
+        "bytes": 1122856
+      },
+      "OUT-C": {
+        "stage": "OUT-C",
+        "prove_ms": 55.62,
+        "wire_ms": 6.19,
+        "bytes": 2625392
+      }
+    }
+  },
+  "pb_buckets_s": {
+    "b6b_attached_tower": 376.086,
+    "mask_opening": 0.096,
+    "other_block_work": 4.328,
+    "sequential_boundary_work": 0.429,
+    "slot_arguments": 3.754,
+    "source_a_commit": 12.309,
+    "source_h_commit": 14.152
+  },
+  "b6b_direct_s": {
+    "source_a_tree_s": 11.7954,
+    "source_h_tree_s": 13.2067,
+    "tower_claims_s": 0.0051,
+    "tower_prove_attached_s": 375.9669,
+    "src_hook": {
+      "commit_owned_s": 25.0131,
+      "prepare_prover_s": 1.4471
+    },
+    "tower_rungs": {
+      "base_s": 0.3537,
+      "first_s": 332.4911,
+      "second_s": 3.4822,
+      "third_s": 0.3965,
+      "w2_batch_s": 36.9548,
+      "w3_batch_s": 2.2129,
+      "w4_batch_s": 0.0732
+    },
+    "first_fold_split": {
+      "first_fold_s": 324.0765,
+      "first_reads_s": 0.0187,
+      "switch_pack_s": 0.0234,
+      "w2_commit_s": 8.3715
+    }
+  },
+  "trees": {
+    "A": {
+      "count": 26,
+      "rows": 36,
+      "log_n": 21,
+      "total_s": {
+        "alloc_s": 0.0951,
+        "coeff_s": 2.1453,
+        "coset_s": 0.1839,
+        "encode_s": 2.879,
+        "hash_s": 2.5034,
+        "merkle_s": 0.4981,
+        "ntt_s": 0.7337,
+        "salt_s": 5.6358,
+        "total_s": 11.7954
+      },
+      "mean_ms": {
+        "alloc_ms": 3.658,
+        "coeff_ms": 82.51,
+        "coset_ms": 7.073,
+        "encode_ms": 110.73,
+        "hash_ms": 96.286,
+        "merkle_ms": 19.158,
+        "ntt_ms": 28.22,
+        "salt_ms": 216.762,
+        "total_ms": 453.668
+      }
+    },
+    "BaseMask": {
+      "count": 26,
+      "rows": 2,
+      "log_n": 16,
+      "total_s": {
+        "alloc_s": 0.0001,
+        "coeff_s": 0.0027,
+        "coset_s": 0.0058,
+        "encode_s": 0.1099,
+        "hash_s": 0.021,
+        "merkle_s": 0.0329,
+        "ntt_s": 0.1071,
+        "salt_s": 0.178,
+        "total_s": 0.3478
+      },
+      "mean_ms": {
+        "alloc_ms": 0.006,
+        "coeff_ms": 0.105,
+        "coset_ms": 0.224,
+        "encode_ms": 4.225,
+        "hash_ms": 0.807,
+        "merkle_ms": 1.267,
+        "ntt_ms": 4.12,
+        "salt_ms": 6.848,
+        "total_ms": 13.377
+      }
+    },
+    "H": {
+      "count": 26,
+      "rows": 42,
+      "log_n": 21,
+      "total_s": {
+        "alloc_s": 0.7968,
+        "coeff_s": 2.4777,
+        "coset_s": 0.1834,
+        "encode_s": 3.0895,
+        "hash_s": 2.9809,
+        "merkle_s": 0.5088,
+        "ntt_s": 0.6117,
+        "salt_s": 5.6474,
+        "total_s": 13.2067
+      },
+      "mean_ms": {
+        "alloc_ms": 30.646,
+        "coeff_ms": 95.298,
+        "coset_ms": 7.054,
+        "encode_ms": 118.825,
+        "hash_ms": 114.651,
+        "merkle_ms": 19.568,
+        "ntt_ms": 23.527,
+        "salt_ms": 217.206,
+        "total_ms": 507.951
+      }
+    },
+    "W2": {
+      "count": 26,
+      "rows": 68,
+      "log_n": 20,
+      "total_s": {
+        "alloc_s": 0.657,
+        "coeff_s": 1.4845,
+        "coset_s": 0.0934,
+        "encode_s": 2.2485,
+        "hash_s": 2.2636,
+        "merkle_s": 0.2635,
+        "ntt_s": 0.764,
+        "salt_s": 2.8424,
+        "total_s": 8.3683
+      },
+      "mean_ms": {
+        "alloc_ms": 25.269,
+        "coeff_ms": 57.097,
+        "coset_ms": 3.593,
+        "encode_ms": 86.48,
+        "hash_ms": 87.061,
+        "merkle_ms": 10.134,
+        "ntt_ms": 29.383,
+        "salt_ms": 109.322,
+        "total_ms": 321.859
+      }
+    },
+    "W3": {
+      "count": 26,
+      "rows": 68,
+      "log_n": 15,
+      "total_s": {
+        "alloc_s": 0.0023,
+        "coeff_s": 0.0484,
+        "coset_s": 0.0029,
+        "encode_s": 1.6524,
+        "hash_s": 0.078,
+        "merkle_s": 0.0228,
+        "ntt_s": 1.604,
+        "salt_s": 0.0886,
+        "total_s": 1.8471
+      },
+      "mean_ms": {
+        "alloc_ms": 0.089,
+        "coeff_ms": 1.862,
+        "coset_ms": 0.112,
+        "encode_ms": 63.554,
+        "hash_ms": 3.001,
+        "merkle_ms": 0.877,
+        "ntt_ms": 61.692,
+        "salt_ms": 3.409,
+        "total_ms": 71.042
+      }
+    },
+    "W4": {
+      "count": 26,
+      "rows": 2,
+      "log_n": 16,
+      "total_s": {
+        "alloc_s": 0.0002,
+        "coeff_s": 0.0028,
+        "coset_s": 0.0058,
+        "encode_s": 0.1035,
+        "hash_s": 0.0219,
+        "merkle_s": 0.0337,
+        "ntt_s": 0.1007,
+        "salt_s": 0.1763,
+        "total_s": 0.3414
+      },
+      "mean_ms": {
+        "alloc_ms": 0.007,
+        "coeff_ms": 0.106,
+        "coset_ms": 0.224,
+        "encode_ms": 3.981,
+        "hash_ms": 0.841,
+        "merkle_ms": 1.297,
+        "ntt_ms": 3.875,
+        "salt_ms": 6.782,
+        "total_ms": 13.132
+      }
+    }
+  },
+  "gpu_stats": {
+    "metal_commits": 32,
+    "metal_commit_s": 0.198,
+    "metal_commit_bytes": 978812928,
+    "fused_rs": 4,
+    "sparse_fold": 32,
+    "sc_batches": 313,
+    "sc_batch_rounds": 3772,
+    "sc_fast_batches": 313,
+    "sc_compile_s": 0.042,
+    "sc_round_s": 1.956,
+    "pool_hits": 3203,
+    "pool_misses": 80
+  },
+  "wide_stats": {
+    "calls": 78,
+    "chunks": 234,
+    "rows": 3796,
+    "words": 6106906624,
+    "secs": 2.1093,
+    "env": "metal"
+  },
+  "pb_phases": [
+    {
+      "phase": "open A+H compact (B6b tower prove)",
+      "half": "openings",
+      "bucket": "b6b_attached_tower",
+      "count": 26,
+      "total_s": 375.975,
+      "mean_ms": 14460.577
+    },
+    {
+      "phase": "H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+      "half": "commit",
+      "bucket": "source_h_commit",
+      "count": 26,
+      "total_s": 14.152,
+      "mean_ms": 544.308
+    },
+    {
+      "phase": "A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+      "half": "commit",
+      "bucket": "source_a_commit",
+      "count": 26,
+      "total_s": 12.309,
+      "mean_ms": 473.423
+    },
+    {
+      "phase": "run: block load + statement check",
+      "half": "run (witness, boundary)",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 1.848,
+      "mean_ms": 71.077
+    },
+    {
+      "phase": "run: witness (CliSource)",
+      "half": "run (witness, boundary)",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 1.517,
+      "mean_ms": 58.346
+    },
+    {
+      "phase": "slot 18 14 F zero-check (hosts 13G, 13U)",
+      "half": "feed-forward",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 1.033,
+      "mean_ms": 39.731
+    },
+    {
+      "phase": "slot 14 03 D zero-check (hosts 12, 13D)",
+      "half": "residual",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.723,
+      "mean_ms": 27.808
+    },
+    {
+      "phase": "H: release the four witness buffers (S2 drops)",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.362,
+      "mean_ms": 13.923
+    },
+    {
+      "phase": "slot 17 06 softmax zero-check (hosts 07, 10)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.347,
+      "mean_ms": 13.346
+    },
+    {
+      "phase": "slot 15 04 Q zero-check (hosts 09Q, 11)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.321,
+      "mean_ms": 12.346
+    },
+    {
+      "phase": "run: boundary B_k commitment",
+      "half": "run (witness, boundary)",
+      "bucket": "sequential_boundary_work",
+      "count": 26,
+      "total_s": 0.269,
+      "mean_ms": 10.346
+    },
+    {
+      "phase": "H: LogUp helper inverses (six lookup domains)",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.246,
+      "mean_ms": 9.462
+    },
+    {
+      "phase": "slot 19 TAB table helper zero-check",
+      "half": "lookup-table",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.192,
+      "mean_ms": 7.385
+    },
+    {
+      "phase": "run: boundary B_(k-1) opening",
+      "half": "openings",
+      "bucket": "sequential_boundary_work",
+      "count": 26,
+      "total_s": 0.16,
+      "mean_ms": 6.154
+    },
+    {
+      "phase": "A: lookup values + the byte histogram",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.144,
+      "mean_ms": 5.538
+    },
+    {
+      "phase": "slot 16 05 KV zero-check (hosts 09K, 09V)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.126,
+      "mean_ms": 4.846
+    },
+    {
+      "phase": "slot 00 01 SS row sums norm_a (private)",
+      "half": "norm",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.121,
+      "mean_ms": 4.654
+    },
+    {
+      "phase": "open A+H compact (TowerWire encode)",
+      "half": "openings",
+      "bucket": "b6b_attached_tower",
+      "count": 26,
+      "total_s": 0.111,
+      "mean_ms": 4.269
+    },
+    {
+      "phase": "slot 04 07 masked row sums + selector (private)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.107,
+      "mean_ms": 4.115
+    },
+    {
+      "phase": "A: allocate + witness planes -> committed rows",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.102,
+      "mean_ms": 3.923
+    },
+    {
+      "phase": "slot 01 01m SS row sums norm_m (private)",
+      "half": "norm",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.091,
+      "mean_ms": 3.5
+    },
+    {
+      "phase": "slot 13 13D down matmul (private)",
+      "half": "feed-forward",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.085,
+      "mean_ms": 3.269
+    },
+    {
+      "phase": "slot 05 09Q matmul (private)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.078,
+      "mean_ms": 3.0
+    },
+    {
+      "phase": "slot 03 08 limb zero-check",
+      "half": "norm",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.068,
+      "mean_ms": 2.615
+    },
+    {
+      "phase": "slot 21 IO-in endpoint equality",
+      "half": "endpoints",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.063,
+      "mean_ms": 2.423
+    },
+    {
+      "phase": "slot 22 IO-out endpoint equality",
+      "half": "endpoints",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.061,
+      "mean_ms": 2.346
+    },
+    {
+      "phase": "M: mask commit (zk::mask_commit, ONE call)",
+      "half": "commit",
+      "bucket": "mask_opening",
+      "count": 26,
+      "total_s": 0.06,
+      "mean_ms": 2.308
+    },
+    {
+      "phase": "slot 10 12 Wo matmul (private)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.06,
+      "mean_ms": 2.308
+    },
+    {
+      "phase": "slot 11 13G gate matmul (private)",
+      "half": "feed-forward",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.06,
+      "mean_ms": 2.308
+    },
+    {
+      "phase": "slot 20 ZS zero-sum row",
+      "half": "lookup-table",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.056,
+      "mean_ms": 2.154
+    },
+    {
+      "phase": "slot 12 13U up matmul (private)",
+      "half": "feed-forward",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.054,
+      "mean_ms": 2.077
+    },
+    {
+      "phase": "A: exp/act indices + their two histograms",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.051,
+      "mean_ms": 1.962
+    },
+    {
+      "phase": "open M (zk::mask_open, ONE call)",
+      "half": "openings",
+      "bucket": "mask_opening",
+      "count": 26,
+      "total_s": 0.036,
+      "mean_ms": 1.385
+    },
+    {
+      "phase": "H: exp + activation helper inverses",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "H: mask rows + the zero-sum rows",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "slot 06 09K matmul (private)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "slot 07 09V matmul (private)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "slot 08 10 score matmul (private, bilinear)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "slot 09 11 PV matmul (private, bilinear)",
+      "half": "attention",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.026,
+      "mean_ms": 1.0
+    },
+    {
+      "phase": "H: the three table helpers",
+      "half": "commit",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.006,
+      "mean_ms": 0.231
+    },
+    {
+      "phase": "slot 02 02 norm squares zero-check (hosts 01, 01m)",
+      "half": "norm",
+      "bucket": "slot_arguments",
+      "count": 26,
+      "total_s": 0.004,
+      "mean_ms": 0.154
+    },
+    {
+      "phase": "frame+sink: enqueue async segment",
+      "half": "frame",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.0,
+      "mean_ms": 0.0
+    },
+    {
+      "phase": "run: drop block",
+      "half": "run (witness, boundary)",
+      "bucket": "other_block_work",
+      "count": 26,
+      "total_s": 0.0,
+      "mean_ms": 0.0
+    }
+  ]
+}

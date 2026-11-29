@@ -1,0 +1,190 @@
+diff --git a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs
+index 5efa0db..59a424c 100644
+--- a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native.rs
+@@ -371,6 +371,11 @@ fn encode(
+     Ok(())
+ }
+ 
++pub(crate) fn b6b_timing_on() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("HL_PB_TIMING").map(|v| v == "1").unwrap_or(false))
++}
++
+ impl Oracle {
+     fn commit(
+         shape: Shape,
+@@ -382,6 +387,8 @@ impl Oracle {
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+         }
++        let timing = b6b_timing_on();
++        let t_total = std::time::Instant::now();
+         let size = shape.domain();
+         let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+         let len = rows * size;
+@@ -390,19 +397,54 @@ impl Oracle {
+             .try_reserve_exact(len)
+             .map_err(|_| Error::Allocation)?;
+         encoded.resize(len, Fp::ZERO);
++        let t_alloc = t_total.elapsed().as_secs_f64() * 1000.0;
++        let t1 = std::time::Instant::now();
+         let coset = coset_powers(Fp::new(GENERATOR), size);
++        let t_coset = t1.elapsed().as_secs_f64() * 1000.0;
++        let t2 = std::time::Instant::now();
++        let mut coeff_ms = 0.0;
++        let mut ntt_ms = 0.0;
++        let mut mask_ms = 0.0;
+         for (row, codeword) in encoded.chunks_exact_mut(size).enumerate() {
+-            encode(
+-                codeword,
+-                shape,
+-                &coset,
+-                ntt,
+-                |i| message(row, i),
+-                |i| pads(row, i),
+-            )?;
++            let one_row = if timing { Some(std::time::Instant::now()) } else { None };
++            for (i, coefficient) in codeword[..shape.width].iter_mut().enumerate() {
++                *coefficient = message(row, i);
++                if coefficient.0 >= P {
++                    return Err(Error::NonCanonical);
++                }
++            }
++            for i in 0..shape.pads {
++                let p = pads(row, i);
++                if p.0 >= P {
++                    return Err(Error::NonCanonical);
++                }
++                codeword[i] = codeword[i].sub(p);
++                codeword[shape.width + i] = p;
++            }
++            for (v, &z) in codeword.iter_mut().zip(&coset) {
++                *v = v.mul(z);
++            }
++            let t_ntt = if timing {
++                if let Some(t_r) = one_row { coeff_ms += t_r.elapsed().as_secs_f64() * 1000.0; }
++                Some(std::time::Instant::now())
++            } else { None };
++            ntt.forward(codeword);
++            if let Some(t_n) = t_ntt { ntt_ms += t_n.elapsed().as_secs_f64() * 1000.0; }
++            if let Some(t_r) = one_row {
++                let mask = match shape.role {
++                    Role::H => row >= shape.rows,
++                    Role::W2 | Role::W3 => row >= 2 * shape.rows,
++                    _ => false,
++                };
++                if mask { mask_ms += t_r.elapsed().as_secs_f64() * 1000.0; }
++            }
+         }
++        let t_encode = t2.elapsed().as_secs_f64() * 1000.0;
++        let t3 = std::time::Instant::now();
+         let tag = shape.role.tag();
+         let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
++        let t_hash = t3.elapsed().as_secs_f64() * 1000.0;
++        let t4 = std::time::Instant::now();
+         let mut salts = Vec::new();
+         salts
+             .try_reserve_exact(size)
+@@ -412,7 +454,17 @@ impl Oracle {
+             *leaf = salt_leaf_keyed(leaf, &salt, tag.leaf_key());
+             salts.push(salt);
+         }
++        let t_salt = t4.elapsed().as_secs_f64() * 1000.0;
++        let t5 = std::time::Instant::now();
+         let tree = MerkleTree::build_keyed(leaves, tag.node_key());
++        let t_merkle = t5.elapsed().as_secs_f64() * 1000.0;
++        if timing {
++            eprintln!(
++                "B6B-TREE role={:?} rows={} log_n={} total_ms={:.3} alloc_ms={:.3} coset_ms={:.3} encode_ms={:.3} coeff_ms={:.3} ntt_ms={:.3} mask_ms={:.3} hash_ms={:.3} salt_ms={:.3} merkle_ms={:.3}",
++                shape.role, rows, shape.code_log, t_total.elapsed().as_secs_f64() * 1000.0,
++                t_alloc, t_coset, t_encode, coeff_ms, ntt_ms, mask_ms, t_hash, t_salt, t_merkle
++            );
++        }
+         Ok(Self {
+             shape,
+             encoded,
+@@ -700,6 +752,7 @@ impl Geometry {
+             a_pads: &a.pads,
+             h_pads: &h.pads,
+         };
++        let t_fold = std::time::Instant::now();
+         let (fold, _, folded_source) = prove(
+             batch,
+             self.source,
+@@ -708,11 +761,17 @@ impl Geometry {
+             &h.mask[..self.mask_words],
+             &mut tr,
+         )?;
++        let fold_ms = t_fold.elapsed().as_secs_f64() * 1000.0;
++        let t_pack = std::time::Instant::now();
+         let witness = self
+             .switch
+             .pack(folded_source, &h.mask, || coins.extension())?;
++        let pack_ms = t_pack.elapsed().as_secs_f64() * 1000.0;
++        let t_w2 = std::time::Instant::now();
+         let switched = commit_switch(self.w2, witness, ntt, coins)?;
++        let w2_ms = t_w2.elapsed().as_secs_f64() * 1000.0;
+         let w2_root = switched.oracle.root();
++        let t_reads = std::time::Instant::now();
+         let old_columns = self
+             .source_positions(&mut tr, &w2_root)
+             .into_iter()
+@@ -722,6 +781,12 @@ impl Geometry {
+                 h: h.oracle.open(at),
+             })
+             .collect();
++        if b6b_timing_on() {
++            eprintln!(
++                "B6B-PHASE first_fold_ms={:.3} switch_pack_ms={:.3} w2_commit_ms={:.3} first_reads_ms={:.3}",
++                fold_ms, pack_ms, w2_ms, t_reads.elapsed().as_secs_f64() * 1000.0
++            );
++        }
+         Ok((
+             Rung {
+                 w2_root,
+diff --git a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs
+index 062318e..2e177f0 100644
+--- a/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs
++++ b/results/zk60_sol_20261105_w16r3/b6b/row_fold/native/tower.rs
+@@ -569,20 +569,40 @@ impl Tower {
+         coins: &mut Coins,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
++        let t0 = std::time::Instant::now();
+         let (first, w2) = self.first.prove_first(batch, parent, a, h, ntt, coins)?;
++        let first_ms = t0.elapsed().as_secs_f64() * 1000.0;
++        let t1 = std::time::Instant::now();
+         let b2 = self
+             .first
+             .replay_first(batch, parent, a.root(), h.root(), &first)?
+             .batch_next(ntt)?;
++        let w2_batch_ms = t1.elapsed().as_secs_f64() * 1000.0;
++        let t2 = std::time::Instant::now();
+         let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
+         drop(w2);
++        let second_ms = t2.elapsed().as_secs_f64() * 1000.0;
++        let t3 = std::time::Instant::now();
+         let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
+         drop(b2);
++        let w3_batch_ms = t3.elapsed().as_secs_f64() * 1000.0;
++        let t4 = std::time::Instant::now();
+         let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
+         drop(w3);
++        let third_ms = t4.elapsed().as_secs_f64() * 1000.0;
++        let t5 = std::time::Instant::now();
+         let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
+         drop(b3);
++        let w4_batch_ms = t5.elapsed().as_secs_f64() * 1000.0;
++        let t6 = std::time::Instant::now();
+         let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        let base_ms = t6.elapsed().as_secs_f64() * 1000.0;
++        if super::b6b_timing_on() {
++            eprintln!(
++                "B6B-TOWER first_ms={:.3} w2_batch_ms={:.3} second_ms={:.3} w3_batch_ms={:.3} third_ms={:.3} w4_batch_ms={:.3} base_ms={:.3}",
++                first_ms, w2_batch_ms, second_ms, w3_batch_ms, third_ms, w4_batch_ms, base_ms
++            );
++        }
+         Ok((
+             TowerProof {
+                 first,
