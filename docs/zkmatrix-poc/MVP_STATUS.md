@@ -947,8 +947,10 @@ item was re-checked against the source by the coordinator.
     single-threaded salting and hashing, and the slot tables still without GPU residency (0 of 286).
     The installed profile proves the same request in 11.3 s. Separately, the next profile revision
     (`/2`) will encode W2 at a higher rate: measured on the earlier build it saves 7.1 s of proof
-    generation for 307,256 more bytes (46.15 MB), and a CPU-only verifier accepted that receipt
-    while the frozen `/1` verifier refused it, as it should [Antigravity, guard 09a1558473f7].
+    generation for 307,256 more bytes (46.15 MB); the GPU-capable build, run with the GPU switched
+    off, accepted that receipt, while the frozen `/1` verifier (built without GPU support) refused
+    it, as it should [Antigravity, guard 09a1558473f7; scope stated by Astra, 20:27 UTC]. The
+    official `/2` qualification will use a separately built verifier without GPU support.
     **Nov 29, 20:02 UTC, receipt size, D84: the first speed fix is measured: GPU encoding of the
     small profile's wide commitments takes its proof generation from 548.3 s to 413.0 s on the same
     trained request (-24.7%) [MEASURED, Antigravity, guard 82ba5a8f06bc; the receipt accepted by the
