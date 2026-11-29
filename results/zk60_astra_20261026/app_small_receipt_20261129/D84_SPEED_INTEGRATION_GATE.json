@@ -1,0 +1,802 @@
+{
+  "commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+  "base_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+  "reviewed_native_changes": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "5f1d4a7ff5b481bb700ce65542d725bd402fb2c514648913d3fca9ae92cbbe5c",
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs": "333d1d0f4696ac3be579fdd26192f290aaaa23d73d0efb47b735aba35a9a1b3c",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "06d6af435ba36c687ba3621a815e7ee2b87af3fdd813b8560b791ab82aedcc42",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "2f096116548933514a58d52ae8cf9bb3248b16bd653e00190eb630165353e828",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "225c7d096b114402c1430ec8efe6e806f75225459b08b02379919a4b3e243993",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+  },
+  "unchanged_original_manifest_files": 47,
+  "component_files_matched": {
+    "wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+    "wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+    "zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+    "zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd",
+    "hashline/src/gpu/metal_wide.rs": "5f1d4a7ff5b481bb700ce65542d725bd402fb2c514648913d3fca9ae92cbbe5c",
+    "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+    "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0"
+  },
+  "metal_capability_selector_changed": true,
+  "post_patch_native_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "native_file_count": 349,
+  "original_integration_tests_retained": 27,
+  "author_manifest_base": "53dada9dbf1870a1a21be242013945d61eda0d8e",
+  "reviewed_changes_sha256": "9b4e12e4f0071ff925b493b7af4f160127c82ae48a755d1b1c5d8e2e9da56778",
+  "suite_fixtures": {
+    "loader_files": 128,
+    "loader_inventory_sha256": "c329d96a09d7104d3e17b5c94643e1040eb377c0dbd29f58e3364c1ffe209b5d",
+    "original_pre_f12_receipts": {
+      "zk60_attention_integration_20260919/block_public": "77186742500cbd6eea41d28868919fbad92b58e4ca83d2a9630dcdd2ed19fdf7",
+      "zk60_private_block_evidence/owner_run1": "190064a8faa314213817f0ebae444a3067ef7a49dbd0f339fa09d83055d3f857",
+      "zk60_rowfold_20260919/integration/native-block-0": "d97f1a36f749d926d5c48dea473e0fbc5ae7249bf63b3184945d38d2b2a398d5",
+      "zk60_rowfold_20260919/integration/native-block-1": "d786b24b2f7270e2cc778850c65eeb7382f9a40d5f7e060103b64223fa35f2d7"
+    }
+  },
+  "selector_matrix": {
+    "compiled_selector_sha256": "66247a845940914b053567b826a5bd20407f9c44ce55dc76fbe7907bc681093f",
+    "passing_cases": {
+      "cpu": 16,
+      "metal": 16,
+      "cuda": 16,
+      "cuda_and_metal": 16
+    },
+    "scope": "Extracted release selector compiled for four feature sets; CUDA device execution untested"
+  },
+  "tests": [
+    "private_block::w16r2_tests::w16r2_profiles_fix_rate_one_half_and_q_280_and_change_nothing_else",
+    "private_block::block_compact::tests::b6b_is_additive_and_keeps_the_native_circuit_layout",
+    "private_block::w16r2_tests::w16r2_rung_core_proves_and_verifies_and_its_golden_digest_is_pinned"
+  ],
+  "legacy_seeded_digest": "96e4f0b6f34f78762df36c5fc9a19b8578f067521de101244c7cd43f996479f0",
+  "guarded_phases": {
+    "speed-suite-hashline-integration": {
+      "run_id": "005ac7c81442",
+      "ts_end": "2026-11-29T21:19:14Z",
+      "child_wall_seconds": 11.532094955444336,
+      "peak_rss_gib": 5.54
+    },
+    "speed-suite-hashline-docs": {
+      "run_id": "65aa6dff2cd8",
+      "ts_end": "2026-11-29T21:19:15Z",
+      "child_wall_seconds": 0.957960844039917,
+      "peak_rss_gib": 0.28
+    },
+    "speed-suite-hashline-lib-bins": {
+      "run_id": "59f5501ff76a",
+      "ts_end": "2026-11-29T21:26:09Z",
+      "child_wall_seconds": 414.36543321609497,
+      "peak_rss_gib": 9.62
+    },
+    "speed-suite-wide-native": {
+      "run_id": "ac60fe66bb42",
+      "ts_end": "2026-11-29T21:26:19Z",
+      "child_wall_seconds": 9.663453817367554,
+      "peak_rss_gib": 0.49
+    },
+    "speed-suite-zkp-core": {
+      "run_id": "6c756cd7b6fa",
+      "ts_end": "2026-11-29T21:26:40Z",
+      "child_wall_seconds": 20.50554895401001,
+      "peak_rss_gib": 0.96
+    },
+    "speed-suite-multiproof": {
+      "run_id": "6dfd1c98ddfc",
+      "ts_end": "2026-11-29T21:26:43Z",
+      "child_wall_seconds": 2.911262035369873,
+      "peak_rss_gib": 0.36
+    },
+    "speed-suite-private-block-kernel": {
+      "run_id": "74f557ced0d6",
+      "ts_end": "2026-11-29T21:26:44Z",
+      "child_wall_seconds": 1.3328959941864014,
+      "peak_rss_gib": 0.3
+    },
+    "speed-suite-private-block-kernel-shaped": {
+      "run_id": "480c2f3b2104",
+      "ts_end": "2026-11-29T21:26:45Z",
+      "child_wall_seconds": 0.6944160461425781,
+      "peak_rss_gib": 0.02
+    },
+    "speed-tests": {
+      "run_id": "b277569b5cdd",
+      "ts_end": "2026-11-29T21:26:46Z",
+      "child_wall_seconds": 0.9052269458770752,
+      "peak_rss_gib": 0.37
+    },
+    "speed-seeded": {
+      "run_id": "da645cdb49a3",
+      "ts_end": "2026-11-29T21:32:36Z",
+      "child_wall_seconds": 349.64639806747437,
+      "peak_rss_gib": 6.69
+    },
+    "speed-build-cpu": {
+      "run_id": "f54c8b5ec2f1",
+      "ts_end": "2026-11-29T21:33:38Z",
+      "child_wall_seconds": 61.79789066314697,
+      "peak_rss_gib": 1.79
+    },
+    "speed-compact-cpu": {
+      "run_id": "2e870de2450e",
+      "ts_end": "2026-11-29T21:34:23Z",
+      "child_wall_seconds": 45.481476068496704,
+      "peak_rss_gib": 1.81
+    },
+    "speed-legacy-cpu": {
+      "run_id": "498c99ca41ec",
+      "ts_end": "2026-11-29T21:35:02Z",
+      "child_wall_seconds": 38.56186604499817,
+      "peak_rss_gib": 2.49
+    },
+    "speed-build-metal": {
+      "run_id": "5a3bd3bcfe1c",
+      "ts_end": "2026-11-29T21:35:21Z",
+      "child_wall_seconds": 18.38190007209778,
+      "peak_rss_gib": 0.96
+    },
+    "speed-compact-metal": {
+      "run_id": "308069b7f3c2",
+      "ts_end": "2026-11-29T21:36:05Z",
+      "child_wall_seconds": 44.646358013153076,
+      "peak_rss_gib": 1.83
+    },
+    "speed-legacy-metal": {
+      "run_id": "606873ae277a",
+      "ts_end": "2026-11-29T21:36:44Z",
+      "child_wall_seconds": 38.04417395591736,
+      "peak_rss_gib": 2.5
+    },
+    "speed-prove": {
+      "run_id": "8bf7a6b4a498",
+      "ts_end": "2026-11-29T21:38:54Z",
+      "child_wall_seconds": 130.5680432319641,
+      "peak_rss_gib": 7.99
+    },
+    "speed-verify": {
+      "run_id": "0f7c8a5e2229",
+      "ts_end": "2026-11-29T21:39:38Z",
+      "child_wall_seconds": 43.873303174972534,
+      "peak_rss_gib": 1.81
+    }
+  },
+  "rebuilt_binary_sha256": {
+    "cpu": "3cc9b93a5720b97a09ddf6c5330379ff995ce202fcac97d05ebc32a9fc7709c7",
+    "metal": "ef5a0fc4be292d8c9a1aa6aa806ecff8699f6e31bccaa0ee849fb1d6f438154a"
+  },
+  "frozen_receipts": {
+    "cpu": {
+      "compact": {
+        "accepted": true,
+        "native_seconds": 12.228,
+        "proof_bytes": 45808552,
+        "frames": 28,
+        "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+        "guest_binary_sha256": "3cc9b93a5720b97a09ddf6c5330379ff995ce202fcac97d05ebc32a9fc7709c7",
+        "selected_flag": "--dev-w16b6b-public-content-only",
+        "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+      },
+      "legacy": {
+        "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+        "legacy_frames_rehashed": 28,
+        "proof_bytes": 669561472,
+        "whole_run_floor_bits": 97,
+        "verified": true,
+        "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+        "verifier_sha256": "3cc9b93a5720b97a09ddf6c5330379ff995ce202fcac97d05ebc32a9fc7709c7"
+      }
+    },
+    "metal": {
+      "compact": {
+        "accepted": true,
+        "native_seconds": 13.022,
+        "proof_bytes": 45808552,
+        "frames": 28,
+        "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+        "guest_binary_sha256": "ef5a0fc4be292d8c9a1aa6aa806ecff8699f6e31bccaa0ee849fb1d6f438154a",
+        "selected_flag": "--dev-w16b6b-public-content-only",
+        "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+      },
+      "legacy": {
+        "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+        "legacy_frames_rehashed": 28,
+        "proof_bytes": 669561472,
+        "whole_run_floor_bits": 97,
+        "verified": true,
+        "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+        "verifier_sha256": "ef5a0fc4be292d8c9a1aa6aa806ecff8699f6e31bccaa0ee849fb1d6f438154a"
+      }
+    }
+  },
+  "existing_suites": {
+    "hashline": {
+      "passed": 1208,
+      "failed": 0,
+      "ignored": 158,
+      "test_binaries_or_doctest_groups": 30,
+      "integration_test_files_executed": [
+        "cli_claims.rs",
+        "zk60_attention_schedule.rs",
+        "zk60_block_contract.rs",
+        "zk60_cl20_codec.rs",
+        "zk60_endpoint_hash_boundary.rs",
+        "zk60_fable_arith.rs",
+        "zk60_fable_cfs_channel.rs",
+        "zk60_gpu_cache.rs",
+        "zk60_gpu_commit.rs",
+        "zk60_identity_gap.rs",
+        "zk60_mask_rank.rs",
+        "zk60_memory_layout.rs",
+        "zk60_metal_commit.rs",
+        "zk60_model_identity.rs",
+        "zk60_pending_layout.rs",
+        "zk60_phase_profile.rs",
+        "zk60_private_attention.rs",
+        "zk60_private_block.rs",
+        "zk60_private_seam.rs",
+        "zk60_proof_size.rs",
+        "zk60_public_block.rs",
+        "zk60_public_chain.rs",
+        "zk60_public_receipt.rs",
+        "zk60_public_wire.rs",
+        "zk60_sequence_equivalence.rs",
+        "zk60_stable_weight_slots.rs",
+        "zk60_tagged_gpu_commit.rs"
+      ]
+    },
+    "wide/native": {
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2
+    },
+    "zkp-core": {
+      "passed": 88,
+      "failed": 0,
+      "ignored": 2,
+      "test_binaries_or_doctest_groups": 5
+    },
+    "multiproof": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 3
+    },
+    "private-block-kernel": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "test_binaries_or_doctest_groups": 3
+    },
+    "private-block-kernel-shaped": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2
+    }
+  },
+  "trained_first_block_determinism": {
+    "reference_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "fixed_seed_source_edits": {
+      "wide/row_fold/native.rs": "2f44f88fb813bff1ddc73c32a8d2219bf51273428b65fc480d761096e5f4cc5c",
+      "hashline/src/private_block/block_compact.rs": "606bf95a882fd1abe900d299380221cb332161b7b94ff0e7076bf9ef90be9858",
+      "hashline/src/private_block/endpoint_g.rs": "ba5f1ba6e9627e579db802bed59358159f333bef1def37d3d4d24629d8cb851d",
+      "hashline/src/private_block/token_io/classify_run.rs": "36f2aaec53350783b03e46bd96c864ad3030e726cb29d3d94c6703df0fa1260e",
+      "hashline/src/private_block/token_io/classify_cli.rs": "946603925d425e285c42e0e4547e1df8d871575ca3dcbb9aa5e320d25fe959be",
+      "hashline/src/private_block/wire.rs": "7d9472a331db4697c18a434c540ec9e6ea77b46cb63413b936b0dc41a048edc6",
+      "hashline/examples/d84_first_block_fixture.rs": "dd4919700d6b02d6a7d9ab4bf76851a11022d2c1003aa53d60df5d432e6e2013"
+    },
+    "worker_results": {
+      "1": {
+        "comparison": {
+          "frame_bytes": 1617200,
+          "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+          "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+          "transcript_draws": 1812
+        },
+        "process": {
+          "workers": 1,
+          "elapsed_seconds": 150.3010078750085,
+          "binary_sha256": "a4e16f3cb8c17695fec0206d513d92ff7c9a3a6cf075e9d41aaa101b44602cdb"
+        }
+      },
+      "3": {
+        "comparison": {
+          "frame_bytes": 1617200,
+          "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+          "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+          "transcript_draws": 1812
+        },
+        "process": {
+          "workers": 3,
+          "elapsed_seconds": 83.04563408298418,
+          "binary_sha256": "a4e16f3cb8c17695fec0206d513d92ff7c9a3a6cf075e9d41aaa101b44602cdb"
+        }
+      },
+      "8": {
+        "comparison": {
+          "frame_bytes": 1617200,
+          "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+          "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+          "transcript_draws": 1812
+        },
+        "process": {
+          "workers": 8,
+          "elapsed_seconds": 56.28883545892313,
+          "binary_sha256": "a4e16f3cb8c17695fec0206d513d92ff7c9a3a6cf075e9d41aaa101b44602cdb"
+        }
+      }
+    }
+  },
+  "fresh_trained": {
+    "prove": {
+      "event": "proved",
+      "verdict": "not-flagged",
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "chunk": 0,
+      "chunks": 1,
+      "segments": 28,
+      "receipt_bytes": 45818184,
+      "prove_seconds": 94.625,
+      "whole_run_floor_bits": 97,
+      "total_seconds": 129.645,
+      "settings": {
+        "HL_A26_KEPT": "1",
+        "HL_A26_VERIFY_ONCE": "0",
+        "HL_A28_SEAL_AHEAD": "0",
+        "HL_A28_STAGGER_MS": "300",
+        "HL_A30_B3PAR": "1",
+        "HL_CLASSIFY_HOST_FAST": "1",
+        "HL_GPU": "1",
+        "HL_GPU_REQUIRED": "0",
+        "HL_HOST_FAST": "1",
+        "HL_METAL_FUSED_RS": "1",
+        "HL_METAL_QUEUES": "thread",
+        "HL_METAL_SC_CHAIN_FAST": "1",
+        "HL_METAL_SPARSE_FOLD": "1",
+        "HL_METAL_SPIN_US": "200",
+        "HL_PB_ORACLE": "0",
+        "HL_PB_TIMING": "1",
+        "RAYON_NUM_THREADS": "8"
+      },
+      "binary_sha256": "ef5a0fc4be292d8c9a1aa6aa806ecff8699f6e31bccaa0ee849fb1d6f438154a"
+    },
+    "verify": {
+      "event": "classified",
+      "verdict": "not-flagged",
+      "chunk": 0,
+      "chunks": 1,
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "trained_statement_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+      "verify_seconds": 12.214,
+      "whole_run_floor_bits": 97,
+      "published_by": "this verifier",
+      "binary_sha256": "3cc9b93a5720b97a09ddf6c5330379ff995ce202fcac97d05ebc32a9fc7709c7"
+    },
+    "census": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1",
+      "trained_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46",
+      "floor_bits": 97,
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "verdict": "not-flagged",
+      "content_length": 52,
+      "proof_bytes": 45818184,
+      "statement_bytes": 5071,
+      "total_file_bytes": 45823255,
+      "canonical_wire_limit": 46754112,
+      "tower_wire_limit": 863196,
+      "components": {
+        "framing": 6928,
+        "slots": 721728,
+        "M": 4576224,
+        "A": 1805760,
+        "H": 1101272,
+        "token_input": 56132,
+        "block_AH_tower": 22053568,
+        "boundary": 15496572
+      },
+      "segment_bytes": [
+        1122440,
+        1620896,
+        1614480,
+        1621504,
+        1617744,
+        1615696,
+        1614672,
+        1619760,
+        1618672,
+        1620192,
+        1615472,
+        1621584,
+        1614688,
+        1616560,
+        1618944,
+        1615824,
+        1620000,
+        1615872,
+        1620528,
+        1618784,
+        1615088,
+        1618544,
+        1613904,
+        1618848,
+        1618304,
+        1619376,
+        1620112,
+        2629696
+      ],
+      "segment_sha256": [
+        "0076a60dd21f511cc076652d1d1d46bc6d46977db7c9648d8da2a6a2b368ab2e",
+        "6615ddf9198ec70e7c80f08fe3605c2784adbda82ab05ec8a0d4bd59b2c31938",
+        "fe9dd9490b210256436c24f4c72c64c0cbdad4cba5da052c019f78af54f8a4d9",
+        "3a53c5932ab48a9c3d31748166c0cd4353ef4d16503c4f9eea86c7c92b5978d1",
+        "ef77ab178ff022b04bb4a3c605ebbd410245ffcbbdb58ee7488d113574ab518a",
+        "a8ea9dfdae0323d88c4d15bc975c769be05edb792d50463f1af2554baefbe2cf",
+        "068f08405f340958579e9ec3ed2617ed4af8c04e76d40ea0ff16986416b067a7",
+        "e28b4c7afc8fa183c87e140852a8298f4730cd37f07426770aaa0b94be10a920",
+        "663db94e9b6455ad665041b7879900ab1bcd965c345e00a06108581ff7b83dc5",
+        "c77512de04740352a00a023c88444a6c382fe8c31343fa506cf6f68bb68cdfc4",
+        "0c063ecc395ea823d629626da91251cbe58878f20a599a089a4b8ff42a1b86b8",
+        "e8a7fb95e33dd8b4432bc650115ad64284f11d83585fd9c6d748b318dc580319",
+        "54ae025c45a5df904d73e3fb84a3f5bb99c2645939d3c031dd148bc9d1d4142b",
+        "b3aaad93dcdb7e71ed5a62c2f9639b3cdec71d30c5c9935a21e0be76039de451",
+        "132e6973dd1cecdc27a56aca6cb6f72c1f7cf5ac054ebe4af235b213d6fd7cea",
+        "997053d53ced7e3060e4207baed190692d96a31f0a607b8aeb39e34afaeb9bcf",
+        "b67237c137b722e5755d230ecdec2eae8d24bf4aa8bbb85874c10d00545ea259",
+        "cceb60112dde24b953aa8d2f85f7f8b61b94ed655dfc2114a59c1afaa1623786",
+        "fb0cfd1f0f3c84144fbfc720896ad17392f8b11eb24835446976475520d8ab2c",
+        "92aafabbfbec6fde3c21543a3e07489eea3cd4944e70cf2ec8feceefeaa9a2ec",
+        "4b753faa8ff208e25d402866f04d2f4abe76feabe8fcb5a24e478fbe7b976f6a",
+        "ddac21327708b47fa5bc091f63f036d39c2fab694bfe43a32cb0729f51c2baa1",
+        "ce3c46050ad8b9ab39206adb774878d217bda34aea2ca4e0a116270b8309a095",
+        "b2d10ed4a0b1ed99b6acfb38a8bfe975c1b51859cddcf8fb239f795ccc3e8f4e",
+        "7e516a17922c9c07d08211ec3cb7a582db4ac221c116a600300bb4695ee08d4b",
+        "080a18c66581025570047a27b38cd7db8419d3f586b6df7609d232790d7613ee",
+        "94acf2a25bca3c029ca047ccaabb5c757b1b252ca73ccc8ae9ef8df4c024cfcd",
+        "35762070fec77950968bf48b1a95d50d30bada3cef8c335139abb6c0b974fe08"
+      ],
+      "tower_bytes": [
+        849820,
+        846044,
+        849692,
+        848412,
+        847644,
+        847068,
+        849244,
+        849116,
+        846364,
+        847772,
+        849308,
+        847580,
+        848796,
+        848668,
+        845852,
+        850268,
+        848540,
+        849436,
+        849244,
+        847580,
+        848028,
+        847772,
+        847900,
+        847068,
+        847836,
+        848412
+      ],
+      "statement_sha256": "1d6b56aa679535db07c52505d8b2cbb26ca28fb7e9a7c7d4ba80cf071cbe44ba"
+    },
+    "block_timings": {
+      "prove": {
+        "run: block load + statement check": {
+          "count": 26,
+          "seconds": 1.915
+        },
+        "run: boundary B_k commitment": {
+          "count": 26,
+          "seconds": 0.168
+        },
+        "run: witness (CliSource)": {
+          "count": 26,
+          "seconds": 1.363
+        },
+        "A: allocate + witness planes -> committed rows": {
+          "count": 26,
+          "seconds": 0.135
+        },
+        "A: lookup values + the byte histogram": {
+          "count": 26,
+          "seconds": 0.142
+        },
+        "A: exp/act indices + their two histograms": {
+          "count": 26,
+          "seconds": 0.05
+        },
+        "A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+          "count": 26,
+          "seconds": 12.313
+        },
+        "M: mask commit (zk::mask_commit, ONE call)": {
+          "count": 26,
+          "seconds": 0.061
+        },
+        "H: LogUp helper inverses (six lookup domains)": {
+          "count": 26,
+          "seconds": 0.246
+        },
+        "H: exp + activation helper inverses": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "H: release the four witness buffers (S2 drops)": {
+          "count": 26,
+          "seconds": 0.38
+        },
+        "H: the three table helpers": {
+          "count": 26,
+          "seconds": 0.01
+        },
+        "H: mask rows + the zero-sum rows": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+          "count": 26,
+          "seconds": 14.349
+        },
+        "slot 00 01 SS row sums norm_a (private)": {
+          "count": 26,
+          "seconds": 0.142
+        },
+        "slot 01 01m SS row sums norm_m (private)": {
+          "count": 26,
+          "seconds": 0.115
+        },
+        "slot 02 02 norm squares zero-check (hosts 01, 01m)": {
+          "count": 26,
+          "seconds": 0.001
+        },
+        "slot 03 08 limb zero-check": {
+          "count": 26,
+          "seconds": 0.098
+        },
+        "slot 04 07 masked row sums + selector (private)": {
+          "count": 26,
+          "seconds": 0.127
+        },
+        "slot 05 09Q matmul (private)": {
+          "count": 26,
+          "seconds": 0.078
+        },
+        "slot 06 09K matmul (private)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 07 09V matmul (private)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 08 10 score matmul (private, bilinear)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 09 11 PV matmul (private, bilinear)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 10 12 Wo matmul (private)": {
+          "count": 26,
+          "seconds": 0.061
+        },
+        "slot 11 13G gate matmul (private)": {
+          "count": 26,
+          "seconds": 0.057
+        },
+        "slot 12 13U up matmul (private)": {
+          "count": 26,
+          "seconds": 0.052
+        },
+        "slot 13 13D down matmul (private)": {
+          "count": 26,
+          "seconds": 0.08
+        },
+        "slot 14 03 D zero-check (hosts 12, 13D)": {
+          "count": 26,
+          "seconds": 0.909
+        },
+        "slot 15 04 Q zero-check (hosts 09Q, 11)": {
+          "count": 26,
+          "seconds": 0.388
+        },
+        "slot 16 05 KV zero-check (hosts 09K, 09V)": {
+          "count": 26,
+          "seconds": 0.195
+        },
+        "slot 17 06 softmax zero-check (hosts 07, 10)": {
+          "count": 26,
+          "seconds": 0.442
+        },
+        "slot 18 14 F zero-check (hosts 13G, 13U)": {
+          "count": 26,
+          "seconds": 1.137
+        },
+        "slot 19 TAB table helper zero-check": {
+          "count": 26,
+          "seconds": 0.315
+        },
+        "slot 20 ZS zero-sum row": {
+          "count": 26,
+          "seconds": 0.027
+        },
+        "slot 21 IO-in endpoint equality": {
+          "count": 26,
+          "seconds": 0.084
+        },
+        "slot 22 IO-out endpoint equality": {
+          "count": 26,
+          "seconds": 0.079
+        },
+        "open M (zk::mask_open, ONE call)": {
+          "count": 26,
+          "seconds": 0.035
+        },
+        "run: boundary B_(k-1) opening": {
+          "count": 26,
+          "seconds": 57.112
+        },
+        "frame+sink: enqueue async segment": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "run: drop block": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "SUM OF PHASES": {
+          "count": 26,
+          "seconds": 92.808
+        },
+        "WALL CLOCK OF THE CALL": {
+          "count": 26,
+          "seconds": 92.811
+        },
+        "unaccounted (wall - sum)": {
+          "count": 26,
+          "seconds": 0.0
+        }
+      },
+      "verify": {
+        "run: block load + statement check": {
+          "count": 26,
+          "seconds": 1.836
+        },
+        "frame: decode segment + path depths": {
+          "count": 26,
+          "seconds": 0.052
+        },
+        "transcript header + the A and H roots": {
+          "count": 26,
+          "seconds": 0.236
+        },
+        "slot 00 01 SS row sums norm_a (private)": {
+          "count": 26,
+          "seconds": 0.052
+        },
+        "slot 01 01m SS row sums norm_m (private)": {
+          "count": 26,
+          "seconds": 0.052
+        },
+        "slot 02 02 norm squares zero-check (hosts 01, 01m)": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 03 08 limb zero-check": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 04 07 masked row sums + selector (private)": {
+          "count": 26,
+          "seconds": 0.027
+        },
+        "slot 05 09Q matmul (private)": {
+          "count": 26,
+          "seconds": 0.077
+        },
+        "slot 06 09K matmul (private)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 07 09V matmul (private)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 08 10 score matmul (private, bilinear)": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 09 11 PV matmul (private, bilinear)": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 10 12 Wo matmul (private)": {
+          "count": 26,
+          "seconds": 0.056
+        },
+        "slot 11 13G gate matmul (private)": {
+          "count": 26,
+          "seconds": 0.156
+        },
+        "slot 12 13U up matmul (private)": {
+          "count": 26,
+          "seconds": 0.156
+        },
+        "slot 13 13D down matmul (private)": {
+          "count": 26,
+          "seconds": 0.156
+        },
+        "slot 14 03 D zero-check (hosts 12, 13D)": {
+          "count": 26,
+          "seconds": 0.081
+        },
+        "slot 15 04 Q zero-check (hosts 09Q, 11)": {
+          "count": 26,
+          "seconds": 0.057
+        },
+        "slot 16 05 KV zero-check (hosts 09K, 09V)": {
+          "count": 26,
+          "seconds": 0.026
+        },
+        "slot 17 06 softmax zero-check (hosts 07, 10)": {
+          "count": 26,
+          "seconds": 0.028
+        },
+        "slot 18 14 F zero-check (hosts 13G, 13U)": {
+          "count": 26,
+          "seconds": 0.15
+        },
+        "slot 19 TAB table helper zero-check": {
+          "count": 26,
+          "seconds": 0.034
+        },
+        "slot 20 ZS zero-sum row": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 21 IO-in endpoint equality": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "slot 22 IO-out endpoint equality": {
+          "count": 26,
+          "seconds": 0.0
+        },
+        "verify M (zk::mask_verify, ONE call)": {
+          "count": 26,
+          "seconds": 0.082
+        },
+        "verify boundary B_(k-1) opening (pcs::verify_zk)": {
+          "count": 26,
+          "seconds": 6.842
+        },
+        "SUM OF PHASES": {
+          "count": 26,
+          "seconds": 10.212
+        },
+        "WALL CLOCK OF THE CALL": {
+          "count": 26,
+          "seconds": 10.215
+        },
+        "unaccounted (wall - sum)": {
+          "count": 26,
+          "seconds": 0.0
+        }
+      }
+    },
+    "wide_encoder_setting": "metal"
+  }
+}
