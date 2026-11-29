@@ -917,6 +917,29 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 29, 12:20 UTC, research tick 77 (item 114), checked [code reading, a record and
+    arithmetic; formulas tested at small sizes only; nothing built or run]: the verifier builds
+    about 9.6 million public table entries a block that it does not need to build; evaluating them
+    by formula could save about 46 to 50 ms of the 339 ms it spends checking a block.** The
+    verifier's public tables (the causal mask, the supports, the range columns, the norm gains, the
+    rotation words, the activation's group column) are filled as full vectors and then evaluated at
+    one point. The tick shows that none of them needs the full vector: about half of the entries
+    have a closed product form (a handful of multiplications), and the rest reduce to a sum over the
+    few thousand source words they repeat, never the padded cube; only the folded weights stay a
+    table. By its count the work falls from 9.6 million entries to about 0.1 million
+    multiplications. The measured ceiling is the 52.5 ms a block that the nine slots holding these
+    tables took in the one-thread record of Nov 27; the saving is derived from it, not measured. It
+    is checking time and verifier memory only: no proof byte, no receipt and no proving speed
+    changes. Two cautions from the tick itself: the installed profile's hidden-width support (9,216
+    of 16,384) fits neither of the code's two existing closed forms and needs a new one; and a
+    formula that differed from the intended table would change what the proof is checked against,
+    which is a soundness matter, so the equality must be tested against the table's definition (the
+    tick's 32 checks are at small sizes) and the Lean model of the public tables would need an
+    equation for each class. The code's own comments already list a table-free verifier as an open
+    request. What I checked: the script re-run (identical output, 32 checks), the cited lines of the
+    prover the project builds, and every timing figure in the Nov 27 record. Not scheduled; it needs
+    the verifier's owner and a security reading. Handoff:
+    `research/zkp-efficiency/handoffs/20261129-claude-tick77-pubtable-closed-forms.md`.
     **Nov 29, 08:17 UTC, applications item A45, checked [read as text from a public library's source
     at a pinned release; nothing run]: the content-credentials library checks a manifest it has just
     signed without loading it again, and its own builder cannot write a malformed custom record.**
