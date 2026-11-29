@@ -53,4 +53,26 @@ python3 scripts/zk60_resource_guard.py run --class cpu --label v2-guest-replay \
 
 ## Exact commit integration
 
-Integration commit `a865af8d4d0ce4ce07bafa5a18f2e32ea842379d` matches the qualified six-crate inventory. Its full native suites, archive replays and frozen /1 executable check are the next release gate. [Integration runner](check_revision2_integration.py)
+Commit `a865af8d4d0ce4ce07bafa5a18f2e32ea842379d` matched the qualified six-crate inventory. All 1,351 active suite cases passed with 161 ignored. Both rebuilt executables accepted all three archived profiles, and the original /1 guest refused /2. Both file-permission control outcomes matched the tag. [Integration results and rebuilt binary hashes](REVISION2_INTEGRATION_GATE.json)
+
+An independent source review of all 21 changed files passed. It checked the transcript clone, one-read mask handling, distinct profile selectors and the accounting for 60 retained openings across 26 block masks, 27 boundaries and seven endpoint or stage terms. [Review entry of 22:03 UTC](../../../ops/zkp-mvp/RECOVERY_COORDINATION.md)
+
+The seven new regression cases all passed. They covered one-read slot masks, exact parameter wording, opening counts, tower wire-size accounting, distinct revision selectors, packed source words and draw order, and the revision-specific zero-draw rule.
+
+| Release suite | Passed | Failed | Ignored |
+| --- | --- | --- | --- |
+| hashline-integration | 148 | 0 | 2 |
+| hashline-docs | 5 | 0 | 0 |
+| hashline-lib-bins | 1,060 | 0 | 156 |
+| wide-native | 31 | 0 | 0 |
+| zkp-core | 88 | 0 | 2 |
+| multiproof | 3 | 0 | 0 |
+| private-block-kernel | 10 | 0 | 1 |
+| private-block-kernel-shaped | 6 | 0 | 0 |
+
+| Verifier rebuilt from the candidate commit | Frozen W16R2 | Frozen compact /1 | Frozen compact /2 |
+| --- | --- | --- | --- |
+| metal | 28 frames accepted | 28 frames in 13.110 s | 28 frames in 12.157 s |
+| cpu | 28 frames accepted | 28 frames in 13.103 s | 28 frames in 12.249 s |
+
+Both rebuilt executables performed these replays with GPU execution disabled. The 077 permission probe produced the expected fixture failure on both the original tag and the integration candidate. Mask 022 exercised the intended public-file refusal and private-file acceptance. The declared ignored cases remain outside the pass count. [Earlier tag controls](D84_GATE_HARNESS_CONTROLS.json) · [Exact revision gate](REVISION2_INTEGRATION_GATE.json)
