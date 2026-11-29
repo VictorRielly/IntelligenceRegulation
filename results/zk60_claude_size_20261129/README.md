@@ -91,3 +91,19 @@ Tests section 4's open obligation in `docs/zkmatrix-poc/ZK60_SIZE_JOINT_BOUNDARY
 
 **No surprise:** the three-place joint view hides, and every control leaks. All 77 to 81 honest equations held in
 every run. Not modelled: how the two published values of one point (J's and the block's) are tied by the verifier.
+
+## Slot mask g in an H row (`b6b_slot_mask_toy.py`, `.out.txt`) [MODEL, 4 draws each, about 1 s]
+Linear slot S = Σ T(x)w(x) (T private, w public) with the masked sumcheck of hashline `zk.rs` (b)(i)-(ii): g with a',
+Fp2 coefficients, S + cG sent, the last-round extension. The masked terminal m_T = (1−ρ_y)T~(ρ) + ρ_y(a + u·b) is published,
+its pair in H. g's 12 coefficients (real, imaginary) sit in an H row whose other cells are H data. g(ρ), derived by
+the verifier from the final round, is an H claim with no pair. Then H's fold with U, the switch and closing.
+- **Hide:** honest (0). **Leak, as expected:** G sent too (1), m_T without its pair (2), H's fold without U (2).
+- **Surprises (expected to leak, hid):** g without a' (0), and g's row read one past its pads (0), also two past (0).
+  The slack explains it: m_T's pair keeps g(ρ) uniform here, so a' is spare randomness (2 F_p dims) that absorbs up
+  to two extra reads of g's row. Taking both away leaks: no a' with one extra read (1); three extra reads (1).
+  So a' is not load-bearing for one linear slot. It may be for Gamma (a sent functional of several slots' masks),
+  which this toy does not model. Do not drop a' on this evidence.
+- **Extra:** g with base-field coefficients leaks (10): stored in H, g needs both its real and imaginary parts.
+- **Toy artefact, shown as variants:** if the rest of g's row is uniform fill, no a', a thin row and no U all hide.
+  Real rows hold data, so the main rows use data.
+- All 34 to 37 honest equations held in every run. Not modelled: Gamma, product slots (f = T1·T2), several slots.
