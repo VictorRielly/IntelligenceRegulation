@@ -13,6 +13,8 @@ use crate::{
     row_fold::{advance, generator_at, shrink, FoldedSource, Mask, Pending},
 };
 
+pub(super) mod joint;
+
 #[derive(Clone, Copy)]
 pub struct Code {
     pub width: usize,

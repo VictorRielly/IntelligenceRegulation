@@ -206,3 +206,36 @@ impl PendingSwitch<'_, '_, '_> {
         })
     }
 }
+
+pub(super) fn batch_from_source(
+    source: Shape, mask_words: usize, next: Shape, batch: &super::Batch<'_>,
+    scalar: &super::Pending, generators: &[GeneratorTarget], mut tr: Transcript,
+    label: &[u8], ntt: &NttTables,
+) -> Result<SwitchBatch, Error> {
+    let draws = draws(
+        &mut tr,
+        label,
+        scalar.target,
+        generators,
+        batch.allow_zero,
+    )?;
+    let mut weights = generator_weights(source, mask_words, next, &draws, ntt)?;
+    let scale = draws.scalar.mul(scalar.epsilon);
+    let terms: Vec<_> = batch.terms.iter().map(|t| bat_kernel::Term {
+        column: t.column,
+        len: t.len,
+        point: t.point,
+        amount: scale.mul(t.coefficient).mul(eq(&scalar.point, t.row)),
+    }).collect();
+    bat_kernel::add_terms(&mut weights[..source.width], &terms);
+    let u_base = source.width + source.pads;
+    add_mask_target(&mut weights[u_base..], &scalar.point, draws.scalar);
+    Ok(SwitchBatch {
+        rows: next.rows,
+        width: next.width,
+        weights,
+        target: draws.target,
+        transcript: tr,
+        allow_zero: batch.allow_zero,
+    })
+}

@@ -461,6 +461,14 @@ pub(crate) fn prove_classify_run_with(
     // ---- THE SEALING PASS (H-1): every refusal before the run header
     let t_seal = Instant::now();
     let (win, b_in_plane) = src.stage_in()?;
+    let mut joint_outputs = if st.is_joint() {
+        if l != super::super::joint_boundary::BLOCKS || b_in_plane.len() != super::super::joint_boundary::WIDTH {
+            return Err("joint classifier: wrong number of blocks or input plane words".into());
+        }
+        Some(Vec::with_capacity(l))
+    } else {
+        None
+    };
     if !cheating {
         super::stage_in_c::lookup_misses(cp, tables, &win, &b_in_plane).map_err(|e| format!("{e} (refused in the sealing pass, before any header)"))?;
         let toks: Vec<u64> = win.tok[..cp.tokens].iter().map(|x| x.0).collect();
@@ -472,6 +480,13 @@ pub(crate) fn prove_classify_run_with(
         stage_block_kept(st, k, &blk, !cheating, kept_of(k))?;
         let (ssh, lay) = (st.stage_shape(k)?, st.block_layout(k)?);
         src.seal_check(k, &blk, &ssh, &mut |w| if cheating { Ok(()) } else { protocol::check_lookup_misses(&ssh, &lay, &blk, w).map_err(|e| format!("block {k}: {e} (refused in the sealing pass, before any header)")) })?;
+        if let Some(outputs) = joint_outputs.as_mut() {
+            let plane = src.boundary_plane(k)?;
+            if plane.len() != super::super::joint_boundary::WIDTH {
+                return Err(format!("joint classifier: wrong sealed plane size at block {k}"));
+            }
+            outputs.push(plane);
+        }
     }
     let wout = src.stage_out()?;
     let out_lay = super::stage_out_c::layout(sh, cp);
@@ -489,7 +504,7 @@ pub(crate) fn prove_classify_run_with(
     #[cfg(test)]
     CLASSIFY_HEADERS.with(|c| c.set(c.get() + 1));
     let binding = tr.state();
-    if classify_host_fast_on() || async_disk.is_some() {
+    if joint_outputs.is_some() || classify_host_fast_on() || async_disk.is_some() {
         return prove_classify_run_loop_fast(
             st,
             blocks,
@@ -499,6 +514,7 @@ pub(crate) fn prove_classify_run_with(
             owner,
             win,
             b_in_plane,
+            joint_outputs,
             wout,
             out_lay,
             cheating,
@@ -611,6 +627,7 @@ fn prove_classify_run_loop_fast(
     owner: CommittedZk,
     win: StageInWitness,
     b_in_plane: Vec<i16>,
+    joint_outputs: Option<Vec<Vec<i16>>>,
     wout: StageOutCWitness,
     out_lay: StageLayout,
     cheating: bool,
@@ -733,6 +750,10 @@ fn prove_classify_run_loop_fast(
         };
 
         let body = (|dispatcher: &mut SegmentDispatcher<'_>, sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>| -> Result<(ClassifyRunStats, Decommitment), String> {
+            if let Some(outputs) = joint_outputs {
+                return joint_run::prove(st, blocks, kept, tables, src, owner, win, b_in_plane,
+                    outputs, wout, out_lay, cheating, ntt, rng, tr, tag, &binding, dispatcher, sink);
+            }
             let mut stats = ClassifyRunStats::default();
 
             // ---- stage IN-C
@@ -920,6 +941,9 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
     let ntt = NttTables::new(st.ntt_log());
     let mut tr = st.transcript()?;
     let binding = tr.state();
+    if st.is_joint() {
+        return joint_run::verify(st, blocks, tables, segments, &passed, &ntt, &mut tr, &binding);
+    }
 
     // ---- stage IN-C
     let t_stage = Instant::now();
@@ -1037,6 +1061,9 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
     }
     Ok(())
 }
+
+#[path = "classify_joint_run.rs"]
+mod joint_run;
 
 // ---------------------------------------------------------------- the input owner's check
 

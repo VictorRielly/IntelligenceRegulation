@@ -379,7 +379,7 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         assert!(!u.label.is_empty() && !u.site.is_empty() && !u.data.is_empty(), "the table entry for `{}` is incomplete", u.label);
     }
     let table: Vec<String> = entries.iter().map(|u| u.label.to_string()).collect();
-    let lane: [(&str, &str); 58] = [
+    let lane: [(&str, &str); 63] = [
         ("argument_accuracy.rs", include_str!("argument_accuracy.rs")),
         ("accuracy_act.rs", include_str!("accuracy_act.rs")),
         ("accuracy_fold.rs", include_str!("accuracy_fold.rs")),
@@ -466,6 +466,13 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         ("block_compact.rs", include_str!("block_compact.rs")),
         ("token_io/compact_wire.rs", include_str!("token_io/compact_wire.rs")),
         ("wire/compact.rs", include_str!("wire/compact.rs")),
+        // W16B6J additive joint classifier boundary adapter, joint run
+        // statement/driver, and joint wire framing
+        ("joint_boundary.rs", include_str!("joint_boundary.rs")),
+        ("token_io/classify_joint.rs", include_str!("token_io/classify_joint.rs")),
+        ("token_io/classify_joint_run.rs", include_str!("token_io/classify_joint_run.rs")),
+        ("token_io/compact_wire/joint.rs", include_str!("token_io/compact_wire/joint.rs")),
+        ("wire/joint.rs", include_str!("wire/joint.rs")),
     ];
     // TOKEN ROUND 18 (REVIEW A5 finding 2) and ROUND 19 (REVIEW_R18 R18-2),
     // FAIL-CLOSED over every module line: every production FILE module a
@@ -502,8 +509,10 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // children, classify_cli -> classify_batch -> classify_batch_plan; D60:
     // run -> run_fork and wire -> run_fork_wire
     // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2;
-    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
-    assert_eq!(followed, 56, "the scanned files' production modules moved");
+    // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
+    // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
+    // token_io/compact_wire/joint, wire/joint (56 -> 61)
+    assert_eq!(followed, 61, "the scanned files' production modules moved");
     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
     // the run capture's rebuild of that header; the shared table, and so every
@@ -513,6 +522,22 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // W16B6B compact source metadata labels absorbed only in `block_compact.rs`
     // for the tagged W16B6B profile (never on frozen legacy profiles).
     let b6b_source_labels: [&str; 3] = ["b6b-source-data-rows", "b6b-source-code-log", "b6b-source-pads"];
+    // W16B6J joint classifier boundary labels absorbed ONLY in `joint_boundary.rs`
+    // (`bind_root`, lines 85-86) in segment 0 before any IN-C draw; each row
+    // pins the exact absorb site and the domain it separates.
+    let joint_boundary_labels: [(&str, &str); 2] = [
+        (
+            "joint-boundary-statement",
+            "joint_boundary.rs:85 (bind_root) — separates J's 32-byte layout-binding statement digest (domain `zk60-joint-classifier-boundary-layout-draft/1` over context, scale, fixed geometry constants, destination geometries and 54 site placements) absorbed in segment 0 before any IN-C draw",
+        ),
+        (
+            "joint-boundary-root",
+            "joint_boundary.rs:86 (bind_root) — separates J's 32-byte committed joint-boundary Merkle root absorbed in segment 0 before any IN-C draw from sequential `B` boundary roots",
+        ),
+    ];
+    for (lbl, why) in joint_boundary_labels {
+        assert!(!lbl.is_empty() && why.len() > 40, "joint_boundary_labels entry `{lbl}` is missing its site or domain rationale");
+    }
     // D55 REVIEW F5 (2026-11-01): the run capture's recorder rebuilds a D55
     // fork run's transcript INDEPENDENTLY (commit, fork start, join), so it
     // absorbs the fork run's own labels — in `run_capture.rs` alone, and only
@@ -520,16 +545,25 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // fork run's source)
     let d55_labels: Vec<&str> = super::super::run::fork::D55_LABELS.iter().map(|(l, _)| *l).collect();
     let mut seen = 0usize;
+    let mut joint_seen: Vec<String> = Vec::new();
     for (name, src) in lane {
         for l in absorb_labels(name, src) {
             seen += 1;
             let classify_ok = (name == "token_io/classify.rs" || name == "run_capture.rs") && classify_header.contains(&l.as_str());
             let b6b_ok = name == "block_compact.rs" && b6b_source_labels.contains(&l.as_str());
+            let joint_ok = name == "joint_boundary.rs" && joint_boundary_labels.iter().any(|(lbl, _)| *lbl == l.as_str());
+            if joint_ok {
+                joint_seen.push(l.clone());
+            }
             // (D60: and the fork run's own file, production since D60)
             let d55_replay_ok = (name == "run_capture.rs" || name == "run_fork.rs") && d55_labels.contains(&l.as_str());
-            assert!(table.contains(&l) || classify_ok || b6b_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
+            assert!(table.contains(&l) || classify_ok || b6b_ok || joint_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
         }
     }
+    for (lbl, _) in joint_boundary_labels {
+        assert!(joint_seen.iter().any(|s| s == lbl), "joint_boundary_labels carries `{lbl}`, which joint_boundary.rs no longer absorbs");
+    }
+    assert_eq!(joint_seen.len(), joint_boundary_labels.len(), "joint_boundary.rs absorb count moved: {joint_seen:?}");
     assert!(seen >= 40, "the lane source scan found only {seen} labelled absorbs; it has stopped working");
     // this module never touches a transcript
     assert!(!include_str!("hash_domain.rs").contains(".absorb"), "hash_domain.rs has grown an absorb");

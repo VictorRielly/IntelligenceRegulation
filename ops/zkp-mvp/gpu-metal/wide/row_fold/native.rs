@@ -24,6 +24,7 @@ mod source;
 mod tower;
 pub use bat::SwitchBatch;
 pub use source::{BoundClaims, SourceClaims, SourceSchedule};
+pub use tower::joint::{JointProof, JointSource, JointTower, JointWireShapes};
 pub use tower::{
     BaseColumn, BaseProof, Code, LaterRung, OpenedColumn, Tower, TowerProof, WireShapes,
 };
@@ -147,6 +148,7 @@ impl Channel for Transcript {
 enum Role {
     A,
     H,
+    Joint,
     W2,
     W3,
     W4,
@@ -158,6 +160,7 @@ impl Role {
         let role = match self {
             Self::A => "source-a",
             Self::H => "source-h",
+            Self::Joint => "source-joint-classifier-boundary",
             Self::W2 => "switch-w2",
             Self::W3 => "switch-w3",
             Self::W4 => "switch-w4",
@@ -275,7 +278,7 @@ impl Shape {
     fn physical_rows(self) -> Option<usize> {
         match self.role {
             Role::A => Some(self.rows),
-            Role::H => self.rows.checked_add(2), // Two extension lanes for U, outside the H row fold.
+            Role::H | Role::Joint => self.rows.checked_add(2), // Two extension lanes for U, outside the H row fold.
             Role::W2 | Role::W3 => self.rows.checked_add(1)?.checked_mul(2),
             Role::W4 | Role::BaseMask => self.rows.checked_mul(2),
         }
@@ -327,7 +330,7 @@ impl Geometry {
         next: PadPolicy,
         next_log: u32,
     ) -> Result<Self, Error> {
-        Self::from_layouts(batch.union, source, source_log, next_width, next, next_log)
+        Self::from_layouts(batch.union.ok_or(Error::Geometry)?, source, source_log, next_width, next, next_log)
     }
 
     /// Construct verifier-owned commitment geometry before any slot claims
@@ -368,8 +371,9 @@ impl Geometry {
     }
 
     fn check_batch(&self, batch: &Batch<'_>) -> Result<(), Error> {
-        if self.a.rows != batch.union.a.rows
-            || self.h.rows != batch.union.h.rows
+        let union = batch.union.ok_or(Error::Geometry)?;
+        if self.a.rows != union.a.rows
+            || self.h.rows != union.h.rows
             || self.a.width != batch.width
             || self.row_variables != batch.k
         {
@@ -625,7 +629,7 @@ fn source<'a>(
     pads.try_reserve_exact(pad_len)
         .map_err(|_| Error::Allocation)?;
     pads.resize_with(pad_len, || coins.base());
-    let mask: Vec<_> = (0..if shape.role == Role::H {
+    let mask: Vec<_> = (0..if matches!(shape.role, Role::H | Role::Joint) {
         mask_words + shape.pads
     } else {
         0

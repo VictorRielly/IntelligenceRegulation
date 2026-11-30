@@ -188,6 +188,7 @@ pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV: &str = "hashline-zk
 /// [A25] each W16R2 development classifier run profile and the ONE block profile it names (CS-7)
 pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1";
 pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2";
+pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1";
 pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
 /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
 /// rung (`W16R2_RUNG_H24`, T32, width 384), the counterpart of
@@ -197,7 +198,7 @@ pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROF
 pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST: &str = "hashline-zk-mr1/private-classify-run-rung-lh-t32-w16r2-dev-test/2";
 /// [A25] the block profile a W16R2 development classifier run profile names (`None`: not one)
 pub(crate) fn w16r2_dev_classify_block(run: &str) -> Option<&'static str> {
-    if run == RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 {
+    if matches!(run, RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
         return Some(super::shape::W16B6B_SHIELD_T128_H24_V2);
     }
     if run == RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {

@@ -40,6 +40,7 @@ pub(crate) mod stage_out;
 // TOKEN I/O ROUND 12: the classifier variant (DESIGN_CLASSIFIER v2, rung
 // R-C1), in new files only: the next-token stages above are untouched
 pub(crate) mod classify;
+mod classify_joint;
 pub(crate) mod classify_run;
 // ROUND 12 (R-C1): the classifier CLI (examples/zk60_classify.rs)
 pub(crate) mod classify_cli;
@@ -1019,7 +1020,21 @@ fn total(tables: &[Vec<Fp2>], poly: &Poly) -> Fp2 {
 /// slot index -> draw `c` (zero: refuse) -> absorb the ONE published scalar ->
 /// masked rounds -> one extension round per private factor family -> absorb
 /// the masked terminals -> the claims and the M functionals.
-pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, mut def: StageSlotDef, sched: &StageSched, tr: &mut Transcript) -> Result<(), String> {
+pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, def: StageSlotDef, sched: &StageSched, tr: &mut Transcript) -> Result<(), String> {
+    run_stage_slot_inner(side, acc, def, sched, tr, None)
+}
+
+fn run_stage_slot_inner(side: &mut Side, acc: &mut Acc, mut def: StageSlotDef, sched: &StageSched, tr: &mut Transcript,
+    mut joint: Option<(&mut super::joint_boundary::StageIo<'_, '_>, super::joint_boundary::Lane)>) -> Result<(), String> {
+    use super::joint_boundary::io_lane;
+    let selected = joint.as_ref().map(|(_, lane)| *lane);
+    if let Some((io, lane)) = &joint {
+        if io.is_prover() != matches!(side, Side::Prove { .. })
+            || def.tabs.iter().filter(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm) == Some(*lane))).count() != 1
+            || def.tabs.iter().any(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm).is_some_and(|l| l != *lane))) {
+            return Err("joint boundary: unexpected classifier stage terminal layout".into());
+        }
+    }
     let s = def.slot;
     let sp = sched.slots.get(s).ok_or("token I/O: slot outside the schedule")?.clone();
     let (n, ext, degree, kind) = (sp.main, sp.ext, sp.degree, sp.kind);
@@ -1066,14 +1081,18 @@ pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, mut def: StageSlotD
             let mut cur = finals;
             let mut prev = rho.clone();
             for m in 0..ext {
-                let exts: Vec<Fp2> = def
-                    .tabs
-                    .iter()
-                    .map(|t| match t {
+                let exts: Vec<Fp2> = if let Some((io, lane)) = joint.as_mut() {
+                    def.tabs.iter().map(|t| match t {
+                        Tab::Priv(p) if p.ext_round == m && io_lane(p.cm) == Some(*lane) => io.take(*lane),
+                        Tab::Priv(p) if p.ext_round == m => Ok(mask_eval(sched.row_log[p.cm as usize], p, pd.data[p.cm as usize], &claim_point(p, &rho))),
+                        _ => Ok(Fp2::ZERO),
+                    }).collect::<Result<_, String>>()?
+                } else {
+                    def.tabs.iter().map(|t| match t {
                         Tab::Priv(p) if p.ext_round == m => mask_eval(sched.row_log[p.cm as usize], p, pd.data[p.cm as usize], &claim_point(p, &rho)),
                         _ => Fp2::ZERO,
-                    })
-                    .collect();
+                    }).collect()
+                };
                 let e = extension(&cur, &exts, degree, &poly, mask, c, &prev, &mut rounds, tr);
                 for (v, x) in cur.iter_mut().zip(exts.iter()) {
                     *v = masked_terminal(*v, *x, e);
@@ -1125,7 +1144,13 @@ pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, mut def: StageSlotD
     for t in &def.tabs {
         if let Tab::Priv(p) = t {
             let cm = es[p.ext_round + 1..].iter().fold(es[p.ext_round], |a, e| a.mul(Fp2::ONE.sub(*e)));
-            acc.claims[p.cm as usize].push(build_claim(sched.row_log[p.cm as usize], p, &claim_point(p, &rho), cd, cm, terms[kk]));
+            let point = claim_point(p, &rho);
+            if selected.is_some_and(|lane| io_lane(p.cm) == Some(lane)) {
+                let (io, lane) = joint.as_mut().ok_or("joint stage terminal state missing")?;
+                io.record(*lane, &p.slices, p.log, point, cd, cm, terms[kk])?;
+            } else {
+                acc.claims[p.cm as usize].push(build_claim(sched.row_log[p.cm as usize], p, &point, cd, cm, terms[kk]));
+            }
             kk += 1;
         }
     }

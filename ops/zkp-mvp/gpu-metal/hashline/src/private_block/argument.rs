@@ -1885,11 +1885,22 @@ fn a26_mle_on() -> bool {
 }
 
 pub(crate) fn run_slot(side: &mut Side, acc: &mut Acc, def: SlotDef, tr: &mut Transcript) -> Result<(), String> {
-    run_slot_with(side, acc, def, tr, None, None)
+    run_slot_with(side, acc, def, tr, None, None, None)
 }
 
-fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<(), String> {
+fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>, compact: Option<[&CompactSlotMasks; 2]>,
+                 mut joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<(), String> {
+    use super::joint_boundary::{io_lane, Lane};
     let s = def.slot;
+    let selected = joint.as_ref().and_then(|_| match s {
+        SC_IO_IN => Some(Lane::In), SC_IO_OUT => Some(Lane::Out), _ => None,
+    });
+    if let Some(lane) = selected {
+        if def.tabs.iter().filter(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm) == Some(lane))).count() != 1
+            || def.tabs.iter().any(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm).is_some_and(|l| l != lane))) {
+            return Err("joint boundary: unexpected block terminal layout".into());
+        }
+    }
     let sh = def.sh.clone();
     let (n, ext, degree) = sh.slots()[s];
     let kind = SLOT_KINDS[s];
@@ -2262,7 +2273,15 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                             None => usize::MAX,
                         })
                         .collect();
-                    let exts: Vec<Fp2> = if let Some([a, h]) = compact {
+                    let exts: Vec<Fp2> = if let (Some(lane), Some(io)) = (selected, joint.as_deref_mut()) {
+                        def.tabs.iter().zip(&tails).map(|(tab, tail)| match (tab, tail) {
+                            (Tab::Priv(p), Some(_)) if io_lane(p.cm) == Some(lane) => io.take(lane),
+                            (Tab::Priv(p), Some(_)) if p.cm == Cm::A => compact.ok_or("joint block A mask owner")?[0].consume(p.mask_row),
+                            (Tab::Priv(p), Some(_)) if p.cm == Cm::H => compact.ok_or("joint block H mask owner")?[1].consume(p.mask_row),
+                            (Tab::Priv(p), Some(point)) => Ok(mask_eval_eq(&sh, p, pd.data[p.cm as usize], &eq_table_msb(point))),
+                            _ => Ok(Fp2::ZERO),
+                        }).collect::<Result<_, String>>()?
+                    } else if let Some([a, h]) = compact {
                         // Evaluating a constant mask row at any tail gives its
                         // scalar: the equality weights sum to exactly one.
                         // I/O endpoints still read their original mask rows.
@@ -2342,7 +2361,12 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
     for t in &def.tabs {
         if let Tab::Priv(p) = t {
             let cm = es[p.ext_round + 1..].iter().fold(es[p.ext_round], |a, e| a.mul(Fp2::ONE.sub(*e)));
-            acc.claims[p.cm as usize].push(build_claim(&sh, p, &claim_point(p, &rho), cd, cm, terms[k]));
+            let point = claim_point(p, &rho);
+            if let (Some(lane), Some(io)) = (selected.filter(|&lane| io_lane(p.cm) == Some(lane)), joint.as_deref_mut()) {
+                io.record(lane, &p.slices, p.log, point, cd, cm, terms[k])?;
+            } else {
+                acc.claims[p.cm as usize].push(build_claim(&sh, p, &point, cd, cm, terms[k]));
+            }
             k += 1;
         }
     }
@@ -4157,7 +4181,7 @@ fn try_attach_cached_metal_slot(ir: &super::slot_ir::SlotIr, deg: usize, def: &m
 }
 
 pub(crate) fn argument_with(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases, checked: Option<&super::protocol::CheckedPublic<'_>>) -> Result<Acc, String> {
-    argument_with_inner(side, ctx, tr, ph, checked, None)
+    argument_with_inner(side, ctx, tr, ph, checked, None, None)
 }
 
 pub(super) fn argument_with_compact_masks(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
@@ -4165,11 +4189,25 @@ pub(super) fn argument_with_compact_masks(side: &mut Side, ctx: &Ctx, tr: &mut T
     if !matches!(side, Side::Prove { .. }) || !super::block_compact::revision2(ctx.lay.shape()) {
         return Err("compact slot mask caller mismatch".into());
     }
-    argument_with_inner(side, ctx, tr, ph, checked, Some(compact))
+    argument_with_inner(side, ctx, tr, ph, checked, Some(compact), None)
+}
+
+pub(super) fn argument_with_joint(
+    side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
+    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>,
+    joint: &mut super::joint_boundary::StageIo<'_, '_>,
+) -> Result<Acc, String> {
+    let prove = matches!(side, Side::Prove { .. });
+    if !matches!(joint.stage(), super::joint_boundary::Stage::Block(_))
+        || joint.is_prover() != prove || compact.is_some() != prove {
+        return Err("joint boundary: compact block terminal caller mismatch".into());
+    }
+    argument_with_inner(side, ctx, tr, ph, checked, compact, Some(joint))
 }
 
 fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
-    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<Acc, String> {
+    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>,
+    mut joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<Acc, String> {
     let mut acc = Acc::default();
     let mut pts = Points::default();
     let sh = ctx.lay.shape();
@@ -4270,7 +4308,7 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
         // `2^(main + extension rounds)` times its table count — a function of
         // the shape and the declared schedule, nothing private
         let n_tabs = def.tabs.len() as u64;
-        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache), compact)?;
+        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache), compact, joint.as_deref_mut())?;
         let (main, ext, _) = sh.slots()[slot];
         ph.slot_work(slot, (1u64 << (main + ext)) * n_tabs);
     }

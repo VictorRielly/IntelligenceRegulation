@@ -226,7 +226,7 @@ pub(super) const SHARED_SOURCE_FILES: [&str; 31] = [
     "src/gpu/metal_kernels.metal",
 ];
 
-pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
+pub(super) const OWN_SOURCE_FILES: [&str; 50] = [
     "src/private_block/argument_accuracy.rs",
     "src/private_block/accuracy_act.rs",
     "src/private_block/accuracy_fold.rs",
@@ -334,6 +334,10 @@ pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
     "src/private_block/block_compact.rs",
     "src/private_block/token_io/compact_wire.rs",
     "src/private_block/wire/compact.rs",
+    // W16B6J: additive joint classifier boundary adapter and joint wire framing
+    "src/private_block/joint_boundary.rs",
+    "src/private_block/token_io/compact_wire/joint.rs",
+    "src/private_block/wire/joint.rs",
 ];
 
 /// **The production modules of `private_block` that are NOT source pins, with
@@ -3656,7 +3660,15 @@ pub(super) const SCHEMA_CLASSIFY: &str = "hashline-native-capture/7-classify-run
 
 /// the classifier sources a classifier bundle pins in addition to the
 /// shared list (appended to `source_pins`, for classifier bundles only)
-const CLASSIFY_SOURCE_FILES: [&str; 5] = ["src/private_block/token_io/classify.rs", "src/private_block/token_io/classify_tied.rs", "src/private_block/token_io/classify_run.rs", "src/private_block/token_io/stage_in_c.rs", "src/private_block/token_io/stage_out_c.rs"];
+const CLASSIFY_SOURCE_FILES: [&str; 7] = [
+    "src/private_block/token_io/classify.rs",
+    "src/private_block/token_io/classify_joint.rs",
+    "src/private_block/token_io/classify_joint_run.rs",
+    "src/private_block/token_io/classify_tied.rs",
+    "src/private_block/token_io/classify_run.rs",
+    "src/private_block/token_io/stage_in_c.rs",
+    "src/private_block/token_io/stage_out_c.rs",
+];
 
 /// a bundle of a classifier run (its run profile is a classifier run profile)
 pub(super) fn bundle_is_classify(b: &Bundle) -> bool {
