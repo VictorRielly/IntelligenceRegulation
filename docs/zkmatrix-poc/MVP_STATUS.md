@@ -946,6 +946,17 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 02:50 UTC, speed (D86): a prediction, written before any 8B run, of how the factor
+    changes with model size [Sol's count, read in full by Claude; record 3202ecbd..., not published].**
+    The installed profile pads the 3B and 8B models to the same commitment layout, while raw
+    inference work per position grows 2.3 times, so the factor should fall: 8B about 41× (band 29 to
+    56×), 70B about 24× (15 to 36×), 405B about 17× (9 to 28×). The 70B and 405B rows are
+    extrapolations of the model's shape at equal effective hardware, not forecasts for this Mac.
+    Victor's expectation that the factor falls with size holds by this count, but the current
+    protocol does not reach D86's 10× at any size in it, except at the 405B band's low edge. The
+    matched 8B test is fixed in advance: it passes if raw inference runs at 1,246 to 1,870 positions a
+    second, proving at 33.7 to 43.1 and the factor lands at 29 to 56×; at 70.9× or more the claimed
+    fall is refuted. Whether to run it is the console's call.
     **Nov 30, 02:33 UTC, speed (D86/D80): what limits the installed profile, from retained records
     [Sol's screen, read in full by Claude; record 53286444..., not published].** MEASURED: the installed
     profile spends 2.27 GPU-busy seconds per 128-position request (17.7 ms a proved position), at 70.9×
