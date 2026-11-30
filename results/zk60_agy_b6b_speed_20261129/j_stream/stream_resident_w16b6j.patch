@@ -1,0 +1,113 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs
+index 100a77e..f764567 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs
+@@ -122,7 +122,15 @@ impl ResidentClassifier {
+         let policies = policies_of(f)?;
+         // [A25] the W16R2 development classifier profile behind its switch (the same blocks,
+         // proved at the export seed's W16R2 twin); without it, exactly as before
+-        let (p, loaded) = if super::w16r2::wants_w16r2(f) { super::w16r2::load_export_w16r2(&export, true)? } else { ExportPublic::load_keeping(&export, classify_run_profile_of, true)? };
++        let (p, loaded) = if let Some(block) = super::w16r2::selected_w16b6b_block(f)? {
++            super::w16r2::load_export_w16b6b_keeping(&export, block, true)?
++        } else if super::w16r2::wants_joint(f) {
++            super::w16r2::load_export_joint_keeping(&export, true)?
++        } else if super::w16r2::wants_w16r2(f) {
++            super::w16r2::load_export_w16r2(&export, true)?
++        } else {
++            ExportPublic::load_keeping(&export, classify_run_profile_of, true)?
++        };
+         if loaded.len() != p.layers.len() {
+             return Err("classify server: the digest pass kept a different number of blocks".into());
+         }
+@@ -475,7 +483,7 @@ pub fn classify_serve_command(args: &[String]) -> i32 {
+         eprintln!("zk60_classify serve: {CONTENT_ON_COMMAND_LINE}");
+         return 2;
+     }
+-    let f = match flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH]) {
++    let f = match flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH, super::w16r2::DEV_W16B6B_V2_SWITCH, super::w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify serve: {e}");
+@@ -639,7 +647,7 @@ pub fn classify_check_serve_command(args: &[String]) -> i32 {
+         eprintln!("zk60_classify check-serve: {CONTENT_ON_COMMAND_LINE}");
+         return 2;
+     }
+-    let f = match flags(args, &CHECK_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH]) {
++    let f = match flags(args, &CHECK_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH, super::w16r2::DEV_W16B6B_V2_SWITCH, super::w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify check-serve: {e}");
+@@ -878,7 +886,7 @@ fn check_serve_inner(f: &[(String, String)], lines: impl Iterator<Item = String>
+ /// TEST BUILDS ONLY: the prover server in process over `lines` (every line it emits)
+ #[cfg(test)]
+ pub(crate) fn serve_for_tests(args: &[String], lines: Vec<String>) -> Result<Vec<String>, String> {
+-    let f = flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH])?;
++    let f = flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH, super::w16r2::DEV_W16B6B_V2_SWITCH, super::w16r2::DEV_W16B6J_SWITCH])?;
+     let mut out = Vec::new();
+     serve_inner(&f, lines.into_iter(), &mut |l: &str| out.push(l.to_string()))?;
+     Ok(out)
+@@ -888,7 +896,7 @@ pub(crate) fn serve_for_tests(args: &[String], lines: Vec<String>) -> Result<Vec
+ /// whatever `HL_A28_SEAL_AHEAD` says in the test process)
+ #[cfg(test)]
+ pub(crate) fn serve_for_tests_ahead(args: &[String], lines: Vec<String>, ahead: bool) -> Result<Vec<String>, String> {
+-    let f = flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH])?;
++    let f = flags(args, &SERVE_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH, super::w16r2::DEV_W16B6B_V2_SWITCH, super::w16r2::DEV_W16B6J_SWITCH])?;
+     let mut out = Vec::new();
+     serve_inner_with(&f, lines.into_iter(), &mut |l: &str| out.push(l.to_string()), ahead)?;
+     Ok(out)
+@@ -897,7 +905,7 @@ pub(crate) fn serve_for_tests_ahead(args: &[String], lines: Vec<String>, ahead:
+ /// TEST BUILDS ONLY: the verifier server in process over `lines` (every line it emits)
+ #[cfg(test)]
+ pub(crate) fn check_serve_for_tests(args: &[String], lines: Vec<String>) -> Result<Vec<String>, String> {
+-    let f = flags(args, &CHECK_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH])?;
++    let f = flags(args, &CHECK_FLAGS, &[super::w16r2::DEV_W16R2_SWITCH, super::w16r2::DEV_W16B6B_V2_SWITCH, super::w16r2::DEV_W16B6J_SWITCH])?;
+     let mut out = Vec::new();
+     check_serve_inner(&f, lines.into_iter(), &mut |l: &str| out.push(l.to_string()))?;
+     Ok(out)
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
+index 7dca8cd..9b14f14 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
+@@ -105,6 +105,11 @@ pub(crate) fn wants_joint(f: &[(String, String)]) -> bool {
+ }
+ 
+ pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
++    load_export_joint_keeping(path, false).map(|(public, _)| public)
++}
++
++/// Keep the digest-checked blocks for the resident joint classifier service.
++pub(crate) fn load_export_joint_keeping(path: &Path, keep: bool) -> Result<(ExportPublic, Vec<BlockPublic>), String> {
+     use super::super::super::shape::W16B6B_SHIELD_T128_H24_V2;
+     let select_run = |shape: &Shape| {
+         if shape.profile != W16B6B_SHIELD_T128_H24_V2 {
+@@ -112,8 +117,7 @@ pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
+         }
+         Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV)
+     };
+-    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2), select_run, false)
+-        .map(|(public, _)| public)
++    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2), select_run, keep)
+ }
+ 
+ pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
+@@ -125,13 +129,19 @@ pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'s
+ }
+ 
+ pub(crate) fn load_export_w16b6b(path: &Path, block_profile: &'static str) -> Result<ExportPublic, String> {
++    load_export_w16b6b_keeping(path, block_profile, false).map(|(public, _)| public)
++}
++
++/// Keep the digest-checked blocks for the resident classifier service.
++pub(crate) fn load_export_w16b6b_keeping(path: &Path, block_profile: &'static str, keep: bool)
++    -> Result<(ExportPublic, Vec<BlockPublic>), String> {
+     use super::super::super::shape::{W16B6B_SHIELD_T128_H24, W16B6B_SHIELD_T128_H24_V2};
+     let pick: fn(&Shape) -> Result<Shape, String> = match block_profile {
+         W16B6B_SHIELD_T128_H24 => |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24),
+         W16B6B_SHIELD_T128_H24_V2 => |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2),
+         _ => return Err("unknown compact classifier profile".into()),
+     };
+-    ExportPublic::load_keeping_at(path, pick, w16r2_dev_run_profile_of, false).map(|(p,_)| p)
++    ExportPublic::load_keeping_at(path, pick, w16r2_dev_run_profile_of, keep)
+ }
+ 
+ fn w16b6b_dev_seed_of(seed: &Shape, block_profile: &'static str) -> Result<Shape, String> {
