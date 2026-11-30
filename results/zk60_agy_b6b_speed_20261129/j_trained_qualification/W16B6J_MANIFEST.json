@@ -1,0 +1,92 @@
+{
+  "all_changed_rust_parsed": true,
+  "approved_parameter_line_bytes": 2469,
+  "approved_parameter_line_sha256": "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9",
+  "approved_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1",
+  "approved_words_record_sha256": "519f5b32dfe86bd88cdf3c241cae1cab4b66f94842cbed6279c01af039433c1d",
+  "base_commit": "fd7b309b4293ca6e4c34203a0175715996f34a84",
+  "base_native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "base_native_tree": "f6cb0eae21c90c65b1e947239355f3cbec3a33e2",
+  "changed_sources": {
+    "hashline/src/private_block.rs": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+    "hashline/src/private_block/argument.rs": "e2646ebaf7e76a4434f1d360869c158090b4be3c9c4a20d566fb985b42eb834e",
+    "hashline/src/private_block/block_compact.rs": "6029d512e6d187b2357ae4b647b5b8752d015b75a7d2787d85ebd69b910bb08e",
+    "hashline/src/private_block/joint_boundary.rs": "ae1cbd5f8bf2304359aa7a9bf778d57158aaaceb359f9be9c2f8c96f204103f3",
+    "hashline/src/private_block/protocol.rs": "1236bdd65bb0ba4be80b42e97a50db4a459086adc3ad92c33a3fef7cadc07a55",
+    "hashline/src/private_block/run.rs": "b3f5cf6f5ca896c743ef819592a29f9bd79f7c08c70e15e6bb3bfd465724e246",
+    "hashline/src/private_block/token_io.rs": "2f38f7267ac2e481a6f989f3e9075358590ec3749b635a2d30cfd2e7401ce700",
+    "hashline/src/private_block/token_io/classify.rs": "2e392ceaed4360d5f6c577952439232f799959e8b08ba9d846a76b408571466d",
+    "hashline/src/private_block/token_io/classify_cli.rs": "fe1a199162bcef928370c08dbe9eb824b88b411ebe0d5db06ddd21e90df0f60b",
+    "hashline/src/private_block/token_io/classify_joint.rs": "9680507e73c171960cb07d0dd76732af909d56106cbae2c3cea4061eb2f8f477",
+    "hashline/src/private_block/token_io/classify_joint_run.rs": "5eeb8990089514ca1fe9d2c7eaa487e54c79f064e10f71f53239636855868e78",
+    "hashline/src/private_block/token_io/classify_run.rs": "d37728b7deb9bd916fdb06bec6b306f897d41ddfa6cbe20e9b15043480951b29",
+    "hashline/src/private_block/token_io/classify_tied.rs": "8607c8b67b41add709fa1783e0b80a46b12e60922c0d4391fe6b0e032f434ab4",
+    "hashline/src/private_block/token_io/classify_w16r2.rs": "64a7d647ba4d827ef89ce609434aa4bc8062cd06687bb94ffd096b33af4827b2",
+    "hashline/src/private_block/token_io/compact_wire.rs": "39188a652084cfe7416f36e548bb29c703d8cffbcedcf7815fc25412825f18f1",
+    "hashline/src/private_block/token_io/compact_wire/joint.rs": "8f71087ebb414f141dcde32dcebc62317d7ef9e19c684a3f0968de7ace2d793c",
+    "hashline/src/private_block/token_io/stage_in_c.rs": "ab340dc264367cec2eae635b4e8e690b4706b405e741ccee05fa11401eeeda93",
+    "hashline/src/private_block/token_io/stage_out_c.rs": "8afd128759e27076ded1d3c105633c5f4bc3e2e50dff14ddf299de5faad62cbc",
+    "hashline/src/private_block/wire.rs": "7cf93df56eb2f4f9aab95b03b53246426063aaafee74a857d96257b5bcee5093",
+    "hashline/src/private_block/wire/compact.rs": "2185cd94d8b324e9739a27b5bc0e7bd17122fcbcb79e7d92ef304005589f5af2",
+    "hashline/src/private_block/wire/joint.rs": "aab7bfd244fbd77e15b7dd3cb713abcc125dc2adafce82d6fa7ccf4ca8c1551b",
+    "multiproof/src/wide.rs": "19e88b7559533de8a42dbf50e893d89f0c0fad75878e51d89cf59066486fe753",
+    "multiproof/src/wide/tower.rs": "29bf45b8a36e679ea31b6c14574f807f642e4cb6cec2ab2359a21247254559ed",
+    "multiproof/src/wide/tower/joint.rs": "c395c040d2c1af0c3fbab64f2650f04af3c12562de036aa686f70cbc7fead2c7",
+    "wide/row_fold.rs": "d89e629d751630094d474e5ac4d71331d4fa0431cae3db87dc85ec396afbf7c7",
+    "wide/row_fold/native.rs": "0d0081db086de79a214637346e808a0f125143f29977b33eab97aa574cf5c210",
+    "wide/row_fold/native/bat.rs": "f6d8ad726d4c317f2fd855b85dddce45bc1c6adb54c7745612a259a45899b6bf",
+    "wide/row_fold/native/tower.rs": "37cf848ef57034c897c9c98b0497a8df15daf5ece643a95f84e376fed6e63b4a",
+    "wide/row_fold/native/tower/joint.rs": "e235547f50b1078d6bc1ddc058452ab5c87cf55990ed8d5b63e81c99951d8490"
+  },
+  "exact_forward_and_reverse": true,
+  "explicit_compositions": [
+    "hashline/src/private_block/block_compact.rs",
+    "wide/row_fold.rs",
+    "wide/row_fold/native/bat.rs"
+  ],
+  "metal_w2_only_changes": {
+    "hashline/src/private_block/joint_boundary.rs": "ae1cbd5f8bf2304359aa7a9bf778d57158aaaceb359f9be9c2f8c96f204103f3",
+    "wide/row_fold/native/tower/joint.rs": "e235547f50b1078d6bc1ddc058452ab5c87cf55990ed8d5b63e81c99951d8490"
+  },
+  "native_proof_or_build_started": false,
+  "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+  "old_integration_inputs_preserved": 27,
+  "ordered_reviewed_inputs": [
+    {
+      "file": "JOINT_FRAMES_DRAFT.patch",
+      "patch_sha256": "2c04d9a9ead695d3792abd9b8fa90a90aaf911696501f0904aaec7086902aad9",
+      "source_sha256": "afd556b2b22c715e6f2d1606028260d42a74b714b0359b0239f1e5e520f26b89"
+    },
+    {
+      "file": "JOINT_PROVER_APPROVED.patch",
+      "patch_sha256": "3474ad01fc1d50767e7753158c816c56b2aec8fd4b505bb77c403e53252925d2",
+      "source_sha256": "e77a9e749bc25dc8fb2a84f33c2df8a6080f221291a9d623beac0d8a54162ec3"
+    },
+    {
+      "file": "joint_classifier_run.patch",
+      "patch_sha256": "d98be21de8802bd9d5382c10202f123e683679e648044f2c98a3a084fda566a1",
+      "source_sha256": "f902ba6ded072050497a625165584099da2deeda3cf296456e80066e25c61d22"
+    },
+    {
+      "file": "joint_classifier_registry.patch",
+      "patch_sha256": "dc722aaca4f59e16dde4d502c1de916fe5606f006c301eb982e74d384960c547",
+      "source_sha256": "89bb6b751b50f0dc62fc03a8d5833573269d0e31de74a1e6c4953e4bfc9a6323"
+    }
+  ],
+  "paired_merge_overlap": [
+    "hashline/src/private_block/argument.rs",
+    "hashline/src/private_block/block_compact.rs",
+    "hashline/src/private_block/protocol.rs",
+    "wide/row_fold.rs",
+    "wide/row_fold/native.rs",
+    "wide/row_fold/native/bat.rs",
+    "wide/row_fold/native/tower.rs"
+  ],
+  "patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+  "releases_against_exact_batch3_candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "reviewed_historical_base": "a865af8d4d0ce4ce07bafa5a18f2e32ea842379d",
+  "root_and_opening_bytes": 648432,
+  "scope": "Source-only J release handoff. Synthetic J3 passed. Trained and exact-commit gates remain pending.",
+  "selector": "--dev-w16b6j-public-content-only",
+  "synthetic_j3_evidence_sha256": "73b99fff35ce1b26d65f54e4d3d1f18d72f6863864b21c8311c9de10e8213831"
+}

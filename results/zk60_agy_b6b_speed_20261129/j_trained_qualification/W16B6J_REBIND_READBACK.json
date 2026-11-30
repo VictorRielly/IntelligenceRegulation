@@ -1,0 +1,19 @@
+{
+  "audited_anchor": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "base_git_tree": "f6cb0eae21c90c65b1e947239355f3cbec3a33e2",
+  "base_native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "base_parents": [
+    "0b12a01e662f19a50506c92e516771690fdf5507",
+    "944936f35d0db17d9fc10c8076f6634642a54b82"
+  ],
+  "identical_native_source": true,
+  "j_native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+  "mode": "integrated-merge-rebind",
+  "patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+  "rebind_base_commit": "fd7b309b4293ca6e4c34203a0175715996f34a84",
+  "rebound_manifest_sha256": "6670c7a7d825e7a27dd515aa35455f8ddeef28913259e44c3934a63f47fd9752",
+  "same_patch_bytes": true,
+  "scope": "Git and exact source reassembly only. No proof, build or qualification started.",
+  "source_manifest_sha256": "1b5f6dfee2d268e9a73b6c79590e181885bd8c673eca72544deae3e47cef08b6",
+  "source_preflight_sha256": "59d63a2f86221d1415dcdf7538aa6084d50dde801036689700449cd907bd5304"
+}

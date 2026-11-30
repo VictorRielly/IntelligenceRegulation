@@ -947,6 +947,15 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 05:09 UTC, receipt size: the joint boundary commitment J proves the trained classifier
+    request in 31,275,588 bytes (31.3 MB) [MEASURED by Antigravity's single qualification under the
+    new development profile `w16b6j-dev-only/1`, on the third speed batch's merge; read back by
+    Claude].** That is 32% smaller than `/2`'s 46.2 MB and 21 times smaller than the installed
+    profile's 669.6 MB; it adds 0.2 s of proving (37.6 s) and 0.1 s of checking (12.0 s on a separately
+    built CPU-only verifier); floor 97 bits, not flagged. The owner opened all 52 tokens, three
+    damaged receipts were refused, the new verifier still accepts the frozen installed, `/1` and `/2`
+    receipts and refuses each under the wrong selector. The exact-commit gate on `size/w16b6j` comes
+    next, then the merge and the tag `w16b6j-dev-v1`.
     **Nov 30, 04:49 UTC, speed (D80): the installed profile's GPU time at 3B, measured by phase
     [MEASURED by Antigravity: one request through the resident service under the stream's settings,
     Metal command-buffer timestamps, output checked by a separate CPU-only verifier; read back by
