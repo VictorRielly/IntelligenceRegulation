@@ -3016,6 +3016,27 @@ pub(crate) fn prove_core_with(
 /// **[HOST-FAST-W2 W2-2]** [`prove_core_with`] consuming an ownership-bound
 /// [`SealedWitness`] created by [`check_lookup_misses_sealed`].
 #[allow(clippy::too_many_arguments)]
+pub(crate) fn prove_core_sealed_joint(
+    sh: &Shape,
+    lay: &Layout,
+    blk: &BlockPublic,
+    sealed: SealedWitness,
+    io_data: [&[Fp]; 2],
+    ntt: &NttTables,
+    rng: &mut ZkRng,
+    tr: &mut Transcript,
+    ph: &mut timing::Phases,
+    phases: &mut Vec<(&'static str, f64)>,
+    tick: &mut std::time::Instant,
+    hints: CoreHints<'_, '_>,
+    io: &mut super::joint_boundary::StageIo<'_, '_>,
+) -> Result<CoreProof, String> {
+    let ahead = prove_core_before_sealed(sh, lay, blk, sealed, ntt, rng, ph, phases, tick, hints)?;
+    let result = prove_core_after_inner(sh, lay, blk, ahead, io_data, ntt, rng, tr, ph, phases, tick, hints, Some(io))?;
+    if result.io_claims.iter().any(|claims| !claims.is_empty()) { return Err("joint block emitted sequential claims".into()); }
+    Ok(result)
+}
+
 pub(crate) fn prove_core_sealed(
     sh: &Shape,
     lay: &Layout,
@@ -3837,6 +3858,28 @@ pub(crate) fn prove_core_after_with(
     tick: &mut std::time::Instant,
     hints: CoreHints<'_, '_>,
 ) -> Result<CoreProof, String> {
+    prove_core_after_inner(sh, lay, blk, ahead, io_data, ntt, rng, tr, ph, phases, tick, hints, None)
+}
+
+fn prove_core_after_inner(
+    sh: &Shape,
+    lay: &Layout,
+    blk: &BlockPublic,
+    ahead: CoreAhead,
+    io_data: [&[Fp]; 2],
+    ntt: &NttTables,
+    rng: &mut ZkRng,
+    tr: &mut Transcript,
+    ph: &mut timing::Phases,
+    phases: &mut Vec<(&'static str, f64)>,
+    tick: &mut std::time::Instant,
+    hints: CoreHints<'_, '_>,
+    joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>,
+) -> Result<CoreProof, String> {
+    if joint.is_some() && (!super::block_compact::revision2(sh)
+        || io_data.iter().any(|plane| plane.len() != super::joint_boundary::WIDTH)) {
+        return Err("joint boundary: expected compact block and two bare planes".into());
+    }
     let CoreAhead {
         sh: made_for,
         rows,
@@ -4261,7 +4304,11 @@ pub(crate) fn prove_core_after_with(
         if super::block_compact::revision2(sh) {
             let a = a_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact A slot masks")?;
             let h = h_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact H slot masks")?;
-            super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
+            if let Some(io) = joint {
+                super::argument::argument_with_joint(&mut side, &ctx, tr, ph, checked, Some([a, h]), io)?
+            } else {
+                super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
+            }
         } else {
             super::argument::argument_with(&mut side, &ctx, tr, ph, checked)?
         }
@@ -4392,6 +4439,19 @@ pub(crate) struct CoreView<'a> {
 /// read from a frame — which is what lets a run's verifier carry block `k`'s
 /// pending boundary claim into stage `k + 1` without trusting a segment.
 pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables, tr: &mut Transcript, ph: &mut timing::Phases) -> Result<([Vec<ZClaim>; 2], Vec<String>), String> {
+    verify_core_inner(sh, lay, blk, v, ntt, tr, ph, None)
+}
+
+pub(crate) fn verify_core_joint(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,
+    tr: &mut Transcript, ph: &mut timing::Phases, io: &mut super::joint_boundary::StageIo<'_, '_>) -> Result<Vec<String>, String> {
+    if !super::block_compact::revision2(sh) { return Err("joint block requires the compact /2 circuit".into()); }
+    let (claims, order) = verify_core_inner(sh, lay, blk, v, ntt, tr, ph, Some(io))?;
+    if claims.iter().any(|parts| !parts.is_empty()) { return Err("joint block reconstructed sequential claims".into()); }
+    Ok(order)
+}
+
+fn verify_core_inner(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,
+    tr: &mut Transcript, ph: &mut timing::Phases, io: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<([Vec<ZClaim>; 2], Vec<String>), String> {
     let (public, ff) = (blk.attention(), blk.feed_forward());
     // RULING CS-8, in the body every verifying path shares: the shape and
     // the layout the CALLER hands, before anything is absorbed or squeezed
@@ -4438,7 +4498,11 @@ pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreVi
     let ctx = Ctx { accuracy:blk.accuracy(), lay, public, ff, alpha, beta, g_u8, g_exp, g_act, g_dd };
     let mut side = Side::Verify { slots: v.slots };
     ph.mark(Half::Setup, "transcript header + the A and H roots", 2, "roots");
-    let acc = argument(&mut side, &ctx, tr, ph)?;
+    let acc = if let Some(io) = io {
+        super::argument::argument_with_joint(&mut side, &ctx, tr, ph, None, None, io)?
+    } else {
+        argument(&mut side, &ctx, tr, ph)?
+    };
     #[cfg(test)]
     let capture_before = super::capture::checkpoint(tr);
     // STAGE 14: the run capture observes the same site. Its `checkpoint`

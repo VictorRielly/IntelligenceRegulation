@@ -11,7 +11,7 @@ use zkp_core::merkle::Digest;
 
 const MAGIC: &[u8; 8] = b"HLB6BF01";
 mod tower;
-pub use tower::TowerWire;
+pub use tower::{JointWire, TowerWire};
 
 pub struct FirstWire {
     a: Columns,

@@ -238,6 +238,15 @@ pub(crate) fn define(slot: usize, cx: &InCCtx, tr: &mut Transcript) -> Result<St
 }
 
 fn run_slots(side: &mut Side, cx: &InCCtx, tr: &mut Transcript) -> Result<Acc, String> {
+    run_slots_with(side, cx, tr, None)
+}
+
+fn run_slots_with(side: &mut Side, cx: &InCCtx, tr: &mut Transcript,
+    mut joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>) -> Result<Acc, String> {
+    use super::super::joint_boundary::{Lane, Stage};
+    if joint.as_ref().is_some_and(|io| io.stage() != Stage::InC) {
+        return Err("joint boundary: wrong classifier endpoint handle".into());
+    }
     let mut acc = Acc::default();
     for slot in 0..cx.lay.sched.slots.len() {
         // ROUND 12 (gate round 16 capture request 2.2): the run capture's
@@ -246,7 +255,12 @@ fn run_slots(side: &mut Side, cx: &InCCtx, tr: &mut Transcript) -> Result<Acc, S
         #[cfg(test)]
         super::super::run_capture::start_slot(side, tr);
         let def = define(slot, cx, tr)?;
-        run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
+        let selected = if slot == SIC_QZC { joint.as_deref_mut().map(|io| (io, Lane::Out)) } else { None };
+        if let Some(capability) = selected {
+            super::run_stage_slot_inner(side, &mut acc, def, &cx.lay.sched, tr, Some(capability))?;
+        } else {
+            run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
+        }
     }
     finish_functionals(acc, cx.lay)
 }
@@ -306,6 +320,43 @@ pub(crate) fn prove(
     tr: &mut Transcript,
     tag: &zkp_core::hashtag::HashTag,
 ) -> Result<InCProved, String> {
+    let (seg, pending_b, b_owner, decommitment) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, None)?;
+    Ok(InCProved { seg, pending_b, b_owner: b_owner.ok_or("missing sequential B_in owner")?, decommitment })
+}
+
+pub(crate) fn prove_joint(
+    lay: &StageLayout,
+    cp: &ClassifierProfile,
+    tables: &ClassifierTables,
+    wit: StageInWitness,
+    b_spec: &BoundarySpec,
+    b_plane: &[i16],
+    ep: CommittedZk,
+    ntt: &crate::ntt::NttTables,
+    rng: &mut crate::zk::ZkRng,
+    tr: &mut Transcript,
+    tag: &zkp_core::hashtag::HashTag,
+    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
+) -> Result<(StageSegment, Decommitment), String> {
+    let (seg, pending, boundary, dec) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, Some(joint))?;
+    if !pending.is_empty() || boundary.is_some() { return Err("joint IN-C leaked into the sequential claim route".into()); }
+    Ok((seg, dec))
+}
+
+fn prove_inner(
+    lay: &StageLayout,
+    cp: &ClassifierProfile,
+    tables: &ClassifierTables,
+    wit: StageInWitness,
+    b_spec: &BoundarySpec,
+    b_plane: &[i16],
+    ep: CommittedZk,
+    ntt: &crate::ntt::NttTables,
+    rng: &mut crate::zk::ZkRng,
+    tr: &mut Transcript,
+    tag: &zkp_core::hashtag::HashTag,
+    joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>,
+) -> Result<(StageSegment, Vec<ZClaim>, Option<PreparedBoundary>, Decommitment), String> {
     let n = lay.n;
     let (ti_n, voc_n) = (1usize << cp.ti_log(), 1usize << cp.voc_log());
     if wit.tok.len() != ti_n || wit.mult.len() != voc_n || lay.a_log != [cp.ti_log(), cp.voc_log()] {
@@ -317,12 +368,17 @@ pub(crate) fn prove(
     tr.absorb_u64(b"pb-run-stage", 0);
     tr.absorb(b"pb-run-block", &cp.emb_digest);
     let b_words: Vec<Fp> = b_plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
-    let b_owner = if super::classify::classify_host_fast_on() {
-        boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
+    let b_owner = if joint.is_some() {
+        None
     } else {
-        boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
+        let owner = if super::classify::classify_host_fast_on() {
+            boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
+        } else {
+            boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
+        };
+        protocol::absorb_root(tr, b"B", &owner.root(), b_spec.commitment_rows(), b_spec.log_n());
+        Some(owner)
     };
-    protocol::absorb_root(tr, b"B", &b_owner.root(), b_spec.commitment_rows(), b_spec.log_n());
     let params = lay.params;
     let zko = ZkOpts::standard(&params);
     let mut a_data = vec![Fp::ZERO; lay.a_rows * n];
@@ -392,9 +448,10 @@ pub(crate) fn prove(
     protocol::absorb_root(tr, b"H", &h_root, lay.h_rows, lay.log_n);
     let ep_data_rows = ep.cm.rows - super::super::endpoint_g::MASK_ROWS;
     let cx = InCCtx { lay, cp, alpha, beta, g_emb, r_emb, tau_tab, b_in_row: b_spec.mask_row(0)?, b_in_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize, ep_mask_row: ep_data_rows };
-    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), ep.data.as_slice(), b_owner.data()], masks: &mc.masks };
+    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), ep.data.as_slice(), b_owner.as_ref().map_or(b_words.as_slice(), PreparedBoundary::data)], masks: &mc.masks };
     let mut side = Side::Prove { pd, out: Vec::new() };
-    let acc = run_slots(&mut side, &cx, tr)?;
+    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
+        else { run_slots(&mut side, &cx, tr)? };
     let slots = match side {
         Side::Prove { out, .. } => out,
         Side::Verify { .. } => unreachable!(),
@@ -413,7 +470,9 @@ pub(crate) fn prove(
     let ep_open = pcs::open_zk(&ep, &ic, tr);
     let decommitment = Decommitment { data: ep.data.clone(), pads: ep.pads.clone(), salts: ep.salts.clone() };
     drop(ep);
-    Ok(InCProved { seg: StageSegment { b_root: Some(b_owner.root()), a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] }, pending_b: oc, b_owner, decommitment })
+    let seg = StageSegment { b_root: b_owner.as_ref().map(PreparedBoundary::root), a_root, h_root,
+        mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] };
+    Ok((seg, oc, b_owner, decommitment))
 }
 
 /// **THE STAGE IN-C VERIFIER**
@@ -430,6 +489,41 @@ pub(crate) fn verify(
     tr: &mut Transcript,
     tag: &zkp_core::hashtag::HashTag,
 ) -> Result<(Vec<ZClaim>, Digest), String> {
+    let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, None)?;
+    Ok((pending, root.ok_or("missing sequential B_in root")?))
+}
+
+pub(crate) fn verify_joint(
+    lay: &StageLayout,
+    cp: &ClassifierProfile,
+    tables: &ClassifierTables,
+    seg: &StageSegment,
+    b_spec: &BoundarySpec,
+    ep_spec: &super::super::endpoint_g::EndpointSpecG,
+    ep_root: &Digest,
+    ntt: &crate::ntt::NttTables,
+    tr: &mut Transcript,
+    tag: &zkp_core::hashtag::HashTag,
+    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
+) -> Result<(), String> {
+    let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, Some(joint))?;
+    if !pending.is_empty() || root.is_some() { return Err("joint IN-C used a sequential claim or root".into()); }
+    Ok(())
+}
+
+fn verify_inner(
+    lay: &StageLayout,
+    cp: &ClassifierProfile,
+    tables: &ClassifierTables,
+    seg: &StageSegment,
+    b_spec: &BoundarySpec,
+    ep_spec: &super::super::endpoint_g::EndpointSpecG,
+    ep_root: &Digest,
+    ntt: &crate::ntt::NttTables,
+    tr: &mut Transcript,
+    tag: &zkp_core::hashtag::HashTag,
+    joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>,
+) -> Result<(Vec<ZClaim>, Option<Digest>), String> {
     let params = lay.params;
     let zko = ZkOpts::standard(&params);
     if seg.closes.len() != 1 {
@@ -440,10 +534,15 @@ pub(crate) fn verify(
     super::super::hash_domain::mask_paths_are_the_tree_depth(&seg.mask_open)?;
     let ep_params = ep_spec.params();
     super::super::hash_domain::paths_are_the_tree_depth("input token endpoint", &ep_params, &seg.closes[0])?;
-    let b_root = seg.b_root.ok_or("classifier: stage IN-C's segment carries no B_in root")?;
+    let b_root = seg.b_root;
+    if b_root.is_some() == joint.is_some() {
+        return Err("classifier: stage IN-C boundary root disagrees with its schedule".into());
+    }
     tr.absorb_u64(b"pb-run-stage", 0);
     tr.absorb(b"pb-run-block", &cp.emb_digest);
-    protocol::absorb_root(tr, b"B", &b_root, b_spec.commitment_rows(), b_spec.log_n());
+    if let Some(root) = b_root {
+        protocol::absorb_root(tr, b"B", &root, b_spec.commitment_rows(), b_spec.log_n());
+    }
     protocol::absorb_root(tr, b"A", &seg.a_root, lay.a_rows, lay.log_n);
     tr.absorb(b"M", &seg.mask_root);
     let (beta, alpha, g_emb, r_emb, ef) = challenges(tr, cp, tables);
@@ -452,7 +551,8 @@ pub(crate) fn verify(
     let ep_data_rows = ep_spec.data_rows();
     let cx = InCCtx { lay, cp, alpha, beta, g_emb, r_emb, tau_tab, b_in_row: b_spec.mask_row(0)?, b_in_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize, ep_mask_row: ep_data_rows };
     let mut side = Side::Verify { slots: &seg.slots };
-    let acc = run_slots(&mut side, &cx, tr)?;
+    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
+        else { run_slots(&mut side, &cx, tr)? };
     // ROUND 12 (gate round 16 capture request 2.2): every opening of the
     // stage wrapped as stage IN wraps its own (checkpoint after the schedule
     // check, the hook after the verification; no-ops unless a recorder is

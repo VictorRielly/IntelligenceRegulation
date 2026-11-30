@@ -289,7 +289,7 @@ pub(crate) const CHUNK_OVERLAPS: [(&str, usize); 3] = [
 pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
 
 pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
-    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2) {
+    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
         return Ok(8);
     }
     #[cfg(test)]
@@ -379,6 +379,7 @@ pub(crate) fn registered_classify_runs() -> Vec<(&'static str, Shape)> {
     }
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
     v
 }
@@ -1491,7 +1492,10 @@ impl ClassifyRunStatement {
             return Err(format!("classifier run: chunk {} of a {total}-id content holds {} ids; the statement's n is {n}", chunk.index, chunk.b - chunk.a));
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
-        let whole_run = whole_run_of_classifier(sh, l, &cp);
+        let mut whole_run = whole_run_of_classifier(sh, l, &cp);
+        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+            super::classify_joint::account(&mut whole_run, l)?;
+        }
         let base = sh.norm_calibration();
         let mut stage_cal = vec![base; l];
         let mut stage_gate: Vec<Option<u32>> = vec![None; l];
@@ -1565,7 +1569,10 @@ impl ClassifyRunStatement {
             return Err(format!("classifier run: chunk {} of a {total}-id content holds {} ids; the statement's n is {n}", chunk.index, chunk.b - chunk.a));
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
-        let whole_run = whole_run_of_classifier(sh, l, &cp);
+        let mut whole_run = whole_run_of_classifier(sh, l, &cp);
+        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+            super::classify_joint::account(&mut whole_run, l)?;
+        }
         let base = sh.norm_calibration();
         let mut stage_cal = vec![base; l];
         let mut stage_gate: Vec<Option<u32>> = vec![None; l];
@@ -1726,16 +1733,23 @@ impl ClassifyRunStatement {
 
     pub(crate) fn parameter_line(&self) -> Result<String, String> {
         let sh = self.sh();
-        let b = self.boundary_spec(0)?;
         let t = self.cp.tier;
+        let block_line = protocol::parameter_line(sh);
+        let (prefix, accounting) = if self.is_joint() {
+            let (block_parameters, _) = block_line.split_once("/two-private-endpoints/")
+                .ok_or("joint classifier: missing block layout in parameter line")?;
+            (format!("{block_parameters}/two-IO-claim-sites/one-proof-one-transcript/L{}/{}",
+                     self.l(), super::classify_joint::geometry_words()?),
+             super::classify_joint::ACCOUNTING_WORDS.to_owned())
+        } else {
+            let b = self.boundary_spec(0)?;
+            (format!("{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2",
+                     block_line.replace("/two-private-endpoints/", "/two-internal-boundaries/"), self.l(),
+                     sh.endpoint_log_n, sh.endpoint_inv_rate, sh.opened_cols, b.commitment_rows()),
+             super::run::classifier_whole_run_words(sh, &self.whole_run))
+        };
         Ok(format!(
-            "{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2/token-endpoint-in-log_n{}-rate{}-pad{}-words{}-rows{}-sites1/no-output-endpoint/stages-log_n{}-rate{}-pad{}/{}/{}/one-run-one-transcript",
-            protocol::parameter_line(sh).replace("/two-private-endpoints/", "/two-internal-boundaries/"),
-            self.l(),
-            sh.endpoint_log_n,
-            sh.endpoint_inv_rate,
-            sh.opened_cols,
-            b.commitment_rows(),
+            "{prefix}/token-endpoint-in-log_n{}-rate{}-pad{}-words{}-rows{}-sites1/no-output-endpoint/stages-log_n{}-rate{}-pad{}/{}/{accounting}/one-run-one-transcript",
             t.ep_log_n,
             t.ep_inv_rate,
             t.opened_cols,
@@ -1744,22 +1758,27 @@ impl ClassifyRunStatement {
             t.stage_log_n,
             t.stage_inv_rate,
             t.opened_cols,
-            self.cp.describe_under(self.profile()),
-            super::run::classifier_whole_run_words(sh, &self.whole_run)
+            self.cp.describe_under(self.profile())
         ))
     }
 
     pub(crate) fn stage_lines(&self) -> Result<Vec<String>, String> {
         let l = self.l();
         let mut out = Vec::with_capacity(l + 2);
-        let b0 = self.boundary_spec(0)?;
-        out.push(format!(
-            "stage 00 (IN-C): commits boundary 1 = B_in; INC-01 claims B_in at pair row {}; INC-00 claims the input token endpoint at pair row {}; opens M A H then the input token endpoint",
-            b0.mask_row(0)?,
-            self.in_spec.data_rows()
-        ));
+        use super::super::joint_boundary::{Lane, Stage};
+        if self.is_joint() {
+            let site = Stage::InC.site(Lane::Out)?;
+            out.push(format!("stage 00 (IN-C) binds the joint root before circuit challenges, INC-01 claims site {} on plane {}, INC-00 opens the input token endpoint at pair row {}, opens M A H and the input token endpoint",
+                site.ordinal(), site.row(), self.in_spec.data_rows()));
+        } else {
+            let b0 = self.boundary_spec(0)?;
+            out.push(format!(
+                "stage 00 (IN-C): commits boundary 1 = B_in; INC-01 claims B_in at pair row {}; INC-00 claims the input token endpoint at pair row {}; opens M A H then the input token endpoint",
+                b0.mask_row(0)?,
+                self.in_spec.data_rows()
+            ));
+        }
         for k in 0..l {
-            let (p, q) = (self.boundary_spec(k)?, self.boundary_spec(k + 1)?);
             let base = self.sh().norm_calibration();
             let mut own = String::new();
             for (i, (_, _, label)) in OWN_FIELDS.iter().enumerate() {
@@ -1773,6 +1792,15 @@ impl ClassifyRunStatement {
             if let Some(g) = self.stage_gate[k] {
                 own.push_str(&format!("; R13 gate denominator {g} (the layer record's accuracy-gate-layer)"));
             }
+            if self.is_joint() {
+                let stage = Stage::Block(k);
+                let input = stage.site(Lane::In)?;
+                let output = stage.site(Lane::Out)?;
+                out.push(format!("stage {:02} (block {k}) slot 21 claims site {} on plane {}, slot 22 claims site {} on plane {}, opens M and the compact A/H tower{own}",
+                    k + 1, input.ordinal(), input.row(), output.ordinal(), output.row()));
+                continue;
+            }
+            let (p, q) = (self.boundary_spec(k)?, self.boundary_spec(k + 1)?);
             out.push(format!(
                 "stage {:02} (block {k}): commits boundary {}{}; slot 21 claims boundary {} at pair row {}; slot 22 claims boundary {} at pair row {}; opens M A H then boundary {}; data rows {}{own}",
                 k + 1,
@@ -1785,6 +1813,12 @@ impl ClassifyRunStatement {
                 k + 1,
                 p.data_rows()
             ));
+        }
+        if self.is_joint() {
+            let site = Stage::OutC.site(Lane::In)?;
+            out.push(format!("stage {:02} (OUT-C) OUTC-00 claims site {} on plane {} at public verdict row {}, opens M A H, consumes the single joint opening before the final trailer",
+                l + 1, site.ordinal(), site.row(), self.cp.verdict_row()));
+            return Ok(out);
         }
         let bl = self.boundary_spec(l)?;
         out.push(format!(
@@ -1856,6 +1890,23 @@ impl ClassifyRunStatement {
         .into_iter()
         .max()
         .unwrap_or(crate::zk::MASK_LOG_DOM)
+    }
+
+    pub(crate) fn is_joint(&self) -> bool {
+        self.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
+    }
+
+    pub(crate) fn joint_in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
+        let mut geom = self.in_geom(lay);
+        geom.magic = wire::joint::MAGIC;
+        geom.has_b_root = false;
+        geom
+    }
+
+    pub(crate) fn joint_out_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
+        StageSegGeom { magic: wire::joint::MAGIC, lay, has_b_root: false,
+            a_groups: super::stage_out_c::A_GROUPS, h_groups: super::stage_out_c::H_GROUPS,
+            closes: Vec::new(), total: self.l() + 2, index: self.l() + 1 }
     }
 
     pub(crate) fn in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
@@ -2002,6 +2053,16 @@ impl ClassifyRunStatement {
 
     pub(crate) fn segment_lens(&self) -> Result<Vec<usize>, String> {
         let sh = self.sh();
+        if self.is_joint() {
+            let tower = super::super::joint_boundary::installed_tower()?;
+            let wire = astra_column_multiproof::wide::JointWire::new(&tower).map_err(str::to_owned)?;
+            let mut limits = vec![self.joint_in_geom(&super::stage_in_c::layout(sh, &self.cp)).joint_limit(None)?];
+            for k in 0..self.l() {
+                limits.push(wire::joint::BlockFrame::limit(&self.block_layout(k)?, k + 1)?);
+            }
+            limits.push(self.joint_out_geom(&super::stage_out_c::layout(sh, &self.cp)).joint_limit(Some(&wire))?);
+            return Ok(limits);
+        }
         let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).classify_limit(sh)];
         for k in 0..self.l() {
             v.push(wire::segment_len(&self.block_layout(k)?, self.block_geom(k)?));
