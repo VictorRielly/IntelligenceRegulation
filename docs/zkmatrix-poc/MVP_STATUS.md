@@ -80,9 +80,11 @@ Mac. A request counts as 128 tokens, padding included.
 - **Lean proofs (D63), the earlier classifier profile (R13):** the approved production statement is
   proved in Lean about a model of the prover and the verifier. It builds on Lean's three standard
   axioms, and every module has been opened by a reader who did not write it; parts of several remain
-  unread [Nov 25, 19:18 UTC; Nov 26, 00:13 and 03:21 UTC]. Limits: three of the code's header
-  checks, among them the security-level floor of D27, are taken as values the prover writes down;
-  one boundary check differs from the Rust verifier's; the model evaluates a block's public tables and
+  unread [Nov 25, 19:18 UTC; Nov 26, 00:13 and 03:21 UTC]. Two limits closed Nov 30: the three
+  header checks, among them the security-level floor of D27, are now computed from the statement
+  (97 bits for the installed profile), and the boundary opening check now matches the Rust
+  verifier's, for R13 and the installed profile [Antigravity's Lean, read and merged by Claude, Nov
+  30, 18:19 UTC]. Remaining limits: the model evaluates a block's public tables and
   sums an opened column in older forms than the code's defaults since Nov 7, and Lean theorems of
   Nov 28 and 29 say the two forms give the same results up to a whole run of the installed profile
   (a split-form run verifier proved to accept the same runs) and for the opening check; two more
