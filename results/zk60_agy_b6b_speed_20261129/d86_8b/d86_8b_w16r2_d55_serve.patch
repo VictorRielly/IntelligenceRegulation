@@ -1,0 +1,2300 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs b/ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs
+index c7e7bf2d8..f524a2fcf 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs
+@@ -63,8 +63,10 @@ fn main() {
+         Some("profile") => hashline::private_block::token_profile_command(&args[1..]),
+         Some("owner") => hashline::private_block::token_owner_command(&args[1..]),
+         Some("input-owner") => hashline::private_block::token_input_owner_command(&args[1..]),
++        Some("serve") => hashline::private_block::token_serve_command(&args[1..]),
++        Some("check-serve") => hashline::private_block::token_check_serve_command(&args[1..]),
+         _ => {
+-            eprintln!("usage: zk60_token_io prove|profile|verify|owner|input-owner ... (see the header of examples/zk60_token_io.rs)");
++            eprintln!("usage: zk60_token_io prove|profile|verify|owner|input-owner|serve|check-serve ... (see the header of examples/zk60_token_io.rs)");
+             2
+         }
+     };
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+index 6e9e68742..a3552d07c 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+@@ -130,6 +130,14 @@ pub(crate) const RUN_PROFILE_TOKEN_IO_LLAMA3_8B_T128: &str = "hashline-zk-mr1/pr
+ /// every token-I/O run profile this build registers (a blocks-only run may
+ /// carry none of them)
+ pub(crate) const TOKEN_IO_RUN_PROFILES: [&str; 5] = [RUN_PROFILE_TOKEN_IO_RUNG_TC, RUN_PROFILE_TOKEN_IO_TINYLLAMA_T32, RUN_PROFILE_TOKEN_IO_LLAMA3_8B_T32, RUN_PROFILE_TOKEN_IO_TINYLLAMA_T128, RUN_PROFILE_TOKEN_IO_LLAMA3_8B_T128];
++/// D86 benchmark-only opt-in W16R2 D55 token-I/O run profile (unmerged overlay;
++/// reached ONLY behind explicit `--token-protocol w16r2-d55-dev`; 83 bytes as
++/// `RUN_PROFILE_TOKEN_IO_LLAMA3_8B_T128`, 95-byte transcript constructor)
++pub(crate) const RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV: &str = "hashline-zk-mr1/private-token-io-run-llama-3-8b-t128-w16r2-d55-benchmark-dev-only/2";
++/// whether `p` is a registered token-I/O run profile or the opt-in D86 benchmark-only W16R2 D55 profile
++pub(crate) fn is_token_io_run_profile(p: &str) -> bool {
++    TOKEN_IO_RUN_PROFILES.contains(&p) || p == RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV
++}
+ /// TOKEN I/O ROUND 12 (2026-10-21): the CLASSIFIER run over the trained-
+ /// calibration development rung (DESIGN_CLASSIFIER v2, rung R-C1: stage IN-C
+ /// with the public template and the control-id column, the L blocks, stage
+@@ -373,6 +381,9 @@ fn registered_block_shape(profile: &str, sh: &Shape) -> Option<Result<Shape, Str
+     if let Some(block) = w16r2_dev_classify_block(profile) {
+         return Some(Shape::accuracy_trained(block, &cal, sh.f_e, sh.accuracy_gate_shift));
+     }
++    if profile == RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV {
++        return Some(Shape::accuracy_trained(super::shape::W16R2_8B_T128_H24, &cal, sh.f_e, sh.accuracy_gate_shift));
++    }
+     // W16 (D54), the privacy gate's W16 re-check: TEST-ONLY run identities over
+     // the W16 block profiles (W16 registers no run profile yet), so that the
+     // gate's tests can capture a W16 run; absent from every production build
+@@ -655,7 +666,7 @@ impl RunStatement {
+         }
+         // TOKEN I/O R1 LANE: a token-I/O run profile is built by
+         // `token_io::run` only; a blocks-only run may not carry its string
+-        if TOKEN_IO_RUN_PROFILES.contains(&rs.profile) {
++        if is_token_io_run_profile(rs.profile) {
+             return Err(format!("private run: {} is a token-I/O run profile; a blocks-only run statement may not carry it", rs.profile));
+         }
+         // TOKEN I/O ROUND 16: nor an R13 classifier run profile (built by
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs
+index c27fcfa60..c8219fb2c 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs
+@@ -479,7 +479,7 @@ fn no_registered_profile(base: &str, _opt_in: &D55OptIn) -> Result<(String, bool
+ /// result must not be a registered D12a run profile (CS-7).
+ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool), String> {
+     let base = rs.profile;
+-    if TOKEN_IO_RUN_PROFILES.contains(&base) || is_classify_run_profile(base) {
++    if is_token_io_run_profile(base) || is_classify_run_profile(base) {
+         return Err(format!("D55: {base} is a token-I/O or classifier run profile; a D55 fork run forks blocks-only runs only"));
+     }
+     let (profile, test_only) = match d55_run_profile(base) {
+@@ -1050,7 +1050,7 @@ fn claim_bytes(claims: &[ZClaim]) -> Vec<u8> {
+ 
+ /// one fork's join absorbs: its index, its state and squeeze counter, its
+ /// incoming (slot 21) and outgoing (slot 22) claims
+-fn absorb_join(tr: &mut Transcript, k: usize, state: &[u8; 32], counter: u64, ic: &[ZClaim], oc: &[ZClaim]) {
++pub(crate) fn absorb_join(tr: &mut Transcript, k: usize, state: &[u8; 32], counter: u64, ic: &[ZClaim], oc: &[ZClaim]) {
+     tr.absorb_u64(b"pb-join-fork", k as u64);
+     let mut s = state.to_vec();
+     s.extend_from_slice(&counter.to_le_bytes());
+@@ -1059,7 +1059,7 @@ fn absorb_join(tr: &mut Transcript, k: usize, state: &[u8; 32], counter: u64, ic
+     tr.absorb(b"pb-join-out-claims", &claim_bytes(oc));
+ }
+ 
+-fn close_join(tr: &mut Transcript, l: usize) {
++pub(crate) fn close_join(tr: &mut Transcript, l: usize) {
+     tr.absorb_u64(b"pb-fork-s1", l as u64);
+ }
+ 
+@@ -1272,7 +1272,7 @@ pub(crate) fn set_fork_pool_auto_for_test() {
+ 
+ /// the fork workers' pools, made once per (worker index, thread count) and kept
+ /// for the process (an idle rayon thread sleeps)
+-fn fork_pools(workers: usize) -> Result<Vec<Option<std::sync::Arc<rayon::ThreadPool>>>, String> {
++pub(crate) fn fork_pools(workers: usize) -> Result<Vec<Option<std::sync::Arc<rayon::ThreadPool>>>, String> {
+     let t = fork_pool_threads(workers);
+     if t == 0 {
+         return Ok(vec![None; workers]);
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs
+index 0f8214eb8..a38092b82 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs
+@@ -106,21 +106,23 @@ pub(crate) const TOKEN_STATEMENT_SCHEMA: &str = "zk60-token-io-run/2";
+ /// constant, never request text)
+ pub(crate) const TOKEN_LABELS: [&str; 1] = ["zk60-token-io-next-token"];
+ const TOKEN_SCOPE: &str = "ONE private next-token run of the export's model: stage IN (the hidden prompt to the hidden embedded input through the public int16 embedding table, BOS forced), ALL the export's trained blocks (one transcript, hidden internal boundaries), stage OUT (the final norm with a uniform gain, the public per-row int8 head with integer multipliers, the keyed greedy argmax, numpy's first maximum); the prompt and the next token are sealed in the two token endpoints and opened only to their owners; public-row variant (the prompt fills T); NO privacy acceptance (the rank / CFS gates on the token stages are owed)";
++pub(super) const TOKEN_D55_DEV_SCOPE: &str = "benchmark-only, verifier not reviewed: UNREGISTERED W16R2 D55 token-I/O benchmark overlay (blocks at W16R2_8B_T128_H24, 36-segment commit-fork-join between stage IN and stage OUT); NOT registered, NOT reviewed for soundness, NOT a privacy acceptance";
++pub(super) const TOKEN_D55_DEV_LABEL: &str = "benchmark-only, verifier not reviewed";
+ const PROVER_REPORTED_WHAT: &str = "the prover's own report of its build and device path; one of the build's names (R7 / Q-2), not verified by the proof";
+-const UNVERIFIED_TEXT: &[u8] = b"The prover wrote this statement WITHOUT verifying the run. It is not a public statement: only `zk60_token_io verify`, after a fresh-process verification of the run directory passes, writes <run>/statement/ itself (rulings M-9 / D12b(1); review r5_A).\n";
++pub(super) const UNVERIFIED_TEXT: &[u8] = b"The prover wrote this statement WITHOUT verifying the run. It is not a public statement: only `zk60_token_io verify`, after a fresh-process verification of the run directory passes, writes <run>/statement/ itself (rulings M-9 / D12b(1); review r5_A).\n";
+ /// the largest statement / decommitment file a reader takes
+-const MAX_STATEMENT_BYTES: u64 = 1 << 20;
+-const MAX_DECOMMITMENT_BYTES: u64 = 16 << 20;
++pub(super) const MAX_STATEMENT_BYTES: u64 = 1 << 20;
++pub(super) const MAX_DECOMMITMENT_BYTES: u64 = 16 << 20;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+-enum Writer {
++pub(super) enum Writer {
+     Unverified,
+     FreshVerify,
+ }
+ 
+ impl Writer {
+     const ALL: [Writer; 2] = [Writer::Unverified, Writer::FreshVerify];
+-    fn text(self) -> &'static str {
++    pub(super) fn text(self) -> &'static str {
+         match self {
+             Writer::Unverified => "zk60_token_io prove, WITHOUT a verification (unverified: only zk60_token_io verify publishes a statement for this run)",
+             Writer::FreshVerify => "zk60_token_io verify, after its fresh-process verification of the run directory, from its own data and the hashes of the bytes it verified",
+@@ -128,7 +130,7 @@ impl Writer {
+     }
+ }
+ 
+-fn label_of<'a>(f: &'a [(String, String)]) -> Result<&'a str, String> {
++pub(super) fn label_of<'a>(f: &'a [(String, String)]) -> Result<&'a str, String> {
+     let label = flag(f, "--label").unwrap_or(TOKEN_LABELS[0]);
+     if !TOKEN_LABELS.contains(&label) {
+         return Err(format!("--label: ruling C-R4 — the run context label is a deployment constant; this build admits {TOKEN_LABELS:?}, not {label:?}"));
+@@ -136,17 +138,17 @@ fn label_of<'a>(f: &'a [(String, String)]) -> Result<&'a str, String> {
+     Ok(label)
+ }
+ 
+-fn table_files(f: &[(String, String)]) -> Result<TableFiles, String> {
++pub(super) fn table_files(f: &[(String, String)]) -> Result<TableFiles, String> {
+     Ok(TableFiles { emb_dir: PathBuf::from(need(f, "--emb")?), head_dir: PathBuf::from(need(f, "--head")?) })
+ }
+ 
+-fn unverified_dir(out: &Path) -> PathBuf {
++pub(super) fn unverified_dir(out: &Path) -> PathBuf {
+     let mut s = out.as_os_str().to_owned();
+     s.push(".unverified-statement");
+     PathBuf::from(s)
+ }
+ 
+-fn sibling(out: &Path, suffix: &str) -> PathBuf {
++pub(super) fn sibling(out: &Path, suffix: &str) -> PathBuf {
+     let mut s = out.as_os_str().to_owned();
+     s.push(suffix);
+     PathBuf::from(s)
+@@ -155,7 +157,7 @@ fn sibling(out: &Path, suffix: &str) -> PathBuf {
+ /// THE STATEMENT a token-run directory carries, rendered from the verifier's
+ /// (or the prover's) own data; the only writer of the file
+ #[allow(clippy::too_many_arguments)]
+-fn render(p: &ExportPublic, tm: &TableManifest, st: &TokenRunStatement, label: &str, writer: Writer, backend: &str, declines: u64) -> Result<String, String> {
++pub(super) fn render(p: &ExportPublic, tm: &TableManifest, st: &TokenRunStatement, label: &str, writer: Writer, backend: &str, declines: u64) -> Result<String, String> {
+     // NATIVE R8 ported (round 7): every layer with own calibration constants,
+     // each under its export key in the canonical order (`sh_s` first)
+     let own: Vec<String> = p
+@@ -169,10 +171,15 @@ fn render(p: &ExportPublic, tm: &TableManifest, st: &TokenRunStatement, label: &
+         })
+         .collect();
+     let (ir, or) = st.roots();
++    let scope = if p.profile == super::super::run::RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV {
++        TOKEN_D55_DEV_SCOPE
++    } else {
++        TOKEN_SCOPE
++    };
+     Ok(format!(
+         "{{\n \"schema\": {},\n \"scope\": {},\n \"statement_written_by\": {},\n \"prover_reported\": {{\"backend\": {}, \"gpu_declines\": {}, \"what\": {}}},\n \"run_profile\": {},\n \"block_profile\": {},\n \"blocks\": {},\n \"export_variant\": {},\n \"export_profile_sha256\": {},\n \"trained_statement_identity\": {},\n \"layers_with_own_calibration\": [{}],\n \"tables\": {{\"embedding_int16_sha256\": {}, \"head_int8_perrow_sha256\": {}, \"head_mult12_sha256\": {}, \"V\": {}, \"d\": {}}},\n \"bos\": {},\n \"final_norm\": {{\"g0\": {}, \"cn\": {}, \"tn\": {}, \"ceps\": {}}},\n \"token_profile_digest\": {},\n \"context_label\": {},\n \"context\": {},\n \"input_token_endpoint_root\": {},\n \"output_token_endpoint_root\": {},\n \"whole_run_floor_bits\": {},\n \"parameter_line\": {}\n}}\n",
+         js(TOKEN_STATEMENT_SCHEMA),
+-        js(TOKEN_SCOPE),
++        js(scope),
+         js(writer.text()),
+         js(backend),
+         declines,
+@@ -207,9 +214,9 @@ fn render(p: &ExportPublic, tm: &TableManifest, st: &TokenRunStatement, label: &
+ /// what a found statement names: its writer, the prover's claims (checked
+ /// against the build's names), its label, context and roots
+ pub(super) struct Found {
+-    writer: Writer,
+-    backend: String,
+-    declines: u64,
++    pub(super) writer: Writer,
++    pub(super) backend: String,
++    pub(super) declines: u64,
+     pub(super) label: String,
+     pub(super) context: Digest,
+     pub(super) roots: (Digest, Digest),
+@@ -390,7 +397,7 @@ impl TokenRunSource for CliSource<'_> {
+ }
+ 
+ /// a file only its owner can read (the owners' decommitments)
+-fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
++pub(super) fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+     use std::io::Write;
+     use std::os::unix::fs::OpenOptionsExt;
+     let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+@@ -824,7 +831,7 @@ pub(super) fn public_inputs(f: &[(String, String)]) -> Result<(ExportPublic, Tok
+ /// digests with the multipliers, the multiplier class, the derived window,
+ /// the variant, the tier: `TokenProfile::describe_under`) must be the
+ /// approved one, `--expect-token-profile`, refused by name otherwise
+-fn token_profile_is_pinned(f: &[(String, String)], st: &TokenRunStatement) -> Result<(), String> {
++pub(super) fn token_profile_is_pinned(f: &[(String, String)], st: &TokenRunStatement) -> Result<(), String> {
+     let want = unhex32(need(f, "--expect-token-profile")?)?;
+     let got = st.tp.digest_under(st.profile());
+     if got != want {
+@@ -1033,7 +1040,7 @@ fn input_owner_inner(f: &[(String, String)]) -> Result<(), String> {
+ /// statement's identity and the token profile's digest — for a verifier to
+ /// record once and pass to `verify` / `owner` / `input-owner`
+ pub fn token_profile_command(args: &[String]) -> i32 {
+-    let f = match flags(args, &["--export", "--emb", "--head"], &[]) {
++    let f = match flags(args, &["--export", "--emb", "--head", super::load::TOKEN_PROTOCOL_FLAG], &[]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_token_io profile: {e}");
+@@ -1047,7 +1054,11 @@ pub fn token_profile_command(args: &[String]) -> i32 {
+ }
+ 
+ fn profile_inner(f: &[(String, String)]) -> Result<(), String> {
+-    let p = ExportPublic::load(Path::new(need(f, "--export")?))?;
++    let p = if super::load::wants_w16r2_d55_dev(f)? {
++        super::load::load_keeping_w16r2_d55_dev(Path::new(need(f, "--export")?), false)?.0
++    } else {
++        ExportPublic::load(Path::new(need(f, "--export")?))?
++    };
+     let files = table_files(f)?;
+     let (tables, tm) = load_token_tables(&files, super::load::read_manifests(&files)?.v, p.sh.width)?;
+     let tp = TokenProfile::new(&p.sh, &tables, tm.bos, tm.norm, SelectorVariant::PublicRow, Tier::R1_MVP)?;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+new file mode 100644
+index 000000000..d21b9be3f
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+@@ -0,0 +1,1697 @@
++//! **D86 STAGE 2 BENCHMARK-ONLY OVERLAY (UNMERGED):** W16R2 D55 commit-fork-join
++//! token-I/O prover/verifier orchestrator and resident `serve` / `check-serve`
++//! commands behind explicit `--token-protocol w16r2-d55-dev`.
++//!
++//! Scope: benchmark-only, verifier not reviewed; never merged; default token-I/O
++//! profiles and paths are untouched byte-for-byte.
++
++use super::cli::{
++    found_statement, label_of, leftover_refusal, owner_dir_at, read_prompt_file, render, sibling,
++    statement_of, table_files, token_profile_is_pinned, unverified_dir, write_private, Writer,
++    MAX_DECOMMITMENT_BYTES, MAX_STATEMENT_BYTES, TOKEN_D55_DEV_LABEL, UNVERIFIED_TEXT,
++};
++use super::load::{
++    load_keeping_w16r2_d55_dev, load_token_tables, read_manifests, wants_w16r2_d55_dev,
++    ExportPublic, TableManifest, TOKEN_PROTOCOL_FLAG, TOKEN_PROTOCOL_W16R2_D55_DEV,
++};
++use super::run::{
++    endpoint_is_the_witnesss, endpoint_specs, owner_check_input, owner_check_output, position_tag,
++    seal_endpoints, stage_block_is_the_statements, OwnerHandoff, TokenOwners, TokenRunStatement,
++    VerifierPolicy, variant_is_built,
++};
++use super::stage_in;
++use super::stage_out::{self, StageOutWitness};
++use super::{hex, Decommitment, Dim, Reader, SelectorVariant, Tier, TokenProfile, TokenTables};
++use super::super::boundary::{self, BoundarySpec, PreparedBoundary};
++use super::super::hash_domain;
++use super::super::layout::{Ids, A_X2};
++use super::super::protocol::{self, CheckedPublic, CoreHints, CoreView, SealedWitness};
++use super::super::run::{open_nofollow_nonblock, read_regular_file_bounded, RunShape, RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV};
++use super::super::run::fork::{self as run_fork, KeptBlock};
++use super::super::run_sink;
++use super::super::shape::W16R2_8B_T128_H24;
++use super::super::timing;
++use super::super::trained_block::{
++    backend_of_this_process, check_prover_reported, check_statement_dir, clear_stale_writing_dirs,
++    flag, flags, js, need, parse_json, publish_statement_dir, refuse_prover_private_entries,
++    render_segments_json, stack_context, unhex32, write_new, J,
++};
++use super::super::wire::{self, fork::{self as fw, ForkFrame}};
++use crate::field::Fp;
++use crate::merkle::Digest;
++use crate::ntt::NttTables;
++use crate::pcs::{self, OpeningZk, ZClaim, ZkOpts};
++use crate::transcript::Transcript;
++use crate::zk::ZkRng;
++use sha2::Digest as _;
++use std::collections::BTreeSet;
++use std::io::{BufRead, Write as _};
++use std::path::{Path, PathBuf};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
++use std::sync::{mpsc, Arc, Condvar, Mutex};
++use std::time::Instant;
++
++const TOKEN_D55_HEAD_MAGIC: &[u8; 8] = b"HLPTKHD1";
++const TOKEN_D55_TAIL_MAGIC: &[u8; 8] = b"HLPTKTL1";
++/// 83-byte fork transcript constructor domain (95-byte `Transcript::new` input)
++const TOKEN_D55_FORK_PROFILE: &str = "hashline-zk-mr1/private-token-io-run-llama-3-8b-t128-w16r2-d55-fork-benchmark-dev/2";
++const TOKEN_D55_COMMIT_DOMAIN: &[u8] = b"hashline-zk-rng/private-block/token-io-d55-commit-phase/v1/";
++const TOKEN_D55_FORK_DOMAIN: &[u8] = b"hashline-zk-rng/private-block/token-io-d55-one-stream-per-fork/v1/";
++const MAX_REQUEST_LINE: usize = 64 * 1024;
++const BOUNDARY_SITES: usize = 2;
++
++/// POSIX `CLOCK_MONOTONIC` in seconds (matches Python `time.clock_gettime(time.CLOCK_MONOTONIC)`).
++fn shared_clock_s() -> f64 {
++    #[repr(C)]
++    struct Timespec {
++        sec: i64,
++        nsec: i64,
++    }
++    extern "C" {
++        fn clock_gettime(clk: i32, tp: *mut Timespec) -> i32;
++    }
++    #[cfg(target_os = "macos")]
++    const CLOCK_MONOTONIC_ID: i32 = 6;
++    #[cfg(not(target_os = "macos"))]
++    const CLOCK_MONOTONIC_ID: i32 = 1;
++    let mut t = Timespec { sec: 0, nsec: 0 };
++    if unsafe { clock_gettime(CLOCK_MONOTONIC_ID, &mut t) } != 0 {
++        return 0.0;
++    }
++    t.sec as f64 + t.nsec as f64 * 1e-9
++}
++
++#[derive(Clone, Copy, Default)]
++struct MetalSnap {
++    commits: u64,
++    commit_s: f64,
++    bytes_encoded: u64,
++    sc_compile_s: f64,
++    sc_round_s: f64,
++    sc_batches: u64,
++    sc_batch_rounds: u64,
++    fused_rs_calls: u64,
++    sparse_fold_calls: u64,
++}
++
++impl MetalSnap {
++    fn now() -> MetalSnap {
++        #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++        {
++            let (commits, commit_s, bytes_encoded) = crate::gpu::metal_stats();
++            let (sc_compile_s, sc_round_s) = crate::gpu::metal_sumcheck_stats();
++            let (sc_batches, sc_batch_rounds) = crate::gpu::metal_batch_stats();
++            let fused_rs_calls = crate::gpu::fused_rs_calls_for_test();
++            let sparse_fold_calls = crate::gpu::metal_sparse_fold_calls_for_test();
++            MetalSnap { commits, commit_s, bytes_encoded, sc_compile_s, sc_round_s, sc_batches, sc_batch_rounds, fused_rs_calls, sparse_fold_calls }
++        }
++        #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++        {
++            MetalSnap::default()
++        }
++    }
++
++    fn delta(self, prev: MetalSnap) -> MetalSnap {
++        MetalSnap {
++            commits: self.commits.saturating_sub(prev.commits),
++            commit_s: (self.commit_s - prev.commit_s).max(0.0),
++            bytes_encoded: self.bytes_encoded.saturating_sub(prev.bytes_encoded),
++            sc_compile_s: (self.sc_compile_s - prev.sc_compile_s).max(0.0),
++            sc_round_s: (self.sc_round_s - prev.sc_round_s).max(0.0),
++            sc_batches: self.sc_batches.saturating_sub(prev.sc_batches),
++            sc_batch_rounds: self.sc_batch_rounds.saturating_sub(prev.sc_batch_rounds),
++            fused_rs_calls: self.fused_rs_calls.saturating_sub(prev.fused_rs_calls),
++            sparse_fold_calls: self.sparse_fold_calls.saturating_sub(prev.sparse_fold_calls),
++        }
++    }
++
++    fn json(&self) -> String {
++        format!(
++            "{{\"commits\":{},\"commit_s\":{:.6},\"bytes_encoded\":{},\"sc_compile_s\":{:.6},\"sc_round_s\":{:.6},\"gpu_dispatch_s\":{:.6},\"sc_batches\":{},\"sc_batch_rounds\":{},\"fused_rs_calls\":{},\"sparse_fold_calls\":{}}}",
++            self.commits,
++            self.commit_s,
++            self.bytes_encoded,
++            self.sc_compile_s,
++            self.sc_round_s,
++            self.commit_s + self.sc_round_s,
++            self.sc_batches,
++            self.sc_batch_rounds,
++            self.fused_rs_calls,
++            self.sparse_fold_calls
++        )
++    }
++}
++
++fn commit_seed_domain(profile: &str) -> Vec<u8> {
++    let mut v = Vec::with_capacity(TOKEN_D55_COMMIT_DOMAIN.len() + profile.len());
++    v.extend_from_slice(TOKEN_D55_COMMIT_DOMAIN);
++    v.extend_from_slice(profile.as_bytes());
++    v
++}
++
++fn fork_seed_domain(profile: &str, k: usize) -> Vec<u8> {
++    let mut v = Vec::with_capacity(TOKEN_D55_FORK_DOMAIN.len() + 8 + profile.len());
++    v.extend_from_slice(TOKEN_D55_FORK_DOMAIN);
++    v.extend_from_slice(&(k as u64).to_le_bytes());
++    v.extend_from_slice(profile.as_bytes());
++    v
++}
++
++fn token_head_len(l: usize) -> usize {
++    8 + 32 + 8 + 32 + 32 * l + 32
++}
++
++fn token_tail_len(st: &TokenRunStatement) -> Result<usize, String> {
++    let b0 = st.boundary_spec(0)?;
++    let bd = Dim::of(&b0.params());
++    Ok(8 + 32 + 8 + 32 + st.l() * bd.opening_len(BOUNDARY_SITES, b0.commitment_rows()) + 32)
++}
++
++pub(crate) fn d55_segment_lens(st: &TokenRunStatement) -> Result<Vec<usize>, String> {
++    let sh = st.sh();
++    let l = st.l();
++    let total = l + 4;
++    let mut out = Vec::with_capacity(total);
++    out.push(st.in_geom_at(&stage_in::layout(sh, &st.tp), total).len());
++    out.push(token_head_len(l));
++    for k in 0..l {
++        out.push(fw::fork_len(&st.block_layout(k)?));
++    }
++    out.push(token_tail_len(st)?);
++    out.push(st.out_geom_at(&stage_out::layout(sh, &st.tp), total, l + 3)?.len());
++    Ok(out)
++}
++
++fn encode_token_head(binding: &Digest, l: usize, start_tag: &[u8; 32], roots: &[Digest], s0_tag: &[u8; 32]) -> Result<Vec<u8>, String> {
++    if roots.len() != l {
++        return Err(format!("token D55 wire: head expects {l} boundary roots, got {}", roots.len()));
++    }
++    let len = token_head_len(l);
++    let mut out = Vec::with_capacity(len);
++    out.extend_from_slice(TOKEN_D55_HEAD_MAGIC);
++    out.extend_from_slice(binding);
++    out.extend_from_slice(&(l as u64).to_le_bytes());
++    out.extend_from_slice(start_tag);
++    for r in roots {
++        out.extend_from_slice(r);
++    }
++    out.extend_from_slice(s0_tag);
++    if out.len() != len {
++        return Err("token D55 wire: head length mismatch".into());
++    }
++    Ok(out)
++}
++
++fn decode_token_head(bytes: &[u8], binding: &Digest, l: usize, start_tag: &[u8; 32]) -> Result<(Vec<Digest>, [u8; 32]), String> {
++    let len = token_head_len(l);
++    if bytes.len() != len {
++        return Err(format!("token D55 wire: head is {} B, counted length is {len}", bytes.len()));
++    }
++    let mut r = Reader { bytes, pos: 0 };
++    if &r.take::<8>()? != TOKEN_D55_HEAD_MAGIC {
++        return Err("token D55 wire: segment 1 is not a token D55 head frame".into());
++    }
++    if &r.take::<32>()? != binding {
++        return Err("token D55 wire: head belongs to another run".into());
++    }
++    if u64::from_le_bytes(r.take::<8>()?) != l as u64 {
++        return Err(format!("token D55 wire: head is not an {l}-block run's"));
++    }
++    if &r.take::<32>()? != start_tag {
++        return Err("token D55 wire: head start tag is not the verifier's post-IN transcript position".into());
++    }
++    let roots = (0..l).map(|_| r.take::<32>()).collect::<Result<Vec<Digest>, String>>()?;
++    let s0 = r.take::<32>()?;
++    if r.pos != bytes.len() {
++        return Err("token D55 wire: trailing bytes in head".into());
++    }
++    Ok((roots, s0))
++}
++
++fn encode_token_tail(st: &TokenRunStatement, binding: &Digest, s1_tag: &[u8; 32], opens: &[OpeningZk], end_tag: &[u8; 32]) -> Result<Vec<u8>, String> {
++    let l = st.l();
++    if opens.len() != l {
++        return Err(format!("token D55 wire: tail expects {l} boundary openings, got {}", opens.len()));
++    }
++    let b0 = st.boundary_spec(0)?;
++    let bd = Dim::of(&b0.params());
++    let rows = b0.commitment_rows();
++    for o in opens {
++        if !bd.ok(o, BOUNDARY_SITES, rows) {
++            return Err("token D55 wire: boundary opening shape".into());
++        }
++    }
++    let len = token_tail_len(st)?;
++    let mut out = Vec::with_capacity(len);
++    out.extend_from_slice(TOKEN_D55_TAIL_MAGIC);
++    out.extend_from_slice(binding);
++    out.extend_from_slice(&(l as u64).to_le_bytes());
++    out.extend_from_slice(s1_tag);
++    for o in opens {
++        o.write_bytes(&mut out);
++    }
++    out.extend_from_slice(end_tag);
++    if out.len() != len {
++        return Err("token D55 wire: tail length mismatch".into());
++    }
++    Ok(out)
++}
++
++fn decode_token_tail(st: &TokenRunStatement, bytes: &[u8], binding: &Digest, s1_tag: &[u8; 32]) -> Result<(Vec<OpeningZk>, [u8; 32]), String> {
++    let l = st.l();
++    let len = token_tail_len(st)?;
++    if bytes.len() != len {
++        return Err(format!("token D55 wire: tail is {} B, counted length is {len}", bytes.len()));
++    }
++    let b0 = st.boundary_spec(0)?;
++    let bd = Dim::of(&b0.params());
++    let rows = b0.commitment_rows();
++    let mut r = Reader { bytes, pos: 0 };
++    if &r.take::<8>()? != TOKEN_D55_TAIL_MAGIC {
++        return Err("token D55 wire: segment is not a token D55 tail frame".into());
++    }
++    if &r.take::<32>()? != binding {
++        return Err("token D55 wire: tail belongs to another run".into());
++    }
++    if u64::from_le_bytes(r.take::<8>()?) != l as u64 {
++        return Err(format!("token D55 wire: tail is not an {l}-block run's"));
++    }
++    if &r.take::<32>()? != s1_tag {
++        return Err("token D55 wire: tail S1 tag is not the verifier's own joined S1 position".into());
++    }
++    let opens = (0..l).map(|_| r.hiding(bd, BOUNDARY_SITES, rows)).collect::<Result<Vec<OpeningZk>, String>>()?;
++    for o in &opens {
++        if !bd.ok(o, BOUNDARY_SITES, rows) {
++            return Err("token D55 wire: boundary opening shape".into());
++        }
++    }
++    let end_tag = r.take::<32>()?;
++    if r.pos != bytes.len() {
++        return Err("token D55 wire: trailing bytes in tail".into());
++    }
++    Ok((opens, end_tag))
++}
++
++fn absorb_token_commit(tr: &mut Transcript, st: &TokenRunStatement, roots_1_to_l: &[Digest]) -> Result<(), String> {
++    let l = st.l();
++    if roots_1_to_l.len() != l {
++        return Err(format!("token D55: expected {l} committed boundary roots, got {}", roots_1_to_l.len()));
++    }
++    for (i, root) in roots_1_to_l.iter().enumerate() {
++        let j = i + 1;
++        let spec = st.boundary_spec(j)?;
++        tr.absorb_u64(b"pb-fork-commit-root", j as u64);
++        protocol::absorb_root(tr, b"B", root, spec.commitment_rows(), spec.log_n());
++    }
++    tr.absorb_u64(b"pb-fork-s0", l as u64);
++    Ok(())
++}
++
++fn fork_transcript(sh: &super::super::shape::Shape, binding: &Digest, s0_state: &[u8; 32], s0_counter: u64, k: usize, block_digest: &Digest) -> Transcript {
++    let mut f = protocol::tagged_transcript(sh, TOKEN_D55_FORK_PROFILE.as_bytes());
++    f.absorb(b"pb-fork-parent-binding", binding);
++    f.absorb(b"pb-fork-s0-state", s0_state);
++    f.absorb_u64(b"pb-fork-s0-counter", s0_counter);
++    f.absorb_u64(b"pb-run-fork", k as u64);
++    f.absorb(b"pb-run-fork-block", block_digest);
++    f
++}
++
++struct ForkDone {
++    k: usize,
++    bytes: Vec<u8>,
++    end: ([u8; 32], u64),
++    claims: [Vec<ZClaim>; 2],
++    core_s: f64,
++}
++
++struct WitnessBudget {
++    cap_bytes: usize,
++    live_bytes: AtomicUsize,
++}
++
++struct RetainedWitness {
++    sealed: Option<SealedWitness>,
++    bytes: usize,
++    budget: Arc<WitnessBudget>,
++}
++
++impl Drop for RetainedWitness {
++    fn drop(&mut self) {
++        if self.bytes > 0 {
++            self.budget.live_bytes.fetch_sub(self.bytes, Ordering::Relaxed);
++        }
++    }
++}
++
++impl WitnessBudget {
++    fn new(gib: usize) -> Arc<WitnessBudget> {
++        Arc::new(WitnessBudget { cap_bytes: gib.saturating_mul(1 << 30), live_bytes: AtomicUsize::new(0) })
++    }
++
++    fn try_retain(self: &Arc<Self>, sw: SealedWitness, est_bytes: usize) -> Option<RetainedWitness> {
++        loop {
++            let cur = self.live_bytes.load(Ordering::Relaxed);
++            let next = cur.saturating_add(est_bytes);
++            if next > self.cap_bytes {
++                return None;
++            }
++            if self.live_bytes.compare_exchange_weak(cur, next, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
++                return Some(RetainedWitness { sealed: Some(sw), bytes: est_bytes, budget: Arc::clone(self) });
++            }
++        }
++    }
++}
++
++fn estimate_witness_bytes(w: &super::super::witness::Witness) -> usize {
++    w.planes.iter().map(|p| p.capacity() * std::mem::size_of::<i64>()).sum::<usize>().saturating_add(64 * 1024)
++}
++
++fn unpad_plane(sh: &super::super::shape::Shape, plane: &[i16]) -> Vec<i16> {
++    (0..sh.tokens).flat_map(|t| (0..sh.width).map(move |i| (t, i))).map(|(t, i)| plane[t * sh.d_pad + i]).collect()
++}
++
++/// Ordered stream turns (`seal` then `prove`), matching `trained_block.rs::Turn`.
++struct Turn {
++    st: Mutex<(usize, BTreeSet<usize>)>,
++    cv: Condvar,
++}
++
++impl Turn {
++    fn new() -> Turn {
++        Turn { st: Mutex::new((0, BTreeSet::new())), cv: Condvar::new() }
++    }
++    fn enter(&self, q: usize) {
++        let mut g = self.st.lock().unwrap_or_else(|e| e.into_inner());
++        while g.0 != q {
++            g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
++        }
++    }
++    fn leave(&self, q: usize) {
++        let mut g = self.st.lock().unwrap_or_else(|e| e.into_inner());
++        g.1.insert(q);
++        loop {
++            let n = g.0;
++            if !g.1.remove(&n) {
++                break;
++            }
++            g.0 = n + 1;
++        }
++        self.cv.notify_all();
++    }
++}
++
++struct RequestTurnGuard<'a> {
++    seal: &'a Turn,
++    prove: &'a Turn,
++    q: usize,
++    seal_left: AtomicBool,
++    prove_left: AtomicBool,
++}
++
++impl<'a> RequestTurnGuard<'a> {
++    fn new(seal: &'a Turn, prove: &'a Turn, q: usize) -> Self {
++        Self { seal, prove, q, seal_left: AtomicBool::new(false), prove_left: AtomicBool::new(false) }
++    }
++    fn leave_seal(&self) {
++        if !self.seal_left.swap(true, Ordering::SeqCst) {
++            self.seal.leave(self.q);
++        }
++    }
++    fn enter_prove(&self) {
++        self.prove.enter(self.q);
++    }
++    fn leave_prove(&self) {
++        if !self.prove_left.swap(true, Ordering::SeqCst) {
++            self.prove.leave(self.q);
++        }
++    }
++}
++
++impl Drop for RequestTurnGuard<'_> {
++    fn drop(&mut self) {
++        self.leave_seal();
++        self.leave_prove();
++    }
++}
++
++/// Silent directory claimer for `serve` (logs removals to stderr, never extra `{` lines on stdout).
++struct ClaimedDirs(Vec<PathBuf>);
++
++impl ClaimedDirs {
++    fn dir(&mut self, d: &Path, private: bool, what: &str) -> Result<(), String> {
++        let made = if private {
++            use std::os::unix::fs::DirBuilderExt;
++            std::fs::DirBuilder::new().mode(0o700).create(d)
++        } else {
++            std::fs::create_dir(d)
++        };
++        match made {
++            Ok(()) => {
++                self.0.push(d.to_path_buf());
++                Ok(())
++            }
++            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(leftover_refusal(d, what)),
++            Err(e) => Err(format!("{}: {e}", d.display())),
++        }
++    }
++    fn keep(mut self) {
++        self.0.clear();
++    }
++}
++
++impl Drop for ClaimedDirs {
++    fn drop(&mut self) {
++        for d in self.0.iter().rev() {
++            if let Err(e) = std::fs::remove_dir_all(d) {
++                eprintln!("zk60_token_io serve: failed to remove {}: {e}", d.display());
++            }
++        }
++    }
++}
++
++fn write_segments_parallel(dir: &Path, segments: &[Vec<u8>]) -> Result<Vec<(u64, String)>, String> {
++    if !dir.is_dir() {
++        return Err(format!("token D55: run directory {} does not exist", dir.display()));
++    }
++    let existing = run_sink::dir_entry_names(dir)?;
++    if !existing.is_empty() {
++        return Err(format!("token D55: run directory {} is not empty", dir.display()));
++    }
++    let writers = run_fork::a20_writers().clamp(1, 36).min(segments.len().max(1));
++    let next = AtomicUsize::new(0);
++    let done: Vec<Mutex<Option<Result<(u64, String), String>>>> = segments.iter().map(|_| Mutex::new(None)).collect();
++    std::thread::scope(|s| {
++        for _ in 0..writers {
++            s.spawn(|| loop {
++                let i = next.fetch_add(1, Ordering::Relaxed);
++                let Some(bytes) = segments.get(i) else { break };
++                let name = format!("segment-{i:03}.bin");
++                let final_path = dir.join(&name);
++                let tmp_path = dir.join(format!("{name}.partial"));
++                let r = (|| -> Result<(u64, String), String> {
++                    let mut f = std::fs::File::create(&tmp_path).map_err(|e| format!("{}: {e}", tmp_path.display()))?;
++                    f.write_all(bytes).map_err(|e| format!("{}: {e}", tmp_path.display()))?;
++                    f.sync_all().map_err(|e| format!("{}: {e}", tmp_path.display()))?;
++                    drop(f);
++                    std::fs::rename(&tmp_path, &final_path).map_err(|e| format!("{} -> {}: {e}", tmp_path.display(), final_path.display()))?;
++                    Ok((bytes.len() as u64, run_sink::digest_hex(bytes)))
++                })();
++                *done[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
++            });
++        }
++    });
++    done.into_iter()
++        .map(|d| d.into_inner().unwrap_or_else(|e| e.into_inner()).unwrap_or_else(|| Err("token D55: writer thread ended early".into())))
++        .collect()
++}
++
++fn read_d55_segments_bounded(st: &TokenRunStatement, dir: &Path) -> Result<(Vec<Vec<u8>>, Vec<(u64, String)>), String> {
++    let lens = d55_segment_lens(st)?;
++    let want: Vec<String> = (0..lens.len()).map(|i| format!("segment-{i:03}.bin")).collect();
++    let names = run_sink::dir_entry_names(dir)?;
++    for n in &names {
++        if n == run_sink::STATEMENT_DIR {
++            if dir.join(n).is_dir() {
++                continue;
++            }
++            return Err(format!("token D55: {} holds a file named {}", dir.display(), run_sink::STATEMENT_DIR));
++        }
++        if !want.contains(n) {
++            return Err(format!("token D55: {} holds unexpected entry {n}", dir.display()));
++        }
++    }
++    for n in &want {
++        if !names.contains(n) {
++            return Err(format!("token D55: {} is missing {n}", dir.display()));
++        }
++    }
++    let ceiling = wire::wire_ceiling(st.sh());
++    let mut segs = Vec::with_capacity(lens.len());
++    let mut seen = Vec::with_capacity(lens.len());
++    for (i, &want_len) in lens.iter().enumerate() {
++        if want_len > ceiling {
++            return Err(format!("token D55: segment-{i:03}.bin counted length {want_len} exceeds ceiling {ceiling}"));
++        }
++        let path = dir.join(&want[i]);
++        let meta = std::fs::symlink_metadata(&path).map_err(|e| format!("{}: {e}", path.display()))?;
++        if !meta.file_type().is_file() {
++            return Err(format!("{}: not a regular file", path.display()));
++        }
++        if meta.len() != want_len as u64 {
++            return Err(format!("{}: {} B, counted length is {want_len}", path.display(), meta.len()));
++        }
++        let f = open_nofollow_nonblock(&path).map_err(|e| format!("{}: {e}", path.display()))?;
++        let fm = f.metadata().map_err(|e| format!("{}: {e}", path.display()))?;
++        if !fm.file_type().is_file() || fm.len() != want_len as u64 {
++            return Err(format!("{}: changed after metadata check", path.display()));
++        }
++        let mut bytes = Vec::with_capacity(want_len);
++        use std::io::Read as _;
++        f.take(want_len as u64 + 1).read_to_end(&mut bytes).map_err(|e| format!("{}: {e}", path.display()))?;
++        if bytes.len() != want_len {
++            return Err(format!("{}: read {} B, counted length is {want_len}", path.display(), bytes.len()));
++        }
++        seen.push((bytes.len() as u64, run_sink::digest_hex(&bytes)));
++        segs.push(bytes);
++    }
++    Ok((segs, seen))
++}
++
++/// **VERIFIER ORCHESTRATOR (`verify_token_run_d55`)** over the 36 canonical segments
++/// (`segment-000.bin .. segment-035.bin`), calling all existing primitive checks unchanged.
++pub(crate) fn verify_token_run_d55(
++    st: &TokenRunStatement,
++    blocks: &[Arc<KeptBlock>],
++    tables: &TokenTables,
++    segments: &[Vec<u8>],
++    policy: VerifierPolicy,
++    fork_workers: usize,
++) -> Result<(), String> {
++    let (sh, l, tp) = (st.sh(), st.l(), &st.tp);
++    if st.profile() != RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV {
++        return Err(format!("token D55 verifier: {} is not the D55 token-I/O dev profile", st.profile()));
++    }
++    variant_is_built(tp)?;
++    tp.tier.check()?;
++    if st.whole_run().floor_bits < policy.min_whole_run_bits {
++        return Err(format!(
++            "token I/O run: the statement's derived whole-run figure ({} bits, tier {}) is below the verifier's minimum of {} bits (D27 policy)",
++            st.whole_run().floor_bits,
++            tp.tier.name,
++            policy.min_whole_run_bits
++        ));
++    }
++    let total = l + 4;
++    if blocks.len() != l || segments.len() != total {
++        return Err(format!("token D55 verifier: {} blocks and {} segments offered, expected {l} and {total}", blocks.len(), segments.len()));
++    }
++    protocol::fits_the_ntt_tables(sh)?;
++    if tables.emb_digest() != tp.emb_digest || tables.head_digest() != tp.head_digest {
++        return Err("token I/O run: the tables handed are not the ones the statement names".into());
++    }
++    // Full CS-1 / CS-4 / CS-6 check on every block before any stage is verified (re-hashing every block).
++    {
++        use rayon::prelude::*;
++        let checks: Vec<Result<(), String>> = (0..l)
++            .into_par_iter()
++            .map(|k| stage_block_is_the_statements(st, k, blocks[k].block(), true))
++            .collect();
++        for r in checks {
++            r?;
++        }
++    }
++
++    let tag = sh.hash_tag();
++    let ntt = NttTables::new(st.ntt_log());
++    let mut tr = st.transcript()?;
++    let binding = tr.state();
++
++    // ---- Segment 0: stage IN
++    let in_lay = stage_in::layout(sh, tp);
++    let start_in = position_tag(&tr);
++    let (seg_in, end_in) = st.in_geom_at(&in_lay, total).decode(&segments[0], &binding, &start_in)?;
++    let b0 = st.boundary_spec(0)?;
++    let (pending_in, b0_root) = stage_in::verify(&in_lay, tp, tables, &seg_in, &b0, &st.in_spec, &st.in_root, &ntt, &mut tr, &tag)?;
++    if position_tag(&tr) != end_in {
++        return Err("token D55 verifier: stage IN trailer is not the verifier's own transcript position".into());
++    }
++
++    // ---- Segment 1: token-d55-head (B_1 .. B_L roots -> S0)
++    let head_start = position_tag(&tr);
++    let (roots_1_to_l, s0_claimed) = decode_token_head(&segments[1], &binding, l, &head_start)?;
++    absorb_token_commit(&mut tr, st, &roots_1_to_l)?;
++    if position_tag(&tr) != s0_claimed {
++        return Err("token D55 verifier: head S0 tag is not the verifier's own S0".into());
++    }
++    let (s0_state, s0_counter) = (tr.state(), tr.counter());
++
++    // ---- Segments 2 .. 2+L: L concurrent block forks
++    let workers = fork_workers.clamp(1, l);
++    let next = AtomicUsize::new(0);
++    type ForkVerdict = (usize, Result<(([u8; 32], u64), [Vec<ZClaim>; 2]), String>);
++    let mut results: Vec<ForkVerdict> = std::thread::scope(|s| {
++        let hs: Vec<_> = (0..workers)
++            .map(|_| {
++                let (next, ntt, binding) = (&next, &ntt, &binding);
++                s.spawn(move || {
++                    let mut mine = Vec::new();
++                    loop {
++                        let k = next.fetch_add(1, Ordering::SeqCst);
++                        if k >= l {
++                            break;
++                        }
++                        let res = (|| -> Result<(([u8; 32], u64), [Vec<ZClaim>; 2]), String> {
++                            let lay = st.block_layout(k)?;
++                            let ssh = st.stage_shape(k)?;
++                            let mut f = fork_transcript(sh, binding, &s0_state, s0_counter, k, &st.block_digests[k]);
++                            let start_tag = position_tag(&f);
++                            let (frame, end_tag) = fw::decode_fork(&segments[2 + k], &lay, binding, l, k, &start_tag)?;
++                            let bp = protocol::pcs_params_at(sh);
++                            hash_domain::paths_are_the_tree_depth("A", &bp, &frame.a_open)?;
++                            hash_domain::paths_are_the_tree_depth("H", &bp, &frame.h_open)?;
++                            hash_domain::mask_paths_are_the_tree_depth(&frame.mask_open)?;
++                            let view = CoreView {
++                                b6b_open: None,
++                                a_root: frame.a_root,
++                                h_root: frame.h_root,
++                                mask_root: frame.mask_root,
++                                slots: &frame.slots,
++                                mask_open: &frame.mask_open,
++                                a_open: &frame.a_open,
++                                h_open: &frame.h_open,
++                            };
++                            let mut ph = timing::Phases::start();
++                            let ([ic, oc], _) = protocol::verify_core(&ssh, &lay, blocks[k].block(), view, ntt, &mut f, &mut ph)
++                                .map_err(|e| format!("block {k}: {e}"))?;
++                            if position_tag(&f) != end_tag {
++                                return Err(format!("fork {k}'s end tag is not the verifier's own fork-{k} position"));
++                            }
++                            Ok(((f.state(), f.counter()), [ic, oc]))
++                        })();
++                        mine.push((k, res));
++                    }
++                    mine
++                })
++            })
++            .collect();
++        hs.into_iter().flat_map(|h| h.join().unwrap_or_else(|_| vec![(usize::MAX, Err("fork verifier thread panicked".into()))])).collect()
++    });
++    results.sort_by_key(|(k, _)| *k);
++    let mut seen: Vec<(([u8; 32], u64), [Vec<ZClaim>; 2])> = Vec::with_capacity(l);
++    for (k, r) in results {
++        match r {
++            Ok(v) if k == seen.len() => seen.push(v),
++            Ok(_) => return Err("token D55 verifier: missing fork result".into()),
++            Err(e) => return Err(format!("token D55 verifier: fork {k}: {e}")),
++        }
++    }
++    if seen.len() != l {
++        return Err("token D55 verifier: incomplete fork verification".into());
++    }
++
++    // ---- Segment 2+L: token-d55-tail (join -> S1, then open B_0 .. B_{L-1})
++    for (k, (end, claims)) in seen.iter().enumerate() {
++        run_fork::absorb_join(&mut tr, k, &end.0, end.1, &claims[0], &claims[1]);
++    }
++    run_fork::close_join(&mut tr, l);
++    let s1_tag = position_tag(&tr);
++    let (boundary_opens, tail_end) = decode_token_tail(st, &segments[2 + l], &binding, &s1_tag)?;
++    for j in 0..l {
++        let spec = st.boundary_spec(j)?;
++        let params = spec.params();
++        hash_domain::paths_are_the_tree_depth(&format!("boundary {j}"), &params, &boundary_opens[j])?;
++        let mut claims = if j == 0 { pending_in.clone() } else { seen[j - 1].1[1].clone() };
++        claims.extend(seen[j].1[0].iter().cloned());
++        boundary::check_opening(&spec, &claims, &tr).map_err(|e| format!("token D55 boundary {j}: {e}"))?;
++        let root = if j == 0 { b0_root } else { roots_1_to_l[j - 1] };
++        let cm = protocol::commitment(root, spec.commitment_rows(), spec.log_n());
++        pcs::verify_zk_tagged(&params, &ZkOpts::standard(&params), &cm, &claims, &boundary_opens[j], &ntt, &mut tr, &tag)
++            .map_err(|e| format!("token D55 boundary {j}: {e}"))?;
++    }
++    if position_tag(&tr) != tail_end {
++        return Err("token D55 verifier: tail end tag is not the verifier's own transcript position".into());
++    }
++
++    // ---- Segment 3+L: stage OUT (opens B_L = B_out and output token endpoint)
++    let out_lay = stage_out::layout(sh, tp);
++    let start_out = position_tag(&tr);
++    let (seg_out, end_out) = st.out_geom_at(&out_lay, total, l + 3)?.decode(&segments[3 + l], &binding, &start_out)?;
++    let b_last_spec = st.boundary_spec(l)?;
++    let b_last_root = roots_1_to_l[l - 1];
++    let pending_last = seen[l - 1].1[1].clone();
++    stage_out::verify(&out_lay, tp, tables, &seg_out, &b_last_spec, &b_last_root, pending_last, &st.out_spec, &st.out_root, (l + 1) as u64, &ntt, &mut tr, &tag)?;
++    if position_tag(&tr) != end_out {
++        return Err("token D55 verifier: stage OUT trailer is not the verifier's own transcript position".into());
++    }
++    Ok(())
++}
++
++struct ResidentTokenModel {
++    p: ExportPublic,
++    blocks: Vec<Arc<KeptBlock>>,
++    tables: TokenTables,
++    tm: TableManifest,
++    tp: TokenProfile,
++    tp_digest: Digest,
++    label: String,
++    ctx: Digest,
++    stage_shapes: Vec<super::super::shape::Shape>,
++    ntt: NttTables,
++}
++
++impl ResidentTokenModel {
++    fn load(f: &[(String, String)], is_guest: bool) -> Result<ResidentTokenModel, String> {
++        if !wants_w16r2_d55_dev(f)? {
++            return Err(format!("serve/check-serve requires {TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}"));
++        }
++        let export = PathBuf::from(need(f, "--export")?);
++        if is_guest {
++            refuse_prover_private_entries(&export)?;
++        }
++        let label = label_of(f)?.to_string();
++        let (p, loaded) = load_keeping_w16r2_d55_dev(&export, true)?;
++        if p.sh.profile != W16R2_8B_T128_H24 || p.profile != RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV {
++            return Err("unexpected profile loaded under w16r2-d55-dev".into());
++        }
++        let want_stmt = unhex32(need(f, "--expect-statement")?)?;
++        if p.model.identity() != want_stmt {
++            return Err(format!("export trained statement identity {} != pinned {}", hex(&p.model.identity()), hex(&want_stmt)));
++        }
++        let files = table_files(f)?;
++        let (tables, tm) = load_token_tables(&files, read_manifests(&files)?.v, p.sh.width)?;
++        let tp = TokenProfile::new(&p.sh, &tables, tm.bos, tm.norm, SelectorVariant::PublicRow, Tier::R1_MVP)?;
++        let tp_digest = tp.digest_under(p.profile);
++        let want_tp = unhex32(need(f, "--expect-token-profile")?)?;
++        if tp_digest != want_tp {
++            return Err(format!("token profile digest {} != pinned {}", hex(&tp_digest), hex(&want_tp)));
++        }
++        if loaded.len() != p.layers.len() {
++            return Err("digest pass kept a different number of blocks".into());
++        }
++        let mut blocks = Vec::with_capacity(loaded.len());
++        let mut stage_shapes = Vec::with_capacity(loaded.len());
++        for (k, b) in loaded.into_iter().enumerate() {
++            let ssh = p.model.layers[k].shape_at(&p.sh)?;
++            let kb = KeptBlock::new(b, std::slice::from_ref(&ssh));
++            if kb.digest() != p.digests[k] {
++                return Err(format!("kept block {k} digest mismatch (CS-6)"));
++            }
++            stage_shapes.push(ssh);
++            blocks.push(kb);
++        }
++        let ctx = stack_context(&p.ex.variant, &p.layers, &label)?;
++        let dummy_st = TokenRunStatement::new(
++            RunShape::new(p.sh.clone(), p.layers.len(), p.profile)?,
++            ctx,
++            p.digests.clone(),
++            &p.model,
++            &tables,
++            tm.bos,
++            tm.norm,
++            SelectorVariant::PublicRow,
++            Tier::R1_MVP,
++            ([0; 32], [0; 32]),
++        )?;
++        let ntt = NttTables::new(dummy_st.ntt_log());
++        Ok(ResidentTokenModel { p, blocks, tables, tm, tp, tp_digest, label, ctx, stage_shapes, ntt })
++    }
++
++    fn endpoint_json(&self) -> String {
++        format!(
++            "{{\"positions\":{},\"output_row\":{},\"layers\":{},\"vocabulary\":{},\"decision\":\"full-vocabulary greedy argmax\"}}",
++            self.tp.tokens,
++            self.tp.tokens - 1,
++            self.blocks.len(),
++            self.tm.v
++        )
++    }
++
++    fn endpoint_sha256_json(&self) -> String {
++        format!(
++            "{{\"embedding_int16.bin\":{},\"head_int8_perrow.bin\":{},\"head_mult12.bin\":{}}}",
++            js(&self.tm.emb_sha256),
++            js(&self.tm.head_sha256),
++            js(&self.tm.mult_sha256)
++        )
++    }
++}
++
++fn prompt_sha256_u32le(tokens: &[u64]) -> Result<String, String> {
++    let mut h = sha2::Sha256::new();
++    for &t in tokens {
++        let v = u32::try_from(t).map_err(|_| "token id exceeds u32".to_string())?;
++        h.update(v.to_le_bytes());
++    }
++    let got: [u8; 32] = h.finalize().into();
++    Ok(hex(&got))
++}
++
++fn uint_flag(f: &[(String, String)], k: &str, default: usize, lo: usize, hi: usize) -> Result<usize, String> {
++    let v: usize = match flag(f, k) {
++        Some(s) => s.parse().map_err(|_| format!("{k}: expected integer"))?,
++        None => default,
++    };
++    if v < lo || v > hi {
++        return Err(format!("{k} {v} outside {lo}..={hi}"));
++    }
++    Ok(v)
++}
++
++fn env_bool(name: &str, default: bool) -> Result<bool, String> {
++    match std::env::var(name).as_deref() {
++        Err(_) => Ok(default),
++        Ok("1") | Ok("true") => Ok(true),
++        Ok("0") | Ok("false") => Ok(false),
++        Ok(v) => Err(format!("{name}={v:?}: expected 0 or 1")),
++    }
++}
++
++#[allow(clippy::too_many_arguments)]
++fn prove_one_request(
++    m: &ResidentTokenModel,
++    seal_pool: &rayon::ThreadPool,
++    fork_workers: usize,
++    bounds_ahead: bool,
++    budget: &Arc<WitnessBudget>,
++    turns: &RequestTurnGuard<'_>,
++    prompt_file: &str,
++    out: &Path,
++    owner_arg: &str,
++) -> Result<(String, usize, ProveTimings), String> {
++    if std::fs::symlink_metadata(out).is_ok() {
++        return Err(format!("{} exists; run directories must be new", out.display()));
++    }
++    let (incomplete, unverified) = (sibling(out, ".incomplete"), unverified_dir(out));
++    let f_owner = vec![("--owner-dir".to_string(), owner_arg.to_string())];
++    let owners_dir = owner_dir_at(&f_owner, out, None)?;
++    let mut claimed = ClaimedDirs(Vec::new());
++    claimed.dir(&incomplete, false, "a token run's directories")?;
++    claimed.dir(&unverified, false, "a token run's directories")?;
++    claimed.dir(&owners_dir, true, "a run's owner directory")?;
++
++    let sh = &m.p.sh;
++    let l = m.blocks.len();
++    let total_segs = l + 4;
++    let tag = sh.hash_tag();
++
++    // ---- SEALING PASS (on `seal_pool`, inside `seal_turn`)
++    let seal_t0 = shared_clock_s();
++    let tokens = read_prompt_file(prompt_file)?;
++    let prompt_sha = prompt_sha256_u32le(&tokens)?;
++    let (wit_in, b_in_plane, in_plane) = stage_in::honest_inputs(&m.tp, &m.tables, &tokens)?;
++    stage_in::lookup_misses(&m.tp, &m.tables, &wit_in, &b_in_plane)?;
++
++    let ids = Ids::new(sh)?;
++    let mut x = unpad_plane(sh, &b_in_plane);
++    let mut boundary_planes: Vec<Vec<i16>> = Vec::with_capacity(l);
++    let mut retained: Vec<Option<RetainedWitness>> = Vec::with_capacity(l);
++    let mut block_inputs: Vec<Option<Vec<i16>>> = Vec::with_capacity(l);
++
++    for k in 0..l {
++        let ssh = &m.stage_shapes[k];
++        let blk = m.blocks[k].block();
++        let acc = blk.accuracy().ok_or_else(|| format!("block {k}: missing R13/W16R2 accuracy tables"))?;
++        let lay = super::super::layout::Layout::for_shape(ssh)?;
++        let (w, out_plane) = seal_pool.install(|| -> Result<(super::super::witness::Witness, Vec<i16>), String> {
++            let w = super::super::witness::build_accuracy(ssh, blk.attention(), blk.feed_forward(), acc, &x)
++                .map_err(|e| format!("block {k}: witness builder refused: {e}"))?;
++            let out_p: Vec<i16> = w.planes[ids.at(A_X2)]
++                .iter()
++                .map(|v| i16::try_from(*v).map_err(|_| format!("block {k}: output outside int16")))
++                .collect::<Result<_, _>>()?;
++            Ok((w, out_p))
++        })?;
++        let next_x = unpad_plane(sh, &out_plane);
++        let est = estimate_witness_bytes(&w);
++        let sw = seal_pool
++            .install(|| protocol::check_lookup_misses_sealed(ssh, &lay, blk, w, true))
++            .map_err(|e| format!("block {k}: {e}"))?;
++        match budget.try_retain(sw, est) {
++            Some(rw) => {
++                retained.push(Some(rw));
++                block_inputs.push(None);
++            }
++            None => {
++                retained.push(None);
++                block_inputs.push(Some(x));
++            }
++        }
++        boundary_planes.push(out_plane);
++        x = next_x;
++    }
++
++    let mut last_row = vec![0i64; m.tp.d_pad];
++    for (i, v) in x[(m.tp.tokens - 1) * m.tp.d..m.tp.tokens * m.tp.d].iter().enumerate() {
++        last_row[i] = i64::from(*v);
++    }
++    let ov = stage_out::out_values(&m.tp, &m.tables, &last_row, true)?;
++    let wout: StageOutWitness = stage_out::witness_from_values(&m.tp, &ov)?;
++    if stage_out::byte_misses(&stage_out::layout(sh, &m.tp), &m.tp, &wout)? > 0 {
++        return Err("stage OUT: byte lookup miss in sealing pass".into());
++    }
++    let out_plane = stage_out::endpoint_plane(&m.tp, ov.tok as u64);
++    let (ins, outs) = endpoint_specs(sh, m.ctx, &m.tp)?;
++    let (roots, owners) = seal_endpoints(&ins, &outs, &in_plane, &out_plane, &tag)?;
++    endpoint_is_the_witnesss(&owners.input, &ins, &in_plane, "input")?;
++    endpoint_is_the_witnesss(&owners.output, &outs, &out_plane, "output")?;
++    let st = TokenRunStatement::new(
++        RunShape::new(sh.clone(), l, m.p.profile)?,
++        m.ctx,
++        m.p.digests.clone(),
++        &m.p.model,
++        &m.tables,
++        m.tm.bos,
++        m.tm.norm,
++        SelectorVariant::PublicRow,
++        Tier::R1_MVP,
++        roots,
++    )?;
++    let (backend_rep, declines) = (backend_of_this_process(), crate::gpu::declines() as u64);
++    check_prover_reported(backend_rep, declines)?;
++    let seal_t1 = shared_clock_s();
++
++    // Optional A35 bounds-ahead: commit B_1..B_L before entering `prove_turn` when `bounds_ahead` is on.
++    let mut pre_bounds: Option<(Vec<(BoundarySpec, PreparedBoundary)>, (f64, f64), MetalSnap)> = None;
++    if bounds_ahead {
++        let bt0 = shared_clock_s();
++        let ms0 = MetalSnap::now();
++        let committed = seal_pool.install(|| -> Result<Vec<(BoundarySpec, PreparedBoundary)>, String> {
++            let mut rng_c = ZkRng::from_os(&commit_seed_domain(st.profile())).map_err(|e| format!("D55 commit rng: {e}"))?;
++            let mut v = Vec::with_capacity(l);
++            for k in 0..l {
++                let spec = st.boundary_spec(k + 1)?;
++                let words: Vec<Fp> = boundary_planes[k].iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
++                let pb = boundary::prepare(&spec, &words, &m.ntt, &mut rng_c, &tag)?;
++                v.push((spec, pb));
++            }
++            Ok(v)
++        })?;
++        let ms1 = MetalSnap::now().delta(ms0);
++        let bt1 = shared_clock_s();
++        pre_bounds = Some((committed, (bt0, bt1), ms1));
++    }
++
++    // Leave `seal_turn` and enter `prove_turn`.
++    turns.leave_seal();
++    turns.enter_prove();
++
++    let mut rng_main = ZkRng::from_os(&hash_domain::run_seed_domain(st.profile())).map_err(|e| format!("token run rng: {e}"))?;
++    let mut tr = st.transcript()?;
++    let binding = tr.state();
++    let TokenOwners { input: in_ep, output: out_ep } = owners;
++
++    // ---- Segment 0: stage IN
++    let in_t0 = shared_clock_s();
++    let ms_in0 = MetalSnap::now();
++    let start_in = position_tag(&tr);
++    let in_lay = stage_in::layout(sh, &st.tp);
++    let b0_spec = st.boundary_spec(0)?;
++    let inp = stage_in::prove(&in_lay, &st.tp, &m.tables, wit_in, &b0_spec, &b_in_plane, in_ep, &m.ntt, &mut rng_main, &mut tr, &tag)?;
++    let end_in = position_tag(&tr);
++    let seg0_bytes = st.in_geom_at(&in_lay, total_segs).encode(&inp.seg, &binding, &start_in, &end_in)?;
++    let ms_in = MetalSnap::now().delta(ms_in0);
++    let in_t1 = shared_clock_s();
++
++    // ---- Segment 1: token-d55-head (commit B_1..B_L if not already committed ahead, absorb -> S0)
++    let head_t0 = shared_clock_s();
++    let (bounds_1_to_l, bounds_ahead_win, metal_bounds) = match pre_bounds {
++        Some(done) => done,
++        None => {
++            let ms0 = MetalSnap::now();
++            let mut rng_c = ZkRng::from_os(&commit_seed_domain(st.profile())).map_err(|e| format!("D55 commit rng: {e}"))?;
++            let mut v = Vec::with_capacity(l);
++            for k in 0..l {
++                let spec = st.boundary_spec(k + 1)?;
++                let words: Vec<Fp> = boundary_planes[k].iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
++                let pb = boundary::prepare(&spec, &words, &m.ntt, &mut rng_c, &tag)?;
++                v.push((spec, pb));
++            }
++            let ms1 = MetalSnap::now().delta(ms0);
++            (v, (head_t0, shared_clock_s()), ms1)
++        }
++    };
++    drop(boundary_planes);
++    let head_start = position_tag(&tr);
++    let roots_1_to_l: Vec<Digest> = bounds_1_to_l.iter().map(|(_, pb)| pb.root()).collect();
++    absorb_token_commit(&mut tr, &st, &roots_1_to_l)?;
++    let s0_tag = position_tag(&tr);
++    let (s0_state, s0_counter) = (tr.state(), tr.counter());
++    let seg1_bytes = encode_token_head(&binding, l, &head_start, &roots_1_to_l, &s0_tag)?;
++    let head_t1 = shared_clock_s();
++
++    // ---- Segments 2 .. 2+L: L concurrent block forks (`fork_pools(fork_workers)`)
++    let forks_t0 = shared_clock_s();
++    let ms_fk0 = MetalSnap::now();
++    let checked_refs: Vec<CheckedPublic<'_>> = (0..l)
++        .map(|k| {
++            let ssh = &m.stage_shapes[k];
++            if m.blocks[k].digest() != st.block_digests[k] {
++                return Err(format!("block {k}: CS-6 digest mismatch"));
++            }
++            CheckedPublic::of_kept(&m.blocks[k], ssh)
++                .map(Ok)
++                .unwrap_or_else(|| CheckedPublic::check(m.blocks[k].block(), ssh))
++        })
++        .collect::<Result<_, _>>()?;
++    let b0_owner = inp.b_owner;
++    let in_data: Vec<&[Fp]> = (0..l).map(|k| if k == 0 { b0_owner.data() } else { bounds_1_to_l[k - 1].1.data() }).collect();
++    let out_data: Vec<&[Fp]> = (0..l).map(|k| bounds_1_to_l[k].1.data()).collect();
++    let pools = run_fork::fork_pools(fork_workers)?;
++    let (tx, rx) = mpsc::sync_channel::<(usize, SealedWitness)>(0);
++    let rx = Mutex::new(rx);
++    let fork_results: Vec<Result<ForkDone, String>> = std::thread::scope(|s| {
++        let hs: Vec<_> = (0..fork_workers)
++            .map(|w| {
++                let rx = &rx;
++                let pool = pools[w].clone();
++                let (in_data, out_data, checked_refs, st_ref) = (&in_data, &out_data, &checked_refs, &st);
++                s.spawn(move || {
++                    let prove_one = |k: usize, sw: SealedWitness| -> Result<ForkDone, String> {
++                        let t_core = Instant::now();
++                        let ssh = &m.stage_shapes[k];
++                        let lay = st_ref.block_layout(k)?;
++                        let blk = m.blocks[k].block();
++                        let mut rng_k = ZkRng::from_os(&fork_seed_domain(st_ref.profile(), k)).map_err(|e| format!("fork {k} rng: {e}"))?;
++                        let mut f = fork_transcript(sh, &binding, &s0_state, s0_counter, k, &st_ref.block_digests[k]);
++                        let start_tag = position_tag(&f);
++                        let mut ph = timing::Phases::start();
++                        let mut phases = Vec::new();
++                        let mut tick = Instant::now();
++                        let hints = CoreHints { checked: Some(&checked_refs[k]) };
++                        let core = protocol::prove_core_sealed(ssh, &lay, blk, sw, [in_data[k], out_data[k]], &m.ntt, &mut rng_k, &mut f, &mut ph, &mut phases, &mut tick, hints)?;
++                        let core_s = t_core.elapsed().as_secs_f64();
++                        let end_tag = position_tag(&f);
++                        let frame = ForkFrame {
++                            a_root: core.a_root,
++                            h_root: core.h_root,
++                            mask_root: core.mask_root,
++                            slots: core.slots,
++                            mask_open: core.mask_open,
++                            a_open: core.a_open,
++                            h_open: core.h_open,
++                        };
++                        let bytes = fw::encode_fork(&frame, &lay, &binding, l, k, &start_tag, &end_tag)?;
++                        Ok(ForkDone { k, bytes, end: (f.state(), f.counter()), claims: core.io_claims, core_s })
++                    };
++                    let mut mine = Vec::new();
++                    loop {
++                        let item = rx.lock().map_err(|_| "fork queue poisoned".to_string()).and_then(|q| q.recv().map_err(|_| String::new()));
++                        match item {
++                            Ok((k, sw)) => {
++                                let res = match &pool {
++                                    Some(p) => p.install(|| prove_one(k, sw)),
++                                    None => prove_one(k, sw),
++                                };
++                                mine.push(res.map_err(|e| format!("fork {k}: {e}")));
++                            }
++                            Err(e) if e.is_empty() => break,
++                            Err(e) => {
++                                mine.push(Err(e));
++                                break;
++                            }
++                        }
++                    }
++                    mine
++                })
++            })
++            .collect();
++        let mut feed_err: Option<String> = None;
++        for k in 0..l {
++            let sw_res: Result<SealedWitness, String> = match retained[k].take().and_then(|mut rw| rw.sealed.take()) {
++                Some(sw) => Ok(sw),
++                None => (|| -> Result<SealedWitness, String> {
++                    let x_k = block_inputs[k].take().ok_or_else(|| format!("block {k}: missing retained witness and input"))?;
++                    let ssh = &m.stage_shapes[k];
++                    let blk = m.blocks[k].block();
++                    let acc = blk.accuracy().ok_or_else(|| format!("block {k}: missing accuracy tables"))?;
++                    let lay = super::super::layout::Layout::for_shape(ssh)?;
++                    seal_pool.install(|| {
++                        let w = super::super::witness::build_accuracy(ssh, blk.attention(), blk.feed_forward(), acc, &x_k)?;
++                        protocol::check_lookup_misses_sealed(ssh, &lay, blk, w, true)
++                    })
++                })(),
++            };
++            match sw_res {
++                Ok(sw) => {
++                    if tx.send((k, sw)).is_err() {
++                        feed_err = Some("all fork workers stopped".into());
++                        break;
++                    }
++                }
++                Err(e) => {
++                    feed_err = Some(e);
++                    break;
++                }
++            }
++        }
++        drop(tx);
++        let mut all: Vec<Result<ForkDone, String>> = hs
++            .into_iter()
++            .flat_map(|h| h.join().unwrap_or_else(|_| vec![Err("fork worker panicked".into())]))
++            .collect();
++        if let Some(e) = feed_err {
++            all.push(Err(e));
++        }
++        all
++    });
++    let mut fork_outs = Vec::with_capacity(l);
++    for r in fork_results {
++        fork_outs.push(r?);
++    }
++    fork_outs.sort_by_key(|o| o.k);
++    if fork_outs.len() != l || fork_outs.iter().enumerate().any(|(i, o)| o.k != i) {
++        return Err("incomplete fork outputs".into());
++    }
++    let ms_forks = MetalSnap::now().delta(ms_fk0);
++    let forks_t1 = shared_clock_s();
++
++    // ---- Segment 2+L: token-d55-tail (join -> S1, open B_0 .. B_{L-1})
++    let join_t0 = shared_clock_s();
++    let ms_jn0 = MetalSnap::now();
++    for o in &fork_outs {
++        run_fork::absorb_join(&mut tr, o.k, &o.end.0, o.end.1, &o.claims[0], &o.claims[1]);
++    }
++    run_fork::close_join(&mut tr, l);
++    let s1_tag = position_tag(&tr);
++    let mut bounds_iter = bounds_1_to_l.into_iter();
++    let mut boundary_opens = Vec::with_capacity(l);
++    {
++        let mut claims0 = inp.pending_b;
++        claims0.extend(fork_outs[0].claims[0].iter().cloned());
++        boundary_opens.push(b0_owner.into_opening(&b0_spec, &claims0, &mut tr)?);
++    }
++    for j in 1..l {
++        let (spec, owner) = bounds_iter.next().ok_or("missing committed boundary")?;
++        let mut claims = fork_outs[j - 1].claims[1].clone();
++        claims.extend(fork_outs[j].claims[0].iter().cloned());
++        boundary_opens.push(owner.into_opening(&spec, &claims, &mut tr)?);
++    }
++    let (b_last_spec, b_last_owner) = bounds_iter.next().ok_or("missing B_out boundary")?;
++    let tail_end = position_tag(&tr);
++    let seg_tail_bytes = encode_token_tail(&st, &binding, &s1_tag, &boundary_opens, &tail_end)?;
++    drop(boundary_opens);
++    let ms_join = MetalSnap::now().delta(ms_jn0);
++    let join_t1 = shared_clock_s();
++
++    // ---- Segment 3+L: stage OUT
++    let out_t0 = shared_clock_s();
++    let ms_out0 = MetalSnap::now();
++    let start_out = position_tag(&tr);
++    let out_lay = stage_out::layout(sh, &st.tp);
++    let pending_last = fork_outs[l - 1].claims[1].clone();
++    let outp = stage_out::prove(&out_lay, &st.tp, &m.tables, wout, &b_last_spec, b_last_owner, pending_last, out_ep, (l + 1) as u64, &m.ntt, &mut rng_main, &mut tr, &tag)?;
++    let end_out = position_tag(&tr);
++    let seg_out_bytes = st.out_geom_at(&out_lay, total_segs, l + 3)?.encode(&outp.seg, &binding, &start_out, &end_out)?;
++    let ms_out = MetalSnap::now().delta(ms_out0);
++    let out_t1 = shared_clock_s();
++
++    // Release `prove_turn` so the next request can enter the GPU while we flush segments to disk!
++    turns.leave_prove();
++
++    let write_t0 = shared_clock_s();
++    let fork_core_s: Vec<f64> = fork_outs.iter().map(|o| o.core_s).collect();
++    let mut all_segments = Vec::with_capacity(total_segs);
++    all_segments.push(seg0_bytes);
++    all_segments.push(seg1_bytes);
++    for o in fork_outs {
++        all_segments.push(o.bytes);
++    }
++    all_segments.push(seg_tail_bytes);
++    all_segments.push(seg_out_bytes);
++
++    let lens = d55_segment_lens(&st)?;
++    if all_segments.len() != lens.len() || all_segments.iter().zip(lens.iter()).any(|(b, &n)| b.len() != n) {
++        return Err("written D55 token segments do not match counted lengths".into());
++    }
++    write_segments_parallel(&incomplete, &all_segments)?;
++    let hand = OwnerHandoff { input: inp.decommitment, output: outp.decommitment };
++    write_private(&owners_dir.join("input.dec"), &hand.input.to_bytes())?;
++    write_private(&owners_dir.join("output.dec"), &hand.output.to_bytes())?;
++    write_new(&unverified.join("statement.json"), render(&m.p, &m.tm, &st, &m.label, Writer::Unverified, backend_rep, declines)?.as_bytes())?;
++    write_new(&unverified.join("UNVERIFIED.txt"), UNVERIFIED_TEXT)?;
++    std::fs::rename(&incomplete, out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
++    claimed.keep();
++    let write_t1 = shared_clock_s();
++
++    let timings = ProveTimings {
++        seal_win: (seal_t0, seal_t1),
++        bounds_ahead_win: bounds_ahead_win,
++        stage_in_win: (in_t0, in_t1),
++        head_win: (head_t0, head_t1),
++        forks_win: (forks_t0, forks_t1),
++        join_win: (join_t0, join_t1),
++        stage_out_win: (out_t0, out_t1),
++        write_win: (write_t0, write_t1),
++        fork_core_s,
++        metal_stage_in: ms_in,
++        metal_bounds,
++        metal_forks: ms_forks,
++        metal_join: ms_join,
++        metal_stage_out: ms_out,
++    };
++    Ok((prompt_sha, total_segs, timings))
++}
++
++struct ProveTimings {
++    seal_win: (f64, f64),
++    bounds_ahead_win: (f64, f64),
++    stage_in_win: (f64, f64),
++    head_win: (f64, f64),
++    forks_win: (f64, f64),
++    join_win: (f64, f64),
++    stage_out_win: (f64, f64),
++    write_win: (f64, f64),
++    fork_core_s: Vec<f64>,
++    metal_stage_in: MetalSnap,
++    metal_bounds: MetalSnap,
++    metal_forks: MetalSnap,
++    metal_join: MetalSnap,
++    metal_stage_out: MetalSnap,
++}
++
++impl ProveTimings {
++    fn json(&self) -> String {
++        let dur = |(a, b): (f64, f64)| (b - a).max(0.0);
++        let core_sum: f64 = self.fork_core_s.iter().sum();
++        let mut sorted = self.fork_core_s.clone();
++        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
++        let median = if sorted.is_empty() {
++            0.0
++        } else if sorted.len() % 2 == 1 {
++            sorted[sorted.len() / 2]
++        } else {
++            0.5 * (sorted[sorted.len() / 2 - 1] + sorted[sorted.len() / 2])
++        };
++        let cores_str = self.fork_core_s.iter().map(|v| format!("{v:.6}")).collect::<Vec<_>>().join(",");
++        format!(
++            "{{\"seal_s\":{:.6},\"bounds_commit_s\":{:.6},\"stage_in_s\":{:.6},\"head_s\":{:.6},\"forks_wall_s\":{:.6},\"fork_core_sum_s\":{core_sum:.6},\"fork_core_mean_s\":{:.6},\"fork_core_median_s\":{median:.6},\"fork_core_s\":[{cores_str}],\"join_s\":{:.6},\"stage_out_s\":{:.6},\"write_s\":{:.6},\"windows\":{{\"seal\":[{:.6},{:.6}],\"bounds_commit\":[{:.6},{:.6}],\"stage_in\":[{:.6},{:.6}],\"forks\":[{:.6},{:.6}],\"join\":[{:.6},{:.6}],\"stage_out\":[{:.6},{:.6}],\"write\":[{:.6},{:.6}]}},\"metal\":{{\"stage_in\":{},\"bounds_commit\":{},\"forks\":{},\"join\":{},\"stage_out\":{}}}}}",
++            dur(self.seal_win),
++            dur(self.bounds_ahead_win),
++            dur(self.stage_in_win),
++            dur(self.head_win),
++            dur(self.forks_win),
++            core_sum / (self.fork_core_s.len().max(1) as f64),
++            dur(self.join_win),
++            dur(self.stage_out_win),
++            dur(self.write_win),
++            self.seal_win.0, self.seal_win.1,
++            self.bounds_ahead_win.0, self.bounds_ahead_win.1,
++            self.stage_in_win.0, self.stage_in_win.1,
++            self.forks_win.0, self.forks_win.1,
++            self.join_win.0, self.join_win.1,
++            self.stage_out_win.0, self.stage_out_win.1,
++            self.write_win.0, self.write_win.1,
++            self.metal_stage_in.json(),
++            self.metal_bounds.json(),
++            self.metal_forks.json(),
++            self.metal_join.json(),
++            self.metal_stage_out.json()
++        )
++    }
++}
++
++fn emit_line(out_lock: &Mutex<()>, line: &str) {
++    let _g = out_lock.lock().unwrap_or_else(|e| e.into_inner());
++    let mut stdout = std::io::stdout();
++    let _ = writeln!(stdout, "{line}");
++    let _ = stdout.flush();
++}
++
++fn parse_req_obj<'a>(line: &'a str, req_keys: &[&str]) -> Result<J, String> {
++    if line.len() > MAX_REQUEST_LINE {
++        return Err("request line exceeds MAX_REQUEST_LINE".into());
++    }
++    let j = parse_json(line.as_bytes()).map_err(|e| format!("invalid JSON: {e}"))?;
++    let kv = j.obj().map_err(|_| "request must be a JSON object".to_string())?;
++    for (k, _) in kv {
++        if !req_keys.contains(&k.as_str()) {
++            return Err(format!("unknown request field {}", js(k)));
++        }
++    }
++    for k in req_keys {
++        j.get(k)?;
++    }
++    Ok(j)
++}
++
++/// `zk60_token_io serve ...` (D86 benchmark-only Metal resident prover)
++pub fn token_serve_command(args: &[String]) -> i32 {
++    let f = match flags(
++        args,
++        &[
++            "--export",
++            "--emb",
++            "--head",
++            TOKEN_PROTOCOL_FLAG,
++            "--expect-statement",
++            "--expect-token-profile",
++            "--lanes",
++            "--fork-workers",
++            "--seal-pool",
++            "--witness-budget-gib",
++            "--label",
++        ],
++        &[],
++    ) {
++        Ok(f) => f,
++        Err(e) => {
++            eprintln!("zk60_token_io serve: {e}");
++            return 2;
++        }
++    };
++    match serve_inner(&f) {
++        Ok(()) => 0,
++        Err(e) => {
++            eprintln!("zk60_token_io serve refused: {e}");
++            let out_lock = Mutex::new(());
++            emit_line(&out_lock, &format!("{{\"event\":\"refused\",\"command\":\"serve\",\"error\":{}}}", js(&e)));
++            1
++        }
++    }
++}
++
++fn serve_inner(f: &[(String, String)]) -> Result<(), String> {
++    if !cfg!(feature = "gpu-metal") || !crate::gpu::enabled() {
++        return Err("serve requires a gpu-metal build with HL_GPU=1 active".into());
++    }
++    let lanes = uint_flag(f, "--lanes", 2, 1, 16)?;
++    let fork_workers = uint_flag(f, "--fork-workers", 6, 1, 32)?;
++    let seal_threads = uint_flag(f, "--seal-pool", 8, 1, 64)?;
++    let witness_budget_gib = uint_flag(f, "--witness-budget-gib", 32, 1, 256)?;
++    let bounds_ahead = env_bool("HL_A35_BOUNDS_AHEAD", true)?;
++    let fused_rs = env_bool("HL_METAL_FUSED_RS", false)?;
++    let sparse_fold = env_bool("HL_METAL_SPARSE_FOLD", false)?;
++    let oracle = env_bool("HL_PB_ORACLE", false)?;
++    if oracle {
++        return Err("HL_PB_ORACLE must be 0 in serve".into());
++    }
++
++    let m = ResidentTokenModel::load(f, false)?;
++    let seal_pool = rayon::ThreadPoolBuilder::new()
++        .num_threads(seal_threads)
++        .thread_name(|i| format!("hl-tok-seal-{i}"))
++        .build()
++        .map_err(|e| format!("seal pool: {e}"))?;
++    let _ = run_fork::fork_pools(fork_workers)?;
++    let budget = WitnessBudget::new(witness_budget_gib);
++    let out_lock = Mutex::new(());
++
++    let schedule_json = format!(
++        "{{\"prover_lanes\":{lanes},\"fork_workers\":{fork_workers},\"seal_pool\":{seal_threads},\"witness_budget_gib\":{witness_budget_gib},\"shared_blocks\":true,\"bounds_ahead\":{bounds_ahead},\"fused_rs\":{fused_rs},\"sparse_fold\":{sparse_fold},\"oracle\":{oracle}}}"
++    );
++    let start_line = format!(
++        "{{\"event\":\"serve-start\",\"role\":\"prover\",\"backend\":\"Metal\",\"protocol\":\"D55\",\"receipt_label\":{},\"block_profile\":{},\"run_profile\":{},\"trained_statement_identity\":{},\"token_profile_digest\":{},\"export_profile_sha256\":{},\"endpoint\":{},\"endpoint_sha256\":{},\"schedule\":{schedule_json},\"witness_source\":\"fresh from request token IDs\"}}",
++        js(TOKEN_D55_DEV_LABEL),
++        js(m.p.sh.profile),
++        js(m.p.profile),
++        js(&hex(&m.p.model.identity())),
++        js(&hex(&m.tp_digest)),
++        js(&hex(&m.p.ex.profile_sha256)),
++        m.endpoint_json(),
++        m.endpoint_sha256_json()
++    );
++    emit_line(&out_lock, &start_line);
++
++    let seal_turn = Turn::new();
++    let prove_turn = Turn::new();
++    let requests_total = AtomicUsize::new(0);
++    let accepted_total = AtomicUsize::new(0);
++    let other_total = AtomicUsize::new(0);
++
++    std::thread::scope(|s| {
++        let mut lane_txs = Vec::with_capacity(lanes);
++        for lane_idx in 0..lanes {
++            let (tx, rx) = mpsc::channel::<(usize, String)>();
++            lane_txs.push(tx);
++            let (m, seal_pool, budget, seal_turn, prove_turn, out_lock) =
++                (&m, &seal_pool, &budget, &seal_turn, &prove_turn, &out_lock);
++            let (accepted_total, other_total) = (&accepted_total, &other_total);
++            s.spawn(move || {
++                while let Ok((q, line)) = rx.recv() {
++                    let turns = RequestTurnGuard::new(seal_turn, prove_turn, q);
++                    seal_turn.enter(q);
++                    let parsed = (|| -> Result<(String, i64, String, PathBuf, String), String> {
++                        let j = parse_req_obj(&line, &["id", "request_index", "prompt_file", "owner_dir", "out"])?;
++                        let id = j.get("id")?.str()?.to_string();
++                        let req_idx = j.get("request_index")?.i64()?;
++                        let pf = j.get("prompt_file")?.str()?.to_string();
++                        let owner_dir = j.get("owner_dir")?.str()?.to_string();
++                        let out = PathBuf::from(j.get("out")?.str()?);
++                        if !out.is_absolute() || !Path::new(&pf).is_absolute() || !Path::new(&owner_dir).is_absolute() {
++                            return Err("paths in serve request must be absolute".into());
++                        }
++                        Ok((id, req_idx, pf, out, owner_dir))
++                    })();
++                    match parsed {
++                        Err(e) => {
++                            drop(turns);
++                            other_total.fetch_add(1, Ordering::Relaxed);
++                            let id_guess = parse_json(line.as_bytes()).ok().and_then(|j| j.get("id").and_then(J::str).ok().map(str::to_string)).unwrap_or_default();
++                            eprintln!("zk60_token_io serve bad-request ({id_guess}): {e}");
++                            emit_line(out_lock, &format!("{{\"event\":\"served\",\"id\":{},\"status\":\"bad-request\"}}", js(&id_guess)));
++                        }
++                        Ok((id, req_idx, pf, out, owner_dir)) => {
++                            match prove_one_request(m, seal_pool, fork_workers, bounds_ahead, budget, &turns, &pf, &out, &owner_dir) {
++                                Ok((prompt_sha, frame_count, timings)) => {
++                                    drop(turns);
++                                    accepted_total.fetch_add(1, Ordering::Relaxed);
++                                    let line_out = format!(
++                                        "{{\"event\":\"served\",\"id\":{},\"status\":\"proved\",\"request_index\":{req_idx},\"prompt_sha256\":{},\"trained_statement_identity\":{},\"trained_blocks\":{},\"fresh_witness\":true,\"frame_count\":{frame_count},\"lane\":{lane_idx},\"receipt_label\":{},\"timing\":{}}}",
++                                        js(&id),
++                                        js(&prompt_sha),
++                                        js(&hex(&m.p.model.identity())),
++                                        m.blocks.len(),
++                                        js(TOKEN_D55_DEV_LABEL),
++                                        timings.json()
++                                    );
++                                    emit_line(out_lock, &line_out);
++                                }
++                                Err(e) => {
++                                    drop(turns);
++                                    other_total.fetch_add(1, Ordering::Relaxed);
++                                    eprintln!("zk60_token_io serve request {id} refused: {e}");
++                                    emit_line(out_lock, &format!("{{\"event\":\"served\",\"id\":{},\"status\":\"refused\",\"request_index\":{req_idx}}}", js(&id)));
++                                }
++                            }
++                        }
++                    }
++                }
++            });
++        }
++
++        let stdin = std::io::stdin();
++        for raw in stdin.lock().lines() {
++            let line = match raw {
++                Ok(l) => l,
++                Err(_) => break,
++            };
++            let trimmed = line.trim();
++            if trimmed.is_empty() {
++                continue;
++            }
++            let q = requests_total.fetch_add(1, Ordering::Relaxed);
++            let _ = lane_txs[q % lanes].send((q, trimmed.to_string()));
++        }
++        drop(lane_txs);
++    });
++
++    let reqs = requests_total.load(Ordering::Relaxed);
++    let acc = accepted_total.load(Ordering::Relaxed);
++    let oth = other_total.load(Ordering::Relaxed);
++    emit_line(&out_lock, &format!("{{\"event\":\"serve-end\",\"accepted\":{acc},\"requests\":{reqs},\"other\":{oth}}}"));
++    Ok(())
++}
++
++fn check_one_request(
++    m: &ResidentTokenModel,
++    min_bits: u32,
++    fork_workers: usize,
++    prompt_file: &str,
++    artifact: &Path,
++    owner_dir: &Path,
++) -> Result<(String, usize, u32, usize, f64), String> {
++    let t0 = Instant::now();
++    clear_stale_writing_dirs(artifact)?;
++    let published = artifact.join(run_sink::STATEMENT_DIR);
++    if std::fs::symlink_metadata(&published).is_ok() {
++        return Err(format!("{}: statement already published; check-serve requires first CPU acceptance", published.display()));
++    }
++    let unverified = unverified_dir(artifact);
++    check_statement_dir(&unverified, &["statement.json", "UNVERIFIED.txt"])?;
++    let sbytes = read_regular_file_bounded(&unverified.join("statement.json"), MAX_STATEMENT_BYTES, false)?;
++    let found = found_statement(&sbytes)?;
++    if found.writer != Writer::Unverified {
++        return Err("unverified statement has wrong writer field".into());
++    }
++    if found.label != m.label {
++        return Err("statement context_label mismatch".into());
++    }
++    let st = statement_of(&m.p, &m.tables, &m.tm, &m.label, found.context, found.roots)?;
++    let pin_flags = vec![("--expect-token-profile".to_string(), hex(&m.tp_digest))];
++    token_profile_is_pinned(&pin_flags, &st)?;
++    if render(&m.p, &m.tm, &st, &m.label, Writer::Unverified, &found.backend, found.declines)?.as_bytes() != sbytes.as_slice() {
++        return Err("unverified statement.json is not byte-for-byte canonical".into());
++    }
++
++    let (segs, seen) = read_d55_segments_bounded(&st, artifact)?;
++    let frame_count = segs.len();
++    verify_token_run_d55(&st, &m.blocks, &m.tables, &segs, VerifierPolicy { min_whole_run_bits: min_bits }, fork_workers)?;
++    drop(segs);
++
++    // Publish `<artifact>/statement/{statement.json, segments.json}` and remove `.unverified-statement`
++    let stmt_pub = render(&m.p, &m.tm, &st, &m.label, Writer::FreshVerify, &found.backend, found.declines)?;
++    let segs_pub = render_segments_json(&seen);
++    publish_statement_dir(artifact, &[("statement.json", stmt_pub.as_bytes()), ("segments.json", segs_pub.as_bytes())])?;
++    check_statement_dir(&unverified, &["statement.json", "UNVERIFIED.txt"])?;
++    std::fs::remove_dir_all(&unverified).map_err(|e| format!("{}: {e}", unverified.display()))?;
++
++    // Both owner checks against the verified statement
++    let prompt = read_prompt_file(prompt_file)?;
++    let prompt_sha = prompt_sha256_u32le(&prompt)?;
++    let in_dec = Decommitment::from_bytes(&read_regular_file_bounded(&owner_dir.join("input.dec"), MAX_DECOMMITMENT_BYTES, false)?)?;
++    owner_check_input(&st, &in_dec, &prompt)?;
++    let out_dec = Decommitment::from_bytes(&read_regular_file_bounded(&owner_dir.join("output.dec"), MAX_DECOMMITMENT_BYTES, false)?)?;
++    let next_token = owner_check_output(&st, &out_dec)?;
++    let verify_s = t0.elapsed().as_secs_f64();
++    Ok((prompt_sha, frame_count, st.whole_run().floor_bits, next_token, verify_s))
++}
++
++/// `zk60_token_io check-serve ...` (D86 benchmark-only independent CPU guest verifier)
++pub fn token_check_serve_command(args: &[String]) -> i32 {
++    let f = match flags(
++        args,
++        &[
++            "--export",
++            "--emb",
++            "--head",
++            TOKEN_PROTOCOL_FLAG,
++            "--expect-statement",
++            "--expect-token-profile",
++            "--min-bits",
++            "--lanes",
++            "--fork-workers",
++            "--label",
++        ],
++        &[],
++    ) {
++        Ok(f) => f,
++        Err(e) => {
++            eprintln!("zk60_token_io check-serve: {e}");
++            return 2;
++        }
++    };
++    match check_serve_inner(&f) {
++        Ok(()) => 0,
++        Err(e) => {
++            eprintln!("zk60_token_io check-serve refused: {e}");
++            let out_lock = Mutex::new(());
++            emit_line(&out_lock, &format!("{{\"event\":\"refused\",\"command\":\"check-serve\",\"error\":{}}}", js(&e)));
++            1
++        }
++    }
++}
++
++fn check_serve_inner(f: &[(String, String)]) -> Result<(), String> {
++    if cfg!(feature = "gpu-metal") || crate::gpu::enabled() {
++        return Err("check-serve requires a CPU-only build (--no-default-features) with HL_GPU=0".into());
++    }
++    let min_bits: u32 = flag(f, "--min-bits").unwrap_or("95").parse().map_err(|_| "--min-bits: expected integer")?;
++    if min_bits < 95 {
++        return Err("--min-bits must be >= 95".into());
++    }
++    let lanes = uint_flag(f, "--lanes", 2, 1, 8)?;
++    let fork_workers = uint_flag(f, "--fork-workers", 8, 1, 32)?;
++
++    let m = ResidentTokenModel::load(f, true)?;
++    let out_lock = Mutex::new(());
++    let start_line = format!(
++        "{{\"event\":\"serve-start\",\"role\":\"guest\",\"backend\":\"CPU\",\"protocol\":\"D55\",\"receipt_label\":{},\"min_bits\":{min_bits},\"block_profile\":{},\"run_profile\":{},\"trained_statement_identity\":{},\"token_profile_digest\":{},\"export_profile_sha256\":{},\"endpoint\":{},\"endpoint_sha256\":{}}}",
++        js(TOKEN_D55_DEV_LABEL),
++        js(m.p.sh.profile),
++        js(m.p.profile),
++        js(&hex(&m.p.model.identity())),
++        js(&hex(&m.tp_digest)),
++        js(&hex(&m.p.ex.profile_sha256)),
++        m.endpoint_json(),
++        m.endpoint_sha256_json()
++    );
++    emit_line(&out_lock, &start_line);
++
++    let requests_total = AtomicUsize::new(0);
++    let accepted_total = AtomicUsize::new(0);
++    let other_total = AtomicUsize::new(0);
++    let (tx, rx) = mpsc::channel::<String>();
++    let rx = Mutex::new(rx);
++    let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(8);
++    let lane_threads = (cores / lanes).max(2);
++
++    std::thread::scope(|s| {
++        let mut hs = Vec::with_capacity(lanes);
++        for lane_idx in 0..lanes {
++            let (m, rx, out_lock, accepted_total, other_total) = (&m, &rx, &out_lock, &accepted_total, &other_total);
++            hs.push(s.spawn(move || {
++                let pool = rayon::ThreadPoolBuilder::new()
++                    .num_threads(lane_threads)
++                    .thread_name(move |i| format!("hl-tok-guest{lane_idx}-{i}"))
++                    .build()
++                    .ok();
++                loop {
++                    let line = match rx.lock().unwrap_or_else(|e| e.into_inner()).recv() {
++                        Ok(l) => l,
++                        Err(_) => break,
++                    };
++                    let parsed = (|| -> Result<(String, i64, String, PathBuf, PathBuf), String> {
++                        let j = parse_req_obj(&line, &["id", "request_index", "prompt_file", "owner_dir", "artifact"])?;
++                        let id = j.get("id")?.str()?.to_string();
++                        let req_idx = j.get("request_index")?.i64()?;
++                        let pf = j.get("prompt_file")?.str()?.to_string();
++                        let owner_dir = PathBuf::from(j.get("owner_dir")?.str()?);
++                        let art = PathBuf::from(j.get("artifact")?.str()?);
++                        if !art.is_absolute() || !Path::new(&pf).is_absolute() || !owner_dir.is_absolute() {
++                            return Err("paths in check-serve request must be absolute".into());
++                        }
++                        Ok((id, req_idx, pf, art, owner_dir))
++                    })();
++                    match parsed {
++                        Err(e) => {
++                            other_total.fetch_add(1, Ordering::Relaxed);
++                            let id_guess = parse_json(line.as_bytes()).ok().and_then(|j| j.get("id").and_then(J::str).ok().map(str::to_string)).unwrap_or_default();
++                            eprintln!("zk60_token_io check-serve bad-request ({id_guess}): {e}");
++                            emit_line(out_lock, &format!("{{\"event\":\"served\",\"id\":{},\"status\":\"bad-request\"}}", js(&id_guess)));
++                        }
++                        Ok((id, req_idx, pf, art, owner_dir)) => {
++                            let run_check = || check_one_request(m, min_bits, fork_workers, &pf, &art, &owner_dir);
++                            let res = match &pool {
++                                Some(p) => p.install(run_check),
++                                None => run_check(),
++                            };
++                            match res {
++                                Ok((prompt_sha, frames_verified, floor_bits, next_token, verify_s)) => {
++                                    accepted_total.fetch_add(1, Ordering::Relaxed);
++                                    let line_out = format!(
++                                        "{{\"event\":\"served\",\"id\":{},\"status\":\"checked\",\"request_index\":{req_idx},\"prompt_sha256\":{},\"trained_statement_identity\":{},\"published_by_this_guest\":true,\"input_owner_checked\":true,\"output_owner_checked\":true,\"frames_verified\":{frames_verified},\"whole_run_floor_bits\":{floor_bits},\"next_token\":{next_token},\"receipt_label\":{},\"verify_seconds\":{verify_s:.6}}}",
++                                        js(&id),
++                                        js(&prompt_sha),
++                                        js(&hex(&m.p.model.identity())),
++                                        js(TOKEN_D55_DEV_LABEL)
++                                    );
++                                    emit_line(out_lock, &line_out);
++                                }
++                                Err(e) => {
++                                    other_total.fetch_add(1, Ordering::Relaxed);
++                                    eprintln!("zk60_token_io check-serve request {id} refused: {e}");
++                                    emit_line(out_lock, &format!("{{\"event\":\"served\",\"id\":{},\"status\":\"refused\",\"request_index\":{req_idx},\"error\":{}}}", js(&id), js(&e)));
++                                }
++                            }
++                        }
++                    }
++                }
++            }));
++        }
++
++        let stdin = std::io::stdin();
++        for raw in stdin.lock().lines() {
++            let line = match raw {
++                Ok(l) => l,
++                Err(_) => break,
++            };
++            let trimmed = line.trim();
++            if trimmed.is_empty() {
++                continue;
++            }
++            requests_total.fetch_add(1, Ordering::Relaxed);
++            let _ = tx.send(trimmed.to_string());
++        }
++        drop(tx);
++        for h in hs {
++            let _ = h.join();
++        }
++    });
++
++    let reqs = requests_total.load(Ordering::Relaxed);
++    let acc = accepted_total.load(Ordering::Relaxed);
++    let oth = other_total.load(Ordering::Relaxed);
++    emit_line(&out_lock, &format!("{{\"event\":\"serve-end\",\"accepted\":{acc},\"requests\":{reqs},\"other\":{oth}}}"));
++    Ok(())
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs
+index 496f4077b..19c2733f5 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs
+@@ -181,6 +181,48 @@ pub(crate) fn token_run_profile_of(sh: &Shape) -> Result<&'static str, String> {
+     }
+ }
+ 
++/// D86 benchmark-only opt-in W16R2 D55 token-protocol selector (unmerged overlay)
++pub(crate) const TOKEN_PROTOCOL_FLAG: &str = "--token-protocol";
++pub(crate) const TOKEN_PROTOCOL_W16R2_D55_DEV: &str = "w16r2-d55-dev";
++
++pub(crate) fn wants_w16r2_d55_dev(f: &[(String, String)]) -> Result<bool, String> {
++    match super::super::trained_block::flag(f, TOKEN_PROTOCOL_FLAG) {
++        None => Ok(false),
++        Some(TOKEN_PROTOCOL_W16R2_D55_DEV) => Ok(true),
++        Some(other) => Err(format!("{TOKEN_PROTOCOL_FLAG}: unsupported value {other:?} (only {TOKEN_PROTOCOL_W16R2_D55_DEV:?} is supported)")),
++    }
++}
++
++pub(crate) fn w16r2_8b_dev_seed_of(seed: &Shape) -> Result<Shape, String> {
++    use super::super::shape::{is_w16r2_profile, R13_8B_T128_H24, W16R2_8B_T128_H24};
++    if seed.profile != R13_8B_T128_H24 {
++        return Err(format!("{TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}: the export's block profile {} is not {R13_8B_T128_H24}", seed.profile));
++    }
++    let sh = Shape::accuracy_trained(W16R2_8B_T128_H24, &seed.norm_calibration(), seed.f_e, seed.accuracy_gate_shift)
++        .map_err(|e| format!("{TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}: W16R2 twin of {}: {e}", seed.profile))?;
++    sh.check_trained_class()?;
++    let geo = |s: &Shape| ((s.tokens, s.width, s.hidden, s.q_heads, s.head_dim, s.kv_heads, s.log_cols), (s.f_e, s.accuracy_gate_shift, s.t_pad, s.d_pad, s.f_pad, s.trained_calibration));
++    if geo(&sh) != geo(seed) || sh.norm_calibration() != seed.norm_calibration() || sh.accuracy_stack() != seed.accuracy_stack() || sh.accuracy_registry() != seed.accuracy_registry() || sh.q_pad() != seed.q_pad() {
++        return Err(format!("{TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}: W16R2 twin {} differs from seed {} outside profile and PCS geometry", sh.profile, seed.profile));
++    }
++    if !is_w16r2_profile(sh.profile) {
++        return Err(format!("{TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}: {} is not a W16R2 profile", sh.profile));
++    }
++    Ok(sh)
++}
++
++pub(crate) fn w16r2_8b_dev_run_profile_of(sh: &Shape) -> Result<&'static str, String> {
++    if sh.profile == super::super::shape::W16R2_8B_T128_H24 {
++        Ok(super::super::run::RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV)
++    } else {
++        Err(format!("{TOKEN_PROTOCOL_FLAG} {TOKEN_PROTOCOL_W16R2_D55_DEV}: unexpected block profile {}", sh.profile))
++    }
++}
++
++pub(crate) fn load_keeping_w16r2_d55_dev(export: &Path, keep: bool) -> Result<(ExportPublic, Vec<BlockPublic>), String> {
++    ExportPublic::load_keeping_at(export, w16r2_8b_dev_seed_of, w16r2_8b_dev_run_profile_of, keep)
++}
++
+ /// **THE EXPORT'S PUBLIC SIDE OF A TOKEN RUN** (the digest pass): every layer
+ /// loaded (every array SHA-256-checked by the native loader), its record and
+ /// block digest kept, the block DROPPED; the trained-model statement under
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs
+index 890f763cb..1a2827fde 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs
+@@ -44,13 +44,13 @@ pub(crate) const STAGE_OUT_MAGIC: &[u8; 8] = b"HLPTKOT1";
+ pub(crate) struct TokenRunStatement {
+     rs: RunShape,
+     context: Digest,
+-    block_digests: Vec<Digest>,
++    pub(super) block_digests: Vec<Digest>,
+     model_identity: Digest,
+     pub(crate) tp: TokenProfile,
+     pub(crate) in_spec: EndpointSpecG,
+     pub(crate) out_spec: EndpointSpecG,
+-    in_root: Digest,
+-    out_root: Digest,
++    pub(super) in_root: Digest,
++    pub(super) out_root: Digest,
+     /// the one boundary scale (M-4), the trained calibration's
+     scale: i32,
+     /// the derived whole-run figure (D27; review TR-1), bound through the
+@@ -65,6 +65,8 @@ pub(crate) struct TokenRunStatement {
+     /// [`TokenRunStatement::stage_shape`]`(k)`. The token stages' own final
+     /// norm and head constants are the token profile's, never these.
+     stage_cal: Vec<NormCalibration>,
++    /// R13/W16R2 per-layer bound common gate denominator (`None` at legacy shapes)
++    stage_gate: Vec<Option<u32>>,
+ }
+ 
+ /// **THE DERIVED WHOLE-RUN FIGURE (D27; review TR-1).** A union bound over
+@@ -312,7 +314,7 @@ impl TokenRunStatement {
+         tier: Tier,
+         roots: (Digest, Digest),
+     ) -> Result<TokenRunStatement, String> {
+-        if !super::super::run::TOKEN_IO_RUN_PROFILES.contains(&rs.profile()) {
++        if !super::super::run::is_token_io_run_profile(rs.profile()) {
+             return Err(format!("token I/O run: {} is not a token-I/O run profile", rs.profile()));
+         }
+         if context == [0; 32] {
+@@ -338,19 +340,26 @@ impl TokenRunStatement {
+         // unmoved, the constructor's rebuild, the trained class)
+         let base = sh.norm_calibration();
+         let mut stage_cal = vec![base; l];
++        let mut stage_gate: Vec<Option<u32>> = vec![None; l];
+         for (k, r) in model.layers.iter().enumerate() {
+             // review TR3-3: the record read for stage k IS block k's (made
+             // local here; `check_against` above already aligns them)
+             if block_digests.get(k) != Some(&r.block_digest) {
+                 return Err(format!("token I/O run: layer record {k} (layer {}) is not block {k}'s digest (review TR3-3)", r.index));
+             }
++            r.check_accuracy_gate(sh).map_err(|e| format!("token I/O run: layer {}: {e}", r.index))?;
++            stage_gate[k] = r.accuracy_gate_shift;
+             if has_own(&r.own) {
+                 let cal = apply_own(&base, &r.own).map_err(|e| format!("token I/O run: layer {}: {e}", r.index))?;
+                 sh.with_layer_calibration(&cal).map_err(|e| format!("token I/O run: layer {}'s own calibration: {e}", r.index))?;
+                 stage_cal[k] = cal;
+             }
+         }
+-        Ok(TokenRunStatement { rs, context, block_digests, model_identity: model.identity(), tp, in_spec, out_spec, in_root: roots.0, out_root: roots.1, scale: scales.0, whole_run, stage_cal })
++        let st = TokenRunStatement { rs, context, block_digests, model_identity: model.identity(), tp, in_spec, out_spec, in_root: roots.0, out_root: roots.1, scale: scales.0, whole_run, stage_cal, stage_gate };
++        for k in 0..l {
++            st.stage_shape(k)?;
++        }
++        Ok(st)
+     }
+ 
+     pub(crate) fn sh(&self) -> &Shape {
+@@ -370,10 +379,15 @@ impl TokenRunStatement {
+     /// trained door
+     pub(crate) fn stage_shape(&self, k: usize) -> Result<Shape, String> {
+         let cal = *self.stage_cal.get(k).ok_or_else(|| format!("token I/O run: no block stage {k}"))?;
+-        if cal == self.sh().norm_calibration() {
+-            Ok(self.sh().clone())
++        let sh = if cal == self.sh().norm_calibration() { self.sh().clone() } else { self.sh().with_layer_calibration(&cal)? };
++        if sh.accuracy_stack() == super::super::accuracy_precision::Stack::Legacy {
++            if self.stage_gate.get(k).copied().flatten().is_some() {
++                return Err(format!("token I/O run: block stage {k} is legacy but carries an R13 gate denominator"));
++            }
++            Ok(sh)
+         } else {
+-            self.sh().with_layer_calibration(&cal)
++            let g = self.stage_gate.get(k).copied().flatten().ok_or_else(|| format!("token I/O run: block stage {k} carries no R13 gate denominator"))?;
++            sh.with_accuracy_gate_shift(g)
+         }
+     }
+     pub(crate) fn l(&self) -> usize {
+@@ -437,8 +451,13 @@ impl TokenRunStatement {
+         let legacy = legacy_profile_text(self.profile());
+         let block_line = if legacy { protocol::parameter_line(sh) } else { protocol::parameter_line(sh).replace("/two-private-endpoints/", "/two-internal-boundaries/") };
+         let figure = if legacy { "column-plus-logup-derived" } else { "column-plus-logup-derived-plus-pcs-field-and-sumcheck-bound" };
++        let mode_tail = if self.profile() == super::super::run::RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV {
++            "d55-commit-fork-join-dev"
++        } else {
++            "one-run-one-transcript"
++        };
+         Ok(format!(
+-            "{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2/token-endpoints-log_n{}-rate{}-pad{}-in-words{}-in-rows{}-out-words{}-out-rows{}-sites1/stages-log_n{}-rate{}-pad{}/{}/{}/one-run-one-transcript",
++            "{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2/token-endpoints-log_n{}-rate{}-pad{}-in-words{}-in-rows{}-out-words{}-out-rows{}-sites1/stages-log_n{}-rate{}-pad{}/{}/{}/{mode_tail}",
+             block_line,
+             self.l(),
+             sh.endpoint_log_n,
+@@ -464,13 +483,20 @@ impl TokenRunStatement {
+     /// (D26 C-a / C-b: the verifier reads the opening places from here)
+     pub(crate) fn stage_lines(&self) -> Result<Vec<String>, String> {
+         let l = self.l();
+-        let mut out = Vec::with_capacity(l + 2);
++        let d55_dev = self.profile() == super::super::run::RUN_PROFILE_TOKEN_IO_W16R2_8B_T128_D55_DEV;
++        let mut out = Vec::with_capacity(if d55_dev { l + 4 } else { l + 2 });
+         let b0 = self.boundary_spec(0)?;
+         out.push(format!(
+             "stage 00 (IN): commits boundary 1 = B_in; IN-01 claims B_in at pair row {}; IN-00 claims the input token endpoint at pair row {}; opens M A H then the input token endpoint",
+             b0.mask_row(0)?,
+             self.in_spec.data_rows()
+         ));
++        if d55_dev {
++            out.push(format!(
++                "d55-head (segment 01): commits boundaries 2..{} (B_1..B_out) in boundary order, absorbs pb-fork-commit-root and B, then pb-fork-s0 = {l}",
++                l + 1
++            ));
++        }
+         for k in 0..l {
+             let (p, q) = (self.boundary_spec(k)?, self.boundary_spec(k + 1)?);
+             // NATIVE R8 ported (R6 for sh_s): a block stage whose layer has its
+@@ -486,17 +512,43 @@ impl TokenRunStatement {
+                     own.push_str(&format!("; {label} {v} (the layer's own; the run's is {b})"));
+                 }
+             }
++            if let Some(g) = self.stage_gate[k] {
++                own.push_str(&format!("; R13 gate denominator {g} (the layer record's accuracy-gate-layer)"));
++            }
++            if d55_dev {
++                out.push(format!(
++                    "fork {:02} (segment {:02}, block {k}): S0 then pb-run-fork {k} and pb-run-fork-block; slot 21 claims boundary {} at pair row {}; slot 22 claims boundary {}{} at pair row {}; opens M A H; data rows {}{own}",
++                    k,
++                    k + 2,
++                    k + 1,
++                    p.mask_row(1)?,
++                    k + 2,
++                    if k + 1 == l { " = B_out" } else { "" },
++                    q.mask_row(0)?,
++                    p.data_rows()
++                ));
++            } else {
++                out.push(format!(
++                    "stage {:02} (block {k}): commits boundary {}{}; slot 21 claims boundary {} at pair row {}; slot 22 claims boundary {} at pair row {}; opens M A H then boundary {}; data rows {}{own}",
++                    k + 1,
++                    k + 2,
++                    if k + 1 == l { " = B_out" } else { "" },
++                    k + 1,
++                    p.mask_row(1)?,
++                    k + 2,
++                    q.mask_row(0)?,
++                    k + 1,
++                    p.data_rows()
++                ));
++            }
++        }
++        if d55_dev {
+             out.push(format!(
+-                "stage {:02} (block {k}): commits boundary {}{}; slot 21 claims boundary {} at pair row {}; slot 22 claims boundary {} at pair row {}; opens M A H then boundary {}; data rows {}{own}",
+-                k + 1,
+-                k + 2,
+-                if k + 1 == l { " = B_out" } else { "" },
+-                k + 1,
+-                p.mask_row(1)?,
+-                k + 2,
+-                q.mask_row(0)?,
+-                k + 1,
+-                p.data_rows()
++                "d55-tail (segment {:02}): joins forks 0..{} in block order, then pb-fork-s1 = {l}; opens boundaries 1..{} (B_in..B_{}) once each",
++                l + 2,
++                l - 1,
++                l,
++                l - 1
+             ));
+         }
+         let bl = self.boundary_spec(l)?;
+@@ -649,7 +701,7 @@ impl TokenRunStatement {
+ 
+     /// the NTT domain one run needs: the block's, the boundaries', the
+     /// stages', the token endpoints' and the mask commitment's
+-    fn ntt_log(&self) -> u32 {
++    pub(super) fn ntt_log(&self) -> u32 {
+         let sh = self.sh();
+         let t = self.tp.tier;
+         [
+@@ -664,12 +716,16 @@ impl TokenRunStatement {
+         .unwrap_or(crate::zk::MASK_LOG_DOM)
+     }
+ 
+-    fn in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++    pub(super) fn in_geom_at<'a>(&self, lay: &'a StageLayout, total: usize) -> StageSegGeom<'a> {
+         let ed = Dim::of(&self.in_spec.params());
+-        StageSegGeom { magic: STAGE_IN_MAGIC, lay, has_b_root: true, a_groups: stage_in::A_GROUPS, h_groups: stage_in::H_GROUPS, closes: vec![(ed, 1, self.in_spec.commitment_rows())], total: self.l() + 2, index: 0 }
++        StageSegGeom { magic: STAGE_IN_MAGIC, lay, has_b_root: true, a_groups: stage_in::A_GROUPS, h_groups: stage_in::H_GROUPS, closes: vec![(ed, 1, self.in_spec.commitment_rows())], total, index: 0 }
+     }
+ 
+-    fn out_geom<'a>(&self, lay: &'a StageLayout) -> Result<StageSegGeom<'a>, String> {
++    fn in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++        self.in_geom_at(lay, self.l() + 2)
++    }
++
++    pub(super) fn out_geom_at<'a>(&self, lay: &'a StageLayout, total: usize, index: usize) -> Result<StageSegGeom<'a>, String> {
+         let b = self.boundary_spec(self.l())?;
+         let (bd, ed) = (Dim::of(&b.params()), Dim::of(&self.out_spec.params()));
+         Ok(StageSegGeom {
+@@ -679,16 +735,20 @@ impl TokenRunStatement {
+             a_groups: stage_out::A_GROUPS,
+             h_groups: stage_out::H_GROUPS,
+             closes: vec![(bd, 2, b.commitment_rows()), (ed, 1, self.out_spec.commitment_rows())],
+-            total: self.l() + 2,
+-            index: self.l() + 1,
++            total,
++            index,
+         })
+     }
+ 
++    fn out_geom<'a>(&self, lay: &'a StageLayout) -> Result<StageSegGeom<'a>, String> {
++        self.out_geom_at(lay, self.l() + 2, self.l() + 1)
++    }
++
+     fn block_geom(&self, k: usize) -> Result<SegGeom, String> {
+         Ok(SegGeom { l: self.l() + 2, k: k + 1, boundary_rows: self.boundary_spec(0)?.commitment_rows(), sites: 2 })
+     }
+ 
+-    fn block_layout(&self, k: usize) -> Result<Layout, String> {
++    pub(super) fn block_layout(&self, k: usize) -> Result<Layout, String> {
+         Ok(Layout::for_shape(&self.stage_shape(k)?)?.with_io_mask_rows([self.boundary_spec(k)?.mask_row(1)?, self.boundary_spec(k + 1)?.mask_row(0)?]))
+     }
+ 
+@@ -705,7 +765,7 @@ impl TokenRunStatement {
+ }
+ 
+ /// a transcript position tag (`run::position_tag`): squeezed from a clone
+-fn position_tag(tr: &Transcript) -> [u8; 32] {
++pub(super) fn position_tag(tr: &Transcript) -> [u8; 32] {
+     let mut c = Transcript::clone_state(tr);
+     let v = c.challenge_fp2_vec(2);
+     let mut out = [0u8; 32];
+@@ -822,7 +882,7 @@ impl TokenBlocks for KeptResidentBlocks<'_> {
+ 
+ /// RULINGS CS-1 / CS-4 / CS-6 for the block of stage `k`, before the stage
+ /// absorbs anything (the cheating prover of the tamper controls skips CS-6)
+-fn stage_block_is_the_statements(st: &TokenRunStatement, k: usize, blk: &BlockPublic, cs6: bool) -> Result<(), String> {
++pub(super) fn stage_block_is_the_statements(st: &TokenRunStatement, k: usize, blk: &BlockPublic, cs6: bool) -> Result<(), String> {
+     blk.check_for_shape(&st.stage_shape(k)?).map_err(|e| format!("token I/O run: block {k}: {e}"))?;
+     if cs6 && blk.digest() != st.block_digests[k] {
+         return Err(format!("token I/O run: ruling CS-6 — block {k} is not the block the statement names"));
+@@ -1266,7 +1326,7 @@ pub(crate) struct PipelineSource<'a>(pub &'a mut HonestPipeline);
+ /// check reads) are the plane the stage witnesses imply: the prompt and zero
+ /// pads (input), the decided id and zero pads (output). Checked in the
+ /// sealing pass; names the endpoint only, never a word.
+-fn endpoint_is_the_witnesss(ep: &CommittedZk, spec: &EndpointSpecG, plane: &[Fp], which: &str) -> Result<(), String> {
++pub(super) fn endpoint_is_the_witnesss(ep: &CommittedZk, spec: &EndpointSpecG, plane: &[Fp], which: &str) -> Result<(), String> {
+     if plane.len() != spec.len() || ep.data.len() < spec.len() || ep.data[..spec.len()] != *plane {
+         return Err(format!("token I/O: the {which} token endpoint's sealed plane is not the stage witnesses' (refused in the sealing pass, before any header: F-T1)"));
+     }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
+index 4ed71f673..1054d6aee 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
+@@ -33,6 +33,7 @@
+ //! new (D17); no existing profile, relation, slot or byte moves.
+ 
+ pub(crate) mod cli;
++pub(crate) mod d55_serve;
+ pub(crate) mod load;
+ pub(crate) mod run;
+ pub(crate) mod stage_in;
+@@ -1547,13 +1548,13 @@ impl StageSegGeom<'_> {
+     }
+ }
+ 
+-struct Reader<'a> {
+-    bytes: &'a [u8],
+-    pos: usize,
++pub(super) struct Reader<'a> {
++    pub(super) bytes: &'a [u8],
++    pub(super) pos: usize,
+ }
+ 
+ impl Reader<'_> {
+-    fn take<const K: usize>(&mut self) -> Result<[u8; K], String> {
++    pub(super) fn take<const K: usize>(&mut self) -> Result<[u8; K], String> {
+         let end = self.pos.checked_add(K).filter(|e| *e <= self.bytes.len()).ok_or("token I/O wire: truncated segment")?;
+         let out: [u8; K] = self.bytes[self.pos..end].try_into().map_err(|_| "token I/O wire: truncated segment")?;
+         self.pos = end;
+@@ -1582,7 +1583,7 @@ impl Reader<'_> {
+         let path = (0..path).map(|_| self.take::<32>()).collect::<Result<Vec<Digest>, String>>()?;
+         Ok((j as usize, col, salt, path))
+     }
+-    fn hiding(&mut self, d: Dim, groups: usize, rows: usize) -> Result<OpeningZk, String> {
++    pub(super) fn hiding(&mut self, d: Dim, groups: usize, rows: usize) -> Result<OpeningZk, String> {
+         let group_vecs = (0..groups).map(|_| self.fp2_vec(d.vec)).collect::<Result<Vec<_>, String>>()?;
+         let prox_vec = self.fp2_vec(d.vec)?;
+         let columns = (0..d.checks).map(|_| self.column(rows, d.enc_cols, d.path)).collect::<Result<Vec<_>, String>>()?;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+index 7e798dd17..f59c8eef3 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+@@ -153,6 +153,7 @@ pub use trained_block::{trained_prove_command, trained_stack_prove_command, trai
+ // TOKEN I/O LANE (2026-10-19): the token-I/O run's CLI bridge
+ // (`examples/zk60_token_io.rs`): a CALLER of the token run, like the above
+ pub use token_io::cli::{token_input_owner_command, token_owner_command, token_profile_command, token_prove_command, token_verify_command};
++pub use token_io::d55_serve::{token_check_serve_command, token_serve_command};
+ // TOKEN I/O ROUND 12 (R-C1): the classifier CLI bridge (`examples/zk60_classify.rs`)
+ pub use token_io::classify_cli::{classify_input_owner_command, classify_label_command, classify_prove_batch_command, classify_prove_command, classify_verify_command};
+ // [A24] the resident classifier servers (`zk60_classify serve`, `check-serve`)

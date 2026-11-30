@@ -1,0 +1,292 @@
+{
+  "schema": "zk60-d86-8b-stage2-qualification/1",
+  "timestamp_utc": "2026-11-30T19:43:11Z",
+  "scope": "benchmark-only, verifier not reviewed; 1-request trained 8B W16R2 D55 qualification + 6 tamper controls",
+  "patch": {
+    "file": "d86_8b_w16r2_d55_serve.patch",
+    "sha256": "11e98c500df0a1659a6fd775f32f91447dd5012113ef70b7b91095ffa79e9dc7",
+    "manifest_file": "D86_8B_STAGE2_MANIFEST.json",
+    "manifest_sha256": "057ccf19f9911f426d92c594d063297ba9c59af14e616aa4449b9e4b53f328e3"
+  },
+  "condition_c1_isolation_and_defaults": {
+    "overlay_merged": false,
+    "receipt_label": "benchmark-only, verifier not reviewed",
+    "published_statement_scope": "benchmark-only, verifier not reviewed: UNREGISTERED W16R2 D55 token-I/O benchmark overlay (blocks at W16R2_8B_T128_H24, 36-segment commit-fork-join between stage IN and stage OUT); NOT registered, NOT reviewed for soundness, NOT a privacy acceptance",
+    "seeded_coin_audit": {
+      "overlay_files_checked": 9,
+      "d55_serve_seeded_tokens": 0,
+      "prover_seeded_symbols": 0,
+      "guest_seeded_symbols": 0
+    },
+    "default_paths_without_switch": {
+      "profile_without_switch_refused": true,
+      "check_serve_without_switch_refused": true
+    }
+  },
+  "condition_c2_fidelity_and_stage_split": {
+    "prover_schedule": {
+      "prover_lanes": 2,
+      "fork_workers": 6,
+      "seal_pool": 8,
+      "witness_budget_gib": 32,
+      "shared_blocks": true,
+      "bounds_ahead": true,
+      "fused_rs": true,
+      "sparse_fold": true,
+      "oracle": false
+    },
+    "stage_wall_seconds": {
+      "seal_32_blocks_s": 2.567233,
+      "bounds_commit_32_s": 0.184666,
+      "stage_in_s": 0.144434,
+      "d55_head_s": 4.1e-05,
+      "block_forks_32_wall_s": 3.298092,
+      "block_fork_core_mean_s": 0.576127,
+      "block_fork_core_median_s": 0.537689,
+      "block_fork_core_sum_s": 18.436051,
+      "d55_join_32_boundaries_s": 0.061655,
+      "stage_out_s": 0.600015,
+      "disk_write_36_segments_s": 0.257278,
+      "total_request_wall_s": 7.114383
+    },
+    "metal_hardware_counters": {
+      "stage_in": {
+        "commits": 3,
+        "commit_s": 0.004625,
+        "bytes_encoded": 25296896,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.004625,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 3,
+        "sparse_fold_calls": 3
+      },
+      "bounds_commit": {
+        "commits": 32,
+        "commit_s": 0.05303,
+        "bytes_encoded": 318767104,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.05303,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 32,
+        "sparse_fold_calls": 0
+      },
+      "forks": {
+        "commits": 64,
+        "commit_s": 3.266777,
+        "bytes_encoded": 42807066624,
+        "sc_compile_s": 0.047135,
+        "sc_round_s": 7.244573,
+        "gpu_dispatch_s": 10.511351,
+        "sc_batches": 389,
+        "sc_batch_rounds": 4479,
+        "fused_rs_calls": 64,
+        "sparse_fold_calls": 64
+      },
+      "join": {
+        "commits": 0,
+        "commit_s": 0.0,
+        "bytes_encoded": 0,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.0,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 32
+      },
+      "stage_out": {
+        "commits": 2,
+        "commit_s": 0.005589,
+        "bytes_encoded": 88604672,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.005589,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 2,
+        "sparse_fold_calls": 4
+      }
+    },
+    "sampled_device_gpu_busy": {
+      "stage_in": {
+        "seconds": 0.144434,
+        "covered_seconds": 0.144434,
+        "host_cpu_busy_fraction": 0.43488,
+        "device_gpu_busy_fraction": 0.006216,
+        "sampled_gpu_busy_s": 0.000898,
+        "peak_sampled_gpu_mib": 10311.22,
+        "sample_intervals": 2
+      },
+      "bounds_commit": {
+        "seconds": 0.184666,
+        "covered_seconds": 0.184666,
+        "host_cpu_busy_fraction": 0.393656,
+        "device_gpu_busy_fraction": 0.025034,
+        "sampled_gpu_busy_s": 0.004623,
+        "peak_sampled_gpu_mib": 1102.03,
+        "sample_intervals": 2
+      },
+      "block_forks_32": {
+        "seconds": 3.298092,
+        "covered_seconds": 3.298092,
+        "host_cpu_busy_fraction": 0.326441,
+        "device_gpu_busy_fraction": 0.820754,
+        "sampled_gpu_busy_s": 2.706921,
+        "peak_sampled_gpu_mib": 22519.61,
+        "sample_intervals": 12
+      },
+      "d55_join": {
+        "seconds": 0.061655,
+        "covered_seconds": 0.061655,
+        "host_cpu_busy_fraction": 0.069003,
+        "device_gpu_busy_fraction": 0.43,
+        "sampled_gpu_busy_s": 0.026512,
+        "peak_sampled_gpu_mib": 21250.64,
+        "sample_intervals": 1
+      },
+      "stage_out": {
+        "seconds": 0.600015,
+        "covered_seconds": 0.600015,
+        "host_cpu_busy_fraction": 0.43505,
+        "device_gpu_busy_fraction": 0.076089,
+        "sampled_gpu_busy_s": 0.045655,
+        "peak_sampled_gpu_mib": 21250.64,
+        "sample_intervals": 3
+      },
+      "total_request": {
+        "seconds": 7.114383,
+        "covered_seconds": 7.114383,
+        "host_cpu_busy_fraction": 0.317921,
+        "device_gpu_busy_fraction": 0.45843,
+        "sampled_gpu_busy_s": 3.261447,
+        "peak_sampled_gpu_mib": 22519.61,
+        "sample_intervals": 26
+      }
+    },
+    "per_block_comparison_vs_stage1_shape_stream": {
+      "stage2_trained_single_request_forks_wall_per_block_s": 0.103065,
+      "stage2_trained_single_request_sampled_gpu_busy_per_block_s": 0.084591,
+      "stage2_trained_single_request_metal_dispatch_per_block_s": 0.32848,
+      "stage2_trained_fork_workers_core_mean_s": 0.576127,
+      "stage2_trained_fused_rs_calls_in_forks": 64,
+      "stage2_trained_sparse_fold_calls_in_forks": 64,
+      "stage1_shape_2lane_steady_gap_per_block_s": 0.102781,
+      "stage1_shape_2lane_steady_gpu_busy_per_block_s": 0.094598,
+      "stage1_shape_2lane_mean_request_latency_s": 13.835,
+      "stage1_shape_first_request_mean_latency_s": 5.804,
+      "trained_extra_app_stages_wall_s": 0.744449,
+      "trained_extra_app_stages_sampled_gpu_busy_s": 0.046553
+    }
+  },
+  "condition_c3_verifier_audit_and_tamper_controls": {
+    "primitive_checks_called_by_verify_token_run_d55": [
+      "variant_is_built(&st.tp) & st.tp.tier.check() & D27 whole_run.floor_bits >= min_whole_run_bits",
+      "protocol::fits_the_ntt_tables(sh) & TokenTables::{emb_digest, head_digest} == st.tp.{emb_digest, head_digest}",
+      "stage_block_is_the_statements(st, k, blk, true) -> BlockPublic::check_for_shape(&st.stage_shape(k)) + blk.digest() == st.block_digests[k] (CS-1/CS-4/CS-6 on all 32 blocks)",
+      "StageSegGeom::decode (segment-000, HLPTKIN1) + stage_in::verify (unchanged: T-4 Merkle path depths, indexed compressed-row embedding LogUp, BOS at pos 0, M/A/H + input token endpoint PCS openings) + position_tag == end_in",
+      "decode_token_head (segment-001, HLPTKHD1: exact length, magic, binding, L, post-IN start_tag) + absorb_token_commit(B_1..B_32) + position_tag == s0_tag",
+      "wire::fork::decode_fork (segments 002..033, HLPFORK1: exact length, magic, binding, L, k, fork start_tag, slot/opening shapes) + hash_domain::paths_are_the_tree_depth(A, H) + hash_domain::mask_paths_are_the_tree_depth(M) + protocol::verify_core (unchanged 23-slot W16R2 LowH24 block verifier at st.stage_shape(k)) + position_tag == fork_end_tag",
+      "run_fork::absorb_join(0..31) + run_fork::close_join + decode_token_tail (segment-034, HLPTKTL1: exact length, magic, binding, L, S1 tag, 32 boundary OpeningZk shapes)",
+      "For each boundary j in 0..32 (B_in, B_1..B_31): hash_domain::paths_are_the_tree_depth + boundary::check_opening(&spec_j, &[outgoing_claims, incoming_claims], &tr) + pcs::verify_zk_tagged + position_tag == tail_end",
+      "StageSegGeom::decode (segment-035, HLPTKOT1) + stage_out::verify (unchanged: T-4 Merkle path depths, final RMSNorm, int8 head + m_j multipliers, keyed greedy argmax, M/A/H + B_out + output token endpoint PCS openings) + position_tag == end_out",
+      "check-serve door & owners: found_statement + check_prover_reported + statement_of + token_profile_is_pinned + canonical byte-for-byte render check + publish_statement_dir + Decommitment::from_bytes + owner_check_input + owner_check_output"
+    ],
+    "tamper_guard": {
+      "run_id": "6306805a9a25",
+      "exit": 0,
+      "wall_s": 16.611222982406616,
+      "peak_rss_gib": 12.14
+    },
+    "tamper_controls_count": 6,
+    "all_tamper_controls_refused": true,
+    "tamper_controls": [
+      {
+        "control": "stage_in_segment_000",
+        "segment": "segment-000.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage IN H (the LogUp sum claim is part of this opening): pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_head_segment_001",
+        "segment": "segment-001.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: head S0 tag is not the verifier's own S0"
+      },
+      {
+        "control": "block_fork_segment_017",
+        "segment": "segment-017.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: fork 15: block 15: A: pcs zk: Merkle path for column 8436 fails"
+      },
+      {
+        "control": "boundary_opening_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 boundary 0: pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_tail_s1_tag_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 wire: tail S1 tag is not the verifier's own joined S1 position"
+      },
+      {
+        "control": "stage_out_segment_035",
+        "segment": "segment-035.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage OUT A: pcs zk: Merkle path for column 12551 fails"
+      }
+    ]
+  },
+  "condition_c4_trained_1req_qualification": {
+    "pins_for_verified": true,
+    "trained_statement_identity": "07dd1194c3dcaf8927329af28e7311562f5f472f31d7fb1ed77d3a6f63a916b1",
+    "token_profile_digest": "5c4668be7c55189d0d877a321ac1da57a689227bf79d4a22af7b459d8c430e84",
+    "block_profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r2/2",
+    "run_profile": "hashline-zk-mr1/private-token-io-run-llama-3-8b-t128-w16r2-d55-benchmark-dev-only/2",
+    "receipt_bytes": 823958512,
+    "segment_bytes": {
+      "segment_000_stage_in": 1415192,
+      "segment_001_d55_head": 1136,
+      "segment_002_to_033_block_fork_each": 24523528,
+      "segment_002_to_033_block_forks_sum": 784752896,
+      "segment_034_d55_tail": 32979056,
+      "segment_035_stage_out": 4810232
+    },
+    "frame_set_sha256": "e3e396ebd7ba507a48d2b9db54368726bd40d2f1e381b62e4788033ce84678a8",
+    "published_statement_sha256": "829ff20d2962ac8482db6063e04676a8b0d7399f944ad910d173ad5c12473797",
+    "published_segments_sha256": "ebb639f597ccd5b76c8856d52a51f1713aad129f4e0907e9483861e65acbc23a",
+    "whole_run_floor_bits": 97,
+    "input_owner_checked": true,
+    "output_owner_checked": true,
+    "guest_verify_seconds": 2.494828,
+    "prompt_0_sha256": "185f1efc7082e695bebd547a1e8be63a16e0135adb4eaa367a19a4e2ecc11b22",
+    "trained_next_token": 311,
+    "raw_bf16_row127_argmax_next_token": 311,
+    "next_token_matches_bf16": true,
+    "prover_guard": {
+      "run_id": "d1ab66e3b551",
+      "exit": 0,
+      "wall_s": 17.065628051757812,
+      "peak_rss_gib": 26.53,
+      "peak_vram_mib": 21551,
+      "rss_under_200gib_stop_line": true
+    },
+    "guest_guard": {
+      "run_id": "7f7d234c95f7",
+      "exit": 0,
+      "wall_s": 11.949080228805542,
+      "peak_rss_gib": 10.51
+    }
+  }
+}
