@@ -7,6 +7,7 @@
 use super::{canonical, eq, Claim, ClaimKind, Layout, RowUnion};
 use crate::field::{Fp, Fp2, P};
 
+mod dense;
 mod round_kernel;
 pub mod switch;
 #[cfg(feature = "native")]
@@ -20,6 +21,163 @@ pub enum FoldError {
     ProverSum,
     ClaimSchedule,
     PadBudget,
+    Backend,
+}
+
+/// Read-only view of one sparse term in a [`Batch`], exposed to prover-only
+/// [`RowFoldBackend`] implementations.
+#[derive(Clone, Copy)]
+pub struct FoldTerm<'a> {
+    pub row: usize,
+    pub column: usize,
+    pub len: usize,
+    pub coefficient: Fp2,
+    pub point: Option<&'a [Fp2]>,
+}
+
+/// Opaque failure returned by a prover-only [`RowFoldBackend`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RowFoldBackendError(pub String);
+
+impl std::fmt::Display for RowFoldBackendError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for RowFoldBackendError {}
+
+/// Prover-only session over immutable A/H message planes for the first B6b fold.
+///
+/// The session never receives or mutates the Fiat-Shamir transcript, scalar
+/// masks, or RS pads; it receives only already-derived verifier challenges.
+pub trait RowFoldSession {
+    /// Evaluate the three unmasked sparse round monomials `(c, l, s)` at
+    /// `prefix` (`round = prefix.len()`).
+    fn round(&mut self, prefix: &[Fp2]) -> Result<[Fp2; 3], RowFoldBackendError>;
+
+    /// Fold the active message rows by the verifier challenge `x` for the
+    /// current round.
+    fn fold_rows(&mut self, x: Fp2) -> Result<(), RowFoldBackendError>;
+
+    /// Return the single final folded message row of length `batch.width()`
+    /// after all `batch.rounds()` challenges have been applied.
+    fn finish(self: Box<Self>) -> Result<Vec<Fp2>, RowFoldBackendError>;
+}
+
+/// Prover-only first-fold bulk backend seam. Replay/verification stays CPU-only.
+pub trait RowFoldBackend: Sync {
+    fn begin<'a, 'b>(
+        &self,
+        batch: &'a Batch<'b>,
+        a_message: &'a [Fp],
+        h_message: &'a [Fp],
+    ) -> Result<Box<dyn RowFoldSession + 'a>, RowFoldBackendError>
+    where
+        'b: 'a;
+}
+
+/// Default prover-only CPU backend delegating directly to `dense::CpuMessage`.
+pub struct CpuRowFoldBackend;
+
+struct CpuRowFoldSession<'a, 'b> {
+    batch: &'a Batch<'b>,
+    message: Option<dense::CpuMessage<'a>>,
+}
+
+impl<'a, 'b> RowFoldSession for CpuRowFoldSession<'a, 'b>
+where
+    'b: 'a,
+{
+    fn round(&mut self, prefix: &[Fp2]) -> Result<[Fp2; 3], RowFoldBackendError> {
+        let msg = self
+            .message
+            .as_ref()
+            .ok_or_else(|| RowFoldBackendError("cpu row-fold session already finished".into()))?;
+        Ok(msg.round(self.batch, prefix))
+    }
+
+    fn fold_rows(&mut self, x: Fp2) -> Result<(), RowFoldBackendError> {
+        let msg = self
+            .message
+            .take()
+            .ok_or_else(|| RowFoldBackendError("cpu row-fold session already finished".into()))?;
+        self.message = Some(msg.fold(x));
+        Ok(())
+    }
+
+    fn finish(mut self: Box<Self>) -> Result<Vec<Fp2>, RowFoldBackendError> {
+        let msg = self
+            .message
+            .take()
+            .ok_or_else(|| RowFoldBackendError("cpu row-fold session already finished".into()))?;
+        Ok(msg.finish())
+    }
+}
+
+impl RowFoldBackend for CpuRowFoldBackend {
+    fn begin<'a, 'b>(
+        &self,
+        batch: &'a Batch<'b>,
+        a_message: &'a [Fp],
+        h_message: &'a [Fp],
+    ) -> Result<Box<dyn RowFoldSession + 'a>, RowFoldBackendError>
+    where
+        'b: 'a,
+    {
+        if batch.k == 0
+            || a_message.len() != batch.union.a.capacity_words
+            || h_message.len() != batch.union.h.capacity_words
+        {
+            return Err(RowFoldBackendError("invalid source message geometry".into()));
+        }
+        Ok(Box::new(CpuRowFoldSession {
+            batch,
+            message: Some(dense::CpuMessage::Base(dense::BaseRows::new(
+                a_message,
+                h_message,
+                batch.union.a.rows,
+                batch.union.rows,
+                batch.width,
+            ))),
+        }))
+    }
+}
+
+/// Rebuild an exact CPU fold session after `challenges` rounds have already been
+/// applied, for deterministic device-to-CPU fallback when `HL_GPU_REQUIRED=0`.
+pub fn cpu_resume_session<'a, 'b>(
+    batch: &'a Batch<'b>,
+    a_message: &'a [Fp],
+    h_message: &'a [Fp],
+    challenges: &[Fp2],
+) -> Result<Box<dyn RowFoldSession + 'a>, RowFoldBackendError>
+where
+    'b: 'a,
+{
+    if batch.k == 0
+        || a_message.len() != batch.union.a.capacity_words
+        || h_message.len() != batch.union.h.capacity_words
+        || challenges.len() > batch.k
+    {
+        return Err(RowFoldBackendError(
+            "invalid geometry or challenge prefix for cpu_resume_session".into(),
+        ));
+    }
+    let mut msg = dense::CpuMessage::Base(dense::BaseRows::new(
+        a_message,
+        h_message,
+        batch.union.a.rows,
+        batch.union.rows,
+        batch.width,
+    ));
+    for &x in challenges {
+        msg = msg.fold(x);
+    }
+    Ok(Box::new(CpuRowFoldSession {
+        batch,
+        message: Some(msg),
+    }))
 }
 
 /// Implemented by the eventual native, profile-tagged transcript. Callers
@@ -117,6 +275,40 @@ impl<'a> Batch<'a> {
             targets,
             terms,
             allow_zero,
+        })
+    }
+
+    pub fn a_rows(&self) -> usize {
+        self.union.a.rows
+    }
+
+    pub fn h_rows(&self) -> usize {
+        self.union.h.rows
+    }
+
+    pub fn total_rows(&self) -> usize {
+        self.union.rows
+    }
+
+    pub fn extent(&self) -> usize {
+        self.extent
+    }
+
+    pub fn width(&self) -> usize {
+        self.width
+    }
+
+    pub fn rounds(&self) -> usize {
+        self.k
+    }
+
+    pub fn terms_iter(&self) -> impl ExactSizeIterator<Item = FoldTerm<'_>> + '_ {
+        self.terms.iter().map(|t| FoldTerm {
+            row: t.row,
+            column: t.column,
+            len: t.len,
+            coefficient: t.coefficient,
+            point: t.point,
         })
     }
 
@@ -343,6 +535,7 @@ pub struct FoldedSource {
     pub pads: Vec<Fp2>,
 }
 
+#[derive(Clone, Copy)]
 pub struct Source<'a> {
     pub a_message: &'a [Fp],
     pub h_message: &'a [Fp],
@@ -427,32 +620,6 @@ fn advance(msg: [Fp2; 2], target: Fp2, tr: &mut impl Channel) -> Result<(Fp2, Fp
     Ok((x, constant.add(x.mul(linear.add(x.mul(quadratic))))))
 }
 
-fn source_word(a: &[Fp], h: &[Fp], a_shape: Layout, row: usize, col: usize, width: usize) -> Fp2 {
-    let v = if row < a_shape.rows {
-        a.get(row * width + col)
-    } else {
-        h.get((row - a_shape.rows) * width + col)
-    };
-    Fp2::from_base(v.copied().unwrap_or(Fp::ZERO))
-}
-
-fn first_fold(
-    half_rows: usize,
-    width: usize,
-    point: Fp2,
-    mut word: impl FnMut(usize, usize) -> Fp2,
-) -> Vec<Fp2> {
-    let mut out = Vec::with_capacity(half_rows * width);
-    for i in 0..half_rows {
-        for j in 0..width {
-            let l = word(i, j);
-            let r = word(i + half_rows, j);
-            out.push(l.add(point.mul(r.sub(l))));
-        }
-    }
-    out
-}
-
 fn shrink(values: &mut Vec<Fp2>, point: Fp2) {
     let half = values.len() / 2;
     let (a, b) = values.split_at_mut(half);
@@ -460,6 +627,38 @@ fn shrink(values: &mut Vec<Fp2>, point: Fp2) {
         *l = l.add(point.mul(r.sub(*l)));
     }
     values.truncate(half);
+}
+
+// The raw caller has no way to mark borrowed words as already admitted. The
+// native capability's constructor lives with the A/H commitment owner.
+enum SourceInput<'a> {
+    Raw(Source<'a>),
+    #[cfg(feature = "native")]
+    Checked(native::CheckedFoldSource<'a>),
+}
+
+impl<'a> SourceInput<'a> {
+    fn view(&self) -> Source<'a> {
+        match self {
+            Self::Raw(source) => *source,
+            #[cfg(feature = "native")]
+            Self::Checked(source) => source.view(),
+        }
+    }
+
+    fn admit_words(&self) -> Result<(), FoldError> {
+        match self {
+            Self::Raw(source) => {
+                let words = [source.a_message, source.h_message, source.a_pads, source.h_pads];
+                if words.into_iter().flatten().any(|v| v.0 >= P) {
+                    return Err(FoldError::NonCanonical);
+                }
+                Ok(())
+            }
+            #[cfg(feature = "native")]
+            Self::Checked(_) => Ok(()),
+        }
+    }
 }
 
 pub fn prove(
@@ -470,6 +669,52 @@ pub fn prove(
     mask: &[Fp2],
     tr: &mut impl Channel,
 ) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+    prove_with(batch, policy, source, roots, mask, tr, &CpuRowFoldBackend)
+}
+
+pub fn prove_with(
+    batch: &Batch<'_>,
+    policy: PadPolicy,
+    source: Source<'_>,
+    roots: Roots,
+    mask: &[Fp2],
+    tr: &mut impl Channel,
+    backend: &dyn RowFoldBackend,
+) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+    prove_with_input_and_backend(batch, policy, SourceInput::Raw(source), roots, mask, tr, backend)
+}
+
+#[cfg(feature = "native")]
+fn prove_checked_with(
+    batch: &Batch<'_>,
+    policy: PadPolicy,
+    source: native::CheckedFoldSource<'_>,
+    roots: Roots,
+    mask: &[Fp2],
+    tr: &mut impl Channel,
+    backend: &dyn RowFoldBackend,
+) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+    prove_with_input_and_backend(
+        batch,
+        policy,
+        SourceInput::Checked(source),
+        roots,
+        mask,
+        tr,
+        backend,
+    )
+}
+
+fn prove_with_input_and_backend(
+    batch: &Batch<'_>,
+    policy: PadPolicy,
+    input: SourceInput<'_>,
+    roots: Roots,
+    mask: &[Fp2],
+    tr: &mut impl Channel,
+    backend: &dyn RowFoldBackend,
+) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+    let source = input.view();
     let (a, h) = (batch.union.a, batch.union.h);
     let pad = policy.words_per_row;
     if batch.k == 0
@@ -480,19 +725,11 @@ pub fn prove(
     {
         return Err(FoldError::Geometry);
     }
-    if [
-        source.a_message,
-        source.h_message,
-        source.a_pads,
-        source.h_pads,
-    ]
-    .into_iter()
-    .flatten()
-    .any(|v| v.0 >= P)
-    {
-        return Err(FoldError::NonCanonical);
-    }
+    input.admit_words()?;
     let u = Mask::new(batch.k, mask)?;
+    let mut message = backend
+        .begin(batch, source.a_message, source.h_message)
+        .map_err(|_| FoldError::Backend)?;
     let sum = u.total();
     let (epsilon, mut target) = start(batch, policy, roots, sum, tr)?;
     let mut proof = FoldProof {
@@ -500,15 +737,9 @@ pub fn prove(
         rounds: Vec::with_capacity(batch.k),
     };
     let mut point = Vec::with_capacity(batch.k);
-    let source_m = |r, c| source_word(source.a_message, source.h_message, a, r, c, batch.width);
-    let source_p = |r, c| source_word(source.a_pads, source.h_pads, a, r, c, pad);
-    let (mut message, mut pads) = (Vec::new(), Vec::new());
-    for round in 0..batch.k {
-        let q = if round == 0 {
-            batch.round(&point, source_m)
-        } else {
-            batch.round(&point, |r, c| message[r * batch.width + c])
-        };
+    let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, batch.union.rows, pad));
+    for _ in 0..batch.k {
+        let q = message.round(&point).map_err(|_| FoldError::Backend)?;
         let mask_q = u.round(&point);
         let [c, l, s] = std::array::from_fn(|i| epsilon.mul(q[i]).add(mask_q[i]));
         if c.double().add(l).add(s) != target {
@@ -516,13 +747,8 @@ pub fn prove(
         }
         let msg = [c, s];
         let (x, next) = advance(msg, target, tr)?;
-        if round == 0 {
-            message = first_fold(batch.extent / 2, batch.width, x, source_m);
-            pads = first_fold(batch.extent / 2, pad, x, source_p);
-        } else {
-            shrink(&mut message, x);
-            shrink(&mut pads, x);
-        }
+        message.fold_rows(x).map_err(|_| FoldError::Backend)?;
+        pads = pads.fold(x);
         point.push(x);
         proof.rounds.push(msg);
         target = next;
@@ -532,7 +758,16 @@ pub fn prove(
         epsilon,
         target,
     };
-    Ok((proof, pending, FoldedSource { message, pads }))
+    let folded_message = message.finish().map_err(|_| FoldError::Backend)?;
+    let pads = pads.finish();
+    Ok((
+        proof,
+        pending,
+        FoldedSource {
+            message: folded_message,
+            pads,
+        },
+    ))
 }
 
 pub fn replay(

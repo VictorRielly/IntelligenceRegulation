@@ -22,7 +22,6 @@
 
 use crate::field::Fp;
 use crate::ntt::NttTables;
-use rayon::prelude::*;
 use std::fmt;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -132,15 +131,16 @@ impl WideRowEncoder for CpuWideRowEncoder {
         if rows == 0 || row_log == 0 {
             return Ok(());
         }
-        if self.parallel && rows > 1 {
-            coeff_rows
-                .par_chunks_exact_mut(row_len)
-                .for_each(|row| ntt.forward(row));
+        let tile_words = if self.parallel {
+            row_len
         } else {
-            for row in coeff_rows.chunks_exact_mut(row_len) {
+            coeff_rows.len().max(row_len)
+        };
+        zkp_core::kernel::launch_tiles(coeff_rows, tile_words, |_, rows| {
+            for row in rows.chunks_exact_mut(row_len) {
                 ntt.forward(row);
             }
-        }
+        });
         Ok(())
     }
 }
@@ -238,6 +238,31 @@ impl WideBackendMode {
             Some("1") | Some("metal") | Some("gpu") => {
                 // Capped by the prover's existing GPU gate (`HL_GPU=1` + `gpu-metal`).
                 Ok(if gpu_enabled { Self::Metal } else { Self::CpuSequential })
+            }
+            Some(other) => Err(WideEncodeError::new(format!(
+                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
+            ))),
+        }
+    }
+
+    /// Runtime selector for `batch_next`'s two wide forward NTTs:
+    /// uses Metal under the same `HL_GPU=1` + `gpu-metal` + `!gpu-cuda` gate,
+    /// and stays on the D84 parallel CPU launcher (`CpuParallel`) whenever
+    /// Metal is disabled unless `HL_B6B_WIDE_NTT` explicitly asks for
+    /// sequential CPU (`0`, `cpu`, `cpu-seq`).
+    pub fn from_env_bat() -> Result<Self, WideEncodeError> {
+        let metal_enabled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")))
+            && crate::gpu::enabled();
+        Self::resolve_bat(std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(), metal_enabled)
+    }
+
+    pub fn resolve_bat(override_val: Option<&str>, gpu_enabled: bool) -> Result<Self, WideEncodeError> {
+        match override_val {
+            None | Some("") => Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel }),
+            Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
+            Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
+            Some("1") | Some("metal") | Some("gpu") => {
+                Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel })
             }
             Some(other) => Err(WideEncodeError::new(format!(
                 "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
@@ -352,6 +377,7 @@ mod metal_impl {
         Buffer, CommandQueue, CompileOptions, ComputePipelineState, Device, MTLCommandBufferStatus,
         MTLResourceOptions, MTLSize,
     };
+    use rayon::prelude::*;
     use std::collections::HashMap;
     use std::ffi::c_void;
     use std::sync::{Mutex, OnceLock};
@@ -987,6 +1013,9 @@ kernel void k_wide_ntt_tail(
 mod tests {
     use super::*;
 
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    static METAL_WIDE_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     fn seeded_rows(rows: usize, row_log: u32, width: usize, pads: usize, seed: u64, zero_tail_rows: usize) -> Vec<Fp> {
         let n = 1usize << row_log;
         let mut out = vec![Fp::ZERO; rows * n];
@@ -1040,6 +1069,7 @@ mod tests {
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
     #[test]
     fn metal_wide_matches_cpu_exact_across_all_b6b_logs_and_chunks() {
+        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let ntt = NttTables::new(21);
         let cases: &[(usize, u32, usize, usize, usize, usize)] = &[
             // (rows, row_log, width, pads, zero_tail_rows, max_chunk_bytes)
@@ -1085,9 +1115,163 @@ mod tests {
         assert!(WideBackendMode::resolve(Some("metal-strict"), true).is_err());
     }
 
+    #[test]
+    fn bat_backend_selector_stays_parallel_when_metal_disabled() {
+        for off in [None, Some(""), Some("1"), Some("metal"), Some("gpu"), Some("cpu-par"), Some("rayon")] {
+            assert_eq!(WideBackendMode::resolve_bat(off, false).unwrap(), WideBackendMode::CpuParallel);
+        }
+        for seq in [Some("0"), Some("cpu"), Some("cpu-seq")] {
+            assert_eq!(WideBackendMode::resolve_bat(seq, false).unwrap(), WideBackendMode::CpuSequential);
+            assert_eq!(WideBackendMode::resolve_bat(seq, true).unwrap(), WideBackendMode::CpuSequential);
+        }
+        for on in [None, Some(""), Some("1"), Some("metal"), Some("gpu")] {
+            assert_eq!(WideBackendMode::resolve_bat(on, true).unwrap(), WideBackendMode::Metal);
+        }
+        for par in [Some("cpu-par"), Some("rayon")] {
+            assert_eq!(WideBackendMode::resolve_bat(par, true).unwrap(), WideBackendMode::CpuParallel);
+        }
+        assert!(WideBackendMode::resolve_bat(Some("metal-strict"), false).is_err());
+        assert!(WideBackendMode::resolve_bat(Some("metal-strict"), true).is_err());
+    }
+
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    #[test]
+    fn bat_batch_next_fault_injection_preserves_parity_and_required_gate() {
+        use crate::field::Fp2;
+        use zk60_b6b_opening_dev::{
+            row_fold::{
+                native::{
+                    Coins, Error as B6bError, Geometry as B6bGeometry,
+                    WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder,
+                },
+                Batch, PadPolicy, Published,
+            },
+            EvalSite, Layout as WideLayout, LogicalPart, RowUnion,
+        };
+        struct FaultBatEncoder {
+            enc: MetalWideRowEncoder,
+            fault: Option<ChunkFault>,
+        }
+        impl B6bWideRowEncoder for FaultBatEncoder {
+            fn forward_rows(
+                &self,
+                coeff_rows: &mut [Fp],
+                row_log: u32,
+                ntt: &NttTables,
+            ) -> Result<(), B6bWideEncodeError> {
+                self.enc
+                    .forward_rows_optional_with_fault(coeff_rows, row_log, ntt, self.fault)
+                    .map_err(|e| B6bWideEncodeError(e.0))
+            }
+        }
+        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _local = crate::gpu::LocalDeclinesGuard::enter();
+        let f2 = |a, b| Fp2::new(Fp::new(a), Fp::new(b));
+        let a_lay = WideLayout::new(3, 18, 2).unwrap();
+        let h_lay = WideLayout::new(3, 9, 1).unwrap();
+        let union = RowUnion::new(a_lay, h_lay).unwrap();
+        let a_words = a_lay
+            .pack_owned(
+                (0..18).map(|i| Fp::new(12 * i + 1)).collect(),
+                &[[Fp::new(32), Fp::new(38)], [Fp::new(13), Fp::new(44)]],
+                || Fp::new(9),
+            )
+            .unwrap();
+        let mut h_data: Vec<_> = (0..9).map(|i| Fp::new(16 * i + 1)).collect();
+        h_data[8] = h_data[7].neg();
+        let h_words = h_lay
+            .pack_owned(h_data, &[[Fp::new(16), Fp::new(77)]], || Fp::new(21))
+            .unwrap();
+        let q = [f2(13, 9), f2(5, 2), f2(12, 18)];
+        let two = [LogicalPart { offset: 5, log: 3, coefficient: f2(1, 33), point: Some(&q) }];
+        let four = [
+            LogicalPart { offset: 1, log: 2, coefficient: f2(31, 8), point: Some(&q[1..]) },
+            LogicalPart { offset: 5, log: 2, coefficient: f2(7, 6), point: Some(&q[1..]) },
+        ];
+        let a_claims = a_lay
+            .eval_claims(&[
+                EvalSite { ordinal: 0, parts: &two, mask_coefficient: f2(2, 3) },
+                EvalSite { ordinal: 1, parts: &four, mask_coefficient: f2(5, 7) },
+            ])
+            .unwrap();
+        let h_claims = h_lay
+            .eval_claims(&[EvalSite { ordinal: 0, parts: &four, mask_coefficient: f2(4, 9) }])
+            .unwrap();
+        let balance = h_lay
+            .data_claim(&[LogicalPart { offset: 7, log: 1, coefficient: Fp2::U, point: None }], false)
+            .unwrap();
+        let aa = [
+            Published { claim: &a_claims[0], value: a_claims[0].evaluate(&a_words).unwrap(), weight: f2(15, 30) },
+            Published { claim: &a_claims[1], value: a_claims[1].evaluate(&a_words).unwrap(), weight: f2(43, 24) },
+        ];
+        let hh = [
+            Published { claim: &h_claims[0], value: h_claims[0].evaluate(&h_words).unwrap(), weight: f2(19, 29) },
+            Published { claim: &balance, value: Fp2::ZERO, weight: f2(27, 15) },
+        ];
+        let batch = Batch::new(union, &aa, &hh).unwrap();
+        let src_pol = PadPolicy { words_per_row: 3, sample_count: 3 };
+        let next_pol = PadPolicy { words_per_row: 2, sample_count: 2 };
+        let geo = B6bGeometry::new(&batch, src_pol, 4, 8, next_pol, 4).unwrap();
+        let ntt = NttTables::new(4);
+        let mut coins = Coins::from_os().unwrap();
+        let a = geo.commit_a(&a_words, &ntt, &mut coins).unwrap();
+        let h = geo.commit_h(&h_words, &ntt, &mut coins).unwrap();
+        let parent = [0x5Au8; 32];
+        let (rung, _) = geo.prove_first(&batch, parent, &a, &h, &ntt, &mut coins).unwrap();
+        let pending = geo.replay_first(&batch, parent, a.root(), h.root(), &rung).unwrap();
+
+        let expected = pending.batch_next(&ntt).unwrap();
+        let metal_enc = FaultBatEncoder { enc: MetalWideRowEncoder::default(), fault: None };
+        let got_metal = pending.batch_next_with(&ntt, &metal_enc).unwrap();
+        assert_eq!(got_metal.target(), expected.target());
+        assert_eq!(got_metal.transcript().state(), expected.transcript().state());
+        for r in 0..geo.first_shapes().2.logical_rows() {
+            assert_eq!(got_metal.row_weights(r), expected.row_weights(r));
+        }
+
+        // Single-chunk and two-chunk 2-row BAT transform faulted strictly before download:
+        // HL_GPU_REQUIRED=0 -> clean suffix CPU fallback, exact parity, 1 decline each.
+        for (idx, (chunk_bytes, fault)) in [
+            (DEFAULT_MAX_CHUNK_BYTES, ChunkFault::BeforeDownload(0)),
+            ((1usize << 4) * 8, ChunkFault::BeforeDownload(1)),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let _req = crate::gpu::RequiredGuard::set(Some(false));
+            let fb0 = metal_wide_fallbacks();
+            let fault_enc = FaultBatEncoder {
+                enc: MetalWideRowEncoder::with_max_chunk_bytes(chunk_bytes),
+                fault: Some(fault),
+            };
+            let got_fb = pending.batch_next_with(&ntt, &fault_enc).unwrap();
+            assert_eq!(got_fb.target(), expected.target());
+            for r in 0..geo.first_shapes().2.logical_rows() {
+                assert_eq!(got_fb.row_weights(r), expected.row_weights(r));
+            }
+            assert_eq!(metal_wide_fallbacks(), fb0 + 1);
+            assert_eq!(crate::gpu::declines(), idx + 1);
+        }
+
+        // HL_GPU_REQUIRED=1 -> fail closed with Error::Backend (both single- and two-chunk).
+        for (chunk_bytes, fault) in [
+            (DEFAULT_MAX_CHUNK_BYTES, ChunkFault::BeforeDownload(0)),
+            ((1usize << 4) * 8, ChunkFault::BeforeDownload(1)),
+        ] {
+            let _req = crate::gpu::RequiredGuard::set(Some(true));
+            let fault_enc = FaultBatEncoder {
+                enc: MetalWideRowEncoder::with_max_chunk_bytes(chunk_bytes),
+                fault: Some(fault),
+            };
+            let err = pending.batch_next_with(&ntt, &fault_enc);
+            assert!(matches!(err, Err(B6bError::Backend)));
+        }
+    }
+
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
     #[test]
     fn mid_chunk_fallback_preserves_completed_prefix_and_respects_required() {
+        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _local = crate::gpu::LocalDeclinesGuard::enter();
         let ntt = NttTables::new(16);
         let input = seeded_rows(9, 16, 1 << 14, 120, 0xF00D_1234, 1);
