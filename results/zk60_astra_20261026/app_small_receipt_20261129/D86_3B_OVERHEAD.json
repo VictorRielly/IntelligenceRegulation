@@ -1,0 +1,50 @@
+{
+  "model": "Shieldstral 3B, T128, M3 Ultra",
+  "engine": "MLX practical inference baseline, original Shieldstral BF16",
+  "definition": "raw inference padded positions per second divided by proved padded positions per second on the same workload and clock",
+  "thresholds": {
+    "target": 1,
+    "concern": 5,
+    "too_slow": 10
+  },
+  "stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "baseline_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a",
+  "proof_profiles": {
+    "installed": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+      "windows": {
+        "amortized": {
+          "raw_padded_positions_per_s": 1639.4224166862655,
+          "proved_padded_positions_per_s": 37.35009831580523,
+          "raw_over_proved": 43.893389592297815,
+          "positions": 6912
+        },
+        "steady": {
+          "raw_padded_positions_per_s": 3583.587588575004,
+          "proved_padded_positions_per_s": 50.55476114004235,
+          "raw_over_proved": 70.88526397440717,
+          "positions": 6144
+        }
+      },
+      "raw_over_through_all_separate_checks": 80.52468835503794
+    },
+    "small": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2",
+      "windows": {
+        "amortized": {
+          "raw_padded_positions_per_s": 1639.4224166862655,
+          "proved_padded_positions_per_s": 8.199552517526145,
+          "raw_over_proved": 199.94047396880254,
+          "positions": 6912
+        },
+        "steady": {
+          "raw_padded_positions_per_s": 3583.587588575004,
+          "proved_padded_positions_per_s": 8.706277992378103,
+          "raw_over_proved": 411.6095984658714,
+          "positions": 6144
+        }
+      },
+      "raw_over_through_all_separate_checks": 280.0303691724075
+    }
+  }
+}
