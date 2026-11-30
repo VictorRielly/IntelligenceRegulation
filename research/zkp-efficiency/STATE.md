@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 79, which Lean statements exist about the verifier's public tables (claude-cycle, queue item 119)
+
+**COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (no ruling; a table-free verifier needs the owner's ruling, the security reading and Lean). Clock at writing 2026-11-30T04:44Z.
+[Handoff](handoffs/20261130-claude-tick79-lean-pubtable-statements.md).
+- **The model names every public table, as a vector.** `cubeTab n g` and `foldTab` (`BlockHostPub.lean`, `BlockR13HostPub.lean`); the verifier model reads `Tab.pub v` with length `2^n` and `evalMleExt v rho` (`ExecBlockVerify.lean:251, 297`), equal to production's `SplitEq::eval_ext` (`splitEq_evalExt`). The installed record `shdP_w16Pub` defines supports, gains, rope, mask and group column by formulas of the index bits.
+- **No equation of tick 77 exists.** `BitForm`, `closed_form_indicator` and `indicator_table` appear in Lean only in docstrings; the 9 to 10 per-class equations (`evalMleExt (cubeTab ..) rho = formula`) are all missing, and no eq-table factorisation lemma exists for the reduced sums. `the_closed_forms_equal_the_tables` (`pad.rs:558`) is a Rust test at three shapes (toy, rung, 125M); F's installed support is not a `BitForm`, so it is covered by nothing.
+- **Pad statements:** D support (`gD_pad`), the gains (zero past 3,072 by definition) and the group column (`shdP_w16Pub_grpCol_pad`); none for F's support, and the generic `W16Pub` leaves the pad entries of mask, rope and group column free. The link of Rust tables to the model is a by-value script on 2026-11-10 exports (W16R2 rung, R13 rung and one Shieldstral R13 block), not a theorem; a corpus at the installed W16R2 Shieldstral block was not found (not verified).
+- **Test (not scheduled):** T-L1, prove the D-support MLE `1 - x x` in Lean (pass: closes with existing `eqTableMsb` lemmas; fail: needs a new eq-table lemma first). Item 122 added (which corpus the by-value check covers, and when it last ran).
+
 ## 2026-11-30: Claude researcher tick 78, the boundary and endpoint openings under B6a (claude-cycle, queue item 101)
 
 **COMPLETE, code, record and plan reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; moving the openings into W or J needs the owner's ruling, a new profile and Lean). Clock at writing 2026-11-30T01:17Z.
