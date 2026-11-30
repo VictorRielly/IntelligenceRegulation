@@ -945,6 +945,19 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 01:10 UTC, speed (D65/D86): the matched stream measured both classifier profiles on the
+    same machine; the small receipt streams at 8.7 proved positions a second against 50.6 for the
+    installed profile [MEASURED by Astra; six prover lanes, 48 timed requests after 6 warm-up ones,
+    every receipt checked by a separate CPU-only verifier; record e38f6cff...].** Installed profile:
+    50.6 steady, 37.4 from a cold start, 20.4 including every check; host CPU 51% busy, GPU 90%
+    (GPU-bound); peak memory 102 GiB and GPU memory 18.4 GiB. Small profile (`/2` after the second
+    speed batch): 8.7 steady, 8.2 from a cold start, 5.9 including every check; host CPU 82% busy,
+    GPU 44% (CPU-bound, as the CPU-seconds count predicted: about 350 CPU seconds per request against
+    about 26); peak memory 131 GiB and GPU memory 7.5 GiB. Inside the stream one small request took
+    85.8 s to prove (median) against 13.8 s. A first attempt was refused by the prover before any proof,
+    because the harness put the private owner folder inside the publication folder (D21); it was
+    corrected in the harness only and is recorded. Next: the raw-inference run on its own, which
+    gives D86's factor for both profiles; batch 3 and batch 4 target the CPU seconds.
     **Nov 30, 00:40 UTC, receipt size, D84: the second speed batch is merged (`d46a0e5f7`); the small
     profile `/2` now proves the trained classifier request in 74.8 s, against 88.4 s at its tag, and
     a separately built CPU-only verifier checks it in 11.8 s, with the receipt's size and floor
