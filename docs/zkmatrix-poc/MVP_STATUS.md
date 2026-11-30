@@ -946,6 +946,16 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 03:17 UTC, speed (D86/D80): what padding costs the 3B classifier [Sol's count, read by
+    Claude; record a50dacbe..., not published].** COUNTED: about 27% of the installed profile's
+    commitment rows are padding, mostly the MLP width (9,216 laid out as 16,384) rather than the
+    model width (3,072 as 4,096). ASSUMED, on the borrowed phase split: about 0.53 of the 2.27
+    GPU-seconds per request. Remedies and the factor each would give at 3B: skipping the padded
+    pairs without changing the proof, 65 to 68×; repacking the padded rows under a new profile,
+    65.4×; shrinking every padded geometry, 56.0× at best. None comes close to 10×; with the
+    candidates of the 02:33 entry, this bounds what engineering on the current protocol family can
+    reach at this size. The measured phase split, queued after the third speed batch merges, will
+    replace the assumed shares.
     **Nov 30, 02:50 UTC, speed (D86): a prediction, written before any 8B run, of how the factor
     changes with model size [Sol's count, read in full by Claude; record 3202ecbd..., not published].**
     The installed profile pads the 3B and 8B models to the same commitment layout, while raw
