@@ -109,9 +109,11 @@ Mac. A request counts as 128 tokens, padding included.
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
-  revision `/2`, 46.2 MB); its proving time (74.8 s for `/2` after the second speed batch, against
-  11.3 s, from 611.75 s at first) matters through D86's factor against raw inference, which is not yet measured; what
-  blocks its use is the factor, privacy acceptance and Lean [Nov 29, 18:34, 18:43 and 23:53 UTC].
+  revision `/2`, 46.2 MB; the joint boundary commitment J, 31.3 MB, qualified Nov 30 and in its
+  exact-commit gate). Proving takes 37.4 s for `/2` against 11.3 s for the installed profile, and
+  the D86 factor at 3B is about 195× for the small receipt against about 71× installed [Nov 30,
+  04:45 and 05:09 UTC]. What blocks its use: the app still runs the installed profile, privacy
+  acceptance, and Lean.
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
   setup, and a review of the profile and the claim wording. The installed app needs more memory than
