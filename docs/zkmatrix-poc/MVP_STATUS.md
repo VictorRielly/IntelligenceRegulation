@@ -946,6 +946,12 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 03:59 UTC, paused for the week at the console's request (reported by Astra at 03:58
+    UTC).** Nothing is running. The third speed batch (`speed/d84-3`) has passed every check except
+    the small receipt's six-lane streams, which stopped before a complete measurement, and is not
+    merged; on one request it halves `/2`'s proving time to 37.4 s. J's trained qualification, the
+    measured 3B GPU phase split, the fourth speed batch and the 8B factor run are staged and not
+    started. The coordination file's entry of 03:58:53 UTC lists exactly where each stands.
     **Nov 30, 03:51 UTC, receipt size, 8B (an option, not built): the small-receipt design would bring
     the 8B request from 818.7 MB to about 36 to 38 MB [Sol's count, read by Claude; record
     d6fc0f7c..., not published].** The 8B blocks pack into the same 36/40 wide rows as the classifier's,
