@@ -42,7 +42,7 @@ entry there, where its limits are stated.
   - An 8B shape with test weights (not a trained 8B model), as a stream: 37.2 proved tokens/s at the defaults,
     40.2 with two optional GPU switches turned on.
   - The governing measure is the overhead factor: raw inference throughput (no proving) over proof throughput on
-    the same machine. For regulating AI companies the target is 1×, 5× is a concern and 10× too slow (D86).
+    the same machine. For regulating AI companies the target is 1× and 5× is a concern (D86).
     Measured 2026-11-30 for the 3B classifier on one M3 Ultra, steady state: about 71× (installed profile) and
     about 195× (small receipt, after three byte-neutral speed batches; 412× before the third). The absolute headline is
     ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt verified
@@ -54,8 +54,9 @@ entry there, where its limits are stated.
   accepted by an independently built CPU-only verifier, at 97.38 bits of soundness for the whole run (checked;
   97.96 in the installed profile). Its second revision (tag `w16b6b-dev-v2`) takes 46.2 MB, and the joint boundary
   commitment J (tag `w16b6j-dev-v1`) brings the same request to **31.3 MB**; generating its proof
-  takes 37.4 s against 11.3 s for the installed profile, and checking it 11.8 s on a CPU (down from 612 s and
-  42 s after three byte-neutral speed batches, with more under way), and it is not production.
+  takes 37.6 s against 11.3 s for the installed profile, and checking it 12.0 s on a CPU (the small receipt's
+  proving fell from 612 s to 37.4 s over three byte-neutral speed batches, with more under way), and it is not
+  production.
 - **Trained 8B:** two development proofs on the CPU exist (one reported by its author and not yet read by a
   second party). Neither is at speed, and neither has a privacy acceptance.
 - **Privacy evidence** (as of 2026-11-04):
