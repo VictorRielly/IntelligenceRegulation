@@ -949,6 +949,14 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 09:28 UTC, speed and size: J's 31.3 MB receipt streams as fast as `/2`'s 46.2 MB one
+    [MEASURED by Antigravity: six-lane matched stream on J's merge, Astra's unchanged harness, 54
+    receipts checked by the separate CPU-only verifier; read back by Claude].** Steady 18.15 proved
+    positions a second (197.5× raw inference) against `/2`'s 18.43 (194.5×); median receipt 31.31 MB;
+    six-lane peak memory 125.7 GiB (4.1 GiB more than `/2`) and 6.85 GB of GPU memory. So the joint
+    boundary commitment cuts a third of the receipt for about 1.5% of throughput. With J merged and
+    measured, the four conditions D85 set for performance being settled are met; the next direction
+    (product, further speed research, the Lean statements of D63) is Victor's to set.
     **Nov 30, 09:07 UTC, receipt size: J is integrated and tagged `w16b6j-dev-v1`; the trained
     classifier request has a 31.3 MB receipt in the prover's source (merge `e8b8b4099`).** Before the
     merge, Antigravity's gate on the exact commit rebuilt both verifiers, ran 1,367 tests with none
