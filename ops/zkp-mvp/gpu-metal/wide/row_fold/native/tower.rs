@@ -129,7 +129,7 @@ impl Transition {
             || coins.extension(),
         )?;
         let next = if self.next.role == Role::W3 {
-            commit_switch_with(self.next, witness, ntt, coins, &super::CpuW3RowEncoder)?
+            commit_switch_with(self.next, witness, ntt, coins, &super::CpuTiledRowEncoder)?
         } else {
             commit_switch(self.next, witness, ntt, coins)?
         };
@@ -571,7 +571,19 @@ impl Tower {
         ntt: &NttTables,
         coins: &mut Coins,
     ) -> Result<TowerProof, Error> {
-        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, &super::CpuWideRowEncoder)?.0)
+        Ok(self
+            .prove_inner_with(
+                batch,
+                parent,
+                a,
+                h,
+                ntt,
+                coins,
+                &super::CpuWideRowEncoder,
+                &super::CpuTiledRowEncoder,
+                &super::CpuRowFoldBackend,
+            )?
+            .0)
     }
 
     pub fn prove_with(
@@ -584,7 +596,72 @@ impl Tower {
         coins: &mut Coins,
         encoder: &dyn super::WideRowEncoder,
     ) -> Result<TowerProof, Error> {
-        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, encoder)?.0)
+        Ok(self
+            .prove_inner_with(
+                batch,
+                parent,
+                a,
+                h,
+                ntt,
+                coins,
+                encoder,
+                encoder,
+                &super::CpuRowFoldBackend,
+            )?
+            .0)
+    }
+
+    pub fn prove_with_bat(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+        bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<TowerProof, Error> {
+        Ok(self
+            .prove_inner_with(
+                batch,
+                parent,
+                a,
+                h,
+                ntt,
+                coins,
+                encoder,
+                bat_encoder,
+                &super::CpuRowFoldBackend,
+            )?
+            .0)
+    }
+
+    pub fn prove_with_backends(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<TowerProof, Error> {
+        Ok(self
+            .prove_inner_with(
+                batch,
+                parent,
+                a,
+                h,
+                ntt,
+                coins,
+                encoder,
+                bat_encoder,
+                first_fold,
+            )?
+            .0)
     }
 
     fn prove_inner_with(
@@ -596,13 +673,17 @@ impl Tower {
         ntt: &NttTables,
         coins: &mut Coins,
         encoder: &dyn super::WideRowEncoder,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
     ) -> Result<(TowerProof, Transcript), Error> {
         let parent = self.context(parent);
-        let (first, w2) = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?;
+        let (first, w2) = self
+            .first
+            .prove_first_with_fold(batch, parent, a, h, ntt, coins, encoder, first_fold)?;
         let b2 = self
             .first
             .replay_first(batch, parent, a.root(), h.root(), &first)?
-            .batch_next(ntt)?;
+            .batch_next_with(ntt, bat_encoder)?;
         let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
         drop(w2);
         let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
@@ -634,11 +715,12 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
     ) -> Result<(), Error> {
-        self.verify_inner(batch, parent, a_root, h_root, proof, ntt)?;
-        Ok(())
+        self.verify_with(batch, parent, a_root, h_root, proof, ntt, &super::CpuTiledRowEncoder)
     }
 
-    fn verify_inner(
+    /// Opt-in verifier entry point that runs `batch_next`'s two forward NTTs
+    /// through an external [`WideRowEncoder`]; [`Self::verify`] stays on CPU.
+    pub fn verify_with(
         &self,
         batch: &Batch<'_>,
         parent: Digest,
@@ -646,12 +728,27 @@ impl Tower {
         h_root: Digest,
         proof: &TowerProof,
         ntt: &NttTables,
+        bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<(), Error> {
+        self.verify_inner_with(batch, parent, a_root, h_root, proof, ntt, bat_encoder)?;
+        Ok(())
+    }
+
+    fn verify_inner_with(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a_root: Digest,
+        h_root: Digest,
+        proof: &TowerProof,
+        ntt: &NttTables,
+        bat_encoder: &dyn super::WideRowEncoder,
     ) -> Result<Transcript, Error> {
         let parent = self.context(parent);
         let b2 = self
             .first
             .replay_first(batch, parent, a_root, h_root, &proof.first)?
-            .batch_next(ntt)?;
+            .batch_next_with(ntt, bat_encoder)?;
         let b3 = self
             .second
             .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
@@ -676,7 +773,16 @@ impl Tower {
         ntt: &NttTables,
         coins: &mut Coins,
     ) -> Result<TowerProof, Error> {
-        self.prove_attached_with(claims, outer, a, h, ntt, coins, &super::CpuWideRowEncoder)
+        self.prove_attached_with_bat(
+            claims,
+            outer,
+            a,
+            h,
+            ntt,
+            coins,
+            &super::CpuWideRowEncoder,
+            &super::CpuTiledRowEncoder,
+        )
     }
 
     pub fn prove_attached_with(
@@ -689,9 +795,59 @@ impl Tower {
         coins: &mut Coins,
         encoder: &dyn super::WideRowEncoder,
     ) -> Result<TowerProof, Error> {
+        self.prove_attached_with_bat(claims, outer, a, h, ntt, coins, encoder, encoder)
+    }
+
+    pub fn prove_attached_with_bat(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+        bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<TowerProof, Error> {
+        self.prove_attached_with_backends(
+            claims,
+            outer,
+            a,
+            h,
+            ntt,
+            coins,
+            encoder,
+            bat_encoder,
+            &super::CpuRowFoldBackend,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_attached_with_backends(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn super::WideRowEncoder,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<TowerProof, Error> {
         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
         let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
-        let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
+        let (proof, terminal) = self.prove_inner_with(
+            &bound.batch,
+            bound.parent,
+            a,
+            h,
+            ntt,
+            coins,
+            encoder,
+            bat_encoder,
+            first_fold,
+        )?;
         absorb_terminal(&mut trial, &terminal);
         *outer = trial;
         Ok(proof)
@@ -706,9 +862,31 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
     ) -> Result<(), Error> {
+        self.verify_attached_with(
+            claims,
+            outer,
+            a_root,
+            h_root,
+            proof,
+            ntt,
+            &super::CpuTiledRowEncoder,
+        )
+    }
+
+    pub fn verify_attached_with(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a_root: Digest,
+        h_root: Digest,
+        proof: &TowerProof,
+        ntt: &NttTables,
+        bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<(), Error> {
         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
         let bound = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
-        let terminal = self.verify_inner(&bound.batch, bound.parent, a_root, h_root, proof, ntt)?;
+        let terminal =
+            self.verify_inner_with(&bound.batch, bound.parent, a_root, h_root, proof, ntt, bat_encoder)?;
         absorb_terminal(&mut trial, &terminal);
         *outer = trial;
         Ok(())

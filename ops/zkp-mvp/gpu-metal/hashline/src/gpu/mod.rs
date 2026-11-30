@@ -19,6 +19,7 @@
 #[cfg(feature = "gpu-cuda")]
 mod cuda;
 pub mod metal_wide;
+pub mod metal_first_fold;
 
 // [ZK60-METAL] the Apple GPU backend: commitments only (zkp-core's Backend
 // seam). Every other device entry point stays CUDA-only, so a gpu-metal build

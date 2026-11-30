@@ -2,7 +2,8 @@
 //! This prepares the next masked fold; it does not attest that W2 satisfies it.
 
 use super::{
-    Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape, Transcript, GENERATOR,
+    CpuTiledRowEncoder, Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape,
+    Transcript, WideRowEncoder, GENERATOR,
 };
 use crate::{eq, row_fold::FoldError};
 
@@ -96,6 +97,17 @@ pub(super) fn generator_weights(
     draws: &Draws,
     ntt: &NttTables,
 ) -> Result<Vec<Fp2>, Error> {
+    generator_weights_with(source, mask_words, next, draws, ntt, &CpuTiledRowEncoder)
+}
+
+pub(super) fn generator_weights_with(
+    source: Shape,
+    mask_words: usize,
+    next: Shape,
+    draws: &Draws,
+    ntt: &NttTables,
+    encoder: &dyn WideRowEncoder,
+) -> Result<Vec<Fp2>, Error> {
     let n = source.width;
     let u_base = n + source.pads;
     let u_end = u_base + mask_words;
@@ -110,7 +122,15 @@ pub(super) fn generator_weights(
     let domain = source.domain();
     let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
     let coset = Fp::new(GENERATOR);
-    bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset);
+    bat_kernel::generator_message_with(
+        &mut weights[..n],
+        &mut scratch,
+        source.code_log,
+        &draws.pairs,
+        ntt,
+        coset,
+        encoder,
+    )?;
     drop(scratch);
     let omega = Fp::two_adic_root(source.code_log);
     for &(at, a, u) in &draws.pairs {
@@ -146,6 +166,16 @@ impl PendingSwitch<'_, '_, '_> {
     /// separately at each message coordinate. Only the W2-sized coefficient
     /// matrix is allocated. W2's fresh RS pads have zero weight.
     pub fn batch_next(&self, ntt: &NttTables) -> Result<SwitchBatch, Error> {
+        self.batch_next_with(ntt, &CpuTiledRowEncoder)
+    }
+
+    /// Same W2 batching relation as [`Self::batch_next`], executing the two
+    /// `2^source.code_log` forward NTTs through an optional [`WideRowEncoder`].
+    pub fn batch_next_with(
+        &self,
+        ntt: &NttTables,
+        encoder: &dyn WideRowEncoder,
+    ) -> Result<SwitchBatch, Error> {
         let g = self.geometry;
         let mut tr = self.transcript();
         let draws = draws(
@@ -155,7 +185,7 @@ impl PendingSwitch<'_, '_, '_> {
             &self.generators,
             self.batch.allow_zero,
         )?;
-        let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
+        let mut weights = generator_weights_with(g.a, g.mask_words, g.w2, &draws, ntt, encoder)?;
         let scale = draws.scalar.mul(self.scalar.epsilon);
         let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
             column: t.column,
