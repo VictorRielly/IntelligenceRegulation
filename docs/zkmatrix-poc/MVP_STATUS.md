@@ -977,6 +977,15 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 18:42 UTC, speed, 8B: first measured 8B factor, about 41×, on test weights
+    [MEASURED by Antigravity, read back by Claude].** Raw Llama 3 8B in BF16, alone on this Mac:
+    1,612 positions a second steady. The 8B prover stream on the current code with synthetic
+    weights, two lanes and the D55 schedule: 39.3 proved positions a second with the two GPU
+    switches on (36.4 at the defaults), 92% GPU busy, 47 GiB footprint, receipts of 818.7 MB
+    verified by the test's own verifier. The factor is 41× (44× at the defaults), against 70.9× for
+    the installed 3B classifier, so it falls with model size as Sol predicted (41×, band 29 to 56).
+    This is not yet the frozen test, which needs the trained 8B weights through a new
+    benchmark-only adapter (Stage 2) and a run with a separate CPU verifier (Stage 3).
     **Nov 30, 18:02 UTC, speed, 8B: the console approved the matched 8B factor run; Antigravity
     carries it.** Three stages. (1) Now, with no new code: raw Llama 3 8B BF16 alone on the frozen
     workload, and the 8B shape stream with test weights on the current code, giving an interim
