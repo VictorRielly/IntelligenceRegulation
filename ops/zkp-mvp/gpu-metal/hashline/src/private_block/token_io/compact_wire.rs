@@ -1,6 +1,8 @@
 //! Keep the native endpoint verifier and its transcript, with compact
 //! authenticated paths selected by the classifier's expected block profile.
 
+mod joint;
+
 use super::*;
 use super::super::wire::compact;
 use astra_column_multiproof::retained::{EndpointFrame, Opening};

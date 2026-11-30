@@ -93,6 +93,8 @@ mod accuracy_proof_tests;
 // caller. Built additively beside `endpoint_g.rs`, which the run's two
 // EXTERNAL endpoints keep unchanged (ruling M-7).
 mod boundary;
+#[allow(dead_code)] // Source draft; deliberately no profile dispatch.
+mod joint_boundary;
 // STEP S11b: the GENERALISED hidden endpoint, built ADDITIVELY beside the
 // FROZEN `private_seam.rs` (which this lane does not edit). The frozen seam
 // carries the toy and the rung profiles at exactly its 4,096-word ceiling;

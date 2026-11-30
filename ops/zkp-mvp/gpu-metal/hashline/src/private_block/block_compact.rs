@@ -35,6 +35,12 @@ fn first_fold_backend() -> Result<FirstFoldBackendMode, String> {
     FirstFoldBackendMode::from_env().map_err(|e| format!("B6b first fold backend: {e}"))
 }
 
+// J uses the same optional runtime encoder as the existing compact source.
+// It does not use the attached block tower as its commitment owner.
+pub(super) fn joint_row_encoder() -> Result<impl B6bWideRowEncoder, String> {
+    wide_encoder()
+}
+
 pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
 
 pub(super) fn revision2(sh: &Shape) -> bool { sh.profile == super::shape::W16B6B_SHIELD_T128_H24_V2 }
