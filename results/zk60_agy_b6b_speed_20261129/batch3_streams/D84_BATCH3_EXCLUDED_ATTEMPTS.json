@@ -1,0 +1,19 @@
+{
+  "scope": "Excluded incomplete stopped attempts; never included in metrics or selection.",
+  "excluded_stopped_attempts": [
+    {
+      "status": "excluded-stopped-incomplete",
+      "guard_id": "dca2653b0741",
+      "arm": "small",
+      "first_fold_slots": 1,
+      "proved_requests": 54,
+      "checked_requests": 48,
+      "serve_log_sha256": "0d66824706b61f626aef6c41c0c27c3d308a53fbda91f0a0973dbaf5b01992db",
+      "check_serve_log_sha256": "1642c946f824d0f2f757e2df9da3c7060f0d7724a527580443ff18926ec48fb5",
+      "serve_err_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "check_serve_err_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Stopped by Astra at 2026-11-30T03:58:06Z on weekly quota stop before completion (no measurement.json or terminal guard). Excluded per Claude 04:02:54Z; rerun from start.",
+      "transient_receipts_retired_for_disk_headroom": true
+    }
+  ]
+}
