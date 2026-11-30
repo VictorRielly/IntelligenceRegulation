@@ -44,7 +44,7 @@ entry there, where its limits are stated.
   - The governing measure is the overhead factor: raw inference throughput (no proving) over proof throughput on
     the same machine. For regulating AI companies the target is 1×, 5× is a concern and 10× too slow (D86).
     Measured 2026-11-30 for the 3B classifier on one M3 Ultra, steady state: about 71× (installed profile) and
-    about 412× (small receipt). The absolute headline is
+    about 195× (small receipt, after three byte-neutral speed batches; 412× before the third). The absolute headline is
     ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt verified
     (FlashProve's rate); ≥ 50 is the milestone on the way.
   - Of the classifier's proved positions, the author's own text is 9.9% and 5.8% on two public text workloads
@@ -53,8 +53,8 @@ entry there, where its limits are stated.
   shape. On 2026-11-29 a separate development profile proved the same kind of classifier request in **45.8 MB**,
   accepted by an independently built CPU-only verifier, at 97.38 bits of soundness for the whole run (checked;
   97.96 in the installed profile). Its second revision (tag `w16b6b-dev-v2`) takes 46.2 MB; generating its proof
-  takes 74.8 s against 11.3 s for the installed profile, and checking it 11.8 s on a CPU (down from 612 s and
-  42 s after two byte-neutral speed batches, with more under way), and it is not production.
+  takes 37.4 s against 11.3 s for the installed profile, and checking it 11.8 s on a CPU (down from 612 s and
+  42 s after three byte-neutral speed batches, with more under way), and it is not production.
 - **Trained 8B:** two development proofs on the CPU exist (one reported by its author and not yet read by a
   second party). Neither is at speed, and neither has a privacy acceptance.
 - **Privacy evidence** (as of 2026-11-04):

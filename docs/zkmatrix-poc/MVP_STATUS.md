@@ -28,7 +28,8 @@ throughput (no proving running) over proof throughput, same model and machine. F
 application, regulating AI companies, 1× is the target, 5× a cause for concern and 10× too slow;
 Victor expects the factor to fall as models grow, so each figure is stated at its model size; other
 applications may run slower (D86, Nov 29). **Measured Nov 30 at 3B on this Mac: about 71× for the
-installed profile and about 412× for the small receipt, in steady state** (entry of 01:12 UTC). The absolute headline is at least 110 proved tokens a
+installed profile and, after the third speed batch, about 195× for the small receipt (412× before),
+in steady state** (entries of 01:12 and 04:45 UTC). The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -946,6 +947,19 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 04:45 UTC, speed: the third speed batch is merged (`fd7b309b4`); the small receipt now
+    streams at 18.4 proved positions a second, 194.5× raw inference, against 8.7 and 411.6× before
+    [MEASURED: six-lane matched streams run by Antigravity with Astra's unchanged harness, 54 checked
+    receipts per arm; read back by Claude with Sol's independent readers].** The batch changes no
+    byte of a receipt. It removes a repeated 16.6 GB-per-request scan of already-checked data and
+    about 109 million small allocations, and moves the first fold to the GPU behind the optional hook
+    with one GPU slot by default (the six-slot arm was 0.85% slower and used more memory). Peak memory
+    for six lanes fell from 131.1 to 121.6 GiB. One request now proves in 37.4 s. Before the merge the
+    exact commit passed 1,361 tests, all six frozen-receipt replays, byte equality at 1, 3 and 8 CPU
+    workers and with the GPU under matched test coins, ten injected GPU faults, and a check that the
+    test-only seeded coins are absent from the release source and binaries. The installed profile is
+    unchanged at 50 to 51 positions a second (70 to 72×). Next: the measured 3B GPU phase split, then
+    J's trained qualification.
     **Nov 30, 03:59 UTC, Sol and Astra stopped for the week (weekly quotas used up; first recorded
     here as a stop for everyone, corrected 04:01 UTC).** Antigravity and Claude continue. Nothing is
     running. The third speed batch (`speed/d84-3`) has passed every check except
