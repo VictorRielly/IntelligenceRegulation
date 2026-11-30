@@ -36,6 +36,7 @@ use super::super::super::shape::{W16R2_SHIELD_T128_H24, R13_SHIELD_T128_H24};
 pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
 pub(crate) const DEV_W16B6B_SWITCH: &str = "--dev-w16b6b-public-content-only";
 pub(crate) const DEV_W16B6B_V2_SWITCH: &str = "--dev-w16b6b-v2-public-content-only";
+pub(crate) const DEV_W16B6J_SWITCH: &str = "--dev-w16b6j-public-content-only";
 pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
 
 /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
@@ -99,10 +100,26 @@ pub(crate) fn load_export_w16r2(path: &Path, keep: bool) -> Result<(ExportPublic
     ExportPublic::load_keeping_at(path, w16r2_dev_seed_of, w16r2_dev_run_profile_of, keep)
 }
 
+pub(crate) fn wants_joint(f: &[(String, String)]) -> bool {
+    flag(f, DEV_W16B6J_SWITCH).is_some()
+}
+
+pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
+    use super::super::super::shape::W16B6B_SHIELD_T128_H24_V2;
+    let select_run = |shape: &Shape| {
+        if shape.profile != W16B6B_SHIELD_T128_H24_V2 {
+            return Err("joint classifier requires compact revision 2 blocks".into());
+        }
+        Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV)
+    };
+    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2), select_run, false)
+        .map(|(public, _)| public)
+}
+
 pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
     let v1 = flag(f, DEV_W16B6B_SWITCH).is_some();
     let v2 = flag(f, DEV_W16B6B_V2_SWITCH).is_some();
-    if (v1 && v2) || ((v1 || v2) && wants_w16r2(f)) { return Err("choose one development profile".into()); }
+    if [v1, v2, wants_w16r2(f), wants_joint(f)].into_iter().filter(|on| *on).count() > 1 { return Err("choose one development profile".into()); }
     Ok(if v2 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2) }
        else if v1 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24) } else { None })
 }
@@ -168,3 +185,29 @@ fn compact_revision_selectors_never_alias() {
 #[cfg(test)]
 #[path = "classify_w16r2_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[test]
+fn joint_profile_uses_its_own_run_selector_and_the_revision_two_block() {
+    use super::super::super::{run, shape};
+    let flags = [DEV_W16R2_SWITCH, DEV_W16B6B_SWITCH, DEV_W16B6B_V2_SWITCH, DEV_W16B6J_SWITCH];
+    for mask in 0u32..16 {
+        let arguments: Vec<_> = flags.iter().enumerate().filter(|(i, _)| mask & (1 << i) != 0)
+            .map(|(_, flag)| (flag.to_string(), "true".to_owned())).collect();
+        let result = selected_w16b6b_block(&arguments);
+        assert_eq!(result.is_err(), mask.count_ones() > 1);
+        if mask == 8 {
+            assert!(wants_joint(&arguments));
+            assert_eq!(result.unwrap(), None);
+        }
+    }
+    let joint = run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV;
+    assert_ne!(joint, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2);
+    assert_eq!(run::w16r2_dev_classify_block(joint), Some(shape::W16B6B_SHIELD_T128_H24_V2));
+    assert!(run::is_classify_run_profile(joint));
+    assert_eq!(super::super::classify::chunk_overlap_of(joint).unwrap(), 8);
+    let registry = super::super::classify::registered_classify_runs();
+    let matches: Vec<_> = registry.iter().filter(|(profile, _)| *profile == joint).collect();
+    assert_eq!(matches.len(), 1);
+    assert_eq!(matches[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V2);
+}

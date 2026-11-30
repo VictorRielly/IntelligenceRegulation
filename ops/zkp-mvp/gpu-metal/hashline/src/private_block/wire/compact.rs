@@ -19,7 +19,7 @@ pub(super) fn empty() -> OpeningZk {
     OpeningZk { group_vecs: Vec::new(), prox_vec: Vec::new(), columns: Vec::new() }
 }
 
-fn is_empty(o: &OpeningZk) -> bool {
+pub(super) fn is_empty(o: &OpeningZk) -> bool {
     o.group_vecs.is_empty() && o.prox_vec.is_empty() && o.columns.is_empty()
 }
 
@@ -48,11 +48,7 @@ fn boundary(layout: &Layout, geom: SegGeom) -> Opening {
 pub(super) fn write(out: &mut Vec<u8>, s: &Segment, layout: &Layout, geom: SegGeom) -> Result<(), String> {
     let tag = layout.shape().hash_tag();
     let tower = s.b6b_open.as_ref().ok_or("missing compact A/H opening")?;
-    let mut bytes = Vec::new();
-    s.mask_open.write_bytes(&mut bytes);
-    mask(layout).encode(out, &bytes, &tag)?;
-    out.extend_from_slice(&(tower.len() as u32).to_le_bytes());
-    out.extend_from_slice(tower);
+    let mut bytes = write_mask_and_tower(out, &s.mask_open, tower, layout)?;
     bytes.clear();
     s.in_open.write_bytes(&mut bytes);
     boundary(layout, geom).encode(out, &bytes, &tag)?;
@@ -69,6 +65,28 @@ fn restore(r: &mut Reader<'_>, opening: Opening, root: &Digest, tag: &HashTag) -
 pub(super) fn read(r: &mut Reader<'_>, layout: &Layout, geom: SegGeom,
                    mask_root: &Digest, incoming: &Digest) -> Result<(MaskOpening, Vec<u8>, OpeningZk), String> {
     let tag = layout.shape().hash_tag();
+    let (mask, tower) = read_mask_and_tower(r, layout, mask_root)?;
+    let data = restore(r, boundary(layout, geom), incoming, &tag)?;
+    let mut br = Reader { bytes: &data, pos: 0 };
+    let edge = br.hiding(Dim::endpoint(layout), geom.sites, geom.boundary_rows)?;
+    if br.pos != data.len() {
+        return Err("compact opening disagrees with native geometry".into());
+    }
+    Ok((mask, tower, edge))
+}
+
+pub(super) fn write_mask_and_tower(out: &mut Vec<u8>, mask_open: &MaskOpening, tower: &[u8], layout: &Layout) -> Result<Vec<u8>, String> {
+    let tag = layout.shape().hash_tag();
+    let mut bytes = Vec::new();
+    mask_open.write_bytes(&mut bytes);
+    mask(layout).encode(out, &bytes, &tag)?;
+    out.extend_from_slice(&(tower.len() as u32).to_le_bytes());
+    out.extend_from_slice(tower);
+    Ok(bytes)
+}
+
+pub(super) fn read_mask_and_tower(r: &mut Reader<'_>, layout: &Layout, mask_root: &Digest) -> Result<(MaskOpening, Vec<u8>), String> {
+    let tag = layout.shape().hash_tag();
     let mask_bytes = restore(r, mask(layout), mask_root, &tag)?;
     let mut mr = Reader { bytes: &mask_bytes, pos: 0 };
     let mask = mr.mask(layout.m_rows())?;
@@ -77,11 +95,6 @@ pub(super) fn read(r: &mut Reader<'_>, layout: &Layout, geom: SegGeom,
     let end = r.pos.checked_add(len).ok_or("compact A/H extent overflow")?;
     let tower = r.bytes.get(r.pos..end).ok_or("truncated compact A/H opening")?.to_vec();
     r.pos = end;
-    let data = restore(r, boundary(layout, geom), incoming, &tag)?;
-    let mut br = Reader { bytes: &data, pos: 0 };
-    let edge = br.hiding(Dim::endpoint(layout), geom.sites, geom.boundary_rows)?;
-    if mr.pos != mask_bytes.len() || br.pos != data.len() {
-        return Err("compact opening disagrees with native geometry".into());
-    }
-    Ok((mask, tower, edge))
+    if mr.pos != mask_bytes.len() { return Err("compact opening disagrees with native geometry".into()); }
+    Ok((mask, tower))
 }

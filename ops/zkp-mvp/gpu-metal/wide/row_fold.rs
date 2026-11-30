@@ -125,9 +125,10 @@ impl RowFoldBackend for CpuRowFoldBackend {
     where
         'b: 'a,
     {
+        let union = batch.union.ok_or_else(|| RowFoldBackendError("not a paired A/H batch".into()))?;
         if batch.k == 0
-            || a_message.len() != batch.union.a.capacity_words
-            || h_message.len() != batch.union.h.capacity_words
+            || a_message.len() != union.a.capacity_words
+            || h_message.len() != union.h.capacity_words
         {
             return Err(RowFoldBackendError("invalid source message geometry".into()));
         }
@@ -136,8 +137,8 @@ impl RowFoldBackend for CpuRowFoldBackend {
             message: Some(dense::CpuMessage::Base(dense::BaseRows::new(
                 a_message,
                 h_message,
-                batch.union.a.rows,
-                batch.union.rows,
+                union.a.rows,
+                union.rows,
                 batch.width,
             ))),
         }))
@@ -155,9 +156,10 @@ pub fn cpu_resume_session<'a, 'b>(
 where
     'b: 'a,
 {
+    let union = batch.union.ok_or_else(|| RowFoldBackendError("not a paired A/H batch".into()))?;
     if batch.k == 0
-        || a_message.len() != batch.union.a.capacity_words
-        || h_message.len() != batch.union.h.capacity_words
+        || a_message.len() != union.a.capacity_words
+        || h_message.len() != union.h.capacity_words
         || challenges.len() > batch.k
     {
         return Err(RowFoldBackendError(
@@ -167,8 +169,8 @@ where
     let mut msg = dense::CpuMessage::Base(dense::BaseRows::new(
         a_message,
         h_message,
-        batch.union.a.rows,
-        batch.union.rows,
+        union.a.rows,
+        union.rows,
         batch.width,
     ));
     for &x in challenges {
@@ -204,7 +206,7 @@ struct Weighted<'a> {
 }
 
 pub struct Batch<'a> {
-    union: RowUnion,
+    union: Option<RowUnion>,
     extent: usize,
     width: usize,
     k: usize,
@@ -233,18 +235,30 @@ impl<'a> Batch<'a> {
         }
         audit_claims(union.a, a, false)?;
         audit_claims(union.h, h, true)?;
-        let extent = union
-            .rows
+        Self::from_weighted(Some(union), union.rows, union.a.width_log,
+                            &[(union.a, 0, a), (union.h, union.a.rows, h)], allow_zero)
+    }
+
+    #[cfg(feature = "native")]
+    fn single(shape: Layout, sites: &[Published<'a>], allow_zero: bool) -> Result<Self, FoldError> {
+        if sites.is_empty() { return Err(FoldError::ClaimSchedule); }
+        audit_claims(shape, sites, false)?;
+        Self::from_weighted(None, shape.rows, shape.width_log, &[(shape, 0, sites)], allow_zero)
+    }
+
+    fn from_weighted(union: Option<RowUnion>, rows: usize, width_log: u32,
+                     groups: &[(Layout, usize, &[Published<'a>])], allow_zero: bool) -> Result<Self, FoldError> {
+        let extent = rows
             .checked_next_power_of_two()
             .ok_or(FoldError::Geometry)?;
         let k = extent.trailing_zeros() as usize;
-        let width = 1usize << union.a.width_log;
+        let width = 1usize << width_log;
         if 1 + 2 * k > width || extent.checked_mul(width).is_none() {
             return Err(FoldError::Geometry);
         }
         let mut targets = Fp2::ZERO;
         let mut terms = Vec::new();
-        for (shape, base, claims) in [(union.a, 0, a), (union.h, union.a.rows, h)] {
+        for &(shape, base, claims) in groups {
             for p in claims {
                 if p.claim.layout != shape {
                     return Err(FoldError::Geometry);
@@ -279,15 +293,15 @@ impl<'a> Batch<'a> {
     }
 
     pub fn a_rows(&self) -> usize {
-        self.union.a.rows
+        self.union.expect("paired A/H backend batch").a.rows
     }
 
     pub fn h_rows(&self) -> usize {
-        self.union.h.rows
+        self.union.expect("paired A/H backend batch").h.rows
     }
 
     pub fn total_rows(&self) -> usize {
-        self.union.rows
+        self.union.expect("paired A/H backend batch").rows
     }
 
     pub fn extent(&self) -> usize {
@@ -396,7 +410,8 @@ impl<'a> Batch<'a> {
         a: &[Fp],
         h: &[Fp],
     ) -> Result<Fp2, FoldError> {
-        if (a.len(), h.len(), pending.point.len()) != (self.union.a.rows, self.union.h.rows, self.k)
+        let union = self.union.ok_or(FoldError::Geometry)?;
+        if (a.len(), h.len(), pending.point.len()) != (union.a.rows, union.h.rows, self.k)
         {
             return Err(FoldError::Geometry);
         }
@@ -580,10 +595,11 @@ fn start(
     if !canonical(sum) {
         return Err(FoldError::NonCanonical);
     }
+    let union = batch.union.ok_or(FoldError::Geometry)?;
     let mut shape = [0u8; 40];
     for (slot, count) in shape.chunks_exact_mut(8).zip([
-        batch.union.a.rows,
-        batch.union.h.rows,
+        union.a.rows,
+        union.h.rows,
         batch.width,
         pad,
         policy.sample_count,
@@ -715,7 +731,8 @@ fn prove_with_input_and_backend(
     backend: &dyn RowFoldBackend,
 ) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
     let source = input.view();
-    let (a, h) = (batch.union.a, batch.union.h);
+    let union = batch.union.ok_or(FoldError::Geometry)?;
+    let (a, h) = (union.a, union.h);
     let pad = policy.words_per_row;
     if batch.k == 0
         || source.a_message.len() != a.capacity_words
@@ -737,7 +754,7 @@ fn prove_with_input_and_backend(
         rounds: Vec::with_capacity(batch.k),
     };
     let mut point = Vec::with_capacity(batch.k);
-    let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, batch.union.rows, pad));
+    let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, union.rows, pad));
     for _ in 0..batch.k {
         let q = message.round(&point).map_err(|_| FoldError::Backend)?;
         let mask_q = u.round(&point);
@@ -781,6 +798,85 @@ pub fn replay(
         return Err(FoldError::Geometry);
     }
     let (epsilon, mut target) = start(batch, policy, roots, proof.mask_sum, tr)?;
+    let mut point = Vec::with_capacity(batch.k);
+    for &round in &proof.rounds {
+        let (x, next) = advance(round, target, tr)?;
+        point.push(x);
+        target = next;
+    }
+    Ok(Pending {
+        point,
+        epsilon,
+        target,
+    })
+}
+
+#[cfg(feature = "native")]
+fn first_fold(
+    half_rows: usize,
+    width: usize,
+    point: Fp2,
+    mut word: impl FnMut(usize, usize) -> Fp2,
+) -> Vec<Fp2> {
+    let mut out = Vec::with_capacity(half_rows * width);
+    for i in 0..half_rows {
+        for j in 0..width {
+            let l = word(i, j);
+            let r = word(i + half_rows, j);
+            out.push(l.add(point.mul(r.sub(l))));
+        }
+    }
+    out
+}
+
+#[cfg(feature = "native")]
+fn prove_prebound(
+    batch: &Batch<'_>, pad: usize, u: &Mask<'_>, sum: Fp2, epsilon: Fp2,
+    mut target: Fp2, tr: &mut impl Channel, source_m: impl Fn(usize, usize) -> Fp2 + Sync + Copy,
+    source_p: impl Fn(usize, usize) -> Fp2 + Copy,
+) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+    let mut proof = FoldProof {
+        mask_sum: sum,
+        rounds: Vec::with_capacity(batch.k),
+    };
+    let mut point = Vec::with_capacity(batch.k);
+    let (mut message, mut pads) = (Vec::new(), Vec::new());
+    for round in 0..batch.k {
+        let q = if round == 0 {
+            batch.round(&point, source_m)
+        } else {
+            batch.round(&point, |r, c| message[r * batch.width + c])
+        };
+        let mask_q = u.round(&point);
+        let [c, l, s] = std::array::from_fn(|i| epsilon.mul(q[i]).add(mask_q[i]));
+        if c.double().add(l).add(s) != target {
+            return Err(FoldError::ProverSum);
+        }
+        let msg = [c, s];
+        let (x, next) = advance(msg, target, tr)?;
+        if round == 0 {
+            message = first_fold(batch.extent / 2, batch.width, x, source_m);
+            pads = first_fold(batch.extent / 2, pad, x, source_p);
+        } else {
+            shrink(&mut message, x);
+            shrink(&mut pads, x);
+        }
+        point.push(x);
+        proof.rounds.push(msg);
+        target = next;
+    }
+    let pending = Pending {
+        point,
+        epsilon,
+        target,
+    };
+    Ok((proof, pending, FoldedSource { message, pads }))
+}
+
+#[cfg(feature = "native")]
+fn replay_prebound(batch: &Batch<'_>, proof: &FoldProof, epsilon: Fp2, mut target: Fp2,
+                   tr: &mut impl Channel) -> Result<Pending, FoldError> {
+    if proof.rounds.len() != batch.k { return Err(FoldError::Geometry); }
     let mut point = Vec::with_capacity(batch.k);
     for &round in &proof.rounds {
         let (x, next) = advance(round, target, tr)?;

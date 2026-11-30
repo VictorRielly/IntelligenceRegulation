@@ -11,6 +11,9 @@ use zk60_b6b_opening_dev::row_fold::native::{
 
 const MAGIC: &[u8; 8] = b"HLB6BT01";
 
+mod joint;
+pub use joint::JointWire;
+
 struct LaterWire {
     columns: Columns,
     rounds: usize,
@@ -86,22 +89,7 @@ impl TowerWire {
         out.extend_from_slice(&first);
         self.second.write(&mut out, &proof.second)?;
         self.third.write(&mut out, &proof.third)?;
-        let base = &proof.base;
-        if base.message_response.len() != self.message_words
-            || base.pad_response.len() != self.pad_words
-            || base.columns.len() != self.base.count
-        {
-            return Err("BASE geometry mismatch");
-        }
-        out.extend_from_slice(&base.mask_root);
-        put_extension(&mut out, base.mask_target)?;
-        for f in base.message_response.iter().chain(&base.pad_response) {
-            put_extension(&mut out, *f)?;
-        }
-        for entry in &base.columns {
-            native_record(&mut out, entry.at, &entry.data, self.base)?;
-            native_body(&mut out, &entry.mask, self.base)?;
-        }
+        write_base(&mut out, &proof.base, self.base, self.message_words, self.pad_words)?;
         Ok(out)
     }
 
@@ -114,33 +102,10 @@ impl TowerWire {
         let first = self.first.decode(take(&mut input, n)?, a_root, h_root)?;
         let second = self.second.read(&mut input)?;
         let third = self.third.read(&mut input)?;
-        let mask_root = take(&mut input, 32)?.try_into().unwrap();
-        let mask_target = extension(&mut input)?;
-        let mut words = |n| {
-            (0..n)
-                .map(|_| extension(&mut input))
-                .collect::<Result<Vec<_>>>()
-        };
-        let message_response = words(self.message_words)?;
-        let pad_response = words(self.pad_words)?;
-        let columns = (0..self.base.count)
-            .map(|_| {
-                let at = self.base.index(&mut input)? as usize;
-                let data = read_body(&mut input, self.base)?;
-                let mask = read_body(&mut input, self.base)?;
-                Ok(BaseColumn { at, data, mask })
-            })
-            .collect::<Result<Vec<_>>>()?;
+        let base = read_base(&mut input, self.base, self.message_words, self.pad_words)?;
         if !input.is_empty() {
             return Err("trailing tower bytes");
         }
-        let base = BaseProof {
-            mask_root,
-            mask_target,
-            message_response,
-            pad_response,
-            columns,
-        };
         Ok(TowerProof {
             first,
             second,
@@ -148,4 +113,44 @@ impl TowerWire {
             base,
         })
     }
+}
+
+fn write_base(out: &mut Vec<u8>, base: &BaseProof, geometry: Columns, message_words: usize, pad_words: usize) -> Result<()> {
+    if base.message_response.len() != message_words
+        || base.pad_response.len() != pad_words
+        || base.columns.len() != geometry.count
+    {
+        return Err("BASE geometry mismatch");
+    }
+    out.extend_from_slice(&base.mask_root);
+    put_extension(out, base.mask_target)?;
+    for f in base.message_response.iter().chain(&base.pad_response) {
+        put_extension(out, *f)?;
+    }
+    for entry in &base.columns {
+        native_record(out, entry.at, &entry.data, geometry)?;
+        native_body(out, &entry.mask, geometry)?;
+    }
+    Ok(())
+}
+
+fn read_base(input: &mut &[u8], geometry: Columns, message_words: usize, pad_words: usize) -> Result<BaseProof> {
+    let mask_root = take(input, 32)?.try_into().unwrap();
+    let mask_target = extension(input)?;
+    let mut words = |n| {
+        (0..n)
+            .map(|_| extension(input))
+            .collect::<Result<Vec<_>>>()
+    };
+    let message_response = words(message_words)?;
+    let pad_response = words(pad_words)?;
+    let columns = (0..geometry.count)
+        .map(|_| {
+            let at = geometry.index(input)? as usize;
+            let data = read_body(input, geometry)?;
+            let mask = read_body(input, geometry)?;
+            Ok(BaseColumn { at, data, mask })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(BaseProof { mask_root, mask_target, message_response, pad_response, columns })
 }

@@ -381,20 +381,47 @@ pub(crate) fn segment_len(lay: &Layout, g: SegGeom) -> usize {
         + RUN_TRAILER
 }
 
-/// The typed shape check of one segment, run by the prover's encoder and by
-/// the verifier's decoder alike.
-fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String> {
-    let sh = lay.shape();
-    let ed = Dim::endpoint(lay);
-    if s.slots.len() != lay.n_slots() {
+fn validate_slots(slots: &[SlotProof], lay: &Layout) -> Result<(), String> {
+    if slots.len() != lay.n_slots() {
         return Err("private run wire: slot count".into());
     }
-    for (i, sp) in s.slots.iter().enumerate() {
+    for (i, sp) in slots.iter().enumerate() {
         let (n, e, d) = lay.slots()[i];
         if sp.sc.rounds.len() != n + e || sp.sc.rounds.iter().any(|x| x.len() != d + 1) || sp.terms.len() != lay.slot_terms(i) {
             return Err("private run wire: argument shape".into());
         }
     }
+    Ok(())
+}
+
+fn write_slots(out: &mut Vec<u8>, slots: &[SlotProof]) {
+    for sp in slots {
+        out.extend_from_slice(&sp.scalar.to_bytes());
+        sp.sc.write_bytes(out);
+        for t in &sp.terms {
+            out.extend_from_slice(&t.to_bytes());
+        }
+    }
+}
+
+fn read_slots(r: &mut Reader<'_>, lay: &Layout) -> Result<Vec<SlotProof>, String> {
+    let mut slots = Vec::with_capacity(lay.n_slots());
+    for s in 0..lay.n_slots() {
+        let (n, e, d) = lay.slots()[s];
+        let scalar = r.fp2()?;
+        let rounds = (0..n + e).map(|_| r.fp2_vec(d + 1)).collect::<Result<Vec<_>, String>>()?;
+        let terms = r.fp2_vec(lay.slot_terms(s))?;
+        slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
+    }
+    Ok(slots)
+}
+
+/// The typed shape check of one segment, run by the prover's encoder and by
+/// the verifier's decoder alike.
+fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String> {
+    let sh = lay.shape();
+    let ed = Dim::endpoint(lay);
+    validate_slots(&s.slots, lay)?;
     if s.b_root.is_some() != g.commits_boundary() || s.out_open.is_some() != g.closes_output() {
         return Err("private run wire: this segment's parts are not the run schedule's".into());
     }
@@ -434,13 +461,7 @@ pub(crate) fn encode_segment(s: &Segment, lay: &Layout, g: SegGeom, binding: &Di
     for root in [&s.a_root, &s.h_root, &s.mask_root] {
         out.extend_from_slice(root);
     }
-    for sp in &s.slots {
-        out.extend_from_slice(&sp.scalar.to_bytes());
-        sp.sc.write_bytes(&mut out);
-        for t in &sp.terms {
-            out.extend_from_slice(&t.to_bytes());
-        }
-    }
+    write_slots(&mut out, &s.slots);
     if wide {
         compact::write(&mut out, s, lay, g)?;
     } else {
@@ -490,14 +511,7 @@ pub(crate) fn decode_segment_with_root(bytes: &[u8], lay: &Layout, g: SegGeom, b
     }
     let b_root = if g.commits_boundary() { Some(r.take::<32>()?) } else { None };
     let (a_root, h_root, mask_root) = (r.take::<32>()?, r.take::<32>()?, r.take::<32>()?);
-    let mut slots = Vec::with_capacity(lay.n_slots());
-    for s in 0..lay.n_slots() {
-        let (n, e, d) = lay.slots()[s];
-        let scalar = r.fp2()?;
-        let rounds = (0..n + e).map(|_| r.fp2_vec(d + 1)).collect::<Result<Vec<_>, String>>()?;
-        let terms = r.fp2_vec(lay.slot_terms(s))?;
-        slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
-    }
+    let slots = read_slots(&mut r, lay)?;
     let (mask_open, b6b_open, a_open, h_open, in_open) = if wide {
         let root = incoming.ok_or("compact classifier requires the previous commitment")?;
         let (mask, tower, edge) = compact::read(&mut r, lay, g, &mask_root, root)?;
@@ -525,3 +539,4 @@ pub(crate) fn decode_segment_with_root(bytes: &[u8], lay: &Layout, g: SegGeom, b
 pub(crate) mod fork;
 
 pub(crate) mod compact;
+pub(crate) mod joint;
