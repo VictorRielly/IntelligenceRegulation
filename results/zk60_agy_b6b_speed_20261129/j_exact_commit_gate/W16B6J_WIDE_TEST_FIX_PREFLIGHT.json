@@ -1,0 +1,74 @@
+{
+  "schema": "zk60-w16b6j-wide-test-fix-preflight/1",
+  "base_commit": "b557f308352b27c5ced2f8c47f41bcdbe97a0514",
+  "base_j_commit": "26575600dfe4acbf66eb067ae8125a7fe80e9bac",
+  "base_branch": "size/w16b6j",
+  "patch_file": "results/zk60_agy_b6b_speed_20261129/j_exact_commit_gate/W16B6J_WIDE_TEST_FIX_ON_B557F3083.patch",
+  "patch_bytes": 650,
+  "patch_sha256": "098f0d41ea0b815c6776ccec92bcff138199d62cabe074dae3cfeb484683e1a7",
+  "git_apply_forward_check": "PASS",
+  "git_apply_reverse_check": "PASS",
+  "qualified_j_receipt_bytes": 31275588,
+  "qualified_j_archive_sha256": "42683f4be48a3aec5eefac9f75ab111c538e15eb4e3b81c045246fa3d7043346",
+  "source_identity_check": {
+    "total_six_crate_files": 358,
+    "changed_vs_b557f3083": [
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs"
+    ],
+    "changed_vs_qualified_j_all_cfg_test": [
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs",
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs"
+    ],
+    "unchanged_six_crate_files_byte_identical_to_qualified_j": 352,
+    "changed_production_files_count": 0,
+    "wide_tests_cfg_test_gate": "wide/row_fold/native.rs:1068 #[cfg(test)] mod tests;",
+    "qualified_j_six_crate_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+    "b557f3083_six_crate_sha256": "66680ff703769aaac4222328d4d87fbab045ccebd8c6652a005ba473ea1f3782",
+    "patched_six_crate_sha256": "c84979ee6ce9fad63fc8c19114a475558ef65da5277223f74aec99541997c80a",
+    "unchanged_352_six_crate_files_sha256": "5a23303eb28c2894beeb74c56dac548ca36c0d6ee563cf9faaefd5f6110ff443"
+  },
+  "changed_files_rationale": [
+    {
+      "file": "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs",
+      "cfg_test_gate": "wide/row_fold/native.rs:1068 #[cfg(test)] mod tests;",
+      "reason": "Wrap layout-only unit test fixture field `Batch { union: RowUnion::new(a, h).unwrap(), ... }` in `Some(...)` at line 255 to match W16B6J's `Batch.union: Option<RowUnion>` type change (`wide/row_fold.rs:209`)."
+    }
+  ],
+  "verification_run_all_five_remaining_crate_suites": {
+    "guard_run_id": "f2096d262944",
+    "exit": 0,
+    "wall_s": 45.29,
+    "peak_rss_gib": 0.99,
+    "crate_test_results": {
+      "wide/native": [
+        "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "zkp-core": [
+        "test result: ok. 86 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.96s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "multiproof": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "private-block-kernel": [
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "private-block-kernel-shaped": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    }
+  }
+}

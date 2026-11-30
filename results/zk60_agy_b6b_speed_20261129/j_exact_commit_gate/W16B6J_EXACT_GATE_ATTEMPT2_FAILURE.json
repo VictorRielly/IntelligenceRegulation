@@ -1,0 +1,64 @@
+{
+  "schema": "zk60-w16b6j-exact-gate-attempt2-failure/1",
+  "commit": "b557f308352b27c5ced2f8c47f41bcdbe97a0514",
+  "branch": "size/w16b6j",
+  "status": "stopped_on_cfg_test_compile_error",
+  "completed_phases": {
+    "j-build-metal": {
+      "run_id": "72114f3b8649",
+      "exit": 0,
+      "child_wall_seconds": 78.15,
+      "peak_rss_gib": 2.02,
+      "peak_vram_mib": null,
+      "ts_end": "2026-11-30T06:05:27Z"
+    },
+    "j-build-cpu": {
+      "run_id": "bfda24aee575",
+      "exit": 0,
+      "child_wall_seconds": 62.41,
+      "peak_rss_gib": 1.82,
+      "peak_vram_mib": null,
+      "ts_end": "2026-11-30T06:06:29Z"
+    },
+    "j-suite-hashline-integration": {
+      "run_id": "b89d727b1b57",
+      "exit": 0,
+      "child_wall_seconds": 154.35,
+      "peak_rss_gib": 5.5,
+      "peak_vram_mib": 5665,
+      "ts_end": "2026-11-30T06:09:04Z"
+    },
+    "j-suite-hashline-docs": {
+      "run_id": "57261c08b914",
+      "exit": 0,
+      "child_wall_seconds": 0.68,
+      "peak_rss_gib": 0.29,
+      "peak_vram_mib": 512,
+      "ts_end": "2026-11-30T06:09:05Z"
+    },
+    "j-suite-hashline-lib-bins": {
+      "run_id": "be98be4284e9",
+      "exit": 0,
+      "child_wall_seconds": 615.78,
+      "peak_rss_gib": 9.73,
+      "peak_vram_mib": 1052,
+      "ts_end": "2026-11-30T06:19:21Z",
+      "result": "1071 passed; 0 failed; 158 ignored"
+    }
+  },
+  "failed_phase": {
+    "phase": "j-suite-wide-native",
+    "run_id": "b6902e98edca",
+    "exit": 101,
+    "child_wall_seconds": 8.75,
+    "peak_rss_gib": 0.5,
+    "peak_vram_mib": null,
+    "ts_end": "2026-11-30T06:19:30Z",
+    "file": "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs",
+    "line": 255,
+    "cfg_test_gate": "wide/row_fold/native.rs:1068 #[cfg(test)] mod tests;",
+    "error": "error[E0308]: mismatched types: expected `Option<RowUnion>`, found `RowUnion` at `union: RowUnion::new(a, h).unwrap(),`",
+    "root_cause": "W16B6J changed `Batch.union` from `RowUnion` to `Option<RowUnion>` for single-source J folds (`wide/row_fold.rs:209`), leaving the layout-only unit test fixture in `wide/row_fold/native/tests.rs:255` unwrapped.",
+    "production_code_affected": false
+  }
+}

@@ -1,0 +1,13 @@
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
+index 12f89ec..07ed088 100644
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
+@@ -252,7 +252,7 @@ fn installed_shape_prices_two_paths_and_no_extra_switch_row_for_u() {
+     // A layout-only fixture. No installed witness, encoded rows or tables
+     // are created in this test.
+     let batch = Batch {
+-        union: RowUnion::new(a, h).unwrap(),
++        union: Some(RowUnion::new(a, h).unwrap()),
+         width: 1 << 20,
+         extent: 128,
+         k: 7,
