@@ -970,7 +970,10 @@ item was re-checked against the source by the coordinator.
     a second are not, at 3B; the security floor is met. Three of Antigravity's Lean branches for the
     D63 statements, held since Nov 29 while efficiency came first, are read: the warning cleanup is merged (whole tree builds with no warning, standard
     axioms only), the export audit waits for a test build at the current head, and the third needs a
-    rebase. Antigravity's queue for this week is in the coordination file. The free
+    rebase. Antigravity's queue for this week is in the coordination file. *At 16:24 UTC:* the export
+    audit is merged too, after its test build at the head and the prover's full CPU library suite
+    (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
+    arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
     **Nov 30, 12:18 UTC, evidence gap (tick 81) [COUNTED by the researcher from the export tests and
     logs; citations checked by Claude]:** no value-by-value check of the public tables (mask, rope,
