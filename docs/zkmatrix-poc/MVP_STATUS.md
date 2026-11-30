@@ -946,6 +946,15 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 01:43 UTC, receipt size, joint boundary commitment J: correct and the size modeled, but
+    over its time line, so held [MEASURED by Sol on the native test build; record f82b568d...].** One
+    native J opening over the 27 boundary planes was accepted at 648,432 bytes, the modeled figure
+    and under the 650,000-byte pass line, and all seven kinds of tampering were refused. It added
+    1.07 s of proving against the sequential openings it replaces (1.29 s against 0.22 s), above the
+    1.00 s stop line set beforehand; its added memory was not captured. The line is kept as set: J
+    waits for a breakdown of that time, an attempt to bring it under 1 s with the same bytes, and a
+    memory figure that cannot miss a short run. J would bring the small receipt from 46.2 MB to about
+    31.3 MB.
     **Nov 30, 01:20 UTC, research tick 78 (boundary and endpoint openings): small, and not reached by
     the older B6a switch [Claude researcher, reading and arithmetic; script re-run identically, key
     citations checked].** In the built B6a tree the switch covers only the A and H openings; the 31
