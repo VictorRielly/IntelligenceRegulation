@@ -707,3 +707,5 @@ import ZK60Formal.KernelLaunch
 import ZK60Formal.BatKernel
 import ZK60Formal.OracleKernel
 import ZK60Formal.FirstFoldKernel
+import ZK60Formal.HonestShieldHooksComp
+import ZK60Formal.HonestShieldBndOracle
