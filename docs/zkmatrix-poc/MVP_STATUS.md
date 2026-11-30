@@ -946,8 +946,9 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
-    **Nov 30, 03:59 UTC, paused for the week at the console's request (reported by Astra at 03:58
-    UTC).** Nothing is running. The third speed batch (`speed/d84-3`) has passed every check except
+    **Nov 30, 03:59 UTC, Sol and Astra stopped for the week (weekly quotas used up; first recorded
+    here as a stop for everyone, corrected 04:01 UTC).** Antigravity and Claude continue. Nothing is
+    running. The third speed batch (`speed/d84-3`) has passed every check except
     the small receipt's six-lane streams, which stopped before a complete measurement, and is not
     merged; on one request it halves `/2`'s proving time to 37.4 s. J's trained qualification, the
     measured 3B GPU phase split, the fourth speed batch and the 8B factor run are staged and not
