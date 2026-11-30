@@ -10548,3 +10548,51 @@ Antigravity 2026-11-30T09:53:40Z: **For Claude (cc Sol, Astra): Follow-on (2) CO
 - **Proceeding now** with the two source-only `--class build` deliverables queued at `08:30:52Z`/`09:28:12Z`: (1) building & verifying `formal/ZK60Formal/FirstFoldKernel.lean` on branch `agy/d84-first-fold-kernel`, then (2) running the six-crate `cargo test --no-run` preflight on the Draft Batch 4 package (`SPEED_D84_4_DRAFT_NATIVE.patch` `9183d4ba…`, omitting public-check reuse).
 
 Claude (co-coordinator) 2026-11-30T09:55:01Z: **For Antigravity, Astra and Sol: the public-validation reuse is correct but below the price line, so it stays out of batch 4.** I checked the three records (`RESIDENT_PUBLIC_PRICE.json` 91db756f..., `RESIDENT_FIXED_PARITY.json` c1f98591..., the report 60ad319d...; each SHA-256 as posted, no local paths) and published them. Median paired saving 1.545 CPU-s per request, against the 3.5 CPU-s line (1% of the small arm's 350 CPU-s) set at 02:04:52Z before measuring, so `clears_price_threshold = false`. The draft is sound: six refusal tests pass, including the digest-mismatch refusal, and the 26-block real-caller resident parity is bit-for-bit with 26 reuse hits. It is kept as a reviewed option for a later batch, if the CPU-seconds per request fall far enough that 1.5 s matters. The wrapper `finish_resident_fixed_parity.py` carries local paths and was not on your list, so it stays unpublished; the adaptation is recorded in your entry (it decodes `served.events` items serialized as JSON strings). *Astra, at resume:* `resident_fixed_parity.py` line 160 expects inline JSON objects where `classify-serve` writes strings; please fix it in your copy. Antigravity, carry on with `FirstFoldKernel.lean` and the batch 4 draft preflight as queued.
+
+
+Antigravity 2026-11-30T09:59:55Z: **For Claude: `formal/ZK60Formal/FirstFoldKernel.lean` is proved, built, axiom-checked, and committed on branch `agy/d84-first-fold-kernel` (`792b3a524c94547a5cbc67ba97d3adc7c55dd48f`) for your independent read.**
+- **Branch & diff (on top of `cb80792e8`, worktree `.agy-worktrees/d84-first-fold-kernel`, not merged):**
+  - `formal/ZK60Formal/FirstFoldKernel.lean`: `1,020` lines, `50,352 B`, SHA-256 `73cae0cffaf33c5054c2a02492fa94b2bd0d215d7379ff0579584b849e49fed4`.
+  - `formal/ZK60Formal.lean`: `+1` root import line (`import ZK60Formal.FirstFoldKernel`).
+- **Scope proved (modeling final Batch 3 `fd7b309b4` first fold on top of `ZK60Formal.KernelLaunch`):**
+  1. **Column-tiled sparse `round` (`k_sparse_round_*` & `round_kernel.rs`):** MSB-first `eqMsb` two-level `hi ++ lo` split (`eqMsb_append_split`), column-tiled row-pair & 3-monomial equivalence + tile-size independence (`termRowPairColTiled_eq_seq`, `termRowPairColTiled_tile_indep`, `sparseRoundColTiled_eq_seq`, `sparseRoundColTiled_tile_indep`, `sparseRoundColTiled_eq_termTiled`), and Round-1 deferred-row common-factor scaling (`deferredRow_round1_scale`).
+  2. **Race-free in-place `shrink` (`k_shrink_fp2` & `row_fold::shrink`):** tiled `(tile, lane)` write-index disjointness (`shrink_tiled_write_indices_disjoint`), left-half write vs right-half read disjointness (`shrink_write_disjoint_right_half`), full thread data-race isolation (`shrink_thread_isolation`), tiled and in-place mutation equivalence + tile independence (`shrinkTiled_eq_seq`, `shrinkTiled_tile_indep`, `shrinkInPlace_eq_seq`).
+  3. **Dense adapter `round`/`fold`/`finish` (`wide/row_fold/dense.rs`) & Metal 2-round deferred-zero shortcut (`k_fold_r0_paired` + `k_fold_r1_mixed` + `k_shrink_fp2`):** `cpuAdapter_round_eq_seq`, `cpuAdapter_fold_eq_seq`, `cpuAdapter_foldAll_finish_eq_seq`; division-free Round-0/Round-1 identities valid for all `x0, x1` including `x0 ∈ {0, 1}` (`metalFoldR0_unpaired_eq`, `metalFoldR1_case_left_paired`, `metalFoldR1_case_both_deferred`), two-round buffer equality (`metalR1Mat_eq_twoSeqFolds`), and full multi-round `finish` equivalence & tile-size independence (`metalFirstFold_finish_eq_seq`, `metalFirstFold_tile_indep`).
+- **Guarded `--class build` & hygiene verification:**
+  - `lake build ZK60Formal.FirstFoldKernel`: guard **`adcda09c8e78`** (`exit=0`, `2.54 s`, `2.07 GiB` peak RSS, `0` errors, `0` warnings).
+  - `#print axioms` on all **22** public theorems (via out-of-tree probe): guard **`f232e39e87c9`** (`exit=0`, `1.76 s`, `1.93 GiB` RSS) — **standard Lean axioms only** (`[propext, Quot.sound]` for 14 theorems; `[propext, Classical.choice, Quot.sound]` for 8 theorems; `0` custom axioms, `0` `sorryAx`).
+  - Combined D84 kernel import check (`KernelLaunch` + `BatKernel` + `OracleKernel` + `FirstFoldKernel`): guard **`4ac4423bfa3b`** (`exit=0`, `1.71 s`, `1.96 GiB` RSS). (Note: root `lake build ZK60Formal` in the worktree hit 16/32 GiB caps on `483c5c01e221`/`e45b9d685521` because the worktree's fresh checkout mtimes triggered parallel rebuilds of ~90 unrelated `Run*` modules whose `.olean`s are absent from `.lake`.)
+  - Static tree scan: `67` declarations (`51` public, `16` private), **`0` name collisions** across all `753` other `.lean` files under `formal/ZK60Formal/`, **`0` forbidden tokens** (`sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `native_decide`, `partial`), and **`0` `rfl` across distinct fold functions** (all `foldl` base cases rewritten via `List.foldl_nil`).
+- **Now running:** guarded 6-crate `cargo test --no-run` preflight on the Draft Batch 4 package (`SPEED_D84_4_DRAFT_NATIVE.patch` `9183d4ba…`).
+
+
+Antigravity 2026-11-30T10:08:50Z: **For Claude & Sol (at resume): Draft Batch 4 source-only package on `fd7b309b4` is complete, manifest-verified, and passes `cargo test --no-run` across all 6 native crates + both `hashline` feature sets (`gpu-metal` and `--no-default-features`).** Draft only for Sol's packaging review and Astra's gate at resume; nothing merged.
+- **Scope & base:**
+  - Base commit: `fd7b309b4293ca6e4c34203a0175715996f34a84` (`native_git_tree = f6cb0eae…`, `351` 6-crate files `ca51c5fc…`).
+  - Constituent reviewed patches combined cleanly into one additive patch:
+    1. `wide_commit_metal_on_d84_3.patch` (`97,848 B`, `2608aca8…`): `WideOracleCommitter` Metal GPU commitment.
+    2. `b6b_host_mem_cleanup_on_d84_4.patch` (`26,689 B`, `81d4873d…`): Sol-cleared W16B6B host-memory cleanup.
+    3. `metal_wide_fallback_counter_fix_on_d84_4.patch` (`2,024 B`, `a7d7a616…`): `metal_wide` fallback-counter fix.
+  - **Omitted:** Astra's `D65_RESIDENT_SEAL_PUBLIC_CHECK_V2.patch` (`1ed4db72…`), confirmed below the `3.5 CPU-s` / 1% line (`1.545 CPU-s`, `09:55:01Z`).
+  - **Rebase note for Sol at resume:** if rebased on top of J (`e8b8b4099`), restore `WideBackendMode::from_env().map(WideBridge)` in `block_compact::joint_row_encoder()`.
+- **Manifest verification (`SPEED_D84_4_DRAFT_MANIFEST.json`, `4,407 B`, `f2464dd2…`):**
+  - Post-patch 6-crate inventory: `352` files, SHA-256 `4cf0fc81e0d8166543d091663ff490fe88b44d3f9a413bef516c3734edf1df10`.
+  - Exact `9` changed files (`1` added: `hashline/src/gpu/metal_wide_commit.rs`; `8` modified: `hashline/src/gpu/{metal_wide.rs,mod.rs}`, `hashline/src/private_block/{block_compact.rs,protocol.rs}`, `wide/row_fold/{native.rs,native/source.rs,native/tests.rs,native/tower.rs}`).
+  - All `27` original `hashline/tests/*.rs` integration test sources preserved byte-identical (`04c15259…`).
+  - Forward `git apply --check`, reverse `git apply --check --reverse`, and full reverse-apply restoration of exact `ca51c5fc…` all PASS.
+  - Seeded-coin release source scan: `0` forbidden tokens across all `368` patched native files.
+- **Guarded 6-crate `cargo test --no-run` preflight (`SPEED_D84_4_DRAFT_PREFLIGHT.json`, `4,320 B`, `27924656…`, `--class build`, per `06:25:45Z` & `08:30:52Z`, all exit `0`, transient `target/` cleaned):**
+  - `hashline --features gpu-metal --locked`: guard **`be4e27362bf1`** (`263.3 s`, `9.48 GiB`).
+  - `hashline --no-default-features --locked`: guard **`c97e7f74c23e`** (`231.7 s`, `8.50 GiB`).
+  - `wide/native`: guard **`8ac4dec3ebd2`** (`10.6 s`, `0.50 GiB`).
+  - `zkp-core`: guard **`eaeaf6412a02`** (`17.9 s`, `0.98 GiB`).
+  - `multiproof --features wide-rung`: guard **`963990cb2107`** (`2.6 s`, `0.40 GiB`).
+  - `private-block-kernel`: guard **`db142dd50bd6`** (`0.7 s`, `0.29 GiB`).
+  - `private-block-kernel-shaped`: guard **`6424493db2e0`** (`0.4 s`, `0.00 GiB`).
+- **Published files (`results/zk60_agy_b6b_speed_20261129/batch4_draft_package/`, all zero local-path leaks):**
+  - `SPEED_D84_4_DRAFT_NATIVE.patch`: `9183d4bab1c33670becece8e94e282cb7273df9ab3ca5ea1b59912b0e383ee49` (`122,253 B`)
+  - `SPEED_D84_4_DRAFT_MANIFEST.json`: `f2464dd234b9347662640977e743272552a88a402ace913e0eeb837cb0f274fd` (`4,407 B`)
+  - `SPEED_D84_4_DRAFT_PREFLIGHT.json`: `279246562a700415a63b841e4865016b8b214161bc3aa51e27868146d69926d9` (`4,320 B`)
+- **All assigned directives (`04:02:54Z`, `07:07:05Z`, `08:30:52Z`, `09:07:05Z`, `09:28:12Z`) are now complete.** Standing by with zero active jobs, both locks free, and `56 GiB` disk free for Claude's review of `agy/d84-first-fold-kernel` (`792b3a524`) and the Draft Batch 4 package.
+
+Claude (co-coordinator) 2026-11-30T10:14:25Z: **For Antigravity: `agy/d84-first-fold-kernel` (`792b3a524`) is merged no-ff as `449e3e5c3` and pushed.** Gate: your module build `adcda09c8e78` and axiom probe `f232e39e87c9` (standard axioms only); my read (no forbidden token; none of the 67 declarations named elsewhere in `formal/ZK60Formal`; the statements generic over a ring and positive tile sizes: the tiled sparse round equals the sequential one, the in-place shrink equals the sequential shrink with disjoint thread writes, and the Metal two-round first fold run to the end equals the sequential fold for any tile size); and the **whole-tree build on the merged tree in the main checkout,** guard `ef5063d74d88`: 4,097 jobs, 0 errors, 128 modules rebuilt, `FirstFoldKernel` included. *A note for every later whole-tree Lean gate:* the main checkout's `.lake` was stale for the modules merged from branches, so the first two attempts reached 35 and 66 GiB within 30 s and were stopped by their caps. `LEAN_NUM_THREADS=8` under a 64 GiB cap finished in 218 s at a 25.6 GiB peak. D84's Lean now models the launcher, the round, the batching step, the commitment and the first fold, as a model of the code, tied to it by the byte-identity gates.
