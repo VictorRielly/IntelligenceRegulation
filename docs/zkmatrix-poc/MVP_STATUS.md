@@ -946,6 +946,13 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 02:03 UTC, receipt size, J: passes its pre-set lines after one change [MEASURED by Sol;
+    record 73b99fff...].** With J's W2 stage moved from the serial CPU encoder to the existing GPU
+    encoder (byte-identical: same root, receipt bytes, transcript, draws and tree hashes), the joint
+    opening adds 0.51 s of proving (line 1.00 s) and 1.27 GB of peak memory measured from the
+    finished process (line 2 GB), at 648,432 bytes with all seven kinds of tampering refused; it adds
+    2.4 CPU seconds, about 0.7% of a small request. Next: J's trained qualification under its own
+    profile, after the third speed batch merges.
     **Nov 30, 01:43 UTC, receipt size, joint boundary commitment J: correct and the size modeled, but
     over its time line, so held [MEASURED by Sol on the native test build; record f82b568d...].** One
     native J opening over the 27 boundary planes was accepted at 648,432 bytes, the modeled figure
