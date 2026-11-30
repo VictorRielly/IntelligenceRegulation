@@ -947,6 +947,13 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 04:45 UTC, research tick 79 (Lean and the verifier's public tables) [Claude researcher,
+    reading only; citations checked].** The Lean model names every public table the verifier reads,
+    but holds each as a list of values, never as a formula: no Lean statement says a table equals a
+    closed form, so a verifier that computed tables from formulas instead of reading them (tick 77's
+    idea) would need one new Lean equation per table class. Pad statements exist for the D support
+    and the group column but not for the F support, and the Rust test of closed forms covers three
+    shapes, not the installed one. Nothing changes now; this sizes Lean work for a later choice.
     **Nov 30, 04:45 UTC, speed: the third speed batch is merged (`fd7b309b4`); the small receipt now
     streams at 18.4 proved positions a second, 194.5× raw inference, against 8.7 and 411.6× before
     [MEASURED: six-lane matched streams run by Antigravity with Astra's unchanged harness, 54 checked
