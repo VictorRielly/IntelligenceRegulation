@@ -2,6 +2,16 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 81, which corpus the by-value check of the public tables covers (claude-cycle, queue item 122)
+
+**COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (no ruling; a table-free verifier needs the owner's ruling, the security reading and Lean). Clock at writing 2026-11-30T12:15Z.
+[Handoff](handoffs/20261130-claude-tick81-pubtable-corpus-coverage.md).
+- **Fail on the letter: no corpus of table values exists at the installed profile** (`W16R2_SHIELD_T128_H24`, export_u1). The exports that write tables run at the W16R2 rung (L47: 156 full / 94 short checks), the R13 rung (L49: 170 / 106) and R13 Shieldstral layer 0 (L49 short: 210 checks, 27 of 27 controls, 14 fold tables skipped); the full R13 Shieldstral corpus (68 MB, outside the repository) was stopped by SIGTERM and never reported. The installed profile appears only in shape exports (L13 layout facts, L17 shape and counts).
+- **The installed link is a source read, not a run:** the independent read of 2026-11-27 (31 of 31 laws MATCH, 19 of 23 hand-over rows MATCH, 3 CARRIED, the activation-group count NOT DETERMINED); `pubsU1 = pubsR13 .. (restU1 ..)`, so only `restU1` (slots 3, 19, 20) is installed-specific.
+- **Per class:** mask and rope have no pad entries at the installed shape (tokens and head slots are onto); gamma, D support (1,024 of every 4,096), group column and F support (7,168 of every 16,384) have pads that were seen by value only in the R13 layer 0 short corpus (gamma tail all zero), never in the installed block's own export.
+- **Staleness:** last export 2026-11-10; the Lean side was replayed on that file on 2026-11-22 (L63 merge check). Since then `argument.rs` and `argument_accuracy.rs` changed (2026-11-23 to 11-29); the verifier path keeps the old materialized branch (`argument.rs:2530-2560`, `:4219`) but the installed prover now builds the tables from `PubGen` descriptors (`HL_HOST_FAST=1`, `deploy.json:248`) and no check compares those with the model. `pad.rs` unchanged since 2026-11-04.
+- **Test (not scheduled):** T-X1, export the installed block's host tables for one `export_u1` layer and run the host check plus a `restU1` comparator (pass: 0 failed including pad tails and the group count). No new item.
+
 ## 2026-11-30: Claude researcher tick 80, the 8B D55 join under one joint commitment J (claude-cycle, queue item 121)
 
 **COMPLETE, code reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; J changes proof bytes, the verifier and the D55 transcript, so it needs the owner's ruling, a new D55 profile string and Lean). Clock at writing 2026-11-30T08:15Z.
