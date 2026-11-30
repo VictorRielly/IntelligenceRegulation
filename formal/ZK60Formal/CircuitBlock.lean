@@ -171,6 +171,10 @@ structure BlockPublic (S : BlockShape) where
   wo : S.QC → S.Wid → ℤ
   mo : S.Wid → ℕ
   wg : S.Wid → S.Hid → ℤ
+  /-- Folded per-channel gate multiplier `a.folds().gate.multipliers[channel] =
+  gate_multipliers[channel] << (gate_shift - gate_shifts[channel])` (`accuracy_groups.rs:60-64`,
+  checked `≤ 1 << 14` at `accuracy_groups.rs:64` and `accuracy_fold.rs:1058`), paired with the
+  uniform shift `S.sgate = a.folds().gate.shift` (`accuracy_groups.rs:50, 71`). -/
   mg : S.Hid → ℕ
   wu : S.Wid → S.Hid → ℤ
   mu : S.Hid → ℕ
@@ -184,7 +188,10 @@ structure BlockPublic (S : BlockShape) where
 
 /-- The public data the code admits:
 * weights and gains symmetric int8 (private_block.rs:863-869, witness_accuracy.rs:498-517);
-* folded multipliers `≤ 2^14` (accuracy_fold.rs:51-55);
+* folded multipliers `≤ 2^14` (`accuracy_fold.rs:1058`; for the gate, `Pb.mg` holds the folded
+  per-channel multiplier `a.folds().gate.multipliers[channel] = gate_multipliers[channel] << (gate_shift - gate_shifts[channel])`
+  checked `≤ 1 << 14` at `accuracy_groups.rs:60-64` and paired with uniform `S.sgate = a.folds().gate.shift`
+  at `accuracy_groups.rs:50, 71`);
 * CS-4 (private_block.rs:631-643): `|cos|, |sin| ≤ 2^7`, `0 ≤ exp ≤ 2^f_e`;
 * the scaled ACT words `|act| ≤ 32767·2^16 < 2^31` (accuracy_aligned.rs:44-45);
 * every hidden channel's group registered (accuracy_public.rs:142-144, `group_column`, accuracy_act.rs:33-41);

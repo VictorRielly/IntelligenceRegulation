@@ -201,7 +201,7 @@ private theorem blkTAData_indep_rnd {Ly : ShieldLayer} {Pb : BlockPublic (shield
   by_cases h13 : i.val = 4280; · simp only [h13, ↓reduceIte]
   simp only [h13, ↓reduceIte]
   by_cases h14 : i.val = 4281; · simp only [h14, ↓reduceIte]
-  simp only [h14, ↓reduceIte, show i.val = 4282 by omega]
+  simp only [↓reduceIte, show i.val = 4282 by omega]
 
 private theorem blkHValK_indep_rnd {Ly : ShieldLayer} {Pb : BlockPublic (shieldShape Ly)}
     {xIn xOut : shieldS0.Pos → ℤ} (w : BlkWitness Ly Pb xIn xOut) (r₁ r₂ : BlkRand)
@@ -248,7 +248,7 @@ private theorem shdP_outcTAData_indep_rnd (Rp : ClassifyRunPublicP shieldS0)
   by_cases h6 : i.val = 6; · simp only [h6, ↓reduceIte]
   simp only [h6, ↓reduceIte]
   by_cases h7 : i.val < 15; · simp only [h7, ↓reduceDIte]
-  simp only [h7, ↓reduceDIte, show i.val = 15 by omega, ↓reduceIte]
+  simp only [show i.val = 15 by omega, ↓reduceIte]
 
 /-- Stage IN-C `TA` matches `stdRowOf (incADat x) (c.1.2.2 0).1.1`. -/
 theorem shdP_incTA_rows_eq (x : shieldS0.Tok → ℕ) (c : ShdCoins)
@@ -826,7 +826,7 @@ structure SlotsTrace (P : BlockParams) (m : ℕ) (vf : ℕ → Dig) (base : ℕ)
     (recs[j.val]'(by omega)).es.any (fun x => x.isZero || decide (x = Fp2.one)) = false
   slot_def : ∀ j : Fin m,
     ∃ df, P.define j.val (Exec.Block.histOf b g a (recs.take j.val)) (recs[j.val]'(by omega)).draws = .ok df
-      ∧ (∀ (D : SlotData P), True)
+      ∧ (∀ (_D : SlotData P), True)
 
 /-- Pure `v`-only functional list terms built from a sequence of slot definitions `dfs : Fin m → SlotDef`
 and `v`-only challenges `cs : Fin m → Fp2`, `rhos : (j : Fin m) → List Fp2`. -/
@@ -1239,12 +1239,12 @@ theorem slotsProveFixedProg_extract (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : Opt
             have hsEq : s0 + j.succ.val = (s0 + 1) + j.val := by simp [Fin.val_succ]; omega
             have hbEq : base + slotsFixedLen P s0 j.succ.val = (base + slotFixedLen P s0) + slotsFixedLen P (s0 + 1) j.val := by
               simp only [Fin.val_succ, hslotsShift, Nat.add_assoc]
-            simp only [Function.comp_apply, hsEq, hbEq]
+            simp only [hsEq, hbEq]
           rw [hrest]
           cases P.kind s0 <;> simp [rhoFull0, List.append_assoc]
         · -- `accF.hostFs.map terms`
           rw [hHostFsR, List.finRange_succ, List.filterMap_cons, hacc1Eq]
-          simp only [Exec.Block.slotAcc, List.map_append, List.map_singleton, List.append_assoc,
+          simp only [Exec.Block.slotAcc,
             Fin.val_zero, Nat.add_zero, slotsFixedLen, Fin.cases_zero]
           have hrest :
               ((List.finRange m).map Fin.succ).filterMap (fun j =>
@@ -1565,12 +1565,12 @@ theorem stSlotsProveFixedProg_extract (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : O
             have hsEq : s0 + j.succ.val = (s0 + 1) + j.val := by simp [Fin.val_succ]; omega
             have hbEq : base + slotsFixedLen P s0 j.succ.val = (base + slotFixedLen P s0) + slotsFixedLen P (s0 + 1) j.val := by
               simp only [Fin.val_succ, hslotsShift, Nat.add_assoc]
-            simp only [Function.comp_apply, hsEq, hbEq]
+            simp only [hsEq, hbEq]
           rw [hrest]
-          cases P.kind s0 <;> simp [atLog, hshAt, hsnAt, rhoFull0, List.append_assoc]
+          cases P.kind s0 <;> simp [List.append_assoc]
         · have hshAt : ∀ s, Exec.Block.slotShape (atLog P (elog s0)) s = Exec.Block.slotShape P s := fun _ => rfl
           rw [hHostFsR, List.finRange_succ, List.filterMap_cons, hacc1Eq]
-          simp only [Exec.Block.slotAcc, hshAt, List.map_append, List.map_singleton, List.append_assoc,
+          simp only [Exec.Block.slotAcc, hshAt,
             Fin.val_zero, Nat.add_zero, slotsFixedLen, Fin.cases_zero]
           have hrest :
               ((List.finRange m).map Fin.succ).filterMap (fun j =>
@@ -1606,7 +1606,7 @@ theorem stSlotsProveFixedProg_extract (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : O
               simp only [Fin.val_succ, hslotsShift, Nat.add_assoc]
             simp only [Function.comp_apply, Fin.cases_succ, hsEq, hbEq]
           rw [hrest]
-          cases P.kind s0 <;> simp [atLog, hshAt, rhoFull0, List.append_assoc]
+          cases P.kind s0 <;> simp [List.append_assoc]
 
 private theorem slotAcc_fs_len_eq (s : Fin 28) (P : BlockParams) (hc : ShdHostCoeffs shdP_K)
     (hKind : ∀ t : Fin (shdSegNS s), P.kind t.val = match shdSegKind s t with

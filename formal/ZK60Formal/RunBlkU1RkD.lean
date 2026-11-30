@@ -1806,7 +1806,10 @@ noncomputable def shdU1_RkD_inst {Hdr K : Type} [Field K] [Fintype K] [Decidable
     (shd_ΛO U tag (shdU1_le64_of_le20 hL20) (shdP_outcPub Rp wDigest) (Rn.pf.off 27 + 2))
 
 /-- **END-TO-END CONCRETE `ValidW` CERTIFICATE** for the 26-layer W16R2 Shieldstral `export_u1` kinds data
-`shdU1_RkD_inst` (zero unproved side conditions beyond `hR : ShieldU1Run Rp` and `hV : Rp.inp.V ≤ 2^17`). -/
+`shdU1_RkD_inst`, given the run-level setting hypotheses: inhabited header `hd0 : Hdr`, extension-field
+embedding `(hU, hbij)`, query-length bound `hL20 : 2^20 ≤ Lq`, domain separation `hs` and start-message
+fit `hL`, header-word fit `hhdrFit`, registered 26-layer calibration `hR : ShieldU1Run Rp`, and vocabulary
+bound `hV : Rp.inp.V ≤ 2^17`. -/
 theorem shdU1_RkD_inst_valid {Hdr K : Type} [Field K] [Fintype K] [DecidableEq K] [Algebra GF K]
     (hd0 : Hdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
     (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
@@ -1905,6 +1908,106 @@ theorem shdU1_RkD_inst_valid {Hdr K : Type} [Field K] [Fintype K] [DecidableEq K
       6 _ _ _ _ (le_refl 8) (shdP_hwO tag Rp embDigest embFold bInRow) (shdU1_hwB tag Rp wDigest bOutRow))
     (shd_hLuStg_w16 U tag (shdU1_le64_of_le20 hL20) _ Rp.inp hV (shdP_incPub Rp embDigest embFold)
       (shdEpad Rp.inp) (shdP_outcPub Rp wDigest) _ _ _)
+
+/-- Stage `0` (IN-C) of `shdU1_RkD_inst` has empty `r1`, `h0`, and `h1` squeeze lists. -/
+theorem shdU1_RkD_inst_nil0 {Hdr K : Type} [Field K] [Fintype K] [DecidableEq K] [Algebra GF K]
+    (U : K) (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
+    (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (tag : MTag)
+    (key : Option Dig) (domain : List UInt8)
+    (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ Lq)
+    (hw : Hdr → ClsHdrW)
+    (hhdrFit : ∀ hd : Hdr,
+      64 + ((hw hd).shape.length + (hw hd).params.length + (hw hd).chunk.length + 84) ≤ Lq)
+    (preA preB : Hdr → Except String Unit) (Rp : ClassifyRunPublicP shieldS0) (hR : ShieldU1Run Rp)
+    (embDigest : Dig) (embFold : List Fp2 → List Fp2) (bInRow : ℕ)
+    (wDigest : Dig) (bOutRow : ℕ) (ioIn ioOut : ℕ)
+    (checkOpening : (HIn → Dig) → Cm → List Exec.Block.ZClaim → Tr → Except String Unit)
+    (check0 : ClsStmt Hdr → ℕ → Except String Unit)
+    (paths : ClsStmt Hdr → Exec.Block.Segment → Except String Unit)
+    (digest : ClsStmt Hdr → ℕ → Dig)
+    (bndCheck : ClsStmt Hdr → ℕ → List Exec.Block.ZClaim → Tr → Except String Unit) :
+    let D := shdU1_RkD_inst U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+      wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck
+    D.r1 0 = [] ∧ D.h0 0 = [] ∧ D.h1 0 = [] := by
+  dsimp only
+  unfold shdU1_RkD_inst
+  rw [shdU1_RkD_eq_ebData]
+  let Rn := shdU1_rtRun Lq hL20 tag key domain hw hhdrFit preA preB Rp embDigest embFold bInRow wDigest bOutRow
+    ioIn ioOut checkOpening check0 paths digest bndCheck
+  let Vi := shdP_incV tag Rp embDigest embFold bInRow
+  let F := shdU1_outcV tag Rp wDigest bOutRow
+  let Iin := shdP_Iin (Hdr := Hdr) Lq hL20 tag Rp embDigest embFold bInRow
+  let Oout := shdU1_Oout (Hdr := Hdr) Lq hL20 tag Rp wDigest bOutRow
+  let bp := shdU1_rtBlk Lq hL20 tag ioIn ioOut checkOpening Rp
+  let pXk := shdU1_bndPcs (St := ClsStmt Hdr) tag 38
+  have h0 := shdU1_hb0 U hbij tag shieldDPos0 Lq (shdU1_le64_of_le20 hL20) hL20 key domain hs hL 26 shdU1_zero_lt_26
+    Rn.pf (shdU1_Pk0 tag ioIn ioOut checkOpening Rp) (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
+    Vi F Vi.lay.logupSumClaim (F 0).lay.logupSumClaim
+    (rcIncPart Vi 256 256) (rcOutcPart (F 0) 256 280 1)
+    15 8 14 Iin.pA.rows Iin.pH.rows Iin.pX.rows Iin.nA Iin.nH Iin.nIn Iin.nOut
+    Oout.pA.rows Oout.pH.rows Oout.pX.rows Oout.nA Oout.nH Oout.nIn
+    (fun j => (bp j).S) (fun j => (bp j).pA.rows) (fun j => (bp j).pH.rows)
+    (fun j => (bp j).nA) (fun j => (bp j).nH) (fun j => (bp j).nIn) (fun j => (bp j).nOut)
+    (fun j => (pXk j).rows)
+    (shdP_P0in tag Rp embDigest embFold bInRow) (shdU1_P0out tag Rp wDigest bOutRow)
+    (csIOI_w16 U tag (shdU1_le64_of_le20 hL20) key domain hs hL 6 (pXk 0).rows (Rn.pf.off 0 + 2))
+    (csIOO_w16 U tag (shdU1_le64_of_le20 hL20) Oout.pX.rows (Rn.pf.off 26 + 2))
+    shdP_eI shdP_eO
+    (shd_ΛIW16 U tag (shdU1_le64_of_le20 hL20) Rp.inp (shdP_incPub Rp embDigest embFold) (shdEpad Rp.inp)
+      (Rn.pf.off 0 + 2) (Rn.pf.off 0 + 5))
+    (shd_ΛO U tag (shdU1_le64_of_le20 hL20) (shdP_outcPub Rp wDigest) (Rn.pf.off 27 + 2))
+  exact ⟨h0.hr1, h0.hh0, h0.hh1⟩
+
+/-- Stage `27` (OUT-C) of `shdU1_RkD_inst` has empty `r1`, `h0`, and `h1` squeeze lists. -/
+theorem shdU1_RkD_inst_nil27 {Hdr K : Type} [Field K] [Fintype K] [DecidableEq K] [Algebra GF K]
+    (U : K) (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
+    (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (tag : MTag)
+    (key : Option Dig) (domain : List UInt8)
+    (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ Lq)
+    (hw : Hdr → ClsHdrW)
+    (hhdrFit : ∀ hd : Hdr,
+      64 + ((hw hd).shape.length + (hw hd).params.length + (hw hd).chunk.length + 84) ≤ Lq)
+    (preA preB : Hdr → Except String Unit) (Rp : ClassifyRunPublicP shieldS0) (hR : ShieldU1Run Rp)
+    (embDigest : Dig) (embFold : List Fp2 → List Fp2) (bInRow : ℕ)
+    (wDigest : Dig) (bOutRow : ℕ) (ioIn ioOut : ℕ)
+    (checkOpening : (HIn → Dig) → Cm → List Exec.Block.ZClaim → Tr → Except String Unit)
+    (check0 : ClsStmt Hdr → ℕ → Except String Unit)
+    (paths : ClsStmt Hdr → Exec.Block.Segment → Except String Unit)
+    (digest : ClsStmt Hdr → ℕ → Dig)
+    (bndCheck : ClsStmt Hdr → ℕ → List Exec.Block.ZClaim → Tr → Except String Unit) :
+    let D := shdU1_RkD_inst U hbij Lq hL20 tag key domain hs hL hw hhdrFit preA preB Rp hR embDigest embFold bInRow
+      wDigest bOutRow ioIn ioOut checkOpening check0 paths digest bndCheck
+    D.r1 27 = [] ∧ D.h0 27 = [] ∧ D.h1 27 = [] := by
+  dsimp only
+  unfold shdU1_RkD_inst
+  rw [shdU1_RkD_eq_ebData]
+  dsimp only [ebData, rkData]
+  rw [show (27 : ℕ) = 26 + 1 from rfl, rxPs_out]
+  let Rn := shdU1_rtRun Lq hL20 tag key domain hw hhdrFit preA preB Rp embDigest embFold bInRow wDigest bOutRow
+    ioIn ioOut checkOpening check0 paths digest bndCheck
+  let Vi := shdP_incV tag Rp embDigest embFold bInRow
+  let F := shdU1_outcV tag Rp wDigest bOutRow
+  let Iin := shdP_Iin (Hdr := Hdr) Lq hL20 tag Rp embDigest embFold bInRow
+  let Oout := shdU1_Oout (Hdr := Hdr) Lq hL20 tag Rp wDigest bOutRow
+  let bp := shdU1_rtBlk Lq hL20 tag ioIn ioOut checkOpening Rp
+  let pXk := shdU1_bndPcs (St := ClsStmt Hdr) tag 38
+  have hL' := shdU1_hbL U hbij tag shieldDPos0 Lq (shdU1_le64_of_le20 hL20) hL20 key domain hs hL 26 shdU1_zero_lt_26
+    Rn.pf (shdU1_Pk0 tag ioIn ioOut checkOpening Rp) (shdU1_shieldRunAtD tag ioIn ioOut checkOpening Rp hR)
+    Vi F Vi.lay.logupSumClaim (F 0).lay.logupSumClaim
+    (rcIncPart Vi 256 256) (rcOutcPart (F 0) 256 280 1)
+    15 8 14 Iin.pA.rows Iin.pH.rows Iin.pX.rows Iin.nA Iin.nH Iin.nIn Iin.nOut
+    Oout.pA.rows Oout.pH.rows Oout.pX.rows Oout.nA Oout.nH Oout.nIn
+    (fun j => (bp j).S) (fun j => (bp j).pA.rows) (fun j => (bp j).pH.rows)
+    (fun j => (bp j).nA) (fun j => (bp j).nH) (fun j => (bp j).nIn) (fun j => (bp j).nOut)
+    (fun j => (pXk j).rows)
+    (shdP_P0in tag Rp embDigest embFold bInRow) (shdU1_P0out tag Rp wDigest bOutRow)
+    (csIOI_w16 U tag (shdU1_le64_of_le20 hL20) key domain hs hL 6 (pXk 0).rows (Rn.pf.off 0 + 2))
+    (csIOO_w16 U tag (shdU1_le64_of_le20 hL20) Oout.pX.rows (Rn.pf.off 26 + 2))
+    shdP_eI shdP_eO
+    (shd_ΛIW16 U tag (shdU1_le64_of_le20 hL20) Rp.inp (shdP_incPub Rp embDigest embFold) (shdEpad Rp.inp)
+      (Rn.pf.off 0 + 2) (Rn.pf.off 0 + 5))
+    (shd_ΛO U tag (shdU1_le64_of_le20 hL20) (shdP_outcPub Rp wDigest) (Rn.pf.off 27 + 2))
+  exact ⟨hL'.hr1, hL'.hh0, hL'.hh1⟩
 
 end ConcreteInstU1
 

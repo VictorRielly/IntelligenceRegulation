@@ -583,6 +583,7 @@ theorem openingAuditFixedProg_res_spec (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : 
       ∧ o.proxVec.length = prm.n + prm.qPad
       ∧ o.columns.length = 256
       ∧ ∀ col ∈ o.columns, col.j < 2 ^ depth ∧ col.col.length = rows ∧ col.path.length = depth := by
+  have _ := hTrows
   have h64 : (prm.nQ + 3) / 4 = 64 := by rw [hnQ]
   unfold openingAuditFixedProg at ho
   rw [PProg.res_andThen H v _ _ nClaims base (trChallengeFp2VecKeyed_ptLen Lq (by omega) key nClaims t),
@@ -642,7 +643,7 @@ theorem openingAuditFixedProg_res_tr (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : Op
       else { (if rows = 0 then (if nClaims = 0 then t else ⟨v (base + nClaims - 1), t.counter + UInt64.ofNat nClaims, key⟩)
         else ⟨v (base + nClaims + rows - 1), (if nClaims = 0 then t else ⟨v (base + nClaims - 1), t.counter + UInt64.ofNat nClaims, key⟩).counter + UInt64.ofNat rows, key⟩) with
         state := v (base + nClaims + rows + nGroups - 1), key := key }).counter = t.counter + UInt64.ofNat nClaims + UInt64.ofNat rows := by
-    split_ifs <;> simp_all [uint64_add_ofNat_zero]
+    split_ifs <;> simp_all
   by_cases hq : (prm.nQ + 3) / 4 = 0
   · rw [ite_eq_left hq, hq, Nat.add_zero, uint64_add_ofNat_zero]
     exact congrArg (fun c => (⟨v (base + nClaims + rows + nGroups), c, key⟩ : Tr)) hctr
@@ -681,7 +682,7 @@ theorem slotProveFixedProg_res_tr (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : Optio
   have hsc := fun act wp t' => (scProveFixedProg_res_spec Lq hL20 key H v (slotN P s) act wp t' (base + P.draws s + 1 + 1 + 1)).2.2
   simp only [PProg.res, hsc]
   have hctr0 : (if P.draws s = 0 then t else ⟨v (base + P.draws s - 1), t.counter + UInt64.ofNat (P.draws s), key⟩).counter
-      = t.counter + UInt64.ofNat (P.draws s) := by split_ifs <;> simp_all [uint64_add_ofNat_zero]
+      = t.counter + UInt64.ofNat (P.draws s) := by split_ifs <;> simp_all
   rw [hctr0]
   unfold slotFixedLen
   split_ifs with h0
@@ -1981,8 +1982,8 @@ theorem incSegFixedProg_shape_indep {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ L
           · exact ⟨rfl, rfl, trivial⟩
           · simp only [SegShapeRel, Option.isSome_some, Bool.and_true, hact2]
             by_cases hc : decide ((acc₂.fs ++ acc₂.hostFs).length = (shdVi tag Rp embDigest bInRow).lay.nFunctionals) = true
-            · rw [if_pos hc, if_pos hc]; exact ⟨rfl, rfl, hslOpt.2.2.2.2.2.2.2⟩
-            · rw [if_neg hc, if_neg hc]; exact ⟨rfl, rfl, trivial⟩
+            · rw [ite_eq_left hc, ite_eq_left hc]; exact ⟨rfl, rfl, hslOpt.2.2.2.2.2.2.2⟩
+            · rw [ite_eq_right hc, ite_eq_right hc]; exact ⟨rfl, rfl, trivial⟩
 
 theorem blkSegFixedProg_shape_indep {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (tag : MTag) (key : Option Dig) (Rp : ClassifyRunPublicP shieldS0) (hR : ShieldRun Rp)
@@ -2131,8 +2132,8 @@ theorem blkSegFixedProg_shape_indep {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ L
           · exact ⟨rfl, rfl, trivial⟩
           · simp only [SegShapeRel, Option.isSome_some, Bool.and_true, hact2]
             by_cases hc : decide ((acc₂.fs ++ acc₂.hostFs).length = (shdP_Pk0 tag ioIn ioOut (checkField shdP_blkOpenGeom) Rp k.val).nFunctionals) = true
-            · rw [if_pos hc, if_pos hc]; exact ⟨rfl, rfl, hslOpt.2.2.2.2.2.2.2⟩
-            · rw [if_neg hc, if_neg hc]; exact ⟨rfl, rfl, trivial⟩
+            · rw [ite_eq_left hc, ite_eq_left hc]; exact ⟨rfl, rfl, hslOpt.2.2.2.2.2.2.2⟩
+            · rw [ite_eq_right hc, ite_eq_right hc]; exact ⟨rfl, rfl, trivial⟩
 
 theorem blkChainFixedProg_shape_indep {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (tag : MTag) (key : Option Dig) (Rp : ClassifyRunPublicP shieldS0) (hR : ShieldRun Rp)
@@ -2394,8 +2395,8 @@ theorem outcSegFixedProg_shape_indep (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
           · exact ⟨rfl, rfl⟩
           · simp only [OutcShapeRel, Option.isSome_some, Bool.and_true, hact2]
             by_cases hc : decide ((acc₂.fs ++ acc₂.hostFs).length = (shdVo tag Rp wDigest bOutRow v₂).lay.nFunctionals ∧ acc₂.claims.out = []) = true
-            · rw [if_pos hc, if_pos hc]; exact ⟨rfl, rfl⟩
-            · rw [if_neg hc, if_neg hc]; exact ⟨rfl, rfl⟩
+            · rw [ite_eq_left hc, ite_eq_left hc]; exact ⟨rfl, rfl⟩
+            · rw [ite_eq_right hc, ite_eq_right hc]; exact ⟨rfl, rfl⟩
 
 def carryOf {α : Type} (o : Option (α × Carry)) : Carry :=
   match o with | some (_, cr) => cr | none => carry0
@@ -2734,7 +2735,7 @@ theorem not_shdRunRefused_active {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (hng : ¬ shdRunRefused (Hdr := Hdr) Lq hL20 tag key Rp hR hweights hinPub houtPub ioIn ioOut embDigest bInRow wDigest bOutRow blkDig v) :
     shdRunActive (Hdr := Hdr) Lq hL20 tag key Rp hR hweights hinPub houtPub ioIn ioOut embDigest bInRow wDigest bOutRow blkDig x c (shdExtV v) := by
   unfold shdRunRefused at hng
-  push_neg at hng
+  push Not at hng
   obtain ⟨x₀, c₀, ha₀⟩ := hng
   exact (shdP_runFixedProg_active_indep (Hdr := Hdr) Lq hL20 tag key Rp hR hweights hinPub houtPub
     ioIn ioOut embDigest bInRow wDigest bOutRow blkDig x x₀ c c₀ (shdExtV v)).mpr ha₀
@@ -3044,7 +3045,7 @@ theorem incSegFixedProg_res_setLeaf_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
     simp only [shdP_incM, mkMTable, shdIncRndOf]
     change (if h : j < 2 ^ 12 then (c'.2 ⟨0, by decide⟩).2 ⟨j, h⟩ else zeroDig)
       = (if h : j < 2 ^ 12 then (c.2 ⟨0, by decide⟩).2 ⟨j, h⟩ else zeroDig)
-    rw [dif_pos hlt, dif_pos hlt]
+    rw [dite_eq_left hlt, dite_eq_left hlt]
     exact shdLeafSalt_setLeaf_eq_of_not_opened c id d v hnot (.m ⟨0, by decide⟩) j hjO
   have hA : ∀ gA trA act hdr cl tA' baseA,
       baseA = 4104 + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 15 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 167 + zkBMaskFixedLen 4 →
@@ -3200,7 +3201,7 @@ theorem blkSegFixedProg_res_setLeaf_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
     simp only [blkTM, mkMTable, shdBlkRndOf]
     change (if h : j < 2 ^ 12 then (c'.2 s).2 ⟨j, h⟩ else zeroDig)
       = (if h : j < 2 ^ 12 then (c.2 s).2 ⟨j, h⟩ else zeroDig)
-    rw [dif_pos hlt, dif_pos hlt]
+    rw [dite_eq_left hlt, dite_eq_left hlt]
     exact shdLeafSalt_setLeaf_eq_of_not_opened c id d v hnot (.m s) j hjO
   have hA : ∀ gA trA act hdr cl tA' baseA,
       baseA = base + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 1 + 1 + 1 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + 1283 + zkBMaskFixedLen 23 →
@@ -3215,7 +3216,7 @@ theorem blkSegFixedProg_res_setLeaf_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
       unfold shdOpenedCols shdTreeSqBase; dsimp only; rw [hdA, ite_eq_right hs0, ite_eq_right hs27]; rw [hbA] at hj
       have hidx : base + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 1 + 1 + 1 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + 1283 + zkBMaskFixedLen 23 + 146 + 4577 + 36 + 1
           = 209507 + blkStepFixedLen * (s.val - 1) + blkSegFixedLen - 107 - 4518 - 64 := by
-        simp only [base, s, Nat.add_sub_cancel, blkSegFixedLen, zkBMaskFixedLen, mQ]; omega
+        simp only [base, s, Nat.add_sub_cancel, blkSegFixedLen, zkBMaskFixedLen]; omega
       simpa only [hidx] using hj
     have hlt := shdOpenedCols_lt v (.a s) j hjO
     have hlt16 : j < 2 ^ 16 := by rwa [hdA] at hlt
@@ -3235,7 +3236,7 @@ theorem blkSegFixedProg_res_setLeaf_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
       unfold shdOpenedCols shdTreeSqBase; dsimp only; rw [hdH, ite_eq_right hs0, ite_eq_right hs27]; rw [hbH] at hj
       have hidx : base + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 1 + 1 + 1 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + 1283 + zkBMaskFixedLen 23 + openingAuditFixedLen 146 4577 36 Exec.R13.r13Prm.nQ + 54 + 4390 + 9 + 1
           = 209507 + blkStepFixedLen * (s.val - 1) + blkSegFixedLen - 107 - 64 := by
-        simp only [base, s, Nat.add_sub_cancel, blkSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, Exec.R13.r13Prm, mQ]; omega
+        simp only [base, s, Nat.add_sub_cancel, blkSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, Exec.R13.r13Prm]; omega
       simpa only [hidx] using hj
     have hlt := shdOpenedCols_lt v (.h s) j hjO
     have hlt16 : j < 2 ^ 16 := by rwa [hdH] at hlt
@@ -3257,7 +3258,7 @@ theorem blkSegFixedProg_res_setLeaf_eq {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 �
       unfold shdOpenedCols shdTreeDepthOf shdTreeSqBase; dsimp only; rw [ite_eq_left k.isLt]; rw [hbB] at hj
       have hidx : base + (2 ^ 16 + (2 ^ 16 - 1)) + 1 + 1 + 3 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 1 + 1 + 1 + (2 ^ 16 + (2 ^ 16 - 1)) + 3 + 1283 + zkBMaskFixedLen 23 + openingAuditFixedLen 146 4577 36 Exec.R13.r13Prm.nQ + openingAuditFixedLen 54 4390 9 Exec.R13.r13Prm.nQ + 2 + 38 + 2 + 1
           = 209507 + blkStepFixedLen * k.val + blkSegFixedLen - 64 := by
-        simp only [base, blkSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, Exec.R13.r13Prm, mQ]; omega
+        simp only [base, blkSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, Exec.R13.r13Prm]; omega
       simpa only [hidx] using hj
     have hlt := shdOpenedCols_lt v (.bnd ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩) j hjO
     rw [shdP_bndTableAt_salts_eq_shdLeafSalt Rp hR hweights hinPub x hx c' _ ⟨j, hlt⟩,
@@ -3396,7 +3397,7 @@ theorem outcSegFixedProg_res_setLeaf_eq (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     simp only [shdP_outcM, mkMTable, shdOutcRndOf]
     change (if h : j < 2 ^ 12 then (c'.2 s).2 ⟨j, h⟩ else zeroDig)
       = (if h : j < 2 ^ 12 then (c.2 s).2 ⟨j, h⟩ else zeroDig)
-    rw [dif_pos hlt, dif_pos hlt]
+    rw [dite_eq_left hlt, dite_eq_left hlt]
     exact shdLeafSalt_setLeaf_eq_of_not_opened c id d v hnot (.m s) j hjO
   have hA : ∀ gA trA act hdr cl tA' baseA,
       baseA = base + 1 + 1 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 2 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 290 + zkBMaskFixedLen 8 →
@@ -3410,7 +3411,7 @@ theorem outcSegFixedProg_res_setLeaf_eq (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
       simp only [Nat.reduceEqDiff, ↓reduceIte]; rw [hbA] at hj
       have hidx : base + 1 + 1 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 2 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 290 + zkBMaskFixedLen 8 + 29 + 76 + 16 + 1
           = 209507 + blkStepFixedLen * 26 + outcSegFixedLen - 107 - 118 - 64 := by
-        simp only [base, outcSegFixedLen, zkBMaskFixedLen, mQ]; omega
+        simp only [base, outcSegFixedLen, zkBMaskFixedLen]; omega
       simpa only [hidx] using hj
     have hlt : j < 2 ^ 14 := shdOpenedCols_lt v (.a s) j hjO
     change (shdOutcRndOf c').aSalts j = (shdOutcRndOf c).aSalts j
@@ -3428,7 +3429,7 @@ theorem outcSegFixedProg_res_setLeaf_eq (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
       simp only [Nat.reduceEqDiff, ↓reduceIte]; rw [hbH] at hj
       have hidx : base + 1 + 1 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 2 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 290 + zkBMaskFixedLen 8 + openingAuditFixedLen 29 76 16 shdP_stgPrm.nQ + 10 + 38 + 5 + 1
           = 209507 + blkStepFixedLen * 26 + outcSegFixedLen - 107 - 64 := by
-        simp only [base, outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm, mQ]; omega
+        simp only [base, outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm]; omega
       simpa only [hidx] using hj
     have hlt : j < 2 ^ 14 := shdOpenedCols_lt v (.h s) j hjO
     change (shdOutcRndOf c').hSalts j = (shdOutcRndOf c).hSalts j
@@ -3449,7 +3450,7 @@ theorem outcSegFixedProg_res_setLeaf_eq (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
       unfold shdOpenedCols shdTreeDepthOf shdTreeSqBase; dsimp only; rw [ite_eq_right (by omega)]; rw [hbB] at hj
       have hidx : base + 1 + 1 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + (2 ^ 12 + (2 ^ 12 - 1)) + 1 + 2 + (2 ^ 14 + (2 ^ 14 - 1)) + 3 + 290 + zkBMaskFixedLen 8 + openingAuditFixedLen 29 76 16 shdP_stgPrm.nQ + openingAuditFixedLen 10 38 5 shdP_stgPrm.nQ + 2 + 38 + 2 + 1
           = 209507 + blkStepFixedLen * 26 + outcSegFixedLen - 64 := by
-        simp only [base, outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm, Exec.R13.r13Prm, mQ]; omega
+        simp only [base, outcSegFixedLen, zkBMaskFixedLen, openingAuditFixedLen, shdP_stgPrm]; omega
       simpa only [hidx] using hj
     have hlt := shdOpenedCols_lt v (.bnd ⟨26, by omega⟩) j hjO
     rw [shdP_bndTableAt_salts_eq_shdLeafSalt Rp hR hweights hinPub x hx c' _ ⟨j, hlt⟩,

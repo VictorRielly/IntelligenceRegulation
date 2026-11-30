@@ -98,17 +98,9 @@ theorem rd_some_sqW_at (i : ℕ) (hi : i < pf.parts.length) (lg : List (QB Lq ×
       rw [rd_ksq_cs key domain hs Lq hL pf rd hL64 hv U hbij _ _ _ _ i hi]
       exact List.mem_map_of_mem h
 
-/-- Some-part (`RcSome`) wrapper of `rd_some_sqW_at`. -/
-private theorem rd_some_sqW (n i : ℕ) (hi : i < pf.parts.length) (hin : i < n) (lg : List (QB Lq × Dig))
-    (τ : List (TItem × Dig)) (sx : SqX K Lq)
-    (hsx : sx ∈ D.r0 i ∨ sx ∈ D.r1 i ∨ sx ∈ D.h0 i ∨ sx ∈ D.h1 i ∨ sx ∈ D.lu i)
-    (ha : sx.a ≤ τ.length) (hn : ¬ sx.St lg (τ.take sx.a) []) :
-    RcSome (rtKoW key domain hs Lq hL pf rd hL64 hv U hbij D hD) n lg τ := by
-  obtain ⟨K', hK', c, hc, he⟩ := rd_some_sqW_at key domain hs Lq hL pf rd hL64 hv U hbij D hD i hi lg τ sx hsx ha hn
-  exact ⟨K', hK', i, hin, c, hc, he⟩
-
-/-- **`defSqB` doom on `rtKoW` at part `i`** (W16R2 twin of `rd_defB_some`). -/
-private theorem rd_defB_someW (i : ℕ) (hi : i < pf.parts.length) (lg : List (QB Lq × Dig))
+/-- **Exact-part `defSqB` doom on `rtKoW` at part `i`** (exact-part counterpart of
+`RunW16Hal.rd_defB_someW`, matching `rd_some_sqW_at`). -/
+private theorem rd_defB_someW_at (i : ℕ) (hi : i < pf.parts.length) (lg : List (QB Lq × Dig))
     (τ : List (TItem × Dig)) {P : BlockParams} {hdrLen : ℕ} {absOf : QB Lq → Option (List UInt8)}
     (Φ : Cuts3 Lq → RootsO → HdrX Lq → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) (s : ℕ)
     (Gd : Cuts3 Lq → RootsO → HdrX Lq → ℕ → Hist → Prop)
@@ -137,8 +129,9 @@ private theorem rd_defB_someW (i : ℕ) (hi : i < pf.parts.length) (lg : List (Q
   · exact Or.inr (Or.inr (Or.inl h'))
   · exact Or.inr (Or.inr (Or.inr (Or.inl h')))
 
-/-- **`lkSqB` doom on `rtKoW` at part `i`** (W16R2 twin of `rd_luB_some`). -/
-private theorem rd_luB_someW {ι π κ : Type} [Fintype ι] [Fintype π] [Fintype κ] (i : ℕ) (hi : i < pf.parts.length)
+/-- **Exact-part `lkSqB` doom on `rtKoW` at part `i`** (exact-part counterpart of
+`RunW16Hal.rd_luB_someW`, matching `rd_some_sqW_at`). -/
+private theorem rd_luB_someW_at {ι π κ : Type} [Fintype ι] [Fintype π] [Fintype κ] (i : ℕ) (hi : i < pf.parts.length)
     (lg : List (QB Lq × Dig)) (τ : List (TItem × Dig)) (hdrLen : ℕ)
     (absOf : QB Lq → Option (List UInt8))
     (Alk : List (QB Lq × Dig) × Option (List UInt8) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K)
@@ -155,20 +148,6 @@ private theorem rd_luB_someW {ι π κ : Type} [Fintype ι] [Fintype π] [Fintyp
     exact hout
   exact rd_some_sqW_at key domain hs Lq hL pf rd hL64 hv U hbij D hD i hi lg τ _
     (Or.inr (Or.inr (Or.inr (Or.inr hmem)))) hlen hn
-
-/-- **A cover from squeeze runs on `rtKoW`** (W16R2 twin of `rd_cover_of_sq`). -/
-private theorem rd_cover_of_sqW (n : ℕ) (Acc Bad : OC (QB Lq) Dig α → (QB Lq → Dig) → Prop)
-    (hsq : ∀ (A : OC (QB Lq) Dig α) (G : QB Lq → Dig), Acc A G → Bad A G →
-      ∃ j, j < pf.parts.length ∧ j < n ∧ ∃ sx : SqX K Lq,
-        (sx ∈ D.r0 j ∨ sx ∈ D.r1 j ∨ sx ∈ D.h0 j ∨ sx ∈ D.h1 j ∨ sx ∈ D.lu j)
-        ∧ sx.a ≤ (rtTr key domain Lq pf rd G (A.run G)).length
-        ∧ ¬ sx.St (A.runLog G).2 ((rtTr key domain Lq pf rd G (A.run G)).take sx.a) []) :
-    ∀ (A : OC (QB Lq) Dig α) (G : QB Lq → Dig), Acc A G → Bad A G →
-      ∃ K' ∈ rtKoW key domain hs Lq hL pf rd hL64 hv U hbij D hD,
-        K'.Dm n (A.runLog G).2 (rtTr key domain Lq pf rd G (A.run G)) := by
-  intro A G hacc hbad
-  obtain ⟨j, hj, hjn, sx, hmem, ha, hst⟩ := hsq A G hacc hbad
-  exact rd_some_sqW key domain hs Lq hL pf rd hL64 hv U hbij D hD n j hj hjn _ _ sx hmem ha hst
 
 end SqW
 
@@ -251,12 +230,12 @@ theorem rd_blk_doomBW (k : ℕ) (hi : k + 1 < pf.parts.length) (lg : List (QB Lq
       obtain ⟨j, hj, s, hs', hg⟩ := rd_w16_notGd U sh dt hcard Pb Lay B xtE enc encHt hspec hTok hHd
         (cuts3 absOf lg (rootsAt hdrLen τ)) (rootsAt hdrLen τ) bga rs hrel
       obtain ⟨hmem, hl, rest, hh⟩ := hdefR j hj s hs'
-      exact rd_defB_someW key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ
+      exact rd_defB_someW_at key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ
         (fun cu rt _ s' h => (w16r2DR P (algSp U sh dt hcard) j).Φ cu rt s' h) (fun _ => 80) s
         (fun cu rt _ s' h => (w16r2DR P (algSp U sh dt hcard) j).Gd cu rt s' h)
         (fun cu' rt' _ h' hy => (algSp U sh dt hcard j cu' rt' s h').hΦ hy) hmem hl _ rest hh hg
     · intro _ _ _ hlk
-      exact rd_luB_someW key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ hdrLen absOf Alk T mlk
+      exact rd_luB_someW_at key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ hdrLen absOf Alk T mlk
         hlu hlen (hbr_w16_of_cover (Alk (cutO absOf (absAt τ hdrLen) lg, absAt τ hdrLen)) T hTtab hcov hlk)
   · obtain ⟨s, hs', hg⟩ : ∃ s ∈ DIO.ks, ¬ DIO.Gd (cuts3 absOf lg (rootsAt hdrLen τ)) (rootsAt hdrLen τ)
         (hdrX absOf lg hdrLen τ) s (histOf bga.1 bga.2.1 bga.2.2 (rs.take s)) := by
@@ -265,7 +244,7 @@ theorem rd_blk_doomBW (k : ℕ) (hi : k + 1 < pf.parts.length) (lg : List (QB Lq
         by_contra hg
         exact hc ⟨s, hs', hg⟩)
     obtain ⟨hmem, hl, rest, hh⟩ := hdefIO s hs'
-    exact rd_defB_someW key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ DIO.Φ DIO.dg s DIO.Gd
+    exact rd_defB_someW_at key domain hs Lq hL pf rd hL64 hv U hbij D hD (k + 1) hi lg τ DIO.Φ DIO.dg s DIO.Gd
       (fun cu' rt' hx' h' hy => hIOΦ cu' rt' hx' s h' hs' hy) hmem hl _ rest hh hg
 
 end BlkDoomW
@@ -826,7 +805,17 @@ noncomputable def blkLU_u1 (U : K) (tag : MTag) (hL20 : 2 ^ 20 ≤ Lq) (Ly : Shi
     (mlkU1B U P (dofAU1B tag hL20 P hlc rE0 QE0 XE0))]
 
 omit [Field K] [Fintype K] [DecidableEq K] [Algebra GF K] in
-theorem shieldDraws_u1_le_451 : ∀ s, s < 23 → Exec.Block.W16R2.shieldDraws s ≤ 451 := by decide
+/-- Tight per-slot draw upper bound for W16R2 Shieldstral (`max = 39`, total `426`). -/
+theorem shieldDraws_u1_le_39 : ∀ s, s < 23 → Exec.Block.W16R2.shieldDraws s ≤ 39 := by decide
+
+omit [Field K] [Fintype K] [DecidableEq K] [Algebra GF K] in
+/-- Conservative per-slot draw upper bound (`≤ 451`, matching R13's `RtKData.ValidW` squeeze-kind
+budget `80 * 451 = 36,080`), derived from the tight W16R2 bound `shieldDraws_u1_le_39`.
+`RunW16Kinds.eb_bud_w16u1` inherits `4 * (80 + 80 * 451) = 144,640` vs the tight
+`4 * (80 + 80 * 39) = 12,800` — a slack of `131,840` (`< 0.24%` of the `55,828,314 ≤ 2^26`
+budget, which is dominated by LogUp's `50,331,700`), with zero effect on `εsTarget`. -/
+theorem shieldDraws_u1_le_451 : ∀ s, s < 23 → Exec.Block.W16R2.shieldDraws s ≤ 451 := fun s hs =>
+  (shieldDraws_u1_le_39 s hs).trans (by decide)
 
 theorem blkRelSq_u1_valid (U : K) (tag : MTag) (hL20 : 2 ^ 20 ≤ Lq) (Ly : ShieldLayer)
     (P : BlockParams) (hdr : P.draws = Exec.Block.W16R2.shieldDraws)

@@ -2,7 +2,7 @@
 D63 lane L69, Milestone B (`HonestShieldHooks.lean`):
 models the Rust verifier's real header policy (`preA`, `preB`), per-block statement check
 (`check0`), and block-digest projection (`digest`) for the R13 Shieldstral classifier run
-(`classify_run.rs:74-80, 338-374`, `classify.rs:1109-1117`, `run.rs:250-263`), proves
+(`classify_run.rs:80-86, 877-913`, `classify.rs:1109-1117`, `run.rs:250-263`), proves
 non-trivial refusal theorems on mismatched headers/blocks, eliminates the standalone
 `hV131072` premise via `ShieldRunReg`, and discharges `hpol`, `hdig`, and `hCheck0` through
 `HonestShieldTop.shdP_honest_productionReadyL`.
@@ -63,9 +63,11 @@ structure ShdHdr (Lq : ℕ) where
 /-- Header-word projection `hw : ShdHdr Lq → ClsHdrW`. -/
 def shdHdrW {Lq : ℕ} (h : ShdHdr Lq) : ClsHdrW := h.w
 
-/-- Concrete `preA` (`verify_classify_run_with`, `classify_run.rs:340-350`, `classify.rs:1109-1117`):
+/-- Concrete `preA` (`verify_classify_run_with`, `classify_run.rs:877-889`, `classify.rs:1109-1117`):
 checks tier, NTT table fit, D27 whole-run floor, block count `= 26`, and N-r13-1 table binding
-(`modelId`, `profileSha`, `isDerived`, `embDigest`, `wDigest`, `bos`). -/
+(`modelId`, `profileSha`, `isDerived`, `embDigest`, `wDigest`, `bos`). Note: `tierOk`, `nttOk`, and
+`wholeRunBits` are modelled as header fields checked here rather than recomputed from the statement
+as in `classify_run.rs:880-887`. -/
 def shdPreA {Lq : ℕ} (policy : ShdPolicy) (reg : ShdRegTables) (h : ShdHdr Lq) : Except String Unit :=
   if h.tierOk ≠ true then .error "classifier run: invalid tier"
   else if h.nttOk ≠ true then .error "classifier run: shape does not fit NTT tables"
@@ -78,12 +80,12 @@ def shdPreA {Lq : ℕ} (policy : ShdPolicy) (reg : ShdRegTables) (h : ShdHdr Lq)
     .error "classifier run: tables do not match statement digests/BOS (N-r13-1)"
   else .ok ()
 
-/-- Concrete `preB` (`classify_run.rs:366-374`, R13 pre-header block-digest check across all 26 blocks). -/
+/-- Concrete `preB` (`classify_run.rs:905-913`, R13 pre-header block-digest check across all 26 blocks). -/
 def shdPreB {Lq : ℕ} (regBlkDig : Fin 26 → Dig) (h : ShdHdr Lq) : Except String Unit :=
   if ∀ k : Fin 26, h.blkDigests k = regBlkDig k then .ok ()
   else .error "classifier run: block digest mismatch in pre-header check (CS-6)"
 
-/-- Concrete per-block statement check `check0` (`stage_block_is_the_statements`, `classify_run.rs:74-80`):
+/-- Concrete per-block statement check `check0` (`stage_block_is_the_statements`, `classify_run.rs:80-86`):
 verifies `k < 26` and that statement header's block digest at `k` matches the registered export block `k`
 (weight-class validity CS-1/CS-4 is enforced by `hweights : ∀ b ∈ Rp.blks, b.pub.Valid`). -/
 def shdCheck0 {Lq : ℕ} (regBlkDig : Fin 26 → Dig) (s : ClsStmt (ShdHdr Lq)) (k : ℕ) : Except String Unit :=

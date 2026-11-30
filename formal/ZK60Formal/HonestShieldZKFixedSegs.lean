@@ -530,7 +530,7 @@ theorem stSlotsProveFixedSliceSpec {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) {tag : MTag
     (hsep : KeySep tag key) (domain shape : List UInt8) (c : ShdCoins)
     (P : BlockParams) (elog : ℕ → ℕ) (D : SlotData P) (b g a : Fp2) :
     ∀ (m : ℕ) (active : Bool) (recs : List SlotRec) (s : ℕ) (acc : Acc) (t : Tr)
-      (base : ℕ) (st : TrChainState base) (htip : st.hasTip = true) (hnoPos : st.afterPosTag = false),
+      (base : ℕ) (st : TrChainState base), st.hasTip = true → st.afterPosTag = false →
     SliceSpec Lq tag key domain shape c
       (stSlotsProveFixedProg Lq hL20 key P elog D b g a m active recs s acc t)
       base (slotsFixedLen P s m) (slotsFixedLen P s m) (slotsFixedLen P s m) (slotsFixedLen P s m) 0 0
@@ -1043,7 +1043,7 @@ private theorem claimTouched_foldlM_subset (n prox : ℕ) (siteRows : List ℕ) 
       · change (if (!rs.isEmpty && p.coef.isZero) = true then _ else _) >>= _ = Except.ok ts at h
         rw [ite_eq_left h2] at h; simp [throw, throwThe, MonadExceptOf.throw, Bind.bind, Except.bind] at h
       · change (if (!rs.isEmpty && p.coef.isZero) = true then _ else _) >>= _ = Except.ok ts at h
-        rw [ite_eq_right h2] at h; simp only [pure, Except.pure, Bind.bind, Except.bind] at h
+        rw [ite_eq_right h2] at h; simp only [Bind.bind, Except.bind] at h
         refine claimTouched_foldlM_subset n prox siteRows ps (acc ++ rs) ts ?_ h
         intro r hr
         rcases List.mem_append.mp hr with ha | hb
@@ -1077,7 +1077,7 @@ private theorem auditOne_sum_exact (n rows prox : ℕ) (siteRows : List ℕ) (su
     cases his : c.parts.all (fun p => p.point.isEmpty) with
     | true =>
       cases hsrOpt : sumRows with
-      | none => simp [his, hsrOpt, auditFail, Bind.bind, Except.bind] at h
+      | none => simp [his, hsrOpt, auditFail] at h
       | some p =>
         rcases p with ⟨u0, u1⟩
         simp only [his, hsrOpt] at h
@@ -1087,14 +1087,14 @@ private theorem auditOne_sum_exact (n rows prox : ℕ) (siteRows : List ℕ) (su
               !c.parts.any (fun p => decide (partLo p n ≤ u0 ∧ u0 < partHi p n) && !p.coef.isZero) ||
               !c.parts.any (fun p => decide (partLo p n ≤ u1 ∧ u1 < partHi p n) && !p.coef.isZero)) = true
           · rw [ite_eq_left hbad1] at h
-            simp [auditFail, Bind.bind, Except.bind] at h
+            simp [auditFail] at h
           · rw [ite_eq_right hbad1] at h
-            simp only [pure, Except.pure, Bind.bind, Except.bind] at h
+            simp only [pure, Except.pure] at h
             by_cases hdet : (Exec.Block.det (claimWeight (Nat.log2 n) c u0) (claimWeight (Nat.log2 n) c u1)).v = 0
             · rw [ite_eq_left hdet] at h
-              simp [auditFail, Bind.bind, Except.bind] at h
+              simp [auditFail] at h
             · rw [ite_eq_right hdet] at h
-              simp only [pure, Except.pure, Bind.bind, Except.bind, Except.ok.injEq] at h
+              simp only [Except.ok.injEq] at h
               subst h
               have hemp : ts = [] := by
                 cases ts with
@@ -1102,16 +1102,16 @@ private theorem auditOne_sum_exact (n rows prox : ℕ) (siteRows : List ℕ) (su
                 | cons _ _ => simp at hbad1
               subst hemp
               exact ⟨hlen, by simp, fun _ => ⟨rfl, hci⟩⟩
-        · rw [ite_eq_right hci] at h; simp [auditFail, Bind.bind, Except.bind] at h
+        · rw [ite_eq_right hci] at h; simp [auditFail] at h
     | false =>
       simp only [his] at h
       by_cases hbad : ts.length ≠ 2 ∨ ts.getD 1 0 ≠ ts.getD 0 0 + 1 ∨ (ts.getD 0 0 - siteRows.getD 0 0) % 2 ≠ 0
-      · rw [ite_eq_left hbad] at h; simp [auditFail, Bind.bind, Except.bind] at h
-      · rw [ite_eq_right hbad] at h; simp only [pure, Except.pure, Bind.bind, Except.bind] at h
+      · rw [ite_eq_left hbad] at h; simp [auditFail] at h
+      · rw [ite_eq_right hbad] at h; simp only [pure, Except.pure] at h
         by_cases hdet : (Exec.Block.det (claimWeight (Nat.log2 n) c (ts.getD 0 0))
             (claimWeight (Nat.log2 n) c (ts.getD 1 0))).v = 0
-        · rw [ite_eq_left hdet] at h; simp [auditFail, Bind.bind, Except.bind] at h
-        · rw [ite_eq_right hdet] at h; simp only [pure, Except.pure, Bind.bind, Except.bind, Except.ok.injEq] at h
+        · rw [ite_eq_left hdet] at h; simp [auditFail] at h
+        · rw [ite_eq_right hdet] at h; simp only [Except.ok.injEq] at h
           subst h
           have htlen2 : ts.length = 2 := by
             by_contra hne; exact hbad (Or.inl hne)
@@ -1247,18 +1247,18 @@ private theorem auditLoop_only_siteRows (n rows prox : ℕ) (siteRows : List ℕ
             cases hc : c.parts.all (fun p => p.point.isEmpty) with
             | true =>
               cases hs : sumRows with
-              | none => simp [hc, hs, auditFail, Bind.bind, Except.bind] at h1
+              | none => simp [hc, hs, auditFail] at h1
               | some p =>
                 rcases p with ⟨u0, u1⟩
                 simp only [hc, hs] at h1
                 split_ifs at h1
-                all_goals try (simp [auditFail, pure, Except.pure, Bind.bind, Except.bind] at h1; done)
-                all_goals (simp only [pure, Except.pure, Bind.bind, Except.bind, Except.ok.injEq] at h1; exact h1.symm)
+                all_goals try (simp [auditFail, pure, Except.pure] at h1; done)
+                all_goals (simp only [pure, Except.pure, Except.ok.injEq] at h1; exact h1.symm)
             | false =>
               simp only [hc] at h1
               split_ifs at h1
-              all_goals try (simp [auditFail, pure, Except.pure, Bind.bind, Except.bind] at h1; done)
-              all_goals (simp only [pure, Except.pure, Bind.bind, Except.bind, Except.ok.injEq] at h1; exact h1.symm)
+              all_goals try (simp [auditFail, pure, Except.pure] at h1; done)
+              all_goals (simp only [pure, Except.pure, Except.ok.injEq] at h1; exact h1.symm)
           intro r hr
           rw [huEq, hfold_ne ts uses r (fun hm => hr (htsSub r hm)), hz r hr]
       exact auditLoop_only_siteRows n rows prox siteRows sumRows nClaims (ci + 1) cs uMid u' hzMid h
@@ -1308,9 +1308,9 @@ theorem auditClaims_length_none (cl : List Exec.Block.ZClaim) (n rows base m pro
   · rw [ite_eq_right h1] at h
     simp only [pure, Except.pure, Bind.bind, Except.bind] at h
     cases hp : isPow2 n with
-    | false => simp [hp, auditFail, Bind.bind, Except.bind] at h
+    | false => simp [hp, auditFail] at h
     | true =>
-      simp only [hp, Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, Except.pure, Bind.bind, Except.bind] at h
+      simp only [hp, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h
       cases hal : auditLoop n rows prox (List.range' base (2 * m)) none cl.length 0 cl (List.replicate rows 0) with
       | error e => simp [hal] at h
       | ok uses =>
@@ -1349,9 +1349,9 @@ theorem auditClaims_length_some_last (cl0 : List Exec.Block.ZClaim) (sumCl : Exe
   · rw [ite_eq_right h1] at h
     simp only [pure, Except.pure, Bind.bind, Except.bind] at h
     cases hp : isPow2 n with
-    | false => simp [hp, auditFail, Bind.bind, Except.bind] at h
+    | false => simp [hp, auditFail] at h
     | true =>
-      simp only [hp, Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, Except.pure, Bind.bind, Except.bind] at h
+      simp only [hp, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h
       cases hal : auditLoop n rows prox (List.range' base (2 * m)) (some (u0, u1)) (cl0 ++ [sumCl]).length 0
           (cl0 ++ [sumCl]) (List.replicate rows 0) with
       | error e => rw [hal] at h; cases h
@@ -2676,6 +2676,7 @@ noncomputable def blkSegFixedProg {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (k : Fin 26) (active : Bool) (cr : Carry) (treeBPrev : MerkleLevels 16)
     (bnd startTag : Dig) (t : Tr) :
     PProg (QB Lq) Dig (Option ((Dig → List UInt8) × Carry) × MerkleLevels 16 × Tr) :=
+  let _ : Type := Hdr
   let Pk := shdP_Pk0 tag ioIn ioOut (checkField shdP_blkOpenGeom) Rp
   let P := Pk k.val
   let Ly := shdP_layer k.val k.isLt

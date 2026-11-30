@@ -551,7 +551,11 @@ theorem nine_lin_w16u1 (Ksl KM KA KB KR₀ KR₁ KH₀ KH₁ KLU : KindRun tr) (
   · exact lin_of_sqForm KH₁ 80 (80 * 451) hH₁ q
   · exact lin_lk_r13 KLU eL heL hLU q
 
-/-- **W16R2 `export_u1` 11-kind budget with both extraction events**: `55,828,314 ≤ 2^26 = 67,108,864`. -/
+/-- **W16R2 `export_u1` 11-kind budget with both extraction events**: `55,828,314 ≤ 2^26 = 67,108,864`.
+Note: the four define-schedule terms `80 + 80 * 451 = 36,160` inherit R13's conservative `451` draw
+bound (`RunBlkU1Doom.shieldDraws_u1_le_451`; W16R2's tight per-slot max is `39` via
+`shieldDraws_u1_le_39`), contributing `144,640` vs tight `12,800` (`131,840` slack, `< 0.24%` of
+`55,828,314`, with zero effect on the `≤ 2^26` threshold or `εsTarget`). -/
 theorem eb_bud_w16u1 (Ksl KM KA KB KR₀ KR₁ KH₀ KH₁ KLU : KindRun tr) (KxA KxB : FirstKind Lq α) :
     partConst (kindsFK [(Ksl, 7 + 7 * 370), (KM, 3 * 2 ^ 20), (KA, 2 ^ 15), (KB, 2 ^ 13), (KR₀, 80 + 80 * 451),
         (KR₁, 80 + 80 * 451), (KH₀, 80 + 80 * 451), (KH₁, 80 + 80 * 451), (KLU, 50331700)]
