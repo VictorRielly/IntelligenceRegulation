@@ -2,6 +2,16 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 82, the two endpoint openings that J leaves behind at 8B (claude-cycle, queue item 123)
+
+**COMPLETE, code reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; every route changes the statement, proof bytes, the verifier and the D55 profile string, so it needs the owner's ruling, a new profile and Lean). Clock at writing 2026-11-30T16:27Z.
+[Handoff](handoffs/20261130-claude-tick82-endpoint-openings-under-j.md), script `20261130-claude-tick82-endpoint-openings-under-j.py`, output `...endpoint-openings-under-j.out.txt`.
+- **Pass: neither route needs the owner after the header.** `prepare_endpoints(spec, input, output)` already commits both planes in one owner call (`private_block.rs:1525-1557`), before the statement exists (`mvp_driver.rs:900-916`); the prover holds both owners from the start and opens them at the tail (`run_fork.rs:1655, 1875-1879`). Endpoints as rows of J itself stay closed: J's root is the prover's, absorbed after the header, while the statement names the endpoint roots.
+- **Bytes [DERIVED on the B6 model; the script reproduces the plan's 505,616 and 395,184 B tower figures]:** two endpoint openings today 1,523,456 B. One joint endpoint commitment, same Ligero opening (71 rows, 2 groups): 1,100,032 to 1,104,512 B (saves 0.42 MB). The two planes as two rows of a J-style tower: 547,232 B (376,141 shared). Switched opening with its own small tower: 757,104 B. Joint and switched: 598,064 to 602,544 B. The join under J falls from 2.13 MB (1.96 shared) to 1.16 to 1.21 MB at best; 0.05 to 0.13% of the 818.7 MB receipt.
+- **Statement change (joint form):** one root in `ExpectedIo` (new magic, header `expected-IO`), a joint spec with its own slots and role byte, one owner, two claims on one commitment in `check_endpoint_opening`, one `TailFrame` opening, the policy flags for two roots; the classifier has no output root, so this is an 8B-only item. Switched form: only the tail frame and profile; under J the 93 boundary vectors leave W_join, so the endpoint vectors carry a small tower's fixed part (about 300 kB).
+- **Verdict on value:** a statement change for at most 0.1% of the receipt; worth it only if J is built and the join is wanted under 1.2 MB. No time or proved-token effect.
+- **Test (not scheduled):** T-E1, a 71-row joint endpoint commitment from synthetic planes, two claims (pass: 1,104,512 B, three vectors). Not verified: the 71-row geometry, hiding of two planes in one tree (joint-view and rank owed), the app's and Lean's consumers of two roots. Items 126 and 127 added.
+
 ## 2026-11-30: Claude researcher tick 81, which corpus the by-value check of the public tables covers (claude-cycle, queue item 122)
 
 **COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (no ruling; a table-free verifier needs the owner's ruling, the security reading and Lean). Clock at writing 2026-11-30T12:15Z.

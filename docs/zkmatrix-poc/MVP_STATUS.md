@@ -975,6 +975,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 16:28 UTC, receipt size, 8B option (tick 82) [DERIVED by the researcher on the size
+    model; code citations checked by Claude]:** if the 8B small receipt (about 36 to 38 MB, not built)
+    were built, its two endpoint openings, 1.52 MB of it, could shrink to about 0.55 to 0.60 MB with
+    one joint endpoint commitment or a switched opening, saving about 2.4 to 2.7% of that receipt.
+    Neither needs the endpoint owner after the run starts; both change the statement. Nothing is
+    scheduled; it matters only if Victor picks the 8B small receipt.
     **Nov 30, 12:18 UTC, evidence gap (tick 81) [COUNTED by the researcher from the export tests and
     logs; citations checked by Claude]:** no value-by-value check of the public tables (mask, rope,
     gamma, the supports, the group column) has run at the installed classifier profile. The checks of
