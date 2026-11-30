@@ -31,8 +31,10 @@ applications may run slower (D86, Nov 29). **Measured Nov 30 at 3B on this Mac: 
 installed profile and, after the third speed batch, about 195× for the small receipt (412× before),
 in steady state, and 197.5× for J, the 31.3 MB receipt** (entries of 01:12, 04:45 and 09:28 UTC). Sol's screen finds the installed profile
 would still be 63.5× with the GPU never idle, and none of the listed next-protocol candidates comes
-near 10× at 3B on this machine; Sol's count predicts the factor falls with model size (8B about 41×,
-not yet measured) [Nov 30, 02:33 and 02:50 UTC]. The absolute headline is at least 110 proved tokens a
+near 10× at 3B on this machine; Sol's count predicted the factor falls with model size (8B about
+41×). **Measured at 8B with trained Llama 3 weights: 52.7×** (1,612 raw positions a second against
+30.6 proved, every receipt checked by a separate verifier; a benchmark-only adapter), so the factor
+falls from 71× to 53× between 3B and 8B [Nov 30, 02:33, 02:50 and 19:59 UTC]. The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -977,6 +979,17 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 19:59 UTC, speed, 8B: the frozen matched test is measured; with trained Llama 3 8B
+    weights proving costs 52.7 times raw inference [MEASURED by Antigravity with Astra's driver and a
+    benchmark-only adapter that is never merged; read back by Claude].** Raw BF16 inference alone:
+    1,612 positions a second. Proof: 30.6 proved positions a second steady (29.3 from a cold start),
+    two lanes, 87% GPU busy, peak 34 GiB. All 54 receipts were accepted by a separately built
+    CPU-only verifier at 97 bits, and every proved next token equals the raw model's. By the frozen
+    rule the verdict is "neither": the factor (29 to 56×) and raw rate are inside their bands, the
+    proof rate is 9% below its band (33.7 to 43.1), and the predicted fall is not refuted (that line
+    was 70.9×). The factor falls from 70.9× for the installed 3B classifier to 52.7× for the trained
+    8B. The trained model's token stages, which the prediction did not measure, appear to account for
+    the gap to the 39.3 of the test-weight stream (below); Antigravity's report will confirm.
     **Nov 30, 18:42 UTC, speed, 8B: first measured 8B factor, about 41×, on test weights
     [MEASURED by Antigravity, read back by Claude].** Raw Llama 3 8B in BF16, alone on this Mac:
     1,612 positions a second steady. The 8B prover stream on the current code with synthetic
