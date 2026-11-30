@@ -1,0 +1,3161 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+@@ -93,6 +93,8 @@
+ // caller. Built additively beside `endpoint_g.rs`, which the run's two
+ // EXTERNAL endpoints keep unchanged (ruling M-7).
+ mod boundary;
++#[allow(dead_code)] // Source draft; deliberately no profile dispatch.
++mod joint_boundary;
+ // STEP S11b: the GENERALISED hidden endpoint, built ADDITIVELY beside the
+ // FROZEN `private_seam.rs` (which this lane does not edit). The frozen seam
+ // carries the toy and the rung profiles at exactly its 4,096-word ceiling;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs
+@@ -1885,11 +1885,22 @@
+ }
+ 
+ pub(crate) fn run_slot(side: &mut Side, acc: &mut Acc, def: SlotDef, tr: &mut Transcript) -> Result<(), String> {
+-    run_slot_with(side, acc, def, tr, None, None)
+-}
+-
+-fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<(), String> {
++    run_slot_with(side, acc, def, tr, None, None, None)
++}
++
++fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Transcript, mut fold_cache: Option<&mut FoldCache>, compact: Option<[&CompactSlotMasks; 2]>,
++                 mut joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<(), String> {
++    use super::joint_boundary::{io_lane, Lane};
+     let s = def.slot;
++    let selected = joint.as_ref().and_then(|_| match s {
++        SC_IO_IN => Some(Lane::In), SC_IO_OUT => Some(Lane::Out), _ => None,
++    });
++    if let Some(lane) = selected {
++        if def.tabs.iter().filter(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm) == Some(lane))).count() != 1
++            || def.tabs.iter().any(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm).is_some_and(|l| l != lane))) {
++            return Err("joint boundary: unexpected block terminal layout".into());
++        }
++    }
+     let sh = def.sh.clone();
+     let (n, ext, degree) = sh.slots()[s];
+     let kind = SLOT_KINDS[s];
+@@ -2262,7 +2273,15 @@
+                             None => usize::MAX,
+                         })
+                         .collect();
+-                    let exts: Vec<Fp2> = if let Some([a, h]) = compact {
++                    let exts: Vec<Fp2> = if let (Some(lane), Some(io)) = (selected, joint.as_deref_mut()) {
++                        def.tabs.iter().zip(&tails).map(|(tab, tail)| match (tab, tail) {
++                            (Tab::Priv(p), Some(_)) if io_lane(p.cm) == Some(lane) => io.take(lane),
++                            (Tab::Priv(p), Some(_)) if p.cm == Cm::A => compact.ok_or("joint block A mask owner")?[0].consume(p.mask_row),
++                            (Tab::Priv(p), Some(_)) if p.cm == Cm::H => compact.ok_or("joint block H mask owner")?[1].consume(p.mask_row),
++                            (Tab::Priv(p), Some(point)) => Ok(mask_eval_eq(&sh, p, pd.data[p.cm as usize], &eq_table_msb(point))),
++                            _ => Ok(Fp2::ZERO),
++                        }).collect::<Result<_, String>>()?
++                    } else if let Some([a, h]) = compact {
+                         // Evaluating a constant mask row at any tail gives its
+                         // scalar: the equality weights sum to exactly one.
+                         // I/O endpoints still read their original mask rows.
+@@ -2342,7 +2361,12 @@
+     for t in &def.tabs {
+         if let Tab::Priv(p) = t {
+             let cm = es[p.ext_round + 1..].iter().fold(es[p.ext_round], |a, e| a.mul(Fp2::ONE.sub(*e)));
+-            acc.claims[p.cm as usize].push(build_claim(&sh, p, &claim_point(p, &rho), cd, cm, terms[k]));
++            let point = claim_point(p, &rho);
++            if let (Some(lane), Some(io)) = (selected.filter(|&lane| io_lane(p.cm) == Some(lane)), joint.as_deref_mut()) {
++                io.record(lane, &p.slices, p.log, point, cd, cm, terms[k])?;
++            } else {
++                acc.claims[p.cm as usize].push(build_claim(&sh, p, &point, cd, cm, terms[k]));
++            }
+             k += 1;
+         }
+     }
+@@ -4157,7 +4181,7 @@
+ }
+ 
+ pub(crate) fn argument_with(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases, checked: Option<&super::protocol::CheckedPublic<'_>>) -> Result<Acc, String> {
+-    argument_with_inner(side, ctx, tr, ph, checked, None)
++    argument_with_inner(side, ctx, tr, ph, checked, None, None)
+ }
+ 
+ pub(super) fn argument_with_compact_masks(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
+@@ -4165,11 +4189,25 @@
+     if !matches!(side, Side::Prove { .. }) || !super::block_compact::revision2(ctx.lay.shape()) {
+         return Err("compact slot mask caller mismatch".into());
+     }
+-    argument_with_inner(side, ctx, tr, ph, checked, Some(compact))
++    argument_with_inner(side, ctx, tr, ph, checked, Some(compact), None)
++}
++
++pub(super) fn argument_with_joint(
++    side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
++    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>,
++    joint: &mut super::joint_boundary::StageIo<'_, '_>,
++) -> Result<Acc, String> {
++    let prove = matches!(side, Side::Prove { .. });
++    if !matches!(joint.stage(), super::joint_boundary::Stage::Block(_))
++        || joint.is_prover() != prove || compact.is_some() != prove {
++        return Err("joint boundary: compact block terminal caller mismatch".into());
++    }
++    argument_with_inner(side, ctx, tr, ph, checked, compact, Some(joint))
+ }
+ 
+ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut super::timing::Phases,
+-    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>) -> Result<Acc, String> {
++    checked: Option<&super::protocol::CheckedPublic<'_>>, compact: Option<[&CompactSlotMasks; 2]>,
++    mut joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<Acc, String> {
+     let mut acc = Acc::default();
+     let mut pts = Points::default();
+     let sh = ctx.lay.shape();
+@@ -4270,7 +4308,7 @@
+         // `2^(main + extension rounds)` times its table count — a function of
+         // the shape and the declared schedule, nothing private
+         let n_tabs = def.tabs.len() as u64;
+-        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache), compact)?;
++        run_slot_with(side, &mut acc, def, tr, Some(&mut fold_cache), compact, joint.as_deref_mut())?;
+         let (main, ext, _) = sh.slots()[slot];
+         ph.slot_work(slot, (1u64 << (main + ext)) * n_tabs);
+     }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -33,6 +33,12 @@
+ 
+ fn first_fold_backend() -> Result<FirstFoldBackendMode, String> {
+     FirstFoldBackendMode::from_env().map_err(|e| format!("B6b first fold backend: {e}"))
++}
++
++// J uses the same optional runtime encoder as the existing compact source.
++// It does not use the attached block tower as its commitment owner.
++pub(super) fn joint_row_encoder() -> Result<impl B6bWideRowEncoder, String> {
++    wide_encoder()
+ }
+ 
+ pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+@@ -0,0 +1,404 @@
++//! Source draft for J's installed, run-ordered classifier IO site adapter.
++//! This module does not register a profile, commit a tree, or decode a proof.
++
++use crate::{field::{Fp, Fp2, P}, ntt::NttTables, pcs::{Slice, ZPart}, transcript::Transcript};
++use zk60_b6b_opening_dev::{Claim, EvalSite, Layout, LogicalPart, row_fold::{PadPolicy, native::{
++    Code, Coins, JointProof, JointSource, JointTower, WideRowEncoder,
++}}};
++
++pub(super) const BLOCKS: usize = 26;
++pub(super) const PLANES: usize = BLOCKS + 1;
++pub(super) const SITES: usize = 2 * PLANES;
++pub(super) const WIDTH_LOG: u32 = 19;
++pub(super) const WIDTH: usize = 1 << WIDTH_LOG;
++pub(super) const LOGICAL_ROWS: usize = PLANES + 1;
++pub(super) const PHYSICAL_ROWS: usize = LOGICAL_ROWS + 2;
++pub(super) const SOURCE_PADS: usize = 275;
++pub(super) const SOURCE_CODE_LOG: u32 = 20;
++pub(super) const FOLD_ROUNDS: usize = 5;
++// Width log, code log, fresh pads and opened columns, respectively.
++// The independent J profile, not the wire, supplies these domains and query counts.
++// Pricing uses N = 2^code_log, K = width + pads, e = floor((N - K)/2),
++// and miss = (1 - (e+1)/N)^queries. Charge two relations at J/W2/W3
++// (folded data and U) and one BASE lambda-combined relation. Both BASE
++// trees are authenticated, but they produce one combined codeword test.
++pub(super) const DESTINATIONS: [[u32; 4]; 3] = [[14, 18, 120, 120], [10, 14, 120, 120], [11, 15, 120, 120]];
++
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(super) enum Stage { InC, Block(usize), OutC }
++
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(super) enum Lane { In, Out }
++
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(super) struct Site(usize);
++
++impl Stage {
++    pub(super) fn site(self, lane: Lane) -> Result<Site, &'static str> {
++        match (self, lane) {
++            (Self::InC, Lane::Out) => Ok(Site(0)),
++            (Self::Block(k), Lane::In) if k < BLOCKS => Ok(Site(2 * k + 1)),
++            (Self::Block(k), Lane::Out) if k < BLOCKS => Ok(Site(2 * (k + 1))),
++            (Self::OutC, Lane::In) => Ok(Site(SITES - 1)),
++            _ => Err("joint boundary: terminal not in the stage's site schedule"),
++        }
++    }
++}
++
++impl Site {
++    pub(super) fn ordinal(self) -> usize { self.0 }
++    pub(super) fn row(self) -> usize { self.0 / 2 }
++    pub(super) fn within_mask_row(self) -> [usize; 2] { [2 * self.0, 2 * self.0 + 1] }
++}
++
++fn layout() -> Result<Layout, String> {
++    let layout = Layout::new(WIDTH_LOG, PLANES * WIDTH, SITES).map_err(adapter)?;
++    if layout.rows() != LOGICAL_ROWS { return Err("joint boundary: incorrect compact mask row".into()); }
++    Ok(layout)
++}
++
++fn adapter(err: impl std::fmt::Debug) -> String { format!("joint boundary claim adapter: {err:?}") }
++fn canonical(x: Fp2) -> bool { x.c0.0 < P && x.c1.0 < P }
++
++/// A serialized root cannot choose the placement of a plane, pair or U word.
++/// Invoke once in the new run's segment-0 prefix, before any IN-C draw.
++fn bind_root(tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
++    if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
++    let mut h = blake3::Hasher::new();
++    h.update(b"zk60-joint-classifier-boundary-layout-draft/1");
++    h.update(context);
++    h.update(&scale.to_le_bytes());
++    for num in [BLOCKS, PLANES, SITES, WIDTH_LOG as usize, LOGICAL_ROWS, PHYSICAL_ROWS,
++                SOURCE_PADS, SOURCE_CODE_LOG as usize, FOLD_ROUNDS] {
++        h.update(&(num as u64).to_le_bytes());
++    }
++    for geometry in DESTINATIONS {
++        for num in geometry { h.update(&num.to_le_bytes()); }
++    }
++    for ord in 0..SITES {
++        let site = Site(ord);
++        let pair = site.within_mask_row();
++        for num in [ord, site.row(), ord % 2, pair[0], pair[1]] {
++            h.update(&(num as u64).to_le_bytes());
++        }
++    }
++    tr.absorb(b"joint-boundary-statement", h.finalize().as_bytes());
++    tr.absorb(b"joint-boundary-root", root);
++    Ok(())
++}
++
++/// Prover-only pair custody. No `Clone`, inspection accessor, or public
++/// constructor from two existing pairs. Commitment packing is private to
++/// preparation and each proving terminal can read only its own assigned pair.
++struct PairOwner {
++    pairs: [[Fp; 2]; SITES],
++    next: usize,
++}
++
++struct StageHandle<'a> {
++    owner: &'a mut PairOwner,
++    stage: Stage,
++}
++
++impl PairOwner {
++    /// All planes must already have been sealed in the authenticated run
++    /// order. The `fresh` supplier is the caller's private native randomness
++    /// stream. Every pair cell and every unused mask-row cell gets its own draw.
++    fn prepare(planes: &[&[i16]], mut fresh: impl FnMut() -> Fp) -> Result<(Vec<Fp>, Self), String> {
++        if planes.len() != PLANES || planes.iter().any(|plane| plane.len() != WIDTH) {
++            return Err("joint boundary: wrong sealed plane shape".into());
++        }
++        let mut words = Vec::new();
++        words.try_reserve_exact(LOGICAL_ROWS * WIDTH).map_err(|_| "joint boundary: plane allocation")?;
++        for plane in planes {
++            words.extend(plane.iter().map(|&x| {
++                let word = Fp::new(x.unsigned_abs() as u64);
++                if x < 0 { word.neg() } else { word }
++            }));
++        }
++        let pairs = std::array::from_fn(|_| [fresh(), fresh()]);
++        let words = layout()?.pack_owned(words, &pairs, fresh).map_err(adapter)?;
++        Ok((words, Self { pairs, next: 0 }))
++    }
++
++    fn for_stage(&mut self, stage: Stage) -> StageHandle<'_> {
++        StageHandle { owner: self, stage }
++    }
++
++    /// Must be consumed by the owner of the final J opening.
++    fn finish(self) -> Result<(), &'static str> {
++        if self.next == SITES { Ok(()) } else { Err("joint boundary: unconsumed prover pairs") }
++    }
++}
++
++impl StageHandle<'_> {
++    fn take(&mut self, lane: Lane) -> Result<Fp2, &'static str> {
++        let site = self.stage.site(lane)?;
++        if site.ordinal() != self.owner.next {
++            return Err("joint boundary: repeated, skipped, or reordered prover pair");
++        }
++        let [re, im] = std::mem::replace(&mut self.owner.pairs[site.ordinal()], [Fp::ZERO; 2]);
++        self.owner.next += 1;
++        Ok(Fp2::new(re, im))
++    }
++}
++
++/// Only the caller's verifier-derived stage may supply this capability to a
++/// slot. Proof bytes never carry it, pick an ordinal or see the pair.
++pub(super) struct StageIo<'a, 'pairs> {
++    stage: Stage,
++    pairs: Option<StageHandle<'pairs>>,
++    claims: &'a mut ClaimCensus,
++}
++
++impl<'a, 'pairs> StageIo<'a, 'pairs> {
++    fn prover(pairs: StageHandle<'pairs>, claims: &'a mut ClaimCensus) -> Self {
++        Self { stage: pairs.stage, pairs: Some(pairs), claims }
++    }
++
++    fn verifier(stage: Stage, claims: &'a mut ClaimCensus) -> Self {
++        Self { stage, pairs: None, claims }
++    }
++
++    pub(super) fn stage(&self) -> Stage { self.stage }
++    pub(super) fn is_prover(&self) -> bool { self.pairs.is_some() }
++
++    pub(super) fn take(&mut self, lane: Lane) -> Result<Fp2, String> {
++        Ok(self.pairs.as_mut().ok_or("joint boundary: verifier does not read masks")?.take(lane)?)
++    }
++
++    pub(super) fn record(&mut self, lane: Lane, slices: &[(usize, Fp2)], log: usize,
++                         point: Vec<Fp2>, cd: Fp2, cm: Fp2, value: Fp2) -> Result<(), String> {
++        let &[(offset, coefficient)] = slices else { return Err("joint boundary: terminal must claim one data plane".into()); };
++        let log_size = u32::try_from(log).map_err(|_| "joint boundary: terminal cube log")?;
++        let data = ZPart { slice: Slice { offset, log_size }, coef: coefficient.mul(cd), point };
++        Ok(self.claims.push(self.stage, lane, data, cm, value)?)
++    }
++}
++
++pub(super) fn io_lane(cm: super::argument::Cm) -> Option<Lane> {
++    use super::argument::Cm;
++    match cm { Cm::In => Some(Lane::In), Cm::Out => Some(Lane::Out), _ => None }
++}
++
++struct SiteClaim {
++    site: Site,
++    data: ZPart,
++    mask: Fp2,
++    value: Fp2,
++}
++
++/// This accumulator is independent of the prover handle. Only the stage
++/// verifier's own IO slot and terminal construction may insert into it.
++struct ClaimCensus {
++    records: [Option<SiteClaim>; SITES],
++    next: usize,
++}
++
++impl ClaimCensus {
++    fn new() -> Self {
++        Self { records: std::array::from_fn(|_| None), next: 0 }
++    }
++
++    /// `data` is the original IO terminal's unswapped data part, before
++    /// converting its flat offset to J. `mask` is the terminal's actual cm,
++    /// not a new draw. A short IO cube must fit wholly and align within the
++    /// owned plane. The point includes every fixed and variable coordinate.
++    fn push(&mut self, stage: Stage, lane: Lane, data: ZPart, mask: Fp2, value: Fp2) -> Result<(), &'static str> {
++        let site = stage.site(lane)?;
++        let span = 1usize.checked_shl(data.slice.log_size).filter(|&n| n <= WIDTH)
++            .ok_or("joint boundary: wrong IO data span")?;
++        let column = data.slice.offset;
++        if site.ordinal() != self.next || !column.is_multiple_of(span) || column > WIDTH - span
++            || data.point.len() != data.slice.log_size as usize || !canonical(mask) || mask.is_zero()
++            || !canonical(data.coef) || !canonical(value) || !data.point.iter().copied().all(canonical) {
++            return Err("joint boundary: invalid or out-of-order verifier-derived site claim");
++        }
++        self.records[self.next] = Some(SiteClaim { site, data, mask, value });
++        self.next += 1;
++        Ok(())
++    }
++
++    /// The shared layout adapter adds only the assigned pair, using cm and
++    /// u*cm in the declared extension basis. No raw secret pair enters here.
++    fn into_wide(self) -> Result<Vec<(Claim, Fp2)>, String> {
++        if self.next != SITES { return Err("joint boundary: incomplete verifier claim census".into()); }
++        let records = self.records.into_iter().collect::<Option<Vec<_>>>()
++            .ok_or("joint boundary: missing verifier claim")?;
++        let parts: Vec<_> = records.iter().map(|c| [LogicalPart {
++            offset: c.site.row() * WIDTH + c.data.slice.offset,
++            log: c.data.slice.log_size,
++            coefficient: c.data.coef,
++            point: Some(&c.data.point),
++        }]).collect();
++        let sites: Vec<_> = records.iter().zip(&parts).map(|(c, p)| EvalSite {
++            ordinal: c.site.ordinal(), parts: p, mask_coefficient: c.mask,
++        }).collect();
++        let claims = layout()?.eval_claims(&sites).map_err(adapter)?;
++        Ok(claims.into_iter().zip(records.into_iter().map(|c| c.value)).collect())
++    }
++}
++
++pub(super) fn installed_tower() -> Result<JointTower, String> {
++    let [w2, w3, w4] = DESTINATIONS.map(|[width_log, code_log, pads, checks]| Code {
++        width: 1 << width_log, code_log,
++        policy: PadPolicy { words_per_row: pads as usize, sample_count: checks as usize },
++    });
++    let tower = JointTower::new(layout()?, PadPolicy { words_per_row: SOURCE_PADS, sample_count: SOURCE_PADS },
++                                SOURCE_CODE_LOG, w2, w3, w4).map_err(adapter)?;
++    let wire = tower.wire_shapes();
++    if wire.source.physical_lanes() != PHYSICAL_ROWS || wire.fold_rounds != [FOLD_ROUNDS, 6, 5] {
++        return Err("joint boundary: installed fold shape mismatch".into());
++    }
++    Ok(tower)
++}
++
++/// The state that exists after sealing, before the first IN-C challenge.
++/// There is deliberately no way to create a stage capability from it.
++pub(super) struct UnboundProver {
++    tower: JointTower,
++    source: JointSource,
++    pairs: PairOwner,
++}
++
++impl UnboundProver {
++    /// Use the installed runtime's CPU/Metal policy for J's source rows.
++    /// The caller owns the frozen sealing-pass planes, in boundary order.
++    pub(super) fn prepare_runtime(planes: &[&[i16]], ntt: &NttTables) -> Result<Self, String> {
++        let encoder = super::block_compact::joint_row_encoder()?;
++        Self::prepare(planes, ntt, &encoder)
++    }
++
++    pub(super) fn prepare(planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
++        let tower = installed_tower()?;
++        let mut coins = Coins::from_os().map_err(adapter)?;
++        let (message, pairs) = PairOwner::prepare(planes, || coins.base())?;
++        let source = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
++        Ok(Self { tower, source, pairs })
++    }
++
++    /// Invoke in segment 0 immediately after its header. The returned
++    /// digest is the same one that is absorbed and then written to wire.
++    pub(super) fn begin(self, tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<([u8; 32], ProverRun), String> {
++        let root = self.source.root();
++        bind_root(tr, context, scale, &root)?;
++        Ok((root, ProverRun { tower: self.tower, source: self.source, pairs: self.pairs, claims: ClaimCensus::new() }))
++    }
++}
++
++pub(super) struct ProverRun {
++    tower: JointTower,
++    source: JointSource,
++    pairs: PairOwner,
++    claims: ClaimCensus,
++}
++
++impl ProverRun {
++    pub(super) fn stage(&mut self, stage: Stage) -> StageIo<'_, '_> {
++        StageIo::prover(self.pairs.for_stage(stage), &mut self.claims)
++    }
++
++    pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
++        self.pairs.finish()?;
++        let sites = self.claims.into_wide()?;
++        let mut coins = Coins::from_os().map_err(adapter)?;
++        let encoder = super::block_compact::joint_row_encoder()?;
++        self.tower.prove_attached_with_w2_encoder(self.source, &sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
++    }
++}
++
++pub(super) struct VerifierRun {
++    tower: JointTower,
++    root: [u8; 32],
++    claims: ClaimCensus,
++}
++
++impl VerifierRun {
++    pub(super) fn begin(root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
++        let tower = installed_tower()?;
++        bind_root(tr, context, scale, &root)?;
++        Ok(Self { tower, root, claims: ClaimCensus::new() })
++    }
++
++    pub(super) fn stage(&mut self, stage: Stage) -> StageIo<'_, 'static> {
++        StageIo::verifier(stage, &mut self.claims)
++    }
++
++    pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables, proof: &JointProof) -> Result<(), String> {
++        let sites = self.claims.into_wide()?;
++        self.tower.verify_attached(self.root, &sites, tr, proof, ntt).map_err(adapter)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn verifier_owned_geometry_prices_both_base_paths_and_all_lanes() {
++        let tower = installed_tower().unwrap();
++        let wire = tower.wire_shapes();
++        assert_eq!(wire.source.logical_rows(), 28);
++        assert_eq!(wire.source.physical_lanes(), 30);
++        assert_eq!((wire.w2.logical_rows(), wire.w3.logical_rows(), wire.w4.logical_rows()), (33, 17, 1));
++        assert_eq!([wire.source.depth(), wire.w2.depth(), wire.w3.depth(), wire.w4.depth()], [20, 18, 14, 15]);
++        assert_eq!([wire.source.checks(), wire.w2.checks(), wire.w3.checks(), wire.w4.checks()], [275, 120, 120, 120]);
++        assert_eq!(tower.ordinary_payload_bytes() + 32, 648_424);
++        let codec = astra_column_multiproof::wide::JointWire::new(&tower).unwrap();
++        assert_eq!(codec.encoded_len() + 32, 648_432);
++    }
++
++    #[test]
++    fn scheduled_roles_cover_every_plane_and_pair_once() {
++        let ordered = std::iter::once(Stage::InC.site(Lane::Out).unwrap())
++            .chain((0..BLOCKS).flat_map(|k| [Stage::Block(k).site(Lane::In).unwrap(), Stage::Block(k).site(Lane::Out).unwrap()]))
++            .chain(std::iter::once(Stage::OutC.site(Lane::In).unwrap()));
++        for (i, site) in ordered.enumerate() {
++            assert_eq!(site.ordinal(), i);
++            assert_eq!(site.row(), i / 2);
++            assert_eq!(layout().unwrap().mask_pair(i).unwrap(), [PLANES * WIDTH + 2 * i, PLANES * WIDTH + 2 * i + 1]);
++        }
++        assert!(Stage::InC.site(Lane::In).is_err());
++        assert!(Stage::OutC.site(Lane::Out).is_err());
++        assert!(Stage::Block(BLOCKS).site(Lane::In).is_err());
++    }
++
++    #[test]
++    fn pair_handles_do_not_reread_or_jump_the_schedule() {
++        let mut owner = PairOwner { pairs: [[Fp::ONE, Fp::new(2)]; SITES], next: 0 };
++        assert!(owner.for_stage(Stage::Block(0)).take(Lane::In).is_err());
++        let mut handle = owner.for_stage(Stage::InC);
++        assert!(handle.take(Lane::In).is_err());
++        assert_eq!(handle.take(Lane::Out).unwrap(), Fp2::new(Fp::ONE, Fp::new(2)));
++        assert!(handle.take(Lane::Out).is_err());
++        for block in 0..BLOCKS {
++            let mut stage = owner.for_stage(Stage::Block(block));
++            assert!(stage.take(Lane::Out).is_err());
++            stage.take(Lane::In).unwrap();
++            stage.take(Lane::Out).unwrap();
++        }
++        owner.for_stage(Stage::OutC).take(Lane::In).unwrap();
++        owner.finish().unwrap();
++    }
++
++    #[test]
++    fn verifier_census_uses_original_coefficient_and_refuses_missing_or_reordered_sites() {
++        let data = ZPart { slice: Slice { offset: 1, log_size: 0 }, coef: Fp2::ONE, point: vec![] };
++        let mut census = ClaimCensus::new();
++        assert!(ClaimCensus::new().into_wide().is_err());
++        assert!(census.push(Stage::Block(0), Lane::In, data.clone(), Fp2::ONE, Fp2::ZERO).is_err());
++        assert!(census.push(Stage::InC, Lane::Out, data.clone(), Fp2::ZERO, Fp2::ZERO).is_err());
++        let mask = Fp2::new(Fp::new(3), Fp::new(4));
++        census.push(Stage::InC, Lane::Out, data.clone(), mask, Fp2::ZERO).unwrap();
++        assert!(census.push(Stage::InC, Lane::Out, data.clone(), mask, Fp2::ZERO).is_err());
++        for block in 0..BLOCKS {
++            census.push(Stage::Block(block), Lane::In, data.clone(), mask, Fp2::ZERO).unwrap();
++            census.push(Stage::Block(block), Lane::Out, data.clone(), mask, Fp2::ZERO).unwrap();
++        }
++        census.push(Stage::OutC, Lane::In, data, mask, Fp2::ONE).unwrap();
++        let wide = census.into_wide().unwrap();
++        assert_eq!(wide.len(), SITES);
++        assert!(wide.iter().all(|c| c.0.terms() == 3));
++        assert_eq!(wide[SITES - 1].1, Fp2::ONE);
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+@@ -3016,6 +3016,27 @@
+ /// **[HOST-FAST-W2 W2-2]** [`prove_core_with`] consuming an ownership-bound
+ /// [`SealedWitness`] created by [`check_lookup_misses_sealed`].
+ #[allow(clippy::too_many_arguments)]
++pub(crate) fn prove_core_sealed_joint(
++    sh: &Shape,
++    lay: &Layout,
++    blk: &BlockPublic,
++    sealed: SealedWitness,
++    io_data: [&[Fp]; 2],
++    ntt: &NttTables,
++    rng: &mut ZkRng,
++    tr: &mut Transcript,
++    ph: &mut timing::Phases,
++    phases: &mut Vec<(&'static str, f64)>,
++    tick: &mut std::time::Instant,
++    hints: CoreHints<'_, '_>,
++    io: &mut super::joint_boundary::StageIo<'_, '_>,
++) -> Result<CoreProof, String> {
++    let ahead = prove_core_before_sealed(sh, lay, blk, sealed, ntt, rng, ph, phases, tick, hints)?;
++    let result = prove_core_after_inner(sh, lay, blk, ahead, io_data, ntt, rng, tr, ph, phases, tick, hints, Some(io))?;
++    if result.io_claims.iter().any(|claims| !claims.is_empty()) { return Err("joint block emitted sequential claims".into()); }
++    Ok(result)
++}
++
+ pub(crate) fn prove_core_sealed(
+     sh: &Shape,
+     lay: &Layout,
+@@ -3837,6 +3858,28 @@
+     tick: &mut std::time::Instant,
+     hints: CoreHints<'_, '_>,
+ ) -> Result<CoreProof, String> {
++    prove_core_after_inner(sh, lay, blk, ahead, io_data, ntt, rng, tr, ph, phases, tick, hints, None)
++}
++
++fn prove_core_after_inner(
++    sh: &Shape,
++    lay: &Layout,
++    blk: &BlockPublic,
++    ahead: CoreAhead,
++    io_data: [&[Fp]; 2],
++    ntt: &NttTables,
++    rng: &mut ZkRng,
++    tr: &mut Transcript,
++    ph: &mut timing::Phases,
++    phases: &mut Vec<(&'static str, f64)>,
++    tick: &mut std::time::Instant,
++    hints: CoreHints<'_, '_>,
++    joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>,
++) -> Result<CoreProof, String> {
++    if joint.is_some() && (!super::block_compact::revision2(sh)
++        || io_data.iter().any(|plane| plane.len() != super::joint_boundary::WIDTH)) {
++        return Err("joint boundary: expected compact block and two bare planes".into());
++    }
+     let CoreAhead {
+         sh: made_for,
+         rows,
+@@ -4261,7 +4304,11 @@
+         if super::block_compact::revision2(sh) {
+             let a = a_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact A slot masks")?;
+             let h = h_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact H slot masks")?;
+-            super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
++            if let Some(io) = joint {
++                super::argument::argument_with_joint(&mut side, &ctx, tr, ph, checked, Some([a, h]), io)?
++            } else {
++                super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
++            }
+         } else {
+             super::argument::argument_with(&mut side, &ctx, tr, ph, checked)?
+         }
+@@ -4392,6 +4439,19 @@
+ /// read from a frame — which is what lets a run's verifier carry block `k`'s
+ /// pending boundary claim into stage `k + 1` without trusting a segment.
+ pub(crate) fn verify_core(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables, tr: &mut Transcript, ph: &mut timing::Phases) -> Result<([Vec<ZClaim>; 2], Vec<String>), String> {
++    verify_core_inner(sh, lay, blk, v, ntt, tr, ph, None)
++}
++
++pub(crate) fn verify_core_joint(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,
++    tr: &mut Transcript, ph: &mut timing::Phases, io: &mut super::joint_boundary::StageIo<'_, '_>) -> Result<Vec<String>, String> {
++    if !super::block_compact::revision2(sh) { return Err("joint block requires the compact /2 circuit".into()); }
++    let (claims, order) = verify_core_inner(sh, lay, blk, v, ntt, tr, ph, Some(io))?;
++    if claims.iter().any(|parts| !parts.is_empty()) { return Err("joint block reconstructed sequential claims".into()); }
++    Ok(order)
++}
++
++fn verify_core_inner(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,
++    tr: &mut Transcript, ph: &mut timing::Phases, io: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<([Vec<ZClaim>; 2], Vec<String>), String> {
+     let (public, ff) = (blk.attention(), blk.feed_forward());
+     // RULING CS-8, in the body every verifying path shares: the shape and
+     // the layout the CALLER hands, before anything is absorbed or squeezed
+@@ -4438,7 +4498,11 @@
+     let ctx = Ctx { accuracy:blk.accuracy(), lay, public, ff, alpha, beta, g_u8, g_exp, g_act, g_dd };
+     let mut side = Side::Verify { slots: v.slots };
+     ph.mark(Half::Setup, "transcript header + the A and H roots", 2, "roots");
+-    let acc = argument(&mut side, &ctx, tr, ph)?;
++    let acc = if let Some(io) = io {
++        super::argument::argument_with_joint(&mut side, &ctx, tr, ph, None, None, io)?
++    } else {
++        argument(&mut side, &ctx, tr, ph)?
++    };
+     #[cfg(test)]
+     let capture_before = super::capture::checkpoint(tr);
+     // STAGE 14: the run capture observes the same site. Its `checkpoint`
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+@@ -188,6 +188,7 @@
+ /// [A25] each W16R2 development classifier run profile and the ONE block profile it names (CS-7)
+ pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1";
+ pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2";
++pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1";
+ pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
+ /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
+ /// rung (`W16R2_RUNG_H24`, T32, width 384), the counterpart of
+@@ -197,7 +198,7 @@
+ pub(crate) const RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST: &str = "hashline-zk-mr1/private-classify-run-rung-lh-t32-w16r2-dev-test/2";
+ /// [A25] the block profile a W16R2 development classifier run profile names (`None`: not one)
+ pub(crate) fn w16r2_dev_classify_block(run: &str) -> Option<&'static str> {
+-    if run == RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 {
++    if matches!(run, RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
+         return Some(super::shape::W16B6B_SHIELD_T128_H24_V2);
+     }
+     if run == RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV {
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs
+@@ -40,6 +40,7 @@
+ // TOKEN I/O ROUND 12: the classifier variant (DESIGN_CLASSIFIER v2, rung
+ // R-C1), in new files only: the next-token stages above are untouched
+ pub(crate) mod classify;
++mod classify_joint;
+ pub(crate) mod classify_run;
+ // ROUND 12 (R-C1): the classifier CLI (examples/zk60_classify.rs)
+ pub(crate) mod classify_cli;
+@@ -1019,7 +1020,21 @@
+ /// slot index -> draw `c` (zero: refuse) -> absorb the ONE published scalar ->
+ /// masked rounds -> one extension round per private factor family -> absorb
+ /// the masked terminals -> the claims and the M functionals.
+-pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, mut def: StageSlotDef, sched: &StageSched, tr: &mut Transcript) -> Result<(), String> {
++pub(crate) fn run_stage_slot(side: &mut Side, acc: &mut Acc, def: StageSlotDef, sched: &StageSched, tr: &mut Transcript) -> Result<(), String> {
++    run_stage_slot_inner(side, acc, def, sched, tr, None)
++}
++
++fn run_stage_slot_inner(side: &mut Side, acc: &mut Acc, mut def: StageSlotDef, sched: &StageSched, tr: &mut Transcript,
++    mut joint: Option<(&mut super::joint_boundary::StageIo<'_, '_>, super::joint_boundary::Lane)>) -> Result<(), String> {
++    use super::joint_boundary::io_lane;
++    let selected = joint.as_ref().map(|(_, lane)| *lane);
++    if let Some((io, lane)) = &joint {
++        if io.is_prover() != matches!(side, Side::Prove { .. })
++            || def.tabs.iter().filter(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm) == Some(*lane))).count() != 1
++            || def.tabs.iter().any(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm).is_some_and(|l| l != *lane))) {
++            return Err("joint boundary: unexpected classifier stage terminal layout".into());
++        }
++    }
+     let s = def.slot;
+     let sp = sched.slots.get(s).ok_or("token I/O: slot outside the schedule")?.clone();
+     let (n, ext, degree, kind) = (sp.main, sp.ext, sp.degree, sp.kind);
+@@ -1066,14 +1081,18 @@
+             let mut cur = finals;
+             let mut prev = rho.clone();
+             for m in 0..ext {
+-                let exts: Vec<Fp2> = def
+-                    .tabs
+-                    .iter()
+-                    .map(|t| match t {
++                let exts: Vec<Fp2> = if let Some((io, lane)) = joint.as_mut() {
++                    def.tabs.iter().map(|t| match t {
++                        Tab::Priv(p) if p.ext_round == m && io_lane(p.cm) == Some(*lane) => io.take(*lane),
++                        Tab::Priv(p) if p.ext_round == m => Ok(mask_eval(sched.row_log[p.cm as usize], p, pd.data[p.cm as usize], &claim_point(p, &rho))),
++                        _ => Ok(Fp2::ZERO),
++                    }).collect::<Result<_, String>>()?
++                } else {
++                    def.tabs.iter().map(|t| match t {
+                         Tab::Priv(p) if p.ext_round == m => mask_eval(sched.row_log[p.cm as usize], p, pd.data[p.cm as usize], &claim_point(p, &rho)),
+                         _ => Fp2::ZERO,
+-                    })
+-                    .collect();
++                    }).collect()
++                };
+                 let e = extension(&cur, &exts, degree, &poly, mask, c, &prev, &mut rounds, tr);
+                 for (v, x) in cur.iter_mut().zip(exts.iter()) {
+                     *v = masked_terminal(*v, *x, e);
+@@ -1125,7 +1144,13 @@
+     for t in &def.tabs {
+         if let Tab::Priv(p) = t {
+             let cm = es[p.ext_round + 1..].iter().fold(es[p.ext_round], |a, e| a.mul(Fp2::ONE.sub(*e)));
+-            acc.claims[p.cm as usize].push(build_claim(sched.row_log[p.cm as usize], p, &claim_point(p, &rho), cd, cm, terms[kk]));
++            let point = claim_point(p, &rho);
++            if selected.is_some_and(|lane| io_lane(p.cm) == Some(lane)) {
++                let (io, lane) = joint.as_mut().ok_or("joint stage terminal state missing")?;
++                io.record(*lane, &p.slices, p.log, point, cd, cm, terms[kk])?;
++            } else {
++                acc.claims[p.cm as usize].push(build_claim(sched.row_log[p.cm as usize], p, &point, cd, cm, terms[kk]));
++            }
+             kk += 1;
+         }
+     }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs
+@@ -289,7 +289,7 @@
+ pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
+ 
+ pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
+-    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2) {
++    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
+         return Ok(8);
+     }
+     #[cfg(test)]
+@@ -379,6 +379,7 @@
+     }
+     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
++    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
+     v
+ }
+@@ -1491,7 +1492,10 @@
+             return Err(format!("classifier run: chunk {} of a {total}-id content holds {} ids; the statement's n is {n}", chunk.index, chunk.b - chunk.a));
+         }
+         let in_spec = input_endpoint_spec(sh, context, &cp)?;
+-        let whole_run = whole_run_of_classifier(sh, l, &cp);
++        let mut whole_run = whole_run_of_classifier(sh, l, &cp);
++        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
++            super::classify_joint::account(&mut whole_run, l)?;
++        }
+         let base = sh.norm_calibration();
+         let mut stage_cal = vec![base; l];
+         let mut stage_gate: Vec<Option<u32>> = vec![None; l];
+@@ -1565,7 +1569,10 @@
+             return Err(format!("classifier run: chunk {} of a {total}-id content holds {} ids; the statement's n is {n}", chunk.index, chunk.b - chunk.a));
+         }
+         let in_spec = input_endpoint_spec(sh, context, &cp)?;
+-        let whole_run = whole_run_of_classifier(sh, l, &cp);
++        let mut whole_run = whole_run_of_classifier(sh, l, &cp);
++        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
++            super::classify_joint::account(&mut whole_run, l)?;
++        }
+         let base = sh.norm_calibration();
+         let mut stage_cal = vec![base; l];
+         let mut stage_gate: Vec<Option<u32>> = vec![None; l];
+@@ -1726,16 +1733,23 @@
+ 
+     pub(crate) fn parameter_line(&self) -> Result<String, String> {
+         let sh = self.sh();
+-        let b = self.boundary_spec(0)?;
+         let t = self.cp.tier;
++        let block_line = protocol::parameter_line(sh);
++        let (prefix, accounting) = if self.is_joint() {
++            let (block_parameters, _) = block_line.split_once("/two-private-endpoints/")
++                .ok_or("joint classifier: missing block layout in parameter line")?;
++            (format!("{block_parameters}/two-IO-claim-sites/one-proof-one-transcript/L{}/{}",
++                     self.l(), super::classify_joint::geometry_words()?),
++             super::classify_joint::ACCOUNTING_WORDS.to_owned())
++        } else {
++            let b = self.boundary_spec(0)?;
++            (format!("{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2",
++                     block_line.replace("/two-private-endpoints/", "/two-internal-boundaries/"), self.l(),
++                     sh.endpoint_log_n, sh.endpoint_inv_rate, sh.opened_cols, b.commitment_rows()),
++             super::run::classifier_whole_run_words(sh, &self.whole_run))
++        };
+         Ok(format!(
+-            "{}/L{}/boundaries-B_in-B_out-and-interior-log_n{}-rate{}-pad{}-rows{}-sites2/token-endpoint-in-log_n{}-rate{}-pad{}-words{}-rows{}-sites1/no-output-endpoint/stages-log_n{}-rate{}-pad{}/{}/{}/one-run-one-transcript",
+-            protocol::parameter_line(sh).replace("/two-private-endpoints/", "/two-internal-boundaries/"),
+-            self.l(),
+-            sh.endpoint_log_n,
+-            sh.endpoint_inv_rate,
+-            sh.opened_cols,
+-            b.commitment_rows(),
++            "{prefix}/token-endpoint-in-log_n{}-rate{}-pad{}-words{}-rows{}-sites1/no-output-endpoint/stages-log_n{}-rate{}-pad{}/{}/{accounting}/one-run-one-transcript",
+             t.ep_log_n,
+             t.ep_inv_rate,
+             t.opened_cols,
+@@ -1744,22 +1758,27 @@
+             t.stage_log_n,
+             t.stage_inv_rate,
+             t.opened_cols,
+-            self.cp.describe_under(self.profile()),
+-            super::run::classifier_whole_run_words(sh, &self.whole_run)
++            self.cp.describe_under(self.profile())
+         ))
+     }
+ 
+     pub(crate) fn stage_lines(&self) -> Result<Vec<String>, String> {
+         let l = self.l();
+         let mut out = Vec::with_capacity(l + 2);
+-        let b0 = self.boundary_spec(0)?;
+-        out.push(format!(
+-            "stage 00 (IN-C): commits boundary 1 = B_in; INC-01 claims B_in at pair row {}; INC-00 claims the input token endpoint at pair row {}; opens M A H then the input token endpoint",
+-            b0.mask_row(0)?,
+-            self.in_spec.data_rows()
+-        ));
++        use super::super::joint_boundary::{Lane, Stage};
++        if self.is_joint() {
++            let site = Stage::InC.site(Lane::Out)?;
++            out.push(format!("stage 00 (IN-C) binds the joint root before circuit challenges, INC-01 claims site {} on plane {}, INC-00 opens the input token endpoint at pair row {}, opens M A H and the input token endpoint",
++                site.ordinal(), site.row(), self.in_spec.data_rows()));
++        } else {
++            let b0 = self.boundary_spec(0)?;
++            out.push(format!(
++                "stage 00 (IN-C): commits boundary 1 = B_in; INC-01 claims B_in at pair row {}; INC-00 claims the input token endpoint at pair row {}; opens M A H then the input token endpoint",
++                b0.mask_row(0)?,
++                self.in_spec.data_rows()
++            ));
++        }
+         for k in 0..l {
+-            let (p, q) = (self.boundary_spec(k)?, self.boundary_spec(k + 1)?);
+             let base = self.sh().norm_calibration();
+             let mut own = String::new();
+             for (i, (_, _, label)) in OWN_FIELDS.iter().enumerate() {
+@@ -1773,6 +1792,15 @@
+             if let Some(g) = self.stage_gate[k] {
+                 own.push_str(&format!("; R13 gate denominator {g} (the layer record's accuracy-gate-layer)"));
+             }
++            if self.is_joint() {
++                let stage = Stage::Block(k);
++                let input = stage.site(Lane::In)?;
++                let output = stage.site(Lane::Out)?;
++                out.push(format!("stage {:02} (block {k}) slot 21 claims site {} on plane {}, slot 22 claims site {} on plane {}, opens M and the compact A/H tower{own}",
++                    k + 1, input.ordinal(), input.row(), output.ordinal(), output.row()));
++                continue;
++            }
++            let (p, q) = (self.boundary_spec(k)?, self.boundary_spec(k + 1)?);
+             out.push(format!(
+                 "stage {:02} (block {k}): commits boundary {}{}; slot 21 claims boundary {} at pair row {}; slot 22 claims boundary {} at pair row {}; opens M A H then boundary {}; data rows {}{own}",
+                 k + 1,
+@@ -1785,6 +1813,12 @@
+                 k + 1,
+                 p.data_rows()
+             ));
++        }
++        if self.is_joint() {
++            let site = Stage::OutC.site(Lane::In)?;
++            out.push(format!("stage {:02} (OUT-C) OUTC-00 claims site {} on plane {} at public verdict row {}, opens M A H, consumes the single joint opening before the final trailer",
++                l + 1, site.ordinal(), site.row(), self.cp.verdict_row()));
++            return Ok(out);
+         }
+         let bl = self.boundary_spec(l)?;
+         out.push(format!(
+@@ -1856,6 +1890,23 @@
+         .into_iter()
+         .max()
+         .unwrap_or(crate::zk::MASK_LOG_DOM)
++    }
++
++    pub(crate) fn is_joint(&self) -> bool {
++        self.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
++    }
++
++    pub(crate) fn joint_in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++        let mut geom = self.in_geom(lay);
++        geom.magic = wire::joint::MAGIC;
++        geom.has_b_root = false;
++        geom
++    }
++
++    pub(crate) fn joint_out_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++        StageSegGeom { magic: wire::joint::MAGIC, lay, has_b_root: false,
++            a_groups: super::stage_out_c::A_GROUPS, h_groups: super::stage_out_c::H_GROUPS,
++            closes: Vec::new(), total: self.l() + 2, index: self.l() + 1 }
+     }
+ 
+     pub(crate) fn in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
+@@ -2002,6 +2053,16 @@
+ 
+     pub(crate) fn segment_lens(&self) -> Result<Vec<usize>, String> {
+         let sh = self.sh();
++        if self.is_joint() {
++            let tower = super::super::joint_boundary::installed_tower()?;
++            let wire = astra_column_multiproof::wide::JointWire::new(&tower).map_err(str::to_owned)?;
++            let mut limits = vec![self.joint_in_geom(&super::stage_in_c::layout(sh, &self.cp)).joint_limit(None)?];
++            for k in 0..self.l() {
++                limits.push(wire::joint::BlockFrame::limit(&self.block_layout(k)?, k + 1)?);
++            }
++            limits.push(self.joint_out_geom(&super::stage_out_c::layout(sh, &self.cp)).joint_limit(Some(&wire))?);
++            return Ok(limits);
++        }
+         let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).classify_limit(sh)];
+         for k in 0..self.l() {
+             v.push(wire::segment_len(&self.block_layout(k)?, self.block_geom(k)?));
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+@@ -306,6 +306,8 @@
+ fn load_export_for(path: &Path, f: &[(String, String)]) -> Result<ExportPublic, String> {
+     if let Some(block) = w16r2::selected_w16b6b_block(f)? {
+         w16r2::load_export_w16b6b(path, block)
++    } else if w16r2::wants_joint(f) {
++        w16r2::load_export_joint(path)
+     } else if w16r2::wants_w16r2(f) {
+         w16r2::load_export_w16r2(path, false).map(|(p, _)| p)
+     } else {
+@@ -425,7 +427,7 @@
+         "{{\n \"schema\": {},\n \"scope\": {},\n \"statement_written_by\": {},\n \"run_profile\": {},\n \"block_profile\": {},\n \"blocks\": {},\n \"export_variant\": {},\n \"trained_statement_identity\": {},\n \"policy\": {},\n \"verdict\": {},\n \"verdict_bit\": {},\n \"threshold_c\": {},\n \"yes_id\": {},\n \"no_id\": {},\n \"template_prefix_ids\": {},\n \"template_suffix_ids\": {},\n \"content_length_n\": {},\n \"chunk\": {{\"index\": {}, \"count\": {}, \"range\": [{}, {}], \"content_total\": {}, \"chunk_size\": {}, \"overlap\": {}, \"split\": \"end-aligned (DESIGN v2.2 13.1); a short content is one chunk of its length (v2.4 15)\"}},\n \"T\": {},\n \"item_length\": {},\n \"pad_id\": {},\n \"pad_positions\": {},\n \"verdict_row\": {},\n \"control_ids_below\": {},\n \"tokenizer\": {},\n \"margin_vector_digest\": {},\n \"margin_scale\": {:e},\n \"tied_source\": {},\n \"embedding_digest\": {},\n \"bos\": {},\n \"final_norm\": {{\"g0\": {}, \"cn\": {}, \"tn\": {}, \"ceps\": {}}},\n \"classifier_profile_digest\": {},\n \"rulings\": {},\n \"context_label\": {},\n \"context\": {},\n \"input_token_endpoint_root\": {},\n \"whole_run_floor_bits\": {},\n \"parameter_line\": {}\n}}\n",
+         js(CLASSIFY_STATEMENT_SCHEMA),
+         // [A25] a W16R2 development profile's statement says what it is
+-        js(if super::super::shape::is_w16b6b_profile(st.sh().profile) {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
++        js(if st.is_joint() { "W16B6J public-content development proof using compact revision 2 blocks and one joint boundary opening." } else if super::super::shape::is_w16b6b_profile(st.sh().profile) {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
+         js(writer.text()),
+         js(st.profile()),
+         js(st.sh().profile),
+@@ -772,7 +774,7 @@
+         eprintln!("zk60_classify prove: {CONTENT_ON_COMMAND_LINE}");
+         return 2;
+     }
+-    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
++    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify prove: {e}");
+@@ -1278,7 +1280,7 @@
+ 
+ /// `zk60_classify verify ...`
+ pub fn classify_verify_command(args: &[String]) -> i32 {
+-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
++    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify verify: {e}");
+@@ -1327,7 +1329,7 @@
+         eprintln!("zk60_classify input-owner: {CONTENT_ON_COMMAND_LINE}");
+         return 2;
+     }
+-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
++    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify input-owner: {e}");
+@@ -1362,7 +1364,7 @@
+ /// own token count, is required and is checked against the chunk runs
+ /// ([`aggregate_label`]) before any label is printed.
+ pub fn classify_label_command(args: &[String]) -> i32 {
+-    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH]) {
++    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+         Ok(f) => f,
+         Err(e) => {
+             eprintln!("zk60_classify label: {e}");
+@@ -1476,3 +1478,33 @@
+     }
+     Ok(u8::from(seen.iter().any(|s| s.1 == 1)))
+ }
++
++/// Check the same trained parameter line the prover and CPU door both render,
++/// without producing a proof or reading a prover-supplied statement.
++#[cfg(test)]
++#[test]
++#[ignore = "requires the registered Shieldstral guest export and original tied tensor"]
++fn joint_trained_guest_renders_approved_52_token_parameters() -> Result<(), String> {
++    use sha2::{Digest as _, Sha256};
++
++    let export = PathBuf::from(std::env::var_os("ZK60_JOINT_TEST_GUEST_EXPORT")
++        .ok_or("missing ZK60_JOINT_TEST_GUEST_EXPORT")?);
++    refuse_prover_private_entries(&export)?;
++    let flags = vec![(w16r2::DEV_W16B6J_SWITCH.to_owned(), "1".to_owned())];
++    let p = load_export_for(&export, &flags)?;
++    let policy = policy_by_id("shieldstral-1.0-3b-moderate-sexual/1")?;
++    let tables = super::classify_tied::load_tied_classifier_tables(&p, &export, &export.join("token_io"), &policy)?;
++    let ctx = stack_context(&p.ex.variant, &p.layers, "joint 52-token parameter fixture")?;
++    let st = ClassifyRunStatement::new_chunk(
++        RunShape::new(p.sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(),
++        &p.model, &tables, &policy, 52, Tier::R1_MVP, [7; 32], 0, 52, 0,
++    )?;
++    assert_eq!(p.profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV);
++    assert_eq!(st.whole_run().floor_bits, 97);
++    assert_eq!(st.whole_run().openings, 60);
++    let line = st.parameter_line()?;
++    assert_eq!(line.len(), 2469);
++    assert_eq!(format!("{:x}", Sha256::digest(line.as_bytes())),
++        "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9");
++    Ok(())
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint.rs
+@@ -0,0 +1,94 @@
++//! Statement geometry and conservative accounting for the joint classifier.
++use super::run::WholeRun;
++use crate::field::P;
++use crate::private_block::joint_boundary::{installed_tower, BLOCKS, PLANES, SITES};
++use std::fmt::Write;
++
++/// Canonical words for the common prover and guest statement renderer.
++pub(super) const ACCOUNTING_WORDS: &str = "whole-run-floor-97-bits-60-openings-column-plus-logup-derived-plus-pcs-field-and-sumcheck-plus-one-b6b-attached-tower-per-block-delta-half-bound-with-27-boundary-openings-at-the-unique-decoding-radius-d59-charged-though-replaced-plus-one-joint-boundary-tower-delta-half-bound-padded-dimension-33-openings-on-wire";
++
++pub(super) fn geometry_words() -> Result<String, String> {
++    let wire = installed_tower()?.wire_shapes();
++    let mut words = format!(
++        "joint-boundaries-{PLANES}-planes-{SITES}-sites-one-root-before-IN-C-one-opening-at-OUT-C"
++    );
++    for (name, shape) in [
++        ("J", wire.source),
++        ("W2", wire.w2),
++        ("W3", wire.w3),
++        ("W4", wire.w4),
++    ] {
++        write!(
++            words,
++            "/{name}-widthlog{}-depth{}-pad{}-queries{}-rows{}-lanes{}",
++            shape.width().ilog2(),
++            shape.depth(),
++            shape.pads(),
++            shape.checks(),
++            shape.logical_rows(),
++            shape.physical_lanes()
++        )
++        .expect("write to string");
++    }
++    Ok(words)
++}
++
++fn joint_error() -> Result<f64, String> {
++    let wire = installed_tower()?.wire_shapes();
++    let shapes = [wire.source, wire.w2, wire.w3, wire.w4];
++    let [j, w2, w3] = wire.fold_rounds;
++    let rounds = [j, w2, w3, 1];
++    let weights = [2.0, 2.0, 2.0, 1.0];
++    let field = (P as f64).powi(2);
++    let mut error = 4096.0 / field;
++    for ((shape, rounds), weight) in shapes.into_iter().zip(rounds).zip(weights) {
++        let n = 1u64 << shape.depth();
++        let k = (shape.width() + shape.pads()) as u64;
++        let e = n
++            .checked_sub(k)
++            .ok_or("joint classifier: padded dimension exceeds the domain")?
++            / 2;
++        let miss = (1.0 - ((e + 1) as f64) / (n as f64)).powi(shape.checks() as i32);
++        error += weight * miss + (rounds as f64) * (n as f64) / field;
++    }
++    Ok(error)
++}
++
++pub(super) fn account(run: &mut WholeRun, blocks: usize) -> Result<(), String> {
++    if blocks != BLOCKS
++        || run.openings != 7 + blocks + PLANES
++        || run.block_regime_openings != PLANES
++    {
++        return Err("joint classifier: unexpected revision 2 accounting inputs".into());
++    }
++    // The charged scalar count includes every replaced sequential boundary.
++    let extra = joint_error()?;
++    run.omitted_log2 = (run.omitted_log2.exp2() + extra).log2();
++    run.total_log2 = (run.total_log2.exp2() + extra).log2();
++    run.floor_bits = (-run.total_log2).floor() as u32;
++    if run.floor_bits != 97 || run.openings - PLANES != 33 {
++        return Err(
++            "joint classifier: derived floor or wire census differs from the registered words"
++                .into(),
++        );
++    }
++    Ok(())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn geometry_and_joint_allowance_match_the_independent_model() {
++        let expected = concat!(
++            "joint-boundaries-27-planes-54-sites-one-root-before-IN-C-one-opening-at-OUT-C",
++            "/J-widthlog19-depth20-pad275-queries275-rows28-lanes30",
++            "/W2-widthlog14-depth18-pad120-queries120-rows33-lanes68",
++            "/W3-widthlog10-depth14-pad120-queries120-rows17-lanes36",
++            "/W4-widthlog11-depth15-pad120-queries120-rows1-lanes2"
++        );
++        assert_eq!(geometry_words().unwrap(), expected);
++        assert!((-joint_error().unwrap().log2() - 104.75215246052774).abs() < 1e-9);
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs
+@@ -0,0 +1,250 @@
++//! Joint classifier run on the existing trained block circuit. The common
++//! entry point has already checked the policy, public tables and block identities.
++use super::super::super::joint_boundary::{self, Stage, VerifierRun};
++use super::*;
++use astra_column_multiproof::wide::JointWire;
++
++fn trailer(tr: &Transcript, expected: Digest, index: usize) -> Result<(), String> {
++    if position_tag(tr) != expected {
++        return Err(format!(
++            "joint classifier stage {index}: transcript trailer mismatch"
++        ));
++    }
++    Ok(())
++}
++
++pub(super) fn verify(
++    st: &ClassifyRunStatement,
++    blocks: &mut dyn TokenBlocks,
++    tables: &ClassifierTables,
++    segments: &[Vec<u8>],
++    passed: &[Option<usize>],
++    ntt: &NttTables,
++    tr: &mut Transcript,
++    binding: &Digest,
++) -> Result<(), String> {
++    use wire::joint::{BlockFrame, OUT_INDEX, TOTAL};
++    if !st.is_joint() || segments.len() != TOTAL || st.l() != joint_boundary::BLOCKS {
++        return Err("joint classifier run geometry".into());
++    }
++    let cp = &st.cp;
++    let sh = st.sh();
++    let tag = sh.hash_tag();
++    let input = super::super::stage_in_c::layout(sh, cp);
++    let b0 = st.boundary_spec(0)?;
++    let (segment, root, end) = st.joint_in_geom(&input).decode_joint_in(
++        sh,
++        &segments[0],
++        &st.in_root(),
++        binding,
++        &position_tag(tr),
++    )?;
++    let mut run = VerifierRun::begin(root, tr, binding, b0.scale())?;
++    super::super::stage_in_c::verify_joint(
++        &input,
++        cp,
++        tables,
++        &segment,
++        &b0,
++        &st.in_spec,
++        &st.in_root(),
++        ntt,
++        tr,
++        &tag,
++        &mut run.stage(Stage::InC),
++    )?;
++    trailer(tr, end, 0)?;
++
++    let empty = pcs::OpeningZk::default();
++    for (k, raw) in segments[1..OUT_INDEX].iter().enumerate() {
++        let index = k + 1;
++        let block = blocks.block(k)?;
++        if passed[k] != Some(&*block as *const BlockPublic as usize) {
++            stage_block_is_the_statements(st, k, &block, true)?;
++        }
++        let lay = st.block_layout(k)?;
++        let (frame, end) = BlockFrame::decode(raw, &lay, index, binding, &position_tag(tr))?;
++        tr.absorb_u64(b"pb-run-stage", index as u64);
++        tr.absorb(b"pb-run-block", &st.block_digests[k]);
++        let mut phases = timing::Phases::start();
++        protocol::verify_core_joint(
++            &st.stage_shape(k)?,
++            &lay,
++            &block,
++            frame.view(&empty),
++            ntt,
++            tr,
++            &mut phases,
++            &mut run.stage(Stage::Block(k)),
++        )?;
++        trailer(tr, end, index)?;
++        phases.report("verify", st.profile());
++    }
++
++    let output = super::super::stage_out_c::layout(sh, cp);
++    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
++    let (segment, proof, end) = st.joint_out_geom(&output).decode_joint_out(
++        sh,
++        &segments[OUT_INDEX],
++        &wire,
++        binding,
++        &position_tag(tr),
++    )?;
++    super::super::stage_out_c::verify_joint(
++        &output,
++        cp,
++        tables,
++        st.verdict(),
++        &segment,
++        &st.boundary_spec(st.l())?,
++        &mut run.stage(Stage::OutC),
++        OUT_INDEX as u64,
++        ntt,
++        tr,
++        &tag,
++    )?;
++    run.finish(tr, ntt, &proof)?;
++    trailer(tr, end, OUT_INDEX)
++}
++
++#[allow(clippy::too_many_arguments)]
++pub(super) fn prove(
++    st: &ClassifyRunStatement,
++    blocks: &mut dyn TokenBlocks,
++    kept: Option<&[std::sync::Arc<super::super::super::run::fork::KeptBlock>]>,
++    tables: &ClassifierTables,
++    src: &mut dyn ClassifyRunSource,
++    owner: CommittedZk,
++    win: StageInWitness,
++    first: Vec<i16>,
++    outputs: Vec<Vec<i16>>,
++    wout: StageOutCWitness,
++    out_lay: StageLayout,
++    cheating: bool,
++    ntt: &NttTables,
++    rng: &mut ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    binding: &Digest,
++    dispatcher: &mut SegmentDispatcher<'_>,
++    sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>,
++) -> Result<(ClassifyRunStats, Decommitment), String> {
++    use std::time::Instant;
++    use wire::joint::{BlockFrame, OUT_INDEX};
++    let mut stats = ClassifyRunStats::default();
++    let cp = &st.cp;
++    let sh = st.sh();
++    let timer = Instant::now();
++    let b0 = st.boundary_spec(0)?;
++    let planes: Vec<&[i16]> = std::iter::once(first.as_slice())
++        .chain(outputs.iter().map(Vec::as_slice))
++        .collect();
++    let start = position_tag(tr);
++    let owner_j = joint_boundary::UnboundProver::prepare_runtime(&planes, ntt)?;
++    let (root, mut run) = owner_j.begin(tr, binding, b0.scale())?;
++    let input = super::super::stage_in_c::layout(sh, cp);
++    let (segment, decommitment) = super::super::stage_in_c::prove_joint(
++        &input,
++        cp,
++        tables,
++        win,
++        &b0,
++        &first,
++        owner,
++        ntt,
++        rng,
++        tr,
++        tag,
++        &mut run.stage(Stage::InC),
++    )?;
++    let raw = st.joint_in_geom(&input).encode_joint_in(
++        sh,
++        &segment,
++        &root,
++        binding,
++        &start,
++        &position_tag(tr),
++    )?;
++    dispatcher.send_raw(0, raw, &mut stats, sink)?;
++    stats.prove_s.push(timer.elapsed().as_secs_f64());
++
++    fn words(plane: &[i16]) -> Vec<Fp> {
++        plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect()
++    }
++    let mut incoming = words(&first);
++    for (k, output) in outputs.into_iter().enumerate() {
++        let started = Instant::now();
++        let mut ph = timing::Phases::start();
++        let mut phases = Vec::new();
++        let mut tick = Instant::now();
++        let index = k + 1;
++        let start = position_tag(tr);
++        tr.absorb_u64(b"pb-run-stage", index as u64);
++        tr.absorb(b"pb-run-block", &st.block_digests[k]);
++        let block = blocks.block(k)?;
++        let kept_block = kept
++            .filter(|_| a26_kept_on())
++            .and_then(|items| items.get(k))
++            .map(|item| &**item);
++        let checked = stage_block_kept(st, k, &block, !cheating, kept_block)?;
++        let hints = protocol::CoreHints {
++            checked: Some(&checked).filter(|_| a26_run_record_on()),
++        };
++        let lay = st.block_layout(k)?;
++        let shape = st.stage_shape(k)?;
++        let witness = src.witness_sealed(k, &block, &shape)?;
++        let outgoing = words(&output);
++        let core = protocol::prove_core_sealed_joint(
++            &shape,
++            &lay,
++            &block,
++            witness,
++            [&incoming, &outgoing],
++            ntt,
++            rng,
++            tr,
++            &mut ph,
++            &mut phases,
++            &mut tick,
++            hints,
++            &mut run.stage(Stage::Block(k)),
++        )?;
++        let raw =
++            BlockFrame::from_core(core)?.encode(&lay, index, binding, &start, &position_tag(tr))?;
++        dispatcher.send_raw(index, raw, &mut stats, sink)?;
++        incoming = outgoing;
++        ph.report("prove", st.profile());
++        stats.prove_s.push(started.elapsed().as_secs_f64());
++    }
++    let started = Instant::now();
++    let start = position_tag(tr);
++    let output = super::super::stage_out_c::prove_joint(
++        &out_lay,
++        cp,
++        tables,
++        wout,
++        st.verdict(),
++        &st.boundary_spec(st.l())?,
++        &incoming,
++        &mut run.stage(Stage::OutC),
++        OUT_INDEX as u64,
++        ntt,
++        rng,
++        tr,
++        tag,
++    )?;
++    let proof = run.finish(tr, ntt)?;
++    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
++    let raw = st.joint_out_geom(&out_lay).encode_joint_out(
++        sh,
++        &output.seg,
++        &wire,
++        &proof,
++        binding,
++        &start,
++        &position_tag(tr),
++    )?;
++    dispatcher.send_raw(OUT_INDEX, raw, &mut stats, sink)?;
++    stats.prove_s.push(started.elapsed().as_secs_f64());
++    Ok((stats, decommitment))
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+@@ -461,6 +461,14 @@
+     // ---- THE SEALING PASS (H-1): every refusal before the run header
+     let t_seal = Instant::now();
+     let (win, b_in_plane) = src.stage_in()?;
++    let mut joint_outputs = if st.is_joint() {
++        if l != super::super::joint_boundary::BLOCKS || b_in_plane.len() != super::super::joint_boundary::WIDTH {
++            return Err("joint classifier: wrong number of blocks or input plane words".into());
++        }
++        Some(Vec::with_capacity(l))
++    } else {
++        None
++    };
+     if !cheating {
+         super::stage_in_c::lookup_misses(cp, tables, &win, &b_in_plane).map_err(|e| format!("{e} (refused in the sealing pass, before any header)"))?;
+         let toks: Vec<u64> = win.tok[..cp.tokens].iter().map(|x| x.0).collect();
+@@ -472,6 +480,13 @@
+         stage_block_kept(st, k, &blk, !cheating, kept_of(k))?;
+         let (ssh, lay) = (st.stage_shape(k)?, st.block_layout(k)?);
+         src.seal_check(k, &blk, &ssh, &mut |w| if cheating { Ok(()) } else { protocol::check_lookup_misses(&ssh, &lay, &blk, w).map_err(|e| format!("block {k}: {e} (refused in the sealing pass, before any header)")) })?;
++        if let Some(outputs) = joint_outputs.as_mut() {
++            let plane = src.boundary_plane(k)?;
++            if plane.len() != super::super::joint_boundary::WIDTH {
++                return Err(format!("joint classifier: wrong sealed plane size at block {k}"));
++            }
++            outputs.push(plane);
++        }
+     }
+     let wout = src.stage_out()?;
+     let out_lay = super::stage_out_c::layout(sh, cp);
+@@ -489,7 +504,7 @@
+     #[cfg(test)]
+     CLASSIFY_HEADERS.with(|c| c.set(c.get() + 1));
+     let binding = tr.state();
+-    if classify_host_fast_on() || async_disk.is_some() {
++    if joint_outputs.is_some() || classify_host_fast_on() || async_disk.is_some() {
+         return prove_classify_run_loop_fast(
+             st,
+             blocks,
+@@ -499,6 +514,7 @@
+             owner,
+             win,
+             b_in_plane,
++            joint_outputs,
+             wout,
+             out_lay,
+             cheating,
+@@ -611,6 +627,7 @@
+     owner: CommittedZk,
+     win: StageInWitness,
+     b_in_plane: Vec<i16>,
++    joint_outputs: Option<Vec<Vec<i16>>>,
+     wout: StageOutCWitness,
+     out_lay: StageLayout,
+     cheating: bool,
+@@ -733,6 +750,10 @@
+         };
+ 
+         let body = (|dispatcher: &mut SegmentDispatcher<'_>, sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>| -> Result<(ClassifyRunStats, Decommitment), String> {
++            if let Some(outputs) = joint_outputs {
++                return joint_run::prove(st, blocks, kept, tables, src, owner, win, b_in_plane,
++                    outputs, wout, out_lay, cheating, ntt, rng, tr, tag, &binding, dispatcher, sink);
++            }
+             let mut stats = ClassifyRunStats::default();
+ 
+             // ---- stage IN-C
+@@ -920,6 +941,9 @@
+     let ntt = NttTables::new(st.ntt_log());
+     let mut tr = st.transcript()?;
+     let binding = tr.state();
++    if st.is_joint() {
++        return joint_run::verify(st, blocks, tables, segments, &passed, &ntt, &mut tr, &binding);
++    }
+ 
+     // ---- stage IN-C
+     let t_stage = Instant::now();
+@@ -1038,6 +1062,9 @@
+     Ok(())
+ }
+ 
++#[path = "classify_joint_run.rs"]
++mod joint_run;
++
+ // ---------------------------------------------------------------- the input owner's check
+ 
+ /// **THE INPUT OWNER'S CHECK (design §6.1, the B-8 binding option R = D45(3))**,
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs
+@@ -114,7 +114,7 @@
+             // ROUND 16: the R13 Shieldstral classifier run profiles
+             super::super::run::RUN_PROFILE_CLASSIFY_R13_SHIELD_T128 | super::super::run::RUN_PROFILE_CLASSIFY_R13_SHIELD_T256 => Ok(TiedSource::Shieldstral),
+             // [A25] the W16R2 development classifier run profile (unregistered): the same model
+-            super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 => Ok(TiedSource::Shieldstral),
++            super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV => Ok(TiedSource::Shieldstral),
+             p => Err(format!("classifier (R-C2): no tied source is registered for the classifier run profile {p}")),
+         }
+     }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs
+@@ -36,6 +36,7 @@
+ pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
+ pub(crate) const DEV_W16B6B_SWITCH: &str = "--dev-w16b6b-public-content-only";
+ pub(crate) const DEV_W16B6B_V2_SWITCH: &str = "--dev-w16b6b-v2-public-content-only";
++pub(crate) const DEV_W16B6J_SWITCH: &str = "--dev-w16b6j-public-content-only";
+ pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
+ 
+ /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
+@@ -99,10 +100,26 @@
+     ExportPublic::load_keeping_at(path, w16r2_dev_seed_of, w16r2_dev_run_profile_of, keep)
+ }
+ 
++pub(crate) fn wants_joint(f: &[(String, String)]) -> bool {
++    flag(f, DEV_W16B6J_SWITCH).is_some()
++}
++
++pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
++    use super::super::super::shape::W16B6B_SHIELD_T128_H24_V2;
++    let select_run = |shape: &Shape| {
++        if shape.profile != W16B6B_SHIELD_T128_H24_V2 {
++            return Err("joint classifier requires compact revision 2 blocks".into());
++        }
++        Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV)
++    };
++    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V2), select_run, false)
++        .map(|(public, _)| public)
++}
++
+ pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
+     let v1 = flag(f, DEV_W16B6B_SWITCH).is_some();
+     let v2 = flag(f, DEV_W16B6B_V2_SWITCH).is_some();
+-    if (v1 && v2) || ((v1 || v2) && wants_w16r2(f)) { return Err("choose one development profile".into()); }
++    if [v1, v2, wants_w16r2(f), wants_joint(f)].into_iter().filter(|on| *on).count() > 1 { return Err("choose one development profile".into()); }
+     Ok(if v2 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2) }
+        else if v1 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24) } else { None })
+ }
+@@ -168,3 +185,29 @@
+ #[cfg(test)]
+ #[path = "classify_w16r2_tests.rs"]
+ mod tests;
++
++#[cfg(test)]
++#[test]
++fn joint_profile_uses_its_own_run_selector_and_the_revision_two_block() {
++    use super::super::super::{run, shape};
++    let flags = [DEV_W16R2_SWITCH, DEV_W16B6B_SWITCH, DEV_W16B6B_V2_SWITCH, DEV_W16B6J_SWITCH];
++    for mask in 0u32..16 {
++        let arguments: Vec<_> = flags.iter().enumerate().filter(|(i, _)| mask & (1 << i) != 0)
++            .map(|(_, flag)| (flag.to_string(), "true".to_owned())).collect();
++        let result = selected_w16b6b_block(&arguments);
++        assert_eq!(result.is_err(), mask.count_ones() > 1);
++        if mask == 8 {
++            assert!(wants_joint(&arguments));
++            assert_eq!(result.unwrap(), None);
++        }
++    }
++    let joint = run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV;
++    assert_ne!(joint, run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2);
++    assert_eq!(run::w16r2_dev_classify_block(joint), Some(shape::W16B6B_SHIELD_T128_H24_V2));
++    assert!(run::is_classify_run_profile(joint));
++    assert_eq!(super::super::classify::chunk_overlap_of(joint).unwrap(), 8);
++    let registry = super::super::classify::registered_classify_runs();
++    let matches: Vec<_> = registry.iter().filter(|(profile, _)| *profile == joint).collect();
++    assert_eq!(matches.len(), 1);
++    assert_eq!(matches[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V2);
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire.rs
+@@ -1,5 +1,7 @@
+ //! Keep the native endpoint verifier and its transcript, with compact
+ //! authenticated paths selected by the classifier's expected block profile.
++
++mod joint;
+ 
+ use super::*;
+ use super::super::wire::compact;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire/joint.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire/joint.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/compact_wire/joint.rs
+@@ -0,0 +1,124 @@
++//! The first joint frame carries the J root before any native stage words.
++//! The last carries exactly one bounded J opening before its trailer.
++//! Preserve native endpoint M/A/H and the separate input token opening.
++
++use super::super::*;
++use super::super::super::wire::joint::{header, take, MAGIC, OUT_INDEX, TOTAL};
++use astra_column_multiproof::{retained::Opening, wide::JointWire};
++use zk60_b6b_opening_dev::row_fold::native::JointProof;
++
++enum Attachment<'a> { In(&'a Digest), Out(&'a JointWire, &'a JointProof) }
++enum Expect<'a> { In(&'a Digest), Out(&'a JointWire) }
++enum Decoded { In(Digest), Out(JointProof) }
++
++impl StageSegGeom<'_> {
++    fn joint_openings(&self, incoming: bool) -> Result<(Vec<Opening>, usize), String> {
++        if self.total != TOTAL || self.magic != MAGIC || self.has_b_root
++            || self.index != (if incoming { 0 } else { OUT_INDEX })
++            || self.closes.len() != usize::from(incoming) {
++            return Err("joint endpoint geometry does not match installed stage".into());
++        }
++        let bd = Dim::of(&self.lay.params);
++        let hide = |d: &Dim, g, r| super::super::super::wire::compact::opening((g + 1) * d.vec * 16, d.checks, r, d.path);
++        let mut openings = vec![
++            super::super::super::wire::compact::opening(2 * MASK_VEC * 16, self.mask_checks(), self.lay.m_rows(), MASK_PATH),
++            hide(&bd, self.a_groups, self.lay.a_rows),
++            hide(&bd, self.h_groups, self.lay.h_rows),
++        ];
++        if let Some((d, g, r)) = self.closes.first() {
++            openings.push(hide(d, *g, *r));
++        }
++        let suffix = openings.iter().try_fold(SEG_TRAILER, |n, x| {
++            n.checked_add(x.native_len()?).ok_or("joint endpoint suffix overflow")
++        })?;
++        let prefix = self.len().checked_sub(suffix).ok_or("joint endpoint prefix size")?;
++        if prefix < SEG_HEADER + 3 * 32 { return Err("truncated joint endpoint geometry".into()); }
++        Ok((openings, prefix))
++    }
++
++    pub(crate) fn joint_limit(&self, ending: Option<&JointWire>) -> Result<usize, String> {
++        let (openings, _) = self.joint_openings(ending.is_none())?;
++        let attachment = ending.map_or(32, JointWire::encoded_len);
++        self.len().checked_add(attachment).and_then(|n| n.checked_add(4 * openings.len())).ok_or("joint endpoint limit overflow".into())
++    }
++
++    fn encode_joint(&self, sh: &Shape, s: &StageSegment, binding: &Digest, start: &Digest, end: &Digest,
++                    attachment: Attachment<'_>) -> Result<Vec<u8>, String> {
++        let (openings, prefix) = self.joint_openings(matches!(&attachment, Attachment::In(_)))?;
++        let ordinary = self.encode(s, binding, start, end)?;
++        let mut raw = &ordinary[..];
++        let leading = take(&mut raw, prefix)?;
++        let mut out = leading[..SEG_HEADER].to_vec();
++        if let Attachment::In(root) = &attachment { out.extend_from_slice(root.as_slice()); }
++        out.extend_from_slice(&leading[SEG_HEADER..]);
++        let tag = sh.hash_tag();
++        for opener in openings {
++            opener.encode(&mut out, take(&mut raw, opener.native_len()?)?, &tag)?;
++        }
++        let limit = match attachment {
++            Attachment::In(_) => self.joint_limit(None)?,
++            Attachment::Out(wire, proof) => {
++                out.extend_from_slice(&wire.encode(proof)?);
++                self.joint_limit(Some(wire))?
++            }
++        };
++        out.extend_from_slice(take(&mut raw, SEG_TRAILER)?);
++        if !raw.is_empty() || out.len() > limit { return Err("joint endpoint encoded extent".into()); }
++        Ok(out)
++    }
++
++    fn decode_joint(&self, sh: &Shape, bytes: &[u8], binding: &Digest, start: &Digest,
++                    expected: Expect<'_>) -> Result<(StageSegment, Decoded, Digest), String> {
++        let (openings, prefix) = self.joint_openings(matches!(&expected, Expect::In(_)))?;
++        let limit = self.joint_limit(match &expected { Expect::In(_) => None, Expect::Out(w) => Some(w) })?;
++        if bytes.len() > limit { return Err("joint endpoint exceeds its geometry".into()); }
++        let mut raw = header(bytes, self.index, binding, start)?;
++        let j_root = if matches!(&expected, Expect::In(_)) {
++            Some(take(&mut raw, 32)?.try_into().map_err(|_| "joint root size")?)
++        } else { None };
++        let prefix_body = take(&mut raw, prefix - SEG_HEADER)?;
++        let mut roots = prefix_body;
++        let a: &Digest = take(&mut roots, 32)?.try_into().map_err(|_| "joint endpoint A root")?;
++        let h: &Digest = take(&mut roots, 32)?.try_into().map_err(|_| "joint endpoint H root")?;
++        let m: &Digest = take(&mut roots, 32)?.try_into().map_err(|_| "joint endpoint M root")?;
++        let mut keys = vec![m, a, h];
++        if let Expect::In(incoming) = &expected { keys.push(incoming); }
++        let mut plain = bytes[..SEG_HEADER].to_vec();
++        plain.extend_from_slice(prefix_body);
++        let tag = sh.hash_tag();
++        for (opening, root) in openings.into_iter().zip(keys) {
++            plain.extend_from_slice(&opening.decode(&mut raw, root, &tag)?);
++        }
++        let attach = match expected {
++            Expect::In(_) => Decoded::In(j_root.ok_or("missing joint root")?),
++            Expect::Out(wire) => Decoded::Out(wire.decode(take(&mut raw, wire.encoded_len())?)?),
++        };
++        plain.extend_from_slice(take(&mut raw, SEG_TRAILER)?);
++        if !raw.is_empty() { return Err("trailing joint endpoint bytes".into()); }
++        let (segment, end) = self.decode(&plain, binding, start)?;
++        Ok((segment, attach, end))
++    }
++
++    pub(crate) fn encode_joint_in(&self, sh: &Shape, s: &StageSegment, root: &Digest, binding: &Digest, start: &Digest, end: &Digest) -> Result<Vec<u8>, String> {
++        self.encode_joint(sh, s, binding, start, end, Attachment::In(root))
++    }
++
++    pub(crate) fn decode_joint_in(&self, sh: &Shape, bytes: &[u8], incoming: &Digest, binding: &Digest, start: &Digest) -> Result<(StageSegment, Digest, Digest), String> {
++        let (s, Decoded::In(root), end) = self.decode_joint(sh, bytes, binding, start, Expect::In(incoming))? else {
++            return Err("not a joint input endpoint".into());
++        };
++        Ok((s, root, end))
++    }
++
++    pub(crate) fn encode_joint_out(&self, sh: &Shape, s: &StageSegment, wire: &JointWire, proof: &JointProof,
++                                 binding: &Digest, start: &Digest, end: &Digest) -> Result<Vec<u8>, String> {
++        self.encode_joint(sh, s, binding, start, end, Attachment::Out(wire, proof))
++    }
++
++    pub(crate) fn decode_joint_out(&self, sh: &Shape, bytes: &[u8], wire: &JointWire, binding: &Digest, start: &Digest) -> Result<(StageSegment, JointProof, Digest), String> {
++        let (s, Decoded::Out(proof), end) = self.decode_joint(sh, bytes, binding, start, Expect::Out(wire))? else {
++            return Err("not a joint output endpoint".into());
++        };
++        Ok((s, proof, end))
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
+@@ -238,6 +238,15 @@
+ }
+ 
+ fn run_slots(side: &mut Side, cx: &InCCtx, tr: &mut Transcript) -> Result<Acc, String> {
++    run_slots_with(side, cx, tr, None)
++}
++
++fn run_slots_with(side: &mut Side, cx: &InCCtx, tr: &mut Transcript,
++    mut joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>) -> Result<Acc, String> {
++    use super::super::joint_boundary::{Lane, Stage};
++    if joint.as_ref().is_some_and(|io| io.stage() != Stage::InC) {
++        return Err("joint boundary: wrong classifier endpoint handle".into());
++    }
+     let mut acc = Acc::default();
+     for slot in 0..cx.lay.sched.slots.len() {
+         // ROUND 12 (gate round 16 capture request 2.2): the run capture's
+@@ -246,7 +255,12 @@
+         #[cfg(test)]
+         super::super::run_capture::start_slot(side, tr);
+         let def = define(slot, cx, tr)?;
+-        run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
++        let selected = if slot == SIC_QZC { joint.as_deref_mut().map(|io| (io, Lane::Out)) } else { None };
++        if let Some(capability) = selected {
++            super::run_stage_slot_inner(side, &mut acc, def, &cx.lay.sched, tr, Some(capability))?;
++        } else {
++            run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
++        }
+     }
+     finish_functionals(acc, cx.lay)
+ }
+@@ -306,6 +320,43 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<InCProved, String> {
++    let (seg, pending_b, b_owner, decommitment) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, None)?;
++    Ok(InCProved { seg, pending_b, b_owner: b_owner.ok_or("missing sequential B_in owner")?, decommitment })
++}
++
++pub(crate) fn prove_joint(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    wit: StageInWitness,
++    b_spec: &BoundarySpec,
++    b_plane: &[i16],
++    ep: CommittedZk,
++    ntt: &crate::ntt::NttTables,
++    rng: &mut crate::zk::ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
++) -> Result<(StageSegment, Decommitment), String> {
++    let (seg, pending, boundary, dec) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, Some(joint))?;
++    if !pending.is_empty() || boundary.is_some() { return Err("joint IN-C leaked into the sequential claim route".into()); }
++    Ok((seg, dec))
++}
++
++fn prove_inner(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    wit: StageInWitness,
++    b_spec: &BoundarySpec,
++    b_plane: &[i16],
++    ep: CommittedZk,
++    ntt: &crate::ntt::NttTables,
++    rng: &mut crate::zk::ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>,
++) -> Result<(StageSegment, Vec<ZClaim>, Option<PreparedBoundary>, Decommitment), String> {
+     let n = lay.n;
+     let (ti_n, voc_n) = (1usize << cp.ti_log(), 1usize << cp.voc_log());
+     if wit.tok.len() != ti_n || wit.mult.len() != voc_n || lay.a_log != [cp.ti_log(), cp.voc_log()] {
+@@ -317,12 +368,17 @@
+     tr.absorb_u64(b"pb-run-stage", 0);
+     tr.absorb(b"pb-run-block", &cp.emb_digest);
+     let b_words: Vec<Fp> = b_plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
+-    let b_owner = if super::classify::classify_host_fast_on() {
+-        boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
++    let b_owner = if joint.is_some() {
++        None
+     } else {
+-        boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
++        let owner = if super::classify::classify_host_fast_on() {
++            boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
++        } else {
++            boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
++        };
++        protocol::absorb_root(tr, b"B", &owner.root(), b_spec.commitment_rows(), b_spec.log_n());
++        Some(owner)
+     };
+-    protocol::absorb_root(tr, b"B", &b_owner.root(), b_spec.commitment_rows(), b_spec.log_n());
+     let params = lay.params;
+     let zko = ZkOpts::standard(&params);
+     let mut a_data = vec![Fp::ZERO; lay.a_rows * n];
+@@ -392,9 +448,10 @@
+     protocol::absorb_root(tr, b"H", &h_root, lay.h_rows, lay.log_n);
+     let ep_data_rows = ep.cm.rows - super::super::endpoint_g::MASK_ROWS;
+     let cx = InCCtx { lay, cp, alpha, beta, g_emb, r_emb, tau_tab, b_in_row: b_spec.mask_row(0)?, b_in_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize, ep_mask_row: ep_data_rows };
+-    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), ep.data.as_slice(), b_owner.data()], masks: &mc.masks };
++    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), ep.data.as_slice(), b_owner.as_ref().map_or(b_words.as_slice(), PreparedBoundary::data)], masks: &mc.masks };
+     let mut side = Side::Prove { pd, out: Vec::new() };
+-    let acc = run_slots(&mut side, &cx, tr)?;
++    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
++        else { run_slots(&mut side, &cx, tr)? };
+     let slots = match side {
+         Side::Prove { out, .. } => out,
+         Side::Verify { .. } => unreachable!(),
+@@ -413,7 +470,9 @@
+     let ep_open = pcs::open_zk(&ep, &ic, tr);
+     let decommitment = Decommitment { data: ep.data.clone(), pads: ep.pads.clone(), salts: ep.salts.clone() };
+     drop(ep);
+-    Ok(InCProved { seg: StageSegment { b_root: Some(b_owner.root()), a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] }, pending_b: oc, b_owner, decommitment })
++    let seg = StageSegment { b_root: b_owner.as_ref().map(PreparedBoundary::root), a_root, h_root,
++        mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] };
++    Ok((seg, oc, b_owner, decommitment))
+ }
+ 
+ /// **THE STAGE IN-C VERIFIER**
+@@ -430,6 +489,41 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<(Vec<ZClaim>, Digest), String> {
++    let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, None)?;
++    Ok((pending, root.ok_or("missing sequential B_in root")?))
++}
++
++pub(crate) fn verify_joint(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    seg: &StageSegment,
++    b_spec: &BoundarySpec,
++    ep_spec: &super::super::endpoint_g::EndpointSpecG,
++    ep_root: &Digest,
++    ntt: &crate::ntt::NttTables,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
++) -> Result<(), String> {
++    let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, Some(joint))?;
++    if !pending.is_empty() || root.is_some() { return Err("joint IN-C used a sequential claim or root".into()); }
++    Ok(())
++}
++
++fn verify_inner(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    seg: &StageSegment,
++    b_spec: &BoundarySpec,
++    ep_spec: &super::super::endpoint_g::EndpointSpecG,
++    ep_root: &Digest,
++    ntt: &crate::ntt::NttTables,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>,
++) -> Result<(Vec<ZClaim>, Option<Digest>), String> {
+     let params = lay.params;
+     let zko = ZkOpts::standard(&params);
+     if seg.closes.len() != 1 {
+@@ -440,10 +534,15 @@
+     super::super::hash_domain::mask_paths_are_the_tree_depth(&seg.mask_open)?;
+     let ep_params = ep_spec.params();
+     super::super::hash_domain::paths_are_the_tree_depth("input token endpoint", &ep_params, &seg.closes[0])?;
+-    let b_root = seg.b_root.ok_or("classifier: stage IN-C's segment carries no B_in root")?;
++    let b_root = seg.b_root;
++    if b_root.is_some() == joint.is_some() {
++        return Err("classifier: stage IN-C boundary root disagrees with its schedule".into());
++    }
+     tr.absorb_u64(b"pb-run-stage", 0);
+     tr.absorb(b"pb-run-block", &cp.emb_digest);
+-    protocol::absorb_root(tr, b"B", &b_root, b_spec.commitment_rows(), b_spec.log_n());
++    if let Some(root) = b_root {
++        protocol::absorb_root(tr, b"B", &root, b_spec.commitment_rows(), b_spec.log_n());
++    }
+     protocol::absorb_root(tr, b"A", &seg.a_root, lay.a_rows, lay.log_n);
+     tr.absorb(b"M", &seg.mask_root);
+     let (beta, alpha, g_emb, r_emb, ef) = challenges(tr, cp, tables);
+@@ -452,7 +551,8 @@
+     let ep_data_rows = ep_spec.data_rows();
+     let cx = InCCtx { lay, cp, alpha, beta, g_emb, r_emb, tau_tab, b_in_row: b_spec.mask_row(0)?, b_in_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize, ep_mask_row: ep_data_rows };
+     let mut side = Side::Verify { slots: &seg.slots };
+-    let acc = run_slots(&mut side, &cx, tr)?;
++    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
++        else { run_slots(&mut side, &cx, tr)? };
+     // ROUND 12 (gate round 16 capture request 2.2): every opening of the
+     // stage wrapped as stage IN wraps its own (checkpoint after the schedule
+     // check, the hook after the verification; no-ops unless a recorder is
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
+@@ -429,6 +429,15 @@
+ }
+ 
+ fn run_slots(side: &mut Side, cx: &OutCCtx, tr: &mut Transcript) -> Result<Acc, String> {
++    run_slots_with(side, cx, tr, None)
++}
++
++fn run_slots_with(side: &mut Side, cx: &OutCCtx, tr: &mut Transcript,
++    mut joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>) -> Result<Acc, String> {
++    use super::super::joint_boundary::{Lane, Stage};
++    if joint.as_ref().is_some_and(|io| io.stage() != Stage::OutC) {
++        return Err("joint boundary: wrong classifier endpoint handle".into());
++    }
+     let mut acc = Acc::default();
+     for slot in 0..cx.lay.sched.slots.len() {
+         // ROUND 12 (gate round 16 capture request 2.2): the run capture's
+@@ -437,7 +446,12 @@
+         #[cfg(test)]
+         super::super::run_capture::start_slot(side, tr);
+         let def = define(slot, cx, tr)?;
+-        run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
++        let selected = if slot == SOC_IO { joint.as_deref_mut().map(|io| (io, Lane::In)) } else { None };
++        if let Some(capability) = selected {
++            super::run_stage_slot_inner(side, &mut acc, def, &cx.lay.sched, tr, Some(capability))?;
++        } else {
++            run_stage_slot(side, &mut acc, def, &cx.lay.sched, tr)?;
++        }
+     }
+     finish_functionals(acc, cx.lay)
+ }
+@@ -529,12 +543,57 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<OutCProved, String> {
++    let owner = Some(b_owner);
++    prove_inner(lay, cp, tables, wit, verdict, b_spec, owner, pending_b, stage_index, ntt, rng, tr, tag, None)
++}
++
++pub(crate) fn prove_joint(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    wit: StageOutCWitness,
++    verdict: u8,
++    b_spec: &BoundarySpec,
++    plane: &[Fp],
++    io: &mut super::super::joint_boundary::StageIo<'_, '_>,
++    stage_index: u64,
++    ntt: &crate::ntt::NttTables,
++    rng: &mut crate::zk::ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++) -> Result<OutCProved, String> {
++    let owner = None;
++    let pending_b = Vec::new();
++    prove_inner(lay, cp, tables, wit, verdict, b_spec, owner, pending_b, stage_index, ntt, rng, tr, tag, Some((plane, io)))
++}
++
++fn prove_inner(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    wit: StageOutCWitness,
++    verdict: u8,
++    b_spec: &BoundarySpec,
++    owner: Option<PreparedBoundary>,
++    pending_b: Vec<ZClaim>,
++    stage_index: u64,
++    ntt: &crate::ntt::NttTables,
++    rng: &mut crate::zk::ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: Option<(&[Fp], &mut super::super::joint_boundary::StageIo<'_, '_>)>,
++) -> Result<OutCProved, String> {
+     #[cfg(test)]
+     let cheating = protocol::cheating_prover_is_on();
+     #[cfg(not(test))]
+     let cheating = false;
+     let n = lay.n;
+     witness_shape(lay, &wit)?;
++    let (b_words, joint) = match (&owner, joint) {
++        (Some(b), None) => (b.data(), None),
++        (None, Some((plane, io))) if pending_b.is_empty() && plane.len() == b_spec.len() => (plane, Some(io)),
++        _ => return Err("classifier OUT-C: invalid boundary custody".into()),
++    };
+     tr.absorb_u64(b"pb-run-stage", stage_index);
+     tr.absorb(b"pb-run-block", &cp.w_digest);
+     let cols = byte_columns(cp, &wit);
+@@ -626,9 +685,10 @@
+     protocol::absorb_root(tr, b"H", &h_root, lay.h_rows, lay.log_n);
+     let cx = OutCCtx { lay, cp, tables, verdict, alpha, g_u8, b_out_row: b_spec.mask_row(1)?, b_out_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize };
+     let empty: [Fp; 0] = [];
+-    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), b_owner.data(), &empty], masks: &mc.masks };
++    let pd = super::super::argument::ProverData { data: [a.data.as_slice(), h.data.as_slice(), b_words, &empty], masks: &mc.masks };
+     let mut side = Side::Prove { pd, out: Vec::new() };
+-    let acc = run_slots(&mut side, &cx, tr)?;
++    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
++        else { run_slots(&mut side, &cx, tr)? };
+     let slots = match side {
+         Side::Prove { out, .. } => out,
+         Side::Verify { .. } => unreachable!(),
+@@ -646,10 +706,15 @@
+     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
+     let h_open = pcs::open_zk(&h, &hc, tr);
+     drop(h);
+-    let mut claims = pending_b;
+-    claims.extend(ic);
+-    let b_open = b_owner.into_opening(b_spec, &claims, tr)?;
+-    Ok(OutCProved { seg: StageSegment { b_root: None, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![b_open] } })
++    let closes = if let Some(owner) = owner {
++        let mut claims = pending_b;
++        claims.extend(ic);
++        vec![owner.into_opening(b_spec, &claims, tr)?]
++    } else {
++        if !pending_b.is_empty() || !ic.is_empty() { return Err("joint OUT-C used a sequential claim".into()); }
++        Vec::new()
++    };
++    Ok(OutCProved { seg: StageSegment { b_root: None, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes } })
+ }
+ 
+ /// **THE STAGE OUT-C VERIFIER.** The verdict is the STATEMENT's (public);
+@@ -669,15 +734,54 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<(), String> {
++    let root = Some(b_root);
++    verify_inner(lay, cp, tables, verdict, seg, b_spec, root, pending_b, stage_index, ntt, tr, tag, None)
++}
++
++pub(crate) fn verify_joint(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    verdict: u8,
++    seg: &StageSegment,
++    b_spec: &BoundarySpec,
++    io: &mut super::super::joint_boundary::StageIo<'_, '_>,
++    stage_index: u64,
++    ntt: &crate::ntt::NttTables,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++) -> Result<(), String> {
++    let root = None;
++    let pending_b = Vec::new();
++    verify_inner(lay, cp, tables, verdict, seg, b_spec, root, pending_b, stage_index, ntt, tr, tag, Some(io))
++}
++
++fn verify_inner(
++    lay: &StageLayout,
++    cp: &ClassifierProfile,
++    tables: &ClassifierTables,
++    verdict: u8,
++    seg: &StageSegment,
++    b_spec: &BoundarySpec,
++    root: Option<&Digest>,
++    pending_b: Vec<ZClaim>,
++    stage_index: u64,
++    ntt: &crate::ntt::NttTables,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    joint: Option<&mut super::super::joint_boundary::StageIo<'_, '_>>,
++) -> Result<(), String> {
+     let params = lay.params;
+     let zko = ZkOpts::standard(&params);
+-    if seg.closes.len() != 1 || seg.b_root.is_some() {
++    if root.is_some() == joint.is_some() || seg.closes.len() != usize::from(root.is_some()) || seg.b_root.is_some() {
+         return Err("classifier: stage OUT-C's segment parts are not the run schedule's".into());
+     }
+     super::super::hash_domain::paths_are_the_tree_depth("stage OUT-C A", &params, &seg.a_open)?;
+     super::super::hash_domain::paths_are_the_tree_depth("stage OUT-C H", &params, &seg.h_open)?;
+     super::super::hash_domain::mask_paths_are_the_tree_depth(&seg.mask_open)?;
+-    super::super::hash_domain::paths_are_the_tree_depth("B_out", &b_spec.params(), &seg.closes[0])?;
++    if let Some(close) = seg.closes.first() {
++        super::super::hash_domain::paths_are_the_tree_depth("B_out", &b_spec.params(), close)?;
++    }
+     tr.absorb_u64(b"pb-run-stage", stage_index);
+     tr.absorb(b"pb-run-block", &cp.w_digest);
+     protocol::absorb_root(tr, b"A", &seg.a_root, lay.a_rows, lay.log_n);
+@@ -688,7 +792,8 @@
+     protocol::absorb_root(tr, b"H", &seg.h_root, lay.h_rows, lay.log_n);
+     let cx = OutCCtx { lay, cp, tables, verdict, alpha, g_u8, b_out_row: b_spec.mask_row(1)?, b_out_log: (cp.t_pad * cp.d_pad).trailing_zeros() as usize };
+     let mut side = Side::Verify { slots: &seg.slots };
+-    let acc = run_slots(&mut side, &cx, tr)?;
++    let acc = if let Some(io) = joint { run_slots_with(&mut side, &cx, tr, Some(io))? }
++        else { run_slots(&mut side, &cx, tr)? };
+     // ROUND 12 (gate round 16 capture request 2.2): the openings wrapped as
+     // stage OUT wraps its own (no-ops unless a recorder is attached; test
+     // builds only)
+@@ -714,6 +819,10 @@
+     pcs::verify_zk_tagged(&params, &zko, &protocol::commitment(seg.h_root, lay.h_rows, lay.log_n), &hc, &seg.h_open, ntt, tr, tag).map_err(|e| format!("stage OUT-C H (the LogUp sum claim is part of this opening): {e}"))?;
+     #[cfg(test)]
+     super::super::run_capture::pcs(capture_h_geom("H-out", "stage-out-c", lay, seg.h_root), &hc, &seg.h_open, ntt, rc_before, tr);
++    let Some(b_root) = root else {
++        if !pending_b.is_empty() || !ic.is_empty() { return Err("joint OUT-C used a sequential claim".into()); }
++        return Ok(());
++    };
+     let mut claims = pending_b;
+     #[cfg(test)]
+     let (pending_n, incoming_n) = (claims.len(), ic.len());
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire.rs
+@@ -381,20 +381,47 @@
+         + RUN_TRAILER
+ }
+ 
++fn validate_slots(slots: &[SlotProof], lay: &Layout) -> Result<(), String> {
++    if slots.len() != lay.n_slots() {
++        return Err("private run wire: slot count".into());
++    }
++    for (i, sp) in slots.iter().enumerate() {
++        let (n, e, d) = lay.slots()[i];
++        if sp.sc.rounds.len() != n + e || sp.sc.rounds.iter().any(|x| x.len() != d + 1) || sp.terms.len() != lay.slot_terms(i) {
++            return Err("private run wire: argument shape".into());
++        }
++    }
++    Ok(())
++}
++
++fn write_slots(out: &mut Vec<u8>, slots: &[SlotProof]) {
++    for sp in slots {
++        out.extend_from_slice(&sp.scalar.to_bytes());
++        sp.sc.write_bytes(out);
++        for t in &sp.terms {
++            out.extend_from_slice(&t.to_bytes());
++        }
++    }
++}
++
++fn read_slots(r: &mut Reader<'_>, lay: &Layout) -> Result<Vec<SlotProof>, String> {
++    let mut slots = Vec::with_capacity(lay.n_slots());
++    for s in 0..lay.n_slots() {
++        let (n, e, d) = lay.slots()[s];
++        let scalar = r.fp2()?;
++        let rounds = (0..n + e).map(|_| r.fp2_vec(d + 1)).collect::<Result<Vec<_>, String>>()?;
++        let terms = r.fp2_vec(lay.slot_terms(s))?;
++        slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
++    }
++    Ok(slots)
++}
++
+ /// The typed shape check of one segment, run by the prover's encoder and by
+ /// the verifier's decoder alike.
+ fn validate_segment(s: &Segment, lay: &Layout, g: SegGeom) -> Result<(), String> {
+     let sh = lay.shape();
+     let ed = Dim::endpoint(lay);
+-    if s.slots.len() != lay.n_slots() {
+-        return Err("private run wire: slot count".into());
+-    }
+-    for (i, sp) in s.slots.iter().enumerate() {
+-        let (n, e, d) = lay.slots()[i];
+-        if sp.sc.rounds.len() != n + e || sp.sc.rounds.iter().any(|x| x.len() != d + 1) || sp.terms.len() != lay.slot_terms(i) {
+-            return Err("private run wire: argument shape".into());
+-        }
+-    }
++    validate_slots(&s.slots, lay)?;
+     if s.b_root.is_some() != g.commits_boundary() || s.out_open.is_some() != g.closes_output() {
+         return Err("private run wire: this segment's parts are not the run schedule's".into());
+     }
+@@ -434,13 +461,7 @@
+     for root in [&s.a_root, &s.h_root, &s.mask_root] {
+         out.extend_from_slice(root);
+     }
+-    for sp in &s.slots {
+-        out.extend_from_slice(&sp.scalar.to_bytes());
+-        sp.sc.write_bytes(&mut out);
+-        for t in &sp.terms {
+-            out.extend_from_slice(&t.to_bytes());
+-        }
+-    }
++    write_slots(&mut out, &s.slots);
+     if wide {
+         compact::write(&mut out, s, lay, g)?;
+     } else {
+@@ -490,14 +511,7 @@
+     }
+     let b_root = if g.commits_boundary() { Some(r.take::<32>()?) } else { None };
+     let (a_root, h_root, mask_root) = (r.take::<32>()?, r.take::<32>()?, r.take::<32>()?);
+-    let mut slots = Vec::with_capacity(lay.n_slots());
+-    for s in 0..lay.n_slots() {
+-        let (n, e, d) = lay.slots()[s];
+-        let scalar = r.fp2()?;
+-        let rounds = (0..n + e).map(|_| r.fp2_vec(d + 1)).collect::<Result<Vec<_>, String>>()?;
+-        let terms = r.fp2_vec(lay.slot_terms(s))?;
+-        slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
+-    }
++    let slots = read_slots(&mut r, lay)?;
+     let (mask_open, b6b_open, a_open, h_open, in_open) = if wide {
+         let root = incoming.ok_or("compact classifier requires the previous commitment")?;
+         let (mask, tower, edge) = compact::read(&mut r, lay, g, &mask_root, root)?;
+@@ -525,3 +539,4 @@
+ pub(crate) mod fork;
+ 
+ pub(crate) mod compact;
++pub(crate) mod joint;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs
+@@ -19,7 +19,7 @@
+     OpeningZk { group_vecs: Vec::new(), prox_vec: Vec::new(), columns: Vec::new() }
+ }
+ 
+-fn is_empty(o: &OpeningZk) -> bool {
++pub(super) fn is_empty(o: &OpeningZk) -> bool {
+     o.group_vecs.is_empty() && o.prox_vec.is_empty() && o.columns.is_empty()
+ }
+ 
+@@ -48,11 +48,7 @@
+ pub(super) fn write(out: &mut Vec<u8>, s: &Segment, layout: &Layout, geom: SegGeom) -> Result<(), String> {
+     let tag = layout.shape().hash_tag();
+     let tower = s.b6b_open.as_ref().ok_or("missing compact A/H opening")?;
+-    let mut bytes = Vec::new();
+-    s.mask_open.write_bytes(&mut bytes);
+-    mask(layout).encode(out, &bytes, &tag)?;
+-    out.extend_from_slice(&(tower.len() as u32).to_le_bytes());
+-    out.extend_from_slice(tower);
++    let mut bytes = write_mask_and_tower(out, &s.mask_open, tower, layout)?;
+     bytes.clear();
+     s.in_open.write_bytes(&mut bytes);
+     boundary(layout, geom).encode(out, &bytes, &tag)?;
+@@ -69,6 +65,28 @@
+ pub(super) fn read(r: &mut Reader<'_>, layout: &Layout, geom: SegGeom,
+                    mask_root: &Digest, incoming: &Digest) -> Result<(MaskOpening, Vec<u8>, OpeningZk), String> {
+     let tag = layout.shape().hash_tag();
++    let (mask, tower) = read_mask_and_tower(r, layout, mask_root)?;
++    let data = restore(r, boundary(layout, geom), incoming, &tag)?;
++    let mut br = Reader { bytes: &data, pos: 0 };
++    let edge = br.hiding(Dim::endpoint(layout), geom.sites, geom.boundary_rows)?;
++    if br.pos != data.len() {
++        return Err("compact opening disagrees with native geometry".into());
++    }
++    Ok((mask, tower, edge))
++}
++
++pub(super) fn write_mask_and_tower(out: &mut Vec<u8>, mask_open: &MaskOpening, tower: &[u8], layout: &Layout) -> Result<Vec<u8>, String> {
++    let tag = layout.shape().hash_tag();
++    let mut bytes = Vec::new();
++    mask_open.write_bytes(&mut bytes);
++    mask(layout).encode(out, &bytes, &tag)?;
++    out.extend_from_slice(&(tower.len() as u32).to_le_bytes());
++    out.extend_from_slice(tower);
++    Ok(bytes)
++}
++
++pub(super) fn read_mask_and_tower(r: &mut Reader<'_>, layout: &Layout, mask_root: &Digest) -> Result<(MaskOpening, Vec<u8>), String> {
++    let tag = layout.shape().hash_tag();
+     let mask_bytes = restore(r, mask(layout), mask_root, &tag)?;
+     let mut mr = Reader { bytes: &mask_bytes, pos: 0 };
+     let mask = mr.mask(layout.m_rows())?;
+@@ -77,11 +95,6 @@
+     let end = r.pos.checked_add(len).ok_or("compact A/H extent overflow")?;
+     let tower = r.bytes.get(r.pos..end).ok_or("truncated compact A/H opening")?.to_vec();
+     r.pos = end;
+-    let data = restore(r, boundary(layout, geom), incoming, &tag)?;
+-    let mut br = Reader { bytes: &data, pos: 0 };
+-    let edge = br.hiding(Dim::endpoint(layout), geom.sites, geom.boundary_rows)?;
+-    if mr.pos != mask_bytes.len() || br.pos != data.len() {
+-        return Err("compact opening disagrees with native geometry".into());
+-    }
+-    Ok((mask, tower, edge))
++    if mr.pos != mask_bytes.len() { return Err("compact opening disagrees with native geometry".into()); }
++    Ok((mask, tower))
+ }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/joint.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/joint.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/joint.rs
+@@ -0,0 +1,112 @@
++//! Joint classifier frames are never parsed by a sequential codec. Interior
++//! frames have no boundary root or close, only the same compact block core.
++
++use super::*;
++use super::super::{joint_boundary::BLOCKS, protocol::{CoreProof, CoreView}};
++
++pub(crate) const MAGIC: &[u8; 8] = b"HLB6JR01";
++pub(crate) const TOTAL: usize = BLOCKS + 2;
++pub(crate) const OUT_INDEX: usize = TOTAL - 1;
++
++pub(crate) fn take<'a>(remaining: &mut &'a [u8], bytes: usize) -> Result<&'a [u8], String> {
++    let (head, tail) = remaining.split_at_checked(bytes).ok_or("truncated joint classifier frame")?;
++    *remaining = tail;
++    Ok(head)
++}
++
++pub(crate) fn write_header(out: &mut Vec<u8>, index: usize, binding: &Digest, start: &Digest) {
++    out.extend_from_slice(MAGIC);
++    out.extend_from_slice(binding);
++    out.extend_from_slice(&(TOTAL as u64).to_le_bytes());
++    out.extend_from_slice(&(index as u64).to_le_bytes());
++    out.extend_from_slice(start);
++}
++
++/// The receipt supplies neither the stage number nor a new transcript tag.
++pub(crate) fn header<'a>(bytes: &'a [u8], index: usize, binding: &Digest, start: &Digest) -> Result<&'a [u8], String> {
++    if index >= TOTAL { return Err("joint classifier stage outside schedule".into()); }
++    let mut tail = bytes;
++    if take(&mut tail, 8)? != MAGIC || take(&mut tail, 32)? != binding
++        || take(&mut tail, 8)? != (TOTAL as u64).to_le_bytes()
++        || take(&mut tail, 8)? != (index as u64).to_le_bytes()
++        || take(&mut tail, 32)? != start {
++        return Err("joint classifier frame header disagrees with run and transcript".into());
++    }
++    Ok(tail)
++}
++
++pub(crate) struct BlockFrame {
++    pub a_root: Digest,
++    pub h_root: Digest,
++    pub mask_root: Digest,
++    pub slots: Vec<SlotProof>,
++    pub mask_open: MaskOpening,
++    pub tower: Vec<u8>,
++}
++
++impl BlockFrame {
++    pub(crate) fn from_core(core: CoreProof) -> Result<Self, String> {
++        if core.io_claims.iter().any(|parts| !parts.is_empty()) || !compact::is_empty(&core.a_open) || !compact::is_empty(&core.h_open) {
++            return Err("joint block emitted a sequential opening".into());
++        }
++        Ok(Self { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots,
++                  mask_open: core.mask_open, tower: core.b6b_open.ok_or("missing compact tower")? })
++    }
++
++    pub(crate) fn view<'a>(&'a self, empty: &'a OpeningZk) -> CoreView<'a> {
++        CoreView { a_root: self.a_root, h_root: self.h_root, mask_root: self.mask_root, slots: &self.slots,
++            mask_open: &self.mask_open, b6b_open: Some(&self.tower), a_open: empty, h_open: empty }
++    }
++
++    fn validates(&self, lay: &Layout) -> Result<(), String> {
++        validate_slots(&self.slots, lay)?;
++        let m = &self.mask_open;
++        if m.q.len() != MASK_VEC || m.prox.len() != MASK_VEC || m.columns.len() != MASK_CHECKS
++            || m.columns.iter().any(|(pos, data, _, path)| *pos >= MASK_DOM || data.len() != lay.m_rows() || path.len() != MASK_PATH)
++            || self.tower.is_empty() || self.tower.len() > compact::MAX_TOWER {
++            return Err("joint compact block opening shape".into());
++        }
++        Ok(())
++    }
++
++    pub(crate) fn limit(lay: &Layout, index: usize) -> Result<usize, String> {
++        if !(1..=BLOCKS).contains(&index) || !super::super::block_compact::revision2(lay.shape()) {
++            return Err("joint classifier block geometry".into());
++        }
++        let slots: usize = (0..lay.n_slots()).map(|i| {
++            let (n, e, d) = lay.slots()[i];
++            (1 + (n + e) * (d + 1) + lay.slot_terms(i)) * 16
++        }).sum();
++        let mask = 2 * MASK_VEC * 16 + MASK_CHECKS * (8 + lay.m_rows() * 8 + 32 + MASK_PATH * 32);
++        let limit = RUN_HEADER + 3 * 32 + slots + mask + compact::MAX_TOWER + 8 + RUN_TRAILER;
++        if limit > wire_ceiling(lay.shape()) { return Err("joint classifier block exceeds wire ceiling".into()); }
++        Ok(limit)
++    }
++
++    pub(crate) fn encode(&self, lay: &Layout, index: usize, binding: &Digest, start: &Digest, end: &Digest) -> Result<Vec<u8>, String> {
++        let limit = Self::limit(lay, index)?;
++        self.validates(lay)?;
++        let mut out = Vec::new();
++        write_header(&mut out, index, binding, start);
++        for root in [&self.a_root, &self.h_root, &self.mask_root] { out.extend_from_slice(root); }
++        write_slots(&mut out, &self.slots);
++        compact::write_mask_and_tower(&mut out, &self.mask_open, &self.tower, lay)?;
++        out.extend_from_slice(end);
++        if out.len() > limit { return Err("joint classifier block exceeds expected extent".into()); }
++        Ok(out)
++    }
++
++    pub(crate) fn decode(bytes: &[u8], lay: &Layout, index: usize, binding: &Digest, start: &Digest) -> Result<(Self, Digest), String> {
++        if bytes.len() > Self::limit(lay, index)? { return Err("joint classifier block exceeds expected extent".into()); }
++        header(bytes, index, binding, start)?;
++        let mut r = Reader { bytes, pos: RUN_HEADER };
++        let (a_root, h_root, mask_root) = (r.take::<32>()?, r.take::<32>()?, r.take::<32>()?);
++        let slots = read_slots(&mut r, lay)?;
++        let (mask_open, tower) = compact::read_mask_and_tower(&mut r, lay, &mask_root)?;
++        let end = r.take::<32>()?;
++        if r.pos != bytes.len() { return Err("trailing joint classifier block bytes".into()); }
++        let frame = Self { a_root, h_root, mask_root, slots, mask_open, tower };
++        frame.validates(lay)?;
++        Ok((frame, end))
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/multiproof/src/wide.rs b/ops/zkp-mvp/gpu-metal/multiproof/src/wide.rs
+--- a/ops/zkp-mvp/gpu-metal/multiproof/src/wide.rs
++++ b/ops/zkp-mvp/gpu-metal/multiproof/src/wide.rs
+@@ -11,7 +11,7 @@
+ 
+ const MAGIC: &[u8; 8] = b"HLB6BF01";
+ mod tower;
+-pub use tower::TowerWire;
++pub use tower::{JointWire, TowerWire};
+ 
+ pub struct FirstWire {
+     a: Columns,
+diff --git a/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower.rs b/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower.rs
+--- a/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower.rs
++++ b/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower.rs
+@@ -10,6 +10,9 @@
+ };
+ 
+ const MAGIC: &[u8; 8] = b"HLB6BT01";
++
++mod joint;
++pub use joint::JointWire;
+ 
+ struct LaterWire {
+     columns: Columns,
+@@ -86,22 +89,7 @@
+         out.extend_from_slice(&first);
+         self.second.write(&mut out, &proof.second)?;
+         self.third.write(&mut out, &proof.third)?;
+-        let base = &proof.base;
+-        if base.message_response.len() != self.message_words
+-            || base.pad_response.len() != self.pad_words
+-            || base.columns.len() != self.base.count
+-        {
+-            return Err("BASE geometry mismatch");
+-        }
+-        out.extend_from_slice(&base.mask_root);
+-        put_extension(&mut out, base.mask_target)?;
+-        for f in base.message_response.iter().chain(&base.pad_response) {
+-            put_extension(&mut out, *f)?;
+-        }
+-        for entry in &base.columns {
+-            native_record(&mut out, entry.at, &entry.data, self.base)?;
+-            native_body(&mut out, &entry.mask, self.base)?;
+-        }
++        write_base(&mut out, &proof.base, self.base, self.message_words, self.pad_words)?;
+         Ok(out)
+     }
+ 
+@@ -114,33 +102,10 @@
+         let first = self.first.decode(take(&mut input, n)?, a_root, h_root)?;
+         let second = self.second.read(&mut input)?;
+         let third = self.third.read(&mut input)?;
+-        let mask_root = take(&mut input, 32)?.try_into().unwrap();
+-        let mask_target = extension(&mut input)?;
+-        let mut words = |n| {
+-            (0..n)
+-                .map(|_| extension(&mut input))
+-                .collect::<Result<Vec<_>>>()
+-        };
+-        let message_response = words(self.message_words)?;
+-        let pad_response = words(self.pad_words)?;
+-        let columns = (0..self.base.count)
+-            .map(|_| {
+-                let at = self.base.index(&mut input)? as usize;
+-                let data = read_body(&mut input, self.base)?;
+-                let mask = read_body(&mut input, self.base)?;
+-                Ok(BaseColumn { at, data, mask })
+-            })
+-            .collect::<Result<Vec<_>>>()?;
++        let base = read_base(&mut input, self.base, self.message_words, self.pad_words)?;
+         if !input.is_empty() {
+             return Err("trailing tower bytes");
+         }
+-        let base = BaseProof {
+-            mask_root,
+-            mask_target,
+-            message_response,
+-            pad_response,
+-            columns,
+-        };
+         Ok(TowerProof {
+             first,
+             second,
+@@ -149,3 +114,43 @@
+         })
+     }
+ }
++
++fn write_base(out: &mut Vec<u8>, base: &BaseProof, geometry: Columns, message_words: usize, pad_words: usize) -> Result<()> {
++    if base.message_response.len() != message_words
++        || base.pad_response.len() != pad_words
++        || base.columns.len() != geometry.count
++    {
++        return Err("BASE geometry mismatch");
++    }
++    out.extend_from_slice(&base.mask_root);
++    put_extension(out, base.mask_target)?;
++    for f in base.message_response.iter().chain(&base.pad_response) {
++        put_extension(out, *f)?;
++    }
++    for entry in &base.columns {
++        native_record(out, entry.at, &entry.data, geometry)?;
++        native_body(out, &entry.mask, geometry)?;
++    }
++    Ok(())
++}
++
++fn read_base(input: &mut &[u8], geometry: Columns, message_words: usize, pad_words: usize) -> Result<BaseProof> {
++    let mask_root = take(input, 32)?.try_into().unwrap();
++    let mask_target = extension(input)?;
++    let mut words = |n| {
++        (0..n)
++            .map(|_| extension(input))
++            .collect::<Result<Vec<_>>>()
++    };
++    let message_response = words(message_words)?;
++    let pad_response = words(pad_words)?;
++    let columns = (0..geometry.count)
++        .map(|_| {
++            let at = geometry.index(input)? as usize;
++            let data = read_body(input, geometry)?;
++            let mask = read_body(input, geometry)?;
++            Ok(BaseColumn { at, data, mask })
++        })
++        .collect::<Result<Vec<_>>>()?;
++    Ok(BaseProof { mask_root, mask_target, message_response, pad_response, columns })
++}
+diff --git a/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower/joint.rs b/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower/joint.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/multiproof/src/wide/tower/joint.rs
+@@ -0,0 +1,65 @@
++//! Full-path wire for the single attached J opening. Its root is not a
++//! field of this payload. The run verifier already bound it from segment 0.
++
++use super::{columns, read_base, take, write_base, Columns, LaterWire, Result};
++use zk60_b6b_opening_dev::row_fold::native::{JointProof, JointTower};
++
++const MAGIC: &[u8; 8] = b"HLB6BJ01";
++
++pub struct JointWire {
++    rungs: [LaterWire; 3],
++    base: Columns,
++    message_words: usize,
++    pad_words: usize,
++    bytes: usize,
++}
++
++impl JointWire {
++    pub fn new(tower: &JointTower) -> Result<Self> {
++        let shapes = tower.wire_shapes();
++        let [first, second, third] = [shapes.source, shapes.w2, shapes.w3];
++        let [a, b, c] = shapes.fold_rounds;
++        let bytes = usize::try_from(tower.ordinary_payload_bytes()).map_err(|_| "J payload size")?
++            .checked_add(MAGIC.len()).ok_or("J payload size")?;
++        Ok(Self {
++            rungs: [
++                LaterWire { columns: columns(first), rounds: a },
++                LaterWire { columns: columns(second), rounds: b },
++                LaterWire { columns: columns(third), rounds: c },
++            ],
++            base: columns(shapes.w4),
++            message_words: shapes.w4.width(),
++            pad_words: shapes.w4.pads(),
++            bytes,
++        })
++    }
++
++    pub fn encoded_len(&self) -> usize { self.bytes }
++
++    pub fn encode(&self, proof: &JointProof) -> Result<Vec<u8>> {
++        let mut out = Vec::new();
++        out.try_reserve_exact(self.bytes).map_err(|_| "J payload allocation")?;
++        out.extend_from_slice(MAGIC);
++        for (wire, rung) in self.rungs.iter().zip([&proof.first, &proof.second, &proof.third]) {
++            wire.write(&mut out, rung)?;
++        }
++        write_base(&mut out, &proof.base, self.base, self.message_words, self.pad_words)?;
++        if out.len() != self.bytes { return Err("J payload length disagrees with geometry"); }
++        Ok(out)
++    }
++
++    /// All allocations come from the private fixed geometry. Neither the
++    /// proof nor the version prefix supplies a row, depth, or sample count.
++    /// This decoder is not the verifier. It does not authenticate columns.
++    pub fn decode(&self, mut input: &[u8]) -> Result<JointProof> {
++        if input.len() != self.bytes { return Err("wrong J payload length"); }
++        if take(&mut input, MAGIC.len())? != MAGIC { return Err("J version"); }
++        let [a, b, c] = &self.rungs;
++        let first = a.read(&mut input)?;
++        let second = b.read(&mut input)?;
++        let third = c.read(&mut input)?;
++        let base = read_base(&mut input, self.base, self.message_words, self.pad_words)?;
++        if !input.is_empty() { return Err("trailing J bytes"); }
++        Ok(JointProof { first, second, third, base })
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+@@ -125,9 +125,10 @@
+     where
+         'b: 'a,
+     {
++        let union = batch.union.ok_or_else(|| RowFoldBackendError("not a paired A/H batch".into()))?;
+         if batch.k == 0
+-            || a_message.len() != batch.union.a.capacity_words
+-            || h_message.len() != batch.union.h.capacity_words
++            || a_message.len() != union.a.capacity_words
++            || h_message.len() != union.h.capacity_words
+         {
+             return Err(RowFoldBackendError("invalid source message geometry".into()));
+         }
+@@ -136,8 +137,8 @@
+             message: Some(dense::CpuMessage::Base(dense::BaseRows::new(
+                 a_message,
+                 h_message,
+-                batch.union.a.rows,
+-                batch.union.rows,
++                union.a.rows,
++                union.rows,
+                 batch.width,
+             ))),
+         }))
+@@ -155,9 +156,10 @@
+ where
+     'b: 'a,
+ {
++    let union = batch.union.ok_or_else(|| RowFoldBackendError("not a paired A/H batch".into()))?;
+     if batch.k == 0
+-        || a_message.len() != batch.union.a.capacity_words
+-        || h_message.len() != batch.union.h.capacity_words
++        || a_message.len() != union.a.capacity_words
++        || h_message.len() != union.h.capacity_words
+         || challenges.len() > batch.k
+     {
+         return Err(RowFoldBackendError(
+@@ -167,8 +169,8 @@
+     let mut msg = dense::CpuMessage::Base(dense::BaseRows::new(
+         a_message,
+         h_message,
+-        batch.union.a.rows,
+-        batch.union.rows,
++        union.a.rows,
++        union.rows,
+         batch.width,
+     ));
+     for &x in challenges {
+@@ -204,7 +206,7 @@
+ }
+ 
+ pub struct Batch<'a> {
+-    union: RowUnion,
++    union: Option<RowUnion>,
+     extent: usize,
+     width: usize,
+     k: usize,
+@@ -233,18 +235,30 @@
+         }
+         audit_claims(union.a, a, false)?;
+         audit_claims(union.h, h, true)?;
+-        let extent = union
+-            .rows
++        Self::from_weighted(Some(union), union.rows, union.a.width_log,
++                            &[(union.a, 0, a), (union.h, union.a.rows, h)], allow_zero)
++    }
++
++    #[cfg(feature = "native")]
++    fn single(shape: Layout, sites: &[Published<'a>], allow_zero: bool) -> Result<Self, FoldError> {
++        if sites.is_empty() { return Err(FoldError::ClaimSchedule); }
++        audit_claims(shape, sites, false)?;
++        Self::from_weighted(None, shape.rows, shape.width_log, &[(shape, 0, sites)], allow_zero)
++    }
++
++    fn from_weighted(union: Option<RowUnion>, rows: usize, width_log: u32,
++                     groups: &[(Layout, usize, &[Published<'a>])], allow_zero: bool) -> Result<Self, FoldError> {
++        let extent = rows
+             .checked_next_power_of_two()
+             .ok_or(FoldError::Geometry)?;
+         let k = extent.trailing_zeros() as usize;
+-        let width = 1usize << union.a.width_log;
++        let width = 1usize << width_log;
+         if 1 + 2 * k > width || extent.checked_mul(width).is_none() {
+             return Err(FoldError::Geometry);
+         }
+         let mut targets = Fp2::ZERO;
+         let mut terms = Vec::new();
+-        for (shape, base, claims) in [(union.a, 0, a), (union.h, union.a.rows, h)] {
++        for &(shape, base, claims) in groups {
+             for p in claims {
+                 if p.claim.layout != shape {
+                     return Err(FoldError::Geometry);
+@@ -279,15 +293,15 @@
+     }
+ 
+     pub fn a_rows(&self) -> usize {
+-        self.union.a.rows
++        self.union.expect("paired A/H backend batch").a.rows
+     }
+ 
+     pub fn h_rows(&self) -> usize {
+-        self.union.h.rows
++        self.union.expect("paired A/H backend batch").h.rows
+     }
+ 
+     pub fn total_rows(&self) -> usize {
+-        self.union.rows
++        self.union.expect("paired A/H backend batch").rows
+     }
+ 
+     pub fn extent(&self) -> usize {
+@@ -396,7 +410,8 @@
+         a: &[Fp],
+         h: &[Fp],
+     ) -> Result<Fp2, FoldError> {
+-        if (a.len(), h.len(), pending.point.len()) != (self.union.a.rows, self.union.h.rows, self.k)
++        let union = self.union.ok_or(FoldError::Geometry)?;
++        if (a.len(), h.len(), pending.point.len()) != (union.a.rows, union.h.rows, self.k)
+         {
+             return Err(FoldError::Geometry);
+         }
+@@ -580,10 +595,11 @@
+     if !canonical(sum) {
+         return Err(FoldError::NonCanonical);
+     }
++    let union = batch.union.ok_or(FoldError::Geometry)?;
+     let mut shape = [0u8; 40];
+     for (slot, count) in shape.chunks_exact_mut(8).zip([
+-        batch.union.a.rows,
+-        batch.union.h.rows,
++        union.a.rows,
++        union.h.rows,
+         batch.width,
+         pad,
+         policy.sample_count,
+@@ -715,7 +731,8 @@
+     backend: &dyn RowFoldBackend,
+ ) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
+     let source = input.view();
+-    let (a, h) = (batch.union.a, batch.union.h);
++    let union = batch.union.ok_or(FoldError::Geometry)?;
++    let (a, h) = (union.a, union.h);
+     let pad = policy.words_per_row;
+     if batch.k == 0
+         || source.a_message.len() != a.capacity_words
+@@ -737,7 +754,7 @@
+         rounds: Vec::with_capacity(batch.k),
+     };
+     let mut point = Vec::with_capacity(batch.k);
+-    let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, batch.union.rows, pad));
++    let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, union.rows, pad));
+     for _ in 0..batch.k {
+         let q = message.round(&point).map_err(|_| FoldError::Backend)?;
+         let mask_q = u.round(&point);
+@@ -781,6 +798,85 @@
+         return Err(FoldError::Geometry);
+     }
+     let (epsilon, mut target) = start(batch, policy, roots, proof.mask_sum, tr)?;
++    let mut point = Vec::with_capacity(batch.k);
++    for &round in &proof.rounds {
++        let (x, next) = advance(round, target, tr)?;
++        point.push(x);
++        target = next;
++    }
++    Ok(Pending {
++        point,
++        epsilon,
++        target,
++    })
++}
++
++#[cfg(feature = "native")]
++fn first_fold(
++    half_rows: usize,
++    width: usize,
++    point: Fp2,
++    mut word: impl FnMut(usize, usize) -> Fp2,
++) -> Vec<Fp2> {
++    let mut out = Vec::with_capacity(half_rows * width);
++    for i in 0..half_rows {
++        for j in 0..width {
++            let l = word(i, j);
++            let r = word(i + half_rows, j);
++            out.push(l.add(point.mul(r.sub(l))));
++        }
++    }
++    out
++}
++
++#[cfg(feature = "native")]
++fn prove_prebound(
++    batch: &Batch<'_>, pad: usize, u: &Mask<'_>, sum: Fp2, epsilon: Fp2,
++    mut target: Fp2, tr: &mut impl Channel, source_m: impl Fn(usize, usize) -> Fp2 + Sync + Copy,
++    source_p: impl Fn(usize, usize) -> Fp2 + Copy,
++) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
++    let mut proof = FoldProof {
++        mask_sum: sum,
++        rounds: Vec::with_capacity(batch.k),
++    };
++    let mut point = Vec::with_capacity(batch.k);
++    let (mut message, mut pads) = (Vec::new(), Vec::new());
++    for round in 0..batch.k {
++        let q = if round == 0 {
++            batch.round(&point, source_m)
++        } else {
++            batch.round(&point, |r, c| message[r * batch.width + c])
++        };
++        let mask_q = u.round(&point);
++        let [c, l, s] = std::array::from_fn(|i| epsilon.mul(q[i]).add(mask_q[i]));
++        if c.double().add(l).add(s) != target {
++            return Err(FoldError::ProverSum);
++        }
++        let msg = [c, s];
++        let (x, next) = advance(msg, target, tr)?;
++        if round == 0 {
++            message = first_fold(batch.extent / 2, batch.width, x, source_m);
++            pads = first_fold(batch.extent / 2, pad, x, source_p);
++        } else {
++            shrink(&mut message, x);
++            shrink(&mut pads, x);
++        }
++        point.push(x);
++        proof.rounds.push(msg);
++        target = next;
++    }
++    let pending = Pending {
++        point,
++        epsilon,
++        target,
++    };
++    Ok((proof, pending, FoldedSource { message, pads }))
++}
++
++#[cfg(feature = "native")]
++fn replay_prebound(batch: &Batch<'_>, proof: &FoldProof, epsilon: Fp2, mut target: Fp2,
++                   tr: &mut impl Channel) -> Result<Pending, FoldError> {
++    if proof.rounds.len() != batch.k { return Err(FoldError::Geometry); }
+     let mut point = Vec::with_capacity(batch.k);
+     for &round in &proof.rounds {
+         let (x, next) = advance(round, target, tr)?;
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -24,6 +24,7 @@
+ mod tower;
+ pub use bat::SwitchBatch;
+ pub use source::{BoundClaims, SourceClaims, SourceSchedule};
++pub use tower::joint::{JointProof, JointSource, JointTower, JointWireShapes};
+ pub use tower::{
+     BaseColumn, BaseProof, Code, LaterRung, OpenedColumn, Tower, TowerProof, WireShapes,
+ };
+@@ -147,6 +148,7 @@
+ enum Role {
+     A,
+     H,
++    Joint,
+     W2,
+     W3,
+     W4,
+@@ -158,6 +160,7 @@
+         let role = match self {
+             Self::A => "source-a",
+             Self::H => "source-h",
++            Self::Joint => "source-joint-classifier-boundary",
+             Self::W2 => "switch-w2",
+             Self::W3 => "switch-w3",
+             Self::W4 => "switch-w4",
+@@ -275,7 +278,7 @@
+     fn physical_rows(self) -> Option<usize> {
+         match self.role {
+             Role::A => Some(self.rows),
+-            Role::H => self.rows.checked_add(2), // Two extension lanes for U, outside the H row fold.
++            Role::H | Role::Joint => self.rows.checked_add(2), // Two extension lanes for U, outside the H row fold.
+             Role::W2 | Role::W3 => self.rows.checked_add(1)?.checked_mul(2),
+             Role::W4 | Role::BaseMask => self.rows.checked_mul(2),
+         }
+@@ -327,7 +330,7 @@
+         next: PadPolicy,
+         next_log: u32,
+     ) -> Result<Self, Error> {
+-        Self::from_layouts(batch.union, source, source_log, next_width, next, next_log)
++        Self::from_layouts(batch.union.ok_or(Error::Geometry)?, source, source_log, next_width, next, next_log)
+     }
+ 
+     /// Construct verifier-owned commitment geometry before any slot claims
+@@ -368,8 +371,9 @@
+     }
+ 
+     fn check_batch(&self, batch: &Batch<'_>) -> Result<(), Error> {
+-        if self.a.rows != batch.union.a.rows
+-            || self.h.rows != batch.union.h.rows
++        let union = batch.union.ok_or(Error::Geometry)?;
++        if self.a.rows != union.a.rows
++            || self.h.rows != union.h.rows
+             || self.a.width != batch.width
+             || self.row_variables != batch.k
+         {
+@@ -625,7 +629,7 @@
+     pads.try_reserve_exact(pad_len)
+         .map_err(|_| Error::Allocation)?;
+     pads.resize_with(pad_len, || coins.base());
+-    let mask: Vec<_> = (0..if shape.role == Role::H {
++    let mask: Vec<_> = (0..if matches!(shape.role, Role::H | Role::Joint) {
+         mask_words + shape.pads
+     } else {
+         0
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+@@ -206,3 +206,36 @@
+         })
+     }
+ }
++
++pub(super) fn batch_from_source(
++    source: Shape, mask_words: usize, next: Shape, batch: &super::Batch<'_>,
++    scalar: &super::Pending, generators: &[GeneratorTarget], mut tr: Transcript,
++    label: &[u8], ntt: &NttTables,
++) -> Result<SwitchBatch, Error> {
++    let draws = draws(
++        &mut tr,
++        label,
++        scalar.target,
++        generators,
++        batch.allow_zero,
++    )?;
++    let mut weights = generator_weights(source, mask_words, next, &draws, ntt)?;
++    let scale = draws.scalar.mul(scalar.epsilon);
++    let terms: Vec<_> = batch.terms.iter().map(|t| bat_kernel::Term {
++        column: t.column,
++        len: t.len,
++        point: t.point,
++        amount: scale.mul(t.coefficient).mul(eq(&scalar.point, t.row)),
++    }).collect();
++    bat_kernel::add_terms(&mut weights[..source.width], &terms);
++    let u_base = source.width + source.pads;
++    add_mask_target(&mut weights[u_base..], &scalar.point, draws.scalar);
++    Ok(SwitchBatch {
++        rows: next.rows,
++        width: next.width,
++        weights,
++        target: draws.target,
++        transcript: tr,
++        allow_zero: batch.allow_zero,
++    })
++}
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+@@ -12,6 +12,8 @@
+     canonical, eq,
+     row_fold::{advance, generator_at, shrink, FoldedSource, Mask, Pending},
+ };
++
++pub(super) mod joint;
+ 
+ #[derive(Clone, Copy)]
+ pub struct Code {
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower/joint.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower/joint.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower/joint.rs
+@@ -0,0 +1,240 @@
++//! Single-source J opening, using the same sparse first fold and W2/W3/BASE
++//! suffix as the paired block tower. Nothing in this type registers a run.
++
++use super::{absorb_terminal, bat, commit_switch, prove_base, verify_base, BaseProof, Batch,
++    Code, Coins, Digest, Error, Fp2, GeneratorTarget, HashTag, LaterRung, NttTables, OpenedColumn,
++    PadPolicy, ProverSwitch, Role, Shape, SwitchBatch, Transcript, Transition};
++use super::super::{authenticate, source, CommittedSource, WideRowEncoder};
++use crate::{canonical, eq, Claim, ClaimKind, Layout, field::Fp,
++    row_fold::{prove_prebound, replay_prebound, switch, Mask, Published}};
++use std::borrow::Cow;
++use super::super::commit_switch_with;
++
++const JOINT_OPENING: &str = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1";
++
++pub struct JointSource(CommittedSource<'static>);
++
++impl JointSource {
++    pub fn root(&self) -> Digest { self.0.root() }
++}
++
++pub struct JointProof {
++    pub first: LaterRung,
++    pub second: LaterRung,
++    pub third: LaterRung,
++    pub base: BaseProof,
++}
++
++#[derive(Clone, Copy)]
++pub struct JointWireShapes {
++    pub source: Shape,
++    pub w2: Shape,
++    pub w3: Shape,
++    pub w4: Shape,
++    pub base_mask: Shape,
++    pub fold_rounds: [usize; 3],
++}
++
++pub struct JointTower {
++    layout: Layout,
++    source: Shape,
++    w2: Shape,
++    switch: switch::Geometry,
++    second: Transition,
++    third: Transition,
++}
++
++impl JointTower {
++    pub fn new(layout: Layout, source_policy: PadPolicy, source_log: u32, w2: Code, w3: Code, w4: Code) -> Result<Self, Error> {
++        let width = 1usize.checked_shl(layout.width_log).ok_or(Error::Geometry)?;
++        let source = Shape::new(Role::Joint, layout.rows, width, source_policy, source_log)?;
++        if layout.eval_sites == 0 || source.rows < 2 || source.fold_mask_words() > width { return Err(Error::Geometry); }
++        let switch = switch::Geometry::new(width, source.pads, source.fold_mask_words() + source.pads, w2.width, w2.policy)?;
++        let w2 = Shape::new(Role::W2, switch.rows(), w2.width, w2.policy, w2.code_log)?;
++        let second = Transition::new(w2, Role::W3, w3)?;
++        let third = Transition::new(second.next, Role::W4, w4)?;
++        if third.next.rows != 1 { return Err(Error::Geometry); }
++        Ok(Self { layout, source, w2, switch, second, third })
++    }
++
++    pub fn wire_shapes(&self) -> JointWireShapes {
++        let w3 = self.second.next;
++        let w4 = self.third.next;
++        JointWireShapes {
++            source: self.source, w2: self.w2, w3, w4,
++            base_mask: Shape { role: Role::BaseMask, ..w4 },
++            fold_rounds: [self.source.row_variables(), self.w2.row_variables(), w3.row_variables()],
++        }
++    }
++
++    pub fn ordinary_payload_bytes(&self) -> u128 {
++        let nonterminal = |s: Shape| {
++            let column = 8 + 32 + 8 * s.physical_lanes() as u128 + 32 * s.depth() as u128;
++            s.checks as u128 * column + 16 * s.fold_mask_words() as u128 + 32
++        };
++        let base = self.third.next;
++        let column = 32 + 8 * base.physical_lanes() as u128 + 32 * base.depth() as u128;
++        nonterminal(self.source) + nonterminal(self.w2) + nonterminal(self.second.next)
++            + 32 + 16 + 16 * (base.width + base.pads) as u128 + base.checks as u128 * (8 + 2 * column)
++    }
++
++    /// Commit the base-valued plane rows and compact pair row. Native source
++    /// ownership creates two extra U lanes and independent RS pads. The run
++    /// owner must absorb `root()` before starting the classifier transcript.
++    pub fn commit_owned(&self, message: Vec<Fp>, ntt: &NttTables, coins: &mut Coins,
++                        encoder: &dyn WideRowEncoder) -> Result<JointSource, Error> {
++        if message.iter().any(|x| x.0 >= crate::field::P) { return Err(Error::NonCanonical); }
++        Ok(JointSource(source(self.source, Cow::Owned(message), self.source.fold_mask_words(), ntt, coins, encoder)?))
++    }
++
++    fn bind<'a>(&self, root: Digest, sites: &'a [(Claim, Fp2)], trial: &mut Transcript) -> Result<(Batch<'a>, Transcript), Error> {
++        let profile_key = trial.fs_key().ok_or(Error::Geometry)?;
++        if sites.len() != self.layout.eval_sites { return Err(Error::Geometry); }
++        trial.absorb(b"joint-classifier-final-source-root", &root);
++        trial.absorb_u64(b"joint-classifier-final-site-count", sites.len() as u64);
++        for (ordinal, (claim, value)) in sites.iter().enumerate() {
++            if claim.layout != self.layout || claim.kind != ClaimKind::Site(ordinal) {
++                return Err(Error::Geometry);
++            }
++            if !canonical(*value) { return Err(Error::NonCanonical); }
++            trial.absorb_u64(b"joint-classifier-final-site", ordinal as u64);
++            trial.absorb_fp2(b"joint-classifier-final-value", &[*value]);
++            trial.absorb_u64(b"joint-classifier-final-part-count", claim.terms.len() as u64);
++            for term in &claim.terms {
++                trial.absorb_u64(b"joint-classifier-term-row", term.row as u64);
++                trial.absorb_u64(b"joint-classifier-term-column", term.column as u64);
++                trial.absorb_u64(b"joint-classifier-term-log", term.log as u64);
++                trial.absorb_fp2(b"joint-classifier-term-coefficient", &[term.coefficient]);
++                let point = term.point.as_deref();
++                trial.absorb_u64(b"joint-classifier-term-is-evaluation", u64::from(point.is_some()));
++                trial.absorb_fp2(b"joint-classifier-term-point", point.unwrap_or(&[]));
++            }
++        }
++        // All claims are now bound. Use the /2 zero-draw policy so the
++        // separately budgeted field terms, not re-sampling, cover zeros.
++        let mut publications = Vec::with_capacity(sites.len());
++        for (claim, value) in sites {
++            publications.push(Published { claim, value: *value, weight: bat::draw_field(trial, true)? });
++        }
++        let batch = Batch::single(self.layout, &publications, true)?;
++        let tag = HashTag::for_profile(JOINT_OPENING);
++        let mut tr = Transcript::new_tagged(JOINT_OPENING.as_bytes(), *tag.transcript_key().ok_or(Error::Geometry)?);
++        tr.absorb(b"joint-classifier-outer-key", &profile_key);
++        tr.absorb(b"joint-classifier-outer-anchor", &trial.state());
++        tr.absorb_u64(b"joint-classifier-outer-draw-count", trial.counter());
++        tr.absorb(b"joint-classifier-bound-source", &root);
++        self.source.absorb(&mut tr, b"joint-classifier-source-shape");
++        self.w2.absorb(&mut tr, b"joint-classifier-w2-shape");
++        self.second.next.absorb(&mut tr, b"joint-classifier-w3-shape");
++        self.third.next.absorb(&mut tr, b"joint-classifier-w4-shape");
++        Ok((batch, tr))
++    }
++
++    fn start(&self, batch: &Batch<'_>, mask_sum: Fp2, tr: &mut Transcript) -> Result<(Fp2, Fp2), Error> {
++        if !canonical(mask_sum) { return Err(Error::NonCanonical); }
++        tr.absorb_fp2(b"joint-classifier-fold-target", &[batch.targets]);
++        tr.absorb_fp2(b"joint-classifier-fold-mask-sum", &[mask_sum]);
++        let epsilon = bat::draw_field(tr, true)?;
++        Ok((epsilon, mask_sum.add(epsilon.mul(batch.targets))))
++    }
++
++    fn positions(&self, tr: &mut Transcript, w2_root: &Digest) -> Vec<usize> {
++        tr.absorb(b"joint-classifier-w2-root-before-source-columns", w2_root);
++        tr.challenge_indices(self.source.checks, self.source.domain())
++    }
++
++    fn prove_first(&self, batch: &Batch<'_>, mut tr: Transcript, data: &CommittedSource<'_>,
++                   ntt: &NttTables, coins: &mut Coins,
++                   encoder: Option<&dyn WideRowEncoder>) -> Result<(LaterRung, ProverSwitch), Error> {
++        let s = self.source;
++        let m = s.fold_mask_words();
++        if data.oracle.shape != s || data.mask.len() != m + s.pads { return Err(Error::Geometry); }
++        let pad = |row, col| Fp2::from_base(data.pads.get(row * s.pads + col).copied().unwrap_or(Fp::ZERO));
++        let word = |row, col| Fp2::from_base(data.message.get(row * s.width + col).copied().unwrap_or(Fp::ZERO));
++        let mask = Mask::new(s.row_variables(), &data.mask[..m])?;
++        let mask_sum = mask.total();
++        let (epsilon, target) = self.start(batch, mask_sum, &mut tr)?;
++        let (fold, _, folded) = prove_prebound(batch, s.pads, &mask, mask_sum, epsilon, target, &mut tr, word, pad)?;
++        let witness = self.switch.pack(folded, &data.mask, || coins.extension())?;
++        let w2 = match encoder {
++            Some(enc) => commit_switch_with(self.w2, witness, ntt, coins, enc),
++            None => commit_switch(self.w2, witness, ntt, coins),
++        }?;
++        let next_root = w2.oracle.root();
++        let columns = self.positions(&mut tr, &next_root).into_iter().map(|at| OpenedColumn { at, column: data.oracle.open(at) }).collect();
++        Ok((LaterRung { next_root, fold, columns }, w2))
++    }
++
++    fn replay_first(&self, batch: &Batch<'_>, mut tr: Transcript, root: Digest, proof: &LaterRung,
++                    ntt: &NttTables) -> Result<SwitchBatch, Error> {
++        let s = self.source;
++        let (epsilon, target) = self.start(batch, proof.fold.mask_sum, &mut tr)?;
++        let pending = replay_prebound(batch, &proof.fold, epsilon, target, &mut tr)?;
++        let positions = self.positions(&mut tr, &proof.next_root);
++        if positions.len() != proof.columns.len() { return Err(Error::Geometry); }
++        let row_weights: Vec<_> = (0..s.rows).map(|row| eq(&pending.point, row)).collect();
++        let mut generators = Vec::with_capacity(positions.len());
++        for (at, opened) in positions.into_iter().zip(&proof.columns) {
++            if at != opened.at { return Err(Error::Authentication); }
++            authenticate(s, &root, at, &opened.column)?;
++            let (data, lanes) = opened.column.words.split_at(s.rows);
++            let &[re, im] = lanes else { return Err(Error::Geometry); };
++            let folded_source = row_weights.iter().zip(data).fold(Fp2::ZERO, |sum, (&c, &x)| sum.add(c.mul_base(x)));
++            generators.push(GeneratorTarget { at, folded_source, u: Fp2::new(re, im) });
++        }
++        tr.absorb_fp2(b"joint-classifier-scalar-target", &[pending.target]);
++        for g in &generators {
++            tr.absorb_u64(b"joint-classifier-sampled-source-index", g.at as u64);
++            tr.absorb_fp2(b"joint-classifier-authenticated-source-and-u", &[g.folded_source, g.u]);
++        }
++        bat::batch_from_source(s, s.fold_mask_words(), self.w2, batch, &pending, &generators,
++                              tr, b"joint-classifier-w2-bat-weights", ntt)
++    }
++
++    /// The source owner is consumed even on failure. The caller still has
++    /// to enforce one stage read per pair and an exhaustive 54-site census.
++    pub fn prove_attached(&self, source: JointSource, sites: &[(Claim, Fp2)], outer: &mut Transcript,
++                          ntt: &NttTables, coins: &mut Coins) -> Result<JointProof, Error> {
++        self.prove_attached_with_w2_encoder(source, sites, outer, ntt, coins, None)
++    }
++
++    /// Select only the prover's W2 forward transforms. All coefficients, coins, hashes
++    /// and transcript operations are the same as in the CPU reference.
++    pub fn prove_attached_with_w2_encoder(&self, source: JointSource, sites: &[(Claim, Fp2)],
++        outer: &mut Transcript, ntt: &NttTables, coins: &mut Coins, encoder: Option<&dyn WideRowEncoder>,
++    ) -> Result<JointProof, Error> {
++        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
++        let root = source.root();
++        let (batch, tr) = self.bind(root, sites, &mut trial)?;
++        let replay = Transcript::try_clone_state(&tr).ok_or(Error::Geometry)?;
++        let (first, w2) = self.prove_first(&batch, tr, &source.0, ntt, coins, encoder)?;
++        drop(source);
++        let b2 = self.replay_first(&batch, replay, root, &first, ntt)?;
++        let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
++        drop(w2);
++        let b3 = self.second.replay(&first.next_root, &b2, &second, ntt)?;
++        drop(b2);
++        let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
++        drop(w3);
++        let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++        let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        absorb_terminal(&mut trial, &terminal);
++        *outer = trial;
++        Ok(JointProof { first, second, third, base })
++    }
++
++    pub fn verify_attached(&self, root: Digest, sites: &[(Claim, Fp2)], outer: &mut Transcript,
++                           proof: &JointProof, ntt: &NttTables) -> Result<(), Error> {
++        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
++        let (batch, tr) = self.bind(root, sites, &mut trial)?;
++        let b2 = self.replay_first(&batch, tr, root, &proof.first, ntt)?;
++        let b3 = self.second.replay(&proof.first.next_root, &b2, &proof.second, ntt)?;
++        drop(b2);
++        let b4 = self.third.replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++        drop(b3);
++        let terminal = verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base)?;
++        absorb_terminal(&mut trial, &terminal);
++        *outer = trial;
++        Ok(())
++    }
++}

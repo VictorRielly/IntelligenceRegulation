@@ -1,0 +1,390 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs
+index bb13199..7577d46 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs
+@@ -379,7 +379,7 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
+         assert!(!u.label.is_empty() && !u.site.is_empty() && !u.data.is_empty(), "the table entry for `{}` is incomplete", u.label);
+     }
+     let table: Vec<String> = entries.iter().map(|u| u.label.to_string()).collect();
+-    let lane: [(&str, &str); 58] = [
++    let lane: [(&str, &str); 63] = [
+         ("argument_accuracy.rs", include_str!("argument_accuracy.rs")),
+         ("accuracy_act.rs", include_str!("accuracy_act.rs")),
+         ("accuracy_fold.rs", include_str!("accuracy_fold.rs")),
+@@ -466,6 +466,13 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
+         ("block_compact.rs", include_str!("block_compact.rs")),
+         ("token_io/compact_wire.rs", include_str!("token_io/compact_wire.rs")),
+         ("wire/compact.rs", include_str!("wire/compact.rs")),
++        // W16B6J additive joint classifier boundary adapter, joint run
++        // statement/driver, and joint wire framing
++        ("joint_boundary.rs", include_str!("joint_boundary.rs")),
++        ("token_io/classify_joint.rs", include_str!("token_io/classify_joint.rs")),
++        ("token_io/classify_joint_run.rs", include_str!("token_io/classify_joint_run.rs")),
++        ("token_io/compact_wire/joint.rs", include_str!("token_io/compact_wire/joint.rs")),
++        ("wire/joint.rs", include_str!("wire/joint.rs")),
+     ];
+     // TOKEN ROUND 18 (REVIEW A5 finding 2) and ROUND 19 (REVIEW_R18 R18-2),
+     // FAIL-CLOSED over every module line: every production FILE module a
+@@ -502,8 +509,10 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
+     // children, classify_cli -> classify_batch -> classify_batch_plan; D60:
+     // run -> run_fork and wire -> run_fork_wire
+     // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2;
+-    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
+-    assert_eq!(followed, 56, "the scanned files' production modules moved");
++    // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
++    // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
++    // token_io/compact_wire/joint, wire/joint (56 -> 61)
++    assert_eq!(followed, 61, "the scanned files' production modules moved");
+     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
+     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
+     // the run capture's rebuild of that header; the shared table, and so every
+@@ -513,6 +522,22 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
+     // W16B6B compact source metadata labels absorbed only in `block_compact.rs`
+     // for the tagged W16B6B profile (never on frozen legacy profiles).
+     let b6b_source_labels: [&str; 3] = ["b6b-source-data-rows", "b6b-source-code-log", "b6b-source-pads"];
++    // W16B6J joint classifier boundary labels absorbed ONLY in `joint_boundary.rs`
++    // (`bind_root`, lines 85-86) in segment 0 before any IN-C draw; each row
++    // pins the exact absorb site and the domain it separates.
++    let joint_boundary_labels: [(&str, &str); 2] = [
++        (
++            "joint-boundary-statement",
++            "joint_boundary.rs:85 (bind_root) — separates J's 32-byte layout-binding statement digest (domain `zk60-joint-classifier-boundary-layout-draft/1` over context, scale, fixed geometry constants, destination geometries and 54 site placements) absorbed in segment 0 before any IN-C draw",
++        ),
++        (
++            "joint-boundary-root",
++            "joint_boundary.rs:86 (bind_root) — separates J's 32-byte committed joint-boundary Merkle root absorbed in segment 0 before any IN-C draw from sequential `B` boundary roots",
++        ),
++    ];
++    for (lbl, why) in joint_boundary_labels {
++        assert!(!lbl.is_empty() && why.len() > 40, "joint_boundary_labels entry `{lbl}` is missing its site or domain rationale");
++    }
+     // D55 REVIEW F5 (2026-11-01): the run capture's recorder rebuilds a D55
+     // fork run's transcript INDEPENDENTLY (commit, fork start, join), so it
+     // absorbs the fork run's own labels — in `run_capture.rs` alone, and only
+@@ -520,16 +545,25 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
+     // fork run's source)
+     let d55_labels: Vec<&str> = super::super::run::fork::D55_LABELS.iter().map(|(l, _)| *l).collect();
+     let mut seen = 0usize;
++    let mut joint_seen: Vec<String> = Vec::new();
+     for (name, src) in lane {
+         for l in absorb_labels(name, src) {
+             seen += 1;
+             let classify_ok = (name == "token_io/classify.rs" || name == "run_capture.rs") && classify_header.contains(&l.as_str());
+             let b6b_ok = name == "block_compact.rs" && b6b_source_labels.contains(&l.as_str());
++            let joint_ok = name == "joint_boundary.rs" && joint_boundary_labels.iter().any(|(lbl, _)| *lbl == l.as_str());
++            if joint_ok {
++                joint_seen.push(l.clone());
++            }
+             // (D60: and the fork run's own file, production since D60)
+             let d55_replay_ok = (name == "run_capture.rs" || name == "run_fork.rs") && d55_labels.contains(&l.as_str());
+-            assert!(table.contains(&l) || classify_ok || b6b_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
++            assert!(table.contains(&l) || classify_ok || b6b_ok || joint_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
+         }
+     }
++    for (lbl, _) in joint_boundary_labels {
++        assert!(joint_seen.iter().any(|s| s == lbl), "joint_boundary_labels carries `{lbl}`, which joint_boundary.rs no longer absorbs");
++    }
++    assert_eq!(joint_seen.len(), joint_boundary_labels.len(), "joint_boundary.rs absorb count moved: {joint_seen:?}");
+     assert!(seen >= 40, "the lane source scan found only {seen} labelled absorbs; it has stopped working");
+     // this module never touches a transcript
+     assert!(!include_str!("hash_domain.rs").contains(".absorb"), "hash_domain.rs has grown an absorb");
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs
+index 808c0ea..3dc607a 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs
+@@ -226,7 +226,7 @@ pub(super) const SHARED_SOURCE_FILES: [&str; 31] = [
+     "src/gpu/metal_kernels.metal",
+ ];
+ 
+-pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
++pub(super) const OWN_SOURCE_FILES: [&str; 50] = [
+     "src/private_block/argument_accuracy.rs",
+     "src/private_block/accuracy_act.rs",
+     "src/private_block/accuracy_fold.rs",
+@@ -334,6 +334,10 @@ pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
+     "src/private_block/block_compact.rs",
+     "src/private_block/token_io/compact_wire.rs",
+     "src/private_block/wire/compact.rs",
++    // W16B6J: additive joint classifier boundary adapter and joint wire framing
++    "src/private_block/joint_boundary.rs",
++    "src/private_block/token_io/compact_wire/joint.rs",
++    "src/private_block/wire/joint.rs",
+ ];
+ 
+ /// **The production modules of `private_block` that are NOT source pins, with
+@@ -3656,7 +3660,15 @@ pub(super) const SCHEMA_CLASSIFY: &str = "hashline-native-capture/7-classify-run
+ 
+ /// the classifier sources a classifier bundle pins in addition to the
+ /// shared list (appended to `source_pins`, for classifier bundles only)
+-const CLASSIFY_SOURCE_FILES: [&str; 5] = ["src/private_block/token_io/classify.rs", "src/private_block/token_io/classify_tied.rs", "src/private_block/token_io/classify_run.rs", "src/private_block/token_io/stage_in_c.rs", "src/private_block/token_io/stage_out_c.rs"];
++const CLASSIFY_SOURCE_FILES: [&str; 7] = [
++    "src/private_block/token_io/classify.rs",
++    "src/private_block/token_io/classify_joint.rs",
++    "src/private_block/token_io/classify_joint_run.rs",
++    "src/private_block/token_io/classify_tied.rs",
++    "src/private_block/token_io/classify_run.rs",
++    "src/private_block/token_io/stage_in_c.rs",
++    "src/private_block/token_io/stage_out_c.rs",
++];
+ 
+ /// a bundle of a classifier run (its run profile is a classifier run profile)
+ pub(super) fn bundle_is_classify(b: &Bundle) -> bool {
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs
+index e52aeab..6def669 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs
+@@ -533,6 +533,8 @@ fn the_capture_writer_pins_every_run_layer_source_it_depends_on() {
+             "src/private_block/boundary.rs",
+             "src/private_block/endpoint_g.rs",
+             "src/private_block/hash_domain.rs",
++            // W16B6J: additive joint classifier boundary adapter, pinned (33 -> 34)
++            "src/private_block/joint_boundary.rs",
+             "src/private_block/layout.rs",
+             // M26 (2026-11-01): the Metal round-kernel codegen, production
+             // under `gpu-metal` (`#[cfg(feature = "gpu-metal")]`), pinned
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
+index d5a8e2a..1982ca3 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
+@@ -541,14 +541,21 @@ fn kinds_of_classify(st: &super::token_io::classify::ClassifyRunStatement, model
+     vecs.dedup();
+     absorbs.push(("pcs-vec", vecs.clone()));
+     absorbs.push(("pcs-prox", vecs));
++    if st.is_joint() {
++        absorbs.push(("joint-boundary-statement", vec![32]));
++        absorbs.push(("joint-boundary-root", vec![32]));
++    }
+     // every shared label is one the hash-domain table carries; the two
+     // classifier header labels are absorbed only by a classifier run's header
+     // and are declared here (the shared table, and so every other profile's
+-    // length set, does not move)
++    // length set, does not move). For W16B6J, the two joint-boundary labels
++    // absorbed in `joint_boundary.rs:85-86` are measured here as well.
+     const CLASSIFY_HEADER_LABELS: [&str; 2] = ["classify-verdict", "classify-chunk"];
++    const JOINT_BOUNDARY_LABELS: [&str; 2] = ["joint-boundary-statement", "joint-boundary-root"];
+     let table: Vec<&str> = hash_domain::path_labels(sh, Some(param.as_str())).iter().map(|u| u.label).collect();
+     for (label, data) in &absorbs {
+-        assert!(table.contains(label) || CLASSIFY_HEADER_LABELS.contains(label), "the classifier run absorbs `{label}`, which neither the label table of hash_domain.rs nor the classifier's header labels carry");
++        let joint_ok = st.is_joint() && JOINT_BOUNDARY_LABELS.contains(label);
++        assert!(table.contains(label) || CLASSIFY_HEADER_LABELS.contains(label) || joint_ok, "the classifier run absorbs `{label}`, which neither the label table of hash_domain.rs nor the classifier's header labels carry");
+         for d in data {
+             push(format!("the transcript absorb of `{label}` with {d} bytes of data"), transcript_f, 48 + label.len() + d);
+         }
+@@ -557,6 +564,13 @@ fn kinds_of_classify(st: &super::token_io::classify::ClassifyRunStatement, model
+     push("the generator's refill block".to_string(), "F_U", 40);
+     push(format!("the generator's seed derivation at `{profile}` (token_io/classify_run.rs)"), "R1", hash_domain::run_seed_input_len(profile));
+     push("the generator's seed derivation at the generalised endpoint, either role (endpoint_g.rs)".to_string(), "R1", hash_domain::endpoint_seed_input_len());
++    if st.is_joint() {
++        push(
++            "the joint boundary generator's seed derivation at `OPENING_PROFILE` (joint_boundary.rs / Coins::from_os)".to_string(),
++            "R1",
++            22 + zk60_b6b_opening_dev::row_fold::native::OPENING_PROFILE.len(),
++        );
++    }
+     // (3) THE STATEMENT CLASS, unkeyed
+     let lines = {
+         let mut v = vec![param.clone()];
+@@ -569,6 +583,15 @@ fn kinds_of_classify(st: &super::token_io::classify::ClassifyRunStatement, model
+     push("the block's public/weights digest (D2)".to_string(), "F_U", block_public_digest_input_len(sh));
+     push("the generalised endpoint's spec digest (D6, the input token endpoint)".to_string(), "F_U", 142);
+     push("an internal boundary's spec digest (D7, B_in / B_out / interior)".to_string(), "F_U", 151);
++    if st.is_joint() {
++        let jb_len = "zk60-joint-classifier-boundary-layout-draft/1".len()
++            + 32
++            + 4
++            + 9 * 8
++            + 12 * 4
++            + super::joint_boundary::SITES * 5 * 8;
++        push("the joint boundary layout-binding statement digest (J-JB1, joint_boundary.rs:67)".to_string(), "F_U", jb_len);
++    }
+     push("the trained-model statement identity (D9)".to_string(), "F_U", 47 + model.encode().len());
+     push("the classifier profile digest (CL1)".to_string(), "F_U", 28 + 8 + cp.describe_under(profile).len());
+     push("the classifier embedding digest (CL2)".to_string(), "F_U", 36 + 16 + 2 * tables.v * tables.d);
+@@ -664,7 +687,12 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
+     // function, each with what separates them. Anything else fails.
+     // `(length, a, b, the separating literal)` — `a` and `b` are substrings
+     // of the kinds' plain-words names.
+-    const DECLARED: [(usize, &str, &str, &str); 10] = [
++    const DECLARED: [(usize, &str, &str, &str); 11] = [
++        // W16B6J (2026-11-30): `joint-boundary-statement` (24-byte label, 32-byte
++        // digest) is a 104-byte transcript absorb (`48 + 24 + 32`), equal to a
++        // degree-2 `sc-round` absorb (`48 + 8 + 48`). Separated at offset 32 by
++        // the fixed label length and ASCII label bytes.
++        (104, "`joint-boundary-statement`", "`sc-round`", "le64(24) ‖ \"joint-boundary-statement\" against le64(8) ‖ \"sc-round\", at offset 32 (W16B6J layout-binding absorb in joint_boundary.rs:85 vs degree-2 sumcheck round absorb)"),
+         // **D55 REVIEW F3 (2026-11-01), the opt-in fork run only.** Its two
+         // phase labels are both ten bytes and both absorb an eight-byte `L`,
+         // so `pb-fork-s0` and `pb-fork-s1` are 66-byte inputs of the
+@@ -801,9 +829,16 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
+         all.push((p.to_string(), sh, kinds_of_token(&st, &model, tables)));
+     }
+     // TOKEN I/O ROUND 12: every registered classifier run profile, its kinds
+-    // read off a REAL classifier statement at L = 2
++    // read off a REAL classifier statement at L = 2 — except W16B6J, whose
++    // joint-boundary accounting requires its real 26-block geometry (measured
++    // here at L = joint_boundary::BLOCKS, never skipped)
+     for (p, sh) in super::token_io::classify::registered_classify_runs() {
+-        let (st, model, tables) = super::token_io::classify::census_classify_statement(p, 2);
++        let l = if p == super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
++            super::joint_boundary::BLOCKS
++        } else {
++            2
++        };
++        let (st, model, tables) = super::token_io::classify::census_classify_statement(p, l);
+         assert_eq!(st.sh(), &sh, "the census classifier statement is not at its profile's registered block shape");
+         all.push((p.to_string(), sh, kinds_of_classify(&st, &model, &tables)));
+     }
+@@ -1831,13 +1866,13 @@ fn production_sources() -> Vec<(String, String)> {
+     const PB: &str = "src/private_block.rs";
+     let mut want: Vec<(String, String)> = [
+         "accuracy", "accuracy_act", "accuracy_aligned", "accuracy_fold", "accuracy_groups", "accuracy_layout", "accuracy_precision", "accuracy_public", "accuracy_tables", "argument", "block_compact", "boundary", "endpoint_g",
+-        "hash_domain", "layout", "metal_slot", "mvp_driver", "pad", "protocol", "range16", "rope", "run", "run_sink", "shape", "slot_ir", "tied_tables", "timing", "token_io", "trained_block", "trained_statement", "wire", "witness",
++        "hash_domain", "joint_boundary", "layout", "metal_slot", "mvp_driver", "pad", "protocol", "range16", "rope", "run", "run_sink", "shape", "slot_ir", "tied_tables", "timing", "token_io", "trained_block", "trained_statement", "wire", "witness",
+     ]
+     .iter()
+     .map(|m| (PB.to_string(), format!("src/private_block/{m}.rs")))
+     .collect();
+     want.extend(
+-        ["classify", "classify_cli", "classify_run", "classify_tied", "cli", "compact_wire", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
++        ["classify", "classify_cli", "classify_joint", "classify_run", "classify_tied", "cli", "compact_wire", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
+             .iter()
+             .map(|m| ("src/private_block/token_io.rs".to_string(), format!("src/private_block/token_io/{m}.rs"))),
+     );
+@@ -1850,6 +1885,7 @@ fn production_sources() -> Vec<(String, String)> {
+             ("src/private_block/run.rs", "src/private_block/run_fork.rs"),
+             ("src/private_block/wire.rs", "src/private_block/run_fork_wire.rs"),
+             ("src/private_block/wire.rs", "src/private_block/wire/compact.rs"),
++            ("src/private_block/wire.rs", "src/private_block/wire/joint.rs"),
+             ("src/private_block/slot_ir.rs", "src/private_block/slot_ir_accuracy.rs"),
+             ("src/private_block/tied_tables.rs", "src/private_block/tied_tables/derive.rs"),
+             ("src/private_block/token_io/classify_batch.rs", "src/private_block/token_io/classify_batch_plan.rs"),
+@@ -1858,6 +1894,9 @@ fn production_sources() -> Vec<(String, String)> {
+             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_serve.rs"),
+             // [A25] the W16R2 development classifier profile (behind its CLI switch)
+             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_w16r2.rs"),
++            // W16B6J: additive joint classifier run driver and joint compact wire framing
++            ("src/private_block/token_io/classify_run.rs", "src/private_block/token_io/classify_joint_run.rs"),
++            ("src/private_block/token_io/compact_wire.rs", "src/private_block/token_io/compact_wire/joint.rs"),
+             ("src/private_block/trained_block.rs", "src/private_block/trained_accuracy.rs"),
+             ("src/private_block/witness.rs", "src/private_block/witness_accuracy.rs"),
+         ]
+@@ -1868,8 +1907,10 @@ fn production_sources() -> Vec<(String, String)> {
+     assert_eq!(graph.edges, want, "the production module graph of the path moved (REVIEW A5 finding 2, REVIEW_R18 R18-2): read each new module, then list its edge here");
+     // M26: 47 + range16, slot_ir, metal_slot and slot_ir_accuracy; D60: +
+     // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2;
+-    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
+-    assert_eq!(graph.files.len(), 58, "the path's production files are no longer the 58 this census was written against");
++    // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
++    // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
++    // token_io/compact_wire/joint, wire/joint (58 -> 63)
++    assert_eq!(graph.files.len(), 63, "the path's production files are no longer the 63 this census was written against");
+     graph.files.into_iter().map(|(f, _)| {
+         let t = source(&f);
+         (f, t)
+@@ -2858,13 +2899,35 @@ fn no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_
+         }
+         out
+     }
++    /// every `Coins::<something>` in a text, with the member it names
++    fn coins_members(text: &str) -> Vec<String> {
++        let mut out = Vec::new();
++        for line in text.lines() {
++            let t = line.trim_start();
++            if t.starts_with("//") || (t.starts_with('*') && (t.len() < 2 || t.as_bytes()[1] == b' ' || t.as_bytes()[1] == b'/')) {
++                continue;
++            }
++            let mut rest = line;
++            while let Some(i) = rest.find("Coins::") {
++                let after = &rest[i + "Coins::".len()..];
++                let end = after.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(after.len());
++                out.push(after[..end].to_string());
++                rest = &after[end..];
++            }
++        }
++        out
++    }
+     let mut from_os_sites: Vec<String> = Vec::new();
++    let mut coins_from_os_sites: Vec<String> = Vec::new();
+     for (path, src) in production_sources() {
+         let text = production_text(&path, &src);
+         let text = text.as_str();
+         for m in zkrng_members(text) {
+             assert_eq!(m, "from_os", "{path}: the path constructs a generator with `ZkRng::{m}`, which is not the operating system's");
+         }
++        for m in coins_members(text) {
++            assert_eq!(m, "from_os", "{path}: the path constructs compact/joint coins with `Coins::{m}`, which is not the operating system's");
++        }
+         for (n, line) in text.lines().enumerate() {
+             let t = line.trim_start();
+             if t.starts_with("//") || t.starts_with('*') {
+@@ -2873,6 +2936,9 @@ fn no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_
+             if line.contains("ZkRng::from_os") {
+                 from_os_sites.push(format!("{path}:{}", n + 1));
+             }
++            if line.contains("Coins::from_os") {
++                coins_from_os_sites.push(format!("{path}:{}", n + 1));
++            }
+             assert!(!line.contains("ZkConfig"), "{path}:{}: the path names ZkConfig, whose `rng` method reaches the seeded constructor", n + 1);
+         }
+     }
+@@ -2926,7 +2992,24 @@ fn no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_
+     // NON-VACUITY: the classifier rejects a seeded construction
+     assert_eq!(zkrng_members("    let mut rng = ZkRng::new(7, b\"x\");"), vec!["new".to_string()], "the scan does not see a seeded construction");
+     assert_eq!(zkrng_members("fn f(rng: &mut ZkRng) {}"), Vec::<String>::new(), "the scan mistakes a type mention for a construction");
+-    eprintln!("S25 W-8(7): the path's four generators are all `ZkRng::from_os` ({on_path:?}); a fifth site, src/private_seam.rs:349 in `private_seam::prove`, is off this path and no file on it names that function; no production file names ZkConfig");
++    // W16B6B & W16B6J `Coins::from_os()` audit: every compact/joint opening
++    // coin construction across the production path uses `Coins::from_os()`,
++    // with exact site counts pinned for `block_compact.rs` (2: Source::new,
++    // prove) and `joint_boundary.rs` (2: UnboundProver::prepare, ProverRun::finish).
++    assert_eq!(coins_from_os_sites.len(), 4, "the path's `Coins::from_os` sites moved: {coins_from_os_sites:?}");
++    assert_eq!(coins_from_os_sites.iter().filter(|s| s.starts_with("src/private_block/block_compact.rs:")).count(), 2, "block_compact.rs's two Coins::from_os sites moved: {coins_from_os_sites:?}");
++    assert_eq!(coins_from_os_sites.iter().filter(|s| s.starts_with("src/private_block/joint_boundary.rs:")).count(), 2, "joint_boundary.rs's two Coins::from_os sites moved: {coins_from_os_sites:?}");
++    let joint_run_src = source("src/private_block/token_io/classify_joint_run.rs");
++    let joint_run_text = production_text("src/private_block/token_io/classify_joint_run.rs", &joint_run_src);
++    assert!(joint_run_text.contains("rng: &mut ZkRng"), "classify_joint_run::prove no longer takes the caller's generator");
++    assert!(!joint_run_text.contains("ZkRng::from_os") && !joint_run_text.contains("Coins::"), "classify_joint_run.rs now constructs its own generator");
++    let wide_native = production_text("../wide/row_fold/native.rs", &source("../wide/row_fold/native.rs"));
++    assert!(wide_native.contains("pub struct Coins(ZkRng);"), "Coins representation moved in wide/row_fold/native.rs");
++    assert!(wide_native.contains("ZkRng::from_os(OPENING_PROFILE.as_bytes()).map(Self)"), "Coins::from_os no longer delegates to ZkRng::from_os");
++    assert!(!wide_native.contains("ZkRng::new") && !wide_native.contains("from_seed"), "wide/row_fold/native.rs production text carries a seeded Coins constructor");
++    assert_eq!(coins_members("    let mut coins = Coins::from_seed([7u8; 32]);"), vec!["from_seed".to_string()], "the Coins scan does not see a seeded construction");
++    assert_eq!(coins_members("fn f(coins: &mut Coins) {}"), Vec::<String>::new(), "the Coins scan mistakes a type mention for a construction");
++    eprintln!("S25 W-8(7): the path's ZkRng generators are all `ZkRng::from_os` ({on_path:?}), and all compact/joint coin generators are `Coins::from_os` ({coins_from_os_sites:?}); a fifth ZkRng site, src/private_seam.rs:349 in `private_seam::prove`, is off this path and no file on it names that function; no production file names ZkConfig");
+     // **D55 REVIEW F4 (2026-11-01): the opt-in, UNREGISTERED fork run.** Its
+     // three files are compiled in test builds only (`run.rs` and `wire.rs`
+     // declare them `#[cfg(test)]`, r19b's TEST_ONLY_FILES lists them), so
+@@ -3127,7 +3210,12 @@ fn the_draw_accounting_assertions_are_still_blocked_on_the_generators_accessor()
+ /// — and the three `cfg(test)` modules that WRITE a retained bundle, because
+ /// a retained capture counts as publishing and its digests are call sites
+ /// like any other.
+-const CALL_SITES: [(&str, &str, usize, &str); 32] = [
++const CALL_SITES: [(&str, &str, usize, &str); 33] = [
++    // W16B6J (2026-11-30): the joint classifier boundary's layout-binding
++    // statement digest (`joint_boundary.rs:67`, `bind_root`), absorbed as
++    // `joint-boundary-statement` followed by `joint-boundary-root` before any
++    // IN-C draw; not an RNG and not a commitment hash.
++    ("src/private_block/joint_boundary.rs", "blake3::Hasher::new(", 1, "J-JB1 — transcript statement digest (layout binding), domain literal `zk60-joint-classifier-boundary-layout-draft/1` over context, scale, fixed geometry constants, destination geometries and all 54 site placements, absorbed as `joint-boundary-statement` before any IN-C draw"),
+     // TOKEN I/O ROUND 12 (rung R-C1): the classifier run's statement digests,
+     // unkeyed hashes of PUBLIC words, each under its own fixed literal: CL1 the
+     // classifier profile's canonical text, CL2 the int16 embedding, CL3 the
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs
+index 925741c..b1a97c4 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs
+@@ -1500,8 +1500,15 @@ fn w16r2_the_lemmas_load_bearing_invariants_are_pinned() {
+     // the W16R2 verifier paths
+     let proto = source("src/private_block/protocol.rs");
+     let vc = body(&proto, "pub(crate) fn verify_core(");
+-    assert_eq!(vc.matches("pcs::verify_zk_tagged(").count(), 2, "verify_core does not verify A and H through verify_zk_tagged");
+-    assert!(!vc.contains("pcs::verify_zk("), "verify_core calls the untagged verifier");
++    let vc_body: Vec<&str> = vc.lines().skip(1).take_while(|l| l.trim() != "}").map(str::trim).filter(|l| !l.is_empty()).collect();
++    assert_eq!(
++        vc_body,
++        vec!["verify_core_inner(sh, lay, blk, v, ntt, tr, ph, None)"],
++        "verify_core is no longer a direct delegation to verify_core_inner with the same arguments:\n{vc}"
++    );
++    let vci = body(&proto, "fn verify_core_inner(");
++    assert_eq!(vci.matches("pcs::verify_zk_tagged(").count(), 2, "verify_core_inner does not verify A and H through verify_zk_tagged");
++    assert!(!vci.contains("pcs::verify_zk("), "verify_core_inner calls the untagged verifier");
+     let run = source("src/private_block/run.rs");
+     assert!(!run.contains("pcs::verify_zk(&"), "a run verifies a boundary or an endpoint through the untagged verifier");
+     // review F4 (d) / the re-check's finding 5: the D55 fork verifier too (a
