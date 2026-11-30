@@ -1,0 +1,21 @@
+{
+  "item": "D63 Item (9a)",
+  "date_utc": "2026-11-29T04:51:16Z",
+  "verdict": "PASS",
+  "checker": "leanchecker --fresh (Lean 4.34.1 built-in C++ kernel .olean replayer)",
+  "lean_version": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "target_module": "ZK60Formal.HonestShieldU1ZKProgInst",
+  "target_branch": "agy/lean-w16r2-shield-honest",
+  "target_commit": "3618e81dd",
+  "command": "lake env leanchecker --fresh ZK60Formal.HonestShieldU1ZKProgInst",
+  "guard_run_id": "e28c476537a5",
+  "exit_code": 0,
+  "child_wall_seconds": 742,
+  "peak_rss_gib": 12.98,
+  "min_avail_gib": 194.76,
+  "notes": [
+    "Replayed the full transitive import closure of ZK60Formal.HonestShieldU1ZKProgInst (including all 24 W16R2 HonestShieldU1* modules, ExecRunSplit, R13 HonestShield*, PCS/Merkle/ZK/Soundness layers, and Mathlib dependencies) from scratch in the Lean 4.34.1 kernel with exit code 0.",
+    "Lean 4.34.1 ships built-in `leanchecker` (upstreamed successor to standalone `lean4checker`).",
+    "Independent non-Lean-C++ third-party kernel checkers (`nanoda` / `nanoda_bin` / `lean4export`) are not installed in this offline environment."
+  ]
+}
