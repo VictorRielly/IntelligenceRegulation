@@ -1,0 +1,182 @@
+{
+ "today": {
+  "endpoint_opening": 761728,
+  "two": 1523456,
+  "vectors_each": 2,
+  "vector_bytes_each": 533248,
+  "column_part_each": 228480,
+  "check": true
+ },
+ "plan_checks": {
+  "w_join_98_rows": 505616,
+  "plan_quotes": 505616,
+  "per_block_48_rows": 395184,
+  "plan_quotes_block": 395184,
+  "plan98": [
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ],
+  "plan48": [
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ]
+ },
+ "slope_bytes_per_extra_w_row_between_48_and_98": 2208.6,
+ "J31": {
+  "full": 611128,
+  "shared_siblings": 440037
+ },
+ "join_today_under_J": {
+  "full": 2134584,
+  "shared": 1963493,
+  "endpoint_share_full": 0.714,
+  "endpoint_share_shared": 0.776
+ },
+ "R1b_detail": {
+  "committed_rows": 5,
+  "fold_rows": 3,
+  "fold_rounds": 2,
+  "t1": 275,
+  "stage1": 198000,
+  "fold_msgs": 80,
+  "tower": 349120,
+  "err_log2_added": -105.61
+ },
+ "R2_detail": {
+  "columns_two": 456960,
+  "mini_tower_5_rows": 300144,
+  "plan": [
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ]
+ },
+ "R3_detail": {
+  "mini_tower_4_rows": 297904,
+  "plan": [
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    5
+   ]
+  ]
+ },
+ "routes_bytes": {
+  "R1a_joint_plain_rows69": 1100032,
+  "R1a_joint_plain_rows70": 1102272,
+  "R1a_joint_plain_rows71": 1104512,
+  "R1a_joint_plain_shared_siblings_rows69": 1019356,
+  "R1b_joint_J_tower_full": 547232,
+  "R1b_joint_J_tower_shared": 376141,
+  "R2_switched_separate_tower": 757104,
+  "R2s_switched_into_existing_tower_floor": 465794,
+  "R3_joint_and_switched_rows69": 598064,
+  "R3_joint_and_switched_rows71": 602544
+ },
+ "table": {
+  "R1a_joint_plain_rows69": {
+   "bytes": 1100032,
+   "vs_today_two_openings": -423424,
+   "join_with_J_full": 1711160,
+   "join_share_of_receipt": 0.00209,
+   "endpoint_share_of_join": 0.643
+  },
+  "R1a_joint_plain_rows70": {
+   "bytes": 1102272,
+   "vs_today_two_openings": -421184,
+   "join_with_J_full": 1713400,
+   "join_share_of_receipt": 0.00209,
+   "endpoint_share_of_join": 0.643
+  },
+  "R1a_joint_plain_rows71": {
+   "bytes": 1104512,
+   "vs_today_two_openings": -418944,
+   "join_with_J_full": 1715640,
+   "join_share_of_receipt": 0.0021,
+   "endpoint_share_of_join": 0.644
+  },
+  "R1a_joint_plain_shared_siblings_rows69": {
+   "bytes": 1019356,
+   "vs_today_two_openings": -504100,
+   "join_with_J_full": 1630484,
+   "join_share_of_receipt": 0.00199,
+   "endpoint_share_of_join": 0.625
+  },
+  "R1b_joint_J_tower_full": {
+   "bytes": 547232,
+   "vs_today_two_openings": -976224,
+   "join_with_J_full": 1158360,
+   "join_share_of_receipt": 0.00141,
+   "endpoint_share_of_join": 0.472
+  },
+  "R1b_joint_J_tower_shared": {
+   "bytes": 376141,
+   "vs_today_two_openings": -1147315,
+   "join_with_J_full": 987269,
+   "join_share_of_receipt": 0.00121,
+   "endpoint_share_of_join": 0.381
+  },
+  "R2_switched_separate_tower": {
+   "bytes": 757104,
+   "vs_today_two_openings": -766352,
+   "join_with_J_full": 1368232,
+   "join_share_of_receipt": 0.00167,
+   "endpoint_share_of_join": 0.553
+  },
+  "R2s_switched_into_existing_tower_floor": {
+   "bytes": 465794,
+   "vs_today_two_openings": -1057662,
+   "join_with_J_full": 1076922,
+   "join_share_of_receipt": 0.00132,
+   "endpoint_share_of_join": 0.433
+  },
+  "R3_joint_and_switched_rows69": {
+   "bytes": 598064,
+   "vs_today_two_openings": -925392,
+   "join_with_J_full": 1209192,
+   "join_share_of_receipt": 0.00148,
+   "endpoint_share_of_join": 0.495
+  },
+  "R3_joint_and_switched_rows71": {
+   "bytes": 602544,
+   "vs_today_two_openings": -920912,
+   "join_with_J_full": 1213672,
+   "join_share_of_receipt": 0.00148,
+   "endpoint_share_of_join": 0.496
+  }
+ },
+ "verifier_encodes": {
+  "today_two_endpoints": 8,
+  "joint_plain": 6,
+  "switched": 0,
+  "butterflies_per_encode": 360448,
+  "today_butterflies": 2883584,
+  "joint_plain_butterflies": 2162688
+ },
+ "owner_commit_ntt_points": {
+  "today_two_37_row": 2424832,
+  "joint_69_row": 2260992,
+  "joint_71_row": 2326528,
+  "J_tower_5_rows_2e20": 5242880
+ }
+}
