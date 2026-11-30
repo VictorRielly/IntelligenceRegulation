@@ -42,7 +42,9 @@ entry there, where its limits are stated.
   - An 8B shape with test weights (not a trained 8B model), as a stream: 37.2 proved tokens/s at the defaults,
     40.2 with two optional GPU switches turned on.
   - The governing measure is the overhead factor: raw inference throughput (no proving) over proof throughput on
-    the same machine. For regulating AI companies the target is 1×, 5× is a concern and 10× too slow (D86). The absolute headline is
+    the same machine. For regulating AI companies the target is 1×, 5× is a concern and 10× too slow (D86).
+    Measured 2026-11-30 for the 3B classifier on one M3 Ultra, steady state: about 71× (installed profile) and
+    about 412× (small receipt). The absolute headline is
     ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt verified
     (FlashProve's rate); ≥ 50 is the milestone on the way.
   - Of the classifier's proved positions, the author's own text is 9.9% and 5.8% on two public text workloads

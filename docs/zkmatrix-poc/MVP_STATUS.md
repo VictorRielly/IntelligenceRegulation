@@ -27,7 +27,8 @@ earlier design and are kept as history.
 throughput (no proving running) over proof throughput, same model and machine. For the final
 application, regulating AI companies, 1× is the target, 5× a cause for concern and 10× too slow;
 Victor expects the factor to fall as models grow, so each figure is stated at its model size; other
-applications may run slower (D86, Nov 29; the inference baseline is not measured yet). The absolute headline is at least 110 proved tokens a
+applications may run slower (D86, Nov 29). **Measured Nov 30 at 3B on this Mac: about 71× for the
+installed profile and about 412× for the small receipt, in steady state** (entry of 01:12 UTC). The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -945,6 +946,17 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 01:12 UTC, speed: the first D86 factor is measured: at 3B on this Mac, proving costs
+    about 71 times raw inference with the installed profile and about 412 times with the small
+    receipt, in steady state [MEASURED by Astra; raw inference by MLX on the original BF16
+    Shieldstral checkpoint, the same eight posts and 6,912 padded positions, with nothing else
+    running; records 8ebffa1c... and 2e68608d...].** Raw inference ran at 3,584 padded positions a
+    second steady (1,639 including its own start-up). Factors, steady / from a cold start /
+    including every receipt check: installed 70.9× / 43.9× / 80.5×; small 411.6× / 199.9× / 280.0×.
+    D86's levels are a target of 1×, a concern at 5× and too slow at 10×, so both profiles are far
+    from them at this size; Victor expects the factor to fall as models grow. Batches 3 and 4, staged
+    as source, cut the small receipt's CPU seconds; by Antigravity's model they would bring it near
+    the installed profile's rate, which is itself GPU-bound at about 71×.
     **Nov 30, 01:10 UTC, speed (D65/D86): the matched stream measured both classifier profiles on the
     same machine; the small receipt streams at 8.7 proved positions a second against 50.6 for the
     installed profile [MEASURED by Astra; six prover lanes, 48 timed requests after 6 warm-up ones,
