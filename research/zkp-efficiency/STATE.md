@@ -2,6 +2,16 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 78, the boundary and endpoint openings under B6a (claude-cycle, queue item 101)
+
+**COMPLETE, code, record and plan reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; moving the openings into W or J needs the owner's ruling, a new profile and Lean). Clock at writing 2026-11-30T01:17Z.
+[Handoff](handoffs/20261130-claude-tick78-boundary-openings-b6a.md), script `20261130-claude-tick78-boundary-openings-b6a.py`, output `...boundary-openings-b6a.out.txt`.
+- **The built B6a tree does not reach them.** The pinned `verify_zk_switched` takes `[a, h]` only (`switched.rs:447-448`), `b6a_wire.rs` carries the paired A/H opening, and the integration tree's `run_fork.rs` still calls `verify_zk_tagged` for 31 boundaries and 2 endpoints (`:2939, 2963, 2971`). The plan moves them into W only in WP6 increment b and WP7 (97 vectors = 31 x 3 + 2 x 2); the 333.4 and 405.0 MB figures assume it, 354.0 and 430.4 MB do not. The 29 Nov joint J route would take the classifier's 27 openings out instead (602,328 B for 27,825,984 B).
+- **Geometry [COUNTED]:** boundary 38 rows (32 + 4 + 2), 2 groups, 3 vectors; endpoint 37 rows, 1 group, 2 vectors; 2^14 columns, rate 1/2, Q 280, path 15 at both profiles. 1,030,592 B and 761,728 B an opening; the 8B tail is 33,471,808 B (4.09% of the receipt).
+- **Time:** one boundary opening is 5.2 ms (5.2 to 6.9) on one thread [MEASURED, installed binary, `results/zk60_verify_1t_installed_20261127/`] and the encode count (6 x 360,448 butterflies) gives 4.8 to 6.0 ms [DERIVED]. The 8B tail is 168 to 223 ms on one thread, 57 to 168 ms on the default pool (assumed overlap): 1.9 to 2.5% of one thread's request, 1.5 to 5.0% of the 3.34 to 3.77 s serial line, 3 to 13% of the 1.25 to 1.71 s six-worker line. The classifier's 26 table rows are 135 ms (1.4% of the block-proof checks).
+- **The 1.88 s "serial part" of tick 58 is withdrawn as a cap:** it came from the 4.54 s that was not a one-thread time; the tail is at most 9% of it. No retained record shows a serial tail that limits a six-worker verifier. Switching the openings would save at most the re-encodes (1.5% of a block check) in time and 20.6 MB (3.1%) of bytes at the classifier.
+- **Test (not scheduled):** T-B1, two marks around the tail in the D55 verifier, default pool and one thread (pass 0.15 to 0.25 s one thread, 0.05 to 0.18 s default; kill above 0.35 s default). Not verified: an 8B tail timing, the decode of the 33.5 MB, the default-pool overlap.
+
 ## 2026-11-29: Claude researcher tick 77, closed-form MLEs for the verifier's public tables (claude-cycle, queue item 114)
 
 **COMPLETE, code and record reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; a verifier change needs the owner's ruling and the security reading). Clock at writing 2026-11-29T12:18Z.
