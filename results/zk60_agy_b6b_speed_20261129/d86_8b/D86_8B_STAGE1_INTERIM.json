@@ -1,0 +1,858 @@
+{
+  "schema": "zk60-d86-8b-stage1-interim/1",
+  "scope": "Stage 1 interim 8B measurements requiring no new prover/verifier code: (a) isolated original Llama 3 8B BF16 raw arm on the frozen T128 workload, and (b) synthetic 8B shape stream on current HEAD (d40bfc758). All (a)/(b) ratios are explicitly 'shape factor, test weights, not the frozen test'.",
+  "head_commit": "9744205b800fa7e92bc8271d322942d44d082529",
+  "stage1a_raw_bf16": {
+    "model": "NousResearch/Meta-Llama-3-8B",
+    "checkpoint_revision": "315b20096dc791d381d514deb5f8bd9c8d6d3061",
+    "shard_sha256": {
+      "model-00001-of-00004.safetensors": "f2c144103072514542e327fa8080bd375cb300f2d453fba9ca3aea81d0d4cf33",
+      "model-00002-of-00004.safetensors": "d9eee5f23d94405d90b7e9ff88b9443fee42f8528a658f54214c2aba7530d80c",
+      "model-00003-of-00004.safetensors": "4b8fbc5e113f69768dd8de84661ea20af8a32b734a9976144b4236c447b40ccc",
+      "model-00004-of-00004.safetensors": "5dc34e6bdf2da9e35f0d93b5c333c870f3677dc43dc3a91ea3a8ad28a1fe1acb"
+    },
+    "sequence_sha256": "76ab6e457e5b43450619e54dbb1adbadf6f99ad90825fe8c1f44a8813668bfff",
+    "source_text_sha256": "475211637354ce4c14b9c3dacccbefbaba735fe1b0db97d6c4fd11cd1356819f",
+    "tokenizer_sha256": "e134af98b985517b4f068e3755ae90d4e9cd2d45d328325dc503f1c6b2d06cc7",
+    "engine": {
+      "mlx": "0.29.3",
+      "mlx_lm": "0.29.1",
+      "dtype": "bfloat16",
+      "batch_size": 6,
+      "warm_requests": 6,
+      "timed_requests": 48,
+      "positions_per_request": 128
+    },
+    "runner_script": "results/zk60_agy_b6b_speed_20261129/d86_8b/run_stage1_raw_bf16.py",
+    "runner_sha256": "33ee142fb87a0d352c122d2c7feffa285ce084080576a40ed342767ea0b3a2c7",
+    "recorded_adaptation": "Adapted from results/zk60_astra_20261026/app_small_receipt_20261129/d86_8b_matched.py (prepare, raw, raw_worker): omits pins_for(adapter.json) so Stage 1(a) runs before Stage 2 builds the benchmark-only native W16R2 8B adapter, and allows guard label agy-b6b-d86-8b-stage1-raw.",
+    "guard": {
+      "run_id": "8448b8252404",
+      "label": "agy-b6b-d86-8b-stage1-raw",
+      "class": "gpu",
+      "ts_end": "2026-11-30T18:26:56Z",
+      "exit": 0,
+      "child_wall_seconds": 16.18803906440735,
+      "peak_rss_gib": 15.08,
+      "peak_vram_mib": 16092,
+      "min_mem_available_gib": 196.29
+    },
+    "peak_mlx_mib": 15672.008056640625,
+    "model_load_seconds": 2.270251000067219,
+    "wave_seconds": [
+      0.5367380001116544,
+      0.47644999995827675,
+      0.4765919998753816,
+      0.4760090000927448,
+      0.4767650000285357,
+      0.47627500002272427,
+      0.4761590000707656,
+      0.47652800008654594,
+      0.4761469999793917
+    ],
+    "windows": {
+      "amortized": {
+        "seconds": 8.612007000017911,
+        "host_cpu_busy_fraction": 0.10800637050614494,
+        "device_gpu_busy_fraction": 0.4540145880195078,
+        "peak_sampled_gpu_mib": 16590.25,
+        "sample_intervals": 9,
+        "start": 1803066.819687,
+        "end": 1803075.431694,
+        "positions": 6912,
+        "positions_per_s": 802.6003694592473
+      },
+      "steady": {
+        "seconds": 3.810964999953285,
+        "host_cpu_busy_fraction": 0.05041758334447232,
+        "device_gpu_busy_fraction": 0.940225805039094,
+        "peak_sampled_gpu_mib": 16590.25,
+        "sample_intervals": 5,
+        "start": 1803071.620729,
+        "end": 1803075.431694,
+        "positions": 6144,
+        "positions_per_s": 1612.1900883569683
+      }
+    },
+    "unique_prompt_next_tokens_row127": [
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200
+    ],
+    "all_54_next_tokens_row127": [
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13,
+      279,
+      39200,
+      311,
+      300,
+      93791,
+      863,
+      445,
+      13
+    ],
+    "samples_sha256": "b4bf0a0a49eba665bbeafd633f495466458f46ec36e70de9a30e5cfa7e434e67",
+    "raw_output_sha256": "840f98490e5084bea56ebd8e0c05cab13e84ce93fa3049b6241ee438bd0b1659"
+  },
+  "stage1b_synthetic_8b_shape_stream": {
+    "note": "Synthetic diagonal test weights, repeated block, hidden-state endpoints (no token embedding or vocabulary head). Not trained weights and not the frozen test.",
+    "profile": "W16R2_8B_T128_H24",
+    "blocks": 32,
+    "fork_workers": 6,
+    "witness_budget_gib": 32,
+    "test": "private_block::run::fork::tests::a22::a22_stream_ab",
+    "runner_script": "results/zk60_agy_b6b_speed_20261129/d86_8b/run_stage1_shape_8b.py",
+    "runner_sha256": "711899af57b236763e65df414377c78f317c96bb382ae39e7488e1bf2dd27822",
+    "recorded_adaptation": "Adapted from results/zk60_composed_8b_20261123/run_8b.py and summary_8b.py: builds fresh head lib test binary outside the repo, runs the 2-lane decision pair serve8+lanes2,serve8+lanes2+frs1+sf1 (6 interleaved passes, reversed in odd passes), and wraps execution in Activity(clock=shared_clock) for per-pass/per-arm GPU busy and disk floor (> 45 GiB) tracking.",
+    "build_guard": {
+      "run_id": "701fb002df99",
+      "label": "agy-b6b-d86-8b-stage1-shape-build",
+      "class": "build",
+      "ts_end": "2026-11-30T18:33:21Z",
+      "exit": 0,
+      "child_wall_seconds": 215.5393750667572,
+      "peak_rss_gib": 5.0,
+      "binary_sha256": "fb0fad09c1c80f58c45d3c8378d2abf107f98bec30af79323a012eaf24acbc82"
+    },
+    "gpu_guard": {
+      "run_id": "3626b296a302",
+      "label": "agy-b6b-d86-8b-stage1-set1",
+      "class": "gpu",
+      "ts_end": "2026-11-30T18:41:50Z",
+      "exit": 0,
+      "child_wall_seconds": 403.5339798927307,
+      "peak_rss_gib": 33.99,
+      "peak_vram_mib": 23416,
+      "min_mem_available_gib": 163.91
+    },
+    "min_free_disk_gib": 88.28026962280273,
+    "whole_run_activity": {
+      "seconds": 403.09410399990156,
+      "host_cpu_busy_fraction": 0.5561574718743527,
+      "device_gpu_busy_fraction": 0.7858329331890177,
+      "peak_sampled_gpu_mib": 23575.234375,
+      "sample_intervals": 388
+    },
+    "verified_pass0_receipt_bytes": 818728672,
+    "arms": {
+      "serve8+lanes2": {
+        "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+        "gap_seconds_by_pass": [
+          3.5480000000000005,
+          3.53,
+          3.586,
+          3.572,
+          3.5759999999999996,
+          3.5340000000000003
+        ],
+        "median_gap_seconds": 3.5600000000000005,
+        "median_gap_positions_per_s": 35.955056179775276,
+        "test_summary": {
+          "passes": 6,
+          "steady_mean_positions_per_s": 36.41,
+          "steady_best_positions_per_s": 36.65,
+          "amortized_mean_positions_per_s": 33.29,
+          "amortized_best_positions_per_s": 33.65,
+          "mean_latency_s": 14.898,
+          "first_request_mean_latency_s": 6.15,
+          "first_request_best_latency_s": 5.807,
+          "peak_footprint_gib": 47.2
+        },
+        "full_pass_gpu_busy_fraction": 0.8793763127876524,
+        "full_pass_cpu_busy_fraction": 0.563167794568446,
+        "steady_window_gpu_busy_fraction": 0.9349562742903753,
+        "steady_window_cpu_busy_fraction": 0.5988748508942414,
+        "peak_sampled_gpu_mib": 22982.078125,
+        "passes": [
+          {
+            "pass_index": 0,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 30.652,
+            "gap_seconds": 3.5480000000000005,
+            "gap_rate_positions_per_s": 36.076662908680944,
+            "stream_steady_positions_per_s": 36.65,
+            "stream_amortized_positions_per_s": 33.41,
+            "completions_s": [
+              6.21,
+              9.74,
+              13.3,
+              16.79,
+              20.38,
+              24.03,
+              27.48,
+              30.65
+            ],
+            "latency_from_arrival_s": [
+              6.21,
+              9.74,
+              13.3,
+              16.79,
+              20.38,
+              17.82,
+              17.74,
+              17.35
+            ],
+            "footprint_peak_gib": 45.0,
+            "full_pass_activity": {
+              "seconds": 30.652000000001863,
+              "host_cpu_busy_fraction": 0.5740209688127562,
+              "device_gpu_busy_fraction": 0.8761854056844945,
+              "peak_sampled_gpu_mib": 22669.90625,
+              "sample_intervals": 30
+            },
+            "steady_window_activity": {
+              "seconds": 17.739999999990687,
+              "host_cpu_busy_fraction": 0.6109717646505601,
+              "device_gpu_busy_fraction": 0.9448136996895309,
+              "peak_sampled_gpu_mib": 22669.90625,
+              "sample_intervals": 18
+            }
+          },
+          {
+            "pass_index": 1,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 30.433,
+            "gap_seconds": 3.53,
+            "gap_rate_positions_per_s": 36.26062322946176,
+            "stream_steady_positions_per_s": 36.44,
+            "stream_amortized_positions_per_s": 33.65,
+            "completions_s": [
+              5.84,
+              9.44,
+              13.02,
+              16.74,
+              20.08,
+              23.47,
+              27.09,
+              30.43
+            ],
+            "latency_from_arrival_s": [
+              5.84,
+              9.44,
+              13.02,
+              16.74,
+              20.08,
+              17.63,
+              17.65,
+              17.42
+            ],
+            "footprint_peak_gib": 47.2,
+            "full_pass_activity": {
+              "seconds": 30.432999999960884,
+              "host_cpu_busy_fraction": 0.5637496055700801,
+              "device_gpu_busy_fraction": 0.8876154026007743,
+              "peak_sampled_gpu_mib": 22797.984375,
+              "sample_intervals": 31
+            },
+            "steady_window_activity": {
+              "seconds": 17.6500000001397,
+              "host_cpu_busy_fraction": 0.6029284559466079,
+              "device_gpu_busy_fraction": 0.9401529134546788,
+              "peak_sampled_gpu_mib": 22685.65625,
+              "sample_intervals": 18
+            }
+          },
+          {
+            "pass_index": 2,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 31.066,
+            "gap_seconds": 3.586,
+            "gap_rate_positions_per_s": 35.69436698271054,
+            "stream_steady_positions_per_s": 36.42,
+            "stream_amortized_positions_per_s": 32.96,
+            "completions_s": [
+              6.46,
+              9.91,
+              13.39,
+              16.85,
+              20.54,
+              24.27,
+              27.84,
+              31.07
+            ],
+            "latency_from_arrival_s": [
+              6.46,
+              9.91,
+              13.39,
+              16.85,
+              20.54,
+              17.81,
+              17.93,
+              17.68
+            ],
+            "footprint_peak_gib": 46.5,
+            "full_pass_activity": {
+              "seconds": 31.066000000108033,
+              "host_cpu_busy_fraction": 0.5551059815727374,
+              "device_gpu_busy_fraction": 0.8718208713722231,
+              "peak_sampled_gpu_mib": 22982.078125,
+              "sample_intervals": 30
+            },
+            "steady_window_activity": {
+              "seconds": 17.930000000167638,
+              "host_cpu_busy_fraction": 0.5999915749600162,
+              "device_gpu_busy_fraction": 0.9492147809535035,
+              "peak_sampled_gpu_mib": 22982.078125,
+              "sample_intervals": 18
+            }
+          },
+          {
+            "pass_index": 3,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 31.275,
+            "gap_seconds": 3.572,
+            "gap_rate_positions_per_s": 35.83426651735722,
+            "stream_steady_positions_per_s": 36.4,
+            "stream_amortized_positions_per_s": 32.74,
+            "completions_s": [
+              6.66,
+              10.02,
+              13.51,
+              17.01,
+              20.66,
+              24.29,
+              27.88,
+              31.28
+            ],
+            "latency_from_arrival_s": [
+              6.66,
+              10.02,
+              13.51,
+              17.01,
+              20.66,
+              17.63,
+              17.86,
+              17.77
+            ],
+            "footprint_peak_gib": 46.0,
+            "full_pass_activity": {
+              "seconds": 31.274999999906868,
+              "host_cpu_busy_fraction": 0.5659860319488582,
+              "device_gpu_busy_fraction": 0.8611485539584849,
+              "peak_sampled_gpu_mib": 22453.515625,
+              "sample_intervals": 31
+            },
+            "steady_window_activity": {
+              "seconds": 17.859999999869615,
+              "host_cpu_busy_fraction": 0.6003646803784235,
+              "device_gpu_busy_fraction": 0.926077865062366,
+              "peak_sampled_gpu_mib": 22403.234375,
+              "sample_intervals": 18
+            }
+          },
+          {
+            "pass_index": 4,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 30.626,
+            "gap_seconds": 3.5759999999999996,
+            "gap_rate_positions_per_s": 35.79418344519016,
+            "stream_steady_positions_per_s": 36.27,
+            "stream_amortized_positions_per_s": 33.44,
+            "completions_s": [
+              5.92,
+              9.36,
+              13.11,
+              16.62,
+              20.17,
+              23.76,
+              27.24,
+              30.63
+            ],
+            "latency_from_arrival_s": [
+              5.92,
+              9.36,
+              13.11,
+              16.62,
+              20.17,
+              17.84,
+              17.88,
+              17.51
+            ],
+            "footprint_peak_gib": 47.1,
+            "full_pass_activity": {
+              "seconds": 30.625999999931082,
+              "host_cpu_busy_fraction": 0.5776451475488382,
+              "device_gpu_busy_fraction": 0.8765658122193007,
+              "peak_sampled_gpu_mib": 22805.453125,
+              "sample_intervals": 31
+            },
+            "steady_window_activity": {
+              "seconds": 17.87999999988824,
+              "host_cpu_busy_fraction": 0.6024234654391848,
+              "device_gpu_busy_fraction": 0.9040233471785022,
+              "peak_sampled_gpu_mib": 22805.453125,
+              "sample_intervals": 18
+            }
+          },
+          {
+            "pass_index": 5,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs false, sparse fold false, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 30.517,
+            "gap_seconds": 3.5340000000000003,
+            "gap_rate_positions_per_s": 36.21958121109225,
+            "stream_steady_positions_per_s": 36.26,
+            "stream_amortized_positions_per_s": 33.55,
+            "completions_s": [
+              5.81,
+              9.36,
+              12.92,
+              16.61,
+              20.12,
+              23.59,
+              27.03,
+              30.52
+            ],
+            "latency_from_arrival_s": [
+              5.81,
+              9.36,
+              12.92,
+              16.61,
+              20.12,
+              17.78,
+              17.68,
+              17.6
+            ],
+            "footprint_peak_gib": 47.1,
+            "full_pass_activity": {
+              "seconds": 30.51699999999255,
+              "host_cpu_busy_fraction": 0.5424759423197794,
+              "device_gpu_busy_fraction": 0.9035573382830472,
+              "peak_sampled_gpu_mib": 22714.921875,
+              "sample_intervals": 31
+            },
+            "steady_window_activity": {
+              "seconds": 17.669999999925494,
+              "host_cpu_busy_fraction": 0.5764512049200757,
+              "device_gpu_busy_fraction": 0.9456751590252271,
+              "peak_sampled_gpu_mib": 22714.921875,
+              "sample_intervals": 18
+            }
+          }
+        ]
+      },
+      "serve8+lanes2+frs1+sf1": {
+        "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+        "gap_seconds_by_pass": [
+          3.3019999999999996,
+          3.282,
+          3.2679999999999993,
+          3.272,
+          3.2960000000000003,
+          3.31
+        ],
+        "median_gap_seconds": 3.289,
+        "median_gap_positions_per_s": 38.917604134995436,
+        "test_summary": {
+          "passes": 6,
+          "steady_mean_positions_per_s": 39.32,
+          "steady_best_positions_per_s": 39.77,
+          "amortized_mean_positions_per_s": 35.82,
+          "amortized_best_positions_per_s": 36.51,
+          "mean_latency_s": 13.835,
+          "first_request_mean_latency_s": 5.804,
+          "first_request_best_latency_s": 5.518,
+          "peak_footprint_gib": 47.2
+        },
+        "full_pass_gpu_busy_fraction": 0.8630671195714565,
+        "full_pass_cpu_busy_fraction": 0.5447108132686006,
+        "steady_window_gpu_busy_fraction": 0.9203805679914636,
+        "steady_window_cpu_busy_fraction": 0.5815958934390684,
+        "peak_sampled_gpu_mib": 23575.234375,
+        "passes": [
+          {
+            "pass_index": 0,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 28.411,
+            "gap_seconds": 3.3019999999999996,
+            "gap_rate_positions_per_s": 38.764385221078136,
+            "stream_steady_positions_per_s": 39.4,
+            "stream_amortized_positions_per_s": 36.04,
+            "completions_s": [
+              5.67,
+              8.67,
+              12.3,
+              15.64,
+              18.83,
+              22.01,
+              25.18,
+              28.41
+            ],
+            "latency_from_arrival_s": [
+              5.67,
+              8.67,
+              12.3,
+              15.64,
+              18.83,
+              16.33,
+              16.5,
+              16.11
+            ],
+            "footprint_peak_gib": 46.8,
+            "full_pass_activity": {
+              "seconds": 28.411000000080094,
+              "host_cpu_busy_fraction": 0.5454778010669236,
+              "device_gpu_busy_fraction": 0.8695415468475141,
+              "peak_sampled_gpu_mib": 23041.125,
+              "sample_intervals": 28
+            },
+            "steady_window_activity": {
+              "seconds": 16.510000000009313,
+              "host_cpu_busy_fraction": 0.5788909376004505,
+              "device_gpu_busy_fraction": 0.9343066240150992,
+              "peak_sampled_gpu_mib": 22977.078125,
+              "sample_intervals": 17
+            }
+          },
+          {
+            "pass_index": 1,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 28.855,
+            "gap_seconds": 3.282,
+            "gap_rate_positions_per_s": 39.00060938452163,
+            "stream_steady_positions_per_s": 39.28,
+            "stream_amortized_positions_per_s": 35.49,
+            "completions_s": [
+              6.04,
+              9.23,
+              12.62,
+              15.81,
+              18.94,
+              22.15,
+              25.64,
+              28.86
+            ],
+            "latency_from_arrival_s": [
+              6.04,
+              9.23,
+              12.62,
+              15.81,
+              18.94,
+              16.11,
+              16.41,
+              16.24
+            ],
+            "footprint_peak_gib": 45.9,
+            "full_pass_activity": {
+              "seconds": 28.854999999981374,
+              "host_cpu_busy_fraction": 0.5631102153830913,
+              "device_gpu_busy_fraction": 0.8355309512223705,
+              "peak_sampled_gpu_mib": 23231.828125,
+              "sample_intervals": 28
+            },
+            "steady_window_activity": {
+              "seconds": 16.40999999991618,
+              "host_cpu_busy_fraction": 0.5924945474569046,
+              "device_gpu_busy_fraction": 0.8925778145945605,
+              "peak_sampled_gpu_mib": 23231.828125,
+              "sample_intervals": 17
+            }
+          },
+          {
+            "pass_index": 2,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 28.619,
+            "gap_seconds": 3.2679999999999993,
+            "gap_rate_positions_per_s": 39.16768665850674,
+            "stream_steady_positions_per_s": 39.16,
+            "stream_amortized_positions_per_s": 35.78,
+            "completions_s": [
+              5.74,
+              8.99,
+              12.41,
+              15.61,
+              18.78,
+              22.01,
+              25.33,
+              28.62
+            ],
+            "latency_from_arrival_s": [
+              5.74,
+              8.98,
+              12.41,
+              15.61,
+              18.78,
+              16.27,
+              16.35,
+              16.21
+            ],
+            "footprint_peak_gib": 46.1,
+            "full_pass_activity": {
+              "seconds": 28.618999999947846,
+              "host_cpu_busy_fraction": 0.55783302709546,
+              "device_gpu_busy_fraction": 0.8779683690035596,
+              "peak_sampled_gpu_mib": 23161.71875,
+              "sample_intervals": 28
+            },
+            "steady_window_activity": {
+              "seconds": 16.34000000008382,
+              "host_cpu_busy_fraction": 0.5705129207246634,
+              "device_gpu_busy_fraction": 0.944526255354621,
+              "peak_sampled_gpu_mib": 22804.953125,
+              "sample_intervals": 17
+            }
+          },
+          {
+            "pass_index": 3,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 28.046,
+            "gap_seconds": 3.272,
+            "gap_rate_positions_per_s": 39.119804400978,
+            "stream_steady_positions_per_s": 39.77,
+            "stream_amortized_positions_per_s": 36.51,
+            "completions_s": [
+              5.52,
+              8.66,
+              11.88,
+              15.31,
+              18.68,
+              21.84,
+              25.02,
+              28.05
+            ],
+            "latency_from_arrival_s": [
+              5.52,
+              8.66,
+              11.88,
+              15.31,
+              18.68,
+              16.33,
+              16.36,
+              16.17
+            ],
+            "footprint_peak_gib": 47.2,
+            "full_pass_activity": {
+              "seconds": 28.046000000089407,
+              "host_cpu_busy_fraction": 0.5282155519102707,
+              "device_gpu_busy_fraction": 0.8863524688011805,
+              "peak_sampled_gpu_mib": 23575.234375,
+              "sample_intervals": 28
+            },
+            "steady_window_activity": {
+              "seconds": 16.360000000102445,
+              "host_cpu_busy_fraction": 0.5835572778807528,
+              "device_gpu_busy_fraction": 0.9395389983188509,
+              "peak_sampled_gpu_mib": 23575.234375,
+              "sample_intervals": 17
+            }
+          },
+          {
+            "pass_index": 4,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 28.349,
+            "gap_seconds": 3.2960000000000003,
+            "gap_rate_positions_per_s": 38.83495145631068,
+            "stream_steady_positions_per_s": 39.26,
+            "stream_amortized_positions_per_s": 36.12,
+            "completions_s": [
+              5.53,
+              8.79,
+              12.02,
+              15.52,
+              18.83,
+              22.03,
+              25.27,
+              28.35
+            ],
+            "latency_from_arrival_s": [
+              5.53,
+              8.79,
+              12.02,
+              15.52,
+              18.83,
+              16.5,
+              16.48,
+              16.33
+            ],
+            "footprint_peak_gib": 47.1,
+            "full_pass_activity": {
+              "seconds": 28.34899999992922,
+              "host_cpu_busy_fraction": 0.521491016272621,
+              "device_gpu_busy_fraction": 0.8441963945739474,
+              "peak_sampled_gpu_mib": 23167.765625,
+              "sample_intervals": 28
+            },
+            "steady_window_activity": {
+              "seconds": 16.479999999981374,
+              "host_cpu_busy_fraction": 0.5826328365960345,
+              "device_gpu_busy_fraction": 0.8718196412241668,
+              "peak_sampled_gpu_mib": 23167.765625,
+              "sample_intervals": 17
+            }
+          },
+          {
+            "pass_index": 5,
+            "requests": 8,
+            "flags": "window 0, digests ahead false, lanes 2, shared blocks true, startup checks true, seal pool 8, bounds ahead true, fused rs true, sparse fold true, sc chain fast false, host fast false, host fast w2 false, async drop false, queues shared",
+            "pass_seconds": 29.277,
+            "gap_seconds": 3.31,
+            "gap_rate_positions_per_s": 38.670694864048336,
+            "stream_steady_positions_per_s": 39.05,
+            "stream_amortized_positions_per_s": 34.98,
+            "completions_s": [
+              6.33,
+              9.54,
+              12.87,
+              16.07,
+              19.28,
+              22.66,
+              26.09,
+              29.28
+            ],
+            "latency_from_arrival_s": [
+              6.33,
+              9.54,
+              12.87,
+              16.07,
+              19.28,
+              16.33,
+              16.54,
+              16.4
+            ],
+            "footprint_peak_gib": 46.3,
+            "full_pass_activity": {
+              "seconds": 29.277000000001863,
+              "host_cpu_busy_fraction": 0.5512905123235876,
+              "device_gpu_busy_fraction": 0.8653234165052044,
+              "peak_sampled_gpu_mib": 22841.9375,
+              "sample_intervals": 29
+            },
+            "steady_window_activity": {
+              "seconds": 16.550000000046566,
+              "host_cpu_busy_fraction": 0.5814587701717083,
+              "device_gpu_busy_fraction": 0.9396334755286061,
+              "peak_sampled_gpu_mib": 22841.9375,
+              "sample_intervals": 17
+            }
+          }
+        ]
+      }
+    },
+    "pair_switches_on_minus_defaults": {
+      "per_pass_gap_delta_s": [
+        -0.24600000000000088,
+        -0.24799999999999978,
+        -0.3180000000000005,
+        -0.30000000000000027,
+        -0.27999999999999936,
+        -0.2240000000000002
+      ],
+      "per_pass_gap_delta_pct": [
+        -6.93348365276214,
+        -7.0254957507082105,
+        -8.867819297267165,
+        -8.398656215005607,
+        -7.829977628635332,
+        -6.338426711941148
+      ],
+      "median_gap_delta_s": -0.26399999999999957,
+      "median_gap_delta_pct_of_off_median": -7.415730337078639,
+      "lower_in_passes": 6,
+      "total_passes": 6
+    },
+    "samples_sha256": "5c8b0a5bb868a38c20dc4b516879205fc4464f06d4be1aef2f54f5852d699c06",
+    "log_sha256": "cad2d200de86bf9a6e5c124ccc3a43e795cfff50f19b9305eb03135e9286e208"
+  },
+  "shape_factors_not_the_frozen_test": {
+    "label": "shape factor, test weights, not the frozen test",
+    "switches_on_serve8_lanes2_frs1_sf1": {
+      "by_summary_8b_median_gap_rate": {
+        "raw_steady_positions_per_s": 1612.1900883569683,
+        "shape_steady_positions_per_s": 38.917604134995436,
+        "ratio_a_over_b": 41.425728129734914,
+        "label": "shape factor, test weights, not the frozen test"
+      },
+      "by_test_summary_steady_mean": {
+        "raw_steady_positions_per_s": 1612.1900883569683,
+        "shape_steady_positions_per_s": 39.32,
+        "ratio_a_over_b": 41.00178251162178,
+        "label": "shape factor, test weights, not the frozen test"
+      },
+      "cold_raw_over_amortized_mean": {
+        "raw_amortized_positions_per_s": 802.6003694592473,
+        "shape_amortized_mean_positions_per_s": 35.82,
+        "ratio_a_over_b": 22.406487142915893,
+        "label": "shape factor, test weights, not the frozen test"
+      }
+    },
+    "defaults_serve8_lanes2": {
+      "by_summary_8b_median_gap_rate": {
+        "raw_steady_positions_per_s": 1612.1900883569683,
+        "shape_steady_positions_per_s": 35.955056179775276,
+        "ratio_a_over_b": 44.839036832428185,
+        "label": "shape factor, test weights, not the frozen test"
+      },
+      "by_test_summary_steady_mean": {
+        "raw_steady_positions_per_s": 1612.1900883569683,
+        "shape_steady_positions_per_s": 36.41,
+        "ratio_a_over_b": 44.27877199552234,
+        "label": "shape factor, test weights, not the frozen test"
+      },
+      "cold_raw_over_amortized_mean": {
+        "raw_amortized_positions_per_s": 802.6003694592473,
+        "shape_amortized_mean_positions_per_s": 33.29,
+        "ratio_a_over_b": 24.10935324299331,
+        "label": "shape factor, test weights, not the frozen test"
+      }
+    }
+  }
+}
