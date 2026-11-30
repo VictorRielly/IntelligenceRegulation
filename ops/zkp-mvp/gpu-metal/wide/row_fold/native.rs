@@ -4,7 +4,8 @@
 //! still require a masked PCS proof against the new commitment.
 
 use super::{
-    prove, replay, switch, Batch, Channel, FoldError, FoldProof, PadPolicy, Pending, Roots, Source,
+    prove_checked_with, replay, switch, Batch, Channel, CpuRowFoldBackend, FoldError, FoldProof,
+    PadPolicy, Pending, Roots, RowFoldBackend, Source,
 };
 use crate::field::{Fp, Fp2, GENERATOR, P};
 use std::borrow::Cow;
@@ -65,11 +66,12 @@ impl WideRowEncoder for CpuWideRowEncoder {
     }
 }
 
-/// W3's CPU schedule. The data, salts, tree ordering and backend policy for
-/// A/H/W2 stay unchanged. Both schedules use the same forward NTT body.
-struct CpuW3RowEncoder;
+/// One-row-per-tile CPU schedule (used by W3 and CPU `batch_next`). The data,
+/// salts, tree ordering and backend policy for A/H/W2 stay unchanged. Both
+/// schedules use the same forward NTT body through the shared D84 launcher.
+struct CpuTiledRowEncoder;
 
-impl WideRowEncoder for CpuW3RowEncoder {
+impl WideRowEncoder for CpuTiledRowEncoder {
     fn forward_rows(
         &self,
         coeff_rows: &mut [Fp],
@@ -86,6 +88,9 @@ fn forward_cpu_tiles(
     ntt: &NttTables,
     one_row_per_tile: bool,
 ) -> Result<(), WideEncodeError> {
+    if row_log > ntt.max_log {
+        return Err(WideEncodeError("row_log exceeds NttTables::max_log".into()));
+    }
     let row_len = 1usize
         .checked_shl(row_log)
         .ok_or_else(|| WideEncodeError("row_log overflow".into()))?;
@@ -116,7 +121,10 @@ pub enum Error {
 
 impl From<FoldError> for Error {
     fn from(value: FoldError) -> Self {
-        Self::Fold(value)
+        match value {
+            FoldError::Backend => Self::Backend,
+            other => Self::Fold(other),
+        }
     }
 }
 
@@ -559,6 +567,29 @@ pub struct CommittedSource<'a> {
     mask: Vec<Fp2>,
 }
 
+/// A borrow of the exact message and pad words checked by the A/H commits.
+/// The tuple field and constructor are private to this module. Outside it, a
+/// raw `Source` cannot be used as this capability.
+pub(super) struct CheckedFoldSource<'s>(Source<'s>);
+
+impl<'s> CheckedFoldSource<'s> {
+    fn from_committed(a: &'s CommittedSource<'_>, h: &'s CommittedSource<'_>) -> Self {
+        // `source` constructs these immutable words only after `commit_with`.
+        // Its `prepare_coeffs` admits every message and pad before calling any
+        // CPU or device encoder. The encoder can only mutate a separate image.
+        Self(Source {
+            a_message: &a.message,
+            h_message: &h.message,
+            a_pads: &a.pads,
+            h_pads: &h.pads,
+        })
+    }
+
+    pub(super) fn view(&self) -> Source<'s> {
+        self.0
+    }
+}
+
 impl CommittedSource<'_> {
     pub fn root(&self) -> Digest {
         self.oracle.root()
@@ -827,6 +858,30 @@ impl Geometry {
         coins: &mut Coins,
         encoder: &dyn WideRowEncoder,
     ) -> Result<(Rung, ProverSwitch), Error> {
+        self.prove_first_with_fold(
+            batch,
+            parent,
+            a,
+            h,
+            ntt,
+            coins,
+            encoder,
+            &CpuRowFoldBackend,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_first_with_fold(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        encoder: &dyn WideRowEncoder,
+        first_fold: &dyn RowFoldBackend,
+    ) -> Result<(Rung, ProverSwitch), Error> {
         self.check_batch(batch)?;
         if a.oracle.shape != self.a
             || h.oracle.shape != self.h
@@ -842,19 +897,15 @@ impl Geometry {
             h: h.root(),
             mask: h.root(),
         };
-        let start = Source {
-            a_message: &a.message,
-            h_message: &h.message,
-            a_pads: &a.pads,
-            h_pads: &h.pads,
-        };
-        let (fold, _, folded_source) = prove(
+        let start = CheckedFoldSource::from_committed(a, h);
+        let (fold, _, folded_source) = prove_checked_with(
             batch,
             self.source,
             start,
             roots,
             &h.mask[..self.mask_words],
             &mut tr,
+            first_fold,
         )?;
         let witness = self
             .switch

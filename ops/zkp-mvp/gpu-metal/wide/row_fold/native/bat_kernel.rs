@@ -1,18 +1,52 @@
 //! D84 W2 batching kernels shared by prover and CPU verifier.
 
-use super::{Fp, Fp2, NttTables};
+#[cfg(test)]
+use super::CpuTiledRowEncoder;
+use super::{Error, Fp, Fp2, NttTables, WideRowEncoder};
 use zkp_core::kernel::launch_tiles;
 
 const TILE_WORDS: usize = 1 << 12;
 
-pub(super) fn generator_message(
+#[cfg(test)]
+fn generator_message(
     message: &mut [Fp2],
     scratch: &mut [Fp],
     pairs: &[(usize, Fp2, Fp2)],
     ntt: &NttTables,
     coset: Fp,
-) {
+) -> Result<(), Error> {
     let domain = scratch.len() / 2;
+    if scratch.len() != 2 * domain || !domain.is_power_of_two() {
+        return Err(Error::Geometry);
+    }
+    generator_message_with(
+        message,
+        scratch,
+        domain.trailing_zeros(),
+        pairs,
+        ntt,
+        coset,
+        &CpuTiledRowEncoder,
+    )
+}
+
+pub(super) fn generator_message_with(
+    message: &mut [Fp2],
+    scratch: &mut [Fp],
+    row_log: u32,
+    pairs: &[(usize, Fp2, Fp2)],
+    ntt: &NttTables,
+    coset: Fp,
+    encoder: &dyn WideRowEncoder,
+) -> Result<(), Error> {
+    let domain = 1usize.checked_shl(row_log).ok_or(Error::Geometry)?;
+    if row_log > ntt.max_log
+        || scratch.len() != 2 * domain
+        || message.len() > domain
+        || pairs.iter().any(|&(at, _, _)| at >= domain)
+    {
+        return Err(Error::Geometry);
+    }
     // Each lane accumulates the same ordered duplicate positions as before.
     // The caller gives a fresh zeroed two-lane scratch buffer.
     launch_tiles(scratch, domain, |lane, tile| {
@@ -20,8 +54,10 @@ pub(super) fn generator_message(
             let v = if lane == 0 { a.c0 } else { a.c1 };
             tile[at] = tile[at].add(v);
         }
-        ntt.forward(tile);
     });
+    encoder
+        .forward_rows(scratch, row_log, ntt)
+        .map_err(|_| Error::Backend)?;
     let (re, im) = scratch.split_at(domain);
     launch_tiles(message, TILE_WORDS, |tile, dst| {
         let start = tile * TILE_WORDS;
@@ -31,6 +67,7 @@ pub(super) fn generator_message(
             h = h.mul(coset);
         }
     });
+    Ok(())
 }
 
 pub(super) struct Term<'a> {
@@ -111,8 +148,111 @@ mod tests {
                 h = h.mul(coset);
             }
         }
-        generator_message(&mut tiled, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset);
+        generator_message(&mut tiled, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset).unwrap();
         assert_eq!(tiled, expected);
+    }
+
+    #[test]
+    fn generator_message_with_propagates_backend_error_and_validates_geometry() {
+        use crate::row_fold::native::WideEncodeError;
+        struct FailingEncoder;
+        impl WideRowEncoder for FailingEncoder {
+            fn forward_rows(
+                &self,
+                _coeff_rows: &mut [Fp],
+                _row_log: u32,
+                _ntt: &NttTables,
+            ) -> Result<(), WideEncodeError> {
+                Err(WideEncodeError("injected failure".into()))
+            }
+        }
+        let row_log = 6u32;
+        let domain = 1usize << row_log;
+        let ntt = NttTables::new(row_log);
+        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
+        let pairs = [(3, f(5, 7), Fp2::ONE), (domain - 1, f(11, 13), Fp2::ZERO)];
+        let mut out = vec![Fp2::ZERO; 32];
+        let mut scratch = vec![Fp::ZERO; 2 * domain];
+        assert_eq!(
+            generator_message_with(&mut out, &mut scratch, row_log, &pairs, &ntt, Fp::new(7), &FailingEncoder),
+            Err(Error::Backend)
+        );
+        assert_eq!(
+            generator_message_with(
+                &mut out,
+                &mut vec![Fp::ZERO; 2 * domain - 1],
+                row_log,
+                &pairs,
+                &ntt,
+                Fp::new(7),
+                &CpuTiledRowEncoder,
+            ),
+            Err(Error::Geometry)
+        );
+        assert_eq!(
+            generator_message_with(
+                &mut out,
+                &mut vec![Fp::ZERO; 2 * domain],
+                row_log + 1,
+                &pairs,
+                &ntt,
+                Fp::new(7),
+                &CpuTiledRowEncoder,
+            ),
+            Err(Error::Geometry)
+        );
+        assert_eq!(
+            generator_message_with(
+                &mut out,
+                &mut vec![Fp::ZERO; 2 * domain],
+                row_log,
+                &[(domain, f(1, 2), Fp2::ONE)],
+                &ntt,
+                Fp::new(7),
+                &CpuTiledRowEncoder,
+            ),
+            Err(Error::Geometry)
+        );
+    }
+
+    #[test]
+    fn generator_message_with_custom_encoder_matches_tiled_cpu() {
+        use crate::row_fold::native::{CpuWideRowEncoder, WideEncodeError};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        struct CountingEncoder(AtomicUsize);
+        impl WideRowEncoder for CountingEncoder {
+            fn forward_rows(
+                &self,
+                coeff_rows: &mut [Fp],
+                row_log: u32,
+                ntt: &NttTables,
+            ) -> Result<(), WideEncodeError> {
+                self.0.fetch_add(1, Ordering::Relaxed);
+                CpuWideRowEncoder.forward_rows(coeff_rows, row_log, ntt)
+            }
+        }
+        let row_log = 13u32;
+        let domain = 1usize << row_log;
+        let ntt = NttTables::new(row_log);
+        let coset = Fp::new(7);
+        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
+        let pairs = [(0, f(5, 7), Fp2::ONE), (71, f(13, 19), Fp2::ZERO), (71, f(23, 29), f(31, 37))];
+        let mut expected = vec![Fp2::ZERO; TILE_WORDS + 23];
+        let mut got = expected.clone();
+        generator_message(&mut expected, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset).unwrap();
+        let enc = CountingEncoder(AtomicUsize::new(0));
+        generator_message_with(
+            &mut got,
+            &mut vec![Fp::ZERO; 2 * domain],
+            row_log,
+            &pairs,
+            &ntt,
+            coset,
+            &enc,
+        )
+        .unwrap();
+        assert_eq!(enc.0.load(Ordering::Relaxed), 1);
+        assert_eq!(got, expected);
     }
 
     #[test]
