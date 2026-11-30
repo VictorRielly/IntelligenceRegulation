@@ -3610,7 +3610,7 @@ validity `hweights`, `hinPub`, `houtPub`.
 
 R13 model limits (vs the Rust verifier):
 * (b) `tierOk`, `nttOk`, and `wholeRunBits` are modelled as header fields checked by `shdPreA`
-  rather than recomputed from the statement as in `classify_run.rs:880-887`;
+  rather than recomputed from the statement as in `classify_run.rs:901-908`;
 * (c) the boundary check at `B_0..25` uses `shdP_bndCheckPure` (soundness and binding carry over
   to the stricter Rust boundary verifier by monotonicity, and the honest prover `shdP_honestRunP_zk`
   performs the prover-side check, while completeness against that stricter verifier is not stated
