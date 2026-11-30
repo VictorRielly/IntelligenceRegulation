@@ -975,6 +975,14 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 18:02 UTC, speed, 8B: the console approved the matched 8B factor run; Antigravity
+    carries it.** Three stages. (1) Now, with no new code: raw Llama 3 8B BF16 alone on the frozen
+    workload, and the 8B shape stream with test weights on the current code, giving an interim
+    factor labelled as such. (2) A benchmark-only native adapter for the trained 8B on the
+    installed-equivalent W16R2 path, which Astra found missing; it is never merged. (3) The frozen run
+    against Sol's prediction (pass: raw 1,246 to 1,870 positions/s, proof 33.7 to 43.1, factor 29 to
+    56×; 70.9× or more refutes). Stage 3 needs about 95 GiB of free disk for its 54 receipts of
+    about 819 MB; the volume has 53 GiB, so space must be freed first.
     **Nov 30, 16:28 UTC, receipt size, 8B option (tick 82) [DERIVED by the researcher on the size
     model; code citations checked by Claude]:** if the 8B small receipt (about 36 to 38 MB, not built)
     were built, its two endpoint openings, 1.52 MB of it, could shrink to about 0.55 to 0.60 MB with
