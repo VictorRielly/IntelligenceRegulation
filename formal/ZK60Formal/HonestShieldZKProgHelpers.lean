@@ -307,6 +307,7 @@ theorem inc_te_hab (tag : MTag) (Rp : ClassifyRunPublicP shieldS0) (embDigest : 
         (Exec.Block.oneMinusProd es) (Exec.Block.maskCoef es 0) Fp2.zero).parts)
     (hhdr : tokenEpHdrOk [c0] 1 256 = true) :
     LinearIndependent GF ![(claimWeight 8 c0 1).toK shdP_U, (claimWeight 8 c0 2).toK shdP_U] := by
+  have _ := hdef
   have hep : (shdP_incPub Rp embDigest (embFoldL Rp.inp)).inEpWords = 256 :=
     (shdP_incPub_logs Rp embDigest (embFoldL Rp.inp)).2.2.1
   have hlw : clog2 (shdP_incPub Rp embDigest (embFoldL Rp.inp)).inEpWords = 8 := by rw [hep]; exact shdP_clog2_256
@@ -413,7 +414,7 @@ theorem hosted_map_eq_w16Hosts (l : List (ℕ × Fp2)) (t : Fin nSlots) (hfst : 
     dsimp only at hfst ⊢)
   all_goals first
     | (cases l with | nil => rfl | cons _ _ => simp at hfst)
-    | ((try dsimp only [List.filterMap, List.map]); exact h2 hfst (by dsimp; decide) (by dsimp; decide) (by dsimp; decide))
+    | exact h2 hfst (by dsimp; decide) (by dsimp; decide) (by dsimp; decide)
 
 /-- For any accepted R13 block `df`, `df.hosted.map Prod.fst = hostsOf s`. -/
 theorem shdP_blk_hosted_fst (tag : MTag) (ioIn ioOut : ℕ)

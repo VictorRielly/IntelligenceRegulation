@@ -36,8 +36,6 @@ open ZK60.Exec.StageV ZK60.Exec.StageCheck
 open ZK60.Circuit (gP GF)
 open ZK60.RunShape.Shield (shieldS0)
 
-private theorem bin_radius_w16 : 2 * 8052 < 2 ^ 15 - (2 ^ 14 + 280 - 1) := by norm_num
-
 /-! ## 1. Concrete W16R2 IN-C data, `shd_ΛIW16`, and `shd_hLuStg_w16` -/
 
 section StageInLuW16
@@ -167,7 +165,8 @@ theorem shdIncDataKW16_tok (t : shieldS0.Tok) :
 theorem shdIncDataKW16_X (t : shieldS0.Tok) (c : Fin 12 → Bool) :
     (shdIncDataKW16 U tag h64 P I Epad iB iA v).X t c
       = algebraMap GF K ((shdIncDataW16 U tag h64 P I Epad iB iA v).X t c) :=
-  stgPlK_eq_alg U tag h64 14 15 280 8052 38 iB 0 19 (by norm_num) (by norm_num) bin_radius_w16 v _
+  stgPlK_eq_alg U tag h64 14 15 280 8052 38 iB 0 19 (by norm_num) (by norm_num)
+    ZK60.Exec.Block.Join.w16r2_unique_radius v _
 
 theorem shdIncDataKW16_m (j : Fin P.V) :
     (shdIncDataKW16 U tag h64 P I Epad iB iA v).m j

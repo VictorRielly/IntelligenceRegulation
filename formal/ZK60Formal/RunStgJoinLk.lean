@@ -246,8 +246,8 @@ theorem rd_hdrX_take {Lq : ℕ} (absOf : QB Lq → Option (List UInt8)) (lg : Li
   funext i
   unfold hdrX
   by_cases hi : i < hdrLen
-  · rw [if_pos hi, if_pos hi, rd_absAt_take τ a i (by omega)]
-  · rw [if_neg hi, if_neg hi]
+  · rw [ite_eq_left hi, ite_eq_left hi, rd_absAt_take τ a i (by omega)]
+  · rw [ite_eq_right hi, ite_eq_right hi]
 
 theorem rd_defSqB_doom {K : Type} [Field K] {Lq : ℕ} {P : ZK60.Exec.Block.BlockParams} {hdrLen : ℕ}
     {absOf : QB Lq → Option (List UInt8)}

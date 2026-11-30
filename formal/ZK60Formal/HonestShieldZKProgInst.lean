@@ -3596,12 +3596,25 @@ noncomputable def shdP_zkProgWitness {Hdr : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ 
       Rc := fun _ v hg _ => absurd hg (hnotG v)
       hout := fun _ _ _ v hg => absurd hg (hnotG v) }
 
-/-- **COMPLETE UNCONDITIONAL CONCRETE-HOOK `ProductionReadyL` THEOREM FOR SHIELDSTRAL T128 R13
+/-- **CONCRETE-HOOK `ProductionReadyL` THEOREM FOR SHIELDSTRAL T128 R13
 (`shdP_honest_productionReadyL_complete`)**:
-assembles `shdP_honest_productionReadyL_hooks_zk` with `shdP_zkProgWitness` over `ShdCoins`
-and concrete verifier hooks (`shdPreA`, `shdPreB`, `shdCheck0`, `shdDigest`, `ShieldRunReg`),
-closing ALL completeness, soundness, binding, refusal-cover, concrete-hook, and zero-knowledge
-obligations at `(εcTarget, εsTarget, εsTarget, εzkTarget)` with ZERO open `W_zk` or hook premises! -/
+assembles `shdP_honest_productionReadyL_hooks_zk` with `shdP_zkProgWitness` over the simulator-shaped
+ideal coin space `ShdCoins` and concrete verifier hooks (`shdPreA`, `shdPreB`, `shdCheck0`,
+`shdDigest`, `ShieldRunReg`), discharging `W_zk` and all hook-interface premises to establish
+`ProductionReadyL` at `(εcTarget, εsTarget, εsTarget, εzkTarget)`.
+
+Explicit hypotheses (`9`): `hL20`, `hL64` (hash input length bounds), `hsep` (domain/key
+separation), `hwFit` (header-word fit), `hfloor` (D27 floor on `wholeRunBits`), `hReg`
+(`ShieldRunReg Rp`: 26-layer R13 calibration match and `Rp.inp.V = 131072`), and public-data
+validity `hweights`, `hinPub`, `houtPub`.
+
+R13 model limits (vs the Rust verifier):
+* (b) `tierOk`, `nttOk`, and `wholeRunBits` are modelled as header fields checked by `shdPreA`
+  rather than recomputed from the statement as in `classify_run.rs:880-887`;
+* (c) the boundary check at `B_0..25` uses `shdP_bndCheckPure` (soundness and binding carry over
+  to the stricter Rust boundary verifier by monotonicity, and the honest prover `shdP_honestRunP_zk`
+  performs the prover-side check, while completeness against that stricter verifier is not stated
+  in Lean). -/
 theorem shdP_honest_productionReadyL_complete
     (tag : MTag) (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64)
     (key : Option Dig) (hsep : KeySep tag key)

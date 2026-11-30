@@ -173,7 +173,7 @@ theorem bwFslRun_slotEvalN (U : K) (hU : U ^ 2 = algebraMap GF K 7)
           (hoAK k hk) (hoHK k hk) (hoIK k hk) (hoOK k hk) (pf.off k + 2) (pf.off (k + 1) + 2)
           (progK k) (pubsK k) c3 rt hx := by
     funext j sn pt
-    simp only [bwFslRun, dif_pos hk]
+    simp only [bwFslRun, dite_eq_left hk]
   rw [heq]
   exact bwFsl_slotEvalN U hU hbij tag Lq h64 (Sf k) (Pk k)
     (D.opA (k + 1)) (D.opH (k + 1)) (D.opX (k + 1)) (D.opX (k + 1 + 1))
@@ -242,7 +242,7 @@ theorem shieldRun_hdef {S0 : ZK60.Block.BlockShape} {Pk : ℕ → Block.BlockPar
     (hPk : Block.Join.R13H.ShieldRunAt Pk blks Lb) :
     ∀ k, k < Lb → (Pk k).define = Block.defineS (shieldRunProg hPk k) (shieldRunPubs hPk k) := by
   intro k hk
-  simp only [shieldRunProg, shieldRunPubs, dif_pos hk]
+  simp only [shieldRunProg, shieldRunPubs, dite_eq_left hk]
   exact (Classical.choose_spec (Classical.choose_spec (shieldRunAt_prog_ex hPk k hk))).1
 
 theorem shieldRun_hprog {S0 : ZK60.Block.BlockShape} {Pk : ℕ → Block.BlockParams}
@@ -250,7 +250,7 @@ theorem shieldRun_hprog {S0 : ZK60.Block.BlockShape} {Pk : ℕ → Block.BlockPa
     (hPk : Block.Join.R13H.ShieldRunAt Pk blks Lb) :
     ∀ k, k < Lb → Block.progOKb (Block.rowLog (Pk k)) (shieldRunProg hPk k) (Pk k).geom.slots = true := by
   intro k hk
-  simp only [shieldRunProg, dif_pos hk]
+  simp only [shieldRunProg, dite_eq_left hk]
   exact (Classical.choose_spec (Classical.choose_spec (shieldRunAt_prog_ex hPk k hk))).2
 
 end ShieldSynth

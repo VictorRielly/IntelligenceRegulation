@@ -456,8 +456,8 @@ private theorem zipWith_add_getD_toK (a b : List Fp2) (hla : ∀ x ∈ a, x.Cano
           (Nat.lt_of_succ_lt_succ ha) (Nat.lt_of_succ_lt_succ hb)
 
 private theorem foldl_zipWith_zpartWeights_toK (rows logN r : ℕ) (hr : r < rows) :
-    ∀ (ps : List Block.ZPart) (acc : List Fp2) (hacc : acc.length = rows) (haccCan : ∀ x ∈ acc, x.Canon)
-      (acc0 : Fp2) (hacc0Can : acc0.Canon),
+    ∀ (ps : List Block.ZPart) (acc : List Fp2), acc.length = rows → (∀ x ∈ acc, x.Canon) →
+      ∀ (acc0 : Fp2), acc0.Canon →
       (acc.getD r Fp2.zero).toK shdP_U = acc0.toK shdP_U →
       (((ps.map toZPart).foldl (fun rw q => List.zipWith Fp2.add rw (zpartWeights q rows logN).1) acc).getD r Fp2.zero).toK shdP_U
         = (ps.foldl (fun a p => a.add (zpartRowWeight p logN r)) acc0).toK shdP_U
@@ -1162,7 +1162,7 @@ theorem stdClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin
     (ω : Hiding.Weights shdP_K (Fin d) (Fin g))
     (dat : Fin d → Fin n → GF) (c : Hiding.Coins GF n 256 (Fin d) (Fin g))
     (rows : List (List Fp)) (hrowsLen : rows.length = d + 2 * g + 2)
-    (hrowsEq : ∀ (r : Fin (d + 2 * g + 2)) (k : ℕ) (hk : k < n + 256),
+    (hrowsEq : ∀ (r : Fin (d + 2 * g + 2)) (k : ℕ), k < n + 256 →
       ((rows.getD r.val []).getD k Fp.zero).toGF = rowAt (stdRowOf dat c r) k)
     (rw : List Fp2) (hrwLen : rw.length = d + 2 * g + 2) (p : Fin g)
     (hwD : ∀ i : Fin d, (rw.getD i.val Fp2.zero).toK shdP_U = ω.wD p i)
@@ -1225,7 +1225,7 @@ theorem stdProx_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin 
     (ω : Hiding.Weights shdP_K (Fin d) (Fin g))
     (dat : Fin d → Fin n → GF) (c : Hiding.Coins GF n 256 (Fin d) (Fin g))
     (rows : List (List Fp)) (hrowsLen : rows.length = d + 2 * g + 2)
-    (hrowsEq : ∀ (r : Fin (d + 2 * g + 2)) (k : ℕ) (hk : k < n + 256),
+    (hrowsEq : ∀ (r : Fin (d + 2 * g + 2)) (k : ℕ), k < n + 256 →
       ((rows.getD r.val []).getD k Fp.zero).toGF = rowAt (stdRowOf dat c r) k)
     (proxRho : List Fp2) (hproxLen : proxRho.length = d + 2 * g + 2)
     (hpD : ∀ i : Fin d, (proxRho.getD i.val Fp2.zero).toK shdP_U = ω.pD i)
@@ -1271,7 +1271,7 @@ theorem stdProx_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin 
       unfold stdRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_right (by omega)]; simp
     have hs2 : stdRowOf dat c ⟨d + 2 * g + 1, by omega⟩ = c.2.2 false := by
       unfold stdRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_right (by omega)]
-      simp [show d + 2 * g + 1 ≠ d + 2 * g by omega]
+      simp
     rw [hs1, hs2]
   rw [hdat, hsite, hprx]
   unfold Hiding.openingView rowAt; dsimp only
@@ -1296,7 +1296,7 @@ theorem hSumClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fi
     (ω : Hiding.WeightsH shdP_K (Fin d) (Fin g))
     (dat : Fin d → Fin n → GF) (c : Hiding.CoinsH GF n 256 (Fin d) (Fin g))
     (rows : List (List Fp)) (hrowsLen : rows.length = d + 2 + 2 * g + 2)
-    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ) (hk : k < n + 256),
+    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ), k < n + 256 →
       ((rows.getD r.val []).getD k Fp.zero).toGF = rowAt (hRowOf dat c r) k)
     (rw : List Fp2) (hrwLen : rw.length = d + 2 + 2 * g + 2)
     (hsD : ∀ i : Fin d, (rw.getD i.val Fp2.zero).toK shdP_U = ω.sD i)
@@ -1325,7 +1325,7 @@ theorem hSumClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fi
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]; simp
   have hu1 : hRowOf dat c ⟨d + 1, by omega⟩ = Hiding.zsRow shdP_zsGen (c.2.1 false) := by
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]
-    simp [show d + 1 ≠ d by omega]
+    simp
   rw [hdat, hsa, hsb, hrowsEq ⟨d, by omega⟩ k hk, hrowsEq ⟨d + 1, by omega⟩ k hk, hu0, hu1]
   unfold Hiding.openingViewH rowAt; dsimp only
   by_cases h1 : k < n
@@ -1338,7 +1338,7 @@ theorem hEvalClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (F
     (ω : Hiding.WeightsH shdP_K (Fin d) (Fin g))
     (dat : Fin d → Fin n → GF) (c : Hiding.CoinsH GF n 256 (Fin d) (Fin g))
     (rows : List (List Fp)) (hrowsLen : rows.length = d + 2 + 2 * g + 2)
-    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ) (hk : k < n + 256),
+    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ), k < n + 256 →
       ((rows.getD r.val []).getD k Fp.zero).toGF = rowAt (hRowOf dat c r) k)
     (rw : List Fp2) (hrwLen : rw.length = d + 2 + 2 * g + 2) (p : Fin g)
     (hwD : ∀ i : Fin d, (rw.getD i.val Fp2.zero).toK shdP_U = ω.wD p i)
@@ -1358,7 +1358,7 @@ theorem hEvalClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (F
   have hprox0 :
       (rw.getD (d + 2 + 2 * g + 0) Fp2.zero).toK shdP_U * algebraMap GF shdP_K ((rows.getD (d + 2 + 2 * g + 0) []).getD k Fp.zero).toGF
       + (rw.getD (d + 2 + 2 * g + 1) Fp2.zero).toK shdP_U * algebraMap GF shdP_K ((rows.getD (d + 2 + 2 * g + 1) []).getD k Fp.zero).toGF
-      = 0 := by simp only [Nat.add_zero, hwProx.1, hwProx.2, zero_mul, add_zero]
+      = 0 := by simp only [hwProx.1, hwProx.2, zero_mul, add_zero]
   rw [hprox0, add_zero, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range]
   have hdat :
       ∑ i : Fin d, (rw.getD i.val Fp2.zero).toK shdP_U * algebraMap GF shdP_K ((rows.getD i.val []).getD k Fp.zero).toGF
@@ -1372,7 +1372,7 @@ theorem hEvalClaim_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (F
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]; simp
   have hu1 : hRowOf dat c ⟨d + 1, by omega⟩ = Hiding.zsRow shdP_zsGen (c.2.1 false) := by
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]
-    simp [show d + 1 ≠ d by omega]
+    simp
   have hsite :
       ∑ j ∈ Finset.range (2 * g),
         (rw.getD (d + 2 + j) Fp2.zero).toK shdP_U * algebraMap GF shdP_K ((rows.getD (d + 2 + j) []).getD k Fp.zero).toGF
@@ -1415,7 +1415,7 @@ theorem hProx_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin n 
     (ω : Hiding.WeightsH shdP_K (Fin d) (Fin g))
     (dat : Fin d → Fin n → GF) (c : Hiding.CoinsH GF n 256 (Fin d) (Fin g))
     (rows : List (List Fp)) (hrowsLen : rows.length = d + 2 + 2 * g + 2)
-    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ) (hk : k < n + 256),
+    (hrowsEq : ∀ (r : Fin (d + 2 + 2 * g + 2)) (k : ℕ), k < n + 256 →
       ((rows.getD r.val []).getD k Fp.zero).toGF = rowAt (hRowOf dat c r) k)
     (proxRho : List Fp2) (hproxLen : proxRho.length = d + 2 + 2 * g + 2)
     (hpD : ∀ i : Fin d, (proxRho.getD i.val Fp2.zero).toK shdP_U = ω.pD i)
@@ -1444,7 +1444,7 @@ theorem hProx_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin n 
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]; simp
   have hu1 : hRowOf dat c ⟨d + 1, by omega⟩ = Hiding.zsRow shdP_zsGen (c.2.1 false) := by
     unfold hRowOf; dsimp only; rw [dite_eq_right (by omega), dite_eq_left (by omega)]
-    simp [show d + 1 ≠ d by omega]
+    simp
   have hsite :
       ∑ j ∈ Finset.range (2 * g),
         (proxRho.getD (d + 2 + j) Fp2.zero).toK shdP_U * algebraMap GF shdP_K ((rows.getD (d + 2 + j) []).getD k Fp.zero).toGF
@@ -1477,7 +1477,7 @@ theorem hProx_combAt_eq_view {n d g kOpen : ℕ} {E : Matrix (Fin kOpen) (Fin n 
   have hp1 : hRowOf dat c ⟨d + 2 + 2 * g + 1, by omega⟩ = c.2.2.2 false := by
     unfold hRowOf; dsimp only
     rw [dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega)]
-    simp [show d + 2 + 2 * g + 1 ≠ d + 2 + 2 * g by omega]
+    simp
   simp only [Nat.add_zero]
   rw [hdat, hpU.1, hpU.2, hpa, hpb,
     hrowsEq ⟨d, by omega⟩ k hk, hrowsEq ⟨d + 1, by omega⟩ k hk,
