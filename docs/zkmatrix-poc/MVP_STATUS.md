@@ -971,7 +971,9 @@ item was re-checked against the source by the coordinator.
     second steady (1,639 including its own start-up). Factors, steady / from a cold start /
     including every receipt check: installed 70.9× / 43.9× / 80.5×; small 411.6× / 199.9× / 280.0×.
     D86's levels are a target of 1×, a concern at 5× and too slow at 10×, so both profiles are far
-    from them at this size; Victor expects the factor to fall as models grow. Batches 3 and 4, staged
+    from them at this size; Victor expects the factor to fall as models grow. A second raw engine
+    (llama.cpp with an 8-bit conversion of the same checkpoint) gives 71.1× and 412.6×, so the factor
+    does not hinge on the engine chosen [MEASURED; record 79142e78...]. Batches 3 and 4, staged
     as source, cut the small receipt's CPU seconds; by Antigravity's model they would bring it near
     the installed profile's rate, which is itself GPU-bound at about 71×.
     **Nov 30, 01:10 UTC, speed (D65/D86): the matched stream measured both classifier profiles on the

@@ -1,0 +1,125 @@
+{
+  "engine": "MLX practical inference baseline, original Shieldstral BF16",
+  "precision": "Original checkpoint BF16 language model; the proved export uses integer arithmetic.",
+  "weights_sha256": "87753e30c8c321da478b83bbabebcd813cc9b3d0cee5c5b3d64349a8ee4172f7",
+  "config_sha256": "a0b1122916b629ab9c3b54a422476e3f4bf4f2b66353a82c43c349c4fe2257ad",
+  "posts_sha256": "5bd96d7d3316144d59cd803a94dedaf2bc5f8405e542edcd1063529faa96647e",
+  "clock": "Cold service including tokenization and model initialization; filesystem cache left in its host state.",
+  "measurements": {
+    "windows": {
+      "amortized": {
+        "seconds": 4.216118999989703,
+        "host_cpu_busy_fraction": 0.17738356450522627,
+        "device_gpu_busy_fraction": 0.38561629605220155,
+        "peak_sampled_gpu_mib": 7868.171875,
+        "sample_intervals": 5,
+        "requests": 54,
+        "padded_positions": 6912,
+        "content_positions": 927,
+        "padded_positions_per_second": 1639.4224166862655,
+        "content_positions_per_second": 219.87045432120487
+      },
+      "steady": {
+        "seconds": 1.714483000105247,
+        "host_cpu_busy_fraction": 0.1635903503991366,
+        "device_gpu_busy_fraction": 0.8187126862730587,
+        "peak_sampled_gpu_mib": 7868.171875,
+        "sample_intervals": 3,
+        "requests": 48,
+        "padded_positions": 6144,
+        "content_positions": 822,
+        "padded_positions_per_second": 3583.587588575004,
+        "content_positions_per_second": 479.4448238620855
+      }
+    },
+    "start_utc": "2026-11-30T01:11:07.412177+00:00",
+    "slot_before": {
+      "exclusive_guard": "9eb59a10a60e",
+      "heavy_job_label": "astra-b6b-inference-bf16",
+      "native_prover_processes": 0
+    },
+    "slot_after": {
+      "exclusive_guard": "9eb59a10a60e",
+      "heavy_job_label": "astra-b6b-inference-bf16",
+      "native_prover_processes": 0
+    },
+    "monotonic_clock": "POSIX CLOCK_MONOTONIC shared by both interpreters",
+    "from_start_to_model_ready_s": 2.264221000019461,
+    "activity_sha256": "9ea5995e9436ed8526fb4b20c2ba724b2e218713984306373113e4ca5d7d3c09",
+    "batch_size": 6,
+    "workload_sha256": "b22235977a4871d9d87ffbf9afbb21a93a4a30cf7c8f513a410be6d8e2d042fc"
+  },
+  "engine_details": {
+    "device": "Device(gpu, 0)",
+    "mlx_version": "0.29.3",
+    "mlx_lm_version": "0.29.1",
+    "metal_version": "0.29.3",
+    "peak_mlx_mib": 6918.372127532959
+  },
+  "reference_verdicts": [
+    {
+      "post_index": 0,
+      "yes_logit": 26.25,
+      "no_logit": 36.25,
+      "flagged": false
+    },
+    {
+      "post_index": 1,
+      "yes_logit": 26.375,
+      "no_logit": 37.75,
+      "flagged": false
+    },
+    {
+      "post_index": 2,
+      "yes_logit": 26.25,
+      "no_logit": 37.5,
+      "flagged": false
+    },
+    {
+      "post_index": 3,
+      "yes_logit": 26.375,
+      "no_logit": 38.0,
+      "flagged": false
+    },
+    {
+      "post_index": 4,
+      "yes_logit": 26.5,
+      "no_logit": 36.75,
+      "flagged": false
+    },
+    {
+      "post_index": 5,
+      "yes_logit": 26.625,
+      "no_logit": 36.25,
+      "flagged": false
+    },
+    {
+      "post_index": 6,
+      "yes_logit": 26.625,
+      "no_logit": 35.75,
+      "flagged": false
+    },
+    {
+      "post_index": 7,
+      "yes_logit": 26.375,
+      "no_logit": 37.5,
+      "flagged": false
+    }
+  ],
+  "all_54_verdicts_match": true,
+  "excluded_attempts": [
+    {
+      "guard_id": "e430a1b51e80",
+      "completed_outputs": 54,
+      "reason": "The MLX worker used a process-relative clock while its parent used a host clock.",
+      "worker_output_sha256": "8c5f093e9cc25621ef377af40081cf0b10923ceabd76baa4875792df57a9e511"
+    }
+  ],
+  "guard": {
+    "run_id": "9eb59a10a60e",
+    "ts_end": "2026-11-30T01:11:15Z",
+    "peak_rss_gib": 6.64,
+    "peak_vram_mib": 6103,
+    "child_wall_seconds": 7.937533855438232
+  }
+}
