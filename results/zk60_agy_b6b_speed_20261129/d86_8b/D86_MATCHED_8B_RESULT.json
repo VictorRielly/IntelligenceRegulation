@@ -1,0 +1,121 @@
+{
+  "raw_positions_per_s": 1612.0276573637698,
+  "proved_positions_per_s": 30.616077094071724,
+  "factor": 52.65297877355787,
+  "in_frozen_bands": {
+    "raw": true,
+    "proof": false,
+    "factor": true
+  },
+  "quantitative_pass": false,
+  "direction_refuted": false,
+  "cold_factor": 38.464821202876294,
+  "through_last_check_factor": 59.098770559201235,
+  "source": {
+    "checkpoint_revision": "315b20096dc791d381d514deb5f8bd9c8d6d3061",
+    "shard_sha256": {
+      "model-00001-of-00004.safetensors": "f2c144103072514542e327fa8080bd375cb300f2d453fba9ca3aea81d0d4cf33",
+      "model-00002-of-00004.safetensors": "d9eee5f23d94405d90b7e9ff88b9443fee42f8528a658f54214c2aba7530d80c",
+      "model-00003-of-00004.safetensors": "4b8fbc5e113f69768dd8de84661ea20af8a32b734a9976144b4236c447b40ccc",
+      "model-00004-of-00004.safetensors": "5dc34e6bdf2da9e35f0d93b5c333c870f3677dc43dc3a91ea3a8ad28a1fe1acb"
+    },
+    "trained_export_profile_sha256": "d4a27934408d7d23f05e70e6754de57ae3d4ba5c588e93a561cc3f870216e2bd",
+    "trained_layers": 32,
+    "trained_arrays": 704,
+    "endpoint_sha256": {
+      "embedding_int16.bin": "be317b7edf4e7ddf7591f4a7467b0305262ab9822ce713ee0eeeb648f0ab012f",
+      "head_int8_perrow.bin": "f50ba1aa4150172ffb381a335faa41050abf9a45c1ab6b0cbc6401ac8db228cc",
+      "head_mult12.bin": "9eafb7f4ecd6a6f14ef0c1d8186be69c2f9ce70c034e81732423936c8ee0d1f3"
+    },
+    "full_weight_bytes_rehashed": true
+  },
+  "sequence_sha256": "76ab6e457e5b43450619e54dbb1adbadf6f99ad90825fe8c1f44a8813668bfff",
+  "guard_resources": {
+    "raw": {
+      "run_id": "a3bf8c94a2b7",
+      "start": 1796068328.136909,
+      "end": 1796068343.0,
+      "peak_rss_gib": 15.09,
+      "peak_gpu_mib": 16092
+    },
+    "prover": {
+      "run_id": "c30308146dc8",
+      "start": 1796068343.3848352,
+      "end": 1796068601.0,
+      "peak_rss_gib": 33.83,
+      "peak_gpu_mib": 23068
+    },
+    "guest": {
+      "run_id": "215906b87e1e",
+      "start": 1796068600.94367,
+      "end": 1796068727.0,
+      "peak_rss_gib": 12.5,
+      "peak_gpu_mib": null
+    }
+  },
+  "windows": {
+    "raw": {
+      "amortized": {
+        "seconds": 6.131320999935269,
+        "host_cpu_busy_fraction": 0.03511658931832116,
+        "device_gpu_busy_fraction": 0.7427579024283565,
+        "peak_sampled_gpu_mib": 16590.25,
+        "sample_intervals": 6,
+        "start": 1808195.789301,
+        "end": 1808201.920622,
+        "positions": 6912,
+        "positions_per_s": 1127.3263950905477
+      },
+      "steady": {
+        "seconds": 3.8113490000832826,
+        "host_cpu_busy_fraction": 0.01766709850237149,
+        "device_gpu_busy_fraction": 0.9910224863953189,
+        "peak_sampled_gpu_mib": 16590.25,
+        "sample_intervals": 4,
+        "start": 1808198.109273,
+        "end": 1808201.920622,
+        "positions": 6144,
+        "positions_per_s": 1612.0276573637698
+      }
+    },
+    "prover": {
+      "amortized": {
+        "seconds": 235.84016599995084,
+        "host_cpu_busy_fraction": 0.530671376001935,
+        "device_gpu_busy_fraction": 0.8333357841284063,
+        "peak_sampled_gpu_mib": 23076.03125,
+        "sample_intervals": 227,
+        "start": 1808211.029766,
+        "end": 1808446.869932,
+        "positions": 6912,
+        "positions_per_s": 29.30798479849035
+      },
+      "steady": {
+        "seconds": 200.67887800000608,
+        "host_cpu_busy_fraction": 0.5441722332280653,
+        "device_gpu_busy_fraction": 0.8664156603219362,
+        "peak_sampled_gpu_mib": 23076.03125,
+        "sample_intervals": 194,
+        "start": 1808246.191054,
+        "end": 1808446.869932,
+        "positions": 6144,
+        "positions_per_s": 30.616077094071724
+      }
+    },
+    "guest": {
+      "amortized": {
+        "seconds": 104.7957180000376,
+        "host_cpu_busy_fraction": 0.6716439260022754,
+        "device_gpu_busy_fraction": 9.980429257762778e-05,
+        "peak_sampled_gpu_mib": 1580.59375,
+        "sample_intervals": 101,
+        "start": 1808468.587581,
+        "end": 1808573.383299,
+        "positions": 6912,
+        "positions_per_s": 65.95689339136472
+      }
+    }
+  },
+  "verified_receipts": 54,
+  "mismatched_decision_indices": []
+}
