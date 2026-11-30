@@ -949,6 +949,14 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 09:07 UTC, receipt size: J is integrated and tagged `w16b6j-dev-v1`; the trained
+    classifier request has a 31.3 MB receipt in the prover's source (merge `e8b8b4099`).** Before the
+    merge, Antigravity's gate on the exact commit rebuilt both verifiers, ran 1,367 tests with none
+    failing, replayed the J receipt and all three frozen receipts on both builds, checked every
+    cross-profile refusal and the absence of the test-only seeded coins, and ran Sol's real-caller
+    fixed-coin check (14 trained-block cases byte-identical). Two earlier attempts stopped on test
+    code only, fixed by two reviewed test-only commits. Next: J's six-lane stream with its D86
+    factor; J is a development profile, not production, public content only.
     **Nov 30, 08:17 UTC, research tick 80 (J for the 8B fork/join run) [Claude researcher, reading and
     arithmetic; script re-run identically, citation checked]: confirms Sol's 03:50 UTC count
     independently.** The fork/join run already prepares and commits every internal boundary plane
