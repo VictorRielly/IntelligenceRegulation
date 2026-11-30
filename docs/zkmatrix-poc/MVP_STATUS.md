@@ -949,6 +949,16 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 12:18 UTC, evidence gap (tick 81) [COUNTED by the researcher from the export tests and
+    logs; citations checked by Claude]:** no value-by-value check of the public tables (mask, rope,
+    gamma, the supports, the group column) has run at the installed classifier profile. The checks of
+    2026-11-10 ran at two rung profiles and on layer 0 of the older R13 classifier block, and the full
+    run of that block was stopped and never finished. The installed block is tied to the Lean model by a
+    source read (2026-11-27), not by a run, and the prover code has changed since the last export. This
+    does not touch the receipts already made: the verifier builds its own tables, so a wrong prover
+    table makes a receipt fail, never pass. It matters for any verifier that computes tables from
+    formulas instead, and for the D63 Lean work. One CPU export at the installed profile would close it
+    (test T-X1, about 2 hours and 64 GiB under the guard, estimated from the older block). Not scheduled.
     **Nov 30, 09:28 UTC, speed and size: J's 31.3 MB receipt streams as fast as `/2`'s 46.2 MB one
     [MEASURED by Antigravity: six-lane matched stream on J's merge, Astra's unchanged harness, 54
     receipts checked by the separate CPU-only verifier; read back by Claude].** Steady 18.15 proved
