@@ -947,6 +947,16 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 04:49 UTC, speed (D80): the installed profile's GPU time at 3B, measured by phase
+    [MEASURED by Antigravity: one request through the resident service under the stream's settings,
+    Metal command-buffer timestamps, output checked by a separate CPU-only verifier; read back by
+    Claude].** The prover's GPU time per request is 2.30 s (warm blocks 87.6 ms each, within 0.4% of
+    the stream's 2.267 s). Of the request's 2.59 GPU-seconds: the five domain zero-check slots 1.25 s
+    (48%; the MLP slot alone 0.51 s), the two source commitments 0.62 s (24%), the witness 0.29 s
+    (11%), other slots, gathers and folds 0.33 s, the table slot 0.10 s and the endpoints 0.01 s. The
+    borrowed estimate had the commitments at 32% and the witness at 6%; with the measured shares, the
+    padding remedies still give 55 to 68×. The domain zero-checks are the largest single target for
+    any protocol change (D80, Victor's choice).
     **Nov 30, 04:45 UTC, research tick 79 (Lean and the verifier's public tables) [Claude researcher,
     reading only; citations checked].** The Lean model names every public table the verifier reads,
     but holds each as a list of values, never as a formula: no Lean statement says a table equals a
