@@ -4248,6 +4248,12 @@ pub(crate) fn prove_core_after_with(
         // the same words, `argument::resident_rows`)
         #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
         let _resident = a.as_ref().zip(h.as_ref()).map(|(a,h)| super::argument::resident_rows(a,h));
+        // Borrow the exact ProverData slices. /2's one-use masks are separate
+        // and are not reconstituted or uploaded by this residency lease.
+        #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+        let _compact_resident = if a_wide.is_some() && h_wide.is_some() {
+            super::argument::resident_compact_rows(aw, hw)?
+        } else { None };
         // [A18] `HL_A18_REGISTRY`: the preflight's record (when it is for this
         // very block's accuracy data at this shape) stands in for `define`'s
         // per-slot registry re-check
