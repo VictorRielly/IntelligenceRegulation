@@ -2,6 +2,16 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 80, the 8B D55 join under one joint commitment J (claude-cycle, queue item 121)
+
+**COMPLETE, code reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; J changes proof bytes, the verifier and the D55 transcript, so it needs the owner's ruling, a new D55 profile string and Lean). Clock at writing 2026-11-30T08:15Z.
+[Handoff](handoffs/20261130-claude-tick80-d55-join-joint-j.md), script `20261130-claude-tick80-d55-join-joint-j.py`, output `...join-joint-j.out.txt`.
+- **The classifier's J transfers to the forks.** No fork produces a boundary plane: `prove_forks_inner` takes every plane from the source and commits and absorbs every root before the forks start (`run_fork.rs:1673-1686`), the join and `S1` come next (`:1853-1855`) and each boundary is opened after `S1` (`:1867-1872`); the verifier mirrors it (`:2820-2822, 2929-2957`). The fail case (planes as the forks' own outputs) does not occur.
+- **31 of 33 planes sit in J; the 2 endpoints do not.** The endpoint roots are named by the statement and committed by their owner before proving (`protocol.rs:2808-2819`, `private_block.rs:1437-1439`), so they keep their openings. J: 31 plane rows + 1 row of 62 compact mask pairs = 32 fold rows (five rounds) + 2 U rows = 34 committed rows at N = 2^20.
+- **Bytes [DERIVED on the joint note's model]:** the 8B tail falls from 33,471,808 B (4.09% of the receipt) to **1,963,493 to 2,134,584 B** (J 440,037 to 611,128 B plus 2 x 761,728 B of endpoint openings), a saving of 31.3 to 31.5 MB; the fallback W16B1 at t = 139 would be 14.7 MB. At 27 planes the same function reproduces 602,328 and 431,237 B. Net error 2^-105.25 (0.005 bit). The endpoint openings are 71 to 78% of what remains.
+- **Ordering change:** phase 1 absorbs one root (head frame 992 B to 32 B) under a joint digest (31 indices, row map, 62-site schedule, 34 rows, ell 19, t 275); phase 3 draws batching weights, epsilon, five fold rounds, W2 and positions after `S1` in one opening; `TailFrame`, the schedule text and the profile string change. Prover commit work about equal (35.65 M against 38.60 M NTT points), 495 MB resident for J.
+- **Test (not scheduled):** T-J8, count claims per site at 8B (pass: one claim a site, 62 sites). Not verified: claims per site at 8B, the opening work, J's verifier time, the 8B `endpoint_log_n`. Items 123 and 124 added.
+
 ## 2026-11-30: Claude researcher tick 79, which Lean statements exist about the verifier's public tables (claude-cycle, queue item 119)
 
 **COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (no ruling; a table-free verifier needs the owner's ruling, the security reading and Lean). Clock at writing 2026-11-30T04:44Z.
