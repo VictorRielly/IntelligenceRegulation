@@ -979,6 +979,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 20:16 UTC, evidence gap (tick 82's follow-up, tick 83) [COUNTED by the researcher
+    from the tests and gate logs; citations checked by Claude]:** the installed app's prover builds
+    some public tables from compact descriptors to save time. A test compares those descriptors with
+    the full tables only at a small test shape (last run Nov 23, passed); at the installed shape the
+    evidence is that every receipt verifies. That is enough for correctness of accepted receipts (the
+    verifier builds its own tables and refuses descriptors), but not table-by-table equality at
+    padded entries. A cheap CPU test (T-P1) is specified and not scheduled.
     **Nov 30, 19:59 UTC, speed, 8B: the frozen matched test is measured; with trained Llama 3 8B
     weights proving costs 52.7 times raw inference [MEASURED by Antigravity with Astra's driver and a
     benchmark-only adapter that is never merged; read back by Claude].** Raw BF16 inference alone:

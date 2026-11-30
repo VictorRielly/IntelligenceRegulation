@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-11-30: Claude researcher tick 83, do any gates compare the prover's PubGen descriptors with materialized tables (claude-cycle, queue item 125)
+
+**COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (a completeness question, not soundness: `argument.rs:1914-1916` refuses descriptors on the verify side, so a wrong descriptor makes a receipt fail, never pass). Clock at writing 2026-11-30T20:16Z.
+[Handoff](handoffs/20261130-claude-tick83-pubgen-descriptor-gates.md).
+- **Mixed.** One test, `host_fast_m1_pub_gen_all_7_kinds_and_direct_total_gpu` (`w16r2_tests.rs:5239`, ignored, Metal), compares each of the seven original descriptor kinds (mask, gamma repeat, group column, D box, Q/Ht/S head supports) with a reference vector, CPU and GPU, sync and deferred; last logged run 2026-11-23T19:24Z, PASS. Rope and constant one are compared by `host_fast_w2_rope_and_const_pub_gen_gpu` (2026-11-26, PASS), at a toy padded shape and at `W16R2_RUNG_H24`. Descriptors there are written by hand at a toy padded geometry (24 tokens in 32).
+- **Gaps:** gamma is compared with a vector the test builds itself, not `gamma_a`, `gamma_m` or `dd_e_column`; the F support and the Kv, L, Tab, Dd boxes have no case; no test compares a descriptor built by the constructors (`B::supp`, `repeat_vals`, `group_col`, `causal_mask`) with the materialized vector at the installed shape `W16R2_SHIELD_T128_H24`. There the evidence is receipt acceptance (smoke 12 of 12, set of record 216 receipts accepted by a switch-free verifier); entries behind a gate could differ without any receipt effect.
+- **Installed deploy:** `HL_HOST_FAST=1` and `HL_CLASSIFY_HOST_FAST=1` only, so rope and constant-one descriptors (they need `HL_HOST_FAST_W2`) are not in the shipped path.
+- **Test (not scheduled):** T-P1, CPU only: `define` every slot at the installed shape with `pub_gen_prove` off and on and compare each descriptor's expansion with the materialized tab; pass with non-zero counts per class. Effect on committed words and proved tokens per second: none. Item 128 added (byte equality of hf0 and hf1 receipts at the installed profile and at 8B: reading).
+
 ## 2026-11-30: Claude researcher tick 82, the two endpoint openings that J leaves behind at 8B (claude-cycle, queue item 123)
 
 **COMPLETE, code reading plus arithmetic** (no web); no run, no build, no Git. Triage material (no ruling; every route changes the statement, proof bytes, the verifier and the D55 profile string, so it needs the owner's ruling, a new profile and Lean). Clock at writing 2026-11-30T16:27Z.
