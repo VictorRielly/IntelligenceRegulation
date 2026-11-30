@@ -1,0 +1,125 @@
+{
+  "source": {
+    "commit": "fd7b309b4293ca6e4c34203a0175715996f34a84",
+    "baseline": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+    "roles": {
+      "reference": {
+        "inventory": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+        "resident_adapter_inventory": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+        "tree": "prover-source"
+      },
+      "candidate": {
+        "inventory": "b148b7159b9a5cd3dad5d00df24f4f7a75163182ca086a46620c66f9f0d92e22",
+        "resident_adapter_inventory": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+        "tree": "guest-source"
+      }
+    },
+    "patch_sha256": "1ed4db72c14ce35c139add7fb0955211339bc97d790b0aab657e7383a7b28317",
+    "probe_sha256": "2805ab6dd19cf149c437ce9e3648a607975666d2a87d8b7a6c88e3a782f19951",
+    "driver_sha256": "e67979f16c7499ff9c3833aeaaf276df64d8d900206a96c6c2f2721b047a698e",
+    "threshold_cpu_seconds": 3.5
+  },
+  "fixture": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activated_planes_compared_to_original": 52
+  },
+  "test_runs": {
+    "reference": {
+      "binary_sha256": "e20b2c4e8e624ad6c9b5ddb6de4d8ad2a3288561b5c96e05dab3ba1e33cf2b18",
+      "checks": {
+        "a24_a_refused_request_creates_nothing_and_the_stream_carries_on": {
+          "test": "private_block::token_io::classify_cli::serve::tests::a24_a_refused_request_creates_nothing_and_the_stream_carries_on",
+          "guard": "c72563b1a267",
+          "log_sha256": "dcaf3fe1bd5de98d6c1d260d38c5004ad7ecf4549eb833601a7ea391856c5eb9"
+        },
+        "host_fast_w2_seal_chain_keeping_and_fast_planted_lookup_miss_refusal": {
+          "test": "private_block::token_io::classify_cli::serve::tests::host_fast_w2_seal_chain_keeping_and_fast_planted_lookup_miss_refusal",
+          "guard": "f7e80cbc24ea",
+          "log_sha256": "a144b91fcd0592cdfb9176057f3a72beaae06479bb8afcd4bf9d9e727c27d631"
+        }
+      }
+    },
+    "candidate": {
+      "binary_sha256": "c65c984fe8fb5247088f46a3526aba894c2a5eeceeb7d7903a84a41f00d83c10",
+      "checks": {
+        "a24_a_refused_request_creates_nothing_and_the_stream_carries_on": {
+          "test": "private_block::token_io::classify_cli::serve::tests::a24_a_refused_request_creates_nothing_and_the_stream_carries_on",
+          "guard": "98284051ecc1",
+          "log_sha256": "a965a97ecdafc32141fe87a15d1f6fb209b18a080e5b53d0be2fdd07b7e8889a"
+        },
+        "host_fast_w2_seal_chain_keeping_and_fast_planted_lookup_miss_refusal": {
+          "test": "private_block::token_io::classify_cli::serve::tests::host_fast_w2_seal_chain_keeping_and_fast_planted_lookup_miss_refusal",
+          "guard": "aa1d8945df62",
+          "log_sha256": "660f7ac723113cffe63a8f62c02de518087f625cf4f5366c87029cf65483c65f"
+        },
+        "resident_seal_preserves_witness_and_public_refusals": {
+          "test": "private_block::argument::accuracy::tests::resident_seal_preserves_witness_and_public_refusals",
+          "guard": "c13170abbf0a",
+          "log_sha256": "186e257bd11ea015d36abd48ad16c38bb52e700acf28d130751cf30a433d26db"
+        },
+        "resident_seal_refuses_changed_export_model_or_block_digest_before_witness": {
+          "test": "private_block::token_io::classify_cli::serve::tests::resident_seal_refuses_changed_export_model_or_block_digest_before_witness",
+          "guard": "12b932f65f08",
+          "log_sha256": "8c12b13187dccde5b8381d7f7d157933506a61793097fff049f52c9c58fd5882"
+        },
+        "resident_3b_load_cpu_price": {
+          "test": "private_block::token_io::classify_cli::serve::tests::resident_3b_load_cpu_price",
+          "guard": "eb4b4af32ab4",
+          "log_sha256": "367c99c06d4916edffbf077987ba1bf3a243b00335f63d6ebfc1bd26101997fd"
+        }
+      }
+    }
+  },
+  "price": {
+    "samples": [
+      {
+        "full_cpu_s": 1.5429110000000001,
+        "retained_check_cpu_s": 5.2000000000000004e-05,
+        "saving_cpu_s": 1.5428590000000002,
+        "first_pair_read_cpu_s": 0.000382
+      },
+      {
+        "full_cpu_s": 1.545099,
+        "retained_check_cpu_s": 3.7000000000000005e-05,
+        "saving_cpu_s": 1.545062,
+        "first_pair_read_cpu_s": 0.000222
+      },
+      {
+        "full_cpu_s": 1.549228,
+        "retained_check_cpu_s": 4.8e-05,
+        "saving_cpu_s": 1.54918,
+        "first_pair_read_cpu_s": 0.00022600000000000002
+      },
+      {
+        "full_cpu_s": 1.544024,
+        "retained_check_cpu_s": 3.7000000000000005e-05,
+        "saving_cpu_s": 1.543987,
+        "first_pair_read_cpu_s": 0.00023
+      },
+      {
+        "full_cpu_s": 1.542588,
+        "retained_check_cpu_s": 5.8e-05,
+        "saving_cpu_s": 1.5425300000000002,
+        "first_pair_read_cpu_s": 0.000219
+      },
+      {
+        "full_cpu_s": 1.54841,
+        "retained_check_cpu_s": 3.8e-05,
+        "saving_cpu_s": 1.548372,
+        "first_pair_read_cpu_s": 0.00023500000000000002
+      },
+      {
+        "full_cpu_s": 1.544961,
+        "retained_check_cpu_s": 5.4000000000000005e-05,
+        "saving_cpu_s": 1.544907,
+        "first_pair_read_cpu_s": 0.00023500000000000002
+      }
+    ],
+    "median_paired_saving_cpu_s": 1.544907,
+    "threshold_cpu_s": 3.5,
+    "clears_price_threshold": false,
+    "median_first_activation_pair_cpu_s": 0.00023
+  },
+  "scope": "Isolated public revalidation price and named refusal cases. Full trained real-caller parity and a six-lane result are separate."
+}
