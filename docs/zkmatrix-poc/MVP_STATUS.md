@@ -946,6 +946,16 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 02:33 UTC, speed (D86/D80): what limits the installed profile, from retained records
+    [Sol's screen, read in full by Claude; record 53286444..., not published].** MEASURED: the installed
+    profile spends 2.27 GPU-busy seconds per 128-position request (17.7 ms a proved position), at 70.9×
+    raw inference; with no idle time at all it would still be 63.5×, so reaching D86's 10× needs at
+    least 84% less GPU work. ASSUMED (a phase split borrowed from an older 8B trace, since the 3B
+    stream has no phase labels): the five domain zero-check slots take about 1.05 s of it, the two
+    source commitments about 0.73 s. On that assumption each next-protocol candidate of
+    `ZK60_NEXT_PROTOCOL_CANDIDATES.md` would give about 55 to 138× at 3B on this machine, none near
+    10×. Next: a measured 3B GPU phase split, and a count of the existing same-proof work removal in
+    the domain slots. The protocol choice stays Victor's (D80).
     **Nov 30, 02:03 UTC, receipt size, J: passes its pre-set lines after one change [MEASURED by Sol;
     record 73b99fff...].** With J's W2 stage moved from the serial CPU encoder to the existing GPU
     encoder (byte-identical: same root, receipt bytes, transcript, draws and tree hashes), the joint
