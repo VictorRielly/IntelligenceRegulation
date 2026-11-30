@@ -3,7 +3,7 @@
 use super::{layout::Layout, shape::{Shape, W16B6B_SHIELD_T128_H24}};
 use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
 use astra_column_multiproof::wide::TowerWire;
-use crate::gpu::metal_wide::WideBackendMode;
+use crate::gpu::{metal_first_fold::FirstFoldBackendMode, metal_wide::WideBackendMode};
 use zk60_b6b_opening_dev::{
     Layout as WideLayout, RowUnion,
     row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof, WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder}},
@@ -23,6 +23,16 @@ fn wide_encoder() -> Result<WideBridge, String> {
     WideBackendMode::from_env()
         .map(WideBridge)
         .map_err(|e| format!("B6b wide encoder: {e}"))
+}
+
+fn bat_wide_encoder() -> Result<WideBridge, String> {
+    WideBackendMode::from_env_bat()
+        .map(WideBridge)
+        .map_err(|e| format!("B6b BAT wide encoder: {e}"))
+}
+
+fn first_fold_backend() -> Result<FirstFoldBackendMode, String> {
+    FirstFoldBackendMode::from_env().map_err(|e| format!("B6b first fold backend: {e}"))
 }
 
 pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
@@ -116,7 +126,9 @@ pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc
 ) -> Result<TowerProof, String> {
     let mut coins = Coins::from_os().map_err(err)?;
     let encoder = wide_encoder()?;
-    tower(lay)?.prove_attached_with(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
+    let bat_encoder = bat_wide_encoder()?;
+    let first_fold = first_fold_backend()?;
+    tower(lay)?.prove_attached_with_backends(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder, &bat_encoder, &first_fold).map_err(err)
 }
 
 pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
