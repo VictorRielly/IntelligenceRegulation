@@ -1,0 +1,94 @@
+{
+  "schema": "zk60-w16b6j-test-audit-fix-preflight/1",
+  "base_commit": "26575600dfe4acbf66eb067ae8125a7fe80e9bac",
+  "base_branch": "size/w16b6j",
+  "patch_file": "results/zk60_agy_b6b_speed_20261129/j_exact_commit_gate/W16B6J_TEST_AUDIT_FIX_ON_26575600D.patch",
+  "patch_bytes": 28789,
+  "patch_sha256": "78ab646748dfc8f8785a830fdbe5833852b5a74ab04c3daeacc561e9db9e9b10",
+  "git_apply_forward_check": "PASS",
+  "git_apply_reverse_check": "PASS",
+  "qualified_j_receipt_bytes": 31275588,
+  "qualified_j_archive_sha256": "42683f4be48a3aec5eefac9f75ab111c538e15eb4e3b81c045246fa3d7043346",
+  "source_identity_check": {
+    "total_gpu_metal_files": 374,
+    "total_six_crate_files": 358,
+    "unchanged_six_crate_files_byte_identical_to_qualified_j": 353,
+    "changed_files_count": 5,
+    "changed_production_files_count": 0,
+    "all_changed_files_strictly_cfg_test": {
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs": true,
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs": true,
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs": true,
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs": true,
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs": true
+    },
+    "unchanged_353_six_crate_files_sha256": "3bd2f908e37dd6dbe322cacb8e89a2d3b5184077f27025209ed5f59230758306",
+    "qualified_j_six_crate_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+    "patched_six_crate_sha256": "66680ff703769aaac4222328d4d87fbab045ccebd8c6652a005ba473ea1f3782"
+  },
+  "changed_files_rationale": [
+    {
+      "file": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs",
+      "cfg_test_gate": "hash_domain.rs:748 #[cfg(test)] #[path = \"hash_domain_tests.rs\"]",
+      "reason": "(1) Add the 5 J production modules to `lane` (58 -> 63), advance `followed` (56 -> 61), and pin J's 2 absorb labels (`joint-boundary-statement` at joint_boundary.rs:85, `joint-boundary-root` at joint_boundary.rs:86) scoped exclusively to `joint_boundary.rs` with bidirectional presence and domain rationale assertions."
+    },
+    {
+      "file": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs",
+      "cfg_test_gate": "private_block.rs:275 #[cfg(test)] mod run_capture;",
+      "reason": "(2) Pin `joint_boundary.rs`, `token_io/compact_wire/joint.rs`, and `wire/joint.rs` in `OWN_SOURCE_FILES` (47 -> 50) and `token_io/classify_joint.rs`, `token_io/classify_joint_run.rs` in `CLASSIFY_SOURCE_FILES` (5 -> 7)."
+    },
+    {
+      "file": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs",
+      "cfg_test_gate": "private_block.rs:322 #[cfg(test)] mod s24_tests;",
+      "reason": "(2) Add `src/private_block/joint_boundary.rs` to the expected top-level `private_block.rs` production module partition (33 -> 34 total: 32 pinned, 2 excused)."
+    },
+    {
+      "file": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs",
+      "cfg_test_gate": "private_block.rs:330 #[cfg(test)] mod s25_tests;",
+      "reason": "(3)-(6) Add the 5 J module graph edges (58 -> 63 production files); classify `joint_boundary.rs:67` `blake3::Hasher::new()` in `CALL_SITES` (32 -> 33) as `J-JB1 \u2014 transcript statement digest (layout binding), domain literal zk60-joint-classifier-boundary-layout-draft/1`; extend the RNG audit to scan all `Coins::` calls across production sources (`Coins::from_os` only: 2 in `block_compact.rs`, 2 in `joint_boundary.rs` at lines 274 and 304, plus `wide/row_fold/native.rs` and `classify_joint_run.rs` checks + non-vacuity); measure W16B6J in `every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length` at its real `L = 26` geometry (79 kinds, including `joint-boundary-statement` 104 B, `joint-boundary-root` 99 B, `J-JB1` 2,361 B, `Coins::from_os` 65 B) and declare the 104 B `F_T` pair (`joint-boundary-statement` vs degree-2 `sc-round`, separated at offset 32 by `le64(24) || \"joint-boundary-statement\"` vs `le64(8) || \"sc-round\"`)."
+    },
+    {
+      "file": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs",
+      "cfg_test_gate": "private_block.rs:74 #[cfg(test)] mod w16r2_tests;",
+      "reason": "(7) Assert `pub(crate) fn verify_core(` has exact single-statement body `verify_core_inner(sh, lay, blk, v, ntt, tr, ph, None)`, and scan `fn verify_core_inner(` for exact count 2 of `pcs::verify_zk_tagged(` and 0 of `pcs::verify_zk(`."
+    }
+  ],
+  "verification_runs": {
+    "seven_targeted_audit_tests": {
+      "guard_run_id": "b33cf5f7aa71",
+      "exit": 0,
+      "wall_s": 224.3,
+      "peak_rss_gib": 4.39,
+      "result": "7 passed; 0 failed; 0 ignored",
+      "key_measurements": {
+        "hash_domain_followed": 61,
+        "s24_private_block_production_modules": 34,
+        "s24_source_pins": 81,
+        "s25_production_files": 63,
+        "s25_zkrng_from_os_on_path": 8,
+        "s25_coins_from_os_sites": [
+          "src/private_block/joint_boundary.rs:274",
+          "src/private_block/joint_boundary.rs:304",
+          "src/private_block/block_compact.rs:98",
+          "src/private_block/block_compact.rs:133"
+        ],
+        "s25_classified_hash_call_sites": 68,
+        "s25_w16b6j_census_blocks": 26,
+        "s25_w16b6j_census_kinds": 79,
+        "s25_w16b6j_declared_104b_pair": "joint-boundary-statement (32 B) vs sc-round (48 B) in F_T, separated at offset 32"
+      }
+    },
+    "sibling_audit_and_capture_tests": {
+      "guard_run_id": "b88138616432",
+      "exit": 0,
+      "wall_s": 28.77,
+      "peak_rss_gib": 1.37,
+      "result": "40 passed; 0 failed; 9 ignored",
+      "modules": [
+        "private_block::hash_domain::tests",
+        "private_block::s24_tests",
+        "private_block::run_capture_tests"
+      ]
+    }
+  }
+}

@@ -1500,8 +1500,15 @@ fn w16r2_the_lemmas_load_bearing_invariants_are_pinned() {
     // the W16R2 verifier paths
     let proto = source("src/private_block/protocol.rs");
     let vc = body(&proto, "pub(crate) fn verify_core(");
-    assert_eq!(vc.matches("pcs::verify_zk_tagged(").count(), 2, "verify_core does not verify A and H through verify_zk_tagged");
-    assert!(!vc.contains("pcs::verify_zk("), "verify_core calls the untagged verifier");
+    let vc_body: Vec<&str> = vc.lines().skip(1).take_while(|l| l.trim() != "}").map(str::trim).filter(|l| !l.is_empty()).collect();
+    assert_eq!(
+        vc_body,
+        vec!["verify_core_inner(sh, lay, blk, v, ntt, tr, ph, None)"],
+        "verify_core is no longer a direct delegation to verify_core_inner with the same arguments:\n{vc}"
+    );
+    let vci = body(&proto, "fn verify_core_inner(");
+    assert_eq!(vci.matches("pcs::verify_zk_tagged(").count(), 2, "verify_core_inner does not verify A and H through verify_zk_tagged");
+    assert!(!vci.contains("pcs::verify_zk("), "verify_core_inner calls the untagged verifier");
     let run = source("src/private_block/run.rs");
     assert!(!run.contains("pcs::verify_zk(&"), "a run verifies a boundary or an endpoint through the untagged verifier");
     // review F4 (d) / the re-check's finding 5: the D55 fork verifier too (a

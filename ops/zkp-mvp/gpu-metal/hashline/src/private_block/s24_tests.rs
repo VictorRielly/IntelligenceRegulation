@@ -533,6 +533,8 @@ fn the_capture_writer_pins_every_run_layer_source_it_depends_on() {
             "src/private_block/boundary.rs",
             "src/private_block/endpoint_g.rs",
             "src/private_block/hash_domain.rs",
+            // W16B6J: additive joint classifier boundary adapter, pinned (33 -> 34)
+            "src/private_block/joint_boundary.rs",
             "src/private_block/layout.rs",
             // M26 (2026-11-01): the Metal round-kernel codegen, production
             // under `gpu-metal` (`#[cfg(feature = "gpu-metal")]`), pinned
