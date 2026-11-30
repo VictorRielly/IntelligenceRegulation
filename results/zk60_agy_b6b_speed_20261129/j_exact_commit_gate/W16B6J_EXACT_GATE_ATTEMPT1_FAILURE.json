@@ -1,0 +1,135 @@
+{
+  "status": "failed-stopped-at-hashline-lib-bins",
+  "commit": "26575600dfe4acbf66eb067ae8125a7fe80e9bac",
+  "six_crate_inventory_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+  "native_git_tree": "9e6573af5a881af56c9006b79c1442760537db28",
+  "completed_guards": {
+    "build-metal": {
+      "run_id": "cfb8ea642914",
+      "guard_sha256": "61d429b28fdf927d2737778dcf4028bf477deb360d9d9da836fee7bd909c2a78",
+      "log_sha256": "c773169bf83ff2a45749541dab9f81ab8883a6d28eb664e363a45e358b8eac44",
+      "exit": 0,
+      "child_rc": 0,
+      "child_wall_seconds": 73.35446286201477,
+      "peak_rss_gib": 2.01,
+      "peak_vram_mib": null,
+      "ts_end": "2026-11-30T05:16:22Z"
+    },
+    "build-cpu": {
+      "run_id": "4e8630d99248",
+      "guard_sha256": "e4a547dd02c87dfc849933c0ed388ea0f45ea8cfc0496900f6690cd8024dce3f",
+      "log_sha256": "cce7c0826272a5b5a8f8990fbf60eade704e0738f7df464961ccd9bb3858e83f",
+      "exit": 0,
+      "child_rc": 0,
+      "child_wall_seconds": 62.59370994567871,
+      "peak_rss_gib": 1.87,
+      "peak_vram_mib": null,
+      "ts_end": "2026-11-30T05:17:24Z"
+    },
+    "suite-hashline-integration": {
+      "run_id": "0cad24d23b8e",
+      "guard_sha256": "0b633d0e1aee07e020ac869abf823fe39d7be7c20bc94deb2aec33f185563567",
+      "log_sha256": "ac8adaa0acc83965b9ebaa02496fe0c02862d83cad12ce0cbde95e428d075123",
+      "exit": 0,
+      "child_rc": 0,
+      "child_wall_seconds": 152.83658504486084,
+      "peak_rss_gib": 5.5,
+      "peak_vram_mib": 3749,
+      "ts_end": "2026-11-30T05:19:57Z"
+    },
+    "suite-hashline-docs": {
+      "run_id": "92d536facb17",
+      "guard_sha256": "09bf93e45900d9451653252a612ba9e07319ae42371a84672ed68ba2d34b34b1",
+      "log_sha256": "acf6694b38c96d531de7e243aafcc2f120d32a599e5d567de94ba2161248372f",
+      "exit": 0,
+      "child_rc": 0,
+      "child_wall_seconds": 0.700814962387085,
+      "peak_rss_gib": 0.34,
+      "peak_vram_mib": 512,
+      "ts_end": "2026-11-30T05:19:58Z"
+    },
+    "suite-hashline-lib-bins": {
+      "run_id": "4029bd7f6024",
+      "guard_sha256": "137abc9e19c8258e9aec6bf31ab744b17e3c84d4684bb20684125289b51b7c14",
+      "log_sha256": "00efc6ec8e16e2fae1a4c112d70e3f9a6453ba31c222e42ca78ebb2b614c5ca7",
+      "exit": 101,
+      "child_rc": 101,
+      "child_wall_seconds": 620.4894640445709,
+      "peak_rss_gib": 8.69,
+      "peak_vram_mib": 1413,
+      "ts_end": "2026-11-30T05:30:19Z"
+    }
+  },
+  "passing_suites_before_stop": {
+    "hashline-integration": {
+      "passed": 148,
+      "failed": 0,
+      "ignored": 2,
+      "targets": 27
+    },
+    "hashline-docs": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "failing_suite": {
+    "name": "hashline-lib-bins",
+    "lib_passed": 1064,
+    "lib_failed": 7,
+    "lib_ignored": 158,
+    "bin_passed": 0,
+    "bin_failed": 0,
+    "failures": [
+      {
+        "test": "private_block::hash_domain::tests::every_absorb_label_on_the_path_is_in_the_table",
+        "site": "src/private_block/hash_domain_tests.rs:495",
+        "cause": "Label scanner lane list & followed==56 omit the 5 new J production modules (joint_boundary.rs, token_io/classify_joint.rs, token_io/classify_joint_run.rs, token_io/compact_wire/joint.rs, wire/joint.rs) and joint_boundary.rs absorb labels (joint-boundary-statement, joint-boundary-root)."
+      },
+      {
+        "test": "private_block::s24_tests::the_capture_writer_pins_every_run_layer_source_it_depends_on",
+        "site": "src/private_block/s24_tests.rs:518",
+        "cause": "private_block.rs gained production module src/private_block/joint_boundary.rs (34 vs 33 expected in s24_tests/run_capture pin list)."
+      },
+      {
+        "test": "private_block::s25_tests::every_hash_call_site_in_the_lanes_own_sources_is_classified",
+        "site": "src/private_block/s25_tests.rs:1868",
+        "cause": "Production module graph gained 5 J edges; joint_boundary.rs:67 blake3::Hasher::new() must also be classified."
+      },
+      {
+        "test": "private_block::s25_tests::no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_system",
+        "site": "src/private_block/s25_tests.rs:1868",
+        "cause": "Same 5 missing J module edges in s25_tests.rs (joint_boundary.rs uses Coins::from_os() only)."
+      },
+      {
+        "test": "private_block::s25_tests::r18_the_census_reads_the_batch_files_through_their_path_lines",
+        "site": "src/private_block/s25_tests.rs:1868",
+        "cause": "Same 5 missing J module edges in s25_tests.rs."
+      },
+      {
+        "test": "private_block::s25_tests::every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length",
+        "site": "src/private_block/token_io/classify.rs:457",
+        "cause": "s25_tests.rs:806 calls census_classify_statement(p, 2) for every registered_classify_runs() profile, hitting classify_joint::account which requires blocks == 26 (BLOCKS)."
+      },
+      {
+        "test": "private_block::w16r2_tests::w16r2_the_lemmas_load_bearing_invariants_are_pinned",
+        "site": "src/private_block/w16r2_tests.rs:1503",
+        "cause": "W16B6J refactored protocol::verify_core into a 1-line wrapper calling verify_core_inner; source scan of pub(crate) fn verify_core( found 0 instead of 2 pcs::verify_zk_tagged( calls."
+      }
+    ]
+  },
+  "remaining_unrun": [
+    "suite-wide-native",
+    "suite-zkp-core",
+    "suite-multiproof",
+    "suite-private-block-kernel",
+    "suite-private-block-kernel-shaped",
+    "registry-layout-golden-words",
+    "joint-parameter-words",
+    "permission-control",
+    "8 archive replays",
+    "frozen /2 guest refusal & 6 cross-selector refusals",
+    "Sol v4 real-caller fixed-coin overlay (17 guarded commands)"
+  ],
+  "production_crypto_impact": "None observed: all 7 failures are in #[cfg(test)] static-audit/census/source-scan tests (hash_domain_tests.rs, s24_tests.rs, s25_tests.rs, w16r2_tests.rs, and test-only census_classify_statement/run_capture pins). No shipping prover/verifier crypto logic failed."
+}
