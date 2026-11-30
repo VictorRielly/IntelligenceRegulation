@@ -423,3 +423,5 @@ fn a30_table_and_block_digests_are_identical_with_switch_on_and_off() {
 
 // D63 Item (9c): W16R2_SHIELD_T128_H24 layout count audit and 26-layer export_u1 witness parity reference (test only; lives in `src/`)
 #[cfg(test)] #[path = "../../d63_item9_export_u1_tests.rs"] mod d63_item9_export_u1_tests;
+// D63 Tick 81 T-X1: W16R2_SHIELD_T128_H24 export_u1 public-table corpus export & PubGen/nG/pad audit (test only; lives in `src/`)
+#[cfg(test)] #[path = "../../d63_tx1_export_u1_tables_tests.rs"] mod d63_tx1_export_u1_tables_tests;
