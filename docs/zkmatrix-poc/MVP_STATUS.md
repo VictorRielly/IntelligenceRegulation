@@ -946,6 +946,14 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 03:51 UTC, receipt size, 8B (an option, not built): the small-receipt design would bring
+    the 8B request from 818.7 MB to about 36 to 38 MB [Sol's count, read by Claude; record
+    d6fc0f7c..., not published].** The 8B blocks pack into the same 36/40 wide rows as the classifier's,
+    and one joint commitment can span the 31 internal boundary planes of the fork/join run (2.2 MB with
+    the two external endpoints, against 33.5 MB today). That is a model for the hidden-plane 8B shape,
+    not a trained next-token receipt; its proving cost is a scenario of 37 to 56 s and 284 to 430 CPU
+    seconds per request. D83's acceptance was the classifier request, so this is a further option for
+    Victor to weigh against the D86 speed work.
     **Nov 30, 03:17 UTC, speed (D86/D80): what padding costs the 3B classifier [Sol's count, read by
     Claude; record a50dacbe..., not published].** COUNTED: about 27% of the installed profile's
     commitment rows are padding, mostly the MLP width (9,216 laid out as 16,384) rather than the
