@@ -1,6 +1,6 @@
 # Where the MVP stands, in plain words
 
-**The short answer, Nov 26, 06:16 UTC, refreshed Nov 29, 18:34 UTC** [written by Claude, the co-coordinator; every figure is
+**The short answer, Nov 26, 06:16 UTC, refreshed Nov 30, 15:36 UTC** [written by Claude, the co-coordinator; every figure is
 repeated from the dated entry named beside it, where its limits are]. The dated entries follow this
 block. The numbered sections 1 to 4 at the end of the page were written in September about an
 earlier design and are kept as history.
@@ -25,11 +25,14 @@ earlier design and are kept as history.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
-application, regulating AI companies, 1× is the target, 5× a cause for concern and 10× too slow;
+application, regulating AI companies, 1× is the target and 5× a cause for concern;
 Victor expects the factor to fall as models grow, so each figure is stated at its model size; other
 applications may run slower (D86, Nov 29). **Measured Nov 30 at 3B on this Mac: about 71× for the
 installed profile and, after the third speed batch, about 195× for the small receipt (412× before),
-in steady state** (entries of 01:12 and 04:45 UTC). The absolute headline is at least 110 proved tokens a
+in steady state, and 197.5× for J, the 31.3 MB receipt** (entries of 01:12, 04:45 and 09:28 UTC). Sol's screen finds the installed profile
+would still be 63.5× with the GPU never idle, and none of the listed next-protocol candidates comes
+near 10× at 3B on this machine; Sol's count predicts the factor falls with model size (8B about 41×,
+not yet measured) [Nov 30, 02:33 and 02:50 UTC]. The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -57,7 +60,13 @@ Mac. A request counts as 128 tokens, padding included.
   30, 00:39 UTC]; more is staged; speed is judged by D86's factor against raw
   inference. Its security figure is checked: 97.38 bits for the whole run for `/1` (about
   97.49 for `/2` by the same sum) against 97.96 for the installed profile, all above the minimum of
-  95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production.
+  95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production. **The smallest so far is
+  J,** the joint boundary commitment (merged, tagged `w16b6j-dev-v1`): **31.3 MB** (31,275,588
+  bytes) with 37.6 s of proof generation and a 12.0 s CPU-only check, floor 97 bits [MEASURED by
+  Antigravity; Nov 30, 05:09 and 09:07 UTC]; Claude re-verified the tagged receipt with the gate's
+  rebuilt CPU verifier at 15:33 UTC (accepted, 12.2 s). In a six-lane stream it gives 18.15 proved
+  positions a second (197.5×), median 31.31 MB, peak memory 125.7 GiB [Nov 30, 09:28 UTC]. Same
+  limits as `/2`, and the app does not offer it yet.
 - **What the proved positions hold:** on two public text workloads the author's own text is 9.9% and
   5.8% of the proved positions; the rest is the fixed policy text, the same text read again by the
   other two policies, overlap and padding. At the six-lane rate that is a projected 4.8 and 2.8
@@ -135,7 +144,7 @@ Mac. A request counts as 128 tokens, padding included.
 
 **Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83,
 D85 and D86 (from a collaborator filling in for Victor, with Victor's own note in D86): speed is
-judged by the factor of raw inference over proof throughput (target 1×, 5× a concern, 10× too slow),
+judged by the factor of raw inference over proof throughput (target 1×, 5× a concern),
 no large generated data is published, and the two D63 Lean statements come once performance and
 resource usage are settled [Nov 29, 23:27, 23:39 and 23:53 UTC]; (2) crashes: should a server
 survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
@@ -949,6 +958,20 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 16:05 UTC, readiness check (by Claude, at the console's request).** The published head,
+    the three tags and the J receipt agree: the J archive and both rebuilt verifiers match the tag's
+    hashes, and the CPU verifier accepts the receipt again today (31,275,588 bytes, 97 bits, 12.2 s).
+    They had been kept only in a temporary folder and are now copied outside the repository with their
+    hashes. The app's 323 tests pass with no proof run, given the retained tokenizer files; its run
+    instructions still describe the laptop. The repository's Python suite is not green on this Mac
+    (47 failures and 28 errors of 1,413), and none traces to the code: they come from tools and files
+    that stayed on the laptop, macOS path differences, uncommitted edits and untracked test drafts.
+    Against the targets: receipt size is met; the D86 factor (target 1×) and D65's 110 proved tokens
+    a second are not, at 3B; the security floor is met. Three of Antigravity's Lean branches for the
+    D63 statements, held since Nov 29 while efficiency came first, are read: the warning cleanup is merged (whole tree builds with no warning, standard
+    axioms only), the export audit waits for a test build at the current head, and the third needs a
+    rebase. Antigravity's queue for this week is in the coordination file. The free
+    disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
     **Nov 30, 12:18 UTC, evidence gap (tick 81) [COUNTED by the researcher from the export tests and
     logs; citations checked by Claude]:** no value-by-value check of the public tables (mask, rope,
     gamma, the supports, the group column) has run at the installed classifier profile. The checks of
@@ -1099,8 +1122,7 @@ item was re-checked against the source by the coordinator.
     running; records 8ebffa1c... and 2e68608d...].** Raw inference ran at 3,584 padded positions a
     second steady (1,639 including its own start-up). Factors, steady / from a cold start /
     including every receipt check: installed 70.9× / 43.9× / 80.5×; small 411.6× / 199.9× / 280.0×.
-    D86's levels are a target of 1×, a concern at 5× and too slow at 10×, so both profiles are far
-    from them at this size; Victor expects the factor to fall as models grow. A second raw engine
+    D86's target is 1×, with 5× a concern; Victor expects the factor to fall as models grow. A second raw engine
     (llama.cpp with an 8-bit conversion of the same checkpoint) gives 71.1× and 412.6×, so the factor
     does not hinge on the engine chosen [MEASURED; record 79142e78...]. Batches 3 and 4, staged
     as source, cut the small receipt's CPU seconds; by Antigravity's model they would bring it near
