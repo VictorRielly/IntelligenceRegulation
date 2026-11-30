@@ -1,0 +1,103 @@
+{
+ "today": {
+  "boundary": 1030592,
+  "endpoint": 761728,
+  "boundaries_31": 31948352,
+  "endpoints_2": 1523456,
+  "tail": 33471808,
+  "share_of_receipt": 0.0409
+ },
+ "J31_full_paths": {
+  "committed_rows": 34,
+  "fold_rows": 32,
+  "fold_rounds": 5,
+  "sites": 62,
+  "mask_cells": 124,
+  "N_log": 20,
+  "t1": 275,
+  "stage1": 261800,
+  "fold_msgs": 176,
+  "tower": 349120,
+  "total": 611128,
+  "fits_ntt_log_max_20": true,
+  "err_log2": {
+   "fold": -105.68,
+   "column": -114.07,
+   "tower": -106.32,
+   "added": -104.96
+  },
+  "rest_row_cells_needed": 561,
+  "rest_row_cells": 16384,
+  "with_2_endpoints_apart": 2134584,
+  "saving_vs_today": 31337224,
+  "tail_share_of_receipt": 0.0026
+ },
+ "J31_shared_siblings": {
+  "committed_rows": 34,
+  "fold_rows": 32,
+  "fold_rounds": 5,
+  "sites": 62,
+  "mask_cells": 124,
+  "N_log": 20,
+  "t1": 275,
+  "stage1": 182685,
+  "fold_msgs": 176,
+  "tower": 257144,
+  "total": 440037,
+  "fits_ntt_log_max_20": true,
+  "err_log2": {
+   "fold": -105.68,
+   "column": -114.07,
+   "tower": -106.36,
+   "added": -104.98
+  },
+  "rest_row_cells_needed": 561,
+  "rest_row_cells": 16384,
+  "with_2_endpoints_apart": 1963493,
+  "saving_vs_today": 31508315,
+  "tail_share_of_receipt": 0.0024
+ },
+ "J33_hypothetical": {
+  "committed_rows": 36,
+  "fold_rows": 34,
+  "fold_rounds": 6,
+  "sites": 66,
+  "total": 615560,
+  "err_log2": {
+   "fold": -105.42,
+   "column": -114.07,
+   "tower": -106.32,
+   "added": -104.79
+  }
+ },
+ "W16B1_t139_31": {
+  "t": 139,
+  "each": 424568,
+  "total": 13161608,
+  "with_2_endpoints_apart": 14685064,
+  "shared": 13582301
+ },
+ "err": {
+  "removed_log2": -107.44,
+  "added_log2": -104.96,
+  "net_log2": -105.25,
+  "change_of_97_bit_figure": -0.0047
+ },
+ "prover": {
+  "today_ntt_points": 38600704,
+  "j_ntt_points": 35651584,
+  "today_leaf_bytes": 341311488,
+  "j_leaf_bytes": 318767104,
+  "j_resident": {
+   "data": 142681136,
+   "encoded": 285212672,
+   "merkle": 67108864
+  },
+  "planes_i16_bytes": 32505856,
+  "j_resident_total": 495002672
+ },
+ "head_frame": {
+  "roots_today": 992,
+  "root_j": 32
+ }
+}

@@ -949,6 +949,14 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 08:17 UTC, research tick 80 (J for the 8B fork/join run) [Claude researcher, reading and
+    arithmetic; script re-run identically, citation checked]: confirms Sol's 03:50 UTC count
+    independently.** The fork/join run already prepares and commits every internal boundary plane
+    before any fork starts, so one joint commitment can cover 31 of the 33 planes; the two endpoints
+    stay outside, because their owners commit them before proving. The 8B request's boundary tail
+    would fall from 33.5 MB to about 2.0 to 2.1 MB by model (Sol's count: 2.2 MB), with the whole-run
+    soundness figure moving by under 0.01 bits. Model figures only; the 8B small receipt remains an
+    option for Victor.
     **Nov 30, 05:09 UTC, receipt size: the joint boundary commitment J proves the trained classifier
     request in 31,275,588 bytes (31.3 MB) [MEASURED by Antigravity's single qualification under the
     new development profile `w16b6j-dev-only/1`, on the third speed batch's merge; read back by
