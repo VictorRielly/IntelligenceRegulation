@@ -1,0 +1,218 @@
+{
+  "task": "D63 Tick 81 T-X1 (plus Tick 83 T-P1 and Item 128 parity audits)",
+  "date_utc": "2026-11-30",
+  "branch": "agy/d63-tx1-export-u1-tables",
+  "base_commit": "d89c0ecdf",
+  "profile": "W16R2_SHIELD_T128_H24",
+  "export_name": "export_u1",
+  "verdict": "PASS",
+  "production_code_changes": 0,
+  "files_changed": [
+    "ops/zkp-mvp/gpu-metal/hashline/src/d63_tx1_export_u1_tables_tests.rs",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2_tests.rs",
+    "formal/ZK60Formal/BlockW16U1ExportCheck.lean",
+    "results/zk60_d63_tx1_20261130/TX1_EXPORT_U1_PUBLIC_TABLES_RESULT.json",
+    "results/zk60_d63_tx1_20261130/TX1_EXPORT_U1_PUBLIC_TABLES_RESULT.md"
+  ],
+  "external_corpora": {
+    "short": {
+      "filename": "tx1_u1_layer0_short.txt",
+      "bytes": 466997,
+      "sha256": "f42bd142aa3af1a19cac6384c40572cf0f3785aa68629efdbc1f3abf5dbc722e"
+    },
+    "full": {
+      "filename": "tx1_u1_layer0_full.txt",
+      "bytes": 78247802,
+      "sha256": "46b07a5938e2c2580e1947cb4695df3c22a1105ca90e2dbac159020738a8a6b9"
+    }
+  },
+  "guard_runs": [
+    {
+      "run_id": "fb361ae563f7",
+      "label": "agy-tx1-rust-build",
+      "class": "build",
+      "exit_code": 0,
+      "child_wall_s": 38,
+      "peak_rss_gib": 4.35,
+      "notes": "CPU-only release test binary (--no-default-features, LTO off, codegen-units=16)"
+    },
+    {
+      "run_id": "aa52bdb30c97",
+      "label": "agy-tx1-rust-export",
+      "class": "cpu",
+      "exit_code": 0,
+      "child_wall_s": 48,
+      "peak_rss_gib": 3.82,
+      "notes": "26-layer export_u1 pre-audit + Layer-0 prove_core/verify_core + T-P1 PubGen parity + Item 128 3-way CoreProof byte identity + short/full external corpus export (HL_GPU=0)"
+    },
+    {
+      "run_id": "cfd30e59a6f3",
+      "label": "agy-tx1-lean-build-v4",
+      "class": "build",
+      "exit_code": 0,
+      "child_wall_s": 6,
+      "peak_rss_gib": 4.17,
+      "notes": "Zero-warning build of standalone ZK60Formal.BlockW16U1ExportCheck (not imported by formal/ZK60Formal.lean)"
+    },
+    {
+      "run_id": "42a7c77619ad",
+      "label": "agy-tx1-lean-short-v2",
+      "class": "cpu",
+      "exit_code": 0,
+      "child_wall_s": 286,
+      "peak_rss_gib": 4.04,
+      "notes": "SHORT + neg: 350 passed, 0 failed; 63 of 63 negative controls caught"
+    },
+    {
+      "run_id": "3e400263144a",
+      "label": "agy-tx1-lean-full-v2",
+      "class": "cpu",
+      "exit_code": 0,
+      "child_wall_s": 594,
+      "peak_rss_gib": 4.60,
+      "notes": "FULL + neg: 2,070 passed, 0 failed; 81 of 81 negative controls caught"
+    },
+    {
+      "run_id": "c16aad4fb842",
+      "label": "agy-tx1-axioms-s25-s33",
+      "class": "cpu",
+      "exit_code": 0,
+      "child_wall_s": 15,
+      "peak_rss_gib": 4.69,
+      "notes": "Lean #print axioms audit + forbidden-token scan + Rust s25_tests (20/20) + s33_tests (10/10)"
+    }
+  ],
+  "stop_lines": {
+    "max_rss_gib_limit": 96.0,
+    "observed_peak_rss_gib": 4.69,
+    "max_wall_secs_limit": 14400,
+    "observed_max_leaf_wall_secs": 594,
+    "min_free_disk_gib_limit": 45.0,
+    "observed_free_disk_gib_min": 92.0
+  },
+  "lean_checks": {
+    "layer_checked": 0,
+    "registered_gate": 20,
+    "registered_nG": 3,
+    "non_fold_public_tables": 40,
+    "non_fold_host_tables": 14,
+    "non_fold_lookup_tables": 26,
+    "non_fold_fp2_entries": 9617408,
+    "sampled_fold_slots": [5, 6, 7, 10, 11, 12, 13],
+    "sampled_fold_entries": 1280,
+    "sampled_wcol_columns": 1280,
+    "padded_wcol_columns_verified_zero": 384,
+    "logup_sum_claim_parts": 88,
+    "short_run": {
+      "passed": 350,
+      "failed": 0,
+      "breakdown": {
+        "parse": 1,
+        "header": 1,
+        "layer_u1": 2,
+        "slots": 23,
+        "shape": 1,
+        "widths": 1,
+        "data": 1,
+        "pad_stored": 3,
+        "kinds": 24,
+        "tables": 1,
+        "length": 40,
+        "fingerprint": 80,
+        "ends": 80,
+        "fold_samples": 1,
+        "sum_claim": 90,
+        "done": 1
+      },
+      "neg_caught": 63,
+      "neg_total": 63,
+      "log_sha256": "875eddddd26e73ed6b8e6264e4d52326044a121c7794eb15451d7c0217783071"
+    },
+    "full_run": {
+      "passed": 2070,
+      "failed": 0,
+      "breakdown": {
+        "parse": 1,
+        "header": 1,
+        "layer_u1": 2,
+        "slots": 23,
+        "shape": 1,
+        "widths": 1,
+        "data": 1,
+        "pad_stored": 387,
+        "kinds": 24,
+        "tables": 1,
+        "length": 40,
+        "fingerprint": 80,
+        "ends": 80,
+        "entries": 40,
+        "pad_tables": 9,
+        "fold_samples": 1288,
+        "sum_claim": 90,
+        "done": 1
+      },
+      "neg_caught": 81,
+      "neg_total": 81,
+      "log_sha256": "55892f9cbdc795484c27bdca09b0684df7a718c3898ffcbdb30792413e254f78"
+    }
+  },
+  "pad_tail_verdicts": {
+    "gamma_a_stored_and_table_14_0": "PASS (all 1,024 stored pad entries [3072..4096) == 0 across all 26 layers; all 131,072 table pad entries == 0 on layer 0)",
+    "gamma_m_stored_and_table_14_1": "PASS (all 1,024 stored pad entries [3072..4096) == 0 across all 26 layers; all 131,072 table pad entries == 0 on layer 0)",
+    "supp_D_tables_0_0_1_0_14_2": "PASS (1 on [0..3072), 0 on all 131,072 pad entries [3072..4096) per token row across all 3 tables)",
+    "group_col_table_18_0": "PASS (0 on all 917,504 pad entries [9216..16384) across 128 token rows)",
+    "supp_F_table_18_1": "PASS (1 on [0..9216), 0 on all 917,504 pad entries [9216..16384))",
+    "supp_L_table_3_0": "PASS (1 on [0..1152), 0 on all 15,232 pad entries [1152..16384))",
+    "act_gate_table_19_17": "PASS (1 on [0..12288) for nG=3, 0 on all 4,096 pad entries [12288..16384))",
+    "sampled_padded_wcol_columns": "PASS (all 384 sampled padded input weight columns across Q, K, V, G, U, D are identically zero)",
+    "tokens_and_q_heads_onto_axes": "PASS (tokens=t_pad=128, q_heads=h_pad=32, trueSlot all 1, headSlot=0..31: zero pad entries on causal mask and RoPE)"
+  },
+  "finding_5_nG_closure": {
+    "reference": "W16R2_PUBLIC_TABLES_READ_20261127.md Finding 5",
+    "layers_audited": 26,
+    "all_26_cs6_digests_matched": true,
+    "all_26_nG_matched_shieldExportU1": true,
+    "layer_0_nG": 3,
+    "accuracy_public_domain": "zk60-low-public/v2\\0",
+    "nG_encoded_len_stride_bytes": 8208,
+    "all_26_act_2048_zero": true,
+    "all_26_group_ids_in_range": true,
+    "status": "CLOSED (run-verifier CS-6 pins BlockPublic::digest() over length-framed AccuracyPublic::encode(), which binds groups.len() as u64 plus all group tables and scales; every layer 0..25 of export_u1 matches RunShapeShieldU1.shieldExportU1[k].nG)"
+  },
+  "tick_83_tp1_and_item_128_audit": {
+    "deployed_mode_hf1_w2_0": {
+      "pub_gen_tables_compared": 11,
+      "fp2_entries_compared": 7897088,
+      "mismatches": 0
+    },
+    "w2_mode_hf1_w2_1": {
+      "pub_gen_tables_compared": 16,
+      "fp2_entries_compared": 9224192,
+      "mismatches": 0
+    },
+    "core_proof_three_way_byte_identity": {
+      "modes": ["(hf=0, w2=0)", "(hf=1, w2=0)", "(hf=1, w2=1)"],
+      "all_byte_identical": true,
+      "production_verify_core_passed": true
+    }
+  },
+  "lean_axiom_audit": {
+    "standalone_not_imported_by_ZK60Formal": true,
+    "forbidden_tokens_in_code": 0,
+    "theorems": {
+      "ZK60.Exec.Block.Join.W16U1.Chk.pubsU1_pubsU1F": ["propext", "Classical.choice", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.fold_entry_of": ["propext", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.foldSampleU1_eq": ["propext", "Classical.choice", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.fastFoldSampleU1_eq": ["propext", "Classical.choice", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.fprintA_eq_fprint": ["propext", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.fastTabU1_eq": ["propext", "Classical.choice", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.fastTabU1_eq_pubsU1": ["propext", "Classical.choice", "Quot.sound"],
+      "ZK60.Exec.Block.Join.W16U1.Chk.sumRange_eq": [],
+      "ZK60.Exec.Block.Join.W16U1.Chk.foldTerm_eq": ["propext", "Classical.choice", "Quot.sound"]
+    }
+  },
+  "rust_regression_checks": {
+    "s25_tests": {"passed": 20, "failed": 0},
+    "s33_tests": {"passed": 10, "failed": 0}
+  }
+}
