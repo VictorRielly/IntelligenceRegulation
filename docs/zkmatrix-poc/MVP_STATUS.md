@@ -979,6 +979,15 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Nov 30, 22:18 UTC, Lean evidence (D63): the installed classifier's public tables now match
+    the Lean model value for value [Antigravity's test T-X1, gated and merged by Claude,
+    `fc2381c4f`].** On layer 0 of the installed export, all 40 public tables (9.6 million entries,
+    padded tails included) and 1,280 sampled weight-fold entries equal the merged model's tables:
+    2,070 checks passed, none failed, and all 81 deliberately corrupted controls were caught. The
+    activation-group count is pinned on all 26 layers, which closes the last open finding of the
+    Nov 27 read. Two follow-ups pass at the same shape: the prover's compact table descriptors equal
+    the full tables (T-P1), and the proof bytes are identical with the speed switches off and on.
+    This closes the gaps of the 12:18 and 20:16 entries below.
     **Nov 30, 20:16 UTC, evidence gap (tick 81's follow-up, tick 83) [COUNTED by the researcher
     from the tests and gate logs; citations checked by Claude]:** the installed app's prover builds
     some public tables from compact descriptors to save time. A test compares those descriptors with
