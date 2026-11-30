@@ -946,6 +946,14 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 01:20 UTC, research tick 78 (boundary and endpoint openings): small, and not reached by
+    the older B6a switch [Claude researcher, reading and arithmetic; script re-run identically, key
+    citations checked].** In the built B6a tree the switch covers only the A and H openings; the 31
+    boundary and 2 endpoint openings of an 8B request keep today's form (33.5 MB, 4.1% of its 818.7 MB
+    receipt). Checking them takes about 0.17 to 0.22 s on one thread (5.2 ms a boundary opening,
+    MEASURED on the installed binary), so they do not limit verification. Tick 58's "1.88 s serial
+    part" is withdrawn: no retained record supports it. For the classifier, the joint commitment J
+    already replaces these openings; the same idea for the 8B join is queued as research item 121.
     **Nov 30, 01:12 UTC, speed: the first D86 factor is measured: at 3B on this Mac, proving costs
     about 71 times raw inference with the installed profile and about 412 times with the small
     receipt, in steady state [MEASURED by Astra; raw inference by MLX on the original BF16

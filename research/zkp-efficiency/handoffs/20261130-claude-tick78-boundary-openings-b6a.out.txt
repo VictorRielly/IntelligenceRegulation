@@ -1,0 +1,20 @@
+data rows 32 | boundary rows 38 groups 2 vectors 3 | endpoint rows 37 groups 1 vectors 2
+boundary opening bytes 1030592 (plan table: 1,030,592)
+endpoint opening bytes 761728
+8B D55 tail bytes: 31 boundaries + 2 endpoints = 33471808 = 4.09 % of 818,728,480
+classifier 27 boundaries = 27825984 = 4.16 % of 669,561,472
+boundary: 6 encodes, 2.163 M butterflies, one thread 4.79 to 6.00 ms (encodes only)
+endpoint: 4 encodes, 1.442 M butterflies, one thread 3.19 to 4.00 ms (encodes only)
+endpoint scaled from the measured row: 3.47 (median) to 4.60 ms (max)
+8B tail, one thread: 168 to 223 ms
+classifier, 26 table rows at one thread: 135 ms (to 179); the 27th is inside OUT-C's 21 ms row
+8B tail, default pool (ASSUMED perfect overlap to none): 57 to 168 ms
+one-thread 8B request, diagonal weights: 8.815 s (set1, t1 mean of 9.04 and 8.59)
+  tail share one thread: 1.9 to 2.5 %
+default-pool serial line 3.34 to 3.77 s; six-worker line 1.25 to 1.71 s (set1)
+  tail share of the serial line: 1.5 to 5.0 %
+  tail share of the six-worker line: 3.3 to 13.5 %
+  against tick 58's 1.88 s: 3.0 to 8.9 % (that figure is withdrawn; see handoff)
+  classifier: 26 x 5.2 ms = 135 ms of 9,620 ms of block-proof checks = 1.4 %
+  at most the re-encodes: boundary 5.2 ms a block out of 338.9 ms = 1.5 %
+bytes the switch would remove (plan 333.4 vs 354.0 MB, classifier): 20.6 MB
