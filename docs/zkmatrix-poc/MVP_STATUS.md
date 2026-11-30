@@ -49,8 +49,10 @@ Mac. A request counts as 128 tokens, padding included.
   single-threaded CPU code, and the first speed batch (D84, byte-neutral, merged) brought it to
   94.6 s, with its CPU-only check at 12.2 s [MEASURED; Nov 29, 21:41 UTC]. Its second revision
   (`/2`, tagged `w16b6b-dev-v2`) proves the same request in **46.2 MB** with 88.4 s of proof
-  generation, about 7.8 times the installed profile's 11.3 s, and a 12.2 s CPU-only check; more
-  speed fixes are staged [MEASURED; Nov 29, 22:24 UTC]; speed is judged by D86's factor against raw
+  generation, about 7.8 times the installed profile's 11.3 s, and a 12.2 s CPU-only check
+  [MEASURED; Nov 29, 22:24 UTC]. The second speed batch (byte-neutral, merged Nov 30) brings `/2`
+  to 74.8 s of proof generation (about 6.6 times) and an 11.8 s check [MEASURED, one request; Nov
+  30, 00:39 UTC]; more is staged; speed is judged by D86's factor against raw
   inference. Its security figure is checked: 97.38 bits for the whole run for `/1` (about
   97.49 for `/2` by the same sum) against 97.96 for the installed profile, all above the minimum of
   95 [Nov 29, 18:43 UTC]; no privacy acceptance, no Lean, not production.
@@ -105,8 +107,8 @@ Mac. A request counts as 128 tokens, padding included.
   next-token profile is a further port that the list does not cover.
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
-  revision `/2`, 46.2 MB); its proving time (88.4 s for `/2` against 11.3 s, from 611.75 s at
-  first) matters through D86's factor against raw inference, which is not yet measured; what
+  revision `/2`, 46.2 MB); its proving time (74.8 s for `/2` after the second speed batch, against
+  11.3 s, from 611.75 s at first) matters through D86's factor against raw inference, which is not yet measured; what
   blocks its use is the factor, privacy acceptance and Lean [Nov 29, 18:34, 18:43 and 23:53 UTC].
 - **Trained 8B, private, at speed:** not shown; see 1. Every 8B speed figure is a shape figure.
 - **An outside pilot,** by Astra's list: remote access and key distribution, a portable verifier
@@ -943,6 +945,21 @@ item was re-checked against the source by the coordinator.
     handed over and its start: 12 ms a block with one lane, 52 ms with six. That wait is about the size
     of the gap between replay and measurement, so it is a second thing to cut besides GPU work itself;
     where it comes from is not known. The next tick fits it from the traces.
+    **Nov 30, 00:40 UTC, receipt size, D84: the second speed batch is merged (`d46a0e5f7`); the small
+    profile `/2` now proves the trained classifier request in 74.8 s, against 88.4 s at its tag, and
+    a separately built CPU-only verifier checks it in 11.8 s, with the receipt's size and floor
+    unchanged (46,161,056 bytes, 97 bits) [MEASURED by Astra, one request; gate record 6c33ab51...].**
+    The batch changes no byte of a receipt. It makes the commitment's salting and hashing launched
+    kernels, converts the third stage's transform, and keeps the slot tables resident on the GPU
+    behind the optional hook. Before the merge, Astra's gate on the exact commit ran 1,352 tests
+    with none failing. Both release builds accepted all three frozen receipts. All 26 trained blocks
+    were byte-identical to the tagged `/2` at 1, 3 and 8 CPU workers, with the GPU, and with a
+    forced GPU fault that falls back to CPU tables; with the GPU required, the forced fault
+    published nothing. Antigravity read all seven changed files and found no blocking issue. Peak
+    memory 6.88 GiB and GPU memory 3,655 MiB for one request. Measured CPU time is the limit that
+    matters now: about 329 CPU seconds per request at the tag, two thirds of it in the towers.
+    Batch 3 (staged as source) removes work and moves the first fold to the GPU. Next: the matched
+    stream measurement with the raw-inference baseline, the first measured D86 factor.
     **Nov 29, 22:24 UTC, receipt size: revision `/2` of the small profile is integrated and tagged
     `w16b6b-dev-v2`; it proves the trained classifier request in 46,175,696 bytes (46.2 MB) with 88.4 s
     of proof generation and a 12.2 s check by a separately built CPU-only verifier, floor 97 bits
