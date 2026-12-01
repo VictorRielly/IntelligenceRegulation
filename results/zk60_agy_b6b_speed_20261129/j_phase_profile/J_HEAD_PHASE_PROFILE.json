@@ -1,0 +1,2112 @@
+{
+  "task": "Queue Item (4) \u2014 Instrumented trained J (w16b6j-dev-only/1) request at HEAD",
+  "date_utc": "2026-11-30",
+  "head_commit": "1e96dc6b8b5593a34e7c6459cd8d11aa4a5d1c58",
+  "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1",
+  "flag": "--dev-w16b6j-public-content-only",
+  "patch_sha256": "9b763673668b364fe507dd2574bce11141872104f4d2d5caacd163b8e62ad680",
+  "fixture": {
+    "fixture_wall_seconds": 7.807656917022541,
+    "content_ids_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activation_files": 52
+  },
+  "prover_meta": {
+    "role": "prove",
+    "command_wall_seconds": 73.45187408407219,
+    "binary_sha256": "3be913cd08db453fbe144752e572d60971212f771bb3b09daa033d26848a61f3",
+    "log_sha256": "de90c1aaca6550b3988897f81ab01791303b71ca94445d1af6c6275f2165dff3",
+    "event": {
+      "event": "proved",
+      "verdict": "not-flagged",
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "chunk": 0,
+      "chunks": 1,
+      "segments": 28,
+      "receipt_bytes": 31307052,
+      "prove_seconds": 37.962,
+      "whole_run_floor_bits": 97,
+      "total_seconds": 73.022
+    },
+    "settings": {
+      "HL_A26_KEPT": "1",
+      "HL_A26_VERIFY_ONCE": "0",
+      "HL_A28_SEAL_AHEAD": "0",
+      "HL_A28_STAGGER_MS": "300",
+      "HL_A30_B3PAR": "1",
+      "HL_CLASSIFY_HOST_FAST": "1",
+      "HL_GPU": "1",
+      "HL_GPU_REQUIRED": "0",
+      "HL_HOST_FAST": "1",
+      "HL_METAL_FUSED_RS": "1",
+      "HL_METAL_QUEUES": "thread",
+      "HL_METAL_SC_CHAIN_FAST": "1",
+      "HL_METAL_SPARSE_FOLD": "1",
+      "HL_METAL_SPIN_US": "200",
+      "HL_PB_ORACLE": "0",
+      "HL_PB_TIMING": "1",
+      "RAYON_NUM_THREADS": "8"
+    }
+  },
+  "verifier_meta": {
+    "role": "verify",
+    "command_wall_seconds": 43.37922066706233,
+    "binary_sha256": "e24108a70b5ae62c3f2aab52021ff1a3c8ec2afd28c3e78e00d880ac1d3cdf94",
+    "log_sha256": "aa11fb8e541f58aaf7bbbb332f266d1805a40df20229af23e1b42bd5c96b7cd4",
+    "event": {
+      "event": "classified",
+      "verdict": "not-flagged",
+      "chunk": 0,
+      "chunks": 1,
+      "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+      "trained_statement_identity": "a7d627c37ed1d9d734d5466f1d10371621d32786a2d23757945811488bdf0600",
+      "verify_seconds": 11.425,
+      "whole_run_floor_bits": 97,
+      "published_by": "this verifier"
+    },
+    "settings": {
+      "HL_GPU": "0",
+      "HL_GPU_REQUIRED": "0",
+      "HL_PB_ORACLE": "0",
+      "HL_PB_TIMING": "1",
+      "RAYON_NUM_THREADS": "8"
+    },
+    "model_pin": "a7d627c37ed1d9d734d5466f1d10371621d32786a2d23757945811488bdf0600",
+    "statement_sha256": "c0b64be0b81751dc20c0d88e0a8a1c3d9a2afe2b6d7057d9bfd7c713bab23976",
+    "statement_bytes": 5362
+  },
+  "receipt": {
+    "proof_bytes": 31307052,
+    "statement_bytes": 5362,
+    "total_bytes": 31312414,
+    "segments": 28,
+    "segment_bytes": [
+      1117760,
+      1055052,
+      1058380,
+      1056908,
+      1060044,
+      1059404,
+      1056220,
+      1056508,
+      1056972,
+      1052316,
+      1058140,
+      1057644,
+      1056348,
+      1055724,
+      1057372,
+      1060540,
+      1056796,
+      1058044,
+      1055084,
+      1057276,
+      1060716,
+      1058892,
+      1056796,
+      1058972,
+      1052396,
+      1056220,
+      1056108,
+      2704420
+    ],
+    "segment_sha256": [
+      "8b00f4d600e2dcef6ef1b1e00467607c4dc92e0a4299bb41ab082fa8dcfe7bd5",
+      "cf06c6122689747a0cb206269b562723f26bfe88c8fbc757266fc86466f6910a",
+      "e0f694b8f2f86ad7607b1c45f219a5719797551545f90d5d256e4e1c745a81c1",
+      "ed8f6f6b54033b5aab5d9801cbb105ecb3b7140ac9fcbf0c5b30ff42a633edcc",
+      "7ef23a9b22acf72c6c621c6da202203e63f85ac0484dd22a2a773765ccb2924f",
+      "7045c4a34fef181a774e3aecb0e2b5b49dac34f14253015acf713a2da32274ee",
+      "baaa2a5e51539144b897b561ba0ae308b1889128ff0788631d8b0a1bb52ae8f5",
+      "6ef9bd95b1e2b1880c07240e3dcf92fd8875726d8247bfa92984bbbe08f2065a",
+      "7d9a170cfd455a7ba5bb49153b214f08c1353d44ebde88211dab705dc337b2e9",
+      "a0e24aaf3fef0e3400f437c2109122e4870d77f46aeaeb0560576150ba981c8e",
+      "ac411b8e48d2b9af1c987a86cccb3439c4782f69fe21c020bc1716f353383293",
+      "cbbab7754dac7c71336f4efef7a47650887673d1d6324a5af801ed2de1558cd8",
+      "e3d5361791022a88d918715494a40df689c957483e3c4c782c25beee74abb113",
+      "7b2e2fe50aa96b76bdbd37f2d60a8635cac40b9d55f45268786ec306014411c1",
+      "2ae73ee86ed47a96ef36ebaa432c1e9f5ce7a1cebb48f3accc45d89c735a525f",
+      "46a0a00f3ab4f40393f44f64cde927bfb7a8b2a29e2150631c9d6184364fd86f",
+      "49e3d6ffc01c9ec5cbcaa9029d83e325d33e77aa59f5599d3bfd36b144689779",
+      "557d3a49b90f33838cc3323564c9664674fada0207a23ee3d40dc1d86a7ccfd9",
+      "a2853355528041ce1c032f5ea0ac4fc18c84ecdaec406ade314bdf7b9139d322",
+      "0f6560903a0857fb99165f998e2f5f83e58908ff0d10cf7979387f7f40dce65a",
+      "6336292b07591f9200318247d48cbcd6f02bcf53de743a436b19650c29818530",
+      "2e39b40a32a40fe4e40d6bd9e0d35cf7e54e2020bcaf513d8c20a07a4bd640d1",
+      "ead08d24c848637163c80ec3e50b21764359c05f874911f5a070d994d0eb9bb4",
+      "04c1ee48ef7822c1529ab3b3fca983b14897d48fe680ebf9de0820676a1b0305",
+      "ab9f1eae50d4cb7b4150507b65d9e96e4a5120a52008498a24a9f43ce047b88e",
+      "d4316534f23d9e6b62e4335adbf246604f65c1f77bfc058e56d576c5b7db1cd1",
+      "f939271a1e4e571b1bd3c1549c2a64bacf6bd60215d8a36de7faf9be8d34bf3c",
+      "32ac5f9cc84146e8820a820b5d43c3849f7f1552415b439fe9c7d7a7185fd59d"
+    ],
+    "frame_set_sha256": "d733ffd3f0679d74736eec505ad1a10c14be0d2a934c660e5d2ec00329a630f1",
+    "statement_sha256": "c0b64be0b81751dc20c0d88e0a8a1c3d9a2afe2b6d7057d9bfd7c713bab23976",
+    "trained_statement_identity": "a7d627c37ed1d9d734d5466f1d10371621d32786a2d23757945811488bdf0600",
+    "verdict": "not-flagged",
+    "whole_run_floor_bits": 97
+  },
+  "prove": {
+    "run_total_wall_s": 37.962176291,
+    "run_total_cpu_s": 166.404594,
+    "effective_parallelism_x": 4.383431358740381,
+    "stage_wall_s": [
+      0.278132041,
+      2.231015625,
+      1.21917925,
+      1.215354416,
+      1.247963667,
+      1.274763708,
+      1.456604666,
+      1.43601625,
+      1.445906625,
+      1.449277959,
+      1.443948959,
+      1.362774042,
+      1.234975708,
+      1.240315583,
+      1.22375325,
+      1.236716917,
+      1.23814625,
+      1.221079375,
+      1.206386375,
+      1.210302458,
+      1.39086375,
+      1.43967675,
+      1.446999209,
+      1.458044125,
+      1.445031625,
+      1.462111917,
+      1.226336209,
+      0.467331708
+    ],
+    "stage_cpu_s": [
+      0.892941,
+      6.206817,
+      5.433807,
+      5.422417,
+      5.566191,
+      5.576998,
+      6.274422,
+      6.208409,
+      6.291883,
+      6.248341,
+      6.256677,
+      5.899004,
+      5.501497,
+      5.492917,
+      5.451222,
+      5.50763,
+      5.513931,
+      5.422096,
+      5.417315,
+      5.423468,
+      6.047862,
+      6.197329,
+      6.309643,
+      6.237667,
+      6.325028,
+      6.267524,
+      5.435255,
+      2.065682
+    ],
+    "stage_sum_wall_s": 36.209008417,
+    "stage_sum_cpu_s": 154.893973,
+    "outside_stages_wall_s": 1.753167873999999,
+    "outside_stages_cpu_s": 11.510621000000015,
+    "block_groups": {
+      "M": {
+        "wall_s": 0.101409705,
+        "cpu_s": 0.324257,
+        "intervals": 52,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block_prep": {
+        "wall_s": 3.3279752959999995,
+        "cpu_s": 19.143153,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "other": {
+        "wall_s": 0.8144131240000003,
+        "cpu_s": 3.799511999999999,
+        "intervals": 208,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slots": {
+        "wall_s": 3.644246513000003,
+        "cpu_s": 4.177379000000001,
+        "intervals": 598,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 313,
+        "metal_rounds": 3633,
+        "metal_sumcheck_ns": 2060168798
+      },
+      "source_A": {
+        "wall_s": 6.793901537000001,
+        "cpu_s": 32.113355000000006,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "source_H": {
+        "wall_s": 8.565766338000001,
+        "cpu_s": 36.225854,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "stage_wire": {
+        "wall_s": 0.050990125000000004,
+        "cpu_s": 0.05216799999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "tower": {
+        "wall_s": 12.008272038000003,
+        "cpu_s": 55.98871200000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "tower_wire": {
+        "wall_s": 0.108114041,
+        "cpu_s": 0.10928300000000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      }
+    },
+    "b6b_details": {
+      "base": {
+        "wall_s": 0.242288838,
+        "cpu_s": 0.6069499999999999,
+        "intervals": 26
+      },
+      "batch_generator_message": {
+        "wall_s": 0.41842612199999996,
+        "cpu_s": 0.968902,
+        "intervals": 81
+      },
+      "batch_generator_ntt": {
+        "wall_s": 0.39237458100000006,
+        "cpu_s": 0.8117860000000002,
+        "intervals": 81
+      },
+      "bind_claims": {
+        "wall_s": 0.001138668,
+        "cpu_s": 0.0011370000000000002,
+        "intervals": 26
+      },
+      "direct_tower": {
+        "wall_s": 12.007948876000002,
+        "cpu_s": 55.987336,
+        "intervals": 26
+      },
+      "direct_tower_wire": {
+        "wall_s": 0.10769778799999999,
+        "cpu_s": 0.10778700000000004,
+        "intervals": 26
+      },
+      "first": {
+        "wall_s": 4.322291168,
+        "cpu_s": 15.417237,
+        "intervals": 26
+      },
+      "first_fold": {
+        "wall_s": 2.935571835,
+        "cpu_s": 8.59896,
+        "intervals": 26
+      },
+      "make_claims": {
+        "wall_s": 0.0035770819999999997,
+        "cpu_s": 0.003573000000000001,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "wall_s": 0.003976,
+        "cpu_s": 0.003976,
+        "intervals": 1
+      },
+      "open_old_columns": {
+        "wall_s": 0.022311457000000003,
+        "cpu_s": 0.02231,
+        "intervals": 26
+      },
+      "pack_source_A": {
+        "wall_s": 0.501354497,
+        "cpu_s": 0.5012650000000001,
+        "intervals": 26
+      },
+      "pack_source_H": {
+        "wall_s": 0.9746282539999999,
+        "cpu_s": 0.9745140000000002,
+        "intervals": 26
+      },
+      "pack_stage_frame": {
+        "wall_s": 0.023871085,
+        "cpu_s": 0.023871000000000007,
+        "intervals": 26
+      },
+      "run_sealing_pass": {
+        "wall_s": 1.733653291,
+        "cpu_s": 11.490788,
+        "intervals": 1
+      },
+      "second": {
+        "wall_s": 2.0307540809999995,
+        "cpu_s": 4.456573000000001,
+        "intervals": 26
+      },
+      "switch_pack": {
+        "wall_s": 0.026687251000000002,
+        "cpu_s": 0.026691,
+        "intervals": 26
+      },
+      "third": {
+        "wall_s": 0.29134104399999994,
+        "cpu_s": 0.6558250000000001,
+        "intervals": 26
+      },
+      "w2_add_terms": {
+        "wall_s": 4.246490041,
+        "cpu_s": 33.46416900000001,
+        "intervals": 26
+      },
+      "w2_batch": {
+        "wall_s": 4.4652263329999995,
+        "cpu_s": 33.886745000000005,
+        "intervals": 26
+      },
+      "w2_commit": {
+        "wall_s": 1.335636875,
+        "cpu_s": 6.767204999999999,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "wall_s": 0.14055091399999997,
+        "cpu_s": 0.342134,
+        "intervals": 26
+      },
+      "w3_batch": {
+        "wall_s": 0.5904692890000002,
+        "cpu_s": 0.865885,
+        "intervals": 26
+      },
+      "w4_batch": {
+        "wall_s": 0.054365585,
+        "cpu_s": 0.086793,
+        "intervals": 26
+      }
+    },
+    "j_details": {
+      "j_base": {
+        "wall_s": 0.004253,
+        "cpu_s": 0.011249,
+        "intervals": 1
+      },
+      "j_bind": {
+        "wall_s": 0.00018125,
+        "cpu_s": 0.000181,
+        "intervals": 1
+      },
+      "j_boundary_commit": {
+        "wall_s": 0.230729541,
+        "cpu_s": 0.723592,
+        "intervals": 1
+      },
+      "j_boundary_finish": {
+        "wall_s": 0.422582958,
+        "cpu_s": 2.012021,
+        "intervals": 1
+      },
+      "j_first": {
+        "wall_s": 0.279500291,
+        "cpu_s": 1.437872,
+        "intervals": 1
+      },
+      "j_first_fold": {
+        "wall_s": 0.227862208,
+        "cpu_s": 1.173864,
+        "intervals": 1
+      },
+      "j_into_wide": {
+        "wall_s": 8.083e-06,
+        "cpu_s": 8e-06,
+        "intervals": 1
+      },
+      "j_open_cols": {
+        "wall_s": 0.000145959,
+        "cpu_s": 0.000145,
+        "intervals": 1
+      },
+      "j_pair_prepare": {
+        "wall_s": 0.014890917,
+        "cpu_s": 0.014891,
+        "intervals": 1
+      },
+      "j_second": {
+        "wall_s": 0.03124525,
+        "cpu_s": 0.054695,
+        "intervals": 1
+      },
+      "j_source_commit": {
+        "wall_s": 0.215748709,
+        "cpu_s": 0.708576,
+        "intervals": 1
+      },
+      "j_switch_pack": {
+        "wall_s": 0.0004345,
+        "cpu_s": 0.000434,
+        "intervals": 1
+      },
+      "j_third": {
+        "wall_s": 0.005024708,
+        "cpu_s": 0.012066,
+        "intervals": 1
+      },
+      "j_tower_prove": {
+        "wall_s": 0.422509625,
+        "cpu_s": 2.011948,
+        "intervals": 1
+      },
+      "j_w2_batch": {
+        "wall_s": 0.086598792,
+        "cpu_s": 0.470825,
+        "intervals": 1
+      },
+      "j_w2_commit": {
+        "wall_s": 0.050986458,
+        "cpu_s": 0.263357,
+        "intervals": 1
+      },
+      "j_w3_batch": {
+        "wall_s": 0.014172958,
+        "cpu_s": 0.02291,
+        "intervals": 1
+      },
+      "j_w4_batch": {
+        "wall_s": 0.00108,
+        "cpu_s": 0.001649,
+        "intervals": 1
+      },
+      "pack_input_frame": {
+        "wall_s": 0.003262083,
+        "cpu_s": 0.003262,
+        "intervals": 1
+      },
+      "pack_output_frame": {
+        "wall_s": 0.00298725,
+        "cpu_s": 0.002987,
+        "intervals": 1
+      },
+      "stage_in_c_prove": {
+        "wall_s": 0.044057875,
+        "cpu_s": 0.165995,
+        "intervals": 1
+      },
+      "stage_out_c_prove": {
+        "wall_s": 0.041712958,
+        "cpu_s": 0.050618,
+        "intervals": 1
+      }
+    },
+    "trees": {
+      "J_commit_Joint": {
+        "intervals": 1,
+        "total_wall_s": 0.211835083,
+        "alloc_wall_s": 0.010105083,
+        "coset_wall_s": 0.0034855,
+        "prepare_wall_s": 0.005195,
+        "ntt_wall_s": 0.10322325,
+        "hash_wall_s": 0.040386667,
+        "salt_wall_s": 0.039839792,
+        "merkle_wall_s": 0.009546833,
+        "total_cpu_s": 0.704662,
+        "alloc_cpu_s": 0.010105,
+        "coset_cpu_s": 0.003485,
+        "prepare_cpu_s": 0.036809,
+        "ntt_cpu_s": 0.209798,
+        "hash_cpu_s": 0.271916,
+        "salt_cpu_s": 0.100163,
+        "merkle_cpu_s": 0.072295
+      },
+      "J_finish_BaseMask": {
+        "intervals": 1,
+        "total_wall_s": 0.004064666,
+        "alloc_wall_s": 2.375e-06,
+        "coset_wall_s": 9.9541e-05,
+        "prepare_wall_s": 7.4333e-05,
+        "ntt_wall_s": 0.001592291,
+        "hash_wall_s": 0.000343666,
+        "salt_wall_s": 0.001334833,
+        "merkle_wall_s": 0.000607708,
+        "total_cpu_s": 0.011061,
+        "alloc_cpu_s": 2e-06,
+        "coset_cpu_s": 9.9e-05,
+        "prepare_cpu_s": 0.000172,
+        "ntt_cpu_s": 0.001629,
+        "hash_cpu_s": 0.002321,
+        "salt_cpu_s": 0.003746,
+        "merkle_cpu_s": 0.00307
+      },
+      "J_finish_W2": {
+        "intervals": 1,
+        "total_wall_s": 0.050894958,
+        "alloc_wall_s": 0.005866625,
+        "coset_wall_s": 0.000829916,
+        "prepare_wall_s": 0.002206917,
+        "ntt_wall_s": 0.007300792,
+        "hash_wall_s": 0.022271083,
+        "salt_wall_s": 0.009656,
+        "merkle_wall_s": 0.002732209,
+        "total_cpu_s": 0.263265,
+        "alloc_cpu_s": 0.005867,
+        "coset_cpu_s": 0.00083,
+        "prepare_cpu_s": 0.016303,
+        "ntt_cpu_s": 0.022699,
+        "hash_cpu_s": 0.172977,
+        "salt_cpu_s": 0.025424,
+        "merkle_cpu_s": 0.019111
+      },
+      "J_finish_W3": {
+        "intervals": 1,
+        "total_wall_s": 0.004511167,
+        "alloc_wall_s": 1.875e-05,
+        "coset_wall_s": 5.0208e-05,
+        "prepare_wall_s": 0.000140834,
+        "ntt_wall_s": 0.002475375,
+        "hash_wall_s": 0.000662542,
+        "salt_wall_s": 0.000664458,
+        "merkle_wall_s": 0.000483833,
+        "total_cpu_s": 0.027961,
+        "alloc_cpu_s": 1.9e-05,
+        "coset_cpu_s": 5e-05,
+        "prepare_cpu_s": 0.000969,
+        "ntt_cpu_s": 0.017932,
+        "hash_cpu_s": 0.005105,
+        "salt_cpu_s": 0.001918,
+        "merkle_cpu_s": 0.001914
+      },
+      "J_finish_W4": {
+        "intervals": 1,
+        "total_wall_s": 0.004056458,
+        "alloc_wall_s": 2.583e-06,
+        "coset_wall_s": 9.9417e-05,
+        "prepare_wall_s": 5.3583e-05,
+        "ntt_wall_s": 0.001568708,
+        "hash_wall_s": 0.000376917,
+        "salt_wall_s": 0.001322583,
+        "merkle_wall_s": 0.000622875,
+        "total_cpu_s": 0.011098,
+        "alloc_cpu_s": 3e-06,
+        "coset_cpu_s": 0.0001,
+        "prepare_cpu_s": 0.000135,
+        "ntt_cpu_s": 0.001588,
+        "hash_cpu_s": 0.002532,
+        "salt_cpu_s": 0.003676,
+        "merkle_cpu_s": 0.00304
+      },
+      "block_A": {
+        "intervals": 26,
+        "total_wall_s": 6.285118665999999,
+        "alloc_wall_s": 0.09682628999999998,
+        "coset_wall_s": 0.18796841800000005,
+        "prepare_wall_s": 0.3219282509999999,
+        "ntt_wall_s": 0.584770044,
+        "hash_wall_s": 2.37983671,
+        "salt_wall_s": 2.216804332,
+        "merkle_wall_s": 0.49626396000000006,
+        "total_cpu_s": 31.603166999999996,
+        "alloc_cpu_s": 0.09682599999999998,
+        "coset_cpu_s": 0.18795599999999996,
+        "prepare_cpu_s": 2.3137550000000005,
+        "ntt_cpu_s": 1.63961,
+        "hash_cpu_s": 18.134007999999998,
+        "salt_cpu_s": 5.429895999999999,
+        "merkle_cpu_s": 3.7994940000000006
+      },
+      "block_BaseMask": {
+        "intervals": 26,
+        "total_wall_s": 0.23644958700000002,
+        "alloc_wall_s": 0.00016012400000000001,
+        "coset_wall_s": 0.005825291,
+        "prepare_wall_s": 0.002560829999999999,
+        "ntt_wall_s": 0.10801491900000001,
+        "hash_wall_s": 0.017370751,
+        "salt_wall_s": 0.07332716800000001,
+        "merkle_wall_s": 0.028854748000000006,
+        "total_cpu_s": 0.6011130000000001,
+        "alloc_cpu_s": 0.000161,
+        "coset_cpu_s": 0.005825,
+        "prepare_cpu_s": 0.0066019999999999985,
+        "ntt_cpu_s": 0.10944500000000003,
+        "hash_cpu_s": 0.119196,
+        "salt_cpu_s": 0.194882,
+        "merkle_cpu_s": 0.164265
+      },
+      "block_H": {
+        "intervals": 26,
+        "total_wall_s": 7.582922664,
+        "alloc_wall_s": 0.82761733,
+        "coset_wall_s": 0.19063175200000002,
+        "prepare_wall_s": 0.37038687800000003,
+        "ntt_wall_s": 0.6192709170000001,
+        "hash_wall_s": 2.7525324159999998,
+        "salt_wall_s": 2.315900085,
+        "merkle_wall_s": 0.5055284170000001,
+        "total_cpu_s": 35.242095,
+        "alloc_cpu_s": 0.8276209999999999,
+        "coset_cpu_s": 0.190646,
+        "prepare_cpu_s": 2.7180440000000003,
+        "ntt_cpu_s": 1.6501199999999998,
+        "hash_cpu_s": 20.441413999999995,
+        "salt_cpu_s": 5.536236,
+        "merkle_cpu_s": 3.8760490000000005
+      },
+      "block_W2": {
+        "intervals": 26,
+        "total_wall_s": 1.3328207070000002,
+        "alloc_wall_s": 0.168669416,
+        "coset_wall_s": 0.023635207000000005,
+        "prepare_wall_s": 0.064590878,
+        "ntt_wall_s": 0.131648208,
+        "hash_wall_s": 0.5798259139999999,
+        "salt_wall_s": 0.2807264160000001,
+        "merkle_wall_s": 0.08299149800000001,
+        "total_cpu_s": 6.764383999999999,
+        "alloc_cpu_s": 0.16867,
+        "coset_cpu_s": 0.02364,
+        "prepare_cpu_s": 0.48418200000000006,
+        "ntt_cpu_s": 0.38759000000000005,
+        "hash_cpu_s": 4.438399000000001,
+        "salt_cpu_s": 0.7052890000000002,
+        "merkle_cpu_s": 0.5549360000000001
+      },
+      "block_W3": {
+        "intervals": 26,
+        "total_wall_s": 0.40696566800000006,
+        "alloc_wall_s": 0.002254248,
+        "coset_wall_s": 0.002989667,
+        "prepare_wall_s": 0.010303212000000003,
+        "ntt_wall_s": 0.26523058400000005,
+        "hash_wall_s": 0.068430372,
+        "salt_wall_s": 0.03844270599999999,
+        "merkle_wall_s": 0.018659666000000002,
+        "total_cpu_s": 2.832752,
+        "alloc_cpu_s": 0.0022539999999999995,
+        "coset_cpu_s": 0.002992999999999999,
+        "prepare_cpu_s": 0.07143799999999999,
+        "ntt_cpu_s": 2.0371929999999994,
+        "hash_cpu_s": 0.51942,
+        "salt_cpu_s": 0.106102,
+        "merkle_cpu_s": 0.09168699999999996
+      },
+      "block_W4": {
+        "intervals": 26,
+        "total_wall_s": 0.236763167,
+        "alloc_wall_s": 0.000163081,
+        "coset_wall_s": 0.005928333,
+        "prepare_wall_s": 0.00259383,
+        "ntt_wall_s": 0.10836487600000001,
+        "hash_wall_s": 0.017602376000000003,
+        "salt_wall_s": 0.07295428799999999,
+        "merkle_wall_s": 0.028798919999999995,
+        "total_cpu_s": 0.6012439999999999,
+        "alloc_cpu_s": 0.00016000000000000007,
+        "coset_cpu_s": 0.0059299999999999995,
+        "prepare_cpu_s": 0.0066089999999999986,
+        "ntt_cpu_s": 0.10983000000000002,
+        "hash_cpu_s": 0.12126500000000001,
+        "salt_cpu_s": 0.19344400000000003,
+        "merkle_cpu_s": 0.163324
+      }
+    },
+    "slot_table_routes": {
+      "device": 286
+    },
+    "block_marks": {
+      "block/A: allocate + witness planes -> committed rows": {
+        "wall_s": 0.13097029200000002,
+        "cpu_s": 0.6564010000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "wall_s": 6.793901537000001,
+        "cpu_s": 32.113355000000006,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/A: exp/act indices + their two histograms": {
+        "wall_s": 0.044695376,
+        "cpu_s": 0.18711299999999997,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/A: lookup values + the byte histogram": {
+        "wall_s": 0.14768466800000002,
+        "cpu_s": 1.112024,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: LogUp helper inverses (six lookup domains)": {
+        "wall_s": 0.24713908599999998,
+        "cpu_s": 1.5003529999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "wall_s": 8.565766338000001,
+        "cpu_s": 36.225854,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: exp + activation helper inverses": {
+        "wall_s": 0.025474122999999998,
+        "cpu_s": 0.11980399999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: mask rows + the zero-sum rows": {
+        "wall_s": 0.015144747000000005,
+        "cpu_s": 0.016279999999999996,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: release the four witness buffers (S2 drops)": {
+        "wall_s": 0.191250166,
+        "cpu_s": 0.19410600000000003,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/H: the three table helpers": {
+        "wall_s": 0.012054665999999999,
+        "cpu_s": 0.013430999999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/M: mask commit (zk::mask_commit, ONE call)": {
+        "wall_s": 0.05715441400000001,
+        "cpu_s": 0.278933,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/compact: attached tower": {
+        "wall_s": 12.008272038000003,
+        "cpu_s": 55.98871200000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/compact: encode tower": {
+        "wall_s": 0.108114041,
+        "cpu_s": 0.10928300000000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/frame+sink: encode+send": {
+        "wall_s": 0.050990125000000004,
+        "cpu_s": 0.05216799999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/open M (zk::mask_open, ONE call)": {
+        "wall_s": 0.04425529100000001,
+        "cpu_s": 0.04532400000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/run: block prep + witness_sealed": {
+        "wall_s": 3.3279752959999995,
+        "cpu_s": 19.143153,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "wall_s": 0.2945741699999999,
+        "cpu_s": 1.153873,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 283,
+        "metal_sumcheck_ns": 115458419
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "wall_s": 0.08551720999999998,
+        "cpu_s": 0.047715999999999995,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 280,
+        "metal_sumcheck_ns": 53941331
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "wall_s": 0.0069915839999999995,
+        "cpu_s": 0.008182,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "wall_s": 0.758600043,
+        "cpu_s": 0.14792300000000003,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 402,
+        "metal_sumcheck_ns": 553911833
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "wall_s": 0.30571200000000004,
+        "cpu_s": 0.137156,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 366,
+        "metal_sumcheck_ns": 153581709
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "wall_s": 0.16004020999999996,
+        "cpu_s": 0.043271,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 307,
+        "metal_sumcheck_ns": 70671750
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "wall_s": 0.311921876,
+        "cpu_s": 0.052148999999999994,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 373,
+        "metal_sumcheck_ns": 213645418
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "wall_s": 0.08844545799999999,
+        "cpu_s": 0.07318999999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 281,
+        "metal_sumcheck_ns": 53730917
+      },
+      "slot/08 limb zero-check": {
+        "wall_s": 0.08381608100000001,
+        "cpu_s": 0.037875000000000006,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 210,
+        "metal_sumcheck_ns": 38214707
+      },
+      "slot/09K matmul (private)": {
+        "wall_s": 0.022691998999999997,
+        "cpu_s": 0.11817000000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "wall_s": 0.06962958799999999,
+        "cpu_s": 0.45978,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "wall_s": 0.022742879999999997,
+        "cpu_s": 0.117122,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "wall_s": 0.014535874,
+        "cpu_s": 0.06494300000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "wall_s": 0.014474291999999998,
+        "cpu_s": 0.06713799999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "wall_s": 0.05763116999999998,
+        "cpu_s": 0.362095,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "wall_s": 0.07513262700000002,
+        "cpu_s": 0.42734099999999997,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "wall_s": 0.051939959000000015,
+        "cpu_s": 0.309872,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "wall_s": 0.045644165999999986,
+        "cpu_s": 0.2740470000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "wall_s": 0.743038373,
+        "cpu_s": 0.14310900000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 430,
+        "metal_sumcheck_ns": 630801584
+      },
+      "slot/IO-in endpoint equality": {
+        "wall_s": 0.056996999000000007,
+        "cpu_s": 0.016451,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 230,
+        "metal_sumcheck_ns": 30956002
+      },
+      "slot/IO-out endpoint equality": {
+        "wall_s": 0.056405331,
+        "cpu_s": 0.017255000000000003,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 219,
+        "metal_sumcheck_ns": 30326459
+      },
+      "slot/TAB table helper zero-check": {
+        "wall_s": 0.27227549900000003,
+        "cpu_s": 0.07802300000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 26,
+        "metal_rounds": 247,
+        "metal_sumcheck_ns": 113729377
+      },
+      "slot/ZS zero-sum row": {
+        "wall_s": 0.045489124000000006,
+        "cpu_s": 0.020697999999999994,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 1,
+        "metal_rounds": 5,
+        "metal_sumcheck_ns": 1199292
+      }
+    },
+    "four_bucket_partition": {
+      "first_stage_blocks": {
+        "wall_s": 19.105324093000004,
+        "wall_pct": 50.32726244814752,
+        "cpu_s": 72.840845,
+        "cpu_pct": 43.77333777215309,
+        "parallelism_x": 3.812594052078297,
+        "breakdown": {
+          "source_A_wide_commit": {
+            "wall_s": 6.793901537000001,
+            "cpu_s": 32.113355000000006
+          },
+          "source_H_wide_commit": {
+            "wall_s": 8.565766338000001,
+            "cpu_s": 36.225854
+          },
+          "M_mask_commit_and_open": {
+            "wall_s": 0.101409705,
+            "cpu_s": 0.324257
+          },
+          "slots_598_arguments": {
+            "wall_s": 3.644246513000003,
+            "cpu_s": 4.177379000000001
+          }
+        }
+      },
+      "towers_and_w2_encoding": {
+        "wall_s": 12.116386079000003,
+        "wall_pct": 31.916995448631678,
+        "cpu_s": 56.097995000000004,
+        "cpu_pct": 33.71180665841473,
+        "parallelism_x": 4.62992798630183,
+        "breakdown": {
+          "direct_tower_prove": {
+            "wall_s": 12.007948876000002,
+            "cpu_s": 55.987336,
+            "intervals": 26
+          },
+          "direct_tower_wire_encode": {
+            "wall_s": 0.10769778799999999,
+            "cpu_s": 0.10778700000000004,
+            "intervals": 26
+          },
+          "make_claims": {
+            "wall_s": 0.0035770819999999997,
+            "cpu_s": 0.003573000000000001,
+            "intervals": 26
+          },
+          "bind_claims": {
+            "wall_s": 0.001138668,
+            "cpu_s": 0.0011370000000000002,
+            "intervals": 26
+          },
+          "first_total": {
+            "wall_s": 4.322291168,
+            "cpu_s": 15.417237,
+            "intervals": 26
+          },
+          "first_fold": {
+            "wall_s": 2.935571835,
+            "cpu_s": 8.59896,
+            "intervals": 26
+          },
+          "switch_pack": {
+            "wall_s": 0.026687251000000002,
+            "cpu_s": 0.026691,
+            "intervals": 26
+          },
+          "w2_commit": {
+            "wall_s": 1.335636875,
+            "cpu_s": 6.767204999999999,
+            "intervals": 26
+          },
+          "open_old_columns": {
+            "wall_s": 0.022311457000000003,
+            "cpu_s": 0.02231,
+            "intervals": 26
+          },
+          "w2_batch": {
+            "wall_s": 4.4652263329999995,
+            "cpu_s": 33.886745000000005,
+            "intervals": 26
+          },
+          "second_w3": {
+            "wall_s": 2.0307540809999995,
+            "cpu_s": 4.456573000000001,
+            "intervals": 26
+          },
+          "w3_batch": {
+            "wall_s": 0.5904692890000002,
+            "cpu_s": 0.865885,
+            "intervals": 26
+          },
+          "third_w4": {
+            "wall_s": 0.29134104399999994,
+            "cpu_s": 0.6558250000000001,
+            "intervals": 26
+          },
+          "w4_batch": {
+            "wall_s": 0.054365585,
+            "cpu_s": 0.086793,
+            "intervals": 26
+          },
+          "base": {
+            "wall_s": 0.242288838,
+            "cpu_s": 0.6069499999999999,
+            "intervals": 26
+          }
+        }
+      },
+      "boundaries_and_j": {
+        "wall_s": 0.653312499,
+        "wall_pct": 1.7209563908876482,
+        "cpu_s": 2.735613,
+        "cpu_pct": 1.6439528105816594,
+        "parallelism_x": 4.187296284989643,
+        "breakdown": {
+          "j_boundary_commit_stage0": {
+            "wall_s": 0.230729541,
+            "cpu_s": 0.723592,
+            "intervals": 1
+          },
+          "j_pair_prepare": {
+            "wall_s": 0.014890917,
+            "cpu_s": 0.014891,
+            "intervals": 1
+          },
+          "j_source_commit": {
+            "wall_s": 0.215748709,
+            "cpu_s": 0.708576,
+            "intervals": 1
+          },
+          "j_boundary_finish_stage27": {
+            "wall_s": 0.422582958,
+            "cpu_s": 2.012021,
+            "intervals": 1
+          },
+          "j_into_wide": {
+            "wall_s": 8.083e-06,
+            "cpu_s": 8e-06,
+            "intervals": 1
+          },
+          "j_tower_prove": {
+            "wall_s": 0.422509625,
+            "cpu_s": 2.011948,
+            "intervals": 1
+          },
+          "j_first": {
+            "wall_s": 0.279500291,
+            "cpu_s": 1.437872,
+            "intervals": 1
+          },
+          "j_first_fold": {
+            "wall_s": 0.227862208,
+            "cpu_s": 1.173864,
+            "intervals": 1
+          },
+          "j_switch_pack": {
+            "wall_s": 0.0004345,
+            "cpu_s": 0.000434,
+            "intervals": 1
+          },
+          "j_w2_commit": {
+            "wall_s": 0.050986458,
+            "cpu_s": 0.263357,
+            "intervals": 1
+          },
+          "j_open_cols": {
+            "wall_s": 0.000145959,
+            "cpu_s": 0.000145,
+            "intervals": 1
+          },
+          "j_w2_batch": {
+            "wall_s": 0.086598792,
+            "cpu_s": 0.470825,
+            "intervals": 1
+          },
+          "j_second": {
+            "wall_s": 0.03124525,
+            "cpu_s": 0.054695,
+            "intervals": 1
+          },
+          "j_w3_batch": {
+            "wall_s": 0.014172958,
+            "cpu_s": 0.02291,
+            "intervals": 1
+          },
+          "j_third": {
+            "wall_s": 0.005024708,
+            "cpu_s": 0.012066,
+            "intervals": 1
+          },
+          "j_w4_batch": {
+            "wall_s": 0.00108,
+            "cpu_s": 0.001649,
+            "intervals": 1
+          },
+          "j_base": {
+            "wall_s": 0.004253,
+            "cpu_s": 0.011249,
+            "intervals": 1
+          }
+        }
+      },
+      "everything_else": {
+        "wall_s": 6.087153619999992,
+        "wall_pct": 16.034785712333154,
+        "cpu_s": 34.730140999999996,
+        "cpu_pct": 20.870902758850512,
+        "parallelism_x": 5.705481275499672,
+        "breakdown": {
+          "run_sealing_pass": {
+            "wall_s": 1.733653291,
+            "cpu_s": 11.490788,
+            "intervals": 1
+          },
+          "ntt_tables": {
+            "wall_s": 0.003976,
+            "cpu_s": 0.003976,
+            "intervals": 1
+          },
+          "stage_in_c_prove": {
+            "wall_s": 0.044057875,
+            "cpu_s": 0.165995,
+            "intervals": 1
+          },
+          "pack_input_frame": {
+            "wall_s": 0.003262083,
+            "cpu_s": 0.003262,
+            "intervals": 1
+          },
+          "stage_out_c_prove": {
+            "wall_s": 0.041712958,
+            "cpu_s": 0.050618,
+            "intervals": 1
+          },
+          "pack_output_frame": {
+            "wall_s": 0.00298725,
+            "cpu_s": 0.002987,
+            "intervals": 1
+          },
+          "block_prep_and_witness_sealed": {
+            "wall_s": 3.3279752959999995,
+            "cpu_s": 19.143153
+          },
+          "block_frame_encode_and_sink": {
+            "wall_s": 0.050990125000000004,
+            "cpu_s": 0.05216799999999999
+          },
+          "other_block_marks": {
+            "wall_s": 0.8144131240000003,
+            "cpu_s": 3.799511999999999
+          }
+        }
+      }
+    },
+    "metal_wide_total": {
+      "calls": 106,
+      "chunks": 210,
+      "rows": 3946,
+      "words": 4874829824,
+      "seconds": 1.507593083,
+      "fallbacks": 0
+    },
+    "metal_wide_stage0_j_commit": {
+      "calls": 1,
+      "chunks": 1,
+      "rows": 30,
+      "words": 31457280,
+      "seconds": 0.103220333,
+      "fallbacks": 0
+    },
+    "metal_wide_blocks_1_26": {
+      "calls": 104,
+      "chunks": 208,
+      "rows": 3848,
+      "words": 4825546752,
+      "seconds": 1.3970751670000001,
+      "fallbacks": 0
+    },
+    "metal_wide_stage27_j_finish": {
+      "calls": 1,
+      "chunks": 1,
+      "rows": 68,
+      "words": 17825792,
+      "seconds": 0.007297582999999941,
+      "fallbacks": 0
+    },
+    "metal_first_fold_total": {
+      "calls": 26,
+      "rounds": 182,
+      "fallbacks": 0,
+      "seconds": 2.932059002
+    },
+    "a12_all_stages": {
+      "device_builds": 286,
+      "device_tables": 3926,
+      "host_tables_alongside": 728,
+      "mapped_data_views": 52,
+      "data_copies": 0,
+      "resident_data_hits": 442,
+      "deferred_builds": 286,
+      "host_declines": 0
+    },
+    "a12_trained_blocks": {
+      "device_builds": 286,
+      "device_tables": 3926,
+      "host_tables_alongside": 728,
+      "mapped_data_views": 52,
+      "data_copies": 0,
+      "resident_data_hits": 442,
+      "deferred_builds": 286,
+      "host_declines": 0
+    }
+  },
+  "verify": {
+    "run_total_wall_s": 11.425372667,
+    "run_total_cpu_s": 69.2151,
+    "effective_parallelism_x": 6.058016838252862,
+    "stage_wall_s": [
+      0.061584375,
+      0.353469375,
+      0.365325709,
+      0.368153083,
+      0.365720958,
+      0.365834792,
+      0.366232042,
+      0.364835958,
+      0.366331209,
+      0.364225375,
+      0.366744625,
+      0.366136792,
+      0.365029083,
+      0.367911875,
+      0.370268791,
+      0.366411125,
+      0.371951541,
+      0.366486083,
+      0.366939125,
+      0.366249375,
+      0.366963167,
+      0.36735275,
+      0.364671375,
+      0.365386666,
+      0.368242875,
+      0.368429333,
+      0.36606925,
+      0.102158125
+    ],
+    "stage_cpu_s": [
+      0.435322,
+      2.055892,
+      2.183696,
+      2.189088,
+      2.186355,
+      2.190506,
+      2.187144,
+      2.183137,
+      2.187963,
+      2.182312,
+      2.193715,
+      2.192604,
+      2.183118,
+      2.187159,
+      2.190868,
+      2.191153,
+      2.19828,
+      2.186477,
+      2.188336,
+      2.182087,
+      2.186957,
+      2.188404,
+      2.185686,
+      2.187457,
+      2.193396,
+      2.192641,
+      2.193342,
+      0.504904
+    ],
+    "stage_sum_wall_s": 9.685114832,
+    "stage_sum_cpu_s": 57.707999,
+    "outside_stages_wall_s": 1.7402578349999995,
+    "outside_stages_cpu_s": 11.507101000000006,
+    "block_groups": {
+      "M": {
+        "wall_s": 0.08443954099999999,
+        "cpu_s": 0.085325,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block_prep": {
+        "wall_s": 1.8015360859999998,
+        "cpu_s": 12.130181000000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "other": {
+        "wall_s": 0.22575991499999995,
+        "cpu_s": 1.6684910000000004,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slots": {
+        "wall_s": 1.1393913470000003,
+        "cpu_s": 6.108172999999997,
+        "intervals": 598,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "stage_wire": {
+        "wall_s": 0.017982415,
+        "cpu_s": 0.020635999999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "tower": {
+        "wall_s": 6.133249668,
+        "cpu_s": 36.671515,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "tower_wire": {
+        "wall_s": 0.07986237899999998,
+        "cpu_s": 0.08078500000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      }
+    },
+    "b6b_details": {
+      "batch_generator_message": {
+        "wall_s": 1.4451102550000001,
+        "cpu_s": 2.9997460000000005,
+        "intervals": 81
+      },
+      "batch_generator_ntt": {
+        "wall_s": 1.4206224120000002,
+        "cpu_s": 2.8504460000000007,
+        "intervals": 81
+      },
+      "bind_claims": {
+        "wall_s": 0.0010157550000000001,
+        "cpu_s": 0.001012,
+        "intervals": 26
+      },
+      "direct_tower": {
+        "wall_s": 6.132994624999999,
+        "cpu_s": 36.670415,
+        "intervals": 26
+      },
+      "direct_tower_wire": {
+        "wall_s": 0.07948783500000002,
+        "cpu_s": 0.07948499999999999,
+        "intervals": 26
+      },
+      "make_claims": {
+        "wall_s": 0.002959917,
+        "cpu_s": 0.002956,
+        "intervals": 26
+      },
+      "ntt_tables": {
+        "wall_s": 0.003365125,
+        "cpu_s": 0.003365,
+        "intervals": 1
+      },
+      "unpack_stage_frame": {
+        "wall_s": 0.016240208000000003,
+        "cpu_s": 0.016245,
+        "intervals": 26
+      },
+      "verify_base": {
+        "wall_s": 0.09604612400000001,
+        "cpu_s": 0.09604300000000002,
+        "intervals": 26
+      },
+      "verify_first_replay": {
+        "wall_s": 0.061966998999999995,
+        "cpu_s": 0.06197099999999998,
+        "intervals": 26
+      },
+      "verify_pre_header": {
+        "wall_s": 1.685431667,
+        "cpu_s": 11.124465,
+        "intervals": 1
+      },
+      "verify_w2_batch": {
+        "wall_s": 5.49617558,
+        "cpu_s": 35.857972000000004,
+        "intervals": 26
+      },
+      "verify_w3_replay": {
+        "wall_s": 0.43482583199999997,
+        "cpu_s": 0.592615,
+        "intervals": 26
+      },
+      "verify_w4_replay": {
+        "wall_s": 0.036982168999999995,
+        "cpu_s": 0.054790000000000005,
+        "intervals": 26
+      },
+      "w2_add_terms": {
+        "wall_s": 4.214489374,
+        "cpu_s": 33.223951,
+        "intervals": 26
+      },
+      "w2_generator_weights": {
+        "wall_s": 1.2750898309999998,
+        "cpu_s": 2.625592,
+        "intervals": 26
+      }
+    },
+    "j_details": {
+      "j_boundary_verify_begin": {
+        "wall_s": 1.4708e-05,
+        "cpu_s": 1.4e-05,
+        "intervals": 1
+      },
+      "j_boundary_verify_finish": {
+        "wall_s": 0.091769959,
+        "cpu_s": 0.473563,
+        "intervals": 1
+      },
+      "j_verify_base": {
+        "wall_s": 0.003697667,
+        "cpu_s": 0.003697,
+        "intervals": 1
+      },
+      "j_verify_bind": {
+        "wall_s": 0.000185542,
+        "cpu_s": 0.000185,
+        "intervals": 1
+      },
+      "j_verify_first_replay": {
+        "wall_s": 0.075809583,
+        "cpu_s": 0.451267,
+        "intervals": 1
+      },
+      "j_verify_w3_replay": {
+        "wall_s": 0.011073542,
+        "cpu_s": 0.016891,
+        "intervals": 1
+      },
+      "j_verify_w4_replay": {
+        "wall_s": 0.000912083,
+        "cpu_s": 0.001383,
+        "intervals": 1
+      },
+      "stage_out_c_verify": {
+        "wall_s": 0.007739166,
+        "cpu_s": 0.028692,
+        "intervals": 1
+      },
+      "unpack_output_frame": {
+        "wall_s": 0.002596292,
+        "cpu_s": 0.002595,
+        "intervals": 1
+      }
+    },
+    "trees": {},
+    "slot_table_routes": {},
+    "block_marks": {
+      "block/compact: decode tower": {
+        "wall_s": 0.07986237899999998,
+        "cpu_s": 0.08078500000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/compact: verify tower": {
+        "wall_s": 6.133249668,
+        "cpu_s": 36.671515,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/frame: decode segment + path depths": {
+        "wall_s": 0.017982415,
+        "cpu_s": 0.020635999999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/run: block load + statement check": {
+        "wall_s": 1.8015360859999998,
+        "cpu_s": 12.130181000000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/transcript header + the A and H roots": {
+        "wall_s": 0.22575991499999995,
+        "cpu_s": 1.6684910000000004,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "block/verify M (zk::mask_verify, ONE call)": {
+        "wall_s": 0.08443954099999999,
+        "cpu_s": 0.085325,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/01 SS row sums norm_a (private)": {
+        "wall_s": 0.041710958,
+        "cpu_s": 0.10682900000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/01m SS row sums norm_m (private)": {
+        "wall_s": 0.0412525,
+        "cpu_s": 0.10615000000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/02 norm squares zero-check (hosts 01, 01m)": {
+        "wall_s": 0.005032877000000001,
+        "cpu_s": 0.007228,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/03 D zero-check (hosts 12, 13D)": {
+        "wall_s": 0.073959166,
+        "cpu_s": 0.257833,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/04 Q zero-check (hosts 09Q, 11)": {
+        "wall_s": 0.064575791,
+        "cpu_s": 0.19045199999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/05 KV zero-check (hosts 09K, 09V)": {
+        "wall_s": 0.019751124,
+        "cpu_s": 0.061933999999999996,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/06 softmax zero-check (hosts 07, 10)": {
+        "wall_s": 0.029416,
+        "cpu_s": 0.09369199999999998,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/07 masked row sums + selector (private)": {
+        "wall_s": 0.028692295000000003,
+        "cpu_s": 0.092412,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/08 limb zero-check": {
+        "wall_s": 0.007465212999999999,
+        "cpu_s": 0.017856,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/09K matmul (private)": {
+        "wall_s": 0.023669045,
+        "cpu_s": 0.12147299999999997,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/09Q matmul (private)": {
+        "wall_s": 0.066808998,
+        "cpu_s": 0.39960999999999997,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/09V matmul (private)": {
+        "wall_s": 0.023017377000000002,
+        "cpu_s": 0.11937000000000003,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/10 score matmul (private, bilinear)": {
+        "wall_s": 0.004995375,
+        "cpu_s": 0.007383999999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/11 PV matmul (private, bilinear)": {
+        "wall_s": 0.004767252,
+        "cpu_s": 0.005674,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/12 Wo matmul (private)": {
+        "wall_s": 0.061055997999999986,
+        "cpu_s": 0.404361,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13D down matmul (private)": {
+        "wall_s": 0.14799725200000002,
+        "cpu_s": 1.1203180000000004,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13G gate matmul (private)": {
+        "wall_s": 0.14738866700000003,
+        "cpu_s": 1.0988520000000002,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/13U up matmul (private)": {
+        "wall_s": 0.14837404299999996,
+        "cpu_s": 1.1074599999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/14 F zero-check (hosts 13G, 13U)": {
+        "wall_s": 0.15069953999999997,
+        "cpu_s": 0.6078119999999999,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/IO-in endpoint equality": {
+        "wall_s": 0.005118959999999999,
+        "cpu_s": 0.007137000000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/IO-out endpoint equality": {
+        "wall_s": 0.004752457,
+        "cpu_s": 0.005645000000000001,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/TAB table helper zero-check": {
+        "wall_s": 0.03257370800000001,
+        "cpu_s": 0.15370499999999995,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      },
+      "slot/ZS zero-sum row": {
+        "wall_s": 0.006316751,
+        "cpu_s": 0.014986,
+        "intervals": 26,
+        "metal_commits": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 0,
+        "metal_batches": 0,
+        "metal_rounds": 0,
+        "metal_sumcheck_ns": 0
+      }
+    }
+  }
+}

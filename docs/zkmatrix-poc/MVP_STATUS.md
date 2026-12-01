@@ -979,6 +979,16 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 08:49 UTC, speed and size: where a small-receipt request's proving time goes now
+    [MEASURED by Antigravity on one trained J request with timing clocks; read back by Claude].** One
+    request: 38.0 s of wall and 166 CPU-seconds (the installed profile's request takes about 11 s),
+    receipt 31.3 MB, accepted by the separate CPU verifier at 97 bits. Half the wall time is the
+    first stage, mostly the hashing of the wide commitments on the CPU (34% of all proving CPU); the
+    step that shrinks the receipt (the towers) is about a third (32% of wall, 34% of CPU, four times
+    less than on Nov 29), and joining the boundaries costs under 2%. So Victor's idea holds: narrowing
+    what the first stage opens would cut both parts (about 71% of the CPU scales with it). A cheaper
+    first step needs no protocol change: moving that hashing and the largest tower routine to the
+    GPU, which has headroom while the stream is CPU-bound, targets about 58% of the CPU.
     **Nov 30, 22:18 UTC, Lean evidence (D63): the installed classifier's public tables now match
     the Lean model value for value [Antigravity's test T-X1, gated and merged by Claude,
     `fc2381c4f`].** On layer 0 of the installed export, all 40 public tables (9.6 million entries,

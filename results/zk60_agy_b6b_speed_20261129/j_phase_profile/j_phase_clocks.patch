@@ -1,0 +1,1283 @@
+diff --git a/hashline/src/private_block/argument.rs b/hashline/src/private_block/argument.rs
+index 8ce53f1..6e8b182 100644
+--- a/hashline/src/private_block/argument.rs
++++ b/hashline/src/private_block/argument.rs
+@@ -2013,6 +2013,7 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
+                                 }
+                             }
+                         };
++                        eprintln!("B6B-TABLE|{s}|{}", if dev { "device" } else { "host_fallback" });
+                         if !dev {
+                             build_tables_into_with(&def.tabs, &def.pub_gens, n, pd, mt.tables_mut(), s, fold_cache.as_deref_mut());
+                         }
+diff --git a/hashline/src/private_block/block_compact.rs b/hashline/src/private_block/block_compact.rs
+index 7512fa7..769b89a 100644
+--- a/hashline/src/private_block/block_compact.rs
++++ b/hashline/src/private_block/block_compact.rs
+@@ -100,7 +100,13 @@ impl Source {
+         let schedule = schedules(lay)?[usize::from(is_h)];
+         let (packed, masks) = if revision2(lay.shape()) {
+             data.truncate(mask_base * lay.n());
+-            let (packed, masks) = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?;
++            let (packed, masks) = {
++                let t = std::time::Instant::now();
++                let c = super::timing::process_cpu_secs();
++                let v = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?;
++                eprintln!("B6B-DETAIL|pack_source_{}|{:.9}|{:.9}", if is_h { "H" } else { "A" }, t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++                v
++            };
+             (packed, Some(super::argument::CompactSlotMasks::new(mask_base, masks)))
+         } else {
+             (schedule.prepare_prover(&mut data, &mut coins).map_err(err)?, None)
+@@ -134,13 +140,27 @@ pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc
+     let encoder = wide_encoder()?;
+     let bat_encoder = bat_wide_encoder()?;
+     let first_fold = first_fold_backend()?;
+-    tower(lay)?.prove_attached_with_backends(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder, &bat_encoder, &first_fold).map_err(err)
++    let cl = {
++        let t = std::time::Instant::now();
++        let c = super::timing::process_cpu_secs();
++        let v = claims(lay, ac, hc)?;
++        eprintln!("B6B-DETAIL|make_claims|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++        v
++    };
++    tower(lay)?.prove_attached_with_backends(&cl, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder, &bat_encoder, &first_fold).map_err(err)
+ }
+ 
+ pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+     proof: &TowerProof, ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<(), String> {
+-    tower(lay)?.verify_attached(&claims(lay,ac,hc)?, tr, a, h, proof, ntt).map_err(err)
++    let cl = {
++        let t = std::time::Instant::now();
++        let c = super::timing::process_cpu_secs();
++        let v = claims(lay, ac, hc)?;
++        eprintln!("B6B-DETAIL|make_claims|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++        v
++    };
++    tower(lay)?.verify_attached(&cl, tr, a, h, proof, ntt).map_err(err)
+ }
+ 
+ pub(super) fn wire(lay: &Layout) -> Result<TowerWire, String> {
+diff --git a/hashline/src/private_block/joint_boundary.rs b/hashline/src/private_block/joint_boundary.rs
+index 4bf9623..e239384 100644
+--- a/hashline/src/private_block/joint_boundary.rs
++++ b/hashline/src/private_block/joint_boundary.rs
+@@ -272,8 +272,20 @@ impl UnboundProver {
+     pub(super) fn prepare(planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
+         let tower = installed_tower()?;
+         let mut coins = Coins::from_os().map_err(adapter)?;
+-        let (message, pairs) = PairOwner::prepare(planes, || coins.base())?;
+-        let source = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
++        let (message, pairs) = {
++            let t = std::time::Instant::now();
++            let c = super::timing::process_cpu_secs();
++            let v = PairOwner::prepare(planes, || coins.base())?;
++            eprintln!("J-DETAIL|j_pair_prepare|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++            v
++        };
++        let source = {
++            let t = std::time::Instant::now();
++            let c = super::timing::process_cpu_secs();
++            let v = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
++            eprintln!("J-DETAIL|j_source_commit|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++            v
++        };
+         Ok(Self { tower, source, pairs })
+     }
+ 
+@@ -300,10 +312,20 @@ impl ProverRun {
+ 
+     pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
+         self.pairs.finish()?;
+-        let sites = self.claims.into_wide()?;
++        let sites = {
++            let t = std::time::Instant::now();
++            let c = super::timing::process_cpu_secs();
++            let v = self.claims.into_wide()?;
++            eprintln!("J-DETAIL|j_into_wide|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++            v
++        };
+         let mut coins = Coins::from_os().map_err(adapter)?;
+         let encoder = super::block_compact::joint_row_encoder()?;
+-        self.tower.prove_attached_with_w2_encoder(self.source, &sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
++        let t = std::time::Instant::now();
++        let c = super::timing::process_cpu_secs();
++        let v = self.tower.prove_attached_with_w2_encoder(self.source, &sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)?;
++        eprintln!("J-DETAIL|j_tower_prove|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::timing::process_cpu_secs() - c);
++        Ok(v)
+     }
+ }
+ 
+diff --git a/hashline/src/private_block/protocol.rs b/hashline/src/private_block/protocol.rs
+index 92e5076..8bcbca5 100644
+--- a/hashline/src/private_block/protocol.rs
++++ b/hashline/src/private_block/protocol.rs
+@@ -4326,9 +4326,23 @@ fn prove_core_after_inner(
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (&a_wide, &h_wide) {
+-        let proof = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
+-        let wire = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
++        let proof = {
++            let t = std::time::Instant::now();
++            let c = timing::process_cpu_secs();
++            let v = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
++            eprintln!("B6B-DETAIL|direct_tower|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++            v
++        };
++        ph.mark(Half::Open, "compact: attached tower", 1, "tower");
++        let wire = {
++            let t = std::time::Instant::now();
++            let c = timing::process_cpu_secs();
++            let v = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root);
++            eprintln!("B6B-DETAIL|direct_tower_wire|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++            v
++        }
+             .map_err(|e| format!("compact A/H wire: {e}"))?;
++        ph.mark(Half::Open, "compact: encode tower", 1, "tower");
+         (pcs::OpeningZk::default(), pcs::OpeningZk::default(), Some(wire))
+     } else {
+         let mut a = a.ok_or("missing legacy A")?;
+@@ -4518,9 +4532,22 @@ fn verify_core_inner(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, n
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     if let Some(wire) = v.b6b_open {
+-        let proof = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root)
++        let proof = {
++            let t = std::time::Instant::now();
++            let c = timing::process_cpu_secs();
++            let v = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root);
++            eprintln!("B6B-DETAIL|direct_tower_wire|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++            v
++        }
+             .map_err(|e| format!("compact A/H wire: {e}"))?;
+-        super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?;
++        ph.mark(Half::Open, "compact: decode tower", 1, "tower");
++        {
++            let t = std::time::Instant::now();
++            let c = timing::process_cpu_secs();
++            super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?;
++            eprintln!("B6B-DETAIL|direct_tower|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        }
++        ph.mark(Half::Open, "compact: verify tower", 1, "tower");
+         return Ok(([ic, oc], order));
+     }
+     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
+diff --git a/hashline/src/private_block/timing.rs b/hashline/src/private_block/timing.rs
+index aa2de9a..a9479f6 100644
+--- a/hashline/src/private_block/timing.rs
++++ b/hashline/src/private_block/timing.rs
+@@ -195,6 +195,57 @@ fn mem_mib() -> (f64, f64) {
+     (field("VmRSS:"), field("VmHWM:"))
+ }
+ 
++// Benchmark-only timers and backend counters. No transcript or proof data.
++pub(crate) fn process_cpu_secs() -> f64 {
++    #[repr(C)]
++    struct Timespec { sec: std::os::raw::c_long, nsec: std::os::raw::c_long }
++    unsafe extern "C" { fn clock_gettime(id: i32, stamp: *mut Timespec) -> i32; }
++    let mut stamp = Timespec { sec: 0, nsec: 0 };
++    assert_eq!(unsafe { clock_gettime(12, &mut stamp) }, 0);
++    stamp.sec as f64 + stamp.nsec as f64 * 1e-9
++}
++
++#[cfg(not(feature = "gpu-metal"))]
++pub(crate) fn phase_devices() -> [u64; 6] { [0; 6] }
++#[cfg(feature = "gpu-metal")]
++pub(crate) fn phase_devices() -> [u64; 6] {
++    let (commits, _, _) = crate::gpu::metal_stats();
++    let (batches, rounds) = crate::gpu::metal_batch_stats();
++    let (_, round_seconds) = crate::gpu::metal_sumcheck_stats();
++    [
++        commits,
++        crate::gpu::fused_rs_calls_for_test(),
++        crate::gpu::metal_sparse_fold_calls_for_test(),
++        batches,
++        rounds,
++        (round_seconds * 1e9).round() as u64,
++    ]
++}
++
++pub(crate) fn phase_sample(kind: &str, name: &str, before: [u64; 6], seconds: f64, cpu_seconds: f64) {
++    #[cfg(feature = "gpu-metal")]
++    if kind == "stage" {
++        let (calls, chunks, rows, words, wsec) = crate::gpu::metal_wide::metal_wide_stats();
++        eprintln!(
++            "B6B-WIDE|{name}|{calls}|{chunks}|{rows}|{words}|{wsec:.9}|{}",
++            crate::gpu::metal_wide::metal_wide_fallbacks()
++        );
++        let ff = crate::gpu::metal_first_fold::first_fold_metal_stats();
++        eprintln!(
++            "B6B-FFOLD|{name}|{}|{}|{}|{:.9}",
++            ff.calls, ff.rounds, ff.fallbacks, ff.nanos as f64 * 1e-9
++        );
++        eprintln!("B6B-A12|{name}|{:?}", crate::gpu::MetalTables::build_stats());
++    }
++    let end = phase_devices();
++    let d: [u64; 6] = std::array::from_fn(|i| end[i] - before[i]);
++    eprintln!(
++        "ASTRA-PHASE|{kind}|{name}|{seconds:.9}|{}|{}|{}|{}|{}|{}",
++        d[0], d[1], d[2], d[3], d[4], d[5]
++    );
++    eprintln!("B6B-CPU|{kind}|{name}|{cpu_seconds:.9}");
++}
++
+ struct Row {
+     label: &'static str,
+     /// the slot index, for a row that is one slot of the argument
+@@ -218,6 +269,8 @@ pub(crate) struct Phases {
+     t0: Instant,
+     tick: Instant,
+     rows: Vec<Row>,
++    cpu_at: f64,
++    device_at: [u64; 6],
+ }
+ 
+ impl Phases {
+@@ -225,7 +278,7 @@ impl Phases {
+     /// not allocate.
+     pub(crate) fn start() -> Phases {
+         let now = Instant::now();
+-        Phases { on: enabled(), t0: now, tick: now, rows: Vec::new() }
++        Phases { on: enabled(), t0: now, tick: now, rows: Vec::new(), cpu_at: process_cpu_secs(), device_at: phase_devices() }
+     }
+ 
+     // There is deliberately NO accessor for `on`: nothing outside this module
+@@ -290,6 +343,10 @@ impl Phases {
+ 
+     fn push(&mut self, half: Half, label: &'static str, slot: Option<usize>, size: u64, unit: &'static str, bytes: u64) {
+         let secs = self.tick.elapsed().as_secs_f64();
++        let cpu_end = process_cpu_secs();
++        phase_sample(if slot.is_some() { "slot" } else { "block" }, label, self.device_at, secs, cpu_end - self.cpu_at);
++        self.cpu_at = cpu_end;
++        self.device_at = phase_devices();
+         let (rss, hwm) = mem_mib();
+         self.rows.push(Row { label, slot, half, secs, size, unit, bytes, rss, hwm });
+         // the clock restarts AFTER the `/proc` read, so the reading's own cost
+diff --git a/hashline/src/private_block/token_io/classify_joint_run.rs b/hashline/src/private_block/token_io/classify_joint_run.rs
+index e7860a6..8b8fadd 100644
+--- a/hashline/src/private_block/token_io/classify_joint_run.rs
++++ b/hashline/src/private_block/token_io/classify_joint_run.rs
+@@ -30,6 +30,8 @@ pub(super) fn verify(
+     let cp = &st.cp;
+     let sh = st.sh();
+     let tag = sh.hash_tag();
++    let t_s0 = std::time::Instant::now();
++    let c_s0 = timing::process_cpu_secs();
+     let input = super::super::stage_in_c::layout(sh, cp);
+     let b0 = st.boundary_spec(0)?;
+     let (segment, root, end) = st.joint_in_geom(&input).decode_joint_in(
+@@ -39,7 +41,13 @@ pub(super) fn verify(
+         binding,
+         &position_tag(tr),
+     )?;
+-    let mut run = VerifierRun::begin(root, tr, binding, b0.scale())?;
++    let mut run = {
++        let t = std::time::Instant::now();
++        let c = timing::process_cpu_secs();
++        let v = VerifierRun::begin(root, tr, binding, b0.scale())?;
++        eprintln!("J-DETAIL|j_boundary_verify_begin|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        v
++    };
+     super::super::stage_in_c::verify_joint(
+         &input,
+         cp,
+@@ -54,19 +62,30 @@ pub(super) fn verify(
+         &mut run.stage(Stage::InC),
+     )?;
+     trailer(tr, end, 0)?;
++    timing::phase_sample("stage", "0", [0; 6], t_s0.elapsed().as_secs_f64(), timing::process_cpu_secs() - c_s0);
+ 
+     let empty = pcs::OpeningZk::default();
+     for (k, raw) in segments[1..OUT_INDEX].iter().enumerate() {
++        let t_blk = std::time::Instant::now();
++        let c_blk = timing::process_cpu_secs();
++        let mut phases = timing::Phases::start();
+         let index = k + 1;
+         let block = blocks.block(k)?;
+         if passed[k] != Some(&*block as *const BlockPublic as usize) {
+             stage_block_is_the_statements(st, k, &block, true)?;
+         }
++        phases.mark(timing::Half::Run, "run: block load + statement check", 1, "block");
+         let lay = st.block_layout(k)?;
+-        let (frame, end) = BlockFrame::decode(raw, &lay, index, binding, &position_tag(tr))?;
++        let (frame, end) = {
++            let t = std::time::Instant::now();
++            let c = timing::process_cpu_secs();
++            let v = BlockFrame::decode(raw, &lay, index, binding, &position_tag(tr))?;
++            eprintln!("B6B-DETAIL|unpack_stage_frame|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++            v
++        };
++        phases.mark(timing::Half::Frame, "frame: decode segment + path depths", raw.len() as u64, "bytes");
+         tr.absorb_u64(b"pb-run-stage", index as u64);
+         tr.absorb(b"pb-run-block", &st.block_digests[k]);
+-        let mut phases = timing::Phases::start();
+         protocol::verify_core_joint(
+             &st.stage_shape(k)?,
+             &lay,
+@@ -78,33 +97,54 @@ pub(super) fn verify(
+             &mut run.stage(Stage::Block(k)),
+         )?;
+         trailer(tr, end, index)?;
++        timing::phase_sample("stage", &index.to_string(), [0; 6], t_blk.elapsed().as_secs_f64(), timing::process_cpu_secs() - c_blk);
+         phases.report("verify", st.profile());
+     }
+ 
++    let t_out = std::time::Instant::now();
++    let c_out = timing::process_cpu_secs();
+     let output = super::super::stage_out_c::layout(sh, cp);
+     let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
+-    let (segment, proof, end) = st.joint_out_geom(&output).decode_joint_out(
+-        sh,
+-        &segments[OUT_INDEX],
+-        &wire,
+-        binding,
+-        &position_tag(tr),
+-    )?;
+-    super::super::stage_out_c::verify_joint(
+-        &output,
+-        cp,
+-        tables,
+-        st.verdict(),
+-        &segment,
+-        &st.boundary_spec(st.l())?,
+-        &mut run.stage(Stage::OutC),
+-        OUT_INDEX as u64,
+-        ntt,
+-        tr,
+-        &tag,
+-    )?;
+-    run.finish(tr, ntt, &proof)?;
+-    trailer(tr, end, OUT_INDEX)
++    let (segment, proof, end) = {
++        let t = std::time::Instant::now();
++        let c = timing::process_cpu_secs();
++        let v = st.joint_out_geom(&output).decode_joint_out(
++            sh,
++            &segments[OUT_INDEX],
++            &wire,
++            binding,
++            &position_tag(tr),
++        )?;
++        eprintln!("J-DETAIL|unpack_output_frame|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        v
++    };
++    {
++        let t = std::time::Instant::now();
++        let c = timing::process_cpu_secs();
++        super::super::stage_out_c::verify_joint(
++            &output,
++            cp,
++            tables,
++            st.verdict(),
++            &segment,
++            &st.boundary_spec(st.l())?,
++            &mut run.stage(Stage::OutC),
++            OUT_INDEX as u64,
++            ntt,
++            tr,
++            &tag,
++        )?;
++        eprintln!("J-DETAIL|stage_out_c_verify|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++    }
++    {
++        let t = std::time::Instant::now();
++        let c = timing::process_cpu_secs();
++        run.finish(tr, ntt, &proof)?;
++        eprintln!("J-DETAIL|j_boundary_verify_finish|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++    }
++    let res = trailer(tr, end, OUT_INDEX);
++    timing::phase_sample("stage", &OUT_INDEX.to_string(), [0; 6], t_out.elapsed().as_secs_f64(), timing::process_cpu_secs() - c_out);
++    res
+ }
+ 
+ #[allow(clippy::too_many_arguments)]
+@@ -134,46 +174,69 @@ pub(super) fn prove(
+     let mut stats = ClassifyRunStats::default();
+     let cp = &st.cp;
+     let sh = st.sh();
++    let dev0 = timing::phase_devices();
+     let timer = Instant::now();
++    let cpu0 = timing::process_cpu_secs();
+     let b0 = st.boundary_spec(0)?;
+     let planes: Vec<&[i16]> = std::iter::once(first.as_slice())
+         .chain(outputs.iter().map(Vec::as_slice))
+         .collect();
+     let start = position_tag(tr);
+-    let owner_j = joint_boundary::UnboundProver::prepare_runtime(&planes, ntt)?;
+-    let (root, mut run) = owner_j.begin(tr, binding, b0.scale())?;
++    let (root, mut run) = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let owner_j = joint_boundary::UnboundProver::prepare_runtime(&planes, ntt)?;
++        let out = owner_j.begin(tr, binding, b0.scale())?;
++        eprintln!("J-DETAIL|j_boundary_commit|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        out
++    };
+     let input = super::super::stage_in_c::layout(sh, cp);
+-    let (segment, decommitment) = super::super::stage_in_c::prove_joint(
+-        &input,
+-        cp,
+-        tables,
+-        win,
+-        &b0,
+-        &first,
+-        owner,
+-        ntt,
+-        rng,
+-        tr,
+-        tag,
+-        &mut run.stage(Stage::InC),
+-    )?;
+-    let raw = st.joint_in_geom(&input).encode_joint_in(
+-        sh,
+-        &segment,
+-        &root,
+-        binding,
+-        &start,
+-        &position_tag(tr),
+-    )?;
+-    dispatcher.send_raw(0, raw, &mut stats, sink)?;
+-    stats.prove_s.push(timer.elapsed().as_secs_f64());
++    let (segment, decommitment) = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let out = super::super::stage_in_c::prove_joint(
++            &input,
++            cp,
++            tables,
++            win,
++            &b0,
++            &first,
++            owner,
++            ntt,
++            rng,
++            tr,
++            tag,
++            &mut run.stage(Stage::InC),
++        )?;
++        eprintln!("J-DETAIL|stage_in_c_prove|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        out
++    };
++    {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let raw = st.joint_in_geom(&input).encode_joint_in(
++            sh,
++            &segment,
++            &root,
++            binding,
++            &start,
++            &position_tag(tr),
++        )?;
++        dispatcher.send_raw(0, raw, &mut stats, sink)?;
++        eprintln!("J-DETAIL|pack_input_frame|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++    }
++    let stage0_s = timer.elapsed().as_secs_f64();
++    timing::phase_sample("stage", "0", dev0, stage0_s, timing::process_cpu_secs() - cpu0);
++    stats.prove_s.push(stage0_s);
+ 
+     fn words(plane: &[i16]) -> Vec<Fp> {
+         plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect()
+     }
+     let mut incoming = words(&first);
+     for (k, output) in outputs.into_iter().enumerate() {
++        let dev_k = timing::phase_devices();
+         let started = Instant::now();
++        let cpu_k = timing::process_cpu_secs();
+         let mut ph = timing::Phases::start();
+         let mut phases = Vec::new();
+         let mut tick = Instant::now();
+@@ -194,6 +257,7 @@ pub(super) fn prove(
+         let shape = st.stage_shape(k)?;
+         let witness = src.witness_sealed(k, &block, &shape)?;
+         let outgoing = words(&output);
++        ph.mark(timing::Half::Run, "run: block prep + witness_sealed", 1, "block");
+         let core = protocol::prove_core_sealed_joint(
+             &shape,
+             &lay,
+@@ -209,42 +273,73 @@ pub(super) fn prove(
+             hints,
+             &mut run.stage(Stage::Block(k)),
+         )?;
+-        let raw =
+-            BlockFrame::from_core(core)?.encode(&lay, index, binding, &start, &position_tag(tr))?;
+-        dispatcher.send_raw(index, raw, &mut stats, sink)?;
++        let nbytes = {
++            let t = Instant::now();
++            let c = timing::process_cpu_secs();
++            let raw =
++                BlockFrame::from_core(core)?.encode(&lay, index, binding, &start, &position_tag(tr))?;
++            let nb = raw.len() as u64;
++            dispatcher.send_raw(index, raw, &mut stats, sink)?;
++            eprintln!("B6B-DETAIL|pack_stage_frame|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++            nb
++        };
++        ph.mark(timing::Half::Frame, "frame+sink: encode+send", nbytes, "bytes");
+         incoming = outgoing;
++        let stage_s = started.elapsed().as_secs_f64();
++        timing::phase_sample("stage", &index.to_string(), dev_k, stage_s, timing::process_cpu_secs() - cpu_k);
+         ph.report("prove", st.profile());
+-        stats.prove_s.push(started.elapsed().as_secs_f64());
++        stats.prove_s.push(stage_s);
+     }
++    let dev_out = timing::phase_devices();
+     let started = Instant::now();
++    let cpu_out = timing::process_cpu_secs();
+     let start = position_tag(tr);
+-    let output = super::super::stage_out_c::prove_joint(
+-        &out_lay,
+-        cp,
+-        tables,
+-        wout,
+-        st.verdict(),
+-        &st.boundary_spec(st.l())?,
+-        &incoming,
+-        &mut run.stage(Stage::OutC),
+-        OUT_INDEX as u64,
+-        ntt,
+-        rng,
+-        tr,
+-        tag,
+-    )?;
+-    let proof = run.finish(tr, ntt)?;
+-    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
+-    let raw = st.joint_out_geom(&out_lay).encode_joint_out(
+-        sh,
+-        &output.seg,
+-        &wire,
+-        &proof,
+-        binding,
+-        &start,
+-        &position_tag(tr),
+-    )?;
+-    dispatcher.send_raw(OUT_INDEX, raw, &mut stats, sink)?;
+-    stats.prove_s.push(started.elapsed().as_secs_f64());
++    let output = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let out = super::super::stage_out_c::prove_joint(
++            &out_lay,
++            cp,
++            tables,
++            wout,
++            st.verdict(),
++            &st.boundary_spec(st.l())?,
++            &incoming,
++            &mut run.stage(Stage::OutC),
++            OUT_INDEX as u64,
++            ntt,
++            rng,
++            tr,
++            tag,
++        )?;
++        eprintln!("J-DETAIL|stage_out_c_prove|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        out
++    };
++    let proof = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let out = run.finish(tr, ntt)?;
++        eprintln!("J-DETAIL|j_boundary_finish|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        out
++    };
++    {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
++        let raw = st.joint_out_geom(&out_lay).encode_joint_out(
++            sh,
++            &output.seg,
++            &wire,
++            &proof,
++            binding,
++            &start,
++            &position_tag(tr),
++        )?;
++        dispatcher.send_raw(OUT_INDEX, raw, &mut stats, sink)?;
++        eprintln!("J-DETAIL|pack_output_frame|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++    }
++    let stage_out_s = started.elapsed().as_secs_f64();
++    timing::phase_sample("stage", &OUT_INDEX.to_string(), dev_out, stage_out_s, timing::process_cpu_secs() - cpu_out);
++    stats.prove_s.push(stage_out_s);
+     Ok((stats, decommitment))
+ }
+diff --git a/hashline/src/private_block/token_io/classify_run.rs b/hashline/src/private_block/token_io/classify_run.rs
+index 3283713..83d624b 100644
+--- a/hashline/src/private_block/token_io/classify_run.rs
++++ b/hashline/src/private_block/token_io/classify_run.rs
+@@ -437,6 +437,13 @@ pub(crate) fn prove_classify_run_with(
+     sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>,
+ ) -> Result<(ClassifyRunStats, Decommitment), String> {
+     use std::time::Instant;
++    struct RunTimer(&'static str, Instant, f64);
++    impl Drop for RunTimer {
++        fn drop(&mut self) {
++            eprintln!("AGY-RUN|{}|{:.9}|{:.9}", self.0, self.1.elapsed().as_secs_f64(), timing::process_cpu_secs() - self.2);
++        }
++    }
++    let _run_timer = RunTimer("prove", Instant::now(), timing::process_cpu_secs());
+     let kept_of = |k: usize| kept.filter(|_| a26_kept_on()).and_then(|v| v.get(k)).map(|a| &**a);
+     let (sh, l, cp) = (st.sh(), st.l(), &st.cp);
+     #[cfg(test)]
+@@ -460,6 +467,7 @@ pub(crate) fn prove_classify_run_with(
+     }
+     // ---- THE SEALING PASS (H-1): every refusal before the run header
+     let t_seal = Instant::now();
++    let cpu_seal = timing::process_cpu_secs();
+     let (win, b_in_plane) = src.stage_in()?;
+     let mut joint_outputs = if st.is_joint() {
+         if l != super::super::joint_boundary::BLOCKS || b_in_plane.len() != super::super::joint_boundary::WIDTH {
+@@ -494,12 +502,19 @@ pub(crate) fn prove_classify_run_with(
+         super::stage_out_c::seal_check(&out_lay, cp, tables, &wout, st.verdict()).map_err(|e| format!("{e} (refused in the sealing pass, before any header)"))?;
+     }
+     // [GPU-CLASSIFIER LANE, diagnostic only]
++    eprintln!("B6B-DETAIL|run_sealing_pass|{:.9}|{:.9}", t_seal.elapsed().as_secs_f64(), timing::process_cpu_secs() - cpu_seal);
+     if timing::enabled() {
+         println!("PB-CLI prove | run sealing pass (every block loaded once, statement checks) | {:.3} s", t_seal.elapsed().as_secs_f64());
+     }
+     let mut rng = ZkRng::from_os(&super::super::hash_domain::run_seed_domain(st.profile())).map_err(|e| format!("classifier run randomness: {e}"))?;
+     let tag = sh.hash_tag();
+-    let ntt = NttTables::new(st.ntt_log());
++    let ntt = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let v = NttTables::new(st.ntt_log());
++        eprintln!("B6B-DETAIL|ntt_tables|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        v
++    };
+     let mut tr = st.transcript()?;
+     #[cfg(test)]
+     CLASSIFY_HEADERS.with(|c| c.set(c.get() + 1));
+@@ -896,6 +911,13 @@ pub(crate) fn verify_classify_run(st: &ClassifyRunStatement, blocks: &[BlockPubl
+ /// opening place and claim from its own statement, the verdict the
+ /// statement's.
+ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut dyn TokenBlocks, tables: &BoundClassifierTables, segments: &[Vec<u8>], policy: VerifierPolicy) -> Result<(), String> {
++    struct VerifyRunTimer(&'static str, std::time::Instant, f64);
++    impl Drop for VerifyRunTimer {
++        fn drop(&mut self) {
++            eprintln!("AGY-RUN|{}|{:.9}|{:.9}", self.0, self.1.elapsed().as_secs_f64(), timing::process_cpu_secs() - self.2);
++        }
++    }
++    let _verify_run_timer = VerifyRunTimer("verify", std::time::Instant::now(), timing::process_cpu_secs());
+     let (sh, l, cp) = (st.sh(), st.l(), &st.cp);
+     rulings_are_built()?;
+     cp.tier.check()?;
+@@ -916,6 +938,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
+     // below only (their bytes and costs do not move).
+     use std::time::Instant;
+     let t_pre = Instant::now();
++    let cpu_pre = timing::process_cpu_secs();
+     // [A26] `HL_A26_VERIFY_ONCE` (default OFF): over a RESIDENT source only, the stage loop
+     // below skips its repeat of this pass's CS-1 / CS-4 / CS-6 on the very object this pass
+     // checked and hashed in this same call (`passed[k]`, its address; the stage shape is the
+@@ -933,12 +956,19 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
+         }
+     }
+     // [GPU-CLASSIFIER LANE, diagnostic only]
++    eprintln!("B6B-DETAIL|verify_pre_header|{:.9}|{:.9}", t_pre.elapsed().as_secs_f64(), timing::process_cpu_secs() - cpu_pre);
+     if timing::enabled() {
+         println!("PB-CLI verify | pre-header stage-shape check (every block loaded once) | {:.3} s", t_pre.elapsed().as_secs_f64());
+     }
+     let tables = tables.tables();
+     let tag = sh.hash_tag();
+-    let ntt = NttTables::new(st.ntt_log());
++    let ntt = {
++        let t = Instant::now();
++        let c = timing::process_cpu_secs();
++        let v = NttTables::new(st.ntt_log());
++        eprintln!("B6B-DETAIL|ntt_tables|{:.9}|{:.9}", t.elapsed().as_secs_f64(), timing::process_cpu_secs() - c);
++        v
++    };
+     let mut tr = st.transcript()?;
+     let binding = tr.state();
+     if st.is_joint() {
+diff --git a/wide/row_fold/native.rs b/wide/row_fold/native.rs
+index f39681a..1ffc908 100644
+--- a/wide/row_fold/native.rs
++++ b/wide/row_fold/native.rs
+@@ -455,6 +455,15 @@ fn prepare_coeffs(
+     Ok(())
+ }
+ 
++pub(self) fn proc_cpu() -> f64 {
++    #[repr(C)]
++    struct Timespec { sec: std::os::raw::c_long, nsec: std::os::raw::c_long }
++    unsafe extern "C" { fn clock_gettime(id: i32, stamp: *mut Timespec) -> i32; }
++    let mut stamp = Timespec { sec: 0, nsec: 0 };
++    assert_eq!(unsafe { clock_gettime(12, &mut stamp) }, 0);
++    stamp.sec as f64 + stamp.nsec as f64 * 1e-9
++}
++
+ impl Oracle {
+     fn commit(
+         shape: Shape,
+@@ -477,6 +486,8 @@ impl Oracle {
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+         }
++        let tree_t = std::time::Instant::now();
++        let tree_c = proc_cpu();
+         let size = shape.domain();
+         let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+         let len = rows * size;
+@@ -484,16 +495,33 @@ impl Oracle {
+         encoded
+             .try_reserve_exact(len)
+             .map_err(|_| Error::Allocation)?;
++        let t_a = std::time::Instant::now();
++        let c_a = proc_cpu();
+         encoded.resize(len, Fp::ZERO);
++        let (alloc_w, alloc_c) = (t_a.elapsed().as_secs_f64(), proc_cpu() - c_a);
++        let t_co = std::time::Instant::now();
++        let c_co = proc_cpu();
+         let coset = coset_powers(Fp::new(GENERATOR), size);
++        let (coset_w, coset_c) = (t_co.elapsed().as_secs_f64(), proc_cpu() - c_co);
++        let t_p = std::time::Instant::now();
++        let c_p = proc_cpu();
+         launch_try_tiles(&mut encoded, size, |row, codeword| {
+             prepare_coeffs(codeword, shape, &coset, |i| message(row, i), |i| pads(row, i))
+         })?;
++        let (prep_w, prep_c) = (t_p.elapsed().as_secs_f64(), proc_cpu() - c_p);
++        let t_n = std::time::Instant::now();
++        let c_n = proc_cpu();
+         encoder
+             .forward_rows(&mut encoded, shape.code_log, ntt)
+             .map_err(|_| Error::Backend)?;
++        let (ntt_w, ntt_c) = (t_n.elapsed().as_secs_f64(), proc_cpu() - c_n);
+         let tag = shape.role.tag();
++        let t_h = std::time::Instant::now();
++        let c_h = proc_cpu();
+         let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
++        let (hash_w, hash_c) = (t_h.elapsed().as_secs_f64(), proc_cpu() - c_h);
++        let t_s = std::time::Instant::now();
++        let c_s = proc_cpu();
+         let mut salts = Vec::new();
+         salts
+             .try_reserve_exact(size)
+@@ -508,7 +536,18 @@ impl Oracle {
+                 *leaf = salt_leaf_keyed(leaf, &salts[first + i], tag.leaf_key());
+             }
+         });
++        let (salt_w, salt_c) = (t_s.elapsed().as_secs_f64(), proc_cpu() - c_s);
++        let t_m = std::time::Instant::now();
++        let c_m = proc_cpu();
+         let tree = MerkleTree::build_keyed(leaves, tag.node_key());
++        let (merkle_w, merkle_c) = (t_m.elapsed().as_secs_f64(), proc_cpu() - c_m);
++        eprintln!(
++            "TREE2|{:?}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}|{:.9}",
++            shape.role,
++            tree_t.elapsed().as_secs_f64(), proc_cpu() - tree_c,
++            alloc_w, alloc_c, coset_w, coset_c, prep_w, prep_c,
++            ntt_w, ntt_c, hash_w, hash_c, salt_w, salt_c, merkle_w, merkle_c,
++        );
+         Ok(Self {
+             shape,
+             encoded,
+@@ -902,29 +941,53 @@ impl Geometry {
+             mask: h.root(),
+         };
+         let start = CheckedFoldSource::from_committed(a, h);
+-        let (fold, _, folded_source) = prove_checked_with(
+-            batch,
+-            self.source,
+-            start,
+-            roots,
+-            &h.mask[..self.mask_words],
+-            &mut tr,
+-            first_fold,
+-        )?;
+-        let witness = self
+-            .switch
+-            .pack(folded_source, &h.mask, || coins.extension())?;
+-        let switched = commit_switch_with(self.w2, witness, ntt, coins, encoder)?;
++        let (fold, _, folded_source) = {
++            let t = std::time::Instant::now();
++            let c = proc_cpu();
++            let v = prove_checked_with(
++                batch,
++                self.source,
++                start,
++                roots,
++                &h.mask[..self.mask_words],
++                &mut tr,
++                first_fold,
++            )?;
++            eprintln!("B6B-DETAIL|first_fold|{:.9}|{:.9}", t.elapsed().as_secs_f64(), proc_cpu() - c);
++            v
++        };
++        let witness = {
++            let t = std::time::Instant::now();
++            let c = proc_cpu();
++            let v = self
++                .switch
++                .pack(folded_source, &h.mask, || coins.extension())?;
++            eprintln!("B6B-DETAIL|switch_pack|{:.9}|{:.9}", t.elapsed().as_secs_f64(), proc_cpu() - c);
++            v
++        };
++        let switched = {
++            let t = std::time::Instant::now();
++            let c = proc_cpu();
++            let v = commit_switch_with(self.w2, witness, ntt, coins, encoder)?;
++            eprintln!("B6B-DETAIL|w2_commit|{:.9}|{:.9}", t.elapsed().as_secs_f64(), proc_cpu() - c);
++            v
++        };
+         let w2_root = switched.oracle.root();
+-        let old_columns = self
+-            .source_positions(&mut tr, &w2_root)
+-            .into_iter()
+-            .map(|at| OldColumn {
+-                at,
+-                a: a.oracle.open(at),
+-                h: h.oracle.open(at),
+-            })
+-            .collect();
++        let old_columns = {
++            let t = std::time::Instant::now();
++            let c = proc_cpu();
++            let v: Vec<_> = self
++                .source_positions(&mut tr, &w2_root)
++                .into_iter()
++                .map(|at| OldColumn {
++                    at,
++                    a: a.oracle.open(at),
++                    h: h.oracle.open(at),
++                })
++                .collect();
++            eprintln!("B6B-DETAIL|open_old_columns|{:.9}|{:.9}", t.elapsed().as_secs_f64(), proc_cpu() - c);
++            v
++        };
+         Ok((
+             Rung {
+                 w2_root,
+diff --git a/wide/row_fold/native/bat.rs b/wide/row_fold/native/bat.rs
+index b6ed24a..5d05171 100644
+--- a/wide/row_fold/native/bat.rs
++++ b/wide/row_fold/native/bat.rs
+@@ -122,15 +122,20 @@ pub(super) fn generator_weights_with(
+     let domain = source.domain();
+     let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
+     let coset = Fp::new(GENERATOR);
+-    bat_kernel::generator_message_with(
+-        &mut weights[..n],
+-        &mut scratch,
+-        source.code_log,
+-        &draws.pairs,
+-        ntt,
+-        coset,
+-        encoder,
+-    )?;
++    {
++        let t = std::time::Instant::now();
++        let c = super::proc_cpu();
++        bat_kernel::generator_message_with(
++            &mut weights[..n],
++            &mut scratch,
++            source.code_log,
++            &draws.pairs,
++            ntt,
++            coset,
++            encoder,
++        )?;
++        eprintln!("B6B-DETAIL|batch_generator_message|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++    }
+     drop(scratch);
+     let omega = Fp::two_adic_root(source.code_log);
+     for &(at, a, u) in &draws.pairs {
+@@ -185,7 +190,13 @@ impl PendingSwitch<'_, '_, '_> {
+             &self.generators,
+             self.batch.allow_zero,
+         )?;
+-        let mut weights = generator_weights_with(g.a, g.mask_words, g.w2, &draws, ntt, encoder)?;
++        let mut weights = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = generator_weights_with(g.a, g.mask_words, g.w2, &draws, ntt, encoder)?;
++            eprintln!("B6B-DETAIL|w2_generator_weights|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         let scale = draws.scalar.mul(self.scalar.epsilon);
+         let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
+             column: t.column,
+@@ -193,7 +204,12 @@ impl PendingSwitch<'_, '_, '_> {
+             point: t.point,
+             amount: scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row)),
+         }).collect();
+-        bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
++        {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
++            eprintln!("B6B-DETAIL|w2_add_terms|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++        }
+         let u_base = g.a.width + g.a.pads;
+         add_mask_target(&mut weights[u_base..], &self.scalar.point, draws.scalar);
+         Ok(SwitchBatch {
+diff --git a/wide/row_fold/native/bat_kernel.rs b/wide/row_fold/native/bat_kernel.rs
+index 8eaacfd..d248120 100644
+--- a/wide/row_fold/native/bat_kernel.rs
++++ b/wide/row_fold/native/bat_kernel.rs
+@@ -55,9 +55,14 @@ pub(super) fn generator_message_with(
+             tile[at] = tile[at].add(v);
+         }
+     });
+-    encoder
+-        .forward_rows(scratch, row_log, ntt)
+-        .map_err(|_| Error::Backend)?;
++    {
++        let t = std::time::Instant::now();
++        let c = crate::row_fold::native::proc_cpu();
++        encoder
++            .forward_rows(scratch, row_log, ntt)
++            .map_err(|_| Error::Backend)?;
++        eprintln!("B6B-DETAIL|batch_generator_ntt|{:.9}|{:.9}", t.elapsed().as_secs_f64(), crate::row_fold::native::proc_cpu() - c);
++    }
+     let (re, im) = scratch.split_at(domain);
+     launch_tiles(message, TILE_WORDS, |tile, dst| {
+         let start = tile * TILE_WORDS;
+diff --git a/wide/row_fold/native/tower.rs b/wide/row_fold/native/tower.rs
+index 81a25f1..38d27b7 100644
+--- a/wide/row_fold/native/tower.rs
++++ b/wide/row_fold/native/tower.rs
+@@ -679,22 +679,64 @@ impl Tower {
+         first_fold: &dyn super::RowFoldBackend,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
+-        let (first, w2) = self
+-            .first
+-            .prove_first_with_fold(batch, parent, a, h, ntt, coins, encoder, first_fold)?;
+-        let b2 = self
+-            .first
+-            .replay_first(batch, parent, a.root(), h.root(), &first)?
+-            .batch_next_with(ntt, bat_encoder)?;
+-        let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
++        let (first, w2) = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self
++                .first
++                .prove_first_with_fold(batch, parent, a, h, ntt, coins, encoder, first_fold)?;
++            eprintln!("B6B-DETAIL|first|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
++        let b2 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self
++                .first
++                .replay_first(batch, parent, a.root(), h.root(), &first)?
++                .batch_next_with(ntt, bat_encoder)?;
++            eprintln!("B6B-DETAIL|w2_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
++        let (second, w3) = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self.second.prove(&w2, &b2, ntt, coins)?;
++            eprintln!("B6B-DETAIL|second|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(w2);
+-        let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
++        let b3 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
++            eprintln!("B6B-DETAIL|w3_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(b2);
+-        let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
++        let (third, w4) = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self.third.prove(&w3, &b3, ntt, coins)?;
++            eprintln!("B6B-DETAIL|third|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(w3);
+-        let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++        let b4 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++            eprintln!("B6B-DETAIL|w4_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(b3);
+-        let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        let (base, terminal) = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++            eprintln!("B6B-DETAIL|base|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         Ok((
+             TowerProof {
+                 first,
+@@ -747,19 +789,47 @@ impl Tower {
+         bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<Transcript, Error> {
+         let parent = self.context(parent);
+-        let b2 = self
+-            .first
+-            .replay_first(batch, parent, a_root, h_root, &proof.first)?
+-            .batch_next_with(ntt, bat_encoder)?;
+-        let b3 = self
+-            .second
+-            .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
++        let b2 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self
++                .first
++                .replay_first(batch, parent, a_root, h_root, &proof.first)?;
++            eprintln!("B6B-DETAIL|verify_first_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
++        let b2 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = b2.batch_next_with(ntt, bat_encoder)?;
++            eprintln!("B6B-DETAIL|verify_w2_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
++        let b3 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self
++                .second
++                .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
++            eprintln!("B6B-DETAIL|verify_w3_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(b2);
+-        let b4 = self
+-            .third
+-            .replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++        let b4 = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = self
++                .third
++                .replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++            eprintln!("B6B-DETAIL|verify_w4_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         drop(b3);
+-        verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base)
++        let t = std::time::Instant::now();
++        let c = super::proc_cpu();
++        let v = verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base);
++        eprintln!("B6B-DETAIL|verify_base|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++        v
+     }
+ 
+     /// Resume the live classifier transcript after source opening proof.
+@@ -838,7 +908,13 @@ impl Tower {
+         first_fold: &dyn super::RowFoldBackend,
+     ) -> Result<TowerProof, Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+-        let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
++        let bound = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
++            eprintln!("B6B-DETAIL|bind_claims|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         let (proof, terminal) = self.prove_inner_with(
+             &bound.batch,
+             bound.parent,
+@@ -886,7 +962,13 @@ impl Tower {
+         bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<(), Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+-        let bound = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
++        let bound = {
++            let t = std::time::Instant::now();
++            let c = super::proc_cpu();
++            let v = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
++            eprintln!("B6B-DETAIL|bind_claims|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::proc_cpu() - c);
++            v
++        };
+         let terminal =
+             self.verify_inner_with(&bound.batch, bound.parent, a_root, h_root, proof, ntt, bat_encoder)?;
+         absorb_terminal(&mut trial, &terminal);
+diff --git a/wide/row_fold/native/tower/joint.rs b/wide/row_fold/native/tower/joint.rs
+index 3bf94be..c4ba78a 100644
+--- a/wide/row_fold/native/tower/joint.rs
++++ b/wide/row_fold/native/tower/joint.rs
+@@ -154,14 +154,38 @@ impl JointTower {
+         let mask = Mask::new(s.row_variables(), &data.mask[..m])?;
+         let mask_sum = mask.total();
+         let (epsilon, target) = self.start(batch, mask_sum, &mut tr)?;
+-        let (fold, _, folded) = prove_prebound(batch, s.pads, &mask, mask_sum, epsilon, target, &mut tr, word, pad)?;
+-        let witness = self.switch.pack(folded, &data.mask, || coins.extension())?;
+-        let w2 = match encoder {
+-            Some(enc) => commit_switch_with(self.w2, witness, ntt, coins, enc),
+-            None => commit_switch(self.w2, witness, ntt, coins),
+-        }?;
++        let (fold, _, folded) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = prove_prebound(batch, s.pads, &mask, mask_sum, epsilon, target, &mut tr, word, pad)?;
++            eprintln!("J-DETAIL|j_first_fold|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let witness = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.switch.pack(folded, &data.mask, || coins.extension())?;
++            eprintln!("J-DETAIL|j_switch_pack|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let w2 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = match encoder {
++                Some(enc) => commit_switch_with(self.w2, witness, ntt, coins, enc),
++                None => commit_switch(self.w2, witness, ntt, coins),
++            }?;
++            eprintln!("J-DETAIL|j_w2_commit|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         let next_root = w2.oracle.root();
+-        let columns = self.positions(&mut tr, &next_root).into_iter().map(|at| OpenedColumn { at, column: data.oracle.open(at) }).collect();
++        let columns = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v: Vec<_> = self.positions(&mut tr, &next_root).into_iter().map(|at| OpenedColumn { at, column: data.oracle.open(at) }).collect();
++            eprintln!("J-DETAIL|j_open_cols|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         Ok((LaterRung { next_root, fold, columns }, w2))
+     }
+ 
+@@ -205,19 +229,67 @@ impl JointTower {
+     ) -> Result<JointProof, Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+         let root = source.root();
+-        let (batch, tr) = self.bind(root, sites, &mut trial)?;
++        let (batch, tr) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.bind(root, sites, &mut trial)?;
++            eprintln!("J-DETAIL|j_bind|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         let replay = Transcript::try_clone_state(&tr).ok_or(Error::Geometry)?;
+-        let (first, w2) = self.prove_first(&batch, tr, &source.0, ntt, coins, encoder)?;
++        let (first, w2) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.prove_first(&batch, tr, &source.0, ntt, coins, encoder)?;
++            eprintln!("J-DETAIL|j_first|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(source);
+-        let b2 = self.replay_first(&batch, replay, root, &first, ntt)?;
+-        let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
++        let b2 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.replay_first(&batch, replay, root, &first, ntt)?;
++            eprintln!("J-DETAIL|j_w2_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let (second, w3) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.second.prove(&w2, &b2, ntt, coins)?;
++            eprintln!("J-DETAIL|j_second|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(w2);
+-        let b3 = self.second.replay(&first.next_root, &b2, &second, ntt)?;
++        let b3 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.second.replay(&first.next_root, &b2, &second, ntt)?;
++            eprintln!("J-DETAIL|j_w3_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(b2);
+-        let (third, w4) = self.third.prove(&w3, &b3, ntt, coins)?;
++        let (third, w4) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.third.prove(&w3, &b3, ntt, coins)?;
++            eprintln!("J-DETAIL|j_third|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(w3);
+-        let b4 = self.third.replay(&second.next_root, &b3, &third, ntt)?;
+-        let (base, terminal) = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++        let b4 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.third.replay(&second.next_root, &b3, &third, ntt)?;
++            eprintln!("J-DETAIL|j_w4_batch|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let (base, terminal) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = prove_base(self.third.next, &w4, &b4, ntt, coins)?;
++            eprintln!("J-DETAIL|j_base|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+         Ok(JointProof { first, second, third, base })
+@@ -226,13 +298,43 @@ impl JointTower {
+     pub fn verify_attached(&self, root: Digest, sites: &[(Claim, Fp2)], outer: &mut Transcript,
+                            proof: &JointProof, ntt: &NttTables) -> Result<(), Error> {
+         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+-        let (batch, tr) = self.bind(root, sites, &mut trial)?;
+-        let b2 = self.replay_first(&batch, tr, root, &proof.first, ntt)?;
+-        let b3 = self.second.replay(&proof.first.next_root, &b2, &proof.second, ntt)?;
++        let (batch, tr) = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.bind(root, sites, &mut trial)?;
++            eprintln!("J-DETAIL|j_verify_bind|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let b2 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.replay_first(&batch, tr, root, &proof.first, ntt)?;
++            eprintln!("J-DETAIL|j_verify_first_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
++        let b3 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.second.replay(&proof.first.next_root, &b2, &proof.second, ntt)?;
++            eprintln!("J-DETAIL|j_verify_w3_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(b2);
+-        let b4 = self.third.replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++        let b4 = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = self.third.replay(&proof.second.next_root, &b3, &proof.third, ntt)?;
++            eprintln!("J-DETAIL|j_verify_w4_replay|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         drop(b3);
+-        let terminal = verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base)?;
++        let terminal = {
++            let t = std::time::Instant::now();
++            let c = super::super::proc_cpu();
++            let v = verify_base(self.third.next, &proof.third.next_root, &b4, &proof.base)?;
++            eprintln!("J-DETAIL|j_verify_base|{:.9}|{:.9}", t.elapsed().as_secs_f64(), super::super::proc_cpu() - c);
++            v
++        };
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+         Ok(())
