@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-01: Claude researcher tick 87, which tests give the claim audit two claims on different data of one commitment (claude-cycle, queue item 143)
+
+**PASS on the letter, with a limit; reading only** (no web); no run, no build, no Git. Triage material (coverage inventory for T-E2; a joint endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-01T16:14Z.
+[Handoff](handoffs/20261201-claude-tick87-disjoint-half-claim-tests.md).
+- **`audit_claims` has no rule on data rows** (`protocol.rs:262-300`: only `pr.end > prox` and the pair bookkeeping on site rows); tick 85's reading stands, the fail branch is not met.
+- **Disjoint data rows exist in tests at the audit level only:** `tests.rs:318-334` and `:376-408`, `review_tests.rs:826-856` (claims on data rows 0 and 1, one row each, rows = data + 6, the sites = 2 shape), and the real A claim list at `tests.rs:502-529` (one data slice per claim). Every test that builds a claim through `BoundarySpec` gives both claims the whole plane (`boundary.rs:610`, `run_tests.rs:46`, `s25_tests.rs:1320`); none passes a half-plane pair through `pcs::verify_zk`. T-E2 is the first such test.
+- **Tick 85's controls are mostly pinned already:** shared pair (`tests.rs:325`, `run_tests.rs:83-87`, `boundary.rs:687-697`), proximity touch (`tests.rs:328`, `run_tests.rs:99-102`), and declared rows `derived - 1` (= data + 5) and `derived + 1` (= data + 7) at sites = 2 (`boundary.rs:469-486`). What is new is the stacked geometry and the half-slice claim builder, so T-E2 is cheaper than tick 85 priced it. Effect on words and tokens/s: none. Not verified: no test was run; the pcs slice rules for a half-plane offset (item 145).
+
 ## 2026-12-01: Claude researcher tick 86, what the last wave of 32 forks on six workers costs at 8B (claude-cycle, queue item 141)
 
 **PARTIAL PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule question on a benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T12:16:16Z.
