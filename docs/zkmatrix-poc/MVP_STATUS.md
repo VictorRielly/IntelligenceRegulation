@@ -987,6 +987,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 20:17 UTC, speed, 8B: the fork-tail change would be small to build (tick 88) [COUNTED
+    by the researcher from the benchmark code; checked by Claude].** Letting the next request start
+    its block proofs while the last few of the previous request finish takes about 25 lines in the
+    benchmark-only 8B code, nothing in the prover library or the verifier, and no extra memory. The
+    gain is still the 2 to 6% (about 3% by the 12:27 trace) found earlier, from three lanes up, so it
+    stays unbuilt unless Victor wants the last few percent.
     **Dec 1, 16:15 UTC, receipt size, 8B option: the test it would need is small (tick 87)
     [COUNTED by the researcher from the test code; checked by Claude].** The joint commitment of tick
     85 would let two claims each cover one half of a commitment's data. The code's claim check has
