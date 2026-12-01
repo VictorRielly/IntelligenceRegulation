@@ -3037,6 +3037,30 @@ pub(crate) fn prove_core_sealed_joint(
     Ok(result)
 }
 
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn prove_core_after_joint_mixed(
+    sh: &Shape,
+    lay: &Layout,
+    blk: &BlockPublic,
+    ahead: CoreAhead,
+    io_data: [&[Fp]; 2],
+    ntt: &NttTables,
+    rng: &mut ZkRng,
+    tr: &mut Transcript,
+    ph: &mut timing::Phases,
+    phases: &mut Vec<(&'static str, f64)>,
+    tick: &mut std::time::Instant,
+    hints: CoreHints<'_, '_>,
+    io: &mut super::joint_boundary::StageIo<'_, '_>,
+) -> Result<CoreProof, String> {
+    let handles = [io.handles(super::joint_boundary::Lane::In), io.handles(super::joint_boundary::Lane::Out)];
+    let result = prove_core_after_inner(sh, lay, blk, ahead, io_data, ntt, rng, tr, ph, phases, tick, hints, Some(io))?;
+    if result.io_claims[0].is_empty() != handles[0] || result.io_claims[1].is_empty() != handles[1] {
+        return Err("joint mixed block emitted unexpected IO claim presence".into());
+    }
+    Ok(result)
+}
+
 pub(crate) fn prove_core_sealed(
     sh: &Shape,
     lay: &Layout,
@@ -3876,9 +3900,14 @@ fn prove_core_after_inner(
     hints: CoreHints<'_, '_>,
     joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>,
 ) -> Result<CoreProof, String> {
-    if joint.is_some() && (!super::block_compact::revision2(sh)
-        || io_data.iter().any(|plane| plane.len() != super::joint_boundary::WIDTH)) {
-        return Err("joint boundary: expected compact block and two bare planes".into());
+    if let Some(io) = joint.as_deref() {
+        let w = io.width();
+        if !super::block_compact::revision2(sh)
+            || (io.handles(super::joint_boundary::Lane::In) && io_data[0].len() != w)
+            || (io.handles(super::joint_boundary::Lane::Out) && io_data[1].len() != w)
+        {
+            return Err("joint boundary: expected compact block and bare planes on joint lanes".into());
+        }
     }
     let CoreAhead {
         sh: made_for,
@@ -4448,6 +4477,17 @@ pub(crate) fn verify_core_joint(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: 
     let (claims, order) = verify_core_inner(sh, lay, blk, v, ntt, tr, ph, Some(io))?;
     if claims.iter().any(|parts| !parts.is_empty()) { return Err("joint block reconstructed sequential claims".into()); }
     Ok(order)
+}
+
+pub(crate) fn verify_core_joint_mixed(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,
+    tr: &mut Transcript, ph: &mut timing::Phases, io: &mut super::joint_boundary::StageIo<'_, '_>) -> Result<([Vec<ZClaim>; 2], Vec<String>), String> {
+    if !super::block_compact::revision2(sh) { return Err("joint block requires the compact /2 circuit".into()); }
+    let handles = [io.handles(super::joint_boundary::Lane::In), io.handles(super::joint_boundary::Lane::Out)];
+    let (claims, order) = verify_core_inner(sh, lay, blk, v, ntt, tr, ph, Some(io))?;
+    if claims[0].is_empty() != handles[0] || claims[1].is_empty() != handles[1] {
+        return Err("joint mixed block reconstructed unexpected IO claim presence".into());
+    }
+    Ok((claims, order))
 }
 
 fn verify_core_inner(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,

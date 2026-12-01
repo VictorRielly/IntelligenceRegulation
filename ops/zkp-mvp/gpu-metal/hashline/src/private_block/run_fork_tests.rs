@@ -3763,7 +3763,7 @@ fn a18_check_direct(fix: &A18Fix) -> String {
     let out_data: Vec<&[Fp]> = (0..l).map(|k| if k + 1 == l { &eout.data[..] } else { bounds[k].data() }).collect();
     let blocks = RepeatBlock::new(&fix.blk, l);
     let checked = preflight(&st, &blocks, true).expect("the preflight passes");
-    let late = ForkCtx { stages: Stages::Run(&fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr: &fr, checked: &checked, roots: &roots, in_data, out_data, binding }) };
+    let late = ForkCtx { stages: Stages::Run(&fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr: &fr, checked: &checked, roots: &roots, joint: None, in_data, out_data, binding }) };
     let early = ForkCtx { stages: Stages::Run(&fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: None };
     let whole: Vec<ForkOut> = (0..l).map(|k| a18_whole_out(late.prove_one(k, protocol::SealedWitness::unsealed(fix.witness(k))).unwrap())).collect();
     let mut sizes = Vec::new();
@@ -3824,7 +3824,7 @@ fn a18_recompute_interior(fr: &ForkRun, fix: &A18Fix, rc: &ForkReceipt, parked_i
     let out_data: Vec<&[Fp]> = (0..l).map(|k| if k + 1 == l { none } else { bounds[k].data() }).collect();
     let blocks = RepeatBlock::new(&fix.blk, l);
     let checked = preflight(fr.st, &blocks, true).expect("the preflight passes");
-    let late = ForkCtx { stages: Stages::Run(fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr: fr, checked: &checked, roots: &roots, in_data, out_data, binding }) };
+    let late = ForkCtx { stages: Stages::Run(fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr: fr, checked: &checked, roots: &roots, joint: None, in_data, out_data, binding }) };
     let early = ForkCtx { stages: Stages::Run(fr), blocks: &blocks, ntt: &ntt, cheat: Cheat::default(), late: None };
     let p3 = a18_pool(3);
     for k in 1..l - 1 {
@@ -4027,7 +4027,7 @@ fn a19_interior_forks_whole(fr: &ForkRun, blocks: &dyn ForkBlocks, planes: &[Vec
     let in_data: Vec<&[Fp]> = (0..l).map(|k| if k == 0 { none } else { bounds[k - 1].data() }).collect();
     let out_data: Vec<&[Fp]> = (0..l).map(|k| if k + 1 == l { none } else { bounds[k].data() }).collect();
     let checked = preflight(fr.st, blocks, true).expect("the preflight passes");
-    let late = ForkCtx { stages: Stages::Run(fr), blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr, checked: &checked, roots: &roots, in_data, out_data, binding }) };
+    let late = ForkCtx { stages: Stages::Run(fr), blocks, ntt: &ntt, cheat: Cheat::default(), late: Some(ForkLate { fr, checked: &checked, roots: &roots, joint: None, in_data, out_data, binding }) };
     for k in 1..l - 1 {
         let o = a18_whole_out(late.prove_one(k, protocol::SealedWitness::unsealed(witness(k))).unwrap());
         assert!(o.bytes == rc.forks[k], "fork {k} of the receipt is not that fork proved whole");
@@ -7827,4 +7827,533 @@ fn host_fast_w2_trained_block_d55_sealing_byte_identical() {
         win1_h[crate::zk::HF_W2_SEAL_HIST],
         noshare_h[crate::zk::HF_W2_SEAL_HIST],
     );
+}
+
+// =========================================================================
+// D90: 8B small receipt (compact /2 A/H block + J31 internal boundaries +
+// 2 retained W16R2 external endpoints + legacy M) — Gates (1), (2), (3), (6)
+// =========================================================================
+
+fn d90_process_cpu_s() -> f64 {
+    cpu_seconds()
+}
+
+fn d90_synthetic_8b_stack(profile: &str, l: usize) -> (Shape, BlockPublic, Vec<Vec<i16>>, Vec<Vec<i16>>, Vec<i16>, Vec<i16>) {
+    let original = crate::private_block::range16_tests::built(profile);
+    let (sh, data, public, ff) = crate::private_block::range16_tests::case(original, 3);
+    let blk = BlockPublic::new(public.clone(), ff.clone()).with_accuracy(data.clone());
+    let mut s = 0usize;
+    let x0 = loop {
+        let input: Vec<i16> = (0..sh.tokens * sh.width).map(|i| ((i * 37 + 11 + s) % (41 + 20 * (s % 3))) as i16 - 20).collect();
+        match witness::build_accuracy(&sh, &public, &ff, &data, &input) {
+            Ok(_) => break input,
+            Err(_) if s < 6 => s += 1,
+            Err(e) => panic!("{}: no admissible synthetic input: {e}", sh.name),
+        }
+    };
+    let ids = Ids::new(&sh).unwrap();
+    let mut xs = vec![x0];
+    let mut planes = Vec::with_capacity(l.saturating_sub(1));
+    let mut input = Vec::new();
+    let mut output = Vec::new();
+    for k in 0..l {
+        let w = witness::build_accuracy(&sh, &public, &ff, &data, &xs[k]).unwrap_or_else(|e| panic!("{}: layer {k}: {e}", sh.name));
+        if k == 0 {
+            input = w.planes[ids.at(A_X)].iter().map(|&v| v as i16).collect();
+        }
+        let out = w.output().unwrap();
+        xs.push(unpad(&sh, &out));
+        if k + 1 < l {
+            planes.push(out);
+        } else {
+            output = out;
+        }
+    }
+    (sh, blk, xs, planes, input, output)
+}
+
+fn d90_build_statement(sh: &Shape, blk: &BlockPublic, l: usize, run_profile: &'static str, context: Digest, expected: ExpectedIo) -> RunStatement {
+    let mut prov = Provenance::recipe("D90 8B small receipt fixture (public synthetic)", 1.0, [3; 32], [4; 32]);
+    prov.rope_theta = crate::private_block::shape::trained_rope_theta(sh.profile).expect("pinned 8B RoPE base");
+    prov.rope_scaling = crate::private_block::shape::trained_rope_scaling(sh.profile).expect("pinned 8B RoPE transform");
+    let source = ModelSource {
+        kind: SourceKind::PublicSyntheticRecipe,
+        repo: "synthetic/d90-8b-j31".into(),
+        revision: "d90".into(),
+        weights_sha256: [0; 32],
+        config_sha256: [0; 32],
+        checkpoint_parameters: 0,
+        checkpoint_layers: l as u32,
+    };
+    let r0 = LayerRecord::of_block(0, blk, vec![]);
+    let records: Vec<LayerRecord> = (0..l)
+        .map(|i| {
+            let mut r = r0.clone();
+            r.index = i as u32;
+            r
+        })
+        .collect();
+    let model = TrainedModelStatement::new_synthetic_at_trained_profile_for_tests(
+        sh,
+        run_profile,
+        source,
+        IntegerCalibration::as_the_code_proves(sh, &prov),
+        records,
+    )
+    .expect("synthetic D90 8B model statement");
+    let digest = blk.digest();
+    let rs = RunShape::new(sh.clone(), l, run_profile).expect("D90 RunShape");
+    RunStatement::new_bound_from_digests(rs, context, expected, vec![digest; l], &vec![crate::private_block::ENDPOINT_SCALES; l], &model).expect("D90 RunStatement")
+}
+
+/// D90 selector & profile unit checks (fast, runs in default lib suite with HL_GPU=0).
+#[test]
+fn d90_selector_guards_and_soundness_floor_accounting() {
+    use crate::private_block::shape;
+    let original = crate::private_block::range16_tests::built(shape::W16B6B_8B_T128_H24_V2);
+    let (sh, data, public, ff) = crate::private_block::range16_tests::case(original, 3);
+    let blk = BlockPublic::new(public, ff).with_accuracy(data);
+    let ctx = [0x90u8; 32];
+    let spec = IoSpec::new_shaped(&sh, ctx, 0, 0).unwrap();
+    let expected = ExpectedIo::from_roots(spec, [0x11; 32], [0x22; 32]);
+    let st = d90_build_statement(&sh, &blk, 32, run::RUN_PROFILE_W16B6J_8B_T128_DEV, ctx, expected.clone());
+
+    // Wrong opt-ins must be refused:
+    assert!(ForkRun::new(&st, D55OptIn::registered_profile()).is_err(), "registered_profile must refuse D90 dev profile");
+    // Wrong L must be refused:
+    let st_l2 = d90_build_statement(&sh, &blk, 2, run::RUN_PROFILE_W16B6J_8B_T128_DEV, ctx, expected.clone());
+    assert!(ForkRun::new(&st_l2, D55OptIn::dev_8b_joint_j31()).is_err(), "J31 must refuse L != 32");
+    // Wrong base with dev_8b_joint_j31 must be refused:
+    let r13_sh = crate::private_block::range16_tests::built(shape::R13_8B_T128_H24);
+    let (r13_sh, r13_data, r13_pub, r13_ff) = crate::private_block::range16_tests::case(r13_sh, 3);
+    let r13_blk = BlockPublic::new(r13_pub, r13_ff).with_accuracy(r13_data);
+    let r13_spec = IoSpec::new_shaped(&r13_sh, ctx, 0, 0).unwrap();
+    let r13_st = d90_build_statement(&r13_sh, &r13_blk, 32, run::RUN_PROFILE_R13_8B_T128_H24, ctx, ExpectedIo::from_roots(r13_spec, [0x11; 32], [0x22; 32]));
+    assert!(ForkRun::new(&r13_st, D55OptIn::dev_8b_joint_j31()).is_err(), "dev_8b_joint_j31 must refuse R13 base");
+    // Sequential D12a verifier must refuse D90 base:
+    let mut rep = RepeatBlock::new(&blk, 32);
+    assert!(verify_run_with(&st, &mut rep, &[]).is_err(), "sequential D12a verifier must refuse D90 profile");
+
+    // Valid D90 ForkRun constructs, passes census, and derives exact whole-run floor:
+    let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).expect("D90 ForkRun");
+    assert!(fr.is_joint_compact());
+    assert!(!fr.is_registered());
+    assert_eq!(fr.profile(), run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV);
+    let acct = fr.whole_run_accounting().expect("D90 whole-run accounting");
+    assert_eq!(acct.openings, 34, "32 legacy M + 2 retained external endpoints");
+    assert_eq!(acct.block_regime_openings, 2);
+    assert!(acct.floor_bits >= 97, "expected >= 97-bit whole-run floor, got {} ({:.4})", acct.floor_bits, -acct.total_log2);
+    eprintln!(
+        "D90_ACCOUNTING profile={} openings={} floor_bits={} total_bits={:.4} col_bits={:.4} logup_bits={:.4} omitted_bits={:.4}",
+        fr.profile(),
+        acct.openings,
+        acct.floor_bits,
+        -acct.total_log2,
+        -acct.column_log2,
+        -acct.logup_log2,
+        -acct.omitted_log2,
+    );
+}
+
+/// D90 Gate (1): ONE compact 8B block (`W16B6B_8B_T128_H24_V2`) proves and verifies
+/// (run guarded with both HL_GPU=0 and HL_GPU=1).
+#[test]
+#[ignore = "heavy: D90 Gate (1) single compact 8B block proof + verify; run guarded"]
+fn d90_gate1_one_compact_8b_block_proves_and_verifies() {
+    use crate::private_block::shape;
+    let (sh, blk, xs, _planes, input, output) = d90_synthetic_8b_stack(shape::W16B6B_8B_T128_H24_V2, 1);
+    let lay = Layout::for_shape(&sh).unwrap();
+    let ntt = NttTables::new(protocol::ntt_log_at(&sh));
+    assert_eq!(protocol::ntt_log_at(&sh), 21);
+    let ctx = [0xD9u8; 32];
+    let spec = IoSpec::new_shaped(&sh, ctx, crate::private_block::ENDPOINT_SCALES.0, crate::private_block::ENDPOINT_SCALES.1).unwrap();
+    let (expected, externals) = prepare_endpoints(spec, &input, &output).unwrap();
+    let [ein, eout] = protocol::check_endpoints(&sh, &expected, externals).unwrap();
+    let wit = witness::build_accuracy(&sh, blk.attention(), blk.feed_forward(), blk.accuracy().unwrap(), &xs[0]).unwrap();
+    let sealed = protocol::check_lookup_misses_sealed(&sh, &lay, &blk, wit, false).unwrap();
+
+    let mut rng = ZkRng::from_os(b"d90-gate1-single-block-test/v1").unwrap();
+    let mut tr_p = protocol::tagged_transcript(&sh, b"d90-gate1-single-block/1");
+    let mut ph_p = timing::Phases::start();
+    let mut phases = Vec::new();
+    let mut tick = Instant::now();
+    let cpu0 = d90_process_cpu_s();
+    let t0 = Instant::now();
+    let ahead = protocol::prove_core_before_sealed(&sh, &lay, &blk, sealed, &ntt, &mut rng, &mut ph_p, &mut phases, &mut tick, protocol::CoreHints::default()).unwrap();
+    let core = protocol::prove_core_after_with(&sh, &lay, &blk, ahead, [&ein.data, &eout.data], &ntt, &mut rng, &mut tr_p, &mut ph_p, &mut phases, &mut tick, protocol::CoreHints::default()).unwrap();
+    let in_open = pcs::open_zk_fast(&ein, &core.io_claims[0], &mut tr_p);
+    let out_open = pcs::open_zk_fast(&eout, &core.io_claims[1], &mut tr_p);
+    let prove_wall = t0.elapsed().as_secs_f64();
+    let prove_cpu = d90_process_cpu_s() - cpu0;
+
+    let tower_bytes = core.b6b_open.as_ref().expect("compact A/H tower bytes");
+    let mut m_buf = Vec::new();
+    core.mask_open.write_bytes(&mut m_buf);
+    let mut ep_buf = Vec::new();
+    in_open.write_bytes(&mut ep_buf);
+    assert_eq!(m_buf.len(), 243_712, "legacy M opening must be 243,712 B");
+    assert_eq!(ep_buf.len(), 761_728, "retained W16R2 8B endpoint opening must be 761,728 B");
+    assert!(tower_bytes.len() > 700_000 && tower_bytes.len() < 1_000_000, "unexpected compact A/H tower size: {}", tower_bytes.len());
+
+    // Verify block core + both external endpoints cleanly on CPU transcript replay
+    let t_v = Instant::now();
+    let mut tr_v = protocol::tagged_transcript(&sh, b"d90-gate1-single-block/1");
+    let mut ph_v = timing::Phases::start();
+    let empty = pcs::OpeningZk::default();
+    let view = CoreView {
+        b6b_open: Some(tower_bytes),
+        a_root: core.a_root,
+        h_root: core.h_root,
+        mask_root: core.mask_root,
+        slots: &core.slots,
+        mask_open: &core.mask_open,
+        a_open: &empty,
+        h_open: &empty,
+    };
+    let ([ic, oc], _) = protocol::verify_core(&sh, &lay, &blk, view, &ntt, &mut tr_v, &mut ph_v).expect("Gate 1 verify_core");
+    let ep = protocol::endpoint_pcs_params(&sh);
+    let zko = ZkOpts::standard(&ep);
+    let tag = sh.hash_tag();
+    pcs::verify_zk_tagged(&ep, &zko, &protocol::commitment(expected.input, sh.endpoint_rows, sh.endpoint_log_n), &ic, &in_open, &ntt, &mut tr_v, &tag).expect("Gate 1 verify in_open");
+    pcs::verify_zk_tagged(&ep, &zko, &protocol::commitment(expected.output, sh.endpoint_rows, sh.endpoint_log_n), &oc, &out_open, &ntt, &mut tr_v, &tag).expect("Gate 1 verify out_open");
+    assert_eq!((tr_v.state(), tr_v.counter()), (tr_p.state(), tr_p.counter()));
+    let verify_wall = t_v.elapsed().as_secs_f64();
+
+    // Negative control on single block: tamper 1 byte of compact tower -> refused
+    let mut bad_tower = tower_bytes.clone();
+    let mid = bad_tower.len() / 2;
+    bad_tower[mid] ^= 0x01;
+    let mut tr_bad = protocol::tagged_transcript(&sh, b"d90-gate1-single-block/1");
+    let mut ph_bad = timing::Phases::start();
+    let bad_view = CoreView {
+        b6b_open: Some(&bad_tower),
+        a_root: core.a_root,
+        h_root: core.h_root,
+        mask_root: core.mask_root,
+        slots: &core.slots,
+        mask_open: &core.mask_open,
+        a_open: &empty,
+        h_open: &empty,
+    };
+    assert!(protocol::verify_core(&sh, &lay, &blk, bad_view, &ntt, &mut tr_bad, &mut ph_bad).is_err(), "tampered compact tower must be refused");
+
+    eprintln!(
+        "D90_GATE1_PASS gpu={} prove_wall_s={:.3} prove_cpu_s={:.3} verify_wall_s={:.3} tower_bytes={} legacy_m_bytes={} endpoint_bytes={}",
+        std::env::var("HL_GPU").unwrap_or_else(|_| "unset".into()),
+        prove_wall,
+        prove_cpu,
+        verify_wall,
+        tower_bytes.len(),
+        m_buf.len(),
+        ep_buf.len(),
+    );
+}
+
+/// D90 Gates (2), (3), and (6): Whole 32-block 8B D55 + J31 run on the exact synthetic
+/// 8B shape that the 818,728,672 B anchor used.
+/// - Gate (2): workers=1 and workers=6 parity (both prove & verify, plus disk dir roundtrip).
+/// - Gate (3): rejection controls (damaged head/fork/tail, wrong selector, J site moved,
+///   endpoint root swapped, stale fork state, unjoined claim).
+/// - Gate (6): exact receipt byte breakdown, whole-run soundness floor, wall-s and CPU-s.
+#[test]
+#[ignore = "heavy: D90 Gates (2)/(3)/(6) full 32-block 8B compact+J31 D55 run; run guarded"]
+fn d90_gate2_gate3_gate6_8b_j31_full_run() {
+    use crate::private_block::shape;
+    let l = 32usize;
+    let builders: usize = env_or("HL_D90_BUILDERS", 8usize).max(1);
+    let mode: String = env_or("HL_D90_MODE", "all".to_string()); // "all", "gate23", "bench"
+    let bench_passes: usize = env_or("HL_D90_BENCH_PASSES", 2usize).max(1);
+
+    let t_setup = Instant::now();
+    let (sh, blk, xs, planes, input, output) = d90_synthetic_8b_stack(shape::W16B6B_8B_T128_H24_V2, l);
+    let rep = RepeatBlock::new(&blk, l);
+    let ctx = [0xD9u8; 32];
+    let spec = IoSpec::new_shaped(&sh, ctx, crate::private_block::ENDPOINT_SCALES.0, crate::private_block::ENDPOINT_SCALES.1).unwrap();
+    let (expected, externals_proto) = prepare_endpoints(spec.clone(), &input, &output).unwrap();
+    let st = d90_build_statement(&sh, &blk, l, run::RUN_PROFILE_W16B6J_8B_T128_DEV, ctx, expected.clone());
+    let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).expect("D90 ForkRun");
+    let acct = fr.whole_run_accounting().expect("D90 accounting");
+    eprintln!(
+        "D90_SETUP setup_s={:.2} profile={} floor_bits={} total_bits={:.4} openings={}",
+        t_setup.elapsed().as_secs_f64(),
+        fr.profile(),
+        acct.floor_bits,
+        -acct.total_log2,
+        acct.openings,
+    );
+
+    let make_chain = || -> Chain {
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let mut got: Vec<(usize, Witness)> = std::thread::scope(|sc| {
+            let hs: Vec<_> = (0..builders.min(l))
+                .map(|_| {
+                    let (next, xs, sh, blk) = (&next, &xs, &sh, &blk);
+                    sc.spawn(move || {
+                        let mut mine = Vec::new();
+                        loop {
+                            let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                            if k >= l {
+                                break;
+                            }
+                            let w = witness::build_accuracy(sh, blk.attention(), blk.feed_forward(), blk.accuracy().unwrap(), &xs[k]).unwrap();
+                            mine.push((k, w));
+                        }
+                        mine
+                    })
+                })
+                .collect();
+            hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        got.sort_by_key(|(k, _)| *k);
+        Chain { witnesses: got.into_iter().map(|(_, w)| Some(w)).collect(), planes: planes.clone(), tamper: None }
+    };
+
+    let fresh_endpoints = || -> (RunStatement, Endpoints) {
+        let (exp, ext) = prepare_endpoints(spec.clone(), &input, &output).unwrap();
+        let st_i = d90_build_statement(&sh, &blk, l, run::RUN_PROFILE_W16B6J_8B_T128_DEV, ctx, exp);
+        (st_i, ext)
+    };
+    drop(externals_proto);
+
+    if mode == "all" || mode == "gate23" {
+        // ---- GATE (2): workers=1 and workers=6 parity ----
+        let (st1, ext1) = fresh_endpoints();
+        let fr1 = ForkRun::new(&st1, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let mut ch1 = make_chain();
+        let cpu1_0 = d90_process_cpu_s();
+        let t1_0 = Instant::now();
+        let (rc1, s1) = prove_run_with_forks(&fr1, &rep, &mut ch1, ext1, 1).expect("Gate 2 workers=1 prove");
+        let w1_wall = t1_0.elapsed().as_secs_f64();
+        let w1_cpu = d90_process_cpu_s() - cpu1_0;
+        let tv1 = Instant::now();
+        verify_run_with_forks(&fr1, &rep, &rc1, 1).expect("Gate 2 workers=1 verify (v=1)");
+        verify_run_with_forks(&fr1, &rep, &rc1, 6).expect("Gate 2 workers=1 verify (v=6)");
+        let v1_wall = tv1.elapsed().as_secs_f64();
+
+        let (st6, ext6) = fresh_endpoints();
+        let fr6 = ForkRun::new(&st6, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let mut ch6 = make_chain();
+        let cpu6_0 = d90_process_cpu_s();
+        let t6_0 = Instant::now();
+        let (rc6, s6) = prove_run_with_forks(&fr6, &rep, &mut ch6, ext6, 6).expect("Gate 2 workers=6 prove");
+        let w6_wall = t6_0.elapsed().as_secs_f64();
+        let w6_cpu = d90_process_cpu_s() - cpu6_0;
+        let tv6 = Instant::now();
+        verify_run_with_forks(&fr6, &rep, &rc6, 1).expect("Gate 2 workers=6 verify (v=1)");
+        verify_run_with_forks(&fr6, &rep, &rc6, 6).expect("Gate 2 workers=6 verify (v=6)");
+        let v6_wall = tv6.elapsed().as_secs_f64();
+
+        // Structural parity between workers=1 and workers=6:
+        assert_eq!(rc1.head.len(), 112);
+        assert_eq!(rc6.head.len(), 112);
+        assert_eq!(rc1.forks.len(), 32);
+        assert_eq!(rc6.forks.len(), 32);
+        assert_eq!(rc1.tail.len(), rc6.tail.len());
+        assert_eq!(rc1.tail.len(), 8 + 32 + 8 + 32 + 4 + 657_200 + 2 * 761_728 + 32);
+        assert_eq!(s1.join_claim_bytes, s6.join_claim_bytes);
+        assert_eq!(s1.generators, 33);
+        assert_eq!(s6.generators, 33);
+        assert!(rc1.bytes() < 39_500_000 && rc6.bytes() < 39_500_000, "receipt exceeded 39.5 MB ceiling: w1={} w6={}", rc1.bytes(), rc6.bytes());
+
+        // Disk directory roundtrip (write_fork_receipt + verify_run_with_forks_from_dir)
+        let dir = std::env::var("HL_D90_OUT_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| std::env::temp_dir().join(format!("d90_gate2_dir_{}", std::process::id())));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let written = write_fork_receipt(&dir, &rc6).expect("Gate 2 write_fork_receipt");
+        let verified = verify_run_with_forks_from_dir(&fr6, &rep, &dir, 6).expect("Gate 2 verify_run_with_forks_from_dir");
+        assert_eq!(written, verified, "written and verified frame SHA-256 lists must match");
+        if std::env::var("HL_D90_OUT_DIR").is_err() {
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        let forks_sum_1: usize = rc1.forks.iter().map(Vec::len).sum();
+        let forks_sum_6: usize = rc6.forks.iter().map(Vec::len).sum();
+        eprintln!(
+            "D90_GATE2_PASS w1_bytes={} (head={} forks={} tail={}) w1_wall_s={:.3} w1_cpu_s={:.3} w1_commit_s={:.3} w1_forks_s={:.3} w1_join_s={:.3} v1_s={:.3} | w6_bytes={} (head={} forks={} tail={}) w6_wall_s={:.3} w6_cpu_s={:.3} w6_commit_s={:.3} w6_forks_s={:.3} w6_join_s={:.3} v6_s={:.3}",
+            rc1.bytes(), rc1.head.len(), forks_sum_1, rc1.tail.len(), w1_wall, w1_cpu, s1.commit_s, s1.forks_s, s1.join_s, v1_wall,
+            rc6.bytes(), rc6.head.len(), forks_sum_6, rc6.tail.len(), w6_wall, w6_cpu, s6.commit_s, s6.forks_s, s6.join_s, v6_wall,
+        );
+
+        // ---- GATE (3): Rejection controls ----
+        // (3a) Damaged frames: head (j_root & s0_tag), fork (tower & M & swap), tail (J31 & in_open & out_open & end_tag)
+        let mut rc_bad = rc6.clone();
+        rc_bad.head[50] ^= 0x01; // flip j_root byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged head j_root must be refused");
+
+        let mut rc_bad = rc6.clone();
+        rc_bad.head[90] ^= 0x01; // flip s0_tag byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged head s0_tag must be refused");
+
+        let mut rc_bad = rc6.clone();
+        let flen = rc_bad.forks[5].len();
+        rc_bad.forks[5][flen - 100] ^= 0x01; // flip compact tower byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged fork compact tower must be refused");
+
+        let mut rc_bad = rc6.clone();
+        rc_bad.forks[5][26_800] ^= 0x01; // flip legacy M byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged fork M opening must be refused");
+
+        let mut rc_bad = rc6.clone();
+        rc_bad.forks.swap(1, 2);
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: swapped fork frames must be refused");
+
+        let mut rc_bad = rc6.clone();
+        rc_bad.tail[100] ^= 0x01; // flip J31 payload byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged tail J31 payload must be refused");
+
+        let mut rc_bad = rc6.clone();
+        let tlen = rc_bad.tail.len();
+        rc_bad.tail[tlen - 761_728 - 200] ^= 0x01; // flip in_open byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged tail in_open must be refused");
+
+        let mut rc_bad = rc6.clone();
+        rc_bad.tail[tlen - 200] ^= 0x01; // flip out_open byte
+        assert!(verify_run_with_forks(&fr6, &rep, &rc_bad, 2).is_err(), "Gate 3a: damaged tail out_open must be refused");
+
+        // (3b) Wrong selector: offer D90 J31 receipt to a legacy W16R2 8B D55 verifier
+        let leg_orig = crate::private_block::range16_tests::built(shape::W16R2_8B_T128_H24);
+        let (leg_sh, leg_data, leg_pub, leg_ff) = crate::private_block::range16_tests::case(leg_orig, 3);
+        let leg_blk = BlockPublic::new(leg_pub, leg_ff).with_accuracy(leg_data);
+        let leg_rep = RepeatBlock::new(&leg_blk, l);
+        let leg_spec = IoSpec::new_shaped(&leg_sh, ctx, 0, 0).unwrap();
+        let leg_run_p = crate::private_block::w16_privacy_gate_tests::W16_TEST_RUN_PROFILES
+            .iter()
+            .find(|(_, b)| *b == shape::W16R2_8B_T128_H24)
+            .map(|(r, _)| *r)
+            .unwrap();
+        let leg_st = d90_build_statement(&leg_sh, &leg_blk, l, leg_run_p, ctx, ExpectedIo::from_roots(leg_spec, st6.expected.input, st6.expected.output));
+        let leg_fr = ForkRun::new(&leg_st, D55OptIn::unreviewed_prototype()).unwrap();
+        assert!(verify_run_with_forks(&leg_fr, &leg_rep, &rc6, 2).is_err(), "Gate 3b: legacy W16R2 D55 verifier must refuse D90 J31 receipt");
+
+        // (3c) Endpoint root swapped (swap input & output roots in statement)
+        let swapped_exp = ExpectedIo::from_roots(st6.expected.spec.clone(), st6.expected.output, st6.expected.input);
+        let swapped_st = d90_build_statement(&sh, &blk, l, run::RUN_PROFILE_W16B6J_8B_T128_DEV, ctx, swapped_exp);
+        let swapped_fr = ForkRun::new(&swapped_st, D55OptIn::dev_8b_joint_j31()).unwrap();
+        assert!(verify_run_with_forks(&swapped_fr, &rep, &rc6, 2).is_err(), "Gate 3c: swapped endpoint roots must be refused");
+
+        // (3d) J site moved: BOTH prover-side refusal AND verifier-side refusal against real valid JointProof
+        let (st_m, ext_m) = fresh_endpoints();
+        let fr_m = ForkRun::new(&st_m, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let mut ch_m = make_chain();
+        let moved_prover_err = prove_run_with_forks_tampered(&fr_m, &rep, &mut ch_m, ext_m, 6, ForkTamper::JointSiteMoved { a: 0, b: 2 }, true)
+            .err()
+            .expect("Gate 3d-1: prover must refuse inconsistent moved J site");
+        assert!(moved_prover_err.contains("ProverSum"), "Gate 3d-1: expected ProverSum refusal, got: {moved_prover_err}");
+
+        // Gate 3d-2: verifier-side refusal when a J site is moved (site swapped OR offset shifted)
+        // on a REAL honest JointProof (with non-vacuous positive control first).
+        {
+            let cfg = crate::private_block::joint_boundary::JointConfig::LLAMA_8B_J31;
+            let ntt_v = NttTables::new(st6.rs().ntt_log());
+            let mut tr_base = fr6.transcript().unwrap();
+            let bind_v = tr_base.state();
+            let (j_root_v, _s0_v) = crate::private_block::wire::fork::decode_compact_head(&rc6.head, &bind_v, l).unwrap();
+            let mut tr_s1 = fr6.s0_joint(cfg, &j_root_v).unwrap();
+            let mut seen_v = Vec::with_capacity(l);
+            for k in 0..l {
+                let s = verify_one_fork(&fr6, &rep, &[], Some(j_root_v), &ntt_v, &bind_v, k, &rc6.forks[k]).unwrap();
+                let jc = s.joint_claims.as_ref().unwrap();
+                let ic_j = if k == 0 { s.claims[0].clone() } else { jc.join_zclaims(crate::private_block::joint_boundary::Lane::In) };
+                let oc_j = if k + 1 == l { s.claims[1].clone() } else { jc.join_zclaims(crate::private_block::joint_boundary::Lane::Out) };
+                absorb_join(&mut tr_s1, k, &s.end.0, s.end.1, &ic_j, &oc_j);
+                seen_v.push(s);
+            }
+            close_join(&mut tr_s1, l);
+            let j_tower_v = crate::private_block::joint_boundary::installed_tower_for(cfg).unwrap();
+            let j_codec_v = astra_column_multiproof::wide::JointWire::new(&j_tower_v).unwrap();
+            let (tail_v, _) = crate::private_block::wire::fork::decode_compact_tail(&rc6.tail, &sh, &bind_v, l, j_codec_v.encoded_len(), &position_tag(&tr_s1)).unwrap();
+            let jp_v = j_codec_v.decode(&tail_v.joint_wire).unwrap();
+            let honest_jc: Vec<_> = seen_v.into_iter().map(|s| s.joint_claims.unwrap()).collect();
+
+            // Non-vacuous positive control: honest sites verify
+            let mut tr_ok = fr6.transcript().unwrap();
+            let jv_ok = crate::private_block::joint_boundary::ForkJointVerifier::begin(cfg, j_root_v, &mut tr_ok, &st6.context, fr6.boundary_scale().unwrap()).unwrap();
+            let mut tr_s1_ok = fr6.s0_joint(cfg, &j_root_v).unwrap();
+            for (k, jc) in honest_jc.iter().enumerate() {
+                let s = verify_one_fork(&fr6, &rep, &[], Some(j_root_v), &ntt_v, &bind_v, k, &rc6.forks[k]).unwrap();
+                let ic_j = if k == 0 { s.claims[0].clone() } else { jc.join_zclaims(crate::private_block::joint_boundary::Lane::In) };
+                let oc_j = if k + 1 == l { s.claims[1].clone() } else { jc.join_zclaims(crate::private_block::joint_boundary::Lane::Out) };
+                absorb_join(&mut tr_s1_ok, k, &s.end.0, s.end.1, &ic_j, &oc_j);
+            }
+            close_join(&mut tr_s1_ok, l);
+            jv_ok.finish(honest_jc.clone(), &mut tr_s1_ok, &ntt_v, &jp_v).expect("Gate 3d-2 positive control must pass");
+
+            // Negative control A: move site out(0) <-> in(2)
+            let mut swapped_jc = honest_jc.clone();
+            let (left, right) = swapped_jc.split_at_mut(2);
+            left[0].tamper_swap_out_with_in(&mut right[0]).unwrap();
+            let mut tr_sw = fr6.transcript().unwrap();
+            let jv_sw = crate::private_block::joint_boundary::ForkJointVerifier::begin(cfg, j_root_v, &mut tr_sw, &st6.context, fr6.boundary_scale().unwrap()).unwrap();
+            let mut tr_s1_sw = tr_s1;
+            assert!(jv_sw.finish(swapped_jc, &mut tr_s1_sw, &ntt_v, &jp_v).is_err(), "Gate 3d-2a: verifier must refuse swapped J site");
+
+            // Negative control B: shift site out(0)'s column offset -> refused
+            let mut shifted_jc = honest_jc;
+            shifted_jc[0].tamper_move_site_offset(crate::private_block::joint_boundary::Lane::Out, 1).unwrap();
+            let mut tr_sh = fr6.transcript().unwrap();
+            let jv_sh = crate::private_block::joint_boundary::ForkJointVerifier::begin(cfg, j_root_v, &mut tr_sh, &st6.context, fr6.boundary_scale().unwrap()).unwrap();
+            let mut tr_s1_sh = fr6.s0_joint(cfg, &j_root_v).unwrap();
+            assert!(jv_sh.finish(shifted_jc, &mut tr_s1_sh, &ntt_v, &jp_v).is_err(), "Gate 3d-2b: verifier must refuse offset-moved J site");
+        }
+
+        // (3e) Stale fork state & ClaimNotJoined (with forged tags)
+        let (st_s, ext_s) = fresh_endpoints();
+        let fr_s = ForkRun::new(&st_s, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let mut ch_s = make_chain();
+        let (rc_s, _) = prove_run_with_forks_tampered(&fr_s, &rep, &mut ch_s, ext_s, 6, ForkTamper::StaleForkState { block: 1 }, true)
+            .expect("Gate 3e stale prover completes");
+        assert!(verify_run_with_forks(&fr_s, &rep, &rc_s, 6).is_err(), "Gate 3e: stale fork state must be refused");
+
+        let (st_c, ext_c) = fresh_endpoints();
+        let fr_c = ForkRun::new(&st_c, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let mut ch_c = make_chain();
+        let (rc_c, _) = prove_run_with_forks_tampered(&fr_c, &rep, &mut ch_c, ext_c, 6, ForkTamper::ClaimNotJoined { block: 1 }, true)
+            .expect("Gate 3e unjoined-claim prover completes");
+        assert!(verify_run_with_forks(&fr_c, &rep, &rc_c, 6).is_err(), "Gate 3e: unjoined claim must be refused");
+
+        eprintln!("D90_GATE3_PASS controls=15/15 refused (head_jroot, head_s0, fork_tower, fork_m, fork_swap, tail_j31, tail_in, tail_out, wrong_selector, endpoint_root_swapped, j_site_moved_prover, j_site_moved_verifier_swap, j_site_moved_verifier_offset, stale_fork_state, claim_not_joined)");
+    }
+
+    if mode == "all" || mode == "bench" {
+        // ---- GATE (6): Warm + timed 6-worker benchmark ----
+        for pass in 0..bench_passes {
+            let (st_b, ext_b) = fresh_endpoints();
+            let fr_b = ForkRun::new(&st_b, D55OptIn::dev_8b_joint_j31()).unwrap();
+            let mut ch_b = make_chain();
+            let cpu0 = d90_process_cpu_s();
+            let t0 = Instant::now();
+            let (rc_b, sb) = prove_run_with_forks(&fr_b, &rep, &mut ch_b, ext_b, 6).expect("Gate 6 bench prove");
+            let wall_s = t0.elapsed().as_secs_f64();
+            let cpu_s = d90_process_cpu_s() - cpu0;
+            let vcpu0 = d90_process_cpu_s();
+            let tv0 = Instant::now();
+            verify_run_with_forks(&fr_b, &rep, &rc_b, 6).expect("Gate 6 bench verify");
+            let vwall_s = tv0.elapsed().as_secs_f64();
+            let vcpu_s = d90_process_cpu_s() - vcpu0;
+            let forks_bytes: usize = rc_b.forks.iter().map(Vec::len).sum();
+            let min_fork = rc_b.forks.iter().map(Vec::len).min().unwrap_or(0);
+            let max_fork = rc_b.forks.iter().map(Vec::len).max().unwrap_or(0);
+            eprintln!(
+                "D90_GATE6_PASS pass={pass} total_bytes={} head_bytes={} forks_bytes={} min_fork={} max_fork={} tail_bytes={} floor_bits={} total_bits={:.4} prove_wall_s={:.3} prove_cpu_s={:.3} commit_s={:.3} forks_s={:.3} join_s={:.3} verify_wall_s={:.3} verify_cpu_s={:.3} ratio_vs_818m={:.2}",
+                rc_b.bytes(),
+                rc_b.head.len(),
+                forks_bytes,
+                min_fork,
+                max_fork,
+                rc_b.tail.len(),
+                acct.floor_bits,
+                -acct.total_log2,
+                wall_s,
+                cpu_s,
+                sb.commit_s,
+                sb.forks_s,
+                sb.join_s,
+                vwall_s,
+                vcpu_s,
+                818_728_672.0 / rc_b.bytes() as f64,
+            );
+        }
+    }
 }

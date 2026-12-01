@@ -652,8 +652,21 @@ fn kinds_of_fork(st: &RunStatement) -> (String, Vec<Kind>) {
     let line = fr.parameter_line().expect("the fork run's parameter line");
     push(format!("the transcript absorb of `parameters` with {} bytes of data", line.len()), transcript_f, 48 + "parameters".len() + line.len());
     for (label, data) in D55_LABELS {
-        let d = data.unwrap_or_else(|| io_claim_list_len(sh));
-        push(format!("the transcript absorb of `{label}` with {d} bytes of data"), transcript_f, 48 + label.len() + d);
+        match data {
+            Some(d) => push(format!("the transcript absorb of `{label}` with {d} bytes of data"), transcript_f, 48 + label.len() + d),
+            None => {
+                let d = io_claim_list_len(sh);
+                push(format!("the transcript absorb of `{label}` with {d} bytes of data"), transcript_f, 48 + label.len() + d);
+                if fr.is_joint_compact() {
+                    let jd = super::run::fork::joint_io_claim_list_len(sh);
+                    push(format!("the transcript absorb of `{label}` with {jd} bytes of data"), transcript_f, 48 + label.len() + jd);
+                }
+            }
+        }
+    }
+    if fr.is_joint_compact() {
+        push("the transcript absorb of `joint-boundary-statement` with 32 bytes of data".to_string(), transcript_f, 48 + "joint-boundary-statement".len() + 32);
+        push("the transcript absorb of `joint-boundary-root` with 32 bytes of data".to_string(), transcript_f, 48 + "joint-boundary-root".len() + 32);
     }
     let (literal, lines) = fr.schedule_lines().expect("the fork run's schedule lines");
     push(format!("the fork run's schedule digest over {l} blocks (D55)"), "F_U", schedule_digest_input_len(literal.len(), &lines));
@@ -814,6 +827,46 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
             profiles.push((p.to_string(),sh.clone(),Some((p,l,st))));
         }
     }
+    // D90: opt-in 8B compact+J31 development base run (measured at L = 32, never skipped)
+    {
+        use super::trained_statement::{IntegerCalibration, LayerRecord, ModelSource, Provenance, SourceKind, TrainedModelStatement};
+        let sh = super::range16_tests::built(super::shape::W16B6B_8B_T128_H24_V2);
+        let l = super::joint_boundary::LLAMA_8B_BLOCKS;
+        let p = super::run::RUN_PROFILE_W16B6J_8B_T128_DEV;
+        let spec = IoSpec::new_shaped(&sh, s25_context(), 0, 0).unwrap();
+        let mut prov = Provenance::recipe("s25 D90 8B J31 census (public synthetic)", 1.0, [3; 32], [4; 32]);
+        prov.rope_theta = super::shape::trained_rope_theta(sh.profile).unwrap();
+        prov.rope_scaling = super::shape::trained_rope_scaling(sh.profile).unwrap();
+        let source = ModelSource {
+            kind: SourceKind::PublicSyntheticRecipe,
+            repo: "synthetic/d90-s25-census".into(),
+            revision: "d90".into(),
+            weights_sha256: [0; 32],
+            config_sha256: [0; 32],
+            checkpoint_parameters: 0,
+            checkpoint_layers: l as u32,
+        };
+        let layers: Vec<LayerRecord> = (0..l)
+            .map(|k| {
+                let mut r = LayerRecord::unhashed(k as u32);
+                r.accuracy_gate_shift = Some(sh.accuracy_gate_shift);
+                r.block_digest = [k as u8 + 1; 32];
+                r.silu_member = (-3, -11);
+                r
+            })
+            .collect();
+        let model = TrainedModelStatement::new_synthetic_at_trained_profile_for_tests(&sh, p, source, IntegerCalibration::as_the_code_proves(&sh, &prov), layers).unwrap();
+        let st = RunStatement::new_bound_from_digests(
+            RunShape::new(sh.clone(), l, p).unwrap(),
+            s25_context(),
+            ExpectedIo::from_roots(spec, [1; 32], [2; 32]),
+            model.layers.iter().map(|r| r.block_digest).collect(),
+            &vec![super::ENDPOINT_SCALES; l],
+            &model,
+        )
+        .unwrap();
+        profiles.push((p.to_string(), sh, Some((p, l, st))));
+    }
     // the registry, read out of the source exactly as stage 24 reads it
     let mut in_source = profile_literals(&source("src/private_block/shape.rs"));
     in_source.extend(profile_literals(&source("src/private_block/run.rs")));
@@ -847,6 +900,8 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
     // source registry; each is measured below, over every R13 base statement
     // (asserted after that loop), so it is counted here
     measured.extend(super::run::D55_RUN_PROFILES.iter().map(|(d, _)| d.to_string()));
+    // D90: opt-in 8B compact+J31 fork-run profile, measured below in d55_bases
+    measured.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV.to_string());
     measured.sort();
     measured.dedup();
     assert_eq!(in_source, measured, "a profile in the source registry has no hash-input table here (or vice versa)");
@@ -1799,7 +1854,7 @@ fn stage_24s_twelve_key_test_still_covers_every_tagged_profile() {
     }
     assert_eq!(
         in_source.len(),
-        all_shapes.len() + every_run().len() + super::trained_calib_tests::registered_trained_runs().len() + super::token_io::registered_token_runs().len() + super::token_io::classify::registered_classify_runs().len() + super::accuracy_profile_tests::registered_runs().len() + super::run::D55_RUN_PROFILES.len(),
+        all_shapes.len() + every_run().len() + super::trained_calib_tests::registered_trained_runs().len() + super::token_io::registered_token_runs().len() + super::token_io::classify::registered_classify_runs().len() + super::accuracy_profile_tests::registered_runs().len() + super::run::D55_RUN_PROFILES.len() + 2,
         "the source registry holds a profile this test does not measure (or vice versa)"
     );
     eprintln!(

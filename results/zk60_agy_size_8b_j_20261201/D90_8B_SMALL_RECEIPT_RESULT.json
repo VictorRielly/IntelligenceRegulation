@@ -1,0 +1,333 @@
+{
+  "schema_version": "d90-8b-small-receipt/v1",
+  "date_utc": "2026-12-01",
+  "branch": "agy/size-8b-j",
+  "base_commit": "974aab818da664f09cf6f252185a2df1896da0d1",
+  "status": "PASS_ALL_GATES_1_TO_6_AWAITING_READBACK",
+  "d63_disclaimer": "Development-profile prototype only (D63/D90). Opt-in via D55OptIn::dev_8b_joint_j31(); refuses sequential D12a and refuses any legacy selector. Existing registered and development profiles are byte-identical.",
+  "scope_compliance": {
+    "token_io_classify_run_rs_untouched": true,
+    "existing_profiles_byte_changed": false,
+    "soundness_floor_lowered": false,
+    "binaries_or_receipts_committed": false,
+    "local_paths_committed": false
+  },
+  "design": {
+    "target": "Llama-3-8B T128 H24, 32 blocks (width=4096, hidden=14336, 32 Q / 8 KV heads)",
+    "block_profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/2",
+    "run_profile": "hashline-zk-mr1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/2",
+    "d55_profile": "hashline-zk-mr1/d55-commit-fork-join-run/dev-opt-in-d90-j31-01/v1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/2",
+    "compact_block_tower": {
+      "a_rows": 2280,
+      "a_wide_rows": 36,
+      "h_rows": 2516,
+      "h_logical_wide_rows": 40,
+      "h_hiding_lanes": 2,
+      "h_physical_lanes": 42,
+      "opened_lanes": 78,
+      "code_log": 21,
+      "rungs": {
+        "w2": "138/18",
+        "w3": "120/15",
+        "w4": "120/16"
+      },
+      "legacy_m_bytes_per_block": 243712
+    },
+    "joint_internal_boundary_j31": {
+      "internal_planes": 31,
+      "sites": 62,
+      "logical_rows": 32,
+      "physical_lanes": 34,
+      "code_log": 20,
+      "fold_rounds": [5, 6, 5],
+      "root_plus_payload_bytes": 657232,
+      "has_endpoint_stages": false
+    },
+    "retained_external_endpoints": {
+      "count": 2,
+      "endpoint_log_n": 14,
+      "endpoint_inv_rate": 2,
+      "endpoint_rows": 37,
+      "bytes_each": 761728,
+      "total_bytes": 1523456
+    },
+    "wire_framing": {
+      "head_magic": "HLFKJH01",
+      "head_bytes": 112,
+      "fork_magic": "HLFKJB01",
+      "tail_magic": "HLFKJT01",
+      "tail_bytes": 2180772
+    }
+  },
+  "soundness": {
+    "whole_run_floor_bits": 97,
+    "whole_run_total_bits": 97.2751,
+    "column_bits": 101.2492,
+    "logup_bits": 97.9406,
+    "omitted_bits": 98.9839,
+    "wire_openings": 34,
+    "per_block_v2_tower_bits": 104.0138,
+    "j31_tower_bits": 104.75
+  },
+  "gates": {
+    "unit_and_census": {
+      "guard_run_id": "2e0fb9015a67",
+      "exit": 0,
+      "child_wall_seconds": 200.1,
+      "peak_rss_gib": 5.47,
+      "passed": 51,
+      "failed": 0,
+      "ignored": 2,
+      "scope": "s24_tests, s25_tests (110 profiles / 34803 hash input kinds), s33_tests (5780 J-7a layouts), hash_domain_tests, block_compact, joint_boundary, d90_selector_guards_and_soundness_floor_accounting"
+    },
+    "gate1_single_8b_compact_block": {
+      "metal_gpu_final": {
+        "guard_run_id": "d5f7bc885d5a",
+        "exit": 0,
+        "child_wall_seconds": 2.5,
+        "peak_rss_gib": 5.06,
+        "peak_vram_mib": 1659,
+        "prove_wall_s": 1.161,
+        "prove_cpu_s": 12.928,
+        "verify_wall_s": 0.217,
+        "tower_bytes": 861868,
+        "legacy_m_bytes": 243712,
+        "endpoint_bytes": 761728,
+        "tampered_tower_refused": true
+      },
+      "cpu_hl_gpu_0": {
+        "guard_run_id": "70b8c3ed278e",
+        "exit": 0,
+        "child_wall_seconds": 7.9,
+        "peak_rss_gib": 5.42,
+        "prove_wall_s": 6.531,
+        "prove_cpu_s": 38.487,
+        "verify_wall_s": 0.215,
+        "tower_bytes": 863660,
+        "legacy_m_bytes": 243712,
+        "endpoint_bytes": 761728,
+        "tampered_tower_refused": true
+      }
+    },
+    "gate2_gate3_gate6_final_tree": {
+      "guard_run_id": "b29a06a7e031",
+      "exit": 0,
+      "child_wall_seconds": 214.7,
+      "peak_rss_gib": 34.08,
+      "peak_vram_mib": 10595,
+      "min_mem_available_gib": 185.01,
+      "gate2_parity_and_disk_roundtrip": {
+        "workers_1": {
+          "total_bytes": 38397604,
+          "head_bytes": 112,
+          "forks_bytes": 36216720,
+          "tail_bytes": 2180772,
+          "prove_wall_s": 28.271,
+          "prove_cpu_s": 291.145,
+          "commit_s": 0.171,
+          "forks_s": 27.710,
+          "join_s": 0.289,
+          "verify_1_plus_6_threads_s": 10.087
+        },
+        "workers_6": {
+          "total_bytes": 38394132,
+          "head_bytes": 112,
+          "forks_bytes": 36213248,
+          "tail_bytes": 2180772,
+          "prove_wall_s": 10.260,
+          "prove_cpu_s": 182.582,
+          "commit_s": 0.132,
+          "forks_s": 9.706,
+          "join_s": 0.305,
+          "verify_1_plus_6_threads_s": 10.876
+        },
+        "disk_roundtrip_sha256_exact": true
+      },
+      "gate3_rejection_controls": {
+        "passed": 15,
+        "total": 15,
+        "controls_refused": [
+          "head_jroot",
+          "head_s0",
+          "fork_tower",
+          "fork_m",
+          "fork_swap",
+          "tail_j31",
+          "tail_in",
+          "tail_out",
+          "wrong_selector",
+          "endpoint_root_swapped",
+          "j_site_moved_prover",
+          "j_site_moved_verifier_swap",
+          "j_site_moved_verifier_offset",
+          "stale_fork_state",
+          "claim_not_joined"
+        ],
+        "positive_control_verified_before_verifier_site_tamper": true
+      },
+      "gate6_benchmark_6_workers": {
+        "passes": [
+          {
+            "pass": 0,
+            "total_bytes": 38381988,
+            "head_bytes": 112,
+            "forks_bytes": 36201104,
+            "min_fork_bytes": 1128280,
+            "max_fork_bytes": 1133976,
+            "tail_bytes": 2180772,
+            "prove_wall_s": 10.329,
+            "prove_cpu_s": 181.360,
+            "commit_s": 0.151,
+            "forks_s": 9.766,
+            "join_s": 0.304,
+            "verify_wall_s": 3.158,
+            "verify_cpu_s": 80.197,
+            "ratio_vs_818m": 21.33
+          },
+          {
+            "pass": 1,
+            "total_bytes": 38405668,
+            "head_bytes": 112,
+            "forks_bytes": 36224784,
+            "min_fork_bytes": 1128808,
+            "max_fork_bytes": 1135064,
+            "tail_bytes": 2180772,
+            "prove_wall_s": 10.255,
+            "prove_cpu_s": 182.682,
+            "commit_s": 0.150,
+            "forks_s": 9.675,
+            "join_s": 0.297,
+            "verify_wall_s": 3.335,
+            "verify_cpu_s": 79.118,
+            "ratio_vs_818m": 21.32
+          },
+          {
+            "pass": 2,
+            "total_bytes": 38395860,
+            "head_bytes": 112,
+            "forks_bytes": 36214976,
+            "min_fork_bytes": 1128984,
+            "max_fork_bytes": 1134744,
+            "tail_bytes": 2180772,
+            "prove_wall_s": 10.391,
+            "prove_cpu_s": 182.791,
+            "commit_s": 0.152,
+            "forks_s": 9.749,
+            "join_s": 0.362,
+            "verify_wall_s": 3.393,
+            "verify_cpu_s": 78.896,
+            "ratio_vs_818m": 21.32
+          }
+        ],
+        "mean_total_bytes": 38394505,
+        "mean_prove_wall_s": 10.325,
+        "mean_proved_tok_per_s": 12.40,
+        "mean_prove_cpu_s": 182.278,
+        "mean_verify_wall_s": 3.295,
+        "mean_verify_cpu_s": 79.404
+      }
+    },
+    "gate4_existing_profiles_byte_identical": {
+      "classify_builds": {
+        "cpu_build": {"guard_run_id": "9ee067054bd2", "exit": 0, "wall_s": 55.7, "peak_rss_gib": 1.78},
+        "metal_build": {"guard_run_id": "fcaf07f7272e", "exit": 0, "wall_s": 63.4, "peak_rss_gib": 2.06}
+      },
+      "legacy_8b_w16r2_d55_anchor": {
+        "guard_run_id": "64f3f7e432d2",
+        "exit": 0,
+        "wall_s": 39.6,
+        "peak_rss_gib": 18.01,
+        "peak_vram_mib": 21201,
+        "forks_n6_receipt_bytes": 818728672,
+        "forks_n6_wall_s": 3.678,
+        "forks_n6_verify_s": 1.15,
+        "serial_d12a_receipt_bytes": 818728480,
+        "serial_d12a_wall_s": 8.907,
+        "serial_d12a_verify_s": 3.34
+      },
+      "frozen_3b_replays": {
+        "w16r2": {
+          "guard_run_id": "e5e1fdcda18f",
+          "exit": 0,
+          "proof_bytes": 669561472,
+          "whole_run_floor_bits": 97,
+          "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+          "verified": true,
+          "refused_under_j": {"guard_run_id": "7c7fd422111a", "exit": 1}
+        },
+        "w16b6b_v1": {
+          "guard_run_id": "707da9b41062",
+          "exit": 0,
+          "proof_bytes": 45808552,
+          "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+          "accepted": true,
+          "refused_under_v2": {"guard_run_id": "49da8b3238c4", "exit": 1},
+          "refused_under_j": {"guard_run_id": "7aae5029aa27", "exit": 1}
+        },
+        "w16b6b_v2": {
+          "guard_run_id": "0bc44491e863",
+          "exit": 0,
+          "proof_bytes": 46175696,
+          "statement_sha256": "b59153f6639d1e0b0df1aa2fb9dad57ed93f2a30133785c8b621fa177fadc033",
+          "accepted": true,
+          "refused_under_v1": {"guard_run_id": "bbd647b15919", "exit": 1},
+          "refused_under_j": {"guard_run_id": "52329cc19fe3", "exit": 1}
+        }
+      },
+      "live_trained_3b_j": {
+        "pin_guard_run_id": "532b47c31d9d",
+        "trained_identity": "a7d627c37ed1d9d734d5466f1d10371621d32786a2d23757945811488bdf0600",
+        "prove": {"guard_run_id": "8c16b867bb99", "exit": 0, "wall_s": 69.1, "prove_seconds": 33.421, "proof_bytes": 31304364, "peak_rss_gib": 7.02, "peak_vram_mib": 4930},
+        "verify_cpu_only": {"guard_run_id": "06169d33a144", "exit": 0, "wall_s": 39.4, "verify_seconds": 11.351, "verdict": "not-flagged", "whole_run_floor_bits": 97, "peak_rss_gib": 1.78},
+        "refused_under_w16r2": {"guard_run_id": "992be2da52ff", "exit": 1},
+        "refused_under_v1": {"guard_run_id": "763028ff83d5", "exit": 1},
+        "refused_under_v2": {"guard_run_id": "adafe1bd2f72", "exit": 1}
+      }
+    },
+    "gate5_builds_and_full_suite": {
+      "build_metal_lib_bins_no_run": {"guard_run_id": "cbd1912e0247", "exit": 0, "wall_s": 195.4, "peak_rss_gib": 6.19},
+      "build_cpu_no_default_features_lib_bins_no_run": {"guard_run_id": "c370ed565788", "exit": 0, "wall_s": 175.9, "peak_rss_gib": 5.71},
+      "full_lib_bins_suite_hl_gpu_0": {
+        "guard_run_id": "5faa2b67f357",
+        "wall_s": 508.1,
+        "peak_rss_gib": 11.97,
+        "passed_in_bulk_run": 1074,
+        "failed_in_bulk_run": 2,
+        "ignored": 166,
+        "note": "Both bulk-run failures were fixture-path lookups only (0 code failures), each re-run and passed below."
+      },
+      "fixture_test_r14_loader": {"guard_run_id": "8485cd6f39d8", "exit": 0, "wall_s": 0.7, "test": "accuracy_v2_dense_witness_matches_all_nineteen_independent_integer_traces"},
+      "fixture_test_pre_f12_staged": {"guard_run_id": "18cd4f696e36", "exit": 0, "wall_s": 0.1, "test": "a_toy_receipt_made_before_f12_is_refused", "refused_archived_receipts": 4},
+      "total_non_ignored_passed": 1076,
+      "total_code_failures": 0
+    }
+  },
+  "comparison_vs_baselines": {
+    "legacy_8b_w16r2_d55_bytes": 818728672,
+    "d90_mean_bytes": 38394505,
+    "size_reduction_ratio": 21.32,
+    "sol_model_mean_bytes": 38381864,
+    "sol_model_ceiling_bytes": 38875668,
+    "delta_vs_sol_model_mean_bytes": 12641,
+    "delta_vs_sol_model_mean_pct": 0.033,
+    "sol_scenario_wall_s_range": [37.0, 56.0],
+    "measured_prove_wall_s_mean": 10.325,
+    "sol_scenario_cpu_s_range": [284.0, 430.0],
+    "measured_prove_cpu_s_mean": 182.278
+  },
+  "modified_files": [
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs", "sha256": "186fb805a32a258f997b746608d0ead28775caf151c16e1e664e468fc3a01adb"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs", "sha256": "cf0cc607a55bd70850ef488459abda0d2a488b467c90364a1c0b29a6bd0d1638"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs", "sha256": "c36bc80c0c9ea81c07861a2cd16e167cdd83d881cd7ec8383d8f90d11dec69d2"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs", "sha256": "6256d7d87ed90e47cc7ccc5393946e9b756f6fa4ee614703ffd178ae581f0ed7"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs", "sha256": "f64f3419250e1af80e10ee131fb0eee6df32ef96e5ab82f5355f30bb93debd7a"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs", "sha256": "b4260756b3dde4df57f2b0d39e2c794a46fe5d0578ecbf9aecac95fb2458fa3a"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs", "sha256": "fcc172acce40f3d3e8e78358ef4c029854b7196881ef86fd6a7499cd005e592d"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_wire.rs", "sha256": "f27a668d5c89a348ece7824ae90591a4878a1d2826a63f98df0b98bd8129f526"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs", "sha256": "6f97c269d4488aa5baf5035f3f74c9955e43bc941b915053c61c46c50c85a1fd"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs", "sha256": "bb63a0d2fbb153c8d6cfe8c28d6622eabc1b7777cbf3f1b9dc881a1bf37849d8"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s33_tests.rs", "sha256": "9e15f350fc8ae4c20925837197ec44dffc89d93a0c92a895251c7c83579a83f0"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs", "sha256": "4108a64ae9817b026804fbc4afb01f642eefad9afe9c169037359763b8cc4317"},
+    {"path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs", "sha256": "f584f5138e0da2cbd13cf2422108abfd44c47f6e83fc32158d0ae8965e2efac3"}
+  ]
+}

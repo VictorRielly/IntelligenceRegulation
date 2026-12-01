@@ -235,7 +235,12 @@ AccuracyProfile{profile:R13_RUNG_H24,name:"R13_RUNG_H24",legacy:TRAINED_HD_RUNG_
 AccuracyProfile{profile:R13_RUNG_LOW_DD,name:"R13_RUNG_LOW_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::Low,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
 AccuracyProfile{profile:R13_RUNG_H24_DD,name:"R13_RUNG_H24_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
  ];
-pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {if profile == W16B6B_SHIELD_T128_H24_V2 {return Some(&W16B6B_SPEC_V2); } if profile == W16B6B_SHIELD_T128_H24 {return Some(&W16B6B_SPEC); } ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)}
+pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {
+    if profile == W16B6B_8B_T128_H24_V2 { return Some(&W16B6B_8B_SPEC_V2); }
+    if profile == W16B6B_SHIELD_T128_H24_V2 { return Some(&W16B6B_SPEC_V2); }
+    if profile == W16B6B_SHIELD_T128_H24 { return Some(&W16B6B_SPEC); }
+    ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)
+}
 
 // **W16 (D54): 16-bit tagged range lookups, opt-in by profile.** Each is an
 // R13 geometry under a NEW profile string, so its transcript can never be
@@ -300,9 +305,21 @@ pub(crate) const W16B6B_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-s
 static W16B6B_SPEC: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24,name:"W16B6B_SHIELD_T128_H24",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
 pub(crate) const W16B6B_SHIELD_T128_H24_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
 static W16B6B_SPEC_V2: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24_V2,name:"W16B6B_SHIELD_T128_H24_V2",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
+/// **D90 (development profile only; no production or privacy claim, D63):**
+/// Llama-3-8B T128 H24 compact wide-packed block profile (`/2` A/H tower,
+/// log-21 NTT, legacy `M`, retaining W16R2's rate-1/2 `2^14` external endpoints).
+/// Same 63-byte string length as `W16B6B_SHIELD_T128_H24_V2` (constructor 75 B).
+pub(crate) const W16B6B_8B_T128_H24_V2: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/2";
+static W16B6B_8B_SPEC_V2: AccuracyProfile = AccuracyProfile{profile:W16B6B_8B_T128_H24_V2,name:"W16B6B_8B_T128_H24_V2",legacy:LLAMA3_8B_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:128,width:4096,hidden:14336,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
+
+/// The Shieldstral-3B compact profiles, which pair the compact A/H tower with
+/// rate-1/8 `2^12` W16B1 endpoints (`endpoint_rows = 133`).
+pub(crate) fn is_w16b6b_shield_profile(profile: &str) -> bool {
+    matches!(profile, W16B6B_SHIELD_T128_H24 | W16B6B_SHIELD_T128_H24_V2)
+}
 
 pub(crate) fn is_w16b6b_profile(profile: &str) -> bool {
-    matches!(profile, W16B6B_SHIELD_T128_H24 | W16B6B_SHIELD_T128_H24_V2)
+    is_w16b6b_shield_profile(profile) || profile == W16B6B_8B_T128_H24_V2
 }
 pub(crate) const W16R2_PROFILES:[AccuracyProfile;3]=[
 AccuracyProfile{profile:W16R2_RUNG_H24,name:"W16R2_RUNG_H24",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
@@ -702,14 +719,15 @@ fn registered_block_shape(profile: &str, f_e: u32) -> Option<Result<Shape, Strin
 /// constructors build through it.
 fn trained_geometry(profile: &str, f_e: u32) -> Option<Result<Shape, String>> {
     if let Some(s)=accuracy_spec(profile) {
-        let edge_log = if is_w16b6b_profile(profile) {12} else {s.log_cols};
+        let narrow_edge = is_w16b6b_shield_profile(profile);
+        let edge_log = if narrow_edge {12} else {s.log_cols};
         let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<edge_log).max(1)+super::endpoint_g::MASK_ROWS;
         // D59: a W16R2 profile's registered rate is 1/2 (the endpoints follow
         // the core rate, `endpoint_inv_rate: None`); every other one keeps 1/4
         let inv_rate=if is_w16r2_profile(s.profile) {W16R2_INV_RATE} else {4};
         return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,
-            is_w16b6b_profile(profile).then_some(12),
-            is_w16b6b_profile(profile).then_some(8),None,None));
+            narrow_edge.then_some(12),
+            narrow_edge.then_some(8),None,None));
     }
     let mask = super::endpoint_g::MASK_ROWS;
     let tl = |name: &'static str, p: &'static str, tokens: usize, lc: usize| Shape::build(name, p, tokens, 2048, 5632, 32, 64, 4, lc, 4, f_e, ((tokens * 2048) >> lc) + mask, None, None, None, None);
@@ -1094,7 +1112,7 @@ impl Shape {
         // does not fix. The verifier's PCS parameters are the shape's
         // (`protocol::pcs_params_at`), never a receipt's.
         let opened_cols = if is_w16r2_profile(profile) {
-            let edge = if is_w16b6b_profile(profile) {(12,8)} else {(log_cols,inv_rate)};
+            let edge = if is_w16b6b_shield_profile(profile) {(12,8)} else {(log_cols,inv_rate)};
             if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || (e_log_n,e_rate) != edge {
                 return Err(format!(
                     "private block shape: D59 — the W16R2 profile {profile:?} fixes rate 1/{W16R2_INV_RATE} and Q = {W16R2_OPENED_COLS} at log_cols {W16R2_LOG_COLS} for A, H, the boundaries and both endpoints; the shape declares rate 1/{inv_rate} at log_cols {log_cols}, endpoints rate 1/{e_rate} at log_n {e_log_n}"

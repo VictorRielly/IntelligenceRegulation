@@ -76,7 +76,14 @@ fn profile_literals(text: &str) -> Vec<String> {
 fn d55_profiles() -> Vec<String> {
     let mut bases: Vec<String> = registry_profiles()
         .into_iter()
-        .filter(|p| p.contains("/private-run-") && !p.contains(super::run::D55_REGISTERED_MARKER) && !super::run::TOKEN_IO_RUN_PROFILES.contains(&p.as_str()) && !super::run::is_classify_run_profile(p))
+        .filter(|p| {
+            p.contains("/private-run-")
+                && !p.contains(super::run::D55_REGISTERED_MARKER)
+                && !p.contains(super::run::D55_DEV_J31_MARKER)
+                && !super::run::is_d55_joint_dev_run_profile(p)
+                && !super::run::TOKEN_IO_RUN_PROFILES.contains(&p.as_str())
+                && !super::run::is_classify_run_profile(p)
+        })
         .collect();
     bases.extend(super::w16_privacy_gate_tests::W16_TEST_RUN_PROFILES.iter().map(|(r, _)| r.to_string()));
     let mut v: Vec<String> = bases.iter().filter(|b| super::run::d55_run_profile(b).is_none()).map(|b| super::run::fork::fork_profile_for(b)).collect();
@@ -195,6 +202,9 @@ fn every_registered_profile_context_and_label_is_printable_ascii_with_no_nul() {
     built.extend(super::accuracy_profile_tests::registered_runs().iter().map(|(p,_)|p.to_string()));
     // D60 (2026-11-02): the registered D55 fork-run profiles (literals of run.rs)
     built.extend(super::run::D55_RUN_PROFILES.iter().map(|(d, _)| d.to_string()));
+    // D90: opt-in 8B compact+J31 development run profile literals of run.rs
+    built.push(super::run::RUN_PROFILE_W16B6J_8B_T128_DEV.to_string());
+    built.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV.to_string());
     // M26 (2026-11-01): W16's opt-in, UNREGISTERED block profiles, whose
     // strings are in `shape.rs` (s24's H-4 test checks they are on no
     // registered list); a W16 proof hashes them, so the premise covers them

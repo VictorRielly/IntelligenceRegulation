@@ -330,3 +330,295 @@ pub(crate) fn decode_tail(bytes: &[u8], sh: &Shape, binding: &Digest, l: usize, 
     }
     Ok((TailFrame { boundary_opens, in_open, out_open }, end_tag))
 }
+
+// ---------------------------------------------------------------- D90: compact block + J31 fork frames
+
+const COMPACT_HEAD_MAGIC: &[u8; 8] = b"HLFKJH01";
+const COMPACT_FORK_MAGIC: &[u8; 8] = b"HLFKJB01";
+const COMPACT_TAIL_MAGIC: &[u8; 8] = b"HLFKJT01";
+const COMPACT_MAX_TOWER: usize = 1 << 20;
+
+/// One compact 8B block's sub-proof on its own fork: legacy `M` opening +
+/// length-prefixed compact `A/H` `TowerWire` payload (no legacy `A`/`H` openings).
+pub(crate) struct CompactForkFrame {
+    pub a_root: Digest,
+    pub h_root: Digest,
+    pub mask_root: Digest,
+    pub slots: Vec<SlotProof>,
+    pub mask_open: MaskOpening,
+    pub tower: Vec<u8>,
+}
+
+/// The D90 run-level tail: one `J31` `JointWire` payload plus the two retained
+/// external endpoint openings (`in_open` and `out_open`), all made after `S1`.
+pub(crate) struct CompactTailFrame {
+    pub joint_wire: Vec<u8>,
+    pub in_open: OpeningZk,
+    pub out_open: OpeningZk,
+}
+
+/// magic (8) + binding (32) + L (8) + j_root (32) + S0 tag (32) = 112 B
+pub(crate) const fn compact_head_len() -> usize {
+    8 + 32 + 8 + 32 + 32
+}
+
+/// Upper bound of a compact fork frame: header/roots/end (216 B) + slots +
+/// legacy M + u32 tower length + COMPACT_MAX_TOWER.
+pub(crate) fn compact_fork_limit(lay: &Layout) -> usize {
+    8 + 32 + 8 + 8 + 32 + 3 * 32 + slots_len(lay) + mask_len(lay) + 4 + COMPACT_MAX_TOWER + 32
+}
+
+/// Exact counted length of the compact+J31 tail frame for a fixed verifier-owned
+/// `JointWire::encoded_len()` (`j_wire_len`).
+pub(crate) fn compact_tail_len(sh: &Shape, j_wire_len: usize) -> usize {
+    let ed = endpoint_dim(sh);
+    8 + 32 + 8 + 32 + 4 + j_wire_len + 2 * ed.opening_len(1, sh.endpoint_rows) + 32
+}
+
+pub(crate) fn encode_compact_head(binding: &Digest, l: usize, j_root: &Digest, s0_tag: &[u8; 32]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(compact_head_len());
+    out.extend_from_slice(COMPACT_HEAD_MAGIC);
+    out.extend_from_slice(binding);
+    out.extend_from_slice(&(l as u64).to_le_bytes());
+    out.extend_from_slice(j_root);
+    out.extend_from_slice(s0_tag);
+    debug_assert_eq!(out.len(), compact_head_len());
+    out
+}
+
+pub(crate) fn decode_compact_head(bytes: &[u8], binding: &Digest, l: usize) -> Result<(Digest, [u8; 32]), String> {
+    if bytes.len() != compact_head_len() {
+        return Err(format!("D55 compact wire: the head is {} B, the counted length is {}", bytes.len(), compact_head_len()));
+    }
+    let mut r = Reader { bytes, pos: 0 };
+    if &r.take::<8>()? != COMPACT_HEAD_MAGIC {
+        return Err("D55 compact wire: the head's frame profile".into());
+    }
+    if &r.take::<32>()? != binding {
+        return Err("D55 compact wire: the head belongs to another run".into());
+    }
+    if u64::from_le_bytes(r.take::<8>()?) != l as u64 {
+        return Err(format!("D55 compact wire: the head is not an {l}-block run's"));
+    }
+    let j_root = r.take::<32>()?;
+    let s0 = r.take::<32>()?;
+    if r.pos != bytes.len() {
+        return Err("D55 compact wire: trailing bytes in the head".into());
+    }
+    Ok((j_root, s0))
+}
+
+fn validate_compact_fork(f: &CompactForkFrame, lay: &Layout) -> Result<(), String> {
+    if f.slots.len() != lay.n_slots() {
+        return Err("D55 compact wire: slot count".into());
+    }
+    for (i, sp) in f.slots.iter().enumerate() {
+        let (n, e, d) = lay.slots()[i];
+        if sp.sc.rounds.len() != n + e || sp.sc.rounds.iter().any(|x| x.len() != d + 1) || sp.terms.len() != lay.slot_terms(i) {
+            return Err("D55 compact wire: argument shape".into());
+        }
+    }
+    let m = &f.mask_open;
+    if m.q.len() != MASK_VEC
+        || m.prox.len() != MASK_VEC
+        || m.columns.len() != MASK_CHECKS
+        || m.columns.iter().any(|(j, c, _, p)| *j >= MASK_DOM || c.len() != lay.m_rows() || p.len() != MASK_PATH)
+        || f.tower.is_empty()
+        || f.tower.len() > COMPACT_MAX_TOWER
+    {
+        return Err("D55 compact wire: fork opening shape".into());
+    }
+    Ok(())
+}
+
+pub(crate) fn encode_compact_fork(
+    f: &CompactForkFrame,
+    lay: &Layout,
+    binding: &Digest,
+    l: usize,
+    k: usize,
+    start_tag: &[u8; 32],
+    end_tag: &[u8; 32],
+) -> Result<Vec<u8>, String> {
+    validate_compact_fork(f, lay)?;
+    let limit = compact_fork_limit(lay);
+    if limit > wire_ceiling(lay.shape()) {
+        return Err("D55 compact wire: fork frame limit exceeds wire ceiling".into());
+    }
+    let exact = 8 + 32 + 8 + 8 + 32 + 3 * 32 + slots_len(lay) + mask_len(lay) + 4 + f.tower.len() + 32;
+    let mut out = Vec::with_capacity(exact);
+    out.extend_from_slice(COMPACT_FORK_MAGIC);
+    out.extend_from_slice(binding);
+    out.extend_from_slice(&(l as u64).to_le_bytes());
+    out.extend_from_slice(&(k as u64).to_le_bytes());
+    out.extend_from_slice(start_tag);
+    for root in [&f.a_root, &f.h_root, &f.mask_root] {
+        out.extend_from_slice(root);
+    }
+    for sp in &f.slots {
+        out.extend_from_slice(&sp.scalar.to_bytes());
+        sp.sc.write_bytes(&mut out);
+        for t in &sp.terms {
+            out.extend_from_slice(&t.to_bytes());
+        }
+    }
+    f.mask_open.write_bytes(&mut out);
+    out.extend_from_slice(&(f.tower.len() as u32).to_le_bytes());
+    out.extend_from_slice(&f.tower);
+    out.extend_from_slice(end_tag);
+    if out.len() != exact || out.len() > limit {
+        return Err(format!("D55 compact wire: fork frame {k} is {} B (expected {exact}, limit {limit})", out.len()));
+    }
+    Ok(out)
+}
+
+fn compact_fork_header(r: &mut Reader, binding: &Digest, l: usize, k: usize, start_tag: &[u8; 32]) -> Result<(), String> {
+    if &r.take::<8>()? != COMPACT_FORK_MAGIC {
+        return Err("D55 compact wire: fork frame profile".into());
+    }
+    if &r.take::<32>()? != binding {
+        return Err(format!("D55 compact wire: fork frame {k} belongs to another run"));
+    }
+    if u64::from_le_bytes(r.take::<8>()?) != l as u64 || u64::from_le_bytes(r.take::<8>()?) != k as u64 {
+        return Err(format!("D55 compact wire: frame {k} is not the {l}-block run's fork {k}"));
+    }
+    if &r.take::<32>()? != start_tag {
+        return Err(format!("D55 compact wire: fork frame {k}'s start tag is not the verifier's own fork-{k} position"));
+    }
+    Ok(())
+}
+
+pub(crate) fn check_compact_fork_header(bytes: &[u8], binding: &Digest, l: usize, k: usize, start_tag: &[u8; 32]) -> Result<(), String> {
+    compact_fork_header(&mut Reader { bytes, pos: 0 }, binding, l, k, start_tag)
+}
+
+pub(crate) fn decode_compact_fork(
+    bytes: &[u8],
+    lay: &Layout,
+    binding: &Digest,
+    l: usize,
+    k: usize,
+    start_tag: &[u8; 32],
+) -> Result<(CompactForkFrame, [u8; 32]), String> {
+    let limit = compact_fork_limit(lay);
+    if bytes.len() > limit || limit > wire_ceiling(lay.shape()) {
+        return Err(format!("D55 compact wire: fork frame {k} is {} B, exceeding limit {limit}", bytes.len()));
+    }
+    let mut r = Reader { bytes, pos: 0 };
+    compact_fork_header(&mut r, binding, l, k, start_tag)?;
+    let (a_root, h_root, mask_root) = (r.take::<32>()?, r.take::<32>()?, r.take::<32>()?);
+    let mut slots = Vec::with_capacity(lay.n_slots());
+    for s in 0..lay.n_slots() {
+        let (n, e, d) = lay.slots()[s];
+        let scalar = r.fp2()?;
+        let rounds = (0..n + e).map(|_| r.fp2_vec(d + 1)).collect::<Result<Vec<_>, String>>()?;
+        let terms = r.fp2_vec(lay.slot_terms(s))?;
+        slots.push(SlotProof { scalar, sc: SumcheckProof { rounds }, terms });
+    }
+    let q = r.fp2_vec(MASK_VEC)?;
+    let prox = r.fp2_vec(MASK_VEC)?;
+    let columns = (0..MASK_CHECKS).map(|_| r.column(lay.m_rows(), MASK_DOM, MASK_PATH)).collect::<Result<Vec<_>, String>>()?;
+    let mask_open = MaskOpening { q, prox, columns };
+    let tlen = u32::from_le_bytes(r.take::<4>()?) as usize;
+    if tlen == 0 || tlen > COMPACT_MAX_TOWER {
+        return Err("D55 compact wire: compact tower length out of range".into());
+    }
+    let end_pos = r.pos.checked_add(tlen).ok_or("D55 compact wire: tower extent overflow")?;
+    let tower = r.bytes.get(r.pos..end_pos).ok_or("D55 compact wire: truncated compact tower")?.to_vec();
+    r.pos = end_pos;
+    let end_tag = r.take::<32>()?;
+    if r.pos != bytes.len() {
+        return Err("D55 compact wire: trailing bytes in a fork frame".into());
+    }
+    let f = CompactForkFrame { a_root, h_root, mask_root, slots, mask_open, tower };
+    validate_compact_fork(&f, lay)?;
+    Ok((f, end_tag))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn encode_compact_tail(
+    t: &CompactTailFrame,
+    sh: &Shape,
+    binding: &Digest,
+    l: usize,
+    j_wire_len: usize,
+    s1_tag: &[u8; 32],
+    end_tag: &[u8; 32],
+) -> Result<Vec<u8>, String> {
+    let ed = endpoint_dim(sh);
+    if t.joint_wire.len() != j_wire_len
+        || !ed.hiding_ok(&t.in_open, 1, sh.endpoint_rows)
+        || !ed.hiding_ok(&t.out_open, 1, sh.endpoint_rows)
+    {
+        return Err("D55 compact wire: tail opening shape".into());
+    }
+    let len = compact_tail_len(sh, j_wire_len);
+    if len > wire_ceiling(sh) {
+        return Err("D55 compact wire: tail exceeds bound".into());
+    }
+    let mut out = Vec::with_capacity(len);
+    out.extend_from_slice(COMPACT_TAIL_MAGIC);
+    out.extend_from_slice(binding);
+    out.extend_from_slice(&(l as u64).to_le_bytes());
+    out.extend_from_slice(s1_tag);
+    out.extend_from_slice(&(t.joint_wire.len() as u32).to_le_bytes());
+    out.extend_from_slice(&t.joint_wire);
+    t.in_open.write_bytes(&mut out);
+    t.out_open.write_bytes(&mut out);
+    out.extend_from_slice(end_tag);
+    if out.len() != len {
+        return Err(format!("D55 compact wire: the tail is {} B, the counted length is {len}", out.len()));
+    }
+    Ok(out)
+}
+
+fn compact_tail_header(r: &mut Reader, binding: &Digest, l: usize) -> Result<(), String> {
+    if &r.take::<8>()? != COMPACT_TAIL_MAGIC {
+        return Err("D55 compact wire: tail frame profile".into());
+    }
+    if &r.take::<32>()? != binding {
+        return Err("D55 compact wire: the tail belongs to another run".into());
+    }
+    if u64::from_le_bytes(r.take::<8>()?) != l as u64 {
+        return Err(format!("D55 compact wire: the tail is not an {l}-block run's"));
+    }
+    Ok(())
+}
+
+pub(crate) fn check_compact_tail_header(bytes: &[u8], binding: &Digest, l: usize) -> Result<(), String> {
+    compact_tail_header(&mut Reader { bytes, pos: 0 }, binding, l)
+}
+
+pub(crate) fn decode_compact_tail(
+    bytes: &[u8],
+    sh: &Shape,
+    binding: &Digest,
+    l: usize,
+    j_wire_len: usize,
+    s1_tag: &[u8; 32],
+) -> Result<(CompactTailFrame, [u8; 32]), String> {
+    let len = compact_tail_len(sh, j_wire_len);
+    if bytes.len() != len || len > wire_ceiling(sh) {
+        return Err(format!("D55 compact wire: the tail is {} B, the counted length is {len}", bytes.len()));
+    }
+    let ed = endpoint_dim(sh);
+    let mut r = Reader { bytes, pos: 0 };
+    compact_tail_header(&mut r, binding, l)?;
+    if &r.take::<32>()? != s1_tag {
+        return Err("D55 compact wire: the tail's S1 tag is not the verifier's own joined transcript position".into());
+    }
+    let jlen = u32::from_le_bytes(r.take::<4>()?) as usize;
+    if jlen != j_wire_len {
+        return Err(format!("D55 compact wire: J31 payload length {jlen} disagrees with expected {j_wire_len}"));
+    }
+    let jend = r.pos.checked_add(jlen).ok_or("D55 compact wire: J31 extent overflow")?;
+    let joint_wire = r.bytes.get(r.pos..jend).ok_or("D55 compact wire: truncated J31 payload")?.to_vec();
+    r.pos = jend;
+    let in_open = r.hiding(ed, 1, sh.endpoint_rows)?;
+    let out_open = r.hiding(ed, 1, sh.endpoint_rows)?;
+    let end_tag = r.take::<32>()?;
+    if r.pos != bytes.len() {
+        return Err("D55 compact wire: trailing bytes in the tail".into());
+    }
+    Ok((CompactTailFrame { joint_wire, in_open, out_open }, end_tag))
+}

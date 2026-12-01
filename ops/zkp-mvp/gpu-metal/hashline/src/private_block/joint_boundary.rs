@@ -1,7 +1,8 @@
 //! Source draft for J's installed, run-ordered classifier IO site adapter.
 //! This module does not register a profile, commit a tree, or decode a proof.
 
-use crate::{field::{Fp, Fp2, P}, ntt::NttTables, pcs::{Slice, ZPart}, transcript::Transcript};
+use crate::{field::{Fp, Fp2, P}, ntt::NttTables, pcs::{Slice, ZClaim, ZPart}, transcript::Transcript};
+use std::fmt::Write as _;
 use zk60_b6b_opening_dev::{Claim, EvalSite, Layout, LogicalPart, row_fold::{PadPolicy, native::{
     Code, Coins, JointProof, JointSource, JointTower, WideRowEncoder,
 }}};
@@ -24,6 +25,93 @@ pub(super) const FOLD_ROUNDS: usize = 5;
 // trees are authenticated, but they produce one combined codeword test.
 pub(super) const DESTINATIONS: [[u32; 4]; 3] = [[14, 18, 120, 120], [10, 14, 120, 120], [11, 15, 120, 120]];
 
+pub(super) const LLAMA_8B_BLOCKS: usize = 32;
+pub(super) const LLAMA_8B_PLANES: usize = LLAMA_8B_BLOCKS - 1;
+pub(super) const LLAMA_8B_SITES: usize = 2 * LLAMA_8B_PLANES;
+pub(super) const LLAMA_8B_LOGICAL_ROWS: usize = LLAMA_8B_PLANES + 1;
+pub(super) const LLAMA_8B_PHYSICAL_ROWS: usize = LLAMA_8B_LOGICAL_ROWS + 2;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct JointConfig {
+    pub domain: &'static [u8],
+    pub blocks: usize,
+    pub planes: usize,
+    pub sites: usize,
+    pub width_log: u32,
+    pub logical_rows: usize,
+    pub physical_rows: usize,
+    pub source_pads: usize,
+    pub source_code_log: u32,
+    pub fold_rounds: usize,
+    pub destinations: [[u32; 4]; 3],
+    pub has_endpoint_stages: bool,
+}
+
+impl JointConfig {
+    pub(super) const SHIELD_3B: Self = Self {
+        domain: b"zk60-joint-classifier-boundary-layout-draft/1",
+        blocks: BLOCKS,
+        planes: PLANES,
+        sites: SITES,
+        width_log: WIDTH_LOG,
+        logical_rows: LOGICAL_ROWS,
+        physical_rows: PHYSICAL_ROWS,
+        source_pads: SOURCE_PADS,
+        source_code_log: SOURCE_CODE_LOG,
+        fold_rounds: FOLD_ROUNDS,
+        destinations: DESTINATIONS,
+        has_endpoint_stages: true,
+    };
+
+    pub(super) const LLAMA_8B_J31: Self = Self {
+        domain: b"zk60-joint-8b-d55-internal-boundary-layout-dev/1",
+        blocks: LLAMA_8B_BLOCKS,
+        planes: LLAMA_8B_PLANES,
+        sites: LLAMA_8B_SITES,
+        width_log: WIDTH_LOG,
+        logical_rows: LLAMA_8B_LOGICAL_ROWS,
+        physical_rows: LLAMA_8B_PHYSICAL_ROWS,
+        source_pads: SOURCE_PADS,
+        source_code_log: SOURCE_CODE_LOG,
+        fold_rounds: FOLD_ROUNDS,
+        destinations: DESTINATIONS,
+        has_endpoint_stages: false,
+    };
+
+    pub(super) const fn width(self) -> usize { 1usize << self.width_log }
+
+    pub(super) fn site_opt(self, stage: Stage, lane: Lane) -> Option<Site> {
+        if self.has_endpoint_stages {
+            match (stage, lane) {
+                (Stage::InC, Lane::Out) => Some(Site(0)),
+                (Stage::Block(k), Lane::In) if k < self.blocks => Some(Site(2 * k + 1)),
+                (Stage::Block(k), Lane::Out) if k < self.blocks => Some(Site(2 * (k + 1))),
+                (Stage::OutC, Lane::In) => Some(Site(self.sites - 1)),
+                _ => None,
+            }
+        } else {
+            match (stage, lane) {
+                (Stage::Block(k), Lane::In) if k >= 1 && k < self.blocks => Some(Site(2 * k - 1)),
+                (Stage::Block(k), Lane::Out) if k + 1 < self.blocks => Some(Site(2 * k)),
+                _ => None,
+            }
+        }
+    }
+
+    pub(super) fn site(self, stage: Stage, lane: Lane) -> Result<Site, &'static str> {
+        self.site_opt(stage, lane)
+            .ok_or("joint boundary: terminal not in the stage's site schedule")
+    }
+
+    fn layout(self) -> Result<Layout, String> {
+        let layout = Layout::new(self.width_log, self.planes * self.width(), self.sites).map_err(adapter)?;
+        if layout.rows() != self.logical_rows {
+            return Err("joint boundary: incorrect compact mask row".into());
+        }
+        Ok(layout)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Stage { InC, Block(usize), OutC }
 
@@ -35,13 +123,7 @@ pub(super) struct Site(usize);
 
 impl Stage {
     pub(super) fn site(self, lane: Lane) -> Result<Site, &'static str> {
-        match (self, lane) {
-            (Self::InC, Lane::Out) => Ok(Site(0)),
-            (Self::Block(k), Lane::In) if k < BLOCKS => Ok(Site(2 * k + 1)),
-            (Self::Block(k), Lane::Out) if k < BLOCKS => Ok(Site(2 * (k + 1))),
-            (Self::OutC, Lane::In) => Ok(Site(SITES - 1)),
-            _ => Err("joint boundary: terminal not in the stage's site schedule"),
-        }
+        JointConfig::SHIELD_3B.site(self, lane)
     }
 }
 
@@ -51,31 +133,30 @@ impl Site {
     pub(super) fn within_mask_row(self) -> [usize; 2] { [2 * self.0, 2 * self.0 + 1] }
 }
 
+#[cfg(test)]
 fn layout() -> Result<Layout, String> {
-    let layout = Layout::new(WIDTH_LOG, PLANES * WIDTH, SITES).map_err(adapter)?;
-    if layout.rows() != LOGICAL_ROWS { return Err("joint boundary: incorrect compact mask row".into()); }
-    Ok(layout)
+    JointConfig::SHIELD_3B.layout()
 }
 
 fn adapter(err: impl std::fmt::Debug) -> String { format!("joint boundary claim adapter: {err:?}") }
 fn canonical(x: Fp2) -> bool { x.c0.0 < P && x.c1.0 < P }
 
 /// A serialized root cannot choose the placement of a plane, pair or U word.
-/// Invoke once in the new run's segment-0 prefix, before any IN-C draw.
-fn bind_root(tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
+/// Invoke once before any stage/fork challenge is drawn.
+fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
     if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
     let mut h = blake3::Hasher::new();
-    h.update(b"zk60-joint-classifier-boundary-layout-draft/1");
+    h.update(config.domain);
     h.update(context);
     h.update(&scale.to_le_bytes());
-    for num in [BLOCKS, PLANES, SITES, WIDTH_LOG as usize, LOGICAL_ROWS, PHYSICAL_ROWS,
-                SOURCE_PADS, SOURCE_CODE_LOG as usize, FOLD_ROUNDS] {
+    for num in [config.blocks, config.planes, config.sites, config.width_log as usize, config.logical_rows,
+                config.physical_rows, config.source_pads, config.source_code_log as usize, config.fold_rounds] {
         h.update(&(num as u64).to_le_bytes());
     }
-    for geometry in DESTINATIONS {
+    for geometry in config.destinations {
         for num in geometry { h.update(&num.to_le_bytes()); }
     }
-    for ord in 0..SITES {
+    for ord in 0..config.sites {
         let site = Site(ord);
         let pair = site.within_mask_row();
         for num in [ord, site.row(), ord % 2, pair[0], pair[1]] {
@@ -91,7 +172,8 @@ fn bind_root(tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32
 /// constructor from two existing pairs. Commitment packing is private to
 /// preparation and each proving terminal can read only its own assigned pair.
 struct PairOwner {
-    pairs: [[Fp; 2]; SITES],
+    config: JointConfig,
+    pairs: Vec<[Fp; 2]>,
     next: usize,
 }
 
@@ -100,40 +182,95 @@ struct StageHandle<'a> {
     stage: Stage,
 }
 
+/// Single-use prover pair custody for one concurrent D55 fork block.
+/// Neither `Clone` nor `Copy`; each assigned pair is zeroed on consumption.
+pub(super) struct ForkBlockPairs {
+    config: JointConfig,
+    block: usize,
+    in_pair: Option<[Fp; 2]>,
+    out_pair: Option<[Fp; 2]>,
+}
+
+impl ForkBlockPairs {
+    fn take(&mut self, lane: Lane) -> Result<Fp2, &'static str> {
+        let _ = self.config.site(Stage::Block(self.block), lane)?;
+        let slot = match lane {
+            Lane::In => &mut self.in_pair,
+            Lane::Out => &mut self.out_pair,
+        };
+        let [re, im] = slot.take().ok_or("joint boundary: repeated or missing fork prover pair")?;
+        Ok(Fp2::new(re, im))
+    }
+
+    fn finish(self) -> Result<(), &'static str> {
+        if self.in_pair.is_none() && self.out_pair.is_none() {
+            Ok(())
+        } else {
+            Err("joint boundary: unconsumed fork prover pair")
+        }
+    }
+}
+
 impl PairOwner {
     /// All planes must already have been sealed in the authenticated run
     /// order. The `fresh` supplier is the caller's private native randomness
     /// stream. Every pair cell and every unused mask-row cell gets its own draw.
-    fn prepare(planes: &[&[i16]], mut fresh: impl FnMut() -> Fp) -> Result<(Vec<Fp>, Self), String> {
-        if planes.len() != PLANES || planes.iter().any(|plane| plane.len() != WIDTH) {
+    fn prepare(config: JointConfig, planes: &[&[i16]], mut fresh: impl FnMut() -> Fp) -> Result<(Vec<Fp>, Self), String> {
+        let width = config.width();
+        if planes.len() != config.planes || planes.iter().any(|plane| plane.len() != width) {
             return Err("joint boundary: wrong sealed plane shape".into());
         }
         let mut words = Vec::new();
-        words.try_reserve_exact(LOGICAL_ROWS * WIDTH).map_err(|_| "joint boundary: plane allocation")?;
+        words.try_reserve_exact(config.logical_rows * width).map_err(|_| "joint boundary: plane allocation")?;
         for plane in planes {
             words.extend(plane.iter().map(|&x| {
                 let word = Fp::new(x.unsigned_abs() as u64);
                 if x < 0 { word.neg() } else { word }
             }));
         }
-        let pairs = std::array::from_fn(|_| [fresh(), fresh()]);
-        let words = layout()?.pack_owned(words, &pairs, fresh).map_err(adapter)?;
-        Ok((words, Self { pairs, next: 0 }))
+        let pairs: Vec<[Fp; 2]> = (0..config.sites).map(|_| [fresh(), fresh()]).collect();
+        let words = config.layout()?.pack_owned(words, &pairs, fresh).map_err(adapter)?;
+        Ok((words, Self { config, pairs, next: 0 }))
     }
 
     fn for_stage(&mut self, stage: Stage) -> StageHandle<'_> {
         StageHandle { owner: self, stage }
     }
 
+    /// Consume the whole owner and split into per-block single-use pair custody
+    /// for concurrent D55 forks. Only valid for internal-boundary configs (`!has_endpoint_stages`).
+    fn into_fork_blocks(mut self) -> Result<Vec<ForkBlockPairs>, &'static str> {
+        if self.config.has_endpoint_stages || self.next != 0 || self.pairs.len() != self.config.sites {
+            return Err("joint boundary: fork pair split requires a fresh internal-boundary config");
+        }
+        let mut out = Vec::with_capacity(self.config.blocks);
+        let mut used = 0usize;
+        for block in 0..self.config.blocks {
+            let in_pair = self.config.site_opt(Stage::Block(block), Lane::In).map(|site| {
+                used += 1;
+                std::mem::replace(&mut self.pairs[site.ordinal()], [Fp::ZERO; 2])
+            });
+            let out_pair = self.config.site_opt(Stage::Block(block), Lane::Out).map(|site| {
+                used += 1;
+                std::mem::replace(&mut self.pairs[site.ordinal()], [Fp::ZERO; 2])
+            });
+            out.push(ForkBlockPairs { config: self.config, block, in_pair, out_pair });
+        }
+        if used != self.config.sites {
+            return Err("joint boundary: fork pair split did not cover every site");
+        }
+        Ok(out)
+    }
+
     /// Must be consumed by the owner of the final J opening.
     fn finish(self) -> Result<(), &'static str> {
-        if self.next == SITES { Ok(()) } else { Err("joint boundary: unconsumed prover pairs") }
+        if self.next == self.config.sites { Ok(()) } else { Err("joint boundary: unconsumed prover pairs") }
     }
 }
 
 impl StageHandle<'_> {
     fn take(&mut self, lane: Lane) -> Result<Fp2, &'static str> {
-        let site = self.stage.site(lane)?;
+        let site = self.owner.config.site(self.stage, lane)?;
         if site.ordinal() != self.owner.next {
             return Err("joint boundary: repeated, skipped, or reordered prover pair");
         }
@@ -143,28 +280,146 @@ impl StageHandle<'_> {
     }
 }
 
+enum StageIoMode<'a, 'pairs> {
+    Sequential {
+        pairs: Option<StageHandle<'pairs>>,
+        claims: &'a mut ClaimCensus,
+    },
+    Fork {
+        pairs: Option<ForkBlockPairs>,
+        in_claim: Option<SiteClaim>,
+        out_claim: Option<SiteClaim>,
+    },
+}
+
 /// Only the caller's verifier-derived stage may supply this capability to a
 /// slot. Proof bytes never carry it, pick an ordinal or see the pair.
 pub(super) struct StageIo<'a, 'pairs> {
+    config: JointConfig,
     stage: Stage,
-    pairs: Option<StageHandle<'pairs>>,
-    claims: &'a mut ClaimCensus,
+    mode: StageIoMode<'a, 'pairs>,
+}
+
+/// Verifier-derived (or prover-derived) J site claims for one D55 fork block.
+#[derive(Clone)]
+pub(super) struct ForkJointClaims {
+    config: JointConfig,
+    block: usize,
+    in_claim: Option<SiteClaim>,
+    out_claim: Option<SiteClaim>,
+}
+
+impl ForkJointClaims {
+    /// Deterministic public representation of one lane's J site claim for the
+    /// D55 join transcript (`pb-join-in-claims` / `pb-join-out-claims`).
+    pub(super) fn join_zclaims(&self, lane: Lane) -> Vec<ZClaim> {
+        let claim = match lane {
+            Lane::In => self.in_claim.as_ref(),
+            Lane::Out => self.out_claim.as_ref(),
+        };
+        match claim {
+            Some(c) => vec![ZClaim {
+                parts: vec![
+                    c.data.clone(),
+                    ZPart { slice: Slice { offset: c.site.ordinal(), log_size: 0 }, coef: c.mask, point: Vec::new() },
+                ],
+                value: c.value,
+            }],
+            None => Vec::new(),
+        }
+    }
+
+    fn push_into(self, census: &mut ClaimCensus) -> Result<(), &'static str> {
+        let stage = Stage::Block(self.block);
+        let expect_in = self.config.site_opt(stage, Lane::In).is_some();
+        let expect_out = self.config.site_opt(stage, Lane::Out).is_some();
+        if self.in_claim.is_some() != expect_in || self.out_claim.is_some() != expect_out {
+            return Err("joint boundary: fork claims disagree with block site schedule");
+        }
+        if let Some(c) = self.in_claim {
+            census.push_site_claim(stage, Lane::In, c)?;
+        }
+        if let Some(c) = self.out_claim {
+            census.push_site_claim(stage, Lane::Out, c)?;
+        }
+        Ok(())
+    }
+
+    /// Test-only helper for Gate (3): move the recorded site claim's ordinal or data offset.
+    #[cfg(test)]
+    pub(super) fn tamper_move_site_offset(&mut self, lane: Lane, new_offset: usize) -> Result<(), &'static str> {
+        let slot = match lane {
+            Lane::In => self.in_claim.as_mut(),
+            Lane::Out => self.out_claim.as_mut(),
+        };
+        let c = slot.ok_or("joint boundary: no site claim on requested lane")?;
+        c.data.slice.offset = new_offset;
+        Ok(())
+    }
+
+    /// Test-only helper for Gate (3): move a site claim to a different site ordinal.
+    #[cfg(test)]
+    pub(super) fn tamper_swap_out_with_in(&mut self, other: &mut Self) -> Result<(), &'static str> {
+        let a = self.out_claim.as_mut().ok_or("missing out_claim")?;
+        let b = other.in_claim.as_mut().ok_or("missing in_claim")?;
+        std::mem::swap(&mut a.data, &mut b.data);
+        std::mem::swap(&mut a.mask, &mut b.mask);
+        std::mem::swap(&mut a.value, &mut b.value);
+        Ok(())
+    }
 }
 
 impl<'a, 'pairs> StageIo<'a, 'pairs> {
     fn prover(pairs: StageHandle<'pairs>, claims: &'a mut ClaimCensus) -> Self {
-        Self { stage: pairs.stage, pairs: Some(pairs), claims }
+        let config = pairs.owner.config;
+        let stage = pairs.stage;
+        Self { config, stage, mode: StageIoMode::Sequential { pairs: Some(pairs), claims } }
     }
 
     fn verifier(stage: Stage, claims: &'a mut ClaimCensus) -> Self {
-        Self { stage, pairs: None, claims }
+        let config = claims.config;
+        Self { config, stage, mode: StageIoMode::Sequential { pairs: None, claims } }
+    }
+
+    pub(super) fn fork_prover(config: JointConfig, block: usize, pairs: ForkBlockPairs) -> Result<Self, &'static str> {
+        if pairs.config != config || pairs.block != block {
+            return Err("joint boundary: fork pair custody belongs to another block");
+        }
+        Ok(Self {
+            config,
+            stage: Stage::Block(block),
+            mode: StageIoMode::Fork { pairs: Some(pairs), in_claim: None, out_claim: None },
+        })
+    }
+
+    pub(super) fn fork_verifier(config: JointConfig, block: usize) -> Self {
+        Self {
+            config,
+            stage: Stage::Block(block),
+            mode: StageIoMode::Fork { pairs: None, in_claim: None, out_claim: None },
+        }
     }
 
     pub(super) fn stage(&self) -> Stage { self.stage }
-    pub(super) fn is_prover(&self) -> bool { self.pairs.is_some() }
+    pub(super) fn width(&self) -> usize { self.config.width() }
+    pub(super) fn handles(&self, lane: Lane) -> bool { self.config.site_opt(self.stage, lane).is_some() }
+
+    pub(super) fn is_prover(&self) -> bool {
+        match &self.mode {
+            StageIoMode::Sequential { pairs, .. } => pairs.is_some(),
+            StageIoMode::Fork { pairs, .. } => pairs.is_some(),
+        }
+    }
 
     pub(super) fn take(&mut self, lane: Lane) -> Result<Fp2, String> {
-        Ok(self.pairs.as_mut().ok_or("joint boundary: verifier does not read masks")?.take(lane)?)
+        match &mut self.mode {
+            StageIoMode::Sequential { pairs, .. } => {
+                Ok(pairs.as_mut().ok_or("joint boundary: verifier does not read masks")?.take(lane)?)
+            }
+            StageIoMode::Fork { pairs, .. } => {
+                Ok(pairs.as_mut().ok_or("joint boundary: verifier does not read masks")?.take(lane)?)
+            }
+        }
     }
 
     pub(super) fn record(&mut self, lane: Lane, slices: &[(usize, Fp2)], log: usize,
@@ -172,7 +427,39 @@ impl<'a, 'pairs> StageIo<'a, 'pairs> {
         let &[(offset, coefficient)] = slices else { return Err("joint boundary: terminal must claim one data plane".into()); };
         let log_size = u32::try_from(log).map_err(|_| "joint boundary: terminal cube log")?;
         let data = ZPart { slice: Slice { offset, log_size }, coef: coefficient.mul(cd), point };
-        Ok(self.claims.push(self.stage, lane, data, cm, value)?)
+        match &mut self.mode {
+            StageIoMode::Sequential { claims, .. } => Ok(claims.push(self.stage, lane, data, cm, value)?),
+            StageIoMode::Fork { in_claim, out_claim, .. } => {
+                let sc = validate_site_claim(self.config, self.stage, lane, data, cm, value)?;
+                let slot = match lane {
+                    Lane::In => in_claim,
+                    Lane::Out => out_claim,
+                };
+                if slot.is_some() {
+                    return Err("joint boundary: duplicate fork site claim".into());
+                }
+                *slot = Some(sc);
+                Ok(())
+            }
+        }
+    }
+
+    pub(super) fn finish_fork(self) -> Result<ForkJointClaims, String> {
+        let Stage::Block(block) = self.stage else {
+            return Err("joint boundary: finish_fork called on non-block stage".into());
+        };
+        let StageIoMode::Fork { pairs, in_claim, out_claim } = self.mode else {
+            return Err("joint boundary: finish_fork called on sequential stage".into());
+        };
+        if let Some(p) = pairs {
+            p.finish()?;
+        }
+        let expect_in = self.config.site_opt(self.stage, Lane::In).is_some();
+        let expect_out = self.config.site_opt(self.stage, Lane::Out).is_some();
+        if in_claim.is_some() != expect_in || out_claim.is_some() != expect_out {
+            return Err("joint boundary: incomplete fork site claims".into());
+        }
+        Ok(ForkJointClaims { config: self.config, block, in_claim, out_claim })
     }
 }
 
@@ -181,6 +468,7 @@ pub(super) fn io_lane(cm: super::argument::Cm) -> Option<Lane> {
     match cm { Cm::In => Some(Lane::In), Cm::Out => Some(Lane::Out), _ => None }
 }
 
+#[derive(Clone)]
 struct SiteClaim {
     site: Site,
     data: ZPart,
@@ -188,16 +476,36 @@ struct SiteClaim {
     value: Fp2,
 }
 
+fn validate_site_claim(config: JointConfig, stage: Stage, lane: Lane, data: ZPart, mask: Fp2, value: Fp2) -> Result<SiteClaim, &'static str> {
+    let site = config.site(stage, lane)?;
+    let width = config.width();
+    let span = 1usize.checked_shl(data.slice.log_size).filter(|&n| n <= width)
+        .ok_or("joint boundary: wrong IO data span")?;
+    let column = data.slice.offset;
+    if !column.is_multiple_of(span) || column > width - span
+        || data.point.len() != data.slice.log_size as usize || !canonical(mask) || mask.is_zero()
+        || !canonical(data.coef) || !canonical(value) || !data.point.iter().copied().all(canonical) {
+        return Err("joint boundary: invalid or out-of-order verifier-derived site claim");
+    }
+    Ok(SiteClaim { site, data, mask, value })
+}
+
 /// This accumulator is independent of the prover handle. Only the stage
 /// verifier's own IO slot and terminal construction may insert into it.
 struct ClaimCensus {
-    records: [Option<SiteClaim>; SITES],
+    config: JointConfig,
+    records: Vec<Option<SiteClaim>>,
     next: usize,
 }
 
 impl ClaimCensus {
+    fn new_with(config: JointConfig) -> Self {
+        Self { config, records: vec![None; config.sites], next: 0 }
+    }
+
+    #[cfg(test)]
     fn new() -> Self {
-        Self { records: std::array::from_fn(|_| None), next: 0 }
+        Self::new_with(JointConfig::SHIELD_3B)
     }
 
     /// `data` is the original IO terminal's unswapped data part, before
@@ -205,16 +513,16 @@ impl ClaimCensus {
     /// not a new draw. A short IO cube must fit wholly and align within the
     /// owned plane. The point includes every fixed and variable coordinate.
     fn push(&mut self, stage: Stage, lane: Lane, data: ZPart, mask: Fp2, value: Fp2) -> Result<(), &'static str> {
-        let site = stage.site(lane)?;
-        let span = 1usize.checked_shl(data.slice.log_size).filter(|&n| n <= WIDTH)
-            .ok_or("joint boundary: wrong IO data span")?;
-        let column = data.slice.offset;
-        if site.ordinal() != self.next || !column.is_multiple_of(span) || column > WIDTH - span
-            || data.point.len() != data.slice.log_size as usize || !canonical(mask) || mask.is_zero()
-            || !canonical(data.coef) || !canonical(value) || !data.point.iter().copied().all(canonical) {
+        let sc = validate_site_claim(self.config, stage, lane, data, mask, value)?;
+        self.push_site_claim(stage, lane, sc)
+    }
+
+    fn push_site_claim(&mut self, stage: Stage, lane: Lane, sc: SiteClaim) -> Result<(), &'static str> {
+        let expected = self.config.site(stage, lane)?;
+        if sc.site != expected || sc.site.ordinal() != self.next {
             return Err("joint boundary: invalid or out-of-order verifier-derived site claim");
         }
-        self.records[self.next] = Some(SiteClaim { site, data, mask, value });
+        self.records[self.next] = Some(sc);
         self.next += 1;
         Ok(())
     }
@@ -222,11 +530,12 @@ impl ClaimCensus {
     /// The shared layout adapter adds only the assigned pair, using cm and
     /// u*cm in the declared extension basis. No raw secret pair enters here.
     fn into_wide(self) -> Result<Vec<(Claim, Fp2)>, String> {
-        if self.next != SITES { return Err("joint boundary: incomplete verifier claim census".into()); }
+        if self.next != self.config.sites { return Err("joint boundary: incomplete verifier claim census".into()); }
+        let width = self.config.width();
         let records = self.records.into_iter().collect::<Option<Vec<_>>>()
             .ok_or("joint boundary: missing verifier claim")?;
         let parts: Vec<_> = records.iter().map(|c| [LogicalPart {
-            offset: c.site.row() * WIDTH + c.data.slice.offset,
+            offset: c.site.row() * width + c.data.slice.offset,
             log: c.data.slice.log_size,
             coefficient: c.data.coef,
             point: Some(&c.data.point),
@@ -234,55 +543,121 @@ impl ClaimCensus {
         let sites: Vec<_> = records.iter().zip(&parts).map(|(c, p)| EvalSite {
             ordinal: c.site.ordinal(), parts: p, mask_coefficient: c.mask,
         }).collect();
-        let claims = layout()?.eval_claims(&sites).map_err(adapter)?;
+        let claims = self.config.layout()?.eval_claims(&sites).map_err(adapter)?;
         Ok(claims.into_iter().zip(records.into_iter().map(|c| c.value)).collect())
     }
 }
 
 pub(super) fn installed_tower() -> Result<JointTower, String> {
-    let [w2, w3, w4] = DESTINATIONS.map(|[width_log, code_log, pads, checks]| Code {
+    installed_tower_for(JointConfig::SHIELD_3B)
+}
+
+pub(super) fn installed_tower_for(config: JointConfig) -> Result<JointTower, String> {
+    let [w2, w3, w4] = config.destinations.map(|[width_log, code_log, pads, checks]| Code {
         width: 1 << width_log, code_log,
         policy: PadPolicy { words_per_row: pads as usize, sample_count: checks as usize },
     });
-    let tower = JointTower::new(layout()?, PadPolicy { words_per_row: SOURCE_PADS, sample_count: SOURCE_PADS },
-                                SOURCE_CODE_LOG, w2, w3, w4).map_err(adapter)?;
+    let tower = JointTower::new(config.layout()?, PadPolicy { words_per_row: config.source_pads, sample_count: config.source_pads },
+                                config.source_code_log, w2, w3, w4).map_err(adapter)?;
     let wire = tower.wire_shapes();
-    if wire.source.physical_lanes() != PHYSICAL_ROWS || wire.fold_rounds != [FOLD_ROUNDS, 6, 5] {
+    if wire.source.physical_lanes() != config.physical_rows || wire.fold_rounds != [config.fold_rounds, 6, 5] {
         return Err("joint boundary: installed fold shape mismatch".into());
     }
     Ok(tower)
 }
 
-/// The state that exists after sealing, before the first IN-C challenge.
+pub(super) fn tower_error_of(tower: &JointTower) -> Result<f64, String> {
+    let wire = tower.wire_shapes();
+    let shapes = [wire.source, wire.w2, wire.w3, wire.w4];
+    let [j, w2, w3] = wire.fold_rounds;
+    let rounds = [j, w2, w3, 1];
+    let weights = [2.0, 2.0, 2.0, 1.0];
+    let field = (P as f64).powi(2);
+    let mut error = 4096.0 / field;
+    for ((shape, rounds), weight) in shapes.into_iter().zip(rounds).zip(weights) {
+        let n = 1u64 << shape.depth();
+        let k = (shape.width() + shape.pads()) as u64;
+        let e = n.checked_sub(k).ok_or("joint boundary: padded dimension exceeds the domain")? / 2;
+        let miss = (1.0 - ((e + 1) as f64) / (n as f64)).powi(shape.checks() as i32);
+        error += weight * miss + (rounds as f64) * (n as f64) / field;
+    }
+    Ok(error)
+}
+
+pub(super) fn geometry_words_for(config: JointConfig) -> Result<String, String> {
+    let wire = installed_tower_for(config)?.wire_shapes();
+    let mut words = format!(
+        "joint-boundaries-{}-planes-{}-sites-one-root-before-forks-one-opening-at-tail",
+        config.planes, config.sites
+    );
+    for (name, shape) in [("J", wire.source), ("W2", wire.w2), ("W3", wire.w3), ("W4", wire.w4)] {
+        write!(
+            words,
+            "/{name}-widthlog{}-depth{}-pad{}-queries{}-rows{}-lanes{}",
+            shape.width().ilog2(),
+            shape.depth(),
+            shape.pads(),
+            shape.checks(),
+            shape.logical_rows(),
+            shape.physical_lanes()
+        )
+        .expect("write to string");
+    }
+    Ok(words)
+}
+
+fn finish_joint_proof(tower: JointTower, source: JointSource, sites: &[(Claim, Fp2)], tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
+    let mut coins = Coins::from_os().map_err(adapter)?;
+    let encoder = super::block_compact::joint_row_encoder()?;
+    tower.prove_attached_with_w2_encoder(source, sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
+}
+
+/// The state that exists after sealing, before the first IN-C or fork challenge.
 /// There is deliberately no way to create a stage capability from it.
 pub(super) struct UnboundProver {
+    config: JointConfig,
     tower: JointTower,
     source: JointSource,
     pairs: PairOwner,
 }
 
 impl UnboundProver {
-    /// Use the installed runtime's CPU/Metal policy for J's source rows.
-    /// The caller owns the frozen sealing-pass planes, in boundary order.
+    /// Use the installed runtime's CPU/Metal policy for J's source rows (3B classifier).
     pub(super) fn prepare_runtime(planes: &[&[i16]], ntt: &NttTables) -> Result<Self, String> {
+        Self::prepare_runtime_with(JointConfig::SHIELD_3B, planes, ntt)
+    }
+
+    pub(super) fn prepare_runtime_with(config: JointConfig, planes: &[&[i16]], ntt: &NttTables) -> Result<Self, String> {
         let encoder = super::block_compact::joint_row_encoder()?;
-        Self::prepare(planes, ntt, &encoder)
+        Self::prepare_with(config, planes, ntt, &encoder)
     }
 
     pub(super) fn prepare(planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
-        let tower = installed_tower()?;
-        let mut coins = Coins::from_os().map_err(adapter)?;
-        let (message, pairs) = PairOwner::prepare(planes, || coins.base())?;
-        let source = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
-        Ok(Self { tower, source, pairs })
+        Self::prepare_with(JointConfig::SHIELD_3B, planes, ntt, encoder)
     }
 
-    /// Invoke in segment 0 immediately after its header. The returned
-    /// digest is the same one that is absorbed and then written to wire.
+    pub(super) fn prepare_with(config: JointConfig, planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
+        let tower = installed_tower_for(config)?;
+        let mut coins = Coins::from_os().map_err(adapter)?;
+        let (message, pairs) = PairOwner::prepare(config, planes, || coins.base())?;
+        let source = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
+        Ok(Self { config, tower, source, pairs })
+    }
+
+    /// Invoke in segment 0 immediately after its header (3B sequential classifier).
     pub(super) fn begin(self, tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<([u8; 32], ProverRun), String> {
         let root = self.source.root();
-        bind_root(tr, context, scale, &root)?;
-        Ok((root, ProverRun { tower: self.tower, source: self.source, pairs: self.pairs, claims: ClaimCensus::new() }))
+        bind_root(self.config, tr, context, scale, &root)?;
+        Ok((root, ProverRun { tower: self.tower, source: self.source, pairs: self.pairs, claims: ClaimCensus::new_with(self.config) }))
+    }
+
+    /// Invoke in D55 Phase 1 before `pb-fork-s0`: binds `j_root` and splits
+    /// pair custody into one single-use `ForkBlockPairs` per block.
+    pub(super) fn begin_fork(self, tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<([u8; 32], ForkJointProver, Vec<ForkBlockPairs>), String> {
+        let root = self.source.root();
+        bind_root(self.config, tr, context, scale, &root)?;
+        let fork_pairs = self.pairs.into_fork_blocks()?;
+        Ok((root, ForkJointProver { config: self.config, tower: self.tower, source: self.source }, fork_pairs))
     }
 }
 
@@ -301,9 +676,30 @@ impl ProverRun {
     pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
         self.pairs.finish()?;
         let sites = self.claims.into_wide()?;
-        let mut coins = Coins::from_os().map_err(adapter)?;
-        let encoder = super::block_compact::joint_row_encoder()?;
-        self.tower.prove_attached_with_w2_encoder(self.source, &sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
+        finish_joint_proof(self.tower, self.source, &sites, tr, ntt)
+    }
+}
+
+pub(super) struct ForkJointProver {
+    config: JointConfig,
+    tower: JointTower,
+    source: JointSource,
+}
+
+impl ForkJointProver {
+    pub(super) fn finish(self, claims: Vec<ForkJointClaims>, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
+        if claims.len() != self.config.blocks {
+            return Err("joint boundary: fork claim count does not match block count".into());
+        }
+        let mut census = ClaimCensus::new_with(self.config);
+        for (k, fc) in claims.into_iter().enumerate() {
+            if fc.block != k || fc.config != self.config {
+                return Err("joint boundary: fork claims out of block order".into());
+            }
+            fc.push_into(&mut census)?;
+        }
+        let sites = census.into_wide()?;
+        finish_joint_proof(self.tower, self.source, &sites, tr, ntt)
     }
 }
 
@@ -315,9 +711,10 @@ pub(super) struct VerifierRun {
 
 impl VerifierRun {
     pub(super) fn begin(root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
-        let tower = installed_tower()?;
-        bind_root(tr, context, scale, &root)?;
-        Ok(Self { tower, root, claims: ClaimCensus::new() })
+        let config = JointConfig::SHIELD_3B;
+        let tower = installed_tower_for(config)?;
+        bind_root(config, tr, context, scale, &root)?;
+        Ok(Self { tower, root, claims: ClaimCensus::new_with(config) })
     }
 
     pub(super) fn stage(&mut self, stage: Stage) -> StageIo<'_, 'static> {
@@ -328,6 +725,40 @@ impl VerifierRun {
         let sites = self.claims.into_wide()?;
         self.tower.verify_attached(self.root, &sites, tr, proof, ntt).map_err(adapter)
     }
+}
+
+pub(super) struct ForkJointVerifier {
+    config: JointConfig,
+    tower: JointTower,
+    root: [u8; 32],
+}
+
+impl ForkJointVerifier {
+    pub(super) fn begin(config: JointConfig, root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
+        let tower = installed_tower_for(config)?;
+        bind_root(config, tr, context, scale, &root)?;
+        Ok(Self { config, tower, root })
+    }
+
+    pub(super) fn finish(self, claims: Vec<ForkJointClaims>, tr: &mut Transcript, ntt: &NttTables, proof: &JointProof) -> Result<(), String> {
+        if claims.len() != self.config.blocks {
+            return Err("joint boundary: fork claim count does not match block count".into());
+        }
+        let mut census = ClaimCensus::new_with(self.config);
+        for (k, fc) in claims.into_iter().enumerate() {
+            if fc.block != k || fc.config != self.config {
+                return Err("joint boundary: fork claims out of block order".into());
+            }
+            fc.push_into(&mut census)?;
+        }
+        let sites = census.into_wide()?;
+        self.tower.verify_attached(self.root, &sites, tr, proof, ntt).map_err(adapter)
+    }
+}
+
+/// Bind an existing J root into a rebuilt fork transcript without constructing a verifier.
+pub(super) fn bind_root_only(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
+    bind_root(config, tr, context, scale, root)
 }
 
 #[cfg(test)]
@@ -365,7 +796,7 @@ mod tests {
 
     #[test]
     fn pair_handles_do_not_reread_or_jump_the_schedule() {
-        let mut owner = PairOwner { pairs: [[Fp::ONE, Fp::new(2)]; SITES], next: 0 };
+        let mut owner = PairOwner { config: JointConfig::SHIELD_3B, pairs: vec![[Fp::ONE, Fp::new(2)]; SITES], next: 0 };
         assert!(owner.for_stage(Stage::Block(0)).take(Lane::In).is_err());
         let mut handle = owner.for_stage(Stage::InC);
         assert!(handle.take(Lane::In).is_err());
@@ -400,5 +831,64 @@ mod tests {
         assert_eq!(wide.len(), SITES);
         assert!(wide.iter().all(|c| c.0.terms() == 3));
         assert_eq!(wide[SITES - 1].1, Fp2::ONE);
+    }
+
+    #[test]
+    fn d90_j31_geometry_prices_all_34_lanes_and_matches_sol_657232_bytes() {
+        let cfg = JointConfig::LLAMA_8B_J31;
+        let tower = installed_tower_for(cfg).unwrap();
+        let wire = tower.wire_shapes();
+        assert_eq!(wire.source.logical_rows(), 32);
+        assert_eq!(wire.source.physical_lanes(), 34);
+        assert_eq!(wire.fold_rounds, [5, 6, 5]);
+        assert_eq!((wire.w2.logical_rows(), wire.w3.logical_rows(), wire.w4.logical_rows()), (33, 17, 1));
+        assert_eq!([wire.source.depth(), wire.w2.depth(), wire.w3.depth(), wire.w4.depth()], [20, 18, 14, 15]);
+        assert_eq!([wire.source.checks(), wire.w2.checks(), wire.w3.checks(), wire.w4.checks()], [275, 120, 120, 120]);
+        let codec = astra_column_multiproof::wide::JointWire::new(&tower).unwrap();
+        // Sol's D83_8B_D55_RECEIPT_COUNT.json: J31_root_plus_payload == 657,232 B
+        assert_eq!(codec.encoded_len() + 32, 657_232);
+        assert!((-tower_error_of(&tower).unwrap().log2() - 104.75215246052774).abs() < 1e-9);
+        // Mixed IO schedule: Block(0) handles Out only; Blocks 1..31 handle In+Out; Block(31) handles In only.
+        assert_eq!(cfg.site_opt(Stage::Block(0), Lane::In), None);
+        assert_eq!(cfg.site_opt(Stage::Block(0), Lane::Out), Some(Site(0)));
+        assert_eq!(cfg.site_opt(Stage::Block(31), Lane::In), Some(Site(61)));
+        assert_eq!(cfg.site_opt(Stage::Block(31), Lane::Out), None);
+        assert_eq!(cfg.site_opt(Stage::InC, Lane::Out), None);
+        assert_eq!(cfg.site_opt(Stage::OutC, Lane::In), None);
+        // Split PairOwner into 32 independent ForkBlockPairs and verify out-of-order execution assembles all 62 sites.
+        let owner = PairOwner { config: cfg, pairs: (0..cfg.sites).map(|i| [Fp::new((i + 1) as u64), Fp::new((i + 101) as u64)]).collect(), next: 0 };
+        let fork_pairs = owner.into_fork_blocks().unwrap();
+        assert_eq!(fork_pairs.len(), 32);
+        let mut collected: Vec<Option<ForkJointClaims>> = vec![None; 32];
+        // Process in reverse order to prove concurrent/out-of-order independence.
+        for (k, pairs) in fork_pairs.into_iter().enumerate().rev() {
+            let mut io = StageIo::fork_prover(cfg, k, pairs).unwrap();
+            assert_eq!(io.handles(Lane::In), k > 0);
+            assert_eq!(io.handles(Lane::Out), k + 1 < 32);
+            if k == 0 {
+                assert!(io.take(Lane::In).is_err());
+            } else {
+                let p = io.take(Lane::In).unwrap();
+                assert_eq!(p, Fp2::new(Fp::new((2 * k) as u64), Fp::new((2 * k + 100) as u64)));
+                assert!(io.take(Lane::In).is_err());
+                io.record(Lane::In, &[(0, Fp2::ONE)], 0, vec![], Fp2::ONE, Fp2::new(Fp::new(3), Fp::new(4)), Fp2::ZERO).unwrap();
+            }
+            if k + 1 == 32 {
+                assert!(io.take(Lane::Out).is_err());
+            } else {
+                let p = io.take(Lane::Out).unwrap();
+                assert_eq!(p, Fp2::new(Fp::new((2 * k + 1) as u64), Fp::new((2 * k + 101) as u64)));
+                assert!(io.take(Lane::Out).is_err());
+                io.record(Lane::Out, &[(0, Fp2::ONE)], 0, vec![], Fp2::ONE, Fp2::new(Fp::new(5), Fp::new(6)), Fp2::ONE).unwrap();
+            }
+            collected[k] = Some(io.finish_fork().unwrap());
+        }
+        let mut census = ClaimCensus::new_with(cfg);
+        for fc in collected.into_iter().map(Option::unwrap) {
+            fc.push_into(&mut census).unwrap();
+        }
+        let wide = census.into_wide().unwrap();
+        assert_eq!(wide.len(), 62);
+        assert!(wide.iter().all(|c| c.0.terms() == 3));
     }
 }
