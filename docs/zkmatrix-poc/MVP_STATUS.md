@@ -149,14 +149,15 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor, refreshed Dec 1, 09:14 UTC** (each with Claude's recommendation; the dated entries
+**Waiting for Victor, refreshed Dec 1, 09:14 UTC; item (3) updated 20:50 UTC** (each with Claude's recommendation; the dated entries
 below and the coordination file hold the evidence). (1) *Direction:* product next (app, pilots, J in
 the app) or more speed research. Recommended: product first with development pilots, while the
 cheap speed levers below run in parallel. (2) *Which profile pilots use, and their label before D63:*
 recommended J (31.3 MB receipts), labelled "development, public content only", once Astra has put J
-into the app. (3) *8B speed:* Antigravity is now measuring, in the benchmark-only 8B code, the two
-routes priced at about 36.6 proved positions a second (about 44×, from 52.7×); whether to build them
-for real waits for that result and for Sol's review. (4) *Small receipt, next step:* the GPU offload of
+into the app. (3) *8B speed:* measured in the benchmark-only 8B code: 35.7 proved positions a second
+(45.2×, from 52.7×), and 37.8 (42.6×) with three lanes; the scheduling levers left add at most a few
+percent. Whether to port these changes into a real 8B serving path waits for Victor and Sol's review.
+Recommended: hold unless an 8B product is wanted soon; larger gains need (5). (4) *Small receipt, next step:* the GPU offload of
 the drafted fourth speed batch first (it lifts J only to about 19 to 23 positions a second, because the
 GPU then limits), then a denser first fold or a narrower first stage (Victor's idea; a protocol change,
 so it belongs with (5)). (5) *The D80 protocol choice* (`ZK60_NEXT_PROTOCOL_CANDIDATES.md`). (6) *Privacy
