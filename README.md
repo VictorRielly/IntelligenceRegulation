@@ -45,8 +45,9 @@ entry there, where its limits are stated.
     the same machine. For regulating AI companies the target is 1× and 5× is a concern (D86).
     Measured 2026-11-30 for the 3B classifier on one M3 Ultra, steady state: about 71× (installed profile) and
     about 195× (small receipt, after three byte-neutral speed batches; 412× before the third). For a trained
-    Llama 3 8B with the installed-equivalent proof path: 52.7× (1,612 raw positions/s against 30.6 proved, every
-    receipt checked by a separate CPU verifier; a benchmark-only adapter), so the factor falls with model size.
+    Llama 3 8B with the installed-equivalent proof path: 46.1× (1,611 raw positions/s against 34.9 proved, every
+    receipt checked by a separate CPU verifier; benchmark-only 8B code, 52.7× before its token stages were moved
+    off the exclusive proving step), so the factor falls with model size, inside the pre-registered prediction.
     The absolute headline is
     ≥ 110 proved tokens/s for a private 8B model on one high-end GPU, amortized with every receipt verified
     (FlashProve's rate); ≥ 50 is the milestone on the way.

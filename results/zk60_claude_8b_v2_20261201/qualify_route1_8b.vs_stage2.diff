@@ -1,0 +1,476 @@
+--- results/zk60_agy_b6b_speed_20261129/d86_8b/qualify_stage2_8b.py
++++ results/zk60_claude_8b_v2_20261201/qualify_route1_8b.py
+@@ -1,6 +1,16 @@
+ #!/usr/bin/env python3
+-"""Stage 2 qualification for the unmerged W16R2 D55 8B token-I/O benchmark overlay.
++"""Route 1 (v2) gate for the unmerged W16R2 D55 8B token-I/O benchmark overlay.
+ 
++Copy-adapted from results/zk60_agy_b6b_speed_20261129/d86_8b/qualify_stage2_8b.py
++(the original is unchanged). Differences: output folder, file names and guard
++labels; the patch is v2 (Route 1 scheduling) against HEAD; the prover is the v2
++Metal build and the guest is the rebuilt v1 CPU guest; the profile/default audit
++runs as its own guarded worker; the reference next token is read from the Stage 3
++result; the Stage 1 comparison is dropped; every published record is scanned for
++local paths.
++
++Original description follows.
++
+ Verifies:
+   (C1) Patch portability (`git apply --check`), source-hash manifest, seeded-coin absence,
+        default-path preservation without `--token-protocol w16r2-d55-dev`, and
+@@ -30,8 +40,12 @@
+ import threading
+ import time
+ 
+-REPO = Path(__file__).resolve().parents[3]
++sys.dont_write_bytecode = True  # adaptation: leave other agents' __pycache__ untouched
++REPO = Path(__file__).resolve().parents[2]
+ OUT_DIR = Path(__file__).resolve().parent
++AGY_DIR = REPO / "results/zk60_agy_b6b_speed_20261129/d86_8b"
++PATCH_NAME = "d86_8b_w16r2_d55_serve_v2.patch"
++MANIFEST_NAME = "D86_8B_ROUTE1_MANIFEST.json"
+ ASTRA_DIR = REPO / "results/zk60_astra_20261026/app_small_receipt_20261129"
+ BATCH2_DIR = REPO / "results/zk60_coord_batch2_20261112"
+ sys.path.insert(0, str(ASTRA_DIR))
+@@ -199,11 +213,11 @@
+         chunks.append("".join(rewritten))
+ 
+     patch_bytes = "".join(chunks).encode("utf-8")
+-    patch_path = OUT_DIR / "d86_8b_w16r2_d55_serve.patch"
++    patch_path = OUT_DIR / PATCH_NAME
+     patch_path.write_bytes(patch_bytes)
+ 
+     # Verify `git apply --check` cleanly against a fresh archive of HEAD!
+-    with tempfile.TemporaryDirectory(prefix="agy-d86-patch-check-") as td:
++    with tempfile.TemporaryDirectory(prefix="claude-8bv2-patch-check-") as td:
+         td_path = Path(td)
+         subprocess.run(["git", "init", "-q"], cwd=td_path, check=True)
+         ar = subprocess.Popen(
+@@ -244,8 +258,10 @@
+     mg = json.loads(build_metal_guard.read_bytes())
+     cg = json.loads(build_cpu_guard.read_bytes())
+     manifest = {
+-        "schema": "zk60-d86-8b-stage2-manifest/1",
+-        "scope": "benchmark-only, verifier not reviewed; unmerged W16R2 D55 token-I/O overlay",
++        "schema": "zk60-d86-8b-route1-manifest/1",
++        "scope": "benchmark-only, verifier not reviewed; unmerged W16R2 D55 token-I/O overlay, v2 = v1 + Route 1 scheduling in d55_serve.rs",
++        "v1_patch_file": "results/zk60_agy_b6b_speed_20261129/d86_8b/d86_8b_w16r2_d55_serve.patch",
++        "v1_patch_sha256": sha256_file(AGY_DIR / "d86_8b_w16r2_d55_serve.patch"),
+         "base_git_head": head_sha,
+         "patch_file": patch_path.name,
+         "patch_sha256": sha256_bytes(patch_bytes),
+@@ -255,7 +271,8 @@
+         "touched_files": files_manifest,
+         "binaries": {
+             "prover_metal": {
+-                "features": "--release --features gpu-metal --locked",
++                "tree": "v2 (HEAD + v2 patch)",
++                "features": "--release --features gpu-metal --locked --offline",
+                 "sha256": sha256_file(prover_bin),
+                 "bytes": prover_bin.stat().st_size,
+                 "links_metal_framework": "Metal.framework"
+@@ -268,7 +285,9 @@
+                 },
+             },
+             "guest_cpu": {
+-                "features": "--release --no-default-features --locked",
++                "tree": "v1 (HEAD + v1 patch), rebuilt",
++                "features": "--release --no-default-features --locked --offline",
++                "v1_manifest_guest_sha256": json.loads((AGY_DIR / "D86_8B_STAGE2_MANIFEST.json").read_bytes())["binaries"]["guest_cpu"]["sha256"],
+                 "sha256": sha256_file(guest_bin),
+                 "bytes": guest_bin.stat().st_size,
+                 "links_metal_framework": "Metal.framework"
+@@ -282,7 +301,10 @@
+             },
+         },
+     }
+-    manifest_path = OUT_DIR / "D86_8B_STAGE2_MANIFEST.json"
++    manifest["binaries"]["guest_cpu"]["matches_v1_manifest"] = (
++        manifest["binaries"]["guest_cpu"]["sha256"] == manifest["binaries"]["guest_cpu"]["v1_manifest_guest_sha256"]
++    )
++    manifest_path = OUT_DIR / MANIFEST_NAME
+     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+     return patch_path, manifest_path, native_source_sha256
+ 
+@@ -756,6 +778,32 @@
+     return g
+ 
+ 
++def audit_worker(args):
++    """Guarded: the seeded-coin, default-path and profile audit (the original ran it unguarded)."""
++    audit = audit_seeded_coins_and_defaults(
++        args.patched_dir.resolve(),
++        args.prover_bin.resolve(),
++        args.guest_bin.resolve(),
++        args.prover_export.resolve(),
++        args.guest_export.resolve(),
++    )
++    (args.work_dir.resolve() / "audit-summary.json").write_text(json.dumps(audit, indent=2) + "\n")
++
++
++LOCAL_PATH_MARKERS = tuple("/" + m for m in ("Users/", "private/" + "tmp", "private/" + "var", "var/folders", "home/", "tmp/"))
++
++
++def scan_for_local_paths() -> list:
++    hits = []
++    for f in sorted(OUT_DIR.iterdir()):
++        if f.is_file() and f.suffix in (".json", ".md", ".patch", ".txt"):
++            txt = f.read_text(errors="replace")
++            for mk in LOCAL_PATH_MARKERS:
++                if mk in txt:
++                    hits.append(f"{f.name}: {mk}")
++    return hits
++
++
+ def orchestrate(args):
+     work = args.work_dir.resolve()
+     if not args.reuse_existing_work:
+@@ -772,13 +820,26 @@
+         args.build_metal_guard.resolve(),
+         args.build_cpu_guard.resolve(),
+     )
+-    audit = audit_seeded_coins_and_defaults(
+-        args.patched_dir.resolve(),
+-        args.prover_bin.resolve(),
+-        args.guest_bin.resolve(),
+-        args.prover_export.resolve(),
+-        args.guest_export.resolve(),
+-    )
++    if not args.reuse_existing_work:
++        g_audit = run_guarded(
++            "claude-8bv2-qual-audit",
++            "cpu",
++            24,
++            64,
++            work / "qual-audit.guard.json",
++            [
++                sys.executable, "-B", __file__, "audit-worker",
++                "--work-dir", str(work),
++                "--patched-dir", str(args.patched_dir.resolve()),
++                "--prover-bin", str(args.prover_bin.resolve()),
++                "--guest-bin", str(args.guest_bin.resolve()),
++                "--prover-export", str(args.prover_export.resolve()),
++                "--guest-export", str(args.guest_export.resolve()),
++            ],
++        )
++    else:
++        g_audit = json.loads((work / "qual-audit.guard.json").read_bytes())
++    audit = json.loads((work / "audit-summary.json").read_bytes())
+     prof = audit["profile_output"]
+     adm = w.admission(full=False)
+ 
+@@ -813,43 +874,43 @@
+         adapter_sha = sha256_file(adapter_path)
+         matched.pins_for(work, adapter_sha)
+ 
+-        # 1. Guarded 1-request Metal prover qualification
++        # (a) Guarded 1-request Metal v2 prover run (prompt 0)
+         g_prover = run_guarded(
+-            "agy-d86-8b-stage2-qual-prover",
++            "claude-8bv2-qual-prover",
+             "gpu",
+             100,
+             160,
+             work / "qual-prover.guard.json",
+-            [sys.executable, __file__, "prover-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
++            [sys.executable, "-B", __file__, "prover-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
+         )
+         if g_prover["peak_rss_gib"] >= 200.0:
+             raise RuntimeError(f"STOP LINE EXCEEDED: peak RSS {g_prover['peak_rss_gib']} GiB >= 200 GiB")
+ 
+         prover_sum = json.loads((work / "prover-qual-summary.json").read_bytes())
+-        # Pin exact `max_receipt_bytes` measured from the 36 canonical segments and re-verify `pins_for`!
+         adapter["max_receipt_bytes"] = prover_sum["segment_bytes_total"]
+         adapter_path.write_text(json.dumps(adapter, indent=2) + "\n")
+         adapter_sha = sha256_file(adapter_path)
+         matched.pins_for(work, adapter_sha)
+ 
+-        # 2. Guarded 6-case tamper refusal controls on CPU guest
++        # (c) Guarded six 1-byte tamper controls on the v1 CPU guest (run before the
++        # honest check, as in the original, so the honest receipt is still unpublished)
+         g_tamper = run_guarded(
+-            "agy-d86-8b-stage2-qual-tamper",
++            "claude-8bv2-qual-tamper",
+             "cpu",
+             24,
+             64,
+             work / "qual-tamper.guard.json",
+-            [sys.executable, __file__, "guest-tamper-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
++            [sys.executable, "-B", __file__, "guest-tamper-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
+         )
+ 
+-        # 3. Guarded honest 1-request CPU guest verification + owner checks
++        # (a, b) Guarded honest CPU guest acceptance + owner checks
+         g_guest = run_guarded(
+-            "agy-d86-8b-stage2-qual-guest",
++            "claude-8bv2-qual-guest",
+             "cpu",
+             24,
+             64,
+             work / "qual-guest.guard.json",
+-            [sys.executable, __file__, "guest-honest-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
++            [sys.executable, "-B", __file__, "guest-honest-worker", "--work-dir", str(work), "--adapter-sha256", adapter_sha],
+         )
+     else:
+         prover_sum = json.loads((work / "prover-qual-summary.json").read_bytes())
+@@ -865,156 +926,117 @@
+     tamper_sum = json.loads((work / "guest-tamper-summary.json").read_bytes())
+     guest_sum = json.loads((work / "guest-honest-summary.json").read_bytes())
+ 
+-    # Compare Stage 2 trained block forks vs Stage 1 shape stream (`D86_8B_STAGE1_INTERIM.json`)
+-    stage1 = json.loads((OUT_DIR / "D86_8B_STAGE1_INTERIM.json").read_bytes())
+-    s1_on = stage1["stage1b_synthetic_8b_shape_stream"]["arms"]["serve8+lanes2+frs1+sf1"]
+-    s1_steady_gap_s = s1_on["median_gap_seconds"]
+-    s1_steady_gpu_busy = s1_on["steady_window_gpu_busy_fraction"]
+-    s1_latency_mean_s = s1_on["test_summary"]["mean_latency_s"]
+-    s1_first_req_mean_s = s1_on["test_summary"]["first_request_mean_latency_s"]
+-    bf16_prompt0_tok = stage1["stage1a_raw_bf16"]["unique_prompt_next_tokens_row127"][0]
+-
++    stage3 = json.loads((AGY_DIR / "D86_8B_STAGE3_MATCHED_RESULT.json").read_bytes())
++    bf16_prompt0_tok = stage3["decisions_and_receipts"]["unique_8_raw_bf16_next_tokens"][0]
+     tm = prover_sum["served_event"]["timing"]
+     sw = prover_sum["sampled_windows"]
+     trained_tok = guest_sum["served_event"]["next_token"]
+ 
++    def guard_row(g):
++        return {
++            "run_id": g["run_id"],
++            "exit": g["exit"],
++            "wall_s": g["child_wall_seconds"],
++            "peak_rss_gib": g["peak_rss_gib"],
++            "peak_vram_mib": g.get("peak_vram_mib"),
++        }
++
++    gate_a = (
++        guest_sum["served_event"]["status"] == "checked"
++        and guest_sum["served_event"]["whole_run_floor_bits"] >= 95
++        and guest_sum["served_event"]["frames_verified"] == 36
++        and guest_sum["served_event"]["input_owner_checked"]
++        and guest_sum["served_event"]["output_owner_checked"]
++    )
++    gate_b = trained_tok == bf16_prompt0_tok
++    gate_c = len(tamper_sum) == 6 and all(c["status"] == "refused" and not c["statement_published"] for c in tamper_sum)
++
+     qual = {
+-        "schema": "zk60-d86-8b-stage2-qualification/1",
++        "schema": "zk60-d86-8b-route1-gate/1",
+         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+-        "scope": "benchmark-only, verifier not reviewed; 1-request trained 8B W16R2 D55 qualification + 6 tamper controls",
++        "scope": "benchmark-only, verifier not reviewed; Route 1 (v2) prover, v1 CPU guest; 1 trained request (prompt 0) + 6 tamper controls",
++        "gate_passed": bool(gate_a and gate_b and gate_c),
++        "gate": {
++            "a_v1_guest_accepts_v2_receipt_at_95_bits_or_more": bool(gate_a),
++            "b_next_token_equals_stage3_bf16_argmax_prompt0": bool(gate_b),
++            "c_six_tamper_controls_refused_by_v1_guest": bool(gate_c),
++        },
+         "patch": {
+             "file": patch_path.name,
+             "sha256": sha256_file(patch_path),
+             "manifest_file": manifest_path.name,
+             "manifest_sha256": sha256_file(manifest_path),
+         },
+-        "condition_c1_isolation_and_defaults": {
+-            "overlay_merged": False,
+-            "receipt_label": prover_sum["served_event"]["receipt_label"],
+-            "published_statement_scope": guest_sum["published_statement"]["scope"],
+-            "seeded_coin_audit": {
+-                "overlay_files_checked": audit["overlay_files_checked"],
+-                "d55_serve_seeded_tokens": audit["d55_serve_seeded_tokens"],
+-                "prover_seeded_symbols": audit["prover_seeded_symbols"],
+-                "guest_seeded_symbols": audit["guest_seeded_symbols"],
+-            },
+-            "default_paths_without_switch": {
+-                "profile_without_switch_refused": audit["default_profile_without_switch_refused"],
+-                "check_serve_without_switch_refused": audit["check_serve_without_switch_refused"],
+-            },
++        "audit": {
++            "guard": guard_row(g_audit),
++            "d55_serve_seeded_tokens": audit["d55_serve_seeded_tokens"],
++            "prover_seeded_symbols": audit["prover_seeded_symbols"],
++            "guest_seeded_symbols": audit["guest_seeded_symbols"],
++            "profile_without_switch_refused": audit["default_profile_without_switch_refused"],
++            "check_serve_without_switch_refused": audit["check_serve_without_switch_refused"],
++            "prover_and_guest_profile_outputs_equal": True,
+         },
+-        "condition_c2_fidelity_and_stage_split": {
+-            "prover_schedule": prover_sum["serve_start"]["schedule"],
++        "prover_single_request": {
++            "guard": {**guard_row(g_prover), "rss_under_200gib_stop_line": g_prover["peak_rss_gib"] < 200.0},
++            "schedule": prover_sum["serve_start"]["schedule"],
++            "lane": prover_sum["served_event"]["lane"],
+             "stage_wall_seconds": {
+-                "seal_32_blocks_s": tm["seal_s"],
+-                "bounds_commit_32_s": tm["bounds_commit_s"],
+-                "stage_in_s": tm["stage_in_s"],
+-                "d55_head_s": tm["head_s"],
+-                "block_forks_32_wall_s": tm["forks_wall_s"],
+-                "block_fork_core_mean_s": tm["fork_core_mean_s"],
+-                "block_fork_core_median_s": tm["fork_core_median_s"],
+-                "block_fork_core_sum_s": tm["fork_core_sum_s"],
+-                "d55_join_32_boundaries_s": tm["join_s"],
+-                "stage_out_s": tm["stage_out_s"],
+-                "disk_write_36_segments_s": tm["write_s"],
+-                "total_request_wall_s": sw["total_request"]["seconds"],
++                k: tm[k]
++                for k in (
++                    "seal_s", "bounds_commit_s", "stage_in_s", "head_s", "forks_wall_s", "fork_core_mean_s",
++                    "join_s", "stage_out_s", "write_s", "prove_turn_s", "prove_wait_s",
++                )
+             },
+-            "metal_hardware_counters": tm["metal"],
+-            "sampled_device_gpu_busy": {
+-                "stage_in": sw["stage_in"],
+-                "bounds_commit": sw["bounds_commit"],
+-                "block_forks_32": sw["forks"],
+-                "d55_join": sw["join"],
+-                "stage_out": sw["stage_out"],
+-                "total_request": sw["total_request"],
+-            },
+-            "per_block_comparison_vs_stage1_shape_stream": {
+-                "stage2_trained_single_request_forks_wall_per_block_s": round(tm["forks_wall_s"] / 32.0, 6),
+-                "stage2_trained_single_request_sampled_gpu_busy_per_block_s": round(
+-                    sw["forks"]["sampled_gpu_busy_s"] / 32.0, 6
+-                ),
+-                "stage2_trained_single_request_metal_dispatch_per_block_s": round(
+-                    tm["metal"]["forks"]["gpu_dispatch_s"] / 32.0, 6
+-                ),
+-                "stage2_trained_fork_workers_core_mean_s": round(tm["fork_core_mean_s"], 6),
+-                "stage2_trained_fused_rs_calls_in_forks": tm["metal"]["forks"]["fused_rs_calls"],
+-                "stage2_trained_sparse_fold_calls_in_forks": tm["metal"]["forks"]["sparse_fold_calls"],
+-                "stage1_shape_2lane_steady_gap_per_block_s": round(s1_steady_gap_s / 32.0, 6),
+-                "stage1_shape_2lane_steady_gpu_busy_per_block_s": round(
+-                    (s1_steady_gap_s * s1_steady_gpu_busy) / 32.0, 6
+-                ),
+-                "stage1_shape_2lane_mean_request_latency_s": s1_latency_mean_s,
+-                "stage1_shape_first_request_mean_latency_s": s1_first_req_mean_s,
+-                "trained_extra_app_stages_wall_s": round(tm["stage_in_s"] + tm["stage_out_s"], 6),
+-                "trained_extra_app_stages_sampled_gpu_busy_s": round(
+-                    sw["stage_in"]["sampled_gpu_busy_s"] + sw["stage_out"]["sampled_gpu_busy_s"], 6
+-                ),
+-            },
+-        },
+-        "condition_c3_verifier_audit_and_tamper_controls": {
+-            "primitive_checks_called_by_verify_token_run_d55": [
+-                "variant_is_built(&st.tp) & st.tp.tier.check() & D27 whole_run.floor_bits >= min_whole_run_bits",
+-                "protocol::fits_the_ntt_tables(sh) & TokenTables::{emb_digest, head_digest} == st.tp.{emb_digest, head_digest}",
+-                "stage_block_is_the_statements(st, k, blk, true) -> BlockPublic::check_for_shape(&st.stage_shape(k)) + blk.digest() == st.block_digests[k] (CS-1/CS-4/CS-6 on all 32 blocks)",
+-                "StageSegGeom::decode (segment-000, HLPTKIN1) + stage_in::verify (unchanged: T-4 Merkle path depths, indexed compressed-row embedding LogUp, BOS at pos 0, M/A/H + input token endpoint PCS openings) + position_tag == end_in",
+-                "decode_token_head (segment-001, HLPTKHD1: exact length, magic, binding, L, post-IN start_tag) + absorb_token_commit(B_1..B_32) + position_tag == s0_tag",
+-                "wire::fork::decode_fork (segments 002..033, HLPFORK1: exact length, magic, binding, L, k, fork start_tag, slot/opening shapes) + hash_domain::paths_are_the_tree_depth(A, H) + hash_domain::mask_paths_are_the_tree_depth(M) + protocol::verify_core (unchanged 23-slot W16R2 LowH24 block verifier at st.stage_shape(k)) + position_tag == fork_end_tag",
+-                "run_fork::absorb_join(0..31) + run_fork::close_join + decode_token_tail (segment-034, HLPTKTL1: exact length, magic, binding, L, S1 tag, 32 boundary OpeningZk shapes)",
+-                "For each boundary j in 0..32 (B_in, B_1..B_31): hash_domain::paths_are_the_tree_depth + boundary::check_opening(&spec_j, &[outgoing_claims, incoming_claims], &tr) + pcs::verify_zk_tagged + position_tag == tail_end",
+-                "StageSegGeom::decode (segment-035, HLPTKOT1) + stage_out::verify (unchanged: T-4 Merkle path depths, final RMSNorm, int8 head + m_j multipliers, keyed greedy argmax, M/A/H + B_out + output token endpoint PCS openings) + position_tag == end_out",
+-                "check-serve door & owners: found_statement + check_prover_reported + statement_of + token_profile_is_pinned + canonical byte-for-byte render check + publish_statement_dir + Decommitment::from_bytes + owner_check_input + owner_check_output",
+-            ],
+-            "tamper_guard": {
+-                "run_id": g_tamper["run_id"],
+-                "exit": g_tamper["exit"],
+-                "wall_s": g_tamper["child_wall_seconds"],
+-                "peak_rss_gib": g_tamper["peak_rss_gib"],
+-            },
+-            "tamper_controls_count": len(tamper_sum),
+-            "all_tamper_controls_refused": all(
+-                c["status"] == "refused" and not c["statement_published"] for c in tamper_sum
+-            ),
+-            "tamper_controls": tamper_sum,
+-        },
+-        "condition_c4_trained_1req_qualification": {
+-            "pins_for_verified": True,
+-            "trained_statement_identity": adapter["trained_statement_identity"],
+-            "token_profile_digest": adapter["token_profile_digest"],
+-            "block_profile": adapter["block_profile"],
+-            "run_profile": adapter["run_profile"],
++            "total_request_wall_s": sw["total_request"]["seconds"],
++            "sampled_total_request": sw["total_request"],
++            "metal": tm["metal"],
+             "receipt_bytes": prover_sum["segment_bytes_total"],
+             "segment_bytes": prover_sum["segment_bytes"],
+             "frame_set_sha256": prover_sum["frame_set_sha256"],
+-            "published_statement_sha256": guest_sum["published_statement_sha256"],
+-            "published_segments_sha256": guest_sum["published_segments_sha256"],
++        },
++        "tamper_controls": {
++            "guard": guard_row(g_tamper),
++            "count": len(tamper_sum),
++            "all_refused_none_published": bool(gate_c),
++            "controls": tamper_sum,
++        },
++        "honest_guest": {
++            "guard": guard_row(g_guest),
++            "status": guest_sum["served_event"]["status"],
++            "frames_verified": guest_sum["served_event"]["frames_verified"],
+             "whole_run_floor_bits": guest_sum["served_event"]["whole_run_floor_bits"],
+             "input_owner_checked": guest_sum["served_event"]["input_owner_checked"],
+             "output_owner_checked": guest_sum["served_event"]["output_owner_checked"],
+-            "guest_verify_seconds": guest_sum["served_event"]["verify_seconds"],
++            "verify_seconds": guest_sum["served_event"]["verify_seconds"],
++            "published_statement_sha256": guest_sum["published_statement_sha256"],
++            "published_segments_sha256": guest_sum["published_segments_sha256"],
++            "published_statement_scope": guest_sum["published_statement"]["scope"],
++            "frame_set_unchanged": guest_sum["frame_set_unchanged"],
+             "prompt_0_sha256": prover_sum["served_event"]["prompt_sha256"],
+             "trained_next_token": trained_tok,
+-            "raw_bf16_row127_argmax_next_token": bf16_prompt0_tok,
+-            "next_token_matches_bf16": trained_tok == bf16_prompt0_tok,
+-            "prover_guard": {
+-                "run_id": g_prover["run_id"],
+-                "exit": g_prover["exit"],
+-                "wall_s": g_prover["child_wall_seconds"],
+-                "peak_rss_gib": g_prover["peak_rss_gib"],
+-                "peak_vram_mib": g_prover["peak_vram_mib"],
+-                "rss_under_200gib_stop_line": g_prover["peak_rss_gib"] < 200.0,
+-            },
+-            "guest_guard": {
+-                "run_id": g_guest["run_id"],
+-                "exit": g_guest["exit"],
+-                "wall_s": g_guest["child_wall_seconds"],
+-                "peak_rss_gib": g_guest["peak_rss_gib"],
+-            },
++            "stage3_raw_bf16_next_token_prompt0": bf16_prompt0_tok,
++            "next_token_matches_bf16": bool(gate_b),
+         },
++        "pins": {
++            "trained_statement_identity": adapter["trained_statement_identity"],
++            "token_profile_digest": adapter["token_profile_digest"],
++            "block_profile": adapter["block_profile"],
++            "run_profile": adapter["run_profile"],
++            "native_source_sha256": native_src_sha,
++            "prover_sha256": adapter["prover"]["sha256"],
++            "guest_sha256": adapter["guest"]["sha256"],
++            "adapter_sha256_with_receipt_bytes": adapter_sha,
++        },
+     }
+ 
+-    qual_json = OUT_DIR / "D86_8B_STAGE2_QUALIFICATION.json"
++    qual_json = OUT_DIR / "D86_8B_ROUTE1_GATE.json"
+     qual_json.write_text(json.dumps(qual, indent=2) + "\n")
+-    print(f"Wrote {qual_json.name} successfully.")
++    hits = scan_for_local_paths()
++    if hits:
++        raise RuntimeError(f"local paths in published records: {hits}")
++    print(f"Wrote {qual_json.name}; gate_passed={qual['gate_passed']}")
++    if not qual["gate_passed"]:
++        raise SystemExit(3)
+ 
+ 
+ def main():
+@@ -1033,6 +1055,10 @@
+     p_run.add_argument("--build-cpu-guard", type=Path, required=True)
+     p_run.add_argument("--reuse-existing-work", action="store_true")
+ 
++    p_aud = sub.add_parser("audit-worker")
++    for a in ("--work-dir", "--patched-dir", "--prover-bin", "--guest-bin", "--prover-export", "--guest-export"):
++        p_aud.add_argument(a, type=Path, required=True)
++
+     for wname in ("prover-worker", "guest-tamper-worker", "guest-honest-worker"):
+         pw = sub.add_parser(wname)
+         pw.add_argument("--work-dir", type=Path, required=True)
+@@ -1041,6 +1067,8 @@
+     args = ap.parse_args()
+     if args.cmd == "run":
+         orchestrate(args)
++    elif args.cmd == "audit-worker":
++        audit_worker(args)
+     elif args.cmd == "prover-worker":
+         prover_worker(args.work_dir.resolve(), args.adapter_sha256)
+     elif args.cmd == "guest-tamper-worker":
