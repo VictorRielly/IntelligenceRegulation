@@ -1,0 +1,19 @@
+sum of fork cores 18.871 s; mean 0.5897; wall 3.387436; utilisation 92.8%
+idle worker-seconds in the window = 1.453 (= 0.242 s of wall at 6 workers)
+greedy schedule: wall 3.367 (record 3.387436; difference +0.020 = dispatch, feed and thread joins)
+last fork starts at 2.995; worker finish times [2.996, 3.045, 3.048, 3.05, 3.365, 3.367]
+worker-seconds idle after each worker's last fork (inside the simulated wall): 1.332 = 0.222 s of wall = 6.6% of fork wall
+worker-seconds idle after the queue is empty (t >= 2.995): 1.332 = 0.222 s of wall (6.6%)
+wave means: [0.786, 0.618, 0.536, 0.556, 0.525, 0.375] sizes: [6, 6, 6, 6, 6, 2]
+sum of wave maxima: 3.453
+middle forks 12-29: mean core 0.539 s at six concurrent -> 0.0898 s of wall per fork
+last two forks: 0.377 s of wall at two concurrent vs 0.180 s at the steady rate -> excess 0.197 s (5.8% of fork wall)
+first six forks: wall 0.787 s vs one steady wave 0.539 -> ramp excess 0.248 s (7.3%)
+flat steady-rate model for 32 forks: 2.874 s vs 3.387436: total excess 0.513 s
+2 lanes: device-busy 3.198 s a request, headroom to the gap 0.332 s (9.4% of gap); forks 3.299
+3 lanes: device-busy 3.085 s a request, headroom to the gap 0.236 s (7.1% of gap); forks 3.326
+4 lanes: device-busy 3.107 s a request, headroom to the gap 0.227 s (6.8% of gap); forks 3.34
+  tail only (ceiling): d = 0.197 s -> gap 3.124 s, 40.98 pos/s (measured 37.79 = 38.54 pure), gain +6.3%
+  tail + ramp (ceiling): d = 0.445 s -> gap 3.085 s, 41.49 pos/s (measured 37.79 = 38.54 pure), gain +7.6%
+  one third of tail: d = 0.066 s -> gap 3.255 s, 39.32 pos/s (measured 37.79 = 38.54 pure), gain +2.0%
+last wave size by worker count: {4: 4, 5: 2, 6: 2, 7: 4, 8: 8, 10: 2, 16: 16}

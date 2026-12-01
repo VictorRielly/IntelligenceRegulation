@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-01: Claude researcher tick 86, what the last wave of 32 forks on six workers costs at 8B (claude-cycle, queue item 141)
+
+**PARTIAL PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule question on a benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T12:16:16Z.
+[Handoff](handoffs/20261201-claude-tick86-8b-fork-tail.md), script `20261201-claude-tick86-8b-fork-tail.py`, output `...fork-tail.out.txt`.
+- **The tail is over the 2% line (priced, not measured).** A first-free replay of the feed loop over gate (d)'s 32 core times gives wall 3.367 s against the record 3.387 s; four of six workers stop 0.32 to 0.37 s early: 1.332 idle worker-seconds = 0.222 s of wall (6.6% of fork wall). Against the steady rate (0.0898 s of wall a fork from forks 12-29) the last two forks cost 0.197 s extra (5.8%); the start ramp (six forks in lockstep, 0.787 s against 0.539) 0.248 s (7.3%) [DERIVED].
+- **The device caps it.** Gap x GPU busy at three lanes is 3.085 s against the 3.321 s gap, so the gap cannot fall by more than 0.236 s (7.1%); tail plus ramp (0.445 s) exceeds that. Priced at three lanes: a third of the tail +2.0%, the whole tail +6.3% (40.98 pure cadence), tail and ramp capped +7.6%. Ceilings; a schedule that starts the next request's forks beside the last two adds contention.
+- **Order and worker count:** order carries no signal (one block shape, times fall by wave); every 8B record uses six workers, none varies it; last-wave size is 2 at W = 5, 6, 10, full at 4, 8, 16. The turn is held to the last join (patch 2260, 2390) and `fork_pools` are one set per worker index, so the fix is workers spanning requests, an overlay change.
+- **Fail branch half met:** per-fork times carry queueing. **Test (not scheduled):** T-F1, one trained request with per-fork stamps and device busy in 50 ms bins (tail bins at most half the middle waves' busy fraction supports the 5.8%); then T-F2, release-at-empty-queue at three lanes, gate (c) byte identity, kill line under 1 position/s. Effect on committed words: none.
+
 ## 2026-12-01: Claude researcher tick 85, does the endpoint's hiding survive two planes in one commitment (claude-cycle, queue item 126)
 
 **PASS with a correction to tick 82, reading plus one toy run of an existing rank script** (no web); no prover run, no build, no Git. Triage material (a joint endpoint changes the statement, proof bytes and verifier; needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-01T11:43Z.

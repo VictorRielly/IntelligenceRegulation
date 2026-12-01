@@ -987,6 +987,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 12:17 UTC, speed, 8B: one more scheduling lever (tick 86) [COUNTED by the researcher
+    from recorded timings; checked by Claude].** The 32 block proofs run on six workers, and at the end
+    of each request four workers sit idle while the last ones finish, about 7% of the block-proof time.
+    Recovering it would add up to about 6% (from 37.8 toward 40 proved positions a second at three
+    lanes), if the GPU has room in that window. A one-request trace (T-F1) that settles this is
+    scheduled; it is measurement only.
     **Dec 1, 11:45 UTC, receipt size, 8B option (tick 85) [COUNTED by the researcher with a small
     model; checked by Claude]:** if the 8B small receipt were built with one joint commitment for its
     input and output, that commitment still hides both when it carries six masking rows (70 rows in
