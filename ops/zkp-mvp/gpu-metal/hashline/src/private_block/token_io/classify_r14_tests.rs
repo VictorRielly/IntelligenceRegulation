@@ -434,22 +434,34 @@ fn a26_kept_records_prove_verifiable_receipts_and_a_wrong_kept_digest_is_refused
     let (st, segs) = prove(&wrong, false).unwrap_or_else(|e| panic!("records off: the blocks are hashed, the record ignored: {e}"));
     verify(&st, &segs).unwrap();
     A26_KEPT_TEST.store(0, Relaxed);
-    // [A26] `HL_A26_VERIFY_ONCE` over a resident source: the same verdict and the same refusal
-    // string as the verifier that repeats the checks, on the honest receipt and on a tampered one
-    use crate::private_block::token_io::classify_run::A26_VERIFY_ONCE_TEST;
+    // [A26] `HL_A26_VERIFY_ONCE` over a resident source (a plain slice, and the server's pinned
+    // kept blocks): the same verdict and the same refusal string as the verifier that repeats the
+    // checks, on the honest receipt and on a tampered one. (This rung is a legacy profile, which
+    // runs no pre-header pass, so nothing is skipped here; the R13 rung's D96 tests in
+    // `classify_r16_tests.rs` exercise the skip.)
+    use crate::private_block::token_io::classify_run::set_a26_verify_once_for_test;
     use crate::private_block::token_io::run::ResidentBlocks;
     let mut bad: Vec<Vec<u8>> = segs.to_vec();
     let mid = bad[1].len() / 2;
     bad[1][mid] ^= 1;
     let mut verdicts = Vec::new();
     for on in [1u8, 2] {
-        A26_VERIFY_ONCE_TEST.store(on, Relaxed);
-        let good = verify_classify_run_with(&st, &mut ResidentBlocks(&blks), &bound, &segs, VerifierPolicy { min_whole_run_bits: 93 });
-        let tampered = verify_classify_run_with(&st, &mut ResidentBlocks(&blks), &bound, &bad, VerifierPolicy { min_whole_run_bits: 93 });
-        verdicts.push((good, tampered.err().expect("a tampered segment verified")));
+        set_a26_verify_once_for_test(on);
+        for kept in [false, true] {
+            let run = |segs: &[Vec<u8>]| {
+                let pol = VerifierPolicy { min_whole_run_bits: 93 };
+                if kept {
+                    verify_classify_run_with(&st, &mut KeptResidentBlocks(&honest), &bound, segs, pol)
+                } else {
+                    verify_classify_run_with(&st, &mut ResidentBlocks(&blks), &bound, segs, pol)
+                }
+            };
+            let (good, tampered) = (run(&segs), run(&bad));
+            verdicts.push((good, tampered.err().expect("a tampered segment verified")));
+        }
     }
-    A26_VERIFY_ONCE_TEST.store(0, Relaxed);
+    set_a26_verify_once_for_test(0);
     assert!(verdicts.iter().all(|(g, _)| g.is_ok()), "the honest receipt over resident blocks: {:?}", verdicts.iter().map(|(g, _)| g.clone()).collect::<Vec<_>>());
-    assert_eq!(verdicts[0].1, verdicts[1].1, "the tampered receipt's refusal moved with HL_A26_VERIFY_ONCE");
+    assert!(verdicts.iter().all(|v| v.1 == verdicts[0].1), "the tampered receipt's refusal moved with HL_A26_VERIFY_ONCE or the source: {:?}", verdicts.iter().map(|v| v.1.clone()).collect::<Vec<_>>());
     eprintln!("A26 | kept records: honest records prove verifiable receipts (on and off); a wrong kept digest refused by CS-6 when on, ignored when off; a record for another object never taken; verify-once: the same verdicts and refusal ({})", verdicts[0].1);
 }

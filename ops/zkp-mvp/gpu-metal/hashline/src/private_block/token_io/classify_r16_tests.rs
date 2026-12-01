@@ -401,6 +401,189 @@ fn profile_bytes_for_stub() -> String {
     "not the bound profile".into()
 }
 
+// ------------------------------------------------------------------ D96: `HL_A26_VERIFY_ONCE`
+
+/// **[D96 (ii)] a resident test source that hands out a DIFFERENT object for block `k` at the
+/// stage loop than at the pre-header pass** (`then[k]` from its second call for `k` on), while
+/// pinning the object it handed first (`first[k]`) — or, with `pin_then`, pinning `then[k]`,
+/// an object other than the one the pass checks. Either way the stage loop must check and hash
+/// the block it is handed.
+struct Replacing<'a> {
+    first: &'a [std::sync::Arc<super::super::run::fork::KeptBlock>],
+    then: &'a [std::sync::Arc<super::super::run::fork::KeptBlock>],
+    seen: Vec<bool>,
+    pin_then: bool,
+}
+
+impl super::run::TokenBlocks for Replacing<'_> {
+    fn count(&self) -> usize {
+        self.first.len()
+    }
+    fn block(&mut self, k: usize) -> Result<super::super::run::BlockRef<'_>, String> {
+        let again = std::mem::replace(&mut self.seen[k], true);
+        let b = if again { &self.then[k] } else { &self.first[k] };
+        Ok(super::super::run::BlockRef::Borrowed(b.block()))
+    }
+    fn resident(&self) -> bool {
+        true
+    }
+    fn pin(&self, k: usize) -> Option<super::run::BlockPin> {
+        super::run::TokenBlocks::pin(&super::run::KeptResidentBlocks(if self.pin_then { self.then } else { self.first }), k)
+    }
+}
+
+/// **D96 (v)/(vi) at the R13 rung** (the profile that runs the verifier's pre-header pass):
+/// with `HL_A26_VERIFY_ONCE` on, the server's pinned blocks (`KeptResidentBlocks`) verify with
+/// NO stage-loop repeat of CS-1 / CS-4 / CS-6, and every other source (a plain slice: no pin)
+/// repeats it for every block; switch off, every source repeats it. A tampered receipt is refused
+/// with the same string on every source, switch on and off. A REPLACED block (another object
+/// handed at the stage loop than at the pass) gets the full check: an equal-content copy
+/// verifies after its check, swapped blocks are refused by the check's own name, identically
+/// on and off; a pin naming another object than the one checked is never taken.
+#[test]
+fn d96_verify_once_skips_only_the_pinned_repeat_and_refuses_identically() {
+    use super::super::run::fork::KeptBlock;
+    use super::run::{KeptResidentBlocks, ResidentBlocks, TokenBlocks};
+    let (ex, c, seed, blocks, records) = two_stage_fixture();
+    let model = model_under(&ex, &c, &seed, records);
+    let bound = bound_for(&seed, &model);
+    let item = content();
+    let pr = prove_honest(&seed, &model, &bound, &blocks, &item);
+    assert_ne!(pr.st.sh().accuracy_stack(), super::super::accuracy_precision::Stack::Legacy, "the rung must run the pre-header pass");
+    let l = blocks.len();
+    let stage: Vec<super::super::shape::Shape> = (0..l).map(|k| pr.st.stage_shape(k).unwrap()).collect();
+    let kept: Vec<std::sync::Arc<KeptBlock>> = blocks.iter().zip(&stage).map(|(b, s)| KeptBlock::new(b.clone(), std::slice::from_ref(s))).collect();
+    let copies: Vec<std::sync::Arc<KeptBlock>> = blocks.iter().map(|b| KeptBlock::new(b.clone(), &[])).collect();
+    let swapped: Vec<std::sync::Arc<KeptBlock>> = vec![copies[1].clone(), copies[0].clone()];
+    let mut bad = pr.segments.clone();
+    let mid = bad[2].len() / 2;
+    bad[2][mid] ^= 1;
+    // (verdict, stage-loop checks) of one verification
+    let run = |src: &mut dyn TokenBlocks, segs: &[Vec<u8>]| {
+        let before = a26_stage_checks();
+        let r = verify_classify_run_with(&pr.st, src, &bound, segs, MIN_BITS);
+        (r, a26_stage_checks() - before)
+    };
+    let mut refusals = Vec::new();
+    let mut replaced_refusals = Vec::new();
+    for on in [1u8, 2] {
+        set_a26_verify_once_for_test(on);
+        let (g, n) = run(&mut ResidentBlocks(&blocks), &pr.segments);
+        g.unwrap_or_else(|e| panic!("switch {on}: the honest receipt over a plain slice: {e}"));
+        assert_eq!(n, l as u64, "switch {on}: a plain slice (no pin) repeats every stage check");
+        let (g, n) = run(&mut KeptResidentBlocks(&kept), &pr.segments);
+        g.unwrap_or_else(|e| panic!("switch {on}: the honest receipt over pinned blocks: {e}"));
+        assert_eq!(n, if on == 2 { 0 } else { l as u64 }, "switch {on}: the stage loop's repeats over pinned blocks");
+        for (name, tampered) in [("slice", run(&mut ResidentBlocks(&blocks), &bad)), ("pinned", run(&mut KeptResidentBlocks(&kept), &bad))] {
+            refusals.push((on, name, tampered.0.err().unwrap_or_else(|| panic!("switch {on}: A TAMPERED RECEIPT VERIFIED over the {name} source"))));
+        }
+        // a replaced block: an equal-content copy, checked at the stage loop, verifies
+        for pin_then in [false, true] {
+            let (g, n) = run(&mut Replacing { first: &kept, then: &copies, seen: vec![false; l], pin_then }, &pr.segments);
+            g.unwrap_or_else(|e| panic!("switch {on}: replaced by equal copies (pin_then {pin_then}): {e}"));
+            assert_eq!(n, l as u64, "switch {on}: every replaced block (pin_then {pin_then}) gets the stage loop's full check");
+        }
+        // a replaced block: the blocks swapped at the stage loop, refused by the check's own name
+        let (r, n) = run(&mut Replacing { first: &kept, then: &swapped, seen: vec![false; l], pin_then: false }, &pr.segments);
+        let e = r.err().unwrap_or_else(|| panic!("switch {on}: BLOCKS REPLACED AFTER THE PASS VERIFIED"));
+        assert!(e.contains("block 0"), "switch {on}: the replaced block is refused by its own check: {e}");
+        assert_eq!(n, 1, "switch {on}: refused at the first stage-loop check");
+        replaced_refusals.push(e);
+    }
+    set_a26_verify_once_for_test(0);
+    assert!(refusals.iter().all(|r| r.2 == refusals[0].2), "the tampered receipt's refusal moved with the switch or the source: {refusals:?}");
+    assert_eq!(replaced_refusals[0], replaced_refusals[1], "the replaced block's refusal moved with the switch");
+    eprintln!("D96 | R13 rung | {l} blocks: pinned source skips {l} of {l} stage-loop repeats (on), 0 (off); plain slice 0; tampered receipt refused identically on/off on both sources ({}); replaced blocks fully checked (copies verify; swapped refused: {})", refusals[0].2, replaced_refusals[0]);
+}
+
+/// **D96 (ii)/(iii)/(iv) on the decision itself**: the stage loop takes the pre-header pass
+/// only for the very pinned object at a shape EQUAL to the one checked. Another shape (the
+/// other stage's: another gate denominator), an equal-content copy, or no record runs the
+/// check, which refuses by its own name with exactly the string it gives without any record; a
+/// pin is recorded only for the object it names.
+#[test]
+fn d96_the_pass_is_taken_only_for_the_pinned_object_at_an_equal_shape() {
+    use super::super::run::fork::KeptBlock;
+    use super::run::{KeptResidentBlocks, TokenBlocks};
+    let (ex, c, seed, blocks, records) = two_stage_fixture();
+    let model = model_under(&ex, &c, &seed, records);
+    let bound = bound_for(&seed, &model);
+    let st = statement(&seed, &model, &bound, content().len(), [0u8; 32], 0).unwrap();
+    let (s0, s1) = (st.stage_shape(0).unwrap(), st.stage_shape(1).unwrap());
+    assert_ne!(s0, s1, "the two stages' shapes must differ (different gate denominators)");
+    let kept = vec![KeptBlock::new(blocks[0].clone(), &[])];
+    let src = KeptResidentBlocks(&kept);
+    let obj = kept[0].block();
+    let copy = blocks[0].clone();
+    assert!(VerifyPassed::of(src.pin(0).unwrap(), &copy, &s0).is_none(), "a pin was recorded for another object than it names");
+    let rec = VerifyPassed::of(src.pin(0).unwrap(), obj, &s0).expect("the pin of the object checked");
+    assert!(a26_verify_once_takes_the_pass(Some(&rec), obj, &s0), "the pinned object at the checked shape");
+    assert!(!a26_verify_once_takes_the_pass(Some(&rec), obj, &s1), "D96 (iii): another shape took the pass");
+    assert!(!a26_verify_once_takes_the_pass(Some(&rec), &copy, &s0), "D96 (ii): an equal-content copy took the pass");
+    assert!(!a26_verify_once_takes_the_pass(None, obj, &s0), "no record took the pass");
+    let checks = a26_stage_checks();
+    verify_stage_block(&st, 0, obj, &s0, Some(&rec)).expect("the pass taken");
+    assert_eq!(a26_stage_checks(), checks, "the pass was not taken for the pinned object at its shape");
+    // block 0 at stage 1's shape: the record (made at stage 0's) is not taken; the check runs
+    // and refuses by its own name, the same string as with no record at all
+    let with = verify_stage_block(&st, 0, obj, &s1, Some(&rec)).err().expect("D96 (iii): A BLOCK PASSED AT ANOTHER SHAPE WAS NOT RE-CHECKED");
+    assert_eq!(a26_stage_checks(), checks + 1, "the check ran");
+    let without = verify_stage_block(&st, 0, obj, &s1, None).err().unwrap();
+    assert_eq!(with, without, "D96 (iv): the refusal moved with the record");
+    assert!(with.contains("classifier run: block 0:"), "{with}");
+    // an equal-content copy at the checked shape: checked (and it fits)
+    verify_stage_block(&st, 0, &copy, &s0, Some(&rec)).expect("the copy fits its stage");
+    assert_eq!(a26_stage_checks(), checks + 3, "the copy was checked");
+    eprintln!("D96 | the pass is taken only for the pinned object at an equal shape; another shape refused as without a record ({with})");
+}
+
+/// **D96 (i), kept true by the build**: the block types a resident source hands out
+/// (`BlockPublic`, its two halves, its R13 accuracy data and that data's parts, and the
+/// server's `KeptBlock`) carry no interior mutability but the one recorded write-once cache
+/// (`BlockPublic::lookup_digest`, the HOST-FAST-W2 lookup-table key: a `OnceLock` of a pure
+/// function of the block's own words, never read by CS-1 / CS-4 / CS-6 or the verifier), and
+/// no inherent method takes `&mut self`. A new cell or a `&mut self` method fails here first.
+#[test]
+fn d96_resident_block_types_offer_no_write_path() {
+    let src = |rel: &str| std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
+    // the text of the first top-level item starting at `head`, to its closing "\n}"
+    let item = |text: &str, head: &str| -> String {
+        let i = text.find(head).unwrap_or_else(|| panic!("{head} not found"));
+        let j = text[i..].find("\n}").unwrap_or_else(|| panic!("{head} not closed"));
+        text[i..i + j + 2].to_string()
+    };
+    let code = |t: &str| t.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+    const CELLS: [&str; 9] = ["Cell<", "RefCell", "Mutex", "RwLock", "Atomic", "OnceLock", "OnceCell", "LazyLock", "UnsafeCell"];
+    let pb = src("src/private_block.rs");
+    let rf = src("src/private_block/run_fork.rs");
+    let mut structs = vec![("BlockPublic", item(&pb, "pub struct BlockPublic {")), ("AttentionPublic", item(&pb, "pub struct AttentionPublic {")), ("FeedForwardPublic", item(&pb, "pub struct FeedForwardPublic {")), ("KeptBlock", item(&rf, "pub(crate) struct KeptBlock {"))];
+    for f in ["accuracy_public.rs", "accuracy_precision.rs", "accuracy_groups.rs", "accuracy_tables.rs"] {
+        structs.push((f, src(&format!("src/private_block/{f}"))));
+    }
+    for (name, text) in &structs {
+        for c in CELLS {
+            let body = code(text.as_str());
+            let hits: Vec<&str> = body.lines().filter(|l| l.contains(c)).map(str::trim).collect();
+            let allowed = |l: &str| *name == "BlockPublic" && l == "lookup_digest: std::sync::OnceLock<Digest>,";
+            assert!(hits.iter().all(|l| allowed(l)), "D96 (i): {name} holds interior mutability: {hits:?}");
+        }
+    }
+    let mut impls = 0;
+    for (text, ty) in [(&pb, "BlockPublic"), (&pb, "AttentionPublic"), (&pb, "FeedForwardPublic"), (&rf, "KeptBlock")] {
+        for (i, _) in text.match_indices(&format!("\nimpl {ty} {{")) {
+            let body = code(item(&text[i + 1..], &format!("impl {ty} {{")).as_str());
+            assert!(!body.contains("&mut self"), "D96 (i): an inherent method of {ty} takes &mut self");
+            assert!(!body.contains("unsafe"), "D96 (i): an inherent method of {ty} uses unsafe");
+            impls += 1;
+        }
+    }
+    assert!(impls >= 4, "the inherent impls were not found ({impls})");
+    for f in ["accuracy_public.rs", "accuracy_precision.rs", "accuracy_groups.rs", "accuracy_tables.rs"] {
+        assert!(!code(src(&format!("src/private_block/{f}")).as_str()).contains("&mut self"), "D96 (i): {f} has a &mut self method");
+    }
+    eprintln!("D96 | (i) the resident block types: no interior mutability but BlockPublic::lookup_digest (write-once cache), no &mut self or unsafe in {impls} inherent impls");
+}
+
 // ------------------------------------------------------------------ the real item's activations
 
 /// **THE ROUND'S ACTIVATION WRITER (`#[ignore]`d; run guarded)**: a REAL
