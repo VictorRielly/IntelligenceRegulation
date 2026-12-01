@@ -1,0 +1,36 @@
+two lanes: lane occupancy S+B+I+H+F = 7.0421 s, /2 = 3.5211 s (gap 3.53006)
+steady / pure-cadence ratio, 2 lanes = 0.9845
+forks-only rate = 38.80 pos/s
+2 lanes: occupancy/n = 3.522 s vs gap 3.53; max(F, occ/n) = 3.522; device-busy s per request = gap*GPU busy = 3.198; steady/pure = 0.9845
+3 lanes: occupancy/n = 2.462 s vs gap 3.321; max(F, occ/n) = 3.326; device-busy s per request = gap*GPU busy = 3.085; steady/pure = 0.9805
+4 lanes: occupancy/n = 1.853 s vs gap 3.334; max(F, occ/n) = 3.340; device-busy s per request = gap*GPU busy = 3.107; steady/pure = 0.9807
+RSS per added lane: 2->3 7.37 GiB, 3->4 9.67 GiB
+
+TWO-LANE PRICING (priced, not measured): d = seconds taken off S in the stream
+d that reaches the fork floor: 0.463 s (15.3% of S, 12.4% of S+B+I)
+  d = 0.050 s -> gap 3.505 s, steady  35.95 pos/s, factor 44.83x, gain +0.7%
+  d = 0.100 s -> gap 3.480 s, steady  36.21 pos/s, factor 44.51x, gain +1.4%
+  d = 0.200 s -> gap 3.430 s, steady  36.74 pos/s, factor 43.87x, gain +2.9%
+  d = 0.300 s -> gap 3.380 s, steady  37.28 pos/s, factor 43.23x, gain +4.4%
+  d = 0.463 s -> gap 3.299 s, steady  38.20 pos/s, factor 42.19x, gain +7.0%
+  d = 0.600 s -> gap 3.299 s, steady  38.20 pos/s, factor 42.19x, gain +7.0%
+  floor at 2 lanes: steady 38.20 pos/s (3-lane measured: 37.79)
+
+SEAL SPLIT (Batch 8 shares, synthetic stack, solo):
+  parts sum 2.182 vs pass 2.183 (diff +0.001)
+  not run in the v2 overlay (public_checked = true, build_accuracy without the weight scan): 0.477 s
+  block loop that remains: 1.706 s
+  overlay solo seal 2.085644 s -> unattributed residual 0.380 s (18.2%)
+  stream / solo stretch = 1.455
+  A33 measured patched solo pass (synthetic): 1.906 s; A33 saving 0.275 s
+  parallel-region content that more threads could cut: 0.680 s solo; halved at best -> 0.340 s solo, x1.46 = 0.495 s in the stream (upper bound)
+  dependency-chain content (b rest + c + d): 0.989 s solo
+
+FORK THREAD-TIME (summed over six workers, solo):
+  commits 17.9%  sumcheck rounds 40.3%  rest (host) 41.8% = 7.880 thread-s
+  dispatch check commit+rounds = 10.992 vs 10.992
+  worker utilisation over fork wall = 92.8%  (capacity 20.32 thread-s)
+  32 forks over 6 workers = 5.33 waves; last wave has 2 forks
+  host share as wall at six workers = 1.313 s of 3.387436 s
+
+3B phase shares sum: 100.0

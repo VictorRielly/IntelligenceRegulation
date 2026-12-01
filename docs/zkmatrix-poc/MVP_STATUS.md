@@ -987,6 +987,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 11:40 UTC, speed, 8B: no cheap lever is left (research tick 84) [COUNTED by the
+    researcher; figures checked by Claude].** With the third lane hiding the witness sealing, the
+    remaining limit is the 32 block proofs' GPU work, and reading finds no change to them worth more
+    than 2% short of a protocol change. Shortening the seal itself would add under 2% at two lanes.
+    So further 8B speed is the protocol question Victor holds (D80).
     **Dec 1, 11:32 UTC, speed, 8B: three prover lanes reach 37.8 proved positions a second (42.6
     times raw inference); a fourth adds nothing [MEASURED by a Claude measurement agent, outside the
     frozen two-lane protocol; read back by Claude].** With three lanes the witness sealing is fully
