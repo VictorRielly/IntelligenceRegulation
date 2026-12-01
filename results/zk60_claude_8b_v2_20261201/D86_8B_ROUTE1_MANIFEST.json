@@ -1,0 +1,107 @@
+{
+  "schema": "zk60-d86-8b-route1-manifest/1",
+  "scope": "benchmark-only, verifier not reviewed; unmerged W16R2 D55 token-I/O overlay, v2 = v1 + Route 1 scheduling in d55_serve.rs",
+  "v1_patch_file": "results/zk60_agy_b6b_speed_20261129/d86_8b/d86_8b_w16r2_d55_serve.patch",
+  "v1_patch_sha256": "11e98c500df0a1659a6fd775f32f91447dd5012113ef70b7b91095ffa79e9dc7",
+  "base_git_head": "5a9c9abe16d9534eaadf81a4c5226e0253f9bd62",
+  "patch_file": "d86_8b_w16r2_d55_serve_v2.patch",
+  "patch_sha256": "1ca287b684e820827a9f8e8d5f31645e7d8d37f9965e9b034f401cc8ecd29afe",
+  "patch_bytes": 119762,
+  "git_apply_check_on_clean_head": "PASS",
+  "native_source_sha256": "fe124f482d94acb096f2152972696738e7402db91a2740a39ac3fb492fb9914e",
+  "touched_files": [
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs",
+      "status": "modified",
+      "base_sha256": "852651f802c2ffd3c33842a21e6c26b73ddc55bcfb0f04333117c071711b22c1",
+      "patched_sha256": "6e1a7f7615f4723a92471cf660e1d79449149020ad663b7b71f984a1150d945a",
+      "patched_bytes": 4782
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs",
+      "status": "modified",
+      "base_sha256": "b3f5cf6f5ca896c743ef819592a29f9bd79f7c08c70e15e6bb3bfd465724e246",
+      "patched_sha256": "033a09dacac547abe985d0143e035b41542a31c9a94230d8d24f6b3d34a0b612",
+      "patched_bytes": 108638
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs",
+      "status": "modified",
+      "base_sha256": "ad632d88fe9f41b37625dae3fa8074dddd0883fb787b09c60b535d9f289e4e49",
+      "patched_sha256": "d463d1b15e3cb365931a655bc8cca0317b8f99142efb3b302d306c3c7d82af50",
+      "patched_bytes": 155834
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs",
+      "status": "modified",
+      "base_sha256": "4741a74a637e75ac44d59774716509faf5143ef25a69c87435d855bdba7f0d58",
+      "patched_sha256": "c0a812d127ff4d7acc9630d5b30201d69374b7ad368e85c979a919ae5cbbcdaf",
+      "patched_bytes": 59170
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs",
+      "status": "added",
+      "base_sha256": null,
+      "patched_sha256": "c61242f9424b76a233ad6ae7bd3296fc3baf39833df56cca4c4b2b6db1014fce",
+      "patched_bytes": 81581
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs",
+      "status": "modified",
+      "base_sha256": "d2897e87792f5810262342d0a031ebf51759cab210da04aa2239ee4b8ead4913",
+      "patched_sha256": "9bec64d1b0923193bae6c937413cbfad07b5525cadb94e9a3bd0f3ccdca5d83d",
+      "patched_bytes": 18784
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs",
+      "status": "modified",
+      "base_sha256": "4239e2a0606e4979c26fcc55fb9993ea9c672179d2d49dbcf1615f37fca758a1",
+      "patched_sha256": "b739ce9196caac44901f508d9a5cde2e75dab5f2eaa019caf24c92ba44c5b8aa",
+      "patched_bytes": 68862
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs",
+      "status": "modified",
+      "base_sha256": "2f38f7267ac2e481a6f989f3e9075358590ec3749b635a2d30cfd2e7401ce700",
+      "patched_sha256": "5d1e4006cb703211d18665a459c6d5a759494cddbcca001910f20e82b1248473",
+      "patched_bytes": 80460
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs",
+      "status": "modified",
+      "base_sha256": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+      "patched_sha256": "a5a1671e17472c2bff13412d665e70f09cd4c2bf1fe95481f4426bf1d58065da",
+      "patched_bytes": 82696
+    }
+  ],
+  "binaries": {
+    "prover_metal": {
+      "tree": "v2 (HEAD + v2 patch)",
+      "features": "--release --features gpu-metal --locked --offline",
+      "sha256": "b2392ef5c94853a49c5d47223ba53ad2809332634c3719979bfa7f8958a37361",
+      "bytes": 4013264,
+      "links_metal_framework": true,
+      "build_guard": {
+        "run_id": "c818c51f3061",
+        "exit": 0,
+        "wall_s": 62.587671756744385,
+        "peak_rss_gib": 2.04
+      }
+    },
+    "guest_cpu": {
+      "tree": "v1 (HEAD + v1 patch), rebuilt",
+      "features": "--release --no-default-features --locked --offline",
+      "v1_manifest_guest_sha256": "e2bc97d12cfcc0441a0db22c695cec1423ff61139fd26536f2b6eb8b85fbdc40",
+      "sha256": "d2dd0d6ef880d68d97a8a8d90fddb80b196f60e860fae24e6991ec018b6e04d6",
+      "bytes": 3022464,
+      "links_metal_framework": false,
+      "build_guard": {
+        "run_id": "68ba5e94fba7",
+        "exit": 0,
+        "wall_s": 56.89653396606445,
+        "peak_rss_gib": 1.89
+      },
+      "matches_v1_manifest": false
+    }
+  }
+}

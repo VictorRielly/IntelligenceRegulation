@@ -1,0 +1,237 @@
+{
+  "schema": "zk60-d86-8b-route1-gate/1",
+  "timestamp_utc": "2026-12-01T10:31:58Z",
+  "scope": "benchmark-only, verifier not reviewed; Route 1 (v2) prover, v1 CPU guest; 1 trained request (prompt 0) + 6 tamper controls",
+  "gate_passed": true,
+  "gate": {
+    "a_v1_guest_accepts_v2_receipt_at_95_bits_or_more": true,
+    "b_next_token_equals_stage3_bf16_argmax_prompt0": true,
+    "c_six_tamper_controls_refused_by_v1_guest": true
+  },
+  "patch": {
+    "file": "d86_8b_w16r2_d55_serve_v2.patch",
+    "sha256": "1ca287b684e820827a9f8e8d5f31645e7d8d37f9965e9b034f401cc8ecd29afe",
+    "manifest_file": "D86_8B_ROUTE1_MANIFEST.json",
+    "manifest_sha256": "8e250e1a1aa6d7e25c0d4add0331a104763d1442217aee509b3186ca416857e0"
+  },
+  "audit": {
+    "guard": {
+      "run_id": "f9efe300ca24",
+      "exit": 0,
+      "wall_s": 16.687798023223877,
+      "peak_rss_gib": 2.46,
+      "peak_vram_mib": null
+    },
+    "d55_serve_seeded_tokens": 0,
+    "prover_seeded_symbols": 0,
+    "guest_seeded_symbols": 0,
+    "profile_without_switch_refused": true,
+    "check_serve_without_switch_refused": true,
+    "prover_and_guest_profile_outputs_equal": true
+  },
+  "prover_single_request": {
+    "guard": {
+      "run_id": "9201668fe4bb",
+      "exit": 0,
+      "wall_s": 16.89931082725525,
+      "peak_rss_gib": 26.43,
+      "peak_vram_mib": 23043,
+      "rss_under_200gib_stop_line": true
+    },
+    "schedule": {
+      "prover_lanes": 2,
+      "fork_workers": 6,
+      "seal_pool": 8,
+      "witness_budget_gib": 32,
+      "shared_blocks": true,
+      "bounds_ahead": true,
+      "fused_rs": true,
+      "sparse_fold": true,
+      "oracle": false
+    },
+    "lane": 0,
+    "stage_wall_seconds": {
+      "seal_s": 2.159395,
+      "bounds_commit_s": 0.179394,
+      "stage_in_s": 0.14511,
+      "head_s": 4.2e-05,
+      "forks_wall_s": 4.074155,
+      "fork_core_mean_s": 0.715774,
+      "join_s": 0.049182,
+      "stage_out_s": 0.633443,
+      "write_s": 0.286421,
+      "prove_turn_s": 4.123338,
+      "prove_wait_s": 0.0
+    },
+    "total_request_wall_s": 7.546076,
+    "sampled_total_request": {
+      "seconds": 7.546076,
+      "covered_seconds": 7.546076,
+      "host_cpu_busy_fraction": 0.270697,
+      "device_gpu_busy_fraction": 0.533964,
+      "sampled_gpu_busy_s": 4.02933,
+      "peak_sampled_gpu_mib": 23043.09,
+      "sample_intervals": 28
+    },
+    "metal": {
+      "stage_in": {
+        "commits": 3,
+        "commit_s": 0.004051,
+        "bytes_encoded": 25296896,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.004051,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 3,
+        "sparse_fold_calls": 3
+      },
+      "bounds_commit": {
+        "commits": 32,
+        "commit_s": 0.046343,
+        "bytes_encoded": 318767104,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.046343,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 32,
+        "sparse_fold_calls": 0
+      },
+      "forks": {
+        "commits": 64,
+        "commit_s": 3.786013,
+        "bytes_encoded": 42807066624,
+        "sc_compile_s": 0.727289,
+        "sc_round_s": 7.253043,
+        "gpu_dispatch_s": 11.039056,
+        "sc_batches": 390,
+        "sc_batch_rounds": 4498,
+        "fused_rs_calls": 64,
+        "sparse_fold_calls": 64
+      },
+      "join": {
+        "commits": 0,
+        "commit_s": 0.0,
+        "bytes_encoded": 0,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.0,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 0,
+        "sparse_fold_calls": 32
+      },
+      "stage_out": {
+        "commits": 2,
+        "commit_s": 0.004885,
+        "bytes_encoded": 88604672,
+        "sc_compile_s": 0.0,
+        "sc_round_s": 0.0,
+        "gpu_dispatch_s": 0.004885,
+        "sc_batches": 0,
+        "sc_batch_rounds": 0,
+        "fused_rs_calls": 2,
+        "sparse_fold_calls": 4
+      }
+    },
+    "receipt_bytes": 823958512,
+    "segment_bytes": {
+      "segment_000_stage_in": 1415192,
+      "segment_001_d55_head": 1136,
+      "segment_002_to_033_block_fork_each": 24523528,
+      "segment_002_to_033_block_forks_sum": 784752896,
+      "segment_034_d55_tail": 32979056,
+      "segment_035_stage_out": 4810232
+    },
+    "frame_set_sha256": "c83354260c3ab9e1abe6d0254b3c80bd50f01c184b42409c90e5047874ab4d8a"
+  },
+  "tamper_controls": {
+    "guard": {
+      "run_id": "72c104b2011e",
+      "exit": 0,
+      "wall_s": 15.926789045333862,
+      "peak_rss_gib": 12.44,
+      "peak_vram_mib": null
+    },
+    "count": 6,
+    "all_refused_none_published": true,
+    "controls": [
+      {
+        "control": "stage_in_segment_000",
+        "segment": "segment-000.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage IN H (the LogUp sum claim is part of this opening): pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_head_segment_001",
+        "segment": "segment-001.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: head S0 tag is not the verifier's own S0"
+      },
+      {
+        "control": "block_fork_segment_017",
+        "segment": "segment-017.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: fork 15: block 15: A: pcs zk: Merkle path for column 8879 fails"
+      },
+      {
+        "control": "boundary_opening_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 boundary 0: pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_tail_s1_tag_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 wire: tail S1 tag is not the verifier's own joined S1 position"
+      },
+      {
+        "control": "stage_out_segment_035",
+        "segment": "segment-035.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage OUT A: pcs zk: Merkle path for column 5182 fails"
+      }
+    ]
+  },
+  "honest_guest": {
+    "guard": {
+      "run_id": "d5eb57a63ab8",
+      "exit": 0,
+      "wall_s": 11.278346300125122,
+      "peak_rss_gib": 11.27,
+      "peak_vram_mib": null
+    },
+    "status": "checked",
+    "frames_verified": 36,
+    "whole_run_floor_bits": 97,
+    "input_owner_checked": true,
+    "output_owner_checked": true,
+    "verify_seconds": 2.318737,
+    "published_statement_sha256": "607a79399c6cad203769c6b5746b4b56d6ef8b6460f8a0a9df1c4b49e5e043fc",
+    "published_segments_sha256": "b16e2482341c2b204300ed27c8540f328c1926658acf36a29a9f711efac6be91",
+    "published_statement_scope": "benchmark-only, verifier not reviewed: UNREGISTERED W16R2 D55 token-I/O benchmark overlay (blocks at W16R2_8B_T128_H24, 36-segment commit-fork-join between stage IN and stage OUT); NOT registered, NOT reviewed for soundness, NOT a privacy acceptance",
+    "frame_set_unchanged": true,
+    "prompt_0_sha256": "185f1efc7082e695bebd547a1e8be63a16e0135adb4eaa367a19a4e2ecc11b22",
+    "trained_next_token": 311,
+    "stage3_raw_bf16_next_token_prompt0": 311,
+    "next_token_matches_bf16": true
+  },
+  "pins": {
+    "trained_statement_identity": "07dd1194c3dcaf8927329af28e7311562f5f472f31d7fb1ed77d3a6f63a916b1",
+    "token_profile_digest": "5c4668be7c55189d0d877a321ac1da57a689227bf79d4a22af7b459d8c430e84",
+    "block_profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r2/2",
+    "run_profile": "hashline-zk-mr1/private-token-io-run-llama-3-8b-t128-w16r2-d55-benchmark-dev-only/2",
+    "native_source_sha256": "fe124f482d94acb096f2152972696738e7402db91a2740a39ac3fb492fb9914e",
+    "prover_sha256": "b2392ef5c94853a49c5d47223ba53ad2809332634c3719979bfa7f8958a37361",
+    "guest_sha256": "d2dd0d6ef880d68d97a8a8d90fddb80b196f60e860fae24e6991ec018b6e04d6",
+    "adapter_sha256_with_receipt_bytes": "34e55e99a89f8de968593b9d4ab2710569362727ba1bdf3baad58943be9bdfce"
+  }
+}
