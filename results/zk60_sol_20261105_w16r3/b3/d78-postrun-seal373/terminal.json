@@ -1,0 +1,10 @@
+{
+  "status": "POSTRUN_SEAL_WITHHELD",
+  "reason": "original368 failed; withhold successful integration seal",
+  "exception": "InvalidReplay",
+  "exit": 1,
+  "utc": "2026-11-17T06:17:36.212932+00:00",
+  "wait_wall_seconds": 580.4558442499256,
+  "new_native_work_started": false,
+  "new_host_requests": 0
+}

@@ -1,0 +1,5 @@
+# W16R3 exact-sampler budget against the D76 target
+
+At the maximum `2^64` proof requests, the trained 8B source census permits fewer than `2^85` distinct generator expansions across the three private tapes per request. The finite generator assumption must budget those expansions alongside the distinguisher's public hash access. D76's `q` counts the latter. [Draw census](D78_TRAINED_8B_WHOLE_RUN_DRAW_CENSUS_488.md) [Lean check](GeneratorBudget499.lean)
+
+The ideal three-candidate cutoff contributes at most `R·2^-164`, a `2^-44` fraction of the target's `R·2^-120` term. Lean checks that one sufficient allocation is `εideal ≤ q·2^-128 + R·2^-121` and `η ≤ R·2^-122`. Together with the cutoff they fit `q·2^-128 + R·2^-120`. This allocates a target for the ideal simulator and the joint generator comparison. Both bounds remain premises for the executable. [Finite comparison](D78_GENERATOR_COIN_LIFT_489.md) [Axiom audit](GeneratorBudget499.log) [D76 target](../../../formal/ZK60Formal/Statements.lean#L298)

@@ -1,0 +1,361 @@
+{
+  "base_commit": "400ef0192e17f22a9b93f4aa6936e86c58914237",
+  "observed_HEAD": "e350a56d69f70b8d1caaac494bb6464aec85f713",
+  "labels": {
+    "baseline_counts": "CODE from pinned native census, confirmed against shape formulas",
+    "proposed_counts": "MODEL; no W16R3 native census",
+    "timing": "MEASURED input from existing shared-host logs; output is MODEL/ESTIMATE"
+  },
+  "source_pins": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs": {
+      "sha256": "ca0a8c694d53b6aeb63cb9a36fd7c70f108016d525e6793806f79deddf085fd2",
+      "bytes": 170770,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs": {
+      "sha256": "2455ecef9b3f5aff0245cd8b6d9426cfc81e2302f458b09b4a472abb007e2e26",
+      "bytes": 153299,
+      "initial_observed_sha256": "6b1bddc9b35ca0d043b2d2a620fa8244ea52daf9f91a05de2087c6e26d76fb26",
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument_accuracy.rs": {
+      "sha256": "29a501d03b6f7a3455f0b191baf09ea3fd1854da30a0854f1cf0b3032cdb0763",
+      "bytes": 63071,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/layout.rs": {
+      "sha256": "171656f83ebeb009573a81fd1c464d4b9173f3c6400fd93942fd70ca93677934",
+      "bytes": 79495,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": {
+      "sha256": "d426df08d9e33e4fa53e7e1c633b3ce4538e0909752fda2af06d7474edd764b7",
+      "bytes": 113333,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs": {
+      "sha256": "5894c60e196b6842af20c0725a82ee8e2f4a5ecc3143ef325eb2955854faaee3",
+      "bytes": 89352,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/accuracy_layout.rs": {
+      "sha256": "ad5214dee4ab17ad39e1378a54f7d8c0aa49b56e8cf185ac84c9ffe8390b97be",
+      "bytes": 19473,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs": {
+      "sha256": "7126b9004d6e4c7745bbec4c06ec3f9df1440c7f65f3ffb465259c621fef337e",
+      "bytes": 78827,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/zk.rs": {
+      "sha256": "e2f8d8f6cbb40bbb76b2eb783e0936ddf83f20ce1f40f0fde8efe5b657954047",
+      "bytes": 259025,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs": {
+      "sha256": "60c7446784f384805473a5a9a184a2db5893d0c8e3d9a52b548bedf08d0acbe8",
+      "bytes": 196874,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "formal/ZK60Formal/FSPathBlock.lean": {
+      "sha256": "6d74baf47ecf6eb6750b48bdb2f29730636e0250e030af696368c49057e33af4",
+      "bytes": 47394,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "formal/ZK60Formal/FSTreeD55.lean": {
+      "sha256": "503916fc8cddeceed40dff4db6023a3f36fc32db40ab9ac13a1fcfbc3451fb7e",
+      "bytes": 11897,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "formal/ZK60Formal/HidingRows.lean": {
+      "sha256": "9560dc7df783b8f4eeb92b30314668cadd33c53b40dedacee1a592e8a4d2a982",
+      "bytes": 17466,
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237"
+    },
+    "results/zk60_effplan_20261105/census.log": {
+      "sha256": "2e9dcb74f14fd3bb532b1915981b277ea154774c6650dff6ba0dee67c221374d",
+      "bytes": 11805,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a8merge_census.log": {
+      "sha256": "d9fb30431b9b380af7e437882d4b20f97d1de50cc16ae44793e135d21bc306ff",
+      "bytes": 21759,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a8merge_d55.log": {
+      "sha256": "ea07b71de2224ebf60d675955a6df3e9fa0c7f2a1b544d5f40159ed2c44633ee",
+      "bytes": 14028,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a8merge_pairs.md": {
+      "sha256": "4fa75f9e332b44de339d03fbb87af359b6644333a0e48a4dbf1e7c1d4f20b1b1",
+      "bytes": 956,
+      "source": "working-tree evidence file"
+    },
+    "research/zkp-efficiency/handoffs/20261101-gpu-work-per-block.md": {
+      "sha256": "570d8a62dbe43ee32fa85c6e48d1f1068e0958e786a1c614f09e42c83880e436",
+      "bytes": 33436,
+      "source": "working-tree evidence file"
+    },
+    "research/zkp-efficiency/handoffs/20261101-delta-half-lemma-check.md": {
+      "sha256": "60a68f1872ca3bb78e149af7c7d346280824bac083f9097ce655dea32958baf4",
+      "bytes": 23020,
+      "source": "working-tree evidence file"
+    },
+    "research/zkp-efficiency/handoffs/20261103-rtx5090-projection.md": {
+      "sha256": "8576533586662541f83f0d2b3672dfeb6434da3c82119644a161c3eaf52642cf",
+      "bytes": 10153,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a14/s5_d55_ab.log": {
+      "sha256": "44ff153650d3ce648f1186adb184c486c581ffba3f3499ec57d2b7964be7d1a6",
+      "bytes": 34572,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a14/s5_pairs.md": {
+      "sha256": "6764358fa961a4f09e639ab8e637b6cfb57b100df279e2fdb59c826aaf4cced3",
+      "bytes": 1004,
+      "source": "working-tree evidence file"
+    },
+    "results/zk60_effplan_20261105/a14/s1_rank.md": {
+      "sha256": "4cffda5b5e7013620374a2753948a1e3ce70750bb28bd11a631fc8b0f0a5d053",
+      "bytes": 2190,
+      "source": "working-tree evidence file"
+    },
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs": {
+      "git_ref": "400ef0192e17f22a9b93f4aa6936e86c58914237",
+      "sha256": "8b8e8076ea455b49a8bab88b1371dca9f666560c737cf63f5a8134454d4ff03c",
+      "bytes": 167784
+    }
+  },
+  "slots": [
+    {
+      "slot": 0,
+      "name": "01 SS row sums norm_a (private)",
+      "log_cube": 19,
+      "tables": 2,
+      "words": 1048576
+    },
+    {
+      "slot": 1,
+      "name": "01m SS row sums norm_m (private)",
+      "log_cube": 19,
+      "tables": 2,
+      "words": 1048576
+    },
+    {
+      "slot": 2,
+      "name": "02 norm squares zero-check (hosts 01, 01m)",
+      "log_cube": 7,
+      "tables": 25,
+      "words": 3200
+    },
+    {
+      "slot": 3,
+      "name": "08 limb zero-check",
+      "log_cube": 14,
+      "tables": 5,
+      "words": 81920
+    },
+    {
+      "slot": 4,
+      "name": "07 masked row sums + selector (private)",
+      "log_cube": 19,
+      "tables": 4,
+      "words": 2097152
+    },
+    {
+      "slot": 5,
+      "name": "09Q matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 6,
+      "name": "09K matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 7,
+      "name": "09V matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 8,
+      "name": "10 score matmul (private, bilinear)",
+      "log_cube": 10,
+      "tables": 3,
+      "words": 3072
+    },
+    {
+      "slot": 9,
+      "name": "11 PV matmul (private, bilinear)",
+      "log_cube": 10,
+      "tables": 3,
+      "words": 3072
+    },
+    {
+      "slot": 10,
+      "name": "12 Wo matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 11,
+      "name": "13G gate matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 12,
+      "name": "13U up matmul (private)",
+      "log_cube": 12,
+      "tables": 2,
+      "words": 8192
+    },
+    {
+      "slot": 13,
+      "name": "13D down matmul (private)",
+      "log_cube": 14,
+      "tables": 2,
+      "words": 32768
+    },
+    {
+      "slot": 14,
+      "name": "03 D zero-check (hosts 12, 13D)",
+      "log_cube": 19,
+      "tables": 36,
+      "words": 18874368
+    },
+    {
+      "slot": 15,
+      "name": "04 Q zero-check (hosts 09Q, 11)",
+      "log_cube": 19,
+      "tables": 15,
+      "words": 7864320
+    },
+    {
+      "slot": 16,
+      "name": "05 KV zero-check (hosts 09K, 09V)",
+      "log_cube": 17,
+      "tables": 15,
+      "words": 1966080
+    },
+    {
+      "slot": 17,
+      "name": "06 softmax zero-check (hosts 07, 10)",
+      "log_cube": 19,
+      "tables": 19,
+      "words": 9961472
+    },
+    {
+      "slot": 18,
+      "name": "14 F zero-check (hosts 13G, 13U)",
+      "log_cube": 21,
+      "tables": 19,
+      "words": 39845888
+    },
+    {
+      "slot": 19,
+      "name": "TAB table helper zero-check",
+      "log_cube": 14,
+      "tables": 58,
+      "words": 950272
+    },
+    {
+      "slot": 20,
+      "name": "ZS zero-sum row",
+      "log_cube": 14,
+      "tables": 2,
+      "words": 32768
+    },
+    {
+      "slot": 21,
+      "name": "IO-in endpoint equality",
+      "log_cube": 19,
+      "tables": 3,
+      "words": 1572864
+    },
+    {
+      "slot": 22,
+      "name": "IO-out endpoint equality",
+      "log_cube": 19,
+      "tables": 3,
+      "words": 1572864
+    }
+  ],
+  "timing": {
+    "fork_s": 3.654333333333333,
+    "proof_s": 4.025333333333333,
+    "sealed_s": 8.445,
+    "four_request_s": 24.46216666666667,
+    "verification_s": 9.3,
+    "gpu_busy_fraction_approximate_from_handoff": 0.73,
+    "verification_source": "Earlier A8 log only; no A14 verifier duration printed. Adding it to A14 is a MODEL, not measurement."
+  },
+  "prior_A8_timing": {
+    "fork_s": 3.654333333333333,
+    "proof_s": 4.025333333333333,
+    "sealed_s": 8.445,
+    "four_request_s": 24.46216666666667,
+    "verification_s": 9.3,
+    "gpu_busy_fraction_approximate_from_handoff": 0.73,
+    "verification_source": "Earlier A8 log only; no A14 verifier duration printed. Adding it to A14 is a MODEL, not measurement."
+  },
+  "A14_measured_input_arrays": {
+    "proof_and_forks_s": [
+      [
+        "3.961",
+        "3.568"
+      ],
+      [
+        "4.064",
+        "3.688"
+      ],
+      [
+        "3.911",
+        "3.538"
+      ],
+      [
+        "4.075",
+        "3.723"
+      ],
+      [
+        "4.031",
+        "3.675"
+      ],
+      [
+        "4.110",
+        "3.734"
+      ]
+    ],
+    "sealed_s": [
+      "8.353",
+      "8.497",
+      "8.446",
+      "8.421",
+      "8.472",
+      "8.481"
+    ],
+    "4request_s": [
+      "24.750",
+      "24.590",
+      "24.314",
+      "24.594",
+      "24.171",
+      "24.354"
+    ]
+  },
+  "calibration_commit": "e350a56d69f70b8d1caaac494bb6464aec85f713",
+  "calibration_status": "A14 merged during study; input means from its agent alternating-order six-pass log, independent coordinator acceptance not yet observed.",
+  "native_snapshot_explanation": "Native/Lean source pins resolve via git show at the assignment base, so A14/concurrent edits do not invalidate the historical census. A14 timing inputs are separately pinned.",
+  "timing_fixture": "Public synthetic diagonal weights at 8B geometry; not a trained-checkpoint or D64 qualification."
+}

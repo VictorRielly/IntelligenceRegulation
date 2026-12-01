@@ -1,0 +1,151 @@
+{
+  "status": "model and detached site-adapter draft only, not a native proof or a registered profile",
+  "source_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+  "site_source_sha256": "691923accbd1c0d8aea7bdbceb514f85bcdec0a9f21895a2684b09c7c9d4eee7",
+  "J_shape": {
+    "width_log": 19,
+    "depth": 20,
+    "pads": 275,
+    "queries": 275,
+    "rows": 28,
+    "lanes": 30
+  },
+  "switches": [
+    {
+      "destination": "W2",
+      "carried_data_words_fp2": 524288,
+      "carried_data_and_u_pad_words_fp2": 550,
+      "carried_u_coefficients_fp2": 11,
+      "carried_total_fp2": 524849,
+      "unused_cells_filled_fp2": 15823,
+      "shape": {
+        "width_log": 14,
+        "depth": 19,
+        "pads": 120,
+        "queries": 120,
+        "rows": 33,
+        "lanes": 68
+      }
+    },
+    {
+      "destination": "W3",
+      "carried_data_words_fp2": 16384,
+      "carried_data_and_u_pad_words_fp2": 240,
+      "carried_u_coefficients_fp2": 13,
+      "carried_total_fp2": 16637,
+      "unused_cells_filled_fp2": 771,
+      "shape": {
+        "width_log": 10,
+        "depth": 15,
+        "pads": 120,
+        "queries": 120,
+        "rows": 17,
+        "lanes": 36
+      }
+    },
+    {
+      "destination": "W4",
+      "carried_data_words_fp2": 1024,
+      "carried_data_and_u_pad_words_fp2": 240,
+      "carried_u_coefficients_fp2": 11,
+      "carried_total_fp2": 1275,
+      "unused_cells_filled_fp2": 773,
+      "shape": {
+        "width_log": 11,
+        "depth": 16,
+        "pads": 120,
+        "queries": 120,
+        "rows": 1,
+        "lanes": 2
+      }
+    }
+  ],
+  "full_path_payload_parts_bytes": {
+    "root_in_segment_0": 32,
+    "J_fold_and_W2_root": 208,
+    "J_columns": 253000,
+    "W2_fold_and_W3_root": 240,
+    "W2_columns": 143040,
+    "W3_fold_and_W4_root": 208,
+    "W3_columns": 96960,
+    "BASE_mask_root_target_responses_and_two_openings": 170096
+  },
+  "J_full_path_payload_bytes_excluding_wire_envelopes": 663784,
+  "exceeds_proposed_650000_pass_line_by_bytes": 13784,
+  "illustrative_request_using_frozen_v1_census_before_frame_reconciliation": 30979028,
+  "whole_run_accounting_draft": {
+    "rule": "union sum, not max: two source/U column relations for each pre-BASE source; one BASE column relation; one line per fold round and BASE lambda",
+    "column_relation_miss_bits_per_source": [
+      114.06620422634971,
+      114.63492614916112,
+      114.06922033046482,
+      114.37070004507204
+    ],
+    "weighted_column_error_terms": [
+      9.197737948708131e-35,
+      6.201241918101251e-35,
+      9.178529206309722e-35,
+      3.7238198389804765e-35
+    ],
+    "fold_line_and_base_lambda_error_terms": [
+      1.5407439562272535e-32,
+      9.244463737363521e-33,
+      4.814824863210167e-34,
+      1.925929945284067e-34
+    ],
+    "explicit_J_scalar_draw_positions_in_draft": 1107,
+    "small_field_allowance_numerator": 4096,
+    "J_union_error_bits": 104.9443706101511,
+    "conservative_floor_model_keep_all_v2_terms_and_add_J_bits": 97.48035564196803,
+    "replace_27_sequential_boundary_terms_model_bits": 97.48128879484186,
+    "limit": "Recompute native classifier-only counts after removing exactly those 27 entries. Do not change token-run counts or price any new profile from the rounded model. Commit/hash assumptions and statistical hiding are separate obligations."
+  },
+  "hiding_evidence": {
+    "toy_sha256": "599a07a5de2df1ee80a3510ab925c4621eda09667d46a104466293b140b31943",
+    "checked_scope": "three-place overlapping witness plus J, neighboring block views, distinct pairs, masks and pads; honest rank deficit zero in all four toy draws",
+    "specific_controls": [
+      "no J pairs",
+      "shared J pair",
+      "J queries exceed pads",
+      "missing U in J or either neighbor",
+      "neighbor queries exceed pads"
+    ],
+    "obligations_for_native": [
+      "all 54 pairs distinct and one-use",
+      "fresh per-row pads and uniform switch fill",
+      "U bound before epsilon and never separately opened at fold point",
+      "both U lanes carried with their pads",
+      "independent BASE masks",
+      "installed joint rank and exact native binding remain unproved"
+    ]
+  },
+  "decision_open": "Widen W4 to reuse the existing one-row BASE but review the full-path pass line, or specify and audit a different terminal before wiring the profile. A 1024-cell W4 is invalid.",
+  "source_draft_patch_sha256": "32358abc87c1e4dbb667a5632ca75c43c195e9fc0671a077f8bf28feb882a860",
+  "source_inventory_before_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "source_inventory_after_sha256": "a037356624db259125288f8329a81e3ec1fe96a19ea90bc402906f328ade84a1",
+  "draft_native_files_changed": [
+    "hashline/src/private_block.rs",
+    "hashline/src/private_block/joint_boundary.rs"
+  ],
+  "verified_preflight": [
+    "forward and reverse patch inventory",
+    "Rust syntax checked",
+    "locked offline CPU and Metal Cargo metadata"
+  ],
+  "not_yet_implemented": [
+    "single-oracle first fold and reused suffix",
+    "four actual IO terminal call sites",
+    "separate profile and run/wire activation",
+    "native whole-run accounting and seeded proof gate"
+  ],
+  "merged_speed_reapplication": {
+    "base_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+    "draft_sha256": "a037356624db259125288f8329a81e3ec1fe96a19ea90bc402906f328ade84a1"
+  },
+  "detached_v2_reapplication": {
+    "base_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+    "draft_sha256": "b06eddedca6b09bccf2320f6f0839065651ed2f1e9c830a3c81b360275111bdf"
+  },
+  "merged_speed_base": "178fb24679dfd867d659504b4caa22b85991f487",
+  "verified_at_utc": "2026-11-29T21:43:29Z"
+}

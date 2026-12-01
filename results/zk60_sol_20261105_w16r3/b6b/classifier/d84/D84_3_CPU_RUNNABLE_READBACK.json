@@ -1,0 +1,84 @@
+{
+  "scope": "Separate runnable-stack diagnostic repetitions. Raw private stacks and exact timing are excluded.",
+  "prerequisite_timing_sha256": "0e82062e2a7a5833e621c7d2a0426d535ab4497aab4ac336aecb4b231d0a445f",
+  "proof_block_identity": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "cases": {
+    "1": {
+      "ticks": 374,
+      "query_failures": 0,
+      "tick_cap_reached": false,
+      "state_observations": {
+        "scan": {
+          "runnable": 2,
+          "stopped": 0,
+          "waiting": 2,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        },
+        "sparse": {
+          "runnable": 337,
+          "stopped": 0,
+          "waiting": 337,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        },
+        "dense": {
+          "runnable": 35,
+          "stopped": 0,
+          "waiting": 35,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        }
+      },
+      "runnable_stack_observations": {
+        "scan": 2,
+        "sparse": 337,
+        "dense": 35
+      },
+      "scope": "Sampled task run states and ordinary user frame chains. Not a measure of on-core CPU time or spin duration.",
+      "sample_sha256": "d846376a56e7c894c2a184104f6e738a5492a2758e86a86424d941a46d34e288",
+      "guard_id": "6c49bc15f275"
+    },
+    "8": {
+      "ticks": 81,
+      "query_failures": 0,
+      "tick_cap_reached": false,
+      "state_observations": {
+        "scan": {
+          "runnable": 2,
+          "stopped": 0,
+          "waiting": 16,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        },
+        "sparse": {
+          "runnable": 360,
+          "stopped": 0,
+          "waiting": 45,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        },
+        "dense": {
+          "runnable": 34,
+          "stopped": 0,
+          "waiting": 264,
+          "uninterruptible-wait": 0,
+          "halted": 0
+        }
+      },
+      "runnable_stack_observations": {
+        "scan": 2,
+        "sparse": 360,
+        "dense": 34
+      },
+      "scope": "Sampled task run states and ordinary user frame chains. Not a measure of on-core CPU time or spin duration.",
+      "sample_sha256": "3da9922589bb50091b83fa61b73e0147ecbf78ecf3f21138a0e05565ece20b7c",
+      "guard_id": "5cd8fc212e30"
+    }
+  }
+}

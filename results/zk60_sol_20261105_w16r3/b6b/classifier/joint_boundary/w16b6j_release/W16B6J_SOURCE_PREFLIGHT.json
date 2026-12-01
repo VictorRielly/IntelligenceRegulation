@@ -1,0 +1,46 @@
+{
+  "approved_header_fixture": {
+    "failed": 0,
+    "header_helpers_sha256": "aa24c86bb2d5ae398d58f5241bf21e15cf17ab0e07e0e8702cb56960be42bb96",
+    "kind": "header helper checks on the exact staged Rust source, not endpoint/block proof or receipt checks",
+    "passed": 6
+  },
+  "manifest_sha256": "1b5f6dfee2d268e9a73b6c79590e181885bd8c673eca72544deae3e47cef08b6",
+  "metadata": {
+    "cached_dependencies_only": [
+      "blake3",
+      "rayon",
+      "sha2",
+      "metal",
+      "objc"
+    ],
+    "checked_crates_features": {
+      "astra_column_multiproof": [
+        "wide-rung"
+      ],
+      "hashline": [
+        "no-default",
+        "gpu-metal"
+      ],
+      "zk60_b6b_opening_dev": [
+        "native"
+      ],
+      "zkp_core": []
+    },
+    "guard_id": "713ef7410451",
+    "guard_peak_rss_gib": 0.83,
+    "guard_result_sha256": "9407102e31b051b333e05e842556af8a68e714c9f7198d0982371d2da5874759",
+    "log_sha256": "bc8f6a3d55137dc7b64083f99b27d63e159554b48c42661c52892b0282c7eb0d",
+    "max_child_rss_bytes_darwin": 913932288,
+    "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+    "path_crates_from_exact_candidate": 4,
+    "scope": "Metadata only, no link, native execution, proof, or receipt."
+  },
+  "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+  "packer_sha256": "0715420297b7e8bdb89d451218a261ea0fcb990e47d8596acc5bbf5e5c6dbdb5",
+  "patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+  "preflight_checker_sha256": "1c76d957d96fb0d6add9644f0e8ec078996f3574661fd12a6e2693e7b1ed813f",
+  "qualification_started": false,
+  "scope": "Source, metadata, and isolated frame helper verification. No trained or other native proof initiated.",
+  "staging_reproduced_byte_for_byte": true
+}

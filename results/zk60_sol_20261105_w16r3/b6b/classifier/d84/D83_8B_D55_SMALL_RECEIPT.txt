@@ -1,0 +1,54 @@
+D83 | A small receipt for the 8B D55 fork/join
+Source-only estimate, 2026-11-30 UTC. MB = 1,000,000 bytes.
+
+RECOMMENDATION [MODEL] — One J for the 31 internal planes. Keep the two
+caller-committed endpoints and legacy M first. Budget 38.4 MB, or 36.0 MB
+with compact M.
+
+BLOCKS [MEASURED / COUNTED] — The 818,728,672 B D55 anchor is the installed
+T128 H24 shape (32 repeated synthetic blocks, width 4,096, MLP 14,336,
+32 Q / 8 KV heads). It is a hidden-plane proof, not a trained token-head
+receipt. Pack 2,280 A and 2,516 H data rows of 2^14 plus 111/44 distinct
+mask pairs into 36/40 rows of 2^20. With two H hiding lanes, the 78 opened
+lanes match the classifier despite 8B's larger true D/F. Each fork keeps
+its own masked first fold and W2/W3/BASE switch. Old A/H costs 24,268,928
+B/block. The classifier frame averaged 1,631,033 B including an edge,
+but only its 860,969 B A/H tower transfers [MODEL]. Add D55's 26,600 B
+slots/framing and either 243,712 B old M [COUNTED] or 168,115 B compact M
+[MEASURED at 3B, ASSUMED at 8B]. Compact total is 1,055,684 B/fork.
+
+JOIN [CODE / MODEL] — D55 phase 1 already reads all 31 sealed planes via
+src.boundary_plane. Absorb the one J root, profile, row/scale map and
+62 distinct sites before S0. Fork by index and block digest. Join in
+block order, absorbing verified state, counter and claims, then draw J's
+batch after S1. No cross-fork proof dependency. At width 2^19, 31 planes
+plus mask and two U rows cost 657,232 B with J3's full paths (draws
+275/120/120/120, code logs 20/18/14/15). Two 761,728 B endpoint openings
+bring it to 2.181 MB versus 33.472 MB today. One J can fit all 33 planes
+(661,664 B, 36 physical rows), but only with new endpoint semantics or
+proofs linking the old roots. Absorbing those roots does not prove equality.
+
+RECEIPT [MODEL] — Compact M gives 35.96 MB, or 35.73–36.78 MB from the
+observed low calibration to the conditional ceiling. Old M gives 38.38 MB
+(38.88 MB ceiling). Compact M without J is 67.25 MB. All-in-J with changed
+endpoints is 34.44 MB. Towers (27.55 MB) and compact M (5.38 MB) dominate
+the 35.96 MB result. Token-head obligations are not included.
+
+COST [MEASURED / ASSUMED] — /2 Batch 2 and 3 classifier proved in
+74.794/37.440 s. Scaling by 32/26 gives 92.1/46.1 s at 8B. The old /2
+resident prover's measured 350.075 CPU-s scales to 431. Subtract
+32 × (4.290−1.918) CPU-s using the isolated CPU/Metal fold, giving 355
+CPU-s after Batch 3 [ASSUMED]. J3's synthetic +0.512 wall/+2.389 CPU-s
+translates to +0.59/+2.74 s by plane count. With ±20% transfer and 0–1
+wall/0–4 CPU-s for J, project 37–56 proof-wall s and 284–430 CPU-s.
+Scenario only, without load, sealing, checks or a fork-speedup credit.
+
+PATH [PROPOSAL] — New 8B selector in shape.rs/block_compact.rs. Reuse
+/2 schedules, log-21 NTT, TowerWire, protocol.rs cores and Batch 3 fold.
+Add profile-bound head/fork/tail to run_fork.rs/run_fork_wire.rs. Adapt
+joint_boundary.rs/JointWire for J31 and mixed compact/legacy IO sites.
+Use the existing sealed source and CPU guest. Recount run.rs and D55
+transcript/floor, and review the joint view. Gate one block, then one-
+and six-fork parity, rejection controls and legacy D55 replay.
+No native work. Arithmetic and pins in price_d83_8b_d55.py and the
+adjacent D83_8B_D55_RECEIPT_COUNT.json.

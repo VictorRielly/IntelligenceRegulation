@@ -1,0 +1,55 @@
+{
+  "base_config_sha256": "6b44fec86d3976951c95b7020cbd77d75d85b49b7c5ae20146ec84636a89a20a",
+  "benchmark_source_sha256": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+  "builds": {
+    "guest": {
+      "build_log_sha256": "84d2f1f435264033004121043bac96007b8a00734a529454a133cac4460b5700",
+      "executable_sha256": "09a66927d2026fc26efe945bcbd7a637cd1e70cc15e8f02e59a3a7bd42c85afe",
+      "guard_id": "afd156c1a1d8",
+      "guard_sha256": "ed57e2dc6179002a5d1bd64f2e05a2dbee12718d8599fb2ec6b90ad3267c225b",
+      "metal_linked": false,
+      "wall_s": 61.27029728889465
+    },
+    "prover": {
+      "build_log_sha256": "1e769daf237a71b33a1cf56c450f8704f3c38165a02292b2e43034a891516c21",
+      "executable_sha256": "552b4e9b1b2af2ba05b03eae7ad7c9c2e8f0e7f55a5b156164072d4af0d936b6",
+      "guard_id": "86402a0a8706",
+      "guard_sha256": "216115af8aeb8dfefbdf283403552d15e65eb29a45e9194e6297c04f0feaf5a1",
+      "metal_linked": true,
+      "wall_s": 72.61345314979553
+    }
+  },
+  "candidate_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "clean_source_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "component_guards": {
+    "column": {
+      "column-1": "533ce7575c0d",
+      "column-3": "0be0dd2dc4af",
+      "column-8": "33cc124d076c",
+      "reference-1": "6df1b0413b1d"
+    },
+    "owner": {
+      "1": "473d7783683d",
+      "3": "f8068c473392",
+      "8": "c6c984177b47"
+    }
+  },
+  "crates": 6,
+  "current_explicit_benchmark_configs": [
+    {
+      "configuration_sha256": "80eb1a931b791a6eda5895aa454c023727d214c3d7480608ab5a1295bdd78e06",
+      "explicit_slots": 1
+    }
+  ],
+  "file_count": 351,
+  "independent_column_sha256": "e0bc820a23d67fb8b66801232c21daa7b6ef6a51fc6b68a85f8de1c8174db7ec",
+  "independent_owner_sha256": "a2fa7798b3567b0995b2ef54a3f26ae7ff2021ad2e20ac39b2eb7d8eee6f8ba9",
+  "isolated_component_controls_sha256": "96dc1efa6076c35adca4a6f78e78302c9090210ddc23c698578822697f5ed158",
+  "overlay_changed_paths": [
+    "hashline/src/private_block/token_io/classify_serve.rs",
+    "hashline/src/private_block/token_io/classify_w16r2.rs"
+  ],
+  "overlay_sha256": "6baa852cc7269f0938d722c7d9420ee8af51e414740d28b228541fb57413f3b7",
+  "published_component_controls_sha256": "9495cc911c129bce9fb2530a3176def1b75eab4eb3690eefbbf813095ed5eba7",
+  "scope": "Retained stream benchmark build and component evidence only. No measured stream throughput or slot selection."
+}

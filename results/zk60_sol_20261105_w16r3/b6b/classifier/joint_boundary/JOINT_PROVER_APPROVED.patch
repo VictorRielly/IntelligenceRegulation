@@ -1,0 +1,60 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -23,6 +23,12 @@
+     WideBackendMode::from_env()
+         .map(WideBridge)
+         .map_err(|e| format!("B6b wide encoder: {e}"))
++}
++
++// J uses the same optional runtime encoder as the existing compact source.
++// It does not use the attached block tower as its commitment owner.
++pub(super) fn joint_row_encoder() -> Result<impl B6bWideRowEncoder, String> {
++    wide_encoder()
+ }
+ 
+ pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+@@ -17,7 +17,12 @@
+ pub(super) const SOURCE_CODE_LOG: u32 = 20;
+ pub(super) const FOLD_ROUNDS: usize = 5;
+ // Width log, code log, fresh pads and opened columns, respectively.
+-pub(super) const DESTINATIONS: [[u32; 4]; 3] = [[14, 19, 120, 120], [10, 15, 120, 120], [11, 16, 120, 120]];
++// The independent J profile, not the wire, supplies these domains and query counts.
++// Pricing uses N = 2^code_log, K = width + pads, e = floor((N - K)/2),
++// and miss = (1 - (e+1)/N)^queries. Charge two relations at J/W2/W3
++// (folded data and U) and one BASE lambda-combined relation. Both BASE
++// trees are authenticated, but they produce one combined codeword test.
++pub(super) const DESTINATIONS: [[u32; 4]; 3] = [[14, 18, 120, 120], [10, 14, 120, 120], [11, 15, 120, 120]];
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub(super) enum Stage { InC, Block(usize), OutC }
+@@ -257,6 +262,13 @@
+ }
+ 
+ impl UnboundProver {
++    /// Use the installed runtime's CPU/Metal policy for J's source rows.
++    /// The caller owns the frozen sealing-pass planes, in boundary order.
++    pub(super) fn prepare_runtime(planes: &[&[i16]], ntt: &NttTables) -> Result<Self, String> {
++        let encoder = super::block_compact::joint_row_encoder()?;
++        Self::prepare(planes, ntt, &encoder)
++    }
++
+     pub(super) fn prepare(planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
+         let tower = installed_tower()?;
+         let mut coins = Coins::from_os().map_err(adapter)?;
+@@ -328,7 +340,11 @@
+         assert_eq!(wire.source.logical_rows(), 28);
+         assert_eq!(wire.source.physical_lanes(), 30);
+         assert_eq!((wire.w2.logical_rows(), wire.w3.logical_rows(), wire.w4.logical_rows()), (33, 17, 1));
+-        assert_eq!(tower.ordinary_payload_bytes() + 32, 663_784);
++        assert_eq!([wire.source.depth(), wire.w2.depth(), wire.w3.depth(), wire.w4.depth()], [20, 18, 14, 15]);
++        assert_eq!([wire.source.checks(), wire.w2.checks(), wire.w3.checks(), wire.w4.checks()], [275, 120, 120, 120]);
++        assert_eq!(tower.ordinary_payload_bytes() + 32, 648_424);
++        let codec = astra_column_multiproof::wide::JointWire::new(&tower).unwrap();
++        assert_eq!(codec.encoded_len() + 32, 648_432);
+     }
+ 
+     #[test]

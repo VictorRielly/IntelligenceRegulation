@@ -1,0 +1,61 @@
+{
+  "scope": "Source-only staging for separate Oracle, W3 and A12 speed gates, not a native gate result.",
+  "release_tag": "w16b6b-dev-v2",
+  "tagged_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "native_tree_verified_equal": true,
+  "variants": {
+    "oracle": {
+      "variant": "oracle",
+      "exact_base_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+      "base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+      "integration_gate_sha256": "81cd5807c0eec931972abb54d0c4e9e40af7a208dbcf6d8102153271a58de5e9",
+      "qualification_record_sha256": "ac8698c64c6353a27f18bc2545a4c56b0c66f13aa9ff57c022ea37516e5e9357",
+      "native_checks_executed": false,
+      "candidate_sha256": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5",
+      "seeded_record_sha256": "6e1b52aa56993dcef905f82449c0317fa0b9102058e2607c038faeffb66ecccc",
+      "clean_record_sha256": "31286732e75315431c8a71606418305fc29e91e73f5e55dcfbc760b4ca5d3152",
+      "changed_sources": {
+        "wide/row_fold/native.rs": "7eff957b5faefbfb9be77f17881cff5ca46ecbeb4464abbb8002c1cf4f4792fd",
+        "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+        "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+      }
+    },
+    "w3": {
+      "variant": "w3",
+      "exact_base_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+      "base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+      "integration_gate_sha256": "81cd5807c0eec931972abb54d0c4e9e40af7a208dbcf6d8102153271a58de5e9",
+      "qualification_record_sha256": "ac8698c64c6353a27f18bc2545a4c56b0c66f13aa9ff57c022ea37516e5e9357",
+      "native_checks_executed": false,
+      "candidate_sha256": "0948580a4b3647f8cba26a52c270a980dc824e044b66893231be90b95578014d",
+      "seeded_record_sha256": "95c95fcb9ffc5ff768c3fd73aebf9099f712cb083734e8a47ca1bf388808aa94",
+      "clean_record_sha256": "fe87f78f974850f4012f83cefdbf2eaf58491d559cf3653e7def63da5d36a49f",
+      "changed_sources": {
+        "wide/row_fold/native.rs": "de1d8e3859d611120ef0ebdc218cc71c71100a18e4f973abfaefb12adb9acfbd",
+        "wide/row_fold/native/tower.rs": "f613126c8ae40a94281d45dec62e5cae37d9ef4880cafce6b3ecc5c259e40cd8"
+      }
+    },
+    "a12": {
+      "variant": "a12",
+      "exact_base_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+      "base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+      "integration_gate_sha256": "81cd5807c0eec931972abb54d0c4e9e40af7a208dbcf6d8102153271a58de5e9",
+      "qualification_record_sha256": "ac8698c64c6353a27f18bc2545a4c56b0c66f13aa9ff57c022ea37516e5e9357",
+      "native_checks_executed": false,
+      "candidate_sha256": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc",
+      "changed_sources": {
+        "hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+        "hashline/src/private_block/argument.rs": "3969471c59cc78acf705fe24ee2b026a5db9be8a9472e68baed81b8684290e3f",
+        "hashline/src/private_block/protocol.rs": "b705dda713ec85f45d50adedda49bc357299cabfd8adb177e1289097ec63ce9f"
+      },
+      "a12_inputs_sha256": "df48243eb2e1bda7d6a87475a2ad74dad5c732d67e9c5173c2a6c37f529d1401",
+      "checked_exact_git_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47"
+    }
+  },
+  "native_started": false,
+  "verified_helper_sha256": {
+    "check_revision2_cpu_followup.py": "be7354926dac32dd24da481bf2932a624736d7e0d236f6eb28bc523ef435ac6a",
+    "check_oracle_seeded.py": "06cf0f4eeb6d98ce11c233f32ffffcc79b7c60745232f21f03f7fb9da80601e1",
+    "check_a12_residency.py": "6fdc919465ffd4a2e19b21e887a66f72e58e7d277d0026d39790a8a73d6488e0"
+  }
+}

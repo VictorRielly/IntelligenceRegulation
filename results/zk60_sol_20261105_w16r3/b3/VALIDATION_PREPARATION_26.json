@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-12T06:30:10.095993+00:00",
+  "pins": {
+    "results/zk60_sol_20261105_w16r3/b3/run_validation26.py": "877968ea096e6e55e1f857f2850c1b93c5cb2f40f225c7ffbe0446c9ecde78f4",
+    "results/zk60_sol_20261105_w16r3/b3/run_packed23.py": "1f100cbcc06537625abd0d3ba547822c10309636ec768b56c020a69aa0edfd46",
+    "results/zk60_sol_20261105_w16r3/b3/PACKED_PREPARATION_22.json": "376e7ce53507953f2c8579055750afb2f4540bb732e190bde4f993fade654591",
+    "results/zk60_sol_20261105_w16r3/b3/guard_gap_exec.py": "7beb5dc71ac87b44b884fd560213c4069e4e3019dbf0cb160f8fda80ec06352c",
+    "scripts/zk60_resource_guard.py": "ed8b5b38660c88f723be8c0293f48b6a38f54099d143f37ea2fcf9be4b410f17",
+    "results/zk60_sol_20261111_mac_validation/RootCut.lean": "bd8babaa8121a72c6938afdf27433cec6855157f81a70ccbc6a69478382a60e0"
+  },
+  "actions": [
+    "one offline locked two-job build and five B3 CPU gates on frozen source22",
+    "one guarded single-thread Lean candidate check; preserve source and .olean inputs",
+    "no network/GPU/Git/main-source changes"
+  ],
+  "prior_L1GB_check": "RootCut import exceeded the explicit1024MB interpreter heap; no theorem acceptance."
+}

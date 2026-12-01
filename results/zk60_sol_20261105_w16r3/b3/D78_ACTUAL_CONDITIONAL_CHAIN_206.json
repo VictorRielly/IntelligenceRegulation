@@ -1,0 +1,59 @@
+{
+  "utc": "2026-11-16T08:01:27.426507+00:00",
+  "actual_native_capture": 190,
+  "status": "CONDITIONAL_OBSERVED_RUN_CHAIN_AND_MASKS_PASS",
+  "slots": 55,
+  "mask_openings": 4,
+  "pcs_fs_openings": 13,
+  "pcs_equations_and_merkle_checked": false,
+  "stage_endpoints": [
+    {
+      "stage": 0,
+      "state": "6ed4366b80c84ccb34463f5d26f30f288107cc9d3bfb76f05467493211ba9539",
+      "counter": 408
+    },
+    {
+      "stage": 1,
+      "state": "9302214335a79e67d1c001761a6d049c96239922f9ae0c7b2cb5ff1600291d38",
+      "counter": 2190
+    },
+    {
+      "stage": 2,
+      "state": "f70c0383808be8f5471e4fd1c78f4c34030e93d1bfbccc90e764d11ad83fcc45",
+      "counter": 3972
+    },
+    {
+      "stage": 3,
+      "state": "b7c346693c0a10bfee3ffbd304adbe4893846c06f093085f53a779df588bf505",
+      "counter": 4815
+    }
+  ],
+  "proof_or_privacy_acceptance": false,
+  "pending": [
+    "definition/public-table provenance",
+    "independently derived joint PCS claims",
+    "independent serialized-wire decoding",
+    "endpoint specs/full schedule derivation",
+    "nonlinear/rank/privacy gates"
+  ],
+  "initial_counter": 0,
+  "terminal_counter": 4815,
+  "terminal_state": "b7c346693c0a10bfee3ffbd304adbe4893846c06f093085f53a779df588bf505",
+  "late_tag_atomic_refusal": true,
+  "host_requests": 0,
+  "wall_seconds": 8.44153804203961,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 250757120,
+  "scope": "Continuous actual190 capture FS chain from independentlyderivedheadercounter0: all55slots/definitiondraws/B2descriptors/sumchecks/terminals,4completeMopenings(allMerkle+polynomialchecks),13PCStranscriptsegments/derivedgroupkeys/lambdas/proximitychallenges/clearabsorbs/indices,and8positiontags. No checkpoint seeds state/counter. PCS equations/columns notcheckedhere; claims/hostcoefficients/definitionprovenance/INOUTpolynomials remainconditional. Fixture-specific geometry/counts;notgeneralD78gate orprivacyadmission.",
+  "pins": {
+    "probe_actual_chain206.py": "ff1158b5814e5ac653a3f8935a84a89ec7cb3781ddf2973a5a1140b56274d184",
+    "d78_capture_chain205.py": "3146f02e41c5d103799b001f4fa6e7dac96a0a7605912f8fc423dd5c14d4a8b0",
+    "d78_mask_functionals203.py": "6f82aca70e1600a7908900236e09c1bc9cfe008d2191b8dc089c0aee46169240",
+    "d78_public_mask201.py": "39390c87f91ef30d75b5fd323422654cec34849d3f154582cb978ae9fe8f93ce",
+    "d78_public_pcs193.py": "2fed9996d9b4011569b639086ae89bccb2e2f7c9cd81f090fe8a580644714bb2",
+    "d78_public_transcript186.py": "83ced07bc09b55829fb91e5a1d643aa156808902f14c9b7e4c2da63f14e006d7",
+    "D78_ACTUAL_PROGRAM_FUNCTIONAL_FALSIFIERS_204.json": "e65d500da0f4e8f95bb30a85b12138e194d434d7cb0c246cffe2d8df3028c8cb",
+    "D78_PUBLIC_MASK_FALSIFIERS_202.json": "0ac86cf8f07a290917bcdacb568842ab5328799205895deb705c7cf4e589875a",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2"
+  }
+}

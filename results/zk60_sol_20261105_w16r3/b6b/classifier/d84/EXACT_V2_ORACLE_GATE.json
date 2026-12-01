@@ -1,0 +1,63 @@
+{
+  "variant": "oracle",
+  "guard_run_id": "99fe53cc1ccb",
+  "guard_finished_utc": "2026-11-29T22:40:34Z",
+  "guard_runtime_s": 934.3366401195526,
+  "peak_rss_gib": 6.3,
+  "tagged_native_base": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "candidate_source_sha256": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5",
+  "first_block_parity": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "seeded_fixture_logs": [
+    {
+      "leaf": "frozen-1",
+      "fixture_log_sha256": "37c93d0f9cebf09822b218ddc7a820a868f6828c74f10ee2522f1f95c311238d"
+    },
+    {
+      "leaf": "tiled-1",
+      "fixture_log_sha256": "4ff044b617360319eb30fa7c27462344cd9ded4a78ce89fb736a239c2dcea287"
+    },
+    {
+      "leaf": "tiled-3",
+      "fixture_log_sha256": "7244fdb635c82e314cec25717bcd0f2cc07c7597538346b841b8bbdfe67108cf"
+    },
+    {
+      "leaf": "tiled-8",
+      "fixture_log_sha256": "ffc774e0786edfcec00968db3797b4aff8255427a92718f45351914331c981ad"
+    }
+  ],
+  "scope_evidence": {
+    "registry_layout_and_golden_passed": true,
+    "frozen_archives_replayed": {
+      "W16R2": {
+        "proof_bytes": 669561472,
+        "frames": 28,
+        "verified": true,
+        "replay_log_sha256": "c833abd338a9a73f9dfb72f3079902a5c9525c6189ba6ab484002f74884f10cd"
+      },
+      "/1": {
+        "proof_bytes": 45808552,
+        "frames": 28,
+        "verified": true,
+        "replay_log_sha256": "831897c852f82dbd34bad2ed2f280045f81813e7d40a7983a1c8b2a77b53377a"
+      },
+      "/2": {
+        "proof_bytes": 46175696,
+        "frames": 28,
+        "verified": true,
+        "replay_log_sha256": "cc9f32c5c89c0a4b97f54ed97b358feb3b2dcba95e7509c1e63be91f239bdb93"
+      }
+    },
+    "native_verify_s_from_archived_replays": {
+      "/1": 12.281,
+      "/2": 12.501
+    },
+    "no_metal_guest_sha256": "14a889b2d167367dc1015ed4a2ff7dff3ba87978831dc718e02199c0af2739c2"
+  },
+  "guard_record_sha256": "8019507acc05e7f5e0f29e71833ff698479f1179a0db7ca876a49a16dac46f74",
+  "native_result_sha256": "1bc3e372402de6cf40f5b0deaff9cd45c948ffa5c772532d0908b4f57366810f"
+}

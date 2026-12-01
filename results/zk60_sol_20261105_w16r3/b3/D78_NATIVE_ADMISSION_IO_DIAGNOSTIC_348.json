@@ -1,0 +1,112 @@
+{
+  "utc": "2026-11-16T19:36:21.315902+00:00",
+  "status": "SAVED_ADMISSION_CASE_ORDINARY_LAYOUT_MISMATCH_DIAGNOSED_AND_STRICT_OFFLINE_CHECKS_PASS",
+  "saved_case": "first Rung outer registry_checked=false only",
+  "source_layout_mode": "Layout::for_shape ordinary default;not a Points mode flag",
+  "source_recipe_IO_differences": [
+    {
+      "physical": 14,
+      "table": 57,
+      "members": [
+        14,
+        17,
+        21,
+        22
+      ],
+      "ordinary_mask_row": 1,
+      "shared_mask_row": 3
+    }
+  ],
+  "strict_private_descriptor_counts": {
+    "logical_parts": 186,
+    "physical_parts": 186,
+    "logical_fanouts": 0,
+    "physical_fanouts": 0,
+    "logical_fanout_parts": 0,
+    "physical_fanout_parts": 0,
+    "native_weight_values": 0
+  },
+  "ordinary_descriptor_mutations_refused": 14,
+  "controls": [
+    {
+      "control": "ordinary claim",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary terminal",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary part",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary local_main",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary log_size",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary mask_row",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary extension_round",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary role",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary slice offset",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary coefficient",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary coordinate",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary boolean claim",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary logical incoming changed to shared site",
+      "message": "native private descriptor fields"
+    },
+    {
+      "control": "ordinary physical incoming changed to shared site",
+      "message": "native private descriptor fields"
+    }
+  ],
+  "saved_logical_physical_expression_evaluations": 1008,
+  "saved_definition_stream_checked": true,
+  "raw_matrix_columns_available_or_checked": false,
+  "full_native_345_both_modes_or_three_profiles_executed": false,
+  "native_constructor_or_capture_source_changed": false,
+  "host_requests": 0,
+  "resource_guard_started": false,
+  "scope": "Original303failure is reproduced with298shared-boundarydefault.344selectsboundary_ioFalsefromtheunchanged301driver'sactualLayout::for_shapecall;B::endpointreadsLayout::io_mask_row,whoseordinarydefaultisendpoint_rows-5forbothends. Actualtokenstagescallwith_io_mask_rowsandretainincomingdata+2in243/249/298. Sourcefalse/true recipes differonlytheincomingprivate maskrow(1vs3atRung);allremainingprivatefields,tableorder/hosts,definition-onlyFSand1008logical/physicalsyntheticexpressionevaluationsmatchthesavedfirstRungrecord. Fourteen targetedfield/sitealterationsrefuse,includingbothlogicalandphysicalincomingchangedtosharedrow. No observeddescriptorrewritten,no comparisonfielddropped,native301source/binaryunchanged. Rawfoldcolumns/coefficientswereintentionallystrippedby302failurehandlerandarenot checkedbythisofflineaudit. Full345runtime,bothmodes,all3geometries/2registrypaths/realmatrixfolds/50nativerefusals/8cacheunitsstillrequired. NativeactualAcc/proofledger,genericcheckpoint/P1privacy/formal/freeze remainopen.",
+  "wall_seconds": 0.29109900002367795,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 43270144,
+  "pins": {
+    "audit_admission_io348.py": "05a40c5a97f8c99195dd8f05209b471b0aedbe7fb2590460b603134d9c359718",
+    "d78_native_admission_io344.py": "a9f7d346492e352d6c94e3a90fd913581a9c6dc9625dba516b0042fb1c13952c",
+    "check_native_admission345.py": "bab26d900bfa800878d8b2f3c59de8d0d3bdb792f27053b4890e988db54c46b8",
+    "d78-native-admission303/outer.failure.sanitized.json": "2b809175a6971488253afb60ddbb475f6faef3d4ac10ceffe5c69a97bb48cac3",
+    "SOURCE-d78-301.json": "5a3a0a103558865c60f220a7a5187bdec649a686fb0362c26f33a585b68728e2",
+    "d78-native-admission303/attempt-000/outer.log": "e05ecc03062e13e9dc1eb700a0927c74006982c6ca085a16588f54b500e67d13",
+    "d78-native-admission303/attempt-000/outer.guard.json": "8d287943556ac69051b0cebb156cdea30176040bc4ef54cef548ad9874e6fe2e",
+    "d78-native-admission303/attempt-000/terminal.json": "09143d498a3c6378caffc8dd02ac271adadabedbfeb923ef0720ebc03c6f9486",
+    "source-d78-301/hashline/src/private_block/argument.rs": "25e92564a709b8e1823e7b53d99b90ca838118609c865c7081e2e2624ea9ca13",
+    "source-d78-301/hashline/src/private_block/layout.rs": "95c2630b5bd1bb1cf9f67c28ce84f0ed199e644d002b7278a9c462950b2f0c55",
+    "source-d78-301/hashline/src/private_block/token_io/run.rs": "fc0c834952457c429f61a4d00b6ebeef1d4d6c3ccc024591638ab77fec3afbd1",
+    "D78_INDEPENDENT_INTEGRATION_REVIEW_343.json": "4f66550b1a9ba82b780a75617ceaa591f02e2f19cd0f175fad25c2aac955a8f8"
+  }
+}

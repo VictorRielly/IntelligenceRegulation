@@ -1,0 +1,76 @@
+{
+  "aggregate_trained_control_guard": {
+    "controls_results_sha256": "ccbeb6a3eba36411fbe04cd3736a57406167461b2eb670c66f328f9d387f8f02",
+    "duration_s": 1957.106731891632,
+    "guard_sha256": "767827645010dfa9f92bf8fbb99f3afa1aa67e39524ae14d28871f2a1fe6c47c",
+    "peak_rss_gib": 7.33,
+    "peak_vram_mib": 4502,
+    "run_id": "d298dbb1d872"
+  },
+  "cases": {
+    "metal-8": {
+      "all_26_blocks_exact": true,
+      "binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "fault_reaches": 0,
+      "final_cumulative_draws": 34237,
+      "fixture_cli_exit": 1,
+      "log_sha256": "5988cd6289a56426e14b0a720d74c71309cec68f554c18392b20ebf0fef6bc88",
+      "matching_frame_candidates": 26,
+      "publication_or_owner_artifacts": 0,
+      "stamp_sha256": "ff490bc68fc071b4a25de342c38d5f381bc5683ad83b3b67cc009462784c7194",
+      "table_counter_samples": 26,
+      "table_counter_sums": {
+        "builds_left_to_host": 0,
+        "copies": 0,
+        "deferred_builds": 208,
+        "device_builds": 208,
+        "device_tables": 3484,
+        "host_tables_beside_device": 910,
+        "no_copy_views": 52,
+        "resident_data": 364
+      },
+      "total_frame_bytes": 42398544
+    },
+    "metal-8-optional-decline": {
+      "all_26_blocks_exact": true,
+      "binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "fault_reaches": 26,
+      "final_cumulative_draws": 34237,
+      "fixture_cli_exit": 1,
+      "log_sha256": "388024c57c0d683a30de63715f4bf7bd1567b92d02eb1bb5db15b34a16b94137",
+      "matching_frame_candidates": 26,
+      "publication_or_owner_artifacts": 0,
+      "stamp_sha256": "866a4eb5f1aafe773cbd57bfc85e70648bf6abd89f301ca7f625bb32b5cad51e",
+      "table_counter_samples": 26,
+      "table_counter_sums": {
+        "builds_left_to_host": 208,
+        "copies": 0,
+        "deferred_builds": 0,
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_beside_device": 0,
+        "no_copy_views": 0,
+        "resident_data": 0
+      },
+      "total_frame_bytes": 42398544
+    },
+    "metal-required-decline": {
+      "binary_sha256": "eb8f34778526dbee426b34c9428547d45aea14eee0ed4baa0d830982aa82c665",
+      "fault_reaches": 1,
+      "fixture_cli_exit": 1,
+      "log_sha256": "ac29296497b75eb9ca5bb9e41b2d658ba78673bcd326611d31f6ec527507561e",
+      "matching_frame_candidates": 0,
+      "owner_refusal_sha256": "1d14ac2f7560e9eb76c23400eb5475e6ed9513743def99c2bf26b6da083a61d2",
+      "publication_or_owner_artifacts": 0,
+      "stamp_sha256": "0197c49575c9bc185fc18446526d44b2653a4e8e6a0faad1f61eabc86ddbd5bb",
+      "table_counter_samples": 0,
+      "table_counter_sums": {}
+    }
+  },
+  "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "cpu_and_metal_matching_block_comparisons": 130,
+  "cpu_readback_sha256": "7023876cbe4480ad7f73ad80c564cd4393b80c0ad48bebccbb5191ec106b5ed8",
+  "metal_matching_block_comparisons": 52,
+  "scope": "Retained Batch 3 trained Metal controls only. No new native work or integration approval.",
+  "shipping_native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e"
+}

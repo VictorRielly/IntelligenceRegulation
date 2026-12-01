@@ -1,0 +1,83 @@
+{
+  "scope": "Source-only rehearsal for Oracle, W3, and A12 on /2; no BAT Metal change or native release.",
+  "base_commit": "026da56dfe2a6b830151e74e80de4a3f1060f143",
+  "base_git_tree": "1381a60e42e98d946f638293981cc9cf8031cd13",
+  "base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "candidate_inventory_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "patch_sha256": "6a69a3be3fd72c0a04180bf57412630dc4a3aba4842aceee791a4a9be2f84462",
+  "native_source_file_count": 349,
+  "unchanged_integration_test_sources": 27,
+  "changed_sources": {
+    "hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+    "hashline/src/private_block/argument.rs": "3969471c59cc78acf705fe24ee2b026a5db9be8a9472e68baed81b8684290e3f",
+    "hashline/src/private_block/protocol.rs": "b705dda713ec85f45d50adedda49bc357299cabfd8adb177e1289097ec63ce9f",
+    "wide/row_fold/native.rs": "5da2841e364e4a4b4b7e1bbf850598d6576b82f734c017f4a96c0814cbcec82d",
+    "wide/row_fold/native/tower.rs": "f613126c8ae40a94281d45dec62e5cae37d9ef4880cafce6b3ecc5c259e40cd8",
+    "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+    "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+  },
+  "batch_components": [
+    "oracle",
+    "w3",
+    "a12"
+  ],
+  "local_exact_stage_pins": {
+    "oracle": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5",
+    "w3": "0948580a4b3647f8cba26a52c270a980dc824e044b66893231be90b95578014d",
+    "a12": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc"
+  },
+  "runtime_and_bat_source_hashes_unchanged": {
+    "hashline/src/gpu/metal_wide.rs": "5f1d4a7ff5b481bb700ce65542d725bd402fb2c514648913d3fca9ae92cbbe5c",
+    "hashline/src/private_block/block_compact.rs": "439424696c95081864fbc0f1159eb3ef5d8f679965d598e3d9d1c95ed27a16d0",
+    "wide/row_fold/native/bat.rs": "cca554b48fa3fbfc164601e5177ec3e808ab8df0736bd5258a512d0b0c374e8c",
+    "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0"
+  },
+  "independent_orders_match": true,
+  "whole_inventory_forward_reverse_verified": true,
+  "locked_cpu_and_metal_dependency_resolution": true,
+  "proof_or_replay_started": false,
+  "native_typechecks_without_linking": {
+    "cpu": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": null,
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 795836416,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "metal": {
+      "features": [
+        "gpu-metal"
+      ],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": null,
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6",
+        "metal": "cd0532aa9eccfc7735f5fcf71bf4320033468a1407a9c18096d7533e0ca6a9ab",
+        "objc": "01b7224ea0fc66da24e5c6f26b6d57e1b123998e4d42c1979ee570fcdbac7fe6"
+      },
+      "peak_child_rss_bytes_darwin": 886718464,
+      "linked_or_ran_native_proof_or_guest": false
+    }
+  }
+}

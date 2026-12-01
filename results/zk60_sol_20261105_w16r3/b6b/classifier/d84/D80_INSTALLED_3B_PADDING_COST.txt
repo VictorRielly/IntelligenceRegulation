@@ -1,0 +1,70 @@
+D80 | What padding costs installed W16R2 on the 3B classifier, T128
+Source census and conditional prices only. 2026-11-30 UTC. No native work.
+
+The larger cost is MLP padding, not model width. F accounts for 1,064 of
+1,376 D/F padded A/H row-equivalents. On the borrowed phase split, avoiding
+the known-zero contributions without changing the proof could save about
+0.11–0.21 GPU s/request. Physically reclaiming the D/F commitment cells
+alone would save ~0.20 s under a new profile. Neither gets close to 10×.
+
+COUNTED | Installed domains and 16,384-word commitment rows per block
+Domain   Live / scheduled positions   A/H data rows   Pad row equiv A/H
+D       393,216 /   524,288 (25.00%)      608/640           152/160
+Q       524,288 /   524,288 ( 0.00%)      192/192                 0
+Kv      131,072 /   131,072 ( 0.00%)        48/48                 0
+S       524,288 /   524,288 ( 0.00%)      256/320                 0
+F     1,179,648 / 2,097,152 (43.75%)    1,152/1,280         504/560
+These are holes within rows, not 1,376 empty rows. Of 5,110 A+H rows,
+26.93% is D/F row-equivalent padding (9.38 GB of rate-1/2 raw codeword
+storage over 26 blocks, not receipt bytes). Keep all site, proximity and
+H_U masks. S's causal mask is not geometry padding. T/Ht slot extents are
+exact but their A rows have tail slack. L is lifted from a 2,048-cell
+layout to 16,384, with 1,152 true cells. Tab has 16,384 positions per plane,
+but support is 256 for the three byte tables and per-family for 13 range
+subplanes (111,608 of 262,144 legal table positions overall, excluding H_U).
+
+COUNTED | 34,897,920 scheduled range/tuple queries per block. Outside live
+geometry: D 2,490,368, F 7,340,032 incl. 917,504 act queries, L 30,464.
+Total 9,860,864 (28.26%). Q/Kv/S have no such padding; S exp stays. This is
+query geometry, not a count of removable helpers or timed inversions.
+Using L's true 9·T instead of its nominal 16·T layout lowers the earlier
+live-query census by 1,792, with no change to its 2^25 tree scenario.
+
+ASSUMED | D65 measured 2.532 wall and 2.267 sampled GPU-busy-equivalent
+s/request, 70.89× BF16. The borrowed 8B split gives A/H 0.411/0.317 s,
+D/F slots 0.292/0.442 s, and witness 0.137 s. With linear volume pricing,
+padding is ~0.195 s in A/H commits, up to ~0.267 s of D/F slot volume and
+~0.071 s of padded projection MAC volume (243.27M → 116.39M MAC/position-
+layer). Combined 0.533 s (23.5%) is a gross geometry scenario, not a timed
+padding fraction. No credit for endpoints, Tab, L or host-only work.
+
+REMEDIES | Gross GPU s saved/request → BF16 factor, assuming full wall
+pass-through, unchanged idle and zero cost for new layout/backend work.
+Same bytes, drop committed cells/rows      0                 → 70.9×
+Same bytes, H157 exact padded-pair skip    0.112–0.207       → 65.1–67.8×
+Same bytes, trim integer projection MACs   0–0.071 modeled  → 68.9–70.9×
+New profile, 3,072-wide D, F unchanged    0.044–0.152       → 66.6–69.6×
+New profile, repack D/F A/H only          0.195             → 65.4×
+New profile, shrink all D/F geometry      0.533 stretch     → 56.0×
+
+SAME BYTES — Keep exact masked encoded words, salts, roots and queries.
+Known-zero input coefficients can save arithmetic only, not committed
+outputs. A28's half-FFT prune does not apply at installed rate 1/2 (extent
+W+280 > code half W); H pad helpers can be nonzero. H157 needs honest
+constant pad-pair relations in rounds 0–6, exact folds and matched-coin
+proof equality, as does trimming witness multiplication then restoring
+exact downstream planes. The witness ceiling is a MAC ratio, not a gain.
+
+NEW PROFILE — Fixed-W repack preserves sites and savings are commit-only:
+A/H 1,848/1,886 rows, with slots still reconstructed at original extents.
+Shrinking D's cube too gives the high side of the D-only scenario. Goldilocks
+supports an order 3·2^k but not 9·2^k (F has 9,216 columns), and the installed
+NTT/Boolean sumchecks are dyadic. Full shrink needs a different F packing or
+domain design, not a switch. All three need a new verifier, soundness and
+hiding review. No design selected. Do not add overlapping scenarios.
+
+Reprice with the admitted resident trace after clean guest acceptance.
+Direct 1-lane GPU-s will be measured there; share transfer to D65 and
+within-slot padding prices stay assumptions. See check_d80_padding_costs.py.
+Evidence: installed shape/layout/pad/range16, Metal A28, W16R2 layout read,
+D65/D86, Batch 7 phase records, and the corrected tick 28/H157 window model.

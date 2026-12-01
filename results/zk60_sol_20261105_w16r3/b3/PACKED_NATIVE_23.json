@@ -1,0 +1,117 @@
+{
+  "utc": "2026-11-12T06:52:09.826404+00:00",
+  "status": "PASS_NATIVE_B3_RAGGED_BLOCK_GATES",
+  "source_files_rehashed": 324,
+  "native_CFS_comparisons": 4,
+  "pins": {
+    "SOURCE-packed-22.json": {
+      "bytes": 53152,
+      "sha256": "dbb43cb762953c5f98973f6038118a9e8ca889b176977e0bb8fa138d6a522816"
+    },
+    "PACKED_PREPARATION_22.json": {
+      "bytes": 1705,
+      "sha256": "376e7ce53507953f2c8579055750afb2f4540bb732e190bde4f993fade654591"
+    },
+    "binaries-packed-23/MANIFEST.json": {
+      "bytes": 408,
+      "sha256": "7e75d27f69b94c977a54a1255ff15a86178d41f7f2a52a8ca601e7429c7245f2"
+    },
+    "packed-build-23.spec.json": {
+      "bytes": 726,
+      "sha256": "92922080787089bbe21c5082b6af21d5b3aca14b2499c8b5be9d0c6afe80fea9"
+    },
+    "logs/packed-build-23.log": {
+      "bytes": 110721,
+      "sha256": "2fec9d2084ad5daf3ec2cb55f04fe94f54361d6f8c5d9a60abbad9694ba48cce"
+    },
+    "logs/packed-build-23.guard.json": {
+      "bytes": 1374,
+      "sha256": "dc343fc44e4cff22733c34abb8b38f74fbf529c69eba2751eae32f2e65cd2e7c"
+    },
+    "logs/packed-build-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "packed-cfs-23.spec.json": {
+      "bytes": 820,
+      "sha256": "4ace5936ab6719071e97e84ed59bd428413026bec36d0bbbf88f677b8cf9a29b"
+    },
+    "logs/packed-cfs-23.log": {
+      "bytes": 517,
+      "sha256": "3c740a3d3c2fa68a62bc2e2c16065e21938a8692d33e003beb2e41b92da04152"
+    },
+    "logs/packed-cfs-23.guard.json": {
+      "bytes": 1548,
+      "sha256": "9948bb5da97d039b716b1243cc781d1aa871cc12d46124c1621d69e168007700"
+    },
+    "logs/packed-cfs-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "packed-map-23.spec.json": {
+      "bytes": 822,
+      "sha256": "99948367d856bea87f2477e2570fa124f279ad501e2f3245b52e9f5f50d33fe7"
+    },
+    "logs/packed-map-23.log": {
+      "bytes": 453,
+      "sha256": "81a0363fb8fd4a960ad2a160d0faf7f06c17f38bba4fcbd97d2dd68cb8cec856"
+    },
+    "logs/packed-map-23.guard.json": {
+      "bytes": 1549,
+      "sha256": "c45b3b46c0595f64ffed39b7c7c8160ec0c90fe023eeac848692fd153c82d8cb"
+    },
+    "logs/packed-map-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "packed-census-23.spec.json": {
+      "bytes": 833,
+      "sha256": "1f6ecbd8573d88b10e64d42f3684617482af78b760115985bb8c38ffe0b48ce6"
+    },
+    "logs/packed-census-23.log": {
+      "bytes": 445,
+      "sha256": "09aa2f466685512aaca11254efedf0f08a8403b9c9e3f2443bafa519a006e3d5"
+    },
+    "logs/packed-census-23.guard.json": {
+      "bytes": 1560,
+      "sha256": "da4b79627faa14a55fac6e7750e15e762fefd533646694b61386a9d84164ef4d"
+    },
+    "logs/packed-census-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "packed-sum-23.spec.json": {
+      "bytes": 809,
+      "sha256": "d537db33c9be6a40a6bd0192d29303da6f885e8e020a047d52f4ea1728130e70"
+    },
+    "logs/packed-sum-23.log": {
+      "bytes": 446,
+      "sha256": "330df41b8a5df0c068828a9b72faf8ce89b1263d6c0f8c8e3329fb07f9f7b126"
+    },
+    "logs/packed-sum-23.guard.json": {
+      "bytes": 1537,
+      "sha256": "48480d97682b0e41dafa83c50897b0c7890d75072069a66fd8de86c787fff733"
+    },
+    "logs/packed-sum-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "packed-ragged-23.spec.json": {
+      "bytes": 844,
+      "sha256": "9e39a30595bae7c21819e44a91687566a53ac5a9dfcaefda409a34b62818d2f8"
+    },
+    "logs/packed-ragged-23.log": {
+      "bytes": 539,
+      "sha256": "e07d7fc79505ce0daa6f10de968106d2c0e3fc84db1b896b3316ac465e87205d"
+    },
+    "logs/packed-ragged-23.guard.json": {
+      "bytes": 1570,
+      "sha256": "96232edc9053f6f9fada3da241ec73c6b6e23fa6e8cb4a6aeffcf5911e32a3b6"
+    },
+    "logs/packed-ragged-23.done": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "scope": "Draft compact B3 CPU block integration: production implicit evaluator/CFS parity, actual row/query map, named-source census, real T32/F3584 block/PCS roundtrip and six boundary mutation refusals. Full8B CPU/Metal/IR/table-word/rank/matched/legacy/performance/final privacy gates still owed; no stage or production acceptance."
+}

@@ -1,0 +1,82 @@
+{
+  "scope": "Prepared and typechecked test sources. No native cases, stack repetitions, or shared-guard jobs launched.",
+  "base_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "clock_inputs_sha256": "c9e97d25244ab91b93be56fd4dd22621a570b020eb42e456667129b2aabd1db2",
+  "fixture_inputs_rehashed": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activated_planes_compared_to_original": 52
+  },
+  "tools_sha256": {
+    "prepare_batch3_cpu_profile.py": "2ce6cb427150cf271ad3b6a0a14fde2ef1814a0b9ad98b41e87499da88c8a4c8",
+    "run_batch3_cpu_profile.py": "a35b9a7549c23b7f2ec613e699fc6700beed30b9ec360773447552db3b415e75",
+    "batch3_fold_clock.rs": "af06b1dc818ebbd9f08c98a08f4b59367cd456ecb7c0a0aa6dae7a398cf6de76"
+  },
+  "fixture_metadata_checks": {
+    "reference": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": "d84_first_block_fixture",
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 795017216,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "owner": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": "d84_first_block_fixture",
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 796884992,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "structural": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": "d84_first_block_fixture",
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 794951680,
+      "linked_or_ran_native_proof_or_guest": false
+    }
+  },
+  "source_repeat_matched_byte_for_byte": true,
+  "result_reader_control": "Synthetic eight-case parity and clocks accepted; altered frame identity and incomplete tile census refused.",
+  "methods": {
+    "unchanged": "Both reductions remain individually pinned without the test clock or seed overlays. No Metal hook included.",
+    "cpu_clocks": "Process CPU for each exclusive phase. Per-thread CPU accumulator strictly inside fixed sparse tiles distinguishes that work from other elapsed CPU.",
+    "stacks": "Optional /usr/bin/sample on the owned child in separate 1/8 reference repetitions after the stream. The host lacks xctrace. Wall stack samples and residual CPU cannot by themselves meter scheduler spin.",
+    "timings": "Native source replays and build parity still pending. No throughput estimate from this fixture."
+  }
+}

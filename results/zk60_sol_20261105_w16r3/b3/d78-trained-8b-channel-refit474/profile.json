@@ -1,0 +1,251 @@
+{
+  "schema": "zk60-trained-profile-export/2",
+  "kind": "profile",
+  "variant": "llama3-8b-t128-low-h24-w16r3-channel-refit474",
+  "T": 128,
+  "geometry": "llama-3-8b-t128",
+  "accuracy_stack": "low-h24-v1",
+  "model": {
+    "licence": "Meta Llama 3 Community License: LICENSE (sha256 475211637354ce4c...) and USE_POLICY.md (sha256 003513f595a20b7d...) from the pinned revision, copied into each export with NOTICE",
+    "name": "Llama-3-8B (Meta Llama 3)",
+    "repo": "NousResearch/Meta-Llama-3-8B",
+    "revision": "315b20096dc791d381d514deb5f8bd9c8d6d3061",
+    "shards_sha256": {
+      "model-00001-of-00004.safetensors": "f2c144103072514542e327fa8080bd375cb300f2d453fba9ca3aea81d0d4cf33",
+      "model-00002-of-00004.safetensors": "d9eee5f23d94405d90b7e9ff88b9443fee42f8528a658f54214c2aba7530d80c",
+      "model-00003-of-00004.safetensors": "4b8fbc5e113f69768dd8de84661ea20af8a32b734a9976144b4236c447b40ccc",
+      "model-00004-of-00004.safetensors": "5dc34e6bdf2da9e35f0d93b5c333c870f3677dc43dc3a91ea3a8ad28a1fe1acb"
+    }
+  },
+  "calibration_tool": {
+    "path": "materialize_8b_shared_calibration474.py",
+    "sha256": "703edb3cde82709c842899ec5d0032867d50fd1a73a773eb3366ce5250f7ca7f"
+  },
+  "calibration_set_sha256": "038a7df540de89dc0f7b36ea4767882de4373e05b72fc3036fd009d1e4ec585b",
+  "profile_constants": {
+    "exp_e_s": null,
+    "f_e": 9,
+    "f_p": 12,
+    "f_ro": 7,
+    "norm_ceps": 21140,
+    "norm_cn_a": null,
+    "norm_cn_m": null,
+    "norm_tn": 9,
+    "rope_theta": 500000.0,
+    "sh_ao": null,
+    "sh_g": null,
+    "sh_h": null,
+    "sh_o": 9,
+    "sh_qkv": 8,
+    "sh_r2": 0,
+    "sh_rope": 7,
+    "sh_s": null,
+    "sh_u": 0,
+    "sh_z": null,
+    "silu_member": null
+  },
+  "per_layer_constants_differ": [
+    "exp_e_s",
+    "norm_cn_a",
+    "norm_cn_m",
+    "sh_ao",
+    "sh_g",
+    "sh_h",
+    "sh_s",
+    "sh_z",
+    "silu_member"
+  ],
+  "layers": [
+    {
+      "layer": 0,
+      "dir": "layer_00",
+      "manifest_sha256": "f072833652f86bddd139c466710e4c48756a8364a8b8a39e9c00350cb7292dfe"
+    },
+    {
+      "layer": 1,
+      "dir": "layer_01",
+      "manifest_sha256": "73984f6ecf6290b5352438120faea874fa96ca92f5cc56149c87e999afed42db"
+    },
+    {
+      "layer": 2,
+      "dir": "layer_02",
+      "manifest_sha256": "a11d2208828fa6c911c484249131a44e7dfaa31a7766937a3a08a57a1f9bc390"
+    },
+    {
+      "layer": 3,
+      "dir": "layer_03",
+      "manifest_sha256": "f977237fe700ae761e90be3d2fc324274d80169fcd08441a78d42b615937301c"
+    },
+    {
+      "layer": 4,
+      "dir": "layer_04",
+      "manifest_sha256": "16da614f6dddddf31f0072821003811f17992852718543f9cb3fe521c61faac4"
+    },
+    {
+      "layer": 5,
+      "dir": "layer_05",
+      "manifest_sha256": "85bf64a86dbe1173b73936e4c1032eead52bc032f5791367f4c005796369d436"
+    },
+    {
+      "layer": 6,
+      "dir": "layer_06",
+      "manifest_sha256": "613a51006fd46a7114783cb67a5eb8e343fdeec23416bf9d801527af5f5bf75e"
+    },
+    {
+      "layer": 7,
+      "dir": "layer_07",
+      "manifest_sha256": "628d4c2c580731c3e55f58b28aad18442dffe460cdf89ab89c75eabcb7258eda"
+    },
+    {
+      "layer": 8,
+      "dir": "layer_08",
+      "manifest_sha256": "acd8fce19cbe1552a5756e978215795eaf951cc68beda1ec69f6e7ae36441b53"
+    },
+    {
+      "layer": 9,
+      "dir": "layer_09",
+      "manifest_sha256": "846e2450fba2585711599e902d04df0b10e2c347c41e2b8636b1bf0e5902caac"
+    },
+    {
+      "layer": 10,
+      "dir": "layer_10",
+      "manifest_sha256": "4eb7fe6d2fbdbedb529bed8c4619ef51cd8d5cbaf1b9c0c55a69f3bed81cd86a"
+    },
+    {
+      "layer": 11,
+      "dir": "layer_11",
+      "manifest_sha256": "b2984a4dc239aebe7ae41b9ae328c7eee05a694c12e7787c5f77a6d6187ef674"
+    },
+    {
+      "layer": 12,
+      "dir": "layer_12",
+      "manifest_sha256": "07a1a4a0564c2682014836ceb40cb650e362b4296c202d68ddea4be08c605b2f"
+    },
+    {
+      "layer": 13,
+      "dir": "layer_13",
+      "manifest_sha256": "54fdaeb8255521b2ab575c8088eac4cba37d88f1f6f95b296b7d63d3186bbb0b"
+    },
+    {
+      "layer": 14,
+      "dir": "layer_14",
+      "manifest_sha256": "e7f4b4678e667ae24f074aa7c4e528065d0936573a7ba88b52f5cfd7c4b71669"
+    },
+    {
+      "layer": 15,
+      "dir": "layer_15",
+      "manifest_sha256": "323b4551127d17dbce199b6ae15ce5396c3cffa36655da76e2107399f705a4d2"
+    },
+    {
+      "layer": 16,
+      "dir": "layer_16",
+      "manifest_sha256": "5486cba8bbbc457489f974e4cdaae3544acb97a6eb76de751a943eb7b660125f"
+    },
+    {
+      "layer": 17,
+      "dir": "layer_17",
+      "manifest_sha256": "bc82238b16eca6d23b5f2e58c9c745018d8ed5a266672b0914179cbfd6a69a05"
+    },
+    {
+      "layer": 18,
+      "dir": "layer_18",
+      "manifest_sha256": "19fa8df579718cfee98178baf05a80832d4957f6f59ab6af33ed6fe34756c4cb"
+    },
+    {
+      "layer": 19,
+      "dir": "layer_19",
+      "manifest_sha256": "76521e39bb598e6aa233ec469f4313041be36bc284a34846da43875d971e6704"
+    },
+    {
+      "layer": 20,
+      "dir": "layer_20",
+      "manifest_sha256": "5b426dd639304b6848e6b40e20707ad20817e0b774cc15950f7a77eff3b9caa9"
+    },
+    {
+      "layer": 21,
+      "dir": "layer_21",
+      "manifest_sha256": "9f50ba2371f351c984f11a3eda6590ad7a34019092d871dbd1581016494eec91"
+    },
+    {
+      "layer": 22,
+      "dir": "layer_22",
+      "manifest_sha256": "abe3d48ee6f080162d3668a67ad4a8379bb5bcdebe113e91645cf2e7fc237cde"
+    },
+    {
+      "layer": 23,
+      "dir": "layer_23",
+      "manifest_sha256": "640f87ca78c8950e44ca99349a9b316bd834d7f27cb0b601b21190e7bbca1bd9"
+    },
+    {
+      "layer": 24,
+      "dir": "layer_24",
+      "manifest_sha256": "f50bccdf4db618c3382bc9d9c2663181149ecc185b034787e4e7dbc5f1fc5340"
+    },
+    {
+      "layer": 25,
+      "dir": "layer_25",
+      "manifest_sha256": "8b712370c963435a5a440599f1d64e549e418f141875f2d1d15c86f52d6afe7e"
+    },
+    {
+      "layer": 26,
+      "dir": "layer_26",
+      "manifest_sha256": "d06309cb3b3b055e49295d293750fa9bcde0608838bca241664c0c0411e683ab"
+    },
+    {
+      "layer": 27,
+      "dir": "layer_27",
+      "manifest_sha256": "9db416f8e86d3601ef87ef4bf7e93135cf8819c43f87760c488f656cd1c0cecf"
+    },
+    {
+      "layer": 28,
+      "dir": "layer_28",
+      "manifest_sha256": "baf37930b31ff10caeb837c61d22f247c7a33448d0ed92e61b0d2f8d22f145bf"
+    },
+    {
+      "layer": 29,
+      "dir": "layer_29",
+      "manifest_sha256": "6043188360cd3e7ddca7da0c64071442ebde5549dafe4804af6a0042cc86e270"
+    },
+    {
+      "layer": 30,
+      "dir": "layer_30",
+      "manifest_sha256": "d78e69ee46d1a9842b362ecda0e4d402d7aa25755726fafa652c8cd37ca22fbc"
+    },
+    {
+      "layer": 31,
+      "dir": "layer_31",
+      "manifest_sha256": "6cfa96890de332b0bc9fdcf23a30e28da21c51f646f6b551adbe5057139e5210"
+    }
+  ],
+  "sequences": [],
+  "metadata_out_of_proof": {
+    "rotation": {
+      "embedding": "x' = x R^T before layer 0",
+      "head": "x = x' R before the final norm",
+      "kind": "randomized Sylvester Hadamard R = H diag(sign)/sqrt(4096)",
+      "seed": 1,
+      "sign_sha256": "776bc978e8ed8fc21d948d7f83deb6b5178a9ba94205a6924d10f3945e26d08b"
+    },
+    "residual_scale_s_x": 0.0013919520589849622,
+    "archived_calibration_statistics_sha256": "6c35ac699d1241a54faf611461456ca7bec67699002da4b17a1831c84a9868ff",
+    "previously_disclosed_evaluation_overlap": {
+      "perplexity_sequence_indices": [
+        22,
+        62,
+        72
+      ],
+      "reason": "These three evaluated windows were explicitly reused by the original export calibration recipe; preserved and disclosed, not newly selected."
+    },
+    "refit_plan_sha256": "f46bde68727e16229624414570d2bd1ef79b2d39e793e4ace65217e051621309"
+  },
+  "scope": "Development export fitted from the archived calibration. Full-model integer replay, original D32 and native proof are tracked separately.",
+  "score_revision": {
+    "base_profile_sha256": "235facaf046983a8c57ae03be126cb9d3ae2a6bfd5d783b7ba40f482ef0f3a91",
+    "layers": [
+      1,
+      2,
+      31
+    ],
+    "revision_tool_sha256": "6a41c725345805d22d624fbc96fec108b5476e55bf56ea353b611f161d9ed80c"
+  }
+}

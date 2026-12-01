@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-15T16:55:42.049255+00:00",
+  "status": "UNAPPLIED_ADDITIVE_PHYSICAL_PLANE_INDEX_AND_THREE_NATIVE_TESTS_PARSE_PASS",
+  "base": "SOURCE-d78-136.json",
+  "patch": "D78_CAPTURE_INDEX_138.patch",
+  "scope": "Public metadata only. New D78-only builder retains independent A/H tiling and logical claim counts; removes duplicate C1 functional alias planes; expands B3 terminal refs; exposes logical and physical B2 slot orders; emits per-piece compact offsets/logs instead of treating packed F as a power-of-two plane. Actual native definition-order test covers all R3 geometries and1..4groups, including fanout parts. Existing legacy builders/renderers remain byte-identical.",
+  "native_tests_prepared": [
+    "24native layouts across3R3profiles\u00d78gates with alias/physical/compact metadata",
+    "16actual native-definition cases against independently declared physical private-plane order; ignored/heavy",
+    "Legacy/R2 and disabled-B2/B3 controls refuse the final capture index"
+  ],
+  "limits": "Parse/preparation only. Not applied to current136 or any native build. Not a complete recorder/capture gate: B2 descriptor replay, physical CFS/host indices, EqScaled, private fanout/claim indices, IR terminal polynomials, token-stage integration and Python joint/nonlinear privacy acceptance remain.",
+  "applied": false,
+  "native_tests_passed": false,
+  "privacy_acceptance": false,
+  "pins": {
+    "SOURCE-d78-136.json": "6a5723858ae678dde2eacf5c8d8afbfd64e9dced37f4ec7f5d912aa9b02fa597",
+    "prepare_capture_index138.py": "1414da99df2ab2cec23e568dd0acd414c8a187f3a140c989212e54d6e2da81c8",
+    "d78-capture-index138/hashline/src/private_block/plane_index.rs": "9b0f3df07736e72fbb2eac83f18161c5b043707ee5f281b1f68377cb180192c6",
+    "d78-capture-index138/hashline/src/private_block/w16r3_tests.rs": "8c9b5f789f97765f7395ac7bb2d3679ee19e71337bad98d63f7171b8a50493d9",
+    "D78_CAPTURE_INDEX_138.patch": "22d582a40e874b1664a3cf80787bf898ba865ce19f4c990949203777bdebf519"
+  }
+}

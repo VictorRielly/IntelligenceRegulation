@@ -1,0 +1,30 @@
+{
+  "builds_planned": 3,
+  "diagnostic_directory_contains_no_other_artifacts": true,
+  "exact_caller_and_refusal_source_sha256": {
+    "classify_cli.rs": "14026240c1262a3dc1dcda14614d550dc535a402780f02c05e676872dde9a4b1",
+    "trained_block.rs": "711ad74b01590f731effde42caa9a7209401cfaa909a26e3abe86fca90ec1dd9"
+  },
+  "launched": false,
+  "native_cases_planned": 14,
+  "owner_only_diagnostic": "exactly one diagnostic/refusals.log, validated privately, digest only in report",
+  "pinned_plan_sha256": "438fc000a533f1ece82bad16156e46365c0dfd1e99acedae39f2c9ab8aaa96c5",
+  "portable_tests_passed": 11,
+  "portable_tests_sha256": "7b4e25a273983ab142f7cac995ea694dd32dc1405d79df1890b47267ea65ffbc",
+  "previous_v3_preflight_sha256": "2134c20cb703c763c80126fdb1082710bbc9f7a91bf30cf43681126fa9401f09",
+  "reader_sha256": "63aa9ada4c3883a76106172629de7594daabd4e02c9a8025f072d8164a7ce8c0",
+  "scope": "Reader-only fix for exact production D65 outer refusal. No Rust overlay change, no new native execution.",
+  "supported_public_event": {
+    "command": "classify-prove",
+    "detail": "owner-private",
+    "error": "refused",
+    "event": "refused"
+  },
+  "unchanged_shipping_j_patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+  "unchanged_v3_inputs_sha256": "1b64b97e727a95f2cfad19001b53c53ec8c0957acf2460be572645d0f5902415",
+  "unchanged_v3_overlay_patches": {
+    "J_FIXED_CALLER_BATCH3.patch": "62c8a668bea817f2f774399f14212c9853d602bfd14d46de5416d1ddf01a213c",
+    "J_FIXED_CALLER_CANDIDATE.patch": "94818edd748798f1aab9481fd3cec57db25cc42d81e024490748165bbd86a46a"
+  },
+  "unchanged_v3_rust_typecheck_guard": "df905df47ac3"
+}

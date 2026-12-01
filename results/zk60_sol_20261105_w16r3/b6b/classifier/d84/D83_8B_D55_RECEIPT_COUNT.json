@@ -1,0 +1,61 @@
+{
+  "classifier_measured": {
+    "J3_bytes": 648432,
+    "M_bytes_mean": 168115.38461538462,
+    "block_frame_bytes_mean": 1631032.6153846155,
+    "tower_bytes_mean_including_length": 860968.6153846154
+  },
+  "counted": {
+    "A_H_physical_lanes": 78,
+    "fork_slot_and_header_bytes": 26600,
+    "legacy_A_H_per_block": [
+      15619648,
+      8649280
+    ],
+    "legacy_M_bytes_per_block": 243712,
+    "legacy_boundaries_bytes": 31948352,
+    "legacy_endpoints_bytes": 1523456,
+    "measured_legacy_reconciled_bytes": 818728672,
+    "wide_A_H_rows": [
+      36,
+      40
+    ]
+  },
+  "inputs_sha256": {
+    "D55_census": "9fec16782b2c6a7ad1ee5e33e70ba0b51da890dbc9349db57a7884fedc91903e",
+    "J3": "73b99fff35ce1b26d65f54e4d3d1f18d72f6863864b21c8311c9de10e8213831",
+    "batch2": "d9d9561385b2156aab43843a55e4dfc92d71ac025e0c460d1e3a23e6f74588d0",
+    "batch3": "cddb92d993bb5d661a48c011c84552047dcdc2ecde5751168098bde1e7772b21",
+    "first_fold": "a116741b899b9478b3a0b0da5869232883abbcddb67a8ca051cb995d5a02f42e",
+    "stream_cpu": "436ae39900d7f7604c43429ac85ac6397552a1c9ebb75b15d027913618101a61"
+  },
+  "model_bytes": {
+    "J31_root_plus_payload": 657232,
+    "J33_root_plus_payload": 661664,
+    "compact_M_J31_conditioned_ceiling": 36778644,
+    "compact_M_J31_low_observed_transfer": 35734164,
+    "compact_M_J31_mean": 35962772,
+    "compact_M_unmodified_join_mean": 67254880,
+    "old_M_J31_conditioned_ceiling": 38875668,
+    "old_M_J31_mean": 38381864,
+    "revised_statement_J33_compact_M_mean": 34443748,
+    "same_statement_J31_root_payload_and_retained_endpoints": 2180688
+  },
+  "scope": "MODELED D55 hidden-plane T128 envelope on measured synthetic 8B W16R2 geometry, not a proved 8B B6b/J result.",
+  "timing_assumed": {
+    "J31_analogy_extra_cpu_s": 2.7434896666666666,
+    "J31_analogy_extra_wall_s": 0.588054452925926,
+    "batch2_process_cpu_s": 430.86102564102566,
+    "batch2_proof_wall_s": 92.05415384615385,
+    "batch3_plus_J_cpu_s_scenario": [
+      283.9656205128205,
+      429.9484307692308
+    ],
+    "batch3_plus_J_wall_s_scenario": [
+      36.864,
+      56.296
+    ],
+    "batch3_process_cpu_s": 354.95702564102567,
+    "batch3_proof_wall_s": 46.08
+  }
+}

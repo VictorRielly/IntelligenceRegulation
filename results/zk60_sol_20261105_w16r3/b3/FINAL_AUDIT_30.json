@@ -1,0 +1,31 @@
+{
+  "utc": "2026-11-12T07:26:07.567770+00:00",
+  "status": "PASS_B3_CPU_COMPONENT_AND_ROOTCUT_LEMMA",
+  "HEAD": "eee3eb5717dea88d0fc48dc00f6aef389d52af3a",
+  "native_focused_tests": 5,
+  "native_source_files": 324,
+  "mac_tests": 19,
+  "lean_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "all_owned_launches_terminal": true,
+  "full_goal_complete": false,
+  "limitations": [
+    "The ragged native test uses public synthetic diagonal weights, verifies a core in-process and is not fresh-process whole-receipt or trained8B evidence.",
+    "The generic Lean lemma reconstructs an actually absorbed root for a fixed oracle computation; it does not wire all run extraction/coverage/membership premises or prove ProductionReady.",
+    "The source22 component is on the pinned November6 base. Current-main text forward24/25 is reviewed but not built or accepted.",
+    "Final D78 scope, full8B/Metal/legacy/rank/capture/matched/performance and bundled Lean/privacy remain."
+  ],
+  "pins": {
+    "results/zk60_sol_20261105_w16r3/b3/VALIDATION_AUDIT_28.json": "2750077a64caa5f48cf747f3f084b8d6d8c355b7ad4c02c4277e158e890ffea3",
+    "results/zk60_sol_20261105_w16r3/b3/ROOT_CUT_29.json": "fff14439c2e1fa2e8fbd87f0310837e3d59d054c1274b2e7418511c99d69509f",
+    "results/zk60_sol_20261105_w16r3/b3/SOURCE-packed-22.json": "dbb43cb762953c5f98973f6038118a9e8ca889b176977e0bb8fa138d6a522816",
+    "results/zk60_sol_20261105_w16r3/b3/PACKED_NATIVE_23.json": "83513a139229cd20be67aef567702de18df7ade272dcd541189ec6e46f615be1",
+    "results/zk60_sol_20261105_w16r3/b3/CONTINUATION_20261112.md": "4b62fed708ae8a2eed5fe5e5f27d5fd2b1f01fe5f730422f26e684bf4acf8695",
+    "results/zk60_sol_20261105_w16r3/b3/EXPANDED_SCOPE_27.json": "e4ed7a899d5d2fa9a5bd4a23bdc8b21f357fe7b90edf4fa4552f6288486188fe",
+    "results/zk60_sol_20261111_mac_validation/RootCut_v2.lean": "35fc1fa46ff6657842dd5ebdd104cec904376e32004dd0260694e1337f924ca7",
+    "results/zk60_sol_20261111_mac_validation/ROOT_CUT_REVIEW.md": "8c01cecafa8103c7767aedc55646ef8120da6f83ebe263a2210737aa19713d04",
+    "results/zk60_sol_20261111_mac_validation/AUDIT.json": "ff5c876fc0f5c29f177226266e1ac7bb62ed7a243d084bd0b6f1675e5a0c8098"
+  }
+}

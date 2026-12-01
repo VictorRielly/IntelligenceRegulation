@@ -1,0 +1,64 @@
+D80 | What limits installed W16R2 on this M3 Ultra?
+Retained evidence only. No new measurement and no protocol choice.
+
+MEASURED (D65/D86, trained 3B) — 48 steady T128 requests completed in
+121.532 s at 89.54% sampled whole-device GPU activity. Installed proving
+ran at 50.555 padded positions/s vs 3,583.588 raw BF16, or 70.89× overhead.
+DERIVED — 2.532 s wall and 2.267 GPU-busy-equivalent s/request (17.71 ms
+per proved position), including any witness-writer activity. Removing all
+idle time alone would still leave 63.47×. Reaching 10× requires at least
+84.2% less GPU work even if all remaining wall time is GPU work.
+
+D65's 117 activity intervals contain no kernel labels. The phase split
+below is ASSUMED, not measured at 3B. It transfers the older Batch 7 8B
+labelled GPU trace on the same host, using its overlapped serve4 mix.
+COUNTED — both layouts commit 2,504 A + 2,606 H rows of width 2^14.
+ASSUMED — split the historical witness/prover overlap equally, then scale
+historical prover label shares to the remainder of D65's total. NTT and
+leaf hashing share a buffer. There is no defensible split within it.
+
+Estimated phase                  busy s/request    ms/proved position
+A commitment                             0.411                 3.21
+H commitment                             0.317                 2.48
+Five domain zero-check slots (14–18)      1.054                 8.24
+Table-helper slot (19)                   0.079                 0.62
+Other prover slots, endpoints, gathers  0.268                 2.10
+Witness share                            0.137                 1.07
+
+Conditional 3B BF16 factors (DERIVED). Keep the 0.265 s/request idle
+remainder fixed and charge each candidate's estimated GPU budget at
+3,583.588 raw positions/s. These are scenarios, not performance results.
+
+A | 82–135×. COUNTED G3 retires nearly all H helper and mask rows. The
+    historical helper-commit/open and modelled fractions of slots 14–19
+    imply 0.439–0.637 s gross saved (DERIVED with proxy shares). The old
+    40–105 ms/tree/block GPU estimate costs 1.04–2.73 s if it transfers
+    (ASSUMED). Even a free tree would leave 53–59×.
+B | 78–133×, before extra protocol kernels. Packing three byte-scale cells
+    per field word and the contraction-row counts leave 466–1,010 net A
+    rows saved beyond A (DERIVED from 2,280 rows, 0.47–0.67 retained, 198–286
+    returned). Linear commitment work saves another 0.077–0.166 s
+    (ASSUMED). Does not credit cheaper slots or price extra rounds.
+C | 85–138×, volume-only. The D56 derived codeword estimate is 27.1 GB
+    vs A's 21.5 GB at 8B. Applying that 1.26× ratio to remaining A
+    commitment adds 0.107 s (ASSUMED). All other arithmetic is held
+    fixed, so this gives no credit or charge for quartic-field kernels.
+D | 55–58×, volume-only. 140–250k words/position-layer (DERIVED from
+    upstream sizing) vs 654k COUNTED today suggests 62–79% less A/H
+    commitment and gather work only (ASSUMED linear). No pricing for the P1 endpoints, new tower or
+    CUDA-to-Metal move. This is not a timing prediction.
+E | 69–71×. Retained 8B seven-product measurements were 1.84× GPU speed
+    on trained inputs and 1.07× GPU at full range (MEASURED, older fixture).
+    Giving that gain to the entire inferred witness share is generous
+    (ASSUMED). No credit for a fold kernel that does not yet exist.
+
+First §6 check — A's count-only helper-erasure census on the exact 3B
+layout, including replacement leaves and masks. It must explain how its
+trees fit inside the estimated 17–25 ms/block GPU break-even before any
+prototype uses the slot. In parallel, the larger existing opportunity is
+same-proof work removal in slots 14–18 (H157). This is input to Victor's
+D80 choice, not a decision to build A.
+
+Evidence: D65_MATCHED_STREAM.json and D86_3B_OVERHEAD.json (Astra small
+receipt lane), STREAM_GPU_PHASES.md §3–4 (Claude Batch 7 review), B6b
+README installed layout, and ZK60_NEXT_PROTOCOL_CANDIDATES.md §3 and §6.

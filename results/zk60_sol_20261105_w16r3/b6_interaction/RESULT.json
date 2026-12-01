@@ -1,0 +1,189 @@
+{
+  "status": "CODE metadata and MODEL codec; no R3 receipt produced",
+  "variants": [
+    {
+      "source_census_CODE": {
+        "variant": 0,
+        "gate": 20,
+        "rho": 16,
+        "A": 2501,
+        "H": 2602,
+        "a_sites": 110,
+        "h_sites": 43,
+        "a_groups": 36,
+        "h_groups": 9,
+        "a_data": 2279,
+        "h_data": 2514,
+        "m_rows": 50,
+        "slot_bytes": 26352,
+        "range_widths": [
+          2,
+          4,
+          5,
+          7,
+          12,
+          13,
+          15,
+          16
+        ],
+        "td_range": 110772
+      },
+      "W16R2_codec_MODEL": {
+        "vectors": 427913600,
+        "columns": 371864320,
+        "paths": 16182528,
+        "salts": 1131264,
+        "indices": 282816,
+        "slots_and_frames": 851360,
+        "total": 818225888,
+        "vector_share": 0.5229773419244345,
+        "AH_regular_vectors_per_block": 47,
+        "regular_vectors_per_run": 1601,
+        "M_vectors_per_run": 64,
+        "AH_clear_vector_bytes_per_block": 12531328
+      },
+      "W16R3_shape_MODEL": {
+        "a_data": 2135,
+        "h_data": 2354,
+        "a_sites": 130,
+        "h_sites": 53,
+        "a_rows": 2397,
+        "h_rows": 2462,
+        "a_groups": 34,
+        "h_groups": 7,
+        "m_rows": 42,
+        "slot_bytes": 21216
+      },
+      "W16R3_codec_MODEL": {
+        "vectors": 393785728,
+        "columns": 353850112,
+        "paths": 16182528,
+        "salts": 1131264,
+        "indices": 282816,
+        "slots_and_frames": 687008,
+        "total": 765919456,
+        "vector_share": 0.5141346455102976,
+        "AH_regular_vectors_per_block": 43,
+        "regular_vectors_per_run": 1473,
+        "M_vectors_per_run": 64,
+        "AH_clear_vector_bytes_per_block": 11464832
+      }
+    },
+    {
+      "source_census_CODE": {
+        "variant": 1,
+        "gate": 19,
+        "rho": 16,
+        "A": 2504,
+        "H": 2606,
+        "a_sites": 111,
+        "h_sites": 44,
+        "a_groups": 36,
+        "h_groups": 9,
+        "a_data": 2280,
+        "h_data": 2516,
+        "m_rows": 50,
+        "slot_bytes": 26384,
+        "range_widths": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          12,
+          13,
+          15,
+          16
+        ],
+        "td_range": 110780
+      },
+      "W16R2_codec_MODEL": {
+        "vectors": 427913600,
+        "columns": 372366080,
+        "paths": 16182528,
+        "salts": 1131264,
+        "indices": 282816,
+        "slots_and_frames": 852384,
+        "total": 818728672,
+        "vector_share": 0.522656179799698,
+        "AH_regular_vectors_per_block": 47,
+        "regular_vectors_per_run": 1601,
+        "M_vectors_per_run": 64,
+        "AH_clear_vector_bytes_per_block": 12531328
+      },
+      "W16R3_shape_MODEL": {
+        "a_data": 2136,
+        "h_data": 2356,
+        "a_sites": 131,
+        "h_sites": 54,
+        "a_rows": 2400,
+        "h_rows": 2466,
+        "a_groups": 34,
+        "h_groups": 7,
+        "m_rows": 42,
+        "slot_bytes": 21248
+      },
+      "W16R3_codec_MODEL": {
+        "vectors": 393785728,
+        "columns": 354351872,
+        "paths": 16182528,
+        "salts": 1131264,
+        "indices": 282816,
+        "slots_and_frames": 688032,
+        "total": 766422240,
+        "vector_share": 0.5137973657966919,
+        "AH_regular_vectors_per_block": 43,
+        "regular_vectors_per_run": 1473,
+        "M_vectors_per_run": 64,
+        "AH_clear_vector_bytes_per_block": 11464832
+      }
+    }
+  ],
+  "clear_vector_bytes_saved": 34127872,
+  "calibrated_soundness_MODEL": {
+    "W16R2": {
+      "lookup_queries": 34897920,
+      "table_entries": 127676,
+      "conditional_bits": {
+        "logup_alpha": 102.932844397,
+        "logup_fold": 110.037872166,
+        "regular_column": 113.932199912,
+        "regular_field": 112.999999999,
+        "regular_total": 112.39208161,
+        "sumcheck_round_degree4": 125.999999999,
+        "batch_round": 127.999999999,
+        "F_tau_zone_envelope": 122.167109985,
+        "slots_zone_envelope": 110.999999999,
+        "M_REQUIRED_PREMISE": 106.0,
+        "composed_rate_max_conditional": 102.932844397,
+        "zone_floor_conditional": 102.748894404,
+        "floor_plus_collision_conditional": 101.863853705
+      },
+      "whole_zone_Lean_proof": false,
+      "M_FS_premise_proved": false
+    },
+    "W16R3_MODEL": {
+      "lookup_queries": 32800768,
+      "table_entries": 127676,
+      "conditional_bits": {
+        "logup_alpha": 103.021585982,
+        "logup_fold": 110.037872166,
+        "regular_column": 113.932199912,
+        "regular_field": 112.999999999,
+        "regular_total": 112.39208161,
+        "sumcheck_round_degree4": 125.999999999,
+        "batch_round": 127.999999999,
+        "F_tau_zone_envelope": 122.167109985,
+        "slots_zone_envelope": 110.999999999,
+        "M_REQUIRED_PREMISE": 106.0,
+        "composed_rate_max_conditional": 103.021585982,
+        "zone_floor_conditional": 102.826720561,
+        "floor_plus_collision_conditional": 101.905472513
+      },
+      "whole_zone_Lean_proof": false,
+      "M_FS_premise_proved": false
+    }
+  },
+  "B6_in_R3": false,
+  "B1_preserves_future_code_switch_bijection": true
+}

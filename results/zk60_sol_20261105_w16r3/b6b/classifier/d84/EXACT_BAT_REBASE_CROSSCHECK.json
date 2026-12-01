@@ -1,0 +1,13 @@
+{
+  "peer_patch_sha256": "5e876d796ec307d7698e62f8ccb39e7e50ac5bf2eff65785f5d0dcaeec39edce",
+  "base_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "peer_candidate_source_sha256": "31d73fd8f112229a8715187cf3da4c6e13c9e3a163e45ca63a22da8353623eb8",
+  "local_candidate_source_sha256": "cfaf5361132f53a65abfb1aa05151a380d3acef4bc02d2ec0a4056f461a01b44",
+  "same_native_tree": false,
+  "different_source_paths_from_local": [
+    "wide/row_fold/native.rs"
+  ],
+  "preserved_tests": 27,
+  "source_only": true,
+  "differences_reviewed": "The helper doc comments and the layout of one identical if expression. The executable tokens are the same. Keep Antigravity\u2019s exact patch as the review input."
+}

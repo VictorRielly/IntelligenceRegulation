@@ -1,0 +1,32 @@
+{
+  "verified_at_utc": "2026-11-29T20:53:43Z",
+  "scope": "Exact D84 base detached source preparation. No native Oracle proving, replay or benchmark.",
+  "gate_runner_sha256": "fa606fe3def307515bfadc14f7bc3a7bbb85eb08dfd2c3e3d28c09fb6f9b4e89",
+  "gate_inputs": {
+    "base_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+    "unseeded_base_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+    "unseeded_oracle_candidate_sha256": "e380d93f4ea9ff32d3a006dda4e08127a8476fb3ff26f4404965eabd631a3fd8",
+    "unseeded_changed_sources": {
+      "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+      "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070",
+      "wide/row_fold/native.rs": "0bd4c3bae49dd78c7c970c510488e4d24aaa265ccb5cb6b43e73f65548576e1b"
+    },
+    "frozen_seeded_tree_sha256": "8ccc2a850d03c1aa139c552b2180bc712d5041c1547203a16c9d1d6ba3986292",
+    "tiled_seeded_tree_sha256": "08144610ba9dcf6c24f7ea296173673257fc61765ef5467115167d43cbd052b7",
+    "prior_full_frame_and_transcript": {
+      "frame_bytes": 1617200,
+      "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+      "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+      "transcript_draws": 1812
+    },
+    "test_only": true
+  },
+  "prepared_input_record_sha256": "761d8257f4ef9bfe87ce1cba83be63122b47ba3344ab6a13ecba7388af8ae357",
+  "test_only_probe_compiled_with_real_field_and_merkle_types": true,
+  "digest_field_perturbation_checks": {
+    "last_codeword_changes_only_codeword_digest": true,
+    "last_salt_changes_only_salt_digest": true,
+    "last_leaf_changes_leaf_digest_and_merkle_root": true
+  },
+  "full_installed_oracle_parity_and_retained_replays": "pending"
+}

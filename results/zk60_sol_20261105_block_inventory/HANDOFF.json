@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-05T21:19:08.876276+00:00",
+  "status": "current source-inventory candidate fully qualified, uninstalled; calibrated census complete",
+  "goal_status": "active",
+  "report": "results/zk60_sol_20261105_block_inventory/CONTINUATION_REPORT.md",
+  "previous_report": "results/zk60_sol_20261105_block_inventory/REPORT.md",
+  "B6_handoff": "results/zk60_sol_20261105_w16r3/b6_interaction/HANDOFF.json",
+  "source_commit": "dd4e5a662aa1ebdce8ae970e38386f4177c89184",
+  "observed_HEAD": "910c2ac4",
+  "tool_handles_terminal": [
+    38234,
+    50662,
+    64727,
+    93047,
+    55159
+  ],
+  "live_jobs": [],
+  "focused_tests": 34,
+  "block_cross_checks": 46,
+  "block_gates": 11,
+  "attention_cross_checks": 29,
+  "all_claim_fields_equal_historical": true,
+  "current_inventory_candidate_all_pass": true,
+  "installed_cli_supported": false,
+  "privacy_acceptance": false,
+  "next_actions": [
+    "Integrate the candidate into installed source-inventory modules without process-global monkeypatches",
+    "Support the actual bare gpu-metal source tree with explicit tool/script provenance; it has no scripts directory",
+    "Retain direct unsupported-source refusal, revision binding and all historical behavior",
+    "Run actual current and historical CLI paths plus focused regressions and record supersession of historical installed-script hashes",
+    "Begin R3 protocol code only after Claude review and a posted implementation base"
+  ]
+}

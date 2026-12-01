@@ -1,0 +1,217 @@
+{
+  "utc": "2026-11-16T20:06:29.710351+00:00",
+  "status": "THREE_NATIVE301_PUBLIC_SYNTHETIC_PREIMAGES_AND_FIXED_YARN_FRAMING_PREPARATION_PASS",
+  "source_files_rehashed": 341,
+  "profiles": [
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "run_profile": "hashline-zk-mr1/private-token-io-run-rung-lh-t32-w16r3-dev/1",
+      "geometry": [
+        32,
+        384,
+        768,
+        16,
+        8,
+        64,
+        14,
+        2,
+        280
+      ],
+      "block_preimage_bytes": 3197317,
+      "block_preimage_sha256": "6a8d08249bda0bf067b76a35b0c7f8a13eeca3f5ae5e0842e0f4a83d742d1394",
+      "accuracy_preimage_bytes": 31466,
+      "accuracy_preimage_sha256": "6c8a7dd03d98bb7311a2b989f98d50d4444aa586b122a40cd0ee38124ad9150b",
+      "word_sha256": [
+        "855684d9b5f096a69d2f17e8adc0b0ec86c34a140b63cfa47b56c6b91f2054dd",
+        "6f28cace42abf8b8ba767dad57a7d2be7e57fec9ed792eb334b828dffda9f211",
+        "6f28cace42abf8b8ba767dad57a7d2be7e57fec9ed792eb334b828dffda9f211",
+        "e08176eaf3c93e423a0d1e20686851d9146f6d96bf64ce5a3db752372bb20a07",
+        "b01b4a7fc1c0d82b5a7579c2d9e4925b54f4c45ef670ecc1212af1e12b419e13",
+        "b01b4a7fc1c0d82b5a7579c2d9e4925b54f4c45ef670ecc1212af1e12b419e13",
+        "e08176eaf3c93e423a0d1e20686851d9146f6d96bf64ce5a3db752372bb20a07",
+        "e08176eaf3c93e423a0d1e20686851d9146f6d96bf64ce5a3db752372bb20a07",
+        "855684d9b5f096a69d2f17e8adc0b0ec86c34a140b63cfa47b56c6b91f2054dd"
+      ],
+      "table_sha256": [
+        "7155513b103f75f8ce112a19936aa6278f1bcb625ff763a09f62ea768f4af2eb",
+        "b1ccf8c68e14c3dfc7ff3b0ff8c3c529f3ee945236a80fb654c4eb34678171e8",
+        "45a76349eba321f213fbca0107777df67880efca929d366e70c3b42644e586b1"
+      ],
+      "model_frame_bytes": 4575,
+      "frame_count": 95,
+      "rope_scaling": "none",
+      "model_frames_use_placeholder_block_digest": false,
+      "model_identity": "49419d09b04db3669366f0da4561d5638e770348761bb7325a1ee510eec93014",
+      "native301model_identity_parity_checked": false,
+      "block_BLAKE3_computed": true,
+      "exceeds_qualified183worker_input_bound": false
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "run_profile": "hashline-zk-mr1/private-run-shieldstral-3b-t128-lowh24-w16r3-t/2",
+      "geometry": [
+        128,
+        3072,
+        9216,
+        32,
+        8,
+        128,
+        14,
+        2,
+        280
+      ],
+      "block_preimage_bytes": 243563400,
+      "block_preimage_sha256": "799b4443c736795930c125f12db48fdfe2fdbbe41e8635854c24ed6660e550f9",
+      "accuracy_preimage_bytes": 151789,
+      "accuracy_preimage_sha256": "aaf53e9d973363173efb3a017f91414df854c2259ed16e0b9ee87355c8460558",
+      "word_sha256": [
+        "84b01b498ce2f597becbb59c868ea7134964b0dd0321c5a3c7282b9c6f0ab35a",
+        "0b83b0a6f8780b02fb59a047038a0db10f72ac35e62b2d82c28363283df7101f",
+        "0b83b0a6f8780b02fb59a047038a0db10f72ac35e62b2d82c28363283df7101f",
+        "84b01b498ce2f597becbb59c868ea7134964b0dd0321c5a3c7282b9c6f0ab35a",
+        "6508905133b1ae5e33c559cdeb7af9fed1864a8212789ea815a623825eb4bbac",
+        "6508905133b1ae5e33c559cdeb7af9fed1864a8212789ea815a623825eb4bbac",
+        "9bb936d203cc6de9b3108b0d27830d87891cfe1ad657ab73bf61b200e6c20f42",
+        "9bb936d203cc6de9b3108b0d27830d87891cfe1ad657ab73bf61b200e6c20f42",
+        "58a84c94f4fd65484ffa26bd78c6e2ce9d31be89db6557e51d6c461345b4beab"
+      ],
+      "table_sha256": [
+        "544dd35e4a11e9ee0ca053befe8b72ed521bce67a9c074eeeb1f3e62ef66683a",
+        "65ff4f522e53eb1615e9cd443c76beb88d86bf0ef9112b835179d41fc469748b",
+        "45a76349eba321f213fbca0107777df67880efca929d366e70c3b42644e586b1"
+      ],
+      "model_frame_bytes": 4671,
+      "frame_count": 96,
+      "rope_scaling": "fixedShieldstralYaRN",
+      "model_frames_use_placeholder_block_digest": true,
+      "model_identity": null,
+      "native301model_identity_parity_checked": false,
+      "block_BLAKE3_computed": false,
+      "exceeds_qualified183worker_input_bound": true
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "run_profile": "hashline-zk-mr1/private-run-llama-3-8b-t128-lh-w16r3-tst/2",
+      "geometry": [
+        128,
+        4096,
+        14336,
+        32,
+        8,
+        128,
+        14,
+        2,
+        280
+      ],
+      "block_preimage_bytes": 243628933,
+      "block_preimage_sha256": "d59cf5cee445f0b6ad957c2899dd8e23a9945c0bcd2a72b648f83efc19862fcf",
+      "accuracy_preimage_bytes": 217322,
+      "accuracy_preimage_sha256": "d2222f012e512a2921bef9a7c288f410ae2ce2c8b30cefc0a918c42409c2bde2",
+      "word_sha256": [
+        "e646df8d8a7ac39df69992c4d70d44e4755c7e5b9199b31d8fe926b274e35cd9",
+        "0b83b0a6f8780b02fb59a047038a0db10f72ac35e62b2d82c28363283df7101f",
+        "0b83b0a6f8780b02fb59a047038a0db10f72ac35e62b2d82c28363283df7101f",
+        "e646df8d8a7ac39df69992c4d70d44e4755c7e5b9199b31d8fe926b274e35cd9",
+        "e5bdd48d0118bad7f82397c719214633757480391bd2d638e86dcce22723ab0b",
+        "e5bdd48d0118bad7f82397c719214633757480391bd2d638e86dcce22723ab0b",
+        "919f50855676eb46c0656662fe7446d00ebe14a3219260e7ce858da703d4889c",
+        "919f50855676eb46c0656662fe7446d00ebe14a3219260e7ce858da703d4889c",
+        "2ceb9b1f49e77e5eb31610211e87a234872ae42f9ee0ee563c4350a4e1848cbc"
+      ],
+      "table_sha256": [
+        "1207e853fc745f46f68bc8343d916a6695a0dcf5301d1c72de8c53e83a5ac5bf",
+        "65ff4f522e53eb1615e9cd443c76beb88d86bf0ef9112b835179d41fc469748b",
+        "45a76349eba321f213fbca0107777df67880efca929d366e70c3b42644e586b1"
+      ],
+      "model_frame_bytes": 4578,
+      "frame_count": 95,
+      "rope_scaling": "none",
+      "model_frames_use_placeholder_block_digest": true,
+      "model_identity": null,
+      "native301model_identity_parity_checked": false,
+      "block_BLAKE3_computed": false,
+      "exceeds_qualified183worker_input_bound": true
+    }
+  ],
+  "controls": [
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "bound_field": "norm-cn-a"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "bound_field": "rope-theta-f64-bits"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "bound_field": "sh-qkv"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "bound_field": "word-0-sha256"
+    },
+    "old292encoder_refuses_YaRN_instead_of_silently_omitting_it",
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "bound_field": "norm-cn-a"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "bound_field": "rope-theta-f64-bits"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "bound_field": "sh-qkv"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "bound_field": "word-0-sha256"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "bound_field": "norm-cn-a"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "bound_field": "rope-theta-f64-bits"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "bound_field": "sh-qkv"
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "bound_field": "word-0-sha256"
+    }
+  ],
+  "qualified292rung_full_record_block_and_model_identity_reproduced": true,
+  "larger_profile_native_identity_parity_established": false,
+  "larger_profile_block_BLAKE3_computed": false,
+  "native_test_or_compile_executed": false,
+  "host_requests": 0,
+  "live347scope_unchanged": true,
+  "wall_seconds": 0.4999422909459099,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 42172416,
+  "scope": "Independent exact-source301publicsyntheticrecipes only. Row-streamed block preimages/9wordSHA256/3tableSHA256/accuracy bytes reconstructed forrung,Shieldstral3072x9216andLlama4096x14336;qualified292rung record/block/model identity reproduced exactly. FixedShieldstralYaRNtable generation and canonical53Btransformfield supported foruntiedtest-onlyrecords;unscaledencodings retain292bytes. Larger model frames use an explicitly labelled zero blockdigest sentinel solelyforframing;NO modelidentity is produced for them. Their block preimages exceed qualified183worker128MiB inputlimit,so fullBLAKE3/native301modelidentityparity remainspending;SHA256preimage metadata isnot a substitute. No rawmatrix/table/preimageblobpersisted,newnativebuild/hostrequest orliveinputchange. Sharedlibm/BLAKE3implementation trust remains;not checkpointauth,generic/tiedmodel,trained8Bproof,whole-viewprivacy/formal/adoption/freeze.",
+  "pins": {
+    "probe_admission_identity355.py": "959fdf0968abe68debcf56f027d05a227e7dd91bfbcd1a5efe6c98fcc4659763",
+    "d78_admission_identity354.py": "50b1daa39b74c04feb23e5c3ff023707559a237e83551789f4bd73bcdb017224",
+    "SOURCE-d78-301.json": "5a3a0a103558865c60f220a7a5187bdec649a686fb0362c26f33a585b68728e2",
+    "D78_VALIDATION_BUNDLE_347_SPEC.json": "310c3204190e97faf6fac7eee11af3d49b36a97254f3c06e74f5ef6e1d57646b",
+    "D78_NATIVE_ADMISSION_IO_DIAGNOSTIC_348.json": "e336dcafd7c3d61fe944d8f6256309b43b15817e2704c3a7126b45cb1cd3ae70",
+    "D78_BLAKE3_PRIMITIVE_183.json": "9f87a9102be60c5fd82d24e78d5ff3c18b4fee69e4b392637995e0ad09a0e071",
+    "d78-blake3-probe183/worker": "59159f55c16f05333c6965782d87cbb7bdc6d3b8d36ac230cf9c339a3c99c25f",
+    "d78_public_transcript186.py": "83ced07bc09b55829fb91e5a1d643aa156808902f14c9b7e4c2da63f14e006d7",
+    "d78_capture_program159.py": "efcebbb4f044171d15b07bac612c0236e0759d44531131b6501720261d47bc7b",
+    "d78_block_geometry230.py": "dfd4170a74a025af04d6f876d295ec72503c7ebf58d5f1a33282416849afb737",
+    "d78_alignment263.py": "004a1b17fa69efcf8bbf7fdf0c733724b38488fd19c319ade8203654333ef7a4",
+    "d78_schedule256.py": "54c021e8e4a52e1a380ca701264ce1e53dbce0d73908d26587ac0f0cdc54d081",
+    "d78_token_descriptors227.py": "7fe5fdbc05783cb11a6f11235d8da884098770b8dee3b36f217268ede9e21cb3",
+    "d78_claims207.py": "a71e04241f9aef4339f97a2eb74fea8c07cc32451fb947dac6a9283b3971396b",
+    "d78_token_geometry223.py": "c48cc9e17360a970308b7fc800581c7838f59057844338572016240dc1564bb3",
+    "d78_token_bindings198.py": "2a124f36bd87f84f2ffe64f829db9be043f35c2caa74fadfc784cd7260c69e1f",
+    "d78_capture_envelope197.py": "2e71b0623fbd3ff240a3db7ef861f21f1f540b068f5ba2cbefc7e69904b11ca3",
+    "d78_block_index239.py": "e4460131b0197a9060dfe785557424a4b63cd81fe8012fc5f193f8e2fe4210f5",
+    "d78_fixture_identity292.py": "2336f285adb5c569045fdb411553a92dda21a8b09e3b34caa52442761c37a703"
+  }
+}

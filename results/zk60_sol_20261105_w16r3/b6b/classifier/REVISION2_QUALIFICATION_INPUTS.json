@@ -1,0 +1,80 @@
+{
+  "verified_at_utc": "2026-11-29T20:28:29Z",
+  "scope": "Detached /2 qualification inputs on the tagged control and exact D84 release candidate. No native /2 proof executed.",
+  "approval_utc": "2026-11-29T20:26:51Z",
+  "base_tag_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+  "rate_experiment_guard": {
+    "run_id": "09a1558473f7",
+    "exit": 0,
+    "ts_end": "2026-11-29T20:22:14Z",
+    "child_wall_seconds": 644.6714408397675
+  },
+  "rate_experiment": {
+    "scope": "Metal encoder pair without D84 tiled round; experimental receipt retains /1 label",
+    "native_proving_seconds": 405.902,
+    "comparator_native_proving_seconds": 413.01,
+    "native_proving_seconds_saved": 7.108,
+    "proof_bytes": 46151248,
+    "frames": 28,
+    "rate_matched_cpu_accepted": true,
+    "frozen_original_geometry_cpu_refused": true,
+    "frozen_cpu_refusal_class": "compact A/H wire index outside committed domain",
+    "published_report_sha256": "c45ade5f68d4790f8b38b1d9c305167b037d524a050f0100c559efbaaed76703",
+    "positive_replay_binary": {
+      "metal_build_feature": true,
+      "gpu_enabled_during_replay": false
+    },
+    "frozen_refusal_binary": {
+      "metal_build_feature": false,
+      "gpu_enabled_during_replay": false
+    },
+    "official_revision2_requires_separately_built_no_metal_guest": true
+  },
+  "selected_geometry": {
+    "domain_log": 18,
+    "queries_and_pads": 138,
+    "logical_w2_rows": 33,
+    "physical_w2_rows_including_u": 68,
+    "forward_field_words_per_w2_commit": 17825792,
+    "w2_unique_radius": 114619,
+    "small_field_terms": 1268,
+    "whole_run_bits_approximate": 97.48854583494155,
+    "whole_run_bits_bounds": [
+      97.48853883815347,
+      97.4885658635188
+    ],
+    "whole_run_integer_floor": 97,
+    "exact_tower_tail_bytes_per_block": 458336,
+    "canonical_proof_ceiling_bytes": 47097312
+  },
+  "candidate_spec_sha256": "fff8de6dbe8f76bc7a7d73b4b0cd7a567b47b63e630cfe50944eedc4230d330d",
+  "parameter_line_sha256": "483079c6ad731bc69948317fed8a5c300ad690939412a3ef558ee75edcd542f1",
+  "approved_clause_bytes": 204,
+  "approved_clause_sha256": "f925ff0b64e165ec56be842f71e618422645dbcf403b93f9148c492888d5865f",
+  "assembler_sha256": "6dff61f07b68db4f49c97868946f6246276db9e8813278786fc65a850ef23f1e",
+  "previous_preflight_assembled_four_crates_sha256": "cd8fdff711c07cc525c843097af512396eb985ff8dc95c412c2122912d533847",
+  "prepared_prover_and_guest_sha256": "36e8760b948e165c6159205622cc79a736d1698c5c065b74d2175a2df5938e19",
+  "prepared_all_six_crates_tree_sha256": "6d102a2e59e8f8432034d505aa1039f36ad684d4f390a58fd620f7fcb2e10ef8",
+  "files_audited": 345,
+  "changes_against_tagged_base_preflight": {
+    "hashline/src/private_block/block_compact.rs": "743506c47129fd166eb81ab5ff7a48ba29c7f416ea32df3e42ded1523737ca32",
+    "hashline/src/private_block/token_io/classify_w16r2.rs": "e71635d7f96adc9908cc5d1b9a01d255d4c7c8089eca345b3d75fb73010d7497"
+  },
+  "offline_locked_metadata_local_crates": {
+    "cpu": 6,
+    "metal": 6
+  },
+  "native_revision2_proof_passed": false,
+  "exact_speed_base_prepare_only": {
+    "verified_at_utc": "2026-11-29T20:50:12Z",
+    "speed_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+    "speed_source_inventory_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+    "verified_release_manifest_sha256": "9b4e12e4f0071ff925b493b7af4f160127c82ae48a755d1b1c5d8e2e9da56778",
+    "revision2_composition_source_sha256": "11feebf98e571a9abcd5e32cedaf2e5816dbd130c8399b742508364f97d5194d",
+    "revision2_prover_and_guest_four_crate_sha256": "83bd789f24c8757f8662cf0f3d1c7546407bc571c2e68c90213408c1ec231e1e",
+    "revision2_prover_and_guest_six_crate_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+    "retained_native_integration_files": 27,
+    "tagged_control_reproduced": true,
+    "native_qualification_waits_for_speed_gate": true
+  }
+}

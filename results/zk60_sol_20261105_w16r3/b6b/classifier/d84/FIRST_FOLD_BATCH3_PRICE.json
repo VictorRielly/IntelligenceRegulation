@@ -1,0 +1,140 @@
+{
+  "scope": "Price only. No CPU or Metal prototype, proof, build or throughput run. Counts are for native /2 trained T128 blocks; times are models calibrated to retained M3 Ultra evidence.",
+  "phase_source_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "blocks": 26,
+  "inputs_sha256": {
+    "results/zk60_astra_20261026/app_small_receipt_20261129/REVISION2_PHASES.json": "dda85b82686b56a71bc2814c8739d5480c5f688e53661b0db1bc0cba346a886b",
+    "results/zk60_metal_20261031/logs/m18field/bench.log": "35fc5de2a5e6e73f19181637ffab95db797e826e4d1103b646e3a4c4dabe1669",
+    "results/zk60_metal_20261031/logs/m6_probe/probe.log": "3d93a007bc3867a7a7b1378dfdfe334d881447116669790009f706be1d115bfe",
+    "results/zk60_metal_20261031/README.md": "08a674ee15e349aa75a2322e96c228741fb1f24d3f791dfb4fae6faca2916871"
+  },
+  "geometry": {
+    "committed_A_H_rows": [
+      36,
+      40
+    ],
+    "extent": 128,
+    "width": 1048576,
+    "pad": 275,
+    "rounds": 7,
+    "evaluation_sites_A_H": [
+      111,
+      44
+    ],
+    "H_all_ones_balance_claims": 1,
+    "split_terms_total": 3267,
+    "split_terms_by_log": {
+      "pointed": {
+        "7": 24,
+        "12": 2,
+        "14": 54,
+        "15": 1240,
+        "17": 361
+      },
+      "all_ones": {
+        "0": 310,
+        "14": 36,
+        "15": 1240
+      }
+    }
+  },
+  "count_per_block": {
+    "sparse_round_fp2_multiplications": [
+      182044378,
+      182047645,
+      182050912,
+      182054179,
+      182057446,
+      182060713,
+      182063980
+    ],
+    "sparse_fp2_total": 1274379253,
+    "dense_fold_outputs_by_round": [
+      67126464,
+      33563232,
+      16781616,
+      8390808,
+      4195404,
+      2097702,
+      1048851
+    ],
+    "dense_fold_fp2_multiplications": 133204077,
+    "serial_scalar_fp2_multiplications": 108,
+    "serial_base_fp_multiplications_source_upper": 1059,
+    "pointed_slice_total_words": 88845312,
+    "all_ones_slice_total_words": 41222454,
+    "full_fp2_multiply_calls_current_source": 1407583438,
+    "base_field_mult_equivalents_without_mixed_optimization": 7037918249,
+    "base_field_mult_equivalents_with_mixed_optimization": 6303466985,
+    "round0_mixed_multiply_opportunities": 244817088,
+    "small_fiat_shamir_blake3_hashes": 21,
+    "blake3_input_bytes": 1660,
+    "blake3_64B_compressions": 34,
+    "merkle_hashes_inside_fold_clock": 0,
+    "source_validation_read_bytes": 637701408,
+    "dense_traffic_bytes_no_cache_credit": 4883450256,
+    "sparse_traffic_bytes_no_cache_credit": 26352596208
+  },
+  "cpu": {
+    "measured_whole_first_fold_seconds_per_block": 1.404556620230769,
+    "measured_8_worker_sparse_round_seconds_per_block": 0.7583776266153847,
+    "measured_outside_round_kernel_seconds_per_block_upper_bound_for_current_serial_part": 0.6461789936153844,
+    "measured_outside_round_kernel_share": 0.46005905657916235,
+    "effective_sparse_source_fp2_calls_per_second": 1680401963.7123451,
+    "dense_effective_fp2_calls_per_second_if_all_residual_time_is_assigned_to_dense": 206141144.04233494,
+    "serial_salt_plus_leaf_proxy_seconds_per_hash": 1.049087337897374e-07,
+    "small_transcript_hash_order_of_magnitude_seconds_per_block": 3.5668969488510716e-06,
+    "cpu_tiled_dense_only_seconds_per_block_at_assumed_2x_to_4x": [
+      0.9199223750192308,
+      1.0814671234230768
+    ]
+  },
+  "metal": {
+    "measured_fp2_chain_giga_multiplies_per_second": [
+      31.9,
+      34.7
+    ],
+    "memory_pass_reference_gb_per_second": 730.0,
+    "mixed_normalized_arithmetic_floor_seconds_per_block": [
+      0.03633122181556196,
+      0.03952016918495298
+    ],
+    "traffic_time_at_reference_rate": 0.04366266831780822,
+    "warm_two_submissions_per_round_seconds_per_block": [
+      0.0030659999999999997,
+      0.00322
+    ],
+    "both_bulk_kernels_model_seconds_per_block": [
+      0.10686949090160561,
+      0.2666877945663532
+    ],
+    "both_bulk_kernels_utilization_assumptions": {
+      "arithmetic_fraction": [
+        0.15,
+        0.35
+      ],
+      "bandwidth_fraction": [
+        0.25,
+        0.5
+      ]
+    },
+    "price_excludes_new_residency_copy_buffer_and_stream_contention_cost": true,
+    "first_fold_message_and_pad_buffer_bytes": 1074023424,
+    "serial_hash_policy": "Keep the canonical host transcript. The M6 batched FS control is a latency proxy, not a proposed GPU hash relocation."
+  },
+  "dependencies": {
+    "serial_current": "The source scan, Fp2 materialization and in-place folds are outside the eight-worker kernel. The time residual is not an isolated serial microbenchmark.",
+    "serial_after_tiling": "Mask evaluation and target update, ordered tile reduction, 21 short hashes, seven challenge barriers. No cross-round reordering. Source validation can also be reduced over fixed tiles.",
+    "same_request_overlap": "None for the first fold with its own A/H commits or W2 encoding. They are data-dependent.",
+    "cross_request_overlap": "Possible if another independent request has queued GPU work and enough CPU cores/resident memory remain. Full hiding is not implied by active worker count or by per-request wall clocks.",
+    "measured_known_device_work_seconds_per_tagged_request_proxy": 3.590480827,
+    "one_peer_ideal_overlap_against_this_measured_subset_seconds": 3.590480827,
+    "five_peer_ideal_overlap_against_this_measured_subset_seconds": 17.952404135,
+    "scope_of_overlap_proxy": "Wide Metal timer plus slot device-round timer from disjoint phases. Not an exhaustive busy trace or a measured overlap amount. Overlapping peers or common bandwidth can lower useful cover.",
+    "tagged_marked_process_cpu_seconds_per_request": 329.289586,
+    "illustrative_32_core_cpu_service_seconds_per_request_before_other_work": 10.2902995625,
+    "throughput_check": "Use Astra\u2019s matched D65 stream to separate CPU saturation, accelerator busy intervals and queueing, proof verification, and startup/drain. Under D86 compute matched optimized unproved inference throughput over verified proof throughput. Neither throughput nor the overhead ratio follows from this model."
+  },
+  "reference_native_proving_seconds": 88.726,
+  "reference_prover_command_seconds": 123.579
+}

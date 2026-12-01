@@ -1,0 +1,159 @@
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+@@ -343,6 +343,7 @@
+     pub pads: Vec<Fp2>,
+ }
+ 
++#[derive(Clone, Copy)]
+ pub struct Source<'a> {
+     pub a_message: &'a [Fp],
+     pub h_message: &'a [Fp],
+@@ -462,6 +463,38 @@
+     values.truncate(half);
+ }
+ 
++// The raw caller has no way to mark borrowed words as already admitted. The
++// native capability's constructor lives with the A/H commitment owner.
++enum SourceInput<'a> {
++    Raw(Source<'a>),
++    #[cfg(feature = "native")]
++    Checked(native::CheckedFoldSource<'a>),
++}
++
++impl<'a> SourceInput<'a> {
++    fn view(&self) -> Source<'a> {
++        match self {
++            Self::Raw(source) => *source,
++            #[cfg(feature = "native")]
++            Self::Checked(source) => source.view(),
++        }
++    }
++
++    fn admit_words(&self) -> Result<(), FoldError> {
++        match self {
++            Self::Raw(source) => {
++                let words = [source.a_message, source.h_message, source.a_pads, source.h_pads];
++                if words.into_iter().flatten().any(|v| v.0 >= P) {
++                    return Err(FoldError::NonCanonical);
++                }
++                Ok(())
++            }
++            #[cfg(feature = "native")]
++            Self::Checked(_) => Ok(()),
++        }
++    }
++}
++
+ pub fn prove(
+     batch: &Batch<'_>,
+     policy: PadPolicy,
+@@ -470,6 +503,30 @@
+     mask: &[Fp2],
+     tr: &mut impl Channel,
+ ) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
++    prove_with_input(batch, policy, SourceInput::Raw(source), roots, mask, tr)
++}
++
++#[cfg(feature = "native")]
++fn prove_checked(
++    batch: &Batch<'_>,
++    policy: PadPolicy,
++    source: native::CheckedFoldSource<'_>,
++    roots: Roots,
++    mask: &[Fp2],
++    tr: &mut impl Channel,
++) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
++    prove_with_input(batch, policy, SourceInput::Checked(source), roots, mask, tr)
++}
++
++fn prove_with_input(
++    batch: &Batch<'_>,
++    policy: PadPolicy,
++    input: SourceInput<'_>,
++    roots: Roots,
++    mask: &[Fp2],
++    tr: &mut impl Channel,
++) -> Result<(FoldProof, Pending, FoldedSource), FoldError> {
++    let source = input.view();
+     let (a, h) = (batch.union.a, batch.union.h);
+     let pad = policy.words_per_row;
+     if batch.k == 0
+@@ -480,18 +537,7 @@
+     {
+         return Err(FoldError::Geometry);
+     }
+-    if [
+-        source.a_message,
+-        source.h_message,
+-        source.a_pads,
+-        source.h_pads,
+-    ]
+-    .into_iter()
+-    .flatten()
+-    .any(|v| v.0 >= P)
+-    {
+-        return Err(FoldError::NonCanonical);
+-    }
++    input.admit_words()?;
+     let u = Mask::new(batch.k, mask)?;
+     let sum = u.total();
+     let (epsilon, mut target) = start(batch, policy, roots, sum, tr)?;
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -4,7 +4,7 @@
+ //! still require a masked PCS proof against the new commitment.
+ 
+ use super::{
+-    prove, replay, switch, Batch, Channel, FoldError, FoldProof, PadPolicy, Pending, Roots, Source,
++    prove_checked, replay, switch, Batch, Channel, FoldError, FoldProof, PadPolicy, Pending, Roots, Source,
+ };
+ use crate::field::{Fp, Fp2, GENERATOR, P};
+ use std::borrow::Cow;
+@@ -557,6 +557,29 @@
+     message: Cow<'a, [Fp]>,
+     pads: Vec<Fp>,
+     mask: Vec<Fp2>,
++}
++
++/// A borrow of the exact message and pad words checked by the A/H commits.
++/// The tuple field and constructor are private to this module. Outside it, a
++/// raw `Source` cannot be used as this capability.
++pub(super) struct CheckedFoldSource<'s>(Source<'s>);
++
++impl<'s> CheckedFoldSource<'s> {
++    fn from_committed(a: &'s CommittedSource<'_>, h: &'s CommittedSource<'_>) -> Self {
++        // `source` constructs these immutable words only after `commit_with`.
++        // Its `prepare_coeffs` admits every message and pad before calling any
++        // CPU or device encoder. The encoder can only mutate a separate image.
++        Self(Source {
++            a_message: &a.message,
++            h_message: &h.message,
++            a_pads: &a.pads,
++            h_pads: &h.pads,
++        })
++    }
++
++    pub(super) fn view(&self) -> Source<'s> {
++        self.0
++    }
+ }
+ 
+ impl CommittedSource<'_> {
+@@ -842,13 +865,8 @@
+             h: h.root(),
+             mask: h.root(),
+         };
+-        let start = Source {
+-            a_message: &a.message,
+-            h_message: &h.message,
+-            a_pads: &a.pads,
+-            h_pads: &h.pads,
+-        };
+-        let (fold, _, folded_source) = prove(
++        let start = CheckedFoldSource::from_committed(a, h);
++        let (fold, _, folded_source) = prove_checked(
+             batch,
+             self.source,
+             start,

@@ -1,0 +1,416 @@
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+@@ -7,6 +7,7 @@
+ use super::{canonical, eq, Claim, ClaimKind, Layout, RowUnion};
+ use crate::field::{Fp, Fp2, P};
+ 
++mod dense;
+ mod round_kernel;
+ pub mod switch;
+ #[cfg(feature = "native")]
+@@ -125,13 +126,22 @@
+     /// columns and one row in the remaining domain. Never expand C into
+     /// an A/H-sized field matrix.
+     fn round(&self, prefix: &[Fp2], word: impl Fn(usize, usize) -> Fp2 + Sync) -> [Fp2; 3] {
+-        use round_kernel::{add_partials, round_tile, TERMS_PER_TILE};
++        self.round_scaled(prefix, |r, c| round_kernel::RowWord::Extension(word(r, c)), |_| None)
++    }
++
++    fn round_scaled(
++        &self,
++        prefix: &[Fp2],
++        word: impl Fn(usize, usize) -> round_kernel::RowWord + Sync,
++        scale: impl Fn(usize) -> Option<Fp2> + Sync,
++    ) -> [Fp2; 3] {
++        use round_kernel::{add_partials, round_tile_scaled, TERMS_PER_TILE};
+         let half = self.extent >> (prefix.len() + 1);
+         let n_tiles = self.terms.len().div_ceil(TERMS_PER_TILE);
+         let body = |i: usize| {
+             let start = i * TERMS_PER_TILE;
+             let end = (start + TERMS_PER_TILE).min(self.terms.len());
+-            round_tile(&self.terms[start..end], prefix, half, &word)
++            round_tile_scaled(&self.terms[start..end], prefix, half, &word, &scale)
+         };
+         #[cfg(feature = "native")]
+         {
+@@ -425,32 +435,6 @@
+     let [constant, quadratic] = msg;
+     let linear = target.sub(constant.double()).sub(quadratic);
+     Ok((x, constant.add(x.mul(linear.add(x.mul(quadratic))))))
+-}
+-
+-fn source_word(a: &[Fp], h: &[Fp], a_shape: Layout, row: usize, col: usize, width: usize) -> Fp2 {
+-    let v = if row < a_shape.rows {
+-        a.get(row * width + col)
+-    } else {
+-        h.get((row - a_shape.rows) * width + col)
+-    };
+-    Fp2::from_base(v.copied().unwrap_or(Fp::ZERO))
+-}
+-
+-fn first_fold(
+-    half_rows: usize,
+-    width: usize,
+-    point: Fp2,
+-    mut word: impl FnMut(usize, usize) -> Fp2,
+-) -> Vec<Fp2> {
+-    let mut out = Vec::with_capacity(half_rows * width);
+-    for i in 0..half_rows {
+-        for j in 0..width {
+-            let l = word(i, j);
+-            let r = word(i + half_rows, j);
+-            out.push(l.add(point.mul(r.sub(l))));
+-        }
+-    }
+-    out
+ }
+ 
+ fn shrink(values: &mut Vec<Fp2>, point: Fp2) {
+@@ -500,15 +484,11 @@
+         rounds: Vec::with_capacity(batch.k),
+     };
+     let mut point = Vec::with_capacity(batch.k);
+-    let source_m = |r, c| source_word(source.a_message, source.h_message, a, r, c, batch.width);
+-    let source_p = |r, c| source_word(source.a_pads, source.h_pads, a, r, c, pad);
+-    let (mut message, mut pads) = (Vec::new(), Vec::new());
+-    for round in 0..batch.k {
+-        let q = if round == 0 {
+-            batch.round(&point, source_m)
+-        } else {
+-            batch.round(&point, |r, c| message[r * batch.width + c])
+-        };
++    let mut message = dense::CpuMessage::Base(dense::BaseRows::new(
++        source.a_message, source.h_message, a.rows, batch.union.rows, batch.width,
++    ));
++    for _ in 0..batch.k {
++        let q = message.round(batch, &point);
+         let mask_q = u.round(&point);
+         let [c, l, s] = std::array::from_fn(|i| epsilon.mul(q[i]).add(mask_q[i]));
+         if c.double().add(l).add(s) != target {
+@@ -516,13 +496,7 @@
+         }
+         let msg = [c, s];
+         let (x, next) = advance(msg, target, tr)?;
+-        if round == 0 {
+-            message = first_fold(batch.extent / 2, batch.width, x, source_m);
+-            pads = first_fold(batch.extent / 2, pad, x, source_p);
+-        } else {
+-            shrink(&mut message, x);
+-            shrink(&mut pads, x);
+-        }
++        message = message.fold(x);
+         point.push(x);
+         proof.rounds.push(msg);
+         target = next;
+@@ -532,7 +506,9 @@
+         epsilon,
+         target,
+     };
+-    Ok((proof, pending, FoldedSource { message, pads }))
++    let pads = dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, batch.union.rows, pad)
++        .terminal(&pending.point);
++    Ok((proof, pending, FoldedSource { message: message.finish(), pads }))
+ }
+ 
+ pub fn replay(
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/dense.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/dense.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/dense.rs
+@@ -0,0 +1,195 @@
++//! The CPU message rows for the first B6b fold. Public padding is represented
++//! by its shape, not by allocating a second copy of the witness.
++
++use super::{eq, round_kernel::RowWord, shrink, Batch, Fp, Fp2};
++
++#[derive(Clone, Copy)]
++pub(super) struct BaseRows<'a> {
++    a: &'a [Fp],
++    h: &'a [Fp],
++    a_rows: usize,
++    rows: usize,
++    width: usize,
++}
++
++impl<'a> BaseRows<'a> {
++    pub(super) fn new(a: &'a [Fp], h: &'a [Fp], a_rows: usize, rows: usize, width: usize) -> Self {
++        debug_assert_eq!(a.len(), a_rows * width);
++        debug_assert_eq!(h.len(), (rows - a_rows) * width);
++        Self { a, h, a_rows, rows, width }
++    }
++
++    fn row(self, row: usize) -> Option<&'a [Fp]> {
++        if row < self.a_rows {
++            let offset = row * self.width;
++            Some(&self.a[offset..offset + self.width])
++        } else if row < self.rows {
++            let offset = (row - self.a_rows) * self.width;
++            Some(&self.h[offset..offset + self.width])
++        } else {
++            None
++        }
++    }
++
++    /// Pads never enter a round polynomial, only the final switch witness.
++    /// Do not allocate or interpolate an extension pad matrix per round.
++    pub(super) fn terminal(self, point: &[Fp2]) -> Vec<Fp2> {
++        let mut out = vec![Fp2::ZERO; self.width];
++        for row in 0..self.rows {
++            let scale = eq(point, row);
++            for (acc, &word) in out.iter_mut().zip(self.row(row).expect("live pad row")) {
++                *acc = acc.add(scale.mul_base(word));
++            }
++        }
++        out
++    }
++}
++
++pub(super) enum CpuMessage<'a> {
++    Base(BaseRows<'a>),
++    // In the first round, i + half is absent precisely for i >= mixed.
++    // Those live left rows are still in base storage and have one common
++    // scalar. The next dot can multiply by it once per lane, not per cell.
++    First {
++        raw: BaseRows<'a>,
++        extended: Vec<Fp2>,
++        mixed: usize,
++        half: usize,
++        scale: Fp2,
++    },
++    Dense {
++        words: Vec<Fp2>,
++        width: usize,
++    },
++}
++
++impl<'a> CpuMessage<'a> {
++    pub(super) fn round(&self, batch: &Batch<'_>, prefix: &[Fp2]) -> [Fp2; 3] {
++        match self {
++            Self::Base(raw) => batch.round_scaled(prefix,
++                |row, col| RowWord::Base(raw.row(row).map_or(Fp::ZERO, |r| r[col])), |_| None),
++            Self::First { .. } => batch.round_scaled(prefix,
++                |row, col| self.word(row, col), |row| self.row_scale(row)),
++            Self::Dense { words, width } => batch.round(prefix, |row, col| words[row * *width + col]),
++        }
++    }
++
++    pub(super) fn word(&self, row: usize, col: usize) -> RowWord {
++        match self {
++            Self::Base(raw) => RowWord::Base(raw.row(row).map_or(Fp::ZERO, |r| r[col])),
++            Self::First { raw, extended, mixed, .. } => {
++                if row < *mixed {
++                    RowWord::Extension(extended[row * raw.width + col])
++                } else {
++                    RowWord::Base(raw.row(row).expect("live deferred row")[col])
++                }
++            }
++            Self::Dense { words, width } => RowWord::Extension(words[row * *width + col]),
++        }
++    }
++
++    pub(super) fn row_scale(&self, row: usize) -> Option<Fp2> {
++        match self {
++            Self::First { mixed, scale, .. } if row >= *mixed => Some(*scale),
++            _ => None,
++        }
++    }
++
++    pub(super) fn fold(self, x: Fp2) -> Self {
++        match self {
++            Self::Base(raw) => {
++                let half = raw.rows.next_power_of_two() / 2;
++                let mixed = raw.rows - half;
++                let mut extended = Vec::with_capacity(mixed * raw.width);
++                for i in 0..mixed {
++                    let left = raw.row(i).expect("live left row");
++                    let right = raw.row(i + half).expect("live right row");
++                    extended.extend(left.iter().zip(right).map(|(&l, &r)| {
++                        Fp2::from_base(l).add(x.mul_base(r.sub(l)))
++                    }));
++                }
++                if mixed == half {
++                    Self::Dense { words: extended, width: raw.width }
++                } else {
++                    Self::First { raw, extended, mixed, half, scale: Fp2::ONE.sub(x) }
++                }
++            }
++            Self::First { raw, extended, mixed, half, scale } => {
++                let next = half / 2;
++                let mut words = Vec::with_capacity(next * raw.width);
++                let left = Fp2::ONE.sub(x);
++                let left_base = left.mul(scale);
++                let right_base = x.mul(scale);
++                let dense = |i| &extended[i * raw.width..(i + 1) * raw.width];
++                for i in 0..next {
++                    if i + next < mixed {
++                        words.extend(dense(i).iter().zip(dense(i + next)).map(|(&l, &r)| l.add(x.mul(r.sub(l)))));
++                    } else {
++                        let right = raw.row(i + next).expect("live deferred high row");
++                        if i < mixed {
++                            words.extend(dense(i).iter().zip(right).map(|(&l, &r)| left.mul(l).add(right_base.mul_base(r))));
++                        } else {
++                            let low = raw.row(i).expect("live deferred low row");
++                            words.extend(low.iter().zip(right).map(|(&l, &r)| left_base.mul_base(l).add(right_base.mul_base(r))));
++                        }
++                    }
++                }
++                Self::Dense { words, width: raw.width }
++            }
++            Self::Dense { mut words, width } => {
++                shrink(&mut words, x);
++                Self::Dense { words, width }
++            }
++        }
++    }
++
++    pub(super) fn finish(self) -> Vec<Fp2> {
++        match self {
++            Self::Dense { words, width } => {
++                debug_assert_eq!(words.len(), width);
++                words
++            }
++            // Batch construction requires at least two live rows, so with
++            // a one-round cube both are real and the first fold is Dense.
++            _ => unreachable!("terminal row without all fold rounds"),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn structural_zero_rows_match_dense_carry_at_every_round() {
++        for (a_rows, h_rows, width) in [(1usize, 1usize, 1usize), (1, 2, 4), (3, 4, 9), (36, 40, 19), (64, 64, 4), (97, 30, 5)] {
++            let n = a_rows + h_rows;
++            let extent = n.next_power_of_two();
++            let src: Vec<_> = (0..n * width).map(|i| Fp::new(67 * i as u64 + 1)).collect();
++            let (a, h) = src.split_at(a_rows * width);
++            let base = BaseRows::new(a, h, a_rows, n, width);
++            for first in [Fp2::ZERO, Fp2::ONE, Fp2::new(Fp::new(9), Fp::new(3))] {
++                let point: Vec<_> = (0..extent.trailing_zeros())
++                    .map(|r| if r == 0 { first } else { Fp2::new(Fp::new(12 + u64::from(r)), Fp::new(11)) })
++                    .collect();
++                let mut state = CpuMessage::Base(base);
++                let mut dense: Vec<_> = src.iter().copied().map(Fp2::from_base).collect();
++                dense.resize(extent * width, Fp2::ZERO);
++                for &x in &point {
++                    for (i, &want) in dense.iter().enumerate() {
++                        let (row, col) = (i / width, i % width);
++                        let mut got = state.word(row, col).as_extension();
++                        if let Some(scale) = state.row_scale(row) {
++                            got = got.mul(scale);
++                        }
++                        assert_eq!(got, want);
++                    }
++                    state = state.fold(x);
++                    shrink(&mut dense, x);
++                }
++                assert_eq!(state.finish(), dense);
++                assert_eq!(base.terminal(&point), dense);
++            }
++        }
++    }
++}
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs
+@@ -1,6 +1,27 @@
+ //! One CPU body for a tile of the sparse first B6b fold.
+ 
+-use super::{eq, Fp2, Weighted};
++use super::{eq, Fp, Fp2, Weighted};
++
++pub(super) enum RowWord {
++    Base(Fp),
++    Extension(Fp2),
++}
++
++impl RowWord {
++    pub(super) fn as_extension(self) -> Fp2 {
++        match self {
++            Self::Base(v) => Fp2::from_base(v),
++            Self::Extension(v) => v,
++        }
++    }
++
++    fn weighted(self, weight: Fp2) -> Fp2 {
++        match self {
++            Self::Base(v) => weight.mul_base(v),
++            Self::Extension(v) => weight.mul(v),
++        }
++    }
++}
+ 
+ pub(super) const TERMS_PER_TILE: usize = 8;
+ const TABLE_LOG: usize = 8;
+@@ -18,13 +39,13 @@
+ fn row_pair(
+     term: &Weighted<'_>,
+     rows: [usize; 2],
+-    read: &impl Fn(usize, usize) -> Fp2,
++    read: &impl Fn(usize, usize) -> RowWord,
+ ) -> [Fp2; 2] {
+     let mut sum = [Fp2::ZERO; 2];
+     let Some(point) = term.point else {
+         for col in term.column..term.column + term.len {
+             for lane in 0..2 {
+-                sum[lane] = sum[lane].add(read(rows[lane], col));
++                sum[lane] = sum[lane].add(read(rows[lane], col).as_extension());
+             }
+         }
+         return sum;
+@@ -47,7 +68,7 @@
+         let mut partial = [Fp2::ZERO; 2];
+         for (col, &weight) in weights[..len_lo].iter().enumerate() {
+             for lane in 0..2 {
+-                partial[lane] = partial[lane].add(weight.mul(read(rows[lane], base + col)));
++                partial[lane] = partial[lane].add(read(rows[lane], base + col).weighted(weight));
+             }
+         }
+         for lane in 0..2 {
+@@ -57,18 +78,21 @@
+     sum
+ }
+ 
+-pub(super) fn round_tile(
++pub(super) fn round_tile_scaled(
+     terms: &[Weighted<'_>],
+     prefix: &[Fp2],
+     half: usize,
+-    read: &impl Fn(usize, usize) -> Fp2,
++    read: &impl Fn(usize, usize) -> RowWord,
++    row_scale: &impl Fn(usize) -> Option<Fp2>,
+ ) -> [Fp2; 3] {
+     let tail = 2 * half;
+     let mut sum = [Fp2::ZERO; 3];
+     for term in terms {
+         let low = term.row % half;
+         let scale = term.coefficient.mul(eq(prefix, term.row / tail));
+-        let [left, right] = row_pair(term, [low, low + half], read);
++        let rows = [low, low + half];
++        let pair = row_pair(term, rows, read);
++        let [left, right] = std::array::from_fn(|i| row_scale(rows[i]).map_or(pair[i], |factor| factor.mul(pair[i])));
+         let delta = right.sub(left);
+         let monomials = if term.row & half == 0 {
+             [left, delta.sub(left), delta.neg()]
+@@ -104,7 +128,7 @@
+                     Some(p) => super::super::mle_read(p, 0, &mut |i| read(row, term.column + i)),
+                     None => (0..term.len).fold(Fp2::ZERO, |s, i| s.add(read(row, term.column + i))),
+                 });
+-                assert_eq!(row_pair(&term, [1, 4], &read), control, "point log {len}");
++                assert_eq!(row_pair(&term, [1, 4], &|r, c| RowWord::Extension(read(r, c))), control, "point log {len}");
+             }
+         }
+     }
+@@ -140,7 +164,7 @@
+         let body = |i: usize| {
+             let start = i * TERMS_PER_TILE;
+             let end = (start + TERMS_PER_TILE).min(terms.len());
+-            round_tile(&terms[start..end], &prefix, half, &word)
++            round_tile_scaled(&terms[start..end], &prefix, half, &|r, c| RowWord::Extension(word(r, c)), &|_| None)
+         };
+         let tiles = terms.len().div_ceil(TERMS_PER_TILE);
+         #[cfg(feature = "native")]

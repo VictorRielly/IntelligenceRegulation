@@ -1,0 +1,41 @@
+{
+  "scope": "Detached source-only stage. Portable synthetic algebra and metadata only. No trained block proof, accelerator run, linked native harness or release gate.",
+  "exact_d84_2_base": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "independent_work_patches": {
+    "D84_3_CHECKED_OWNER": {
+      "patch_sha256": "bd3dc6f765ea229e4274167b0dc8159cbdf0395e50262503efacd7490c1a0b34",
+      "manifest_sha256": "6f5c125cc3218e7b774ec7684b6fe89ece21c6cc5bb9ff50d079c16466c87151",
+      "candidate_source_sha256": "13d0077e8f80329507f55723a736017264439c3c1d63acd7f8e18b38249501e3"
+    },
+    "D84_3_STRUCTURAL_FOLD": {
+      "patch_sha256": "3c028a888c72c29be4f130cd76d4d514c33116e0b412a67f02e7f465ec13d04a",
+      "manifest_sha256": "1ff795eddc574983e7efaad2417164c47bc0eaa2ff91ac9782ad19ed708b3d8f",
+      "candidate_source_sha256": "42468c829bea043213474bb3e98139fa8a6eb65ff5ca148b58ebe1647cfc4a5c"
+    }
+  },
+  "composition_source_only": {
+    "two_work_patches_source_sha256": "51b38612d45a36c1156d3d210a27108c36d3888eaf77788a462bb7d0f6bee9a9",
+    "with_exact_bat_patch_source_sha256": "2c8e3b1afc920714da372a0a11f175365a35afa8992838ea173b5247648b63fa",
+    "orders": 4,
+    "source_read_only": true,
+    "no_metal_first_fold_hook_included": true
+  },
+  "checks": {
+    "portable_tests_passed": 26,
+    "portable_test_results_sha256": "5c396444e2daa0801de62d593305a3f75b885a42bd3d9daa0fe574bf51693d67",
+    "checked_owner_capability_raw_constructor_refused_E0603": true,
+    "native_wide_test_metadata": {
+      "owner": true,
+      "structural": true,
+      "both_plus_bat": true
+    },
+    "verifier_unchanged": true,
+    "original_integration_test_files_unchanged": 27
+  },
+  "remaining": [
+    "Wait for the matched stream before isolated 1/8 CPU clocks or J3.",
+    "Measure native CPU seconds for the structural-zero patch on a trained block.",
+    "Independently gate each reduction against its own exact 806a0d641 reference with identical seeded frame bytes and transcript.",
+    "Join Antigravity\u2019s separate backend hook and run matching device, fallback and full-release gates."
+  ]
+}

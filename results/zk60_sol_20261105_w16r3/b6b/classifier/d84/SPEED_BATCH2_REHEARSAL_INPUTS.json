@@ -1,0 +1,74 @@
+{
+  "scope": "Detached source rehearsal only. Not the final handoff or a native byte/speed result.",
+  "base_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "base_git_tree": "1381a60e42e98d946f638293981cc9cf8031cd13",
+  "base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "native_source_file_count": 349,
+  "unchanged_integration_test_sources": 27,
+  "candidate_inventory_sha256": "cfaf5361132f53a65abfb1aa05151a380d3acef4bc02d2ec0a4056f461a01b44",
+  "patch_sha256": "bde690d25f3d470c35ff4d23ba08fc98715e7ff2ebc5ed3cf92534b9754db532",
+  "bat_input_patch_sha256": "a6d89c35bf703dad4f4dfcc06625edf80418878a2bee05e12ff3f411b708960a",
+  "bat_only_candidate_inventory_sha256": "ada603d4fbf3df32436c9858e3c33911f6eb27cc0f927244df2738370ad00774",
+  "local_exact_stage_pins": {
+    "oracle": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5",
+    "w3": "0948580a4b3647f8cba26a52c270a980dc824e044b66893231be90b95578014d",
+    "a12": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc"
+  },
+  "changed_sources": {
+    "hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+    "hashline/src/gpu/metal_wide.rs": "e9ed6df452b0b4359aa85d45b00ffcbac62b55878d5dcdf75c90d001bd6c8e0d",
+    "hashline/src/private_block/argument.rs": "3969471c59cc78acf705fe24ee2b026a5db9be8a9472e68baed81b8684290e3f",
+    "hashline/src/private_block/block_compact.rs": "3bab2e09911c5a87832b8e2e4c2ec21a99754ea9d1adacd096f9372ff8ae9878",
+    "hashline/src/private_block/protocol.rs": "b705dda713ec85f45d50adedda49bc357299cabfd8adb177e1289097ec63ce9f",
+    "wide/row_fold/native.rs": "750651072d84984d47aaf33782ae982d0bf2aa6d5b09f29de4b90944acf2309a",
+    "wide/row_fold/native/bat.rs": "e14dc67adb53c27e9eb3d321a41cc82f1d6c8ac087b17fa40ac649908aa961bb",
+    "wide/row_fold/native/bat_kernel.rs": "76ab94ed146fd3c75a46807d04115df7aa399c495bc1b53187691f649f3de6e1",
+    "wide/row_fold/native/tower.rs": "2cfeb16443299fb9cc0564ed056d80635ddef024ff1f59dc70ba1a1a3e6a42b6",
+    "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+    "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+  },
+  "sole_join": "Retain the BAT CpuTiledRowEncoder and its NTT bound. W3 reuses that exact row transform on valid inputs.",
+  "independent_composition_orders_equal": true,
+  "patch_reapplied_and_reversed_by_inventory": true,
+  "locked_cpu_and_metal_dependency_resolution": true,
+  "proof_or_replay_started": false,
+  "native_rust_metadata_only": {
+    "cpu": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 795262976,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "metal": {
+      "features": [
+        "gpu-metal"
+      ],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6",
+        "metal": "cd0532aa9eccfc7735f5fcf71bf4320033468a1407a9c18096d7533e0ca6a9ab",
+        "objc": "01b7224ea0fc66da24e5c6f26b6d57e1b123998e4d42c1979ee570fcdbac7fe6"
+      },
+      "peak_child_rss_bytes_darwin": 886489088,
+      "linked_or_ran_native_proof_or_guest": false
+    }
+  },
+  "rehearsed_at_utc": "2026-11-29T22:37:18Z"
+}

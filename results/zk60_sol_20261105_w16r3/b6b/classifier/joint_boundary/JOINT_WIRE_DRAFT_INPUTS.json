@@ -1,0 +1,46 @@
+{
+  "scope": "Detached J proof payload and stage calls, source-only. Not a run-level codec or an enabled profile.",
+  "speed_base": "178fb24679dfd867d659504b4caa22b85991f487",
+  "base_v2_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "draft_sha256": "21f91f24a7860d079e56fefc3e386d46ff5e6c99b80cbdffc3aedf19b459641a",
+  "patch_sha256": "3a9f9da9dee98dccbb4e2096bd71889c515c04e7fb136b18a72b8fd3252a512e",
+  "changed_sources": {
+    "hashline/src/private_block.rs": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+    "hashline/src/private_block/argument.rs": "706aeb7b461eb9b16e71b13f35e242d8d3933cf6c2a801332d26b3a53c4b7bda",
+    "hashline/src/private_block/joint_boundary.rs": "f53a00ec5e63f348a3579d59373ece1131058d2a89031258fb1ad144b9bb49dc",
+    "hashline/src/private_block/protocol.rs": "16cec8d9c86370f628f991bb77a27193149fbe3ef5f18ffb5b22a276c98993f7",
+    "hashline/src/private_block/token_io.rs": "8c559a60f10b291de7c391cb19fbcb2ddc3b8501650e6ccef5ff5ecec3146acc",
+    "hashline/src/private_block/token_io/stage_in_c.rs": "ab340dc264367cec2eae635b4e8e690b4706b405e741ccee05fa11401eeeda93",
+    "hashline/src/private_block/token_io/stage_out_c.rs": "8afd128759e27076ded1d3c105633c5f4bc3e2e50dff14ddf299de5faad62cbc",
+    "multiproof/src/wide.rs": "19e88b7559533de8a42dbf50e893d89f0c0fad75878e51d89cf59066486fe753",
+    "multiproof/src/wide/tower.rs": "29bf45b8a36e679ea31b6c14574f807f642e4cb6cec2ab2359a21247254559ed",
+    "multiproof/src/wide/tower/joint.rs": "c395c040d2c1af0c3fbab64f2650f04af3c12562de036aa686f70cbc7fead2c7",
+    "wide/row_fold.rs": "e0962807058ce6991c6cffa4fe211089e5b3d6b38c5bfdc7e8537443743b24a0",
+    "wide/row_fold/native.rs": "e55f1db3115c6804a7b14424297ef5f91c861b641a0ba3ccdd733b667be5d5f9",
+    "wide/row_fold/native/bat.rs": "82261671ef8830550c111fb8e5ae208e7b957d5458cfe86609e231276679d28f",
+    "wide/row_fold/native/tower.rs": "ef7a526f75d31613d60a14aff776aa248b953c29e091eb8d3fbc2820884572f6",
+    "wide/row_fold/native/tower/joint.rs": "1fb5dc1044a59366f6a820d4fe63964a941eb3e59e895e289fb4c83a2a69c013"
+  },
+  "installed_J_encoded_bytes_including_8_byte_magic_and_separately_carried_root": 663792,
+  "unwired": [
+    "run owner and frame call-through",
+    "separately versioned run profile and outer frame",
+    "accounting and qualification"
+  ],
+  "verified_at_utc": "2026-11-29T22:07:33Z",
+  "replayed_against_published_v2": "a865af8d4d0ce4ce07bafa5a18f2e32ea842379d",
+  "cpu_metadata_typechecked": [
+    "zk60_b6b_opening_dev",
+    "astra_column_multiproof",
+    "hashline"
+  ],
+  "peak_typecheck_rss_bytes": 802947072,
+  "non_proving_decoder_controls": {
+    "geometry_bytes_match": true,
+    "wrong_version_refused": true,
+    "short_and_extra_payloads_refused": true,
+    "peak_rss_bytes": 232472576
+  },
+  "draft_source_only": true,
+  "actual_j_receipt_executed": false
+}

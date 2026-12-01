@@ -1,0 +1,88 @@
+{
+  "scope": "Detached source draft: stage calls, outer frames and their bounded J attachments; no installed selector or dispatch.",
+  "speed_base": "178fb24679dfd867d659504b4caa22b85991f487",
+  "verified_revision2_commit": "a865af8d4d0ce4ce07bafa5a18f2e32ea842379d",
+  "verified_revision2_files": 349,
+  "base_v2_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "draft_sha256": "afd556b2b22c715e6f2d1606028260d42a74b714b0359b0239f1e5e520f26b89",
+  "patch_sha256": "2c04d9a9ead695d3792abd9b8fa90a90aaf911696501f0904aaec7086902aad9",
+  "changed_sources": {
+    "hashline/src/private_block.rs": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+    "hashline/src/private_block/argument.rs": "706aeb7b461eb9b16e71b13f35e242d8d3933cf6c2a801332d26b3a53c4b7bda",
+    "hashline/src/private_block/joint_boundary.rs": "f53a00ec5e63f348a3579d59373ece1131058d2a89031258fb1ad144b9bb49dc",
+    "hashline/src/private_block/protocol.rs": "16cec8d9c86370f628f991bb77a27193149fbe3ef5f18ffb5b22a276c98993f7",
+    "hashline/src/private_block/token_io.rs": "8c559a60f10b291de7c391cb19fbcb2ddc3b8501650e6ccef5ff5ecec3146acc",
+    "hashline/src/private_block/token_io/compact_wire.rs": "39188a652084cfe7416f36e548bb29c703d8cffbcedcf7815fc25412825f18f1",
+    "hashline/src/private_block/token_io/compact_wire/joint.rs": "8f71087ebb414f141dcde32dcebc62317d7ef9e19c684a3f0968de7ace2d793c",
+    "hashline/src/private_block/token_io/stage_in_c.rs": "ab340dc264367cec2eae635b4e8e690b4706b405e741ccee05fa11401eeeda93",
+    "hashline/src/private_block/token_io/stage_out_c.rs": "8afd128759e27076ded1d3c105633c5f4bc3e2e50dff14ddf299de5faad62cbc",
+    "hashline/src/private_block/wire.rs": "7cf93df56eb2f4f9aab95b03b53246426063aaafee74a857d96257b5bcee5093",
+    "hashline/src/private_block/wire/compact.rs": "2185cd94d8b324e9739a27b5bc0e7bd17122fcbcb79e7d92ef304005589f5af2",
+    "hashline/src/private_block/wire/joint.rs": "aab7bfd244fbd77e15b7dd3cb713abcc125dc2adafce82d6fa7ccf4ca8c1551b",
+    "multiproof/src/wide.rs": "19e88b7559533de8a42dbf50e893d89f0c0fad75878e51d89cf59066486fe753",
+    "multiproof/src/wide/tower.rs": "29bf45b8a36e679ea31b6c14574f807f642e4cb6cec2ab2359a21247254559ed",
+    "multiproof/src/wide/tower/joint.rs": "c395c040d2c1af0c3fbab64f2650f04af3c12562de036aa686f70cbc7fead2c7",
+    "wide/row_fold.rs": "e0962807058ce6991c6cffa4fe211089e5b3d6b38c5bfdc7e8537443743b24a0",
+    "wide/row_fold/native.rs": "e55f1db3115c6804a7b14424297ef5f91c861b641a0ba3ccdd733b667be5d5f9",
+    "wide/row_fold/native/bat.rs": "82261671ef8830550c111fb8e5ae208e7b957d5458cfe86609e231276679d28f",
+    "wide/row_fold/native/tower.rs": "ef7a526f75d31613d60a14aff776aa248b953c29e091eb8d3fbc2820884572f6",
+    "wide/row_fold/native/tower/joint.rs": "a35837d139094e749ee59920c8b884d211985e77f86f6b6e9b7beb4baffb06ba"
+  },
+  "root_frame": 0,
+  "block_frames_without_J_payload": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "opening_frame": 27,
+  "J_root_and_opening_bytes_excluding_shared_headers": 663792,
+  "unwired": [
+    "sealed run owner and transcript replay",
+    "independent public profile",
+    "accounting and qualification"
+  ],
+  "verification": {
+    "reproducible_patch_bytes_across_two_preparations": true,
+    "forward_and_reverse_complete_inventory_verified": true,
+    "cpu_metadata": {
+      "checked_crates": [
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "cpu_metadata_only": true,
+      "proof_or_receipt_executed": false,
+      "max_child_rss_bytes_darwin": 805191680
+    },
+    "standalone_header_checks": {
+      "kind": "header helper checks on the exact staged Rust source, not endpoint/block proof or receipt checks",
+      "header_helpers_sha256": "aa24c86bb2d5ae398d58f5241bf21e15cf17ab0e07e0e8702cb56960be42bb96",
+      "passed": 6,
+      "failed": 0
+    },
+    "native_proof_or_test_slot_used": false
+  }
+}

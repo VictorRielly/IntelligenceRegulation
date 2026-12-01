@@ -1,0 +1,47 @@
+{
+  "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+  "stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "baseline_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a",
+  "position_counts": {
+    "amortized": 6912,
+    "steady": 6144
+  },
+  "factors": {
+    "installed": {
+      "amortized": {
+        "raw_positions_per_s": 1639.4224166862655,
+        "proved_positions_per_s": 37.35009831580523,
+        "raw_over_proved": 43.893389592297815
+      },
+      "steady": {
+        "raw_positions_per_s": 3583.587588575004,
+        "proved_positions_per_s": 50.55476114004235,
+        "raw_over_proved": 70.88526397440717
+      },
+      "raw_over_through_all_separate_checks": 80.52468835503794
+    },
+    "small": {
+      "amortized": {
+        "raw_positions_per_s": 1639.4224166862655,
+        "proved_positions_per_s": 8.199552517526145,
+        "raw_over_proved": 199.94047396880254
+      },
+      "steady": {
+        "raw_positions_per_s": 3583.587588575004,
+        "proved_positions_per_s": 8.706277992378103,
+        "raw_over_proved": 411.6095984658714
+      },
+      "raw_over_through_all_separate_checks": 280.0303691724075
+    }
+  },
+  "excluded_refused_warm_attempts": 1,
+  "verified_receipts_per_profile": 54,
+  "published_factor_recounted": true,
+  "scope": "Saved completed 3B BF16 and candidate proof evidence. Proof timings exclude the separate checks.",
+  "observed_at_utc": "2026-11-30T01:14:34+00:00",
+  "raw_guard": "9eb59a10a60e",
+  "reference_guard": "8355e3a0577d",
+  "official_report_sha256": "2e68608d300cbf985db20b260d9c32c8e8282fc916bdaef30c00060c2058cdb0"
+}

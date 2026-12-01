@@ -1,0 +1,10 @@
+{
+  "pid": 74796,
+  "utc": "2026-11-17T07:16:16.247768+00:00",
+  "original378_spec_sha256": "a488cb91f8854ec5fe5ff6903c51c0827afb8e0bde3ac37bf22758db6e974b74",
+  "seal380_source_sha256": "18c40146ed90cea59d22afce4b05c80f76f6c7b94136cf093bc3d67e2b3b532a",
+  "finisher_source_sha256": "09bd2fe33d95f7ec79aa635aef7eeefaff9c0d9ff34644cafabe2d8fc947b1ac",
+  "max_wait_seconds": 14400,
+  "new_native_work_started": false,
+  "new_host_requests": 0
+}

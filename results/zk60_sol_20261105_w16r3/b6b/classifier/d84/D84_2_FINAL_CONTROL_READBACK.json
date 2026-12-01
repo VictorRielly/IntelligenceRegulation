@@ -1,0 +1,110 @@
+{
+  "observed_at_utc": "2026-11-30T00:40:48+00:00",
+  "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "official_gate_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "test_suite_totals": {
+    "passed": 1352,
+    "failed": 0,
+    "ignored": 162
+  },
+  "archived_replay_count": 6,
+  "earlier_receipt_readback_sha256": "05fbef3f2323de15bb02312a22fcc99b43fdcc56502eff345cc8dc8019f79746",
+  "tagged_guard": "bb0f6948b6e1",
+  "candidate_guard": "495cb9eda780",
+  "candidate_terminal_exit": 0,
+  "fit": {
+    "test_block_count": 26,
+    "test_frame_bytes": 42398544,
+    "last_transcript_draws": 34237
+  },
+  "modes": {
+    "cpu-1": {
+      "blocks_matching_tag": 26,
+      "fault_injections": 0,
+      "public_artifacts": 0,
+      "mode_log_sha256": "0bb82906d6e6399392bdf9e6fbfe3f82270af72092167032522e09621b8c8538",
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cpu-3": {
+      "blocks_matching_tag": 26,
+      "fault_injections": 0,
+      "public_artifacts": 0,
+      "mode_log_sha256": "193d4e2fb67c368e649561956ce661e06c6040a0e609d366eb86fa0d2e8cdee5",
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cpu-8": {
+      "blocks_matching_tag": 26,
+      "fault_injections": 0,
+      "public_artifacts": 0,
+      "mode_log_sha256": "6bbdadf07aa6cac3fd2f4fdd2db230cf2d01fb3a028a1e45a5ccd735bf4cf81d",
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "metal-8": {
+      "blocks_matching_tag": 26,
+      "fault_injections": 0,
+      "public_artifacts": 0,
+      "mode_log_sha256": "e60998dcb0ea9969917ae74512dcd72a32ae623a495c73b798b80fc91e96611e",
+      "a12_counters": [
+        208,
+        3484,
+        910,
+        52,
+        0,
+        364,
+        208,
+        0
+      ]
+    },
+    "metal-8-optional-decline": {
+      "blocks_matching_tag": 26,
+      "fault_injections": 26,
+      "public_artifacts": 0,
+      "mode_log_sha256": "bb221c6eb78dea015516f0e843cf00205177046eebab976f89310ff2304b4c85",
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        208
+      ]
+    },
+    "metal-required-decline": {
+      "blocks_matching_tag": 0,
+      "fault_injections": 1,
+      "public_artifacts": 0,
+      "mode_log_sha256": "83cc8727d75fc87479106d66b998e9770fb468f71e29e25719e4d4a8724ddb6a",
+      "refused_before_publication": true
+    }
+  },
+  "scope": "Offline independent readback of terminal exact-block controls. No native rerun or throughput claim."
+}

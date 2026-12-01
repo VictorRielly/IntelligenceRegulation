@@ -1,0 +1,379 @@
+{
+  "utc": "2026-11-04T20:36:24.278032+00:00",
+  "status": "Author validation complete for this round; independent privacy review/integration remains",
+  "goal_complete": false,
+  "live_jobs": [],
+  "packets": [
+    {
+      "directory": "results/zk60_sol_20261031/r14-tier-capture",
+      "report": "results/zk60_sol_20261031/r14-tier-capture/REPORT.md",
+      "final_audit": "results/zk60_sol_20261031/r14-tier-capture/FINAL_AUDIT.json",
+      "final_audit_sha256": "0f5e83382b053356c0220e65516d2d3a011b3f22268bc53a1c94b2a27ecf1387"
+    },
+    {
+      "directory": "results/zk60_sol_20261031/r14-tier-review-fixes",
+      "report": "results/zk60_sol_20261031/r14-tier-review-fixes/REPORT.md",
+      "final_audit": "results/zk60_sol_20261031/r14-tier-review-fixes/FINAL_AUDIT.json",
+      "final_audit_sha256": "8a0b073bb90fb1ae4d7ce32bb30677272ebc914242e33f6a22ea4c7cd5352b45"
+    },
+    {
+      "directory": "results/zk60_sol_20261031/r14-trained-tier-capture",
+      "report": "results/zk60_sol_20261031/r14-trained-tier-capture/REPORT.md",
+      "final_audit": "results/zk60_sol_20261031/r14-trained-tier-capture/FINAL_AUDIT.json",
+      "final_audit_sha256": "3a49c36d50bf3c91cbf64309cd91abcef5756b2b69ecc349d13c16f763ccd2c1"
+    }
+  ],
+  "default_rust_suite": {
+    "passed": 847,
+    "failed": 0,
+    "ignored": 78,
+    "source": "cd3bb6d048765ce40be6aa90e8fcd7136c7e12c92f3df9ccd420267fc8916ca6"
+  },
+  "tier_cli": {
+    "verifier_cases": 17,
+    "proof_setup_commands": 2,
+    "all_passed": true,
+    "duplicate_policy_parser_refusals": 12,
+    "original_review_case_logic_unchanged": true
+  },
+  "native_t256": {
+    "trained_public_layers": [
+      0
+    ],
+    "tokens": 256,
+    "tier": 95,
+    "dd": false,
+    "fresh_verify": true,
+    "refusals": [
+      "minimum100",
+      "wrong caller binding",
+      "canonical first scalar"
+    ],
+    "scope": "one backend block, no full26T256 claim"
+  },
+  "actual_full26": {
+    "observer_source": "b3ac9bf8083aa277e61e09638276ed09ae35b003b34503309438cba01009c1b0",
+    "producer_source": "cd3bb6d048765ce40be6aa90e8fcd7136c7e12c92f3df9ccd420267fc8916ca6",
+    "cli_sha256": "3430b4fd28cbf94efc795be3d013c8aaf384e33a48959301bddd76ac19b2a603",
+    "adapter_runs": 8,
+    "modes": [
+      {
+        "dd": false,
+        "blocks": 26,
+        "model": "ad0b5da4b3437024cdf32f528b8b9e0cce088668c00a4b72dde304a9e4a2f70d",
+        "binding": "71ae2dc72c37a42e6a41e9d71fcaa549f3fed859470edef66918ded60b9e121c",
+        "bundle": "artifacts/capture-non-dd",
+        "statement_contract_sha256": "e2b16726cb360df7b80fbb1add2c095bae477e609b79fd43bb6ad0ef2454645a",
+        "checks": {
+          "validate_capture": "307039c7108b5e3a408b658fb4bce8c13813be32dc3e86e3e910c255a9cb047f",
+          "native_mask_checks": "84a584f924cebe7a5b108cef94e06151eb63f506e6a997242b5c9ecb4e3f53bd",
+          "native_claim_checks": "2e57a7eb281b7cb5f13d528c1da8be04b07ddb4c8d498761c715c0d1271b6f62",
+          "local_row_rank": "8bdf8565885df0f18bb006aa100730cdc5b85687885f7a22555a755c0dfba117"
+        },
+        "frames": [
+          {
+            "index": 0,
+            "bytes": 33872200,
+            "sha256": "fc86f2b0cbe115eb8af0266e584d6cacf2e2b166dc5d7557d4df8fa6473a0274"
+          },
+          {
+            "index": 1,
+            "bytes": 34410824,
+            "sha256": "9c0bd5efec05865c3007bbbd72fdc40c8d7905f0ecb64b08244697bc18ce8cd4"
+          },
+          {
+            "index": 2,
+            "bytes": 34410824,
+            "sha256": "a77bea1b067241f8065d34cf889dbb5f7e9de16cd51fdb66e79c4afad5e597bf"
+          },
+          {
+            "index": 3,
+            "bytes": 34410824,
+            "sha256": "f03a2f079266977bd339563f495ba72723b044a38ccfb7f63ba53f816f265c45"
+          },
+          {
+            "index": 4,
+            "bytes": 34410824,
+            "sha256": "92671574a50faf2147d5ccfc2c38d19ed626b35f0b2743adece6b533f6ad389e"
+          },
+          {
+            "index": 5,
+            "bytes": 34410824,
+            "sha256": "916134b2d370317dd012a49ad123dc9f382cccf3a58648711adcd6e9565e7f76"
+          },
+          {
+            "index": 6,
+            "bytes": 34410824,
+            "sha256": "0e3f1c710b0ffc640590801ba74d05115823038456c500aaa894accb78ca427e"
+          },
+          {
+            "index": 7,
+            "bytes": 34410824,
+            "sha256": "5aed680cd03664c48f00316622f962d11b3b883ae3e3ffd1543447041dec50c3"
+          },
+          {
+            "index": 8,
+            "bytes": 34410824,
+            "sha256": "36d26b319953655f9f17cd36cac5b1b053461a49ad62eb796ae5c938da45a404"
+          },
+          {
+            "index": 9,
+            "bytes": 34410824,
+            "sha256": "aa0700ef272ef2a042b84b95ae1be7f5a163bc22e1d565e0852d3e9b55de9548"
+          },
+          {
+            "index": 10,
+            "bytes": 34410824,
+            "sha256": "fa28489651b8c5132889b084961e9da65b5316f0b8072d4b7e06a03c50afcb48"
+          },
+          {
+            "index": 11,
+            "bytes": 34410824,
+            "sha256": "7e556c91f6db9a0eafcda9898de8b3fb4e570629928d4309e4bb30a921b7456b"
+          },
+          {
+            "index": 12,
+            "bytes": 34410824,
+            "sha256": "566b8066bae97cdfec26c0a584efaedf8ff8e9b2df2e044fbcb61e161b707a54"
+          },
+          {
+            "index": 13,
+            "bytes": 34410824,
+            "sha256": "529ada0249236081e942a4faa1bc1370b9922ee5cdef027d01629dfaf0c84d0d"
+          },
+          {
+            "index": 14,
+            "bytes": 34410824,
+            "sha256": "dc597ca9191369e4112b2f866ba435cefc2ce3b00084a3a0dacae63097a4f530"
+          },
+          {
+            "index": 15,
+            "bytes": 34410824,
+            "sha256": "ebc1d655cf2cac676c5760201a7020fe2fdc9a827e841d80eff23720cd578fbe"
+          },
+          {
+            "index": 16,
+            "bytes": 34410824,
+            "sha256": "58dd4f66dd1e20246a47e52a6e0444e5c0f6567a3da4d158ea84e86fe94f3f8e"
+          },
+          {
+            "index": 17,
+            "bytes": 34410824,
+            "sha256": "e78a797b4aa8fec9faff85592f0788bf3dc84adaf6ead9e52ec75e7b8431f999"
+          },
+          {
+            "index": 18,
+            "bytes": 34410824,
+            "sha256": "97651d0d5b41a2475c17557a7edd65e3a7c343d051e41f74380392f6b92c1632"
+          },
+          {
+            "index": 19,
+            "bytes": 34410824,
+            "sha256": "59e4e9e3e2b1e66a27cdfd005a34c5c68800f5c4c4be6b5c558beaf7304dde5d"
+          },
+          {
+            "index": 20,
+            "bytes": 34410824,
+            "sha256": "267c0c361b1668ed04d35beccf2cc62ca9ed5770b951daa776bd83ae81f51103"
+          },
+          {
+            "index": 21,
+            "bytes": 34410824,
+            "sha256": "843f7dddefb976079a7ff24b3f4ddee0916e46c4ad92d8ce6546e513fc290678"
+          },
+          {
+            "index": 22,
+            "bytes": 34410824,
+            "sha256": "ab24cb463231e8ea97732976411ad3c754f50c845ff06a957c7bcc8d1957b62f"
+          },
+          {
+            "index": 23,
+            "bytes": 34410824,
+            "sha256": "8f09e4ea79b92a2714160b2d73340b1c1eab49dda863be4498de5d168ad60b7b"
+          },
+          {
+            "index": 24,
+            "bytes": 34410824,
+            "sha256": "4bd2f9cf7679c8a92ea909a6088f3b0a9cbcbf21c072da979dbee54671d6dca9"
+          },
+          {
+            "index": 25,
+            "bytes": 35414312,
+            "sha256": "2e6f5835bef5aa74941724293609ebab0b1c40d00fc55a427351c824c555b7fd"
+          }
+        ]
+      },
+      {
+        "dd": true,
+        "blocks": 26,
+        "model": "d6582d3626de341c6a67f0ded8aeedff0fd489c2d1de5f8bdaf98fd2022cb839",
+        "binding": "d4c152ac4f413d8b8e25873f49ed31296f2b1e6c2eed05969b2be848773daf77",
+        "bundle": "artifacts/capture-dd",
+        "statement_contract_sha256": "7384a4701d5640f4d5acec76ba61113b3ab37a38b9ac41b230313ff9ed08610a",
+        "checks": {
+          "validate_capture": "f3f9a151515058847756ddb75d3d42f0e2049249339b02cb9db61650138b1598",
+          "native_mask_checks": "a5f787077c643d937778c54913222d03428914e658976874c0059d4ededed63c",
+          "native_claim_checks": "e0b45233fce91856700701e0a20da7bbd62871bc5f57fa33d38d7ee4c92b0be7",
+          "local_row_rank": "df5549315e839756d0b0063affa813334732d4a3e11e265319e8936b17b2a811"
+        },
+        "frames": [
+          {
+            "index": 0,
+            "bytes": 34107208,
+            "sha256": "22fe019633402409ef47fcb2e954c32b6303947f3b00dc948ce262a40e5c79f0"
+          },
+          {
+            "index": 1,
+            "bytes": 34645832,
+            "sha256": "d01201acbdf69d7796a1dd35d82703039b947dd6004896cbbc80f2cd662a6209"
+          },
+          {
+            "index": 2,
+            "bytes": 34645832,
+            "sha256": "7532222d8eccbe40514f72791f74e8c49ea0571530a9c05bb288377caf8a3bdb"
+          },
+          {
+            "index": 3,
+            "bytes": 34645832,
+            "sha256": "7224ee7f9f63b059ed5469b8c53be58a022dc45c039def18a01fc004b78d3e30"
+          },
+          {
+            "index": 4,
+            "bytes": 34645832,
+            "sha256": "74621ca546abbc9a6951449e16ae4234e2fc5e5892bef3c9b3b19015111e79ae"
+          },
+          {
+            "index": 5,
+            "bytes": 34645832,
+            "sha256": "16d37cdc149a5558896dc28b60d27b081683f04b8621bcac6de5bda3cf6824a2"
+          },
+          {
+            "index": 6,
+            "bytes": 34645832,
+            "sha256": "84b5581d6753fd6675b6df3e32e25dea988fa45d043b8b03ed804c1cc92958a9"
+          },
+          {
+            "index": 7,
+            "bytes": 34645832,
+            "sha256": "97009539d2529fc6f3ab21297a62239d840e2da4d84b9a2de51e27290adada2b"
+          },
+          {
+            "index": 8,
+            "bytes": 34645832,
+            "sha256": "109a37d3e0526c688daffc80413164b5ccf66067f1f7cbaae2a997e464b21d32"
+          },
+          {
+            "index": 9,
+            "bytes": 34645832,
+            "sha256": "e16768c6fe040752df4c626050a78006624c50c9fcd451202ac48bf72818b8f5"
+          },
+          {
+            "index": 10,
+            "bytes": 34645832,
+            "sha256": "8f7337ff3236e433780666913c1919500a4a9b62044e6571e6170504f19f1ad3"
+          },
+          {
+            "index": 11,
+            "bytes": 34645832,
+            "sha256": "7b058ca709975d57a4628b19857abccf99bcf9dd87afe9940c0064e23258ad1e"
+          },
+          {
+            "index": 12,
+            "bytes": 34645832,
+            "sha256": "1b3e202d05a6e6b674a7540076ca1e8ba341b5c0a0f6a348db05bb1252786ed4"
+          },
+          {
+            "index": 13,
+            "bytes": 34645832,
+            "sha256": "7b175bbce7448c53f9e49cb3cfb418ca7828d43bda6defac87a0ffea51cdeee0"
+          },
+          {
+            "index": 14,
+            "bytes": 34645832,
+            "sha256": "97457b5486e9f90c84765c7a195e32f76725f3363140b93efbac8ee9fa70fbe1"
+          },
+          {
+            "index": 15,
+            "bytes": 34645832,
+            "sha256": "c99f3ec8048fb3e6266c51a8de4db7b6f391d23fad6ae86eb89fc9290852ef57"
+          },
+          {
+            "index": 16,
+            "bytes": 34645832,
+            "sha256": "b7ac7ddd86fc238f7f091e9021f5d4a350e57392b05b57d2e58e22224369ba24"
+          },
+          {
+            "index": 17,
+            "bytes": 34645832,
+            "sha256": "19ed7c85bef748ab5e1d66773cd0521f509fe707db92c7dedde4d46daea802c3"
+          },
+          {
+            "index": 18,
+            "bytes": 34645832,
+            "sha256": "9abbab6ddc63498afeeac4723c65e2901398bd159852d26bbf9ed8ecced0acd5"
+          },
+          {
+            "index": 19,
+            "bytes": 34645832,
+            "sha256": "cd068827de030164f80a504daa32aac8a1cf2a0090aecd7483ab6238f38ce9d2"
+          },
+          {
+            "index": 20,
+            "bytes": 34645832,
+            "sha256": "77f1f4774d2784fe6d03bc44579cd07bb29c2aba5086e2c69ea5162b0a610b07"
+          },
+          {
+            "index": 21,
+            "bytes": 34645832,
+            "sha256": "9e586d694a11009c04a55be0b45985e0149c7aa6b6f73aab35337743e182b25e"
+          },
+          {
+            "index": 22,
+            "bytes": 34645832,
+            "sha256": "21cf37159cdb02219b744736ed321905b096f7fc95fd010cc540b2ab38564597"
+          },
+          {
+            "index": 23,
+            "bytes": 34645832,
+            "sha256": "04235dbf36cfa26a2d205291325926c802ea5975d882e62c21c8d845c0b163da"
+          },
+          {
+            "index": 24,
+            "bytes": 34645832,
+            "sha256": "78e8bf250a4436bba33eb6e60e4d3fdab7c0d1fa367bef6e05ff7d080e6c36f7"
+          },
+          {
+            "index": 25,
+            "bytes": 35649320,
+            "sha256": "b0a35b1d2de68f337b905757e51ef64a2caefc9f2132fa8b8f254fc7f39c5df5"
+          }
+        ]
+      }
+    ],
+    "public_reference": "existing authenticated Astra causal T128 prefix; all52 arrays hash-checked; no refit"
+  },
+  "capture_contract": {
+    "schema": "hashline-native-capture/7-tiered-split-run",
+    "source_manifest": "results/zk60_sol_20261031/r14-trained-tier-capture/SOURCE.json",
+    "source_tree": "results/zk60_sol_20261031/r14-trained-tier-capture/source-tree",
+    "expected_blocks": 26,
+    "trusted_statement_contracts": [
+      "results/zk60_sol_20261031/r14-trained-tier-capture/artifacts/capture-non-dd.statement-contract.json",
+      "results/zk60_sol_20261031/r14-trained-tier-capture/artifacts/capture-dd.statement-contract.json"
+    ]
+  },
+  "next_owner_tasks": [
+    "Claude/gate lane: adapt/review R14 global-H, column/joint rank, CFS and NL1 using the full26 typed captures; local checks are not full privacy acceptance",
+    "Independent follow-up/adoption review of the R14T policy fix and capture helpers",
+    "Token/classifier composition and whole-application recount for R14 pieces before registration",
+    "Sol R15 after prerequisites: remaining Mac open flags/batch/RSS portability, witness-once reuse with byte identity, witness and slot/zero-check backend seams; coordinate the current base with Claude",
+    "D59 F6: rate/column-regime carry into the untracked R14 tier counter remains separate; this R14 packet uses the reviewed rate4/q256 profiles",
+    "Respect D60 GPU-made-bundle and D63 Lean production requirements; no production activation is requested"
+  ],
+  "integrity_notes": [
+    "Prior count18 and case-label alias wrapper failures retained; every original executable CLI case passed",
+    "T256 missing-public-table preflight retained; exact-hash local payload recovery only",
+    "Mac scratch-name collision retained, fixed only in integration harness; full847 suite rerun, rebuilt native CLI byte-identical",
+    "All native source and report packets are now held fixed; successful proofs must not be relaunched from stale handles"
+  ]
+}

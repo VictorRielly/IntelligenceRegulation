@@ -1,0 +1,16 @@
+{
+  "scope": "Source-only unregistered draft. No native proof, wire or classifier integration.",
+  "integrated_speed_commit": "178fb24679dfd867d659504b4caa22b85991f487",
+  "base_v2_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "draft_inventory_sha256": "13dd20d2f26327aa5701dd6d26ef42b815bbc8266af8d4ecb089edde9470726a",
+  "draft_patch_sha256": "72dbf7acdfa06792d31e8f76adaac882dedaf5c576b1957b054852d7127a16c8",
+  "changed_sources": {
+    "hashline/src/private_block.rs": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+    "hashline/src/private_block/joint_boundary.rs": "691923accbd1c0d8aea7bdbceb514f85bcdec0a9f21895a2684b09c7c9d4eee7",
+    "wide/row_fold.rs": "e0962807058ce6991c6cffa4fe211089e5b3d6b38c5bfdc7e8537443743b24a0",
+    "wide/row_fold/native.rs": "e55f1db3115c6804a7b14424297ef5f91c861b641a0ba3ccdd733b667be5d5f9",
+    "wide/row_fold/native/bat.rs": "82261671ef8830550c111fb8e5ae208e7b957d5458cfe86609e231276679d28f",
+    "wide/row_fold/native/tower.rs": "ef7a526f75d31613d60a14aff776aa248b953c29e091eb8d3fbc2820884572f6",
+    "wide/row_fold/native/tower/joint.rs": "1fb5dc1044a59366f6a820d4fe63964a941eb3e59e895e289fb4c83a2a69c013"
+  }
+}

@@ -1,0 +1,13 @@
+# Ideal generator address bound for the trained W16R3 run
+
+I rehashed the successful S25 log from batch 498 and parsed the 73 input kinds for the registered 32-block W16R3 token run. Eleven use unkeyed BLAKE3. The generator refill is the only 40-byte class. The others start at 96 bytes. The four tagged transcript and Merkle functions use keyed BLAKE3. This supplies the zero contribution to the refill-prefix query count from the classified non-generator calls. A complete experiment must also count any additional same-oracle access made by its caller or verifier wrapper. [S25 census](d78-exact-token-validation498/attempt-000/s25.log) [Tagged hash interface](source-d78-exact-token497/zkp-core/src/hashtag.rs) [Ideal refill comparison](D78_IDEAL_REFILL_COMPARISON_500.md)
+
+The earlier compact bound extends to the three-stream trained geometry in the ideal oracle model. Let `M ≤ 3R` bound stream initializations, `P` count fixed public keys used in the keyed oracle model, `qS` count other queries that can name an entropy key, and `qU` count the 40-byte unkeyed queries to the refill oracle. Initialize independent uniform entropy keys and uniform stream keys in the comparison experiment. Couple the two ideal executions until an entropy key or a stream key repeats, a public keyed query uses an entropy key, or a public unkeyed query names a stream-key prefix. Before the first such event, the keyed seed response can be programmed to the corresponding fresh stream key and each refill address to the corresponding independent tape block. Repeated expansions at one stream counter consult the same table entry. [Earlier ideal bound](check_compact_hash_bounds409.py) [RNG implementation](source-d78-heldout-exact501/zkp-core/src/rng.rs)
+
+The comparison experiment's visible replies are independent of the shadow entropy and stream keys. Union over the key pairs, the public keys and the adaptive queries in that experiment. The two-sided event bound is
+
+\[
+\frac{2\binom{M}{2} + M(P + q_S + q_U)}{2^{256}}.
+\]
+
+For the single tagged profile with `P = 4`, if `R`, `qS` and `qU` are each at most `2^64`, this bound is at most `R·2^-188`. The numerator is at most `R·(15·2^64 + 12)`, which is smaller than `R·2^68` for positive `R`. At zero requests the bound is zero. The scoped source census supports the input-length accounting. The coupling still assumes independent OS entropy and ideal keyed and unkeyed interfaces. A computational replacement for concrete BLAKE3 and the full programmed-view argument remain open. [OS entropy assumption](../../../docs/zkmatrix-poc/ZK60_BLINDING_LAW_GR4_DISPOSITION.md) [Executable numerical target](D78_GENERATOR_BUDGET_499.md)

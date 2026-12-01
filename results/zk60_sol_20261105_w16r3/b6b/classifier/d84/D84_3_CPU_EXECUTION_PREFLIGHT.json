@@ -1,0 +1,50 @@
+{
+  "observed_at_utc": "2026-11-30T00:51:42Z",
+  "scope": "Source-pinned guarded argument vectors only. No native job queued or launched.",
+  "plan_tool_sha256": "79eb971a36ffeea99782e2f42cb27f9aa22c7e533fa5455fa3a5aa9b41694bdb",
+  "pins": {
+    "clock": {
+      "inputs_sha256": "c9e97d25244ab91b93be56fd4dd22621a570b020eb42e456667129b2aabd1db2",
+      "runner_sha256": "a35b9a7549c23b7f2ec613e699fc6700beed30b9ec360773447552db3b415e75",
+      "per_role_source_sha256": {
+        "reference": "03187d1ab287ab7ccd744b51057cd81daeda9100c8efd4409d75ab7752af5ab9",
+        "owner": "76f5c0c221b9077c5c08f5a1faa2222eff3e394d5b8f931fdd9120ab117a99e0",
+        "structural": "63c9b1ac03220b37ffa8dbbc9164ec8accd990ab750c56a34c52b371a1be97d7"
+      }
+    },
+    "runnable": {
+      "inputs_sha256": "3928a644dce867414a133b693d0c5c738dd0483d0e46b3852fefdb19c7aade3a",
+      "runner_sha256": "069a097ee2509be6e9d3faa6d9e145656d308eb51ef58e04ec7b9404ed63d818",
+      "per_role_source_sha256": {
+        "runnable": "f0e342cbf497728bc67b931867d41eeddbabba691a0e86a638b3e0bcdf47cb5d"
+      }
+    },
+    "column": {
+      "inputs_sha256": "80b9aa613673d81ed21e7f844b1238c80dfef7bfe885f7cdb96ab241925bc9ed",
+      "runner_sha256": "c57ee8a991b7203d9cdbf4857fc1d197ea09a00e8f33194a52b4f0f221923928",
+      "per_role_source_sha256": {
+        "reference": "93ca2c8c9134552754940be5a95584d9f8e9280d259ce5dd3b9b509243fa4854",
+        "column": "1465bb23fb1f91aee1ca70c5079e105016cdb349a7983b96874f37ef70d1a7cf"
+      }
+    }
+  },
+  "counts": {
+    "timing_builds": 3,
+    "pure_timing_cases": 8,
+    "diagnostic_builds": 1,
+    "separate_diagnostic_cases": 2,
+    "stripe_builds": 2,
+    "independent_stripe_cases": 4
+  },
+  "terminal_record_checks": [
+    "successful twenty-leaf matrix",
+    "nonterminal summary missing",
+    "terminal failed guard",
+    "wrong eight-entry recorded argv",
+    "terminal guard without expected leaf evidence",
+    "different worker count in leaf evidence"
+  ],
+  "control_count": 6,
+  "guard_summary_binds": "Eight leading argv entries per actual guard behavior, full planned argv digest in label, and per-role/worker leaf result for every success.",
+  "admission_order": "Use only after Astra\u2019s matched proof stream and practical inference slot. J3 and Metal ordering stay coordinated separately."
+}

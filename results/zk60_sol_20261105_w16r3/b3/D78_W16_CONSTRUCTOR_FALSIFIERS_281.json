@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-16T11:22:31.836191+00:00",
+  "status": "NATIVE_W16_CONSTRUCTOR_METADATA_HOSTS_AND_FALSIFIERS_PASS",
+  "constructors": 1920,
+  "private": 43590,
+  "equalities": 4992,
+  "public": 15814,
+  "draws": 56899,
+  "hosts": 3072,
+  "profile_member_pairing_classes": 60,
+  "alterations_refused": 708,
+  "host_requests": 0,
+  "wall_seconds": 10.103715291945264,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 147488768,
+  "proof_or_privacy_acceptance": false,
+  "scope": "Original native279 D/Q/KV/S/TAB constructors match source-derived table order/equalities/private masks,slices,coordinates/public lengths/host coefficients and challenge-request partition. Role claim and terminal prefixes are rebased for isolated logical families. Named controls cover metadata,types,hosts,draws and actual field expressions. Full model admission,other logical constructors,complete proof FS/serialized generic proof/rank/privacy remain open; native279 synthetic public model-input facade limits remain.",
+  "pins": {
+    "probe_w16_constructor_controls281.py": "4be83a5f3a11753cc3bff5676bb8498f214699172e0f91059eb4c8fcee2d4528",
+    "d78_constructor_metadata280.py": "491dfa71b522463d90a59fc20aa93ff69a2ce2f567e87006c5bb274fc4c6168a",
+    "d78_constructor_cases278.py": "46f70b0f2db772d8debac92e01f21d831a006dfbb683683fb457ad79e64969f0",
+    "d78_block_polynomials264.py": "4e4dbab7eaab549f35081f76ec915615bb5224d266b1a0268699db8afcb4ad78",
+    "D78_W16_CONSTRUCTOR_NATIVE_PARITY_279.json": "e8e5648c0807b3012d49effaf9f46253c7982b5fc5d12e2d0b5d79124d2828d8",
+    "d78-w16-constructors279/fixture.jsonl": "9b88b318ece90b0a41c45c6d700b76c56648f90e48f0ea81f637549abe113937",
+    "d78-w16-controls281/control_refusals.json": "2b4aa3adfd4405272f3df4e8e44f8555eaa501734e59df9a067b36b9a2edd4e3"
+  }
+}

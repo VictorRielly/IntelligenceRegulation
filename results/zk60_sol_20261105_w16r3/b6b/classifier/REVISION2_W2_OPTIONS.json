@@ -1,0 +1,46 @@
+{
+  "scope": "Detached geometry, byte bounds and arithmetic only. No runtime timing or new proof.",
+  "rate_selection": null,
+  "rate_1_over_32": {
+    "domain_log": 20,
+    "queries_and_pads": 120,
+    "logical_w2_rows": 33,
+    "physical_w2_rows_including_u": 68,
+    "forward_field_words_per_w2_commit": 71303168,
+    "w2_unique_radius": 507844,
+    "small_field_terms": 1232,
+    "whole_run_bits_approximate": 97.37737788090172,
+    "whole_run_bits_bounds": [
+      97.37737140300665,
+      97.37739642411475
+    ],
+    "whole_run_integer_floor": 97,
+    "exact_tower_tail_bytes_per_block": 445136,
+    "canonical_proof_ceiling_bytes": 46754112
+  },
+  "rate_1_over_8": {
+    "domain_log": 18,
+    "queries_and_pads": 138,
+    "logical_w2_rows": 33,
+    "physical_w2_rows_including_u": 68,
+    "forward_field_words_per_w2_commit": 17825792,
+    "w2_unique_radius": 114619,
+    "small_field_terms": 1268,
+    "whole_run_bits_approximate": 97.48854583494155,
+    "whole_run_bits_bounds": [
+      97.48853883815347,
+      97.4885658635188
+    ],
+    "whole_run_integer_floor": 97,
+    "exact_tower_tail_bytes_per_block": 458336,
+    "canonical_proof_ceiling_bytes": 47097312
+  },
+  "rate_1_over_8_extra_bytes_per_block": 13200,
+  "rate_1_over_8_extra_ceiling_bytes": 343200,
+  "evidence_sha256": {
+    "results/zk60_claude_size_20261129/w16b6b_run_accounting.py": "f58cb523c6f49aca121c2a80f18b5964c8b0752b5f67c3d436a55e6de77158cf",
+    "results/zk60_astra_20261026/app_small_receipt_20261129/trained_receipt.py": "76008765bbe77686bf1275d780b897aac2e54a7a82b6884b30a26b3f3fdfaea0",
+    "results/zk60_astra_20261026/app_small_receipt_20261129/candidate_spec.py": "5cabad68e0d6126539f180d8a035792a4a2c2d4e6bc8a899749f15c56ab6436f",
+    "results/zk60_astra_20261026/app_small_receipt_20261129/REVISION2_PREFLIGHT.json": "65c06a66a141c1500644745dc1d84e444c293b22da6a3d974b59de396e1a1d70"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-16T17:14:55.672671+00:00",
+  "status": "COMPLETE_COMPACT_TOKEN_TEST_CANDIDATE_EXACT_DELTA_AND_SYNTAX_PASS",
+  "source_files_rehashed": 341,
+  "frozen_parent_files_rehashed": 341,
+  "changed_files": [
+    "hashline/src/private_block/run.rs",
+    "hashline/src/private_block/token_io/run.rs",
+    "hashline/src/private_block/token_io/tests.rs"
+  ],
+  "production_profile_array_unchanged": true,
+  "test_only_profile": "hashline-zk-mr1/test-private-token-io-b3-ragged-t32-f3584-three-groups-development-only/1",
+  "rust_syntax_files": [
+    "run.rs",
+    "token_io/run.rs",
+    "token_io/tests.rs"
+  ],
+  "native_compile_or_proof_qualified": false,
+  "host_requests": 0,
+  "scope": "Unlaunched public compact-token fixture preparation only. Three exact source deltas reproduce generator:cfg(test)constant/registered exact geometry branch,one cfg(test)token-kind allowance with same release contains condition,and appended helpers. Production arrays/other code unchanged. Existing full native proof/verifier/capture routines reused through separate test helpers. Source306does not mutate live297/303inputs. Getter typo was corrected in this unsealed draft before any native compile,then manifest/generator synchronized. Syntax is not Rust typecheck,receipt generation,fresh verification or independent proof acceptance.",
+  "wall_seconds": 0.22723225003574044,
+  "peak_rss_bytes": 33980416,
+  "pins": {
+    "audit_compact_preparation307.py": "eadce4d93fa595cdd792a77ec1f0e4da98407d7a5647360b8abd7e8df2802d93",
+    "prepare_compact_token306.py": "689f7ae9ea8303c0d3b6390b54e5f62005d9354569cc263b405a8d3f3e8ea82f",
+    "SOURCE-d78-306.json": "d431b3a9b4949b8a413d0e8e0e24f2ec240c621c873123f9fe11259bce22ffbf",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_INDEPENDENT_INTEGRATION_REVIEW_295.json": "62f39605ac6a682c3a0a7816ad4396628933674f2669c8c4a3bef1598d849f27",
+    "source-d78-306/hashline/src/private_block/run.rs": "4b8c69715fc4c0bf6f636747272bffb3a2d65355d96c81cb635d3c1d57347461",
+    "source-d78-306/hashline/src/private_block/token_io/run.rs": "b312e2a6e29b5018cfc175c7d8de44399b3a1d67f9b11695cc9002e4168eb94e",
+    "source-d78-306/hashline/src/private_block/token_io/tests.rs": "488bd9841ba36c6ec1bd0fc298d16f01d5f717e9089bd0eb8f3533f7e8a299a3"
+  }
+}

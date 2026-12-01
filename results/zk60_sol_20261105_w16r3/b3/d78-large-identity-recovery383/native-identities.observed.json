@@ -1,0 +1,42 @@
+{
+  "utc": "2026-11-17T19:33:40.018303+00:00",
+  "status": "ALL_NATIVE_IDENTITY_COMPARISONS_COMPLETED_BEFORE_REPORT_PACKAGING",
+  "native_cases_compared": 12,
+  "profiles": [
+    {
+      "profile": "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1",
+      "model_identity": "49419d09b04db3669366f0da4561d5638e770348761bb7325a1ee510eec93014",
+      "block_digest": "2e66592e18b3f9d1380021694522aff3b53cd129b386810f9b5c5918ba538f32",
+      "block_preimage_bytes": 3197317,
+      "model_preimage_bytes": 4575,
+      "native_cases_compared": 4,
+      "native_test_synthetic_waiver": false,
+      "native_synthetic_tied_record": false
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1",
+      "model_identity": "809d2da86643ce9fb43d9a47768f5eed30d3c5c00450b31b64388c003989f3e2",
+      "block_digest": "c3ca1183d6cc10c8fa2d560c55bc20fc4035ad1b1fdde42df2806c39d3bd0c17",
+      "block_preimage_bytes": 243563400,
+      "model_preimage_bytes": 5038,
+      "native_cases_compared": 4,
+      "native_test_synthetic_waiver": true,
+      "native_synthetic_tied_record": true
+    },
+    {
+      "profile": "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1",
+      "model_identity": "1ee0a467c7e03b41d996e7696bf3c61149de15fffc9238d44aa7ddaf3718a9ae",
+      "block_digest": "bed103ac4f771315c7607795f2656b98e39110d2992326dc3f81a3f433ebd95d",
+      "block_preimage_bytes": 243628933,
+      "model_preimage_bytes": 4578,
+      "native_cases_compared": 4,
+      "native_test_synthetic_waiver": true,
+      "native_synthetic_tied_record": false
+    }
+  ],
+  "spec_sha256": "e31c057c97d735d5895c1bc0686e2af36cd21fb8689ecfa0600827ff5507fbf3",
+  "worker_sha256": "0fdeb7d31d6216d35683a6439c801213c5fa999195be81e478fd8296be1b32f1",
+  "recipe_sha256": "0ae0d2564c314ffd7768eb6c582969b2be55ff1054f628af2c31dffffb54ae45",
+  "qualification_report_packaged": false,
+  "scope": "Public comparison results checkpoint, not controller/guard success. All3source-generated identities matched12native cases before this checkpoint; final qualification still required."
+}

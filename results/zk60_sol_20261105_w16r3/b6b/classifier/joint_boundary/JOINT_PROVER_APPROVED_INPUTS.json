@@ -1,0 +1,67 @@
+{
+  "scope": "Approved depth-only J prover draft and runtime encoder bridge, no changes to frame/run/registry files.",
+  "coordinator_approval": "2026-11-29T22:29:33Z",
+  "reviewed_geometry_comparison_sha256": "de0bd584269d79003c07676869c9bcadd9caa5878832b724b7c1e2d54ec12efa",
+  "parent_frame_patch_sha256": "2c04d9a9ead695d3792abd9b8fa90a90aaf911696501f0904aaec7086902aad9",
+  "parent_frame_source_sha256": "afd556b2b22c715e6f2d1606028260d42a74b714b0359b0239f1e5e520f26b89",
+  "candidate_source_sha256": "e77a9e749bc25dc8fb2a84f33c2df8a6080f221291a9d623beac0d8a54162ec3",
+  "incremental_patch_sha256": "3474ad01fc1d50767e7753158c816c56b2aec8fd4b505bb77c403e53252925d2",
+  "changed_sources": {
+    "hashline/src/private_block/block_compact.rs": "482d4162768919256a8a7ceba18914a6f6972be9fc43493a7d5862a4ac45a771",
+    "hashline/src/private_block/joint_boundary.rs": "08d503fad86c9de8c87efde43d145f2a85d1522e825faa51726f973eae200bb6"
+  },
+  "new_runtime_entrypoint": "UnboundProver::prepare_runtime(planes: &[&[i16]], ntt: &NttTables) -> Result<Self, String>",
+  "depths": [
+    20,
+    18,
+    14,
+    15
+  ],
+  "queries": [
+    275,
+    120,
+    120,
+    120
+  ],
+  "pads": [
+    275,
+    120,
+    120,
+    120
+  ],
+  "full_path_bytes_model": 648432,
+  "modeled_J_error_bits": 104.75215246052774,
+  "modeled_whole_run_bits_before_boundary_credit": 97.4791915704289,
+  "column_miss_bound": {
+    "dimension_with_pads": "K = width + pads",
+    "domain": "N = 2^code_log",
+    "per_relation": "(1 - (floor((N-K)/2)+1)/N)^queries",
+    "multipliers": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "explanation": "Union of the data and U relations at each nonterminal rung, and one lambda-combined codeword relation for the two authenticated BASE trees. No assumption that the two nonterminal error events are independent.",
+    "relative_to_unpadded": "ratio is multiplier times ((1-(floor((N-width-pads)/2)+1)/N)/(1-(floor((N-width)/2)+1)/N))^queries"
+  },
+  "qualification": "Source-only. Need actual proof with full paths to judge J3; the guest builds the codec from its installed shape.",
+  "verification": {
+    "cpu_three_crate_metadata": {
+      "checked_crates": [
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "cpu_metadata_only": true,
+      "proof_or_receipt_executed": false,
+      "max_child_rss_bytes_darwin": 806649856
+    },
+    "actual_native_geometry_and_codec_not_proving": {
+      "source_constructor_sha256": "5bb45dce9f0e42dcd4881b9d725586d078699bcd8213ef01ec46ccfdccaf9da7",
+      "geometry_and_structural_codec_assertions_passed": true,
+      "native_compiled_codec_extent_including_root": 648432,
+      "native_proof_generated_or_verified": false
+    }
+  }
+}

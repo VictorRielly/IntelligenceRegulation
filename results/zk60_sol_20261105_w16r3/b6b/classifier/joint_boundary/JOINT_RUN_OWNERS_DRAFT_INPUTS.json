@@ -1,0 +1,41 @@
+{
+  "scope": "Source draft only. Terminal routes are unregistered and not reachable from existing profiles.",
+  "speed_base": "178fb24679dfd867d659504b4caa22b85991f487",
+  "base_v2_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "draft_sha256": "2f7a796e8fb739bb09bc8ea8163e8c3d8b4abf12c3a03f5f2d4369bbef08fc49",
+  "patch_sha256": "4be92688aa4038dce2ceadb944ff9bf237037575367ef0ca068b0628b2b2a32a",
+  "changed_sources": {
+    "hashline/src/private_block.rs": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+    "hashline/src/private_block/argument.rs": "706aeb7b461eb9b16e71b13f35e242d8d3933cf6c2a801332d26b3a53c4b7bda",
+    "hashline/src/private_block/joint_boundary.rs": "f53a00ec5e63f348a3579d59373ece1131058d2a89031258fb1ad144b9bb49dc",
+    "hashline/src/private_block/token_io.rs": "8c559a60f10b291de7c391cb19fbcb2ddc3b8501650e6ccef5ff5ecec3146acc",
+    "hashline/src/private_block/token_io/stage_in_c.rs": "a62111be6d44a05a8dbe9939aefefcfedae1e970ef99d998eb0e15a0493618f3",
+    "hashline/src/private_block/token_io/stage_out_c.rs": "34482810adf100b81b7de496a8f4a15b19aba26d76c1f39869adbd3c2dcb9c1a",
+    "wide/row_fold.rs": "e0962807058ce6991c6cffa4fe211089e5b3d6b38c5bfdc7e8537443743b24a0",
+    "wide/row_fold/native.rs": "e55f1db3115c6804a7b14424297ef5f91c861b641a0ba3ccdd733b667be5d5f9",
+    "wide/row_fold/native/bat.rs": "82261671ef8830550c111fb8e5ae208e7b957d5458cfe86609e231276679d28f",
+    "wide/row_fold/native/tower.rs": "ef7a526f75d31613d60a14aff776aa248b953c29e091eb8d3fbc2820884572f6",
+    "wide/row_fold/native/tower/joint.rs": "1fb5dc1044a59366f6a820d4fe63964a941eb3e59e895e289fb4c83a2a69c013"
+  },
+  "unwired": [
+    "run-level collection and endpoint/block callers",
+    "additive profile and wire codec",
+    "native classifier-only accounting and qualification"
+  ],
+  "checked_at_utc": "2026-11-29T21:59:48Z",
+  "forward_reverse_reapplied_to_exact_revision2_commit": "a865af8d4d0ce4ce07bafa5a18f2e32ea842379d",
+  "unregistered_run_owners_ready": true,
+  "metadata_only_typecheck": {
+    "crates": [
+      "zk60-b6b-opening-dev",
+      "astra-column-multiproof",
+      "hashline"
+    ],
+    "peak_child_rss_bytes": 801210368
+  },
+  "standalone_non_proving_controls": {
+    "passed": 4,
+    "scope": "Actual draft custody, immutable field core, run-stage schedule, and fixed geometry. No source oracle committed, no receipt or proof generated.",
+    "peak_child_rss_bytes": 231309312
+  }
+}

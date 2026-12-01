@@ -1,0 +1,79 @@
+{
+  "scope": "Source-only rehearsal, not a release package",
+  "base_commit": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "base_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+  "qualified_batch2_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "batch2_integration_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "actual_batch2_merge_parents": [
+    "a388640755fd87823b834de64e2382a1a2f1c70b",
+    "806a0d64124d854cf018e0e58009fd701baf4ec3"
+  ],
+  "base_native_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "post_patch_native_sha256": "20ddffdff0d10614238d699bb23fcd6b747663d1a399b5a650e1a26bacc6d7c6",
+  "four_components": [
+    "checked_owner",
+    "structural_zero",
+    "cpu_column_workspace",
+    "metal_first_fold_with_batching"
+  ],
+  "exact_delta_inputs": {
+    "checked_owner": {
+      "file": "D84_3_CHECKED_OWNER.patch",
+      "sha256": "bd3dc6f765ea229e4274167b0dc8159cbdf0395e50262503efacd7490c1a0b34"
+    },
+    "structural_zero": {
+      "file": "D84_3_STRUCTURAL_FOLD.patch",
+      "sha256": "3c028a888c72c29be4f130cd76d4d514c33116e0b412a67f02e7f465ec13d04a"
+    },
+    "cpu_column_workspace": {
+      "file": "D84_4_COLUMN_WORKSPACE.patch",
+      "sha256": "b28998242f89d48d116e56444dfcbb5419c98f1f5cc2cfa7a43bc00065b5ede0"
+    },
+    "metal_batching": {
+      "file": "bat_metal_hook_on_d84_2.patch",
+      "sha256": "5e876d796ec307d7698e62f8ccb39e7e50ac5bf2eff65785f5d0dcaeec39edce"
+    },
+    "metal_first_fold": {
+      "file": "first_fold_metal_hook_on_d84_3_cpu.patch",
+      "sha256": "dad3c0c65fe45c7eeaebfadba60856dc0745e6cb016a9c51aec41a3a58cfb69e"
+    }
+  },
+  "changed_sources": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs": "fa822bd79ceb3919ed59292f171b710b43e7dbced2e7307a1df7bc7ba7483e2f",
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "e9ed6df452b0b4359aa85d45b00ffcbac62b55878d5dcdf75c90d001bd6c8e0d",
+    "ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs": "60e7c347cef5c24323af4f89ba69b28001b3e94c4806a7f350911f803481dbbf",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "167714a84963ad2f89ae2a59d27fdc9223e349311dfad96f7988d17e87c6657e",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "e143c098c4f17f314a544438df6b242b6b056058523de3bfecf6fad5c1d120ac",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/dense.rs": "074b21125d524c22fd8a542ac7bd5e160a492653f47bfed198af5691e4a906fe",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "8076641c33515e01dad98ff3e785e3f2e0fd53fb6d5859909d1cf29011afa548",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "e14dc67adb53c27e9eb3d321a41cc82f1d6c8ac087b17fa40ac649908aa961bb",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "76ab94ed146fd3c75a46807d04115df7aa399c495bc1b53187691f649f3de6e1",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "dd816fe5af2b858e8a93c4f67c983f9de906163145bdc0a83795e775947ed7a2",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/round_kernel.rs": "dd68cdedd21b6b465177affffae699dd5c02cafe3efd1fb3877d89d4a01dcd24",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs": "722d3127207d54a03dda7325a20dd68d9bd41618ececb564ebc30f07d69a97c2"
+  },
+  "preserved_integration_inputs": 27,
+  "component_and_peer_compositions_match": true,
+  "qualification_pending": {
+    "isolated_gates": [
+      "checked owner fixed seed",
+      "structural-zero fixed seed",
+      "CPU stripe fixed seed",
+      "Metal first fold and batching fixed seed with device policies"
+    ],
+    "exact_commit_frozen_no_metal_guest": [
+      "installed W16R2",
+      "small /1",
+      "small /2"
+    ],
+    "matched_six_lane_peak_memory": {
+      "stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+      "profile": "compact /2",
+      "prover_lanes": 6,
+      "peak_guard_rss_gib": 131.09,
+      "peak_guard_vram_mib": 7548,
+      "measure_same_matched_stream": true
+    }
+  },
+  "native_jobs_started": false
+}

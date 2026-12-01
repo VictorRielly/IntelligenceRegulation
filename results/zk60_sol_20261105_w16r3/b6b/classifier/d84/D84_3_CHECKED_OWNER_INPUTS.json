@@ -1,0 +1,14 @@
+{
+  "base_native_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "post_patch_native_sha256": "13d0077e8f80329507f55723a736017264439c3c1d63acd7f8e18b38249501e3",
+  "patch_sha256": "bd3dc6f765ea229e4274167b0dc8159cbdf0395e50262503efacd7490c1a0b34",
+  "changed_sources": {
+    "wide/row_fold.rs": "57ee48effe367630e3cda012b583303b43796644cb1611aea802125145b44114",
+    "wide/row_fold/native.rs": "6260148866bd82ea939a40baaf2e1b80d527ee0a5386585e3008263d7c6deb74"
+  },
+  "scope": "Source staging only. An independent fixed-seed byte gate must run after the matched stream.",
+  "base_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "prover_only": true,
+  "raw_entry_checks_preserved": true,
+  "backend_hook_untouched": true
+}

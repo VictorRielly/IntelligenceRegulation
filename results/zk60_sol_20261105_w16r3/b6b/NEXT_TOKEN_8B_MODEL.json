@@ -1,0 +1,84 @@
+{
+  "scope": "Design only. No 8B B6b proof, privacy claim, build, or timing measurement.",
+  "baseline": {
+    "profile": "hashline-zk-mr1/private-token-io-run-llama-3-8b-t128-lh-w16r3/1",
+    "heldout_verified_native_bytes": 772144912,
+    "native_8b_cpu_prove_seconds": 487.299,
+    "frames": 34,
+    "blocks": 32,
+    "boundaries": 33
+  },
+  "native_block_geometry": {
+    "A_data_rows": 2136,
+    "H_data_rows": 2004,
+    "A_mask_sites": 131,
+    "H_mask_sites": 49,
+    "A_rows": 2400,
+    "H_rows": 2104,
+    "A_groups": 36,
+    "H_groups": 8,
+    "slots": 21
+  },
+  "old_opening_bytes": {
+    "A": 15386688,
+    "H": 7258176,
+    "boundary": 1030592,
+    "block_M": 235520
+  },
+  "retained_bytes_before_B6b_additions": 13499728,
+  "candidate_wide_geometry": {
+    "A_rows": 34,
+    "H_logical_rows": 32,
+    "H_physical_lanes": 34,
+    "source_width_log": 20,
+    "source_code_log": 21,
+    "source_checks": 275,
+    "W2_W3_rows": [
+      33,
+      33
+    ],
+    "fold_rounds": [
+      7,
+      6,
+      6
+    ]
+  },
+  "modeled_canonical_ceilings": {
+    "sequential_Q280_frozen_W2": {
+      "tower_bytes_ceiling_per_block": 841196,
+      "boundary_bytes_ceiling_per_opening": 582596,
+      "model_ceiling_native_M_bytes": 59643812,
+      "model_ceiling_compact_block_M_bytes": 57546788,
+      "per_boundary_unique_decoding_column_bits": 229.38611295983603
+    },
+    "sequential_Q280_W2_rate_experiment": {
+      "tower_bytes_ceiling_per_block": 854396,
+      "boundary_bytes_ceiling_per_opening": 582596,
+      "model_ceiling_native_M_bytes": 60066212,
+      "model_ceiling_compact_block_M_bytes": 57969188,
+      "per_boundary_unique_decoding_column_bits": 229.38611295983603
+    },
+    "optional_sequential_Q139_frozen_W2": {
+      "tower_bytes_ceiling_per_block": 841196,
+      "boundary_bytes_ceiling_per_opening": 392732,
+      "model_ceiling_native_M_bytes": 53378300,
+      "model_ceiling_compact_block_M_bytes": 51281276,
+      "per_boundary_unique_decoding_column_bits": 114.63112719381482
+    }
+  },
+  "modeled_bytes_using_3b_mean_paths_and_compact_block_M": 56763345,
+  "timing_context": {
+    "shieldstral_b6b_proof_only_s": 611.75,
+    "shieldstral_w16b1_proof_only_s": 11.461,
+    "proof_only_ratio": 53.37666870255649,
+    "native_end_to_end_ratio": 14.001299010586937,
+    "8b_linear_layer_count_transfer_s_not_benchmark": 752.9230769230769,
+    "qualification": "Do not multiply the 8B CPU baseline by the classifier ratio. Device paths, calibration and the token output stage differ. Phase-profile the actual 8B build only after authorization."
+  },
+  "port_differences": [
+    "Use the D32-passing W16R3 refit's 21-slot B1-B3 schedule and actual physical mask-site ordinals.",
+    "Bind both token endpoints and all 33 sequential boundaries; preserve the output stage's token/head and its two closing openings.",
+    "Use new expected block and token run identities, independent verifier geometry, and an 8B-specific floor and joint-view review.",
+    "A narrower sequential boundary or joint tree is a distinct profile choice with separate soundness and hiding review, not part of the modeled measured baseline."
+  ]
+}

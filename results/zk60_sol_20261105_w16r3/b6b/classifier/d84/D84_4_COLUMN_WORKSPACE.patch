@@ -1,0 +1,93 @@
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs
+@@ -194,27 +194,42 @@
+ }
+ 
+ /// [ZK60 D19, ruling T-1] `hash_columns` under a tagged profile's COLUMN
+-/// key. `hash_columns` above keeps its own body, so the legacy path is the
+-/// same text it always was — including its `blake3::hash` fast path, which
+-/// keyed mode has no equivalent of and which is why the keyed body builds a
+-/// hasher per column instead.
++/// key. Keep the same fixed column tiles and column byte order. Each parallel
++/// stripe owns one flat scratch buffer and reuses it across all of its tiles.
++/// The scratch is local to this call, with no data retained in the thread pool.
+ pub fn hash_columns_keyed(encoded: &[Fp], rows: usize, nn: usize, key: Option<&[u8; 32]>) -> Vec<Digest> {
+-    let tile = 64usize;
++    const TILE: usize = 64;
+     let mut leaves = vec![[0u8; 32]; nn];
+-    crate::kernel::launch_tiles(&mut leaves, tile, |ti, out| {
+-        let c0 = ti * tile;
+-        let w = out.len();
+-        let mut bufs: Vec<Vec<u8>> = (0..w).map(|_| Vec::with_capacity(rows * 8)).collect();
+-        for i in 0..rows {
+-            let row = &encoded[i * nn + c0..i * nn + c0 + w];
+-            for (b, v) in bufs.iter_mut().zip(row.iter()) {
+-                b.extend_from_slice(&v.to_bytes());
+-            }
+-        }
+-        for (o, b) in out.iter_mut().zip(bufs.iter()) {
+-            let mut h = crate::hashtag::hasher(key);
+-            h.update(b);
+-            *o = *h.finalize().as_bytes();
++    if nn == 0 {
++        return leaves;
++    }
++    let stride = rows.checked_mul(8).expect("column byte length");
++    let tiles = nn.div_ceil(TILE);
++    let stripe_cols = tiles.div_ceil(rayon::current_num_threads()) * TILE;
++    leaves.par_chunks_mut(stripe_cols).enumerate().for_each(|(stripe_index, stripe)| {
++        let mut scratch = vec![0u8; stride.checked_mul(stripe.len().min(TILE)).expect("column tile byte length")];
++        for (tile_index, out) in stripe.chunks_mut(TILE).enumerate() {
++            let c0 = stripe_index * stripe_cols + tile_index * TILE;
++            let width = out.len();
++            // All live column bytes are overwritten. A short last tile hashes
++            // only its own columns. Zero rows hash the empty input for each column.
++            if stride != 0 {
++                let columns = &mut scratch[..width * stride];
++                for i in 0..rows {
++                    let start = i * nn + c0;
++                    let row = &encoded[start..start + width];
++                    let b0 = i * 8;
++                    for (column, word) in columns.chunks_exact_mut(stride).zip(row) {
++                        column[b0..b0 + 8].copy_from_slice(&word.to_bytes());
++                    }
++                }
++            }
++            for (j, leaf) in out.iter_mut().enumerate() {
++                let b0 = j * stride;
++                let mut hasher = crate::hashtag::hasher(key);
++                hasher.update(&scratch[b0..b0 + stride]);
++                *leaf = *hasher.finalize().as_bytes();
++            }
+         }
+     });
+     leaves
+@@ -1711,6 +1726,27 @@
+         assert_eq!(hash_columns_keyed(&enc, rows, nn, None), plain, "hash_columns_keyed(None) is not hash_columns");
+     }
+ 
++    #[test]
++    fn keyed_column_workspace_matches_single_columns_at_every_stripe_tail() {
++        let keys = [None, Some(&[17u8; 32]), Some(&[31u8; 32])];
++        for (rows, nn) in [(0usize, 0usize), (36, 0), (0, 131), (1, 1), (7, 63),
++                          (8, 64), (9, 65), (36, 129), (42, 257), (68, 641),
++                          (127, 129), (128, 129), (129, 130), (257, 131)] {
++            let enc = vals(271, rows * nn);
++            for key in keys {
++                let expected: Vec<_> = (0..nn).map(|j| {
++                    let words: Vec<_> = (0..rows).map(|i| enc[i * nn + j]).collect();
++                    hash_column_keyed(&words, key)
++                }).collect();
++                for workers in [1, 3, 8] {
++                    let actual = rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap()
++                        .install(|| hash_columns_keyed(&enc, rows, nn, key));
++                    assert_eq!(actual, expected, "{rows} x {nn}, {workers} workers, keyed={}", key.is_some());
++                }
++            }
++        }
++    }
++
+     /// **[A26] the sparse column combination is the full loop's field element.** Row weights
+     /// with zeros (a group's rho off its claims' rows), with `p - 1` entries and with every
+     /// row nonzero; columns with zeros, `p - 1` and random words. `a26_supports` lists exactly

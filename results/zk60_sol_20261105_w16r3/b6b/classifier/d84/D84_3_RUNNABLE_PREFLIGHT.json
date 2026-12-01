@@ -1,0 +1,28 @@
+{
+  "observed_at_utc": "2026-11-30T00:38:51Z",
+  "scope": "Source preparation and a dependency-free synthetic rlib/example harness. No maintained native build, proof, measurement or guard launch.",
+  "runnable_inputs_sha256": "3928a644dce867414a133b693d0c5c738dd0483d0e46b3852fefdb19c7aade3a",
+  "pure_timing_inputs_sha256": "c9e97d25244ab91b93be56fd4dd22621a570b020eb42e456667129b2aabd1db2",
+  "tools_sha256": {
+    "batch3_runnable_capture.c": "a6cec44c41b204cf96f6e8974be142f54660986b432301cfc2861bdf3a997ddc",
+    "batch3_runnable_shim.rs": "d0dc097607f73a7a551390df70c661a82c1372ecea601d76df0bdb82eb6633c7",
+    "run_batch3_runnable_profile.py": "069a097ee2509be6e9d3faa6d9e145656d308eb51ef58e04ec7b9404ed63d818"
+  },
+  "separate_source_reassembly_exact": true,
+  "synthetic": {
+    "link_style": "cargo rustc offline example with C object and force-frame-pointers into a toy rlib",
+    "trials": 3,
+    "sparse_runnable_stacks": [
+      7,
+      7,
+      6
+    ],
+    "sparse_waiting_observations": [
+      7,
+      7,
+      6
+    ],
+    "rejected_trace_controls": 9
+  },
+  "runtime_required": "Held behind Astra and the hardware order. Build after release, matched 1/8 diagnostic fixture repetitions outside all eight timing cases. Do not substitute sampled states for CPU seconds."
+}

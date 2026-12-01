@@ -1,0 +1,11 @@
+{
+  "scope": "Metadata-only preflight for the exactly staged A12 fixture. No native or hardware test executed.",
+  "tagged_base": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "candidate_clean_sha256": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc",
+  "candidate_seeded_sha256": "2e59cff35d39c4ce6c27b0ee3a3c91f43709b2cd1cb663b2b65b7e8cfc840609",
+  "fixture_pin_sha256": "df48243eb2e1bda7d6a87475a2ad74dad5c732d67e9c5173c2a6c37f529d1401",
+  "native_gpu_metal_hashline_library_typechecked": true,
+  "native_gpu_metal_hashline_unit_test_harness_typechecked": true,
+  "native_gpu_metal_d84_first_block_example_typechecked": true,
+  "linked_or_ran_native_proof_or_guest": false
+}

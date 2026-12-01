@@ -1,0 +1,176 @@
+{
+  "utc": "2026-11-01T03:31:10.296144+00:00",
+  "status": "paused at user request for weekly reset",
+  "live_jobs": [],
+  "source_tree": "results/zk60_sol_20261031/r14-tier-capture/source-tree",
+  "source_manifest": "results/zk60_sol_20261031/r14-tier-capture/SOURCE.json",
+  "source_tree_sha256": "e59b1ad88bef66b1fb42ad87dbbf94962b76675bcc2d40925e006f11e065b022",
+  "source_files_verified": 293,
+  "native_binary_sha256": "682cd446df641d81e3826c71ffed9dbc63cb087941296d60e30518ac281c48cb",
+  "guard_shutdown_record": "results/zk60_sol_20261031/r14-tier-capture/WEEKLY_RESET_GUARD_STOP.json",
+  "completed": [
+    "Earlier R14-F1/F2 and D27 portable packets remain complete and isolated",
+    "T256 public matrix recovery182/182;3,026,190,336bytes; unchanged metadata",
+    "T256 L00 independent integer reference19sites on authenticated real public weights and public sparse input",
+    "Final capture source build3 passed; headers3/0/1ignored; retained tier frames2/0",
+    "Native three-stage schema6 non-DD and schema7 non-DD captures passed; fresh observed/unobserved verification and rejected-bundle suppression",
+    "All four schema6 adapters passed: transport, M, claim provenance and local row rank"
+  ],
+  "not_completed": [
+    "Schema7 adapter checks and40negative controls",
+    "Native schema7 DD capture",
+    "Full Rust suite on current e59b1ad8 source (previous portable tier source has843passes)",
+    "Native T256 proof/fresh verification/tamper",
+    "Full global-H/column/joint-rank/CFS/NL1 privacy gate, classifier composition and R15"
+  ],
+  "resume": [
+    "Wait for explicit user resume; PAUSE_FOR_WEEKLY_RESET blocks both launchers",
+    "Check current repository instructions, shared guard status and live process commands before launching",
+    "Keep sourcee59b1ad8 and completed binary/captures fixed; never restart successful native leaves",
+    "Do not launch workflow.py or workflow_resume1.py directly: retained launch records intentionally prevent duplicates",
+    "Prepare new explicitly named resume runner/log/launch/done based on workflow_resume1.py; retain all existing records",
+    "Schema7 non-DD validate_capture command was recorded before the user interrupt but no done/log was created; process audit confirms no matching guard remains. Use a new explicit retry label for only this abandoned checker leaf",
+    "Continue remaining schema7 checks/controls, DD capture, full Rust suite; summarize a review packet",
+    "T256 auth export and public-sequence-1 ready; native T256 proof remains to run separately"
+  ],
+  "worker_exit_explanation": "Original workflow1: checker invocation used positional arguments for flags-only mask/claim CLIs; fixed in resume1. Resume1 exit1 is the recorded user pause KeyboardInterrupt, not native proof failure. No final workflow acceptance report exists.",
+  "leaves": [
+    {
+      "file": "r14-tier-capture/build-1.guard.json",
+      "sha256": "114982be046ee445268e393bd39550ec649afc0e8d19c2cbacfa18070162199f",
+      "label": "sol-tier-capture-build-1",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/build-2.guard.json",
+      "sha256": "fc8152e049d504893572eb985f75a5cf59eb86bb307dc07a0ad8a40828e4ea12",
+      "label": "sol-tier-capture-build-2",
+      "exit": 101,
+      "child_rc": 101,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/build-3.guard.json",
+      "sha256": "da758c3f859fe2d576709ab67072f15d947405455002ac0041102fb9cfe69c65",
+      "label": "sol-tier-capture-build-3",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-headers.guard.json",
+      "sha256": "d68c6f1817dcee172d7487fe756186a5803fa4f9d4c42b5077c9d3361a9ebbbb",
+      "label": "sol-capture2-headers",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-native-schema6-non-dd.guard.json",
+      "sha256": "6c3b5e9b875a4ff0b2a9af6fa4e913d536b12599eb7f9f880b263a2460093987",
+      "label": "sol-capture2-native-schema6-non-dd",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-native-schema7-non-dd.guard.json",
+      "sha256": "12512a13bf3a42a339b26b497734c691d46dd1a6f5f3812c2d6625f05b151cbd",
+      "label": "sol-capture2-native-schema7-non-dd",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-retained-tier-0.guard.json",
+      "sha256": "1d542a3cf4856ef1fdf0baebde6c81bd4482eb404337fe566a5123371710c8e3",
+      "label": "sol-capture2-retained-tier-0",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-retained-tier-1.guard.json",
+      "sha256": "bc8af24dd86b09a1c9bdddba6c9a7b17fe7b9c6cd54a5c119a6c8fc35e28928c",
+      "label": "sol-capture2-retained-tier-1",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-schema6-non-dd-local_row_rank.guard.json",
+      "sha256": "d108eb44d914c09433cd807009e50daaa114ed63aa5b21eb320179873e932ffe",
+      "label": "sol-capture2-schema6-non-dd-local_row_rank",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-schema6-non-dd-native_claim_checks.guard.json",
+      "sha256": "319afd5c2c5fd2ef3ad7e8f5a66547e82c8535debea5299ba1a436e2f47a6fa4",
+      "label": "sol-capture2-schema6-non-dd-native_claim_checks",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-schema6-non-dd-native_mask_checks-args-retry1.guard.json",
+      "sha256": "e80bf2341ac695fdc6d7c831c480411cf22de55733555e90ccc80349064070c8",
+      "label": "sol-capture2-schema6-non-dd-native_mask_checks-args-retry1",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-schema6-non-dd-native_mask_checks.guard.json",
+      "sha256": "8ab85399b896acdf934ecd3b2b26b19c2dd0a644511d3320556367e504d2d7ab",
+      "label": "sol-capture2-schema6-non-dd-native_mask_checks",
+      "exit": 2,
+      "child_rc": 2,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/capture2-schema6-non-dd-validate_capture.guard.json",
+      "sha256": "cae02a1dc0813b6ad526100ee702f796ae6f37d442ead9f762f8c100804f8fa7",
+      "label": "sol-capture2-schema6-non-dd-validate_capture",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/check-1.guard.json",
+      "sha256": "f7f25bbd24c968f70fdc88d5bc54fcafdc949d266716a9c8a0334517f27d3b30",
+      "label": "sol-tier-capture-check-1",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/headers-1.guard.json",
+      "sha256": "29cfa6ac0d2cff9dc9cc9a16ec33a4544ad32c50d931eef4012c4a280650e13a",
+      "label": "sol-tier-capture-headers-1",
+      "exit": 70,
+      "child_rc": null,
+      "guard_killed": null
+    },
+    {
+      "file": "r14-tier-capture/headers-light-1.guard.json",
+      "sha256": "bdebee7ce93f9f8051552f09613024932eddd0e3e9c0ec8828916adee75ff824",
+      "label": "sol-tier-capture-headers-light-1",
+      "exit": 0,
+      "child_rc": 0,
+      "guard_killed": null
+    }
+  ],
+  "support_files": {
+    "T256_RECOVERY_COMPLETE.json": "345e79ef51718819be0ea70617322671ae2b446eed249cf3926a100f64b75439",
+    "t256/public-sequence-1/REFERENCE.json": "5e51bd7caf52fd6f23b3952d98cb35b60df9d61c1d5bbece01cbcc82d4576e89",
+    "t256/public-sequence-1/manifest.json": "90ba0e7f1229d346ec7279e60c6ef3fc77b5df66d0233a65f9d4bf6ac670b22d",
+    "t256/reference-1.guard.json": "54e7bd6812823dc656fdcb3018333d9dc63eeb10ede91e2b68d1029c24dde9b0",
+    "r14-tier-capture/SOURCE.json": "26cde87a3a4513d3fe1841adbb6666ed2dde0f0717f0595c7fa3a3c64a907323",
+    "r14-tier-capture/WEEKLY_RESET_WORKER_STOP.json": "9da9bd2bb3822cb04a0bd897dbb713a8ba5a44eb7f4f95652edb8614aeadd2cb",
+    "r14-tier-capture/WEEKLY_RESET_GUARD_STOP.json": "dc06d3da0a3ee64524932704f129a71e60a1e3fb5ec0344724b53df1341f3174"
+  }
+}

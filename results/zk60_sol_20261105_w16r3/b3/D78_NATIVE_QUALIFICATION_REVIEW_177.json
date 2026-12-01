@@ -1,0 +1,57 @@
+{
+  "utc": "2026-11-16T05:48:19.645924+00:00",
+  "source": 164,
+  "batch": 165,
+  "status": "HONEST_FULLTOKEN_OWNERS_EMBEDDING_REFUSAL_PASS_BOUNDARY_CONTROL_NEEDS_COHERENT_PROVER",
+  "completed": [
+    "nometal",
+    "build",
+    "facts",
+    "full",
+    "rungpieces",
+    "sixcore",
+    "eightpieces",
+    "tokenhonest",
+    "tokenfirst"
+  ],
+  "full_library": {
+    "counts": [
+      1008,
+      3,
+      172
+    ],
+    "status": "NO_NEW_FAILURES",
+    "three_baseline_locations_unchanged": true
+  },
+  "token_honest": {
+    "accepted": true,
+    "blocks": 2,
+    "stages": [
+      "IN",
+      "block0",
+      "block1",
+      "OUT"
+    ],
+    "independent_argmax_and_both_owners": true,
+    "receipt_bytes": 33564688,
+    "segment_bytes": [
+      1224328,
+      14317512,
+      14317512,
+      3705336
+    ],
+    "public_synthetic_only": true
+  },
+  "token_first_input": "PASS: coherent changed B_in with rebuilt downstream serialized receipt rejects at ordinary stage IN H embedding opening.",
+  "token_boundary": "Ordinary verifier rejected the malformed consumer at local batched slot14 before the target joint opening. The test-only prover was still using authentic producer input words alongside a rebuilt changed consumer witness. Overall165 remains failure; no acceptance waiver.",
+  "next_source": "SOURCE-d78-174.json",
+  "next_repair": "Only test builds under CheatingProver can substitute the consumer input matrix while preserving every actual mask row and the original boundary owner/root/opening. The unchanged boundary1 rejection assertion remains required.",
+  "limits": "No trained8B/fulltoken8B, final capture/rank/Lean/privacy/freeze, installed profile or throughput acceptance. Core parity/public synthetic only; all remaining original scope preserved.",
+  "pins": {
+    "D78_NATIVE_AUDIT_165.json": "5e17e93f15bc7e10c3ca35e1a267399b9b957b0987e2eb82a4b90b4bec3a6151",
+    "D78_FULL_LIBRARY_165.json": "72472211a1da83b134a39d4f8832c0034d22da23334253daf72f1a95acf780ed",
+    "D78_NATIVE_TOKENHONEST_165.json": "e86ad4caecdf943a5c961efd26c231c59665e0250bf1ce337ead26698c4d54a5",
+    "D78_NATIVE_TOKENFIRST_165.json": "2ba23b257517e7693186ad2bb17b5c3e3de65c0c9b6de5adabcfb3e530848a53",
+    "D78_NATIVE_TOKENBOUNDARY_165.json": "82528962ef9d0158c1e05ddb2a998e22c11b07eae250c87d2c9e89cd767b463d"
+  }
+}

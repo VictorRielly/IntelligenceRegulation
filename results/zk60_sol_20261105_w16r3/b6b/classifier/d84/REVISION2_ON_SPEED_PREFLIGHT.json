@@ -1,0 +1,37 @@
+{
+  "scope": "Source-only D84 + /2 rehearsal, not native qualification",
+  "pinned_speed_inventory_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "post_composition_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+  "rust_conflict_hunks_resolved": {
+    "hashline/src/private_block/block_compact.rs": 3,
+    "wide/row_fold/native/tower.rs": 1
+  },
+  "revision2_files_changed": [
+    "hashline/src/private_block/argument.rs",
+    "hashline/src/private_block/block_compact.rs",
+    "hashline/src/private_block/protocol.rs",
+    "hashline/src/private_block/run.rs",
+    "hashline/src/private_block/s24_tests.rs",
+    "hashline/src/private_block/shape.rs",
+    "hashline/src/private_block/token_io/classify.rs",
+    "hashline/src/private_block/token_io/classify_cli.rs",
+    "hashline/src/private_block/token_io/classify_tied.rs",
+    "hashline/src/private_block/token_io/classify_w16r2.rs",
+    "hashline/src/private_block/token_io/run.rs",
+    "hashline/src/private_block/wire/compact.rs",
+    "wide/row_fold.rs",
+    "wide/row_fold/native.rs",
+    "wide/row_fold/native/bat.rs",
+    "wide/row_fold/native/source.rs",
+    "wide/row_fold/native/source/tests.rs",
+    "wide/row_fold/native/tests.rs",
+    "wide/row_fold/native/tower.rs",
+    "wide/row_fold/tests.rs",
+    "zkp-core/src/transcript.rs"
+  ],
+  "offline_locked_metadata": [
+    "cpu",
+    "gpu-metal"
+  ],
+  "wrong_speed_pin_refused_before_writing": true
+}

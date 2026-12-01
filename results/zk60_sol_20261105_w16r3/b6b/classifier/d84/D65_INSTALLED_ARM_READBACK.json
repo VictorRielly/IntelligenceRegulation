@@ -1,0 +1,60 @@
+{
+  "observed_at_utc": "2026-11-30T00:51:09+00:00",
+  "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+  "scope": "One completed installed W16R2 arm on the matched 3B workload. Candidate /2 arm and raw-inference factor are not measured by this artifact.",
+  "terminal_guard": "8b5222aa8246",
+  "closed_exit": 0,
+  "verified_receipts": 54,
+  "warm_requests": 6,
+  "timed_requests": 48,
+  "arm_windows": {
+    "amortized": {
+      "seconds": 185.0597538340371,
+      "host_cpu_busy_fraction": 0.4173484473151416,
+      "device_gpu_busy_fraction": 0.663406814104033,
+      "peak_sampled_gpu_mib": 18284.234375,
+      "sample_intervals": 178,
+      "proved_positions": 6912,
+      "content_positions": 927,
+      "proved_positions_per_second": 37.35009831580523,
+      "content_positions_per_second": 5.009192873083253,
+      "independent_positions_per_second": 37.35009831580523
+    },
+    "steady": {
+      "seconds": 121.53158004209399,
+      "host_cpu_busy_fraction": 0.5130475534743106,
+      "device_gpu_busy_fraction": 0.8954395473908952,
+      "peak_sampled_gpu_mib": 18181.109375,
+      "sample_intervals": 117,
+      "proved_positions": 6144,
+      "content_positions": 822,
+      "proved_positions_per_second": 50.55476114004235,
+      "content_positions_per_second": 6.763674097837697,
+      "independent_positions_per_second": 50.55476114004235
+    },
+    "through_all_checks": {
+      "seconds": 339.501668541925,
+      "host_cpu_busy_fraction": 0.38089505020759556,
+      "device_gpu_busy_fraction": 0.36376552183324506,
+      "peak_sampled_gpu_mib": 18284.234375,
+      "sample_intervals": 327,
+      "proved_positions": 6912,
+      "content_positions": 927,
+      "proved_positions_per_second": 20.359251928526053,
+      "content_positions_per_second": 2.730472589372635,
+      "independent_positions_per_second": 20.359251928526053
+    }
+  },
+  "peak_guard_rss_gib": 101.94,
+  "peak_guard_vram_mib": 18449,
+  "separate_native_verifier_seconds": 119.43303825007752,
+  "logs_sha256": {
+    "prover": "51017703daa7103beebce4e156a23e646fdee023f69627f4f0fdbd7035c0678b",
+    "guest": "b540ae914136126c4ca80cf1cb20994734e9d272ec6355502d62b100a37b88f7"
+  },
+  "measurement_sha256": "fa773aaacfbbd9443b010487781351eb69768154c225019e027f620f01a01d07",
+  "activity_trace_sha256": "85458fab3fc6e9277b061538c218df7c4e720380145ac2b44fcf7c2d46488045",
+  "terminal_guard_sha256": "6672633a938e9fffb7a7ca06f301d7a61b202a699ec5c7d3eb60fe3a4cb6e4ec"
+}

@@ -1,0 +1,73 @@
+D86 | Does installed W16R2 get closer to BF16 as dense models grow?
+Pre-measurement prediction, 2026-11-30 UTC. T128 steady arrival throughput.
+
+READING — 3B and 8B have the same padded per-block commitments while raw
+work grows 2.30x. The model gives 70.9x measured → 41x → 24x → 17x, not
+an indefinite decline.
+
+COUNTED — Let d/f = model/MLP width, h/k = query/KV heads, a = head width,
+L = layers, V = vocab, W = 2^14. Hats round extents as Shape does. In domain
+order T,Ht,Limb,D,Q,Kv,S,F,Tab, cubes N are t,ht,16t,td,tha,tka,ht^2,tf,256
+(padded axes, minimum W on the last seven). Put r_i=max(1,N_i/W). With today's
+limb windows, R_A=224+(4,2,2,19,6,6,8,9,16)·r and
+R_H=90+(0,0,2,20,6,6,10,10,34)·r including site and proximity masks. Per
+block encode (R_A+R_H) rows, n=W, code width 2W, then hash columns. NTT
+work scales as rows·(W log2 W+2W log2(2W)); hashes as rows·2W, and gathers
+at most 280·rows per opening. M has 50 rows at width 512, code width 4,096.
+Slot j's bulk scales as tables_j·(N_j−1) pair visits plus fixed-degree
+point/product factors and O(log N_j) round overhead. Slots 14–18 use
+D,Q,Kv,S,F; slot 19 uses Tab. Padded range/tuple queries per block are
+(2,19,6,6,8,8)·(N_Limb,N_D,N_Q,N_Kv,N_S,N_F). Helper inverses and the
+public-matrix slot folds are host work on the retained trace, not GPU.
+
+COUNTED — L+1 boundaries each add ceil(t d/W)+6 rows. IN-C/OUT-C add A/H
+41/76 and 76/38 rows at 3B (width 4,096, rate 1/4) and a six-row token
+endpoint. IN-C grows with padded V, OUT-C with padded d (two-logit margin),
+neither with L. Divide summed per-request work by T. The seven integer
+witness products use L·d(2ha+2ka+3f) padded MACs/position. Host public-weight
+folds scan that many padded cells/request, not per token. Both retain
+dense scaling.
+
+DERIVED — Raw BF16 FLOPs/position ≈ 2L[d(2ha+2ka+3f)+ha(T+1)]+2dV/T on
+unpadded axes. The latter is one full head per request as in D86; input
+embedding is a lookup. QK and PV count causal visits. Scale raw throughput
+from measured 3,583.6 positions/s at 3B by inverse work, with ±20% assumed
+effective rate. This calibrates to ~21.8 useful TFLOP/s, not peak silicon.
+
+MEASURED / ASSUMED — 3B trained, 2.267 GPU-busy-equivalent and 2.532 wall
+s/request. Batch 7 8B uses repeated TEST weights, 2.649 GPU-union and
+3.668 wall s/request (serve4). Use the latter's labelled shares to price
+count ratios, splitting prover/writer overlap equally. The 3B anchor then
+predicts 2.780 GPU s at 8B (+5% vs Batch 7); take both calibrations, not a
+negative weight cost. Exposed host time spans the 3B residual scaled by
+proof geometry and the older 8B residual scaled by max(geometry, dense
+weight scans). This is a scenario band, not a statistical interval. The
+later tuned TEST 8B cadence of 3.208 s sits inside the predicted band.
+
+ASSUMED T128 PROJECTIONS (d/f, h/k, layers; a=128; timings s/request)
+Dense model      A/H rows     Raw GFLOP/pos   GPU s      BF16 factor
+3B   3072/9216,    32/8, 26  2504/2606    6.09   2.267     70.9 measured
+8B   4096/14336,   32/8, 32  2504/2606   14.00   2.65–2.78    41 [29–55.5]
+70B  8192/28672,   64/8, 80  4712/5038  137.09  13.3–14.0     24 [15–36]
+405B 16384/53248, 128/8,126  9128/9902  803.86  45.7–48.0     17 [9–28]
+
+At fixed T, core commits and zero-checks dominate the GPU projection and
+are near-linear in padded width per layer. Dense witness share rises from
+6% at 8B to 12%/21% at 70B/405B; dense host scans may dominate wall time.
+The large bands overlap. No continued decline or 10x claimed. 70B/405B
+are unregistered shape extrapolations at equal effective hardware, not
+host forecasts. BF16 weights alone are about 141/812 GB before proof RAM.
+
+FROZEN 8B TEST — Original Llama 3 BF16 and matching trained integer export,
+same T128 token IDs and output boundary, six warm + 48 timed, no verification
+inside the primary clock, fresh receipts independently accepted. Use the
+installed-equivalent W16R2 path, not compact /2, repeat weights or a missing
+head. Pass if raw 1,246–1,870 positions/s, proof 33.7–43.1 and factor 29–56x
+(rounded). Outside those bands falsifies the quantitative model. At/above
+70.9x kills the directional claim; 56–70.9x is a smaller-than-predicted
+fall and below 29x a larger-than-predicted fall. Report both component
+rates and GPU busy, so opposing misses cannot cancel in the ratio.
+
+Sources: D65/D86; STREAM_GPU_PHASES §§3–4; 8B inventory and composed stream;
+shape.rs, witness.rs and token_io; Meta Llama 3.1 BF16 SKUs (405B mp8).
+See check_d86_width_scaling.py for arithmetic. No native work.

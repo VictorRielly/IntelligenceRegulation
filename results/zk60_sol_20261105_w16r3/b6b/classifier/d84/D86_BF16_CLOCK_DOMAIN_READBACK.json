@@ -1,0 +1,35 @@
+{
+  "observed_at_utc": "2026-11-30T01:10:50Z",
+  "scope": "Failed first BF16 attempt, diagnosis only. No timing from the unsuccessful guard qualifies as a D86 result.",
+  "failed_guard": "e430a1b51e80",
+  "failed_guard_sha256": "45a1772fcd9732061151ea526a2dfd5c98ba36ffe226171a205f8f9d0fd96ea1",
+  "worker_raw_sha256": "8c5f093e9cc25621ef377af40081cf0b10923ceabd76baa4875792df57a9e511",
+  "worker_failed_phase_times_seconds": {
+    "ready": 1.832286708,
+    "final_batch_end": 4.173130041
+  },
+  "lightweight_cross_interpreter_checks": [
+    {
+      "worker_version": "3.9.6",
+      "worker_mach_absolute_inside_newer_parent_window": true,
+      "worker_monotonic_inside_newer_parent_window": false,
+      "worker_clock_uptime_raw_available": true,
+      "worker_clock_uptime_raw_inside_newer_parent_window": true
+    },
+    {
+      "worker_version": "3.9.6",
+      "worker_mach_absolute_inside_newer_parent_window": true,
+      "worker_monotonic_inside_newer_parent_window": false,
+      "worker_clock_uptime_raw_available": true,
+      "worker_clock_uptime_raw_inside_newer_parent_window": true
+    },
+    {
+      "worker_version": "3.9.6",
+      "worker_mach_absolute_inside_newer_parent_window": true,
+      "worker_monotonic_inside_newer_parent_window": false,
+      "worker_clock_uptime_raw_available": true,
+      "worker_clock_uptime_raw_inside_newer_parent_window": true
+    }
+  ],
+  "recommendation": "Use worker time.clock_gettime(time.CLOCK_UPTIME_RAW) if exported, or call mach_absolute_time with mach_timebase_info in the MLX worker. Both are on the same clock domain as the existing newer-parent sampler as tested. Retain failed attempt and restart full cold BF16 clock. Switching only the worker to CLOCK_MONOTONIC adds a different nonzero offset and is not the verified correction."
+}

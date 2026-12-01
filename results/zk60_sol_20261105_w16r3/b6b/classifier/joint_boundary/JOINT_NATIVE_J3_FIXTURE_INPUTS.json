@@ -1,0 +1,40 @@
+{
+  "scope": "Ignored J3 test fixture only. No production code changes, no native proof invocation.",
+  "parent_approved_source_sha256": "e77a9e749bc25dc8fb2a84f33c2df8a6080f221291a9d623beac0d8a54162ec3",
+  "fixture_source_sha256": "3d795d2c5456011f076c5bc094027ea5af35e0b17ddb2d731e39844647dbd308",
+  "incremental_fixture_patch_sha256": "5a50a54e7e52aa8f98e40d83c3e060114776f92adae13660a6ad5180783f8aeb",
+  "changed_sources": {
+    "hashline/src/private_block/joint_boundary.rs": "4bfeedcdaeeba0c27c6fd4a6028fcb322ff1e2ae8d8e3e4934d145b549f21054",
+    "hashline/src/private_block/joint_boundary_native_fixture.rs": "0c654ef1d6748aef9c2d36a5743c81535f68b94d0700128707b4abbb4ab5a7b9"
+  },
+  "test": "private_block::joint_boundary::native_fixture::joint_j3_installed_planes_finish_one_full_path_opening",
+  "fixture": "27 synthetic i16 planes, full installed width, 54 scheduled masked claims, one encoded and decoded J opening; verifier transcript must agree with prover",
+  "size_assertion_including_root_and_inner_version": 648432,
+  "scope_limit": "Standalone proof producer/consumer fixture. Does not qualify a classifier, rank/hiding, GPU runtime, or general latency.",
+  "verification": {
+    "local_cpu_unit_test_metadata": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": true,
+      "hashline_example_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 1780596736,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "astra_run_cross_application": {
+      "astra_exact_run_patch_sha256": "d98be21de8802bd9d5382c10202f123e683679e648044f2c98a3a084fda566a1",
+      "astra_exact_run_tree_sha256": "f902ba6ded072050497a625165584099da2deeda3cf296456e80066e25c61d22",
+      "fixture_forward_and_reverse_verified": true,
+      "unchanged_classifier_and_registry_files": true
+    }
+  }
+}

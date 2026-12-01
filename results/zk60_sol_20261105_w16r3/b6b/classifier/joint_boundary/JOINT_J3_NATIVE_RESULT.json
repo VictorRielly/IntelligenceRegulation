@@ -1,0 +1,114 @@
+{
+  "verdict": "stop",
+  "stop_reasons": [
+    "added-prover-time"
+  ],
+  "limits": {
+    "pass_root_plus_payload_bytes": 650000,
+    "stop_root_plus_payload_bytes_above": 2000000,
+    "stop_added_prover_ns_above": 1000000000,
+    "stop_added_process_rss_bytes_above": 2000000000
+  },
+  "shape": {
+    "planes": 27,
+    "width": 524288,
+    "sites": 54
+  },
+  "manifest_sha256": "9368ddb0230d342b0988b7cc47c0052a1a9540852ca5540452a45a95a4228599",
+  "fixture_source_sha256": "b8972addd364ed15173b1a29af106c450ef56409d23605ec10456befa3f11c97",
+  "test_binary_sha256": "7bc05f57c2545e1539c267ff03b43b862daea945be8351feec9ca38f4619abaa",
+  "evidence": {
+    "acceptance": {
+      "log_sha256": "14f55bedb1d60c3c277fd45323a6ec47e1366cec2520e8b8ed5a35bf1996ac49",
+      "guard_sha256": "62772372f72c8b0f647dc672d0dcc6e3cb6cf1a85a3e7464c71f11708c66eee9",
+      "guard_run_id": "b6c328b59ce1",
+      "guard_finished_utc": "2026-11-30T01:40:03Z",
+      "guard_exit": 0
+    },
+    "joint": {
+      "log_sha256": "602639f4c5be3e072f62312761ae88b2be002d87e66e10980907224a03fbb7c5",
+      "guard_sha256": "65211fb924214d1718c11b474da144420adb49cc158b0953b26363d8561969c3",
+      "guard_run_id": "d7f5eabc7c0a",
+      "guard_finished_utc": "2026-11-30T01:40:05Z",
+      "guard_exit": 0
+    },
+    "sequential": {
+      "log_sha256": "d0c4143a68bfe2d7919dde198e4289399972abdb7645515316a3774c25624425",
+      "guard_sha256": "842f75622dff92e586a81331935d93351a95950b73a4578bdb2f2c469222da7d",
+      "guard_run_id": "136d0651a18c",
+      "guard_finished_utc": "2026-11-30T01:40:05Z",
+      "guard_exit": 0
+    }
+  },
+  "native_acceptance": {
+    "accepted": true,
+    "transcript_draws": 54,
+    "payload_bytes": 648400,
+    "root_plus_payload_bytes": 648432,
+    "all_seven_controls_refused": true,
+    "control_records": [
+      {
+        "name": "changed-cell",
+        "rejected": "true"
+      },
+      {
+        "name": "row-permutation",
+        "rejected": "true"
+      },
+      {
+        "name": "wrong-site",
+        "rejected": "true"
+      },
+      {
+        "name": "altered-mask",
+        "rejected": "true"
+      },
+      {
+        "name": "altered-fold-message",
+        "rejected": "true"
+      },
+      {
+        "name": "truncated-path",
+        "rejected": "true"
+      },
+      {
+        "name": "bad-final-mask",
+        "rejected": "true"
+      }
+    ]
+  },
+  "timing": {
+    "joint": {
+      "elapsed_ns": 1293089250,
+      "bytes": 648432,
+      "ntt_log": 21,
+      "seq_log": 12,
+      "seq_rate": 8,
+      "seq_checks": 280
+    },
+    "sequential": {
+      "elapsed_ns": 223640041,
+      "bytes": 15475244,
+      "ntt_log": 21,
+      "seq_log": 12,
+      "seq_rate": 8,
+      "seq_checks": 280
+    }
+  },
+  "added_prover_ns": 1069449209,
+  "added_sampled_rss_gib": null,
+  "added_sampled_rss_rounding_interval_bytes": null,
+  "missing_sampled_rss_roles": [
+    "sequential"
+  ],
+  "scope": "One synthetic guarded boundary-only pair. RSS is sampled and rounded, not a process high-water mark. This is not end-to-end latency or D65 throughput.",
+  "observed_at_utc": "2026-11-30T01:42:04Z",
+  "build_guard_id": "51379ed3de67",
+  "binary_backend": "metal",
+  "acceptance_logged_as": "native-acceptance-pass",
+  "first_build_launch_failure_retained": "7ee5b9a4b9bfb385e11d109f1e88564f46e7f0573b067c55c0c79689d68edef6",
+  "only_completed_native_pair": true,
+  "sequential_guard_time_seconds": 0.44745802879333496,
+  "checker_sha256": "2b4433a21c8f7f0faf02c39f516d1fe058201b74a583cf18adcaeec3c54312f5",
+  "native_board_decision": "Stop on the timing bound; retain measurement. The unsampled short sequential process provides no RSS comparison. No timing redo or further qualification was started."
+}

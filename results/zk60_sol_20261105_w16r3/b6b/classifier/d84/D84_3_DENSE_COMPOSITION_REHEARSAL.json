@@ -1,0 +1,49 @@
+{
+  "scope": "Source rehearsal only; no Batch 3 package or native run",
+  "actual_batch2_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "adapter_parent_sha256": "bf9c7edb0c2b0a669e80c5ff1546e57a6ce90105febba2dc6654cf1272bd1371",
+  "adapter_source_sha256": "95b2e92213e46a79dd57e49f64c77aeeea10bd21e0f67f1182a8a6cf5c8c877e",
+  "adapter_patch_sha256": "ceff2d8837ae937b5b73ea664d48c70447d01f8d591a86c316fbca199c42ec75",
+  "adapter_changed_sources": {
+    "wide/row_fold.rs": "e93f55b4653b7d9a8faa2526a6f149957f446a5cf58aa6d65512009a6450de55",
+    "wide/row_fold/dense.rs": "0c99dec83659742b4cd328e5fa8d17200f9e0954d48174cfc57f084cb78c4b3c"
+  },
+  "metal_source_sha256": "68cd2d0637946cf36a074a894cdac453e2aa0f9a803a99f53b69fbc46624a6db",
+  "metal_rebase_patch_sha256": "d491e5ea1a1478a6d933eea0f664b2ec4a1cc90f99e8d9a82af0bbc23f772fbe",
+  "metal_rebased_sources": {
+    "hashline/src/gpu/metal_first_fold.rs": "fa822bd79ceb3919ed59292f171b710b43e7dbced2e7307a1df7bc7ba7483e2f",
+    "hashline/src/gpu/mod.rs": "60e7c347cef5c24323af4f89ba69b28001b3e94c4806a7f350911f803481dbbf",
+    "hashline/src/private_block/block_compact.rs": "167714a84963ad2f89ae2a59d27fdc9223e349311dfad96f7988d17e87c6657e",
+    "wide/row_fold.rs": "490f3b2612df709527ba0cc092647d81f4f0ce995f2d4a21890a4772665067a8",
+    "wide/row_fold/native.rs": "8076641c33515e01dad98ff3e785e3f2e0fd53fb6d5859909d1cf29011afa548",
+    "wide/row_fold/native/tower.rs": "dd816fe5af2b858e8a93c4f67c983f9de906163145bdc0a83795e775947ed7a2"
+  },
+  "four_part_source_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "four_part_changed_sources": {
+    "hashline/src/gpu/metal_first_fold.rs": "f878194e1323fd3955a562f0131dbbf74b032d1bb8227cb43cf6d27839068f5a",
+    "hashline/src/gpu/metal_wide.rs": "e9ed6df452b0b4359aa85d45b00ffcbac62b55878d5dcdf75c90d001bd6c8e0d",
+    "hashline/src/gpu/mod.rs": "60e7c347cef5c24323af4f89ba69b28001b3e94c4806a7f350911f803481dbbf",
+    "hashline/src/private_block/block_compact.rs": "167714a84963ad2f89ae2a59d27fdc9223e349311dfad96f7988d17e87c6657e",
+    "wide/row_fold.rs": "490f3b2612df709527ba0cc092647d81f4f0ce995f2d4a21890a4772665067a8",
+    "wide/row_fold/dense.rs": "0c99dec83659742b4cd328e5fa8d17200f9e0954d48174cfc57f084cb78c4b3c",
+    "wide/row_fold/native.rs": "8076641c33515e01dad98ff3e785e3f2e0fd53fb6d5859909d1cf29011afa548",
+    "wide/row_fold/native/bat.rs": "e14dc67adb53c27e9eb3d321a41cc82f1d6c8ac087b17fa40ac649908aa961bb",
+    "wide/row_fold/native/bat_kernel.rs": "76ab94ed146fd3c75a46807d04115df7aa399c495bc1b53187691f649f3de6e1",
+    "wide/row_fold/native/tower.rs": "dd816fe5af2b858e8a93c4f67c983f9de906163145bdc0a83795e775947ed7a2",
+    "zkp-core/src/pcs.rs": "722d3127207d54a03dda7325a20dd68d9bd41618ececb564ebc30f07d69a97c2"
+  },
+  "unchanged_sparse_kernel_sha256": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+  "slot_patch_sha256": "022f3bbbfd36f69adce55034e0ec8b4149b8fd0e829a1001aad0fde937ca4a5a",
+  "slot_source_before_column_sha256": "6340431715095ac017ef6ab4c8c23b5393f817e195148088fe434725203f6a20",
+  "slot_gate_benchmark": {
+    "HL_B6B_FIRST_FOLD_SLOTS": [
+      1,
+      6
+    ],
+    "same_prover_lanes": 6,
+    "default_policy": "Prefer lower memory within 2% of the faster run; otherwise use the faster run."
+  },
+  "structural_experiment_in_release": false,
+  "materialization": "The CPU fully materializes the tagged dense first fold, including pad carry.",
+  "review_pending": "Antigravity reviews the Metal rebase and runs exact-equivalence hardware gate after the admitted schedule. No untested package."
+}

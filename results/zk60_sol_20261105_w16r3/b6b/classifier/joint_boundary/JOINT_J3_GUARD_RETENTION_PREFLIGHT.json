@@ -1,0 +1,22 @@
+{
+  "scope": "Launch and readback plumbing only. The staged deterministic proof source and acceptance/timing criteria are unchanged. No native proof, build, or shared guard job started.",
+  "observed_at_utc": "2026-11-30T00:59:04Z",
+  "previous_execution_preflight_sha256": "475180f504fa209659f82bc9ebb36aceb5fb3689612d19ac8b21f2fca1d4878f",
+  "fixture_manifest_sha256": "9368ddb0230d342b0988b7cc47c0052a1a9540852ca5540452a45a95a4228599",
+  "fixture_source_sha256": "b8972addd364ed15173b1a29af106c450ef56409d23605ec10456befa3f11c97",
+  "plan_sha256": "cc4f8282587c4805cf21073d2c6aa5e4e5457ebdb9d1c255261d59e3b8b67159",
+  "result_checker_sha256": "b3a21bb4373acef928e1381d3263a7a153dc1b95fa6c4d4e353e1cd958e79160",
+  "retention_tests_sha256": "ffebbac60b19956deb07a8bebcf60e41417bd7ea76ced119c597a42009061dfb",
+  "guard_stores_argv_entries": 8,
+  "compact_native_guard_argv_entries": 7,
+  "tested": [
+    "both exact device environments with one isolated toy executable",
+    "full retained seven-entry command for all six CPU/Metal role selections",
+    "old truncated guard evidence rejected",
+    "changed exec script/settings/test/binary rejected",
+    "size-review and a missing mutation each block timing",
+    "full synthetic accepted paired timing and memory readback"
+  ],
+  "test_count_passed": 6,
+  "model_or_hardware_numbers_changed": false
+}

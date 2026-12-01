@@ -1,0 +1,74 @@
+{
+  "scope": "Staged D84 W2 batching used by both native prover and CPU guest",
+  "unseeded_source": {
+    "variant": "batch-next",
+    "base_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "candidate_tree_sha256": "1221d2aacab869a23226506eb7b7a3e4c32151089f3b73449fc6f8c963da83b0",
+    "changed_sources": {
+      "wide/row_fold.rs": "2ad14cafef5fdb2463e7723cfd204fa8ad0d794ad722670586096561c4f94bd7",
+      "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+      "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0",
+      "wide/row_fold/round_kernel.rs": "9322a1657d353978c00496961b9cb832a0502b5ae7381c508957760f72163ca8",
+      "zkp-core/src/kernel.rs": "19377efeaafcc46cb3e039b451af2c8c19e429d2aa1869ddd3dd0cfefa536bf4",
+      "zkp-core/src/lib.rs": "86846d712ed853ae7bafed0e4dbe57b247973a542184d2e5ef5883bb2f01a4dd"
+    },
+    "receipt_replays_are_unseeded": true
+  },
+  "seeded_stage_inputs": {
+    "variant": "batch-next",
+    "control": "qualified tiled round, original BAT",
+    "reference_commit": "a9b7709603193dc90e29f856cf9ffd23d8ff9435",
+    "frozen_tree_sha256": "81aca6d9bff0e1be11ba703cbba1fe46b11f015ce0d43cdd97538836dfccf159",
+    "tiled_tree_sha256": "7b1c1b6906604b9d67f226f997cfbd4fb3d9575c44d44f1daa880acbe9a30242",
+    "test_only": true,
+    "changed_sources": {
+      "wide/row_fold/native/bat.rs": "f4177d2077a4df7972174c5b2ca99ce0756cfb7e010c4e93ed2d9664c769f83b",
+      "wide/row_fold/native/bat_kernel.rs": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0"
+    },
+    "previous_round_gate": {
+      "sha256": "39a1d79bfdd770b3f5ba1bcf9c0fb17d0e23f256e1b8fa0cb644347e7f5a71f7",
+      "comparison": {
+        "frame_bytes": 1617200,
+        "frame_sha256": "24be4ec87b589b8a2c1fbe61923ce5b3d447d4b87c60bbf98515284e55cbe97e",
+        "transcript_state": "13cdad599a47d984559bf18540608aafece68c1dc8c8825bf90b3de788d1803f",
+        "transcript_draws": 1812
+      }
+    }
+  },
+  "installed_probe": {
+    "scope": "Generated field data at installed dimensions. Peak RSS includes both reference and candidate arrays.",
+    "a_h_source_log_n": 21,
+    "generator_samples_including_repeat": 275,
+    "message_words": 1048576,
+    "frozen_bat_sha256": "0ec4f3a6485fabdd0da2babb0c97b0b5f430303e6fb9748dff97d64ff22ec353",
+    "candidate_kernel_sha256": "3f8798cb009e27001ec7aab33346e032cb12083728d3ebdffda4aba2de828eb0",
+    "runs": [
+      {
+        "workers": 1,
+        "peak_rss_bytes": 86786048,
+        "word_for_word_equal": true
+      },
+      {
+        "workers": 3,
+        "peak_rss_bytes": 86818816,
+        "word_for_word_equal": true
+      },
+      {
+        "workers": 8,
+        "peak_rss_bytes": 87113728,
+        "word_for_word_equal": true
+      }
+    ]
+  },
+  "kernel_unit_tests_passed_by_workers": {
+    "1": 2,
+    "3": 2,
+    "8": 2
+  },
+  "offline_locked_cargo_metadata": {
+    "seeded": true,
+    "unseeded": true
+  },
+  "trained_first_block_byte_gate": "not started",
+  "unseeded_retained_receipt_gate": "not started"
+}

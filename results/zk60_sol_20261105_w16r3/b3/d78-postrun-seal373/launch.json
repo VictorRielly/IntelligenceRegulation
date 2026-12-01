@@ -1,0 +1,9 @@
+{
+  "pid": 54425,
+  "utc": "2026-11-17T06:07:55.752391+00:00",
+  "original_bundle_spec_sha256": "38b6f160fe5b8144409721c85a5fd6a2cad34a2c1018ff0d88da4b144e86bdbf",
+  "seal_preparation_sha256": "869d8ae3c3d8d3b56a92eb6bc6a582d7ad2f7a51cbca1b1c8266486fe73d49ba",
+  "finisher_sha256": "1be87b06470ff1f459124b9ae4a2f5051ad78043e6dedfd187d3d68056024cf9",
+  "max_wait_seconds": 14400,
+  "new_native_work": false
+}

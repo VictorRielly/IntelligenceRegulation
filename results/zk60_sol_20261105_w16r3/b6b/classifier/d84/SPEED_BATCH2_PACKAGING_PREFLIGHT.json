@@ -1,0 +1,67 @@
+{
+  "scope": "Readiness and exact source only. No final handoff or combined native gate claimed.",
+  "source_reapplication": {
+    "scope": "Additive, native-only candidate ready for exact-commit gate; not a measured combined speed or proof result.",
+    "base_commit": "59c326632505b7ff9b51c81acc568cb29a340258",
+    "base_native_git_tree": "1381a60e42e98d946f638293981cc9cf8031cd13",
+    "base_native_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+    "post_patch_native_sha256": "cfaf5361132f53a65abfb1aa05151a380d3acef4bc02d2ec0a4056f461a01b44",
+    "patch_sha256": "bde690d25f3d470c35ff4d23ba08fc98715e7ff2ebc5ed3cf92534b9754db532",
+    "inventory_crates": [
+      "hashline",
+      "wide",
+      "multiproof",
+      "zkp-core",
+      "private-block-kernel",
+      "private-block-kernel-shaped"
+    ],
+    "native_file_count": 349,
+    "changed_sources": {
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "e9ed6df452b0b4359aa85d45b00ffcbac62b55878d5dcdf75c90d001bd6c8e0d",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs": "3969471c59cc78acf705fe24ee2b026a5db9be8a9472e68baed81b8684290e3f",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "3bab2e09911c5a87832b8e2e4c2ec21a99754ea9d1adacd096f9372ff8ae9878",
+      "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": "b705dda713ec85f45d50adedda49bc357299cabfd8adb177e1289097ec63ce9f",
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "750651072d84984d47aaf33782ae982d0bf2aa6d5b09f29de4b90944acf2309a",
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "e14dc67adb53c27e9eb3d321a41cc82f1d6c8ac087b17fa40ac649908aa961bb",
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "76ab94ed146fd3c75a46807d04115df7aa399c495bc1b53187691f649f3de6e1",
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "2cfeb16443299fb9cc0564ed056d80635ddef024ff1f59dc70ba1a1a3e6a42b6",
+      "ops/zkp-mvp/gpu-metal/zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+      "ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+    },
+    "original_integration_tests_retained": 27,
+    "selector_preflight_sha256": "b82bbc74b9ccba9535fa2b99c02e667989f41ac9ca7fe551b66603583040faa6",
+    "source_rehearsal_record_sha256": "fa39bc6a06005131484e77236fb00110f3d9b6494e17236b3bbb4568f8915923"
+  },
+  "input_gates": {
+    "oracle": {
+      "record": "EXACT_V2_ORACLE_GATE.json",
+      "sha256": "aa29f948f8a603c40c417a7c04d74ea409c0ba9a495037ba7fe8c09defa15ef7",
+      "guard_run_id": "99fe53cc1ccb",
+      "candidate_source_sha256": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5"
+    },
+    "w3": {
+      "record": "EXACT_V2_W3_GATE.json",
+      "sha256": "0ada85f61474fe604835bb34d1aa819296598c8b3e2d15e9a2ad23f86e7947e7",
+      "guard_run_id": "27b3b5626445",
+      "candidate_source_sha256": "0948580a4b3647f8cba26a52c270a980dc824e044b66893231be90b95578014d"
+    },
+    "a12": "pending",
+    "bat_metal": "pending"
+  },
+  "bat_native_guard_terminal": {
+    "run_id": "125fdc7e2737",
+    "exit": 101,
+    "ts_end": "2026-11-29T23:02:53Z"
+  },
+  "bat_guard_exit_cause_determined": false,
+  "published_bat_test_metadata_checked": {
+    "patch_sha256": "a6d89c35bf703dad4f4dfcc06625edf80418878a2bee05e12ff3f411b708960a",
+    "integration_test_sha256": "aeb629a8176357cb547ffd956b0398b75703c6396c9f09394db286e9e52bd8f0",
+    "config": "gpu-metal",
+    "linked_or_executed": false
+  },
+  "a12_guard": "d6972bb87bc4",
+  "packaging_helper_sha256": "5af16630f975921ef5a19f405ecc43c0f94d445fe1be6d1ac64f74b2853c60bb",
+  "checked_at_utc": "2026-11-29T23:05:45+00:00"
+}

@@ -1,0 +1,59 @@
+{
+  "observed_at_utc": "2026-11-30T00:28:44Z",
+  "scope": "Small local synthetic capability probe on Darwin arm64, no prover, model, proof checkout change, or heavy guard job.",
+  "real_profile_clock_preflight_sha256": "a47f62ad505baefec2cd8dfd430b6856481cde6e1cd7635175a0e67f5a80ddac",
+  "probe_source_sha256": "663feaac1472400e1a894f40811839aef69fac67c5c4530bdf55958b620e0fda",
+  "compiler": "/usr/bin/clang",
+  "compiler_flags": [
+    "-std=gnu11",
+    "-arch",
+    "arm64",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-fno-omit-frame-pointer",
+    "-fno-optimize-sibling-calls",
+    "-Wl,-export_dynamic"
+  ],
+  "external_attach": {
+    "sample": {
+      "exit": 255,
+      "report_bytes": 0,
+      "request": "only the same-user compiled child PID"
+    },
+    "spindump": {
+      "exit": 77,
+      "report_bytes": 0,
+      "request": "only the same-user compiled child PID"
+    }
+  },
+  "in_process_trials": [
+    {
+      "observations": 35,
+      "runnable_register_snapshots": 35,
+      "hot_leaves": 35,
+      "hot_parent_chains": 35,
+      "blocked_state_samples": 35,
+      "parked_marked_running": 0
+    },
+    {
+      "observations": 35,
+      "runnable_register_snapshots": 35,
+      "hot_leaves": 35,
+      "hot_parent_chains": 35,
+      "blocked_state_samples": 35,
+      "parked_marked_running": 0
+    },
+    {
+      "observations": 35,
+      "runnable_register_snapshots": 35,
+      "hot_leaves": 35,
+      "hot_parent_chains": 35,
+      "blocked_state_samples": 35,
+      "parked_marked_running": 0
+    }
+  ],
+  "meaning": "Mach state sampled before capturing; TH_STATE_RUNNING does not distinguish an on-core thread from a runnable one. Bounded user frame walk can miss frames. These sample counts are not scheduler CPU seconds.",
+  "next_step": "A reference-only separated diagnostic can be staged without changing the eight matched timing builds. Native J3 and CPU jobs remain after Astra\u2019s handoff."
+}

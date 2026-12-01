@@ -1,0 +1,29 @@
+{
+  "observed_at_utc": "2026-11-30T00:20:12Z",
+  "scope": "Independent source and arithmetic verification, no native run, no measured proof or qualification.",
+  "registry_record_sha256": "ed1ed5db3a5379dc8308c9e614bf309cd0574059683bd29429d639f1fbb0527d",
+  "approved_words_record_sha256": "519f5b32dfe86bd88cdf3c241cae1cab4b66f94842cbed6279c01af039433c1d",
+  "geometry_review_sha256": "de0bd584269d79003c07676869c9bcadd9caa5878832b724b7c1e2d54ec12efa",
+  "registry_patch_sha256": "dc722aaca4f59e16dde4d502c1de916fe5606f006c301eb982e74d384960c547",
+  "six_crate_file_count": 356,
+  "changed_files_sha256": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs": "b3f5cf6f5ca896c743ef819592a29f9bd79f7c08c70e15e6bb3bfd465724e246",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs": "2f38f7267ac2e481a6f989f3e9075358590ec3749b635a2d30cfd2e7401ce700",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs": "2e392ceaed4360d5f6c577952439232f799959e8b08ba9d846a76b408571466d",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs": "fe1a199162bcef928370c08dbe9eb824b88b411ebe0d5db06ddd21e90df0f60b",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint.rs": "9680507e73c171960cb07d0dd76732af909d56106cbae2c3cea4061eb2f8f477",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_tied.rs": "8607c8b67b41add709fa1783e0b80a46b12e60922c0d4391fe6b0e032f434ab4",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_w16r2.rs": "64a7d647ba4d827ef89ce609434aa4bc8062cd06687bb94ffd096b33af4827b2"
+  },
+  "reversed_parent_sha256": "f902ba6ded072050497a625165584099da2deeda3cf296456e80066e25c61d22",
+  "reapplied_candidate_sha256": "89bb6b751b50f0dc62fc03a8d5833573269d0e31de74a1e6c4953e4bfc9a6323",
+  "approved_fixture_input_tokens": 52,
+  "parameter_line_bytes": 2469,
+  "parameter_line_sha256": "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9",
+  "scalar_terms_charged": 60,
+  "scalar_openings_on_wire": 33,
+  "replaced_scalar_terms_still_charged": 27,
+  "modeled_J_error_bits": 104.75215246052774,
+  "modeled_whole_run_bits": 97.4791915704289,
+  "modeled_whole_run_floor_bits": 97
+}

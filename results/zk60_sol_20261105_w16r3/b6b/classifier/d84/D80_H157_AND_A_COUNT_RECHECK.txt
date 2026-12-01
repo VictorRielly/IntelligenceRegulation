@@ -1,0 +1,147 @@
+D80 | Installed W16R2 Shieldstral 3B, T128, 26 blocks
+H157 prover-only work and Candidate A helper erasure | 2026-11-30 UTC
+
+Read-only code and retained evidence. No new native test, proof or GPU run.
+The accompanying check_d80_h157_and_a.py recomputes the counts and estimates.
+
+BASELINE, RECHECKED
+
+D65/D86 observed 48 steady requests in 121.531580 s at 89.54395% sampled
+whole-device GPU activity. Recomputed 2.531908 wall s/request, 2.267170
+GPU-busy-equivalent s/request and 70.885x raw BF16. Removing all idle time
+alone still leaves 63.473x. D65 retained 117 samples and no slot labels.
+
+H157 | SKIP EXACT ZERO CONTRIBUTIONS, NOT PADDING IN THE PROTOCOL
+
+COUNTED from the installed shape and fold indexing. In rounds 0 through 6
+the pair differs in a token bit, not a column bit. Each padded column has
+64 + 32 + ... + 1 = 127 pairs in those rounds. The first seven rounds
+cover 127/128 of the initial cube in the geometric pair sum. Afterward
+the low endpoint in each column round lies in the live part of D and F,
+so there are no more fully padded pairs. Extension rounds are excluded.
+
+Slot / domain    Main rounds    Padded columns    Candidate pairs / block
+14  D                   19        1,024 / 4,096                  130,048
+15  Q                   19                    0                        0
+16  Kv                  17                    0                        0
+17  S                   19                    0                        0
+18  F                   21       7,168 / 16,384                  910,336
+Total                   95                                     1,040,384
+
+That is 27,049,984 candidate pairs/request, 27.37% of the 3,801,083
+main-round pairs per block across the five slots. It is not a time share
+or a count of safely skippable per-table folds. The eq tables can vary and
+must still fold. The hosted clauses carry the support gate. The ungated
+LogUp and activation relations require identical honest pad values at both
+ends and hence the same zero relation at every interpolation point.
+The pad-zero planes themselves must be zero. Do not skip every term just
+because the gate is zero. This condition needs a trained-witness check.
+
+MEASURED on the older isolated installed-profile block, not the current
+trained stream: slot 14 took 15.52–15.53 ms and slot 18 took 21.28 ms.
+It had 37 and 19 source tables in those slots, not the older R13's 64
+and 29. Do not use the R13 speedup estimates. The matching W16R2 8B
+unbatched phase fractions are the proxy for round windows within the slots.
+
+CONDITIONAL on the D80 stream proxy, slots 14–18 receive 0.292, 0.101,
+0.058, 0.161 and 0.442 GPU s/request respectively, 1.054 total. Normalized
+individual historical weights to the reported aggregate. For padding,
+charge 60% of the candidate fraction to rounds 0–4 without table build
+at the low end, and 100% including table build at the high end. Nothing
+is credited for later windows, dispatch gaps, or eq-fold removal.
+This gives 0.112–0.207 GPU s/request before indexing and launch costs,
+4.9–9.1% of the observed GPU budget. At full wall-time pass-through that
+would put BF16 overhead at 65.1–67.8x, not a measured improvement. A third
+of the WHOLE slot budget would be 0.351 s/request, a scenario, not a result
+nor the original H157 test of the later rounds at slots 14 and 18.
+
+OTHER H157 WORK, not added to the padding estimate. Round-0 base typing,
+affine materialization, attained-degree evaluation, and Karatsuba folds
+are already present. The old H158 addition-chain comparison was repeated
+on the A27 materialized kernel and was +0.7% / -0.7% in the two bench
+slots, so credit zero, not the withdrawn 12–21%. The later-round K5
+grouped-body schedule is byte-neutral in principle and passed the old
+bench's part-buffer equality. Its mixed 8B schedule was 0.862x / 0.925x
+at slots 14/18. Even applying those rates to the entire affected windows
+including unsaved folds prices only ~0.037 s/request on this proxy.
+No positive credit for unmeasured delayed reduction, small-value or eq
+factoring. Do not add overlapping arithmetic or traffic ceilings. A
+univariate skip that changes the round polynomials is a protocol change.
+
+BYTE CLASS. Pad-pair evaluation skipping or equivalent kernel scheduling
+is prover-only and byte-neutral only if it produces the same folded field
+values, exact round records, challenges and terminal evaluations, with the
+same commitments and wire shape. The admission check is retained-round
+and transcript equality plus whole-proof byte equality on matched explicit
+coins and independent CPU verification. No row, tag or challenge changes.
+Physically removing the padded commitment cells is a protocol change.
+
+CANDIDATE A | EXACT EXISTING HELPER CENSUS, CONDITIONAL REPLACEMENT COUNT
+
+Existing rows per block, width 16,384. Installed A and H totals also
+match the retained solo-block commitment trace. A is 2,280 data + 222
+site-mask + 2 proximity rows. H consists of the following families.
+
+H family             Range rows    Tuple rows    Other rows    H sites
+L                             2             0             0          1
+D                           640             0             0         10
+Q                           192             0             0          3
+Kv                           48             0             0          3
+S                           256            64             0          5
+F                         1,024           256             0          5
+Tab                           0             0            32         16
+H_U                           0             0             2          1
+Total                     2,162           320            34         44
+
+2,516 data + 88 site-mask + 2 proximity = 2,606 H rows. Retiring all
+lookup helpers removes 2,514 data + 86 site-mask rows. It leaves 6 H
+rows, the two genuine H_U data rows, their ZS pair and H proximity pair.
+No credit for deleting H_U or any existing A masking row.
+
+Conditional design                       A+H rows       Against 2,700
+Baseline                                     5,110       not applicable
+Range/table retired, exp/act H remains  2,835–2,839      over by 135–139
+All lookup helpers retired, keep H_U    2,511–2,515      under by 185–189
+Same, stress case, separate leaf sites        2,645      under by 55
+
+Paper scenario adds 1 A blinding row and 0–4 extension rows, retains
+existing A rows and folds the new leaf claims into old A sites. Stress
+case independently reserves one extra mask pair for each of 49 counted
+lookup columns (47 range and 2 tuple) and all 16 multiplicity planes.
+This is a declared scenario, not a bound on an unwritten layout. The
+partial case is the paper's row scenario, not a demonstrated hybrid
+binding for the retained tuple helpers and the retired table helpers.
+
+Full erasure leaves 41.14–41.21M A/H base words per block against 83.72M
+(50.8–50.9% lower). M and endpoints are separate. The paper's provisional
+48–144 added M rows means 24,576–73,728 base words at width 512, or
+196,608–589,824 evaluation words at width 4,096 if that geometry holds.
+Do not reuse that mask budget blindly. Live-position traversal counts
+25,038,848 query leaves before table/blinding leaves, fitting 2^25 with
+the current table sizes. Literal full-cube traversal counts 34,897,920
+query leaves alone and needs at least 2^26. Omitting or aggregating pad
+queries requires correct accounting in the new lookup relation. M packing,
+the actual replacement sites and joint hiding remain unverified.
+
+Candidate A changes the protocol, not just computation. It clears the
+commitment-row screen only with full helper retirement in these scenarios.
+The prior gross GPU budget to pay for its tree is still only 17–25 ms
+per block. A favorable row count does not show that the tree fits it.
+No choice or implementation follows from this report. Measure the installed
+slot, A/H, endpoint and gather budget before any hardware spending.
+
+Evidence anchors in the workspace
+
+- D65_MATCHED_STREAM_READBACK.json and D86_3B_OVERHEAD.json, steady windows.
+- results/zk60_claude_review_20261116/STREAM_GPU_PHASES.md section 4 and
+  W16R2_LAYOUT_CONSUME_READ_20261127.md sections A.3/A.4, P1–P12.
+- results/zk60_w16r2_shield_block_20261120/README.md and
+  results/zk60_slot18_14_breakdown_20261117/README.md table 2.2.
+- research/zkp-efficiency/handoffs/20261117-claude-tick11-gate-coverage.md,
+  20261118-claude-tick12-kbench-spec.md, 20261118-claude-tick15-body-census.md,
+  20261120-claude-tick28-shield-repair.md, and the K5 README section in
+  results/zk60_k0k1_roofline_20261118/.
+- docs/zkmatrix-poc/ZK60_NEXT_PROTOCOL_A_PAPER_STEP_20261116.md sections
+  1–2. The Rust source of the installed shape is hashline's
+  private_block/shape.rs, layout.rs, slot_ir_accuracy.rs, pad.rs,
+  gpu/metal.rs, gpu/metal_kernels.metal and zk.rs.
