@@ -1,0 +1,71 @@
+{
+  "scope": "Batch 3 source preparation and replay-reader checks. No new build, proof or hardware measurement.",
+  "base_commit": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "four_part_native_inventory_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "external_metal_tests": {
+    "b6b_bat_metal_eq.rs": "aeb629a8176357cb547ffd956b0398b75703c6396c9f09394db286e9e52bd8f0",
+    "b6b_first_fold_metal_eq.rs": "c8ba0debed5cbfbbf65b2f2c1d8952103e5d17ca7149b49eb1c3cb25e6dc2216"
+  },
+  "resident_sources": {
+    "prover": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+    "guest": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7"
+  },
+  "fixed_seed_and_fault_sources": {
+    "seeded": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+    "publisher": "44074417099e27e25c10514279ba82c7a353677205849fa527384f5c68a1feb0"
+  },
+  "hardware_inventory": "75d7f94f1e65198c6404e1f7b512f615cb4553d5daa486c1c47276daafbc4ddf",
+  "known_archive_records_rechecked": 6,
+  "tagged_trained_blocks": 26,
+  "raw_bf16_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a",
+  "prior_stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "batch2_six_lane_rss_gib": 131.09,
+  "batch2_six_lane_gpu_mib": 7548,
+  "raw_positions_per_second": 3583.587588575004,
+  "test_readbacks": {
+    "scope": "Synthetic slot-coded copies of the retained stream and historical guard rereads. No new speed measurement.",
+    "rejected_controls": [
+      "wrong prover commit",
+      "two instead of six lanes",
+      "slot record changed",
+      "wrong verdict",
+      "wrong padded count",
+      "false sustained rate",
+      "wrong check time",
+      "retained raw measurement overlaps proof",
+      "nonfinite throughput",
+      "Cargo run without required test",
+      "withdrawn structural source",
+      "slot override on CPU verifier"
+    ],
+    "slot_policy_boundary_cases": 5,
+    "historical_terminal_guard_records": 20,
+    "independently_decoded_cpu_case_count": 8,
+    "historical_factor_readbacks": 12,
+    "six_lane_zero_delta_cases": 2,
+    "explicit_native_prover_slot_environments": [
+      "1",
+      "6"
+    ],
+    "inherited_override_stripped": true
+  },
+  "deltas": {
+    "checked_owner": "bd3dc6f765ea229e4274167b0dc8159cbdf0395e50262503efacd7490c1a0b34",
+    "dense_adapter": "ceff2d8837ae937b5b73ea664d48c70447d01f8d591a86c316fbca199c42ec75",
+    "cpu_column_workspace": "b28998242f89d48d116e56444dfcbb5419c98f1f5cc2cfa7a43bc00065b5ede0",
+    "metal_batching": "5e876d796ec307d7698e62f8ccb39e7e50ac5bf2eff65785f5d0dcaeec39edce",
+    "metal_first_fold_on_dense": "d491e5ea1a1478a6d933eea0f664b2ec4a1cc90f99e8d9a82af0bbc23f772fbe",
+    "metal_slot_limit": "022f3bbbfd36f69adce55034e0ec8b4149b8fd0e829a1001aad0fde937ca4a5a"
+  },
+  "dense_assembly_record_sha256": "d5089ad460806b5ddc05fc7c212da9c6834cf9759373464b6c76cd14ff4fc899",
+  "reader_preflight_sha256": "0b9521a55f8291faef8e58b92e64d8cb05bce16d02b264a2aa61b1fd12a502f8",
+  "historical_stream_freshly_recollected_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "script_and_procedure_sha256": {
+    "check_speed_batch3.py": "82f8207b563227e053a948ab7c810cba60d9e8fabdd32b284f5e226335a7c823",
+    "d65_stream.py": "b1458fbd9f49f3952b1ee5cdf8dee815f3089470fbf640ed35c6b20e2f37bc00",
+    "measure_d65_pair.py": "44d1667ed9fa7002852c443e9d2044f2d2c486e23fa5fa8e0f95078923220514",
+    "d86_inference.py": "678c221a2e817e41f25dc72a7cb7ecea36b66242540f1376dd8e08494949acc7",
+    "collect_batch2_gate.py": "21a2fdbf2281ac2fb30e6808755f9fac2f5ee48aebbeb49630d8d84e074947aa",
+    "D84_BATCH3_GATE_PREPARATION.md": "87848d1f72c3fb4b236026c95b39a5b3d18e19e5ab92f16ae0b2922733df14ca"
+  }
+}

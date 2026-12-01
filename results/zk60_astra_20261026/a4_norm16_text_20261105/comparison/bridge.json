@@ -1,0 +1,13 @@
+{
+  "schema": "integer-image-splice/1",
+  "projector_unit": 9.789336234713772e-05,
+  "decoder_unit": 0.0035486477726047977,
+  "block": 1024,
+  "shift": 24,
+  "multiplier": 14463,
+  "exact_ratio_numerator": 3611627603465129,
+  "exact_ratio_denominator": 4189503825214729728,
+  "coefficient_abs_error": 3.73591550999112e-09,
+  "rule": "round_half_up(signed_Hadamard_sum * multiplier / 2^24); no intermediate rounding",
+  "native_profile_adopted": false
+}

@@ -1,0 +1,1338 @@
+{
+  "layer": 2,
+  "parameters_sha256": "372504b789763f176a80d3b95697d362a3826767c86ca57ccc0aa181bb09e4c7",
+  "cases": [
+    {
+      "name": "square_checker",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 5398,
+            "max": 7492,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0004,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -17487,
+            "max": 8244,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.5337,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -101,
+            "max": 96,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7953,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -74,
+            "max": 80,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6299,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -41,
+            "max": 40,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.3228,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -101,
+            "max": 100,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7953,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -78,
+            "max": 76,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6142,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -83,
+            "max": 28,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6535,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 106,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.4157,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 1429,
+            "max": 81565,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.6223,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 1467,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.3582,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -36,
+            "max": 19,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.2835,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -225,
+            "max": 225,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0069,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3232,
+            "max": 1956,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0986,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 5614,
+            "max": 7493,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0004,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -24799,
+            "max": 26266,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.8016,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -90,
+            "max": 62,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.7031,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -10444,
+            "max": 11776,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.3594,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -872,
+            "max": 541,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0266,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -1235,
+            "max": 424,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0377,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -4169,
+            "max": 2290,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.1272,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "cd09bc069dbad8aae32ba8ef3735ba4e0965e07019a4f3647245de8851f643e7"
+    },
+    {
+      "name": "landscape_ramp",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 2842,
+            "max": 7029,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0004,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -24602,
+            "max": 15624,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.7508,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -91,
+            "max": 84,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7165,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -77,
+            "max": 80,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6299,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -56,
+            "max": 63,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.4961,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -88,
+            "max": 90,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7087,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -78,
+            "max": 77,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6142,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -90,
+            "max": 42,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7087,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 116,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.4549,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 1123,
+            "max": 91521,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.6982,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 1867,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.4558,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -46,
+            "max": 49,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.3858,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -908,
+            "max": 816,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0277,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -2606,
+            "max": 1881,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0795,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 2800,
+            "max": 7077,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0004,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -15794,
+            "max": 15462,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.482,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -105,
+            "max": 78,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.8203,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -13193,
+            "max": 14374,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.4387,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -608,
+            "max": 952,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0291,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -1963,
+            "max": 663,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0599,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3785,
+            "max": 2086,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.1155,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "e2635cfe22a328380211c98f24408947c71bf56f16e42ecb0d298b2c9d6cc69f"
+    },
+    {
+      "name": "portrait_ramp",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3016,
+            "max": 7646,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0005,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -23484,
+            "max": 14106,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.7167,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -102,
+            "max": 95,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.8031,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -73,
+            "max": 77,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6063,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -53,
+            "max": 69,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5433,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -88,
+            "max": 96,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7559,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -73,
+            "max": 72,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5748,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -89,
+            "max": 39,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7008,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 122,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.4784,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 927,
+            "max": 81933,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.6251,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 2262,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.5522,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -36,
+            "max": 62,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.4882,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -762,
+            "max": 572,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0233,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -2971,
+            "max": 1980,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0907,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3020,
+            "max": 7890,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0005,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -15535,
+            "max": 18900,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.5768,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -91,
+            "max": 79,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.7109,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -12778,
+            "max": 15471,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.4722,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -590,
+            "max": 614,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0187,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -2002,
+            "max": 509,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0611,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3910,
+            "max": 2150,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.1193,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "8137d76a327c444e0dc150a29543e767e0f2256e1683f196019395c2a54a80e2"
+    },
+    {
+      "name": "black",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3787,
+            "max": 3855,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0002,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -24551,
+            "max": 5504,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.7493,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -93,
+            "max": 79,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7323,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -76,
+            "max": 75,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5984,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -19,
+            "max": 42,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.3307,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -93,
+            "max": 93,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7323,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -76,
+            "max": 76,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5984,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -100,
+            "max": 30,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7874,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 128,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.502,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 915,
+            "max": 90334,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.6892,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 2291,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.5593,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -18,
+            "max": 39,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.3071,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -287,
+            "max": 737,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0225,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -2117,
+            "max": 766,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0646,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3806,
+            "max": 3864,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0002,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -7623,
+            "max": 4865,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.2326,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -50,
+            "max": 46,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.3906,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -8849,
+            "max": 8089,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.2701,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -256,
+            "max": 375,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0114,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -1374,
+            "max": 220,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0419,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3459,
+            "max": 923,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.1056,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "4a50602754e4362e40f876c824de4e9cb37fddc1db7d963073d9bf59afe421de"
+    },
+    {
+      "name": "white",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3936,
+            "max": 4004,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0002,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -25284,
+            "max": 6039,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.7716,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -99,
+            "max": 77,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7795,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -78,
+            "max": 73,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6142,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -23,
+            "max": 41,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.3228,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -99,
+            "max": 99,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7795,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -77,
+            "max": 77,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.6063,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -106,
+            "max": 34,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.8346,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 138,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.5412,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 814,
+            "max": 95735,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.7304,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 2576,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.6289,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -22,
+            "max": 40,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.315,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -478,
+            "max": 858,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0262,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -2188,
+            "max": 1204,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0668,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 3998,
+            "max": 4052,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0002,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -7508,
+            "max": 7228,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.2291,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -47,
+            "max": 50,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.3937,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -10536,
+            "max": 8455,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.3215,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -424,
+            "max": 353,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0129,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -1772,
+            "max": 350,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0541,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3950,
+            "max": 1552,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.1205,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "89ffa0328444bfcfcb234393b1abcc87d6919ccb24b21a4e4faa3a6e5977b7a2"
+    },
+    {
+      "name": "uniform_seed_29",
+      "status": "complete",
+      "ranges": {
+        "sites": {
+          "norm_a denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 6270,
+            "max": 7677,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0005,
+            "seqs_refused": 0
+          },
+          "norm_a quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -13477,
+            "max": 7170,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.4113,
+            "seqs_refused": 0
+          },
+          "Q": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -96,
+            "max": 80,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.7559,
+            "seqs_refused": 0
+          },
+          "K": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -62,
+            "max": 65,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5118,
+            "seqs_refused": 0
+          },
+          "V": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -48,
+            "max": 44,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.378,
+            "seqs_refused": 0
+          },
+          "QR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -92,
+            "max": 95,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.748,
+            "seqs_refused": 0
+          },
+          "KR": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -65,
+            "max": 61,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5118,
+            "seqs_refused": 0
+          },
+          "score": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -69,
+            "max": 26,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.5433,
+            "seqs_refused": 0
+          },
+          "exp difference": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 86,
+            "lo": 0,
+            "hi": 255,
+            "fill": 0.3373,
+            "seqs_refused": 0
+          },
+          "softmax denominator": {
+            "violations": 0,
+            "elements": 4096,
+            "min": 1487,
+            "max": 88952,
+            "lo": 512,
+            "hi": 131072,
+            "fill": 0.6786,
+            "seqs_refused": 0
+          },
+          "softmax quotient/remainder": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": 0,
+            "max": 1410,
+            "lo": 0,
+            "hi": 4096,
+            "fill": 0.3442,
+            "seqs_refused": 0
+          },
+          "O": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -35,
+            "max": 25,
+            "lo": -127,
+            "hi": 127,
+            "fill": 0.2756,
+            "seqs_refused": 0
+          },
+          "AO": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -344,
+            "max": 460,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.014,
+            "seqs_refused": 0
+          },
+          "residual 1": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -3230,
+            "max": 2179,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0986,
+            "seqs_refused": 0
+          },
+          "norm_m denominator": {
+            "violations": 0,
+            "elements": 256,
+            "min": 6435,
+            "max": 7791,
+            "lo": 1,
+            "hi": 16777215,
+            "fill": 0.0005,
+            "seqs_refused": 0
+          },
+          "norm_m quotient/remainder": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -22668,
+            "max": 23426,
+            "lo": -32767,
+            "hi": 32767,
+            "fill": 0.7149,
+            "seqs_refused": 0
+          },
+          "FFN gate": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -95,
+            "max": 82,
+            "lo": -128,
+            "hi": 127,
+            "fill": 0.7422,
+            "seqs_refused": 0
+          },
+          "FFN up": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -10971,
+            "max": 10664,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.3348,
+            "seqs_refused": 0
+          },
+          "FFN product": {
+            "violations": 0,
+            "elements": 1048576,
+            "min": -1228,
+            "max": 561,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.0375,
+            "seqs_refused": 0
+          },
+          "FFN down": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -1015,
+            "max": 608,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.031,
+            "seqs_refused": 0
+          },
+          "residual 2": {
+            "violations": 0,
+            "elements": 262144,
+            "min": -4062,
+            "max": 2398,
+            "lo": -32768,
+            "hi": 32767,
+            "fill": 0.124,
+            "seqs_refused": 0
+          }
+        },
+        "sequences": 1,
+        "sequences_refused": 0,
+        "first_refusal_sites": []
+      },
+      "words_sha256": "5d1ab318bc224e46b937d652a4cc6729fdf8090e14b856320843d11630a65443"
+    }
+  ]
+}

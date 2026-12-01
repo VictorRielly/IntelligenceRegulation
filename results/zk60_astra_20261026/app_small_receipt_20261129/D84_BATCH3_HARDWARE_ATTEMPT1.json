@@ -1,0 +1,48 @@
+{
+  "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "hardware_fixture_sha256": "c8ba0debed5cbfbbf65b2f2c1d8952103e5d17ca7149b49eb1c3cb25e6dc2216",
+  "attempt": 1,
+  "roles": {
+    "cpu": {
+      "cases": {
+        "bat_selector_discipline_and_cpu_worker_invariance": "ok",
+        "first_fold_edge_shapes_workers_and_refusals": "ok",
+        "first_fold_selector_runtime_smoke": "ok"
+      },
+      "guard_id": "f82cc02898f2",
+      "end_utc": "2026-11-30T02:26:34Z",
+      "exit": 0,
+      "peak_rss_gib": 3.73,
+      "peak_vram_mib": null,
+      "log_sha256": "41631885b7bdaf14064cf0d157556b34d8716c2ac084e0b5629124a56489b096",
+      "guard_sha256": "a349344ddce436c93271b9454c615d7b859b5556c80fe8600af66edd8f51048d"
+    },
+    "metal": {
+      "cases": {
+        "bat_metal_full_tower_round_trip_and_cpu_verifier_parity": "ok",
+        "bat_metal_matches_sol_cpu_word_for_word_on_edge_and_installed_shapes": "ok",
+        "bat_selector_discipline_and_cpu_worker_invariance": "ok",
+        "first_fold_edge_shapes_workers_and_refusals": "ok",
+        "first_fold_installed_v2_geometry_parity_and_timing": "ok",
+        "first_fold_selector_runtime_smoke": "ok",
+        "tower_combined_batch3_metal_equals_cpu_and_verifies_on_cpu": "FAILED"
+      },
+      "guard_id": "19d75f7d7edc",
+      "end_utc": "2026-11-30T02:27:57Z",
+      "exit": 101,
+      "peak_rss_gib": 4.07,
+      "peak_vram_mib": 547,
+      "log_sha256": "fa0c1a92755434a5567d828812780bec217827f1825ebf96f38c4b39012edae7",
+      "guard_sha256": "879a83d6a04d0b811fcb1e2d539c519a24b13b2bf01aa553c12bfadfcf6990df"
+    }
+  },
+  "failed_assertion": {
+    "fixture": "b6b_first_fold_metal_eq.rs",
+    "line": 799,
+    "metal_wire_bytes": 23476,
+    "cpu_wire_bytes": 23156,
+    "first_fold_values_equal": true,
+    "tower_decode_and_cpu_verification_reached": false,
+    "prover_coins": "Both prover calls consumed successive draws from one OS-backed stream."
+  }
+}

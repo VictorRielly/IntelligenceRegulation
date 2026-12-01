@@ -1,0 +1,122 @@
+{
+  "status": "pass",
+  "source_sha256": "67516974d7b828e51a8a7398bf2845276900dff856b16c2e3f69f149d46aeb06",
+  "profile_sha256": "e5f66873c606f919e38a784663616fae7b3a9c90b923375dfca5215138f99408",
+  "complete_sha256": "3fda08f64d0a4958cb59bba56581e45f21dc635fec40f193bea0834de413876f",
+  "fixed_parameters_unchanged": true,
+  "only_four_declared_constant_changes": true,
+  "arms": {
+    "encoder_n8": {
+      "cases": [
+        {
+          "name": "square_checker",
+          "old_total_error": 0.5149001461341008,
+          "new_total_error": 0.46761637226838326,
+          "old_projector_error": 0.20747458579081565,
+          "new_projector_error": 0.0805585882404958
+        },
+        {
+          "name": "landscape_ramp",
+          "old_total_error": 0.527745124882847,
+          "new_total_error": 0.492401979946141,
+          "old_projector_error": 0.23686844167535337,
+          "new_projector_error": 0.09368297622506239
+        },
+        {
+          "name": "portrait_ramp",
+          "old_total_error": 0.5200087606747144,
+          "new_total_error": 0.47587650572094753,
+          "old_projector_error": 0.2382496097524808,
+          "new_projector_error": 0.09542427858430996
+        },
+        {
+          "name": "black",
+          "old_total_error": 0.6313388740390286,
+          "new_total_error": 0.2873989292226436,
+          "old_projector_error": 0.5758772022926458,
+          "new_projector_error": 0.11106792475123871
+        },
+        {
+          "name": "white",
+          "old_total_error": 0.7926152474426801,
+          "new_total_error": 0.2801012160185362,
+          "old_projector_error": 0.7311089776122384,
+          "new_projector_error": 0.14703758272165335
+        },
+        {
+          "name": "uniform_seed_29",
+          "old_total_error": 0.4833574176710539,
+          "new_total_error": 0.4329974182936835,
+          "old_projector_error": 0.26144010554654135,
+          "new_projector_error": 0.1097077646811654
+        }
+      ],
+      "total_improved": 6,
+      "projector_improved": 6
+    },
+    "encoder_n16": {
+      "cases": [
+        {
+          "name": "square_checker",
+          "old_total_error": 0.4099259732843431,
+          "new_total_error": 0.37309679707278465,
+          "old_projector_error": 0.21587589617160483,
+          "new_projector_error": 0.0845471388288223
+        },
+        {
+          "name": "landscape_ramp",
+          "old_total_error": 0.48583048128690715,
+          "new_total_error": 0.44296449938663,
+          "old_projector_error": 0.24852997696772786,
+          "new_projector_error": 0.0965857261315636
+        },
+        {
+          "name": "portrait_ramp",
+          "old_total_error": 0.3872380958257628,
+          "new_total_error": 0.3228063080635281,
+          "old_projector_error": 0.24424453398454016,
+          "new_projector_error": 0.09478749571129609
+        },
+        {
+          "name": "black",
+          "old_total_error": 0.6619568550512421,
+          "new_total_error": 0.22851325070708342,
+          "old_projector_error": 0.6275028244744764,
+          "new_projector_error": 0.11274138763649885
+        },
+        {
+          "name": "white",
+          "old_total_error": 0.7993117698296807,
+          "new_total_error": 0.28065770283896807,
+          "old_projector_error": 0.7443131351175645,
+          "new_projector_error": 0.15044256581794524
+        },
+        {
+          "name": "uniform_seed_29",
+          "old_total_error": 0.4379105930240547,
+          "new_total_error": 0.3936336049709569,
+          "old_projector_error": 0.24682238599041767,
+          "new_projector_error": 0.10480427650728252
+        }
+      ],
+      "total_improved": 6,
+      "projector_improved": 6
+    }
+  },
+  "scalar_dots": 1260,
+  "norm_words": 3145728,
+  "merge_words": 3145728,
+  "quotient_words": 5505024,
+  "mutation_controls": [
+    "norm corruption rejected",
+    "norm_rho corruption rejected",
+    "merged corruption rejected",
+    "merge_accumulator corruption rejected",
+    "merge_remainder corruption rejected",
+    "activated corruption rejected",
+    "output corruption rejected"
+  ],
+  "native_adopted": false,
+  "held_out_quality": false,
+  "text_decoder_tested": false
+}

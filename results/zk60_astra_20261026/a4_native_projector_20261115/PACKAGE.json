@@ -1,0 +1,122 @@
+{
+  "schema": "astra-native-projector-package/1",
+  "at": "2026-11-15T07:20:57.113426+00:00",
+  "files": {
+    "BASE.json": {
+      "sha256": "37afb2dee9d9f446a847e7dd5bc6d751fb5d6d622e654b8932d0a69de9049153",
+      "bytes": 1336
+    },
+    "BUILD.json": {
+      "sha256": "86b449709327f4ea0dab0b311ed1509f349dbfcc665c211edf5366d8fa4810cc",
+      "bytes": 1698
+    },
+    "PLAN.json": {
+      "sha256": "9e8f85a2505668abf15e03d717543ffa87d70c1c428f7b4038f9222f1f9711a9",
+      "bytes": 5770
+    },
+    "README.md": {
+      "sha256": "dabb63cbb74ffe76d8dd0218041e988ed5788a03c755e956d495f4d7e63091e7",
+      "bytes": 3012
+    },
+    "REMAINING_TERMINAL.json": {
+      "sha256": "35df71d1d6341368678b2f28e523b93d9dac7fe3f07a70f98876bdce4aaa333e",
+      "bytes": 192
+    },
+    "RESULT.json": {
+      "sha256": "621d913695e980d14c6072e21b61c44b378734d234adbf095d94759c0f23d605",
+      "bytes": 8313
+    },
+    "UNIT.json": {
+      "sha256": "ccbdb73dab34da0c221243e6153b37dd37b7ecb4966038d0e004c0733475996d",
+      "bytes": 221
+    },
+    "attention.rs": {
+      "sha256": "3441e38d840a623d72358e3c702c9657a1d1906ed7a4be26141a474312330f66",
+      "bytes": 23335
+    },
+    "audit.py": {
+      "sha256": "70fc21467542e701b3dc5b985d04861a92ded4664a116014bedf79b5061ef629",
+      "bytes": 6409
+    },
+    "check.rs": {
+      "sha256": "2ad46d3a7703b9c3a2d6a84980b22f87ad0cced4611a495a6ab2f00f6c7632d5",
+      "bytes": 10172
+    },
+    "compare.py": {
+      "sha256": "8b3e4df17138d7a0984e6ebc23fb3c45ff01c6a79472ec4fb0b89f16a793f0af",
+      "bytes": 12473
+    },
+    "field.rs": {
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "bytes": 12976
+    },
+    "plan.py": {
+      "sha256": "10a4ed69b7ac7f8cd92cef4148f766f76a6dc5b4a4e2f13b6a2bd487ba0df11a",
+      "bytes": 5276
+    },
+    "projector.rs": {
+      "sha256": "1c33df3fec903ffa4b3a91d8d697759f038f2612d0bc89713e9983b5190f3329",
+      "bytes": 16263
+    },
+    "run-black/RESULT.json": {
+      "sha256": "e88b8a34f798b97a78921c9ea14f3a61c37a4a458626deaf2d4065b2007deef7",
+      "bytes": 145497
+    },
+    "run-black/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-black/native.stdout": {
+      "sha256": "59427566ef3792126343c6160390812d1d1000b321f5bef15b23f735e36da6aa",
+      "bytes": 1948
+    },
+    "run-black/state.json": {
+      "sha256": "e88b8a34f798b97a78921c9ea14f3a61c37a4a458626deaf2d4065b2007deef7",
+      "bytes": 145497
+    },
+    "run-coordinates/RESULT.json": {
+      "sha256": "7a95b8820963d2500445929e398500c9d217b2dcf280284b513a95ccaccf6f4d",
+      "bytes": 145507
+    },
+    "run-coordinates/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-coordinates/native.stdout": {
+      "sha256": "59427566ef3792126343c6160390812d1d1000b321f5bef15b23f735e36da6aa",
+      "bytes": 1948
+    },
+    "run-coordinates/state.json": {
+      "sha256": "7a95b8820963d2500445929e398500c9d217b2dcf280284b513a95ccaccf6f4d",
+      "bytes": 145507
+    },
+    "run-white/RESULT.json": {
+      "sha256": "6920b48195624587a3593989876faf68747473a8aa284812e7eb666b65acb2ec",
+      "bytes": 145502
+    },
+    "run-white/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-white/native.stdout": {
+      "sha256": "59427566ef3792126343c6160390812d1d1000b321f5bef15b23f735e36da6aa",
+      "bytes": 1948
+    },
+    "run-white/state.json": {
+      "sha256": "6920b48195624587a3593989876faf68747473a8aa284812e7eb666b65acb2ec",
+      "bytes": 145502
+    },
+    "tail.rs": {
+      "sha256": "c3a1200ab3cd6b02fb61d41108a66ef0322057657fef9caf5656311240ffe266",
+      "bytes": 19129
+    },
+    "unit.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "unit.stdout": {
+      "sha256": "ca1f0d706727e0eb307f26c43ac76d32a8b38da3f38e341bcf79c5d39b800194",
+      "bytes": 1699
+    }
+  }
+}

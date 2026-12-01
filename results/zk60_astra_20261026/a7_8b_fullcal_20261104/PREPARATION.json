@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-04T22:07:10.047819+00:00",
+  "status": "inputs_complete_replay_prepared_not_started",
+  "original_recipe": {
+    "wtval_sequences": 64,
+    "historical_refused_sequences": [
+      22,
+      62,
+      72
+    ],
+    "T": 128,
+    "extra_sequences": 67,
+    "merge_chunk": 4,
+    "vocabulary_layer": 0,
+    "extra_merge_before_vocabulary": true,
+    "merge_maxima_only": true
+  },
+  "base_statistics": "Existing Mac replay of original30 sequences, unchanged",
+  "inputs_complete_sha256": "5f0adc06ba66408a7771eb738081a59cba8982d134868c7f7f7c536b00bc6518",
+  "source_pins": {
+    "results/zk60_astra_20261026/a7_8b_fullcal_20261104/prepare_inputs.py": "bf8007f8136565fdbc576adfef73ed96c78733169275ef74fed90eb3beba4203",
+    "results/zk60_astra_20261026/a7_8b_fullcal_20261104/replay.py": "bcbd7a90593d31bf5245b65bf909a679955bed176474282f9750ad4aa8a121a6",
+    "results/zk60_astra_20261026/a7_8b_fullcal_20261104/pipeline-plan.json": "6e14050fd9c2866b4fafcd848c683b1c6ace56e15ca02386818ae8b7cab3c66d"
+  },
+  "historical_extra_ids_hash_available": false,
+  "known_evaluation_overlap": "Original calibration reused3 perplexity windows; disclosed in inputs/complete.json",
+  "original_vector_cache_identity_claimed": false,
+  "owned_live_workers": 0,
+  "next_action": "After current column-recovery controller completes, run this pinned pipeline through the shared reviewed guard. No launch has occurred."
+}

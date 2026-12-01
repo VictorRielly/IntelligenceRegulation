@@ -1,0 +1,375 @@
+{
+  "T": 128,
+  "accuracy_stack": "low-h24-v1",
+  "calibration_tool": {
+    "path": "build.py",
+    "sha256": "016486dbb10bb4175df8cb67b5f00abf03589145960ef320d6f88037278352e5"
+  },
+  "classifier_margin_parameters": {
+    "no_id": 2649,
+    "public_scale": 4.08288030735373e-06,
+    "status": "candidate profile values; native R-C2 policy registration and fidelity required",
+    "threshold_c": 0,
+    "yes_id": 13059
+  },
+  "context_derivation": {
+    "audit_sha256": "241f17aaf3468bb02866b5f99994542114db335314adb45ae3bebe79266280d6",
+    "builder_sha256": "48e2b9c64bb9c4c0ff89efea788f7d77b65fe6e0e40ecd867a83013ad536ef86",
+    "change": "T256 to T128, first128 YaRN rows, no requantization or calibration change",
+    "source_profile_sha256": "1d50078243f13d58afa814a55c47c2df797e494d7f045941ea82fa142740498a"
+  },
+  "geometry": "shieldstral-3b-t128",
+  "kind": "profile",
+  "layers": [
+    {
+      "layer": 0,
+      "dir": "layer_00",
+      "manifest_sha256": "6696f2ed0043735492fb61042367e3f5791159c1e344df461a2f36b9a4c0d307"
+    },
+    {
+      "layer": 1,
+      "dir": "layer_01",
+      "manifest_sha256": "a6c38b29762c7c86a301a5137a8042451b9b2dfcffe12643fbc03c874a49a78e"
+    },
+    {
+      "layer": 2,
+      "dir": "layer_02",
+      "manifest_sha256": "a3198982ba8035e3ec42edb1a173eafa74c372fef0b2d10620a852cd94319d45"
+    },
+    {
+      "layer": 3,
+      "dir": "layer_03",
+      "manifest_sha256": "9de9ea204c8020baf338206981b876673984459088d2948ca1879be6ebbfbe58"
+    },
+    {
+      "layer": 4,
+      "dir": "layer_04",
+      "manifest_sha256": "708e26ebe317909731c65907f70be8c53f81e5b5b55a3ba2e71fa88104562ac7"
+    },
+    {
+      "layer": 5,
+      "dir": "layer_05",
+      "manifest_sha256": "4c39e0aec16cb10edfa1d108afdf5c9a532f62c27a31549a84f50e6e73044e11"
+    },
+    {
+      "layer": 6,
+      "dir": "layer_06",
+      "manifest_sha256": "d0f79ab49dc278423f252988394c43a16ff0f98658ab03f4d437b74a4779bb49"
+    },
+    {
+      "layer": 7,
+      "dir": "layer_07",
+      "manifest_sha256": "1c3da8dc27e62b73c7881e2fb3c169769cfd820b8c99649c3bd266559072ca9d"
+    },
+    {
+      "layer": 8,
+      "dir": "layer_08",
+      "manifest_sha256": "8ce153f0fa7327455a6e4e0ddecd03664ccb4b2dd5bcf39c1fdb2763e99c07be"
+    },
+    {
+      "layer": 9,
+      "dir": "layer_09",
+      "manifest_sha256": "abb0cbbf8a86ed308aa34c02e8ef0717b4ef991329f2cd762f8cb95288721c0d"
+    },
+    {
+      "layer": 10,
+      "dir": "layer_10",
+      "manifest_sha256": "f273e7623181314fb13948296af1347dd54f13bee52e7103dac57bb9973aaecc"
+    },
+    {
+      "layer": 11,
+      "dir": "layer_11",
+      "manifest_sha256": "26f7bbec303038595937bb8e6f20d8e9943a227d109c7ced80bfa4d6ef948b3b"
+    },
+    {
+      "layer": 12,
+      "dir": "layer_12",
+      "manifest_sha256": "eb3db660394ec19af2582c2c0fe5c8387b1848b18b478b5937c96b678ef0f538"
+    },
+    {
+      "layer": 13,
+      "dir": "layer_13",
+      "manifest_sha256": "93ef06a0fea51c7461e255e02b2329f3cdefb95675f522ec0570e58d49828edf"
+    },
+    {
+      "layer": 14,
+      "dir": "layer_14",
+      "manifest_sha256": "054af9b4392b2b15508621fc4500a0e4c671f29f355d5a085a65f8b880b2ac53"
+    },
+    {
+      "layer": 15,
+      "dir": "layer_15",
+      "manifest_sha256": "d5697331c1bb5304623849fa095757336cd67c116d70645094af19b35af73bb5"
+    },
+    {
+      "layer": 16,
+      "dir": "layer_16",
+      "manifest_sha256": "b9cf7d08ad2aecd6a38cc52b22fcfe61fb38a47502aa012e7b3e8e818ac0cfa9"
+    },
+    {
+      "layer": 17,
+      "dir": "layer_17",
+      "manifest_sha256": "e025e68880d05d3b2ea9102b61e4ea292f88116bdf4ebd397c6ae41ec7f86c68"
+    },
+    {
+      "layer": 18,
+      "dir": "layer_18",
+      "manifest_sha256": "272591b3e339079706fd982de331c8ebf034b91ee8c1cac1cea9150412588c7c"
+    },
+    {
+      "layer": 19,
+      "dir": "layer_19",
+      "manifest_sha256": "566a03d46199725af9012f6d01cc85d369c1846332b1e7ab994f61a8a477e260"
+    },
+    {
+      "layer": 20,
+      "dir": "layer_20",
+      "manifest_sha256": "cc2b1fc8595e0a7da6e3a23442af31b3b2dc1053d366c450e06d86abf4ea25d5"
+    },
+    {
+      "layer": 21,
+      "dir": "layer_21",
+      "manifest_sha256": "8662fd848a4530875601670d261424fd9ffdda995dca081a9cd1813411b6bf88"
+    },
+    {
+      "layer": 22,
+      "dir": "layer_22",
+      "manifest_sha256": "72ef820be9bc8cde8ec37beca0adee03fc20902e31cb513f28b322c8fe034db2"
+    },
+    {
+      "layer": 23,
+      "dir": "layer_23",
+      "manifest_sha256": "f288de1ae12b6c5ac5677e10e601403f9cf6e2b8b31554eef6aba803950716dd"
+    },
+    {
+      "layer": 24,
+      "dir": "layer_24",
+      "manifest_sha256": "a81740bd87d7379becfaaf0db5e2660dac8f305c7a7dd21980c3ab38204f5771"
+    },
+    {
+      "layer": 25,
+      "dir": "layer_25",
+      "manifest_sha256": "c9a02219d55c86583d2ac3d459ce025d31f8295b3130452e0abbe4f5c09a5e37"
+    }
+  ],
+  "metadata_out_of_proof": {
+    "residual_scales_in": [
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977
+    ],
+    "residual_scales_out": [
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977,
+      0.0035486477726047977
+    ],
+    "rotation": {
+      "block_width": 1024,
+      "blocks": 3,
+      "kind": "block-hadamard",
+      "rule": "R=blockdiag(H1024,H1024,H1024) diag(sign) / 32; x_rot=x R^T",
+      "seed": 1,
+      "sign_sha256": "d4e7754fdce9d3920d3b20660d76b58cf629359f7574e7329683031ba23cacf7",
+      "width": 3072
+    }
+  },
+  "model": {
+    "repo": "mistralai/Shieldstral-1.0-3B",
+    "revision": "003ec7e2b0bab5f0e6307edbaf186fa5822b76f5",
+    "sha256": "87753e30c8c321da478b83bbabebcd813cc9b3d0cee5c5b3d64349a8ee4172f7"
+  },
+  "per_layer_constants_differ": [
+    "exp_e_s",
+    "norm_cn_a",
+    "norm_cn_m",
+    "sh_ao",
+    "sh_h",
+    "sh_s",
+    "sh_z",
+    "silu_member"
+  ],
+  "profile_constants": {
+    "exp_e_s": null,
+    "f_e": 9,
+    "f_p": 12,
+    "f_ro": 7,
+    "norm_ceps": 2439,
+    "norm_cn_a": null,
+    "norm_cn_m": null,
+    "norm_tn": 9,
+    "rope_theta": 1000000.0,
+    "sh_ao": null,
+    "sh_g": 8,
+    "sh_h": null,
+    "sh_o": 9,
+    "sh_qkv": 8,
+    "sh_r2": 0,
+    "sh_rope": 7,
+    "sh_s": null,
+    "sh_u": 0,
+    "sh_z": null,
+    "silu_member": null
+  },
+  "r13_adapter_provenance": {
+    "audit_sha256": "a60edbc04fdc4ea1338a44698a8cf9628906fb9656042281ee77a37319200950",
+    "base_profile_sha256": "212244e40393a34ceb16943694384c1950b933e4f8f2e7a02634e2d5983f260e",
+    "evaluation_export_sha256": "0818a06c74176921a406a1582231f82bee4247a4131f07438c3b955f5868197b",
+    "layer25_candidate_sha256": "0e90d5d0e6b3f85387a2828f52ac385588bc1af777045855205d16c6d567ceda",
+    "normalization": "base f_p9 -> explicit effective f_p12; all base shifts and integer arrays unchanged; layer25 uses fixed up matrix/multiplier and sh_h15"
+  },
+  "rope_scaling": {
+    "attention_factor": 1.0,
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 16.0,
+    "mscale": 1.0,
+    "mscale_all_dim": 1.0,
+    "original_max_position_embeddings": 16384,
+    "rope_type": "yarn",
+    "truncate": true
+  },
+  "schema": "zk60-trained-profile-export/2",
+  "scope": "unregistered public native-format development export; no native acceptance",
+  "sequences": [],
+  "tied_embeddings": {
+    "sha256": "67a138c1c483b89874526ef523f5f0c30f161808076561730193d1de2093dd19",
+    "tensor": "language_model.model.embed_tokens.weight"
+  },
+  "token_io_derivation": {
+    "base_profile_sha256": "51725995fa95c6a18a99c2fc445a1af43e25c1913b64c283de6985119160cf30",
+    "quantizer_source_sha256": "ed5a5fc07483968172f17a844567596b84a610540ed2d3aeb35bb307125d0fa0",
+    "reference_sha256": "9786feccb50f3346f0844e18dfec5ce24361f29d49971804ca85c537f93496a5",
+    "source_sha256": "b9a213f6398bef543bf92c90384d831a57c44aae2f8c40be75b7ff11957b1256"
+  },
+  "token_io_parameters": {
+    "bos": 1,
+    "classifier_final_norm": {
+      "ceps": 2439,
+      "cn": 1024,
+      "g0": 127,
+      "tn": 10
+    },
+    "head_final_norm": {
+      "ceps": 2439,
+      "cn": 3504,
+      "g0": 127,
+      "tn": 9
+    }
+  },
+  "variant": "shieldstral-s2-score-l12-low-h24-t128-dev1",
+  "variant_options": {
+    "cn_max": 1048576,
+    "f_e": 9,
+    "f_p": 12,
+    "margin": 0.5,
+    "margin_ch": 3.0,
+    "margin_pow2": 0.25,
+    "name": "dg",
+    "norm_cn": "layer",
+    "o16": false,
+    "residual": "global",
+    "rotate": 1,
+    "s16": false,
+    "shapes": [
+      "range",
+      "smooth",
+      "gamma"
+    ],
+    "shifts": "free",
+    "tables": "layer",
+    "tn": 9
+  },
+  "score_calibration_derivation": {
+    "source_profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+    "builder_sha256": "016486dbb10bb4175df8cb67b5f00abf03589145960ef320d6f88037278352e5",
+    "development_audit_sha256": "da273c0c42c950df29ac40ebb10dfba10e35961256ced4f8ae3e7c910e00c154",
+    "development_candidate_sha256": "05c69ad35365af2b58258ef646ca712d4fa2dd73cd6ee442a7208951d889e243",
+    "change": {
+      "layer": 12,
+      "constants": {
+        "sh_s": [
+          6,
+          7
+        ],
+        "e_s": [
+          1,
+          2
+        ],
+        "exp_e_s": [
+          1,
+          2
+        ]
+      },
+      "effective_score_shift": [
+        18,
+        19
+      ],
+      "raw_score_step": [
+        2,
+        4
+      ],
+      "exp_member": {
+        "head_dim": 128,
+        "f_e": 9,
+        "rows": 256,
+        "old_digest": "a28d48125914ccc765ced88d2a752c193e496b9b8aa67bd67180a68a6828b139",
+        "new_digest": "423a43e7b2cfdd6022c642930bfee973effc51462c883b108de3a24ff9fa7ab6"
+      },
+      "score_range": [
+        -127,
+        127
+      ],
+      "full_square_range_checks": true,
+      "scope": "Development candidate after observing baseline failures; not held-out acceptance or a native profile",
+      "exp_payload_sha256": "eff5f616f1ab89ff9a53de312daa47adcd0722909626120e6532b923c0588ec3"
+    },
+    "full_numerical_evaluation": "pending in mac_score_full_evaluation",
+    "scope": "unregistered public native-format development export; no native acceptance"
+  }
+}

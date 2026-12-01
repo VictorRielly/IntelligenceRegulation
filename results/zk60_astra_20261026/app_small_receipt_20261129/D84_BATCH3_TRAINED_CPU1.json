@@ -1,0 +1,25 @@
+{
+  "candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "scope": "Completed single-worker deterministic comparison only. Multi-worker, device and throughput results are pending.",
+  "native_inventory_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "mode": "cpu-1",
+  "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+  "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+  "terminal_stamp_sha256": "6458637b2ed204773a59926637f7549ec24c0cb1dddc6e8acdcd824c3b2be105",
+  "native_log_sha256": "adc1d95f19eaa8eabaca96dc00f114796d6ad2f9dd4edbb17c6e1493de08d1f7",
+  "reference_file": "D84_BATCH2_INTEGRATION_GATE.json",
+  "reference_file_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "ordered_reference_records_matched": 26,
+  "compared_fields": [
+    "frame_bytes",
+    "frame_sha256",
+    "transcript_state",
+    "transcript_draws"
+  ],
+  "total_block_frame_bytes": 42398544,
+  "final_transcript_state": "1847aa7b6e4e7a42ddb2379595ad10a88194483edbf96b25862e5c0beeb228da",
+  "final_transcript_draws": 34237,
+  "exit": 1,
+  "expected_deliberate_stop_after_block_26": true,
+  "output_files_after_stop": 0
+}

@@ -1,0 +1,116 @@
+{
+  "commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "gpu_execution": false,
+  "replays": {
+    "metal": {
+      "v2": {
+        "accepted": true,
+        "native_seconds": 11.525,
+        "verdict": "not-flagged",
+        "whole_run_floor_bits": 97,
+        "guest_binary_sha256": "520159faee2cde55104a2a8531d353e71064208a724afe20472a0a9a222db4d3",
+        "selected_flag": "--dev-w16b6b-v2-public-content-only",
+        "frames": 28,
+        "proof_bytes": 46175696,
+        "archive_sha256": "432bf88def2824a95f35e68c5e60d6643859593ae4c610cfa0eb4543f965eba7",
+        "statement_sha256": "b59153f6639d1e0b0df1aa2fb9dad57ed93f2a30133785c8b621fa177fadc033"
+      },
+      "v1": {
+        "accepted": true,
+        "native_seconds": 12.872,
+        "proof_bytes": 45808552,
+        "frames": 28,
+        "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+        "guest_binary_sha256": "520159faee2cde55104a2a8531d353e71064208a724afe20472a0a9a222db4d3",
+        "selected_flag": "--dev-w16b6b-public-content-only",
+        "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+      },
+      "W16R2": {
+        "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+        "legacy_frames_rehashed": 28,
+        "proof_bytes": 669561472,
+        "whole_run_floor_bits": 97,
+        "verified": true,
+        "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+        "verifier_sha256": "520159faee2cde55104a2a8531d353e71064208a724afe20472a0a9a222db4d3"
+      }
+    },
+    "cpu": {
+      "v2": {
+        "accepted": true,
+        "native_seconds": 12.497,
+        "verdict": "not-flagged",
+        "whole_run_floor_bits": 97,
+        "guest_binary_sha256": "1f74eba778f3b2a587191c19da4c27fa57c5476851065895fa9db6cfb42f000e",
+        "selected_flag": "--dev-w16b6b-v2-public-content-only",
+        "frames": 28,
+        "proof_bytes": 46175696,
+        "archive_sha256": "432bf88def2824a95f35e68c5e60d6643859593ae4c610cfa0eb4543f965eba7",
+        "statement_sha256": "b59153f6639d1e0b0df1aa2fb9dad57ed93f2a30133785c8b621fa177fadc033"
+      },
+      "v1": {
+        "accepted": true,
+        "native_seconds": 12.17,
+        "proof_bytes": 45808552,
+        "frames": 28,
+        "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+        "guest_binary_sha256": "1f74eba778f3b2a587191c19da4c27fa57c5476851065895fa9db6cfb42f000e",
+        "selected_flag": "--dev-w16b6b-public-content-only",
+        "expected_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+      },
+      "W16R2": {
+        "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+        "legacy_frames_rehashed": 28,
+        "proof_bytes": 669561472,
+        "whole_run_floor_bits": 97,
+        "verified": true,
+        "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+        "verifier_sha256": "1f74eba778f3b2a587191c19da4c27fa57c5476851065895fa9db6cfb42f000e"
+      }
+    }
+  },
+  "guards": {
+    "frozen-v2-metal": {
+      "run_id": "2b491ec44703",
+      "ts_end": "2026-11-29T23:46:30Z",
+      "child_wall_seconds": 43.92345976829529,
+      "peak_rss_gib": 1.84,
+      "log_sha256": "5b3051f566d7e068b16a3a048a6ef8e767beea978f8d18bf7cc2577b7cad9c54"
+    },
+    "frozen-v1-metal": {
+      "run_id": "15ed2e3585ff",
+      "ts_end": "2026-11-29T23:47:16Z",
+      "child_wall_seconds": 45.082677125930786,
+      "peak_rss_gib": 1.82,
+      "log_sha256": "92335caadf5d77b86ed6fc955ee72adf5ac39d88f0a8d7c8123d4932a8caf13a"
+    },
+    "frozen-legacy-metal": {
+      "run_id": "bb09b7c7e2fc",
+      "ts_end": "2026-11-29T23:47:54Z",
+      "child_wall_seconds": 38.24877071380615,
+      "peak_rss_gib": 2.5,
+      "log_sha256": "3b770c05fc7ddb969338609e257376a40cbb2217801373d8c4057bb8b0fa5385"
+    },
+    "frozen-v2-cpu": {
+      "run_id": "26cd947f86f3",
+      "ts_end": "2026-11-29T23:48:37Z",
+      "child_wall_seconds": 43.21271872520447,
+      "peak_rss_gib": 1.83,
+      "log_sha256": "e19d70bb55fb71a44247fea7ed6cefec799fabd1b6b89ccd6cd583c4d3f95251"
+    },
+    "frozen-v1-cpu": {
+      "run_id": "4014b6d0cef3",
+      "ts_end": "2026-11-29T23:49:22Z",
+      "child_wall_seconds": 44.24470520019531,
+      "peak_rss_gib": 1.81,
+      "log_sha256": "70a982df7a4f75ccdf89066bacd41cbfa933ea70a797d9bcf9dbd010c6b5b8a5"
+    },
+    "frozen-legacy-cpu": {
+      "run_id": "04087c4b5702",
+      "ts_end": "2026-11-29T23:50:00Z",
+      "child_wall_seconds": 38.358546018600464,
+      "peak_rss_gib": 2.49,
+      "log_sha256": "a6bab71b93cc45169c0f6cbc43d0572ad89f9a2688f543195d48365544adbd97"
+    }
+  }
+}

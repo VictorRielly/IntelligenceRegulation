@@ -1,0 +1,33 @@
+{
+  "scope": "Unmerged J source rehearsal. Fresh J release binary scans run only after the release builds.",
+  "batch3_coin_record_sha256": "89b0ff1b2ebd3199a3c1ba2d025e1b790f08d3bb012084875e0c5dfca1bc3380",
+  "j_rehearsal_source_record_sha256": "823d336025c483cade1212d72d4bca01d1b044fe29127d6cecfc32ea77a684e6",
+  "verified_j_patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+  "j_native_source_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+  "patched_j_sources": {
+    "metal": {
+      "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+      "crate_files": 358,
+      "all_native_files_scanned": 374,
+      "marker_matches": 0
+    },
+    "cpu": {
+      "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+      "crate_files": 358,
+      "all_native_files_scanned": 374,
+      "marker_matches": 0
+    }
+  },
+  "test_controls": {
+    "recognized_isolated_test_constructor": true,
+    "rejected_swapped_release_binary_pins": true
+  },
+  "code": {
+    "qualify_joint_trained.py": "6e0519dbd50d0c41371ee3d64a79796a7dfed5ee2fead71d203adfe00c703650",
+    "joint_trained_request.py": "6bd3d1331aa88d5b8106a796468de773fbbab268909b5899b180feaadfc992fa",
+    "release_coin_checks.py": "982cc609f234fb955bef6355c25f4a3bdd075bf85ef874bf3364fe63ad1d0f86",
+    "joint_receipt_census.py": "52537a9e3e609603fd00a46657d2f2268d4d8cf055474cf72f6b9b805c9a6eef",
+    "boundary_run.py": "681a1015a488cf879e81cf3195465bf3553aa39a41c9cd33b545aa06d435b31b",
+    "d86_inference.py": "ee6131c108f8dd90fd088c9d9b2a1362583e6783c45162dc0ae909f7acc2f0a2"
+  }
+}

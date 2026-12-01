@@ -1,0 +1,65 @@
+{
+  "schema": "astra-app-service-timing/1",
+  "native_app_build": "10f1071bbfdfc008086b0b5edf80e4ead7c19b54",
+  "trials": [
+    {
+      "trial": "s8_1_B",
+      "categories": 24,
+      "lanes_observed": 6,
+      "concurrent_checker": true,
+      "warm_batch_seconds": 104.82674789428711,
+      "warm_batch_s_per_category": 4.367781162261963,
+      "proof_window_s_per_category": null,
+      "first_writer_done_s": 7.034121036529541,
+      "last_writer_done_s": 34.83310103416443,
+      "first_post_checked_s": 36.43534588813782,
+      "last_post_checked_s": 104.79762983322144,
+      "first_to_last_checked_post_span_s_per_category": 3.2553468545277915,
+      "second_to_penultimate_proof_service_gap_bounds_s": [
+        3.052097347622827,
+        3.083976609366281
+      ]
+    },
+    {
+      "trial": "s8_2_B",
+      "categories": 24,
+      "lanes_observed": 6,
+      "concurrent_checker": true,
+      "warm_batch_seconds": 105.45418190956116,
+      "warm_batch_s_per_category": 4.393924246231715,
+      "proof_window_s_per_category": null,
+      "first_writer_done_s": 7.070050239562988,
+      "last_writer_done_s": 34.42540407180786,
+      "first_post_checked_s": 37.270506143569946,
+      "last_post_checked_s": 105.42436790466309,
+      "first_to_last_checked_post_span_s_per_category": 3.245421988623483,
+      "second_to_penultimate_proof_service_gap_bounds_s": [
+        3.0277132858094715,
+        3.1033246507190517
+      ]
+    },
+    {
+      "trial": "s8_defer_0_B",
+      "categories": 24,
+      "lanes_observed": 6,
+      "concurrent_checker": false,
+      "warm_batch_seconds": 175.57618308067322,
+      "warm_batch_s_per_category": 7.3156742950280504,
+      "proof_window_s_per_category": 3.8393717606862388,
+      "first_writer_done_s": 7.176596403121948,
+      "last_writer_done_s": 34.76792907714844,
+      "first_post_checked_s": 130.3492772579193,
+      "last_post_checked_s": 175.5380711555481,
+      "first_to_last_checked_post_span_s_per_category": 2.1518473284585133,
+      "second_to_penultimate_proof_service_gap_bounds_s": [
+        2.9501501443953737,
+        3.0598726596832275
+      ]
+    }
+  ],
+  "concurrent_batch_mean_s_per_category": 4.3808527042468395,
+  "pooled_solo_block_gpu_median_ms": 94.679,
+  "model_blocks": 26,
+  "projected_26_solo_blocks_s": 2.461654,
+  "new_app_stream_measurements": 0
+}

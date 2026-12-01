@@ -1,0 +1,30 @@
+{
+  "scope": "Isolated native source comparisons, CPU metadata compilation and synthetic reader controls. No native parity or performance observation.",
+  "source": {
+    "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+    "price_source_sha256": "663c696ae778f9b27cb7af7e0b81598cbf815be65e47175e1abe3647915b7009",
+    "start": {
+      "reference": "6ef63f8461ce0bc8a02e0bbe1b940578cec1ded42914a0fa39a826890ba80df7",
+      "candidate": "b148b7159b9a5cd3dad5d00df24f4f7a75163182ca086a46620c66f9f0d92e22"
+    },
+    "arms": {
+      "reference": "a4eb99add3d4e5a89a2f3e2755f2e172a226c8731d15fd0f37e0c62d9cf68bf5",
+      "candidate": "c8dc5dd0266ac464d254542df3a5ceef63eb31f4fa6a58aa230eeffd0c178545"
+    },
+    "public_reuse_patch": "1ed4db72c14ce35c139add7fb0955211339bc97d790b0aab657e7383a7b28317",
+    "shared_test_overlay": "62c8a668bea817f2f774399f14212c9853d602bfd14d46de5416d1ddf01a213c",
+    "driver_sha256": "a2b6c5dbfa49f008f8fed8aaa0d6ab2e6951aebb2f4acf808302b4434c832e6c",
+    "test_only": true
+  },
+  "guard_id": "849836896e11",
+  "guard_exit": 0,
+  "peak_rss_gib": 0.83,
+  "guard_sha256": "bcbf5c45b59dd294057793f7096d4b12538a8f251243e1ded04762347708ce9e",
+  "log_sha256": "8e4e0144c9ca47a2efe9a56943d9592ee12497ae7b718eac673cbcd833a10846",
+  "linked_or_launched": false,
+  "portable_controls": {
+    "matched_pair": true,
+    "incomplete_or_reordered_refused": 6,
+    "changed_H_row_distinguished": true
+  }
+}

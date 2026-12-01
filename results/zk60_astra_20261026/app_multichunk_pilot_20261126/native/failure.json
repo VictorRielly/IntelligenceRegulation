@@ -1,0 +1,5 @@
+{
+  "action": "run",
+  "error": "AssertionError",
+  "message": "The guarded service exited before publication"
+}

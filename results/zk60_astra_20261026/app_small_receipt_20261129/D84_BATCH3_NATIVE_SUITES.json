@@ -1,0 +1,138 @@
+{
+  "scope": "Eight complete release suites plus the registry and permission controls. Archive, trained proof, fault modes and throughput have separate gates.",
+  "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "native_tree": "f6cb0eae21c90c65b1e947239355f3cbec3a33e2",
+  "original_integration_files": 27,
+  "builds": {
+    "metal": "6e087201ab9371ad22a44a8ba8c95a3b7bf78894b4c76306ee820aaab1082f72",
+    "cpu": "aaa1e02ab17efae476ca78f5e15f398559d349ec4b2909c987e749b9ecbc099e"
+  },
+  "native_suites": {
+    "hashline-integration": {
+      "passed": 148,
+      "failed": 0,
+      "ignored": 2,
+      "test_binaries_or_doctest_groups": 27,
+      "targets": [
+        "cli_claims.rs",
+        "zk60_attention_schedule.rs",
+        "zk60_block_contract.rs",
+        "zk60_cl20_codec.rs",
+        "zk60_endpoint_hash_boundary.rs",
+        "zk60_fable_arith.rs",
+        "zk60_fable_cfs_channel.rs",
+        "zk60_gpu_cache.rs",
+        "zk60_gpu_commit.rs",
+        "zk60_identity_gap.rs",
+        "zk60_mask_rank.rs",
+        "zk60_memory_layout.rs",
+        "zk60_metal_commit.rs",
+        "zk60_model_identity.rs",
+        "zk60_pending_layout.rs",
+        "zk60_phase_profile.rs",
+        "zk60_private_attention.rs",
+        "zk60_private_block.rs",
+        "zk60_private_seam.rs",
+        "zk60_proof_size.rs",
+        "zk60_public_block.rs",
+        "zk60_public_chain.rs",
+        "zk60_public_receipt.rs",
+        "zk60_public_wire.rs",
+        "zk60_sequence_equivalence.rs",
+        "zk60_stable_weight_slots.rs",
+        "zk60_tagged_gpu_commit.rs"
+      ],
+      "log_sha256": "2f5264eff50e0263b421f57f0b7b4f9056bbd28c765b84b879beacaa60977e0a",
+      "guard_sha256": "59091c5488525969214ba04d0285aa98c57b894cf5417f2ad7683a5cf6e8da8d",
+      "guard_id": "06d1994c6f3b"
+    },
+    "hashline-docs": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 1,
+      "log_sha256": "aea46469d0ed46203a123fca1824d4d44f0b3558293ff3abf6e6481d79657ee5",
+      "guard_sha256": "13e6be9d3195aae410df8bd6d8fee0408610af8b9c703bcfd89b608cd34cc2d3",
+      "guard_id": "bfdcb8b039b0"
+    },
+    "hashline-lib-bins": {
+      "passed": 1065,
+      "failed": 0,
+      "ignored": 157,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "365ed3b27da81cd0b4aa8e55c00294253bbffdcf7871b95cfb833e4f54a6a46b",
+      "guard_sha256": "51c697571b32156b09795e9635c834e753a7efac5d5bc9b7e852b4ba2f23cc11",
+      "guard_id": "73a8341dcbb9"
+    },
+    "wide-native": {
+      "passed": 34,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "e7ea37aa2d28aad9c52008e615ff3aeb6cd7ce40df3d2fd759d458537cb73757",
+      "guard_sha256": "6d1e9af144f0a28f476953b2e9eb94dc4f34812a2aa5c03c91264737b505a2a1",
+      "guard_id": "4a0b0e592f34"
+    },
+    "zkp-core": {
+      "passed": 90,
+      "failed": 0,
+      "ignored": 2,
+      "test_binaries_or_doctest_groups": 5,
+      "log_sha256": "532f7f894b5b67c0f2b4da9c03dff2ca2eccf1a90a89645747b54c3cb59623df",
+      "guard_sha256": "9236dcbe0f6d8ce202882b1c845b87037806ffa9306d6aea13c50937fe6419af",
+      "guard_id": "226d1ad0ac04"
+    },
+    "multiproof": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 3,
+      "log_sha256": "07cd526b041bbcd549202b1d940bbbb02a4968e8c8f91e0fef9e9096b17cd260",
+      "guard_sha256": "312dd165cfe42b01abb3c0e0b3513a644d559c999357132c4e2ad55386f15226",
+      "guard_id": "e997ab8b08af"
+    },
+    "private-block-kernel": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "test_binaries_or_doctest_groups": 3,
+      "log_sha256": "a033c3958bcfda341e7ed3fc2cee4e21b292e47c52a0f5c7205a328854553de5",
+      "guard_sha256": "e40c21cb5be09a14eeaa75c1d4e6cef3c8c9a92e3b8a19aa82ccb7d9f8664675",
+      "guard_id": "c2bbeb0f241a"
+    },
+    "private-block-kernel-shaped": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "4d54e610b49b72645b3ebff82cd29607cd1be833725d0bdd51b189bac5828e72",
+      "guard_sha256": "512aa9d4afe9bde23fe3b8697dc276b11f450ae1472aa0bf4eaddb71d4e157ef",
+      "guard_id": "63af717bb74b"
+    }
+  },
+  "totals": {
+    "passed": 1361,
+    "failed": 0,
+    "ignored": 162
+  },
+  "named": [
+    "private_block::w16r2_tests::w16r2_profiles_fix_rate_one_half_and_q_280_and_change_nothing_else",
+    "private_block::block_compact::tests::b6b_is_additive_and_keeps_the_native_circuit_layout",
+    "private_block::w16r2_tests::w16r2_rung_core_proves_and_verifies_and_its_golden_digest_is_pinned",
+    "private_block::block_compact::tests::b6b_v2_parameter_words_match_the_coordinator_text"
+  ],
+  "named_log_sha256": "6255a2985a0cb9f18d672b13436ec0597b4ccfa7a710fdf14d5a1ba382279e07",
+  "permissions": {
+    "077": {
+      "cargo_exit": 101,
+      "test_passed": false,
+      "combined_output_sha256": "dca40d173f4218f6ce4075ef921b85c21e34d58b52eb1fd5036d239c871a1bf9"
+    },
+    "022": {
+      "cargo_exit": 0,
+      "test_passed": true,
+      "combined_output_sha256": "9df8fb5c12322fedbbe5a8ad13565d21d427ff4ae733f2f9e7a8b61e54d18e35"
+    }
+  }
+}

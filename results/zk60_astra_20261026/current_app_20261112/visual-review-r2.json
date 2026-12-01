@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-12T06:50:49.232058+00:00",
+  "passed": false,
+  "actual_images_opened": true,
+  "image_sha256": {
+    "fast-composer-desktop.png": "90cf8a5dec5e0a9b72c97e5865cfd3c11a6db360f6b36aac11e0203cdc980272",
+    "fast-pending-desktop.png": "8f2fbf1027902f5ab1d8f433cbcb594562416a5c9ee904221295059dcc351204",
+    "fast-about.png": "ba4f005c6c9dcf02d27aae56002c51f0f8dd3b3fb43cd84e2d9f1a62e77f6503",
+    "fast-pending-mobile.png": "6280334ec24c24cd6b7f77316ddeaeb6ad8214117032b8ed4b627bf7f8f77945"
+  },
+  "functional_checks_passed": true,
+  "findings": [
+    "Footer unconditionally describes laptop CPU and minutes per chunk, contradicting fast mode; it also denies every privacy acceptance despite the separately reviewed CPU mode.",
+    "About Label step unconditionally describes minutes on a laptop CPU.",
+    "About screenshot still includes the transient submission toast; wait for disappearance before final capture."
+  ],
+  "readability": "Desktop and 390px pending views are readable, with no horizontal overflow. Real classifier/pending privacy and local publication wording are correct.",
+  "pending_data_privacy": "Owner view withholds intermediate proof results; anonymous detail404 and minor-feed exclusion passed.",
+  "published_receipt_views_exercised": false
+}

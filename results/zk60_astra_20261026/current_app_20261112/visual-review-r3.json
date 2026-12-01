@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-12T07:28:00.287521+00:00",
+  "passed": false,
+  "actual_images_opened": true,
+  "image_sha256": {
+    "fast-composer-desktop.png": "8e0e48d990e56c73eb0c86a6d64fa4db88edbc6f5c077367ee8373487668a2ff",
+    "fast-pending-mobile.png": "00f2106b69329e23cc74ad813b3c8063e095e6b5aad1a0250ac907c2d71ed0f3",
+    "fast-about.png": "08111619478c2127f199d35fe360289e8613b75c1cc160bc48f7f9b6d2a47da8",
+    "retained-public-proof-details.png": "c11d6120bc23e55223e8c998b47dfa7a2b4109d39eb55a4eba9fa1c10fa3ab87",
+    "retained-public-proof-mobile.png": "2b717a1fd984c4dd2486f545a110cb5d013bdafd6eb83d912ec2cecf2e8a2251"
+  },
+  "resolved": [
+    "Footer and About no longer claim laptop CPU timing for fast mode.",
+    "Category proof grid and anchors correctly show chunk1 for all3 categories.",
+    "Local publisher and pending privacy wording are accurate."
+  ],
+  "findings": [
+    "Download instructions replace the historical proof identity/binary with current r16b defaults, contradicting its recorded /2 identity.",
+    "Published proof mobile screenshot is527px wide for390px viewport; multi-column tables overflow."
+  ],
+  "historical_receipts_reverified_now": false
+}

@@ -1,0 +1,144 @@
+{
+  "commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "native_inventory_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "release_package_manifest_sha256": "80cae22b52d76812dfdd7f31bc19bf25d1df817ed2ccdce5427b5b38f6cbe7e0",
+  "original_integration_files": 27,
+  "native_suites": {
+    "hashline-integration": {
+      "passed": 148,
+      "failed": 0,
+      "ignored": 2,
+      "test_binaries_or_doctest_groups": 27,
+      "targets": [
+        "cli_claims.rs",
+        "zk60_attention_schedule.rs",
+        "zk60_block_contract.rs",
+        "zk60_cl20_codec.rs",
+        "zk60_endpoint_hash_boundary.rs",
+        "zk60_fable_arith.rs",
+        "zk60_fable_cfs_channel.rs",
+        "zk60_gpu_cache.rs",
+        "zk60_gpu_commit.rs",
+        "zk60_identity_gap.rs",
+        "zk60_mask_rank.rs",
+        "zk60_memory_layout.rs",
+        "zk60_metal_commit.rs",
+        "zk60_model_identity.rs",
+        "zk60_pending_layout.rs",
+        "zk60_phase_profile.rs",
+        "zk60_private_attention.rs",
+        "zk60_private_block.rs",
+        "zk60_private_seam.rs",
+        "zk60_proof_size.rs",
+        "zk60_public_block.rs",
+        "zk60_public_chain.rs",
+        "zk60_public_receipt.rs",
+        "zk60_public_wire.rs",
+        "zk60_sequence_equivalence.rs",
+        "zk60_stable_weight_slots.rs",
+        "zk60_tagged_gpu_commit.rs"
+      ],
+      "log_sha256": "66f1e51d7b7ceb3fdb1e81b27ae51c7a4aad028899cccddd3cc1afb8a9ca2c34",
+      "guard_id": "f0943aeab58b",
+      "end_utc": "2026-11-29T23:34:44Z"
+    },
+    "hashline-docs": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 1,
+      "log_sha256": "fbffcf7ee02d2a0754a5b5722c4710736e391e8762a05e97226278ebf6f3407a",
+      "guard_id": "56ca9e4bc0b4",
+      "end_utc": "2026-11-29T23:34:45Z"
+    },
+    "hashline-lib-bins": {
+      "passed": 1060,
+      "failed": 0,
+      "ignored": 157,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "e21d9ac71caf552b2c2670644d37d579babd8a27e1521a02672da26a04ccfcfe",
+      "guard_id": "8b4c2cc8461b",
+      "end_utc": "2026-11-29T23:45:07Z"
+    },
+    "wide-native": {
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "36ae9df92027a65b2a47e3d1b002d77727b0965481d4356642e3bdfeb4f2856c",
+      "guard_id": "0459d57a6b2e",
+      "end_utc": "2026-11-29T23:45:17Z"
+    },
+    "zkp-core": {
+      "passed": 89,
+      "failed": 0,
+      "ignored": 2,
+      "test_binaries_or_doctest_groups": 5,
+      "log_sha256": "f1b692797507f1b61539df2e91d609ceeaed847d12d7b0591ba4af5ba54d7b39",
+      "guard_id": "c524e8e0e99c",
+      "end_utc": "2026-11-29T23:45:38Z"
+    },
+    "multiproof": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 3,
+      "log_sha256": "35f6da7a9c0dc1b6871e4ebc15d436d8411aa7b47dd7d4c727a4f757252ae8ee",
+      "guard_id": "a2883363873e",
+      "end_utc": "2026-11-29T23:45:42Z"
+    },
+    "private-block-kernel": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "test_binaries_or_doctest_groups": 3,
+      "log_sha256": "ffcd1ebccff2f7f96b35759b4ab5d51634c1e31fd4e0befa20c494d4f4a1bf1d",
+      "guard_id": "c61d956266ee",
+      "end_utc": "2026-11-29T23:45:43Z"
+    },
+    "private-block-kernel-shaped": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries_or_doctest_groups": 2,
+      "log_sha256": "ce857959326357d3745933111f4db2f25880cc9405a981cb175bc1e9d134610e",
+      "guard_id": "9785f56291eb",
+      "end_utc": "2026-11-29T23:45:44Z"
+    }
+  },
+  "totals": {
+    "passed": 1352,
+    "failed": 0,
+    "ignored": 162
+  },
+  "additional_checks": {
+    "named_regressions": [
+      "private_block::w16r2_tests::w16r2_profiles_fix_rate_one_half_and_q_280_and_change_nothing_else",
+      "private_block::block_compact::tests::b6b_is_additive_and_keeps_the_native_circuit_layout",
+      "private_block::w16r2_tests::w16r2_rung_core_proves_and_verifies_and_its_golden_digest_is_pinned",
+      "private_block::block_compact::tests::b6b_v2_parameter_words_match_the_coordinator_text"
+    ],
+    "permission_controls": {
+      "077": {
+        "cargo_exit": 101,
+        "test_passed": false,
+        "combined_output_sha256": "a838a937dbb765273019da4b22d3047d5baeaa4135762572fbe7a0c07d4a5b81"
+      },
+      "022": {
+        "cargo_exit": 0,
+        "test_passed": true,
+        "combined_output_sha256": "b726e145ca3857d74ebac97c0d65253b4869538da2a9e7d46b047464e0bc23b8"
+      }
+    },
+    "file-permissions": {
+      "guard_id": "356daa937add",
+      "end_utc": "2026-11-29T23:45:46Z",
+      "log_sha256": "5ed0c48a0be128b88f2c0e12f4d6a9cb28db1b07308500b801666fdc447f55f0"
+    },
+    "registry-layout-golden-words": {
+      "guard_id": "932d861aa23c",
+      "end_utc": "2026-11-29T23:45:45Z",
+      "log_sha256": "1a51e6063a375c0afa040f875655a61975f7586672b005548a4b1fe6f192cd82"
+    }
+  }
+}

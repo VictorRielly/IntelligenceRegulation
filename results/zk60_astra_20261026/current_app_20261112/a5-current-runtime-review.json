@@ -1,0 +1,177 @@
+{
+  "at": "2026-11-12T06:46:22.240355+00:00",
+  "passed": true,
+  "kind": "retained_evidence_reconciliation_not_new_native_run",
+  "pins": {
+    "results/zk60_a28_app_20261107/app_b1/summary.json": "228f362ab280e5e768b94daaffa407fb575f8642f849c0994825a267531db572",
+    "results/zk60_a28_app_20261107/app_b1/config.json": "8450ae5ef5987c24f267fe524c11b16cdfd9a19a01bd34657155f094d2213bd1",
+    "results/zk60_a28_app_20261107/app_b2/summary.json": "c54d7a778f4ea1a255a947b384b09bfb12ba24c3e5e4589b571c1fd0a57d1358",
+    "results/zk60_a28_app_20261107/app_b2/config.json": "8450ae5ef5987c24f267fe524c11b16cdfd9a19a01bd34657155f094d2213bd1",
+    "results/zk60_a28_app_20261107/app_b3/summary.json": "e9d9f30e29fbb29d41b0ddcdf61464ebc16425d759a3f344da5f7baa6392a828",
+    "results/zk60_a28_app_20261107/app_b3/config.json": "8450ae5ef5987c24f267fe524c11b16cdfd9a19a01bd34657155f094d2213bd1",
+    "results/zk60_a26kept_20261110/byteid_kept/summary.json": "700b6cbb94a4e01155ded1e3c553ce082fc1bc07a4b9d79a5a9c980b2bee8527",
+    "apps/proven-media/proven_media/shieldstral_fast_runtime.py": "a019d2ff44c4bcb00b2ae9d837780185cb4995df383e6c90da71a1607af20700",
+    "results/zk60_a28_app_20261107/README.md": "003babdc60b5cc7e23f62813e801308e6242e8952ea3c54f1b9c4bfbd7333515",
+    "results/zk60_a28_app_20261107/MVP_STATUS_A28.md": "af274238345d9993c361bbc36f7b6855f24cd1292e4c02eab068f0452f6a51ce"
+  },
+  "rows": [
+    {
+      "tag": "app_b1",
+      "phase": "one",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 46.604496240615845,
+      "proved_tok_per_s": 8.239548347812496,
+      "content_tok_per_s": 0.34331451449218736,
+      "latencies_s": [
+        46.34228825569153
+      ]
+    },
+    {
+      "tag": "app_b1",
+      "phase": "long",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 9,
+      "wall_s": 130.5598669052124,
+      "proved_tok_per_s": 8.823538406609758,
+      "content_tok_per_s": 0.9420965486223961,
+      "latencies_s": [
+        130.30081629753113
+      ]
+    },
+    {
+      "tag": "app_b1",
+      "phase": "stream8",
+      "posts": 8,
+      "published": 8,
+      "category_proofs": 24,
+      "wall_s": 186.61782693862915,
+      "proved_tok_per_s": 16.461449853931978,
+      "content_tok_per_s": 0.7341206477827737,
+      "latencies_s": [
+        58.90991997718811,
+        67.68510627746582,
+        98.69708704948425,
+        107.23584198951721,
+        140.56311583518982,
+        148.85138583183289,
+        178.86206698417664,
+        186.34529900550842
+      ]
+    },
+    {
+      "tag": "app_b2",
+      "phase": "one",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 53.95884919166565,
+      "proved_tok_per_s": 7.116534280336573,
+      "content_tok_per_s": 0.29652226168069057,
+      "latencies_s": [
+        53.688206911087036
+      ]
+    },
+    {
+      "tag": "app_b2",
+      "phase": "long",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 9,
+      "wall_s": 125.53139305114746,
+      "proved_tok_per_s": 9.176987301739098,
+      "content_tok_per_s": 0.9798345816961017,
+      "latencies_s": [
+        125.27798199653625
+      ]
+    },
+    {
+      "tag": "app_b2",
+      "phase": "stream8",
+      "posts": 8,
+      "published": 8,
+      "category_proofs": 24,
+      "wall_s": 182.93068718910217,
+      "proved_tok_per_s": 16.793245830998057,
+      "content_tok_per_s": 0.7489175386870879,
+      "latencies_s": [
+        65.21885800361633,
+        71.33696603775024,
+        97.86739611625671,
+        118.25814890861511,
+        132.7349569797516,
+        155.2318000793457,
+        173.32722187042236,
+        182.6498110294342
+      ]
+    },
+    {
+      "tag": "app_b3",
+      "phase": "one",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 48.936931133270264,
+      "proved_tok_per_s": 7.846834509386179,
+      "content_tok_per_s": 0.32695143789109077,
+      "latencies_s": [
+        48.670931816101074
+      ]
+    },
+    {
+      "tag": "app_b3",
+      "phase": "one_b",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 51.56509590148926,
+      "proved_tok_per_s": 7.446897815018117,
+      "content_tok_per_s": 0.3490733350789742,
+      "latencies_s": [
+        51.30214786529541
+      ]
+    },
+    {
+      "tag": "app_b3",
+      "phase": "one_c",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 49.68371295928955,
+      "proved_tok_per_s": 7.728890961000572,
+      "content_tok_per_s": 0.3622917637969018,
+      "latencies_s": [
+        49.425978899002075
+      ]
+    },
+    {
+      "tag": "app_b3",
+      "phase": "one_d",
+      "posts": 1,
+      "published": 1,
+      "category_proofs": 3,
+      "wall_s": 49.43182420730591,
+      "proved_tok_per_s": 7.7682749151556845,
+      "content_tok_per_s": 0.28321835628171765,
+      "latencies_s": [
+        49.1694700717926
+      ]
+    }
+  ],
+  "reconciliation": {
+    "original_A5": "One model load for all chunks and categories of an item; measure per-item time saved.",
+    "resident_model_reuse": "Implemented and exercised by A24-A28 serve/check-serve; current runtime pins A28.",
+    "new_work_avoided": "No reimplementation of resident model loading or rerun of historical app measurements.",
+    "remaining": "A matched within-run comparison against per-proof loading on the same current profile/settings remains needed to attribute per-item savings. Current HL_A26_KEPT=1 requires keeping historical A28 clocks distinct from the later approved startup-check optimization. Exact score-candidate adoption and GPU/concurrency privacy review remain separate.",
+    "historical_dependency_warning": "Old R14/R15 pending wording is stale for resident runtime availability; it does not establish acceptance of a new profile or a cryptographically aggregated proof."
+  },
+  "historical_warm_four_single_post_wall_mean_s": 49.904391050338745,
+  "kept_byte_identity_comparisons": 2,
+  "kept_cross_verifications": 2,
+  "privacy_accepted": false,
+  "app_profile_adopted": false,
+  "historical_receipt_bytes_reverified_now": false,
+  "new_benchmark": false
+}

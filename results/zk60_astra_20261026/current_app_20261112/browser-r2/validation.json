@@ -1,0 +1,105 @@
+{
+  "at": "2026-11-12T06:48:24.601716+00:00",
+  "passed": true,
+  "actual_http_app": true,
+  "mocked_http_or_native_metadata": false,
+  "browser_version": "145.0.7632.6",
+  "prover": {
+    "kind": "shieldstral-fast",
+    "label": "Shieldstral-1.0-3B classifier (resident GPU servers, development candidate)",
+    "supports": [
+      "text"
+    ],
+    "proves_verdict": true,
+    "model": "Shieldstral-1.0-3B",
+    "binary_sha256": "80f2b70481fba51df6118b25a19e2d0c4c6e1ddb4e10b00c96e0ca2252935157",
+    "model_digest": "e4f97455f9a301ea8646ae1754bb29de52e51798ae7e8e435a597eedbcf3279d",
+    "token_profile_digest": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+    "run_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-r13-public-row/2",
+    "cli": "zk60_classify A28 serve/check-serve (A24 servers, A26 work cuts, A27 and A28 kernels), post-F12 R13 /2, T128, Metal",
+    "device": "metal",
+    "proof_mode": "resident-server, categories proved concurrently",
+    "policy_ids": [
+      "shieldstral-1.0-3b-moderate-sexual/1",
+      "shieldstral-1.0-3b-moderate-violence/1",
+      "shieldstral-1.0-3b-moderate-hate/1"
+    ],
+    "privacy_adapter_supported": false,
+    "batch_proving": false,
+    "policy_selection": "registered moderate policies (D61)",
+    "what_is_proved": "The pinned integer model verdict for each category, bound to the post by input-owner verification.",
+    "development_candidate": true,
+    "production": false,
+    "per_job_s": 60,
+    "category_geometry": {
+      "sexual": {
+        "chunk_tokens": 55,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      },
+      "violence": {
+        "chunk_tokens": 55,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      },
+      "hate": {
+        "chunk_tokens": 49,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      }
+    },
+    "service": {
+      "prover_lanes": 6,
+      "check_lanes": 3,
+      "device": "Apple GPU (Metal) + CPU",
+      "fresh_verifier": "separate resident verifier process"
+    },
+    "privacy_status": "privacy statement pending",
+    "privacy_statement": {
+      "accepted": false,
+      "status": "privacy statement pending",
+      "decision": null,
+      "scope": "Privacy review remains pending for this proving path.",
+      "conditions": "Deployment conditions for non-public posts still apply.",
+      "permits_non_public_posts": false
+    }
+  },
+  "fixture": "garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden",
+  "content_tokens": 52,
+  "post_id": "05192e4ffd184e05c88d19f604ad54d5",
+  "proof_jobs": 4,
+  "category_chunks": {
+    "sexual": 1,
+    "violence": 1,
+    "hate": 2
+  },
+  "pending_api_withholds_intermediate_results": true,
+  "javascript_errors": [],
+  "external_requests": [],
+  "anonymous_pending_post_status": 404,
+  "minor_feed_excludes_pending_post": true,
+  "mobile_widths": {
+    "viewport": 390,
+    "body": 390,
+    "document": 390
+  },
+  "screenshots": {
+    "fast-pending-desktop.png": {
+      "sha256": "8f2fbf1027902f5ab1d8f433cbcb594562416a5c9ee904221295059dcc351204",
+      "bytes": 74668
+    },
+    "fast-pending-mobile.png": {
+      "sha256": "6280334ec24c24cd6b7f77316ddeaeb6ad8214117032b8ed4b627bf7f8f77945",
+      "bytes": 59884
+    },
+    "fast-about.png": {
+      "sha256": "ba4f005c6c9dcf02d27aae56002c51f0f8dd3b3fb43cd84e2d9f1a62e77f6503",
+      "bytes": 324773
+    }
+  },
+  "native_queue_enabled": false,
+  "new_proofs": 0,
+  "external_publication": false,
+  "privacy_accepted": false,
+  "published_receipt_views_exercised": false
+}

@@ -1,0 +1,81 @@
+{
+  "scope": "Native replies, binary and source provenance, plus an explicit geometry-derived cache bound.",
+  "measured_source": {
+    "commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+    "original_inventory": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+    "patched_inventory": "854053c2a4cb288a31e829032d8a8e30d1e2b6b4ff1612990f4a58e2e467d361",
+    "overlay_sha256": "6baa852cc7269f0938d722c7d9420ee8af51e414740d28b228541fb57413f3b7",
+    "changed": [
+      "hashline/src/private_block/token_io/classify_serve.rs",
+      "hashline/src/private_block/token_io/classify_w16r2.rs"
+    ],
+    "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+    "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba"
+  },
+  "stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "arms": {
+    "installed": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+      "serve_log_sha256": "51017703daa7103beebce4e156a23e646fdee023f69627f4f0fdbd7035c0678b",
+      "guard": "8b5222aa8246",
+      "requests": 54,
+      "started_once_seconds": 32.915,
+      "process_cpu_at_ready_s": 81.22,
+      "steady_prover_cpu_s_per_request": 26.161875,
+      "retained_witness_budget_bytes": 17179869184,
+      "derived_plane_bytes": 7696785408,
+      "derived_blocks_fitting": 26
+    },
+    "small": {
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2",
+      "serve_log_sha256": "6fb0e46eda42e0358c902d0f2572845198b84272c827a812a85691995dcb7cac",
+      "guard": "095efd276db5",
+      "requests": 54,
+      "started_once_seconds": 33.22,
+      "process_cpu_at_ready_s": 81.97,
+      "steady_prover_cpu_s_per_request": 350.07458333333335,
+      "retained_witness_budget_bytes": 17179869184,
+      "derived_plane_bytes": 7696785408,
+      "derived_blocks_fitting": 26
+    }
+  },
+  "native_source_files": {
+    "token_io/classify_cli.rs": "14026240c1262a3dc1dcda14614d550dc535a402780f02c05e676872dde9a4b1",
+    "token_io/classify_serve.rs": "c39ed0fe7847b323a40f76c60bb972a0e1b2c8330b6b62d25d7f74c91aeace66",
+    "token_io/classify_run.rs": "a19a00e37c286573e0141211065b7ffc44479a8a2f5119e624dd9ed34f737469",
+    "token_io/run.rs": "4239e2a0606e4979c26fcc55fb9993ea9c672179d2d49dbcf1615f37fca758a1",
+    "token_io/classify_w16r2.rs": "fdb3f3176d3a1ba3709107a76eb4eabe08639794761b931d6a5e27f006968e53",
+    "run_fork.rs": "ad632d88fe9f41b37625dae3fa8074dddd0883fb787b09c60b535d9f289e4e49",
+    "witness.rs": "a5f4355c7ea379a89de9116609f80a10887cb7a99350bce62d0b19f137122592",
+    "witness_accuracy.rs": "e0e0b04bf0d8b6ef4ad2ce17d585c59ea48ad3eb82054d2ee9df2bd79a7f4ddb",
+    "shape.rs": "7998b8a784f986b35d3d83c233c0150ace1ec290808cf00ad9fef8bf70268dee",
+    "accuracy_layout.rs": "ad5214dee4ab17ad39e1378a54f7d8c0aa49b56e8cf185ac84c9ffe8390b97be",
+    "layout.rs": "171656f83ebeb009573a81fd1c464d4b9173f3c6400fd93942fd70ca93677934",
+    "trained_block.rs": "711ad74b01590f731effde42caa9a7209401cfaa909a26e3abe86fca90ec1dd9",
+    "../private_block.rs": "d1400c8f530982e0f5d74e5ccdd2248f3ab2a7009241a7fb9c95e9d448128c68"
+  },
+  "installed_plane_census_sha256": "28e0b65fd134621e170fd0b47ebdd9a334f0a3f731e21bb0000acfca8b6e8dd8",
+  "installed_cache_readback_sha256": "75425dfb2bd1cf9ff4f10ad6dfb4ce6fd2437be0f623ec5f6e29ae632de948a2",
+  "cold_prover_marks": {
+    "run: block load + statement check": 12.89277,
+    "run: witness (CliSource)": 6.359577
+  },
+  "cold_mark_record_sha256": "05a2d2c840399d8bf5e54332fc2ac93f2159f531a09ab6f3732b706929a7a78a",
+  "cold_prover_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "derived_per_successful_request": {
+    "public_block_disk_reloads": 0,
+    "second_witness_builds": 0,
+    "fresh_sealed_witnesses": 26,
+    "first_pass_public_validation_calls": 26,
+    "sequence_pair_reads": 27,
+    "extra_first_pair_bytes": 1572864
+  },
+  "cpu_seconds_per_request": {
+    "repeated_cold_public_block_load": 0,
+    "second_full_witness_build": 0,
+    "fresh_witness_build": null,
+    "avoidable_public_sealing_rescan": null,
+    "extra_first_sequence_pair_read": null
+  },
+  "phase_cpu_limitation": "D65 disabled native phase timing and recorded aggregate resident CPU only."
+}

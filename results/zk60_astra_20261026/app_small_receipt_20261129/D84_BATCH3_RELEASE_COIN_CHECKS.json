@@ -1,0 +1,32 @@
+{
+  "base_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "native_git_tree": "f6cb0eae21c90c65b1e947239355f3cbec3a33e2",
+  "tracked_native_files_scanned": 367,
+  "markers": [
+    "d84_fixed_caller_seeded",
+    "d84_fixed_caller_cursor",
+    "d84-trained-fixed-caller/wide",
+    "J-CALLER-",
+    "HL_J_CALLER_W2_FAULT",
+    "test_seeded_for_parity"
+  ],
+  "tracked_source_matches": 0,
+  "binary_scan_methods": [
+    "raw executable bytes",
+    "nm -a"
+  ],
+  "binaries": {
+    "metal": {
+      "name": "zk60_classify",
+      "sha256": "6e087201ab9371ad22a44a8ba8c95a3b7bf78894b4c76306ee820aaab1082f72",
+      "seed_fixtures_absent": true,
+      "scanned_binary_and_symbols": true
+    },
+    "cpu": {
+      "name": "zk60_classify",
+      "sha256": "aaa1e02ab17efae476ca78f5e15f398559d349ec4b2909c987e749b9ecbc099e",
+      "seed_fixtures_absent": true,
+      "scanned_binary_and_symbols": true
+    }
+  }
+}

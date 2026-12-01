@@ -1,0 +1,30 @@
+{
+  "scope": "Local preparation for a practical Q8 comparison. Conversion, numerical equivalence and throughput remain outstanding.",
+  "model": "Shieldstral-1.0-3B",
+  "gguf_source_commit": "15f786e6581598638840276948a7e6183fc96a83",
+  "gguf_module_tree": "071a7fdc5efe578b7256c2281651cd2e932b4271",
+  "converter_sha256": "c233ecd956332bef319bba5ff1cb8b5a621c3da3c660a16dc234874ff232089d",
+  "hf_tokenizer_sha256": "9172cf28b79a17502736f971b560faeced38ee527540cea6882a1f40cce320c0",
+  "posts_sha256": "5bd96d7d3316144d59cd803a94dedaf2bc5f8405e542edcd1063529faa96647e",
+  "post_token_counts": [
+    14,
+    18,
+    18,
+    20,
+    18,
+    17,
+    15,
+    17
+  ],
+  "yes_token": 13059,
+  "no_token": 2649,
+  "existing_runtime_versions": {
+    "torch": "2.12.0",
+    "transformers": "5.14.1",
+    "regex": "2026.7.19",
+    "sentencepiece": "0.2.2",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2"
+  },
+  "offline": true
+}

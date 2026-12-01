@@ -1,0 +1,60 @@
+{
+  "candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "completed_arms": 1,
+  "required_arms": 4,
+  "verified_receipts": 54,
+  "plan_receipts": 216,
+  "raw_bf16_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a",
+  "arms": [
+    {
+      "candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+      "profile": "installed",
+      "first_fold_slots": 1,
+      "verified_receipts": 54,
+      "total_proof_bytes": 36156319488,
+      "guard_id": "c04d6cea3fd6",
+      "guard_ended": "2026-11-30T03:45:14Z",
+      "native_logs_sha256": {
+        "prover": "ed38ea61f3f35e3f7c317cfd662609822acb6177e3f7cf8553d95a60186ad80b",
+        "guest": "620d331bf57cb0120f5bd3e317ab4c2a49809332b27fb6a6983a623a703e6aa0"
+      },
+      "guard_sha256": "32f016fd7db6d3529e07a6388a24439e44719c295d8d1843bffdced03c817e60",
+      "measurement_sha256": "5f82338933c1690d1f91d1d2f1a84c6879357557616014849c1017a2f4671db9",
+      "activity_sha256": "ddeecc36e7305c3c1550595930bae343bb821851ee52bc795e2ec7509df36d96",
+      "windows": {
+        "amortized": {
+          "seconds": 186.3462507079821,
+          "padded_positions": 6912,
+          "content_tokens": 927,
+          "padded_positions_per_s": 37.09224078155239,
+          "content_tokens_per_s": 4.974610417317574,
+          "bf16_over_proved": 44.198527296890155,
+          "host_cpu_busy_percent": 40.581781588548324,
+          "device_gpu_busy_percent": 65.88594541079974
+        },
+        "steady": {
+          "seconds": 122.78970016608946,
+          "padded_positions": 6144,
+          "content_tokens": 822,
+          "padded_positions_per_s": 50.03677011743998,
+          "content_tokens_per_s": 6.69437256454031,
+          "bf16_over_proved": 71.61908292969471,
+          "host_cpu_busy_percent": 50.11104291374438,
+          "device_gpu_busy_percent": 88.49388300084159
+        },
+        "through_all_checks": {
+          "seconds": 341.17476341687143,
+          "padded_positions": 6912,
+          "content_tokens": 927,
+          "padded_positions_per_s": 20.25941171842898,
+          "content_tokens_per_s": 2.717082561195553,
+          "bf16_over_proved": 80.92152128953303,
+          "host_cpu_busy_percent": 37.26066027199755,
+          "device_gpu_busy_percent": 36.13907183070498
+        }
+      },
+      "peak_rss_gib": 100.86,
+      "peak_gpu_mib": 18615
+    }
+  ]
+}
