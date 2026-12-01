@@ -81,3 +81,25 @@ The A26 test in `classify_r14_tests.rs` now uses the thread-local override and a
 source; its rung is a legacy profile, so it never exercised the skip (before or now).
 
 The Lean model follows the default path (D96); the formal lane should note the default changed.
+
+## Gate and timing (2026-12-01, Claude; logs outside the repository)
+
+Gate on commit `bc6db18a3` (prover tree extracted with `git archive`, fixtures staged), each step
+under the resource guard: `gpu-metal` test build no-run (run `1b6417347e01`, exit 0);
+`--no-default-features` test build no-run (`213f9a94109b`, exit 0); full lib + bins suite with the
+GPU off (`48d390a757b8`): **1,076 passed, 0 failed, 165 ignored**. The four D96 / A26 tests alone
+on `6245b217b` (`3b2c028d5097`): 4 passed.
+
+Timing [MEASURED, this Mac, not quiesced]: `d96_time_the_resident_verifier_with_verify_once_off_and_on`
+(guard `ead29a98297b`, class cpu, 8 rayon threads), the checker server's startup over the installed
+W16R2 verifier export (26 blocks, 29.1 s), then the retained receipt `6a8ff87cb1ec6e17fcdf4e9c04ae1cb3-c0`
+(read in place; the receipts' listing is unchanged before and after) verified five times each way,
+alternating order. The head verifies the installed receipt.
+
+| switch | verifications | stage-loop checks each | verify time, s (each) | mean, s |
+|---|---|---|---|---|
+| off | 5 | 26 | 3.871, 3.827, 3.821, 3.835, 3.834 | 3.838 |
+| on | 5 | 0 | 3.189, 3.176, 3.178, 3.191, 3.189 | 3.185 |
+
+DERIVED: 0.653 s (17.0%) less per verification of this receipt at eight threads. Only the
+resident checker (`check-serve`) gains; the CLI `verify` loads blocks per stage and gives no pin.
