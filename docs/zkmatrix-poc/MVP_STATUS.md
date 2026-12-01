@@ -979,6 +979,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 21:28 UTC, speed, 8B: Antigravity's 8B bundle is merged (D91), not yet published
+    [gate run by a Claude agent; read back by Claude].** Two optional GPU switches measured 3.4% faster
+    on the 8B stream on Nov 23 are now in the prover, off by default. All 1,073 library tests pass, and
+    the switches' own tests show the proof bytes unchanged when they are on. They help the installed
+    and 8B profiles, not the small receipts. The push waits for Victor's answer on the licence.
     **Dec 1, 20:17 UTC, speed, 8B: the fork-tail change would be small to build (tick 88) [COUNTED
     by the researcher from the benchmark code; checked by Claude].** Letting the next request start
     its block proofs while the last few of the previous request finish takes about 25 lines in the
