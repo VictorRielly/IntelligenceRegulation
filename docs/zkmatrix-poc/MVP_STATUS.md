@@ -976,6 +976,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 23:16 UTC, Lean for J: the whole later part of the commitment provably hides [Claude
+    Lean agent; statements read by Claude; a second reading of its modelling against the code is
+    under way].** Composing the levels of 22:30: from its second level down to its last, what the
+    small receipt's tower opening shows depends only on the claimed value, for the block and for J
+    itself, under an honest checker with fixed challenges and ideal randomness. No leak was found.
+    Still to come: the first level (after D89), the hash tree, and the step from fixed challenges
+    to the hashed ones the real receipt uses. Merged locally.
     **Dec 1, 22:30 UTC, Lean for J: one level of the small receipt's commitment provably hides
     [Claude Lean agent; statements read by Claude].** The hardest new part of J's privacy proof is
     its "tower" commitment. Lean now proves that each of its later levels (and J's own) reveals
