@@ -32,11 +32,12 @@ installed profile and, after the third speed batch, about 195× for the small re
 in steady state, and 197.5× for J, the 31.3 MB receipt** (entries of 01:12, 04:45 and 09:28 UTC). Sol's screen finds the installed profile
 would still be 63.5× with the GPU never idle, and none of the listed next-protocol candidates comes
 near 10× at 3B on this machine; Sol's count predicted the factor falls with model size (8B about
-41×). **Measured at 8B with trained Llama 3 weights: 46.1×** (1,611 raw positions a second against
-34.9 proved, every receipt checked by a separate verifier; benchmark-only 8B code with the token
-stages moved off the exclusive proving step; 52.7× before that change), so the factor falls from 71×
-to 46× between 3B and 8B, inside Sol's frozen bands [Nov 30, 02:33, 02:50 and 19:59 UTC; Dec 1,
-10:42 UTC]. The absolute headline is at least 110 proved tokens a
+41×). **Measured at 8B with trained Llama 3 weights: 45.2×** (1,612 raw positions a second against
+35.7 proved, every receipt checked by a separate verifier, proof bytes identical to the earlier code
+under fixed test coins; benchmark-only 8B code with the token stages moved off the exclusive proving
+step and the output stage on the GPU; 52.7× before these changes), so the factor falls from 71× to 45×
+between 3B and 8B, inside Sol's frozen bands [Nov 30, 02:33, 02:50 and 19:59 UTC; Dec 1, 10:42 and
+10:58 UTC]. The absolute headline is at least 110 proved tokens a
 second for a private 8B model on one GPU, amortized with every receipt verified (D64/D65); 50 is the
 milestone on the way (D64), the rate D81 calls about as efficient as many applications need. Every figure is from one M3 Ultra
 Mac. A request counts as 128 tokens, padding included.
@@ -986,6 +987,15 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 10:58 UTC, speed, 8B: 45.2 times raw inference with both changes, and the proof bytes
+    are unchanged [MEASURED by Antigravity, read back by Claude].** Adding the output stage on the GPU to
+    the change below gives 35.7 proved positions a second against 1,612 raw. The output stage itself
+    became ten times faster, but the first change had already hidden it, so the gain is about 2%. Under
+    fixed test coins the new code's proof bytes are identical to the old code's, all 36 segments, which
+    confirms both changes alter only scheduling and placement. All 54 receipts were accepted by the
+    separate CPU verifier, and every next token equals the raw model's. What limits 8B now is sealing
+    the witness (about 3.0 s a request) and the 32 block proofs (3.3 s); the block proofs alone would
+    allow about 38.8.
     **Dec 1, 10:42 UTC, speed, 8B: the frozen matched test now passes, at 46.1 times raw inference
     [MEASURED by a Claude implementation agent in benchmark-only 8B code, read back by Claude].** With
     the model's input and output stages moved off the exclusive proving step (each request's proof

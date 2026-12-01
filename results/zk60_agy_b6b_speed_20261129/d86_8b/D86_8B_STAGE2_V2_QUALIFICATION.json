@@ -1,0 +1,291 @@
+{
+  "schema": "zk60-d86-8b-stage2-v2-qualification/1",
+  "timestamp_utc": "2026-12-01T10:48:58Z",
+  "scope": "benchmark-only, verifier not reviewed; v2 overlay (Route 1 + Route 2B) Stage 2 gate",
+  "patch": {
+    "file": "d86_8b_w16r2_d55_serve_v2.patch",
+    "sha256": "fcc9330d0f1e526072cd54baaa825f14f1a5fb45a5c391c878c28b7615db484b",
+    "bytes": 180918,
+    "manifest_file": "D86_8B_STAGE2_V2_MANIFEST.json",
+    "manifest_sha256": "6ba1e048166a6ac9341ae0085c777339c6edce70c4fa11b5b9e3c6be6b1bfabf",
+    "seeded_test_only_patch_file": "d86_8b_w16r2_d55_serve_v2_seeded_test_only.patch",
+    "seeded_test_only_patch_sha256": "c7f51803fe1ba4a454cfd54c940ec49fa94245a648c24cf4b159dc6c17f78381"
+  },
+  "gate_a_builds_and_seeded_absence": {
+    "v2_source_seeded_hits": 0,
+    "prover_binary_seeded_hits": 0,
+    "guest_binary_seeded_hits": 0,
+    "check_serve_without_switch_refused": true,
+    "prover_sha256": "2e432d1fee9ea154db6fa8776a720ce144e8321b65e8151e16125d2551435f97",
+    "guest_sha256": "5aca50ecc9b57407893ff33036d55fe68d1cbc19e88e42970895b7d52d011c9d"
+  },
+  "gate_b_six_tamper_controls": {
+    "guard_run_id": "4615884d0e06",
+    "refused_count": 6,
+    "total_controls": 6,
+    "controls": [
+      {
+        "control": "stage_in_segment_000",
+        "segment": "segment-000.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage IN H (the LogUp sum claim is part of this opening): pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_head_segment_001",
+        "segment": "segment-001.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: head S0 tag is not the verifier's own S0"
+      },
+      {
+        "control": "block_fork_segment_017",
+        "segment": "segment-017.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 verifier: fork 15: block 15: A: pcs zk: Merkle path for column 2798 fails"
+      },
+      {
+        "control": "boundary_opening_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 boundary 0: pcs zk: group 0: <v, c> != combined claim"
+      },
+      {
+        "control": "d55_tail_s1_tag_segment_034",
+        "segment": "segment-034.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "token D55 wire: tail S1 tag is not the verifier's own joined S1 position"
+      },
+      {
+        "control": "stage_out_segment_035",
+        "segment": "segment-035.bin",
+        "status": "refused",
+        "statement_published": false,
+        "error": "stage OUT A: pcs zk: Merkle path for column 10634 fails"
+      }
+    ]
+  },
+  "gate_c_v1_vs_v2_byte_identity": {
+    "guard_run_id": "b282406db889",
+    "seed_u64": "2026120101",
+    "byte_identical_all_36_segments_and_decommitments": true,
+    "mismatches": [],
+    "v1_seeded_binary_sha256": "40049f953da027bc87cde627171c48478c8a6c119770ed1a0a8847da414e612a",
+    "v2_seeded_binary_sha256": "b96b587e2f181d3c4d9539fd40a04cfcc1485c6743cccd4cd888ee3b3f905a6f",
+    "requests": {
+      "0": {
+        "frame_set_sha256": "fd47f4c57d7dc0d79a10dbdd1e4c0751d06cb99a7916d80cac371f0dc860ff03",
+        "input_dec_sha256": "3c1b8fe1410aa001a887b6a18ac8917325bda14aedacd9a0dd1281b94dd5cd6f",
+        "output_dec_sha256": "58f0c4dc29b0d164d0acb392a117606ea4acefc9aace46588538bc99d3ebcc7b",
+        "v1_stage_out_s": 0.593911,
+        "v2_stage_out_s": 1.308608,
+        "v2_stage_out_metal": {
+          "commits": 7,
+          "commit_s": 0.290815,
+          "bytes_encoded": 3499098112,
+          "sc_compile_s": 0.885177,
+          "sc_round_s": 1.865429,
+          "gpu_dispatch_s": 2.156243,
+          "sc_batches": 70,
+          "sc_batch_rounds": 831,
+          "fused_rs_calls": 7,
+          "sparse_fold_calls": 6
+        }
+      },
+      "1": {
+        "frame_set_sha256": "4f6c932f64ec8ea963fc98ea77e57ab29c8ba4033377259f2fd1bf2c9d1ad5ad",
+        "input_dec_sha256": "8f116708b33e89880758fd1d8785f2a23846049521eae132270ef6d6554f3578",
+        "output_dec_sha256": "e5199f61bbc425c54bf71e7279c9fd2630b1b55f470f31b7f31d978baf7d8120",
+        "v1_stage_out_s": 0.601162,
+        "v2_stage_out_s": 0.059954,
+        "v2_stage_out_metal": {
+          "commits": 2,
+          "commit_s": 0.003286,
+          "bytes_encoded": 88604672,
+          "sc_compile_s": 0.0,
+          "sc_round_s": 0.007095,
+          "gpu_dispatch_s": 0.010381,
+          "sc_batches": 2,
+          "sc_batch_rounds": 24,
+          "fused_rs_calls": 2,
+          "sparse_fold_calls": 4
+        }
+      }
+    }
+  },
+  "gate_d_trained_1req_qualification": {
+    "prover_guard": {
+      "run_id": "991aabd76921",
+      "wall_s": 15.204921960830688,
+      "peak_rss_gib": 26.39,
+      "peak_vram_mib": 22661
+    },
+    "guest_guard": {
+      "run_id": "4d44afcb4672",
+      "wall_s": 11.255278825759888,
+      "peak_rss_gib": 11.11
+    },
+    "frame_set_sha256": "fc16cc6a3c25257826d69b5ac6e456c2da3160a7aa6f712fbd838427c4962b7d",
+    "segment_bytes_total": 823958512,
+    "prover_timing": {
+      "seal_s": 2.085644,
+      "bounds_commit_s": 0.180671,
+      "stage_in_s": 0.26833,
+      "head_s": 4e-05,
+      "forks_wall_s": 3.387436,
+      "fork_core_sum_s": 18.871316,
+      "fork_core_mean_s": 0.589729,
+      "fork_core_median_s": 0.555017,
+      "fork_core_s": [
+        0.786878,
+        0.786788,
+        0.786245,
+        0.785699,
+        0.785784,
+        0.783545,
+        0.62019,
+        0.616777,
+        0.616511,
+        0.626661,
+        0.617067,
+        0.609517,
+        0.546166,
+        0.527892,
+        0.545831,
+        0.536423,
+        0.534479,
+        0.526463,
+        0.563287,
+        0.562074,
+        0.562562,
+        0.556397,
+        0.546318,
+        0.542724,
+        0.499366,
+        0.504045,
+        0.502335,
+        0.553637,
+        0.544995,
+        0.545633,
+        0.376852,
+        0.372175
+      ],
+      "join_s": 0.049885,
+      "stage_out_s": 0.062056,
+      "write_s": 0.25919,
+      "windows": {
+        "seal": [
+          42680.972785,
+          42683.058429
+        ],
+        "bounds_commit": [
+          42683.05843,
+          42683.239101
+        ],
+        "stage_in": [
+          42683.239338,
+          42683.507668
+        ],
+        "forks": [
+          42683.507709,
+          42686.895145
+        ],
+        "join": [
+          42686.895195,
+          42686.94508
+        ],
+        "stage_out": [
+          42686.94508,
+          42687.007136
+        ],
+        "write": [
+          42687.007136,
+          42687.266326
+        ]
+      },
+      "metal": {
+        "stage_in": {
+          "commits": 3,
+          "commit_s": 0.004056,
+          "bytes_encoded": 25296896,
+          "sc_compile_s": 0.0,
+          "sc_round_s": 0.0,
+          "gpu_dispatch_s": 0.004056,
+          "sc_batches": 0,
+          "sc_batch_rounds": 0,
+          "fused_rs_calls": 3,
+          "sparse_fold_calls": 3
+        },
+        "bounds_commit": {
+          "commits": 32,
+          "commit_s": 0.048206,
+          "bytes_encoded": 318767104,
+          "sc_compile_s": 0.0,
+          "sc_round_s": 0.0,
+          "gpu_dispatch_s": 0.048206,
+          "sc_batches": 0,
+          "sc_batch_rounds": 0,
+          "fused_rs_calls": 32,
+          "sparse_fold_calls": 0
+        },
+        "forks": {
+          "commits": 64,
+          "commit_s": 3.384611,
+          "bytes_encoded": 42807066624,
+          "sc_compile_s": 0.004184,
+          "sc_round_s": 7.606952,
+          "gpu_dispatch_s": 10.991563,
+          "sc_batches": 385,
+          "sc_batch_rounds": 4448,
+          "fused_rs_calls": 64,
+          "sparse_fold_calls": 64
+        },
+        "join": {
+          "commits": 0,
+          "commit_s": 0.0,
+          "bytes_encoded": 0,
+          "sc_compile_s": 0.0,
+          "sc_round_s": 0.0,
+          "gpu_dispatch_s": 0.0,
+          "sc_batches": 0,
+          "sc_batch_rounds": 0,
+          "fused_rs_calls": 0,
+          "sparse_fold_calls": 32
+        },
+        "stage_out": {
+          "commits": 2,
+          "commit_s": 0.004639,
+          "bytes_encoded": 88604672,
+          "sc_compile_s": 0.000646,
+          "sc_round_s": 0.006479,
+          "gpu_dispatch_s": 0.011118,
+          "sc_batches": 2,
+          "sc_batch_rounds": 24,
+          "fused_rs_calls": 2,
+          "sparse_fold_calls": 4
+        }
+      }
+    },
+    "guest_event": {
+      "event": "served",
+      "status": "checked",
+      "request_index": 0,
+      "prompt_sha256": "185f1efc7082e695bebd547a1e8be63a16e0135adb4eaa367a19a4e2ecc11b22",
+      "trained_statement_identity": "07dd1194c3dcaf8927329af28e7311562f5f472f31d7fb1ed77d3a6f63a916b1",
+      "published_by_this_guest": true,
+      "input_owner_checked": true,
+      "output_owner_checked": true,
+      "frames_verified": 36,
+      "whole_run_floor_bits": 97,
+      "next_token": 311,
+      "receipt_label": "benchmark-only, verifier not reviewed",
+      "verify_seconds": 2.30464
+    },
+    "statement_sha256": "0b815cb1eab66aff3f35107008ccee62e01facf96230bfe07f7a581531157535",
+    "next_token_equals_bf16_311": true,
+    "whole_run_floor_bits": 97
+  }
+}
