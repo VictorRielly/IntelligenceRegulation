@@ -1,0 +1,138 @@
+{
+  "schema": "zk60-d86-8b-stage2-v2-manifest/1",
+  "scope": "benchmark-only, verifier not reviewed; unmerged W16R2 D55 v2 overlay (Route 1 + Route 2B)",
+  "base_git_head": "1a4430ebe82cc962ac684bea30fbe049053d50aa",
+  "patch_file": "d86_8b_w16r2_d55_serve_v2.patch",
+  "patch_sha256": "fcc9330d0f1e526072cd54baaa825f14f1a5fb45a5c391c878c28b7615db484b",
+  "patch_bytes": 180918,
+  "seeded_test_only_patch_file": "d86_8b_w16r2_d55_serve_v2_seeded_test_only.patch",
+  "seeded_test_only_patch_sha256": "c7f51803fe1ba4a454cfd54c940ec49fa94245a648c24cf4b159dc6c17f78381",
+  "git_apply_check_on_clean_head": "PASS",
+  "native_source_sha256": "fd549e6e8391d876690edafc9bb99068beb353da8e25705c91494e4e8df83a85",
+  "touched_files": [
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_token_io.rs",
+      "status": "modified",
+      "base_sha256": "852651f802c2ffd3c33842a21e6c26b73ddc55bcfb0f04333117c071711b22c1",
+      "patched_sha256": "6e1a7f7615f4723a92471cf660e1d79449149020ad663b7b71f984a1150d945a",
+      "patched_bytes": 4782
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_stage_out.rs",
+      "status": "added",
+      "base_sha256": null,
+      "patched_sha256": "a1bd783a2ea93df4e0bc1420f504c0cb5be8b4528e53db286acf55a71012bac0",
+      "patched_bytes": 22292
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs",
+      "status": "modified",
+      "base_sha256": "60e7c347cef5c24323af4f89ba69b28001b3e94c4806a7f350911f803481dbbf",
+      "patched_sha256": "2aeca739c45ce8ace4a341ea6d9b4cb0a6a28e69508e2ecce65ad3ca41a53e29",
+      "patched_bytes": 50469
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/metal_slot.rs",
+      "status": "modified",
+      "base_sha256": "2367f659a6fbe1cca068ba57ae119ae55d0fe7735f3bde7b768dcb76feb07360",
+      "patched_sha256": "ee12d87e9a7847f94a04b5489e0246f70bdadebf69da9f0cf745c4737d6be98c",
+      "patched_bytes": 29895
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs",
+      "status": "modified",
+      "base_sha256": "b3f5cf6f5ca896c743ef819592a29f9bd79f7c08c70e15e6bb3bfd465724e246",
+      "patched_sha256": "033a09dacac547abe985d0143e035b41542a31c9a94230d8d24f6b3d34a0b612",
+      "patched_bytes": 108638
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs",
+      "status": "modified",
+      "base_sha256": "ad632d88fe9f41b37625dae3fa8074dddd0883fb787b09c60b535d9f289e4e49",
+      "patched_sha256": "d463d1b15e3cb365931a655bc8cca0317b8f99142efb3b302d306c3c7d82af50",
+      "patched_bytes": 155834
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/slot_ir.rs",
+      "status": "modified",
+      "base_sha256": "8f9e283173ee989507a737f02d4cc63210058cee86bab9758e0d76c815e31d59",
+      "patched_sha256": "d03a9625dfd9144e902bf2c0c8fa3efa2eb7951238e2b85cda360b7cc8b6b128",
+      "patched_bytes": 80034
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/cli.rs",
+      "status": "modified",
+      "base_sha256": "4741a74a637e75ac44d59774716509faf5143ef25a69c87435d855bdba7f0d58",
+      "patched_sha256": "c0a812d127ff4d7acc9630d5b30201d69374b7ad368e85c979a919ae5cbbcdaf",
+      "patched_bytes": 59170
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs",
+      "status": "added",
+      "base_sha256": null,
+      "patched_sha256": "bb50a589d96833e7505317ba2176295e97333c1dbfe005c3c29180e7b4893fca",
+      "patched_bytes": 82058
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/load.rs",
+      "status": "modified",
+      "base_sha256": "d2897e87792f5810262342d0a031ebf51759cab210da04aa2239ee4b8ead4913",
+      "patched_sha256": "9bec64d1b0923193bae6c937413cbfad07b5525cadb94e9a3bd0f3ccdca5d83d",
+      "patched_bytes": 18784
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/run.rs",
+      "status": "modified",
+      "base_sha256": "4239e2a0606e4979c26fcc55fb9993ea9c672179d2d49dbcf1615f37fca758a1",
+      "patched_sha256": "b739ce9196caac44901f508d9a5cde2e75dab5f2eaa019caf24c92ba44c5b8aa",
+      "patched_bytes": 68862
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out.rs",
+      "status": "modified",
+      "base_sha256": "fac899478747a2419f4b717a58efc40da913ca1503f95c028f4f568e5a5be7dc",
+      "patched_sha256": "50a3eec20a4bfe1d61a811ccd277bb5c49a50cd06037ad7edac6601c404d0afb",
+      "patched_bytes": 55085
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io.rs",
+      "status": "modified",
+      "base_sha256": "2f38f7267ac2e481a6f989f3e9075358590ec3749b635a2d30cfd2e7401ce700",
+      "patched_sha256": "fdfcdf06b726bb7df137436abcfbe8e8ebbabac4e281b989cb8a8de3229f6ea8",
+      "patched_bytes": 82645
+    },
+    {
+      "repo_path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs",
+      "status": "modified",
+      "base_sha256": "f5cc0a19714c98b89dc68fa36f98fe08259dac68c29e8c4f1825e07895049e1a",
+      "patched_sha256": "fb63e2355e6daabdac38d23c751442d99d310f7051c949bd85455046b9c96b6e",
+      "patched_bytes": 82718
+    }
+  ],
+  "binaries": {
+    "prover_metal": {
+      "features": "--release --features gpu-metal --locked",
+      "sha256": "2e432d1fee9ea154db6fa8776a720ce144e8321b65e8151e16125d2551435f97",
+      "bytes": 4086544,
+      "links_metal_framework": true,
+      "build_guard": {
+        "run_id": "1ee507c0a108",
+        "exit": 0,
+        "wall_s": 61.314722776412964,
+        "peak_rss_gib": 2.01
+      }
+    },
+    "guest_cpu": {
+      "features": "--release --no-default-features --locked",
+      "sha256": "5aca50ecc9b57407893ff33036d55fe68d1cbc19e88e42970895b7d52d011c9d",
+      "bytes": 3022464,
+      "links_metal_framework": false,
+      "build_guard": {
+        "run_id": "76a31040c10d",
+        "exit": 0,
+        "wall_s": 55.53125619888306,
+        "peak_rss_gib": 1.84
+      }
+    }
+  }
+}

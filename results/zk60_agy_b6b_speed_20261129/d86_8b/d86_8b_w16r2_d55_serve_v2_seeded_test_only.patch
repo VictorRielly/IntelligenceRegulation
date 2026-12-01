@@ -1,0 +1,67 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
+index 019daa750..55b606354 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
+@@ -266,7 +266,10 @@ pub(crate) fn prepare(spec: &EndpointSpecG, values: &[Fp], ntt: &NttTables, tag:
+     // spec digest. Before this stage both endpoints of a statement were
+     // seeded under the byte-identical constant `DOMAIN`, and the two
+     // `/dev/urandom` reads were the only thing separating them.
+-    let mut rng = ZkRng::from_os(&seed_domain(spec, role)).map_err(|_| "general endpoint: secret entropy unavailable")?;
++    let mut rng = match std::env::var("HL_TEST_SEEDED_D55_U64").ok().and_then(|v| v.parse::<u64>().ok()) {
++        Some(seed) => ZkRng::new(seed, &seed_domain(spec, role)),
++        None => ZkRng::from_os(&seed_domain(spec, role)).map_err(|_| "general endpoint: secret entropy unavailable")?,
++    };
+     // the frozen seam's `prepare_with_rng` layout, word for word
+     // (`private_seam.rs:200-223`), at this spec's parameters
+     let n = 1usize << spec.log_n;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+index e7762226c..b8e416c1f 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+@@ -1013,7 +1013,7 @@ fn prove_front_half(
+         let bt0 = shared_clock_s();
+         let ms0 = MetalSnap::now();
+         let committed = stage_pool.install(|| -> Result<Vec<(BoundarySpec, PreparedBoundary)>, String> {
+-            let mut rng_c = ZkRng::from_os(&commit_seed_domain(st.profile())).map_err(|e| format!("D55 commit rng: {e}"))?;
++            let mut rng_c = test_only_seeded_d55_rng(&commit_seed_domain(st.profile()), "D55 commit rng")?;
+             let mut v = Vec::with_capacity(l);
+             for k in 0..l {
+                 let spec = st.boundary_spec(k + 1)?;
+@@ -1028,7 +1028,7 @@ fn prove_front_half(
+         pre_bounds = Some((committed, (bt0, bt1), ms1));
+     }
+ 
+-    let mut rng_main = ZkRng::from_os(&hash_domain::run_seed_domain(st.profile())).map_err(|e| format!("token run rng: {e}"))?;
++    let mut rng_main = test_only_seeded_d55_rng(&hash_domain::run_seed_domain(st.profile()), "token run rng")?;
+     let mut tr = st.transcript()?;
+     let binding = tr.state();
+     let TokenOwners { input: in_ep, output: out_ep } = owners;
+@@ -1057,7 +1057,7 @@ fn prove_front_half(
+         Some(done) => done,
+         None => {
+             let ms0 = MetalSnap::now();
+-            let mut rng_c = ZkRng::from_os(&commit_seed_domain(st.profile())).map_err(|e| format!("D55 commit rng: {e}"))?;
++            let mut rng_c = test_only_seeded_d55_rng(&commit_seed_domain(st.profile()), "D55 commit rng")?;
+             let mut v = Vec::with_capacity(l);
+             for k in 0..l {
+                 let spec = st.boundary_spec(k + 1)?;
+@@ -1113,7 +1113,7 @@ fn prove_front_half(
+                         let ssh = &m.stage_shapes[k];
+                         let lay = st_ref.block_layout(k)?;
+                         let blk = m.blocks[k].block();
+-                        let mut rng_k = ZkRng::from_os(&fork_seed_domain(st_ref.profile(), k)).map_err(|e| format!("fork {k} rng: {e}"))?;
++                        let mut rng_k = test_only_seeded_d55_rng(&fork_seed_domain(st_ref.profile(), k), &format!("fork {k} rng"))?;
+                         let mut f = fork_transcript(sh, &binding, &s0_state, s0_counter, k, &st_ref.block_digests[k]);
+                         let start_tag = position_tag(&f);
+                         let mut ph = timing::Phases::start();
+@@ -1886,3 +1886,10 @@ fn check_serve_inner(f: &[(String, String)]) -> Result<(), String> {
+     emit_line(&out_lock, &format!("{{\"event\":\"serve-end\",\"accepted\":{acc},\"requests\":{reqs},\"other\":{oth}}}"));
+     Ok(())
+ }
++
++fn test_only_seeded_d55_rng(domain: &[u8], label: &str) -> Result<ZkRng, String> {
++    if let Some(seed) = std::env::var("HL_TEST_SEEDED_D55_U64").ok().and_then(|v| v.parse::<u64>().ok()) {
++        return Ok(ZkRng::new(seed, domain));
++    }
++    ZkRng::from_os(domain).map_err(|e| format!("{label}: {e}"))
++}
