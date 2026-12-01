@@ -976,6 +976,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 22:19 UTC, Lean for J: the first of ten steps is done [Claude Lean agent; read a second
+    time by another agent; checked by Claude].** The production rule (D63) needs two Lean statements
+    for the profile the pilots will use, J. Step one records every constant and check that J adds,
+    against the code (60 of them, and the 24 steps of J's acceptance), and sets up the Lean
+    definitions they will be stated with. A second reader matched all 95 rows; the Lean build is
+    clean. The plan (`ZK60_LEAN_J_PORT_PLAN.md`) estimates 4 to 6 weeks in all. Merged locally.
     **Dec 1, 22:05 UTC, checking speed: the checker no longer repeats a check on a block it has
     just checked (D96) [built and measured by a Claude agent; read back by Claude].** Within one
     verification, the resident checker used to check and hash each block, then check it again. It
