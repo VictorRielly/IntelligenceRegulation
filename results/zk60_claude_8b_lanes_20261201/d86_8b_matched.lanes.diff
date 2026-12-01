@@ -1,0 +1,56 @@
+--- original/d86_8b_matched.py
++++ lanes/d86_8b_matched.py
+@@ -39,7 +39,7 @@
+     heavy=[j for j in jobs['live_guarded_jobs'] if j['class'] in ('cpu','gpu','build')]
+     run_id=os.environ.get('ZK60_GUARD_RUN_ID')
+     need(run_id and not jobs['heavy_lock_free'] and len(heavy)==1 and heavy[0]['run_id']==run_id and
+-         heavy[0]['class']==expected_class and heavy[0]['label']=='astra-b6b-d86-8b-'+role,'actual exclusive resource guard')
++         heavy[0]['class']==expected_class and heavy[0]['label']==w.LABEL+role,'actual exclusive resource guard')
+     if role=='raw':
+         names=subprocess.check_output(['/bin/ps','-axo','comm='],text=True).splitlines()
+         need(not any(Path(s.strip()).name.startswith(('zk60_classify','zk60_token_io','d84_first_block_fixture','hashline-')) for s in names),
+@@ -162,7 +162,7 @@
+     env={k:v for k,v in os.environ.items() if not k.startswith(('HL_','DYLD_','A26_FIXED_'))}
+     env.update(HL_GPU='1' if prove else '0',HL_GPU_REQUIRED='1' if prove else '0')
+     if prove:
+-        cmd.extend(['--lanes','2','--fork-workers','6','--seal-pool','8','--witness-budget-gib','32'])
++        cmd.extend(['--lanes',str(w.LANES),'--fork-workers','6','--seal-pool','8','--witness-budget-gib','32'])
+         env.update(HL_A35_BOUNDS_AHEAD='1',HL_METAL_FUSED_RS='1',HL_METAL_SPARSE_FOLD='1',HL_PB_ORACLE='0')
+     else:
+         cmd.extend(['--min-bits','95'])
+@@ -201,7 +201,7 @@
+                          e['trained_statement_identity']==pins['trained_statement_identity'],'native receipt links to its prompt and trained identity')
+                     row=dict(index=i,arrival=arrival,done=finish,prompt_sha256=e['prompt_sha256'])
+                     if prove:
+-                        need(e['trained_blocks']==32 and e['fresh_witness'] is True and e['frame_count']==len(pins['segment_names']) and e['lane'] in (0,1),'full fresh trained proof')
++                        need(e['trained_blocks']==32 and e['fresh_witness'] is True and e['frame_count']==len(pins['segment_names']) and 0<=e['lane']<w.LANES,'full fresh trained proof')
+                         row['lane']=e['lane']
+                     else:
+                         need(e['published_by_this_guest'] is True and e['input_owner_checked'] is True and e['output_owner_checked'] is True and
+@@ -215,7 +215,7 @@
+     need(srv.p.returncode==0 and len(terminal)==56 and terminal[-1]['event']=='serve-end' and
+          terminal[-1]['accepted']==terminal[-1]['requests']==54 and terminal[-1]['other']==0,'complete native response ledger')
+     if prove:
+-        need({r['lane'] for r in rows}=={0,1},'both resident lanes produced proofs')
++        need({r['lane'] for r in rows}==set(range(w.LANES)),'every resident lane produced proofs')
+     end=max(r['done'] for r in rows)
+     ranges=dict(amortized=(start,end,54))
+     if prove:
+@@ -247,7 +247,7 @@
+         a=read(root/(role+'.json'))
+         path=root/f'd86-8b-{role}.guard.json'
+         g=read(path)
+-        need(g['label']=='astra-b6b-d86-8b-'+role and g['class']==('cpu' if role=='guest' else 'gpu') and
++        need(g['label']==w.LABEL+role and g['class']==('cpu' if role=='guest' else 'gpu') and
+              g['run_id']==a['guard_id'] and g['exit']==g['child_rc']==0 and g['guard_killed'] is None and
+              not any(g.get(k) for k in ('refused','guard_error','gpu_drain_failed','gpu_telemetry_lost')) and
+              a['sequence_sha256']==plan['sequence_sha256'] and a['samples_sha256']==digest(root/(role+'-samples.json')),'successful measured guard')
+@@ -301,7 +301,7 @@
+         jobs={}
+         for role,kind,need_gib,cap_gib in [('raw','gpu',24,48),('prover','gpu',100,160),('guest','cpu',24,64)]:
+             jobs[role]=[sys.executable,'-IB',str(w.REPO/'scripts/zk60_resource_guard.py'),'run',
+-                        '--class',kind,'--label','astra-b6b-d86-8b-'+role,'--need-gib',str(need_gib),'--cap-gib',str(cap_gib),
++                        '--class',kind,'--label',w.LABEL+role,'--need-gib',str(need_gib),'--cap-gib',str(cap_gib),
+                         '--max-secs','14400','--result-json',str(root/f'd86-8b-{role}.guard.json'),
+                         '--log',str(root/f'd86-8b-{role}.log'),'--',sys.executable,'-IB',str(Path(__file__).resolve()),
+                         role,str(root),'--adapter-sha256',a.adapter_sha256]

@@ -987,6 +987,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 11:32 UTC, speed, 8B: three prover lanes reach 37.8 proved positions a second (42.6
+    times raw inference); a fourth adds nothing [MEASURED by a Claude measurement agent, outside the
+    frozen two-lane protocol; read back by Claude].** With three lanes the witness sealing is fully
+    hidden, and the 32 block proofs set the pace, which caps 8B on this machine near 38.5 positions a
+    second (about 42×) until the block proofs themselves get faster. All 108 receipts of the two runs
+    were accepted by the separate CPU verifier, and every next token equals the raw model's.
     **Dec 1, 10:58 UTC, speed, 8B: 45.2 times raw inference with both changes, and the proof bytes
     are unchanged [MEASURED by Antigravity, read back by Claude].** Adding the output stage on the GPU to
     the change below gives 35.7 proved positions a second against 1,612 raw. The output stage itself
