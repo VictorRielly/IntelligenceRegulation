@@ -149,26 +149,17 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor, refreshed Dec 1, 09:14 UTC; item (3) updated 20:50 UTC** (each with Claude's recommendation; the dated entries
-below and the coordination file hold the evidence). (1) *Direction:* product next (app, pilots, J in
-the app) or more speed research. Recommended: product first with development pilots, while the
-cheap speed levers below run in parallel. (2) *Which profile pilots use, and their label before D63:*
-recommended J (31.3 MB receipts), labelled "development, public content only", once Astra has put J
-into the app. (3) *8B speed:* measured in the benchmark-only 8B code: 35.7 proved positions a second
-(45.2×, from 52.7×), and 37.8 (42.6×) with three lanes; the scheduling levers left add at most a few
-percent. Whether to port these changes into a real 8B serving path waits for Victor and Sol's review.
-Recommended: hold unless an 8B product is wanted soon; larger gains need (5). (4) *Small receipt, next step:* the GPU offload of
-the drafted fourth speed batch first (it lifts J only to about 19 to 23 positions a second, because the
-GPU then limits), then a denser first fold or a narrower first stage (Victor's idea; a protocol change,
-so it belongs with (5)). (5) *The D80 protocol choice* (`ZK60_NEXT_PROTOCOL_CANDIDATES.md`). (6) *Privacy
-acceptance* of P1 after the evidence gate. (7) *D85:* confirm or change the answers a collaborator gave
-on Victor's behalf on Nov 29. (8) *The 8B small receipt* (about 36 to 38 MB, not built). (9) *The
-8B-only speed bundle* (`agy/bundle-of1-r81`). (10) *The guard:* may independent CPU checks run in
-parallel with each other. Still open from before: crashes, whether a server should survive an internal
-crash in-process or a restart by the app is enough [Nov 26, 03:08 UTC]; and whether the checker may
-verify a resident block once per call (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]. Overtaken since:
-Sol's cited records are now committed at the console's direction (Dec 1), and the W16R2 Lean port went
-ahead (merged Nov 29 and 30).
+**Waiting for Victor, refreshed Dec 1, 21:10 UTC** (each with Claude's recommendation; the dated entries
+below and the coordination file hold the evidence). Victor answered the ten items of 09:14 UTC on Dec 1
+(D87 to D93 in the decisions register: pilots use J; the 8B serving path later and on other hardware;
+the small receipt's next step from 23:02 US Pacific; the 8B small receipt is to be built; the 8B bundle
+merged; independent CPU checks may run in parallel; servers recover in-process). Still open: (1) the
+scope of the product direction's licence, asked of Victor on Dec 1; (2) *the D80 protocol choice*
+(`ZK60_NEXT_PROTOCOL_CANDIDATES.md`), explained to Victor on Dec 1; (3) *privacy acceptance* of P1
+for the profile the pilots or the app will use, after the evidence gate, explained on Dec 1; (4) *D85:*
+confirm or change the answers a collaborator gave on Victor's behalf on Nov 29, relayed to him on
+Dec 1; (5) whether the checker may verify a resident block once per call (`HL_A26_VERIFY_ONCE`)
+[Nov 28, 20:47 UTC], with the conditions it would need stated to Victor on Dec 1.
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
