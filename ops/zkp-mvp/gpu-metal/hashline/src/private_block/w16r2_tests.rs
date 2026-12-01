@@ -896,6 +896,7 @@ fn open_fast_all_call_sites_byte_identical() {
                 pending = oc;
                 let end = pos_tag(&tr);
                 let seg = wire::Segment {
+                    b6b_open: core.b6b_open,
                     b_root: Some(cur.root()),
                     a_root: core.a_root,
                     h_root: core.h_root,
