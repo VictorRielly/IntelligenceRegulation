@@ -701,10 +701,10 @@ fn prove_inner(
     }
     hc.push(lay.logup_sum_claim());
     protocol::check_opening(&ac, lay.log_n, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, A_GROUPS, tr)?;
-    let a_open = pcs::open_zk(&a, &ac, tr);
+    let a_open = pcs::open_zk_fast(&a, &ac, tr);
     drop(a);
     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
-    let h_open = pcs::open_zk(&h, &hc, tr);
+    let h_open = pcs::open_zk_fast(&h, &hc, tr);
     drop(h);
     let closes = if let Some(owner) = owner {
         let mut claims = pending_b;

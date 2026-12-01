@@ -50,9 +50,22 @@ pub use metal::{fold_rows_host_for_test as metal_fold_rows_host_for_test, fold_r
 pub use metal::{a8_opts as metal_a8_opts, fold_capture_for_test as metal_fold_capture_for_test, fold_rows_host_a8 as metal_fold_rows_host_a8, fold_rows_host_m11_for_test as metal_fold_rows_host_m11_for_test, fold_segments_a8 as metal_fold_segments_a8, fold_segments_a8_opts as metal_fold_segments_a8_opts, set_a8_fold_for_test as metal_set_a8_fold_for_test, A8Form as MetalA8Form, A8Opts as MetalA8Opts, A8Seg as MetalA8Seg, FoldCapture as MetalFoldCapture};
 // [Opt 1] tests: the 1-CB row-sparse GPU opening fold and its switch/counters
 #[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
-pub use metal::fold_rows_sparse_for_test as metal_fold_rows_sparse_for_test;
+pub use metal::{
+    fold_rows_sparse_for_test as metal_fold_rows_sparse_for_test,
+    fold_rows_sparse_reg8_for_test as metal_fold_rows_sparse_reg8_for_test,
+    last_sparse_fold_reg8_timings_for_test as metal_last_sparse_fold_reg8_timings_for_test,
+    set_sparse_fold_min_tg_for_test as metal_set_sparse_fold_min_tg_for_test,
+};
 #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
-pub use metal::{set_sparse_fold_for_test as metal_set_sparse_fold_for_test, sparse_fold_calls_for_test as metal_sparse_fold_calls_for_test, sparse_fold_fallbacks_for_test as metal_sparse_fold_fallbacks_for_test, sparse_fold_for_test as metal_sparse_fold_for_test};
+pub use metal::{
+    set_sparse_fold_for_test as metal_set_sparse_fold_for_test,
+    set_sparse_fold_reg8_for_test as metal_set_sparse_fold_reg8_for_test,
+    sparse_fold_calls_for_test as metal_sparse_fold_calls_for_test,
+    sparse_fold_fallbacks_for_test as metal_sparse_fold_fallbacks_for_test,
+    sparse_fold_for_test as metal_sparse_fold_for_test,
+    sparse_fold_reg8_calls_for_test as metal_sparse_fold_reg8_calls_for_test,
+    sparse_fold_reg8_for_test as metal_sparse_fold_reg8_for_test,
+};
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
 pub fn metal_set_sparse_fold_for_test(_on: Option<bool>) -> Option<bool> {
     None
@@ -62,7 +75,19 @@ pub fn metal_sparse_fold_for_test() -> bool {
     false
 }
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn metal_set_sparse_fold_reg8_for_test(_on: Option<bool>) -> Option<bool> {
+    None
+}
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn metal_sparse_fold_reg8_for_test() -> bool {
+    false
+}
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
 pub fn metal_sparse_fold_calls_for_test() -> u64 {
+    0
+}
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn metal_sparse_fold_reg8_calls_for_test() -> u64 {
     0
 }
 #[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
@@ -81,6 +106,23 @@ pub fn metal_fold_rows_sparse_for_test(
     _pads: Option<(&[u64], usize)>,
 ) -> Result<Option<Vec<Vec<crate::field::Fp2>>>, String> {
     Ok(None)
+}
+#[cfg(all(test, not(all(feature = "gpu-metal", not(feature = "gpu-cuda")))))]
+#[allow(clippy::too_many_arguments)]
+pub fn metal_fold_rows_sparse_reg8_for_test(
+    _src: &[u64],
+    _rows: usize,
+    _n: usize,
+    _nn: usize,
+    _ir: usize,
+    _rhos: &[Vec<crate::field::Fp2>],
+    _pads: Option<(&[u64], usize)>,
+) -> Result<Option<Vec<Vec<crate::field::Fp2>>>, String> {
+    Ok(None)
+}
+#[cfg(all(test, not(all(feature = "gpu-metal", not(feature = "gpu-cuda")))))]
+pub fn metal_last_sparse_fold_reg8_timings_for_test() -> (f64, f64, f64, f64) {
+    (0.0, 0.0, 0.0, 0.0)
 }
 // [A4] the witness weight products on the device (exact; the CPU stays the
 // reference and the default, `private_block/witness.rs`)
@@ -135,6 +177,17 @@ pub fn metal_sc_chain_fast_batches_for_test() -> u64 {
 pub fn metal_sc_chain_fast_fallbacks_for_test() -> u64 {
     0
 }
+// [OPT-NEXT-2b] orthogonal opening switches (`HL_METAL_OPEN_SKIP_TABLES=1`, `HL_METAL_OPEN_HOST_GATHER=1`,
+// composite `HL_METAL_OPEN_FAST=1`, all default off)
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub use metal::{
+    gather_columns_host_tiled, host_tiled_gather_calls_for_test, open_fast_calls_for_test,
+    open_fast_for_test, open_fast_on, open_host_gather_for_test, open_host_gather_on,
+    open_skip_tables_for_test, open_skip_tables_on, set_open_fast_for_test,
+    set_open_host_gather_for_test, set_open_skip_tables_for_test,
+};
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub(crate) use metal::record_open_fast_call;
 
 /// [A4] Without the Metal backend no witness product runs on a device: `Ok(None)`
 /// sends every caller to its CPU path.
@@ -188,6 +241,72 @@ impl Drop for RequiredGuard {
     fn drop(&mut self) {
         REQUIRED_TEST.with(|c| c.set(self.prev));
     }
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` path is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_on() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the unread-table skip switch is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_skip_tables_on() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the unread-table skip test switch is a constant-false stub.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn set_open_skip_tables_for_test(_on: Option<bool>) -> Option<bool> {
+    None
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the unread-table skip switch is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_skip_tables_for_test() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the host tiled gather switch is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_host_gather_on() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the host tiled gather test switch is a constant-false stub.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn set_open_host_gather_for_test(_on: Option<bool>) -> Option<bool> {
+    None
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the host tiled gather switch is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_host_gather_for_test() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` test switch is a constant-false stub.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn set_open_fast_for_test(_on: Option<bool>) -> Option<bool> {
+    None
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend the fast `open_zk_fast` path is never active.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_for_test() -> bool {
+    false
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend zero `open_zk_fast` fast-path calls occur.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn open_fast_calls_for_test() -> u64 {
+    0
+}
+
+/// [OPT-NEXT-2b] Without the Metal backend zero row-outer tiled host gather calls occur.
+#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+pub fn host_tiled_gather_calls_for_test() -> u64 {
+    0
 }
 
 /// **ROUND 2 (R2-5): GPU MODE FAILS CLOSED.** Every place a device entry
