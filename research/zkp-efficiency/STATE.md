@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-01: Claude researcher tick 85, does the endpoint's hiding survive two planes in one commitment (claude-cycle, queue item 126)
+
+**PASS with a correction to tick 82, reading plus one toy run of an existing rank script** (no web); no prover run, no build, no Git. Triage material (a joint endpoint changes the statement, proof bytes and verifier; needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-01T11:43Z.
+[Handoff](handoffs/20261201-claude-tick85-joint-endpoint-hiding.md), script `20261201-claude-tick85-joint-endpoint-rank-toy.py`, output `...rank-toy.out.txt`.
+- **The single-endpoint argument carries over if the commitment has 2 * (claims + 1) = 6 mask rows** (a pair a claim and a proximity pair), the rule `boundary.rs:148-150, 186-188` already derives and enforces. So the joint endpoint is **70 rows (64 + 6)**, not tick 82's "69 to 71": 69 (today's five-row budget reused) discloses one dimension (toy: 4 of 16 unknowns at n = 4) and is withdrawn; 71 is sound but `BoundarySpec` refuses any declared count other than the derived one. Plain joint figure 1,102,272 to 1,104,512 B [DERIVED, tick 82's 2,240 B a row].
+- **Pads:** per row (`d <= q_pad`), one set of opened columns; two claims add nothing across rows. Toy [MEASURED, linear model only]: 0 disclosed at 6 mask rows (2 groups), 0 for one claim with a proximity pair.
+- **What the rank tool needs:** a joint role (70 rows, 2 groups, rank(rho) 6) with H-pad, H-pair for two claims, H-prox; the A-side terminals of the first and last blocks now meet in one commitment (coupling by the proximity vector and the columns, to be checked); `audit_claims` is not called for endpoints today (it needs `prox + 2 == rows`) but is for boundaries; the native joint-view script is on `origin/zk60-native-jointview` only, roles fixed A/H/Input/Output; the fibre and view scripts hard-code 2 vectors and 7 weights. The run-wide rank tool and the D8/D11 root-history obligation stay open (unchanged in kind).
+- **Test (not scheduled):** T-E2, `BoundarySpec` at sites = 2 over two stacked planes with claims on disjoint halves, audit plus verifier, with negative controls (rows data + 5 or + 7, shared pair, proximity touch). Effect: 4 fewer committed rows (65,536 base words), no time effect, about 0.42 MB.
+
 ## 2026-12-01: Claude researcher tick 84, where the 8B seal's 3 s a request go and what would shorten it (claude-cycle, queue item 140)
 
 **PARTIAL PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule and seal-pass question on a benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T11:39:30Z.
