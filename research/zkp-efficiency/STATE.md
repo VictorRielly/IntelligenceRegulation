@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-01: Claude researcher tick 88, what a release-at-empty-queue fork schedule would change at 8B (claude-cycle, queue item 144)
+
+**PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule change in the benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T20:17Z.
+[Handoff](handoffs/20261201-claude-tick88-release-at-empty-queue.md).
+- **Two small changes, none in `run_fork.rs`, the verifier or the finisher** (patch lines of `d86_8b_w16r2_d55_serve_v2.patch`): `turns.leave_prove()` after `drop(tx)` (2367; the guard is idempotent, 2390 stays as backstop), and fork workers taking a pool from a free list of six instead of `pools[w]` (2286, 2322), so forks in flight stay at six. About 25 lines (DERIVED). The join stays on the lane thread's scope. The verifier does not use `fork_pools`; the finisher already overlaps the next forks and holds no planes.
+- **Memory:** planes 0.2757 GiB a block (ASSUMED, the 3B block's 296,030,208 B), 8.82 GiB a request, 1.65 GiB for six forks in flight, two retained requests 17.64 GiB against 32 GiB; the free-list form adds no plane bytes (planes die at the S2 drops, `protocol.rs:4126-4149`; the budget counter is released at hand-over, so it runs ahead by up to 1.65 GiB today too). Two independent worker sets would add six forks of unmeasured non-plane state.
+- **Limits:** T-F1 measured four workers free 0.29 to 0.31 s early (last send 3.530 s, forks 26-29 end 3.537-3.559, forks 30-31 to 3.852); applies from three lanes (at two the next request is still sealing). The gain is +2.0% to +6.3% priced (T-F1's own read-back about 3%, at T-F2's kill line), so T-F2 stays held; the shipped stream path needs a second hook through `prove_at_turn` (wider). Window-based figures (forks window, `MetalSnap` deltas) would overlap and need recomputing. Plane count per 8B block is still item 142.
+
 ## 2026-12-01: Claude researcher tick 87, which tests give the claim audit two claims on different data of one commitment (claude-cycle, queue item 143)
 
 **PASS on the letter, with a limit; reading only** (no web); no run, no build, no Git. Triage material (coverage inventory for T-E2; a joint endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-01T16:14Z.
