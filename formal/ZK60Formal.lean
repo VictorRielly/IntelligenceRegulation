@@ -709,3 +709,7 @@ import ZK60Formal.OracleKernel
 import ZK60Formal.FirstFoldKernel
 import ZK60Formal.HonestShieldHooksComp
 import ZK60Formal.HonestShieldBndOracle
+import ZK60Formal.B6bTowerGeom
+import ZK60Formal.B6bTowerIface
+import ZK60Formal.JGeom
+import ZK60Formal.JRunAccept
