@@ -976,6 +976,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 22:05 UTC, checking speed: the checker no longer repeats a check on a block it has
+    just checked (D96) [built and measured by a Claude agent; read back by Claude].** Within one
+    verification, the resident checker used to check and hash each block, then check it again. It
+    now skips the repeat when the block is the very same object, held in memory until the check
+    ends, at the same shape; every block is still checked and hashed once per verification. On the
+    installed receipt one verification fell from 3.84 s to 3.19 s (17%; 5 runs each, machine not
+    quiet). All 1,076 library tests pass. Merged locally; not yet pushed.
     **Dec 1, 21:28 UTC, speed, 8B: Antigravity's 8B bundle is merged (D91), not yet published
     [gate run by a Claude agent; read back by Claude].** Two optional GPU switches measured 3.4% faster
     on the 8B stream on Nov 23 are now in the prover, off by default. All 1,073 library tests pass, and
