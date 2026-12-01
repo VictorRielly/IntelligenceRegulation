@@ -987,6 +987,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 16:15 UTC, receipt size, 8B option: the test it would need is small (tick 87)
+    [COUNTED by the researcher from the test code; checked by Claude].** The joint commitment of tick
+    85 would let two claims each cover one half of a commitment's data. The code's claim check has
+    no rule against that, and the existing tests already cover most of its refusals, but no test yet
+    checks such a pair all the way through the verifier, so that test (T-E2) would be the first. It
+    is small: one new way to build a claim and one new shape. Not scheduled; the joint commitment
+    itself is Victor's to decide.
     **Dec 1, 12:27 UTC, speed, 8B: the fork-tail lever is too small to build [MEASURED by a Claude
     measurement agent, trace T-F1, two requests; read back by Claude].** At the end of each request's
     block proofs the GPU is still busy about 60% of the time (against 87% in the middle), so finishing
