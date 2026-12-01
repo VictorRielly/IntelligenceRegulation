@@ -976,6 +976,16 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 23:40 UTC, receipt size, 8B: the small receipt is built, 38.4 MB a request against 818.7
+    MB (D90) [MEASURED by Antigravity, three passes; merged-tree gate and read-back by Claude].**
+    A development profile on the 8B shape with test weights (the shape of the 818.7 MB anchor, not
+    trained 8B weights): the 32 blocks packed as in the classifier's small receipt, and one joint
+    commitment over the 31 boundaries between them. Proving takes 10.3 s a request (12.4 proved
+    positions a second, one request at a time; the installed-equivalent 8B profile takes about 3.7 s),
+    checking 3.3 s; 97 bits of soundness for the whole run. All 15 tamper controls were refused,
+    every existing profile is byte-identical, and all 1,079 library tests pass on the merged code.
+    Not covered yet: trained 8B weights with the token stages, Lean, privacy acceptance. Merged
+    locally.
     **Dec 1, 23:16 UTC, Lean for J: the whole later part of the commitment provably hides [Claude
     Lean agent; statements read by Claude; a second reading of its modelling against the code is
     under way].** Composing the levels of 22:30: from its second level down to its last, what the
