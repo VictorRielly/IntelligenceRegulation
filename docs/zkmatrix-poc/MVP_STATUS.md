@@ -979,6 +979,14 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 09:10 UTC, speed: what the two cheapest levers would buy [priced by Antigravity from
+    the code and today's measurements, not measured; read back by Claude].** 8B: running the
+    model's input and output stages alongside the other lane's work, or moving the output stage
+    to the GPU, prices at about 35 to 36 proved positions a second, and both together at about 36.6
+    (about 44× instead of 52.7×), close to the 38.6 the block proofs alone allow. Small receipt:
+    moving the commitment hashing to the GPU (the drafted fourth speed batch) lifts J only to about
+    19 to 23 positions a second, because the GPU then becomes the limit; more needs less GPU work,
+    such as a denser first fold or a narrower first stage (Victor's idea). Neither is scheduled.
     **Dec 1, 08:49 UTC, speed and size: where a small-receipt request's proving time goes now
     [MEASURED by Antigravity on one trained J request with timing clocks; read back by Claude].** One
     request: 38.0 s of wall and 166 CPU-seconds (the installed profile's request takes about 11 s),
