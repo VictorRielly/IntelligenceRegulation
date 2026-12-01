@@ -1892,8 +1892,10 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                  mut joint: Option<&mut super::joint_boundary::StageIo<'_, '_>>) -> Result<(), String> {
     use super::joint_boundary::{io_lane, Lane};
     let s = def.slot;
-    let selected = joint.as_ref().and_then(|_| match s {
-        SC_IO_IN => Some(Lane::In), SC_IO_OUT => Some(Lane::Out), _ => None,
+    let selected = joint.as_ref().and_then(|io| match s {
+        SC_IO_IN if io.handles(Lane::In) => Some(Lane::In),
+        SC_IO_OUT if io.handles(Lane::Out) => Some(Lane::Out),
+        _ => None,
     });
     if let Some(lane) = selected {
         if def.tabs.iter().filter(|t| matches!(t, Tab::Priv(p) if io_lane(p.cm) == Some(lane))).count() != 1

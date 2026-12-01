@@ -1,6 +1,6 @@
 //! Additive Shieldstral T128 public-development block core.
 
-use super::{layout::Layout, shape::{Shape, W16B6B_SHIELD_T128_H24}};
+use super::{layout::Layout, shape::Shape};
 use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
 use astra_column_multiproof::wide::TowerWire;
 use crate::gpu::{metal_first_fold::FirstFoldBackendMode, metal_wide::WideBackendMode};
@@ -43,22 +43,34 @@ pub(super) fn joint_row_encoder() -> Result<impl B6bWideRowEncoder, String> {
 
 pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
 
-pub(super) fn revision2(sh: &Shape) -> bool { sh.profile == super::shape::W16B6B_SHIELD_T128_H24_V2 }
+pub(super) fn revision2(sh: &Shape) -> bool {
+    matches!(sh.profile, super::shape::W16B6B_SHIELD_T128_H24_V2 | super::shape::W16B6B_8B_T128_H24_V2)
+}
 
 fn policy(q: usize) -> PadPolicy { PadPolicy { words_per_row: q, sample_count: q } }
 fn err(e: impl std::fmt::Debug) -> String { format!("B6b compact block: {e:?}") }
 
 fn schedules(lay: &Layout) -> Result<[SourceSchedule; 2], String> {
     if !enabled(lay.shape()) {
-        return Err("B6b tower needs the separately named classifier profile".into());
+        return Err("B6b tower needs an opt-in compact block profile".into());
     }
     let old = lay.shape().log_cols as u32;
     let a = SourceSchedule::new(old, lay.a_data_rows, lay.a_site_rows().len()/2, 20).map_err(err)?;
     let h = SourceSchedule::new(old, lay.h_data_rows, lay.h_site_rows().len()/2, 20).map_err(err)?;
-    if (lay.a_mask_base, lay.h_mask_base, lay.m_rows()) != (2280, 2516, 50)
-        || (a.layout().rows(), h.layout().rows()) != (36, 40)
-    {
-        return Err("unexpected installed Shieldstral layout for B6b".into());
+    if super::shape::is_w16b6b_shield_profile(lay.shape().profile) {
+        if (lay.a_mask_base, lay.h_mask_base, lay.m_rows()) != (2280, 2516, 50)
+            || (a.layout().rows(), h.layout().rows()) != (36, 40)
+        {
+            return Err("unexpected installed Shieldstral layout for B6b".into());
+        }
+    } else {
+        let total_rows = a.layout().rows() + h.layout().rows();
+        if old != 14 || lay.m_rows() != 50 || a.layout().rows() == 0 || h.layout().rows() == 0 || !(65..=128).contains(&total_rows) {
+            return Err(format!(
+                "unexpected 8B compact layout for B6b: log_cols={old}, m_rows={}, wide_rows=({}, {})",
+                lay.m_rows(), a.layout().rows(), h.layout().rows()
+            ));
+        }
     }
     Ok([a,h])
 }
@@ -179,6 +191,10 @@ pub(super) fn tower_error() -> f64 {
     fold_lines + columns + ((1u64<<16)+4096) as f64/field
 }
 
+pub(super) fn tower_error_for(lay: &Layout) -> Result<f64, String> {
+    Ok(tower_error_of(&tower(lay)?))
+}
+
 pub(super) fn classifier_tower_error(sh: &Shape) -> f64 {
     if !enabled(sh) { return 0.0; }
     if !revision2(sh) { return tower_error(); }
@@ -217,7 +233,7 @@ pub(super) fn tower_error_of(t: &Tower) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::private_block::{protocol, run, shape, token_io::classify};
+    use crate::private_block::{protocol, run, shape::{self, W16B6B_SHIELD_T128_H24}, token_io::classify};
 
     #[test]
     fn b6b_is_additive_and_keeps_the_native_circuit_layout() {
@@ -316,5 +332,36 @@ mod tests {
         // w16b6b_run_accounting.out.txt: 2^-103.6534 a block, 2^-98.9530 over 26 blocks
         assert!((-fixed.log2() - 103.6534).abs() < 1e-3);
         assert!((-(26.0 * fixed).log2() - 98.9530).abs() < 1e-3);
+    }
+
+    #[test]
+    fn d90_8b_compact_layout_matches_sol_count_and_keeps_rate2_endpoints() {
+        let base = crate::private_block::range16_tests::built(shape::W16R2_8B_T128_H24);
+        let compact = crate::private_block::range16_tests::built(shape::W16B6B_8B_T128_H24_V2);
+        let (base_sh, _, _, _) = crate::private_block::range16_tests::case(base, 3);
+        let (sh, _, _, _) = crate::private_block::range16_tests::case(compact, 3);
+        let la = Layout::for_shape(&base_sh).unwrap();
+        let lb = Layout::for_shape(&sh).unwrap();
+        assert_eq!(shape::W16R2_PROFILES.len(), 3);
+        assert!(shape::W16R2_PROFILES.iter().all(|s| s.profile != sh.profile));
+        assert!(enabled(&sh) && revision2(&sh));
+        assert!(!shape::is_w16b6b_shield_profile(sh.profile));
+        assert_ne!(base_sh.hash_tag(), sh.hash_tag());
+        assert_eq!((la.a_data_rows, la.h_data_rows, la.m_rows()), (lb.a_data_rows, lb.h_data_rows, lb.m_rows()));
+        assert_eq!((lb.a_mask_base, lb.h_mask_base, lb.m_rows()), (2280, 2516, 50));
+        // Retains W16R2 8B external endpoint geometry (log_n=14, inv_rate=2, rows=37) while using log-21 NTT.
+        assert_eq!((sh.endpoint_log_n, sh.endpoint_inv_rate, sh.endpoint_rows, protocol::ntt_log_at(&sh)), (14, 2, 37, 21));
+        let [sa, sh_sched] = schedules(&lb).unwrap();
+        assert_eq!((sa.layout().rows(), sh_sched.layout().rows()), (36, 40));
+        let t = tower(&lb).unwrap();
+        let s = t.wire_shapes();
+        assert_eq!(s.a.physical_lanes() + s.h.physical_lanes(), 78);
+        assert_eq!(s.fold_rounds, [7, 6, 6]);
+        assert_eq!((s.w2.width(), s.w2.pads(), s.w2.checks(), s.w2.depth(), s.w2.logical_rows()), (1 << 15, 138, 138, 18, 33));
+        assert_eq!((s.w3.width(), s.w3.pads(), s.w3.checks(), s.w3.depth(), s.w3.logical_rows()), (1024, 120, 120, 15, 33));
+        assert_eq!((s.w4.width(), s.w4.pads(), s.w4.checks(), s.w4.depth(), s.w4.logical_rows()), (2048, 120, 120, 16, 1));
+        let err = tower_error_for(&lb).unwrap();
+        // /2 raises W2 from 120 checks at depth 20 to 138 checks at depth 18 -> 104.0138 bits/block.
+        assert!((-err.log2() - 104.0138).abs() < 1e-3, "unexpected 8B /2 block tower error: {}", -err.log2());
     }
 }

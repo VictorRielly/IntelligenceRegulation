@@ -333,6 +333,21 @@ pub(crate) fn d55_run_profile(base: &str) -> Option<&'static str> {
     D55_RUN_PROFILES.iter().find(|(_, b)| *b == base).map(|(d, _)| *d)
 }
 
+/// **D90 (development profile only; no production or privacy claim, D63):**
+/// Opt-in 8B T128 H24 compact-block + joint-boundary (`J31`) D55 fork/join
+/// base run profile and its D55 fork-run profile. Neither is on any registered
+/// list (`ACCURACY_RUN_PROFILES` and `D55_RUN_PROFILES` are unchanged).
+/// Lengths match `RUN_PROFILE_R13_8B_T128_H24` (63 B) and
+/// `RUN_PROFILE_D55_R13_8B_T128_H24` (113 B) so constructor lengths (75 / 125 B)
+/// match already-audited W-2 / J-7a clearances.
+pub(crate) const RUN_PROFILE_W16B6J_8B_T128_DEV: &str = "hashline-zk-mr1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/2";
+pub(crate) const D55_DEV_J31_MARKER: &str = "d55-commit-fork-join-run/dev-opt-in-d90-j31-01/v1/";
+pub(crate) const RUN_PROFILE_D55_W16B6J_8B_T128_DEV: &str = "hashline-zk-mr1/d55-commit-fork-join-run/dev-opt-in-d90-j31-01/v1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/2";
+
+pub(crate) fn is_d55_joint_dev_run_profile(p: &str) -> bool {
+    p == RUN_PROFILE_W16B6J_8B_T128_DEV
+}
+
 /// One run's geometry: the per-block shape, how many blocks, and the run's own
 /// profile id. A run is a NEW profile under D17 — its own transcript, its own
 /// digests — so no byte of any single-block profile moves.
@@ -372,6 +387,10 @@ fn registered_block_shape(profile: &str, sh: &Shape) -> Option<Result<Shape, Str
     // rebuilt through the same door as the R13 classifier's
     if let Some(block) = w16r2_dev_classify_block(profile) {
         return Some(Shape::accuracy_trained(block, &cal, sh.f_e, sh.accuracy_gate_shift));
+    }
+    // D90: opt-in 8B compact+J31 development blocks-only run profile (unregistered, D63)
+    if profile == RUN_PROFILE_W16B6J_8B_T128_DEV {
+        return Some(Shape::accuracy_trained(super::shape::W16B6B_8B_T128_H24_V2, &cal, sh.f_e, sh.accuracy_gate_shift));
     }
     // W16 (D54), the privacy gate's W16 re-check: TEST-ONLY run identities over
     // the W16 block profiles (W16 registers no run profile yet), so that the
@@ -1259,6 +1278,9 @@ pub(crate) fn prove_run(st: &RunStatement, blocks: &[BlockPublic], src: &mut dyn
 pub(crate) fn prove_run_with(st: &RunStatement, blocks: &mut dyn BlockSource, src: &mut dyn RunWitnessSource, externals: Endpoints, sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>) -> Result<RunStats, String> {
     use std::time::Instant;
     let (sh, l) = (&st.rs.sh, st.rs.l);
+    if is_d55_joint_dev_run_profile(st.rs.profile) {
+        return Err("private run: D90 8B compact+J31 development profile requires the D55 fork/join path, not sequential D12a".into());
+    }
     as_many_blocks_as_the_statement(st, blocks.count())?;
     protocol::fits_the_ntt_tables(sh)?;
     // RULINGS CS-1 and CS-4: the blocks and the endpoint policy, before the
@@ -1426,6 +1448,9 @@ impl<'a> RunVerifier<'a> {
     /// statement's — never a frame's.
     fn start(st: &'a RunStatement, blocks: &'a mut dyn BlockSource) -> Result<RunVerifier<'a>, String> {
         let sh = &st.rs.sh;
+        if is_d55_joint_dev_run_profile(st.rs.profile) {
+            return Err("private run: D90 8B compact+J31 development profile requires the D55 fork/join verifier, not sequential D12a".into());
+        }
         as_many_blocks_as_the_statement(st, blocks.count())?;
         protocol::fits_the_ntt_tables(sh)?;
         // RULINGS CS-1 and CS-4: the blocks and the endpoint policy, before

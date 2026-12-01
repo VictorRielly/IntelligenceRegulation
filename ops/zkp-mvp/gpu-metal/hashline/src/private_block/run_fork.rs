@@ -101,8 +101,10 @@ use super::super::hash_domain;
 pub(crate) const D55_REAL_CONTENT_PRIVACY_GATE_PASSED: bool = false;
 #[cfg(test)]
 use super::super::run_capture as capture;
-use super::super::wire::fork::{self as fw, ForkFrame, TailFrame};
+use super::super::wire::fork::{self as fw, CompactForkFrame, CompactTailFrame, ForkFrame, TailFrame};
+use super::super::{block_compact, joint_boundary};
 use super::*;
+use astra_column_multiproof::wide::JointWire;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Mutex};
@@ -126,6 +128,10 @@ const D12A_LINE_TAIL: &str = "/one-run-one-transcript";
 const D55_LINE_TAIL: &str = "/d55-commit-fork-join-registered-d60";
 /// D60: a REGISTERED D55 run's schedule-digest domain literal
 const D55_SCHEDULE_LITERAL: &[u8] = b"hashline/private-run-fork-schedule/d55-registered-d60/1";
+/// D90 (development profile only, D63): compact 8B + J31 parameter-line tail
+/// and schedule-digest domain literal
+const D55_J31_LINE_TAIL: &str = "/d55-commit-fork-join-dev-d90-j31";
+const D55_J31_SCHEDULE_LITERAL: &[u8] = b"hashline/private-run-fork-schedule/d55-dev-d90-j31/1";
 /// a TEST-ONLY fork identity's clause and literal (the prototype's)
 #[cfg(test)]
 const D55_TEST_LINE_TAIL: &str = "/d55-commit-fork-join-prototype-unregistered";
@@ -179,6 +185,16 @@ pub(crate) fn io_claim_list_len(sh: &Shape) -> usize {
     let logm = log.min(sh.endpoint_log_n);
     let part = |coords: usize| 8 + 8 + 16 + 8 + 16 * coords;
     8 + 16 + 8 + part(log) + 2 * part(logm)
+}
+
+/// The length of ONE J31 site claim list as `ForkJointClaims::join_zclaims`
+/// + `claim_bytes` encodes it at `sh` (1 data part of `log` coordinates +
+/// 1 site-ordinal/mask part of 0 coordinates).
+pub(crate) fn joint_io_claim_list_len(sh: &Shape) -> usize {
+    let plane = sh.t_pad * sh.d_pad;
+    let log = plane.next_power_of_two().trailing_zeros() as usize;
+    let part = |coords: usize| 8 + 8 + 16 + 8 + 16 * coords;
+    8 + 16 + 8 + part(log) + part(0)
 }
 
 /// the commit phase's generator domain (the `L - 1` boundary commitments)
@@ -426,6 +442,8 @@ fn seeded_generator(k: usize) -> Option<ZkRng> {
 /// none cannot make one. Its production constructor admits the REGISTERED
 /// D55 profile of the statement's base only (D60).
 pub(crate) struct D55OptIn {
+    /// D90 (development profile only, D63): opt in to the 8B compact+J31 fork profile
+    dev_joint_8b: bool,
     /// test builds only: whether a base with no registered D55 profile may
     /// fall back to its TEST-ONLY identity
     #[cfg(test)]
@@ -437,6 +455,16 @@ impl D55OptIn {
     /// statement's base.** A base with none is refused by [`ForkRun::new`].
     pub(crate) fn registered_profile() -> D55OptIn {
         D55OptIn {
+            dev_joint_8b: false,
+            #[cfg(test)]
+            test_only: false,
+        }
+    }
+    /// **D90 (development profile only; no production or privacy claim, D63):**
+    /// opt in to the 8B compact-block + `J31` joint-boundary D55 fork profile.
+    pub(crate) fn dev_8b_joint_j31() -> D55OptIn {
+        D55OptIn {
+            dev_joint_8b: true,
             #[cfg(test)]
             test_only: false,
         }
@@ -447,7 +475,7 @@ impl D55OptIn {
     /// string; W16 / W16R2 / rung-G harnesses)
     #[cfg(test)]
     pub(crate) fn unreviewed_prototype() -> D55OptIn {
-        D55OptIn { test_only: true }
+        D55OptIn { dev_joint_8b: false, test_only: true }
     }
 }
 
@@ -477,10 +505,38 @@ fn no_registered_profile(base: &str, _opt_in: &D55OptIn) -> Result<(String, bool
 /// its base; any other is refused by name (a test build's
 /// `D55OptIn::unreviewed_prototype()` gives it its test-only identity); and the
 /// result must not be a registered D12a run profile (CS-7).
-fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool), String> {
+fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool, Option<joint_boundary::JointConfig>), String> {
     let base = rs.profile;
     if TOKEN_IO_RUN_PROFILES.contains(&base) || is_classify_run_profile(base) {
         return Err(format!("D55: {base} is a token-I/O or classifier run profile; a D55 fork run forks blocks-only runs only"));
+    }
+    if is_d55_joint_dev_run_profile(base) {
+        #[cfg(test)]
+        let allowed = opt_in.dev_joint_8b || opt_in.test_only;
+        #[cfg(not(test))]
+        let allowed = opt_in.dev_joint_8b;
+        if !allowed {
+            return Err(format!("D90: {base} is an opt-in 8B compact+J31 development profile; use D55OptIn::dev_8b_joint_j31()"));
+        }
+        let cfg = joint_boundary::JointConfig::LLAMA_8B_J31;
+        if rs.l != cfg.blocks {
+            return Err(format!("D90: {base} requires L = {} blocks for J31, got {}", cfg.blocks, rs.l));
+        }
+        if !block_compact::revision2(&rs.sh) {
+            return Err(format!("D90: {base} requires the compact /2 8B block shape"));
+        }
+        let tail = base.strip_prefix("hashline-zk-mr1/").ok_or_else(|| format!("D90: {base} is not a hashline-zk-mr1 profile"))?;
+        let p = RUN_PROFILE_D55_W16B6J_8B_T128_DEV;
+        if p != format!("hashline-zk-mr1/{D55_DEV_J31_MARKER}{tail}") {
+            return Err(format!("D90: dev J31 profile {p:?} disagrees with marker and base {base:?}"));
+        }
+        if registered_block_shape(p, &rs.sh).is_some() {
+            return Err(format!("D90: the fork profile {p:?} is a registered D12a run profile"));
+        }
+        return Ok((p.to_string(), false, Some(cfg)));
+    }
+    if opt_in.dev_joint_8b {
+        return Err(format!("D90: D55OptIn::dev_8b_joint_j31() admits only {RUN_PROFILE_W16B6J_8B_T128_DEV}, not {base}"));
     }
     let (profile, test_only) = match d55_run_profile(base) {
         Some(p) => {
@@ -499,7 +555,7 @@ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool), Stri
     if registered_block_shape(&profile, &rs.sh).is_some() {
         return Err(format!("D55: the fork profile {profile:?} is a registered D12a run profile; a fork run's domain must be its own"));
     }
-    Ok((profile, test_only))
+    Ok((profile, test_only, None))
 }
 
 /// A D12a run statement under its D55 profile: the same geometry, blocks,
@@ -509,6 +565,7 @@ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool), Stri
 pub(crate) struct ForkRun<'a> {
     st: &'a RunStatement,
     profile: String,
+    joint: Option<joint_boundary::JointConfig>,
     /// test builds only: whether `profile` is a TEST-ONLY identity (the
     /// prototype's string, line and schedule literal) rather than a
     /// registered D55 run profile
@@ -648,6 +705,9 @@ pub(crate) enum ForkTamper {
     /// the same claims neither absorbed at the join NOR put into `B_block`'s
     /// opening (the cheater opens the boundary with its other site only)
     ClaimNotJoinedNorOpened { block: usize },
+    /// D90 Gate (3): on a J31 run, move block `a`'s outgoing J site claim into
+    /// block `b`'s incoming J site (and vice versa) when opening J31
+    JointSiteMoved { a: usize, b: usize },
 }
 
 /// **What the prover deviates in.** In a production build this carries
@@ -734,12 +794,13 @@ impl<'a> ForkRun<'a> {
     pub(crate) fn new(st: &'a RunStatement, opt_in: D55OptIn) -> Result<ForkRun<'a>, String> {
         // [A19] the profile's derivation is `fork_profile`'s (shared with
         // `ForkPlan::for_run`): the same checks, in the same order
-        let (profile, test_only) = fork_profile(&st.rs, &opt_in)?;
+        let (profile, test_only, joint) = fork_profile(&st.rs, &opt_in)?;
         #[cfg(not(test))]
         let _ = test_only;
         let fr = ForkRun {
             st,
             profile,
+            joint,
             #[cfg(test)]
             test_only,
         };
@@ -752,12 +813,77 @@ impl<'a> ForkRun<'a> {
         &self.profile
     }
 
+    pub(crate) fn is_joint_compact(&self) -> bool {
+        self.joint.is_some()
+    }
+
+    fn boundary_scale(&self) -> Result<i32, String> {
+        let first = *self.st.boundary_scales.first().ok_or("D90: joint boundary run requires at least one internal boundary")?;
+        if self.st.boundary_scales.iter().any(|&s| s != first) {
+            return Err("D90: all internal boundaries must share one approved scale".into());
+        }
+        Ok(first)
+    }
+
+    /// Derived conservative whole-run soundness accounting for a compact+J31
+    /// D55 run (`L` compact `/2` block towers + `L` legacy `M` openings + 2
+    /// retained external endpoints + 1 `J31` joint internal-boundary tower +
+    /// `L` blocks' LogUp and sumcheck terms). Derived directly from the
+    /// verifier-owned `wire_shapes()`; no existing profile's floor is touched.
+    pub(crate) fn whole_run_accounting(&self) -> Result<super::super::token_io::run::WholeRun, String> {
+        use super::super::token_io::{self, run as tio_run};
+        let cfg = self.joint.ok_or("D90: whole_run_accounting is for compact+J31 fork runs")?;
+        let sh = &self.st.rs.sh;
+        let l = self.st.rs.l;
+        if l != cfg.blocks {
+            return Err(format!("D90: expected {} blocks for J31 accounting, got {l}", cfg.blocks));
+        }
+        let lay = Layout::for_shape(sh)?;
+        let block_tower_err = block_compact::tower_error_for(&lay)?;
+        let j_tower = joint_boundary::installed_tower_for(cfg)?;
+        let j_err = joint_boundary::tower_error_of(&j_tower)?;
+        let r = sh.column_regime();
+        let mut col: Vec<f64> = Vec::with_capacity(l + 2);
+        let mask_col = token_io::mask_opening_log2();
+        for _ in 0..l {
+            col.push(mask_col);
+        }
+        let ep_col = token_io::regular_opening_log2(r, sh.endpoint_log_n, sh.endpoint_inv_rate, sh.opened_cols);
+        col.push(ep_col);
+        col.push(ep_col);
+        let column: f64 = col.iter().map(|x| x.exp2()).sum();
+        let field_log2 = 2.0 * (crate::field::P as f64).log2();
+        let logup_num: f64 = if let Some(blk_num) = tio_run::r13_block_logup_numerator(sh) {
+            (l as u128 * blk_num) as f64
+        } else {
+            let (n, rows) = tio_run::block_logup_size(sh);
+            (l as u128 * (n + 3 * rows - 1)) as f64
+        };
+        let logup = logup_num * (-field_log2).exp2();
+        let ep_field = token_io::regular_opening_field_log2(r, sh.endpoint_log_n, sh.endpoint_inv_rate);
+        let special = if r == super::super::shape::ColumnRegime::GeneralCode { 0 } else { 2 };
+        let special_field = if special == 0 { 0.0 } else { 2.0 * ep_field.exp2() };
+        let omitted = tio_run::omitted_bound(col.len(), special, special_field, l) + (l as f64) * block_tower_err + j_err;
+        let total_log2 = (column + logup + omitted).log2();
+        let floor_bits = (-total_log2).floor() as u32;
+        Ok(tio_run::WholeRun {
+            openings: col.len(),
+            column_log2: column.log2(),
+            logup_log2: logup.log2(),
+            omitted_log2: omitted.log2(),
+            total_log2,
+            floor_bits,
+            block_regime: r,
+            block_regime_openings: special,
+        })
+    }
+
     /// TEST BUILDS ONLY: the same statement under its TEST-ONLY identity even
     /// where the base has a registered D55 profile (D60's another-profile
     /// control: one statement, two constructor domains)
     #[cfg(test)]
     pub(crate) fn new_test_identity(st: &'a RunStatement) -> Result<ForkRun<'a>, String> {
-        let fr = ForkRun { st, profile: d55_profile_of(st.rs.profile), test_only: true };
+        let fr = ForkRun { st, profile: d55_profile_of(st.rs.profile), joint: None, test_only: true };
         fr.parameter_line()?;
         fr.census()?;
         Ok(fr)
@@ -766,6 +892,9 @@ impl<'a> ForkRun<'a> {
     /// whether this fork run hashes under a REGISTERED D55 run profile
     /// (always, in a production build)
     pub(crate) fn is_registered(&self) -> bool {
+        if self.joint.is_some() {
+            return false;
+        }
         #[cfg(test)]
         return !self.test_only;
         #[cfg(not(test))]
@@ -773,6 +902,9 @@ impl<'a> ForkRun<'a> {
     }
 
     fn line_tail(&self) -> &'static str {
+        if self.joint.is_some() {
+            return D55_J31_LINE_TAIL;
+        }
         #[cfg(test)]
         if self.test_only {
             return D55_TEST_LINE_TAIL;
@@ -781,6 +913,9 @@ impl<'a> ForkRun<'a> {
     }
 
     fn schedule_literal(&self) -> &'static [u8] {
+        if self.joint.is_some() {
+            return D55_J31_SCHEDULE_LITERAL;
+        }
         #[cfg(test)]
         if self.test_only {
             return D55_TEST_SCHEDULE_LITERAL;
@@ -810,6 +945,7 @@ impl<'a> ForkRun<'a> {
         let line = self.parameter_line()?;
         let sh = &self.st.rs.sh;
         let claims = io_claim_list_len(sh);
+        let jclaims = joint_io_claim_list_len(sh);
         let mut fixed: Vec<(String, usize)> = vec![("a transcript squeeze".to_string(), 47)];
         for (label, data) in D55_LABELS {
             match data {
@@ -817,8 +953,15 @@ impl<'a> ForkRun<'a> {
                 None => {
                     fixed.push((format!("`{label}` (no claim)"), absorb(label, 8)));
                     fixed.push((format!("`{label}` (one IO claim)"), absorb(label, claims)));
+                    if self.joint.is_some() {
+                        fixed.push((format!("`{label}` (one J31 site claim)"), absorb(label, jclaims)));
+                    }
                 }
             }
+        }
+        if self.joint.is_some() {
+            fixed.push(("`joint-boundary-statement`".to_string(), absorb("joint-boundary-statement", 32)));
+            fixed.push(("`joint-boundary-root`".to_string(), absorb("joint-boundary-root", 32)));
         }
         for u in hash_domain::path_labels(sh, Some(&line)) {
             for d in &u.data {
@@ -862,6 +1005,11 @@ impl<'a> ForkRun<'a> {
     pub(crate) fn parameter_line(&self) -> Result<String, String> {
         let base = self.st.parameter_line()?;
         let stem = base.strip_suffix(D12A_LINE_TAIL).ok_or("D55: the base run's parameter line does not end in its one-transcript claim")?;
+        if let Some(cfg) = self.joint {
+            let jwords = joint_boundary::geometry_words_for(cfg)?;
+            let acct = self.whole_run_accounting()?;
+            return Ok(format!("{stem}/{jwords}/whole-run-floor-{}-bits{}", acct.floor_bits, self.line_tail()));
+        }
         Ok(format!("{stem}{}", self.line_tail()))
     }
 
@@ -892,7 +1040,24 @@ impl<'a> ForkRun<'a> {
         let (st, l) = (self.st, self.st.rs.l);
         let mut lines = vec![self.parameter_line()?];
         lines.extend(Layout::for_shape(&st.rs.sh)?.describe());
-        if self.is_registered() {
+        if let Some(cfg) = self.joint {
+            lines.push(format!(
+                "phase 1 (commit): {} internal boundary planes committed jointly in J31 ({} sites, one root absorbed via joint-boundary-statement and joint-boundary-root); then pb-fork-s0 = {l}",
+                cfg.planes, cfg.sites
+            ));
+            for k in 0..l {
+                lines.push(format!(
+                    "fork {k:02} of {l}: S0, then pb-run-fork {k} and pb-run-fork-block; compact /2 A/H tower and legacy M; mixed IO ({} / {}); J31 and external endpoint openings in phase 3",
+                    if k == 0 { "external input endpoint" } else { "J31 internal boundary" },
+                    if k + 1 == l { "external output endpoint" } else { "J31 internal boundary" }
+                ));
+            }
+            lines.push(format!(
+                "phase 3 (join): the {l} forks in block order (pb-join-fork, pb-join-state, pb-join-in-claims, pb-join-out-claims), then pb-fork-s1 = {l}; then J31 opened once over all {} sites, then the external input endpoint (block 0 slot 21), then the external output endpoint (block {} slot 22)",
+                cfg.sites,
+                l - 1
+            ));
+        } else if self.is_registered() {
             let b = l.saturating_sub(1);
             lines.push(format!("phase 1 (commit): the {b} internal boundaries (boundary k after block k), committed in boundary order on the run transcript, each root absorbed (pb-fork-commit-root k, B, rows, log-cols); then pb-fork-s0 = {l}"));
             for k in 0..l {
@@ -986,6 +1151,21 @@ impl<'a> ForkRun<'a> {
     /// `fork(S0, idx)`
     fn fork(&self, roots: &[Digest], idx: usize, skip: Option<usize>) -> Result<Transcript, String> {
         let mut t = self.s0(roots, skip)?;
+        absorb_fork_start(&mut t, self.st, idx)?;
+        Ok(t)
+    }
+
+    /// `S0` for a compact+J31 fork run (header, `joint-boundary-statement`, `joint-boundary-root`, `pb-fork-s0`)
+    fn s0_joint(&self, cfg: joint_boundary::JointConfig, j_root: &Digest) -> Result<Transcript, String> {
+        let mut tr = self.transcript()?;
+        joint_boundary::bind_root_only(cfg, &mut tr, &self.st.context, self.boundary_scale()?, j_root)?;
+        tr.absorb_u64(b"pb-fork-s0", self.st.rs.l as u64);
+        Ok(tr)
+    }
+
+    /// `fork(S0, idx)` for a compact+J31 fork run
+    fn fork_joint(&self, cfg: joint_boundary::JointConfig, j_root: &Digest, idx: usize) -> Result<Transcript, String> {
+        let mut t = self.s0_joint(cfg, j_root)?;
         absorb_fork_start(&mut t, self.st, idx)?;
         Ok(t)
     }
@@ -1302,8 +1482,10 @@ struct ForkOut {
     start: ([u8; 32], u64),
     /// the fork's state and counter after `prove_core`
     end: ([u8; 32], u64),
-    /// `[slot 21, slot 22]`
+    /// `[slot 21, slot 22]` (for J31 runs, only external endpoint lanes are populated here)
     claims: [Vec<ZClaim>; 2],
+    /// D90 J31 site claims recorded on this fork (None for legacy D55 runs)
+    joint_claims: Option<joint_boundary::ForkJointClaims>,
     core_s: f64,
     /// [A13] the before-challenge part's seconds (inside `core_s`), and
     /// whether that part ran during the sealing pass
@@ -1401,6 +1583,13 @@ impl Stages<'_> {
     }
 }
 
+/// D90 J31 per-fork prover state shared across Phase 2 workers.
+struct ForkLateJoint<'c> {
+    cfg: joint_boundary::JointConfig,
+    j_root: Digest,
+    pairs: &'c [Mutex<Option<joint_boundary::ForkBlockPairs>>],
+}
+
 /// the fork workers' inputs made by the preflight and the commit phase
 struct ForkLate<'c> {
     /// [A19] the fork run (its transcript and statement)
@@ -1408,6 +1597,7 @@ struct ForkLate<'c> {
     /// [A17] the preflight's record of each block's passed public checks
     checked: &'c [protocol::CheckedPublic<'c>],
     roots: &'c [Digest],
+    joint: Option<ForkLateJoint<'c>>,
     in_data: Vec<&'c [Fp]>,
     out_data: Vec<&'c [Fp]>,
     binding: Digest,
@@ -1467,10 +1657,17 @@ impl ForkCtx<'_> {
     /// block `k`'s fork transcript `fork(S0, k)` and its start tag
     fn open_fork(&self, late: &ForkLate<'_>, k: usize) -> Result<Opened, String> {
         let (idx, skip, forge) = (self.cheat.fork_index(k), self.cheat.skipped_root(), self.cheat.forge());
-        let f = late.fr.fork(late.roots, idx, skip)?;
+        let (f, start_tag) = if let Some(ref jl) = late.joint {
+            let f = late.fr.fork_joint(jl.cfg, &jl.j_root, idx)?;
+            let start_tag = if forge && idx != k { position_tag(&late.fr.fork_joint(jl.cfg, &jl.j_root, k)?) } else { position_tag(&f) };
+            (f, start_tag)
+        } else {
+            let f = late.fr.fork(late.roots, idx, skip)?;
+            let start_tag = if forge && (idx != k || skip.is_some()) { position_tag(&late.fr.fork(late.roots, k, None)?) } else { position_tag(&f) };
+            (f, start_tag)
+        };
         #[cfg(test)]
         let start = (f.state(), f.counter());
-        let start_tag = if forge && (idx != k || skip.is_some()) { position_tag(&late.fr.fork(late.roots, k, None)?) } else { position_tag(&f) };
         Ok(Opened {
             f,
             #[cfg(test)]
@@ -1573,15 +1770,35 @@ impl ForkCtx<'_> {
         #[cfg(test)]
         let cpu0 = thread_cpu_s();
         let t = Instant::now();
-        let core = protocol::prove_core_after_with(&ssh, &lay, blk, ahead, [late.in_data[k], late.out_data[k]], self.ntt, &mut rng, &mut f, &mut ph, &mut phases, &mut tick, hints)?;
+        let (core, joint_claims) = if let Some(ref jl) = late.joint {
+            let pair_slot = jl.pairs.get(k).ok_or_else(|| format!("D90: missing J31 pair custody for fork {k}"))?;
+            let pairs = pair_slot
+                .lock()
+                .map_err(|_| "D90: J31 pair custody lock poisoned".to_string())?
+                .take()
+                .ok_or_else(|| format!("D90: J31 pair custody for fork {k} already consumed"))?;
+            let mut stage_io = joint_boundary::StageIo::fork_prover(jl.cfg, k, pairs)?;
+            let core = protocol::prove_core_after_joint_mixed(&ssh, &lay, blk, ahead, [late.in_data[k], late.out_data[k]], self.ntt, &mut rng, &mut f, &mut ph, &mut phases, &mut tick, hints, &mut stage_io)?;
+            let jc = stage_io.finish_fork()?;
+            (core, Some(jc))
+        } else {
+            let core = protocol::prove_core_after_with(&ssh, &lay, blk, ahead, [late.in_data[k], late.out_data[k]], self.ntt, &mut rng, &mut f, &mut ph, &mut phases, &mut tick, hints)?;
+            (core, None)
+        };
         drop(rng);
         let core_s = before_s + t.elapsed().as_secs_f64();
         #[cfg(test)]
         let thread_cpu_s = p.before_cpu_s + (thread_cpu_s() - cpu0);
         let end = (f.state(), f.counter());
         let end_tag = position_tag(&f);
-        let frame = ForkFrame { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open };
-        let bytes = fw::encode_fork(&frame, &lay, &late.binding, l, k, &o.start_tag, &end_tag)?;
+        let bytes = if late.joint.is_some() {
+            let tower = core.b6b_open.ok_or("D90: compact fork produced no compact A/H tower")?;
+            let frame = CompactForkFrame { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, tower };
+            fw::encode_compact_fork(&frame, &lay, &late.binding, l, k, &o.start_tag, &end_tag)?
+        } else {
+            let frame = ForkFrame { a_root: core.a_root, h_root: core.h_root, mask_root: core.mask_root, slots: core.slots, mask_open: core.mask_open, a_open: core.a_open, h_open: core.h_open };
+            fw::encode_fork(&frame, &lay, &late.binding, l, k, &o.start_tag, &end_tag)?
+        };
         #[cfg(test)]
         let phases = ph_before.take().map(|b| b.rows_for_test()).unwrap_or_default().into_iter().chain(ph.rows_for_test()).collect();
         #[cfg(not(test))]
@@ -1593,6 +1810,7 @@ impl ForkCtx<'_> {
             start: o.start,
             end,
             claims: core.io_claims,
+            joint_claims,
             core_s,
             before_s,
             parked: sealing,
@@ -1660,31 +1878,60 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     let (skip, forge) = (cheat.skipped_root(), cheat.forge());
     stats.preflight_s = t_all.elapsed().as_secs_f64();
 
-    // ---------------- PHASE 1: commit every boundary, then S0
+    // ---------------- PHASE 1: commit every boundary (or J31), then S0
     let t1 = Instant::now();
-    // the commit phase's ONE generator, on this thread (F4)
-    let mut rng0 = ZkRng::from_os(&commit_seed_domain(&fr.profile)).map_err(|e| format!("D55 fork-run randomness: {e}"))?;
-    // [A13] test builds only: the byte tests' seeded generator
-    #[cfg(test)]
-    if let Some(g) = seeded_generator(usize::MAX) {
-        rng0 = g;
-    }
-    stats.generators = 1;
-    let mut bounds: Vec<(BoundarySpec, PreparedBoundary)> = Vec::with_capacity(l - 1);
-    for k in 0..l - 1 {
-        let spec = st.boundary_spec(k)?;
-        let plane = src.boundary_plane(k)?;
-        if plane.len() != spec.len() {
-            return Err(format!("private run: boundary {k}'s plane is {} words, the padded plane is {}", plane.len(), spec.len()));
+    let mut bounds: Vec<(BoundarySpec, PreparedBoundary)> = Vec::new();
+    let mut plane_words: Vec<Vec<Fp>> = Vec::new();
+    let mut joint_prover: Option<(joint_boundary::JointConfig, Digest, joint_boundary::ForkJointProver)> = None;
+    let mut joint_pair_slots: Vec<Mutex<Option<joint_boundary::ForkBlockPairs>>> = Vec::new();
+    let (roots, head) = if let Some(cfg) = fr.joint {
+        let mut raw_planes: Vec<Vec<i16>> = Vec::with_capacity(l - 1);
+        plane_words.reserve(l - 1);
+        for k in 0..l - 1 {
+            let plane = src.boundary_plane(k)?;
+            if plane.len() != cfg.width() {
+                return Err(format!("D90: boundary {k}'s plane is {} words, J31 requires {}", plane.len(), cfg.width()));
+            }
+            plane_words.push(words(&plane));
+            raw_planes.push(plane);
         }
-        let p = boundary::prepare(&spec, &words(&plane), &ntt, &mut rng0, &tag)?;
-        bounds.push((spec, p));
-    }
-    drop(rng0);
-    let roots: Vec<Digest> = bounds.iter().map(|(_, p)| p.root()).collect();
-    absorb_commit(&mut tr, st, &roots, skip)?;
-    let s0_tag = if forge && skip.is_some() { position_tag(&fr.s0(&roots, None)?) } else { position_tag(&tr) };
-    let head = fw::encode_head(&binding, l, &roots, &s0_tag)?;
+        let refs: Vec<&[i16]> = raw_planes.iter().map(Vec::as_slice).collect();
+        let unbound = joint_boundary::UnboundProver::prepare_runtime_with(cfg, &refs, &ntt)?;
+        drop(raw_planes);
+        let (j_root, jp, fork_pairs) = unbound.begin_fork(&mut tr, &st.context, fr.boundary_scale()?)?;
+        tr.absorb_u64(b"pb-fork-s0", l as u64);
+        let s0_tag = position_tag(&tr);
+        let head = fw::encode_compact_head(&binding, l, &j_root, &s0_tag);
+        joint_prover = Some((cfg, j_root, jp));
+        joint_pair_slots = fork_pairs.into_iter().map(|p| Mutex::new(Some(p))).collect();
+        stats.generators = 1;
+        (Vec::new(), head)
+    } else {
+        // the commit phase's ONE generator, on this thread (F4)
+        let mut rng0 = ZkRng::from_os(&commit_seed_domain(&fr.profile)).map_err(|e| format!("D55 fork-run randomness: {e}"))?;
+        // [A13] test builds only: the byte tests' seeded generator
+        #[cfg(test)]
+        if let Some(g) = seeded_generator(usize::MAX) {
+            rng0 = g;
+        }
+        stats.generators = 1;
+        bounds.reserve(l - 1);
+        for k in 0..l - 1 {
+            let spec = st.boundary_spec(k)?;
+            let plane = src.boundary_plane(k)?;
+            if plane.len() != spec.len() {
+                return Err(format!("private run: boundary {k}'s plane is {} words, the padded plane is {}", plane.len(), spec.len()));
+            }
+            let p = boundary::prepare(&spec, &words(&plane), &ntt, &mut rng0, &tag)?;
+            bounds.push((spec, p));
+        }
+        drop(rng0);
+        let roots: Vec<Digest> = bounds.iter().map(|(_, p)| p.root()).collect();
+        absorb_commit(&mut tr, st, &roots, skip)?;
+        let s0_tag = if forge && skip.is_some() { position_tag(&fr.s0(&roots, None)?) } else { position_tag(&tr) };
+        let head = fw::encode_head(&binding, l, &roots, &s0_tag)?;
+        (roots, head)
+    };
     stats.commit_s = t1.elapsed().as_secs_f64();
     // [A35] a stream's prover turn, entered here when the switch is on (the commit
     // phase above then ran beside the previous request's forks); with no hook (the
@@ -1699,9 +1946,23 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     let t2 = Instant::now();
     let mut ahead_wait = 0.0f64;
     let mut outs: Vec<ForkOut> = {
-        let in_data: Vec<&[Fp]> = (0..l).map(|k| if k == 0 { &ein.data[..] } else { bounds[k - 1].1.data() }).collect();
-        let out_data: Vec<&[Fp]> = (0..l).map(|k| if k + 1 == l { &eout.data[..] } else { bounds[k].1.data() }).collect();
-        let ctx = ForkCtx { stages: Stages::Run(fr), blocks, ntt: &ntt, cheat, late: Some(ForkLate { fr, checked: &checked, roots: &roots, in_data, out_data, binding }) };
+        let (in_data, out_data): (Vec<&[Fp]>, Vec<&[Fp]>) = if joint_prover.is_some() {
+            (
+                (0..l).map(|k| if k == 0 { &ein.data[..] } else { &plane_words[k - 1][..] }).collect(),
+                (0..l).map(|k| if k + 1 == l { &eout.data[..] } else { &plane_words[k][..] }).collect(),
+            )
+        } else {
+            (
+                (0..l).map(|k| if k == 0 { &ein.data[..] } else { bounds[k - 1].1.data() }).collect(),
+                (0..l).map(|k| if k + 1 == l { &eout.data[..] } else { bounds[k].1.data() }).collect(),
+            )
+        };
+        let late_joint = joint_prover.as_ref().map(|(cfg, j_root, _)| ForkLateJoint {
+            cfg: *cfg,
+            j_root: *j_root,
+            pairs: &joint_pair_slots,
+        });
+        let ctx = ForkCtx { stages: Stages::Run(fr), blocks, ntt: &ntt, cheat, late: Some(ForkLate { fr, checked: &checked, roots: &roots, joint: late_joint, in_data, out_data, binding }) };
         let (tx, rx) = mpsc::sync_channel::<(usize, Job)>(0);
         let rx = Mutex::new(rx);
         // [A11] each worker's own rayon pool, or the global one (the default)
@@ -1836,51 +2097,119 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
         stats.fork_phases = outs.iter_mut().map(|o| std::mem::take(&mut o.phases)).collect();
     }
     stats.generators += outs.len();
-    stats.join_claim_bytes = outs.iter().map(|o| [claim_bytes(&o.claims[0]).len(), claim_bytes(&o.claims[1]).len()]).collect();
+    drop(plane_words);
 
     // ---------------- PHASE 3: join, then every opening after S1
     let t3 = Instant::now();
-    if let Some(j) = skip {
-        // the cheater's late root: absorbed only after every fork
-        absorb_one_root(&mut tr, st, j, &roots[j])?;
-    }
-    for o in &outs {
-        #[cfg(test)]
-        let (state, counter) = if cheat.stale_state(o.k) { o.start } else { o.end };
-        #[cfg(not(test))]
-        let (state, counter) = o.end;
-        let out_claims: &[ZClaim] = if cheat.claim_not_joined(o.k) { &[] } else { &o.claims[1] };
-        absorb_join(&mut tr, o.k, &state, counter, &o.claims[0], out_claims);
-    }
-    close_join(&mut tr, l);
-    let s1_tag = if forge && cheat.on() {
-        // the S1 an honest verifier computes from these very forks
-        let mut h = fr.s0(&roots, None)?;
+    let tail = if let Some((cfg, j_root, jp)) = joint_prover {
+        stats.join_claim_bytes = Vec::with_capacity(l);
         for o in &outs {
-            absorb_join(&mut h, o.k, &o.end.0, o.end.1, &o.claims[0], &o.claims[1]);
+            let jc = o.joint_claims.as_ref().ok_or("D90: fork returned no J31 site claims")?;
+            let ic_join: Vec<ZClaim> = if o.k == 0 { o.claims[0].clone() } else { jc.join_zclaims(joint_boundary::Lane::In) };
+            let oc_join: Vec<ZClaim> = if o.k + 1 == l { o.claims[1].clone() } else { jc.join_zclaims(joint_boundary::Lane::Out) };
+            stats.join_claim_bytes.push([claim_bytes(&ic_join).len(), claim_bytes(&oc_join).len()]);
+            #[cfg(test)]
+            let (state, counter) = if cheat.stale_state(o.k) { o.start } else { o.end };
+            #[cfg(not(test))]
+            let (state, counter) = o.end;
+            let oc_ref: &[ZClaim] = if cheat.claim_not_joined(o.k) { &[] } else { &oc_join };
+            absorb_join(&mut tr, o.k, &state, counter, &ic_join, oc_ref);
         }
-        close_join(&mut h, l);
-        position_tag(&h)
+        close_join(&mut tr, l);
+        let s1_tag = if forge && cheat.on() {
+            let mut h = fr.s0_joint(cfg, &j_root)?;
+            for o in &outs {
+                let jc = o.joint_claims.as_ref().ok_or("D90: fork returned no J31 site claims")?;
+                let ic_join: Vec<ZClaim> = if o.k == 0 { o.claims[0].clone() } else { jc.join_zclaims(joint_boundary::Lane::In) };
+                let oc_join: Vec<ZClaim> = if o.k + 1 == l { o.claims[1].clone() } else { jc.join_zclaims(joint_boundary::Lane::Out) };
+                absorb_join(&mut h, o.k, &o.end.0, o.end.1, &ic_join, &oc_join);
+            }
+            close_join(&mut h, l);
+            position_tag(&h)
+        } else {
+            position_tag(&tr)
+        };
+        #[cfg(test)]
+        let mut all_jc: Vec<joint_boundary::ForkJointClaims> = outs
+            .iter_mut()
+            .map(|o| o.joint_claims.take().ok_or_else(|| "D90: missing fork J31 claims".to_string()))
+            .collect::<Result<_, _>>()?;
+        #[cfg(not(test))]
+        let all_jc: Vec<joint_boundary::ForkJointClaims> = outs
+            .iter_mut()
+            .map(|o| o.joint_claims.take().ok_or_else(|| "D90: missing fork J31 claims".to_string()))
+            .collect::<Result<_, _>>()?;
+        #[cfg(test)]
+        if let Some((ForkTamper::JointSiteMoved { a, b }, _)) = cheat.t {
+            if a < all_jc.len() && b < all_jc.len() && a != b {
+                let (lo, hi) = if a < b { (a, b) } else { (b, a) };
+                let (left, right) = all_jc.split_at_mut(hi);
+                if a < b {
+                    left[lo].tamper_swap_out_with_in(&mut right[0])?;
+                } else {
+                    right[0].tamper_swap_out_with_in(&mut left[lo])?;
+                }
+            }
+        }
+        let joint_proof = jp.finish(all_jc, &mut tr, &ntt)?;
+        let j_tower = joint_boundary::installed_tower_for(cfg)?;
+        let j_codec = JointWire::new(&j_tower).map_err(|e| format!("D90: J31 codec: {e:?}"))?;
+        let j_wire_len = j_codec.encoded_len();
+        let joint_wire = j_codec.encode(&joint_proof).map_err(|e| format!("D90: J31 wire encode: {e:?}"))?;
+        let ic = &outs[0].claims[0];
+        protocol::check_endpoint_opening(ic, sh, &tr)?;
+        let in_open = pcs::open_zk_fast(&ein, ic, &mut tr);
+        drop(ein);
+        let oc = &outs[l - 1].claims[1];
+        protocol::check_endpoint_opening(oc, sh, &tr)?;
+        let out_open = pcs::open_zk_fast(&eout, oc, &mut tr);
+        drop(eout);
+        let end_tag = position_tag(&tr);
+        fw::encode_compact_tail(&CompactTailFrame { joint_wire, in_open, out_open }, sh, &binding, l, j_wire_len, &s1_tag, &end_tag)?
     } else {
-        position_tag(&tr)
+        stats.join_claim_bytes = outs.iter().map(|o| [claim_bytes(&o.claims[0]).len(), claim_bytes(&o.claims[1]).len()]).collect();
+        if let Some(j) = skip {
+            // the cheater's late root: absorbed only after every fork
+            absorb_one_root(&mut tr, st, j, &roots[j])?;
+        }
+        for o in &outs {
+            #[cfg(test)]
+            let (state, counter) = if cheat.stale_state(o.k) { o.start } else { o.end };
+            #[cfg(not(test))]
+            let (state, counter) = o.end;
+            let out_claims: &[ZClaim] = if cheat.claim_not_joined(o.k) { &[] } else { &o.claims[1] };
+            absorb_join(&mut tr, o.k, &state, counter, &o.claims[0], out_claims);
+        }
+        close_join(&mut tr, l);
+        let s1_tag = if forge && cheat.on() {
+            // the S1 an honest verifier computes from these very forks
+            let mut h = fr.s0(&roots, None)?;
+            for o in &outs {
+                absorb_join(&mut h, o.k, &o.end.0, o.end.1, &o.claims[0], &o.claims[1]);
+            }
+            close_join(&mut h, l);
+            position_tag(&h)
+        } else {
+            position_tag(&tr)
+        };
+        let mut boundary_opens = Vec::with_capacity(l - 1);
+        for (k, (spec, owner)) in bounds.into_iter().enumerate() {
+            let mut claims = if cheat.claim_not_opened(k) { Vec::new() } else { outs[k].claims[1].clone() };
+            claims.extend(outs[k + 1].claims[0].iter().cloned());
+            boundary_opens.push(owner.into_opening(&spec, &claims, &mut tr).map_err(|e| format!("D55: boundary {k}: {e}"))?);
+        }
+        let ic = &outs[0].claims[0];
+        protocol::check_endpoint_opening(ic, sh, &tr)?;
+        let in_open = pcs::open_zk_fast(&ein, ic, &mut tr);
+        drop(ein);
+        let oc = &outs[l - 1].claims[1];
+        protocol::check_endpoint_opening(oc, sh, &tr)?;
+        let out_open = pcs::open_zk_fast(&eout, oc, &mut tr);
+        drop(eout);
+        let end_tag = position_tag(&tr);
+        let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
+        fw::encode_tail(&TailFrame { boundary_opens, in_open, out_open }, sh, &binding, l, boundary_rows, BOUNDARY_SITES, &s1_tag, &end_tag)?
     };
-    let mut boundary_opens = Vec::with_capacity(l - 1);
-    for (k, (spec, owner)) in bounds.into_iter().enumerate() {
-        let mut claims = if cheat.claim_not_opened(k) { Vec::new() } else { outs[k].claims[1].clone() };
-        claims.extend(outs[k + 1].claims[0].iter().cloned());
-        boundary_opens.push(owner.into_opening(&spec, &claims, &mut tr).map_err(|e| format!("D55: boundary {k}: {e}"))?);
-    }
-    let ic = &outs[0].claims[0];
-    protocol::check_endpoint_opening(ic, sh, &tr)?;
-    let in_open = pcs::open_zk_fast(&ein, ic, &mut tr);
-    drop(ein);
-    let oc = &outs[l - 1].claims[1];
-    protocol::check_endpoint_opening(oc, sh, &tr)?;
-    let out_open = pcs::open_zk_fast(&eout, oc, &mut tr);
-    drop(eout);
-    let end_tag = position_tag(&tr);
-    let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
-    let tail = fw::encode_tail(&TailFrame { boundary_opens, in_open, out_open }, sh, &binding, l, boundary_rows, BOUNDARY_SITES, &s1_tag, &end_tag)?;
     stats.join_s = t3.elapsed().as_secs_f64();
     // [A35] the prove call's own seconds: the prover turn's wait is not in it (0.0 by default)
     stats.total_s = t_all.elapsed().as_secs_f64() - stats.turn_wait_s;
@@ -2391,7 +2720,7 @@ impl ForkPlan {
     /// the boundary geometry's; a caller that cannot make a plan proves without
     /// a window and meets the same refusal, if any, at the same place as before.
     pub(crate) fn for_run(rs: &RunShape, context: Digest, opt_in: &D55OptIn) -> Result<ForkPlan, String> {
-        let (profile, _) = fork_profile(rs, opt_in)?;
+        let (profile, _, _) = fork_profile(rs, opt_in)?;
         let (sh, l) = (&rs.sh, rs.l);
         let tag = sh.hash_tag();
         let spec = |j: usize| BoundarySpec::new_with_tag(context, sh.t_pad, sh.d_pad, 0, (j + 1) as u64, BOUNDARY_SITES, sh.endpoint_log_n, sh.endpoint_inv_rate, sh.opened_cols, sh.endpoint_rows + 1, &tag);
@@ -2763,12 +3092,50 @@ const S0_TAG_REFUSAL: &str = "D55: the head's S0 tag is not the verifier's own S
 struct Seen {
     end: ([u8; 32], u64),
     claims: [Vec<ZClaim>; 2],
+    joint_claims: Option<joint_boundary::ForkJointClaims>,
 }
 
-fn verify_one_fork(fr: &ForkRun, blocks: &dyn ForkBlocks, roots: &[Digest], ntt: &NttTables, binding: &Digest, k: usize, bytes: &[u8]) -> Result<Seen, String> {
+fn verify_one_fork(
+    fr: &ForkRun,
+    blocks: &dyn ForkBlocks,
+    roots: &[Digest],
+    j_root: Option<Digest>,
+    ntt: &NttTables,
+    binding: &Digest,
+    k: usize,
+    bytes: &[u8],
+) -> Result<Seen, String> {
     let st = fr.st;
     let sh = &st.rs.sh;
     let lay = st.stage_layout(k)?;
+    if let Some(cfg) = fr.joint {
+        let jr = j_root.ok_or("D90: missing J31 root for fork verifier")?;
+        let mut f = fr.fork_joint(cfg, &jr, k)?;
+        let start_tag = position_tag(&f);
+        let (frame, end_tag) = fw::decode_compact_fork(bytes, &lay, binding, st.rs.l, k, &start_tag)?;
+        hash_domain::mask_paths_are_the_tree_depth(&frame.mask_open)?;
+        let empty = pcs::OpeningZk::default();
+        let view = CoreView {
+            b6b_open: Some(&frame.tower),
+            a_root: frame.a_root,
+            h_root: frame.h_root,
+            mask_root: frame.mask_root,
+            slots: &frame.slots,
+            mask_open: &frame.mask_open,
+            a_open: &empty,
+            h_open: &empty,
+        };
+        let blk = blocks.get(k)?;
+        let ssh = st.stage_shape(k)?;
+        let mut ph = timing::Phases::start();
+        let mut stage_io = joint_boundary::StageIo::fork_verifier(cfg, k);
+        let ([ic, oc], _) = protocol::verify_core_joint_mixed(&ssh, &lay, blk, view, ntt, &mut f, &mut ph, &mut stage_io)?;
+        let jc = stage_io.finish_fork()?;
+        if position_tag(&f) != end_tag {
+            return Err(format!("fork {k}'s end tag is not the verifier's own fork-{k} position"));
+        }
+        return Ok(Seen { end: (f.state(), f.counter()), claims: [ic, oc], joint_claims: Some(jc) });
+    }
     let mut f = fr.fork(roots, k, None)?;
     let start_tag = position_tag(&f);
     let (frame, end_tag) = fw::decode_fork(bytes, &lay, binding, st.rs.l, k, &start_tag)?;
@@ -2791,7 +3158,7 @@ fn verify_one_fork(fr: &ForkRun, blocks: &dyn ForkBlocks, roots: &[Digest], ntt:
     }
     #[cfg(test)]
     capture::stage_end(k, end_tag, &f);
-    Ok(Seen { end: (f.state(), f.counter()), claims: [ic, oc] })
+    Ok(Seen { end: (f.state(), f.counter()), claims: [ic, oc], joint_claims: None })
 }
 
 /// what one fork verifier worker hands back: the block, its verdict and (test
@@ -2817,20 +3184,36 @@ pub(crate) fn verify_run_with_forks(fr: &ForkRun, blocks: &dyn ForkBlocks, rc: &
     let tag = sh.hash_tag();
     let mut tr = fr.transcript()?;
     let binding = tr.state();
-    // ---- phase 1: every root, from the head, before any fork
-    let (roots, s0_claimed) = fw::decode_head(&rc.head, &binding, l)?;
-    absorb_commit(&mut tr, st, &roots, None)?;
-    if position_tag(&tr) != s0_claimed {
-        return Err(S0_TAG_REFUSAL.into());
-    }
+    // ---- phase 1: every root (or J31 root), from the head, before any fork
+    let mut joint_verifier: Option<(joint_boundary::JointConfig, Digest, joint_boundary::ForkJointVerifier)> = None;
+    let roots: Vec<Digest> = if let Some(cfg) = fr.joint {
+        let (j_root, s0_claimed) = fw::decode_compact_head(&rc.head, &binding, l)?;
+        let jv = joint_boundary::ForkJointVerifier::begin(cfg, j_root, &mut tr, &st.context, fr.boundary_scale()?)?;
+        tr.absorb_u64(b"pb-fork-s0", l as u64);
+        if position_tag(&tr) != s0_claimed {
+            return Err(S0_TAG_REFUSAL.into());
+        }
+        joint_verifier = Some((cfg, j_root, jv));
+        Vec::new()
+    } else {
+        let (roots, s0_claimed) = fw::decode_head(&rc.head, &binding, l)?;
+        absorb_commit(&mut tr, st, &roots, None)?;
+        if position_tag(&tr) != s0_claimed {
+            return Err(S0_TAG_REFUSAL.into());
+        }
+        roots
+    };
+    let j_root_opt = joint_verifier.as_ref().map(|(_, jr, _)| *jr);
     // F5 (test builds): a fork-run recorder on this thread replays the
     // commit phase; its seed, if any, starts one per-fork recorder on
     // whichever worker verifies each fork (every capture hook is a no-op
     // without a recorder)
     #[cfg(test)]
-    capture::fork_commit(&roots, &tr);
+    if joint_verifier.is_none() {
+        capture::fork_commit(&roots, &tr);
+    }
     #[cfg(test)]
-    let seed = capture::fork_seed();
+    let seed = if joint_verifier.is_none() { capture::fork_seed() } else { None };
     // ---- phase 2: the forks
     let next = AtomicUsize::new(0);
     let workers = workers.clamp(1, l);
@@ -2857,7 +3240,7 @@ pub(crate) fn verify_run_with_forks(fr: &ForkRun, blocks: &dyn ForkBlocks, rc: &
                         if let Some(sd) = seed {
                             capture::fork_stage_attach(sd, k);
                         }
-                        let v = verify_one_fork(fr, blocks, roots, ntt, binding, k, &rc.forks[k]);
+                        let v = verify_one_fork(fr, blocks, roots, j_root_opt, ntt, binding, k, &rc.forks[k]);
                         // always detaches this worker's per-fork recorder
                         #[cfg(test)]
                         let cap = seed.map(|_| capture::fork_stage_take(k));
@@ -2892,24 +3275,8 @@ pub(crate) fn verify_run_with_forks(fr: &ForkRun, blocks: &dyn ForkBlocks, rc: &
         return Err("D55: a fork was not verified".into());
     }
     // ---- phase 3: the join, then every opening after S1
-    for (k, s) in seen.iter().enumerate() {
-        absorb_join(&mut tr, k, &s.end.0, s.end.1, &s.claims[0], &s.claims[1]);
-    }
-    close_join(&mut tr, l);
-    #[cfg(test)]
-    if capture::active() {
-        capture::fork_join(&seen.iter().map(|s| s.claims.clone()).collect::<Vec<_>>(), &tr);
-    }
-    let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
-    let (tail, end_tag) = fw::decode_tail(&rc.tail, sh, &binding, l, boundary_rows, BOUNDARY_SITES, &position_tag(&tr))?;
+    let is_joint = joint_verifier.is_some();
     let ep = protocol::endpoint_pcs_params(sh);
-    for (k, o) in tail.boundary_opens.iter().enumerate() {
-        hash_domain::paths_are_the_tree_depth(&format!("boundary {k}"), &ep, o)?;
-    }
-    hash_domain::paths_are_the_tree_depth("run input endpoint", &ep, &tail.in_open)?;
-    hash_domain::paths_are_the_tree_depth("run output endpoint", &ep, &tail.out_open)?;
-    // F5 (test builds): the tail's openings, each recorded by a fork-run
-    // recorder (the geometry is this verifier's own, from its statement)
     #[cfg(test)]
     let data_rows = st.rs.data_rows();
     #[cfg(test)]
@@ -2926,58 +3293,103 @@ pub(crate) fn verify_run_with_forks(fr: &ForkRun, blocks: &dyn ForkBlocks, rc: &
         boundary: None,
         claim_sources: sources,
     };
-    for k in 0..l - 1 {
-        let spec = st.boundary_spec(k)?;
-        // the verifier's OWN claims, from both forks' slot terminals
-        let mut claims = seen[k].claims[1].clone();
-        claims.extend(seen[k + 1].claims[0].iter().cloned());
-        boundary::check_opening(&spec, &claims, &tr).map_err(|e| format!("D55: boundary {k}: {e}"))?;
-        let params = spec.params();
-        let cm = protocol::commitment(roots[k], spec.commitment_rows(), spec.log_n());
-        #[cfg(test)]
-        let before = capture::checkpoint(&tr);
-        pcs::verify_zk_tagged(&params, &ZkOpts::standard(&params), &cm, &claims, &tail.boundary_opens[k], &ntt, &mut tr, &tag).map_err(|e| format!("D55: boundary {k}: {e}"))?;
-        #[cfg(test)]
-        {
-            let g = capture::Geom {
-                role: "Input",
-                commitment_kind: "internal-boundary",
-                params,
-                root: roots[k],
-                rows: spec.commitment_rows(),
-                data_rows: spec.data_rows(),
-                site_rows: spec.site_rows(),
-                sum_rows: None,
-                prox_row: spec.prox_row(),
-                boundary: Some(k),
-                claim_sources: vec![(k, super::super::layout::SC_IO_OUT, seen[k].claims[1].len()), (k + 1, super::super::layout::SC_IO_IN, seen[k + 1].claims[0].len())],
-            };
-            capture::pcs(g, &claims, &tail.boundary_opens[k], &ntt, before, &tr);
+    let (in_open, out_open, end_tag) = if let Some((cfg, _j_root, jv)) = joint_verifier {
+        for (k, s) in seen.iter().enumerate() {
+            let jc = s.joint_claims.as_ref().ok_or("D90: fork verifier returned no J31 claims")?;
+            let ic_join: Vec<ZClaim> = if k == 0 { s.claims[0].clone() } else { jc.join_zclaims(joint_boundary::Lane::In) };
+            let oc_join: Vec<ZClaim> = if k + 1 == l { s.claims[1].clone() } else { jc.join_zclaims(joint_boundary::Lane::Out) };
+            absorb_join(&mut tr, k, &s.end.0, s.end.1, &ic_join, &oc_join);
         }
-    }
+        close_join(&mut tr, l);
+        let j_tower = joint_boundary::installed_tower_for(cfg)?;
+        let j_codec = JointWire::new(&j_tower).map_err(|e| format!("D90: J31 codec: {e:?}"))?;
+        let j_wire_len = j_codec.encoded_len();
+        let (tail, end_tag) = fw::decode_compact_tail(&rc.tail, sh, &binding, l, j_wire_len, &position_tag(&tr))?;
+        hash_domain::paths_are_the_tree_depth("run input endpoint", &ep, &tail.in_open)?;
+        hash_domain::paths_are_the_tree_depth("run output endpoint", &ep, &tail.out_open)?;
+        let joint_proof = j_codec.decode(&tail.joint_wire).map_err(|e| format!("D90: J31 wire decode: {e:?}"))?;
+        let all_jc: Vec<joint_boundary::ForkJointClaims> = seen
+            .iter_mut()
+            .map(|s| s.joint_claims.take().ok_or_else(|| "D90: missing fork J31 claims".to_string()))
+            .collect::<Result<_, _>>()?;
+        jv.finish(all_jc, &mut tr, &ntt, &joint_proof)?;
+        (tail.in_open, tail.out_open, end_tag)
+    } else {
+        for (k, s) in seen.iter().enumerate() {
+            absorb_join(&mut tr, k, &s.end.0, s.end.1, &s.claims[0], &s.claims[1]);
+        }
+        close_join(&mut tr, l);
+        #[cfg(test)]
+        if capture::active() {
+            capture::fork_join(&seen.iter().map(|s| s.claims.clone()).collect::<Vec<_>>(), &tr);
+        }
+        let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
+        let (tail, end_tag) = fw::decode_tail(&rc.tail, sh, &binding, l, boundary_rows, BOUNDARY_SITES, &position_tag(&tr))?;
+        for (k, o) in tail.boundary_opens.iter().enumerate() {
+            hash_domain::paths_are_the_tree_depth(&format!("boundary {k}"), &ep, o)?;
+        }
+        hash_domain::paths_are_the_tree_depth("run input endpoint", &ep, &tail.in_open)?;
+        hash_domain::paths_are_the_tree_depth("run output endpoint", &ep, &tail.out_open)?;
+        for k in 0..l - 1 {
+            let spec = st.boundary_spec(k)?;
+            // the verifier's OWN claims, from both forks' slot terminals
+            let mut claims = seen[k].claims[1].clone();
+            claims.extend(seen[k + 1].claims[0].iter().cloned());
+            boundary::check_opening(&spec, &claims, &tr).map_err(|e| format!("D55: boundary {k}: {e}"))?;
+            let params = spec.params();
+            let cm = protocol::commitment(roots[k], spec.commitment_rows(), spec.log_n());
+            #[cfg(test)]
+            let before = capture::checkpoint(&tr);
+            pcs::verify_zk_tagged(&params, &ZkOpts::standard(&params), &cm, &claims, &tail.boundary_opens[k], &ntt, &mut tr, &tag).map_err(|e| format!("D55: boundary {k}: {e}"))?;
+            #[cfg(test)]
+            {
+                let g = capture::Geom {
+                    role: "Input",
+                    commitment_kind: "internal-boundary",
+                    params,
+                    root: roots[k],
+                    rows: spec.commitment_rows(),
+                    data_rows: spec.data_rows(),
+                    site_rows: spec.site_rows(),
+                    sum_rows: None,
+                    prox_row: spec.prox_row(),
+                    boundary: Some(k),
+                    claim_sources: vec![(k, super::super::layout::SC_IO_OUT, seen[k].claims[1].len()), (k + 1, super::super::layout::SC_IO_IN, seen[k + 1].claims[0].len())],
+                };
+                capture::pcs(g, &claims, &tail.boundary_opens[k], &ntt, before, &tr);
+            }
+        }
+        (tail.in_open, tail.out_open, end_tag)
+    };
     let ic = &seen[0].claims[0];
     protocol::check_endpoint_opening(ic, sh, &tr)?;
     let cm = protocol::commitment(st.expected.input, sh.endpoint_rows, sh.endpoint_log_n);
     #[cfg(test)]
-    let before = capture::checkpoint(&tr);
-    pcs::verify_zk_tagged(&e_params, &e_zko, &cm, ic, &tail.in_open, &ntt, &mut tr, &tag).map_err(|e| format!("D55: run input endpoint: {e}"))?;
+    let before = if !is_joint { capture::checkpoint(&tr) } else { None };
+    pcs::verify_zk_tagged(&e_params, &e_zko, &cm, ic, &in_open, &ntt, &mut tr, &tag).map_err(|e| format!("D55: run input endpoint: {e}"))?;
     #[cfg(test)]
-    capture::pcs(endpoint_geom("Input", st.expected.input, vec![(0, super::super::layout::SC_IO_IN, ic.len())]), ic, &tail.in_open, &ntt, before, &tr);
+    if !is_joint {
+        capture::pcs(endpoint_geom("Input", st.expected.input, vec![(0, super::super::layout::SC_IO_IN, ic.len())]), ic, &in_open, &ntt, before, &tr);
+    }
     let oc = &seen[l - 1].claims[1];
     protocol::check_endpoint_opening(oc, sh, &tr)?;
     let cm = protocol::commitment(st.expected.output, sh.endpoint_rows, sh.endpoint_log_n);
     #[cfg(test)]
-    let before = capture::checkpoint(&tr);
-    pcs::verify_zk_tagged(&e_params, &e_zko, &cm, oc, &tail.out_open, &ntt, &mut tr, &tag).map_err(|e| format!("D55: run output endpoint: {e}"))?;
+    let before = if !is_joint { capture::checkpoint(&tr) } else { None };
+    pcs::verify_zk_tagged(&e_params, &e_zko, &cm, oc, &out_open, &ntt, &mut tr, &tag).map_err(|e| format!("D55: run output endpoint: {e}"))?;
     #[cfg(test)]
-    capture::pcs(endpoint_geom("Output", st.expected.output, vec![(l - 1, super::super::layout::SC_IO_OUT, oc.len())]), oc, &tail.out_open, &ntt, before, &tr);
+    if !is_joint {
+        capture::pcs(endpoint_geom("Output", st.expected.output, vec![(l - 1, super::super::layout::SC_IO_OUT, oc.len())]), oc, &out_open, &ntt, before, &tr);
+    }
     if position_tag(&tr) != end_tag {
         return Err("D55: the tail's end tag is not the verifier's own transcript position".into());
     }
     #[cfg(test)]
-    capture::fork_tail_end(end_tag, &tr);
-    #[cfg(test)]
-    capture::run_accepted();
+    if !is_joint {
+        capture::fork_tail_end(end_tag, &tr);
+        capture::run_accepted();
+    }
+    let _ = is_joint;
     Ok(())
 }
 
@@ -3230,10 +3642,36 @@ pub(crate) fn read_fork_receipt(fr: &ForkRun, dir: &Path) -> Result<(ForkReceipt
         }
     }
     let ceiling = super::wire::wire_ceiling(sh);
-    let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
     // D60 review F7: the verifier's own binding and S0, for the headers
     let mut tr = fr.transcript()?;
     let binding = tr.state();
+    if let Some(cfg) = fr.joint {
+        let head = read_frame_bounded("the head", &dir.join(D55_HEAD_FILE), fw::compact_head_len(), ceiling)?;
+        let (j_root, s0_claimed) = fw::decode_compact_head(&head, &binding, l)?;
+        joint_boundary::bind_root_only(cfg, &mut tr, &st.context, fr.boundary_scale()?, &j_root)?;
+        tr.absorb_u64(b"pb-fork-s0", l as u64);
+        if position_tag(&tr) != s0_claimed {
+            return Err(S0_TAG_REFUSAL.into());
+        }
+        drop(tr);
+        let mut forks = Vec::with_capacity(l);
+        for k in 0..l {
+            let limit = fw::compact_fork_limit(&st.stage_layout(k)?);
+            if limit > ceiling {
+                return Err(format!("D55 compact wire: fork frame {k} limit {limit} B exceeds ceiling {ceiling} B"));
+            }
+            let bytes = super::read_regular_file_bounded(&dir.join(d55_fork_file_name(k)), limit as u64, false)?;
+            fw::check_compact_fork_header(&bytes, &binding, l, k, &position_tag(&fr.fork_joint(cfg, &j_root, k)?))?;
+            forks.push(bytes);
+        }
+        let j_wire_len = JointWire::new(&joint_boundary::installed_tower_for(cfg)?).map_err(|e| format!("D90: J31 codec: {e:?}"))?.encoded_len();
+        let tail = read_frame_bounded("the tail", &dir.join(D55_TAIL_FILE), fw::compact_tail_len(sh, j_wire_len), ceiling)?;
+        fw::check_compact_tail_header(&tail, &binding, l)?;
+        let rc = ForkReceipt { head, forks, tail };
+        let seen = rc.frames().map(|b| (b.len() as u64, super::run_sink::digest_hex(b))).collect();
+        return Ok((rc, seen));
+    }
+    let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
     let head = read_frame_bounded("the head", &dir.join(D55_HEAD_FILE), fw::head_len(l), ceiling)?;
     let (roots, s0_claimed) = fw::decode_head(&head, &binding, l)?;
     absorb_commit(&mut tr, st, &roots, None)?;
