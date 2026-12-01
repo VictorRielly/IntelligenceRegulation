@@ -154,10 +154,9 @@ the evidence). The ten items of 09:14 UTC and the four left at 21:10 UTC are ans
 decisions register. Most came from the collaborator filling in for Victor as his proxy, so Victor's own
 confirmation is pending for them; D94 (licence) is Victor's, relayed. The research and library repository
 stays public; the service's client and server code goes to its own private GitHub repository. Still
-open: (1) what happens to the app code already published here (`apps/proven-media/`, since Nov 26) and
-the private repository's name, asked on Dec 1; (2) *privacy acceptance* of P1 for the profile the app
-will use, deferred to Victor himself, with the collaborator relaying; (3) the serving model (a remote
-proving backend for clients' own frontends is under consideration).
+open: (1) *privacy acceptance* of P1 for the profile the app
+will use, deferred to Victor himself, with the collaborator relaying. Settled since: `apps/proven-media/`
+stays here as the reference implementation, and the service is built in a private repository.
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
