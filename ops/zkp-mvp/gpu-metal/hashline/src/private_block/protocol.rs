@@ -2890,11 +2890,11 @@ pub(crate) fn prove_inner_at(sh: &Shape, blk: &BlockPublic, wit: Witness, expect
     let core = prove_core(sh, &lay, blk, wit, [ein.data.as_slice(), eout.data.as_slice()], &ntt, &mut rng, &mut tr, &mut ph, &mut phases, &mut tick)?;
     let [ic, oc] = core.io_claims;
     check_endpoint_opening(&ic, sh, &tr)?;
-    let in_open = pcs::open_zk(&ein, &ic, &mut tr);
+    let in_open = pcs::open_zk_fast(&ein, &ic, &mut tr);
     drop(ein);
     ph.mark(Half::Open, "open endpoint IN (pcs::open_zk)", sh.endpoint_rows as u64, "rows");
     check_endpoint_opening(&oc, sh, &tr)?;
-    let out_open = pcs::open_zk(&eout, &oc, &mut tr);
+    let out_open = pcs::open_zk_fast(&eout, &oc, &mut tr);
     drop(eout);
     ph.mark(Half::Open, "open endpoint OUT (pcs::open_zk)", sh.endpoint_rows as u64, "rows");
     lap(&mut phases, &mut tick, "M + A + H + endpoint openings");
@@ -4334,7 +4334,7 @@ fn prove_core_after_inner(
         let mut a = a.ok_or("missing legacy A")?;
         let mut h = h.ok_or("missing legacy H")?;
     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
-    let a_open = pcs::open_zk(&a, &ac, tr);
+    let a_open = pcs::open_zk_fast(&a, &ac, tr);
     // [HOST-FAST-W2 W2-3b] Synchronously drop `a` first so `MetalCommit`'s GPU
     // buffers return to the pool immediately (zero extra VRAM), offloading only
     // `a.data` host `munmap` when async drop is enabled.
@@ -4349,7 +4349,7 @@ fn prove_core_after_inner(
     ph.mark_bytes(Half::Open, "open A (schedule audit + pcs::open_zk)", (lay.a_rows * lay.n()) as u64, "words", 8 * (lay.a_rows * lay.n()) as u64);
     let _ = ac.len();
     check_opening(&hc, sh.log_cols, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, sh.h_groups(), tr)?;
-    let h_open = pcs::open_zk(&h, &hc, tr);
+    let h_open = pcs::open_zk_fast(&h, &hc, tr);
     if crate::zk::host_fast_async_drop_on() {
         let h_host = std::mem::take(&mut h.data);
         drop(h);
