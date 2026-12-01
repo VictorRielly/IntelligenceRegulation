@@ -987,6 +987,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 11:45 UTC, receipt size, 8B option (tick 85) [COUNTED by the researcher with a small
+    model; checked by Claude]:** if the 8B small receipt were built with one joint commitment for its
+    input and output, that commitment still hides both when it carries six masking rows (70 rows in
+    all, the same rule the code already enforces for boundaries). Its opening would be about 1.10 MB.
+    Not built; Victor's to decide.
     **Dec 1, 11:40 UTC, speed, 8B: no cheap lever is left (research tick 84) [COUNTED by the
     researcher; figures checked by Claude].** With the third lane hiding the witness sealing, the
     remaining limit is the 32 block proofs' GPU work, and reading finds no change to them worth more
