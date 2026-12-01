@@ -1,0 +1,137 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+index e776222..87e429a 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/d55_serve.rs
+@@ -82,6 +82,33 @@ fn shared_clock_s() -> f64 {
+     t.sec as f64 + t.nsec as f64 * 1e-9
+ }
+ 
++/// TF1 (measurement only): the Mach host clock in seconds, the clock of a Metal command buffer's
++/// `GPUStartTime` / `GPUEndTime` (`CACurrentMediaTime`'s). Not part of any proof byte.
++fn tf1_mach_s() -> f64 {
++    #[cfg(target_os = "macos")]
++    {
++        #[repr(C)]
++        struct Timebase {
++            numer: u32,
++            denom: u32,
++        }
++        extern "C" {
++            fn mach_absolute_time() -> u64;
++            fn mach_timebase_info(info: *mut Timebase) -> i32;
++        }
++        let mut tb = Timebase { numer: 0, denom: 0 };
++        if unsafe { mach_timebase_info(&mut tb) } != 0 || tb.denom == 0 {
++            return 0.0;
++        }
++        let ticks = unsafe { mach_absolute_time() };
++        ticks as f64 * (tb.numer as f64 / tb.denom as f64) * 1e-9
++    }
++    #[cfg(not(target_os = "macos"))]
++    {
++        shared_clock_s()
++    }
++}
++
+ #[derive(Clone, Copy, Default)]
+ struct MetalSnap {
+     commits: u64,
+@@ -1083,6 +1110,9 @@ fn prove_front_half(
+ 
+     // ---- Segments 2 .. 2+L: L concurrent block forks (`fork_pools(fork_workers)`)
+     let forks_t0 = shared_clock_s();
++    let tf1_mach_t0 = tf1_mach_s();
++    let tf1_forks: Mutex<Vec<(usize, usize, f64, f64, f64)>> = Mutex::new(Vec::new());
++    let tf1_feed: Mutex<Vec<(usize, f64, f64, f64)>> = Mutex::new(Vec::new());
+     let ms_fk0 = MetalSnap::now();
+     let checked_refs: Vec<CheckedPublic<'_>> = (0..l)
+         .map(|k| {
+@@ -1105,6 +1135,7 @@ fn prove_front_half(
+         let hs: Vec<_> = (0..fork_workers)
+             .map(|w| {
+                 let rx = &rx;
++                let tf1_forks = &tf1_forks;
+                 let pool = pools[w].clone();
+                 let (in_data, out_data, checked_refs, st_ref) = (&in_data, &out_data, &checked_refs, &st);
+                 s.spawn(move || {
+@@ -1140,9 +1171,19 @@ fn prove_front_half(
+                         let item = rx.lock().map_err(|_| "fork queue poisoned".to_string()).and_then(|q| q.recv().map_err(|_| String::new()));
+                         match item {
+                             Ok((k, sw)) => {
++                                let t_recv = tf1_mach_s();
++                                let prove_timed = |k: usize, sw: SealedWitness| -> Result<ForkDone, String> {
++                                    let a = tf1_mach_s();
++                                    let r = prove_one(k, sw);
++                                    let b = tf1_mach_s();
++                                    if let Ok(mut g) = tf1_forks.lock() {
++                                        g.push((k, w, t_recv, a, b));
++                                    }
++                                    r
++                                };
+                                 let res = match &pool {
+-                                    Some(p) => p.install(|| prove_one(k, sw)),
+-                                    None => prove_one(k, sw),
++                                    Some(p) => p.install(|| prove_timed(k, sw)),
++                                    None => prove_timed(k, sw),
+                                 };
+                                 mine.push(res.map_err(|e| format!("fork {k}: {e}")));
+                             }
+@@ -1159,6 +1200,7 @@ fn prove_front_half(
+             .collect();
+         let mut feed_err: Option<String> = None;
+         for k in 0..l {
++            let tf1_loop = tf1_mach_s();
+             let sw_res: Result<SealedWitness, String> = match retained[k].take().and_then(|mut rw| rw.sealed.take()) {
+                 Some(sw) => Ok(sw),
+                 None => (|| -> Result<SealedWitness, String> {
+@@ -1175,7 +1217,12 @@ fn prove_front_half(
+             };
+             match sw_res {
+                 Ok(sw) => {
+-                    if tx.send((k, sw)).is_err() {
++                    let tf1_ready = tf1_mach_s();
++                    let sent = tx.send((k, sw)).is_ok();
++                    if let Ok(mut g) = tf1_feed.lock() {
++                        g.push((k, tf1_loop, tf1_ready, tf1_mach_s()));
++                    }
++                    if !sent {
+                         feed_err = Some("all fork workers stopped".into());
+                         break;
+                     }
+@@ -1206,11 +1253,36 @@ fn prove_front_half(
+     }
+     let ms_forks = MetalSnap::now().delta(ms_fk0);
+     let forks_t1 = shared_clock_s();
++    let tf1_mach_t1 = tf1_mach_s();
+ 
+     // Route 1: release `prove_turn` immediately after the 32 block forks!
+     // Hand off `d55_join` + `stage OUT` + `disk_write` to the detached post-fork finisher.
+     turns.leave_prove();
+ 
++    // TF1 (measurement only): the fork window's per-fork stamps, when `HL_TF1_TRACE` names a file.
++    if let Ok(path) = std::env::var("HL_TF1_TRACE") {
++        if !path.is_empty() {
++            let mut fk = tf1_forks.lock().map(|g| g.clone()).unwrap_or_default();
++            fk.sort_by_key(|r| r.0);
++            let mut fd = tf1_feed.lock().map(|g| g.clone()).unwrap_or_default();
++            fd.sort_by_key(|r| r.0);
++            let fks: Vec<String> = fk
++                .iter()
++                .map(|(k, w, rv, a, b)| format!("{{\"k\":{k},\"worker\":{w},\"recv\":{rv:.9},\"start\":{a:.9},\"end\":{b:.9}}}"))
++                .collect();
++            let fds: Vec<String> = fd
++                .iter()
++                .map(|(k, lp, rd, sn)| format!("{{\"k\":{k},\"loop_start\":{lp:.9},\"witness_ready\":{rd:.9},\"sent\":{sn:.9}}}"))
++                .collect();
++            let js = format!(
++                "{{\"schema\":\"zk60-tf1-fork-stamps/1\",\"clock\":\"mach_absolute_time seconds (the Metal GPUStartTime clock)\",\"fork_workers\":{fork_workers},\"window\":{{\"mach_t0\":{tf1_mach_t0:.9},\"mach_t1\":{tf1_mach_t1:.9},\"shared_clock_t0\":{forks_t0:.9},\"shared_clock_t1\":{forks_t1:.9}}},\"forks\":[{}],\"feed\":[{}]}}\n",
++                fks.join(","),
++                fds.join(",")
++            );
++            let _ = std::fs::write(&path, js);
++        }
++    }
++
+     Ok(PostForkJob {
+         prompt_sha,
+         total_segs,
