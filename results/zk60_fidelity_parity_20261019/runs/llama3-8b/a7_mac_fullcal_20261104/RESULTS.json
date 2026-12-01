@@ -1,0 +1,635 @@
+{
+  "at": "2026-11-05T01:33:51.659893+00:00",
+  "status": "full_fixed_corpus_numerical_evaluation_audited",
+  "source_sha256": "c7c566acbcdf3166eda5dfb3423b9af47d4a187570ac3fef89cbc67800008601",
+  "scope": "A7 final-stack confirmation and A8 paired group-scale-after-h comparison on separately versioned Mac exports. Numerical results only.",
+  "models": {
+    "llama3-8b": {
+      "evaluation_rows": {
+        "fineweb": 48,
+        "wikitext": 48,
+        "lambada": 200
+      },
+      "completed_layers": 32,
+      "profile_sha256": "0378748f7fb7c6ac879a91e0a0bf93ef242517743cef318778410d832095c0c1",
+      "versioned_export": {
+        "path": "results/zk60_astra_20261026/a7_a8_versioned_exports_20261104/llama3-8b/complete.json",
+        "sha256": "9980ebda79fc12ddb167c37714a958160a512c187195a337091041512543fa4f",
+        "exists": true
+      },
+      "historical_array_matches": 205,
+      "changed_arrays": 211,
+      "historical_full_array_identity_established": false,
+      "input_complete": {
+        "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/inputs-llama3-8b/complete.json",
+        "sha256": "c8bfa1d849954769bcabc868a28e4440147084877bc482b53f739350e5202a31",
+        "exists": true
+      },
+      "head_complete": {
+        "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/llama3-8b/heads/complete.json",
+        "sha256": "d4ae3e8b9970e9273996c8a98c231de07c119c99dfe511491da5cc53f62eb408",
+        "exists": true
+      },
+      "arms": {
+        "baseline": {
+          "D32": {
+            "fineweb_ppl": true,
+            "wikitext_ppl": true,
+            "lambada_accuracy": true,
+            "zero_refusals": true
+          },
+          "passes_D32": true,
+          "refused": 0,
+          "metrics": {
+            "fineweb": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9476706036745407,
+                "kl_mean": 0.020192470708227758,
+                "ppl_float": 9.587804508177534,
+                "ppl_int": 9.736178409024143,
+                "ppl_ratio": {
+                  "ratio": 1.0154752738982176,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0089813176722102,
+                    1.0220110262077864
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9476706036745407,
+                "kl_mean": 0.020192470708227758,
+                "ppl_float": 9.587804508177534,
+                "ppl_int": 9.736178409024143,
+                "ppl_ratio": {
+                  "ratio": 1.0154752738982176,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0089813176722102,
+                    1.0220110262077864
+                  ]
+                }
+              }
+            },
+            "wikitext": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9397965879265092,
+                "kl_mean": 0.01692503734446644,
+                "ppl_float": 15.418773580651056,
+                "ppl_int": 15.50934886603286,
+                "ppl_ratio": {
+                  "ratio": 1.0058743508300472,
+                  "n": 48,
+                  "ci95_t": [
+                    0.9995027712491235,
+                    1.0122865476333776
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9397965879265092,
+                "kl_mean": 0.01692503734446644,
+                "ppl_float": 15.418773580651056,
+                "ppl_int": 15.50934886603286,
+                "ppl_ratio": {
+                  "ratio": 1.0058743508300472,
+                  "n": 48,
+                  "ci95_t": [
+                    0.9995027712491235,
+                    1.0122865476333776
+                  ]
+                }
+              }
+            },
+            "lambada": {
+              "refused": 0,
+              "all": {
+                "sequences": 200,
+                "positions": 244,
+                "top1_agreement": 0.9754098360655737,
+                "kl_mean": 0.01028896398497064,
+                "target_nll_float": 1.1143038350830263,
+                "target_nll_int": 1.1676006960244476,
+                "acc_float": 0.78,
+                "acc_int": 0.78,
+                "acc_diff": 0.0,
+                "acc_diff_ci95": [
+                  -0.01964918451898975,
+                  0.01964918451898975
+                ],
+                "discordant": {
+                  "int_only": 2,
+                  "float_only": 2
+                },
+                "acc_float_se": 0.029365141882663273
+              },
+              "accepted": {
+                "sequences": 200,
+                "positions": 244,
+                "top1_agreement": 0.9754098360655737,
+                "kl_mean": 0.01028896398497064,
+                "target_nll_float": 1.1143038350830263,
+                "target_nll_int": 1.1676006960244476,
+                "acc_float": 0.78,
+                "acc_int": 0.78,
+                "acc_diff": 0.0,
+                "acc_diff_ci95": [
+                  -0.01964918451898975,
+                  0.01964918451898975
+                ],
+                "discordant": {
+                  "int_only": 2,
+                  "float_only": 2
+                },
+                "acc_float_se": 0.029365141882663273
+              }
+            }
+          }
+        },
+        "variant": {
+          "D32": {
+            "fineweb_ppl": true,
+            "wikitext_ppl": true,
+            "lambada_accuracy": true,
+            "zero_refusals": true
+          },
+          "passes_D32": true,
+          "refused": 0,
+          "metrics": {
+            "fineweb": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.946522309711286,
+                "kl_mean": 0.021175886246858823,
+                "ppl_float": 9.587804508177534,
+                "ppl_int": 9.712158057122208,
+                "ppl_ratio": {
+                  "ratio": 1.0129699712628282,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0066604443143141,
+                    1.019319044942853
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.946522309711286,
+                "kl_mean": 0.021175886246858823,
+                "ppl_float": 9.587804508177534,
+                "ppl_int": 9.712158057122208,
+                "ppl_ratio": {
+                  "ratio": 1.0129699712628282,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0066604443143141,
+                    1.019319044942853
+                  ]
+                }
+              }
+            },
+            "wikitext": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9389763779527559,
+                "kl_mean": 0.016454296317694385,
+                "ppl_float": 15.418773580651056,
+                "ppl_int": 15.540230241668656,
+                "ppl_ratio": {
+                  "ratio": 1.007877193369647,
+                  "n": 48,
+                  "ci95_t": [
+                    1.001922504412944,
+                    1.0138672726089468
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9389763779527559,
+                "kl_mean": 0.016454296317694385,
+                "ppl_float": 15.418773580651056,
+                "ppl_int": 15.540230241668656,
+                "ppl_ratio": {
+                  "ratio": 1.007877193369647,
+                  "n": 48,
+                  "ci95_t": [
+                    1.001922504412944,
+                    1.0138672726089468
+                  ]
+                }
+              }
+            },
+            "lambada": {
+              "refused": 0,
+              "all": {
+                "sequences": 200,
+                "positions": 244,
+                "top1_agreement": 0.9590163934426229,
+                "kl_mean": 0.010082543914227363,
+                "target_nll_float": 1.1143038350830263,
+                "target_nll_int": 1.172193461693409,
+                "acc_float": 0.78,
+                "acc_int": 0.78,
+                "acc_diff": 0.0,
+                "acc_diff_ci95": [
+                  -0.02778814323632677,
+                  0.02778814323632677
+                ],
+                "discordant": {
+                  "int_only": 4,
+                  "float_only": 4
+                },
+                "acc_float_se": 0.029365141882663273
+              },
+              "accepted": {
+                "sequences": 200,
+                "positions": 244,
+                "top1_agreement": 0.9590163934426229,
+                "kl_mean": 0.010082543914227363,
+                "target_nll_float": 1.1143038350830263,
+                "target_nll_int": 1.172193461693409,
+                "acc_float": 0.78,
+                "acc_int": 0.78,
+                "acc_diff": 0.0,
+                "acc_diff_ci95": [
+                  -0.02778814323632677,
+                  0.02778814323632677
+                ],
+                "discordant": {
+                  "int_only": 4,
+                  "float_only": 4
+                },
+                "acc_float_se": 0.029365141882663273
+              }
+            }
+          }
+        }
+      }
+    },
+    "tinyllama": {
+      "evaluation_rows": {
+        "fineweb": 48,
+        "wikitext": 48,
+        "lambada": 1000
+      },
+      "completed_layers": 22,
+      "profile_sha256": "fa8a4d98a4053be2cb8c4d4740e59fa0303badaaa9e9d1a006deece298242e25",
+      "versioned_export": {
+        "path": "results/zk60_astra_20261026/a7_a8_versioned_exports_20261104/tinyllama/complete.json",
+        "sha256": "f4dc49ed343fa64ff9a7a76eedff47c10a4225351ec99048b0ec4ff8a8271102",
+        "exists": true
+      },
+      "historical_array_matches": 168,
+      "changed_arrays": 118,
+      "historical_full_array_identity_established": false,
+      "input_complete": {
+        "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/inputs-tinyllama/complete.json",
+        "sha256": "90b2f4a0d3c368f0d15220f4cf7b32778904396cfdf77abd9afccc014239d958",
+        "exists": true
+      },
+      "head_complete": {
+        "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/tinyllama/heads/complete.json",
+        "sha256": "e05ac77a1e4492f9ae8ca14f79ec982d4a676b651fd46a1ef8b50dea2ab23c6b",
+        "exists": true
+      },
+      "arms": {
+        "baseline": {
+          "D32": {
+            "fineweb_ppl": true,
+            "wikitext_ppl": true,
+            "lambada_accuracy": true,
+            "zero_refusals": true
+          },
+          "passes_D32": true,
+          "refused": 0,
+          "metrics": {
+            "fineweb": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9578412073490814,
+                "kl_mean": 0.008094278145371076,
+                "ppl_float": 11.688158910032755,
+                "ppl_int": 11.741849776717965,
+                "ppl_ratio": {
+                  "ratio": 1.0045936119707546,
+                  "n": 48,
+                  "ci95_t": [
+                    0.9997290832074501,
+                    1.0094818107867627
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9578412073490814,
+                "kl_mean": 0.008094278145371076,
+                "ppl_float": 11.688158910032755,
+                "ppl_int": 11.741849776717965,
+                "ppl_ratio": {
+                  "ratio": 1.0045936119707546,
+                  "n": 48,
+                  "ci95_t": [
+                    0.9997290832074501,
+                    1.0094818107867627
+                  ]
+                }
+              }
+            },
+            "wikitext": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9509514435695539,
+                "kl_mean": 0.0084602399463186,
+                "ppl_float": 17.67537245740552,
+                "ppl_int": 17.82400816056255,
+                "ppl_ratio": {
+                  "ratio": 1.0084091977985312,
+                  "n": 48,
+                  "ci95_t": [
+                    1.004357538780139,
+                    1.012477201534982
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9509514435695539,
+                "kl_mean": 0.0084602399463186,
+                "ppl_float": 17.67537245740552,
+                "ppl_int": 17.82400816056255,
+                "ppl_ratio": {
+                  "ratio": 1.0084091977985312,
+                  "n": 48,
+                  "ci95_t": [
+                    1.004357538780139,
+                    1.012477201534982
+                  ]
+                }
+              }
+            },
+            "lambada": {
+              "refused": 0,
+              "all": {
+                "sequences": 1000,
+                "positions": 1703,
+                "top1_agreement": 0.9671168526130358,
+                "kl_mean": 0.005639817944485281,
+                "target_nll_float": 1.8070741330241111,
+                "target_nll_int": 1.8031449385569585,
+                "acc_float": 0.598,
+                "acc_int": 0.601,
+                "acc_diff": 0.003,
+                "acc_diff_ci95": [
+                  -0.00859982679101639,
+                  0.014599826791016388
+                ],
+                "discordant": {
+                  "int_only": 19,
+                  "float_only": 16
+                },
+                "acc_float_se": 0.015512467135714959
+              },
+              "accepted": {
+                "sequences": 1000,
+                "positions": 1703,
+                "top1_agreement": 0.9671168526130358,
+                "kl_mean": 0.005639817944485281,
+                "target_nll_float": 1.8070741330241111,
+                "target_nll_int": 1.8031449385569585,
+                "acc_float": 0.598,
+                "acc_int": 0.601,
+                "acc_diff": 0.003,
+                "acc_diff_ci95": [
+                  -0.00859982679101639,
+                  0.014599826791016388
+                ],
+                "discordant": {
+                  "int_only": 19,
+                  "float_only": 16
+                },
+                "acc_float_se": 0.015512467135714959
+              }
+            }
+          }
+        },
+        "variant": {
+          "D32": {
+            "fineweb_ppl": true,
+            "wikitext_ppl": true,
+            "lambada_accuracy": true,
+            "zero_refusals": true
+          },
+          "passes_D32": true,
+          "refused": 0,
+          "metrics": {
+            "fineweb": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.953248031496063,
+                "kl_mean": 0.007961748110090783,
+                "ppl_float": 11.688158910032755,
+                "ppl_int": 11.754406279341671,
+                "ppl_ratio": {
+                  "ratio": 1.0056679045706722,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0012774048321726,
+                    1.0100776562046614
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.953248031496063,
+                "kl_mean": 0.007961748110090783,
+                "ppl_float": 11.688158910032755,
+                "ppl_int": 11.754406279341671,
+                "ppl_ratio": {
+                  "ratio": 1.0056679045706722,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0012774048321726,
+                    1.0100776562046614
+                  ]
+                }
+              }
+            },
+            "wikitext": {
+              "refused": 0,
+              "all": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9507874015748031,
+                "kl_mean": 0.008524644384552858,
+                "ppl_float": 17.67537245740552,
+                "ppl_int": 17.830542176436595,
+                "ppl_ratio": {
+                  "ratio": 1.0087788655885477,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0052368616311633,
+                    1.0123333499796616
+                  ]
+                }
+              },
+              "accepted": {
+                "sequences": 48,
+                "positions": 6096,
+                "top1_agreement": 0.9507874015748031,
+                "kl_mean": 0.008524644384552858,
+                "ppl_float": 17.67537245740552,
+                "ppl_int": 17.830542176436595,
+                "ppl_ratio": {
+                  "ratio": 1.0087788655885477,
+                  "n": 48,
+                  "ci95_t": [
+                    1.0052368616311633,
+                    1.0123333499796616
+                  ]
+                }
+              }
+            },
+            "lambada": {
+              "refused": 0,
+              "all": {
+                "sequences": 1000,
+                "positions": 1703,
+                "top1_agreement": 0.9665296535525543,
+                "kl_mean": 0.005267191680905077,
+                "target_nll_float": 1.8070741330241111,
+                "target_nll_int": 1.803394815772536,
+                "acc_float": 0.598,
+                "acc_int": 0.599,
+                "acc_diff": 0.001,
+                "acc_diff_ci95": [
+                  -0.010928018948510938,
+                  0.01292801894851094
+                ],
+                "discordant": {
+                  "int_only": 19,
+                  "float_only": 18
+                },
+                "acc_float_se": 0.015512467135714959
+              },
+              "accepted": {
+                "sequences": 1000,
+                "positions": 1703,
+                "top1_agreement": 0.9665296535525543,
+                "kl_mean": 0.005267191680905077,
+                "target_nll_float": 1.8070741330241111,
+                "target_nll_int": 1.803394815772536,
+                "acc_float": 0.598,
+                "acc_int": 0.599,
+                "acc_diff": 0.001,
+                "acc_diff_ci95": [
+                  -0.010928018948510938,
+                  0.01292801894851094
+                ],
+                "discordant": {
+                  "int_only": 19,
+                  "float_only": 18
+                },
+                "acc_float_se": 0.015512467135714959
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "D32_rule": {
+    "each_perplexity_ratio_max": 1.02,
+    "lambada_int_over_float_min": 0.98,
+    "total_refusals_required": 0
+  },
+  "disclosures": {
+    "historical_8b_extra_calibration_perplexity_indices_reused": [
+      22,
+      62,
+      72
+    ],
+    "new_evaluation_based_parameter_selection_in_this_run": false,
+    "fully_independent_held_out_claim": false,
+    "new_profiles_not_exact_historical_exports": true,
+    "baseline": "Spec LOW+h24, c2 q5/k5/v6/o8/g6/u4/d6, gate -5:mc8:tm4:ng4; 8B original L15 score/exp adjustment retained.",
+    "variant": "Same inputs and parameters, group output scale applied after h-product rounding.",
+    "audit_scope": "Independent saved-prediction central metrics, normal intervals, D32 and final-head refusal union. Bootstrap intervals and raw-logit computation are outside this audit."
+  },
+  "evidence": [
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/audit-through-L31.json",
+      "sha256": "da42fd5e0a0ac1409df92b463e8f64df6b5bbb97be8ba6d062a1746c9b2c3ccd",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/final-head-audit.json",
+      "sha256": "82fd2543221f1155320c857dac0a5bb38e75b369eb8bb88b3f74049e3419377b",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/closure-audit-heads.json",
+      "sha256": "f4ce06fcb70de20c669a30073a18a32bd5f1cbe20766bcce6d8f5fab4bf1032e",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/process-audit-heads.json",
+      "sha256": "ad2b50c89d685868c841ca0d1f4f1df17dc0414dfcb3af6a6d7c351b757463d5",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/head-auditor-controls-v2.json",
+      "sha256": "1122daece7e25a9da752014759ff8cba64e0d424432d3ac876326131dfcddd2a",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/audit_head_metrics_v2.diff",
+      "sha256": "a02ddfbce7295371fd28ddaa87a58e51beefe98da1e04c9ce899af1c4b4e5298",
+      "exists": true
+    },
+    {
+      "path": "results/zk60_astra_20261026/a7_a8_full_eval_20261104/failed-head-audit-process-closure.json",
+      "sha256": "dbcd745d06f00e6df1df487eb0f595a63cb3fb68f144656d145174621c0bb9b0",
+      "exists": true
+    }
+  ],
+  "metric_auditor_correction": "V1 assumed a T-column target mask; authenticated inputs correctly have T-1 next-token positions. V2 fixes only that assertion. Regression and ten semantic corruption checks pass; original failure retained. No model rerun, metric formula or acceptance threshold change.",
+  "native_profile_activated": false,
+  "privacy_acceptance": false,
+  "goal_complete": false,
+  "copied_head_files": {
+    "llama3-8b/summary.json": "c3bc23ef3698a404fa23be0767ec0dcf3881eca6fc4e485bdf2ac56acac393b2",
+    "llama3-8b/baseline_per_position.npz": "c5e84a6f4f97602c9298cabeb678fbe33e8d6253531e8dd6073579873d3732ab",
+    "llama3-8b/variant_per_position.npz": "f53e36201a06c6480ddbc0b8a4b35bc560761b66ab2ed08ecb5018a34acbb34d",
+    "llama3-8b/complete.json": "d4ae3e8b9970e9273996c8a98c231de07c119c99dfe511491da5cc53f62eb408",
+    "tinyllama/summary.json": "93963d459d2855e3ccbcdc212b08cc52902618b1b3884181841998f2cf1fa093",
+    "tinyllama/baseline_per_position.npz": "c1a3de8f78f7c0e90c4411106e63a452bd8f40b46053bc5861e00282165edc4f",
+    "tinyllama/variant_per_position.npz": "92a64b04cfb792c73c82afbb326de3691d97b7553d97a01bb7d3771a8892f9e1",
+    "tinyllama/complete.json": "e05ac77a1e4492f9ae8ca14f79ec982d4a676b651fd46a1ef8b50dea2ab23c6b"
+  }
+}

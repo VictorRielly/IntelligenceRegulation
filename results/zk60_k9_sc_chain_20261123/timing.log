@@ -1,0 +1,87 @@
+DEVICE Apple M3 Ultra maxThreadgroupMemoryLength=32768 reps=20 warmups=3
+PIPE k_noop static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_fs_step static_tg=4224 max_threads=1024 simd=32
+PIPE k_sc_fs_step_fast_d3 static_tg=128 max_threads=1024 simd=32
+PIPE k_sc_fs_step_fast_d4 static_tg=128 max_threads=1024 simd=32
+PIPE k_sc_fs_step_fast_d5 static_tg=128 max_threads=1024 simd=32
+PIPE k_sc_fs_step_fast_d6 static_tg=128 max_threads=1024 simd=32
+PIPE k_sc_part_reduce static_tg=0 max_threads=1024 simd=32
+PIPE k_fold_tables_dev3 static_tg=0 max_threads=1024 simd=32
+PIPE k_fold_tables_dev3_xy static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_lite_aos static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_lite_simd_soa static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_base static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_simd static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_base static_tg=0 max_threads=1024 simd=32
+PIPE k_sc_round_simd static_tg=0 max_threads=1024 simd=32
+EXACT K9a_fs_step PASS words=3950 mismatches=0
+EXACT K9b_s14_simd PASS (5 cases incl. nt=16,8) mismatches=0
+EXACT K9b_s18_simd PASS (5 cases incl. nt=16,8) mismatches=0
+EXACT K9c_fold_xy PASS mismatches=0
+
+=== K9a: k_sc_fs_step (verbatim vs Design B, 500 dispatches/CB, us/dispatch) ===
+K9a noop_1tg: med=1.146 us (IQR 1.035-1.255)
+K9a d6_de4_e0_c4096    base=123.309 us  fast=168.760 us  speedup=0.73x  saved=-45.451 us
+K9a d6_de4_e1_c4096    base=127.365 us  fast=197.140 us  speedup=0.65x  saved=-69.775 us
+K9a d5_de4_e1_c4096    base=97.507 us  fast=122.917 us  speedup=0.79x  saved=-25.410 us
+K9a d5_de4_e0_c4096    base=110.869 us  fast=148.455 us  speedup=0.75x  saved=-37.586 us
+K9a d4_de3_e0_c4096    base=94.097 us  fast=125.484 us  speedup=0.75x  saved=-31.387 us
+K9a d3_de2_e0_c4096    base=82.644 us  fast=103.166 us  speedup=0.80x  saved=-20.522 us
+K9a d6_de4_e0_c1024    base=107.645 us  fast=150.662 us  speedup=0.71x  saved=-43.017 us
+K9a d6_de4_e0_c256     base=104.170 us  fast=145.653 us  speedup=0.72x  saved=-41.484 us
+K9a d6_de4_e0_c32      base=104.400 us  fast=144.256 us  speedup=0.72x  saved=-39.856 us
+K9a d6_de4_e0_c1       base=102.961 us  fast=139.061 us  speedup=0.74x  saved=-36.100 us
+K9a d5_de4_e0_c128     base=90.832 us  fast=124.181 us  speedup=0.73x  saved=-33.350 us
+K9a d5_de4_e0_c1       base=91.261 us  fast=119.437 us  speedup=0.76x  saved=-28.176 us
+
+=== K9b: k_sc_part_reduce (us/disp) & real s14/s18 k_sc_round (base vs Design A) ===
+K9b pr_nt131072_d6_e0    med=42.413 us
+K9b pr_nt131072_d6_e1    med=46.980 us
+K9b pr_nt131072_d5_e1    med=47.394 us
+K9b pr_nt131072_d5_e0    med=41.358 us
+K9b pr_nt65536_d6_e0     med=20.467 us
+K9b pr_nt32768_d6_e0     med=12.055 us
+K9b pr_nt16384_d6_e0     med=7.086 us
+K9b pr_nt8192_d6_e0      med=5.512 us
+K9b real_s14 (15 rds): base=6.6327 ms  simd=6.6465 ms  ratio=1.0021x  diff=+0.0137 ms
+K9b real_s18 (16 rds): base=7.9168 ms  simd=7.4848 ms  ratio=0.9454x  diff=-0.4320 ms
+
+=== K9c: Full 12-Slot, 141-Round W16R2 Block Chain (SOLO, 1 queue, ms/block) ===
+K9c Baseline(555)  total=52.881 ms (IQR 52.643-53.121)  delta=+0.000 ms (+0.00%)
+K9c +A(493)        total=49.931 ms (IQR 49.707-49.992)  delta=-2.951 ms (-5.58%)
+K9c +A+B(493)      total=54.525 ms (IQR 54.452-54.657)  delta=+1.643 ms (+3.11%)
+K9c +A+B+C1(428)   total=54.160 ms (IQR 53.908-54.247)  delta=+1.279 ms (+2.42%)
+K9c per-slot (Baseline -> +A+B+C1, ms):
+  slot  0 (nd=11, m= 0): base= 1.603  +A= 1.385  +AB= 1.795  +ABC1= 1.791  saved=-0.188 ms
+  slot  1 (nd=11, m= 0): base= 1.586  +A= 1.374  +AB= 1.764  +ABC1= 1.762  saved=-0.176 ms
+  slot  3 (nd= 8, m= 1): base= 0.938  +A= 0.893  +AB= 1.154  +ABC1= 1.120  saved=-0.182 ms
+  slot  4 (nd=11, m= 0): base= 1.388  +A= 1.265  +AB= 1.529  +ABC1= 1.515  saved=-0.127 ms
+  slot 14 (nd=16, m= 3): base=15.001  +A=14.768  +AB=15.381  +ABC1=15.279  saved=-0.277 ms
+  slot 15 (nd=14, m= 0): base= 2.716  +A= 2.492  +AB= 2.996  +ABC1= 2.995  saved=-0.279 ms
+  slot 16 (nd=12, m= 0): base= 1.672  +A= 1.538  +AB= 1.951  +ABC1= 1.931  saved=-0.259 ms
+  slot 17 (nd=15, m= 1): base= 3.255  +A= 3.016  +AB= 3.608  +ABC1= 3.554  saved=-0.299 ms
+  slot 18 (nd=17, m= 3): base=21.275  +A=19.995  +AB=20.822  +ABC1=20.716  saved=+0.558 ms
+  slot 19 (nd= 9, m=18): base= 1.412  +A= 1.372  +AB= 1.573  +ABC1= 1.536  saved=-0.123 ms
+  slot 21 (nd= 9, m= 0): base= 1.024  +A= 0.921  +AB= 1.021  +ABC1= 1.015  saved=+0.009 ms
+  slot 22 (nd= 8, m= 0): base= 0.941  +A= 0.839  +AB= 0.913  +ABC1= 0.914  saved=+0.027 ms
+
+=== K9d: 6-Concurrent-Queues Contention (5 bg queues + foreground K9c, ms/block) ===
+PIPE k_inv_fwd_fused_r1 static_tg=16384 max_threads=1024 simd=32
+PIPE k_sc_round_base static_tg=0 max_threads=1024 simd=32
+K9d Baseline(555)  total=609.149 ms (IQR 587.474-624.101)
+K9d +A+B+C1(428)   total=478.413 ms (IQR 461.976-490.789)  delta=-130.737 ms (-21.46%)
+K9d per-slot (Baseline -> +A+B+C1, ms):
+  slot  0 (nd=11, m= 0): base=38.005  +ABC1=32.220  saved=+5.785 ms (stretch vs solo 23.71x -> 17.99x)
+  slot  1 (nd=11, m= 0): base=37.821  +ABC1=32.147  saved=+5.674 ms (stretch vs solo 23.85x -> 18.24x)
+  slot  3 (nd= 8, m= 1): base=27.685  +ABC1=23.762  saved=+3.924 ms (stretch vs solo 29.51x -> 21.21x)
+  slot  4 (nd=11, m= 0): base=36.197  +ABC1=32.205  saved=+3.992 ms (stretch vs solo 26.08x -> 21.25x)
+  slot 14 (nd=16, m= 3): base=93.354  +ABC1=70.743  saved=+22.611 ms (stretch vs solo 6.22x -> 4.63x)
+  slot 15 (nd=14, m= 0): base=48.702  +ABC1=47.444  saved=+1.258 ms (stretch vs solo 17.93x -> 15.84x)
+  slot 16 (nd=12, m= 0): base=41.437  +ABC1=35.670  saved=+5.767 ms (stretch vs solo 24.78x -> 18.47x)
+  slot 17 (nd=15, m= 1): base=64.248  +ABC1=48.229  saved=+16.019 ms (stretch vs solo 19.74x -> 13.57x)
+  slot 18 (nd=17, m= 3): base=123.296  +ABC1=84.812  saved=+38.484 ms (stretch vs solo 5.80x -> 4.09x)
+  slot 19 (nd= 9, m=18): base=32.258  +ABC1=28.186  saved=+4.072 ms (stretch vs solo 22.84x -> 18.35x)
+  slot 21 (nd= 9, m= 0): base=31.601  +ABC1=23.718  saved=+7.884 ms (stretch vs solo 30.87x -> 23.36x)
+  slot 22 (nd= 8, m= 0): base=27.703  +ABC1=23.507  saved=+4.197 ms (stretch vs solo 29.45x -> 25.72x)
+
+K9_BENCH_DONE

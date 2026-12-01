@@ -1,0 +1,45 @@
+{
+  "device": "Apple M3 Ultra",
+  "warmup": 4,
+  "iters": 12,
+  "test1_scalar_u64_vs_9x_matrix_slabs": {
+    "shape": [
+      1024,
+      14336,
+      64
+    ],
+    "scalar_u64_ops": 1879048192,
+    "matrix_9slabs_ops": 16911433728,
+    "op_ratio_wasteful_over_minimal": 9.0,
+    "scalar_u64_gpu_ms": 10.4806,
+    "matrix_9slabs_gpu_ms": 2.1086,
+    "wall_speedup_of_9x_more_ops": 4.97
+  },
+  "test2_ragged_14336_vs_pow2_16384_sumcheck": {
+    "rows": 4096,
+    "ragged_cols": 14336,
+    "pow2_cols": 16384,
+    "op_ratio_pow2_over_ragged": 1.1429,
+    "ragged_14336_gpu_ms": 1.1055,
+    "pow2_16384_gpu_ms": 1.2551,
+    "wall_speedup_of_14pct_more_ops": 0.881
+  },
+  "test3_logup_atomic_scatter_vs_privatized_slabs": {
+    "num_queries": 16777216,
+    "atomic_ops": 16777216,
+    "privatized_2slab_ops": 35651584,
+    "op_ratio_wasteful_over_minimal": 2.125,
+    "global_atomic_gpu_ms": 1.7964,
+    "privatized_2slab_gpu_ms": 1.4753,
+    "wall_speedup_of_2x_more_ops": 1.218
+  },
+  "test4_raa_random_gather_vs_14stage_butterfly": {
+    "matrix_words_u64": 67108864,
+    "raa_ops_per_word": 2,
+    "butterfly_ops_per_word": 28,
+    "op_ratio_wasteful_over_minimal": 14.0,
+    "raa_random_gather_gpu_ms": 4.5133,
+    "coalesced_14stage_butterfly_gpu_ms": 3.6922,
+    "wall_speedup_of_14x_more_ops": 1.222
+  }
+}

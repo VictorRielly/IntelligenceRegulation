@@ -1,0 +1,32 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+@@ -329,10 +329,10 @@ impl MetalWideRowEncoder {
+         match self.forward_rows_device_chunks(coeff_rows, row_log, ntt, fault) {
+             Ok(()) => Ok(()),
+             Err((completed_words, err)) => {
+-                WIDE_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                 if crate::gpu::required() {
+                     return Err(err);
+                 }
++                WIDE_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                 crate::gpu::declined("b6b_wide_ntt", &err.0);
+                 // Only the pristine untransformed suffix [completed_words..] runs on CPU.
+                 CpuWideRowEncoder::parallel().forward_rows(&mut coeff_rows[completed_words..], row_log, ntt)
+@@ -1308,12 +1308,15 @@ mod tests {
+             assert_eq!(crate::gpu::declines(), idx + 1);
+         }
+ 
+-        // (c) Both fault modes under HL_GPU_REQUIRED=1 fail closed with Err, never touching CPU.
++        // (c) Both fault modes under HL_GPU_REQUIRED=1 fail closed with Err, never touching CPU
++        //     and never incrementing metal_wide_fallbacks() (matching its doc contract).
+         for fault in [ChunkFault::BetweenChunks(1), ChunkFault::BeforeDownload(1)] {
+             let _req = crate::gpu::RequiredGuard::set(Some(true));
++            let before_fb = metal_wide_fallbacks();
+             let mut got = input.clone();
+             let err = enc.forward_rows_optional_with_fault(&mut got, 16, &ntt, Some(fault));
+             assert!(err.is_err(), "HL_GPU_REQUIRED=1 must fail closed for {fault:?}");
++            assert_eq!(metal_wide_fallbacks(), before_fb, "HL_GPU_REQUIRED=1 refusal must not increment fallbacks");
+             assert_eq!(&got[chunk_words..], &input[chunk_words..], "failed suffix must stay untouched");
+         }
+     }

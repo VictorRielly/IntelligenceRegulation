@@ -1,0 +1,27 @@
+EXACT k_sc_fs_step_v2 PASS words=3950 mismatches=0
+
+=== K9-bis Sub-Component Ablation (d1=6, de=4, e1=0, 500 disp/CB) ===
+ABL red_base  c4096 (60 bar)   med= 32.371 us
+ABL red_base  c1    (60 bar)   med= 12.015 us
+ABL red_simd  c4096 ( 1 bar)   med= 30.524 us
+ABL red_simd  c128  ( 1 bar)   med=  4.043 us
+ABL b3_old    d6 (4 blocks)    med= 26.547 us
+ABL b3_reg    d6 (4 blocks)    med=  7.624 us
+ABL b3_old    d3 (3 blocks)    med= 20.243 us
+ABL b3_reg    d3 (3 blocks)    med=  6.409 us
+ABL interp_old  d6 (1 thr)     med= 17.758 us
+ABL interp_simd d6 (6 thr)     med=  6.147 us
+
+=== K9-bis Full k_sc_fs_step: Verbatim vs Design B2 (k_sc_fs_step_v2) ===
+V2 d6_de4_e0_c4096    base=122.608 us  v2= 88.544 us  speedup= 1.38x  saved=+34.065 us
+V2 d6_de4_e1_c4096    base=126.288 us  v2=116.355 us  speedup= 1.09x  saved= +9.933 us
+V2 d5_de4_e1_c4096    base= 97.382 us  v2= 96.920 us  speedup= 1.00x  saved= +0.462 us
+V2 d5_de4_e0_c4096    base=110.672 us  v2= 80.212 us  speedup= 1.38x  saved=+30.460 us
+V2 d4_de3_e0_c4096    base= 94.584 us  v2= 78.938 us  speedup= 1.20x  saved=+15.646 us
+V2 d3_de2_e0_c4096    base= 82.279 us  v2= 78.898 us  speedup= 1.04x  saved= +3.381 us
+V2 d6_de4_e0_c256     base=103.170 us  v2= 65.510 us  speedup= 1.57x  saved=+37.660 us
+V2 d6_de4_e0_c32      base=102.441 us  v2= 63.563 us  speedup= 1.61x  saved=+38.878 us
+V2 d6_de4_e0_c1       base=102.996 us  v2= 60.339 us  speedup= 1.71x  saved=+42.657 us
+V2 d5_de4_e0_c128     base= 91.118 us  v2= 56.452 us  speedup= 1.61x  saved=+34.667 us
+V2 d5_de4_e0_c1       base= 90.882 us  v2= 51.932 us  speedup= 1.75x  saved=+38.951 us
+K9_BIS_DONE

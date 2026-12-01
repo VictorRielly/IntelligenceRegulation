@@ -1,0 +1,182 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs
+index d1def004b..a3c3f9e9c 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs
+@@ -202,6 +202,68 @@ impl RowFoldBackend for MetalFirstFoldBackend {
+     }
+ }
+ 
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++const DEFAULT_FIRST_FOLD_SLOTS: usize = 1;
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++const MAX_FIRST_FOLD_SLOTS: usize = 6;
++
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++fn parse_first_fold_slots(raw: Option<&str>) -> usize {
++    raw.and_then(|s| s.trim().parse::<usize>().ok())
++        .map(|n| n.clamp(1, MAX_FIRST_FOLD_SLOTS))
++        .unwrap_or(DEFAULT_FIRST_FOLD_SLOTS)
++}
++
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++struct FoldSlotGate {
++    limit: usize,
++    in_flight: std::sync::Mutex<usize>,
++    ready: std::sync::Condvar,
++}
++
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++struct FoldGpuPermit<'a> {
++    gate: &'a FoldSlotGate,
++}
++
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++impl FoldSlotGate {
++    fn new(limit: usize) -> Self {
++        Self {
++            limit: limit.clamp(1, MAX_FIRST_FOLD_SLOTS),
++            in_flight: std::sync::Mutex::new(0),
++            ready: std::sync::Condvar::new(),
++        }
++    }
++
++    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++    fn global() -> &'static Self {
++        static GATE: std::sync::OnceLock<FoldSlotGate> = std::sync::OnceLock::new();
++        GATE.get_or_init(|| {
++            let raw = std::env::var("HL_B6B_FIRST_FOLD_SLOTS").ok();
++            FoldSlotGate::new(parse_first_fold_slots(raw.as_deref()))
++        })
++    }
++
++    fn acquire(&self) -> FoldGpuPermit<'_> {
++        let mut active = self.in_flight.lock().unwrap_or_else(|e| e.into_inner());
++        while *active >= self.limit {
++            active = self.ready.wait(active).unwrap_or_else(|e| e.into_inner());
++        }
++        *active += 1;
++        FoldGpuPermit { gate: self }
++    }
++}
++
++#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++impl Drop for FoldGpuPermit<'_> {
++    fn drop(&mut self) {
++        let mut active = self.gate.in_flight.lock().unwrap_or_else(|e| e.into_inner());
++        *active = active.saturating_sub(1);
++        self.gate.ready.notify_one();
++    }
++}
++
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+ mod metal_impl {
+     use super::*;
+@@ -967,6 +1029,9 @@ kernel void k_shrink_fp2(
+         one_minus_x0: Fp2,
+         pending_fold: Option<PendingFold>,
+         t0: Instant,
++        // Must stay LAST: Rust drops struct fields in declaration order, so all
++        // Metal buffers are freed before releasing the concurrency slot.
++        _permit: FoldGpuPermit<'static>,
+     }
+ 
+     impl MetalState {
+@@ -1478,14 +1543,19 @@ kernel void k_shrink_fp2(
+         let h_bytes = (h_message.len() as u64)
+             .checked_mul(8)
+             .ok_or_else(|| "metal_first_fold: h_message byte overflow".to_string())?;
++        let (descs, points) = flatten_terms(batch.terms_iter())?;
++        let n_tiles = u32::try_from(descs.len())
++            .map_err(|_| "metal_first_fold: tile count overflow".to_string())?;
++
++        // Cap concurrent 1,315 MiB shared Metal fold sessions across multi-lane
++        // serving (HL_B6B_FIRST_FOLD_SLOTS, default 1, clamped 1..=6). Waiting
++        // lanes hold zero Metal buffers until admitted.
++        let permit = FoldSlotGate::global().acquire();
++
+         let a_buf = alloc_shared(&c.device, a_bytes)?;
+         let h_buf = alloc_shared(&c.device, h_bytes)?;
+         upload_fp(&a_buf, a_message);
+         upload_fp(&h_buf, h_message);
+-
+-        let (descs, points) = flatten_terms(batch.terms_iter())?;
+-        let n_tiles = u32::try_from(descs.len())
+-            .map_err(|_| "metal_first_fold: tile count overflow".to_string())?;
+         let tiles_buf = alloc_shared(
+             &c.device,
+             (descs.len() as u64) * (std::mem::size_of::<TermTileDesc>() as u64),
+@@ -1520,6 +1590,7 @@ kernel void k_shrink_fp2(
+             one_minus_x0: Fp2::ONE,
+             pending_fold: None,
+             t0,
++            _permit: permit,
+         }))
+     }
+ 
+@@ -1594,6 +1665,66 @@ mod tests {
+         assert!(select_first_fold_mode_from_parts(true, true, false, Some("bogus")).is_err());
+     }
+ 
++    #[test]
++    fn fold_slot_gate_caps_concurrency_and_releases_after_drop_and_panic() {
++        assert_eq!(parse_first_fold_slots(None), 1);
++        assert_eq!(parse_first_fold_slots(Some("")), 1);
++        assert_eq!(parse_first_fold_slots(Some("0")), 1);
++        assert_eq!(parse_first_fold_slots(Some("1")), 1);
++        assert_eq!(parse_first_fold_slots(Some(" 3 ")), 3);
++        assert_eq!(parse_first_fold_slots(Some("6")), 6);
++        assert_eq!(parse_first_fold_slots(Some("99")), 6);
++        assert_eq!(parse_first_fold_slots(Some("bogus")), 1);
++
++        for limit in [1usize, 2usize] {
++            let gate = FoldSlotGate::new(limit);
++            let cur = std::sync::atomic::AtomicUsize::new(0);
++            let peak = std::sync::atomic::AtomicUsize::new(0);
++            std::thread::scope(|s| {
++                for _ in 0..6 {
++                    s.spawn(|| {
++                        let _p = gate.acquire();
++                        let now = cur.fetch_add(1, Ordering::SeqCst) + 1;
++                        peak.fetch_max(now, Ordering::SeqCst);
++                        std::thread::sleep(std::time::Duration::from_millis(5));
++                        cur.fetch_sub(1, Ordering::SeqCst);
++                    });
++                }
++            });
++            assert!(peak.load(Ordering::SeqCst) <= limit);
++            assert_eq!(*gate.in_flight.lock().unwrap(), 0);
++        }
++
++        // Verify drop order (earlier field drops before _permit releases slot)
++        // and clean slot release even if a holder panics.
++        let gate = FoldSlotGate::new(1);
++        let buffer_freed = std::sync::atomic::AtomicBool::new(false);
++        struct DummyBuf<'a>(&'a std::sync::atomic::AtomicBool);
++        impl Drop for DummyBuf<'_> {
++            fn drop(&mut self) {
++                self.0.store(true, Ordering::SeqCst);
++            }
++        }
++        struct Ordered<'a> {
++            _buf: DummyBuf<'a>,
++            _permit: FoldGpuPermit<'a>,
++        }
++        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            let _holder = Ordered {
++                _buf: DummyBuf(&buffer_freed),
++                _permit: gate.acquire(),
++            };
++            panic!("simulated fold failure");
++        }));
++        assert!(panicked.is_err());
++        assert!(buffer_freed.load(Ordering::SeqCst));
++        assert_eq!(*gate.in_flight.lock().unwrap(), 0);
++        let _next = gate.acquire();
++        assert_eq!(*gate.in_flight.lock().unwrap(), 1);
++        drop(_next);
++        assert_eq!(*gate.in_flight.lock().unwrap(), 0);
++    }
++
+     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+     mod metal_tests {
+         use super::*;

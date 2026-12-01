@@ -1,0 +1,13 @@
+PIPE k_hash_chunk           maxTG=1024 tew=32 staticTG=0
+PIPE k_hash_merge           maxTG=1024 tew=32 staticTG=0
+PIPE k_hash_chunk_reg_aos   maxTG=1024 tew=32 staticTG=0
+PIPE k_hash_chunk_reg_soa   maxTG=1024 tew=32 staticTG=0
+PIPE k_hash_merge_reg_soa   maxTG=1024 tew=32 staticTG=0
+EXACT PASS all 9 shapes (both reg_aos and reg_soa) words=1376256 mismatches=0
+SOLO Sh_A_2504x32k  base=1.204 ms | reg_aos64=1.205 (1.00x) | reg_soa64=1.161 (1.04x) | reg_soa128=1.167 (1.03x) | reg_soa256=1.186 (1.02x)
+SOLO Sh_H_2606x32k  base=1.256 ms | reg_aos64=1.257 (1.00x) | reg_soa64=1.217 (1.03x) | reg_soa128=1.223 (1.03x) | reg_soa256=1.237 (1.01x)
+SOLO 8B_A_2504x64k  base=2.345 ms | reg_aos64=2.346 (1.00x) | reg_soa64=2.265 (1.03x) | reg_soa128=2.273 (1.03x) | reg_soa256=2.288 (1.02x)
+SOLO 8B_H_2606x64k  base=2.452 ms | reg_aos64=2.452 (1.00x) | reg_soa64=2.366 (1.04x) | reg_soa128=2.382 (1.03x) | reg_soa256=2.407 (1.02x)
+SOLO_SUM Shieldstral A+H: base=2.460 ms -> reg_soa64=2.378 (delta=-0.081 ms, 1.03x) | reg_soa256=2.423 (delta=-0.036 ms, 1.02x)
+SOLO_SUM 8B          A+H: base=4.796 ms -> reg_soa64=4.632 (delta=-0.164 ms, 1.04x) | reg_soa256=4.695 (delta=-0.101 ms, 1.02x)
+CONTENTION_6Q Sh_A_2504x32k: base=2.586 ms -> reg_soa256=2.325 ms (delta=-0.261 ms, 1.11x)
