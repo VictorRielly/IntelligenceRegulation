@@ -6870,6 +6870,15 @@ mod a22 {
         ad: Option<bool>,
         /// [A7] `q0` / `q1`: Metal command queue mode (`HL_METAL_QUEUES`): `q0` shared, `q1` per-thread
         q: Option<bool>,
+        /// [OPT-NEXT-2b] `of0` / `of1`: composite `HL_METAL_OPEN_FAST` (both unread-table skip and host tiled gather, default off)
+        of: Option<bool>,
+        /// [OPT-NEXT-2b half 1] `st0` / `st1`: host-only unread-table skip (`HL_METAL_OPEN_SKIP_TABLES`, default off)
+        st: Option<bool>,
+        /// [OPT-NEXT-2b half 2] `hg0` / `hg1`: row-outer tiled host gather (`HL_METAL_OPEN_HOST_GATHER`, default off)
+        hg: Option<bool>,
+        /// [Opt 1, reg8] `r80` / `r81`: sorted G_CHUNK=8 register-only (0 B TG mem) sparse GPU
+        /// opening fold (`HL_METAL_SPARSE_FOLD_REG8`); default OFF: `r81` turns it on, `r80` forces it off
+        sparse_fold_reg8: Option<bool>,
     }
 
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
@@ -6899,6 +6908,10 @@ mod a22 {
             hw: None,
             ad: None,
             q: None,
+            of: None,
+            st: None,
+            hg: None,
+            sparse_fold_reg8: None,
         };
         for w in words {
             match w {
@@ -6918,6 +6931,14 @@ mod a22 {
                 "ad1" => a.ad = Some(true),
                 "q0" => a.q = Some(false),
                 "q1" => a.q = Some(true),
+                "of0" => a.of = Some(false),
+                "of1" => a.of = Some(true),
+                "st0" => a.st = Some(false),
+                "st1" => a.st = Some(true),
+                "hg0" => a.hg = Some(false),
+                "hg1" => a.hg = Some(true),
+                "r80" => a.sparse_fold_reg8 = Some(false),
+                "r81" => a.sparse_fold_reg8 = Some(true),
                 "dig0" => a.dig = Some(false),
                 "dig1" => a.dig = Some(true),
                 "share0" => a.a23.share = Some(false),
@@ -6936,9 +6957,10 @@ mod a22 {
     #[test]
     fn a22_arm_parses_frs0_and_frs1() {
         assert_eq!(a22_arm("serve4").frs, None);
+        assert_eq!(a22_arm("serve4").sf, None);
+        assert_eq!(a22_arm("serve4").of, None);
         assert_eq!(a22_arm("serve4+frs0").frs, Some(false));
         assert_eq!(a22_arm("serve4+frs1").frs, Some(true));
-        assert_eq!(a22_arm("serve4").sf, None);
         assert_eq!(a22_arm("serve4+sf0").sf, Some(false));
         assert_eq!(a22_arm("serve4+sf1").sf, Some(true));
         assert_eq!(a22_arm("serve4").sc, None);
@@ -6956,6 +6978,16 @@ mod a22 {
         assert_eq!(a22_arm("serve4").q, None);
         assert_eq!(a22_arm("serve4+q0").q, Some(false));
         assert_eq!(a22_arm("serve4+q1").q, Some(true));
+        assert_eq!(a22_arm("serve4+of0").of, Some(false));
+        assert_eq!(a22_arm("serve4+of1").of, Some(true));
+        assert_eq!(a22_arm("serve4+st0").st, Some(false));
+        assert_eq!(a22_arm("serve4+st1").st, Some(true));
+        assert_eq!(a22_arm("serve4+hg0").hg, Some(false));
+        assert_eq!(a22_arm("serve4+hg1").hg, Some(true));
+        let split_st = a22_arm("serve4+frs1+sf1+st1+hg0");
+        assert_eq!(split_st.st, Some(true));
+        assert_eq!(split_st.hg, Some(false));
+        assert_eq!(split_st.of, None);
         let combined = a22_arm("harness4+ba1+frs1+sf1+sc1+hf1+hw1+ad0+q1");
         assert!(combined.harness);
         assert_eq!(combined.r, 4);
@@ -6967,6 +6999,40 @@ mod a22 {
         assert_eq!(combined.hw, Some(true));
         assert_eq!(combined.ad, Some(false));
         assert_eq!(combined.q, Some(true));
+        assert_eq!(combined.of, None);
+        let combined_of = a22_arm("harness4+ba1+frs1+sf1+of1");
+        assert!(combined_of.harness);
+        assert_eq!(combined_of.r, 4);
+        assert_eq!(combined_of.ba, Some(true));
+        assert_eq!(combined_of.frs, Some(true));
+        assert_eq!(combined_of.sf, Some(true));
+        assert_eq!(combined_of.of, Some(true));
+    }
+
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    #[test]
+    fn a22_arm_parses_r80_and_r81() {
+        assert_eq!(a22_arm("serve4").sparse_fold_reg8, None);
+        assert_eq!(a22_arm("serve4+r80").sparse_fold_reg8, Some(false));
+        assert_eq!(a22_arm("serve4+r81").sparse_fold_reg8, Some(true));
+        let off = a22_arm("serve4+ba1+frs1+sf1+r80");
+        assert!(!off.harness);
+        assert_eq!(off.r, 4);
+        assert_eq!(off.ba, Some(true));
+        assert_eq!(off.frs, Some(true));
+        assert_eq!(off.sf, Some(true));
+        assert_eq!(off.sparse_fold_reg8, Some(false));
+        let on = a22_arm("harness4+ba1+frs1+sf1+r81");
+        assert!(on.harness);
+        assert_eq!(on.r, 4);
+        assert_eq!(on.ba, Some(true));
+        assert_eq!(on.frs, Some(true));
+        assert_eq!(on.sf, Some(true));
+        assert_eq!(on.sparse_fold_reg8, Some(true));
+        let both = a22_arm("serve8+lanes2+ba1+frs1+sf1+of1+r81");
+        assert_eq!(both.of, Some(true));
+        assert_eq!(both.sparse_fold_reg8, Some(true));
+        assert_eq!(both.sf, Some(true));
     }
 
     /// [A22] one stream's clocks: each request's completion and latency (from its arrival
@@ -7150,6 +7216,10 @@ mod a22 {
             crate::zk::set_host_fast_w2_for_test(a.hw);
             crate::zk::set_host_fast_async_drop_for_test(a.ad);
             crate::gpu::metal_set_queues_for_test(a.q.unwrap_or(own_q));
+            crate::gpu::set_open_fast_for_test(a.of);
+            crate::gpu::set_open_skip_tables_for_test(a.st);
+            crate::gpu::set_open_host_gather_for_test(a.hg);
+            crate::gpu::metal_set_sparse_fold_reg8_for_test(a.sparse_fold_reg8);
         };
         let reset = || {
             a18_apply(&A18Arm::default());
@@ -7165,6 +7235,10 @@ mod a22 {
             crate::zk::set_host_fast_w2_for_test(None);
             crate::zk::set_host_fast_async_drop_for_test(None);
             crate::gpu::metal_set_queues_for_test(own_q);
+            crate::gpu::set_open_fast_for_test(None);
+            crate::gpu::set_open_skip_tables_for_test(None);
+            crate::gpu::set_open_host_gather_for_test(None);
+            crate::gpu::metal_set_sparse_fold_reg8_for_test(None);
         };
         // one cold request through the server (kernel compiles), verified
         let cold = serve("serve1 (cold)", 1, None, true);
@@ -7176,7 +7250,7 @@ mod a22 {
                 let (a, label) = (&arms[ai], &labels[ai]);
                 apply(a);
                 let settings = format!(
-                    "window {}, digests ahead {}, lanes {}, shared blocks {}, startup checks {}, seal pool {}, bounds ahead {}, fused rs {}, sparse fold {}, sc chain fast {}, host fast {}, host fast w2 {}, async drop {}, queues {}",
+                    "window {}, digests ahead {}, lanes {}, shared blocks {}, startup checks {}, seal pool {}, bounds ahead {}, fused rs {}, sparse fold {}, sc chain fast {}, host fast {}, host fast w2 {}, async drop {}, queues {}, skip tables {}, host gather {}, sparse fold reg8 {}",
                     run::fork::ahead_window(),
                     a22_digest_ahead(),
                     a22_lanes(),
@@ -7190,7 +7264,10 @@ mod a22 {
                     crate::zk::host_fast_for_test(),
                     crate::zk::host_fast_w2_for_test(),
                     crate::zk::host_fast_async_drop_for_test(),
-                    crate::gpu::metal_queues_for_test()
+                    crate::gpu::metal_queues_for_test(),
+                    crate::gpu::open_skip_tables_for_test(),
+                    crate::gpu::open_host_gather_for_test(),
+                    crate::gpu::metal_sparse_fold_reg8_for_test()
                 );
                 let s = if a.harness { harness(label, a.r, p == 0) } else { serve(label, a.r, Some(p), p == 0) };
                 reset();
