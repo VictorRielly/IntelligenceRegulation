@@ -1,0 +1,17 @@
+{
+  "scope": "Source-only command and readback preparation. No native executable linked, no guard queued, no proof run.",
+  "plan_sha256": "80435fb0c5bc6414137ae365e3558aa7017d9288ecb585b659a6594834f97821",
+  "result_checker_sha256": "002f92e4ce6f8f8b7e224da08a7541af9e0ebec34d242000e853528acf05d838",
+  "fixture_manifest_sha256": "9368ddb0230d342b0988b7cc47c0052a1a9540852ca5540452a45a95a4228599",
+  "plan_check": "Generated build-only guard command against the exact detached fixture sources.",
+  "synthetic_controls": [
+    "select one library test artifact and reject unrelated Cargo artifacts",
+    "all exact roles use identical native backend and flags",
+    "acceptance pass permits timing",
+    "size between 650000 and 2000000 requests review only for the stated size assertion",
+    "size above 2000000 stops before timing",
+    "missing mutation or unrelated native failure does not permit timing"
+  ],
+  "runtime_order": "After Astra\u2019s matched stream. CPU and Metal are separate modes, never mixed within a pair.",
+  "pending": "The exact test harness, native rejection outcomes, measured opening size, paired time and sampled RSS remain unmeasured."
+}

@@ -1,0 +1,68 @@
+{
+  "candidate_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "cases": {
+    "cpu-1": {
+      "all_26_blocks_exact": true,
+      "fixture_cli_exit": 1,
+      "log_sha256": "adc1d95f19eaa8eabaca96dc00f114796d6ad2f9dd4edbb17c6e1493de08d1f7",
+      "publication_or_owner_artifacts": 0,
+      "slot_table_counter_samples": 26,
+      "sum_slot_table_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "terminal_case_sha256": "6458637b2ed204773a59926637f7549ec24c0cb1dddc6e8acdcd824c3b2be105",
+      "workers": 1
+    },
+    "cpu-3": {
+      "all_26_blocks_exact": true,
+      "fixture_cli_exit": 1,
+      "log_sha256": "e1240494a63f687e9b03071723a49d33c18d8d281a65810d2261024d2c577d8c",
+      "publication_or_owner_artifacts": 0,
+      "slot_table_counter_samples": 26,
+      "sum_slot_table_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "terminal_case_sha256": "b02c764127b57d3b575fae941353d8b33931787fe625604ab92673de96ae2edf",
+      "workers": 3
+    },
+    "cpu-8": {
+      "all_26_blocks_exact": true,
+      "fixture_cli_exit": 1,
+      "log_sha256": "d23241cf12a4cfc39ce44b32fdea3cc32adefe3db46a11f0c4ae34f48e1c009c",
+      "publication_or_owner_artifacts": 0,
+      "slot_table_counter_samples": 26,
+      "sum_slot_table_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "terminal_case_sha256": "01031424a575a14fa50736f1078fbd0531a00ed28bda84289d3cf8de0b57ad8d",
+      "workers": 8
+    }
+  },
+  "clean_reference_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "earlier_1_3_readback_sha256": "e68ccbfe3dfbf398a1db7e2c24a349450b3f4a8c7dfca5d452401002f21329e5",
+  "native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "number_of_block_comparisons": 78,
+  "scope": "Retained trained CPU-mode cases for exact Batch 3, no new native work; not the whole release regression.",
+  "seeded_test_only_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8"
+}

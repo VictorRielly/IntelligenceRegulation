@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-16T05:42:37.030584+00:00",
+  "status": "UNSEALED_COMPLETE_CAPTURE_FRESH_AND_COHERENT_BOUNDARY_CANDIDATE_PARSE_PASS",
+  "source": "SOURCE-d78-174.json",
+  "native_files_changed": 7,
+  "other_files_exact": 334,
+  "boundary_control": "165honest token/owners and embedding forgery pass. Prior broken-boundary test rebuilt the consumer witness but the test prover still used the authentic producer input matrix, so its local batched IO sumcheck correctly refused early. The cfg(test)-only, CheatingProver-gated174 override now supplies the changed consumer matrix with identical mask rows, retaining the authentic previous owner/root/opening. The unchanged boundary1 target assertion must pass in the ordinary verifier; no broader refusal accepted.",
+  "capture": "Overlay172: actual physical B2 transcript/family/IR checkpoints and slot replay, real accumulated claim/independent plane order/closure-IR equality, local public cubes and EqScaled/private fanout, strict all3group-piece export replay, actual physical counts and distinct D78 schema. Recorder metadata errors fail take(), not ordinary verification; forced-error regression in173.",
+  "fresh": "173 uses existing strict native J parser/std JSON, no Cargo dependency. Existing complete-token selector preserves all prior checks then saves accepted public receipt/capture, replays every public statement table, checks all keys and actual counts, and launches an exact separate CPU verifier with11ordinary byte/length/order/root controls. No witness/prover/owner calls in the fresh verifier and no owner handoff/witness planes saved.",
+  "controls": "Bounded175 four test-hook geometry/immutability/guard checks PASS; prior147/149/156/158/160/169 capture primitive checks retained. These do not substitute for a native candidate build and end-to-end gates.",
+  "unchanged": "All native proof/witness/PCS/kernels, original guard/frozen151/10fixedtemplates/caps/env/gaps/HOLD, main/formal/Git and profile activation. Runtime protocol/ordinary verifier unchanged outside cfg(test) capture observers and source plumbing alias.",
+  "pending": "Actual both-feature build,14metadata/fullsuite/core/token/owners/forgeries/capture/fresh native tests; then complete independent D78 schema/transcript/joint PCS/M/nonlinear/rank/privacy gates, actual trained8B export/calibration/full token and freeze. No privacy or production acceptance.",
+  "pins": {
+    "prepare_source174.py": "d207ea60f722f4aa7c09f1f7b9b1b0cb0b3476b6dedb034e0bc15ad32468db2d",
+    "SOURCE-d78-174.json": "ecc2e8b518d1ffd4e43f730f12a4758049b453dea8b00d46fa8e0b12d0e3ae81",
+    "D78_CAPTURE_FRESH_BOUNDARY_174.patch": "356ba91fdd0f3a981e2c499a68bb13ec967e188ba1a980097f46279368cfccb5",
+    "D78_NATIVE_AUDIT_165.json": "5e17e93f15bc7e10c3ca35e1a267399b9b957b0987e2eb82a4b90b4bec3a6151",
+    "D78_RECORDER_FAILURE_REVIEW_172.json": "499cdf572150330d7923f331e982a97654dc126d4f753ff822a8d47e58745389",
+    "D78_BOUNDARY_OVERRIDE_FALSIFIERS_175.json": "66e0566703ebd027a530e195d3a61d31bdfc509994c74f2e85067ab7f2cd5d6e",
+    "d78_token_fresh173.rs.txt": "74e5f06c4905796cf3c9d4246e5c54b837d4ba5b788edffdf494ea916a3ca7f8"
+  },
+  "calibration_review": "Shared physical plane index omits the full schedule digest, which binds stage-specific norm constants. Each stage still records its actual native layout digest. New native4000/3999calibration regression requires equal geometry/index and different stage digests; no actual calibration admission narrowed.",
+  "native_metadata_coverage": "The existing explicitly ignored B2 actual-definition fact now also runs the16new native index/push-order cases under the same isolated20GiB guard. Heavy work stays ignored in the8-thread full suite; no test omitted."
+}

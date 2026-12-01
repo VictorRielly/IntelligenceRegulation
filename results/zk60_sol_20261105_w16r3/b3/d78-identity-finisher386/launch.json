@@ -1,0 +1,10 @@
+{
+  "pid": 80357,
+  "utc": "2026-11-17T07:28:45.994728+00:00",
+  "original383_spec_sha256": "e31c057c97d735d5895c1bc0686e2af36cd21fb8689ecfa0600827ff5507fbf3",
+  "seal385_source_sha256": "dc4e2b7864d443ba6a59159cd65675fb486ca2f5e3fff7894715b9710e10f4e5",
+  "finisher_source_sha256": "ab23ca9e92e9fe40ab2f78af079a44c343cb7cbf626800e156bc40e0c0cb78af",
+  "max_wait_seconds": 14400,
+  "new_native_work_started": false,
+  "new_host_requests": 0
+}

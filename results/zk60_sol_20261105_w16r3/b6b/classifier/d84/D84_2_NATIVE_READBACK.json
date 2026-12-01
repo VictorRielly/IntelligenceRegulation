@@ -1,0 +1,135 @@
+{
+  "verified_at_utc": "2026-11-30T00:14:33Z",
+  "scope": "Independent offline recount of already completed cases, not the full release control.",
+  "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "suite_totals": {
+    "passed": 1352,
+    "failed": 0,
+    "ignored": 162
+  },
+  "suite_recount": {
+    "hashline-integration": {
+      "passed": 148,
+      "failed": 0,
+      "ignored": 2,
+      "guard_run_id": "f0943aeab58b",
+      "test_groups": 27
+    },
+    "hashline-docs": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "guard_run_id": "56ca9e4bc0b4",
+      "test_groups": 1
+    },
+    "hashline-lib-bins": {
+      "passed": 1060,
+      "failed": 0,
+      "ignored": 157,
+      "guard_run_id": "8b4c2cc8461b",
+      "test_groups": 2
+    },
+    "wide-native": {
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0,
+      "guard_run_id": "0459d57a6b2e",
+      "test_groups": 2
+    },
+    "zkp-core": {
+      "passed": 89,
+      "failed": 0,
+      "ignored": 2,
+      "guard_run_id": "c524e8e0e99c",
+      "test_groups": 5
+    },
+    "multiproof": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "guard_run_id": "a2883363873e",
+      "test_groups": 3
+    },
+    "private-block-kernel": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "guard_run_id": "c61d956266ee",
+      "test_groups": 3
+    },
+    "private-block-kernel-shaped": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "guard_run_id": "9785f56291eb",
+      "test_groups": 2
+    }
+  },
+  "archive_replays": {
+    "frozen-v2-metal": {
+      "guard_run_id": "2b491ec44703",
+      "frames": 28,
+      "proof_bytes": 46175696,
+      "native_seconds": 11.525
+    },
+    "frozen-v1-metal": {
+      "guard_run_id": "15ed2e3585ff",
+      "frames": 28,
+      "proof_bytes": 45808552,
+      "native_seconds": 12.872
+    },
+    "frozen-legacy-metal": {
+      "guard_run_id": "bb09b7c7e2fc",
+      "frames": 28,
+      "proof_bytes": 669561472,
+      "native_seconds": null
+    },
+    "frozen-v2-cpu": {
+      "guard_run_id": "26cd947f86f3",
+      "frames": 28,
+      "proof_bytes": 46175696,
+      "native_seconds": 12.497
+    },
+    "frozen-v1-cpu": {
+      "guard_run_id": "4014b6d0cef3",
+      "frames": 28,
+      "proof_bytes": 45808552,
+      "native_seconds": 12.17
+    },
+    "frozen-legacy-cpu": {
+      "guard_run_id": "04087c4b5702",
+      "frames": 28,
+      "proof_bytes": 669561472,
+      "native_seconds": null
+    }
+  },
+  "fresh_trained_receipt": {
+    "frames": 28,
+    "proof_bytes": 46161056,
+    "proving_seconds": 74.794,
+    "cpu_guest_seconds": 11.773,
+    "floor_bits": 97,
+    "peak_rss_gib": 6.88,
+    "peak_gpu_mib": 3655
+  },
+  "change_vs_original_tagged_single_request": {
+    "proving_seconds": -13.643,
+    "cpu_guest_seconds": -0.417,
+    "proof_bytes": -14640,
+    "peak_gpu_mib": 623
+  },
+  "not_throughput": true,
+  "evidence_sha256": {
+    "D84_BATCH2_NATIVE_SUITES.json": "001cc57db434ee777f307e7a1c98820d7bcced726e72b848efda9ea880bf9dcc",
+    "D84_BATCH2_ARCHIVE_REPLAYS.json": "bfe20f306af310d635f5e8561571738eea44325886e1cc87cca17336fa4cef28",
+    "D84_BATCH2_TRAINED_RESULT.json": "d9d9561385b2156aab43843a55e4dfc92d71ac025e0c460d1e3a23e6f74588d0"
+  },
+  "remaining_gate": "Astra\u2019s 26-block CPU/Metal/fallback/required-device integration control is separate from the eight suites and six replays.",
+  "observed_candidate_partial_prefix": {
+    "mode": "cpu-1",
+    "matched_complete_blocks": 12,
+    "native_snapshot_sha256": "e0545cf404ae131bf3220fdf9f65514daa3c7a578fcfa3eaf2ec8422ca7f9f47",
+    "tagged_reference_sha256": "0235234dafbe52f12568e04e0b8aa3b7f48e6c939224d6463992e474b9b1203a",
+    "scope": "Nonterminal native output prefix only. Does not pass the guard or all 26 blocks."
+  }
+}

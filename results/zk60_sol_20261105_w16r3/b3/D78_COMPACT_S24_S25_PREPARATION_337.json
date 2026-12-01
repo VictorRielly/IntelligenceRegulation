@@ -1,0 +1,41 @@
+{
+  "utc": "2026-11-16T18:50:15.751803+00:00",
+  "status": "ADDITIVE_TEST_ONLY_COMPACT_S24_S25_SOURCE_AND_SYNTAX_PREPARATION_PASS",
+  "candidate_source_files_rehashed": 341,
+  "live306_source_files_rehashed": 341,
+  "changed_test_files": [
+    "hashline/src/private_block/s24_tests.rs",
+    "hashline/src/private_block/s25_tests.rs",
+    "hashline/src/private_block/token_io/tests.rs"
+  ],
+  "raw_profile_count_188": 106,
+  "raw_profile_count_306_and336": 107,
+  "only_new_raw_profile": "hashline-zk-mr1/test-private-token-io-b3-ragged-t32-f3584-three-groups-development-only/1",
+  "production_profile_array_and_registered_token_runs_unchanged": true,
+  "raw_scanners_and_existing_registry_equalities_unchanged": true,
+  "S25_per_function_coincidence_declarations_unchanged": true,
+  "native332_live_input_pins_rehashed": 121,
+  "rust_syntax_files": [
+    "hashline/src/private_block/s24_tests.rs",
+    "hashline/src/private_block/s25_tests.rs",
+    "hashline/src/private_block/token_io/tests.rs"
+  ],
+  "native_typecheck_S24_S25_tests_or_proof_executed": false,
+  "host_requests": 0,
+  "resource_guard_started": false,
+  "source_static_finding": "306adds exactly one raw profile literal in run.rs;S24H4,S25W2andS25W7read that literal,while every enumerated coverage/registered-token constructor list remains188's. Their existing set/count equalities therefore lack the one test-onlyrun. This is a source-static predicted regression,not a native observed test failure. Current332does not run the full S24/S25suite and makes no such pass claim.",
+  "scope": "336is a separate UNBUILT341file test-only candidate;live306/329/332source and all121fixed runtime pins remain unchanged. Only token_io/tests.rs helper append and additive S24/S25test coverage change relative to306. S24explicit helper asserts exact cfg(test)door acceptance,production-rung alias rejection,absence from7productiontokenprofile IDs and registeredtokenruns;key binding/would-be distinctness cover the new ID. S25constructs the actual compact public statement/model/tables for kinds_of_token and retains all old registered cases,raw scans,registry equalities and per-function coincidence rules. No profile-literal exclusion,new coincidence waiver or production registration. Rustfmt syntax is not typecheck/runtime/hash-census/privacy/freeze qualification. Focused native S24/S25 and fullsuite still required under the common guard in a later complete scope;no third job or user request launched now.",
+  "wall_seconds": 0.15715570806059986,
+  "peak_rss_bytes": 39288832,
+  "pins": {
+    "audit_compact_census337.py": "84988aefca3dd7a45bedc430604c367a4a96faeb717d763d8f1ee05b77ca9312",
+    "prepare_compact_census336.py": "c64c63057e4409041e928139ae62a4426149e399e5564f5c8c4869415c94efdc",
+    "SOURCE-d78-336.json": "2487c71becfcbd4b90cf25977a07653486a546b47482aec79c684e09b806cf38",
+    "SOURCE-d78-306.json": "d431b3a9b4949b8a413d0e8e0e24f2ec240c621c873123f9fe11259bce22ffbf",
+    "D78_COMPACT_REPLAY_BATCH_332_SPEC.json": "f0c7c5ceabea8a151c429644ea548fe8fb5cd58f77adc7797c0940b7f7f11b5e",
+    "D78_STARVATION_RECOVERY_PREPARATION_334.json": "758cf8f27553d02198386f4d03652b4e6b6ac7f8d9a1c826a418dce9865b5bf5",
+    "source-d78-336/hashline/src/private_block/s24_tests.rs": "84402d024307f3e6e249952f05b0f5d7a4b884478704d17f24197cf0fff97ef4",
+    "source-d78-336/hashline/src/private_block/s25_tests.rs": "c53da9f9b38d5ee02dee4c7aadd8424fef813f8254c391bfbdfa8e982883c546",
+    "source-d78-336/hashline/src/private_block/token_io/tests.rs": "ab20eb8ca777623ffd6b81019fd41f8450621d3b6f7414c9d540fe68eb9604cf"
+  }
+}

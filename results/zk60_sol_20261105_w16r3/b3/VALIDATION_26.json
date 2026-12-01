@@ -1,0 +1,9 @@
+{
+  "utc": "2026-11-12T06:53:15.262027+00:00",
+  "pid": 62353,
+  "stage": "terminal",
+  "native_exit": 0,
+  "lean_exit": 1,
+  "no_live_owned_guard": true,
+  "scope": "B3 ragged CPU component and generic root-cut lemma only; no current-main/full8B/Metal/whole-app Lean/privacy acceptance."
+}

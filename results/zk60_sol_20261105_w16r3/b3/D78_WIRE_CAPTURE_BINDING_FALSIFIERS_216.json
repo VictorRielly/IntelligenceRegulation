@@ -1,0 +1,864 @@
+{
+  "utc": "2026-11-16T08:15:13.772570+00:00",
+  "status": "ALL_ACTUAL_SERIALIZED_RECEIPT_VALUES_BOUND_TO_CAPTURE_PASS",
+  "actual_native_capture": 190,
+  "segments": 4,
+  "total_bytes": 33564688,
+  "wire_reads": 76179,
+  "segment_results": [
+    {
+      "status": "ALL_SERIALIZED_STAGE_VALUES_MATCH_CAPTURE",
+      "stage": 0,
+      "bytes": 1224328,
+      "reads": 16207,
+      "first_spans": {
+        "header.magic": {
+          "offset": 0,
+          "bytes": 8
+        },
+        "header.binding": {
+          "offset": 8,
+          "bytes": 32
+        },
+        "header.total": {
+          "offset": 40,
+          "bytes": 8
+        },
+        "header.index": {
+          "offset": 48,
+          "bytes": 8
+        },
+        "header.start_tag": {
+          "offset": 56,
+          "bytes": 32
+        },
+        "root.B": {
+          "offset": 88,
+          "bytes": 32
+        },
+        "root.a": {
+          "offset": 120,
+          "bytes": 32
+        },
+        "root.h": {
+          "offset": 152,
+          "bytes": 32
+        },
+        "root.mask": {
+          "offset": 184,
+          "bytes": 32
+        },
+        "slot.scalar": {
+          "offset": 216,
+          "bytes": 16
+        },
+        "slot.round": {
+          "offset": 232,
+          "bytes": 64
+        },
+        "slot.terminal": {
+          "offset": 808,
+          "bytes": 32
+        },
+        "M.q": {
+          "offset": 3688,
+          "bytes": 16384
+        },
+        "M.prox": {
+          "offset": 20072,
+          "bytes": 16384
+        },
+        "M.index": {
+          "offset": 36456,
+          "bytes": 8
+        },
+        "M.column": {
+          "offset": 36464,
+          "bytes": 96
+        },
+        "M.salt": {
+          "offset": 36560,
+          "bytes": 32
+        },
+        "M.path": {
+          "offset": 36592,
+          "bytes": 32
+        },
+        "PCS.group": {
+          "offset": 169576,
+          "bytes": 69632
+        },
+        "PCS.prox": {
+          "offset": 378472,
+          "bytes": 69632
+        },
+        "PCS.index": {
+          "offset": 448104,
+          "bytes": 8
+        },
+        "PCS.column": {
+          "offset": 448112,
+          "bytes": 80
+        },
+        "PCS.salt": {
+          "offset": 448192,
+          "bytes": 32
+        },
+        "PCS.path": {
+          "offset": 448224,
+          "bytes": 32
+        },
+        "trailer.end_tag": {
+          "offset": 1224296,
+          "bytes": 32
+        }
+      },
+      "proof_or_privacy_acceptance": false
+    },
+    {
+      "status": "ALL_SERIALIZED_STAGE_VALUES_MATCH_CAPTURE",
+      "stage": 1,
+      "bytes": 14317512,
+      "reads": 19309,
+      "first_spans": {
+        "header.magic": {
+          "offset": 0,
+          "bytes": 8
+        },
+        "header.binding": {
+          "offset": 8,
+          "bytes": 32
+        },
+        "header.total": {
+          "offset": 40,
+          "bytes": 8
+        },
+        "header.index": {
+          "offset": 48,
+          "bytes": 8
+        },
+        "header.start_tag": {
+          "offset": 56,
+          "bytes": 32
+        },
+        "root.B": {
+          "offset": 88,
+          "bytes": 32
+        },
+        "root.a": {
+          "offset": 120,
+          "bytes": 32
+        },
+        "root.h": {
+          "offset": 152,
+          "bytes": 32
+        },
+        "root.mask": {
+          "offset": 184,
+          "bytes": 32
+        },
+        "slot.scalar": {
+          "offset": 216,
+          "bytes": 16
+        },
+        "slot.round": {
+          "offset": 232,
+          "bytes": 80
+        },
+        "slot.terminal": {
+          "offset": 1432,
+          "bytes": 16
+        },
+        "M.q": {
+          "offset": 20392,
+          "bytes": 16384
+        },
+        "M.prox": {
+          "offset": 36776,
+          "bytes": 16384
+        },
+        "M.index": {
+          "offset": 53160,
+          "bytes": 8
+        },
+        "M.column": {
+          "offset": 53168,
+          "bytes": 352
+        },
+        "M.salt": {
+          "offset": 53520,
+          "bytes": 32
+        },
+        "M.path": {
+          "offset": 53552,
+          "bytes": 32
+        },
+        "PCS.group": {
+          "offset": 251816,
+          "bytes": 266624
+        },
+        "PCS.prox": {
+          "offset": 9050408,
+          "bytes": 266624
+        },
+        "PCS.index": {
+          "offset": 9317032,
+          "bytes": 8
+        },
+        "PCS.column": {
+          "offset": 9317040,
+          "bytes": 2864
+        },
+        "PCS.salt": {
+          "offset": 9319904,
+          "bytes": 32
+        },
+        "PCS.path": {
+          "offset": 9319936,
+          "bytes": 32
+        },
+        "trailer.end_tag": {
+          "offset": 14317480,
+          "bytes": 32
+        }
+      },
+      "proof_or_privacy_acceptance": false
+    },
+    {
+      "status": "ALL_SERIALIZED_STAGE_VALUES_MATCH_CAPTURE",
+      "stage": 2,
+      "bytes": 14317512,
+      "reads": 19309,
+      "first_spans": {
+        "header.magic": {
+          "offset": 0,
+          "bytes": 8
+        },
+        "header.binding": {
+          "offset": 8,
+          "bytes": 32
+        },
+        "header.total": {
+          "offset": 40,
+          "bytes": 8
+        },
+        "header.index": {
+          "offset": 48,
+          "bytes": 8
+        },
+        "header.start_tag": {
+          "offset": 56,
+          "bytes": 32
+        },
+        "root.B": {
+          "offset": 88,
+          "bytes": 32
+        },
+        "root.a": {
+          "offset": 120,
+          "bytes": 32
+        },
+        "root.h": {
+          "offset": 152,
+          "bytes": 32
+        },
+        "root.mask": {
+          "offset": 184,
+          "bytes": 32
+        },
+        "slot.scalar": {
+          "offset": 216,
+          "bytes": 16
+        },
+        "slot.round": {
+          "offset": 232,
+          "bytes": 80
+        },
+        "slot.terminal": {
+          "offset": 1432,
+          "bytes": 16
+        },
+        "M.q": {
+          "offset": 20392,
+          "bytes": 16384
+        },
+        "M.prox": {
+          "offset": 36776,
+          "bytes": 16384
+        },
+        "M.index": {
+          "offset": 53160,
+          "bytes": 8
+        },
+        "M.column": {
+          "offset": 53168,
+          "bytes": 352
+        },
+        "M.salt": {
+          "offset": 53520,
+          "bytes": 32
+        },
+        "M.path": {
+          "offset": 53552,
+          "bytes": 32
+        },
+        "PCS.group": {
+          "offset": 251816,
+          "bytes": 266624
+        },
+        "PCS.prox": {
+          "offset": 9050408,
+          "bytes": 266624
+        },
+        "PCS.index": {
+          "offset": 9317032,
+          "bytes": 8
+        },
+        "PCS.column": {
+          "offset": 9317040,
+          "bytes": 2864
+        },
+        "PCS.salt": {
+          "offset": 9319904,
+          "bytes": 32
+        },
+        "PCS.path": {
+          "offset": 9319936,
+          "bytes": 32
+        },
+        "trailer.end_tag": {
+          "offset": 14317480,
+          "bytes": 32
+        }
+      },
+      "proof_or_privacy_acceptance": false
+    },
+    {
+      "status": "ALL_SERIALIZED_STAGE_VALUES_MATCH_CAPTURE",
+      "stage": 3,
+      "bytes": 3705336,
+      "reads": 21354,
+      "first_spans": {
+        "header.magic": {
+          "offset": 0,
+          "bytes": 8
+        },
+        "header.binding": {
+          "offset": 8,
+          "bytes": 32
+        },
+        "header.total": {
+          "offset": 40,
+          "bytes": 8
+        },
+        "header.index": {
+          "offset": 48,
+          "bytes": 8
+        },
+        "header.start_tag": {
+          "offset": 56,
+          "bytes": 32
+        },
+        "root.a": {
+          "offset": 88,
+          "bytes": 32
+        },
+        "root.h": {
+          "offset": 120,
+          "bytes": 32
+        },
+        "root.mask": {
+          "offset": 152,
+          "bytes": 32
+        },
+        "slot.scalar": {
+          "offset": 184,
+          "bytes": 16
+        },
+        "slot.round": {
+          "offset": 200,
+          "bytes": 48
+        },
+        "slot.terminal": {
+          "offset": 680,
+          "bytes": 32
+        },
+        "M.q": {
+          "offset": 10072,
+          "bytes": 16384
+        },
+        "M.prox": {
+          "offset": 26456,
+          "bytes": 16384
+        },
+        "M.index": {
+          "offset": 42840,
+          "bytes": 8
+        },
+        "M.column": {
+          "offset": 42848,
+          "bytes": 208
+        },
+        "M.salt": {
+          "offset": 43056,
+          "bytes": 32
+        },
+        "M.path": {
+          "offset": 43088,
+          "bytes": 32
+        },
+        "PCS.group": {
+          "offset": 204632,
+          "bytes": 69632
+        },
+        "PCS.prox": {
+          "offset": 1458008,
+          "bytes": 69632
+        },
+        "PCS.index": {
+          "offset": 1527640,
+          "bytes": 8
+        },
+        "PCS.column": {
+          "offset": 1527648,
+          "bytes": 968
+        },
+        "PCS.salt": {
+          "offset": 1528616,
+          "bytes": 32
+        },
+        "PCS.path": {
+          "offset": 1528648,
+          "bytes": 32
+        },
+        "trailer.end_tag": {
+          "offset": 3705304,
+          "bytes": 32
+        }
+      },
+      "proof_or_privacy_acceptance": false
+    }
+  ],
+  "wire_alterations_refused": 111,
+  "changed_value_categories": [
+    [
+      0,
+      "header.magic"
+    ],
+    [
+      0,
+      "header.binding"
+    ],
+    [
+      0,
+      "header.total"
+    ],
+    [
+      0,
+      "header.index"
+    ],
+    [
+      0,
+      "header.start_tag"
+    ],
+    [
+      0,
+      "root.B"
+    ],
+    [
+      0,
+      "root.a"
+    ],
+    [
+      0,
+      "root.h"
+    ],
+    [
+      0,
+      "root.mask"
+    ],
+    [
+      0,
+      "slot.scalar"
+    ],
+    [
+      0,
+      "slot.round"
+    ],
+    [
+      0,
+      "slot.terminal"
+    ],
+    [
+      0,
+      "M.q"
+    ],
+    [
+      0,
+      "M.prox"
+    ],
+    [
+      0,
+      "M.index"
+    ],
+    [
+      0,
+      "M.column"
+    ],
+    [
+      0,
+      "M.salt"
+    ],
+    [
+      0,
+      "M.path"
+    ],
+    [
+      0,
+      "PCS.group"
+    ],
+    [
+      0,
+      "PCS.prox"
+    ],
+    [
+      0,
+      "PCS.index"
+    ],
+    [
+      0,
+      "PCS.column"
+    ],
+    [
+      0,
+      "PCS.salt"
+    ],
+    [
+      0,
+      "PCS.path"
+    ],
+    [
+      0,
+      "trailer.end_tag"
+    ],
+    [
+      1,
+      "header.magic"
+    ],
+    [
+      1,
+      "header.binding"
+    ],
+    [
+      1,
+      "header.total"
+    ],
+    [
+      1,
+      "header.index"
+    ],
+    [
+      1,
+      "header.start_tag"
+    ],
+    [
+      1,
+      "root.B"
+    ],
+    [
+      1,
+      "root.a"
+    ],
+    [
+      1,
+      "root.h"
+    ],
+    [
+      1,
+      "root.mask"
+    ],
+    [
+      1,
+      "slot.scalar"
+    ],
+    [
+      1,
+      "slot.round"
+    ],
+    [
+      1,
+      "slot.terminal"
+    ],
+    [
+      1,
+      "M.q"
+    ],
+    [
+      1,
+      "M.prox"
+    ],
+    [
+      1,
+      "M.index"
+    ],
+    [
+      1,
+      "M.column"
+    ],
+    [
+      1,
+      "M.salt"
+    ],
+    [
+      1,
+      "M.path"
+    ],
+    [
+      1,
+      "PCS.group"
+    ],
+    [
+      1,
+      "PCS.prox"
+    ],
+    [
+      1,
+      "PCS.index"
+    ],
+    [
+      1,
+      "PCS.column"
+    ],
+    [
+      1,
+      "PCS.salt"
+    ],
+    [
+      1,
+      "PCS.path"
+    ],
+    [
+      1,
+      "trailer.end_tag"
+    ],
+    [
+      2,
+      "header.magic"
+    ],
+    [
+      2,
+      "header.binding"
+    ],
+    [
+      2,
+      "header.total"
+    ],
+    [
+      2,
+      "header.index"
+    ],
+    [
+      2,
+      "header.start_tag"
+    ],
+    [
+      2,
+      "root.B"
+    ],
+    [
+      2,
+      "root.a"
+    ],
+    [
+      2,
+      "root.h"
+    ],
+    [
+      2,
+      "root.mask"
+    ],
+    [
+      2,
+      "slot.scalar"
+    ],
+    [
+      2,
+      "slot.round"
+    ],
+    [
+      2,
+      "slot.terminal"
+    ],
+    [
+      2,
+      "M.q"
+    ],
+    [
+      2,
+      "M.prox"
+    ],
+    [
+      2,
+      "M.index"
+    ],
+    [
+      2,
+      "M.column"
+    ],
+    [
+      2,
+      "M.salt"
+    ],
+    [
+      2,
+      "M.path"
+    ],
+    [
+      2,
+      "PCS.group"
+    ],
+    [
+      2,
+      "PCS.prox"
+    ],
+    [
+      2,
+      "PCS.index"
+    ],
+    [
+      2,
+      "PCS.column"
+    ],
+    [
+      2,
+      "PCS.salt"
+    ],
+    [
+      2,
+      "PCS.path"
+    ],
+    [
+      2,
+      "trailer.end_tag"
+    ],
+    [
+      3,
+      "header.magic"
+    ],
+    [
+      3,
+      "header.binding"
+    ],
+    [
+      3,
+      "header.total"
+    ],
+    [
+      3,
+      "header.index"
+    ],
+    [
+      3,
+      "header.start_tag"
+    ],
+    [
+      3,
+      "root.a"
+    ],
+    [
+      3,
+      "root.h"
+    ],
+    [
+      3,
+      "root.mask"
+    ],
+    [
+      3,
+      "slot.scalar"
+    ],
+    [
+      3,
+      "slot.round"
+    ],
+    [
+      3,
+      "slot.terminal"
+    ],
+    [
+      3,
+      "M.q"
+    ],
+    [
+      3,
+      "M.prox"
+    ],
+    [
+      3,
+      "M.index"
+    ],
+    [
+      3,
+      "M.column"
+    ],
+    [
+      3,
+      "M.salt"
+    ],
+    [
+      3,
+      "M.path"
+    ],
+    [
+      3,
+      "PCS.group"
+    ],
+    [
+      3,
+      "PCS.prox"
+    ],
+    [
+      3,
+      "PCS.index"
+    ],
+    [
+      3,
+      "PCS.column"
+    ],
+    [
+      3,
+      "PCS.salt"
+    ],
+    [
+      3,
+      "PCS.path"
+    ],
+    [
+      3,
+      "trailer.end_tag"
+    ]
+  ],
+  "host_requests": 0,
+  "wall_seconds": 5.125253167003393,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 303497216,
+  "proof_or_privacy_acceptance": false,
+  "scope": "Independent bounded wire reader consumes all4 savednative190segments. Every header,root,scalar,round,terminal,Mq/prox/column/index/salt/path,PCSgroup/prox/column/index/salt/path,andtrailer matches capture. Canonicalfieldwords/exactlength/fixedcallergeometry checked; no framecount controlsallocation. Native layouts stillneedgeneralindependentderivation; definitions/publictables/15INOUTpolynomials/rank/privacy remainopen. Byte provenance plus209 equation checks is not a full gate.",
+  "pins": {
+    "probe_wire_binding216.py": "22f3717b84481ae1ee5988fc06893ce657608b1b2d81f4f74205884af024564a",
+    "d78_wire_binding215.py": "15ddb40b69d9d9b1180dacc57b116f7857e79f6fb8a44ac6414fb35bbd3b3098",
+    "probe_actual_chain206.py": "ff1158b5814e5ac653a3f8935a84a89ec7cb3781ddf2973a5a1140b56274d184",
+    "D78_ACTUAL_CONDITIONAL_OPENINGS_209.json": "b96c1cb77a5363608a455a7eb7f29d256543eef887f7430eaa6a6ee174c14b10",
+    "D78_ENDPOINT_INTEGER_FALSIFIERS_214.json": "f13868b12557307a1af4c40217091a5dc9fb308fb5c4f08d62b62b9a1088b269",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2",
+    "D78_SAVED_TOKEN_11090/segment_000.bin": "31dcd48e48c0d49dcb0e9b5d031e0031e83f7d8840795f03746201f595ad21c4",
+    "D78_SAVED_TOKEN_11090/segment_001.bin": "5709d1dd9d071a94730fd6dcf788236764c0ad4699000eaaa56bddeeac6c74c5",
+    "D78_SAVED_TOKEN_11090/segment_002.bin": "8b66c02d170375e2215f8a0dcfbaaf5ad3e5276255d23ea15b0a0712888dd5f6",
+    "D78_SAVED_TOKEN_11090/segment_003.bin": "70f23ea4f842ed8dc2af58af4256efd72670be8f34aeeaf68c1eed4ca081647d",
+    "source-d78-188/hashline/src/private_block/wire.rs": "71592b74baf562884a430c8cce74b56abcaff443ef9a8e14830626e30c53bb00",
+    "source-d78-188/hashline/src/private_block/token_io.rs": "bfbe84aa2d488a06e0aaf6831246c81644077301245013b914a93a5c1b632ef2",
+    "source-d78-188/hashline/src/private_block/token_io/run.rs": "fc0c834952457c429f61a4d00b6ebeef1d4d6c3ccc024591638ab77fec3afbd1",
+    "source-d78-188/zkp-core/src/pcs.rs": "e8833d93844fa11f0933f53d4e46bf4633a68acdbc81eb8988e0666692f0a1f0",
+    "source-d78-188/hashline/src/zk.rs": "e2f8d8f6cbb40bbb76b2eb783e0936ddf83f20ce1f40f0fde8efe5b657954047"
+  }
+}

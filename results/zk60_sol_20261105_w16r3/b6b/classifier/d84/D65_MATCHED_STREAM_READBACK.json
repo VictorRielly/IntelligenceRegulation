@@ -1,0 +1,185 @@
+{
+  "scope": "Independent source, response-log, CPU/GPU trace, and terminal clock readback for the two 3B proof arms. The figures do not compare against raw inference.",
+  "observed_at_utc": "2026-11-30T01:11:16+00:00",
+  "published_matched_stream_sha256": "e38f6cff8103fabee65c3fcae73e19ccf53a33200702cd4231b5bf9ab468df22",
+  "checked_same_order_requests_and_verdicts": true,
+  "arms": {
+    "installed": {
+      "observed_at_utc": "2026-11-30T01:11:16+00:00",
+      "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+      "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+      "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+      "terminal_guard": "8b5222aa8246",
+      "arm": "installed",
+      "verified_receipts": 54,
+      "proof_windows": {
+        "amortized": {
+          "seconds": 185.0597538340371,
+          "host_cpu_busy_fraction": 0.4173484473151416,
+          "device_gpu_busy_fraction": 0.663406814104033,
+          "peak_sampled_gpu_mib": 18284.234375,
+          "sample_intervals": 178,
+          "proved_positions": 6912,
+          "content_positions": 927,
+          "proved_positions_per_second": 37.35009831580523,
+          "content_positions_per_second": 5.009192873083253,
+          "recomputed_positions_per_second": 37.35009831580523
+        },
+        "steady": {
+          "seconds": 121.53158004209399,
+          "host_cpu_busy_fraction": 0.5130475534743106,
+          "device_gpu_busy_fraction": 0.8954395473908952,
+          "peak_sampled_gpu_mib": 18181.109375,
+          "sample_intervals": 117,
+          "proved_positions": 6144,
+          "content_positions": 822,
+          "proved_positions_per_second": 50.55476114004235,
+          "content_positions_per_second": 6.763674097837697,
+          "recomputed_positions_per_second": 50.55476114004235
+        },
+        "through_all_checks": {
+          "seconds": 339.501668541925,
+          "host_cpu_busy_fraction": 0.38089505020759556,
+          "device_gpu_busy_fraction": 0.36376552183324506,
+          "peak_sampled_gpu_mib": 18284.234375,
+          "sample_intervals": 327,
+          "proved_positions": 6912,
+          "content_positions": 927,
+          "proved_positions_per_second": 20.359251928526053,
+          "content_positions_per_second": 2.730472589372635,
+          "recomputed_positions_per_second": 20.359251928526053
+        }
+      },
+      "latency_on_48_timed_requests": {
+        "arrival_to_proved": {
+          "min_s": 15.292007042095065,
+          "p50_s": 67.52440177102108,
+          "p95_s": 119.07670504203998,
+          "max_s": 121.53158004209399
+        },
+        "arrival_to_checked": {
+          "min_s": 176.54182670800947,
+          "p50_s": 225.86407552089076,
+          "p95_s": 275.01283666701056,
+          "max_s": 275.9734947499819
+        },
+        "witness_ready_to_proved": {
+          "min_s": 12.965929917059839,
+          "p50_s": 31.170379604562186,
+          "p95_s": 50.13424837496132,
+          "max_s": 50.537712457822636
+        }
+      },
+      "peak_guard_rss_gib": 101.94,
+      "peak_guard_vram_mib": 18449,
+      "separate_cpu_verification_seconds": 119.43303825007752,
+      "native_log_sha256": {
+        "prover": "51017703daa7103beebce4e156a23e646fdee023f69627f4f0fdbd7035c0678b",
+        "guest": "b540ae914136126c4ca80cf1cb20994734e9d272ec6355502d62b100a37b88f7"
+      },
+      "measurement_sha256": "fa773aaacfbbd9443b010487781351eb69768154c225019e027f620f01a01d07",
+      "activity_trace_sha256": "85458fab3fc6e9277b061538c218df7c4e720380145ac2b44fcf7c2d46488045",
+      "terminal_guard_sha256": "6672633a938e9fffb7a7ca06f301d7a61b202a699ec5c7d3eb60fe3a4cb6e4ec",
+      "scope": "One terminal D65 arm, independently checked from response and sampling logs. Not the raw-inference overhead factor."
+    },
+    "small": {
+      "observed_at_utc": "2026-11-30T01:11:16+00:00",
+      "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+      "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+      "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+      "terminal_guard": "095efd276db5",
+      "arm": "small",
+      "verified_receipts": 54,
+      "proof_windows": {
+        "amortized": {
+          "seconds": 842.972831166815,
+          "host_cpu_busy_fraction": 0.7801006475017197,
+          "device_gpu_busy_fraction": 0.4241345344594373,
+          "peak_sampled_gpu_mib": 7318.421875,
+          "sample_intervals": 804,
+          "proved_positions": 6912,
+          "content_positions": 927,
+          "proved_positions_per_second": 8.199552517526145,
+          "content_positions_per_second": 1.0996795694078032,
+          "recomputed_positions_per_second": 8.199552517526145
+        },
+        "steady": {
+          "seconds": 705.6976592498831,
+          "host_cpu_busy_fraction": 0.8207990510040272,
+          "device_gpu_busy_fraction": 0.4436639638582925,
+          "peak_sampled_gpu_mib": 7318.421875,
+          "sample_intervals": 673,
+          "proved_positions": 6144,
+          "content_positions": 822,
+          "proved_positions_per_second": 8.706277992378103,
+          "content_positions_per_second": 1.1648047704646487,
+          "recomputed_positions_per_second": 8.706277992378103
+        },
+        "through_all_checks": {
+          "seconds": 1180.6413600419182,
+          "host_cpu_busy_fraction": 0.6740197495900665,
+          "device_gpu_busy_fraction": 0.3028351868699816,
+          "peak_sampled_gpu_mib": 7318.421875,
+          "sample_intervals": 1129,
+          "proved_positions": 6912,
+          "content_positions": 927,
+          "proved_positions_per_second": 5.854445078694001,
+          "content_positions_per_second": 0.7851664623769298,
+          "recomputed_positions_per_second": 5.854445078694001
+        }
+      },
+      "latency_on_48_timed_requests": {
+        "arrival_to_proved": {
+          "min_s": 95.3480722908862,
+          "p50_s": 403.95893352048006,
+          "p95_s": 702.0261221248657,
+          "max_s": 705.6976592498831
+        },
+        "arrival_to_checked": {
+          "min_s": 791.0979402079247,
+          "p50_s": 917.8790342289722,
+          "p95_s": 1041.6805665409192,
+          "max_s": 1043.3661881249864
+        },
+        "witness_ready_to_proved": {
+          "min_s": 93.09107970795594,
+          "p50_s": 361.71631854155567,
+          "p95_s": 620.7408630419523,
+          "max_s": 621.4391674171202
+        }
+      },
+      "peak_guard_rss_gib": 131.09,
+      "peak_guard_vram_mib": 7548,
+      "separate_cpu_verification_seconds": 303.1047246248927,
+      "native_log_sha256": {
+        "prover": "6fb0e46eda42e0358c902d0f2572845198b84272c827a812a85691995dcb7cac",
+        "guest": "84c7e49160a13666d9e33efd2b352df8a410607622a3cd24b23d920a9691fbab"
+      },
+      "measurement_sha256": "c6367de50049d19cf8fea6299b3f75386553cd6c52856f35a94fbf465eb69a5c",
+      "activity_trace_sha256": "9c2348ecd43613dd1ead1782a224f4c86a57e2220bad00573082a20bf9d08cc8",
+      "terminal_guard_sha256": "898db6c7a964689445b9e39302d87bd0789c7f718ac31b0393203987e3b38acb",
+      "scope": "One terminal D65 arm, independently checked from response and sampling logs. Not the raw-inference overhead factor."
+    }
+  },
+  "proof_payload_bytes": {
+    "installed": {
+      "min_bytes": 669561472,
+      "median_bytes": 669561472,
+      "max_bytes": 669561472,
+      "total_bytes": 36156319488
+    },
+    "small": {
+      "min_bytes": 46133664,
+      "median_bytes": 46157764,
+      "max_bytes": 46176616,
+      "total_bytes": 2492483472
+    }
+  },
+  "installed_to_small_proof_throughput_ratio": {
+    "amortized": 4.555138617134436,
+    "steady": 5.806701920648575,
+    "through_all_checks": 3.477571598138172
+  },
+  "installed_to_small_median_payload_ratio": 14.50593386629387,
+  "raw_inference_qualification_pending": true
+}

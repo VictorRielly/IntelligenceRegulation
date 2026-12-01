@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-16T09:00:56.074995+00:00",
+  "status": "INDEPENDENT_NATIVE_D78_BLOCK_GEOMETRY_PARITY_PASS",
+  "native_geometry_cases": 384,
+  "native_invalid_calibrations_refused": 10,
+  "logical_slots_compared": 8832,
+  "physical_slots_compared": 7936,
+  "natural_order_cases": 256,
+  "compact_feature_cases": 128,
+  "paired_s_cases": 192,
+  "profiles": 3,
+  "host_requests": 0,
+  "wall_seconds": 1.405998416012153,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 219578368,
+  "proof_or_privacy_acceptance": false,
+  "scope": "Exactnative188metadatafunctions forLowH24precision,rangefamilies/domains/lookupqueries/helpers/planeextent/claims/slotdegrees/B2groups/physicalordering/B3pieces/PCSgroupcounts/Mrows/functionals matchedindependentPython230.3registered profile axes x4baseclasses x8gate shifts x4softmaxwindows=384publicmetadata cases;10invalidprecisionclassesrefuse. PublicShape/profileparameter facade bypassesfulltrainedcalibration admission; no field/proof code ornativeverifier. Nativephysical minimum-fusion order sorts byMAXlogicalmember; runggrouporder isdifferent. Modelprovenance/blockprogram/private maps/fullschedule/rank/privacy remainopen.",
+  "pins": {
+    "probe_block_native231.py": "1dc7d03f13f59ea88c53ff38d5fea4e129b7c1b71572c14683064341dd1169ce",
+    "d78_block_geometry230.py": "dfd4170a74a025af04d6f876d295ec72503c7ebf58d5f1a33282416849afb737",
+    "D78_INDEPENDENT_INTEGRATION_REVIEW_229.json": "cc42e4d00980bec4319c23ee45ba79724aab198f6cd5fb34fd51d74f595c8ebe",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "source-d78-188/hashline/src/private_block/shape.rs": "23bb4360a56e441c34ca3cb1d74337d3c96b065718c0e978d738bfff38296e15",
+    "source-d78-188/hashline/src/private_block/layout.rs": "95c2630b5bd1bb1cf9f67c28ce84f0ed199e644d002b7278a9c462950b2f0c55",
+    "source-d78-188/hashline/src/private_block/range16.rs": "ea5ea70068af98d24f29f006bbaab19dc762c560c40a33b0a051c0de9bd2d437",
+    "source-d78-188/hashline/src/private_block/accuracy_precision.rs": "145c1e0f66ea5aad558148aa7885b4fcaaf74c6145893cc1efd10f7a77eee56b",
+    "source-d78-188/hashline/src/private_block/b3_features.rs": "1774bab7b07c888f3a212213aa517668760738b2fd12599c97c147c12d6c1037",
+    "d78-block-native231/fixture": "67ebb5d315f53d401030e729bb76e2cb127e244ed9d00dcca81af42c4fdab794",
+    "d78-block-native231/fixture.rs": "cf46d22b45e60d5ec30c65ce1fe08183d02dc295db81f635c454f1efe4f99ab8",
+    "d78-block-native231/native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "d78-block-native231/fixture.jsonl": "58ba47b70995acb1a9aa4b7c1c1c0b4633130d52cf7786b4bbdda8c9abb0edce",
+    "d78-block-native231/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

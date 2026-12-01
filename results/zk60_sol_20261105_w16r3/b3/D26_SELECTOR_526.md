@@ -1,0 +1,15 @@
+# D26 selected-row and selector relations
+
+The candidate OUT relations selected the correct sealed row in all 672 prompt-length controls across T32, T128 and T512. All 672 wrong-row substitutions gave a nonzero relation. Separate controls cover a non-Boolean selector, an empty selector, a mismatched selector opening and a nonzero structural pad word. Both audits reproduced the certificate. [Checker](check_d26_selector526.py) [Certificate](D26_SELECTOR_526.json)
+
+**SEL.** Broadcast the selector $s(t)$ over feature positions and the declared final input $x(i)$ over time. With the public feature equality weight $E(i)$ and the singleton time indicator $I_0(t)$, the summand is $E(i)(s(t)B_{out}(t,i)-I_0(t)x(i))$. For the owner-sealed one-hot selector, summing over time leaves exactly the selected row minus $x$, weighted by $E$. The checker evaluates the contraction at an extension-field feature point, keeping the same fold for the declared row. [Selected-row design](../../zk60_token_io_design_20261017/DESIGN.md#L328)
+
+**SBOOL and IO-s.** SBOOL batches the equality-weighted $s(1-s)$ clause and the separate sum-to-one clause, using distinct public coefficients. The one table in the second clause multiplies $s$. The singleton table supplies its constant sum. IO-s uses the full selector half and compares it to the active support times $s$. At T32 the source selector is broadcast over the extra leading bits of the half and the support factor binds those extra endpoint words to zero. The input owner's chosen length still determines which one-hot selector was sealed. [Endpoint arithmetic](D26_SEALED_INPUT_525.md) [Binding conditions](../../zk60_token_io_design_20261017/DESIGN.md#L1173)
+
+All three expressions have degree at most three in their table values and vanish when the public table variables are zero. This is the extension endpoint condition used by the W16R3 CPU chain. The new table sizes fit the existing 512-word M message and 256-word pad allowance. For width 4096 and T128 the proposed `(main, extension, degree)` triples are `(19,1,3)` for SEL, `(7,1,3)` for SBOOL and `(7,1,3)` for IO-s. Replacing the old public-row bridge adds two OUT slots, three OUT A sites and 86 extension-field CFS coefficients to OUT. The IN endpoint slot drops one main round because it opens a 128-word half. These are derived sizes for the candidate expressions. [Native public-row OUT schedule](source-d78-heldout-exact501/hashline/src/private_block/token_io/stage_out.rs#L87) [W16R3 extension argument](D78_TRAINED_EXTENSION_518.md)
+
+Native work still needs a separately bound profile and two-site endpoint type, the deferred claim and opening, owner reconstruction, and ordinary verifier agreement at both half-bit geometries. The subsequent C-e receipt audit must cover the joint changes to the field transcript, opening order and numerical budget. [D26 schedule](../../zk60_token_io_design_20261017/DESIGN.md#L1081)
+
+```sh
+python3 -B results/zk60_sol_20261105_w16r3/b3/check_d26_selector526.py
+```

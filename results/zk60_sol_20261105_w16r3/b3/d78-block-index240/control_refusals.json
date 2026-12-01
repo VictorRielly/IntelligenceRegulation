@@ -1,0 +1,2522 @@
+[
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, True)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', True, False)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, True)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1', False, False)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, True)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', True, False)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, True)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1', False, False)",
+    "control": "ordinary log extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact log_size",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact word_offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].word_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact first_feature",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].first_feature value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact features",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].features value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact prefix",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].prefix value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact prefix_len",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].prefix_len value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact H imaginary offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[19].pieces[1].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, True)",
+    "control": "compact logical extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].logical_log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact log_size",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact word_offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].word_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact first_feature",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].first_feature value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact features",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].features value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact prefix",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].prefix value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact prefix_len",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].pieces[1].prefix_len value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact H imaginary offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[19].pieces[1].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', True, False)",
+    "control": "compact logical extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[46].logical_log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact log_size",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact word_offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].word_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact first_feature",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].first_feature value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact features",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].features value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact prefix",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].prefix value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact prefix_len",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].prefix_len value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact H imaginary offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[20].pieces[1].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, True)",
+    "control": "compact logical extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].logical_log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "coordinate system",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.coordinate_system value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "row encoding",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.row_encoding value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "H row total",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_data_rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A name",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].name value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A domain",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].domain value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A row gap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A overlap",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "A rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "H re row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "H im row",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_first_row value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "H re offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].re_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "H im offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[0].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "functional count",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.functionals value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "alias id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "alias pairing",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[1].paired value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "logical role",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "logical id",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[0].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "physical geometry",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].main value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "physical degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].degree value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "mask degree",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][1] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "mask rounds",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.mask_specs[14][0] value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "integer boolean",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "integer float",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[0].id type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "boolean integer",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.helper_aliases[0].paired type"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "logical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.logical_slot_planes[2].planes[0].id value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "physical push order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].planes[0].role value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "physical member order",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.slot_planes[14].members length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "missing plane",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes length"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "extra field",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index fields"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact rows",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].rows value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact log_size",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].log_size value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact word_offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].word_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact first_feature",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].first_feature value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact features",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].features value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact prefix",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].prefix value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact prefix_len",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].pieces[1].prefix_len value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact H imaginary offset",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.h_planes[20].pieces[1].im_offset value"
+  },
+  {
+    "case": "('hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1', False, False)",
+    "control": "compact logical extent",
+    "exception": "InvalidReplay",
+    "message": "source-derived block plane index: plane_index.a_planes[47].logical_log_size value"
+  }
+]

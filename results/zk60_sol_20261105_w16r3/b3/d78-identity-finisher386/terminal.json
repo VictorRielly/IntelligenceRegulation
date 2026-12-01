@@ -1,0 +1,10 @@
+{
+  "status": "FINAL_IDENTITY_SEAL_WITHHELD",
+  "reason": "observation timeout; original383 left untouched",
+  "exception": "InvalidReplay",
+  "exit": 1,
+  "utc": "2026-11-17T11:28:47.003076+00:00",
+  "wait_wall_seconds": 14400.702241208055,
+  "new_native_work_started": false,
+  "new_host_requests": 0
+}

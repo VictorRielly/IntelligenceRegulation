@@ -1,0 +1,101 @@
+{
+  "observed_at_utc": "2026-11-30T01:22:22Z",
+  "scope": "Two complete reference-only isolated first-fold traces. No candidate speedup, 26-block attribution or D65 throughput.",
+  "reference_block": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "tag_reference_sha256": "0235234dafbe52f12568e04e0b8aa3b7f48e6c939224d6463992e474b9b1203a",
+  "guards": {
+    "1": {
+      "guard": "ecd788a60751",
+      "case_sha256": "358aedc96db6b3873a9a99bcd2b179f7fd3f7b29d27e54c31a9d952724504b01",
+      "log_sha256": "61853c164b12edbc55ca5d05db12d48328f4772c3fcc3269ea37726d3705ecd6",
+      "terminal_sha256": "664d06908d708a30ddff3ee50c6fd6e3c45e8fcc6888184285b588ce3a49af52",
+      "tested_binary": "d974c50d5f74ad2df08fac4c2fa6f9fe1649846bace56c56495e15b791b37ac0",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "activated_planes_compared_to_original": 52
+      },
+      "phases": {
+        "total": {
+          "calls": 1,
+          "wall_ns": 7560700750,
+          "process_cpu_ns": 7560041000
+        },
+        "scan": {
+          "calls": 1,
+          "wall_ns": 20452000,
+          "process_cpu_ns": 20451000
+        },
+        "sparse": {
+          "calls": 7,
+          "wall_ns": 6894093166,
+          "process_cpu_ns": 6893424000
+        },
+        "dense": {
+          "calls": 7,
+          "wall_ns": 646114293,
+          "process_cpu_ns": 646054000
+        },
+        "terminal-pads": {
+          "calls": 0,
+          "wall_ns": 0,
+          "process_cpu_ns": 0
+        }
+      },
+      "tracked_sparse_thread_cpu_ns": 6892683357,
+      "unattributed_sparse_cpu_ns": 740643,
+      "sparse_tile_count": 2863
+    },
+    "8": {
+      "guard": "c700593bcc39",
+      "case_sha256": "17454f5972485dec825f6012b1230236fd04707d722a4718e05d072ecf0fd18a",
+      "log_sha256": "243fa197a3cd012c051708f820d9c836cd04910dd5907fe4125f590088523a4a",
+      "terminal_sha256": "5f9a163f3261f4140823c060453a3380bafb20565e843ad64fe237f6ac65738b",
+      "tested_binary": "d974c50d5f74ad2df08fac4c2fa6f9fe1649846bace56c56495e15b791b37ac0",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "activated_planes_compared_to_original": 52
+      },
+      "phases": {
+        "total": {
+          "calls": 1,
+          "wall_ns": 1591236416,
+          "process_cpu_ns": 7388634000
+        },
+        "scan": {
+          "calls": 1,
+          "wall_ns": 26029042,
+          "process_cpu_ns": 26013000
+        },
+        "sparse": {
+          "calls": 7,
+          "wall_ns": 849489916,
+          "process_cpu_ns": 6646233000
+        },
+        "dense": {
+          "calls": 7,
+          "wall_ns": 715678377,
+          "process_cpu_ns": 716124000
+        },
+        "terminal-pads": {
+          "calls": 0,
+          "wall_ns": 0,
+          "process_cpu_ns": 0
+        }
+      },
+      "tracked_sparse_thread_cpu_ns": 6636694396,
+      "unattributed_sparse_cpu_ns": 9538604,
+      "sparse_tile_count": 2863
+    }
+  },
+  "one_over_eight_total_wall": 4.7514628712469085,
+  "one_over_eight_sparse_wall": 8.115567985153104,
+  "eight_worker_sparse_non_tile_cpu_fraction": 0.0014351895276617597,
+  "interpretation": "Sparse compute was nearly all tracked tile CPU, on this fixture. The out-of-tile remainder is not a measurement of spin and does not explain the whole-run residual."
+}

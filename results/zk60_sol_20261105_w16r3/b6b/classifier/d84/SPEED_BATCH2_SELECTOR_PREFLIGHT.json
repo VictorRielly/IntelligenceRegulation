@@ -1,0 +1,15 @@
+{
+  "scope": "Actual combined Rust selector with feature constants and a mocked GPU enabled flag; no hardware or CUDA runtime validation.",
+  "exact_selector_source_sha256": "ec46b07721fd81f971e8ed3482114a2d1e3705f9b513cb86e3265e4265b357a6",
+  "compact_source_construction_and_verify_callers_unchanged": true,
+  "cases_by_feature_choice": {
+    "cpu": 44,
+    "gpu-metal": 44,
+    "gpu-cuda": 44,
+    "gpu-metal+gpu-cuda": 44
+  },
+  "mode_assertions": 352,
+  "metal_or_gpu_proof_executed": false,
+  "recorded_rehearsal_manifest_sha256": "fa39bc6a06005131484e77236fb00110f3d9b6494e17236b3bbb4568f8915923",
+  "candidate_source_sha256": "cfaf5361132f53a65abfb1aa05151a380d3acef4bc02d2ec0a4056f461a01b44"
+}

@@ -1,0 +1,273 @@
+{
+  "added_exact_child_cpu_us": 2389491,
+  "added_exact_child_peak_rss_bytes": 1270530048,
+  "added_prove_ns": 512176459,
+  "batch3_gate": {
+    "finish_utc": "2026-11-30T01:57:02Z",
+    "guard_id": "d3cf39f90af4",
+    "raw_log_sha256": "3306a0f267962eda2933f614bd38e3c7652696c3861a0056cb65a880db434a40",
+    "reviewed_metal_input_sha256": "d491e5ea1a1478a6d933eea0f664b2ec4a1cc90f99e8d9a82af0bbc23f772fbe",
+    "terminal_guard_sha256": "d12480d37d1bdf6e438f507ef308c718e996230631ceb2204226a2bcc71ed3e2",
+    "tested_native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e"
+  },
+  "limits": {
+    "pass_root_plus_payload_bytes": 650000,
+    "stop_added_process_rss_bytes_above": 2000000000,
+    "stop_added_prover_ns_above": 1000000000,
+    "stop_root_plus_payload_bytes_above": 2000000
+  },
+  "native_sha256": "d0b884dc4b093295ea570884b561ffb5752abb82a8ef06fceaf093db75721d77",
+  "offline_readback_repair": "Replaced an erroneous invariant on one sampled sequential compact extent with frozen geometry bounds. The variable frontier depends on independent native randomness. Retained exact native logs and guards were reused. No native repeat.",
+  "original_controller_postprocessor_exit": 1,
+  "reasons": [],
+  "runner_sha256": "f7ab05a10cc96583e7922550dbae7b341d71da23218a7d0fc13304a4a1591d14",
+  "runs": {
+    "acceptance": {
+      "controls_refused": [
+        "altered-fold-message",
+        "altered-mask",
+        "bad-final-mask",
+        "changed-cell",
+        "row-permutation",
+        "truncated-path",
+        "wrong-site"
+      ],
+      "fixed_coin_parity": {
+        "draws": "true",
+        "full_trees": "5",
+        "metal_w2_rows": "68",
+        "roots": "true",
+        "transcript": "true",
+        "wire": "true"
+      },
+      "fixture": {
+        "planes": 27,
+        "sites": 54,
+        "width": 524288
+      },
+      "guard_id": "aa4d5387ce06",
+      "guard_sha256": "58ff32f6ac865f29ee519d7a2d093bbedb953a9194e9567c2201649f4510b022",
+      "log_sha256": "758ec24f456eb4c42e9a9503314feca5f4a7a96f47feaeb3831b6ba3c989b55c",
+      "native_usage": {
+        "peak_rss_bytes": 1396228096,
+        "process_cpu_us": 8312304,
+        "system_us": 457593,
+        "user_us": 7854711
+      },
+      "root_plus_payload_bytes": 648432,
+      "terminal_utc": "2026-11-30T02:01:11Z"
+    },
+    "joint": {
+      "bytes": 648432,
+      "guard_id": "13e9565445a1",
+      "guard_sha256": "eb359548407665235cd1c11c5fcaf817cd17aaad6facb654bad82cc085f20281",
+      "log_sha256": "a266acc087f45ac209ce733421591e095a4c852fa0c0ea48cbdf117618344739",
+      "native_usage": {
+        "peak_rss_bytes": 1394245632,
+        "process_cpu_us": 3128708,
+        "system_us": 202854,
+        "user_us": 2925854
+      },
+      "phases": {
+        "base-mask/coefficient-prep": {
+          "calls": 1,
+          "ns": 156875
+        },
+        "base-mask/column-hashes": {
+          "calls": 1,
+          "ns": 394250
+        },
+        "base-mask/forward-total": {
+          "calls": 1,
+          "ns": 1550083
+        },
+        "base-mask/merkle-nodes": {
+          "calls": 1,
+          "ns": 700000
+        },
+        "base-mask/salted-leaves": {
+          "calls": 1,
+          "ns": 3052083
+        },
+        "joint/bat": {
+          "calls": 1,
+          "ns": 86481792
+        },
+        "joint/first-fold": {
+          "calls": 1,
+          "ns": 230702833
+        },
+        "joint/later-rungs": {
+          "calls": 1,
+          "ns": 70534083
+        },
+        "joint/plane-packing": {
+          "calls": 1,
+          "ns": 14980875
+        },
+        "joint/source-total": {
+          "calls": 1,
+          "ns": 233250250
+        },
+        "joint/w2-total": {
+          "calls": 1,
+          "ns": 79149917
+        },
+        "joint/wire-codec": {
+          "calls": 1,
+          "ns": 35000
+        },
+        "metal-source/download": {
+          "calls": 1,
+          "ns": 5530459
+        },
+        "metal-source/setup": {
+          "calls": 1,
+          "ns": 1114625
+        },
+        "metal-source/transform-and-wait": {
+          "calls": 1,
+          "ns": 18073667
+        },
+        "metal-source/upload": {
+          "calls": 1,
+          "ns": 12249750
+        },
+        "metal-w2/download": {
+          "calls": 1,
+          "ns": 1567583
+        },
+        "metal-w2/setup": {
+          "calls": 1,
+          "ns": 5333
+        },
+        "metal-w2/transform-and-wait": {
+          "calls": 1,
+          "ns": 4358958
+        },
+        "metal-w2/upload": {
+          "calls": 1,
+          "ns": 1416333
+        },
+        "source/coefficient-prep": {
+          "calls": 1,
+          "ns": 44008167
+        },
+        "source/column-hashes": {
+          "calls": 1,
+          "ns": 39973208
+        },
+        "source/forward-total": {
+          "calls": 1,
+          "ns": 36985625
+        },
+        "source/merkle-nodes": {
+          "calls": 1,
+          "ns": 10113959
+        },
+        "source/salted-leaves": {
+          "calls": 1,
+          "ns": 98349875
+        },
+        "w2/coefficient-prep": {
+          "calls": 1,
+          "ns": 19637500
+        },
+        "w2/column-hashes": {
+          "calls": 1,
+          "ns": 24518500
+        },
+        "w2/forward-total": {
+          "calls": 1,
+          "ns": 7352667
+        },
+        "w2/merkle-nodes": {
+          "calls": 1,
+          "ns": 3011792
+        },
+        "w2/salted-leaves": {
+          "calls": 1,
+          "ns": 24624125
+        },
+        "w3/coefficient-prep": {
+          "calls": 1,
+          "ns": 606625
+        },
+        "w3/column-hashes": {
+          "calls": 1,
+          "ns": 1088041
+        },
+        "w3/forward-total": {
+          "calls": 1,
+          "ns": 10719958
+        },
+        "w3/merkle-nodes": {
+          "calls": 1,
+          "ns": 537834
+        },
+        "w3/salted-leaves": {
+          "calls": 1,
+          "ns": 1562334
+        },
+        "w4/coefficient-prep": {
+          "calls": 1,
+          "ns": 167791
+        },
+        "w4/column-hashes": {
+          "calls": 1,
+          "ns": 1239833
+        },
+        "w4/forward-total": {
+          "calls": 1,
+          "ns": 1307167
+        },
+        "w4/merkle-nodes": {
+          "calls": 1,
+          "ns": 725833
+        },
+        "w4/salted-leaves": {
+          "calls": 1,
+          "ns": 3098750
+        }
+      },
+      "prove_ns": 734282417,
+      "terminal_utc": "2026-11-30T02:01:12Z"
+    },
+    "sequential": {
+      "bytes": 15495916,
+      "guard_id": "ce94f8a98360",
+      "guard_sha256": "680a030f12de6f32d9da59900dca5150d7e12022804ae18870448316bec38892",
+      "log_sha256": "49c9ed277f7221b0e0c506734b9030ef4eb4b2291b9f79de0284b9c83342d80f",
+      "native_usage": {
+        "peak_rss_bytes": 123715584,
+        "process_cpu_us": 739217,
+        "system_us": 99827,
+        "user_us": 639390
+      },
+      "phases": {
+        "sequential/claim-and-open": {
+          "calls": 27,
+          "ns": 36012583
+        },
+        "sequential/commit": {
+          "calls": 27,
+          "ns": 147809040
+        },
+        "sequential/wire-codec": {
+          "calls": 27,
+          "ns": 37992542
+        }
+      },
+      "prove_ns": 222105958,
+      "size_geometry": {
+        "maximum_inclusive": 17707788,
+        "minimum_exclusive": 5732748,
+        "source": "ordered indices plus variable distinct columns and Merkle frontier"
+      },
+      "terminal_utc": "2026-11-30T02:01:13Z"
+    }
+  },
+  "scope": "One synthetic boundary-only pair. Internal wall excludes fixture/codec construction. wait4 CPU and high-water RSS include the full exact native child. Nested phase times are not additive.",
+  "test_binary_sha256": "1333df24c5d5883737ad908605171f9b629cabd9bb49b518b0a5ada4b7553d9e",
+  "verdict": "pass"
+}

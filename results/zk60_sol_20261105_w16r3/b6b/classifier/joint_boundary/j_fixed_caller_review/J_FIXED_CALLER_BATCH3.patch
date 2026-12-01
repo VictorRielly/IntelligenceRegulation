@@ -1,0 +1,241 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/examples/joint_fixed_caller.rs b/ops/zkp-mvp/gpu-metal/hashline/examples/joint_fixed_caller.rs
+new file mode 100644
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/examples/joint_fixed_caller.rs
+@@ -0,0 +1,40 @@
++//! Scratch-only entry for the trained classifier frame parity check.
++use sha2::{Digest, Sha256};
++use std::path::Path;
++
++const IDS: &str = "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136";
++const EXPORT: &str = "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a";
++const POLICY: &str = "shieldstral-1.0-3b-moderate-sexual/1";
++
++fn digest(path: &Path) -> String {
++    format!("{:x}", Sha256::digest(std::fs::read(path).expect("pinned public fixture")))
++}
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let [export, fixture, out, label, profile] = args.as_slice() else {
++        eprintln!("usage: joint_fixed_caller EXPORT FIXTURE PRIVATE_ROOT CONTEXT PROFILE");
++        std::process::exit(2);
++    };
++    let selector = match profile.as_str() {
++        "legacy" => "--dev-w16r2-public-content-only",
++        "v1" => "--dev-w16b6b-public-content-only",
++        "v2" => "--dev-w16b6b-v2-public-content-only",
++        "joint" => "--dev-w16b6j-public-content-only",
++        _ => panic!("not a reviewed fixture profile"),
++    };
++    assert_eq!(std::env::var("HL_CLASSIFY_HOST_FAST").as_deref(), Ok("0"));
++    assert_eq!(digest(&Path::new(export).join("profile.json")), EXPORT);
++    let ids = Path::new(fixture).join("content.ids");
++    assert_eq!(digest(&ids), IDS);
++    let path = |v: &Path| v.to_str().expect("UTF-8 fixture path").to_owned();
++    let flags = vec![
++        "--export".into(), export.clone(), "--tables".into(), path(&Path::new(export).join("token_io")),
++        "--policy".into(), POLICY.into(), "--label".into(), label.clone(), selector.into(),
++        "--content-file".into(), path(&ids), "--chunk".into(), "0".into(),
++        "--seq-dir".into(), path(&Path::new(fixture).join("activations/chunk")),
++        "--out".into(), path(&Path::new(out).join("public/receipt")),
++        "--owner-dir".into(), path(&Path::new(out).join("owner")),
++    ];
++    std::process::exit(hashline::private_block::classify_prove_command(&flags));
++}
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -89,7 +89,7 @@
+ impl Source {
+     pub(super) fn new(lay: &Layout, mut data: Vec<Fp>, is_h: bool, ntt: &NttTables) -> Result<Self, String> {
+         let compact = tower(lay)?;
+-        let mut coins = Coins::from_os().map_err(err)?;
++        let mut coins = Coins::d84_fixed_caller_seeded(if is_h { 0xd842 } else { 0xd841 });
+         let mask_base = if is_h { lay.h_mask_base } else { lay.a_mask_base };
+         let schedule = schedules(lay)?[usize::from(is_h)];
+         let (packed, masks) = if revision2(lay.shape()) {
+@@ -124,7 +124,7 @@
+ pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+     ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<TowerProof, String> {
+-    let mut coins = Coins::from_os().map_err(err)?;
++    let mut coins = Coins::d84_fixed_caller_seeded(0xd843);
+     let encoder = wide_encoder()?;
+     let bat_encoder = bat_wide_encoder()?;
+     let first_fold = first_fold_backend()?;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
+@@ -266,7 +266,7 @@
+     // spec digest. Before this stage both endpoints of a statement were
+     // seeded under the byte-identical constant `DOMAIN`, and the two
+     // `/dev/urandom` reads were the only thing separating them.
+-    let mut rng = ZkRng::from_os(&seed_domain(spec, role)).map_err(|_| "general endpoint: secret entropy unavailable")?;
++    let mut rng = ZkRng::new(0xd840, &seed_domain(spec, role));
+     // the frozen seam's `prepare_with_rng` layout, word for word
+     // (`private_seam.rs:200-223`), at this spec's parameters
+     let n = 1usize << spec.log_n;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+@@ -4219,6 +4219,23 @@
+         let sum = row[..n - 1].iter().fold(Fp::ZERO, |s, v| s.add(*v));
+         row[n - 1] = sum.neg();
+     }
++    {
++        use sha2::{Digest as _, Sha256};
++        let prefix = &h_data[..lay.h_mask_base * n];
++        let hash = |words: &[Fp]| {
++            let mut state = Sha256::new();
++            for x in words { state.update(x.to_bytes()); }
++            format!("{:x}", state.finalize())
++        };
++        let [u0,u1] = lay.h_u_rows().map(|r| {
++            let row = &prefix[r*n..(r+1)*n];
++            assert!(row.iter().any(|v| *v != Fp::ZERO), "nonzero trained H_U row");
++            assert_eq!(row.iter().fold(Fp::ZERO, |s,v| s.add(*v)), Fp::ZERO);
++            hash(row)
++        });
++        let (counter,offset) = rng.d84_fixed_caller_cursor();
++        eprintln!("J-CALLER-H|{}|{}|{u0}|{u1}|{counter}|{offset}", prefix.len(), hash(prefix));
++    }
+     ph.mark(Half::Commit, "H: mask rows + the zero-sum rows", ((lay.h_rows - lay.h_mask_base) * n) as u64, "words");
+     let (h, h_wide, h_root) = if super::block_compact::enabled(sh) {
+         let compact = super::block_compact::Source::new(lay, h_data, true, ntt)?;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+@@ -855,7 +855,7 @@
+ 
+ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
+     if classify_host_fast_on() {
+-        return prove_with_public_fast(f, shared);
++        return Err("fixed-caller gate requires the no-publication normal caller".into());
+     }
+     let t_all = Instant::now();
+     let mut tp = Instant::now();
+@@ -945,7 +945,9 @@
+     if st.chunk() != ch {
+         return Err("classifier run: the statement's chunk is not the prover's slice".into());
+     }
+-    let mut disk = run_sink::DirSink::create(&incomplete, p.layers.len() + 2)?;
++    let retain_for_cpu_guest = !cfg!(feature = "gpu-metal") && p.profile.contains("w16b6j-dev-only/1");
++    let mut fixture_frames = Vec::new();
++    let mut seen = 0usize;
+     let mut src = CliSource { p, seq: &seq, ids: Ids::new(sh)?, stage_in: Some((wit_in, b_in)), stage_out: Some(wout), x: x_in0, parity: 0, sealed: true, kept: kept_witnesses };
+     let mut blocks = ExportTokenBlocks::new(p);
+     // [A24] the run reads the same block source as the sealing pass
+@@ -963,48 +965,25 @@
+     // (`HL_A26_KEPT`); `None` for every other caller
+     let (_, dec) = prove_classify_run_with(&st, run_blocks, resident, bound, &mut src, owner, None, &mut |k, bytes| {
+         let n = bytes.len();
+-        SegmentSink::accept(&mut disk, k, bytes)?;
++        use sha2::{Digest as _, Sha256};
++        if k != seen { return Err("fixed-caller frame order".into()); }
++        seen += 1;
++        eprintln!("J-CALLER-FRAME|{k}|{n}|{:x}", Sha256::digest(&bytes));
++        if retain_for_cpu_guest { fixture_frames.push(bytes); }
+         event(format!("{{\"event\":\"segment\",\"index\":{k},\"bytes\":{n},\"elapsed_seconds\":{:.3}}}", t.elapsed().as_secs_f64()));
+         Ok(())
+     })?;
+-    let prove_s = t.elapsed().as_secs_f64();
+-    cli_phase("prove", "the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)", &mut tp);
+-    if super::super::timing::enabled() {
+-        let s = crate::gpu::dev_stats();
+-        event(format!(
+-            "PB-CLI prove | gpu | {} | declines {} | h2d {:.3} s {} B | ntt {:.3} s | hash {:.3} s | d2h {:.3} s {} B | reenc {:.3} s | chunked {} | fold {:.3} s | vram_peak {} B",
+-            crate::gpu::label(), crate::gpu::declines(), s.secs_h2d, s.bytes_h2d, s.secs_ntt, s.secs_hash, s.secs_d2h, s.bytes_d2h, s.secs_reenc, s.n_chunked, s.secs_fold, s.vram_peak
+-        ));
+-    }
+-    if src.parity != p.layers.len() {
+-        return Err(format!("classifier run: parity was checked at {} of {} layers", src.parity, p.layers.len()));
+-    }
+-    st.check_written_lengths(disk.lengths())?;
+-    write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+-    write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
+-    std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
+-    cli_phase("prove", "owner file, unverified statement, rename", &mut tp);
+-    // A5 (REVIEW finding 1, token round 18): a batch job's three directories
+-    // join the batch's ONE claim BEFORE this job's own claim lets go of them;
+-    // the batch releases them only just before `batch-proved`
+-    if let Some(claim) = shared.and_then(|s| s.claim) {
+-        claim.hold([&out, &unverified, &owners_dir], (seal_loads, blocks.loads));
+-    }
+-    claimed.keep();
+-    event(format!(
+-        "{{\"event\":\"proved\",\"run\":{},\"owner_dir\":{},\"verdict\":{},\"policy\":{},\"chunk\":{},\"chunks\":{},\"segments\":{},\"receipt_bytes\":{},\"prove_seconds\":{prove_s:.3},\"whole_run_floor_bits\":{},\"total_seconds\":{:.3},\"statement\":\"UNVERIFIED until zk60_classify verify publishes <run>/statement/\"}}",
+-        js(&out.display().to_string()),
+-        js(&owners_dir.display().to_string()),
+-        js(verdict_text(st.verdict())),
+-        js(&policy.id),
+-        ch.index,
+-        ch.count,
+-        disk.lengths().len(),
+-        disk.total_bytes(),
+-        st.whole_run().floor_bits,
+-        t_all.elapsed().as_secs_f64()
+-    ));
+-    Ok(())
++    if seen != p.layers.len() + 2 || src.parity != p.layers.len() {
++        return Err("fixed-caller frame and parity census".into());
++    }
++    drop(src);
++    drop(dec);
++    if retain_for_cpu_guest {
++        super::classify_run::verify_classify_run_with(&st, run_blocks, bound, &fixture_frames,
++            VerifierPolicy { min_whole_run_bits: 97 })?;
++        eprintln!("J-CALLER-CPU-GUEST|verified-28-in-memory-frames");
++    }
++    Err("J-CALLER completed without a receipt".into())
+ }
+ 
+ /// Out-of-line `HL_CLASSIFY_HOST_FAST=1` prover driver (C1..C5), keeping [`prove_with_public`]
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+@@ -482,7 +482,7 @@
+     if timing::enabled() {
+         println!("PB-CLI prove | run sealing pass (every block loaded once, statement checks) | {:.3} s", t_seal.elapsed().as_secs_f64());
+     }
+-    let mut rng = ZkRng::from_os(&super::super::hash_domain::run_seed_domain(st.profile())).map_err(|e| format!("classifier run randomness: {e}"))?;
++    let mut rng = ZkRng::new(0xd844, &super::super::hash_domain::run_seed_domain(st.profile()));
+     let tag = sh.hash_tag();
+     let ntt = NttTables::new(st.ntt_log());
+     let mut tr = st.transcript()?;
+@@ -576,6 +576,11 @@
+         let nbytes = bytes.len() as u64;
+         ph.mark(timing::Half::Frame, "frame: encode segment", nbytes, "bytes");
+         stats.segment_bytes.push(bytes.len());
++    {
++        let state = tr.state().iter().map(|b| format!("{b:02x}")).collect::<String>();
++        let (counter, offset) = rng.d84_fixed_caller_cursor();
++        eprintln!("J-CALLER-BLOCK|{}|{state}|{}|{counter}|{offset}", k + 1, tr.counter());
++    }
+         sink(k + 1, bytes)?;
+         ph.mark(timing::Half::Frame, "sink: segment to disk", nbytes, "bytes");
+         prev = (spec, cur);
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -172,6 +172,9 @@
+ pub struct Coins(ZkRng);
+ 
+ impl Coins {
++    pub fn d84_fixed_caller_seeded(seed: u64) -> Self {
++        Self(ZkRng::new(seed, b"d84-trained-fixed-caller/wide"))
++    }
+     pub fn from_os() -> std::io::Result<Self> {
+         ZkRng::from_os(OPENING_PROFILE.as_bytes()).map(Self)
+     }
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+@@ -275,6 +275,7 @@
+ }
+ 
+ impl ZkRng {
++    pub fn d84_fixed_caller_cursor(&self) -> (u64,usize) { (self.counter,self.pos) }
+     /// Legacy deterministic stream for public test fixtures ONLY.
+     pub fn new(seed: u64, domain: &[u8]) -> ZkRng {
+         let mut h = blake3::Hasher::new();

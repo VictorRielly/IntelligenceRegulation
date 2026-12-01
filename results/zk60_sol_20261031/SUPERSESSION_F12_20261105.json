@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-05",
+  "classification": "prior author round made implementation and validation progress; its pre-F12 proof/capture evidence is historical",
+  "authority": "docs/zkmatrix-poc/HANDOFF_F12_PROFILE_V2_20261104.md",
+  "historical_handoff": "results/zk60_sol_20261031/R14_HANDOFF_20261104.json",
+  "affected": ["r14-followup", "r14-security-tier", "r14-tier-capture", "r14-tier-review-fixes", "r14-trained-tier-capture"],
+  "reason": "F12 changes M combination weights from theta^0 to theta^1 and retires the old M-carrying profile versions. Old receipts and captures do not establish current-profile acceptance.",
+  "historical_packets_modified": false,
+  "current_acceptance": false,
+  "recapture_requirement": "Use the current profile and source, then rerun the applicable independent soundness and privacy gates. Old version labels or local checks cannot substitute.",
+  "new_assignment": "docs/zkmatrix-poc/W16R3_HANDOFF_20261105.md",
+  "new_lane": "results/zk60_sol_20261105_w16r3/",
+  "live_jobs": []
+}

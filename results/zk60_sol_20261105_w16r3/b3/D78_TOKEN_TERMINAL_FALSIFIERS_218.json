@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-16T08:19:45.668917+00:00",
+  "status": "ALL_ACTUAL_IN_OUT_TERMINAL_EXPRESSIONS_AND_DETERMINISTIC_PUBLIC_TABLES_PASS",
+  "actual_native_capture": 190,
+  "terminal_expressions_checked": 15,
+  "deterministic_public_tables_derived": 18,
+  "model_fold_tables_pending_provenance": 2,
+  "alterations_refused": 20,
+  "host_requests": 0,
+  "wall_seconds": 2.075625041965395,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 256147456,
+  "proof_or_privacy_acceptance": false,
+  "scope": "All15IN/OUT native terminal expressions ported independently toPython:IO/bothLogUp/isqrt/finalnorm/bytehelpers/headproduct/keyedargmax/selector/table/zerosum. Deterministicpublictables derived elementwise; equalitypoints andhostcoefficients derivedfromdefinitiondraws. Onlyfoldedembedding andfoldedhead publictables stillneedmodelprovenance. Geometry/private-descriptor/blockprogramprovenance/fullschedule/rank/privacy remainopen. This reportdoesnotadmitafullrun.",
+  "pins": {
+    "probe_token_polynomials218.py": "56a2aea13631b8e75370feb69b4be842e8c6c20603de8f75937252f3f3481222",
+    "d78_token_polynomials217.py": "52f93817da1423ac0cedd419a2232844047de0c903195c2f9c9652dc5c1458a0",
+    "D78_WIRE_CAPTURE_BINDING_FALSIFIERS_216.json": "6c8fe3dc1ebb9b5cf3eb69a95240c49f0535aa6240d7db09cf25f6913a503de4",
+    "D78_ACTUAL_CONDITIONAL_OPENINGS_209.json": "b96c1cb77a5363608a455a7eb7f29d256543eef887f7430eaa6a6ee174c14b10",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2",
+    "source-d78-188/hashline/src/private_block/token_io.rs": "bfbe84aa2d488a06e0aaf6831246c81644077301245013b914a93a5c1b632ef2",
+    "source-d78-188/hashline/src/private_block/token_io/stage_in.rs": "786ac2119c52bede6ebec3020e607274f5b49b22dd7d9df8dcdbd1ff32fe92ba",
+    "source-d78-188/hashline/src/private_block/token_io/stage_out.rs": "fac899478747a2419f4b717a58efc40da913ca1503f95c028f4f568e5a5be7dc",
+    "source-d78-188/hashline/src/tables_attn.rs": "5a874788e20581010b492d50ccc5e662255115c65b9eebcf2f88314733b121e3"
+  }
+}

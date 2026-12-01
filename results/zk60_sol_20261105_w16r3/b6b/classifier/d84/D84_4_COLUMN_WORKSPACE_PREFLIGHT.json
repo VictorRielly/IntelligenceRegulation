@@ -1,0 +1,33 @@
+{
+  "observed_at_utc": "2026-11-30T00:38:51Z",
+  "scope": "Exact extracted portable CPU code, no native prover/verifier build or shared guard run.",
+  "source_inputs_sha256": "45381201a64b993c210940b001e04954cbdc1bcfa6068e3a5023860d0c7efb17",
+  "patch_sha256": "b28998242f89d48d116e56444dfcbb5419c98f1f5cc2cfa7a43bc00065b5ede0",
+  "prepare_tool_sha256": "d62d13eebbf92d96f22102475936f4bb8d35043b9312aac9455181957d7e2832",
+  "portable_tool_sha256": "3bbe105a2b71b037f808793bbe8b27588c4ea3037c47bad82e7db2223af3610f",
+  "portable_log_sha256": "6215738c2a77cc1a3350d98c8ab28c9624012c755dfce9d31613a6f2b6b2ed75",
+  "passed": 18,
+  "failed": 0,
+  "ignored": 1,
+  "key_mode_geometry_worker_cases": 864,
+  "leaf_digests_against_exact_old_and_serial": 131760,
+  "all_salted_paths_compared": 3852,
+  "single_worker_allocation_controls": [
+    {
+      "columns": 64,
+      "old": 66,
+      "new": 2
+    },
+    {
+      "columns": 65,
+      "old": 68,
+      "new": 2
+    },
+    {
+      "columns": 4097,
+      "old": 4163,
+      "new": 2
+    }
+  ],
+  "qualification_pending": "Full native fixed-seed byte parity and independently rebuilt CPU verifier on frozen W16R2, /1 and /2 receipts. No measured speed claim."
+}

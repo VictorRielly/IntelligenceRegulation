@@ -1,0 +1,42 @@
+{
+  "scope": "One completed Batch 3 benchmark arm only",
+  "arm": "installed",
+  "explicit_slots": 1,
+  "source_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "guarded_terminal_id": "c04d6cea3fd6",
+  "peak_rss_gib": 100.86,
+  "peak_vram_mib": 18615,
+  "verified_receipts": 54,
+  "windows": {
+    "amortized": {
+      "seconds": 186.3462507079821,
+      "padded_positions_per_s": 37.09224078155239,
+      "raw_bf16_over_proved": 44.198527296890155,
+      "host_cpu_busy_fraction": 0.40581781588548327,
+      "device_gpu_busy_fraction": 0.6588594541079973
+    },
+    "steady": {
+      "seconds": 122.78970016608946,
+      "padded_positions_per_s": 50.03677011743998,
+      "raw_bf16_over_proved": 71.61908292969471,
+      "host_cpu_busy_fraction": 0.5011104291374437,
+      "device_gpu_busy_fraction": 0.8849388300084159
+    },
+    "through_all_checks": {
+      "seconds": 341.17476341687143,
+      "padded_positions_per_s": 20.25941171842898,
+      "raw_bf16_over_proved": 80.92152128953303,
+      "host_cpu_busy_fraction": 0.37260660271997553,
+      "device_gpu_busy_fraction": 0.3613907183070498
+    }
+  },
+  "retained_prover_and_verifier_log_sha256": {
+    "prover": "ed38ea61f3f35e3f7c317cfd662609822acb6177e3f7cf8553d95a60186ad80b",
+    "guest": "620d331bf57cb0120f5bd3e317ab4c2a49809332b27fb6a6983a623a703e6aa0"
+  },
+  "guard_sha256": "32f016fd7db6d3529e07a6388a24439e44719c295d8d1843bffdced03c817e60",
+  "measurement_sha256": "5f82338933c1690d1f91d1d2f1a84c6879357557616014849c1017a2f4671db9",
+  "config_sha256": "80eb1a931b791a6eda5895aa454c023727d214c3d7480608ab5a1295bdd78e06",
+  "source_sha256": "a9f2ae656da2a5e0a7b88ebc11e612c105ecb93f672902fcadb1ba263a8d1e9d",
+  "baseline_bf16_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a"
+}

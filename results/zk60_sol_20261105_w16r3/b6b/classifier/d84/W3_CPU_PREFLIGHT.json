@@ -1,0 +1,43 @@
+{
+  "verified_at_utc": "2026-11-29T20:57:33Z",
+  "scope": "Detached W3 CPU row-preparation candidate, before native proof qualification",
+  "speed_base_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+  "speed_base_inventory_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+  "w3_cpu_candidate_inventory_sha256": "a5f05125d355e8af9897185b2060a1c7a309924cc683a8aba42bb2f992b33004",
+  "changed_sources": {
+    "wide/row_fold/native.rs": "b9dfd17f0956d4b2efb567bb83e16f4e3cb1124cc313de276430789647570c4e",
+    "wide/row_fold/native/tower.rs": "3bcf9a423f1c1fce84f6e0a843cbc04fab22d68c3b0cdc2599d3a97467c39c86"
+  },
+  "preparer_sha256": "75fd7b15e015d68ae28127eceb764f54bd105661f7ef0b9fb2391903efc64754",
+  "installed_w3_shape": {
+    "physical_lanes": 68,
+    "domain_log": 15,
+    "base_field_words": 2228224
+  },
+  "exact_frozen_cpu_transform_equality": [
+    {
+      "workers": 1,
+      "equal_words": 2228224,
+      "peak_rss_bytes": 39272448
+    },
+    {
+      "workers": 3,
+      "equal_words": 2228224,
+      "peak_rss_bytes": 39305216
+    },
+    {
+      "workers": 8,
+      "equal_words": 2228224,
+      "peak_rss_bytes": 39567360
+    }
+  ],
+  "scope_of_checks": "Generated canonical coefficients at installed transform shape, including field-boundary values. No native proof or performance claim.",
+  "misaligned_tile_refused_without_mutating_input": true,
+  "same_output_from_non_w3_default_schedule": true,
+  "oracle_composition_inventory_sha256": "fb5d59a728ff24f19519a2f80062e26a724341b853086765969ff385bfe61c61",
+  "oracle_composition_order_independent": true,
+  "oracle_composition_locked_metadata": [
+    "cpu",
+    "gpu-metal"
+  ]
+}

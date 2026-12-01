@@ -1,0 +1,88 @@
+{
+  "scope": "Read-only reusable raw-evidence verification. Completed installed arm only; no compact, BF16, Q8 or native new jobs.",
+  "observed_at_utc": "2026-11-30T01:01:54Z",
+  "tool_sha256": "65aa2a8ac886866beed01aea354ddf025329b05bbdb751ee8f1ee2c8374ce80e",
+  "prior_installed_readback_sha256": "68078f93a3b8036608a6d28bd870637f3dcccdbb8421e60bbbd758bd15abc0ef",
+  "installed_result": {
+    "observed_at_utc": "2026-11-30T01:01:54+00:00",
+    "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+    "qualified_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+    "native_git_tree": "81983e1a0551810e6316e054e6885e7d6dbc1fba",
+    "terminal_guard": "8b5222aa8246",
+    "arm": "installed",
+    "verified_receipts": 54,
+    "proof_windows": {
+      "amortized": {
+        "seconds": 185.0597538340371,
+        "host_cpu_busy_fraction": 0.4173484473151416,
+        "device_gpu_busy_fraction": 0.663406814104033,
+        "peak_sampled_gpu_mib": 18284.234375,
+        "sample_intervals": 178,
+        "proved_positions": 6912,
+        "content_positions": 927,
+        "proved_positions_per_second": 37.35009831580523,
+        "content_positions_per_second": 5.009192873083253,
+        "recomputed_positions_per_second": 37.35009831580523
+      },
+      "steady": {
+        "seconds": 121.53158004209399,
+        "host_cpu_busy_fraction": 0.5130475534743106,
+        "device_gpu_busy_fraction": 0.8954395473908952,
+        "peak_sampled_gpu_mib": 18181.109375,
+        "sample_intervals": 117,
+        "proved_positions": 6144,
+        "content_positions": 822,
+        "proved_positions_per_second": 50.55476114004235,
+        "content_positions_per_second": 6.763674097837697,
+        "recomputed_positions_per_second": 50.55476114004235
+      },
+      "through_all_checks": {
+        "seconds": 339.501668541925,
+        "host_cpu_busy_fraction": 0.38089505020759556,
+        "device_gpu_busy_fraction": 0.36376552183324506,
+        "peak_sampled_gpu_mib": 18284.234375,
+        "sample_intervals": 327,
+        "proved_positions": 6912,
+        "content_positions": 927,
+        "proved_positions_per_second": 20.359251928526053,
+        "content_positions_per_second": 2.730472589372635,
+        "recomputed_positions_per_second": 20.359251928526053
+      }
+    },
+    "latency_on_48_timed_requests": {
+      "arrival_to_proved": {
+        "min_s": 15.292007042095065,
+        "p50_s": 67.52440177102108,
+        "p95_s": 119.07670504203998,
+        "max_s": 121.53158004209399
+      },
+      "arrival_to_checked": {
+        "min_s": 176.54182670800947,
+        "p50_s": 225.86407552089076,
+        "p95_s": 275.01283666701056,
+        "max_s": 275.9734947499819
+      },
+      "witness_ready_to_proved": {
+        "min_s": 12.965929917059839,
+        "p50_s": 31.170379604562186,
+        "p95_s": 50.13424837496132,
+        "max_s": 50.537712457822636
+      }
+    },
+    "peak_guard_rss_gib": 101.94,
+    "peak_guard_vram_mib": 18449,
+    "separate_cpu_verification_seconds": 119.43303825007752,
+    "native_log_sha256": {
+      "prover": "51017703daa7103beebce4e156a23e646fdee023f69627f4f0fdbd7035c0678b",
+      "guest": "b540ae914136126c4ca80cf1cb20994734e9d272ec6355502d62b100a37b88f7"
+    },
+    "measurement_sha256": "fa773aaacfbbd9443b010487781351eb69768154c225019e027f620f01a01d07",
+    "activity_trace_sha256": "85458fab3fc6e9277b061538c218df7c4e720380145ac2b44fcf7c2d46488045",
+    "terminal_guard_sha256": "6672633a938e9fffb7a7ca06f301d7a61b202a699ec5c7d3eb60fe3a4cb6e4ec",
+    "scope": "One terminal D65 arm, independently checked from response and sampling logs. Not the raw-inference overhead factor."
+  },
+  "corruption_controls_refused": [
+    "duplicated CPU guest response ID",
+    "altered steady GPU utilization"
+  ]
+}

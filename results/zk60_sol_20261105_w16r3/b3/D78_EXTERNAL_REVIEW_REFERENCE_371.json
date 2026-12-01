@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-17T06:03:08.824906+00:00",
+  "status": "REVIEWER_AUTHORED_361_PASS5_REFERENCE_ONLY",
+  "reviewer": "Claude Sonnet 5.5",
+  "reviewed_package": "D78_INDEPENDENT_INTEGRATION_REVIEW_361.json",
+  "reviewed_package_sha256": "5ce3e404171ef088420ba565576cbfa0335609216066e33da284baf9c1a35c62",
+  "executed_by_sol": false,
+  "reviewer_reported_no_High_finding": true,
+  "reviewer_reported_pins_rehashed": 1383,
+  "reviewer_native_build_or_proof_executed": false,
+  "new365_368_or370_reviewed": false,
+  "native_ordinary_admission_layout_scope": "346 uses Layout::for_shape; no separate native token-stage layout admission in346 for larger profiles. Historical294 replay and future compact365 proof remain distinct.",
+  "remaining": [
+    "External checkpoint authentication and production registration of larger test profiles",
+    "Independent larger-fixture identity and compact proof were not yet executed at361",
+    "Cross-platform libm and trained8B end-to-end",
+    "Whole-view privacy, formal bridge and user-approved adoption/freeze"
+  ],
+  "scope": "Local immutable reference copy of reviewer-authored pass5. Sol read the report, but did not execute its probe or count reviewer scripts as independent Sol evidence. Reviewer rehashed361 and ran one small saved ordinary-layout descriptor probe; no native execution. This reference does not qualify current365/368/370 runtime or establish privacy.",
+  "pins": {
+    "references/SOL_D78_REVIEW_PASS5_REFERENCE_371.md": "bb9b796942e42699d2e9a87e9594c436ce6c8f816cb23077ed8fdc41c1268ee7"
+  }
+}

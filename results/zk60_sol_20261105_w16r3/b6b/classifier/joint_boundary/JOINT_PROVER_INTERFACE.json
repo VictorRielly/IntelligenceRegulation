@@ -1,0 +1,24 @@
+{
+  "source_patch_sha256": "2c04d9a9ead695d3792abd9b8fa90a90aaf911696501f0904aaec7086902aad9",
+  "wire_spec_frozen_at": "JOINT_FRAMES_DRAFT",
+  "independent_run_dispatch_or_registry_hunks_at_handoff": false,
+  "api": {
+    "token_io/stage_in_c.rs::prove_joint": "pub(crate) fn prove_joint(\n    lay: &StageLayout,\n    cp: &ClassifierProfile,\n    tables: &ClassifierTables,\n    wit: StageInWitness,\n    b_spec: &BoundarySpec,\n    b_plane: &[i16],\n    ep: CommittedZk,\n    ntt: &crate::ntt::NttTables,\n    rng: &mut crate::zk::ZkRng,\n    tr: &mut Transcript,\n    tag: &zkp_core::hashtag::HashTag,\n    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,\n) -> Result<(StageSegment, Decommitment), String>",
+    "token_io/stage_in_c.rs::verify_joint": "pub(crate) fn verify_joint(\n    lay: &StageLayout,\n    cp: &ClassifierProfile,\n    tables: &ClassifierTables,\n    seg: &StageSegment,\n    b_spec: &BoundarySpec,\n    ep_spec: &super::super::endpoint_g::EndpointSpecG,\n    ep_root: &Digest,\n    ntt: &crate::ntt::NttTables,\n    tr: &mut Transcript,\n    tag: &zkp_core::hashtag::HashTag,\n    joint: &mut super::super::joint_boundary::StageIo<'_, '_>,\n) -> Result<(), String>",
+    "token_io/stage_out_c.rs::prove_joint": "pub(crate) fn prove_joint(\n    lay: &StageLayout,\n    cp: &ClassifierProfile,\n    tables: &ClassifierTables,\n    wit: StageOutCWitness,\n    verdict: u8,\n    b_spec: &BoundarySpec,\n    plane: &[Fp],\n    io: &mut super::super::joint_boundary::StageIo<'_, '_>,\n    stage_index: u64,\n    ntt: &crate::ntt::NttTables,\n    rng: &mut crate::zk::ZkRng,\n    tr: &mut Transcript,\n    tag: &zkp_core::hashtag::HashTag,\n) -> Result<OutCProved, String>",
+    "token_io/stage_out_c.rs::verify_joint": "pub(crate) fn verify_joint(\n    lay: &StageLayout,\n    cp: &ClassifierProfile,\n    tables: &ClassifierTables,\n    verdict: u8,\n    seg: &StageSegment,\n    b_spec: &BoundarySpec,\n    io: &mut super::super::joint_boundary::StageIo<'_, '_>,\n    stage_index: u64,\n    ntt: &crate::ntt::NttTables,\n    tr: &mut Transcript,\n    tag: &zkp_core::hashtag::HashTag,\n) -> Result<(), String>",
+    "protocol.rs::prove_core_sealed_joint": "pub(crate) fn prove_core_sealed_joint(\n    sh: &Shape,\n    lay: &Layout,\n    blk: &BlockPublic,\n    sealed: SealedWitness,\n    io_data: [&[Fp]; 2],\n    ntt: &NttTables,\n    rng: &mut ZkRng,\n    tr: &mut Transcript,\n    ph: &mut timing::Phases,\n    phases: &mut Vec<(&'static str, f64)>,\n    tick: &mut std::time::Instant,\n    hints: CoreHints<'_, '_>,\n    io: &mut super::joint_boundary::StageIo<'_, '_>,\n) -> Result<CoreProof, String>",
+    "protocol.rs::verify_core_joint": "pub(crate) fn verify_core_joint(sh: &Shape, lay: &Layout, blk: &BlockPublic, v: CoreView, ntt: &NttTables,\n    tr: &mut Transcript, ph: &mut timing::Phases, io: &mut super::joint_boundary::StageIo<'_, '_>) -> Result<Vec<String>, String>",
+    "joint_boundary.rs::installed_tower": "pub(super) fn installed_tower() -> Result<JointTower, String>"
+  },
+  "run_order": [
+    "Collect the 27 i16 planes from the checked sealing pass in row order. Refer to this same snapshot for endpoint and block witness inputs.",
+    "UnboundProver::prepare(planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String>. No StageIo can be created yet.",
+    "Build the distinct run transcript and derive binding and position tag before begin. In frame 0 write the root immediately after the header. Prover calls UnboundProver::begin(tr, &binding, scale); verifier calls VerifierRun::begin(decoded_root, tr, &binding, scale). Their helpers bind the schedule and root before any IN-C circuit draw.",
+    "IN-C uses Stage::InC. The segment has one close for the input token endpoint, returns the input decommitment, and has no sequential boundary root or pending boundary claims.",
+    "Block k (zero-based) uses Stage::Block(k), and io_data is [plane[k], plane[k+1]] in canonical Fp. The core is the existing compact /2 Shape, the surrounding run identity is independent. No sequential commitment or claim traverses a block frame.",
+    "OUT-C uses Stage::OutC and the last sealed plane converted to Fp; stage_index is 27. It has no boundary root or closing opening.",
+    "Derive the OUT-C start state before running that circuit. Then consume ProverRun::finish or VerifierRun::finish once, before deriving or comparing the OUT-C trailer. Only publish after the final opening and end-state check."
+  ],
+  "guest": "Installed tower geometry is accessed through installed_tower and wire_shapes. Decoder length must never come from a receipt. The ready VerifierRun helper owns the fixed 54-site ordered claim census. Runtime backend adapter and any depth changes will be handed off separately by Sol."
+}

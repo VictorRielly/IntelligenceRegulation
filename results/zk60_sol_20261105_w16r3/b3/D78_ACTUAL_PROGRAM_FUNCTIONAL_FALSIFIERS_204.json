@@ -1,0 +1,27 @@
+{
+  "utc": "2026-11-16T07:58:14.286516+00:00",
+  "status": "ACTUAL_NATIVE_BLOCK_TERMINAL_PROGRAMS_AND_ORDERED_MASK_FUNCTIONALS_PASS",
+  "actual_native_capture": 190,
+  "block_terminal_programs_checked": 40,
+  "public_table_cells_evaluated": 1975296,
+  "b3_virtual_factors_checked": 0,
+  "stage_mask_lists_reconstructed": 4,
+  "mask_functionals_reconstructed": 84,
+  "alterations_refused": 14,
+  "host_requests": 0,
+  "wall_seconds": 3.3935271250084043,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 243171328,
+  "scope": "40actualblockprograms: independentGoldilocksFp2/publictableMLE/EqScaled/B3prefixreconstruction/terminal+CFS equations.84Mfunctionals reconstructed in native standalone/eval/deferredhostGamma order for55slots acrossIN/2blocks/OUT. Geometry/kinds areexplicit fixture-specific callerinputs; hostcoefficients,graphs/publictableprovenance and15IN/OUTpolynomials stillconditionalobservations. No fullstageFS/PCS/M/rank/nonlinear/privacy acceptance.",
+  "proof_or_privacy_acceptance": false,
+  "pins": {
+    "probe_actual_programs204.py": "2ca633e980ffdb85d0d4ea372776d42d84fe83fa43fe55772897df743047e992",
+    "d78_mask_functionals203.py": "6f82aca70e1600a7908900236e09c1bc9cfe008d2191b8dc089c0aee46169240",
+    "d78_capture_program159.py": "efcebbb4f044171d15b07bac612c0236e0759d44531131b6501720261d47bc7b",
+    "d78_public_mask201.py": "39390c87f91ef30d75b5fd323422654cec34849d3f154582cb978ae9fe8f93ce",
+    "d78_token_bindings198.py": "2a124f36bd87f84f2ffe64f829db9be043f35c2caa74fadfc784cd7260c69e1f",
+    "D78_CAPTURE_ENVELOPE_ACTUAL_200.json": "f6b13666d0c38151ef3d7823ba96b87c95dd3aaac8599625e096deacd6eab390",
+    "D78_PUBLIC_MASK_FALSIFIERS_202.json": "0ac86cf8f07a290917bcdacb568842ab5328799205895deb705c7cf4e589875a",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "analyzer_sha256": "92eab0aaad32e054d37fd038d6f9555e6a9049aafadac3a47326d17c350deca8",
+  "launch_blocker": {
+    "classification": "deterministic refusal before the requested proof and phase trace",
+    "option": "--label",
+    "sole_exact_rust_and_deployment_value": "zk60-classify-verdict",
+    "staged_value": "shieldstral-3b-moderate-sexual-t128"
+  },
+  "native_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "nominal_d65_settings_omitted_by_plan": {
+    "HL_A28_STAGGER_MS": "300",
+    "HL_METAL_QUEUES": "thread",
+    "HL_METAL_SPIN_US": "200"
+  },
+  "recommended_closeout": [
+    "Use the exact classifier context, pin D65 settings or disclose intentional solo-run differences, and do not inherit ambient prover knobs.",
+    "Require one ordered request and proving bracket, exactly the expected contiguous block pairs, and nonempty timed GPU work.",
+    "Bind a passing terminal guard and exactly one loaded/proved CLI pair at installed W16R2 T128; check block/frame census and positive receipt size.",
+    "Prefer explicit endpoint phase over generic sumcheck tag; do not claim the six-lane phase split from the one-request trace without an assumption."
+  ],
+  "scope": "Independent source review and synthetic analyzer controls only. No build, proof, Metal launch or edits to the proposed phase package.",
+  "stage_sha256": "00e371871c2b048211860a06c73a4d105f443b2607a267c434f777f515962aa2",
+  "synthetic_endpoint_batch_bucket": "domain_slots_14_18",
+  "synthetic_trace_admission_gaps": {
+    "empty_device_trace": {
+      "cli_summary": null,
+      "current_parser": "accepted",
+      "expected_blocks": 2,
+      "gpu_s": 0.0,
+      "measured_blocks": 2
+    },
+    "missing_last_block_end": {
+      "cli_summary": null,
+      "current_parser": "accepted",
+      "expected_blocks": 2,
+      "gpu_s": 0.267,
+      "measured_blocks": 1
+    },
+    "two_blocks_in_expected_26": {
+      "cli_summary": null,
+      "current_parser": "accepted",
+      "expected_blocks": 26,
+      "gpu_s": 0.267,
+      "measured_blocks": 2
+    },
+    "wrong_profile_missing_proved_event": {
+      "cli_summary": {
+        "blocks": 2,
+        "cli_log_sha256": "505b2dcb47afd804a696dcdc6ebe9b3c1f458684db52b4b5d0ed1d1f5d2f7c22",
+        "loaded_events": 1,
+        "prove_seconds": null,
+        "proved_events": 0,
+        "receipt_bytes": null,
+        "run_profile": "wrong-profile",
+        "total_seconds": null,
+        "trained_statement_identity": null,
+        "verdict": null,
+        "whole_run_floor_bits": null
+      },
+      "current_parser": "accepted",
+      "expected_blocks": 2,
+      "gpu_s": 0.267,
+      "measured_blocks": 2
+    }
+  }
+}

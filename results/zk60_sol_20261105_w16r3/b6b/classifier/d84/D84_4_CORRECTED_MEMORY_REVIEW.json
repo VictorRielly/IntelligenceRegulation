@@ -1,0 +1,14 @@
+{
+  "batch3_native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "before_cleanup_native_sha256": "9b3b972b5040a60ed3067b4b7933ad10d7ef1d8be6fb9d3fe3b81cbad221299a",
+  "candidate_native_sha256": "c7948cc0c0c021486d0f5e9b1afffa687997cea3fbc65114961d117a797b41db",
+  "corrected_memory_patch_sha256": "81d4873d4c2b9215187a62a7e39337209f410cc578a9d2f71c747cbac8577c9f",
+  "fixed_coin_full_trained_block_pending": true,
+  "h_u_fill_region_sha256": "d6352b2c08b3f4f9ac420550646fd50e505c8d3e0b318c446690d541b1a09fb2",
+  "original_h_u_fill_byte_identical": true,
+  "owned_prefix_and_early_drops_retained": true,
+  "scope": "Independent source-only recheck, not byte-neutrality or trained qualification",
+  "six_lane_memory_pending": true,
+  "strict_forward_and_reverse": true,
+  "wide_commit_patch_sha256": "2608aca8b794cb9280a184652f9f5895d1278ade69c8c9636b5d83e891e96623"
+}

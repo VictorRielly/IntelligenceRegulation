@@ -1,0 +1,51 @@
+{
+  "status": "ACTUAL_CAPTURE_ENVELOPE_TOKEN_CALIBRATION_AND_HEADER_ONLY",
+  "schema": "hashline-native-capture/1-w16r3-token-run",
+  "profile": "hashline-zk-mr1/private-token-io-run-rung-lh-t32-w16r3-dev/1",
+  "blocks": 2,
+  "stages": 4,
+  "source_manifest_sha256": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+  "source_pins": 77,
+  "distinct_arrays": 812,
+  "array_bytes": 53165536,
+  "receipt_sha256_checked": true,
+  "pending": [
+    "independent transcript and public-table derivation",
+    "joint PCS/M/Merkle openings",
+    "nonlinear/rank/privacy gates",
+    "independent endpoint-spec and full schedule derivation"
+  ],
+  "proof_or_privacy_acceptance": false,
+  "receipt_blake3_checked": true,
+  "independently_derived_domain_keys": 4,
+  "token_profile_digest": "4ceb467ef804799e1976e0926e301a062f09102d052711e86e7a22d072959e12",
+  "composed_calibration_digest": "730b148deeca7714e51abbfa52c57fc430133c011d8f7e530f1238d89c57ded6",
+  "public_statement_digest": "1e822caa9ebe2d83ef73254c1307fbd9b74f9b8bbe4c498b25d1815786dda33c",
+  "run_binding": "2c4f7aa2efb1ee74e5560ccc0955b5adff515f23842e4e95bceeff854f5eaea0",
+  "typed_registered_token_profile": true,
+  "independent_header_binding": true,
+  "utc": "2026-11-16T07:23:53.845154+00:00",
+  "actual_native_batch": 190,
+  "actual_native_source": 188,
+  "capture_directory": "D78_SAVED_TOKEN_11090/capture",
+  "native_capture": true,
+  "stage_slot_counts": [
+    4,
+    20,
+    20,
+    11
+  ],
+  "header_counter": 0,
+  "wall_seconds": 0.700833624927327,
+  "host_requests": 0,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 236257280,
+  "pins": {
+    "D78_BATCH_PREPARATION_190.json": "cc249c7ae58d2cf26d3c434d1f947f14e51db83b6408fee898e3d3d61c873710",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2",
+    "d78_capture_envelope197.py": "2e71b0623fbd3ff240a3db7ef861f21f1f540b068f5ba2cbefc7e69904b11ca3",
+    "d78_token_bindings198.py": "2a124f36bd87f84f2ffe64f829db9be043f35c2caa74fadfc784cd7260c69e1f",
+    "D78_CAPTURE_ENVELOPE_DIAGNOSTIC_195.json": "55e8ce2a8ae214a8f1808af53ff00dd7da052534262a88d413643bf95523d366",
+    "D78_BLAKE3_PRIMITIVE_183.json": "9f87a9102be60c5fd82d24e78d5ff3c18b4fee69e4b392637995e0ad09a0e071"
+  }
+}

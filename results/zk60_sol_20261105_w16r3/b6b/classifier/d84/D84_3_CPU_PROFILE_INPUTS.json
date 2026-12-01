@@ -1,0 +1,77 @@
+{
+  "scope": "Scratch first-block proof with fixed test-only randomness, CPU clocks, and a no-publication sink. Source preparation only.",
+  "base_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "base_native_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "source_preflight_sha256": "274237189eb8aea4079149e07a94308c92454ea5fadfea2fa6737b85bd22b4aa",
+  "profile": "/2",
+  "variants": {
+    "reference": {
+      "uninstrumented_source_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+      "fixture_source_sha256": "03187d1ab287ab7ccd744b51057cd81daeda9100c8efd4409d75ab7752af5ab9",
+      "worker_counts": [
+        1,
+        8
+      ],
+      "fixture_overlays": {
+        "hashline/examples/d84_first_block_fixture.rs": "d29a61ceb30ff5152fa58aea6e70492324032c8786b7b8b7ce01b71dc1fb86d8",
+        "hashline/src/private_block/block_compact.rs": "5bc0e469ea1dc23de0e53e2c78af45be1809776e29b9068ed5df49a1d115ada0",
+        "hashline/src/private_block/endpoint_g.rs": "ba5f1ba6e9627e579db802bed59358159f333bef1def37d3d4d24629d8cb851d",
+        "hashline/src/private_block/token_io/classify_cli.rs": "0c90c75441750ec219db482ef4bc2d4c23101e4927eac6f22ff191c0c12b4ef4",
+        "hashline/src/private_block/token_io/classify_run.rs": "36f2aaec53350783b03e46bd96c864ad3030e726cb29d3d94c6703df0fa1260e",
+        "hashline/src/private_block/wire.rs": "7d9472a331db4697c18a434c540ec9e6ea77b46cb63413b936b0dc41a048edc6",
+        "wide/row_fold.rs": "7e279283cdac5f6c49842f9712ba88701942728f674fb525337a79ac93a6a7d5",
+        "wide/row_fold/d84_cpu_probe.rs": "af06b1dc818ebbd9f08c98a08f4b59367cd456ecb7c0a0aa6dae7a398cf6de76",
+        "wide/row_fold/native.rs": "2d4e924de7f903ffaddebccfb30a351ab25234d54054150f8e1e4076857d3c3a"
+      }
+    },
+    "owner": {
+      "uninstrumented_source_sha256": "13d0077e8f80329507f55723a736017264439c3c1d63acd7f8e18b38249501e3",
+      "fixture_source_sha256": "76f5c0c221b9077c5c08f5a1faa2222eff3e394d5b8f931fdd9120ab117a99e0",
+      "worker_counts": [
+        1,
+        3,
+        8
+      ],
+      "fixture_overlays": {
+        "hashline/examples/d84_first_block_fixture.rs": "d29a61ceb30ff5152fa58aea6e70492324032c8786b7b8b7ce01b71dc1fb86d8",
+        "hashline/src/private_block/block_compact.rs": "5bc0e469ea1dc23de0e53e2c78af45be1809776e29b9068ed5df49a1d115ada0",
+        "hashline/src/private_block/endpoint_g.rs": "ba5f1ba6e9627e579db802bed59358159f333bef1def37d3d4d24629d8cb851d",
+        "hashline/src/private_block/token_io/classify_cli.rs": "0c90c75441750ec219db482ef4bc2d4c23101e4927eac6f22ff191c0c12b4ef4",
+        "hashline/src/private_block/token_io/classify_run.rs": "36f2aaec53350783b03e46bd96c864ad3030e726cb29d3d94c6703df0fa1260e",
+        "hashline/src/private_block/wire.rs": "7d9472a331db4697c18a434c540ec9e6ea77b46cb63413b936b0dc41a048edc6",
+        "wide/row_fold.rs": "60269504db7c9b0f82199a1e96f0cf3ae83c229b745c30aca54ea874e4234be4",
+        "wide/row_fold/d84_cpu_probe.rs": "af06b1dc818ebbd9f08c98a08f4b59367cd456ecb7c0a0aa6dae7a398cf6de76",
+        "wide/row_fold/native.rs": "ee1c8e8ac1fdf58444544d43b16946597cdd296b454fc1fa5429bcc78ae48151"
+      }
+    },
+    "structural": {
+      "uninstrumented_source_sha256": "42468c829bea043213474bb3e98139fa8a6eb65ff5ca148b58ebe1647cfc4a5c",
+      "fixture_source_sha256": "63c9b1ac03220b37ffa8dbbc9164ec8accd990ab750c56a34c52b371a1be97d7",
+      "worker_counts": [
+        1,
+        3,
+        8
+      ],
+      "fixture_overlays": {
+        "hashline/examples/d84_first_block_fixture.rs": "d29a61ceb30ff5152fa58aea6e70492324032c8786b7b8b7ce01b71dc1fb86d8",
+        "hashline/src/private_block/block_compact.rs": "5bc0e469ea1dc23de0e53e2c78af45be1809776e29b9068ed5df49a1d115ada0",
+        "hashline/src/private_block/endpoint_g.rs": "ba5f1ba6e9627e579db802bed59358159f333bef1def37d3d4d24629d8cb851d",
+        "hashline/src/private_block/token_io/classify_cli.rs": "0c90c75441750ec219db482ef4bc2d4c23101e4927eac6f22ff191c0c12b4ef4",
+        "hashline/src/private_block/token_io/classify_run.rs": "36f2aaec53350783b03e46bd96c864ad3030e726cb29d3d94c6703df0fa1260e",
+        "hashline/src/private_block/wire.rs": "7d9472a331db4697c18a434c540ec9e6ea77b46cb63413b936b0dc41a048edc6",
+        "wide/row_fold.rs": "aaadd47253099d45504e787b81abfe99e435e9b4495e8f665c4566b44c636f1a",
+        "wide/row_fold/d84_cpu_probe.rs": "af06b1dc818ebbd9f08c98a08f4b59367cd456ecb7c0a0aa6dae7a398cf6de76",
+        "wide/row_fold/native.rs": "2d4e924de7f903ffaddebccfb30a351ab25234d54054150f8e1e4076857d3c3a"
+      }
+    }
+  },
+  "runtime_policy": {
+    "gpu": false,
+    "host_fast_classifier": false,
+    "fixed_seed_fixture": true,
+    "clock_run": "8 separate eligible CPU cases, reference at 1/8 and each reduction at 1/3/8",
+    "stack_diagnosis": "two separate sampler-enabled reference repetitions; never mix with timing runs",
+    "shared_guard_order": "only after Astra\u2019s matched proof stream and practical inference comparison if in the same assigned slot"
+  },
+  "accounting": "total, scan, sparse rounds, dense message/pads, and terminal pads with process clocks. Accumulate actual thread CPU clock inside each fixed sparse tile; unassigned sparse CPU is not necessarily spin."
+}

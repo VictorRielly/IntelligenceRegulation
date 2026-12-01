@@ -1,0 +1,8 @@
+B1 guard gap: heavy lock held; 10 seconds before native leaf (excluded from native clocks)
+
+running 1 test
+test private_block::b3_block_tests::b3_ragged_block_roundtrip_and_every_piece_boundary_is_enforced ... B3-RAGGED full T32/F3584 block and actual A/H/M/PCS verify; 42 F masked terminals/3 down sites; all6 first-last feature mutations produced and refused at F host; omitted down terminal refused; no performance/privacy acceptance
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1126 filtered out; finished in 6.48s
+

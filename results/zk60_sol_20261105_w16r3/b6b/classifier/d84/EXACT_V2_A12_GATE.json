@@ -1,0 +1,108 @@
+{
+  "variant": "a12",
+  "guard_run_id": "d6972bb87bc4",
+  "guard_finished_utc": "2026-11-29T23:15:58Z",
+  "guard_runtime_s": 782.145182132721,
+  "peak_rss_gib": 6.9,
+  "tagged_native_base": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "candidate_source_sha256": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc",
+  "first_block_parity": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "seeded_fixture_logs": [
+    {
+      "leaf": "control-cpu-1",
+      "fixture_log_sha256": "292b90b4ee18ce7a0901cb921839d746e2f7b26cd6ca79e1b41ae9c554614786"
+    },
+    {
+      "leaf": "control-metal-8",
+      "fixture_log_sha256": "88f1c811856dcf3f3e21b2de917fe8c4b4f7035b70d4702ea3501f217e0a025a"
+    },
+    {
+      "leaf": "candidate-metal-1",
+      "fixture_log_sha256": "698d51e1cbc5d12b466804eb94e384c92fa0dd9f04642c99f6192b87dadbf748"
+    },
+    {
+      "leaf": "candidate-metal-3",
+      "fixture_log_sha256": "5fa65d47655b3601e9d87dc554d6af3b6eedc5a2dcf622a89017d49edfa901b6"
+    },
+    {
+      "leaf": "candidate-metal-8",
+      "fixture_log_sha256": "7e887a685a9e5b21c5a06f654ba10dd7fb330d6a715a74e4545920307d751407"
+    },
+    {
+      "leaf": "candidate-host-tables-8",
+      "fixture_log_sha256": "96c696fd9f5f8e424aef51ba710f99e5bb40e90e3b71b8107be850586c0522ec"
+    }
+  ],
+  "scope_evidence": {
+    "actual_device_lease_lifetime_passed": true,
+    "slot_table_counters": {
+      "control-cpu-1": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 0
+      },
+      "control-metal-8": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 8
+      },
+      "candidate-metal-1": {
+        "device_builds": 8,
+        "device_tables": 134,
+        "host_tables_alongside": 35,
+        "mapped_data_views": 2,
+        "data_copies": 0,
+        "resident_data_hits": 14,
+        "deferred_builds": 8,
+        "host_declines": 0
+      },
+      "candidate-metal-3": {
+        "device_builds": 8,
+        "device_tables": 134,
+        "host_tables_alongside": 35,
+        "mapped_data_views": 2,
+        "data_copies": 0,
+        "resident_data_hits": 14,
+        "deferred_builds": 8,
+        "host_declines": 0
+      },
+      "candidate-metal-8": {
+        "device_builds": 8,
+        "device_tables": 134,
+        "host_tables_alongside": 35,
+        "mapped_data_views": 2,
+        "data_copies": 0,
+        "resident_data_hits": 14,
+        "deferred_builds": 8,
+        "host_declines": 0
+      },
+      "candidate-host-tables-8": {
+        "device_builds": 0,
+        "device_tables": 0,
+        "host_tables_alongside": 0,
+        "mapped_data_views": 0,
+        "data_copies": 0,
+        "resident_data_hits": 0,
+        "deferred_builds": 0,
+        "host_declines": 0
+      }
+    }
+  },
+  "guard_record_sha256": "42b6d54c771232cef1b874af18a8eff20e0a9fd984deec4dcc7f627bd26373ab",
+  "native_result_sha256": "e00d83719ddde1306c958c5456a032749c956190bf674209714da3bde9da9ec1"
+}

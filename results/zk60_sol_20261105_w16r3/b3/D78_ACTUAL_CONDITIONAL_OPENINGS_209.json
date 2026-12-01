@@ -1,0 +1,67 @@
+{
+  "utc": "2026-11-16T08:05:10.927820+00:00",
+  "status": "ACTUAL_CONDITIONAL_CONTINUOUS_PCS_MASK_EQUATIONS_AND_MERKLE_PASS",
+  "slots": 55,
+  "mask_openings": 4,
+  "pcs_fs_openings": 13,
+  "pcs_equations_and_merkle_checked": true,
+  "stage_endpoints": [
+    {
+      "stage": 0,
+      "state": "6ed4366b80c84ccb34463f5d26f30f288107cc9d3bfb76f05467493211ba9539",
+      "counter": 408
+    },
+    {
+      "stage": 1,
+      "state": "9302214335a79e67d1c001761a6d049c96239922f9ae0c7b2cb5ff1600291d38",
+      "counter": 2190
+    },
+    {
+      "stage": 2,
+      "state": "f70c0383808be8f5471e4fd1c78f4c34030e93d1bfbccc90e764d11ad83fcc45",
+      "counter": 3972
+    },
+    {
+      "stage": 3,
+      "state": "b7c346693c0a10bfee3ffbd304adbe4893846c06f093085f53a779df588bf505",
+      "counter": 4815
+    }
+  ],
+  "proof_or_privacy_acceptance": false,
+  "pending": [
+    "definition/public-table provenance",
+    "independently derived joint PCS claims",
+    "independent serialized-wire decoding",
+    "endpoint specs/full schedule derivation",
+    "nonlinear/rank/privacy gates"
+  ],
+  "actual_native_capture": 190,
+  "projected_claims": 445,
+  "ordered_boundary_joins": 3,
+  "initial_counter": 0,
+  "terminal_counter": 4815,
+  "terminal_state": "b7c346693c0a10bfee3ffbd304adbe4893846c06f093085f53a779df588bf505",
+  "host_requests": 0,
+  "wall_seconds": 29.498848624993116,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 361316352,
+  "scope": "Actual190publicsyntheticrung:13regularPCSopenings withGoldilocksNTT/Coefficientsbasis,445projectedclaims/clearvectorrelations/columnlinearcombinations/salts/Merklepaths;4Mopeningswith84derivedfunctionals/product+proximitypolynomials/Merkle;all55sumchecks/FSchain/8positiontags fromtypedheadercounter0. Claimsprojectedfromprivatedescriptorsincluding3producer-consumerjoins. Definitions/publictable+planeindexprovenance/15INOUTpolynomials,independentwiredecoding,endpoint+schedulederivation andnonlinear/rank/privacyremainopen. Fixedactualfixturegeometryanddrawcounts;nogeneralD78gateorprivacyadmission.",
+  "pins": {
+    "probe_actual_openings209.py": "bc7b5bd1b8e04679f17b8f005b6b8f2c02593c9f566b1faf871a6d485f77557f",
+    "D78_ACTUAL_OPENINGS_209.progress.jsonl": "1bdeb25dd742f12c864d69de16b2fba6381c3b0aa81e18322c4450738b7e6aca",
+    "d78_capture_chain205.py": "3146f02e41c5d103799b001f4fa6e7dac96a0a7605912f8fc423dd5c14d4a8b0",
+    "d78_public_pcs193.py": "2fed9996d9b4011569b639086ae89bccb2e2f7c9cd81f090fe8a580644714bb2",
+    "d78_public_mask201.py": "39390c87f91ef30d75b5fd323422654cec34849d3f154582cb978ae9fe8f93ce",
+    "d78_claims207.py": "a71e04241f9aef4339f97a2eb74fea8c07cc32451fb947dac6a9283b3971396b",
+    "d78_mask_functionals203.py": "6f82aca70e1600a7908900236e09c1bc9cfe008d2191b8dc089c0aee46169240",
+    "d78_public_transcript186.py": "83ced07bc09b55829fb91e5a1d643aa156808902f14c9b7e4c2da63f14e006d7",
+    "probe_actual_chain206.py": "ff1158b5814e5ac653a3f8935a84a89ec7cb3781ddf2973a5a1140b56274d184",
+    "probe_actual_programs204.py": "2ca633e980ffdb85d0d4ea372776d42d84fe83fa43fe55772897df743047e992",
+    "probe_actual_claims208.py": "62eeb8c455c526738fc4ebfbf68756594bdb5b5fa846650ccbc54143e3eb3aef",
+    "D78_ACTUAL_CLAIM_JOINS_208.json": "ec1db2600f4229635508802121b21ccf6cacc176d8c5370f38722ff4406c5017",
+    "D78_ACTUAL_CONDITIONAL_CHAIN_206.json": "da6a2ad4849cb367eb1b6b88fb3463709626f6b6d6980a8ee405de9862540d0d",
+    "D78_PUBLIC_PCS_FALSIFIERS_194.json": "287d2e80a2dd6ca2bd740192b0a3514eb113e3aaa672e38644174feb24e525f4",
+    "D78_PUBLIC_MASK_FALSIFIERS_202.json": "0ac86cf8f07a290917bcdacb568842ab5328799205895deb705c7cf4e589875a",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2"
+  }
+}

@@ -1,0 +1,96 @@
+    /// D78 metadata uses the existing std-only JSON writer. The original
+    /// renderer remains unchanged for every earlier profile.
+    pub(super) fn render_d78(&self, lay: &Layout) -> Result<Vec<u8>, String> {
+        if !lay.shape().d78_bundle() || self.cols == 0 {
+            return Err("not a D78 index or zero row width".into());
+        }
+        let physical = self.d78_physical_refs(lay)?;
+        let pieces = super::b3_features::pieces(lay.shape());
+        if let Some(parts) = pieces.as_ref() {
+            let mut next = 0;
+            for p in parts {
+                if p.words == 0 || p.words % self.cols != 0
+                    || p.word_offset != next || p.words != 1usize << p.log {
+                    return Err("D78 compact pieces do not exactly tile physical F rows".into());
+                }
+                next += p.words;
+            }
+            if next != lay.shape().storage_size(Dom::F) {
+                return Err("D78 compact piece extent differs from physical F storage".into());
+            }
+        }
+        let mut out = Vec::new();
+        write!(out, "\"plane_index\":{{\"coordinate_system\":\"D78-compact-F-physical-B2/v1\",\"row_encoding\":{:?},\"layout_digest\":{:?},\"a_data_rows\":{},\"h_data_rows\":{},\"a_planes\":[",
+            format!("{:?}", crate::pcs::row_encoding_for_tag(&lay.shape().hash_tag())),
+            lay.schedule_digest(), self.a_data_rows, self.h_data_rows).expect("write to a Vec");
+        for (i, p) in self.a.iter().enumerate() {
+            if i > 0 { write!(out, ",").expect("write to a Vec"); }
+            write!(out, "{{\"id\":{},\"name\":{:?},\"domain\":{:?},\"first_row\":{},\"rows\":{},\"offset\":{}",
+                p.id, p.name, format!("{:?}", p.dom), p.first_row, p.rows, p.offset).expect("write to a Vec");
+            self.d78_write_geometry(&mut out, p.dom, p.log_size, p.rows, p.offset, None, pieces.as_ref())?;
+            write!(out, "}}").expect("write to a Vec");
+        }
+        write!(out, "],\"h_planes\":[").expect("write to a Vec");
+        for (i, p) in self.h.iter().enumerate() {
+            if i > 0 { write!(out, ",").expect("write to a Vec"); }
+            write!(out, "{{\"id\":{},\"name\":{:?},\"domain\":{:?},\"rows\":{},\"re_first_row\":{},\"im_first_row\":{},\"re_offset\":{},\"im_offset\":{}",
+                p.id, p.name, format!("{:?}", p.dom), p.rows, p.re_first_row, p.im_first_row,
+                p.re_offset, p.im_offset).expect("write to a Vec");
+            self.d78_write_geometry(&mut out, p.dom, p.log_size, p.rows, p.re_offset, Some(p.im_offset), pieces.as_ref())?;
+            write!(out, "}}").expect("write to a Vec");
+        }
+        write!(out, "],\"logical_slot_planes\":[").expect("write to a Vec");
+        for (slot, refs) in self.slots.iter().enumerate() {
+            if slot > 0 { write!(out, ",").expect("write to a Vec"); }
+            write!(out, "{{\"slot\":{slot},\"name\":{:?},\"planes\":", SLOT_NAMES[slot]).expect("write to a Vec");
+            self.d78_write_refs(&mut out, refs);
+            write!(out, "}}").expect("write to a Vec");
+        }
+        write!(out, "],\"slot_planes\":[").expect("write to a Vec");
+        for (slot, (plan, refs)) in lay.proof_plan().iter().zip(&physical).enumerate() {
+            if slot > 0 { write!(out, ",").expect("write to a Vec"); }
+            let name = plan.members.iter().map(|&s| SLOT_NAMES[s]).collect::<Vec<_>>().join("+");
+            write!(out, "{{\"slot\":{slot},\"members\":{:?},\"main\":{},\"extension\":{},\"degree\":{},\"name\":{name:?},\"planes\":",
+                plan.members, plan.main, plan.ext, plan.degree).expect("write to a Vec");
+            self.d78_write_refs(&mut out, refs);
+            write!(out, "}}").expect("write to a Vec");
+        }
+        write!(out, "],\"mask_specs\":{:?},\"functionals\":{},\"helper_aliases\":[{{\"name\":\"H_SEXP\",\"id\":{},\"paired\":{}}},{{\"name\":\"H_FACT\",\"id\":{},\"paired\":{}}}]}}",
+            lay.mask_specs().iter().map(|&(n,d)| [n,d]).collect::<Vec<_>>(), lay.shape().n_functionals(),
+            lay.hids().sexp(), lay.shape().functional_helper_paired(Dom::S),
+            lay.hids().fact(), lay.shape().functional_helper_paired(Dom::F)).expect("write to a Vec");
+        Ok(out)
+    }
+
+    fn d78_write_refs(&self, out: &mut Vec<u8>, refs: &[Ref]) {
+        write!(out, "[").expect("write to a Vec");
+        for (i, r) in refs.iter().enumerate() {
+            if i > 0 { write!(out, ",").expect("write to a Vec"); }
+            match r {
+                Ref::A(id) | Ref::H(id) => write!(out, "{{\"role\":{:?},\"id\":{id},\"name\":{:?}}}", r.role(), self.name_of(*r)),
+                _ => write!(out, "{{\"role\":{:?},\"id\":null,\"name\":{:?}}}", r.role(), self.name_of(*r)),
+            }.expect("write to a Vec");
+        }
+        write!(out, "]").expect("write to a Vec");
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn d78_write_geometry(&self, out: &mut Vec<u8>, dom: Dom, log: usize, rows: usize,
+        base: usize, imaginary: Option<usize>, pieces: Option<&[super::b3_features::FeaturePiece; 3]>) -> Result<(), String> {
+        if let Some(parts) = pieces.filter(|_| dom == Dom::F) {
+            if parts.iter().map(|p| p.words / self.cols).sum::<usize>() != rows {
+                return Err("D78 compact piece rows differ from the indexed plane".into());
+            }
+            write!(out, ",\"logical_log_size\":{log},\"coordinate_kind\":\"packed-three-feature-pieces\",\"pieces\":[").expect("write to a Vec");
+            for (i, p) in parts.iter().enumerate() {
+                if i > 0 { write!(out, ",").expect("write to a Vec"); }
+                write!(out, "{{\"offset\":{},\"im_offset\":{},\"rows\":{},\"log_size\":{},\"word_offset\":{},\"first_feature\":{},\"features\":{},\"prefix\":{},\"prefix_len\":{}}}",
+                    base + p.word_offset, imaginary.map(|n| (n+p.word_offset).to_string()).unwrap_or_else(|| "null".into()),
+                    p.words / self.cols, p.log, p.word_offset, p.first_feature, p.features, p.prefix, p.prefix_len).expect("write to a Vec");
+            }
+            write!(out, "]").expect("write to a Vec");
+        } else {
+            write!(out, ",\"log_size\":{log}").expect("write to a Vec");
+        }
+        Ok(())
+    }

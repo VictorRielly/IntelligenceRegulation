@@ -1,0 +1,46 @@
+{
+  "observed_at_utc": "2026-11-30T00:55:39Z",
+  "scope": "Source-only preparation of the independent Batch 3 archive leg. The real records below prove only the already qualified Batch 2 CPU runs. No Batch 3 build or replay started.",
+  "tool_sha256": "2bfc9d39a8075dabcf5cb0a3d8f2678539371db05e50dfade0c08e70497f92e1",
+  "future_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "future_native_inventory": "08ee780d3d450eca6ec80d2ad5537f135e21e50893d556ff836728fbdff9d649",
+  "archive_driver_sha256": {
+    "W16R2": "1d8b6ef61a270679e808b8f600fe559cef5d8ffd8cf96f95d660b4b90f2086f7",
+    "/1": "e9ed514e8bc4e84a0a9291f7c5067592c46444cea97b542b45db90cb15b54dca",
+    "/2": "06476fd945ed7369b8457b4739e5fc5c6f63094f52922f1d1ba74e542c995f93"
+  },
+  "retained_d84_2_no_metal": {
+    "W16R2": {
+      "verified": true,
+      "frames": 28,
+      "proof_bytes": 669561472,
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525",
+      "prior_guard": "04087c4b5702",
+      "prior_log_sha256": "a6bab71b93cc45169c0f6cbc43d0572ad89f9a2688f543195d48365544adbd97"
+    },
+    "/1": {
+      "verified": true,
+      "frames": 28,
+      "proof_bytes": 45808552,
+      "statement_sha256": "58786359a3fe67b54f6bff8101693c012fd0d572cc73ca2e518eeae8fa63d9e0",
+      "prior_guard": "4014b6d0cef3",
+      "prior_log_sha256": "70a982df7a4f75ccdf89066bacd41cbfa933ea70a797d9bcf9dbd010c6b5b8a5"
+    },
+    "/2": {
+      "verified": true,
+      "frames": 28,
+      "proof_bytes": 46175696,
+      "statement_sha256": "b59153f6639d1e0b0df1aa2fb9dad57ed93f2a30133785c8b621fa177fadc033",
+      "prior_guard": "26cd947f86f3",
+      "prior_log_sha256": "e19d70bb55fb71a44247fea7ed6cefec799fabd1b6b89ccd6cd583c4d3f95251"
+    }
+  },
+  "synthetic_tests": {
+    "pass_matrix": 1,
+    "reject_wrong_archive_hash": 1,
+    "reject_changed_verifier_on_one_log": 1,
+    "reject_wrong_terminal_command": 1,
+    "reject_modified_guest_binary": 1
+  },
+  "future_gate": "After Claude creates the exact Batch 3 commit, builds a new clean independently extracted no-Metal guest and verifies frozen W16R2, /1 and /2 under separate terminal guards."
+}

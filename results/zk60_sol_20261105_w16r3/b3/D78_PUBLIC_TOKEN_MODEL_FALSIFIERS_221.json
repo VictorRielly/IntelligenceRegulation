@@ -1,0 +1,27 @@
+{
+  "utc": "2026-11-16T08:24:08.251534+00:00",
+  "status": "PUBLIC_TOKEN_MODEL_DIGESTS_AND_BOTH_FOLDS_PASS",
+  "embedding_digest": "908359e5819d2ee61f0269df225ea73ca249125a097fd80a081a18c0b0d73fbd",
+  "head_digest": "468322d0a461647643eb65ef3b7ea014a522d86c1a77f83ece8807824f08bed1",
+  "public_model_words": 230700,
+  "model_fold_tables_checked": 2,
+  "proof_or_privacy_acceptance": false,
+  "actual_native_capture": 190,
+  "public_fixture_recipe": "source188 token_io/tests.rs::fx_d78_rung: V300,d384,T32; fixed public embedding/head/multipliers",
+  "alterations_refused": 8,
+  "host_requests": 0,
+  "wall_seconds": 1.2191187919816002,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 285507584,
+  "scope": "Independent reconstruction ofboth publicmodeldigests andboth tokenfoldtables fromthepinnedpublicsyntheticnativefixture recipe. No externaltrainedweights,privateinput,proverwitness,ownerentropy ornativeverifier.8alterations coverwords/multipliers/classes/foldpoints. Closes the2tokenmodel-foldtableprovenance obligations of218/219 for thisactualfixture only. Blockmodel/program/private-descriptor/plane-index/generalgeometry/schedule/rank/privacy remainopen. No trained8B orfulladmissionclaim.",
+  "pins": {
+    "probe_public_model221.py": "2d36a89b962ae886044b05b60daada1bc6afe077dd2251edca9a731a8c5ca56a",
+    "d78_token_model_tables220.py": "837324e8acc22591850174143728386d7c5f95fd384f803a195b2cb13ac5d9cd",
+    "D78_TOKEN_TERMINAL_FALSIFIERS_218.json": "341805db7c415bc6943bfe05bd7efe372164d954d34ce5dec4a3fa93d3ffcb48",
+    "D78_INTEGRATED_CONDITIONAL_CAPTURE_219.json": "d098c56273f513117390ecfe03119821475fd980c5d2d59013822a2614b60596",
+    "SOURCE-d78-188.json": "bb3be4194faf65f66a217e2bd5975778566db9c6202a634ddd2c3e9382d0a72f",
+    "D78_SAVED_TOKEN_11090/capture/manifest.json": "1cb95c1cc7776236f3d0e6579862c2a7c1122d836e36766b9bfbcf552a5a07b2",
+    "source-d78-188/hashline/src/private_block/token_io.rs": "bfbe84aa2d488a06e0aaf6831246c81644077301245013b914a93a5c1b632ef2",
+    "source-d78-188/hashline/src/private_block/token_io/tests.rs": "ca5bdab6c5017aaf2a6691cdc071a6292462fc449893aa5e22aa1aafa46aedf8",
+    "source-d78-188/hashline/src/private_block/token_io/stage_in.rs": "786ac2119c52bede6ebec3020e607274f5b49b22dd7d9df8dcdbd1ff32fe92ba"
+  }
+}

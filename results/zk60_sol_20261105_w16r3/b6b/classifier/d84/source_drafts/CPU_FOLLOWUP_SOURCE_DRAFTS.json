@@ -1,0 +1,119 @@
+{
+  "scope": "Source-only preparation, neither native qualification nor release authorization.",
+  "reviewed_speed_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+  "reviewed_speed_native_git_tree": "aabf6a88da645ded018f782b7752c1bb39807075",
+  "drafts": {
+    "1": {
+      "oracle": {
+        "file": "oracle-on-v1.patch",
+        "profile_revision_in_base": "1",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "0bd4c3bae49dd78c7c970c510488e4d24aaa265ccb5cb6b43e73f65548576e1b",
+          "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+          "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+        },
+        "after_sha256": "e380d93f4ea9ff32d3a006dda4e08127a8476fb3ff26f4404965eabd631a3fd8",
+        "base_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+        "patch_sha256": "0eaacecbeb214114fe07830b14eb8a26ab83393f76d8d8b5d0ecf3ff1e830892",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": false,
+        "native_gate_run": false
+      },
+      "w3": {
+        "file": "w3-on-v1.patch",
+        "profile_revision_in_base": "1",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "b9dfd17f0956d4b2efb567bb83e16f4e3cb1124cc313de276430789647570c4e",
+          "wide/row_fold/native/tower.rs": "3bcf9a423f1c1fce84f6e0a843cbc04fab22d68c3b0cdc2599d3a97467c39c86"
+        },
+        "after_sha256": "a5f05125d355e8af9897185b2060a1c7a309924cc683a8aba42bb2f992b33004",
+        "base_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+        "patch_sha256": "b97d6db02b43c783953121641fdde12201351aa6a56f21dc47bddddbbefe30f7",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": false,
+        "native_gate_run": false
+      },
+      "oracle-w3": {
+        "file": "oracle-w3-on-v1.patch",
+        "profile_revision_in_base": "1",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "71543c35b58b838e2ede42c616f58ecd0152eba6b11c94d0169f5209e49bd694",
+          "wide/row_fold/native/tower.rs": "3bcf9a423f1c1fce84f6e0a843cbc04fab22d68c3b0cdc2599d3a97467c39c86",
+          "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+          "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+        },
+        "after_sha256": "fb5d59a728ff24f19519a2f80062e26a724341b853086765969ff385bfe61c61",
+        "base_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+        "patch_sha256": "b4a7d175d1af50c30de090087b4dc8f8b9e0ea9b365a2040bcd088169ab13ef7",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": true,
+        "native_gate_run": false
+      }
+    },
+    "2": {
+      "oracle": {
+        "file": "oracle-on-v2.patch",
+        "profile_revision_in_base": "2",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "7eff957b5faefbfb9be77f17881cff5ca46ecbeb4464abbb8002c1cf4f4792fd",
+          "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+          "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+        },
+        "after_sha256": "7965dcb34503cb88b95116f89eda0a5fdacc57ef5ec79c1858c3db95252331d5",
+        "base_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+        "patch_sha256": "6a02b71ed008f589f41908e1656659f13be9152c36c0d68e0d3d948c88412617",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": false,
+        "native_gate_run": false
+      },
+      "w3": {
+        "file": "w3-on-v2.patch",
+        "profile_revision_in_base": "2",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "de1d8e3859d611120ef0ebdc218cc71c71100a18e4f973abfaefb12adb9acfbd",
+          "wide/row_fold/native/tower.rs": "f613126c8ae40a94281d45dec62e5cae37d9ef4880cafce6b3ecc5c259e40cd8"
+        },
+        "after_sha256": "0948580a4b3647f8cba26a52c270a980dc824e044b66893231be90b95578014d",
+        "base_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+        "patch_sha256": "b97d6db02b43c783953121641fdde12201351aa6a56f21dc47bddddbbefe30f7",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": false,
+        "native_gate_run": false
+      },
+      "oracle-w3": {
+        "file": "oracle-w3-on-v2.patch",
+        "profile_revision_in_base": "2",
+        "changed_sources": {
+          "wide/row_fold/native.rs": "5da2841e364e4a4b4b7e1bbf850598d6576b82f734c017f4a96c0814cbcec82d",
+          "wide/row_fold/native/tower.rs": "f613126c8ae40a94281d45dec62e5cae37d9ef4880cafce6b3ecc5c259e40cd8",
+          "zkp-core/src/kernel.rs": "25179a037daf79b17b1a35fc5945d97bca340dfeaa29aa6cb1fe7912a66eab1f",
+          "zkp-core/src/pcs.rs": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070"
+        },
+        "after_sha256": "f21eb976b64e3d9cad40b6c3a24987acad29dc15240ad85f0c44474b42ad8b0e",
+        "base_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+        "patch_sha256": "fefaefd319b8f0af8e435662616d0e729bd36213f7cfc3e502370b773977eab7",
+        "native_file_count": 349,
+        "integration_files_unchanged": 27,
+        "cpu_and_metal_locked_metadata": true,
+        "forward_and_reverse_patch_verified": true,
+        "composition_order_independent": true,
+        "native_gate_run": false
+      }
+    }
+  }
+}

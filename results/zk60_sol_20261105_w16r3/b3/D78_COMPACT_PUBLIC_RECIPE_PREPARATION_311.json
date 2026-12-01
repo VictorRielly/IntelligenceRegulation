@@ -1,0 +1,101 @@
+{
+  "utc": "2026-11-16T17:20:00.331814+00:00",
+  "status": "FIXED_COMPACT_SOURCE_RECIPE_PREIMAGES_AND_GEOMETRY_PREPARED",
+  "predicted_model_identity": "bbb81b0d22a4a8d9f4766fbf06b7288b8604d155daf873b7ecd0a8b6926f1f10",
+  "predicted_block_digest": "e3870e79dbde923e9ff53b217206bafc9a6d60a61e0b37808028bf46229fd9f9",
+  "model_preimage_bytes": 4601,
+  "block_preimage_bytes": 7957909,
+  "accuracy_preimage_bytes": 73466,
+  "activation_groups": 3,
+  "gate_shift": 19,
+  "piece_words": [
+    65536,
+    32768,
+    16384
+  ],
+  "f_masked_terminals": 39,
+  "down_masked_terminals": 3,
+  "compact_group_column_samples": [
+    {
+      "piece": 0,
+      "index": 0,
+      "channel": 0,
+      "group": 0
+    },
+    {
+      "piece": 0,
+      "index": 2047,
+      "channel": 2047,
+      "group": 1
+    },
+    {
+      "piece": 0,
+      "index": 65535,
+      "channel": 2047,
+      "group": 1
+    },
+    {
+      "piece": 1,
+      "index": 0,
+      "channel": 2048,
+      "group": 2
+    },
+    {
+      "piece": 1,
+      "index": 1023,
+      "channel": 3071,
+      "group": 2
+    },
+    {
+      "piece": 1,
+      "index": 32767,
+      "channel": 3071,
+      "group": 2
+    },
+    {
+      "piece": 2,
+      "index": 0,
+      "channel": 3072,
+      "group": 0
+    },
+    {
+      "piece": 2,
+      "index": 511,
+      "channel": 3583,
+      "group": 1
+    },
+    {
+      "piece": 2,
+      "index": 16383,
+      "channel": 3583,
+      "group": 1
+    }
+  ],
+  "controls": [
+    "test profile refused outside explicit adapter",
+    "nested adapter refused without altering outer context",
+    "adapter restores original profile table on exception",
+    "changed gate18 record has different predicted model identity"
+  ],
+  "profile_table_restored": true,
+  "native306_receipt_or_identity_parity_established": false,
+  "complete_compact_token_verification_established": false,
+  "scope": "Source-recipe prediction/preparation only. Fixed cfg(test)raggedprofile enters a clearly labelled in-process adapter around unchanged230source,then restores original3profiletable. No earlier230qualification is retroactively extended. Three groups/G19;row-streamed public matrix/block/model preimages and local group-column mappings are prepared for future306capture. Geometry39Fterminals/3downsites matches pinned historical190raggedblockproof evidence,which is not the new fulltokenreceipt. Predicted digests have not been compared with a native306model/receipt. Full capture/poly/PCS/FS/wire and actual compact token execution remain pending. No matrix/preimage blob/private data saved or externalcheckpoint authenticated.",
+  "host_requests": 0,
+  "native_compile_or_execution": false,
+  "resource_guard_used": false,
+  "wall_seconds": 0.055550624965690076,
+  "combined_parent_child_peak_rss_upper_bound_bytes": 37617664,
+  "pins": {
+    "probe_compact_recipe311.py": "d227cfdf18728abc5f9d20b782e8c8a1510ed3562cfc604c39ccf978d28900e6",
+    "SOURCE-d78-306.json": "d431b3a9b4949b8a413d0e8e0e24f2ec240c621c873123f9fe11259bce22ffbf",
+    "D78_COMPACT_TOKEN_PREPARATION_307.json": "bc524cc76a86063ea01a1eb2ac03e08ada77382aa1dad7dc0dff6aade124a0a6",
+    "logs/d78-rungpieces-190-b3_ragged_block_roundtrip_and_every_piece_boundary_is_enforced.native.log": "5f11980459f5541825d90b2a9dd2d3a1545296562d34760966389ae1ae127c14",
+    "d78_compact_identity308.py": "0dbe8bb00b57607a023837c3c1e35b06f0e38b9d3014785b39b7e14dc290a6d9",
+    "d78_compact_profile309.py": "7137e28dcb7f67f175c41cb12e10e9839698ca7bbc759c60c5485f83c4e963e3",
+    "d78_compact_public310.py": "9657a6737b50c298f308dcf08fb00db88e95dff1370b1fa88c2ec66efd1f5b88",
+    "d78_fixture_identity292.py": "2336f285adb5c569045fdb411553a92dda21a8b09e3b34caa52442761c37a703",
+    "d78_alignment263.py": "004a1b17fa69efcf8bbf7fdf0c733724b38488fd19c319ade8203654333ef7a4",
+    "d78_block_geometry230.py": "dfd4170a74a025af04d6f876d295ec72503c7ebf58d5f1a33282416849afb737"
+  }
+}

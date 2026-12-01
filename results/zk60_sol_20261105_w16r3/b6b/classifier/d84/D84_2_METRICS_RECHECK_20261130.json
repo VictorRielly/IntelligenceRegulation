@@ -1,0 +1,44 @@
+{
+  "observed_at_utc": "2026-11-30T00:19:41+00:00",
+  "source_commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+  "native_inventory_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+  "recounts": {
+    "suites": 8,
+    "passed": 1352,
+    "failed": 0,
+    "ignored": 162,
+    "frozen_archive_replays_accepted": 6,
+    "frames_per_frozen_replay": 28
+  },
+  "fresh_trained_proof": {
+    "frames": 28,
+    "proof_bytes": 46161056,
+    "native_prove_seconds": 74.794,
+    "native_cpu_verify_seconds": 11.773,
+    "peak_rss_gib": 6.88,
+    "peak_gpu_mib": 3655,
+    "whole_run_floor_bits": 97
+  },
+  "tagged_reference": {
+    "completed_blocks": 26,
+    "terminal_guard_run_id": "bb0f6948b6e1",
+    "transcript_draws": 34237
+  },
+  "candidate_prefixes": {
+    "cpu-1-28x1u678": {
+      "complete_blocks_matching_reference": 23,
+      "expected_blocks": 26,
+      "snapshot_sha256": "e126885a8bf2627df25e85227e94f0248b8a7a3c6798463dc3a0eda60914850d"
+    }
+  },
+  "candidate_guard": {
+    "run_id": "495cb9eda780",
+    "terminal": false,
+    "exit": null
+  },
+  "scope": "Offline raw logs and receipt readback. No native rerun and no throughput claim.",
+  "previous_readback": {
+    "file": "D84_2_NATIVE_READBACK.json",
+    "sha256": "814f825fc9ed49e74ad451b23fb4bedaaae2df332e618561c446413e75922b08"
+  }
+}

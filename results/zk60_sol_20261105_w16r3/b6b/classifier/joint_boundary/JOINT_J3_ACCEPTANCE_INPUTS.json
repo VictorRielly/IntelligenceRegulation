@@ -1,0 +1,36 @@
+{
+  "scope": "Source preparation only. Three opt-in native tests. No runtime code changes or native proof invocation.",
+  "parent_approved_source_sha256": "e77a9e749bc25dc8fb2a84f33c2df8a6080f221291a9d623beac0d8a54162ec3",
+  "fixture_source_sha256": "b8972addd364ed15173b1a29af106c450ef56409d23605ec10456befa3f11c97",
+  "incremental_fixture_patch_sha256": "cb85fcb175dee1b185507f2c72ed8d47001fcce6f6149ed3114b28a4d81ad880",
+  "changed_sources": {
+    "hashline/src/private_block/joint_boundary.rs": "3aa8713dd7c0967da3f76a2429461fcb0461eb1feec80c0837a437bf6ef18116",
+    "hashline/src/private_block/joint_boundary_acceptance.rs": "b51f410e9e2a0d1eced64a467204db41ffab1823d2c3009223b356161cc1def2"
+  },
+  "tests": {
+    "acceptance": "private_block::joint_boundary::acceptance::joint_j3_honest_and_tampered",
+    "joint": "private_block::joint_boundary::acceptance::joint_j3_measure_joint_prover",
+    "sequential": "private_block::joint_boundary::acceptance::joint_j3_measure_sequential_prover"
+  },
+  "expected_refusals": [
+    "changed-cell",
+    "row-permutation",
+    "wrong-site",
+    "altered-mask",
+    "altered-fold-message",
+    "truncated-path",
+    "bad-final-mask"
+  ],
+  "limits": {
+    "pass_root_plus_payload_bytes": 650000,
+    "stop_root_plus_payload_bytes_above": 2000000,
+    "stop_added_prover_ns_above": 1000000000,
+    "stop_added_process_rss_bytes_above": 2000000000
+  },
+  "fixture": {
+    "planes": 27,
+    "width": 524288,
+    "full_width_site_claims": 54
+  },
+  "comparator": "Same synthetic planes, full-width evaluation points and /2 shape. 27 real sequential commitments and openings with the exact /2 retained-column encoder, compared with one full-path J opening. Separate guarded processes. Synthetic plane generation, common data evaluations and NTT tables outside prover timing. Peak process RSS includes this common setup in both measurements."
+}

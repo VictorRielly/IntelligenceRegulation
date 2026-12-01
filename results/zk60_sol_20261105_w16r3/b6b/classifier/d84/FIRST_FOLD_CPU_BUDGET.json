@@ -1,0 +1,399 @@
+{
+  "scope": "Read-only. Earlier native clocks and parity records, plus modeled operation counts. No new proof, build, profiling, or conversion.",
+  "source_commit": "e77e6cf4eeb479b6fc3f3631fab609e11239aa47",
+  "proof_guard_run_id": "49886caf95f8",
+  "evidence_sha256": {
+    "published_phase_summary": "dda85b82686b56a71bc2814c8739d5480c5f688e53661b0db1bc0cba346a886b",
+    "tagged_raw_phase_log": "879af4bd7c1278c98f81d89647c556cf14812e01fa504d3d7f64ee7b7e9dbf34",
+    "parity_summary": "dfc2181e5e41c1ebdd270a9f3186779191e5bfbf3519c720917b9483d064549f",
+    "prior_source_scope_price": "5c3cf3d1eecc4f8194128360be5f1d496417f6023d854937f6871b9618a5650f"
+  },
+  "tagged_revision2_marked_process_cpu_seconds": 329.289586,
+  "raw_cpu_mark_count": 1118,
+  "read_only_arithmetic_checks": {
+    "synthetic_challenge_pairs": 16,
+    "exact_dense_outputs_compared": 2560,
+    "row_dot_scale_checks": 832,
+    "terminal_pad_checks": 16,
+    "includes_zero_and_one_challenges": true
+  },
+  "cpu_by_phase": {
+    "tower": {
+      "cpu_seconds": 221.481539,
+      "cpu_percent": 67.26041405998184,
+      "cpu_marks": 26,
+      "wall_seconds_as_published": 50.250779251
+    },
+    "source_H": {
+      "cpu_seconds": 38.792409,
+      "cpu_percent": 11.780636451709713,
+      "cpu_marks": 26,
+      "wall_seconds_as_published": 14.404627708
+    },
+    "source_A": {
+      "cpu_seconds": 34.626283,
+      "cpu_percent": 10.51545037321648,
+      "cpu_marks": 26,
+      "wall_seconds_as_published": 12.34827396
+    },
+    "other": {
+      "cpu_seconds": 23.220748,
+      "cpu_percent": 7.0517711422553155,
+      "cpu_marks": 286,
+      "wall_seconds_as_published": 4.261713922
+    },
+    "slots": {
+      "cpu_seconds": 10.373492,
+      "cpu_percent": 3.1502642175874946,
+      "cpu_marks": 598,
+      "wall_seconds_as_published": 4.606117789
+    },
+    "boundary": {
+      "cpu_seconds": 0.345634,
+      "cpu_percent": 0.10496353808164464,
+      "cpu_marks": 52,
+      "wall_seconds_as_published": 0.258726626
+    },
+    "M": {
+      "cpu_seconds": 0.338384,
+      "cpu_percent": 0.10276182861124554,
+      "cpu_marks": 52,
+      "wall_seconds_as_published": 0.104621004
+    },
+    "tower_wire": {
+      "cpu_seconds": 0.109306,
+      "cpu_percent": 0.033194490396061295,
+      "cpu_marks": 26,
+      "wall_seconds_as_published": 0.107930707
+    },
+    "stage_wire": {
+      "cpu_seconds": 0.001791,
+      "cpu_percent": 0.0005438981602047992,
+      "cpu_marks": 26,
+      "wall_seconds_as_published": 0.000300582
+    }
+  },
+  "cpu_label_detail": [
+    {
+      "kind": "block",
+      "label": "compact: attached tower",
+      "marks": 26,
+      "cpu_seconds": 221.481539
+    },
+    {
+      "kind": "block",
+      "label": "H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+      "marks": 26,
+      "cpu_seconds": 38.792409
+    },
+    {
+      "kind": "block",
+      "label": "A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)",
+      "marks": 26,
+      "cpu_seconds": 34.626283
+    },
+    {
+      "kind": "block",
+      "label": "run: block load + statement check",
+      "marks": 26,
+      "cpu_seconds": 12.89277
+    },
+    {
+      "kind": "block",
+      "label": "run: witness (CliSource)",
+      "marks": 26,
+      "cpu_seconds": 6.359577
+    },
+    {
+      "kind": "slot",
+      "label": "14 F zero-check (hosts 13G, 13U)",
+      "marks": 26,
+      "cpu_seconds": 3.396535
+    },
+    {
+      "kind": "slot",
+      "label": "03 D zero-check (hosts 12, 13D)",
+      "marks": 26,
+      "cpu_seconds": 1.683479
+    },
+    {
+      "kind": "block",
+      "label": "H: LogUp helper inverses (six lookup domains)",
+      "marks": 26,
+      "cpu_seconds": 1.491422
+    },
+    {
+      "kind": "block",
+      "label": "A: lookup values + the byte histogram",
+      "marks": 26,
+      "cpu_seconds": 1.102812
+    },
+    {
+      "kind": "slot",
+      "label": "06 softmax zero-check (hosts 07, 10)",
+      "marks": 26,
+      "cpu_seconds": 0.95492
+    },
+    {
+      "kind": "slot",
+      "label": "04 Q zero-check (hosts 09Q, 11)",
+      "marks": 26,
+      "cpu_seconds": 0.792759
+    },
+    {
+      "kind": "block",
+      "label": "A: allocate + witness planes -> committed rows",
+      "marks": 26,
+      "cpu_seconds": 0.703505
+    },
+    {
+      "kind": "slot",
+      "label": "09Q matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.45691
+    },
+    {
+      "kind": "slot",
+      "label": "13D down matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.441288
+    },
+    {
+      "kind": "slot",
+      "label": "12 Wo matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.361944
+    },
+    {
+      "kind": "block",
+      "label": "H: release the four witness buffers (S2 drops)",
+      "marks": 26,
+      "cpu_seconds": 0.326282
+    },
+    {
+      "kind": "slot",
+      "label": "13G gate matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.310502
+    },
+    {
+      "kind": "block",
+      "label": "M: mask commit (zk::mask_commit, ONE call)",
+      "marks": 26,
+      "cpu_seconds": 0.291845
+    },
+    {
+      "kind": "block",
+      "label": "run: boundary B_k commitment",
+      "marks": 26,
+      "cpu_seconds": 0.287504
+    },
+    {
+      "kind": "slot",
+      "label": "13U up matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.263619
+    },
+    {
+      "kind": "slot",
+      "label": "07 masked row sums + selector (private)",
+      "marks": 26,
+      "cpu_seconds": 0.255664
+    },
+    {
+      "kind": "slot",
+      "label": "05 KV zero-check (hosts 09K, 09V)",
+      "marks": 26,
+      "cpu_seconds": 0.216703
+    },
+    {
+      "kind": "block",
+      "label": "A: exp/act indices + their two histograms",
+      "marks": 26,
+      "cpu_seconds": 0.192952
+    },
+    {
+      "kind": "slot",
+      "label": "01 SS row sums norm_a (private)",
+      "marks": 26,
+      "cpu_seconds": 0.1881
+    },
+    {
+      "kind": "slot",
+      "label": "01m SS row sums norm_m (private)",
+      "marks": 26,
+      "cpu_seconds": 0.168486
+    },
+    {
+      "kind": "slot",
+      "label": "IO-in endpoint equality",
+      "marks": 26,
+      "cpu_seconds": 0.15432
+    },
+    {
+      "kind": "slot",
+      "label": "IO-out endpoint equality",
+      "marks": 26,
+      "cpu_seconds": 0.150371
+    },
+    {
+      "kind": "slot",
+      "label": "TAB table helper zero-check",
+      "marks": 26,
+      "cpu_seconds": 0.143525
+    },
+    {
+      "kind": "block",
+      "label": "H: exp + activation helper inverses",
+      "marks": 26,
+      "cpu_seconds": 0.119415
+    },
+    {
+      "kind": "slot",
+      "label": "09V matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.118966
+    },
+    {
+      "kind": "slot",
+      "label": "09K matmul (private)",
+      "marks": 26,
+      "cpu_seconds": 0.116266
+    },
+    {
+      "kind": "block",
+      "label": "compact: encode tower",
+      "marks": 26,
+      "cpu_seconds": 0.109306
+    },
+    {
+      "kind": "slot",
+      "label": "10 score matmul (private, bilinear)",
+      "marks": 26,
+      "cpu_seconds": 0.065642
+    },
+    {
+      "kind": "slot",
+      "label": "11 PV matmul (private, bilinear)",
+      "marks": 26,
+      "cpu_seconds": 0.065544
+    },
+    {
+      "kind": "block",
+      "label": "run: boundary B_(k-1) opening",
+      "marks": 26,
+      "cpu_seconds": 0.05813
+    },
+    {
+      "kind": "block",
+      "label": "open M (zk::mask_open, ONE call)",
+      "marks": 26,
+      "cpu_seconds": 0.046539
+    },
+    {
+      "kind": "slot",
+      "label": "08 limb zero-check",
+      "marks": 26,
+      "cpu_seconds": 0.038551
+    },
+    {
+      "kind": "slot",
+      "label": "ZS zero-sum row",
+      "marks": 26,
+      "cpu_seconds": 0.02086
+    },
+    {
+      "kind": "block",
+      "label": "H: mask rows + the zero-sum rows",
+      "marks": 26,
+      "cpu_seconds": 0.016901
+    },
+    {
+      "kind": "block",
+      "label": "H: the three table helpers",
+      "marks": 26,
+      "cpu_seconds": 0.013813
+    },
+    {
+      "kind": "slot",
+      "label": "02 norm squares zero-check (hosts 01, 01m)",
+      "marks": 26,
+      "cpu_seconds": 0.008538
+    },
+    {
+      "kind": "block",
+      "label": "frame+sink: enqueue async segment",
+      "marks": 26,
+      "cpu_seconds": 0.001791
+    },
+    {
+      "kind": "block",
+      "label": "run: drop block",
+      "marks": 26,
+      "cpu_seconds": 0.001299
+    }
+  ],
+  "serial_vs_spin": {
+    "measured_spinning_cpu_seconds": null,
+    "measured_useful_work_cpu_seconds": null,
+    "older_first_block_same_binary_worker_comparison": {
+      "1": {
+        "elapsed_seconds": 150.96044558286667,
+        "process_cpu_seconds": null,
+        "retained_log_sha256": "214f6c09a4bdaa1e2dad8ec78d0c6c1cac363587400e080be15df3ae79238005"
+      },
+      "3": {
+        "elapsed_seconds": 83.21719416696578,
+        "process_cpu_seconds": null,
+        "retained_log_sha256": "dad8106506710d9c9dc2bc40fad6a6e71cdcf585a29f96f302d949543c0435ff"
+      },
+      "8": {
+        "elapsed_seconds": 58.60738716600463,
+        "process_cpu_seconds": null,
+        "retained_log_sha256": "906a686ae16563ab06d6ad8555c4473dc3e18a9fa4cb7a20e7f5760c2f64e99a"
+      }
+    },
+    "older_first_block_wall_speedup_8_over_1": 2.5757921122685996,
+    "old_worker_gate_scope": "Earlier /1 seeded full first block with host-only backends and different runtime settings. Uses wall clocks, not CPU clocks.",
+    "tagged_sparse_round_worker_participation": {
+      "launches": 182,
+      "with_external_caller": 0,
+      "with_8_pool_workers": 182
+    },
+    "tagged_sparse_round_wall_seconds": 19.717818292,
+    "max_cpu_seconds_of_eight_rayon_threads_inside_those_sparse_windows": 157.742546336,
+    "min_tower_cpu_seconds_not_execution_of_those_eight_threads_inside_those_windows": 63.738992664,
+    "interpretation": "Process clock includes useful work, scheduling, spin, helpers and any overlapping writer. Worker bitmap proves participation, not occupancy. Neither the window bound nor the wall ratio identifies spin.",
+    "measurement_needed": "Matched isolated exact /2 first block at 1 and 8 workers, with process CPU measured across the same sparse, source-scan and dense regions and profile samples of scheduler versus kernel stacks. One versus eight process clocks alone estimate net scaling overhead, not the spin fraction."
+  },
+  "less_work_candidates": {
+    "canonical_owner_reuse": {
+      "bytes_of_duplicate_scan_per_block": 637701408,
+      "bytes_of_duplicate_scan_per_26_blocks": 16580236608,
+      "precondition": "Use a private internal entry that accepts the immutable checked CommittedSource, whose every message and pad word passed prepare_coeffs. Preserve raw public proof-source validation and shape/length checks. No production source changed."
+    },
+    "defer_zero_partner_lift_one_round": {
+      "live_column_rows": 76,
+      "first_round_pairs_with_two_live_rows": 12,
+      "first_round_pairs_with_absent_right_row": 52,
+      "multiply_by_common_scale_outside_next_sparse_row_dot": true,
+      "modeled_first_two_dense_passes_fp_mul_equiv_before": 302069088,
+      "modeled_first_two_dense_passes_fp_mul_equiv_after": 197183988,
+      "modeled_fp_mul_equiv_saved_per_block": 104885100,
+      "first_round_output_write_bytes_avoided": 872644032,
+      "modeled_two_pass_peak_dense_buffer_bytes_before": 1074023424,
+      "modeled_two_pass_peak_dense_buffer_bytes_after": 738391104,
+      "accounting_scope": "Source-level two-base mixed operation, five-base full Fp2 multiply model. Group L=(1-r1)*(1-r0), R=r1*(1-r0) once. Not an allocation or throughput measurement. The next dot factoring and extra descriptor reads are not priced in the dense count."
+    },
+    "fold_pads_only_after_all_challenges": {
+      "dense_pad_interpolations_current": 34925,
+      "new_direct_mixed_products": 20900,
+      "reason_permitted_by_dependency": "Sparse round messages read the message plane, not the pads. Keep the evaluation order as a documented exact-field equivalent and test switch/proof bytes. This only affects a small pad component."
+    }
+  },
+  "throughput": {
+    "illustrative_same_tagged_cpu_on_32_cores_seconds_per_request": 10.2902995625,
+    "illustrative_same_tagged_cpu_on_32_cores_padded_positions_per_second": 12.438899297592727,
+    "proof_only_note": "This is conditional on the same marked process CPU in stream. It is not a measured throughput limit for D84-2 or an estimate of useful CPU work. Endpoint and unmarked intervals, witness creation outside the core, and independent verification are not fully counted."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "sha256": "0fdeb7d31d6216d35683a6439c801213c5fa999195be81e478fd8296be1b32f1",
+  "source_sha256": "8016f8607c853405f9dc206ef680aeb2f27ead38216caa3229eb766b89f826d7",
+  "library_sha256": "241475e54763a95db9929182658763247175bc4d777d6ee53d457d83a643e4fe",
+  "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25) (Homebrew)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.6\n",
+  "new_native_protocol_code": false
+}

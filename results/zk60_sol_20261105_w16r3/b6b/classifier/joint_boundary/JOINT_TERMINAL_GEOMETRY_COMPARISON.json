@@ -1,0 +1,499 @@
+{
+  "status": "Cost and error model only, pending geometry review. No source change, native run or qualification.",
+  "constants_sha256": "f53a00ec5e63f348a3579d59373ece1131058d2a89031258fb1ad144b9bb49dc",
+  "threshold_bytes": 650000,
+  "whole_run_reference_bits": 97.48855,
+  "full_path_convention": "All opened fields and authentication siblings, J root and inner magic. No charge for the shared endpoint headers and trailers. Charging both of those entire headers and trailers adds 240 bytes.",
+  "staged_full_path": {
+    "shapes": [
+      {
+        "width_log": 19,
+        "depth": 20,
+        "pads": 275,
+        "queries": 275,
+        "rows": 28,
+        "lanes": 30
+      },
+      {
+        "width_log": 14,
+        "depth": 19,
+        "pads": 120,
+        "queries": 120,
+        "rows": 33,
+        "lanes": 68
+      },
+      {
+        "width_log": 10,
+        "depth": 15,
+        "pads": 120,
+        "queries": 120,
+        "rows": 17,
+        "lanes": 36
+      },
+      {
+        "width_log": 11,
+        "depth": 16,
+        "pads": 120,
+        "queries": 120,
+        "rows": 1,
+        "lanes": 2
+      }
+    ],
+    "source_and_fold_openings": [
+      {
+        "depth": 20,
+        "full_opening_bytes": 253000,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 9.197737948708131e-35,
+        "field_line_error": 1.5407439562272535e-32
+      },
+      {
+        "depth": 19,
+        "full_opening_bytes": 143040,
+        "fold_and_next_root_bytes": 240,
+        "weighted_column_miss": 6.201241918101251e-35,
+        "field_line_error": 9.244463737363521e-33
+      },
+      {
+        "depth": 15,
+        "full_opening_bytes": 96960,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 9.178529206309722e-35,
+        "field_line_error": 4.814824863210167e-34
+      }
+    ],
+    "base": {
+      "double_tree_paths_and_columns_bytes": 135360,
+      "mask_root_target_and_response_bytes": 34736,
+      "weighted_column_miss": 3.7238198389804765e-35,
+      "field_line_error": 1.925929945284067e-34
+    },
+    "root_and_inner_magic_bytes": 40,
+    "full_path_bytes": 663792,
+    "headroom_to_650000_bytes": -13792,
+    "modeled_J_error_bits": 104.9443706101511,
+    "modeled_whole_run_bits_no_boundary_rebate": 97.48035564196803
+  },
+  "candidate_smaller_domains_same_native_tower": {
+    "shapes": [
+      {
+        "width_log": 19,
+        "depth": 20,
+        "pads": 275,
+        "queries": 275,
+        "rows": 28,
+        "lanes": 30
+      },
+      {
+        "width_log": 14,
+        "depth": 18,
+        "pads": 120,
+        "queries": 120,
+        "rows": 33,
+        "lanes": 68
+      },
+      {
+        "width_log": 10,
+        "depth": 14,
+        "pads": 120,
+        "queries": 120,
+        "rows": 17,
+        "lanes": 36
+      },
+      {
+        "width_log": 11,
+        "depth": 15,
+        "pads": 120,
+        "queries": 120,
+        "rows": 1,
+        "lanes": 2
+      }
+    ],
+    "source_and_fold_openings": [
+      {
+        "depth": 20,
+        "full_opening_bytes": 253000,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 9.197737948708131e-35,
+        "field_line_error": 1.5407439562272535e-32
+      },
+      {
+        "depth": 18,
+        "full_opening_bytes": 139200,
+        "fold_and_next_root_bytes": 240,
+        "weighted_column_miss": 2.2854801395309415e-33,
+        "field_line_error": 4.6222318686817605e-33
+      },
+      {
+        "depth": 14,
+        "full_opening_bytes": 93120,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 4.886238748114692e-33,
+        "field_line_error": 2.4074124316050836e-34
+      }
+    ],
+    "base": {
+      "double_tree_paths_and_columns_bytes": 127680,
+      "mask_root_target_and_response_bytes": 34736,
+      "weighted_column_miss": 1.6300699244091692e-33,
+      "field_line_error": 9.629649726420334e-35
+    },
+    "root_and_inner_magic_bytes": 40,
+    "full_path_bytes": 648432,
+    "headroom_to_650000_bytes": 1568,
+    "modeled_J_error_bits": 104.75215246052774,
+    "modeled_whole_run_bits_no_boundary_rebate": 97.4791915704289
+  },
+  "w4_only_reduction_not_recommended": {
+    "shapes": [
+      {
+        "width_log": 19,
+        "depth": 20,
+        "pads": 275,
+        "queries": 275,
+        "rows": 28,
+        "lanes": 30
+      },
+      {
+        "width_log": 14,
+        "depth": 19,
+        "pads": 120,
+        "queries": 120,
+        "rows": 33,
+        "lanes": 68
+      },
+      {
+        "width_log": 10,
+        "depth": 15,
+        "pads": 120,
+        "queries": 120,
+        "rows": 17,
+        "lanes": 36
+      },
+      {
+        "width_log": 11,
+        "depth": 14,
+        "pads": 120,
+        "queries": 120,
+        "rows": 1,
+        "lanes": 2
+      }
+    ],
+    "source_and_fold_openings": [
+      {
+        "depth": 20,
+        "full_opening_bytes": 253000,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 9.197737948708131e-35,
+        "field_line_error": 1.5407439562272535e-32
+      },
+      {
+        "depth": 19,
+        "full_opening_bytes": 143040,
+        "fold_and_next_root_bytes": 240,
+        "weighted_column_miss": 6.201241918101251e-35,
+        "field_line_error": 9.244463737363521e-33
+      },
+      {
+        "depth": 15,
+        "full_opening_bytes": 96960,
+        "fold_and_next_root_bytes": 208,
+        "weighted_column_miss": 9.178529206309722e-35,
+        "field_line_error": 4.814824863210167e-34
+      }
+    ],
+    "base": {
+      "double_tree_paths_and_columns_bytes": 120000,
+      "mask_root_target_and_response_bytes": 34736,
+      "weighted_column_miss": 2.2247308593004887e-30,
+      "field_line_error": 4.814824863210167e-35
+    },
+    "root_and_inner_magic_bytes": 40,
+    "full_path_bytes": 648432,
+    "headroom_to_650000_bytes": 1568,
+    "modeled_J_error_bits": 98.48780871392248,
+    "modeled_whole_run_bits_no_boundary_rebate": 96.90334036159638
+  },
+  "w3_direct_to_existing_one_row_base": {
+    "fp2_cells_to_carry": 16637,
+    "minimum_power_of_two_width": 32768,
+    "comparison_with_120_positions": [
+      {
+        "shapes": [
+          {
+            "width_log": 19,
+            "depth": 20,
+            "pads": 275,
+            "queries": 275,
+            "rows": 28,
+            "lanes": 30
+          },
+          {
+            "width_log": 14,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 33,
+            "lanes": 68
+          },
+          {
+            "width_log": 15,
+            "depth": 16,
+            "pads": 120,
+            "queries": 120,
+            "rows": 1,
+            "lanes": 2
+          }
+        ],
+        "source_and_fold_openings": [
+          {
+            "depth": 20,
+            "full_opening_bytes": 253000,
+            "fold_and_next_root_bytes": 208,
+            "weighted_column_miss": 9.197737948708131e-35,
+            "field_line_error": 1.5407439562272535e-32
+          },
+          {
+            "depth": 19,
+            "full_opening_bytes": 143040,
+            "fold_and_next_root_bytes": 240,
+            "weighted_column_miss": 6.201241918101251e-35,
+            "field_line_error": 9.244463737363521e-33
+          }
+        ],
+        "base": {
+          "double_tree_paths_and_columns_bytes": 135360,
+          "mask_root_target_and_response_bytes": 526256,
+          "weighted_column_miss": 1.1745490503518258e-15,
+          "field_line_error": 1.925929945284067e-34
+        },
+        "root_and_inner_magic_bytes": 40,
+        "full_path_bytes": 1058144,
+        "headroom_to_650000_bytes": -408144,
+        "modeled_J_error_bits": 49.5968144603037,
+        "modeled_whole_run_bits_no_boundary_rebate": 49.59681446030369
+      },
+      {
+        "shapes": [
+          {
+            "width_log": 19,
+            "depth": 20,
+            "pads": 275,
+            "queries": 275,
+            "rows": 28,
+            "lanes": 30
+          },
+          {
+            "width_log": 14,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 33,
+            "lanes": 68
+          },
+          {
+            "width_log": 15,
+            "depth": 17,
+            "pads": 120,
+            "queries": 120,
+            "rows": 1,
+            "lanes": 2
+          }
+        ],
+        "source_and_fold_openings": [
+          {
+            "depth": 20,
+            "full_opening_bytes": 253000,
+            "fold_and_next_root_bytes": 208,
+            "weighted_column_miss": 9.197737948708131e-35,
+            "field_line_error": 1.5407439562272535e-32
+          },
+          {
+            "depth": 19,
+            "full_opening_bytes": 143040,
+            "fold_and_next_root_bytes": 240,
+            "weighted_column_miss": 6.201241918101251e-35,
+            "field_line_error": 9.244463737363521e-33
+          }
+        ],
+        "base": {
+          "double_tree_paths_and_columns_bytes": 143040,
+          "mask_root_target_and_response_bytes": 526256,
+          "weighted_column_miss": 3.492390605555514e-25,
+          "field_line_error": 3.851859890568134e-34
+        },
+        "root_and_inner_magic_bytes": 40,
+        "full_path_bytes": 1065824,
+        "headroom_to_650000_bytes": -415824,
+        "modeled_J_error_bits": 81.24398734221255,
+        "modeled_whole_run_bits_no_boundary_rebate": 81.2439687611256
+      },
+      {
+        "shapes": [
+          {
+            "width_log": 19,
+            "depth": 20,
+            "pads": 275,
+            "queries": 275,
+            "rows": 28,
+            "lanes": 30
+          },
+          {
+            "width_log": 14,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 33,
+            "lanes": 68
+          },
+          {
+            "width_log": 15,
+            "depth": 18,
+            "pads": 120,
+            "queries": 120,
+            "rows": 1,
+            "lanes": 2
+          }
+        ],
+        "source_and_fold_openings": [
+          {
+            "depth": 20,
+            "full_opening_bytes": 253000,
+            "fold_and_next_root_bytes": 208,
+            "weighted_column_miss": 9.197737948708131e-35,
+            "field_line_error": 1.5407439562272535e-32
+          },
+          {
+            "depth": 19,
+            "full_opening_bytes": 143040,
+            "fold_and_next_root_bytes": 240,
+            "weighted_column_miss": 6.201241918101251e-35,
+            "field_line_error": 9.244463737363521e-33
+          }
+        ],
+        "base": {
+          "double_tree_paths_and_columns_bytes": 150720,
+          "mask_root_target_and_response_bytes": 526256,
+          "weighted_column_miss": 1.085303988129158e-30,
+          "field_line_error": 7.703719781136267e-34
+        },
+        "root_and_inner_magic_bytes": 40,
+        "full_path_bytes": 1073504,
+        "headroom_to_650000_bytes": -423504,
+        "modeled_J_error_bits": 99.5061239037279,
+        "modeled_whole_run_bits_no_boundary_rebate": 97.17011960173043
+      },
+      {
+        "shapes": [
+          {
+            "width_log": 19,
+            "depth": 20,
+            "pads": 275,
+            "queries": 275,
+            "rows": 28,
+            "lanes": 30
+          },
+          {
+            "width_log": 14,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 33,
+            "lanes": 68
+          },
+          {
+            "width_log": 15,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 1,
+            "lanes": 2
+          }
+        ],
+        "source_and_fold_openings": [
+          {
+            "depth": 20,
+            "full_opening_bytes": 253000,
+            "fold_and_next_root_bytes": 208,
+            "weighted_column_miss": 9.197737948708131e-35,
+            "field_line_error": 1.5407439562272535e-32
+          },
+          {
+            "depth": 19,
+            "full_opening_bytes": 143040,
+            "fold_and_next_root_bytes": 240,
+            "weighted_column_miss": 6.201241918101251e-35,
+            "field_line_error": 9.244463737363521e-33
+          }
+        ],
+        "base": {
+          "double_tree_paths_and_columns_bytes": 158400,
+          "mask_root_target_and_response_bytes": 526256,
+          "weighted_column_miss": 1.1140674364941208e-33,
+          "field_line_error": 1.5407439562272535e-33
+        },
+        "root_and_inner_magic_bytes": 40,
+        "full_path_bytes": 1081184,
+        "headroom_to_650000_bytes": -431184,
+        "modeled_J_error_bits": 104.84369814972314,
+        "modeled_whole_run_bits_no_boundary_rebate": 97.4797652094842
+      },
+      {
+        "shapes": [
+          {
+            "width_log": 19,
+            "depth": 20,
+            "pads": 275,
+            "queries": 275,
+            "rows": 28,
+            "lanes": 30
+          },
+          {
+            "width_log": 14,
+            "depth": 19,
+            "pads": 120,
+            "queries": 120,
+            "rows": 33,
+            "lanes": 68
+          },
+          {
+            "width_log": 15,
+            "depth": 20,
+            "pads": 120,
+            "queries": 120,
+            "rows": 1,
+            "lanes": 2
+          }
+        ],
+        "source_and_fold_openings": [
+          {
+            "depth": 20,
+            "full_opening_bytes": 253000,
+            "fold_and_next_root_bytes": 208,
+            "weighted_column_miss": 9.197737948708131e-35,
+            "field_line_error": 1.5407439562272535e-32
+          },
+          {
+            "depth": 19,
+            "full_opening_bytes": 143040,
+            "fold_and_next_root_bytes": 240,
+            "weighted_column_miss": 6.201241918101251e-35,
+            "field_line_error": 9.244463737363521e-33
+          }
+        ],
+        "base": {
+          "double_tree_paths_and_columns_bytes": 166080,
+          "mask_root_target_and_response_bytes": 526256,
+          "weighted_column_miss": 3.0602901401921663e-35,
+          "field_line_error": 3.081487912454507e-33
+        },
+        "root_and_inner_magic_bytes": 40,
+        "full_path_bytes": 1088864,
+        "headroom_to_650000_bytes": -438864,
+        "modeled_J_error_bits": 104.81988237937158,
+        "modeled_whole_run_bits_no_boundary_rebate": 97.47961943968555
+      }
+    ],
+    "different_protocol": "Keeping the 17-row W3 shape and terminating there would need a separately specified and audited BASE relation. Neither these byte totals nor the current one-row BASE certify that design."
+  }
+}

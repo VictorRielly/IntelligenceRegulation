@@ -1,0 +1,8 @@
+B1 guard gap: heavy lock held; 10 seconds before native leaf (excluded from native clocks)
+
+running 1 test
+test private_block::b3_lifted_tests::b3_implicit_ragged_rounds_match_expanded_cfs_masked_frames ... B3-LIFTED native arithmetic only: 4 CFS-masked main+extension comparisons, all frames/challenges/finals/state exact; implicit896 versus expanded1536 table words; no native block/PCS/lookup/privacy acceptance
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1126 filtered out; finished in 0.00s
+

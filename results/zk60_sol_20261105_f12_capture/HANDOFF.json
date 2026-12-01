@@ -1,0 +1,48 @@
+{
+  "utc": "2026-11-05T20:22:20.205777+00:00",
+  "status": "F12 capture readers installed and audited; current block source-only inventory parser remains",
+  "goal_status": "active",
+  "goal_complete": false,
+  "classification": "progress: canonical owned scripts updated, real F12 fixtures and installed regression verified",
+  "report": "results/zk60_sol_20261105_f12_capture/REPORT.md",
+  "audit": "results/zk60_sol_20261105_f12_capture/AUDIT.json",
+  "installed": "results/zk60_sol_20261105_f12_capture/INSTALLED.json",
+  "patch": "results/zk60_sol_20261105_f12_capture/F12_CAPTURE_TOOLS.patch",
+  "live_jobs": [],
+  "results": {
+    "installed_pass": 132,
+    "installed_skip": 27,
+    "native_current_fresh_replays": 4,
+    "current_public_fixtures": 12,
+    "repaired_checks_pass": 166,
+    "IO_translation_cases": 4,
+    "IO_numerical_controls": 22,
+    "substitution_controls": 16
+  },
+  "next_actions": [
+    "Read latest Claude R3 handoff/review; implementation still requires reviewed note and posted base.",
+    "Port current block source-only inventory lookup/shape/Ids specialization using actual pinned Rust, without hard-coded archival fallback; rerun all original cross-checks and negatives. Start at parse_lookup_counts -> lookups_at delegation. BLOCK_INVENTORY_GAP.json records the exact refusal.",
+    "Read completed B6 study interaction request in W16R3_HANDOFF_20261105.md; update a separate R3 supplement if needed, preserving the original 13-file review packet."
+  ],
+  "constraints": [
+    "No private data/weights or Git commit/push",
+    "No production/privacy/D64 acceptance",
+    "Do not restart completed native workflow or any old tool handle"
+  ],
+  "own_terminal_handles": [
+    58743,
+    27042,
+    48003,
+    76709,
+    91171,
+    59227,
+    54230,
+    51048,
+    95636,
+    97677,
+    31724,
+    65901,
+    34269,
+    68361
+  ]
+}

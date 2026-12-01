@@ -1,0 +1,512 @@
+{
+  "observed_at_utc": "2026-11-30T01:31:52Z",
+  "tag_reference_sha256": "0235234dafbe52f12568e04e0b8aa3b7f48e6c939224d6463992e474b9b1203a",
+  "bounded_interpretation": "The structural candidate reduced sampled RSS and eight-worker wall time while increasing process CPU at both matched worker counts. It is not a measured CPU-work or six-lane throughput improvement.",
+  "structural_relative_to_reference": {
+    "1": {
+      "total_wall_delta_s": 0.722622125,
+      "total_cpu_delta_s": 0.723085,
+      "sparse_cpu_delta_s": 1.035956,
+      "dense_cpu_delta_s": -0.313067,
+      "peak_rss_delta_gib": -0.45
+    },
+    "8": {
+      "total_wall_delta_s": -0.259222582,
+      "total_cpu_delta_s": 0.574648,
+      "sparse_cpu_delta_s": 0.971127,
+      "dense_cpu_delta_s": -0.391364,
+      "peak_rss_delta_gib": -0.49
+    }
+  },
+  "scope": "Single trained /2 block, CPU only, matched guards. Not a throughput or production proof run.",
+  "both_independent_seeded_gates_passed": true,
+  "comparison": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "cases": {
+    "reference": {
+      "1": {
+        "role": "reference",
+        "workers": 1,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "ecd788a60751",
+        "native_exit": 1,
+        "fixture_source_sha256": "03187d1ab287ab7ccd744b51057cd81daeda9100c8efd4409d75ab7752af5ab9",
+        "binary_sha256": "d974c50d5f74ad2df08fac4c2fa6f9fe1649846bace56c56495e15b791b37ac0",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "61853c164b12edbc55ca5d05db12d48328f4772c3fcc3269ea37726d3705ecd6",
+        "child_wall_ns_includes_setup": 151569713000,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 7560700750,
+            "process_cpu_ns": 7560041000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 20452000,
+            "process_cpu_ns": 20451000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 6894093166,
+            "process_cpu_ns": 6893424000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 646114293,
+            "process_cpu_ns": 646054000
+          },
+          "terminal-pads": {
+            "calls": 0,
+            "wall_ns": 0,
+            "process_cpu_ns": 0
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 6892683357,
+        "unattributed_sparse_process_cpu_ns": 740643,
+        "sampled_guard_peak_rss_gib": 6.37,
+        "guard_record_sha256": "664d06908d708a30ddff3ee50c6fd6e3c45e8fcc6888184285b588ce3a49af52"
+      },
+      "8": {
+        "role": "reference",
+        "workers": 8,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "c700593bcc39",
+        "native_exit": 1,
+        "fixture_source_sha256": "03187d1ab287ab7ccd744b51057cd81daeda9100c8efd4409d75ab7752af5ab9",
+        "binary_sha256": "d974c50d5f74ad2df08fac4c2fa6f9fe1649846bace56c56495e15b791b37ac0",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "243fa197a3cd012c051708f820d9c836cd04910dd5907fe4125f590088523a4a",
+        "child_wall_ns_includes_setup": 54546180125,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 1591236416,
+            "process_cpu_ns": 7388634000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 26029042,
+            "process_cpu_ns": 26013000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 849489916,
+            "process_cpu_ns": 6646233000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 715678377,
+            "process_cpu_ns": 716124000
+          },
+          "terminal-pads": {
+            "calls": 0,
+            "wall_ns": 0,
+            "process_cpu_ns": 0
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 6636694396,
+        "unattributed_sparse_process_cpu_ns": 9538604,
+        "sampled_guard_peak_rss_gib": 6.41,
+        "guard_record_sha256": "5f9a163f3261f4140823c060453a3380bafb20565e843ad64fe237f6ac65738b"
+      }
+    },
+    "owner": {
+      "1": {
+        "role": "owner",
+        "workers": 1,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "473d7783683d",
+        "native_exit": 1,
+        "fixture_source_sha256": "76f5c0c221b9077c5c08f5a1faa2222eff3e394d5b8f931fdd9120ab117a99e0",
+        "binary_sha256": "406cb3f08a338f8a35f716276ff1956fbb9d771f19b23265b27b89500796e27b",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "f207356243ec33a69d24a392a0fb86e7b8e2ce02a45cdfe11a8a51131f81e6e8",
+        "child_wall_ns_includes_setup": 148839164625,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 6571909042,
+            "process_cpu_ns": 6571632000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 667,
+            "process_cpu_ns": 1000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 5997693167,
+            "process_cpu_ns": 5997357000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 574184624,
+            "process_cpu_ns": 574182000
+          },
+          "terminal-pads": {
+            "calls": 0,
+            "wall_ns": 0,
+            "process_cpu_ns": 0
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 5996698373,
+        "unattributed_sparse_process_cpu_ns": 658627,
+        "sampled_guard_peak_rss_gib": 6.38,
+        "guard_record_sha256": "695cdc915f5c275d1a5526efe7ca528faeb4c15c782db1e7d0e7a572cf5d7f70"
+      },
+      "3": {
+        "role": "owner",
+        "workers": 3,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "f8068c473392",
+        "native_exit": 1,
+        "fixture_source_sha256": "76f5c0c221b9077c5c08f5a1faa2222eff3e394d5b8f931fdd9120ab117a99e0",
+        "binary_sha256": "406cb3f08a338f8a35f716276ff1956fbb9d771f19b23265b27b89500796e27b",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "43136645bfa3cb7ba392f81ae0195a29fe2923de191a32ee82d1dbbc5649517c",
+        "child_wall_ns_includes_setup": 80577297000,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 2966951584,
+            "process_cpu_ns": 7319498000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 1083,
+            "process_cpu_ns": 1000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 2263688210,
+            "process_cpu_ns": 6616002000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 703226625,
+            "process_cpu_ns": 703344000
+          },
+          "terminal-pads": {
+            "calls": 0,
+            "wall_ns": 0,
+            "process_cpu_ns": 0
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 6614351715,
+        "unattributed_sparse_process_cpu_ns": 1650285,
+        "sampled_guard_peak_rss_gib": 6.4,
+        "guard_record_sha256": "dbd07a7bfa1ad36d3ce32d08bb019797e99562ea1932d22cfa34d42c3cde5267"
+      },
+      "8": {
+        "role": "owner",
+        "workers": 8,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "c6c984177b47",
+        "native_exit": 1,
+        "fixture_source_sha256": "76f5c0c221b9077c5c08f5a1faa2222eff3e394d5b8f931fdd9120ab117a99e0",
+        "binary_sha256": "406cb3f08a338f8a35f716276ff1956fbb9d771f19b23265b27b89500796e27b",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "dda824add8e9bef2ad1693e36aadd69cc12d1de7d862333b2ac140fb8231f6b9",
+        "child_wall_ns_includes_setup": 54010932125,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 1552970084,
+            "process_cpu_ns": 7357626000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 1125,
+            "process_cpu_ns": 0
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 845567207,
+            "process_cpu_ns": 6649654000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 707368917,
+            "process_cpu_ns": 707747000
+          },
+          "terminal-pads": {
+            "calls": 0,
+            "wall_ns": 0,
+            "process_cpu_ns": 0
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 6638702694,
+        "unattributed_sparse_process_cpu_ns": 10951306,
+        "sampled_guard_peak_rss_gib": 6.43,
+        "guard_record_sha256": "5822540bcbd0b596164b82b6dd7011c5db086e02ff9c2e3a90ec57b24040e588"
+      }
+    },
+    "structural": {
+      "1": {
+        "role": "structural",
+        "workers": 1,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "4e10429c9237",
+        "native_exit": 1,
+        "fixture_source_sha256": "63c9b1ac03220b37ffa8dbbc9164ec8accd990ab750c56a34c52b371a1be97d7",
+        "binary_sha256": "5a0aa08ed171ebeef5026da42c6fbe646a835bae3f740c1549c539befec82599",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "1502aca011ae44611dba2f58f5aa383b4b1686c9b55d94d81168d26087d63a24",
+        "child_wall_ns_includes_setup": 151025749041,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 8283322875,
+            "process_cpu_ns": 8283126000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 20592958,
+            "process_cpu_ns": 20586000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 7929645126,
+            "process_cpu_ns": 7929380000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 332983251,
+            "process_cpu_ns": 332987000
+          },
+          "terminal-pads": {
+            "calls": 1,
+            "wall_ns": 51208,
+            "process_cpu_ns": 49000
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 7928692539,
+        "unattributed_sparse_process_cpu_ns": 687461,
+        "sampled_guard_peak_rss_gib": 5.92,
+        "guard_record_sha256": "2da1a024a4f6f2368690586c9a1e23e16a24f564219bdb0999ffbd85d9be3058"
+      },
+      "3": {
+        "role": "structural",
+        "workers": 3,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "20fa9ee7d83b",
+        "native_exit": 1,
+        "fixture_source_sha256": "63c9b1ac03220b37ffa8dbbc9164ec8accd990ab750c56a34c52b371a1be97d7",
+        "binary_sha256": "5a0aa08ed171ebeef5026da42c6fbe646a835bae3f740c1549c539befec82599",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "1d7978bc74dadb5b0e97b94a59e0e0acc2c7b4ef244f1c4f15fa12c4b6329b68",
+        "child_wall_ns_includes_setup": 80717252042,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 2905514208,
+            "process_cpu_ns": 7915551000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 20712875,
+            "process_cpu_ns": 20711000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 2561821875,
+            "process_cpu_ns": 7571786000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 322885500,
+            "process_cpu_ns": 322867000
+          },
+          "terminal-pads": {
+            "calls": 1,
+            "wall_ns": 48000,
+            "process_cpu_ns": 47000
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 7570342729,
+        "unattributed_sparse_process_cpu_ns": 1443271,
+        "sampled_guard_peak_rss_gib": 5.94,
+        "guard_record_sha256": "899b6b93b149f791a3e2648eddfc0b2c04e138ec2cfe5409d71c5f03f0d43a81"
+      },
+      "8": {
+        "role": "structural",
+        "workers": 8,
+        "sampled_stack_repetition": false,
+        "guard_run_id": "3066f3ccc445",
+        "native_exit": 1,
+        "fixture_source_sha256": "63c9b1ac03220b37ffa8dbbc9164ec8accd990ab750c56a34c52b371a1be97d7",
+        "binary_sha256": "5a0aa08ed171ebeef5026da42c6fbe646a835bae3f740c1549c539befec82599",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "activated_planes_compared_to_original": 52
+        },
+        "native_log_sha256": "599b923da3036aa9cd9d924c338f8b6f79dd333ba4fc0c76b0c49e00d29d30d5",
+        "child_wall_ns_includes_setup": 56005018292,
+        "identity": {
+          "frame_bytes": 1626608,
+          "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+          "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+          "transcript_draws": 1812
+        },
+        "phases": {
+          "total": {
+            "calls": 1,
+            "wall_ns": 1332013834,
+            "process_cpu_ns": 7963282000
+          },
+          "scan": {
+            "calls": 1,
+            "wall_ns": 20828875,
+            "process_cpu_ns": 20823000
+          },
+          "sparse": {
+            "calls": 7,
+            "wall_ns": 986368125,
+            "process_cpu_ns": 7617360000
+          },
+          "dense": {
+            "calls": 7,
+            "wall_ns": 324724125,
+            "process_cpu_ns": 324760000
+          },
+          "terminal-pads": {
+            "calls": 1,
+            "wall_ns": 44333,
+            "process_cpu_ns": 44000
+          }
+        },
+        "sparse_tile_count": 2863,
+        "sparse_tile_thread_cpu_ns": 7610669794,
+        "unattributed_sparse_process_cpu_ns": 6690206,
+        "sampled_guard_peak_rss_gib": 5.92,
+        "guard_record_sha256": "50ee0004df4e87548617abf2f53f0e905c8f55e9397b5d3adcd417197c512359"
+      }
+    }
+  },
+  "process_cpu_ns_delta_at_matched_workers": {
+    "owner": {
+      "1": {
+        "total": -988409000,
+        "scan": -20450000,
+        "sparse": -896067000,
+        "dense": -71872000,
+        "terminal-pads": 0
+      },
+      "8": {
+        "total": -31008000,
+        "scan": -26013000,
+        "sparse": 3421000,
+        "dense": -8377000,
+        "terminal-pads": 0
+      }
+    },
+    "structural": {
+      "1": {
+        "total": 723085000,
+        "scan": 135000,
+        "sparse": 1035956000,
+        "dense": -313067000,
+        "terminal-pads": 49000
+      },
+      "8": {
+        "total": 574648000,
+        "scan": -5190000,
+        "sparse": 971127000,
+        "dense": -391364000,
+        "terminal-pads": 44000
+      }
+    }
+  },
+  "separate_stack_samples": {
+    "1": {
+      "status": "not-run"
+    },
+    "8": {
+      "status": "not-run"
+    }
+  },
+  "spin_interpretation": "Per-thread sparse tile CPU measures time inside the kernel-scope closure. Remaining sparse process CPU includes scheduling, timing/atomic overhead, non-tile work, and possible spin. Stack-only repetitions are not timing inputs and wall stacks do not directly meter runnable CPU."
+}

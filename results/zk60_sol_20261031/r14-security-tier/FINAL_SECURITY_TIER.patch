@@ -1,0 +1,790 @@
+--- a/hashline/Cargo.lock
++++ b/hashline/Cargo.lock
+@@ -198,6 +198,7 @@
+  "blake3",
+  "chacha20poly1305",
+  "cudarc",
++ "libc",
+  "private-block-kernel",
+  "private-block-kernel-shaped",
+  "rayon",
+--- a/hashline/Cargo.toml
++++ b/hashline/Cargo.toml
+@@ -34,6 +34,10 @@
+ # [UPERF3-XX] optional, only with `--features gpu-cuda` (see above).
+ cudarc = { version = "0.13", default-features = false, features = ["driver", "nvrtc", "cuda-12040", "dynamic-linking", "std"], optional = true }
+ 
++[target.'cfg(unix)'.dependencies]
++# Host publication liveness only: signal 0, no /proc assumption on macOS.
++libc = "=0.2.189"
++
+ [dev-dependencies]
+ # [ZK60 private block] the portable exact-integer reference kernel, used ONLY by
+ # tests (witness-vs-kernel parity of the private block, disposition condition 6).
+--- a/hashline/src/private_block.rs
++++ b/hashline/src/private_block.rs
+@@ -77,6 +77,7 @@
+ mod split_witness;
+ mod split_protocol;
+ mod split_run;
++mod split_security;
+ #[cfg(test)]
+ mod source_audit;
+ #[cfg(test)]
+--- a/hashline/src/private_block/argument.rs
++++ b/hashline/src/private_block/argument.rs
+@@ -40,6 +40,9 @@
+ #[cfg(test)]
+ #[path="split_attack_tests.rs"]
+ pub(crate) mod split_attack_tests;
++#[cfg(test)]
++#[path="split_security_tests.rs"]
++pub(crate) mod split_security_tests;
+ #[cfg(test)]
+ #[path="split_actual_tests.rs"]
+ mod split_actual_tests;
+--- a/hashline/src/private_block/run_capture.rs
++++ b/hashline/src/private_block/run_capture.rs
+@@ -220,7 +220,8 @@
+     "../zkp-core/src/tables.rs",
+ ];
+ 
+-pub(super) const OWN_SOURCE_FILES: [&str; 43] = [
++pub(super) const OWN_SOURCE_FILES: [&str; 44] = [
++    "src/private_block/split_security.rs",
+     "src/private_block/argument_accuracy.rs",
+     "src/private_block/accuracy_act.rs",
+     "src/private_block/accuracy_fold.rs",
+--- a/hashline/src/private_block/s25_tests.rs
++++ b/hashline/src/private_block/s25_tests.rs
+@@ -2358,11 +2358,12 @@
+ /// — and the three `cfg(test)` modules that WRITE a retained bundle, because
+ /// a retained capture counts as publishing and its digests are call sites
+ /// like any other.
+-const CALL_SITES: [(&str, &str, usize, &str); 21] = [
++const CALL_SITES: [(&str, &str, usize, &str); 22] = [
+     ("src/private_block/trained_split.rs", "sha256_hex(", 0, "C1 — the experimental CLI uses the authenticated loader and parent SHA-256 helpers for consumed segment bytes; no new direct hash or RNG entry point"),
+     ("src/private_block/split_endpoint.rs", "blake3::Hasher::new(", 1, "R14 D6/D7 — the joint endpoint/boundary descriptor and entropy domain, versioned literal plus framed public geometry and ordered pieces"),
+     ("src/private_block/split_profile.rs", "blake3::Hasher::new(", 2, "R14 D3 — separately versioned profile descriptor and arithmetic calibration; framed public geometry, schedule and constants, never private values"),
+-    ("src/private_block/split_run.rs", "blake3::Hasher::new(", 2, "R14 D4/D5 — versioned run plan and endpoint-root binding, framed public block digests, model/context identities, scales and commitment roots"),
++    ("src/private_block/split_run.rs", "blake3::Hasher::new(", 3, "R14 D4/D5 — versioned run plan and endpoint-root binding, framed public block digests, model/context identities, scales and commitment roots; v2 additionally hashes the v1 plan and the public D27 accounting-claim digest before any endpoint or challenge"),
++    ("src/private_block/split_security.rs", "blake3::Hasher::new(", 1, "R14 D4 — versioned D27 backend accounting digest of fixed-width public tier, workload, protocol parameters, reviewed union numerators and exact upward-rounded probability; no private witness words or generator use"),
+     ("src/private_block/split_capture.rs", "sha256_hex(", 0, "C1 — the R14 recorder delegates public-file/array digests to the parent capture helpers and has no direct hash entry point"),
+     // NATIVE LANE: the trained-block CLI's request context, an unkeyed hash of
+     // public words (variant, label, layer); its file digests are SHA-256 via
+--- a/hashline/src/private_block/split_capture.rs
++++ b/hashline/src/private_block/split_capture.rs
+@@ -920,6 +920,8 @@
+     write!(out,"],\"joint_piece_offsets\":{:?},\"joint_piece_logs\":{:?},\"joint_data_rows\":{},\"calibration\":{{\"norm_tn\":{},\"cn_a\":{},\"cn_m\":{},\"ceps\":{},\"d_max\":{},\"f_e\":{},\"f_p\":{},\"shifts\":{:?},\"gate_shift\":{}}}}}",s.endpoint.piece_offsets,s.endpoint.piece_logs,s.endpoint.data_rows,b.norm_tn,b.norm_cn_a,b.norm_cn_m,b.norm_ceps,b.d_max,b.f_e,b.f_p(),[b.sh_ao,b.sh_qkv,b.sh_s,b.sh_o,b.sh_g,b.sh_h,b.sh_z],b.accuracy_gate_shift).unwrap();
+ }
+ const SOURCE_FILES: &[&str] = &[
++    "hashline/src/private_block/split_security.rs",
++    "hashline/src/private_block/split_security_tests.rs",
+     "hashline/Cargo.lock",
+     "hashline/Cargo.toml",
+     "hashline/examples/zk60_block_receipt.rs",
+--- a/hashline/src/private_block/split_run.rs
++++ b/hashline/src/private_block/split_run.rs
+@@ -19,6 +19,7 @@
+     context: Digest,
+     model: Digest,
+     digest: Digest,
++    security: Option<super::split_security::Claim>,
+ }
+ 
+ impl Plan {
+@@ -127,8 +128,42 @@
+             context,
+             model: identity,
+             digest,
++            security: None,
+         })
+     }
++    /// Additive version: old constructors and their bytes retain v1 exactly.
++    /// Every count comes from an independently authenticated public block.
++    /// The new plan digest changes all endpoint/boundary contexts and the
++    /// binding before any prover randomness or native challenge is drawn.
++    pub(crate) fn with_security_source(
++        mut self,
++        tier: super::split_security::Tier,
++        blocks: &mut dyn PublicBlockSource,
++    ) -> Result<Self, String> {
++        if self.security.is_some() { return Err("R14 security: plan already has a tier".into()); }
++        if blocks.count() != self.len() { return Err("R14 security: public block count differs".into()); }
++        let mut counter = super::split_security::Counter::new();
++        for k in 0..self.len() {
++            let block = blocks.block(k)?;
++            self.check_block(k, &block)?;
++            let groups = block.accuracy().ok_or("R14 security: accuracy data missing")?.groups().len();
++            counter.add(self.stage(k)?, groups)?;
++        }
++        let claim = counter.finish(tier)?;
++        let mut h = blake3::Hasher::new();
++        h.update(b"hashline/private-block/split-r14/run-plan-with-tier/v2\0");
++        h.update(&self.digest);
++        h.update(&claim.digest());
++        self.digest = *h.finalize().as_bytes();
++        self.security = Some(claim);
++        Ok(self)
++    }
++    pub(crate) fn with_security(
++        self, tier: super::split_security::Tier, blocks: &[BlockPublic],
++    ) -> Result<Self, String> {
++        self.with_security_source(tier, &mut ResidentBlocks(blocks))
++    }
++    pub(crate) fn security(&self) -> Option<&super::split_security::Claim> { self.security.as_ref() }
+     pub(crate) fn len(&self) -> usize {
+         self.stages.len()
+     }
+@@ -202,6 +237,9 @@
+     binding: Digest,
+ }
+ impl Statement {
++    pub(crate) fn require_tier(&self, minimum: super::split_security::Tier) -> Result<(), String> {
++        self.plan.security().ok_or("R14 security: unrated legacy statement has no tier")?.require(minimum)
++    }
+     pub(crate) fn plan(&self) -> &Plan {
+         &self.plan
+     }
+@@ -506,6 +544,14 @@
+     roots: Roots,
+ }
+ impl<'a> Verifier<'a> {
++    pub(crate) fn with_source_minimum(
++        st: &'a Statement,
++        blocks: Box<dyn PublicBlockSource + 'a>,
++        minimum: super::split_security::Tier,
++    ) -> Result<Self, String> {
++        st.require_tier(minimum)?;
++        Self::with_source(st, blocks)
++    }
+     pub(crate) fn new(st: &'a Statement, blocks: &'a [BlockPublic]) -> Result<Self, String> {
+         Self::with_source(st, Box::new(ResidentBlocks(blocks)))
+     }
+--- a/hashline/src/private_block/split_security.rs
++++ b/hashline/src/private_block/split_security.rs
+@@ -0,0 +1,249 @@
++//! D27 backend-only tier accounting, version 1 of the reviewed R14 bound.
++//! No classifier/token, privacy, hash-collision or grinding guarantee is added.
++//! The PCS ceiling and CFS lemma retain REVIEW_R14's explicit assumptions.
++use super::{layout::{lookups_at, Dom, Ids}, split_profile::SplitProfile};
++use crate::{merkle::Digest, zk};
++
++const P: u128 = 0xffff_ffff_0000_0001;
++const PCS_CEILING: u128 = 4096; // REVIEW_R14 §3 A5, carried, not re-derived.
++const VERSION: &[u8] = b"hashline/private-block/split-r14/backend-tier-accounting/v1\0";
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++pub(crate) enum Tier { Mvp95, Bits100, Bits128 }
++impl Tier {
++    pub(crate) fn bits(self) -> u64 {
++        match self { Self::Mvp95 => 95, Self::Bits100 => 100, Self::Bits128 => 128 }
++    }
++    pub(crate) fn parse(value: &str) -> Result<Self, String> {
++        match value {
++            "95" => Ok(Self::Mvp95), "100" => Ok(Self::Bits100), "128" => Ok(Self::Bits128),
++            _ => Err("R14 security: expected tier 95, 100 or 128".into()),
++        }
++    }
++    pub(crate) fn from_code(value: u64) -> Result<Self, String> {
++        match value { 95 => Ok(Self::Mvp95), 100 => Ok(Self::Bits100), 128 => Ok(Self::Bits128),
++            _ => Err("R14 security: unknown tier code".into()) }
++    }
++}
++
++/// ceil((num / den) * 2^128), with no float or wide-integer dependency.
++/// Both operands are below 2^128 and num < den. Each step performs binary
++/// long division; the carry case is an exact wrapping subtraction.
++fn fraction_units(num: u128, den: u128) -> Result<u128, String> {
++    if den == 0 || num >= den { return Err("R14 security: invalid probability fraction".into()); }
++    let (mut remainder, mut q) = (num, 0u128);
++    for _ in 0..128 {
++        let carry = remainder >> 127;
++        remainder <<= 1;
++        q <<= 1;
++        if carry != 0 || remainder >= den {
++            remainder = remainder.wrapping_sub(den);
++            q |= 1;
++        }
++    }
++    q.checked_add(u128::from(remainder != 0)).ok_or("R14 security: rounded probability overflow".into())
++}
++/// ceil(value * num / den). Splitting at den avoids a 256-bit product.
++fn scale_up(value: u128, num: u128, den: u128) -> Result<u128, String> {
++    if den == 0 || num > den { return Err("R14 security: invalid probability scale".into()); }
++    let whole = (value / den).checked_mul(num);
++    let tail = (value % den).checked_mul(num).and_then(|v| v.checked_add(den - 1));
++    whole.and_then(|w| tail.and_then(|t| w.checked_add(t / den)))
++        .ok_or("R14 security: probability scale overflow".into())
++}
++fn power_units(num: u128, den: u128, exponent: usize) -> Result<u128, String> {
++    if exponent == 0 || exponent > 4096 { return Err("R14 security: unsupported column count".into()); }
++    let mut value = fraction_units(num, den)?;
++    for _ in 1..exponent { value = scale_up(value, num, den)?; }
++    Ok(value)
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct Params { n: u64, rate: u64, q: u64, mask_n: u64, mask_dom: u64, mask_q: u64 }
++impl Params {
++    fn of(p: &SplitProfile) -> Result<Self, String> {
++        let sh = p.base();
++        if sh.inv_rate != sh.endpoint_inv_rate || sh.log_cols != sh.endpoint_log_n {
++            return Err("R14 security: distinct endpoint/core parameters need separate accounting".into());
++        }
++        Ok(Self { n: p.layout().n as u64, rate: sh.inv_rate as u64, q: sh.opened_cols as u64,
++            mask_n: 1 << zk::MASK_LOG_MSG, mask_dom: 1 << zk::MASK_LOG_DOM, mask_q: zk::MASK_Q as u64 })
++    }
++}
++
++pub(crate) struct Counter {
++    params: Option<Params>, blocks: u64, tokens: u64, dd: bool,
++    lookup: u128, sumcheck: u128, zerocheck: u128,
++}
++impl Counter {
++    pub(crate) fn new() -> Self {
++        Self { params: None, blocks: 0, tokens: 0, dd: false, lookup: 0, sumcheck: 0, zerocheck: 0 }
++    }
++    /// Caller authenticates the public block before supplying its group count.
++    pub(crate) fn add(&mut self, p: &SplitProfile, groups: usize) -> Result<(), String> {
++        let sh = p.base();
++        let params = Params::of(p)?;
++        if groups == 0 || groups > 4 || self.blocks >= 128 {
++            return Err("R14 security: group/block count outside the reviewed R14 family".into());
++        }
++        if let Some(old) = self.params {
++            if old != params || self.tokens != sh.tokens as u64 || self.dd != (sh.dd_cap > 0) {
++                return Err("R14 security: mixed geometry needs separate accounting".into());
++            }
++        }
++        let ids = Ids::new(sh)?;
++        let bytes = sh.lookup_doms().into_iter().map(|dom| {
++            let size = match dom {
++                Dom::D => sh.tokens * sh.width, Dom::F => sh.tokens * sh.hidden,
++                _ => sh.size(dom),
++            };
++            (lookups_at(sh, &ids, dom).len() as u128) * size as u128
++        }).sum::<u128>();
++        let exp = sh.size(Dom::S) as u128;
++        let act = (sh.tokens * sh.hidden) as u128;
++        let dd_queries = if sh.dd_cap > 0 { exp } else { 0 };
++        let dd_table = if sh.dd_cap > 0 { sh.size(Dom::Dd) as u128 } else { 0 };
++        let queries = bytes + exp + act + dd_queries;
++        if queries >= P { return Err("R14 security: query counts can wrap the base field".into()); }
++        let table = 512 + 4096 * groups as u128 + dd_table;
++        self.lookup += queries + 4 * table - 1;
++        for slot in &p.layout().slots {
++            self.sumcheck += ((slot.main + slot.ext) * slot.degree) as u128;
++            self.zerocheck += (3 * (slot.main + slot.ext) + 3) as u128;
++        }
++        self.params = Some(params);
++        self.blocks += 1;
++        self.tokens = sh.tokens as u64;
++        self.dd = sh.dd_cap > 0;
++        Ok(())
++    }
++    pub(crate) fn finish(self, tier: Tier) -> Result<Claim, String> {
++        // D27 authorizes MVP implementation now; the other tiers are policy
++        // names only until new profiles/levers receive their own review.
++        if tier != Tier::Mvp95 { return Err("R14 security: only the MVP 95 tier is implemented".into()); }
++        let params = self.params.ok_or("R14 security: empty workload")?;
++        let (n, rate, q) = (u128::from(params.n), u128::from(params.rate), u128::from(params.q));
++        let encoded = n.checked_mul(rate).ok_or("R14 security: code size overflow")?;
++        if rate < 2 || n + q >= encoded { return Err("R14 security: invalid padded code distance".into()); }
++        let regular = 3 * self.blocks + 1;
++        let erasure = (encoded - (n + q)) / 3;
++        let mask_n = u128::from(params.mask_n);
++        let mask_dom = u128::from(params.mask_dom);
++        if 2 * mask_n >= mask_dom { return Err("R14 security: invalid mask code distance".into()); }
++        let pcs = u128::from(regular) * (erasure + 1 + PCS_CEILING)
++            + u128::from(self.blocks) * (2 * mask_n + 1 + PCS_CEILING);
++        let field = fraction_units(self.lookup + self.sumcheck + self.zerocheck + pcs, P * P)?;
++        let column = power_units(2 * encoded + n + q, 3 * encoded, params.q as usize)?
++            .checked_mul(u128::from(regular)).ok_or("R14 security: column union overflow")?;
++        let mask = power_units(2 * mask_dom + 2 * mask_n, 3 * mask_dom, params.mask_q as usize)?
++            .checked_mul(u128::from(self.blocks)).ok_or("R14 security: mask union overflow")?;
++        let units = field.checked_add(column).and_then(|v| v.checked_add(mask))
++            .ok_or("R14 security: whole-run union overflow")?;
++        if units > 1u128 << (128 - tier.bits()) {
++            return Err("R14 security: derived whole-run bound does not meet the selected tier".into());
++        }
++        Ok(Claim { tier, params, blocks: self.blocks, tokens: self.tokens, dd: self.dd,
++            lookup: self.lookup, sumcheck: self.sumcheck, zerocheck: self.zerocheck, pcs, units })
++    }
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub(crate) struct Claim {
++    tier: Tier, params: Params, blocks: u64, tokens: u64, dd: bool,
++    lookup: u128, sumcheck: u128, zerocheck: u128, pcs: u128, units: u128,
++}
++impl Claim {
++    pub(crate) const ENCODED_LEN: usize = 10 * 8 + 5 * 16;
++    pub(crate) fn tier(&self) -> Tier { self.tier }
++    pub(crate) fn encode(&self) -> Vec<u8> {
++        let mut bytes = Vec::with_capacity(Self::ENCODED_LEN);
++        for value in [self.tier.bits(), self.blocks, self.tokens, u64::from(self.dd),
++            self.params.n, self.params.rate, self.params.q, self.params.mask_n,
++            self.params.mask_dom, self.params.mask_q] {
++            bytes.extend_from_slice(&value.to_le_bytes());
++        }
++        for value in [self.lookup, self.sumcheck, self.zerocheck, self.pcs, self.units] {
++            bytes.extend_from_slice(&value.to_le_bytes());
++        }
++        bytes
++    }
++    pub(crate) fn digest(&self) -> Digest {
++        let mut h = blake3::Hasher::new(); h.update(VERSION); h.update(&self.encode()); *h.finalize().as_bytes()
++    }
++    pub(crate) fn require(&self, minimum: Tier) -> Result<(), String> {
++        if self.tier < minimum { Err("R14 security: receipt tier is below the verifier minimum".into()) }
++        else { Ok(()) }
++    }
++    pub(crate) fn json(&self) -> String {
++        let ceil_log = 128 - self.units.leading_zeros() as u64 - u64::from(self.units.is_power_of_two());
++        format!("{{\"schema\":\"r14-backend-security/1\",\"scope\":\"conditional native backend only; excludes classifier/token stages, privacy, hash-collision and grinding budgets\",\"tier_bits\":{},\"blocks\":{},\"tokens\":{},\"dd\":{},\"bound_units\":\"{}\",\"bound_denominator_power_of_two\":128,\"whole_bits_floor\":{},\"claim_digest\":\"{}\"}}",
++            self.tier.bits(), self.blocks, self.tokens, self.dd, self.units, 128 - ceil_log,
++            super::trained_block::hex(&self.digest()))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::private_block::shape::{self, NormCalibration, Shape};
++    #[test]
++    fn exact_upward_fraction_arithmetic_and_thresholds() {
++        assert_eq!(fraction_units(0, 3).unwrap(), 0);
++        assert_eq!(fraction_units(1, 2).unwrap(), 1 << 127);
++        assert_eq!(fraction_units(1, 3).unwrap(), u128::MAX / 3 + 1);
++        assert_eq!(fraction_units(P * P - 1, P * P).unwrap(), u128::MAX);
++        assert_eq!(power_units(1, 2, 95).unwrap(), 1 << 33);
++        assert_eq!(power_units(1, 2, 128).unwrap(), 1);
++        assert!(fraction_units(1, 1).is_err());
++        assert!(scale_up(1, u128::MAX, u128::MAX).is_err());
++    }
++
++    #[test]
++    fn split_security_integer_vectors_for_independent_fraction_check() {
++        let mut state = 0x42e765bf0157deadu128;
++        for i in 0..96 {
++            state ^= state << 13; state ^= state >> 7; state ^= state << 17;
++            let den = state | 1 | (1u128 << 127);
++            let num = if i % 3 == 0 { den - 1 } else { state.rotate_left(41) % den };
++            let units = fraction_units(num, den).unwrap();
++            eprintln!("R14_SECURITY_FRACTION {{\"num\":\"{num}\",\"den\":\"{den}\",\"units\":\"{units}\"}}");
++        }
++        for (num, den) in [(1, 2), (3, 4), (147712, 196608), (295168, 393216)] {
++            for exponent in [1, 2, 95, 128, 256, 4096] {
++                let units = power_units(num, den, exponent).unwrap();
++                eprintln!("R14_SECURITY_POWER {{\"num\":{num},\"den\":{den},\"exponent\":{exponent},\"units\":\"{units}\"}}");
++            }
++        }
++    }
++
++    #[test]
++    fn split_security_counts_for_independent_reviewed_recount() {
++        let cal = NormCalibration { tn: 9, cn_a: 100, cn_m: 100, ceps: 1,
++            sh_ao: 7, sh_qkv: 8, sh_s: 6, sh_o: 9, sh_g: 8, sh_h: 14, sh_z: 6 };
++        for profile in [shape::R13_SHIELD_T128_H24, shape::R13_SHIELD_T128_H24_DD,
++            shape::R13_SHIELD_T256_H24, shape::R13_SHIELD_T256_H24_DD] {
++            let mut mixed = Counter::new();
++            let p = SplitProfile::new(Shape::accuracy_trained(profile, &cal, 9, 20).unwrap()).unwrap();
++            for k in 0..26 { mixed.add(&p, if k < 12 { 3 } else { 4 }).unwrap(); }
++            let mixed = mixed.finish(Tier::Mvp95).unwrap();
++            eprintln!("R14_SECURITY_MIXED {{\"tokens\":{},\"dd\":{},\"f_e\":9,\"groups\":{},\"blocks\":26,\"passed\":true,\"claim\":\"{}\"}}",
++                p.base().tokens, p.base().dd_cap > 0, format!("{:?}", (0..26).map(|k| if k < 12 { 3 } else { 4 }).collect::<Vec<_>>()),
++                crate::private_block::trained_block::hex(&mixed.encode()));
++            for fe in [9, 12, 16] {
++                let p = SplitProfile::new(Shape::accuracy_trained(profile, &cal, fe, 20).unwrap()).unwrap();
++                for groups in 1..=4 {
++                    for blocks in [1, 26, 128] {
++                        let mut counter = Counter::new();
++                        for _ in 0..blocks { counter.add(&p, groups).unwrap(); }
++                        let (passed, claim) = match counter.finish(Tier::Mvp95) {
++                            Ok(c) => (true, format!("\"{}\"", crate::private_block::trained_block::hex(&c.encode()))),
++                            Err(e) => { assert!(e.contains("does not meet")); (false, "null".into()) }
++                        };
++                        eprintln!("R14_SECURITY_COUNT {{\"tokens\":{},\"dd\":{},\"f_e\":{fe},\"groups\":{groups},\"blocks\":{blocks},\"passed\":{passed},\"claim\":{claim}}}", p.base().tokens, p.base().dd_cap > 0);
++                    }
++                }
++            }
++        }
++        assert!(Counter::new().finish(Tier::Mvp95).is_err());
++    }
++}
+--- a/hashline/src/private_block/split_security_tests.rs
++++ b/hashline/src/private_block/split_security_tests.rs
+@@ -0,0 +1,119 @@
++//! New version's binding, minimum policy and fresh native receipt checks.
++use super::*;
++use crate::private_block::{
++    split_endpoint, split_profile::SplitProfile, split_run,
++    split_security::Tier, trained_statement, witness, BlockPublic,
++};
++use crate::ntt::NttTables;
++
++pub(crate) fn public_fixture(dd: bool) -> (Shape, Vec<BlockPublic>, trained_statement::TrainedModelStatement) {
++    super::split_run_tests::fixture(dd)
++}
++fn plan(sh: &Shape, blocks: &[BlockPublic], model: &trained_statement::TrainedModelStatement) -> split_run::Plan {
++    split_run::Plan::new(sh.clone(), [153; 32], model, blocks,
++        &vec![model.calibration.block_scales; blocks.len()]).unwrap()
++}
++struct NoRead;
++impl split_run::PublicBlockSource for NoRead {
++    fn count(&self) -> usize { panic!("minimum policy must precede block I/O") }
++    fn block(&mut self, _: usize) -> Result<crate::private_block::run::BlockRef<'_>, String> { panic!("no I/O") }
++}
++
++#[test]
++fn split_security_binds_before_endpoints_and_refuses_downgrade_before_io() {
++    let (sh, blocks, model) = public_fixture(false);
++    let old = plan(&sh, &blocks, &model);
++    let old_digest = old.digest();
++    let old_endpoint = old.endpoint(false).unwrap().digest();
++    let old_st = old.bind([37; 32], [41; 32]).unwrap();
++    assert!(split_run::Verifier::with_source_minimum(&old_st, Box::new(NoRead), Tier::Mvp95).is_err());
++    let p = plan(&sh, &blocks, &model).with_security(Tier::Mvp95, &blocks).unwrap();
++    assert_ne!(p.digest(), old_digest);
++    assert_ne!(p.endpoint(false).unwrap().digest(), old_endpoint);
++    let st = p.bind([37; 32], [41; 32]).unwrap();
++    assert_ne!(st.binding(), old_st.binding());
++    assert_ne!(split_run::position_tag(&st.transcript()), split_run::position_tag(&old_st.transcript()));
++    assert!(st.require_tier(Tier::Mvp95).is_ok());
++    assert!(split_run::Verifier::with_source_minimum(&st, Box::new(NoRead), Tier::Bits100).is_err());
++    assert!(st.require_tier(Tier::Bits128).is_err());
++    assert!(plan(&sh, &blocks, &model).with_security(Tier::Bits100, &blocks).is_err());
++    assert!(plan(&sh, &blocks, &model).with_security(Tier::Mvp95, &blocks[..1]).is_err());
++    assert!(plan(&sh, &blocks, &model).with_security(Tier::Mvp95, &blocks).unwrap()
++        .with_security(Tier::Mvp95, &blocks).is_err());
++}
++
++struct One(Option<witness::Witness>);
++impl split_run::WitnessSource for One {
++    fn witness(&mut self, _: usize) -> Result<witness::Witness, String> { self.0.take().ok_or("witness consumed".into()) }
++    fn boundary_pieces(&mut self, _: usize) -> Result<[Vec<Fp>; 2], String> { Err("one stage".into()) }
++}
++fn dense(dd: bool) -> (Shape, Vec<BlockPublic>, trained_statement::TrainedModelStatement, Vec<i16>) {
++    let (sh, block, input) = super::split_dense_tests::setup(dd);
++    let mut model = trained_statement::accuracy_hash_model(&sh, 1);
++    model.layers[0].block_digest = block.digest();
++    (sh, vec![block], model, input)
++}
++fn explicit_dd() -> bool {
++    match std::env::var("HL_R14_DD").unwrap().as_str() { "0" => false, "1" => true, _ => panic!("DD0/1") }
++}
++
++#[test]
++#[ignore = "serial native tiered dense T128 receipt; explicit DD/output"]
++fn split_security_native_tiered_dense_receipt() {
++    let (sh, blocks, model, input) = dense(explicit_dd());
++    let p = plan(&sh, &blocks, &model).with_security(Tier::Mvp95, &blocks).unwrap();
++    let witness = witness::build_for_block(&sh, &blocks[0], &input).unwrap();
++    let ids = Ids::new(&sh).unwrap();
++    let a = super::split_run_tests::pieces(&sh, p.stage(0).unwrap(), &witness, ids.at(A_X));
++    let b = super::split_run_tests::pieces(&sh, p.stage(0).unwrap(), &witness, ids.at(A_X2));
++    let ntt = NttTables::new(crate::private_block::protocol::ntt_log_at(&sh));
++    let incoming = split_endpoint::prepare(&p.endpoint(false).unwrap(), [&a[0], &a[1]], &ntt).unwrap();
++    let outgoing = split_endpoint::prepare(&p.endpoint(true).unwrap(), [&b[0], &b[1]], &ntt).unwrap();
++    let ri = incoming.commitment().root;
++    let ro = outgoing.commitment().root;
++    let st = p.bind(ri, ro).unwrap();
++    let mut frames = Vec::new();
++    split_run::prove(&st, &blocks, &mut One(Some(witness)), [incoming, outgoing], &mut |k, frame| {
++        assert_eq!(k, frames.len()); frames.push(frame); Ok(())
++    }).unwrap();
++    super::split_run_tests::verify(&st, &blocks, &frames).unwrap();
++    // An old/unrated reconstruction cannot accept the tiered frame, even
++    // using exactly the same roots and public model.
++    let unrated = plan(&sh, &blocks, &model).bind(ri, ro).unwrap();
++    assert!(super::split_run_tests::verify(&unrated, &blocks, &frames).is_err());
++    let dir = std::path::PathBuf::from(std::env::var("HL_R14_TIER_OUTPUT").unwrap());
++    assert!(!dir.exists()); std::fs::create_dir_all(&dir).unwrap();
++    assert_eq!(frames.len(), 1);
++    std::fs::write(dir.join("segment0.bin"), &frames[0]).unwrap();
++    let hex = crate::private_block::trained_block::hex;
++    std::fs::write(dir.join("statement.txt"), format!(
++        "R14-tiered-public-dense-control/1\ndd={}\nmodel_identity={}\ninput_root={}\noutput_root={}\nbinding={}\nsecurity={}\n",
++        u8::from(explicit_dd()), hex(&model.identity()), hex(&ri), hex(&ro), hex(&st.binding()),
++        hex(&st.plan().security().unwrap().encode()))).unwrap();
++    eprintln!("R14_TIER_NATIVE_RECEIPT bytes={} security={}", frames[0].len(), st.plan().security().unwrap().json());
++}
++
++#[test]
++#[ignore = "fresh public-only tiered dense T128 verification; explicit DD/input/minimum"]
++fn split_security_native_fresh_verify() {
++    use crate::private_block::trained_block::{hex, unhex32};
++    let dir = std::path::PathBuf::from(std::env::var("HL_R14_TIER_INPUT").unwrap());
++    let text = std::fs::read_to_string(dir.join("statement.txt")).unwrap();
++    let mut lines = text.lines();
++    assert_eq!(lines.next(), Some("R14-tiered-public-dense-control/1"));
++    let mut f = std::collections::BTreeMap::new();
++    for line in lines { let (k, v) = line.split_once('=').unwrap(); assert!(f.insert(k, v).is_none()); }
++    assert_eq!(f.keys().copied().collect::<Vec<_>>(), vec!["binding", "dd", "input_root", "model_identity", "output_root", "security"]);
++    assert_eq!(f["dd"], if explicit_dd() { "1" } else { "0" });
++    let (sh, blocks, model, _) = dense(explicit_dd());
++    assert_eq!(f["model_identity"], hex(&model.identity()));
++    let p = plan(&sh, &blocks, &model).with_security(Tier::Mvp95, &blocks).unwrap();
++    assert_eq!(f["security"], hex(&p.security().unwrap().encode()));
++    let st = p.bind(unhex32(f["input_root"]).unwrap(), unhex32(f["output_root"]).unwrap()).unwrap();
++    assert_eq!(f["binding"], hex(&st.binding()));
++    let minimum = Tier::parse(&std::env::var("HL_R14_MIN_TIER").unwrap()).unwrap();
++    st.require_tier(minimum).unwrap();
++    let bytes = std::fs::read(dir.join("segment0.bin")).unwrap();
++    super::split_run_tests::verify(&st, &blocks, &[bytes]).unwrap();
++    eprintln!("R14_TIER_FRESH_VERIFY minimum={}", minimum.bits());
++}
+--- a/hashline/src/private_block/trained_block.rs
++++ b/hashline/src/private_block/trained_block.rs
+@@ -2704,6 +2704,24 @@
+ ///   non-directory, or other contents.
+ ///
+ /// Returns the paths removed (stdout names each).
++#[cfg(unix)]
++fn publisher_is_alive(pid: u32) -> Result<bool, String> {
++    let pid = libc::pid_t::try_from(pid).ok().filter(|&p| p > 0)
++        .ok_or("invalid publishing process id")?;
++    // SAFETY: signal 0 only probes a checked positive PID; it sends no signal
++    // and cannot address a process group. EPERM is evidence of a live process.
++    if unsafe { libc::kill(pid, 0) } == 0 { return Ok(true); }
++    let error = std::io::Error::last_os_error();
++    match error.raw_os_error() {
++        Some(libc::ESRCH) => Ok(false),
++        Some(libc::EPERM) => Ok(true),
++        _ => Err(format!("cannot establish publishing process liveness: {error}")),
++    }
++}
++#[cfg(not(unix))]
++fn publisher_is_alive(_: u32) -> Result<bool, String> {
++    Err("publishing process liveness is unsupported on this platform".into())
++}
+ pub(crate) fn clear_stale_writing_dirs(art: &Path) -> Result<Vec<PathBuf>, String> {
+     let prefix = format!("{}.writing-", super::run_sink::STATEMENT_DIR);
+     let mut removed = Vec::new();
+@@ -2726,7 +2744,7 @@
+         if m.file_type().is_symlink() || !m.is_dir() {
+             return Err(format!("{} is not a real directory (a link or a file); it is never followed; {hint}", path.display()));
+         }
+-        if Path::new("/proc").join(pid.to_string()).exists() {
++        if publisher_is_alive(pid).map_err(|error| format!("{}: {error}; {hint}", path.display()))? {
+             return Err(format!("{}: process {pid} is alive — a verifier of this run may be publishing its statement now, or the pid was reused; wait for it, or {hint}", path.display()));
+         }
+         for f in std::fs::read_dir(&path).map_err(|er| format!("{}: {er}", path.display()))? {
+@@ -2747,8 +2765,8 @@
+ /// **NATIVE R6 (review r5 finding r5_A): publish `files` as `<run>/statement/`.**
+ /// The files are written into a NEW directory `<run>/statement.writing-<pid>`
+ /// (`create_dir` fails if it exists), then renamed to `statement/` after a
+-/// check that nothing is there. (Without `renameat2(RENAME_NOREPLACE)` — this
+-/// crate takes no `libc` — a writer of the run directory racing the check can
++/// check that nothing is there. (Without `renameat2(RENAME_NOREPLACE)`, a
++/// writer of the run directory racing the check can
+ /// only make the rename replace an EMPTY directory or a link entry, or fail:
+ /// nothing of theirs is published.) On any failure the new directory is
+ /// removed.
+--- a/hashline/src/private_block/trained_split.rs
++++ b/hashline/src/private_block/trained_split.rs
+@@ -8,8 +8,11 @@
+ use crate::{field::Fp, ntt::NttTables};
+ 
+ const SCHEMA: &str = "zk60-trained-split-stack-run/1";
++const TIERED_SCHEMA: &str = "zk60-trained-split-stack-run/2";
+ const POLICY_MAGIC: &[u8; 8] = b"HLR14IO1";
++const TIERED_POLICY_MAGIC: &[u8; 8] = b"HLR14IO2";
+ const POLICY_BYTES: usize = 200;
++const TIERED_POLICY_BYTES: usize = POLICY_BYTES + super::super::split_security::Claim::ENCODED_LEN;
+ const LABELS: [&str; 1] = ["zk60-r14-split-experimental"];
+ const MARKER: &[u8] = b"Experimental R14 unverified statement. Only a verifier that independently rebuilds the model and verifies every segment may publish statement/. No privacy acceptance is claimed.\n";
+ 
+@@ -30,6 +33,7 @@
+             "--layers",
+             "--label",
+             "--witness-cache-gib",
++            "--security-tier",
+         ],
+         &[
+             "--experimental-r14",
+@@ -62,6 +66,7 @@
+             "--label",
+             "--expect-statement",
+             "--expect-binding",
++            "--min-security-tier",
+         ],
+         &["--experimental-r14", "--dd", "--rope-from-export"],
+     ) {
+@@ -115,7 +120,7 @@
+         .map_err(|_| "R14 CLI: exactly two true-width endpoint pieces required".into())
+ }
+ fn policy(st: &split_run::Statement, model: Digest, context: Digest) -> Vec<u8> {
+-    let mut out = POLICY_MAGIC.to_vec();
++    let mut out = if st.plan().security().is_some() { TIERED_POLICY_MAGIC } else { POLICY_MAGIC }.to_vec();
+     for word in [
+         st.plan().digest(),
+         model,
+@@ -126,12 +131,19 @@
+     ] {
+         out.extend_from_slice(&word)
+     }
++    if let Some(claim) = st.plan().security() { out.extend_from_slice(&claim.encode()); }
+     out
+ }
++fn policy_tier(bytes: &[u8]) -> Result<Option<super::super::split_security::Tier>, String> {
++    if bytes.len() == POLICY_BYTES && &bytes[..8] == POLICY_MAGIC { return Ok(None); }
++    if bytes.len() == TIERED_POLICY_BYTES && &bytes[..8] == TIERED_POLICY_MAGIC {
++        let code = u64::from_le_bytes(bytes[POLICY_BYTES..POLICY_BYTES + 8].try_into().unwrap());
++        return super::super::split_security::Tier::from_code(code).map(Some);
++    }
++    Err("R14 CLI: expected.bin is not a canonical versioned joint-endpoint policy".into())
++}
+ fn policy_words(bytes: &[u8]) -> Result<[Digest; 6], String> {
+-    if bytes.len() != POLICY_BYTES || &bytes[..8] != POLICY_MAGIC {
+-        return Err("R14 CLI: expected.bin is not the canonical R14 joint-endpoint policy".into());
+-    }
++    policy_tier(bytes)?;
+     Ok(std::array::from_fn(|i| {
+         bytes[8 + 32 * i..40 + 32 * i]
+             .try_into()
+@@ -144,6 +156,9 @@
+     context: Digest,
+     bytes: &[u8],
+ ) -> Result<split_run::Statement, String> {
++    if policy_tier(bytes)? != plan.security().map(|c| c.tier()) {
++        return Err("R14 CLI: policy tier differs from the independently counted plan".into());
++    }
+     let words = policy_words(bytes)?;
+     if words[0] != plan.digest() || words[1] != model || words[2] != context {
+         return Err(
+@@ -172,12 +187,14 @@
+         format!("{{\"descriptor\":{},\"arithmetic_reference\":{},\"tokens\":{},\"width\":{},\"hidden\":{},\"log_cols\":{},\"f_e\":{},\"f_p\":{},\"a_rows\":{},\"h_rows\":{},\"m_rows\":{},\"slots\":{}}}",
+             js(&hex(&p.digest())),js(s.profile),s.tokens,s.width,s.hidden,s.log_cols,s.f_e,s.f_p(),layout.a_rows,layout.h_rows,layout.m_rows,layout.slots.len())
+     }).collect::<Vec<_>>().join(",");
+-    format!("{{\"schema\":{},\"experimental\":true,\"privacy_accepted\":false,\"variant\":{},\"layers\":{:?},\"blocks\":{},\"statement_identity\":{},\"plan\":{},\"binding\":{},\"context\":{},\"input_root\":{},\"output_root\":{},\"label\":{},\"profiles\":[{}],\"statement_written_by\":{},\"prover_reported\":{{\"what\":{},\"backend\":{},\"gpu_declines\":{}}}}}\n",
+-        js(SCHEMA),js(&ex.variant),layers,layers.len(),js(&hex(&model.identity())),js(&hex(&st.plan().digest())),js(&hex(&st.binding())),js(&hex(&context)),js(&hex(&st.input())),js(&hex(&st.output())),js(label),profiles,js(writer.text()),js(PROVER_REPORTED_WHAT),js(&claims.backend),claims.gpu_declines)
++    let security = st.plan().security().map(|c| format!(",\"security\":{}", c.json())).unwrap_or_default();
++    let schema = if st.plan().security().is_some() { TIERED_SCHEMA } else { SCHEMA };
++    format!("{{\"schema\":{}{},\"experimental\":true,\"privacy_accepted\":false,\"variant\":{},\"layers\":{:?},\"blocks\":{},\"statement_identity\":{},\"plan\":{},\"binding\":{},\"context\":{},\"input_root\":{},\"output_root\":{},\"label\":{},\"profiles\":[{}],\"statement_written_by\":{},\"prover_reported\":{{\"what\":{},\"backend\":{},\"gpu_declines\":{}}}}}\n",
++        js(schema),security,js(&ex.variant),layers,layers.len(),js(&hex(&model.identity())),js(&hex(&st.plan().digest())),js(&hex(&st.binding())),js(&hex(&context)),js(&hex(&st.input())),js(&hex(&st.output())),js(label),profiles,js(writer.text()),js(PROVER_REPORTED_WHAT),js(&claims.backend),claims.gpu_declines)
+ }
+ fn claims_of(bytes: &[u8]) -> Result<(StatementWriter, ProverClaims), String> {
+     let value = parse_json(bytes)?;
+-    if value.get("schema")?.str()? != SCHEMA {
++    if ![SCHEMA, TIERED_SCHEMA].contains(&value.get("schema")?.str()?) {
+         return Err("R14 CLI: statement schema differs".into());
+     }
+     let writer = value.get("statement_written_by")?.str()?;
+@@ -231,6 +248,10 @@
+ }
+ fn prove(f: &[(String, String)]) -> Result<(), String> {
+     require_experimental(f)?;
++    let tier = flag(f, "--security-tier").map(super::super::split_security::Tier::parse).transpose()?;
++    if tier.is_some_and(|t| t != super::super::split_security::Tier::Mvp95) {
++        return Err("R14 security: only the MVP 95 tier is implemented".into());
++    }
+     let started = Instant::now();
+     let export = PathBuf::from(need(f, "--export")?);
+     let seq = SeqSource::of(f)?;
+@@ -268,7 +289,11 @@
+     )?;
+     let context = stack_context(&ex.variant, &layers, label)?;
+     let scales = vec![model.calibration.block_scales; layers.len()];
+-    let plan = split_run::Plan::from_records(shape.clone(), context, &model, &scales)?;
++    let cache = BlockCache::shared(&ex, &shape, &constants, layers.clone(), digests.clone(), rope);
++    let mut plan = split_run::Plan::from_records(shape.clone(), context, &model, &scales)?;
++    if let Some(tier) = tier {
++        plan = plan.with_security_source(tier, &mut PublicBlocks(cache.clone()))?;
++    }
+     let input = pieces(&chain.shapes[0], A_X, &chain.first)?;
+     let output = pieces(
+         chain.shapes.last().expect("nonempty sealed chain"),
+@@ -281,14 +306,6 @@
+     let st = plan.bind(incoming.commitment().root, outgoing.commitment().root)?;
+     let expected = policy(&st, model.identity(), context);
+     println!("{{\"event\":\"sealed\",\"experimental\":true,\"privacy_accepted\":false,\"blocks\":{},\"parity\":\"bit-exact at every layer\",\"checked_before_run_header\":true,\"seconds\":{:.3},\"of_which_load_seconds\":{:.3},\"of_which_witness_seconds\":{:.3},\"kept_witness_bytes\":{}}}",layers.len(),seal.wall_s,seal.load_s,seal.witness_s,chain.kept_bytes);
+-    let cache = BlockCache::shared(
+-        &ex,
+-        &shape,
+-        &constants,
+-        layers.clone(),
+-        digests.clone(),
+-        rope,
+-    );
+     let mut witness = SplitWitness(StackSource::new(
+         &shape,
+         cache.clone(),
+@@ -385,6 +402,7 @@
+ }
+ fn verify(f: &[(String, String)]) -> Result<(), String> {
+     require_experimental(f)?;
++    let minimum = flag(f, "--min-security-tier").map(super::super::split_security::Tier::parse).transpose()?;
+     let export = PathBuf::from(need(f, "--export")?);
+     let artifact = PathBuf::from(need(f, "--artifact")?);
+     let expected_model = unhex32(need(f, "--expect-statement")?)?;
+@@ -405,7 +423,7 @@
+         return Err("R14 CLI: independently rebuilt model is not the expected statement".into());
+     }
+     let context = stack_context(&ex.variant, &layers, label)?;
+-    let plan = split_run::Plan::from_records(
++    let mut plan = split_run::Plan::from_records(
+         shape.clone(),
+         context,
+         &model,
+@@ -435,14 +453,20 @@
+         &["expected.bin", "statement.json", "segments.json"]
+     };
+     check_statement_dir(&found, names)?;
+-    let expected = read_bounded(&found.join("expected.bin"), POLICY_BYTES as u64)?;
++    let expected = read_bounded(&found.join("expected.bin"), TIERED_POLICY_BYTES as u64)?;
++    let cache = BlockCache::shared(&ex, &shape, &constants, layers.clone(), digests, rope);
++    if let Some(tier) = policy_tier(&expected)? {
++        if minimum.is_none() { return Err("R14 security: --min-security-tier is required for a tiered receipt".into()); }
++        plan = plan.with_security_source(tier, &mut PublicBlocks(cache.clone()))?;
++    }
+     let st = bind_policy(plan, model.identity(), context, &expected)?;
++    if let Some(minimum) = minimum { st.require_tier(minimum)?; }
+     if st.binding() != expected_binding {
+         return Err("R14 CLI: run binding differs from the caller's pin".into());
+     }
+     let seen = verify_dir(
+         &st,
+-        BlockCache::shared(&ex, &shape, &constants, layers.clone(), digests, rope),
++        cache,
+         &artifact,
+     )?;
+     #[cfg(test)]
+@@ -503,6 +527,36 @@
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    #[test]
++    fn split_cli_tiered_policy_recounts_and_rejects_all_claim_field_substitutions() {
++        use crate::private_block::split_security::Tier;
++        let (sh, blocks, model) = crate::private_block::argument::split_security_tests::public_fixture(false);
++        let context = [157; 32];
++        let make = || split_run::Plan::new(sh.clone(), context, &model, &blocks,
++            &vec![model.calibration.block_scales; blocks.len()]).unwrap();
++        let rated = || make().with_security(Tier::Mvp95, &blocks).unwrap();
++        let st = rated().bind([37; 32], [41; 32]).unwrap();
++        let bytes = policy(&st, model.identity(), context);
++        assert_eq!(bytes.len(), TIERED_POLICY_BYTES);
++        assert_eq!(policy_tier(&bytes).unwrap(), Some(Tier::Mvp95));
++        assert!(bind_policy(rated(), model.identity(), context, &bytes).is_ok());
++        assert!(bind_policy(make(), model.identity(), context, &bytes).is_err());
++        let old = make().bind([37; 32], [41; 32]).unwrap();
++        let legacy = policy(&old, model.identity(), context);
++        assert_eq!(legacy.len(), POLICY_BYTES);
++        assert!(bind_policy(rated(), model.identity(), context, &legacy).is_err());
++        assert!(bind_policy(make(), model.identity(), context, &legacy).is_ok());
++        // One recomputed plan suffices per substituted byte. It authenticates
++        // all fields including both workload counts and the exact error bound.
++        for index in (0..10).map(|i| POLICY_BYTES + 8 * i)
++            .chain((0..5).map(|i| POLICY_BYTES + 80 + 16 * i)) {
++            let mut changed = bytes.clone(); changed[index] ^= 1;
++            assert!(bind_policy(rated(), model.identity(), context, &changed).is_err(), "claim byte {index}");
++        }
++        let mut longer = bytes.clone(); longer.push(0);
++        assert!(policy_tier(&longer).is_err());
++        assert!(policy_tier(&bytes[..bytes.len() - 1]).is_err());
++    }
+     #[test]
+     fn split_cli_policy_is_versioned_and_exact_length() {
+         let mut bytes = POLICY_MAGIC.to_vec();

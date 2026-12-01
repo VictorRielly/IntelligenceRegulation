@@ -1,0 +1,1714 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
+@@ -1802,7 +1802,7 @@
+ 
+ enum Init<'a> {
+     Plain,
+-    Zk { pads: &'a [Fp], pows: &'a [Fp], q: usize },
++    Zk { pads: &'a [Fp], pows: &'a [Fp], q: usize, encoding: zkp_core::pcs::ZkRowEncoding },
+ }
+ 
+ fn check_shape(params: &PcsParams, data: &[Fp], ntt: &NttTables) -> Result<(usize, usize, usize), String> {
+@@ -1835,13 +1835,17 @@
+         let hw = head_twiddle_buffers(c, ntt)?;
+         let (hw_f, hw_i) = (hw.as_ref().map(|h| &h.0), hw.as_ref().map(|h| &h.1));
+         let d = upload(c, data)?;
+-        let t = shared_buffer(c, (rows * n * 8) as u64)?;
++        let coefficients = matches!(&init, Init::Zk { encoding: zkp_core::pcs::ZkRowEncoding::Coefficients, .. });
++        // Coefficient messages already are the forward transform's input.
++        // Keep the systematic data in D for later folds; no inverse buffer.
++        let t = if coefficients { None } else { Some(shared_buffer(c, (rows * n * 8) as u64)?) };
++        let coeffs_buf = t.as_ref().unwrap_or(&d);
+         let e = shared_buffer(c, (rows * nn * 8) as u64)?;
+         let leaves_buf = shared_buffer(c, (nn * 32) as u64)?;
+         let t_setup = t0.elapsed().as_secs_f64();
+         let zk_bufs = match &init {
+             Init::Plain => None,
+-            Init::Zk { pads, pows, q } => {
++            Init::Zk { pads, pows, q, .. } => {
+                 if pads.len() != rows * q || pows.len() != nn || n + q > nn {
+                     return Err(format!("metal zk: pads {} / pows {} / q {q} do not fit rows {rows} n {n} nn {nn}", pads.len(), pows.len()));
+                 }
+@@ -1859,11 +1863,13 @@
+         run_tagged(c, "commit", |enc| {
+             if !staged {
+                 // M2: two fused passes per transform (see metal_kernels.metal)
+-                encode_fused(c, enc, &d, None, None, &t, &tw_i, hw_i, rows64, log_n, log_n, MODE_COPY, 0, ntt.max_log, Some(ninv.0));
++                if !coefficients {
++                    encode_fused(c, enc, &d, None, None, coeffs_buf, &tw_i, hw_i, rows64, log_n, log_n, MODE_COPY, 0, ntt.max_log, Some(ninv.0));
++                }
+                 match &zk_bufs {
+-                    None => encode_fused(c, enc, &t, None, None, &e, &tw_f, hw_f, rows64, log_nn, log_n, MODE_PLAIN, 0, ntt.max_log, None),
++                    None => encode_fused(c, enc, coeffs_buf, None, None, &e, &tw_f, hw_f, rows64, log_nn, log_n, MODE_PLAIN, 0, ntt.max_log, None),
+                     Some((pb, wb, q)) => {
+-                        encode_fused(c, enc, &t, Some(pb), Some(wb), &e, &tw_f, hw_f, rows64, log_nn, log_n, MODE_ZK, *q as u64, ntt.max_log, None)
++                        encode_fused(c, enc, coeffs_buf, Some(pb), Some(wb), &e, &tw_f, hw_f, rows64, log_nn, log_n, MODE_ZK, *q as u64, ntt.max_log, None)
+                     }
+                 }
+                 enc.set_buffer(0, Some(&e), 0);
+@@ -1874,24 +1880,26 @@
+             }
+             // M1 reference path (HL_METAL_STAGED=1): one dispatch per stage
+             // inverse transform of every row: bit-reverse D into T, stages, x 1/n
++            if !coefficients {
+             enc.set_buffer(0, Some(&d), 0);
+-            enc.set_buffer(1, Some(&t), 0);
++            enc.set_buffer(1, Some(coeffs_buf), 0);
+             set_args(enc, 2, &CopyRevArgs { rows: rows64, log_n, pad0: 0 });
+             dispatch_2d(c, enc, "k_bitrev_copy", n as u64, rows64);
+-            encode_stages(c, enc, &t, &tw_i, rows64, log_n, ntt.max_log);
+-            enc.set_buffer(0, Some(&t), 0);
++            encode_stages(c, enc, coeffs_buf, &tw_i, rows64, log_n, ntt.max_log);
++            enc.set_buffer(0, Some(coeffs_buf), 0);
+             set_args(enc, 1, &ScaleArgs { rows: rows64, log_n, pad0: 0, s: ninv.0 });
+             dispatch_2d(c, enc, "k_scale", n as u64, rows64);
++            }
+             // the forward transform's input, written bit-reversed into E
+             match &zk_bufs {
+                 None => {
+-                    enc.set_buffer(0, Some(&t), 0);
++                    enc.set_buffer(0, Some(coeffs_buf), 0);
+                     enc.set_buffer(1, Some(&e), 0);
+                     set_args(enc, 2, &InitArgs { rows: rows64, log_n, log_nn, q: 0 });
+                     dispatch_2d(c, enc, "k_init_plain_bitrev", nn as u64, rows64);
+                 }
+                 Some((pb, wb, q)) => {
+-                    enc.set_buffer(0, Some(&t), 0);
++                    enc.set_buffer(0, Some(coeffs_buf), 0);
+                     enc.set_buffer(1, Some(pb), 0);
+                     enc.set_buffer(2, Some(wb), 0);
+                     enc.set_buffer(3, Some(&e), 0);
+@@ -1922,12 +1930,17 @@
+                 })?;
+                 Ok(s.elapsed().as_secs_f64())
+             };
+-            let inv = part(&|enc| {
++            let inv = if coefficients { 0.0 } else { part(&|enc| {
+                 encode_fused(c, enc, &d, None, None, &t2, &tw_i, hw_i, rows64, log_n, log_n, MODE_COPY, 0, ntt.max_log, Some(ninv.0));
+-            })?;
++            })? };
+             let init = 0.0f64; // fused into the forward head on the default path
+             let fwd = part(&|enc| {
+-                encode_fused(c, enc, &t2, None, None, &e2, &tw_f, hw_f, rows64, log_nn, log_n, MODE_PLAIN, 0, ntt.max_log, None);
++                if coefficients {
++                    let (pb, wb, q) = zk_bufs.as_ref().expect("coefficient hiding rows");
++                    encode_fused(c, enc, &d, Some(pb), Some(wb), &e2, &tw_f, hw_f, rows64, log_nn, log_n, MODE_ZK, *q as u64, ntt.max_log, None);
++                } else {
++                    encode_fused(c, enc, &t2, None, None, &e2, &tw_f, hw_f, rows64, log_nn, log_n, MODE_PLAIN, 0, ntt.max_log, None);
++                }
+             })?;
+             let hash = part(&|enc| {
+                 enc.set_buffer(0, Some(&e2), 0);
+@@ -1968,11 +1981,18 @@
+ pub fn metal_commit_zk(
+     params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, key: Option<&[u8; 32]>,
+ ) -> Result<(MetalCommit, Vec<Digest>), String> {
++    metal_commit_zk_encoding(params, data, pads, pows, ntt, key, zkp_core::pcs::ZkRowEncoding::Evaluations)
++}
++
++/// B1's explicit coefficient/evaluation selector, supplied by the profile.
++pub fn metal_commit_zk_encoding(
++    params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, key: Option<&[u8; 32]>, encoding: zkp_core::pcs::ZkRowEncoding,
++) -> Result<(MetalCommit, Vec<Digest>), String> {
+     let q = if data.is_empty() { 0 } else { pads.len() / (data.len() / params.cols()).max(1) };
+     if q == 0 {
+         return Err("metal zk: no pad symbols".into());
+     }
+-    commit_impl(params, data, ntt, Init::Zk { pads, pows, q }, key)
++    commit_impl(params, data, ntt, Init::Zk { pads, pows, q, encoding }, key)
+ }
+ 
+ // ------------------------------------------------------- M3: sumcheck rounds
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
+@@ -25,7 +25,7 @@
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+ mod metal;
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+-pub use metal::{batch_stats as metal_batch_stats, metal_commit, metal_commit_zk, metal_rounds, metal_rounds_owned, pool_stats as metal_pool_stats, probe_field as metal_probe_field, stats as metal_stats, sumcheck_stats as metal_sumcheck_stats, MetalCommit, MetalRounds, MetalTables, TailedRounds};
++pub use metal::{batch_stats as metal_batch_stats, metal_commit, metal_commit_zk, metal_commit_zk_encoding, metal_rounds, metal_rounds_owned, pool_stats as metal_pool_stats, probe_field as metal_probe_field, stats as metal_stats, sumcheck_stats as metal_sumcheck_stats, MetalCommit, MetalRounds, MetalTables, TailedRounds};
+ #[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
+ pub use metal::fs_round_for_test as metal_fs_round_for_test;
+ #[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
+@@ -764,7 +764,7 @@
+ /// messages' pattern the CUDA seam uses.
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+ mod seam {
+-    use super::metal::{enabled, metal_commit, metal_commit_zk, MetalCommit};
++    use super::metal::{enabled, metal_commit, metal_commit_zk, metal_commit_zk_encoding, MetalCommit};
+     use crate::field::{Fp, Fp2};
+     use crate::merkle::Digest;
+     use crate::ntt::NttTables;
+@@ -832,7 +832,22 @@
+                 }
+             }
+         }
+-    }
++    
++        fn try_commit_zk_coefficients(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables) -> Option<(MetalCommit, Vec<Digest>)> {
++            if !enabled() { return None; }
++            match metal_commit_zk_encoding(params, data, pads, pows, ntt, None, zkp_core::pcs::ZkRowEncoding::Coefficients) {
++                Ok(x) => Some(x),
++                Err(e) => { super::declined("[B1] coefficient metal zk commit", &e); None }
++            }
++        }
++        fn try_commit_zk_coefficients_keyed(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, key: &[u8;32]) -> Option<(MetalCommit, Vec<Digest>)> {
++            if !enabled() { return None; }
++            match metal_commit_zk_encoding(params, data, pads, pows, ntt, Some(key), zkp_core::pcs::ZkRowEncoding::Coefficients) {
++                Ok(x) => Some(x),
++                Err(e) => { super::declined("[B1] keyed coefficient metal zk commit", &e); None }
++            }
++        }
++}
+ }
+ 
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/pcs.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/pcs.rs
+@@ -138,7 +138,30 @@
+ /// keyed offer; if CUDA declines, core uses the CPU oracle with the same
+ /// fresh pads, salts and receipt encoding.
+ pub fn commit_zk_owned_tagged(params: &PcsParams, data: Vec<Fp>, ntt: &NttTables, zk: &ZkOpts, rng: &mut ZkRng, tag: &zkp_core::hashtag::HashTag) -> CommittedZk {
+-    zkp_core::pcs::commit_zk_owned_with_tag(&backend(), params, data, ntt, zk, rng, tag)
++    match row_encoding_for_tag(tag) {
++        ZkRowEncoding::Evaluations => zkp_core::pcs::commit_zk_owned_with_tag(&backend(), params, data, ntt, zk, rng, tag),
++        ZkRowEncoding::Coefficients => zkp_core::pcs::commit_zk_owned_with_tag_encoding(&backend(), params, data, ntt, zk, rng, tag, ZkRowEncoding::Coefficients),
++    }
++}
++
++/// The application profile fixes its encoding through its verifier-owned
++/// opaque hash tag. The exact experimental R3 profiles select coefficients;
++/// all existing tags retain evaluation messages. No receipt field selects it.
++pub fn row_encoding_for_tag(tag: &zkp_core::hashtag::HashTag) -> ZkRowEncoding {
++    if tag.is_legacy() { return ZkRowEncoding::Evaluations; }
++    if crate::private_block::coefficient_row_profile_tag(tag) { ZkRowEncoding::Coefficients } else { ZkRowEncoding::Evaluations }
++}
++
++/// The same trusted profile selection covers A/H, every boundary and both
++/// endpoints: their existing callers all enter through this adapter.
++pub fn verify_zk_tagged(
++    params: &PcsParams, zk: &ZkOpts, cm: &Commitment, claims: &[ZClaim], opening: &OpeningZk,
++    ntt: &NttTables, tr: &mut Transcript, tag: &zkp_core::hashtag::HashTag,
++) -> Result<(), String> {
++    match row_encoding_for_tag(tag) {
++        ZkRowEncoding::Evaluations => zkp_core::pcs::verify_zk_tagged(params, zk, cm, claims, opening, ntt, tr, tag),
++        ZkRowEncoding::Coefficients => zkp_core::pcs::verify_zk_tagged_encoding(params, zk, cm, claims, opening, ntt, tr, tag, ZkRowEncoding::Coefficients),
++    }
+ }
+ 
+ /// [UPERF3-ZA] Commit a DEVICE-resident data buffer in ZK mode (the H
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+@@ -73,6 +73,8 @@
+ // controls, goldens and the accounting inputs, test builds only
+ #[cfg(test)]
+ mod w16r2_tests;
++#[cfg(test)]
++mod w16r3_tests;
+ // D65(1), finding F12: the receipt-level version checks (the post-F12 `/2`
+ // profiles against the retired `/1` ones), test builds only
+ #[cfg(test)]
+@@ -1361,3 +1363,12 @@
+     const TERM_LABEL: &[u8] = b"pb-term";
+     include!("native_capture.rs");
+ }
++
++/// The private-block profile owns B1's encoding policy. The PCS adapter uses
++/// this exact public tag set, derived from the verifier's trusted profile.
++pub(crate) fn coefficient_row_profile_tag(tag: &zkp_core::hashtag::HashTag) -> bool {
++    static TAGS: std::sync::OnceLock<Vec<zkp_core::hashtag::HashTag>> = std::sync::OnceLock::new();
++    TAGS.get_or_init(|| shape::W16R3_PROFILES.iter()
++        .map(|p| zkp_core::hashtag::HashTag::for_profile(p.profile)).collect())
++        .iter().any(|t| t == tag)
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_capture.rs
+@@ -3198,6 +3198,11 @@
+         sh.h_groups()
+     )
+     .expect("write to a Vec");
++    // B1 only: trusted profile policy names the encoder for all regular
++    // A/H, boundary and endpoint rows. Old-profile capture bytes stay exact.
++    if super::shape::is_w16r3_profile(sh.profile) {
++        out.extend_from_slice(b"\"regular_row_encoder\":\"coefficient-rs-coset-zn-pad/1\",\"experimental_profile_stage\":\"W16R3-B1-only\",");
++    }
+     write!(
+         out,
+         "\"external_endpoints\":{{\"input_root\":{:?},\"output_root\":{:?},\"rows\":{},\"data_rows\":{},\"log_n\":{},\"inv_rate\":{},\"input_scale\":{},\"output_scale\":{},\"opened_at_stage\":[{in_at},{}]}},\"block_digests\":[",
+@@ -4044,6 +4049,10 @@
+ /// one that is not on it. Adding a key to this list is the moment to ask
+ /// whether the quantity behind it is in the verifier's view.
+ pub(super) const ALLOWED_KEYS: &[&str] = &[
++    // B1 public metadata: fixed names derived only from the trusted R3
++    // block profile. The writer emits these only for the R3 prototype.
++    "regular_row_encoder",
++    "experimental_profile_stage",
+     // run file
+     "schema",
+     "kind",
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs
+@@ -2328,7 +2328,7 @@
+     // D59: a W16R2 (rate 1/2) base too; D60: and an R13 base, whose fork run
+     // is under its REGISTERED D55 profile (the W16 / W16R2 ones under their
+     // test-only identities)
+-    let spec = shape::ACCURACY_PROFILES.iter().chain(shape::W16_PROFILES.iter()).chain(shape::W16R2_PROFILES.iter()).find(|s| s.name == name).expect("an R13, W16 or W16R2 profile name");
++    let spec = shape::ACCURACY_PROFILES.iter().chain(shape::W16_PROFILES.iter()).chain(shape::W16R2_PROFILES.iter()).chain(shape::W16R3_PROFILES.iter()).find(|s| s.name == name).expect("an R13, W16 or W16R2 profile name");
+     // D60: `HL_D55_ORDER` = `serial-first` (the default), `forks-first`, or
+     // `both` (alternating per pass, serial first in even passes)
+     let order: String = env_or("HL_D55_ORDER", "serial-first".to_string());
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s24_tests.rs
+@@ -60,7 +60,9 @@
+ /// unregistered class, its strings in `shape.rs` beside W16's, each with its
+ /// own four keys; measured here exactly as W16's are.
+ pub(super) fn opt_in_unregistered_shapes() -> Vec<Shape> {
+-    super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect()
++    // B1: include all three coefficient-row prototypes in the census.
++    // The caller also proves none belongs to a production run list.
++    super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).chain(super::shape::W16R3_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect()
+ }
+ 
+ /// `clog2`, as `Shape::natural_log` uses it
+@@ -210,11 +212,11 @@
+     // accuracy run. They are then measured with the registered ones (their
+     // keys enter (3) below), and the registry comparison holds over both.
+     let opt_in = opt_in_unregistered_shapes();
+-    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len());
++    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + super::shape::W16R3_PROFILES.len());
+     for sh in &opt_in {
+         assert!(sh.range16(), "{}: an opt-in W16 profile does not build a W16 shape", sh.name);
+-        // D59: a W16R2 entry is at rate 1/2 with its Q, every W16 one at 1/4 with 256
+-        let want = if super::shape::is_w16r2_profile(sh.profile) { (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS) } else { (4, 256) };
++        // D59/B1: W16R2 and B1-only R3 use rate 1/2 and Q280; W16 uses rate 1/4 and Q256.
++        let want = if super::shape::is_w16r2_profile(sh.profile) || super::shape::is_w16r3_profile(sh.profile) { (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS) } else { (4, 256) };
+         assert_eq!((sh.inv_rate, sh.opened_cols, sh.endpoint_inv_rate), (want.0, want.1, want.0), "{}: an opt-in profile's PCS geometry is not its family's", sh.name);
+         assert!(!shapes.iter().any(|r| r.profile == sh.profile), "{}: a W16 profile is on a registered block list; it is no longer opt-in, so move it", sh.profile);
+         assert!(!runs.contains(&sh.profile), "{}: a W16 profile is a registered run profile", sh.profile);
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
+@@ -2691,7 +2691,7 @@
+ /// the path, each compiled as test code only (declared `#[cfg(test)]` by its
+ /// parent: read for this list with `r19b/tools/mirror19b.py`). Paths are
+ /// relative to `src/private_block/`.
+-const TEST_ONLY_FILES: [&str; 80] = [
++const TEST_ONLY_FILES: [&str; 81] = [
+     // D65(1) (2026-11-04): F12's receipt-level version checks, declared by a
+     // bare `#[cfg(test)]` in `private_block.rs`
+     "f12_version_tests.rs",
+@@ -2703,6 +2703,8 @@
+     // D59 (2026-11-01): the W16R2 (rate 1/2) acceptance tests and malicious
+     // controls, declared by a bare `#[cfg(test)]` in `private_block.rs`
+     "w16r2_tests.rs",
++    // B1: explicitly declared under #[cfg(test)] in private_block.rs.
++    "w16r3_tests.rs",
+     // W16 (D54), M26 (2026-11-01): the W16 acceptance tests and the W16
+     // privacy gate's checks (with its test-only run identities), each
+     // declared by a bare `#[cfg(test)]` in `private_block.rs` and nowhere else
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs
+@@ -235,7 +235,7 @@
+ AccuracyProfile{profile:R13_RUNG_LOW_DD,name:"R13_RUNG_LOW_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::Low,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
+ AccuracyProfile{profile:R13_RUNG_H24_DD,name:"R13_RUNG_H24_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
+  ];
+-pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)}
++pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).chain(W16R3_PROFILES.iter()).find(|s|s.profile==profile)}
+ 
+ // **W16 (D54): 16-bit tagged range lookups, opt-in by profile.** Each is an
+ // R13 geometry under a NEW profile string, so its transcript can never be
+@@ -303,6 +303,25 @@
+ ];
+ /// **D59: the code rate of a W16R2 profile's regular commitments** (`A`, `H`,
+ /// the boundaries and both endpoints): `1 / W16R2_INV_RATE`
++// W16R3 is an experimental single-profile bundle. B1 is implemented first;
++// B2/B3 and the freeze/privacy cycle remain required before acceptance.
++pub(crate) const W16R3_RUNG_H24: &str = "hashline-zk-mr1/private-block-rung-lh-t32-w16r3-d/1";
++pub(crate) const W16R3_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16r3/1";
++pub(crate) const W16R3_8B_T128_H24: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r3/1";
++pub(crate) const W16R3_PROFILES: [AccuracyProfile; 3] = [
++AccuracyProfile{profile:W16R3_RUNG_H24,name:"W16R3_RUNG_H24",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
++AccuracyProfile{profile:W16R3_SHIELD_T128_H24,name:"W16R3_SHIELD_T128_H24",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14},
++AccuracyProfile{profile:W16R3_8B_T128_H24,name:"W16R3_8B_T128_H24",legacy:LLAMA3_8B_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:128,width:4096,hidden:14336,q_heads:32,head_dim:128,kv_heads:8,log_cols:14},
++];
++
++pub(crate) fn is_w16r3_profile(profile: &str) -> bool {
++    W16R3_PROFILES.iter().any(|s| s.profile == profile)
++}
++
++fn uses_rate_half_rows(profile: &str) -> bool {
++    is_w16r2_profile(profile) || is_w16r3_profile(profile)
++}
++
+ pub(crate) const W16R2_INV_RATE: usize = 2;
+ /// **D59: the opened columns of a W16R2 profile's regular commitments, and
+ /// their pads per row** (`ZkOpts::standard` takes `q_pad` from this count, so
+@@ -330,7 +349,7 @@
+ /// lookups. One predicate for every site that admits the W16 family, so the
+ /// rate-1/2 strings cannot be admitted at one site and missed at another.
+ pub(crate) fn is_w16_family_profile(profile: &str) -> bool {
+-    W16_PROFILES.iter().chain(W16R2_PROFILES.iter()).any(|s| s.profile == profile)
++    W16_PROFILES.iter().chain(W16R2_PROFILES.iter()).chain(W16R3_PROFILES.iter()).any(|s| s.profile == profile)
+ }
+ /// **D59: the column-test regime a profile's regular openings are COUNTED
+ /// under** (D27: a tier lever is a profile parameter, never a constant). It
+@@ -695,7 +714,7 @@
+         let rows=(s.tokens.next_power_of_two()*s.width.next_power_of_two()).div_ceil(1usize<<s.log_cols).max(1)+super::endpoint_g::MASK_ROWS;
+         // D59: a W16R2 profile's registered rate is 1/2 (the endpoints follow
+         // the core rate, `endpoint_inv_rate: None`); every other one keeps 1/4
+-        let inv_rate=if is_w16r2_profile(s.profile) {W16R2_INV_RATE} else {4};
++        let inv_rate=if uses_rate_half_rows(s.profile) {W16R2_INV_RATE} else {4};
+         return Some(Shape::build(s.name,s.profile,s.tokens,s.width,s.hidden,s.q_heads,s.head_dim,s.kv_heads,s.log_cols,inv_rate,f_e,rows,None,None,None,None));
+     }
+     let mask = super::endpoint_g::MASK_ROWS;
+@@ -847,7 +866,7 @@
+     /// every other. A profile fact, like the stack (review F6: the token and
+     /// classifier whole-run counters read it).
+     pub(crate) fn column_regime(&self) -> ColumnRegime {
+-        if is_w16r2_profile(self.profile) {
++        if uses_rate_half_rows(self.profile) {
+             ColumnRegime::UniqueDecoding
+         } else {
+             ColumnRegime::GeneralCode
+@@ -1080,7 +1099,7 @@
+         // verifier, can carry a W16R2 profile at a rate or `Q` the profile
+         // does not fix. The verifier's PCS parameters are the shape's
+         // (`protocol::pcs_params_at`), never a receipt's.
+-        let opened_cols = if is_w16r2_profile(profile) {
++        let opened_cols = if uses_rate_half_rows(profile) {
+             if inv_rate != W16R2_INV_RATE || log_cols != W16R2_LOG_COLS || e_rate != inv_rate || e_log_n != log_cols {
+                 return Err(format!(
+                     "private block shape: D59 — the W16R2 profile {profile:?} fixes rate 1/{W16R2_INV_RATE} and Q = {W16R2_OPENED_COLS} at log_cols {W16R2_LOG_COLS} for A, H, the boundaries and both endpoints; the shape declares rate 1/{inv_rate} at log_cols {log_cols}, endpoints rate 1/{e_rate} at log_n {e_log_n}"
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16_privacy_gate_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16_privacy_gate_tests.rs
+@@ -73,12 +73,15 @@
+ /// block profiles, so a W16R2 run (boundaries and endpoints at rate 1/2) can
+ /// be proved and verified in tests and the D55 A/B can take a W16R2 base.
+ /// Each string has its W16 twin's length.
+-pub(super) const W16_TEST_RUN_PROFILES: [(&str, &str); 5] = [
++pub(super) const W16_TEST_RUN_PROFILES: [(&str, &str); 8] = [
+     ("hashline-zk-mr1/private-run-rung-lh-t32-w16-tst/2", shape::W16_RUNG_H24),
+     ("hashline-zk-mr1/private-run-shieldstral-3b-t128-lowh24-w16-tst/2", shape::W16_SHIELD_T128_H24),
+     ("hashline-zk-mr1/private-run-llama-3-8b-t128-lh24-w16-tst/2", shape::W16_8B_T128_H24),
+     ("hashline-zk-mr1/private-run-rung-lh-t32-w16r2-t/2", shape::W16R2_RUNG_H24),
+     ("hashline-zk-mr1/private-run-llama-3-8b-t128-lh-w16r2-tst/2", shape::W16R2_8B_T128_H24),
++    ("hashline-zk-mr1/private-run-rung-lh-t32-w16r3-t/2", shape::W16R3_RUNG_H24),
++    ("hashline-zk-mr1/private-run-shieldstral-3b-t128-lowh24-w16r3-t/2", shape::W16R3_SHIELD_T128_H24),
++    ("hashline-zk-mr1/private-run-llama-3-8b-t128-lh-w16r3-tst/2", shape::W16R3_8B_T128_H24),
+ ];
+ 
+ fn run_profile_of(block: &str) -> &'static str {
+@@ -913,7 +916,7 @@
+     capture_controls(rec, name, &a, b.as_ref().and_then(|r| r.as_ref().ok()));
+     // D59 condition (5): at a W16R2 profile, the rate-1/2 openings' geometry
+     // and pad-block rank, and their controls (W16's own check list unchanged)
+-    if shape::is_w16r2_profile(profile) {
++    if shape::is_w16r2_profile(profile) || shape::is_w16r3_profile(profile) {
+         r2_checks(rec, name, &a.sh, &capture_files(&a));
+         if let Some(Ok(b)) = &b {
+             rec.put(name, "PG-R2 geometry (second capture)", r2_geometry(&b.sh, &capture_files(b), PcsGeom::of(&b.sh)));
+@@ -959,7 +962,7 @@
+     let pair = std::env::var("HL_W16PG_PAIR").map(|v| v == "1").unwrap_or(false);
+     let mut rec = Record::default();
+     // D59: a W16R2 (rate 1/2) profile by name too
+-    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
++    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).chain(shape::W16R3_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
+         let t0 = std::time::Instant::now();
+         gate_at(&mut rec, spec.profile, pair);
+         eprintln!("W16-PG {} done ({:.0} s wall, shared Mac, not a timing)", spec.name, t0.elapsed().as_secs_f64());
+@@ -1468,7 +1471,7 @@
+     capture_checks(rec, &mname, &m, None);
+     capture_controls(rec, &mname, &m, Some(&a));
+     // D59 condition (5): the rate-1/2 openings of the Metal-proved view
+-    if shape::is_w16r2_profile(profile) {
++    if shape::is_w16r2_profile(profile) || shape::is_w16r3_profile(profile) {
+         r2_checks(rec, &mname, &m.sh, &capture_files(&m));
+     }
+     // MG-2 / MG-3: the Metal view against the CPU's
+@@ -1531,7 +1534,7 @@
+     let want = std::env::var("HL_W16PG_PROFILES").unwrap_or_else(|_| "W16_RUNG_H24".into());
+     let mut rec = Record::default();
+     // D59: a W16R2 (rate 1/2) profile by name too
+-    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
++    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).chain(shape::W16R3_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
+         let t0 = std::time::Instant::now();
+         metal_gate_at(&mut rec, spec.profile);
+         eprintln!("W16-PG {}@metal done ({:.0} s wall, shared Mac, not a timing)", spec.name, t0.elapsed().as_secs_f64());
+@@ -1555,7 +1558,7 @@
+     let want = std::env::var("HL_W16PG_PROFILES").unwrap_or_else(|_| "W16_RUNG_H24".into());
+     let mut n = 0usize;
+     // D59: a W16R2 (rate 1/2) profile by name too
+-    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
++    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).chain(shape::W16R3_PROFILES.iter()).filter(|s| want.split(',').any(|w| w == s.name)) {
+         for seed in [0usize, 1] {
+             let c = prove_and_capture(spec.profile, seed).unwrap_or_else(|e| panic!("{} seed {seed}: {e}", spec.name));
+             let dir = root.join(format!("{}-s{seed}", spec.name.to_ascii_lowercase()));
+@@ -1657,6 +1660,10 @@
+ /// `i` adds at encoded position `j`. `coset: None` is the controls'
+ /// systematic domain (every coset power 1, i.e. evaluation on `G_nn` itself).
+ pub(super) fn pad_codewords(log_n: usize, inv_rate: usize, q: usize, coset: Option<Fp>, ntt: &crate::ntt::NttTables) -> Vec<Vec<Fp>> {
++    pad_codewords_encoding(log_n,inv_rate,q,coset,ntt,crate::pcs::ZkRowEncoding::Evaluations)
++}
++
++fn pad_codewords_encoding(log_n: usize, inv_rate: usize, q: usize, coset: Option<Fp>, ntt: &crate::ntt::NttTables, encoding: crate::pcs::ZkRowEncoding) -> Vec<Vec<Fp>> {
+     let (n, nn) = (1usize << log_n, (1usize << log_n) * inv_rate);
+     let pows = match coset {
+         Some(h) => crate::pcs::coset_powers(h, nn),
+@@ -1668,7 +1675,7 @@
+             let mut pad = vec![Fp::ZERO; q];
+             pad[i] = Fp::ONE;
+             let mut out = vec![Fp::ZERO; nn];
+-            crate::pcs::encode_row_zk(ntt, &zero, &pad, &pows, &mut out);
++            crate::pcs::encode_row_zk_encoding(ntt, &zero, &pad, &pows, &mut out, encoding);
+             out
+         })
+         .collect()
+@@ -1779,7 +1786,7 @@
+         if d.len() > v.q_pad {
+             return Err(format!("{at}: {} distinct opened columns against {} pads", d.len(), v.q_pad));
+         }
+-        let cw = cache.entry(log_n).or_insert_with(|| pad_codewords(log_n, want.inv_rate, want.q, Some(coset), &ntt));
++        let cw = cache.entry(log_n).or_insert_with(|| pad_codewords_encoding(log_n, want.inv_rate, want.q, Some(coset), &ntt, crate::pcs::row_encoding_for_tag(&sh.hash_tag())));
+         let r = pad_rank(cw, &d, want.q);
+         if r != d.len() {
+             return Err(format!("{at}: the pad block at the {} distinct opened positions has rank {r}", d.len()));
+@@ -1828,11 +1835,11 @@
+     let d = distinct(&v.idx);
+     let lg = (sh.log_cols + want.inv_rate.trailing_zeros() as usize) as u32;
+     let ntt = crate::ntt::NttTables::new(lg);
+-    let sys = pad_codewords(sh.log_cols, want.inv_rate, want.q, None, &ntt);
++    let sys = pad_codewords_encoding(sh.log_cols, want.inv_rate, want.q, None, &ntt, crate::pcs::row_encoding_for_tag(&sh.hash_tag()));
+     let r = pad_rank(&sys, &d, want.q);
+     control(rec, name, "C-R2a systematic-domain", if r == d.len() { Ok(format!("rank {r} of {} on the systematic domain", d.len())) } else { Err(format!("on the systematic domain the pad block at {}'s {} distinct opened positions has rank {r} (positions where the pads add nothing)", v.role, d.len())) });
+     let coset = crate::pcs::ZkOpts::standard(&super::protocol::pcs_params_at(sh)).coset;
+-    let cw = pad_codewords(sh.log_cols, want.inv_rate, want.q, Some(coset), &ntt);
++    let cw = pad_codewords_encoding(sh.log_cols, want.inv_rate, want.q, Some(coset), &ntt, crate::pcs::row_encoding_for_tag(&sh.hash_tag()));
+     let short = 256usize.min(d.len().saturating_sub(1));
+     let r = pad_rank(&cw, &d, short);
+     control(rec, name, "C-R2b fewer-pads-than-opened", if r == d.len() { Ok(format!("rank {r} with {short} pads")) } else { Err(format!("with {short} pads (W16's 256, or d - 1) the pad block at {} distinct opened positions has rank {r}", d.len())) });
+@@ -1990,7 +1997,7 @@
+     let want = std::env::var("HL_W16PG_PROFILES").unwrap_or_else(|_| "W16_RUNG_H24,W16R2_RUNG_H24".into());
+     let l: usize = std::env::var("HL_D55PG_L").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+     let mut n = 0usize;
+-    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).filter(|s| s.tokens == 32 && want.split(',').any(|w| w == s.name)) {
++    for spec in shape::W16_PROFILES.iter().chain(shape::W16R2_PROFILES.iter()).chain(shape::W16R3_PROFILES.iter()).filter(|s| s.tokens == 32 && want.split(',').any(|w| w == s.name)) {
+         for seed in [0usize, 1] {
+             let c = prove_and_capture_d55_at(spec.profile, l, seed).unwrap_or_else(|e| panic!("{} seed {seed}: {e}", spec.name));
+             let dir = root.join(format!("d55-{}-s{seed}", spec.name.to_ascii_lowercase()));
+@@ -2175,3 +2182,25 @@
+         Err(format!("{name}: {} of {} checks FAILED:\n{}", failed.len(), rec.0.len(), failed.join("\n")))
+     }
+ }
++
++// Mechanical B1 checks only: no privacy registration or acceptance.
++#[test]
++#[ignore="B1: actual R3 captures, PG-R2 and D55 native controls; guarded alone"]
++fn b1_r3_native_captures_and_pg_r2() {
++    let mut rec=Record::default();
++    gate_at(&mut rec,shape::W16R3_RUNG_H24,true);
++    if let Some(c)=d55_gate_at(&mut rec,shape::W16R3_RUNG_H24,3) {
++        r2_checks(&mut rec,"W16R3 B1 D55",&c.sh,&fork_capture_files(&c));
++    }
++    rec.assert_all();
++}
++
++#[cfg(feature="gpu-metal")]
++#[test]
++#[ignore="B1: R3 capture CPU/Metal controls; guarded alone with HL_GPU_REQUIRED=1"]
++fn b1_r3_metal_capture_gate() {
++    assert!(crate::gpu::required(),"HL_GPU_REQUIRED=1 is required");
++    let mut rec=Record::default();
++    metal_gate_at(&mut rec,shape::W16R3_RUNG_H24);
++    rec.assert_all();
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r2_tests.rs
+@@ -112,7 +112,7 @@
+ }
+ 
+ /// prove one block's CORE at `sh` (`Err("prover: ..")` on a refusal)
+-fn prove(sh: &Shape, blk: &BlockPublic, w: Witness) -> Result<CoreProof, String> {
++pub(super) fn prove(sh: &Shape, blk: &BlockPublic, w: Witness) -> Result<CoreProof, String> {
+     let lay = Layout::for_shape(sh).map_err(|e| format!("prover: {e}"))?;
+     let (ein, eout) = io_planes(sh, &w);
+     let ntt = NttTables::new(protocol::ntt_log_at(sh));
+@@ -125,7 +125,7 @@
+ 
+ /// verify a block CORE with the verifier of shape `sh` (its own layout, its
+ /// own PCS parameters), on a fresh transcript of the same header
+-fn verify(sh: &Shape, blk: &BlockPublic, core: &CoreProof) -> Result<(), String> {
++pub(super) fn verify(sh: &Shape, blk: &BlockPublic, core: &CoreProof) -> Result<(), String> {
+     let lay = Layout::for_shape(sh)?;
+     let ntt = NttTables::new(protocol::ntt_log_at(sh));
+     let mut vt = header(sh, &lay);
+@@ -134,13 +134,13 @@
+     protocol::verify_core(sh, &lay, blk, view, &ntt, &mut vt, &mut vph).map(|_| ())
+ }
+ 
+-fn copy(w: &Witness) -> Witness {
++pub(super) fn copy(w: &Witness) -> Witness {
+     Witness { planes: w.planes.clone(), output_plane: w.output_plane }
+ }
+ 
+ /// one seeded block proof's digest, `slot_ir_accuracy::tests::seeded_accuracy_digest`'s
+ /// recipe exactly (its rng seed and domain, its transcript header, its text)
+-fn seeded_digest(sh: &Shape, blk: &BlockPublic, w: Witness) -> String {
++pub(super) fn seeded_digest(sh: &Shape, blk: &BlockPublic, w: Witness) -> String {
+     let lay = Layout::for_shape(sh).unwrap();
+     let (ein, eout) = io_planes(sh, &w);
+     let ntt = NttTables::new(protocol::ntt_log_at(sh));
+@@ -159,7 +159,7 @@
+ }
+ 
+ /// the bytes of one block core: `(total, A opening, H opening, M opening, slots)`
+-fn core_bytes(core: &CoreProof) -> (usize, usize, usize, usize, usize) {
++pub(super) fn core_bytes(core: &CoreProof) -> (usize, usize, usize, usize, usize) {
+     let slots: usize = core.slots.iter().map(|s| 16 + s.sc.size_bytes() + 16 * s.terms.len()).sum();
+     let (a, h, m) = (core.a_open.size_bytes(), core.h_open.size_bytes(), core.mask_open.size_bytes());
+     (3 * 32 + slots + a + h + m, a, h, m, slots)
+@@ -532,6 +532,9 @@
+         let p = protocol::pcs_params_at(sh);
+         Rig::at(sh, p, ZkOpts::standard(&p).q_pad)
+     }
++    fn encoding(&self) -> zpcs::ZkRowEncoding {
++        crate::pcs::row_encoding_for_tag(&self.tag)
++    }
+     fn n(&self) -> usize {
+         self.params.cols()
+     }
+@@ -570,7 +573,7 @@
+     }
+     fn commit(&self, data: Vec<Fp>, seed: u64) -> CommittedZk<NoExternal> {
+         let mut rng = ZkRng::new(seed, b"w16r2 control commit");
+-        let mut c = zpcs::commit_zk_owned_with_tag(&zpcs::Cpu, &self.params, data, &self.ntt, &self.zko, &mut rng, &self.tag);
++        let mut c = zpcs::commit_zk_owned_with_tag_encoding(&zpcs::Cpu, &self.params, data, &self.ntt, &self.zko, &mut rng, &self.tag, self.encoding());
+         c.mask_rows = vec![DATA_ROWS];
+         c.prox_mask_row = Some(DATA_ROWS + 1);
+         c
+@@ -582,7 +585,7 @@
+     }
+     fn verify(&self, com: &Commitment, claims: &[ZClaim], o: &OpeningZk) -> Result<(), String> {
+         let mut vt = self.transcript(&com.root);
+-        zpcs::verify_zk_tagged(&self.params, &self.zko, com, claims, o, &self.ntt, &mut vt, &self.tag)
++        zpcs::verify_zk_tagged_encoding(&self.params, &self.zko, com, claims, o, &self.ntt, &mut vt, &self.tag, self.encoding())
+     }
+ }
+ 
+@@ -845,8 +848,8 @@
+         let re: Vec<Fp> = v.iter().map(|x| x.c0).collect();
+         let im: Vec<Fp> = v.iter().map(|x| x.c1).collect();
+         let (mut a, mut b) = (vec![Fp::ZERO; rig.nn()], vec![Fp::ZERO; rig.nn()]);
+-        zpcs::encode_row_zk(&rig.ntt, &re[..n], &re[n..], &pows, &mut a);
+-        zpcs::encode_row_zk(&rig.ntt, &im[..n], &im[n..], &pows, &mut b);
++        zpcs::encode_row_zk_encoding(&rig.ntt, &re[..n], &re[n..], &pows, &mut a, rig.encoding());
++        zpcs::encode_row_zk_encoding(&rig.ntt, &im[..n], &im[n..], &pows, &mut b, rig.encoding());
+         (a, b)
+     };
+     let encs = [enc(&o.group_vecs[0]), enc(&o.prox_vec)];
+@@ -917,7 +920,7 @@
+     let n = rig.n();
+     let pows = zpcs::coset_powers(rig.zko.coset, rig.nn());
+     let mut out = vec![Fp::ZERO; rig.nn()];
+-    zpcs::encode_row_zk(&rig.ntt, &v[..n], &v[n..], &pows, &mut out);
++    zpcs::encode_row_zk_encoding(&rig.ntt, &v[..n], &v[n..], &pows, &mut out, rig.encoding());
+     out
+ }
+ 
+@@ -937,7 +940,7 @@
+     for (m, p) in msg.iter_mut().zip(pads.iter()) {
+         *m = m.add(*p);
+     }
+-    rig.ntt.forward(&mut msg);
++    if rig.encoding()==zpcs::ZkRowEncoding::Evaluations { rig.ntt.forward(&mut msg); }
+     msg.extend(pads);
+     msg
+ }
+@@ -1354,7 +1357,7 @@
+         tr.absorb(b"root", root);
+         tr
+     };
+-    let under = |tag: &HashTag, com: &Commitment, o: &OpeningZk, tr: &mut Transcript| zpcs::verify_zk_tagged(&r2.params, &r2.zko, com, &claims, o, &r2.ntt, tr, tag);
++    let under = |tag: &HashTag, com: &Commitment, o: &OpeningZk, tr: &mut Transcript| zpcs::verify_zk_tagged_encoding(&r2.params, &r2.zko, com, &claims, o, &r2.ntt, tr, tag, crate::pcs::row_encoding_for_tag(tag));
+     // 1. the Merkle keys alone
+     let c = w16.commit(data.clone(), 72);
+     let com = c.commitment();
+@@ -1458,12 +1461,23 @@
+     assert!(!rhos.contains(".pow(") && !rhos.contains("powers"), "the proximity rho is built from powers");
+     let tr_src = source("../zkp-core/src/transcript.rs");
+     assert!(body(&tr_src, "pub fn challenge_fp2_vec(").contains("(0..n).map(|_| self.challenge_fp2()).collect()"), "challenge_fp2_vec is no longer n independent squeezes");
+-    for f in ["pub fn verify_zk_tagged(", "pub fn open_zk<"] {
++    // B1: the old API is a thin, pinned evaluation-mode wrapper; both
++    // regular bases execute the explicit implementation below.
++    let wrapper = body(&pcs, "pub fn verify_zk_tagged(");
++    let inner = wrapper[wrapper.find('{').expect("wrapper body") + 1..].trim_end_matches('}').trim();
++    assert_eq!(inner, "verify_zk_tagged_encoding(params, zk, cm, claims, opening, ntt, tr, tag, ZkRowEncoding::Evaluations)", "the legacy verifier no longer delegates unchanged to evaluation mode");
++    for f in ["pub fn verify_zk_tagged_encoding(", "pub fn open_zk<"] {
+         let b = body(&pcs, f);
+         let (v, p, i) = (b.find("absorb_fp2(b\"pcs-vec\"").expect("pcs-vec"), b.find("absorb_fp2(b\"pcs-prox\"").expect("pcs-prox"), b.find("challenge_indices(").expect("indices"));
+         assert!(v < p && p < i, "{f}: the indices are not drawn after both vectors are absorbed");
+     }
+-    assert!(body(&pcs, "pub fn verify_zk_tagged(").contains("path.len() != depth"), "verify_zk_tagged no longer checks the path length");
++    assert!(body(&pcs, "pub fn verify_zk_tagged_encoding(").contains("path.len() != depth"), "the shared tagged verifier no longer checks the path length");
++    let adapter = source("src/pcs.rs");
++    let dispatch = body(&adapter, "pub fn verify_zk_tagged(");
++    assert!(dispatch.contains("match row_encoding_for_tag(tag)"), "the adapter no longer selects the basis from the trusted tag");
++    assert!(dispatch.contains("ZkRowEncoding::Evaluations => zkp_core::pcs::verify_zk_tagged("), "the legacy route bypasses the pinned evaluation wrapper");
++    assert!(dispatch.contains("ZkRowEncoding::Coefficients => zkp_core::pcs::verify_zk_tagged_encoding("), "the coefficient route bypasses the shared tagged verifier");
++    assert!(!dispatch.contains("zkp_core::pcs::verify_zk("), "the adapter calls the untagged verifier");
+     // the vectors decide the indices
+     let sh = built(shape::W16R2_RUNG_H24);
+     let rig = Rig::profile(&sh);
+@@ -3116,3 +3130,504 @@
+     }
+     std::env::remove_var("HL_GPU");
+ }
++
++// B1 prototype gates, appended to w16r2_tests so the existing test-only
++// chain and frame decoders are reused without changing their old behavior.
++#[test]
++#[ignore = "B1: native D55 rung proof and malicious controls; guarded, alone"]
++fn b1_r3_d55_rung_receipt_and_boundary_endpoint_controls() {
++    use super::run::fork::verify_run_with_forks;
++    let r=RungRun::new(shape::W16R3_RUNG_H24,3);
++    let (st,rc)=r.d55(113);
++    let blocks=r.blocks();
++    let fr=ForkRun::new(&st,D55OptIn::unreviewed_prototype()).unwrap();
++    verify_run_with_forks(&fr,&blocks,&rc,3).expect("B1 D55 receipt verifies");
++    let mut swapped=rc.clone();swapped.forks.swap(0,1);
++    assert!(verify_run_with_forks(&fr,&blocks,&swapped,3).is_err(),"swapped forks accepted");
++    let other=RungRun::new(shape::W16R2_RUNG_H24,3);
++    let (old_st,_)=other.statement(113);
++    let old_fr=ForkRun::new(&old_st,D55OptIn::unreviewed_prototype()).unwrap();
++    assert!(verify_run_with_forks(&old_fr,&other.blocks(),&rc,3).is_err(),"R3 receipt replayed as R2");
++    let mut refused=2;
++    for which in 0..4 {
++        for pad in [false,true] {
++            let mut tail=TailBytes::decode(&st,&rc);
++            let opening=tail_opening(&mut tail.t,which);
++            if pad {bump_prox_pad(opening,1<<r.sh.endpoint_log_n);} else {bump_column(opening);}
++            let changed=ForkReceipt{tail:tail.encode(),..rc.clone()};
++            assert!(verify_run_with_forks(&fr,&blocks,&changed,3).is_err(),"tail opening {which} pad={pad} accepted");
++            refused+=1;
++        }
++    }
++    eprintln!("B1-D55-RUNG verified {} B; {refused} malicious controls refused (fork order, profile replay, both boundaries, both endpoints, columns and proximity pads)",rc.bytes());
++}
++
++#[cfg(feature="gpu-metal")]
++#[test]
++#[ignore = "B1: N=6 profile A/B at real 8B T128 geometry; guarded, alone"]
++fn b1_r2_against_r3_d55_n6_both_orders_every_receipt_verified() {
++    use super::run::fork::{prove_run_with_forks,verify_run_with_forks,RepeatBlock};
++    assert!(crate::gpu::enabled() && crate::gpu::required(),"run with HL_GPU=1 HL_GPU_REQUIRED=1");
++    let l=32usize;let n=6usize;
++    let passes=std::env::var("HL_B1_AB_PASSES").ok().map(|v|v.parse::<usize>().expect("integer passes")).unwrap_or(6);
++    assert!(passes>=6 && passes%2==0,"at least six paired passes, equally split across arm orders");
++    let arms=[RungRun::new(shape::W16R2_8B_T128_H24,l),RungRun::new(shape::W16R3_8B_T128_H24,l)];
++    assert_eq!(arms[0].xs,arms[1].xs,"the profile switch changed the synthetic witness chain");
++    let before=crate::gpu::metal_stats().0;
++    let mut ctx=32u8;
++    let mut call=|ai:usize,pass:Option<usize>| {
++        let a=&arms[ai];let label=if ai==0 {"r2"} else {"b1"};
++        let mut src=a.chain();
++        let (st,owners)=a.statement(ctx);ctx=ctx.wrapping_add(1);
++        let fr=ForkRun::new(&st,D55OptIn::unreviewed_prototype()).unwrap();
++        let blocks=RepeatBlock::new(&a.blk,l);
++        let timeline=crate::gpu::gpu_timeline_start();
++        let t=std::time::Instant::now();
++        let (rc,stats)=prove_run_with_forks(&fr,&blocks,&mut src,owners,n).expect("B1 A/B proof");
++        let wall=t.elapsed().as_secs_f64();
++        let spans=crate::gpu::gpu_timeline_take();
++        let bytes=rc.bytes();
++        assert_eq!(bytes,818_728_672,"B1 changes row basis, not frame lengths");
++        let tv=std::time::Instant::now();
++        verify_run_with_forks(&fr,&blocks,&rc,n).expect("every cold and measured B1 A/B receipt verifies");
++        let verify=tv.elapsed().as_secs_f64();
++        if let Some(p)=pass {
++            // Exact A11 parser format. Verification is beside, outside this clock.
++            eprintln!("D55-AB GPU-AB W16R3_B1 L{l} T{} forks N{n} [{label}] pass {p}: wall {wall:.6} s = {:.3} proved tok/s; preflight {:.6} s, commit {:.6} s, forks {:.6} s, join {:.6} s; receipt {bytes} B",a.sh.tokens,a.sh.tokens as f64/wall,stats.preflight_s,stats.commit_s,stats.forks_s,stats.join_s);
++            eprintln!("B1-AB-VERIFY [{label}] pass {p}: {verify:.6} s AFTER clock; receipt verified; proof-only synthetic diagonal weights, witnesses prepared before clock");
++            eprintln!("B1-AB-GPU [{label}] pass {p}: {}",crate::gpu::gpu_timeline_report(&spans,timeline,timeline+wall));
++        } else {
++            eprintln!("B1-AB-COLD [{label}]: proof {wall:.6} s, verify {verify:.6} s separately; {bytes} B, verified");
++        }
++    };
++    call(0,None);call(1,None);
++    for p in 0..passes {
++        let order=if p%2==0 {[0,1]} else {[1,0]};
++        for ai in order {call(ai,Some(p));}
++    }
++    assert!(crate::gpu::metal_stats().0>before,"no device commitments executed");
++    eprintln!("B1-AB COMPLETE: N={n} workers, {passes} passes, both arm orders, all {} receipts verified; verification excluded from proof-only wall",2*(passes+1));
++}
++
++// B1 coefficient-basis D59 controls: actual native encoder and verifier.
++mod b1_d59_coeff_controls {
++    use super::*;
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_a_a_far_matrix_is_rejected_at_the_column_test() {
++
++    let sh = built(shape::W16R3_RUNG_H24);
++    let rig = Rig::profile(&sh);
++    let (q, n) = (shape::W16R2_OPENED_COLS, 1usize << shape::W16R2_LOG_COLS);
++    let nn = n * shape::W16R2_INV_RATE;
++    assert_eq!((rig.n(), rig.nn(), rig.zko.q_pad, rig.e()), (n, nn, q, (nn - n - q) / 2));
++    assert_the_replica_is_open_zk(&rig, 1);
++    let data = rig.matrix(2);
++    let claims = [rig.claim(&data)];
++    let mut c = rig.commit(data, 2);
++    let far = distinct_columns(rig.e() + 1, rig.nn(), 3);
++    corrupt(&mut c, &rig.tag, &far, 4);
++    let root = c.commitment().root;
++    let (o, drawn, _) = open_as(&c, &mut rig.transcript(&root), &Cheat::default());
++    let hit = drawn.iter().filter(|j| far.contains(j)).count();
++    let e = rig.verify(&c.commitment(), &claims, &o).expect_err("CONTROL (a): A FAR MATRIX WAS ACCEPTED");
++    assert!(e.contains("disagrees with clear vector"), "{e}");
++    eprintln!("B1-R3 control (a) far matrix ({} of {} columns off the code, e = {}), {hit} of {} sampled columns in the far set: REJECTED: {e}", far.len(), rig.nn(), rig.e(), drawn.len());
++    
++    let rig8 = Rig::profile(&built(shape::W16R3_8B_T128_H24));
++    let data = rig8.matrix(5);
++    let claims = [rig8.claim(&data)];
++    let mut c = rig8.commit(data, 5);
++    corrupt(&mut c, &rig8.tag, &distinct_columns(rig8.e() + 1, rig8.nn(), 6), 7);
++    let (o, _, _) = open_as(&c, &mut rig8.transcript(&c.commitment().root), &Cheat::default());
++    let e = rig8.verify(&c.commitment(), &claims, &o).expect_err("CONTROL (a) at the 8B keys: ACCEPTED");
++    assert!(e.contains("disagrees with clear vector"), "{e}");
++    
++    let toy = Rig::at(&sh, PcsParams { log_cols: 4, inv_rate: 2, num_col_checks: 4 }, 4);
++    assert_eq!((toy.n(), toy.nn(), toy.e()), (16, 32, 6));
++    assert_the_replica_is_open_zk(&toy, 8);
++    let trials = 40_000u64;
++    let mut accepted = 0u64;
++    for t in 0..trials {
++        let data = toy.matrix(100 + t);
++        let claims = [toy.claim(&data)];
++        let mut c = toy.commit(data, 100 + t);
++        corrupt(&mut c, &toy.tag, &distinct_columns(toy.e() + 1, toy.nn(), 20_000 + t), 40_000 + t);
++        let (o, _, _) = open_as(&c, &mut toy.transcript(&c.commitment().root), &Cheat::default());
++        accepted += u64::from(toy.verify(&c.commitment(), &claims, &o).is_ok());
++    }
++    let (rate, bound) = (accepted as f64 / trials as f64, toy.bound());
++    let sigma = (bound * (1.0 - bound) / trials as f64).sqrt();
++    eprintln!("B1-R3 control (a) toy rate 1/2 (n 16, N 32, Q 4, e 6): {accepted} of {trials} far matrices accepted = {rate:.4}; the lemma's (1 - (e+1)/N)^Q = {bound:.4} (sigma {sigma:.4})");
++    assert!(rate <= bound + 5.0 * sigma, "the far-matrix acceptance rate {rate} exceeds the lemma's bound {bound}");
++    assert!(rate >= bound - 5.0 * sigma, "the far-matrix acceptance rate {rate} is far below the exact rate {bound}: the rig does not model the attack");
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_b_a_wrong_opened_column_is_rejected() {
++
++    let (sh, blk, w) = rung_case(shape::W16R3_RUNG_H24);
++    let rig = Rig::profile(&sh);
++    let data = rig.matrix(11);
++    let claims = [rig.claim(&data)];
++    let c = rig.commit(data, 11);
++    let root = c.commitment().root;
++    let (honest, drawn, _) = open_as(&c, &mut rig.transcript(&root), &Cheat::default());
++    rig.verify(&c.commitment(), &claims, &honest).expect("the honest opening");
++    let mut o = honest.clone();
++    o.columns[0].1[2] = o.columns[0].1[2].add(Fp::ONE);
++    let e = rig.verify(&c.commitment(), &claims, &o).expect_err("CONTROL (b): AN EDITED COLUMN WAS ACCEPTED");
++    assert!(e.contains("Merkle path"), "{e}");
++    eprintln!("B1-R3 control (b) an opened column with one entry changed: REJECTED: {e}");
++    let other = (0..rig.nn()).find(|j| !drawn.contains(j)).unwrap();
++    let mut o = honest.clone();
++    let Store::Host { encoded } = &c.cm.store else { panic!() };
++    o.columns[0] = (other, (0..ROWS).map(|i| encoded[i * rig.nn() + other]).collect(), c.salts[other], c.cm.tree.path(other));
++    let e = rig.verify(&c.commitment(), &claims, &o).expect_err("CONTROL (b): A COMMITTED COLUMN AT AN UNDRAWN INDEX WAS ACCEPTED");
++    assert!(e.contains("!= sampled"), "{e}");
++    eprintln!("B1-R3 control (b) a committed column (valid path) at an undrawn index: REJECTED: {e}");
++    
++    let core = prove(&sh, &blk, w).unwrap();
++    verify(&sh, &blk, &core).expect("the honest W16R2 rung core");
++    for which in ["A", "H"] {
++        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
++        let o = if which == "A" { &mut bad.a_open } else { &mut bad.h_open };
++        o.columns[0].1[0] = o.columns[0].1[0].add(Fp::ONE);
++        let e = verify(&sh, &blk, &bad).expect_err("CONTROL (b): AN EDITED BLOCK COLUMN WAS ACCEPTED");
++        assert!(e.starts_with(&format!("{which}: pcs zk: Merkle path")), "{e}");
++        eprintln!("B1-R3 control (b) rung block, one {which} column entry changed: REJECTED: {e}");
++        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
++        let o = if which == "A" { &mut bad.a_open } else { &mut bad.h_open };
++        let k = (1..o.columns.len()).find(|&k| o.columns[k].0 != o.columns[0].0).unwrap();
++        o.columns.swap(0, k);
++        let e = verify(&sh, &blk, &bad).expect_err("CONTROL (b): SWAPPED BLOCK COLUMNS WERE ACCEPTED");
++        assert!(e.starts_with(&format!("{which}: pcs zk: column index")), "{e}");
++        eprintln!("B1-R3 control (b) rung block, two {which} columns (each with its valid path) swapped: REJECTED: {e}");
++    }
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_c_a_column_set_chosen_before_the_challenge_is_rejected() {
++
++    let sh = built(shape::W16R3_RUNG_H24);
++    let rig = Rig::profile(&sh);
++    let q = rig.params.num_col_checks;
++    let preset = distinct_columns(q, rig.nn(), 21);
++    let data = rig.matrix(22);
++    let claims = [rig.claim(&data)];
++    let mut c = rig.commit(data, 22);
++    let rest: Vec<usize> = (0..rig.nn()).filter(|j| !preset.contains(j)).collect();
++    corrupt(&mut c, &rig.tag, &rest, 23);
++    let com = c.commitment();
++    let (o, drawn, [rho_g, rho_p]) = open_as(&c, &mut rig.transcript(&com.root), &Cheat { preset: Some(preset.clone()), ..Cheat::default() });
++    
++    let pows = zpcs::coset_powers(rig.zko.coset, rig.nn());
++    let enc = |v: &[Fp2]| -> (Vec<Fp>, Vec<Fp>) {
++        let n = rig.n();
++        let re: Vec<Fp> = v.iter().map(|x| x.c0).collect();
++        let im: Vec<Fp> = v.iter().map(|x| x.c1).collect();
++        let (mut a, mut b) = (vec![Fp::ZERO; rig.nn()], vec![Fp::ZERO; rig.nn()]);
++        zpcs::encode_row_zk_encoding(&rig.ntt, &re[..n], &re[n..], &pows, &mut a, rig.encoding());
++        zpcs::encode_row_zk_encoding(&rig.ntt, &im[..n], &im[n..], &pows, &mut b, rig.encoding());
++        (a, b)
++    };
++    let encs = [enc(&o.group_vecs[0]), enc(&o.prox_vec)];
++    for (j, col, salt, path) in &o.columns {
++        let leaf = zpcs::salt_leaf_keyed(&zpcs::hash_columns_keyed(col, col.len(), 1, rig.tag.column_key())[0], salt, rig.tag.leaf_key());
++        assert!(MerkleTree::verify_path_keyed(&com.root, *j, &leaf, path, rig.tag.node_key()), "a preset column's path fails");
++        for (rho, (re, im)) in [&rho_g, &rho_p].into_iter().zip(encs.iter()) {
++            let acc = (0..ROWS).fold(Fp2::ZERO, |a, i| a.add(rho[i].mul_base(col[i])));
++            assert_eq!(acc, Fp2::new(re[*j], im[*j]), "a preset column disagrees with a clear vector: the positive control is broken");
++        }
++    }
++    let caught = drawn.iter().filter(|j| !preset.contains(j)).count();
++    let e = rig.verify(&com, &claims, &o).expect_err("CONTROL (c): A PRE-CHOSEN COLUMN SET WAS ACCEPTED");
++    assert!(e.contains("!= sampled"), "{e}");
++    eprintln!("B1-R3 control (c) {q} columns chosen before any challenge, the matrix honest on them and off the code on the other {} (every per-column check passes on the preset: positive control); {caught} of the {q} transcript-drawn columns are off the code: REJECTED: {e}", rest.len());
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_d_a_forged_pad_half_is_rejected() {
++
++    let (sh, blk, w) = rung_case(shape::W16R3_RUNG_H24);
++    let rig = Rig::profile(&sh);
++    let n = rig.n();
++    for (what, cheat, vec) in [
++        ("the group vector's first pad entry + 1", Cheat { group_pad: Some(Fp2::ONE), ..Cheat::default() }, 0),
++        ("the proximity vector's first pad entry + 1", Cheat { prox_pad: Some(Fp2::ONE), ..Cheat::default() }, 1),
++    ] {
++        let data = rig.matrix(31);
++        let claims = [rig.claim(&data)];
++        let c = rig.commit(data, 31);
++        let (o, _, _) = open_as(&c, &mut rig.transcript(&c.commitment().root), &cheat);
++        let e = rig.verify(&c.commitment(), &claims, &o).expect_err("CONTROL (d): A FORGED PAD HALF WAS ACCEPTED");
++        assert!(e.contains(&format!("disagrees with clear vector {vec}")), "{e}");
++        eprintln!("B1-R3 control (d) {what} (absorbed, columns redrawn; the claim check passes): REJECTED: {e}");
++    }
++    
++    let (nn, k, q) = (rig.nn(), rig.k(), rig.zko.q_pad);
++    assert_eq!((rig.params.num_col_checks, q), (shape::W16R2_OPENED_COLS, shape::W16R2_OPENED_COLS));
++    let cc = close_case(&rig, &coset_points(&rig), 0, 32);
++    let (v, bad, _) = close_attempt(&rig, &cc, 33);
++    assert_eq!(bad, cc.r, "POSITIVE CONTROL: the max-agreement forgery does not fail exactly on the N - K + 1 columns outside Z");
++    let e = v.expect_err("CONTROL (d): THE MAX-AGREEMENT FORGERY WAS ACCEPTED AT THE PROFILE");
++    assert!(e.contains("disagrees with clear vector 0"), "{e}");
++    eprintln!(
++        "B1-R3 control (d) profile geometry (n {n}, N {nn}, Q {q}, K {k}): the max-agreement forgery (honest U, a false claim, both vectors + dec(D0), D0 zero on K - 1 = {} columns) disagrees on exactly {} columns; accepted with probability ((K - 1)/N)^Q = 2^{:.3}: REJECTED: {e}",
++        k - 1,
++        bad.len(),
++        q as f64 * ((k - 1) as f64 / nn as f64).log2()
++    );
++    
++    let toy = Rig::at(&sh, PcsParams { log_cols: 4, inv_rate: 2, num_col_checks: 4 }, 4);
++    let (tn, tnn, tk, tq) = (toy.n(), toy.nn(), toy.k(), toy.zko.q_pad);
++    assert_eq!((tn, tnn, tk, tq), (16, 32, 20, 4));
++    let xs = coset_points(&toy);
++    
++    let mut accepted = 0u64;
++    for t in 0..4000u64 {
++        let data = toy.matrix(200 + t);
++        let claims = [toy.claim(&data)];
++        let c = toy.commit(data, 200 + t);
++        let delta = Fp2::new(Fp::new(1 + t), Fp::new(t / 3));
++        let (o, _, rhos) = open_as(&c, &mut toy.transcript(&c.commitment().root), &Cheat { group_pad: Some(delta), ..Cheat::default() });
++        assert_eq!(disagreeing_columns(&toy, &c, &o, &rhos).len(), tnn, "toy seed {t}: a pad entry + delta agrees with the matrix at some column (x^n - 1 vanishes nowhere on the coset)");
++        accepted += u64::from(toy.verify(&c.commitment(), &claims, &o).is_ok());
++    }
++    assert_eq!(accepted, 0, "a pad entry + delta was accepted although it disagrees at every column");
++    eprintln!("B1-R3 control (d) toy rate 1/2 (n 16, N 32, Q 4): the first pad entry + delta disagrees at all {tnn} columns on each of 4000 seeds, so it is accepted exactly never: {accepted} of 4000");
++    let trials = 20_000u64;
++    
++    let mut accepted = 0u64;
++    for t in 0..trials {
++        let cc = close_case(&toy, &xs, 0, 500_000 + t);
++        let (v, bad, _) = close_attempt(&toy, &cc, 600_000 + t);
++        assert_eq!(bad, cc.r, "toy seed {t}: POSITIVE CONTROL: the max-agreement forgery does not fail exactly outside Z");
++        accepted += u64::from(v.is_ok());
++    }
++    let exact = ((tk - 1) as f64 / tnn as f64).powi(tq as i32);
++    let (rate, sigma) = rate_and_sigma(accepted, trials, exact);
++    eprintln!("B1-R3 control (d) toy rate 1/2: the max-agreement forgery (both vectors + dec(D0), D0 zero on K - 1 = {} of {tnn} columns, a false claim): {accepted} of {trials} accepted = {rate:.4}; exact ((K - 1)/N)^Q = {exact:.4} (sigma {sigma:.4}; tolerance 5 sigma both ways)", tk - 1);
++    assert!(rate <= exact + 5.0 * sigma, "the max-agreement forgery is accepted ABOVE its exact rate: the column test is weaker than counted");
++    assert!(rate >= exact - 5.0 * sigma, "the max-agreement forgery is accepted BELOW its exact rate: the rig does not model it");
++    
++    let mut accepted = 0u64;
++    for t in 0..trials {
++        let perm = distinct_columns(tnn, tnn, 700_000 + t);
++        let (zp, rest) = perm.split_at(tq - 1);
++        let mut shift = vec![Fp::ZERO; tn];
++        shift.extend(vanishing_on(&xs, zp));
++        let data = toy.matrix(800_000 + t);
++        let claims = [toy.claim(&data)];
++        let c = toy.commit(data, 800_000 + t);
++        let (o, _, rhos) = open_as(&c, &mut toy.transcript(&c.commitment().root), &Cheat { row0_shift: Some(shift), ..Cheat::default() });
++        let mut want = rest.to_vec();
++        want.sort_unstable();
++        assert_eq!(disagreeing_columns(&toy, &c, &o, &rhos), want, "toy seed {t}: POSITIVE CONTROL: the pad-only forgery does not agree on exactly its q - 1 chosen columns");
++        accepted += u64::from(toy.verify(&c.commitment(), &claims, &o).is_ok());
++    }
++    let exact = ((tq - 1) as f64 / tnn as f64).powi(tq as i32);
++    let (mean, sd) = (exact * trials as f64, (exact * (1.0 - exact) * trials as f64).sqrt());
++    eprintln!("B1-R3 control (d) toy rate 1/2: the best pad-only forgery (the pad halves + delta, delta zero on q - 1 = {} columns, the true claim): {accepted} of {trials} accepted; exact ((q - 1)/N)^Q = {exact:.3e}, {mean:.2} expected (sd {sd:.2}; tolerance 5 sd above)", tq - 1);
++    assert!(accepted as f64 <= mean + 5.0 * sd, "the pad-only forgery is accepted above its exact rate: a pad half is not bound like a data half");
++    
++    let core = prove(&sh, &blk, w).unwrap();
++    let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
++    bad.a_open.group_vecs[0][n] = bad.a_open.group_vecs[0][n].add(Fp2::ONE);
++    let e = verify(&sh, &blk, &bad).expect_err("CONTROL (d): A FORGED PAD ENTRY IN A BLOCK PROOF WAS ACCEPTED");
++    assert!(e.starts_with("A: pcs zk"), "{e}");
++    eprintln!("B1-R3 control (d) rung block, A group vector 0's first pad entry + 1: REJECTED: {e}");
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_e_a_receipt_at_another_rate_or_q_is_rejected() {
++
++    let (sh, blk, w) = rung_case(shape::W16R3_RUNG_H24);
++    let (s4, b4, w4) = rung_case(shape::W16_RUNG_H24);
++    let quarter = prove(&s4, &b4, w4).unwrap();
++    verify(&s4, &b4, &quarter).expect("the honest W16 rung core verifies under its own profile");
++    let e = verify(&sh, &blk, &quarter).expect_err("CONTROL (e): A RATE-1/4 RECEIPT VERIFIED UNDER W16R2");
++    assert!(e.contains("Merkle path of 16 entries") && e.contains("15 deep"), "{e}");
++    eprintln!("B1-R3 control (e) the honest rate-1/4 (Q 256) W16 proof of the same block under the W16R2 verifier: REJECTED: {e}");
++    let core = prove(&sh, &blk, w).unwrap();
++    let n = 1usize << sh.log_cols;
++    let edits: [(&str, fn(&mut OpeningZk, usize), &str); 3] = [
++        ("one A column dropped (Q - 1)", |o, _| { o.columns.pop(); }, "A: pcs zk: wrong number of columns"),
++        ("one A column added (Q + 1)", |o, _| { let c = o.columns[0].clone(); o.columns.push(c); }, "A: pcs zk: wrong number of columns"),
++        ("every A clear vector cut to n + 256 (256 pads)", |o, n| { for v in o.group_vecs.iter_mut() { v.truncate(n + 256); } o.prox_vec.truncate(n + 256); }, "A: pcs zk: group vector 0 has length 16640"),
++    ];
++    for (what, edit, want) in edits {
++        let mut bad = CoreProof { slots: core.slots.clone(), mask_open: core.mask_open.clone(), a_open: core.a_open.clone(), h_open: core.h_open.clone(), io_claims: core.io_claims.clone(), order: core.order.clone(), ..core };
++        edit(&mut bad.a_open, n);
++        let e = verify(&sh, &blk, &bad).expect_err("CONTROL (e): A RECEIPT WITH ANOTHER Q VERIFIED");
++        assert!(e.starts_with(want), "{what}: {e}");
++        eprintln!("B1-R3 control (e) rung block, {what}: REJECTED: {e}");
++    }
++    verify(&sh, &blk, &core).expect("the unedited W16R2 core verifies");
++    
++    let rig = Rig::profile(&sh);
++    let q = shape::W16R2_OPENED_COLS;
++    for (what, params, q_pad, want) in [
++        ("rate 1/2, Q 256, 256 pads".to_string(), PcsParams { log_cols: 14, inv_rate: 2, num_col_checks: 256 }, 256, "group vector 0 has length 16640"),
++        (format!("rate 1/2, Q {}, {q} pads", q - 1), PcsParams { log_cols: 14, inv_rate: 2, num_col_checks: q - 1 }, q, "wrong number of columns"),
++        (format!("rate 1/4, Q {q}, {q} pads"), PcsParams { log_cols: 14, inv_rate: 4, num_col_checks: q }, q, "Merkle path of 16 entries"),
++    ] {
++        let other = Rig::at(&sh, params, q_pad);
++        let data = other.matrix(41);
++        let claims = [other.claim(&data)];
++        let c = other.commit(data, 41);
++        let com = c.commitment();
++        let o = zpcs::open_zk(&c, &claims, &mut other.transcript(&com.root));
++        other.verify(&com, &claims, &o).expect("the opening verifies at its own geometry");
++        let e = rig.verify(&com, &claims, &o).expect_err("CONTROL (e): AN OPENING AT ANOTHER GEOMETRY VERIFIED UNDER W16R2");
++        assert!(e.contains(want), "{what}: {e}");
++        eprintln!("B1-R3 control (e) an honest opening made at {what}, under the W16R2 profile's verifier: REJECTED: {e}");
++    }
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_f_the_lemmas_close_case_is_accepted_at_exactly_the_counted_rate() {
++
++    
++    let q = shape::W16R2_OPENED_COLS;
++    let base = built(shape::W16R3_RUNG_H24);
++    assert_eq!((base.log_cols, base.inv_rate, base.opened_cols), (shape::W16R2_LOG_COLS, shape::W16R2_INV_RATE, q));
++    let rig = Rig::profile(&base);
++    let (n, nn, k, e) = (rig.n(), rig.nn(), rig.k(), rig.e());
++    assert_eq!(
++        (n, nn, rig.params.num_col_checks, rig.zko.q_pad, k, e),
++        (1 << base.log_cols, (1 << base.log_cols) * base.inv_rate, q, q, (1 << base.log_cols) + q, ((1 << base.log_cols) * (base.inv_rate - 1) - q) / 2),
++        "the rig is not at the profile's own PCS geometry with q_pad = Q"
++    );
++    assert_the_replica_is_open_zk(&rig, 60);
++    let t = std::time::Instant::now();
++    let cc = close_case(&rig, &coset_points(&rig), e, 61);
++    let build_s = t.elapsed().as_secs_f64();
++    assert_eq!((cc.s.len(), cc.r.len()), (e, nn - (k - 1) - e));
++    
++    let counted = shape::column_term_log2(ColumnRegime::UniqueDecoding, base.log_cols, base.inv_rate, q);
++    assert!((counted - base.regular_column_terms_log2().0).abs() < 1e-12, "the profile does not count its regular openings at the unique-decoding term");
++    let attained = q as f64 * (1.0 - cc.r.len() as f64 / nn as f64).log2();
++    if (nn - k) % 2 == 0 {
++        assert_eq!(cc.r.len(), e + 1, "N - K is even, so the cheater should fail on exactly e + 1 columns");
++        assert!((attained - counted).abs() < 1e-9, "the close case attains 2^{attained} per opening, the count is 2^{counted}");
++    } else {
++        assert!(attained <= counted + 1e-9, "the close case is accepted MORE often than counted: 2^{attained} > 2^{counted}");
++    }
++    for (i, spec) in shape::W16R3_PROFILES.iter().enumerate() {
++        let rig = Rig::profile(&built(spec.profile));
++        assert_eq!((rig.n(), rig.nn(), rig.k(), rig.e()), (n, nn, k, e), "{}: another geometry", spec.name);
++        let (v, bad, drawn) = close_attempt(&rig, &cc, 62 + i as u64);
++        assert_eq!(bad, cc.r, "{}: POSITIVE CONTROL: the cheater does not fail exactly on the columns outside Z and S", spec.name);
++        let err = v.expect_err("CONTROL (f): A FALSE CLAIM ON A CLOSE MATRIX WAS ACCEPTED AT THE PROFILE GEOMETRY");
++        assert!(err.contains("disagrees with clear vector 0"), "{}: {err}", spec.name);
++        let at: usize = err.strip_prefix("pcs zk: column ").and_then(|s| s.split(' ').next()).and_then(|s| s.parse().ok()).unwrap_or_else(|| panic!("{}: no column in `{err}`", spec.name));
++        assert!(cc.r.binary_search(&at).is_ok(), "{}: rejected at column {at}, which is not one of the e + 1 columns outside Z and S", spec.name);
++        let hit = drawn.iter().filter(|j| cc.r.binary_search(j).is_ok()).count();
++        eprintln!(
++            "B1-R3 control (f) {} (n {n}, N {nn}, Q = q_pad {q}, K {k}, e {e}): U = Enc + D0 on |S| = {} columns of row 0 (inside the unique-decoding radius), D0 zero on |Z| = K - 1 = {} columns, both vectors + dec(D0), a FALSE claim; POSITIVE CONTROL: they disagree with rho^T U on exactly the {} columns of R; {hit} of {} drawn columns in R: REJECTED: {err}",
++            spec.name,
++            cc.s.len(),
++            k - 1,
++            cc.r.len(),
++            drawn.len()
++        );
++    }
++    let verdict = if (nn - k) % 2 == 0 { "EQUAL: the count is attained" } else { "the attack is one column short of the count (N - K odd)" };
++    eprintln!("B1-R3 control (f) profile geometry: per opening the close case is accepted with (1 - |R|/N)^Q = 2^{attained:.3} (|R| = {} measured), the counted unique-decoding term is 2^{counted:.3}: {verdict} (D0 built and checked in {build_s:.2} s)", cc.r.len());
++    
++    let toy = Rig::at(&base, PcsParams { log_cols: 4, inv_rate: 2, num_col_checks: 4 }, 4);
++    assert_the_replica_is_open_zk(&toy, 9);
++    let (tnn, tk, te, tq) = (toy.nn(), toy.k(), toy.e(), toy.zko.q_pad);
++    assert_eq!((toy.n(), tnn, tk, te, tq), (16, 32, 20, 6, 4));
++    let xs = coset_points(&toy);
++    let trials = 20_000u64;
++    let mut accepted = 0u64;
++    for t in 0..trials {
++        let cc = close_case(&toy, &xs, te, 300_000 + t);
++        let (v, bad, _) = close_attempt(&toy, &cc, 100_000 + t);
++        assert_eq!(bad, cc.r, "toy seed {t}: POSITIVE CONTROL: the cheater does not fail exactly on R");
++        accepted += u64::from(v.is_ok());
++    }
++    let r = tnn - (tk - 1) - te;
++    let exact = (1.0 - r as f64 / tnn as f64).powi(tq as i32);
++    let bound = toy.bound();
++    assert!((tnn - tk) % 2 == 0 && r == te + 1 && (exact - bound).abs() < 1e-12, "the toy's exact rate {exact} is not the lemma's bound {bound}");
++    let (rate, sigma) = rate_and_sigma(accepted, trials, exact);
++    eprintln!("B1-R3 control (f) toy rate 1/2 (n 16, N 32, Q 4, K {tk}, e {te}): {accepted} of {trials} close-case false claims accepted = {rate:.4}; exact (1 - (e+1)/N)^Q = {exact:.4} (sigma {sigma:.4}; tolerance 5 sigma both ways)");
++    assert!(rate <= exact + 5.0 * sigma, "the close case is accepted ABOVE (1 - (e+1)/N)^Q: the lemma's bound is broken");
++    assert!(rate >= exact - 5.0 * sigma, "the close case is accepted BELOW its exact rate: the rig does not model the attack");
++
++    }
++    #[test]
++    #[ignore="B1: coefficient D59 adversarial control; run under resource guard"]
++    fn b1_control_g_a_replay_at_the_same_geometry_under_another_profiles_keys_is_rejected() {
++
++    let (r2s, w16s) = (built(shape::W16R3_RUNG_H24), built(shape::W16R3_SHIELD_T128_H24));
++    let r2 = Rig::profile(&r2s);
++    let w16 = Rig::at(&w16s, r2.params, r2.zko.q_pad);
++    let q = shape::W16R2_OPENED_COLS;
++    assert_eq!((r2.params.inv_rate, r2.params.num_col_checks, r2.zko.q_pad), (shape::W16R2_INV_RATE, q, q));
++    let (a, b) = (&r2.tag, &w16.tag);
++    assert!(a.column_key() != b.column_key() && a.leaf_key() != b.leaf_key() && a.node_key() != b.node_key() && a.transcript_key() != b.transcript_key(), "the two profiles share a key");
++    let data = r2.matrix(71);
++    let claims = [r2.claim(&data)];
++    let at_domain = |domain: &[u8], root: &[u8; 32]| {
++        let mut tr = protocol::tagged_transcript(&r2s, domain);
++        tr.absorb(b"root", root);
++        tr
++    };
++    let under = |tag: &HashTag, com: &Commitment, o: &OpeningZk, tr: &mut Transcript| zpcs::verify_zk_tagged_encoding(&r2.params, &r2.zko, com, &claims, o, &r2.ntt, tr, tag, crate::pcs::row_encoding_for_tag(tag));
++    
++    let c = w16.commit(data.clone(), 72);
++    let com = c.commitment();
++    let o = zpcs::open_zk(&c, &claims, &mut r2.transcript(&com.root));
++    under(b, &com, &o, &mut r2.transcript(&com.root)).expect("POSITIVE CONTROL: the opening verifies on W16R2's transcript with W16's Merkle keys");
++    let e = r2.verify(&com, &claims, &o).expect_err("CONTROL (g): AN OPENING UNDER W16'S MERKLE KEYS VERIFIED UNDER W16R2");
++    assert!(e.starts_with("pcs zk: Merkle path for column ") && e.ends_with(" fails"), "{e}");
++    eprintln!("B1-R3 control (g) 1. committed under W16's column/leaf/node keys, opened on W16R2's transcript, at W16R2's geometry (rate 1/2, Q {q}): REJECTED: {e}");
++    
++    let c = r2.commit(data.clone(), 73);
++    let com = c.commitment();
++    let o = zpcs::open_zk(&c, &claims, &mut w16.transcript(&com.root));
++    under(a, &com, &o, &mut w16.transcript(&com.root)).expect("POSITIVE CONTROL: the opening verifies under W16R2's Merkle keys on W16's transcript");
++    let e = r2.verify(&com, &claims, &o).expect_err("CONTROL (g): AN OPENING ON W16'S FIAT-SHAMIR KEY VERIFIED UNDER W16R2");
++    assert_eq!(e, "pcs zk: group 0: <v, c> != combined claim");
++    eprintln!("B1-R3 control (g) 2. committed under W16R2's keys, opened on a transcript under W16's Fiat-Shamir key: REJECTED: {e}");
++    
++    let o = zpcs::open_zk(&c, &claims, &mut at_domain(w16s.profile.as_bytes(), &com.root));
++    under(a, &com, &o, &mut at_domain(w16s.profile.as_bytes(), &com.root)).expect("POSITIVE CONTROL: the opening verifies on its own domain");
++    let e = under(a, &com, &o, &mut at_domain(r2s.profile.as_bytes(), &com.root)).expect_err("CONTROL (g): AN OPENING ON THE W16 DOMAIN VERIFIED ON THE W16R2 DOMAIN");
++    assert_eq!(e, "pcs zk: group 0: <v, c> != combined claim");
++    eprintln!("B1-R3 control (g) 3. W16R2's keys, the transcript constructed on the W16 profile string, verified on the W16R2 string: REJECTED: {e}");
++    
++    let c = w16.commit(data, 74);
++    let com = c.commitment();
++    let o = zpcs::open_zk(&c, &claims, &mut w16.transcript(&com.root));
++    w16.verify(&com, &claims, &o).expect("POSITIVE CONTROL: the W16-keyed opening at this geometry verifies under W16's keys");
++    let e = r2.verify(&com, &claims, &o).expect_err("CONTROL (g): A W16-KEYED OPENING AT THE W16R2 GEOMETRY VERIFIED UNDER W16R2");
++    assert_eq!(e, "pcs zk: group 0: <v, c> != combined claim");
++    eprintln!("B1-R3 control (g) 4. a whole W16-keyed opening at W16R2's geometry: REJECTED: {e}");
++
++    }
++    #[test]
++    #[ignore="B1: old encoder under the exact R3 tag; guarded"]
++    fn b1_old_encoder_under_the_r3_tag_is_refused() {
++        let rig=Rig::profile(&built(shape::W16R3_RUNG_H24));
++        assert_eq!(rig.encoding(),zpcs::ZkRowEncoding::Coefficients);
++        let data=rig.matrix(20261105);let claims=[rig.claim(&data)];
++        let mut rng=ZkRng::new(20261105,b"public B1 old encoder control");
++        let mut old=zpcs::commit_zk_owned_with_tag(&zpcs::Cpu,&rig.params,data.clone(),&rig.ntt,&rig.zko,&mut rng,&rig.tag);
++        old.mask_rows=vec![DATA_ROWS];old.prox_mask_row=Some(DATA_ROWS+1);
++        let opening=zpcs::open_zk(&old,&claims,&mut rig.transcript(&old.commitment().root));
++        assert!(rig.verify(&old.commitment(),&claims,&opening).is_err(),"old basis accepted under exact R3 profile tag");
++        let honest=rig.commit(data,20261105);
++        let opening=zpcs::open_zk(&honest,&claims,&mut rig.transcript(&honest.commitment().root));
++        rig.verify(&honest.commitment(),&claims,&opening).expect("positive control: genuine coefficient opening verifies");
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r3_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/w16r3_tests.rs
+@@ -0,0 +1,145 @@
++//! B1 stage only: the R3 bundle is not frozen or privacy-qualified.
++use super::*;
++use super::layout::Layout;
++use super::range16_tests::{built,rung_case};
++use super::shape::{self,ColumnRegime};
++use super::w16r2_tests as reference;
++use crate::pcs::{self,ZkRowEncoding};
++
++#[test]
++fn b1_profile_policy_keeps_r2_and_selects_coefficients_for_exact_r3_tags() {
++    for (r2,r3) in [(shape::W16R2_RUNG_H24,shape::W16R3_RUNG_H24),
++                   (shape::W16R2_SHIELD_T128_H24,shape::W16R3_SHIELD_T128_H24),
++                   (shape::W16R2_8B_T128_H24,shape::W16R3_8B_T128_H24)] {
++        let (a,b)=(built(r2),built(r3));
++        assert_eq!(pcs::row_encoding_for_tag(&a.hash_tag()),ZkRowEncoding::Evaluations);
++        assert_eq!(pcs::row_encoding_for_tag(&b.hash_tag()),ZkRowEncoding::Coefficients);
++        assert_eq!((b.inv_rate,b.opened_cols,b.log_cols),(2,280,14));
++        assert_eq!(b.column_regime(),ColumnRegime::UniqueDecoding);
++        let (la,lb)=(Layout::for_shape(&a).unwrap(),Layout::for_shape(&b).unwrap());
++        assert_eq!((la.a_rows,la.h_rows,la.m_rows()),(lb.a_rows,lb.h_rows,lb.m_rows()));
++        assert_eq!(a.slots(),b.slots());
++        assert_ne!(a.hash_tag(),b.hash_tag());
++    }
++    assert_eq!(pcs::row_encoding_for_tag(&zkp_core::hashtag::HashTag::legacy()),ZkRowEncoding::Evaluations);
++    assert_eq!(pcs::row_encoding_for_tag(&zkp_core::hashtag::HashTag::for_profile("unregistered/public-control")),ZkRowEncoding::Evaluations);
++}
++
++#[test]
++#[ignore="B1: native rung proof, run alone under the resource guard"]
++fn b1_r3_rung_core_roundtrip_and_profile_and_opening_controls() {
++    let (sh,blk,w)=rung_case(shape::W16R3_RUNG_H24);
++    let core=reference::prove(&sh,&blk,reference::copy(&w)).unwrap();
++    reference::verify(&sh,&blk,&core).expect("B1 coefficient core verifies");
++    let mut other=sh.clone();other.profile=shape::W16R2_RUNG_H24;
++    assert!(reference::verify(&other,&blk,&core).is_err(),"R3 proof replayed as R2");
++    let mut bad=reference::prove(&sh,&blk,w).unwrap();
++    bad.a_open.group_vecs[0][0]=bad.a_open.group_vecs[0][0].add(crate::field::Fp2::ONE);
++    assert!(reference::verify(&sh,&blk,&bad).is_err(),"changed A clear vector accepted");
++    let (bytes,a,h,m,slots)=reference::core_bytes(&core);
++    eprintln!("B1-R3-RUNG core verified; bytes={bytes} A={a} H={h} M={m} slots={slots}; profile replay and changed opening refused");
++}
++
++#[cfg(feature="gpu-metal")]
++#[test]
++#[ignore="B1: changes HL_GPU; run alone on the Mac under the GPU guard"]
++fn b1_r3_rung_cpu_metal_digests_and_r2_golden() {
++    let (sh,blk,w)=rung_case(shape::W16R3_RUNG_H24);
++    std::env::remove_var("HL_GPU");
++    let cpu=reference::seeded_digest(&sh,&blk,reference::copy(&w));
++    let before=crate::gpu::metal_stats().0;
++    std::env::set_var("HL_GPU","1");
++    let metal=reference::seeded_digest(&sh,&blk,w);
++    std::env::remove_var("HL_GPU");
++    assert!(crate::gpu::metal_stats().0>before,"no GPU commitments executed");
++    assert_eq!(cpu,metal,"B1 CPU/Metal proof digests differ");
++    let (old,oldblk,oldw)=rung_case(shape::W16R2_RUNG_H24);
++    let old_digest=reference::seeded_digest(&old,&oldblk,oldw);
++    assert!(old_digest.starts_with("96e4f0b6"),"R2 golden moved: {old_digest}");
++    eprintln!("B1-R3-RUNG prototype CPU=Metal {cpu}; R2 golden {old_digest}");
++}
++
++#[test]
++fn b1_coefficient_encoder_full_pad_matrix_and_rank_at_q280() {
++    use crate::field::Fp;
++    use crate::ntt::NttTables;
++    use super::w16_privacy_gate_tests::{pad_codewords,pad_rank};
++    let sh=built(shape::W16R3_RUNG_H24);
++    let p=super::protocol::pcs_params_at(&sh);
++    let zk=pcs::ZkOpts::standard(&p);
++    let (n,nn,q)=(p.cols(),p.enc_cols(),zk.q_pad);
++    assert_eq!((n,nn,q),(16384,32768,280));
++    let nt=NttTables::new(nn.trailing_zeros());
++    let powers=pcs::coset_powers(zk.coset,nn);
++    let zero=vec![Fp::ZERO;n];
++    let cw:Vec<Vec<Fp>>=(0..q).map(|i| {
++        let mut pad=vec![Fp::ZERO;q];pad[i]=Fp::ONE;
++        let mut out=vec![Fp::ZERO;nn];
++        pcs::encode_row_zk_encoding(&nt,&zero,&pad,&powers,&mut out,ZkRowEncoding::Coefficients);
++        out
++    }).collect();
++    // Independent domain recurrence, every unit pad at every encoded position.
++    let omega=Fp::two_adic_root(nn.trailing_zeros());
++    let mut xs=Vec::with_capacity(nn);let mut x=zk.coset;
++    for _ in 0..nn {xs.push(x);x=x.mul(omega);}
++    let mut keys:Vec<_>=xs.iter().map(|x|x.0).collect();keys.sort_unstable();keys.dedup();
++    assert_eq!(keys.len(),nn);
++    let mut expected:Vec<_>=xs.iter().map(|x|x.pow(n as u64).sub(Fp::ONE)).collect();
++    assert!(expected.iter().all(|x|!x.is_zero()));
++    for row in &cw {
++        assert_eq!(row,&expected,"coefficient pad encoder differs from diag(Z_n(x)) V");
++        for (p,x) in expected.iter_mut().zip(&xs) {*p=p.mul(*x);}
++    }
++    assert_eq!(cw,pad_codewords(14,2,q,Some(zk.coset),&nt),"the row-basis switch changed the pad matrix");
++    let sets:Vec<Vec<usize>>=vec![(0..q).collect(),(nn-q..nn).collect(),
++        (0..q).map(|i|i*64).collect(),(0..q).map(|i|2*i).collect(),(0..q).map(|i|2*i+1).collect()];
++    for set in &sets {assert_eq!(pad_rank(&cw,set,q),q);}
++    let mut repeated=sets[0].clone();repeated[q-1]=repeated[0];
++    assert_eq!(pad_rank(&cw,&repeated,q),q-1,"duplicate-point control");
++    assert_eq!(pad_rank(&cw,&sets[0],q-1),q-1,"missing-pad control");
++    assert_eq!(pad_rank(&cw,&(0..q+1).collect::<Vec<_>>(),q),q,"over-budget control");
++    eprintln!("B1-PAD-RANK Q={q}: actual coefficient encoder = diag(Z_n) V at all {nn} positions for all {q} unit pads; five full-rank sets; duplicate/missing/over-budget controls fire; unchanged pad matrix versus R2");
++}
++
++#[cfg(feature="gpu-metal")]
++#[test]
++#[ignore="B1: isolated A/H commits at calibrated 8B geometry; GPU guarded, alone"]
++fn b1_isolated_8b_commit_ab_both_orders() {
++    use crate::field::Fp;
++    use crate::ntt::NttTables;
++    use zkp_core::{pcs as core,rng::ZkRng};
++    assert!(crate::gpu::enabled() && crate::gpu::required(),"HL_GPU=1 HL_GPU_REQUIRED=1");
++    let (sh,_,_,_)=super::range16_tests::case(built(shape::W16R3_8B_T128_H24),3);
++    let lay=Layout::for_shape(&sh).unwrap();
++    assert_eq!((lay.a_rows,lay.h_rows),(2504,2606),"calibrated native census moved");
++    let p=super::protocol::pcs_params_at(&sh);let zk=pcs::ZkOpts::standard(&p);
++    let nt=NttTables::new(super::protocol::ntt_log_at(&sh));
++    for (role,rows) in [("A",lay.a_rows),("H",lay.h_rows)] {
++        let data:Vec<Fp>=(0..rows*p.cols()).map(|i|Fp::from_i64(((i*37+11)%257) as i64-128)).collect();
++        let call=|ai:usize,pass:Option<usize>,diagnostic:bool| {
++            let encoding=if ai==0 {ZkRowEncoding::Evaluations} else {ZkRowEncoding::Coefficients};
++            let label=if ai==0 {"r2"} else {"b1"};
++            let mut rng=ZkRng::new(20261105,b"public B1 commit A/B");
++            let owned=data.clone();
++            if diagnostic {std::env::set_var("HL_METAL_TIMING","1");}
++            let t=std::time::Instant::now();
++            let c=core::commit_zk_owned_with_tag_encoding(&crate::gpu::backend(),&p,owned,&nt,&zk,&mut rng,&sh.hash_tag(),encoding);
++            let wall=t.elapsed().as_secs_f64();
++            assert!(matches!(&c.cm.store,core::Store::Device(_)),"B1 commit declined");
++            std::env::remove_var("HL_METAL_TIMING");
++            if let Some(pass)=pass {
++                eprintln!("B1-COMMIT-AB {role} rows{rows} [{label}] pass {pass}: wall {wall:.6} s (pads, salts, upload, encoding, Merkle; input clone excluded)");
++            } else {
++                eprintln!("B1-COMMIT-{} {role} [{label}]: {wall:.6} s",if diagnostic {"DIAG"} else {"COLD"});
++            }
++            c.commitment().root
++        };
++        let old=call(0,None,false);let new=call(1,None,false);
++        assert_ne!(old,new,"basis switch had no effect on nonzero message");
++        for pass in 0..6 {
++            for ai in if pass%2==0 {[0,1]} else {[1,0]} {call(ai,Some(pass),false);}
++        }
++        // Separate redundant diagnostic calls: their wall is never an A/B sample.
++        call(0,None,true);call(1,None,true);
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/tests/zk60_w16r3_b1_pcs.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/tests/zk60_w16r3_b1_pcs.rs
+@@ -0,0 +1,49 @@
++//! Native B1 CPU/Metal parity at regular geometry; fixtures are public.
++#[test]
++fn b1_gpu_required_refuses_missing_feature() {
++    if std::env::var("HL_GPU_REQUIRED").as_deref()==Ok("1") {
++        assert!(cfg!(feature="gpu-metal"),"B1 GPU gate built without gpu-metal");
++    }
++}
++
++#[cfg(feature="gpu-metal")]
++#[test]
++fn b1_coefficient_rows_cpu_metal_fused_and_staged_are_identical() {
++    use zkp_core::pcs::{self,Cpu,PcsParams,Slice,Store,ZClaim,ZPart,ZkOpts,ZkRowEncoding};
++    use zkp_core::{field::{Fp,Fp2},hashtag::HashTag,ntt::NttTables,rng::ZkRng,transcript::Transcript};
++    use zkp_core::mle::eval_mle_base;
++    std::env::set_var("HL_GPU","1");
++    let tag=HashTag::for_profile("public-test/b1-metal-parity/1");
++    let encoding=ZkRowEncoding::Coefficients;
++    let mut cases=0;
++    for staged in [false,true] {
++        if staged {std::env::set_var("HL_METAL_STAGED","1");} else {std::env::remove_var("HL_METAL_STAGED");}
++        for (log,rate,q,rows) in [(2u32,4usize,7usize,3usize),(4,4,12,70),(14,2,280,3)] {
++            let p=PcsParams{log_cols:log,inv_rate:rate,num_col_checks:q};let zk=ZkOpts::standard(&p);
++            let n=p.cols();let ntt=NttTables::new(p.enc_cols().trailing_zeros());
++            let data:Vec<Fp>=(0..rows*n).map(|i|Fp::from_i64(((i*37+19)%257) as i64-128)).collect();
++            let (mut ra,mut rb)=(ZkRng::new(79,b"public-b1-metal"),ZkRng::new(79,b"public-b1-metal"));
++            let mut cpu=pcs::commit_zk_owned_with_tag_encoding(&Cpu,&p,data.clone(),&ntt,&zk,&mut ra,&tag,encoding);
++            let mut gpu=pcs::commit_zk_owned_with_tag_encoding(&hashline::gpu::backend(),&p,data.clone(),&ntt,&zk,&mut rb,&tag,encoding);
++            assert!(matches!(&gpu.cm.store,Store::Device(_)),"B1 backend declined");
++            assert_eq!(cpu.commitment().root,gpu.commitment().root,"root log{log} staged{staged}");
++            assert_eq!(cpu.pads,gpu.pads);assert_eq!(cpu.salts,gpu.salts);assert_eq!(ra.bytes32(),rb.bytes32());
++            cpu.mask_rows=vec![1];cpu.prox_mask_row=Some(2);gpu.mask_rows=cpu.mask_rows.clone();gpu.prox_mask_row=cpu.prox_mask_row;
++            let point:Vec<Fp2>=(0..log).map(|i|Fp2::new(Fp::new(11+i as u64),Fp::new(29+i as u64))).collect();
++            let e=Fp2::new(Fp::new(97),Fp::new(13));
++            let claims=vec![ZClaim{parts:vec![
++                ZPart{slice:Slice{offset:0,log_size:log},coef:Fp2::ONE.sub(e),point:point.clone()},
++                ZPart{slice:Slice{offset:n,log_size:log},coef:e,point:point.clone()},
++            ],value:Fp2::ONE.sub(e).mul(eval_mle_base(&data[..n],&point)).add(e.mul(eval_mle_base(&data[n..2*n],&point)))}];
++            let transcript=||Transcript::new(b"public-b1-metal-opening");
++            let (a,b)=(pcs::open_zk(&cpu,&claims,&mut transcript()),pcs::open_zk(&gpu,&claims,&mut transcript()));
++            let (mut ba,mut bb)=(vec![],vec![]);a.write_bytes(&mut ba);b.write_bytes(&mut bb);
++            assert_eq!(ba,bb,"complete opening log{log} staged{staged}");
++            pcs::verify_zk_tagged_encoding(&p,&zk,&gpu.commitment(),&claims,&b,&ntt,&mut transcript(),&tag,encoding).unwrap();
++            assert!(pcs::verify_zk_tagged(&p,&zk,&gpu.commitment(),&claims,&b,&ntt,&mut transcript(),&tag).is_err(),"old encoder accepted B1 opening");
++            cases+=1;
++        }
++    }
++    std::env::remove_var("HL_METAL_STAGED");
++    eprintln!("B1-METAL-PCS {cases} coefficient cases: roots, pads/salts, RNG tails and full openings equal; verified; old basis refused");
++}
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs
+@@ -55,7 +55,19 @@
+ mod encode_buffer;
+ #[cfg(test)]
+ mod encode_conformance_tests;
++#[cfg(test)]
++mod coefficient_rows_tests;
+ pub use backend::{Backend, Cpu, EncodedStore, NoExternal};
++
++/// The trusted profile's interpretation of each regular hiding row.
++/// Existing entry points select Evaluations; Coefficients is explicit.
++/// This choice is never inferred from an opening or its clear vectors.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum ZkRowEncoding {
++    #[default]
++    Evaluations,
++    Coefficients,
++}
+ 
+ #[derive(Clone, Copy, Debug)]
+ pub struct PcsParams {
+@@ -692,6 +704,27 @@
+     ntt.forward(out);
+ }
+ 
++/// B1: encode the same message/pad vector under a caller-trusted basis.
++/// In coefficient form the message is d(X), with no inverse transform;
++/// f(X) = d(X) + (X^n - 1) g(X) has degree < n + q as before.
++pub fn encode_row_zk_encoding(ntt: &NttTables, msg: &[Fp], pad: &[Fp], pows: &[Fp], out: &mut [Fp], encoding: ZkRowEncoding) {
++    if encoding == ZkRowEncoding::Evaluations {
++        return encode_row_zk(ntt, msg, pad, pows, out);
++    }
++    let (n, nn, q) = (msg.len(), out.len(), pad.len());
++    assert!(n > 0 && n + q <= nn && nn % n == 0 && pows.len() == nn);
++    out[..n].copy_from_slice(msg);
++    out[n..].fill(Fp::ZERO);
++    // Preserve overlap when q > n: these are polynomial coefficients,
++    // including g[i-n] - g[i] where the two pad ranges overlap.
++    for i in 0..q {
++        out[i] = out[i].sub(pad[i]);
++        out[n + i] = pad[i];
++    }
++    for i in 0..n + q { out[i] = out[i].mul(pows[i]); }
++    ntt.forward(out);
++}
++
+ /// leaf = blake3(unsalted leaf || salt)
+ pub fn salt_leaf(leaf: &Digest, salt: &[u8; 32]) -> Digest {
+     let mut h = blake3::Hasher::new();
+@@ -780,6 +813,12 @@
+ /// not implement it declines to the CPU oracle; the unkeyed hook is never
+ /// allowed to produce tagged leaves. Pads and salts retain their draw order.
+ pub fn commit_zk_owned_with_tag<B: Backend>(backend: &B, params: &PcsParams, data: Vec<Fp>, ntt: &NttTables, zk: &ZkOpts, rng: &mut ZkRng, tag: &HashTag) -> CommittedZk<B::Store> {
++    commit_zk_owned_with_tag_encoding(backend, params, data, ntt, zk, rng, tag, ZkRowEncoding::Evaluations)
++}
++
++/// B1's explicit encoding entry point. Pads/salts and all later randomness
++/// retain their existing draw order; an unsupported backend declines.
++pub fn commit_zk_owned_with_tag_encoding<B: Backend>(backend: &B, params: &PcsParams, data: Vec<Fp>, ntt: &NttTables, zk: &ZkOpts, rng: &mut ZkRng, tag: &HashTag, encoding: ZkRowEncoding) -> CommittedZk<B::Store> {
+     let data_ref: &[Fp] = &data;
+     let n = params.cols();
+     let nn = params.enc_cols();
+@@ -791,14 +830,16 @@
+     let salts: Vec<[u8; 32]> = (0..nn).map(|_| rng.bytes32()).collect();
+     let pows = coset_powers(zk.coset, nn);
+     // Only a backend that explicitly implements keyed hashing sees this offer.
+-    let dev: Option<(B::Store, Vec<Digest>)> = match tag.column_key() {
+-        None => backend.try_commit_zk(params, data_ref, &pads, &pows, ntt),
+-        Some(key) => backend.try_commit_zk_keyed(params, data_ref, &pads, &pows, ntt, key),
++    let dev: Option<(B::Store, Vec<Digest>)> = match (encoding, tag.column_key()) {
++        (ZkRowEncoding::Evaluations, None) => backend.try_commit_zk(params, data_ref, &pads, &pows, ntt),
++        (ZkRowEncoding::Evaluations, Some(key)) => backend.try_commit_zk_keyed(params, data_ref, &pads, &pows, ntt, key),
++        (ZkRowEncoding::Coefficients, None) => backend.try_commit_zk_coefficients(params, data_ref, &pads, &pows, ntt),
++        (ZkRowEncoding::Coefficients, Some(key)) => backend.try_commit_zk_coefficients_keyed(params, data_ref, &pads, &pows, ntt, key),
+     };
+     let (store, leaves) = match dev {
+         Some((dc, leaves)) => (Store::Device(dc), leaves),
+         None => {
+-            let encoded = encode_buffer::encode_rows(ntt, data_ref, n, &pads, q, &pows);
++            let encoded = encode_buffer::encode_rows_encoding(ntt, data_ref, n, &pads, q, &pows, encoding);
+             let leaves = hash_columns_keyed(&encoded, rows, nn, tag.column_key());
+             (Store::Host { encoded }, leaves)
+         }
+@@ -1078,6 +1119,20 @@
+     ntt: &NttTables,
+     tr: &mut Transcript,
+ ) -> Result<(), String> {
++    verify_zk_encoding(params, zk, cm, claims, opening, ntt, tr, ZkRowEncoding::Evaluations)
++}
++
++/// Verify with the encoding chosen by the trusted profile, never by the receipt.
++pub fn verify_zk_encoding(
++    params: &PcsParams,
++    zk: &ZkOpts,
++    cm: &Commitment,
++    claims: &[ZClaim],
++    opening: &OpeningZk,
++    ntt: &NttTables,
++    tr: &mut Transcript,
++    encoding: ZkRowEncoding,
++) -> Result<(), String> {
+     let rows = cm.rows;
+     let n = params.cols();
+     let nn = params.enc_cols();
+@@ -1124,8 +1179,8 @@
+             let im: Vec<Fp> = v.iter().map(|x| x.c1).collect();
+             let mut ere = vec![Fp::ZERO; nn];
+             let mut eim = vec![Fp::ZERO; nn];
+-            encode_row_zk(ntt, &re[..n], &re[n..], &pows, &mut ere);
+-            encode_row_zk(ntt, &im[..n], &im[n..], &pows, &mut eim);
++            encode_row_zk_encoding(ntt, &re[..n], &re[n..], &pows, &mut ere, encoding);
++            encode_row_zk_encoding(ntt, &im[..n], &im[n..], &pows, &mut eim, encoding);
+             (ere, eim)
+         })
+         .collect();
+@@ -1195,6 +1250,21 @@
+     tr: &mut Transcript,
+     tag: &HashTag,
+ ) -> Result<(), String> {
++    verify_zk_tagged_encoding(params, zk, cm, claims, opening, ntt, tr, tag, ZkRowEncoding::Evaluations)
++}
++
++/// Verify with the encoding chosen by the trusted profile, never by the receipt.
++pub fn verify_zk_tagged_encoding(
++    params: &PcsParams,
++    zk: &ZkOpts,
++    cm: &Commitment,
++    claims: &[ZClaim],
++    opening: &OpeningZk,
++    ntt: &NttTables,
++    tr: &mut Transcript,
++    tag: &HashTag,
++    encoding: ZkRowEncoding,
++) -> Result<(), String> {
+     let rows = cm.rows;
+     let n = params.cols();
+     let nn = params.enc_cols();
+@@ -1249,8 +1319,8 @@
+             let im: Vec<Fp> = v.iter().map(|x| x.c1).collect();
+             let mut ere = vec![Fp::ZERO; nn];
+             let mut eim = vec![Fp::ZERO; nn];
+-            encode_row_zk(ntt, &re[..n], &re[n..], &pows, &mut ere);
+-            encode_row_zk(ntt, &im[..n], &im[n..], &pows, &mut eim);
++            encode_row_zk_encoding(ntt, &re[..n], &re[n..], &pows, &mut ere, encoding);
++            encode_row_zk_encoding(ntt, &im[..n], &im[n..], &pows, &mut eim, encoding);
+             (ere, eim)
+         })
+         .collect();
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/backend.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/backend.rs
+@@ -90,6 +90,19 @@
+         None
+     }
+ 
++    /// B1's coefficient-message form. It must never use an evaluation-message
++    /// backend implicitly. Unsupported accelerators decline to the CPU oracle.
++    fn try_commit_zk_coefficients(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables) -> Option<(Self::Store, Vec<Digest>)> {
++        let _ = (params, data, pads, pows, ntt);
++        None
++    }
++
++    /// The same explicit coefficient encoding under the supplied column key.
++    fn try_commit_zk_coefficients_keyed(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, key: &[u8; 32]) -> Option<(Self::Store, Vec<Digest>)> {
++        let _ = (params, data, pads, pows, ntt, key);
++        None
++    }
++
+     /// The hiding form: encode `data` with the per-row `pads` on the coset
+     /// given by `pows` (see `encode_row_zk`) and hash the UNSALTED columns;
+     /// the caller salts the leaves. `None` = decline.
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/coefficient_rows_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/coefficient_rows_tests.rs
+@@ -0,0 +1,117 @@
++//! B1's native CPU falsifiers. Every fixture and seed is public test data.
++use super::*;
++use crate::mle::eval_mle_base;
++use std::sync::atomic::{AtomicUsize, Ordering};
++
++fn vals(n: usize) -> Vec<Fp> {
++    (0..n).map(|i| Fp::from_i64(((i * 37 + 19) % 257) as i64 - 128)).collect()
++}
++
++fn horner(coeffs: &[Fp], x: Fp) -> Fp {
++    coeffs.iter().rev().fold(Fp::ZERO, |v, &c| v.mul(x).add(c))
++}
++
++#[test]
++fn b1_coefficient_encoder_agrees_with_horner_at_full_geometry_and_overlap() {
++    for (n,q,nn) in [(4usize,7usize,16usize),(16,12,64),(16384,280,32768)] {
++        let ntt=NttTables::new(nn.trailing_zeros());
++        let message=vals(n);let pad=vals(q);
++        let powers=coset_powers(Fp::new(7),nn);
++        let mut encoded=vec![Fp::ZERO;nn];
++        encode_row_zk_encoding(&ntt,&message,&pad,&powers,&mut encoded,ZkRowEncoding::Coefficients);
++        for j in [0,1,2,3,7,nn/4,nn/2,nn-2,nn-1] {
++            let x=Fp::new(7).mul(ntt.roots[nn.trailing_zeros() as usize].pow(j as u64));
++            let want=horner(&message,x).add(x.pow(n as u64).sub(Fp::ONE).mul(horner(&pad,x)));
++            assert_eq!(encoded[j],want,"n{n} q{q} column{j}");
++        }
++        let mut historical=vec![Fp::ZERO;nn];
++        encode_row_zk(&ntt,&message,&pad,&powers,&mut historical);
++        assert_ne!(encoded,historical,"the encoding basis did not change");
++    }
++}
++
++#[test]
++fn b1_parallel_initializer_matches_scalar_coefficients_including_q_above_n() {
++    for (n,q,nn,rows) in [(4usize,7usize,16usize,5usize),(16,20,64,3),(16384,280,32768,2)] {
++        let ntt=NttTables::new(nn.trailing_zeros());
++        let data=vals(rows*n);let pads=vals(rows*q);let powers=coset_powers(Fp::new(7),nn);
++        let actual=encode_buffer::encode_rows_encoding(&ntt,&data,n,&pads,q,&powers,ZkRowEncoding::Coefficients);
++        let mut want=vec![Fp::ZERO;rows*nn];
++        for r in 0..rows {
++            encode_row_zk_encoding(&ntt,&data[r*n..(r+1)*n],&pads[r*q..(r+1)*q],&powers,&mut want[r*nn..(r+1)*nn],ZkRowEncoding::Coefficients);
++        }
++        assert_eq!(actual,want);
++    }
++}
++
++fn rig(encoding: ZkRowEncoding) -> (PcsParams,ZkOpts,HashTag,NttTables,CommittedZk,Vec<ZClaim>) {
++    let p=PcsParams{log_cols:4,inv_rate:4,num_col_checks:12};let zk=ZkOpts::standard(&p);
++    let tag=HashTag::for_profile("public-test/b1-coefficient-rows/1");let ntt=NttTables::new(6);
++    let n=p.cols();let mut rng=ZkRng::new(71,b"public-b1-test");let mut data=vals(3*n);
++    for x in &mut data[n..] {*x=rng.fp();}
++    let mut cm=commit_zk_owned_with_tag_encoding(&Cpu,&p,data.clone(),&ntt,&zk,&mut rng,&tag,encoding);
++    cm.mask_rows=vec![1];cm.prox_mask_row=Some(2);
++    let point:Vec<Fp2>=(0..4).map(|i|Fp2::new(Fp::new(11+i),Fp::new(23+i))).collect();
++    let e=Fp2::new(Fp::new(997),Fp::new(17));
++    let claims=vec![ZClaim{parts:vec![
++        ZPart{slice:Slice{offset:0,log_size:4},coef:Fp2::ONE.sub(e),point:point.clone()},
++        ZPart{slice:Slice{offset:n,log_size:4},coef:e,point:point.clone()},
++    ],value:Fp2::ONE.sub(e).mul(eval_mle_base(&data[..n],&point)).add(e.mul(eval_mle_base(&data[n..2*n],&point)))}];
++    (p,zk,tag,ntt,cm,claims)
++}
++
++fn transcript() -> Transcript {Transcript::new(b"public-b1-opening")}
++
++#[test]
++fn b1_openings_verify_only_under_the_selected_encoding_and_reject_tampers() {
++    for encoding in [ZkRowEncoding::Evaluations,ZkRowEncoding::Coefficients] {
++        let (p,zk,tag,ntt,cm,claims)=rig(encoding);
++        let opening=open_zk(&cm,&claims,&mut transcript());
++        verify_zk_tagged_encoding(&p,&zk,&cm.cm.commitment(),&claims,&opening,&ntt,&mut transcript(),&tag,encoding).unwrap();
++        let wrong=if encoding==ZkRowEncoding::Evaluations {ZkRowEncoding::Coefficients} else {ZkRowEncoding::Evaluations};
++        assert!(verify_zk_tagged_encoding(&p,&zk,&cm.cm.commitment(),&claims,&opening,&ntt,&mut transcript(),&tag,wrong).is_err(),"wrong basis accepted");
++        for at in [0usize,p.cols()] {
++            let mut bad=opening.clone();bad.group_vecs[0][at]=bad.group_vecs[0][at].add(Fp2::ONE);
++            assert!(verify_zk_tagged_encoding(&p,&zk,&cm.cm.commitment(),&claims,&bad,&ntt,&mut transcript(),&tag,encoding).is_err(),"changed message/pad accepted");
++        }
++        let mut bad=claims.clone();bad[0].value=bad[0].value.add(Fp2::ONE);
++        assert!(verify_zk_tagged_encoding(&p,&zk,&cm.cm.commitment(),&bad,&opening,&ntt,&mut transcript(),&tag,encoding).is_err());
++    }
++}
++
++#[test]
++fn b1_evaluation_entry_is_byte_identical_and_preserves_rng_and_transcript() {
++    let (p,zk,tag,ntt,old,claims)=rig(ZkRowEncoding::Evaluations);
++    let data=old.data.clone();
++    let mut ra=ZkRng::new(99,b"public-b1-default");let mut rb=ZkRng::new(99,b"public-b1-default");
++    let mut a=commit_zk_owned_with_tag(&Cpu,&p,data.clone(),&ntt,&zk,&mut ra,&tag);
++    let mut b=commit_zk_owned_with_tag_encoding(&Cpu,&p,data,&ntt,&zk,&mut rb,&tag,ZkRowEncoding::Evaluations);
++    assert_eq!(a.cm.tree.root(),b.cm.tree.root());assert_eq!(a.pads,b.pads);assert_eq!(a.salts,b.salts);
++    assert_eq!(ra.bytes32(),rb.bytes32(),"draw order changed");
++    a.mask_rows=vec![1];a.prox_mask_row=Some(2);b.mask_rows=a.mask_rows.clone();b.prox_mask_row=a.prox_mask_row;
++    let (mut ta,mut tb)=(transcript(),transcript());
++    let (oa,ob)=(open_zk(&a,&claims,&mut ta),open_zk(&b,&claims,&mut tb));
++    let (mut ba,mut bb)=(vec![],vec![]);oa.write_bytes(&mut ba);ob.write_bytes(&mut bb);
++    assert_eq!(ba,bb);assert_eq!(ta.challenge_fp2(),tb.challenge_fp2());
++    verify_zk_tagged(&p,&zk,&a.cm.commitment(),&claims,&oa,&ntt,&mut transcript(),&tag).unwrap();
++}
++
++struct EvaluationOnlyBackend { calls:AtomicUsize }
++impl Backend for EvaluationOnlyBackend {
++    type Store=NoExternal;
++    fn try_commit_zk_keyed(&self,_:&PcsParams,_:&[Fp],_:&[Fp],_:&[Fp],_:&NttTables,_:&[u8;32])->Option<(NoExternal,Vec<Digest>)> {
++        self.calls.fetch_add(1,Ordering::SeqCst);None
++    }
++}
++
++#[test]
++fn b1_coefficient_mode_never_offers_data_to_an_evaluation_only_backend() {
++    let p=PcsParams{log_cols:4,inv_rate:4,num_col_checks:12};let zk=ZkOpts::standard(&p);
++    let tag=HashTag::for_profile("public-test/b1-backend/1");let ntt=NttTables::new(6);
++    let backend=EvaluationOnlyBackend{calls:AtomicUsize::new(0)};
++    for (encoding,want) in [(ZkRowEncoding::Coefficients,0),(ZkRowEncoding::Evaluations,1)] {
++        let mut rng=ZkRng::new(5,b"public-b1-backend");
++        let _=commit_zk_owned_with_tag_encoding(&backend,&p,vals(3*p.cols()),&ntt,&zk,&mut rng,&tag,encoding);
++        assert_eq!(backend.calls.load(Ordering::SeqCst),want);
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/encode_buffer.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/pcs/encode_buffer.rs
+@@ -1,7 +1,7 @@
+ //! R2a: initialize each encoded row once, directly in its final allocation.
+ //! No `Fp` reference is formed until every element of that row was written.
+ 
+-use super::{Fp, NttTables};
++use super::{Fp, NttTables, ZkRowEncoding};
+ use rayon::prelude::*;
+ use std::mem::MaybeUninit;
+ 
+@@ -9,6 +9,12 @@
+ /// The caller has already drawn pads/salts. This function draws no randomness.
+ pub(super) fn encode_rows(
+     ntt: &NttTables, data: &[Fp], n: usize, pads: &[Fp], q: usize, pows: &[Fp],
++) -> Vec<Fp> {
++    encode_rows_encoding(ntt, data, n, pads, q, pows, ZkRowEncoding::Evaluations)
++}
++
++pub(super) fn encode_rows_encoding(
++    ntt: &NttTables, data: &[Fp], n: usize, pads: &[Fp], q: usize, pows: &[Fp], encoding: ZkRowEncoding,
+ ) -> Vec<Fp> {
+     let nn = pows.len();
+     assert!(n.is_power_of_two() && nn.is_power_of_two());
+@@ -29,7 +35,7 @@
+         .for_each(|(r, row)| {
+             let input = &data[r * n..(r + 1) * n];
+             let pad = &pads[r * q..(r + 1) * q];
+-            let initialized = initialize_row(ntt, input, pad, pows, row);
++            let initialized = initialize_row_encoding(ntt, input, pad, pows, row, encoding);
+             ntt.forward(initialized);
+         });
+     // SAFETY: len <= capacity. nn divides len, so the parallel iterator
+@@ -40,16 +46,23 @@
+     encoded
+ }
+ 
++#[cfg(test)]
+ fn initialize_row<'a>(
++    ntt: &NttTables, data: &[Fp], pads: &[Fp], pows: &[Fp], out: &'a mut [MaybeUninit<Fp>],
++) -> &'a mut [Fp] {
++    initialize_row_encoding(ntt, data, pads, pows, out, ZkRowEncoding::Evaluations)
++}
++
++fn initialize_row_encoding<'a>(
+     ntt: &NttTables, data: &[Fp], pads: &[Fp], pows: &[Fp],
+-    out: &'a mut [MaybeUninit<Fp>],
++    out: &'a mut [MaybeUninit<Fp>], encoding: ZkRowEncoding,
+ ) -> &'a mut [Fp] {
+     let n = data.len();
+     let q = pads.len();
+     assert_eq!(out.len(), pows.len());
+     assert!(n.checked_add(q).is_some_and(|end| end <= out.len()));
+     let mut coeffs = data.to_vec();
+-    ntt.inverse(&mut coeffs);
++    if encoding == ZkRowEncoding::Evaluations { ntt.inverse(&mut coeffs); }
+     let (message, tail) = out.split_at_mut(n);
+     let (pad, zeros) = tail.split_at_mut(q);
+     // These disjoint slices cover ALL of out, including the padding tail.

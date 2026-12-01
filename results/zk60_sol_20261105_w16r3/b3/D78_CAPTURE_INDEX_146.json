@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-15T21:18:36.269094+00:00",
+  "status": "UNAPPLIED_STD_ONLY_D78_INDEX_PARSE_PASS",
+  "base": "SOURCE-d78-142.json",
+  "supersedes_unapplied": "D78_CAPTURE_INDEX_138.json",
+  "reason": "The earlier draft used serde_json, which is absent from the fixed native dependency graph. Render directly with std::io::Write, preserving Cargo.toml/Cargo.lock and every legacy code byte.",
+  "scope": "Physical B2/logical slot references, paired helper aliases and explicit B3 piece row/offset geometry; not a complete capture adapter.",
+  "applied": false,
+  "native_tests_passed": false,
+  "privacy_acceptance": false,
+  "pins": {
+    "prepare_capture_index146.py": "3f3290a5d7df8841748c242724d1684c44c4389b6b4ce0b6e205faf0c3a96186",
+    "d78_index_render146.rs.txt": "52801ffe2d00e180ffe221e7fb82c7963ed045e85855b5f5fbe8bd568b64726f",
+    "D78_CAPTURE_INDEX_146.patch": "9b189cfdb4ae7531389bcfe432fb98644465343deda56d9555fbee5b0d8816fb",
+    "SOURCE-d78-142.json": "6bd2fa7c7bdc62e8e42855b9beb98a5f2cf0bd40b73c64e509839d5f72f437b8",
+    "d78-capture-index138/hashline/src/private_block/plane_index.rs": "9b0f3df07736e72fbb2eac83f18161c5b043707ee5f281b1f68377cb180192c6",
+    "d78-capture-index146/hashline/src/private_block/plane_index.rs": "7d8816dda0155c9b6d226831397668f494856c17ff360a6f8ecc573af38acf51",
+    "d78-capture-index146/hashline/src/private_block/w16r3_tests.rs": "2ca08b2c2176fb41e98a4491c8e1550ffad2c1013a5fb2eb0a0e6a2c78d7b326"
+  }
+}

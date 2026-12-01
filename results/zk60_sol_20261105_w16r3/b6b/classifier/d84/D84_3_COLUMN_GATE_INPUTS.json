@@ -1,0 +1,31 @@
+{
+  "scope": "Fixed-seed first trained /2 block only, no receipt sink or proof publication.",
+  "actual_batch2_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+  "batch2_gate_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "column_patch_sha256": "b28998242f89d48d116e56444dfcbb5419c98f1f5cc2cfa7a43bc00065b5ede0",
+  "pristine_source_sha256": {
+    "reference": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+    "column": "e67544892a98854c687784a2d0141ff33497fbf2f447c27c85b730da4636a7d0"
+  },
+  "seeded_source_sha256": {
+    "reference": "93ca2c8c9134552754940be5a95584d9f8e9280d259ce5dd3b9b509243fa4854",
+    "column": "1465bb23fb1f91aee1ca70c5079e105016cdb349a7983b96874f37ef70d1a7cf"
+  },
+  "expected_first_block": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "workers": {
+    "reference": [
+      1
+    ],
+    "column": [
+      1,
+      3,
+      8
+    ]
+  },
+  "required_scope": "Astra matched stream and practical inference complete before using shared slot."
+}

@@ -1,0 +1,97 @@
+{
+  "verified_at_utc": "2026-11-29T23:31:19+00:00",
+  "method": "Recounted test results and rehashed retained evidence. No new native proof or replay launched.",
+  "tagged_revision2": {
+    "suite_totals": {
+      "passed": 1351,
+      "failed": 0,
+      "ignored": 161
+    },
+    "suite_record_sha256": "81cd5807c0eec931972abb54d0c4e9e40af7a208dbcf6d8102153271a58de5e9",
+    "trained_result_sha256": "ac8698c64c6353a27f18bc2545a4c56b0c66f13aa9ff57c022ea37516e5e9357",
+    "commit": "a865af8d4d0ce4ce07bafa5a18f2e32ea842379d",
+    "integration_targets": 27,
+    "archive_members_rehashed": 29,
+    "receipt_frames": 28,
+    "owner_verified_tokens": 52,
+    "proof_bytes": 46175696,
+    "proof_headroom_to_50_mb": 3824304,
+    "archive_bytes": 46213120,
+    "archive_sha256": "432bf88def2824a95f35e68c5e60d6643859593ae4c610cfa0eb4543f965eba7",
+    "retained_cpu_guest_sha256": "e9ec8b5f3cfffdf010c463f740389caf50dfb5f839117b66b13b130200c2d482",
+    "proof_seconds": 88.437,
+    "prover_command_seconds": 123.407,
+    "cpu_guest_verify_seconds": 12.19,
+    "prover_build_verify_seconds": 11.856,
+    "peak_rss_gib": 7.43,
+    "peak_gpu_mib": 3032,
+    "whole_bit_floor": 97,
+    "frozen_replays_accepted": 6
+  },
+  "speed_component_gates": {
+    "shared_first_block": {
+      "frame_bytes": 1626608,
+      "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+      "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+      "transcript_draws": 1812
+    },
+    "components": {
+      "ORACLE": {
+        "guard_run_id": "99fe53cc1ccb",
+        "exit": 0,
+        "evidence_sha256": "aa29f948f8a603c40c417a7c04d74ea409c0ba9a495037ba7fe8c09defa15ef7"
+      },
+      "W3": {
+        "guard_run_id": "27b3b5626445",
+        "exit": 0,
+        "evidence_sha256": "0ada85f61474fe604835bb34d1aa819296598c8b3e2d15e9a2ad23f86e7947e7"
+      },
+      "A12": {
+        "guard_run_id": "d6972bb87bc4",
+        "exit": 0,
+        "evidence_sha256": "499354b1eb12775393b8c7598496080d45852f410f7665c28bffb0ae26e93d08",
+        "device_lease_lifetime_passed": true
+      }
+    }
+  },
+  "detached_bat_metal": {
+    "guard_run_id": "e84b403d06a6",
+    "finished_utc": "2026-11-29T23:24:30Z",
+    "exit": 0,
+    "phases_passed": 6,
+    "cargo_passed_case_executions": 94,
+    "hardware_cases_per_base": 3,
+    "revision_bases_checked": [
+      "/1",
+      "/2"
+    ],
+    "selector_matrix_cases": 128,
+    "peak_rss_gib": 5.95,
+    "peak_gpu_mib": 1052,
+    "run_log_sha256": "c2fa60497c1b51a516d3ca83145d368a75c1eb8c0389077694be9e4243a7a90f",
+    "scope": "Detached hardware gate, not included in D84-2."
+  },
+  "d84_2": {
+    "native_source_only": true,
+    "branch": "speed/d84-2",
+    "commit": "806a0d64124d854cf018e0e58009fd701baf4ec3",
+    "parent": "026da56dfe2a6b830151e74e80de4a3f1060f143",
+    "verified_native_source_sha256": "9d58a9dd385384a485d4598ebd0b73865e91c88fdb71e2872344150feb93d12b",
+    "files": 349,
+    "changed": 7,
+    "retained_tagged_integration_files": 27,
+    "exact_patch_and_manifest_match": true,
+    "verification_scope": "read-only Git source check, not Astra\u2019s native gate",
+    "source_record_sha256": "2b07c3560336d2d3abbc88d06a2714b9fb4e300d6aebdf25e733b54f144b52c4",
+    "combined_native_gate": "Pending at cutoff, owned by Astra."
+  },
+  "joint_boundary": {
+    "structural_frames_accepted": 28,
+    "structural_refusals": 118,
+    "structural_full_path_joint_bytes": 648432,
+    "fixture_source_sha256": "b8972addd364ed15173b1a29af106c450ef56409d23605ec10456befa3f11c97",
+    "fixture_preflight_sha256": "f46274c14cb8e4995bb6c603cd156cbf7edf07b8977eb963b9f2a40f7a830c84",
+    "scope": "Inert proof-body format check and native fixture type checks. Real J3 acceptance, bytes and matched time/RSS are pending."
+  },
+  "measurement_scope": "Single-request latency is not D65 streaming throughput. No new throughput measurement."
+}

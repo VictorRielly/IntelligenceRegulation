@@ -1,0 +1,15 @@
+[package]
+name = "zk60-b6b-opening-dev"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "../wide_claim.rs"
+
+[features]
+default = ["native"]
+native = ["dep:zkp-core"]
+
+[dependencies]
+zkp-core = { path = "../../../../ops/zkp-mvp/gpu-metal/zkp-core", optional = true }

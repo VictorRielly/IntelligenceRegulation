@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-16T08:12:35.014070+00:00",
+  "status": "EXACT_ENDPOINT_BOUNDARY_JSON_INTEGER_GRAMMAR_PASS",
+  "external_endpoint_digests": 2,
+  "boundary_digests": 3,
+  "boundary_geometry_derived": true,
+  "only_built_variant": true,
+  "proof_or_privacy_acceptance": false,
+  "exact_nested_json_integer_types": true,
+  "actual_native_capture": 190,
+  "old_python_equality_controls_demonstrated": 23,
+  "old_already_strict_controls": 1,
+  "noninteger_substitutions_refused": 24,
+  "host_requests": 0,
+  "scope": "Actual190 endpoint/boundary typed derivation remains positive.24 bool/float substitutions preserve Python equality;23pass210 and its blockcount check already refuses1.213 refuses all24. Nested facts, zero/one site indices and top-level block/boundary counts covered.210/211/212 remain byte-identical. This closes this metadata grammar gap only, not the remaining full-run definition/wire/rank/privacy gates.",
+  "pins": {
+    "probe_endpoint_grammar214.py": "23b8ab53612a4d3d57e18f40fd06f4ed03c48e0706d85b0242304cb10d7e21d7",
+    "d78_endpoint_bindings213.py": "ff18e291148068843c3d00499c76c9e268de146cc68b138a399115fb96ba242a",
+    "d78_endpoint_bindings210.py": "e1c45b596b22f86514271ad9ef73f35b06cfb6966a57df60160fbb9ea9ed1858",
+    "D78_ENDPOINT_BINDING_FALSIFIERS_211.json": "2dcb9e5438037250f469a8c9426441829ceb5b9d983fcfe62621a6aa6ef49402",
+    "D78_INDEPENDENT_INTEGRATION_REVIEW_212.json": "094bb017353625a2dceeb1da1cdeecdb0e68c70901777be77d9c09f444956e89",
+    "D78_SAVED_TOKEN_11090/capture/run.json": "6e9b31f8aea7577c3e6332a70aed64e65787f0e357ae21f3dd6d5d690b75e294"
+  }
+}

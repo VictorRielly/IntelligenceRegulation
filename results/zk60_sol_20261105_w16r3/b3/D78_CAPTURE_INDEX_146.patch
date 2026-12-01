@@ -1,0 +1,353 @@
+--- a/hashline/src/private_block/plane_index.rs
++++ b/hashline/src/private_block/plane_index.rs
+@@ -628,3 +628,276 @@
+         out
+     }
+ }
++
++
++// Additive unsealed D78 capture preparation. Legacy index paths above stay exact.
++pub(super) fn build_d78(lay: &Layout) -> Result<PlaneIndex, String> {
++    let sh = lay.shape();
++    if !sh.d78_bundle() || !b2_enabled(sh) {
++        return Err("D78 plane index requires the actual final R3 program".into());
++    }
++    let eligible=sh.hidden==7*(sh.f_pad/8) && sh.tokens==sh.t_pad
++        && sh.tokens*(sh.f_pad/8)>=lay.n();
++    if eligible && super::b3_features::pieces(sh).is_none() {
++        return Err("D78 plane index refuses the disabled compact-F control".into());
++    }
++    let (ids, hids) = (lay.ids(), lay.hids());
++    let n = lay.n();
++    // W16: the 16-bit allocation, when the additions are on (never at R13)
++    let low=ids.accuracy()?;
++    if !low.w16 {return Err("D78 plane index requires W16 allocation".into());}
++    let w16_low=Some(low);
++    // ---- the A planes
++    // PRIVACY GATE ROUND 19 (test-only patch H19-3, the gate's capture tree
++    // only): at an R13 accuracy shape the A planes are `AccuracyIds`' own list
++    // (accuracy_layout.rs), whose domains `Ids::new` has already matched against
++    // the independently counted `Shape::a_plane_doms`; the names are its names
++    // with the `A_` prefix of the legacy table. Legacy shapes are unchanged.
++    let a_names = match ids.accuracy() {
++        Ok(low) => low.names.iter().zip(low.doms.iter()).map(|(nm, d)| (format!("A_{nm}"), *d)).collect::<Vec<_>>(),
++        Err(_) => expand(&a_segments(sh)),
++    };
++    if a_names.len() != ids.n_a() {
++        return Err(format!("private block: the A plane name table has {} names for {} planes", a_names.len(), ids.n_a()));
++    }
++    let mut a: Vec<APlane> = Vec::with_capacity(a_names.len());
++    for (p, (name, dom)) in a_names.into_iter().enumerate() {
++        if dom != ids.dom(p) {
++            return Err(format!("private block: the plane index puts {name} on {dom:?}, the layout on {:?}", ids.dom(p)));
++        }
++        let offset = lay.a_off[p];
++        if offset % n != 0 {
++            return Err(format!("private block: A plane {name} is not row aligned"));
++        }
++        a.push(APlane { id: p, name, dom, first_row: offset / n, rows: sh.rows_of(dom), offset, log_size: sh.log(dom) });
++    }
++    // ---- the H planes, each an `re` run then an `im` run of the same length
++    let segments=h_segments(sh).into_iter().filter(|s|
++        !(s.0=="H_SEXP" && sh.functional_helper_paired(Dom::S)
++          || s.0=="H_FACT" && sh.functional_helper_paired(Dom::F))).collect::<Vec<_>>();
++    let mut h_names = expand(&segments);
++    // W16 (D54): one TABLE helper per range sub-plane, right after the three
++    // (`HIds::new`: `gu8 .. gu8 + 3 + n_range`), named after its histogram's
++    // family and sub-plane (`A_R16_0` is counted by `H_GR16_0`)
++    if let Some(low) = w16_low {
++        let at = h_names.iter().position(|(nm, _)| nm == "H_GACT").ok_or("private block: the H plane name table has no H_GACT")? + 1;
++        let range: Vec<(String, Dom)> = low.range_planes().iter().map(|(f, s, _)| (format!("H_G{}_{s}", f.label()), Dom::Tab)).collect();
++        h_names.splice(at..at, range);
++    }
++    if h_names.len() != hids.n_h() {
++        return Err(format!("private block: the H plane name table has {} names for {} planes", h_names.len(), hids.n_h()));
++    }
++    let mut h: Vec<HPlane> = Vec::with_capacity(h_names.len());
++    for (p, (name, dom)) in h_names.into_iter().enumerate() {
++        if dom != hids.dom(p) {
++            return Err(format!("private block: the plane index puts {name} on {dom:?}, the layout on {:?}", hids.dom(p)));
++        }
++        let (re, im) = lay.h_off[p];
++        if re % n != 0 || im % n != 0 {
++            return Err(format!("private block: H plane {name} is not row aligned"));
++        }
++        h.push(HPlane { id: p, name, dom, rows: sh.rows_of(dom), re_first_row: re / n, im_first_row: im / n, re_offset: re, im_offset: im, log_size: sh.log(dom) });
++    }
++    // ---- THE TILING REFUSAL: no gap, no overlap, and the totals are the
++    // layout's own counted data rows.
++    let mut row = 0usize;
++    for p in &a {
++        if p.first_row != row {
++            return Err(format!("private block: A plane {} starts at row {} and not at {row}", p.name, p.first_row));
++        }
++        row += p.rows;
++    }
++    if row != lay.a_data_rows {
++        return Err(format!("private block: the A planes tile {row} rows, the layout counts {}", lay.a_data_rows));
++    }
++    let mut row = 0usize;
++    for p in &h {
++        if p.re_first_row != row || p.im_first_row != row + p.rows {
++            return Err(format!("private block: H plane {}'s halves are at rows {} and {} and not at {row} and {}", p.name, p.re_first_row, p.im_first_row, row + p.rows));
++        }
++        row += 2 * p.rows;
++    }
++    if row != lay.h_data_rows {
++        return Err(format!("private block: the H planes tile {row} rows, the layout counts {}", lay.h_data_rows));
++    }
++    // ---- W16: every range sub-plane's histogram and table helper are the
++    // layout's own ids, by name and on `Dom::Tab` (a refusal, like the tiling)
++    if let Some(low) = w16_low {
++        let (rp, rh): (Vec<_>, Vec<usize>) = (low.range_planes(), hids.range_helpers().collect());
++        if rp.len() != rh.len() {
++            return Err(format!("private block: W16 has {} range sub-planes and {} range table helpers", rp.len(), rh.len()));
++        }
++        for (j, ((f, s, plane), hp)) in rp.iter().zip(&rh).enumerate() {
++            let (an, hn) = (format!("A_{}_{s}", f.label()), format!("H_G{}_{s}", f.label()));
++            if a[*plane].name != an || h[*hp].name != hn || a[*plane].dom != Dom::Tab || h[*hp].dom != Dom::Tab {
++                return Err(format!("private block: W16 range sub-plane {j} is not the pair ({an}, {hn}) on Dom::Tab in the plane index"));
++            }
++        }
++    }
++    // ---- the push order, and the cross-check against `Shape::claim_sites`
++    let mut slots: Vec<Vec<Ref>> = Vec::with_capacity(N_SLOTS);
++    for s in 0..sh.n_slots() {
++        slots.push(d78_slot_refs(lay, s)?);
++    }
++    for (s, refs) in slots.iter().enumerate() {
++        let na = refs.iter().filter(|r| matches!(r, Ref::A(_))).count();
++        let nh = refs.iter().filter(|r| matches!(r, Ref::H(_))).count();
++        let nio = refs.len() - na - nh;
++        if na != lay.a_sites()[s] || nh != lay.h_sites()[s] || nio != usize::from(s >= SC_IO_IN) {
++            return Err(format!(
++                "private block: the plane index gives slot {s} [{}] {na} A / {nh} H / {nio} IO planes, the schedule declares {} / {} / {}",
++                SLOT_NAMES[s],
++                lay.a_sites()[s],
++                lay.h_sites()[s],
++                usize::from(s >= SC_IO_IN)
++            ));
++        }
++        for r in refs {
++            let bad = match r {
++                Ref::A(p) => *p >= a.len(),
++                Ref::H(p) => *p >= h.len(),
++                _ => false,
++            };
++            if bad {
++                return Err(format!("private block: slot {s} [{}] references {r:?}, which is not a plane of this shape", SLOT_NAMES[s]));
++            }
++        }
++    }
++    Ok(PlaneIndex { a, h, slots, a_data_rows: lay.a_data_rows, h_data_rows: lay.h_data_rows, cols: n })
++}
++
++fn d78_slot_refs(lay:&Layout,slot:usize)->Result<Vec<Ref>,String> {
++    let sh=lay.shape();let ids=lay.ids();let hids=lay.hids();let mut refs=Vec::new();
++    let copies=super::b3_features::pieces(sh).map(|p|p.len()).unwrap_or(1);
++    match slot {
++        SC_DMM=>refs.extend(std::iter::repeat(Ref::A(ids.at(A_H16))).take(copies)),
++        SC_FZC=>for _ in 0..copies {
++            refs.extend(ids.domain_range(Dom::F)?.map(Ref::A));
++            refs.extend((0..sh.helpers(Dom::F)).map(|j|Ref::H(hids.helper(Dom::F,j))));
++            if !sh.functional_helper_paired(Dom::F) {refs.push(Ref::H(hids.fact()));}
++        },
++        SC_SZC=>{
++            refs.extend(ids.domain_range(Dom::S)?.map(Ref::A));
++            refs.extend([Ref::A(ids.at(A_MX)),Ref::A(ids.at(A_SUM))]);
++            refs.extend((0..sh.helpers(Dom::S)).map(|j|Ref::H(hids.helper(Dom::S,j))));
++            if !sh.functional_helper_paired(Dom::S) {refs.push(Ref::H(hids.sexp()));}
++        },
++        _=>return slot_planes(lay,slot,true),
++    }
++    Ok(refs)
++}
++
++impl PlaneIndex {
++    pub(super) fn locate_d78(&self,cm:usize,offset:usize)->Option<Ref> {
++        match cm {
++            0=>self.a.iter().find(|p|(p.offset..p.offset+p.rows*self.cols).contains(&offset)).map(|p|Ref::A(p.id)),
++            1=>self.h.iter().find(|p|(p.re_offset..p.re_offset+p.rows*self.cols).contains(&offset)).map(|p|Ref::H(p.id)),
++            2=>Some(Ref::In),3=>Some(Ref::Out),_=>None,
++        }
++    }
++    pub(super) fn d78_physical_refs(&self,lay:&Layout)->Result<Vec<Vec<Ref>>,String> {
++        if !lay.shape().d78_bundle() {return Err("not a D78 index".into());}
++        lay.proof_plan().iter().map(|plan| {
++            let mut out=Vec::new();
++            for &logical in &plan.members {out.extend_from_slice(self.slots.get(logical).ok_or("missing logical plane order")?);}
++            if out.len()!=plan.terms {return Err("D78 physical terminal count differs from independent plane order".into());}
++            Ok(out)
++        }).collect()
++    }
++/// D78 metadata uses the existing std-only JSON writer. The original
++    /// renderer remains unchanged for every earlier profile.
++    pub(super) fn render_d78(&self, lay: &Layout) -> Result<Vec<u8>, String> {
++        if !lay.shape().d78_bundle() || self.cols == 0 {
++            return Err("not a D78 index or zero row width".into());
++        }
++        let physical = self.d78_physical_refs(lay)?;
++        let pieces = super::b3_features::pieces(lay.shape());
++        if let Some(parts) = pieces.as_ref() {
++            let mut next = 0;
++            for p in parts {
++                if p.words == 0 || p.words % self.cols != 0
++                    || p.word_offset != next || p.words != 1usize << p.log {
++                    return Err("D78 compact pieces do not exactly tile physical F rows".into());
++                }
++                next += p.words;
++            }
++            if next != lay.shape().storage_size(Dom::F) {
++                return Err("D78 compact piece extent differs from physical F storage".into());
++            }
++        }
++        let mut out = Vec::new();
++        write!(out, "\"plane_index\":{{\"coordinate_system\":\"D78-compact-F-physical-B2/v1\",\"row_encoding\":{:?},\"layout_digest\":{:?},\"a_data_rows\":{},\"h_data_rows\":{},\"a_planes\":[",
++            format!("{:?}", crate::pcs::row_encoding_for_tag(&lay.shape().hash_tag())),
++            lay.schedule_digest(), self.a_data_rows, self.h_data_rows).expect("write to a Vec");
++        for (i, p) in self.a.iter().enumerate() {
++            if i > 0 { write!(out, ",").expect("write to a Vec"); }
++            write!(out, "{{\"id\":{},\"name\":{:?},\"domain\":{:?},\"first_row\":{},\"rows\":{},\"offset\":{}",
++                p.id, p.name, format!("{:?}", p.dom), p.first_row, p.rows, p.offset).expect("write to a Vec");
++            self.d78_write_geometry(&mut out, p.dom, p.log_size, p.rows, p.offset, None, pieces.as_ref())?;
++            write!(out, "}}").expect("write to a Vec");
++        }
++        write!(out, "],\"h_planes\":[").expect("write to a Vec");
++        for (i, p) in self.h.iter().enumerate() {
++            if i > 0 { write!(out, ",").expect("write to a Vec"); }
++            write!(out, "{{\"id\":{},\"name\":{:?},\"domain\":{:?},\"rows\":{},\"re_first_row\":{},\"im_first_row\":{},\"re_offset\":{},\"im_offset\":{}",
++                p.id, p.name, format!("{:?}", p.dom), p.rows, p.re_first_row, p.im_first_row,
++                p.re_offset, p.im_offset).expect("write to a Vec");
++            self.d78_write_geometry(&mut out, p.dom, p.log_size, p.rows, p.re_offset, Some(p.im_offset), pieces.as_ref())?;
++            write!(out, "}}").expect("write to a Vec");
++        }
++        write!(out, "],\"logical_slot_planes\":[").expect("write to a Vec");
++        for (slot, refs) in self.slots.iter().enumerate() {
++            if slot > 0 { write!(out, ",").expect("write to a Vec"); }
++            write!(out, "{{\"slot\":{slot},\"name\":{:?},\"planes\":", SLOT_NAMES[slot]).expect("write to a Vec");
++            self.d78_write_refs(&mut out, refs);
++            write!(out, "}}").expect("write to a Vec");
++        }
++        write!(out, "],\"slot_planes\":[").expect("write to a Vec");
++        for (slot, (plan, refs)) in lay.proof_plan().iter().zip(&physical).enumerate() {
++            if slot > 0 { write!(out, ",").expect("write to a Vec"); }
++            let name = plan.members.iter().map(|&s| SLOT_NAMES[s]).collect::<Vec<_>>().join("+");
++            write!(out, "{{\"slot\":{slot},\"members\":{:?},\"main\":{},\"extension\":{},\"degree\":{},\"name\":{name:?},\"planes\":",
++                plan.members, plan.main, plan.ext, plan.degree).expect("write to a Vec");
++            self.d78_write_refs(&mut out, refs);
++            write!(out, "}}").expect("write to a Vec");
++        }
++        write!(out, "],\"mask_specs\":{:?},\"functionals\":{},\"helper_aliases\":[{{\"name\":\"H_SEXP\",\"id\":{},\"paired\":{}}},{{\"name\":\"H_FACT\",\"id\":{},\"paired\":{}}}]}}",
++            lay.mask_specs().iter().map(|&(n,d)| [n,d]).collect::<Vec<_>>(), lay.shape().n_functionals(),
++            lay.hids().sexp(), lay.shape().functional_helper_paired(Dom::S),
++            lay.hids().fact(), lay.shape().functional_helper_paired(Dom::F)).expect("write to a Vec");
++        Ok(out)
++    }
++
++    fn d78_write_refs(&self, out: &mut Vec<u8>, refs: &[Ref]) {
++        write!(out, "[").expect("write to a Vec");
++        for (i, r) in refs.iter().enumerate() {
++            if i > 0 { write!(out, ",").expect("write to a Vec"); }
++            match r {
++                Ref::A(id) | Ref::H(id) => write!(out, "{{\"role\":{:?},\"id\":{id},\"name\":{:?}}}", r.role(), self.name_of(*r)),
++                _ => write!(out, "{{\"role\":{:?},\"id\":null,\"name\":{:?}}}", r.role(), self.name_of(*r)),
++            }.expect("write to a Vec");
++        }
++        write!(out, "]").expect("write to a Vec");
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn d78_write_geometry(&self, out: &mut Vec<u8>, dom: Dom, log: usize, rows: usize,
++        base: usize, imaginary: Option<usize>, pieces: Option<&[super::b3_features::FeaturePiece; 3]>) -> Result<(), String> {
++        if let Some(parts) = pieces.filter(|_| dom == Dom::F) {
++            if parts.iter().map(|p| p.words / self.cols).sum::<usize>() != rows {
++                return Err("D78 compact piece rows differ from the indexed plane".into());
++            }
++            write!(out, ",\"logical_log_size\":{log},\"coordinate_kind\":\"packed-three-feature-pieces\",\"pieces\":[").expect("write to a Vec");
++            for (i, p) in parts.iter().enumerate() {
++                if i > 0 { write!(out, ",").expect("write to a Vec"); }
++                write!(out, "{{\"offset\":{},\"im_offset\":{},\"rows\":{},\"log_size\":{},\"word_offset\":{},\"first_feature\":{},\"features\":{},\"prefix\":{},\"prefix_len\":{}}}",
++                    base + p.word_offset, imaginary.map(|n| (n+p.word_offset).to_string()).unwrap_or_else(|| "null".into()),
++                    p.words / self.cols, p.log, p.word_offset, p.first_feature, p.features, p.prefix, p.prefix_len).expect("write to a Vec");
++            }
++            write!(out, "]").expect("write to a Vec");
++        } else {
++            write!(out, ",\"log_size\":{log}").expect("write to a Vec");
++        }
++        Ok(())
++    }
++}
+--- a/hashline/src/private_block/w16r3_tests.rs
++++ b/hashline/src/private_block/w16r3_tests.rs
+@@ -882,3 +882,71 @@
+         assert!(zero[254].is_none());assert_eq!(zero.iter().filter(|x|x.is_none()).count(),1);
+     }
+ }
++
++
++#[test]
++fn d78_plane_index_has_physical_slots_aliases_and_compact_piece_geometry() {
++    use super::plane_index;
++    for spec in shape::W16R3_PROFILES.iter() {for gate in 17..=24 {
++        let sh=built(spec.profile).with_accuracy_gate_shift(gate).unwrap();let lay=Layout::for_shape(&sh).unwrap();
++        let index=plane_index::build_d78(&lay).unwrap();let bytes=index.render_d78(&lay).unwrap();
++        let text=String::from_utf8(bytes).unwrap();
++        assert!(text.contains("\"row_encoding\":\"Coefficients\""));
++        assert!(text.contains("\"logical_slot_planes\":["));
++        assert!(text.contains("\"slot_planes\":["));
++        assert_eq!(index.slots.len(),sh.n_slots());
++        assert_eq!(index.d78_physical_refs(&lay).unwrap().len(),lay.n_slots());
++        for (p,refs) in lay.proof_plan().iter().zip(index.d78_physical_refs(&lay).unwrap()) {assert_eq!(p.terms,refs.len());}
++        if let Some(pieces)=super::b3_features::pieces(&sh) {
++            assert_eq!(pieces.iter().map(|p|p.words/lay.n()).collect::<Vec<_>>(),vec![64,32,16]);
++            for plane in index.a.iter().filter(|p|p.dom==super::layout::Dom::F) {
++                assert_eq!(pieces.iter().map(|p|p.words/lay.n()).sum::<usize>(),plane.rows);
++            }
++            assert_eq!(text.matches("\"coordinate_kind\":\"packed-three-feature-pieces\"").count(),
++                index.a.iter().filter(|p|p.dom==super::layout::Dom::F).count()+index.h.iter().filter(|p|p.dom==super::layout::Dom::F).count());
++        }
++        assert_eq!(index.h.len(),sh.h_plane_doms().len());
++        assert_eq!(index.a.len(),sh.a_plane_doms().len());
++    }}
++}
++
++#[test]
++#[ignore="D78 actual public definitions/plane order at full8B and ragged; guard, alone"]
++fn d78_capture_index_matches_all_actual_private_fanout_and_batch_plane_orders() {
++    use super::argument::{self,Ctx,Points,Tab};use super::layout::*;
++    use crate::field::Fp2;use crate::transcript::Transcript;
++    let profiles=shape::W16R3_PROFILES.iter().map(|p|p.profile)
++        .chain(std::iter::once(shape::W16R3_B3_RAGGED.profile)).collect::<Vec<_>>();
++    for profile in profiles {for groups_count in 1..=4 {
++        let(sh,data,public,ff)=super::range16_tests::case(built(profile),groups_count);
++        let lay=Layout::for_shape(&sh).unwrap();let index=super::plane_index::build_d78(&lay).unwrap();
++        let expected=index.d78_physical_refs(&lay).unwrap();
++        let ctx=Ctx {accuracy:Some(&data),lay:&lay,public:&public,ff:&ff,
++            alpha:Fp2::from_u64(7),beta:Fp2::from_u64(11),g_u8:Fp2::from_u64(13),g_exp:Fp2::from_u64(17),g_act:Fp2::from_u64(19),g_dd:Fp2::ZERO};
++        let mut tr=Transcript::new(b"D78 independent physical plane metadata/1");let mut points=Points::default();
++        let mut defs=(0..sh.n_slots()).map(|s|Some(argument::define(s,&ctx,&mut points,&mut tr).unwrap())).collect::<Vec<_>>();
++        let batches=zero_batch_groups(&sh);
++        for (slot,plan) in lay.proof_plan().iter().enumerate() {
++            let mut members=plan.members.iter().map(|&s|defs[s].take().unwrap()).collect::<Vec<_>>();
++            let def=if let Some(g)=batches.iter().find(|g|g.members==plan.members) {
++                argument::compose_zero_batch(g,members,&vec![Fp2::from_u64(23);g.main],&vec![Fp2::from_u64(29);g.members.len()]).unwrap()
++            }else{assert_eq!(members.len(),1);members.pop().unwrap()};
++            let mut actual=Vec::new();
++            for t in &def.tabs {if let Tab::Priv(p)=t {
++                let parts=p.fanout.as_ref().map(|f|f.parts.as_slice()).unwrap_or_else(||std::slice::from_ref(p));
++                for part in parts {actual.push(index.locate_d78(part.cm as usize,part.slices[0].0).expect("native slice on an indexed plane"));}
++            }}
++            assert_eq!(actual,expected[slot],"{profile}/groups{groups_count}/physical{slot}: metadata and actual independent native definitions differ");
++            assert_eq!(actual.len(),plan.terms);
++        }
++    }}
++}
++
++#[test]
++fn d78_capture_index_refuses_legacy_and_disabled_program_controls() {
++    use super::plane_index::build_d78;
++    assert!(build_d78(&Layout::for_shape(&built(shape::W16R2_RUNG_H24)).unwrap()).is_err());
++    let sh=built(shape::W16R3_8B_T128_H24);
++    {let _off=super::layout::B2BaselineGuard::new();assert!(build_d78(&Layout::for_shape(&sh).unwrap()).is_err());}
++    {let _off=super::b3_features::BaselineGuard::new();assert!(build_d78(&Layout::for_shape(&sh).unwrap()).is_err());}
++}

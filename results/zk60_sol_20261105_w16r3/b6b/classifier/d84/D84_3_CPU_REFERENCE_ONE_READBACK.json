@@ -1,0 +1,44 @@
+{
+  "scope": "First completed reference subcase of the isolated D84-3 CPU profile. Not a worker comparison, any speedup, or D65 throughput.",
+  "observed_at_utc": "2026-11-30T01:21:13Z",
+  "terminal_guard": "ecd788a60751",
+  "case_sha256": "358aedc96db6b3873a9a99bcd2b179f7fd3f7b29d27e54c31a9d952724504b01",
+  "guard_sha256": "664d06908d708a30ddff3ee50c6fd6e3c45e8fcc6888184285b588ce3a49af52",
+  "tag_reference_sha256": "0235234dafbe52f12568e04e0b8aa3b7f48e6c939224d6463992e474b9b1203a",
+  "frame_and_transcript": {
+    "frame_bytes": 1626608,
+    "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+    "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+    "transcript_draws": 1812
+  },
+  "phase_seconds": {
+    "total": {
+      "wall": 7.56070075,
+      "process_cpu": 7.560041,
+      "calls": 1
+    },
+    "scan": {
+      "wall": 0.020452,
+      "process_cpu": 0.020451,
+      "calls": 1
+    },
+    "sparse": {
+      "wall": 6.894093166,
+      "process_cpu": 6.893424,
+      "calls": 7
+    },
+    "dense": {
+      "wall": 0.646114293,
+      "process_cpu": 0.646054,
+      "calls": 7
+    },
+    "terminal-pads": {
+      "wall": 0.0,
+      "process_cpu": 0.0,
+      "calls": 0
+    }
+  },
+  "sparse_actual_tile_thread_cpu_seconds": 6.892683357,
+  "sparse_non_tile_cpu_seconds": 0.000740643,
+  "tiles": 2863
+}

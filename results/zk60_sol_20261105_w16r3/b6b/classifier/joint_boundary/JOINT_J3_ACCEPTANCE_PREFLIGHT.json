@@ -1,0 +1,96 @@
+{
+  "input_manifest_sha256": "9368ddb0230d342b0988b7cc47c0052a1a9540852ca5540452a45a95a4228599",
+  "fixture_source_sha256": "b8972addd364ed15173b1a29af106c450ef56409d23605ec10456befa3f11c97",
+  "final_fixture_bodies_metadata_checked_as_library_in_scratch": {
+    "cpu": {
+      "features": [],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": null,
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+      },
+      "peak_child_rss_bytes_darwin": 802504704,
+      "linked_or_ran_native_proof_or_guest": false
+    },
+    "metal": {
+      "features": [
+        "gpu-metal"
+      ],
+      "metadata_typechecked": [
+        "zkp_core",
+        "zk60_b6b_opening_dev",
+        "astra_column_multiproof",
+        "hashline"
+      ],
+      "hashline_unit_test_metadata_checked": false,
+      "hashline_example_metadata_checked": null,
+      "hashline_integration_metadata_checked": null,
+      "external_cached_libraries": {
+        "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+        "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+        "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6",
+        "metal": "cd0532aa9eccfc7735f5fcf71bf4320033468a1407a9c18096d7533e0ca6a9ab",
+        "objc": "01b7224ea0fc66da24e5c6f26b6d57e1b123998e4d42c1979ee570fcdbac7fe6"
+      },
+      "peak_child_rss_bytes_darwin": 895156224,
+      "linked_or_ran_native_proof_or_guest": false
+    }
+  },
+  "earlier_full_test_harness_metadata": {
+    "checked_before_replacing_the_sequential_full_path_writer_with_the_installed_compact_encoder": {
+      "cpu": {
+        "features": [],
+        "metadata_typechecked": [
+          "zkp_core",
+          "zk60_b6b_opening_dev",
+          "astra_column_multiproof",
+          "hashline"
+        ],
+        "hashline_unit_test_metadata_checked": true,
+        "hashline_example_metadata_checked": null,
+        "hashline_integration_metadata_checked": null,
+        "external_cached_libraries": {
+          "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+          "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+          "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6"
+        },
+        "peak_child_rss_bytes_darwin": 1780662272,
+        "linked_or_ran_native_proof_or_guest": false
+      },
+      "metal": {
+        "features": [
+          "gpu-metal"
+        ],
+        "metadata_typechecked": [
+          "zkp_core",
+          "zk60_b6b_opening_dev",
+          "astra_column_multiproof",
+          "hashline"
+        ],
+        "hashline_unit_test_metadata_checked": true,
+        "hashline_example_metadata_checked": null,
+        "hashline_integration_metadata_checked": null,
+        "external_cached_libraries": {
+          "blake3": "36d5cad6cbf00bbdb232cd7d80f4dae12749984be1aa1257c6c755a53d53abe5",
+          "rayon": "78912643d98cf2400a1241c65d3ac3b018fb680d9d42077e490a28bbbcfd56a1",
+          "sha2": "383b59cc68c7827dd14dffde96f62f4d8e572e0597f31d9b6ab085a1b032bdf6",
+          "metal": "cd0532aa9eccfc7735f5fcf71bf4320033468a1407a9c18096d7533e0ca6a9ab",
+          "objc": "01b7224ea0fc66da24e5c6f26b6d57e1b123998e4d42c1979ee570fcdbac7fe6"
+        },
+        "peak_child_rss_bytes_darwin": 1940668416,
+        "linked_or_ran_native_proof_or_guest": false
+      }
+    },
+    "fixture_source_sha256": "2bf42b6575da5afa78e016a5b019f82d66a034446af75f843b6d34cde7fea37d"
+  },
+  "limitations": "Metadata only. No linked test binary, native acceptance, size, time, or memory measurement. The final exact-crate native test build must use the shared guard after Astra."
+}

@@ -1,0 +1,49 @@
+{
+  "verified_at_utc": "2026-11-29T21:04:34Z",
+  "scope": "Detached source and mock lifetime/policy validation only. No GPU, native proof, throughput or residence measured.",
+  "assembler_sha256": "2021d61b12bca9a5931c6d50a7e2a989dde114cc54ef53582853f52dd9fd35c2",
+  "profiles": {
+    "1": {
+      "scope": "Detached A12 residency source preparation, no GPU execution or proof claim",
+      "base_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+      "base_includes_revision2": false,
+      "preflight_base_inventory_sha256": "6126c4942839ddf7c560ddde3700d9843a725c4111d693b444b2fb8aae2f38ab",
+      "preflight_residency_inventory_sha256": "9bc51dbd3cc4cca00bb2efafdd32b867b755cda8cd5d2682f611bda482639e34",
+      "changed_sources": {
+        "hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+        "hashline/src/private_block/protocol.rs": "f94b7eef249bc40f1046ee0d0e9adae484de2df475dc79a0766d40485c441f7f",
+        "hashline/src/private_block/argument.rs": "98eb764ca2b5c0448bc66364d0397705db6b460509c1dc5a24fbce4351fd709a"
+      }
+    },
+    "2": {
+      "scope": "Detached A12 residency source preparation, no GPU execution or proof claim",
+      "base_commit": "27a9e29943b5ec119b7c6cd22b50290f1cf227ce",
+      "base_includes_revision2": true,
+      "preflight_base_inventory_sha256": "a06a78b80890cb0f90a0fe665216bbd58df6f1bf8ee15d20ff860b89d49830a4",
+      "preflight_residency_inventory_sha256": "95b44ae2927d3621eb34d05c455a4511813827d93467f137256ab346175b39bc",
+      "changed_sources": {
+        "hashline/src/gpu/metal.rs": "2859dae5fbfe4ae9569e2b04476deac520786327172a990f5b4b9fc3b2ea12fa",
+        "hashline/src/private_block/protocol.rs": "b705dda713ec85f45d50adedda49bc357299cabfd8adb177e1289097ec63ce9f",
+        "hashline/src/private_block/argument.rs": "3969471c59cc78acf705fe24ee2b026a5db9be8a9472e68baed81b8684290e3f"
+      }
+    }
+  },
+  "offline_locked_metadata": [
+    "cpu",
+    "gpu-metal"
+  ],
+  "modeled_revision2_upload_bytes_for_two_logical_inputs": 628621312,
+  "modeled_revision2_upload_mib": 599.5,
+  "test_scope": "Compiled extracted implementation in a synthetic mock Buffer/PBuf/registry, not a hardware test.",
+  "mock_cases": {
+    "gpu_disabled_skips_upload": true,
+    "host_table_mode_skips_upload": true,
+    "exact_slice_only": true,
+    "unregister_before_pool_return": true,
+    "partial_upload_leaves_no_registration": true,
+    "optional_upload_failure_falls_back": true,
+    "required_upload_failure_is_error": true
+  },
+  "retains_v2_separate_one_use_masks": true,
+  "hardware_lease_fixture_staged_not_run": true
+}

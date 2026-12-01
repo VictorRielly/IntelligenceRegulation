@@ -1,0 +1,16 @@
+# Llama-3-8B T128 calibration preflight for W16R3
+
+The local trained export remains schema v1. Its profile and all 32 pinned layer manifests authenticate the legacy calibration, including `f_p=9` and the 256-row activation table. W16R3 selects the Standard LowH24 arithmetic class explicitly. That path requires a schema-v2 export with `f_p=12`, seven per-output multiplier arrays, two group arrays and a registered int12 activation table for each group. The pinned legacy weights and token tables remain available as inputs to a new calibration. [Manifest audit](D78_TRAINED_8B_LAYOUT_PREFLIGHT_448.json) [W16R3 selector](source-d78-363/hashline/src/private_block/token_io/load.rs#L201) [LowH24 array reader](source-d78-363/hashline/src/private_block/trained_accuracy.rs#L49)
+
+The 25 layers with base score shift 6 use an 18-bit direct remainder. The four layers at 5 and the three at 7 use two remainder planes. A common run layout requires equal plane domains, range families and slot schedules across all layers. SiLU group selection cannot change the number of score planes. Therefore at least seven layers need a score-shift change even if their gate and product groups are recalibrated. [Remainder dispatch](source-d78-363/hashline/src/private_block/range16.rs#L129) [Uniform-layout check](source-d78-363/hashline/src/private_block/token_io/run.rs#L327)
+
+With changes restricted to score, attention output and down shifts, the search found 96 shared layouts over the two viable common gate shifts. It required the layouts to agree at the loader's initial gate shift as well. The lowest-change `G=18` option changes 22 layer fields across 15 layers, including seven score shifts. It uses 2,293 A and 2,098 H commitment rows per block on the modeled shape, with the existing `f_e=9`. The `G=17` option needs the same number of changes and 125 more rows. The rankings are structural and keep the other legacy base shifts and registry fixed. [Layout results](D78_TRAINED_8B_LAYOUT_PREFLIGHT_448.json)
+
+| Common gate shift | Layers covering archived extrema | Layers covering 1.25× archived extrema |
+| --- | ---: | ---: |
+| 18 | 31 of 32 | 28 of 32 |
+| 17 | 13 of 32 | 3 of 32 |
+
+The range screen used the per-channel float extrema from the archived 30-sequence replay. The rounded int12 gate and signed-16 activation ranges are checked conservatively against absolute maxima. At `G=18`, the original layer 30 calibration leaves one activation channel uncovered. Reducing that layer's base gate shift from 8 to 7 permits Standard group `(-1,-10)` at the same common `G=18` and covers the archived extrema. The same change permits coverage with 25% headroom for layers 1, 28, 29 and 30, the four layers that miss that screen. This identifies where to rederive the gate weights and multipliers before a full integer replay. [Range screen](D78_TRAINED_8B_GROUP_RANGES_449.json) [Group shift derivation](source-d78-363/hashline/src/private_block/accuracy_groups.rs#L25)
+
+The new calibration still needs 32 layers of integer arrays and validated score and gate ranges, the held-out D32 results, and a complete W16R3 proof with fresh verification. The paired compact synthetic batch remains a separate native test. Its run directory contains no start record. [Paired synthetic batch](D78_COMPACT_ALIAS_BATCH_437_SPEC.json)
