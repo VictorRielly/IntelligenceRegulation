@@ -26,7 +26,7 @@ use super::super::witness::Witness;
 use super::super::BlockPublic;
 use super::classify::*;
 use super::classify_tied::BoundClassifierTables;
-use super::run::{ResidentBlocks, TokenBlocks, VerifierPolicy};
+use super::run::{BlockPin, ResidentBlocks, TokenBlocks, VerifierPolicy};
 use super::stage_in::StageInWitness;
 use super::stage_out_c::{OutCValues, StageOutCWitness};
 use super::*;
@@ -78,7 +78,13 @@ pub(crate) fn classify_headers() -> u64 {
 }
 
 fn stage_block_is_the_statements(st: &ClassifyRunStatement, k: usize, blk: &BlockPublic, cs6: bool) -> Result<(), String> {
-    blk.check_for_shape(&st.stage_shape(k)?).map_err(|e| format!("classifier run: block {k}: {e}"))?;
+    stage_block_is_the_statements_at(st, k, blk, &st.stage_shape(k)?, cs6)
+}
+
+/// [`stage_block_is_the_statements`] at the stage shape `ssh` the caller derived (the same
+/// checks, order and refusals)
+fn stage_block_is_the_statements_at(st: &ClassifyRunStatement, k: usize, blk: &BlockPublic, ssh: &Shape, cs6: bool) -> Result<(), String> {
+    blk.check_for_shape(ssh).map_err(|e| format!("classifier run: block {k}: {e}"))?;
     if cs6 && blk.digest() != st.block_digests[k] {
         return Err(format!("classifier run: ruling CS-6 — block {k} is not the block the statement names"));
     }
@@ -133,24 +139,88 @@ fn a26_kept_on() -> bool {
     *ON.get_or_init(|| std::env::var("HL_A26_KEPT").map(|v| v == "1").unwrap_or(false))
 }
 
-/// [A26] `HL_A26_VERIFY_ONCE` (default OFF; `1`: over a resident source the verifier's stage
-/// loop does not repeat the pre-header pass's CS-1 / CS-4 / CS-6 on the same object). Off by
-/// default: D72 and D74 keep the verifier's checks as they are; whether one check and one
-/// re-hash per block per verification satisfies them is the security owner's reading.
+/// [A26] `HL_A26_VERIFY_ONCE` (default ON, ruling D96, which amends D72's and D74's clause
+/// that the verifier keeps all its checks for this one repeat; `0`: the stage loop repeats
+/// every check, as before). Over a resident source that pins its blocks, the verifier's stage
+/// loop does not repeat its pre-header pass's CS-1 / CS-4 / CS-6 on the very object that pass
+/// checked and hashed in the same call, at an equal stage shape. D96's conditions, as built:
+/// (i) no path writes a resident block (`results/zk60_claude_verify_once_20261201/README.md`
+/// lists the audit, and [`a26_verify_once_takes_the_pass`]'s callers read blocks through `&`
+/// only); (ii) the pass's record holds a [`BlockPin`], an owned share of the object, until the
+/// stage loop has read it, so an equal address is that object; (iii) the stage shape must equal
+/// the one checked, by `Shape: PartialEq`, or the check runs again; (iv) a check that runs
+/// refuses by its own name ([`stage_block_is_the_statements`], unchanged); (v) the pre-header
+/// pass checks and hashes every block once per verification, whatever the switch.
 fn a26_verify_once_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     #[cfg(test)]
-    match A26_VERIFY_ONCE_TEST.load(std::sync::atomic::Ordering::Relaxed) {
+    match A26_VERIFY_ONCE_TEST.with(|c| c.get()) {
         1 => return false,
         2 => return true,
         _ => {}
     }
-    *ON.get_or_init(|| std::env::var("HL_A26_VERIFY_ONCE").map(|v| v == "1").unwrap_or(false))
+    *ON.get_or_init(|| std::env::var("HL_A26_VERIFY_ONCE").map(|v| v != "0").unwrap_or(true))
 }
 
-/// TEST BUILDS ONLY: `HL_A26_VERIFY_ONCE`'s override (0 the environment, 1 off, 2 on)
 #[cfg(test)]
-pub(crate) static A26_VERIFY_ONCE_TEST: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+thread_local! {
+    /// TEST BUILDS ONLY: `HL_A26_VERIFY_ONCE`'s override on this thread (0 the environment,
+    /// 1 off, 2 on); thread-local, so concurrent tests do not move each other's switch
+    static A26_VERIFY_ONCE_TEST: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+    /// TEST BUILDS ONLY: the verifier's stage-loop CS-1 / CS-4 / CS-6 checks run on this thread
+    static A26_STAGE_CHECKS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// TEST BUILDS ONLY: set `HL_A26_VERIFY_ONCE`'s override on this thread (0 the environment,
+/// 1 off, 2 on)
+#[cfg(test)]
+pub(crate) fn set_a26_verify_once_for_test(v: u8) {
+    A26_VERIFY_ONCE_TEST.with(|c| c.set(v));
+}
+
+/// TEST BUILDS ONLY: the verifier's stage-loop CS-1 / CS-4 / CS-6 checks run on this thread
+/// so far (the repeats `HL_A26_VERIFY_ONCE` skips)
+#[cfg(test)]
+pub(crate) fn a26_stage_checks() -> u64 {
+    A26_STAGE_CHECKS.with(|c| c.get())
+}
+
+/// **[A26, D96] the verifier's pre-header pass record for one block**: the object it checked
+/// and hashed, PINNED (an owned share of it, held until the stage loop has read the block), and
+/// the stage shape it was checked at
+pub(crate) struct VerifyPassed {
+    pin: BlockPin,
+    shape: Shape,
+}
+
+impl VerifyPassed {
+    /// the record of a pass that just succeeded on `blk` at `shape`: only when `pin` names that
+    /// very object (`None` otherwise, and the stage loop then checks the block again)
+    pub(crate) fn of(pin: BlockPin, blk: &BlockPublic, shape: &Shape) -> Option<VerifyPassed> {
+        std::ptr::eq(pin.block(), blk).then(|| VerifyPassed { pin, shape: shape.clone() })
+    }
+}
+
+/// **[A26, D96] whether the verifier's stage loop takes its pre-header pass for `blk` at the
+/// stage shape `ssh`**: only when the pass recorded this very object (its pin, still held, makes
+/// an equal address that object and no other: D96 (ii)) at a shape equal to `ssh` (D96 (iii)).
+/// A replaced object, another shape or no record: `false`, and the full check runs.
+pub(crate) fn a26_verify_once_takes_the_pass(rec: Option<&VerifyPassed>, blk: &BlockPublic, ssh: &Shape) -> bool {
+    rec.is_some_and(|p| std::ptr::eq(p.pin.block(), blk) && p.shape == *ssh)
+}
+
+/// **The verifier's stage-loop CS-1 / CS-4 / CS-6 for block `k`**, unless (D96)
+/// [`a26_verify_once_takes_the_pass`] takes the pre-header pass on this very object at this
+/// shape. A check that runs is [`stage_block_is_the_statements`]'s at `ssh` (the caller passes
+/// `st.stage_shape(k)`), refusing by its own names.
+pub(crate) fn verify_stage_block(st: &ClassifyRunStatement, k: usize, blk: &BlockPublic, ssh: &Shape, rec: Option<&VerifyPassed>) -> Result<(), String> {
+    if a26_verify_once_takes_the_pass(rec, blk, ssh) {
+        return Ok(());
+    }
+    #[cfg(test)]
+    A26_STAGE_CHECKS.with(|c| c.set(c.get() + 1));
+    stage_block_is_the_statements_at(st, k, blk, ssh, true)
+}
 
 /// TEST BUILDS ONLY: `HL_A26_KEPT`'s override (0 the environment, 1 off, 2 on; process-wide;
 /// the kept records change no byte, so a concurrent test sees the same receipts)
@@ -916,19 +986,21 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
     // below only (their bytes and costs do not move).
     use std::time::Instant;
     let t_pre = Instant::now();
-    // [A26] `HL_A26_VERIFY_ONCE` (default OFF): over a RESIDENT source only, the stage loop
-    // below skips its repeat of this pass's CS-1 / CS-4 / CS-6 on the very object this pass
-    // checked and hashed in this same call (`passed[k]`, its address; the stage shape is the
-    // statement's for `k` in both). Every block is still checked and re-hashed once per
-    // verification, before the header.
+    // [A26] `HL_A26_VERIFY_ONCE` (default ON, D96): over a RESIDENT source that pins its
+    // blocks, the stage loop below skips its repeat of this pass's CS-1 / CS-4 / CS-6 on the
+    // very object this pass checked and hashed in this same call (`passed[k]`: that object's
+    // pin, held until this call returns, and the shape checked), at an equal stage shape.
+    // Every block is still checked and re-hashed once per verification, before the header.
     let once = a26_verify_once_on() && blocks.resident();
-    let mut passed: Vec<Option<usize>> = vec![None; l];
+    let mut passed: Vec<Option<VerifyPassed>> = (0..l).map(|_| None).collect();
     if sh.accuracy_stack() != super::super::accuracy_precision::Stack::Legacy {
         for (k, at) in passed.iter_mut().enumerate() {
+            // the pin first: the object checked below is then kept alive until the stage loop
+            let pin = if once { blocks.pin(k) } else { None };
             let blk = blocks.block(k)?;
             stage_block_is_the_statements(st, k, &blk, true)?;
-            if once {
-                *at = Some(&*blk as *const BlockPublic as usize);
+            if let Some(pin) = pin {
+                *at = VerifyPassed::of(pin, &blk, &st.stage_shape(k)?);
             }
         }
     }
@@ -973,9 +1045,7 @@ pub(crate) fn verify_classify_run_with(st: &ClassifyRunStatement, blocks: &mut d
         // [GPU-CLASSIFIER LANE, diagnostic only] the recorder starts before the block load
         let mut ph = timing::Phases::start();
         let blk = blocks.block(k)?;
-        if passed[k] != Some(&*blk as *const BlockPublic as usize) {
-            stage_block_is_the_statements(st, k, &blk, true)?;
-        }
+        verify_stage_block(st, k, &blk, &st.stage_shape(k)?, passed[k].as_ref())?;
         ph.mark(timing::Half::Run, "run: block load + statement check", 1, "block");
         let lay = st.block_layout(k)?;
         let start = position_tag(&tr);

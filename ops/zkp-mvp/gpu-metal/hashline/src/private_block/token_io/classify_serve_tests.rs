@@ -1330,3 +1330,53 @@ fn serve_lines_the_check_servers_entry_does_not_catch_a_panic() {
     assert_eq!(out2.iter().filter(|l| l.contains("\"status\":\"internal-error\"")).count(), 1, "{out2:?}");
     assert!(out2.iter().all(|l| !l.contains("PROVER_SIDE_PANIC")), "{out2:?}");
 }
+
+/// **[D96] the resident verifier's time with `HL_A26_VERIFY_ONCE` off and on (`#[ignore]`d;
+/// run alone, guarded).** The checker server's own startup ([`ResidentClassifier::start`]: the
+/// digest pass keeping every block as a `KeptBlock`) over a real verifier export, then, for each
+/// retained receipt, the B-3 door ([`door_statement`], read only) and
+/// `verify_classify_run_with` over `KeptResidentBlocks`, exactly as `check_one` calls it, the
+/// switch off and on in alternating order. Nothing is written: the door reads the published
+/// statement and the segments in place. Environment: `HL_D96_EXPORT` (the verifier export),
+/// `HL_D96_ARTIFACTS` (receipt directories, `:`-separated), `HL_D96_POLICY` (their policy),
+/// `HL_D96_REPEATS` (default 3), `HL_D96_W16R2=1` for the W16R2 development profile's switch.
+/// Prints one line per verification: the time and the stage-loop checks that ran.
+#[test]
+#[ignore = "D96 timing on a real receipt via HL_D96_EXPORT / HL_D96_ARTIFACTS / HL_D96_POLICY; run alone, guarded"]
+fn d96_time_the_resident_verifier_with_verify_once_off_and_on() {
+    use super::super::super::classify_run::{a26_stage_checks, set_a26_verify_once_for_test};
+    let env = |k: &str| std::env::var(k).unwrap_or_else(|_| panic!("{k}"));
+    let export = env("HL_D96_EXPORT");
+    let arts: Vec<PathBuf> = env("HL_D96_ARTIFACTS").split(':').filter(|s| !s.is_empty()).map(PathBuf::from).collect();
+    let policy_id = env("HL_D96_POLICY");
+    let reps: usize = std::env::var("HL_D96_REPEATS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+    let mut args = vec!["--export".to_string(), export.clone(), "--tables".into(), format!("{export}/token_io"), "--policies".into(), policy_id.clone(), "--label".into(), "zk60-classify-verdict".into()];
+    if std::env::var("HL_D96_W16R2").as_deref() == Ok("1") {
+        args.push(super::super::w16r2::DEV_W16R2_SWITCH.to_string());
+    }
+    let f = flags(&args, &CHECK_FLAGS, &[super::super::w16r2::DEV_W16R2_SWITCH]).unwrap();
+    let t0 = Instant::now();
+    let r = ResidentClassifier::start(&f).unwrap();
+    println!("D96-TIME | startup {:.3} s | {} blocks | profile {}", t0.elapsed().as_secs_f64(), r.blocks.len(), r.p.profile);
+    let policy = policy_by_id(&policy_id).unwrap();
+    let mut sums = [(0.0f64, 0usize); 2];
+    for rep in 0..reps {
+        let order: [u8; 2] = if rep % 2 == 0 { [1, 2] } else { [2, 1] };
+        for on in order {
+            set_a26_verify_once_for_test(on);
+            for art in &arts {
+                let mut tp = Instant::now();
+                let (st, segs, _) = door_statement(&r.p, &r.bound, &policy, &r.label, art, &mut tp).unwrap_or_else(|e| panic!("{}: door: {e}", art.display()));
+                let checks = a26_stage_checks();
+                let t = Instant::now();
+                verify_classify_run_with(&st, &mut KeptResidentBlocks(&r.blocks), &r.bound, &segs, VerifierPolicy { min_whole_run_bits: 95 }).unwrap_or_else(|e| panic!("{}: verify (switch {on}): {e}", art.display()));
+                let s = t.elapsed().as_secs_f64();
+                let i = usize::from(on - 1);
+                sums[i] = (sums[i].0 + s, sums[i].1 + 1);
+                println!("D96-TIME | rep {rep} | switch {} | {} | verify {s:.3} s | stage-loop checks {}", if on == 2 { "on" } else { "off" }, art.file_name().unwrap().to_string_lossy(), a26_stage_checks() - checks);
+            }
+        }
+    }
+    set_a26_verify_once_for_test(0);
+    println!("D96-TIME | mean verify: off {:.3} s ({} runs), on {:.3} s ({} runs)", sums[0].0 / sums[0].1 as f64, sums[0].1, sums[1].0 / sums[1].1 as f64, sums[1].1);
+}

@@ -783,6 +783,28 @@ pub(crate) trait TokenBlocks {
     fn resident(&self) -> bool {
         false
     }
+    /// **[A26, D96 (ii)]** a handle that PINS block `k`: an owned share of the very object
+    /// [`Self::block`] hands out for `k`, keeping its allocation alive while the handle is held,
+    /// so no other object can take its address meanwhile. Only a source whose blocks live in
+    /// shared allocations can give one ([`KeptResidentBlocks`]: a clone of the block's `Arc`).
+    /// `None` (the default; every loading source and a plain slice): the verifier's stage loop
+    /// checks and hashes that block again, as before A26.
+    fn pin(&self, _k: usize) -> Option<BlockPin> {
+        None
+    }
+}
+
+/// **[A26, D96 (ii)] a pinned block**: an owned share (`Arc`) of a resident server's block, held
+/// by the verifier from its pre-header pass to its stage loop. While it is held the object it
+/// names cannot be freed, so an address equal to [`BlockPin::block`]'s is that very object and
+/// no other. Read through `&` only (D96 (i)).
+pub(crate) struct BlockPin(std::sync::Arc<super::super::run::fork::KeptBlock>);
+
+impl BlockPin {
+    /// the pinned object, by shared reference only
+    pub(crate) fn block(&self) -> &BlockPublic {
+        self.0.block()
+    }
 }
 
 /// a resident slice of blocks (R1, R2)
@@ -804,8 +826,10 @@ impl TokenBlocks for ResidentBlocks<'_> {
 /// `run::fork::KeptBlock`: the block where it lives for the server's life, with the digest and
 /// the CS-1 / CS-4 pass made on that very object at startup (D72 / D74's record). Read through
 /// `&` only, like [`ResidentBlocks`]; which checks may take the record is the prover's business
-/// (`classify_run::prove_classify_run_kept`), and a verifier reading these blocks re-checks and
-/// re-hashes every block as always.
+/// (`classify_run::prove_classify_run_kept`). A verifier reading these blocks checks and
+/// re-hashes every block once per verification, in its own pre-header pass, never from the
+/// startup record; under `HL_A26_VERIFY_ONCE` (D96) its stage loop then takes that pass for
+/// the object [`TokenBlocks::pin`] kept alive since.
 pub(crate) struct KeptResidentBlocks<'a>(pub &'a [std::sync::Arc<super::super::run::fork::KeptBlock>]);
 
 impl TokenBlocks for KeptResidentBlocks<'_> {
@@ -817,6 +841,9 @@ impl TokenBlocks for KeptResidentBlocks<'_> {
     }
     fn resident(&self) -> bool {
         true
+    }
+    fn pin(&self, k: usize) -> Option<BlockPin> {
+        self.0.get(k).map(|b| BlockPin(b.clone()))
     }
 }
 

@@ -18,7 +18,7 @@ pub(super) fn verify(
     blocks: &mut dyn TokenBlocks,
     tables: &ClassifierTables,
     segments: &[Vec<u8>],
-    passed: &[Option<usize>],
+    passed: &[Option<VerifyPassed>],
     ntt: &NttTables,
     tr: &mut Transcript,
     binding: &Digest,
@@ -59,9 +59,8 @@ pub(super) fn verify(
     for (k, raw) in segments[1..OUT_INDEX].iter().enumerate() {
         let index = k + 1;
         let block = blocks.block(k)?;
-        if passed[k] != Some(&*block as *const BlockPublic as usize) {
-            stage_block_is_the_statements(st, k, &block, true)?;
-        }
+        // [A26, D96] the pre-header pass taken only for this very (pinned) object at an equal shape
+        verify_stage_block(st, k, &block, &st.stage_shape(k)?, passed[k].as_ref())?;
         let lay = st.block_layout(k)?;
         let (frame, end) = BlockFrame::decode(raw, &lay, index, binding, &position_tag(tr))?;
         tr.absorb_u64(b"pb-run-stage", index as u64);
