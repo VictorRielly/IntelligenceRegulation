@@ -1,0 +1,6 @@
+clock 2026-12-01T11:42:59Z
+{"case": "single endpoint, 1 claim, prox pair (rows 2 data + pair + prox pair)", "data_unknowns": 8, "mask_unknowns": 16, "rank_mask": 16, "disclosed_dim": 0, "observation_functionals_killing_masks_but_not_data": 2}
+{"case": "single endpoint, 1 claim, ONE prox row", "data_unknowns": 8, "mask_unknowns": 12, "rank_mask": 12, "disclosed_dim": 4, "observation_functionals_killing_masks_but_not_data": 2}
+{"case": "joint, 2 claims in 2 groups, own pair each, prox pair (6 mask rows)", "data_unknowns": 16, "mask_unknowns": 24, "rank_mask": 24, "disclosed_dim": 0, "observation_functionals_killing_masks_but_not_data": 4}
+{"case": "joint, 2 claims in 2 groups, own pair each, ONE prox row (5 mask rows)", "data_unknowns": 16, "mask_unknowns": 20, "rank_mask": 20, "disclosed_dim": 4, "observation_functionals_killing_masks_but_not_data": 4}
+{"case": "joint, 2 claims in ONE group (equal column weights), prox pair", "data_unknowns": 16, "mask_unknowns": 24, "rank_mask": 18, "disclosed_dim": 0, "observation_functionals_killing_masks_but_not_data": 2}
