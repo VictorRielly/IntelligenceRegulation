@@ -146,20 +146,25 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
-**Waiting for Victor** (each is explained in the entry named): (1) receipt size: answered by D83,
-D85 and D86 (from a collaborator filling in for Victor, with Victor's own note in D86): speed is
-judged by the factor of raw inference over proof throughput (target 1×, 5× a concern),
-no large generated data is published, and the two D63 Lean statements come once performance and
-resource usage are settled [Nov 29, 23:27, 23:39 and 23:53 UTC]; (2) crashes: should a server
-survive an internal crash in-process, or is a restart by the app enough [Nov 26, 03:08 UTC]; (3)
-Lean: port to W16R2 now or wait for the next protocol version, and does the compiled Lean verifier
-stay a requirement [Nov 25, 19:28 UTC]; (4) product: which profile a first product ships, and under
-what label a pilot may be offered before D63 is met for it [Nov 24, 08:05 UTC]; (5) publication: the
-app's source and Astra's records are published; may the record files of Sol that this page cites be
-committed to the public repository [Nov 26, 06:41 UTC]; (6) the checker: may it verify a resident
-block once per call instead of twice (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]. Item (7), the
-pilot's memory, needs no ruling now: the reservation was admitted and the pilot ran [Nov 28, 22:53
-UTC].
+**Waiting for Victor, refreshed Dec 1, 09:14 UTC** (each with Claude's recommendation; the dated entries
+below and the coordination file hold the evidence). (1) *Direction:* product next (app, pilots, J in
+the app) or more speed research. Recommended: product first with development pilots, while the
+cheap speed levers below run in parallel. (2) *Which profile pilots use, and their label before D63:*
+recommended J (31.3 MB receipts), labelled "development, public content only", once Astra has put J
+into the app. (3) *8B speed:* Antigravity is now measuring, in the benchmark-only 8B code, the two
+routes priced at about 36.6 proved positions a second (about 44×, from 52.7×); whether to build them
+for real waits for that result and for Sol's review. (4) *Small receipt, next step:* the GPU offload of
+the drafted fourth speed batch first (it lifts J only to about 19 to 23 positions a second, because the
+GPU then limits), then a denser first fold or a narrower first stage (Victor's idea; a protocol change,
+so it belongs with (5)). (5) *The D80 protocol choice* (`ZK60_NEXT_PROTOCOL_CANDIDATES.md`). (6) *Privacy
+acceptance* of P1 after the evidence gate. (7) *D85:* confirm or change the answers a collaborator gave
+on Victor's behalf on Nov 29. (8) *The 8B small receipt* (about 36 to 38 MB, not built). (9) *The
+8B-only speed bundle* (`agy/bundle-of1-r81`). (10) *The guard:* may independent CPU checks run in
+parallel with each other. Still open from before: crashes, whether a server should survive an internal
+crash in-process or a restart by the app is enough [Nov 26, 03:08 UTC]; and whether the checker may
+verify a resident block once per call (`HL_A26_VERIFY_ONCE`) [Nov 28, 20:47 UTC]. Overtaken since:
+Sol's cited records are now committed at the console's direction (Dec 1), and the W16R2 Lean port went
+ahead (merged Nov 29 and 30).
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
