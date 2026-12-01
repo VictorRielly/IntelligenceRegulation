@@ -1,0 +1,30 @@
+{
+  "schema": "zk60-claude-8b-lanes-build-record/1",
+  "scope": "outside the frozen protocol; rebuild of Antigravity's v2 overlay for the lane-count runs",
+  "patch_file": "results/zk60_agy_b6b_speed_20261129/d86_8b/d86_8b_w16r2_d55_serve_v2.patch",
+  "patch_sha256": "fcc9330d0f1e526072cd54baaa825f14f1a5fb45a5c391c878c28b7615db484b",
+  "tree": "git archive of the repository head at run time (patch applied cleanly with git apply --check)",
+  "native_source_sha256": "fd549e6e8391d876690edafc9bb99068beb353da8e25705c91494e4e8df83a85",
+  "native_source_sha256_equals_manifest": true,
+  "binaries": {
+    "prover_metal": {
+      "sha256": "94ad6655314c26100f9c8e066d3edef4429f5691b79119f46c74a47d2cc09727",
+      "manifest_sha256": "2e432d1fee9ea154db6fa8776a720ce144e8321b65e8151e16125d2551435f97",
+      "bytes": 4086544,
+      "bytes_equal_manifest": true,
+      "build_guard_run_id": "a6c8a7524c34",
+      "wall_s": 65.23174571990967,
+      "peak_rss_gib": 2.06
+    },
+    "guest_cpu": {
+      "sha256": "678054f72ce74e876061dac7ee578ce92c328e7c91e730d73a82901a90aa8ef0",
+      "manifest_sha256": "5aca50ecc9b57407893ff33036d55fe68d1cbc19e88e42970895b7d52d011c9d",
+      "bytes": 3022464,
+      "bytes_equal_manifest": true,
+      "build_guard_run_id": "30ab92de4664",
+      "wall_s": 55.05252480506897,
+      "peak_rss_gib": 1.84
+    }
+  },
+  "note": "SHA-256 differs from the manifest because the build directory path is embedded in the binaries; byte length and source hash are equal. The profile output (trained statement identity, token profile digest, table digests) of both binaries is identical to the two-lane adapter's."
+}

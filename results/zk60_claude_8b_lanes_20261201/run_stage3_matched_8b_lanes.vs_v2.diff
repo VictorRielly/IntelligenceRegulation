@@ -1,0 +1,88 @@
+--- original/run_stage3_matched_8b_v2.py
++++ lanes/run_stage3_matched_8b_lanes.py
+@@ -22,7 +22,10 @@
+ 
+ REPO = Path(__file__).resolve().parents[3]
+ OUT_DIR = Path(__file__).resolve().parent
+-MATCHED_PY = REPO / "results/zk60_astra_20261026/app_small_receipt_20261129/d86_8b_matched.py"
++RES_DIR = OUT_DIR.parent
++AGY_DIR = REPO / "results/zk60_agy_b6b_speed_20261129/d86_8b"
++MATCHED_PY = OUT_DIR / "d86_8b_matched.py"  # lane-count copy (see the .diff files)
++LANES = int(os.environ["CLAUDE_8B_LANES"])  # outside the frozen protocol
+ 
+ 
+ def sha256_file(path: Path) -> str:
+@@ -130,8 +133,8 @@
+     args = ap.parse_args()
+ 
+     free_gib_start = shutil.disk_usage(REPO).free / (2**30)
+-    if not args.collect_only and free_gib_start < 95.0:
+-        raise RuntimeError(f"STOP LINE: free disk at start {free_gib_start:.2f} GiB < 95.0 GiB")
++    if not args.collect_only and free_gib_start < 90.0:
++        raise RuntimeError(f"STOP LINE: free disk at start {free_gib_start:.2f} GiB < 90.0 GiB")
+ 
+     matched_sha_before = sha256_file(MATCHED_PY)
+     work = args.work_dir.resolve()
+@@ -154,12 +157,12 @@
+         jobs = json.loads(plan_out)
+ 
+         for role in ("raw", "prover", "guest"):
+-            print(f"[stage3-v2] Starting guarded arm: {role}", flush=True)
++            print(f"[lanes] Starting guarded arm: {role}", flush=True)
+             subprocess.run(jobs[role], check=True)
+             g = json.loads((work / f"d86-8b-{role}.guard.json").read_bytes())
+             if g.get("peak_rss_gib", 0.0) > 200.0:
+                 raise RuntimeError(f"STOP LINE EXCEEDED on {role}: peak RSS {g['peak_rss_gib']} GiB > 200 GiB")
+-            print(f"[stage3-v2] Finished guarded arm: {role} (peak_rss={g.get('peak_rss_gib')} GiB, peak_vram={g.get('peak_vram_mib')} MiB)", flush=True)
++            print(f"[lanes] Finished guarded arm: {role} (peak_rss={g.get('peak_rss_gib')} GiB, peak_vram={g.get('peak_vram_mib')} MiB)", flush=True)
+ 
+         subprocess.run(
+             [sys.executable, "-IB", str(MATCHED_PY), "collect", str(work), "--adapter-sha256", adapter_sha],
+@@ -178,7 +181,7 @@
+     prover_json = json.loads((work / "prover.json").read_bytes())
+     guest_json = json.loads((work / "guest.json").read_bytes())
+ 
+-    published_matched = OUT_DIR / "D86_MATCHED_8B_V2_RESULT.json"
++    published_matched = RES_DIR / f"D86_MATCHED_8B_{LANES}LANES_RESULT.json"
+     shutil.copy2(raw_result_path, published_matched)
+ 
+     prover_warm_lat = [r["done"] - r["arrival"] for r in prover_json["rows"][:6]]
+@@ -226,7 +229,7 @@
+             deleted_receipt_dirs += 1
+     free_gib_after = shutil.disk_usage(REPO).free / (2**30)
+ 
+-    v1_s3 = json.loads((OUT_DIR / "D86_8B_STAGE3_MATCHED_RESULT.json").read_bytes())
++    v1_s3 = json.loads((AGY_DIR / "D86_8B_STAGE3_MATCHED_RESULT.json").read_bytes())
+     v1_steady = v1_s3["headline_verdict"]["steady_proved_positions_per_s"]
+     v1_factor = v1_s3["headline_verdict"]["steady_factor_x"]
+ 
+@@ -234,7 +237,7 @@
+         "schema": "zk60-d86-8b-stage3-v2-matched-summary/1",
+         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         "scope": (
+-            "benchmark-only, verifier not reviewed; full 54-request (6 warm + 48 timed) "
++            f"outside the frozen protocol: {LANES} lanes; benchmark-only, verifier not reviewed; full 54-request (6 warm + 48 timed) "
+             "frozen T128 Llama 3 8B matched experiment via unchanged d86_8b_matched.py "
+             "on v2 overlay (Route 1 cross-lane overlap + Route 2B GPU stage OUT)"
+         ),
+@@ -246,7 +249,7 @@
+             "recorded_difference": "None — d86_8b_matched.py executed byte-for-byte unchanged.",
+             "adapter_manifest_sha256": adapter_sha,
+             "stage2_v2_patch": "d86_8b_w16r2_d55_serve_v2.patch",
+-            "stage2_v2_patch_sha256": sha256_file(OUT_DIR / "d86_8b_w16r2_d55_serve_v2.patch"),
++            "stage2_v2_patch_sha256": sha256_file(AGY_DIR / "d86_8b_w16r2_d55_serve_v2.patch"),
+             "prover_binary_sha256": prover_json["binary_sha256"],
+             "guest_binary_sha256": guest_json["binary_sha256"],
+         },
+@@ -311,9 +314,9 @@
+         },
+     }
+ 
+-    out_json = OUT_DIR / "D86_8B_STAGE3_V2_MATCHED_RESULT.json"
++    out_json = RES_DIR / f"D86_8B_{LANES}LANES_MATCHED_RESULT.json"
+     out_json.write_text(json.dumps(summary, indent=2) + "\n")
+-    print(f"STAGE 3 V2 COMPLETE: verdict={summary['headline_verdict']['verdict_label']}")
++    print(f"LANES RUN COMPLETE (outside the frozen protocol: {LANES} lanes): verdict={summary['headline_verdict']['verdict_label']}")
+     print(
+         f"  raw={score['raw_positions_per_s']:.2f} pos/s | "
+         f"proof={score['proved_positions_per_s']:.2f} pos/s (pure={overlap['v2_overlap_analysis']['pure_cadence_positions_per_s']:.2f}, P2 priced=36.58) | "

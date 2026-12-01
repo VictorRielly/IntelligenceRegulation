@@ -1,0 +1,21 @@
+--- original/d86_8b_workload.py
++++ lanes/d86_8b_workload.py
+@@ -2,6 +2,7 @@
+ from decimal import Decimal
+ from hashlib import sha256
+ import json
++import os
+ from pathlib import Path
+ import struct
+ import subprocess
+@@ -23,7 +24,9 @@
+ PREDICTION = B3.parent/'b6b/classifier/d84/D86_DENSE_WIDTH_SCALING_SCREEN.txt'
+ PREDICTION_SHA = '3202ecbd0c49159e4eb611b1a7128dfe394d433e5f6f11830a02d49db747c522'
+ BLOCK = 'hashline-zk-mr1/private-block-llama-3-8b-t128-lh-w16r2/2'
+-SCHEDULE = dict(prover_lanes=2,fork_workers=6,seal_pool=8,witness_budget_gib=32,
++LANES = int(os.environ['CLAUDE_8B_LANES'])  # outside the frozen protocol: the only intended change
++LABEL = f'claude-8blanes-{LANES}-d86-8b-'
++SCHEDULE = dict(prover_lanes=LANES,fork_workers=6,seal_pool=8,witness_budget_gib=32,
+                 shared_blocks=True,bounds_ahead=True,fused_rs=True,sparse_fold=True,oracle=False)
+ ENDPOINT = dict(positions=128,output_row=127,layers=32,vocabulary=128256,decision='full-vocabulary greedy argmax')
+ WEIGHTS = ('wq','wk','wv','wo','wg_t','wu_t','wd_t')
