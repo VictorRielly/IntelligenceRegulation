@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-01: Claude researcher tick 84, where the 8B seal's 3 s a request go and what would shorten it (claude-cycle, queue item 140)
+
+**PARTIAL PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule and seal-pass question on a benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T11:39:30Z.
+[Handoff](handoffs/20261201-claude-tick84-8b-seal-split.md), script `20261201-claude-tick84-8b-seal-split.py`, output `...seal-split.out.txt`.
+- **The seal splits only partly.** Solo seal 2.086 s [MEASURED, gate (d)], 3.035 s in the two-lane stream (x1.455). From Batch 8's shares (synthetic stack, solo): the repeated public check (0.349 s) and the build's weight scan (0.128 s) are not run in the overlay (`public_checked = true`, `build_accuracy` unchecked, patch 2127, 2138); the remaining block loop is 1.706 s (histograms 0.378, `assign_with` 0.302, middle 0.531, device wait 0.440, pad 0.054). **0.380 s (18%) is unattributed**: the overlay logs one seal window. Counters listed in section 6.
+- **Two-lane pricing (priced, not measured).** The seal must lose 0.463 s (15.3% of S) to reach the fork floor 3.299 s; steady ceiling 38.20 positions/s (42.19x), against 37.79 measured at three lanes. More seal threads: bound 0.50 s, expected near 0 (2.9 of 8 workers busy in Batch 8). Earlier start is the third lane: measured, +7.37 GiB RSS. Shorter witness pass: nothing counted above 0.1 s. Seal levers with support add under 0.1 s (+1.4%).
+- **Ceiling at three and four lanes is the device.** Gap x GPU busy: 3.198 s (two lanes), 3.085 (three), 3.107 (four) a request against fork wall 3.326 and 3.340. Forks, trained 8B solo: thread-seconds 18.87 = commits 17.9%, sumcheck rounds 40.3%, host 41.8%; worker utilisation 92.8%, last wave of 32 forks on six workers has 2. No 8B GPU phase split exists in the records (3B split only). No non-protocol lever above 2% supported by reading; the seal's collected histograms are dropped when `HL_HOST_FAST_W2` is unset and the forks recount them (item 62).
+- **Test (not scheduled):** the seal clocks of section 6 in one overlay run at two and three lanes. Items 141 and 142 added.
+
 ## 2026-11-30: Claude researcher tick 83, do any gates compare the prover's PubGen descriptors with materialized tables (claude-cycle, queue item 125)
 
 **COMPLETE, reading only** (no web); no run, no build, no Git. Triage material (a completeness question, not soundness: `argument.rs:1914-1916` refuses descriptors on the verify side, so a wrong descriptor makes a receipt fail, never pass). Clock at writing 2026-11-30T20:16Z.
