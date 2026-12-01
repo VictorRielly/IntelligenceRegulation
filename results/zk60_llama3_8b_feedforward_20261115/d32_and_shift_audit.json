@@ -1,0 +1,468 @@
+{
+  "model": "meta-llama/Meta-Llama-3-8B",
+  "layers": 32,
+  "d_model": 4096,
+  "ffn_hidden": 14336,
+  "vocab_size": 128256,
+  "T": 128,
+  "d32_gates": {
+    "passes_D32": true,
+    "fineweb_ppl_float": 9.587804508177534,
+    "fineweb_ppl_int": 9.736178409024143,
+    "fineweb_ratio": 1.015475,
+    "fineweb_top1_agree": 0.947671,
+    "wikitext_ppl_float": 15.418773580651056,
+    "wikitext_ppl_int": 15.50934886603286,
+    "wikitext_ratio": 1.005874,
+    "wikitext_top1_agree": 0.939797,
+    "lambada_acc_float": 0.78,
+    "lambada_acc_int": 0.78,
+    "lambada_rel_of_float": 1.0,
+    "lambada_top1_agree": 0.97541,
+    "total_refusals": 0
+  },
+  "shift_distributions_32_layers": {
+    "sh_ao_unique": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "sh_s_unique": [
+      5,
+      6,
+      7
+    ],
+    "sh_z_unique": [
+      5,
+      7,
+      8
+    ],
+    "gate_denom_unique": [
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "sh_ao": 8,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 16,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 28,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 1,
+        "sh_ao": 7,
+        "sh_s": 7,
+        "sh_z": 7,
+        "sh_h": 16,
+        "silu_member": [
+          -2,
+          -11
+        ],
+        "gate_denom": 27,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 2,
+        "sh_ao": 6,
+        "sh_s": 7,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 3,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 4,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 5,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 6,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 7,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 8,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 9,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 10,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 11,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -4,
+          -12
+        ],
+        "gate_denom": 27,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 12,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 13,
+        "sh_ao": 6,
+        "sh_s": 5,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -12
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 1
+      },
+      {
+        "layer": 14,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 13,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 24,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 15,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 16,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 17,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 18,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 19,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 20,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 21,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 22,
+        "sh_ao": 5,
+        "sh_s": 5,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 1
+      },
+      {
+        "layer": 23,
+        "sh_ao": 6,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -2,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 24,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 25,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 26,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 27,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 14,
+        "silu_member": [
+          -3,
+          -11
+        ],
+        "gate_denom": 25,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 28,
+        "sh_ao": 5,
+        "sh_s": 6,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -2,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 29,
+        "sh_ao": 5,
+        "sh_s": 5,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -2,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 2
+      },
+      {
+        "layer": 30,
+        "sh_ao": 4,
+        "sh_s": 5,
+        "sh_z": 8,
+        "sh_h": 15,
+        "silu_member": [
+          -2,
+          -11
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 1
+      },
+      {
+        "layer": 31,
+        "sh_ao": 4,
+        "sh_s": 7,
+        "sh_z": 5,
+        "sh_h": 16,
+        "silu_member": [
+          -1,
+          -10
+        ],
+        "gate_denom": 26,
+        "exp_e_s": 4
+      }
+    ]
+  }
+}

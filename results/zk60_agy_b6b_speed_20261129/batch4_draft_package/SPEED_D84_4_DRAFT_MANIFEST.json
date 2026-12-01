@@ -1,0 +1,92 @@
+{
+  "added_sources": [
+    "hashline/src/gpu/metal_wide_commit.rs"
+  ],
+  "base_commit": "fd7b309b4293ca6e4c34203a0175715996f34a84",
+  "base_native_tree": "f6cb0eae21c90c65b1e947239355f3cbec3a33e2",
+  "base_six_crate_file_count": 351,
+  "base_six_crate_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "changed_file_count": 9,
+  "changed_sources": {
+    "hashline/src/gpu/metal_wide.rs": "e599e9853380ba983915a40eedcddfa818a7bf8ecd667950aae284c946e10dd8",
+    "hashline/src/gpu/metal_wide_commit.rs": "f097d05ba34856da8b08a861169491d3440dd521e4b5f11776a0e4fea2af3403",
+    "hashline/src/gpu/mod.rs": "03e9cd56cc7d8388d92d0c1e62ad2324e69465db988e163dce5fdabf680960fa",
+    "hashline/src/private_block/block_compact.rs": "1e5730be1e3c4e3bd63bffd4f64ce9c205bf9486f5165b1fa12a529294b085b4",
+    "hashline/src/private_block/protocol.rs": "abc913497de79ebc800e3f4140af8c0d95f0cffb538c01af9c40ceef670b7575",
+    "wide/row_fold/native.rs": "f62a65c200739e7c6545fa4725bd5996e4636479482fa0a04d835254abfe943b",
+    "wide/row_fold/native/source.rs": "7cbbc6920adf74afbde8fcf7c6da94c374b8142258ad76fee6a9d40f81ab5fc8",
+    "wide/row_fold/native/tests.rs": "a359b69cd56a83bee58e7262f706a10a3bbb153d5afb9f85a120f0d86728ebab",
+    "wide/row_fold/native/tower.rs": "25995b7515d22aa4ddec48ed8c802897be37ca20ae3a428f2d0f0aeff952b791"
+  },
+  "constituent_reviewed_patches": [
+    {
+      "bytes": 97848,
+      "name": "wide_commit_metal_on_d84_3.patch",
+      "path": "results/zk60_agy_b6b_speed_20261129/wide_commit_metal_on_d84_3.patch",
+      "role": "WideOracleCommitter Metal GPU commitment (A/H wide oracle commit offload)",
+      "sha256": "2608aca8b794cb9280a184652f9f5895d1278ade69c8c9636b5d83e891e96623"
+    },
+    {
+      "bytes": 26689,
+      "name": "b6b_host_mem_cleanup_on_d84_4.patch",
+      "path": "results/zk60_agy_b6b_speed_20261129/b6b_host_mem_cleanup_on_d84_4.patch",
+      "role": "Sol-cleared host-memory cleanup for W16B6B compact blocks",
+      "sha256": "81d4873d4c2b9215187a62a7e39337209f410cc578a9d2f71c747cbac8577c9f"
+    },
+    {
+      "bytes": 2024,
+      "name": "metal_wide_fallback_counter_fix_on_d84_4.patch",
+      "path": "results/zk60_agy_b6b_speed_20261129/metal_wide_fallback_counter_fix_on_d84_4.patch",
+      "role": "metal_wide fallback-counter fix",
+      "sha256": "a7d7a61698f5d06ba89a8a5918d5ec2868c556a71b37fd1183ab098df4cadd65"
+    }
+  ],
+  "forward_apply_check": true,
+  "integration_tests_preserved_count": 27,
+  "integration_tests_sha256": "04c15259ce592dd64a32aa28f52d0d20c68cde8130696b5a1522807a6800403d",
+  "integration_tests_unchanged": true,
+  "modified_sources": [
+    "hashline/src/gpu/metal_wide.rs",
+    "hashline/src/gpu/mod.rs",
+    "hashline/src/private_block/block_compact.rs",
+    "hashline/src/private_block/protocol.rs",
+    "wide/row_fold/native.rs",
+    "wide/row_fold/native/source.rs",
+    "wide/row_fold/native/tests.rs",
+    "wide/row_fold/native/tower.rs"
+  ],
+  "notes_for_sol_at_resume": [
+    "Additive draft against Batch 3 merge fd7b309b4 (ca51c5fc...).",
+    "Rebase note if applied after J (e8b8b4099): restore WideBackendMode::from_env().map(WideBridge) in block_compact::joint_row_encoder().",
+    "Nothing merges from this draft; awaits Sol's packaging review and Astra's gate."
+  ],
+  "omitted_items": [
+    {
+      "name": "D65_RESIDENT_SEAL_PUBLIC_CHECK_V2.patch",
+      "reason": "Omitted per 08:30:52Z directive pending Astra's isolated public-validation reuse pricing run and 1% rule decision at resume.",
+      "sha256": "1ed4db72c14ce35c139add7fb0955211339bc97d790b0aab657e7383a7b28317"
+    }
+  ],
+  "patch_bytes": 122253,
+  "patch_file": "results/zk60_agy_b6b_speed_20261129/batch4_draft_package/SPEED_D84_4_DRAFT_NATIVE.patch",
+  "patch_sha256": "9183d4bab1c33670becece8e94e282cb7273df9ab3ca5ea1b59912b0e383ee49",
+  "post_six_crate_file_count": 352,
+  "post_six_crate_sha256": "4cf0fc81e0d8166543d091663ff490fe88b44d3f9a413bef516c3734edf1df10",
+  "removed_sources": [],
+  "reverse_apply_check": true,
+  "reverse_apply_restores_exact_base": true,
+  "seeded_coin_release_source_scan": {
+    "clean": true,
+    "forbidden_tokens": [
+      "A26_FIXED_SEED",
+      "A26_FIXED_COINS",
+      "ZK60_FIXED_SEED",
+      "from_seed_for_test",
+      "Coins::from_seed",
+      "d84_fixed_caller_cursor"
+    ],
+    "hit_count": 0,
+    "scanned_file_count": 368
+  },
+  "status": "draft_for_sol_review_not_merged"
+}

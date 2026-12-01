@@ -1,0 +1,15 @@
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -172,6 +172,11 @@ impl Role {
+ pub struct Coins(ZkRng);
+ 
+ impl Coins {
++    /// Test-only deterministic constructor for matched-coin CPU-vs-Metal parity
++    /// fixtures. Applied only inside isolated test scratch trees, never shipped.
++    pub fn test_seeded_for_parity(seed: u64) -> Self {
++        Self(ZkRng::new(seed, b"d84-3-first-fold-metal-eq-test-only"))
++    }
+     pub fn from_os() -> std::io::Result<Self> {
+         ZkRng::from_os(OPENING_PROFILE.as_bytes()).map(Self)
+     }

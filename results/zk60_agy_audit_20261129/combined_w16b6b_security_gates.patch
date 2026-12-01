@@ -1,0 +1,171 @@
+--- a/src/private_block/hash_domain_tests.rs
++++ b/src/private_block/hash_domain_tests.rs
+@@ -379,7 +379,7 @@
+         assert!(!u.label.is_empty() && !u.site.is_empty() && !u.data.is_empty(), "the table entry for `{}` is incomplete", u.label);
+     }
+     let table: Vec<String> = entries.iter().map(|u| u.label.to_string()).collect();
+-    let lane: [(&str, &str); 55] = [
++    let lane: [(&str, &str); 58] = [
+         ("argument_accuracy.rs", include_str!("argument_accuracy.rs")),
+         ("accuracy_act.rs", include_str!("accuracy_act.rs")),
+         ("accuracy_fold.rs", include_str!("accuracy_fold.rs")),
+@@ -462,6 +462,10 @@
+         // the frames' file absorbs nothing
+         ("run_fork.rs", include_str!("run_fork.rs")),
+         ("run_fork_wire.rs", include_str!("run_fork_wire.rs")),
++        // W16B6B additive compact block core and canonical wire framing
++        ("block_compact.rs", include_str!("block_compact.rs")),
++        ("token_io/compact_wire.rs", include_str!("token_io/compact_wire.rs")),
++        ("wire/compact.rs", include_str!("wire/compact.rs")),
+     ];
+     // TOKEN ROUND 18 (REVIEW A5 finding 2) and ROUND 19 (REVIEW_R18 R18-2),
+     // FAIL-CLOSED over every module line: every production FILE module a
+@@ -497,14 +501,18 @@
+     // derive, argument / witness / trained_block / slot_ir -> their accuracy
+     // children, classify_cli -> classify_batch -> classify_batch_plan; D60:
+     // run -> run_fork and wire -> run_fork_wire
+-    // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2
+-    assert_eq!(followed, 53, "the scanned files' production modules moved");
++    // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2;
++    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
++    assert_eq!(followed, 56, "the scanned files' production modules moved");
+     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
+     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
+     // the run capture's rebuild of that header; the shared table, and so every
+     // other profile's length set, does not carry them (s25's classifier
+     // census lists them with their lengths). Anywhere else they fail here.
+     let classify_header: [&str; 2] = ["classify-verdict", "classify-chunk"];
++    // W16B6B compact source metadata labels absorbed only in `block_compact.rs`
++    // for the tagged W16B6B profile (never on frozen legacy profiles).
++    let b6b_source_labels: [&str; 3] = ["b6b-source-data-rows", "b6b-source-code-log", "b6b-source-pads"];
+     // D55 REVIEW F5 (2026-11-01): the run capture's recorder rebuilds a D55
+     // fork run's transcript INDEPENDENTLY (commit, fork start, join), so it
+     // absorbs the fork run's own labels — in `run_capture.rs` alone, and only
+@@ -516,9 +524,10 @@
+         for l in absorb_labels(name, src) {
+             seen += 1;
+             let classify_ok = (name == "token_io/classify.rs" || name == "run_capture.rs") && classify_header.contains(&l.as_str());
++            let b6b_ok = name == "block_compact.rs" && b6b_source_labels.contains(&l.as_str());
+             // (D60: and the fork run's own file, production since D60)
+             let d55_replay_ok = (name == "run_capture.rs" || name == "run_fork.rs") && d55_labels.contains(&l.as_str());
+-            assert!(table.contains(&l) || classify_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
++            assert!(table.contains(&l) || classify_ok || b6b_ok || d55_replay_ok, "{name} absorbs `{l}`, which the label table of hash_domain.rs does not carry");
+         }
+     }
+     assert!(seen >= 40, "the lane source scan found only {seen} labelled absorbs; it has stopped working");
+--- a/src/private_block/run_capture.rs
++++ b/src/private_block/run_capture.rs
+@@ -226,7 +226,7 @@
+     "src/gpu/metal_kernels.metal",
+ ];
+ 
+-pub(super) const OWN_SOURCE_FILES: [&str; 44] = [
++pub(super) const OWN_SOURCE_FILES: [&str; 47] = [
+     "src/private_block/argument_accuracy.rs",
+     "src/private_block/accuracy_act.rs",
+     "src/private_block/accuracy_fold.rs",
+@@ -330,6 +330,10 @@
+     // since D60. PURE ADDITION: bundles already recorded keep their pins.
+     "src/private_block/run_fork.rs",
+     "src/private_block/run_fork_wire.rs",
++    // W16B6B: additive compact block core and canonical wire framing
++    "src/private_block/block_compact.rs",
++    "src/private_block/token_io/compact_wire.rs",
++    "src/private_block/wire/compact.rs",
+ ];
+ 
+ /// **The production modules of `private_block` that are NOT source pins, with
+--- a/src/private_block/s24_tests.rs
++++ b/src/private_block/s24_tests.rs
+@@ -60,7 +60,9 @@
+ /// unregistered class, its strings in `shape.rs` beside W16's, each with its
+ /// own four keys; measured here exactly as W16's are.
+ pub(super) fn opt_in_unregistered_shapes() -> Vec<Shape> {
+-    super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect()
++    let mut v: Vec<Shape> = super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect();
++    v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24));
++    v
+ }
+ 
+ /// `clog2`, as `Shape::natural_log` uses it
+@@ -210,12 +212,19 @@
+     // accuracy run. They are then measured with the registered ones (their
+     // keys enter (3) below), and the registry comparison holds over both.
+     let opt_in = opt_in_unregistered_shapes();
+-    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len());
++    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 1);
+     for sh in &opt_in {
+         assert!(sh.range16(), "{}: an opt-in W16 profile does not build a W16 shape", sh.name);
+-        // D59: a W16R2 entry is at rate 1/2 with its Q, every W16 one at 1/4 with 256
+-        let want = if super::shape::is_w16r2_profile(sh.profile) { (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS) } else { (4, 256) };
+-        assert_eq!((sh.inv_rate, sh.opened_cols, sh.endpoint_inv_rate), (want.0, want.1, want.0), "{}: an opt-in profile's PCS geometry is not its family's", sh.name);
++        // D59 / W16B6B: W16B6B pairs rate-1/2 block Q=280 with rate-1/8 W16B1 endpoints;
++        // W16R2 entries are at rate 1/2 with Q=280, every W16 one at 1/4 with 256.
++        let want = if sh.profile == super::shape::W16B6B_SHIELD_T128_H24 {
++            (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, 8)
++        } else if super::shape::is_w16r2_profile(sh.profile) {
++            (super::shape::W16R2_INV_RATE, super::shape::W16R2_OPENED_COLS, super::shape::W16R2_INV_RATE)
++        } else {
++            (4, 256, 4)
++        };
++        assert_eq!((sh.inv_rate, sh.opened_cols, sh.endpoint_inv_rate), want, "{}: an opt-in profile's PCS geometry is not its family's", sh.name);
+         assert!(!shapes.iter().any(|r| r.profile == sh.profile), "{}: a W16 profile is on a registered block list; it is no longer opt-in, so move it", sh.profile);
+         assert!(!runs.contains(&sh.profile), "{}: a W16 profile is a registered run profile", sh.profile);
+         assert!(super::run::accuracy_run_profile(sh.profile).is_none(), "{}: a W16 block profile has a registered run profile", sh.profile);
+@@ -519,6 +528,7 @@
+             "src/private_block/accuracy_public.rs",
+             "src/private_block/accuracy_tables.rs",
+             "src/private_block/argument.rs",
++            "src/private_block/block_compact.rs",
+             "src/private_block/boundary.rs",
+             "src/private_block/endpoint_g.rs",
+             "src/private_block/hash_domain.rs",
+--- a/src/private_block/s25_tests.rs
++++ b/src/private_block/s25_tests.rs
+@@ -1830,14 +1830,14 @@
+     // `slot_ir`'s `#[path]` child `slot_ir_accuracy.rs` below.
+     const PB: &str = "src/private_block.rs";
+     let mut want: Vec<(String, String)> = [
+-        "accuracy", "accuracy_act", "accuracy_aligned", "accuracy_fold", "accuracy_groups", "accuracy_layout", "accuracy_precision", "accuracy_public", "accuracy_tables", "argument", "boundary", "endpoint_g",
++        "accuracy", "accuracy_act", "accuracy_aligned", "accuracy_fold", "accuracy_groups", "accuracy_layout", "accuracy_precision", "accuracy_public", "accuracy_tables", "argument", "block_compact", "boundary", "endpoint_g",
+         "hash_domain", "layout", "metal_slot", "mvp_driver", "pad", "protocol", "range16", "rope", "run", "run_sink", "shape", "slot_ir", "tied_tables", "timing", "token_io", "trained_block", "trained_statement", "wire", "witness",
+     ]
+     .iter()
+     .map(|m| (PB.to_string(), format!("src/private_block/{m}.rs")))
+     .collect();
+     want.extend(
+-        ["classify", "classify_cli", "classify_run", "classify_tied", "cli", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
++        ["classify", "classify_cli", "classify_run", "classify_tied", "cli", "compact_wire", "load", "run", "stage_in", "stage_in_c", "stage_out", "stage_out_c"]
+             .iter()
+             .map(|m| ("src/private_block/token_io.rs".to_string(), format!("src/private_block/token_io/{m}.rs"))),
+     );
+@@ -1849,6 +1849,7 @@
+             // `wire.rs` (test builds only until D60)
+             ("src/private_block/run.rs", "src/private_block/run_fork.rs"),
+             ("src/private_block/wire.rs", "src/private_block/run_fork_wire.rs"),
++            ("src/private_block/wire.rs", "src/private_block/wire/compact.rs"),
+             ("src/private_block/slot_ir.rs", "src/private_block/slot_ir_accuracy.rs"),
+             ("src/private_block/tied_tables.rs", "src/private_block/tied_tables/derive.rs"),
+             ("src/private_block/token_io/classify_batch.rs", "src/private_block/token_io/classify_batch_plan.rs"),
+@@ -1866,8 +1867,9 @@
+     want.sort();
+     assert_eq!(graph.edges, want, "the production module graph of the path moved (REVIEW A5 finding 2, REVIEW_R18 R18-2): read each new module, then list its edge here");
+     // M26: 47 + range16, slot_ir, metal_slot and slot_ir_accuracy; D60: +
+-    // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2
+-    assert_eq!(graph.files.len(), 55, "the path's production files are no longer the 55 this census was written against");
++    // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2;
++    // W16B6B: + block_compact, token_io/compact_wire, wire/compact
++    assert_eq!(graph.files.len(), 58, "the path's production files are no longer the 58 this census was written against");
+     graph.files.into_iter().map(|(f, _)| {
+         let t = source(&f);
+         (f, t)
+--- a/src/private_block/token_io/classify.rs
++++ b/src/private_block/token_io/classify.rs
+@@ -377,6 +377,7 @@
+     for (run, block) in super::super::run::W16R2_DEV_CLASSIFY_RUN_PROFILES {
+         v.push((run, Shape::accuracy_trained(block, &r13_census_calibration(), 9, 20).expect("the W16R2 Shieldstral block shape")));
+     }
++    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
+     v
+ }

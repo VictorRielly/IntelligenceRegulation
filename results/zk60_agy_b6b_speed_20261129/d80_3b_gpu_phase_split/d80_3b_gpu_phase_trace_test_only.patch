@@ -1,0 +1,500 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
+@@ -1459,7 +1459,7 @@ fn trace_cell() -> &'static Option<Mutex<(std::fs::File, String, f64)>> {
+         unsafe {
+             atexit(flush_at_exit);
+         }
+-        Some(Mutex::new((f, String::from("tag\tdetail\tthread\tqueue\tbegin\tcommitted\tgpu_start\tgpu_end\tdone\n"), 0.0)))
++        Some(Mutex::new((f, String::from("tag\tdetail\tthread\tqueue\tbegin\tcommitted\tgpu_start\tgpu_end\tdone\tphase\n"), 0.0)))
+     })
+ }
+ 
+@@ -1470,6 +1470,44 @@ pub fn trace_on() -> bool {
+ thread_local! {
+     /// [A27] the shape detail of this thread's next recorded command buffer
+     static TRACE_DETAIL: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
++    /// [D80 test-only] enclosing prover phase scope on this thread
++    static TRACE_PHASE: std::cell::Cell<&'static str> = const { std::cell::Cell::new("") };
++}
++
++/// [D80 test-only] RAII phase scope attached to every A27 trace row on this thread.
++pub struct PhaseScope {
++    prev: &'static str,
++}
++
++impl Drop for PhaseScope {
++    fn drop(&mut self) {
++        TRACE_PHASE.with(|p| p.set(self.prev));
++    }
++}
++
++pub fn phase_scope(phase: &'static str) -> PhaseScope {
++    let prev = TRACE_PHASE.with(|p| p.replace(phase));
++    PhaseScope { prev }
++}
++
++/// [D80 test-only] emit an exact Mach host_time_s() bracket event into the A27 trace.
++pub fn trace_event(name: &str) {
++    use std::fmt::Write as _;
++    use std::io::Write as _;
++    let Some(m) = trace_cell() else { return };
++    let now = host_time_s();
++    let th = thread_serial();
++    let phase = TRACE_PHASE.with(|p| p.get());
++    let clean: String = name.chars().map(|c| if c == '\t' || c == '\n' || c == '\r' { ' ' } else { c }).collect();
++    if let Ok(mut g) = m.lock() {
++        let (f, buf, last) = &mut *g;
++        let _ = writeln!(buf, "event\t{clean}\t{th}\t0\t{now:.7}\t{now:.7}\t{now:.7}\t{now:.7}\t{now:.7}\t{phase}");
++        if buf.len() > 1 << 16 || now - *last > 1.0 {
++            let _ = f.write_all(buf.as_bytes());
++            buf.clear();
++            *last = now;
++        }
++    }
+ }
+ 
+ /// [A27] the shape detail for this thread's next command buffer (formatted only
+@@ -1501,9 +1539,11 @@ fn trace_write(tag: &'static str, queue: u32, begin: f64, committed: f64, gpu_st
+     let Some(m) = trace_cell() else { return };
+     let detail = TRACE_DETAIL.with(|d| std::mem::take(&mut *d.borrow_mut()));
+     let th = thread_serial();
++    let raw_phase = TRACE_PHASE.with(|p| p.get());
++    let phase = if tag == "wprod" { "seal_chain.wprod" } else { raw_phase };
+     if let Ok(mut g) = m.lock() {
+         let (f, buf, last) = &mut *g;
+-        let _ = writeln!(buf, "{tag}\t{detail}\t{th}\t{queue}\t{begin:.7}\t{committed:.7}\t{gpu_start:.7}\t{gpu_end:.7}\t{done:.7}");
++        let _ = writeln!(buf, "{tag}\t{detail}\t{th}\t{queue}\t{begin:.7}\t{committed:.7}\t{gpu_start:.7}\t{gpu_end:.7}\t{done:.7}\t{phase}");
+         if buf.len() > 1 << 16 || done - *last > 1.0 {
+             let _ = f.write_all(buf.as_bytes());
+             buf.clear();
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/mod.rs
+@@ -106,7 +106,22 @@ pub use metal::{
+ };
+ // [A27] the GPU trace's buffered lines, written out (a server may call it after a request)
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+-pub use metal::trace_flush as metal_trace_flush;
++pub use metal::{
++    phase_scope as metal_phase_scope,
++    trace_event as metal_trace_event,
++    trace_flush as metal_trace_flush,
++    PhaseScope as MetalPhaseScope,
++};
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++pub struct MetalPhaseScope;
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++pub fn metal_phase_scope(_phase: &'static str) -> MetalPhaseScope {
++    MetalPhaseScope
++}
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++pub fn metal_trace_event(_name: &str) {}
++#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
++pub fn metal_trace_flush() {}
+ // [OPT-NEXT-1] fused DIF-INTT -> DIT-FWD coset RS encoder test switch (`HL_METAL_FUSED_RS=1`, default off)
+ #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+ pub use metal::{fused_rs_calls_for_test, fused_rs_for_test, set_fused_rs_for_test};
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+@@ -3380,7 +3380,9 @@ pub(crate) fn prove_core_before_sealed(
+     } else {
+         rng.fill_fp(&mut a_data[lay.a_mask_base * n..]);
+         ph.mark(Half::Commit, "A: mask + proximity rows (fresh randomness)", ((lay.a_rows - lay.a_mask_base) * n) as u64, "words");
++        let _ph_a = crate::gpu::metal_phase_scope("block.commit_a");
+         let mut a = pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, &tag);
++        drop(_ph_a);
+         a.mask_rows = lay.a_site_rows();
+         a.prox_mask_row = Some(lay.a_prox);
+         let root = a.commitment().root;
+@@ -4225,7 +4227,9 @@ pub(crate) fn prove_core_after_with(
+         let root = compact.root();
+         (None, Some(compact), root)
+     } else {
++        let _ph_h = crate::gpu::metal_phase_scope("block.commit_h");
+         let mut h = pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, &tag);
++        drop(_ph_h);
+         h.mask_rows = lay.h_site_rows().into_iter().chain(lay.h_u_rows()).collect();
+         h.prox_mask_row = Some(lay.h_prox);
+         let root = h.commitment().root;
+@@ -4263,6 +4267,7 @@ pub(crate) fn prove_core_after_with(
+             let h = h_wide.as_ref().and_then(|c| c.slot_masks()).ok_or("missing compact H slot masks")?;
+             super::argument::argument_with_compact_masks(&mut side, &ctx, tr, ph, checked, [a, h])?
+         } else {
++            let _ph_slots = crate::gpu::metal_phase_scope("block.slots");
+             super::argument::argument_with(&mut side, &ctx, tr, ph, checked)?
+         }
+     };
+@@ -4287,7 +4292,7 @@ pub(crate) fn prove_core_after_with(
+         let mut a = a.ok_or("missing legacy A")?;
+         let mut h = h.ok_or("missing legacy H")?;
+     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
+-    let a_open = pcs::open_zk(&a, &ac, tr);
++    let a_open = { let _ph_oa = crate::gpu::metal_phase_scope("block.open_a"); pcs::open_zk(&a, &ac, tr) };
+     // [HOST-FAST-W2 W2-3b] Synchronously drop `a` first so `MetalCommit`'s GPU
+     // buffers return to the pool immediately (zero extra VRAM), offloading only
+     // `a.data` host `munmap` when async drop is enabled.
+@@ -4302,7 +4307,7 @@ pub(crate) fn prove_core_after_with(
+     ph.mark_bytes(Half::Open, "open A (schedule audit + pcs::open_zk)", (lay.a_rows * lay.n()) as u64, "words", 8 * (lay.a_rows * lay.n()) as u64);
+     let _ = ac.len();
+     check_opening(&hc, sh.log_cols, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, sh.h_groups(), tr)?;
+-    let h_open = pcs::open_zk(&h, &hc, tr);
++    let h_open = { let _ph_oh = crate::gpu::metal_phase_scope("block.open_h"); pcs::open_zk(&h, &hc, tr) };
+     if crate::zk::host_fast_async_drop_on() {
+         let h_host = std::mem::take(&mut h.data);
+         drop(h);
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+@@ -853,10 +853,25 @@ fn cli_phase(side: &str, what: &str, t: &mut Instant) {
+     *t = Instant::now();
+ }
+ 
++struct D80TraceReqGuard;
++impl D80TraceReqGuard {
++    fn enter(caller: &str) -> Self {
++        crate::gpu::metal_trace_event(&format!("req_start caller={caller}"));
++        Self
++    }
++}
++impl Drop for D80TraceReqGuard {
++    fn drop(&mut self) {
++        crate::gpu::metal_trace_event("req_end");
++        crate::gpu::metal_trace_flush();
++    }
++}
++
+ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
+     if classify_host_fast_on() {
+         return prove_with_public_fast(f, shared);
+     }
++    let _d80_req_guard = D80TraceReqGuard::enter("normal");
+     let t_all = Instant::now();
+     let mut tp = Instant::now();
+     let out = PathBuf::from(need(f, "--out")?);
+@@ -918,17 +933,22 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
+     // [A24] a resident server's kept blocks, else the export's digest-checked reloads
+     let resident = shared.as_ref().and_then(|s| s.blocks);
+     let budget = shared.as_ref().map_or(0, |s| s.witness_budget);
+-    let (x_last, seal_loads, kept_witnesses) = match resident {
+-        Some(kept) => {
+-            let (x_last, w) = seal_chain_keeping(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget)?;
+-            (x_last, 0, w)
+-        }
+-        None => {
+-            let mut seal_blocks = ExportTokenBlocks::new(p);
+-            let x_last = seal_chain(p, &seq, &mut seal_blocks, x_in0.clone())?;
+-            (x_last, seal_blocks.loads, Vec::new())
++    crate::gpu::metal_trace_event("seal_chain_start");
++    let (x_last, seal_loads, kept_witnesses) = {
++        let _ph_seal = crate::gpu::metal_phase_scope("seal_chain");
++        match resident {
++            Some(kept) => {
++                let (x_last, w) = seal_chain_keeping(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget)?;
++                (x_last, 0, w)
++            }
++            None => {
++                let mut seal_blocks = ExportTokenBlocks::new(p);
++                let x_last = seal_chain(p, &seq, &mut seal_blocks, x_in0.clone())?;
++                (x_last, seal_blocks.loads, Vec::new())
++            }
+         }
+     };
++    crate::gpu::metal_trace_event("seal_chain_end");
+     cli_phase("prove", "seal_chain (every block: load, witness, int16, parity, CS-3)", &mut tp);
+     // the public verdict row (T - 1, or P0 + n + S - 1 for a short item)
+     let vr = cp.verdict_row();
+@@ -940,7 +960,9 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
+     let wout = super::stage_out_c::witness_from_values(&cp, &ov)?;
+     let ctx = stack_context(&p.ex.variant, &p.layers, label)?;
+     let spec = input_endpoint_spec(sh, ctx, &cp)?;
+-    let (root, owner) = seal_input(&spec, &in_plane, &sh.hash_tag())?;
++    crate::gpu::metal_trace_event("seal_input_start");
++    let (root, owner) = { let _ph_si = crate::gpu::metal_phase_scope("endpoint.seal_input"); seal_input(&spec, &in_plane, &sh.hash_tag())? };
++    crate::gpu::metal_trace_event("seal_input_end");
+     let st = ClassifyRunStatement::new_chunk(RunShape::new(sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(), &p.model, bound, &policy, content.len(), Tier::R1_MVP, root, ov.verdict, whole.len(), index)?;
+     if st.chunk() != ch {
+         return Err("classifier run: the statement's chunk is not the prover's slice".into());
+@@ -961,12 +983,14 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
+     let t = Instant::now();
+     // [A26] with a resident server's kept blocks, the prover may take their startup records
+     // (`HL_A26_KEPT`); `None` for every other caller
++    crate::gpu::metal_trace_event("prove_run_start");
+     let (_, dec) = prove_classify_run_with(&st, run_blocks, resident, bound, &mut src, owner, None, &mut |k, bytes| {
+         let n = bytes.len();
+         SegmentSink::accept(&mut disk, k, bytes)?;
+         event(format!("{{\"event\":\"segment\",\"index\":{k},\"bytes\":{n},\"elapsed_seconds\":{:.3}}}", t.elapsed().as_secs_f64()));
+         Ok(())
+     })?;
++    crate::gpu::metal_trace_event("prove_run_end");
+     let prove_s = t.elapsed().as_secs_f64();
+     cli_phase("prove", "the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)", &mut tp);
+     if super::super::timing::enabled() {
+@@ -1011,6 +1035,7 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
+ /// verbatim on the unset path.
+ #[inline(never)]
+ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
++    let _d80_req_guard = D80TraceReqGuard::enter("fast");
+     let t_all = Instant::now();
+     let mut tp = Instant::now();
+     let fast_telemetry = classify_host_fast_timing_on();
+@@ -1071,17 +1096,22 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
+     cli_phase("prove", "content, honest stage IN-C inputs, x_in load", &mut tp);
+     let resident = shared.as_ref().and_then(|s| s.blocks);
+     let budget = shared.as_ref().map_or(0, |s| s.witness_budget);
+-    let (x_last, seal_loads, kept_witnesses, verified_outs) = match resident {
+-        Some(kept) => {
+-            let (x_last, w, outs) = seal_chain_keeping_fast(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget)?;
+-            (x_last, 0, w, outs)
+-        }
+-        None => {
+-            let mut seal_blocks = ExportTokenBlocks::new(p);
+-            let (x_last, _, outs) = seal_chain_keeping_fast(p, &seq, &mut seal_blocks, x_in0.clone(), 0)?;
+-            (x_last, seal_blocks.loads, Vec::new(), outs)
++    crate::gpu::metal_trace_event("seal_chain_start");
++    let (x_last, seal_loads, kept_witnesses, verified_outs) = {
++        let _ph_seal = crate::gpu::metal_phase_scope("seal_chain");
++        match resident {
++            Some(kept) => {
++                let (x_last, w, outs) = seal_chain_keeping_fast(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget)?;
++                (x_last, 0, w, outs)
++            }
++            None => {
++                let mut seal_blocks = ExportTokenBlocks::new(p);
++                let (x_last, _, outs) = seal_chain_keeping_fast(p, &seq, &mut seal_blocks, x_in0.clone(), 0)?;
++                (x_last, seal_blocks.loads, Vec::new(), outs)
++            }
+         }
+     };
++    crate::gpu::metal_trace_event("seal_chain_end");
+     cli_phase("prove", "seal_chain (every block: load, witness, int16, parity, CS-3)", &mut tp);
+     let vr = cp.verdict_row();
+     let mut row = vec![0i64; cp.d_pad];
+@@ -1092,7 +1122,9 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
+     let wout = super::stage_out_c::witness_from_values(&cp, &ov)?;
+     let ctx = stack_context(&p.ex.variant, &p.layers, label)?;
+     let spec = input_endpoint_spec(sh, ctx, &cp)?;
+-    let (root, owner) = seal_input(&spec, &in_plane, &sh.hash_tag())?;
++    crate::gpu::metal_trace_event("seal_input_start");
++    let (root, owner) = { let _ph_si = crate::gpu::metal_phase_scope("endpoint.seal_input"); seal_input(&spec, &in_plane, &sh.hash_tag())? };
++    crate::gpu::metal_trace_event("seal_input_end");
+     let st = ClassifyRunStatement::new_chunk_prover(RunShape::new(sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(), &p.model, bound, &policy, content.len(), Tier::R1_MVP, root, ov.verdict, whole.len(), index)?;
+     if st.chunk() != ch {
+         return Err("classifier run: the statement's chunk is not the prover's slice".into());
+@@ -1108,9 +1140,11 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
+     cli_phase("prove", "stage OUT-C values, input endpoint seal, statement", &mut tp);
+     let mut run_turn = shared.as_ref().and_then(|s| s.run_gate).map(|g| g.lock().unwrap_or_else(|e| e.into_inner()));
+     let t = Instant::now();
++    crate::gpu::metal_trace_event("prove_run_start");
+     let (_, dec, disk) = prove_classify_run_with_dir_sink(&st, run_blocks, resident, bound, &mut src, owner, disk, &mut |k, n| {
+         event(format!("{{\"event\":\"segment\",\"index\":{k},\"bytes\":{n},\"elapsed_seconds\":{:.3}}}", t.elapsed().as_secs_f64()));
+     })?;
++    crate::gpu::metal_trace_event("prove_run_end");
+     let prove_s = t.elapsed().as_secs_f64();
+     cli_phase("prove", "the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)", &mut tp);
+     if super::super::timing::enabled() {
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+@@ -518,7 +518,9 @@ pub(crate) fn prove_classify_run_with(
+     let start = position_tag(&tr);
+     let in_lay = super::stage_in_c::layout(sh, cp);
+     let b0 = st.boundary_spec(0)?;
++    crate::gpu::metal_trace_event("in_c_start");
+     let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, &ntt, &mut rng, &mut tr, &tag)?;
++    crate::gpu::metal_trace_event("in_c_end");
+     let end = position_tag(&tr);
+     let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
+     stats.segment_bytes.push(bytes.len());
+@@ -530,6 +532,7 @@ pub(crate) fn prove_classify_run_with(
+ 
+     // ---- the blocks, unchanged
+     for k in 0..l {
++        crate::gpu::metal_trace_event(&format!("block_start k={k}"));
+         let t0 = Instant::now();
+         let mut ph = timing::Phases::start();
+         let mut phases: Vec<(&'static str, f64)> = Vec::new();
+@@ -549,7 +552,7 @@ pub(crate) fn prove_classify_run_with(
+             return Err(format!("classifier run: boundary {}'s plane is {} words, the padded plane is {}", k + 1, plane.len(), spec.len()));
+         }
+         let words: Vec<Fp> = plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
+-        let cur = boundary::prepare(&spec, &words, &ntt, &mut rng, &tag)?;
++        let cur = { let _ph_bc = crate::gpu::metal_phase_scope("endpoint.boundary_commit"); boundary::prepare(&spec, &words, &ntt, &mut rng, &tag)? };
+         ph.mark_bytes(timing::Half::Run, "run: boundary B_k commitment", spec.len() as u64, "words", 8 * spec.len() as u64);
+         protocol::absorb_root(&mut tr, b"B", &cur.root(), spec.commitment_rows(), spec.log_n());
+         let lay = st.block_layout(k)?;
+@@ -566,7 +569,7 @@ pub(crate) fn prove_classify_run_with(
+         let mut claims = std::mem::take(&mut pending);
+         claims.extend(ic);
+         let (pspec, powner) = prev;
+-        let in_open = powner.into_opening(&pspec, &claims, &mut tr)?;
++        let in_open = { let _ph_bo = crate::gpu::metal_phase_scope("endpoint.boundary_open"); powner.into_opening(&pspec, &claims, &mut tr)? };
+         ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
+         pending = oc;
+         let end = position_tag(&tr);
+@@ -583,13 +586,16 @@ pub(crate) fn prove_classify_run_with(
+         ph.mark(timing::Half::Run, "run: drop block", 1, "block");
+         ph.report("prove", st.profile());
+         stats.prove_s.push(t0.elapsed().as_secs_f64());
++        crate::gpu::metal_trace_event(&format!("block_end k={k}"));
+     }
+ 
+     // ---- stage OUT-C
+     let t0 = Instant::now();
+     let start = position_tag(&tr);
+     let (bspec, bowner) = prev;
++    crate::gpu::metal_trace_event("out_c_start");
+     let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, &ntt, &mut rng, &mut tr, &tag)?;
++    crate::gpu::metal_trace_event("out_c_end");
+     let end = position_tag(&tr);
+     let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
+     stats.segment_bytes.push(bytes.len());
+@@ -740,7 +746,9 @@ fn prove_classify_run_loop_fast(
+             let start = position_tag(tr);
+             let in_lay = super::stage_in_c::layout(sh, cp);
+             let b0 = st.boundary_spec(0)?;
++            crate::gpu::metal_trace_event("in_c_start");
+             let inp = super::stage_in_c::prove(&in_lay, cp, tables, win, &b0, &b_in_plane, owner, ntt, rng, tr, tag)?;
++            crate::gpu::metal_trace_event("in_c_end");
+             let end = position_tag(tr);
+             let bytes = st.in_geom(&in_lay).encode_classifier(st.sh(), &inp.seg, &binding, &start, &end)?;
+             dispatcher.send_raw(0, bytes, &mut stats, &mut *sink)?;
+@@ -751,6 +759,7 @@ fn prove_classify_run_loop_fast(
+ 
+             // ---- the blocks, unchanged
+             for k in 0..l {
++                crate::gpu::metal_trace_event(&format!("block_start k={k}"));
+                 let t0 = Instant::now();
+                 let mut ph = timing::Phases::start();
+                 let mut phases: Vec<(&'static str, f64)> = Vec::new();
+@@ -766,7 +775,7 @@ fn prove_classify_run_loop_fast(
+                 if plane.len() != spec.len() {
+                     return Err(format!("classifier run: boundary {}'s plane is {} words, the padded plane is {}", k + 1, plane.len(), spec.len()));
+                 }
+-                let cur = boundary::prepare_i16(&spec, &plane, ntt, rng, tag)?;
++                let cur = { let _ph_bc = crate::gpu::metal_phase_scope("endpoint.boundary_commit"); boundary::prepare_i16(&spec, &plane, ntt, rng, tag)? };
+                 ph.mark_bytes(timing::Half::Run, "run: boundary B_k commitment", spec.len() as u64, "words", 8 * spec.len() as u64);
+                 protocol::absorb_root(tr, b"B", &cur.root(), spec.commitment_rows(), spec.log_n());
+                 let lay = st.block_layout(k)?;
+@@ -779,7 +788,7 @@ fn prove_classify_run_loop_fast(
+                 let mut claims = std::mem::take(&mut pending);
+                 claims.extend(ic);
+                 let (pspec, powner) = prev;
+-                let in_open = powner.into_opening(&pspec, &claims, tr)?;
++                let in_open = { let _ph_bo = crate::gpu::metal_phase_scope("endpoint.boundary_open"); powner.into_opening(&pspec, &claims, tr)? };
+                 ph.mark(timing::Half::Open, "run: boundary B_(k-1) opening", claims.len() as u64, "claims");
+                 pending = oc;
+                 let end = position_tag(tr);
+@@ -803,13 +812,16 @@ fn prove_classify_run_loop_fast(
+                 ph.mark(timing::Half::Run, "run: drop block", 1, "block");
+                 ph.report("prove", st.profile());
+                 stats.prove_s.push(t0.elapsed().as_secs_f64());
++                crate::gpu::metal_trace_event(&format!("block_end k={k}"));
+             }
+ 
+             // ---- stage OUT-C
+             let t0 = Instant::now();
+             let start = position_tag(tr);
+             let (bspec, bowner) = prev;
++            crate::gpu::metal_trace_event("out_c_start");
+             let outp = super::stage_out_c::prove(&out_lay, cp, tables, wout, st.verdict(), &bspec, bowner, pending, (l + 1) as u64, ntt, rng, tr, tag)?;
++            crate::gpu::metal_trace_event("out_c_end");
+             let end = position_tag(tr);
+             let bytes = st.out_geom(&out_lay)?.encode_classifier(st.sh(), &outp.seg, &binding, &start, &end)?;
+             dispatcher.send_raw(l + 1, bytes, &mut stats, &mut *sink)?;
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
+@@ -317,10 +317,13 @@ pub(crate) fn prove(
+     tr.absorb_u64(b"pb-run-stage", 0);
+     tr.absorb(b"pb-run-block", &cp.emb_digest);
+     let b_words: Vec<Fp> = b_plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect();
+-    let b_owner = if super::classify::classify_host_fast_on() {
+-        boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
+-    } else {
+-        boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
++    let b_owner = {
++        let _ph_b0 = crate::gpu::metal_phase_scope("endpoint.in_c.boundary_b0");
++        if super::classify::classify_host_fast_on() {
++            boundary::prepare_fast(b_spec, &b_words, ntt, rng, tag)?
++        } else {
++            boundary::prepare(b_spec, &b_words, ntt, rng, tag)?
++        }
+     };
+     protocol::absorb_root(tr, b"B", &b_owner.root(), b_spec.commitment_rows(), b_spec.log_n());
+     let params = lay.params;
+@@ -331,7 +334,7 @@ pub(crate) fn prove(
+     for x in &mut a_data[lay.a_mask_base * n..] {
+         *x = rng.fp();
+     }
+-    let mut a = pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, tag);
++    let mut a = { let _ph = crate::gpu::metal_phase_scope("endpoint.in_c.commit_a"); pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, tag) };
+     a.mask_rows = lay.a_site_rows();
+     a.prox_mask_row = Some(lay.a_prox);
+     let a_root = a.commitment().root;
+@@ -385,7 +388,7 @@ pub(crate) fn prove(
+         }
+         h_data[r * n + n - 1] = sum.neg();
+     }
+-    let mut h = pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, tag);
++    let mut h = { let _ph = crate::gpu::metal_phase_scope("endpoint.in_c.commit_h"); pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, tag) };
+     h.mask_rows = lay.h_site_rows().into_iter().chain(lay.h_u_rows()).collect();
+     h.prox_mask_row = Some(lay.h_prox);
+     let h_root = h.commitment().root;
+@@ -404,13 +407,13 @@ pub(crate) fn prove(
+     let [ac, mut hc, ic, oc] = acc.claims;
+     hc.push(lay.logup_sum_claim());
+     protocol::check_opening(&ac, lay.log_n, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, A_GROUPS, tr)?;
+-    let a_open = pcs::open_zk(&a, &ac, tr);
++    let a_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.in_c.open_a"); pcs::open_zk(&a, &ac, tr) };
+     drop(a);
+     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
+-    let h_open = pcs::open_zk(&h, &hc, tr);
++    let h_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.in_c.open_h"); pcs::open_zk(&h, &hc, tr) };
+     drop(h);
+     check_token_endpoint_opening(&ic, ep_data_rows, cp.tier.ep_n(), tr)?;
+-    let ep_open = pcs::open_zk(&ep, &ic, tr);
++    let ep_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.in_c.open_ep"); pcs::open_zk(&ep, &ic, tr) };
+     let decommitment = Decommitment { data: ep.data.clone(), pads: ep.pads.clone(), salts: ep.salts.clone() };
+     drop(ep);
+     Ok(InCProved { seg: StageSegment { b_root: Some(b_owner.root()), a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![ep_open] }, pending_b: oc, b_owner, decommitment })
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
+@@ -565,7 +565,7 @@ pub(crate) fn prove(
+     for x in &mut a_data[lay.a_mask_base * n..] {
+         *x = rng.fp();
+     }
+-    let mut a = pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, tag);
++    let mut a = { let _ph = crate::gpu::metal_phase_scope("endpoint.out_c.commit_a"); pcs::commit_zk_owned_tagged(&params, a_data, ntt, &zko, rng, tag) };
+     a.mask_rows = lay.a_site_rows();
+     a.prox_mask_row = Some(lay.a_prox);
+     let a_root = a.commitment().root;
+@@ -619,7 +619,7 @@ pub(crate) fn prove(
+         }
+         h_data[r * n + n - 1] = sum.neg();
+     }
+-    let mut h = pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, tag);
++    let mut h = { let _ph = crate::gpu::metal_phase_scope("endpoint.out_c.commit_h"); pcs::commit_zk_owned_tagged(&params, h_data, ntt, &zko, rng, tag) };
+     h.mask_rows = lay.h_site_rows().into_iter().chain(lay.h_u_rows()).collect();
+     h.prox_mask_row = Some(lay.h_prox);
+     let h_root = h.commitment().root;
+@@ -641,14 +641,14 @@ pub(crate) fn prove(
+     }
+     hc.push(lay.logup_sum_claim());
+     protocol::check_opening(&ac, lay.log_n, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, A_GROUPS, tr)?;
+-    let a_open = pcs::open_zk(&a, &ac, tr);
++    let a_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.out_c.open_a"); pcs::open_zk(&a, &ac, tr) };
+     drop(a);
+     protocol::check_opening(&hc, lay.log_n, lay.h_rows, &lay.h_site_rows(), Some(lay.h_u_rows()), lay.h_prox, H_GROUPS, tr)?;
+-    let h_open = pcs::open_zk(&h, &hc, tr);
++    let h_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.out_c.open_h"); pcs::open_zk(&h, &hc, tr) };
+     drop(h);
+     let mut claims = pending_b;
+     claims.extend(ic);
+-    let b_open = b_owner.into_opening(b_spec, &claims, tr)?;
++    let b_open = { let _ph = crate::gpu::metal_phase_scope("endpoint.out_c.open_boundary"); b_owner.into_opening(b_spec, &claims, tr)? };
+     Ok(OutCProved { seg: StageSegment { b_root: None, a_root, h_root, mask_root, slots, mask_open, a_open, h_open, closes: vec![b_open] } })
+ }
+ 

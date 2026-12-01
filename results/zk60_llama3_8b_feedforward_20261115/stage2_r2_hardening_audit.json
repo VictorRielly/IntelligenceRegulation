@@ -1,0 +1,11 @@
+{
+  "device": "Apple M3 Ultra",
+  "worst_case_chunk_sum_512x255x128": 16711680,
+  "ieee754_fp32_exact_int_limit": 16777216,
+  "headroom_below_2pow24": 65536,
+  "max_exact_chunk_cols": 514,
+  "adversarial_uniform_255x_neg128_128x14336x4096_max_abs_diff": 0,
+  "adversarial_extremal_random_128x14336x4096_max_abs_diff": 0,
+  "varied_3prompts_66_raw_preshift_gemms_max_abs_diff": 0,
+  "num_raw_preshift_gemm_matrices_checked": 66
+}

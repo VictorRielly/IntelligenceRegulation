@@ -1,0 +1,817 @@
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+index 5e7a3950e..3ee5ca7ca 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+@@ -22,7 +22,6 @@
+ 
+ use crate::field::Fp;
+ use crate::ntt::NttTables;
+-use rayon::prelude::*;
+ use std::fmt;
+ use std::sync::atomic::{AtomicU64, Ordering};
+ 
+@@ -132,15 +131,16 @@ impl WideRowEncoder for CpuWideRowEncoder {
+         if rows == 0 || row_log == 0 {
+             return Ok(());
+         }
+-        if self.parallel && rows > 1 {
+-            coeff_rows
+-                .par_chunks_exact_mut(row_len)
+-                .for_each(|row| ntt.forward(row));
++        let tile_words = if self.parallel {
++            row_len
+         } else {
+-            for row in coeff_rows.chunks_exact_mut(row_len) {
++            coeff_rows.len().max(row_len)
++        };
++        zkp_core::kernel::launch_tiles(coeff_rows, tile_words, |_, rows| {
++            for row in rows.chunks_exact_mut(row_len) {
+                 ntt.forward(row);
+             }
+-        }
++        });
+         Ok(())
+     }
+ }
+@@ -245,6 +245,31 @@ impl WideBackendMode {
+         }
+     }
+ 
++    /// Runtime selector for `batch_next`'s two wide forward NTTs:
++    /// uses Metal under the same `HL_GPU=1` + `gpu-metal` + `!gpu-cuda` gate,
++    /// and stays on the D84 parallel CPU launcher (`CpuParallel`) whenever
++    /// Metal is disabled unless `HL_B6B_WIDE_NTT` explicitly asks for
++    /// sequential CPU (`0`, `cpu`, `cpu-seq`).
++    pub fn from_env_bat() -> Result<Self, WideEncodeError> {
++        let metal_enabled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")))
++            && crate::gpu::enabled();
++        Self::resolve_bat(std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(), metal_enabled)
++    }
++
++    pub fn resolve_bat(override_val: Option<&str>, gpu_enabled: bool) -> Result<Self, WideEncodeError> {
++        match override_val {
++            None | Some("") => Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel }),
++            Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
++            Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
++            Some("1") | Some("metal") | Some("gpu") => {
++                Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel })
++            }
++            Some(other) => Err(WideEncodeError::new(format!(
++                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
++            ))),
++        }
++    }
++
+     pub fn forward_rows(
+         self,
+         coeff_rows: &mut [Fp],
+@@ -352,6 +377,7 @@ mod metal_impl {
+         Buffer, CommandQueue, CompileOptions, ComputePipelineState, Device, MTLCommandBufferStatus,
+         MTLResourceOptions, MTLSize,
+     };
++    use rayon::prelude::*;
+     use std::collections::HashMap;
+     use std::ffi::c_void;
+     use std::sync::{Mutex, OnceLock};
+@@ -987,6 +1013,9 @@ kernel void k_wide_ntt_tail(
+ mod tests {
+     use super::*;
+ 
++    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++    static METAL_WIDE_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
++
+     fn seeded_rows(rows: usize, row_log: u32, width: usize, pads: usize, seed: u64, zero_tail_rows: usize) -> Vec<Fp> {
+         let n = 1usize << row_log;
+         let mut out = vec![Fp::ZERO; rows * n];
+@@ -1040,6 +1069,7 @@ mod tests {
+     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+     #[test]
+     fn metal_wide_matches_cpu_exact_across_all_b6b_logs_and_chunks() {
++        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+         let ntt = NttTables::new(21);
+         let cases: &[(usize, u32, usize, usize, usize, usize)] = &[
+             // (rows, row_log, width, pads, zero_tail_rows, max_chunk_bytes)
+@@ -1085,9 +1115,163 @@ mod tests {
+         assert!(WideBackendMode::resolve(Some("metal-strict"), true).is_err());
+     }
+ 
++    #[test]
++    fn bat_backend_selector_stays_parallel_when_metal_disabled() {
++        for off in [None, Some(""), Some("1"), Some("metal"), Some("gpu"), Some("cpu-par"), Some("rayon")] {
++            assert_eq!(WideBackendMode::resolve_bat(off, false).unwrap(), WideBackendMode::CpuParallel);
++        }
++        for seq in [Some("0"), Some("cpu"), Some("cpu-seq")] {
++            assert_eq!(WideBackendMode::resolve_bat(seq, false).unwrap(), WideBackendMode::CpuSequential);
++            assert_eq!(WideBackendMode::resolve_bat(seq, true).unwrap(), WideBackendMode::CpuSequential);
++        }
++        for on in [None, Some(""), Some("1"), Some("metal"), Some("gpu")] {
++            assert_eq!(WideBackendMode::resolve_bat(on, true).unwrap(), WideBackendMode::Metal);
++        }
++        for par in [Some("cpu-par"), Some("rayon")] {
++            assert_eq!(WideBackendMode::resolve_bat(par, true).unwrap(), WideBackendMode::CpuParallel);
++        }
++        assert!(WideBackendMode::resolve_bat(Some("metal-strict"), false).is_err());
++        assert!(WideBackendMode::resolve_bat(Some("metal-strict"), true).is_err());
++    }
++
++    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
++    #[test]
++    fn bat_batch_next_fault_injection_preserves_parity_and_required_gate() {
++        use crate::field::Fp2;
++        use zk60_b6b_opening_dev::{
++            row_fold::{
++                native::{
++                    Coins, Error as B6bError, Geometry as B6bGeometry,
++                    WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder,
++                },
++                Batch, PadPolicy, Published,
++            },
++            EvalSite, Layout as WideLayout, LogicalPart, RowUnion,
++        };
++        struct FaultBatEncoder {
++            enc: MetalWideRowEncoder,
++            fault: Option<ChunkFault>,
++        }
++        impl B6bWideRowEncoder for FaultBatEncoder {
++            fn forward_rows(
++                &self,
++                coeff_rows: &mut [Fp],
++                row_log: u32,
++                ntt: &NttTables,
++            ) -> Result<(), B6bWideEncodeError> {
++                self.enc
++                    .forward_rows_optional_with_fault(coeff_rows, row_log, ntt, self.fault)
++                    .map_err(|e| B6bWideEncodeError(e.0))
++            }
++        }
++        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
++        let _local = crate::gpu::LocalDeclinesGuard::enter();
++        let f2 = |a, b| Fp2::new(Fp::new(a), Fp::new(b));
++        let a_lay = WideLayout::new(3, 18, 2).unwrap();
++        let h_lay = WideLayout::new(3, 9, 1).unwrap();
++        let union = RowUnion::new(a_lay, h_lay).unwrap();
++        let a_words = a_lay
++            .pack_owned(
++                (0..18).map(|i| Fp::new(12 * i + 1)).collect(),
++                &[[Fp::new(32), Fp::new(38)], [Fp::new(13), Fp::new(44)]],
++                || Fp::new(9),
++            )
++            .unwrap();
++        let mut h_data: Vec<_> = (0..9).map(|i| Fp::new(16 * i + 1)).collect();
++        h_data[8] = h_data[7].neg();
++        let h_words = h_lay
++            .pack_owned(h_data, &[[Fp::new(16), Fp::new(77)]], || Fp::new(21))
++            .unwrap();
++        let q = [f2(13, 9), f2(5, 2), f2(12, 18)];
++        let two = [LogicalPart { offset: 5, log: 3, coefficient: f2(1, 33), point: Some(&q) }];
++        let four = [
++            LogicalPart { offset: 1, log: 2, coefficient: f2(31, 8), point: Some(&q[1..]) },
++            LogicalPart { offset: 5, log: 2, coefficient: f2(7, 6), point: Some(&q[1..]) },
++        ];
++        let a_claims = a_lay
++            .eval_claims(&[
++                EvalSite { ordinal: 0, parts: &two, mask_coefficient: f2(2, 3) },
++                EvalSite { ordinal: 1, parts: &four, mask_coefficient: f2(5, 7) },
++            ])
++            .unwrap();
++        let h_claims = h_lay
++            .eval_claims(&[EvalSite { ordinal: 0, parts: &four, mask_coefficient: f2(4, 9) }])
++            .unwrap();
++        let balance = h_lay
++            .data_claim(&[LogicalPart { offset: 7, log: 1, coefficient: Fp2::U, point: None }], false)
++            .unwrap();
++        let aa = [
++            Published { claim: &a_claims[0], value: a_claims[0].evaluate(&a_words).unwrap(), weight: f2(15, 30) },
++            Published { claim: &a_claims[1], value: a_claims[1].evaluate(&a_words).unwrap(), weight: f2(43, 24) },
++        ];
++        let hh = [
++            Published { claim: &h_claims[0], value: h_claims[0].evaluate(&h_words).unwrap(), weight: f2(19, 29) },
++            Published { claim: &balance, value: Fp2::ZERO, weight: f2(27, 15) },
++        ];
++        let batch = Batch::new(union, &aa, &hh).unwrap();
++        let src_pol = PadPolicy { words_per_row: 3, sample_count: 3 };
++        let next_pol = PadPolicy { words_per_row: 2, sample_count: 2 };
++        let geo = B6bGeometry::new(&batch, src_pol, 4, 8, next_pol, 4).unwrap();
++        let ntt = NttTables::new(4);
++        let mut coins = Coins::from_os().unwrap();
++        let a = geo.commit_a(&a_words, &ntt, &mut coins).unwrap();
++        let h = geo.commit_h(&h_words, &ntt, &mut coins).unwrap();
++        let parent = [0x5Au8; 32];
++        let (rung, _) = geo.prove_first(&batch, parent, &a, &h, &ntt, &mut coins).unwrap();
++        let pending = geo.replay_first(&batch, parent, a.root(), h.root(), &rung).unwrap();
++
++        let expected = pending.batch_next(&ntt).unwrap();
++        let metal_enc = FaultBatEncoder { enc: MetalWideRowEncoder::default(), fault: None };
++        let got_metal = pending.batch_next_with(&ntt, &metal_enc).unwrap();
++        assert_eq!(got_metal.target(), expected.target());
++        assert_eq!(got_metal.transcript().state(), expected.transcript().state());
++        for r in 0..geo.first_shapes().2.logical_rows() {
++            assert_eq!(got_metal.row_weights(r), expected.row_weights(r));
++        }
++
++        // Single-chunk and two-chunk 2-row BAT transform faulted strictly before download:
++        // HL_GPU_REQUIRED=0 -> clean suffix CPU fallback, exact parity, 1 decline each.
++        for (idx, (chunk_bytes, fault)) in [
++            (DEFAULT_MAX_CHUNK_BYTES, ChunkFault::BeforeDownload(0)),
++            ((1usize << 4) * 8, ChunkFault::BeforeDownload(1)),
++        ]
++        .into_iter()
++        .enumerate()
++        {
++            let _req = crate::gpu::RequiredGuard::set(Some(false));
++            let fb0 = metal_wide_fallbacks();
++            let fault_enc = FaultBatEncoder {
++                enc: MetalWideRowEncoder::with_max_chunk_bytes(chunk_bytes),
++                fault: Some(fault),
++            };
++            let got_fb = pending.batch_next_with(&ntt, &fault_enc).unwrap();
++            assert_eq!(got_fb.target(), expected.target());
++            for r in 0..geo.first_shapes().2.logical_rows() {
++                assert_eq!(got_fb.row_weights(r), expected.row_weights(r));
++            }
++            assert_eq!(metal_wide_fallbacks(), fb0 + 1);
++            assert_eq!(crate::gpu::declines(), idx + 1);
++        }
++
++        // HL_GPU_REQUIRED=1 -> fail closed with Error::Backend (both single- and two-chunk).
++        for (chunk_bytes, fault) in [
++            (DEFAULT_MAX_CHUNK_BYTES, ChunkFault::BeforeDownload(0)),
++            ((1usize << 4) * 8, ChunkFault::BeforeDownload(1)),
++        ] {
++            let _req = crate::gpu::RequiredGuard::set(Some(true));
++            let fault_enc = FaultBatEncoder {
++                enc: MetalWideRowEncoder::with_max_chunk_bytes(chunk_bytes),
++                fault: Some(fault),
++            };
++            let err = pending.batch_next_with(&ntt, &fault_enc);
++            assert!(matches!(err, Err(B6bError::Backend)));
++        }
++    }
++
+     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+     #[test]
+     fn mid_chunk_fallback_preserves_completed_prefix_and_respects_required() {
++        let _stats_lock = METAL_WIDE_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+         let _local = crate::gpu::LocalDeclinesGuard::enter();
+         let ntt = NttTables::new(16);
+         let input = seeded_rows(9, 16, 1 << 14, 120, 0xF00D_1234, 1);
+diff --git a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+index a24e97b6f..2dcedc695 100644
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -25,6 +25,12 @@ fn wide_encoder() -> Result<WideBridge, String> {
+         .map_err(|e| format!("B6b wide encoder: {e}"))
+ }
+ 
++fn bat_wide_encoder() -> Result<WideBridge, String> {
++    WideBackendMode::from_env_bat()
++        .map(WideBridge)
++        .map_err(|e| format!("B6b BAT wide encoder: {e}"))
++}
++
+ pub(super) fn enabled(sh: &Shape) -> bool { sh.profile == W16B6B_SHIELD_T128_H24 }
+ 
+ fn policy(q: usize) -> PadPolicy { PadPolicy { words_per_row: q, sample_count: q } }
+@@ -91,7 +97,8 @@ pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc
+ ) -> Result<TowerProof, String> {
+     let mut coins = Coins::from_os().map_err(err)?;
+     let encoder = wide_encoder()?;
+-    tower(lay)?.prove_attached_with(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder).map_err(err)
++    let bat_encoder = bat_wide_encoder()?;
++    tower(lay)?.prove_attached_with_bat(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder, &bat_encoder).map_err(err)
+ }
+ 
+ pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+index d509de90b..0613e6024 100644
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -60,17 +60,51 @@ impl WideRowEncoder for CpuWideRowEncoder {
+         row_log: u32,
+         ntt: &NttTables,
+     ) -> Result<(), WideEncodeError> {
+-        let row_len = 1usize
+-            .checked_shl(row_log)
+-            .ok_or_else(|| WideEncodeError("row_log overflow".into()))?;
+-        if coeff_rows.len() % row_len != 0 {
+-            return Err(WideEncodeError("misaligned row slice".into()));
+-        }
+-        for row in coeff_rows.chunks_exact_mut(row_len) {
++        forward_cpu_tiles(coeff_rows, row_log, ntt, false)
++    }
++}
++
++/// One-row-per-tile CPU wide-row encoder through the shared D84 launcher.
++/// Preserves the exact `ntt.forward` body with deterministic tile boundaries.
++struct CpuTiledRowEncoder;
++
++impl WideRowEncoder for CpuTiledRowEncoder {
++    fn forward_rows(
++        &self,
++        coeff_rows: &mut [Fp],
++        row_log: u32,
++        ntt: &NttTables,
++    ) -> Result<(), WideEncodeError> {
++        forward_cpu_tiles(coeff_rows, row_log, ntt, true)
++    }
++}
++
++fn forward_cpu_tiles(
++    coeff_rows: &mut [Fp],
++    row_log: u32,
++    ntt: &NttTables,
++    one_row_per_tile: bool,
++) -> Result<(), WideEncodeError> {
++    if row_log > ntt.max_log {
++        return Err(WideEncodeError("row_log exceeds NttTables::max_log".into()));
++    }
++    let row_len = 1usize
++        .checked_shl(row_log)
++        .ok_or_else(|| WideEncodeError("row_log overflow".into()))?;
++    if coeff_rows.len() % row_len != 0 {
++        return Err(WideEncodeError("misaligned row slice".into()));
++    }
++    let tile_words = if one_row_per_tile {
++        row_len
++    } else {
++        coeff_rows.len().max(row_len)
++    };
++    zkp_core::kernel::launch_tiles(coeff_rows, tile_words, |_, rows| {
++        for row in rows.chunks_exact_mut(row_len) {
+             ntt.forward(row);
+         }
+-        Ok(())
+-    }
++    });
++    Ok(())
+ }
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+index 6dfc44817..6c702f17e 100644
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+@@ -2,7 +2,8 @@
+ //! This prepares the next masked fold; it does not attest that W2 satisfies it.
+ 
+ use super::{
+-    Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape, Transcript, GENERATOR,
++    CpuTiledRowEncoder, Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape,
++    Transcript, WideRowEncoder, GENERATOR,
+ };
+ use crate::{eq, row_fold::FoldError};
+ 
+@@ -93,6 +94,17 @@ pub(super) fn generator_weights(
+     next: Shape,
+     draws: &Draws,
+     ntt: &NttTables,
++) -> Result<Vec<Fp2>, Error> {
++    generator_weights_with(source, mask_words, next, draws, ntt, &CpuTiledRowEncoder)
++}
++
++pub(super) fn generator_weights_with(
++    source: Shape,
++    mask_words: usize,
++    next: Shape,
++    draws: &Draws,
++    ntt: &NttTables,
++    encoder: &dyn WideRowEncoder,
+ ) -> Result<Vec<Fp2>, Error> {
+     let n = source.width;
+     let u_base = n + source.pads;
+@@ -108,7 +120,15 @@ pub(super) fn generator_weights(
+     let domain = source.domain();
+     let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
+     let coset = Fp::new(GENERATOR);
+-    bat_kernel::generator_message(&mut weights[..n], &mut scratch, &draws.pairs, ntt, coset);
++    bat_kernel::generator_message_with(
++        &mut weights[..n],
++        &mut scratch,
++        source.code_log,
++        &draws.pairs,
++        ntt,
++        coset,
++        encoder,
++    )?;
+     drop(scratch);
+     let omega = Fp::two_adic_root(source.code_log);
+     for &(at, a, u) in &draws.pairs {
+@@ -144,6 +164,16 @@ impl PendingSwitch<'_, '_, '_> {
+     /// separately at each message coordinate. Only the W2-sized coefficient
+     /// matrix is allocated. W2's fresh RS pads have zero weight.
+     pub fn batch_next(&self, ntt: &NttTables) -> Result<SwitchBatch, Error> {
++        self.batch_next_with(ntt, &CpuTiledRowEncoder)
++    }
++
++    /// Same W2 batching relation as [`Self::batch_next`], executing the two
++    /// `2^source.code_log` forward NTTs through an optional [`WideRowEncoder`].
++    pub fn batch_next_with(
++        &self,
++        ntt: &NttTables,
++        encoder: &dyn WideRowEncoder,
++    ) -> Result<SwitchBatch, Error> {
+         let g = self.geometry;
+         let mut tr = self.transcript();
+         let draws = draws(
+@@ -152,7 +182,7 @@ impl PendingSwitch<'_, '_, '_> {
+             self.scalar_target(),
+             &self.generators,
+         )?;
+-        let mut weights = generator_weights(g.a, g.mask_words, g.w2, &draws, ntt)?;
++        let mut weights = generator_weights_with(g.a, g.mask_words, g.w2, &draws, ntt, encoder)?;
+         let scale = draws.scalar.mul(self.scalar.epsilon);
+         let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
+             column: t.column,
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
+index dbaddb9dd..8eaacfd4f 100644
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
+@@ -1,18 +1,52 @@
+ //! D84 W2 batching kernels shared by prover and CPU verifier.
+ 
+-use super::{Fp, Fp2, NttTables};
++#[cfg(test)]
++use super::CpuTiledRowEncoder;
++use super::{Error, Fp, Fp2, NttTables, WideRowEncoder};
+ use zkp_core::kernel::launch_tiles;
+ 
+ const TILE_WORDS: usize = 1 << 12;
+ 
+-pub(super) fn generator_message(
++#[cfg(test)]
++fn generator_message(
+     message: &mut [Fp2],
+     scratch: &mut [Fp],
+     pairs: &[(usize, Fp2, Fp2)],
+     ntt: &NttTables,
+     coset: Fp,
+-) {
++) -> Result<(), Error> {
+     let domain = scratch.len() / 2;
++    if scratch.len() != 2 * domain || !domain.is_power_of_two() {
++        return Err(Error::Geometry);
++    }
++    generator_message_with(
++        message,
++        scratch,
++        domain.trailing_zeros(),
++        pairs,
++        ntt,
++        coset,
++        &CpuTiledRowEncoder,
++    )
++}
++
++pub(super) fn generator_message_with(
++    message: &mut [Fp2],
++    scratch: &mut [Fp],
++    row_log: u32,
++    pairs: &[(usize, Fp2, Fp2)],
++    ntt: &NttTables,
++    coset: Fp,
++    encoder: &dyn WideRowEncoder,
++) -> Result<(), Error> {
++    let domain = 1usize.checked_shl(row_log).ok_or(Error::Geometry)?;
++    if row_log > ntt.max_log
++        || scratch.len() != 2 * domain
++        || message.len() > domain
++        || pairs.iter().any(|&(at, _, _)| at >= domain)
++    {
++        return Err(Error::Geometry);
++    }
+     // Each lane accumulates the same ordered duplicate positions as before.
+     // The caller gives a fresh zeroed two-lane scratch buffer.
+     launch_tiles(scratch, domain, |lane, tile| {
+@@ -20,8 +54,10 @@ pub(super) fn generator_message(
+             let v = if lane == 0 { a.c0 } else { a.c1 };
+             tile[at] = tile[at].add(v);
+         }
+-        ntt.forward(tile);
+     });
++    encoder
++        .forward_rows(scratch, row_log, ntt)
++        .map_err(|_| Error::Backend)?;
+     let (re, im) = scratch.split_at(domain);
+     launch_tiles(message, TILE_WORDS, |tile, dst| {
+         let start = tile * TILE_WORDS;
+@@ -31,6 +67,7 @@ pub(super) fn generator_message(
+             h = h.mul(coset);
+         }
+     });
++    Ok(())
+ }
+ 
+ pub(super) struct Term<'a> {
+@@ -111,10 +148,113 @@ mod tests {
+                 h = h.mul(coset);
+             }
+         }
+-        generator_message(&mut tiled, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset);
++        generator_message(&mut tiled, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset).unwrap();
+         assert_eq!(tiled, expected);
+     }
+ 
++    #[test]
++    fn generator_message_with_propagates_backend_error_and_validates_geometry() {
++        use crate::row_fold::native::WideEncodeError;
++        struct FailingEncoder;
++        impl WideRowEncoder for FailingEncoder {
++            fn forward_rows(
++                &self,
++                _coeff_rows: &mut [Fp],
++                _row_log: u32,
++                _ntt: &NttTables,
++            ) -> Result<(), WideEncodeError> {
++                Err(WideEncodeError("injected failure".into()))
++            }
++        }
++        let row_log = 6u32;
++        let domain = 1usize << row_log;
++        let ntt = NttTables::new(row_log);
++        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
++        let pairs = [(3, f(5, 7), Fp2::ONE), (domain - 1, f(11, 13), Fp2::ZERO)];
++        let mut out = vec![Fp2::ZERO; 32];
++        let mut scratch = vec![Fp::ZERO; 2 * domain];
++        assert_eq!(
++            generator_message_with(&mut out, &mut scratch, row_log, &pairs, &ntt, Fp::new(7), &FailingEncoder),
++            Err(Error::Backend)
++        );
++        assert_eq!(
++            generator_message_with(
++                &mut out,
++                &mut vec![Fp::ZERO; 2 * domain - 1],
++                row_log,
++                &pairs,
++                &ntt,
++                Fp::new(7),
++                &CpuTiledRowEncoder,
++            ),
++            Err(Error::Geometry)
++        );
++        assert_eq!(
++            generator_message_with(
++                &mut out,
++                &mut vec![Fp::ZERO; 2 * domain],
++                row_log + 1,
++                &pairs,
++                &ntt,
++                Fp::new(7),
++                &CpuTiledRowEncoder,
++            ),
++            Err(Error::Geometry)
++        );
++        assert_eq!(
++            generator_message_with(
++                &mut out,
++                &mut vec![Fp::ZERO; 2 * domain],
++                row_log,
++                &[(domain, f(1, 2), Fp2::ONE)],
++                &ntt,
++                Fp::new(7),
++                &CpuTiledRowEncoder,
++            ),
++            Err(Error::Geometry)
++        );
++    }
++
++    #[test]
++    fn generator_message_with_custom_encoder_matches_tiled_cpu() {
++        use crate::row_fold::native::{CpuWideRowEncoder, WideEncodeError};
++        use std::sync::atomic::{AtomicUsize, Ordering};
++        struct CountingEncoder(AtomicUsize);
++        impl WideRowEncoder for CountingEncoder {
++            fn forward_rows(
++                &self,
++                coeff_rows: &mut [Fp],
++                row_log: u32,
++                ntt: &NttTables,
++            ) -> Result<(), WideEncodeError> {
++                self.0.fetch_add(1, Ordering::Relaxed);
++                CpuWideRowEncoder.forward_rows(coeff_rows, row_log, ntt)
++            }
++        }
++        let row_log = 13u32;
++        let domain = 1usize << row_log;
++        let ntt = NttTables::new(row_log);
++        let coset = Fp::new(7);
++        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
++        let pairs = [(0, f(5, 7), Fp2::ONE), (71, f(13, 19), Fp2::ZERO), (71, f(23, 29), f(31, 37))];
++        let mut expected = vec![Fp2::ZERO; TILE_WORDS + 23];
++        let mut got = expected.clone();
++        generator_message(&mut expected, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset).unwrap();
++        let enc = CountingEncoder(AtomicUsize::new(0));
++        generator_message_with(
++            &mut got,
++            &mut vec![Fp::ZERO; 2 * domain],
++            row_log,
++            &pairs,
++            &ntt,
++            coset,
++            &enc,
++        )
++        .unwrap();
++        assert_eq!(enc.0.load(Ordering::Relaxed), 1);
++        assert_eq!(got, expected);
++    }
++
+     #[test]
+     fn w2_candidate_tiles_equal_frozen_tensor_with_overlap_and_short_tail() {
+         let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+index e00c1e13b..a6dc73b2c 100644
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+@@ -556,7 +556,18 @@ impl Tower {
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<TowerProof, Error> {
+-        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, &super::CpuWideRowEncoder)?.0)
++        Ok(self
++            .prove_inner_with(
++                batch,
++                parent,
++                a,
++                h,
++                ntt,
++                coins,
++                &super::CpuWideRowEncoder,
++                &super::CpuTiledRowEncoder,
++            )?
++            .0)
+     }
+ 
+     pub fn prove_with(
+@@ -569,7 +580,25 @@ impl Tower {
+         coins: &mut Coins,
+         encoder: &dyn super::WideRowEncoder,
+     ) -> Result<TowerProof, Error> {
+-        Ok(self.prove_inner_with(batch, parent, a, h, ntt, coins, encoder)?.0)
++        Ok(self
++            .prove_inner_with(batch, parent, a, h, ntt, coins, encoder, encoder)?
++            .0)
++    }
++
++    pub fn prove_with_bat(
++        &self,
++        batch: &Batch<'_>,
++        parent: Digest,
++        a: &CommittedSource<'_>,
++        h: &CommittedSource<'_>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn super::WideRowEncoder,
++        bat_encoder: &dyn super::WideRowEncoder,
++    ) -> Result<TowerProof, Error> {
++        Ok(self
++            .prove_inner_with(batch, parent, a, h, ntt, coins, encoder, bat_encoder)?
++            .0)
+     }
+ 
+     fn prove_inner_with(
+@@ -581,13 +610,14 @@ impl Tower {
+         ntt: &NttTables,
+         coins: &mut Coins,
+         encoder: &dyn super::WideRowEncoder,
++        bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<(TowerProof, Transcript), Error> {
+         let parent = self.context(parent);
+         let (first, w2) = self.first.prove_first_with(batch, parent, a, h, ntt, coins, encoder)?;
+         let b2 = self
+             .first
+             .replay_first(batch, parent, a.root(), h.root(), &first)?
+-            .batch_next(ntt)?;
++            .batch_next_with(ntt, bat_encoder)?;
+         let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
+         drop(w2);
+         let b3 = self.second.replay(&first.w2_root, &b2, &second, ntt)?;
+@@ -619,11 +649,26 @@ impl Tower {
+         proof: &TowerProof,
+         ntt: &NttTables,
+     ) -> Result<(), Error> {
+-        self.verify_inner(batch, parent, a_root, h_root, proof, ntt)?;
++        self.verify_with(batch, parent, a_root, h_root, proof, ntt, &super::CpuTiledRowEncoder)
++    }
++
++    /// Opt-in verifier entry point that runs `batch_next`'s two forward NTTs
++    /// through an external [`WideRowEncoder`]; [`Self::verify`] stays on CPU.
++    pub fn verify_with(
++        &self,
++        batch: &Batch<'_>,
++        parent: Digest,
++        a_root: Digest,
++        h_root: Digest,
++        proof: &TowerProof,
++        ntt: &NttTables,
++        bat_encoder: &dyn super::WideRowEncoder,
++    ) -> Result<(), Error> {
++        self.verify_inner_with(batch, parent, a_root, h_root, proof, ntt, bat_encoder)?;
+         Ok(())
+     }
+ 
+-    fn verify_inner(
++    fn verify_inner_with(
+         &self,
+         batch: &Batch<'_>,
+         parent: Digest,
+@@ -631,12 +676,13 @@ impl Tower {
+         h_root: Digest,
+         proof: &TowerProof,
+         ntt: &NttTables,
++        bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<Transcript, Error> {
+         let parent = self.context(parent);
+         let b2 = self
+             .first
+             .replay_first(batch, parent, a_root, h_root, &proof.first)?
+-            .batch_next(ntt)?;
++            .batch_next_with(ntt, bat_encoder)?;
+         let b3 = self
+             .second
+             .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
+@@ -661,7 +707,16 @@ impl Tower {
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<TowerProof, Error> {
+-        self.prove_attached_with(claims, outer, a, h, ntt, coins, &super::CpuWideRowEncoder)
++        self.prove_attached_with_bat(
++            claims,
++            outer,
++            a,
++            h,
++            ntt,
++            coins,
++            &super::CpuWideRowEncoder,
++            &super::CpuTiledRowEncoder,
++        )
+     }
+ 
+     pub fn prove_attached_with(
+@@ -673,10 +728,33 @@ impl Tower {
+         ntt: &NttTables,
+         coins: &mut Coins,
+         encoder: &dyn super::WideRowEncoder,
++    ) -> Result<TowerProof, Error> {
++        self.prove_attached_with_bat(claims, outer, a, h, ntt, coins, encoder, encoder)
++    }
++
++    pub fn prove_attached_with_bat(
++        &self,
++        claims: &SourceClaims,
++        outer: &mut Transcript,
++        a: &CommittedSource<'_>,
++        h: &CommittedSource<'_>,
++        ntt: &NttTables,
++        coins: &mut Coins,
++        encoder: &dyn super::WideRowEncoder,
++        bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<TowerProof, Error> {
+         let mut trial = Transcript::clone_state(outer);
+         let bound = claims.bind(&mut trial, a.root(), h.root())?;
+-        let (proof, terminal) = self.prove_inner_with(&bound.batch, bound.parent, a, h, ntt, coins, encoder)?;
++        let (proof, terminal) = self.prove_inner_with(
++            &bound.batch,
++            bound.parent,
++            a,
++            h,
++            ntt,
++            coins,
++            encoder,
++            bat_encoder,
++        )?;
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+         Ok(proof)
+@@ -690,10 +768,32 @@ impl Tower {
+         h_root: Digest,
+         proof: &TowerProof,
+         ntt: &NttTables,
++    ) -> Result<(), Error> {
++        self.verify_attached_with(
++            claims,
++            outer,
++            a_root,
++            h_root,
++            proof,
++            ntt,
++            &super::CpuTiledRowEncoder,
++        )
++    }
++
++    pub fn verify_attached_with(
++        &self,
++        claims: &SourceClaims,
++        outer: &mut Transcript,
++        a_root: Digest,
++        h_root: Digest,
++        proof: &TowerProof,
++        ntt: &NttTables,
++        bat_encoder: &dyn super::WideRowEncoder,
+     ) -> Result<(), Error> {
+         let mut trial = Transcript::clone_state(outer);
+         let bound = claims.bind(&mut trial, a_root, h_root)?;
+-        let terminal = self.verify_inner(&bound.batch, bound.parent, a_root, h_root, proof, ntt)?;
++        let terminal =
++            self.verify_inner_with(&bound.batch, bound.parent, a_root, h_root, proof, ntt, bat_encoder)?;
+         absorb_terminal(&mut trial, &terminal);
+         *outer = trial;
+         Ok(())

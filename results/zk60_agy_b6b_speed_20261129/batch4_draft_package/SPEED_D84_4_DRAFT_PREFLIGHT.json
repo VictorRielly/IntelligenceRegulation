@@ -1,0 +1,163 @@
+{
+  "base_commit": "fd7b309b4293ca6e4c34203a0175715996f34a84",
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--locked",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/hashline/Cargo.toml",
+        "--features",
+        "gpu-metal"
+      ],
+      "elapsed_s": 263.299,
+      "exit_code": 0,
+      "guard_id": "be4e27362bf1",
+      "label": "b4-test-norun-hashline-metal",
+      "log_sha256": "db9aa305aaea522bdcc23e96c1bc9e763dc9314df9f0c2e5e8b951a989bf71b0",
+      "peak_rss_gib": 9.48
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--locked",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/hashline/Cargo.toml",
+        "--no-default-features"
+      ],
+      "elapsed_s": 231.722,
+      "exit_code": 0,
+      "guard_id": "c97e7f74c23e",
+      "label": "b4-test-norun-hashline-cpu",
+      "log_sha256": "c6a2791755c38bbb658f5caac214ec24ab0570b83ddc0232793d5f5e02fc451e",
+      "peak_rss_gib": 8.5
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/wide/native/Cargo.toml"
+      ],
+      "elapsed_s": 10.616,
+      "exit_code": 0,
+      "guard_id": "8ac4dec3ebd2",
+      "label": "b4-test-norun-wide-native",
+      "log_sha256": "b90db02eda586cd5b9101956b3879bc0634b296a525961315f0ba73a7bb51228",
+      "peak_rss_gib": 0.5
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/zkp-core/Cargo.toml"
+      ],
+      "elapsed_s": 17.879,
+      "exit_code": 0,
+      "guard_id": "eaeaf6412a02",
+      "label": "b4-test-norun-zkp-core",
+      "log_sha256": "9073d1586c417c467229738fd4f2f8a8a692a3cbcfc2f4a9c07941140f3784af",
+      "peak_rss_gib": 0.98
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/multiproof/Cargo.toml",
+        "--features",
+        "wide-rung"
+      ],
+      "elapsed_s": 2.603,
+      "exit_code": 0,
+      "guard_id": "963990cb2107",
+      "label": "b4-test-norun-multiproof",
+      "log_sha256": "c9519e7c2c776a4960ce27b338fddf0dd7b948e3dc9290a4c4c70fe864fe2658",
+      "peak_rss_gib": 0.4
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/private-block-kernel/Cargo.toml"
+      ],
+      "elapsed_s": 0.668,
+      "exit_code": 0,
+      "guard_id": "db142dd50bd6",
+      "label": "b4-test-norun-private-block-kernel",
+      "log_sha256": "f8471495efd5c51359f9ffbb7d5285f26625b28dc0872b57a0ca5666c744e265",
+      "peak_rss_gib": 0.29
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--no-run",
+        "--release",
+        "--offline",
+        "-j",
+        "3",
+        "--target-dir",
+        "<target-dir>",
+        "--manifest-path",
+        "ops/zkp-mvp/gpu-metal/private-block-kernel-shaped/Cargo.toml"
+      ],
+      "elapsed_s": 0.376,
+      "exit_code": 0,
+      "guard_id": "6424493db2e0",
+      "label": "b4-test-norun-private-block-kernel-shaped",
+      "log_sha256": "377333936244bb0e199deaab3742480af28063c38fc7f2ad7843ba5a37ac3294",
+      "peak_rss_gib": 0.0
+    }
+  ],
+  "patch_sha256": "9183d4bab1c33670becece8e94e282cb7273df9ab3ca5ea1b59912b0e383ee49",
+  "post_six_crate_sha256": "4cf0fc81e0d8166543d091663ff490fe88b44d3f9a413bef516c3734edf1df10",
+  "rule": "06:25:45Z and 08:30:52Z: cargo test --no-run on all six crates and the Metal feature",
+  "status": "pass"
+}

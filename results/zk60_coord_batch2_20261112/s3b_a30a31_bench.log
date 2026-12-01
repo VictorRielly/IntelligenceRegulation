@@ -1,0 +1,10 @@
+[s8_0_A] arm=A proofs=24 wall=190.674s e2e_tok_s=16.11
+[s8_1_B] arm=B proofs=24 wall=104.827s e2e_tok_s=29.31
+[s8_2_B] arm=B proofs=24 wall=105.454s e2e_tok_s=29.13
+[s8_3_A] arm=A proofs=24 wall=190.809s e2e_tok_s=16.10
+[s8_defer_0_B] arm=B proofs=24 wall=175.576s e2e_tok_s=17.50 proof_only_tok_s=33.34 verify_tok_s=59.34
+[s8_defer_1_A] arm=A proofs=24 wall=262.567s e2e_tok_s=11.70 proof_only_tok_s=18.44 verify_tok_s=47.79
+[one_0_A] arm=A proofs=3 wall=39.273s e2e_tok_s=9.78
+[one_1_B] arm=B proofs=3 wall=26.488s e2e_tok_s=14.50
+[one_2_B] arm=B proofs=3 wall=26.910s e2e_tok_s=14.27
+[one_3_A] arm=A proofs=3 wall=39.011s e2e_tok_s=9.84
