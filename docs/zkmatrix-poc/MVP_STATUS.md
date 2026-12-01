@@ -987,6 +987,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 12:27 UTC, speed, 8B: the fork-tail lever is too small to build [MEASURED by a Claude
+    measurement agent, trace T-F1, two requests; read back by Claude].** At the end of each request's
+    block proofs the GPU is still busy about 60% of the time (against 87% in the middle), so finishing
+    the idle workers' share faster would recover about 3%, around 1 proved position a second, at the
+    noise line of these runs. The follow-up schedule (T-F2) is not built. With three lanes, 8B stays at
+    about 37.8 proved positions a second (42.6×); faster block proofs themselves need the protocol
+    choice (D80).
     **Dec 1, 12:17 UTC, speed, 8B: one more scheduling lever (tick 86) [COUNTED by the researcher
     from recorded timings; checked by Claude].** The 32 block proofs run on six workers, and at the end
     of each request four workers sit idle while the last ones finish, about 7% of the block-proof time.
