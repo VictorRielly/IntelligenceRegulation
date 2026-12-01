@@ -1008,6 +1008,121 @@ kernel void k_fold_sparse_reduce(
     out[base] = ulong2(s0, s1);
 }
 
+// [Opt 1, reg8] Sorted G_CHUNK = 8 register-only sparse opening fold (0 B
+// threadgroup memory). Each chunk handles ck <= 8 rho vectors mapped to
+// original output vector indices g_map[0..ck], keeping 8 Goldilocks Fp2
+// accumulators in pure scalar registers via a uniform switch (zero warp
+// divergence, zero TG memory, no k <= 64 cap). When blocks == 1, partial
+// writes directly to out[g_map[lg] * total_cols + j] (0 partials, 0 reduce);
+// when blocks > 1, partial writes to its disjoint slice in part and reduce
+// sums across blocks into out[g_map[lg] * total_cols + j].
+struct SparseFoldReg8Args {
+    ulong n;          // offset 0
+    ulong nn;         // offset 8  (self.n for hiding; self.nn for plain)
+    ulong ir;         // offset 16 (1 for hiding; self.ir for plain)
+    ulong q;          // offset 24 (pad columns; 0 if no pads)
+    uint ck;          // offset 32 (active vectors in this chunk, 1..=8)
+    uint blocks;      // offset 36 (row blocks for this chunk, >= 1)
+    uint g_map[8];    // offset 40..72 (original output vector indices)
+};
+
+kernel void k_fold_sparse_reg8_partial(
+    device const ulong *data [[buffer(0)]],
+    device const ulong *pads [[buffer(1)]],
+    device const uint *row_idx [[buffer(2)]],
+    device const uint *row_starts [[buffer(3)]],
+    device const ulong2 *term_r [[buffer(4)]],
+    device const uchar *term_lg [[buffer(5)]],
+    device const uint *blk_starts [[buffer(6)]],
+    device ulong2 *dst [[buffer(7)]],
+    constant SparseFoldReg8Args &args [[buffer(8)]],
+    uint2 gid [[thread_position_in_grid]]) {
+    ulong total_cols = args.n + args.q;
+    ulong j = ulong(gid.x);
+    uint b = gid.y;
+    if (j >= total_cols || b >= args.blocks) { return; }
+
+    ulong a0_0 = 0UL, a1_0 = 0UL;
+    ulong a0_1 = 0UL, a1_1 = 0UL;
+    ulong a0_2 = 0UL, a1_2 = 0UL;
+    ulong a0_3 = 0UL, a1_3 = 0UL;
+    ulong a0_4 = 0UL, a1_4 = 0UL;
+    ulong a0_5 = 0UL, a1_5 = 0UL;
+    ulong a0_6 = 0UL, a1_6 = 0UL;
+    ulong a0_7 = 0UL, a1_7 = 0UL;
+
+    bool in_data = (j < args.n);
+    device const ulong *col_base = in_data ? (data + j * args.ir) : (pads + (j - args.n));
+    ulong col_stride = in_data ? args.nn : args.q;
+
+    uint r0 = blk_starts[b];
+    uint r1 = blk_starts[b + 1u];
+    for (uint r = r0; r < r1; r++) {
+        ulong row = ulong(row_idx[r]);
+        ulong v = col_base[row * col_stride];
+        if (v == 0UL) { continue; }
+        uint t0 = row_starts[r];
+        uint t1 = row_starts[r + 1u];
+        for (uint t = t0; t < t1; t++) {
+            ulong2 rw = term_r[t];
+            ulong p0 = gl_mul(rw.x, v);
+            ulong p1 = gl_mul(rw.y, v);
+            switch (uint(term_lg[t])) {
+                case 0u: a0_0 = gl_add(a0_0, p0); a1_0 = gl_add(a1_0, p1); break;
+                case 1u: a0_1 = gl_add(a0_1, p0); a1_1 = gl_add(a1_1, p1); break;
+                case 2u: a0_2 = gl_add(a0_2, p0); a1_2 = gl_add(a1_2, p1); break;
+                case 3u: a0_3 = gl_add(a0_3, p0); a1_3 = gl_add(a1_3, p1); break;
+                case 4u: a0_4 = gl_add(a0_4, p0); a1_4 = gl_add(a1_4, p1); break;
+                case 5u: a0_5 = gl_add(a0_5, p0); a1_5 = gl_add(a1_5, p1); break;
+                case 6u: a0_6 = gl_add(a0_6, p0); a1_6 = gl_add(a1_6, p1); break;
+                default: a0_7 = gl_add(a0_7, p0); a1_7 = gl_add(a1_7, p1); break;
+            }
+        }
+    }
+
+    uint ck = args.ck;
+    if (args.blocks == 1u) {
+        if (ck > 0u) { dst[ulong(args.g_map[0]) * total_cols + j] = ulong2(a0_0, a1_0); }
+        if (ck > 1u) { dst[ulong(args.g_map[1]) * total_cols + j] = ulong2(a0_1, a1_1); }
+        if (ck > 2u) { dst[ulong(args.g_map[2]) * total_cols + j] = ulong2(a0_2, a1_2); }
+        if (ck > 3u) { dst[ulong(args.g_map[3]) * total_cols + j] = ulong2(a0_3, a1_3); }
+        if (ck > 4u) { dst[ulong(args.g_map[4]) * total_cols + j] = ulong2(a0_4, a1_4); }
+        if (ck > 5u) { dst[ulong(args.g_map[5]) * total_cols + j] = ulong2(a0_5, a1_5); }
+        if (ck > 6u) { dst[ulong(args.g_map[6]) * total_cols + j] = ulong2(a0_6, a1_6); }
+        if (ck > 7u) { dst[ulong(args.g_map[7]) * total_cols + j] = ulong2(a0_7, a1_7); }
+    } else {
+        ulong base_blk = ulong(b) * ulong(ck) * total_cols + j;
+        if (ck > 0u) { dst[base_blk + 0UL * total_cols] = ulong2(a0_0, a1_0); }
+        if (ck > 1u) { dst[base_blk + 1UL * total_cols] = ulong2(a0_1, a1_1); }
+        if (ck > 2u) { dst[base_blk + 2UL * total_cols] = ulong2(a0_2, a1_2); }
+        if (ck > 3u) { dst[base_blk + 3UL * total_cols] = ulong2(a0_3, a1_3); }
+        if (ck > 4u) { dst[base_blk + 4UL * total_cols] = ulong2(a0_4, a1_4); }
+        if (ck > 5u) { dst[base_blk + 5UL * total_cols] = ulong2(a0_5, a1_5); }
+        if (ck > 6u) { dst[base_blk + 6UL * total_cols] = ulong2(a0_6, a1_6); }
+        if (ck > 7u) { dst[base_blk + 7UL * total_cols] = ulong2(a0_7, a1_7); }
+    }
+}
+
+kernel void k_fold_sparse_reg8_reduce(
+    device const ulong2 *part [[buffer(0)]],
+    device ulong2 *out [[buffer(1)]],
+    constant SparseFoldReg8Args &args [[buffer(2)]],
+    uint2 gid [[thread_position_in_grid]]) {
+    ulong total_cols = args.n + args.q;
+    ulong j = ulong(gid.x);
+    uint lg = gid.y;
+    if (j >= total_cols || lg >= args.ck || lg >= 8u) { return; }
+    ulong s0 = 0UL, s1 = 0UL;
+    ulong stride = ulong(args.ck) * total_cols;
+    ulong base = ulong(lg) * total_cols + j;
+    for (uint b = 0; b < args.blocks; b++) {
+        ulong2 p = part[ulong(b) * stride + base];
+        s0 = gl_add(s0, p.x);
+        s1 = gl_add(s1, p.y);
+    }
+    out[ulong(args.g_map[lg]) * total_cols + j] = ulong2(s0, s1);
+}
+
 // ------------------------------------------------- sumcheck table fold (M3)
 // tab[t][i] = lo + r * (hi - lo) for i < half, every table t (zkp-core
 // sumcheck/rounds.rs ClosureRounds::fold); tables are Fp2 (c0, c1) pairs, table

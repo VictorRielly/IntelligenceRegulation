@@ -277,7 +277,7 @@ impl PreparedBoundary {
             return Err("boundary: prepared context mismatch".into());
         }
         check_opening(spec, claims, tr)?;
-        Ok(pcs::open_zk(&self.committed, claims, tr))
+        Ok(pcs::open_zk_fast(&self.committed, claims, tr))
     }
 }
 

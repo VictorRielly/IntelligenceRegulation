@@ -1872,11 +1872,11 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     }
     let ic = &outs[0].claims[0];
     protocol::check_endpoint_opening(ic, sh, &tr)?;
-    let in_open = pcs::open_zk(&ein, ic, &mut tr);
+    let in_open = pcs::open_zk_fast(&ein, ic, &mut tr);
     drop(ein);
     let oc = &outs[l - 1].claims[1];
     protocol::check_endpoint_opening(oc, sh, &tr)?;
-    let out_open = pcs::open_zk(&eout, oc, &mut tr);
+    let out_open = pcs::open_zk_fast(&eout, oc, &mut tr);
     drop(eout);
     let end_tag = position_tag(&tr);
     let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };

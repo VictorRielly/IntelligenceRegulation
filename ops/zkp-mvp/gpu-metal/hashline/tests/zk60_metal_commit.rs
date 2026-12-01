@@ -50,6 +50,53 @@ mod device {
         }
     }
 
+    struct SparseFoldGuard(Option<bool>);
+    impl Drop for SparseFoldGuard {
+        fn drop(&mut self) {
+            hashline::gpu::metal_set_sparse_fold_for_test(self.0);
+        }
+    }
+
+    struct OpenFastGuard {
+        of: Option<bool>,
+        st: Option<bool>,
+        hg: Option<bool>,
+    }
+    impl OpenFastGuard {
+        fn new(of: Option<bool>, st: Option<bool>, hg: Option<bool>) -> Self {
+            Self {
+                of: hashline::gpu::set_open_fast_for_test(of),
+                st: hashline::gpu::set_open_skip_tables_for_test(st),
+                hg: hashline::gpu::set_open_host_gather_for_test(hg),
+            }
+        }
+    }
+    impl Drop for OpenFastGuard {
+        fn drop(&mut self) {
+            hashline::gpu::set_open_fast_for_test(self.of);
+            hashline::gpu::set_open_skip_tables_for_test(self.st);
+            hashline::gpu::set_open_host_gather_for_test(self.hg);
+        }
+    }
+
+    struct EnvVarGuard {
+        key: &'static str,
+        prev: Option<String>,
+    }
+    impl EnvVarGuard {
+        fn new(key: &'static str) -> Self {
+            Self { key, prev: std::env::var(key).ok() }
+        }
+    }
+    impl Drop for EnvVarGuard {
+        fn drop(&mut self) {
+            match &self.prev {
+                Some(v) => std::env::set_var(self.key, v),
+                None => std::env::remove_var(self.key),
+            }
+        }
+    }
+
     fn lock_device() -> std::sync::MutexGuard<'static, ()> {
         METAL_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -555,13 +602,6 @@ mod device {
         );
     }
 
-    struct SparseFoldGuard(Option<bool>);
-    impl Drop for SparseFoldGuard {
-        fn drop(&mut self) {
-            hashline::gpu::metal_set_sparse_fold_for_test(self.0);
-        }
-    }
-
     /// [Opt 1 + OPT-NEXT-1, M4 + L8] Composed sparse-fold + fused-RS byte parity
     /// across installed classifier shapes (holding `METAL_TEST_LOCK`), asserting
     /// exact `SPARSE_FOLD_CALLS`, `SPARSE_FOLD_FALLBACKS`, and `FUSED_RS_CALLS` deltas.
@@ -637,6 +677,445 @@ mod device {
             }
         }
         println!("ZK60_METAL_SUMMARY {{\"case\":\"m1-sparse-fold-composed\",\"shapes\":{}}}", shapes.len());
+    }
+
+    /// [OPT-NEXT-2b] Row-outer tiled host gather (`gather_columns_host_tiled` /
+    /// `MetalCommit::columns_host_tiled`) matches `gather_columns_device`
+    /// (`MetalCommit::columns`) word-for-word across `rows in {1, 6, 38, 76, 2504, 2606}`
+    /// including duplicate indices in `idx`, both `q = 280` and power-of-two `q = 256`,
+    /// empty `idx`, `rows == 0`, and out-of-range error refusal.
+    #[test]
+    fn m1_host_tiled_gather_matches_device_gather() {
+        let _lock = lock_device();
+        require_device();
+        let _hg_env = EnvVarGuard::new("HL_METAL_HOST_GATHER");
+        std::env::remove_var("HL_METAL_HOST_GATHER");
+
+        // Direct empty / zero-row edge cases + counter anti-vacuity.
+        let c0 = hashline::gpu::host_tiled_gather_calls_for_test();
+        assert!(hashline::gpu::gather_columns_host_tiled(&[], 0, 8, &[]).is_empty());
+        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - c0, 1);
+
+        let c1 = hashline::gpu::host_tiled_gather_calls_for_test();
+        let zero_rows = hashline::gpu::gather_columns_host_tiled(&[], 0, 8, &[0, 3, 3]);
+        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - c1, 1);
+        assert_eq!(zero_rows.len(), 3);
+        assert!(zero_rows.iter().all(|col| col.is_empty()));
+
+        let ntt = NttTables::new(18);
+        // (log_cols, inv_rate, rows) covering single-threaded (<128, including across TILE_R=64)
+        // and parallel rayon-tiled (>=128, exact W16R2 Block A and Block H row counts).
+        let shapes: [(u32, usize, usize); 6] = [
+            (12, 2, 1),
+            (12, 4, 6),
+            (14, 2, 38),
+            (14, 4, 76),
+            (14, 2, 2504),
+            (14, 2, 2606),
+        ];
+
+        for (si, &(log_cols, ir, rows)) in shapes.iter().enumerate() {
+            let p = params(log_cols, ir);
+            let (n, nn) = (p.cols(), p.enc_cols());
+            let data = rnd(31000 + si as u64, rows * n);
+            let (mc, _) = hashline::gpu::metal_commit(&p, &data, &ntt).expect("metal_commit");
+
+            let mut idx_280: Vec<usize> = vec![nn - 1, 0, 42 % nn, 42 % nn, nn / 2, 0, 42 % nn, nn - 1];
+            let mut s = 0x1234_5678_9ABC_DEF0u64 ^ (si as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+            while idx_280.len() < 280 {
+                s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                idx_280.push(((s >> 32) as usize) % nn);
+            }
+
+            for (qlabel, idx) in [("q280", idx_280.as_slice()), ("q256", &idx_280[..256])] {
+                let b_dev = hashline::gpu::host_tiled_gather_calls_for_test();
+                let cols_dev = mc.columns(idx).expect("device gather");
+                assert_eq!(
+                    hashline::gpu::host_tiled_gather_calls_for_test() - b_dev,
+                    0,
+                    "shape {si} {qlabel}: mc.columns unexpectedly invoked host tiled gather"
+                );
+
+                let b_tiled = hashline::gpu::host_tiled_gather_calls_for_test();
+                let cols_tiled = mc.columns_host_tiled(idx).expect("host tiled gather");
+                assert_eq!(
+                    hashline::gpu::host_tiled_gather_calls_for_test() - b_tiled,
+                    1,
+                    "shape {si} {qlabel}: expected exact 1 host tiled gather call"
+                );
+
+                assert_eq!(
+                    cols_tiled, cols_dev,
+                    "shape {si} (rows={rows}, nn={nn}, {qlabel}): host tiled gather != device gather"
+                );
+                // Explicit duplicate-slot consistency checks.
+                assert_eq!(cols_tiled[0], cols_tiled[7], "shape {si} {qlabel}: dup nn-1 mismatch");
+                assert_eq!(cols_tiled[1], cols_tiled[5], "shape {si} {qlabel}: dup 0 mismatch");
+                assert_eq!(cols_tiled[2], cols_tiled[3], "shape {si} {qlabel}: adjacent dup mismatch");
+                assert_eq!(cols_tiled[2], cols_tiled[6], "shape {si} {qlabel}: triple dup mismatch");
+            }
+
+            assert!(
+                mc.columns_host_tiled(&[nn]).is_err(),
+                "shape {si}: out-of-range index must return Err"
+            );
+            assert!(
+                mc.columns_host_tiled(&[]).expect("empty idx").is_empty(),
+                "shape {si}: empty idx must return empty Vec"
+            );
+            drop(mc);
+        }
+
+        println!(
+            "ZK60_METAL_SUMMARY {{\"case\":\"m1-host-tiled-gather\",\"shapes\":{}}}",
+            shapes.len()
+        );
+    }
+
+    /// Rich claim set covering multi-row eval, overlapping claims sharing a ZKey,
+    /// single-row eval, narrow sub-row eval (`c0 > 0`), narrow sub-row sum,
+    /// multi-row sum, and a zero-coefficient part. Reserves the last 6 rows as masks
+    /// (5 group mask rows + 1 prox mask row); requires `rows >= 24` and `log_cols >= 3`.
+    fn rich_claims(rows: usize, log_cols: u32, seed: u64) -> Vec<ZClaim> {
+        let n = 1usize << log_cols;
+        let e1 = Fp2::new(Fp::new(99991), Fp::new(7));
+        let e2 = Fp2::new(Fp::new(4242), Fp::new(17));
+        let e3 = Fp2::new(Fp::new(12345), Fp::new(89));
+
+        let r_tail = rnd2(seed + 1, log_cols as usize);
+        let mut pt_8rows = rnd2(seed + 2, 3);
+        pt_8rows.extend_from_slice(&r_tail);
+        let mut pt_4rows = rnd2(seed + 3, 2);
+        pt_4rows.extend_from_slice(&r_tail);
+        let r_single = rnd2(seed + 4, log_cols as usize);
+        let r_narrow = rnd2(seed + 5, (log_cols - 2) as usize);
+        let c0_eval = n / 4;
+        let c0_sum = n / 2;
+
+        vec![
+            // Group 0, claim A: 8-row eval + single-row mask + zero-coef part
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 0, log_size: log_cols + 3 }, coef: e1, point: pt_8rows },
+                    ZPart { slice: Slice { offset: (rows - 6) * n, log_size: log_cols }, coef: Fp2::ONE.sub(e1), point: r_tail.clone() },
+                    ZPart { slice: Slice { offset: 8 * n, log_size: log_cols }, coef: Fp2::ZERO, point: r_tail.clone() },
+                ],
+                value: Fp2::ZERO,
+            },
+            // Group 0, claim B (same ZKey, overlapping rows 4..8 + same mask row)
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 4 * n, log_size: log_cols + 2 }, coef: e2, point: pt_4rows },
+                    ZPart { slice: Slice { offset: (rows - 6) * n, log_size: log_cols }, coef: e3, point: r_tail },
+                ],
+                value: Fp2::ZERO,
+            },
+            // Group 1: single-row eval with distinct ZKey
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 9 * n, log_size: log_cols }, coef: e1, point: r_single.clone() },
+                    ZPart { slice: Slice { offset: (rows - 5) * n, log_size: log_cols }, coef: e2, point: r_single },
+                ],
+                value: Fp2::ZERO,
+            },
+            // Group 2: narrow sub-row eval (ls < log_cols, c0 > 0)
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 10 * n + c0_eval, log_size: log_cols - 2 }, coef: e1, point: r_narrow.clone() },
+                    ZPart { slice: Slice { offset: (rows - 4) * n + c0_eval, log_size: log_cols - 2 }, coef: e2, point: r_narrow },
+                ],
+                value: Fp2::ZERO,
+            },
+            // Group 3: narrow sub-row sum (ls < log_cols, point empty, c0 > 0)
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 11 * n + c0_sum, log_size: log_cols - 3 }, coef: e1, point: vec![] },
+                    ZPart { slice: Slice { offset: (rows - 3) * n + c0_sum, log_size: log_cols - 3 }, coef: e2, point: vec![] },
+                ],
+                value: Fp2::ZERO,
+            },
+            // Group 4: multi-row sum (ls > log_cols, point empty) + single-row sum mask
+            ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 12 * n, log_size: log_cols + 2 }, coef: e1, point: vec![] },
+                    ZPart { slice: Slice { offset: (rows - 2) * n, log_size: log_cols }, coef: e2, point: vec![] },
+                ],
+                value: Fp2::ZERO,
+            },
+        ]
+    }
+
+    /// [OPT-NEXT-2b] `hashline::pcs::open_zk_fast` matches `zkp_core::pcs::open_zk`
+    /// byte-for-byte on `OpeningZk` serialization AND leaves the exact same final
+    /// `Transcript` state & counter across single-row, multi-row, narrow-slice,
+    /// multi-ZKey-group, duplicate-column, and empty-claim openings for
+    /// `log_cols in {8, 12, 14}` (both unkeyed and keyed, `frs0` and `frs1`, plus
+    /// `fold_rows_with_pads == None` device-fold fallback and `Store::Host` fallback),
+    /// with exact `OPEN_FAST_CALLS` and `HOST_TILED_GATHER_CALLS` counter deltas.
+    #[test]
+    fn m1_open_zk_fast_matches_core_open_zk_byte_for_byte() {
+        let _lock = lock_device();
+        require_device();
+        let _of_guard = OpenFastGuard::new(Some(false), None, None);
+        let _frs_guard = FusedRsGuard(hashline::gpu::set_fused_rs_for_test(Some(false)));
+
+        assert!(!hashline::gpu::open_fast_for_test(), "of0 override did not disable open_fast");
+        assert!(!hashline::gpu::open_skip_tables_for_test(), "of0 override did not disable skip_tables");
+        assert!(!hashline::gpu::open_host_gather_for_test(), "of0 override did not disable host_gather");
+        assert_eq!(hashline::gpu::set_open_fast_for_test(Some(true)), Some(false));
+        assert!(hashline::gpu::open_fast_for_test(), "of1 override did not enable open_fast");
+        assert!(hashline::gpu::open_skip_tables_for_test(), "of1 override did not enable skip_tables");
+        assert!(hashline::gpu::open_host_gather_for_test(), "of1 override did not enable host_gather");
+        assert_eq!(hashline::gpu::set_open_skip_tables_for_test(Some(false)), None);
+        assert!(!hashline::gpu::open_skip_tables_for_test(), "st0 must override of1");
+        assert!(hashline::gpu::open_host_gather_for_test(), "st0 must leave hg1 on");
+        assert!(!hashline::gpu::open_fast_for_test(), "open_fast must be false when st0");
+        assert_eq!(hashline::gpu::set_open_skip_tables_for_test(None), Some(false));
+        assert_eq!(hashline::gpu::set_open_fast_for_test(Some(false)), Some(true));
+
+        let ntt = NttTables::new(18);
+        let backend = hashline::gpu::backend();
+        let tag = HashTag::for_profile("hashline-zk-mr1/metal-open-fast-test/1");
+
+        // (log_cols, inv_rate, num_col_checks, q_pad, rows, test_frs1)
+        let shapes: [(u32, usize, usize, usize, usize, bool); 3] = [
+            (8, 2, 96, 96, 32, false),
+            (12, 4, 256, 256, 38, true),
+            (14, 2, 280, 280, 38, true),
+        ];
+
+        let mut saw_duplicate_col = false;
+
+        for (si, &(log_cols, inv_rate, num_col_checks, q_pad, rows, test_frs1)) in shapes.iter().enumerate() {
+            let p = PcsParams { log_cols, inv_rate, num_col_checks };
+            let zk = ZkOpts { q_pad, coset: Fp::new(7) };
+            let data = rnd(41000 + si as u64, rows * p.cols());
+            let frs_modes: &[bool] = if test_frs1 { &[false, true] } else { &[false] };
+            let mask_rows = vec![rows - 6, rows - 5, rows - 4, rows - 3, rows - 2];
+
+            for use_tag in [false, true] {
+                let maybe_tag = if use_tag { Some(&tag) } else { None };
+                let seed = 43000 + si as u64 * 10 + u64::from(use_tag);
+                let mut r_cpu = ZkRng::new(seed, b"metal-open-fast");
+                let mut cpu = match maybe_tag {
+                    None => pcs::commit_zk_owned_with(&Cpu, &p, data.clone(), &ntt, &zk, &mut r_cpu),
+                    Some(t) => pcs::commit_zk_owned_with_tag(&Cpu, &p, data.clone(), &ntt, &zk, &mut r_cpu, t),
+                };
+                cpu.mask_rows = mask_rows.clone();
+                cpu.prox_mask_row = Some(rows - 1);
+
+                let cl = rich_claims(rows, log_cols, seed + 100);
+
+                let mut tc = Transcript::new(b"open-zk-fast-parity");
+                let oc = pcs::open_zk(&cpu, &cl, &mut tc);
+                let mut bc = Vec::new();
+                oc.write_bytes(&mut bc);
+                let tc_next = Transcript::clone_state(&tc).challenge_fp2();
+
+                let mut tc_empty = Transcript::new(b"open-zk-fast-empty");
+                let oc_empty = pcs::open_zk(&cpu, &[], &mut tc_empty);
+                let mut bc_empty = Vec::new();
+                oc_empty.write_bytes(&mut bc_empty);
+                let tc_empty_next = Transcript::clone_state(&tc_empty).challenge_fp2();
+
+                for &frs in frs_modes {
+                    hashline::gpu::set_fused_rs_for_test(Some(frs));
+                    let mut r_dev = ZkRng::new(seed, b"metal-open-fast");
+                    let mut dev = match maybe_tag {
+                        None => pcs::commit_zk_owned_with(&backend, &p, data.clone(), &ntt, &zk, &mut r_dev),
+                        Some(t) => pcs::commit_zk_owned_with_tag(&backend, &p, data.clone(), &ntt, &zk, &mut r_dev, t),
+                    };
+                    assert!(matches!(dev.cm.store, Store::Device(_)), "shape {si}: Metal backend declined");
+                    assert_eq!(dev.commitment().root, cpu.commitment().root, "shape {si}: salted root mismatch");
+                    dev.mask_rows = mask_rows.clone();
+                    dev.prox_mask_row = Some(rows - 1);
+
+                    // 1. Default OFF (of0): delegates to zkp_core::pcs::open_zk with zero counter deltas.
+                    hashline::gpu::set_open_fast_for_test(Some(false));
+                    let of_b0 = hashline::gpu::open_fast_calls_for_test();
+                    let hg_b0 = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut t0 = Transcript::new(b"open-zk-fast-parity");
+                    let o0 = hashline::pcs::open_zk_fast(&dev, &cl, &mut t0);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_b0, 0, "shape {si}: of0 ran open_fast");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_b0, 0, "shape {si}: of0 ran host tiled gather");
+                    let mut b0 = Vec::new();
+                    o0.write_bytes(&mut b0);
+                    assert_eq!(b0, bc, "shape {si} (tag={use_tag}, frs={frs}): of0 OpeningZk bytes != CPU");
+                    assert_eq!(t0.state(), tc.state(), "shape {si}: of0 transcript state != CPU");
+                    assert_eq!(t0.counter(), tc.counter(), "shape {si}: of0 transcript counter != CPU");
+
+                    // 1b. Split half 1 (st1+hg0): unread-table skip ONLY, device column gather.
+                    hashline::gpu::set_open_skip_tables_for_test(Some(true));
+                    hashline::gpu::set_open_host_gather_for_test(Some(false));
+                    let of_bs = hashline::gpu::open_fast_calls_for_test();
+                    let hg_bs = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut ts = Transcript::new(b"open-zk-fast-parity");
+                    let os = hashline::pcs::open_zk_fast(&dev, &cl, &mut ts);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_bs, 1, "shape {si}: st1+hg0 expected 1 open_fast call");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_bs, 0, "shape {si}: st1+hg0 must keep device gather");
+                    let mut bs = Vec::new();
+                    os.write_bytes(&mut bs);
+                    assert_eq!(bs, bc, "shape {si} (tag={use_tag}, frs={frs}): st1+hg0 OpeningZk bytes != CPU");
+                    assert_eq!(ts.state(), tc.state(), "shape {si}: st1+hg0 transcript state != CPU");
+                    assert_eq!(ts.counter(), tc.counter(), "shape {si}: st1+hg0 transcript counter != CPU");
+
+                    // 1c. Split half 2 (st0+hg1): core table path + host tiled gather ONLY.
+                    hashline::gpu::set_open_skip_tables_for_test(Some(false));
+                    hashline::gpu::set_open_host_gather_for_test(Some(true));
+                    let of_bg = hashline::gpu::open_fast_calls_for_test();
+                    let hg_bg = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut tg = Transcript::new(b"open-zk-fast-parity");
+                    let og = hashline::pcs::open_zk_fast(&dev, &cl, &mut tg);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_bg, 0, "shape {si}: st0+hg1 must skip open_fast");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_bg, 1, "shape {si}: st0+hg1 expected 1 host tiled gather call");
+                    let mut bg = Vec::new();
+                    og.write_bytes(&mut bg);
+                    assert_eq!(bg, bc, "shape {si} (tag={use_tag}, frs={frs}): st0+hg1 OpeningZk bytes != CPU");
+                    assert_eq!(tg.state(), tc.state(), "shape {si}: st0+hg1 transcript state != CPU");
+                    assert_eq!(tg.counter(), tc.counter(), "shape {si}: st0+hg1 transcript counter != CPU");
+                    hashline::gpu::set_open_skip_tables_for_test(None);
+                    hashline::gpu::set_open_host_gather_for_test(None);
+
+                    // 2. Fast ON (of1): executes open_zk_fast + host tiled gather with exact deltas == 1.
+                    hashline::gpu::set_open_fast_for_test(Some(true));
+                    let of_b1 = hashline::gpu::open_fast_calls_for_test();
+                    let hg_b1 = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut t1 = Transcript::new(b"open-zk-fast-parity");
+                    let o1 = hashline::pcs::open_zk_fast(&dev, &cl, &mut t1);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_b1, 1, "shape {si}: of1 expected 1 open_fast call");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_b1, 1, "shape {si}: of1 expected 1 host tiled gather call");
+                    let mut b1 = Vec::new();
+                    o1.write_bytes(&mut b1);
+                    assert_eq!(b1, bc, "shape {si} (log_n={log_cols}, tag={use_tag}, frs={frs}): of1 OpeningZk bytes != CPU");
+                    assert_eq!(t1.state(), tc.state(), "shape {si}: of1 transcript state != CPU");
+                    assert_eq!(t1.counter(), tc.counter(), "shape {si}: of1 transcript counter != CPU");
+                    assert_eq!(Transcript::clone_state(&t1).challenge_fp2(), tc_next, "shape {si}: of1 post-open challenge != CPU");
+
+                    let mut seen = std::collections::HashSet::with_capacity(o1.columns.len());
+                    if o1.columns.iter().any(|(j, _, _, _)| !seen.insert(*j)) {
+                        saw_duplicate_col = true;
+                    }
+
+                    // 3. Empty claims edge case under of1.
+                    let of_be = hashline::gpu::open_fast_calls_for_test();
+                    let hg_be = hashline::gpu::host_tiled_gather_calls_for_test();
+                    let mut t1e = Transcript::new(b"open-zk-fast-empty");
+                    let o1e = hashline::pcs::open_zk_fast(&dev, &[], &mut t1e);
+                    assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_be, 1, "shape {si}: empty of1 expected 1 open_fast call");
+                    assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_be, 1, "shape {si}: empty of1 expected 1 host tiled gather call");
+                    let mut b1e = Vec::new();
+                    o1e.write_bytes(&mut b1e);
+                    assert_eq!(b1e, bc_empty, "shape {si}: empty of1 OpeningZk bytes != CPU");
+                    assert_eq!(t1e.state(), tc_empty.state(), "shape {si}: empty of1 transcript state != CPU");
+                    assert_eq!(t1e.counter(), tc_empty.counter(), "shape {si}: empty of1 transcript counter != CPU");
+                    assert_eq!(Transcript::clone_state(&t1e).challenge_fp2(), tc_empty_next, "shape {si}: empty of1 challenge != CPU");
+
+                    // 4. Exercise `fold_rows_with_pads -> None` fallback (via HL_METAL_DEVICE_FOLD=1).
+                    if si == 0 && !use_tag && !frs {
+                        let _df_env = EnvVarGuard::new("HL_METAL_DEVICE_FOLD");
+                        std::env::set_var("HL_METAL_DEVICE_FOLD", "1");
+                        let of_df = hashline::gpu::open_fast_calls_for_test();
+                        let hg_df = hashline::gpu::host_tiled_gather_calls_for_test();
+                        let mut t_df = Transcript::new(b"open-zk-fast-parity");
+                        let o_df = hashline::pcs::open_zk_fast(&dev, &cl, &mut t_df);
+                        assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_df, 1);
+                        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_df, 1);
+                        let mut b_df = Vec::new();
+                        o_df.write_bytes(&mut b_df);
+                        assert_eq!(b_df, bc, "shape {si}: device-fold fallback OpeningZk bytes != CPU");
+                        assert_eq!(t_df.state(), tc.state(), "shape {si}: device-fold fallback transcript state != CPU");
+                        assert_eq!(t_df.counter(), tc.counter(), "shape {si}: device-fold fallback transcript counter != CPU");
+                    }
+
+                    // 4b. Compose `sf1 + of1` (sparse GPU opening fold + open_zk_fast + host tiled gather).
+                    if log_cols == 14 && use_tag && frs {
+                        struct Reg8Guard(Option<bool>);
+                        impl Drop for Reg8Guard {
+                            fn drop(&mut self) { hashline::gpu::metal_set_sparse_fold_reg8_for_test(self.0); }
+                        }
+                        let _sf_guard = SparseFoldGuard(hashline::gpu::metal_set_sparse_fold_for_test(Some(true)));
+                        let _r8_off = Reg8Guard(hashline::gpu::metal_set_sparse_fold_reg8_for_test(Some(false)));
+                        let of_sf = hashline::gpu::open_fast_calls_for_test();
+                        let hg_sf = hashline::gpu::host_tiled_gather_calls_for_test();
+                        let sf_b = hashline::gpu::metal_sparse_fold_calls_for_test();
+                        let r8_b0 = hashline::gpu::metal_sparse_fold_reg8_calls_for_test();
+                        let mut t_sf = Transcript::new(b"open-zk-fast-parity");
+                        let o_sf = hashline::pcs::open_zk_fast(&dev, &cl, &mut t_sf);
+                        assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_sf, 1, "shape {si}: sf1+of1 expected 1 open_fast call");
+                        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_sf, 1, "shape {si}: sf1+of1 expected 1 host tiled gather call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_calls_for_test() - sf_b, 1, "shape {si}: sf1+of1 expected 1 sparse GPU fold call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_reg8_calls_for_test() - r8_b0, 0, "shape {si}: sf1+of1 (r80) must not run reg8");
+                        let mut b_sf = Vec::new();
+                        o_sf.write_bytes(&mut b_sf);
+                        assert_eq!(b_sf, bc, "shape {si}: sf1+of1 OpeningZk bytes != CPU");
+                        assert_eq!(t_sf.state(), tc.state(), "shape {si}: sf1+of1 transcript state != CPU");
+                        assert_eq!(t_sf.counter(), tc.counter(), "shape {si}: sf1+of1 transcript counter != CPU");
+                        assert_eq!(Transcript::clone_state(&t_sf).challenge_fp2(), tc_next, "shape {si}: sf1+of1 post-open challenge != CPU");
+
+                        // 4c. Compose `frs1 + sf1 + r81 + of1` (full bundle: reg8 sparse fold + open_zk_fast + host tiled gather).
+                        let _r8_guard = Reg8Guard(hashline::gpu::metal_set_sparse_fold_reg8_for_test(Some(true)));
+                        assert!(hashline::gpu::metal_sparse_fold_reg8_for_test(), "shape {si}: r81 must be active");
+                        let of_r8 = hashline::gpu::open_fast_calls_for_test();
+                        let hg_r8 = hashline::gpu::host_tiled_gather_calls_for_test();
+                        let sf_r8 = hashline::gpu::metal_sparse_fold_calls_for_test();
+                        let r8_b1 = hashline::gpu::metal_sparse_fold_reg8_calls_for_test();
+                        let mut t_r8 = Transcript::new(b"open-zk-fast-parity");
+                        let o_r8 = hashline::pcs::open_zk_fast(&dev, &cl, &mut t_r8);
+                        assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 open_fast call");
+                        assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 host tiled gather call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_calls_for_test() - sf_r8, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 sparse GPU fold call");
+                        assert_eq!(hashline::gpu::metal_sparse_fold_reg8_calls_for_test() - r8_b1, 1, "shape {si}: frs1+sf1+r81+of1 expected 1 reg8 fold call");
+                        let mut b_r8 = Vec::new();
+                        o_r8.write_bytes(&mut b_r8);
+                        assert_eq!(b_r8, bc, "shape {si}: frs1+sf1+r81+of1 OpeningZk bytes != CPU");
+                        assert_eq!(t_r8.state(), tc.state(), "shape {si}: frs1+sf1+r81+of1 transcript state != CPU");
+                        assert_eq!(t_r8.counter(), tc.counter(), "shape {si}: frs1+sf1+r81+of1 transcript counter != CPU");
+                        assert_eq!(Transcript::clone_state(&t_r8).challenge_fp2(), tc_next, "shape {si}: frs1+sf1+r81+of1 post-open challenge != CPU");
+                    }
+                }
+
+                // 5. Store::Host fallback with of1 enabled: must delegate cleanly with zero fast counters.
+                let host_encoded = match cpu.cm.store {
+                    Store::Host { encoded } => encoded,
+                    Store::Device(never) => match never {},
+                };
+                let host_cmz: hashline::pcs::CommittedZk = zkp_core::pcs::CommittedZk {
+                    cm: zkp_core::pcs::Committed {
+                        params: cpu.cm.params,
+                        rows: cpu.cm.rows,
+                        store: Store::Host { encoded: host_encoded },
+                        tree: cpu.cm.tree,
+                    },
+                    zk: cpu.zk,
+                    data: cpu.data,
+                    pads: cpu.pads,
+                    salts: cpu.salts,
+                    mask_rows: cpu.mask_rows,
+                    prox_mask_row: cpu.prox_mask_row,
+                };
+                hashline::gpu::set_open_fast_for_test(Some(true));
+                let of_bh = hashline::gpu::open_fast_calls_for_test();
+                let hg_bh = hashline::gpu::host_tiled_gather_calls_for_test();
+                let mut t_host = Transcript::new(b"open-zk-fast-parity");
+                let o_host = hashline::pcs::open_zk_fast(&host_cmz, &cl, &mut t_host);
+                assert_eq!(hashline::gpu::open_fast_calls_for_test() - of_bh, 0, "shape {si}: Store::Host should not increment OPEN_FAST_CALLS");
+                assert_eq!(hashline::gpu::host_tiled_gather_calls_for_test() - hg_bh, 0, "shape {si}: Store::Host should not increment HOST_TILED_GATHER_CALLS");
+                let mut b_host = Vec::new();
+                o_host.write_bytes(&mut b_host);
+                assert_eq!(b_host, bc, "shape {si}: Store::Host fallback OpeningZk bytes != CPU");
+                assert_eq!(t_host.state(), tc.state(), "shape {si}: Store::Host fallback transcript state != CPU");
+                assert_eq!(t_host.counter(), tc.counter(), "shape {si}: Store::Host fallback transcript counter != CPU");
+            }
+        }
+
+        assert!(
+            saw_duplicate_col,
+            "open_zk_fast parity test must exercise at least one duplicate sampled column index"
+        );
+        println!(
+            "ZK60_METAL_SUMMARY {{\"case\":\"m1-open-zk-fast\",\"shapes\":{}}}",
+            shapes.len()
+        );
     }
 
     /// [ZK60-METAL M2] The keyed hiding commitment at model-block sizes, CPU
