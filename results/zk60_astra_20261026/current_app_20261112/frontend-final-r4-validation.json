@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "auth",
+      "exit": 0,
+      "stdout": "PASS: mutation CSRF, sign-out race, account-switch race, expiry clears private view, generic failure page\n",
+      "stderr": "",
+      "test_sha256": "ec5fde51185f266e33a9de632d278cff73f3ecb4711a99cbb7433278b6c1fc98"
+    },
+    {
+      "name": "privacy",
+      "exit": 0,
+      "stdout": "PASS: approved scope, batch scope, missing metadata, escaping, record-vs-current-profile isolation, fake/stub labels\n",
+      "stderr": "",
+      "test_sha256": "be169a63e18e34d0ea06c603ddaf9eed585b89576f40bf0298397dda4e6c39ea"
+    },
+    {
+      "name": "proof_identity",
+      "exit": 0,
+      "stdout": "PASS: category-local chunk identity, ledger lookup, legacy/missing metadata, publication scope and escaping\n",
+      "stderr": "",
+      "test_sha256": "ab68a3ccaae0c9a9378e6bd65231b784127eee79564afac5f10192143b1a91c3"
+    }
+  ],
+  "diff_check_passed": true,
+  "source_sha256": {
+    "apps/proven-media/static/app.js": "41eb0e77a6970610379aba5d595d4009679bfcf05118e6786074434e3aeb5bea",
+    "apps/proven-media/static/app.css": "532c3de9c2128aa083a241729f94bcbf23fb4b5e258f492b97864d2bbf3d0347",
+    "apps/proven-media/static/index.html": "066ed7c52aa3636e0128ca2c6119c913d5d513e04a24b9bd1ccb87324335d41f",
+    "apps/proven-media/proven_media/provers.py": "498c7d9c86053f78d6e661740b7bdb645e851bc270e94cad24b6bb95c07feb2c"
+  }
+}

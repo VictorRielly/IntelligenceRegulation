@@ -1,0 +1,94 @@
+{
+  "schema": "astra-native-encoder-chain-package/1",
+  "at": "2026-11-15T06:44:55.436178+00:00",
+  "files": {
+    "BASE.json": {
+      "sha256": "62c547a4eb85fcb9cbc8bb6d6dbc80f4c7d1c0a88b96faa7e92cbe828e70cabf",
+      "bytes": 830
+    },
+    "BUILD.json": {
+      "sha256": "92fa65cc018aa3dc0df28c026ef733cf17cbebbb6c8fa3dcf00bfafb3bc55be0",
+      "bytes": 664
+    },
+    "README.md": {
+      "sha256": "77197e3015f877f36e626b47f0f61f05fad18169080886c54a3939b3c5f454bc",
+      "bytes": 2699
+    },
+    "RESULT.json": {
+      "sha256": "8a1803b5a53152925cb84498e05bda01fc40acbdaeef3bd496f70e3a42acbbe0",
+      "bytes": 25980
+    },
+    "attention.rs": {
+      "sha256": "3441e38d840a623d72358e3c702c9657a1d1906ed7a4be26141a474312330f66",
+      "bytes": 23335
+    },
+    "audit.py": {
+      "sha256": "16af113e49cfe9a2b81a79940839ae93629b65d1835546370f2e2523b05f5520",
+      "bytes": 5394
+    },
+    "chain.rs": {
+      "sha256": "714a95ce3bf1b78fb2c7091051e910bf1e6ec4f484509bbe83cfabf077dd36cc",
+      "bytes": 8797
+    },
+    "compare_chain.py": {
+      "sha256": "24828ed3d156512a61af5db16bbe9d9fe4e15e490c771746ba5c6b4308ddb755",
+      "bytes": 9665
+    },
+    "field.rs": {
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "bytes": 12976
+    },
+    "run-black/RESULT.json": {
+      "sha256": "290e637725fd2f7c91edb7df63e9722f2a246efd983e9292e43450ebc83c8f05",
+      "bytes": 141106
+    },
+    "run-black/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-black/native.stdout": {
+      "sha256": "bb80ecc8bdcb8169555ad5900fdb85b2689bd9b32252802191cc0283974427c4",
+      "bytes": 1875
+    },
+    "run-black/state.json": {
+      "sha256": "290e637725fd2f7c91edb7df63e9722f2a246efd983e9292e43450ebc83c8f05",
+      "bytes": 141106
+    },
+    "run-coordinates/RESULT.json": {
+      "sha256": "2161f027d32896114222529910c88697740c77250051bf49397526d96cf75706",
+      "bytes": 141118
+    },
+    "run-coordinates/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-coordinates/native.stdout": {
+      "sha256": "bb80ecc8bdcb8169555ad5900fdb85b2689bd9b32252802191cc0283974427c4",
+      "bytes": 1875
+    },
+    "run-coordinates/state.json": {
+      "sha256": "2161f027d32896114222529910c88697740c77250051bf49397526d96cf75706",
+      "bytes": 141118
+    },
+    "run-white/RESULT.json": {
+      "sha256": "8cf98bfeef2eb99b774916670b25d7d97cac0762134fc71a82fedf8b00a11585",
+      "bytes": 141104
+    },
+    "run-white/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-white/native.stdout": {
+      "sha256": "bb80ecc8bdcb8169555ad5900fdb85b2689bd9b32252802191cc0283974427c4",
+      "bytes": 1875
+    },
+    "run-white/state.json": {
+      "sha256": "8cf98bfeef2eb99b774916670b25d7d97cac0762134fc71a82fedf8b00a11585",
+      "bytes": 141104
+    },
+    "tail.rs": {
+      "sha256": "c3a1200ab3cd6b02fb61d41108a66ef0322057657fef9caf5656311240ffe266",
+      "bytes": 19129
+    }
+  }
+}

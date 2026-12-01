@@ -1,0 +1,126 @@
+{
+  "schema": "astra-native-image-splice-package/1",
+  "at": "2026-11-15T07:40:20.562775+00:00",
+  "files": {
+    "BASE.json": {
+      "sha256": "73a264f0df23e0d0c5dc0f5f0323d4d780c5e272a34c0d5a91b34fcb6af987cf",
+      "bytes": 1485
+    },
+    "BUILD.json": {
+      "sha256": "38262cd9cfb0f0569066695a909e92ed4854c37d710753f5b6dd23715419b645",
+      "bytes": 1929
+    },
+    "COMPARISONS_TERMINAL.json": {
+      "sha256": "495eb8ae1959a124b598f5eb0a1ecc02e8c9fe5fa6a7b33ee26bba7031088dc7",
+      "bytes": 244
+    },
+    "PLAN.json": {
+      "sha256": "d3a4889646eb72f86dae44078d20a92039c3489e27e0b28107000d5ecc964900",
+      "bytes": 9430
+    },
+    "README.md": {
+      "sha256": "ff8173d10fca54f48bbb583b85f22f70b6d6c3d93c9944153891aa902c2b8eda",
+      "bytes": 2960
+    },
+    "RESULT.json": {
+      "sha256": "347a9f0cf0f18510c0784d53854e4c3cacac29612aa5a2e88bca6281ecd9df94",
+      "bytes": 12130
+    },
+    "UNIT.json": {
+      "sha256": "d1a7fcecb729bce6474694d52831268b00e7e027ed87da91023f6d10b0cacb7c",
+      "bytes": 221
+    },
+    "attention.rs": {
+      "sha256": "3441e38d840a623d72358e3c702c9657a1d1906ed7a4be26141a474312330f66",
+      "bytes": 23335
+    },
+    "audit.py": {
+      "sha256": "5742d7e5bb0fe9095ae79c2bc563e5ec4ee984e77d78871127e2cf94f0b6bd1a",
+      "bytes": 7513
+    },
+    "check.rs": {
+      "sha256": "e3045be6fe5ef236a6e8d9a205737393399bd3c2da92a9c61efd66ddc05ece96",
+      "bytes": 11917
+    },
+    "compare.py": {
+      "sha256": "7268a5073a33027790b18a19e778ae5df3213f3884ade149b286a032cde058d8",
+      "bytes": 15496
+    },
+    "field.rs": {
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "bytes": 12976
+    },
+    "plan.py": {
+      "sha256": "5ddc908cb41d8521aea8679ea989fd96978226773e02776bca418e674048fb41",
+      "bytes": 6231
+    },
+    "projector.rs": {
+      "sha256": "1c33df3fec903ffa4b3a91d8d697759f038f2612d0bc89713e9983b5190f3329",
+      "bytes": 16263
+    },
+    "run-black/RESULT.json": {
+      "sha256": "f13399b481ab06b5b5b6e04ca0acbfe5e69ebb014730ef9801d508599f03bcc7",
+      "bytes": 149691
+    },
+    "run-black/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-black/native.stdout": {
+      "sha256": "6d387c8d2feaae8563ab3a77ab2d464134b9e41691dd171d8a793f429104bdcc",
+      "bytes": 2013
+    },
+    "run-black/state.json": {
+      "sha256": "f13399b481ab06b5b5b6e04ca0acbfe5e69ebb014730ef9801d508599f03bcc7",
+      "bytes": 149691
+    },
+    "run-coordinates/RESULT.json": {
+      "sha256": "e83fc9b412a0c8a48086fc1fbd149b3d0bd7302d61d229f0473e23d4c3bd02a1",
+      "bytes": 149710
+    },
+    "run-coordinates/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-coordinates/native.stdout": {
+      "sha256": "6d387c8d2feaae8563ab3a77ab2d464134b9e41691dd171d8a793f429104bdcc",
+      "bytes": 2013
+    },
+    "run-coordinates/state.json": {
+      "sha256": "e83fc9b412a0c8a48086fc1fbd149b3d0bd7302d61d229f0473e23d4c3bd02a1",
+      "bytes": 149710
+    },
+    "run-white/RESULT.json": {
+      "sha256": "8c217be320c723526b0a254ebfd8792204818a6fbda275b9b581506c55cbbf1c",
+      "bytes": 149694
+    },
+    "run-white/native.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run-white/native.stdout": {
+      "sha256": "6d387c8d2feaae8563ab3a77ab2d464134b9e41691dd171d8a793f429104bdcc",
+      "bytes": 2013
+    },
+    "run-white/state.json": {
+      "sha256": "8c217be320c723526b0a254ebfd8792204818a6fbda275b9b581506c55cbbf1c",
+      "bytes": 149694
+    },
+    "splice.rs": {
+      "sha256": "706717194f2c7684de49f360af56411ef13df1d9eaedea6135fedea205c9f445",
+      "bytes": 16588
+    },
+    "tail.rs": {
+      "sha256": "c3a1200ab3cd6b02fb61d41108a66ef0322057657fef9caf5656311240ffe266",
+      "bytes": 19129
+    },
+    "unit.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "unit.stdout": {
+      "sha256": "ea96e68b491f3a21cb256a792509eff1429a8296ee5d4dd47996bfde87072eac",
+      "bytes": 2141
+    }
+  }
+}

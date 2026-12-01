@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-12T07:57:44.785336+00:00",
+  "passed": true,
+  "actual_images_opened": true,
+  "image_sha256": {
+    "fast-pending-desktop.png": "91de66b12a2081c528299b91b95fb45483459ec8d863f3d53ee8978d52046e55",
+    "fast-pending-mobile.png": "00f2106b69329e23cc74ad813b3c8063e095e6b5aad1a0250ac907c2d71ed0f3",
+    "fast-about.png": "08111619478c2127f199d35fe360289e8613b75c1cc160bc48f7f9b6d2a47da8",
+    "retained-public-proof-details.png": "2e00c1a98c867dabadea721cd5c67948456313d9e01151d9524e93e97bada1f2",
+    "retained-public-proof-mobile.png": "05e35fa8678ba8dbd9940cad951af832b03c90417e5b77b5b650e7ca862d6446"
+  },
+  "findings_resolved": [
+    "Fast mode has accurate footer/About timing and pending privacy descriptions.",
+    "Published proof grid and anchors use category-local chunk1 labels.",
+    "Published download instructions preserve historical binary1ccb4575 and identitye4f97455, rather than substituting r16b/29aeba6c.",
+    "Published mobile document fits390px; long public identifiers wrap and the proof matrix scrolls inside its card.",
+    "Transient submission toast absent from final page captures."
+  ],
+  "non_blocking_notes": [
+    "The five-column category summary is dense on a narrow mobile screen; desktop is preferable for detailed receipt review."
+  ],
+  "published_mobile_widths": {
+    "viewport": 390,
+    "body": 390,
+    "document": 390
+  },
+  "historical_screen_receipts_reverified_now": false,
+  "privacy_acceptance": false
+}

@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-04T19:56:14.931048+00:00",
+  "status": "checkpoint_integrated_goal_active",
+  "goal_complete": false,
+  "all_owned_workers_terminal": true,
+  "questions_pending": [],
+  "completed": [
+    "Scoped D58/D61 app metadata, UI, hardware-profile metadata and README refresh.",
+    "Historical signed records remain unchanged; record-specific display metadata is derived separately.",
+    "A5 successor rebased and tested; actual batch adapter remains privacy-pending.",
+    "584 Python tests, zero skips; frontend privacy/auth and syntax pass; app and candidate patches replay exactly."
+  ],
+  "failed_attempt_retained": "guard-attempt-1 and A5 review-1: incomplete former temporary Python environment. Restored exact prior50 package versions before successful attempt2.",
+  "next_steps": [
+    "Continue full A1-A8 scope from REQUIREMENTS_AUDIT.json; no task is silently dropped.",
+    "Native score/profile review follows resume_20261104/NATIVE_SCORE_CANDIDATE_REVIEW.json; T256 needed for full failing sequences.",
+    "A5 real native batch measurement/adoption follows Sol prerequisites and coordinator review; factory remains per-category.",
+    "Refresh genuine demo screenshots when current native path and required artifact state are usable; retained screenshots predate D58.",
+    "Continue A4 numerical localization and integer vision; restore authorized matching A7/A8 model/export/corpus inputs."
+  ],
+  "runtime_answer": {
+    "weights_hidden_at_20_to_23_positions_per_second": false,
+    "clock": "synthetic public-weight proof-call only",
+    "full_stack_private_weight_latency": "unmeasured; matching accelerated implementation absent",
+    "report": "results/zk60_astra_20261026/flashprove_runtime_20261104/REPORT.md"
+  },
+  "other_lane": "h124-i16-check held heavy lock at final check; untouched.",
+  "files": {
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/REPORT.md": "ecf0be19e068d3bd02059669def8da674e94178e41647a12671f1e352dd6b15e",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/validation.json": "e22f181c6251ff87de0bd031e32f5a69648503de97bc41bc7d428638b1cc6279",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/frontend-final.json": "8b8bbb9faf3e4e7cf5de7d10e844e50c72b1ea760f030db96fed1de586604146",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/d58-d61-app.patch": "fcdd0bc5041cb30105e3bab07f46859439e2387fef4f730565ef72459df65a4f",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/REQUIREMENTS_AUDIT.json": "e23dca611551ccddf624ba5c906c8648a0e7d2effdd411bb63e7c324cdc7ca4f",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/final-process-audit.json": "fedc99ece7b399c9999bfc919669e1c6eb8d6fa5cf1ac069032c8ce4e18ed053",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/fetch_tokenizers.py": "89a1aaee1e32dea17d51923e9f2feaed2f069f584b721cc37f02f39531802c72",
+    "results/zk60_astra_20261026/app_decision_refresh_20261104/requirements-replay.txt": "116fa865bbe6981c68abc83fc83ec74b75c292efd2d4818435aa6a40ccd3b878",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/README.md": "d8668f680af4cc898c1b9040fa501afca942ee8aba6f88fe20cb954e050ed556",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/stage.json": "f6554b3364f72242e33e287682ddc429cfa1fbafea17ea20ee70a3e50dd32c3c",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/integrated_app_sources.json": "d08751b3de01a3e7d0458f28f900d93fce8845986f499a20ef3b6232716a65fc",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/integrated_app.patch": "16634ceb54f306792988ecbd1d2ce1eee873fc1913d09b273a5214b1b18eae9c",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/test-fixtures.patch": "a85e897e172ce63f077b58966e043b2c677b3aa989f7731489238b5bbc921f47",
+    "results/zk60_astra_20261026/a5_decision_refresh_20261104/review-2/evidence.json": "32f4cfa59f1e0dce8ae897df2e354649753c061e9a8b27bd9f53b91331bea02d"
+  }
+}

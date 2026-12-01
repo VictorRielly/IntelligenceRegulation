@@ -1,0 +1,115 @@
+{
+  "at": "2026-11-12T06:11:27.670126+00:00",
+  "status": "historical_A2_native_parity_passed_current_app_review_fixes_tested",
+  "goal_complete": false,
+  "previous_turn_classification": "progress",
+  "current_turn_classification": "progress",
+  "owned_live_workers": 0,
+  "audit": {
+    "path": "results/zk60_astra_20261026/resume_20261111/AUDIT.json",
+    "sha256": "a72769749d12d76362fd07fe3533cbf23d457bca6904237031ccc30a43c7a517"
+  },
+  "report": {
+    "path": "results/zk60_astra_20261026/resume_20261111/REPORT.md",
+    "sha256": "1ad7e152af904803ab04c82fd9411c5dffe934b73691443d35bcf803a5515964"
+  },
+  "full_requirements_source": {
+    "path": "results/zk60_astra_20261026/a3_app_demo_retry_20261105/CLOSED_REQUIREMENTS_AUDIT.json",
+    "sha256": "fba433c3306b10d23c8af668ca5d5dead56b7816bb14032b3226378d9be2bc40"
+  },
+  "requirements": [
+    {
+      "id": "A1",
+      "prior_status": "complete",
+      "remaining": []
+    },
+    {
+      "id": "A2",
+      "prior_status": "numerical_evaluation_and_calibration_complete_native_review_pending",
+      "remaining": [
+        "Native load/parity/proof and independent review of the exact candidate.",
+        "Production adoption only after the required profile/privacy review.",
+        "Apply the coordinator F12 version migration where this deliverable consumes native profiles/captures; historical /1 acceptance does not transfer to /2."
+      ],
+      "new_evidence": "Historical native all-layer parity complete for 3 public categories; current-source proof/adoption remains."
+    },
+    {
+      "id": "A3",
+      "prior_status": "actual_fresh_mac_app_qualified_browser_and_adoption_pending",
+      "remaining": [
+        "Coordinator/native/privacy adoption review of the concrete current candidate.",
+        "Prepare and review the runnable demo and capture accurate screenshots; no historical private store was recovered.",
+        "Full A1-A8 native/profile/quality obligations remain; public-fixture qualification does not permit private-user deployment."
+      ],
+      "new_evidence": "Five historical images inspected; visual findings fixed in current source; new browser render pending."
+    },
+    {
+      "id": "A4",
+      "prior_status": "composite_reference_and_paired_tools_qualified_actual_quality_native_pending",
+      "remaining": [
+        "Obtain ordinary authorized pinned dataset payloads, qualify adapters and resource bounds on actual files, and review source-bound per-policy ground truth; no inferred negatives for unknown labels.",
+        "Complete source-family/near-duplicate and calibration/test separation review; exact-byte/pixel overlap tools alone do not prove that review.",
+        "Improve or validate image task fidelity without test-dependent retuning; complete native frontend/encoder/projector/splice relations, image-length profile, privacy review and end-to-end proof.",
+        "Run the frozen whole-study paired evaluation on the authorized, reviewed, preselected actual images; report labelled task metrics, refusals and grouped uncertainty without outcome-dependent retuning."
+      ]
+    },
+    {
+      "id": "A5",
+      "prior_status": "updated_app_candidate_ready_native_measurement_pending",
+      "remaining": [
+        "Sol R14 validation has completed with retained native captures; R15 batching/privacy/profile prerequisites and coordinator routing remain.",
+        "Obtain coordinator adoption review of concrete candidate and measure matched per-item batching after native prerequisites.",
+        "Apply the coordinator F12 version migration where this deliverable consumes native profiles/captures; historical /1 acceptance does not transfer to /2."
+      ]
+    },
+    {
+      "id": "A6",
+      "prior_status": "implementation_complete_refresh_pending",
+      "remaining": [
+        "Refresh screenshots with accurate accepted-profile and moderate-policy wording when the local demo is usable.",
+        "Apply the coordinator F12 version migration where this deliverable consumes native profiles/captures; historical /1 acceptance does not transfer to /2."
+      ],
+      "new_evidence": "Five historical images inspected; visual findings fixed in current source; new browser render pending."
+    },
+    {
+      "id": "A7",
+      "prior_status": "numerical_confirmation_delivered_versioned_mac_review_pending",
+      "remaining": [
+        "Coordinator review of the separately identified Mac export; no native/profile adoption."
+      ]
+    },
+    {
+      "id": "A8",
+      "prior_status": "paired_full_corpus_numerical_evaluation_delivered",
+      "remaining": [
+        "Any native implementation or adoption of the cheaper fold requires the coordinator/Sol review route."
+      ]
+    }
+  ],
+  "source_and_model_adoption": false,
+  "current_native_source_equivalence": false,
+  "next_actions": [
+    "Current app-native all-layer parity and exact score-candidate classifier prove/fresh-verify/owner/tamper gates.",
+    "Fresh browser capture of current CPU/fast frontend with public fixtures; historical visual finalizer remains intentionally unaccepted.",
+    "Reconcile A5 native prerequisites against A24-A28 before batching measurements.",
+    "Continue remaining A4/A7/A8 quality/native/privacy obligations; full scope unchanged."
+  ],
+  "changed_source_files": [
+    {
+      "path": "apps/proven-media/static/app.js",
+      "sha256": "81e0a36e083bc8fad0db203f9c8dab4cfa8dcd1d9f838f716e94b30db1a051eb"
+    },
+    {
+      "path": "apps/proven-media/tests/test_frontend_privacy.js",
+      "sha256": "be169a63e18e34d0ea06c603ddaf9eed585b89576f40bf0298397dda4e6c39ea"
+    },
+    {
+      "path": "apps/proven-media/tests/test_frontend_proof_identity.js",
+      "sha256": "e5582a6c4234379331dbeff483f797f46d38a692e6439c3aa6bce68df5239044"
+    },
+    {
+      "path": "results/zk60_astra_20261026/a2_native_parity_20261105/write_all_candidates_20261111.py",
+      "sha256": "4ccadfab1853f2a5cb95ba62d7d296caba94e3b390fbcb71a124b8df3d592e59"
+    }
+  ]
+}

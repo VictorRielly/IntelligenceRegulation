@@ -1,0 +1,20 @@
+{
+  "schema": "astra-mac-numerical-replay/1",
+  "input_sha256": "0b9deb7b6f494c922aff2a6f0cc0b7f855f061094194922c98b56aa9b952dbc2",
+  "native_profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+  "source_plan_sha256": "7273f50d655010198dc31c7b27c070838a78d56f66911f73d867e7118c1375d4",
+  "original_smoke_plan_sha256": "411d7d3927c46098b83a8fe20f29762fecfe2f5d83ed871ec8a26c42a3fb13e1",
+  "items": 4872,
+  "tokens": 702006,
+  "selection": "full",
+  "runtime": {
+    "python": "3.12.13 (main, Mar  3 2026, 12:39:30) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "numpy": "2.3.5",
+    "blas_threads": {
+      "OPENBLAS_NUM_THREADS": "8",
+      "OMP_NUM_THREADS": "8",
+      "VECLIB_MAXIMUM_THREADS": "8"
+    }
+  },
+  "scope": "Original full-item A1 numerical evaluation; no native proof or privacy acceptance"
+}

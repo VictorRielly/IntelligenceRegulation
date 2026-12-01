@@ -1,0 +1,51 @@
+{
+  "scope": "Read-only D86 engine and weights inventory, before benchmarking or installing. No inference timing claimed.",
+  "local_engines": {
+    "MLX": {
+      "version": "0.29.3",
+      "metal_version": "0.29.3",
+      "mlx_lm_version": "0.29.1",
+      "transformers": "4.57.6",
+      "safetensors": "0.7.0",
+      "python": "3.9.6",
+      "comparison": "Local Metal execution candidate. Its cached Llama 3.2 3B 4-bit model differs from the Shieldstral weights. Ordinary groupwise quantization or floating-point activations require a separately labelled comparison."
+    },
+    "llama.cpp": {
+      "homebrew_build": "8680",
+      "tools": [
+        "llama-bench",
+        "llama-cli",
+        "llama-server"
+      ],
+      "comparison": "No matched GGUF for the installed Shieldstral integer export has been identified. A conventional new Q8 GGUF would requantize the model."
+    },
+    "Ollama": {
+      "app_version": "0.40.15",
+      "comparison": "No matched packaged Shieldstral integer model identified in the local model manifests."
+    },
+    "NumPy/Accelerate": {
+      "numpy": "2.3.5",
+      "python": "3.12.13",
+      "comparison": "An older exact, unproved CPU block-forward reference exists. Its previous measurements omit both classifier endpoints and use another export revision. It can validate intermediate values."
+    }
+  },
+  "classifier_inputs": {
+    "model": "mistralai/Shieldstral-1.0-3B",
+    "checkpoint_revision": "003ec7e2b0bab5f0e6307edbaf186fa5822b76f5",
+    "raw_checkpoint_dtype": "BF16",
+    "raw_checkpoint_bytes": 7698241104,
+    "deployed_export_profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+    "precision": "Exported trained int8 dense weights, per-channel integer multipliers and rounding, quantized activations and lookup tables; T128."
+  },
+  "stream": {
+    "warm": 6,
+    "timed": 48,
+    "all_proved_positions": 6912,
+    "timed_proved_positions": 6144,
+    "all_content_positions": 927,
+    "timed_content_positions": 822,
+    "policy": "sexual",
+    "posts": 8
+  },
+  "plan": "Evaluate a forward-only optimized backend from the pinned deployed export; verify integer layer outputs and classifier verdicts on all eight public inputs before computing a matched overhead factor. Keep witness timing and alternate precision results separate. No new packages or downloads selected."
+}

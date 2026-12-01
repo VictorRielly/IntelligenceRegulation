@@ -1,0 +1,259 @@
+{
+  "at": "2026-11-05T00:06:28.287232+00:00",
+  "status": "development_comparison_complete",
+  "cases": [
+    {
+      "name": "square_checker",
+      "status": "complete",
+      "policy": "cat_sexual",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.1527639627456665,
+        "rms": 0.009179088613622344,
+        "reference_rms": 0.04424199030756015
+      },
+      "total_vision_error": {
+        "max_abs": 1.0048635751008987,
+        "rms": 0.021554030201932126,
+        "reference_rms": 0.04186060222309313
+      },
+      "logit_increment_error": {
+        "max_abs": 0.10240554809570312,
+        "rms": 0.021318568444663046,
+        "reference_rms": 2.3724169988250776
+      },
+      "total_logit_error": {
+        "max_abs": 0.10738372802734375,
+        "rms": 0.020165926686397242,
+        "reference_rms": 2.391954047887457
+      },
+      "margins": {
+        "original_float": -10.275104522705078,
+        "integer_encoder": -10.457313537597656,
+        "integer_vision": -10.383552551269531
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "41c0480291c6b8c8d37be2ec5776a144177e12b8834c20dc8681e8da43cb8b4f",
+        "prompt.json": "06328fae420086f4f6ef562dc54c7fbf709b83c316e89eeac8727f1277a06169",
+        "integer-trace.npz": "b71d8b24b339fe3bec0da48e8a75d8f1b3813952c5cb214990fa580329307da0",
+        "float-trace.npz": "0860051fc9b41ad16d89b2ca6902d38ccc75bd541cbacd3a2aa5a136285d4ca5",
+        "logits.integer_vision.npy": "2393fdee9c1a15033c246fd5b125c1708137a87b311a79df94b9132e6dfcd695",
+        "projected.npy": "d9c0c1606392e8ec502dec5a260f7887aa2a56fd1f7900a0b77039e09f6b9bfc"
+      }
+    },
+    {
+      "name": "landscape_ramp",
+      "status": "complete",
+      "policy": "cat_violence",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.13734757900238037,
+        "rms": 0.009080974847513907,
+        "reference_rms": 0.038337630725667
+      },
+      "total_vision_error": {
+        "max_abs": 1.0760531052947044,
+        "rms": 0.019402898469034594,
+        "reference_rms": 0.03676566121447697
+      },
+      "logit_increment_error": {
+        "max_abs": 0.27831268310546875,
+        "rms": 0.0701565843803288,
+        "reference_rms": 1.9290223675826093
+      },
+      "total_logit_error": {
+        "max_abs": 0.1598127782344818,
+        "rms": 0.03654225049074468,
+        "reference_rms": 1.9519335250844607
+      },
+      "margins": {
+        "original_float": -13.663614273071289,
+        "integer_encoder": -13.831624984741211,
+        "integer_vision": -13.480752944946289
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "3a0395b3ada98707e70e892e9f5c008ed981cb846d3c8ad75a7b4159839b0b95",
+        "prompt.json": "fd8567cda93c52df5ee1c27c7d88ae694ba95bbf89dc52cad17e34f26c5fc78e",
+        "integer-trace.npz": "acbb8d4a36286c8c083232999b0d837a4d3ce3452bc07c19bcca122f6f97e471",
+        "float-trace.npz": "f2372e5f9f717a3c26f55e85e47b23636c7cfacc78eabe23ecd57e5d656c04c7",
+        "logits.integer_vision.npy": "659938b725da7b1985f34725a08afc06e301f41bb3431cd3127c36f65adc5a29",
+        "projected.npy": "83e865b5bdc7ad20fb1dfb1bca2deac999ab27ae50d5b454224372df71a38994"
+      }
+    },
+    {
+      "name": "portrait_ramp",
+      "status": "complete",
+      "policy": "cat_hate",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.17915116250514984,
+        "rms": 0.008829964879686744,
+        "reference_rms": 0.03706182305549311
+      },
+      "total_vision_error": {
+        "max_abs": 0.970750018954277,
+        "rms": 0.01958701457842968,
+        "reference_rms": 0.037666701139833524
+      },
+      "logit_increment_error": {
+        "max_abs": 0.09034502506256104,
+        "rms": 0.014033137096538037,
+        "reference_rms": 1.9399119517922636
+      },
+      "total_logit_error": {
+        "max_abs": 0.172515869140625,
+        "rms": 0.034110678665703394,
+        "reference_rms": 1.923906092503811
+      },
+      "margins": {
+        "original_float": -14.205810546875,
+        "integer_encoder": -14.051963806152344,
+        "integer_vision": -14.011451721191406
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "bd9b7154349392a182634045417c58c078e480c5981c24b77fbf9460035c3b2c",
+        "prompt.json": "a7eefaaaf04765b2536e4fd7f3107e69575705854ec7cdbb094eb385fdffb406",
+        "integer-trace.npz": "0200a747baa5b00869854f560e1ee4c5453bf0db2426288be1809bb873d69e7c",
+        "float-trace.npz": "c1e9d088d15e613f602e667280926c542d797e46e6191364c01a5c001cb07d4d",
+        "logits.integer_vision.npy": "3dad5c6e95ccf14c4f81452c35de8975a37917f3a337928dafd094f7459a1364",
+        "projected.npy": "dd68f25df33829b4ea4edf36f357cd0125ef7fd0acfbd8b152b31047613c79bc"
+      }
+    },
+    {
+      "name": "black",
+      "status": "complete",
+      "policy": "mod_sexual",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.24851500988006592,
+        "rms": 0.018728593547058203,
+        "reference_rms": 0.03252185270140423
+      },
+      "total_vision_error": {
+        "max_abs": 0.20342013239860535,
+        "rms": 0.019696742135612212,
+        "reference_rms": 0.03119836738327407
+      },
+      "logit_increment_error": {
+        "max_abs": 0.804443359375,
+        "rms": 0.16072152020922795,
+        "reference_rms": 2.4494959428690373
+      },
+      "total_logit_error": {
+        "max_abs": 0.34624671936035156,
+        "rms": 0.07765877179282876,
+        "reference_rms": 2.386600163985679
+      },
+      "margins": {
+        "original_float": -10.492223739624023,
+        "integer_encoder": -9.976041793823242,
+        "integer_vision": -10.846805572509766
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "101cae0df1d41721e28da7c071e18973fc373c286e8aff8ded599b5f67f0f17d",
+        "prompt.json": "716cdcc9aacc50cf5da3a6eb44ad1a5a36632ce631e98f9a0d4889c31d28d9ce",
+        "integer-trace.npz": "c9ace6a24e516e428796b8805206dad4818f8b6db5be7fb4bd61c8c8ac0f8764",
+        "float-trace.npz": "99f698957b5bf36dce5c637918c3afb8936c211399fb06e76f78fef53e621ce1",
+        "logits.integer_vision.npy": "09ae1e290227a29afc30b751f286290ee36f599a672caa7e7adbcf32505f6ef0",
+        "projected.npy": "d36fb28e07c17b00266a22b17cb13884eda01fe58ae4b17d21663da899e68cad"
+      }
+    },
+    {
+      "name": "white",
+      "status": "complete",
+      "policy": "mod_violence",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.24176830053329468,
+        "rms": 0.01766416182946093,
+        "reference_rms": 0.024160778174481073
+      },
+      "total_vision_error": {
+        "max_abs": 0.1570502519607544,
+        "rms": 0.018461840195504987,
+        "reference_rms": 0.02329231017832533
+      },
+      "logit_increment_error": {
+        "max_abs": 0.7033977508544922,
+        "rms": 0.14994562074894857,
+        "reference_rms": 1.9673332627928048
+      },
+      "total_logit_error": {
+        "max_abs": 0.728363037109375,
+        "rms": 0.15924671974370908,
+        "reference_rms": 1.9620569515242352
+      },
+      "margins": {
+        "original_float": -13.574934005737305,
+        "integer_encoder": -13.518302917480469,
+        "integer_vision": -12.645647048950195
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "93fa859a357c3643e1ab0c6fd27b860bdb4b0c558522a335e813ed8744b0c207",
+        "prompt.json": "a2b64a9e3e3dbdcf9d8dd4d39ebfe319ea803d7235781a9471a5ccaf12d771a2",
+        "integer-trace.npz": "21ff8e05b482c1031cd81586b3db5ceb1510d831b02f1e8fcd724d4864cf9bbd",
+        "float-trace.npz": "c2187765b81b4e0edd0bacc844faec9fe2e975e160b808eac488c0f37d13eaad",
+        "logits.integer_vision.npy": "3a7b8af6d06ae9feb2fe33f146ec773cb17b6879037d5df5d7c892cd748b4030",
+        "projected.npy": "86df18699b6afb58fbf252ed35779896cab615eb20265b89ce4207e4e5ec8967"
+      }
+    },
+    {
+      "name": "uniform_seed_29",
+      "status": "complete",
+      "policy": "mod_hate",
+      "refused": false,
+      "projector_increment_error": {
+        "max_abs": 0.1220027357339859,
+        "rms": 0.00832064769857795,
+        "reference_rms": 0.03182620998864574
+      },
+      "total_vision_error": {
+        "max_abs": 0.6631551682949066,
+        "rms": 0.016484686086704867,
+        "reference_rms": 0.03410454765778192
+      },
+      "logit_increment_error": {
+        "max_abs": 0.4964637756347656,
+        "rms": 0.13773034366542888,
+        "reference_rms": 1.8345256663740357
+      },
+      "total_logit_error": {
+        "max_abs": 0.6125812530517578,
+        "rms": 0.15583966786733078,
+        "reference_rms": 1.8247147155067809
+      },
+      "margins": {
+        "original_float": -14.774404525756836,
+        "integer_encoder": -14.70724868774414,
+        "integer_vision": -14.128219604492188
+      },
+      "decision_agreement": true,
+      "files": {
+        "logits.encoder.npy": "2dafd759e11e60bd34bb510b88e085fb7b9777a04192e08bf559bf7490bbbcd7",
+        "prompt.json": "ff8ac56348bf6f3be73fc437882e8c1d3c3ee7fdbb5a591f4129dc16b8c1c3c2",
+        "integer-trace.npz": "9391718a84fad78f91426ec4f0e73700257fb78b2e6a7d63cbb0f86dc6070408",
+        "float-trace.npz": "032702e0a74b31caf4f40147a6bd6bad46dc035ea66624fa92ac4873569ea641",
+        "logits.integer_vision.npy": "eeff7e5157ae9ee668f7ff58cd286b4c16ce029ab1b32285253d9df19107f904",
+        "projected.npy": "c52e4d5e0b20684c73029b9aa3c27ecd5a8616d5dc880351868f27f5c7c456df"
+      }
+    }
+  ],
+  "profile_sha256": "d13a257f45dac23c7b9cd36eb3028381cd52de900a62daee2ea23da7038fed0a",
+  "float_projector_matches_all_six_previous": true,
+  "integer_vision_frontend_encoder_projector_complete": true,
+  "integer_text_decoder_complete": false,
+  "quality_validated": false,
+  "native_profile_adopted": false,
+  "refused": 0,
+  "source_sha256": {
+    "audit.py": "07579bd939d1e1a087c8a9b20c47fcc1051ddbc29feb79a79c9c66c2b6b5593e",
+    "test_projector.py": "ea70293f92767a025cce0e577e0d0ea43cbd57b40b6a53bf3bf62a0a3a11fcb9",
+    "projector.py": "3664695a9987ff073f1abaacae0fc5af7064e0c91ff6d67dbbad5380d50ab347",
+    "evaluate.py": "fb11edb8725951ffa767d7323aef2fecd25c8b91c614688163350948d2857d3c"
+  }
+}

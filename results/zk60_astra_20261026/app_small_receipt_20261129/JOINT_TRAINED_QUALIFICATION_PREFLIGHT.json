@@ -1,0 +1,95 @@
+{
+  "scope": "Source and structural rehearsal with an inert J attachment. No new native proof or inference measurement.",
+  "batch3_candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "parameter_line_sha256": "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9",
+  "prompt_sha256": "81661f122d21635b6b58fa016b4a50458ed19708810eb2d695c555f59cbb244a",
+  "verdict_row": 124,
+  "fixture": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activated_planes_compared_to_original": 52
+  },
+  "structural_frame_count": 28,
+  "structural_estimate_bytes": 31323492,
+  "joint_root_and_opening_bytes": 648432,
+  "damage_controls": {
+    "missing-opening": {
+      "frame": 27,
+      "native_reason_required": "truncated joint classifier frame"
+    },
+    "interior-transcript": {
+      "frame": 1,
+      "native_reason_required": "transcript trailer mismatch"
+    },
+    "final-path": {
+      "frame": 27,
+      "native_reason_required": "Authentication"
+    }
+  },
+  "frozen_reference_inputs": {
+    "W16R2": {
+      "proof_bytes": 669561472,
+      "profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+      "statement_sha256": "794eb7cfa72e22bc7598361c08221cc49dad0b57ecce793028c0e85052ec4525"
+    },
+    "/1": {
+      "proof_bytes": 45808552,
+      "archive_sha256": "5d6cfd457e32e6da2f6f084ed9f6be3110c7d7c84db6476de895e0f4da987f44",
+      "statement_sha256": "58786359a3fe67b54f6bff8101693c012fd0d572cc73ca2e518eeae8fa63d9e0",
+      "trained_identity": "bd45f8cb5f044df2d6ee75c665efa3a8da8a059893b595bbb4348a14e674eb46"
+    },
+    "/2": {
+      "proof_bytes": 46175696,
+      "archive_sha256": "432bf88def2824a95f35e68c5e60d6643859593ae4c610cfa0eb4543f965eba7",
+      "statement_sha256": "b59153f6639d1e0b0df1aa2fb9dad57ed93f2a30133785c8b621fa177fadc033",
+      "trained_identity": "436fe34a4527d248b510280e6d1910e40ff53263629d06d539da748179ee1224"
+    }
+  },
+  "code_sha256": {
+    "qualify_joint_trained.py": "4b2d662bcc4b502a38ba34309dbdb0bc949cb7fc1c3600809aafa51e45da6cb4",
+    "joint_trained_request.py": "6bd3d1331aa88d5b8106a796468de773fbbab268909b5899b180feaadfc992fa"
+  },
+  "trained_clock_reader": {
+    "scope": "Retained batch 3 native logs with mocked command launches and synthetic clock boundaries. Source-side rehearsal only.",
+    "tested_proof_bytes": 46154096,
+    "native_proving_s": 37.44,
+    "native_guest_verify_s": 11.803,
+    "repeated_readback_identical": true,
+    "native_relaunches": 0,
+    "negative_cases": 7,
+    "guarded_command_markers": [
+      "prove",
+      "cpu-verify"
+    ],
+    "validated_fixture": {
+      "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+      "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+      "activated_planes_compared_to_original": 52
+    }
+  },
+  "guard": {
+    "run_id": "bc17247d3d09",
+    "ts_end": "2026-11-30T03:02:18Z",
+    "peak_rss_gib": 0.32,
+    "peak_vram_mib": null,
+    "child_wall_seconds": 2.0723350048065186
+  },
+  "source_log_sha256": "67f04760a0024fa072064fcc035ea0980ec9ebb981d961a1a8e742c1be291dea",
+  "integrated_source_rehearsal": {
+    "base": "944936f35d0db17d9fc10c8076f6634642a54b82",
+    "batch3": "944936f35d0db17d9fc10c8076f6634642a54b82",
+    "native_sha256": "bbf04d10c745b3823a5a19c13063e216e0c8ba47948310ed388f590a4f6ff9a3",
+    "patch_sha256": "ed4fb164b9e7ad2d7c9cef63ba06a6c50a01df4c27cc08ec4cf22d70783e10a8",
+    "manifest_sha256": "1b5f6dfee2d268e9a73b6c79590e181885bd8c673eca72544deae3e47cef08b6",
+    "source_rehearsal": true,
+    "j3_sha256": "73b99fff35ce1b26d65f54e4d3d1f18d72f6863864b21c8311c9de10e8213831",
+    "approved_words_sha256": "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9",
+    "qualification_code": {
+      "qualify_joint_trained.py": "4b2d662bcc4b502a38ba34309dbdb0bc949cb7fc1c3600809aafa51e45da6cb4",
+      "joint_trained_request.py": "6bd3d1331aa88d5b8106a796468de773fbbab268909b5899b180feaadfc992fa",
+      "joint_receipt_census.py": "52537a9e3e609603fd00a46657d2f2268d4d8cf055474cf72f6b9b805c9a6eef",
+      "boundary_run.py": "681a1015a488cf879e81cf3195465bf3553aa39a41c9cd33b545aa06d435b31b",
+      "d86_inference.py": "ee6131c108f8dd90fd088c9d9b2a1362583e6783c45162dc0ae909f7acc2f0a2"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "scope": "Independent CPU first-block parity of the checked-owner and column changes. Durations are complete fixture processes.",
+  "candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "collected_components_sha256": "96dc1efa6076c35adca4a6f78e78302c9090210ddc23c698578822697f5ed158",
+  "components": {
+    "first_block": {
+      "frame_bytes": 1626608,
+      "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+      "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+      "transcript_draws": 1812
+    },
+    "guard_ids": {
+      "owner": {
+        "1": "473d7783683d",
+        "3": "f8068c473392",
+        "8": "c6c984177b47"
+      },
+      "column": {
+        "reference-1": "6df1b0413b1d",
+        "column-1": "533ce7575c0d",
+        "column-3": "0be0dd2dc4af",
+        "column-8": "33cc124d076c"
+      }
+    },
+    "column_inputs_sha256": "80b9aa613673d81ed21e7f844b1238c80dfef7bfe885f7cdb96ab241925bc9ed",
+    "clock_inputs_sha256": "c9e97d25244ab91b93be56fd4dd22621a570b020eb42e456667129b2aabd1db2"
+  },
+  "column_readback": {
+    "scope": "Independent fixed-coin first-block CPU column parity only, not proof release or throughput.",
+    "batch2_merge": "d46a0e5f72e0b516dbaf55fa1d9e8e70d51ed0f8",
+    "batch3_candidate": "944936f35d0db17d9fc10c8076f6634642a54b82",
+    "column_patch_sha256": "b28998242f89d48d116e56444dfcbb5419c98f1f5cc2cfa7a43bc00065b5ede0",
+    "reference_report_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+    "inputs_sha256": "80b9aa613673d81ed21e7f844b1238c80dfef7bfe885f7cdb96ab241925bc9ed",
+    "expected_first_block": {
+      "frame_bytes": 1626608,
+      "frame_sha256": "de287059cbbc3e17c3b50f9d4a7fee31b610b6449cb833d210f7b13401b69b9a",
+      "transcript_state": "a31181016d23ab0c4c8e9410a01a9a883a14704ee9f9749cb5cee3d385db7287",
+      "transcript_draws": 1812
+    },
+    "only_changed_fixture_source": "zkp-core/src/pcs.rs",
+    "reference_pcs_sha256": "6483a0e3417456c83e8f3602d3e8f88ac3c5055b17a685dd39a9ae6bc55fe070",
+    "candidate_pcs_sha256": "722d3127207d54a03dda7325a20dd68d9bd41618ececb564ebc30f07d69a97c2",
+    "matching_without_publication": 4,
+    "builds": {
+      "reference": {
+        "binary_sha256": "5e5a863d010b2d4b78a4c38ae4038f9aa23714f427612c877a3c45f4c32d2f89",
+        "build_sha256": "bb2618c81a8da8aa05186807d3d79a6efe5a37f275ed4ca51fd149f7ec691953",
+        "run_id": "7da6c9da4dc4",
+        "guard_sha256": "31f67355affa25e0d26ea9144806d3940157185bcc17c959e03e313e74c82e40",
+        "wall_s": 59.97476506233215,
+        "peak_rss_gib": 1.83
+      },
+      "column": {
+        "binary_sha256": "1a0f19a7e4c0e3a415fc829f3202136c67a2151a272a7eee79c52484613b58e7",
+        "build_sha256": "702db8729b864dbd363aa5f3dc2f7ec2f18de6bc39e3a2fcb03686ccb6d79d7f",
+        "run_id": "5e94ebbfdd5d",
+        "guard_sha256": "d6354f136297820559c4a1d8a78ebdc38991d1f14aa1226ddc8e41ba4f14e0b6",
+        "wall_s": 61.609723806381226,
+        "peak_rss_gib": 1.81
+      }
+    },
+    "cases": {
+      "reference-1": {
+        "workers": 1,
+        "case_sha256": "3c5a4796cd810fe4cfb9c1eb03f2663783b04f146b15d5fc9d9ee9dd690e329b",
+        "log_sha256": "ea5adda8eb56e4a4427cfe8d9beb64d4e51aadef653ea281064625265c43d283",
+        "run_id": "6df1b0413b1d",
+        "guard_sha256": "5609838ddb0cfed10f4130ef890cc6182d6245b96b8a09419219a857184c07ec",
+        "wall_s": 149.57369422912598,
+        "peak_rss_gib": 6.38
+      },
+      "column-1": {
+        "workers": 1,
+        "case_sha256": "701c0623ed4479cb08b2220eb52b11c0bbbeef0b657f5ae1e89c48e726f2170e",
+        "log_sha256": "e49c08d6160abe6a31301fa5f06b2671986714c3405733e84f841b26ada59b99",
+        "run_id": "533ce7575c0d",
+        "guard_sha256": "da74306ab3447157419fd5de011cb58f63f781d06a6f16446fbe328487f1acd2",
+        "wall_s": 149.27082014083862,
+        "peak_rss_gib": 6.39
+      },
+      "column-3": {
+        "workers": 3,
+        "case_sha256": "2c97e3476e84509fda7aa459aee8738f3d7c105184a0c4c9beedd921f3d7d629",
+        "log_sha256": "feeb702869a22d23e62b4e60002d23949f023a5b6ca33c0fa97efa5a897ca990",
+        "run_id": "0be0dd2dc4af",
+        "guard_sha256": "02c220a873b9ccc81222f0c74c95b039bb9fc66b78a1ef85697dd17fddbd834a",
+        "wall_s": 79.62177777290344,
+        "peak_rss_gib": 6.4
+      },
+      "column-8": {
+        "workers": 8,
+        "case_sha256": "ca7d56b3abd8417d61b9b3dea1583459c74376c738960685ab7e9b1470e1be14",
+        "log_sha256": "8462b4eca82030a7427256305e527d680bdbdd6ae40661dbe92000b7dc9beb06",
+        "run_id": "33cc124d076c",
+        "guard_sha256": "b0a2adac78acf2543179513c6be46c1065c31f8814cd45177b66a2bcf0780666",
+        "wall_s": 55.888954877853394,
+        "peak_rss_gib": 6.43
+      }
+    },
+    "awaiting": []
+  }
+}

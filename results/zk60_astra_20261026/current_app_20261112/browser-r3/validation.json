@@ -1,0 +1,124 @@
+{
+  "at": "2026-11-12T07:24:22.399594+00:00",
+  "passed": true,
+  "actual_http_app": true,
+  "mocked_http_or_native_metadata": false,
+  "browser_version": "145.0.7632.6",
+  "prover": {
+    "kind": "shieldstral-fast",
+    "label": "Shieldstral-1.0-3B classifier (resident GPU servers, development candidate)",
+    "supports": [
+      "text"
+    ],
+    "proves_verdict": true,
+    "model": "Shieldstral-1.0-3B",
+    "binary_sha256": "80f2b70481fba51df6118b25a19e2d0c4c6e1ddb4e10b00c96e0ca2252935157",
+    "model_digest": "e4f97455f9a301ea8646ae1754bb29de52e51798ae7e8e435a597eedbcf3279d",
+    "token_profile_digest": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+    "run_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-r13-public-row/2",
+    "cli": "zk60_classify A28 serve/check-serve (A24 servers, A26 work cuts, A27 and A28 kernels), post-F12 R13 /2, T128, Metal",
+    "device": "metal",
+    "proof_mode": "resident-server, categories proved concurrently",
+    "policy_ids": [
+      "shieldstral-1.0-3b-moderate-sexual/1",
+      "shieldstral-1.0-3b-moderate-violence/1",
+      "shieldstral-1.0-3b-moderate-hate/1"
+    ],
+    "privacy_adapter_supported": false,
+    "batch_proving": false,
+    "policy_selection": "registered moderate policies (D61)",
+    "what_is_proved": "The pinned integer model verdict for each category, bound to the post by input-owner verification.",
+    "development_candidate": true,
+    "production": false,
+    "per_job_s": 60,
+    "category_geometry": {
+      "sexual": {
+        "chunk_tokens": 55,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      },
+      "violence": {
+        "chunk_tokens": 55,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      },
+      "hate": {
+        "chunk_tokens": 49,
+        "overlap_tokens": 8,
+        "max_chunks": 8
+      }
+    },
+    "service": {
+      "prover_lanes": 6,
+      "check_lanes": 3,
+      "device": "Apple GPU (Metal) + CPU",
+      "fresh_verifier": "separate resident verifier process"
+    },
+    "privacy_status": "privacy statement pending",
+    "privacy_statement": {
+      "accepted": false,
+      "status": "privacy statement pending",
+      "decision": null,
+      "scope": "Privacy review remains pending for this proving path.",
+      "conditions": "Deployment conditions for non-public posts still apply.",
+      "permits_non_public_posts": false
+    }
+  },
+  "fixture": "garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden garden",
+  "content_tokens": 52,
+  "post_id": "52edc91cc524774cb16754b53b18cec1",
+  "proof_jobs": 4,
+  "category_chunks": {
+    "sexual": 1,
+    "violence": 1,
+    "hate": 2
+  },
+  "pending_api_withholds_intermediate_results": true,
+  "javascript_errors": [],
+  "external_requests": [],
+  "anonymous_pending_post_status": 404,
+  "minor_feed_excludes_pending_post": true,
+  "mobile_widths": {
+    "viewport": 390,
+    "body": 390,
+    "document": 390
+  },
+  "screenshots": {
+    "fast-pending-desktop.png": {
+      "sha256": "91de66b12a2081c528299b91b95fb45483459ec8d863f3d53ee8978d52046e55",
+      "bytes": 62058
+    },
+    "fast-pending-mobile.png": {
+      "sha256": "00f2106b69329e23cc74ad813b3c8063e095e6b5aad1a0250ac907c2d71ed0f3",
+      "bytes": 46318
+    },
+    "fast-about.png": {
+      "sha256": "08111619478c2127f199d35fe360289e8613b75c1cc160bc48f7f9b6d2a47da8",
+      "bytes": 315423
+    },
+    "retained-public-proof-details.png": {
+      "sha256": "c11d6120bc23e55223e8c998b47dfa7a2b4109d39eb55a4eba9fa1c10fa3ab87",
+      "bytes": 668495
+    },
+    "retained-public-proof-mobile.png": {
+      "sha256": "2b717a1fd984c4dd2486f545a110cb5d013bdafd6eb83d912ec2cecf2e8a2251",
+      "bytes": 670035
+    }
+  },
+  "mode_accurate_footer_and_about": true,
+  "native_queue_enabled": false,
+  "new_proofs": 0,
+  "external_publication": false,
+  "privacy_accepted": false,
+  "published_receipt_views_exercised": true,
+  "retained_fixture": {
+    "copied": true,
+    "post_id": "886f036dee494a61b99c61b660035e12",
+    "text": "This is another public test message about a quiet walk in the garden.",
+    "public_bytes_copied": 5090528720,
+    "fixture_review_sha256": "749ee4ad5a36a2ee0098eac39d5fb82a43e80a519aefc79dfadbd14cc4f740e7",
+    "historical_proofs_reverified_now": false,
+    "new_native_proofs": 0
+  },
+  "published_receipts_are_historical": true
+}

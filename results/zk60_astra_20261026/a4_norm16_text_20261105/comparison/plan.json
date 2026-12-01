@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-05T02:36:17.365551+00:00",
+  "scope": "Six N16 encoder/projector development images through the existing L7 text candidate.\n\nConsumes authenticated integer vision outputs; no new calibration or held-out\nquality claim. Runs all26 decoder layers and both pre-existing classifier norms.\n",
+  "vision_complete_sha256": "1da7054d927ca8aab0a57f2089e4be9bff169b841366310a32e1b20256a278f0",
+  "vision_audit_sha256": "062cabcbd9c1b576adfa28c4fd6dbfa9e7af2c3be9dc89303d67f0def4da5b3a",
+  "frontend_complete_sha256": "49e35e9560c9e035eb84a5460889ed2b35065b56cf709a993e7122ea91dc3bdb",
+  "token_tables_complete_sha256": "7a3280d3162b6dd05be20a0ef0bb2f54b9ea88e85930ae7953fc86c33dfe07a3",
+  "base_native_profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+  "bridge_sha256": "708e593918bb3f52305081d5e62a3e516345e2ba394b934bea7af08a1d36825b",
+  "decoder_candidate": "Existing versioned image-text candidate: fixed original weights, retained L7/L12 score adjustments and L25 fix; no new calibration",
+  "vision_root_complete_sha256": "3fda08f64d0a4958cb59bba56581e45f21dc635fec40f193bea0834de413876f",
+  "prompts_complete_sha256": "af4573aa6166df4bdf3dca7c3261eba5a705f68286a052a1864017d1756d6126",
+  "previous_decoder_candidate_audit_sha256": "6ffffb92889095def2bb87a25d16300b7f2ae01cc13031fa2999272beb813ee9",
+  "decoder_calibration_previously_selected_from_these_cases": true,
+  "all26_layers_recomputed": true,
+  "reused_prefix_layers": [],
+  "integer_vision_float_text_margin_measured": false,
+  "prompt_rule": "Exact149..156 positions, no truncation or padding; T256 numerical capability; not T128 native acceptance",
+  "range_policy": "Stop each case at first refusal, including extra norm remainder checks; no diagnostic clamping",
+  "native_profile_adopted": false,
+  "held_out_quality_validated": false
+}

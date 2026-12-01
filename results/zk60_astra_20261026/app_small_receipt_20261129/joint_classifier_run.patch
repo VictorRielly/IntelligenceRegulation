@@ -1,0 +1,393 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs
+@@ -188,6 +188,7 @@
+ /// [A25] each W16R2 development classifier run profile and the ONE block profile it names (CS-7)
+ pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/1";
+ pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6b-dev-only/2";
++pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1";
+ pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
+ /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
+ /// rung (`W16R2_RUNG_H24`, T32, width 384), the counterpart of
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs
+@@ -1856,6 +1856,23 @@
+         .into_iter()
+         .max()
+         .unwrap_or(crate::zk::MASK_LOG_DOM)
++    }
++
++    pub(crate) fn is_joint(&self) -> bool {
++        self.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
++    }
++
++    pub(crate) fn joint_in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++        let mut geom = self.in_geom(lay);
++        geom.magic = wire::joint::MAGIC;
++        geom.has_b_root = false;
++        geom
++    }
++
++    pub(crate) fn joint_out_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
++        StageSegGeom { magic: wire::joint::MAGIC, lay, has_b_root: false,
++            a_groups: super::stage_out_c::A_GROUPS, h_groups: super::stage_out_c::H_GROUPS,
++            closes: Vec::new(), total: self.l() + 2, index: self.l() + 1 }
+     }
+ 
+     pub(crate) fn in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {
+@@ -2002,6 +2019,16 @@
+ 
+     pub(crate) fn segment_lens(&self) -> Result<Vec<usize>, String> {
+         let sh = self.sh();
++        if self.is_joint() {
++            let tower = super::super::joint_boundary::installed_tower()?;
++            let wire = astra_column_multiproof::wide::JointWire::new(&tower).map_err(str::to_owned)?;
++            let mut limits = vec![self.joint_in_geom(&super::stage_in_c::layout(sh, &self.cp)).joint_limit(None)?];
++            for k in 0..self.l() {
++                limits.push(wire::joint::BlockFrame::limit(&self.block_layout(k)?, k + 1)?);
++            }
++            limits.push(self.joint_out_geom(&super::stage_out_c::layout(sh, &self.cp)).joint_limit(Some(&wire))?);
++            return Ok(limits);
++        }
+         let mut v = vec![self.in_geom(&super::stage_in_c::layout(sh, &self.cp)).classify_limit(sh)];
+         for k in 0..self.l() {
+             v.push(wire::segment_len(&self.block_layout(k)?, self.block_geom(k)?));
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+@@ -461,6 +461,14 @@
+     // ---- THE SEALING PASS (H-1): every refusal before the run header
+     let t_seal = Instant::now();
+     let (win, b_in_plane) = src.stage_in()?;
++    let mut joint_outputs = if st.is_joint() {
++        if l != super::super::joint_boundary::BLOCKS || b_in_plane.len() != super::super::joint_boundary::WIDTH {
++            return Err("joint classifier: wrong number of blocks or input plane words".into());
++        }
++        Some(Vec::with_capacity(l))
++    } else {
++        None
++    };
+     if !cheating {
+         super::stage_in_c::lookup_misses(cp, tables, &win, &b_in_plane).map_err(|e| format!("{e} (refused in the sealing pass, before any header)"))?;
+         let toks: Vec<u64> = win.tok[..cp.tokens].iter().map(|x| x.0).collect();
+@@ -472,6 +480,13 @@
+         stage_block_kept(st, k, &blk, !cheating, kept_of(k))?;
+         let (ssh, lay) = (st.stage_shape(k)?, st.block_layout(k)?);
+         src.seal_check(k, &blk, &ssh, &mut |w| if cheating { Ok(()) } else { protocol::check_lookup_misses(&ssh, &lay, &blk, w).map_err(|e| format!("block {k}: {e} (refused in the sealing pass, before any header)")) })?;
++        if let Some(outputs) = joint_outputs.as_mut() {
++            let plane = src.boundary_plane(k)?;
++            if plane.len() != super::super::joint_boundary::WIDTH {
++                return Err(format!("joint classifier: wrong sealed plane size at block {k}"));
++            }
++            outputs.push(plane);
++        }
+     }
+     let wout = src.stage_out()?;
+     let out_lay = super::stage_out_c::layout(sh, cp);
+@@ -489,7 +504,7 @@
+     #[cfg(test)]
+     CLASSIFY_HEADERS.with(|c| c.set(c.get() + 1));
+     let binding = tr.state();
+-    if classify_host_fast_on() || async_disk.is_some() {
++    if joint_outputs.is_some() || classify_host_fast_on() || async_disk.is_some() {
+         return prove_classify_run_loop_fast(
+             st,
+             blocks,
+@@ -499,6 +514,7 @@
+             owner,
+             win,
+             b_in_plane,
++            joint_outputs,
+             wout,
+             out_lay,
+             cheating,
+@@ -611,6 +627,7 @@
+     owner: CommittedZk,
+     win: StageInWitness,
+     b_in_plane: Vec<i16>,
++    joint_outputs: Option<Vec<Vec<i16>>>,
+     wout: StageOutCWitness,
+     out_lay: StageLayout,
+     cheating: bool,
+@@ -733,6 +750,10 @@
+         };
+ 
+         let body = (|dispatcher: &mut SegmentDispatcher<'_>, sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>| -> Result<(ClassifyRunStats, Decommitment), String> {
++            if let Some(outputs) = joint_outputs {
++                return joint_run::prove(st, blocks, kept, tables, src, owner, win, b_in_plane,
++                    outputs, wout, out_lay, cheating, ntt, rng, tr, tag, &binding, dispatcher, sink);
++            }
+             let mut stats = ClassifyRunStats::default();
+ 
+             // ---- stage IN-C
+@@ -920,6 +941,9 @@
+     let ntt = NttTables::new(st.ntt_log());
+     let mut tr = st.transcript()?;
+     let binding = tr.state();
++    if st.is_joint() {
++        return joint_run::verify(st, blocks, tables, segments, &passed, &ntt, &mut tr, &binding);
++    }
+ 
+     // ---- stage IN-C
+     let t_stage = Instant::now();
+@@ -1038,6 +1062,9 @@
+     Ok(())
+ }
+ 
++#[path = "classify_joint_run.rs"]
++mod joint_run;
++
+ // ---------------------------------------------------------------- the input owner's check
+ 
+ /// **THE INPUT OWNER'S CHECK (design §6.1, the B-8 binding option R = D45(3))**,
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs
+@@ -0,0 +1,250 @@
++//! Joint classifier run on the existing trained block circuit. The common
++//! entry point has already checked the policy, public tables and block identities.
++use super::super::super::joint_boundary::{self, Stage, VerifierRun};
++use super::*;
++use astra_column_multiproof::wide::JointWire;
++
++fn trailer(tr: &Transcript, expected: Digest, index: usize) -> Result<(), String> {
++    if position_tag(tr) != expected {
++        return Err(format!(
++            "joint classifier stage {index}: transcript trailer mismatch"
++        ));
++    }
++    Ok(())
++}
++
++pub(super) fn verify(
++    st: &ClassifyRunStatement,
++    blocks: &mut dyn TokenBlocks,
++    tables: &ClassifierTables,
++    segments: &[Vec<u8>],
++    passed: &[Option<usize>],
++    ntt: &NttTables,
++    tr: &mut Transcript,
++    binding: &Digest,
++) -> Result<(), String> {
++    use wire::joint::{BlockFrame, OUT_INDEX, TOTAL};
++    if !st.is_joint() || segments.len() != TOTAL || st.l() != joint_boundary::BLOCKS {
++        return Err("joint classifier run geometry".into());
++    }
++    let cp = &st.cp;
++    let sh = st.sh();
++    let tag = sh.hash_tag();
++    let input = super::super::stage_in_c::layout(sh, cp);
++    let b0 = st.boundary_spec(0)?;
++    let (segment, root, end) = st.joint_in_geom(&input).decode_joint_in(
++        sh,
++        &segments[0],
++        &st.in_root(),
++        binding,
++        &position_tag(tr),
++    )?;
++    let mut run = VerifierRun::begin(root, tr, binding, b0.scale())?;
++    super::super::stage_in_c::verify_joint(
++        &input,
++        cp,
++        tables,
++        &segment,
++        &b0,
++        &st.in_spec,
++        &st.in_root(),
++        ntt,
++        tr,
++        &tag,
++        &mut run.stage(Stage::InC),
++    )?;
++    trailer(tr, end, 0)?;
++
++    let empty = pcs::OpeningZk::default();
++    for (k, raw) in segments[1..OUT_INDEX].iter().enumerate() {
++        let index = k + 1;
++        let block = blocks.block(k)?;
++        if passed[k] != Some(&*block as *const BlockPublic as usize) {
++            stage_block_is_the_statements(st, k, &block, true)?;
++        }
++        let lay = st.block_layout(k)?;
++        let (frame, end) = BlockFrame::decode(raw, &lay, index, binding, &position_tag(tr))?;
++        tr.absorb_u64(b"pb-run-stage", index as u64);
++        tr.absorb(b"pb-run-block", &st.block_digests[k]);
++        let mut phases = timing::Phases::start();
++        protocol::verify_core_joint(
++            &st.stage_shape(k)?,
++            &lay,
++            &block,
++            frame.view(&empty),
++            ntt,
++            tr,
++            &mut phases,
++            &mut run.stage(Stage::Block(k)),
++        )?;
++        trailer(tr, end, index)?;
++        phases.report("verify", st.profile());
++    }
++
++    let output = super::super::stage_out_c::layout(sh, cp);
++    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
++    let (segment, proof, end) = st.joint_out_geom(&output).decode_joint_out(
++        sh,
++        &segments[OUT_INDEX],
++        &wire,
++        binding,
++        &position_tag(tr),
++    )?;
++    super::super::stage_out_c::verify_joint(
++        &output,
++        cp,
++        tables,
++        st.verdict(),
++        &segment,
++        &st.boundary_spec(st.l())?,
++        &mut run.stage(Stage::OutC),
++        OUT_INDEX as u64,
++        ntt,
++        tr,
++        &tag,
++    )?;
++    run.finish(tr, ntt, &proof)?;
++    trailer(tr, end, OUT_INDEX)
++}
++
++#[allow(clippy::too_many_arguments)]
++pub(super) fn prove(
++    st: &ClassifyRunStatement,
++    blocks: &mut dyn TokenBlocks,
++    kept: Option<&[std::sync::Arc<super::super::super::run::fork::KeptBlock>]>,
++    tables: &ClassifierTables,
++    src: &mut dyn ClassifyRunSource,
++    owner: CommittedZk,
++    win: StageInWitness,
++    first: Vec<i16>,
++    outputs: Vec<Vec<i16>>,
++    wout: StageOutCWitness,
++    out_lay: StageLayout,
++    cheating: bool,
++    ntt: &NttTables,
++    rng: &mut ZkRng,
++    tr: &mut Transcript,
++    tag: &zkp_core::hashtag::HashTag,
++    binding: &Digest,
++    dispatcher: &mut SegmentDispatcher<'_>,
++    sink: &mut dyn FnMut(usize, Vec<u8>) -> Result<(), String>,
++) -> Result<(ClassifyRunStats, Decommitment), String> {
++    use std::time::Instant;
++    use wire::joint::{BlockFrame, OUT_INDEX};
++    let mut stats = ClassifyRunStats::default();
++    let cp = &st.cp;
++    let sh = st.sh();
++    let timer = Instant::now();
++    let b0 = st.boundary_spec(0)?;
++    let planes: Vec<&[i16]> = std::iter::once(first.as_slice())
++        .chain(outputs.iter().map(Vec::as_slice))
++        .collect();
++    let start = position_tag(tr);
++    let owner_j = joint_boundary::UnboundProver::prepare_runtime(&planes, ntt)?;
++    let (root, mut run) = owner_j.begin(tr, binding, b0.scale())?;
++    let input = super::super::stage_in_c::layout(sh, cp);
++    let (segment, decommitment) = super::super::stage_in_c::prove_joint(
++        &input,
++        cp,
++        tables,
++        win,
++        &b0,
++        &first,
++        owner,
++        ntt,
++        rng,
++        tr,
++        tag,
++        &mut run.stage(Stage::InC),
++    )?;
++    let raw = st.joint_in_geom(&input).encode_joint_in(
++        sh,
++        &segment,
++        &root,
++        binding,
++        &start,
++        &position_tag(tr),
++    )?;
++    dispatcher.send_raw(0, raw, &mut stats, sink)?;
++    stats.prove_s.push(timer.elapsed().as_secs_f64());
++
++    fn words(plane: &[i16]) -> Vec<Fp> {
++        plane.iter().map(|x| Fp::from_i64(i64::from(*x))).collect()
++    }
++    let mut incoming = words(&first);
++    for (k, output) in outputs.into_iter().enumerate() {
++        let started = Instant::now();
++        let mut ph = timing::Phases::start();
++        let mut phases = Vec::new();
++        let mut tick = Instant::now();
++        let index = k + 1;
++        let start = position_tag(tr);
++        tr.absorb_u64(b"pb-run-stage", index as u64);
++        tr.absorb(b"pb-run-block", &st.block_digests[k]);
++        let block = blocks.block(k)?;
++        let kept_block = kept
++            .filter(|_| a26_kept_on())
++            .and_then(|items| items.get(k))
++            .map(|item| &**item);
++        let checked = stage_block_kept(st, k, &block, !cheating, kept_block)?;
++        let hints = protocol::CoreHints {
++            checked: Some(&checked).filter(|_| a26_run_record_on()),
++        };
++        let lay = st.block_layout(k)?;
++        let shape = st.stage_shape(k)?;
++        let witness = src.witness_sealed(k, &block, &shape)?;
++        let outgoing = words(&output);
++        let core = protocol::prove_core_sealed_joint(
++            &shape,
++            &lay,
++            &block,
++            witness,
++            [&incoming, &outgoing],
++            ntt,
++            rng,
++            tr,
++            &mut ph,
++            &mut phases,
++            &mut tick,
++            hints,
++            &mut run.stage(Stage::Block(k)),
++        )?;
++        let raw =
++            BlockFrame::from_core(core)?.encode(&lay, index, binding, &start, &position_tag(tr))?;
++        dispatcher.send_raw(index, raw, &mut stats, sink)?;
++        incoming = outgoing;
++        ph.report("prove", st.profile());
++        stats.prove_s.push(started.elapsed().as_secs_f64());
++    }
++    let started = Instant::now();
++    let start = position_tag(tr);
++    let output = super::super::stage_out_c::prove_joint(
++        &out_lay,
++        cp,
++        tables,
++        wout,
++        st.verdict(),
++        &st.boundary_spec(st.l())?,
++        &incoming,
++        &mut run.stage(Stage::OutC),
++        OUT_INDEX as u64,
++        ntt,
++        rng,
++        tr,
++        tag,
++    )?;
++    let proof = run.finish(tr, ntt)?;
++    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
++    let raw = st.joint_out_geom(&out_lay).encode_joint_out(
++        sh,
++        &output.seg,
++        &wire,
++        &proof,
++        binding,
++        &start,
++        &position_tag(tr),
++    )?;
++    dispatcher.send_raw(OUT_INDEX, raw, &mut stats, sink)?;
++    stats.prove_s.push(started.elapsed().as_secs_f64());
++    Ok((stats, decommitment))
++}

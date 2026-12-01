@@ -1,0 +1,128 @@
+{
+  "scope": "Complete deterministic and required-device tests on the exact batch 3 candidate. Sustained streams have separate guards and results.",
+  "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "native_inventory_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "reference_sha256": "6c33ab51de86dc116ed01b2031c4eb3ba6a72846f2865b813329d2e047758a58",
+  "block_frame_bytes": 42398544,
+  "final_transcript_draws": 34237,
+  "completed": {
+    "cpu-1": {
+      "terminal_stamp_sha256": "6458637b2ed204773a59926637f7549ec24c0cb1dddc6e8acdcd824c3b2be105",
+      "log_sha256": "adc1d95f19eaa8eabaca96dc00f114796d6ad2f9dd4edbb17c6e1493de08d1f7",
+      "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 0,
+      "matched_block_records": 26,
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cpu-3": {
+      "terminal_stamp_sha256": "b02c764127b57d3b575fae941353d8b33931787fe625604ab92673de96ae2edf",
+      "log_sha256": "e1240494a63f687e9b03071723a49d33c18d8d281a65810d2261024d2c577d8c",
+      "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 0,
+      "matched_block_records": 26,
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cpu-8": {
+      "terminal_stamp_sha256": "01031424a575a14fa50736f1078fbd0531a00ed28bda84289d3cf8de0b57ad8d",
+      "log_sha256": "d23241cf12a4cfc39ce44b32fdea3cc32adefe3db46a11f0c4ae34f48e1c009c",
+      "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 0,
+      "matched_block_records": 26,
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "metal-8": {
+      "terminal_stamp_sha256": "ff490bc68fc071b4a25de342c38d5f381bc5683ad83b3b67cc009462784c7194",
+      "log_sha256": "5988cd6289a56426e14b0a720d74c71309cec68f554c18392b20ebf0fef6bc88",
+      "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 0,
+      "matched_block_records": 26,
+      "a12_counters": [
+        208,
+        3484,
+        910,
+        52,
+        0,
+        364,
+        208,
+        0
+      ]
+    },
+    "metal-8-optional-decline": {
+      "terminal_stamp_sha256": "866a4eb5f1aafe773cbd57bfc85e70648bf6abd89f301ca7f625bb32b5cad51e",
+      "log_sha256": "388024c57c0d683a30de63715f4bf7bd1567b92d02eb1bb5db15b34a16b94137",
+      "test_binary_sha256": "23e46b1ee59cb7eeddf57e7ca549d2e1e641bee30305aef488728f2e2c5712c8",
+      "test_source_sha256": "e40a9c5f03428511e896681b863ec963c2a626e24316a73c47342c8ab86c4075",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 26,
+      "matched_block_records": 26,
+      "a12_counters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        208
+      ]
+    },
+    "metal-required-decline": {
+      "terminal_stamp_sha256": "0197c49575c9bc185fc18446526d44b2653a4e8e6a0faad1f61eabc86ddbd5bb",
+      "log_sha256": "ac29296497b75eb9ca5bb9e41b2d658ba78673bcd326611d31f6ec527507561e",
+      "test_binary_sha256": "eb8f34778526dbee426b34c9428547d45aea14eee0ed4baa0d830982aa82c665",
+      "test_source_sha256": "44074417099e27e25c10514279ba82c7a353677205849fa527384f5c68a1feb0",
+      "intentional_exit": 1,
+      "remaining_receipt_or_owner_files": 0,
+      "injected_faults": 1
+    }
+  },
+  "remaining_at_snapshot": [],
+  "regression_qualification_sha256": "c714167ffa1def1613deadb5422a59604702b1b9e833e60e30a42699e4e4097e",
+  "trained_guard": {
+    "run_id": "d298dbb1d872",
+    "ts_end": "2026-11-30T03:27:44Z",
+    "peak_rss_gib": 7.33,
+    "peak_vram_mib": 4502,
+    "child_wall_seconds": 1957.106731891632
+  }
+}

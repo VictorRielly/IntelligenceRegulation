@@ -1,0 +1,67 @@
+{
+  "scope": "Corrected tower hardware tests on the exact batch 3 candidate; trained 26-block and six-lane controls have separate gates.",
+  "commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "native_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "test_only_source_sha256": "0fb3976baac7c5e5620a625d76e8374ceaf8aa5e5ab26efc06d6d13249e6e9a2",
+  "fixture_sha256": "ce7279f39e869e6316d765ed4ae3e5faabd98411750e5f7a81c74bbe4f72d174",
+  "test_only_constructor_sha256": "4f82d2dd74f3667015119f9f4924aae4f61c04d94b1ceab82eec65b67f40f5cb",
+  "roles": {
+    "cpu": {
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "test_binaries_or_doctest_groups": 2
+      },
+      "names": [
+        "bat_selector_discipline_and_cpu_worker_invariance",
+        "first_fold_edge_shapes_workers_and_refusals",
+        "first_fold_selector_runtime_smoke",
+        "tower_cpu_worker_matrix_matched_coins_wire_parity"
+      ],
+      "log_sha256": "2650dc843b39a14cbc90fee7cb866de7f6340e3516acc4768ddc240e888d7e6c",
+      "guard_sha256": "8116b677067c30335550ceb154413cbdf4b116ac329dfc51e710892c19ee1959",
+      "run_id": "ebde8bc34efe",
+      "ts_end": "2026-11-30T02:50:15Z",
+      "peak_rss_gib": 3.74,
+      "peak_vram_mib": null,
+      "child_wall_seconds": 68.04847288131714
+    },
+    "metal": {
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0,
+        "test_binaries_or_doctest_groups": 2
+      },
+      "names": [
+        "bat_metal_full_tower_round_trip_and_cpu_verifier_parity",
+        "bat_metal_matches_sol_cpu_word_for_word_on_edge_and_installed_shapes",
+        "bat_selector_discipline_and_cpu_worker_invariance",
+        "first_fold_edge_shapes_workers_and_refusals",
+        "first_fold_installed_v2_geometry_parity_and_timing",
+        "first_fold_selector_runtime_smoke",
+        "tower_combined_batch3_metal_equals_cpu_and_verifies_on_cpu",
+        "tower_cpu_worker_matrix_matched_coins_wire_parity"
+      ],
+      "log_sha256": "2e9b409f820a3ba1224536ea42a2eaec927dc9935e4581026f427906963af439",
+      "guard_sha256": "5fe7fbb0f4fdc4234f45f661d7f454cf3bf5eb4299d487ee50e7a219369595d7",
+      "run_id": "dc7ad81ff56b",
+      "ts_end": "2026-11-30T02:51:39Z",
+      "peak_rss_gib": 4.14,
+      "peak_vram_mib": 1050,
+      "child_wall_seconds": 83.55404710769653
+    }
+  },
+  "workers": [
+    1,
+    3,
+    8
+  ],
+  "standalone_wire_bytes": 23348,
+  "attached_wire_bytes": 23412,
+  "full_wire_agreement": true,
+  "cpu_decode_and_verification": true,
+  "installed_geometry": "INSTALLED_V2_FIRST_FOLD terms=3534 term_words=62603574 cpu_wall_ms=845.32 cpu_proc_s=4.290 metal_cold_wall_ms=154.77 metal_cold_proc_s=1.892 metal_warm_wall_ms=129.67 metal_warm_proc_s=1.918 wall_speedup=6.52x cpu_s_reduction=2.24x parity=EXACT",
+  "retained_original_failure_sha256": "6e001a0e69819da7f95943048ae62ad738799a94ca6fef44c9fb100481172383"
+}

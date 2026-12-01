@@ -1,0 +1,27 @@
+{
+  "tests": 308,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "passed": true,
+  "installed_app_loaded": true,
+  "actual_native_execution": false,
+  "native_intake_pending": false,
+  "frontend_suites": 4,
+  "frontend_suites_passed": 4,
+  "tested_prover_sha256": "3a540c08b3cc00d559e3cd44ed38c6ab45cdc4007087e03b3503bb08f068da8f",
+  "earlier_native_writer_bindings_accepted": [
+    {
+      "qualification": "results/zk60_astra_20261026/w16r2_app_native_qualification_20261113/actual-app/RESULT.json",
+      "sha256": "f123b211dd939c122d7268411218d0c94d311c1f5e970a2d169a3eb82efc3b6c"
+    },
+    {
+      "qualification": "results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261123T080651.589568Z/RESULT.json",
+      "sha256": "0ac8a11e82e49a186ed5032c52558a7b1c588f3ffb91463e51e6ae909335c0ce"
+    }
+  ],
+  "cold_store_concurrent_starts": 2,
+  "cold_store_public_files": 609,
+  "cold_store_bytes": 4249132083,
+  "cold_store_categories_per_prover": 3
+}

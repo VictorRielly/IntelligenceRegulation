@@ -1,0 +1,37 @@
+# What the 3B resident prover repeats per request
+
+Both D65 provers loaded the trained model once and completed 54 requests in that process. On the successful compact path, **reloading the public blocks from disk costs 0 CPU-seconds per request, and rebuilding a witness a second time costs 0**. Each request still constructs 26 fresh witnesses from its own inputs. A separate public-weight check repeats 26 times. D65 recorded total prover CPU but did not time that check separately. [Native log and source readback](D65_RESIDENT_LOAD_READBACK.json) · [Matched streams](D65_MATCHED_STREAM.json)
+
+| Evidence | Installed W16R2 | Compact /2 |
+| --- | ---: | ---: |
+| Native startup wall time | 32.915 s | 33.220 s |
+| Prover process CPU accumulated at ready | 81.22 s | 81.97 s |
+| Requests proved and independently verified | 54 | 54 |
+| Steady prover CPU per request, 48 timed requests | 26.162 s | 350.075 s |
+| Witness-plane bytes charged per request, derived from geometry | 7,696,785,408 | 7,696,785,408 |
+| Per-request witness budget reported by each native prover | 17,179,869,184 B | 17,179,869,184 B |
+
+Startup validates and retains immutable public blocks. The sealing pass borrows each of those blocks and builds a witness from the current input. The native runner takes that witness when its stage shape and input match. Both profiles use the same W16 witness-plane layout. The 26 witnesses fit with 9,483,083,776 bytes to spare under the plane budget. The counts of fresh builds and subsequent reuse follow from the pinned source, geometry and successful replies. The stream logger did not emit per-layer hit counters. The budget covers the witness planes and excludes other process memory. [Source and cache evidence](D65_RESIDENT_LOAD_READBACK.json) · [Plane census](../app_stream_timing_20261120/WITNESS_CACHE.json)
+
+The separate, single-request CLI measured **12.893 CPU-s** inside block load and statement checks and **6.360 CPU-s** in its witness stage. Its load path and timing boundaries differ from the resident service. Those figures cannot be added to obtain a per-request saving. The resident totals above include all overlapping prover work in the steady window. [Single-request phase timings](../../zk60_sol_20261105_w16r3/b6b/classifier/d84/FIRST_FOLD_CPU_BUDGET.json) · [Stream readback](read_resident_loads.py)
+
+## Two repeated operations
+
+1. **Public block validation.** Before building each fresh witness, the sealing pass again checks the same public weights, registry and stage shape already checked at startup. The draft uses the existing successful check only for the identical immutable block and equal stage shape. Every other case takes the existing validation path. The fresh witness, lookup-miss check, per-request boundary validation and randomness still run. [Source draft and regression cases](D65_RESIDENT_SEAL_PUBLIC_CHECK.patch)
+2. **First-layer activation read.** The current reader loads both the input and output once to obtain the initial input and again when checking the first layer’s output. Across 26 layers that gives 27 pair reads, including one extra 1,572,864-byte pair. The draft keeps both reads at their existing positions so a changed or unreadable file at the second check can still cause a refusal. The stream has no separate CPU measurement for this read. [Reader and source pins](D65_RESIDENT_LOAD_READBACK.json)
+
+## Draft verification
+
+The draft applies and reverses on the revised batch 3 native inventory `ca51c5fc…`. The Metal-enabled production library passed a guarded Rust typecheck (`8f0d66ae114d`, 0.81 GiB peak). The pricing fixture also passed a separate typecheck (`4cdc4721965a`, 0.83 GiB). The attempt to compile the full unit-test graph reached the 1.5 GiB light-job cap. Runtime parity, refusal recovery and a measured CPU price for the public rescan remain open. The released batch 3 candidate excludes this draft. [Pricing fixture](resident_load_probe.rs) · [Batch 3 source manifest](../../zk60_sol_20261105_w16r3/b6b/classifier/d84/speed_batch3_release/SPEED_D84_3_MANIFEST.json)
+
+The pricing fixture alternates seven pairs of isolated eight-worker measurements across all 26 trained blocks, using the process CPU clock. Each pair compares fresh public validation with the successful immutable-block check. It measures the extra first-layer read separately. A qualification run also needs fixed-coin parity through the complete trained caller, including both hidden zero-sum rows, draw cursor and frame bytes, plus a refused request followed by a valid one on the same service. The six-lane comparison supplies the actual throughput and memory effect. [Qualification procedure](D84_BATCH3_GATE_PREPARATION.md) · [Coordinator’s full-block parity requirement](../../../ops/zkp-mvp/RECOVERY_COORDINATION.md)
+
+## Export identity and batch 4 admission
+
+The revised draft checks the trained model identity and export profile digest against the authenticated startup tables before reusing a validation. For each layer it checks the retained block digest against both the export digest vector and the trained statement’s layer record, and verifies that the block object is the one held at startup. A mismatch produces a CS-6 refusal before witness construction. The added regression cases change the model, export and block digests, then seal a valid request. The production code and updated pricing fixture passed a Rust metadata check together (guard `3ace5c733bdb`, 0.82 GiB peak). Execution of the native refusal tests and full trained parity remains pending. The coordinator set the batch 4 admission threshold at **3.5 CPU-seconds saved per request**, roughly 1% of the compact prover’s steady CPU cost. [Digest-bound source draft](D65_RESIDENT_SEAL_PUBLIC_CHECK_V2.patch) · [Updated pricing fixture](resident_load_probe_v2.rs) · [Admission decision](../../../ops/zkp-mvp/RECOVERY_COORDINATION.md)
+
+Independent source review accepted the revised export and model binding. The staged pricing run uses the reviewed patch and the same two-file resident adapter on both independently extracted sources. It takes the median of seven paired process-CPU differences, alternates the order and reports the first activation read separately. The reader passed checks on both sides of the 3.5 s threshold and rejected four incomplete or reordered sample sets. Machine measurements are pending. [Pricing and refusal runner](run_resident_price.py)
+
+The separate fixed-randomness comparison now builds against both resident-service source trees. It sends an out-of-range chunk followed by the same 52-token request to each service. It requires a private refusal for the first request, 26 retained witnesses for the second, and 26 observed uses of the public validation on the candidate. The real proof path constructs every block and dispatches all 28 frames. A test-only sink holds those frames until the CPU verifier checks them. The reader compares each frame digest, both zero-sum H rows, the full H prefix and the transcript and randomness position for each block.
+
+Both native fixtures passed a Rust type check, with 0.83 GiB peak process-tree memory. Synthetic reader checks accepted a matching pair, rejected six incomplete or inconsistent records and distinguished a changed H-row digest. Trained execution and the measured CPU saving are still pending. [Source and guard records](RESIDENT_FIXED_PARITY_PREFLIGHT.json) · [Resident service comparison](resident_fixed_parity.py)

@@ -1,0 +1,139 @@
+{
+  "started": "2026-11-12T19:15:29.526554+00:00",
+  "passed": true,
+  "native_proof_claim": false,
+  "public_fixture_only": true,
+  "privacy_or_production_adoption": false,
+  "phases": [
+    {
+      "mode": "baseline",
+      "profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+      "passed": true,
+      "ready": [
+        {
+          "event": "ready",
+          "profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+          "original_writer_sha256": "27a6742dbb3fdc8d47cd53406579379608b56cff6a2f8c334fdc54768d6388d5",
+          "writer_sha256": "ba042b524af174bbc47530c69179985ecdec11fc6051623a9d70e7e1a6037bc3",
+          "tokenizer_sha256": "ceb11e85e44d7c91d051604d636d97b05aee59a907a0dc96a3c6e557d9634e18",
+          "layers_loaded": 26,
+          "array_bytes_counted": 28886504448,
+          "numpy": "2.3.5",
+          "startup_seconds": 4.970477166993078,
+          "export": {
+            "name": "baseline",
+            "profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+            "loader_sha256": "cccd11846d0c1286b7b4a26fc9f3994a0c5a1ae00455fcb619a729d35d6afb3d",
+            "token_metadata_sha256": "5f7178800ad9bba7dbf762f3775638f39cb24ec5d2f0e7ce1eb6076d5cefd038",
+            "layers": 26,
+            "T": 128,
+            "embedding_sha256": "baff04d2385ad49dcf9704384de268ce5aa5e16749d2af62c2101676538b5afe",
+            "scope": "pinned numerical export selection; no native or privacy adoption"
+          },
+          "selection_sha256": "6a967e20a7fb66657d20213e07fd500553ab37f57328986a7abd8ada90686d64"
+        },
+        {
+          "event": "ready",
+          "profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+          "original_writer_sha256": "27a6742dbb3fdc8d47cd53406579379608b56cff6a2f8c334fdc54768d6388d5",
+          "writer_sha256": "ba042b524af174bbc47530c69179985ecdec11fc6051623a9d70e7e1a6037bc3",
+          "tokenizer_sha256": "ceb11e85e44d7c91d051604d636d97b05aee59a907a0dc96a3c6e557d9634e18",
+          "layers_loaded": 26,
+          "array_bytes_counted": 28886504448,
+          "numpy": "2.3.5",
+          "startup_seconds": 4.840912584011676,
+          "export": {
+            "name": "baseline",
+            "profile_sha256": "2ba468f98085caf1136f27cf66220f93d8e316acb8dbae7e98f9eb68347f05a0",
+            "loader_sha256": "cccd11846d0c1286b7b4a26fc9f3994a0c5a1ae00455fcb619a729d35d6afb3d",
+            "token_metadata_sha256": "5f7178800ad9bba7dbf762f3775638f39cb24ec5d2f0e7ce1eb6076d5cefd038",
+            "layers": 26,
+            "T": 128,
+            "embedding_sha256": "baff04d2385ad49dcf9704384de268ce5aa5e16749d2af62c2101676538b5afe",
+            "scope": "pinned numerical export selection; no native or privacy adoption"
+          },
+          "selection_sha256": "6a967e20a7fb66657d20213e07fd500553ab37f57328986a7abd8ada90686d64"
+        }
+      ],
+      "both_worker_arrays_equal": 156,
+      "retained_baseline_arrays_equal": 156,
+      "worker_exit_codes": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": "uniform",
+      "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+      "passed": true,
+      "ready": [
+        {
+          "event": "ready",
+          "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+          "original_writer_sha256": "27a6742dbb3fdc8d47cd53406579379608b56cff6a2f8c334fdc54768d6388d5",
+          "writer_sha256": "ba042b524af174bbc47530c69179985ecdec11fc6051623a9d70e7e1a6037bc3",
+          "tokenizer_sha256": "ceb11e85e44d7c91d051604d636d97b05aee59a907a0dc96a3c6e557d9634e18",
+          "layers_loaded": 26,
+          "array_bytes_counted": 28879688704,
+          "numpy": "2.3.5",
+          "startup_seconds": 5.125145750003867,
+          "export": {
+            "name": "a29-uniform-u1",
+            "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+            "loader_sha256": "cccd11846d0c1286b7b4a26fc9f3994a0c5a1ae00455fcb619a729d35d6afb3d",
+            "token_metadata_sha256": "5f7178800ad9bba7dbf762f3775638f39cb24ec5d2f0e7ce1eb6076d5cefd038",
+            "layers": 26,
+            "T": 128,
+            "embedding_sha256": "baff04d2385ad49dcf9704384de268ce5aa5e16749d2af62c2101676538b5afe",
+            "scope": "pinned numerical export selection; no native or privacy adoption"
+          },
+          "selection_sha256": "6a967e20a7fb66657d20213e07fd500553ab37f57328986a7abd8ada90686d64"
+        },
+        {
+          "event": "ready",
+          "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+          "original_writer_sha256": "27a6742dbb3fdc8d47cd53406579379608b56cff6a2f8c334fdc54768d6388d5",
+          "writer_sha256": "ba042b524af174bbc47530c69179985ecdec11fc6051623a9d70e7e1a6037bc3",
+          "tokenizer_sha256": "ceb11e85e44d7c91d051604d636d97b05aee59a907a0dc96a3c6e557d9634e18",
+          "layers_loaded": 26,
+          "array_bytes_counted": 28879688704,
+          "numpy": "2.3.5",
+          "startup_seconds": 4.791835166019155,
+          "export": {
+            "name": "a29-uniform-u1",
+            "profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+            "loader_sha256": "cccd11846d0c1286b7b4a26fc9f3994a0c5a1ae00455fcb619a729d35d6afb3d",
+            "token_metadata_sha256": "5f7178800ad9bba7dbf762f3775638f39cb24ec5d2f0e7ce1eb6076d5cefd038",
+            "layers": 26,
+            "T": 128,
+            "embedding_sha256": "baff04d2385ad49dcf9704384de268ce5aa5e16749d2af62c2101676538b5afe",
+            "scope": "pinned numerical export selection; no native or privacy adoption"
+          },
+          "selection_sha256": "6a967e20a7fb66657d20213e07fd500553ab37f57328986a7abd8ada90686d64"
+        }
+      ],
+      "both_worker_arrays_equal": 156,
+      "multichunk_arrays": 208,
+      "worker_exit_codes": [
+        0,
+        0
+      ]
+    }
+  ],
+  "ended": "2026-11-12T19:16:35.813430+00:00",
+  "references": [
+    {
+      "path": "results/zk60_astra_20261026/w16r2_resident_app_candidate_20261112/REFERENCE_three-category.json",
+      "sha256": "f1050d0b467df4457161e9292bb5d2b8c8ad4d5c09bc43f81e1e106d17e37349",
+      "arrays_compared": 156,
+      "words_compared": 61341696
+    },
+    {
+      "path": "results/zk60_astra_20261026/w16r2_resident_app_candidate_20261112/REFERENCE_multichunk.json",
+      "sha256": "7636e8d7668989b6e635a4ffe1bcd5fa96e235223328eb71754b70943b4a3ea5",
+      "arrays_compared": 208,
+      "words_compared": 81788928
+    }
+  ],
+  "native_binary_available": false
+}

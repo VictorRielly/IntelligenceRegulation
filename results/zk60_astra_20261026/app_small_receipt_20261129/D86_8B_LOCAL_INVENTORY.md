@@ -1,0 +1,23 @@
+# Local 8B inference and proof workloads
+
+**A complete BF16 Llama 3 8B checkpoint is already on this Mac.** The existing 40.21 proved positions/s figure comes from a 32-block synthetic stack. A comparison against trained BF16 throughput would be a comparison at the same architecture and size. A matched trained-model overhead factor requires a proof stream using the corresponding trained export. [Checkpoint provenance](../a7_model_recovery_20261104/evidence/source.json) · [Measured synthetic stream](../../zk60_composed_8b_20261123/README.md)
+
+## Checkpoint inventory
+
+| Item | Local evidence |
+| --- | --- |
+| Model and snapshot | Base causal decoder `NousResearch/Meta-Llama-3-8B`, revision `315b20096dc791d381d514deb5f8bd9c8d6d3061`, in `results/zk60_astra_20261026/a7_model_recovery_20261104/checkpoint/`. The tokenizer and its configuration are present. |
+| Tensor inventory | All four Safetensors shards exist. Their headers and the index agree on 291 BF16 tensors, 8,030,261,248 parameters and 16,060,522,496 tensor bytes. The four files occupy 16,060,556,376 bytes including headers. |
+| Decoder | 32 layers, width 4,096, gated MLP width 14,336, 32 query heads, 8 key/value heads and head width 128. RoPE theta is 500,000 and the configured context limit is 8,192. |
+| Endpoints | 128,256 vocabulary entries. Token embeddings and the untied output head each have shape 128,256 × 4,096. |
+| Project integer export | A separate 32-layer trained export exists at `~/zk60-artifacts/llama3-8b-provable/a7_v1_exact_t128`. Its quantized matrices, lookup tables and scale conventions are specific to the project. The original BF16 files provide the standard inference baseline. |
+
+The inventory checked file lengths, tensor names, shapes, dtypes and end offsets using shard headers. The November recovery record supplies the historical full-file SHA-256 values. No weights were loaded into an inference engine. A separate cached Mistral 7B v0.3 has a different vocabulary and architecture configuration. I found no additional standard Llama 3 8B Q8 checkpoint in the inspected Hugging Face snapshots, Ollama manifests, local Models directory, llama.cpp models or Downloads. [Model configuration and shard digests](../a7_model_recovery_20261104/evidence/source.json) · [Recovery record](../a7_model_recovery_20261104/complete.json)
+
+## What an 8B factor would measure
+
+1. **To match the synthetic proof**, start the raw forward pass at the same 128 × 4,096 hidden input. Use the fixture's public diagonal test weights, its position convention and its repeated block for all 32 layers. Execute the dense geometry on the raw side and stop at the same final residual. The existing proof harness starts from a synthetic integer activation and ends at a hidden-state boundary. Tokenization, embedding lookup, a vocabulary projection and sampling would add work beyond those endpoints. Check the reference output under each implementation's documented precision. [Fixture construction](../../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs) · [Registered geometry](../../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs)
+2. **To measure the trained application**, use the original local BF16 checkpoint and the corresponding refitted integer export. Feed both the same ordered T128 token IDs and compare the next-token decision at the same position. Include embedding lookup, all 32 trained blocks and the output head on both sides. Record output agreement and the export identity. The earlier held-out W16R3 test provides a 34-frame trained receipt and independent verification for one request. Its timings describe a single request. [Held-out trained proof](../../zk60_sol_20261105_w16r3/b3/D78_TRAINED_8B_EXACT_DRAW_VALIDATION_502.md)
+3. **For either stream**, use the same request counts, padding, arrival pattern, warm boundary and completion rule on both sides. The existing 3B protocol uses six warm and 48 timed arrivals, totaling 6,912 positions, of which 6,144 are steady-state positions. Run raw inference alone. Generate each witness afresh and independently verify every counted receipt. Report steady raw positions/s divided by steady proved positions/s first, then cold and through-verification factors, lane counts, latencies and peak memory. The historic two-lane synthetic figure used a trimmed completion-gap statistic and verified pass zero. A comparable D86 denominator requires new measurements. [Existing 8B run design](../../zk60_composed_8b_20261123/README.md) · [3B comparison clocks](D65_D86_STREAM_REPORT.md)
+
+This inventory used file and source inspection only. The proposed 8B comparison awaits the console decision. No 8B factor has been measured in this work.

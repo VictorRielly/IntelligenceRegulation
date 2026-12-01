@@ -1,0 +1,78 @@
+{
+  "schema": "astra-installed-classifier-witness-cache/1",
+  "build_commit": "10f1071bbfdfc008086b0b5edf80e4ead7c19b54",
+  "binary_sha256": "58e59880780da69dd9fe963ad34fc46073f0e01bc02c82fdd3f732c6793548e7",
+  "row_census_sha256": "28e0b65fd134621e170fd0b47ebdd9a334f0a3f731e21bb0000acfca8b6e8dd8",
+  "cadence_sha256": "ad5bb8fbc14fc6041d8ef623a3009dd4f51956112affa9286627c126d2b41929",
+  "trained_trace_sha256": "db5e0254c35bbf1e5fa347cf284a0c82143e5f5c379fedbd173a7e6e359687e9",
+  "trained_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16r2-dev-only/2",
+  "domains": {
+    "T": {
+      "planes": 4,
+      "words_per_plane": 128,
+      "words": 512
+    },
+    "Ht": {
+      "planes": 2,
+      "words_per_plane": 4096,
+      "words": 8192
+    },
+    "L": {
+      "planes": 2,
+      "words_per_plane": 16384,
+      "words": 32768
+    },
+    "D": {
+      "planes": 19,
+      "words_per_plane": 524288,
+      "words": 9961472
+    },
+    "Q": {
+      "planes": 6,
+      "words_per_plane": 524288,
+      "words": 3145728
+    },
+    "Kv": {
+      "planes": 6,
+      "words_per_plane": 131072,
+      "words": 786432
+    },
+    "S": {
+      "planes": 8,
+      "words_per_plane": 524288,
+      "words": 4194304
+    },
+    "F": {
+      "planes": 9,
+      "words_per_plane": 2097152,
+      "words": 18874368
+    },
+    "Tab": {
+      "planes": 16,
+      "words_per_plane": 0,
+      "words": 0
+    }
+  },
+  "bytes_per_plane_word": 8,
+  "plane_bytes_per_block": 296030208,
+  "charged_plane_bytes_per_request": 7696785408,
+  "budget_bytes_per_request": 17179869184,
+  "bytes_left_after_all_blocks": 9483083776,
+  "layers_per_request": 26,
+  "layers_fitting": 26,
+  "separately_retained_i16_input_bytes_per_request": 20447232,
+  "six_lanes_full_plane_bytes": 46180712448,
+  "eight_lanes_full_plane_bytes": 61574283264,
+  "observed_categories": 24,
+  "block_passes_for_one_seal_each": 624,
+  "trained_device_products": {
+    "t=128 k=4096 n=1024 in_out=0": 1248,
+    "t=128 k=4096 n=16384 in_out=1": 1248,
+    "t=128 k=4096 n=4096 in_out=0": 1248,
+    "t=128 k=9216 n=4096 in_out=1": 1248
+  },
+  "startup_device_products": {
+    "t=65 k=1100 n=70 in_out=0": 12,
+    "t=65 k=1100 n=70 in_out=1": 12
+  }
+}

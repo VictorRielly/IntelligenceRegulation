@@ -1,0 +1,271 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/witness.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/witness.rs
+@@ -88,6 +88,25 @@
+         blk.check_for_shape(sh)?;
+         build_shaped(sh,blk.attention(),blk.feed_forward(),input)
+     }
++}
++
++/// Reuse a successful shape check on the same immutable public block. Every
++/// input still goes through the ordinary accuracy witness builder.
++pub(crate) fn build_for_resident_block(
++    sh: &Shape,
++    blk: &super::BlockPublic,
++    input: &[i16],
++    kept: Option<&super::run::fork::KeptBlock>,
++) -> Result<Witness,String> {
++    if let Some(record) = kept {
++        if std::ptr::eq(record.block(), blk) && record.passed_at(sh)
++            && sh.accuracy_stack() != super::accuracy_precision::Stack::Legacy
++        {
++            return build_accuracy_with(sh, blk.attention(), blk.feed_forward(),
++                blk.accuracy().expect("validated public data"), input, a16_forms(), true);
++        }
++    }
++    build_for_block(sh, blk, input)
+ }
+ 
+ // ---------------------------------------- [A16] the sealing pass's serial remainder
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument_accuracy.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument_accuracy.rs
+@@ -970,6 +970,39 @@
+     }
+ 
+     #[test]
++    fn resident_seal_preserves_witness_and_public_refusals() {
++        use crate::private_block::{BlockPublic, run::fork::KeptBlock, witness};
++        let (sh, data, public, ff) = case(development_shapes().remove(0), 3);
++        let block = BlockPublic::new(public.clone(), ff.clone()).with_accuracy(data.clone());
++        let kept = KeptBlock::new(block, std::slice::from_ref(&sh));
++        assert!(kept.passed_at(&sh));
++        let input = vec![0; sh.tokens * sh.width];
++        let a = witness::build_for_block(&sh, kept.block(), &input).unwrap();
++        let b = witness::build_for_resident_block(&sh, kept.block(), &input, Some(&kept)).unwrap();
++        assert_eq!(a.planes,b.planes);
++        assert_eq!(a.output_plane,b.output_plane);
++        let short = &input[..input.len()-1];
++        let a = witness::build_for_block(&sh, kept.block(), short).err().unwrap();
++        let b = witness::build_for_resident_block(&sh, kept.block(), short, Some(&kept)).err().unwrap();
++        assert_eq!(a,b);
++        let mut bad_public = public;
++        bad_public.wq[0] = i8::MIN;
++        let bad = KeptBlock::new(BlockPublic::new(bad_public,ff).with_accuracy(data),std::slice::from_ref(&sh));
++        assert!(!bad.passed_at(&sh));
++        for rec in [Some(kept.as_ref()),Some(bad.as_ref()),None] {
++            let a = witness::build_for_block(&sh,bad.block(),&input).err().unwrap();
++            let b = witness::build_for_resident_block(&sh,bad.block(),&input,rec).err().unwrap();
++            assert!(a.contains("symmetric"));
++            assert_eq!(a,b);
++        }
++        let shift = if sh.accuracy_gate_shift == 19 {20} else {19};
++        let other = sh.with_accuracy_gate_shift(shift).unwrap();
++        let a = witness::build_for_block(&other,kept.block(),&input).err().unwrap();
++        let b = witness::build_for_resident_block(&other,kept.block(),&input,Some(&kept)).err().unwrap();
++        assert_eq!(a,b);
++    }
++
++    #[test]
+     fn accuracy_public_context_checks_stack_denominator_presence_and_symmetric_words() {
+         use crate::private_block::{BlockPublic,trained_statement::LayerRecord};
+         for original in development_shapes() {
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+@@ -715,12 +715,53 @@
+     }
+ }
+ 
++/// Startup identities from the authenticated tables, and the immutable public
++/// blocks retained by that same classifier. Witness data never enters this record.
++#[derive(Clone, Copy)]
++struct ResidentSealChecks<'a> {
++    model_identity: Digest,
++    export_profile: Digest,
++    records: &'a [std::sync::Arc<super::super::run::fork::KeptBlock>],
++}
++
++impl ResidentSealChecks<'_> {
++    fn check_model(&self, p: &ExportPublic) -> Result<(), String> {
++        if self.model_identity != p.model.identity()
++            || self.export_profile != p.ex.profile_sha256
++            || self.export_profile != p.model.calibration.export_profile_sha256
++            || self.records.len() != p.model.layers.len()
++            || p.digests.len() != p.model.layers.len()
++        {
++            return Err("classifier run: ruling CS-6 — resident checks belong to another trained export".into());
++        }
++        Ok(())
++    }
++
++    fn record_for(&self, p: &ExportPublic, k: usize, block: &super::super::BlockPublic)
++        -> Result<&super::super::run::fork::KeptBlock, String>
++    {
++        let kept = &self.records[k];
++        if kept.digest() != p.digests[k] || kept.digest() != p.model.layers[k].block_digest
++            || !std::ptr::eq(kept.block(), block)
++        {
++            return Err(format!("classifier run: ruling CS-6 — block {k} is not the block the statement names"));
++        }
++        Ok(kept)
++    }
++
++}
++
+ /// Out-of-line `HL_CLASSIFY_HOST_FAST=1` sealing chain (C3 retained verified outputs + C4 A33
+ /// `check_lookup_misses_after_public_check`, plus W2-2 `SealedHistograms` when resident and
+ /// `HL_HOST_FAST_W2=1`), keeping [`seal_chain_keeping`] verbatim when unset.
+ #[allow(clippy::type_complexity)]
+ #[inline(never)]
+-fn seal_chain_keeping_fast(p: &ExportPublic, seq: &SeqIn, blocks: &mut dyn TokenBlocks, x_in0: Vec<i16>, budget: u64) -> Result<(Vec<i16>, Vec<Option<KeptWitness>>, Vec<Vec<i16>>), String> {
++fn seal_chain_keeping_fast(p: &ExportPublic, seq: &SeqIn, blocks: &mut dyn TokenBlocks, x_in0: Vec<i16>, budget: u64,
++    checked_blocks: Option<ResidentSealChecks<'_>>,
++) -> Result<(Vec<i16>, Vec<Option<KeptWitness>>, Vec<Vec<i16>>), String> {
++    if let Some(checks) = checked_blocks {
++        checks.check_model(p)?;
++    }
+     let sh = &p.sh;
+     let is_resident = blocks.resident();
+     let mut x = x_in0;
+@@ -732,7 +773,13 @@
+         let ids = Ids::new(&ssh)?;
+         let lay = super::super::layout::Layout::for_shape(&ssh)?;
+         let blk = blocks.block(k)?;
+-        let w = super::super::witness::build_for_block(&ssh, &blk, &x).map_err(|e| format!("block {k}: the witness builder refuses: {e} (the sealing pass, before any header)"))?;
++        let record = if let Some(checks) = checked_blocks.as_ref() {
++            Some(checks.record_for(p, k, &blk)?)
++        } else {
++            None
++        };
++        let w = super::super::witness::build_for_resident_block(&ssh, &blk, &x, record)
++            .map_err(|e| format!("block {k}: the witness builder refuses: {e} (the sealing pass, before any header)"))?;
+         let out: Vec<i16> = w.planes[ids.at(A_X2)].iter().map(|v| i16::try_from(*v).map_err(|_| format!("block {k}: an output outside int16 (the sealing pass, before any header)"))).collect::<Result<_, _>>()?;
+         let next = unpad(sh, &out);
+         let loaded = seq.load(&p.ex, sh, p.layers[k])?.1;
+@@ -741,8 +788,8 @@
+         }
+         let wb = if budget > 0 { witness_bytes(&w) } else { 0 };
+         let keep_this = budget > 0 && used.saturating_add(wb) <= budget;
+-        // C4 (A33): `witness::build_for_block(&ssh, &blk, &x)` above always ran
+-        // `blk.check_for_shape(&ssh)` on this exact `&blk` and `&ssh`.
++        // C4 (A33): this exact public block passed at this shape, either in
++        // the builder or where its immutable startup record was created.
+         record_classify_host_fast_hit(CHF_C4_CS3_SKIP);
+         let sw = if keep_this && is_resident && crate::zk::host_fast_w2_on() {
+             super::super::protocol::check_lookup_misses_sealed(&ssh, &lay, &blk, w, true)
+@@ -1049,7 +1096,18 @@
+             &loaded_bound
+         }
+     };
+-    bound.check_for(sh, p.profile, &p.model, &policy)?;
++    let resident = shared.as_ref().and_then(|s| s.blocks);
++    let checked = resident.filter(|_| super::classify_run::a26_kept_on()).map(|records| ResidentSealChecks {
++        model_identity: bound.model_identity(), export_profile: bound.profile_sha256(), records,
++    });
++    // If a changed export already fails the table check, use the same CS-6
++    // refusal as the sealing pass. Preserve other table or policy refusals.
++    if let Err(reason) = bound.check_for(sh, p.profile, &p.model, &policy) {
++        if let Some(checks) = checked {
++            checks.check_model(p)?;
++        }
++        return Err(reason);
++    }
+     cli_phase("prove", "tied classifier tables (re-derived from the pinned checkpoint)", &mut tp);
+     let tables = bound.tables();
+     let loaded_whole;
+@@ -1069,16 +1127,15 @@
+         return Err("classifier run: the embedding table does not embed the item to the export's x_in_L00".into());
+     }
+     cli_phase("prove", "content, honest stage IN-C inputs, x_in load", &mut tp);
+-    let resident = shared.as_ref().and_then(|s| s.blocks);
+     let budget = shared.as_ref().map_or(0, |s| s.witness_budget);
+     let (x_last, seal_loads, kept_witnesses, verified_outs) = match resident {
+         Some(kept) => {
+-            let (x_last, w, outs) = seal_chain_keeping_fast(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget)?;
++            let (x_last, w, outs) = seal_chain_keeping_fast(p, &seq, &mut super::run::KeptResidentBlocks(kept), x_in0.clone(), budget, checked)?;
+             (x_last, 0, w, outs)
+         }
+         None => {
+             let mut seal_blocks = ExportTokenBlocks::new(p);
+-            let (x_last, _, outs) = seal_chain_keeping_fast(p, &seq, &mut seal_blocks, x_in0.clone(), 0)?;
++            let (x_last, _, outs) = seal_chain_keeping_fast(p, &seq, &mut seal_blocks, x_in0.clone(), 0, None)?;
+             (x_last, seal_blocks.loads, Vec::new(), outs)
+         }
+     };
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs
+@@ -122,7 +122,7 @@
+ /// startup records for CS-1 / CS-4 / CS-6, see [`prove_classify_run_with`]). Off by default:
+ /// D72 and D74 were read for `stack-serve` and the D55 preflight; their reading for
+ /// `classify-serve` is the security owner's to give.
+-fn a26_kept_on() -> bool {
++pub(super) fn a26_kept_on() -> bool {
+     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+     #[cfg(test)]
+     match A26_KEPT_TEST.load(std::sync::atomic::Ordering::Relaxed) {
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve_tests.rs
+@@ -704,6 +704,9 @@
+             KeptBlock::new(b, stage.as_slice())
+         })
+         .collect();
++    let seal_checks = ResidentSealChecks {
++        model_identity: p.model.identity(), export_profile: p.ex.profile_sha256, records: &kept_blocks,
++    };
+     let seq = SeqIn::InExport("s0".to_string());
+     let x_in0 = seq.load(&p.ex, &p.sh, p.layers[0]).expect("x_in0").0;
+ 
+@@ -715,7 +718,7 @@
+     }
+     {
+         let mut rb = KeptResidentBlocks(&kept_blocks);
+-        let (_, kept, _) = seal_chain_keeping_fast(&p, &seq, &mut rb, x_in0.clone(), u64::MAX).expect("honest seal_chain_keeping_fast");
++        let (_, kept, _) = seal_chain_keeping_fast(&p, &seq, &mut rb, x_in0.clone(), u64::MAX, Some(seal_checks)).expect("honest seal_chain_keeping_fast");
+         assert!(kept[0].is_some(), "seal_chain_keeping_fast must keep SealedWitness");
+     }
+ 
+@@ -737,13 +740,45 @@
+         {
+             let forge = ForgeSealByteMissGuard::on();
+             let mut rb = KeptResidentBlocks(&kept_blocks);
+-            let err = seal_chain_keeping_fast(&p, &seq, &mut rb, x_in0.clone(), u64::MAX)
++            let err = seal_chain_keeping_fast(&p, &seq, &mut rb, x_in0.clone(), u64::MAX, Some(seal_checks))
+                 .err()
+                 .unwrap_or_else(|| panic!("seal_chain_keeping_fast (w2={w2_on}) admitted a planted byte-table lookup miss"));
+             assert_eq!(forge.count(), 1, "seal_chain_keeping_fast forge count (w2={w2_on})");
+             assert_eq!(err, want, "seal_chain_keeping_fast refusal mismatch (w2={w2_on})");
+         }
+     }
++}
++
++#[test]
++fn resident_seal_refuses_changed_export_model_or_block_digest_before_witness() {
++    let cc = Cc::new("seal-export-binding");
++    let (mut p, loaded) = ExportPublic::load_keeping(&cc.export, classify_run_profile_of, true).unwrap();
++    let records: Vec<_> = loaded.into_iter().zip(&p.model.layers).map(|(block, layer)| {
++        let sh = layer.shape_at(&p.sh).unwrap();
++        KeptBlock::new(block, std::slice::from_ref(&sh))
++    }).collect();
++    let key = ResidentSealChecks {
++        model_identity: p.model.identity(), export_profile: p.ex.profile_sha256, records: &records,
++    };
++    let seq = SeqIn::InExport("s0".into());
++    let input = seq.load(&p.ex, &p.sh, p.layers[0]).unwrap().0;
++    let seal = |export: &ExportPublic, checks: ResidentSealChecks<'_>| {
++        let mut blocks = KeptResidentBlocks(&records);
++        seal_chain_keeping_fast(export, &seq, &mut blocks, input.clone(), u64::MAX, Some(checks))
++    };
++    let mut wrong = key;
++    wrong.model_identity[0] ^= 1;
++    assert!(seal(&p, wrong).err().unwrap().contains("ruling CS-6"));
++    let mut wrong = key;
++    wrong.export_profile[0] ^= 1;
++    assert!(seal(&p, wrong).err().unwrap().contains("ruling CS-6"));
++    p.digests[0][0] ^= 1;
++    assert!(seal(&p, key).err().unwrap().contains("ruling CS-6 — block 0"));
++    p.digests[0][0] ^= 1;
++    let mut forged = records.clone();
++    forged[0] = KeptBlock::with_digest_for_test(records[0].block().clone(), [7; 32]);
++    assert!(seal(&p, ResidentSealChecks { records: &forged, ..key }).err().unwrap().contains("ruling CS-6 — block 0"));
++    seal(&p, key).expect("valid follow-up after each refusal");
+ }
+ 
+ /// **[HOST-FAST-W2] Fix-read M1 fresh-process gate: R13 accuracy-stack + W16R2 accuracy-stack

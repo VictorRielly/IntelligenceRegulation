@@ -1,0 +1,54 @@
+{
+  "scope": "Source staging, portable controls and an archived installed proof. Service envelope formed from existing D65 events with a synthetic one-request count. No D80 native proof or hardware measurement.",
+  "stage_script_sha256": "b12d21adfa9124c31be8c9d77b74f0a0abd922ecbff1341dc573b1be575d2291",
+  "trace_patch_sha256": "723612c46227bdf0d34f16376e2248848d93217b468b1079af8f75a57f60f3ff",
+  "analyzer_sha256": "dc3da50195ec308e809563005dd2b2e587b3f40d0d8bbdfc455bc11886fc02da",
+  "reader_sha256": "71b7d30c230e9de932a293b994ccba59bfd48848a237182e2376cb353993e915",
+  "source_commit": "944936f35d0db17d9fc10c8076f6634642a54b82",
+  "native_inventory_sha256": "ca51c5fce79168e0d9fd4c44cf1383e3c8e87c6ed9f798cf2e64d99931fc4b9e",
+  "instrumented_inventory_sha256": "674ca63259d42766f397dd518345954c65cf2589b2ed7c06bc77738e160607e2",
+  "stage_manifest_sha256": "40071112edafafbfda425b9a2682ebf5a544ce394c9036da1371ba8fcad7c93b",
+  "changed_source_paths": [
+    "hashline/src/gpu/metal.rs",
+    "hashline/src/gpu/mod.rs",
+    "hashline/src/private_block/protocol.rs",
+    "hashline/src/private_block/token_io/classify_cli.rs",
+    "hashline/src/private_block/token_io/classify_run.rs",
+    "hashline/src/private_block/token_io/stage_in_c.rs",
+    "hashline/src/private_block/token_io/stage_out_c.rs"
+  ],
+  "fixture": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "activated_planes_compared_to_original": 52
+  },
+  "portable_analyzer_groups_passed": 7,
+  "archive": {
+    "proof_bytes": 669561472,
+    "frames_hashed": 28,
+    "frame_manifest_sha256": "61b88c95684140cb77206bbd5a1bcc2e0171be24cb5b142cf2a6ac4feb652aa5",
+    "statement_sha256": "ac7ea7377662f1f9b285f1b7486d92a01b85aed46ff69bb9460c536c2bda03c5",
+    "model": "e2f3ed604de0b3c85b726970f40a1892712ccd69ae9ca365c3f05eab5313dde7",
+    "original_prover_log_sha256": "418e714fcf1103cf12edd13a3564a901ed020d4f2d816226eab73f2b1e2ab572",
+    "original_verifier_log_sha256": "214e6ce6b1514ea55f1e626dbe15442a568067f6341e71db72404fd7ef799c75",
+    "original_guest_seconds": 6.553
+  },
+  "rejected_request_and_receipt_controls": [
+    "mismatched_end",
+    "mixed_receipt",
+    "out_of_order",
+    "wrong_frame_size",
+    "wrong_guest_endpoint",
+    "wrong_model",
+    "wrong_policy",
+    "wrong_request",
+    "wrong_token_count",
+    "wrong_verdict"
+  ],
+  "rejected_guard_controls": [
+    "telemetry loss",
+    "nonzero child exit",
+    "wrong command"
+  ],
+  "cpu_guest_binary_sha256": "aaa1e02ab17efae476ca78f5e15f398559d349ec4b2909c987e749b9ecbc099e"
+}

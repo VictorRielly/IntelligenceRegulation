@@ -1,0 +1,177 @@
+{
+  "at": "2026-11-05T02:14:51.573859+00:00",
+  "status": "development_experiment_complete",
+  "source_sha256": "984e718b2e5d6009067c93df263b515b12843dcb08abc24e50d0d88c62d077a7",
+  "scope": "Two predeclared precision arms using frozen baseline and SmoothQuant profiles.\n\nMultiply norm coefficients by256 and compensate QKV/gate/up shifts by8.\nKeep every weight, residual unit, other range class and projector unchanged.\nSynthetic development fixtures only; not held-out quality or a native profile.\n",
+  "spec_sha256": "d960f4ab4c457f472f76d9878e71fcc3fcca32c4422cb634af50ff73b7b31447",
+  "layer_records": {
+    "layer_00/complete.json": "1d3054034d08f2609873f88cc36cb0307f0a975624e19df6eead2ee98ee3947a",
+    "layer_01/complete.json": "51f2df9f01fdb1b46a899e289f74c146a74594b351f8efc149e431da8e7bcc9c",
+    "layer_02/complete.json": "64763dd440d4ad1629833f8c1eba89e1c107e5e94b9b4f8851b141532a08cf84",
+    "layer_03/complete.json": "6482d64a7fbf3d3c70be0c6012a5008683600e6106544f603eb2501e8f7f0473",
+    "layer_04/complete.json": "75d9ae38341dd96b6c6d15f98dbf9e41eef2c424d2cea6a91e80a73ea849906c",
+    "layer_05/complete.json": "04c013423efa2c80a26897d4f1e613c4194a0f44521e91138ba34cd8ac41f214",
+    "layer_06/complete.json": "67d8515be0fef0bffa5e65c36c852a27907f4bbda8fff880a8738ae6cf77e5a0",
+    "layer_07/complete.json": "aeee641e29658113796060b4f9a04e104db480b0a4c3a7a3a29c5311d92b07c4",
+    "layer_08/complete.json": "80d76f045c50c1fd3805e87a9602ef0c3a5b7ca3b2bd7a5c7299ca8a8aba7baf",
+    "layer_09/complete.json": "65c0d2d9830be067531dbd4d587ccf5430c7872d8301ffe44e1b018e727f3452",
+    "layer_10/complete.json": "01933d120862e4f8a831175c44d77b81376d3bacdc5033a63a157fa5831f949e",
+    "layer_11/complete.json": "5ee13ef38c7c93732f8c03b6cc2f506861bf62fd3aaf2d9ced2894579c98225a",
+    "layer_12/complete.json": "d67b0cf96c975b3599326540694930cb6de4cf8ead2535b97c5882f69436795d",
+    "layer_13/complete.json": "3221370d9550915eccb9352a2309628e40298a531a5d53ae4135628d00b61cad",
+    "layer_14/complete.json": "8d131f24c99e26888219c16cc8b510fb633f22822094169f8bd1c013f04d974f",
+    "layer_15/complete.json": "b3eb603e680284ded3246cdfbb2bd591ed528f824c5c35d730d4d49ff05f120c",
+    "layer_16/complete.json": "d18698f09d570a68b6007000af304e3b98077921dbc8c92c06c3d6399716aafa",
+    "layer_17/complete.json": "fe441eeb5de71e06d6b850985f93bfbcb59680e111b4af3e123564e965125b11",
+    "layer_18/complete.json": "caa43a0c2d7aa8b3403217604dae2d7e91e948cbb7b1e8eac569a9d6717f7948",
+    "layer_19/complete.json": "7d7e3fa2f75730f98cac6c866da7e92d15a20c76a8ef2443789651d4d8591b0b",
+    "layer_20/complete.json": "1985638ac1813e789085454f8189cc565abcfc7fc86ce4efea7daa3a97f131b2",
+    "layer_21/complete.json": "52d16e4bc68fc50e4a3ca1210edb724ca4bf884e92268ddac6830814a7df902d",
+    "layer_22/complete.json": "2389122bf6816b5e5a7bb23c33ea20e579d68f4bba2493eb32474d3a935b12d5",
+    "layer_23/complete.json": "c317432839584a3aeaea21b00ed54ce7c1f7f97e0edd248d9d6d47915941807f"
+  },
+  "encoder_refusals": {
+    "square_checker": null,
+    "landscape_ramp": null,
+    "portrait_ramp": null,
+    "black": null,
+    "white": null,
+    "uniform_seed_29": null
+  },
+  "endpoints": [
+    {
+      "name": "square_checker",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.8413385897874832,
+        "rms": 0.015263505018661633,
+        "reference_rms": 0.04186060222309313,
+        "relative_rms": 0.36462698117231707
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.6923278272151947,
+        "rms": 0.017159748108570204,
+        "reference_rms": 0.04186060222309313,
+        "relative_rms": 0.4099259732843435
+      },
+      "files": {
+        "integer-projector-trace.npz": "9af1b2c4b787db3b77e9b2f95282baa717742acbb6e21342a862be78b877881e",
+        "projected.hybrid.npy": "df4399e155d8284f10151906cea20b83b8e85ba8f4849013526c13b2144e89f2",
+        "projected.integer.npy": "5a87ddd9c36d6b156646e2c99fd711c50d91a9f20b55d25cdf686838fec16d81"
+      }
+    },
+    {
+      "name": "landscape_ramp",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.932731568813324,
+        "rms": 0.015937968327348243,
+        "reference_rms": 0.03676566121447697,
+        "relative_rms": 0.43350147395343064
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.9655253887176514,
+        "rms": 0.017861878882660734,
+        "reference_rms": 0.03676566121447697,
+        "relative_rms": 0.4858304812869075
+      },
+      "files": {
+        "integer-projector-trace.npz": "382d0a4091ac2723762d542c85f2c20c3efe79426457846c1bc4e6d6c304c0bb",
+        "projected.hybrid.npy": "c834bb8c6722cb17387b61bacc3926f2a86139535b5cd7cdce01eb595ec46001",
+        "projected.integer.npy": "08facbb51371dc7e88b1c8041e954ba2f123b9349e84a6147a96243713ea592d"
+      }
+    },
+    {
+      "name": "portrait_ramp",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.4604314863681793,
+        "rms": 0.011714707071334981,
+        "reference_rms": 0.037666701139833524,
+        "relative_rms": 0.31100963760658007
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.4696691632270813,
+        "rms": 0.014585981625427227,
+        "reference_rms": 0.037666701139833524,
+        "relative_rms": 0.3872380958257629
+      },
+      "files": {
+        "integer-projector-trace.npz": "dfd5e9e3568a9415ea8e4eb34e6204fadaa13440e76be057511b3a069420dec3",
+        "projected.hybrid.npy": "8ee46fdefae3fa36bc615e70ee6de67b14c3c375ec8befdca5eaba575b229bc5",
+        "projected.integer.npy": "8272b6bd3f11170ab840e2cf5b3d29736973b133dca1aaefcf68bea9e0259f16"
+      }
+    },
+    {
+      "name": "black",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.11174333095550537,
+        "rms": 0.006393325402233368,
+        "reference_rms": 0.03119836738327407,
+        "relative_rms": 0.20492499891712057
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.19695815443992615,
+        "rms": 0.020651973155765356,
+        "reference_rms": 0.03119836738327407,
+        "relative_rms": 0.6619568550512422
+      },
+      "files": {
+        "integer-projector-trace.npz": "5ebbb20360aca2c30928fddc27788455ec0ddfef7097c7453741d5605a03308d",
+        "projected.hybrid.npy": "bf472331335fe920e6f6723fd824afd0b9507b574647e60d2cb28d3c73283f3b",
+        "projected.integer.npy": "ffdf6bc064be87c24eeafb4d271e4ad8c9e8d26fd22805d99c06336c9243d464"
+      }
+    },
+    {
+      "name": "white",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.09457552433013916,
+        "rms": 0.005528849217036588,
+        "reference_rms": 0.02329231017832533,
+        "relative_rms": 0.23736800577992737
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.1662524938583374,
+        "rms": 0.018617817672059108,
+        "reference_rms": 0.02329231017832533,
+        "relative_rms": 0.7993117698296808
+      },
+      "files": {
+        "integer-projector-trace.npz": "d43fa534caa5460fcc69d440883805ab3579d678df4e9402fc46fca57d99b47b",
+        "projected.hybrid.npy": "1d21e8401429ee033aa01b3d5eed270cccc7c57258ae70d3662217f9ea44e67e",
+        "projected.integer.npy": "3b5ec66e18544ec4fb2b6046d06b47dc17f5d56a597ebe5f18ee60a0133a3ebb"
+      }
+    },
+    {
+      "name": "uniform_seed_29",
+      "status": "complete",
+      "candidate_hybrid_error": {
+        "max_abs": 0.6482976675033569,
+        "rms": 0.013047410310586907,
+        "reference_rms": 0.03410454765778192,
+        "relative_rms": 0.38257098265925166
+      },
+      "integer_projector_status": "complete",
+      "candidate_total_vision_error": {
+        "max_abs": 0.5865775346755981,
+        "rms": 0.014934742689636425,
+        "reference_rms": 0.03410454765778192,
+        "relative_rms": 0.437910593024055
+      },
+      "files": {
+        "integer-projector-trace.npz": "85ecc4f0f4be356650c7b56dfa129dac83aa7dbac09c88902592b8d057074893",
+        "projected.hybrid.npy": "8198637a2e1d7a1eebdf22684c9f798b705b488e127f557c5dc425791e1c5ee3",
+        "projected.integer.npy": "c1af8cfa0e26b1283d025cea75e64ef8071ea047a585f8981cbd9a7c8581cf93"
+      }
+    }
+  ],
+  "native_profile_adopted": false,
+  "held_out_quality_validated": false
+}
