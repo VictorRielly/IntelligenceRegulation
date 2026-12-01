@@ -976,6 +976,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 22:30 UTC, Lean for J: one level of the small receipt's commitment provably hides
+    [Claude Lean agent; statements read by Claude].** The hardest new part of J's privacy proof is
+    its "tower" commitment. Lean now proves that each of its later levels (and J's own) reveals
+    nothing about the hidden data beyond the claimed value, because the random padding always has
+    at least as many unknowns as the values opened. No leak was found. Still to prove: how the
+    levels compose, and the first level, which may change (D89). Merged locally.
     **Dec 1, 22:19 UTC, Lean for J: the first of ten steps is done [Claude Lean agent; read a second
     time by another agent; checked by Claude].** The production rule (D63) needs two Lean statements
     for the profile the pilots will use, J. Step one records every constant and check that J adds,
