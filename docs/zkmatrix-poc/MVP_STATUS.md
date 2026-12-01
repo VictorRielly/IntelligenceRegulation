@@ -976,6 +976,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 1, 23:41 UTC, Lean for J: the commitment's hash trees are covered too [Claude Lean agent;
+    checked by Claude].** The hiding result of 23:16 now includes every hash-tree root, path and
+    opened salt of the tower's later levels: a distinguisher's advantage is at most about 2^-216.
+    The step to the hashed challenges of a real receipt needs the receipt-level model from two later
+    Lean steps (J5, J9), so the next step is the tower's soundness (J2). Merged locally.
     **Dec 1, 23:40 UTC, receipt size, 8B: the small receipt is built, 38.4 MB a request against 818.7
     MB (D90) [MEASURED by Antigravity, three passes; merged-tree gate and read-back by Claude].**
     A development profile on the 8B shape with test weights (the shape of the 818.7 MB anchor, not
