@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-02: Claude researcher tick 92, do the 8B block's witness planes carry spare capacity (claude-cycle, queue item 148)
+
+**PASS, reading plus one scratch allocation check** (no web); no prover build or run, no Git. Triage material (the budget is a benchmark-only overlay setting; no protocol change). Clock at writing 2026-12-02T13:52Z.
+[Handoff](handoffs/20261202-claude-tick92-witness-plane-capacity.md).
+- **Capacity equals length for every retained plane at `W16R2_8B_T128_H24`; spread 0 bytes a block.** Tick 90's 296,030,208 B of planes a block and the charged 296,095,744 B (plane bytes plus 64 KiB, DERIVED) stand, so 116 blocks in 32 GiB, a four-lane peak of 98 blocks and the first trip at five lanes are unchanged.
+- **The helpers the item named do not build the shipped planes.** The profile's stack is `LowH24`, so `build_accuracy` runs `witness_accuracy.rs` (`quantized`, `quantized_with`, `normalized_par`, `residual_with`, `assign_with`); the matmul outputs are consumed by requantisation and never stored; every plane is `vec![0; n]`, `zeros(n)`, an exact `clone()` or an in-place fill (`fill_planes` puts the same vector back). `witness.rs`'s `build_shaped` runs only for the Legacy stack.
+- **MEASURED (scratch program, rayon 1.12.0):** `zeros(n)` (`with_capacity` plus `par_extend`), `vec![0; n]`, `clone()` and an indexed `par_iter().collect()` all give capacity exactly n at seven sizes from 1,000 to 12,595,257 words (28 of 28).
+- **Not charged by construction:** the Multiplicity planes (`Vec::new()` at the estimate) and the `SealedHistograms` box (`None` unless `HL_HOST_FAST_W2=1`, default off, not set in `deploy.json` by grep); queue item 151 prices the box if W2 is turned on. Test T-W2 (log plane length against capacity once) not scheduled. Effect on committed words and tokens per second: none. Not verified: any overlay log at the 8B profile; the device read-back allocation at the Legacy stack.
+
 ## 2026-12-02: Claude researcher tick 91, which code assumes the endpoint plane sits at offset 0 (claude-cycle, queue item 146)
 
 **PASS, reading only** (no web); no run, no build, no Git. Triage material (prices T-E2's work in items; a stacked endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-02T09:24Z.

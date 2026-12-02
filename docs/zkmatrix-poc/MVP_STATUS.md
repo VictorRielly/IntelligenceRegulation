@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 13:56 UTC, speed, 8B memory (tick 92) [READ from the code by the researcher, plus a scratch check of the
+    allocation forms; citations checked by Claude]:** every retained witness plane of the 8B profile is allocated at
+    exactly its length, so tick 90's memory charge per block (296,095,744 bytes, 116 blocks in 32 GiB) stands. The 8B
+    profile builds its planes in `witness_accuracy.rs` (its stack is LowH24), not in the helpers first named. Not
+    measured on a run.
     **Dec 2, 13:41 UTC, where the compute goes (D100) [MEASURED by Astra on a quiet machine, every set sampled; read
     by Claude]:** on both J profiles one phase dominates: the compact A/H opening and its authentication, 10.0 s of a
     21.5 s proof and 10.5 s of a 15.7 s check on the trained 3B J, 12.4 s of 27.9 s and 7.5 s of 9.2 s on the 8B small
