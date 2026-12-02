@@ -978,7 +978,7 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
-    **Dec 2, 12:19 UTC, Lean for J, the first rung (D98) [PROVED in Lean; merged after the lane's whole-tree build;
+    **Dec 2, 12:18 UTC, Lean for J, the first rung (D98) [PROVED in Lean; merged after the lane's whole-tree build;
     names re-checked by Claude]:** with J's first-rung shape frozen, the first rung is proved sound round by round for
     both of J's towers (the block's and the boundary's), and each whole tower's proved error fits its allowance
     (2^-104.02 against 2^-104.01 for the block; 2^-104.94 against 2^-104.75 for the boundary). The first-rung assumption
