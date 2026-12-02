@@ -892,3 +892,4 @@ mod tests {
         assert!(wide.iter().all(|c| c.0.terms() == 3));
     }
 }
+#[cfg(test)] #[path = "j4_census_export.rs"] mod j4_census_export;
