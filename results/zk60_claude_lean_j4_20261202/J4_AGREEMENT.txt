@@ -1,0 +1,28 @@
+# J4 agreement corpus and comparison (read Wed Dec  2 00:33:28 UTC 2026)
+corpus: j4_census_corpus.txt,  4696660 bytes (kept outside the repository)
+052922acc951cdde73ec24fe20539466e71445c3ab6ecc55713183afd81a874b  j4_census_corpus.txt
+negative-control record: j4_census_corpus_negctl.txt (4 records flipped)
+0dd2e30fec20031a26c4320f63c3abe0390a34c1c0eebd671ca900c4582ec355  j4_census_corpus_negctl.txt
+
+## Rust export (guard run "run_id": "4e2b0831a495")
+J4 corpus: 4696660 bytes, 79 accepted and 265 refused censuses, 32 pair cases, written to j4_census_corpus.txt
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1246 filtered out; finished in 0.05s
+
+## Lean comparison (guard run "run_id": "d7509adf231b")
+J4CorpusCheck: 72 schedule records, 79 accepted and 265 refused censuses, 32 pair runs; 448 checks, 0 failed
+
+## Negative control 1: flipped records (guard run "run_id": "c3312c5abba3"); must fail
+FAILED SCHED B 26 i: Rust 53, Lean none
+FAILED CASE valid3: Rust R 5, Lean A
+FAILED CASE cmzero_at27: Rust A, Lean R 27
+FAILED PAIR swap_at1: Rust A, Lean R 1
+J4CorpusCheck: 72 schedule records, 79 accepted and 265 refused censuses, 32 pair runs; 448 checks, 4 failed
+
+## Negative control 2: Lean census without the cm != 0 check (--mutant; guard run "run_id": "a9aa3c0a0994"); must fail
+FAILED CASE cmzero_at0: Rust R 0, Lean A
+FAILED CASE cmzero_at1: Rust R 1, Lean A
+FAILED CASE cmzero_at2: Rust R 2, Lean A
+FAILED CASE cmzero_at27: Rust R 27, Lean A
+FAILED CASE cmzero_at52: Rust R 52, Lean A
+FAILED CASE cmzero_at53: Rust R 53, Lean A
+J4CorpusCheck (MUTANT census, negative control): 72 schedule records, 79 accepted and 265 refused censuses, 32 pair runs; 448 checks, 6 failed
