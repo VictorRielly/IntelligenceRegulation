@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 09:25 UTC, receipt size, endpoint plane (tick 91) [READ from the code by the researcher; citations checked
+    by Claude]:** the assumption that the endpoint plane starts at offset 0 lives in two places only (the argument's
+    endpoint table and the verifier's endpoint check); every other reader takes offsets from the slices. Changing the
+    plane count is the longer list: 13 change groups, including a hard-coded boundary row (`endpoint_rows + 1`) at 4
+    production sites and 6 tests. No consumer outside the private block pins a row count. A count, not a run.
     **Dec 2, 08:59 UTC, speed and Lean: the night's merges and one count [MERGED after gates; COUNTED by Astra's
     census; batch 4's speed NOT yet measured]:** batch 4 of the small-receipt speed work (D89 step 1, more GPU offload) is
     merged locally after three gates: every profile's receipts stay byte-identical, and the prover suite passes (1,084

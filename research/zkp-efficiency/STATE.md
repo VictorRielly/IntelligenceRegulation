@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-02: Claude researcher tick 91, which code assumes the endpoint plane sits at offset 0 (claude-cycle, queue item 146)
+
+**PASS, reading only** (no web); no run, no build, no Git. Triage material (prices T-E2's work in items; a stacked endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-02T09:24Z.
+[Handoff](handoffs/20261202-claude-tick91-endpoint-offset-zero-assumptions.md).
+- **Offset 0 is two literals:** `B::endpoint`'s `slices: [(0, ONE)]` (`argument.rs:2634-2638`) and `check_endpoint_opening`'s `part_rows(parts[0]) == 0..data` with one claim and challenge groups `&[1]` (`protocol.rs:387-402`, twelve call sites); the token path repeats them (`token_io.rs:1327-1342`, Lean `StageVerifyExec.lean:186-205`). Table fills, fold cache, `mask_eval_eq`, `build_claim` and `io_claim_list_len` read offsets from `p.slices` or work in `log` and need no change.
+- **The longer list is plane count, not offset:** thirteen change groups: geometry (`endpoint_geometry`, default `io_mask_row`, `RunShape::data_rows`, declared `endpoint_rows` per profile), a hard-coded `endpoint_rows + 1` for the boundary's declared rows at four production sites (`run.rs:818`, `token_io/run.rs:397`, `token_io/classify.rs:1704`, `run_fork.rs:2726`; refused by ruling M-1 at `boundary.rs:149`; pinned by six tests and Lean source text), two prepared owners and two `CommittedZk`, the opening position (a stacked commitment opens once, after the last stage's claim), the wire (two openings of one group, `wire.rs`, `run_fork_wire.rs`, `shape.rs:2906`) and the run statement file's `data_rows`.
+- **Fail branch not met:** no consumer outside `private_block` pins a row count; the policy frame carries context, scales and two roots only (`private_block.rs:1458-1467`). Lean takes the pair rows as parameters but models `.inp` and `.out` as two commitments, so a stacked one needs a `Cm` merge (not read to the end). Test T-E3 (new profile beside an old one; old run tests unchanged, stacked run verifies) not scheduled. Effect on words and tokens/s: none. Not verified: no test run; statement-file consumers beyond the Rust writer; `classify.rs` outside `token_io/`.
+
 ## 2026-12-02: Claude researcher tick 90, does the 32 GiB witness budget trip at four lanes at 8B (claude-cycle, queue item 142)
 
 **PASS with a correction to tick 84, reading and arithmetic plus an event model** (no web); no run, no build, no Git. Triage material (a setting of the benchmark-only overlay; no protocol change). Clock at writing 2026-12-02T04:18Z.
