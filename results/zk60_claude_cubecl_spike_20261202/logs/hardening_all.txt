@@ -1,0 +1,71 @@
+== probe  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  a+b (wrapping)            65544 /  65544 equal to the CPU
+  a-b (wrapping)            65544 /  65544 equal to the CPU
+  a*b low 64                65544 /  65544 equal to the CPU
+  mul_hi(a,b) (u64)         65544 /  65544 equal to the CPU
+  gl_add                    65542 /  65542 equal to the CPU
+  gl_sub                    65542 /  65542 equal to the CPU
+  gl_mul (32-bit limbs)     65542 /  65542 equal to the CPU
+  gl_mul (mul_hi)           65542 /  65542 equal to the CPU
+probe: PASS
+== identity  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+-- forward NTT, 1 row, tables 2^21 (seed = 0xD97 + log_n)
+  2^12  cpu 55310a73510c9521  cubecl(limbs) 55310a73510c9521  cubecl(mul_hi) 55310a73510c9521  cubecl(64-bit addr) 55310a73510c9521  hashline-kernels 55310a73510c9521  -> EQUAL
+  2^16  cpu 73164a4038215539  cubecl(limbs) 73164a4038215539  cubecl(mul_hi) 73164a4038215539  cubecl(64-bit addr) 73164a4038215539  hashline-kernels 73164a4038215539  -> EQUAL
+  2^20  cpu 9b7f83c2f35cd12d  cubecl(limbs) 9b7f83c2f35cd12d  cubecl(mul_hi) 9b7f83c2f35cd12d  cubecl(64-bit addr) 9b7f83c2f35cd12d  hashline-kernels 9b7f83c2f35cd12d  -> EQUAL
+  2^21  cpu 845b67102200c041  cubecl(limbs) 845b67102200c041  cubecl(mul_hi) 845b67102200c041  cubecl(64-bit addr) 845b67102200c041  hashline-kernels 845b67102200c041  -> EQUAL
+-- the commitment's row encoding through hashline's public API (gpu::metal_commit + columns),
+   plain form, inv_rate 2, 2 rows: rows of 2^(k-1) -> inverse NTT x 1/n -> zero-padded forward NTT of 2^k
+  2^12  cpu 213fcecf53db9b61  cubecl 213fcecf53db9b61  cubecl(64-bit addr) 213fcecf53db9b61  hashline metal_commit 213fcecf53db9b61  -> EQUAL
+  2^16  cpu 5175728c39ee6a38  cubecl 5175728c39ee6a38  cubecl(64-bit addr) 5175728c39ee6a38  hashline metal_commit 5175728c39ee6a38  -> EQUAL
+  2^20  cpu d71199d731a30d92  cubecl d71199d731a30d92  cubecl(64-bit addr) d71199d731a30d92  hashline metal_commit d71199d731a30d92  -> EQUAL
+  2^21  cpu 82bc06e1e046fe02  cubecl 82bc06e1e046fe02  cubecl(64-bit addr) 82bc06e1e046fe02  hashline metal_commit 82bc06e1e046fe02  -> EQUAL
+identity: PASS
+== zk  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+   MODE_ZK hiding encoding (pads + coset 7), column leaves unkeyed (legacy) and keyed (D19 column key of
+   profile "cubecl-spike/d97-hardening/keyed-test/1"), salted leaves (leaf key) and Merkle root (node key); seeded test coins
+  2^12 rows 3   n 2^11 q 280 legacy  enc: cpu 1fd064849752f501 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 97746f9fadc2fe09 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 4db7929959baa3cc cubecl EQUAL -> PASS
+  2^12 rows 3   n 2^11 q 280 keyed   enc: cpu 1fd064849752f501 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu a3973c3cbaae855f cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu fb9bb655651fe129 cubecl EQUAL -> PASS
+  2^13 rows 3   n 2^12 q 280 legacy  enc: cpu 79fdf73f6014ea63 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu b953bf08b0a3f519 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu f8a345f0217646de cubecl EQUAL -> PASS
+  2^13 rows 3   n 2^12 q 280 keyed   enc: cpu 79fdf73f6014ea63 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu cb7f499fd0698328 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu b6fbca78307f55c8 cubecl EQUAL -> PASS
+  2^14 rows 3   n 2^13 q 280 legacy  enc: cpu cbf2bb3c3dca3e95 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 5e72e2fc64bfa6eb cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu e8e0649a1d13ef1a cubecl EQUAL -> PASS
+  2^14 rows 3   n 2^13 q 280 keyed   enc: cpu cbf2bb3c3dca3e95 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 32813e2583ef8067 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 3709a18eedc51d51 cubecl EQUAL -> PASS
+  2^15 rows 3   n 2^14 q 280 legacy  enc: cpu 298e31f2468ab9d3 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu b5781ceaacb1f57e cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 4027f9b20c3571b2 cubecl EQUAL -> PASS
+  2^15 rows 3   n 2^14 q 280 keyed   enc: cpu 298e31f2468ab9d3 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu b2ce26620dca2aae cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 1885645a72a7b7b5 cubecl EQUAL -> PASS
+  2^16 rows 3   n 2^15 q 280 legacy  enc: cpu 21bb06f994f5f8b8 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 0c72ea68b78ec386 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 6a31ee16dba9ad91 cubecl EQUAL -> PASS
+  2^16 rows 3   n 2^15 q 280 keyed   enc: cpu 21bb06f994f5f8b8 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 15e0cf04e10a482d cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu a87b8929d74fe820 cubecl EQUAL -> PASS
+  2^17 rows 3   n 2^16 q 280 legacy  enc: cpu f44b4ff2471d016f cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu a53296443af88e69 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu dbc5d94630388a34 cubecl EQUAL -> PASS
+  2^17 rows 3   n 2^16 q 280 keyed   enc: cpu f44b4ff2471d016f cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu d245f16be091d386 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 63d4191fcb882aa8 cubecl EQUAL -> PASS
+  2^18 rows 3   n 2^17 q 280 legacy  enc: cpu 8e76538f366f4448 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu e14479b15c4b1ce5 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 9559722154d1406c cubecl EQUAL -> PASS
+  2^18 rows 3   n 2^17 q 280 keyed   enc: cpu 8e76538f366f4448 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 3329ee0893599e23 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 5087385bf2eb98b9 cubecl EQUAL -> PASS
+  2^19 rows 3   n 2^18 q 280 legacy  enc: cpu 969c8585c30a0c6a cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 7d00eb9413b68288 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 333c8d246ed104ef cubecl EQUAL -> PASS
+  2^19 rows 3   n 2^18 q 280 keyed   enc: cpu 969c8585c30a0c6a cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu a44d528829105ffe cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu e329fa169dc9c29e cubecl EQUAL -> PASS
+  2^20 rows 3   n 2^19 q 280 legacy  enc: cpu ce9a7b5a6c7d451e cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu cf38cea5798daab2 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 1bcc1ff4fbb67702 cubecl EQUAL -> PASS
+  2^20 rows 3   n 2^19 q 280 keyed   enc: cpu ce9a7b5a6c7d451e cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu f955619c9217b350 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 6d6630af5691eabf cubecl EQUAL -> PASS
+  2^21 rows 3   n 2^20 q 280 legacy  enc: cpu ca7a9e29d1614655 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 7af7e5e111020c8b cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 35b4ccd96cec4e1a cubecl EQUAL -> PASS
+  2^21 rows 3   n 2^20 q 280 keyed   enc: cpu ca7a9e29d1614655 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu bebbd2b4db710475 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu cb883b0cce685c3b cubecl EQUAL -> PASS
+  2^12 rows 300 n 2^11 q 280 legacy  enc: cpu 0baa9e0adc76ac7d cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 845dce8887b402db cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu f63dfcb6913ad878 cubecl EQUAL -> PASS
+  2^12 rows 300 n 2^11 q 280 keyed   enc: cpu 0baa9e0adc76ac7d cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu ec35a5d0a63c6a49 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 761651d16208ccd7 cubecl EQUAL -> PASS
+  2^12 rows 3   n 2^9 q 600 legacy  enc: cpu 3486cb8b3ab0dee8 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 92ac6f8b7777113a cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 4ee2475d89ee0ed6 cubecl EQUAL -> PASS
+  2^12 rows 3   n 2^9 q 600 keyed   enc: cpu 3486cb8b3ab0dee8 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | leaves: cpu 0650bca0e9d974d6 cubecl EQUAL (64-bit EQUAL) hashline EQUAL | salted root: cpu 6bc102e048f052ab cubecl EQUAL -> PASS
+zk: PASS
+== blake3  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  64 rows x 2^16 columns (1 chunk(s) a column) plain : cpu 94e2ed70e48b83cd  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  64 rows x 2^16 columns (1 chunk(s) a column) keyed : cpu dbb9993d7a1d1594  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  512 rows x 2^16 columns (4 chunk(s) a column) plain : cpu c221dd0ebb2d7317  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  512 rows x 2^16 columns (4 chunk(s) a column) keyed : cpu 2f3506e184b8d275  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  0 rows x 256 columns plain : cubecl EQUAL the CPU (BLAKE3 of the empty input) -> PASS
+  0 rows x 256 columns keyed : cubecl EQUAL the CPU (BLAKE3 of the empty input) -> PASS
+blake3 leaves: PASS
+== addr  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  64-bit addressing: 36 offsets (17 of them > u32::MAX) equal to exact u64 arithmetic -> PASS
+  32-bit addressing: 36 offsets (17 of them > u32::MAX) equal to the exact value mod 2^32 (the wrap the probe must see) -> PASS
+  host: rows x 2^31 x 2^33 overflows: PASS
+  host: forced 32-bit on 2^32 elements refused: PASS
+  host: u32::MAX elements stay 32-bit: PASS
+  host: u32::MAX + 1 elements pick 64-bit: PASS
+  host: short buffers refused: PASS
+  host: zero rows launch nothing: PASS
+  host: MODE_ZK without pads refused: PASS
+addr: PASS
+== all: probe PASS, identity PASS, zk PASS, blake3 PASS, addr PASS

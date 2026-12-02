@@ -11,6 +11,19 @@
 //!         columns of stride-2^11 groups, two stages per pass.
 //!
 //! Same twiddles, same butterflies, same order of stages: the words are the CPU's.
+//!
+//! ADDRESSING (hardening). Every kernel is `address_type = "dynamic"`: the host
+//! picks the width of `usize` per launch, 32-bit while every buffer has at most
+//! u32::MAX elements (`AddressType::from_len`), 64-bit above. Every index into a
+//! global buffer is formed in `usize` by [`row_off`] / [`pad_off`]; only in-row
+//! positions (< 2^log_n <= 2^31) and twiddle indices (< 2^max_log <= 2^31) stay in
+//! u32. The host sizes are checked (`checked_mul`, explicit errors, no truncating
+//! casts), and zero rows launch nothing.
+//!
+//! HEAD INPUT MODES: copy (a plain NTT), the zero-padded RS row, and the hiding
+//! row of `MODE_ZK` (zkp-core `encode_buffer.rs` `initialize_row`, hashline's
+//! `head_input` mode 2): coefficients minus the row's pads, the pads appended,
+//! all times the coset powers.
 
 use cubecl::prelude::*;
 use cubecl::server::Handle;
@@ -23,9 +36,24 @@ pub const TILE_LOG: u32 = 11;
 pub const TILE: u32 = 1 << TILE_LOG;
 
 /// Head input mode: 0 = natural-order copy (a plain NTT), 1 = the zero-padded
-/// RS row (`rs_encode`: coefficients below 2^log_src, zeros above).
+/// RS row (`rs_encode`: coefficients below 2^log_src, zeros above), 2 = the
+/// hiding row (`MODE_ZK`).
 pub const MODE_COPY: u32 = 0;
 pub const MODE_PLAIN: u32 = 1;
+pub const MODE_ZK: u32 = 2;
+
+/// The address of word 0 of row `r` of rows of 2^log words: `r << log`, formed
+/// in `usize` (64-bit under `AddressType::U64`).
+#[cube]
+pub fn row_off(r: u32, log: u32) -> usize {
+    usize::cast_from(r) << usize::cast_from(log)
+}
+
+/// The address of pad 0 of row `r` (rows of q pads): `r * q` in `usize`.
+#[cube]
+pub fn pad_off(r: u32, q: u32) -> usize {
+    usize::cast_from(r) * usize::cast_from(q)
+}
 
 #[cube]
 fn fmul(x: u64, w: u64, #[comptime] mulhi: bool) -> u64 {
@@ -51,15 +79,73 @@ fn head_mul(s: u32, k: u32, x: u64, hw: &[u64], hx: &[u32], #[comptime] pow2: u3
     r
 }
 
-#[cube(launch_unchecked)]
+/// Position i (< 2^log_n) of row r of the transform's input, per mode
+/// (hashline `head_input`; zkp-core `encode_buffer.rs` `initialize_row`):
+///   COPY:  src[r << log_n + i]
+///   PLAIN: i < ns ? src[r << log_src + i] : 0                  (ns = 2^log_src)
+///   ZK:    i < ns:          (c_i - (i < q ? pad_i : 0)) * pows_i
+///          ns <= i < ns+q:  (ns + j < q ? pad_j - pad_{ns+j} : pad_j) * pows_i,  j = i - ns
+///          above:           0
+#[cube]
+#[allow(clippy::too_many_arguments)]
+fn head_input(
+    src: &[u64],
+    pads: &[u64],
+    pows: &[u64],
+    r: u32,
+    i: u32,
+    log_n: u32,
+    log_src: u32,
+    q: u32,
+    #[comptime] mode: u32,
+    #[comptime] mulhi: bool,
+) -> u64 {
+    let mut x = 0u64;
+    if comptime![mode == 0] {
+        x = src[row_off(r, log_n) + usize::cast_from(i)];
+    } else {
+        let ns = 1u32 << log_src;
+        if comptime![mode == 1] {
+            if i < ns {
+                x = src[row_off(r, log_src) + usize::cast_from(i)];
+            }
+        } else {
+            let pb = pad_off(r, q);
+            if i < ns {
+                let c = src[row_off(r, log_src) + usize::cast_from(i)];
+                let mut v = c;
+                if i < q {
+                    v = gl_sub(c, pads[pb + usize::cast_from(i)]);
+                }
+                x = fmul(v, pows[usize::cast_from(i)], mulhi);
+            } else {
+                if i < ns + q {
+                    let j = i - ns;
+                    let pj = pads[pb + usize::cast_from(j)];
+                    let mut v = pj;
+                    if ns + j < q {
+                        v = gl_sub(pj, pads[pb + usize::cast_from(ns + j)]);
+                    }
+                    x = fmul(v, pows[usize::cast_from(i)], mulhi);
+                }
+            }
+        }
+    }
+    x
+}
+
+#[cube(launch_unchecked, address_type = "dynamic")]
 #[allow(clippy::too_many_arguments)]
 pub fn k_head(
     src: &[u64],
+    pads: &[u64],
+    pows: &[u64],
     dst: &mut [u64],
     hw: &[u64],
     hx: &[u32],
     log_n: u32,
     log_src: u32,
+    q: u32,
     scale: u64,
     apply_scale: u32,
     #[comptime] mode: u32,
@@ -79,15 +165,7 @@ pub fn k_head(
     let mut k = tid;
     while k < tile {
         let i = rev_bits(base + k, log_n);
-        let mut x = 0u64;
-        if comptime![mode == 0] {
-            x = src[usize::cast_from((r << log_n) + i)];
-        } else {
-            if i < (1u32 << log_src) {
-                x = src[usize::cast_from((r << log_src) + i)];
-            }
-        }
-        sh[usize::cast_from(k)] = x;
+        sh[usize::cast_from(k)] = head_input(src, pads, pows, r, i, log_n, log_src, q, mode, mulhi);
         k += nth;
     }
     sync_cube();
@@ -144,7 +222,7 @@ pub fn k_head(
         sync_cube();
         s0 += 1u32;
     }
-    let out0 = (r << log_n) + base;
+    let out0 = row_off(r, log_n) + usize::cast_from(base);
     let mut k = tid;
     while k < tile {
         let x = sh[usize::cast_from(k)];
@@ -152,12 +230,12 @@ pub fn k_head(
         if apply_scale != 0u32 {
             y = fmul(x, scale, mulhi);
         }
-        dst[usize::cast_from(out0 + k)] = y;
+        dst[out0 + usize::cast_from(k)] = y;
         k += nth;
     }
 }
 
-#[cube(launch_unchecked)]
+#[cube(launch_unchecked, address_type = "dynamic")]
 #[allow(clippy::too_many_arguments)]
 pub fn k_tail(
     a: &mut [u64],
@@ -174,12 +252,12 @@ pub fn k_tail(
     let g = log_n - 11u32;
     let cc = 2048u32 >> g; // consecutive groups per cube
     let low0 = CUBE_POS_X * cc;
-    let row = CUBE_POS_Y << log_n;
+    let row = row_off(CUBE_POS_Y, log_n);
     let mut t = tid;
     while t < 2048u32 {
         let c = t % cc;
         let h = t / cc;
-        sh[usize::cast_from(h * cc + c)] = a[usize::cast_from(row + low0 + c + (h << 11u32))];
+        sh[usize::cast_from(h * cc + c)] = a[row + usize::cast_from(low0 + c + (h << 11u32))];
         t += nth;
     }
     sync_cube();
@@ -259,7 +337,7 @@ pub fn k_tail(
         if apply_scale != 0u32 {
             y = fmul(x, scale, mulhi);
         }
-        a[usize::cast_from(row + low0 + c + (h << 11u32))] = y;
+        a[row + usize::cast_from(low0 + c + (h << 11u32))] = y;
         t += nth;
     }
 }
@@ -297,6 +375,38 @@ pub fn u32_bytes(v: &[u32]) -> &[u8] {
 pub fn to_u64s(b: &[u8]) -> Vec<u64> {
     b.chunks_exact(8).map(|c| u64::from_le_bytes(c.try_into().unwrap())).collect()
 }
+pub fn to_u32s(b: &[u8]) -> Vec<u32> {
+    b.chunks_exact(4).map(|c| u32::from_le_bytes(c.try_into().unwrap())).collect()
+}
+
+/// `a * b` or an error naming `what` (every host size goes through this).
+pub fn mul_checked(a: usize, b: usize, what: &str) -> Result<usize, String> {
+    a.checked_mul(b).ok_or_else(|| format!("{what}: {a} x {b} overflows usize"))
+}
+
+/// The address width for a launch whose largest buffer holds `max_elems`
+/// elements: the forced one if any (it must be able to address them), else
+/// 32-bit up to u32::MAX elements and 64-bit above.
+pub fn pick_address(forced: Option<AddressType>, max_elems: usize) -> Result<AddressType, String> {
+    let need = AddressType::from_len(max_elems);
+    match forced {
+        Some(AddressType::U32) if need == AddressType::U64 => {
+            Err(format!("32-bit addressing forced for a buffer of {max_elems} elements (> u32::MAX)"))
+        }
+        Some(a) => Ok(a),
+        None => Ok(need),
+    }
+}
+
+/// The hiding row's inputs on the device: rows x q pads (row-major) and the
+/// coset powers h^i, i < 2^log_n of the forward transform.
+pub struct ZkInputs<'a> {
+    pub pads: &'a Handle,
+    pub pads_len: usize,
+    pub pows: &'a Handle,
+    pub pows_len: usize,
+    pub q: u32,
+}
 
 /// Device-resident twiddle tables (forward, inverse) for one max_log.
 pub struct CubeNtt {
@@ -309,6 +419,9 @@ pub struct CubeNtt {
     pub pow2: u32,
     pub mulhi: bool,
     pub threads: u32,
+    /// None: the width [`pick_address`] chooses per launch; Some: forced (the
+    /// addressing bench and the 64-bit identity pass).
+    pub addr: Option<AddressType>,
 }
 
 impl CubeNtt {
@@ -325,36 +438,81 @@ impl CubeNtt {
         let tw = [client.create_from_slice(fp_bytes(fw)), client.create_from_slice(fp_bytes(inv))];
         let hw = [client.create_from_slice(fp_bytes(&hwf)), client.create_from_slice(fp_bytes(&hwi))];
         let hx = [client.create_from_slice(u32_bytes(&hxf)), client.create_from_slice(u32_bytes(&hxi))];
-        CubeNtt { client, max_log, tw, tw_len: fw.len(), hw, hx, pow2, mulhi, threads: 512 }
+        CubeNtt { client, max_log, tw, tw_len: fw.len(), hw, hx, pow2, mulhi, threads: 512, addr: None }
+    }
+
+    pub fn with_addr(mut self, addr: Option<AddressType>) -> CubeNtt {
+        self.addr = addr;
+        self
     }
 
     /// Enqueue the transform of `rows` rows of 2^log_n from `src` into `dst`
-    /// (out of place; `dst` holds rows * 2^log_n words). `inverse` selects the
-    /// inverse twiddles; `scale` multiplies every output. `mode`/`log_src` as
-    /// in the head kernel.
+    /// (out of place; `dst` holds `dst_len >= rows * 2^log_n` words). `inverse`
+    /// selects the inverse twiddles; `scale` multiplies every output. `mode` /
+    /// `log_src` as in the head kernel; `zk` is required for (only) `MODE_ZK`.
+    /// Every size is checked; zero rows enqueue nothing. Returns the address
+    /// width used.
     #[allow(clippy::too_many_arguments)]
     pub fn enqueue(
-        &self, src: &Handle, src_len: usize, dst: &Handle, rows: u32, log_n: u32, log_src: u32, mode: u32,
-        inverse: bool, scale: Option<u64>,
-    ) {
-        assert!(log_n >= 1 && log_n <= self.max_log && log_n <= TILE_LOG + 11);
+        &self, src: &Handle, src_len: usize, dst: &Handle, dst_len: usize, rows: u32, log_n: u32, log_src: u32, mode: u32,
+        inverse: bool, scale: Option<u64>, zk: Option<&ZkInputs>,
+    ) -> Result<AddressType, String> {
+        if log_n < 1 || log_n > self.max_log || log_n > TILE_LOG + 11 {
+            return Err(format!("ntt: log_n = {log_n} outside 1..={}", self.max_log.min(TILE_LOG + 11)));
+        }
+        if log_src > log_n || (mode == MODE_COPY && log_src != log_n) {
+            return Err(format!("ntt: log_src = {log_src} does not fit log_n = {log_n} in mode {mode}"));
+        }
+        let n = 1usize << log_n;
+        let n_total = mul_checked(rows as usize, n, "ntt: rows x 2^log_n")?;
+        let src_need = mul_checked(rows as usize, 1usize << log_src, "ntt: rows x 2^log_src")?;
+        if src_len < src_need || dst_len < n_total {
+            return Err(format!("ntt: buffers of {src_len} / {dst_len} words for {rows} rows of 2^{log_src} -> 2^{log_n}"));
+        }
+        let mut max_elems = src_len.max(dst_len).max(self.tw_len);
+        let (pads, pads_len, pows, pows_len, q) = match (mode, zk) {
+            (MODE_ZK, Some(z)) => {
+                let q = z.q as usize;
+                if (1usize << log_src) + q > n {
+                    return Err(format!("ntt zk: 2^{log_src} + q = {q} exceeds 2^{log_n}"));
+                }
+                if z.pads_len < mul_checked(rows as usize, q, "ntt zk: rows x q")? || z.pows_len < n {
+                    return Err(format!("ntt zk: {} pads / {} powers for {rows} rows x q = {q}, 2^{log_n}", z.pads_len, z.pows_len));
+                }
+                max_elems = max_elems.max(z.pads_len).max(z.pows_len);
+                (z.pads, z.pads_len, z.pows, z.pows_len, z.q)
+            }
+            (MODE_ZK, None) => return Err("ntt: MODE_ZK without pads and powers".into()),
+            (_, Some(_)) => return Err("ntt: pads and powers given outside MODE_ZK".into()),
+            (_, None) => (src, src_len, src, src_len, 0u32),
+        };
+        let addr = pick_address(self.addr, max_elems)?;
+        if rows == 0 {
+            return Ok(addr);
+        }
         let t = inverse as usize;
         let l = log_n.min(TILE_LOG);
         let tile = 1u32 << l;
-        let n_total = (rows as usize) << log_n;
         let head_scales = scale.is_some() && log_n <= TILE_LOG;
         let th = (tile / 4).clamp(1, self.threads);
+        // SAFETY: every index the kernels form is below the lengths checked above
+        // (rows x 2^log_n outputs, rows x 2^log_src inputs, rows x q pads, 2^log_n
+        // powers, the 2^max_log twiddle tables) and `addr` can address them all
         unsafe {
             k_head::launch_unchecked(
                 &self.client,
                 CubeCount::Static((1u32 << log_n) / tile, rows, 1),
                 CubeDim::new_1d(th),
+                addr,
                 BufferArg::from_raw_parts(src.clone(), src_len),
-                BufferArg::from_raw_parts(dst.clone(), n_total),
+                BufferArg::from_raw_parts(pads.clone(), pads_len),
+                BufferArg::from_raw_parts(pows.clone(), pows_len),
+                BufferArg::from_raw_parts(dst.clone(), dst_len),
                 BufferArg::from_raw_parts(self.hw[t].clone(), 1024),
                 BufferArg::from_raw_parts(self.hx[t].clone(), 32),
                 log_n,
                 log_src,
+                q,
                 scale.unwrap_or(1),
                 head_scales as u32,
                 mode,
@@ -369,7 +527,8 @@ impl CubeNtt {
                     &self.client,
                     CubeCount::Static(1u32 << (log_n - TILE_LOG), rows, 1),
                     CubeDim::new_1d(th),
-                    BufferArg::from_raw_parts(dst.clone(), n_total),
+                    addr,
+                    BufferArg::from_raw_parts(dst.clone(), dst_len),
                     BufferArg::from_raw_parts(self.tw[t].clone(), self.tw_len),
                     log_n,
                     self.max_log,
@@ -379,26 +538,41 @@ impl CubeNtt {
                 );
             }
         }
+        Ok(addr)
     }
 
     /// Forward NTT of `rows` rows (host in, host out).
-    pub fn forward_host(&self, data: &[u64], rows: u32, log_n: u32) -> Vec<u64> {
+    pub fn forward_host(&self, data: &[u64], rows: u32, log_n: u32) -> Result<Vec<u64>, String> {
+        let bytes = mul_checked(data.len(), 8, "forward_host bytes")?;
         let src = self.client.create_from_slice(as_bytes(data));
-        let dst = self.client.empty(data.len() * 8);
-        self.enqueue(&src, data.len(), &dst, rows, log_n, log_n, MODE_COPY, false, None);
-        to_u64s(&self.client.read_one_unchecked(dst))
+        let dst = self.client.empty(bytes);
+        self.enqueue(&src, data.len(), &dst, data.len(), rows, log_n, log_n, MODE_COPY, false, None, None)?;
+        Ok(to_u64s(&self.client.read_one_unchecked(dst)))
     }
 
-    /// The commitment's row encoding as hashline's `metal_commit` computes it
-    /// (plain form): every row of 2^log_n evaluations -> inverse NTT (x 1/n) ->
-    /// zero-padded forward NTT of 2^log_nn.
-    pub fn commit_encode_host(&self, data: &[u64], rows: u32, log_n: u32, log_nn: u32) -> Vec<u64> {
+    /// The commitment's row encoding as hashline's `metal_commit` /
+    /// `metal_commit_zk` compute it: every row of 2^log_n evaluations -> inverse
+    /// NTT (x 1/n) -> forward NTT of 2^log_nn whose input is the zero-padded row
+    /// (`zk` None) or the hiding row (`zk`: pads rows x q, coset powers
+    /// 2^log_nn). Returns the device encoding (rows x 2^log_nn words).
+    pub fn commit_encode(
+        &self, src: &Handle, rows: u32, log_n: u32, log_nn: u32, zk: Option<&ZkInputs>,
+    ) -> Result<(Handle, usize), String> {
+        let n_words = mul_checked(rows as usize, 1usize << log_n, "encode: rows x n")?;
+        let e_words = mul_checked(rows as usize, 1usize << log_nn, "encode: rows x nn")?;
         let ninv = Fp::new(1u64 << log_n).inv().0;
+        let t = self.client.empty(mul_checked(n_words.max(1), 8, "encode: t bytes")?);
+        let e = self.client.empty(mul_checked(e_words.max(1), 8, "encode: e bytes")?);
+        self.enqueue(src, n_words, &t, n_words, rows, log_n, log_n, MODE_COPY, true, Some(ninv), None)?;
+        let mode = if zk.is_some() { MODE_ZK } else { MODE_PLAIN };
+        self.enqueue(&t, n_words, &e, e_words, rows, log_nn, log_n, mode, false, None, zk)?;
+        Ok((e, e_words))
+    }
+
+    /// `commit_encode` from host data back to the host.
+    pub fn commit_encode_host(&self, data: &[u64], rows: u32, log_n: u32, log_nn: u32) -> Result<Vec<u64>, String> {
         let src = self.client.create_from_slice(as_bytes(data));
-        let t = self.client.empty(data.len() * 8);
-        let e = self.client.empty(((rows as usize) << log_nn) * 8);
-        self.enqueue(&src, data.len(), &t, rows, log_n, log_n, MODE_COPY, true, Some(ninv));
-        self.enqueue(&t, data.len(), &e, rows, log_nn, log_n, MODE_PLAIN, false, None);
-        to_u64s(&self.client.read_one_unchecked(e))
+        let (e, _) = self.commit_encode(&src, rows, log_n, log_nn, None)?;
+        Ok(to_u64s(&self.client.read_one_unchecked(e)))
     }
 }

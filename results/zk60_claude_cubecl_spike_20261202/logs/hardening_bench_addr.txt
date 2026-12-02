@@ -1,0 +1,7 @@
+== bench-addr  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  NTT 2^20 x 1  runs 50: median GPU ms  hashline 0.283  CubeCL U32 0.249  CubeCL U64 0.252  | U64/U32 x1.012  U32/hashline x0.881  U64/hashline x0.891
+  NTT 2^21 x 1  runs 50: median GPU ms  hashline 0.328  CubeCL U32 0.278  CubeCL U64 0.282  | U64/U32 x1.014  U32/hashline x0.849  U64/hashline x0.861
+  NTT 2^20 x 16 runs 50: median GPU ms  hashline 2.086  CubeCL U32 1.857  CubeCL U64 1.909  | U64/U32 x1.028  U32/hashline x0.890  U64/hashline x0.915
+  NTT 2^21 x 16 runs 50: median GPU ms  hashline 4.220  CubeCL U32 3.816  CubeCL U64 3.908  | U64/U32 x1.024  U32/hashline x0.904  U64/hashline x0.926
+  leaves 64 x 2^16, runs 50: median GPU ms  U32 0.059  U64 0.062  | U64/U32 x1.051
+  leaves 512 x 2^16, runs 50: median GPU ms  U32 0.552  U64 0.567  | U64/U32 x1.027

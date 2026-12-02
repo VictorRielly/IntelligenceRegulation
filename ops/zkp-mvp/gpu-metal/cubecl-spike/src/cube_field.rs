@@ -129,7 +129,7 @@ pub fn rev_bits(i: u32, log_n: u32) -> u32 {
 /// The probe: for each pair, the raw 64-bit operations and the field operations.
 /// out[8i..8i+8] = (a+b wrapping, a-b wrapping, a*b wrapping (low 64), mul_hi(a,b),
 ///                  gl_add, gl_sub, gl_mul (limbs), gl_mul (mul_hi))
-#[cube(launch_unchecked)]
+#[cube(launch_unchecked, address_type = "dynamic")]
 pub fn k_probe(a: &[u64], b: &[u64], out: &mut [u64]) {
     let i = ABSOLUTE_POS;
     if i < a.len() {

@@ -140,15 +140,22 @@ impl HlMetal {
         Timed { gpu_s: gpu_span(cb), wall_s }
     }
 
-    /// hashline's `encode_hash` with HL_A28_HASH on (its default), unkeyed:
-    /// `k_hash_chunk` (64-thread groups, a (column, chunk) grid), then
-    /// `k_hash_merge` (dispatch_2d: min(256, max) threads) when a column has
-    /// more than one chunk. One command buffer, waited on.
-    pub fn leaves(&self, enc_buf: &Buffer, cvs: &Buffer, leaves: &Buffer, rows: u64, nn: u64) -> Timed {
+    /// hashline's `encode_hash` with HL_A28_HASH on (its default), unkeyed
+    /// (`key` None) or keyed (`keyed = 1`, the key's 8 little-endian words, as
+    /// `commit_impl` builds `HashArgs`): `k_hash_chunk` (64-thread groups, a
+    /// (column, chunk) grid), then `k_hash_merge` (dispatch_2d: min(256, max)
+    /// threads) when a column has more than one chunk. One command buffer, waited on.
+    pub fn leaves(&self, enc_buf: &Buffer, cvs: &Buffer, leaves: &Buffer, rows: u64, nn: u64, key: Option<&[u8; 32]>) -> Timed {
         let t0 = std::time::Instant::now();
         let cb = self.queue.new_command_buffer();
         let enc = cb.new_compute_command_encoder();
-        let args = HashArgs { rows, nn, keyed: 0, pad0: 0, key: [0; 8] };
+        let mut kw = [0u32; 8];
+        if let Some(k) = key {
+            for (i, w) in kw.iter_mut().enumerate() {
+                *w = u32::from_le_bytes([k[4 * i], k[4 * i + 1], k[4 * i + 2], k[4 * i + 3]]);
+            }
+        }
+        let args = HashArgs { rows, nn, keyed: key.is_some() as u32, pad0: 0, key: kw };
         let chunks = (rows * 8).div_ceil(1024);
         enc.set_compute_pipeline_state(&self.hchunk);
         enc.set_buffer(0, Some(enc_buf), 0);
