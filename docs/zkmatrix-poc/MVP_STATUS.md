@@ -976,6 +976,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 00:16 UTC, receipt size, 8B option (tick 89) [COUNTED by the researcher from the code;
+    checked by Claude].** The commitment scheme already accepts a claim on half of a commitment's
+    data, so the joint endpoint of ticks 85 and 87 needs no change there: about six lines in a test
+    builder, plus new geometry and Lean. Not scheduled; Victor's to decide.
     **Dec 2, 00:10 UTC, Lean for J: the commitment's later levels are proved sound, inside the code's
     error budget [Claude Lean agent; checked by Claude].** For the small receipt's tower, a cheating
     prover passes the later levels with probability at most 2^-107.2 per block tower (the code budgets

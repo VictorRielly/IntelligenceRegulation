@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-02: Claude researcher tick 89, does the PCS accept a half-plane data part at a two-site boundary (claude-cycle, queue item 145)
+
+**PASS, reading only** (no web); no run, no build, no Git. Triage material (feasibility for T-E2; a stacked or joint endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-02T00:14Z.
+[Handoff](handoffs/20261202-claude-tick89-half-plane-slice-rules.md).
+- **The PCS needs no change.** A multi-row slice needs only `offset % n == 0` and a point of the slice's own arity (`zkp-core/src/pcs.rs:890-909`; fast path `hashline/src/pcs.rs:195-235`); there is no alignment to the slice size, and a half is aligned to its own size anyway. Row weights are `coef * eq(point[..lr])` on rows `r0 ..`, the column key is the point's last `log_n` coordinates, so the mask pair's tail is unchanged and two points give two groups (`pcs.rs:908-914, 954`). The verifier takes `value` as an input (`verify_zk`, `pcs.rs:1106-1119`).
+- **Builder change is small:** `true_claim` (`boundary.rs:606-624`) gets offset 0 or half and arity `log_len - 1` (about six lines); production `B::endpoint` (`argument.rs:2634-2638`) changes `slices: [(0, ONE)]` to a per-side offset, and `build_claim`, the table fills and `mask_eval_eq` already read offsets from `p.slices`. The real cost is geometry (rows, `io_mask_row`, `boundary_spec`, `MAX_LOG_LEN` 24) and Lean. DERIVED side effect: a 64-data-row stacked boundary at two sites touches 34 of 70 rows per group, so the A26 sparse loop applies (138 against 210 products a column).
+- Effect on words and tokens/s: none. Risks: out-of-range rows panic in the core (abort in release), builder error only. Not verified: no test run; no place assuming endpoint offset 0 outside the builder (item 146); the Lean slice rule (item 147).
+
 ## 2026-12-01: Claude researcher tick 88, what a release-at-empty-queue fork schedule would change at 8B (claude-cycle, queue item 144)
 
 **PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (a schedule change in the benchmark-only overlay; no protocol change). Clock at writing 2026-12-01T20:17Z.
