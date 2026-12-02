@@ -54,8 +54,7 @@ def local_export(phase):
     return path
 
 
-def fixture(work, export):
-    from engine import ResidentWriter
+def garden_ids():
     from proven_media.shieldstral_text import ShieldstralTextEncoder
 
     raw = REPO / "results/zk60_a24_app_20261107/posts/long.json"
@@ -66,6 +65,13 @@ def fixture(work, export):
     tokenizer = ASTRA / "app_decision_refresh_20261104/tokenizers/tekken.json"
     ids = ShieldstralTextEncoder(tokenizer).content_ids(text)
     require(len(ids) == pins["content_tokens"] == 52, "pilot token count")
+    return ids
+
+
+def fixture(work, export):
+    from engine import ResidentWriter
+
+    ids = garden_ids()
     with (work / "content.ids").open("x") as f:
         f.write(",".join(map(str, ids)) + "\n")
     request = work / "activation-request.json"
