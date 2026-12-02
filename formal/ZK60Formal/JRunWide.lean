@@ -280,7 +280,9 @@ fails is at most J's FIRST-RUNG term `εJf` (D89), J's later rungs `εJl`, the s
 per-block terms without the IO term. Discharged here: J6's `hEnd` (milestone 1), the run–block bridge `hBr` up to the
 block provers' header (`HdrOK`, `jBr_of_hdr`), and `hlink` (`jlink`). Explicit: `HdrOK`, extraction stability
 `hcsIO`, the stages `hIn`/`hOut`, the first rungs (`hFirstJ`, each `hFirst k`) and the later rungs' Fiat–Shamir lift
-(`hLaterJ`, each `hLater k`). -/
+(`hLaterJ`, each `hLater k`).
+The conclusion includes the blocks' chaining `JChain` (slots 21 and 22; `jchain_planes`), at the added cost
+`Σ_{k<26} εio k` (`hIO`, discharged by `jio_bound_run`, `JRunChain.lean`). -/
 theorem jrun_knowledge_m2 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
     (E : (QB L → Dig) → Entry (jSig SrcC Bytes InSeg OutSeg Blk (List SiteJ) JointProof))
@@ -319,17 +321,24 @@ theorem jrun_knowledge_m2 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option
     (hM : ∀ k < blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    -- the chaining (slots 21 and 22): the blocks' common reading of J's planes, the IO slots' event
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < blocks, prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J) I
+        (fun G => jBlockTower (liftH G) tags cfg first) JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J) I
         (fun G => jBlockTower (liftH G) tags cfg first) JT l segs G
         ∧ ¬ (CensusOK E R (fun G => jBlockSteps (liftH G) J) I (fun G => jBlockTower (liftH G) tags cfg first) JT l
-          segs U ev X G ∧ InSat G ∧ OutSat G ∧ ∀ k < blocks, BSat key domain hs hL (bi k) G))
+          segs U ev X G ∧ InSat G ∧ OutSat G ∧ (∀ k < blocks, BSat key domain hs hL (bi k) G)
+          ∧ JChain key domain hs hL π ix bi X G))
       ≤ (εJf + εJl) + εIn + εOut
-        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) :=
+        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range blocks, εio k :=
   jrun_knowledge_hdr U hU key domain hs hL E R I JT J tags cfg first hJt l segs ev X fams hF hW h24 bi hjp hHdr hcsIO
     InSat OutSat (εJf + εJl) εIn εOut εfirst εlater εM εsc εrel εlk
     (jopen_bound_wide E R I JT J tags cfg first l segs U hU ev X hEv W2GoodJ εJf εJl hFirstJ hLaterJ)
-    hIn hOut hFirst hLater hM hSc hRel hLk
+    hIn hOut hFirst hLater hM hSc hRel hLk π ix εio hIO
 
 end RunM2
 

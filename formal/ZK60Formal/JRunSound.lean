@@ -26,11 +26,17 @@ nothing there is changed):
 * **`ioTrue_of_recs`**: so if block `k`'s two census records are true of J's matrix, J6's `IOTrue` holds with the IO
   semantics read from J's planes `k` (input, site `2k + 1`) and `k + 1` (output, site `2(k + 1)`).
 * `jblock_cover`: J6's case split, pointwise (J's block accepts and `BlockSat` fails ⇒ one of J6's seven events).
+* THE CHAINING (Antigravity's Audit B, finding 1): `IORel`, `BIO` (block `k`'s extracted input and output planes are J's
+  planes `k` and `k + 1`, slots 21 and 22), `evIO` (the IO slots' event), `jblock_cover_io` (J6's case split for the
+  tie), `JChain`, **`jchain_planes`** (block `k`'s output IS block `k + 1`'s input; block 0's input is J's plane at
+  IN-C's output site 0; the last block's output is J's plane at OUT-C's input site 53).
 * **`jrun_knowledge`** (the run statement): the probability that J's run verifier ACCEPTS while the run relation fails
-  (J's census records false of J's extracted matrix, IN-C's or OUT-C's relation false, or some block's `BlockSat`
-  false) is at most `εJ + εIn + εOut + Σ_{k<26} (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)`: J6's per-block
+  (J's census records false of J's extracted matrix, IN-C's or OUT-C's relation false, some block's `BlockSat` false,
+  or the blocks not chained through J's planes, `JChain`) is at most
+  `εJ + εIn + εOut + Σ_{k<26} (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) + Σ_{k<26} εio k`: J6's per-block
   terms WITHOUT `εend` (discharged by `ioTrue_of_recs` and `RunTrace.census_spec`), one J-opening term, two stage
-  terms.
+  terms, and the IO slots' terms the chaining adds (`hIO`; `JRunChain.jio_bound_run` bounds each by one define
+  schedule's Fiat–Shamir term).
 * `withIO`, `withIO_hcsIO`, **`jrun_knowledge_stable`**: with each block's IO semantics built by `withIO` from a
   per-block reading `Xc k` of J's matrix, `hcsIO` reduces to extraction stability (`Xc k` at block `k`'s cuts is the
   run's `X`).
@@ -465,6 +471,57 @@ theorem jblock_cover (fams : List (ℕ × ℕ)) (hF : ZK60.Circuit.FamsOK fams) 
     · exact Or.inl ⟨bga, rs, acc, hw, hw2, ht⟩
   · exact Or.inr (Or.inl ⟨bga, rs, acc, hw, hw2⟩)
 
+/-- **Block `k`'s boundary tie to J's matrix** `Xb` (slots 21 and 22, `SC_IO_IN`/`SC_IO_OUT`, `argument.rs:4090-4096`:
+the zero-checks `Σ_x eq(τ, x)·(A_X(x) − In(x))` and `Σ_x eq(τ, x)·(A_X2(x) − Out(x))`): at every point `c` of the
+block's `D` cube, the extracted input plane `xt.X` is J's plane `k` at the word `ix c`, and the extracted output plane
+`xt.X2` is J's plane `k + 1` at the same word, both read through `π`. The planes are those of the census sites
+`2k + 1` and `2(k + 1)` (`siteRow`); the word is the same for every block because both endpoints are the table
+`Priv { slices: [(0, 1)], log: log D, coords: rho(0..log D) }` (`argument.rs:2634-2638`): offset `0`, one cube
+layout (`ix`, the instance's MSB-first index on the common shape). -/
+def IORel (π : K → GF) (ix : Ct × Cw → ℕ) (k : ℕ) (xt : ZK60.Layout.W16Data Ct Cw Cg Cj Cd Cf) (Xb : ℕ → K) :
+    Prop :=
+  ∀ c, xt.X c = π (Xb (k * width + ix c)) ∧ xt.X2 c = π (Xb ((k + 1) * width + ix c))
+
+/-- Block `k`'s boundary tie on its extracted planes at `G`. -/
+def BIO (π : K → GF) (ix : Ct × Cw → ℕ) (k : ℕ) (bi : BlkInst K L SrcC FP S Lay) (Xb : ℕ → K)
+    (G : QB L → Dig) : Prop :=
+  IORel π ix k (bi.xtE (bcu key domain hs hL bi G) (brt bi G)) Xb
+
+/-- **The IO slots' event** (slots 21, 22): block `k`'s J verifier accepts, the claims, `M` and the claimed sums are
+true, yet the block's planes are not tied to `Xb` (the zero-checks' Schwartz–Zippel event; `JRunChain.jio_bound`). -/
+def evIO (π : K → GF) (ix : Ct × Cw → ℕ) (k : ℕ) (bi : BlkInst K L SrcC FP S Lay) (Xb : ℕ → K)
+    (G : QB L → Dig) : Prop :=
+  ∃ bga rs acc, JAccW key domain bi.jp k bi.hdrLen G (bi.A.run G) bga rs acc
+    ∧ OpenTrue U bi.jp.P (bi.csX (bcu key domain hs hL bi G) (brt bi G))
+        (bi.msX (bcu key domain hs hL bi G) (brt bi G)) acc
+    ∧ (∀ j r, rs[j]? = some r → r.claimed.toK U
+        = cubeSum (bi.F (bcu key domain hs hL bi G) (brt bi G) j (seenOf bga rs j)))
+    ∧ ¬ BIO key domain hs hL π ix k bi Xb G
+
+omit [Fintype Ct] [Fintype Cw] [Fintype Cg] [Fintype Cj] [Fintype Cd] [Fintype Cf]
+  [DecidableEq Ct] [DecidableEq Cw] [DecidableEq Cg] [DecidableEq Cj] [DecidableEq Cd] [DecidableEq Cf] in
+/-- **J6's case split for the boundary tie, pointwise**: if block `k`'s J verifier accepts and the block's planes are
+not tied to `Xb`, one of J6's events `hFirst`, `hLater`, `hM`, `hEnd`, `hSc` or the IO slots' event holds. -/
+theorem jblock_cover_io (π : K → GF) (ix : Ct × Cw → ℕ) (k : ℕ) (bi : BlkInst K L SrcC FP S Lay) (Xb : ℕ → K)
+    (G : QB L → Dig) (hacc : BAcc key domain k bi G) (hn : ¬ BIO key domain hs hL π ix k bi Xb G) :
+    evFirst U key domain hs hL k bi G ∨ evLater key domain k bi G ∨ evM U key domain hs hL k bi G
+      ∨ evEnd U key domain hs hL k bi G ∨ evSc U key domain hs hL k bi G
+      ∨ evIO U key domain hs hL π ix k bi Xb G := by
+  obtain ⟨bga, rs, acc, hw⟩ := jAccW_of key domain bi.jp k bi.hdrLen G (bi.A.run G) hacc
+  by_cases hw2 : bi.W2Good G
+  · by_cases ht : TowerTrue U bi.jp.P (bi.csX (bcu key domain hs hL bi G) (brt bi G)) acc
+    · by_cases hm : MTrue U (bi.msX (bcu key domain hs hL bi G) (brt bi G)) (acc.fs ++ acc.hostFs)
+      · by_cases hio : IOTrue U (bi.csX (bcu key domain hs hL bi G) (brt bi G)) acc
+        · have ho := (openTrue_iff U bi.jp.P _ _ acc).mpr ⟨ht, hio, hm⟩
+          by_cases hcl : ∀ j r, rs[j]? = some r → r.claimed.toK U
+              = cubeSum (bi.F (bcu key domain hs hL bi G) (brt bi G) j (seenOf bga rs j))
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨bga, rs, acc, hw, ho, hcl, hn⟩))))
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨bga, rs, acc, hw, ho, hcl⟩))))
+        · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨bga, rs, acc, hw, hio⟩)))
+      · exact Or.inr (Or.inr (Or.inl ⟨bga, rs, acc, hw, hm⟩))
+    · exact Or.inl ⟨bga, rs, acc, hw, hw2, ht⟩
+  · exact Or.inr (Or.inl ⟨bga, rs, acc, hw, hw2⟩)
+
 end Events
 
 /-! ## 5. The union bounds for `prH` -/
@@ -519,13 +576,48 @@ def CensusOK {Sg : Sig} (E : (QB L → Dig) → Entry Sg) (R : (QB L → Dig) �
     (G : QB L → Dig) : Prop :=
   ∀ T : ZK60.J.RunTrace (E G) (R G) (B G) (I G) (BT G) (JT G) l (segs G), CensusTrue U ev (X G) T.c
 
-/-- **RUN SOUNDNESS FOR J** (D63 lane J7, milestone 1; the `RunStgShieldU1Run` analogue on J's predicate). For J's run
-verifier (J1's `accept`, components at the oracle `G`), the probability that it ACCEPTS while the run relation fails
-— some census record false of J's extracted matrix `X`, IN-C's or OUT-C's relation false, or some block's `BlockSat`
-false — is at most the J-opening term, the two stage terms, and J6's per-block terms WITHOUT the IO term: J6's
-`hEnd` is discharged here, because block `k`'s IO terminals are its two census records (`RunTrace.census_spec`),
-true when the census is (`ioTrue_of_recs`, `jAccW_io`). The first rung (D89) enters through each `hFirst k` and the
-J-opening term (`jopen_bound`); the later rungs' Fiat–Shamir lift through `hLater k`. -/
+/-- **The chaining** at `G`: every block's extracted input and output planes are J's planes `k` and `k + 1` of `X G`
+(`BIO`), so consecutive blocks share J's planes (`jchain_planes`). -/
+def JChain (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (π : K → GF) (ix : Ct × Cw → ℕ) (bi : ℕ → BlkInst K L SrcC FP S Lay)
+    (X : (QB L → Dig) → ℕ → K) (G : QB L → Dig) : Prop :=
+  ∀ k < blocks, BIO key domain hs hL π ix k (bi k) (X G) G
+
+omit [Fintype Ct] [Fintype Cw] [Fintype Cg] [Fintype Cj] [Fintype Cd] [Fintype Cf]
+  [DecidableEq Ct] [DecidableEq Cw] [DecidableEq Cg] [DecidableEq Cj] [DecidableEq Cd] [DecidableEq Cf] in
+/-- **What the chaining says** (Antigravity's Audit B, finding 1): block `k`'s output plane IS block `k + 1`'s input
+plane, pointwise on the cube; block 0's input is J's plane `siteRow 0`, the plane IN-C's output claim (census site 0,
+`Stage.site`) is about; the last block's output is J's plane `siteRow (sites − 1)`, the plane OUT-C's input claim (site
+53) is about. -/
+theorem jchain_planes (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (π : K → GF) (ix : Ct × Cw → ℕ) (bi : ℕ → BlkInst K L SrcC FP S Lay)
+    (X : (QB L → Dig) → ℕ → K) (G : QB L → Dig) (h : JChain key domain hs hL π ix bi X G) :
+    (∀ k, k + 1 < blocks → ∀ c,
+      ((bi k).xtE (bcu key domain hs hL (bi k) G) (brt (bi k) G)).X2 c
+        = ((bi (k + 1)).xtE (bcu key domain hs hL (bi (k + 1)) G) (brt (bi (k + 1)) G)).X c)
+    ∧ Stage.site .inC .output = some 0
+    ∧ (∀ c, ((bi 0).xtE (bcu key domain hs hL (bi 0) G) (brt (bi 0) G)).X c = π (X G (siteRow 0 * width + ix c)))
+    ∧ Stage.site .outC .input = some (sites - 1)
+    ∧ (∀ c, ((bi (blocks - 1)).xtE (bcu key domain hs hL (bi (blocks - 1)) G) (brt (bi (blocks - 1)) G)).X2 c
+        = π (X G (siteRow (sites - 1) * width + ix c))) := by
+  have hb : (0 : ℕ) < blocks := by decide
+  have hrow0 : siteRow 0 = 0 := by decide
+  have hrowL : siteRow (sites - 1) = blocks - 1 + 1 := by decide
+  refine ⟨fun k hk c => ?_, rfl, fun c => ?_, rfl, fun c => ?_⟩
+  · rw [((h k (by omega)) c).2, ((h (k + 1) hk) c).1]
+  · rw [hrow0, ((h 0 hb) c).1]
+  · rw [hrowL, ((h (blocks - 1) (by omega)) c).2]
+
+/-- **RUN SOUNDNESS FOR J, WITH THE BLOCKS CHAINED** (D63 lane J7; the `RunStgShieldU1Run` analogue on J's predicate,
+`ShieldU1BlkIO_D`'s chaining included). For J's run verifier (J1's `accept`, components at the oracle `G`), the
+probability that it ACCEPTS while the run relation fails — some census record false of J's extracted matrix `X`,
+IN-C's or OUT-C's relation false, some block's `BlockSat` false, or some block's extracted input or output plane not
+J's plane `k` or `k + 1` (`JChain`) — is at most the J-opening term, the two stage terms, J6's per-block terms WITHOUT
+the IO term, and, added by the chaining, the IO slots' terms `εio k` (slots 21 and 22's zero-checks, `jio_bound`).
+J6's `hEnd` is discharged here, because block `k`'s IO terminals are its two census records (`RunTrace.census_spec`),
+true when the census is (`ioTrue_of_recs`, `jAccW_io`). The chaining's other cases fall into J6's events already
+counted (`jblock_cover_io`). The first rung (D89) enters through each `hFirst k` and the J-opening term
+(`jopen_bound`); the later rungs' Fiat–Shamir lift through `hLater k`. -/
 theorem jrun_knowledge {Sg : Sig} (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
     (E : (QB L → Dig) → Entry Sg) (R : (QB L → Dig) → RunSteps Sg) (B : (QB L → Dig) → BlockSteps Sg)
@@ -565,68 +657,101 @@ theorem jrun_knowledge {Sg : Sig} (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key 
     (hM : ∀ k < blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    -- the chaining: the blocks' common reading `π`, `ix` of J's planes, and the IO slots' event on an accepted run
+    -- (slots 21 and 22; `jio_bound_run` discharges it from the zero-checks' Fiat–Shamir layer)
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < blocks, prH (fun G : QB L → Dig => RunAcc E R B I BT JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R B I BT JT l segs G
         ∧ ¬ (CensusOK E R B I BT JT l segs U ev X G ∧ InSat G ∧ OutSat G
-          ∧ ∀ k < blocks, BSat key domain hs hL (bi k) G))
+          ∧ (∀ k < blocks, BSat key domain hs hL (bi k) G) ∧ JChain key domain hs hL π ix bi X G))
       ≤ εJ + εIn + εOut
-        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) := by
-  -- the six per-block events
-  let ev6 : ℕ → (QB L → Dig) → Prop := fun k G =>
-    evFirst U key domain hs hL k (bi k) G ∨ evLater key domain k (bi k) G ∨ evM U key domain hs hL k (bi k) G
+        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range blocks, εio k := by
+  -- the seven per-block events
+  let ev7 : ℕ → (QB L → Dig) → Prop := fun k G =>
+    (evFirst U key domain hs hL k (bi k) G ∨ evLater key domain k (bi k) G ∨ evM U key domain hs hL k (bi k) G
       ∨ evSc U key domain hs hL k (bi k) G ∨ evRel U key domain hs hL k (bi k) G
-      ∨ evLk U key domain hs hL fams k (bi k) G
-  have h6 : ∀ k < blocks, prH (ev6 k) ≤ εfirst k + εlater k + εM k + εsc k + εrel k + εlk k := by
+      ∨ evLk U key domain hs hL fams k (bi k) G)
+    ∨ (RunAcc E R B I BT JT l segs G ∧ evIO U key domain hs hL π ix k (bi k) (X G) G)
+  have h7 : ∀ k < blocks, prH (ev7 k)
+      ≤ (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) + εio k := by
     intro k hk
+    refine (jprH_or _ _).trans (add_le_add ?_ (hIO k hk))
     refine (jprH_or _ _).trans ?_
     rw [add_assoc, add_assoc, add_assoc, add_assoc]
     refine add_le_add (hFirst k hk) ((jprH_or _ _).trans (add_le_add (hLater k hk) ?_))
     refine (jprH_or _ _).trans (add_le_add (hM k hk) ?_)
     refine (jprH_or _ _).trans (add_le_add (hSc k hk) ?_)
     exact (jprH_or _ _).trans (add_le_add (hRel k hk) (hLk k hk))
+  -- J6's `hEnd` event cannot occur on an accepted run with a true census
+  have hnoEnd : ∀ G, RunAcc E R B I BT JT l segs G → CensusOK E R B I BT JT l segs U ev X G →
+      ∀ k < blocks, ¬ evEnd U key domain hs hL k (bi k) G := by
+    intro G hacc hc k hk h1
+    obtain ⟨T⟩ := ZK60.J.accept_trace _ _ _ _ _ _ _ _ hacc
+    obtain ⟨-, hios⟩ := hBr G T k hk
+    obtain ⟨bga, rs, acc, hw, hnio⟩ := h1
+    obtain ⟨ios, t', hv, hin, hout⟩ := jAccW_io key domain (bi k).jp k (bi k).hdrLen G _ bga rs acc hw
+    have hrecs := hios ios t' hv
+    obtain ⟨-, -, -, -, hblk⟩ := T.census_spec
+    obtain ⟨ti, tO, hrk, hmi, hmo⟩ := hblk k hk
+    have hcs := hcsIO G hacc k hk
+    exact hnio (ioTrue_of_recs U hU ev (X G) (bi k).jp.P k _ (fun c => (hcs c).1) (fun c => (hcs c).2) ti tO
+      (hc T _ hmi) (hc T _ hmo) acc ios (hrecs.trans hrk) hin hout)
   -- the pointwise cover
   have hcov : ∀ G : QB L → Dig, (RunAcc E R B I BT JT l segs G
         ∧ ¬ (CensusOK E R B I BT JT l segs U ev X G ∧ InSat G ∧ OutSat G
-          ∧ ∀ k < blocks, BSat key domain hs hL (bi k) G)) →
+          ∧ (∀ k < blocks, BSat key domain hs hL (bi k) G) ∧ JChain key domain hs hL π ix bi X G)) →
       (((RunAcc E R B I BT JT l segs G ∧ ¬ CensusOK E R B I BT JT l segs U ev X G)
         ∨ (RunAcc E R B I BT JT l segs G ∧ CensusOK E R B I BT JT l segs U ev X G ∧ ¬ InSat G))
         ∨ (RunAcc E R B I BT JT l segs G ∧ CensusOK E R B I BT JT l segs U ev X G ∧ ¬ OutSat G))
-        ∨ ∃ k < blocks, ev6 k G := by
+        ∨ ∃ k < blocks, ev7 k G := by
     rintro G ⟨hacc, hn⟩
     by_cases hc : CensusOK E R B I BT JT l segs U ev X G
     · by_cases hi : InSat G
       · by_cases ho : OutSat G
         · right
-          have hex : ∃ k < blocks, ¬ BSat key domain hs hL (bi k) G := by
-            by_contra hall
-            exact hn ⟨hc, hi, ho, fun k hk => Classical.byContradiction fun h => hall ⟨k, hk, h⟩⟩
-          obtain ⟨k, hk, hns⟩ := hex
-          obtain ⟨T⟩ := ZK60.J.accept_trace _ _ _ _ _ _ _ _ hacc
-          obtain ⟨hba, hios⟩ := hBr G T k hk
-          refine ⟨k, hk, ?_⟩
-          rcases jblock_cover U key domain hs hL fams hF hW h24 k (bi k) G hba hns with h1 | h1 | h1 | h1 | h1 | h1 | h1
-          · exact Or.inl h1
-          · exact Or.inr (Or.inl h1)
-          · exact Or.inr (Or.inr (Or.inl h1))
-          · -- J6's `hEnd` event cannot occur on an accepted run with a true census
-            exfalso
-            obtain ⟨bga, rs, acc, hw, hnio⟩ := h1
-            obtain ⟨ios, t', hv, hin, hout⟩ := jAccW_io key domain (bi k).jp k (bi k).hdrLen G _ bga rs acc hw
-            have hrecs := hios ios t' hv
-            obtain ⟨-, -, -, -, hblk⟩ := T.census_spec
-            obtain ⟨ti, tO, hrk, hmi, hmo⟩ := hblk k hk
-            have hcs := hcsIO G hacc k hk
-            exact hnio (ioTrue_of_recs U hU ev (X G) (bi k).jp.P k _ (fun c => (hcs c).1) (fun c => (hcs c).2) ti tO
-              (hc T _ hmi) (hc T _ hmo) acc ios (hrecs.trans hrk) hin hout)
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h1)))
-          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h1))))
-          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h1))))
+          by_cases hbs : ∀ k < blocks, BSat key domain hs hL (bi k) G
+          · -- every block satisfied: some block's planes are not J's
+            have hex : ∃ k < blocks, ¬ BIO key domain hs hL π ix k (bi k) (X G) G := by
+              by_contra hall
+              exact hn ⟨hc, hi, ho, hbs, fun k hk => Classical.byContradiction fun h => hall ⟨k, hk, h⟩⟩
+            obtain ⟨k, hk, hnb⟩ := hex
+            obtain ⟨T⟩ := ZK60.J.accept_trace _ _ _ _ _ _ _ _ hacc
+            obtain ⟨hba, -⟩ := hBr G T k hk
+            refine ⟨k, hk, ?_⟩
+            rcases jblock_cover_io U key domain hs hL π ix k (bi k) (X G) G hba hnb with h1 | h1 | h1 | h1 | h1 | h1
+            · exact Or.inl (Or.inl h1)
+            · exact Or.inl (Or.inr (Or.inl h1))
+            · exact Or.inl (Or.inr (Or.inr (Or.inl h1)))
+            · exact absurd h1 (hnoEnd G hacc hc k hk)
+            · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h1))))
+            · exact Or.inr ⟨hacc, h1⟩
+          · have hex : ∃ k < blocks, ¬ BSat key domain hs hL (bi k) G := by
+              by_contra hall
+              exact hbs fun k hk => Classical.byContradiction fun h => hall ⟨k, hk, h⟩
+            obtain ⟨k, hk, hns⟩ := hex
+            obtain ⟨T⟩ := ZK60.J.accept_trace _ _ _ _ _ _ _ _ hacc
+            obtain ⟨hba, -⟩ := hBr G T k hk
+            refine ⟨k, hk, Or.inl ?_⟩
+            rcases jblock_cover U key domain hs hL fams hF hW h24 k (bi k) G hba hns with
+              h1 | h1 | h1 | h1 | h1 | h1 | h1
+            · exact Or.inl h1
+            · exact Or.inr (Or.inl h1)
+            · exact Or.inr (Or.inr (Or.inl h1))
+            · exact absurd h1 (hnoEnd G hacc hc k hk)
+            · exact Or.inr (Or.inr (Or.inr (Or.inl h1)))
+            · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h1))))
+            · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h1))))
         · exact Or.inl (Or.inr ⟨hacc, hc, ho⟩)
       · exact Or.inl (Or.inl (Or.inr ⟨hacc, hc, hi⟩))
     · exact Or.inl (Or.inl (Or.inl ⟨hacc, hc⟩))
-  refine (jprH_mono hcov).trans ((jprH_or _ _).trans (add_le_add ((jprH_or _ _).trans (add_le_add
-    ((jprH_or _ _).trans (add_le_add hJ hIn)) hOut)) ((jprH_exists blocks ev6).trans ?_)))
-  exact Finset.sum_le_sum fun k hk => h6 k (Finset.mem_range.mp hk)
+  refine (jprH_mono hcov).trans ((jprH_or _ _).trans ?_)
+  rw [add_assoc (εJ + εIn + εOut), ← Finset.sum_add_distrib]
+  refine add_le_add ((jprH_or _ _).trans (add_le_add ((jprH_or _ _).trans (add_le_add hJ hIn)) hOut))
+    ((jprH_exists blocks ev7).trans ?_)
+  exact Finset.sum_le_sum fun k hk => h7 k (Finset.mem_range.mp hk)
 
 /-- **A block's claim semantics with J's IO**: `csAH` on the A and H claims; on the IO claims, `ioSem` on J's matrix
 as read from the block's cuts (`Xc`), input at site `2k + 1`, output at site `2(k + 1)`. -/
@@ -648,7 +773,9 @@ theorem withIO_hcsIO (U : K) (ev : (ℕ → K) → ℕ → ℕ → List K → K)
 
 /-- **`jrun_knowledge` with `withIO`**: each block's claim semantics is `withIO` of its A/H semantics and its reading
 `Xc k` of J's matrix; the only IO hypothesis left is EXTRACTION STABILITY (`hXs`): on an accepted run, the matrix
-read at block `k`'s cuts is the run's `X`. -/
+read at block `k`'s cuts is the run's `X`.
+The conclusion includes the blocks' chaining `JChain` (slots 21 and 22; `jchain_planes`), at the added cost
+`Σ_{k<26} εio k` (`hIO`, discharged by `jio_bound_run`, `JRunChain.lean`). -/
 theorem jrun_knowledge_stable {Sg : Sig} (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig)
     (domain : List UInt8) (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
     (E : (QB L → Dig) → Entry Sg) (R : (QB L → Dig) → RunSteps Sg) (B : (QB L → Dig) → BlockSteps Sg)
@@ -680,17 +807,21 @@ theorem jrun_knowledge_stable {Sg : Sig} (U : K) (hU : U ^ 2 = algebraMap GF K 7
     (hM : ∀ k < blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < blocks, prH (fun G : QB L → Dig => RunAcc E R B I BT JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R B I BT JT l segs G
         ∧ ¬ (CensusOK E R B I BT JT l segs U ev X G ∧ InSat G ∧ OutSat G
-          ∧ ∀ k < blocks, BSat key domain hs hL (bi k) G))
+          ∧ (∀ k < blocks, BSat key domain hs hL (bi k) G) ∧ JChain key domain hs hL π ix bi X G))
       ≤ εJ + εIn + εOut
-        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) :=
+        + ∑ k ∈ Finset.range blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range blocks, εio k :=
   jrun_knowledge U hU key domain hs hL E R B I BT JT l segs ev X fams hF hW h24 bi hBr
     (fun G hacc k hk c => by
       rw [hcs k]
       exact withIO_hcsIO U ev k (csAH k) (Xc k) _ _ (X G) (hXs G hacc k hk) c)
-    InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ hIn hOut hFirst hLater hM hSc hRel hLk
+    InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ hIn hOut hFirst hLater hM hSc hRel hLk π ix εio hIO
 
 /-- **J's opening term**, split as J6 splits the block tower's: J's first rung (D89, explicit: the W2 event `W2GoodJ`
 holds yet J's wide claims are false of `X`) and the later rungs (the W2 event fails), through the link from J's wide

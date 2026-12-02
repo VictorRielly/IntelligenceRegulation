@@ -35,8 +35,8 @@ there is changed):
 * **`jrun_stages_io_view`**: on every trace of an accepted J run whose census is true of `X`, and with `X` the matrix
   extracted at J's root, every `B_in` claim IN-C leaves and every `B_out` claim OUT-C opens is TRUE under `jCsIOI` /
   `jCsIOO` at EVERY view of J's run transcript past J's root: the IO half of the stages' `StgTrueAt` on J's run.
-* `jTake`, `jDigOf`, `jDecOpens`, **`decodeJointIn`** (a model of `decode_joint_in`: the four opening decoders and
-  the header reader abstract), **`decodeJointIn_stage`** (an accepted segment is the ordinary decoder's output on the
+* `jTake`, `jDigOf`, `jDecOpens`, **`decodeJointIn`** (a model of `decode_joint_in`: the four opening decoders
+  abstract, the header J6's `rdJHeader TOTAL 0 binding start`, Antigravity's Audit E), **`decodeJointIn_stage`** (an accepted segment is the ordinary decoder's output on the
   plain bytes), **`decodeJointIn_shaped`** (so it has `JIncShaped`'s shape, by W16R2's `rt_decodeStage_spec` and W16R2's
   IN-C contract), **`jDecIn`** (the model with J1's `decodeIn` type, landing in `JInSeg`), `jDecIn_some`, `jTrace_decIn`.
 * `JStageIOV`, `jStageIOV_of`, **`jrun_knowledge_m5`**: `jrun_knowledge_inst` with the stage terms' events carrying
@@ -362,35 +362,35 @@ def jDecOpens (opDec : ℕ → List UInt8 → List UInt8 → Except String (List
     opDec i k raw >>= fun p => jDecOpens opDec (i + 1) ks p.2 >>= fun q => .ok (p.1 ++ q.1, q.2)
 
 /-- **`decode_joint_in`** (`compact_wire/joint.rs:71-111` with `Expect::In(incoming)`): the joint geometry check
-(`joint_openings`, `geomOk`: `TOTAL`, the magic, no `B` root, index `0`, one close), the limit, the header (`header`,
-abstract: `hdrRd`), J's root (`take 32`), the prefix body and its roots `A`, `H`, `M`, the four openings against
+(`joint_openings`, `geomOk`: `TOTAL`, the magic, no `B` root, index `0`, one close), the limit, the header
+(`header(bytes, 0, binding, start)`, `wire/joint.rs:26-36`, `compact_wire/joint.rs:75`: J6's `rdJHeader` at
+`TOTAL = BLOCKS + 2` and index `0`, which reads exactly `SEG_HEADER = runHeader = 88` bytes and compares the magic,
+the binding, `TOTAL`, the index and the start tag with the verifier's), J's root (`take 32`), the prefix body and its roots `A`, `H`, `M`, the four openings against
 `[M, A, H, incoming]`, the trailer, no trailing bytes, then the ORDINARY decoder (`StageSegGeom::decode`,
 `decodeStage`) of the plain bytes (`bytes[..SEG_HEADER] ++ body ++ openings ++ trailer`). -/
-def decodeJointIn (g : StageGeom) (geomOk : Bool) (pfx limit segHeader segTrailer : ℕ)
-    (hdrRd : List UInt8 → Except String (List UInt8))
+def decodeJointIn (g : StageGeom) (geomOk : Bool) (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8))
     (incoming binding start : Dig) (bytes : List UInt8) : Except String (StageSeg × Dig × Dig) :=
   if geomOk = false then .error "joint endpoint geometry does not match installed stage" else
   if limit < bytes.length then .error "joint endpoint exceeds its geometry" else
-  hdrRd bytes >>= fun raw =>
-  jTake 32 raw >>= fun p0 =>
+  ZK60.J.Blk.rdJHeader (ZK60.J.blocks + 2) 0 binding start bytes >>= fun hr =>
+  jTake 32 hr.2 >>= fun p0 =>
   jDigOf p0.1 >>= fun jroot =>
-  jTake (pfx - segHeader) p0.2 >>= fun p1 =>
+  jTake (pfx - ZK60.J.Blk.runHeader) p0.2 >>= fun p1 =>
   jTake 32 p1.1 >>= fun pa =>
   jTake 32 pa.2 >>= fun ph =>
   jTake 32 ph.2 >>= fun pm =>
   jDecOpens opDec 0 [pm.1, pa.1, ph.1, incoming.toList] p1.2 >>= fun po =>
   jTake segTrailer po.2 >>= fun pt =>
   if pt.2 ≠ [] then .error "trailing joint endpoint bytes" else
-  decodeStage g binding start (bytes.take segHeader ++ (p1.1 ++ (po.1 ++ pt.1))) >>= fun r =>
+  decodeStage g binding start (bytes.take ZK60.J.Blk.runHeader ++ (p1.1 ++ (po.1 ++ pt.1))) >>= fun r =>
   .ok (r.1, jroot, r.2)
 
 /-- **An accepted IN-C segment is the ordinary decoder's output** on some plain bytes. -/
-theorem decodeJointIn_stage (g : StageGeom) (geomOk : Bool) (pfx limit segHeader segTrailer : ℕ)
-    (hdrRd : List UInt8 → Except String (List UInt8))
+theorem decodeJointIn_stage (g : StageGeom) (geomOk : Bool) (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8))
     (incoming binding start : Dig) (bytes : List UInt8) (seg : StageSeg) (root e : Dig)
-    (h : decodeJointIn g geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding start bytes
+    (h : decodeJointIn g geomOk pfx limit segTrailer opDec incoming binding start bytes
       = .ok (seg, root, e)) :
     ∃ plain, decodeStage g binding start plain = .ok (seg, e) := by
   unfold decodeJointIn at h
@@ -409,13 +409,13 @@ core is the verifier's, one close with the profile's group count), every segment
 `JIncShaped`'s shape (by W16R2's `rt_decodeStage_spec`). -/
 theorem decodeJointIn_shaped {L : ℕ} (Vi : IncV) (p : ZK60.ProtocolClassify.RtPart) (Gs : StageGeom)
     (Ic : ZK60.ProtocolClassify.RtInc L (fun _ : Unit => Vi) (fun _ => Gs) p) (geomOk : Bool)
-    (pfx limit segHeader segTrailer : ℕ) (hdrRd : List UInt8 → Except String (List UInt8))
+    (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8))
     (incoming binding start : Dig) (bytes : List UInt8) (seg : StageSeg) (root e : Dig)
-    (h : decodeJointIn Gs geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding start bytes
+    (h : decodeJointIn Gs geomOk pfx limit segTrailer opDec incoming binding start bytes
       = .ok (seg, root, e)) :
     JIncShaped Vi p seg := by
-  obtain ⟨plain, hd⟩ := decodeJointIn_stage Gs geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding start
+  obtain ⟨plain, hd⟩ := decodeJointIn_stage Gs geomOk pfx limit segTrailer opDec incoming binding start
     bytes seg root e h
   have hgt' : Gs.g.slots.length = Gs.g.terms.length := by
     rw [Ic.hgeo ()]
@@ -433,24 +433,24 @@ theorem decodeJointIn_shaped {L : ℕ} (Vi : IncV) (p : ZK60.ProtocolClassify.Rt
 start tag. -/
 def jDecIn {L : ℕ} (Vi : IncV) (p : ZK60.ProtocolClassify.RtPart) (Gs : StageGeom)
     (Ic : ZK60.ProtocolClassify.RtInc L (fun _ : Unit => Vi) (fun _ => Gs) p) (geomOk : Bool)
-    (pfx limit segHeader segTrailer : ℕ) (hdrRd : List UInt8 → Except String (List UInt8))
+    (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8)) (incoming : Dig)
     (bytes : List UInt8) (binding start : Dig) : Option (JInSeg Vi p × Dig × Dig) :=
-  match h : decodeJointIn Gs geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding start bytes with
+  match h : decodeJointIn Gs geomOk pfx limit segTrailer opDec incoming binding start bytes with
   | .ok (seg, root, e) =>
-    some (⟨seg, decodeJointIn_shaped Vi p Gs Ic geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding
+    some (⟨seg, decodeJointIn_shaped Vi p Gs Ic geomOk pfx limit segTrailer opDec incoming binding
       start bytes seg root e h⟩, root, e)
   | .error _ => none
 
 /-- `jDecIn` accepts exactly what `decodeJointIn` accepts. -/
 theorem jDecIn_some {L : ℕ} (Vi : IncV) (p : ZK60.ProtocolClassify.RtPart) (Gs : StageGeom)
     (Ic : ZK60.ProtocolClassify.RtInc L (fun _ : Unit => Vi) (fun _ => Gs) p) (geomOk : Bool)
-    (pfx limit segHeader segTrailer : ℕ) (hdrRd : List UInt8 → Except String (List UInt8))
+    (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8)) (incoming : Dig)
     (bytes : List UInt8) (binding start : Dig) (s : JInSeg Vi p) (root e : Dig)
-    (h : jDecIn Vi p Gs Ic geomOk pfx limit segHeader segTrailer hdrRd opDec incoming bytes binding start
+    (h : jDecIn Vi p Gs Ic geomOk pfx limit segTrailer opDec incoming bytes binding start
       = some (s, root, e)) :
-    decodeJointIn Gs geomOk pfx limit segHeader segTrailer hdrRd opDec incoming binding start bytes
+    decodeJointIn Gs geomOk pfx limit segTrailer opDec incoming binding start bytes
       = .ok (s.1, root, e) := by
   unfold jDecIn at h
   split at h
@@ -465,7 +465,7 @@ start tag of the common entry's transcript: IN-C's segment and J's root are the 
 theorem jTrace_decIn {L : ℕ} {SrcC FP Blk WideClaims JointProof : Type}
     (Vi : IncV) (p : ZK60.ProtocolClassify.RtPart) (Gs : StageGeom)
     (Ic : ZK60.ProtocolClassify.RtInc L (fun _ : Unit => Vi) (fun _ => Gs) p) (geomOk : Bool)
-    (pfx limit segHeader segTrailer : ℕ) (hdrRd : List UInt8 → Except String (List UInt8))
+    (pfx limit segTrailer : ℕ)
     (opDec : ℕ → List UInt8 → List UInt8 → Except String (List UInt8 × List UInt8)) (incoming : Dig)
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
@@ -473,15 +473,15 @@ theorem jTrace_decIn {L : ℕ} {SrcC FP Blk WideClaims JointProof : Type}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
     {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
     {segs : (QB L → Dig) → List (List UInt8)} {G : QB L → Dig}
-    (hRi : (R G).decodeIn = jDecIn Vi p Gs Ic geomOk pfx limit segHeader segTrailer hdrRd opDec incoming)
+    (hRi : (R G).decodeIn = jDecIn Vi p Gs Ic geomOk pfx limit segTrailer opDec incoming)
     (T : JTrace E R I JT J tags cfg first l segs G) :
     (segs G)[0]? = some T.raw0
-      ∧ decodeJointIn Gs geomOk pfx limit segHeader segTrailer hdrRd opDec incoming ((R G).state T.tr0)
+      ∧ decodeJointIn Gs geomOk pfx limit segTrailer opDec incoming ((R G).state T.tr0)
         ((R G).pos T.tr0) T.raw0 = .ok (T.inSeg.1, T.root, T.end0) := by
   refine ⟨T.hraw0, ?_⟩
   have h := T.hdecIn
   rw [hRi] at h
-  exact jDecIn_some Vi p Gs Ic geomOk pfx limit segHeader segTrailer hdrRd opDec incoming _ _ _ _ _ _ h
+  exact jDecIn_some Vi p Gs Ic geomOk pfx limit segTrailer opDec incoming _ _ _ _ _ _ h
 
 end DecIn
 
@@ -547,7 +547,9 @@ partial): `jrun_knowledge_inst` with the stage terms `hIn`/`hOut` asked only on 
 `B_in` claim of IN-C and every `B_out` claim of OUT-C is TRUE under the stages' IO functionals on J's planes
 (`jCsIOI`, `jCsIOO`) at every view of J's run past J's root (`JStageIOV`): the stage terms are now exactly the
 stages' relation-and-doom terms over J's planes, the form W16R2's `shdU1_inst_hdin_cl` / `shdU1_inst_hdout` bound.
-The extraction hypothesis `hXJ` (D89: J's census matrix `X` is the matrix extracted at J's root) joins `hcsIO`. -/
+The extraction hypothesis `hXJ` (D89: J's census matrix `X` is the matrix extracted at J's root) joins `hcsIO`.
+The conclusion includes the blocks' chaining `JChain` (slots 21 and 22; `jchain_planes`), at the added cost
+`Σ_{k<26} εio k` (`hIO`, discharged by `jio_bound_run`, `JRunChain.lean`). -/
 theorem jrun_knowledge_m5 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L)
     -- the statement's header
@@ -643,7 +645,14 @@ theorem jrun_knowledge_m5 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option
     (hM : ∀ k < ZK60.J.blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < ZK60.J.blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < ZK60.J.blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    -- the chaining (slots 21 and 22): the blocks' common reading of J's planes, the IO slots' event
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < ZK60.J.blocks, prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G)
+        (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
+        JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G)
         (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
         (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
@@ -651,9 +660,11 @@ theorem jrun_knowledge_m5 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option
         ∧ ¬ (CensusOK E R (fun G => jBlockSteps (liftH G)
           (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
           (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
-          JT l segs U ev X G ∧ InSat G ∧ OutSat G ∧ ∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G))
+          JT l segs U ev X G ∧ InSat G ∧ OutSat G ∧ (∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G)
+          ∧ JChain key domain hs hL π ix bi X G))
       ≤ εJ + εIn + εOut
-        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) :=
+        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range ZK60.J.blocks, εio k :=
   jrun_knowledge_inst U hU key domain hs hL hL20 hw s hhf tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first
     lim mLim expand maxTower Vi p Gs I cx0 epRoot Vo stmtD bdig E R hE hRb hRs hRd JT l segs ev X fams hF hW h24 bi hjp
     hhl hRp hcsIO InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ
@@ -661,7 +672,7 @@ theorem jrun_knowledge_m5 (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option
       segs _ X G h.2.1 (hXJ G h.1), h.2.2⟩) hIn)
     (le_trans (jprH_mono fun G h => ⟨h.1, h.2.1, jStageIOV_of U hU ev xJ absOf Lg epX Vi p epRoot Vo JT _ tags _ first l
       segs _ X G h.2.1 (hXJ G h.1), h.2.2⟩) hOut)
-    hFirst hLater hM hSc hRel hLk
+    hFirst hLater hM hSc hRel hLk π ix εio hIO
 
 end RunM5
 

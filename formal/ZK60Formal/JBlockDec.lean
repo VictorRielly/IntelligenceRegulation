@@ -260,18 +260,21 @@ theorem jDecode_spec {g : Geom} (hgt : g.slots.length = g.terms.length) (hnl : N
   · intro c hc'
     simp [jCoreOf, emptyOZ] at hc'
 
-/-- **`hdec` of `jblock_knowledge`, discharged by the decoder**: for every prover whose output core is the view of a
-frame `BlockFrame::decode` accepts, the core is canonical and of the shape. -/
+/-- **`hdec` of `jblock_knowledge`, discharged by the decoder**: for every prover whose output core, on J's
+acceptance, is the view of a frame `BlockFrame::decode` accepts (with the binding and the start tag at `G`: the run
+passes `position_tag(tr)`, `classify_joint_run.rs:65`; and the tower bytes the frame's), the core is canonical and of
+the shape (Antigravity's Audit A, finding 2). -/
 theorem hdec_of_jDecode {L : ℕ} {SrcC FP : Type} (key : Option Dig) (domain : List UInt8) (J : JParams SrcC FP)
     (k hdrLen : ℕ) (hgt : J.P.geom.slots.length = J.P.geom.terms.length) (hnl : NoLegacy J.P.geom)
-    (A : OC (QB L) Dig JOut) (limit : Except String ℕ) (total index : ℕ) (bindg start : Dig) (mLimit : Except String ℕ)
-    (expand : Dig → List UInt8 → Except String (List UInt8)) (maxTower : ℕ)
-    (hfr : ∀ G : QB L → Dig, ∃ bytes f e, jDecode J.P.geom limit total index bindg start mLimit expand maxTower bytes
-      = .ok (f, e) ∧ (A.run G).2 = jCoreOf f) :
+    (A : OC (QB L) Dig JOut) (limit : Except String ℕ) (total index : ℕ) (bindg start : (QB L → Dig) → Dig)
+    (mLimit : Except String ℕ) (expand : Dig → List UInt8 → Except String (List UInt8)) (maxTower : ℕ)
+    (hfr : ∀ G : QB L → Dig, JBlockAcc key domain J k hdrLen G (A.run G) → ∃ bytes f e,
+      jDecode J.P.geom limit total index (bindg G) (start G) mLimit expand maxTower bytes = .ok (f, e)
+        ∧ (A.run G).2 = jCoreOf f ∧ (A.run G).1.2 = some f.tower) :
     ∀ G : QB L → Dig, JBlockAcc key domain J k hdrLen G (A.run G) →
       CoreCanon (A.run G).2 ∧ CoreShape J.P.geom (A.run G).2 := by
-  intro G _
-  obtain ⟨bytes, f, e, hd, hc⟩ := hfr G
+  intro G hacc
+  obtain ⟨bytes, f, e, hd, hc, -⟩ := hfr G hacc
   obtain ⟨h1, h2, -⟩ := jDecode_spec hgt hnl hd
   rw [hc]
   exact ⟨h1, h2⟩
@@ -308,13 +311,15 @@ theorem jblock_knowledge_md [Fintype K] [DecidableEq K] {SrcC FP : Type} {ι π 
     (hW : ZK60.Layout.W16Widths S fams) (h24 : S.h24 = true)
     (xtE : Cuts3 L → RootsO → ZK60.Layout.W16Data Ct Cw Cg Cj Cd Cf)
     (q : ℕ) (A : OC (QB L) Dig JOut) (hA : A.Bounded q)
-    -- J's frame decoder (`BlockFrame::decode`): the prover's core is the view of a frame the decoder accepts, at a
-    -- geometry with no legacy opening (the decoder's parameters: `limit`, the run's `TOTAL`, the index, the binding,
-    -- the start tag, `M`'s native length, the frontier expansion, `MAX_TOWER`)
-    (hnl : NoLegacy J.P.geom) (limit : Except String ℕ) (total index : ℕ) (bindg start : Dig)
+    -- J's frame decoder (`BlockFrame::decode`): on J's acceptance, the prover's core is the view of a frame the
+    -- decoder accepts and its tower bytes are the frame's, at a geometry with no legacy opening (the decoder's
+    -- parameters: `limit`, the run's `TOTAL`, the index, the binding and the start tag at `G` (the run passes
+    -- `position_tag(tr)`, `classify_joint_run.rs:65`), `M`'s native length, the frontier expansion, `MAX_TOWER`)
+    (hnl : NoLegacy J.P.geom) (limit : Except String ℕ) (total index : ℕ) (bindg start : (QB L → Dig) → Dig)
     (mLimit : Except String ℕ) (expand : Dig → List UInt8 → Except String (List UInt8)) (maxTower : ℕ)
-    (hfr : ∀ G : QB L → Dig, ∃ bytes f e, jDecode J.P.geom limit total index bindg start mLimit expand maxTower bytes
-      = .ok (f, e) ∧ (A.run G).2 = jCoreOf f)
+    (hfr : ∀ G : QB L → Dig, JBlockAcc key domain J k pr.hdrLen G (A.run G) → ∃ bytes f e,
+      jDecode J.P.geom limit total index (bindg G) (start G) mLimit expand maxTower bytes = .ok (f, e)
+        ∧ (A.run G).2 = jCoreOf f ∧ (A.run G).1.2 = some f.tower)
     -- `M` on J's transcript: the run's header squeeze count, J's `maskVerify` (`protocol.rs:4552`), `M`'s rows fit,
     -- at least one functional, `msX` reads the table extracted at `M`'s root
     (hsq : ∀ G : QB L → Dig, JBlockAcc key domain J k pr.hdrLen G (A.run G) → Link.sqN (A.run G).1.1 = pr.hdrSq)
