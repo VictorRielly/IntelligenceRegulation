@@ -1,6 +1,7 @@
 //! D84 W2 batching kernels shared by prover and CPU verifier.
 
-use super::CpuTiledRowEncoder;
+// `bat.rs` no longer imports the encoder; take it from `native`, where it is defined.
+use super::super::CpuTiledRowEncoder;
 use super::{Error, Fp, Fp2, NttTables, WideRowEncoder};
 use zkp_core::kernel::launch_tiles;
 
