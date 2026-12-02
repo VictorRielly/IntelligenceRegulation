@@ -1,0 +1,43 @@
+{
+  "commit": "07b1fefac36408d5a42721d4c09207073bdcb5cb",
+  "archive_native_sha256": "7b643cd572db2b52d889170679f91e813c8f8a1364e83c091acb3ae3f60c84c9",
+  "resident_sha256": "c0553af73ee12f478b7a4ec4736b18f6ec6c4ca36785fac778b15da111c6d5c2",
+  "arms": {
+    "reference": {
+      "parent": "resident",
+      "patch_sha256": "84d63259a3271c534503ad08109993db280c03a27320b4f76990861e405d7c68",
+      "source_sha256": "be221990227b1db3a5c79ec8ba0240e19a3c169e70c00de3c6f2fdb86a3fddf0",
+      "files": 367
+    },
+    "instrumented": {
+      "parent": "reference",
+      "patch_sha256": "b3aafcbdf89e74e27c6a0e21fd76051957acc1375145458d37023abaeaf568f6",
+      "source_sha256": "638543ba8097310619a208d63aba2e5a2ac5dd04afda7802fcb82f40773d686f",
+      "files": 367
+    },
+    "parity3-reference": {
+      "parent": "reference",
+      "patch_sha256": "f36b7736b51bc105e795c45099896e11aa4f4a0ffad8e769ba2c14fd547355ff",
+      "source_sha256": "5cd808f6ca798c71abe39b4e2030d5127f4f0ad04394a17e15e7b26dd315d728",
+      "files": 367
+    },
+    "parity3-instrumented": {
+      "parent": "instrumented",
+      "patch_sha256": "6b43f6af83ec82fca7de29672e0262904e995d89dda6cf07b0f4f6f689428dd5",
+      "source_sha256": "0868f31dcbae46b4d587e1340bff86b97d68d8bd5844172773ef97afdbab471d",
+      "files": 368
+    },
+    "parity8-reference": {
+      "parent": "reference",
+      "patch_sha256": "28c4385e46358b169c61b361aafa4c6916f32c8eb0d88e9fa5a0bdbe5d5555d3",
+      "source_sha256": "e599ed8fbf44dfc7ccf97192c7e09bd1ee373b39141d0a16d1c39cf6ed58996a",
+      "files": 367
+    },
+    "parity8-instrumented": {
+      "parent": "instrumented",
+      "patch_sha256": "4f9ce1e2af2b152a12ad55b004a8b8211a0314ada2948d3dcb017ecd5ace6d52",
+      "source_sha256": "b3d6d4669db3474a2ced025a04892a8a2d9c8075f655652880e2aa9507c5d147",
+      "files": 368
+    }
+  }
+}

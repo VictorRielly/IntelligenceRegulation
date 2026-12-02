@@ -978,6 +978,15 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 13:41 UTC, where the compute goes (D100) [MEASURED by Astra on a quiet machine, every set sampled; read
+    by Claude]:** on both J profiles one phase dominates: the compact A/H opening and its authentication, 10.0 s of a
+    21.5 s proof and 10.5 s of a 15.7 s check on the trained 3B J, 12.4 s of 27.9 s and 7.5 s of 9.2 s on the 8B small
+    receipt; it is CPU work (45 to 56 core-seconds, only 1.4 to 1.7 s of GPU time), running on about 4.5 cores of 32.
+    The A/H commitment is second (6.2 s and 7.8 s). In the two-lane 8B stream (15.8 positions a second) the GPU executes
+    57% of the time and the lanes queue for one shared fork turn (one lane holds it 95% of the time, the other waits 25 s
+    of 48), so the first target is the host work between GPU submissions inside that turn, which is mostly this opening.
+    On the installed W16R2 profile the block sumcheck leads wall time and witness sealing leads CPU. Record:
+    `results/zk60_astra_d100_20261202/` (ranked tables, portable JSON, reproduction commands).
     **Dec 2, 12:18 UTC, Lean for J, the first rung (D98) [PROVED in Lean; merged after the lane's whole-tree build;
     names re-checked by Claude]:** with J's first-rung shape frozen, the first rung is proved sound round by round for
     both of J's towers (the block's and the boundary's), and each whole tower's proved error fits its allowance

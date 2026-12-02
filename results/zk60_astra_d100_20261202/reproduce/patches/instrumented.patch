@@ -1,0 +1,540 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs
+@@ -1596,7 +1596,7 @@
+     TL_ON.load(Ordering::Relaxed) || trace_on()
+ }
+ 
+-fn tl_record(cb: &metal::CommandBufferRef, tag: &'static str, queue: u32, begin: f64, committed: f64) {
++pub(super) fn tl_record(cb: &metal::CommandBufferRef, tag: &'static str, queue: u32, begin: f64, committed: f64) {
+     let done = host_time_s();
+     let (gpu_start, gpu_end) = gpu_times(cb);
+     if TL_ON.load(Ordering::Relaxed) {
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs
+@@ -1276,8 +1276,10 @@
+                         );
+                     }
+                     enc.end_encoding();
++                    let d100_stamp=crate::gpu::metal::host_time_s();
+                     cb.commit();
+                     cb.wait_until_completed();
++                    if crate::gpu::metal::trace_on() { crate::gpu::metal::tl_record(cb,"wide_first_fold", 0, d100_stamp, d100_stamp); }
+                     if cb.status() != MTLCommandBufferStatus::Completed {
+                         return Err(format!(
+                             "metal_first_fold: round {round_idx} CB status {:?}",
+@@ -1324,8 +1326,10 @@
+                     let enc = cb.new_compute_command_encoder();
+                     self.encode_pending_fold(enc, pf)?;
+                     enc.end_encoding();
++                    let d100_stamp=crate::gpu::metal::host_time_s();
+                     cb.commit();
+                     cb.wait_until_completed();
++                    if crate::gpu::metal::trace_on() { crate::gpu::metal::tl_record(cb,"wide_first_fold", 0, d100_stamp, d100_stamp); }
+                     if cb.status() != MTLCommandBufferStatus::Completed {
+                         return Err(format!(
+                             "metal_first_fold: final fold CB status {:?}",
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs
+@@ -962,8 +962,10 @@
+                     }
+ 
+                     enc.end_encoding();
++                    let d100_stamp=crate::gpu::metal::host_time_s();
+                     cb.commit();
+                     cb.wait_until_completed();
++                    if crate::gpu::metal::trace_on() { crate::gpu::metal::tl_record(cb,"wide_ntt", 0, d100_stamp, d100_stamp); }
+                     if cb.status() != MTLCommandBufferStatus::Completed {
+                         return Err(WideEncodeError::new(format!(
+                             "metal_wide: command buffer failed with status {:?}",
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs
+@@ -1131,8 +1131,10 @@
+                     }
+ 
+                     enc.end_encoding();
++                    let d100_stamp=crate::gpu::metal::host_time_s();
+                     cb.commit();
+                     cb.wait_until_completed();
++                    if crate::gpu::metal::trace_on() { crate::gpu::metal::tl_record(cb,"wide_commit", 0, d100_stamp, d100_stamp); }
+                     if cb.status() != MTLCommandBufferStatus::Completed {
+                         return Err(WideCommitError::Backend(format!(
+                             "metal_wide_commit: command buffer failed with status {:?}",
+@@ -1219,8 +1221,10 @@
+             set_bytes(enc, 2, &args);
+             enc.dispatch_thread_groups(MTLSize::new(1, 1, 1), MTLSize::new(1, 1, 1));
+             enc.end_encoding();
++            let d100_stamp=crate::gpu::metal::host_time_s();
+             cb.commit();
+             cb.wait_until_completed();
++            if crate::gpu::metal::trace_on() { crate::gpu::metal::tl_record(cb,"wide_commit", 0, d100_stamp, d100_stamp); }
+             if cb.status() != MTLCommandBufferStatus::Completed {
+                 return Err(format!(
+                     "metal_blake3_single_chunk_for_test: command buffer failed with status {:?}",
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -174,6 +174,7 @@
+ pub(super) fn prove(lay: &Layout, a: Source, h: Source, ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+     ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<TowerProof, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("compact A/H opening");
+     let Source { data: a_data, masks: a_masks, commitment: a_commit, .. } = a;
+     let Source { data: h_data, masks: h_masks, commitment: h_commit, .. } = h;
+     drop(a_data);
+@@ -190,6 +191,7 @@
+ pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+     proof: &TowerProof, ntt: &NttTables, tr: &mut Transcript,
+ ) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("compact A/H opening");
+     tower(lay)?.verify_attached(&claims(lay,ac,hc)?, tr, a, h, proof, ntt).map_err(err)
+ }
+ 
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+@@ -608,6 +608,7 @@
+ }
+ 
+ fn finish_joint_proof(tower: JointTower, source: JointSource, sites: &[(Claim, Fp2)], tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary opening");
+     let mut coins = Coins::from_os().map_err(adapter)?;
+     let encoder = super::block_compact::joint_row_encoder()?;
+     tower.prove_attached_with_w2_encoder(source, sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
+@@ -638,6 +639,7 @@
+     }
+ 
+     pub(super) fn prepare_with(config: JointConfig, planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary commitment");
+         let tower = installed_tower_for(config)?;
+         let mut coins = Coins::from_os().map_err(adapter)?;
+         let (message, pairs) = PairOwner::prepare(config, planes, || coins.base())?;
+@@ -675,6 +677,7 @@
+     }
+ 
+     pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary finalization");
+         self.pairs.finish()?;
+         let sites = self.claims.into_wide()?;
+         finish_joint_proof(self.tower, self.source, &sites, tr, ntt)
+@@ -689,6 +692,7 @@
+ 
+ impl ForkJointProver {
+     pub(super) fn finish(self, claims: Vec<ForkJointClaims>, tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary finalization");
+         if claims.len() != self.config.blocks {
+             return Err("joint boundary: fork claim count does not match block count".into());
+         }
+@@ -723,6 +727,7 @@
+     }
+ 
+     pub(super) fn finish(self, tr: &mut Transcript, ntt: &NttTables, proof: &JointProof) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary finalization");
+         let sites = self.claims.into_wide()?;
+         self.tower.verify_attached(self.root, &sites, tr, proof, ntt).map_err(adapter)
+     }
+@@ -742,6 +747,7 @@
+     }
+ 
+     pub(super) fn finish(self, claims: Vec<ForkJointClaims>, tr: &mut Transcript, ntt: &NttTables, proof: &JointProof) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("joint boundary finalization");
+         if claims.len() != self.config.blocks {
+             return Err("joint boundary: fork claim count does not match block count".into());
+         }
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork.rs
+@@ -1853,6 +1853,7 @@
+ 
+ #[allow(clippy::too_many_arguments)]
+ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, cheat: Cheat, ahead: Option<&Slots>, at_prover: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
++    let mut d100_fork = timing::d100::Clock::start();
+     let t_all = Instant::now();
+     let st = fr.st;
+     let (sh, l) = (&st.rs.sh, st.rs.l);
+@@ -1876,6 +1877,7 @@
+     let mut tr = fr.transcript()?;
+     let binding = tr.state();
+     let (skip, forge) = (cheat.skipped_root(), cheat.forge());
++    d100_fork.mark("fork","preflight",None);
+     stats.preflight_s = t_all.elapsed().as_secs_f64();
+ 
+     // ---------------- PHASE 1: commit every boundary (or J31), then S0
+@@ -1932,6 +1934,7 @@
+         let head = fw::encode_head(&binding, l, &roots, &s0_tag)?;
+         (roots, head)
+     };
++    d100_fork.mark("fork","boundary commitment and head",None);
+     stats.commit_s = t1.elapsed().as_secs_f64();
+     // [A35] a stream's prover turn, entered here when the switch is on (the commit
+     // phase above then ran beside the previous request's forks); with no hook (the
+@@ -2084,6 +2087,7 @@
+     if outs.len() != l || outs.iter().enumerate().any(|(i, o)| o.k != i) {
+         return Err("D55: the forks did not return exactly one sub-proof per block".into());
+     }
++    d100_fork.mark("fork","block workers",None);
+     stats.forks_s = t2.elapsed().as_secs_f64();
+     stats.fork_core_s = outs.iter().map(|o| o.core_s).collect();
+     stats.ahead_parked = outs.iter().filter(|o| o.parked).count();
+@@ -2210,6 +2214,7 @@
+         let boundary_rows = if l > 1 { st.boundary_spec(0)?.commitment_rows() } else { 0 };
+         fw::encode_tail(&TailFrame { boundary_opens, in_open, out_open }, sh, &binding, l, boundary_rows, BOUNDARY_SITES, &s1_tag, &end_tag)?
+     };
++    d100_fork.mark("fork","join and opening",None);
+     stats.join_s = t3.elapsed().as_secs_f64();
+     // [A35] the prove call's own seconds: the prover turn's wait is not in it (0.0 by default)
+     stats.total_s = t_all.elapsed().as_secs_f64() - stats.turn_wait_s;
+@@ -3112,7 +3117,9 @@
+         let jr = j_root.ok_or("D90: missing J31 root for fork verifier")?;
+         let mut f = fr.fork_joint(cfg, &jr, k)?;
+         let start_tag = position_tag(&f);
++        let mut d100_fork = timing::d100::Clock::start();
+         let (frame, end_tag) = fw::decode_compact_fork(bytes, &lay, binding, st.rs.l, k, &start_tag)?;
++        d100_fork.mark("fork","decode block frame",None);
+         hash_domain::mask_paths_are_the_tree_depth(&frame.mask_open)?;
+         let empty = pcs::OpeningZk::default();
+         let view = CoreView {
+@@ -3172,6 +3179,7 @@
+ /// forks on `workers` threads, the join (`S1`), then every opening. The
+ /// forks' order of completion does not matter: the join is in block order.
+ pub(crate) fn verify_run_with_forks(fr: &ForkRun, blocks: &dyn ForkBlocks, rc: &ForkReceipt, workers: usize) -> Result<(), String> {
++    let mut d100_fork = timing::d100::Clock::start();
+     let st = fr.st;
+     let (sh, l) = (&st.rs.sh, st.rs.l);
+     preflight(st, blocks, true)?;
+@@ -3214,6 +3222,7 @@
+     }
+     #[cfg(test)]
+     let seed = if joint_verifier.is_none() { capture::fork_seed() } else { None };
++    d100_fork.mark("fork","read head and preflight",None);
+     // ---- phase 2: the forks
+     let next = AtomicUsize::new(0);
+     let workers = workers.clamp(1, l);
+@@ -3274,6 +3283,7 @@
+     if seen.len() != l {
+         return Err("D55: a fork was not verified".into());
+     }
++    d100_fork.mark("fork","block workers",None);
+     // ---- phase 3: the join, then every opening after S1
+     let is_joint = joint_verifier.is_some();
+     let ep = protocol::endpoint_pcs_params(sh);
+@@ -3361,6 +3371,7 @@
+         }
+         (tail.in_open, tail.out_open, end_tag)
+     };
++    d100_fork.mark("fork","join and opening",None);
+     let ic = &seen[0].claims[0];
+     protocol::check_endpoint_opening(ic, sh, &tr)?;
+     let cm = protocol::commitment(st.expected.input, sh.endpoint_rows, sh.endpoint_log_n);
+@@ -3390,6 +3401,7 @@
+         capture::run_accepted();
+     }
+     let _ = is_joint;
++    d100_fork.mark("fork","external endpoint checks",None);
+     Ok(())
+ }
+ 
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/timing.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/timing.rs
+@@ -195,6 +195,50 @@
+     (field("VmRSS:"), field("VmHWM:"))
+ }
+ 
++
++/// D100 scratch observer. Absolute host timestamps share Metal's mach timebase.
++/// Process CPU includes all Rayon threads in this process.
++pub(crate) mod d100 {
++    use std::io::Write;
++    use std::sync::{Mutex, OnceLock};
++    use std::fs::File;
++    fn file() -> Option<&'static Mutex<File>> {
++        static FILE: OnceLock<Option<Mutex<File>>> = OnceLock::new();
++        FILE.get_or_init(|| std::env::var_os("D100_PHASE_FILE").map(|p| {
++            Mutex::new(File::options().create(true).append(true).open(p).expect("D100 trace file"))
++        })).as_ref()
++    }
++    pub(crate) fn stamp() -> (f64, f64) {
++        #[repr(C)] struct Tb { num: u32, den: u32 }
++        #[repr(C)] struct Ts { sec: i64, ns: i64 }
++        extern "C" { fn mach_absolute_time() -> u64; fn mach_timebase_info(v: *mut Tb) -> i32;
++            fn clock_gettime(clock: i32, ts: *mut Ts) -> i32; }
++        static SCALE: OnceLock<f64> = OnceLock::new();
++        let scale = *SCALE.get_or_init(|| { let mut tb=Tb{num:0,den:0};
++            assert_eq!(unsafe{mach_timebase_info(&mut tb)},0); assert!(tb.den>0);
++            tb.num as f64/tb.den as f64*1e-9 });
++        let wall=unsafe{mach_absolute_time()} as f64*scale;
++        let mut ts=Ts{sec:0,ns:0};
++        assert_eq!(unsafe{clock_gettime(12,&mut ts)},0);
++        (wall, ts.sec as f64+ts.ns as f64*1e-9)
++    }
++    pub(crate) struct Clock(Option<(f64,f64)>);
++    impl Clock {
++        pub(crate) fn start() -> Self { Self(file().map(|_|stamp())) }
++        pub(crate) fn mark(&mut self, family:&str, name:&str, slot:Option<usize>) {
++            if let Some((a,c))=self.0 {
++                let (b,d)=stamp();
++                writeln!(file().unwrap().lock().unwrap(),"{family}\t{name}\t{}\t{a:.9}\t{b:.9}\t{c:.9}\t{d:.9}",
++                    slot.map_or(-1,|v|v as i32)).expect("D100 write phase");
++                self.0=Some(stamp());
++            }
++        }
++    }
++    pub(crate) struct Scope(&'static str, Clock);
++    impl Scope { pub(crate) fn new(label:&'static str)->Self{Self(label, Clock::start())} }
++    impl Drop for Scope {fn drop(&mut self){self.1.mark("scope",self.0,None);}}
++}
++
+ struct Row {
+     label: &'static str,
+     /// the slot index, for a row that is one slot of the argument
+@@ -214,6 +258,7 @@
+ 
+ /// The recorder. Inert unless `HL_PB_TIMING=1`.
+ pub(crate) struct Phases {
++    d100: d100::Clock,
+     on: bool,
+     t0: Instant,
+     tick: Instant,
+@@ -225,7 +270,7 @@
+     /// not allocate.
+     pub(crate) fn start() -> Phases {
+         let now = Instant::now();
+-        Phases { on: enabled(), t0: now, tick: now, rows: Vec::new() }
++        Phases { d100: d100::Clock::start(), on: enabled(), t0: now, tick: now, rows: Vec::new() }
+     }
+ 
+     // There is deliberately NO accessor for `on`: nothing outside this module
+@@ -289,6 +334,7 @@
+     }
+ 
+     fn push(&mut self, half: Half, label: &'static str, slot: Option<usize>, size: u64, unit: &'static str, bytes: u64) {
++        self.d100.mark("core",label,slot);
+         let secs = self.tick.elapsed().as_secs_f64();
+         let (rss, hwm) = mem_mib();
+         self.rows.push(Row { label, slot, half, secs, size, unit, bytes, rss, hwm });
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_cli.rs
+@@ -861,6 +861,7 @@
+     }
+     let t_all = Instant::now();
+     let mut tp = Instant::now();
++    let mut d100_cli = crate::private_block::timing::d100::Clock::start();
+     let out = PathBuf::from(need(f, "--out")?);
+     let (incomplete, unverified) = (sibling(&out, ".incomplete"), sibling(&out, ".unverified-statement"));
+     if std::fs::symlink_metadata(&out).is_ok() {
+@@ -880,6 +881,7 @@
+         Some(s) => s.p,
+         None => { loaded_p = load_export_for(&export, f)?; &loaded_p }
+     };
++    d100_cli.mark("cli","args + directories + load_export (the digest pass)",None);
+     cli_phase("prove", "args + directories + load_export (the digest pass)", &mut tp);
+     let sh = &p.sh;
+     // R-C2: the policy first (its yes / no ids and public margin scale), then
+@@ -895,6 +897,7 @@
+         }
+     };
+     bound.check_for(sh, p.profile, &p.model, &policy)?;
++    d100_cli.mark("cli","tied classifier tables (re-derived from the pinned checkpoint)",None);
+     cli_phase("prove", "tied classifier tables (re-derived from the pinned checkpoint)", &mut tp);
+     let tables = bound.tables();
+     let loaded_whole;
+@@ -916,6 +919,7 @@
+     if unpad(sh, &b_in) != x_in0 {
+         return Err("classifier run: the embedding table does not embed the item to the export's x_in_L00".into());
+     }
++    d100_cli.mark("cli","content, honest stage IN-C inputs, x_in load",None);
+     cli_phase("prove", "content, honest stage IN-C inputs, x_in load", &mut tp);
+     // [A24] a resident server's kept blocks, else the export's digest-checked reloads
+     let resident = shared.as_ref().and_then(|s| s.blocks);
+@@ -931,6 +935,7 @@
+             (x_last, seal_blocks.loads, Vec::new())
+         }
+     };
++    d100_cli.mark("cli","seal_chain (every block: load, witness, int16, parity, CS-3)",None);
+     cli_phase("prove", "seal_chain (every block: load, witness, int16, parity, CS-3)", &mut tp);
+     // the public verdict row (T - 1, or P0 + n + S - 1 for a short item)
+     let vr = cp.verdict_row();
+@@ -956,6 +961,7 @@
+         Some(r) => r,
+         None => &mut blocks,
+     };
++    d100_cli.mark("cli","stage OUT-C values, input endpoint seal, statement",None);
+     cli_phase("prove", "stage OUT-C values, input endpoint seal, statement", &mut tp);
+     // [A28] a server lane's run gate: wait here (every refusal of the sealing pass behind us, nothing
+     // of the run begun) until the lane's previous request has finished, and hold it to the end
+@@ -970,6 +976,7 @@
+         Ok(())
+     })?;
+     let prove_s = t.elapsed().as_secs_f64();
++    d100_cli.mark("cli","the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)",None);
+     cli_phase("prove", "the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)", &mut tp);
+     if super::super::timing::enabled() {
+         let s = crate::gpu::dev_stats();
+@@ -985,6 +992,7 @@
+     write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+     write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
+     std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
++    d100_cli.mark("cli","owner file, unverified statement, rename",None);
+     cli_phase("prove", "owner file, unverified statement, rename", &mut tp);
+     // A5 (REVIEW finding 1, token round 18): a batch job's three directories
+     // join the batch's ONE claim BEFORE this job's own claim lets go of them;
+@@ -1015,6 +1023,7 @@
+ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
+     let t_all = Instant::now();
+     let mut tp = Instant::now();
++    let mut d100_cli = crate::private_block::timing::d100::Clock::start();
+     let fast_telemetry = classify_host_fast_timing_on();
+     let (hits_before, fb_before) = if fast_telemetry {
+         (classify_host_fast_hits_snapshot(), classify_host_fast_fallbacks_snapshot())
+@@ -1040,6 +1049,7 @@
+         Some(s) => s.p,
+         None => { loaded_p = load_export_for(&export, f)?; &loaded_p }
+     };
++    d100_cli.mark("cli","args + directories + load_export (the digest pass)",None);
+     cli_phase("prove", "args + directories + load_export (the digest pass)", &mut tp);
+     let sh = &p.sh;
+     let policy = policy_by_id(need(f, "--policy")?)?;
+@@ -1052,6 +1062,7 @@
+         }
+     };
+     bound.check_for(sh, p.profile, &p.model, &policy)?;
++    d100_cli.mark("cli","tied classifier tables (re-derived from the pinned checkpoint)",None);
+     cli_phase("prove", "tied classifier tables (re-derived from the pinned checkpoint)", &mut tp);
+     let tables = bound.tables();
+     let loaded_whole;
+@@ -1070,6 +1081,7 @@
+     if unpad(sh, &b_in) != x_in0 {
+         return Err("classifier run: the embedding table does not embed the item to the export's x_in_L00".into());
+     }
++    d100_cli.mark("cli","content, honest stage IN-C inputs, x_in load",None);
+     cli_phase("prove", "content, honest stage IN-C inputs, x_in load", &mut tp);
+     let resident = shared.as_ref().and_then(|s| s.blocks);
+     let budget = shared.as_ref().map_or(0, |s| s.witness_budget);
+@@ -1084,6 +1096,7 @@
+             (x_last, seal_blocks.loads, Vec::new(), outs)
+         }
+     };
++    d100_cli.mark("cli","seal_chain (every block: load, witness, int16, parity, CS-3)",None);
+     cli_phase("prove", "seal_chain (every block: load, witness, int16, parity, CS-3)", &mut tp);
+     let vr = cp.verdict_row();
+     let mut row = vec![0i64; cp.d_pad];
+@@ -1107,6 +1120,7 @@
+         Some(r) => r,
+         None => &mut blocks,
+     };
++    d100_cli.mark("cli","stage OUT-C values, input endpoint seal, statement",None);
+     cli_phase("prove", "stage OUT-C values, input endpoint seal, statement", &mut tp);
+     let mut run_turn = shared.as_ref().and_then(|s| s.run_gate).map(|g| g.lock().unwrap_or_else(|e| e.into_inner()));
+     let t = Instant::now();
+@@ -1114,6 +1128,7 @@
+         event(format!("{{\"event\":\"segment\",\"index\":{k},\"bytes\":{n},\"elapsed_seconds\":{:.3}}}", t.elapsed().as_secs_f64()));
+     })?;
+     let prove_s = t.elapsed().as_secs_f64();
++    d100_cli.mark("cli","the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)",None);
+     cli_phase("prove", "the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)", &mut tp);
+     if super::super::timing::enabled() {
+         let s = crate::gpu::dev_stats();
+@@ -1133,6 +1148,7 @@
+     write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+     write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
+     std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
++    d100_cli.mark("cli","owner file, unverified statement, rename",None);
+     cli_phase("prove", "owner file, unverified statement, rename", &mut tp);
+     if let Some(claim) = shared.and_then(|s| s.claim) {
+         claim.hold([&out, &unverified, &owners_dir], (seal_loads, blocks.loads));
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_serve.rs
+@@ -556,6 +556,7 @@
+ /// own reader: a 0600 regular file), then `prove_with_public` over the resident model; the
+ /// request's event lines captured
+ fn prove_one(srv: &ResidentClassifier, cfg: &ProveCfg, req: &ProveRequest, run_gate: Option<&std::sync::Mutex<()>>) -> (Result<(), String>, Vec<String>) {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("request prove");
+     with_captured_events(|| -> Result<(), String> {
+         srv.admitted(need(&req.flags, "--policy")?)?;
+         let whole = content_of(&req.flags)?;
+@@ -769,6 +770,7 @@
+ /// then `input-owner`'s check; then `label`'s rule with the post's own count. Each event
+ /// line is the command's own text.
+ fn check_one(srv: &CheckServer, req: &CheckRequest) -> Result<f64, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("request check");
+     let r = &srv.res;
+     let policy = r.admitted(&req.policy)?;
+     let runs: Vec<PathBuf> = req.chunks.iter().map(|(a, _)| a.clone()).collect();
+@@ -781,10 +783,13 @@
+         // a killed verifier's writing directory (verify's first step)
+         clear_stale_writing_dirs(art)?;
+         let mut tp = Instant::now();
++        let mut d100_check = crate::private_block::timing::d100::Clock::start();
+         let (st, segs, published) = door_statement(&r.p, &r.bound, &policy, &r.label, art, &mut tp)?;
++        d100_check.mark("cli","read frames and statement",None);
+         let t = Instant::now();
+         verify_classify_run_with(&st, &mut KeptResidentBlocks(r.blocks()), &r.bound, &segs, VerifierPolicy { min_whole_run_bits: srv.min_bits }).map_err(|e| format!("chunk run {}: {e}", art.display()))?;
+         let verify_s = t.elapsed().as_secs_f64();
++        d100_check.mark("cli","verify receipt",None);
+         verify_total += verify_s;
+         drop(segs);
+         if !published {
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_in_c.rs
+@@ -320,6 +320,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<InCProved, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_in tokens");
+     let (seg, pending_b, b_owner, decommitment) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, None)?;
+     Ok(InCProved { seg, pending_b, b_owner: b_owner.ok_or("missing sequential B_in owner")?, decommitment })
+ }
+@@ -338,6 +339,7 @@
+     tag: &zkp_core::hashtag::HashTag,
+     joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
+ ) -> Result<(StageSegment, Decommitment), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_in tokens");
+     let (seg, pending, boundary, dec) = prove_inner(lay, cp, tables, wit, b_spec, b_plane, ep, ntt, rng, tr, tag, Some(joint))?;
+     if !pending.is_empty() || boundary.is_some() { return Err("joint IN-C leaked into the sequential claim route".into()); }
+     Ok((seg, dec))
+@@ -489,6 +491,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<(Vec<ZClaim>, Digest), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_in tokens");
+     let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, None)?;
+     Ok((pending, root.ok_or("missing sequential B_in root")?))
+ }
+@@ -506,6 +509,7 @@
+     tag: &zkp_core::hashtag::HashTag,
+     joint: &mut super::super::joint_boundary::StageIo<'_, '_>,
+ ) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_in tokens");
+     let (pending, root) = verify_inner(lay, cp, tables, seg, b_spec, ep_spec, ep_root, ntt, tr, tag, Some(joint))?;
+     if !pending.is_empty() || root.is_some() { return Err("joint IN-C used a sequential claim or root".into()); }
+     Ok(())
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs
+@@ -543,6 +543,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<OutCProved, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_out tokens");
+     let owner = Some(b_owner);
+     prove_inner(lay, cp, tables, wit, verdict, b_spec, owner, pending_b, stage_index, ntt, rng, tr, tag, None)
+ }
+@@ -562,6 +563,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<OutCProved, String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_out tokens");
+     let owner = None;
+     let pending_b = Vec::new();
+     prove_inner(lay, cp, tables, wit, verdict, b_spec, owner, pending_b, stage_index, ntt, rng, tr, tag, Some((plane, io)))
+@@ -734,6 +736,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_out tokens");
+     let root = Some(b_root);
+     verify_inner(lay, cp, tables, verdict, seg, b_spec, root, pending_b, stage_index, ntt, tr, tag, None)
+ }
+@@ -751,6 +754,7 @@
+     tr: &mut Transcript,
+     tag: &zkp_core::hashtag::HashTag,
+ ) -> Result<(), String> {
++    let _d100_scope = crate::private_block::timing::d100::Scope::new("stage_out tokens");
+     let root = None;
+     let pending_b = Vec::new();
+     verify_inner(lay, cp, tables, verdict, seg, b_spec, root, pending_b, stage_index, ntt, tr, tag, Some(io))

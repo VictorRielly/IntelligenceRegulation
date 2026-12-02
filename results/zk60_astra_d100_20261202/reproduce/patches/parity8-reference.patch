@@ -1,0 +1,659 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/Cargo.toml
++++ b/ops/zkp-mvp/gpu-metal/hashline/Cargo.toml
+@@ -48,6 +48,7 @@
+ objc = { version = "0.2.7", optional = true }
+ 
+ [dev-dependencies]
++zk60-b6b-opening-dev = { path = "../wide/native", features = ["d89-parity-test"] }
+ # [ZK60 private block] the portable exact-integer reference kernel, used ONLY by
+ # tests (witness-vs-kernel parity of the private block, disposition condition 6).
+ # A path dependency inside this checkout: nothing is fetched, the offline build
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/lib.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/lib.rs
+@@ -72,3 +72,6 @@
+ pub mod tables_attn;
+ pub mod norm;
+ pub mod attention;
++
++#[cfg(not(test))]
++compile_error!("D89 parity tree: hashline unit test target only");
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block.rs
+@@ -1691,3 +1691,6 @@
+     const TERM_LABEL: &[u8] = b"pb-term";
+     include!("native_capture.rs");
+ }
++
++#[cfg(test)]
++mod parity8b;
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs
+@@ -126,7 +126,7 @@
+ impl Source {
+     pub(super) fn new(lay: &Layout, mut data: Vec<Fp>, is_h: bool, ntt: &NttTables) -> Result<Self, String> {
+         let compact = tower(lay)?;
+-        let mut coins = Coins::from_os().map_err(err)?;
++        let mut coins = super::parity8b::block(usize::from(is_h));
+         let mask_base = if is_h { lay.h_mask_base } else { lay.a_mask_base };
+         let schedule = schedules(lay)?[usize::from(is_h)];
+         let data_len = if revision2(lay.shape()) { mask_base * lay.n() } else { data.len() };
+@@ -180,7 +180,7 @@
+     drop(a_masks);
+     drop(h_data);
+     drop(h_masks);
+-    let mut coins = Coins::from_os().map_err(err)?;
++    let mut coins = super::parity8b::block(2);
+     let committer = wide_committer()?;
+     let bat_encoder = bat_wide_encoder()?;
+     let first_fold = first_fold_backend()?;
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs
++++ /dev/null
+@@ -1,367 +0,0 @@
+-//! Ignored D100 measurement of D90's public synthetic 8B J31 block stack.
+-//! Only public model data and the seal pool are shared. Each request builds
+-//! its chain, owns its endpoints and publishes its own native receipt frames.
+-use super::*;
+-use crate::private_block::{layout::Layout, shape, trained_block::js};
+-use std::cell::RefCell;
+-use std::path::Path;
+-use std::sync::{mpsc, Mutex, OnceLock};
+-
+-const BLOCKS: usize = 32;
+-const CTX: Digest = [0xd9; 32];
+-
+-#[derive(Clone, Copy)]
+-struct Stamp { host: f64, cpu: f64 }
+-
+-impl Stamp {
+-    fn now() -> Self {
+-        // Same Mach timebase as gpu/metal.rs::host_time_s and A27 GPUStartTime.
+-        #[repr(C)]
+-        struct Timebase { numer: u32, denom: u32 }
+-        extern "C" {
+-            fn mach_absolute_time() -> u64;
+-            fn mach_timebase_info(info: *mut Timebase) -> i32;
+-        }
+-        static SCALE: OnceLock<f64> = OnceLock::new();
+-        let scale = SCALE.get_or_init(|| {
+-            let mut tb = Timebase { numer: 0, denom: 0 };
+-            // SAFETY: the pointer targets a writable Darwin mach_timebase_info_data_t.
+-            assert_eq!(unsafe { mach_timebase_info(&mut tb) }, 0);
+-            assert!(tb.numer > 0 && tb.denom > 0);
+-            f64::from(tb.numer) / f64::from(tb.denom) * 1e-9
+-        });
+-        // SAFETY: the Darwin monotonic clock takes no arguments.
+-        let host = (unsafe { mach_absolute_time() }) as f64 * *scale;
+-        let cpu = cpu_seconds();
+-        assert!(cpu.is_finite());
+-        Self { host, cpu }
+-    }
+-}
+-
+-#[derive(Clone, Copy)]
+-struct Run { mode: &'static str, slots: usize, workers: usize }
+-
+-#[derive(Clone, Copy)]
+-struct Request { run: Run, wave: &'static str, id: usize, slot: usize }
+-
+-impl Request {
+-    fn event(&self, name: &str, at: Stamp, extra: std::fmt::Arguments<'_>) {
+-        let Run { mode, slots, workers } = self.run;
+-        eprintln!("D100 {{\"event\":\"{name}\",\"mode\":\"{mode}\",\"wave\":\"{}\",\"request\":{},\"slot\":{},\"slots\":{slots},\"workers\":{workers},\"pid\":{},\"host_s\":{:.9},\"cpu_s\":{:.6}{extra}}}",
+-            self.wave, self.id, self.slot, std::process::id(), at.host, at.cpu);
+-    }
+-
+-    fn mark(&self, name: &str) -> Stamp {
+-        let at = Stamp::now();
+-        self.event(name, at, format_args!(""));
+-        at
+-    }
+-}
+-
+-struct SealedChain {
+-    witnesses: Vec<Option<protocol::SealedWitness>>,
+-    planes: Vec<Option<Vec<i16>>>,
+-}
+-
+-impl RunWitnessSource for SealedChain {
+-    fn witness_sealed(&mut self, k: usize) -> Result<protocol::SealedWitness, String> {
+-        self.witnesses.get_mut(k).and_then(Option::take).ok_or_else(|| format!("missing sealed witness {k}"))
+-    }
+-    fn witness(&mut self, k: usize) -> Result<Witness, String> {
+-        self.witness_sealed(k).map(protocol::SealedWitness::into_witness)
+-    }
+-    fn boundary_plane(&mut self, k: usize) -> Result<Vec<i16>, String> {
+-        self.planes.get_mut(k).and_then(Option::take).ok_or_else(|| format!("missing boundary plane {k}"))
+-    }
+-}
+-
+-struct Fixture {
+-    sh: Shape,
+-    blk: BlockPublic,
+-    base_input: Vec<i16>,
+-    lay: Layout,
+-    seal_pool: rayon::ThreadPool,
+-    seal_turn: Mutex<()>,
+-    fork_turn: Mutex<()>,
+-}
+-
+-impl Fixture {
+-    fn load() -> Self {
+-        // Get the D90 recipe and its known admissible starting input. Discard
+-        // this one-block setup's outputs. No request inherits a witness/plane.
+-        let (sh, blk, mut xs, _, _, _) = d90_synthetic_8b_stack(shape::W16B6B_8B_T128_H24_V2, 1);
+-        let lay = Layout::for_shape(&sh).unwrap();
+-        blk.check_for_shape(&sh).unwrap();
+-        Self { sh, blk, base_input: xs.swap_remove(0), lay,
+-            seal_pool: rayon::ThreadPoolBuilder::new().num_threads(8).build().unwrap(),
+-            seal_turn: Mutex::new(()), fork_turn: Mutex::new(()) }
+-    }
+-
+-    fn seal(&self, request: usize) -> (SealedChain, Vec<i16>, Vec<i16>) {
+-        let mut x = self.base_input.clone();
+-        // Request zero uses D90's exact input. Each other request flips a
+-        // different unit-magnitude coordinate. This preserves its row norm
+-        // and gives the same workload across reference/instrumented builds.
+-        if request > 0 {
+-            let word = x.iter_mut().rev().filter(|v| **v == 1).nth(request - 1).expect("distinct D90 input coordinate");
+-            *word = -1;
+-        }
+-        let mut chain = SealedChain { witnesses: Vec::with_capacity(BLOCKS), planes: Vec::with_capacity(BLOCKS - 1) };
+-        let ids = self.lay.ids();
+-        let mut first = Vec::new();
+-        for k in 0..BLOCKS {
+-            let w = witness::build_accuracy(&self.sh, self.blk.attention(), self.blk.feed_forward(), self.blk.accuracy().unwrap(), &x)
+-                .unwrap_or_else(|e| panic!("D100 request {request} block {k} witness: {e}"));
+-            if k == 0 {
+-                first = w.planes[ids.at(A_X)].iter().map(|&v| i16::try_from(v).unwrap()).collect();
+-            }
+-            let out = w.output().unwrap();
+-            let sealed = protocol::check_lookup_misses_sealed(&self.sh, &self.lay, &self.blk, w, true)
+-                .unwrap_or_else(|e| panic!("D100 request {request} block {k} sealing: {e}"));
+-            chain.witnesses.push(Some(sealed));
+-            if k + 1 == BLOCKS { return (chain, first, out); }
+-            x = unpad(&self.sh, &out);
+-            chain.planes.push(Some(out));
+-        }
+-        unreachable!()
+-    }
+-
+-    fn statement(&self, expected: ExpectedIo) -> RunStatement {
+-        d90_build_statement(&self.sh, &self.blk, BLOCKS, run::RUN_PROFILE_W16B6J_8B_T128_DEV, CTX, expected)
+-    }
+-}
+-
+-#[derive(Clone, Copy)]
+-struct Sizes { head: usize, forks: usize, tail: usize, frames: usize }
+-
+-impl Sizes {
+-    fn of(rc: &ForkReceipt) -> Self {
+-        Self { head: rc.head.len(), forks: rc.forks.iter().map(Vec::len).sum(), tail: rc.tail.len(), frames: rc.forks.len() + 2 }
+-    }
+-    fn total(self) -> usize { self.head + self.forks + self.tail }
+-}
+-
+-struct Published { req: Request, sizes: Sizes, completed: Stamp }
+-
+-// Join public frame lengths and their native SHA-256s in wire order. The
+-// runner can match a completion to both checks without any receipt contents.
+-fn receipt_id(frames: &[(u64, String)]) -> String {
+-    let mut hash = blake3::Hasher::new();
+-    hash.update(b"D100 J31 public frame inventory v1");
+-    for (bytes, digest) in frames {
+-        hash.update(&bytes.to_le_bytes());
+-        hash.update(digest.as_bytes());
+-    }
+-    hash.finalize().to_hex().to_string()
+-}
+-
+-fn prove(f: &Fixture, rep: &RepeatBlock<'_>, req: Request, dir: &Path) -> Published {
+-    req.mark("request_begin");
+-    let seal_turn = f.seal_turn.lock().unwrap();
+-    req.mark("seal_begin");
+-    let (mut src, input, output) = f.seal_pool.install(|| f.seal(req.id));
+-    req.mark("seal_end");
+-    let scales = crate::private_block::ENDPOINT_SCALES;
+-    let spec = IoSpec::new_shaped(&f.sh, CTX, scales.0, scales.1).unwrap();
+-    let (expected, owners) = prepare_endpoints(spec, &input, &output).unwrap();
+-    let policy_bytes = expected.to_bytes();
+-    let st = f.statement(expected);
+-    let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).unwrap();
+-    let floor = fr.whole_run_accounting().unwrap().floor_bits;
+-    assert!(floor >= 97);
+-    drop(seal_turn);
+-    req.mark("prepared");
+-    let turn = RefCell::new(None);
+-    // Production's A35 placement: this lane can commit J31 while another
+-    // lane forks. Only the owner of this turn can dispatch its six workers.
+-    let enter = || {
+-        req.mark("commit_end");
+-        *turn.borrow_mut() = Some(f.fork_turn.lock().unwrap());
+-        req.mark("fork_turn_begin");
+-    };
+-    assert!(seeded_generator(0).is_none());
+-    req.mark("prove_begin");
+-    let (rc, stats) = prove_forks_inner(&fr, rep, &mut src, owners, req.run.workers, Cheat::default(), None, Some(&enter)).unwrap();
+-    let proved = Stamp::now();
+-    drop(turn.into_inner());
+-    let sizes = Sizes::of(&rc);
+-    assert_eq!(sizes.frames, BLOCKS + 2);
+-    assert_eq!(stats.workers, req.run.workers);
+-    assert!(sizes.total() < 39_500_000);
+-    req.event("prove_end", proved, format_args!(",\"bytes\":{},\"head_bytes\":{},\"fork_bytes\":{},\"tail_bytes\":{},\"frames\":{},\"floor_bits\":{},\"preflight_s\":{:.9},\"commit_s\":{:.9},\"forks_s\":{:.9},\"join_s\":{:.9},\"turn_wait_s\":{:.9}",
+-        sizes.total(), sizes.head, sizes.forks, sizes.tail, sizes.frames, floor,
+-        stats.preflight_s, stats.commit_s, stats.forks_s, stats.join_s, stats.turn_wait_s));
+-    if req.run.mode == "serial" {
+-        for (k, rows) in stats.fork_phases.iter().enumerate() {
+-            req.event("fork_core", proved, format_args!(",\"block\":{k},\"wall_s\":{:.9},\"worker_cpu_s\":{:.9}",
+-                stats.fork_core_s[k], stats.fork_thread_cpu_s[k]));
+-            for (label, seconds) in rows {
+-                req.event("fork_phase", proved, format_args!(",\"block\":{k},\"label\":{},\"wall_s\":{seconds:.9}", js(label)));
+-            }
+-        }
+-    }
+-    std::fs::create_dir(dir).unwrap();
+-    let frames = dir.join("frames");
+-    std::fs::create_dir(&frames).unwrap();
+-    std::fs::write(dir.join("expected.bin"), policy_bytes).unwrap();
+-    let written = write_fork_receipt(&frames, &rc).unwrap();
+-    assert_eq!(written.iter().map(|r| r.0).sum::<u64>(), sizes.total() as u64);
+-    let id = receipt_id(&written);
+-    std::fs::write(dir.join("receipt.id"), &id).unwrap();
+-    let completed = Stamp::now();
+-    req.event("proof_complete", completed, format_args!(",\"bytes\":{},\"receipt_id\":\"{id}\"", sizes.total()));
+-    Published { req, sizes, completed }
+-}
+-
+-fn check(f: &Fixture, rep: &RepeatBlock<'_>, req: Request, dir: &Path, sizes: Option<Sizes>) -> (Sizes, Stamp) {
+-    req.mark("check_begin");
+-    let policy = ExpectedIo::from_bytes_at(&f.sh, &std::fs::read(dir.join("expected.bin")).unwrap()).unwrap();
+-    let st = f.statement(policy);
+-    let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).unwrap();
+-    let (rc, seen) = read_fork_receipt(&fr, &dir.join("frames")).unwrap();
+-    let id = receipt_id(&seen);
+-    assert_eq!(id, std::fs::read_to_string(dir.join("receipt.id")).unwrap(), "native frame readback differs from the producer");
+-    req.mark("readback_end");
+-    let actual = Sizes::of(&rc);
+-    let result = verify_run_with_forks(&fr, rep, &rc, req.run.workers);
+-    let checked = Stamp::now();
+-    req.event("check_end", checked, format_args!(",\"accepted\":{},\"receipt_id\":\"{id}\",\"bytes\":{},\"head_bytes\":{},\"fork_bytes\":{},\"tail_bytes\":{},\"frames\":{}",
+-        result.is_ok(), actual.total(), actual.head, actual.forks, actual.tail, actual.frames));
+-    result.expect("D100 CPU/Metal-build native verifier rejected the receipt");
+-    assert_eq!(seen.iter().map(|r| r.0).sum::<u64>(), actual.total() as u64);
+-    assert_eq!(actual.frames, BLOCKS + 2);
+-    if let Some(s) = sizes {
+-        assert_eq!((s.head, s.forks, s.tail, s.frames), (actual.head, actual.forks, actual.tail, actual.frames));
+-    }
+-    (actual, checked)
+-}
+-
+-// One command channel and one result channel per persistent slot. A failed
+-// slot disconnects its result channel, including when its thread unwinds.
+-struct Lane { send: mpsc::Sender<Request>, done: mpsc::Receiver<Published> }
+-
+-// A27 reports host and device timestamps on the same absolute Mach clock.
+-// Clip to the prover window and union across queues, including buffers that
+-// straddle a boundary. A GPU run with a missing/empty trace is not a result.
+-fn gpu_window(req: Request, start: Stamp, end: Stamp) {
+-    use std::io::{BufRead, BufReader};
+-    crate::gpu::metal_trace_flush();
+-    let mut path = std::env::var_os("HL_A27_GPU_TRACE").expect("stream requires HL_A27_GPU_TRACE prefix");
+-    path.push(format!(".{}.tsv", std::process::id()));
+-    let mut lines = BufReader::new(std::fs::File::open(path).expect("A27 trace file")).lines();
+-    assert_eq!(lines.next().unwrap().unwrap(), "tag\tdetail\tthread\tqueue\tbegin\tcommitted\tgpu_start\tgpu_end\tdone");
+-    let mut intervals = Vec::new();
+-    let mut no_device_times = 0;
+-    for line in lines {
+-        let line = line.unwrap();
+-        let fields: Vec<_> = line.split('\t').collect();
+-        assert_eq!(fields.len(), 9, "A27 row shape");
+-        let time = |i: usize| fields[i].parse::<f64>().expect("A27 timestamp");
+-        let (a, b) = (time(6), time(7));
+-        if !(a.is_finite() && b.is_finite() && b > a && a > 0.0) {
+-            if time(4) <= end.host && time(8) >= start.host { no_device_times += 1; }
+-            continue;
+-        }
+-        let clipped = (a.max(start.host), b.min(end.host));
+-        if clipped.0 < clipped.1 { intervals.push(clipped); }
+-    }
+-    assert!(!intervals.is_empty(), "no A27 device intervals in the steady prover window");
+-    intervals.sort_by(|a, b| a.0.total_cmp(&b.0));
+-    let (mut covered, mut right) = (0.0, start.host);
+-    for &(a, b) in &intervals {
+-        covered += (b - right.max(a)).max(0.0);
+-        right = right.max(b);
+-    }
+-    req.event("gpu_window", Stamp::now(), format_args!(",\"start_host_s\":{:.9},\"end_host_s\":{:.9},\"process_cpu_s\":{:.6},\"device_union_s\":{covered:.9},\"device_union_fraction\":{:.9},\"overlapping_buffers\":{},\"missing_device_times\":{}",
+-        start.host, end.host, end.cpu - start.cpu, covered / (end.host - start.host), intervals.len(), no_device_times));
+-}
+-
+-fn wave(f: &Fixture, rep: &RepeatBlock<'_>, lanes: &[Lane], run: Run, name: &'static str, per_slot: usize, out: &Path) -> Sizes {
+-    let count = per_slot * run.slots;
+-    let first = if name == "warm" { 0 } else { run.slots };
+-    let req = |i: usize| Request { run, wave: name, id: first + i, slot: i % run.slots };
+-    let start = Stamp::now();
+-    req(0).event("wave_begin", start, format_args!(",\"requests\":{count},\"positions\":{}", 128 * count));
+-    let mut completed = Vec::with_capacity(count);
+-    let mut last_check = start;
+-    let mut first_sizes = None;
+-    // Serial finishes each check before submitting the next request. Stream
+-    // queues the whole wave, then drains every proof before its first check.
+-    let batch = if run.slots == 1 { 1 } else { count };
+-    for begin in (0..count).step_by(batch) {
+-        for i in begin..begin + batch { lanes[i % run.slots].send.send(req(i)).unwrap(); }
+-        let mut pending = Vec::with_capacity(batch);
+-        for i in begin..begin + batch {
+-            let p = lanes[i % run.slots].done.recv().expect("D100 stream lane exited before publishing");
+-            assert_eq!((p.req.id, p.req.slot), (first + i, i % run.slots));
+-            pending.push(p);
+-        }
+-        for p in pending {
+-            completed.push(p.completed);
+-            let (sizes, checked) = check(f, rep, p.req, &out.join(format!("q{}", p.req.id)), Some(p.sizes));
+-            first_sizes.get_or_insert(sizes);
+-            last_check = checked;
+-        }
+-    }
+-    completed.sort_by(|a, b| a.host.total_cmp(&b.host));
+-    let initial = completed[0];
+-    let last = completed[count - 1];
+-    req(0).event("wave_end", last_check, format_args!(",\"accepted\":{count},\"positions\":{},\"start_host_s\":{:.9},\"start_cpu_s\":{:.6},\"first_proof_host_s\":{:.9},\"first_proof_cpu_s\":{:.6},\"last_proof_host_s\":{:.9},\"last_proof_cpu_s\":{:.6},\"queue_to_last_proof_s\":{:.9},\"queue_to_last_proof_cpu_s\":{:.6},\"proved_positions_per_s\":{:.6},\"through_check_s\":{:.9},\"through_check_cpu_s\":{:.6}",
+-        128 * count, start.host, start.cpu, initial.host, initial.cpu, last.host, last.cpu,
+-        last.host - start.host, last.cpu - start.cpu, (128 * count) as f64 / (last.host - start.host),
+-        last_check.host - start.host, last_check.cpu - start.cpu));
+-    if run.mode == "stream" && name == "steady" { gpu_window(req(0), start, last); }
+-    first_sizes.unwrap()
+-}
+-
+-#[test]
+-#[ignore = "D100 real 32-block D90 public synthetic J31 study; dedicated guarded process"]
+-fn d100_j31_study() {
+-    let mode = std::env::var("HL_D100_MODE").expect("set HL_D100_MODE");
+-    let mode = match mode.as_str() {
+-        "reference" => "reference", "control" => "control", "serial" => "serial", "stream" => "stream",
+-        _ => panic!("expected reference, control, serial or stream"),
+-    };
+-    let run = if mode == "stream" { Run { mode, slots: 2, workers: 6 } } else { Run { mode, slots: 1, workers: 1 } };
+-    let per_slot = std::env::var("HL_D100_PER_SLOT").map(|v| v.parse::<usize>().expect("integer HL_D100_PER_SLOT")).unwrap_or(3);
+-    assert!(per_slot >= 3);
+-    if mode == "stream" {
+-        assert!(std::env::var_os("HL_A27_GPU_TRACE").is_some_and(|p| !p.is_empty()), "stream requires an A27 trace prefix in an existing directory");
+-    }
+-    let out = PathBuf::from(std::env::var_os("HL_D100_OUT").expect("fresh output directory HL_D100_OUT"));
+-    std::fs::create_dir(&out).expect("HL_D100_OUT must be new and its parent must exist");
+-    let reference = std::env::var_os("HL_D100_REFERENCE_DIR").map(PathBuf::from);
+-    if mode == "control" { assert!(reference.is_some(), "control requires HL_D100_REFERENCE_DIR"); }
+-    let gpu = std::env::var("HL_GPU").unwrap_or_default();
+-    let info = Request { run, wave: "setup", id: 0, slot: 0 };
+-    info.event("config", Stamp::now(), format_args!(",\"profile\":{},\"blocks\":32,\"tokens\":128,\"warm_per_slot\":1,\"measured_per_slot\":{per_slot},\"seal_threads\":8,\"coins\":\"os\",\"check_backend\":\"native_in_process_metal_build\",\"hl_gpu\":{},\"proof_completion\":\"frames_written\"", js(run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV), js(&gpu)));
+-    let f = Fixture::load();
+-    let rep = RepeatBlock::new(&f.blk, BLOCKS);
+-    let first_sizes = std::thread::scope(|scope| {
+-        let mut lanes = Vec::new();
+-        for _ in 0..run.slots {
+-            let (send, incoming) = mpsc::channel::<Request>();
+-            let (published, done) = mpsc::channel();
+-            let (f, rep, out) = (&f, &rep, &out);
+-            scope.spawn(move || {
+-                for req in incoming {
+-                    let p = prove(f, rep, req, &out.join(format!("q{}", req.id)));
+-                    if published.send(p).is_err() { break; }
+-                }
+-            });
+-            lanes.push(Lane { send, done });
+-        }
+-        wave(&f, &rep, &lanes, run, "warm", 1, &out);
+-        wave(&f, &rep, &lanes, run, "steady", per_slot, &out)
+-    });
+-    if mode == "control" {
+-        // Cross-read the exact OS-coin reference receipt of the same ordinal,
+-        // workload and one-worker schedule, after all measured requests.
+-        let req = Request { run, wave: "reference_replay", id: 1, slot: 0 };
+-        let (sizes, at) = check(&f, &rep, req, &reference.unwrap().join("q1"), None);
+-        assert_eq!((sizes.head, sizes.tail, sizes.frames), (first_sizes.head, first_sizes.tail, first_sizes.frames));
+-        req.event("control_compare", at, format_args!(",\"accepted\":true,\"reference_bytes\":{},\"fresh_bytes\":{},\"fresh_equal_bytes\":{},\"fixed_head_tail_equal\":true",
+-            sizes.total(), first_sizes.total(), sizes.total() == first_sizes.total()));
+-    }
+-    crate::gpu::metal_trace_flush();
+-}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/endpoint_g.rs
+@@ -266,7 +266,7 @@
+     // spec digest. Before this stage both endpoints of a statement were
+     // seeded under the byte-identical constant `DOMAIN`, and the two
+     // `/dev/urandom` reads were the only thing separating them.
+-    let mut rng = ZkRng::from_os(&seed_domain(spec, role)).map_err(|_| "general endpoint: secret entropy unavailable")?;
++    let mut rng = ZkRng::new(super::parity8b::SEED, &seed_domain(spec, role));
+     // the frozen seam's `prepare_with_rng` layout, word for word
+     // (`private_seam.rs:200-223`), at this spec's parameters
+     let n = 1usize << spec.log_n;
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs
+@@ -608,7 +608,7 @@
+ }
+ 
+ fn finish_joint_proof(tower: JointTower, source: JointSource, sites: &[(Claim, Fp2)], tr: &mut Transcript, ntt: &NttTables) -> Result<JointProof, String> {
+-    let mut coins = Coins::from_os().map_err(adapter)?;
++    let mut coins = super::parity8b::joint(b"d89/j31/open");
+     let encoder = super::block_compact::joint_row_encoder()?;
+     tower.prove_attached_with_w2_encoder(source, sites, tr, ntt, &mut coins, Some(&encoder)).map_err(adapter)
+ }
+@@ -639,7 +639,7 @@
+ 
+     pub(super) fn prepare_with(config: JointConfig, planes: &[&[i16]], ntt: &NttTables, encoder: &dyn WideRowEncoder) -> Result<Self, String> {
+         let tower = installed_tower_for(config)?;
+-        let mut coins = Coins::from_os().map_err(adapter)?;
++        let mut coins = super::parity8b::joint(b"d89/j31/source");
+         let (message, pairs) = PairOwner::prepare(config, planes, || coins.base())?;
+         let source = tower.commit_owned(message, ntt, &mut coins, encoder).map_err(adapter)?;
+         Ok(Self { config, tower, source, pairs })
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/parity8b.rs
+@@ -0,0 +1,33 @@
++// Compiled only in hashline's isolated parity test harness.
++use std::cell::Cell;
++use std::sync::atomic::{AtomicU32, Ordering};
++use zk60_b6b_opening_dev::row_fold::native::Coins;
++
++pub(super) const SEED: u64 = 0xd089_d090_0031;
++thread_local! { static FORK: Cell<Option<usize>> = const { Cell::new(None) }; }
++static BLOCKS: [AtomicU32; 3] = [const { AtomicU32::new(0) }; 3];
++
++pub(super) fn enter(k: usize) {
++    assert!(k < 32);
++    FORK.with(|f| f.set(Some(k)));
++}
++
++// The namespace and role are inputs to the generator and fork k is independent
++// of scheduling. A repeated or skipped source/opening is a test failure.
++pub(super) fn block(role: usize) -> Coins {
++    let k = FORK.with(|f| f.get().expect("compact coins outside a seeded fork"));
++    let bit = 1u32 << k;
++    assert_eq!(BLOCKS[role].fetch_or(bit, Ordering::Relaxed) & bit, 0);
++    let domain = [b"d89/j31/block/".as_slice(), &[role as u8, k as u8]].concat();
++    Coins::d89_test_only(SEED, &domain)
++}
++
++pub(super) fn joint(domain: &[u8]) -> Coins {
++    Coins::d89_test_only(SEED, domain)
++}
++
++pub(super) fn check_census() {
++    for used in &BLOCKS {
++        assert_eq!(used.load(Ordering::Relaxed), u32::MAX);
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+@@ -4313,6 +4313,11 @@
+         let sum = row[..n - 1].iter().fold(Fp::ZERO, |s, v| s.add(*v));
+         row[n - 1] = sum.neg();
+     }
++    for r in lay.h_u_rows() {
++        let row = &h_data[r * n..(r + 1) * n];
++        assert!(row.iter().any(|&v| v != Fp::ZERO), "empty H zero-sum mask row {r}");
++        assert_eq!(row.iter().fold(Fp::ZERO, |s, v| s.add(*v)), Fp::ZERO);
++    }
+     ph.mark(Half::Commit, "H: mask rows + the zero-sum rows", ((lay.h_rows - lay.h_mask_base) * n) as u64, "words");
+     let (h, mut h_wide, h_root) = if super::block_compact::enabled(sh) {
+         let compact = super::block_compact::Source::new(lay, h_data, true, ntt)?;
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/run_fork_tests.rs
+@@ -49,10 +49,6 @@
+ use crate::private_block::{prepare_endpoints, BlockPublic, Endpoints, IoSpec};
+ use std::path::PathBuf;
+ use std::time::Instant;
+-
+-#[cfg(all(target_os = "macos", feature = "gpu-metal", not(feature = "gpu-cuda")))]
+-#[path = "d100_j31.rs"]
+-mod d100_j31;
+ 
+ fn fixtures() -> PathBuf {
+     std::env::var_os("HL_R13_LOADER_FIXTURES").map(PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../loader-fixtures"))
+@@ -8361,3 +8357,123 @@
+         }
+     }
+ }
++
++const D89_ARM: &str = "candidate";
++
++fn d89_check_commit(metal: bool) {
++    let s = crate::gpu::metal_wide_commit::wide_commit_metal_stats();
++    eprintln!("D89 candidate full_oracle_commits={s:?}");
++    // A, H and first switched oracle W2, exactly once per block.
++    assert_eq!(s.calls, if metal { 3 * 32 } else { 0 });
++    assert_eq!(s.fallbacks, 0);
++    assert_eq!(s.rows > 0 && s.chunks > 0, metal);
++}
++
++// Included in private_block::run::fork::tests, alongside the audited D90 fixture.
++struct D89Chain<'a> {
++    shape: &'a Shape,
++    block: &'a BlockPublic,
++    inputs: Vec<Vec<i16>>,
++    boundaries: Vec<Vec<i16>>,
++}
++
++impl RunWitnessSource for D89Chain<'_> {
++    fn witness(&mut self, k: usize) -> Result<Witness, String> {
++        witness::build_accuracy(
++            self.shape,
++            self.block.attention(),
++            self.block.feed_forward(),
++            self.block.accuracy().unwrap(),
++            &self.inputs[k],
++        )
++    }
++    fn boundary_plane(&mut self, k: usize) -> Result<Vec<i16>, String> {
++        Ok(self.boundaries[k].clone())
++    }
++}
++
++fn d89_fork_rng(seed: u64, k: usize) -> ZkRng {
++    crate::private_block::parity8b::enter(k);
++    a18_seeded(seed, k)
++}
++
++#[test]
++#[ignore = "guarded full-profile public synthetic D90 receipt comparison"]
++fn d89_exact_j31_8b() {
++    use crate::gpu::{metal_first_fold, metal_wide};
++    use crate::private_block::{parity8b, shape, ENDPOINT_SCALES};
++    use std::io::Write;
++    use std::os::fd::{FromRawFd, RawFd};
++    use std::os::unix::net::UnixStream;
++
++    assert_eq!(std::env::var("D89_ARM").unwrap(), D89_ARM);
++    let metal = std::env::var("HL_GPU").unwrap() == "1";
++    assert_eq!(crate::gpu::enabled(), metal);
++    assert_eq!(crate::gpu::required(), metal);
++    let l = 32;
++    let (sh, blk, inputs, boundaries, input, output) =
++        d90_synthetic_8b_stack(shape::W16B6B_8B_T128_H24_V2, l);
++    assert_eq!(
++        (sh.tokens, sh.width, sh.hidden, boundaries.len()),
++        (128, 4096, 14336, 31)
++    );
++    let ctx = [0xd9; 32];
++    let spec = IoSpec::new_shaped(&sh, ctx, ENDPOINT_SCALES.0, ENDPOINT_SCALES.1).unwrap();
++    let (expected, owners) = prepare_endpoints(spec, &input, &output).unwrap();
++    let st = d90_build_statement(
++        &sh,
++        &blk,
++        l,
++        run::RUN_PROFILE_W16B6J_8B_T128_DEV,
++        ctx,
++        expected,
++    );
++    let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).unwrap();
++    assert_eq!(fr.profile(), run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV);
++    let accounting = fr.whole_run_accounting().unwrap();
++    assert_eq!((accounting.openings, accounting.floor_bits), (34, 97));
++    let public = RepeatBlock::new(&blk, l);
++    let mut chain = D89Chain {
++        shape: &sh,
++        block: &blk,
++        inputs,
++        boundaries,
++    };
++    let _seed = SeededForks::on(parity8b::SEED, d89_fork_rng);
++    metal_wide::reset_metal_wide_stats();
++    metal_first_fold::reset_first_fold_metal_stats();
++    let (rc, stats) = prove_run_with_forks(&fr, &public, &mut chain, owners, 1).unwrap();
++    parity8b::check_census();
++    assert_eq!((stats.generators, stats.fork_hooks.len()), (33, l));
++    assert!(stats
++        .fork_hooks
++        .iter()
++        .all(|hook| hook.seeded == Some(parity8b::SEED)));
++    let wide = metal_wide::metal_wide_stats();
++    let fold = metal_first_fold::first_fold_metal_stats();
++    assert_eq!(wide.0 > 0, metal);
++    assert_eq!(fold.calls > 0, metal);
++    assert_eq!((metal_wide::metal_wide_fallbacks(), fold.fallbacks), (0, 0));
++    eprintln!(
++        "D89 {D89_ARM} metal={metal} wide_ntt_calls={} first_fold_calls={}",
++        wide.0, fold.calls
++    );
++    d89_check_commit(metal);
++    verify_run_with_forks(&fr, &public, &rc, 1).expect("D90 verifier");
++    assert_eq!(
++        (rc.head.len(), rc.forks.len(), rc.tail.len()),
++        (112, l, 2_180_772)
++    );
++    assert!(rc.bytes() < 39_500_000);
++
++    let fd: RawFd = std::env::var("D89_FRAME_FD").unwrap().parse().unwrap();
++    // SAFETY: the driver passes one dedicated, owned Unix socket fd to this
++    // process. It is converted exactly once, after successful verification.
++    let mut stream = unsafe { UnixStream::from_raw_fd(fd) };
++    for frame in rc.frames() {
++        stream
++            .write_all(&(frame.len() as u64).to_le_bytes())
++            .unwrap();
++        stream.write_all(frame).unwrap();
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/wide/native/Cargo.toml
++++ b/ops/zkp-mvp/gpu-metal/wide/native/Cargo.toml
+@@ -8,6 +8,7 @@
+ path = "../wide_claim.rs"
+ 
+ [features]
++d89-parity-test = []
+ default = ["native"]
+ native = ["dep:zkp-core"]
+ 
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -363,6 +363,10 @@
+ pub struct Coins(ZkRng);
+ 
+ impl Coins {
++    #[cfg(feature = "d89-parity-test")]
++    pub fn d89_test_only(seed: u64, domain: &[u8]) -> Self {
++        Self(ZkRng::new(seed, domain))
++    }
+     pub fn from_os() -> std::io::Result<Self> {
+         ZkRng::from_os(OPENING_PROFILE.as_bytes()).map(Self)
+     }
