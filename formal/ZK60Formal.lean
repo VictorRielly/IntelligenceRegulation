@@ -719,3 +719,5 @@ import ZK60Formal.B6bTowerMerkle
 import ZK60Formal.B6bTowerSound
 import ZK60Formal.JCensus
 import ZK60Formal.JMask
+import ZK60Formal.B6bTowerExec
+import ZK60Formal.B6bTowerExecSpec

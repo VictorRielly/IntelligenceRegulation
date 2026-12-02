@@ -1,0 +1,36 @@
+# J5 agreement corpus and comparison (read Wed Dec  2 01:59:15 UTC 2026)
+8b528d4e4e2510b10eb844175394af501ed2c8d63e2a7270f97abe02b2c88ce5  j5_corpus.txt  (32129099 bytes, kept outside the repository)
+f5bf5e1ac37ec36e8d1a61fa12def08075c9ca13a0a9afbe921079b8bb09e2f0  j5_corpus_negctl.txt  (32129099 bytes, kept outside the repository)
+
+## Rust export (guard run "run_id": "cba09c13422c")
+J5 corpus: 32129099 bytes, 162 cases (5 accepted), written to j5_corpus.txt
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 1.72s
+
+## Lean comparison (final executable) (guard run "run_id": "d76ef310ffcc")
+J5CorpusCheck: 5 proofs; cases 5 accepted, 48 refused by the decoder, 109 refused by the verifier; 167 checks, 0 failed
+
+## Negative control 1: 4 flipped records; must fail (guard run "run_id": "9759c34296c8")
+FAILED CASE T1 honest: Rust VER, Lean OK [223, 249, 160, 124] 6
+FAILED CASE T2 magic: Rust VER, Lean DEC
+FAILED CASE J1 w2_salt_flip: Rust OK [0, 0, 0, 0] 1, Lean VER
+FAILED CASE JI base_mask_path_flip: Rust DEC, Lean VER
+J5CorpusCheck: 5 proofs; cases 5 accepted, 48 refused by the decoder, 109 refused by the verifier; 167 checks, 4 failed
+
+## Negative control 2: Lean BASE without the mask column authentication (--mutant); must fail (guard run "run_id": "1a92ad93b4ea")
+FAILED CASE T1 base_mask_path_flip: Rust VER, Lean OK [223, 249, 160, 124] 6
+FAILED CASE T2 base_mask_path_flip: Rust VER, Lean OK [148, 10, 197, 202] 6
+FAILED CASE J1 base_mask_path_flip: Rust VER, Lean OK [23, 138, 242, 120] 3
+FAILED CASE J2 base_mask_path_flip: Rust VER, Lean OK [121, 120, 131, 101] 3
+FAILED CASE JI base_mask_path_flip: Rust VER, Lean OK [76, 225, 27, 16] 55
+J5CorpusCheck (MUTANT: BASE without the mask column's authentication, negative control): 5 proofs; cases 5 accepted, 48 refused by the decoder, 109 refused by the verifier; 167 checks, 5 failed
+
+## Notes
+- Corpus: 5 proofs. T1, T2: the block tower's attached form at the small fixture geometry of source/tests.rs (W2/W3
+  8 wide, W4 32 wide). J1, J2: J's form at a small geometry. JI: J's INSTALLED geometry (source 28 rows x 2^19,
+  code 2^20, 275 checks; W2 33 x 2^14 code 2^18; W3 17 x 2^10 code 2^14; W4 1 x 2^11 code 2^15; 54 sites).
+  162 cases (5 honest accepted, 48 decoder refusals, 109 verifier refusals) + 5 bind checks = 167 checks.
+- The final comparison (run d76ef310ffcc) ran the committed executable. The two negative controls ran the previous
+  build of B6bTowerExec, which differed only by factoring `draws`' batching step into the named `drawStep` (same
+  computation, same corpus verdicts: run 3931adf2996d, 167 checks, 0 failed, before that refactor).
+- The wire bytes are written and read by the exporter's copy of multiproof's codec (this crate cannot depend on
+  multiproof); the block form's first opening is a stand-in (the first rung is abstract).
