@@ -20,11 +20,19 @@ transcript), the roots (and, for J, the decoded first rung), and refuses otherwi
 when the stage AND (on acceptance) the new outer state and counter agree. For each honest case it also compares the
 Lean bind's clone and child with the Rust's.
 
+`--first` (D98 milestone 2) replaces J's abstract first rung by the EXECUTABLE one (`firstJoint`,
+`B6bFirstExec.lean`) on J's small proofs (`smallSrc`; the installed `JI` keeps the stand-in, its direct generator
+weights being too large for this interpreter), so every J case runs `jointVerify` with nothing abstract; it also
+checks, per honest J proof, that `firstJoint` on the Lean bind's child and draws returns exactly the Rust's W2 batch
+(`firstAgrees`). `--first-mutant` is its negative control: `firstJoint` without the source columns' authentication;
+it must disagree with the Rust on the `src_*` path, salt and word cases.
+
 `--mutant` is the Lean-side negative control: BASE without the authentication of the independent mask column; it must
 disagree with the Rust on the `base_mask_path_flip` cases. It prints `N checks, F failed` and exits nonzero on any
 failure. Not imported by the library root (it defines `main`).
 -/
 import ZK60Formal.B6bTowerExec
+import ZK60Formal.B6bFirstExec
 
 namespace ZK60.B6b.TowerExec.CorpusCheck
 
@@ -93,6 +101,18 @@ def fp2Of (s : String) : Option Fp2 := do
   | [x] => some x
   | _ => none
 
+/-- Base-field words from hex (8 bytes each, raw limbs). -/
+def fpsOf (s : String) : Option (List Fp) := do
+  let a ← hexBytes s
+  if a.size % 8 ≠ 0 then none
+  else some ((List.range (a.size / 8)).map fun i => ⟨leAt a (8 * i)⟩)
+
+/-- Digests from hex (32 bytes each). -/
+def digsOf (s : String) : Option (List Dig) := do
+  let a ← hexBytes s
+  if a.size % 32 ≠ 0 then none
+  else (List.range (a.size / 32)).mapM fun i => digOf? ((a.extract (32 * i) (32 * i + 32)).toList)
+
 def roleOf : String → Option Role
   | "A" => some .a
   | "H" => some .h
@@ -128,6 +148,12 @@ structure PData where
   first : List UInt8 := []
   b2 : Option Batch := none
   w2Root : Option Dig := none
+  /-- the block's bound batch: its target and weighted terms (D98 milestone 2) -/
+  bterms : Option (Fp2 × List TermJ) := none
+  /-- the block's decoded first rung: W2 root, U sum, round words -/
+  bfold : Option (Dig × Fp2 × List Fp2) := none
+  /-- the block's decoded old columns -/
+  bcols : List OldCol := []
 
 def PData.shape (d : PData) (slot : String) : Option Shp := (d.shp.find? (·.1 = slot)).map (·.2)
 
@@ -189,6 +215,32 @@ def laterChainMutant (G : LaterGeo) (w2Root : Dig) (b2 : Batch) (p : LaterTail) 
   let b4 ← replay H tags nttLog ⟨G.w3, G.w4⟩ p.second.nextRoot b3 p.third
   verifyBaseMutant H tags G.w4 p.third.nextRoot b4 p.base
 
+/-- D98 milestone 2, negative control for the executable first rung: J's source columns NOT authenticated. -/
+def srcColsNoAuth (s : Shp) (point : List Fp2) (pos : List ℕ) (cols : List Opened) :
+    Option (List (ℕ × Fp2 × Fp2)) :=
+  (List.zip pos cols).mapM fun x => do
+    guard (x.1 = x.2.pos)
+    let fu ← srcCol ((List.range s.rows).map (eqW point)) s.rows x.2.col.words
+    pure (x.1, fu.1, fu.2)
+
+/-- `firstJoint` with `srcColsNoAuth` (the negative control). -/
+def firstJointMutant (C : JointCfg) (sites : List SiteJ) : FirstJoint := fun child ws _ fr => do
+  let s := C.geo.src
+  guard (sites ≠ [])
+  let (tgt, ts) ← claimBatch s.rowVars s.width true [(0, sites.map fun c => (c.terms, c.value))] ws
+  guard (fr.fold.rounds.length = s.rowVars)
+  guard (canon fr.fold.maskSum = true)
+  let t := (child.absorbFp2 H (ascii "joint-classifier-fold-target") [tgt]).absorbFp2 H
+    (ascii "joint-classifier-fold-mask-sum") [fr.fold.maskSum]
+  let (eps, t) ← drawField H t true
+  let (point, ptarget, t, _) ← foldRounds H fr.fold.rounds [] (fr.fold.maskSum.add (eps.mul tgt)) t []
+  let t := t.absorb H (ascii "joint-classifier-w2-root-before-source-columns") fr.nextRoot.toList
+  let (pos, t) ← t.challengeIndices H s.checks s.domain
+  guard (pos.length = fr.cols.length)
+  let gens ← srcColsNoAuth s point pos fr.cols
+  firstBatchW H C.nttLog s s.maskWords C.geo.later.w2 (jointT3 H t ptarget gens)
+    (ascii "joint-classifier-w2-bat-weights") eps ptarget point ts gens true
+
 end Mutant
 
 /-! ## One case -/
@@ -209,9 +261,41 @@ def applySiteMod (m : String) (ss : List SiteJ) : List SiteJ :=
   | "swap01", x :: y :: r => y :: x :: r
   | _, _ => ss
 
-/-- The Lean verdict of one case: the stage (`DEC`, `VER`, `OK`) and the new outer transcript. -/
-def leanCase (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (d : PData) (outer : Tr) (m : String)
-    (bytes : List UInt8) : Option (String × Option (Dig × UInt64)) := do
+/-- The block's decoded first rung from the corpus. -/
+def PData.rung (d : PData) : Option FirstRungP := do
+  let (w2r, ms, rw) ← d.bfold
+  let rounds := (List.range (rw.length / 2)).map fun i => (rw.getD (2 * i) Fp2.zero, rw.getD (2 * i + 1) Fp2.zero)
+  pure ⟨w2r, ⟨ms, rounds⟩, d.bcols⟩
+
+/-- The block's executable first rung on the corpus (D98 milestone 2). The Rust's `SourceClaims` keep their claims
+private, so the corpus gives the BOUND batch (target and weighted terms): it is handed to `firstBlockReplay` as one
+A claim of draw 1 and an empty H claim of draw 1, which `claimBatch` turns back into exactly that batch. The bind's
+own draws are therefore not compared here (J's corpus compares `claimBatch` with the draws); everything after the batch
+is: `start`, the rounds, the positions, both columns' authentication, the targets and the BAT. The decoder is
+`FirstWire::decode`'s output from the corpus, returned for the stand-in bytes only. -/
+def firstOfBlock (fmode : ℕ) (tags : Role → MTag) (kOpen : Dig) (d : PData) : Option (FirstBlock FirstRungP) := do
+  let fa ← d.shape "a"
+  let fh ← d.shape "h"
+  let w2 ← d.shape "w2"
+  let (tgt, ts) ← d.bterms
+  let rung ← d.rung
+  let G : FirstGeo := ⟨fa, fh, w2⟩
+  let src : BlockSrc := ⟨[(ts, tgt)], [([], Fp2.zero)], true⟩
+  let auth : Role → MTag := if fmode = 2 then fun _ => MTag.legacy else tags
+  pure { decode := fun _ _ fb => if fb = d.first then some rung else none
+         w2Root := FirstRungP.w2Root
+         replay := fun c _ a h p => firstBlockReplay blake3H auth G kOpen d.nttLog d.allowZero src c
+           [Fp2.one, Fp2.one] a h p }
+
+/-- J's source rung is small enough for the executable first rung's direct generator weights (the installed `JI`,
+`2^19` wide with 275 checks, is not: about `1.4·10^8` list cells; it keeps the stand-in). -/
+def smallSrc (src : Shp) : Bool := src.width * src.checks ≤ 2 ^ 16
+
+/-- The Lean verdict of one case: the stage (`DEC`, `VER`, `OK`) and the new outer transcript. `fmode`: 0 the
+abstract first rung (the Rust's W2 batch handed back), 1 the executable `firstJoint`, 2 its
+negative control `firstJointMutant`. -/
+def leanCase (mutant : Bool) (fmode : ℕ) (tags : Role → MTag) (kOpen kJoint : Dig) (d : PData) (outer : Tr)
+    (m : String) (bytes : List UInt8) : Option (String × Option (Dig × UInt64)) := do
   let G ← d.later
   let b2 ← d.b2
   let w2r ← d.w2Root
@@ -220,10 +304,12 @@ def leanCase (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (d : PD
       let aR ← d.roots.head?
       let hR ← d.roots.getLast?
       let ctx ← d.ctx
-      let first : FirstBlock Unit :=
-        { decode := fun _ _ fb => if fb = d.first then some () else none
+      let stubB : FirstBlock FirstRungP :=
+        { decode := fun _ _ fb => if fb = d.first then some ⟨w2r, ⟨Fp2.zero, []⟩, []⟩ else none
           w2Root := fun _ => w2r
           replay := fun c _ a h _ => if c = ctx ∧ a = aR ∧ h = hR then some b2 else none }
+      let first : FirstBlock FirstRungP :=
+        if fmode = 0 then stubB else (firstOfBlock fmode tags kOpen d).getD stubB
       match decodeTower G (first.decode aR hR) bytes with
       | none => none
       | some (fb, tail) =>
@@ -241,12 +327,16 @@ def leanCase (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (d : PD
       let root ← d.roots.head?
       let (ch, cc) ← d.child
       let (fExp, _) ← rdLater src.cols src.rowVars d.first
-      let first : FirstJoint := fun c _ r fr =>
+      let sites := applySiteMod m d.sites
+      let stub : FirstJoint := fun c _ r fr =>
         if c.state = ch ∧ c.counter.toNat = cc ∧ r = root ∧ fr = fExp then some b2 else none
+      let first : FirstJoint :=
+        if fmode = 1 ∧ smallSrc src then firstJoint blake3H tags C sites
+        else if fmode = 2 ∧ smallSrc src then firstJointMutant blake3H C sites
+        else stub
       match decodeJoint J bytes with
       | none => none
       | some (fr, tail) =>
-        let sites := applySiteMod m d.sites
         if mutant then
           pure (do
             let (trial, child, ws) ← bindJoint blake3H kJoint J d.evalSites outer root sites
@@ -282,6 +372,48 @@ def bindAgrees (kOpen kJoint : Dig) (d : PData) (outer : Tr) : Bool := Id.run do
       | none => return false
     | _ => return false
 
+/-- **The executable first rung against the Rust's** (D98 milestone 2): from the Lean bind's child and draws, J's
+`firstJoint` on the decoded source rung gives exactly the Rust's W2 batch (rows, width, target, transcript state,
+counter and key, zero policy, every weight). -/
+def firstAgrees (tags : Role → MTag) (kJoint : Dig) (d : PData) (outer : Tr) : Bool := Id.run do
+  let some src := d.shape "src" | return false
+  let some G := d.later | return false
+  let some b2 := d.b2 | return false
+  let some w2r := d.w2Root | return false
+  let some (fr, _) := rdLater src.cols src.rowVars d.first | return false
+  let C : JointCfg := ⟨⟨src, G⟩, d.evalSites, kJoint, d.nttLog⟩
+  match d.roots with
+  | [r] =>
+    match bindJoint blake3H kJoint ⟨src, G⟩ d.evalSites outer r d.sites with
+    | some (_, ch, ws) =>
+      match firstJoint blake3H tags C d.sites ch ws r fr with
+      | some b => return b.rows = b2.rows ∧ b.width = b2.width ∧ b.target = b2.target ∧ b.tr.state = b2.tr.state
+          ∧ b.tr.counter = b2.tr.counter ∧ b.tr.key = b2.tr.key ∧ b.allowZero = b2.allowZero ∧ b.weights = b2.weights
+          ∧ fr.nextRoot = w2r
+      | none => return false
+    | none => return false
+  | _ => return false
+
+/-- **The block's executable first rung against the Rust's**: from the Lean bind's child digest, `firstBlockReplay`
+on the corpus's decoded rung and bound batch gives exactly the Rust's W2 batch. -/
+def firstAgreesBlock (tags : Role → MTag) (kOpen : Dig) (d : PData) (outer : Tr) : Bool := Id.run do
+  let some G := d.later | return false
+  let some b2 := d.b2 | return false
+  let some f := firstOfBlock 1 tags kOpen d | return false
+  let some rung := d.rung | return false
+  let some w2r := d.w2Root | return false
+  match d.roots with
+  | [a, h] =>
+    match bindBlock blake3H kOpen outer a h d.va d.vh d.allowZero with
+    | some (_, parent, ws) =>
+      match f.replay (context blake3H kOpen G parent) ws a h rung with
+      | some b => return b.rows = b2.rows ∧ b.width = b2.width ∧ b.target = b2.target ∧ b.tr.state = b2.tr.state
+          ∧ b.tr.counter = b2.tr.counter ∧ b.tr.key = b2.tr.key ∧ b.allowZero = b2.allowZero ∧ b.weights = b2.weights
+          ∧ rung.w2Root = w2r
+      | none => return false
+    | none => return false
+  | _ => return false
+
 /-! ## Parsing the lines -/
 
 def parseTerms : ℕ → List String → Option (List TermJ × List String)
@@ -293,7 +425,7 @@ def parseTerms : ℕ → List String → Option (List TermJ × List String)
     pure (t :: ts, r')
   | _ + 1, _ => none
 
-def step (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (s : St) (line : String) : St :=
+def step (mutant : Bool) (fmode : ℕ) (tags : Role → MTag) (kOpen kJoint : Dig) (s : St) (line : String) : St :=
   let w := (line.splitOn " ").filter (· ≠ "")
   let bad := s.record false s!"unparsed: {line.take 120}"
   match w with
@@ -354,6 +486,22 @@ def step (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (s : St) (l
     | some r, some wd, some t, some tr, some w2 =>
       s.set pid fun d => { d with b2 := some ⟨r, wd, [], t, tr, az = "1"⟩, w2Root := some w2 }
     | _, _, _, _, _ => bad
+  | "BTERMS" :: pid :: tgt :: n :: rest =>
+    match fp2Of tgt, n.toNat? with
+    | some t, some k =>
+      match parseTerms k rest with
+      | some (ts, []) => s.set pid fun d => { d with bterms := some (t, ts) }
+      | _ => bad
+    | _, _ => bad
+  | ["BFOLD", pid, w2r, ms, rw] =>
+    match digOfHex w2r, fp2Of ms, fp2sOf rw with
+    | some r, some m, some w => s.set pid fun d => { d with bfold := some (r, m, w) }
+    | _, _, _ => bad
+  | ["BCOL", pid, ix, aw, asl, ap, hw, hsl, hp] =>
+    match ix.toNat?, fpsOf aw, digOfHex asl, digsOf ap, fpsOf hw, digOfHex hsl, digsOf hp with
+    | some i, some a1, some a2, some a3, some h1, some h2, some h3 =>
+      s.set pid fun d => { d with bcols := d.bcols ++ [⟨i, ⟨a1, a2, a3⟩, ⟨h1, h2, h3⟩⟩] }
+    | _, _, _, _, _, _, _ => bad
   | ["B2W", pid, ws] =>
     match fp2sOf ws with
     | some x => s.set pid fun d => { d with b2 := d.b2.map fun b => { b with weights := x } }
@@ -366,10 +514,17 @@ def step (mutant : Bool) (tags : Role → MTag) (kOpen kJoint : Dig) (s : St) (l
         if verdict = "OK" then
           (verdict, (digOfHex nst).bind fun x => nctr.toNat?.map fun n => (x, UInt64.ofNat n))
         else (verdict, none)
-      let got := leanCase mutant tags kOpen kJoint d outer m b.toList
+      let got := leanCase mutant fmode tags kOpen kJoint d outer m b.toList
       let s := s.record (got == some want) s!"CASE {pid} {name}: Rust {showV (some want)}, Lean {showV got}"
       let s := if name = "honest" then
           s.record (bindAgrees kOpen kJoint d outer) s!"BIND {pid}: the Lean bind's clone/child differ from the Rust's"
+        else s
+      let s := if name = "honest" ∧ fmode = 1 ∧ d.form = "J" ∧ (d.shape "src").all smallSrc then
+          s.record (firstAgrees tags kJoint d outer) s!"FIRST {pid}: the Lean first rung's W2 batch differs from the Rust's"
+        else s
+      let s := if name = "honest" ∧ fmode = 1 ∧ d.form = "T" then
+          s.record (firstAgreesBlock tags kOpen d outer)
+            s!"FIRST {pid}: the Lean block first rung's W2 batch differs from the Rust's"
         else s
       if verdict = "OK" then { s with ok := s.ok + 1 }
       else if verdict = "DEC" then { s with dec := s.dec + 1 } else { s with ver := s.ver + 1 }
@@ -382,6 +537,7 @@ open ZK60.B6b.TowerExec ZK60.B6b.TowerExec.CorpusCheck in
 def main (args : List String) : IO UInt32 := do
   let path := args.headD "j5_corpus.txt"
   let mutant := args.contains "--mutant"
+  let fmode := if args.contains "--first" then 1 else if args.contains "--first-mutant" then 2 else 0
   let tagList := allRoles.map fun r => (r, roleTag r)
   let tags : Role → ZK60.Exec.MTag := fun r => ((tagList.find? (·.1 = r)).map (·.2)).getD ZK60.Exec.MTag.legacy
   let kOpen := derive ctxTranscript openingProfile
@@ -390,10 +546,13 @@ def main (args : List String) : IO UInt32 := do
   let mut s : St := {}
   for l in lines do
     if !l.all Char.isWhitespace then
-      s := step mutant tags kOpen kJoint s l
+      s := step mutant fmode tags kOpen kJoint s l
   for m in s.msgs.toList.take 40 do
     IO.println s!"FAILED {m}"
+  let fm := if fmode = 1 then " (EXECUTABLE FIRST RUNG on J's small proofs and the block)"
+    else if fmode = 2 then " (FIRST-RUNG MUTANT: J's source columns not authenticated, the block's under a wrong tag)"
+    else ""
   IO.println s!"J5CorpusCheck{if mutant then " (MUTANT: BASE without the mask column's authentication, negative \
-    control)" else ""}: {s.proofs.length} proofs; cases {s.ok} accepted, {s.dec} refused by the decoder, {s.ver} \
+    control)" else ""}{fm}: {s.proofs.length} proofs; cases {s.ok} accepted, {s.dec} refused by the decoder, {s.ver} \
     refused by the verifier; {s.checks} checks, {s.fails} failed"
   return (if s.fails = 0 then 0 else 1)
