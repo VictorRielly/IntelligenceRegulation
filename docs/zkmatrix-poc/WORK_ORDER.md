@@ -52,6 +52,8 @@ into one order. This is the single list of what comes next and what waits on wha
 
 ## Waiting on people
 
+Victor's items are kept, batched and current, in `VICTOR_ONLY.md`.
+
 - **Victor:**
   - his own confirmation of the rulings the collaborator gave as his proxy (D85, D87 to D93, D95 to D97);
   - privacy acceptance (item 7);
