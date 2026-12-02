@@ -732,3 +732,5 @@ import ZK60Formal.JRunTrace
 import ZK60Formal.JRunSound
 import ZK60Formal.JRunBridge
 import ZK60Formal.JRunWide
+import ZK60Formal.JRunHdr
+import ZK60Formal.JRunStage
