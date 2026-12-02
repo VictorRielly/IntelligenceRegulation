@@ -978,7 +978,7 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
-    **Dec 2, 13:56 UTC, speed, 8B memory (tick 92) [READ from the code by the researcher, plus a scratch check of the
+    **Dec 2, 13:53 UTC, speed, 8B memory (tick 92) [READ from the code by the researcher, plus a scratch check of the
     allocation forms; citations checked by Claude]:** every retained witness plane of the 8B profile is allocated at
     exactly its length, so tick 90's memory charge per block (296,095,744 bytes, 116 blocks in 32 GiB) stands. The 8B
     profile builds its planes in `witness_accuracy.rs` (its stack is LowH24), not in the helpers first named. Not
