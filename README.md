@@ -123,6 +123,26 @@ An older CPU component demo (synthetic public inputs; it does not establish priv
 Heavy builds and proofs on a shared machine go through `scripts/zk60_resource_guard.py`; see
 [docs/zkmatrix-poc/ZK60_RESOURCE_PROTOCOL.md](docs/zkmatrix-poc/ZK60_RESOURCE_PROTOCOL.md).
 
+### Testing
+
+One short command per kind of check, from the repository root. Each runs every heavy step through the resource
+guard (so it may wait behind other jobs), keeps its logs in a temporary folder whose path it prints first, and
+stops at the first failure:
+
+- `cargo zk prover`: the prover's full lib+bins suite with the GPU off, fixtures staged automatically. Needs
+  about 32 GiB of memory; 10 to 30 minutes after a first build (the first build is longer).
+- `cargo zk gpu`: the GPU-on byte-identity tests (`open_fast_*`, `sparse_fold_*`, `zk60_metal_commit`). Needs the
+  Apple GPU (Metal) and about 16 GiB; 10 to 30 minutes.
+- `cargo zk lean`: the Lean whole-tree build plus an axioms check on the J modules (only `propext`,
+  `Classical.choice`, `Quot.sound`). Needs `lake` and about 24 GiB; minutes warm, up to an hour cold.
+- `cargo zk cubecl`: the CubeCL spike's identity checks (`-- all`). Needs the Apple GPU and about 12 GiB to build.
+- `cargo zk all`: all of the above in that order.
+
+`zk` is an alias in `.cargo/config.toml` for `test --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --test`,
+so it works from the repository root only. The direct form is the same command spelled out, for example
+`cargo test --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --test lean`. The harness is the small
+standalone crate `ops/zkp-mvp/gpu-metal/checks/` (no dependencies).
+
 ## Other directions in this repository
 
 - [Music provenance](docs/provenance/MUSIC_PROVENANCE_POC.md): proving music is human-made (attested capture, a ZK
