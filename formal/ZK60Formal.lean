@@ -737,3 +737,5 @@ import ZK60Formal.JRunStage
 import ZK60Formal.JRunInst
 import ZK60Formal.JRunProf
 import ZK60Formal.JRunChain
+import ZK60Formal.B6bFirstSound
+import ZK60Formal.JBlockFirst
