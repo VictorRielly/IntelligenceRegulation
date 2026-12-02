@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Replay native schema-3 captures from saved public synthetic receipts.
+"""Replay versioned native schema-3 captures from saved public synthetic receipts.
+
+Historical /1 captures retain their old reader. Current /2 captures require
+an externally selected --profile plus source and verifier-binary pins.
 
 An accepted capture must equal the bytes freshly emitted by a caller-pinned
 Rust verifier test binary. A JSON 'fully_verified' flag is never evidence.
@@ -15,6 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 
+import zk60_capture_versions as versions
 import zk60_fable_cfs_channel as C
 import zk60_io_capture_preflight as pre
 
@@ -29,6 +33,7 @@ PROFILES = {
         "functionals": 34, "rows": [455, 384, 7, 7], "groups": [35, 9, 1, 1],
     },
 }
+CURRENT_PROFILES = {name[:-1]+"2": dict(value) for name,value in PROFILES.items()}
 
 
 def bounded(path, maximum):
@@ -138,13 +143,18 @@ def check_slots(capture):
     require(h_claim["value"] == [0, 0] and all(not p["point"] for p in h_claim["parts"]), "H sum claim")
 
 
-def screen_bundle(path, source_commit):
+def screen_bundle(path, source_commit, *, expected_profile=None):
     """Cheap screening only. check_bundle MUST also invoke native replay."""
     raw = bounded(path, 64 * 1024 * 1024)
     capture = json.loads(raw, object_pairs_hook=pre.no_duplicates, parse_float=pre.no_float, parse_constant=pre.no_float)
     require(capture["schema"] == 3 and type(capture["schema"]) is int, "schema")
-    profile = PROFILES.get(capture["profile"])
-    require(profile is not None, "unsupported native profile")
+    selected = expected_profile if expected_profile is not None else capture["profile"]
+    allowed = dict(PROFILES, **CURRENT_PROFILES) if expected_profile is not None else PROFILES
+    profile = allowed.get(selected)
+    require(profile is not None, "unsupported native profile; current profiles require an external expected profile")
+    contract = versions.Contract(selected, source_commit)
+    require(capture["source_commit"] == source_commit, "source mismatch")
+    contract.check(capture)
     pin(source_commit, 40, "source pin")
     require(capture["source_commit"] == source_commit, "source mismatch")
     require(capture["kind"] == "zk60-verifier-observations" and capture["coverage"] == "native-all-slots-v1", "capture coverage")
@@ -189,10 +199,11 @@ def replay(path, capture, profile, receipt, expected, binary, binary_sha256, tim
             "native replay/canonical capture mismatch: " + (result.stdout + result.stderr)[-4000:])
 
 
-def check_bundle(path, source_commit, binary, binary_sha256):
-    capture, profile, receipt, expected = screen_bundle(path, source_commit)
+def check_bundle(path, source_commit, binary, binary_sha256, *, expected_profile=None):
+    capture, profile, receipt, expected = screen_bundle(path, source_commit, expected_profile=expected_profile)
     replay(path, capture, profile, receipt, expected, binary, binary_sha256)
-    return {"profile": capture["profile"], "proof_sha256": capture["proof_sha256"],
+    contract = versions.Contract(capture["profile"], source_commit)
+    return {"version_policy_sha256": sha(bounded(Path(versions.__file__), 128*1024)), "version_contract": contract.summary(), "profile": capture["profile"], "proof_sha256": capture["proof_sha256"],
             "source_commit": source_commit, "verifier_binary_sha256": binary_sha256,
             "native_reverified": True, "canonical_capture_reproduced": True,
             "slots": profile["slots"], "slot_pcs_and_mask_aliases_checked": True,
@@ -203,11 +214,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--profile", choices=sorted(dict(PROFILES, **CURRENT_PROFILES)), help="caller-selected expected profile; mandatory for F12 captures")
     parser.add_argument("--verifier-test-bin", required=True, type=Path)
     parser.add_argument("--verifier-sha256", required=True)
     args = parser.parse_args()
     try:
-        result = check_bundle(args.capture, args.source_commit, args.verifier_test_bin, args.verifier_sha256)
+        result = check_bundle(args.capture, args.source_commit, args.verifier_test_bin, args.verifier_sha256, expected_profile=args.profile)
     except (ValueError, KeyError, IndexError, TypeError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"REJECT: {error}\n")
     print(json.dumps(result, sort_keys=True, indent=2))

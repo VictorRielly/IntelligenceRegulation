@@ -67,6 +67,10 @@ Exit status is nonzero when a cross-check, a tool verdict or a negative control 
 """
 from __future__ import annotations
 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zk60_capture_versions as versions
 import argparse
 import importlib.util
 import json
@@ -655,7 +659,10 @@ def self_check_accepted(INV, repo: str, out_dir: str, seed: int) -> dict:
 def build_all(repo: str, out_dir: str, seed: int = 2026, n_values: int = 4,
               expect: Optional[dict] = None, self_check: bool = True,
               log: Optional[List[str]] = None) -> dict:
-    expect = BLOCK_EXPECT if expect is None else expect
+    profile_contract = versions.from_source(repo, "block")
+    expect = dict(BLOCK_EXPECT, profile=profile_contract["name"]) if expect is None else expect
+    if expect["profile"] != profile_contract["name"]:
+        raise ValueError("block source differs from expected profile")
     log = [] if log is None else log
 
     def say(line: str) -> None:
@@ -697,7 +704,7 @@ def build_all(repo: str, out_dir: str, seed: int = 2026, n_values: int = 4,
                  "zkp-core/src/pcs.rs"]
     src_sha = {p: INV.sha256_file(os.path.join(repo, p)) for p in src_paths}
 
-    inv = INV.build_inventory(lay, sites, src_sha, repo, protocol_src=logup_src)
+    inv = INV.build_inventory(lay, sites, src_sha, repo, protocol_src=logup_src, profile_family="block")
     inv["task"] = ("disposition condition 4: the three committed leak-checking tools re-run on "
                    "the REAL Rust of hashline/src/private_block/")
     inv["tool"] = "scripts/zk60_private_block_inventory.py"

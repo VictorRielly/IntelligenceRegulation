@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Exact, fixed-challenge opening algebra for round-19 IO captures.
+"""Exact, fixed-challenge opening algebra for versioned IO captures.
+
+The default remains historical round-19 /2. Current /3 requires an external
+profile/source contract and starts the M combination at theta^1.
 
 Checks the public PCS/M equations and constructs nonzero translations that
 preserve their field-valued observations. This is NOT a proof simulator: roots,
@@ -12,6 +15,7 @@ import copy
 import json
 from pathlib import Path
 
+import zk60_capture_versions as versions
 import zk60_fable_cfs_channel as C
 import zk60_io_capture_preflight as pre
 
@@ -156,10 +160,17 @@ def mask_lift(prefix, indices, m=512, budget=256, domain=4096):
     return out + [ZERO] * (m - len(out))
 
 
-def mask_weights(mask):
+def mask_weights(mask, *, contract=None):
+    # Default preserves the archived round-19 API; current callers must select
+    # a trusted external contract. Never infer the regime from capture JSON.
+    if contract is None:
+        contract = versions.Contract("ffn-v3-mr1-fresh-io-poc/2", SOURCE)
+    require(isinstance(contract, versions.Contract), "mask version contract")
+    require(1 <= len(mask["specs"]) <= 24, "M slot bound")
+    require(all(type(n) is int and type(d) is int and 1 <= n <= 64 and 1 <= d <= 8 and n*d+2 <= 256 for n,d in mask["specs"]), "M spec bound")
     lengths = [n * d + 2 for n, d in mask["specs"]]
     offsets = [sum(lengths[:i]) for i in range(len(lengths))]
-    fs, weights, v, theta = [], [[ZERO] * 512 for _ in lengths], ZERO, ONE
+    fs, weights, v, theta = [], [[ZERO] * 512 for _ in lengths], ZERO, (tuple(mask["theta"]) if contract.theta_start else ONE)
     for f in mask["functionals"]:
         row = [ZERO] * sum(lengths)
         for term in f["terms"]:
@@ -195,20 +206,23 @@ def check_mask_public(mask, weights, v):
     require(C.f2_mul_base(C.f2_add(q[0], q[512]), 512) == v, "M public sum equation")
     we = [coset_evals(w, 4096) for w in weights]
     qe, pe = coset_evals(q, 4096), coset_evals(prox, 4096)
+    slots = len(weights)
+    require(len(mask["proximity_rhos"]) == 2*slots+2, "M proximity geometry")
     for col in mask["columns"]:
         j, values = col["index"], col["values"]
-        acc = tuple(values[16:18])
-        for s in range(8):
+        require(len(values) == 2*slots+4, "M column geometry")
+        acc = tuple(values[2*slots:2*slots+2])
+        for s in range(len(weights)):
             acc = C.f2_add(acc, C.f2_mul(tuple(values[2*s:2*s+2]), we[s][j]))
         require(acc == qe[j], "M public product/column equation")
-        acc = tuple(values[18:20])
-        for rho, value in zip(mask["proximity_rhos"], values[:18]):
+        acc = tuple(values[2*slots+2:2*slots+4])
+        for rho, value in zip(mask["proximity_rhos"], values[:2*slots+2]):
             acc = C.f2_add(acc, C.f2_mul_base(tuple(rho), value))
         require(acc == pe[j], "M public proximity/column equation")
 
 
-def analyze_mask(mask):
-    lengths, offsets, fs, weights, v = mask_weights(mask)
+def analyze_mask(mask, *, contract=None):
+    lengths, offsets, fs, weights, v = mask_weights(mask, contract=contract)
     check_mask_public(mask, weights, v)
     basis = C.f2_null_space(fs, sum(lengths))
     # Exercise all slots together, both Fp coordinates, deterministically.
@@ -234,14 +248,14 @@ def analyze_mask(mask):
     we = [coset_evals(w, 4096) for w in weights]
     for j in range(4096):
         qd, pd = be[j], ue[j]
-        for s in range(8):
+        for s in range(len(weights)):
             qd = C.f2_add(qd, C.f2_mul(ae[s][j], we[s][j]))
         base = [v for x in ae + [be] for v in x[j]]
         for rho, value in zip(mask["proximity_rhos"], base):
             pd = C.f2_add(pd, C.f2_mul_base(tuple(rho), value))
         require(qd == pd == ZERO, "M translated full polynomial equation")
     require(all(e[j] == ZERO for e in ae + [be, ue] for j in indices), "M sampled column delta")
-    return {"public_equations_checked": True, "slots": 8, "rows": 20,
+    return {"public_equations_checked": True, "slots": len(weights), "rows": 2*len(weights)+4,
             "functionals": len(fs), "functional_rank_fp2": sum(lengths) - len(basis),
             "coefficient_kernel_dim_fp2": len(basis), "distinct_columns": len(set(indices)),
             "joint_translation_checked": True, "all_slots_nonzero": True,
@@ -337,7 +351,7 @@ def analyze_pcs(role):
             "full_vectors_terminals_constraints_and_sampled_columns_unchanged": True}
 
 
-def public_controls(capture):
+def public_controls(capture, *, contract=None):
     """Corrupt numerical observations; geometry alone would accept these."""
     mask = capture["mask"]
     endpoint = next(r for r in capture["roles"] if r["role"] == "Input")
@@ -361,7 +375,7 @@ def public_controls(capture):
         target[path[-1]] = (target[path[-1]] + 1) % P
         try:
             if kind == "mask":
-                _, _, _, weights, v = mask_weights(obj)
+                _, _, _, weights, v = mask_weights(obj, contract=contract)
                 check_mask_public(obj, weights, v)
             else:
                 check_pcs_public(obj)
@@ -373,13 +387,15 @@ def public_controls(capture):
     return out
 
 
-def run(directory, manifest_path):
+def run(directory, manifest_path, *, contract=None):
+    contract = contract or versions.Contract("ffn-v3-mr1-fresh-io-poc/2", SOURCE)
+    require(contract.family == "io", "translation profile family")
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
-    require(manifest["source_commit"] == SOURCE, "round-19 manifest source")
+    require(manifest["source_commit"] == contract.source_commit, "round-19 manifest source")
     for path, digest in manifest["source_sha256"].items():
         require(pre.digest((ROOT / path).read_bytes()) == digest, "reviewed source changed: " + path)
-    preflight = pre.run(directory, SOURCE)
+    preflight = pre.run(directory, contract.source_commit, contract=contract)
     recorded = {c["proof_sha256"]: c for c in manifest["captures"]["cases"]}
     cases, controls = [], {}
     for item in preflight["cases"]:
@@ -387,12 +403,12 @@ def run(directory, manifest_path):
         for key in ("capture_sha256", "capture_bytes", "proof_sha256", "proof_bytes", "expected_policy_sha256"):
             require(item[key] == record[key], "round-19 artifact manifest mismatch: " + key)
         c = json.loads(Path(item["path"]).read_bytes())
-        cases.append(dict(item, mask=analyze_mask(c["mask"]), pcs=[analyze_pcs(r) for r in c["roles"]]))
+        cases.append(dict(item, mask=analyze_mask(c["mask"], contract=contract), pcs=[analyze_pcs(r) for r in c["roles"]]))
         if c["privacy"] not in controls:
-            controls[c["privacy"]] = {"proof_sha256": c["proof_sha256"], "cases": public_controls(c)}
-    paths = [Path(__file__), Path(C.__file__), Path(C.R.__file__), Path(pre.__file__),
+            controls[c["privacy"]] = {"proof_sha256": c["proof_sha256"], "cases": public_controls(c, contract=contract)}
+    paths = [Path(__file__), Path(versions.__file__), Path(C.__file__), Path(C.R.__file__), Path(pre.__file__),
              Path(pre.old.__file__), Path(pre.old.C.__file__), Path(pre.io.__file__), Path(pre.wire.__file__)]
-    return {"schema": 1, "source_commit": SOURCE, "manifest_sha256": pre.digest(manifest_bytes),
+    return {"version_contract": contract.summary(), "schema": 1, "source_commit": contract.source_commit, "manifest_sha256": pre.digest(manifest_bytes),
             "source_sha256": manifest["source_sha256"],
             "status": "passed", "scope": "fixed-challenge field-valued opening translations",
             "full_privacy_review_complete": False, "merkle_or_transcript_simulation_performed": False,
@@ -405,8 +421,13 @@ def main():
     ap.add_argument("--captures", type=Path, required=True)
     ap.add_argument("--manifest", type=Path, default=ROOT / "results/zk60_round19_validation.json")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--profile", choices=("ffn-v3-mr1-fresh-io-poc/2","ffn-v3-mr1-fresh-io-poc/3"), default="ffn-v3-mr1-fresh-io-poc/2")
+    ap.add_argument("--source-commit")
     args = ap.parse_args()
-    result = run(args.captures, args.manifest)
+    if args.profile.endswith("/3") and args.source_commit is None:
+        ap.error("current IO translations require --source-commit")
+    contract = versions.Contract(args.profile, args.source_commit or SOURCE)
+    result = run(args.captures, args.manifest, contract=contract)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print("PASS: four captures; exact PCS/M opening translations (conditional scope)")
 

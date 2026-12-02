@@ -3,7 +3,9 @@
 
 Reviewer: Opus 5.  Implementation pin: 137b109296d9a4cc9a05792bfdbd91aa45850abe
 ("Reserve FFN equality masks in one commitment before all challenges"),
-profile ``ffn-v3-mr1-fresh-io-poc/2``.  The superseded ``/1`` draft
+profile ``ffn-v3-mr1-fresh-io-poc/2`` (historical after F12).
+The current F12 profile is ``/3`` with the same wire-size geometry; CLI reports
+select it by default, while the Python API keeps its historical default.  The superseded ``/1`` draft
 (``e8d4261``) differed only in where the two equality CFS slots live, so both
 frame lengths are modelled here and their difference is asserted.
 
@@ -317,11 +319,14 @@ def mask_base_rows(private: bool = False, dims=wire.PROFILE_DIMS) -> int:
     return 2 * (len(wire.mask_specs(private, dims)) + len(IO_SPECS)) + 4
 
 
-def report(shifts=PROFILE_SHIFTS) -> dict:
+def report(shifts=PROFILE_SHIFTS, *, profile=PROFILE.decode()) -> dict:
+    if profile not in (PROFILE.decode(),"hashline-zk-mr1/ffn-v3-mr1-fresh-io-poc/3"):
+        raise ValueError("unsupported IO layout profile")
     row_map = a_row_map(shifts)
     endpoint = endpoint_plane()
     return {
-        "profile": PROFILE.decode(),
+        "profile": profile,
+        "historical_pre_f12": profile == PROFILE.decode(),
         "shifts": list(shifts),
         "a_rows_base": row_map["base_rows"],
         "a_rows_io": row_map["a_rows"],
@@ -346,8 +351,9 @@ def report(shifts=PROFILE_SHIFTS) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--profile", choices=(PROFILE.decode(),"hashline-zk-mr1/ffn-v3-mr1-fresh-io-poc/3"), default="hashline-zk-mr1/ffn-v3-mr1-fresh-io-poc/3")
     args = parser.parse_args()
-    out = report()
+    out = report(profile=args.profile)
     if args.json:
         print(json.dumps(out, indent=2, sort_keys=True))
         return

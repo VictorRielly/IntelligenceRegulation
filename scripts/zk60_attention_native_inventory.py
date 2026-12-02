@@ -52,6 +52,10 @@ Exit status is nonzero when a cross-check or a tool verdict fails.
 """
 from __future__ import annotations
 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zk60_capture_versions as versions
 import argparse
 import hashlib
 import importlib.util
@@ -193,6 +197,17 @@ def _balanced(s: str) -> bool:
 def parse_dom_logs(src: str) -> Dict[str, int]:
     """`fn log(self)`'s match: `Dom::T => 5,` / `Dom::L | Dom::D | Dom::Q => 9,`."""
     body = fn_body(src, "log")
+    lifted = False
+    if "match" not in body:
+        compact = lambda text: re.sub(r"\s+", "", text)
+        if compact(body) != "domain_log_at(self.natural_log(),self.carries_h_planes(),LOG_N)":
+            raise RustParseError("unsupported domain log delegation")
+        if compact(fn_body(src, "carries_h_planes")) != "!matches!(self,Dom::T|Dom::Ht)":
+            raise RustParseError("unsupported helper-domain declaration")
+        if compact(fn_body(src, "domain_log_at")) != "ifcarries_h_planes&&natural<log_n{log_n}else{natural}":
+            raise RustParseError("unsupported helper-domain lift")
+        body = fn_body(src, "natural_log")
+        lifted = True
     i = body.index("{", body.index("match"))
     inner = brace_block(body, i)[0]
     out: Dict[str, int] = {}
@@ -205,6 +220,9 @@ def parse_dom_logs(src: str) -> Dict[str, int]:
             alt = alt.strip()
             if alt.startswith("Dom::"):
                 out[alt[5:]] = n
+    if lifted:
+        width = parse_scalar_consts(src)["LOG_N"]
+        out = {d: max(n,width) if d not in ("T","Ht") else n for d,n in out.items()}
     return out
 
 
@@ -272,6 +290,8 @@ def parse_array(src: str, name: str) -> List[str]:
 def parse_lookup_counts(src: str, dom_logs: Dict[str, int]) -> Dict[str, int]:
     """`fn lookups(dom)`: the number of U8 lookups a domain declares."""
     body = fn_body(src, "lookups")
+    if "match dom" not in body:
+        raise RustParseError("shape-driven lookup definitions are not supported by this source-only inventory")
     i = body.index("{", body.index("match dom"))
     inner = brace_block(body, i)[0]
     counts: Dict[str, int] = {d: 0 for d in dom_logs}
@@ -889,7 +909,9 @@ def parse_logup_sum(src: str, lay: "Layout") -> dict:
 
 
 def build_inventory(lay: Layout, sites: Dict[int, List[Site]], src_sha: Dict[str, str], repo: str,
-                    protocol_src: Optional[str] = None) -> dict:
+                    protocol_src: Optional[str] = None, profile_family: str = "attention") -> dict:
+    profile_contract = versions.from_source(repo, profile_family)
+    src_sha = dict(src_sha, **profile_contract["source_pins"])
     claims: List[dict] = []
     a_site_rows: List[int] = []
     h_site_rows: List[int] = []
@@ -1014,7 +1036,8 @@ def build_inventory(lay: Layout, sites: Dict[int, List[Site]], src_sha: Dict[str
     inv = {
         "task": "R-1 -- the pair-schedule rank check and the CFS slot check re-run on the NATIVE layout",
         "tool": "scripts/zk60_attention_native_inventory.py",
-        "profile": {"name": "hashline-zk-mr1/private-attention-t32-poc/1",
+        "version_contract": profile_contract,
+        "profile": {"name": profile_contract["name"],
                     "geometry": {k: lay.consts[k] for k in ("T", "D", "H", "DH", "KV", "LOG_N", "N")},
                     "privacy": "P1 (inputs / outputs / activations hidden; weights public, no W commitment)"},
         "source": {"layout.rs": "hashline/src/private_attention/layout.rs",

@@ -574,7 +574,7 @@ class ResultsBinding(unittest.TestCase):
     def test_analysis_results_are_bound_to_this_tool_and_these_captures(self):
         with open(RESULTS) as fh:
             rep = json.load(fh)
-        for name, path in (("zk60_opus_repaired_capture.py", ROOT / "scripts/zk60_opus_repaired_capture.py"),
+        for name, path in (("zk60_opus_repaired_capture.py", ROOT / "scripts/zk60_opus_repaired_capture_v1.py"),
                            ("zk60_fable_joint_capture.py", ROOT / "scripts/zk60_fable_joint_capture.py"),
                            ("zk60_fable_joint_rank.py", ROOT / "scripts/zk60_fable_joint_rank.py")):
             self.assertEqual(rep["tool_sha256"][name], M.sha256_file(str(path)), name)
@@ -598,7 +598,7 @@ class ResultsBinding(unittest.TestCase):
         with open(PREFLIGHT) as fh:
             rep = json.load(fh)
         self.assertEqual(rep["tool_sha256"]["zk60_opus_repaired_capture.py"],
-                         M.sha256_file(str(ROOT / "scripts/zk60_opus_repaired_capture.py")))
+                         M.sha256_file(str(ROOT / "scripts/zk60_opus_repaired_capture_v1.py")))
         self.assertEqual(rep["recomputed_layout"]["sha256"], LAYOUT_DIGEST)
         self.assertEqual(rep["summary"]["files_parsed"], 4)
         self.assertEqual(rep["summary"]["files_refused"], 0)

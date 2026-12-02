@@ -7,6 +7,7 @@ openings; this tool checks artifact digests, the new schema, claim geometry,
 row aliases, transcript joins and public-vector equations. CFS/pads/columns
 are captured, but their privacy and joint transcript composition remain open.
 """
+import zk60_capture_versions as versions
 import argparse
 import hashlib
 import json
@@ -64,7 +65,8 @@ def columns(cols, rows, log_domain):
             old._bytes32(node, "path node")
 
 
-def expected_layouts(privacy):
+def expected_layouts(privacy, *, contract=None):
+    contract = contract or versions.Contract(PROFILE, "0"*40)
     zl = old.zk_layout(32, 16, 16, 8, old.SHIFTS)
     result = {role: old.expected_role(role, zl, privacy) for role in (["W"] if privacy == "P3" else []) + ["A", "H"]}
     a = result["A"]
@@ -84,7 +86,7 @@ def expected_layouts(privacy):
         result[role] = {"rows": 7, "claims": [[(0, 9, "data", role, True, None), (512, 8, "mask", role+".mask.re", True, None), (768, 8, "mask", role+".mask.im", True, None)]],
             "coefficient_tags": [["1-e_io", "e_io", "e_io*u"]], "group_shape": [1],
             "declared_row_roles": [(kind, f"{role}.{kind}[{r}]") for r, kind in enumerate(declared)], "prox_rows": [4, 5, 6], "zero_sum_pair": None}
-    description = old.describe(zl).splitlines()
+    description = old.describe(zl, contract.fresh_profile).splitlines()
     description[1] = f"A rows={a['rows']} masks={old.a_mask_rows(zl) + list(range(zl['a_rows'], a['rows']))} prox pair={zl['a_prox']}..{zl['a_prox'] + 2}"
     return result, "\n".join(description)
 
@@ -136,16 +138,19 @@ def check_role(o, expected):
     columns(o["columns"], expected["rows"], 11)
 
 
-def check_raw(c, source):
-    require(c["schema"] == 3 and c["kind"] == old.KIND and c["profile"] == PROFILE and c["coverage"] == COVERAGE, "IO capture profile/schema")
+def check_raw(c, source, *, contract=None):
+    contract = contract or versions.Contract(PROFILE, source)
+    require(contract.family == "io" and contract.source_commit == source, "IO contract family/source")
+    contract.check(c)
+    require(c["schema"] == 3 and c["kind"] == old.KIND and c["profile"] == contract.profile and c["coverage"] == COVERAGE, "IO capture profile/schema")
     require(c["source_commit"] == source and len(source) == 40 and all(x in "0123456789abcdef" for x in source), "source pin")
-    require(c["transcript_domain"] == "hashline-zk-mr1/" + PROFILE, "transcript domain")
+    require(c["transcript_domain"] == contract.transcript_domain, "transcript domain")
     require(c["fully_verified"] is True and c["privacy_review_complete"] is False, "capture scope")
     require(c["shape"] == old.SHAPE and c["shifts"] == list(old.SHIFTS), "shape/shifts")
     require((c["field_modulus"], c["extension_nonresidue"]) == (old.P, old.NONRESIDUE), "field")
     require(c["privacy"] in ("P1", "P3") and c["weight_policy"] == "fresh-per-proof" and c["slot"] is None and c["k"] is None, "weight policy")
     require(c["proof_digest_encoding"] == "complete HFFNIO version 2 receipt", "receipt digest encoding")
-    expected, description = expected_layouts(c["privacy"])
+    expected, description = expected_layouts(c["privacy"], contract=contract)
     require(c["layout_description"] == description and c["layout_digest"] == digest(description.encode()), "IO layout description")
     require([o["role"] for o in c["roles"]] == list(expected), "role order")
     require(c["opening_order"] == ["M", "W", "A", "H", "Input", "Output"], "opening schedule")
@@ -210,7 +215,8 @@ def check_raw(c, source):
     return {"privacy": c["privacy"], "roles": {name: {"rows": e["rows"], "claims": len(e["claims"]), "groups": e["group_shape"]} for name, e in expected.items()}, "mask_slots": 8, "mask_rows": 20, "transcript_joins_checked": True}
 
 
-def run(directory, source):
+def run(directory, source, *, contract=None):
+    contract = contract or versions.Contract(PROFILE, source)
     cases = []
     counts = {"P1": 0, "P3": 0}
     paths = sorted(directory.glob("*.json"))
@@ -218,7 +224,7 @@ def run(directory, source):
     for path in paths:
         raw = path.read_bytes()
         c = json.loads(raw, object_pairs_hook=no_duplicates, parse_float=no_float, parse_constant=no_float)
-        result = check_raw(c, source)
+        result = check_raw(c, source, contract=contract)
         receipt, policy = path.with_suffix(".receipt").read_bytes(), path.with_suffix(".expected").read_bytes()
         require(digest(receipt) == c["proof_sha256"] == path.stem and len(receipt) == c["proof_bytes"] and receipt[:8] == b"HFFNIO\0\x02", "receipt digest/frame")
         require(len(receipt) == io.io_frame_len(private=c["privacy"] == "P3"), "independent receipt length")
@@ -226,17 +232,18 @@ def run(directory, source):
         counts[c["privacy"]] += 1
         cases.append(dict(result, path=str(path), capture_sha256=digest(raw), capture_bytes=len(raw), proof_sha256=digest(receipt), proof_bytes=len(receipt), expected_policy_sha256=digest(policy)))
     require(counts == {"P1": 2, "P3": 2}, "capture privacy counts")
-    return {"schema": 1, "source_commit": source, "status": "passed", "cases": cases, "counts": counts, "privacy_analysis_performed": False, "full_privacy_review_complete": False,
-            "tools": {p.name: digest(p.read_bytes()) for p in [Path(__file__), Path(old.__file__), Path(io.__file__), Path(wire.__file__)]}}
+    return {"version_contract": contract.summary(), "schema": 1, "source_commit": source, "status": "passed", "cases": cases, "counts": counts, "privacy_analysis_performed": False, "full_privacy_review_complete": False,
+            "tools": {p.name: digest(p.read_bytes()) for p in [Path(__file__), Path(versions.__file__), Path(old.__file__), Path(io.__file__), Path(wire.__file__)]}}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--captures", type=Path, required=True)
     ap.add_argument("--source-commit", required=True)
+    ap.add_argument("--profile", choices=(PROFILE,"ffn-v3-mr1-fresh-io-poc/3"), default=PROFILE)
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
-    result = run(args.captures, args.source_commit)
+    result = run(args.captures, args.source_commit, contract=versions.Contract(args.profile,args.source_commit))
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(f"Four IO capture/receipt pairs passed preflight; privacy analysis remains open. {args.output}")
 

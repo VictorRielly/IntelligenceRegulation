@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """zk60_opus_repaired_capture.py -- O1/O2: a SEPARATE digest-bound parser and joint
+Versioned adapter: archived /1 retains its original source pin; current /2
+requires an external Contract or explicit --profile and --source-commit.
+The following historical description explains the shared geometry and model.
+
 linear observation model for the schema-2 captures of the experimental repaired
 profile `ffn-v3-mr1-fresh-poc/1` (analysis only, stdlib, exact integers).
 
@@ -71,6 +75,10 @@ Usage:
 """
 from __future__ import annotations
 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zk60_capture_versions as versions
 import argparse
 import hashlib
 import importlib.util
@@ -108,7 +116,7 @@ REVIEWER = "Opus 5, independent reviewer, 2026-09-08 session (O1/O2)"
 REVIEW_WORKTREE_COMMIT = "a8a1bc7"
 
 # ---------------------------------------------------------------------------
-# the ONE profile this tool accepts (hashline/src/zk_ffn_fresh_poc.rs)
+# historical defaults; current profiles require an external version contract
 # ---------------------------------------------------------------------------
 SCHEMA = 2
 KIND = "zk60-verifier-observations"
@@ -341,7 +349,7 @@ def w_mask_rows(zl: dict) -> List[int]:
     return v
 
 
-def describe(zl: dict) -> str:
+def describe(zl: dict, profile: str = PROFILE) -> str:
     """hashline/src/zk.rs::ZkLayoutV3::describe (the mr1 branch), byte for byte.
     Rust {:?} renders Vec<usize> as `[a, b]`, Range as `a..b`, (a, b) as `(a, b)`."""
     def vec(v: Sequence[int]) -> str:
@@ -351,7 +359,7 @@ def describe(zl: dict) -> str:
         return f"{row}..{row + zl['width']}"
 
     out = [
-        f"{PROFILE}: n={zl['a_n']} wn={zl['w_n']} pred={'true' if PREDICATE else 'false'}",
+        f"{profile}: n={zl['a_n']} wn={zl['w_n']} pred={'true' if PREDICATE else 'false'}",
         f"A rows={zl['a_rows']} masks={vec(a_mask_rows(zl))} prox pair={rng(zl['a_prox'])}",
         f"H rows={zl['h_rows']} masks={vec(h_mask_rows(zl))} prox pair={rng(zl['h_prox'])} "
         f"zero-sum pair=({zl['h_u'][0]}, {zl['h_u'][1]})",
@@ -949,9 +957,12 @@ class RepairedRoleObs:
 
 
 class RepairedCapture:
-    """A schema-2 `ffn-v3-mr1-fresh-poc/1` capture, refused unless it is exactly that."""
+    """A schema-2 capture under its exact caller-selected or historical contract."""
 
-    def __init__(self, path: str, expected_capture_sha256: Optional[str] = None, require_digest_name: bool = True):
+    def __init__(self, path: str, expected_capture_sha256: Optional[str] = None, require_digest_name: bool = True, *, contract=None):
+        self.contract = contract or versions.Contract(PROFILE, SOURCE_COMMIT)
+        if not isinstance(self.contract, versions.Contract) or self.contract.family != "fresh":
+            raise RepairedCaptureError("repaired capture contract family")
         self.path = path
         self.file_sha256 = sha256_file(path)
         self.bytes = os.path.getsize(path)
@@ -967,12 +978,12 @@ class RepairedCapture:
         del raw_bytes
         if not isinstance(raw, dict):
             raise RepairedCaptureError("capture is not a JSON object")
-        for field, want in (("schema", SCHEMA), ("kind", KIND), ("coverage", COVERAGE), ("profile", PROFILE),
-                            ("transcript_domain", TRANSCRIPT_DOMAIN), ("source_commit", SOURCE_COMMIT),
+        for field, want in (("schema", SCHEMA), ("kind", KIND), ("coverage", COVERAGE), ("profile", self.contract.profile),
+                            ("transcript_domain", self.contract.transcript_domain), ("source_commit", self.contract.source_commit),
                             ("weight_policy", WEIGHT_POLICY), ("proof_digest_encoding", PROOF_DIGEST_ENCODING)):
             got = raw.get(field)
             if got != want:
-                raise RepairedCaptureError(f"{field} {got!r} is not {want!r} (this tool accepts only {PROFILE} at {SOURCE_COMMIT[:7]})")
+                raise RepairedCaptureError(f"{field} {got!r} is not {want!r} (expected {self.contract.profile} at {self.contract.source_commit[:7]})")
         if raw.get("fully_verified") is not True:
             raise RepairedCaptureError("capture is not marked fully_verified")
         if raw.get("slot") is not None or raw.get("k") is not None:
@@ -984,7 +995,7 @@ class RepairedCapture:
             raise RepairedCaptureError("field modulus / nonresidue are not Goldilocks / u^2 = 7")
         shape = raw.get("shape")
         if not isinstance(shape, dict) or {k: shape.get(k) for k in ("t", "d", "f")} != SHAPE:
-            raise RepairedCaptureError(f"shape {shape!r} is not the fixed {SHAPE} of {PROFILE}")
+            raise RepairedCaptureError(f"shape {shape!r} is not the fixed {SHAPE} of {self.contract.profile}")
         self.shape = dict(SHAPE)
         shifts = raw.get("shifts")
         if not isinstance(shifts, list) or tuple(shifts) != SHIFTS:
@@ -1000,7 +1011,7 @@ class RepairedCapture:
 
         # the layout: recomputed here, then compared to the prover's own description
         self.zl = zk_layout(SHAPE["t"], SHAPE["d"], SHAPE["f"], LOG_COLS, SHIFTS, mr1=True)
-        self.layout_description_recomputed = describe(self.zl)
+        self.layout_description_recomputed = describe(self.zl, self.contract.profile)
         self.layout_digest_recomputed = hashlib.sha256(self.layout_description_recomputed.encode("utf-8")).hexdigest()
         decl = raw.get("layout_description")
         if not isinstance(decl, str):
@@ -1037,8 +1048,8 @@ class RepairedCapture:
     def header(self) -> dict:
         return {"file": os.path.basename(self.path), "file_sha256": self.file_sha256, "bytes": self.bytes,
                 "proof_sha256": self.proof_sha256, "privacy": self.privacy, "shape": self.shape,
-                "shifts": list(self.shifts), "coverage": COVERAGE, "profile": PROFILE,
-                "transcript_domain": TRANSCRIPT_DOMAIN, "source_commit": SOURCE_COMMIT, "schema": SCHEMA,
+                "shifts": list(self.shifts), "coverage": COVERAGE, "version_contract": self.contract.summary(), "profile": self.contract.profile,
+                "transcript_domain": self.contract.transcript_domain, "source_commit": self.contract.source_commit, "schema": SCHEMA,
                 "layout_digest": self.layout_digest_declared, "layout_digest_recomputed": self.layout_digest_recomputed,
                 "roles": [r.role for r in self.roles]}
 
@@ -1112,7 +1123,8 @@ def _chk(checks: List[dict], name: str, ok: bool, actual, expected, note: str = 
 
 
 def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
-              cross_manifest: Optional[str] = None, log=print) -> dict:
+              cross_manifest: Optional[str] = None, log=print, *, contract=None) -> dict:
+    contract = contract or versions.Contract(PROFILE, SOURCE_COMMIT)
     man = load_manifest(manifest_path)
     files = sorted(f for f in os.listdir(captures_dir) if f.endswith(".json"))
     report: dict = {
@@ -1121,11 +1133,12 @@ def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
         "verdict_scope": "This is a CAPTURE-INTEGRITY check of the four exported observation files. "
                          "It is NOT a privacy verdict: no disclosure claim, and no zero-knowledge property, follows from it.",
         "reviewer": REVIEWER,
-        "source_commit": SOURCE_COMMIT,
+        "source_commit": contract.source_commit,
         "review_worktree_commit": REVIEW_WORKTREE_COMMIT,
-        "profile": PROFILE, "coverage": COVERAGE, "schema": SCHEMA,
+        "version_contract": contract.summary(), "profile": contract.profile, "coverage": COVERAGE, "schema": SCHEMA,
         "tool_sha256": {
             "zk60_opus_repaired_capture.py": sha256_file(os.path.abspath(__file__)),
+            "zk60_capture_versions.py": sha256_file(versions.__file__),
             "zk60_fable_joint_capture.py": sha256_file(os.path.join(_HERE, "zk60_fable_joint_capture.py")),
             "zk60_fable_joint_rank.py": sha256_file(os.path.join(_HERE, "zk60_fable_joint_rank.py")),
         },
@@ -1134,8 +1147,8 @@ def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
         "manifest_cross_check": cross_check_manifests(man, load_manifest(cross_manifest)) if cross_manifest else None,
         "captures_directory": os.path.abspath(captures_dir),
         "recomputed_layout": {
-            "description": describe(zk_layout(SHAPE["t"], SHAPE["d"], SHAPE["f"], LOG_COLS, SHIFTS)),
-            "sha256": hashlib.sha256(describe(zk_layout(SHAPE["t"], SHAPE["d"], SHAPE["f"], LOG_COLS, SHIFTS)).encode("utf-8")).hexdigest(),
+            "description": describe(zk_layout(SHAPE["t"], SHAPE["d"], SHAPE["f"], LOG_COLS, SHIFTS), contract.profile),
+            "sha256": hashlib.sha256(describe(zk_layout(SHAPE["t"], SHAPE["d"], SHAPE["f"], LOG_COLS, SHIFTS), contract.profile).encode("utf-8")).hexdigest(),
         },
         "checks": [], "files": [], "refused": [],
     }
@@ -1143,7 +1156,7 @@ def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
     _chk(checks, "exactly four capture files in the directory", len(files) == 4, len(files), 4)
     _chk(checks, "manifest lists exactly four captures", len(man["entries"]) == 4, len(man["entries"]), 4)
     _chk(checks, "manifest capture_source_commit is the pinned implementation",
-         man["capture_source_commit"] == SOURCE_COMMIT, man["capture_source_commit"], SOURCE_COMMIT,
+         man["capture_source_commit"] == contract.source_commit, man["capture_source_commit"], contract.source_commit,
          f"the record's own head commit is {man['record_head_commit']}")
     if report["manifest_cross_check"] is not None:
         x = report["manifest_cross_check"]
@@ -1159,7 +1172,7 @@ def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
         fchecks: List[dict] = []
         entry = {"file": name, "path": path, "checks": fchecks}
         try:
-            cap = RepairedCapture(path)
+            cap = RepairedCapture(path, contract=contract)
         except C.CaptureError as err:
             entry["parsed"] = False
             entry["refusal"] = str(err)
@@ -1182,7 +1195,7 @@ def preflight(captures_dir: str, manifest_path: str, out_path: Optional[str],
         _chk(fchecks, "file name is the proof digest", name == cap.proof_sha256 + ".json", name, cap.proof_sha256 + ".json")
         _chk(fchecks, "schema is 2", True, SCHEMA, SCHEMA)
         _chk(fchecks, "coverage", True, COVERAGE, COVERAGE)
-        _chk(fchecks, "source_commit", True, SOURCE_COMMIT, SOURCE_COMMIT)
+        _chk(fchecks, "source_commit", True, contract.source_commit, contract.source_commit)
         _chk(fchecks, "sha256(layout_description) == declared layout_digest",
              hashlib.sha256(cap.layout_description_declared.encode("utf-8")).hexdigest() == cap.layout_digest_declared,
              hashlib.sha256(cap.layout_description_declared.encode("utf-8")).hexdigest(), cap.layout_digest_declared)
@@ -1320,21 +1333,25 @@ def analyze_role(obs: RepairedRoleObs, planes: bool = True, plane_columns: Seque
 
 def analyze(captures_dir: str, manifest_path: str, out_path: Optional[str], legacy_dir: Optional[str] = None,
             runs_file: Optional[str] = None, cross_manifest: Optional[str] = None, planes: bool = True,
-            plane_columns: Sequence[int] = (0, -1), log=print) -> dict:
+            plane_columns: Sequence[int] = (0, -1), log=print, *, contract=None) -> dict:
+    contract = contract or versions.Contract(PROFILE, SOURCE_COMMIT)
     man = load_manifest(manifest_path)
+    if man["capture_source_commit"] != contract.source_commit:
+        raise RepairedCaptureError("manifest source differs from expected contract")
     report: dict = {
         "schema_version": 1,
         "task": "O2 -- repaired-profile captures analysed jointly with the FA7 linear observation model",
         "reviewer": REVIEWER,
-        "source_commit": SOURCE_COMMIT,
+        "source_commit": contract.source_commit,
         "review_worktree_commit": REVIEW_WORKTREE_COMMIT,
-        "profile": PROFILE, "coverage": COVERAGE, "schema": SCHEMA,
+        "version_contract": contract.summary(), "profile": contract.profile, "coverage": COVERAGE, "schema": SCHEMA,
         "model_provenance": "the joint model, its exact Fp2/rank algebra and its included/excluded observation "
                             "classes are Claude Fable 5.1's FA7 work (scripts/zk60_fable_joint_capture.py, "
                             "scripts/zk60_fable_joint_rank.py), imported unchanged; only the parser and the "
                             "recomputed repaired layout are Opus 5's.",
         "tool_sha256": {
             "zk60_opus_repaired_capture.py": sha256_file(os.path.abspath(__file__)),
+            "zk60_capture_versions.py": sha256_file(versions.__file__),
             "zk60_fable_joint_capture.py": sha256_file(os.path.join(_HERE, "zk60_fable_joint_capture.py")),
             "zk60_fable_joint_rank.py": sha256_file(os.path.join(_HERE, "zk60_fable_joint_rank.py")),
         },
@@ -1359,7 +1376,7 @@ def analyze(captures_dir: str, manifest_path: str, out_path: Optional[str], lega
         h = sha256_file(path)
         entry = man["entries"].get(name[:-5])
         try:
-            cap = RepairedCapture(path, expected_capture_sha256=entry["sha256"] if entry else None)
+            cap = RepairedCapture(path, expected_capture_sha256=entry["sha256"] if entry else None, contract=contract)
         except C.CaptureError as err:
             report["refused"].append({"file": name, "reason": str(err)})
             log(f"REFUSED {name}: {err}")
@@ -1523,19 +1540,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ck = sub.add_parser("check")
     ck.add_argument("capture")
     ck.add_argument("--expected-sha256")
+    for command in (pf, an, ck):
+        command.add_argument("--profile", choices=(PROFILE,"ffn-v3-mr1-fresh-poc/2"), default=PROFILE)
+        command.add_argument("--source-commit")
     args = ap.parse_args(argv)
+    if args.profile != PROFILE and args.source_commit is None:
+        ap.error("current repaired captures require --source-commit")
+    contract = versions.Contract(args.profile, args.source_commit or SOURCE_COMMIT)
     if args.cmd == "preflight":
-        rep = preflight(args.captures_dir, args.manifest, args.out, cross_manifest=args.cross_manifest)
+        rep = preflight(args.captures_dir, args.manifest, args.out, cross_manifest=args.cross_manifest, contract=contract)
         print(json.dumps(rep["summary"], indent=1))
         return 0 if rep["summary"]["all_pass"] else 1
     if args.cmd == "analyze":
         cols = [int(x) for x in args.plane_columns.split(",") if x != ""]
         rep = analyze(args.captures_dir, args.manifest, args.out, legacy_dir=args.legacy_dir,
                       runs_file=args.runs_file, cross_manifest=args.cross_manifest,
-                      planes=not args.no_planes, plane_columns=cols)
+                      planes=not args.no_planes, plane_columns=cols, contract=contract)
         print(json.dumps({"summary": rep["summary"], "target_met": rep["target_met"]}, indent=1))
         return 0
-    cap = RepairedCapture(args.capture, expected_capture_sha256=args.expected_sha256)
+    cap = RepairedCapture(args.capture, expected_capture_sha256=args.expected_sha256, contract=contract)
     print(json.dumps({"header": cap.header(), "roles": [r.summary() for r in cap.roles]}, indent=1))
     return 0
 
