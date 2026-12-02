@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 00:48 UTC, portability: one GPU kernel source for Apple and NVIDIA passes its first test
+    (D97) [MEASURED by a Claude agent on the M3 Ultra; read back by Claude].** The prover's core
+    transform (the NTT), written once in CubeCL, gives exactly the same output as our hand-written
+    Apple GPU kernel and the CPU at every size tried, and runs in about 9 to 12% less GPU time; the
+    hashing kernel matches too. The same source should compile for NVIDIA GPUs, which the cloud and
+    shipped deployments need; that second test needs an NVIDIA machine. Merged locally.
     **Dec 2, 00:35 UTC, Lean for J: J's bookkeeping of its 54 claims is proved, and agrees with the
     code case by case [Claude Lean agent; checked by Claude].** Lean now has J's census (the check
     that every boundary claim arrives once, in order, well formed) and the small receipt's masks
