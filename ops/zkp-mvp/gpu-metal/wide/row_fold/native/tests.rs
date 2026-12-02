@@ -483,3 +483,313 @@ fn base_requires_enough_data_capacity_and_defers_untrusted_dimensions() {
         ));
     });
 }
+
+#[test]
+fn committer_preserves_fixed_seed_rng_order_roots_and_proof() {
+    fixture(|batch, source, _, _, _, _| {
+        let first = Geometry::new(batch, SOURCE, 4, 8, NEXT, 4).unwrap();
+        let middle = Code {
+            width: 8,
+            policy: SOURCE,
+            code_log: 5,
+        };
+        let terminal = Code {
+            width: 32,
+            policy: SOURCE,
+            code_log: 6,
+        };
+        let tower = Tower::new(first, middle, terminal).unwrap();
+        let ntt = NttTables::new(6);
+        let mut coins_ref = Coins(ZkRng::new(0xB6B4_2026, OPENING_PROFILE.as_bytes()));
+        let mut coins_new = Coins(ZkRng::new(0xB6B4_2026, OPENING_PROFILE.as_bytes()));
+
+        let a_ref = tower
+            .source_geometry()
+            .commit_a(source.a_message, &ntt, &mut coins_ref)
+            .unwrap();
+        let a_new = tower
+            .source_geometry()
+            .commit_a_with_committer(
+                source.a_message,
+                &ntt,
+                &mut coins_new,
+                &CpuWideOracleCommitter,
+            )
+            .unwrap();
+        assert_eq!(a_new.oracle.encoded, a_ref.oracle.encoded);
+        assert_eq!(a_new.oracle.salts, a_ref.oracle.salts);
+        assert_eq!(a_new.oracle.tree.levels, a_ref.oracle.tree.levels);
+        assert_eq!(a_new.root(), a_ref.root());
+        assert_eq!(coins_new.0.next_u64(), coins_ref.0.next_u64());
+
+        let h_ref = tower
+            .source_geometry()
+            .commit_h(source.h_message, &ntt, &mut coins_ref)
+            .unwrap();
+        let h_new = tower
+            .source_geometry()
+            .commit_h_with_committer(
+                source.h_message,
+                &ntt,
+                &mut coins_new,
+                &CpuWideOracleCommitter,
+            )
+            .unwrap();
+        assert_eq!(h_new.oracle.encoded, h_ref.oracle.encoded);
+        assert_eq!(h_new.oracle.salts, h_ref.oracle.salts);
+        assert_eq!(h_new.oracle.tree.levels, h_ref.oracle.tree.levels);
+        assert_eq!(h_new.root(), h_ref.root());
+        assert_eq!(h_new.mask, h_ref.mask);
+        assert_eq!(coins_new.0.next_u64(), coins_ref.0.next_u64());
+
+        let p_ref = tower
+            .prove(batch, PARENT, &a_ref, &h_ref, &ntt, &mut coins_ref)
+            .unwrap();
+        let p_new = tower
+            .prove_with_all_backends(
+                batch,
+                PARENT,
+                &a_new,
+                &h_new,
+                &ntt,
+                &mut coins_new,
+                &CpuWideOracleCommitter,
+                &CpuTiledRowEncoder,
+                &CpuRowFoldBackend,
+            )
+            .unwrap();
+        assert_eq!(p_new.first.w2_root, p_ref.first.w2_root);
+        assert_eq!(p_new.first.fold.mask_sum, p_ref.first.fold.mask_sum);
+        assert_eq!(p_new.first.fold.rounds, p_ref.first.fold.rounds);
+        assert_eq!(p_new.second.next_root, p_ref.second.next_root);
+        assert_eq!(p_new.third.next_root, p_ref.third.next_root);
+        assert_eq!(p_new.base.mask_root, p_ref.base.mask_root);
+        assert_eq!(p_new.base.message_response, p_ref.base.message_response);
+        assert_eq!(p_new.base.pad_response, p_ref.base.pad_response);
+        assert_eq!(coins_new.0.next_u64(), coins_ref.0.next_u64());
+        tower
+            .verify(batch, PARENT, a_new.root(), h_new.root(), &p_new, &ntt)
+            .unwrap();
+    });
+}
+
+
+#[test]
+fn prepare_data_and_site_masks_owned_matches_borrowed_and_reuses_capacity() {
+    let schedule = super::SourceSchedule::new(6, 9, 3, 8).unwrap();
+    let orig_len = schedule.layout().message_words;
+    let cap_words = schedule.layout().capacity_words();
+    let mut owned = Vec::with_capacity(cap_words);
+    owned.extend((0..orig_len).map(|i| Fp::new((i as u64 * 17 + 5) % (1 << 20))));
+    let borrowed = owned.clone();
+    let ptr_before = owned.as_ptr();
+
+    let mut c_ref = Coins(ZkRng::new(0x5eed_cafe_1111, OPENING_PROFILE.as_bytes()));
+    let mut c_own = Coins(ZkRng::new(0x5eed_cafe_1111, OPENING_PROFILE.as_bytes()));
+    let (p_ref, m_ref) = schedule
+        .prepare_data_and_site_masks(&borrowed, &mut c_ref)
+        .unwrap();
+    let (p_own, m_own) = schedule
+        .prepare_data_and_site_masks_owned(owned, &mut c_own)
+        .unwrap();
+
+    assert_eq!(
+        p_own.as_ptr(),
+        ptr_before,
+        "pack_owned must reuse pre-sized allocation in place"
+    );
+    assert_eq!(p_own.capacity(), cap_words);
+    assert_eq!(p_own, p_ref);
+    assert_eq!(m_own, m_ref);
+    assert_eq!(&p_own[..orig_len], borrowed.as_slice());
+    assert_eq!(c_own.0.next_u64(), c_ref.0.next_u64());
+}
+
+#[test]
+fn prove_attached_owned_matches_borrowed_proof_and_transcript() {
+    use crate::RowUnion;
+    use zkp_core::pcs::{Slice, ZClaim, ZPart};
+
+    let f = |a: u64, b: u64| Fp2::new(Fp::new(a), Fp::new(b));
+    let part = |offset: usize, log_size: u32, coef: Fp2, point: &[Fp2]| ZPart {
+        slice: Slice { offset, log_size },
+        coef,
+        point: point.to_vec(),
+    };
+    let eval_parts = |words: &[Fp], parts: &[ZPart]| -> Fp2 {
+        let mut value = Fp2::ZERO;
+        for p in parts {
+            let width = 1usize << p.slice.log_size;
+            for j in 0..width {
+                let eq = p.point.iter().enumerate().fold(Fp2::ONE, |w, (i, &x)| {
+                    let bit = (j >> (p.point.len() - 1 - i)) & 1;
+                    w.mul(if bit == 1 { x } else { Fp2::ONE.sub(x) })
+                });
+                value = value.add(p.coef.mul(eq).mul_base(words[p.slice.offset + j]));
+            }
+        }
+        value
+    };
+    let make_masked = |words: &[Fp], masks: &[Fp2], mut parts: Vec<ZPart>, site: usize| -> ZClaim {
+        let main = &parts[0];
+        let log = main.slice.log_size.min(2);
+        let tail = main.point[main.point.len() - log as usize..].to_vec();
+        let column = if main.slice.log_size < 2 {
+            main.slice.offset % 4
+        } else {
+            0
+        };
+        let offset = 16 + 8 * site + column;
+        let cm = f(23, 82);
+        let val = eval_parts(words, &parts).add(cm.mul(masks[site]));
+        parts.push(part(offset, log, cm, &tail));
+        parts.push(part(offset + 4, log, cm.mul(Fp2::U), &tail));
+        ZClaim { value: val, parts }
+    };
+
+    let a_s = super::SourceSchedule::new(2, 4, 2, 3).unwrap();
+    let h_s = super::SourceSchedule::new(2, 4, 1, 3).unwrap();
+    let a_raw: Vec<Fp> = (0..16).map(|i| Fp::new(1 + i)).collect();
+    let mut h_raw: Vec<Fp> = (0..16).map(|i| Fp::new(11 + 2 * i)).collect();
+    for base in [8, 12] {
+        h_raw[base + 3] = h_raw[base..base + 3]
+            .iter()
+            .fold(Fp::ZERO, |s, &x| s.add(x))
+            .neg();
+    }
+
+    let policy = PadPolicy {
+        words_per_row: 3,
+        sample_count: 3,
+    };
+    let geometry = Geometry::from_layouts(
+        RowUnion::new(a_s.layout(), h_s.layout()).unwrap(),
+        policy,
+        4,
+        8,
+        policy,
+        4,
+    )
+    .unwrap();
+    let tower = Tower::new(
+        geometry,
+        Code {
+            width: 8,
+            policy,
+            code_log: 5,
+        },
+        Code {
+            width: 32,
+            policy,
+            code_log: 6,
+        },
+    )
+    .unwrap();
+    let ntt = NttTables::new(6);
+    let g = tower.source_geometry();
+
+    let mut c_commit_ref = Coins(ZkRng::new(0x7001, OPENING_PROFILE.as_bytes()));
+    let (a_pack_ref, a_masks) = a_s
+        .prepare_data_and_site_masks(&a_raw, &mut c_commit_ref)
+        .unwrap();
+    let (h_pack_ref, h_masks) = h_s
+        .prepare_data_and_site_masks(&h_raw, &mut c_commit_ref)
+        .unwrap();
+    let a_ref = g
+        .commit_a_owned_with_committer(a_pack_ref, &ntt, &mut c_commit_ref, &CpuWideOracleCommitter)
+        .unwrap();
+    let h_ref = g
+        .commit_h_owned_with_committer(h_pack_ref, &ntt, &mut c_commit_ref, &CpuWideOracleCommitter)
+        .unwrap();
+
+    let mut c_commit_own = Coins(ZkRng::new(0x7001, OPENING_PROFILE.as_bytes()));
+    let (a_pack_own, _) = a_s
+        .prepare_data_and_site_masks_owned(a_raw.clone(), &mut c_commit_own)
+        .unwrap();
+    let (h_pack_own, _) = h_s
+        .prepare_data_and_site_masks_owned(h_raw.clone(), &mut c_commit_own)
+        .unwrap();
+    let a_own = g
+        .commit_a_owned_with_committer(a_pack_own, &ntt, &mut c_commit_own, &CpuWideOracleCommitter)
+        .unwrap();
+    let h_own = g
+        .commit_h_owned_with_committer(h_pack_own, &ntt, &mut c_commit_own, &CpuWideOracleCommitter)
+        .unwrap();
+    assert_eq!(&a_own.message()[..a_raw.len()], a_raw.as_slice());
+    assert_eq!(&h_own.message()[..h_raw.len()], h_raw.as_slice());
+    assert_eq!(a_own.root(), a_ref.root());
+    assert_eq!(h_own.root(), h_ref.root());
+    assert_eq!(c_commit_own.0.next_u64(), c_commit_ref.0.next_u64());
+
+    let r = [f(6, 9), f(4, 58), f(71, 7)];
+    let ac = [
+        make_masked(&a_raw, &a_masks, vec![part(2, 1, f(3, 37), &r[..1])], 0),
+        make_masked(&a_raw, &a_masks, vec![part(4, 3, f(6, 20), &r)], 1),
+    ];
+    let hc = [make_masked(
+        &h_raw,
+        &h_masks,
+        vec![
+            part(0, 2, f(7, 21), &r[1..]),
+            part(4, 2, f(7, 21).mul(Fp2::U), &r[1..]),
+        ],
+        0,
+    )];
+    let balance = ZClaim {
+        parts: vec![part(8, 2, Fp2::ONE, &[]), part(12, 2, Fp2::U, &[])],
+        value: Fp2::ZERO,
+    };
+    let sc = super::SourceClaims::new(a_s, h_s, &ac, &hc, &balance).unwrap();
+
+    let a_root = a_ref.root();
+    let h_root = h_ref.root();
+    let tag = HashTag::for_profile("b6b-owned-drop-test-only");
+    let mut tr_ref = Transcript::new_tagged(b"owned-vs-borrowed", *tag.transcript_key().unwrap());
+    let mut tr_own = Transcript::new_tagged(b"owned-vs-borrowed", *tag.transcript_key().unwrap());
+    let mut c_prove_ref = Coins(ZkRng::new(0x7002, OPENING_PROFILE.as_bytes()));
+    let mut c_prove_own = Coins(ZkRng::new(0x7002, OPENING_PROFILE.as_bytes()));
+
+    let p_ref = tower
+        .prove_attached_with_all_backends(
+            &sc,
+            &mut tr_ref,
+            &a_ref,
+            &h_ref,
+            &ntt,
+            &mut c_prove_ref,
+            &CpuWideOracleCommitter,
+            &CpuWideRowEncoder,
+            &super::CpuRowFoldBackend,
+        )
+        .unwrap();
+    let p_own = tower
+        .prove_attached_owned_with_all_backends(
+            &sc,
+            &mut tr_own,
+            a_own,
+            h_own,
+            &ntt,
+            &mut c_prove_own,
+            &CpuWideOracleCommitter,
+            &CpuWideRowEncoder,
+            &super::CpuRowFoldBackend,
+        )
+        .unwrap();
+
+    assert_eq!(tr_own.state(), tr_ref.state());
+    assert_eq!(tr_own.counter(), tr_ref.counter());
+    assert_eq!(c_prove_own.0.next_u64(), c_prove_ref.0.next_u64());
+    assert_eq!(p_own.first.w2_root, p_ref.first.w2_root);
+    assert_eq!(p_own.first.fold.rounds, p_ref.first.fold.rounds);
+    assert_eq!(p_own.second.next_root, p_ref.second.next_root);
+    assert_eq!(p_own.third.next_root, p_ref.third.next_root);
+    assert_eq!(p_own.base.mask_root, p_ref.base.mask_root);
+    assert_eq!(p_own.base.message_response, p_ref.base.message_response);
+    assert_eq!(p_own.base.pad_response, p_ref.base.pad_response);
+
+    let mut tr_ver = Transcript::new_tagged(b"owned-vs-borrowed", *tag.transcript_key().unwrap());
+    tower
+        .verify_attached(&sc, &mut tr_ver, a_root, h_root, &p_own, &ntt)
+        .unwrap();
+    assert_eq!(tr_ver.state(), tr_own.state());
+}

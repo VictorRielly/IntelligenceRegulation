@@ -3,7 +3,11 @@
 use super::{layout::Layout, shape::Shape};
 use crate::{field::Fp, ntt::NttTables, pcs, transcript::Transcript};
 use astra_column_multiproof::wide::TowerWire;
-use crate::gpu::{metal_first_fold::FirstFoldBackendMode, metal_wide::WideBackendMode};
+use crate::gpu::{
+    metal_first_fold::FirstFoldBackendMode,
+    metal_wide::WideBackendMode,
+    metal_wide_commit::WideCommitBackendMode,
+};
 use zk60_b6b_opening_dev::{
     Layout as WideLayout, RowUnion,
     row_fold::{PadPolicy, native::{Code, Coins, CommittedSource, Geometry, SourceClaims, SourceSchedule, Tower, TowerProof, WideEncodeError as B6bWideEncodeError, WideRowEncoder as B6bWideRowEncoder}},
@@ -29,6 +33,10 @@ fn bat_wide_encoder() -> Result<WideBridge, String> {
     WideBackendMode::from_env_bat()
         .map(WideBridge)
         .map_err(|e| format!("B6b BAT wide encoder: {e}"))
+}
+
+fn wide_committer() -> Result<WideCommitBackendMode, String> {
+    WideCommitBackendMode::from_env().map_err(|e| format!("B6b wide committer: {e}"))
 }
 
 fn first_fold_backend() -> Result<FirstFoldBackendMode, String> {
@@ -98,8 +106,19 @@ fn tower_at(a: WideLayout, h: WideLayout, v2: bool) -> Result<Tower, String> {
     Ok(if v2 { tower.allow_zero_draws() } else { tower })
 }
 
+/// Exact packed word capacity for a `/2` source (`A`: `36 * 2^20`, `H`: `40 * 2^20`),
+/// letting callers allocate the exact buffer once with zero legacy-mask overshoot
+/// and zero reallocation inside `pack_owned`.
+pub(super) fn source_capacity_words(lay: &Layout, is_h: bool) -> Result<usize, String> {
+    Ok(schedules(lay)?[usize::from(is_h)].layout().capacity_words())
+}
+
 pub(super) struct Source {
-    data: Vec<Fp>,
+    /// Retained only on `/1` (where legacy site mask rows live in `data`).
+    /// On `/2`, `data` is moved in place into `commitment.message()` with zero
+    /// duplication and borrowed via `&self.commitment.message()[..self.data_len]`.
+    data: Option<Vec<Fp>>,
+    data_len: usize,
     masks: Option<super::argument::CompactSlotMasks>,
     commitment: CommittedSource<'static>,
 }
@@ -110,24 +129,37 @@ impl Source {
         let mut coins = Coins::from_os().map_err(err)?;
         let mask_base = if is_h { lay.h_mask_base } else { lay.a_mask_base };
         let schedule = schedules(lay)?[usize::from(is_h)];
-        let (packed, masks) = if revision2(lay.shape()) {
-            data.truncate(mask_base * lay.n());
-            let (packed, masks) = schedule.prepare_data_and_site_masks(&data, &mut coins).map_err(err)?;
-            (packed, Some(super::argument::CompactSlotMasks::new(mask_base, masks)))
+        let data_len = if revision2(lay.shape()) { mask_base * lay.n() } else { data.len() };
+        let (retained_data, packed, masks) = if revision2(lay.shape()) {
+            data.truncate(data_len);
+            let cap = schedule.layout().capacity_words();
+            if data.capacity() > cap {
+                data.shrink_to(cap);
+            }
+            let (packed, masks) = schedule.prepare_data_and_site_masks_owned(data, &mut coins).map_err(err)?;
+            (None, packed, Some(super::argument::CompactSlotMasks::new(mask_base, masks)))
         } else {
-            (schedule.prepare_prover(&mut data, &mut coins).map_err(err)?, None)
+            let packed = schedule.prepare_prover(&mut data, &mut coins).map_err(err)?;
+            (Some(data), packed, None)
         };
         let g = compact.source_geometry();
-        let encoder = wide_encoder()?;
-        let commitment = if is_h { g.commit_h_owned_with(packed, ntt, &mut coins, &encoder) }
-            else { g.commit_a_owned_with(packed, ntt, &mut coins, &encoder) }.map_err(err)?;
-        Ok(Self { data, masks, commitment })
+        let committer = wide_committer()?;
+        let commitment = if is_h { g.commit_h_owned_with_committer(packed, ntt, &mut coins, &committer) }
+            else { g.commit_a_owned_with_committer(packed, ntt, &mut coins, &committer) }.map_err(err)?;
+        Ok(Self { data: retained_data, data_len, masks, commitment })
     }
-    pub(super) fn data_words(&self) -> &[Fp] { &self.data }
+    pub(super) fn data_words(&self) -> &[Fp] {
+        match &self.data {
+            Some(d) => d,
+            None => &self.commitment.message()[..self.data_len],
+        }
+    }
     pub(super) fn slot_masks(&self) -> Option<&super::argument::CompactSlotMasks> { self.masks.as_ref() }
     pub(super) fn root(&self) -> [u8;32] { self.commitment.root() }
     pub(super) fn host_bytes(&self) -> usize {
-        self.data.capacity()*8 + self.masks.as_ref().map_or(0, super::argument::CompactSlotMasks::host_bytes) + self.commitment.owned_host_bytes()
+        self.data.as_ref().map_or(0, |d| d.capacity() * 8)
+            + self.masks.as_ref().map_or(0, super::argument::CompactSlotMasks::host_bytes)
+            + self.commitment.owned_host_bytes()
     }
 }
 
@@ -139,14 +171,20 @@ fn claims(lay: &Layout, a: &[pcs::ZClaim], h: &[pcs::ZClaim]) -> Result<SourceCl
     SourceClaims::new(sa, sh, a, h_sites, balance).map_err(err)
 }
 
-pub(super) fn prove(lay: &Layout, a: &Source, h: &Source, ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
+pub(super) fn prove(lay: &Layout, a: Source, h: Source, ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
     ntt: &NttTables, tr: &mut Transcript,
 ) -> Result<TowerProof, String> {
+    let Source { data: a_data, masks: a_masks, commitment: a_commit, .. } = a;
+    let Source { data: h_data, masks: h_masks, commitment: h_commit, .. } = h;
+    drop(a_data);
+    drop(a_masks);
+    drop(h_data);
+    drop(h_masks);
     let mut coins = Coins::from_os().map_err(err)?;
-    let encoder = wide_encoder()?;
+    let committer = wide_committer()?;
     let bat_encoder = bat_wide_encoder()?;
     let first_fold = first_fold_backend()?;
-    tower(lay)?.prove_attached_with_backends(&claims(lay,ac,hc)?, tr, &a.commitment, &h.commitment, ntt, &mut coins, &encoder, &bat_encoder, &first_fold).map_err(err)
+    tower(lay)?.prove_attached_owned_with_all_backends(&claims(lay,ac,hc)?, tr, a_commit, h_commit, ntt, &mut coins, &committer, &bat_encoder, &first_fold).map_err(err)
 }
 
 pub(super) fn verify(lay: &Layout, a: [u8;32], h: [u8;32], ac: &[pcs::ZClaim], hc: &[pcs::ZClaim],
@@ -363,5 +401,47 @@ mod tests {
         let err = tower_error_for(&lb).unwrap();
         // /2 raises W2 from 120 checks at depth 20 to 138 checks at depth 18 -> 104.0138 bits/block.
         assert!((-err.log2() - 104.0138).abs() < 1e-3, "unexpected 8B /2 block tower error: {}", -err.log2());
+    }
+
+    #[test]
+    fn b6b_v2_presized_h_data_preserves_nonzero_h_u_rows_and_rng_cursor() {
+        let c = shape::NormCalibration {
+            tn: 9, cn_a: 848, cn_m: 1716, ceps: 2439,
+            sh_ao: 7, sh_qkv: 8, sh_s: 7, sh_o: 9, sh_g: 8, sh_h: 16, sh_z: 8,
+        };
+        let v2 = Shape::accuracy_trained(shape::W16B6B_SHIELD_T128_H24_V2, &c, 9, 20).unwrap();
+        let lay = Layout::for_shape(&v2).unwrap();
+        let n = lay.n();
+        let h_len = lay.h_mask_base * n;
+        let a_cap = source_capacity_words(&lay, false).unwrap();
+        let h_cap = source_capacity_words(&lay, true).unwrap();
+        assert_eq!(a_cap, 36 << 20);
+        assert_eq!(h_cap, 40 << 20);
+        assert!(a_cap >= lay.a_mask_base * n && a_cap < lay.a_rows * n);
+        assert!(h_cap >= h_len && h_cap < lay.h_rows * n);
+        // Both hidden zero-sum rows live strictly inside [..h_mask_base*n].
+        let u_rows = lay.h_u_rows();
+        assert!(u_rows.iter().all(|&r| r < lay.h_mask_base));
+
+        let mut h_old = vec![Fp::ZERO; lay.h_rows * n];
+        let mut h_new = Vec::with_capacity(h_cap);
+        h_new.resize(h_len, Fp::ZERO);
+        let mut rng_old = crate::zk::ZkRng::new(0xB6B4_501u64, b"h-u-rows-parity");
+        let mut rng_new = crate::zk::ZkRng::new(0xB6B4_501u64, b"h-u-rows-parity");
+        for (buf, rng) in [(&mut h_old, &mut rng_old), (&mut h_new, &mut rng_new)] {
+            for r in u_rows {
+                let row = &mut buf[r * n..(r + 1) * n];
+                rng.fill_fp(&mut row[..n - 1]);
+                let sum = row[..n - 1].iter().fold(Fp::ZERO, |s, v| s.add(*v));
+                row[n - 1] = sum.neg();
+            }
+        }
+        assert_eq!(h_new.as_slice(), &h_old[..h_len]);
+        assert_eq!(rng_new.fp(), rng_old.fp());
+        for r in u_rows {
+            let row = &h_new[r * n..(r + 1) * n];
+            assert!(row.iter().any(|&v| v != Fp::ZERO), "h_u row {r} must be masked nonzero");
+            assert_eq!(row.iter().fold(Fp::ZERO, |s, &v| s.add(v)), Fp::ZERO);
+        }
     }
 }
