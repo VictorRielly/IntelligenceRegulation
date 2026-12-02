@@ -10,7 +10,7 @@
 //! a list of CASES: wire bytes, the Rust verdict (`DEC` = the decoder refused, `VER` = `verify_attached` refused,
 //! `OK` with the new outer state and counter).
 //!
-//! The wire bytes are written and read by `put_*` / `Rd` below, which follow `multiproof/src/wide.rs:24-106` and
+//! The wire bytes are written and read by `put_*` / `Rd` in `j5_wire_copy.rs`, which follow `multiproof/src/wide.rs:24-106` and
 //! `multiproof/src/wide/tower.rs`, `tower/joint.rs` line for line (this crate cannot depend on `multiproof`, which
 //! depends on it). The block form's first opening is a stand-in (`STANDIN` ‖ W2 root), since `FirstWire`'s compact
 //! encoding is the first rung's and lives in `multiproof`; the Lean checker hands those bytes to its abstract first
@@ -27,12 +27,11 @@ use crate::{EvalSite, Layout, LogicalPart, RowUnion};
 use std::fmt::Write as _;
 use zkp_core::hashtag::HashTag;
 use zkp_core::ntt::NttTables;
-use zkp_core::pcs::{Slice, ZClaim, ZPart};
 use zkp_core::transcript::Transcript;
 
-const TOWER_MAGIC: &[u8; 8] = b"HLB6BT01";
-const JOINT_MAGIC: &[u8; 8] = b"HLB6BJ01";
-const STANDIN: &[u8; 16] = b"J5-STANDIN-FIRST";
+#[path = "j5_wire_copy.rs"]
+mod wire_copy;
+use wire_copy::{decode_joint, decode_tower, encode_joint, encode_tower, put_later, standin};
 
 type R<T> = std::result::Result<T, &'static str>;
 
@@ -53,192 +52,6 @@ fn fp2s(v: &[Fp2]) -> String {
         b.extend_from_slice(&f.to_bytes());
     }
     hex(&b)
-}
-
-// ---- the wire, as multiproof writes it (`wide.rs:24-47`, `:61-80`; `tower.rs:26-38`, `:129-148`) ----
-
-fn put_body(out: &mut Vec<u8>, c: &Column) {
-    for w in &c.words {
-        out.extend_from_slice(&w.to_bytes());
-    }
-    out.extend_from_slice(&c.salt);
-    for d in &c.path {
-        out.extend_from_slice(d);
-    }
-}
-
-fn put_fold(out: &mut Vec<u8>, f: &FoldProof) {
-    out.extend_from_slice(&f.mask_sum.to_bytes());
-    for pair in &f.rounds {
-        for x in pair {
-            out.extend_from_slice(&x.to_bytes());
-        }
-    }
-}
-
-fn put_later(out: &mut Vec<u8>, r: &LaterRung) {
-    out.extend_from_slice(&r.next_root);
-    put_fold(out, &r.fold);
-    for c in &r.columns {
-        out.extend_from_slice(&(c.at as u64).to_le_bytes());
-        put_body(out, &c.column);
-    }
-}
-
-fn put_base(out: &mut Vec<u8>, b: &BaseProof) {
-    out.extend_from_slice(&b.mask_root);
-    out.extend_from_slice(&b.mask_target.to_bytes());
-    for f in b.message_response.iter().chain(&b.pad_response) {
-        out.extend_from_slice(&f.to_bytes());
-    }
-    for c in &b.columns {
-        out.extend_from_slice(&(c.at as u64).to_le_bytes());
-        put_body(out, &c.data);
-        put_body(out, &c.mask);
-    }
-}
-
-fn standin(w2_root: &[u8; 32]) -> Vec<u8> {
-    let mut v = STANDIN.to_vec();
-    v.extend_from_slice(w2_root);
-    v
-}
-
-fn encode_tower(p: &TowerProof) -> Vec<u8> {
-    let first = standin(&p.first.w2_root);
-    let mut out = TOWER_MAGIC.to_vec();
-    out.extend_from_slice(&(first.len() as u32).to_le_bytes());
-    out.extend_from_slice(&first);
-    put_later(&mut out, &p.second);
-    put_later(&mut out, &p.third);
-    put_base(&mut out, &p.base);
-    out
-}
-
-fn encode_joint(p: &JointProof) -> Vec<u8> {
-    let mut out = JOINT_MAGIC.to_vec();
-    for r in [&p.first, &p.second, &p.third] {
-        put_later(&mut out, r);
-    }
-    put_base(&mut out, &p.base);
-    out
-}
-
-// ---- the wire, as multiproof reads it (`lib.rs:26-58`; `wide.rs:49-106`; `tower.rs:40-55`, `:106-120`,
-// `:150-170`; `tower/joint.rs:54-64`) ----
-
-#[derive(Clone, Copy)]
-struct Cols {
-    count: usize,
-    rows: usize,
-    depth: u32,
-}
-
-fn cols(s: Shape) -> Cols {
-    Cols { count: s.checks(), rows: s.physical_lanes(), depth: s.depth() }
-}
-
-struct Rd<'a>(&'a [u8]);
-
-impl Rd<'_> {
-    fn take(&mut self, n: usize) -> R<&[u8]> {
-        let (v, r) = self.0.split_at_checked(n).ok_or("truncated column opening")?;
-        self.0 = r;
-        Ok(v)
-    }
-    fn dig(&mut self) -> R<[u8; 32]> {
-        Ok(self.take(32)?.try_into().unwrap())
-    }
-    fn word(&mut self) -> R<Fp> {
-        let v = u64::from_le_bytes(self.take(8)?.try_into().unwrap());
-        if v >= P {
-            return Err("noncanonical field element");
-        }
-        Ok(Fp(v))
-    }
-    fn ext(&mut self) -> R<Fp2> {
-        Ok(Fp2::new(self.word()?, self.word()?))
-    }
-    fn index(&mut self, g: Cols) -> R<u64> {
-        let i = u64::from_le_bytes(self.take(8)?.try_into().unwrap());
-        if i >= 1u64 << g.depth {
-            return Err("index outside committed domain");
-        }
-        Ok(i)
-    }
-    fn body(&mut self, g: Cols) -> R<Column> {
-        let words = (0..g.rows).map(|_| self.word()).collect::<R<Vec<_>>>()?;
-        let salt = self.dig()?;
-        let path = (0..g.depth).map(|_| self.dig()).collect::<R<Vec<_>>>()?;
-        Ok(Column { words, salt, path })
-    }
-    fn later(&mut self, g: Cols, rounds: usize) -> R<LaterRung> {
-        let next_root = self.dig()?;
-        let mask_sum = self.ext()?;
-        let rounds = (0..rounds).map(|_| Ok([self.ext()?, self.ext()?])).collect::<R<Vec<_>>>()?;
-        let columns = (0..g.count)
-            .map(|_| {
-                let at = self.index(g)? as usize;
-                Ok(OpenedColumn { at, column: self.body(g)? })
-            })
-            .collect::<R<Vec<_>>>()?;
-        Ok(LaterRung { next_root, fold: FoldProof { mask_sum, rounds }, columns })
-    }
-    fn base(&mut self, g: Cols, msg: usize, pads: usize) -> R<BaseProof> {
-        let mask_root = self.dig()?;
-        let mask_target = self.ext()?;
-        let message_response = (0..msg).map(|_| self.ext()).collect::<R<Vec<_>>>()?;
-        let pad_response = (0..pads).map(|_| self.ext()).collect::<R<Vec<_>>>()?;
-        let columns = (0..g.count)
-            .map(|_| {
-                let at = self.index(g)? as usize;
-                let data = self.body(g)?;
-                let mask = self.body(g)?;
-                Ok(BaseColumn { at, data, mask })
-            })
-            .collect::<R<Vec<_>>>()?;
-        Ok(BaseProof { mask_root, mask_target, message_response, pad_response, columns })
-    }
-}
-
-fn decode_tower(t: &Tower, honest: &TowerProof, bytes: &[u8]) -> R<TowerProof> {
-    let (w2, w3, w4) = (t.first.w2, t.second.next, t.third.next);
-    let mut r = Rd(bytes);
-    if r.take(8)? != TOWER_MAGIC {
-        return Err("tower version");
-    }
-    let n = u32::from_le_bytes(r.take(4)?.try_into().unwrap()) as usize;
-    let first = r.take(n)?;
-    // The first opening is the first rung's (abstract in Lean): the stand-in decodes to the honest rung only.
-    if first != standin(&honest.first.w2_root).as_slice() {
-        return Err("first-rung stand-in");
-    }
-    let second = r.later(cols(w2), w2.row_variables())?;
-    let third = r.later(cols(w3), w3.row_variables())?;
-    let base = r.base(cols(w4), w4.width(), w4.pads())?;
-    if !r.0.is_empty() {
-        return Err("trailing tower bytes");
-    }
-    Ok(TowerProof { first: honest.first.clone(), second, third, base })
-}
-
-fn decode_joint(t: &JointTower, bytes: &[u8]) -> R<JointProof> {
-    let s = t.wire_shapes();
-    if bytes.len() as u128 != t.ordinary_payload_bytes() + 8 {
-        return Err("wrong J payload length");
-    }
-    let mut r = Rd(bytes);
-    if r.take(8)? != JOINT_MAGIC {
-        return Err("J version");
-    }
-    let first = r.later(cols(s.source), s.fold_rounds[0])?;
-    let second = r.later(cols(s.w2), s.fold_rounds[1])?;
-    let third = r.later(cols(s.w3), s.fold_rounds[2])?;
-    let base = r.base(cols(s.w4), s.w4.width(), s.w4.pads())?;
-    if !r.0.is_empty() {
-        return Err("trailing J bytes");
-    }
-    Ok(JointProof { first, second, third, base })
 }
 
 // ---- the corpus lines ----
@@ -378,77 +191,13 @@ fn f(a: u64, b: u64) -> Fp2 {
 
 // ---- the block form: the attached fixture of `source/tests.rs:60-155` ----
 
-fn part(offset: usize, log_size: u32, coef: Fp2, point: &[Fp2]) -> ZPart {
-    ZPart { slice: Slice { offset, log_size }, coef, point: point.to_vec() }
-}
-
-fn native_value(message: &[Fp], parts: &[ZPart]) -> Fp2 {
-    let mut value = Fp2::ZERO;
-    for p in parts {
-        let width = 1usize << p.slice.log_size;
-        for j in 0..width {
-            let eq = p.point.iter().enumerate().fold(Fp2::ONE, |w, (i, &x)| {
-                let bit = j >> (p.point.len() - 1 - i) & 1;
-                w.mul(if bit == 1 { x } else { Fp2::ONE.sub(x) })
-            });
-            value = value.add(p.coef.mul(eq).mul_base(message[p.slice.offset + j]));
-        }
-    }
-    value
-}
-
-fn masked(message: &[Fp], mut parts: Vec<ZPart>, site: usize) -> ZClaim {
-    let main = &parts[0];
-    let log = main.slice.log_size.min(2);
-    let tail = main.point[main.point.len() - log as usize..].to_vec();
-    let column = if main.slice.log_size < 2 { main.slice.offset % 4 } else { 0 };
-    let offset = 16 + 8 * site + column;
-    let cm = f(23, 82);
-    parts.push(part(offset, log, cm, &tail));
-    parts.push(part(offset + 4, log, cm.mul(Fp2::U), &tail));
-    ZClaim { value: native_value(message, &parts), parts }
-}
+#[path = "j5_block_fixture.rs"]
+mod block_fixture;
+use block_fixture::{block, BlockFixture};
 
 fn block_form(out: &mut String, pid: &str) {
-    let a_s = SourceSchedule::new(2, 4, 2, 3).unwrap();
-    let h_s = SourceSchedule::new(2, 4, 1, 3).unwrap();
-    let a_native = (0..40).map(|i| Fp::new(1 + i)).collect::<Vec<_>>();
-    let mut h_native = (0..32).map(|i| Fp::new(11 + 2 * i)).collect::<Vec<_>>();
-    for base in [8, 12] {
-        h_native[base + 3] = h_native[base..base + 3].iter().fold(Fp::ZERO, |s, &x| s.add(x)).neg();
-    }
-    let mut a_scratch = a_native;
-    let mut coins = Coins::from_os().unwrap();
-    let a_words = a_s.prepare_prover(&mut a_scratch, &mut coins).unwrap();
-    let h_words = h_s.prepare_prover(&mut h_native, &mut coins).unwrap();
-    let r = [f(6, 9), f(4, 58), f(71, 7)];
-    let ac = [
-        masked(&a_scratch, vec![part(2, 1, f(3, 37), &r[..1])], 0),
-        masked(&a_scratch, vec![part(4, 3, f(6, 20), &r)], 1),
-    ];
-    let hc = [masked(&h_native, vec![part(0, 2, f(7, 21), &r[1..]), part(4, 2, f(7, 21).mul(Fp2::U), &r[1..])], 0)];
-    let balance = ZClaim { parts: vec![part(8, 2, Fp2::ONE, &[]), part(12, 2, Fp2::U, &[])], value: Fp2::ZERO };
-    let claims = SourceClaims::new(a_s, h_s, &ac, &hc, &balance).unwrap();
-    let policy = PadPolicy { words_per_row: 3, sample_count: 3 };
-    let geometry =
-        Geometry::from_layouts(RowUnion::new(a_s.layout(), h_s.layout()).unwrap(), policy, 4, 8, policy, 4).unwrap();
-    let tower = Tower::new(geometry, Code { width: 8, policy, code_log: 5 }, Code { width: 32, policy, code_log: 6 })
-        .unwrap()
-        .allow_zero_draws();
-    let ntt = NttTables::new(6);
-    let g = tower.source_geometry();
-    let a = g.commit_a_owned(a_words, &ntt, &mut coins).unwrap();
-    let h = g.commit_h_owned(h_words, &ntt, &mut coins).unwrap();
-    let tag = HashTag::for_profile("b6b-attachment-test-only");
-    let mut tr = Transcript::new_tagged(b"b6b-attachment-fixture", *tag.transcript_key().unwrap());
-    tr.absorb(b"A", &a.root());
-    let _ = tr.challenge_fp2();
-    tr.absorb(b"H", &h.root());
-    let _ = tr.challenge_fp2();
-    let outer = Transcript::clone_state(&tr);
-    let mut pr = Transcript::clone_state(&tr);
-    let proof = tower.prove_attached(&claims, &mut pr, &a, &h, &ntt, &mut coins).unwrap();
-    let (a_root, h_root) = (a.root(), h.root());
+    let BlockFixture { tower, proof, claims, balance, a_s, h_s, ac, hc, ntt,
+        outer, a_root, h_root } = block();
 
     // the bind, the child digest, the first rung's output (the abstract component's value)
     let mut trial = Transcript::clone_state(&outer);

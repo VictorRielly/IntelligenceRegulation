@@ -49,6 +49,8 @@ pub mod private_seam;
 pub mod private_attention;
 // Experimental complete tiny block; whole-proof privacy remains open.
 pub mod private_block;
+#[cfg(test)]
+mod j5_wire_drift;
 pub mod phase_profile;
 pub mod causal_oracle;
 // Public P0 arithmetic validation only; does not satisfy the P1 block policy.

@@ -249,10 +249,10 @@ impl WideOracleCommitter for MetalWideOracleCommitter {
                 Err(err)
             }
             Err(WideCommitError::Backend(msg)) => {
-                WIDE_COMMIT_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
                 if crate::gpu::required() {
                     return Err(WideCommitError::Backend(msg));
                 }
+                WIDE_COMMIT_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
                 crate::gpu::declined("b6b_wide_commit", &msg);
                 CpuWideOracleCommitter.commit_oracle(input, ntt)
             }
@@ -1480,10 +1480,12 @@ mod tests {
             }
             {
                 let _req = crate::gpu::RequiredGuard::set(Some(true));
+                let fb_before = wide_commit_metal_stats().fallbacks;
                 let err = MetalWideOracleCommitter::with_chunk_bytes_and_fault(1, fault)
                     .commit_oracle(&good_in, &ntt)
                     .err();
                 assert!(matches!(err, Some(WideCommitError::Backend(_))));
+                assert_eq!(wide_commit_metal_stats().fallbacks, fb_before);
             }
         }
     }
