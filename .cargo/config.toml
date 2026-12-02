@@ -1,4 +1,4 @@
-# `cargo zk <suite>` from the repository root runs one check suite (prover, gpu, lean, cubecl, all).
+# `cargo zk` lists the check suites; `cargo zk <suite>` runs one (prover, gpu, lean, cubecl) or `cargo zk all`.
 # See the "Testing" section of README.md.
 [alias]
-zk = "test --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --test"
+zk = "run --quiet --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --"

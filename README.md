@@ -126,22 +126,38 @@ Heavy builds and proofs on a shared machine go through `scripts/zk60_resource_gu
 ### Testing
 
 One short command per kind of check, from the repository root. Each runs every heavy step through the resource
-guard (so it may wait behind other jobs), keeps its logs in a temporary folder whose path it prints first, and
-stops at the first failure:
+guard (so it may wait behind other jobs), keeps its logs in a new temporary folder whose path it prints first, and
+stops at the first failure. `cargo zk` on its own lists the suites:
 
 - `cargo zk prover`: the prover's full lib+bins suite with the GPU off, fixtures staged automatically. Needs
   about 32 GiB of memory; 10 to 30 minutes after a first build (the first build is longer).
 - `cargo zk gpu`: the GPU-on byte-identity tests (`open_fast_*`, `sparse_fold_*`, `zk60_metal_commit`). Needs the
   Apple GPU (Metal) and about 16 GiB; 10 to 30 minutes.
 - `cargo zk lean`: the Lean whole-tree build plus an axioms check on the J modules (only `propext`,
-  `Classical.choice`, `Quot.sound`). Needs `lake` and about 24 GiB; minutes warm, up to an hour cold.
+  `Classical.choice`, `Quot.sound`). Needs about 24 GiB; minutes warm, up to an hour cold.
 - `cargo zk cubecl`: the CubeCL spike's identity checks (`-- all`). Needs the Apple GPU and about 12 GiB to build.
-- `cargo zk all`: all of the above in that order.
+- `cargo zk all`: all of the above in that order, ending with one summary of every step's guard run id and result.
 
-`zk` is an alias in `.cargo/config.toml` for `test --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --test`,
-so it works from the repository root only. The direct form is the same command spelled out, for example
-`cargo test --manifest-path ops/zkp-mvp/gpu-metal/checks/Cargo.toml --test lean`. The harness is the small
-standalone crate `ops/zkp-mvp/gpu-metal/checks/` (no dependencies).
+**Prerequisites:** Rust 1.89 or newer (`cargo`), `python3` (it runs the guard), `rsync` (prover and gpu), `lake`
+on `PATH` (lean; the Lean toolchain is pinned in `formal/lean-toolchain`), and macOS with Metal for `gpu` and
+`cubecl`. A missing tool is reported before anything is queued. The command works from the repository root only
+(`zk` is an alias in `.cargo/config.toml` for running the small standalone crate
+`ops/zkp-mvp/gpu-metal/checks/`, no dependencies).
+
+**If it waits or fails.** A step may queue for up to an hour behind other guarded jobs; see what holds the lock with
+`python3 scripts/zk60_resource_guard.py status`. When the guard refuses or kills a step, or a fixture is missing,
+the failure line says why, and the step's log in the printed folder has the rest.
+
+**Where things go.** Everything is under `$TMPDIR/zk60-checks/` (on macOS a folder under `/var/folders/`): one
+`<suite>-<time>-<pid>` folder per run (logs and guard JSON), `stage/` (a copy of the prover tree, so the checkout
+gains no untracked files; one run at a time uses it, a second waits) and `target/` (cargo's build cache, several
+GiB, kept so the next run is incremental). Clear it with `rm -rf "$TMPDIR/zk60-checks"`; the next run rebuilds.
+
+**Environment variables (optional):** `ZK60_GUARD_WAIT_SECS` (queue limit per step, default 3600),
+`ZK60_GUARD_MAX_SECS` (run limit per step, default 5400), `ZK60_REPO` (use another repository root, for example one
+that already holds a built `formal/.lake`), `ZK60_CHECKS_TARGET_DIR` (cargo target for the staged prover tree).
+
+To add a suite, write one function in `ops/zkp-mvp/gpu-metal/checks/src/main.rs` and add one line to its `SUITES` table.
 
 ## Other directions in this repository
 
