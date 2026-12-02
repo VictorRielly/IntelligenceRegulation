@@ -77,7 +77,7 @@ fn term(rng: &mut Rng, stage: Stage, lane: Lane, log: usize) -> Term {
     Term {
         stage,
         lane,
-        slices: vec![(offset, rng.canon())],
+        slices: vec![(offset, rng.nonzero())],
         log,
         point: (0..log).map(|_| rng.canon()).collect(),
         cd: rng.nonzero(),
@@ -220,7 +220,7 @@ fn j4_census_corpus_export() {
         assert_eq!(v, None, "valid census {id} refused");
         tally(v, &mut counts);
     }
-    // valid edge values: canonical maxima, a mask with one zero limb, cd = 0 (the census does not check cd)
+    // valid edge values: canonical maxima and a mask with one zero limb
     {
         let mut terms = valid(&mut rng, 0);
         let max = Fp2::new(Fp(P - 1), Fp(P - 1));
@@ -228,7 +228,7 @@ fn j4_census_corpus_export() {
         terms[1].cm = Fp2::new(Fp(5), Fp(0));
         terms[2].value = max;
         terms[3].point = vec![max; terms[3].log];
-        terms[4].cd = Fp2::ZERO;
+        terms[4].cd = Fp2::ONE;
         terms[5].slices[0].1 = max;
         terms[6].cm = max;
         let v = write_case(&mut out, "valid_edges", &terms);
@@ -243,6 +243,16 @@ fn j4_census_corpus_export() {
         let v = write_case(out, &name, &terms);
         tally(v, counts);
     };
+    // These forms differ only in cd; cm and the unit slice coefficient are both nonzero.
+    let mut cd_positive = base.clone();
+    cd_positive[0].slices[0].1 = Fp2::ONE;
+    cd_positive[0].cd = Fp2::ONE;
+    let mut cd_zero = cd_positive.clone();
+    cd_zero[0].cd = Fp2::ZERO;
+    assert_eq!(census_verdict(&cd_positive), None);
+    assert_eq!(census_verdict(&cd_zero), Some(0));
+    case("cd_one_positive".into(), cd_positive, &mut counts, &mut out);
+    case("cd_zero_negative".into(), cd_zero, &mut counts, &mut out);
     let bad_fp = [(P, 0u64), (0, P), (P, P), (u64::MAX, 1), (P + 1, 0), (0, u64::MAX)];
     for &j in &sites_at {
         // off-schedule stage/lane

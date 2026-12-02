@@ -124,6 +124,17 @@ theorem cmFold_ne_zero (es : List K) (h : TermChallengesOk es) (j : ℕ) (hj : j
 theorem prod1m_ne_zero_of_ok (es : List K) (h : TermChallengesOk es) : prod1m es ≠ 0 :=
   prod1m_ne_zero es fun e he => (h e he).2
 
+/-- With the installed unit IO slice and a zero-reflecting field encoding, the
+extra census check changes nothing after the terminal-challenge refusal. -/
+theorem siteClaimOk_iff_of_unit_io {next s : ℕ} {t : TermClaim} (es : List K)
+    (hes : TermChallengesOk es) (encode : K → Word2)
+    (reflectZero : ∀ x, encode x = (0, 0) → x = 0)
+    (hcoef : t.coef = encode (1 * prod1m es)) :
+    SiteClaimOk next s t ↔ SiteClaimGeometryAndEncodingOk next s t := by
+  apply siteClaimOk_iff_of_data_ne_zero
+  intro hzero
+  exact prod1m_ne_zero_of_ok es hes (by simpa only [one_mul] using reflectZero _ (hcoef.symm.trans hzero))
+
 end Terminal
 
 /-! ## The compact terminal is uniform -/

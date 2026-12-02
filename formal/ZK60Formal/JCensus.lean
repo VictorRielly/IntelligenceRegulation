@@ -11,7 +11,7 @@ same checks at new lines:
   coefficient becomes `coefficient·cd`;
 * `ClaimCensus::push` (`:515-518`) = `validate_site_claim` (`:479-491`) then `push_site_claim` (`:520-528`):
   site on schedule, span `2^log` exists and `≤ WIDTH`, column aligned and `≤ WIDTH − span`, point length `= log`,
-  `cm` canonical and nonzero (raw `is_zero`, `field.rs:197`), coefficient, value and every coordinate canonical; then
+  `cm` canonical and nonzero (raw `is_zero`, `field.rs:197`), coefficient canonical and nonzero, value and every coordinate canonical; then
   site `=` the schedule's site `=` `next`;
 * `ClaimCensus::into_wide` (`:532-548`): `next = SITES`, every record present, then `Layout::eval_claims`
   (`../../../wide/wide_claim.rs:147-175`, with `data_claim` `:122-142` and `split` `:192-208`).
@@ -240,7 +240,7 @@ theorem censusOk_schedule (ps : List (Stage × Lane × TermClaim)) (h : CensusOk
   · rw [List.length_map, hlen, siteSchedule_length]
   · intro i h1 h2
     obtain ⟨s, hs, hok⟩ := hall i (by simpa using h1)
-    have hsi : s = i := hok.2.1
+    have hsi : s = i := hok.1.2.1
     subst hsi
     rw [site_eq_some_iff, siteStage_getElem s h2] at hs
     simp only [Option.some.injEq] at hs
@@ -300,11 +300,11 @@ theorem wideOk_of_inv (c : Census) (hlen : c.length = sites) (hinv : CensusInv c
     · simp
     · intro j h1 h2
       simp only [List.getElem_map, List.getElem_range]
-      exact (hinv j (by simpa using h1)).2.1
+      exact (hinv j (by simpa using h1)).1.2.1
   refine ⟨hlen, by rw [hfst]; exact List.nodup_range, ?_⟩
   intro x hx
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-  obtain ⟨hspan, hsj, halign, hcol, hpt, hcm, hcm0, hcoef, hval, hpts⟩ := hinv j hj
+  obtain ⟨hspan, hsj, halign, hcol, hpt, hcm, hcm0, hcoef, hval, hpts⟩ := (hinv j hj).1
   have hjs : (c[j]).1 < sites := by rw [hsj, ← hlen]; exact hj
   refine ⟨hjs, hcm, hcm0, ?_, hpt, hcoef, hpts⟩
   unfold wideOffset siteRow

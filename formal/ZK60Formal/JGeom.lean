@@ -173,14 +173,22 @@ def record (mul : Word2 → Word2 → Word2) (slices : List (ℕ × Word2)) (log
 /-- `ClaimCensus::push`'s checks (`:209-216`) of a record at site `s` when `next` records are already in: the span
 `2^log` is at most a plane (`checked_shl` then `≤ WIDTH`), the site is the next one, the column is aligned to the span
 and the span fits the plane, the point has `log` coordinates, `cm` is canonical and nonzero, and the coefficient, the
-value and every point coordinate are canonical. -/
-def SiteClaimOk (next s : ℕ) (t : TermClaim) : Prop :=
+value and every point coordinate are canonical. This is the predicate before the zero-data safeguard. -/
+def SiteClaimGeometryAndEncodingOk (next s : ℕ) (t : TermClaim) : Prop :=
   2 ^ t.logSize ≤ width ∧ s = next ∧ t.offset % 2 ^ t.logSize = 0 ∧ t.offset ≤ width - 2 ^ t.logSize ∧
     t.point.length = t.logSize ∧ canonical t.mask ∧ t.mask ≠ (0, 0) ∧ canonical t.coef ∧ canonical t.value ∧
     ∀ x ∈ t.point, canonical x
 
+/-- The shared census also refuses a claim whose data coefficient is zero. -/
+def SiteClaimOk (next s : ℕ) (t : TermClaim) : Prop :=
+  SiteClaimGeometryAndEncodingOk next s t ∧ t.coef ≠ (0, 0)
+
 instance (next s : ℕ) (t : TermClaim) : Decidable (SiteClaimOk next s t) := by
-  unfold SiteClaimOk; infer_instance
+  unfold SiteClaimOk SiteClaimGeometryAndEncodingOk; infer_instance
+
+theorem siteClaimOk_iff_of_data_ne_zero {next s : ℕ} {t : TermClaim} (h : t.coef ≠ (0, 0)) :
+    SiteClaimOk next s t ↔ SiteClaimGeometryAndEncodingOk next s t := by
+  simp [SiteClaimOk, h]
 
 /-- The census so far: `(site, record)` in push order; `next` is its length. -/
 abbrev Census := List (ℕ × TermClaim)
