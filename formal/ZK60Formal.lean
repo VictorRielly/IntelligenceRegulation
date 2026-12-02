@@ -728,3 +728,5 @@ import ZK60Formal.JBlockRel
 import ZK60Formal.JBlockInst
 import ZK60Formal.JBlockM
 import ZK60Formal.JBlockDec
+import ZK60Formal.JRunTrace
+import ZK60Formal.JRunSound
