@@ -1,0 +1,38 @@
+[package]
+name = "zk60-checks"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "One short cargo command per kind of check: prover, gpu, lean, cubecl, all. Every heavy step runs through the resource guard."
+
+# Standalone: its own Cargo.lock and target directory, not a member of any workspace, no dependencies.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+# The suites print their progress as they go, so each is a plain `main` (no libtest output capture).
+[[test]]
+name = "prover"
+path = "tests/prover.rs"
+harness = false
+
+[[test]]
+name = "gpu"
+path = "tests/gpu.rs"
+harness = false
+
+[[test]]
+name = "lean"
+path = "tests/lean.rs"
+harness = false
+
+[[test]]
+name = "cubecl"
+path = "tests/cubecl.rs"
+harness = false
+
+[[test]]
+name = "all"
+path = "tests/all.rs"
+harness = false
