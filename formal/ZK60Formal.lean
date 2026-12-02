@@ -716,3 +716,4 @@ import ZK60Formal.JRunAccept
 import ZK60Formal.B6bRungHiding
 import ZK60Formal.B6bTowerHiding
 import ZK60Formal.B6bTowerMerkle
+import ZK60Formal.B6bTowerSound
