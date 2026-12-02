@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 12:19 UTC, Lean for J, the first rung (D98) [PROVED in Lean; merged after the lane's whole-tree build;
+    names re-checked by Claude]:** with J's first-rung shape frozen, the first rung is proved sound round by round for
+    both of J's towers (the block's and the boundary's), and each whole tower's proved error fits its allowance
+    (2^-104.02 against 2^-104.01 for the block; 2^-104.94 against 2^-104.75 for the boundary). The first-rung assumption
+    in the block and run theorems is not removed yet: that needs the executable first rung (J5), the Fiat-Shamir lift
+    of its rounds and the Merkle extraction tied to the claimed values; the next milestone takes those.
     **Dec 2, 12:02 UTC, speed, batch 4 measured [MEASURED by Astra on a quiet machine, every set sampled for outside
     load; read by Claude]:** batch 4 (D89 step 1, more GPU offload) makes J's stream 31% faster, from 18.3 to 24.0 proved
     positions a second (medians, alternating base and batch 4, 216 receipts all verified), slightly above the 19 to 23
