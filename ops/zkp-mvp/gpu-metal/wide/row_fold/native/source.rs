@@ -94,6 +94,27 @@ impl SourceSchedule {
         Ok((packed, masks.into_iter().map(|[a, b]| Fp2::new(a,b)).collect()))
     }
 
+    /// Owned variant of [`Self::prepare_data_and_site_masks`] that packs in
+    /// place without cloning `native_data`, drawing the exact same site masks
+    /// and unused-message fill words in the exact same order.
+    pub fn prepare_data_and_site_masks_owned(
+        self,
+        native_data: Vec<Fp>,
+        coins: &mut Coins,
+    ) -> Result<(Vec<Fp>, Vec<Fp2>), Error> {
+        if native_data.len() != self.original_words {
+            return Err(Error::Geometry);
+        }
+        let masks: Vec<_> = (0..self.wide.eval_sites)
+            .map(|_| [coins.base(), coins.base()])
+            .collect();
+        let packed = self.wide.pack_owned(native_data, &masks, || coins.base())?;
+        Ok((
+            packed,
+            masks.into_iter().map(|[a, b]| Fp2::new(a, b)).collect(),
+        ))
+    }
+
     fn eval_claims(self, source: &[ZClaim]) -> Result<Vec<Claim>, Error> {
         if source.len() != self.wide.eval_sites {
             return Err(crate::Error::SiteSchedule.into());

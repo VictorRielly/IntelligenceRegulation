@@ -329,10 +329,10 @@ impl MetalWideRowEncoder {
         match self.forward_rows_device_chunks(coeff_rows, row_log, ntt, fault) {
             Ok(()) => Ok(()),
             Err((completed_words, err)) => {
-                WIDE_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
                 if crate::gpu::required() {
                     return Err(err);
                 }
+                WIDE_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
                 crate::gpu::declined("b6b_wide_ntt", &err.0);
                 // Only the pristine untransformed suffix [completed_words..] runs on CPU.
                 CpuWideRowEncoder::parallel().forward_rows(&mut coeff_rows[completed_words..], row_log, ntt)
@@ -996,6 +996,145 @@ kernel void k_wide_ntt_tail(
         }
     }
 
+    pub(crate) struct WideNttSession {
+        pub(crate) device: Device,
+        pub(crate) queue: CommandQueue,
+        head: ComputePipelineState,
+        tail: ComputePipelineState,
+        tw: Buffer,
+        hw: Option<Buffer>,
+        hx: Option<Buffer>,
+        scratch_guard: std::sync::MutexGuard<'static, Option<ScratchPair>>,
+    }
+
+    impl WideNttSession {
+        pub(crate) fn src_buf(&self) -> &Buffer {
+            &self.scratch_guard.as_ref().expect("scratch pair allocated").src
+        }
+
+        pub(crate) fn dst_buf(&self) -> &Buffer {
+            &self.scratch_guard.as_ref().expect("scratch pair allocated").dst
+        }
+
+        pub(crate) fn encode_forward_ntt(
+            &self,
+            enc: &metal::ComputeCommandEncoderRef,
+            c_rows: u64,
+            row_log: u32,
+            max_log: u32,
+        ) {
+            if row_log == 0 {
+                return;
+            }
+            let l = row_log.min(TILE_LOG);
+            let tile = 1u64 << l;
+            let head_r4 = u32::from(l >= 2);
+            let head_per = if head_r4 != 0 { 4u64 } else { 2u64 };
+            let head_th = (tile / head_per)
+                .max(1)
+                .min(self.head.max_total_threads_per_threadgroup());
+            let use_hw = u32::from(self.hw.is_some());
+            let pow2 = if self.hx.is_some() { l.min(6) } else { 0 };
+            enc.set_compute_pipeline_state(&self.head);
+            enc.set_buffer(0, Some(self.src_buf()), 0);
+            enc.set_buffer(1, Some(self.dst_buf()), 0);
+            enc.set_buffer(2, Some(&self.tw), 0);
+            enc.set_buffer(3, Some(self.hw.as_ref().unwrap_or(&self.tw)), 0);
+            enc.set_buffer(4, Some(self.hx.as_ref().unwrap_or(&self.tw)), 0);
+            set_bytes(
+                enc,
+                5,
+                &WideHeadArgs {
+                    rows: c_rows,
+                    log_n: row_log,
+                    max_log,
+                    use_hw,
+                    pow2,
+                    r4: head_r4,
+                    pad0: 0,
+                },
+            );
+            enc.dispatch_thread_groups(
+                MTLSize::new((1u64 << row_log) / tile, c_rows, 1),
+                MTLSize::new(head_th, 1, 1),
+            );
+            if row_log > TILE_LOG {
+                let tail_th = ((1u64 << TILE_LOG) / 4)
+                    .min(self.tail.max_total_threads_per_threadgroup());
+                enc.set_compute_pipeline_state(&self.tail);
+                enc.set_buffer(0, Some(self.dst_buf()), 0);
+                enc.set_buffer(1, Some(&self.tw), 0);
+                set_bytes(
+                    enc,
+                    2,
+                    &WideTailArgs {
+                        rows: c_rows,
+                        log_n: row_log,
+                        max_log,
+                        r4: 1u32,
+                        pad0: 0,
+                    },
+                );
+                enc.dispatch_thread_groups(
+                    MTLSize::new(1u64 << (row_log - TILE_LOG), c_rows, 1),
+                    MTLSize::new(tail_th, 1, 1),
+                );
+            }
+        }
+    }
+
+    pub(crate) fn acquire_wide_ntt_session(
+        need_bytes: u64,
+        ntt: &NttTables,
+    ) -> Result<WideNttSession, WideEncodeError> {
+        let c = ctx()?;
+        let (tw, hw, hx) = get_twiddles(c, ntt)?;
+        let mut scratch_guard = c
+            .scratch
+            .lock()
+            .map_err(|_| WideEncodeError::new("metal_wide: scratch mutex poisoned"))?;
+        let realloc = match scratch_guard.as_ref() {
+            Some(pair) => pair.cap_bytes < need_bytes,
+            None => true,
+        };
+        if realloc {
+            *scratch_guard = None;
+            let src = alloc_shared(&c.device, need_bytes)?;
+            let dst = alloc_shared(&c.device, need_bytes)?;
+            *scratch_guard = Some(ScratchPair {
+                src,
+                dst,
+                cap_bytes: need_bytes,
+            });
+        }
+        Ok(WideNttSession {
+            device: c.device.clone(),
+            queue: c.queue.clone(),
+            head: c.head.clone(),
+            tail: c.tail.clone(),
+            tw,
+            hw,
+            hx,
+            scratch_guard,
+        })
+    }
+
+    pub(crate) fn shared_device() -> Result<Device, WideEncodeError> {
+        Ok(ctx()?.device.clone())
+    }
+
+    pub(crate) fn shared_queue() -> Result<CommandQueue, WideEncodeError> {
+        Ok(ctx()?.queue.clone())
+    }
+
+    pub(crate) fn alloc_shared_buf(device: &Device, bytes: u64) -> Result<Buffer, WideEncodeError> {
+        alloc_shared(device, bytes)
+    }
+
+    pub(crate) fn download_fp_slice(src_buf: &Buffer, dst: &mut [Fp]) {
+        download_u64s_from(src_buf, dst);
+    }
+
     impl WideRowEncoder for MetalWideRowEncoder {
         fn forward_rows(
             &self,
@@ -1008,6 +1147,11 @@ kernel void k_wide_ntt_tail(
         }
     }
 }
+
+#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+pub(crate) use metal_impl::{
+    acquire_wide_ntt_session, alloc_shared_buf, download_fp_slice, shared_device, shared_queue,
+};
 
 #[cfg(test)]
 mod tests {
@@ -1308,12 +1452,15 @@ mod tests {
             assert_eq!(crate::gpu::declines(), idx + 1);
         }
 
-        // (c) Both fault modes under HL_GPU_REQUIRED=1 fail closed with Err, never touching CPU.
+        // (c) Both fault modes under HL_GPU_REQUIRED=1 fail closed with Err, never touching CPU
+        //     and never incrementing metal_wide_fallbacks() (matching its doc contract).
         for fault in [ChunkFault::BetweenChunks(1), ChunkFault::BeforeDownload(1)] {
             let _req = crate::gpu::RequiredGuard::set(Some(true));
+            let before_fb = metal_wide_fallbacks();
             let mut got = input.clone();
             let err = enc.forward_rows_optional_with_fault(&mut got, 16, &ntt, Some(fault));
             assert!(err.is_err(), "HL_GPU_REQUIRED=1 must fail closed for {fault:?}");
+            assert_eq!(metal_wide_fallbacks(), before_fb, "HL_GPU_REQUIRED=1 refusal must not increment fallbacks");
             assert_eq!(&got[chunk_words..], &input[chunk_words..], "failed suffix must stay untouched");
         }
     }

@@ -3297,7 +3297,18 @@ pub(crate) fn prove_core_before_sealed(
     let zko = ZkOpts::standard(&params);
 
     // ---- A: planes, the three committed histograms, every mask row drawn BEFORE the commitment ----
-    let mut a_data = vec![Fp::ZERO; lay.a_rows * n];
+    let mut a_data = if super::block_compact::revision2(sh) {
+        let cap = super::block_compact::source_capacity_words(lay, false)?;
+        let len = lay.a_mask_base * n;
+        if cap < len {
+            return Err("B6b /2 A capacity smaller than data words".into());
+        }
+        let mut v = Vec::with_capacity(cap);
+        v.resize(len, Fp::ZERO);
+        v
+    } else {
+        vec![Fp::ZERO; lay.a_rows * n]
+    };
     // [ZK60-METAL M4i] the same words in the same places, in one parallel pass
     let plane_jobs: Vec<(usize, &[i64])> = committed.iter().map(|p| (lay.a_off[*p], wit.planes[*p].as_slice())).collect();
     write_planes(&mut a_data, &plane_jobs);
@@ -3932,7 +3943,7 @@ fn prove_core_after_inner(
         deltas,
         act_idx,
         a,
-        a_wide,
+        mut a_wide,
         a_root,
         mc,
         mask_root,
@@ -3968,7 +3979,18 @@ fn prove_core_after_inner(
     let g_u8 = gamma.mul_base(Fp::new(TAG_U8));
     let g_exp = gamma.mul_base(Fp::new(TAG_EXP));
     let g_act = gamma.mul_base(Fp::new(TAG_ACT));
-    let mut h_data = vec![Fp::ZERO; lay.h_rows * n];
+    let mut h_data = if super::block_compact::revision2(sh) {
+        let cap = super::block_compact::source_capacity_words(lay, true)?;
+        let len = lay.h_mask_base * n;
+        if cap < len {
+            return Err("B6b /2 H capacity smaller than data words".into());
+        }
+        let mut v = Vec::with_capacity(cap);
+        v.resize(len, Fp::ZERO);
+        v
+    } else {
+        vec![Fp::ZERO; lay.h_rows * n]
+    };
     // W16 (D54): each looked column folds its own family's tag, with that
     // family's inverse table (2^w denominators, inverted once per proof).
     // [A18] `HL_A18_TABINV`: the families' tables are read again by the range
@@ -4292,7 +4314,7 @@ fn prove_core_after_inner(
         row[n - 1] = sum.neg();
     }
     ph.mark(Half::Commit, "H: mask rows + the zero-sum rows", ((lay.h_rows - lay.h_mask_base) * n) as u64, "words");
-    let (h, h_wide, h_root) = if super::block_compact::enabled(sh) {
+    let (h, mut h_wide, h_root) = if super::block_compact::enabled(sh) {
         let compact = super::block_compact::Source::new(lay, h_data, true, ntt)?;
         let root = compact.root();
         (None, Some(compact), root)
@@ -4354,7 +4376,7 @@ fn prove_core_after_inner(
     ph.mark(Half::Open, "open M (zk::mask_open, ONE call)", lay.m_rows() as u64, "rows");
     let order = acc.order;
     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
-    let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (&a_wide, &h_wide) {
+    let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (a_wide.take(), h_wide.take()) {
         let proof = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
         let wire = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
             .map_err(|e| format!("compact A/H wire: {e}"))?;

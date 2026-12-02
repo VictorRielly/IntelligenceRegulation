@@ -639,6 +639,7 @@ impl Tower {
             .0)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn prove_with_backends(
         &self,
         batch: &Batch<'_>,
@@ -666,6 +667,35 @@ impl Tower {
             .0)
     }
 
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_with_all_backends(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn super::WideOracleCommitter,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<TowerProof, Error> {
+        Ok(self
+            .prove_inner_with_committer(
+                batch,
+                parent,
+                a,
+                h,
+                ntt,
+                coins,
+                committer,
+                bat_encoder,
+                first_fold,
+            )?
+            .0)
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn prove_inner_with(
         &self,
         batch: &Batch<'_>,
@@ -682,9 +712,101 @@ impl Tower {
         let (first, w2) = self
             .first
             .prove_first_with_fold(batch, parent, a, h, ntt, coins, encoder, first_fold)?;
+        self.prove_after_first(
+            batch,
+            parent,
+            a.root(),
+            h.root(),
+            first,
+            w2,
+            ntt,
+            coins,
+            bat_encoder,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prove_inner_with_committer(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn super::WideOracleCommitter,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<(TowerProof, Transcript), Error> {
+        let parent = self.context(parent);
+        let (first, w2) = self.first.prove_first_with_committer(
+            batch, parent, a, h, ntt, coins, committer, first_fold,
+        )?;
+        self.prove_after_first(
+            batch,
+            parent,
+            a.root(),
+            h.root(),
+            first,
+            w2,
+            ntt,
+            coins,
+            bat_encoder,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prove_inner_owned_with_committer(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: CommittedSource<'_>,
+        h: CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn super::WideOracleCommitter,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<(TowerProof, Transcript), Error> {
+        let parent = self.context(parent);
+        let a_root = a.root();
+        let h_root = h.root();
+        let (first, w2) = self.first.prove_first_with_committer(
+            batch, parent, &a, &h, ntt, coins, committer, first_fold,
+        )?;
+        // Drop A and H source commitments immediately after the first rung
+        // finishes opening them (~2,240 MiB/lane on /2) before BAT and later rungs.
+        drop(a);
+        drop(h);
+        self.prove_after_first(
+            batch,
+            parent,
+            a_root,
+            h_root,
+            first,
+            w2,
+            ntt,
+            coins,
+            bat_encoder,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prove_after_first(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a_root: Digest,
+        h_root: Digest,
+        first: Rung,
+        w2: ProverSwitch,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<(TowerProof, Transcript), Error> {
         let b2 = self
             .first
-            .replay_first(batch, parent, a.root(), h.root(), &first)?
+            .replay_first(batch, parent, a_root, h_root, &first)?
             .batch_next_with(ntt, bat_encoder)?;
         let (second, w3) = self.second.prove(&w2, &b2, ntt, coins)?;
         drop(w2);
@@ -847,6 +969,72 @@ impl Tower {
             ntt,
             coins,
             encoder,
+            bat_encoder,
+            first_fold,
+        )?;
+        absorb_terminal(&mut trial, &terminal);
+        *outer = trial;
+        Ok(proof)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_attached_with_all_backends(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn super::WideOracleCommitter,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<TowerProof, Error> {
+        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+        let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
+        let (proof, terminal) = self.prove_inner_with_committer(
+            &bound.batch,
+            bound.parent,
+            a,
+            h,
+            ntt,
+            coins,
+            committer,
+            bat_encoder,
+            first_fold,
+        )?;
+        absorb_terminal(&mut trial, &terminal);
+        *outer = trial;
+        Ok(proof)
+    }
+
+    /// Owned variant of [`Self::prove_attached_with_all_backends`] that drops
+    /// `a` and `h` immediately after the first rung opens them, avoiding host
+    /// overlap with BAT and later rungs while producing identical proof bytes,
+    /// transcript state, and RNG advancement.
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_attached_owned_with_all_backends(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a: CommittedSource<'_>,
+        h: CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn super::WideOracleCommitter,
+        bat_encoder: &dyn super::WideRowEncoder,
+        first_fold: &dyn super::RowFoldBackend,
+    ) -> Result<TowerProof, Error> {
+        let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
+        let bound = claims.bind_with_zero_policy(&mut trial, a.root(), h.root(), self.allow_zero)?;
+        let (proof, terminal) = self.prove_inner_owned_with_committer(
+            &bound.batch,
+            bound.parent,
+            a,
+            h,
+            ntt,
+            coins,
+            committer,
             bat_encoder,
             first_fold,
         )?;

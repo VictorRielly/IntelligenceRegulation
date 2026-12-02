@@ -83,6 +83,194 @@ impl WideRowEncoder for CpuTiledRowEncoder {
     }
 }
 
+/// Keyed BLAKE3 domain keys for one oracle commitment (`None` = legacy unkeyed).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct OracleHashKeys {
+    pub column: Option<[u8; 32]>,
+    pub leaf: Option<[u8; 32]>,
+    pub node: Option<[u8; 32]>,
+}
+
+/// Immutable input view of one oracle's raw base-field message and pad rows,
+/// plus pre-drawn CPU salts and domain keys.
+///
+/// Row layout (`physical_rows = base_rows + extra_rows`):
+/// - Rows `0..base_rows`: `base_message[r * width .. (r + 1) * width]` and
+///   `base_pads[r * pads_per_row .. (r + 1) * pads_per_row]`.
+/// - Rows `base_rows..physical_rows`: `extra_message[(r - base_rows) * extra_prefix ..]`
+///   zero-extended to `width`, and `extra_pads[(r - base_rows) * pads_per_row ..]`.
+pub struct OracleCommitInput<'a> {
+    pub base_rows: usize,
+    pub base_message: &'a [Fp],
+    pub base_pads: &'a [Fp],
+    pub extra_rows: usize,
+    pub extra_prefix: usize,
+    pub extra_message: &'a [Fp],
+    pub extra_pads: &'a [Fp],
+    pub width: usize,
+    pub pads_per_row: usize,
+    pub code_log: u32,
+    pub coset_generator: Fp,
+    pub salts: &'a [[u8; 32]],
+    pub keys: OracleHashKeys,
+}
+
+impl OracleCommitInput<'_> {
+    pub fn physical_rows(&self) -> Option<usize> {
+        self.base_rows.checked_add(self.extra_rows)
+    }
+
+    pub fn domain(&self) -> Option<usize> {
+        1usize.checked_shl(self.code_log)
+    }
+
+    pub fn validate(&self, ntt: &NttTables) -> Result<(usize, usize), WideCommitError> {
+        if self.code_log > ntt.max_log {
+            return Err(WideCommitError::Geometry(
+                "code_log exceeds NttTables::max_log".into(),
+            ));
+        }
+        let rows = self
+            .physical_rows()
+            .filter(|&r| r > 0)
+            .ok_or_else(|| WideCommitError::Geometry("zero or overflowing physical rows".into()))?;
+        let domain = self
+            .domain()
+            .ok_or_else(|| WideCommitError::Geometry("code_log overflow".into()))?;
+        if self.width == 0
+            || self.pads_per_row > self.width
+            || self
+                .width
+                .checked_add(self.pads_per_row)
+                .map_or(true, |n| n > domain)
+            || self.extra_prefix > self.width
+            || self.base_rows.checked_mul(self.width) != Some(self.base_message.len())
+            || self.base_rows.checked_mul(self.pads_per_row) != Some(self.base_pads.len())
+            || self.extra_rows.checked_mul(self.extra_prefix) != Some(self.extra_message.len())
+            || self.extra_rows.checked_mul(self.pads_per_row) != Some(self.extra_pads.len())
+            || self.salts.len() != domain
+            || rows.checked_mul(domain).is_none()
+        {
+            return Err(WideCommitError::Geometry(
+                "inconsistent oracle commit input dimensions".into(),
+            ));
+        }
+        Ok((rows, domain))
+    }
+}
+
+/// Explicit failure returned by a prover-only [`WideOracleCommitter`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum WideCommitError {
+    Geometry(String),
+    NonCanonical,
+    Allocation,
+    Backend(String),
+}
+
+impl std::fmt::Display for WideCommitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Geometry(m) => write!(f, "wide oracle geometry: {m}"),
+            Self::NonCanonical => f.write_str("wide oracle non-canonical word"),
+            Self::Allocation => f.write_str("wide oracle allocation failed"),
+            Self::Backend(m) => write!(f, "wide oracle backend: {m}"),
+        }
+    }
+}
+
+impl std::error::Error for WideCommitError {}
+
+impl From<WideCommitError> for Error {
+    fn from(value: WideCommitError) -> Self {
+        match value {
+            WideCommitError::Geometry(_) => Self::Geometry,
+            WideCommitError::NonCanonical => Self::NonCanonical,
+            WideCommitError::Allocation => Self::Allocation,
+            WideCommitError::Backend(_) => Self::Backend,
+        }
+    }
+}
+
+/// Prover-only full-oracle commitment seam: coset-scaled coefficient prepare,
+/// forward NTT, keyed BLAKE3 column hashing, pre-drawn CPU leaf salting, and
+/// keyed Merkle tree build. Verifier/replay paths never touch this trait.
+///
+/// Contract: implementations MUST reject any word `>= P` in `base_message`,
+/// `base_pads`, `extra_message`, or `extra_pads` with
+/// `Err(WideCommitError::NonCanonical)` before returning `Ok`, because
+/// `CommittedSource` relies on committed words being canonical.
+pub trait WideOracleCommitter: Sync {
+    fn commit_oracle(
+        &self,
+        input: &OracleCommitInput<'_>,
+        ntt: &NttTables,
+    ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError>;
+}
+
+/// Reference CPU full-oracle committer matching `Oracle::commit_with` byte-for-byte.
+pub struct CpuWideOracleCommitter;
+
+impl WideOracleCommitter for CpuWideOracleCommitter {
+    fn commit_oracle(
+        &self,
+        input: &OracleCommitInput<'_>,
+        ntt: &NttTables,
+    ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
+        let (rows, domain) = input.validate(ntt)?;
+        let len = rows
+            .checked_mul(domain)
+            .ok_or(WideCommitError::Allocation)?;
+        let mut encoded = Vec::new();
+        encoded
+            .try_reserve_exact(len)
+            .map_err(|_| WideCommitError::Allocation)?;
+        encoded.resize(len, Fp::ZERO);
+        let coset = coset_powers(input.coset_generator, domain);
+        launch_try_tiles(&mut encoded, domain, |row, codeword| {
+            prepare_coeffs_raw(
+                codeword,
+                input.width,
+                input.pads_per_row,
+                &coset,
+                |c| {
+                    if row < input.base_rows {
+                        input.base_message[row * input.width + c]
+                    } else if c < input.extra_prefix {
+                        input.extra_message[(row - input.base_rows) * input.extra_prefix + c]
+                    } else {
+                        Fp::ZERO
+                    }
+                },
+                |c| {
+                    if row < input.base_rows {
+                        input.base_pads[row * input.pads_per_row + c]
+                    } else {
+                        input.extra_pads[(row - input.base_rows) * input.pads_per_row + c]
+                    }
+                },
+            )
+        })
+        .map_err(|e| match e {
+            Error::NonCanonical => WideCommitError::NonCanonical,
+            _ => WideCommitError::Geometry("prepare_coeffs_raw failed".into()),
+        })?;
+        CpuWideRowEncoder
+            .forward_rows(&mut encoded, input.code_log, ntt)
+            .map_err(|e| WideCommitError::Backend(e.0))?;
+        let mut leaves = hash_columns_keyed(&encoded, rows, domain, input.keys.column.as_ref());
+        const SALT_TILE: usize = 256;
+        launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
+            let first = tile * SALT_TILE;
+            for (i, leaf) in out.iter_mut().enumerate() {
+                *leaf = salt_leaf_keyed(leaf, &input.salts[first + i], input.keys.leaf.as_ref());
+            }
+        });
+        let tree = MerkleTree::build_keyed(leaves, input.keys.node.as_ref());
+        Ok((encoded, tree))
+    }
+}
+
 fn forward_cpu_tiles(
     coeff_rows: &mut [Fp],
     row_log: u32,
@@ -428,6 +616,34 @@ struct Oracle {
 
 /// Coefficient basis, not the installed evaluation-basis PCS encoder:
 /// fills coset-scaled coefficients of D(z) + (z^n - 1)P(z) before forward NTT.
+fn prepare_coeffs_raw(
+    out: &mut [Fp],
+    width: usize,
+    pads_per_row: usize,
+    coset: &[Fp],
+    message: impl Fn(usize) -> Fp,
+    pads: impl Fn(usize) -> Fp,
+) -> Result<(), Error> {
+    for (i, coefficient) in out[..width].iter_mut().enumerate() {
+        *coefficient = message(i);
+        if coefficient.0 >= P {
+            return Err(Error::NonCanonical);
+        }
+    }
+    for i in 0..pads_per_row {
+        let p = pads(i);
+        if p.0 >= P {
+            return Err(Error::NonCanonical);
+        }
+        out[i] = out[i].sub(p);
+        out[width + i] = p;
+    }
+    for (v, &z) in out.iter_mut().zip(coset) {
+        *v = v.mul(z);
+    }
+    Ok(())
+}
+
 fn prepare_coeffs(
     out: &mut [Fp],
     shape: Shape,
@@ -435,24 +651,7 @@ fn prepare_coeffs(
     message: impl Fn(usize) -> Fp,
     pads: impl Fn(usize) -> Fp,
 ) -> Result<(), Error> {
-    for (i, coefficient) in out[..shape.width].iter_mut().enumerate() {
-        *coefficient = message(i);
-        if coefficient.0 >= P {
-            return Err(Error::NonCanonical);
-        }
-    }
-    for i in 0..shape.pads {
-        let p = pads(i);
-        if p.0 >= P {
-            return Err(Error::NonCanonical);
-        }
-        out[i] = out[i].sub(p);
-        out[shape.width + i] = p;
-    }
-    for (v, &z) in out.iter_mut().zip(coset) {
-        *v = v.mul(z);
-    }
-    Ok(())
+    prepare_coeffs_raw(out, shape.width, shape.pads, coset, message, pads)
 }
 
 impl Oracle {
@@ -509,6 +708,67 @@ impl Oracle {
             }
         });
         let tree = MerkleTree::build_keyed(leaves, tag.node_key());
+        Ok(Self {
+            shape,
+            encoded,
+            salts,
+            tree,
+        })
+    }
+
+    fn commit_with_committer(
+        shape: Shape,
+        base_rows: usize,
+        base_message: &[Fp],
+        base_pads: &[Fp],
+        extra_rows: usize,
+        extra_prefix: usize,
+        extra_message: &[Fp],
+        extra_pads: &[Fp],
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+    ) -> Result<Self, Error> {
+        if ntt.max_log < shape.code_log {
+            return Err(Error::Geometry);
+        }
+        let size = shape.domain();
+        let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+        if base_rows.checked_add(extra_rows) != Some(rows) {
+            return Err(Error::Geometry);
+        }
+        // Pre-draw salts on CPU in the exact original order before invoking any
+        // prover backend; no randomness is ever drawn on a device.
+        let mut salts = Vec::new();
+        salts
+            .try_reserve_exact(size)
+            .map_err(|_| Error::Allocation)?;
+        salts.resize_with(size, || coins.salt());
+        let tag = shape.role.tag();
+        let keys = OracleHashKeys {
+            column: tag.column_key().copied(),
+            leaf: tag.leaf_key().copied(),
+            node: tag.node_key().copied(),
+        };
+        let input = OracleCommitInput {
+            base_rows,
+            base_message,
+            base_pads,
+            extra_rows,
+            extra_prefix,
+            extra_message,
+            extra_pads,
+            width: shape.width,
+            pads_per_row: shape.pads,
+            code_log: shape.code_log,
+            coset_generator: Fp::new(GENERATOR),
+            salts: &salts,
+            keys,
+        };
+        let (encoded, tree) = committer.commit_oracle(&input, ntt)?;
+        if encoded.len() != rows * size || tree.num_leaves() != size {
+            return Err(Error::Backend);
+        }
         Ok(Self {
             shape,
             encoded,
@@ -599,6 +859,13 @@ impl CommittedSource<'_> {
         self.oracle.root()
     }
 
+    /// Read-only view of the committed packed message words. On `/2`, the
+    /// contiguous prefix `[..original_words]` is identical to the native data
+    /// words so callers can borrow without retaining a duplicate allocation.
+    pub fn message(&self) -> &[Fp] {
+        &self.message
+    }
+
     /// Owned payload bytes for the host's ahead-of-LogUp cache accounting.
     /// A borrowed source message stays in the caller's memory budget.
     pub fn owned_host_bytes(&self) -> usize {
@@ -666,6 +933,68 @@ fn source<'a>(
     })
 }
 
+fn source_with_committer<'a>(
+    shape: Shape,
+    message: Cow<'a, [Fp]>,
+    mask_words: usize,
+    ntt: &NttTables,
+    coins: &mut Coins,
+    committer: &dyn WideOracleCommitter,
+) -> Result<CommittedSource<'a>, Error> {
+    if shape.rows.checked_mul(shape.width) != Some(message.len()) {
+        return Err(Error::Geometry);
+    }
+    let pad_len = shape.rows * shape.pads;
+    let mut pads = Vec::new();
+    pads.try_reserve_exact(pad_len)
+        .map_err(|_| Error::Allocation)?;
+    pads.resize_with(pad_len, || coins.base());
+    let has_mask = shape.role == Role::H;
+    let mask: Vec<_> = (0..if has_mask {
+        mask_words + shape.pads
+    } else {
+        0
+    })
+        .map(|_| coins.extension())
+        .collect();
+    let (extra_rows, extra_prefix, extra_message, extra_pads) = if has_mask {
+        let mut em = Vec::with_capacity(2 * mask_words);
+        for l in 0..2 {
+            for c in 0..mask_words {
+                em.push(lane(mask[c], l));
+            }
+        }
+        let mut ep = Vec::with_capacity(2 * shape.pads);
+        for l in 0..2 {
+            for c in 0..shape.pads {
+                ep.push(lane(mask[mask_words + c], l));
+            }
+        }
+        (2usize, mask_words, em, ep)
+    } else {
+        (0usize, 0usize, Vec::new(), Vec::new())
+    };
+    let oracle = Oracle::commit_with_committer(
+        shape,
+        shape.rows,
+        &message,
+        &pads,
+        extra_rows,
+        extra_prefix,
+        &extra_message,
+        &extra_pads,
+        ntt,
+        coins,
+        committer,
+    )?;
+    Ok(CommittedSource {
+        oracle,
+        message,
+        pads,
+        mask,
+    })
+}
+
 impl Geometry {
     pub fn commit_a<'a>(
         &self,
@@ -700,6 +1029,31 @@ impl Geometry {
         encoder: &dyn WideRowEncoder,
     ) -> Result<CommittedSource<'a>, Error> {
         source(self.h, Cow::Borrowed(message), self.mask_words, ntt, coins, encoder)
+    }
+    pub fn commit_a_with_committer<'a>(
+        &self,
+        message: &'a [Fp],
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+    ) -> Result<CommittedSource<'a>, Error> {
+        source_with_committer(self.a, Cow::Borrowed(message), 0, ntt, coins, committer)
+    }
+    pub fn commit_h_with_committer<'a>(
+        &self,
+        message: &'a [Fp],
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+    ) -> Result<CommittedSource<'a>, Error> {
+        source_with_committer(
+            self.h,
+            Cow::Borrowed(message),
+            self.mask_words,
+            ntt,
+            coins,
+            committer,
+        )
     }
 
     /// Own the compact source words across the native prover's pre-LogUp
@@ -740,6 +1094,33 @@ impl Geometry {
         encoder: &dyn WideRowEncoder,
     ) -> Result<CommittedSource<'static>, Error> {
         source(self.h, Cow::Owned(message), self.mask_words, ntt, coins, encoder)
+    }
+
+    pub fn commit_a_owned_with_committer(
+        &self,
+        message: Vec<Fp>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+    ) -> Result<CommittedSource<'static>, Error> {
+        source_with_committer(self.a, Cow::Owned(message), 0, ntt, coins, committer)
+    }
+
+    pub fn commit_h_owned_with_committer(
+        &self,
+        message: Vec<Fp>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+    ) -> Result<CommittedSource<'static>, Error> {
+        source_with_committer(
+            self.h,
+            Cow::Owned(message),
+            self.mask_words,
+            ntt,
+            coins,
+            committer,
+        )
     }
 }
 
@@ -839,6 +1220,72 @@ fn commit_switch_with(
     })
 }
 
+fn commit_switch_with_committer(
+    shape: Shape,
+    witness: switch::OracleWitness,
+    ntt: &NttTables,
+    coins: &mut Coins,
+    committer: &dyn WideOracleCommitter,
+) -> Result<ProverSwitch, Error> {
+    let prefix = match shape.role {
+        Role::W2 | Role::W3 => shape.fold_mask_words(),
+        Role::W4 => 0,
+        _ => return Err(Error::Geometry),
+    };
+    let mask: Vec<_> = (0..if prefix == 0 { 0 } else { prefix + shape.pads })
+        .map(|_| coins.extension())
+        .collect();
+    let base_rows = shape.rows.checked_mul(2).ok_or(Error::Geometry)?;
+    let mut base_message = Vec::new();
+    base_message
+        .try_reserve_exact(base_rows * shape.width)
+        .map_err(|_| Error::Allocation)?;
+    let mut base_pads = Vec::new();
+    base_pads
+        .try_reserve_exact(base_rows * shape.pads)
+        .map_err(|_| Error::Allocation)?;
+    for r in 0..shape.rows {
+        let (msg, pad) = witness.row(r)?;
+        for l in 0..2 {
+            base_message.extend(msg.iter().map(|&v| lane(v, l)));
+            base_pads.extend(pad.iter().map(|&v| lane(v, l)));
+        }
+    }
+    let (extra_rows, extra_prefix, extra_message, extra_pads) = if prefix > 0 {
+        let mut em = Vec::with_capacity(2 * prefix);
+        let mut ep = Vec::with_capacity(2 * shape.pads);
+        for l in 0..2 {
+            for c in 0..prefix {
+                em.push(lane(mask[c], l));
+            }
+            for c in 0..shape.pads {
+                ep.push(lane(mask[prefix + c], l));
+            }
+        }
+        (2usize, prefix, em, ep)
+    } else {
+        (0usize, 0usize, Vec::new(), Vec::new())
+    };
+    let oracle = Oracle::commit_with_committer(
+        shape,
+        base_rows,
+        &base_message,
+        &base_pads,
+        extra_rows,
+        extra_prefix,
+        &extra_message,
+        &extra_pads,
+        ntt,
+        coins,
+        committer,
+    )?;
+    Ok(ProverSwitch {
+        witness,
+        oracle,
+        mask,
+    })
+}
+
 impl Geometry {
     pub fn prove_first(
         &self,
@@ -886,6 +1333,40 @@ impl Geometry {
         encoder: &dyn WideRowEncoder,
         first_fold: &dyn RowFoldBackend,
     ) -> Result<(Rung, ProverSwitch), Error> {
+        self.prove_first_inner(batch, parent, a, h, ntt, coins, first_fold, |shape, witness, ntt, coins| {
+            commit_switch_with(shape, witness, ntt, coins, encoder)
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_first_with_committer(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        committer: &dyn WideOracleCommitter,
+        first_fold: &dyn RowFoldBackend,
+    ) -> Result<(Rung, ProverSwitch), Error> {
+        self.prove_first_inner(batch, parent, a, h, ntt, coins, first_fold, |shape, witness, ntt, coins| {
+            commit_switch_with_committer(shape, witness, ntt, coins, committer)
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prove_first_inner(
+        &self,
+        batch: &Batch<'_>,
+        parent: Digest,
+        a: &CommittedSource<'_>,
+        h: &CommittedSource<'_>,
+        ntt: &NttTables,
+        coins: &mut Coins,
+        first_fold: &dyn RowFoldBackend,
+        commit_w2: impl FnOnce(Shape, switch::OracleWitness, &NttTables, &mut Coins) -> Result<ProverSwitch, Error>,
+    ) -> Result<(Rung, ProverSwitch), Error> {
         self.check_batch(batch)?;
         if a.oracle.shape != self.a
             || h.oracle.shape != self.h
@@ -914,7 +1395,7 @@ impl Geometry {
         let witness = self
             .switch
             .pack(folded_source, &h.mask, || coins.extension())?;
-        let switched = commit_switch_with(self.w2, witness, ntt, coins, encoder)?;
+        let switched = commit_w2(self.w2, witness, ntt, coins)?;
         let w2_root = switched.oracle.root();
         let old_columns = self
             .source_positions(&mut tr, &w2_root)
