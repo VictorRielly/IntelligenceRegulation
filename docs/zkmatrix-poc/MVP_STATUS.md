@@ -149,6 +149,8 @@ Mac. A request counts as 128 tokens, padding included.
   profile; its 12 passes are of Nov 4, for R13 captures made on the CPU, and 40 of the 75 source
   files it pins have changed since [Nov 26, 06:21 UTC].
 
+**Order of work (Dec 2):** every lane, in order, with what waits on what: [WORK_ORDER.md](WORK_ORDER.md).
+
 **Waiting for Victor, refreshed Dec 1, 21:35 UTC** (the dated entries below and the coordination file hold
 the evidence). The ten items of 09:14 UTC and the four left at 21:10 UTC are answered: D87 to D96 in the
 decisions register. Most came from the collaborator filling in for Victor as his proxy, so Victor's own
