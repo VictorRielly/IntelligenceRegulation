@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-02: Claude researcher tick 90, does the 32 GiB witness budget trip at four lanes at 8B (claude-cycle, queue item 142)
+
+**PASS with a correction to tick 84, reading and arithmetic plus an event model** (no web); no run, no build, no Git. Triage material (a setting of the benchmark-only overlay; no protocol change). Clock at writing 2026-12-02T04:18Z.
+[Handoff](handoffs/20261202-claude-tick90-witness-budget-lanes.md), script `20261202-claude-tick90-witness-budget-lanes.py`, output `...witness-budget-lanes.out.txt`.
+- **Bytes:** the 8B block (`W16R2_8B_T128_H24`) has the census plane counts of the installed profile and the same padded sizes, so 296,030,208 B of planes a block (DERIVED, no longer ASSUMED from the 3B cache); with the overlay's 64 KiB, 8.824 GiB a request; the 32 GiB budget holds 116 blocks = 3.625 requests.
+- **Four lanes do not trip in steady state (model):** peak 98 blocks = 27.02 GiB, headroom 18 blocks (15.5%), 0 rebuilt. Tick 84's "three requests held beside one being consumed" cannot occur at four lanes (N-2 sealed waiting, one in forks, one sealing). The model's gaps match the measured ones (3.520/3.326/3.340 against 3.530/3.321/3.334 s) and its counted peak steps to three and four lanes (+6.61, +9.10 GiB) match the measured RSS steps (+7.37, +9.67) within 0.8 GiB.
+- **First trip is five lanes:** 2 to 5 blocks a request lose retention (mean 3.2); six lanes 7 to 10 (mean 8.9). A prove-turn stall of about 2 s (1.96 s) at four lanes would also trip it. Rebuild cost at five lanes 0.20 to 0.28 s of seal-pool work in the fork phase (6 to 9% if none overlapped, device part about 1%); the stream is device-bound at three and four lanes, so more lanes and a larger budget add no throughput.
+- **Test T-W1 (not scheduled):** log retained and rebuilt blocks and `live_bytes` per request; four lanes should show 0 rebuilt and a peak near 98 blocks; kill line: any rebuilt block at four lanes. Effect on committed words: none. Not verified: capacity of matmul-made planes, five- and six-lane phase times (ASSUMED equal to four), any run that logs retention.
+
 ## 2026-12-02: Claude researcher tick 89, does the PCS accept a half-plane data part at a two-site boundary (claude-cycle, queue item 145)
 
 **PASS, reading only** (no web); no run, no build, no Git. Triage material (feasibility for T-E2; a stacked or joint endpoint itself needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-02T00:14Z.

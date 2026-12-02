@@ -1,0 +1,23 @@
+words a block 37,003,776; plane bytes 296,030,208 (3B cache record: 296,030,208)
+estimate a block 296,095,744 B = 282.379 MiB; a request (32 blocks) 9,475,063,808 B = 8.824 GiB
+budget 34,359,738,368 B holds 116 blocks = 3.625 requests
+  crude bound, 1 requests all fully held:   8.82 GiB  fits
+  crude bound, 2 requests all fully held:  17.65 GiB  fits
+  crude bound, 3 requests all fully held:  26.47 GiB  fits
+  crude bound, 4 requests all fully held:  35.30 GiB  TRIPS
+  crude bound, 5 requests all fully held:  44.12 GiB  TRIPS
+  crude bound, 6 requests all fully held:  52.95 GiB  TRIPS
+
+lanes | peak counted blocks | GiB  | blocks not retained a request (steady) | model gap s | mean wait of a sealed request for the turn s
+    2 |                  41 | 11.31 | min  0 mean  0.00 max  0 |  3.520 |  0.000
+    3 |                  65 | 17.92 | min  0 mean  0.00 max  0 |  3.326 |  2.592
+    4 |                  98 | 27.02 | min  0 mean  0.00 max  0 |  3.340 |  5.949
+    5 |                 116 | 31.99 | min  2 mean  3.22 max  5 |  3.340 |  9.289
+    6 |                 116 | 31.99 | min  7 mean  8.89 max 10 |  3.340 | 12.629
+
+four lanes: three full requests held leave 20 blocks; a fourth sealing request reaches the cap after 1.96 s of sealing with no release
+seal per block solo 65.2 ms, in the stream 94.8 ms; one block's feed interval 104.4 ms
+  3 rebuilt blocks: 0.20 to 0.28 s of seal-pool work moved into the fork phase (6 to 9% of the 3.340 s fork wall if none of it overlapped)
+  9 rebuilt blocks: 0.59 to 0.85 s of seal-pool work moved into the fork phase (18 to 26% of the 3.340 s fork wall if none of it overlapped)
+  device part of 3 rebuilds: 0.033 s (1.0% of fork wall)
+  device part of 9 rebuilds: 0.100 s (3.0% of fork wall)

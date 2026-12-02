@@ -978,6 +978,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 04:20 UTC, speed, 8B (tick 90) [COUNTED and modelled by the researcher; re-run and
+    checked by Claude]:** the 8B run's 32 GiB memory budget for waiting witnesses does not run out at
+    four lanes (a peak of about 27 GiB) and first runs out at five; more lanes would not add speed
+    anyway, because the GPU is the limit. This corrects tick 84's reading. Not measured on a run.
     **Dec 2, 02:26 UTC, Lean for J: a runnable checker for the commitment's later levels, proved to
     accept exactly what the soundness model accepts [Claude Lean agent; gated by Claude].** Lean now
     holds an executable version of the small receipt's tower check for its later levels, with proofs
