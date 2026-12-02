@@ -978,6 +978,16 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 09:01 UTC, speed and Lean: the night's merges and one count [MERGED after gates; COUNTED by Astra's
+    census; batch 4's speed NOT yet measured]:** batch 4 of the small-receipt speed work (D89 step 1, more GPU offload) is
+    merged locally after three gates: every profile's receipts stay byte-identical, and the prover suite passes (1,084
+    passed, 0 failed). Its speed on J is not measured yet: both timing attempts were voided by their own quiet-machine
+    check when a separate project on the machine ran `git pull` and `rustc`; a fresh run waits for that project to pause.
+    J's census now refuses a zero data coefficient itself (Lean and Rust in step; 1,085 passed; the Rust and Lean corpora
+    agree on 450 of 450 checks). For the faster-protocol candidate A (D95, its own branch), the Rust census confirms the
+    paper's row counts (2,502 to 2,512 rows a block, under the 2,700 line), and a joint zero-knowledge draft is written
+    with its open steps listed; whether A saves GPU time on this Mac is the next test, before any masking work. All
+    local, not pushed (the hold).
     **Dec 2, 04:20 UTC, speed, 8B (tick 90) [COUNTED and modelled by the researcher; re-run and
     checked by Claude]:** the 8B run's 32 GiB memory budget for waiting witnesses does not run out at
     four lanes (a peak of about 27 GiB) and first runs out at five; more lanes would not add speed

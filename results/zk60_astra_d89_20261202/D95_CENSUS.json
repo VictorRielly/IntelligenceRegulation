@@ -1,0 +1,144 @@
+{
+  "commit": "080c7e3db0897a45c24347dd1569e81e2e9857d5",
+  "run_id": "cbf66f7c060a",
+  "test": "private_block::range16_tests::d95_candidate_a_committed_rows_per_block",
+  "unit": "regular A/H rows per 8B T128 block",
+  "limit": 2700,
+  "rows": [
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 20,
+      "variant": "V1",
+      "low": 2832,
+      "high": 2836,
+      "verdict": "KILL"
+    },
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 20,
+      "variant": "V2",
+      "low": 2508,
+      "high": 2512,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 20,
+      "variant": "V3",
+      "low": 2502,
+      "high": 2506,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 20,
+      "variant": "V1",
+      "low": 2700,
+      "high": 2704,
+      "verdict": "KILL"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 20,
+      "variant": "V2",
+      "low": 2404,
+      "high": 2408,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 20,
+      "variant": "V3",
+      "low": 2398,
+      "high": 2402,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 19,
+      "variant": "V1",
+      "low": 2835,
+      "high": 2839,
+      "verdict": "KILL"
+    },
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 19,
+      "variant": "V2",
+      "low": 2511,
+      "high": 2515,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R2 counted layout",
+      "gate_shift": 19,
+      "variant": "V3",
+      "low": 2505,
+      "high": 2509,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 19,
+      "variant": "V1",
+      "low": 2703,
+      "high": 2707,
+      "verdict": "KILL"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 19,
+      "variant": "V2",
+      "low": 2407,
+      "high": 2411,
+      "verdict": "PASS"
+    },
+    {
+      "profile": "W16R3 B1-B3 MODEL",
+      "gate_shift": 19,
+      "variant": "V3",
+      "low": 2401,
+      "high": 2405,
+      "verdict": "PASS"
+    }
+  ],
+  "diagnostics": [
+    "D95 W16R2 counted layout gate=20 per block: A 2279 data + 2*110 sites + 2 proximity = 2501; H 2514 data + 2*43 sites + 2 proximity = 2602; A+H 5103",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 W16R2 counted layout gate=20 V1 range/table MODEL: H kept 322 data, 3 sites, 330 total; 32276480 queries + 245760 table slots + 2 blinds, tree depth 25; A+H 2832 (KILL) to 2836 (KILL) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 363008 words/token-layer",
+    "D95 GKR MODEL per block: 25 masked layers, 1025 nonconstant CFS coordinates, 25 constants, 100 child masks; layer-only M addition 50 packed / 150 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R2 counted layout gate=20 V2 all helpers MODEL: H kept 2 data, 1 sites, 6 total; 34897920 queries + 245760 table slots + 2 blinds, tree depth 26; A+H 2508 (PASS) to 2512 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 321536 words/token-layer",
+    "D95 GKR MODEL per block: 25 masked layers, 1025 nonconstant CFS coordinates, 25 constants, 100 child masks; layer-only M addition 50 packed / 150 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R2 counted layout gate=20 V3 retire H MODEL: H kept 0 data, 0 sites, 0 total; 34897920 queries + 245760 table slots + 2 blinds, tree depth 26; A+H 2502 (PASS) to 2506 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 320768 words/token-layer",
+    "D95 W16R3 B1-B3 MODEL gate=20 per block: A 2135 data + 2*130 sites + 2 proximity = 2397; H 2354 data + 2*53 sites + 2 proximity = 2462; A+H 4859",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 W16R3 B1-B3 MODEL gate=20 V1 range/table MODEL: H kept 290 data, 5 sites, 302 total; 30441472 queries + 245760 table slots + 2 blinds, tree depth 25; A+H 2700 (PASS) to 2704 (KILL) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 346112 words/token-layer",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R3 B1-B3 MODEL gate=20 V2 all helpers MODEL: H kept 2 data, 1 sites, 6 total; 32800768 queries + 245760 table slots + 2 blinds, tree depth 25; A+H 2404 (PASS) to 2408 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 308224 words/token-layer",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R3 B1-B3 MODEL gate=20 V3 retire H MODEL: H kept 0 data, 0 sites, 0 total; 32800768 queries + 245760 table slots + 2 blinds, tree depth 25; A+H 2398 (PASS) to 2402 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 307456 words/token-layer",
+    "D95 W16R2 counted layout gate=19 per block: A 2280 data + 2*111 sites + 2 proximity = 2504; H 2516 data + 2*44 sites + 2 proximity = 2606; A+H 5110",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 W16R2 counted layout gate=19 V1 range/table MODEL: H kept 322 data, 3 sites, 330 total; 32276480 queries + 262144 table slots + 2 blinds, tree depth 25; A+H 2835 (KILL) to 2839 (KILL) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 363392 words/token-layer",
+    "D95 GKR MODEL per block: 25 masked layers, 1025 nonconstant CFS coordinates, 25 constants, 100 child masks; layer-only M addition 50 packed / 150 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R2 counted layout gate=19 V2 all helpers MODEL: H kept 2 data, 1 sites, 6 total; 34897920 queries + 262144 table slots + 2 blinds, tree depth 26; A+H 2511 (PASS) to 2515 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 321920 words/token-layer",
+    "D95 GKR MODEL per block: 25 masked layers, 1025 nonconstant CFS coordinates, 25 constants, 100 child masks; layer-only M addition 50 packed / 150 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R2 counted layout gate=19 V3 retire H MODEL: H kept 0 data, 0 sites, 0 total; 34897920 queries + 262144 table slots + 2 blinds, tree depth 26; A+H 2505 (PASS) to 2509 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 321152 words/token-layer",
+    "D95 W16R3 B1-B3 MODEL gate=19 per block: A 2136 data + 2*131 sites + 2 proximity = 2400; H 2356 data + 2*54 sites + 2 proximity = 2466; A+H 4866",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 W16R3 B1-B3 MODEL gate=19 V1 range/table MODEL: H kept 290 data, 5 sites, 302 total; 30441472 queries + 262144 table slots + 2 blinds, tree depth 25; A+H 2703 (KILL) to 2707 (KILL) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 346496 words/token-layer",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R3 B1-B3 MODEL gate=19 V2 all helpers MODEL: H kept 2 data, 1 sites, 6 total; 32800768 queries + 262144 table slots + 2 blinds, tree depth 25; A+H 2407 (PASS) to 2411 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 308608 words/token-layer",
+    "D95 GKR MODEL per block: 24 masked layers, 948 nonconstant CFS coordinates, 24 constants, 96 child masks; layer-only M addition 48 packed / 144 split rows of 512 words; leaf binding/openings uncosted",
+    "D95 ideal leaves: 7 domain/TAB shares, 14 Fp2 share/terminal pads (16 with separate blind domain); concrete A/M binding unpriced",
+    "D95 W16R3 B1-B3 MODEL gate=19 V3 retire H MODEL: H kept 0 data, 0 sites, 0 total; 32800768 queries + 262144 table slots + 2 blinds, tree depth 25; A+H 2401 (PASS) to 2405 (PASS) rows/block incl. 0..4 leaf extensions, threshold <= 2700; high 307840 words/token-layer"
+  ],
+  "log_sha256": "ab47307eca054cfd248e5fe2159101f29d1657fb847104264ec8f67ad7744b31"
+}
