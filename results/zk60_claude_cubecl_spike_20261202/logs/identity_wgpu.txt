@@ -1,0 +1,23 @@
+backend: cubecl-wgpu (wgpu on Metal, CubeCL's MSL compiler)
+  a+b (wrapping)            65544 /  65544 equal to the CPU
+  a-b (wrapping)            65544 /  65544 equal to the CPU
+  a*b low 64                65544 /  65544 equal to the CPU
+  mul_hi(a,b) (u64)         65544 /  65544 equal to the CPU
+  gl_add                    65542 /  65542 equal to the CPU
+  gl_sub                    65542 /  65542 equal to the CPU
+  gl_mul (32-bit limbs)     65542 /  65542 equal to the CPU
+  gl_mul (mul_hi)           65542 /  65542 equal to the CPU
+probe: PASS
+backend: cubecl-wgpu (wgpu on Metal, CubeCL's MSL compiler)
+-- forward NTT, 1 row, tables 2^21 (seed = 0xD97 + log_n)
+  2^12  cpu 55310a73510c9521  cubecl(limbs) 55310a73510c9521  cubecl(mul_hi) 55310a73510c9521  hashline-kernels 55310a73510c9521  -> EQUAL
+  2^16  cpu 73164a4038215539  cubecl(limbs) 73164a4038215539  cubecl(mul_hi) 73164a4038215539  hashline-kernels 73164a4038215539  -> EQUAL
+  2^20  cpu 9b7f83c2f35cd12d  cubecl(limbs) 9b7f83c2f35cd12d  cubecl(mul_hi) 9b7f83c2f35cd12d  hashline-kernels 9b7f83c2f35cd12d  -> EQUAL
+  2^21  cpu 845b67102200c041  cubecl(limbs) 845b67102200c041  cubecl(mul_hi) 845b67102200c041  hashline-kernels 845b67102200c041  -> EQUAL
+-- the commitment's row encoding through hashline's public API (gpu::metal_commit + columns),
+   plain form, inv_rate 2, 2 rows: rows of 2^(k-1) -> inverse NTT x 1/n -> zero-padded forward NTT of 2^k
+  2^12  cpu 213fcecf53db9b61  cubecl 213fcecf53db9b61  hashline metal_commit 213fcecf53db9b61  -> EQUAL
+  2^16  cpu 5175728c39ee6a38  cubecl 5175728c39ee6a38  hashline metal_commit 5175728c39ee6a38  -> EQUAL
+  2^20  cpu d71199d731a30d92  cubecl d71199d731a30d92  hashline metal_commit d71199d731a30d92  -> EQUAL
+  2^21  cpu 82bc06e1e046fe02  cubecl 82bc06e1e046fe02  hashline metal_commit 82bc06e1e046fe02  -> EQUAL
+identity: PASS

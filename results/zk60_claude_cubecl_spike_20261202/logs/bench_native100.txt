@@ -1,0 +1,19 @@
+backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+-- CubeCL field multiply: four 32x32 limb products (hashline's mul_64x64)
+  2^20  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.167    0.243    0.299   wall    0.336    0.475    0.567
+    CubeCL          GPU     0.144    0.211    0.265   wall    0.333    0.463    0.535  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.867, wall x0.975
+  2^21  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.297    0.305    0.313   wall    0.480    0.515    0.544
+    CubeCL          GPU     0.262    0.269    0.275   wall    0.476    0.502    0.546  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.882, wall x0.973
+-- CubeCL field multiply: u64 mul_hi + wrapping mul
+  2^20  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.164    0.165    0.296   wall    0.331    0.367    0.527
+    CubeCL          GPU     0.150    0.152    0.274   wall    0.340    0.355    0.500  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.918, wall x0.968
+  2^21  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.303    0.308    0.317   wall    0.484    0.521    0.572
+    CubeCL          GPU     0.272    0.279    0.286   wall    0.464    0.517    0.562  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.907, wall x0.992

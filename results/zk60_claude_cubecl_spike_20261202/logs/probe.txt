@@ -1,0 +1,12 @@
+backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+name: cubecl_spike::cube_field::k_probe::KProbe
+    type: cubecl_spike::cube_field::k_probe::KProbe,
+  a+b (wrapping)            65544 /  65544 equal to the CPU
+  a-b (wrapping)            65544 /  65544 equal to the CPU
+  a*b low 64                65544 /  65544 equal to the CPU
+  mul_hi(a,b) (u64)         65544 /  65544 equal to the CPU
+  gl_add                    65542 /  65542 equal to the CPU
+  gl_sub                    65542 /  65542 equal to the CPU
+  gl_mul (32-bit limbs)     65542 /  65542 equal to the CPU
+  gl_mul (mul_hi)           65542 /  65542 equal to the CPU
+probe: PASS

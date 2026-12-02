@@ -1,0 +1,36 @@
+[package]
+name = "cubecl-spike"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "D97 part 1: a Goldilocks NTT written once in CubeCL, checked word for word against zkp-core's CPU NTT and hashline's hand-written Metal NTT, and timed against the latter"
+
+# A standalone crate (its own Cargo.lock, its own target directory): it is not
+# a member of any workspace, and nothing in hashline or zkp-core depends on it.
+[workspace]
+
+[features]
+default = ["native", "wgpu-msl"]
+# CubeCL's native Metal runtime (cubecl-metal: CubeCL IR -> MSL, Metal API).
+native = ["cubecl/metal-native"]
+# CubeCL's wgpu runtime with the MSL compiler (wgpu passthrough on Metal).
+wgpu-msl = ["cubecl/wgpu-msl"]
+
+[dependencies]
+# Pinned exactly: 0.11.4 is the newest stable release (2026-11-09); the only
+# newer one, 0.12.0-pre.3, is a pre-release.
+cubecl = { version = "=0.11.4" }
+zkp-core = { path = "../zkp-core" }
+# The prover's Metal NTT through its public API (metal_commit + columns).
+hashline = { path = "../hashline", features = ["gpu-metal"] }
+# The same Metal binding hashline uses, to dispatch hashline's own kernels
+# (k_ntt_head / k_ntt_tail from its metal_kernels.metal) for the timing.
+metal = "=0.29.0"
+objc = "0.2.7"
+blake3 = "1.8"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = false
+debug = false

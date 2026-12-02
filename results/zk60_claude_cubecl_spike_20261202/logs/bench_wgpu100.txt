@@ -1,0 +1,19 @@
+backend: cubecl-wgpu (wgpu on Metal, CubeCL's MSL compiler)
+-- CubeCL field multiply: four 32x32 limb products (hashline's mul_64x64)
+  2^20  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.163    0.165    0.166   wall    0.341    0.370    0.420
+    CubeCL          GPU     0.144    0.145    0.147   wall    0.357    0.391    0.531  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.881, wall x1.057
+  2^21  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.294    0.304    0.311   wall    0.471    0.511    0.534
+    CubeCL          GPU     0.260    0.265    0.269   wall    0.488    0.517    0.553  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.870, wall x1.010
+-- CubeCL field multiply: u64 mul_hi + wrapping mul
+  2^20  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.163    0.165    0.281   wall    0.339    0.367    0.519
+    CubeCL          GPU     0.151    0.152    0.154   wall    0.362    0.387    0.544  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.924, wall x1.052
+  2^21  runs 100 (min / median / p90, ms)
+    hashline Metal  GPU     0.302    0.307    0.314   wall    0.478    0.514    0.547
+    CubeCL          GPU     0.273    0.280    0.285   wall    0.502    0.530    0.581  (100 GPU samples)
+    ratio CubeCL / hashline (median): GPU x0.913, wall x1.031
