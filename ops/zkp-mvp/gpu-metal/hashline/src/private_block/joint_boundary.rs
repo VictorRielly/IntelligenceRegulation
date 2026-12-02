@@ -855,6 +855,87 @@ mod tests {
     }
 
     #[test]
+    fn d90_joint_census_wrong_plane_has_valid_shape_but_fails_authentication() {
+        use zk60_b6b_opening_dev::row_fold::{FoldError, native::{CpuWideRowEncoder, Error}};
+
+        // Three blocks have two full-width planes, four sites and no endpoint
+        // stages, mirroring the J31 ownership schedule without its 8B cost.
+        let cfg = JointConfig {
+            domain: b"d90-mini-j31-wrong-plane/1",
+            blocks: 3,
+            planes: 2,
+            sites: 4,
+            width_log: 3,
+            logical_rows: 3,
+            physical_rows: 5,
+            source_pads: 3,
+            source_code_log: 5,
+            fold_rounds: 2,
+            destinations: [[3, 5, 3, 3], [3, 5, 3, 3], [5, 6, 3, 3]],
+            ..JointConfig::LLAMA_8B_J31
+        };
+        let layout = cfg.layout().unwrap();
+        let w = cfg.width();
+        let point = vec![Fp2::ONE; cfg.width_log as usize];
+        let data = ZPart { slice: Slice { offset: 0, log_size: cfg.width_log }, coef: Fp2::ONE, point: point.clone() };
+        let cm = Fp2::new(Fp::new(5), Fp::new(8));
+        let planes = [Fp::new(11), Fp::new(53)];
+        let masks: Vec<_> = (0..cfg.sites).map(|s| [Fp::new(19 + s as u64), Fp::new(37 + s as u64)]).collect();
+        let mut message = vec![planes[0]; w];
+        message.extend(vec![planes[1]; w]);
+        let packed = layout.pack_owned(message, &masks, || Fp::ZERO).unwrap();
+
+        let mut census = ClaimCensus::new_with(cfg);
+        for k in 0..cfg.blocks {
+            for lane in [Lane::In, Lane::Out] {
+                let stage = Stage::Block(k);
+                if let Some(s) = cfg.site_opt(stage, lane) {
+                    let [re, im] = masks[s.ordinal()];
+                    let value = Fp2::from_base(planes[s.row()]).add(cm.mul(Fp2::new(re, im)));
+                    census.push(stage, lane, data.clone(), cm, value).unwrap();
+                }
+            }
+        }
+        let honest = census.into_wide().unwrap();
+        assert!(honest.iter().all(|(claim, value)| claim.evaluate(&packed).unwrap() == *value));
+
+        // Route only site 0's data term to the other existing plane. Keep
+        // the site ordinal, its mask pair, coefficient, point and published
+        // value. Offset `w` is aligned and fits the full-width second plane.
+        let parts: Vec<_> = (0..cfg.sites).map(|s| [LogicalPart {
+            offset: (if s == 0 { 1 } else { s / 2 }) * w,
+            log: cfg.width_log, coefficient: data.coef, point: Some(&point),
+        }]).collect();
+        let routed: Vec<_> = parts.iter().enumerate().map(|(ordinal, parts)| EvalSite {
+            ordinal, parts, mask_coefficient: cm,
+        }).collect();
+        let wrong: Vec<_> = layout.eval_claims(&routed).expect("wrong plane still has valid geometry")
+            .into_iter().zip(honest.iter().map(|(_, value)| *value)).collect();
+        assert_ne!(wrong[0].0, honest[0].0);
+        assert_eq!(wrong[1..], honest[1..]);
+        assert_ne!(wrong[0].0.evaluate(&packed).unwrap(), wrong[0].1);
+
+        let policy = PadPolicy { words_per_row: 3, sample_count: 3 };
+        let [w2, w3, w4] = cfg.destinations.map(|[width_log, code_log, _, _]| Code {
+            width: 1 << width_log, code_log, policy,
+        });
+        let tower = JointTower::new(layout, policy, cfg.source_code_log, w2, w3, w4).unwrap();
+        let ntt = NttTables::new(6);
+        let mut coins = Coins::from_os().unwrap();
+        let source = tower.commit_owned(packed, &ntt, &mut coins, &CpuWideRowEncoder).unwrap();
+        let root = source.root();
+        let mut outer = Transcript::new_tagged(cfg.domain, [7; 32]);
+        bind_root(cfg, &mut outer, &[0; 32], 0, &root).unwrap();
+        let proof = tower.prove_attached(source, &honest, &mut Transcript::clone_state(&outer), &ntt, &mut coins).unwrap();
+        tower.verify_attached(root, &honest, &mut Transcript::clone_state(&outer), &proof, &ntt).unwrap();
+        let mut trial = Transcript::clone_state(&outer);
+        let err = tower.verify_attached(root, &wrong, &mut trial, &proof, &ntt).unwrap_err();
+        assert!(matches!(err, Error::Authentication | Error::Terminal | Error::Fold(FoldError::ProverSum)),
+            "a valid shape must fail proof authentication, not an earlier routing check: {err:?}");
+        assert_eq!((trial.state(), trial.counter()), (outer.state(), outer.counter()));
+    }
+
+    #[test]
     fn d90_j31_geometry_prices_all_34_lanes_and_matches_sol_657232_bytes() {
         let cfg = JointConfig::LLAMA_8B_J31;
         let tower = installed_tower_for(cfg).unwrap();
