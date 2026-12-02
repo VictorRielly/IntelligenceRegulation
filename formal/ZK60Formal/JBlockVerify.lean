@@ -81,12 +81,13 @@ structure SrcShape where
   codeLog : ℕ
   pads : ℕ
 
-/-- `b"b6b-source-data-rows"` -/
-def labDataRows : List UInt8 := ascii "b6b-source-data-rows"
+/-- `b"b6b-source-data-rows"` (its ASCII bytes, as `ExecBlockVerify.lean` writes W16R2's labels) -/
+def labDataRows : List UInt8 :=
+  [98, 54, 98, 45, 115, 111, 117, 114, 99, 101, 45, 100, 97, 116, 97, 45, 114, 111, 119, 115]
 /-- `b"b6b-source-code-log"` -/
-def labCodeLog : List UInt8 := ascii "b6b-source-code-log"
+def labCodeLog : List UInt8 := [98, 54, 98, 45, 115, 111, 117, 114, 99, 101, 45, 99, 111, 100, 101, 45, 108, 111, 103]
 /-- `b"b6b-source-pads"` -/
-def labPads : List UInt8 := ascii "b6b-source-pads"
+def labPads : List UInt8 := [98, 54, 98, 45, 115, 111, 117, 114, 99, 101, 45, 112, 97, 100, 115]
 
 /-- `io_lane` (`joint_boundary.rs:466-469`). -/
 def ioLane : Cm → Option Lane

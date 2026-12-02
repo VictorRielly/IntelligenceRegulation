@@ -19,8 +19,8 @@ acceptance together with the W16R2 slot run that `jBlockVerify_ok` (`JBlockVerif
 * `εend` (**run level**, as W16R2's `hEnd`): some IO claim of the W16R2 slot run is false; in J these terminals are
   the census records, discharged by J's census and J's tower at the end of the run (J7);
 * `εsc`: the claims and `M` hold but some slot's claimed sum is not its cube sum (W16R2's
-  `block_terminal_knowledge_pos` on W16R2's header; on J's header it needs the slots' Fiat–Shamir layer for J's root
-  operations: J6's remaining work);
+  `block_terminal_knowledge_pos` on W16R2's header; on J's header it is PROVED in `JBlockFS.lean`, whose
+  `jblock_knowledge` is this statement with `εsc` discharged);
 * `εrel`, `εlk`: the relations or the lookups fail with the claims, `M` and the claimed sums true (as W16R2's).
 
 What is reused unchanged (the circuit layer, J1's record item 11): `OpenTrue`, `ClaimsTrue`, `MTrue`, the slot
