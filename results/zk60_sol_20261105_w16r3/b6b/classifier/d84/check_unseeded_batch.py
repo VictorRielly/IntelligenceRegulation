@@ -81,7 +81,10 @@ def stage(work, name, command, env):
 
 
 def check(work, target, variant="round"):
-    source = stage_source(work, variant)
+    return check_prepared(work, target, stage_source(work, variant))
+
+
+def check_prepared(work, target, source):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("HL_", "DYLD_"))}
     env.update(HL_GPU="0", HL_GPU_REQUIRED="0", HL_PB_ORACLE="0", RAYON_NUM_THREADS="8")
     cargo = ["--offline", "--locked", "--release", "-j", "3", "--target-dir", target,
@@ -106,6 +109,7 @@ def check(work, target, variant="round"):
         legacy = json.loads(stage(work, "frozen-legacy", [sys.executable, "-IB", HERE.parent / "verify_legacy.py", Path(tmp) / "receipt", binary], env))
     if not (compact["accepted"] and legacy["verified"] and compact["frames"] == legacy["legacy_frames_rehashed"] == 28
             and compact["proof_bytes"] == 45_808_552 and legacy["proof_bytes"] == 669_561_472
+            and legacy["whole_run_floor_bits"] == 97
             and compact["guest_binary_sha256"] == legacy["verifier_sha256"] == binary_digest):
         raise ValueError("both pinned native receipts must replay using the candidate CPU guest")
     result = {"source": json.loads((work / "UNSEEDED_SOURCE.json").read_bytes()),
@@ -113,6 +117,7 @@ def check(work, target, variant="round"):
               "frozen_compact": compact, "frozen_legacy": legacy}
     (work / "UNSEEDED_RECEIPTS.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
+    return result
 
 
 if __name__ == "__main__":

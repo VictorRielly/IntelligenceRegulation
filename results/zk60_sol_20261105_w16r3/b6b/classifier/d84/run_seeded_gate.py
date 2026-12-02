@@ -20,7 +20,7 @@ FINISHED = b"D84 fixture completed the first block without writing a receipt"
 FIXTURE = "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136"
 
 
-def run(work, name, binary, fixture, workers):
+def run(work, name, binary, fixture, workers, *, a12_device_tables=None):
     from proven_media.classifier_cli import CONTEXT
     from proven_media.shieldstral_fast_runtime import NATIVE_MODELS
 
@@ -33,6 +33,9 @@ def run(work, name, binary, fixture, workers):
     env.update(ZK60_MODELS=str(NATIVE_MODELS), HL_GPU="0", HL_GPU_REQUIRED="0", HL_PB_ORACLE="0",
                HL_CLASSIFY_HOST_FAST="0", RAYON_NUM_THREADS=str(workers),
                HL_OWNER_PRIVATE_DIR=str(here / "diagnostics"))
+    if a12_device_tables is not None:
+        require(a12_device_tables in ("0", "1"), "A12 fixture selects host or device tables")
+        env.update(HL_GPU="1", HL_METAL_DEVICE_TABLES=a12_device_tables, HL_B6B_WIDE_NTT="cpu")
     log = here / "fixture.log"
     cmd = [binary, export, fixture, here, CONTEXT]
     started = time.monotonic()
