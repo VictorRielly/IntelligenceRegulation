@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 09:45 UTC, faster protocol, candidate A: killed on this Mac [MEASURED by Sol, clean quiet-machine set of 7; read
+    by Claude]:** the lookup tree that would replace the helper columns costs 44.9 ms of GPU time per 8B block before any
+    privacy masking, against 16.3 ms for the work it would remove (x2.75 slower), on the same binary and the same trained
+    block, whose lookup data Astra first checked word for word. The masking work is therefore not started; the current
+    protocol stays. Next under D95 is candidate B (packed values), judged first by the same kind of GPU-time test.
     **Dec 2, 09:25 UTC, receipt size, endpoint plane (tick 91) [READ from the code by the researcher; citations checked
     by Claude]:** the assumption that the endpoint plane starts at offset 0 lives in two places only (the argument's
     endpoint table and the verifier's endpoint check); every other reader takes offsets from the slices. Changing the
