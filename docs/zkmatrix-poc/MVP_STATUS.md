@@ -976,6 +976,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 00:10 UTC, Lean for J: the commitment's later levels are proved sound, inside the code's
+    error budget [Claude Lean agent; checked by Claude].** For the small receipt's tower, a cheating
+    prover passes the later levels with probability at most 2^-107.2 per block tower (the code budgets
+    2^-107.1 for them) and 2^-106.3 for J's own tower (budget 2^-105.8). The proof works for any fold
+    width, so a denser first fold (D89) can reuse it. Still to do: the first level, and tying the
+    proof's code to the exact encoder in the prover. Merged locally.
     **Dec 1, 23:41 UTC, Lean for J: the commitment's hash trees are covered too [Claude Lean agent;
     checked by Claude].** The hiding result of 23:16 now includes every hash-tree root, path and
     opened salt of the tower's later levels: a distinguisher's advantage is at most about 2^-216.
