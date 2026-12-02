@@ -978,6 +978,14 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 12:02 UTC, speed, batch 4 measured [MEASURED by Astra on a quiet machine, every set sampled for outside
+    load; read by Claude]:** batch 4 (D89 step 1, more GPU offload) makes J's stream 31% faster, from 18.3 to 24.0 proved
+    positions a second (medians, alternating base and batch 4, 216 receipts all verified), slightly above the 19 to 23
+    priced; D86's factor drops from 195x to 149x. On the 8B small receipt (synthetic weights, 32 blocks, six workers) the
+    proving time drops 26%, from 10.17 s to 7.51 s (median of three matched pairs). Three earlier timing sets were voided
+    by outside load (one by an unrelated project's build, two by the coordinator's own whole-tree git commands) and
+    repeated; no number here comes from a voided set. Records: `results/zk60_astra_d89_20261202/J_STREAM_TIMING.json` and
+    `J31_PROVING_WALL.json` (kept on the machine until Astra clears them for publication).
     **Dec 2, 10:20 UTC, faster protocol, candidate B: killed for speed too [MEASURED by Sol, clean sampled set; read by
     Claude]:** the commitment work B would shrink is 13.7 ms of GPU time in a 272.7 ms block, so even B's best case makes a
     block only 1.01 to 1.08 times faster, below the 1.1 line. With A and B both closed, the faster-protocol exploration
