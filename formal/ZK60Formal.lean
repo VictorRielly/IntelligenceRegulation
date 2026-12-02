@@ -741,3 +741,6 @@ import ZK60Formal.B6bFirstSound
 import ZK60Formal.JBlockFirst
 import ZK60Formal.B6bFirstExec
 import ZK60Formal.B6bFirstExecSpec
+import ZK60Formal.B6bFirstFS
+import ZK60Formal.B6bFirstNest
+import ZK60Formal.B6bFirstExtract
