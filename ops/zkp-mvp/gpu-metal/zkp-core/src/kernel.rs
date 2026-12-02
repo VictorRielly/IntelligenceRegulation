@@ -42,6 +42,9 @@ pub fn launch_ordered_checks<T: Send, E: Send>(
     if count < SERIAL_CHECKS {
         return (0..count).map(body).collect();
     }
+    // Borrow the callback: `&F` is `Send` because `F: Sync`, which Rayon's
+    // `map` requires; `F` itself need not be `Send`.
+    let body = &body;
     let results: Vec<_> = (0..count).into_par_iter().with_min_len(CHECK_GRAIN)
         .map(body).collect();
     results.into_iter().collect()
