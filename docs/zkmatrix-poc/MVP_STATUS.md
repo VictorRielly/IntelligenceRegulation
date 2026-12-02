@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 02:26 UTC, Lean for J: a runnable checker for the commitment's later levels, proved to
+    accept exactly what the soundness model accepts [Claude Lean agent; gated by Claude].** Lean now
+    holds an executable version of the small receipt's tower check for its later levels, with proofs
+    that it accepts exactly when each step's conditions hold. On 162 real cases exported from the
+    Rust (accepted ones and many kinds of damage, including J's installed geometry) it agrees with the
+    code every time. The full prover suite passes on the merged code (1,080 tests). Merged locally.
     **Dec 2, 00:48 UTC, portability: one GPU kernel source for Apple and NVIDIA passes its first test
     (D97) [MEASURED by a Claude agent on the M3 Ultra; read back by Claude].** The prover's core
     transform (the NTT), written once in CubeCL, gives exactly the same output as our hand-written
