@@ -49,6 +49,9 @@ pub struct Outcome {
     pub label: String,
     pub run_id: String,
     pub passed: u32,
+    /// lines the step printed as its own result (ending in "PASS" or containing "-> EQUAL"), for steps that are
+    /// not cargo test runs (the CubeCL spike prints these instead of `test result:` lines)
+    pub own_results: u32,
     pub log: PathBuf,
 }
 
@@ -103,7 +106,11 @@ impl Run {
         let log_text = fs::read_to_string(&log).unwrap_or_default();
         let run_id = fs::read_to_string(&json).ok().and_then(|j| json_str(&j, "run_id")).unwrap_or_else(|| "none".to_string());
         let mut passed = 0u32;
+        let mut own_results = 0u32;
         for line in log_text.lines() {
+            if line.trim_end().ends_with("PASS") || line.contains("-> EQUAL") {
+                own_results += 1;
+            }
             if line.starts_with("test result") || line.contains("AXIOMS OK") || line.contains("Build completed successfully") {
                 println!("   {line}");
             }
@@ -130,15 +137,15 @@ impl Run {
             self.summary();
             return Err(format!("step {full} FAILED: {p}"));
         }
-        println!("   step {full} ok, guard run id {run_id}, {passed} tests passed");
-        self.outcomes.push(Outcome { label: full, run_id, passed, log });
+        println!("   step {full} ok, guard run id {run_id}, {}", result_text(passed, own_results));
+        self.outcomes.push(Outcome { label: full, run_id, passed, own_results, log });
         Ok(())
     }
 
     pub fn summary(&self) {
         println!("\nzk {}: steps run (logs in {})", self.suite, self.dir.display());
         for o in &self.outcomes {
-            println!("   {:<28} guard run {}  passed {}", o.label, o.run_id, o.passed);
+            println!("   {:<28} guard run {}  {}", o.label, o.run_id, result_text(o.passed, o.own_results));
         }
     }
 
@@ -184,6 +191,18 @@ impl Run {
         let target = std::env::var_os("ZK60_CHECKS_TARGET_DIR").map(PathBuf::from).unwrap_or_else(|| tmp_root().join("target"));
         println!("   cargo target dir: {}", target.display());
         Ok((native.join("hashline/Cargo.toml"), fixtures, target))
+    }
+}
+
+/// How a step's result reads: the cargo test count when there is one, else the step's own PASS / EQUAL lines,
+/// else just "ok" (the exit code was already required to be 0).
+fn result_text(passed: u32, own_results: u32) -> String {
+    if passed > 0 {
+        format!("{passed} tests passed")
+    } else if own_results > 0 {
+        format!("ok, {own_results} PASS/EQUAL result lines")
+    } else {
+        "ok".to_string()
     }
 }
 

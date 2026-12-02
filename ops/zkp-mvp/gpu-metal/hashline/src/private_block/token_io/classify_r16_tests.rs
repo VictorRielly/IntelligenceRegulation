@@ -568,20 +568,59 @@ fn d96_resident_block_types_offer_no_write_path() {
             assert!(hits.iter().all(|l| allowed(l)), "D96 (i): {name} holds interior mutability: {hits:?}");
         }
     }
+    // every `.rs` file under `src/`, recursively: an `impl` of a resident type in ANY file is checked
+    fn rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let mut ents: Vec<_> = std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())).map(|e| e.unwrap().path()).collect();
+        ents.sort();
+        for p in ents {
+            if p.is_dir() {
+                rs_files(&p, out);
+            } else if p.extension().map_or(false, |x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    let mut files = Vec::new();
+    rs_files(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    assert!(files.len() >= 10, "the source tree was not found ({} files)", files.len());
     let mut impls = 0;
-    for (text, ty) in [(&pb, "BlockPublic"), (&pb, "AttentionPublic"), (&pb, "FeedForwardPublic"), (&rf, "KeptBlock")] {
-        for (i, _) in text.match_indices(&format!("\nimpl {ty} {{")) {
-            let body = code(item(&text[i + 1..], &format!("impl {ty} {{")).as_str());
-            assert!(!body.contains("&mut self"), "D96 (i): an inherent method of {ty} takes &mut self");
-            assert!(!body.contains("unsafe"), "D96 (i): an inherent method of {ty} uses unsafe");
+    for path in &files {
+        let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let lines: Vec<&str> = text.lines().collect();
+        for (n, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            let t = t.strip_prefix("unsafe ").unwrap_or(t);
+            if !(t.starts_with("impl ") || t.starts_with("impl<")) {
+                continue;
+            }
+            let header = t.split('{').next().unwrap_or("").trim();
+            // the implemented type: after " for " in a trait impl, else after `impl` and any generics
+            let target = match header.rsplit_once(" for ") {
+                Some((_, ty)) => ty.trim(),
+                None => header.strip_prefix("impl").unwrap().trim_start().split_once("> ").map_or(header.strip_prefix("impl").unwrap().trim(), |(_, ty)| ty.trim()),
+            };
+            // a path-qualified name (`crate::private_block::BlockPublic`) is the same type: compare its last segment
+            let target = target.rsplit("::").next().unwrap_or(target);
+            let Some(ty) = ["BlockPublic", "AttentionPublic", "FeedForwardPublic", "KeptBlock"].into_iter().find(|ty| target == *ty || target.starts_with(&format!("{ty}<"))) else { continue };
+            let indent = &line[..line.len() - line.trim_start().len()];
+            // the body: to the first later line that is exactly the closing brace at this indent (or a one-line item)
+            let end = if line.trim_end().ends_with('}') { n } else { lines[n + 1..].iter().position(|l| l.trim_end() == format!("{indent}}}")).map(|k| n + 1 + k).unwrap_or_else(|| panic!("{}: impl {ty} not closed", path.display())) };
+            let body = code(&lines[n..=end].join("\n"));
+            let at = format!("{} line {}", path.strip_prefix(env!("CARGO_MANIFEST_DIR")).unwrap_or(path).display(), n + 1);
+            assert!(!body.contains("&mut self"), "D96 (i): an impl of {ty} ({at}) takes &mut self");
+            assert!(!body.contains("-> &mut") && !body.contains("-> Option<&mut"), "D96 (i): an impl of {ty} ({at}) hands out a &mut");
+            assert!(!body.contains("unsafe"), "D96 (i): an impl of {ty} ({at}) uses unsafe");
+            for tr in ["DerefMut", "AsMut", "BorrowMut", "IndexMut"] {
+                assert!(!header.contains(tr), "D96 (i): {ty} implements {tr} ({at})");
+            }
             impls += 1;
         }
     }
-    assert!(impls >= 4, "the inherent impls were not found ({impls})");
+    assert!(impls >= 4, "the impls were not found ({impls})");
     for f in ["accuracy_public.rs", "accuracy_precision.rs", "accuracy_groups.rs", "accuracy_tables.rs"] {
         assert!(!code(src(&format!("src/private_block/{f}")).as_str()).contains("&mut self"), "D96 (i): {f} has a &mut self method");
     }
-    eprintln!("D96 | (i) the resident block types: no interior mutability but BlockPublic::lookup_digest (write-once cache), no &mut self or unsafe in {impls} inherent impls");
+    eprintln!("D96 | (i) the resident block types: no interior mutability but BlockPublic::lookup_digest (write-once cache), no &mut self, no handed-out &mut, no unsafe in {impls} impls across {} source files", files.len());
 }
 
 // ------------------------------------------------------------------ the real item's activations

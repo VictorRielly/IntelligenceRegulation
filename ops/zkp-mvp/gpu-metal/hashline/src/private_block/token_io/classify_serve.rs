@@ -78,7 +78,7 @@ pub(super) struct ResidentClassifier {
     /// [A26] each block as a `run::fork::KeptBlock`: placed where it lives for the server's
     /// life, with the digest and the CS-1 / CS-4 pass at its own stage shape made on that very
     /// object at startup. Shared by `&` only. The verifier server never reads the records.
-    pub blocks: Vec<std::sync::Arc<KeptBlock>>,
+    blocks: Vec<std::sync::Arc<KeptBlock>>,
     pub bound: super::super::classify_tied::BoundClassifierTables,
     pub policies: Vec<String>,
     pub startup_s: f64,
@@ -111,6 +111,11 @@ fn uint_flag(f: &[(String, String)], k: &str, default: usize, lo: usize, hi: usi
 }
 
 impl ResidentClassifier {
+    /// the resident blocks, read-only: nothing outside this type can add, replace or mutate one.
+    pub(super) fn blocks(&self) -> &[std::sync::Arc<KeptBlock>] {
+        &self.blocks
+    }
+
     /// **The startup**: the digest pass keeping every block, each kept object's digest checked
     /// against the pass's record, the tied tables derived once and bound to every admitted
     /// policy. A failure refuses the start.
@@ -167,7 +172,7 @@ impl ResidentClassifier {
             js(&std::env::var("HL_GPU").unwrap_or_else(|_| "unset".into())),
             js(&self.p.ex.variant),
             js(self.p.profile),
-            self.blocks.len(),
+            self.blocks().len(),
             js(&hex(&self.p.model.identity())),
             self.policies.iter().map(|p| js(p)).collect::<Vec<_>>().join(","),
             self.startup_s
@@ -546,7 +551,7 @@ fn prove_one(srv: &ResidentClassifier, cfg: &ProveCfg, req: &ProveRequest, run_g
     with_captured_events(|| -> Result<(), String> {
         srv.admitted(need(&req.flags, "--policy")?)?;
         let whole = content_of(&req.flags)?;
-        prove_with_public(&req.flags, Some(SharedProve { p: &srv.p, bound: &srv.bound, whole: &whole, claim: None, blocks: Some(&srv.blocks), witness_budget: cfg.witness_budget, run_gate }))
+        prove_with_public(&req.flags, Some(SharedProve { p: &srv.p, bound: &srv.bound, whole: &whole, claim: None, blocks: Some(srv.blocks()), witness_budget: cfg.witness_budget, run_gate }))
     })
 }
 
@@ -770,7 +775,7 @@ fn check_one(srv: &CheckServer, req: &CheckRequest) -> Result<f64, String> {
         let mut tp = Instant::now();
         let (st, segs, published) = door_statement(&r.p, &r.bound, &policy, &r.label, art, &mut tp)?;
         let t = Instant::now();
-        verify_classify_run_with(&st, &mut KeptResidentBlocks(&r.blocks), &r.bound, &segs, VerifierPolicy { min_whole_run_bits: srv.min_bits }).map_err(|e| format!("chunk run {}: {e}", art.display()))?;
+        verify_classify_run_with(&st, &mut KeptResidentBlocks(r.blocks()), &r.bound, &segs, VerifierPolicy { min_whole_run_bits: srv.min_bits }).map_err(|e| format!("chunk run {}: {e}", art.display()))?;
         let verify_s = t.elapsed().as_secs_f64();
         verify_total += verify_s;
         drop(segs);
