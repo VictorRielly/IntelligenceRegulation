@@ -1,0 +1,6 @@
+backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  64 rows x 2^16 columns (1 chunk(s) a column): cubecl EQUAL  hashline-kernels EQUAL  -> PASS
+    runs 50, median ms: hashline GPU 0.081 wall 0.279 | CubeCL GPU 0.066 wall 0.260 | ratio GPU x0.815 wall x0.932
+  512 rows x 2^16 columns (4 chunk(s) a column): cubecl EQUAL  hashline-kernels EQUAL  -> PASS
+    runs 50, median ms: hashline GPU 0.512 wall 0.728 | CubeCL GPU 0.542 wall 0.721 | ratio GPU x1.058 wall x0.991
+blake3 leaves: PASS
