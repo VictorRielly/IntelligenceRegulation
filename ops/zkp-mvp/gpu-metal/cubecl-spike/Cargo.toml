@@ -3,23 +3,29 @@ name = "cubecl-spike"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "D97 part 1: a Goldilocks NTT written once in CubeCL, checked word for word against zkp-core's CPU NTT and hashline's hand-written Metal NTT, and timed against the latter"
+description = "D97: a Goldilocks NTT (plain and hiding) and BLAKE3 leaves (unkeyed and keyed) written once in CubeCL, checked word for word against zkp-core's CPU and hashline's hand-written Metal kernels, and timed against the latter. Test-only: seeded coins."
 
 # A standalone crate (its own Cargo.lock, its own target directory): it is not
 # a member of any workspace, and nothing in hashline or zkp-core depends on it.
 [workspace]
 
 [features]
-default = ["native", "wgpu-msl"]
+# Only the native Metal runtime by default (hardening, D97 port condition 1).
+default = ["native"]
 # CubeCL's native Metal runtime (cubecl-metal: CubeCL IR -> MSL, Metal API).
 native = ["cubecl/metal-native"]
-# CubeCL's wgpu runtime with the MSL compiler (wgpu passthrough on Metal).
+# Optional cross-check: CubeCL's wgpu runtime with the MSL compiler (wgpu
+# passthrough on Metal; brings wgpu and naga). `--features wgpu-msl`.
 wgpu-msl = ["cubecl/wgpu-msl"]
 
 [dependencies]
 # Pinned exactly: 0.11.4 is the newest stable release (2026-11-09); the only
 # newer one, 0.12.0-pre.3, is a pre-release.
-cubecl = { version = "=0.11.4" }
+# default-features = false: CubeCL's default features switch on
+# cubecl-runtime's `persistence` (an embedded database, turso, with tokio
+# behind it) and the stdlib crate, none of which the kernels need. `std` is
+# what the Metal runtime needs.
+cubecl = { version = "=0.11.4", default-features = false, features = ["std"] }
 zkp-core = { path = "../zkp-core" }
 # The prover's Metal NTT through its public API (metal_commit + columns).
 hashline = { path = "../hashline", features = ["gpu-metal"] }
@@ -34,3 +40,11 @@ opt-level = 3
 codegen-units = 16
 lto = false
 debug = false
+
+# Hardening (D97 port condition 1): cubecl-metal 0.11.4 depends on cubecl-cpp
+# WITH its default features, and those turn on cubecl-runtime's `persistence`
+# (turso) even under `default-features = false` above. vendor/cubecl-metal-0.11.4
+# is the crates.io source (checksum 888e4a69...8843d64, upstream git d092bd99)
+# with one added line, `default-features = false` on that dependency.
+[patch.crates-io]
+cubecl-metal = { path = "vendor/cubecl-metal-0.11.4" }

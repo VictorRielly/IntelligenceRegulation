@@ -195,12 +195,180 @@ hashline's Metal kernels. Guard run `a675030e3893`, 50 runs, median GPU time:
 Part 1 passes. Under D97 the prover's dependencies do not change unless a port is decided;
 nothing in `hashline` or `zkp-core` was modified.
 
+## Hardening (2026-12-02, branch `claude/cubecl-hardening`)
+
+This section answers D97's "before any port" conditions on this Mac. Raw outputs are in
+`logs/hardening_*.txt`. `hashline` and `zkp-core` are still unchanged. The crate is test-only:
+every coin in it is seeded (SplitMix64 and `ZkRng::new`), and no seeded path may ship.
+
+**Short answer.**
+- Every kernel now has 64-bit-safe addressing.
+- A real matrix of more than 2^32 words (34.4 GB a buffer) gives the CPU's words and leaves.
+- 64-bit addressing costs 1-3 % of GPU time where it is used. Below 2^32 elements a launch keeps
+  32-bit addressing at no cost.
+- The hiding (`MODE_ZK`) encoding and keyed BLAKE3 are byte-identical to the prover at 2^12 to
+  2^21, up to the salted Merkle root.
+- The turso database is gone from the build.
+
+### 1. Addressing
+
+- **Choice:** every kernel is `#[cube(launch_unchecked, address_type = "dynamic")]`:
+  `k_head`, `k_tail`, `k_b3_chunk`, `k_b3_merge`, `k_b3_pair`, `k_probe`, and the test kernels
+  `k_addr_probe`, `k_fill`, `k_gather_rows` and `k_gather_cols`.
+- **Per launch:** the host passes `AddressType::from_len` of the largest buffer. That is 32-bit up
+  to u32::MAX elements and 64-bit above. A forced 32-bit launch on a larger buffer is refused.
+- **Offsets:** every global index is formed in `usize` by one named function:
+  - `row_off(r, log) = r << log`, for the NTT rows;
+  - `pad_off(r, q) = r * q`, for the ZK pads;
+  - `enc_off(e, nn, j) = e * nn + j`, for the BLAKE3 words;
+  - `cv_off(c, nn, j) = (c * nn + j) * 8`, for the chaining values;
+  - `leaf_off(j) = j * 8`, for the digests.
+
+  In-row positions (< 2^31) and twiddle indices (< 2^max_log) stay in u32.
+- **Chunk arithmetic:** BLAKE3 now counts rows per chunk (at most 128), not bytes, so
+  `rows * 8` can no longer overflow.
+- **Host sizes:** every size goes through `checked_mul` and returns an explicit error; there are
+  no truncating `as` casts. Zero rows launch nothing (NTT). A column of zero rows hashes the empty
+  input, as `hash_columns_keyed` does (BLAKE3). Short buffers and `MODE_ZK` without pads are
+  refused before any launch.
+- **Offset probe (`addr`, part of `all`):** the kernels' own offset functions run on the device
+  at 36 offsets, 17 of them above u32::MAX (up to about 2^51).
+  - With 64-bit addressing they equal exact u64 arithmetic.
+  - With 32-bit addressing they equal the value mod 2^32, which shows the probe detects a wrap.
+- **Real buffer (`large`, guard run `60d32513ff8e`):** 2049 x 2^21 = 4,297,064,448 words, so
+  byte offsets reach 34.4 GB.
+  - The matrix is filled on the device, then the forward NTT of every row (64-bit picked
+    automatically), then the column leaves, plain and keyed.
+  - Rows 0, 1, 2047 and 2048 were compared whole with zkp-core's CPU NTT. Row 2048 lies entirely
+    above word 2^32.
+  - 64 columns were compared across all 2049 rows, and those columns' leaves plain and keyed.
+  - All equal. The run took 15.7 s of wall time. The guard sampled a peak RSS of 1.45 GiB, but
+    its `ps` sampling does not count the two 34.4 GB Metal buffers, so plan for about 70 GB.
+- **Cost (`bench-addr 50`, guard run `32d1db307173`):** median GPU time, the same kernels
+  launched both ways, alternating run by run.
+
+| shape | hashline | CubeCL U32 | CubeCL U64 | U64 / U32 |
+|---|---|---|---|---|
+| NTT 2^20 x 1 | 0.283 ms | 0.249 | 0.252 | x1.012 |
+| NTT 2^21 x 1 | 0.328 ms | 0.278 | 0.282 | x1.014 |
+| NTT 2^20 x 16 | 2.086 ms | 1.857 | 1.909 | x1.028 |
+| NTT 2^21 x 16 | 4.220 ms | 3.816 | 3.908 | x1.024 |
+| leaves 64 x 2^16 | | 0.059 | 0.062 | x1.051 |
+| leaves 512 x 2^16 | | 0.552 | 0.567 | x1.027 |
+
+  The U32 and U64 outputs were asserted equal. Against hashline, the 64-bit NTT is still
+  x0.86-0.93.
+
+### 2. The hiding NTT start (`MODE_ZK`)
+
+- **What the head does:** it builds hashline's mode-2 input, which is zkp-core
+  `encode_buffer.rs` `initialize_row`. For i < n the input is (c_i - pad_i [i < q]) * h^i. For
+  n <= i < n + q it is (pad_j, or pad_j - pad_{n+j} when n + j < q) * h^i. Above that it is zero.
+  The coset generator is 7.
+- **Shapes:**
+  - inv_rate 2, 3 rows, q = 280 (the A8 shape's q), encoded widths 2^12 to 2^21;
+  - 300 rows at 2^12, more than one BLAKE3 chunk a column;
+  - inv_rate 8 with q = 600 > n = 512, the pad-difference branch.
+- **Coins:** fixed, from `ZkRng::new` with a seed, drawn in the prover's order (pads, then salts).
+- **References:**
+  - the prover's own CPU commitment, `pcs::commit_zk_owned_with_tag` on zkp-core's `Cpu`
+    backend, with the same coins (asserted);
+  - hashline's `gpu::metal_commit_zk` (encoding read through `columns`, and its leaves).
+- **Result (`zk`, part of `all`, guard run `763fdc5d78f4`):** at every shape, under both the
+  legacy tag and a keyed profile tag, these are equal word for word:
+  - the encoding: CPU, CubeCL 32-bit, CubeCL 64-bit and hashline;
+  - the column leaves: CPU, CubeCL (both widths) and hashline;
+  - the salted Merkle root: CubeCL's, computed on the device, against the CPU commitment's
+    root.
+
+  Example digests (first 16 hex digits of BLAKE3 of the words): 2^12 encoding
+  `1fd064849752f501`, 2^21 encoding `ca7a9e29d1614655`; 2^21 keyed salted root `cb883b0cce685c3b`.
+  All 24 rows are in `logs/hardening_all.txt`.
+
+### 3. Keyed BLAKE3 (`keyed = 1`, D19)
+
+- **The kernels:** `k_b3_chunk` and `k_b3_merge` take the key and a comptime `keyed` switch.
+  Under a key the key replaces the IV, and KEYED_HASH goes into every flag word. These are
+  hashline's `HashArgs.keyed` semantics, and `blake3::Hasher::new_keyed`'s.
+- **Salting and the tree:** a new `k_b3_pair` computes the 64-byte keyed hash that salts a leaf
+  (`salt_leaf_keyed`, the leaf key). The same kernel joins two Merkle nodes (`hash_pair_keyed`,
+  the node key). With it, the whole salted tree of a ZK commitment runs on the device.
+- **Keys:** they come from `HashTag::for_profile("cubecl-spike/d97-hardening/keyed-test/1")`, the
+  prover's own derivation.
+- **Results:**
+  - Leaves of 64 rows (1 chunk) and 512 rows (4 chunks) x 2^16 columns, plain and keyed, equal
+    the CPU, hashline's `k_hash_chunk`/`k_hash_merge` with `keyed = 1`, and `blake3::keyed_hash`
+    spot checks.
+  - Zero rows equal the hash of the empty input.
+  - Keyed GPU time against hashline (guard run `2307bcb0daac`, median of 50): x0.845 at 64 rows
+    and x1.013 at 512 rows. The plain figures were x0.856 and x1.005.
+
+### 4. Dependencies
+
+- **Manifest:** `cubecl = { version = "=0.11.4", default-features = false, features = ["std"] }`.
+  The default crate feature is now `native` only; `wgpu-msl` is optional.
+- **The audit's fix alone is not enough on the native backend.** cubecl-metal 0.11.4 depends on
+  cubecl-cpp with its default features, and those switch on cubecl-runtime's `persistence`
+  (turso) anyway.
+- **Patch:** a `[patch.crates-io]` points cubecl-metal at `vendor/cubecl-metal-0.11.4`.
+  - The vendored copy is the crates.io source: checksum
+    `888e4a690a66a484e8fec9e61598b0af1c44a6af20fed64d7c8fd4e628843d64`, upstream git `d092bd99`,
+    18 files, 148 KB, licences included.
+  - It has one added manifest line: `default-features = false` on cubecl-cpp.
+  - An upstream fix would retire the patch.
+- **Crate counts** (unique packages, `cargo tree -e normal,build`, including hashline and
+  zkp-core):
+
+| graph | before | after |
+|---|---|---|
+| macOS build, native Metal only | 342 | **200** |
+| macOS build, native + wgpu-msl | 370 | 231 |
+| default features, all targets | 476 | 230 |
+| `Cargo.lock` entries | 530 | 366 |
+
+- **turso, turso_core and their tree:** gone from the lockfile and from every build graph.
+- **tokio, rustls and ring:** in no macOS build graph, for any feature. They remain only as
+  `Cargo.lock` entries that no feature of this crate reaches: rustls and ring through cubecl's
+  optional cpu/cuda/hip backends (cubecl-llvm, tracel-llvm-bundler, ureq), tokio through
+  wasm-bindgen-futures (wasm only). `cargo tree --target all --all-features -i rustls` prints
+  nothing.
+- **Lockfile SHA-256:** `35a85c7f7a7e46fe31111fb254419963f6c07826b915cdc5847f603c4d0718ca`.
+- **Build:** the clean guarded build took 59 s (guard run `2ca226299f45`, `-j 8`, peak RSS
+  4.1 GiB).
+
+### 5. One command
+
+`target/release/cubecl-spike all` runs probe, identity (plain NTT and commitment encoding, 32- and
+64-bit), zk (`MODE_ZK`, unkeyed and keyed leaves, salted roots), blake3 (unkeyed, keyed, zero
+rows) and addr. It prints one PASS/FAIL line per part and exits non-zero on any mismatch or
+error. It ran in 8.3 s, all PASS, in guard run `763fdc5d78f4`.
+
+`all --large` adds the real-buffer run. That run needs about 70 GB of device memory; give the
+guard `--need-gib 80`.
+
+### What remains for a port
+
+- The pruned NTT head (A28, `k_ntt_head_pruned`): a speed shortcut, not ported. hashline picks it
+  for rows whose nonzero words lie below half the width. The words are the same.
+- The fused DIF-INTT to DIT-FWD path (`HL_METAL_FUSED_RS`, off by default): a speed shortcut, not
+  ported.
+- The opening side is not in the spike: the column gather and the folds with pads
+  (`fold_rows_with_pads`). Neither are the sumcheck and Fiat-Shamir kernels.
+- Part 2 (CUDA) is still open. It must re-run `all` and its digests on an NVIDIA machine.
+  - On CUDA, 64-bit addressing may cost differently.
+  - CUDA has no unified memory, so the large run needs a 70 GB-class card or a smaller variant.
+- The cubecl-metal patch should go upstream, or be carried as a reviewed vendored crate.
+- Production randomness: a port takes its pads and salts from `ZkRng::from_os`, as the prover
+  does. Nothing seeded may ship.
+
 ## Reproduce
 
 ```
 cargo build --release --locked --manifest-path ops/zkp-mvp/gpu-metal/cubecl-spike/Cargo.toml
-target/release/cubecl-spike probe | identity | bench <runs> [rows] | blake3 <runs>
-SPIKE_BACKEND=wgpu target/release/cubecl-spike all
+target/release/cubecl-spike all [--large]       # every identity check; non-zero on any mismatch
+target/release/cubecl-spike probe | identity | zk | blake3 <runs> | addr | large
+target/release/cubecl-spike bench <runs> [rows] | bench-addr <runs>
+# the wgpu-MSL backend: build with --features wgpu-msl, run with SPIKE_BACKEND=wgpu
 ```
 
 (Run every build and GPU run through `scripts/zk60_resource_guard.py`, classes `build` and

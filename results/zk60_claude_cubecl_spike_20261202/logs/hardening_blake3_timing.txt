@@ -1,0 +1,12 @@
+== blake3  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  64 rows x 2^16 columns (1 chunk(s) a column) plain : cpu 94e2ed70e48b83cd  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  64 rows x 2^16 columns (1 chunk(s) a column) keyed : cpu dbb9993d7a1d1594  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+    plain runs 50, median GPU ms: hashline 0.125 | CubeCL 0.107 | ratio x0.856
+    keyed runs 50, median GPU ms: hashline 0.125 | CubeCL 0.106 | ratio x0.845
+  512 rows x 2^16 columns (4 chunk(s) a column) plain : cpu c221dd0ebb2d7317  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+  512 rows x 2^16 columns (4 chunk(s) a column) keyed : cpu 2f3506e184b8d275  cubecl EQUAL  cubecl(64-bit addr) EQUAL  hashline-kernels EQUAL  -> PASS
+    plain runs 50, median GPU ms: hashline 0.516 | CubeCL 0.519 | ratio x1.005
+    keyed runs 50, median GPU ms: hashline 0.516 | CubeCL 0.523 | ratio x1.013
+  0 rows x 256 columns plain : cubecl EQUAL the CPU (BLAKE3 of the empty input) -> PASS
+  0 rows x 256 columns keyed : cubecl EQUAL the CPU (BLAKE3 of the empty input) -> PASS
+blake3 leaves: PASS

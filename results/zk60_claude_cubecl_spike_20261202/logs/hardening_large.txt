@@ -1,0 +1,14 @@
+== large  backend: cubecl-metal (native Metal runtime, CubeCL's MSL compiler)
+  2049 x 2^21 = 4297064448 words (u32::MAX = 4294967295), 34376515584 bytes a buffer; device max allocation 179357827072 bytes
+  fill + NTT on the device (U64 addressing): 3.15 s
+  leaves (plain) on the device: 0.56 s
+  leaves (keyed) on the device: 0.55 s
+  CPU reference (32 threads, 2049 rows): 11.14 s
+  row 0    (words 0 .. 2097151): cpu 41ca6ceea826cfc6 cubecl 41ca6ceea826cfc6 -> EQUAL
+  row 1    (words 2097152 .. 4194303): cpu 214f2c89167529ec cubecl 214f2c89167529ec -> EQUAL
+  row 2047 (words 4292870144 .. 4294967295): cpu 1c7161072fc9ef39 cubecl 1c7161072fc9ef39 -> EQUAL
+  row 2048 (words 4294967296 .. 4297064447): cpu 644820abc18173c9 cubecl 644820abc18173c9 -> EQUAL
+  64 columns x 2049 rows: cpu 2771b9fb80747781 cubecl 2771b9fb80747781 -> EQUAL
+  leaves of those 64 columns (plain): cpu c055e1e6b007bc44 cubecl c055e1e6b007bc44 -> EQUAL
+  leaves of those 64 columns (keyed): cpu 9c83ad03bf5f2e83 cubecl 9c83ad03bf5f2e83 -> EQUAL
+large: PASS
