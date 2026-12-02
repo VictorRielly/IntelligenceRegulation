@@ -11,8 +11,8 @@ into one order. This is the single list of what comes next and what waits on wha
 | **Lean for J** (D63, D85 (3), D87): the two production statements for the pilot profile | Claude Lean agents, one lane at a time | J1, J4 done; J2 and J3 done for the later rungs; J5 running |
 | **CubeCL backend** (D97): one GPU kernel source for Metal and CUDA | Claude agent | part 1 (Metal, this Mac) running |
 | **8B small receipt** (D90) | Antigravity | built and merged locally (38.4 MB); follow-ups: a stream with its D86 factor, then trained 8B weights |
-| **Small-receipt next step** (D89) | Sol (review), Astra (gate) | waiting for their quota reset (Dec 2, 07:02 UTC): batch 4's GPU offload first |
-| **Faster protocol, candidate A** (D80, D95) | Sol and Astra | waiting for their reset; on a branch of its own |
+| **Small-receipt next step** (D89) | Sol (review), Astra (gate) | back on Dec 2 at 05:26 UTC, briefed in the coordination file: batch 4's GPU offload first, then step 2's design note |
+| **Faster protocol, candidate A** (D80, D95) | Sol and Astra | back on Dec 2; on a branch of its own |
 | **Research ticks** | Claude researcher, every 4 hours | running; commits locally |
 | **Publication** | console | all pushes held until the console says (local branch ahead) |
 
