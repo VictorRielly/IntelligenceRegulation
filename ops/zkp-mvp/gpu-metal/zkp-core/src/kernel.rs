@@ -30,6 +30,23 @@ pub fn launch_try_tiles<T: Send, E: Send>(
     outcomes.into_iter().collect()
 }
 
+/// Run independent checks using the caller's Rayon pool. Publish results and
+/// the first error in sampler order, not worker completion order. Do not use
+/// this for a body that draws coins or mutates the transcript.
+pub fn launch_ordered_checks<T: Send, E: Send>(
+    count: usize,
+    body: impl Fn(usize) -> Result<T, E> + Sync,
+) -> Result<Vec<T>, E> {
+    const SERIAL_CHECKS: usize = 24;
+    const CHECK_GRAIN: usize = 4;
+    if count < SERIAL_CHECKS {
+        return (0..count).map(body).collect();
+    }
+    let results: Vec<_> = (0..count).into_par_iter().with_min_len(CHECK_GRAIN)
+        .map(body).collect();
+    results.into_iter().collect()
+}
+
 /// Compute indexed partials on the pool, then combine in increasing tile order.
 pub fn launch_reduce<A: Send>(
     tiles: usize,
@@ -56,6 +73,22 @@ mod tests {
                 });
                 assert_eq!(got, Err(1));
                 assert_eq!(out, std::array::from_fn(|i| i / 4));
+            });
+        }
+    }
+
+    #[test]
+    fn ordered_checks_keep_positions_and_first_error_across_pools() {
+        for workers in [1, 3, 8] {
+            rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(|| {
+                // Includes duplicate values and a non-multiple tail.
+                let positions: Vec<_> = (0..127).map(|i| 13 * i % 41).collect();
+                assert_eq!(launch_ordered_checks(positions.len(), |i| Ok::<_, usize>(positions[i])),
+                    Ok(positions));
+                assert_eq!(launch_ordered_checks(127, |i| {
+                    if i == 9 || i == 101 { Err(i) } else { Ok(i) }
+                }), Err(9));
+                assert_eq!(launch_ordered_checks(3, |i| if i == 2 { Err(i) } else { Ok(i) }), Err(2));
             });
         }
     }

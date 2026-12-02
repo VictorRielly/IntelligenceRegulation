@@ -1,11 +1,11 @@
 //! D84 W2 batching kernels shared by prover and CPU verifier.
 
-#[cfg(test)]
 use super::CpuTiledRowEncoder;
 use super::{Error, Fp, Fp2, NttTables, WideRowEncoder};
 use zkp_core::kernel::launch_tiles;
 
 const TILE_WORDS: usize = 1 << 12;
+const PARALLEL_BAT_LOG: u32 = 16;
 
 #[cfg(test)]
 fn generator_message(
@@ -26,7 +26,7 @@ fn generator_message(
         pairs,
         ntt,
         coset,
-        &CpuTiledRowEncoder,
+        None,
     )
 }
 
@@ -37,7 +37,7 @@ pub(super) fn generator_message_with(
     pairs: &[(usize, Fp2, Fp2)],
     ntt: &NttTables,
     coset: Fp,
-    encoder: &dyn WideRowEncoder,
+    encoder: Option<&dyn WideRowEncoder>,
 ) -> Result<(), Error> {
     let domain = 1usize.checked_shl(row_log).ok_or(Error::Geometry)?;
     if row_log > ntt.max_log
@@ -47,17 +47,29 @@ pub(super) fn generator_message_with(
     {
         return Err(Error::Geometry);
     }
-    // Each lane accumulates the same ordered duplicate positions as before.
-    // The caller gives a fresh zeroed two-lane scratch buffer.
+    // Use the same accumulation order for repeated positions in both lanes.
+    // For large builtin CPU BATs, scatter directly into the bit-reversed
+    // coefficient slots. An explicit encoder (including the prover's
+    // Metal path) continues to receive the original natural input layout.
+    let parallel_cpu = encoder.is_none() && row_log >= PARALLEL_BAT_LOG;
     launch_tiles(scratch, domain, |lane, tile| {
         for &(at, a, _) in pairs {
             let v = if lane == 0 { a.c0 } else { a.c1 };
-            tile[at] = tile[at].add(v);
+            let slot = if parallel_cpu {
+                at.reverse_bits() >> (usize::BITS - row_log)
+            } else {
+                at
+            };
+            tile[slot] = tile[slot].add(v);
         }
     });
-    encoder
-        .forward_rows(scratch, row_log, ntt)
-        .map_err(|_| Error::Backend)?;
+    if parallel_cpu {
+        ntt.forward_bit_reversed_rows_parallel(scratch, row_log);
+    } else {
+        encoder.unwrap_or(&CpuTiledRowEncoder)
+            .forward_rows(scratch, row_log, ntt)
+            .map_err(|_| Error::Backend)?;
+    }
     let (re, im) = scratch.split_at(domain);
     launch_tiles(message, TILE_WORDS, |tile, dst| {
         let start = tile * TILE_WORDS;
@@ -132,8 +144,12 @@ mod tests {
         let ntt = NttTables::new(13);
         let coset = Fp::new(7);
         let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
-        let pairs = [(0, f(5, 7), Fp2::ONE), (71, f(13, 19), Fp2::ZERO),
-            (71, f(23, 29), f(31, 37)), (domain - 1, f(41, 43), f(47, 53))];
+        let pairs = [
+            (0, f(5, 7), Fp2::ONE),
+            (71, f(13, 19), Fp2::ZERO),
+            (71, f(23, 29), f(31, 37)),
+            (domain - 1, f(41, 43), f(47, 53)),
+        ];
         let mut tiled = vec![Fp2::ZERO; TILE_WORDS + 23];
         let mut expected = tiled.clone();
         for lane in 0..2 {
@@ -174,7 +190,7 @@ mod tests {
         let mut out = vec![Fp2::ZERO; 32];
         let mut scratch = vec![Fp::ZERO; 2 * domain];
         assert_eq!(
-            generator_message_with(&mut out, &mut scratch, row_log, &pairs, &ntt, Fp::new(7), &FailingEncoder),
+            generator_message_with(&mut out, &mut scratch, row_log, &pairs, &ntt, Fp::new(7), Some(&FailingEncoder)),
             Err(Error::Backend)
         );
         assert_eq!(
@@ -185,7 +201,7 @@ mod tests {
                 &pairs,
                 &ntt,
                 Fp::new(7),
-                &CpuTiledRowEncoder,
+                Some(&CpuTiledRowEncoder),
             ),
             Err(Error::Geometry)
         );
@@ -197,7 +213,7 @@ mod tests {
                 &pairs,
                 &ntt,
                 Fp::new(7),
-                &CpuTiledRowEncoder,
+                Some(&CpuTiledRowEncoder),
             ),
             Err(Error::Geometry)
         );
@@ -209,7 +225,7 @@ mod tests {
                 &[(domain, f(1, 2), Fp2::ONE)],
                 &ntt,
                 Fp::new(7),
-                &CpuTiledRowEncoder,
+                Some(&CpuTiledRowEncoder),
             ),
             Err(Error::Geometry)
         );
@@ -231,12 +247,17 @@ mod tests {
                 CpuWideRowEncoder.forward_rows(coeff_rows, row_log, ntt)
             }
         }
-        let row_log = 13u32;
+        let row_log = PARALLEL_BAT_LOG;
         let domain = 1usize << row_log;
         let ntt = NttTables::new(row_log);
         let coset = Fp::new(7);
         let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
-        let pairs = [(0, f(5, 7), Fp2::ONE), (71, f(13, 19), Fp2::ZERO), (71, f(23, 29), f(31, 37))];
+        let pairs = [
+            (0, f(5, 7), Fp2::ONE),
+            (71, f(13, 19), Fp2::ZERO),
+            (71, f(23, 29), f(31, 37)),
+            (domain - 1, f(41, 43), f(47, 53)),
+        ];
         let mut expected = vec![Fp2::ZERO; TILE_WORDS + 23];
         let mut got = expected.clone();
         generator_message(&mut expected, &mut vec![Fp::ZERO; 2 * domain], &pairs, &ntt, coset).unwrap();
@@ -248,7 +269,7 @@ mod tests {
             &pairs,
             &ntt,
             coset,
-            &enc,
+            Some(&enc),
         )
         .unwrap();
         assert_eq!(enc.0.load(Ordering::Relaxed), 1);

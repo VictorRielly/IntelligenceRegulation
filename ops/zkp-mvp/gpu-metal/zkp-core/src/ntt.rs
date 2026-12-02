@@ -4,6 +4,7 @@
 //! evaluated at the `n * inv_rate` roots of unity (zero-padded NTT).
 
 use crate::field::Fp;
+use rayon::prelude::*;
 
 /// Precomputed twiddles for NTTs of size <= 2^max_log.
 pub struct NttTables {
@@ -107,6 +108,52 @@ impl NttTables {
         }
     }
 
+    /// Forward NTTs of rows already scattered into bit-reversed coefficient
+    /// order. The output is in natural evaluation order, just as for
+    /// `forward`. Intended for sparse BAT input: legal positions are known
+    /// before the scatter, so neither an extra full row nor a serial
+    /// permutation is needed. Uses the caller's Rayon pool.
+    pub fn forward_bit_reversed_rows_parallel(&self, rows: &mut [Fp], row_log: u32) {
+        const BLOCK: usize = 1 << 12;
+        assert!(row_log <= self.max_log);
+        let n = 1usize << row_log;
+        assert_eq!(rows.len() % n, 0);
+        let tw = &self.twiddles;
+        let max_n = 1usize << self.max_log;
+        let local = n.min(BLOCK);
+
+        // All stages through BLOCK butterflies stay within a tile. Fuse the
+        // scheduling of these stages, not the arithmetic or twiddle order.
+        rows.par_chunks_exact_mut(local).for_each(|tile| {
+            let mut width = 2;
+            while width <= local {
+                let stride = max_n / width;
+                for group in tile.chunks_exact_mut(width) {
+                    let (lo, hi) = group.split_at_mut(width / 2);
+                    forward_butterflies(lo, hi, tw, stride, 0);
+                }
+                width *= 2;
+            }
+        });
+
+        // Cross-tile stages remain ordered. Within each stage, both the
+        // groups and the pairs of disjoint halves can use the same pool.
+        let mut width = local * 2;
+        while width <= n {
+            let stride = max_n / width;
+            rows.par_chunks_exact_mut(width).for_each(|group| {
+                let (lo, hi) = group.split_at_mut(width / 2);
+                lo.par_chunks_exact_mut(BLOCK)
+                    .zip(hi.par_chunks_exact_mut(BLOCK))
+                    .enumerate()
+                    .for_each(|(i, (lo, hi))| {
+                        forward_butterflies(lo, hi, tw, stride, i * BLOCK);
+                    });
+            });
+            width *= 2;
+        }
+    }
+
     /// Reed-Solomon encode a row: `coeffs` (length n) -> evaluations at
     /// the (n * inv_rate)-th roots of unity, written into `out`
     /// (length n * inv_rate).
@@ -119,6 +166,16 @@ impl NttTables {
             *v = Fp::ZERO;
         }
         self.forward(out);
+    }
+}
+
+#[inline]
+fn forward_butterflies(lo: &mut [Fp], hi: &mut [Fp], tw: &[Fp], stride: usize, offset: usize) {
+    for (j, (l, h)) in lo.iter_mut().zip(hi).enumerate() {
+        let u = *l;
+        let v = h.mul(tw[(offset + j) * stride]);
+        *l = u.add(v);
+        *h = u.sub(v);
     }
 }
 
@@ -151,6 +208,33 @@ mod tests {
             }
             t.inverse(&mut a);
             assert_eq!(a, coeffs);
+        }
+    }
+
+    #[test]
+    fn two_bit_reversed_forward_rows_match_serial_on_each_pool() {
+        let ntt = NttTables::new(18); // also exercises sparse twiddle strides
+        for workers in [1, 3, 8] {
+            rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(|| {
+                for log in [0u32, 4, 12, 13, 16, 17] {
+                    let n = 1usize << log;
+                    let mut seed = 0xde81_5e78_3759_26a4u64;
+                    let mut expected: Vec<_> = (0..2 * n).map(|_| {
+                        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+                        Fp::new(seed)
+                    }).collect();
+                    let mut actual = expected.clone();
+                    for row in actual.chunks_exact_mut(n) {
+                        for i in 0..n {
+                            let j = if log == 0 { 0 } else { i.reverse_bits() >> (usize::BITS - log) };
+                            if i < j { row.swap(i, j); }
+                        }
+                    }
+                    for row in expected.chunks_exact_mut(n) { ntt.forward(row); }
+                    ntt.forward_bit_reversed_rows_parallel(&mut actual, log);
+                    assert_eq!(actual, expected, "log {log}, pool {workers}");
+                }
+            });
         }
     }
 

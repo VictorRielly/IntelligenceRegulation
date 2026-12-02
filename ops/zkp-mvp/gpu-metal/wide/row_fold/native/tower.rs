@@ -13,6 +13,8 @@ use crate::{
     row_fold::{advance, generator_at, shrink, FoldedSource, Mask, Pending},
 };
 
+use zkp_core::kernel::{launch_ordered_checks, launch_reduce, launch_tiles};
+
 pub(super) mod joint;
 
 #[derive(Clone, Copy)]
@@ -118,9 +120,9 @@ impl Transition {
             proof.rounds.push(msg);
             rho.push(r);
             target = out;
-            shrink(&mut coefficient, r);
-            shrink(&mut data, r);
-            shrink(&mut pads, r);
+            shrink_later(&mut coefficient, r);
+            shrink_later(&mut data, r);
+            shrink_later(&mut pads, r);
         }
         let witness = self.switch.pack(
             FoldedSource {
@@ -172,7 +174,7 @@ impl Transition {
         for &word in &proof.fold.rounds {
             let (r, next) = advance(word, target, &mut tr)?;
             point.push(r);
-            shrink(&mut coefficient, r);
+            shrink_later(&mut coefficient, r);
             target = next;
         }
         let pending = Pending {
@@ -187,8 +189,8 @@ impl Transition {
         let row_weights: Vec<_> = (0..self.source.rows)
             .map(|i| eq(&pending.point, i))
             .collect();
-        let mut generators = Vec::with_capacity(positions.len());
-        for (at, opened) in positions.into_iter().zip(&proof.columns) {
+        let generators = launch_ordered_checks(positions.len(), |i| {
+            let (at, opened) = (positions[i], &proof.columns[i]);
             if at != opened.at {
                 return Err(Error::Authentication);
             }
@@ -199,12 +201,12 @@ impl Transition {
                 sum.add(Fp2::new(row[0], row[1]).mul(weight))
             });
             let u = pairs.next().expect("one authenticated trailing mask row");
-            generators.push(GeneratorTarget {
+            Ok(GeneratorTarget {
                 at,
                 folded_source,
                 u: Fp2::new(u[0], u[1]),
-            });
-        }
+            })
+        })?;
         tr.absorb_fp2(b"b6b-later-scalar-target", &[pending.target]);
         for g in &generators {
             tr.absorb_u64(b"b6b-later-old-index", g.at as u64);
@@ -256,18 +258,53 @@ fn padded_coefficients(batch: &SwitchBatch, shape: Shape) -> Result<Vec<Fp2>, Er
     Ok(coeff)
 }
 
+const FOLD_TILE: usize = 1 << 12;
+
 fn product_round(coefficients: &[Fp2], values: &[Fp2]) -> [Fp2; 3] {
     let half = coefficients.len() / 2;
-    let mut poly = [Fp2::ZERO; 3];
-    for i in 0..half {
-        let (c, v) = (coefficients[i], values[i]);
-        let dc = coefficients[i + half].sub(c);
-        let dv = values[i + half].sub(v);
-        poly[0] = poly[0].add(c.mul(v));
-        poly[1] = poly[1].add(dc.mul(v)).add(c.mul(dv));
-        poly[2] = poly[2].add(dc.mul(dv));
+    let range = |lo: usize, hi: usize| {
+        let mut poly = [Fp2::ZERO; 3];
+        for i in lo..hi {
+            let (c, v) = (coefficients[i], values[i]);
+            let dc = coefficients[i + half].sub(c);
+            let dv = values[i + half].sub(v);
+            poly[0] = poly[0].add(c.mul(v));
+            poly[1] = poly[1].add(dc.mul(v)).add(c.mul(dv));
+            poly[2] = poly[2].add(dc.mul(dv));
+        }
+        poly
+    };
+    if half < 2 * FOLD_TILE {
+        return range(0, half);
     }
-    poly
+    // Every partial is exact field arithmetic. The ordered tile reduction
+    // never changes with worker count and has no transcript side effects.
+    launch_reduce(
+        half.div_ceil(FOLD_TILE),
+        |i| {
+            let lo = i * FOLD_TILE;
+            range(lo, (lo + FOLD_TILE).min(half))
+        },
+        |x, y| std::array::from_fn(|i| x[i].add(y[i])),
+        [Fp2::ZERO; 3],
+    )
+}
+
+fn shrink_later(values: &mut Vec<Fp2>, point: Fp2) {
+    let half = values.len() / 2;
+    if half < 2 * FOLD_TILE {
+        return shrink(values, point);
+    }
+    let (dst, rhs) = values.split_at_mut(half);
+    let rhs: &[Fp2] = rhs;
+    launch_tiles(dst, FOLD_TILE, |i, tile| {
+        let offset = i * FOLD_TILE;
+        let right = &rhs[offset..offset + tile.len()];
+        for (l, &r) in tile.iter_mut().zip(right) {
+            *l = l.add(point.mul(r.sub(*l)));
+        }
+    });
+    values.truncate(half);
 }
 
 #[derive(Clone)]
@@ -422,7 +459,8 @@ fn verify_base(
     if expected != dot(&batch.weights, &proof.message_response) {
         return Err(Error::Terminal);
     }
-    for (at, opened) in positions.into_iter().zip(&proof.columns) {
+    launch_ordered_checks(positions.len(), |i| {
+        let (at, opened) = (positions[i], &proof.columns[i]);
         if at != opened.at {
             return Err(Error::Authentication);
         }
@@ -447,7 +485,8 @@ fn verify_base(
         if d.mul(lambda).add(m) != result {
             return Err(Error::Terminal);
         }
-    }
+        Ok(())
+    })?;
     Ok(tr)
 }
 
@@ -839,7 +878,8 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
     ) -> Result<(), Error> {
-        self.verify_with(batch, parent, a_root, h_root, proof, ntt, &super::CpuTiledRowEncoder)
+        self.verify_inner_with(batch, parent, a_root, h_root, proof, ntt, None)?;
+        Ok(())
     }
 
     /// Opt-in verifier entry point that runs `batch_next`'s two forward NTTs
@@ -854,7 +894,7 @@ impl Tower {
         ntt: &NttTables,
         bat_encoder: &dyn super::WideRowEncoder,
     ) -> Result<(), Error> {
-        self.verify_inner_with(batch, parent, a_root, h_root, proof, ntt, bat_encoder)?;
+        self.verify_inner_with(batch, parent, a_root, h_root, proof, ntt, Some(bat_encoder))?;
         Ok(())
     }
 
@@ -866,13 +906,13 @@ impl Tower {
         h_root: Digest,
         proof: &TowerProof,
         ntt: &NttTables,
-        bat_encoder: &dyn super::WideRowEncoder,
+        bat_encoder: Option<&dyn super::WideRowEncoder>,
     ) -> Result<Transcript, Error> {
         let parent = self.context(parent);
         let b2 = self
             .first
             .replay_first(batch, parent, a_root, h_root, &proof.first)?
-            .batch_next_with(ntt, bat_encoder)?;
+            .batch_next_using(ntt, bat_encoder)?;
         let b3 = self
             .second
             .replay(&proof.first.w2_root, &b2, &proof.second, ntt)?;
@@ -1052,15 +1092,7 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
     ) -> Result<(), Error> {
-        self.verify_attached_with(
-            claims,
-            outer,
-            a_root,
-            h_root,
-            proof,
-            ntt,
-            &super::CpuTiledRowEncoder,
-        )
+        self.verify_attached_using(claims, outer, a_root, h_root, proof, ntt, None)
     }
 
     pub fn verify_attached_with(
@@ -1072,6 +1104,19 @@ impl Tower {
         proof: &TowerProof,
         ntt: &NttTables,
         bat_encoder: &dyn super::WideRowEncoder,
+    ) -> Result<(), Error> {
+        self.verify_attached_using(claims, outer, a_root, h_root, proof, ntt, Some(bat_encoder))
+    }
+
+    fn verify_attached_using(
+        &self,
+        claims: &SourceClaims,
+        outer: &mut Transcript,
+        a_root: Digest,
+        h_root: Digest,
+        proof: &TowerProof,
+        ntt: &NttTables,
+        bat_encoder: Option<&dyn super::WideRowEncoder>,
     ) -> Result<(), Error> {
         let mut trial = Transcript::try_clone_state(outer).ok_or(Error::CallerState)?;
         let bound = claims.bind_with_zero_policy(&mut trial, a_root, h_root, self.allow_zero)?;
@@ -1086,4 +1131,41 @@ impl Tower {
 fn absorb_terminal(parent: &mut Transcript, terminal: &Transcript) {
     parent.absorb(b"b6b-checked-tower-terminal", &terminal.state());
     parent.absorb_u64(b"b6b-checked-tower-draws", terminal.counter());
+}
+
+#[cfg(test)]
+mod d101_fold_checks {
+    use super::*;
+
+    #[test]
+    fn later_fold_tiles_match_the_original_loop_across_round_boundaries() {
+        let fe = |i: usize| Fp2::new(
+            crate::field::Fp::new((i as u64).wrapping_mul(0x9e37_79b1_85eb_ca87)),
+            crate::field::Fp::new((i as u64).wrapping_mul(0xa781_a312_df8f_7939)),
+        );
+        let size = 8 * FOLD_TILE;
+        let mut coefficient: Vec<_> = (0..size).map(|i| fe(2 * i + 1)).collect();
+        let mut values: Vec<_> = (0..size).map(|i| fe(3 * i + 102)).collect();
+        let (mut c_ref, mut v_ref) = (coefficient.clone(), values.clone());
+        for round in 0..8 {
+            let half = c_ref.len() / 2;
+            let mut expected = [Fp2::ZERO; 3];
+            for i in 0..half {
+                let (c, v) = (c_ref[i], v_ref[i]);
+                let dc = c_ref[i + half].sub(c);
+                let dv = v_ref[i + half].sub(v);
+                expected[0] = expected[0].add(c.mul(v));
+                expected[1] = expected[1].add(dc.mul(v)).add(c.mul(dv));
+                expected[2] = expected[2].add(dc.mul(dv));
+            }
+            assert_eq!(product_round(&coefficient, &values), expected, "round {round}");
+            let r = fe(round + 1);
+            shrink(&mut c_ref, r);
+            shrink(&mut v_ref, r);
+            shrink_later(&mut coefficient, r);
+            shrink_later(&mut values, r);
+            assert_eq!(coefficient, c_ref);
+            assert_eq!(values, v_ref);
+        }
+    }
 }
