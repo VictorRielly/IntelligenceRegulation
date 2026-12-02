@@ -978,6 +978,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 10:20 UTC, faster protocol, candidate B: killed for speed too [MEASURED by Sol, clean sampled set; read by
+    Claude]:** the commitment work B would shrink is 13.7 ms of GPU time in a 272.7 ms block, so even B's best case makes a
+    block only 1.01 to 1.08 times faster, below the 1.1 line. With A and B both closed, the faster-protocol exploration
+    (D95) has done its named work; the current protocol stays, and further candidates (C, D, E) wait for a new direction.
     **Dec 2, 09:45 UTC, faster protocol, candidate A: killed on this Mac [MEASURED by Sol, clean quiet-machine set of 7; read
     by Claude]:** the lookup tree that would replace the helper columns costs 44.9 ms of GPU time per 8B block before any
     privacy masking, against 16.3 ms for the work it would remove (x2.75 slower), on the same binary and the same trained

@@ -1,0 +1,164 @@
+{
+  "verdict": "KILL_B_FOR_SPEED",
+  "guard": "8d34c766e6a7",
+  "build_guard": "af198d4ded31",
+  "runner_source": "02cfe4fc205f4c44562c8baa9c46bde80c5e64cc",
+  "binary_source": "02cfe4fc205f4c44562c8baa9c46bde80c5e64cc",
+  "binary_sha256": "cb6216a3987f986569aff5cc1be58d390fa3b2b69f60481bfe1f2ff09bb96d73",
+  "native_tree": "6ac701f35b35df5b5bda6b786652a05b611b4b5b",
+  "packs_implemented": false,
+  "fixture": "W16R2 8B T128 refit 474 layer 0, replay 479 sequence 0",
+  "trace_sha256": "4df490213b0c1551b6b601d23cfdbbe76e286b92eeaf3f0b84183e539dadbf4b",
+  "log_sha256": "1a91eeddf6bf2139716b91f05691787401a46b089ddd131575c89dd6d8ef18be",
+  "quiet": {
+    "runtime_samples": 4,
+    "idle_before_pct": 96.46,
+    "gpu_before_pct": 0,
+    "maximum_external_one_core_pct": 76.5,
+    "cap_one_core_pct": 320.0,
+    "contaminated": 0
+  },
+  "timing_scope": "A commit and open GPUStartTime/GPUEndTime interval unions on traced proofs, denominator from separate untraced native cores on the same binary; whole proof would also include witnesses and endpoint work",
+  "model": {
+    "cell_cost_fraction": [
+      0.365,
+      0.4
+    ],
+    "byte_cells_per_value": [
+      1.2,
+      1.6
+    ],
+    "contraction_fraction_of_saving": [
+      0.17,
+      0.37
+    ],
+    "packed_fraction_of_original_values": [
+      0.438,
+      0.64
+    ],
+    "net_fraction_of_A_gpu_saved": [
+      0.2268,
+      0.46646
+    ],
+    "input_rows": [
+      {
+        "doc": "docs/zkmatrix-poc/ZK60_NEXT_PROTOCOL_CANDIDATES.md",
+        "section": 6,
+        "row": "B status 2026-11-16",
+        "handoff": "research/zkp-efficiency/handoffs/20261116-claude-tick5-flashprove-packed-claims.md"
+      },
+      {
+        "doc": "docs/zkmatrix-poc/ZK60_NEXT_PROTOCOL_CANDIDATES.md",
+        "section": 6,
+        "row": "B status 2026-11-17, count half",
+        "handoff": "research/zkp-efficiency/handoffs/20261117-claude-tick6-cell-width.md"
+      },
+      {
+        "doc": "docs/zkmatrix-poc/ZK60_NEXT_PROTOCOL_CANDIDATES.md",
+        "section": 6,
+        "row": "B status 2026-11-17 11:53 UTC",
+        "handoff": "research/zkp-efficiency/handoffs/20261117-claude-tick8-cell-read-count.md"
+      }
+    ]
+  },
+  "passes": [
+    {
+      "a_commit_gpu_s": 0.013048208,
+      "a_open_gpu_s": 8.9208e-05,
+      "a_commit_wall_s": 0.022496834,
+      "a_open_wall_s": 0.014728834,
+      "core_untraced_wall_s": 0.265442542,
+      "a_gpu_cb_sum_s": 0.013137417,
+      "pass": 0,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.017095,
+      "a_open_gpu_s": 9.5e-05,
+      "a_commit_wall_s": 0.02641275,
+      "a_open_wall_s": 0.014453542,
+      "core_untraced_wall_s": 0.271446,
+      "a_gpu_cb_sum_s": 0.01719,
+      "pass": 1,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.013038333,
+      "a_open_gpu_s": 0.000100958,
+      "a_commit_wall_s": 0.020533959,
+      "a_open_wall_s": 0.014992792,
+      "core_untraced_wall_s": 0.275601666,
+      "a_gpu_cb_sum_s": 0.013139292,
+      "pass": 2,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.018420125,
+      "a_open_gpu_s": 9.9875e-05,
+      "a_commit_wall_s": 0.026782959,
+      "a_open_wall_s": 0.014848166,
+      "core_untraced_wall_s": 0.29538175,
+      "a_gpu_cb_sum_s": 0.01852,
+      "pass": 3,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.018032292,
+      "a_open_gpu_s": 0.000105833,
+      "a_commit_wall_s": 0.026785833,
+      "a_open_wall_s": 0.015082167,
+      "core_untraced_wall_s": 0.291462291,
+      "a_gpu_cb_sum_s": 0.018138125,
+      "pass": 4,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.013282125,
+      "a_open_gpu_s": 0.000100125,
+      "a_commit_wall_s": 0.021744666,
+      "a_open_wall_s": 0.014630208,
+      "core_untraced_wall_s": 0.272651375,
+      "a_gpu_cb_sum_s": 0.01338225,
+      "pass": 5,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    },
+    {
+      "a_commit_gpu_s": 0.01359625,
+      "a_open_gpu_s": 8.8583e-05,
+      "a_commit_wall_s": 0.022854834,
+      "a_open_wall_s": 0.014350791,
+      "core_untraced_wall_s": 0.268811792,
+      "a_gpu_cb_sum_s": 0.013684833,
+      "pass": 6,
+      "a_commit_cb": 1,
+      "a_open_cb": 1
+    }
+  ],
+  "summary": {
+    "a_commit_gpu_s": 0.01359625,
+    "a_open_gpu_s": 9.9875e-05,
+    "a_combined_gpu_s": 0.013684833,
+    "core_wall_s": 0.272651375,
+    "optimistic_median_saving_range_s": [
+      0.0031037201244,
+      0.00638342720118
+    ],
+    "optimistic_median_factor_range": [
+      1.0115145506490584,
+      1.0239736973749578
+    ],
+    "best_observed_envelope_factor": 1.033639854510696,
+    "a_gpu_high_s": 0.01852,
+    "core_wall_low_s": 0.265442542,
+    "contraction_free_envelope_factor": 1.0408111376327722,
+    "credit_all_A_wall_envelope_factor": 1.0794173694875733,
+    "target_factor": 1.1,
+    "minimum_A_share_to_hit_target": 0.194891503899779
+  }
+}
