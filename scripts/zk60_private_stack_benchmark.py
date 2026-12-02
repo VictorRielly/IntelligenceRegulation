@@ -46,6 +46,22 @@ def atomic_write(path: Path, body: str) -> None:
 
 def process_identity(pid: int) -> dict:
     """PID alone can be reused and is not meaningful across reboot/namespaces."""
+    if sys.platform == "darwin":
+        # Same native identity sources as the resource guard. macOS has one
+        # PID namespace and ps exposes start times in whole seconds, not Linux
+        # ticks. Record that unit explicitly; never invent a Linux namespace or
+        # treat an unavailable probe as evidence that a process has exited.
+        env = dict(os.environ, LC_ALL="C")
+        boot_id = subprocess.check_output(
+            ["/usr/sbin/sysctl", "-n", "kern.bootsessionuuid"],
+            env=env, text=True, timeout=5).strip()
+        started = subprocess.check_output(
+            ["/bin/ps", "-o", "lstart=", "-p", str(pid)],
+            env=env, text=True, timeout=5).strip()
+        if not boot_id or not started:
+            raise OSError("macOS process identity probe returned no identity")
+        return {"pid": pid, "boot_id": boot_id, "pid_namespace": None,
+                "start_time": started, "start_time_unit": "local_calendar_seconds"}
     return {"pid": pid,
             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
             "pid_namespace": os.readlink("/proc/self/ns/pid"),

@@ -104,7 +104,9 @@ class RunRecovery(unittest.TestCase):
             first = True
             def interrupt_once(child, *args, **kwargs):
                 nonlocal first
-                if first:
+                # On macOS identity probes also use Popen.wait. Interrupt the
+                # owned workload, after its process identity has been recorded.
+                if first and child.args[0] == sys.executable:
                     first = False
                     raise benchmark.InterruptedRun("test interruption")
                 return real_wait(child, *args, **kwargs)
@@ -116,6 +118,42 @@ class RunRecovery(unittest.TestCase):
             self.assertLess(row["exit_code"], 0)
             with self.assertRaises(ProcessLookupError):
                 os.kill(row["process"]["pid"], 0)
+
+
+class ProcessIdentity(unittest.TestCase):
+    def test_darwin_uses_boot_uuid_and_native_start_time_with_explicit_units(self):
+        with patch.object(benchmark.sys, "platform", "darwin"), \
+                patch.object(benchmark.subprocess, "check_output", side_effect=[
+                    "boot-uuid\n", "Wed Nov 11 21:30:01 2026\n"]) as probe, \
+                patch.object(benchmark.Path, "read_text", side_effect=AssertionError("Linux probe")):
+            identity = benchmark.process_identity(123)
+        self.assertEqual(identity, {"pid": 123, "boot_id": "boot-uuid", "pid_namespace": None,
+                                   "start_time": "Wed Nov 11 21:30:01 2026",
+                                   "start_time_unit": "local_calendar_seconds"})
+        self.assertEqual(probe.call_args_list[1].args[0], ["/bin/ps", "-o", "lstart=", "-p", "123"])
+        for call in probe.call_args_list:
+            self.assertEqual(call.kwargs["env"]["LC_ALL"], "C")
+            self.assertEqual(call.kwargs["timeout"], 5)
+
+    def test_darwin_missing_or_failed_identity_is_not_silently_accepted(self):
+        for outputs in [["", "started"], ["boot", ""]]:
+            with self.subTest(outputs=outputs), patch.object(benchmark.sys, "platform", "darwin"), \
+                    patch.object(benchmark.subprocess, "check_output", side_effect=outputs):
+                with self.assertRaises(OSError):
+                    benchmark.process_identity(123)
+        with patch.object(benchmark.sys, "platform", "darwin"), \
+                patch.object(benchmark.subprocess, "check_output", side_effect=OSError("probe unavailable")):
+            with self.assertRaisesRegex(OSError, "probe unavailable"):
+                benchmark.process_identity(123)
+
+    def test_linux_identity_keeps_proc_start_ticks_and_namespace(self):
+        stat = "123 (command with spaces) " + " ".join(["0"]*19+["456"])
+        with patch.object(benchmark.sys, "platform", "linux"), \
+                patch.object(benchmark.Path, "read_text", side_effect=["linux-boot\n", stat]), \
+                patch.object(benchmark.os, "readlink", return_value="pid:[789]"), \
+                patch.object(benchmark.subprocess, "check_output", side_effect=AssertionError("macOS probe")):
+            self.assertEqual(benchmark.process_identity(123), {
+                "pid": 123, "boot_id": "linux-boot", "pid_namespace": "pid:[789]", "start_ticks": 456})
 
 
 class GuardIntegration(unittest.TestCase):
