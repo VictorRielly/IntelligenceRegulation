@@ -976,6 +976,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 00:45 UTC, Lean for J: J's bookkeeping of its 54 claims is proved, and agrees with the
+    code case by case [Claude Lean agent; checked by Claude].** Lean now has J's census (the check
+    that every boundary claim arrives once, in order, well formed) and the small receipt's masks
+    (each used once, and making each claimed value uniformly random). Lean's accept/refuse decision
+    matched the code's on all 448 test cases exported from the Rust, and two deliberately broken
+    checkers were caught. One defence-in-depth note for review: the census accepts a zero data
+    coefficient, which only an earlier check rules out. Merged locally.
     **Dec 2, 00:16 UTC, receipt size, 8B option (tick 89) [COUNTED by the researcher from the code;
     checked by Claude].** The commitment scheme already accepts a claim on half of a commitment's
     data, so the joint endpoint of ticks 85 and 87 needs no change there: about six lines in a test
