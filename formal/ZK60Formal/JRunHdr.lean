@@ -634,7 +634,9 @@ variable {SrcC FP Bytes InSeg OutSeg Blk WideClaims JointProof : Type} {Lay : ZK
 /-- **`jrun_knowledge_hdr` with `HdrOK` DISCHARGED by J's run schedule** (`JRt`, `jst_ops`, `jpre_length`, `jpre_fit`)
 and the replay (`hRp`): block `k`'s header length is the schedule's fixed `Rt.hdrLen (jBlkLen …) k`, given `M`'s field,
 the slots' degrees, the private-table counts, the frame decoder's shape and the blocks' fit. Every other hypothesis is
-`jrun_knowledge_hdr`'s. -/
+`jrun_knowledge_hdr`'s.
+The conclusion includes the blocks' chaining `JChain` (slots 21 and 22; `jchain_planes`), at the added cost
+`Σ_{k<26} εio k` (`hIO`, discharged by `jio_bound_run`, `JRunChain.lean`). -/
 theorem jrun_knowledge_rt (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
     (E : (QB L → Dig) → Entry (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof))
@@ -684,19 +686,26 @@ theorem jrun_knowledge_rt (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option
     (hM : ∀ k < ZK60.J.blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < ZK60.J.blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < ZK60.J.blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    -- the chaining (slots 21 and 22): the blocks' common reading of J's planes, the IO slots' event
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < ZK60.J.blocks, prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J) I
+        (fun G => jBlockTower (liftH G) tags cfg first) JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J) I
         (fun G => jBlockTower (liftH G) tags cfg first) JT l segs G
         ∧ ¬ (CensusOK E R (fun G => jBlockSteps (liftH G) J) I (fun G => jBlockTower (liftH G) tags cfg first) JT l
-          segs U ev X G ∧ InSat G ∧ OutSat G ∧ ∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G))
+          segs U ev X G ∧ InSat G ∧ OutSat G ∧ (∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G)
+          ∧ JChain key domain hs hL π ix bi X G))
       ≤ εJ + εIn + εOut
-        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) :=
+        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range ZK60.J.blocks, εio k :=
   jrun_knowledge_hdr U hU key domain hs hL E R I JT J tags cfg first hJt l segs ev X fams hF hW h24 bi hjp
     (fun G T k hk => by
       rw [hhl k]
       exact jhdrOK_of_replays Rt mtag mS cntA cntH hPm hgeom hdefA hdefH hdecS hL104 G T (hfitB G T) (bi k).A k hk
         (hRp G T k hk))
-    hcsIO InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ hIn hOut hFirst hLater hM hSc hRel hLk
+    hcsIO InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ hIn hOut hFirst hLater hM hSc hRel hLk π ix εio hIO
 
 end RunRt
 

@@ -707,7 +707,9 @@ counts (`aCntW16Shield`, `hCntW16Shield`) and the frame decoder's shape (J6's `j
 block parameters (`jPk`), and the blocks' fit (`jinst_hfitB`). What stays explicit: the replay `hRp` (D89), `hcsIO`
 (D89), the stage terms `hIn`/`hOut`, J's opening `hJ` and J6's per-block events (the first rung, the later rungs'
 lift); the statement's header fit `hhf`, the instance's component equations (`hE`, `hRb`, `hRs`, `hRd`) and W16R2's
-IN-C contract `I` are inputs. -/
+IN-C contract `I` are inputs.
+The conclusion includes the blocks' chaining `JChain` (slots 21 and 22; `jchain_planes`), at the added cost
+`Σ_{k<26} εio k` (`hIO`, discharged by `jio_bound_run`, `JRunChain.lean`). -/
 theorem jrun_knowledge_inst (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L)
     -- the statement's header
@@ -785,7 +787,14 @@ theorem jrun_knowledge_inst (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Opti
     (hM : ∀ k < ZK60.J.blocks, prH (evM U key domain hs hL k (bi k)) ≤ εM k)
     (hSc : ∀ k < ZK60.J.blocks, prH (evSc U key domain hs hL k (bi k)) ≤ εsc k)
     (hRel : ∀ k < ZK60.J.blocks, prH (evRel U key domain hs hL k (bi k)) ≤ εrel k)
-    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k) :
+    (hLk : ∀ k < ZK60.J.blocks, prH (evLk U key domain hs hL fams k (bi k)) ≤ εlk k)
+    -- the chaining (slots 21 and 22): the blocks' common reading of J's planes, the IO slots' event
+    (π : K → GF) (ix : Ct × Cw → ℕ) (εio : ℕ → ℝ≥0∞)
+    (hIO : ∀ k < ZK60.J.blocks, prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G)
+        (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
+        JT l segs G
+      ∧ evIO U key domain hs hL π ix k (bi k) (X G) G) ≤ εio k) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G)
         (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
         (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
@@ -793,9 +802,11 @@ theorem jrun_knowledge_inst (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Opti
         ∧ ¬ (CensusOK E R (fun G => jBlockSteps (liftH G)
           (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first))
           (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags (jCfgV2 kOpen nttLog) first)
-          JT l segs U ev X G ∧ InSat G ∧ OutSat G ∧ ∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G))
+          JT l segs U ev X G ∧ InSat G ∧ OutSat G ∧ (∀ k < ZK60.J.blocks, BSat key domain hs hL (bi k) G)
+          ∧ JChain key domain hs hL π ix bi X G))
       ≤ εJ + εIn + εOut
-        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k) :=
+        + ∑ k ∈ Finset.range ZK60.J.blocks, (εfirst k + εlater k + εM k + εsc k + εrel k + εlk k)
+        + ∑ k ∈ Finset.range ZK60.J.blocks, εio k :=
   jrun_knowledge_rt U hU key domain hs hL E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT
     (jInstJ tag ioIn ioOut checkOpening Rp srcEval tags kOpen nttLog first) tags (jCfgV2 kOpen nttLog) first
     (fun _ => ⟨rfl, rfl, rfl⟩) l segs
@@ -812,7 +823,7 @@ theorem jrun_knowledge_inst (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Opti
     (fun G T j hj => jinst_hfitB tag ioIn ioOut checkOpening Rp hL20 srcEval tags kOpen nttLog first lim mLim expand
       maxTower R hRd G (T.blk j hj) (fun _ => 23))
     ev X fams hF hW h24 bi hjp hhl hRp hcsIO InSat OutSat εJ εIn εOut εfirst εlater εM εsc εrel εlk hJ hIn hOut
-    hFirst hLater hM hSc hRel hLk
+    hFirst hLater hM hSc hRel hLk π ix εio hIO
 
 end RunInst
 
