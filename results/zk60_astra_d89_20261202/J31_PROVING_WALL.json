@@ -1,0 +1,171 @@
+{
+  "commits": {
+    "base": "03df5d6697b00304058d1f383f9793d331c70e37",
+    "merged": "ffde05f3b0f1f6fa0a562be98ac23a1da0773f80"
+  },
+  "shape": {
+    "fixture": "D90 public synthetic",
+    "tokens": 128,
+    "blocks": 32,
+    "internal_boundaries": 31,
+    "width": 4096,
+    "hidden": 14336,
+    "q_heads": 32,
+    "kv_heads": 8,
+    "stack": "LowH24",
+    "profile": "hashline-zk-mr1/d55-commit-fork-join-run/dev-opt-in-d90-j31-01/v1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/2"
+  },
+  "guard_ids": [
+    "d052cf63c92e",
+    "4bd4c59b0325"
+  ],
+  "summary": {
+    "gate2_w1": {
+      "prove_wall_s": {
+        "base": [
+          28.723,
+          28.71,
+          28.866
+        ],
+        "merged": [
+          25.378,
+          25.485,
+          25.46
+        ]
+      },
+      "median_s": {
+        "base": 28.723,
+        "merged": 25.46
+      },
+      "paired_merged_minus_base_s": [
+        -3.344999999999999,
+        -3.2250000000000014,
+        -3.405999999999999
+      ],
+      "paired_change_pct": [
+        -11.64571945827385,
+        -11.233019853709514,
+        -11.799348714750913
+      ],
+      "median_paired_change_pct": -11.64571945827385
+    },
+    "gate2_w6": {
+      "prove_wall_s": {
+        "base": [
+          10.233,
+          10.284,
+          10.265
+        ],
+        "merged": [
+          7.496,
+          7.493,
+          7.527
+        ]
+      },
+      "median_s": {
+        "base": 10.265,
+        "merged": 7.496
+      },
+      "paired_merged_minus_base_s": [
+        -2.737,
+        -2.7910000000000004,
+        -2.7380000000000004
+      ],
+      "paired_change_pct": [
+        -26.746799570018563,
+        -27.139245429793856,
+        -26.673161227471997
+      ],
+      "median_paired_change_pct": -26.746799570018563
+    },
+    "gate6_w6": {
+      "prove_wall_s": {
+        "base": [
+          10.178666666666667,
+          10.082666666666666,
+          10.168333333333333
+        ],
+        "merged": [
+          7.557666666666667,
+          7.508666666666667,
+          7.506333333333334
+        ]
+      },
+      "median_s": {
+        "base": 10.168333333333333,
+        "merged": 7.508666666666667
+      },
+      "paired_merged_minus_base_s": [
+        -2.6209999999999996,
+        -2.574,
+        -2.661999999999999
+      ],
+      "paired_change_pct": [
+        -25.74993450353681,
+        -25.52896059243587,
+        -26.17931486641534
+      ],
+      "median_paired_change_pct": -25.74993450353681
+    }
+  },
+  "excluded_warmup_round": 0,
+  "gate6_reduction": "mean of the three six-worker prove walls within each invocation",
+  "contention": [
+    {
+      "round": 0,
+      "arm": "base",
+      "samples": 105,
+      "occupied": 0,
+      "max_external_cpu_one_core": 227.8
+    },
+    {
+      "round": 0,
+      "arm": "merged",
+      "samples": 95,
+      "occupied": 0,
+      "max_external_cpu_one_core": 178.20000000000002
+    },
+    {
+      "round": 1,
+      "arm": "base",
+      "samples": 106,
+      "occupied": 0,
+      "max_external_cpu_one_core": 88.8
+    },
+    {
+      "round": 1,
+      "arm": "merged",
+      "samples": 95,
+      "occupied": 0,
+      "max_external_cpu_one_core": 108.89999999999999
+    },
+    {
+      "round": 2,
+      "arm": "merged",
+      "samples": 95,
+      "occupied": 0,
+      "max_external_cpu_one_core": 158.3
+    },
+    {
+      "round": 2,
+      "arm": "base",
+      "samples": 106,
+      "occupied": 0,
+      "max_external_cpu_one_core": 161.9
+    },
+    {
+      "round": 3,
+      "arm": "base",
+      "samples": 106,
+      "occupied": 0,
+      "max_external_cpu_one_core": 94.89999999999999
+    },
+    {
+      "round": 3,
+      "arm": "merged",
+      "samples": 95,
+      "occupied": 0,
+      "max_external_cpu_one_core": 184.29999999999998
+    }
+  ]
+}

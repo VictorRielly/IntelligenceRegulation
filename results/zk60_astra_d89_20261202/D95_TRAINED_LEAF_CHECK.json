@@ -1,0 +1,42 @@
+{
+  "source_commit": "e993e50eef0e9dc43237afec3cde25d0e407e286",
+  "fixture": "trained Llama-3-8B W16R2 refit 474, layer 0, 128-token held-out replay 479 sequence 0",
+  "guards": {
+    "build": "74652a5f6c76",
+    "check": "5795075e52bf"
+  },
+  "test": "private_block::protocol::d95_leaves::trained_8b_layer_zero_reference_words",
+  "test_result": "1 passed, 0 failed",
+  "replay_input_match": true,
+  "replay_output_match": true,
+  "unmasked": true,
+  "field": "Goldilocks Fp2",
+  "coordinates": [
+    "p.c0",
+    "p.c1",
+    "q.c0",
+    "q.c1"
+  ],
+  "public_coins": {
+    "alpha": [
+      97,
+      101
+    ],
+    "beta": [
+      7,
+      13
+    ],
+    "gamma": [
+      19,
+      23
+    ]
+  },
+  "gate_shift": 19,
+  "query_leaves": 34897920,
+  "table_slots": 245760,
+  "padded_leaves": 67108864,
+  "neutral_blind_slots": 2,
+  "field_words_checked": 268435456,
+  "word_comparison": "all query and table fraction bytes plus neutral slots and tree padding; raw range and tuple operands checked against installed W16R2 reference",
+  "log_sha256": "39b4059f616a517ca195d3b4020c1e84042ba8f144373682f34ff7f7f04d3f11"
+}

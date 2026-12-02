@@ -985,7 +985,7 @@ item was re-checked against the source by the coordinator.
     proving time drops 26%, from 10.17 s to 7.51 s (median of three matched pairs). Three earlier timing sets were voided
     by outside load (one by an unrelated project's build, two by the coordinator's own whole-tree git commands) and
     repeated; no number here comes from a voided set. Records: `results/zk60_astra_d89_20261202/J_STREAM_TIMING.json` and
-    `J31_PROVING_WALL.json` (kept on the machine until Astra clears them for publication).
+    `J31_PROVING_WALL.json`.
     **Dec 2, 10:20 UTC, faster protocol, candidate B: killed for speed too [MEASURED by Sol, clean sampled set; read by
     Claude]:** the commitment work B would shrink is 13.7 ms of GPU time in a 272.7 ms block, so even B's best case makes a
     block only 1.01 to 1.08 times faster, below the 1.1 line. With A and B both closed, the faster-protocol exploration
