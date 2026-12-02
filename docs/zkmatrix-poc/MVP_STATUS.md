@@ -978,7 +978,7 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
-    **Dec 2, 09:01 UTC, speed and Lean: the night's merges and one count [MERGED after gates; COUNTED by Astra's
+    **Dec 2, 08:59 UTC, speed and Lean: the night's merges and one count [MERGED after gates; COUNTED by Astra's
     census; batch 4's speed NOT yet measured]:** batch 4 of the small-receipt speed work (D89 step 1, more GPU offload) is
     merged locally after three gates: every profile's receipts stay byte-identical, and the prover suite passes (1,084
     passed, 0 failed). Its speed on J is not measured yet: both timing attempts were voided by their own quiet-machine
