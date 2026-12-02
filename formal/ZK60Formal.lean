@@ -730,3 +730,5 @@ import ZK60Formal.JBlockM
 import ZK60Formal.JBlockDec
 import ZK60Formal.JRunTrace
 import ZK60Formal.JRunSound
+import ZK60Formal.JRunBridge
+import ZK60Formal.JRunWide
