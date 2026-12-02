@@ -484,7 +484,8 @@ fn validate_site_claim(config: JointConfig, stage: Stage, lane: Lane, data: ZPar
     let column = data.slice.offset;
     if !column.is_multiple_of(span) || column > width - span
         || data.point.len() != data.slice.log_size as usize || !canonical(mask) || mask.is_zero()
-        || !canonical(data.coef) || !canonical(value) || !data.point.iter().copied().all(canonical) {
+        || !canonical(data.coef) || data.coef.is_zero() || !canonical(value)
+        || !data.point.iter().copied().all(canonical) {
         return Err("joint boundary: invalid or out-of-order verifier-derived site claim");
     }
     Ok(SiteClaim { site, data, mask, value })
@@ -831,6 +832,26 @@ mod tests {
         assert_eq!(wide.len(), SITES);
         assert!(wide.iter().all(|c| c.0.terms() == 3));
         assert_eq!(wide[SITES - 1].1, Fp2::ONE);
+    }
+
+    #[test]
+    fn joint_census_refuses_mask_only_records_in_j_and_j31() {
+        let slices = [(0, Fp2::ONE)];
+        let point = vec![Fp2::ONE; WIDTH_LOG as usize];
+        let mut census = ClaimCensus::new();
+        let mut j = StageIo::verifier(Stage::InC, &mut census);
+        assert!(j.record(Lane::Out, &slices, WIDTH_LOG as usize,
+            point.clone(), Fp2::ZERO, Fp2::ONE, Fp2::ONE).is_err());
+        j.record(Lane::Out, &slices, WIDTH_LOG as usize,
+            point.clone(), Fp2::ONE, Fp2::ONE, Fp2::ONE).unwrap();
+        assert_eq!(census.next, 1);
+
+        let mut j31 = StageIo::fork_verifier(JointConfig::LLAMA_8B_J31, 0);
+        assert!(j31.record(Lane::Out, &slices, WIDTH_LOG as usize,
+            point.clone(), Fp2::ZERO, Fp2::ONE, Fp2::ONE).is_err());
+        j31.record(Lane::Out, &slices, WIDTH_LOG as usize,
+            point, Fp2::ONE, Fp2::ONE, Fp2::ONE).unwrap();
+        assert!(j31.finish_fork().is_ok());
     }
 
     #[test]

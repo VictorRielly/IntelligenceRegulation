@@ -179,7 +179,7 @@ theorem recTrue_of_siteTrue (U : K) (hU : U ^ 2 = algebraMap GF K 7) (ev : (ℕ 
 theorem inv_aligned (c : Census) (hinv : CensusInv c) (x : ℕ × TermClaim) (hx : x ∈ c) :
     2 ^ x.2.logSize ∣ wideOffset x.1 x.2 ∧ x.2.logSize ≤ widthLog := by
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-  obtain ⟨hspan, -, halign, -⟩ := hinv j hj
+  obtain ⟨hspan, -, halign, -⟩ := (hinv j hj).1
   have hlog : (c[j]).2.logSize ≤ widthLog := (Nat.pow_le_pow_iff_right (by norm_num)).mp hspan
   refine ⟨?_, hlog⟩
   unfold wideOffset

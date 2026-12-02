@@ -2,7 +2,7 @@
 D63 lane J4: the agreement check of J's census, its site schedule and J's pair custody against the Rust code.
 
 Run (through the zk60 resource guard):
-  lake -d formal env lean --run formal/ZK60Formal/J4CorpusCheck.lean <corpus> [--mutant]
+  lake -d formal env lean --run formal/ZK60Formal/J4CorpusCheck.lean <corpus> [--mutant | --mutant-cd]
 
 The corpus is written by the TEST-ONLY Rust module `hashline/src/private_block/j4_census_export.rs`
 (`cargo test ... j4_census_corpus_export`, output `$J4_CORPUS_OUT`). This file recomputes every record with the Lean
@@ -15,7 +15,8 @@ definitions the theorems are about (the SAME definitions, not copies):
   schedule).
 
 `--mutant` is the Lean-side negative control: it replaces the census by a deliberately wrong one that omits the
-`cm ≠ 0` check; it must disagree with the Rust on the corpus's zero-mask cases. It prints `N checks, F failed` and
+`cm ≠ 0` check; `--mutant-cd` omits only the nonzero data coefficient check. Each must disagree on its own control.
+It prints `N checks, F failed` and
 exits nonzero on any failure. Not imported by the library root (it defines `main`).
 -/
 import ZK60Formal.JMask
@@ -34,23 +35,24 @@ def execMul (a b : Word2) : Word2 :=
   let r := ZK60.Exec.Fp2.mul ⟨toFp a.1, toFp a.2⟩ ⟨toFp b.1, toFp b.2⟩
   (r.c0.v.toNat, r.c1.v.toNat)
 
-/-- The deliberately wrong census of the negative control: `push` without the `cm ≠ 0` check. -/
-def mutantOk (next s : ℕ) (t : TermClaim) : Bool :=
+/-- A negative control omits one nonzero check and leaves the other intact. -/
+def mutantOk (omitData : Bool) (next s : ℕ) (t : TermClaim) : Bool :=
   decide (2 ^ t.logSize ≤ width ∧ s = next ∧ t.offset % 2 ^ t.logSize = 0 ∧ t.offset ≤ width - 2 ^ t.logSize ∧
-    t.point.length = t.logSize ∧ canonical t.mask ∧ canonical t.coef ∧ canonical t.value ∧
+    t.point.length = t.logSize ∧ canonical t.mask ∧ (omitData = false ∨ t.mask ≠ (0, 0)) ∧
+    canonical t.coef ∧ (omitData = true ∨ t.coef ≠ (0, 0)) ∧ canonical t.value ∧
     ∀ x ∈ t.point, canonical x)
 
-def mutantStep (c : Census) (x : TermIn) : Option Census := do
+def mutantStep (omitData : Bool) (c : Census) (x : TermIn) : Option Census := do
   let (st, ln, t) ← recordIn execMul x
   let s ← st.site ln
-  if mutantOk c.length s t then some (c ++ [(s, t)]) else none
+  if mutantOk omitData c.length s t then some (c ++ [(s, t)]) else none
 
-def mutantFirstRefusal : Census → List TermIn → ℕ → Option ℕ
+def mutantFirstRefusal (omitData : Bool) : Census → List TermIn → ℕ → Option ℕ
   | c, [], i => if c.length = sites then none else some i
   | c, x :: xs, i =>
-    match mutantStep c x with
+    match mutantStep omitData c x with
     | none => some i
-    | some c' => mutantFirstRefusal c' xs (i + 1)
+    | some c' => mutantFirstRefusal omitData c' xs (i + 1)
 
 /-! ## Parsing -/
 
@@ -143,7 +145,7 @@ def showV : Option ℕ → String
   | none => "A"
   | some i => s!"R {i}"
 
-def step (mutant : Bool) (s : St) (line : String) : St :=
+def step (mutant omitData : Bool) (s : St) (line : String) : St :=
   let ts := (line.splitOn " ").filter (· ≠ "")
   match ts with
   | ["J4CORPUS", "1"] => s
@@ -165,7 +167,7 @@ def step (mutant : Bool) (s : St) (line : String) : St :=
   | ["END"] =>
     match s.open_ with
     | some (id, v, terms) =>
-      let got := if mutant then mutantFirstRefusal [] terms.toList 0 else firstRefusal execMul [] terms.toList 0
+      let got := if mutant then mutantFirstRefusal omitData [] terms.toList 0 else firstRefusal execMul [] terms.toList 0
       let s := s.record (got == v) s!"CASE {id}: Rust {showV v}, Lean {showV got}"
       { s with open_ := none, accepted := if v.isNone then s.accepted + 1 else s.accepted,
                refused := if v.isNone then s.refused else s.refused + 1 }
@@ -189,10 +191,11 @@ end ZK60.J.CorpusCheck
 open ZK60.J.CorpusCheck in
 def main (args : List String) : IO UInt32 := do
   let path := args.headD "j4_census_corpus.txt"
-  let mutant := args.contains "--mutant"
+  let omitData := args.contains "--mutant-cd"
+  let mutant := omitData || args.contains "--mutant"
   let lines ← IO.FS.lines path
   let s : St := {}
-  let s := lines.foldl (fun s l => if l.all Char.isWhitespace then s else step mutant s l) s
+  let s := lines.foldl (fun s l => if l.all Char.isWhitespace then s else step mutant omitData s l) s
   let s := if s.open_.isSome then s.record false "unterminated case" else s
   for m in s.msgs.toList.take 40 do
     IO.println s!"FAILED {m}"

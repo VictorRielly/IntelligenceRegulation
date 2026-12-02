@@ -370,7 +370,7 @@ theorem RunTrace.mem_census (T : RunTrace E R B I BT JT l segs) {st : Stage} {ln
     rw [site_eq_some_iff, siteStage_getElem i hiS, hg]
   rw [hs, Option.some.injEq] at hsi
   subst hsi
-  have h1 : (T.c[s]).1 = s := (hinv s hic).2.1
+  have h1 : (T.c[s]).1 = s := (hinv s hic).1.2.1
   have h2 : (T.c[s]).2 = t := by
     have := congrArg (fun L => L[s]?) hsnd
     simp only [List.getElem?_map, List.getElem?_eq_getElem hic, List.getElem?_eq_getElem hi, Option.map_some,
