@@ -159,6 +159,33 @@ fn later_damages(honest: &[u8], second: usize, third: usize, base: usize, w2: Sh
     v
 }
 
+/// D98 milestone 2: damages of J's SOURCE rung (the first rung, a `LaterWire` of the source shape right after the
+/// magic), for the Lean executable first rung (`B6bFirstExec.lean`'s `firstJoint`).
+fn source_damages(honest: &[u8], src: Shape) -> Vec<Damage> {
+    let mut v = Vec::new();
+    let mut d = |name: &str, f: &dyn Fn(&mut Vec<u8>)| {
+        let mut b = honest.to_vec();
+        f(&mut b);
+        v.push(Damage { name: name.into(), bytes: b });
+    };
+    let rung = 8;
+    let col0 = rung + 32 + 16 * (1 + 2 * src.row_variables());
+    let colw = 8 + 8 * src.physical_lanes() + 32 + 32 * src.code_log as usize;
+    d("src_maskSum_plus_one", &|b| add_one(b, rung + 32));
+    d("src_round_plus_one", &|b| add_one(b, rung + 32 + 16));
+    d("src_round_quadratic_plus_one", &|b| add_one(b, rung + 32 + 16 + 8 + 8));
+    d("src_data_word_plus_one", &|b| add_one(b, col0 + 8));
+    d("src_u_word_plus_one", &|b| add_one(b, col0 + 8 + 8 * src.rows));
+    d("src_salt_flip", &|b| b[col0 + 8 + 8 * src.physical_lanes()] ^= 1);
+    d("src_path_flip", &|b| b[col0 + colw - 1] ^= 1);
+    d("src_last_col_word_plus_one", &|b| add_one(b, col0 + (src.checks - 1) * colw + 8));
+    d("src_index_changed", &|b| {
+        let i = u64::from_le_bytes(b[col0..col0 + 8].try_into().unwrap());
+        set_word(b, col0, (i + 1) % (1u64 << src.code_log));
+    });
+    v
+}
+
 fn container_damages(honest: &[u8], block: bool) -> Vec<Damage> {
     let mut v = vec![
         Damage { name: "magic".into(), bytes: { let mut b = honest.to_vec(); b[7] ^= 1; b } },
@@ -223,6 +250,36 @@ fn block_form(out: &mut String, pid: &str) {
     writeln!(out, "CTX {pid} {}", hex(&ctx)).unwrap();
     writeln!(out, "FIRST {pid} {}", hex(&standin(&proof.first.w2_root))).unwrap();
     b2_lines(out, pid, &b2, &proof.first.w2_root);
+    // D98 milestone 2: the block's first rung for the Lean executable `firstBlockReplay`: A's and H's shapes, the
+    // bound batch (its target and its weighted terms, as `from_weighted` built them) and the decoded `Rung`.
+    let (fa, fh, _) = tower.first.first_shapes();
+    shape_line(out, pid, "a", fa);
+    shape_line(out, pid, "h", fh);
+    let mut line = format!("BTERMS {pid} {} {}", fp2s(&[bound.batch.targets]), bound.batch.terms_iter().len());
+    for t in bound.batch.terms_iter() {
+        let point = match t.point {
+            None => "N".to_string(),
+            Some(p) if p.is_empty() => "E".to_string(),
+            Some(p) => fp2s(p),
+        };
+        write!(line, " {} {} {} {} {}", t.row, t.column, t.len.trailing_zeros(), fp2s(&[t.coefficient]), point).unwrap();
+    }
+    writeln!(out, "{line}").unwrap();
+    let rounds: Vec<Fp2> = proof.first.fold.rounds.iter().flat_map(|r| [r[0], r[1]]).collect();
+    writeln!(out, "BFOLD {pid} {} {} {}", hex(&proof.first.w2_root), fp2s(&[proof.first.fold.mask_sum]), fp2s(&rounds))
+        .unwrap();
+    let words = |c: &Column| {
+        let mut b = Vec::with_capacity(8 * c.words.len());
+        for w in &c.words {
+            b.extend_from_slice(&w.0.to_le_bytes());
+        }
+        hex(&b)
+    };
+    let path = |c: &Column| hex(&c.path.concat());
+    for oc in &proof.first.old_columns {
+        writeln!(out, "BCOL {pid} {} {} {} {} {} {} {}", oc.at, words(&oc.a), hex(&oc.a.salt), path(&oc.a), words(&oc.h),
+            hex(&oc.h.salt), path(&oc.h)).unwrap();
+    }
 
     let honest = encode_tower(&proof);
     let run = |bytes: &[u8], claims: &SourceClaims, outer: &Transcript| -> R<Option<Transcript>> {
@@ -355,9 +412,10 @@ fn joint_form(out: &mut String, pid: &str, spec: &JSpec, full_cases: bool) {
     let mut cases = vec![Damage { name: "honest".into(), bytes: honest.clone() }];
     let mut more = container_damages(&honest, false);
     more.extend(later_damages(&honest, second, third, base, ws.w2, ws.w3, ws.w4));
+    more.extend(source_damages(&honest, ws.source));
     if !full_cases {
         let keep = ["truncated", "w2_word_noncanonical", "w2_salt_flip", "w3_round_plus_one", "base_maskTarget_plus_one",
-            "base_mask_path_flip", "base_msg_plus_one"];
+            "base_mask_path_flip", "base_msg_plus_one", "src_round_plus_one", "src_salt_flip", "src_u_word_plus_one"];
         more.retain(|d| keep.contains(&d.name.as_str()));
     }
     cases.extend(more);

@@ -6,7 +6,9 @@ Read 2026-12-01 at head 974aab818 (paths relative to `ops/zkp-mvp/gpu-metal/hash
 is changed; every number and line is in `results/zk60_claude_lean_j1_20261201/J1_READING_RECORD.md`):
 * `joint_boundary.rs:9-25` (the constants), `:27-52` (`Stage`, `Lane`, `Site`, the site schedule), `:54-61`
   (`layout`, `canonical`), `:65-88` (`bind_root`: the statement digest), `:166-176` (`StageIo::record`), `:198-239`
-  (`ClaimCensus::push`, `into_wide`), `:242-254` (`installed_tower`);
+  (`ClaimCensus::push`, `into_wide`), `:242-254` (`installed_tower`; re-read 2026-12-02 at head 83ef401a6: now
+  `:552-568`, through `installed_tower_for(JointConfig::SHIELD_3B)`, with the constants at `:10-26`, numbers
+  unchanged);
 * `wire/joint.rs:7-9` (`MAGIC`, `TOTAL`, `OUT_INDEX`);
 * `../../../wide/wide_claim.rs:48-82` (`Layout::new`, `mask_pair`);
 * `token_io/classify_joint.rs:82-93` (the installed wire shapes, a test).
@@ -110,7 +112,7 @@ def layoutDestinations : List ℕ := destinations.flatMap fun d => [d.1, d.2.1, 
 def layoutSiteWords : List ℕ :=
   (List.range sites).flatMap fun o => [o, siteRow o, o % 2, (withinMaskRow o).1, (withinMaskRow o).2]
 
-/-! ## J's tower (`installed_tower`, `joint_boundary.rs:242-254`) -/
+/-! ## J's tower (`installed_tower`, `joint_boundary.rs:552-568` at head 83ef401a6) -/
 
 /-- **J'S SOURCE RUNG (its first rung), kept apart — D89 may change it.** `PadPolicy { words_per_row: SOURCE_PADS,
 sample_count: SOURCE_PADS }`, `SOURCE_CODE_LOG`, rows of `WIDTH` words, `LOGICAL_ROWS` rows, `FOLD_ROUNDS` rounds
