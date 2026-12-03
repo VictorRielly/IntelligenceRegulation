@@ -21,7 +21,7 @@ struct Suite {
 const SUITES: &[Suite] = &[
     Suite { name: "prover", about: "the prover's full lib+bins suite, GPU off, fixtures staged (32 GiB, 10-30 min)", needs: &["rsync"], metal: false, run: prover },
     Suite { name: "gpu", about: "the GPU-on byte-identity tests on the Apple GPU (16 GiB, 10-30 min)", needs: &["rsync"], metal: true, run: gpu },
-    Suite { name: "lean", about: "the Lean whole-tree build plus an axioms check on the J modules (24 GiB, minutes to an hour)", needs: &["lake"], metal: false, run: lean },
+    Suite { name: "lean", about: "the Lean whole-tree build plus an axioms check on the J modules, the generic modules they build on and every module they import (24 GiB, minutes to an hour)", needs: &["lake"], metal: false, run: lean },
     Suite { name: "cubecl", about: "the CubeCL spike's identity checks on the Apple GPU (12 GiB to build)", needs: &[], metal: true, run: cubecl },
 ];
 
@@ -70,30 +70,52 @@ fn gpu(run: &mut Run) -> Result<(), String> {
     run.step("zk60_metal_commit", GPU, &env, &tree.cargo_test(&cargo, &["--test", "zk60_metal_commit", "--", "--test-threads=1"]), many)
 }
 
-/// Lean: `lake build` of the whole tree plus every J module by name, then a generated file that prints the axioms
-/// each J module depends on (only `propext`, `Classical.choice`, `Quot.sound` are allowed). Modules that define
+/// Lean: `lake build` of the whole tree plus every checked module by name, then a generated file that prints the axioms
+/// each checked module (the J modules, the generic modules they build on, and the import closure) depends on (only `propext`, `Classical.choice`, `Quot.sound` are allowed). Modules that define
 /// `main` (the corpus checkers) cannot be imported together, so each gets its own axioms file.
 fn lean(run: &mut Run) -> Result<(), String> {
     let formal = run.repo.join("formal");
     let formal_s = formal.to_string_lossy().into_owned();
 
-    // The J modules: B6b*.lean and J*.lean under formal/ZK60Formal.
-    let mut mods: Vec<String> = Vec::new();
-    let mut with_main: Vec<String> = Vec::new();
-    for e in fs::read_dir(formal.join("ZK60Formal")).map_err(|e| format!("read formal/ZK60Formal: {e}"))? {
+    // The modules whose axioms are checked: the J modules (B6b*.lean, J*.lean), the generic modules the J chain is built
+    // on (FSPath*, CodeHandoff*, ExecCompose*, CountW16*), and every module they import under formal/ZK60Formal (the
+    // import closure), so a lemma the J chain uses is checked wherever it lives.
+    let dir = formal.join("ZK60Formal");
+    let seed = |s: &str| {
+        s.starts_with("B6b") || s.starts_with('J') || ["FSPath", "CodeHandoff", "ExecCompose", "CountW16"].iter().any(|p| s.starts_with(p))
+    };
+    let mut todo: Vec<String> = Vec::new();
+    for e in fs::read_dir(&dir).map_err(|e| format!("read formal/ZK60Formal: {e}"))? {
         let name = e.map_err(|e| e.to_string())?.file_name().to_string_lossy().into_owned();
-        if let Some(stem) = name.strip_suffix(".lean").filter(|s| s.starts_with("B6b") || s.starts_with('J')) {
-            mods.push(format!("ZK60Formal.{stem}"));
-            if fs::read_to_string(formal.join("ZK60Formal").join(&name)).is_ok_and(|t| t.contains("\ndef main ")) {
-                with_main.push(format!("ZK60Formal.{stem}"));
+        if let Some(stem) = name.strip_suffix(".lean").filter(|s| seed(s)) {
+            todo.push(stem.to_string());
+        }
+    }
+    if todo.is_empty() {
+        return Err("no B6b*.lean / J*.lean modules found under formal/ZK60Formal".into());
+    }
+    let mut seen: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let mut with_main: Vec<String> = Vec::new();
+    while let Some(stem) = todo.pop() {
+        if !seen.insert(stem.clone()) {
+            continue;
+        }
+        let path = dir.join(format!("{stem}.lean"));
+        let text = fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+        if text.contains("\ndef main ") {
+            with_main.push(format!("ZK60Formal.{stem}"));
+        }
+        for line in text.lines() {
+            if let Some(rest) = line.strip_prefix("import ZK60Formal.") {
+                let m = rest.split_whitespace().next().unwrap_or("");
+                if !m.is_empty() && dir.join(format!("{m}.lean")).is_file() {
+                    todo.push(m.to_string());
+                }
             }
         }
     }
-    mods.sort();
-    if mods.is_empty() {
-        return Err("no B6b*.lean / J*.lean modules found under formal/ZK60Formal".into());
-    }
-    println!("zk lean: {} J modules: {}", mods.len(), mods.join(" "));
+    let mods: Vec<String> = seen.iter().map(|s| format!("ZK60Formal.{s}")).collect();
+    println!("zk lean: {} modules (the J modules, the generic modules they build on, and their imports)", mods.len());
 
     let mut build = vec!["lake", "-d", &formal_s, "build", "ZK60Formal"];
     build.extend(mods.iter().map(String::as_str));

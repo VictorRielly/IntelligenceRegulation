@@ -20,6 +20,10 @@ earlier challenges): `FSPath.lean` uses this for the path-wise bound.
 * `chain_sound_wide_seq`: `chain_sound_wide` with per-step errors `e τ it` (`hround`) and the charge of the verifier's
   chain bounded by `B` (`hB`): the probability that the chain of the first `s` heads is doomed while the whole chain
   is not is at most `q·εmax + B + collBound T D + collBound (T + 1) D`, `T = q + ℓ + 1`.
+* `chain_sound_wide_seq_step` (D98 milestone 9, moved here for D102): the same bound when the stability premise is
+  asked only of a logged chain and of ONE step after it (the proof uses no more); states that read the log at a point
+  the chain itself fixes (the first rung's W2 message, read at the W2 root's absorption) meet it. `chain_sound_wide_seq`
+  is its corollary: the strong premise gives the step-local one.
 * The pieces: `vSumFrom` (the verifier's charge, item by item), `vSumFrom_eq_sum` (the same as a sum over positions),
   the verifier's log (`chainOC_runLog_fst`, `chainOC_runLog_snd`, `chainOCFrom_queries_length`), `vChainOf` (the
   verifier's chain read back from its log) and `vChainOf_take` (it is the chain).
@@ -513,21 +517,16 @@ theorem posErr_sum_le (C : ChainEnc It Q D) (S : Steps It) (e : List (It × D) �
         rw [← C.vSumFrom_eq_sum e H [] its (q + ℓ) (by omega)]
         exact sum_congr rfl (fun m _ => hgS m)
 
-/-- **Fiat–Shamir soundness on the code's chain with per-step errors (the sharper count).** Let `St P τ` be a state
-on chains (it may read the log `P`) such that from a doomed chain of whole steps (at least `s` items), for every next
-head `it`, a uniform vector of `wd it` digests escapes doom with probability at most `e τ it ≤ εmax`, and such that
-once a chain's queries are logged a longer log does not change its state (`hstab`). A prover making at most `q` hash
-queries outputs heads; the verifier hashes every step of them (at most `ℓ` items), and its own chain is charged at
-most `B` (`hB`). The probability that the chain of the first `s` heads is doomed while the whole chain is not is at most
-`q·εmax + B + collBound T D + collBound (T + 1) D`, `T = q + ℓ + 1`. -/
-theorem chain_sound_wide_seq (C : ChainEnc It Q D) (S : Steps It) (St : List (Q × D) → List (It × D) → Prop)
+/-- **Fiat–Shamir soundness on the code's chain with per-step errors, the stability premise step-local**
+(`chain_sound_wide_seq` with `hstab` asked only of a logged chain and of one step after it). -/
+theorem chain_sound_wide_seq_step (C : ChainEnc It Q D) (S : Steps It) (St : List (Q × D) → List (It × D) → Prop)
     (s : ℕ) (e : List (It × D) → It → ℝ≥0∞) (εmax : ℝ≥0∞) (he : ∀ τ it, e τ it ≤ εmax)
     (hround : ∀ P τ it, s ≤ τ.length → (∃ hs : List It, τ.map Prod.fst = hs.flatMap S.items) → ¬ St P τ →
       (PMF.uniformOfFintype (Fin (S.wd it) → D)).toOuterMeasure {b | St P (τ ++ S.ents it (List.ofFn b))}
         ≤ e τ it)
-    (hstab : ∀ (H : Q → D) (P P' : List (Q × D)) (τ : List (It × D)) (qs : List Q) (ext : List (It × D)),
+    (hstab : ∀ (H : Q → D) (P P' : List (Q × D)) (τ : List (It × D)) (qs : List Q),
       C.Chain H τ qs → s ≤ τ.length → (∀ y ∈ qs, y ∈ P.map Prod.fst) → P <+: P' → (∀ e ∈ P', e.2 = H e.1) →
-        (St P (τ ++ ext) ↔ St P' (τ ++ ext)))
+        (St P τ ↔ St P' τ) ∧ ∀ (it : It) (ds : List D), (St P (τ ++ S.ents it ds) ↔ St P' (τ ++ S.ents it ds)))
     {α : Type} (heads : α → List It) (ℓ : ℕ) (hℓ : ∀ o, ((heads o).flatMap S.items).length ≤ ℓ)
     (B : ℝ≥0∞) (hB : ∀ (H : Q → D) (o : α), C.vSumFrom e H [] ((heads o).flatMap S.items) ≤ B)
     (q : ℕ) (A : OC Q D α) (hA : A.Bounded q) :
@@ -706,13 +705,12 @@ theorem chain_sound_wide_seq (C : ChainEnc It Q D) (S : Steps It) (St : List (Q 
         have hy' := C.chain_ordered H hL hg hc'' hq''L (f (i + 1)) ht' hpt y hyq'
         exact hfirst (mem_take_mono hy' htt'.le)
     · -- the run's digests are named by the log before it
-      have hst1 := hstab H (L.take t) L τ' qs' [] hc' hs_le hord (List.take_prefix t L) hL
-      rw [List.append_nil] at hst1
+      have hst1 := (hstab H (L.take t) L τ' qs' hc' hs_le hord (List.take_prefix t L) hL).1
       have hvals : List.ofFn (wideVals H y (C.nxQ S y) (C.wdQ S y))
           = (List.range (S.wd it)).map (wideValsN H y (C.stepNx S it)) := by
         rw [ofFn_wideVals, hwd, hnx]
-      have hst2 := hstab H (L.take t) L τ' qs' (S.ents it (List.ofFn (wideVals H y (C.nxQ S y) (C.wdQ S y))))
-        hc' hs_le hord (List.take_prefix t L) hL
+      have hst2 := (hstab H (L.take t) L τ' qs' hc' hs_le hord (List.take_prefix t L) hL).2 it
+        (List.ofFn (wideVals H y (C.nxQ S y) (C.wdQ S y)))
       rw [C.chainFrom_step] at hs'
       refine ⟨C.lastD H τ', it, τ', C.ldec_link _ _, htb, hs_le, ⟨hds.take s ++ pre, ?_⟩,
         fun h => hns' (hst1.mp h), hst2.mpr ?_⟩
@@ -796,6 +794,33 @@ theorem chain_sound_wide_seq (C : ChainEnc It Q D) (S : Steps It) (St : List (Q 
           + prH (fun H => FreshHitQ C.chainTargets (Cm.runLog H).2) :=
         (MeasureTheory.measure_union_le _ _).trans (add_le_add (MeasureTheory.measure_union_le _ _) le_rfl)
     _ ≤ _ := add_le_add (add_le_add hW hcoll) hgs
+
+/-- **Fiat–Shamir soundness on the code's chain with per-step errors (the sharper count).** Let `St P τ` be a state
+on chains (it may read the log `P`) such that from a doomed chain of whole steps (at least `s` items), for every next
+head `it`, a uniform vector of `wd it` digests escapes doom with probability at most `e τ it ≤ εmax`, and such that
+once a chain's queries are logged a longer log does not change its state (`hstab`). A prover making at most `q` hash
+queries outputs heads; the verifier hashes every step of them (at most `ℓ` items), and its own chain is charged at
+most `B` (`hB`). The probability that the chain of the first `s` heads is doomed while the whole chain is not is at most
+`q·εmax + B + collBound T D + collBound (T + 1) D`, `T = q + ℓ + 1`. -/
+theorem chain_sound_wide_seq (C : ChainEnc It Q D) (S : Steps It) (St : List (Q × D) → List (It × D) → Prop)
+    (s : ℕ) (e : List (It × D) → It → ℝ≥0∞) (εmax : ℝ≥0∞) (he : ∀ τ it, e τ it ≤ εmax)
+    (hround : ∀ P τ it, s ≤ τ.length → (∃ hs : List It, τ.map Prod.fst = hs.flatMap S.items) → ¬ St P τ →
+      (PMF.uniformOfFintype (Fin (S.wd it) → D)).toOuterMeasure {b | St P (τ ++ S.ents it (List.ofFn b))}
+        ≤ e τ it)
+    (hstab : ∀ (H : Q → D) (P P' : List (Q × D)) (τ : List (It × D)) (qs : List Q) (ext : List (It × D)),
+      C.Chain H τ qs → s ≤ τ.length → (∀ y ∈ qs, y ∈ P.map Prod.fst) → P <+: P' → (∀ e ∈ P', e.2 = H e.1) →
+        (St P (τ ++ ext) ↔ St P' (τ ++ ext)))
+    {α : Type} (heads : α → List It) (ℓ : ℕ) (hℓ : ∀ o, ((heads o).flatMap S.items).length ≤ ℓ)
+    (B : ℝ≥0∞) (hB : ∀ (H : Q → D) (o : α), C.vSumFrom e H [] ((heads o).flatMap S.items) ≤ B)
+    (q : ℕ) (A : OC Q D α) (hA : A.Bounded q) :
+    prH (fun H => ¬ St ((C.stepRun S heads A).runLog H).2
+          (C.chainFrom H [] (((heads (A.run H)).take s).flatMap S.items))
+        ∧ St ((C.stepRun S heads A).runLog H).2 (C.chainFrom H [] ((heads (A.run H)).flatMap S.items)))
+      ≤ (q : ℝ≥0∞) * εmax + B + collBound (q + ℓ + 1) D + collBound (q + ℓ + 1 + 1) D :=
+  chain_sound_wide_seq_step C S St s e εmax he hround
+    (fun H P P' τ qs hc hs hq hpre hans =>
+      ⟨by simpa using hstab H P P' τ qs [] hc hs hq hpre hans, fun _ _ => hstab H P P' τ qs _ hc hs hq hpre hans⟩)
+    heads ℓ hℓ B hB q A hA
 
 end SoundSeq
 
