@@ -1,0 +1,22 @@
+// Only public classifier block indices enter this observer.
+thread_local! {
+    static T5_OWNER: std::cell::Cell<Option<(&'static str, usize)>> = const { std::cell::Cell::new(None) };
+}
+pub struct T5Owner(Option<(&'static str, usize)>);
+pub fn t5_owner(side: &'static str, block: usize) -> T5Owner {
+    let previous = T5_OWNER.with(|owner| owner.replace(Some((side, block))));
+    assert!(previous.is_none(), "unexpected nested compact core ownership");
+    eprintln!("D101_T5_OWNER side={side} block={block}");
+    T5Owner(previous)
+}
+impl Drop for T5Owner {
+    fn drop(&mut self) { T5_OWNER.with(|owner| owner.set(self.0)); }
+}
+macro_rules! t5_line {
+    ($($arg:tt)*) => {
+        T5_OWNER.with(|owner| match owner.get() {
+            Some((side, block)) => eprintln!("{} side={} block={}", format_args!($($arg)*), side, block),
+            None => eprintln!("{} side=none block=-1", format_args!($($arg)*)),
+        })
+    };
+}

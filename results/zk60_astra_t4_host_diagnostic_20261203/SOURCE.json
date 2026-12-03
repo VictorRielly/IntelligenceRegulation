@@ -1,0 +1,187 @@
+{
+  "plan_sha256": "d1641360dca307fb5ee4d5d5f3e27c0c61c1f3b88fb3a7485b68ee27b5918b9b",
+  "sources": {
+    "candidate": {
+      "revision": "525e794f8176e775c11f3d3d31889e550e0e0a73",
+      "before": "85e357c08d96f971c7f54e62d8894ec6d1437a8d4d23b274fd8a173691a750f7",
+      "after": "289b07bea6474b202167412a07c3db5d551e2ac146c8dc9bcb0946132d9e578e",
+      "changed": {
+        "ops/zkp-mvp/gpu-metal/hashline/Cargo.lock": {
+          "before": "2d70e61fd88ec201040b1ad91741cd7f3800ab1841a492b5cdfbcd3c79683609",
+          "after": "0a6e29bb9d6005b512a2398d74a2c649c24dfc09b2f7d3e5048ad3aca07e4333"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_classify.rs": {
+          "before": "4c7eb1b57bd5c61abcd5168a80fd884ae018cdc4404fdcdb4f6d1d0070e27e2e",
+          "after": "75e83c0f1b7ead99c8b045d73370a8f3d1ea24195dce22eac84a179be1ec7cfe"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs": {
+          "before": "aac3ada7d8344294690d6f073bfcba12e42ac9ad445bcc3ec64fb437ea199dd3",
+          "after": "795f482775c031f595cc25ae1700cd390460348e02cf8b899a3137ad90947276"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": {
+          "before": "43be0987b52839269a7ce4edfd8c70c16f7f6478845a3384e657a897d9a24a47",
+          "after": "f51ea94b63070a3e704b8bd81ba9489283bc17016f89e8aa2e4ae47fb86472ed"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs": {
+          "before": "cfca637419f51cab74afeeff3697057c8241ea968b0540e3d2c6de4aef7a32f5",
+          "after": "fb1b09342be550a75a1b54c935a7f1a84aba644bc76fd13be79d52f73b2de7c6"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": {
+          "before": "37db7924be7e91505d547ed5227a2939e0b84116becd2c235eb7f7d44d39f8dd",
+          "after": "1b2c4aa15ac37bd19506d7280527c55ead07b9e5c840e3e89d3629a8ac6431bb"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": {
+          "before": "83e391380d97129e094521e5c518c7aef1a126efdb5290ce39a922f96cd08bd9",
+          "after": "fe6a474b6aa5ae1328157f3177c5c28c740a68c7de89552420ef4154e10eadd5"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/native/Cargo.toml": {
+          "before": "a51b4a96f177b7bcb1ad73ff6c256e0e76ec36845504bc03d390ddcc046881a7",
+          "after": "03bfb28ea6de80a992c7c3f9fd6e74743471a89835ce83e173552026d41d3c98"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/row_fold/native/commit_probe.rs": {
+          "before": null,
+          "after": "0638190231b2992136365c21d1e42208a11742093ad7927b760ca65689576ce0"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": {
+          "before": "8cce8f1d1bcc59574a8e7e8e55e088f9906adbd885de827e4c355727f4eea19b",
+          "after": "a821137d5aa8134a0cf8fce4ec41406ad4bff316ed581322bfa81e10481d3a60"
+        }
+      }
+    },
+    "parent": {
+      "revision": "932d6a828d7eb31f3738592c922eb299dd495413",
+      "before": "8177a314cad9b9c0f2f84ec8c823a98ce3f7086bf655370c00ec2022443857c7",
+      "after": "2747ddc6fc6e0b8c8e9b2b624b24040ade24fcec075491c4c7385bd2e395f164",
+      "changed": {
+        "ops/zkp-mvp/gpu-metal/hashline/Cargo.lock": {
+          "before": "2d70e61fd88ec201040b1ad91741cd7f3800ab1841a492b5cdfbcd3c79683609",
+          "after": "0a6e29bb9d6005b512a2398d74a2c649c24dfc09b2f7d3e5048ad3aca07e4333"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_classify.rs": {
+          "before": "4c7eb1b57bd5c61abcd5168a80fd884ae018cdc4404fdcdb4f6d1d0070e27e2e",
+          "after": "75e83c0f1b7ead99c8b045d73370a8f3d1ea24195dce22eac84a179be1ec7cfe"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs": {
+          "before": "aba913c3fe7d84ad7d0e740680569e98353602d33b329247ac6f667003dcd66e",
+          "after": "66b6ef0e8b0c4aa2b6366a2c04bdea09b1c1961a6ea4973fa79e7ca22e950432"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": {
+          "before": "43be0987b52839269a7ce4edfd8c70c16f7f6478845a3384e657a897d9a24a47",
+          "after": "f51ea94b63070a3e704b8bd81ba9489283bc17016f89e8aa2e4ae47fb86472ed"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs": {
+          "before": "cfca637419f51cab74afeeff3697057c8241ea968b0540e3d2c6de4aef7a32f5",
+          "after": "fb1b09342be550a75a1b54c935a7f1a84aba644bc76fd13be79d52f73b2de7c6"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": {
+          "before": "37db7924be7e91505d547ed5227a2939e0b84116becd2c235eb7f7d44d39f8dd",
+          "after": "1b2c4aa15ac37bd19506d7280527c55ead07b9e5c840e3e89d3629a8ac6431bb"
+        },
+        "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": {
+          "before": "83e391380d97129e094521e5c518c7aef1a126efdb5290ce39a922f96cd08bd9",
+          "after": "fe6a474b6aa5ae1328157f3177c5c28c740a68c7de89552420ef4154e10eadd5"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/native/Cargo.toml": {
+          "before": "a51b4a96f177b7bcb1ad73ff6c256e0e76ec36845504bc03d390ddcc046881a7",
+          "after": "03bfb28ea6de80a992c7c3f9fd6e74743471a89835ce83e173552026d41d3c98"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/row_fold/native/commit_probe.rs": {
+          "before": null,
+          "after": "0638190231b2992136365c21d1e42208a11742093ad7927b760ca65689576ce0"
+        },
+        "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": {
+          "before": "8cce8f1d1bcc59574a8e7e8e55e088f9906adbd885de827e4c355727f4eea19b",
+          "after": "a821137d5aa8134a0cf8fce4ec41406ad4bff316ed581322bfa81e10481d3a60"
+        }
+      }
+    }
+  },
+  "builds": {
+    "candidate": {
+      "source_sha256": "2649deca0c33003074a15f8a6c6ce80c7ec248fa40ffd22ef1567c32a25b1d61",
+      "source_files": 369,
+      "arm": "candidate",
+      "guard": "39636a52b6d9",
+      "revision": "525e794f8176e775c11f3d3d31889e550e0e0a73",
+      "before": "85e357c08d96f971c7f54e62d8894ec6d1437a8d4d23b274fd8a173691a750f7",
+      "after": "289b07bea6474b202167412a07c3db5d551e2ac146c8dc9bcb0946132d9e578e",
+      "binary_sha256": "d92f41e9b03c9e8aa2039bd2159709d2828808cad70ea6fc446cf6e66789ff74",
+      "bytes": 4498384,
+      "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25) (Homebrew)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.6\n",
+      "peak_build_rss_gib": 2.1,
+      "driver": {
+        "original_driver": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+        "driver": "633ceb109535ef93728b08ee1e46e09ff7913f6125cdab5bf3b4837aff86e3fe",
+        "binaries": {
+          "reference-metal": "6dfc4642ead3cdfc75d3cf8d43c22b72588ac6abfc1eac312e9f54b8a880ff0b",
+          "reference-cpu": "2240001f585c478947fb3b76d8d0d0c41db25b7da532c4f493445c1f44df94a5",
+          "instrumented-metal": "d92f41e9b03c9e8aa2039bd2159709d2828808cad70ea6fc446cf6e66789ff74",
+          "instrumented-cpu": "38784a205bf69265bb3f58c977039e4c3e2b6312bca2141e0b55403163277b88"
+        },
+        "arm": "candidate"
+      }
+    },
+    "parent": {
+      "source_sha256": "7ade488c138a2e0c36c086ab692494a7828c26185db67b02c8c78d695bef474a",
+      "source_files": 369,
+      "arm": "parent",
+      "guard": "78fb38244fc4",
+      "revision": "932d6a828d7eb31f3738592c922eb299dd495413",
+      "before": "8177a314cad9b9c0f2f84ec8c823a98ce3f7086bf655370c00ec2022443857c7",
+      "after": "2747ddc6fc6e0b8c8e9b2b624b24040ade24fcec075491c4c7385bd2e395f164",
+      "binary_sha256": "0e4ebdfcfce922eda354a24d45a34c25d3546c94d771fc6bed0f5fbf0d364593",
+      "bytes": 4463344,
+      "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25) (Homebrew)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.6\n",
+      "peak_build_rss_gib": 2.03,
+      "driver": {
+        "original_driver": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+        "driver": "633ceb109535ef93728b08ee1e46e09ff7913f6125cdab5bf3b4837aff86e3fe",
+        "binaries": {
+          "reference-metal": "e211172b85f445bea66c7982770b7950b901352af579ea833e12570c9fa51d03",
+          "reference-cpu": "8bd3e9e5ce50e291837857b48a1b8aedcb411e9b47366e5236d0d42ddd87b499",
+          "instrumented-metal": "0e4ebdfcfce922eda354a24d45a34c25d3546c94d771fc6bed0f5fbf0d364593",
+          "instrumented-cpu": "38784a205bf69265bb3f58c977039e4c3e2b6312bca2141e0b55403163277b88"
+        },
+        "arm": "parent"
+      }
+    }
+  },
+  "excluded": [
+    {
+      "series": "cache",
+      "order": 3,
+      "guard": "dda312188f9a",
+      "replacement": "71082123d980",
+      "samples": 153,
+      "checked": 6,
+      "contested": [
+        {
+          "utc": "2026-12-03T15:38:24.000298+00:00",
+          "outside_cpu": 415.4,
+          "limit": 320,
+          "holds": false,
+          "foreign_heavy": false
+        }
+      ],
+      "guard_sha256": "ae26f30f400cb0d3eba4fadb9e30774fe15ca56397bb20d9f8351c576c2c229d"
+    },
+    {
+      "series": "build",
+      "order": 4,
+      "guard": "84a729ff5adf",
+      "replacement": "2b48d155929f",
+      "samples": 154,
+      "checked": 6,
+      "contested": [
+        {
+          "utc": "2026-12-03T16:28:56.915356+00:00",
+          "outside_cpu": 333.6,
+          "limit": 320,
+          "holds": false,
+          "foreign_heavy": false
+        }
+      ],
+      "guard_sha256": "1bab7bf4175128984ef1a85490100ea66a0515d62dfca57597fcafb3655165ba"
+    }
+  ]
+}

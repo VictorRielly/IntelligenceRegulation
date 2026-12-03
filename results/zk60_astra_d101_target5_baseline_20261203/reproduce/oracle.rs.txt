@@ -1,0 +1,33 @@
+// Scratch diagnostic only. The primary observer uses a bitset for each suffix.
+// This observer sorts each term's single interval and merges only overlapping
+// or adjacent ranges that share the same canonical suffix.
+fn t5_interval_union(terms: &[bat_kernel::Term<'_>], width: usize) -> (usize, usize, usize, usize) {
+    let mut ranges = Vec::new();
+    for term in terms {
+        let Some(point) = term.point else { continue };
+        if point.len() < 8 || point.len() > 20 { continue; }
+        let edges = match term.column.checked_add(term.len) {
+            Some(end) if term.len == 1 << point.len() && term.column % term.len == 0 && end <= width => (term.column / 256, end / 256),
+            _ => continue,
+        };
+        let suffix: [(u64, u64); 8] = std::array::from_fn(|i| {
+            let field = point[point.len() - 8 + i];
+            (field.c0.0, field.c1.0)
+        });
+        ranges.push((suffix, edges.0, edges.1));
+    }
+    ranges.sort_unstable();
+    let (mut previous, mut right) = (None, 0);
+    let (mut keys, mut visits, mut occupied) = (0, 0, 0);
+    for (suffix, lo, hi) in &ranges {
+        if previous != Some(suffix) {
+            previous = Some(suffix);
+            keys += 1;
+            right = 0;
+        }
+        visits += hi - lo;
+        occupied += hi.saturating_sub(right.max(*lo));
+        right = right.max(*hi);
+    }
+    (ranges.len(), keys, visits, occupied)
+}

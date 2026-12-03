@@ -1,0 +1,42 @@
+{
+  "input_sha256": "1a41f562f77b777c6000f030c9609b7db1f57d4cfefd1120a25be2683363ff2d",
+  "profiles": {
+    "W16R2": {},
+    "/1": {
+      "blocks": 26,
+      "full": 9023040,
+      "selected_full": 8599552,
+      "other_full": 423488,
+      "occupied_at_most": 1914432,
+      "low_trees_removed_at_least": 7108608,
+      "low_products_removed_at_least": 1812695040
+    },
+    "/2": {
+      "blocks": 26,
+      "full": 9023040,
+      "selected_full": 8599552,
+      "other_full": 423488,
+      "occupied_at_most": 1914432,
+      "low_trees_removed_at_least": 7108608,
+      "low_products_removed_at_least": 1812695040
+    },
+    "J": {
+      "blocks": 26,
+      "full": 9023040,
+      "selected_full": 8599552,
+      "other_full": 423488,
+      "occupied_at_most": 1914432,
+      "low_trees_removed_at_least": 7108608,
+      "low_products_removed_at_least": 1812695040
+    },
+    "J31": {
+      "blocks": 32,
+      "full": 11105280,
+      "selected_full": 10584064,
+      "other_full": 521216,
+      "occupied_at_most": 2356224,
+      "low_trees_removed_at_least": 8749056,
+      "low_products_removed_at_least": 2231009280
+    }
+  }
+}
