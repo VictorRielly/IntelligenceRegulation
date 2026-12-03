@@ -4,6 +4,9 @@
 //! To add a suite: write a function like `cubecl` below and add one line to `SUITES`.
 
 mod run;
+mod lean_corpus;
+mod lean_gates;
+mod lean_source;
 
 use run::{cargo, Expect, Guard, Run, JOBS};
 use std::fs;
@@ -21,7 +24,7 @@ struct Suite {
 const SUITES: &[Suite] = &[
     Suite { name: "prover", about: "the prover's full lib+bins suite, GPU off, fixtures staged (32 GiB, 10-30 min)", needs: &["rsync"], metal: false, run: prover },
     Suite { name: "gpu", about: "the GPU-on byte-identity tests on the Apple GPU (16 GiB, 10-30 min)", needs: &["rsync"], metal: true, run: gpu },
-    Suite { name: "lean", about: "the Lean whole-tree build plus an axioms check on the J modules, the generic modules they build on and every module they import (24 GiB, minutes to an hour)", needs: &["lake"], metal: false, run: lean },
+    Suite { name: "lean", about: "the whole Lean build, placeholder and name scans, component witnesses, and axioms (24 GiB, minutes to an hour)", needs: &["lake"], metal: false, run: lean },
     Suite { name: "cubecl", about: "the CubeCL spike's identity checks on the Apple GPU (12 GiB to build)", needs: &[], metal: true, run: cubecl },
 ];
 
@@ -70,79 +73,101 @@ fn gpu(run: &mut Run) -> Result<(), String> {
     run.step("zk60_metal_commit", GPU, &env, &tree.cargo_test(&cargo, &["--test", "zk60_metal_commit", "--", "--test-threads=1"]), many)
 }
 
-/// Lean: `lake build` of the whole tree plus every checked module by name, then a generated file that prints the axioms
-/// each checked module (the J modules, the generic modules they build on, and the import closure) depends on (only `propext`, `Classical.choice`, `Quot.sound` are allowed). Modules that define
-/// `main` (the corpus checkers) cannot be imported together, so each gets its own axioms file.
+/// Lean source placeholders, independent declaration exports, owned typed
+/// component witnesses, and the existing compiled axioms gate.
 fn lean(run: &mut Run) -> Result<(), String> {
     let formal = run.repo.join("formal");
     let formal_s = formal.to_string_lossy().into_owned();
+    let files = lean_source::check_and_discover(&formal.join("ZK60Formal"))?;
+    println!("zk lean source: {} source modules (no Lean placeholders)", files.len());
 
-    // The modules whose axioms are checked: the J modules (B6b*.lean, J*.lean), the generic modules the J chain is built
-    // on (FSPath*, CodeHandoff*, ExecCompose*, CountW16*), and every module they import under formal/ZK60Formal (the
-    // import closure), so a lemma the J chain uses is checked wherever it lives.
-    let dir = formal.join("ZK60Formal");
-    let seed = |s: &str| {
-        s.starts_with("B6b") || s.starts_with('J') || ["FSPath", "CodeHandoff", "ExecCompose", "CountW16"].iter().any(|p| s.starts_with(p))
-    };
-    let mut todo: Vec<String> = Vec::new();
-    for e in fs::read_dir(&dir).map_err(|e| format!("read formal/ZK60Formal: {e}"))? {
-        let name = e.map_err(|e| e.to_string())?.file_name().to_string_lossy().into_owned();
-        if let Some(stem) = name.strip_suffix(".lean").filter(|s| seed(s)) {
-            todo.push(stem.to_string());
-        }
-    }
-    // The D102 component library (formal/ZK60Formal/Lib/, any depth): every module is checked.
-    let mut lib_dirs = vec![(dir.join("Lib"), "Lib".to_string())];
-    while let Some((d, prefix)) = lib_dirs.pop() {
-        let Ok(rd) = fs::read_dir(&d) else { continue };
-        for e in rd {
-            let e = e.map_err(|e| e.to_string())?;
-            let name = e.file_name().to_string_lossy().into_owned();
-            if e.path().is_dir() {
-                lib_dirs.push((e.path(), format!("{prefix}.{name}")));
-            } else if let Some(stem) = name.strip_suffix(".lean") {
-                todo.push(format!("{prefix}.{stem}"));
-            }
-        }
-    }
+    // Preserve the J/import-closure gate, and add all new Lib components.
+    let mut todo: Vec<String> = files.keys().filter(|module| {
+        let s = module.trim_start_matches("ZK60Formal.");
+        s.starts_with("B6b") || s.starts_with('J') || s.starts_with("Lib.")
+            || ["FSPath", "CodeHandoff", "ExecCompose", "CountW16"].iter().any(|p| s.starts_with(p))
+    }).cloned().collect();
     if todo.is_empty() {
         return Err("no B6b*.lean / J*.lean modules found under formal/ZK60Formal".into());
     }
     let mut seen: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
-    let mut with_main: Vec<String> = Vec::new();
-    while let Some(stem) = todo.pop() {
-        if !seen.insert(stem.clone()) {
+    while let Some(module) = todo.pop() {
+        if !seen.insert(module.clone()) {
             continue;
         }
-        let path = dir.join(format!("{}.lean", stem.replace('.', "/")));
-        let text = fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
-        if text.contains("\ndef main ") {
-            with_main.push(format!("ZK60Formal.{stem}"));
-        }
-        // Every module an `import` line names (one line may name several).
-        for line in text.lines() {
-            if let Some(rest) = line.strip_prefix("import ") {
-                for m in rest.split_whitespace().filter_map(|t| t.strip_prefix("ZK60Formal.")) {
-                    if dir.join(format!("{}.lean", m.replace('.', "/"))).is_file() {
-                        todo.push(m.to_string());
-                    }
-                }
-            }
-        }
+        todo.extend(files[&module].imports.iter().filter(|m| files.contains_key(*m)).cloned());
     }
-    let mods: Vec<String> = seen.iter().map(|s| format!("ZK60Formal.{s}")).collect();
-    println!("zk lean: {} modules (the J modules, the generic modules they build on, and their imports)", mods.len());
+    let mods: Vec<String> = seen.into_iter().collect();
+    let all_modules: Vec<String> = files.keys().cloned().collect();
+    let corpora = lean_corpus::stage(&run.repo, &run.dir, &files)?;
+    println!("zk lean: {} modules in the axioms scope (J, Lib, and their imports)", mods.len());
 
-    let mut build = vec!["lake", "-d", &formal_s, "build", "ZK60Formal"];
-    build.extend(mods.iter().map(String::as_str));
+    let mut build = vec!["lake", "-d", &formal_s, "build"];
+    // Include unimported modules too. The explicitly listed data-dependent
+    // corpus has its own fresh build or declaration-only metadata build.
+    build.extend(all_modules.iter().filter(|m| !corpora.contains_key(*m)).map(String::as_str));
     let env = [("LEAN_NUM_THREADS", JOBS)];
     let built = Expect { text: Some("Build completed successfully"), echo: &["Build completed successfully"], ..Expect::default() };
     run.step("build", LEAN_BUILD, &env, &build, built)?;
+    for (module, corpus) in &corpora {
+        let flavor = if corpus.declarations_only { "declarations" } else { "eval" };
+        let label = format!("corpus-{module}-{flavor}");
+        let root = format!("--root={}", corpus.root.display());
+        let object = corpus.object.to_str().ok_or("Lean corpus object path is not UTF-8")?;
+        let source = corpus.source.to_str().ok_or("Lean corpus source path is not UTF-8")?;
+        let source_metadata = corpus.object.with_extension("ilean");
+        let metadata = source_metadata.to_str().ok_or("Lean corpus source metadata path is not UTF-8")?;
+        run.step(&label, LEAN_CHECK, &env, &[
+            "lake", "-d", &formal_s, "env", "lean", &root, "-o", object, "-i", metadata, source,
+        ], Expect::default())?;
+        for output in [&corpus.object, &source_metadata] {
+            if !output.is_file() {
+                return Err(format!("Lean corpus did not produce {}", output.display()));
+            }
+        }
+    }
+
+    // Read each object's own exported name list, not an imported merged
+    // environment. Batch the process to bound retained compacted mappings.
+    let names_file = run.dir.join("lean-names.lean");
+    fs::write(&names_file, include_str!("../lean/names.lean"))
+        .map_err(|e| format!("write {}: {e}", names_file.display()))?;
+    let names_s = names_file.to_string_lossy().into_owned();
+    let names_ok = Expect { text: Some("ZKLEAN NAMES OK"), echo: &["ZKLEAN NAMES OK"], ..Expect::default() };
+    let mut declarations = lean_gates::Declarations::default();
+    for (n, batch) in all_modules.chunks(64).enumerate() {
+        let label = format!("names-{:02}", n + 1);
+        let mut command = vec!["lake", "-d", &formal_s, "env", "lean", "--run", &names_s];
+        let args = batch.iter().map(|module| {
+            if let Some(corpus) = corpora.get(module) {
+                let path = corpus.object.to_str().filter(|s| !s.contains('\t')).ok_or("cannot encode Lean corpus object path")?;
+                Ok(format!("{module}\t{path}"))
+            } else {
+                Ok(module.clone())
+            }
+        }).collect::<Result<Vec<_>, String>>()?;
+        command.extend(args.iter().map(String::as_str));
+        run.step(&label, LEAN_CHECK, &env, &command, names_ok)?;
+        declarations.read_batch(&run.dir.join(format!("{label}.log")), batch)?;
+    }
+    let witnesses = declarations.check(&files, &run.dir.join("lean-base-name-collisions.tsv"))?;
+    if witnesses.is_empty() {
+        println!("zk lean non-vacuity: no Lib component modules yet");
+    } else {
+        let witness_file = run.dir.join("lean-witnesses.lean");
+        fs::write(&witness_file, lean_gates::witness_driver(&witnesses))
+            .map_err(|e| format!("write {}: {e}", witness_file.display()))?;
+        let witness_s = witness_file.to_string_lossy().into_owned();
+        let witness_ok = Expect { text: Some("ZKLEAN NONVACUITY OK"), echo: &["ZKLEAN NONVACUITY OK"], ..Expect::default() };
+        run.step("nonvacuity", LEAN_CHECK, &env, &["lake", "-d", &formal_s, "env", "lean", &witness_s], witness_ok)?;
+    }
 
     let checked = Expect { text: Some("AXIOMS OK"), echo: &["AXIOMS OK"], ..Expect::default() };
-    let plain: Vec<String> = mods.iter().filter(|m| !with_main.contains(m)).cloned().collect();
+    let plain: Vec<String> = mods.iter().filter(|m| !files[*m].declares_main).cloned().collect();
     let mut groups = vec![("axioms".to_string(), plain)];
-    groups.extend(with_main.into_iter().map(|m| (format!("axioms-{}", m.rsplit('.').next().unwrap_or(&m)), vec![m])));
+    groups.extend(mods.into_iter().filter(|m| files[m].declares_main).map(|m| {
+        (format!("axioms-{}", m.trim_start_matches("ZK60Formal.").replace('.', "-")), vec![m])
+    }));
     for (label, group) in groups {
         let imports: String = group.iter().map(|m| format!("import {m}\n")).collect();
         let list: Vec<String> = group.iter().map(|m| format!("`{m}")).collect();
