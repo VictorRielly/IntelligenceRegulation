@@ -747,3 +747,5 @@ import ZK60Formal.B6bFirstExtract
 import ZK60Formal.B6bFirstPath
 import ZK60Formal.B6bFirstAH
 import ZK60Formal.B6bFirstTable
+import ZK60Formal.B6bFirstChain
+import ZK60Formal.B6bFirstLog
