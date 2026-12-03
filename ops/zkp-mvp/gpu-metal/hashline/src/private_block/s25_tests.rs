@@ -2793,7 +2793,7 @@ fn r19b_the_module_follower_refuses_include_outside_test_code() {
 /// the path, each compiled as test code only (declared `#[cfg(test)]` by its
 /// parent: read for this list with `r19b/tools/mirror19b.py`). Paths are
 /// relative to `src/private_block/`.
-const TEST_ONLY_FILES: [&str; 89] = [
+const TEST_ONLY_FILES: [&str; 90] = [
     "token_io/classify_w16r2_tests.rs",
     // D63 step L1 (2026-11-06): the Lean lane's export of the fixture's integer trace, declared
     // `#[cfg(test)]` (one line) by `witness.rs`
@@ -2849,6 +2849,9 @@ const TEST_ONLY_FILES: [&str; 89] = [
     // Lean J4 (2026-12-02): J's census corpus exporter, declared only by
     // `#[cfg(test)] #[path = "j4_census_export.rs"] mod` in `joint_boundary.rs`
     "j4_census_export.rs",
+    // D101 Target 2 (2026-12-03): 2-lane 8B J31 stream measurement adapter and
+    // refusal/overlap gate, declared only under `#[cfg(test)]` in `run_fork_tests.rs`
+    "d101_j31_stream.rs",
 ];
 
 /// **TOKEN ROUND 19b (REVIEW_R19 R19-2, optional): every `.rs` file under

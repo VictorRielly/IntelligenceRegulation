@@ -6763,6 +6763,7 @@ mod a22 {
     /// interior forks, receipt sizes, and refusal parity across OFF (0, 0), Part A (1, 0),
     /// and Part A+B (1, 3), plus Part A turn-release timing and Part B slot-cap invariants.
     #[test]
+    #[ignore = "D101-T2: toggles process-global D101 switches; run alone with --exact --ignored --test-threads=1"]
     fn d101_fork_turn_part_a_and_b_stream_parity() {
         use crate::private_block::trained_block::set_a35_bounds_ahead_for_test;
         let _k = a22_knobs();
@@ -8487,13 +8488,13 @@ fn d101_fork_turn_gate_and_slot_pool_unit() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Barrier;
 
-    // 1. ForkTurnGate width=2 admits two threads simultaneously, blocks a third,
-    //    and recovers its permit cleanly on panic.
-    set_d101_fork_slots_for_test(Some(0));
-    assert_eq!(ForkTurnGate::for_stream(2).width(), 1);
-    set_d101_fork_slots_for_test(Some(8));
-    assert_eq!(ForkTurnGate::for_stream(2).width(), 2);
-    set_d101_fork_slots_for_test(None);
+    // 1. Pure turn-width policy and ForkTurnGate (zero process-global mutation):
+    //    width=2 admits two threads simultaneously and recovers its permit on panic.
+    assert_eq!(d101_fork_turn_width_of(2, 0), 1);
+    assert_eq!(d101_fork_turn_width_of(2, 8), 2);
+    assert_eq!(d101_fork_turn_width_of(1, 8), 1);
+    assert_eq!(ForkTurnGate::new(1).width(), 1);
+    assert_eq!(ForkTurnGate::new(2).width(), 2);
 
     let gate = ForkTurnGate::new(2);
     let inside = AtomicUsize::new(0);

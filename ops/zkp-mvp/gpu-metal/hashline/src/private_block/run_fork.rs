@@ -1478,9 +1478,11 @@ static D101_FORK_SLOT_THREADS_TEST: AtomicUsize = AtomicUsize::new(usize::MAX);
 
 /// [D101-T2 Part B] `HL_D101_FORK_SLOTS` (default `0`/off while under A/B;
 /// `W >= 1`, clamped to `1..=32`: allow up to 2 stream lanes concurrently in
-/// Phase 2, sharing a process-wide `W`-slot fork-worker pool so each active
-/// block owns a dedicated rayon pool without cross-lane pool collisions or
-/// unbounded live blocks). Byte-neutral: changes no transcript, coin, or frame.
+/// Phase 2, sharing a process-wide `W`-slot fork-worker pool so at most `W`
+/// active `prove_on` block executions run concurrently across lanes, each on a
+/// dedicated rayon pool without cross-lane pool collisions; queued witnesses
+/// awaiting slot acquisition remain bounded by worker/channel depth and observed
+/// RSS/VRAM caps). Byte-neutral: changes no transcript, coin, or frame.
 pub(crate) fn d101_fork_slots() -> usize {
     static ENV: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     match D101_FORK_SLOTS_TEST.load(Ordering::Relaxed) {
@@ -1521,18 +1523,25 @@ pub(crate) fn set_d101_fork_slot_threads_for_test(threads: Option<usize>) {
     D101_FORK_SLOT_THREADS_TEST.store(threads.map(|t| t.min(1024)).unwrap_or(usize::MAX), Ordering::Relaxed);
 }
 
-/// [D101-T2 Part B] Concurrent prover-turn width for a stream of `lanes` lanes:
-/// `1` when Part B is off (`HL_D101_FORK_SLOTS=0`), `lanes.clamp(1, 2)` when on.
-pub(crate) fn d101_fork_turn_width(lanes: usize) -> usize {
-    if d101_fork_slots() > 0 {
+/// [D101-T2 Part B] Pure turn-width policy for `lanes` lanes and `slots` shared
+/// fork slots (`1` when `slots == 0`, `lanes.clamp(1, 2)` when `slots > 0`).
+pub(crate) fn d101_fork_turn_width_of(lanes: usize, slots: usize) -> usize {
+    if slots > 0 {
         lanes.clamp(1, 2)
     } else {
         1
     }
 }
 
+/// [D101-T2 Part B] Concurrent prover-turn width for a stream of `lanes` lanes:
+/// `1` when Part B is off (`HL_D101_FORK_SLOTS=0`), `lanes.clamp(1, 2)` when on.
+pub(crate) fn d101_fork_turn_width(lanes: usize) -> usize {
+    d101_fork_turn_width_of(lanes, d101_fork_slots())
+}
+
 /// [D101-T2 Part B] Snapshot of shared fork-slot pool activity (for tests and
-/// stream overlap telemetry).
+/// stream overlap telemetry). `overlap_acquisitions` counts block slot
+/// acquisitions made while `active_lanes >= 2` Phase-2 lane scopes were enrolled.
 #[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct D101ForkSlotStats {
@@ -1739,7 +1748,7 @@ impl Drop for ForkTurnPermit<'_> {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
+#[allow(dead_code)]
 impl ForkTurnGate {
     pub(crate) fn new(width: usize) -> Self {
         Self { width: width.max(1), active: Mutex::new(0), ready: std::sync::Condvar::new() }
