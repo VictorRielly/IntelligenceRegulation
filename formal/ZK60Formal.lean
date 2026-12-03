@@ -753,3 +753,5 @@ import ZK60Formal.CodeHandoff
 import ZK60Formal.B6bFirstRound
 import ZK60Formal.B6bFirstW2
 import ZK60Formal.B6bFirstRoot
+import ZK60Formal.B6bFirstJoin
+import ZK60Formal.FSPathWideStep
