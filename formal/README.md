@@ -12,10 +12,17 @@ Lean.
 The plain-words version, the modelling choices and the open decisions are in
 `docs/zkmatrix-poc/ZK60_LEAN_PRODUCTION_STATEMENTS.md`.
 
-**Status:**
-- `Statements.lean` holds STATEMENTS. None of `ProductionReady`, `ZeroKnowledge`, `SemanticHiding` or
-  `KnowledgeSound` is proved for our protocol yet; the lemmas below are ingredients of `ZeroKnowledge` (step L4) and of
-  `KnowledgeSound` (step L3), proved about models of our commitment and of our IOP, and its Fiat–Shamir step.
+**Status (updated 2026-12-03; the status page `docs/zkmatrix-poc/MVP_STATUS.md`, section 3, has the dated detail):**
+- The approved production statement (`ProductionReadyL`) is proved about a Lean MODEL of the prover and verifier for
+  two classifier profiles: R13, and W16R2 (the profile the app runs; top theorem `shdP_honest_productionReadyL`,
+  `HonestShieldTop.lean`, with the honest prover, the refusal cover and zero knowledge none of them assumed, since
+  2026-11-29). Limits: a random oracle and ideal coins; nothing in Lean speaks about the Rust or Metal binary (model
+  equals code rests on readings and agreement corpora); no compiled Lean verifier yet; the further limits listed on the
+  status page. Whether this meets D63 is Victor's ruling; the app says "production: false".
+- J (the small-receipt profile): lanes J1 to J7 are merged; the first-rung hypothesis `hFirst` is still open
+  (milestones 1 to 4 of its port merged); J8 to J10 remain. The 8B profile is not started.
+- The history below records the ingredients as they were proved, beginning with step L4 (zero knowledge) and L3
+  (knowledge soundness) on models of our commitment, our IOP and its Fiat–Shamir step.
 - Proved so far (step L4, zero knowledge; every file builds with no `sorry` and no warnings, and `#print axioms`
   shows only `propext`, `Classical.choice`, `Quot.sound`):
   - `Hiding.lean`: the opened columns of a masked row are EXACTLY uniform for every message
