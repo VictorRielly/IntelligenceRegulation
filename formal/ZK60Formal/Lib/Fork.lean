@@ -22,6 +22,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 import ZK60Formal.Lib.IOPComponent
 import ZK60Formal.FSTreeRbr
 import ZK60Formal.FSComposeBlock
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -89,5 +90,28 @@ theorem forkErr_mono (D : Type) [Fintype D] (ℓT : ℕ) {q q' : ℕ} (h : q ≤
   unfold forkErr
   refine add_le_add (add_le_add (mul_le_mul' ?_ le_rfl) (collBound_mono (by omega))) (collBound_mono (by omega))
   exact_mod_cast (by omega : q + ℓT ≤ q' + ℓT)
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace Fork
+
+/-- **Premises and honest acceptance of the fork's branch interface**: a zero-round branch component for a true claim
+`n = 0` with every round error within `ε = 0` (premises of `IOPComponent.toRbrWide`); the branch is round-by-round
+sound with `ε = 0` and accepts the honest (empty) transcript (honest acceptance). A fixture of a whole tree run (forks
+and join on `FSTreeRbr`'s chains) is not built here: see the record. -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := ℕ
+  premises x := (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).lang x
+    ∧ ∀ i, i < (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).rounds →
+      (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).err i ≤ 0
+  honestAccepts x := RbrWide 0 (fun _ => 1) (fun y (_ : List (Unit × List Bool)) => y = 0) 0
+    ∧ (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).accepts x []
+
+/-- The fixture `0`. -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(0 : ℕ), ⟨rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩, ⟨trivial_toRbrWide _ 0, rfl⟩⟩
+
+end Fork
 
 end ZK60.Lib

@@ -22,6 +22,7 @@ Generic in every type (D102 §6): coins any finite additive group, no universe p
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.HidingSumcheckJoint
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -92,5 +93,24 @@ instance, not only under premises. -/
 theorem pad_law_eq {G : Type} [AddCommGroup G] [Fintype G] (d d' : G) :
     (PMF.uniformOfFintype G).map (fun c => d + c) = (PMF.uniformOfFintype G).map (fun c => d' + c) :=
   coinShift_pad.law_eq (d := d) (d' := d') rfl
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace CoinShift
+
+/-- **Premises and honest acceptance of the coin shift**: the one-time pad on `ZMod 2` with nothing public is a coin
+shift (premise); the law of its view is the same for the two data of the fixture (honest acceptance, `law_eq`). -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := ZMod 2 × ZMod 2
+  premises _ := CoinShift (fun (d c : ZMod 2) => d + c) (fun _ => ())
+  honestAccepts x := (PMF.uniformOfFintype (ZMod 2)).map (fun c => x.1 + c)
+    = (PMF.uniformOfFintype (ZMod 2)).map (fun c => x.2 + c)
+
+/-- The fixture `(0, 1)` (`coinShift_pad`, `pad_law_eq`). -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(0, 1), coinShift_pad, pad_law_eq 0 1⟩
+
+end CoinShift
 
 end ZK60.Lib

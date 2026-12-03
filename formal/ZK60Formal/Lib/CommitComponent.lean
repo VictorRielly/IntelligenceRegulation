@@ -20,6 +20,7 @@ Generic in every type; error terms are functions of a parameter type `Θ`. Only 
 -/
 import ZK60Formal.Lib.CoinShift
 import ZK60Formal.Lib.Budget
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -128,5 +129,24 @@ theorem padCommit_par_hides [Fintype G] (m m' : G × G) :
   CommitComponent.hide_law_eq _ rfl
 
 end Witness
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace CommitComponent
+
+/-- **Premises and honest acceptance of a commitment**: the one-time-pad commitment on `ZMod 2`, a message and coins
+(no further premise); its executable verifier accepts the honest opening (honest acceptance, `padCommit_accepts`). -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := ZMod 2 × ZMod 2
+  premises _ := True
+  honestAccepts x :=
+    (padCommit (G := ZMod 2) Unit).verify ((padCommit (G := ZMod 2) Unit).commit x.1 x.2) x.1 x.2 = true
+
+/-- The fixture `(1, 1)` (and `padCommit_rejects` shows a wrong opening is refused). -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨((1, 1) : ZMod 2 × ZMod 2), trivial, padCommit_accepts 1 1⟩
+
+end CommitComponent
 
 end ZK60.Lib

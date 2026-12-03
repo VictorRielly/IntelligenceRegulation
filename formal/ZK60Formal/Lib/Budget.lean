@@ -22,6 +22,7 @@ same way.
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import Mathlib.Data.ENNReal.BigOperators
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -124,5 +125,24 @@ theorem total_depends_on_param :
     rw [Ne, inv_inj, Nat.cast_inj]
     norm_num
   exact h2 h.symm
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace Budget
+
+/-- **Premises and honest acceptance of a budget**: the two-term budget `1/n + 1/n` at the parameter `n = 4`
+(premise); its total is `1/2` (honest acceptance: the computed report, `budget_example`). -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := ℕ
+  premises n := n = 4
+  honestAccepts n :=
+    Budget.total [⟨"a", fun n : ℕ => (n : ℝ≥0∞)⁻¹⟩, ⟨"b", fun n : ℕ => (n : ℝ≥0∞)⁻¹⟩] n = (2 : ℝ≥0∞)⁻¹
+
+/-- The fixture `n = 4`. -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(4 : ℕ), rfl, budget_example⟩
+
+end Budget
 
 end ZK60.Lib
