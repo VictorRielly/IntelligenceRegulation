@@ -18,6 +18,7 @@ part shift by the first part's length, with their rank shifted by the first part
 Generic in the operation type (D102 §6: no literal sizes). Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import Mathlib.Data.List.Basic
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -165,5 +166,24 @@ theorem pos_example :
 /-- **`pos` is not a constant**: two ranks give two positions. -/
 theorem posL_not_const : ∃ (l : List ℕ) (p : ℕ → Bool), posL l p 0 ≠ posL l p 1 :=
   ⟨[0, 0], fun n => n == 0, by decide⟩
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace Schedule
+
+/-- **Premises and honest acceptance of `pos`**: a schedule, a predicate and a rank with at least `k + 1` matches
+(premises); the computed position is valid and its operation matches (honest acceptance, `posL_spec`). -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := Schedule ℕ × (ℕ → Bool) × ℕ
+  premises x := x.2.2 < x.1.count x.2.1
+  honestAccepts x := ∃ h : x.1.pos x.2.1 x.2.2 < x.1.ops.length, x.2.1 (x.1.ops[x.1.pos x.2.1 x.2.2]'h) = true
+
+/-- The fixture `[0, 1, 0, 2, 0]`, matches of `0`, rank `1` (position `2`, `pos_example`). -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨((⟨[0, 1, 0, 2, 0]⟩ : Schedule ℕ), fun n => n == 0, 1),
+    (by show 1 < (([0, 1, 0, 2, 0] : List ℕ).filter (fun n => n == 0)).length; decide), posL_spec _ _ _ (by decide)⟩
+
+end Schedule
 
 end ZK60.Lib

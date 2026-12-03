@@ -24,6 +24,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 import ZK60Formal.FSPathRbr
 import ZK60Formal.FSPath
 import ZK60Formal.Lib.Budget
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -234,5 +235,23 @@ theorem trivialIOP_not_accepts : ¬ (trivialIOP (Stmt := ℕ) (Msg := Unit) (D :
   decide
 
 end Witness
+
+
+/-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
+
+namespace IOPComponent
+
+/-- **Premises and honest acceptance of a component**: the zero-round component for the claim `n = 0`, at a statement
+satisfying its claim (premise); its verifier accepts the honest (empty) transcript (honest acceptance). -/
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := ℕ
+  premises x := (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).lang x
+  honestAccepts x := (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).accepts x []
+
+/-- The fixture `0` (and `trivialIOP_not_accepts` shows the statement `1` is refused). -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(0 : ℕ), rfl, rfl⟩
+
+end IOPComponent
 
 end ZK60.Lib

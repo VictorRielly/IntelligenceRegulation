@@ -62,3 +62,13 @@ Theorems:
 - Limit to keep in view: `fork_sound` carries the tree theorem's coarse `(q + ℓT)·ε` bound. D55 fork-tree runs that
   need the path-wise charge (Audit M's single-doomed-fork zone on `FSTreeRbr`) need a path-wise tree theorem, which
   does not exist yet; it belongs with step 3 (FS unification).
+
+## Witness wrappers (D103 convention), 2026-12-03
+
+- Each of the six `Lib/` modules declares `nonVacuitySpec : NonVacuitySpec` and `nonVacuity : NonVacuityWitness
+  nonVacuitySpec` over witnesses it already had (no new proofs). `Lib/NonVacuity.lean` is Sol's draft, byte-identical
+  (SHA-256 prefix `02febf6c4400`), so Sol's gate pin merges on top.
+- Coordinator's note: the gate can check that the pair exists and type-checks, not that `premises` and `honestAccepts`
+  carry meaning; Sol's review reads each against the component's real premises and acceptance. Flags for that review:
+  `Fork`'s fixture is a single branch, not a tree run; `CommitComponent`'s premises are `True`; `Budget` has no
+  acceptance predicate, so its "honest acceptance" is a computed total.
