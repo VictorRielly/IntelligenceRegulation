@@ -984,7 +984,7 @@ item was re-checked against the source by the coordinator.
     trained 3B J the A/H opening is 24.8% faster to prove and 46.2% faster to check, and a whole request 10.8% and 30.1%
     faster; on the 8B small receipt the native call is 11.2% and 39.9% faster. Receipts byte-identical, refusals identical.
     Record: `results/zk60_astra_d101_bat_20261203/`.
-    **Dec 2, 01:03 UTC, speed, the first targeted optimization (D101) [MEASURED by Astra on a quiet machine; merged after
+    **Dec 3, 01:03 UTC, speed, the first targeted optimization (D101) [MEASURED by Astra on a quiet machine; merged after
     three gates]:** the compact A/H opening and its check, which D100 found to dominate, now run their independent
     per-position checks and the checker's transforms in parallel, with byte-identical receipts and identical refusals.
     The A/H phase got 14.5% faster to prove on J and on the 8B small receipt, and 9.2% and 21.6% faster to check; a
