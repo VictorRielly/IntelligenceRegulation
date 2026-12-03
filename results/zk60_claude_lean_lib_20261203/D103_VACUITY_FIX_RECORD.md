@@ -78,3 +78,22 @@ in a `ZK60Formal.*` module.
   enough), as a witness.
 - Integration: this branch is based on `c4dcc367d`; it is gated with the merged D103 v4 checker on an integration commit
   before merging.
+
+## Review items (branch `claude/d103-witness-apps` on `e21f6f2c0`)
+
+1. **The main theorems applied on the fixtures** (Sol, 13:44:21Z). `IOPComponent.fs_sound_fixture`: `fs_sound` on
+   `bitIOP`, `bitCodec`, `bitChain`, the zero-query prover `bitProver` (`.ret`, so `A.Bounded 0`), `εmax = 0`.
+   `Fork.fork_sound_fixture`: `fork_sound` on `bitTree`, `bitTreeComp`, `treeCodec`, `bitChain`, `Lg x := x = true`,
+   the zero-query prover `bitTreeProver`; `hstart` is `⟨0, _, hx⟩` (a false trunk dooms fork `0`) and `hhand` passes
+   the fork's doom to the join (both states read the trunk bit).
+2. **A codec at the code's statement and message types** (coordinator). `FSCodecBytes.lean` (new): `bytesCodec Ls Lm L`
+   hashes statements of at most `Ls` bytes and messages of at most `Lm` bytes as the code's absorbs (labels `"s"`,
+   `"m"`) into `ItB L`, squeeze counters as the code's squeezes, faithful on all of them below `2^64` (side conditions
+   `49 + Ls ≤ L`, `49 + Lm ≤ L`, `47 ≤ L`, `Ls, Lm < 2^64`). `jBytesCodec` is the instance at the production frame size
+   `L = 2^20` (`JRunInst.lean`: `2^20 ≤ Lq`), statements and messages of at most `2^20 - 49` bytes; `jBytesChain` is
+   `chainEncB` on `QB (2^20)`. `IOPComponent.fs_sound_bytes_fixture` applies `fs_sound` at those types (a 32-byte
+   statement, a 1024-byte message, zero queries).
+
+Gates: `cargo zk lean` (D103 v4 checker) PASS: source 817 modules, no placeholders; build `d8afa729647b`; NONVACUITY OK
+`c9a6bc8b598a`; AXIOMS OK `203ac7bc7bb5` (572 modules, 23,774 declarations, only the three allowed), J4 `f4c971d6886d`,
+J5 `07ea0cfdd8c5`. Name scan: 0 duplicates, 0 base-name hits for the new names.
