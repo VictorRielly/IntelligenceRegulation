@@ -6758,6 +6758,131 @@ mod a22 {
         }
     }
 
+    /// **[D101-T2] Part A (release before Phase 3 join) and Part B (shared W-slot fork pool)**
+    /// exercised on a 2-lane stream with seeded generators: byte-identical head roots,
+    /// interior forks, receipt sizes, and refusal parity across OFF (0, 0), Part A (1, 0),
+    /// and Part A+B (1, 3), plus Part A turn-release timing and Part B slot-cap invariants.
+    #[test]
+    #[ignore = "D101-T2: toggles process-global D101 switches; run alone with --exact --ignored --test-threads=1"]
+    fn d101_fork_turn_part_a_and_b_stream_parity() {
+        use crate::private_block::trained_block::set_a35_bounds_ahead_for_test;
+        let _k = a22_knobs();
+        let fixa = Arc::new(A18Fix::new(crate::private_block::shape::W16R2_RUNG_H24, 4));
+        let fix: &A18Fix = &fixa;
+        let l = fix.l;
+        let ctx: Digest = [141; 32];
+        let model = A22Synth::new(fix, ctx);
+        let res = Resident::start(&model).unwrap();
+        let root = scratch("d101-t2-stream");
+        let heads: Arc<Mutex<Vec<Vec<Digest>>>> = Default::default();
+        let check: A22Check = {
+            let (f, heads) = (fixa.clone(), heads.clone());
+            Arc::new(move |fr: &ForkRun<'_>, blocks: &dyn ForkBlocks, rc: &ForkReceipt| {
+                let binding = fr.transcript().unwrap().state();
+                let (roots, _) = fw::decode_head(&rc.head, &binding, fr.st.rs.l).unwrap();
+                heads.lock().unwrap().push(roots);
+                a19_interior_forks_whole(fr, blocks, &f.planes, &|k| f.witness(k), rc)
+            })
+        };
+
+        let arms: &[(&str, bool, usize)] = &[
+            ("off", false, 0),
+            ("part_a", true, 0),
+            ("part_a_b_w3", true, 3),
+        ];
+        let mut arm_sizes: Vec<Vec<u64>> = Vec::new();
+        for &(label, rel, slots) in arms {
+            set_ahead_for_test(Some(0), Some(2), Some(2));
+            set_a22_lanes_for_test(Some(2));
+            set_a35_bounds_ahead_for_test(Some(true));
+            set_d101_release_before_join_for_test(Some(rel));
+            set_d101_fork_slots_for_test(Some(slots));
+            set_d101_fork_slot_threads_for_test(Some(2));
+            reset_d101_fork_slot_stats_for_test();
+
+            let seen: Arc<Mutex<Vec<A22Seen>>> = Default::default();
+            let dir = root.join(label);
+            std::fs::create_dir(&dir).unwrap();
+            let chains = ["honest", "lie1", "honest", "honest"];
+            let reqs: Vec<String> = chains
+                .iter()
+                .enumerate()
+                .map(|(q, c)| format!("{{\"out\":{},\"chain\":\"{c}\"}}", js(&dir.join(format!("run-{q}")).display().to_string())))
+                .collect();
+            let cfg = a22_cfg(2, u64::MAX, Some(a22_setup(true, Some(check.clone()), Vec::new(), seen.clone())));
+            let outs = serve_stream(&res, &cfg, reqs.into_iter(), &mut |_| {});
+
+            let slot_stats = d101_fork_slot_stats();
+            set_ahead_for_test(None, None, None);
+            set_a22_lanes_for_test(None);
+            set_a35_bounds_ahead_for_test(None);
+            set_d101_release_before_join_for_test(None);
+            set_d101_fork_slots_for_test(None);
+            set_d101_fork_slot_threads_for_test(None);
+
+            assert_eq!(
+                outs.iter().map(|o| o.status).collect::<Vec<_>>(),
+                ["proved", "refused", "proved", "proved"],
+                "{label}: {:?}",
+                outs.iter().map(|o| o.detail.clone()).collect::<Vec<_>>()
+            );
+            assert!(
+                outs[1].detail.as_deref().unwrap_or("").contains("before the run header; ruling H-1"),
+                "{label}: lie1 refusal: {:?}",
+                outs[1].detail
+            );
+            assert!(
+                !dir.join("run-1").exists() && !a22_unverified(&dir.join("run-1")).exists(),
+                "{label}: refused request left a directory"
+            );
+
+            let mut seen = seen.lock().unwrap().clone();
+            seen.sort_by_key(|s| s.q);
+            for s in seen.iter().filter(|s| s.q != 1) {
+                assert_eq!(s.live, 0, "{label}: request {} left a part alive", s.q);
+                assert_eq!(s.compared, Some(l.saturating_sub(2)), "{label}: request {}'s interior forks", s.q);
+                assert!(s.seeded && s.generators == l + 1, "{label}: request {} seeded/generators", s.q);
+            }
+
+            let mut sizes = Vec::new();
+            for q in [0usize, 2, 3] {
+                let frames = a22_verify_synth(fix, ctx, outs[q].out.as_ref().unwrap(), 2);
+                let p = outs[q].proved.as_ref().unwrap();
+                assert_eq!(frames.iter().map(|(n, _)| *n).sum::<u64>(), p.receipt_bytes, "{label}: request {q} size");
+                sizes.push(p.receipt_bytes);
+                let (fs, at) = (&p.times.fork, &outs[q].at);
+                assert!(at[3].is_finite() && at[4].is_finite(), "{label}: request {q} turn stamps missing: {at:?}");
+                if rel {
+                    assert!(
+                        at[5] - at[4] >= fs.join_s,
+                        "{label}: request {q} did not release prover turn before Phase 3 join (at={at:?}, join_s={})",
+                        fs.join_s
+                    );
+                }
+            }
+
+            if slots == 0 {
+                // Exclusive prover turn (width 1) still holds strictly in OFF and Part A.
+                let _ = a22_turns_hold(&outs, 2);
+            } else {
+                // Sealing turn stays strictly ordered; Part B routes all 3*l blocks through W slots.
+                let entered: Vec<(usize, f64)> = outs.iter().filter(|o| o.at[1].is_finite()).map(|o| (o.q, o.at[1])).collect();
+                assert!(entered.windows(2).all(|w| w[0].1 <= w[1].1), "{label}: sealing turn out of order: {entered:?}");
+                assert_eq!(slot_stats.acquisitions, (3 * l) as u64, "{label}: expected 3*{l} slot acquisitions, got {slot_stats:?}");
+                assert!(slot_stats.peak_active >= 1 && slot_stats.peak_active <= slots, "{label}: peak_active violated cap: {slot_stats:?}");
+            }
+            arm_sizes.push(sizes);
+            std::fs::remove_dir_all(&dir).unwrap();
+        }
+
+        assert_eq!(arm_sizes[0], arm_sizes[1], "Part A moved receipt sizes");
+        assert_eq!(arm_sizes[0], arm_sizes[2], "Part A+B moved receipt sizes");
+        let heads = heads.lock().unwrap();
+        assert_eq!(heads.len(), 3 * arms.len(), "every proved request must be checked");
+        assert!(heads.iter().all(|r| r.len() == l - 1 && *r == heads[0]), "boundary roots drifted across D101 Target 2 modes");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
     /// **[A35] the same on the Metal device** (ignored; run alone by name)
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
     #[test]
@@ -8357,3 +8482,114 @@ fn d90_gate2_gate3_gate6_8b_j31_full_run() {
         }
     }
 }
+
+#[test]
+fn d101_fork_turn_gate_and_slot_pool_unit() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Barrier;
+
+    // 1. Pure turn-width policy and ForkTurnGate (zero process-global mutation):
+    //    width=2 admits two threads simultaneously and recovers its permit on panic.
+    assert_eq!(d101_fork_turn_width_of(2, 0), 1);
+    assert_eq!(d101_fork_turn_width_of(2, 8), 2);
+    assert_eq!(d101_fork_turn_width_of(1, 8), 1);
+    assert_eq!(ForkTurnGate::new(1).width(), 1);
+    assert_eq!(ForkTurnGate::new(2).width(), 2);
+
+    let gate = ForkTurnGate::new(2);
+    let inside = AtomicUsize::new(0);
+    let peak = AtomicUsize::new(0);
+    let b2 = Barrier::new(2);
+    std::thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                let _p = gate.acquire();
+                let cur = inside.fetch_add(1, Ordering::SeqCst) + 1;
+                peak.fetch_max(cur, Ordering::SeqCst);
+                b2.wait();
+                inside.fetch_sub(1, Ordering::SeqCst);
+            });
+        }
+    });
+    assert_eq!(peak.load(Ordering::SeqCst), 2);
+    assert_eq!(inside.load(Ordering::SeqCst), 0);
+
+    // Panic inside a permit drops the permit and never deadlocks subsequent acquires.
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _p = gate.acquire();
+        panic!("simulated worker panic");
+    }));
+    let p1 = gate.acquire();
+    let p2 = gate.acquire();
+    drop((p1, p2));
+
+    // 2. Shared ForkSlotPool enforces strict slot cap W, observes 2-lane overlap,
+    //    and recovers slots cleanly after a panic.
+    let pool = ForkSlotPool::new(3, 1).unwrap();
+    let active = AtomicUsize::new(0);
+    let peak_active = AtomicUsize::new(0);
+    let lane_bar = Barrier::new(2);
+    std::thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                let _lg = pool.enter_lane();
+                lane_bar.wait();
+                for _ in 0..6 {
+                    let permit = pool.acquire();
+                    let cur = active.fetch_add(1, Ordering::SeqCst) + 1;
+                    peak_active.fetch_max(cur, Ordering::SeqCst);
+                    std::thread::yield_now();
+                    active.fetch_sub(1, Ordering::SeqCst);
+                    drop(permit);
+                }
+            });
+        }
+    });
+    let st = pool.stats();
+    assert_eq!(st.acquisitions, 12);
+    assert_eq!(st.peak_lanes, 2);
+    assert!(st.overlap_acquisitions > 0);
+    assert!(st.peak_active <= 3 && peak_active.load(Ordering::SeqCst) <= 3);
+
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _p = pool.acquire();
+        panic!("simulated slot panic");
+    }));
+    let permits: Vec<_> = (0..3).map(|_| pool.acquire()).collect();
+    assert_eq!(permits.len(), 3);
+    drop(permits);
+
+    // 3. One-worker / W=1 edge case (lanes=2, workers=1, W=1): even though the
+    //    prover turn width is 2, a 1-slot ForkSlotPool strictly serializes both
+    //    lanes' single workers so peak active `prove_on` never exceeds 1.
+    assert_eq!(d101_fork_turn_width_of(2, 1), 2);
+    let pool1 = ForkSlotPool::new(1, 1).unwrap();
+    let active1 = AtomicUsize::new(0);
+    let peak1 = AtomicUsize::new(0);
+    let bar1 = Barrier::new(2);
+    std::thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                let _lg = pool1.enter_lane();
+                bar1.wait();
+                for _ in 0..4 {
+                    let permit = pool1.acquire();
+                    let cur = active1.fetch_add(1, Ordering::SeqCst) + 1;
+                    peak1.fetch_max(cur, Ordering::SeqCst);
+                    std::thread::yield_now();
+                    active1.fetch_sub(1, Ordering::SeqCst);
+                    drop(permit);
+                }
+            });
+        }
+    });
+    let st1 = pool1.stats();
+    assert_eq!(st1.acquisitions, 8);
+    assert_eq!(st1.peak_lanes, 2);
+    assert_eq!(st1.peak_active, 1);
+    assert_eq!(peak1.load(Ordering::SeqCst), 1);
+}
+
+#[cfg(all(target_os = "macos", feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[path = "d101_j31_stream.rs"]
+mod d101_j31_stream;

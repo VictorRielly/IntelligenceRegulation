@@ -1450,6 +1450,328 @@ pub(crate) fn set_fork_pool_auto_for_test() {
     FORK_POOL_TEST.store(AUTO, Ordering::Relaxed);
 }
 
+static D101_RELEASE_BEFORE_JOIN_TEST: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+/// [D101-T2 Part A] `HL_D101_RELEASE_BEFORE_JOIN` (default 0/off while under A/B;
+/// `1` / `true` / `on`: release a stream's prover turn right after Phase 2's forks
+/// finish and `plane_words` are dropped, before Phase 3's CPU-only join and endpoint
+/// openings). Byte-neutral: changes no transcript, coin, or frame serialization.
+pub(crate) fn d101_release_before_join() -> bool {
+    static ENV: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let v = match D101_RELEASE_BEFORE_JOIN_TEST.load(Ordering::Relaxed) {
+        usize::MAX => *ENV.get_or_init(|| match std::env::var("HL_D101_RELEASE_BEFORE_JOIN").as_deref() {
+            Ok("1") | Ok("true") | Ok("on") => 1,
+            _ => 0,
+        }),
+        v => v,
+    };
+    v != 0
+}
+
+#[cfg(test)]
+pub(crate) fn set_d101_release_before_join_for_test(on: Option<bool>) {
+    D101_RELEASE_BEFORE_JOIN_TEST.store(on.map(usize::from).unwrap_or(usize::MAX), Ordering::Relaxed);
+}
+
+static D101_FORK_SLOTS_TEST: AtomicUsize = AtomicUsize::new(usize::MAX);
+static D101_FORK_SLOT_THREADS_TEST: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+/// [D101-T2 Part B] `HL_D101_FORK_SLOTS` (default `0`/off while under A/B;
+/// `W >= 1`, clamped to `1..=32`: allow up to 2 stream lanes concurrently in
+/// Phase 2, sharing a process-wide `W`-slot fork-worker pool so at most `W`
+/// active `prove_on` block executions run concurrently across lanes, each on a
+/// dedicated rayon pool without cross-lane pool collisions; queued witnesses
+/// awaiting slot acquisition remain bounded by worker/channel depth and observed
+/// RSS/VRAM caps). Byte-neutral: changes no transcript, coin, or frame.
+pub(crate) fn d101_fork_slots() -> usize {
+    static ENV: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    match D101_FORK_SLOTS_TEST.load(Ordering::Relaxed) {
+        usize::MAX => *ENV.get_or_init(|| match std::env::var("HL_D101_FORK_SLOTS").as_deref() {
+            Ok("0") | Ok("off") | Ok("") | Err(_) => 0,
+            Ok(v) => v.trim().parse::<usize>().map(|w| w.min(32)).unwrap_or(0),
+        }),
+        w => w.min(32),
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn set_d101_fork_slots_for_test(slots: Option<usize>) {
+    D101_FORK_SLOTS_TEST.store(slots.map(|w| w.min(32)).unwrap_or(usize::MAX), Ordering::Relaxed);
+}
+
+/// Optional per-slot thread count override (`HL_D101_FORK_SLOT_THREADS`; unset or
+/// `auto`: `floor(cores / W).max(1)`, `0`: global rayon pool).
+fn d101_fork_slot_threads(slots: usize) -> usize {
+    static ENV: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let t = match D101_FORK_SLOT_THREADS_TEST.load(Ordering::Relaxed) {
+        usize::MAX => *ENV.get_or_init(|| match std::env::var("HL_D101_FORK_SLOT_THREADS").as_deref() {
+            Err(_) | Ok("auto") | Ok("") => AUTO,
+            Ok(v) => v.trim().parse::<usize>().map(|n| n.min(1024)).unwrap_or(AUTO),
+        }),
+        t => t,
+    };
+    if t != AUTO {
+        return t;
+    }
+    let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+    (cores / slots.max(1)).max(1)
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) fn set_d101_fork_slot_threads_for_test(threads: Option<usize>) {
+    D101_FORK_SLOT_THREADS_TEST.store(threads.map(|t| t.min(1024)).unwrap_or(usize::MAX), Ordering::Relaxed);
+}
+
+/// [D101-T2 Part B] Pure turn-width policy for `lanes` lanes and `slots` shared
+/// fork slots (`1` when `slots == 0`, `lanes.clamp(1, 2)` when `slots > 0`).
+pub(crate) fn d101_fork_turn_width_of(lanes: usize, slots: usize) -> usize {
+    if slots > 0 {
+        lanes.clamp(1, 2)
+    } else {
+        1
+    }
+}
+
+/// [D101-T2 Part B] Concurrent prover-turn width for a stream of `lanes` lanes:
+/// `1` when Part B is off (`HL_D101_FORK_SLOTS=0`), `lanes.clamp(1, 2)` when on.
+pub(crate) fn d101_fork_turn_width(lanes: usize) -> usize {
+    d101_fork_turn_width_of(lanes, d101_fork_slots())
+}
+
+/// [D101-T2 Part B] Snapshot of shared fork-slot pool activity (for tests and
+/// stream overlap telemetry). `overlap_acquisitions` counts block slot
+/// acquisitions made while `active_lanes >= 2` Phase-2 lane scopes were enrolled.
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct D101ForkSlotStats {
+    pub slots: usize,
+    pub threads_per_slot: usize,
+    pub peak_active: usize,
+    pub peak_lanes: usize,
+    pub acquisitions: u64,
+    pub overlap_acquisitions: u64,
+}
+
+struct ForkSlotState {
+    free: Vec<usize>,
+    active: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
+    peak_active: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
+    acquisitions: u64,
+    active_lanes: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
+    peak_lanes: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
+    overlap_acquisitions: u64,
+}
+
+struct ForkSlotPool {
+    slots: usize,
+    #[cfg_attr(not(test), allow(dead_code))]
+    threads_per_slot: usize,
+    state: Mutex<ForkSlotState>,
+    ready: std::sync::Condvar,
+    pools: Vec<Option<std::sync::Arc<rayon::ThreadPool>>>,
+}
+
+struct ForkSlotPermit<'a> {
+    pool: &'a ForkSlotPool,
+    idx: usize,
+}
+
+impl ForkSlotPermit<'_> {
+    fn rayon_pool(&self) -> Option<&std::sync::Arc<rayon::ThreadPool>> {
+        self.pool.pools[self.idx].as_ref()
+    }
+}
+
+impl Drop for ForkSlotPermit<'_> {
+    fn drop(&mut self) {
+        let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.free.push(self.idx);
+        st.active = st.active.saturating_sub(1);
+        self.pool.ready.notify_one();
+    }
+}
+
+struct ForkSlotLaneGuard<'a> {
+    pool: &'a ForkSlotPool,
+}
+
+impl Drop for ForkSlotLaneGuard<'_> {
+    fn drop(&mut self) {
+        let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.active_lanes = st.active_lanes.saturating_sub(1);
+    }
+}
+
+impl ForkSlotPool {
+    fn new(slots: usize, threads_per_slot: usize) -> Result<Self, String> {
+        let mut pools = Vec::with_capacity(slots);
+        for s in 0..slots {
+            if threads_per_slot == 0 {
+                pools.push(None);
+            } else {
+                let p = rayon::ThreadPoolBuilder::new()
+                    .num_threads(threads_per_slot)
+                    .thread_name(move |i| format!("hl-d101-slot{s}-t{i}"))
+                    .build()
+                    .map_err(|e| format!("D101: fork slot {s}'s pool of {threads_per_slot} threads: {e}"))?;
+                pools.push(Some(std::sync::Arc::new(p)));
+            }
+        }
+        Ok(Self {
+            slots,
+            threads_per_slot,
+            state: Mutex::new(ForkSlotState {
+                free: (0..slots).rev().collect(),
+                active: 0,
+                peak_active: 0,
+                acquisitions: 0,
+                active_lanes: 0,
+                peak_lanes: 0,
+                overlap_acquisitions: 0,
+            }),
+            ready: std::sync::Condvar::new(),
+            pools,
+        })
+    }
+
+    fn enter_lane(&self) -> ForkSlotLaneGuard<'_> {
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.active_lanes += 1;
+        if st.active_lanes > st.peak_lanes {
+            st.peak_lanes = st.active_lanes;
+        }
+        ForkSlotLaneGuard { pool: self }
+    }
+
+    fn acquire(&self) -> ForkSlotPermit<'_> {
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        while st.free.is_empty() {
+            st = self.ready.wait(st).unwrap_or_else(|e| e.into_inner());
+        }
+        let idx = st.free.pop().expect("non-empty free list");
+        st.active += 1;
+        if st.active > st.peak_active {
+            st.peak_active = st.active;
+        }
+        st.acquisitions += 1;
+        if st.active_lanes >= 2 {
+            st.overlap_acquisitions += 1;
+        }
+        ForkSlotPermit { pool: self, idx }
+    }
+
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn stats(&self) -> D101ForkSlotStats {
+        let st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        D101ForkSlotStats {
+            slots: self.slots,
+            threads_per_slot: self.threads_per_slot,
+            peak_active: st.peak_active,
+            peak_lanes: st.peak_lanes,
+            acquisitions: st.acquisitions,
+            overlap_acquisitions: st.overlap_acquisitions,
+        }
+    }
+
+    #[cfg(test)]
+    fn reset_stats(&self) {
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.peak_active = st.active;
+        st.peak_lanes = st.active_lanes;
+        st.acquisitions = 0;
+        st.overlap_acquisitions = 0;
+    }
+}
+
+static D101_SLOT_POOLS: Mutex<Vec<(usize, usize, std::sync::Arc<ForkSlotPool>)>> = Mutex::new(Vec::new());
+
+fn shared_fork_slot_pool(slots: usize) -> Result<std::sync::Arc<ForkSlotPool>, String> {
+    let t = d101_fork_slot_threads(slots);
+    let mut g = D101_SLOT_POOLS.lock().map_err(|_| "D101: the shared fork slot pools' lock is poisoned".to_string())?;
+    if let Some((_, _, p)) = g.iter().find(|(gw, gt, _)| *gw == slots && *gt == t) {
+        return Ok(p.clone());
+    }
+    let p = std::sync::Arc::new(ForkSlotPool::new(slots, t)?);
+    g.push((slots, t, p.clone()));
+    Ok(p)
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) fn d101_fork_slot_stats() -> D101ForkSlotStats {
+    let w = d101_fork_slots();
+    if w == 0 {
+        return D101ForkSlotStats::default();
+    }
+    let t = d101_fork_slot_threads(w);
+    let g = D101_SLOT_POOLS.lock().unwrap_or_else(|e| e.into_inner());
+    g.iter()
+        .find(|(gw, gt, _)| *gw == w && *gt == t)
+        .map(|(_, _, p)| p.stats())
+        .unwrap_or(D101ForkSlotStats { slots: w, threads_per_slot: t, ..D101ForkSlotStats::default() })
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) fn reset_d101_fork_slot_stats_for_test() {
+    let g = D101_SLOT_POOLS.lock().unwrap_or_else(|e| e.into_inner());
+    for (_, _, p) in g.iter() {
+        p.reset_stats();
+    }
+}
+
+/// [D101-T2] Bounded concurrent fork-turn gate for stream harnesses: width `1`
+/// (exclusive mutex semantics) when Part B is off, width `lanes.clamp(1, 2)`
+/// when `HL_D101_FORK_SLOTS > 0`.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) struct ForkTurnGate {
+    width: usize,
+    active: Mutex<usize>,
+    ready: std::sync::Condvar,
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) struct ForkTurnPermit<'a> {
+    gate: &'a ForkTurnGate,
+}
+
+impl Drop for ForkTurnPermit<'_> {
+    fn drop(&mut self) {
+        let mut active = self.gate.active.lock().unwrap_or_else(|e| e.into_inner());
+        *active = active.saturating_sub(1);
+        self.gate.ready.notify_one();
+    }
+}
+
+#[allow(dead_code)]
+impl ForkTurnGate {
+    pub(crate) fn new(width: usize) -> Self {
+        Self { width: width.max(1), active: Mutex::new(0), ready: std::sync::Condvar::new() }
+    }
+
+    pub(crate) fn for_stream(lanes: usize) -> Self {
+        Self::new(d101_fork_turn_width(lanes))
+    }
+
+    pub(crate) fn width(&self) -> usize {
+        self.width
+    }
+
+    pub(crate) fn acquire(&self) -> ForkTurnPermit<'_> {
+        let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
+        while *active >= self.width {
+            active = self.ready.wait(active).unwrap_or_else(|e| e.into_inner());
+        }
+        *active += 1;
+        ForkTurnPermit { gate: self }
+    }
+}
+
 /// the fork workers' pools, made once per (worker index, thread count) and kept
 /// for the process (an idle rayon thread sleeps)
 fn fork_pools(workers: usize) -> Result<Vec<Option<std::sync::Arc<rayon::ThreadPool>>>, String> {
@@ -1853,6 +2175,11 @@ enum Job {
 
 #[allow(clippy::too_many_arguments)]
 fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, cheat: Cheat, ahead: Option<&Slots>, at_prover: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
+    prove_forks_inner_with_hooks(fr, blocks, src, externals, workers, cheat, ahead, at_prover, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prove_forks_inner_with_hooks(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, cheat: Cheat, ahead: Option<&Slots>, at_prover: Option<&dyn Fn()>, on_forks_done: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
     let t_all = Instant::now();
     let st = fr.st;
     let (sh, l) = (&st.rs.sh, st.rs.l);
@@ -1965,12 +2292,22 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
         let ctx = ForkCtx { stages: Stages::Run(fr), blocks, ntt: &ntt, cheat, late: Some(ForkLate { fr, checked: &checked, roots: &roots, joint: late_joint, in_data, out_data, binding }) };
         let (tx, rx) = mpsc::sync_channel::<(usize, Job)>(0);
         let rx = Mutex::new(rx);
-        // [A11] each worker's own rayon pool, or the global one (the default)
-        let pools = fork_pools(workers)?;
+        // [A11] each worker's own rayon pool, or [D101-T2 Part B] a shared W-slot
+        // pool across concurrent lanes whenever `HL_D101_FORK_SLOTS > 0` (including
+        // `workers == 1`, so `W` is never bypassed by a widened prover turn).
+        let shared_slots = {
+            let w = d101_fork_slots();
+            if w > 0 { Some(shared_fork_slot_pool(w)?) } else { None }
+        };
+        let _slot_lane = shared_slots.as_deref().map(ForkSlotPool::enter_lane);
+        let pools = if shared_slots.is_some() { Vec::new() } else { fork_pools(workers)? };
+        let spawn_workers = shared_slots.as_deref().map_or(workers, |p| workers.min(p.slots));
         let results: Vec<Result<ForkOut, String>> = std::thread::scope(|s| {
-            let hs: Vec<_> = (0..workers)
+            let hs: Vec<_> = (0..spawn_workers)
                 .map(|w| {
-                    let (ctx, rx, pool) = (&ctx, &rx, pools[w].clone());
+                    let (ctx, rx) = (&ctx, &rx);
+                    let pool = pools.get(w).cloned().flatten();
+                    let shared = shared_slots.clone();
                     s.spawn(move || {
                         #[cfg(test)]
                         let _hooks = hooks.install();
@@ -1988,18 +2325,26 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
                                 Job::Failed(e) => Err(e),
                             }
                         };
-                        // [A11] the fork's proof on this worker's pool, when it has
+                        // [A11] the fork's proof on a dedicated pool, when it has
                         // one: `install` runs it on a pool thread (which then takes
                         // this worker's test switches too) and every parallel region
                         // inside it on that pool's threads only
-                        let prove = |k: usize, job: Job| -> Result<ForkOut, String> {
-                            match &pool {
+                        let prove_on = |target: Option<&std::sync::Arc<rayon::ThreadPool>>, k: usize, job: Job| -> Result<ForkOut, String> {
+                            match target {
                                 Some(p) => p.install(|| {
                                     #[cfg(test)]
                                     let _hooks = hooks.install();
                                     run(k, job)
                                 }),
                                 None => run(k, job),
+                            }
+                        };
+                        let prove = |k: usize, job: Job| -> Result<ForkOut, String> {
+                            if let Some(sp) = shared.as_deref() {
+                                let permit = sp.acquire();
+                                prove_on(permit.rayon_pool(), k, job)
+                            } else {
+                                prove_on(pool.as_ref(), k, job)
                             }
                         };
                         let mut mine = Vec::new();
@@ -2098,6 +2443,12 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     }
     stats.generators += outs.len();
     drop(plane_words);
+    // [D101-T2 Part A] when enabled, release the stream's prover turn right after
+    // Phase 2's forks finish so the next lane can enter Phase 2 while this lane
+    // runs Phase 3's CPU-only join and endpoint openings.
+    if let Some(release) = on_forks_done {
+        release();
+    }
 
     // ---------------- PHASE 3: join, then every opening after S1
     let t3 = Instant::now();
@@ -3004,11 +3355,18 @@ impl Planned<'_> {
     /// (18:32Z) and Antigravity (22:16Z), `=0` or the arm word `ba0` turns it off; see the F4
     /// note above `commit_seed_domain`)
     pub(crate) fn prove_at_turn(&self, fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, at_prover: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
+        self.prove_at_turn_hooks(fr, blocks, src, externals, workers, at_prover, None)
+    }
+
+    /// [D101-T2 Part A] as [`Planned::prove_at_turn`], with an optional `on_forks_done`
+    /// hook called once on this thread right after Phase 2's forks finish and before
+    /// Phase 3's join and endpoint openings.
+    pub(crate) fn prove_at_turn_hooks(&self, fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, at_prover: Option<&dyn Fn()>, on_forks_done: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
         self.check(fr)?;
         if self.handed() > 0 && blocks_addr(blocks) != blocks_addr(self.blocks) {
             return Err("D55: the before-challenge parts were made against another blocks object".into());
         }
-        prove_forks_inner(fr, blocks, src, externals, workers, Cheat::default(), self.plan.map(|_| self.slots), at_prover)
+        prove_forks_inner_with_hooks(fr, blocks, src, externals, workers, Cheat::default(), self.plan.map(|_| self.slots), at_prover, on_forks_done)
     }
 }
 

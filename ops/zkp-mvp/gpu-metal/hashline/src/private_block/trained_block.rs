@@ -3584,8 +3584,21 @@ pub(crate) fn d55_seal_and_prove(m: &dyn StackModel, opt_in: run::fork::D55OptIn
                     reloaded = v;
                     (&reloaded as &dyn run::fork::ForkBlocks, s)
                 };
+                let release_before_join = run.turn.is_some() && run::fork::d101_release_before_join();
                 let proof = match run.turn {
-                    Some(turn) if bounds_ahead => planned.prove_at_turn(&fr, b, &mut src, owners, run.workers, Some(&|| turn.at_prover())),
+                    Some(turn) if bounds_ahead || release_before_join => {
+                        let enter = || turn.at_prover();
+                        let leave = || turn.proved();
+                        planned.prove_at_turn_hooks(
+                            &fr,
+                            b,
+                            &mut src,
+                            owners,
+                            run.workers,
+                            bounds_ahead.then_some(&enter as &dyn Fn()),
+                            release_before_join.then_some(&leave as &dyn Fn()),
+                        )
+                    }
                     _ => planned.prove(&fr, b, &mut src, owners, run.workers),
                 };
                 // [A22] a stream: the prover is free for the next request, whatever the
@@ -4286,33 +4299,66 @@ pub(crate) type A22LaneSetup = std::sync::Arc<dyn Fn(usize, &Path) -> Box<dyn st
 
 /// [A22] one turn of a stream, taken in request order: request `q` enters once every
 /// earlier request has left it (or did not need it)
+struct TurnState {
+    head: usize,
+    active: usize,
+    entered: std::collections::BTreeSet<usize>,
+    done: std::collections::BTreeSet<usize>,
+}
+
 struct Turn {
-    st: std::sync::Mutex<(usize, std::collections::BTreeSet<usize>)>,
+    width: usize,
+    st: std::sync::Mutex<TurnState>,
     cv: std::sync::Condvar,
 }
 
 impl Turn {
     fn new() -> Turn {
-        Turn { st: std::sync::Mutex::new((0, std::collections::BTreeSet::new())), cv: std::sync::Condvar::new() }
+        Self::with_width(1)
     }
-    fn lock(&self) -> std::sync::MutexGuard<'_, (usize, std::collections::BTreeSet<usize>)> {
+    fn with_width(width: usize) -> Turn {
+        Turn {
+            width: width.max(1),
+            st: std::sync::Mutex::new(TurnState {
+                head: 0,
+                active: 0,
+                entered: std::collections::BTreeSet::new(),
+                done: std::collections::BTreeSet::new(),
+            }),
+            cv: std::sync::Condvar::new(),
+        }
+    }
+    fn lock(&self) -> std::sync::MutexGuard<'_, TurnState> {
         self.st.lock().unwrap_or_else(|e| e.into_inner())
     }
     fn enter(&self, q: usize) {
         let mut g = self.lock();
-        while g.0 != q {
+        loop {
+            let mut next = g.head;
+            while g.entered.contains(&next) || g.done.contains(&next) {
+                next += 1;
+            }
+            if q == next && g.active < self.width {
+                g.entered.insert(q);
+                g.active += 1;
+                self.cv.notify_all();
+                return;
+            }
             g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
         }
     }
     fn leave(&self, q: usize) {
         let mut g = self.lock();
-        g.1.insert(q);
+        if g.entered.remove(&q) {
+            g.active -= 1;
+        }
+        g.done.insert(q);
         loop {
-            let n = g.0;
-            if !g.1.remove(&n) {
+            let n = g.head;
+            if !g.done.remove(&n) {
                 break;
             }
-            g.0 = n + 1;
+            g.head = n + 1;
         }
         self.cv.notify_all();
     }
@@ -4361,8 +4407,10 @@ impl D55Turn for RequestTurns<'_> {
         self.mark(1);
     }
     fn proved(&self) {
-        self.mark(2);
-        self.leave_prove();
+        if !self.prove_left.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            self.mark(2);
+            self.prove.leave(self.q);
+        }
     }
     fn seal_done(&self) {
         self.mark(0);
@@ -4562,9 +4610,9 @@ fn serve_one<M: ServeModel>(res: &Resident<'_, M>, cfg: &ServeCfg, seal: &Turn, 
 /// request order, once the lines have ended and every request has its result.
 pub(crate) fn serve_stream<M: ServeModel>(res: &Resident<'_, M>, cfg: &ServeCfg, lines: impl Iterator<Item = String> + Send, emit: &mut dyn FnMut(&str)) -> Vec<ServeOutcome> {
     let t0 = Instant::now();
-    let (seal, prove) = (Turn::new(), Turn::new());
-    let claimed = std::sync::Mutex::new(std::collections::HashSet::new());
     let lanes = cfg.lanes.max(1);
+    let (seal, prove) = (Turn::new(), Turn::with_width(run::fork::d101_fork_turn_width(lanes)));
+    let claimed = std::sync::Mutex::new(std::collections::HashSet::new());
     // the reader reads at most `lanes` lines ahead of the lanes (a line is a few bytes)
     let (req_tx, req_rx) = std::sync::mpsc::sync_channel::<(usize, String, f64)>(lanes);
     let req_rx = std::sync::Mutex::new(req_rx);
@@ -6001,5 +6049,58 @@ mod a3_tests {
             assert_eq!(count, 1, "forge hook must fire exactly once (w2={w2_on})");
             assert_eq!(err, want, "trained_block::seal_chain refusal mismatch (w2={w2_on})");
         }
+    }
+
+    #[test]
+    fn d101_turn_with_width_fifo_and_refusal_skip() {
+        use super::Turn;
+        // 1. Width 2 admits q=0 and q=1 concurrently; if q=1 leaves before q=0,
+        //    q=2 is admitted immediately with zero bubble while q=0 is still active.
+        let t = Turn::with_width(2);
+        t.enter(0);
+        t.enter(1);
+        t.leave(1);
+        t.enter(2);
+        t.leave(0);
+        t.leave(2);
+        {
+            let g = t.lock();
+            assert_eq!(g.head, 3);
+            assert_eq!(g.active, 0);
+            assert!(g.entered.is_empty() && g.done.is_empty());
+        }
+
+        // 2. Refusal skip: q=1 calls leave(1) without ever entering; q=2 enters
+        //    concurrently with q=0 and leaving q=0 advances head past 0, 1, 2.
+        let t2 = Turn::with_width(2);
+        t2.enter(0);
+        t2.leave(1);
+        t2.enter(2);
+        t2.leave(0);
+        t2.leave(2);
+        {
+            let g = t2.lock();
+            assert_eq!(g.head, 3);
+            assert_eq!(g.active, 0);
+            assert!(g.entered.is_empty() && g.done.is_empty());
+        }
+
+        // 3. Width 1 remains strictly exclusive and FIFO even when q=1 waits on q=0.
+        let t1 = Turn::new();
+        t1.enter(0);
+        let order = std::sync::Mutex::new(Vec::new());
+        std::thread::scope(|s| {
+            let t1_ref = &t1;
+            let ord_ref = &order;
+            s.spawn(move || {
+                t1_ref.enter(1);
+                ord_ref.lock().unwrap().push(1);
+                t1_ref.leave(1);
+            });
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            order.lock().unwrap().push(0);
+            t1.leave(0);
+        });
+        assert_eq!(*order.lock().unwrap(), vec![0, 1]);
     }
 }
