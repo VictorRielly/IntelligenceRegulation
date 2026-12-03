@@ -1450,6 +1450,29 @@ pub(crate) fn set_fork_pool_auto_for_test() {
     FORK_POOL_TEST.store(AUTO, Ordering::Relaxed);
 }
 
+static D101_RELEASE_BEFORE_JOIN_TEST: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+/// [D101-T2 Part A] `HL_D101_RELEASE_BEFORE_JOIN` (default 0/off while under A/B;
+/// `1` / `true` / `on`: release a stream's prover turn right after Phase 2's forks
+/// finish and `plane_words` are dropped, before Phase 3's CPU-only join and endpoint
+/// openings). Byte-neutral: changes no transcript, coin, or frame serialization.
+pub(crate) fn d101_release_before_join() -> bool {
+    static ENV: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let v = match D101_RELEASE_BEFORE_JOIN_TEST.load(Ordering::Relaxed) {
+        usize::MAX => *ENV.get_or_init(|| match std::env::var("HL_D101_RELEASE_BEFORE_JOIN").as_deref() {
+            Ok("1") | Ok("true") | Ok("on") => 1,
+            _ => 0,
+        }),
+        v => v,
+    };
+    v != 0
+}
+
+#[cfg(test)]
+pub(crate) fn set_d101_release_before_join_for_test(on: Option<bool>) {
+    D101_RELEASE_BEFORE_JOIN_TEST.store(on.map(usize::from).unwrap_or(usize::MAX), Ordering::Relaxed);
+}
+
 /// the fork workers' pools, made once per (worker index, thread count) and kept
 /// for the process (an idle rayon thread sleeps)
 fn fork_pools(workers: usize) -> Result<Vec<Option<std::sync::Arc<rayon::ThreadPool>>>, String> {
@@ -1853,6 +1876,11 @@ enum Job {
 
 #[allow(clippy::too_many_arguments)]
 fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, cheat: Cheat, ahead: Option<&Slots>, at_prover: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
+    prove_forks_inner_with_hooks(fr, blocks, src, externals, workers, cheat, ahead, at_prover, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prove_forks_inner_with_hooks(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, cheat: Cheat, ahead: Option<&Slots>, at_prover: Option<&dyn Fn()>, on_forks_done: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
     let t_all = Instant::now();
     let st = fr.st;
     let (sh, l) = (&st.rs.sh, st.rs.l);
@@ -2098,6 +2126,12 @@ fn prove_forks_inner(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWit
     }
     stats.generators += outs.len();
     drop(plane_words);
+    // [D101-T2 Part A] when enabled, release the stream's prover turn right after
+    // Phase 2's forks finish so the next lane can enter Phase 2 while this lane
+    // runs Phase 3's CPU-only join and endpoint openings.
+    if let Some(release) = on_forks_done {
+        release();
+    }
 
     // ---------------- PHASE 3: join, then every opening after S1
     let t3 = Instant::now();
@@ -3004,11 +3038,18 @@ impl Planned<'_> {
     /// (18:32Z) and Antigravity (22:16Z), `=0` or the arm word `ba0` turns it off; see the F4
     /// note above `commit_seed_domain`)
     pub(crate) fn prove_at_turn(&self, fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, at_prover: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
+        self.prove_at_turn_hooks(fr, blocks, src, externals, workers, at_prover, None)
+    }
+
+    /// [D101-T2 Part A] as [`Planned::prove_at_turn`], with an optional `on_forks_done`
+    /// hook called once on this thread right after Phase 2's forks finish and before
+    /// Phase 3's join and endpoint openings.
+    pub(crate) fn prove_at_turn_hooks(&self, fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut dyn RunWitnessSource, externals: Endpoints, workers: usize, at_prover: Option<&dyn Fn()>, on_forks_done: Option<&dyn Fn()>) -> Result<(ForkReceipt, ForkStats), String> {
         self.check(fr)?;
         if self.handed() > 0 && blocks_addr(blocks) != blocks_addr(self.blocks) {
             return Err("D55: the before-challenge parts were made against another blocks object".into());
         }
-        prove_forks_inner(fr, blocks, src, externals, workers, Cheat::default(), self.plan.map(|_| self.slots), at_prover)
+        prove_forks_inner_with_hooks(fr, blocks, src, externals, workers, Cheat::default(), self.plan.map(|_| self.slots), at_prover, on_forks_done)
     }
 }
 

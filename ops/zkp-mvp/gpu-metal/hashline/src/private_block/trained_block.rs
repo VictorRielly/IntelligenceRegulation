@@ -3584,8 +3584,21 @@ pub(crate) fn d55_seal_and_prove(m: &dyn StackModel, opt_in: run::fork::D55OptIn
                     reloaded = v;
                     (&reloaded as &dyn run::fork::ForkBlocks, s)
                 };
+                let release_before_join = run.turn.is_some() && run::fork::d101_release_before_join();
                 let proof = match run.turn {
-                    Some(turn) if bounds_ahead => planned.prove_at_turn(&fr, b, &mut src, owners, run.workers, Some(&|| turn.at_prover())),
+                    Some(turn) if bounds_ahead || release_before_join => {
+                        let enter = || turn.at_prover();
+                        let leave = || turn.proved();
+                        planned.prove_at_turn_hooks(
+                            &fr,
+                            b,
+                            &mut src,
+                            owners,
+                            run.workers,
+                            bounds_ahead.then_some(&enter as &dyn Fn()),
+                            release_before_join.then_some(&leave as &dyn Fn()),
+                        )
+                    }
                     _ => planned.prove(&fr, b, &mut src, owners, run.workers),
                 };
                 // [A22] a stream: the prover is free for the next request, whatever the
@@ -4361,8 +4374,10 @@ impl D55Turn for RequestTurns<'_> {
         self.mark(1);
     }
     fn proved(&self) {
-        self.mark(2);
-        self.leave_prove();
+        if !self.prove_left.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            self.mark(2);
+            self.prove.leave(self.q);
+        }
     }
     fn seal_done(&self) {
         self.mark(0);
