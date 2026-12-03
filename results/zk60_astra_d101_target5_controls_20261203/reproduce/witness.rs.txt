@@ -1,0 +1,57 @@
+
+#[cfg(test)]
+mod astra_t5_observer_witness {
+    use super::*;
+    use crate::eq;
+
+    #[test]
+    fn actual_leaf_counts_and_fallback() {
+        let one = Fp2::ONE;
+        let amount = Fp2::new(Fp::new(13), Fp::new(17));
+        let suffix = [one, Fp2::ZERO, amount, one, amount, Fp2::ZERO, one, amount];
+        let negative = Fp2::ZERO.sub(amount);
+        // Two nonzero deposits cancel at slot 0, slot 1 only receives zero,
+        // slot 2 flushes. Short and constant contributions stay independent.
+        let terms = [
+            Term { column: 0, len: 256, point: Some(&suffix), amount },
+            Term { column: 0, len: 256, point: Some(&suffix), amount: negative },
+            Term { column: 256, len: 256, point: Some(&suffix), amount: Fp2::ZERO },
+            Term { column: 512, len: 256, point: Some(&suffix), amount },
+            Term { column: 512, len: 128, point: Some(&suffix[1..]), amount: one },
+            Term { column: 3, len: 31, point: None, amount: one },
+        ];
+        let start = vec![amount; TILE_WORDS];
+        let mut expected = start.clone();
+        for term in &terms {
+            for (offset, dst) in expected[term.column..term.column + term.len].iter_mut().enumerate() {
+                *dst = dst.add(term.amount.mul(term.point.map_or(one, |p| eq(p, offset))));
+            }
+        }
+        let mut original = start.clone();
+        add_terms(&mut original, &terms);
+        let mut candidate = start.clone();
+        eprintln!("T5_WITNESS active_begin");
+        assert!(try_add_grouped_terms(&mut candidate, &terms));
+        assert_eq!(original, expected);
+        assert_eq!(candidate, expected);
+        eprintln!("T5_WITNESS active_end");
+        let decline = |name: &str, mut weights: Vec<Fp2>, inputs: &[Term<'_>]| {
+            let before = weights.clone();
+            eprintln!("T5_WITNESS decline_begin {}", name);
+            assert!(!try_add_grouped_terms(&mut weights, inputs));
+            assert_eq!(weights, before);
+            eprintln!("T5_WITNESS decline_end {}", name);
+        };
+        decline("partial_geometry", start[..TILE_WORDS - 1].to_vec(), &terms);
+        decline("no_shared_suffix", start.clone(), &terms[0..1]);
+        decline("out_of_width", start.clone(), &[Term {column: TILE_WORDS, len: 256, point: Some(&suffix), amount}]);
+        decline("overflow", start.clone(), &[Term {column: usize::MAX, len: 256, point: Some(&suffix), amount}]);
+        decline("wrong_span", start.clone(), &[Term {column: 0, len: 128, point: Some(&suffix), amount}]);
+        decline("unaligned", start.clone(), &[Term {column: 1, len: 256, point: Some(&suffix), amount}]);
+        let mut keys=vec![suffix; MAX_GROUPS+1];
+        for (i,key) in keys.iter_mut().enumerate() { key[0]=Fp2::new(Fp::new(i as u64),Fp::new(31)); }
+        let too_many: Vec<_>=std::iter::once(&keys[0]).chain(keys.iter())
+            .map(|key| Term {column: 0, len: 256, point: Some(key), amount}).collect();
+        decline("above_key_cap", start, &too_many);
+    }
+}

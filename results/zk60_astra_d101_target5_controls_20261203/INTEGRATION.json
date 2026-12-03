@@ -1,0 +1,34 @@
+{
+  "integration": "2ab2c4881becab0637ede793ba81742b671b447f",
+  "first_parent": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+  "changed_native_files": [
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs"
+  ],
+  "profiles": {
+    "parent": {
+      "integrated_revision": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+      "control_revision": "7895240ac7f3e6ed4b825beebe3cb0f841072db7",
+      "trees": {
+        "hashline": "a43046cc52572b6eaf7a012d0f2d4d4686d5d2bc",
+        "zkp-core": "ef25506d7d4cad4e9c2783fd3d6d90a119bb8a0b",
+        "wide": "ffbf2aa59fb6b7a52344d55fb8da2dc7a7386ec9",
+        "multiproof": "40c39e4e791c2f83f564c09a05876cf116a369f6",
+        "private-block-kernel": "ba9f538a3adf1b2d6e2f0c4cba786da475fb0bc3",
+        "private-block-kernel-shaped": "2f39c6b6411165492c86d1b25da2acac7e57d6bb"
+      }
+    },
+    "candidate": {
+      "integrated_revision": "2ab2c4881becab0637ede793ba81742b671b447f",
+      "control_revision": "a6fb204c43c55bca5c1927351c5851cd55c23042",
+      "trees": {
+        "hashline": "a43046cc52572b6eaf7a012d0f2d4d4686d5d2bc",
+        "zkp-core": "ef25506d7d4cad4e9c2783fd3d6d90a119bb8a0b",
+        "wide": "2e435339bd289c5a586d60919a6e11ecd82a2cba",
+        "multiproof": "40c39e4e791c2f83f564c09a05876cf116a369f6",
+        "private-block-kernel": "ba9f538a3adf1b2d6e2f0c4cba786da475fb0bc3",
+        "private-block-kernel-shaped": "2f39c6b6411165492c86d1b25da2acac7e57d6bb"
+      }
+    }
+  }
+}

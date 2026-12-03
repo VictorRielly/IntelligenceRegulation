@@ -1,0 +1,30 @@
+
+#[cfg(not(any(feature = "gpu-metal", feature = "gpu-cuda")))]
+#[test]
+#[ignore = "external Target 5 J31 public synthetic receipt readback"]
+fn t5_parent_cpu_guest_j31() {
+    use crate::private_block::shape;
+    let root = std::path::PathBuf::from(std::env::var_os("T5_PUBLIC_J31_RECEIPTS").unwrap());
+    let (sh, blk, _, _, _, _) = d90_synthetic_8b_stack(shape::W16B6B_8B_T128_H24_V2, 1);
+    let rep = RepeatBlock::new(&blk, 32);
+    for i in 0..4 {
+        let receipt = root.join(format!("q{i}"));
+        let expected = ExpectedIo::from_bytes_at(&sh, &std::fs::read(receipt.join("expected.bin")).unwrap()).unwrap();
+        let st = d90_build_statement(&sh, &blk, 32, run::RUN_PROFILE_W16B6J_8B_T128_DEV, [0xd9;32], expected);
+        let fr = ForkRun::new(&st, D55OptIn::dev_8b_joint_j31()).unwrap();
+        let floor = fr.whole_run_accounting().unwrap().floor_bits;
+        assert!(floor >= 97);
+        let (rc, seen) = read_fork_receipt(&fr, &receipt.join("frames")).unwrap();
+        assert_eq!(seen.len(), 34);
+        let mut h = blake3::Hasher::new();
+        h.update(b"D100 J31 public frame inventory v1");
+        for (len, sha) in &seen {
+            h.update(&len.to_le_bytes());
+            h.update(sha.as_bytes());
+        }
+        let id=h.finalize().to_hex().to_string();
+        assert_eq!(std::fs::read_to_string(receipt.join("receipt.id")).unwrap(), id);
+        verify_run_with_forks(&fr, &rep, &rc, 1).expect("independent CPU parent rejected candidate");
+        eprintln!("D101_T5_CPU_J31 request={i} frames={} receipt_id={id} floor={floor} bytes={}", seen.len(), seen.iter().map(|v|v.0).sum::<u64>());
+    }
+}

@@ -1,0 +1,11 @@
+// High and low work executes the same arithmetic body. The high-prefix caller
+// collects the index of every real store into the per-microtile scale array.
+fn add_high_observed(dst: &mut [Fp2], visits: &mut [u32], nonzero: &mut [bool],
+                     skip: usize, span: usize, point: &[Fp2], scale: Fp2,
+                     zero_deposits: &mut usize) {
+    add_eq_observed(dst, skip, span, point, scale, 0, &mut |i, value| {
+        visits[i] += 1;
+        nonzero[i] |= !value.is_zero();
+        *zero_deposits += value.is_zero() as usize;
+    });
+}
