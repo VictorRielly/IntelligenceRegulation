@@ -8,8 +8,10 @@ index, so a profile's budget is computed from it, D103), the round-by-round soun
 start condition (a false claim starts doomed) and its verifier predicate (`accepts`, which implies the final state).
 It generalizes `SubProt`/`SubProtP` (`FSCompose.lean`, `FSPathSched.lean`) and `RungRd`/`rungSt` (`B6bFirstFS.lean`).
 
-* **`IOPComponent.fs_sound`**: Fiat–Shamir on one chain with the path-wise count (`fs_chain_sound_of_rbrWideT`): a false
-  claim is accepted with probability at most `q·εmax + Σ_{i < rounds} err i + coll`.
+* **`IOPComponent.fs_sound`**: Fiat–Shamir on one code chain with the path-wise count (`FSCodec.lean`'s
+  `fs_codec_sound_of_rbrWideT`): a false claim is accepted with probability at most `q·εmax + Σ_{i < rounds} err i +
+  coll`. The items are hashed through a codec (`PCodec`) on any `ChainEnc It Q D`, e.g. `ZK60.Exec.chainEncB`. (D103:
+  the earlier form took a `ChainEnc (PItem ..)` with `[Fintype Q]`, which cannot exist.)
 * `IOPComponent.budget`: the component's errors as a `Budget` (`Lib/Budget.lean`); `budget_total`: its total is the
   query-free term.
 * **`IOPComponent.seq`**: two components on one transcript, the second's statement the first's statement and
@@ -18,11 +20,15 @@ It generalizes `SubProt`/`SubProtP` (`FSCompose.lean`, `FSPathSched.lean`) and `
   appended. `B6bFirstPath.lean`'s bind-then-child is the instance with a one-round first component.
 * **Non-vacuity**: `trivialIOP` (zero rounds, `lang` any decidable claim: its `accepts` is exactly `lang`), and
   `trivialIOP_accepts_iff`, `trivialIOP_not_accepts` (the predicate has content: a false claim is not accepted).
+  `nonVacuity` instantiates `fs_sound`'s premises on the code's chain: `oneRoundIOP` (one message, one squeeze),
+  `bitCodec` into `ItB 64`, `bitChain` (`chainEncB` on `QB 64`), and the honest run accepted under every oracle.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.FSPathRbr
 import ZK60Formal.FSPath
+import ZK60Formal.FSCodec
+import ZK60Formal.ExecSumcheckFS
 import ZK60Formal.Lib.Budget
 import ZK60Formal.Lib.NonVacuity
 
@@ -76,16 +82,21 @@ theorem trSum_le (c : IOPComponent Stmt Msg D) (x : Stmt) (τ : List (Msg × Lis
 
 variable {Q : Type} [Fintype Q] [DecidableEq Q] [DecidableEq D]
 
-/-- **Fiat–Shamir soundness of a component on one chain, path-wise.** -/
-theorem fs_sound (c : IOPComponent Stmt Msg D) {Mf : Type} (m₀ : Msg) (C : ChainEnc (PItem Stmt Msg) Q D)
+/-- **Fiat–Shamir soundness of a component on one code chain, path-wise.** The component's items are hashed through a
+codec faithful below its last squeeze counter (`ctr width rounds ≤ K`) on any chain `C`, for instance the code's
+`ZK60.Exec.chainEncB` on `ItB L` / `QB L` (`nonVacuity` instantiates it): a false claim is accepted with probability at
+most `q·εmax + Σ_{i < rounds} err i + coll` (`fs_codec_sound_of_rbrWideT`). D103 fix: the earlier form took a
+`ChainEnc (PItem ..)` on a finite oracle domain, which cannot exist. -/
+theorem fs_sound (c : IOPComponent Stmt Msg D) {It : Type} {K : ℕ} (cd : PCodec Stmt Msg It K)
+    (hK : ctr c.width c.rounds ≤ K) (C : ChainEnc It Q D) {Mf : Type} (m₀ : Msg)
     (εmax : ℝ≥0∞) (hε : ∀ i, i < c.rounds → c.err i ≤ εmax) (q : ℕ) (A : OC Q D (Stmt × List Msg × Mf))
     (hA : A.Bounded q) :
     prH (fun H => ¬ c.lang (A.run H).1
-        ∧ chainAcceptsW c.rounds c.width c.width_pos c.hasMsg m₀ (fun x τ (_ : Mf) => c.accepts x τ) C H
+        ∧ cd.acceptsW c.rounds c.width c.width_pos c.hasMsg m₀ (fun x τ (_ : Mf) => c.accepts x τ) C H
           (A.run H).1 (A.run H).2.1 (A.run H).2.2)
       ≤ (q : ℝ≥0∞) * εmax + ∑ i ∈ range c.rounds, c.err i
         + collBound (q + ℓW c.rounds c.width + 1) D + collBound (q + ℓW c.rounds c.width + 1 + 1) D :=
-  fs_chain_sound_of_rbrWideT (hasMsg := c.hasMsg) (m₀ := m₀) c.width_pos C c.rbr εmax
+  fs_codec_sound_of_rbrWideT (hasMsg := c.hasMsg) (m₀ := m₀) c.width_pos cd hK C c.rbr εmax
     (fun _ τ _ hτ => hε τ.length hτ) _ (fun x τ hτ => c.trSum_le x τ hτ) c.start
     (fun x τ _ hl hns ha => hns (c.final x τ hl ha)) q A hA
 
@@ -237,20 +248,98 @@ theorem trivialIOP_not_accepts : ¬ (trivialIOP (Stmt := ℕ) (Msg := Unit) (D :
 end Witness
 
 
+/-! ## The code-chain instance -/
+
+section CodeWitness
+
+variable {Stmt Msg D : Type} [Fintype D] [Nonempty D]
+
+/-- **A one-round component** for the claim `lang`: one message, one one-wide squeeze; its state is the claim, so its
+round error is `0`; its verifier asks the claim and one round. -/
+def oneRoundIOP (lang : Stmt → Prop) : IOPComponent Stmt Msg D where
+  rounds := 1
+  width _ := 1
+  width_pos _ := Nat.one_pos
+  hasMsg _ := true
+  lang := lang
+  state x _ := lang x
+  err _ := 0
+  rbr := ⟨fun _ _ _ _ hns => le_of_eq
+    (MeasureTheory.measure_mono_null (fun _ hb => (hns hb).elim) MeasureTheory.measure_empty)⟩
+  start _ hx := hx
+  accepts x τ := lang x ∧ τ.length = 1
+  final _ _ _ h := h.1
+
+end CodeWitness
+
+/-- A statement bit and the message as the code's absorbs (labels `"s"`, `"m"`), a squeeze counter as the code's
+squeeze. -/
+def bitCodecItem : PItem Bool Unit → ZK60.Exec.TItem
+  | .stmt b => .absorb [115] [if b then 1 else 0]
+  | .msg _ => .absorb [109] []
+  | .sq c => .squeeze (UInt64.ofNat c)
+
+theorem bitCodecItem_ok : ∀ p, (bitCodecItem p).Ok ∧ (bitCodecItem p).len ≤ 64
+  | .stmt b => by cases b <;> simp [bitCodecItem, ZK60.Exec.TItem.Ok, ZK60.Exec.TItem.len]
+  | .msg _ => by simp [bitCodecItem, ZK60.Exec.TItem.Ok, ZK60.Exec.TItem.len]
+  | .sq _ => by simp [bitCodecItem, ZK60.Exec.TItem.Ok, ZK60.Exec.TItem.len]
+
+/-- **The codec of `PItem Bool Unit` into the code's items of at most 64 bytes**, faithful below `2^64`. -/
+def bitCodec : PCodec Bool Unit (ZK60.Exec.ItB 64) (2 ^ 64) where
+  enc p := ⟨bitCodecItem p, bitCodecItem_ok p⟩
+  view it := match it.1 with
+    | .squeeze c => .sq c.toNat
+    | .absorb l x => if l = [109] then .msg () else .stmt (decide (x = [1]))
+  view_stmt b := by cases b <;> rfl
+  view_msg _ := rfl
+  view_sq c hc := by
+    show PItem.sq (UInt64.ofNat c).toNat = PItem.sq c
+    rw [UInt64.toNat_ofNat', Nat.mod_eq_of_lt hc]
+
+theorem bitChain_start : ZK60.Exec.decodeLink (ZK60.Exec.startMsg []) = none := rfl
+
+theorem bitChain_len : (ZK60.Exec.startMsg []).length ≤ 64 := by decide
+
+/-- **The code's chain on `QB 64`** (unkeyed, empty domain string). -/
+def bitChain : ChainEnc (ZK60.Exec.ItB 64) (ZK60.Exec.QB 64) ZK60.Exec.Dig :=
+  ZK60.Exec.chainEncB none [] bitChain_start 64 bitChain_len
+
+/-- The witness component: `oneRoundIOP` for the claim `b = true`, on the code's digests. -/
+def bitIOP : IOPComponent Bool Unit ZK60.Exec.Dig := oneRoundIOP (fun b : Bool => b = true)
+
+/-- The honest run's items: the statement, the message, the round's one squeeze. -/
+theorem bitIOP_items :
+    (pHeadsW bitIOP.rounds bitIOP.width bitIOP.hasMsg true [()]).flatMap
+      (pSteps bitIOP.rounds bitIOP.width bitIOP.width_pos).items = [.stmt true, .msg (), .sq 0] := by
+  show ([PItem.stmt true, PItem.msg (), PItem.sq (ctr bitIOP.width 0)] : List (PItem Bool Unit)).flatMap
+    (pSteps bitIOP.rounds bitIOP.width bitIOP.width_pos).items = _
+  rw [List.flatMap_cons, List.flatMap_cons, List.flatMap_cons, List.flatMap_nil, pSteps_items_stmt, pSteps_items_msg,
+    pSteps_items_sq, sqWidth_ctr bitIOP.width_pos (show 0 < bitIOP.rounds from Nat.one_pos)]
+  rfl
+
 /-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
 
 namespace IOPComponent
 
-/-- **Premises and honest acceptance of a component**: the zero-round component for the claim `n = 0`, at a statement
-satisfying its claim (premise); its verifier accepts the honest (empty) transcript (honest acceptance). -/
+/-- **Premises and honest acceptance of `fs_sound` on the code's chain.** The fixture is an oracle `G` on `QB 64`. The
+premises are `fs_sound`'s for `bitIOP` with `bitCodec` on `bitChain`: the codec is faithful below the last squeeze
+counter (`ctr width rounds ≤ 2^64`) and every round error is at most `εmax = 0`. Honest acceptance: the verifier
+`bitCodec.acceptsW`, hashing on `bitChain` under `G`, accepts the honest run (statement `true`, one message `()`). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := ℕ
-  premises x := (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).lang x
-  honestAccepts x := (trivialIOP (Msg := Unit) (D := Bool) (fun n : ℕ => n = 0)).accepts x []
+  Fixture := ZK60.Exec.QB 64 → ZK60.Exec.Dig
+  premises _ := ctr bitIOP.width bitIOP.rounds ≤ 2 ^ 64 ∧ ∀ i, i < bitIOP.rounds → bitIOP.err i ≤ 0
+  honestAccepts G := bitCodec.acceptsW bitIOP.rounds bitIOP.width bitIOP.width_pos bitIOP.hasMsg ()
+    (fun x τ (_ : Unit) => bitIOP.accepts x τ) bitChain G true [()] ()
 
-/-- The fixture `0` (and `trivialIOP_not_accepts` shows the statement `1` is refused). -/
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(0 : ℕ), rfl, rfl⟩
+/-- The honest run is accepted (here under the constant oracle; the proof reads no digest): its chain reads back as
+the statement, the message and one squeeze, one whole round. -/
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨fun _ => List.Vector.replicate 32 0, ⟨by decide, fun _ _ => le_rfl⟩, rfl, ?_⟩
+  have hK : ctr bitIOP.width bitIOP.rounds ≤ 2 ^ 64 := by decide
+  have hv := bitCodec.chain_view bitChain (fun _ => List.Vector.replicate 32 0) _
+    (bitCodec.faithful_pHeadsW bitIOP.rounds bitIOP.width bitIOP.width_pos hK (hasMsg := bitIOP.hasMsg) true [()])
+  rw [hv, bitIOP_items]
+  exact ⟨_, rfl, rfl, rfl⟩
 
 end IOPComponent
 

@@ -1,4 +1,13 @@
 /-
+**Deprecated, D103 vacuity finding (2026-12-03).** The theorems here that take a `ChainEnc (PItem ..)` or
+`ChainEnc (TItem ..)` hypothesis cannot be applied: `ChainEnc` asks for a link `D → It → Q` with a left inverse, so
+the link is injective, while `PItem X M` is infinite (its squeeze counter is a natural number) and `Q` is finite
+(`[Fintype Q]`, which `prH` needs). No such encoder exists. No production top uses these theorems (kernel trace,
+2026-12-03). Replacement: the code's bounded chain, `ZK60.Exec.chainEncB` on `ItB`/`QB`, with
+`fs_code_chain_sound_sched_log_pos_step` (`CountW16ChainStep.lean`); the first rung's code-chain forms
+(`CodeHandoffStep.lean`'s `fs_code_handoff_log_pos_step`) and `FSCodec.lean`'s `fs_codec_sound_of_zpath`. The proofs
+are unchanged.
+
 D63 for profile J (`w16b6j-dev-v1`), ruling D98, the first rung MILESTONE 3, part 2: **the nested transcripts**: an
 outer protocol on the parent's clone, then an inner protocol on a CHILD transcript whose head is computed from the
 outer chain, under Fiat–Shamir with one random oracle, proved once (`fs_nest_sound`) and instantiated for the first
