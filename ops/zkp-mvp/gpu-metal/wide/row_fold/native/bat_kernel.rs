@@ -98,11 +98,18 @@ fn add_eq_slice(dst: &mut [Fp2], skip: usize, span: usize, point: &[Fp2], scale:
         let mid = span / 2;
         let split = mid.saturating_sub(skip).min(dst.len());
         let (left, right) = dst.split_at_mut(split);
-        if !left.is_empty() {
-            add_eq_slice(left, skip, mid, rest, scale.mul(Fp2::ONE.sub(x)));
-        }
-        if !right.is_empty() {
-            add_eq_slice(right, skip + split - mid, mid, rest, scale.mul(x));
+        if right.is_empty() {
+            if !left.is_empty() {
+                add_eq_slice(left, skip, mid, rest, scale.mul(Fp2::ONE.sub(x)));
+            }
+        } else {
+            let right_scale = scale.mul(x);
+            if !left.is_empty() {
+                // scale * (1 - x) = scale - scale * x in the exact field.
+                // Share the product only when the tile needs both children.
+                add_eq_slice(left, skip, mid, rest, scale.sub(right_scale));
+            }
+            add_eq_slice(right, skip + split - mid, mid, rest, right_scale);
         }
     } else {
         debug_assert_eq!((span, skip, dst.len()), (1, 0, 1));
@@ -277,6 +284,51 @@ mod tests {
         assert_eq!(got, expected);
     }
 
+    // The previous clipped recursion is deliberately kept independent of
+    // add_eq_slice. It computes the two child weights with separate products.
+    fn frozen_add_eq_slice(dst: &mut [Fp2], skip: usize, span: usize, point: &[Fp2], scale: Fp2) {
+        if let Some((&x, rest)) = point.split_first() {
+            let mid = span / 2;
+            let split = mid.saturating_sub(skip).min(dst.len());
+            let (left, right) = dst.split_at_mut(split);
+            if !left.is_empty() {
+                frozen_add_eq_slice(left, skip, mid, rest, scale.mul(Fp2::ONE.sub(x)));
+            }
+            if !right.is_empty() {
+                frozen_add_eq_slice(right, skip + split - mid, mid, rest, scale.mul(x));
+            }
+        } else {
+            assert_eq!((span, skip, dst.len()), (1, 0, 1));
+            dst[0] = dst[0].add(scale);
+        }
+    }
+
+    #[test]
+    fn shared_child_product_matches_the_previous_clipped_recursion() {
+        const P: u64 = crate::field::P;
+        let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
+        let point = [
+            f(P - 1, P - 2), Fp2::ZERO, f(11, 923), Fp2::ONE,
+            f(P - 23, 702), f(35, P - 35),
+        ];
+        for log in 0..=point.len() {
+            let n = 1 << log;
+            for scale in [Fp2::ZERO, Fp2::ONE, f(123_456_789, P - 14)] {
+                for first in 0..n {
+                    for end in first + 1..=n {
+                        let mut got: Vec<_> = (first..end)
+                            .map(|i| f(P - 1 - i as u64, 7 * i as u64))
+                            .collect();
+                        let mut expected = got.clone();
+                        frozen_add_eq_slice(&mut expected, first, n, &point[..log], scale);
+                        add_eq_slice(&mut got, first, n, &point[..log], scale);
+                        assert_eq!(got, expected, "log {log}, range {first}..{end}, scale {scale:?}");
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn w2_candidate_tiles_equal_frozen_tensor_with_overlap_and_short_tail() {
         let f = |x, y| Fp2::new(Fp::new(x), Fp::new(y));
@@ -284,6 +336,7 @@ mod tests {
             f(11, 7), f(19, 81), f(13, 17), f(7, 33), f(61, 19), f(27, 31), f(37, 41), f(43, 47)];
         let terms = [
             Term { column: 17, len: 1 << 13, point: Some(&point), amount: f(5, 7) },
+            Term { column: 17, len: 1 << 13, point: Some(&point), amount: f(41, 43) },
             Term { column: TILE_WORDS - 9, len: 16, point: Some(&point[..4]), amount: f(31, 37) },
             Term { column: TILE_WORDS, len: 1 << 12, point: None, amount: f(53, 59) },
             Term { column: 2 * TILE_WORDS + 16, len: 1, point: Some(&[]), amount: f(61, 83) },
