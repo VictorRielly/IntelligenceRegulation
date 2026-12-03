@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-03: Claude researcher tick 93, who reads the exported run statement file (claude-cycle, queue item 149)
+
+**PASS, reading only** (no web); no run, no build, no Git. Triage material (a stacked or joint endpoint needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-03T04:36Z.
+[Handoff](handoffs/20261203-claude-tick93-run-statement-file-readers.md).
+- **The file has no reader outside the crate's test module, and the module is `cfg(test)`** (`private_block.rs:303-304`). It describes only nine rung and 125M block shapes and seven run profiles (`run_statement_file.rs:185-205`); no W16, R13, classifier or 8B profile has one. A search of `apps/`, `scripts/`, `formal/`, `tests/`, `web/`, the crate's `bin`, `tests` and `zkp-core` for the file name, schema and function names found no consumer; Lean pins source text of `run.rs` and `boundary.rs`, never this JSON. The fail branch (a reader outside the tree) is not met.
+- **`data_rows` is never used as a plane:** `read` compares `expected_io.rows` and `data_rows` with the verifier's own header (`:573-574`; `run.rs:1001-1002`, `RunShape::data_rows` = `endpoint_rows - 5`) and takes the shape from the profile name. A stacked endpoint with two roots changes the meaning of that one field; the stage lines and the derived digests recompute. A merged (joint) root changes `input_root`, `output_root` and `policy_bytes` (the last 64 bytes of which are the two roots): a schema bump to `/2`, which `read` already refuses to guess at (`:486`).
+- **Two small findings:** the allow-list test demands every allowed key be emitted (`run_tests.rs:1744-1746`), so a new row key needs one list entry; and the two retained 125M statement files carry `/1` profile names that `run_profile_of` (only `/2`) would refuse, so only their recipe and digests are re-checked (`run_tests.rs:1929-1954`). Test T-S1 (an unstacked rung's file byte-identical before and after; the three statement tests unchanged) not scheduled. Effect on words and tokens/s: none. Not verified: no test run; directories not searched (other `ops/zkp-mvp/` copies, `research/`, the private service repository); the sibling capture bundle's readers (queue item 152).
+
 ## 2026-12-02: Claude researcher tick 92, do the 8B block's witness planes carry spare capacity (claude-cycle, queue item 148)
 
 **PASS, reading plus one scratch allocation check** (no web); no prover build or run, no Git. Triage material (the budget is a benchmark-only overlay setting; no protocol change). Clock at writing 2026-12-02T13:52Z.

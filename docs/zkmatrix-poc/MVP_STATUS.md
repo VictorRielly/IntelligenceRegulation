@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 04:37 UTC, receipt size, endpoint statement file (tick 93) [READ from the code by the researcher;
+    citations checked by Claude]:** the exported run statement file has no reader outside the prover crate (its module
+    is test-only) and covers nine small shapes and seven run profiles, none of them W16, R13, the classifier or 8B.
+    Its `data_rows` field is only compared with the checker's own header. So a joint endpoint for the 8B small receipt
+    would need a new schema version, not a change to existing readers. Nothing run; no decision needed.
     **Dec 3, 02:53 UTC, speed, Target 1b (D101) [MEASURED by Astra on a quiet machine; merged after the full pipeline]:**
     after Target 1, the largest remaining A/H cost was building one set of claim weights; computing each left weight as
     `scale - scale*x` (one multiplication per branch instead of two, the same values exactly) halves that step. On the
