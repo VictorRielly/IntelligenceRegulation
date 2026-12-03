@@ -29,6 +29,7 @@ import ZK60Formal.FSPathRbr
 import ZK60Formal.FSPath
 import ZK60Formal.FSCodec
 import ZK60Formal.ExecSumcheckFS
+import ZK60Formal.FSCodecBytes
 import ZK60Formal.Lib.Budget
 import ZK60Formal.Lib.NonVacuity
 
@@ -340,6 +341,43 @@ theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
     (bitCodec.faithful_pHeadsW bitIOP.rounds bitIOP.width bitIOP.width_pos hK (hasMsg := bitIOP.hasMsg) true [()])
   rw [hv, bitIOP_items]
   exact ⟨_, rfl, rfl, rfl⟩
+
+/-- The zero-query prover of the fixture: it outputs the false statement `false` and one message. -/
+def bitProver : OC (ZK60.Exec.QB 64) ZK60.Exec.Dig (Bool × List Unit × Unit) := .ret (false, [()], ())
+
+/-- **`fs_sound` applied on the fixture** (review item, Sol 13:44:21Z): `bitIOP` with `bitCodec` on `bitChain`, the
+zero-query prover `bitProver` (`A.Bounded 0` holds), `εmax = 0`; every premise discharged. -/
+theorem fs_sound_fixture :
+    prH (fun H => ¬ bitIOP.lang (bitProver.run H).1
+        ∧ bitCodec.acceptsW bitIOP.rounds bitIOP.width bitIOP.width_pos bitIOP.hasMsg ()
+          (fun x τ (_ : Unit) => bitIOP.accepts x τ) bitChain H (bitProver.run H).1 (bitProver.run H).2.1
+          (bitProver.run H).2.2)
+      ≤ ((0 : ℕ) : ℝ≥0∞) * 0 + ∑ i ∈ range bitIOP.rounds, bitIOP.err i
+        + collBound (0 + ℓW bitIOP.rounds bitIOP.width + 1) ZK60.Exec.Dig
+        + collBound (0 + ℓW bitIOP.rounds bitIOP.width + 1 + 1) ZK60.Exec.Dig :=
+  bitIOP.fs_sound bitCodec (by decide) bitChain () 0 (fun _ _ => le_rfl) 0 bitProver trivial
+
+/-- The one-round component at the code's statement and message types (byte strings of at most `2^20 - 49` bytes),
+for the claim "the statement is empty". -/
+def bytesIOP : IOPComponent (ByteStr (jL - 49)) (ByteStr (jL - 49)) ZK60.Exec.Dig :=
+  oneRoundIOP (fun x : ByteStr (jL - 49) => x.1 = [])
+
+/-- The zero-query prover at the code's types: a 32-byte statement (false: it is not empty) and a 1024-byte message. -/
+def bytesProver : OC (ZK60.Exec.QB jL) ZK60.Exec.Dig (ByteStr (jL - 49) × List (ByteStr (jL - 49)) × Unit) :=
+  .ret (⟨List.replicate 32 7, by rw [List.length_replicate]; decide⟩, [⟨List.replicate 1024 1, by rw [List.length_replicate]; decide⟩], ())
+
+/-- **`fs_sound` applied at the code's statement and message types** (review item, coordinator): `bytesIOP` with
+`jBytesCodec` on `jBytesChain` (`chainEncB` on `QB (2^20)`), the zero-query prover `bytesProver`; every premise
+discharged. -/
+theorem fs_sound_bytes_fixture :
+    prH (fun H => ¬ bytesIOP.lang (bytesProver.run H).1
+        ∧ jBytesCodec.acceptsW bytesIOP.rounds bytesIOP.width bytesIOP.width_pos bytesIOP.hasMsg
+          ⟨[], Nat.zero_le _⟩ (fun x τ (_ : Unit) => bytesIOP.accepts x τ) jBytesChain H (bytesProver.run H).1
+          (bytesProver.run H).2.1 (bytesProver.run H).2.2)
+      ≤ ((0 : ℕ) : ℝ≥0∞) * 0 + ∑ i ∈ range bytesIOP.rounds, bytesIOP.err i
+        + collBound (0 + ℓW bytesIOP.rounds bytesIOP.width + 1) ZK60.Exec.Dig
+        + collBound (0 + ℓW bytesIOP.rounds bytesIOP.width + 1 + 1) ZK60.Exec.Dig :=
+  bytesIOP.fs_sound jBytesCodec (by decide) jBytesChain ⟨[], Nat.zero_le _⟩ 0 (fun _ _ => le_rfl) 0 bytesProver trivial
 
 end IOPComponent
 

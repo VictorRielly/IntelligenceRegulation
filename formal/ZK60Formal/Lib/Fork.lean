@@ -174,6 +174,26 @@ theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
     omega
   exact ⟨rfl, _, rfl, rfl⟩
 
+/-- The zero-query prover of the fixture: the false trunk bit `false`, no messages. -/
+def bitTreeProver : OC (ZK60.Exec.QB 64) ZK60.Exec.Dig (Bool × (ℕ → List Unit) × List Unit × Unit) :=
+  .ret (false, fun _ => [], [], ())
+
+/-- **`fork_sound` applied on the fixture** (review item, Sol 13:44:21Z): `bitTree` with the components `bitTreeComp`,
+`treeCodec` on `bitChain`, the language "the trunk bit is set", the zero-query prover `bitTreeProver` (`A.Bounded 0`);
+`hstart` (a false trunk dooms fork `0` at its start) and `hhand` (a doomed fork dooms the join: both states read the
+trunk bit) discharged. -/
+theorem fork_sound_fixture :
+    prH (fun H => ¬ ((bitTreeProver.run H).1 = true)
+        ∧ bitTree.AcceptsC treeCodec bitChain
+          (fun _ xj (_ : List (Unit × List ZK60.Exec.Dig)) (_ : Unit) => xj.1 = true)
+          (fun xj ptr (_ : Unit) => (bitTreeComp bitTree.jn).accepts xj ptr) H (bitTreeProver.run H).1
+          (bitTreeProver.run H).2.1 (bitTreeProver.run H).2.2.1 (bitTreeProver.run H).2.2.2)
+      ≤ forkErr ZK60.Exec.Dig bitTree.ℓT 0 0 :=
+  fork_sound (Lg := fun x : Bool => x = true) bitTree treeCodec (fun _ => Nat.zero_le _) bitChain bitTreeComp
+    (fun _ => rfl) (fun _ => rfl) 0 (fun _ i hi => absurd hi (Nat.not_lt_zero i))
+    (fun _ xj (_ : List (Unit × List ZK60.Exec.Dig)) (_ : Unit) => xj.1 = true)
+    (fun _ hx => ⟨0, by decide, hx⟩) (fun _ _ _ _ _ _ _ _ _ _ hns _ => hns) 0 bitTreeProver trivial
+
 end Fork
 
 end ZK60.Lib
