@@ -6,12 +6,12 @@ The code (paths under `ops/zkp-mvp/gpu-metal/`, read 2026-12-03 at `08b28a8df`):
 * the block: the bind on the clone, then `new_tagged("b6b-source-bat-outer-anchor", K_open)` absorbs the profile key,
   `"b6b-outer-state"` = the clone's state, the draw counter (`source.rs:251-314`); `Tower::context`:
   `new_tagged("b6b-native-tower-plan", K_open)` absorbs `"b6b-tower-parent"` = the anchor's state, then W3's and W4's
-  shapes (`tower.rs:555-564`); the first rung's transcript `new_tagged(OPENING_PROFILE, K_open)` absorbs
+  shapes (`tower.rs:596-605`); the first rung's transcript `new_tagged(OPENING_PROFILE, K_open)` absorbs
   `"b6b-native-rung-parent"` = the context's state, then the A, H, U and W2 geometries (`native.rs:576-586`);
 * J: `new_tagged(JOINT_OPENING, K_joint)` absorbs the outer key, `"joint-classifier-outer-anchor"` = the clone's state,
   the draw count, J's root and the four shapes (`joint.rs:90-131`);
 * back in the parent: `"b6b-checked-tower-terminal"` = the child's terminal state, then its draw count
-  (`tower.rs:881-884`).
+  (`tower.rs:1131-1133`).
 `B6bTowerExec.lean`'s `bindBlock`, `context`, `bindJoint`, `absorbTerminal` and `B6bFirstExec.lean`'s `firstT0` model
 them.
 
@@ -241,7 +241,7 @@ theorem handoff_chain (τ : List (NItB R L × Dig)) (c : Tr) (p : Dig)
 /-- The context transcript before its parent absorb. -/
 def contextPrev (H : HIn → Dig) (kOpen : Dig) : Tr := Tr.newTagged H (ascii "b6b-native-tower-plan") kOpen
 
-/-- **`Tower::context`** (`tower.rs:555-564`) on the chain: one rekey from the anchor's state, then W3's and W4's
+/-- **`Tower::context`** (`tower.rs:596-605`) on the chain: one rekey from the anchor's state, then W3's and W4's
 shapes. -/
 theorem context_chain (τ : List (NItB R L × Dig)) (kOpen : Dig) (Gg : LaterGeo) (parent : Dig)
     (hp : parent = (nestEncB R key0 domain hs L hL).lastD G τ)
@@ -329,7 +329,7 @@ theorem jointChildTr_chain (τ : List (NItB R L × Dig)) (kJoint key : Dig) (J :
           ((nestEncB R key0 domain hs L hL).chainFrom G τ (⟨_, hr⟩ :: stdItems R L (some kJoint) _ hg)) :=
   handoff_chain R key0 domain hs L hL G τ (jointChildPrev (liftH G) kJoint key) t.state ht _ hr _ hg
 
-/-- **The terminal absorb in the parent** (`absorb_terminal`, `tower.rs:881-884`): one rekey from the child's terminal
+/-- **The terminal absorb in the parent** (`absorb_terminal`, `tower.rs:1131-1133`): one rekey from the child's terminal
 state (the parent's state before it is `prev`), then the child's draw count. -/
 theorem absorbTerminal_chain (τ : List (NItB R L × Dig)) (parent terminal : Tr)
     (ht : terminal.state = (nestEncB R key0 domain hs L hL).lastD G τ)
@@ -349,12 +349,19 @@ section Steps
 
 variable (R : List UInt8 → Bool) (L : ℕ)
 
+/-- A key as bytes for the reader: `0` for none, `1 ‖ key` for a key. -/
+def keyBytes : Option Dig → List UInt8
+  | none => [0]
+  | some d => 1 :: d.toList
+
 /-- **A nest item as a code item** (`fs_code_chain_sound_sched`'s `toT`): a `std` item is its code item; a hand-off is
-an absorb under its label (its data, the parent's digest, is the chain's previous digest, not part of the item). -/
+an absorb under its label whose data carries the new transcript's key and its state before the hand-off (`prev`), so the
+scheduled reader can check both (Audit L finding 2). The parent's digest is the chain's previous digest, not part of the
+item. -/
 def toTN (it : NItB R L) : TItem :=
   match it.1 with
   | .std _ t => t
-  | .rekey _ _ l => .absorb l []
+  | .rekey k prev l => .absorb l (keyBytes k ++ prev.toList)
 
 /-- The forced continuation of a nest item's step: a `std` squeeze at counter `c` continues with `c + 1, c + 2, …`
 under its key (as `contB`); every other item's step has none. -/
@@ -430,5 +437,24 @@ theorem stepsN_ok (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k 
       simp [Steps.items, stepsN, toTN, tWd, hm, List.range_succ_eq_map, stepItem, contN, Function.comp_def]
 
 end Steps
+
+/-! ## The code's hand-off labels -/
+
+/-- **The five hand-off labels** of the first rung's path (Audit L finding 2). -/
+def rekeyLabels : List (List UInt8) :=
+  [ascii "b6b-outer-state", ascii "b6b-tower-parent", ascii "b6b-native-rung-parent",
+    ascii "joint-classifier-outer-anchor", ascii "b6b-checked-tower-terminal"]
+
+/-- The code's rekey predicate: one of the five hand-off labels. -/
+def rekeyR (l : List UInt8) : Bool := rekeyLabels.contains l
+
+/-- The other labels the hand-offs absorb (the `std` absorbs of `anchorTr`, `context`, `firstT0`, `jointChildTr`,
+`absorbTerminal`, and the absorbs inside each `prev`). -/
+def handoffStdLabels : List (List UInt8) :=
+  [ascii "b6b-outer-counter", ascii "b6b-outer-profile-key", ascii "b6b-tower-w3-geometry",
+    ascii "b6b-tower-w4-geometry", ascii "b6b-a-geometry", ascii "b6b-h-geometry", ascii "b6b-u-coefficients-in-h",
+    ascii "b6b-w2-geometry", ascii "joint-classifier-outer-key", ascii "joint-classifier-outer-draw-count",
+    ascii "joint-classifier-bound-source", ascii "joint-classifier-source-shape", ascii "joint-classifier-w2-shape",
+    ascii "joint-classifier-w3-shape", ascii "joint-classifier-w4-shape", ascii "b6b-checked-tower-draws"]
 
 end ZK60.B6b.TowerExec
