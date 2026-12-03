@@ -201,7 +201,11 @@ impl PendingSwitch<'_, '_, '_> {
             point: t.point,
             amount: scale.mul(t.coefficient).mul(eq(&self.scalar.point, t.row)),
         }).collect();
-        bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
+        let installed = (g.a.rows, g.h.rows, g.a.width, g.h.width, self.batch.extent, g.row_variables)
+            == (36, 40, 1 << 20, 1 << 20, 128, 7);
+        if !(installed && bat_kernel::try_add_grouped_terms(&mut weights[..g.a.width], &terms)) {
+            bat_kernel::add_terms(&mut weights[..g.a.width], &terms);
+        }
         let u_base = g.a.width + g.a.pads;
         add_mask_target(&mut weights[u_base..], &self.scalar.point, draws.scalar);
         Ok(SwitchBatch {
