@@ -173,15 +173,15 @@ impl JointTower {
         let positions = self.positions(&mut tr, &proof.next_root);
         if positions.len() != proof.columns.len() { return Err(Error::Geometry); }
         let row_weights: Vec<_> = (0..s.rows).map(|row| eq(&pending.point, row)).collect();
-        let mut generators = Vec::with_capacity(positions.len());
-        for (at, opened) in positions.into_iter().zip(&proof.columns) {
+        let generators = zkp_core::kernel::launch_ordered_checks(positions.len(), |i| {
+            let (at, opened) = (positions[i], &proof.columns[i]);
             if at != opened.at { return Err(Error::Authentication); }
             authenticate(s, &root, at, &opened.column)?;
             let (data, lanes) = opened.column.words.split_at(s.rows);
             let &[re, im] = lanes else { return Err(Error::Geometry); };
             let folded_source = row_weights.iter().zip(data).fold(Fp2::ZERO, |sum, (&c, &x)| sum.add(c.mul_base(x)));
-            generators.push(GeneratorTarget { at, folded_source, u: Fp2::new(re, im) });
-        }
+            Ok(GeneratorTarget { at, folded_source, u: Fp2::new(re, im) })
+        })?;
         tr.absorb_fp2(b"joint-classifier-scalar-target", &[pending.target]);
         for g in &generators {
             tr.absorb_u64(b"joint-classifier-sampled-source-index", g.at as u64);

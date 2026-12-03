@@ -2,7 +2,7 @@
 //! This prepares the next masked fold; it does not attest that W2 satisfies it.
 
 use super::{
-    CpuTiledRowEncoder, Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape,
+    Error, Fp, Fp2, GeneratorTarget, NttTables, PendingSwitch, Shape,
     Transcript, WideRowEncoder, GENERATOR,
 };
 use crate::{eq, row_fold::FoldError};
@@ -97,7 +97,7 @@ pub(super) fn generator_weights(
     draws: &Draws,
     ntt: &NttTables,
 ) -> Result<Vec<Fp2>, Error> {
-    generator_weights_with(source, mask_words, next, draws, ntt, &CpuTiledRowEncoder)
+    generator_weights_with(source, mask_words, next, draws, ntt, None)
 }
 
 pub(super) fn generator_weights_with(
@@ -106,7 +106,7 @@ pub(super) fn generator_weights_with(
     next: Shape,
     draws: &Draws,
     ntt: &NttTables,
-    encoder: &dyn WideRowEncoder,
+    encoder: Option<&dyn WideRowEncoder>,
 ) -> Result<Vec<Fp2>, Error> {
     let n = source.width;
     let u_base = n + source.pads;
@@ -166,7 +166,7 @@ impl PendingSwitch<'_, '_, '_> {
     /// separately at each message coordinate. Only the W2-sized coefficient
     /// matrix is allocated. W2's fresh RS pads have zero weight.
     pub fn batch_next(&self, ntt: &NttTables) -> Result<SwitchBatch, Error> {
-        self.batch_next_with(ntt, &CpuTiledRowEncoder)
+        self.batch_next_using(ntt, None)
     }
 
     /// Same W2 batching relation as [`Self::batch_next`], executing the two
@@ -175,6 +175,14 @@ impl PendingSwitch<'_, '_, '_> {
         &self,
         ntt: &NttTables,
         encoder: &dyn WideRowEncoder,
+    ) -> Result<SwitchBatch, Error> {
+        self.batch_next_using(ntt, Some(encoder))
+    }
+
+    pub(super) fn batch_next_using(
+        &self,
+        ntt: &NttTables,
+        encoder: Option<&dyn WideRowEncoder>,
     ) -> Result<SwitchBatch, Error> {
         let g = self.geometry;
         let mut tr = self.transcript();

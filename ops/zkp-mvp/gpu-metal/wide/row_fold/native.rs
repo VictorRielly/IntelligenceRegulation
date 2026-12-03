@@ -11,7 +11,7 @@ use crate::field::{Fp, Fp2, GENERATOR, P};
 use std::borrow::Cow;
 use zkp_core::{
     hashtag::{hasher, HashTag},
-    kernel::{launch_tiles, launch_try_tiles},
+    kernel::{launch_ordered_checks, launch_tiles, launch_try_tiles},
     merkle::{Digest, MerkleTree},
     ntt::NttTables,
     pcs::{coset_powers, hash_columns_keyed, salt_leaf_keyed},
@@ -1515,20 +1515,20 @@ impl Geometry {
         if proof.old_columns.len() != positions.len() {
             return Err(Error::Geometry);
         }
-        let mut generators = Vec::with_capacity(positions.len());
-        for (at, opened) in positions.into_iter().zip(&proof.old_columns) {
+        let generators = launch_ordered_checks(positions.len(), |i| {
+            let (at, opened) = (positions[i], &proof.old_columns[i]);
             if at != opened.at {
                 return Err(Error::Authentication);
             }
             authenticate(self.a, &a_root, at, &opened.a)?;
             authenticate(self.h, &h_root, at, &opened.h)?;
             let (h, u) = opened.h.words.split_at(self.h.rows);
-            generators.push(GeneratorTarget {
+            Ok(GeneratorTarget {
                 at,
                 folded_source: batch.fold_source_column(&scalar, &opened.a.words, h)?,
                 u: Fp2::new(u[0], u[1]),
-            });
-        }
+            })
+        })?;
         // Explicitly bind the public targets before any future BAT draws.
         tr.absorb_fp2(b"b6b-w2-scalar-target", &[scalar.target]);
         for g in &generators {
