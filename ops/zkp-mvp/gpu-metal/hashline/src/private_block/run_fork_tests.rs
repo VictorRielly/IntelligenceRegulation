@@ -8558,6 +8558,36 @@ fn d101_fork_turn_gate_and_slot_pool_unit() {
     let permits: Vec<_> = (0..3).map(|_| pool.acquire()).collect();
     assert_eq!(permits.len(), 3);
     drop(permits);
+
+    // 3. One-worker / W=1 edge case (lanes=2, workers=1, W=1): even though the
+    //    prover turn width is 2, a 1-slot ForkSlotPool strictly serializes both
+    //    lanes' single workers so peak active `prove_on` never exceeds 1.
+    assert_eq!(d101_fork_turn_width_of(2, 1), 2);
+    let pool1 = ForkSlotPool::new(1, 1).unwrap();
+    let active1 = AtomicUsize::new(0);
+    let peak1 = AtomicUsize::new(0);
+    let bar1 = Barrier::new(2);
+    std::thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                let _lg = pool1.enter_lane();
+                bar1.wait();
+                for _ in 0..4 {
+                    let permit = pool1.acquire();
+                    let cur = active1.fetch_add(1, Ordering::SeqCst) + 1;
+                    peak1.fetch_max(cur, Ordering::SeqCst);
+                    std::thread::yield_now();
+                    active1.fetch_sub(1, Ordering::SeqCst);
+                    drop(permit);
+                }
+            });
+        }
+    });
+    let st1 = pool1.stats();
+    assert_eq!(st1.acquisitions, 8);
+    assert_eq!(st1.peak_lanes, 2);
+    assert_eq!(st1.peak_active, 1);
+    assert_eq!(peak1.load(Ordering::SeqCst), 1);
 }
 
 #[cfg(all(target_os = "macos", feature = "gpu-metal", not(feature = "gpu-cuda")))]

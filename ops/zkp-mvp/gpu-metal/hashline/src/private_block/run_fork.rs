@@ -2293,12 +2293,11 @@ fn prove_forks_inner_with_hooks(fr: &ForkRun, blocks: &dyn ForkBlocks, src: &mut
         let (tx, rx) = mpsc::sync_channel::<(usize, Job)>(0);
         let rx = Mutex::new(rx);
         // [A11] each worker's own rayon pool, or [D101-T2 Part B] a shared W-slot
-        // pool across concurrent lanes when `workers > 1 && HL_D101_FORK_SLOTS > 0`.
-        let shared_slots = if workers > 1 {
+        // pool across concurrent lanes whenever `HL_D101_FORK_SLOTS > 0` (including
+        // `workers == 1`, so `W` is never bypassed by a widened prover turn).
+        let shared_slots = {
             let w = d101_fork_slots();
             if w > 0 { Some(shared_fork_slot_pool(w)?) } else { None }
-        } else {
-            None
         };
         let _slot_lane = shared_slots.as_deref().map(ForkSlotPool::enter_lane);
         let pools = if shared_slots.is_some() { Vec::new() } else { fork_pools(workers)? };
