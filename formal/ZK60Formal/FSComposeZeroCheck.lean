@@ -1,4 +1,12 @@
 /-
+**Deprecated, D103 vacuity finding (2026-12-03).** The theorems here that take a `ChainEnc (PItem ..)` or
+`ChainEnc (TItem ..)` hypothesis cannot be applied: `ChainEnc` asks for a link `D → It → Q` with a left inverse, so
+the link is injective, while `PItem X M` is infinite (its squeeze counter is a natural number) and `Q` is finite
+(`[Fintype Q]`, which `prH` needs). No such encoder exists. No production top uses these theorems (kernel trace,
+2026-12-03). Replacement: the code's bounded chain, `ZK60.Exec.chainEncB` on `ItB`/`QB`, with
+`fs_code_chain_sound_sched_log_pos_step` (`CountW16ChainStep.lean`); a port waits for the D102 library's later steps,
+which supersede it. The proofs are unchanged.
+
 D63, step L3 (soundness): the zero-check composed with its sumcheck on ONE chain, with every premise of the
 composition PROVED (a worked instance of `FSCompose.lean`).
 

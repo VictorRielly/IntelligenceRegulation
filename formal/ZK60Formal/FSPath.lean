@@ -1,4 +1,13 @@
 /-
+**Deprecated, D103 vacuity finding (2026-12-03).** The theorems here that take a `ChainEnc (PItem ..)` or
+`ChainEnc (TItem ..)` hypothesis cannot be applied: `ChainEnc` asks for a link `D → It → Q` with a left inverse, so
+the link is injective, while `PItem X M` is infinite (its squeeze counter is a natural number) and `Q` is finite
+(`[Fintype Q]`, which `prH` needs). No such encoder exists. No production top uses these theorems (kernel trace,
+2026-12-03). Replacement: the code's bounded chain, `ZK60.Exec.chainEncB` on `ItB`/`QB`, with
+`fs_code_chain_sound_sched_log_pos_step` (`CountW16ChainStep.lean`); for these bounds on a chain that exists,
+`FSCodec.lean`'s `fs_codec_sound_of_rbrWideT`, `fs_codec_sound_of_zcomposed` and `fs_codec_sound_of_zpath` (the
+protocol's items hashed through a codec `PCodec`). The proofs are unchanged.
+
 D63, step L3 (soundness): the PATH-WISE round-by-round bound (finding F25, Victor's ruling D66(4), option (a)).
 
 `FSCompose.lean`'s `Composed.rbrWide` shows that sub-protocols on one chain are round-by-round sound with the MAXIMUM
