@@ -807,6 +807,7 @@ HEAVY_CLASSES = ("cpu", "gpu", "build")
 # unguarded processes) and non-memory reasons (GPU busy, a heavy job live) never
 # reserve, so they cannot stall newer jobs that would not delay this one anyway.
 _RESERVING_KINDS = {"budget", "fifo-budget", "mem", "swap", "fifo-heavy"}
+_HEAVY_ORDER_KINDS = {"heavy", "fifo-heavy", "budget", "fifo-budget", "gpu-holder"}
 
 
 def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
@@ -817,6 +818,15 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
     mem = meminfo()
     reasons: list[tuple[str, str]] = []
     live = _live_jobs(jobs_dir)
+    live_heavy = any(j["class"] in HEAVY_CLASSES for j in live)
+    # A GPU job waiting behind a registered GPU holder can keep its ticket
+    # while that holder is still consuming VRAM. Only let it precede a runnable
+    # newcomer after the heavy slot opens if telemetry independently clears.
+    recheck_gpu = not live_heavy and any("gpu_idle_limit_mib" in t for t in ahead)
+    gpu = gpu_used_mib() if recheck_gpu else None
+    if recheck_gpu:
+        ahead = [t for t in ahead if "gpu_idle_limit_mib" not in t
+                 or (gpu is not None and gpu[0] <= t["gpu_idle_limit_mib"])]
     committed = sum(j["need_gib"] for j in live)
     budget_ahead = [t for t in ahead if t.get("budget_priority", True)]
     heavy_ahead = [t for t in ahead if t["class"] in HEAVY_CLASSES and t.get("heavy_order", True)]
@@ -844,15 +854,16 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                                 f"{avail:.2f} GiB < need {need_gib:g} + margin "
                                 f"{ADMIT_MARGIN_GIB:g} + full swap reserve {swap_used:.2f}"))
     if cls == "gpu":
-        g = gpu_used_mib()
-        if g is None:
+        if not recheck_gpu:
+            gpu = gpu_used_mib()
+        if gpu is None:
             reasons.append(("gpu", ("Apple GPU statistics (ioreg) unreadable" if darwin_gpu_source()
                                     else "nvidia-smi unreadable")
                                    + ": cannot verify the card is idle"))
-        elif g[0] > vram_idle_mib():
-            reasons.append(("gpu", f"VRAM {g[0]} MiB in use > idle {vram_idle_mib()} MiB"))
+        elif gpu[0] > vram_idle_mib():
+            reasons.append(("gpu", f"VRAM {gpu[0]} MiB in use > idle {vram_idle_mib()} MiB"))
         if any(j["class"] == "gpu" for j in live):
-            reasons.append(("gpu", "another guarded gpu job is live"))
+            reasons.append(("gpu-holder", "another guarded gpu job is live"))
     if cls != "light":
         free = host_drive_free_gib()
         if free is not None and free < DISK_FLOOR_GIB:
@@ -862,7 +873,7 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                                         "there first)" if DARWIN else
                                         "(it holds the VM disk and the Windows page file: "
                                         "free space there first)")))
-        if any(j["class"] in HEAVY_CLASSES for j in live):
+        if live_heavy:
             reasons.append(("heavy", "another heavy guarded job is live (one heavy job at a time)"))
         elif heavy_ahead:
             who = ", ".join(t["label"] for t in heavy_ahead)
@@ -930,9 +941,13 @@ def _queue_ahead(my_name: str | None) -> list[dict]:
                     heavy_order = cls in HEAVY_CLASSES and (budget_priority or t.get("heavy_order") is True)
                     if ((budget_priority or heavy_order) and math.isfinite(need) and need > 0
                             and t_now - float(t["heartbeat"]) <= TICKET_STALE_SECS):
-                        out.append({"label": str(t.get("label")), "class": cls,
-                                    "need_gib": need, "run_id": t.get("run_id"),
-                                    "budget_priority": budget_priority, "heavy_order": heavy_order})
+                        row = {"label": str(t.get("label")), "class": cls,
+                               "need_gib": need, "run_id": t.get("run_id"),
+                               "budget_priority": budget_priority, "heavy_order": heavy_order}
+                        limit = t.get("gpu_idle_limit_mib")
+                        if cls == "gpu" and type(limit) is int and limit >= 0:
+                            row["gpu_idle_limit_mib"] = limit
+                        out.append(row)
                 except (ValueError, TypeError, KeyError, AttributeError, UnicodeDecodeError):
                     pass  # half-written or foreign: never reserves
                 continue
@@ -1004,11 +1019,19 @@ class _Ticket:
         t = now()
         if (self.rec["priority"] or self.rec["heavy_order"]) and self.last_update is not None:
             self.rec["priority_secs"] = round(self.rec["priority_secs"] + t - self.last_update, 1)
+        # Preserve light backfill behind a live heavy holder even if that
+        # holder accounts for enough declared RAM to hit the budget as well.
+        # The mixed case still keeps its heavy-order ticket below.
         prio = state == "ready" or (state == "waiting" and _reserves(kinds))
+        gpu_holder = self.rec["class"] == "gpu" and "gpu-holder" in kinds
+        # Actual GPU telemetry can be busy because of that holder. Preserve
+        # the old ticket number across its drain, conditional on a fresh idle
+        # check before applying its reservation to a runnable newcomer.
+        order_kinds = kinds - {"gpu"} if gpu_holder else kinds
         # Keep the existing work-conserving policy for waiters blocked by
-        # live RAM, disk or GPU telemetry rather than by the heavy slot.
+        # standalone live RAM, disk or GPU telemetry rather than the holder.
         ordered = self.rec["class"] in HEAVY_CLASSES and (
-            state == "ready" or (state == "waiting" and bool(kinds) and kinds <= {"heavy", "fifo-heavy"})
+            state == "ready" or (state == "waiting" and bool(order_kinds) and order_kinds <= _HEAVY_ORDER_KINDS)
         )
         if (prio or ordered) and self.rec["priority_secs"] > FIFO_MAX_PRIORITY_SECS:
             if not self.rec["priority_expired"]:
@@ -1017,7 +1040,9 @@ class _Ticket:
             self.rec["priority_expired"] = True
         if self.rec["priority_expired"]:
             prio = ordered = False
-        self.rec.update(state=state, priority=prio, heavy_order=ordered, heartbeat=t,
+        self.rec.update(state=state, priority=prio, heavy_order=ordered,
+                        gpu_idle_limit_mib=(vram_idle_mib() if gpu_holder and (prio or ordered) else None),
+                        heartbeat=t,
                         reasons=[r[:300] for r in reasons[:6]],
                         priority_until=(t + READY_GRACE_SECS) if state == "ready" else None)
         self.last_update = t
@@ -1204,6 +1229,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                     log(f"ignoring ZK60_GUARD_HELD_LOCKS entry {name!r} (no live parent job)")
             last = 0.0
             while True:
+                lock_refusal = None
                 reasons, registered = admit_once(final=not spec["locks"])
                 if registered:
                     break
@@ -1215,8 +1241,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                     for name in spec["locks"]:  # order heavy -> build, as always
                         fd = _flock_wait(LOCKS[name], deadline, str(LOCKS[name]), stop, try_once=try_once)
                         if fd is None:
+                            lock_refusal = f"could not take {LOCKS[name]} within {args.wait_secs:g}s"
                             if not try_once:
-                                return refuse(f"could not take {LOCKS[name]} within {args.wait_secs:g}s")
+                                return refuse(lock_refusal)
                             reasons = [f"{LOCKS[name]} is held"]
                             break
                         lock_fds.append(fd)
@@ -1226,7 +1253,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                             break
                     release_locks()  # release any partial or raced acquisition
                 if deadline and now() >= deadline:
-                    return refuse("after waiting: " + "; ".join(reasons))
+                    return refuse(lock_refusal or ("after waiting: " + "; ".join(reasons)))
                 if now() - last > 60:
                     log("admission waiting: " + "; ".join(reasons))
                     last = now()

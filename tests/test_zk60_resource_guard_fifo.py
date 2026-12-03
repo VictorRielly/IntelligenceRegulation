@@ -67,6 +67,50 @@ class HeavyFifoTest(unittest.TestCase):
         younger = self.ticket("younger", "000000000003", need=1.0)
         self.assertEqual(self.reasons("build", 1.0, younger), [])
 
+    def test_mixed_live_budget_and_heavy_blockers_keep_order_and_light_backfill(self):
+        holder = {"class": "build", "label": "holder", "need_gib": 2.0}
+        with patch.object(guard, "_live_jobs", return_value=[holder]):
+            kinds = {k for k, _ in guard._admission_reasons("cpu", 9.5, self.root / "jobs")}
+            self.assertEqual(kinds, {"heavy", "budget"})
+            older = self.ticket("older-budget", "000000000001", kind="cpu", reasons=kinds)
+            younger = self.ticket("younger", "000000000002", need=0.25)
+        # This younger job fits even after the reservation. It still must
+        # not take the heavy slot before the older, now-runnable job.
+        ahead = guard._queue_ahead(younger.name)
+        self.assertEqual([(t["budget_priority"], t["heavy_order"]) for t in ahead], [(False, True)])
+        self.assertEqual(self.reasons("build", 0.25, younger), ["fifo-heavy"])
+        self.assertEqual(self.reasons("light", 0.25, younger), [])
+        self.assertEqual(self.reasons("light", 1.0, younger), [])
+        self.assertEqual(self.reasons("cpu", 9.5, older), [])
+
+    def test_gpu_waiter_keeps_place_through_holder_drain_not_external_gpu_pressure(self):
+        holder = {"class": "gpu", "label": "holder", "need_gib": 0.5}
+        with patch.object(guard, "vram_idle_mib", return_value=128), \
+             patch.object(guard, "gpu_used_mib", return_value=(256, 8192)) as gpu:
+            with patch.object(guard, "_live_jobs", return_value=[holder]):
+                kinds = {k for k, _ in guard._admission_reasons("gpu", 2.0, self.root / "jobs")}
+                self.assertIn("gpu", kinds)   # actual telemetry, in addition to the live holder
+                self.assertIn("heavy", kinds)
+                older = self.ticket("older-gpu", "000000000001", need=2.0, kind="gpu", reasons=kinds)
+                younger = self.ticket("younger", "000000000002", need=1.0)
+            # The younger build polls before the GPU waiter can republish
+            # after drain. Stale busy telemetry must not lose its number.
+            gpu.return_value = (0, 8192)
+            self.assertEqual(self.reasons("build", 1.0, younger), ["fifo-heavy"])
+            self.assertEqual(self.reasons("gpu", 2.0, older), [])
+            # If the GPU is independently blocked after the holder has
+            # released, continue to let a runnable build pass. Unknown
+            # telemetry cannot admit the GPU holder itself.
+            gpu.return_value = (256, 8192)
+            # The queued GPU job and newer build may have different idle
+            # threshold settings. Use the older GPU job's own setting.
+            with patch.object(guard, "vram_idle_mib", return_value=512):
+                self.assertEqual(self.reasons("build", 1.0, younger), [])
+            self.assertEqual(self.reasons("gpu", 2.0, older), ["gpu"])
+            gpu.return_value = None
+            self.assertEqual(self.reasons("build", 1.0, younger), [])
+            self.assertEqual(self.reasons("gpu", 2.0, older), ["gpu"])
+
     def test_published_order_survives_a_wall_clock_step_back(self):
         with patch.object(guard.time, "time_ns", return_value=200):
             older = self.ticket("older", "000000000001")
