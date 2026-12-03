@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 10:31 UTC, speed, Target 3a (D101) [MEASURED by Astra on a quiet machine]: dropped.** Skipping a redundant
+    zero-fill of the A/H commitment buffers saves 0.13 to 0.38 s of commit time per request, but it moves page faults inside
+    the GPU lease the two stream lanes share, and the two-lane 8B stream got 1 to 5% slower. Its first version never ran on
+    the real profiles; the sentinel check required before timing caught that. Record: `results/zk60_astra_d101_target3a_20261203/`.
+    D101 so far: Targets 1, 1b and 2 kept; 3a and 3b dropped; Target 4 (the first fold) is in its census.
     **Dec 3, 09:12 UTC, speed, Target 3b (D101) [MEASURED by Astra on a quiet machine]: dropped by its own rule.** Fusing
     the W2 terminal sibling leaves is byte-identical and does run (1.15 billion fused pairs a J request), but it saves only
     3.7 to 4.0% of the first-W2 step on J and 4.9 to 6.0% on the 8B small receipt, short of the 5% line on both sides

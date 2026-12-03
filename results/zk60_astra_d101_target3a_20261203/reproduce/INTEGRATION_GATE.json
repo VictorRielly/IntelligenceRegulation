@@ -1,0 +1,39 @@
+{
+  "revision": "b945ca707ba2518f18ac80fb007231ca94fb881e",
+  "first_parent": "2d9fc0644771f0a3346992bebe7fb9bf561a91e7",
+  "tree": "0f716995b4ba43b06f202f4377632b92dd5bbbf6",
+  "native": "15ea70630a5d86610b05a5f5c52f6b0b4c555c21",
+  "parent_native": "e45176bbd128d169f3d695d94c612e52ab0bfd60",
+  "recorded_utc": "2026-12-03T06:22:02Z",
+  "metal_test_build": "d329c9b95dc5",
+  "cpu_only_build": "770371fd7c16",
+  "lib_and_bins": "ee428aa23215",
+  "passed": 1092,
+  "failed": 0,
+  "ignored": 170,
+  "focused_tests": [
+    "installed_source_commit_geometry_activates_append",
+    "append_reserved_keeps_order_offset_and_capacity",
+    "metal_wide_commit_parity_streaming_noncanonical_and_faults"
+  ],
+  "wide_native_full": {
+    "1": {
+      "guard": "86b460c92aa1",
+      "passed": 39,
+      "failed": 0,
+      "ignored": 1
+    },
+    "3": {
+      "guard": "0a6755e4bd7b",
+      "passed": 39,
+      "failed": 0,
+      "ignored": 1
+    },
+    "8": {
+      "guard": "41477084ee89",
+      "passed": 39,
+      "failed": 0,
+      "ignored": 1
+    }
+  }
+}

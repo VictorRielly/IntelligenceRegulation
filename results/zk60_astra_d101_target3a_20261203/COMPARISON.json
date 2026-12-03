@@ -1,0 +1,2640 @@
+{
+  "J": {
+    "profile": "J",
+    "sides": {
+      "prove": {
+        "request_wall_s": {
+          "parent": [
+            18.03103591699619,
+            18.030226792005124
+          ],
+          "candidate": [
+            17.828579749999335,
+            17.90640116701252
+          ],
+          "savings": [
+            0.20245616699685343,
+            0.1238256249926053
+          ],
+          "reductions": [
+            0.011228204964420082,
+            0.006867668744328355
+          ],
+          "mean_saving": 0.16314089599472936,
+          "max_within_setting_spread": 0.07782141701318324,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true,
+          "within_window_ranges": [
+            0.056143041991163045,
+            0.08632566599408165,
+            0.052473042014753446,
+            0.14851779202581383
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            56.640951,
+            56.92892699999999
+          ],
+          "candidate": [
+            56.850798,
+            57.387699999999995
+          ],
+          "savings": [
+            -0.20984699999999634,
+            -0.45877300000000787
+          ],
+          "reductions": [
+            -0.0037048636418551013,
+            -0.008058697470268638
+          ],
+          "mean_saving": -0.3343100000000021,
+          "max_within_setting_spread": 0.5369019999999978,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.38668499999999995,
+            0.07971200000002909,
+            0.11042600000004654,
+            0.2727599999999768
+          ]
+        },
+        "source_commit_wall_s": {
+          "parent": [
+            6.143155083875172,
+            6.128077786037466
+          ],
+          "candidate": [
+            5.978920078952797,
+            5.995373204059433
+          ],
+          "savings": [
+            0.16423500492237508,
+            0.13270458197803237
+          ],
+          "reductions": [
+            0.02673463434993957,
+            0.02165517256983804
+          ],
+          "mean_saving": 0.14846979345020372,
+          "max_within_setting_spread": 0.016453125106636435,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true,
+          "within_window_ranges": [
+            0.015617498225765303,
+            0.050722296873573214,
+            0.011836116085760295,
+            0.04758058625156991
+          ]
+        },
+        "source_commit_cpu_core_s": {
+          "parent": [
+            9.7825279999999,
+            9.751838999999961
+          ],
+          "candidate": [
+            9.883708000000098,
+            9.968367999999828
+          ],
+          "savings": [
+            -0.10118000000019833,
+            -0.2165289999998663
+          ],
+          "reductions": [
+            -0.010342929762143217,
+            -0.022203914564203446
+          ],
+          "mean_saving": -0.15885450000003232,
+          "max_within_setting_spread": 0.08465999999972951,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": true,
+          "paired_regressions_beyond_spread": [
+            true,
+            true
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.05013699999986443,
+            0.02656199999998421,
+            0.007697999999805916,
+            0.034327999999334224
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            17.838024041004246,
+            17.852725917007774
+          ],
+          "candidate": [
+            17.76150508399587,
+            17.781245707999915
+          ],
+          "savings": [
+            0.07651895700837485,
+            0.07148020900785923
+          ],
+          "reductions": [
+            0.004289654326761799,
+            0.004003882059252482
+          ],
+          "mean_saving": 0.07399958300811704,
+          "max_within_setting_spread": 0.01974062400404364,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true
+        }
+      },
+      "check": {
+        "request_wall_s": {
+          "parent": [
+            10.283372000005329,
+            10.297624416998588
+          ],
+          "candidate": [
+            10.30568120899261,
+            10.290661584003828
+          ],
+          "savings": [
+            -0.022309208987280726,
+            0.006962832994759083
+          ],
+          "reductions": [
+            -0.002169444904576939,
+            0.0006761591521307897
+          ],
+          "mean_saving": -0.007673187996260822,
+          "max_within_setting_spread": 0.015019624988781288,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            true,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.046301249996759,
+            0.02737891598371789,
+            0.02394320903113112,
+            0.051952498994069174
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            38.318276999999995,
+            38.33027799999999
+          ],
+          "candidate": [
+            38.38345800000002,
+            38.35703600000002
+          ],
+          "savings": [
+            -0.06518100000002391,
+            -0.02675800000002937
+          ],
+          "reductions": [
+            -0.0017010420379816118,
+            -0.0006980904234513868
+          ],
+          "mean_saving": -0.04596950000002664,
+          "max_within_setting_spread": 0.026421999999996615,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": true,
+          "paired_regressions_beyond_spread": [
+            true,
+            true
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.04675699999999949,
+            0.04932400000002701,
+            0.044312000000005014,
+            0.15568799999999783
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            10.284258875006344,
+            10.270452416996704
+          ],
+          "candidate": [
+            10.291957082983572,
+            10.280598459008615
+          ],
+          "savings": [
+            -0.007698207977227867,
+            -0.01014604201191105
+          ],
+          "reductions": [
+            -0.000748542804181708,
+            -0.0009878865701300785
+          ],
+          "mean_saving": -0.008922124994569458,
+          "max_within_setting_spread": 0.013806458009639755,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false
+        }
+      }
+    },
+    "native_output_and_vm_counters": {
+      "a": {
+        "parent": [
+          26,
+          26
+        ],
+        "candidate": [
+          26,
+          26
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          0.0,
+          0.0
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "h": {
+        "parent": [
+          26,
+          26
+        ],
+        "candidate": [
+          26,
+          26
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          0.0,
+          0.0
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_prefill_ns": {
+        "parent": [
+          168503457,
+          168207081
+        ],
+        "candidate": [
+          32438212,
+          32319911
+        ],
+        "savings": [
+          136065245,
+          135887170
+        ],
+        "reductions": [
+          0.8074923056326375,
+          0.8078564183632674
+        ],
+        "mean_saving": 135976207.5,
+        "max_within_setting_spread": 296376,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "encoded_copy_ns": {
+        "parent": [
+          176741666,
+          177245495
+        ],
+        "candidate": [
+          210178035,
+          207411417
+        ],
+        "savings": [
+          -33436369,
+          -30165922
+        ],
+        "reductions": [
+          -0.18918215357322704,
+          -0.1701928841689319
+        ],
+        "mean_saving": -31801145.5,
+        "max_within_setting_spread": 2766618,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "merkle_prefill_ns": {
+        "parent": [
+          65132350,
+          64466800
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          65132350,
+          64466800
+        ],
+        "reductions": [
+          1.0,
+          1.0
+        ],
+        "mean_saving": 64799575.0,
+        "max_within_setting_spread": 665550,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "merkle_copy_ns": {
+        "parent": [
+          211852260,
+          209317617
+        ],
+        "candidate": [
+          215079496,
+          215519095
+        ],
+        "savings": [
+          -3227236,
+          -6201478
+        ],
+        "reductions": [
+          -0.015233427295040422,
+          -0.029627119250072487
+        ],
+        "mean_saving": -4714357.0,
+        "max_within_setting_spread": 2534643,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_zero_words": {
+        "parent": [
+          4253024256,
+          4253024256
+        ],
+        "candidate": [
+          763363328,
+          763363328
+        ],
+        "savings": [
+          3489660928,
+          3489660928
+        ],
+        "reductions": [
+          0.8205128205128205,
+          0.8205128205128205
+        ],
+        "mean_saving": 3489660928.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "merkle_zero_digests": {
+        "parent": [
+          218103756,
+          218103756
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          218103756,
+          218103756
+        ],
+        "reductions": [
+          1.0,
+          1.0
+        ],
+        "mean_saving": 218103756.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "session_wait_ns": {
+        "parent": [
+          149834,
+          140165
+        ],
+        "candidate": [
+          75499,
+          82122
+        ],
+        "savings": [
+          74335,
+          58043
+        ],
+        "reductions": [
+          0.49611570137618966,
+          0.4141048050511897
+        ],
+        "mean_saving": 66189.0,
+        "max_within_setting_spread": 9669,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "session_hold_ns": {
+        "parent": [
+          1843809584,
+          1836798583
+        ],
+        "candidate": [
+          1857476584,
+          1870393417
+        ],
+        "savings": [
+          -13667000,
+          -33594834
+        ],
+        "reductions": [
+          -0.007412370625794512,
+          -0.018289884536567068
+        ],
+        "mean_saving": -23630917.0,
+        "max_within_setting_spread": 12916833,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_faults": {
+        "parent": [
+          43008,
+          43008
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          43008,
+          43008
+        ],
+        "reductions": [
+          1.0,
+          1.0
+        ],
+        "mean_saving": 43008.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "pre_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_faults": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_faults": {
+        "parent": [
+          645660,
+          645664
+        ],
+        "candidate": [
+          688740,
+          688700
+        ],
+        "savings": [
+          -43080,
+          -43036
+        ],
+        "reductions": [
+          -0.06672242356658303,
+          -0.06665386330970907
+        ],
+        "mean_saving": -43058.0,
+        "max_within_setting_spread": 40,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    },
+    "both_orders_save_at_least_150ms": false,
+    "both_orders_save_more_than_observed_order_spread": true
+  },
+  "J31": {
+    "profile": "J31",
+    "sides": {
+      "prove": {
+        "request_wall_s": {
+          "parent": [
+            24.025703834020533,
+            24.07126062500174
+          ],
+          "candidate": [
+            23.745200709003257,
+            23.527342624991434
+          ],
+          "savings": [
+            0.28050312501727603,
+            0.5439180000103079
+          ],
+          "reductions": [
+            0.01167512622960423,
+            0.022596157653885587
+          ],
+          "mean_saving": 0.41221056251379196,
+          "max_within_setting_spread": 0.21785808401182294,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true,
+          "within_window_ranges": [
+            0.439507125003729,
+            0.3164544170140289,
+            0.15810462497756816,
+            0.23836537500028498
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            78.006013,
+            77.617802
+          ],
+          "candidate": [
+            77.85432300000002,
+            77.18303700000001
+          ],
+          "savings": [
+            0.15168999999997368,
+            0.4347649999999845
+          ],
+          "reductions": [
+            0.0019445936815149583,
+            0.005601356760914005
+          ],
+          "mean_saving": 0.2932274999999791,
+          "max_within_setting_spread": 0.6712860000000092,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            1.4260300000000115,
+            1.1421869999999785,
+            0.7514529999999979,
+            0.21283299999998917
+          ]
+        },
+        "source_commit_wall_s": {
+          "parent": [
+            7.735531336045824,
+            7.834921873931307
+          ],
+          "candidate": [
+            7.437658746901434,
+            7.451828877034131
+          ],
+          "savings": [
+            0.2978725891443901,
+            0.3830929968971759
+          ],
+          "reductions": [
+            0.03850706256677822,
+            0.04889557331411556
+          ],
+          "mean_saving": 0.340482793020783,
+          "max_within_setting_spread": 0.09939053788548335,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true,
+          "within_window_ranges": [
+            0.038346329965861514,
+            0.03479250424425118,
+            0.04467412311350927,
+            0.025816456036409363
+          ]
+        },
+        "source_commit_cpu_core_s": {
+          "parent": [
+            12.25484200000011,
+            12.356717000000032
+          ],
+          "candidate": [
+            12.301351999999909,
+            12.293906999999919
+          ],
+          "savings": [
+            -0.04650999999979888,
+            0.06281000000011261
+          ],
+          "reductions": [
+            -0.003795234569307255,
+            0.005083065348191793
+          ],
+          "mean_saving": 0.008150000000156865,
+          "max_within_setting_spread": 0.10187499999992156,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.006490999999869018,
+            0.04514999999992142,
+            0.08000700000002325,
+            0.0667180000001224
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            23.65114183301921,
+            23.71997808298329
+          ],
+          "candidate": [
+            23.554929250007262,
+            23.448346874996787
+          ],
+          "savings": [
+            0.09621258301194757,
+            0.271631207986502
+          ],
+          "reductions": [
+            0.00406798892380011,
+            0.011451579214627108
+          ],
+          "mean_saving": 0.18392189549922477,
+          "max_within_setting_spread": 0.10658237501047552,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true
+        }
+      },
+      "check": {
+        "request_wall_s": {
+          "parent": [
+            4.870898833993124,
+            4.702120500005549
+          ],
+          "candidate": [
+            4.833669500018004,
+            4.646630041999742
+          ],
+          "savings": [
+            0.037229333975119516,
+            0.05549045800580643
+          ],
+          "reductions": [
+            0.007643216425539926,
+            0.011801156096646385
+          ],
+          "mean_saving": 0.046359895990462974,
+          "max_within_setting_spread": 0.18703945801826194,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.24775874998886138,
+            0.2238572090282105,
+            0.07083304197294638,
+            0.008191000000806525
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            31.871984999999995,
+            30.925531999999976
+          ],
+          "candidate": [
+            31.627413999999987,
+            30.470005000000015
+          ],
+          "savings": [
+            0.24457100000000764,
+            0.45552699999996094
+          ],
+          "reductions": [
+            0.007673541513024924,
+            0.014729803193036786
+          ],
+          "mean_saving": 0.3500489999999843,
+          "max_within_setting_spread": 1.1574089999999728,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            1.6790769999999782,
+            1.455002999999948,
+            0.4844200000000285,
+            0.07867400000000657
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            4.546416583005339,
+            4.662705708004069
+          ],
+          "candidate": [
+            4.842223249987001,
+            4.621528707997641
+          ],
+          "savings": [
+            -0.2958066669816617,
+            0.04117700000642799
+          ],
+          "reductions": [
+            -0.06506369611781665,
+            0.008831138524514415
+          ],
+          "mean_saving": -0.12731483348761685,
+          "max_within_setting_spread": 0.22069454198936,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            true,
+            false
+          ],
+          "candidate_range_below_parent": false
+        }
+      }
+    },
+    "native_output_and_vm_counters": {
+      "a": {
+        "parent": [
+          32,
+          32
+        ],
+        "candidate": [
+          32,
+          32
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          0.0,
+          0.0
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "h": {
+        "parent": [
+          32,
+          32
+        ],
+        "candidate": [
+          32,
+          32
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          0.0,
+          0.0
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_prefill_ns": {
+        "parent": [
+          373104960,
+          374028920
+        ],
+        "candidate": [
+          69573165,
+          69598919
+        ],
+        "savings": [
+          303531795,
+          304430001
+        ],
+        "reductions": [
+          0.8135292412086936,
+          0.8139210224706689
+        ],
+        "mean_saving": 303980898.0,
+        "max_within_setting_spread": 923960,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "encoded_copy_ns": {
+        "parent": [
+          224599746,
+          225798080
+        ],
+        "candidate": [
+          259061417,
+          260715708
+        ],
+        "savings": [
+          -34461671,
+          -34917628
+        ],
+        "reductions": [
+          -0.15343593042175568,
+          -0.15464094291678654
+        ],
+        "mean_saving": -34689649.5,
+        "max_within_setting_spread": 1654291,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "merkle_prefill_ns": {
+        "parent": [
+          77809115,
+          77823220
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          77809115,
+          77823220
+        ],
+        "reductions": [
+          1.0,
+          1.0
+        ],
+        "mean_saving": 77816167.5,
+        "max_within_setting_spread": 14105,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "merkle_copy_ns": {
+        "parent": [
+          266794432,
+          260290531
+        ],
+        "candidate": [
+          273401801,
+          273010300
+        ],
+        "savings": [
+          -6607369,
+          -12719769
+        ],
+        "reductions": [
+          -0.0247657679752477,
+          -0.04886758250917703
+        ],
+        "mean_saving": -9663569.0,
+        "max_within_setting_spread": 6503901,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_zero_words": {
+        "parent": [
+          5234491392,
+          5234491392
+        ],
+        "candidate": [
+          939524096,
+          939524096
+        ],
+        "savings": [
+          4294967296,
+          4294967296
+        ],
+        "reductions": [
+          0.8205128205128205,
+          0.8205128205128205
+        ],
+        "mean_saving": 4294967296.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "merkle_zero_digests": {
+        "parent": [
+          268435392,
+          268435392
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          268435392,
+          268435392
+        ],
+        "reductions": [
+          1.0,
+          1.0
+        ],
+        "mean_saving": 268435392.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "session_wait_ns": {
+        "parent": [
+          200667,
+          180793
+        ],
+        "candidate": [
+          107372,
+          101794
+        ],
+        "savings": [
+          93295,
+          78999
+        ],
+        "reductions": [
+          0.4649244768696397,
+          0.4369582893142987
+        ],
+        "mean_saving": 86147.0,
+        "max_within_setting_spread": 19874,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "session_hold_ns": {
+        "parent": [
+          2294516000,
+          2297079747
+        ],
+        "candidate": [
+          2339570080,
+          2326096501
+        ],
+        "savings": [
+          -45054080,
+          -29016754
+        ],
+        "reductions": [
+          -0.019635548411952673,
+          -0.012632018560912417
+        ],
+        "mean_saving": -37035417.0,
+        "max_within_setting_spread": 13473579,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_faults": {
+        "parent": [
+          43008,
+          43008
+        ],
+        "candidate": [
+          1,
+          0
+        ],
+        "savings": [
+          43007,
+          43008
+        ],
+        "reductions": [
+          0.9999767485119048,
+          1.0
+        ],
+        "mean_saving": 43007.5,
+        "max_within_setting_spread": 1,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "pre_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_faults": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_faults": {
+        "parent": [
+          790786,
+          790785
+        ],
+        "candidate": [
+          833816,
+          833792
+        ],
+        "savings": [
+          -43030,
+          -43007
+        ],
+        "reductions": [
+          -0.05441421572966643,
+          -0.054385199516935705
+        ],
+        "mean_saving": -43018.5,
+        "max_within_setting_spread": 24,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    },
+    "both_orders_save_at_least_150ms": true,
+    "both_orders_save_more_than_observed_order_spread": true
+  },
+  "W16R2": {
+    "profile": "W16R2",
+    "sides": {
+      "prove": {
+        "request_wall_s": {
+          "parent": [
+            6.65195924998261,
+            6.700465709000127
+          ],
+          "candidate": [
+            6.704594874987379,
+            6.715004166995641
+          ],
+          "savings": [
+            -0.05263562500476837,
+            -0.014538457995513454
+          ],
+          "reductions": [
+            -0.007912800278339946,
+            -0.002169768285805159
+          ],
+          "mean_saving": -0.03358704150014091,
+          "max_within_setting_spread": 0.048506459017517045,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            true,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.09020679199602455,
+            0.06234937399858609,
+            0.04578533401945606,
+            0.07799741698545404
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            19.457629999999995,
+            19.388491999999985
+          ],
+          "candidate": [
+            19.408736999999988,
+            19.42125200000001
+          ],
+          "savings": [
+            0.04889300000000674,
+            -0.03276000000002455
+          ],
+          "reductions": [
+            0.0025127931819037956,
+            -0.0016896620944024203
+          ],
+          "mean_saving": 0.008066499999991095,
+          "max_within_setting_spread": 0.06913800000000947,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.06850899999999172,
+            0.18123199999996586,
+            0.11327899999999147,
+            0.09014800000001344
+          ]
+        },
+        "source_commit_wall_s": {
+          "parent": [
+            0.9543028778280132,
+            0.9588358770415653
+          ],
+          "candidate": [
+            0.9507209179282654,
+            0.9539388719422277
+          ],
+          "savings": [
+            0.003581959899747744,
+            0.004897005099337548
+          ],
+          "reductions": [
+            0.0037534832839446744,
+            0.005107240161316225
+          ],
+          "mean_saving": 0.004239482499542646,
+          "max_within_setting_spread": 0.0045329992135521024,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true,
+          "within_window_ranges": [
+            0.007319001102587208,
+            0.007395623921183869,
+            0.0006129991379566491,
+            0.014408534916583449
+          ]
+        },
+        "source_commit_cpu_core_s": {
+          "parent": [
+            1.8857909999999407,
+            1.9200250000000096
+          ],
+          "candidate": [
+            1.8395469999999392,
+            1.8914340000000323
+          ],
+          "savings": [
+            0.046244000000001506,
+            0.028590999999977385
+          ],
+          "reductions": [
+            0.02452233572013174,
+            0.014890951940718085
+          ],
+          "mean_saving": 0.037417499999989445,
+          "max_within_setting_spread": 0.05188700000009305,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.05521400000006338,
+            0.016427000000177827,
+            0.04101500000004421,
+            0.03121100000002741
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            6.545695459004492,
+            6.581723915995099
+          ],
+          "candidate": [
+            6.538607499998761,
+            6.635525249992497
+          ],
+          "savings": [
+            0.007087959005730227,
+            -0.053801333997398615
+          ],
+          "reductions": [
+            0.0010828427705080257,
+            -0.008174352902686944
+          ],
+          "mean_saving": -0.023356687495834194,
+          "max_within_setting_spread": 0.09691774999373592,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false
+        }
+      },
+      "check": {
+        "request_wall_s": {
+          "parent": [
+            6.335246332979295,
+            6.333881458005635
+          ],
+          "candidate": [
+            6.341617208003299,
+            6.332873542007292
+          ],
+          "savings": [
+            -0.006370875024003908,
+            0.0010079159983433783
+          ],
+          "reductions": [
+            -0.0010056238840846867,
+            0.00015913085917789553
+          ],
+          "mean_saving": -0.002681479512830265,
+          "max_within_setting_spread": 0.008743665996007621,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.025037750019691885,
+            0.02395658299792558,
+            0.021682040998712182,
+            0.030069291969994083
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            21.02462899999999,
+            21.015663000000004
+          ],
+          "candidate": [
+            21.050264,
+            21.03721300000001
+          ],
+          "savings": [
+            -0.02563500000000829,
+            -0.021550000000004843
+          ],
+          "reductions": [
+            -0.001219284297478367,
+            -0.0010254256551413504
+          ],
+          "mean_saving": -0.023592500000006567,
+          "max_within_setting_spread": 0.013050999999990154,
+          "both_savings_exceed_spread": false,
+          "both_regress_beyond_spread": true,
+          "paired_regressions_beyond_spread": [
+            true,
+            true
+          ],
+          "candidate_range_below_parent": false,
+          "within_window_ranges": [
+            0.011436999999986597,
+            0.09473599999998328,
+            0.019291000000009717,
+            0.07146800000002429
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            6.329863416991429,
+            6.329334916983498
+          ],
+          "candidate": [
+            6.3163974579947535,
+            6.310449709009845
+          ],
+          "savings": [
+            0.013465958996675909,
+            0.01888520797365345
+          ],
+          "reductions": [
+            0.002127369598612327,
+            0.002983758676283473
+          ],
+          "mean_saving": 0.01617558348516468,
+          "max_within_setting_spread": 0.005947748984908685,
+          "both_savings_exceed_spread": true,
+          "both_regress_beyond_spread": false,
+          "paired_regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "candidate_range_below_parent": true
+        }
+      }
+    },
+    "native_output_and_vm_counters": {
+      "a": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "h": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_prefill_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_copy_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "merkle_prefill_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "merkle_copy_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "encoded_zero_words": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "merkle_zero_digests": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "session_wait_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "session_hold_ns": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_faults": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "pre_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_faults": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "wait_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_faults": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_pageins": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "hold_cow": {
+        "parent": [
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0
+        ],
+        "savings": [
+          0,
+          0
+        ],
+        "reductions": [
+          null,
+          null
+        ],
+        "mean_saving": 0.0,
+        "max_within_setting_spread": 0,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    }
+  },
+  "stream": {
+    "queue_to_last_proof": {
+      "wall": {
+        "parent": [
+          38.90438529200037,
+          37.51261175001855
+        ],
+        "candidate": [
+          39.3266780829872,
+          39.47928500000853
+        ],
+        "savings": [
+          -0.42229279098683037,
+          -1.9666732499899808
+        ],
+        "reductions": [
+          -0.010854632140240073,
+          -0.05242698810458081
+        ],
+        "mean_saving": -1.1944830204884056,
+        "max_within_setting_spread": 1.39177354198182,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "positions_per_second": [
+        19.740705173355312,
+        19.528728014590136,
+        19.45323984463837,
+        20.473114618568786
+      ],
+      "paired_throughput_gains": [
+        -0.010738074293885402,
+        -0.049815320869908364
+      ]
+    },
+    "first_to_last_proof": {
+      "wall": {
+        "parent": [
+          26.15834637498483,
+          25.837721584015526
+        ],
+        "candidate": [
+          26.267198707995703,
+          26.6753122920054
+        ],
+        "savings": [
+          -0.10885233301087283,
+          -0.8375907079898752
+        ],
+        "reductions": [
+          -0.004161284947085496,
+          -0.03241735945123155
+        ],
+        "mean_saving": -0.473221520500374,
+        "max_within_setting_spread": 0.40811358400969766,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "positions_per_second": [
+        24.466378372144753,
+        24.364988711384164,
+        23.992221459083282,
+        24.769985926155936
+      ],
+      "paired_throughput_gains": [
+        -0.004144040414090111,
+        -0.031399471497130405
+      ]
+    },
+    "queue_through_last_check": {
+      "wall": {
+        "parent": [
+          62.768237083015265,
+          61.44781008301652
+        ],
+        "candidate": [
+          63.201450541004306,
+          63.31072600002517
+        ],
+        "savings": [
+          -0.43321345798904076,
+          -1.8629159170086496
+        ],
+        "reductions": [
+          -0.006901794253295445,
+          -0.030317043267967306
+        ],
+        "mean_saving": -1.1480646874988452,
+        "max_within_setting_spread": 1.3204269999987446,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "positions_per_second": [
+        12.23548781502765,
+        12.151619835081654,
+        12.130645919298013,
+        12.498411236501763
+      ],
+      "paired_throughput_gains": [
+        -0.006854486001202975,
+        -0.029424965321167118
+      ]
+    },
+    "peak_rss_gib": [
+      34.26,
+      34.36,
+      34.17,
+      34.09
+    ],
+    "peak_gpu_gib": [
+      8.999114990234375,
+      8.442840576171875,
+      8.566436767578125,
+      9.159072875976562
+    ],
+    "session_hold_ns": {
+      "parent": [
+        3769020881.1666665,
+        3727066451.6666665
+      ],
+      "candidate": [
+        4206399612.0,
+        4193007209.1666665
+      ],
+      "savings": [
+        -437378730.8333335,
+        -465940757.5
+      ],
+      "reductions": [
+        -0.1160457170770428,
+        -0.1250154145471812
+      ],
+      "mean_saving": -451659744.16666675,
+      "max_within_setting_spread": 41954429.5,
+      "both_savings_exceed_spread": false,
+      "both_regress_beyond_spread": true,
+      "paired_regressions_beyond_spread": [
+        true,
+        true
+      ],
+      "candidate_range_below_parent": false
+    },
+    "session_wait_ns": {
+      "parent": [
+        1859660595.5,
+        1708381562.1666667
+      ],
+      "candidate": [
+        3483065923.5,
+        3538570772.6666665
+      ],
+      "savings": [
+        -1623405328.0,
+        -1830189210.4999998
+      ],
+      "reductions": [
+        -0.8729578568951293,
+        -1.071300025141251
+      ],
+      "mean_saving": -1726797269.25,
+      "max_within_setting_spread": 151279033.33333325,
+      "both_savings_exceed_spread": false,
+      "both_regress_beyond_spread": true,
+      "paired_regressions_beyond_spread": [
+        true,
+        true
+      ],
+      "candidate_range_below_parent": false
+    },
+    "pre_faults": {
+      "parent": [
+        2450243.6666666665,
+        2613575.3333333335
+      ],
+      "candidate": [
+        1241.8333333333333,
+        1336.6666666666667
+      ],
+      "savings": [
+        2449001.833333333,
+        2612238.666666667
+      ],
+      "reductions": [
+        0.9994931796579142,
+        0.9994885677678318
+      ],
+      "mean_saving": 2530620.25,
+      "max_within_setting_spread": 163331.66666666698,
+      "both_savings_exceed_spread": true,
+      "both_regress_beyond_spread": false,
+      "paired_regressions_beyond_spread": [
+        false,
+        false
+      ],
+      "candidate_range_below_parent": true
+    },
+    "hold_faults": {
+      "parent": [
+        2739619.6666666665,
+        2735279.0
+      ],
+      "candidate": [
+        3552748.5,
+        3561582.0
+      ],
+      "savings": [
+        -813128.8333333335,
+        -826303.0
+      ],
+      "reductions": [
+        -0.29680354657501734,
+        -0.3020909384380899
+      ],
+      "mean_saving": -819715.9166666667,
+      "max_within_setting_spread": 8833.5,
+      "both_savings_exceed_spread": false,
+      "both_regress_beyond_spread": true,
+      "paired_regressions_beyond_spread": [
+        true,
+        true
+      ],
+      "candidate_range_below_parent": false
+    },
+    "wait_faults": {
+      "parent": [
+        1476806.8333333333,
+        1363395.5
+      ],
+      "candidate": [
+        3392712.1666666665,
+        3517259.0
+      ],
+      "savings": [
+        -1915905.3333333333,
+        -2153863.5
+      ],
+      "reductions": [
+        -1.2973296778488634,
+        -1.5797789416203882
+      ],
+      "mean_saving": -2034884.4166666665,
+      "max_within_setting_spread": 124546.83333333349,
+      "both_savings_exceed_spread": false,
+      "both_regress_beyond_spread": true,
+      "paired_regressions_beyond_spread": [
+        true,
+        true
+      ],
+      "candidate_range_below_parent": false
+    }
+  },
+  "source_threshold": {
+    "J": false,
+    "J31": true
+  },
+  "whole_prove_outside_spread": {
+    "J": {
+      "request_wall_s": [
+        false,
+        false
+      ],
+      "reference_request_wall_s": [
+        false,
+        false
+      ]
+    },
+    "J31": {
+      "request_wall_s": [
+        false,
+        false
+      ],
+      "reference_request_wall_s": [
+        false,
+        false
+      ]
+    },
+    "W16R2": {
+      "request_wall_s": [
+        true,
+        false
+      ],
+      "reference_request_wall_s": [
+        false,
+        false
+      ]
+    }
+  },
+  "stream_regressions_outside_spread": [
+    false,
+    true
+  ]
+}
