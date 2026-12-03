@@ -744,3 +744,6 @@ import ZK60Formal.B6bFirstExecSpec
 import ZK60Formal.B6bFirstFS
 import ZK60Formal.B6bFirstNest
 import ZK60Formal.B6bFirstExtract
+import ZK60Formal.B6bFirstPath
+import ZK60Formal.B6bFirstAH
+import ZK60Formal.B6bFirstTable
