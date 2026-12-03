@@ -1,0 +1,359 @@
+{
+  "W16R2": {
+    "blocks": 0,
+    "terms_per_block": null,
+    "eval_terms_per_block": null,
+    "tiles_per_block": null,
+    "raw_source_copy_gib": 0.0,
+    "raw_begin_seconds": {
+      "metadata": 0.0,
+      "flatten": 0.0,
+      "slot_wait": 0.0,
+      "source_alloc": 0.0,
+      "upload": 0.0,
+      "other_buffers": 0.0
+    },
+    "full_cache": {
+      "blocks_fitting": 0,
+      "metadata_bytes_per_block": null,
+      "legacy_point_bytes_per_block": null,
+      "bytes_after_tiles_weights_per_block": null,
+      "old_gpu_factor_products": 0
+    },
+    "bounded_low": {
+      "blocks_selecting": 0,
+      "selected_groups_per_block": null,
+      "selected_tiles_per_block": null,
+      "selected_tiles": 0,
+      "serialized_bytes_per_selected_block": null,
+      "conservative_bytes_per_selected_block": null,
+      "free_bytes_after_serialization_per_selected_block": null,
+      "old_low_gpu_products": 0,
+      "old_low_products_covered": 0,
+      "fraction_old_low_covered": null,
+      "once_cpu_table_products": 0,
+      "observed_plan_s": 0.0,
+      "observed_full_serialize_s": 0.0,
+      "marginal_gpu_rate_for_100ms_gross_products_per_s": null
+    },
+    "alternative_tree": {
+      "old_low_gpu_products": 0,
+      "proposed_low_products": 0,
+      "proposed_low_subtractions": 0,
+      "low_products_removed": 0,
+      "required_group_stage_barriers": 0
+    }
+  },
+  "/1": {
+    "blocks": 26,
+    "terms_per_block": [
+      3267,
+      3267
+    ],
+    "eval_terms_per_block": [
+      1681,
+      1681
+    ],
+    "tiles_per_block": [
+      32088,
+      32088
+    ],
+    "raw_source_copy_gib": 15.4375,
+    "raw_begin_seconds": {
+      "metadata": 0.001853875,
+      "flatten": 0.002850916,
+      "slot_wait": 1.8335e-05,
+      "source_alloc": 0.001357542,
+      "upload": 0.923565668,
+      "other_buffers": 0.003843167
+    },
+    "full_cache": {
+      "blocks_fitting": 0,
+      "metadata_bytes_per_block": [
+        15470912,
+        15470912
+      ],
+      "legacy_point_bytes_per_block": [
+        410960,
+        410960
+      ],
+      "bytes_after_tiles_weights_per_block": [
+        64064,
+        64064
+      ],
+      "old_gpu_factor_products": 8597318912
+    },
+    "bounded_low": {
+      "blocks_selecting": 26,
+      "selected_groups_per_block": [
+        14,
+        14
+      ],
+      "selected_tiles_per_block": [
+        20672,
+        20672
+      ],
+      "selected_tiles": 537472,
+      "serialized_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "conservative_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "free_bytes_after_serialization_per_selected_block": [
+        608,
+        608
+      ],
+      "old_low_gpu_products": 8088557568,
+      "old_low_products_covered": 7705198592,
+      "fraction_old_low_covered": 0.9526047786917352,
+      "once_cpu_table_products": 92820,
+      "observed_plan_s": 0.011157375,
+      "observed_full_serialize_s": 0.012519124,
+      "marginal_gpu_rate_for_100ms_gross_products_per_s": 77051985920.0
+    },
+    "alternative_tree": {
+      "old_low_gpu_products": 8088557568,
+      "proposed_low_products": 1007187636,
+      "proposed_low_subtractions": 1007187636,
+      "low_products_removed": 7081369932,
+      "required_group_stage_barriers": 31611216
+    }
+  },
+  "/2": {
+    "blocks": 26,
+    "terms_per_block": [
+      3267,
+      3267
+    ],
+    "eval_terms_per_block": [
+      1681,
+      1681
+    ],
+    "tiles_per_block": [
+      32088,
+      32088
+    ],
+    "raw_source_copy_gib": 15.4375,
+    "raw_begin_seconds": {
+      "metadata": 0.000499295,
+      "flatten": 0.002884708,
+      "slot_wait": 1.5168e-05,
+      "source_alloc": 0.00121392,
+      "upload": 0.929366751,
+      "other_buffers": 0.003857539
+    },
+    "full_cache": {
+      "blocks_fitting": 0,
+      "metadata_bytes_per_block": [
+        15470912,
+        15470912
+      ],
+      "legacy_point_bytes_per_block": [
+        410960,
+        410960
+      ],
+      "bytes_after_tiles_weights_per_block": [
+        64064,
+        64064
+      ],
+      "old_gpu_factor_products": 8597318912
+    },
+    "bounded_low": {
+      "blocks_selecting": 26,
+      "selected_groups_per_block": [
+        14,
+        14
+      ],
+      "selected_tiles_per_block": [
+        20672,
+        20672
+      ],
+      "selected_tiles": 537472,
+      "serialized_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "conservative_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "free_bytes_after_serialization_per_selected_block": [
+        608,
+        608
+      ],
+      "old_low_gpu_products": 8088557568,
+      "old_low_products_covered": 7705198592,
+      "fraction_old_low_covered": 0.9526047786917352,
+      "once_cpu_table_products": 92820,
+      "observed_plan_s": 0.011053001,
+      "observed_full_serialize_s": 0.012486333,
+      "marginal_gpu_rate_for_100ms_gross_products_per_s": 77051985920.0
+    },
+    "alternative_tree": {
+      "old_low_gpu_products": 8088557568,
+      "proposed_low_products": 1007187636,
+      "proposed_low_subtractions": 1007187636,
+      "low_products_removed": 7081369932,
+      "required_group_stage_barriers": 31611216
+    }
+  },
+  "J": {
+    "blocks": 26,
+    "terms_per_block": [
+      3267,
+      3267
+    ],
+    "eval_terms_per_block": [
+      1681,
+      1681
+    ],
+    "tiles_per_block": [
+      32088,
+      32088
+    ],
+    "raw_source_copy_gib": 15.4375,
+    "raw_begin_seconds": {
+      "metadata": 0.000524583,
+      "flatten": 0.00293621,
+      "slot_wait": 8.334e-06,
+      "source_alloc": 0.001224336,
+      "upload": 0.930095123,
+      "other_buffers": 0.003992918
+    },
+    "full_cache": {
+      "blocks_fitting": 0,
+      "metadata_bytes_per_block": [
+        15470912,
+        15470912
+      ],
+      "legacy_point_bytes_per_block": [
+        410960,
+        410960
+      ],
+      "bytes_after_tiles_weights_per_block": [
+        64064,
+        64064
+      ],
+      "old_gpu_factor_products": 8597318912
+    },
+    "bounded_low": {
+      "blocks_selecting": 26,
+      "selected_groups_per_block": [
+        14,
+        14
+      ],
+      "selected_tiles_per_block": [
+        20672,
+        20672
+      ],
+      "selected_tiles": 537472,
+      "serialized_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "conservative_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "free_bytes_after_serialization_per_selected_block": [
+        608,
+        608
+      ],
+      "old_low_gpu_products": 8088557568,
+      "old_low_products_covered": 7705198592,
+      "fraction_old_low_covered": 0.9526047786917352,
+      "once_cpu_table_products": 92820,
+      "observed_plan_s": 0.011018335,
+      "observed_full_serialize_s": 0.012502586,
+      "marginal_gpu_rate_for_100ms_gross_products_per_s": 77051985920.0
+    },
+    "alternative_tree": {
+      "old_low_gpu_products": 8088557568,
+      "proposed_low_products": 1007187636,
+      "proposed_low_subtractions": 1007187636,
+      "low_products_removed": 7081369932,
+      "required_group_stage_barriers": 31611216
+    }
+  },
+  "J31": {
+    "blocks": 32,
+    "terms_per_block": [
+      3267,
+      3267
+    ],
+    "eval_terms_per_block": [
+      1681,
+      1681
+    ],
+    "tiles_per_block": [
+      32088,
+      32088
+    ],
+    "raw_source_copy_gib": 19.0,
+    "raw_begin_seconds": {
+      "metadata": 0.000540167,
+      "flatten": 0.003624164,
+      "slot_wait": 9.046e-06,
+      "source_alloc": 0.001588291,
+      "upload": 1.144527545,
+      "other_buffers": 0.004877709
+    },
+    "full_cache": {
+      "blocks_fitting": 0,
+      "metadata_bytes_per_block": [
+        15470912,
+        15470912
+      ],
+      "legacy_point_bytes_per_block": [
+        410960,
+        410960
+      ],
+      "bytes_after_tiles_weights_per_block": [
+        64064,
+        64064
+      ],
+      "old_gpu_factor_products": 10581315584
+    },
+    "bounded_low": {
+      "blocks_selecting": 32,
+      "selected_groups_per_block": [
+        14,
+        14
+      ],
+      "selected_tiles_per_block": [
+        20672,
+        20672
+      ],
+      "selected_tiles": 661504,
+      "serialized_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "conservative_bytes_per_selected_block": [
+        3145120,
+        3145120
+      ],
+      "free_bytes_after_serialization_per_selected_block": [
+        608,
+        608
+      ],
+      "old_low_gpu_products": 9955147776,
+      "old_low_products_covered": 9483321344,
+      "fraction_old_low_covered": 0.9526047786917352,
+      "once_cpu_table_products": 114240,
+      "observed_plan_s": 0.013608542,
+      "observed_full_serialize_s": 0.015339876,
+      "marginal_gpu_rate_for_100ms_gross_products_per_s": 94833213440.0
+    },
+    "alternative_tree": {
+      "old_low_gpu_products": 9955147776,
+      "proposed_low_products": 1239615552,
+      "proposed_low_subtractions": 1239615552,
+      "low_products_removed": 8715532224,
+      "required_group_stage_barriers": 38906112
+    }
+  }
+}

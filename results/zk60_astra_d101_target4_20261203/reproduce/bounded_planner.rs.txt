@@ -1,0 +1,249 @@
+    type EqCacheShape = (usize, usize, usize, usize, usize);
+    type EqLowKey = [[u64; 2]; 8];
+    const EQ_CACHE_SOURCE_SHAPE: EqCacheShape = (36, 40, 1 << 20, 128, 7);
+    const EQ_CACHE_METADATA_BYTES: usize = 3 << 20;
+
+    #[derive(Debug, PartialEq, Eq)]
+    struct EqCachePlan {
+        entries: usize,
+        tiles: usize,
+        eval_tiles: usize,
+        selected: std::collections::HashSet<EqLowKey>,
+    }
+
+    #[derive(Default)]
+    struct EqLowGroup {
+        first_term: usize,
+        tiles: usize,
+        points: std::collections::HashSet<Vec<[u64; 2]>>,
+    }
+
+    fn coord(x: &Fp2) -> [u64; 2] {
+        [x.c0.0, x.c1.0]
+    }
+
+    fn low_suffix(point: &[Fp2]) -> EqLowKey {
+        std::array::from_fn(|i| coord(&point[point.len() - 8 + i]))
+    }
+
+    fn plan_eq_cache<'a>(
+        shape: EqCacheShape,
+        force_for_test: bool,
+        terms: impl ExactSizeIterator<Item = FoldTerm<'a>>,
+        metadata_budget: usize,
+    ) -> Option<EqCachePlan> {
+        use std::collections::{HashMap, HashSet};
+        if shape != EQ_CACHE_SOURCE_SHAPE && !force_for_test {
+            return None;
+        }
+        let mut tiles = 0usize;
+        let mut fixed = HashSet::<Vec<[u64; 2]>>::new();
+        let mut groups = HashMap::<EqLowKey, EqLowGroup>::new();
+        for (ordinal, term) in terms.enumerate() {
+            if !term.len.is_power_of_two() || term.len > (1 << 20) {
+                return None;
+            }
+            let n = term.len.div_ceil(FIRST_FOLD_TILE_COLS);
+            tiles = tiles.checked_add(n)?;
+            if let Some(point) = term.point {
+                let d = term.len.trailing_zeros() as usize;
+                if point.len() != d {
+                    return None;
+                }
+                let point_bytes = point.iter().map(coord).collect();
+                if n == 1 {
+                    fixed.insert(point_bytes);
+                } else {
+                    let group = groups.entry(low_suffix(point)).or_insert_with(|| EqLowGroup {
+                        first_term: ordinal,
+                        ..EqLowGroup::default()
+                    });
+                    group.tiles = group.tiles.checked_add(n)?;
+                    group.points.insert(point_bytes);
+                }
+            }
+        }
+        // Preserve the existing installed fold-slot allocation envelope:
+        // 608 MiB raw + 192 MiB paired + 512 MiB mixed peak, with the rest
+        // of the documented 1,315 MiB covering *all* metadata. The tile tag
+        // carries the existing index, and every point/table unit is 16-byte
+        // aligned with no new device-side padding or index storage.
+        let fixed_bytes = tiles.checked_mul(std::mem::size_of::<TermTileDesc>() + 48)?
+            .checked_add(76 * 16)?;
+        let max_entries = i64::try_from(metadata_budget.checked_sub(fixed_bytes)? / 16).ok()?;
+        let sum_lengths = |points: &HashSet<Vec<[u64; 2]>>| -> Option<i64> {
+            points.iter().try_fold(0i64, |sum, p| sum.checked_add(i64::try_from(p.len()).ok()?))
+        };
+        let mut used = sum_lengths(&fixed)?;
+        let mut ranked = Vec::with_capacity(groups.len());
+        for (key, group) in groups {
+            used = used.checked_add(sum_lengths(&group.points)?)?;
+            // For one exact suffix, distinct full points correspond
+            // one-to-one with distinct high prefixes. Selecting the group
+            // omits 8 old coordinates per unique full point and adds one
+            // 256-word table. Sharing high coordinates across groups at
+            // serialization can only lower the resulting bound.
+            let removed = i64::try_from(group.points.len().checked_mul(8)?).ok()?;
+            ranked.push((key, 256i64.checked_sub(removed)?, group.tiles, group.first_term));
+        }
+        // Cache every nonpositive-cost group first. Positive-cost groups
+        // use exact products-per-added-byte order: 7*256*8/16 is common.
+        ranked.sort_unstable_by(|a, b| {
+            let rank = match (a.1 <= 0, b.1 <= 0) {
+                (true, true) => b.2.cmp(&a.2),
+                (true, false) => std::cmp::Ordering::Less,
+                (false, true) => std::cmp::Ordering::Greater,
+                (false, false) => ((b.2 as u128) * (a.1 as u128))
+                    .cmp(&((a.2 as u128) * (b.1 as u128))),
+            };
+            rank.then_with(|| a.3.cmp(&b.3))
+        });
+        let mut selected = HashSet::new();
+        let mut eval_tiles = 0usize;
+        for (key, entries, group_tiles, _) in ranked {
+            let next = used.checked_add(entries)?;
+            if entries > 0 && next > max_entries {
+                continue;
+            }
+            used = next;
+            selected.insert(key);
+            eval_tiles = eval_tiles.checked_add(group_tiles)?;
+        }
+        if used > max_entries || selected.is_empty() {
+            return None;
+        }
+        Some(EqCachePlan { entries: usize::try_from(used).ok()?, tiles, eval_tiles, selected })
+    }
+
+    fn append_eq_table(out: &mut Vec<GpuFp2>, point: &[Fp2]) {
+        let start = out.len();
+        out.push(GpuFp2::from_fp2(Fp2::ONE));
+        for &x in point {
+            let half = out.len() - start;
+            out.resize(start + 2 * half, GpuFp2::default());
+            // Expand in place, MSB first, consuming parents before an
+            // overlapping child overwrites them. Handles x = 0 or 1 exactly.
+            for i in (0..half).rev() {
+                let scale = out[start + i].to_fp2();
+                let right = scale.mul(x);
+                out[start + 2 * i] = GpuFp2::from_fp2(scale.sub(right));
+                out[start + 2 * i + 1] = GpuFp2::from_fp2(right);
+            }
+        }
+    }
+
+    fn flatten_terms<'a>(
+        terms: impl ExactSizeIterator<Item = FoldTerm<'a>>,
+        cache: Option<&EqCachePlan>,
+    ) -> Result<(Vec<TermTileDesc>, Vec<GpuFp2>), String> {
+        use std::collections::HashMap;
+        let mut descs = Vec::new();
+        let mut points = Vec::new();
+        let mut point_offsets = HashMap::<Vec<[u64; 2]>, u32>::new();
+        let mut low_offsets = HashMap::<EqLowKey, u32>::new();
+        if let Some(plan) = cache {
+            descs.try_reserve_exact(plan.tiles)
+                .map_err(|_| "metal_first_fold: cached tile reservation failed".to_string())?;
+            points.try_reserve_exact(plan.entries)
+                .map_err(|_| "metal_first_fold: column factor reservation failed".to_string())?;
+        } else {
+            descs.reserve_exact(terms.len());
+        }
+        for t in terms {
+            if !t.len.is_power_of_two() {
+                return Err("metal_first_fold: non-power-of-two term length".to_string());
+            }
+            let term_log = t.len.trailing_zeros();
+            let (is_eval, lo_log, hi_log, pt_offset) = match t.point {
+                Some(p) => {
+                    if p.len() != term_log as usize {
+                        return Err("metal_first_fold: point length mismatch".to_string());
+                    }
+                    let lo = term_log.min(8);
+                    let hi = term_log - lo;
+                    let (tag, uploaded) = if let Some(plan) = cache {
+                        if t.len > FIRST_FOLD_TILE_COLS {
+                            let key = low_suffix(p);
+                            if plan.selected.contains(&key) {
+                                let off = match low_offsets.get(&key) {
+                                    Some(&off) => off,
+                                    None => {
+                                        let off = u32::try_from(points.len()).map_err(|_| {
+                                            "metal_first_fold: low factor offset overflow".to_string()
+                                        })?;
+                                        append_eq_table(&mut points, &p[hi as usize..]);
+                                        low_offsets.insert(key, off);
+                                        off
+                                    }
+                                };
+                                let tag = off.checked_add(2).ok_or_else(|| {
+                                    "metal_first_fold: low factor tag overflow".to_string()
+                                })?;
+                                (tag, &p[..hi as usize])
+                            } else {
+                                (1u32, p)
+                            }
+                        } else {
+                            (1u32, p)
+                        }
+                    } else {
+                        (1u32, p)
+                    };
+                    let off = if cache.is_some() {
+                        let key: Vec<_> = uploaded.iter().map(coord).collect();
+                        match point_offsets.get(&key) {
+                            Some(&off) => off,
+                            None => {
+                                let off = u32::try_from(points.len()).map_err(|_| {
+                                    "metal_first_fold: points buffer overflow".to_string()
+                                })?;
+                                points.extend(uploaded.iter().copied().map(GpuFp2::from_fp2));
+                                point_offsets.insert(key, off);
+                                off
+                            }
+                        }
+                    } else {
+                        let off = u32::try_from(points.len()).map_err(|_| {
+                            "metal_first_fold: points buffer overflow".to_string()
+                        })?;
+                        points.extend(uploaded.iter().copied().map(GpuFp2::from_fp2));
+                        off
+                    };
+                    (tag, lo, hi, off)
+                }
+                None => (0u32, 0u32, 0u32, 0u32),
+            };
+            let tile_len = t.len.min(FIRST_FOLD_TILE_COLS);
+            let n_sub = t.len / tile_len;
+            for sub in 0..n_sub {
+                let local_off = sub * tile_len;
+                let col_start = t
+                    .column
+                    .checked_add(local_off)
+                    .and_then(|v| u32::try_from(v).ok())
+                    .ok_or_else(|| "metal_first_fold: column offset overflow".to_string())?;
+                descs.push(TermTileDesc {
+                    coeff: GpuFp2::from_fp2(t.coefficient),
+                    row: u32::try_from(t.row)
+                        .map_err(|_| "metal_first_fold: row index overflow".to_string())?,
+                    col_start,
+                    tile_len: tile_len as u32,
+                    is_eval,
+                    lo_log,
+                    hi_log,
+                    hi_base: (local_off >> lo_log) as u32,
+                    pt_offset,
+                });
+            }
+        }
+        if let Some(plan) = cache {
+            if descs.len() != plan.tiles || points.len() > plan.entries
+                || descs.iter().filter(|d| d.is_eval > 1).count() != plan.eval_tiles
+                || low_offsets.len() != plan.selected.len()
+            {
+                return Err("metal_first_fold: cached column factor inventory mismatch".to_string());
+            }
+        }
+        Ok((descs, points))
+    }
+
