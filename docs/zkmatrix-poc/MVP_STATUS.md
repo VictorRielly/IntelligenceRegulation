@@ -978,6 +978,16 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 22:14 UTC, speed, Target 5 (D101) [MEASURED by Astra on a quiet machine; audited and gated; not yet kept]:
+    a large gain, on hold for one check.** Summing first-W2 terms that share an exact
+    8-coordinate suffix before one equality-tree pass (exact field distributivity; byte-identical receipts, 146/146
+    frames and 15/15 refusals) cut the trained J classifier's ordinary CPU check from 10.27 to 7.0 s, its whole
+    proof by 1.6 to 1.9 s, and the 8B-synthetic J31 proof and check by about 2 s each, in both run orders. It is on
+    HOLD because an instrumented run of the older W16R2 profile, which never uses the new code, was 46 ms slower; with
+    three repetitions per window that clock varies by 32 to 95 ms, so a registered follow-up (nine repetitions and a
+    layout-only control) decides it. The two-lane 8B stream is also still to be timed. Records:
+    `results/zk60_astra_d101_target5_timing_20261203/`, plan `ZK60_D101_TARGET5_PLAN.md`. Next: Target 6, a
+    byte-identical bulk reader for the 3.3 to 3.4 s of salt generation per J request (`ZK60_D101_TARGET6_PLAN.md`).
     **Dec 3, 14:46 UTC, speed, Target 4 (D101) [MEASURED by Astra on a quiet machine]: dropped by its registered line.**
     Caching the first fold's equality factors is byte-identical and runs as designed (first-fold rounds about 191 ms
     faster on J), but with the counters built in, the whole J proof was 0.33 to 0.40 s slower, in the A/H commitments
