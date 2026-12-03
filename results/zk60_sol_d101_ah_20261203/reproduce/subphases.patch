@@ -1,0 +1,848 @@
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs
+@@ -324,7 +324,8 @@
+     };
+     let run = if mode == "stream" { Run { mode, slots: 2, workers: 6 } } else { Run { mode, slots: 1, workers: 1 } };
+     let per_slot = std::env::var("HL_D100_PER_SLOT").map(|v| v.parse::<usize>().expect("integer HL_D100_PER_SLOT")).unwrap_or(3);
+-    assert!(per_slot >= 3);
++    let tracing = std::env::var_os("D101_AH_SUBPHASE");
++    assert!(per_slot >= 3 || (mode == "serial" && per_slot == 1 && tracing.is_some()));
+     if mode == "stream" {
+         assert!(std::env::var_os("HL_A27_GPU_TRACE").is_some_and(|p| !p.is_empty()), "stream requires an A27 trace prefix in an existing directory");
+     }
+@@ -364,4 +365,9 @@
+             sizes.total(), first_sizes.total(), sizes.total() == first_sizes.total()));
+     }
+     crate::gpu::metal_trace_flush();
+-}
++    if let Some(path) = tracing {
++        use zk60_b6b_opening_dev::row_fold::native::ah_trace;
++        let out = std::io::BufWriter::new(std::fs::File::create_new(path).unwrap());
++        ah_trace::dump_tsv(out).unwrap();
++    }
++}
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs
+@@ -4377,9 +4377,11 @@
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     let (a_open, h_open, b6b_open) = if let (Some(a), Some(h)) = (a_wide.take(), h_wide.take()) {
+-        let proof = super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr)?;
+-        let wire = super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
+-            .map_err(|e| format!("compact A/H wire: {e}"))?;
++        use zk60_b6b_opening_dev::row_fold::native::ah_trace;
++        let _block = ah_trace::block("prove");
++        let proof = ah_trace::time("tower_prove", || super::block_compact::prove(lay, a, h, &ac, &hc, ntt, tr))?;
++        let wire = ah_trace::time("wire_encode", || super::block_compact::wire(lay)?.encode(&proof, &a_root, &h_root)
++            .map_err(|e| format!("compact A/H wire: {e}")))?;
+         (pcs::OpeningZk::default(), pcs::OpeningZk::default(), Some(wire))
+     } else {
+         let mut a = a.ok_or("missing legacy A")?;
+@@ -4580,9 +4582,11 @@
+     let order = acc.order;
+     let [ac, hc, ic, oc] = finish_claims(acc.claims, lay);
+     if let Some(wire) = v.b6b_open {
+-        let proof = super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root)
+-            .map_err(|e| format!("compact A/H wire: {e}"))?;
+-        super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr)?;
++        use zk60_b6b_opening_dev::row_fold::native::ah_trace;
++        let _block = ah_trace::block("verify");
++        let proof = ah_trace::time("wire_decode", || super::block_compact::wire(lay)?.decode(wire, &v.a_root, &v.h_root)
++            .map_err(|e| format!("compact A/H wire: {e}")))?;
++        ah_trace::time("tower_verify", || super::block_compact::verify(lay, v.a_root, v.h_root, &ac, &hc, &proof, ntt, tr))?;
+         return Ok(([ic, oc], order));
+     }
+     check_opening(&ac, sh.log_cols, lay.a_rows, &lay.a_site_rows(), None, lay.a_prox, sh.a_groups(), tr)?;
+--- a/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
++++ b/ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs
+@@ -2793,7 +2793,8 @@
+ /// the path, each compiled as test code only (declared `#[cfg(test)]` by its
+ /// parent: read for this list with `r19b/tools/mirror19b.py`). Paths are
+ /// relative to `src/private_block/`.
+-const TEST_ONLY_FILES: [&str; 89] = [
++const TEST_ONLY_FILES: [&str; 90] = [
++    "d100_j31.rs",
+     "token_io/classify_w16r2_tests.rs",
+     // D63 step L1 (2026-11-06): the Lean lane's export of the fixture's integer trace, declared
+     // `#[cfg(test)]` (one line) by `witness.rs`
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold.rs
+@@ -3,6 +3,11 @@
+ //! Replay yields a *pending claim*. It is not an opening verifier. The
+ //! caller must bind the exact next commitment, check the old column
+ //! authentications, and prove the carried claim about the next commitment.
++
++#[cfg(feature = "native")]
++use self::native::ah_trace::time as trace_time;
++#[cfg(not(feature = "native"))]
++fn trace_time<T>(_: &'static str, f: impl FnOnce() -> T) -> T { f() }
+ 
+ use super::{canonical, eq, Claim, ClaimKind, Layout, RowUnion};
+ use crate::field::{Fp, Fp2, P};
+@@ -744,11 +749,10 @@
+     }
+     input.admit_words()?;
+     let u = Mask::new(batch.k, mask)?;
+-    let mut message = backend
+-        .begin(batch, source.a_message, source.h_message)
++    let mut message = trace_time("first_fold_backend_begin", || backend.begin(batch, source.a_message, source.h_message))
+         .map_err(|_| FoldError::Backend)?;
+     let sum = u.total();
+-    let (epsilon, mut target) = start(batch, policy, roots, sum, tr)?;
++    let (epsilon, mut target) = trace_time("transcript", || start(batch, policy, roots, sum, tr))?;
+     let mut proof = FoldProof {
+         mask_sum: sum,
+         rounds: Vec::with_capacity(batch.k),
+@@ -756,16 +760,16 @@
+     let mut point = Vec::with_capacity(batch.k);
+     let mut pads = dense::CpuMessage::Base(dense::BaseRows::new(source.a_pads, source.h_pads, a.rows, union.rows, pad));
+     for _ in 0..batch.k {
+-        let q = message.round(&point).map_err(|_| FoldError::Backend)?;
++        let q = trace_time("first_fold_backend_round", || message.round(&point)).map_err(|_| FoldError::Backend)?;
+         let mask_q = u.round(&point);
+         let [c, l, s] = std::array::from_fn(|i| epsilon.mul(q[i]).add(mask_q[i]));
+         if c.double().add(l).add(s) != target {
+             return Err(FoldError::ProverSum);
+         }
+         let msg = [c, s];
+-        let (x, next) = advance(msg, target, tr)?;
+-        message.fold_rows(x).map_err(|_| FoldError::Backend)?;
+-        pads = pads.fold(x);
++        let (x, next) = trace_time("transcript", || advance(msg, target, tr))?;
++        trace_time("first_fold_backend_apply", || message.fold_rows(x)).map_err(|_| FoldError::Backend)?;
++        pads = trace_time("first_fold_pad_apply", || pads.fold(x));
+         point.push(x);
+         proof.rounds.push(msg);
+         target = next;
+@@ -775,7 +779,7 @@
+         epsilon,
+         target,
+     };
+-    let folded_message = message.finish().map_err(|_| FoldError::Backend)?;
++    let folded_message = trace_time("first_fold_backend_finish", || message.finish()).map_err(|_| FoldError::Backend)?;
+     let pads = pads.finish();
+     Ok((
+         proof,
+@@ -797,10 +801,10 @@
+     if proof.rounds.len() != batch.k {
+         return Err(FoldError::Geometry);
+     }
+-    let (epsilon, mut target) = start(batch, policy, roots, proof.mask_sum, tr)?;
++    let (epsilon, mut target) = trace_time("transcript", || start(batch, policy, roots, proof.mask_sum, tr))?;
+     let mut point = Vec::with_capacity(batch.k);
+     for &round in &proof.rounds {
+-        let (x, next) = advance(round, target, tr)?;
++        let (x, next) = trace_time("transcript", || advance(round, target, tr))?;
+         point.push(x);
+         target = next;
+     }
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -19,6 +19,7 @@
+     transcript::Transcript,
+ };
+ 
++pub mod ah_trace;
+ mod bat;
+ mod source;
+ mod tower;
+@@ -676,6 +677,8 @@
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+         }
++        let _all = ah_trace::span("oracle_cpu_total");
++        let prep = ah_trace::span("oracle_cpu_input");
+         let size = shape.domain();
+         let rows = shape.physical_rows().ok_or(Error::Geometry)?;
+         let len = rows * size;
+@@ -688,11 +691,12 @@
+         launch_try_tiles(&mut encoded, size, |row, codeword| {
+             prepare_coeffs(codeword, shape, &coset, |i| message(row, i), |i| pads(row, i))
+         })?;
+-        encoder
+-            .forward_rows(&mut encoded, shape.code_log, ntt)
++        drop(prep);
++        ah_trace::time("oracle_cpu_ntt", || encoder.forward_rows(&mut encoded, shape.code_log, ntt))
+             .map_err(|_| Error::Backend)?;
+         let tag = shape.role.tag();
+-        let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
++        let mut leaves = ah_trace::time("oracle_column_hash", || hash_columns_keyed(&encoded, rows, size, tag.column_key()));
++        let salt_draw = ah_trace::span("oracle_salt_draw");
+         let mut salts = Vec::new();
+         salts
+             .try_reserve_exact(size)
+@@ -700,6 +704,8 @@
+         // Preserve the contiguous RNG draw stream. Salting and all column
+         // hashes are pure once these words and the key are fixed.
+         salts.resize_with(size, || coins.salt());
++        drop(salt_draw);
++        let salt_hash = ah_trace::span("oracle_salt_hash");
+         const SALT_TILE: usize = 256;
+         launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
+             let first = tile * SALT_TILE;
+@@ -707,7 +713,8 @@
+                 *leaf = salt_leaf_keyed(leaf, &salts[first + i], tag.leaf_key());
+             }
+         });
+-        let tree = MerkleTree::build_keyed(leaves, tag.node_key());
++        drop(salt_hash);
++        let tree = ah_trace::time("oracle_merkle_build", || MerkleTree::build_keyed(leaves, tag.node_key()));
+         Ok(Self {
+             shape,
+             encoded,
+@@ -739,11 +746,14 @@
+         }
+         // Pre-draw salts on CPU in the exact original order before invoking any
+         // prover backend; no randomness is ever drawn on a device.
++        let _all = ah_trace::span("oracle_external_total");
++        let salt_draw = ah_trace::span("oracle_salt_draw");
+         let mut salts = Vec::new();
+         salts
+             .try_reserve_exact(size)
+             .map_err(|_| Error::Allocation)?;
+         salts.resize_with(size, || coins.salt());
++        drop(salt_draw);
+         let tag = shape.role.tag();
+         let keys = OracleHashKeys {
+             column: tag.column_key().copied(),
+@@ -765,7 +775,7 @@
+             salts: &salts,
+             keys,
+         };
+-        let (encoded, tree) = committer.commit_oracle(&input, ntt)?;
++        let (encoded, tree) = ah_trace::time("oracle_external_backend", || committer.commit_oracle(&input, ntt))?;
+         if encoded.len() != rows * size || tree.num_leaves() != size {
+             return Err(Error::Backend);
+         }
+@@ -800,6 +810,11 @@
+ }
+ 
+ fn authenticate(shape: Shape, root: &Digest, at: usize, opening: &Column) -> Result<(), Error> {
++    authenticate_profiled(shape, root, at, opening, None)
++}
++
++fn authenticate_profiled(shape: Shape, root: &Digest, at: usize, opening: &Column,
++                         work: Option<&ah_trace::Work>) -> Result<(), Error> {
+     if at >= shape.domain()
+         || Some(opening.words.len()) != shape.physical_rows()
+         || opening.path.len() != shape.code_log as usize
+@@ -807,15 +822,19 @@
+         return Err(Error::Geometry);
+     }
+     let tag = shape.role.tag();
+-    let mut hash = hasher(tag.column_key());
+-    for &word in &opening.words {
+-        if word.0 >= P {
+-            return Err(Error::NonCanonical);
+-        }
+-        hash.update(&word.to_bytes());
+-    }
+-    let leaf = salt_leaf_keyed(hash.finalize().as_bytes(), &opening.salt, tag.leaf_key());
+-    if !MerkleTree::verify_path_keyed(root, at, &leaf, &opening.path, tag.node_key()) {
++    let leaf = || {
++        let mut hash = hasher(tag.column_key());
++        for &word in &opening.words {
++            if word.0 >= P {
++                return Err(Error::NonCanonical);
++            }
++            hash.update(&word.to_bytes());
++        }
++        Ok(salt_leaf_keyed(hash.finalize().as_bytes(), &opening.salt, tag.leaf_key()))
++    };
++    let leaf = if let Some(w) = work { w.time(0, leaf) } else { leaf() }?;
++    let path = || MerkleTree::verify_path_keyed(root, at, &leaf, &opening.path, tag.node_key());
++    if !if let Some(w) = work { w.time(1, path) } else { path() } {
+         return Err(Error::Authentication);
+     }
+     Ok(())
+@@ -1383,7 +1402,7 @@
+             mask: h.root(),
+         };
+         let start = CheckedFoldSource::from_committed(a, h);
+-        let (fold, _, folded_source) = prove_checked_with(
++        let (fold, _, folded_source) = ah_trace::time("first_fold_prove", || prove_checked_with(
+             batch,
+             self.source,
+             start,
+@@ -1391,21 +1410,18 @@
+             &h.mask[..self.mask_words],
+             &mut tr,
+             first_fold,
+-        )?;
+-        let witness = self
+-            .switch
+-            .pack(folded_source, &h.mask, || coins.extension())?;
+-        let switched = commit_w2(self.w2, witness, ntt, coins)?;
++        ))?;
++        let witness = ah_trace::time("switch_pack", || self.switch.pack(folded_source, &h.mask, || coins.extension()))?;
++        let switched = ah_trace::time("w2_commit", || commit_w2(self.w2, witness, ntt, coins))?;
+         let w2_root = switched.oracle.root();
+-        let old_columns = self
+-            .source_positions(&mut tr, &w2_root)
+-            .into_iter()
++        let positions = ah_trace::time("transcript", || self.source_positions(&mut tr, &w2_root));
++        let old_columns = ah_trace::time("first_open_extract", || positions.into_iter()
+             .map(|at| OldColumn {
+                 at,
+                 a: a.oracle.open(at),
+                 h: h.oracle.open(at),
+             })
+-            .collect();
++            .collect());
+         Ok((
+             Rung {
+                 w2_root,
+@@ -1510,31 +1526,36 @@
+             mask: h_root,
+         };
+         let mut tr = self.transcript(parent);
+-        let scalar = replay(batch, self.source, roots, &proof.fold, &mut tr)?;
+-        let positions = self.source_positions(&mut tr, &proof.w2_root);
++        let _all = ah_trace::span("first_replay");
++        let scalar = ah_trace::time("first_fold_replay", || replay(batch, self.source, roots, &proof.fold, &mut tr))?;
++        let positions = ah_trace::time("transcript", || self.source_positions(&mut tr, &proof.w2_root));
+         if proof.old_columns.len() != positions.len() {
+             return Err(Error::Geometry);
+         }
+-        let generators = launch_ordered_checks(positions.len(), |i| {
++        let work = ah_trace::Work::new("first_replay_walk");
++        let generators = ah_trace::time("first_replay_walk", || launch_ordered_checks(positions.len(), |i| {
+             let (at, opened) = (positions[i], &proof.old_columns[i]);
+             if at != opened.at {
+                 return Err(Error::Authentication);
+             }
+-            authenticate(self.a, &a_root, at, &opened.a)?;
+-            authenticate(self.h, &h_root, at, &opened.h)?;
++            authenticate_profiled(self.a, &a_root, at, &opened.a, Some(&work))?;
++            authenticate_profiled(self.h, &h_root, at, &opened.h, Some(&work))?;
+             let (h, u) = opened.h.words.split_at(self.h.rows);
+             Ok(GeneratorTarget {
+                 at,
+-                folded_source: batch.fold_source_column(&scalar, &opened.a.words, h)?,
++                folded_source: work.time(2, || batch.fold_source_column(&scalar, &opened.a.words, h))?,
+                 u: Fp2::new(u[0], u[1]),
+             })
+-        })?;
++        }))?;
++        work.finish();
++        let binding = ah_trace::span("transcript");
+         // Explicitly bind the public targets before any future BAT draws.
+         tr.absorb_fp2(b"b6b-w2-scalar-target", &[scalar.target]);
+         for g in &generators {
+             tr.absorb_u64(b"b6b-w2-old-index", g.at as u64);
+             tr.absorb_fp2(b"b6b-w2-old-targets", &[g.folded_source, g.u]);
+         }
++        drop(binding);
+         Ok(PendingSwitch {
+             geometry: self,
+             batch,
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/ah_trace.rs
+@@ -0,0 +1,129 @@
++//! Scratch-only D101 subphase recorder. No transcript or proof data is recorded.
++use std::cell::RefCell;
++use std::collections::BTreeMap;
++use std::io::{self, Write};
++use std::marker::PhantomData;
++use std::rc::Rc;
++use std::sync::{atomic::{AtomicU64, Ordering::Relaxed}, Mutex};
++use std::time::Instant;
++
++#[derive(Default)]
++struct Metric { calls: u64, inclusive: u64, exclusive: u64 }
++
++struct Frame { label: &'static str, child: u64 }
++
++struct State {
++    side: &'static str,
++    stack: Vec<Frame>,
++    wall: BTreeMap<&'static str, Metric>,
++    worker: BTreeMap<(&'static str, &'static str), Metric>,
++}
++
++thread_local! { static ACTIVE: RefCell<Option<State>> = const { RefCell::new(None) }; }
++static DONE: Mutex<Vec<State>> = Mutex::new(Vec::new());
++
++pub struct Block(Option<Span>);
++
++pub fn block(side: &'static str) -> Block {
++    if std::env::var_os("D101_AH_SUBPHASE").is_none() { return Block(None); }
++    ACTIVE.with_borrow_mut(|active| {
++        assert!(active.is_none(), "block scopes cannot overlap on a thread");
++        *active = Some(State { side, stack: Vec::new(), wall: BTreeMap::new(), worker: BTreeMap::new() });
++    });
++    Block(Some(span("ah_total")))
++}
++
++impl Drop for Block {
++    fn drop(&mut self) {
++        if let Some(root) = self.0.take() {
++            drop(root);
++            let state = ACTIVE.with_borrow_mut(|active| active.take().unwrap());
++            assert!(state.stack.is_empty());
++            DONE.lock().unwrap().push(state);
++        }
++    }
++}
++
++// Scope and stack never move between threads. Only Work is shared with Rayon.
++pub struct Span(Option<Instant>, PhantomData<Rc<()>>);
++pub fn span(label: &'static str) -> Span {
++    let start = ACTIVE.with_borrow_mut(|active| {
++        active.as_mut().map(|s| {
++            s.stack.push(Frame { label, child: 0 });
++            Instant::now()
++        })
++    });
++    Span(start, PhantomData)
++}
++fn elapsed(at: Instant) -> u64 { at.elapsed().as_nanos() as u64 }
++impl Drop for Span {
++    fn drop(&mut self) {
++        if let Some(at) = self.0 {
++            let ns = elapsed(at);
++            ACTIVE.with_borrow_mut(|active| {
++                let s = active.as_mut().expect("active scope");
++                let frame = s.stack.pop().expect("balanced phase");
++                let m = s.wall.entry(frame.label).or_default();
++                m.calls += 1;
++                m.inclusive += ns;
++                m.exclusive += ns.checked_sub(frame.child).expect("nested clock reconciliation");
++                if let Some(parent) = s.stack.last_mut() { parent.child += ns; }
++            });
++        }
++    }
++}
++
++pub fn time<T>(label: &'static str, f: impl FnOnce() -> T) -> T {
++    let _phase = span(label);
++    f()
++}
++
++pub(super) struct Work {
++    group: &'static str,
++    enabled: bool,
++    ns: [AtomicU64; 3],
++    calls: [AtomicU64; 3],
++}
++impl Work {
++    pub(super) fn new(group: &'static str) -> Self {
++        Self { group, enabled: ACTIVE.with_borrow(|s| s.is_some()), ns: Default::default(), calls: Default::default() }
++    }
++
++    pub(super) fn time<T>(&self, index: usize, f: impl FnOnce() -> T) -> T {
++        if !self.enabled { return f(); }
++        let at = Instant::now();
++        let result = f();
++        self.ns[index].fetch_add(elapsed(at), Relaxed);
++        self.calls[index].fetch_add(1, Relaxed);
++        result
++    }
++
++    pub(super) fn finish(self) {
++        if !self.enabled { return; }
++        ACTIVE.with_borrow_mut(|active| {
++            let s = active.as_mut().expect("active group");
++            for (i, label) in ["column_leaf", "merkle_path", "folded_column_or_horner"].into_iter().enumerate() {
++                let m = s.worker.entry((self.group, label)).or_default();
++                m.calls += self.calls[i].load(Relaxed);
++                m.inclusive += self.ns[i].load(Relaxed);
++            }
++        });
++    }
++}
++
++/// Drain only after proving and rereading the receipt. Worker nanoseconds sum
++/// elapsed time across callers, may overlap, and are never part of the wall sum.
++pub fn dump_tsv(mut out: impl Write) -> io::Result<()> {
++    writeln!(out, "kind\tside\tordinal\tgroup\tphase\tcalls\tinclusive_ns\texclusive_ns")?;
++    for (ordinal, s) in DONE.lock().unwrap().drain(..).enumerate() {
++        let root = s.wall["ah_total"].inclusive;
++        assert_eq!(s.wall.values().map(|m| m.exclusive).sum::<u64>(), root);
++        for (phase, m) in s.wall {
++            writeln!(out, "wall\t{}\t{ordinal}\t-\t{phase}\t{}\t{}\t{}", s.side, m.calls, m.inclusive, m.exclusive)?;
++        }
++        for ((group, phase), m) in s.worker {
++            writeln!(out, "worker\t{}\t{ordinal}\t{group}\t{phase}\t{}\t{}\t0", s.side, m.calls, m.inclusive)?;
++        }
++    }
++    Ok(())
++}
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs
+@@ -118,9 +118,10 @@
+     {
+         return Err(Error::Geometry);
+     }
+-    let mut weights = zero_words(cells, Fp2::ZERO)?;
+     let domain = source.domain();
+-    let mut scratch = zero_words(2 * domain, Fp::ZERO)?;
++    let (mut weights, mut scratch) = super::ah_trace::time("bat_allocate", || {
++        Ok::<_, Error>((zero_words(cells, Fp2::ZERO)?, zero_words(2 * domain, Fp::ZERO)?))
++    })?;
+     let coset = Fp::new(GENERATOR);
+     bat_kernel::generator_message_with(
+         &mut weights[..n],
+@@ -131,7 +132,8 @@
+         coset,
+         encoder,
+     )?;
+-    drop(scratch);
++    super::ah_trace::time("bat_release", || drop(scratch));
++    let _pads = super::ah_trace::span("bat_serial_pad_terms");
+     let omega = Fp::two_adic_root(source.code_log);
+     for &(at, a, u) in &draws.pairs {
+         let z = coset.mul(omega.pow(at as u64));
+@@ -184,16 +186,18 @@
+         ntt: &NttTables,
+         encoder: Option<&dyn WideRowEncoder>,
+     ) -> Result<SwitchBatch, Error> {
++        let _all = super::ah_trace::span("w2_bat");
+         let g = self.geometry;
+         let mut tr = self.transcript();
+-        let draws = draws(
++        let draws = super::ah_trace::time("transcript", || draws(
+             &mut tr,
+             b"b6b-w2-bat-weights",
+             self.scalar_target(),
+             &self.generators,
+             self.batch.allow_zero,
+-        )?;
++        ))?;
+         let mut weights = generator_weights_with(g.a, g.mask_words, g.w2, &draws, ntt, encoder)?;
++        let _terms = super::ah_trace::span("bat_claim_terms");
+         let scale = draws.scalar.mul(self.scalar.epsilon);
+         let terms: Vec<_> = self.batch.terms.iter().map(|t| bat_kernel::Term {
+             column: t.column,
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs
+@@ -53,6 +53,7 @@
+     // coefficient slots. An explicit encoder (including the prover's
+     // Metal path) continues to receive the original natural input layout.
+     let parallel_cpu = encoder.is_none() && row_log >= PARALLEL_BAT_LOG;
++    let scatter = super::super::ah_trace::span("bat_scatter");
+     launch_tiles(scratch, domain, |lane, tile| {
+         for &(at, a, _) in pairs {
+             let v = if lane == 0 { a.c0 } else { a.c1 };
+@@ -64,6 +65,8 @@
+             tile[slot] = tile[slot].add(v);
+         }
+     });
++    drop(scatter);
++    let ntt_phase = super::super::ah_trace::span("bat_ntt");
+     if parallel_cpu {
+         ntt.forward_bit_reversed_rows_parallel(scratch, row_log);
+     } else {
+@@ -71,6 +74,8 @@
+             .forward_rows(scratch, row_log, ntt)
+             .map_err(|_| Error::Backend)?;
+     }
++    drop(ntt_phase);
++    let _extract = super::super::ah_trace::span("bat_coset_extract");
+     let (re, im) = scratch.split_at(domain);
+     launch_tiles(message, TILE_WORDS, |tile, dst| {
+         let start = tile * TILE_WORDS;
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs
+@@ -14,6 +14,7 @@
+ };
+ 
+ use zkp_core::kernel::{launch_ordered_checks, launch_reduce, launch_tiles};
++use super::{ah_trace, authenticate_profiled};
+ 
+ pub(super) mod joint;
+ 
+@@ -81,6 +82,7 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+     ) -> Result<(LaterRung, ProverSwitch), Error> {
++        let _all = ah_trace::span("later_prove");
+         if before.oracle.shape != self.source {
+             return Err(Error::Geometry);
+         }
+@@ -91,13 +93,13 @@
+         }
+         let mask = Mask::new(k, &before.mask[..m])?;
+         let mut tr = batch.transcript();
+-        let (epsilon, mut target) =
+-            self.start(&before.oracle.root(), batch, mask.total(), &mut tr)?;
++        let (epsilon, mut target) = ah_trace::time("transcript", || self.start(&before.oracle.root(), batch, mask.total(), &mut tr))?;
+         let mut proof = FoldProof {
+             mask_sum: mask.total(),
+             rounds: Vec::with_capacity(k),
+         };
+         let mut rho = Vec::with_capacity(k);
++        let prep = ah_trace::span("later_fold_prepare");
+         let mut coefficient = padded_coefficients(batch, self.source)?;
+         let row_count = 1 << k;
+         let mut data = bat::zero_words(row_count * self.source.width, Fp2::ZERO)?;
+@@ -108,44 +110,46 @@
+             data[i..i + d.len()].copy_from_slice(d);
+             pads[j..j + p.len()].copy_from_slice(p);
+         }
++        drop(prep);
+         for _ in 0..k {
+-            let poly = product_round(&coefficient, &data);
++            let poly = ah_trace::time("later_fold_contract", || product_round(&coefficient, &data));
+             let u = mask.round(&rho);
+             let [c, l, q] = std::array::from_fn(|i| epsilon.mul(poly[i]).add(u[i]));
+             if c.double().add(l).add(q) != target {
+                 return Err(FoldError::ProverSum.into());
+             }
+             let msg = [c, q];
+-            let (r, out) = advance(msg, target, &mut tr)?;
++            let (r, out) = ah_trace::time("transcript", || advance(msg, target, &mut tr))?;
+             proof.rounds.push(msg);
+             rho.push(r);
+             target = out;
+-            shrink_later(&mut coefficient, r);
+-            shrink_later(&mut data, r);
+-            shrink_later(&mut pads, r);
+-        }
+-        let witness = self.switch.pack(
++            ah_trace::time("later_fold_shrink", || {
++                shrink_later(&mut coefficient, r);
++                shrink_later(&mut data, r);
++                shrink_later(&mut pads, r);
++            });
++        }
++        let witness = ah_trace::time("switch_pack", || self.switch.pack(
+             FoldedSource {
+                 message: data,
+                 pads,
+             },
+             &before.mask,
+             || coins.extension(),
+-        )?;
+-        let next = if self.next.role == Role::W3 {
+-            commit_switch_with(self.next, witness, ntt, coins, &super::CpuTiledRowEncoder)?
++        ))?;
++        let next = ah_trace::time("later_commit", || if self.next.role == Role::W3 {
++            commit_switch_with(self.next, witness, ntt, coins, &super::CpuTiledRowEncoder)
+         } else {
+-            commit_switch(self.next, witness, ntt, coins)?
+-        };
++            commit_switch(self.next, witness, ntt, coins)
++        })?;
+         let next_root = next.oracle.root();
+-        let columns = self
+-            .positions(&mut tr, &next_root)
+-            .into_iter()
++        let positions = ah_trace::time("transcript", || self.positions(&mut tr, &next_root));
++        let columns = ah_trace::time("later_open_extract", || positions.into_iter()
+             .map(|at| OpenedColumn {
+                 at,
+                 column: before.oracle.open(at),
+             })
+-            .collect();
++            .collect());
+         Ok((
+             LaterRung {
+                 next_root,
+@@ -163,18 +167,19 @@
+         proof: &LaterRung,
+         ntt: &NttTables,
+     ) -> Result<SwitchBatch, Error> {
++        let _all = ah_trace::span("later_replay");
+         let k = self.source.row_variables();
+         if proof.fold.rounds.len() != k {
+             return Err(Error::Geometry);
+         }
+         let mut tr = batch.transcript();
+-        let (epsilon, mut target) = self.start(root, batch, proof.fold.mask_sum, &mut tr)?;
++        let (epsilon, mut target) = ah_trace::time("transcript", || self.start(root, batch, proof.fold.mask_sum, &mut tr))?;
+         let mut point = Vec::with_capacity(k);
+-        let mut coefficient = padded_coefficients(batch, self.source)?;
++        let mut coefficient = ah_trace::time("later_fold_prepare", || padded_coefficients(batch, self.source))?;
+         for &word in &proof.fold.rounds {
+-            let (r, next) = advance(word, target, &mut tr)?;
++            let (r, next) = ah_trace::time("transcript", || advance(word, target, &mut tr))?;
+             point.push(r);
+-            shrink_later(&mut coefficient, r);
++            ah_trace::time("later_fold_shrink", || shrink_later(&mut coefficient, r));
+             target = next;
+         }
+         let pending = Pending {
+@@ -182,31 +187,34 @@
+             epsilon,
+             target,
+         };
+-        let positions = self.positions(&mut tr, &proof.next_root);
++        let positions = ah_trace::time("transcript", || self.positions(&mut tr, &proof.next_root));
+         if positions.len() != proof.columns.len() {
+             return Err(Error::Geometry);
+         }
+         let row_weights: Vec<_> = (0..self.source.rows)
+             .map(|i| eq(&pending.point, i))
+             .collect();
+-        let generators = launch_ordered_checks(positions.len(), |i| {
++        let work = ah_trace::Work::new("later_replay_walk");
++        let generators = ah_trace::time("later_replay_walk", || launch_ordered_checks(positions.len(), |i| {
+             let (at, opened) = (positions[i], &proof.columns[i]);
+             if at != opened.at {
+                 return Err(Error::Authentication);
+             }
+-            authenticate(self.source, root, at, &opened.column)?;
++            authenticate_profiled(self.source, root, at, &opened.column, Some(&work))?;
+             let mut pairs = opened.column.words.chunks_exact(2);
+-            let folded_source = row_weights.iter().fold(Fp2::ZERO, |sum, &weight| {
++            let folded_source = work.time(2, || row_weights.iter().fold(Fp2::ZERO, |sum, &weight| {
+                 let row = pairs.next().expect("exact authenticated column shape");
+                 sum.add(Fp2::new(row[0], row[1]).mul(weight))
+-            });
++            }));
+             let u = pairs.next().expect("one authenticated trailing mask row");
+             Ok(GeneratorTarget {
+                 at,
+                 folded_source,
+                 u: Fp2::new(u[0], u[1]),
+             })
+-        })?;
++        }))?;
++        work.finish();
++        let binding = ah_trace::span("transcript");
+         tr.absorb_fp2(b"b6b-later-scalar-target", &[pending.target]);
+         for g in &generators {
+             tr.absorb_u64(b"b6b-later-old-index", g.at as u64);
+@@ -219,6 +227,8 @@
+             &generators,
+             batch.allow_zero,
+         )?;
++        drop(binding);
++        let _bat = ah_trace::span("later_bat");
+         let mut weights = bat::generator_weights(
+             self.source,
+             self.source.fold_mask_words(),
+@@ -226,6 +236,7 @@
+             &draws,
+             ntt,
+         )?;
++        let _terms = ah_trace::span("bat_claim_terms");
+         let u_base = self.source.width + self.source.pads;
+         let scale = draws.scalar.mul(pending.epsilon);
+         for (out, &c) in weights.iter_mut().zip(&coefficient) {
+@@ -355,6 +366,7 @@
+     if !canonical(mask_target) {
+         return Err(Error::NonCanonical);
+     }
++    let _binding = ah_trace::span("transcript");
+     let mut tr = batch.transcript();
+     shape.absorb(&mut tr, b"b6b-base-geometry");
+     tr.absorb(b"b6b-base-data-root", root);
+@@ -376,6 +388,7 @@
+     if message.iter().chain(pads).copied().any(|x| !canonical(x)) {
+         return Err(Error::NonCanonical);
+     }
++    let _binding = ah_trace::span("transcript");
+     tr.absorb_fp2(b"b6b-base-masked-message", message);
+     tr.absorb_fp2(b"b6b-base-masked-pads", pads);
+     Ok(tr.challenge_indices(shape.checks, shape.domain()))
+@@ -394,6 +407,7 @@
+     ntt: &NttTables,
+     coins: &mut Coins,
+ ) -> Result<(BaseProof, Transcript), Error> {
++    let _all = ah_trace::span("base_prove");
+     if data.oracle.shape != shape {
+         return Err(Error::Geometry);
+     }
+@@ -403,7 +417,7 @@
+     }
+     let dm: Vec<_> = (0..shape.width).map(|_| coins.extension()).collect();
+     let dp: Vec<_> = (0..shape.pads).map(|_| coins.extension()).collect();
+-    let masking = Oracle::commit(
++    let masking = ah_trace::time("base_commit", || Oracle::commit(
+         Shape {
+             role: Role::BaseMask,
+             ..shape
+@@ -412,7 +426,7 @@
+         |r, c| lane(dp[c], r),
+         ntt,
+         coins,
+-    )?;
++    ))?;
+     let mask_root = masking.root();
+     let mask_target = dot(&batch.weights, &dm);
+     let (mut tr, lambda) = base_start(shape, batch, &data.oracle.root(), &mask_root, mask_target)?;
+@@ -424,14 +438,14 @@
+     };
+     let message_response = response(message, &dm);
+     let pad_response = response(pads, &dp);
+-    let columns = base_positions(&mut tr, shape, &message_response, &pad_response)?
+-        .into_iter()
++    let positions = base_positions(&mut tr, shape, &message_response, &pad_response)?;
++    let columns = ah_trace::time("base_open_extract", || positions.into_iter()
+         .map(|at| BaseColumn {
+             at,
+             data: data.oracle.open(at),
+             mask: masking.open(at),
+         })
+-        .collect();
++        .collect());
+     Ok((
+         BaseProof {
+             mask_root,
+@@ -450,6 +464,7 @@
+     batch: &SwitchBatch,
+     proof: &BaseProof,
+ ) -> Result<Transcript, Error> {
++    let _all = ah_trace::span("base_verify");
+     let (mut tr, lambda) = base_start(shape, batch, root, &proof.mask_root, proof.mask_target)?;
+     let positions = base_positions(&mut tr, shape, &proof.message_response, &proof.pad_response)?;
+     if positions.len() != proof.columns.len() {
+@@ -459,13 +474,14 @@
+     if expected != dot(&batch.weights, &proof.message_response) {
+         return Err(Error::Terminal);
+     }
+-    launch_ordered_checks(positions.len(), |i| {
++    let work = ah_trace::Work::new("base_replay_walk");
++    ah_trace::time("base_replay_walk", || launch_ordered_checks(positions.len(), |i| {
+         let (at, opened) = (positions[i], &proof.columns[i]);
+         if at != opened.at {
+             return Err(Error::Authentication);
+         }
+-        authenticate(shape, root, at, &opened.data)?;
+-        authenticate(
++        authenticate_profiled(shape, root, at, &opened.data, Some(&work))?;
++        authenticate_profiled(
+             Shape {
+                 role: Role::BaseMask,
+                 ..shape
+@@ -473,20 +489,22 @@
+             &proof.mask_root,
+             at,
+             &opened.mask,
++            Some(&work),
+         )?;
+         let d = Fp2::new(opened.data.words[0], opened.data.words[1]);
+         let m = Fp2::new(opened.mask.words[0], opened.mask.words[1]);
+-        let result = generator_at(
++        let result = work.time(2, || generator_at(
+             &proof.message_response,
+             &proof.pad_response,
+             shape.code_log,
+             at,
+-        )?;
++        ))?;
+         if d.mul(lambda).add(m) != result {
+             return Err(Error::Terminal);
+         }
+         Ok(())
+-    })?;
++    }))?;
++    work.finish();
+     Ok(tr)
+ }
+ 
+@@ -815,8 +833,10 @@
+         )?;
+         // Drop A and H source commitments immediately after the first rung
+         // finishes opening them (~2,240 MiB/lane on /2) before BAT and later rungs.
+-        drop(a);
+-        drop(h);
++        ah_trace::time("source_release", || {
++            drop(a);
++            drop(h);
++        });
+         self.prove_after_first(
+             batch,
+             parent,

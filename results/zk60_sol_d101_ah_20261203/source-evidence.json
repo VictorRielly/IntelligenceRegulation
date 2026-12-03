@@ -1,0 +1,17 @@
+{
+  "revision": "4d87eaa10142e2d2cfdddc5984c30adcbefdfb24",
+  "instrumented_base_inventory": "abf291226160284aca2cc20ddbca13af45bce616a79ed66ba41a02068b40df01",
+  "scratch_inventory": "c6cda94ee4bd2d565459808a3344a521b536ec8a7e63cd46efc8628e2c8ce7b1",
+  "patch_sha256": "9c148cc18878515aaf6292ab88accdb066c67aedb8fe382badeeaa6f64de2f25",
+  "changed": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": "83e391380d97129e094521e5c518c7aef1a126efdb5290ce39a922f96cd08bd9",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs": "1324178e9ad26f38069342e721593d50be73af54e727b1c365925fd298bd24ac",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/s25_tests.rs": "f4c8aecc9ed95afe25d78f6e8a82cc6f0e6285a91c796297211a4d8ded3f6bb8",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "5d8e028e780120135b35a6fde7b9807e8b6c2dc0651e97d5f18c89723accbd48",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "8cce8f1d1bcc59574a8e7e8e55e088f9906adbd885de827e4c355727f4eea19b",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "eb7afdffb640126e004edd83a1ab390d7c4f00ec53e5c5d7e3b7338c23050254",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "95782607c1e06a10419193fe5539af641364802d562706a0bd913340f996233d",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/ah_trace.rs": "2a869d321ab5c8c52ff19139d466848698471c643ca181c319a456ee129e7ca9",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "f2595598428c4a272fd3bf5f35b940c60f68a8132f43d0eb204b07d6b6c12877"
+  }
+}
