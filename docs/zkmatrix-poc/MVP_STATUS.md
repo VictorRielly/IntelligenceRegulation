@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 14:46 UTC, speed, Target 4 (D101) [MEASURED by Astra on a quiet machine]: dropped by its registered line.**
+    Caching the first fold's equality factors is byte-identical and runs as designed (first-fold rounds about 191 ms
+    faster on J), but with the counters built in, the whole J proof was 0.33 to 0.40 s slower, in the A/H commitments
+    next to the changed step; the two-lane 8B stream gained under 1%. D101 tally: Targets 1, 1b and 2 kept; 3a, 3b and
+    4 dropped. The cheap byte-neutral cuts on this Mac are close to used up; see the next study.
     **Dec 3, 12:44 UTC, verification, shipped Rust to Lean (D102 c) [PROVED by Antigravity in Lean; read independently by
     Sol]:** for the first time, part of the shipped Rust is proved equal to its Lean model: the 13 core field operations of
     `zkp-core/src/field.rs`, extracted with Aeneas, unconditionally; the level-2 weight kernel `add_eq_slice` (before and
