@@ -1,0 +1,309 @@
+{
+  "profile": "J",
+  "runs": {
+    "parent": {
+      "admission": {
+        "guard": {
+          "run_id": "8f2519b682a8",
+          "label": "d100-J",
+          "class": "gpu",
+          "ts_end": "2026-12-03T02:47:48Z",
+          "child_wall_seconds": 333.4524884223938,
+          "peak_rss_gib": 19.04,
+          "peak_vram_mib": 5774,
+          "min_mem_available_gib": 207.54
+        },
+        "first_contention_sample_utc": "2026-12-03T02:42:16.986802+00:00",
+        "last_contention_sample_utc": "2026-12-03T02:47:47.296919+00:00",
+        "admission_cpu_idle_pct": 96.34,
+        "admission_gpu_busy_pct": 0,
+        "outside_cpu_limit_one_core_pct": 320,
+        "max_outside_cpu_one_core_pct": 248.6,
+        "contention_samples": 176,
+        "contested_samples": 0,
+        "max_contention_sample_interval_s": 1.8988595419796184,
+        "raw_data_sha256": {
+          "admission.jsonl": "0283900a3c557306374b31f50760b7719459667caee7ca3796f5d6b016c8b7a3",
+          "samples.jsonl": "ad95b83c3a56b4b5a02f3c4caadf53b19c6e11ba55b5f93a6e44fcf7a7dc6c05",
+          "activity.json": "758f8969e43f010ab86e5f1b59a08ece42c70f73ad87c7c08f887ee648806e30",
+          "guard.json": "59a61443cb3653bcba63f16d7ae6571dd13eb11ca86bb63c14478692c1bcd6df",
+          "check.phases.tsv": "fd1607cbe680378872c7f875d4891ff718dbe8027b20a2272b2c5da6e00c8d50",
+          "prove.phases.tsv": "465a20ba4ab13e5d6877d27d8593ccb13734a29a47c486b950ae84d834153c1e",
+          "prove.device.63937.tsv": "b14d812f06297abe902e82c1d267609d4f9235c0d5a3ef9494b35a555b253a01"
+        }
+      },
+      "receipts": {
+        "reference": {
+          "verified": 2,
+          "measured": 1,
+          "frame_count": 28,
+          "receipt_bytes": [
+            31312324,
+            31308276
+          ],
+          "reference_caller_wall_s": {
+            "prove": [
+              20.006253832980292
+            ],
+            "check": [
+              14.700317000009818
+            ]
+          }
+        },
+        "instrumented": {
+          "verified": 4,
+          "measured": 3,
+          "frame_count": 28,
+          "receipt_bytes": [
+            31298924,
+            31302100,
+            31325860,
+            31331564
+          ],
+          "reference_caller_wall_s": null
+        }
+      },
+      "opening": "compact A/H",
+      "sides": {
+        "prove": {
+          "repetitions": [
+            {
+              "ah_wall_s": 8.481011498050066,
+              "ah_cpu_core_s": 45.785047999999904,
+              "request_wall_s": 19.959413459000643,
+              "request_cpu_core_s": 73.020058
+            },
+            {
+              "ah_wall_s": 8.530777041014517,
+              "ah_cpu_core_s": 45.81635500000007,
+              "request_wall_s": 19.97108416701667,
+              "request_cpu_core_s": 72.97803200000001
+            },
+            {
+              "ah_wall_s": 8.55640654306626,
+              "ah_cpu_core_s": 46.01489599999991,
+              "request_wall_s": 19.98535724999965,
+              "request_cpu_core_s": 73.24390199999999
+            }
+          ],
+          "medians": {
+            "ah_wall_s": 8.530777041014517,
+            "ah_cpu_core_s": 45.81635500000007,
+            "request_wall_s": 19.97108416701667,
+            "request_cpu_core_s": 73.020058
+          },
+          "reference_request_wall_s": 20.006253832980292
+        },
+        "check": {
+          "repetitions": [
+            {
+              "ah_wall_s": 9.49341879307758,
+              "ah_cpu_core_s": 37.33966200000003,
+              "request_wall_s": 14.723858249984914,
+              "request_cpu_core_s": 55.83344099999999
+            },
+            {
+              "ah_wall_s": 9.500117628020234,
+              "ah_cpu_core_s": 37.346686999999946,
+              "request_wall_s": 14.732174292003037,
+              "request_cpu_core_s": 55.83826400000001
+            },
+            {
+              "ah_wall_s": 9.525127414090093,
+              "ah_cpu_core_s": 37.51061199999995,
+              "request_wall_s": 14.814310000016121,
+              "request_cpu_core_s": 56.113
+            }
+          ],
+          "medians": {
+            "ah_wall_s": 9.500117628020234,
+            "ah_cpu_core_s": 37.346686999999946,
+            "request_wall_s": 14.732174292003037,
+            "request_cpu_core_s": 55.83826400000001
+          },
+          "reference_request_wall_s": 14.700317000009818
+        }
+      },
+      "previous_windows": []
+    },
+    "candidate": {
+      "admission": {
+        "guard": {
+          "run_id": "b5dfe02d0ea3",
+          "label": "d100-J",
+          "class": "gpu",
+          "ts_end": "2026-12-03T02:52:41Z",
+          "child_wall_seconds": 292.1029019355774,
+          "peak_rss_gib": 18.67,
+          "peak_vram_mib": 4718,
+          "min_mem_available_gib": 208.56
+        },
+        "first_contention_sample_utc": "2026-12-03T02:47:50.808040+00:00",
+        "last_contention_sample_utc": "2026-12-03T02:52:39.665508+00:00",
+        "admission_cpu_idle_pct": 92.31,
+        "admission_gpu_busy_pct": 0,
+        "outside_cpu_limit_one_core_pct": 320,
+        "max_outside_cpu_one_core_pct": 229.5,
+        "contention_samples": 154,
+        "contested_samples": 0,
+        "max_contention_sample_interval_s": 1.904503833007766,
+        "raw_data_sha256": {
+          "admission.jsonl": "d99d0711a9f0d694fc20a4d1b9bfcfbcce110055c75a90a1bb59d5b80146a8c0",
+          "samples.jsonl": "ec0200a69631284dd8a41771b01c7be7fdcdd11b2dc4a756d0e5538a16c866dc",
+          "activity.json": "c17f81afd0b893c0ca7086078bc5f3834623a168ad07074688716df10802d223",
+          "guard.json": "e31f46910f18695157ca83a6a4629c8bdbfb9e144b4c5fcd6bb2fcc9d2aa6c31",
+          "check.phases.tsv": "343aa08d10fac06347a5b6a1b819f4db341eae00119137d751890a72ee81d063",
+          "prove.phases.tsv": "450c74314ac37d5840bd19ec209ea5596ea28108dc027611931bf484d583716e",
+          "prove.device.66843.tsv": "5ae2a5c341f8eb540632247dbc95a81ee8554131f3214fe07ed028ef1fb8527b"
+        }
+      },
+      "receipts": {
+        "reference": {
+          "verified": 2,
+          "measured": 1,
+          "frame_count": 28,
+          "receipt_bytes": [
+            31311108,
+            31316692
+          ],
+          "reference_caller_wall_s": {
+            "prove": [
+              17.77494816700346
+            ],
+            "check": [
+              10.282087875006255
+            ]
+          }
+        },
+        "instrumented": {
+          "verified": 4,
+          "measured": 3,
+          "frame_count": 28,
+          "receipt_bytes": [
+            31325812,
+            31315220,
+            31308516,
+            31317196
+          ],
+          "reference_caller_wall_s": null
+        }
+      },
+      "opening": "compact A/H",
+      "sides": {
+        "prove": {
+          "repetitions": [
+            {
+              "ah_wall_s": 6.387738204037305,
+              "ah_cpu_core_s": 29.27093199999996,
+              "request_wall_s": 17.813889417011524,
+              "request_cpu_core_s": 56.517979
+            },
+            {
+              "ah_wall_s": 6.438058163970709,
+              "ah_cpu_core_s": 29.32728200000011,
+              "request_wall_s": 17.936156792013207,
+              "request_cpu_core_s": 56.492673000000025
+            },
+            {
+              "ah_wall_s": 6.4175022459821776,
+              "ah_cpu_core_s": 29.395440999999778,
+              "request_wall_s": 17.82283204101259,
+              "request_cpu_core_s": 56.51798299999999
+            }
+          ],
+          "medians": {
+            "ah_wall_s": 6.4175022459821776,
+            "ah_cpu_core_s": 29.32728200000011,
+            "request_wall_s": 17.82283204101259,
+            "request_cpu_core_s": 56.517979
+          },
+          "reference_request_wall_s": 17.77494816700346
+        },
+        "check": {
+          "repetitions": [
+            {
+              "ah_wall_s": 5.114094500080682,
+              "ah_cpu_core_s": 20.016299000000046,
+              "request_wall_s": 10.300406333000865,
+              "request_cpu_core_s": 38.341404999999995
+            },
+            {
+              "ah_wall_s": 5.10978158202488,
+              "ah_cpu_core_s": 20.05184699999998,
+              "request_wall_s": 10.28912370899343,
+              "request_cpu_core_s": 38.379343000000006
+            },
+            {
+              "ah_wall_s": 5.113113207946299,
+              "ah_cpu_core_s": 20.031972999999937,
+              "request_wall_s": 10.301464249991113,
+              "request_cpu_core_s": 38.383200999999985
+            }
+          ],
+          "medians": {
+            "ah_wall_s": 5.113113207946299,
+            "ah_cpu_core_s": 20.031972999999937,
+            "request_wall_s": 10.300406333000865,
+            "request_cpu_core_s": 38.379343000000006
+          },
+          "reference_request_wall_s": 10.282087875006255
+        }
+      },
+      "previous_windows": []
+    }
+  },
+  "comparisons": {
+    "prove": {
+      "ah_wall_s": {
+        "parent": 8.530777041014517,
+        "candidate": 6.4175022459821776,
+        "median_reduction": 0.2477235994883087,
+        "ranges_disjoint": true
+      },
+      "ah_cpu_core_s": {
+        "parent": 45.81635500000007,
+        "candidate": 29.32728200000011,
+        "median_reduction": 0.35989491088935244,
+        "ranges_disjoint": true
+      },
+      "request_wall_s": {
+        "parent": 19.97108416701667,
+        "candidate": 17.82283204101259,
+        "median_reduction": 0.10756812740051624,
+        "ranges_disjoint": true
+      },
+      "request_cpu_core_s": {
+        "parent": 73.020058,
+        "candidate": 56.517979,
+        "median_reduction": 0.22599378105122847,
+        "ranges_disjoint": true
+      }
+    },
+    "check": {
+      "ah_wall_s": {
+        "parent": 9.500117628020234,
+        "candidate": 5.113113207946299,
+        "median_reduction": 0.4617842211905496,
+        "ranges_disjoint": true
+      },
+      "ah_cpu_core_s": {
+        "parent": 37.346686999999946,
+        "candidate": 20.031972999999937,
+        "median_reduction": 0.46362115065253406,
+        "ranges_disjoint": true
+      },
+      "request_wall_s": {
+        "parent": 14.732174292003037,
+        "candidate": 10.300406333000865,
+        "median_reduction": 0.3008223953342609,
+        "ranges_disjoint": true
+      },
+      "request_cpu_core_s": {
+        "parent": 55.83826400000001,
+        "candidate": 38.379343000000006,
+        "median_reduction": 0.3126694805554844,
+        "ranges_disjoint": true
+      }
+    }
+  }
+}

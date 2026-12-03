@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 02:53 UTC, speed, Target 1b (D101) [MEASURED by Astra on a quiet machine; merged after the full pipeline]:**
+    after Target 1, the largest remaining A/H cost was building one set of claim weights; computing each left weight as
+    `scale - scale*x` (one multiplication per branch instead of two, the same values exactly) halves that step. On the
+    trained 3B J the A/H opening is 24.8% faster to prove and 46.2% faster to check, and a whole request 10.8% and 30.1%
+    faster; on the 8B small receipt the native call is 11.2% and 39.9% faster. Receipts byte-identical, refusals identical.
+    Record: `results/zk60_astra_d101_bat_20261203/`.
     **Dec 2, 01:03 UTC, speed, the first targeted optimization (D101) [MEASURED by Astra on a quiet machine; merged after
     three gates]:** the compact A/H opening and its check, which D100 found to dominate, now run their independent
     per-position checks and the checker's transforms in parallel, with byte-identical receipts and identical refusals.
