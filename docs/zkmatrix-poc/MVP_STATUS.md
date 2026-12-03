@@ -978,6 +978,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 08:49 UTC, speed, 8B memory (tick 94) [DERIVED from the code by the researcher; citations and arithmetic
+    checked by Claude]:** with the fast host W2 path on, each 8B block also keeps a histogram record of 0.92 to 1.02 MB
+    (0.31 to 0.34% of its 296 MB plane charge; 1 to 4 activation groups, the real count not yet found). Charging it moves
+    the 32 GiB budget from 116 to 115 blocks. No decision needed.
     **Dec 3, 04:48 UTC, speed, Target 2 (D101) [MEASURED by Astra on a quiet machine; merged after the full pipeline]:**
     the 8B small receipt's two-lane stream now lets its lanes overlap (Antigravity's fork turns). Throughput is 5.3%
     higher with part A and 9.4% higher with parts A and B, pooled over both run orders; 80 receipts verified, and

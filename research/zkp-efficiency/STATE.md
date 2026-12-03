@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-03: Claude researcher tick 94, what a retained histogram record adds per block at 8B with HL_HOST_FAST_W2=1 (claude-cycle, queue item 151)
+
+**PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (the figure bears on the benchmark overlay's witness budget; nothing here changes what the prover commits, proof bytes, the verifier or Lean). Clock at writing 2026-12-03T08:48Z.
+[Handoff](handoffs/20261203-claude-tick94-w2-histogram-bytes.md).
+- **The record is 923,040 to 1,021,344 B a block** = 8 x (256 `m_u8` + 110,772 `m_rng` + 256 `m_exp` + 4,096 g `m_act`), g = 1 to 4 activation groups (`accuracy_public.rs:50`). `m_rng` is the sum of 2^w over the eight range widths 2, 4, 5, 7, 12, 13, 15, 16 (the L13 record `layout.txt:70-71`, hand-checked against `range16::widths`). That is 0.31 to 0.34% of the 296,095,744 B plane charge, 0.100 to 0.110 GiB for 116 blocks, 29.5 to 32.7 MB a 32-block request. All four vectors are exact-size, so `hist_bytes()` is the heap size.
+- **Pass line met (under 1%); one side effect:** charging the record turns the budget quotient from 116.04 into 115.67, so 115 blocks, and tick 90's four-lane headroom from 18 blocks (15.5%) to 17 (14.8%); the first trip stays at five lanes. The transient per-worker bin arrays (about 14 MB for 32 workers, a worker count not checked) are freed before the record is kept.
+- Test T-H1 (`hist_bytes()` equals 923,040 + 32,768 (g-1) at the 8B shape) not scheduled. Effect on words and tokens/s: none directly. Not verified: g of the real 8B blocks (queue item 153 added), the overlay's estimate (taken from ticks 90 and 92), no test run.
+
 ## 2026-12-03: Claude researcher tick 93, who reads the exported run statement file (claude-cycle, queue item 149)
 
 **PASS, reading only** (no web); no run, no build, no Git. Triage material (a stacked or joint endpoint needs the owner's ruling, a new profile and Lean). Clock at writing 2026-12-03T04:36Z.
