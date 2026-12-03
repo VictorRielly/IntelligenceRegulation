@@ -1,0 +1,44 @@
+{
+  "revision": "525e794f8176e775c11f3d3d31889e550e0e0a73",
+  "first_parent": "932d6a828d7eb31f3738592c922eb299dd495413",
+  "tree": "7e1229546682d3c3f8b468f105db5129e3d0db22",
+  "native": "4b5469120857c5d2f4ccb71f42714fb30d42a2fd",
+  "coordinator_utc": "2026-12-03T11:14:31Z",
+  "coordinator_entry_sha256": "04cdb1fb89a3e1f5ab9599f3ce5bfba62816d8dde9a959fb608e4ecb92a90aec",
+  "passed": 1093,
+  "failed": 0,
+  "ignored": 170,
+  "metal_first_fold_tests": 6,
+  "metal_build": "ae18e99e712d",
+  "cpu_build": "30fa3583b7a4",
+  "hashline_lib_bins": "ebbb5fe60921",
+  "wide_native": [
+    {
+      "threads": 1,
+      "passed": 39,
+      "guard": "fc740c743dcd"
+    },
+    {
+      "threads": 3,
+      "passed": 39,
+      "guard": "824a763dd7ee"
+    },
+    {
+      "threads": 8,
+      "passed": 39,
+      "guard": "4faa3a6daae8"
+    }
+  ],
+  "independent_source_review": {
+    "name": "Audit Q",
+    "reviewer": "Antigravity",
+    "decision": "ACCEPT",
+    "utc": "2026-12-03T11:02:55Z",
+    "entry_header_sha256": "87d4f271acc2731ea2dde4279e961007b810715c0451fefee91808370c439436",
+    "arm": "a4d97d22ef399eb2d59487d83d386f525b1ff0ff",
+    "allocation_baseline_correction_utc": "2026-12-03T11:03:56Z"
+  },
+  "ledger": "ops/zkp-mvp/RECOVERY_COORDINATION.md",
+  "first_parent_confirmed_utc": "2026-12-03T11:14:39Z",
+  "first_parent_confirmation_sha256": "75798c50090406386b18ac4a3ae59a4d65f16757acd966a29ae43444b7a0cd2e"
+}

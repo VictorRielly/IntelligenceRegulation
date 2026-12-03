@@ -1,0 +1,4264 @@
+{
+  "parent": {
+    "W16R2": {
+      "calls": 0,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "d5b84c13fd93908054fefcc11a84182d9b45d02d9c5829f322916066a0db15e0",
+      "binary_sha256": "f3aa356cf5e12128fb116540c935f607dba2c2359fdf03979717f30393e49a81",
+      "blocks": []
+    },
+    "/1": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "2ae5ba5ff010af086c995a16f0c19dbdc381326087280cfdb1e4baed36a2a579",
+      "binary_sha256": "f3aa356cf5e12128fb116540c935f607dba2c2359fdf03979717f30393e49a81",
+      "blocks": [
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        }
+      ]
+    },
+    "/2": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "0f22934bbe1491d97adf0cf6c1201e0a489435002c9807ff2e94ebb8b71877e3",
+      "binary_sha256": "f3aa356cf5e12128fb116540c935f607dba2c2359fdf03979717f30393e49a81",
+      "blocks": [
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        }
+      ]
+    },
+    "J": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "8b51630c756b1a6d70cc0ce6edd459bab07eb5651b7fc751daa2e1e6a3f707ed",
+      "binary_sha256": "f3aa356cf5e12128fb116540c935f607dba2c2359fdf03979717f30393e49a81",
+      "blocks": [
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        }
+      ]
+    },
+    "J31": {
+      "calls": 32,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "91fb26af089846946e49c36964ce7a20e96cccf4892b276dcee804368a8a0339",
+      "binary_sha256": "aa695607fd1702fa2b782098f73d9582ef9ec0561eb768ba0bee34a8fbf634eb",
+      "blocks": [
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        },
+        {
+          "cached_tiles": 0,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            410960,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            425984,
+            1216
+          ],
+          "total_length": 3492624,
+          "total_allocated": 3540160
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "W16R2": {
+      "calls": 0,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "f648e7717ecee54ae8a75ecc0f70627c81fae88f52e585fd838867bdea332597",
+      "binary_sha256": "cf6abd190fe3b6bd255fd133f31ac2e748f5714c7760f6fd5773b00410eab321",
+      "blocks": []
+    },
+    "/1": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "432298876d21c272c325b331a9ef7b91da5733baae674abf24998e695319a32d",
+      "binary_sha256": "cf6abd190fe3b6bd255fd133f31ac2e748f5714c7760f6fd5773b00410eab321",
+      "blocks": [
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 922708
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 922541
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 913083
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926709
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 924167
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926875
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 978042
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 935292
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 927292
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 922666
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 928084
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 923584
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 920000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919917
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 918958
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 930000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 918667
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 930250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 939917
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925166
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 932791
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926667
+        }
+      ]
+    },
+    "/2": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "8ded5225b3ea6febb6dfd8713de53755dabade8b1e5326ef8380a7eef929b4f7",
+      "binary_sha256": "cf6abd190fe3b6bd255fd133f31ac2e748f5714c7760f6fd5773b00410eab321",
+      "blocks": [
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 944416
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926541
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 924792
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 940750
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 935500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925541
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916666
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925084
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 1120084
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915708
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 923958
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916708
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 935958
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 927209
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925542
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919209
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 913000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 1018333
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 917791
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915917
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 923500
+        }
+      ]
+    },
+    "J": {
+      "calls": 26,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "5b3230a955236b5abcc848c7d2bd54f76e7ce1fbb39eec3a8ebccdc92861914d",
+      "binary_sha256": "cf6abd190fe3b6bd255fd133f31ac2e748f5714c7760f6fd5773b00410eab321",
+      "blocks": [
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 942500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 944250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 939042
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 932834
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 939500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 934292
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 923334
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916750
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921209
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 927167
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 927083
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919625
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921625
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 935500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 920083
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915458
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 930666
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 923917
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915875
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 924459
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 917334
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926417
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 945375
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925500
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 949833
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 931417
+        }
+      ]
+    },
+    "J31": {
+      "calls": 32,
+      "uncached_other_geometries": {},
+      "native_log_sha256": "57942015d50bb7c938b43b6cdc65b58f1d3b562b1c41e8ed88140c1ae0eca26f",
+      "binary_sha256": "0e42e93428ac26314702cf33881af9035915899e852c35bbeb4def35b3934cfc",
+      "blocks": [
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 948542
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 922917
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 936958
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 939000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 924459
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921792
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915833
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 940292
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 917875
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916833
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 937167
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915209
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 912792
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 928750
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 913084
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919959
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916250
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 925791
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 920542
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 919875
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 938333
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 954333
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 920708
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921416
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 911625
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 916000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 926000
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 921458
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915375
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 922416
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 915083
+        },
+        {
+          "cached_tiles": 20672,
+          "buffer_lengths": [
+            1540224,
+            1540224,
+            63456,
+            1216
+          ],
+          "metal_allocated_sizes": [
+            1556480,
+            1556480,
+            65536,
+            1216
+          ],
+          "total_length": 3145120,
+          "total_allocated": 3179712,
+          "selected_suffix_groups": 14,
+          "table_entries": 3584,
+          "table_bytes": 57344,
+          "plan_and_flatten_ns": 913041
+        }
+      ]
+    }
+  }
+}

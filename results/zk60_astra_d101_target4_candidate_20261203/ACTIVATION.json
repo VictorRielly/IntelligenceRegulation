@@ -1,0 +1,64 @@
+{
+  "W16R2": {
+    "rounds": {},
+    "observed_eval_tiles": 0,
+    "native_log_sha256": "bb093ef502b07ced68babb59e3f41cead1ed6c2b0386886bbc0f55e9d0c33cec",
+    "binary_sha256": "af120096db5a42d6dcf528cde90b86a667e1fa252adf20e389fc43aace8abc31"
+  },
+  "/1": {
+    "rounds": {
+      "0": 26,
+      "1": 26,
+      "2": 26,
+      "3": 26,
+      "4": 26,
+      "5": 26,
+      "6": 26
+    },
+    "observed_eval_tiles": 3762304,
+    "native_log_sha256": "079f3f74ab85448c9e0f0a27b157762b63d355d66d658be2b9ad1d9313930ef1",
+    "binary_sha256": "af120096db5a42d6dcf528cde90b86a667e1fa252adf20e389fc43aace8abc31"
+  },
+  "/2": {
+    "rounds": {
+      "0": 26,
+      "1": 26,
+      "2": 26,
+      "3": 26,
+      "4": 26,
+      "5": 26,
+      "6": 26
+    },
+    "observed_eval_tiles": 3762304,
+    "native_log_sha256": "818abdb43d390f2771d256991787a6af8783c409dd795330a4df75cf63180173",
+    "binary_sha256": "af120096db5a42d6dcf528cde90b86a667e1fa252adf20e389fc43aace8abc31"
+  },
+  "J": {
+    "rounds": {
+      "0": 26,
+      "1": 26,
+      "2": 26,
+      "3": 26,
+      "4": 26,
+      "5": 26,
+      "6": 26
+    },
+    "observed_eval_tiles": 3762304,
+    "native_log_sha256": "34ad61b20883c4c540287b50c6c4e3941d2ee4d451f41cc20860e34f49676d8c",
+    "binary_sha256": "af120096db5a42d6dcf528cde90b86a667e1fa252adf20e389fc43aace8abc31"
+  },
+  "J31": {
+    "rounds": {
+      "0": 32,
+      "1": 32,
+      "2": 32,
+      "3": 32,
+      "4": 32,
+      "5": 32,
+      "6": 32
+    },
+    "observed_eval_tiles": 4630528,
+    "native_log_sha256": "6db17e11db23dd9bfb10da68f5a050663624661b56b1d10773c9787f86c7472f",
+    "binary_sha256": "5bea8cc739d30457faff54fed9b48d5f58e9c4390acdd972b655c3fb7120a8ee"
+  }
+}

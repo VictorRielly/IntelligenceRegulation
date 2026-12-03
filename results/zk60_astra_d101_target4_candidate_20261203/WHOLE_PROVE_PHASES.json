@@ -1,0 +1,5528 @@
+{
+  "J": {
+    "phases": {
+      "Block A row preparation": {
+        "parent": [
+          0.2730924620409496,
+          0.2739118778554257
+        ],
+        "candidate": [
+          0.27304379796260037,
+          0.2756468389707152
+        ],
+        "savings": [
+          4.8664078349247575e-05,
+          -0.0017349611152894795
+        ],
+        "reductions": [
+          0.00017819634414497498,
+          -0.0063340119781341315
+        ],
+        "mean_saving": -0.000843148518470116,
+        "max_within_setting_spread": 0.0026030410081148148,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H commitment": {
+        "parent": [
+          6.122636788175441,
+          6.1087835000653286
+        ],
+        "candidate": [
+          6.595708666922292,
+          6.647704914910719
+        ],
+        "savings": [
+          -0.4730718787468504,
+          -0.5389214148453902
+        ],
+        "reductions": [
+          -0.07726603669524987,
+          -0.08822074228684433
+        ],
+        "mean_saving": -0.5059966467961203,
+        "max_within_setting_spread": 0.05199624798842706,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H opening and authentication": {
+        "parent": [
+          6.460655833041528,
+          6.473890999972355
+        ],
+        "candidate": [
+          6.286791413032915,
+          6.306317999958992
+        ],
+        "savings": [
+          0.1738644200086128,
+          0.16757300001336262
+        ],
+        "reductions": [
+          0.026911264816092427,
+          0.025884433336007387
+        ],
+        "mean_saving": 0.1707187100109877,
+        "max_within_setting_spread": 0.01952658692607656,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Block H row preparation": {
+        "parent": [
+          0.2861927471240051,
+          0.28737783498945646
+        ],
+        "candidate": [
+          0.2855919521243777,
+          0.2865511648997199
+        ],
+        "savings": [
+          0.0006007949996273965,
+          0.0008266700897365808
+        ],
+        "reductions": [
+          0.002099267034768972,
+          0.002876596553686579
+        ],
+        "mean_saving": 0.0007137325446819887,
+        "max_within_setting_spread": 0.0011850878654513508,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block mask commitment and opening": {
+        "parent": [
+          0.0708479608874768,
+          0.06910691896337084
+        ],
+        "candidate": [
+          0.06988296087365597,
+          0.07089499884750694
+        ],
+        "savings": [
+          0.000965000013820827,
+          -0.0017880798841360956
+        ],
+        "reductions": [
+          0.013620716838321905,
+          -0.025874107990313422
+        ],
+        "mean_saving": -0.0004115399351576343,
+        "max_within_setting_spread": 0.0017410419241059572,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block sumcheck": {
+        "parent": [
+          2.424587998742936,
+          2.4089105940656736
+        ],
+        "candidate": [
+          2.4259164970135316,
+          2.4147087272431236
+        ],
+        "savings": [
+          -0.0013284982705954462,
+          -0.005798133177449927
+        ],
+        "reductions": [
+          -0.0005479274298496182,
+          -0.00240695241730165
+        ],
+        "mean_saving": -0.0035633157240226865,
+        "max_within_setting_spread": 0.01567740467726253,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Boundary commitment": {
+        "parent": [
+          0.11861933299223892,
+          0.11379062497871928
+        ],
+        "candidate": [
+          0.11662195800454356,
+          0.11946775001706555
+        ],
+        "savings": [
+          0.001997374987695366,
+          -0.005677125038346276
+        ],
+        "reductions": [
+          0.01683852823406157,
+          -0.04989097335046706
+        ],
+        "mean_saving": -0.0018398750253254548,
+        "max_within_setting_spread": 0.004828708013519645,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Boundary opening and join": {
+        "parent": [
+          0.31639162500505336,
+          0.3188977499958128
+        ],
+        "candidate": [
+          0.3155348750005942,
+          0.3140526659844909
+        ],
+        "savings": [
+          0.0008567500044591725,
+          0.004845084011321887
+        ],
+        "reductions": [
+          0.0027078782646205906,
+          0.015193221060310099
+        ],
+        "mean_saving": 0.00285091700789053,
+        "max_within_setting_spread": 0.0025061249907594174,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Native run residual": {
+        "parent": [
+          0.24537546050851233,
+          0.23819644949981011
+        ],
+        "candidate": [
+          0.24467579412157647,
+          0.23889779872843064
+        ],
+        "savings": [
+          0.0006996663869358599,
+          -0.0007013492286205292
+        ],
+        "reductions": [
+          0.0028514114063642798,
+          -0.0029444151249663707
+        ],
+        "mean_saving": -8.414208423346281e-07,
+        "max_within_setting_spread": 0.0071790110087022185,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Request administration and residual": {
+        "parent": [
+          0.0006412929215002805,
+          0.0005445849674288183
+        ],
+        "candidate": [
+          0.0007371239189524204,
+          0.0005572100053541362
+        ],
+        "savings": [
+          -9.583099745213985e-05,
+          -1.2625037925317883e-05
+        ],
+        "reductions": [
+          -0.14943404837207133,
+          -0.023182861592609197
+        ],
+        "mean_saving": -5.422801768872887e-05,
+        "max_within_setting_spread": 0.00017991391359828413,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Request setup and public inputs": {
+        "parent": [
+          0.00031624999246560037,
+          0.00020549900364130735
+        ],
+        "candidate": [
+          0.0003835409879684448,
+          0.00022462400374934077
+        ],
+        "savings": [
+          -6.729099550284445e-05,
+          -1.912500010803342e-05
+        ],
+        "reductions": [
+          -0.2127778564616533,
+          -0.09306614518392294
+        ],
+        "mean_saving": -4.3207997805438936e-05,
+        "max_within_setting_spread": 0.00015891698421910405,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token input proof": {
+        "parent": [
+          0.03880537499208003,
+          0.04018170799827203
+        ],
+        "candidate": [
+          0.037509167013922706,
+          0.038686790998326614
+        ],
+        "savings": [
+          0.0012962079781573266,
+          0.001494916999945417
+        ],
+        "reductions": [
+          0.033402794804118646,
+          0.03720391875849838
+        ],
+        "mean_saving": 0.0013955624890513718,
+        "max_within_setting_spread": 0.0013763330061919987,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Token inputs and endpoint preparation": {
+        "parent": [
+          0.004323166998801753,
+          0.0039794170297682285
+        ],
+        "candidate": [
+          0.004777458991156891,
+          0.004537792003247887
+        ],
+        "savings": [
+          -0.00045429199235513806,
+          -0.0005583749734796584
+        ],
+        "reductions": [
+          -0.10508314679517437,
+          -0.14031577221052893
+        ],
+        "mean_saving": -0.0005063334829173982,
+        "max_within_setting_spread": 0.0003437499690335244,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token output proof": {
+        "parent": [
+          0.04296033302671276,
+          0.04356550000375137
+        ],
+        "candidate": [
+          0.04265266700531356,
+          0.04245020798407495
+        ],
+        "savings": [
+          0.00030766602139919996,
+          0.0011152920196764171
+        ],
+        "reductions": [
+          0.007161630269669769,
+          0.02560034934937923
+        ],
+        "mean_saving": 0.0007114790205378085,
+        "max_within_setting_spread": 0.000605166977038607,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Witness sealing": {
+        "parent": [
+          1.5597260410140734,
+          1.5994140410039108
+        ],
+        "candidate": [
+          1.6138709590013605,
+          1.5798534579807892
+        ],
+        "savings": [
+          -0.054144917987287045,
+          0.01956058302312158
+        ],
+        "reductions": [
+          -0.034714377117204584,
+          0.012229843256123916
+        ],
+        "mean_saving": -0.017292167482082732,
+        "max_within_setting_spread": 0.03968799998983741,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Write receipt and statement": {
+        "parent": [
+          0.01126433300669305,
+          0.011142124974867329
+        ],
+        "candidate": [
+          0.01102733300649561,
+          0.011087582999607548
+        ],
+        "savings": [
+          0.00023700000019744039,
+          5.4541975259780884e-05
+        ],
+        "reductions": [
+          0.02103986095373952,
+          0.00489511429667215
+        ],
+        "mean_saving": 0.00014577098772861063,
+        "max_within_setting_spread": 0.00012220803182572126,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      }
+    },
+    "native_labels": {
+      "cli / args + directories + load_export (the digest pass)": {
+        "parent": [
+          0.00025275000371038914,
+          0.00015879099373705685
+        ],
+        "candidate": [
+          0.0002975410025101155,
+          0.00017441599629819393
+        ],
+        "savings": [
+          -4.479099879972637e-05,
+          -1.562500256113708e-05
+        ],
+        "reductions": [
+          -0.1772146316209342,
+          -0.09839980337304667
+        ],
+        "mean_saving": -3.0208000680431724e-05,
+        "max_within_setting_spread": 0.00012312500621192157,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / content, honest stage IN-C inputs, x_in load": {
+        "parent": [
+          0.0010234159999527037,
+          0.0006315000064205378
+        ],
+        "candidate": [
+          0.0013143339892849326,
+          0.0006551669794134796
+        ],
+        "savings": [
+          -0.0002909179893322289,
+          -2.3666972992941737e-05
+        ],
+        "reductions": [
+          -0.28426171698084984,
+          -0.03747739153177629
+        ],
+        "mean_saving": -0.00015729248116258532,
+        "max_within_setting_spread": 0.000659167009871453,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / owner file, unverified statement, rename": {
+        "parent": [
+          0.01126433300669305,
+          0.011142124974867329
+        ],
+        "candidate": [
+          0.01102733300649561,
+          0.011087582999607548
+        ],
+        "savings": [
+          0.00023700000019744039,
+          5.4541975259780884e-05
+        ],
+        "reductions": [
+          0.02103986095373952,
+          0.00489511429667215
+        ],
+        "mean_saving": 0.00014577098772861063,
+        "max_within_setting_spread": 0.00012220803182572126,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "cli / seal_chain (every block: load, witness, int16, parity, CS-3)": {
+        "parent": [
+          1.5597260410140734,
+          1.5994140410039108
+        ],
+        "candidate": [
+          1.6138709590013605,
+          1.5798534579807892
+        ],
+        "savings": [
+          -0.054144917987287045,
+          0.01956058302312158
+        ],
+        "reductions": [
+          -0.034714377117204584,
+          0.012229843256123916
+        ],
+        "mean_saving": -0.017292167482082732,
+        "max_within_setting_spread": 0.03968799998983741,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / stage OUT-C values, input endpoint seal, statement": {
+        "parent": [
+          0.003348708007251844,
+          0.0033479170233476907
+        ],
+        "candidate": [
+          0.0034631250018719584,
+          0.003628999984357506
+        ],
+        "savings": [
+          -0.00011441699462011456,
+          -0.00028108296100981534
+        ],
+        "reductions": [
+          -0.03416750411571781,
+          -0.0839575649723694
+        ],
+        "mean_saving": -0.00019774997781496495,
+        "max_within_setting_spread": 0.00016587498248554766,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)": {
+        "parent": [
+          0.24537546050851233,
+          0.23819644949981011
+        ],
+        "candidate": [
+          0.24467579412157647,
+          0.23889779872843064
+        ],
+        "savings": [
+          0.0006996663869358599,
+          -0.0007013492286205292
+        ],
+        "reductions": [
+          0.0028514114063642798,
+          -0.0029444151249663707
+        ],
+        "mean_saving": -8.414208423346281e-07,
+        "max_within_setting_spread": 0.0071790110087022185,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / tied classifier tables (re-derived from the pinned checkpoint)": {
+        "parent": [
+          6.587500683963299e-05,
+          4.67080099042505e-05
+        ],
+        "candidate": [
+          8.599998545832932e-05,
+          5.020800745114684e-05
+        ],
+        "savings": [
+          -2.0124978618696332e-05,
+          -3.4999975468963385e-06
+        ],
+        "reductions": [
+          -0.30550249000639734,
+          -0.0749335618038788
+        ],
+        "mean_saving": -1.1812488082796335e-05,
+        "max_within_setting_spread": 3.579197800718248e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 01 SS row sums norm_a (private)": {
+        "parent": [
+          0.14620920896413736,
+          0.14738633300294168
+        ],
+        "candidate": [
+          0.1457357918843627,
+          0.14525583092472516
+        ],
+        "savings": [
+          0.00047341707977466285,
+          0.002130502078216523
+        ],
+        "reductions": [
+          0.0032379429663064794,
+          0.014455221422558904
+        ],
+        "mean_saving": 0.001301959578995593,
+        "max_within_setting_spread": 0.0011771240388043225,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 01m SS row sums norm_m (private)": {
+        "parent": [
+          0.05942662199959159,
+          0.05771837613428943
+        ],
+        "candidate": [
+          0.05918691700208001,
+          0.058777169935638085
+        ],
+        "savings": [
+          0.00023970499751158059,
+          -0.0010587938013486564
+        ],
+        "reductions": [
+          0.004033629869004299,
+          -0.018344137036794533
+        ],
+        "mean_saving": -0.0004095444019185379,
+        "max_within_setting_spread": 0.0017082458653021604,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 02 norm squares zero-check (hosts 01, 01m)": {
+        "parent": [
+          0.006519752001622692,
+          0.0064746639400254935
+        ],
+        "candidate": [
+          0.006451084074797109,
+          0.006383793021086603
+        ],
+        "savings": [
+          6.866792682558298e-05,
+          9.08709189388901e-05
+        ],
+        "reductions": [
+          0.01053229122955786,
+          0.014034847179810895
+        ],
+        "mean_saving": 7.976942288223654e-05,
+        "max_within_setting_spread": 6.729105371050537e-05,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 03 D zero-check (hosts 12, 13D)": {
+        "parent": [
+          0.4294619139400311,
+          0.4356552100798581
+        ],
+        "candidate": [
+          0.44430595997255296,
+          0.4447855880134739
+        ],
+        "savings": [
+          -0.014844046032521874,
+          -0.009130377933615819
+        ],
+        "reductions": [
+          -0.03456428975584237,
+          -0.02095780728053767
+        ],
+        "mean_saving": -0.011987211983068846,
+        "max_within_setting_spread": 0.006193296139826998,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 04 Q zero-check (hosts 09Q, 11)": {
+        "parent": [
+          0.21157383304671384,
+          0.2066033340524882
+        ],
+        "candidate": [
+          0.21506487505394034,
+          0.2128074579522945
+        ],
+        "savings": [
+          -0.003491042007226497,
+          -0.006204123899806291
+        ],
+        "reductions": [
+          -0.01650034863458612,
+          -0.030029156732921426
+        ],
+        "mean_saving": -0.004847582953516394,
+        "max_within_setting_spread": 0.004970498994225636,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 05 KV zero-check (hosts 09K, 09V)": {
+        "parent": [
+          0.1003928330319468,
+          0.09913671197136864
+        ],
+        "candidate": [
+          0.10167574990191497,
+          0.09692524699494243
+        ],
+        "savings": [
+          -0.0012829168699681759,
+          0.002211464976426214
+        ],
+        "reductions": [
+          -0.012778968689527158,
+          0.022307225370404662
+        ],
+        "mean_saving": 0.00046427405322901905,
+        "max_within_setting_spread": 0.004750502906972542,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 06 softmax zero-check (hosts 07, 10)": {
+        "parent": [
+          0.20981954302988015,
+          0.20757850099471398
+        ],
+        "candidate": [
+          0.21332529094070196,
+          0.2097136680094991
+        ],
+        "savings": [
+          -0.0035057479108218104,
+          -0.002135167014785111
+        ],
+        "reductions": [
+          -0.016708395510720186,
+          -0.01028607011108286
+        ],
+        "mean_saving": -0.0028204574628034607,
+        "max_within_setting_spread": 0.0036116229312028736,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 07 masked row sums + selector (private)": {
+        "parent": [
+          0.06456374796107411,
+          0.06335862199193798
+        ],
+        "candidate": [
+          0.06265425001038238,
+          0.06416045897640288
+        ],
+        "savings": [
+          0.0019094979506917298,
+          -0.0008018369844648987
+        ],
+        "reductions": [
+          0.02957538883651826,
+          -0.01265553068005374
+        ],
+        "mean_saving": 0.0005538304831134155,
+        "max_within_setting_spread": 0.0015062089660204947,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 08 limb zero-check": {
+        "parent": [
+          0.05251570793916471,
+          0.054182875028345734
+        ],
+        "candidate": [
+          0.053709376021288335,
+          0.05351866889395751
+        ],
+        "savings": [
+          -0.0011936680821236223,
+          0.0006642061343882233
+        ],
+        "reductions": [
+          -0.02272973418746239,
+          0.012258598939992467
+        ],
+        "mean_saving": -0.0002647309738676995,
+        "max_within_setting_spread": 0.0016671670891810209,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09K matmul (private)": {
+        "parent": [
+          0.020873040077276528,
+          0.021159833064302802
+        ],
+        "candidate": [
+          0.021055957942735404,
+          0.021130830980837345
+        ],
+        "savings": [
+          -0.0001829178654588759,
+          2.9002083465456963e-05
+        ],
+        "reductions": [
+          -0.008763355255471854,
+          0.00137061967253344
+        ],
+        "mean_saving": -7.695789099670947e-05,
+        "max_within_setting_spread": 0.0002867929870262742,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09Q matmul (private)": {
+        "parent": [
+          0.06524079199880362,
+          0.06581962399650365
+        ],
+        "candidate": [
+          0.06449141594930552,
+          0.06477758099208586
+        ],
+        "savings": [
+          0.0007493760494980961,
+          0.001042043004417792
+        ],
+        "reductions": [
+          0.011486311348149147,
+          0.015831798195522134
+        ],
+        "mean_saving": 0.000895709526957944,
+        "max_within_setting_spread": 0.0005788319977000356,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 09V matmul (private)": {
+        "parent": [
+          0.020964878058293834,
+          0.020910833933157846
+        ],
+        "candidate": [
+          0.020717837003758177,
+          0.020763501030160114
+        ],
+        "savings": [
+          0.00024704105453565717,
+          0.00014733290299773216
+        ],
+        "reductions": [
+          0.011783567443070636,
+          0.007045768880795789
+        ],
+        "mean_saving": 0.00019718697876669466,
+        "max_within_setting_spread": 5.4044125135988e-05,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 10 score matmul (private, bilinear)": {
+        "parent": [
+          0.012198248994536698,
+          0.012304374889936298
+        ],
+        "candidate": [
+          0.012189541041152552,
+          0.012474665942136198
+        ],
+        "savings": [
+          8.707953384146094e-06,
+          -0.00017029105219990015
+        ],
+        "reductions": [
+          0.0007138691289254857,
+          -0.013839878394731012
+        ],
+        "mean_saving": -8.079154940787703e-05,
+        "max_within_setting_spread": 0.0002851249009836465,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 11 PV matmul (private, bilinear)": {
+        "parent": [
+          0.01149904093472287,
+          0.011504376016091555
+        ],
+        "candidate": [
+          0.011537042126292363,
+          0.011548874113941565
+        ],
+        "savings": [
+          -3.800119156949222e-05,
+          -4.44980978500098e-05
+        ],
+        "reductions": [
+          -0.0033047270450827435,
+          -0.0038679279769514505
+        ],
+        "mean_saving": -4.124964470975101e-05,
+        "max_within_setting_spread": 1.1831987649202347e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 12 Wo matmul (private)": {
+        "parent": [
+          0.06003250100184232,
+          0.058941746974596754
+        ],
+        "candidate": [
+          0.05901766614988446,
+          0.059642582113156095
+        ],
+        "savings": [
+          0.0010148348519578576,
+          -0.0007008351385593414
+        ],
+        "reductions": [
+          0.016904757173563593,
+          -0.011890301433742602
+        ],
+        "mean_saving": 0.0001569998566992581,
+        "max_within_setting_spread": 0.0010907540272455662,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13D down matmul (private)": {
+        "parent": [
+          0.0706913739850279,
+          0.0703150829358492
+        ],
+        "candidate": [
+          0.07143445502151735,
+          0.07250583203858696
+        ],
+        "savings": [
+          -0.0007430810364894569,
+          -0.0021907491027377546
+        ],
+        "reductions": [
+          -0.010511622488011593,
+          -0.031156176047412873
+        ],
+        "mean_saving": -0.0014669150696136057,
+        "max_within_setting_spread": 0.001071377017069608,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13G gate matmul (private)": {
+        "parent": [
+          0.046905997034627944,
+          0.04622999898856506
+        ],
+        "candidate": [
+          0.04717054101638496,
+          0.04739029202028178
+        ],
+        "savings": [
+          -0.000264543981757015,
+          -0.0011602930317167193
+        ],
+        "reductions": [
+          -0.0056398754632956145,
+          -0.02509827075712713
+        ],
+        "mean_saving": -0.0007124185067368671,
+        "max_within_setting_spread": 0.0006759980460628867,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13U up matmul (private)": {
+        "parent": [
+          0.04116466699633747,
+          0.04188137306482531
+        ],
+        "candidate": [
+          0.041918874048860744,
+          0.04184787496342324
+        ],
+        "savings": [
+          -0.0007542070525232702,
+          3.34981014020741e-05
+        ],
+        "reductions": [
+          -0.018321709066427622,
+          0.0007998329317003213
+        ],
+        "mean_saving": -0.0003603544755605981,
+        "max_within_setting_spread": 0.0007167060684878379,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 14 F zero-check (hosts 13G, 13U)": {
+        "parent": [
+          0.5586151630268432,
+          0.5542255821055733
+        ],
+        "candidate": [
+          0.5575352931336965,
+          0.5534836249426007
+        ],
+        "savings": [
+          0.0010798698931466788,
+          0.0007419571629725397
+        ],
+        "reductions": [
+          0.0019331195510258422,
+          0.0013387277435908864
+        ],
+        "mean_saving": 0.0009109135280596092,
+        "max_within_setting_spread": 0.004389580921269953,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: allocate + witness planes -> committed rows": {
+        "parent": [
+          0.09869158390210941,
+          0.098383377015125
+        ],
+        "candidate": [
+          0.09752350000781007,
+          0.09863587794825435
+        ],
+        "savings": [
+          0.0011680838942993432,
+          -0.0002525009331293404
+        ],
+        "reductions": [
+          0.011835699135783926,
+          -0.002566499959546236
+        ],
+        "mean_saving": 0.0004577914805850014,
+        "max_within_setting_spread": 0.0011123779404442757,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          2.941035252006259,
+          2.9305625849519856
+        ],
+        "candidate": [
+          3.1528527489863336,
+          3.198926207929617
+        ],
+        "savings": [
+          -0.2118174969800748,
+          -0.26836362297763117
+        ],
+        "reductions": [
+          -0.07202140703195625,
+          -0.09157409719063483
+        ],
+        "mean_saving": -0.24009055997885298,
+        "max_within_setting_spread": 0.046073458943283185,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: exp/act indices + their two histograms": {
+        "parent": [
+          0.04084662502282299,
+          0.0407707090198528
+        ],
+        "candidate": [
+          0.04077341596712358,
+          0.04073112504556775
+        ],
+        "savings": [
+          7.320905569940805e-05,
+          3.958397428505123e-05
+        ],
+        "reductions": [
+          0.0017922914233061509,
+          0.0009708924675746083
+        ],
+        "mean_saving": 5.639651499222964e-05,
+        "max_within_setting_spread": 7.591600297018886e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: lookup values + the byte histogram": {
+        "parent": [
+          0.13497958300285973,
+          0.13471758097875863
+        ],
+        "candidate": [
+          0.13444920795154758,
+          0.1355354189290665
+        ],
+        "savings": [
+          0.0005303750513121486,
+          -0.0008178379503078759
+        ],
+        "reductions": [
+          0.0039292983391489055,
+          -0.00607075887472198
+        ],
+        "mean_saving": -0.00014373144949786365,
+        "max_within_setting_spread": 0.001086210977518931,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: LogUp helper inverses (six lookup domains)": {
+        "parent": [
+          0.21156512392917648,
+          0.21225291807786562
+        ],
+        "candidate": [
+          0.2108693749178201,
+          0.21163704202626832
+        ],
+        "savings": [
+          0.0006957490113563836,
+          0.0006158760515972972
+        ],
+        "reductions": [
+          0.0032885808323932088,
+          0.002901614061067284
+        ],
+        "mean_saving": 0.0006558125314768404,
+        "max_within_setting_spread": 0.0007676671084482223,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          3.1805067480017897,
+          3.178220915113343
+        ],
+        "candidate": [
+          3.442855917935958,
+          3.4313547490164638
+        ],
+        "savings": [
+          -0.26234916993416846,
+          -0.25313383390312083
+        ],
+        "reductions": [
+          -0.08248659434506593,
+          -0.07964639358434701
+        ],
+        "mean_saving": -0.25774150191864464,
+        "max_within_setting_spread": 0.011501168919494376,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: exp + activation helper inverses": {
+        "parent": [
+          0.021253625047393143,
+          0.02127616698271595
+        ],
+        "candidate": [
+          0.02075229212641716,
+          0.020773374882992357
+        ],
+        "savings": [
+          0.0005013329209759831,
+          0.0005027920997235924
+        ],
+        "reductions": [
+          0.023588113550421085,
+          0.02363170490869168
+        ],
+        "mean_saving": 0.0005020625103497878,
+        "max_within_setting_spread": 2.254193532280624e-05,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / H: mask rows + the zero-sum rows": {
+        "parent": [
+          0.013579837075667456,
+          0.013587289926363155
+        ],
+        "candidate": [
+          0.01371520894463174,
+          0.013661830918863416
+        ],
+        "savings": [
+          -0.00013537186896428466,
+          -7.454099250026047e-05
+        ],
+        "reductions": [
+          -0.009968593011093329,
+          -0.00548608242734484
+        ],
+        "mean_saving": -0.00010495643073227257,
+        "max_within_setting_spread": 5.337802576832473e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: release the four witness buffers (S2 drops)": {
+        "parent": [
+          0.028646581107750535,
+          0.028938500996446237
+        ],
+        "candidate": [
+          0.02892429003259167,
+          0.02953649900155142
+        ],
+        "savings": [
+          -0.00027770892484113574,
+          -0.0005979980051051825
+        ],
+        "reductions": [
+          -0.009694313041984603,
+          -0.02066444302621684
+        ],
+        "mean_saving": -0.00043785346497315913,
+        "max_within_setting_spread": 0.0006122089689597487,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: the three table helpers": {
+        "parent": [
+          0.01100229291478172,
+          0.011018581048119813
+        ],
+        "candidate": [
+          0.011011082970071584,
+          0.010996791010256857
+        ],
+        "savings": [
+          -8.79005528986454e-06,
+          2.1790037862956524e-05
+        ],
+        "reductions": [
+          -0.0007989294011664595,
+          0.0019775720456015277
+        ],
+        "mean_saving": 6.499991286545992e-06,
+        "max_within_setting_spread": 1.6288133338093758e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / IO-in endpoint equality": {
+        "parent": [
+          0.0441016280092299,
+          0.04370691700023599
+        ],
+        "candidate": [
+          0.042989752982975915,
+          0.04214633197989315
+        ],
+        "savings": [
+          0.0011118750262539834,
+          0.0015605850203428417
+        ],
+        "reductions": [
+          0.025211654908097323,
+          0.03570567606803325
+        ],
+        "mean_saving": 0.0013362300232984126,
+        "max_within_setting_spread": 0.0008434210030827671,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / IO-out endpoint equality": {
+        "parent": [
+          0.03811450200737454,
+          0.036078543082112446
+        ],
+        "candidate": [
+          0.03622120906948112,
+          0.036754208034835756
+        ],
+        "savings": [
+          0.0018932929378934205,
+          -0.0006756649527233094
+        ],
+        "reductions": [
+          0.04967382067663114,
+          -0.01872761189900433
+        ],
+        "mean_saving": 0.0006088139925850555,
+        "max_within_setting_spread": 0.0020359589252620935,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / M: mask commit (zk::mask_commit, ONE call)": {
+        "parent": [
+          0.04169662794447504,
+          0.0415482500102371
+        ],
+        "candidate": [
+          0.04169520997675136,
+          0.04211736915749498
+        ],
+        "savings": [
+          1.4179677236825228e-06,
+          -0.0005691191472578794
+        ],
+        "reductions": [
+          3.400677209607327e-05,
+          -0.013697788646156067
+        ],
+        "mean_saving": -0.0002838505897670984,
+        "max_within_setting_spread": 0.0004221591807436198,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / TAB table helper zero-check": {
+        "parent": [
+          0.13360624894266948,
+          0.13081620997400023
+        ],
+        "candidate": [
+          0.12821645694202743,
+          0.12794266501441598
+        ],
+        "savings": [
+          0.005389792000642046,
+          0.002873544959584251
+        ],
+        "reductions": [
+          0.040340867611325645,
+          0.021966275893143282
+        ],
+        "mean_saving": 0.004131668480113149,
+        "max_within_setting_spread": 0.0027900389686692506,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / ZS zero-sum row": {
+        "parent": [
+          0.016678374959155917,
+          0.01659512799233198
+        ],
+        "candidate": [
+          0.017093247937737033,
+          0.016954455903032795
+        ],
+        "savings": [
+          -0.0004148729785811156,
+          -0.00035932791070081294
+        ],
+        "reductions": [
+          -0.024874904155657147,
+          -0.021652614602722293
+        ],
+        "mean_saving": -0.00038710044464096427,
+        "max_within_setting_spread": 0.00013879203470423818,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / open M (zk::mask_open, ONE call)": {
+        "parent": [
+          0.028777374915080145,
+          0.027558668953133747
+        ],
+        "candidate": [
+          0.02815204201033339,
+          0.028509706928161904
+        ],
+        "savings": [
+          0.000625332904746756,
+          -0.0009510379750281572
+        ],
+        "reductions": [
+          0.021730019037249436,
+          -0.034509575794298766
+        ],
+        "mean_saving": -0.00016285253514070064,
+        "max_within_setting_spread": 0.001218705961946398,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / compact A/H opening": {
+        "parent": [
+          6.460655833041528,
+          6.473890999972355
+        ],
+        "candidate": [
+          6.286791413032915,
+          6.306317999958992
+        ],
+        "savings": [
+          0.1738644200086128,
+          0.16757300001336262
+        ],
+        "reductions": [
+          0.026911264816092427,
+          0.025884433336007387
+        ],
+        "mean_saving": 0.1707187100109877,
+        "max_within_setting_spread": 0.01952658692607656,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "scope / joint boundary commitment": {
+        "parent": [
+          0.11861933299223892,
+          0.11379062497871928
+        ],
+        "candidate": [
+          0.11662195800454356,
+          0.11946775001706555
+        ],
+        "savings": [
+          0.001997374987695366,
+          -0.005677125038346276
+        ],
+        "reductions": [
+          0.01683852823406157,
+          -0.04989097335046706
+        ],
+        "mean_saving": -0.0018398750253254548,
+        "max_within_setting_spread": 0.004828708013519645,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / joint boundary finalization": {
+        "parent": [
+          6.087601650506258e-05,
+          6.733398186042905e-05
+        ],
+        "candidate": [
+          6.0874997870996594e-05,
+          6.783302524127066e-05
+        ],
+        "savings": [
+          1.0186340659856796e-09,
+          -4.990433808416128e-07
+        ],
+        "reductions": [
+          1.6732929065767104e-05,
+          -0.007411463974847617
+        ],
+        "mean_saving": -2.4901237338781357e-07,
+        "max_within_setting_spread": 6.958027370274067e-06,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / joint boundary opening": {
+        "parent": [
+          0.31632891698973253,
+          0.31881945801433176
+        ],
+        "candidate": [
+          0.3154519590025302,
+          0.31397683298564516
+        ],
+        "savings": [
+          0.0008769579872023314,
+          0.004842625028686598
+        ],
+        "reductions": [
+          0.002772297883948422,
+          0.01518923926051248
+        ],
+        "mean_saving": 0.0028597915079444647,
+        "max_within_setting_spread": 0.0024905410245992243,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "scope / request prove": {
+        "parent": [
+          0.0006412929215002805,
+          0.0005445849674288183
+        ],
+        "candidate": [
+          0.0007371239189524204,
+          0.0005572100053541362
+        ],
+        "savings": [
+          -9.583099745213985e-05,
+          -1.2625037925317883e-05
+        ],
+        "reductions": [
+          -0.14943404837207133,
+          -0.023182861592609197
+        ],
+        "mean_saving": -5.422801768872887e-05,
+        "max_within_setting_spread": 0.00017991391359828413,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / stage_in tokens": {
+        "parent": [
+          0.03880537499208003,
+          0.04018170799827203
+        ],
+        "candidate": [
+          0.037509167013922706,
+          0.038686790998326614
+        ],
+        "savings": [
+          0.0012962079781573266,
+          0.001494916999945417
+        ],
+        "reductions": [
+          0.033402794804118646,
+          0.03720391875849838
+        ],
+        "mean_saving": 0.0013955624890513718,
+        "max_within_setting_spread": 0.0013763330061919987,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "scope / stage_out tokens": {
+        "parent": [
+          0.04296033302671276,
+          0.04356550000375137
+        ],
+        "candidate": [
+          0.04265266700531356,
+          0.04245020798407495
+        ],
+        "savings": [
+          0.00030766602139919996,
+          0.0011152920196764171
+        ],
+        "reductions": [
+          0.007161630269669769,
+          0.02560034934937923
+        ],
+        "mean_saving": 0.0007114790205378085,
+        "max_within_setting_spread": 0.000605166977038607,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      }
+    }
+  },
+  "J31": {
+    "phases": {
+      "Block A row preparation": {
+        "parent": [
+          0.38898958306526765,
+          0.38935445799143054
+        ],
+        "candidate": [
+          0.3932147141022142,
+          0.39316333207534626
+        ],
+        "savings": [
+          -0.00422513103694655,
+          -0.0038088740839157254
+        ],
+        "reductions": [
+          -0.010861810240912352,
+          -0.009782536210230208
+        ],
+        "mean_saving": -0.004017002560431138,
+        "max_within_setting_spread": 0.00036487492616288364,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H commitment": {
+        "parent": [
+          7.738775289006298,
+          7.739310168108204
+        ],
+        "candidate": [
+          7.7443416659371,
+          7.795270245085703
+        ],
+        "savings": [
+          -0.005566376930801198,
+          -0.05596007697749883
+        ],
+        "reductions": [
+          -0.0007192839594023089,
+          -0.007230628539491356
+        ],
+        "mean_saving": -0.030763226954150014,
+        "max_within_setting_spread": 0.0509285791486036,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H opening and authentication": {
+        "parent": [
+          8.369114835950313,
+          8.390779579029186
+        ],
+        "candidate": [
+          8.187583248945884,
+          8.128586873994209
+        ],
+        "savings": [
+          0.18153158700442873,
+          0.2621927050349768
+        ],
+        "reductions": [
+          0.021690655530814666,
+          0.031247716921353398
+        ],
+        "mean_saving": 0.22186214601970278,
+        "max_within_setting_spread": 0.058996374951675534,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Block H row preparation": {
+        "parent": [
+          0.6272951259743422,
+          0.6276404951349832
+        ],
+        "candidate": [
+          0.6400755439244676,
+          0.6394364188599866
+        ],
+        "savings": [
+          -0.012780417950125411,
+          -0.011795923725003377
+        ],
+        "reductions": [
+          -0.020373851829749684,
+          -0.018794076890253062
+        ],
+        "mean_saving": -0.012288170837564394,
+        "max_within_setting_spread": 0.0006391250644810498,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block mask commitment and opening": {
+        "parent": [
+          0.16154350122087635,
+          0.1612520029884763
+        ],
+        "candidate": [
+          0.16955800302093849,
+          0.15958408417645842
+        ],
+        "savings": [
+          -0.008014501800062135,
+          0.0016679188120178878
+        ],
+        "reductions": [
+          -0.04961203477386571,
+          0.010343554071307156
+        ],
+        "mean_saving": -0.0031732914940221235,
+        "max_within_setting_spread": 0.009973918844480067,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block sumcheck": {
+        "parent": [
+          4.0654080712702125,
+          3.939719579560915
+        ],
+        "candidate": [
+          3.9896151439170353,
+          3.9466300535132177
+        ],
+        "savings": [
+          0.07579292735317722,
+          -0.006910473952302709
+        ],
+        "reductions": [
+          0.018643375037501752,
+          -0.0017540522396959247
+        ],
+        "mean_saving": 0.034441226700437255,
+        "max_within_setting_spread": 0.12568849170929752,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block worker orchestration and residual": {
+        "parent": [
+          0.17235211632214487,
+          0.17375471408013254
+        ],
+        "candidate": [
+          0.17010216478956863,
+          0.17317757528508082
+        ],
+        "savings": [
+          0.002249951532576233,
+          0.0005771387950517237
+        ],
+        "reductions": [
+          0.013054388774494819,
+          0.0033215720109070405
+        ],
+        "mean_saving": 0.0014135451638139784,
+        "max_within_setting_spread": 0.0030754104955121875,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Boundary commitment": {
+        "parent": [
+          0.1455182500067167,
+          0.1502910839917604
+        ],
+        "candidate": [
+          0.1553384579892736,
+          0.14930233301129192
+        ],
+        "savings": [
+          -0.009820207982556894,
+          0.0009887509804684669
+        ],
+        "reductions": [
+          -0.0674843738301115,
+          0.006578906440801734
+        ],
+        "mean_saving": -0.004415728501044214,
+        "max_within_setting_spread": 0.006036124977981672,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Boundary opening and join": {
+        "parent": [
+          0.3437288750137668,
+          0.34318841600907035
+        ],
+        "candidate": [
+          0.3480647499964107,
+          0.3517365420120768
+        ],
+        "savings": [
+          -0.0043358749826438725,
+          -0.008548126003006473
+        ],
+        "reductions": [
+          -0.012614229696211047,
+          -0.02490796776421658
+        ],
+        "mean_saving": -0.006442000492825173,
+        "max_within_setting_spread": 0.003671792015666142,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Native run residual": {
+        "parent": [
+          0.0033633330021984875,
+          0.0033037069952115417
+        ],
+        "candidate": [
+          0.003397459047846496,
+          0.003441416978603229
+        ],
+        "savings": [
+          -3.4126045648008585e-05,
+          -0.00013770998339168727
+        ],
+        "reductions": [
+          -0.01014649623623401,
+          -0.04168347362259633
+        ],
+        "mean_saving": -8.591801451984793e-05,
+        "max_within_setting_spread": 5.962600698694587e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Request administration and residual": {
+        "parent": [
+          5.9290992794558406e-05,
+          6.166700040921569e-05
+        ],
+        "candidate": [
+          6.895797559991479e-05,
+          6.125000072643161e-05
+        ],
+        "savings": [
+          -9.666982805356383e-06,
+          4.169996827840805e-07
+        ],
+        "reductions": [
+          -0.1630430247449592,
+          0.006762120421244989
+        ],
+        "mean_saving": -4.624991561286151e-06,
+        "max_within_setting_spread": 7.707974873483181e-06,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Run preflight and head": {
+        "parent": [
+          0.07580762499128468,
+          0.07630774998688139
+        ],
+        "candidate": [
+          0.07990708400029689,
+          0.08221737499115989
+        ],
+        "savings": [
+          -0.004099459009012207,
+          -0.005909625004278496
+        ],
+        "reductions": [
+          -0.054077132867353474,
+          -0.07744462397717744
+        ],
+        "mean_saving": -0.005004542006645352,
+        "max_within_setting_spread": 0.0023102909908629954,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Seal queue wait": {
+        "parent": [
+          4.1125022107735276e-05,
+          3.3750024158507586e-05
+        ],
+        "candidate": [
+          4.64579788967967e-05,
+          3.504101186990738e-05
+        ],
+        "savings": [
+          -5.332956789061427e-06,
+          -1.2909877113997936e-06
+        ],
+        "reductions": [
+          -0.12967669111740956,
+          -0.0382514603644918
+        ],
+        "mean_saving": -3.3119722502306104e-06,
+        "max_within_setting_spread": 1.1416967026889324e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token inputs and endpoint preparation": {
+        "parent": [
+          0.06191283400403336,
+          0.05995083402376622
+        ],
+        "candidate": [
+          0.06281120897619985,
+          0.06166566698811948
+        ],
+        "savings": [
+          -0.0008983749721664935,
+          -0.0017148329643532634
+        ],
+        "reductions": [
+          -0.014510319009269843,
+          -0.028603988456164842
+        ],
+        "mean_saving": -0.0013066039682598785,
+        "max_within_setting_spread": 0.0019619999802671373,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Witness sealing": {
+        "parent": [
+          1.7246478330052923,
+          1.7551742499927059
+        ],
+        "candidate": [
+          1.7536714580201078,
+          1.7089919580030255
+        ],
+        "savings": [
+          -0.02902362501481548,
+          0.04618229198968038
+        ],
+        "reductions": [
+          -0.016828725528411352,
+          0.02631208382294368
+        ],
+        "mean_saving": 0.00857933348743245,
+        "max_within_setting_spread": 0.04467950001708232,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Write receipt and statement": {
+        "parent": [
+          0.17203670801245607,
+          0.16446683401591145
+        ],
+        "candidate": [
+          0.18823229099507444,
+          0.1567459169891663
+        ],
+        "savings": [
+          -0.01619558298261836,
+          0.0077209170267451555
+        ],
+        "reductions": [
+          -0.09414027488508873,
+          0.0469451307489642
+        ],
+        "mean_saving": -0.004237332977936603,
+        "max_within_setting_spread": 0.031486374005908147,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    },
+    "native_labels": {
+      "core / 01 SS row sums norm_a (private)": {
+        "parent": [
+          0.24672483300673775,
+          0.24704262605519034
+        ],
+        "candidate": [
+          0.24880500306608155,
+          0.24484825297258794
+        ],
+        "savings": [
+          -0.0020801700593438,
+          0.0021943730826023966
+        ],
+        "reductions": [
+          -0.008431133720888943,
+          0.008882568638629046
+        ],
+        "mean_saving": 5.710151162929833e-05,
+        "max_within_setting_spread": 0.003956750093493611,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 01m SS row sums norm_m (private)": {
+        "parent": [
+          0.14028225099900737,
+          0.1402706659573596
+        ],
+        "candidate": [
+          0.14091595594072714,
+          0.14277641600347124
+        ],
+        "savings": [
+          -0.0006337049417197704,
+          -0.0025057500461116433
+        ],
+        "reductions": [
+          -0.004517356523771881,
+          -0.01786367826095128
+        ],
+        "mean_saving": -0.0015697274939157069,
+        "max_within_setting_spread": 0.001860460062744096,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 02 norm squares zero-check (hosts 01, 01m)": {
+        "parent": [
+          0.007929582992801443,
+          0.008029708988033235
+        ],
+        "candidate": [
+          0.00801041498198174,
+          0.008083335007540882
+        ],
+        "savings": [
+          -8.083198918029666e-05,
+          -5.362601950764656e-05
+        ],
+        "reductions": [
+          -0.010193725099248822,
+          -0.00667845118516325
+        ],
+        "mean_saving": -6.722900434397161e-05,
+        "max_within_setting_spread": 0.00010012599523179233,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 03 D zero-check (hosts 12, 13D)": {
+        "parent": [
+          0.624645582982339,
+          0.6257744579634164
+        ],
+        "candidate": [
+          0.6422817100828979,
+          0.6379267079755664
+        ],
+        "savings": [
+          -0.01763612710055895,
+          -0.012152250012150034
+        ],
+        "reductions": [
+          -0.028233813831446863,
+          -0.01941953663577057
+        ],
+        "mean_saving": -0.014894188556354493,
+        "max_within_setting_spread": 0.004355002107331529,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 04 Q zero-check (hosts 09Q, 11)": {
+        "parent": [
+          0.30247250001411885,
+          0.29942354004015215
+        ],
+        "candidate": [
+          0.30496112603577785,
+          0.30458420905051753
+        ],
+        "savings": [
+          -0.0024886260216590017,
+          -0.005160669010365382
+        ],
+        "reductions": [
+          -0.008227610845755687,
+          -0.017235348328569444
+        ],
+        "mean_saving": -0.0038246475160121918,
+        "max_within_setting_spread": 0.003048959973966703,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 05 KV zero-check (hosts 09K, 09V)": {
+        "parent": [
+          0.15642904507694766,
+          0.1552304990182165
+        ],
+        "candidate": [
+          0.14974496097420342,
+          0.1491665850044228
+        ],
+        "savings": [
+          0.006684084102744237,
+          0.006063914013793692
+        ],
+        "reductions": [
+          0.04272917538719441,
+          0.03906393429220429
+        ],
+        "mean_saving": 0.006373999058268964,
+        "max_within_setting_spread": 0.0011985460587311536,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 06 softmax zero-check (hosts 07, 10)": {
+        "parent": [
+          0.3423080790962558,
+          0.3335579569102265
+        ],
+        "candidate": [
+          0.340958875924116,
+          0.34105637605534866
+        ],
+        "savings": [
+          0.0013492031721398234,
+          -0.0074984191451221704
+        ],
+        "reductions": [
+          0.003941487959331606,
+          -0.022480108748058704
+        ],
+        "mean_saving": -0.0030746079864911735,
+        "max_within_setting_spread": 0.00875012218602933,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 07 masked row sums + selector (private)": {
+        "parent": [
+          0.19386720494367182,
+          0.1905529560171999
+        ],
+        "candidate": [
+          0.19084737403318286,
+          0.18924225092632696
+        ],
+        "savings": [
+          0.003019830910488963,
+          0.0013107050908729434
+        ],
+        "reductions": [
+          0.015576801199389943,
+          0.006878429588647447
+        ],
+        "mean_saving": 0.0021652680006809533,
+        "max_within_setting_spread": 0.003314248926471919,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 08 limb zero-check": {
+        "parent": [
+          0.07860495601198636,
+          0.07828783092554659
+        ],
+        "candidate": [
+          0.07821595791028813,
+          0.07855395690421574
+        ],
+        "savings": [
+          0.0003889981016982347,
+          -0.00026612597866915166
+        ],
+        "reductions": [
+          0.004948773225430174,
+          -0.003399327526678357
+        ],
+        "mean_saving": 6.14360615145415e-05,
+        "max_within_setting_spread": 0.0003379989939276129,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09K matmul (private)": {
+        "parent": [
+          0.025488501967629418,
+          0.02549954317510128
+        ],
+        "candidate": [
+          0.02562145606498234,
+          0.025202831922797486
+        ],
+        "savings": [
+          -0.00013295409735292196,
+          0.000296711252303794
+        ],
+        "reductions": [
+          -0.005216238189351992,
+          0.011635943838927833
+        ],
+        "mean_saving": 8.187857747543603e-05,
+        "max_within_setting_spread": 0.00041862414218485355,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09Q matmul (private)": {
+        "parent": [
+          0.04380671097896993,
+          0.04397121098008938
+        ],
+        "candidate": [
+          0.04518570800428279,
+          0.04482350096805021
+        ],
+        "savings": [
+          -0.0013789970253128558,
+          -0.0008522899879608303
+        ],
+        "reductions": [
+          -0.03147912715873292,
+          -0.019382909157238268
+        ],
+        "mean_saving": -0.001115643506636843,
+        "max_within_setting_spread": 0.0003622070362325758,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09V matmul (private)": {
+        "parent": [
+          0.025188253115629777,
+          0.025196499947924167
+        ],
+        "candidate": [
+          0.025268999044783413,
+          0.024820705992169678
+        ],
+        "savings": [
+          -8.07459291536361e-05,
+          0.0003757939557544887
+        ],
+        "reductions": [
+          -0.003205697861735864,
+          0.014914530055014596
+        ],
+        "mean_saving": 0.0001475240133004263,
+        "max_within_setting_spread": 0.0004482930526137352,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 10 score matmul (private, bilinear)": {
+        "parent": [
+          0.01571529096690938,
+          0.015883668063906953
+        ],
+        "candidate": [
+          0.015505128976656124,
+          0.015479086141567677
+        ],
+        "savings": [
+          0.00021016199025325477,
+          0.0004045819223392755
+        ],
+        "reductions": [
+          0.013373089349460892,
+          0.025471567443456085
+        ],
+        "mean_saving": 0.0003073719562962651,
+        "max_within_setting_spread": 0.00016837709699757397,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 11 PV matmul (private, bilinear)": {
+        "parent": [
+          0.015455584885785356,
+          0.014982204069383442
+        ],
+        "candidate": [
+          0.014702540938742459,
+          0.01492512394906953
+        ],
+        "savings": [
+          0.0007530439470428973,
+          5.708012031391263e-05
+        ],
+        "reductions": [
+          0.04872309605930726,
+          0.0038098613561510265
+        ],
+        "mean_saving": 0.000405062033678405,
+        "max_within_setting_spread": 0.00047338081640191376,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 12 Wo matmul (private)": {
+        "parent": [
+          0.043001458019716665,
+          0.04299783514579758
+        ],
+        "candidate": [
+          0.044075039972085506,
+          0.043704710114980116
+        ],
+        "savings": [
+          -0.0010735819523688406,
+          -0.000706874969182536
+        ],
+        "reductions": [
+          -0.024966175609129133,
+          -0.016439780439774603
+        ],
+        "mean_saving": -0.0008902284607756883,
+        "max_within_setting_spread": 0.00037032985710538924,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13D down matmul (private)": {
+        "parent": [
+          0.15575845903367735,
+          0.15665995609015226
+        ],
+        "candidate": [
+          0.1574324579560198,
+          0.15869841395760886
+        ],
+        "savings": [
+          -0.0016739989223424345,
+          -0.0020384578674566
+        ],
+        "reductions": [
+          -0.010747402951517968,
+          -0.013011990545200585
+        ],
+        "mean_saving": -0.0018562283948995173,
+        "max_within_setting_spread": 0.0012659560015890747,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13G gate matmul (private)": {
+        "parent": [
+          0.10474204292404465,
+          0.10422845889115706
+        ],
+        "candidate": [
+          0.1061636281083338,
+          0.10557666595559567
+        ],
+        "savings": [
+          -0.0014215851842891425,
+          -0.0013482070644386113
+        ],
+        "reductions": [
+          -0.013572249925658099,
+          -0.01293511463933768
+        ],
+        "mean_saving": -0.0013848961243638769,
+        "max_within_setting_spread": 0.0005869621527381241,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13U up matmul (private)": {
+        "parent": [
+          0.10368133001611568,
+          0.10350604203995317
+        ],
+        "candidate": [
+          0.10669629400945269,
+          0.10561204503756016
+        ],
+        "savings": [
+          -0.0030149639933370054,
+          -0.0021060029976069927
+        ],
+        "reductions": [
+          -0.02907914079486032,
+          -0.020346667267927016
+        ],
+        "mean_saving": -0.002560483495471999,
+        "max_within_setting_spread": 0.0010842489718925208,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 14 F zero-check (hosts 13G, 13U)": {
+        "parent": [
+          1.0346311690227594,
+          1.0104349151079077
+        ],
+        "candidate": [
+          1.011672416003421,
+          1.015448788937647
+        ],
+        "savings": [
+          0.022958753019338474,
+          -0.005013873829739168
+        ],
+        "reductions": [
+          0.02219027775958433,
+          -0.004962094791829041
+        ],
+        "mean_saving": 0.008972439594799653,
+        "max_within_setting_spread": 0.024196253914851695,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: allocate + witness planes -> committed rows": {
+        "parent": [
+          0.15784774901112542,
+          0.15862421007477678
+        ],
+        "candidate": [
+          0.16151983698364347,
+          0.16026191506534815
+        ],
+        "savings": [
+          -0.0036720879725180566,
+          -0.0016377049905713648
+        ],
+        "reductions": [
+          -0.023263480128938935,
+          -0.010324432757139259
+        ],
+        "mean_saving": -0.0026548964815447107,
+        "max_within_setting_spread": 0.0012579219182953238,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          3.703870250057662,
+          3.719200663967058
+        ],
+        "candidate": [
+          3.717470543953823,
+          3.7421249950421043
+        ],
+        "savings": [
+          -0.01360029389616102,
+          -0.02292433107504621
+        ],
+        "reductions": [
+          -0.0036719142351029415,
+          -0.006163779033797586
+        ],
+        "mean_saving": -0.018262312485603616,
+        "max_within_setting_spread": 0.02465445108828135,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: exp/act indices + their two histograms": {
+        "parent": [
+          0.051919709076173604,
+          0.051559000014094636
+        ],
+        "candidate": [
+          0.051184502081014216,
+          0.05130216499674134
+        ],
+        "savings": [
+          0.0007352069951593876,
+          0.0002568350173532963
+        ],
+        "reductions": [
+          0.014160460608142744,
+          0.004981380889526281
+        ],
+        "mean_saving": 0.0004960210062563419,
+        "max_within_setting_spread": 0.0003607090620789677,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / A: lookup values + the byte histogram": {
+        "parent": [
+          0.17931683006463572,
+          0.1791976688837167
+        ],
+        "candidate": [
+          0.18062770905089565,
+          0.18159925201325677
+        ],
+        "savings": [
+          -0.0013108789862599224,
+          -0.002401583129540086
+        ],
+        "reductions": [
+          -0.007310406869156726,
+          -0.013401865908749623
+        ],
+        "mean_saving": -0.001856231057900004,
+        "max_within_setting_spread": 0.0009715429623611271,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: LogUp helper inverses (six lookup domains)": {
+        "parent": [
+          0.3044799599738326,
+          0.3048075829865411
+        ],
+        "candidate": [
+          0.3084700429753866,
+          0.3070549569383729
+        ],
+        "savings": [
+          -0.003990083001554012,
+          -0.0022473739518318325
+        ],
+        "reductions": [
+          -0.013104583309512145,
+          -0.007373090688268954
+        ],
+        "mean_saving": -0.0031187284766929224,
+        "max_within_setting_spread": 0.0014150860370136797,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          4.026317420066334,
+          4.0283353740524035
+        ],
+        "candidate": [
+          4.039295460068388,
+          4.056352376996074
+        ],
+        "savings": [
+          -0.012978040002053604,
+          -0.028017002943670377
+        ],
+        "reductions": [
+          -0.0032233027474122466,
+          -0.006954982726645716
+        ],
+        "mean_saving": -0.02049752147286199,
+        "max_within_setting_spread": 0.01705691692768596,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: exp + activation helper inverses": {
+        "parent": [
+          0.25251179188489914,
+          0.2515277099737432
+        ],
+        "candidate": [
+          0.25895316986134276,
+          0.25968587695388123
+        ],
+        "savings": [
+          -0.0064413779764436185,
+          -0.008158166980138049
+        ],
+        "reductions": [
+          -0.025509216533458966,
+          -0.03243446609119001
+        ],
+        "mean_saving": -0.0072997724782908335,
+        "max_within_setting_spread": 0.000984081911155954,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: mask rows + the zero-sum rows": {
+        "parent": [
+          0.01655916593153961,
+          0.016725288005545735
+        ],
+        "candidate": [
+          0.01696229205117561,
+          0.01689796193386428
+        ],
+        "savings": [
+          -0.0004031261196359992,
+          -0.00017267392831854522
+        ],
+        "reductions": [
+          -0.024344590863008404,
+          -0.010324122864807493
+        ],
+        "mean_saving": -0.0002879000239772722,
+        "max_within_setting_spread": 0.00016612207400612533,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: release the four witness buffers (S2 drops)": {
+        "parent": [
+          0.033178791985847056,
+          0.0336695380974561
+        ],
+        "candidate": [
+          0.03386620891978964,
+          0.03432970691937953
+        ],
+        "savings": [
+          -0.0006874169339425862,
+          -0.0006601688219234347
+        ],
+        "reductions": [
+          -0.02071856426345525,
+          -0.019607302601318245
+        ],
+        "mean_saving": -0.0006737928779330105,
+        "max_within_setting_spread": 0.0004907461116090417,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: the three table helpers": {
+        "parent": [
+          0.02128750304109417,
+          0.021232501923805103
+        ],
+        "candidate": [
+          0.021283002948621288,
+          0.02121666498715058
+        ],
+        "savings": [
+          4.500092472881079e-06,
+          1.5836936654523015e-05
+        ],
+        "reductions": [
+          0.0002113959755728014,
+          0.0007458817953416607
+        ],
+        "mean_saving": 1.0168514563702047e-05,
+        "max_within_setting_spread": 6.633796147070825e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / IO-in endpoint equality": {
+        "parent": [
+          0.06790420686593279,
+          0.0641443750646431
+        ],
+        "candidate": [
+          0.06324562602094375,
+          0.06388087189407088
+        ],
+        "savings": [
+          0.0046585808449890465,
+          0.0002635031705722213
+        ],
+        "reductions": [
+          0.06860518751344452,
+          0.004107970033329802
+        ],
+        "mean_saving": 0.002461042007780634,
+        "max_within_setting_spread": 0.0037598318012896925,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / IO-out endpoint equality": {
+        "parent": [
+          0.05757200098014437,
+          0.054524502978893
+        ],
+        "candidate": [
+          0.054460916988318786,
+          0.05412199901184067
+        ],
+        "savings": [
+          0.0031110839918255806,
+          0.0004025039670523256
+        ],
+        "reductions": [
+          0.054038142480031956,
+          0.007382074939924516
+        ],
+        "mean_saving": 0.001756793979438953,
+        "max_within_setting_spread": 0.0030474980012513697,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / M: mask commit (zk::mask_commit, ONE call)": {
+        "parent": [
+          0.12644250006997027,
+          0.12577937499736436
+        ],
+        "candidate": [
+          0.13409150094958022,
+          0.12519141606753692
+        ],
+        "savings": [
+          -0.007649000879609957,
+          0.0005879589298274368
+        ],
+        "reductions": [
+          -0.06049390731262971,
+          0.004674525770538749
+        ],
+        "mean_saving": -0.0035305209748912603,
+        "max_within_setting_spread": 0.008900084882043302,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / TAB table helper zero-check": {
+        "parent": [
+          0.1887801260163542,
+          0.1869658330688253
+        ],
+        "candidate": [
+          0.18370621008216403,
+          0.1812000389327295
+        ],
+        "savings": [
+          0.005073915934190154,
+          0.005765794136095792
+        ],
+        "reductions": [
+          0.02687738397711736,
+          0.030838758298545946
+        ],
+        "mean_saving": 0.005419855035142973,
+        "max_within_setting_spread": 0.002506171149434522,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / ZS zero-sum row": {
+        "parent": [
+          0.02053712704218924,
+          0.020743457949720323
+        ],
+        "candidate": [
+          0.020652332954341546,
+          0.020342669944511726
+        ],
+        "savings": [
+          -0.00011520591215230525,
+          0.0004007880052085966
+        ],
+        "reductions": [
+          -0.00560964111073758,
+          0.01932117615973475
+        ],
+        "mean_saving": 0.00014279104652814567,
+        "max_within_setting_spread": 0.0003096630098298192,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / open M (zk::mask_open, ONE call)": {
+        "parent": [
+          0.035101001150906086,
+          0.035001710028154776
+        ],
+        "candidate": [
+          0.03678620501887053,
+          0.0343926681089215
+        ],
+        "savings": [
+          -0.0016852038679644465,
+          0.0006090419192332774
+        ],
+        "reductions": [
+          -0.04801013682542628,
+          0.01740034754711626
+        ],
+        "mean_saving": -0.0005380809743655846,
+        "max_within_setting_spread": 0.0023935369099490345,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "driver / endpoint setup": {
+        "parent": [
+          0.06191283400403336,
+          0.05995083402376622
+        ],
+        "candidate": [
+          0.06281120897619985,
+          0.06166566698811948
+        ],
+        "savings": [
+          -0.0008983749721664935,
+          -0.0017148329643532634
+        ],
+        "reductions": [
+          -0.014510319009269843,
+          -0.028603988456164842
+        ],
+        "mean_saving": -0.0013066039682598785,
+        "max_within_setting_spread": 0.0019619999802671373,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "driver / native prove": {
+        "parent": [
+          0.0033633330021984875,
+          0.0033037069952115417
+        ],
+        "candidate": [
+          0.003397459047846496,
+          0.003441416978603229
+        ],
+        "savings": [
+          -3.4126045648008585e-05,
+          -0.00013770998339168727
+        ],
+        "reductions": [
+          -0.01014649623623401,
+          -0.04168347362259633
+        ],
+        "mean_saving": -8.591801451984793e-05,
+        "max_within_setting_spread": 5.962600698694587e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "driver / seal": {
+        "parent": [
+          1.7246478330052923,
+          1.7551742499927059
+        ],
+        "candidate": [
+          1.7536714580201078,
+          1.7089919580030255
+        ],
+        "savings": [
+          -0.02902362501481548,
+          0.04618229198968038
+        ],
+        "reductions": [
+          -0.016828725528411352,
+          0.02631208382294368
+        ],
+        "mean_saving": 0.00857933348743245,
+        "max_within_setting_spread": 0.04467950001708232,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "driver / seal wait": {
+        "parent": [
+          4.1125022107735276e-05,
+          3.3750024158507586e-05
+        ],
+        "candidate": [
+          4.64579788967967e-05,
+          3.504101186990738e-05
+        ],
+        "savings": [
+          -5.332956789061427e-06,
+          -1.2909877113997936e-06
+        ],
+        "reductions": [
+          -0.12967669111740956,
+          -0.0382514603644918
+        ],
+        "mean_saving": -3.3119722502306104e-06,
+        "max_within_setting_spread": 1.1416967026889324e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "driver / write receipt": {
+        "parent": [
+          0.17203670801245607,
+          0.16446683401591145
+        ],
+        "candidate": [
+          0.18823229099507444,
+          0.1567459169891663
+        ],
+        "savings": [
+          -0.01619558298261836,
+          0.0077209170267451555
+        ],
+        "reductions": [
+          -0.09414027488508873,
+          0.0469451307489642
+        ],
+        "mean_saving": -0.004237332977936603,
+        "max_within_setting_spread": 0.031486374005908147,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "fork / block workers": {
+        "parent": [
+          0.17235211632214487,
+          0.17375471408013254
+        ],
+        "candidate": [
+          0.17010216478956863,
+          0.17317757528508082
+        ],
+        "savings": [
+          0.002249951532576233,
+          0.0005771387950517237
+        ],
+        "reductions": [
+          0.013054388774494819,
+          0.0033215720109070405
+        ],
+        "mean_saving": 0.0014135451638139784,
+        "max_within_setting_spread": 0.0030754104955121875,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "fork / boundary commitment and head": {
+        "parent": [
+          0.006693000002996996,
+          0.006715624971548095
+        ],
+        "candidate": [
+          0.006734832975780591,
+          0.006634999997913837
+        ],
+        "savings": [
+          -4.1832972783595324e-05,
+          8.062497363425791e-05
+        ],
+        "reductions": [
+          -0.00625025739800737,
+          0.012005580117388856
+        ],
+        "mean_saving": 1.9396000425331295e-05,
+        "max_within_setting_spread": 9.983297786675394e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "fork / join and opening": {
+        "parent": [
+          0.005800084036309272,
+          0.00579208301496692
+        ],
+        "candidate": [
+          0.005903290992137045,
+          0.00556420796783641
+        ],
+        "savings": [
+          -0.00010320695582777262,
+          0.0002278750471305102
+        ],
+        "reductions": [
+          -0.017794044910674364,
+          0.03934250364535075
+        ],
+        "mean_saving": 6.23340456513688e-05,
+        "max_within_setting_spread": 0.00033908302430063486,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "fork / preflight": {
+        "parent": [
+          0.07580762499128468,
+          0.07630774998688139
+        ],
+        "candidate": [
+          0.07990708400029689,
+          0.08221737499115989
+        ],
+        "savings": [
+          -0.004099459009012207,
+          -0.005909625004278496
+        ],
+        "reductions": [
+          -0.054077132867353474,
+          -0.07744462397717744
+        ],
+        "mean_saving": -0.005004542006645352,
+        "max_within_setting_spread": 0.0023102909908629954,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / compact A/H opening": {
+        "parent": [
+          8.369114835950313,
+          8.390779579029186
+        ],
+        "candidate": [
+          8.187583248945884,
+          8.128586873994209
+        ],
+        "savings": [
+          0.18153158700442873,
+          0.2621927050349768
+        ],
+        "reductions": [
+          0.021690655530814666,
+          0.031247716921353398
+        ],
+        "mean_saving": 0.22186214601970278,
+        "max_within_setting_spread": 0.058996374951675534,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "scope / joint boundary commitment": {
+        "parent": [
+          0.13874737502192147,
+          0.1435754590202123
+        ],
+        "candidate": [
+          0.1486876669805497,
+          0.14266733301337808
+        ],
+        "savings": [
+          -0.009940291958628222,
+          0.000908126006834209
+        ],
+        "reductions": [
+          -0.0716430992446358,
+          0.00632507820648071
+        ],
+        "mean_saving": -0.004516082975897007,
+        "max_within_setting_spread": 0.006020333967171609,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / joint boundary finalization": {
+        "parent": [
+          8.091700146906078e-05,
+          8.358398918062449e-05
+        ],
+        "candidate": [
+          6.770901381969452e-05,
+          7.249999907799065e-05
+        ],
+        "savings": [
+          1.320798764936626e-05,
+          1.1083990102633834e-05
+        ],
+        "reductions": [
+          0.1632288321313591,
+          0.13260901054484728
+        ],
+        "mean_saving": 1.2145988876000047e-05,
+        "max_within_setting_spread": 4.790985258296132e-06,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "scope / joint boundary opening": {
+        "parent": [
+          0.33781050000106916,
+          0.3376595000154339
+        ],
+        "candidate": [
+          0.34240716698695906,
+          0.34614637499907985
+        ],
+        "savings": [
+          -0.004596666985889897,
+          -0.008486874983645976
+        ],
+        "reductions": [
+          -0.013607235375677632,
+          -0.02513441790696857
+        ],
+        "mean_saving": -0.006541770984767936,
+        "max_within_setting_spread": 0.0037392080121207982,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / request prove": {
+        "parent": [
+          5.9290992794558406e-05,
+          6.166700040921569e-05
+        ],
+        "candidate": [
+          6.895797559991479e-05,
+          6.125000072643161e-05
+        ],
+        "savings": [
+          -9.666982805356383e-06,
+          4.169996827840805e-07
+        ],
+        "reductions": [
+          -0.1630430247449592,
+          0.006762120421244989
+        ],
+        "mean_saving": -4.624991561286151e-06,
+        "max_within_setting_spread": 7.707974873483181e-06,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    }
+  },
+  "W16R2": {
+    "phases": {
+      "Block A row preparation": {
+        "parent": [
+          0.44032412191154435,
+          0.43841133613022976
+        ],
+        "candidate": [
+          0.43958575185388327,
+          0.439281202852726
+        ],
+        "savings": [
+          0.0007383700576610863,
+          -0.0008698667224962264
+        ],
+        "reductions": [
+          0.0016768785104383076,
+          -0.001984133736536943
+        ],
+        "mean_saving": -6.574833241757005e-05,
+        "max_within_setting_spread": 0.0019127857813145965,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H commitment": {
+        "parent": [
+          0.9499362899514381,
+          0.9498015019344166
+        ],
+        "candidate": [
+          0.9525404159212485,
+          0.9493031251477078
+        ],
+        "savings": [
+          -0.0026041259698104113,
+          0.0004983767867088318
+        ],
+        "reductions": [
+          -0.0027413690763867307,
+          0.0005247167810261522
+        ],
+        "mean_saving": -0.0010528745915507898,
+        "max_within_setting_spread": 0.0032372907735407352,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block A/H opening and authentication": {
+        "parent": [
+          0.5990162069792859,
+          0.595470625004964
+        ],
+        "candidate": [
+          0.5979976301314309,
+          0.6012902929796837
+        ],
+        "savings": [
+          0.0010185768478550017,
+          -0.005819667974719778
+        ],
+        "reductions": [
+          0.0017004161757016103,
+          -0.009773224287379858
+        ],
+        "mean_saving": -0.002400545563432388,
+        "max_within_setting_spread": 0.0035455819743219763,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block H row preparation": {
+        "parent": [
+          0.37547346082283184,
+          0.37499282803037204
+        ],
+        "candidate": [
+          0.3736412969301455,
+          0.3745657891558949
+        ],
+        "savings": [
+          0.001832163892686367,
+          0.00042703887447714806
+        ],
+        "reductions": [
+          0.004879609569931438,
+          0.0011387921116255606
+        ],
+        "mean_saving": 0.0011296013835817575,
+        "max_within_setting_spread": 0.0009244922257494181,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Block frame encoding and decoding": {
+        "parent": [
+          0.0002585429756436497,
+          0.00026908304425887764
+        ],
+        "candidate": [
+          0.0002764179662335664,
+          0.0002692480047699064
+        ],
+        "savings": [
+          -1.7874990589916706e-05,
+          -1.6496051102876663e-07
+        ],
+        "reductions": [
+          -0.06913740566888904,
+          -0.0006130468438957548
+        ],
+        "mean_saving": -9.019975550472736e-06,
+        "max_within_setting_spread": 1.0540068615227938e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block load and identity checks": {
+        "parent": [
+          0.0009794579818844795,
+          0.0009894559625536203
+        ],
+        "candidate": [
+          0.0010132919123861939,
+          0.0010248330945614725
+        ],
+        "savings": [
+          -3.383393050171435e-05,
+          -3.53771320078522e-05
+        ],
+        "reductions": [
+          -0.03454352420163832,
+          -0.035754124839017326
+        ],
+        "mean_saving": -3.460553125478327e-05,
+        "max_within_setting_spread": 1.1541182175278664e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block mask commitment and opening": {
+        "parent": [
+          0.06480262914556079,
+          0.06468104119994678
+        ],
+        "candidate": [
+          0.06416854192502797,
+          0.06497616597334854
+        ],
+        "savings": [
+          0.0006340872205328196,
+          -0.000295124773401767
+        ],
+        "reductions": [
+          0.009784899608139695,
+          -0.004562770912877789
+        ],
+        "mean_saving": 0.0001694812235655263,
+        "max_within_setting_spread": 0.0008076240483205765,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block setup and transcript": {
+        "parent": [
+          4.774989793077111e-05,
+          4.725094186142087e-05
+        ],
+        "candidate": [
+          4.6083005145192146e-05,
+          4.812702536582947e-05
+        ],
+        "savings": [
+          1.6668927855789661e-06,
+          -8.760835044085979e-07
+        ],
+        "reductions": [
+          0.034908824056454846,
+          -0.018541080238739044
+        ],
+        "mean_saving": 3.954046405851841e-07,
+        "max_within_setting_spread": 2.0440202206373215e-06,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block sumcheck": {
+        "parent": [
+          2.3269298417435493,
+          2.3283318798057735
+        ],
+        "candidate": [
+          2.3399112470797263,
+          2.3359084597905166
+        ],
+        "savings": [
+          -0.012981405336176977,
+          -0.007576579984743148
+        ],
+        "reductions": [
+          -0.005578769545733324,
+          -0.0032540807650562158
+        ],
+        "mean_saving": -0.010278992660460062,
+        "max_within_setting_spread": 0.004002787289209664,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Block witness access": {
+        "parent": [
+          0.014546043035807088,
+          0.014774832874536514
+        ],
+        "candidate": [
+          0.01462333305971697,
+          0.014570710016414523
+        ],
+        "savings": [
+          -7.729002390988171e-05,
+          0.00020412285812199116
+        ],
+        "reductions": [
+          -0.005313474167484702,
+          0.013815578142598414
+        ],
+        "mean_saving": 6.341641710605472e-05,
+        "max_within_setting_spread": 0.00022878983872942626,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Boundary commitment": {
+        "parent": [
+          0.09077424884890206,
+          0.09058762397035025
+        ],
+        "candidate": [
+          0.09008841402828693,
+          0.09035612700972706
+        ],
+        "savings": [
+          0.0006858348206151277,
+          0.0002314969606231898
+        ],
+        "reductions": [
+          0.0075553896541378325,
+          0.002555503174461887
+        ],
+        "mean_saving": 0.00045866589061915874,
+        "max_within_setting_spread": 0.0002677129814401269,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Boundary opening and join": {
+        "parent": [
+          0.03918225399684161,
+          0.03736971001490019
+        ],
+        "candidate": [
+          0.036722582968650386,
+          0.037038540991488844
+        ],
+        "savings": [
+          0.0024596710281912237,
+          0.00033116902341134846
+        ],
+        "reductions": [
+          0.06277512846477623,
+          0.008861963961703303
+        ],
+        "mean_saving": 0.001395420025801286,
+        "max_within_setting_spread": 0.0018125439819414169,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Native run residual": {
+        "parent": [
+          0.08777444978477433,
+          0.12848769401898608
+        ],
+        "candidate": [
+          0.12254178791772574,
+          0.12912873961613514
+        ],
+        "savings": [
+          -0.03476733813295141,
+          -0.0006410455971490592
+        ],
+        "reductions": [
+          -0.39609861660428514,
+          -0.0049891594836649076
+        ],
+        "mean_saving": -0.017704191865050234,
+        "max_within_setting_spread": 0.04071324423421174,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Request administration and residual": {
+        "parent": [
+          0.0005693330022040755,
+          0.00047416696907021105
+        ],
+        "candidate": [
+          0.0005140410212334245,
+          0.0005516259407158941
+        ],
+        "savings": [
+          5.529198097065091e-05,
+          -7.745897164568305e-05
+        ],
+        "reductions": [
+          0.09711711907898796,
+          -0.16335800825091532
+        ],
+        "mean_saving": -1.108349533751607e-05,
+        "max_within_setting_spread": 9.51660331338644e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Request setup and public inputs": {
+        "parent": [
+          0.00030920899007469416,
+          0.00020679100998677313
+        ],
+        "candidate": [
+          0.0002505409938748926,
+          0.0003012930101249367
+        ],
+        "savings": [
+          5.8667996199801564e-05,
+          -9.450200013816357e-05
+        ],
+        "reductions": [
+          0.1897357388788386,
+          -0.4569927877629117
+        ],
+        "mean_saving": -1.7917001969181e-05,
+        "max_within_setting_spread": 0.00010241798008792102,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token input proof": {
+        "parent": [
+          0.03971687500597909,
+          0.041657709021819755
+        ],
+        "candidate": [
+          0.04246262498782016,
+          0.04111191598349251
+        ],
+        "savings": [
+          -0.0027457499818410724,
+          0.0005457930383272469
+        ],
+        "reductions": [
+          -0.06913308213266324,
+          0.013101849601027454
+        ],
+        "mean_saving": -0.0010999784717569128,
+        "max_within_setting_spread": 0.0019408340158406645,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token inputs and endpoint preparation": {
+        "parent": [
+          0.0046019169967621565,
+          0.004157165996730328
+        ],
+        "candidate": [
+          0.004283418005798012,
+          0.004343915992649272
+        ],
+        "savings": [
+          0.00031849899096414447,
+          -0.00018674999591894448
+        ],
+        "reductions": [
+          0.0692100685840783,
+          -0.04492242938237879
+        ],
+        "mean_saving": 6.58744975226e-05,
+        "max_within_setting_spread": 0.0004447510000318289,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Token output proof": {
+        "parent": [
+          0.04295537501457147,
+          0.042848375014727935
+        ],
+        "candidate": [
+          0.04229654200025834,
+          0.04233724999357946
+        ],
+        "savings": [
+          0.0006588330143131316,
+          0.000511125021148473
+        ],
+        "reductions": [
+          0.0153376152365016,
+          0.011928690900711825
+        ],
+        "mean_saving": 0.0005849790177308023,
+        "max_within_setting_spread": 0.00010699999984353781,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "Witness sealing": {
+        "parent": [
+          1.5985037919890601,
+          1.5137074170052074
+        ],
+        "candidate": [
+          1.5504485839919653,
+          1.5396696660027374
+        ],
+        "savings": [
+          0.04805520799709484,
+          -0.02596224899752997
+        ],
+        "reductions": [
+          0.030062617453849444,
+          -0.017151431449609296
+        ],
+        "mean_saving": 0.011046479499782436,
+        "max_within_setting_spread": 0.08479637498385273,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "Write receipt and statement": {
+        "parent": [
+          0.011077833973104134,
+          0.011229374998947605
+        ],
+        "candidate": [
+          0.010930666991043836,
+          0.011092500004451722
+        ],
+        "savings": [
+          0.00014716698206029832,
+          0.00013687499449588358
+        ],
+        "reductions": [
+          0.013284815643347332,
+          0.012189012701838814
+        ],
+        "mean_saving": 0.00014202098827809095,
+        "max_within_setting_spread": 0.00016183301340788603,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      }
+    },
+    "native_labels": {
+      "cli / args + directories + load_export (the digest pass)": {
+        "parent": [
+          0.00024520899751223624,
+          0.00016395800048485398
+        ],
+        "candidate": [
+          0.00019495797459967434,
+          0.0002369590220041573
+        ],
+        "savings": [
+          5.0251022912561893e-05,
+          -7.300102151930332e-05
+        ],
+        "reductions": [
+          0.20493139902035734,
+          -0.44524220412194504
+        ],
+        "mean_saving": -1.1374999303370714e-05,
+        "max_within_setting_spread": 8.125099702738225e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / content, honest stage IN-C inputs, x_in load": {
+        "parent": [
+          0.001063083007466048,
+          0.0006395830132532865
+        ],
+        "candidate": [
+          0.0009212089935317636,
+          0.0008109580085147172
+        ],
+        "savings": [
+          0.00014187401393428445,
+          -0.00017137499526143074
+        ],
+        "reductions": [
+          0.1334552550815892,
+          -0.2679480094221376
+        ],
+        "mean_saving": -1.4750490663573146e-05,
+        "max_within_setting_spread": 0.0004234999942127615,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / owner file, unverified statement, rename": {
+        "parent": [
+          0.011077833973104134,
+          0.011229374998947605
+        ],
+        "candidate": [
+          0.010930666991043836,
+          0.011092500004451722
+        ],
+        "savings": [
+          0.00014716698206029832,
+          0.00013687499449588358
+        ],
+        "reductions": [
+          0.013284815643347332,
+          0.012189012701838814
+        ],
+        "mean_saving": 0.00014202098827809095,
+        "max_within_setting_spread": 0.00016183301340788603,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / seal_chain (every block: load, witness, int16, parity, CS-3)": {
+        "parent": [
+          1.5985037919890601,
+          1.5137074170052074
+        ],
+        "candidate": [
+          1.5504485839919653,
+          1.5396696660027374
+        ],
+        "savings": [
+          0.04805520799709484,
+          -0.02596224899752997
+        ],
+        "reductions": [
+          0.030062617453849444,
+          -0.017151431449609296
+        ],
+        "mean_saving": 0.011046479499782436,
+        "max_within_setting_spread": 0.08479637498385273,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / stage OUT-C values, input endpoint seal, statement": {
+        "parent": [
+          0.0032938749936874956,
+          0.0034023330081254244
+        ],
+        "candidate": [
+          0.0033622090122662485,
+          0.003418208012590185
+        ],
+        "savings": [
+          -6.833401857875288e-05,
+          -1.5875004464760423e-05
+        ],
+        "reductions": [
+          -0.020745783828988874,
+          -0.0046659173064035366
+        ],
+        "mean_saving": -4.210451152175665e-05,
+        "max_within_setting_spread": 0.0001084580144379288,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / the run (prove_classify_run_with: sealing pass, IN-C, 26 blocks, OUT-C)": {
+        "parent": [
+          0.08777444978477433,
+          0.12848769401898608
+        ],
+        "candidate": [
+          0.12254178791772574,
+          0.12912873961613514
+        ],
+        "savings": [
+          -0.03476733813295141,
+          -0.0006410455971490592
+        ],
+        "reductions": [
+          -0.39609861660428514,
+          -0.0049891594836649076
+        ],
+        "mean_saving": -0.017704191865050234,
+        "max_within_setting_spread": 0.04071324423421174,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "cli / tied classifier tables (re-derived from the pinned checkpoint)": {
+        "parent": [
+          6.399999256245792e-05,
+          4.283300950191915e-05
+        ],
+        "candidate": [
+          5.558301927521825e-05,
+          5.6249991757795215e-05
+        ],
+        "savings": [
+          8.41697328723967e-06,
+          -1.3416982255876064e-05
+        ],
+        "reductions": [
+          0.1315152228967137,
+          -0.3132393079985405
+        ],
+        "mean_saving": -2.5000044843181968e-06,
+        "max_within_setting_spread": 2.116698306053877e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 01 SS row sums norm_a (private)": {
+        "parent": [
+          0.05288974996074103,
+          0.05452945514116436
+        ],
+        "candidate": [
+          0.053115289949346334,
+          0.05409191400394775
+        ],
+        "savings": [
+          -0.00022553998860530555,
+          0.0004375411372166127
+        ],
+        "reductions": [
+          -0.004264342122485345,
+          0.008023941117400095
+        ],
+        "mean_saving": 0.00010600057430565357,
+        "max_within_setting_spread": 0.0016397051804233342,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 01m SS row sums norm_m (private)": {
+        "parent": [
+          0.05115354494773783,
+          0.05000079394085333
+        ],
+        "candidate": [
+          0.05029875208856538,
+          0.05127683293540031
+        ],
+        "savings": [
+          0.0008547928591724485,
+          -0.0012760389945469797
+        ],
+        "reductions": [
+          0.016710334739181164,
+          -0.025520374657578934
+        ],
+        "mean_saving": -0.00021062306768726557,
+        "max_within_setting_spread": 0.0011527510068845004,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 02 norm squares zero-check (hosts 01, 01m)": {
+        "parent": [
+          0.007900873984908685,
+          0.007841415965231135
+        ],
+        "candidate": [
+          0.007755833968985826,
+          0.007717625005170703
+        ],
+        "savings": [
+          0.0001450400159228593,
+          0.00012379096006043255
+        ],
+        "reductions": [
+          0.018357464781731437,
+          0.015786812051461378
+        ],
+        "mean_saving": 0.00013441548799164593,
+        "max_within_setting_spread": 5.94580196775496e-05,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 03 D zero-check (hosts 12, 13D)": {
+        "parent": [
+          0.42468891490716487,
+          0.4235538341163192
+        ],
+        "candidate": [
+          0.4233936240489129,
+          0.42303437407827005
+        ],
+        "savings": [
+          0.001295290858251974,
+          0.0005194600380491465
+        ],
+        "reductions": [
+          0.0030499756710982645,
+          0.0012264321467728443
+        ],
+        "mean_saving": 0.0009073754481505603,
+        "max_within_setting_spread": 0.0011350807908456773,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 04 Q zero-check (hosts 09Q, 11)": {
+        "parent": [
+          0.20643183297943324,
+          0.20849016710417345
+        ],
+        "candidate": [
+          0.20904491693363525,
+          0.20837204603594728
+        ],
+        "savings": [
+          -0.0026130839542020112,
+          0.00011812106822617352
+        ],
+        "reductions": [
+          -0.012658338185963559,
+          0.0005665546239749215
+        ],
+        "mean_saving": -0.0012474814429879189,
+        "max_within_setting_spread": 0.002058334124740213,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 05 KV zero-check (hosts 09K, 09V)": {
+        "parent": [
+          0.09904878801899031,
+          0.10051287410897203
+        ],
+        "candidate": [
+          0.10107658387278207,
+          0.10078625194728374
+        ],
+        "savings": [
+          -0.0020277958537917584,
+          -0.0002733778383117169
+        ],
+        "reductions": [
+          -0.02047269728735071,
+          -0.002719829083937363
+        ],
+        "mean_saving": -0.0011505868460517377,
+        "max_within_setting_spread": 0.0014640860899817199,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 06 softmax zero-check (hosts 07, 10)": {
+        "parent": [
+          0.2065106279333122,
+          0.20613012698595412
+        ],
+        "candidate": [
+          0.2070000440289732,
+          0.20783387499977835
+        ],
+        "savings": [
+          -0.0004894160956609994,
+          -0.0017037480138242245
+        ],
+        "reductions": [
+          -0.0023699317587618056,
+          -0.0082654003019186
+        ],
+        "mean_saving": -0.001096582054742612,
+        "max_within_setting_spread": 0.0008338309708051383,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 07 masked row sums + selector (private)": {
+        "parent": [
+          0.05688787793042138,
+          0.05771383095998317
+        ],
+        "candidate": [
+          0.05765429197344929,
+          0.05758058500941843
+        ],
+        "savings": [
+          -0.0007664140430279076,
+          0.0001332459505647421
+        ],
+        "reductions": [
+          -0.01347236126412196,
+          0.002308735156692862
+        ],
+        "mean_saving": -0.00031658404623158276,
+        "max_within_setting_spread": 0.0008259530295617878,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 08 limb zero-check": {
+        "parent": [
+          0.05110949897789396,
+          0.04957816607202403
+        ],
+        "candidate": [
+          0.04900179212563671,
+          0.04832716501550749
+        ],
+        "savings": [
+          0.0021077068522572517,
+          0.001251001056516543
+        ],
+        "reductions": [
+          0.04123904351261364,
+          0.025232903022253134
+        ],
+        "mean_saving": 0.0016793539543868974,
+        "max_within_setting_spread": 0.001531332905869931,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / 09K matmul (private)": {
+        "parent": [
+          0.02378287597093731,
+          0.02399504106142558
+        ],
+        "candidate": [
+          0.024303204991156235,
+          0.024197707913117483
+        ],
+        "savings": [
+          -0.0005203290202189237,
+          -0.00020266685169190168
+        ],
+        "reductions": [
+          -0.0218783052501626,
+          -0.008446197327734889
+        ],
+        "mean_saving": -0.0003614979359554127,
+        "max_within_setting_spread": 0.00021216509048826993,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09Q matmul (private)": {
+        "parent": [
+          0.06683837287710048,
+          0.06712666607927531
+        ],
+        "candidate": [
+          0.06746608295361511,
+          0.06722266497672535
+        ],
+        "savings": [
+          -0.0006277100765146315,
+          -9.599889745004475e-05
+        ],
+        "reductions": [
+          -0.009391462561017722,
+          -0.0014301156761855548
+        ],
+        "mean_saving": -0.00036185448698233813,
+        "max_within_setting_spread": 0.00028829320217482746,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 09V matmul (private)": {
+        "parent": [
+          0.023892585071735084,
+          0.023768541024765
+        ],
+        "candidate": [
+          0.02399116798187606,
+          0.024048624996794388
+        ],
+        "savings": [
+          -9.858291014097631e-05,
+          -0.00028008397202938795
+        ],
+        "reductions": [
+          -0.00412608806644367,
+          -0.011783810025931415
+        ],
+        "mean_saving": -0.00018933344108518213,
+        "max_within_setting_spread": 0.0001240440469700843,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 10 score matmul (private, bilinear)": {
+        "parent": [
+          0.01933633498265408,
+          0.019200456998078153
+        ],
+        "candidate": [
+          0.01939833498909138,
+          0.01927878995775245
+        ],
+        "savings": [
+          -6.200000643730164e-05,
+          -7.833295967429876e-05
+        ],
+        "reductions": [
+          -0.0032063990664683655,
+          -0.00407974454369182
+        ],
+        "mean_saving": -7.01664830558002e-05,
+        "max_within_setting_spread": 0.00013587798457592726,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 11 PV matmul (private, bilinear)": {
+        "parent": [
+          0.018212374940048903,
+          0.018254622962558642
+        ],
+        "candidate": [
+          0.01847950095543638,
+          0.018297793954843655
+        ],
+        "savings": [
+          -0.0002671260153874755,
+          -4.31709922850132e-05
+        ],
+        "reductions": [
+          -0.014667280696053922,
+          -0.002364934755078731
+        ],
+        "mean_saving": -0.00015514850383624434,
+        "max_within_setting_spread": 0.0001817070005927235,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 12 Wo matmul (private)": {
+        "parent": [
+          0.05709283406031318,
+          0.055712876113830134
+        ],
+        "candidate": [
+          0.056116291030775756,
+          0.05626512403250672
+        ],
+        "savings": [
+          0.0009765430295374244,
+          -0.000552247918676585
+        ],
+        "reductions": [
+          0.017104476342964497,
+          -0.00991239291879773
+        ],
+        "mean_saving": 0.00021214755543041974,
+        "max_within_setting_spread": 0.0013799579464830458,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13D down matmul (private)": {
+        "parent": [
+          0.07338070904370397,
+          0.07212529293610714
+        ],
+        "candidate": [
+          0.07358316401951015,
+          0.07302566696307622
+        ],
+        "savings": [
+          -0.00020245497580617666,
+          -0.0009003740269690752
+        ],
+        "reductions": [
+          -0.0027589672877867512,
+          -0.01248347133600802
+        ],
+        "mean_saving": -0.0005514145013876259,
+        "max_within_setting_spread": 0.0012554161075968295,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13G gate matmul (private)": {
+        "parent": [
+          0.05050145910354331,
+          0.04926041600992903
+        ],
+        "candidate": [
+          0.049913834023755044,
+          0.04979737204848789
+        ],
+        "savings": [
+          0.0005876250797882676,
+          -0.0005369560385588557
+        ],
+        "reductions": [
+          0.011635803998919277,
+          -0.010900355337044367
+        ],
+        "mean_saving": 2.533452061470598e-05,
+        "max_within_setting_spread": 0.0012410430936142802,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 13U up matmul (private)": {
+        "parent": [
+          0.044745210121618584,
+          0.04424962503253482
+        ],
+        "candidate": [
+          0.04509208301897161,
+          0.045195839047664776
+        ],
+        "savings": [
+          -0.0003468728973530233,
+          -0.0009462140151299536
+        ],
+        "reductions": [
+          -0.007752179426808238,
+          -0.02138354877435105
+        ],
+        "mean_saving": -0.0006465434562414885,
+        "max_within_setting_spread": 0.000495585089083761,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / 14 F zero-check (hosts 13G, 13U)": {
+        "parent": [
+          0.5510167940810788,
+          0.5536555839935318
+        ],
+        "candidate": [
+          0.5531185010622721,
+          0.5536562079214491
+        ],
+        "savings": [
+          -0.0021017069811932743,
+          -6.239279173314571e-07
+        ],
+        "reductions": [
+          -0.00381423398301,
+          -1.1269242745301136e-06
+        ],
+        "mean_saving": -0.0010511654545553029,
+        "max_within_setting_spread": 0.0026387899124529213,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: allocate + witness planes -> committed rows": {
+        "parent": [
+          0.08132887294050306,
+          0.07969241807586513
+        ],
+        "candidate": [
+          0.0801495420455467,
+          0.07991353995748796
+        ],
+        "savings": [
+          0.0011793308949563652,
+          -0.0002211218816228211
+        ],
+        "reductions": [
+          0.01450076525490666,
+          -0.0027746915824830255
+        ],
+        "mean_saving": 0.00047910450666677207,
+        "max_within_setting_spread": 0.0016364548646379262,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          0.4680940389225725,
+          0.4677053730119951
+        ],
+        "candidate": [
+          0.47065616387408227,
+          0.46759771104552783
+        ],
+        "savings": [
+          -0.002562124951509759,
+          0.00010766196646727622
+        ],
+        "reductions": [
+          -0.005473526126090147,
+          0.00023019185299056856
+        ],
+        "mean_saving": -0.0012272314925212413,
+        "max_within_setting_spread": 0.0030584528285544366,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: exp/act indices + their two histograms": {
+        "parent": [
+          0.0419425800209865,
+          0.04226662893779576
+        ],
+        "candidate": [
+          0.04181491705821827,
+          0.042453416011994705
+        ],
+        "savings": [
+          0.00012766296276822686,
+          -0.00018678707419894636
+        ],
+        "reductions": [
+          0.003043755598829378,
+          -0.004419256488939368
+        ],
+        "mean_saving": -2.9562055715359747e-05,
+        "max_within_setting_spread": 0.0006384989537764341,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: lookup values + the byte histogram": {
+        "parent": [
+          0.13455704096122645,
+          0.13459141700877808
+        ],
+        "candidate": [
+          0.13515845593065023,
+          0.13472174591151997
+        ],
+        "savings": [
+          -0.0006014149694237858,
+          -0.00013032890274189413
+        ],
+        "reductions": [
+          -0.0044695912241195,
+          -0.0009683299696101278
+        ],
+        "mean_saving": -0.00036587193608283997,
+        "max_within_setting_spread": 0.00043671001913025975,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / A: mask + proximity rows (fresh randomness)": {
+        "parent": [
+          0.18213658497552387,
+          0.18180354399373755
+        ],
+        "candidate": [
+          0.18175329186487943,
+          0.18226341798435897
+        ],
+        "savings": [
+          0.0003832931106444448,
+          -0.00045987399062141776
+        ],
+        "reductions": [
+          0.0021044267997884832,
+          -0.0025295105943438524
+        ],
+        "mean_saving": -3.829043998848647e-05,
+        "max_within_setting_spread": 0.000510126119479537,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: LogUp helper inverses (six lookup domains)": {
+        "parent": [
+          0.21467629200196825,
+          0.2134431640151888
+        ],
+        "candidate": [
+          0.21283550100633875,
+          0.21379295800579712
+        ],
+        "savings": [
+          0.0018407909956295043,
+          -0.00034979399060830474
+        ],
+        "reductions": [
+          0.008574728855539516,
+          -0.0016388156173669402
+        ],
+        "mean_saving": 0.0007454985025105998,
+        "max_within_setting_spread": 0.0012331279867794365,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: commit (pcs::commit_zk_owned: encode+Merkle, ONE call)": {
+        "parent": [
+          0.482564207050018,
+          0.4820961289224215
+        ],
+        "candidate": [
+          0.4824884140107315,
+          0.4815520840638783
+        ],
+        "savings": [
+          7.579303928650916e-05,
+          0.0005440448585432023
+        ],
+        "reductions": [
+          0.0001570631186051749,
+          0.0011284987078391362
+        ],
+        "mean_saving": 0.0003099189489148557,
+        "max_within_setting_spread": 0.0009363299468532205,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: exp + activation helper inverses": {
+        "parent": [
+          0.021052547002909705,
+          0.020629959006328136
+        ],
+        "candidate": [
+          0.020662414899561554,
+          0.020296294009312987
+        ],
+        "savings": [
+          0.00039013210334815085,
+          0.0003336649970151484
+        ],
+        "reductions": [
+          0.018531349356171966,
+          0.01617380804842115
+        ],
+        "mean_saving": 0.0003618985501816496,
+        "max_within_setting_spread": 0.0004225879965815693,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: mask rows + the zero-sum rows": {
+        "parent": [
+          0.09153150004567578,
+          0.09148804406868294
+        ],
+        "candidate": [
+          0.0914492049778346,
+          0.09116620899294503
+        ],
+        "savings": [
+          8.229506784118712e-05,
+          0.0003218350757379085
+        ],
+        "reductions": [
+          0.0008990901252587413,
+          0.003517782886431552
+        ],
+        "mean_saving": 0.0002020650717895478,
+        "max_within_setting_spread": 0.0002829959848895669,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / H: release the four witness buffers (S2 drops)": {
+        "parent": [
+          0.03727670799707994,
+          0.03838566699414514
+        ],
+        "candidate": [
+          0.03772670801845379,
+          0.03787424904294312
+        ],
+        "savings": [
+          -0.0004500000213738531,
+          0.00051141795120202
+        ],
+        "reductions": [
+          -0.012071882029097198,
+          0.013323148749246045
+        ],
+        "mean_saving": 3.070896491408348e-05,
+        "max_within_setting_spread": 0.0011089589970652014,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / H: the three table helpers": {
+        "parent": [
+          0.011043834907468408,
+          0.01095996200456284
+        ],
+        "candidate": [
+          0.010987374931573868,
+          0.01096170803066343
+        ],
+        "savings": [
+          5.645997589454055e-05,
+          -1.746026100590825e-06
+        ],
+        "reductions": [
+          0.005112352400012736,
+          -0.0001593095030679779
+        ],
+        "mean_saving": 2.735697489697486e-05,
+        "max_within_setting_spread": 8.387290290556848e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / IO-in endpoint equality": {
+        "parent": [
+          0.043612295092316344,
+          0.044035623053787276
+        ],
+        "candidate": [
+          0.043784704990684986,
+          0.043328000931069255
+        ],
+        "savings": [
+          -0.00017240989836864173,
+          0.0007076221227180213
+        ],
+        "reductions": [
+          -0.003953240663067445,
+          0.01606931101789333
+        ],
+        "mean_saving": 0.00026760611217468977,
+        "max_within_setting_spread": 0.00045670405961573124,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / IO-out endpoint equality": {
+        "parent": [
+          0.04251812395523302,
+          0.042889163858490065
+        ],
+        "candidate": [
+          0.04255812201881781,
+          0.04290183202829212
+        ],
+        "savings": [
+          -3.9998063584789634e-05,
+          -1.2668169802054763e-05
+        ],
+        "reductions": [
+          -0.0009407297374386334,
+          -0.00029536994108471186
+        ],
+        "mean_saving": -2.6333116693422198e-05,
+        "max_within_setting_spread": 0.00037103990325704217,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / M: mask commit (zk::mask_commit, ONE call)": {
+        "parent": [
+          0.03982175004784949,
+          0.03968966592219658
+        ],
+        "candidate": [
+          0.03943599676131271,
+          0.0398110409732908
+        ],
+        "savings": [
+          0.000385753286536783,
+          -0.00012137505109421909
+        ],
+        "reductions": [
+          0.009686999844890416,
+          -0.003058102109807371
+        ],
+        "mean_saving": 0.00013218911772128195,
+        "max_within_setting_spread": 0.0003750442119780928,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / TAB table helper zero-check": {
+        "parent": [
+          0.13528092004708014,
+          0.13583041698439047
+        ],
+        "candidate": [
+          0.13642346000415273,
+          0.13779521005926654
+        ],
+        "savings": [
+          -0.0011425399570725858,
+          -0.00196479307487607
+        ],
+        "reductions": [
+          -0.008445684407490441,
+          -0.01446504485885413
+        ],
+        "mean_saving": -0.001553666515974328,
+        "max_within_setting_spread": 0.0013717500551138073,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / ZS zero-sum row": {
+        "parent": [
+          0.020640917005948722,
+          0.020404335053171962
+        ],
+        "candidate": [
+          0.020526250038528815,
+          0.02073637009016238
+        ],
+        "savings": [
+          0.00011466696741990745,
+          -0.00033203503699041903
+        ],
+        "reductions": [
+          0.005555323311791835,
+          -0.016272769297561718
+        ],
+        "mean_saving": -0.00010868403478525579,
+        "max_within_setting_spread": 0.00023658195277675986,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / frame+sink: enqueue async segment": {
+        "parent": [
+          0.0002585429756436497,
+          0.00026908304425887764
+        ],
+        "candidate": [
+          0.0002764179662335664,
+          0.0002692480047699064
+        ],
+        "savings": [
+          -1.7874990589916706e-05,
+          -1.6496051102876663e-07
+        ],
+        "reductions": [
+          -0.06913740566888904,
+          -0.0006130468438957548
+        ],
+        "mean_saving": -9.019975550472736e-06,
+        "max_within_setting_spread": 1.0540068615227938e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / open A (schedule audit + pcs::open_zk)": {
+        "parent": [
+          0.42234358296263963,
+          0.42221812598290853
+        ],
+        "candidate": [
+          0.4222344581212383,
+          0.42572295799618587
+        ],
+        "savings": [
+          0.00010912484140135348,
+          -0.003504832013277337
+        ],
+        "reductions": [
+          0.0002583793049153694,
+          -0.008300998459311084
+        ],
+        "mean_saving": -0.0016978535859379917,
+        "max_within_setting_spread": 0.0034884998749475926,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / open H (schedule audit + pcs::open_zk)": {
+        "parent": [
+          0.17609674797859043,
+          0.17407312203431502
+        ],
+        "candidate": [
+          0.17498791799880564,
+          0.17589716700604185
+        ],
+        "savings": [
+          0.0011088299797847867,
+          -0.0018240449717268348
+        ],
+        "reductions": [
+          0.006296709010887564,
+          -0.010478613529820307
+        ],
+        "mean_saving": -0.00035760749597102404,
+        "max_within_setting_spread": 0.002023625944275409,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / open M (zk::mask_open, ONE call)": {
+        "parent": [
+          0.024947333033196628,
+          0.02499616815475747
+        ],
+        "candidate": [
+          0.024700705951545388,
+          0.02506795703084208
+        ],
+        "savings": [
+          0.0002466270816512406,
+          -7.178887608461082e-05
+        ],
+        "reductions": [
+          0.009885909701171734,
+          -0.0028719952450370835
+        ],
+        "mean_saving": 8.741910278331488e-05,
+        "max_within_setting_spread": 0.0003672510792966932,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / run: block load + statement check": {
+        "parent": [
+          0.0009794579818844795,
+          0.0009894559625536203
+        ],
+        "candidate": [
+          0.0010132919123861939,
+          0.0010248330945614725
+        ],
+        "savings": [
+          -3.383393050171435e-05,
+          -3.53771320078522e-05
+        ],
+        "reductions": [
+          -0.03454352420163832,
+          -0.035754124839017326
+        ],
+        "mean_saving": -3.460553125478327e-05,
+        "max_within_setting_spread": 1.1541182175278664e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": true,
+        "paired_regressions_beyond_spread": [
+          true,
+          true
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / run: boundary B_(k-1) opening": {
+        "parent": [
+          0.03918225399684161,
+          0.03736971001490019
+        ],
+        "candidate": [
+          0.036722582968650386,
+          0.037038540991488844
+        ],
+        "savings": [
+          0.0024596710281912237,
+          0.00033116902341134846
+        ],
+        "reductions": [
+          0.06277512846477623,
+          0.008861963961703303
+        ],
+        "mean_saving": 0.001395420025801286,
+        "max_within_setting_spread": 0.0018125439819414169,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / run: boundary B_k commitment": {
+        "parent": [
+          0.09077424884890206,
+          0.09058762397035025
+        ],
+        "candidate": [
+          0.09008841402828693,
+          0.09035612700972706
+        ],
+        "savings": [
+          0.0006858348206151277,
+          0.0002314969606231898
+        ],
+        "reductions": [
+          0.0075553896541378325,
+          0.002555503174461887
+        ],
+        "mean_saving": 0.00045866589061915874,
+        "max_within_setting_spread": 0.0002677129814401269,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      },
+      "core / run: drop block": {
+        "parent": [
+          4.774989793077111e-05,
+          4.725094186142087e-05
+        ],
+        "candidate": [
+          4.6083005145192146e-05,
+          4.812702536582947e-05
+        ],
+        "savings": [
+          1.6668927855789661e-06,
+          -8.760835044085979e-07
+        ],
+        "reductions": [
+          0.034908824056454846,
+          -0.018541080238739044
+        ],
+        "mean_saving": 3.954046405851841e-07,
+        "max_within_setting_spread": 2.0440202206373215e-06,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "core / run: witness (CliSource)": {
+        "parent": [
+          0.014546043035807088,
+          0.014774832874536514
+        ],
+        "candidate": [
+          0.01462333305971697,
+          0.014570710016414523
+        ],
+        "savings": [
+          -7.729002390988171e-05,
+          0.00020412285812199116
+        ],
+        "reductions": [
+          -0.005313474167484702,
+          0.013815578142598414
+        ],
+        "mean_saving": 6.341641710605472e-05,
+        "max_within_setting_spread": 0.00022878983872942626,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / request prove": {
+        "parent": [
+          0.0005693330022040755,
+          0.00047416696907021105
+        ],
+        "candidate": [
+          0.0005140410212334245,
+          0.0005516259407158941
+        ],
+        "savings": [
+          5.529198097065091e-05,
+          -7.745897164568305e-05
+        ],
+        "reductions": [
+          0.09711711907898796,
+          -0.16335800825091532
+        ],
+        "mean_saving": -1.108349533751607e-05,
+        "max_within_setting_spread": 9.51660331338644e-05,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / stage_in tokens": {
+        "parent": [
+          0.03971687500597909,
+          0.041657709021819755
+        ],
+        "candidate": [
+          0.04246262498782016,
+          0.04111191598349251
+        ],
+        "savings": [
+          -0.0027457499818410724,
+          0.0005457930383272469
+        ],
+        "reductions": [
+          -0.06913308213266324,
+          0.013101849601027454
+        ],
+        "mean_saving": -0.0010999784717569128,
+        "max_within_setting_spread": 0.0019408340158406645,
+        "both_savings_exceed_spread": false,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          true,
+          false
+        ],
+        "candidate_range_below_parent": false
+      },
+      "scope / stage_out tokens": {
+        "parent": [
+          0.04295537501457147,
+          0.042848375014727935
+        ],
+        "candidate": [
+          0.04229654200025834,
+          0.04233724999357946
+        ],
+        "savings": [
+          0.0006588330143131316,
+          0.000511125021148473
+        ],
+        "reductions": [
+          0.0153376152365016,
+          0.011928690900711825
+        ],
+        "mean_saving": 0.0005849790177308023,
+        "max_within_setting_spread": 0.00010699999984353781,
+        "both_savings_exceed_spread": true,
+        "both_regress_beyond_spread": false,
+        "paired_regressions_beyond_spread": [
+          false,
+          false
+        ],
+        "candidate_range_below_parent": true
+      }
+    }
+  }
+}
