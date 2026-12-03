@@ -5,24 +5,11 @@ bring to Victor. Everything else runs on rules he has already set, or on the con
 when Victor answers an item, record the ruling in `ZK60_DECISIONS.md` the same day and strike the item here. The order
 of all other work is in `WORK_ORDER.md`.
 
-## 1. Confirm or change the rulings given as his proxy
+## 1. Rulings given as his proxy: confirmed
 
-The collaborator filling in for Victor gave these. Each is in force and being acted on, but marked "Victor's own
-confirmation pending" in `ZK60_DECISIONS.md`. One answer per line is enough: confirm, or change.
-
-| Ruling | In one line | State today |
-|---|---|---|
-| D85 | Small receipt: no large generated data published; the two Lean statements come next | conditions met; Lean for J under way |
-| D87 | *(Removed from the public record on 2026-12-04: not a technical ruling.)* | — | — | — |
-| D88 | The 8B speed changes go into a real 8B serving path, later, not on the M3 Ultra | not started (needs other hardware) |
-| D89 | Small receipt next: the GPU offload of batch 4, then a denser first fold or narrower first stage | for Sol and Astra at their reset |
-| D90 | Build the 8B small receipt | built: 38.4 MB a request against 818.7 MB |
-| D91 | Merge the 8B speed bundle | merged, switches off by default |
-| D92 | Independent CPU checks may run in parallel under the guard | guard change not yet made |
-| D93 | Servers recover in-process from an internal crash and quarantine the failing path | for the service, not yet built |
-| D95 | Explore the faster protocol, candidate A then B, on its own branch, never trading soundness or privacy for speed | for Sol and Astra at their reset |
-| D96 | The checker skips a repeated check on a pinned, unmodifiable block | built; 17% faster checking; audited |
-| D97 | Write the GPU kernels once with CubeCL, so one source serves Apple and NVIDIA | part 1 passed on Apple; NVIDIA test open |
+**Confirmed by Victor on 2026-12-03** (relayed at the console): D85 (its parts 2 and 3; part 1 was withdrawn), D87,
+D88, D89, D90, D91, D92, D93, D95, D96 and D97, as recorded in `ZK60_DECISIONS.md`. Under D95 he holds candidates C, D
+and E for now.
 
 ## 2. Privacy acceptance (P1) for the profile clients will use
 
