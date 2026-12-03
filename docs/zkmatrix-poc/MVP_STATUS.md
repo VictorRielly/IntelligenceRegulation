@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 12:35 UTC, receipt size, endpoint readers (tick 95) [READ from the code by the researcher; citations checked
+    by Claude]:** no reader of the run capture bundle takes the external endpoint fields as one plane (the bundle writes
+    them once, `run_capture.rs:3209-3222`, and nothing parses them), so a joint 8B endpoint changes one field's meaning
+    and its builders. The cost would land in Lean: two checkers read the endpoint row count as one number
+    (`CheckR13Block.lean:390`, `RunStgShieldInstCheck.lean:355`). No decision needed.
     **Dec 3, 11:29 UTC, speed, headline after Targets 1, 1b and 2 [MEASURED by Astra on a quiet machine; read by Claude]:**
     trained J proves 26.15 positions a second (six lanes; 54 receipts verified), against 3,583.59 for matched raw BF16
     inference: an overhead factor of 137 (194.5 on Nov 30). The unit is padded positions: each request proves 128 positions

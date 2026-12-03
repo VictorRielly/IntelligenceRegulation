@@ -2,6 +2,15 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-03: Claude researcher tick 95, who reads the capture bundle's endpoint facts and the sibling export (claude-cycle, queue item 152)
+
+**PASS on the bundle, reading only** (no web); no run, no build, no Git. Triage material (a stacked or joint endpoint changes the statement, proof bytes, verifier and Lean; owner's ruling needed). Clock at writing 2026-12-03T12:36Z.
+[Handoff](handoffs/20261203-claude-tick95-sibling-export-readers.md).
+- **No reader takes the header's `external_rows` / `external_data_rows` or the two roots as one plane** (eleven rows of readers; the key `external_endpoints` is written once, `run_capture.rs:3209-3222`, and matched by no parser). A stacked endpoint changes one field's meaning (`data_rows`) and its builders; the token and classifier headers fill the `external_*` fields but never emit them (they have per-endpoint records already).
+- **Fail branch met only off the run path:** `zk60_opus_io_capture.py:340-401` and `zk60_native_capture.py:28-34` recompute endpoint rows from constants (7 a plane) but read archived FFN and t32 PoC captures, not the run bundle; they would refuse a stacked profile by name.
+- **New reader (not in the item):** the L17 corpus's `e_rows` (`lean_l17_export_tests.rs:869`) is used as one number by `CheckR13Block.lean:390` and `RunStgShieldInstCheck.lean:355` (`cbBndRows = e_rows + 1`, both planes). That is where a stacked endpoint costs a Lean restatement; it belongs with item 150.
+- Test T-X1 not scheduled. No effect on words or tokens/s. Not verified: every line of the two scripts and the privacy-gate test file; name search only.
+
 ## 2026-12-03: Claude researcher tick 94, what a retained histogram record adds per block at 8B with HL_HOST_FAST_W2=1 (claude-cycle, queue item 151)
 
 **PASS, reading and arithmetic only** (no web); no run, no build, no Git. Triage material (the figure bears on the benchmark overlay's witness budget; nothing here changes what the prover commits, proof bytes, the verifier or Lean). Clock at writing 2026-12-03T08:48Z.
