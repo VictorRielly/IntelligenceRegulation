@@ -756,3 +756,7 @@ import ZK60Formal.B6bFirstRoot
 import ZK60Formal.B6bFirstJoin
 import ZK60Formal.CountW16ChainStep
 import ZK60Formal.CodeHandoffStep
+import ZK60Formal.Lib.Schedule
+import ZK60Formal.Lib.CoinShift
+import ZK60Formal.Lib.Budget
+import ZK60Formal.Lib.IOPComponent

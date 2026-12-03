@@ -91,6 +91,20 @@ fn lean(run: &mut Run) -> Result<(), String> {
             todo.push(stem.to_string());
         }
     }
+    // The D102 component library (formal/ZK60Formal/Lib/, any depth): every module is checked.
+    let mut lib_dirs = vec![(dir.join("Lib"), "Lib".to_string())];
+    while let Some((d, prefix)) = lib_dirs.pop() {
+        let Ok(rd) = fs::read_dir(&d) else { continue };
+        for e in rd {
+            let e = e.map_err(|e| e.to_string())?;
+            let name = e.file_name().to_string_lossy().into_owned();
+            if e.path().is_dir() {
+                lib_dirs.push((e.path(), format!("{prefix}.{name}")));
+            } else if let Some(stem) = name.strip_suffix(".lean") {
+                todo.push(format!("{prefix}.{stem}"));
+            }
+        }
+    }
     if todo.is_empty() {
         return Err("no B6b*.lean / J*.lean modules found under formal/ZK60Formal".into());
     }
@@ -100,16 +114,18 @@ fn lean(run: &mut Run) -> Result<(), String> {
         if !seen.insert(stem.clone()) {
             continue;
         }
-        let path = dir.join(format!("{stem}.lean"));
+        let path = dir.join(format!("{}.lean", stem.replace('.', "/")));
         let text = fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
         if text.contains("\ndef main ") {
             with_main.push(format!("ZK60Formal.{stem}"));
         }
+        // Every module an `import` line names (one line may name several).
         for line in text.lines() {
-            if let Some(rest) = line.strip_prefix("import ZK60Formal.") {
-                let m = rest.split_whitespace().next().unwrap_or("");
-                if !m.is_empty() && dir.join(format!("{m}.lean")).is_file() {
-                    todo.push(m.to_string());
+            if let Some(rest) = line.strip_prefix("import ") {
+                for m in rest.split_whitespace().filter_map(|t| t.strip_prefix("ZK60Formal.")) {
+                    if dir.join(format!("{}.lean", m.replace('.', "/"))).is_file() {
+                        todo.push(m.to_string());
+                    }
                 }
             }
         }
