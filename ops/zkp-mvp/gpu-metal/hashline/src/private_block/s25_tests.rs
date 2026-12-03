@@ -3106,9 +3106,9 @@ fn no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_
     // (one commit-phase stream on the calling thread, one per fork inside its
     // worker), which the D55 tests count at run time (`ForkStats::generators`)
     let roles: Vec<&str> = d55_sites.iter().map(|(_, f)| f.as_str()).collect();
-    assert_eq!(roles, vec!["prove_one", "prove_forks_inner"], "the D55 fork run's generator sites moved; classify the new one: {d55_sites:?}");
+    assert_eq!(roles, vec!["prove_one", "prove_forks_inner_with_hooks"], "the D55 fork run's generator sites moved; classify the new one: {d55_sites:?}");
     eprintln!(
-        "S25 W-8(7) D55: the opt-in fork run's two generator sites are both `ZkRng::from_os` — {} in `ForkCtx::prove_one` (ONE per fork, built in its worker) and {} in `prove_forks_inner` (ONE for the commit phase, on the calling thread): L + 1 OS generators per run, none seeded, no ZkConfig",
+        "S25 W-8(7) D55: the opt-in fork run's two generator sites are both `ZkRng::from_os` — {} in `ForkCtx::prove_one` (ONE per fork, built in its worker) and {} in `prove_forks_inner_with_hooks` (ONE for the commit phase, on the calling thread; `prove_forks_inner` is a delegating wrapper): L + 1 OS generators per run, none seeded, no ZkConfig",
         d55_sites[0].0, d55_sites[1].0
     );
 }
@@ -3223,19 +3223,22 @@ fn the_generator_is_never_cloned_and_each_prover_constructs_exactly_one() {
         let end = body[1..].find("\n}\n").map(|i| i + 2).unwrap_or(body.len());
         body[..end].to_string()
     };
-    for (signature, what, hands_on) in [("fn prove_forks_inner(", "the commit phase (prove_forks_inner)", "&mut rng0"), ("    fn prove_one(", "one fork (ForkCtx::prove_one)", "&mut rng,")] {
+    for (signature, what, hands_on) in [("fn prove_forks_inner_with_hooks(", "the commit phase (prove_forks_inner_with_hooks)", "&mut rng0"), ("    fn prove_one(", "one fork (ForkCtx::prove_one)", "&mut rng,")] {
         let body = body_of(signature);
         assert_eq!(body.matches("ZkRng::from_os").count(), 1, "D55 {what} does not construct exactly one generator");
         assert_eq!(body.matches("ZkRng::new").count(), 0, "D55 {what} constructs a seeded generator");
         assert_eq!(body.matches("rng.clone()").count() + body.matches("rng0.clone()").count(), 0, "D55 {what} clones its generator");
         assert!(body.contains(hands_on), "D55 {what} does not hand its one generator on by mutable reference");
     }
-    let inner = body_of("fn prove_forks_inner(");
+    let wrapper = body_of("fn prove_forks_inner(");
+    assert_eq!(wrapper.matches("ZkRng").count(), 0, "D55 prove_forks_inner wrapper must construct no generator");
+    assert_eq!(wrapper.matches("prove_forks_inner_with_hooks(").count(), 1, "D55 prove_forks_inner wrapper must delegate to prove_forks_inner_with_hooks");
+    let inner = body_of("fn prove_forks_inner_with_hooks(");
     let (made, dropped, phase2) = (inner.find("ZkRng::from_os").expect("the commit generator"), inner.find("drop(rng0);").expect("the commit generator is dropped"), inner.find("PHASE 2").expect("phase 2"));
     assert!(made < dropped && dropped < phase2, "D55: the commit phase's generator is not dropped before the forks start, so it could be shared with them");
     let ctx = fork_src.find("struct ForkCtx<'c> {").map(|s| &fork_src[s..s + fork_src[s..].find("\n}\n").expect("the struct closes")]).expect("ForkCtx is gone");
     assert!(!ctx.contains("ZkRng"), "D55: the fork workers' shared context carries a generator: {ctx}");
-    eprintln!("S25 W-8(5) D55 (amended for the opt-in fork run): ONE from_os generator per prover thread — the commit phase's in prove_forks_inner (dropped before PHASE 2) and each fork's in ForkCtx::prove_one (built in its worker) — each handed on by &mut, none cloned, the workers' shared context carries none: L + 1 per run");
+    eprintln!("S25 W-8(5) D55 (amended for the opt-in fork run): ONE from_os generator per prover thread — the commit phase's in prove_forks_inner_with_hooks (dropped before PHASE 2; prove_forks_inner only delegates) and each fork's in ForkCtx::prove_one (built in its worker) — each handed on by &mut, none cloned, the workers' shared context carries none: L + 1 per run");
 }
 
 /// **What W-8 still OWES, and to whom** — so that the work list's row is not
