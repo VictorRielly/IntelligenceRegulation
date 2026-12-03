@@ -37,11 +37,12 @@ builds. It does not cover J or GPU proving.
 - **Whether a profile's Lean statements meet the production rule (D63).** Each is proved about a Lean model, with
   listed limits (README, "Formal verification"). Whether that meets the rule is his ruling, profile by profile, first
   for W16R2 and later for J.
-- **(Resolved without a ruling, 2026-12-03: J's first-rung budget.)** All first rungs summed reach about 2^-99.47,
-  above D63's query-free 2^-100, but Antigravity's Audit M (source reading, 03:24 UTC) found that D66(4)'s path-wise
-  accounting charges only the doomed block's zone (a maximum over hand-off paths, as W16R2 already uses), and one
-  block's zone fits at about 2^-101.3. What remains is a Lean proof step, not a ruling. It returns here only if that
-  proof fails.
+- **J's first-rung budget (2026-12-03): no ruling needed if one Lean step lands.** All first rungs summed reach about
+  2^-99.47, above D63's query-free 2^-100. Audit M showed that path-wise accounting charges only the doomed block's zone,
+  which fits at about 2^-101.3. But the path-wise chain theorems it cited (`fs_chain_sound_of_zpath`) were found the same
+  night to be vacuous as stated (the model chain's encoder has no instance; kernel trace 11:16 UTC), so the accounting
+  needs its code-chain version, about four theorems, scheduled. The zone lemmas themselves (`ZComposed`,
+  `trSum_zone_le`) are sound and reused. It returns here only if that code-chain theorem cannot be proved.
 - **The joint endpoint for the 8B small receipt** (research ticks 85, 87, 89): one commitment for the input and output
   ends. It needs no change to the commitment scheme, but it is a protocol change with its own geometry and Lean. Build
   it or not.
