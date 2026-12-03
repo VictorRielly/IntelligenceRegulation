@@ -23,12 +23,14 @@ What `run` does for one command:
      guarded jobs plus this one fits the budget, live MemAvailable covers the
      job plus a margin, swap is unused, (gpu) the card reads idle and
      readable, and (cpu/gpu/build) the host drive holding the VM disk and the
-     Windows page file has at least the disk floor free.  Optional, OFF by default: first-come-first-served for the
-     budget, switched on by `touch <state>/fifo.on` (every guard, next poll) or
-     ZK60_GUARD_FIFO=1 (one process; =0 keeps a process out).  With it on, an
-     older waiter that is blocked by the declared budget counts as if it were
-     already running when a newer job is admitted (tickets under <state>/queue/,
-     held under flock, so a dead waiter's ticket is reaped);
+     Windows page file has at least the disk floor free.  Optional, OFF by default:
+     first-come-first-served for heavy jobs waiting only for the heavy slot,
+     with separate budget reservations.
+     Enable with `touch <state>/fifo.on` (this host, on the next poll) or set
+     ZK60_GUARD_FIFO=1 for every participating guard (=0 opts one out).
+     Waiting heavy jobs keep their place even while a heavy job is live. A
+     ticket for heavy order alone does not reserve RAM from light jobs. Tickets
+     are held under flock, so a dead waiter's ticket is reaped;
   2. then takes the flock files the detached-run protocol already uses, so
      guarded jobs and old-style `flock /tmp/zk-heavy.lock cmd` wrappers
      serialize together.  cpu, gpu AND build jobs all hold /tmp/zk-heavy.lock (a
@@ -149,11 +151,10 @@ def _env_secs(name: str, default: float) -> float:
 
 
 # Admission wait and FIFO queue (2026-10-21).  A waiting job re-checks admission
-# every ADMIT_POLL_SECS.  Its ticket counts for newer jobs only while its heartbeat
-# is fresh (TICKET_STALE_SECS: a hung or stopped waiter stops reserving), for at most
-# FIFO_MAX_PRIORITY_SECS of reservation in total (a job that can never fit, e.g.
-# behind a long-lived light job, cannot stall the queue forever), and, once its own
-# verdict says "go", for READY_GRACE_SECS while it takes the heavy lock.
+# every ADMIT_POLL_SECS. A fresh ticket (TICKET_STALE_SECS) can reserve a place
+# in heavy order and/or the declared memory budget, for at most
+# FIFO_MAX_PRIORITY_SECS total. READY_GRACE_SECS only limits the separate
+# budget reservation once a job's own verdict says "go".
 ADMIT_POLL_SECS = _env_secs("ZK60_GUARD_POLL_SECS", 5.0)
 TICKET_STALE_SECS = _env_secs("ZK60_GUARD_TICKET_STALE_SECS", 60.0)
 FIFO_MAX_PRIORITY_SECS = _env_secs("ZK60_GUARD_FIFO_MAX_PRIORITY_SECS", 3600.0)
@@ -811,21 +812,22 @@ _RESERVING_KINDS = {"budget", "fifo-budget", "mem", "swap", "fifo-heavy"}
 def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                        ahead: list[dict] | tuple = ()) -> list[tuple[str, str]]:
     """(kind, text) reasons the job cannot start right now; empty list = admit.
-    `ahead` are older waiters holding a FIFO reservation: they count as if they were
-    already running (declared budget, one heavy job at a time) but not against live
-    MemAvailable, which they have not used yet."""
+    `ahead` are older waiters with separate budget and heavy-order reservations.
+    Neither reservation consumes live MemAvailable."""
     mem = meminfo()
     reasons: list[tuple[str, str]] = []
     live = _live_jobs(jobs_dir)
     committed = sum(j["need_gib"] for j in live)
-    reserved = sum(t["need_gib"] for t in ahead)
+    budget_ahead = [t for t in ahead if t.get("budget_priority", True)]
+    heavy_ahead = [t for t in ahead if t["class"] in HEAVY_CLASSES and t.get("heavy_order", True)]
+    reserved = sum(t["need_gib"] for t in budget_ahead)
     budget = budget_gib(mem)
     if committed + need_gib > budget + 1e-9:
         who = ", ".join(f"{j['label']}({j['class']},{j['need_gib']:g}G)" for j in live)
         reasons.append(("budget", f"budget: {committed:g}+{need_gib:g} GiB > {budget:.1f} GiB "
                                   f"with live [{who}]"))
     elif committed + reserved + need_gib > budget + 1e-9:
-        who = ", ".join(f"{t['label']}({t['class']},{t['need_gib']:g}G)" for t in ahead)
+        who = ", ".join(f"{t['label']}({t['class']},{t['need_gib']:g}G)" for t in budget_ahead)
         reasons.append(("fifo-budget", f"fifo: {committed:g}+{reserved:g} reserved+{need_gib:g} "
                                        f"GiB > {budget:.1f} GiB; older queued jobs go first [{who}]"))
     avail = mem["MemAvailable"] / GIB
@@ -862,8 +864,8 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                                         "free space there first)")))
         if any(j["class"] in HEAVY_CLASSES for j in live):
             reasons.append(("heavy", "another heavy guarded job is live (one heavy job at a time)"))
-        elif any(t["class"] in HEAVY_CLASSES for t in ahead):
-            who = ", ".join(t["label"] for t in ahead if t["class"] in HEAVY_CLASSES)
+        elif heavy_ahead:
+            who = ", ".join(t["label"] for t in heavy_ahead)
             reasons.append(("fifo-heavy", f"fifo: an older queued heavy job goes first [{who}]"))
     return reasons
 
@@ -886,9 +888,9 @@ def _fifo_on() -> bool:
 
 def _queue_ahead(my_name: str | None) -> list[dict]:
     """Waiters older than `my_name` (all of them if None) that currently hold a FIFO
-    reservation.  A ticket counts only while its guard holds its flock (the kernel
-    drops it when the guard dies; such tickets are reaped here), its heartbeat is
-    fresh, and, for a waiter taking its locks, within its ready grace."""
+    reservation. A ticket counts only while its guard holds its flock (the kernel
+    drops it when the guard dies; such tickets are reaped here) and its heartbeat
+    is fresh. Ready grace applies only to the declared budget reservation."""
     if not _fifo_on():
         return []
     qdir = STATE_DIR / "queue"
@@ -921,11 +923,16 @@ def _queue_ahead(my_name: str | None) -> list[dict]:
                     t = json.loads(os.read(fd, 1 << 16).decode())
                     need = float(t["need_gib"])
                     until = t.get("priority_until")
-                    if (t.get("priority") is True and math.isfinite(need) and need > 0
-                            and t_now - float(t["heartbeat"]) <= TICKET_STALE_SECS
-                            and (until is None or t_now <= float(until))):
-                        out.append({"label": str(t.get("label")), "class": str(t.get("class")),
-                                    "need_gib": need, "run_id": t.get("run_id")})
+                    budget_priority = t.get("priority") is True and (until is None or t_now <= float(until))
+                    cls = str(t.get("class"))
+                    # Old tickets can still reserve the budget and were already
+                    # treated as ordered heavy waiters when they reserved it.
+                    heavy_order = cls in HEAVY_CLASSES and (budget_priority or t.get("heavy_order") is True)
+                    if ((budget_priority or heavy_order) and math.isfinite(need) and need > 0
+                            and t_now - float(t["heartbeat"]) <= TICKET_STALE_SECS):
+                        out.append({"label": str(t.get("label")), "class": cls,
+                                    "need_gib": need, "run_id": t.get("run_id"),
+                                    "budget_priority": budget_priority, "heavy_order": heavy_order})
                 except (ValueError, TypeError, KeyError, AttributeError, UnicodeDecodeError):
                     pass  # half-written or foreign: never reserves
                 continue
@@ -939,7 +946,7 @@ def _queue_ahead(my_name: str | None) -> list[dict]:
 
 
 class _Ticket:
-    """This waiter's place in the FIFO queue: <state>/queue/<enqueue_ns>-<run_id>.ticket,
+    """This waiter's place in the FIFO queue: <state>/queue/<number>-<run_id>.ticket,
     created under a temporary name, locked, then renamed (so a published ticket is always
     locked by a live guard), updated in place under the admission lock, and removed at
     admission or exit.  Older guard versions never read this directory.  Any failure here
@@ -947,7 +954,7 @@ class _Ticket:
 
     def __init__(self, run_id: str, label: str, cls: str, need: float, enq_ns: int,
                  ident: dict):
-        self.name = f"{enq_ns:020d}-{run_id}.ticket"
+        self.name: str | None = None
         self.fd: int | None = None
         self.path: Path | None = None
         self.broken = False
@@ -957,7 +964,7 @@ class _Ticket:
                     "pid_ns": ident.get("pid_ns"),
                     "guard_starttime_ticks": ident.get("guard_starttime_ticks"),
                     "enqueued": iso(enq_ns / 1e9), "enqueued_ns": enq_ns, "state": "new",
-                    "priority": False, "priority_until": None, "priority_secs": 0.0,
+                    "priority": False, "heavy_order": False, "priority_until": None, "priority_secs": 0.0,
                     "priority_expired": False, "heartbeat": now(), "reasons": []}
 
     def _create(self) -> None:
@@ -967,12 +974,20 @@ class _Ticket:
             os.chmod(qdir, 0o1777)
         except OSError:
             pass
+        # Publication runs under admit.lock. Allocate above every existing
+        # ticket even if the wall clock moved backward, without a counter file.
+        number = time.time_ns()
+        for old in qdir.iterdir():
+            prefix, sep, suffix = old.name.partition("-")
+            if sep and suffix.endswith(".ticket") and len(prefix) == 20 and prefix.isascii() and prefix.isdecimal():
+                number = max(number, int(prefix) + 1)
+        name = f"{number:020d}-{self.rec['run_id']}.ticket"
         tmp = qdir / f".new-{self.rec['run_id']}"
         fd = os.open(tmp, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o666)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             os.write(fd, json.dumps(self.rec).encode())
-            os.rename(tmp, qdir / self.name)  # same inode: the lock comes along
+            os.rename(tmp, qdir / name)  # same inode: the lock comes along
         except BaseException:
             os.close(fd)
             try:
@@ -980,24 +995,29 @@ class _Ticket:
             except OSError:
                 pass
             raise
-        self.fd, self.path = fd, qdir / self.name
+        self.name, self.fd, self.path = name, fd, qdir / name
 
     def publish(self, state: str, kinds: set[str], reasons: list[str]) -> None:
         """Record this waiter's latest verdict.  Call under the admission lock."""
         if self.broken:
             return
         t = now()
-        if self.rec["priority"] and self.last_update is not None:
+        if (self.rec["priority"] or self.rec["heavy_order"]) and self.last_update is not None:
             self.rec["priority_secs"] = round(self.rec["priority_secs"] + t - self.last_update, 1)
         prio = state == "ready" or (state == "waiting" and _reserves(kinds))
-        if prio and self.rec["priority_secs"] > FIFO_MAX_PRIORITY_SECS:
+        # Keep the existing work-conserving policy for waiters blocked by
+        # live RAM, disk or GPU telemetry rather than by the heavy slot.
+        ordered = self.rec["class"] in HEAVY_CLASSES and (
+            state == "ready" or (state == "waiting" and bool(kinds) and kinds <= {"heavy", "fifo-heavy"})
+        )
+        if (prio or ordered) and self.rec["priority_secs"] > FIFO_MAX_PRIORITY_SECS:
             if not self.rec["priority_expired"]:
                 log(f"fifo: reservation released after {self.rec['priority_secs']:.0f}s "
                     "(FIFO_MAX_PRIORITY_SECS); newer jobs may start first again")
             self.rec["priority_expired"] = True
         if self.rec["priority_expired"]:
-            prio = False
-        self.rec.update(state=state, priority=prio, heartbeat=t,
+            prio = ordered = False
+        self.rec.update(state=state, priority=prio, heavy_order=ordered, heartbeat=t,
                         reasons=[r[:300] for r in reasons[:6]],
                         priority_until=(t + READY_GRACE_SECS) if state == "ready" else None)
         self.last_update = t
@@ -1022,13 +1042,13 @@ class _Ticket:
         except OSError:
             pass
         os.close(self.fd)
-        self.fd = None
+        self.name = self.fd = self.path = None
 
 
-def _flock_wait(path: Path, deadline: float | None, what: str, stop: dict):
+def _flock_wait(path: Path, deadline: float | None, what: str, stop: dict, *, try_once: bool = False):
     """Acquire an exclusive flock on `path`, polling so a timeout or a
-    termination signal can interrupt the wait.  Returns the fd, or None on
-    timeout; raises Stopped on a signal."""
+    termination signal can interrupt the wait. Returns the fd, or None on
+    timeout or a failed one-shot try; raises Stopped on a signal."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
     try:
@@ -1044,7 +1064,7 @@ def _flock_wait(path: Path, deadline: float | None, what: str, stop: dict):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return fd
         except BlockingIOError:
-            if deadline and now() >= deadline:
+            if try_once or (deadline and now() >= deadline):
                 os.close(fd)
                 return None
             if now() - last > 60:
@@ -1188,15 +1208,23 @@ def cmd_run(args: argparse.Namespace) -> int:
                 if registered:
                     break
                 if not reasons:
+                    # In FIFO mode return to admission between external lock
+                    # attempts. This refreshes the ticket without leaving it
+                    # stale behind a legacy wrapper holding a flock.
+                    try_once = ticket is not None and not ticket.broken and _fifo_on()
                     for name in spec["locks"]:  # order heavy -> build, as always
-                        fd = _flock_wait(LOCKS[name], deadline, str(LOCKS[name]), stop)
+                        fd = _flock_wait(LOCKS[name], deadline, str(LOCKS[name]), stop, try_once=try_once)
                         if fd is None:
-                            return refuse(f"could not take {LOCKS[name]} within {args.wait_secs:g}s")
+                            if not try_once:
+                                return refuse(f"could not take {LOCKS[name]} within {args.wait_secs:g}s")
+                            reasons = [f"{LOCKS[name]} is held"]
+                            break
                         lock_fds.append(fd)
-                    reasons, registered = admit_once(final=True)
-                    if registered:
-                        break
-                    release_locks()  # lost the race: let others in, go back to waiting
+                    else:
+                        reasons, registered = admit_once(final=True)
+                        if registered:
+                            break
+                    release_locks()  # release any partial or raced acquisition
                 if deadline and now() >= deadline:
                     return refuse("after waiting: " + "; ".join(reasons))
                 if now() - last > 60:
