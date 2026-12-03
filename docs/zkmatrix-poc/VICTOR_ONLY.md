@@ -37,12 +37,12 @@ builds. It does not cover J or GPU proving.
 - **Whether a profile's Lean statements meet the production rule (D63).** Each is proved about a Lean model, with
   listed limits (README, "Formal verification"). Whether that meets the rule is his ruling, profile by profile, first
   for W16R2 and later for J.
-- **J's first-rung budget (2026-12-03): no ruling needed if one Lean step lands.** All first rungs summed reach about
-  2^-99.47, above D63's query-free 2^-100. Audit M showed that path-wise accounting charges only the doomed block's zone,
-  which fits at about 2^-101.3. But the path-wise chain theorems it cited (`fs_chain_sound_of_zpath`) were found the same
-  night to be vacuous as stated (the model chain's encoder has no instance; kernel trace 11:16 UTC), so the accounting
-  needs its code-chain version, about four theorems, scheduled. The zone lemmas themselves (`ZComposed`,
-  `trSum_zone_le`) are sound and reused. It returns here only if that code-chain theorem cannot be proved.
+- **(Resolved, 2026-12-03: J's first-rung budget; no ruling needed.)** All first rungs summed reach about 2^-99.47,
+  above D63's query-free 2^-100, but path-wise accounting charges only the doomed block's zone, which fits at about
+  2^-101.3. That is now a theorem on the code's real bounded chain (`FSPathCodec.fs_codec_path_run_first_target_J`,
+  gated 14:34 UTC), replacing the model-chain lemmas found vacuous the same night. Instantiating its premises on the
+  deployed J transcript (J's schedule, the transcript-to-codec bridge, the zone premises, the per-round bound) is part
+  of J's ongoing production Lean work, not a decision.
 - **The joint endpoint for the 8B small receipt** (research ticks 85, 87, 89): one commitment for the input and output
   ends. It needs no change to the commitment scheme, but it is a protocol change with its own geometry and Lean. Build
   it or not.
