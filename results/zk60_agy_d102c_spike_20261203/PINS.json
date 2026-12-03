@@ -1,0 +1,151 @@
+{
+  "record_id": "zk60_agy_d102c_spike_20261203",
+  "date_utc": "2026-12-03",
+  "decision_ref": "D102(c) P0 Aeneas/Charon spike",
+  "verdict": "PASS",
+  "bridge_status": {
+    "FieldBridge": "unconditional shipped-code equality (13 core Fp/Fp2 ops; axioms: propext, Classical.choice, Quot.sound only)",
+    "BatBridge": "conditional refinement under SplitFirstSpec and TupleEqSpec (2 opaque Aeneas stdlib axioms: Slice::split_first and 3-tuple PartialEq; follow-up discharges via concrete stdlib models without editing shipped bat_kernel.rs)"
+  },
+  "repo_head": "c32c804aadfbbe8a0e0295de226a4d34d7ed9a11",
+  "toolchains": {
+    "lean": "leanprover/lean4:v4.34.1",
+    "mathlib4_rev": "v4.34.1",
+    "charon_rustc_nightly": "nightly-2026-11-25-aarch64-apple-darwin",
+    "charon_rustc_version": "rustc 1.102.0-nightly (739adecd4 2026-11-24)"
+  },
+  "upstream_aeneas": {
+    "repo": "AeneasVerif/aeneas",
+    "release_tag": "nightly-2026.12.03-bdd300b",
+    "commit": "bdd300bddcc9704c6c46273d38478ed30af1c5f3",
+    "bundled_charon_commit": "c15e066e00d7e4968a743d5095aa8e14e5a7c530",
+    "tarball": "aeneas-macos-aarch64.tar.gz",
+    "tarball_sha256": "84929e0bb26ef0653e282254ab6abb87b5aa0d22ee5b33f3874c8f41c604bfc7",
+    "tarball_bytes": 158091818,
+    "aeneas_bin_sha256": "f1ced728d395e1ff3c0672d084e7aaa934db905eda30a56b4896fcfb26edd034",
+    "bundled_charon_bin_sha256": "23ddd5d22805b85b8895e3d404d8b472c22bc91ed4157aaf76bfd9d45592fc9",
+    "bundled_charon_driver_sha256": "37fcc8d9eea952d4952c1f1acbff3c9812528d91af75b87facd53a66e9dc0fc1"
+  },
+  "source_rust_pins": {
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs": {
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "bytes": 12976,
+      "lines": 367
+    },
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": {
+      "sha256": "f8d0ef510d347073ce71973df28c0e49bb77b9917ea17c2fc03aaa7e29453ede",
+      "bytes": 13159,
+      "lines": 355
+    }
+  },
+  "record_files": {
+    "aeneas-v434-compat.patch": {
+      "sha256": "002718bb68320dcdb8eb16b97bc07563ca742ef09b3e9bdc081422af16be7c81",
+      "bytes": 2531,
+      "lines": 49
+    },
+    "field-while-loops.patch": {
+      "sha256": "c05718f73065608de64aa89b0f15d7ab434f8fd1d535e4eb4d5541c35efdd67b",
+      "bytes": 1854,
+      "lines": 65
+    },
+    "bat_spike_lib.rs": {
+      "sha256": "8d495ebc5353d9daf76f59ab13b974eaa004cc04cb96e3c0bc3e616cbd3ac388",
+      "bytes": 1687,
+      "lines": 43
+    },
+    "lakefile.toml": {
+      "sha256": "68a509e681f689a01a7d6331a81721e4ce4658f2b2078da531f527f991f27629",
+      "bytes": 556,
+      "lines": 31
+    },
+    "lean-toolchain": {
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "bytes": 25,
+      "lines": 1
+    },
+    "AXIOMS_OUTPUT.txt": {
+      "sha256": "0408cda5a0605c42b86c5187a7ebb4e9c1a8f44185d7cc9f44334d89590d1064",
+      "bytes": 1949,
+      "lines": 31
+    },
+    "lean/FieldSpikeWhile.lean": {
+      "sha256": "7eb15e7bb5e8af21fe351bae5e0a0e3c2c74a800ae86648cb11110683cf06753",
+      "bytes": 33283,
+      "lines": 907
+    },
+    "lean/BatSpike.lean": {
+      "sha256": "6945c790889a8e8d31ac5bb59d1277de10f1b34326710d241791579c6f2d004e",
+      "bytes": 36837,
+      "lines": 943
+    },
+    "lean/FieldBridge.lean": {
+      "sha256": "6cd6ce8787ce38ed5ee6f86e0a522831e407d8c4a6a0c2cbef8ab89b72188b41",
+      "bytes": 23507,
+      "lines": 516
+    },
+    "lean/BatBridge.lean": {
+      "sha256": "b417d08ad65bf561dca2d6909022c6277c11ca0cbba8c5019f7b96fbd0a367ed",
+      "bytes": 46697,
+      "lines": 842
+    },
+    "lean/AxiomsCheck.lean": {
+      "sha256": "7f5c3c8d4f26c42f383266ed769249c64e9fa792b0013986141627e2657ab3b0",
+      "bytes": 739,
+      "lines": 20
+    }
+  },
+  "guard_runs": [
+    {
+      "run_id": "4c80e2910da0",
+      "label": "agy-d102c-extract",
+      "description": "Unmodified field.rs (33/35 fns) + unmodified pre/post-1b add_eq_slice Charon+Aeneas extraction",
+      "exit": 0,
+      "wall_s": 4,
+      "peak_rss_gib": 0.3
+    },
+    {
+      "run_id": "f58db9f6f806",
+      "label": "agy-d102c-extract-while",
+      "description": "12-line while-loop field.rs Charon+Aeneas extraction (35/35 fns, 0 errors, 0 sorry)",
+      "exit": 0,
+      "wall_s": 0.61
+    },
+    {
+      "run_id": "32130f027e88",
+      "label": "agy-d102c-aeneas-v434",
+      "description": "Full 1,773-module upstream Aeneas (11-line v4.34.1 patch) + FieldSpikeWhile + BatSpike build on Lean v4.34.1 + mathlib4 v4.34.1",
+      "exit": 0,
+      "wall_s": 56,
+      "peak_rss_gib": 18.43
+    },
+    {
+      "run_id": "f6903650f350",
+      "label": "agy-d102c-bridges10",
+      "description": "Final build of FieldBridge + BatBridge (3,693/3,693 jobs) + AxiomsCheck.lean",
+      "exit": 0,
+      "wall_s": 8,
+      "peak_rss_gib": 4.28
+    }
+  ],
+  "kill_rules": {
+    "v4_34_1_interop_max_500_loc": {
+      "measured": "11 lines patched (7 non-test + 4 test examples)",
+      "status": "PASS"
+    },
+    "proof_to_rust_loc_max_5x": {
+      "measured_field_vs_prod": "516 / 240 = 2.15x (516 / ~172 proved-method LoC = 3.00x)",
+      "measured_combined_no_dup": "(516 + 312) / (240 + 21) = 3.17x",
+      "measured_small_kernel_caveat": "312 / 21 = 14.9x on 21-line mutable-slice add_eq_slice alone (includes 62 LoC reusable slice helpers)",
+      "status": "PASS"
+    },
+    "rust_perf_impact_max_1pct": {
+      "measured": "0.0% (0 edits to add_eq_slice or hot Fp/Fp2 paths; 12-line while-loop rewrite only in cold batch_inverse*)",
+      "status": "PASS"
+    },
+    "target1b_reproof_max_60min": {
+      "measured": "~10 min proof edit + 8 s Lean check (1-line ring identity scale - scale*x = scale*(1-x))",
+      "status": "PASS"
+    }
+  }
+}

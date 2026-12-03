@@ -1,0 +1,31 @@
+Guard run: agy-d102c-bridges10 (run=f6903650f350, exit=0, child_wall=8s, peak_rss=4.28G, 3693/3693 jobs)
+Command: lake --offline build FieldBridge BatBridge && lake --offline env lean AxiomsCheck.lean
+
+'D102.FieldBridge.Fp.new_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.add_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.neg_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.reduce128_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.mul_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.pow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp.inv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp2.add_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp2.sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp2.neg_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp2.mul_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.FieldBridge.Fp2.inv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D102.BatBridge.add_eq_slice_pre1b_eq_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ bat_spike.TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq,
+ bat_spike.core.slice.Slice.split_first]
+'D102.BatBridge.add_eq_slice_eq_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ bat_spike.TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq,
+ bat_spike.core.slice.Slice.split_first]
+'D102.BatBridge.add_eq_slice_eq_eqWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ bat_spike.TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq,
+ bat_spike.core.slice.Slice.split_first]

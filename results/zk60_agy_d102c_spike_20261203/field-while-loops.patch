@@ -1,0 +1,65 @@
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs
+@@ -121,14 +121,18 @@
+     if n == 0 { return; }
+     let mut prefix = Vec::with_capacity(n);
+     let mut acc = Fp::ONE;
+-    for v in vals.iter() {
++    let mut i = 0;
++    while i < n {
+         prefix.push(acc);
+-        acc = acc.mul(*v);
++        acc = acc.mul(vals[i]);
++        i += 1;
+     }
+     let mut inv = acc.inv();
+-    for i in (0..n).rev() {
+-        let v = vals[i];
+-        vals[i] = inv.mul(prefix[i]);
++    let mut j = n;
++    while j > 0 {
++        j -= 1;
++        let v = vals[j];
++        vals[j] = inv.mul(prefix[j]);
+         inv = inv.mul(v);
+     }
+ }
+@@ -214,14 +218,18 @@
+     if n == 0 { return; }
+     let mut prefix = Vec::with_capacity(n);
+     let mut acc = Fp2::ONE;
+-    for v in vals.iter() {
++    let mut i = 0;
++    while i < n {
+         prefix.push(acc);
+-        acc = acc.mul(*v);
++        acc = acc.mul(vals[i]);
++        i += 1;
+     }
+     let mut inv = acc.inv();
+-    for i in (0..n).rev() {
+-        let v = vals[i];
+-        vals[i] = inv.mul(prefix[i]);
++    let mut j = n;
++    while j > 0 {
++        j -= 1;
++        let v = vals[j];
++        vals[j] = inv.mul(prefix[j]);
+         inv = inv.mul(v);
+     }
+ }
+@@ -231,8 +239,12 @@
+ /// otherwise uses exactly the existing batch inversion arithmetic. Empty is OK.
+ /// Like the rest of this field API, callers must supply canonical Fp limbs.
+ pub fn batch_inverse2_checked(vals: &mut [Fp2]) -> Result<(), &'static str> {
+-    if vals.iter().any(|v| v.is_zero()) {
+-        return Err("zero extension-field batch denominator");
++    let mut i = 0;
++    while i < vals.len() {
++        if vals[i].is_zero() {
++            return Err("zero extension-field batch denominator");
++        }
++        i += 1;
+     }
+     batch_inverse2(vals);
+     Ok(())
