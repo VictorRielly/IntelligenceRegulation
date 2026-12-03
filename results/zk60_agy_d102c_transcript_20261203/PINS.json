@@ -1,0 +1,43 @@
+{
+  "artifact": "D102(c) Phase 1 \u2014 Aeneas/Charon Rust-to-Lean Transcript Bridge",
+  "date_utc": "2026-12-03",
+  "lean_toolchain": "leanprover/lean4:v4.34.1",
+  "guard_runs": {
+    "standalone_build_and_axioms_pass": {
+      "label": "agy-d102c-transcript16",
+      "run_id": "da1cfd888e05",
+      "exit": 0,
+      "child_wall_s": 21,
+      "peak_rss_gib": 4.43,
+      "theorems_checked": 28,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "shipped_sources_sha256": {
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/transcript.rs": "9f6e6d8bf495c686d72c2085ccdc32961db39137cf049972b5870008cfb2a377",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/hashtag.rs": "71bf33150a296c2ce4da49d189c6d84a9f741b9ada1ef2488711938cffd6b651",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+    "formal/ZK60Formal/ExecTranscript.lean": "88a05700453d9d42530f0e34dd8e57d57f9d1a8bfdf70d9b263fe123d4433af8",
+    "formal/ZK60Formal/ExecField.lean": "c587f3e4e2d469cb20b786b4f84ee01281058b89e20facd43f391f514ca8267e",
+    "formal/ZK60Formal/ExecBlake3.lean": "b9710f123ac5b8a8a67f5e120edc8c1241d9ed3f218a9998015f86bdfaf54dff"
+  },
+  "packaged_files_sha256": {
+    "README.md": "3af35fdc02c60c29993297a5c0736151b5a943952f4effa404186315ca9c2c19",
+    "TRANSCRIPT_AXIOMS_OUTPUT.txt": "9b2ad0a9480f4174b47b3e7c65e9fa09347ea7bd72816e0d5569d8c453104c2d",
+    "lean/TranscriptAxiomsCheck.lean": "d02ed1cf256350053e635e850cfbb16fd5cd0b5a43a677ce9f4fc011883f5cd8",
+    "lean/TranscriptBridge.lean": "ad62bf879ccdc3e06cbe69c70d81e5ec6b25235a4725ca07eb438ae82c18dd80",
+    "lean/TranscriptSpikeSplit/Funs.lean": "a6fd82d352edd64dd19716882bc2fae959a9634c12b523d53f836b7f5edf648b",
+    "lean/TranscriptSpikeSplit/FunsExternal.lean": "470a873a666d57a71d3025d7296d0dac0adc3a5097a29a838b4026646da8d744",
+    "lean/TranscriptSpikeSplit/Types.lean": "52c9e8762cc0214c892afb4403673802ce31a94114e1e2ec3c9f17f047640dd3",
+    "rust/transcript_spike/Cargo.toml": "3d41d69cb27ece1100089cc643138a95b2cf14234d6fe343bae589811d7c1748",
+    "rust/transcript_spike/src/blake3.rs": "f446bd7f2f14e955dce3e32e34014ed1f0dad82d605dce08ec70966eaf1cd1a4",
+    "rust/transcript_spike/src/field.rs": "b580ca72e8bde581c27fb54b3e666f85e7892d5608937505cbaf91d370c3de51",
+    "rust/transcript_spike/src/hashtag.rs": "fc087dd4e90c74fc123254e1d4db90ef47ba5106864f036695ba9b9e87a123b8",
+    "rust/transcript_spike/src/lib.rs": "584c4f5cd922bdcf03f692b55cdea99aebe8bb1d907f9b6b735e35561a086a0d",
+    "rust/transcript_spike/src/transcript.rs": "f1e9bec30044641aaa51d1c2d00b504007f575c3cc2a40810815bb70f9e32d12"
+  }
+}

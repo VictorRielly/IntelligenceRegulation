@@ -1,0 +1,30 @@
+import TranscriptBridge
+
+#print axioms D102.TranscriptBridge.field_fp_new_eq
+#print axioms D102.TranscriptBridge.field_reduce128_eq
+#print axioms D102.TranscriptBridge.field_fp_from_u128_eq
+#print axioms D102.TranscriptBridge.u64_to_le_bytes_eq
+#print axioms D102.TranscriptBridge.u128_from_le_bytes_val
+#print axioms D102.TranscriptBridge.u64_from_le_bytes_val
+#print axioms D102.TranscriptBridge.field_fp_to_bytes_eq
+#print axioms D102.TranscriptBridge.field_fp2_to_bytes_eq
+#print axioms D102.TranscriptBridge.blake3_hasher_update_eq
+#print axioms D102.TranscriptBridge.blake3_hasher_finalize_eq
+#print axioms D102.TranscriptBridge.Transcript.new_eq
+#print axioms D102.TranscriptBridge.Transcript.new_tagged_eq
+#print axioms D102.TranscriptBridge.Transcript.absorb_eq
+#print axioms D102.TranscriptBridge.Transcript.absorb_u64_eq
+#print axioms D102.TranscriptBridge.Transcript.absorb_fp_eq
+#print axioms D102.TranscriptBridge.Transcript.absorb_fp2_eq
+#print axioms D102.TranscriptBridge.Transcript.squeeze_bytes_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_fp_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_fp2_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_fp2_vec_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_indices_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_indices_not_pow2
+#print axioms D102.TranscriptBridge.Transcript.state_eq
+#print axioms D102.TranscriptBridge.Transcript.counter_eq
+#print axioms D102.TranscriptBridge.Transcript.fs_key_eq
+#print axioms D102.TranscriptBridge.Transcript.try_clone_state_eq
+#print axioms D102.TranscriptBridge.Transcript.challenge_fp2_eq_fp2Chal
+#print axioms D102.TranscriptBridge.transcript_concrete_witness
