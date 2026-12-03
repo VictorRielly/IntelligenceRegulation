@@ -760,3 +760,5 @@ import ZK60Formal.Lib.Schedule
 import ZK60Formal.Lib.CoinShift
 import ZK60Formal.Lib.Budget
 import ZK60Formal.Lib.IOPComponent
+import ZK60Formal.Lib.CommitComponent
+import ZK60Formal.Lib.Fork
