@@ -1,0 +1,36 @@
+{
+  "revision": "5a889c5abf92a8f028f0dce07eb012673a90cd2f",
+  "first_parent": "a276e5c7d5a76041dcdce96d1bc3587f520830ad",
+  "tree": "5ecf1a5c60cfe62f312f40eae85561dd11b3f371",
+  "native": "f84ac923ec2678cbdc5ec3ea4ac77c11efb3b62f",
+  "parent_native": "e45176bbd128d169f3d695d94c612e52ab0bfd60",
+  "recorded_utc": "2026-12-03T05:47:52Z",
+  "metal_test_build": "14962d9edb90",
+  "cpu_only_build": "1a5b9f6801ef",
+  "hashline_lib_bins": {
+    "guard": "c56978254df9",
+    "passed": 1090,
+    "failed": 0,
+    "ignored": 170
+  },
+  "wide_native_focused": {
+    "1": {
+      "guard": "b64d5b357cca",
+      "passed": 5
+    },
+    "3": {
+      "guard": "40b6304fc9fb",
+      "passed": 5
+    },
+    "8": {
+      "guard": "b461a5555d56",
+      "passed": 5
+    }
+  },
+  "wide_native_full": {
+    "guard": "41158dbc232e",
+    "passed": 39,
+    "failed": 0,
+    "ignored": 1
+  }
+}

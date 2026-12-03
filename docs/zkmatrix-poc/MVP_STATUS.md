@@ -978,6 +978,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 09:12 UTC, speed, Target 3b (D101) [MEASURED by Astra on a quiet machine]: dropped by its own rule.** Fusing
+    the W2 terminal sibling leaves is byte-identical and does run (1.15 billion fused pairs a J request), but it saves only
+    3.7 to 4.0% of the first-W2 step on J and 4.9 to 6.0% on the 8B small receipt, short of the 5% line on both sides
+    registered before timing. Record: `results/zk60_astra_d101_target3b_20261203/`. Next: the corrected Target 3a's timing.
     **Dec 3, 08:49 UTC, speed, 8B memory (tick 94) [DERIVED from the code by the researcher; citations and arithmetic
     checked by Claude]:** with the fast host W2 path on, each 8B block also keeps a histogram record of 0.92 to 1.02 MB
     (0.31 to 0.34% of its 296 MB plane charge; 1 to 4 activation groups, the real count not yet found). Charging it moves

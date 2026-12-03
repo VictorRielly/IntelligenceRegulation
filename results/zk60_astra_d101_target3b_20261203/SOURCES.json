@@ -1,0 +1,321 @@
+{
+  "platform": {
+    "machine": "arm64",
+    "system": "Darwin",
+    "macos": "26.5"
+  },
+  "coordinator_gate": {
+    "revision": "5a889c5abf92a8f028f0dce07eb012673a90cd2f",
+    "first_parent": "a276e5c7d5a76041dcdce96d1bc3587f520830ad",
+    "tree": "5ecf1a5c60cfe62f312f40eae85561dd11b3f371",
+    "native": "f84ac923ec2678cbdc5ec3ea4ac77c11efb3b62f",
+    "parent_native": "e45176bbd128d169f3d695d94c612e52ab0bfd60",
+    "recorded_utc": "2026-12-03T05:47:52Z",
+    "metal_test_build": "14962d9edb90",
+    "cpu_only_build": "1a5b9f6801ef",
+    "hashline_lib_bins": {
+      "guard": "c56978254df9",
+      "passed": 1090,
+      "failed": 0,
+      "ignored": 170
+    },
+    "wide_native_focused": {
+      "1": {
+        "guard": "b64d5b357cca",
+        "passed": 5
+      },
+      "3": {
+        "guard": "40b6304fc9fb",
+        "passed": 5
+      },
+      "8": {
+        "guard": "b461a5555d56",
+        "passed": 5
+      }
+    },
+    "wide_native_full": {
+      "guard": "41158dbc232e",
+      "passed": 39,
+      "failed": 0,
+      "ignored": 1
+    }
+  },
+  "fixture": {
+    "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+    "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+    "planes": 52
+  },
+  "parent": {
+    "native": {
+      "revision": "a276e5c7d5a76041dcdce96d1bc3587f520830ad",
+      "native_sha256": "cfedc536c2fcb29f6d4f21a89e2db9f6714858e3b8f8e91daa8783f8b25a68bd",
+      "native_file_count": 367,
+      "resident_sha256": "c4524dbb44bec1ab2063390aa123e7a8621bbe20c1b2806be5947c49c744a763",
+      "resident_patch_sha256": "6c5e251fbc56d83f3e8aa3ec5b5aebc31289ba14aecd29ce07c238069e8599b0",
+      "reference": {
+        "files": 368,
+        "source_sha256": "253ab6a472e860df07cbb133ec0abe82a80cdabc1480a2fbe0caf6662e4754cc",
+        "patch_sha256": "84d63259a3271c534503ad08109993db280c03a27320b4f76990861e405d7c68"
+      },
+      "adapted_instrumented_patch_sha256": "0fe7afdb23900abaa067dad8963bd8daf7d3eee4de8e167d01b83302b498362d",
+      "instrumented": {
+        "files": 368,
+        "source_sha256": "a2efe28c11bcf38968b05c8c355b8c9cc5b0f6d18b04803ec0d51e2d1327e459",
+        "patch_sha256": "b3aafcbdf89e74e27c6a0e21fd76051957acc1375145458d37023abaeaf568f6"
+      }
+    },
+    "measurement": {
+      "binaries": {
+        "reference-metal": {
+          "bytes": 4423616,
+          "sha256": "41332a8fe2b87bf0d55b39d26ccc621bc6dda3c6b1dc0b729e73d7eb377be930",
+          "source_sha256": "c4524dbb44bec1ab2063390aa123e7a8621bbe20c1b2806be5947c49c744a763",
+          "source_files": 367
+        },
+        "reference-cpu": {
+          "bytes": 3543280,
+          "sha256": "07d2dce686f6c6a4599e9307f30adfd9b046b502e4edbcadc92c467bb58da7b5",
+          "source_sha256": "c4524dbb44bec1ab2063390aa123e7a8621bbe20c1b2806be5947c49c744a763",
+          "source_files": 367
+        },
+        "instrumented-metal": {
+          "bytes": 4461504,
+          "sha256": "5ac79a779a8990cd7d0989a54056d18b64286f6d0d28d1c125ff0abca3580189",
+          "source_sha256": "3b5a5ce8c93d2fc2acf1cddd27aae6dcadc86f0f4ea415e734ab596351b2cb14",
+          "source_files": 368
+        },
+        "instrumented-cpu": {
+          "bytes": 3581296,
+          "sha256": "79fc4b088e8c9378fec45c3b69d427659bfad28b6fe256aae2c92fedcd8886e7",
+          "source_sha256": "3b5a5ce8c93d2fc2acf1cddd27aae6dcadc86f0f4ea415e734ab596351b2cb14",
+          "source_files": 368
+        },
+        "reference-J31": {
+          "sha256": "87c333b138dcc04aeaf20d7ce6740ba3c8a3a1aeff385d827d7fbd70440fde2f",
+          "bytes": 27105504
+        },
+        "instrumented-J31": {
+          "sha256": "ff038717135406aded7e2a3d4923c91993ab57cec2373c7f770cabf5f2abadaf",
+          "bytes": 27130464
+        }
+      },
+      "guards": [
+        {
+          "run_id": "e4c4ae252ce7",
+          "label": "d100-instrumented-examples",
+          "class": "build",
+          "ts_end": "2026-12-03T07:34:22Z",
+          "child_wall_seconds": 126.75090312957764,
+          "peak_rss_gib": 2.01,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 226.41
+        },
+        {
+          "run_id": "78e680d4ed8b",
+          "label": "d100-instrumented-tests",
+          "class": "build",
+          "ts_end": "2026-12-03T07:37:44Z",
+          "child_wall_seconds": 202.20002508163452,
+          "peak_rss_gib": 5.24,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 223.44
+        },
+        {
+          "run_id": "6c4904c7f821",
+          "label": "d100-reference-examples",
+          "class": "build",
+          "ts_end": "2026-12-03T07:28:53Z",
+          "child_wall_seconds": 130.31005096435547,
+          "peak_rss_gib": 2.04,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 226.4
+        },
+        {
+          "run_id": "ffb3a28aca00",
+          "label": "d100-reference-tests",
+          "class": "build",
+          "ts_end": "2026-12-03T07:32:15Z",
+          "child_wall_seconds": 201.78698897361755,
+          "peak_rss_gib": 5.22,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 223.47
+        }
+      ],
+      "timers": {
+        "revision": "a276e5c7d5a76041dcdce96d1bc3587f520830ad",
+        "standard_source_sha256": "a2efe28c11bcf38968b05c8c355b8c9cc5b0f6d18b04803ec0d51e2d1327e459",
+        "instrumented_source_sha256": "702f7d2472c7250336ad82b40268b5b40c3092e4b0eb80132cb490c58243f7b8",
+        "archived_subphase_patch_sha256": "9c148cc18878515aaf6292ab88accdb066c67aedb8fe382badeeaa6f64de2f25",
+        "applied_subphase_patch_sha256": "6c4763dec6cc5fcde73f78fb68c6889e20699ac3fd2525fad14f1bc41fd58f2c",
+        "omitted_s25_inventory_hunk_sha256": "be1a52829c9020caa3e1b6220fc2ceb461db43e8df4844f4747577caa3164eb3",
+        "changed": {
+          "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_classify.rs": "4c7eb1b57bd5c61abcd5168a80fd884ae018cdc4404fdcdb4f6d1d0070e27e2e",
+          "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": "83e391380d97129e094521e5c518c7aef1a126efdb5290ce39a922f96cd08bd9",
+          "ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs": "1324178e9ad26f38069342e721593d50be73af54e727b1c365925fd298bd24ac",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "5d8e028e780120135b35a6fde7b9807e8b6c2dc0651e97d5f18c89723accbd48",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "8cce8f1d1bcc59574a8e7e8e55e088f9906adbd885de827e4c355727f4eea19b",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "e17b05773a36e2e662ca79d46b8de62e58b5c4b41bb6e521a9c54747d8154209",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "2a5b5fd5e4dad663078afbf938626b1e57a17ae5c2dcbaf9c75997b1010d2c5e",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "ad081ce87c42f037b597da169c229164b715bbb930e079e373c2283de3acf36b",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/ah_trace.rs": "2a869d321ab5c8c52ff19139d466848698471c643ca181c319a456ee129e7ca9"
+        },
+        "runners": {
+          "threeb.py": {
+            "before": "1d6a5eb17eae9804ef2cb307973a40bc62d1c1ada2ed5c768899fb22e9cb6732",
+            "after": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536"
+          },
+          "j31.py": {
+            "before": "9635f3535646b8ff36faa381eb7931eb95f75c9c80268a8d9cd63b3f1d374084",
+            "after": "21daab786004187d1df9ec846d96c720c08e5b172b612dbdc04a7d1040bec9be"
+          },
+          "run_window.py": {
+            "before": "ecfc8bf72e8b91c5576616d8c0918bbe3ff31819582668490721db3cf8d04fcf",
+            "after": "4d693ddeae860717cc780dc0b4e5c7fbda0a66f23d7a8ba3f31e838806c77b3d"
+          }
+        }
+      }
+    }
+  },
+  "candidate": {
+    "native": {
+      "revision": "5a889c5abf92a8f028f0dce07eb012673a90cd2f",
+      "native_sha256": "62a77242ca6a13b0f62a8cd129878a8370daebdfa8a961c813fa09161752baa5",
+      "native_file_count": 367,
+      "resident_sha256": "3c5952e2a29e4f60a015fadf4e8117235d0bd5be9595b6ee8f2d669888f1dfdc",
+      "resident_patch_sha256": "6c5e251fbc56d83f3e8aa3ec5b5aebc31289ba14aecd29ce07c238069e8599b0",
+      "reference": {
+        "files": 368,
+        "source_sha256": "b49129e7c314c8d8560ee8c93aab32e40e418ac2593e463fd7897a887a50e901",
+        "patch_sha256": "84d63259a3271c534503ad08109993db280c03a27320b4f76990861e405d7c68"
+      },
+      "adapted_instrumented_patch_sha256": "0fe7afdb23900abaa067dad8963bd8daf7d3eee4de8e167d01b83302b498362d",
+      "instrumented": {
+        "files": 368,
+        "source_sha256": "2a91dd4a303b5d989b9ca97143a3e81786db42d1a2c8c0d433cf238fe41bfcf6",
+        "patch_sha256": "b3aafcbdf89e74e27c6a0e21fd76051957acc1375145458d37023abaeaf568f6"
+      }
+    },
+    "measurement": {
+      "binaries": {
+        "reference-metal": {
+          "bytes": 4424400,
+          "sha256": "8ac232a5b837425c3605bb6836249a1b266cac3c7451f3ddb5cf6c33ec85fe1f",
+          "source_sha256": "3c5952e2a29e4f60a015fadf4e8117235d0bd5be9595b6ee8f2d669888f1dfdc",
+          "source_files": 367
+        },
+        "reference-cpu": {
+          "bytes": 3560576,
+          "sha256": "affae3afad145cd69abd1ee29d578732c362c74dc36b772e836034c17e024b32",
+          "source_sha256": "3c5952e2a29e4f60a015fadf4e8117235d0bd5be9595b6ee8f2d669888f1dfdc",
+          "source_files": 367
+        },
+        "instrumented-metal": {
+          "bytes": 4462288,
+          "sha256": "c8ec0f2ce43e5e09b75a81f2d82f7ee0f04c37f80cab8275aab561cda6e4fba2",
+          "source_sha256": "936fb1a3bcd53c02de01723857f04fa18decb9c25239a05846afaf8653c1ab85",
+          "source_files": 368
+        },
+        "instrumented-cpu": {
+          "bytes": 3582096,
+          "sha256": "b3ef724e3a7fecade335726eb138d28c01382338c814f0c0112ecb67f5d0580f",
+          "source_sha256": "936fb1a3bcd53c02de01723857f04fa18decb9c25239a05846afaf8653c1ab85",
+          "source_files": 368
+        },
+        "reference-J31": {
+          "sha256": "552d11c57672fa39ff9e8d2280234d3453f113f0b97d583b63e60e83644b3e68",
+          "bytes": 27123024
+        },
+        "instrumented-J31": {
+          "sha256": "727cd77e594cd025467554423d45caf9051d11a134fd250cb05602d1344ed5ae",
+          "bytes": 27131472
+        }
+      },
+      "guards": [
+        {
+          "run_id": "3a46fd91dbfe",
+          "label": "d100-instrumented-examples",
+          "class": "build",
+          "ts_end": "2026-12-03T07:45:23Z",
+          "child_wall_seconds": 126.43978118896484,
+          "peak_rss_gib": 2.05,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 226.36
+        },
+        {
+          "run_id": "6e810bc4d89d",
+          "label": "d100-instrumented-tests",
+          "class": "build",
+          "ts_end": "2026-12-03T07:48:45Z",
+          "child_wall_seconds": 202.60735893249512,
+          "peak_rss_gib": 5.23,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 223.44
+        },
+        {
+          "run_id": "60e280b5827d",
+          "label": "d100-reference-examples",
+          "class": "build",
+          "ts_end": "2026-12-03T07:39:54Z",
+          "child_wall_seconds": 129.77005314826965,
+          "peak_rss_gib": 2.05,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 226.52
+        },
+        {
+          "run_id": "4319cc7dc6cd",
+          "label": "d100-reference-tests",
+          "class": "build",
+          "ts_end": "2026-12-03T07:43:16Z",
+          "child_wall_seconds": 201.93711686134338,
+          "peak_rss_gib": 5.22,
+          "peak_vram_mib": null,
+          "min_mem_available_gib": 223.41
+        }
+      ],
+      "timers": {
+        "revision": "5a889c5abf92a8f028f0dce07eb012673a90cd2f",
+        "standard_source_sha256": "2a91dd4a303b5d989b9ca97143a3e81786db42d1a2c8c0d433cf238fe41bfcf6",
+        "instrumented_source_sha256": "a8ae46df8dcfd0ab85072653e9933e60aa2b56026a516424fc362ac18300fab9",
+        "archived_subphase_patch_sha256": "9c148cc18878515aaf6292ab88accdb066c67aedb8fe382badeeaa6f64de2f25",
+        "applied_subphase_patch_sha256": "6c4763dec6cc5fcde73f78fb68c6889e20699ac3fd2525fad14f1bc41fd58f2c",
+        "omitted_s25_inventory_hunk_sha256": "be1a52829c9020caa3e1b6220fc2ceb461db43e8df4844f4747577caa3164eb3",
+        "changed": {
+          "ops/zkp-mvp/gpu-metal/hashline/examples/zk60_classify.rs": "4c7eb1b57bd5c61abcd5168a80fd884ae018cdc4404fdcdb4f6d1d0070e27e2e",
+          "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs": "83e391380d97129e094521e5c518c7aef1a126efdb5290ce39a922f96cd08bd9",
+          "ops/zkp-mvp/gpu-metal/hashline/src/private_block/d100_j31.rs": "1324178e9ad26f38069342e721593d50be73af54e727b1c365925fd298bd24ac",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "5d8e028e780120135b35a6fde7b9807e8b6c2dc0651e97d5f18c89723accbd48",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "8cce8f1d1bcc59574a8e7e8e55e088f9906adbd885de827e4c355727f4eea19b",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat.rs": "92edfd35a7e04873f3c71aad46b3b87b265063bf3b00c9b54cba9712631f7f2b",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": "4cc1113d85da24d901c6086e6f69ba7c6cc6b9990bb27bffef6248712d206315",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower.rs": "ad081ce87c42f037b597da169c229164b715bbb930e079e373c2283de3acf36b",
+          "ops/zkp-mvp/gpu-metal/wide/row_fold/native/ah_trace.rs": "2a869d321ab5c8c52ff19139d466848698471c643ca181c319a456ee129e7ca9"
+        },
+        "runners": {
+          "threeb.py": {
+            "before": "1d6a5eb17eae9804ef2cb307973a40bc62d1c1ada2ed5c768899fb22e9cb6732",
+            "after": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536"
+          },
+          "j31.py": {
+            "before": "9635f3535646b8ff36faa381eb7931eb95f75c9c80268a8d9cd63b3f1d374084",
+            "after": "21daab786004187d1df9ec846d96c720c08e5b172b612dbdc04a7d1040bec9be"
+          },
+          "run_window.py": {
+            "before": "ecfc8bf72e8b91c5576616d8c0918bbe3ff31819582668490721db3cf8d04fcf",
+            "after": "4d693ddeae860717cc780dc0b4e5c7fbda0a66f23d7a8ba3f31e838806c77b3d"
+          }
+        }
+      }
+    }
+  },
+  "ordinary_parent_reuse": {
+    "previous_revision": "e5f0955c06035327bf26173ea3bc51d43e2f9c3b",
+    "requested_revision": "a276e5c7d5a76041dcdce96d1bc3587f520830ad",
+    "native_sha256": "cfedc536c2fcb29f6d4f21a89e2db9f6714858e3b8f8e91daa8783f8b25a68bd",
+    "guards": {
+      "build": "d930c8de66c2",
+      "compute": "e825546dfb95"
+    },
+    "ordered_sha256": "e55c817f08365814197eb791e16e2c583e2049743e7accd2ee4cab46f6043822"
+  },
+  "actual_hit_census_recipe_sha256": "317a7802c237367050b99187c807ce1ee955a9f068d17d32a5fe9f0f759fbdc3"
+}

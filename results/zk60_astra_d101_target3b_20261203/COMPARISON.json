@@ -1,0 +1,1180 @@
+{
+  "J": {
+    "sides": {
+      "prove": {
+        "first_w2_wall_s": {
+          "parent": [
+            1.91681325,
+            1.92392046
+          ],
+          "candidate": [
+            1.845829081,
+            1.847098416
+          ],
+          "paired_savings": [
+            0.07098416899999993,
+            0.07682204400000003
+          ],
+          "paired_reductions": [
+            0.03703238643618513,
+            0.039929948039535916
+          ],
+          "pooled_reduction": 0.03848384818118511,
+          "order_spread_seconds": 0.0071072100000000304,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.005489215000000103,
+            0.005893333000000167,
+            0.0029009129999999494,
+            0.008107293000000126
+          ]
+        },
+        "later_bat_wall_s": {
+          "parent": [
+            0.004022166,
+            0.004071998
+          ],
+          "candidate": [
+            0.004034917,
+            0.004074252
+          ],
+          "paired_savings": [
+            -1.2751000000000082e-05,
+            -2.2540000000001448e-06
+          ],
+          "paired_reductions": [
+            -0.003170182434041778,
+            -0.0005535366176506335
+          ],
+          "pooled_reduction": -0.0018538047907108446,
+          "order_spread_seconds": 4.983200000000052e-05,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            1.9794999999999535e-05,
+            3.846000000000058e-05,
+            5.596300000000002e-05,
+            4.00890000000001e-05
+          ]
+        },
+        "bat_ntt_wall_s": {
+          "parent": [
+            0.111903497,
+            0.111170173
+          ],
+          "candidate": [
+            0.110542795,
+            0.111196791
+          ],
+          "paired_savings": [
+            0.0013607020000000053,
+            -2.6618000000006026e-05
+          ],
+          "paired_reductions": [
+            0.012159602125749522,
+            -0.00023943472679498329
+          ],
+          "pooled_reduction": 0.005980463763383681,
+          "order_spread_seconds": 0.0007333240000000074,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.00036441400000000734,
+            0.0017528290000000113,
+            0.0010134170000000026,
+            0.002696712000000004
+          ]
+        },
+        "opening_with_wire_s": {
+          "parent": [
+            6.532536042,
+            6.580827662
+          ],
+          "candidate": [
+            6.435186787,
+            6.458438792
+          ],
+          "paired_savings": [
+            0.09734925500000013,
+            0.12238886999999998
+          ],
+          "paired_reductions": [
+            0.014902214756123366,
+            0.018597792904791615
+          ],
+          "pooled_reduction": 0.01675680854737327,
+          "order_spread_seconds": 0.048291619999999646,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.02951016499999959,
+            0.05029270700000055,
+            0.11755721299999955,
+            0.04528646099999989
+          ]
+        },
+        "request_wall_s": {
+          "parent": [
+            17.85017545800656,
+            18.000062165985582
+          ],
+          "candidate": [
+            17.730985749978572,
+            17.811819750000723
+          ],
+          "paired_savings": [
+            0.11918970802798867,
+            0.1882424159848597
+          ],
+          "paired_reductions": [
+            0.006677228933037016,
+            0.010457875881149914
+          ],
+          "pooled_reduction": 0.008575455684207367,
+          "order_spread_seconds": 0.1498867079790216,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.03187599900411442,
+            0.09990045899758115,
+            0.24917595798615366,
+            0.03982808400178328
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            56.66881500000002,
+            56.712086
+          ],
+          "candidate": [
+            55.80352700000003,
+            56.21496699999997
+          ],
+          "paired_savings": [
+            0.8652879999999925,
+            0.4971190000000263
+          ],
+          "paired_reductions": [
+            0.015269209352621757,
+            0.008765662402191066
+          ],
+          "pooled_reduction": 0.012016194861602103,
+          "order_spread_seconds": 0.4114399999999421,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.13244000000000256,
+            0.07199000000002798,
+            0.24144400000000132,
+            0.2611289999999826
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            17.825172084005317,
+            17.71111762500368
+          ],
+          "candidate": [
+            17.632849166024243,
+            17.707276708999416
+          ],
+          "paired_savings": [
+            0.19232291798107326,
+            0.0038409160042647272
+          ],
+          "paired_reductions": [
+            0.010789400353315316,
+            0.00021686468836062112
+          ],
+          "pooled_reduction": 0.0055200989071070294,
+          "order_spread_seconds": 0.11405445900163613,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      },
+      "check": {
+        "first_w2_wall_s": {
+          "parent": [
+            4.159965168,
+            4.159747336
+          ],
+          "candidate": [
+            3.998653539,
+            3.996585166
+          ],
+          "paired_savings": [
+            0.16131162900000007,
+            0.16316216999999966
+          ],
+          "paired_reductions": [
+            0.03877715857836242,
+            0.039224057814265204
+          ],
+          "pooled_reduction": 0.03900060234581393,
+          "order_spread_seconds": 0.0020683730000001788,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.0047675010000007845,
+            0.0060914990000005,
+            0.018328875999999994,
+            0.0014820010000002881
+          ]
+        },
+        "later_bat_wall_s": {
+          "parent": [
+            0.003969247,
+            0.004014339
+          ],
+          "candidate": [
+            0.004118208,
+            0.004119839
+          ],
+          "paired_savings": [
+            -0.00014896099999999954,
+            -0.00010550000000000056
+          ],
+          "paired_reductions": [
+            -0.037528780647815445,
+            -0.026280789938268934
+          ],
+          "pooled_reduction": -0.0318730204697486,
+          "order_spread_seconds": 4.509199999999918e-05,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            true,
+            true
+          ],
+          "within_window_ranges": [
+            3.0417999999999938e-05,
+            1.3251000000000582e-05,
+            1.978900000000009e-05,
+            2.708599999999995e-05
+          ]
+        },
+        "bat_ntt_wall_s": {
+          "parent": [
+            0.736354086,
+            0.739558831
+          ],
+          "candidate": [
+            0.736937212,
+            0.735817209
+          ],
+          "paired_savings": [
+            -0.0005831259999999894,
+            0.0037416219999999445
+          ],
+          "paired_reductions": [
+            -0.0007919097769493323,
+            0.005059262148138617
+          ],
+          "pooled_reduction": 0.002140028699267882,
+          "order_spread_seconds": 0.003204745000000009,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.0031060049999999118,
+            0.0027109250000000307,
+            0.0020364179999999843,
+            0.013688870000000075
+          ]
+        },
+        "opening_with_wire_s": {
+          "parent": [
+            5.19672775,
+            5.20015392
+          ],
+          "candidate": [
+            5.039245461,
+            5.037363584
+          ],
+          "paired_savings": [
+            0.15748228899999983,
+            0.1627903359999996
+          ],
+          "paired_reductions": [
+            0.030304125321939338,
+            0.03130490722090003
+          ],
+          "pooled_reduction": 0.030804681169368076,
+          "order_spread_seconds": 0.003426170000000006,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.006761414999999715,
+            0.005219665000000262,
+            0.01895795999999983,
+            0.012409664999999848
+          ]
+        },
+        "request_wall_s": {
+          "parent": [
+            10.291862125013722,
+            10.30772487501963
+          ],
+          "candidate": [
+            10.112640584004112,
+            10.129210749990307
+          ],
+          "paired_savings": [
+            0.17922154100961052,
+            0.17851412502932362
+          ],
+          "paired_reductions": [
+            0.017413908079279828,
+            0.01731847979974181
+          ],
+          "pooled_reduction": 0.0173661571971494,
+          "order_spread_seconds": 0.016570165986195207,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.022008458006894216,
+            0.011771833000238985,
+            0.022814333031419665,
+            0.02008599997498095
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            38.33925399999998,
+            38.33595000000001
+          ],
+          "candidate": [
+            37.683013999999986,
+            37.669921999999985
+          ],
+          "paired_savings": [
+            0.6562399999999968,
+            0.6660280000000256
+          ],
+          "paired_reductions": [
+            0.017116660642379666,
+            0.01737345755094175
+          ],
+          "pooled_reduction": 0.017245053563861745,
+          "order_spread_seconds": 0.013092000000000326,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.019995000000008645,
+            0.04854899999999418,
+            0.017693000000008396,
+            0.05312700000001769
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            10.240462583984481,
+            10.271669916983228
+          ],
+          "candidate": [
+            10.115603625017684,
+            10.118744167004479
+          ],
+          "paired_savings": [
+            0.12485895896679722,
+            0.15292574997874908
+          ],
+          "paired_reductions": [
+            0.012192706915610408,
+            0.014888109841409616
+          ],
+          "pooled_reduction": 0.013542458782988098,
+          "order_spread_seconds": 0.031207332998747006,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "guards": [
+      "e7fe854b0d4a",
+      "538b1e0aec06",
+      "1fda7fd1188e",
+      "8e25ac006112"
+    ],
+    "opening_or_whole_regressions_outside_spread": {
+      "prove": {
+        "opening_with_wire_s": [
+          false,
+          false
+        ],
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      },
+      "check": {
+        "opening_with_wire_s": [
+          false,
+          false
+        ],
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      }
+    },
+    "clears_first_w2_rule": false
+  },
+  "J31": {
+    "sides": {
+      "prove": {
+        "first_w2_wall_s": {
+          "parent": [
+            2.449039707,
+            2.457680249
+          ],
+          "candidate": [
+            2.304246459,
+            2.32390375
+          ],
+          "paired_savings": [
+            0.14479324800000004,
+            0.1337764990000001
+          ],
+          "paired_reductions": [
+            0.05912245831953759,
+            0.05443201940302532
+          ],
+          "pooled_reduction": 0.05677310902150878,
+          "order_spread_seconds": 0.019657291000000132,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": true,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.0073376640000000215,
+            0.016252284000000117,
+            0.02951995899999993,
+            0.033851161999999935
+          ]
+        },
+        "later_bat_wall_s": {
+          "parent": [
+            0.004984713,
+            0.004973458
+          ],
+          "candidate": [
+            0.004977245,
+            0.004971413
+          ],
+          "paired_savings": [
+            7.468000000000058e-06,
+            2.044999999999998e-06
+          ],
+          "paired_reductions": [
+            0.0014981805371743686,
+            0.0004111827223633935
+          ],
+          "pooled_reduction": 0.0009552959072505196,
+          "order_spread_seconds": 1.1254999999999946e-05,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            3.17099999999999e-05,
+            1.9416999999999872e-05,
+            1.7549000000000384e-05,
+            1.8498000000000472e-05
+          ]
+        },
+        "bat_ntt_wall_s": {
+          "parent": [
+            0.144090371,
+            0.142822039
+          ],
+          "candidate": [
+            0.145305583,
+            0.143095873
+          ],
+          "paired_savings": [
+            -0.0012152119999999933,
+            -0.0002738340000000006
+          ],
+          "paired_reductions": [
+            -0.008433679444131582,
+            -0.001917309134621727
+          ],
+          "pooled_reduction": -0.005189897502168028,
+          "order_spread_seconds": 0.002209709999999976,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.0048678339999999876,
+            0.003175545000000002,
+            0.0016986640000000164,
+            0.002161792999999995
+          ]
+        },
+        "opening_with_wire_s": {
+          "parent": [
+            8.491803624,
+            8.5249685
+          ],
+          "candidate": [
+            8.361900997,
+            8.384394209
+          ],
+          "paired_savings": [
+            0.12990262699999988,
+            0.14057429100000007
+          ],
+          "paired_reductions": [
+            0.015297412982191673,
+            0.016489713832960214
+          ],
+          "pooled_reduction": 0.015894725276277666,
+          "order_spread_seconds": 0.03316487600000073,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.12123695899999909,
+            0.1055618349999996,
+            0.03944970499999911,
+            0.09963791699999902
+          ]
+        },
+        "request_wall_s": {
+          "parent": [
+            23.855492792004952,
+            23.86884737497894
+          ],
+          "candidate": [
+            23.659892791009042,
+            23.709224082995206
+          ],
+          "paired_savings": [
+            0.1956000009959098,
+            0.15962329198373482
+          ],
+          "paired_reductions": [
+            0.008199369541486234,
+            0.006687515717707573
+          ],
+          "pooled_reduction": 0.0074432311004561935,
+          "order_spread_seconds": 0.049331291986163706,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.16515145800076425,
+            0.20944408397190273,
+            0.10290150096989237,
+            0.08837508299620822
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            77.06474300000002,
+            76.98881899999998
+          ],
+          "candidate": [
+            75.69717299999999,
+            75.90529299999997
+          ],
+          "paired_savings": [
+            1.367570000000029,
+            1.0835260000000062
+          ],
+          "paired_reductions": [
+            0.017745728419544964,
+            0.014073809860624132
+          ],
+          "pooled_reduction": 0.01591067397714596,
+          "order_spread_seconds": 0.20811999999997965,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.15150800000002107,
+            0.19044199999999023,
+            0.29662299999999675,
+            0.6611760000000402
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            23.920450458012056,
+            24.18347225000616
+          ],
+          "candidate": [
+            23.630214000004344,
+            23.68762024998432
+          ],
+          "paired_savings": [
+            0.2902364580077119,
+            0.4958520000218414
+          ],
+          "paired_reductions": [
+            0.01213340269311268,
+            0.02050375541178604
+          ],
+          "pooled_reduction": 0.01634146268696135,
+          "order_spread_seconds": 0.263021791994106,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      },
+      "check": {
+        "first_w2_wall_s": {
+          "parent": [
+            2.464446958,
+            2.476892833
+          ],
+          "candidate": [
+            2.316667166,
+            2.354653789
+          ],
+          "paired_savings": [
+            0.1477797919999997,
+            0.12223904400000007
+          ],
+          "paired_reductions": [
+            0.05996468762303128,
+            0.049351769431196894
+          ],
+          "pooled_reduction": 0.05464486301707139,
+          "order_spread_seconds": 0.037986622999999664,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.02137691499999983,
+            0.02104074899999997,
+            0.020837208999999746,
+            0.029307708000000154
+          ]
+        },
+        "later_bat_wall_s": {
+          "parent": [
+            0.0049655,
+            0.004933715
+          ],
+          "candidate": [
+            0.004969498,
+            0.004959288
+          ],
+          "paired_savings": [
+            -3.997999999999849e-06,
+            -2.557300000000009e-05
+          ],
+          "paired_reductions": [
+            -0.0008051555734568218,
+            -0.005183315209735481
+          ],
+          "pooled_reduction": -0.002987206561328337,
+          "order_spread_seconds": 3.178500000000032e-05,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            3.670799999999988e-05,
+            5.2584000000000485e-05,
+            3.787900000000021e-05,
+            1.8703999999999596e-05
+          ]
+        },
+        "bat_ntt_wall_s": {
+          "parent": [
+            0.428844282,
+            0.420587958
+          ],
+          "candidate": [
+            0.419531046,
+            0.415702214
+          ],
+          "paired_savings": [
+            0.009313236000000003,
+            0.00488574399999997
+          ],
+          "paired_reductions": [
+            0.021717057661503347,
+            0.011616461924475664
+          ],
+          "pooled_reduction": 0.016715847752611812,
+          "order_spread_seconds": 0.008256324000000037,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.0003595000000000126,
+            0.004019335000000013,
+            0.0014255019999999674,
+            0.014891339000000003
+          ]
+        },
+        "opening_with_wire_s": {
+          "parent": [
+            3.215363124,
+            3.218624333
+          ],
+          "candidate": [
+            3.055910085,
+            3.093745667
+          ],
+          "paired_savings": [
+            0.15945303900000019,
+            0.1248786660000003
+          ],
+          "paired_reductions": [
+            0.049590989524578556,
+            0.03879877024467903
+          ],
+          "pooled_reduction": 0.04419214474698052,
+          "order_spread_seconds": 0.037835582000000034,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.01960449899999972,
+            0.020761084999999735,
+            0.021353879000000298,
+            0.04320770600000001
+          ]
+        },
+        "request_wall_s": {
+          "parent": [
+            4.661981167009799,
+            4.656453125004191
+          ],
+          "candidate": [
+            4.4905381250137,
+            4.526528207992669
+          ],
+          "paired_savings": [
+            0.17144304199609905,
+            0.12992491701152176
+          ],
+          "paired_reductions": [
+            0.0367747178408408,
+            0.02790212067503736
+          ],
+          "pooled_reduction": 0.03234105103535434,
+          "order_spread_seconds": 0.03599008297896944,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.022238500998355448,
+            0.03391154098790139,
+            0.006753458990715444,
+            0.05496704197139479
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            30.598298999999997,
+            30.503584999999987
+          ],
+          "candidate": [
+            29.225084000000038,
+            29.492864999999995
+          ],
+          "paired_savings": [
+            1.3732149999999592,
+            1.010719999999992
+          ],
+          "paired_reductions": [
+            0.04487880192294216,
+            0.03313446599801277
+          ],
+          "pooled_reduction": 0.039015736405115575,
+          "order_spread_seconds": 0.26778099999995675,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.10365199999998254,
+            0.23713299999997162,
+            0.14788700000005406,
+            0.4346899999999607
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            4.7443598749814555,
+            4.87332441698527
+          ],
+          "candidate": [
+            4.514534374990035,
+            4.516723874985473
+          ],
+          "paired_savings": [
+            0.22982549999142066,
+            0.3566005419997964
+          ],
+          "paired_reductions": [
+            0.04844183536821582,
+            0.07317397970816732
+          ],
+          "pooled_reduction": 0.06097372550282565,
+          "order_spread_seconds": 0.12896454200381413,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "guards": [
+      "75ab92f88206",
+      "9f4e749351d7",
+      "813e1a6c2d1a",
+      "bc1bbfbbd34e"
+    ],
+    "opening_or_whole_regressions_outside_spread": {
+      "prove": {
+        "opening_with_wire_s": [
+          false,
+          false
+        ],
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      },
+      "check": {
+        "opening_with_wire_s": [
+          false,
+          false
+        ],
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      }
+    },
+    "clears_first_w2_rule": false
+  },
+  "W16R2": {
+    "sides": {
+      "prove": {
+        "request_wall_s": {
+          "parent": [
+            6.748120792006375,
+            6.727082958997926
+          ],
+          "candidate": [
+            6.691985541023314,
+            6.695092249981826
+          ],
+          "paired_savings": [
+            0.05613525098306127,
+            0.03199070901609957
+          ],
+          "paired_reductions": [
+            0.008318649400816511,
+            0.0047555098117691335
+          ],
+          "pooled_reduction": 0.006539861038657224,
+          "order_spread_seconds": 0.021037833008449525,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.06176629097899422,
+            0.008668000024044886,
+            0.050232459005201235,
+            0.03722487500635907
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            19.70225599999999,
+            19.490933999999996
+          ],
+          "candidate": [
+            19.396608999999984,
+            19.44120000000001
+          ],
+          "paired_savings": [
+            0.30564700000000755,
+            0.04973399999998662
+          ],
+          "paired_reductions": [
+            0.015513299593711892,
+            0.0025516478584344205
+          ],
+          "pooled_reduction": 0.009067417069138606,
+          "order_spread_seconds": 0.21132199999999557,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.15956699999999557,
+            0.09984600000001365,
+            0.04914800000000241,
+            0.09099599999997565
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            6.609335832996294,
+            6.652273041981971
+          ],
+          "candidate": [
+            6.547716000000946,
+            6.591740875010146
+          ],
+          "paired_savings": [
+            0.06161983299534768,
+            0.06053216697182506
+          ],
+          "paired_reductions": [
+            0.009323150548307482,
+            0.00909947120176988
+          ],
+          "pooled_reduction": 0.009210948770902672,
+          "order_spread_seconds": 0.044024875009199604,
+          "both_orders_exceed_spread": true,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      },
+      "check": {
+        "request_wall_s": {
+          "parent": [
+            6.367682874988532,
+            6.3238632080028765
+          ],
+          "candidate": [
+            6.335445417003939,
+            6.3180649999994785
+          ],
+          "paired_savings": [
+            0.032237457984592766,
+            0.005798208003398031
+          ],
+          "paired_reductions": [
+            0.0050626670042281,
+            0.0009168775181696488
+          ],
+          "pooled_reduction": 0.002996929273964888,
+          "order_spread_seconds": 0.0438196669856552,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.01976562401978299,
+            0.010997707984643057,
+            0.01396162502351217,
+            0.010407082998426631
+          ]
+        },
+        "request_cpu_core_s": {
+          "parent": [
+            21.084597000000002,
+            21.029567999999998
+          ],
+          "candidate": [
+            21.026368000000005,
+            21.012917000000016
+          ],
+          "paired_savings": [
+            0.0582289999999972,
+            0.016650999999981764
+          ],
+          "paired_reductions": [
+            0.0027616842759668205,
+            0.0007917899216941482
+          ],
+          "pooled_reduction": 0.0017780240923683799,
+          "order_spread_seconds": 0.05502900000000466,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ],
+          "within_window_ranges": [
+            0.10342699999999638,
+            0.024537000000009357,
+            0.030822999999998046,
+            0.025452000000029784
+          ]
+        },
+        "reference_request_wall_s": {
+          "parent": [
+            6.313754290982615,
+            6.30539554200368
+          ],
+          "candidate": [
+            6.304719167004805,
+            6.307679374993313
+          ],
+          "paired_savings": [
+            0.009035123977810144,
+            -0.0022838329896330833
+          ],
+          "paired_reductions": [
+            0.001431022425233466,
+            -0.0003622029695709374
+          ],
+          "pooled_reduction": 0.0005350036315860951,
+          "order_spread_seconds": 0.008358748978935182,
+          "both_orders_exceed_spread": false,
+          "both_orders_gain_at_least_5pct": false,
+          "regressions_beyond_spread": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "guards": [
+      "6b8b2e6299e2",
+      "6ca6072088ce",
+      "007a7538e714",
+      "ddcd4395cc83"
+    ],
+    "opening_or_whole_regressions_outside_spread": {
+      "prove": {
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      },
+      "check": {
+        "request_wall_s": [
+          false,
+          false
+        ],
+        "reference_request_wall_s": [
+          false,
+          false
+        ]
+      }
+    }
+  }
+}
