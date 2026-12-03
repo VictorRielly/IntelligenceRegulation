@@ -50,14 +50,11 @@ builds. It does not cover J or GPU proving.
 - **Whether a profile's Lean statements meet the production rule (D63).** Each is proved about a Lean model, with
   listed limits (README, "Formal verification"). Whether that meets the rule is his ruling, profile by profile, first
   for W16R2 and later for J.
-- **J's first-rung soundness budget against D63's query-free target (added 2026-12-03).** Charging every round of
-  every first rung at its own error, the 26 blocks plus J's source rung total about 2^-99.47 (exact rational count with
-  the real biases; the Lean bound is looser), above D63's query-free 2^-100; one block's first rung alone fits. The
-  options: (a) prove that the run's accounting may treat each block as its own zone, if that is sound (being checked
-  first, so this may not need a ruling); (b) accept about 2^-99.5 for J's query-free part, still far above the
-  97-bit interactive floor of D3/D27; (c) change J's first-rung parameters (for example more sampled columns), which
-  reopens D98's frozen geometry and costs size and time. Recommended: wait for (a); if it fails, choose between (b)
-  and (c).
+- **(Resolved without a ruling, 2026-12-03: J's first-rung budget.)** All first rungs summed reach about 2^-99.47,
+  above D63's query-free 2^-100, but Antigravity's Audit M (source reading, 03:24 UTC) found that D66(4)'s path-wise
+  accounting charges only the doomed block's zone (a maximum over hand-off paths, as W16R2 already uses), and one
+  block's zone fits at about 2^-101.3. What remains is a Lean proof step, not a ruling. It returns here only if that
+  proof fails.
 - **The joint endpoint for the 8B small receipt** (research ticks 85, 87, 89): one commitment for the input and output
   ends. It needs no change to the commitment scheme, but it is a protocol change with its own geometry and Lean. Build
   it or not.
