@@ -1,0 +1,303 @@
+{
+  "profiles": {
+    "W16R2": {
+      "prove": {
+        "ah_wall_s": {
+          "before": 0.5918125851021614,
+          "after": 0.58822991893976,
+          "saved_fraction": 0.006053717431140804
+        },
+        "ah_cpu_core_s": {
+          "before": 0.44857200000004127,
+          "after": 0.44874699999999734,
+          "saved_fraction": -0.0003901268914601186
+        },
+        "request_wall_s": {
+          "before": 6.679729708994273,
+          "after": 6.653610792011023,
+          "saved_fraction": 0.003910175728829457
+        },
+        "request_cpu_core_s": {
+          "before": 19.443438,
+          "after": 19.42254899999999,
+          "saved_fraction": 0.00107434703677467
+        },
+        "observed_noise_fraction": 0.006585971992659501,
+        "phase_wall_outcome": "legacy control",
+        "before_phase_wall_range_s": [
+          0.5887809189152904,
+          0.5926785800256766
+        ],
+        "after_phase_wall_range_s": [
+          0.5870936339779291,
+          0.5898589599819388
+        ]
+      },
+      "check": {
+        "ah_wall_s": {
+          "before": 1.0588542110926937,
+          "after": 1.0590817930933554,
+          "saved_fraction": -0.0002149323280555837
+        },
+        "ah_cpu_core_s": {
+          "before": 2.7810760000000556,
+          "after": 2.7864709999999775,
+          "saved_fraction": -0.0019398966442922827
+        },
+        "request_wall_s": {
+          "before": 6.332535875000758,
+          "after": 6.357306499994593,
+          "saved_fraction": -0.0039116438473918436
+        },
+        "request_cpu_core_s": {
+          "before": 21.031764999999993,
+          "after": 21.079898,
+          "saved_fraction": -0.0022885858604833054
+        },
+        "observed_noise_fraction": 0.004406770908596108,
+        "phase_wall_outcome": "legacy control",
+        "before_phase_wall_range_s": [
+          1.0548733330506366,
+          1.0595394609845243
+        ],
+        "after_phase_wall_range_s": [
+          1.0587265460344497,
+          1.0610743728466332
+        ]
+      }
+    },
+    "J": {
+      "prove": {
+        "ah_wall_s": {
+          "before": 10.003124703041976,
+          "after": 8.55650125106331,
+          "saved_fraction": 0.144617156630942
+        },
+        "ah_cpu_core_s": {
+          "before": 45.27789000000013,
+          "after": 46.162340999999884,
+          "saved_fraction": -0.019533838701400574
+        },
+        "request_wall_s": {
+          "before": 21.403915624978254,
+          "after": 19.95170866700937,
+          "saved_fraction": 0.0678477239124492
+        },
+        "request_cpu_core_s": {
+          "before": 72.37401700000001,
+          "after": 73.131122,
+          "saved_fraction": -0.010461005639634369
+        },
+        "observed_noise_fraction": 0.006979172927747562,
+        "phase_wall_outcome": "faster beyond measured noise",
+        "before_phase_wall_range_s": [
+          9.945248793897917,
+          10.015062331018271
+        ],
+        "after_phase_wall_range_s": [
+          8.508415292046266,
+          8.559515709872358
+        ]
+      },
+      "check": {
+        "ah_wall_s": {
+          "before": 10.446382751950296,
+          "after": 9.48528995498782,
+          "saved_fraction": 0.09200244905664057
+        },
+        "ah_cpu_core_s": {
+          "before": 37.10662300000013,
+          "after": 37.30997399999998,
+          "saved_fraction": -0.005480180721372907
+        },
+        "request_wall_s": {
+          "before": 15.702928083017468,
+          "after": 14.693416124995565,
+          "saved_fraction": 0.06428813484242335
+        },
+        "request_cpu_core_s": {
+          "before": 55.55783199999999,
+          "after": 55.75618299999999,
+          "saved_fraction": -0.003570171708644043
+        },
+        "observed_noise_fraction": 0.005653172532525822,
+        "phase_wall_outcome": "faster beyond measured noise",
+        "before_phase_wall_range_s": [
+          10.417667294008425,
+          10.476722498046001
+        ],
+        "after_phase_wall_range_s": [
+          9.470766497950535,
+          9.491166874970077
+        ]
+      }
+    },
+    "J31": {
+      "prove": {
+        "ah_wall_s": {
+          "before": 12.46753491112031,
+          "after": 10.654574211948784,
+          "saved_fraction": 0.14541452757870132
+        },
+        "ah_cpu_core_s": {
+          "before": 56.08327300000002,
+          "after": 56.97039399999966,
+          "saved_fraction": -0.015817924891788016
+        },
+        "request_wall_s": {
+          "before": 27.838785666011972,
+          "after": 26.159363457991276,
+          "saved_fraction": 0.06032670491339287
+        },
+        "request_cpu_core_s": {
+          "before": 96.14973999999995,
+          "after": 97.34560799999997,
+          "saved_fraction": -0.01243755833349125
+        },
+        "observed_noise_fraction": 0.005807760381197573,
+        "phase_wall_outcome": "faster beyond measured noise",
+        "before_phase_wall_range_s": [
+          12.418575001123827,
+          12.48171828800696
+        ],
+        "after_phase_wall_range_s": [
+          10.627473540022038,
+          10.689352754008723
+        ]
+      },
+      "check": {
+        "ah_wall_s": {
+          "before": 7.565313917002641,
+          "after": 5.934312459023204,
+          "saved_fraction": 0.2155893960082539
+        },
+        "ah_cpu_core_s": {
+          "before": 45.24626599999988,
+          "after": 46.05314299999992,
+          "saved_fraction": -0.017833007479557406
+        },
+        "request_wall_s": {
+          "before": 9.207641415996477,
+          "after": 7.568646792002255,
+          "saved_fraction": 0.17800374166904342
+        },
+        "request_cpu_core_s": {
+          "before": 52.783075999999994,
+          "after": 53.65312300000002,
+          "saved_fraction": -0.016483446322833162
+        },
+        "observed_noise_fraction": 0.0039116438473918436,
+        "phase_wall_outcome": "faster beyond measured noise",
+        "before_phase_wall_range_s": [
+          7.542965792963514,
+          7.569614503008779
+        ],
+        "after_phase_wall_range_s": [
+          5.931285082013346,
+          5.949327127047582
+        ]
+      }
+    }
+  },
+  "stream": {
+    "steady_queue_to_last_proof": {
+      "positions": 768,
+      "proofs": 6,
+      "before": {
+        "seconds": 47.94382204100839,
+        "host_cpu_busy_fraction": 0.45452030009757993,
+        "device_gpu_busy_fraction": 0.7968690093388223,
+        "peak_sampled_gpu_mib": 9190.828125,
+        "sample_intervals": 47,
+        "proofs": 6,
+        "positions": 768,
+        "positions_per_second": 16.018747928421245,
+        "process_cpu_s": 650.947097,
+        "process_cpu_capacity_fraction": 0.4242902612947825,
+        "command_buffer_union_s": 27.958544999331934,
+        "command_buffer_busy_fraction": 0.5831521937366154
+      },
+      "after": {
+        "seconds": 44.84241199999815,
+        "host_cpu_busy_fraction": 0.4788884091041575,
+        "device_gpu_busy_fraction": 0.7830688981009222,
+        "peak_sampled_gpu_mib": 9376.5625,
+        "sample_intervals": 44,
+        "proofs": 6,
+        "positions": 768,
+        "positions_per_second": 17.12664341070752,
+        "process_cpu_s": 640.668348,
+        "process_cpu_capacity_fraction": 0.44647210045259894,
+        "command_buffer_union_s": 27.774243098741863,
+        "command_buffer_busy_fraction": 0.6193744238990313
+      },
+      "throughput_change_fraction": 0.06916242687860708
+    },
+    "steady_first_to_last_completion": {
+      "positions": 640,
+      "proofs": 5,
+      "before": {
+        "seconds": 38.16720104101114,
+        "host_cpu_busy_fraction": 0.46476602742157186,
+        "device_gpu_busy_fraction": 0.8251721286165815,
+        "peak_sampled_gpu_mib": 9190.828125,
+        "sample_intervals": 37,
+        "proofs": 5,
+        "positions": 640,
+        "positions_per_second": 16.76832417740855,
+        "process_cpu_s": 531.0717970000001,
+        "process_cpu_capacity_fraction": 0.4348234401159623,
+        "command_buffer_union_s": 22.88638029966387,
+        "command_buffer_busy_fraction": 0.5996347564253445
+      },
+      "after": {
+        "seconds": 35.55582320797839,
+        "host_cpu_busy_fraction": 0.49062742498501405,
+        "device_gpu_busy_fraction": 0.7984927341996122,
+        "peak_sampled_gpu_mib": 9376.5625,
+        "sample_intervals": 35,
+        "proofs": 5,
+        "positions": 640,
+        "positions_per_second": 17.99986450198093,
+        "process_cpu_s": 521.4269879999999,
+        "process_cpu_capacity_fraction": 0.45828198885136895,
+        "command_buffer_union_s": 22.70730699901469,
+        "command_buffer_busy_fraction": 0.6386382018549183
+      },
+      "throughput_change_fraction": 0.0734444486844783
+    },
+    "steady_queue_through_last_check": {
+      "positions": 768,
+      "proofs": 6,
+      "before": {
+        "seconds": 90.1197602910106,
+        "host_cpu_busy_fraction": 0.36424575937810905,
+        "device_gpu_busy_fraction": 0.43144897634981005,
+        "peak_sampled_gpu_mib": 9190.828125,
+        "sample_intervals": 88,
+        "proofs": 6,
+        "positions": 768,
+        "positions_per_second": 8.521993373262529,
+        "process_cpu_s": 973.72735,
+        "process_cpu_capacity_fraction": 0.33765047298439466,
+        "command_buffer_union_s": 27.958544999331934,
+        "command_buffer_busy_fraction": 0.31023767605516794
+      },
+      "after": {
+        "seconds": 84.97006433401839,
+        "host_cpu_busy_fraction": 0.3808618004478703,
+        "device_gpu_busy_fraction": 0.41702747764691783,
+        "peak_sampled_gpu_mib": 9376.5625,
+        "sample_intervals": 83,
+        "proofs": 6,
+        "positions": 768,
+        "positions_per_second": 9.038477327508925,
+        "process_cpu_s": 961.745376,
+        "process_cpu_capacity_fraction": 0.35370742902883084,
+        "command_buffer_union_s": 27.774243098741863,
+        "command_buffer_busy_fraction": 0.3268709199696609
+      },
+      "throughput_change_fraction": 0.060606002800571046
+    }
+  }
+}

@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 2, 01:03 UTC, speed, the first targeted optimization (D101) [MEASURED by Astra on a quiet machine; merged after
+    three gates]:** the compact A/H opening and its check, which D100 found to dominate, now run their independent
+    per-position checks and the checker's transforms in parallel, with byte-identical receipts and identical refusals.
+    The A/H phase got 14.5% faster to prove on J and on the 8B small receipt, and 9.2% and 21.6% faster to check; a
+    whole 8B check is 17.8% faster, a whole J proof 6.8%, and the two-lane 8B stream 6.9%. Record:
+    `results/zk60_astra_d101_20261202/`. Next: letting the stream's two lanes overlap (Antigravity's design).
     **Dec 2, 13:53 UTC, speed, 8B memory (tick 92) [READ from the code by the researcher, plus a scratch check of the
     allocation forms; citations checked by Claude]:** every retained witness plane of the 8B profile is allocated at
     exactly its length, so tick 90's memory charge per block (296,095,744 bytes, 116 blocks in 32 GiB) stands. The 8B
