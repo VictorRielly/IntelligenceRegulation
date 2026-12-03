@@ -28,4 +28,7 @@ name = "FieldBridge"
 name = "BatSpike"
 
 [[lean_lib]]
+name = "BatSpikeSplit"
+
+[[lean_lib]]
 name = "BatBridge"

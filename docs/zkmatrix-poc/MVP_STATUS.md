@@ -981,7 +981,7 @@ item was re-checked against the source by the coordinator.
     **Dec 3, 12:44 UTC, verification, shipped Rust to Lean (D102 c) [PROVED by Antigravity in Lean; read independently by
     Sol]:** for the first time, part of the shipped Rust is proved equal to its Lean model: the 13 core field operations of
     `zkp-core/src/field.rs`, extracted with Aeneas, unconditionally; the level-2 weight kernel `add_eq_slice` (before and
-    after Target 1b) conditionally on two standard-library specs still to be proved. Rust speed unchanged; a Target-1b-sized
+    after Target 1b) also unconditionally, with its two standard-library calls given small proved Lean models. Rust speed unchanged; a Target-1b-sized
     change re-proved in about 10 minutes. Record: `results/zk60_agy_d102c_spike_20261203/`.
     **Dec 3, 12:35 UTC, receipt size, endpoint readers (tick 95) [READ from the code by the researcher; citations checked
     by Claude]:** no reader of the run capture bundle takes the external endpoint fields as one plane (the bundle writes

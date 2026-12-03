@@ -5,7 +5,7 @@ D102(c) P0 Spike: Bridge proofs linking Aeneas-extracted `bat_kernel.rs::add_eq_
 and Target 1b re-proof friction inside Lean v4.34.1.
 -/
 import Aeneas
-import BatSpike
+import BatSpikeSplit.Funs
 import ZK60Formal.ExecField
 import ZK60Formal.BatKernel
 
@@ -334,20 +334,28 @@ theorem fp2_mul_eq (a b : field.Fp2) :
   unfold field.Fp2.mul ZK60.Exec.Fp2.mul
   simp [fp_mul_eq, fp_add_eq, NONRESIDUE_eq, ofExecFp2, toExecFp2]
 
-/-! ### Explicit specs for the 2 stdlib axioms emitted by Aeneas on unmodified `add_eq_slice` -/
+/-! ### Proved specs for the 2 concrete stdlib definitions in `BatSpikeSplit.FunsExternal` -/
 
-def SplitFirstSpec : Prop :=
-  ∀ (s : Slice field.Fp2),
+theorem splitFirst_spec (s : Slice field.Fp2) :
     match s.val with
     | [] => core.slice.Slice.split_first s = ok none
     | x :: xs => ∃ rest : Slice field.Fp2,
-        rest.val = xs ∧ core.slice.Slice.split_first s = ok (some (x, rest))
+        rest.val = xs ∧ core.slice.Slice.split_first s = ok (some (x, rest)) := by
+  unfold core.slice.Slice.split_first
+  rcases s with ⟨n, l, hl⟩
+  cases l with
+  | nil => rfl
+  | cons x xs =>
+    refine ⟨_, ?_, rfl⟩
+    simp
 
-def TupleEqSpec : Prop :=
-  ∀ (a b c d e f : Std.Usize),
+theorem tupleEq_spec (a b c d e f : Std.Usize) :
     TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq
       core.cmp.PartialEqUsize core.cmp.PartialEqUsize core.cmp.PartialEqUsize (a, b, c) (d, e, f)
-      = ok (decide (a = d ∧ b = e ∧ c = f))
+      = ok (decide (a = d ∧ b = e ∧ c = f)) := by
+  unfold TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq
+  simp only [core.cmp.PartialEqUsize, liftFun2, core.cmp.impls.PartialEqUsize.eq, bind_ok]
+  by_cases ha : a = d <;> by_cases hb : b = e <;> by_cases hc : c = f <;> simp [ha, hb, hc]
 
 /-! ### Helper lemmas for canonical `Fp2` lists and `zipWith` -/
 
@@ -397,10 +405,9 @@ private theorem usize_div_two_ok (span : Std.Usize) (k : ℕ) (hspan : span.val 
   rw [hdiv, h2, hspan, pow_succ]; omega
 
 /-- **Pre-Target-1b `bat_kernel.rs::add_eq_slice`** equals `BatKernel.lean::eqSliceContrib`
-(and hence direct MSB-first `eqWeight`) on every valid canonical slice. -/
+(and hence direct MSB-first `eqWeight`) unconditionally on every valid canonical slice. -/
 theorem add_eq_slice_pre1b_eq_spec
-    (hU : U ^ 2 = algebraMap GF K 7)
-    (hsf : SplitFirstSpec) (hteq : TupleEqSpec) :
+    (hU : U ^ 2 = algebraMap GF K 7) :
     ∀ (k : ℕ) (point dst : Slice field.Fp2) (skip span : Std.Usize) (scale : field.Fp2),
       point.length = k →
       span.val = 2 ^ k →
@@ -422,7 +429,7 @@ theorem add_eq_slice_pre1b_eq_spec
     intro point dst skip span scale hplen hspan hdst hbound _ hcdst hcscale
     rw [add_eq_slice_pre1b]
     have hp_nil : point.val = [] := List.eq_nil_of_length_eq_zero hplen
-    have hsf0 := hsf point
+    have hsf0 := splitFirst_spec point
     rw [hp_nil] at hsf0
     rw [hsf0, bind_ok]
     dsimp only
@@ -439,7 +446,7 @@ theorem add_eq_slice_pre1b_eq_spec
       have h1 : (1#usize).val = 1 := by scalar_tac
       have hd : (Slice.len dst).val = dst.length := by simp
       exact hd.trans (hdl1.trans h1.symm)))
-    rw [hteq, bind_ok]
+    rw [tupleEq_spec, bind_ok]
     simp only [hspan_eq, hskip_eq, hlen_eq, and_self, decide_true, massert, ↓reduceIte, bind_ok]
     rcases List.length_eq_one_iff.mp hdl1 with ⟨d0, hd0⟩
     have hidx : Slice.index_usize dst 0#usize = ok d0 := by
@@ -462,7 +469,7 @@ theorem add_eq_slice_pre1b_eq_spec
     cases hp_eq : point.val with
     | nil => simp [Slice.length, hp_eq] at hplen
     | cons x xs =>
-      have hsf1 := hsf point
+      have hsf1 := splitFirst_spec point
       rw [hp_eq] at hsf1
       rcases hsf1 with ⟨rest, hrest_val, hsf_ok⟩
       rw [hsf_ok, bind_ok]
@@ -607,8 +614,7 @@ theorem add_eq_slice_pre1b_eq_spec
 specification! The Target 1b refactor (`scale.mul(ONE - x)` -> `scale.sub(scale.mul(x))` when both children
 are non-empty) requires ONLY the 1-line field identity `scale - scale * x = scale * (1 - x)` (`by ring`). -/
 theorem add_eq_slice_eq_spec
-    (hU : U ^ 2 = algebraMap GF K 7)
-    (hsf : SplitFirstSpec) (hteq : TupleEqSpec) :
+    (hU : U ^ 2 = algebraMap GF K 7) :
     ∀ (k : ℕ) (point dst : Slice field.Fp2) (skip span : Std.Usize) (scale : field.Fp2),
       point.length = k →
       span.val = 2 ^ k →
@@ -630,7 +636,7 @@ theorem add_eq_slice_eq_spec
     intro point dst skip span scale hplen hspan hdst hbound _ hcdst hcscale
     rw [add_eq_slice]
     have hp_nil : point.val = [] := List.eq_nil_of_length_eq_zero hplen
-    have hsf0 := hsf point; rw [hp_nil] at hsf0; rw [hsf0, bind_ok]
+    have hsf0 := splitFirst_spec point; rw [hp_nil] at hsf0; rw [hsf0, bind_ok]
     dsimp only
     have hsp1 : span.val = 1 := by simpa using hspan
     have hdl1 : dst.length = 1 := by omega
@@ -645,7 +651,7 @@ theorem add_eq_slice_eq_spec
       have h1 : (1#usize).val = 1 := by scalar_tac
       have hd : (Slice.len dst).val = dst.length := by simp
       exact hd.trans (hdl1.trans h1.symm)))
-    rw [hteq, bind_ok]
+    rw [tupleEq_spec, bind_ok]
     simp only [hspan_eq, hskip_eq, hlen_eq, and_self, decide_true, massert, ↓reduceIte, bind_ok]
     rcases List.length_eq_one_iff.mp hdl1 with ⟨d0, hd0⟩
     have hidx : Slice.index_usize dst 0#usize = ok d0 := by
@@ -666,7 +672,7 @@ theorem add_eq_slice_eq_spec
     cases hp_eq : point.val with
     | nil => simp [Slice.length, hp_eq] at hplen
     | cons x xs =>
-      have hsf1 := hsf point; rw [hp_eq] at hsf1
+      have hsf1 := splitFirst_spec point; rw [hp_eq] at hsf1
       rcases hsf1 with ⟨rest, hrest_val, hsf_ok⟩
       rw [hsf_ok, bind_ok]
       dsimp only
@@ -821,7 +827,6 @@ theorem add_eq_slice_eq_spec
 `BatKernel.lean::eqWeight` on every coordinate `skip + j` (`0 ≤ j < dst.length`). -/
 theorem add_eq_slice_eq_eqWeight
     (hU : U ^ 2 = algebraMap GF K 7)
-    (hsf : SplitFirstSpec) (hteq : TupleEqSpec)
     (point dst : Slice field.Fp2) (skip span : Std.Usize) (scale : field.Fp2)
     (hspan : span.val = 2 ^ point.length) (hdst : 1 ≤ dst.length)
     (hbound : skip.val + dst.length ≤ span.val)
@@ -832,11 +837,57 @@ theorem add_eq_slice_eq_eqWeight
         List.zipWith (· + ·) (dst.val.map (elemK U))
           ((List.range dst.length).map (fun j =>
             elemK U scale * eqWeight (point.val.map (elemK U)) (skip.val + j))) := by
-  rcases add_eq_slice_eq_spec U hU hsf hteq point.length point dst skip span scale rfl
+  rcases add_eq_slice_eq_spec U hU point.length point dst skip span scale rfl
       hspan hdst hbound hcpt hcdst hcscale with ⟨out, hok, _, _, hmap⟩
   refine ⟨out, hok, ?_⟩
   rw [hmap, eqSliceContrib_eq_map _ skip.val dst.length (elemK U scale) (by simp [← hspan, hbound])]
 
 end Equivalence
+
+open Polynomial in
+/-- Concrete non-vacuity witness instantiating `add_eq_slice_eq_eqWeight` on
+`K = GF[u]/(u² − 7)`, `point = [1]`, `dst = [0, 0]`, `skip = 0`, `span = 2`, `scale = 1`,
+covering both left and right children (`[0, 1]`) with ZERO opaque hypotheses. -/
+theorem add_eq_slice_concrete_witness :
+    letI : Fact (Irreducible (X ^ 2 - C 7 : GF[X])) :=
+      ⟨X_pow_sub_C_irreducible_of_prime Nat.prime_two
+        (fun b hb => ZK60.Exec.seven_not_square b (by rw [← hb]; ring))⟩
+    let K := AdjoinRoot (X ^ 2 - C 7 : GF[X])
+    let U : K := AdjoinRoot.root (X ^ 2 - C 7 : GF[X])
+    let pt : Slice field.Fp2 := Slice.from [field.Fp2.ONE] (by scalar_tac)
+    let dst : Slice field.Fp2 := Slice.from [field.Fp2.ZERO, field.Fp2.ZERO] (by scalar_tac)
+    ∃ out : Slice field.Fp2,
+      add_eq_slice dst 0#usize 2#usize pt field.Fp2.ONE = ok out ∧
+      out.val.map (elemK U) = [(0 : K), (1 : K)] := by
+  let : Fact (Irreducible (X ^ 2 - C 7 : GF[X])) :=
+    ⟨X_pow_sub_C_irreducible_of_prime Nat.prime_two
+      (fun b hb => ZK60.Exec.seven_not_square b (by rw [← hb]; ring))⟩
+  let K := AdjoinRoot (X ^ 2 - C 7 : GF[X])
+  let U : K := AdjoinRoot.root (X ^ 2 - C 7 : GF[X])
+  have hU : U ^ 2 = algebraMap GF K 7 := by
+    obtain ⟨_, hroot⟩ := ZK60.Hiding.adjoinRoot_finrank (F := GF) (κ := 7) ZK60.Exec.seven_not_square
+    exact hroot
+  let pt : Slice field.Fp2 := Slice.from [field.Fp2.ONE] (by scalar_tac)
+  let dst : Slice field.Fp2 := Slice.from [field.Fp2.ZERO, field.Fp2.ZERO] (by scalar_tac)
+  have hzero_c : (toExecFp2 field.Fp2.ZERO).Canon := by
+    have : toExecFp2 field.Fp2.ZERO = ZK60.Exec.Fp2.zero := by
+      unfold field.Fp2.ZERO field.Fp.ZERO; decide
+    rw [this]; exact ⟨by decide, by decide⟩
+  have hzero_k : elemK U field.Fp2.ZERO = 0 := by
+    have : toExecFp2 field.Fp2.ZERO = ZK60.Exec.Fp2.zero := by
+      unfold field.Fp2.ZERO field.Fp.ZERO; decide
+    simp [elemK, this, ZK60.Exec.Fp2.toK, ZK60.Exec.Fp2.zero, ZK60.Exec.Fp.toGF, ZK60.Exec.Fp.zero, ZK60.Hiding.fp2]
+  have hone_k : elemK U field.Fp2.ONE = 1 := by
+    simp [elemK, FP2_ONE_eq, ZK60.Exec.Fp2.toK_one]
+  rcases add_eq_slice_eq_eqWeight U hU pt dst 0#usize 2#usize field.Fp2.ONE
+      (by simp [pt])
+      (by simp [dst])
+      (by simp [dst])
+      (by intro y hy; simp [pt] at hy; subst hy; exact canon_one)
+      (by intro y hy; simp [dst] at hy; rcases hy with rfl | rfl <;> exact hzero_c)
+      canon_one with ⟨out, hok, hmap⟩
+  refine ⟨out, hok, ?_⟩
+  rw [hmap]
+  simp [pt, dst, hzero_k, hone_k, eqWeight, List.range_succ]
 
 end D102.BatBridge

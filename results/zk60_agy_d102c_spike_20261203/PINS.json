@@ -4,8 +4,8 @@
   "decision_ref": "D102(c) P0 Aeneas/Charon spike",
   "verdict": "PASS",
   "bridge_status": {
-    "FieldBridge": "unconditional shipped-code equality (13 core Fp/Fp2 ops; axioms: propext, Classical.choice, Quot.sound only)",
-    "BatBridge": "conditional refinement under SplitFirstSpec and TupleEqSpec (2 opaque Aeneas stdlib axioms: Slice::split_first and 3-tuple PartialEq; follow-up discharges via concrete stdlib models without editing shipped bat_kernel.rs)"
+    "FieldBridge": "unconditional shipped-code equality on 13 core Fp/Fp2 ops (canonical/nonzero domain hypotheses where required; axioms: propext, Classical.choice, Quot.sound only)",
+    "BatBridge": "unconditional shipped-code equality on pre-1b and post-1b unmodified bat_kernel.rs::add_eq_slice via Aeneas -split-files + concrete Rust-faithful FunsExternal.lean models of Slice::split_first and 3-tuple PartialEq, plus concrete AdjoinRoot (X^2 - 7) witness (axioms: propext, Classical.choice, Quot.sound only)"
   },
   "repo_head": "c32c804aadfbbe8a0e0295de226a4d34d7ed9a11",
   "toolchains": {
@@ -55,9 +55,9 @@
       "lines": 43
     },
     "lakefile.toml": {
-      "sha256": "68a509e681f689a01a7d6331a81721e4ce4658f2b2078da531f527f991f27629",
-      "bytes": 556,
-      "lines": 31
+      "sha256": "f2064515e06026fc4aaad82d3f6e8db4fa7cee4432e4e1982484af683f5c3809",
+      "bytes": 593,
+      "lines": 34
     },
     "lean-toolchain": {
       "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
@@ -65,9 +65,9 @@
       "lines": 1
     },
     "AXIOMS_OUTPUT.txt": {
-      "sha256": "0408cda5a0605c42b86c5187a7ebb4e9c1a8f44185d7cc9f44334d89590d1064",
-      "bytes": 1949,
-      "lines": 31
+      "sha256": "ee88a180a5ad0b6548fc63d9fc673681529b1b00e994aecd6f475dfb9d378ad3",
+      "bytes": 1881,
+      "lines": 20
     },
     "lean/FieldSpikeWhile.lean": {
       "sha256": "7eb15e7bb5e8af21fe351bae5e0a0e3c2c74a800ae86648cb11110683cf06753",
@@ -79,20 +79,35 @@
       "bytes": 36837,
       "lines": 943
     },
+    "lean/BatSpikeSplit/Types.lean": {
+      "sha256": "d27ad4838a3df87fb2c688035a1ae4adb53b923a32a4d362f013fae011a2dc3d",
+      "bytes": 1189,
+      "lines": 41
+    },
+    "lean/BatSpikeSplit/FunsExternal.lean": {
+      "sha256": "ffdacb192772b7d83736a95cd85164f89d21310f53ed0e9c255699559782f3cf",
+      "bytes": 3637,
+      "lines": 81
+    },
+    "lean/BatSpikeSplit/Funs.lean": {
+      "sha256": "329fb6e1ea8d58614d0a25bb4a1f2421f2133481874c93615ed63d117534aaeb",
+      "bytes": 32728,
+      "lines": 865
+    },
     "lean/FieldBridge.lean": {
       "sha256": "6cd6ce8787ce38ed5ee6f86e0a522831e407d8c4a6a0c2cbef8ab89b72188b41",
       "bytes": 23507,
       "lines": 516
     },
     "lean/BatBridge.lean": {
-      "sha256": "b417d08ad65bf561dca2d6909022c6277c11ca0cbba8c5019f7b96fbd0a367ed",
-      "bytes": 46697,
-      "lines": 842
+      "sha256": "21c05e1d3e94f92360e65ee380d3375d4383df76bbc277c72c69d7fd1410840f",
+      "bytes": 49574,
+      "lines": 893
     },
     "lean/AxiomsCheck.lean": {
-      "sha256": "7f5c3c8d4f26c42f383266ed769249c64e9fa792b0013986141627e2657ab3b0",
-      "bytes": 739,
-      "lines": 20
+      "sha256": "fc2ecc697d28e011353f5dc362e039ce18b20119ab0af43f9eac6e02d9488f0e",
+      "bytes": 798,
+      "lines": 21
     }
   },
   "guard_runs": [
@@ -126,6 +141,15 @@
       "exit": 0,
       "wall_s": 8,
       "peak_rss_gib": 4.28
+    },
+    {
+      "run_id": "27ec92da9da2",
+      "label": "agy-d102c-bat-uncond3",
+      "description": "Unconditional BatBridge (BatSpikeSplit + concrete FunsExternal.lean + add_eq_slice_concrete_witness) + AxiomsCheck.lean (3,692/3,692 jobs; all 17 theorems [propext, Classical.choice, Quot.sound] only; trailing charon step exited 101 on PATH after AxiomsCheck completed)",
+      "exit_lean_steps": 0,
+      "exit_guard": 101,
+      "wall_s": 8,
+      "peak_rss_gib": 4.36
     }
   ],
   "kill_rules": {

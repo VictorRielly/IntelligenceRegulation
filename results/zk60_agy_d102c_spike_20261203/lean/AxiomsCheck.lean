@@ -18,3 +18,4 @@ import BatBridge
 #print axioms D102.BatBridge.add_eq_slice_pre1b_eq_spec
 #print axioms D102.BatBridge.add_eq_slice_eq_spec
 #print axioms D102.BatBridge.add_eq_slice_eq_eqWeight
+#print axioms D102.BatBridge.add_eq_slice_concrete_witness
