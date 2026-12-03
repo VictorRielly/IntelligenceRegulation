@@ -1,0 +1,104 @@
+{
+  "J": {
+    "batch_requests": 48,
+    "geometry": {
+      "blocks": 26,
+      "head_dim": 128,
+      "hidden": 9216,
+      "kv_heads": 8,
+      "q_heads": 32,
+      "tokens": 128,
+      "width": 3072
+    },
+    "prefix_positions": 72,
+    "prefix_qk_future_check_mac_per_request": 429391872,
+    "projection_ffn_mac_T128": 387352363008,
+    "projection_ffn_mac_amortization_fractional_remainder": 0,
+    "projection_ffn_mac_per_position": 3026190336,
+    "projection_ffn_mac_saved_in_batch_charging_one_prefix": 10240628097024,
+    "projection_ffn_mac_saved_per_request_charging_one_prefix": 213346418688,
+    "projection_ffn_mac_saved_per_request_if_cache_preverified": 217885704192,
+    "pv_causal_pairs_per_head_layer": {
+      "baseline": 8256,
+      "cached": 2628,
+      "retained": 5628
+    },
+    "pv_mac_saved_per_request": 279871488,
+    "qk_mac_saved_per_request": 552075264,
+    "qk_pairs_per_head_layer": {
+      "baseline": 16384,
+      "cached": 5184,
+      "retained": 11200,
+      "retained_prefix_query_suffix_key": 4032,
+      "retained_suffix_query_all_keys": 7168
+    },
+    "remaining_original_positions": 56,
+    "stored_rotated_k_and_v_only_int16_raw_bytes": 7667712,
+    "stored_rotated_q_k_and_v_int16_raw_bytes": 23003136
+  },
+  "J31_dimensions_only": {
+    "batch_requests": 6,
+    "geometry": {
+      "blocks": 32,
+      "head_dim": 128,
+      "hidden": 14336,
+      "kv_heads": 8,
+      "q_heads": 32,
+      "tokens": 128,
+      "width": 4096
+    },
+    "prefix_positions": 72,
+    "prefix_qk_future_check_mac_per_request": 528482304,
+    "projection_ffn_mac_T128": 893353197568,
+    "projection_ffn_mac_amortization_fractional_remainder": 0,
+    "projection_ffn_mac_per_position": 6979321856,
+    "projection_ffn_mac_saved_in_batch_charging_one_prefix": 2512555868160,
+    "projection_ffn_mac_saved_per_request_charging_one_prefix": 418759311360,
+    "projection_ffn_mac_saved_per_request_if_cache_preverified": 502511173632,
+    "pv_causal_pairs_per_head_layer": {
+      "baseline": 8256,
+      "cached": 2628,
+      "retained": 5628
+    },
+    "pv_mac_saved_per_request": 344457216,
+    "qk_mac_saved_per_request": 679477248,
+    "qk_pairs_per_head_layer": {
+      "baseline": 16384,
+      "cached": 5184,
+      "retained": 11200,
+      "retained_prefix_query_suffix_key": 4032,
+      "retained_suffix_query_all_keys": 7168
+    },
+    "remaining_original_positions": 56,
+    "stored_rotated_k_and_v_only_int16_raw_bytes": 9437184,
+    "stored_rotated_q_k_and_v_int16_raw_bytes": 28311552
+  },
+  "scope": "MACs count scalar model/witness arithmetic, not field proofs, timing, or receipt size. The 72-position case for J31 is a hypothetical portability count, not part of its synthetic run.",
+  "source_sha256": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/d101_j31_stream.rs": "ee86959cf299664ab0f93b5be58035fd9dac5ef6e1aee7094d1884ce2ebe6401",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs": "b4c13fc522f024f3c0e590352bcca241fccc5530bcf1455d9653f1f3e307b966",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs": "4108a64ae9817b026804fbc4afb01f642eefad9afe9c169037359763b8cc4317",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs": "2e392ceaed4360d5f6c577952439232f799959e8b08ba9d846a76b408571466d",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/stage_out_c.rs": "ad1daf295509a45f9e3db5304018f0e1a4415e34ae02c300e796650653c14a40",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/trained_block.rs": "abacb60e812a9b3399f58ef8be5e496b720801bf4a484c9c1f804bbefe026f5f",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/witness_accuracy.rs": "e0e0b04bf0d8b6ef4ad2ce17d585c59ea48ad3eb82054d2ee9df2bd79a7f4ddb",
+    "results/zk60_astra_d101_headline_20261203/J.json": "6c88e5f4a7768d543a5dbd32a7cc1074dfb1c9eb3be0e7c1f8961e35068094ce",
+    "results/zk60_astra_d101_headline_20261203/J31.json": "f9ebac6ffe0482b2925c116a4cb2b64a519b7a41f4943b378b13a7a5f55e43c4"
+  },
+  "workload_J": {
+    "content_positions": 822,
+    "fixed_template_positions": 3504,
+    "hypothetical_T96_pad": 282,
+    "hypothetical_T96_positions": 4608,
+    "max_content": 20,
+    "max_required": 93,
+    "min_content": 14,
+    "min_required": 87,
+    "prefix": 72,
+    "requests": 48,
+    "reusable_prefix_positions": 3456,
+    "suffix": 1,
+    "total_positions": 6144,
+    "trailing_pad_positions": 1818
+  }
+}

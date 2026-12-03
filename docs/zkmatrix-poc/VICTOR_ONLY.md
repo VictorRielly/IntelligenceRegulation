@@ -43,6 +43,14 @@ builds. It does not cover J or GPU proving.
   gated 14:34 UTC), replacing the model-chain lemmas found vacuous the same night. Instantiating its premises on the
   deployed J transcript (J's schedule, the transcript-to-codec bridge, the zone premises, the per-round bound) is part
   of J's ongoing production Lean work, not a decision.
+- **Prefix reuse for the classifier (added 2026-12-03, Sol's count, `results/zk60_sol_prefix_reuse_20261203/`).** 57% of
+  each J request's 128 positions are the fixed 72-position policy prompt plus suffix (13% content, 30% padding). Proving the
+  prompt once and binding each request to it would remove about 56% of the dense model multiplications per trained J
+  request, but the proof's dominant cost, the A/H commitment and opening (about 70% of proving), is set by geometry and
+  would not shrink with it. Keeping today's refusals means still checking every prompt-query against later-key score, and
+  the change touches what a receipt attests (per-post isolation, P1 leakage across receipts, new soundness terms, both D63
+  Lean statements). Recommended: authorize only a separately named design spike, with its first step a no-build count of
+  the end-to-end proving saving; stop there if it finds no headroom. A shorter block (T = 96) is not a drop-in win.
 - **The joint endpoint for the 8B small receipt** (research ticks 85, 87, 89): one commitment for the input and output
   ends. It needs no change to the commitment scheme, but it is a protocol change with its own geometry and Lean. Build
   it or not.
