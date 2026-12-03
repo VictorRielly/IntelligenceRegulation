@@ -1,0 +1,61 @@
+{
+  "trace": {
+    "revision": "e6d9fc0706783beca1600dd880373987dbb0f1a5",
+    "native_git_tree": "e45176bbd128d169f3d695d94c612e52ab0bfd60",
+    "native_source_sha256": "cfedc536c2fcb29f6d4f21a89e2db9f6714858e3b8f8e91daa8783f8b25a68bd",
+    "measured_source_sha256": "d2faba115b532be7a81ff2442701a8f1aac36617d948c0e10cacc42bb3293aea",
+    "fixture_sha256": "ee86959cf299664ab0f93b5be58035fd9dac5ef6e1aee7094d1884ce2ebe6401",
+    "historical_observer_patch_sha256": "b3aafcbdf89e74e27c6a0e21fd76051957acc1375145458d37023abaeaf568f6",
+    "applied_gpu_patch_sha256": "0072aea8fbb895fc2335d4f98b02f7415e5dc0d7d9c035b2d4b42f500acb2987",
+    "changed_files": {
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs": "f766e04e39dc7ad4dacff718b519983d3d0461bd77a9665316118d213bc1e940",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs": "b15704398c0fef13996730eb17a59f6462199f596dbb5d3fbc7ff0b4b9e0e504",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "43be0987b52839269a7ce4edfd8c70c16f7f6478845a3384e657a897d9a24a47",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs": "cfca637419f51cab74afeeff3697057c8241ea968b0540e3d2c6de4aef7a32f5"
+    }
+  },
+  "stream_driver": {
+    "source_driver_sha256": "9635f3535646b8ff36faa381eb7931eb95f75c9c80268a8d9cd63b3f1d374084",
+    "adapted_driver_sha256": "f75011b7a5a5720132aba36be049f51e54529a8f3adab7eafcc2d93e2dd3e5b7",
+    "test": "tests::d101_j31_stream::d101_j31_stream_study",
+    "selectors": [
+      "HL_D101_RELEASE_BEFORE_JOIN",
+      "HL_D101_FORK_SLOTS"
+    ],
+    "binary_sha256": "df553203ea48ec216157f28845abb3577cb467f8a51cc626712a89ffa3113ccc"
+  },
+  "control_source": {
+    "parity3-reference": {
+      "file": "token_io/classify_cli.rs",
+      "file_before_sha256": "1694917233b08aad336d510202275319e82546a4cf57e047687898117d94f19f",
+      "file_after_sha256": "5b13aec8a9154038421283f02bc57e2d4490f6caf583bbb30ef111e67d5e865a",
+      "source_sha256": "295b0add458dc90f4dbfec9f77cc7a1ec55f3ee15e469e2b5123b9491d03e924"
+    },
+    "parity8-reference": {
+      "file": "run_fork_tests.rs",
+      "file_before_sha256": "b5b9fa4d3f40868369d0f885cd91878a7ef7caa5a13bd27c2a5338a339f764e6",
+      "file_after_sha256": "d7c970ba33473470031c04ad36b79a3d83eefccde53e927f9244fdd51c24d5a1",
+      "source_sha256": "14048dbbe44be0dc4087a5f6dffbf518d2266ea4e4ba0745dd48acf0e1eb8c75",
+      "scheduled_fixed_j31_source_sha256": "d7c970ba33473470031c04ad36b79a3d83eefccde53e927f9244fdd51c24d5a1",
+      "prior_refusal_file_sha256": "044d85ba2d48d54f6300b09d7e6a1f4ab8307c28295091c445d731524f4361b6"
+    }
+  },
+  "parent_revision": "0b9d987699a40e82561827ee02c26a68c1922ec7",
+  "parent_native_inventory": "91da18afe2f47fee652342805c4ab05dde8d146692cc4ee68503e8b33cd17b8a",
+  "control_build": "ea67b86b6adf",
+  "stream_build": "8b50c4c5312d",
+  "parity_guards": {
+    "off": "f4818ffb23b4",
+    "a": "7d900a1cacb9",
+    "ab": "7626717a504f"
+  },
+  "coordinator_integration_gate": {
+    "recorded_utc": "2026-12-03T03:32:48Z",
+    "metal_test_build": "17c37e9a42bd",
+    "cpu_only_build": "b4ca78e85f20",
+    "lib_and_bins": "a6cf354f03a2",
+    "passed": 1090,
+    "failed": 0,
+    "ignored": 170
+  }
+}

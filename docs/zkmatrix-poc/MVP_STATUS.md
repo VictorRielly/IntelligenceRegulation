@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 04:48 UTC, speed, Target 2 (D101) [MEASURED by Astra on a quiet machine; merged after the full pipeline]:**
+    the 8B small receipt's two-lane stream now lets its lanes overlap (Antigravity's fork turns). Throughput is 5.3%
+    higher with part A and 9.4% higher with parts A and B, pooled over both run orders; 80 receipts verified, and
+    receipts are byte-identical with matching refusals on all five profiles in every setting. The switches stay opt-in.
+    Record: `results/zk60_astra_d101_target2_20261203/`. Next: Target 3a (dropping a redundant 32 to 40 GiB zero-fill).
     **Dec 3, 04:37 UTC, receipt size, endpoint statement file (tick 93) [READ from the code by the researcher;
     citations checked by Claude]:** the exported run statement file has no reader outside the prover crate (its module
     is test-only) and covers nine small shapes and seven run profiles, none of them W16, R13, the classifier or 8B.
