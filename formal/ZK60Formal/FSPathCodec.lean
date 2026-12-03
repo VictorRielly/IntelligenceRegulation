@@ -76,12 +76,6 @@ end SchedPCodec
 
 /-! ## The numbers: the first rungs in one block-local zone, in the approved target's form -/
 
-/-- **The code's digests have `2^256` elements.** -/
-theorem card_Dig : Fintype.card ZK60.Exec.Dig = 2 ^ 256 := by
-  rw [card_vector, ← FinEnum.card_eq_fintypeCard]
-  show (256 : ℕ) ^ 32 = 2 ^ 256
-  norm_num
-
 /-- Two digest types of `2^256` elements give the same collision terms. -/
 theorem collBound_card_eq {D : Type} [Fintype D] (hD : Fintype.card D = 2 ^ 256) (T : ℕ) :
     collBound T D = collBound T Dg := by
