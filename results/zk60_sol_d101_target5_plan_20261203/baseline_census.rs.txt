@@ -1,0 +1,58 @@
+// D101 T5 baseline diagnostic only. No alteration to the existing BAT.
+#[inline(never)]
+fn d101_t5_baseline_census(
+    g: &super::Geometry,
+    extent: usize,
+    terms: &[bat_kernel::Term<'_>],
+) {
+    const WIDTH: usize = 1 << 20;
+    const MICRO: usize = 1 << 8;
+    const BIT_WORDS: usize = WIDTH / MICRO / 64;
+    if (g.a.rows, g.h.rows, g.a.width, g.h.width, extent, g.row_variables)
+        != (36, 40, WIDTH, WIDTH, 128, 7)
+    {
+        eprintln!(
+            "D101_T5_BASELINE path=paired eligible=0 a={} h={} width={} extent={} rounds={} activation=0",
+            g.a.rows, g.h.rows, g.a.width, extent, g.row_variables,
+        );
+        return;
+    }
+
+    let mut covered = std::collections::BTreeMap::<[u64; 16], [u64; BIT_WORDS]>::new();
+    let (mut evals, mut short, mut long, mut bad, mut visits) = (0, 0, 0, 0, 0);
+    for t in terms {
+        let Some(point) = t.point else { continue };
+        evals += 1;
+        if point.len() < 8 {
+            short += 1;
+            continue;
+        }
+        long += 1;
+        let d = point.len();
+        let Some(end) = t.column.checked_add(t.len) else { bad += 1; continue };
+        if d > 20 || t.len != (1usize << d) || t.column % t.len != 0 || end > WIDTH {
+            bad += 1;
+            continue;
+        }
+        let mut key = [0u64; 16];
+        for (i, x) in point[d-8..].iter().enumerate() {
+            key[i*2] = x.c0.0;
+            key[i*2+1] = x.c1.0;
+        }
+        let seen = covered.entry(key).or_insert([0; BIT_WORDS]);
+        let lo = t.column / MICRO;
+        let hi = end / MICRO;
+        visits += hi - lo;
+        for b in lo..hi {
+            seen[b / 64] |= 1u64 << (b % 64);
+        }
+    }
+    let occupied: usize = covered.values().flat_map(|words| words.iter())
+        .map(|x| x.count_ones() as usize).sum();
+    let redundant = visits - occupied;
+    eprintln!(
+        "D101_T5_BASELINE path=paired eligible=1 a=36 h=40 width=1048576 extent=128 rounds=7 terms={} evals={} short={} long={} bad={} keys={} visits={} occupied={} redundant={} removed_products={} candidate_preflight={} activation=0",
+        terms.len(), evals, short, long, bad, covered.len(), visits, occupied,
+        redundant, redundant * (MICRO - 1), (bad == 0 && covered.len() <= 32) as usize,
+    );
+}

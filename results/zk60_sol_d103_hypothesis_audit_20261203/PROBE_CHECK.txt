@@ -1,0 +1,7 @@
+STRUCTURE ZK60.Sound.FSEnc: nominal named producers in probe scope = #[]
+STRUCTURE ZK60.Sound.ChainEnc: nominal named producers in probe scope = #[ZK60.Sound.freeEnc, ZK60.Sound.ChainEnc.mapD, ZK60.Sound.jBytesChain]
+STRUCTURE D103HypothesisProbe.InlineOnly: nominal named producers in probe scope = #[]
+STRUCTURE D103HypothesisProbe.Candidate: nominal named producers in probe scope = #[D103HypothesisProbe.namedTrue]
+CONTROL Candidate false has no witness here: a nominal Candidate true producer is not type compatibility.
+CONTROL InlineOnly has no named producer but the chosen top reaches the constructor.
+D103 HYPOTHESIS PROBE OK (scoped fixture and four module inventories)

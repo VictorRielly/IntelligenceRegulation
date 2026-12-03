@@ -1,0 +1,3 @@
+'ZK60.Sound.finiteFSEncImpossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZK60.Sound.finiteFSEncImpossibleInhabited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZK60.Sound.finiteFSEncWithoutChallenge' does not depend on any axioms

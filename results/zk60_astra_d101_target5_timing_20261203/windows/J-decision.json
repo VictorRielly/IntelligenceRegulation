@@ -1,0 +1,381 @@
+{
+  "order": [
+    "parent",
+    "candidate",
+    "candidate",
+    "parent"
+  ],
+  "revisions": {
+    "parent": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+    "candidate": "2ab2c4881becab0637ede793ba81742b671b447f"
+  },
+  "profiles": {
+    "J": {
+      "guards": [
+        "20878a5fb401",
+        "4531f9c3bdcb",
+        "214b72cff6d9",
+        "932db01a3d23"
+      ],
+      "required_gains": {
+        "checker_first_w2": {
+          "minimum_fraction": 0.12,
+          "minimum_seconds": null,
+          "orders_pass": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "ordinary_whole_check": {
+          "minimum_fraction": null,
+          "minimum_seconds": 0.3,
+          "orders_pass": [
+            true,
+            true
+          ],
+          "passed": true
+        }
+      },
+      "ordinary": {
+        "prove": {
+          "parent_s": [
+            18.143980583001394,
+            17.872274291003123
+          ],
+          "candidate_s": [
+            16.29042475001188,
+            16.279245915997308
+          ],
+          "saving_s": [
+            1.8535558329895139,
+            1.5930283750058152
+          ],
+          "saving_fraction": [
+            0.10215816890401991,
+            0.08913406033655959
+          ],
+          "spread_s": 0.2717062919982709,
+          "gain_exceeds_spread": [
+            true,
+            true
+          ],
+          "regression_exceeds_spread": [
+            false,
+            false
+          ]
+        },
+        "check": {
+          "parent_s": [
+            10.264735000004293,
+            10.273288416996365
+          ],
+          "candidate_s": [
+            7.007996375003131,
+            6.994142541982001
+          ],
+          "saving_s": [
+            3.2567386250011623,
+            3.2791458750143647
+          ],
+          "saving_fraction": [
+            0.317274496126768,
+            0.3191914547623593
+          ],
+          "spread_s": 0.013853833021130413,
+          "gain_exceeds_spread": [
+            true,
+            true
+          ],
+          "regression_exceeds_spread": [
+            false,
+            false
+          ]
+        }
+      },
+      "diagnostic": {
+        "prove": {
+          "request_wall_s": {
+            "parent_s": [
+              17.990174832986668,
+              17.93893987502088
+            ],
+            "candidate_s": [
+              16.412655082996935,
+              16.463881750009023
+            ],
+            "saving_s": [
+              1.577519749989733,
+              1.4750581250118557
+            ],
+            "saving_fraction": [
+              0.08768784987554447,
+              0.08222660509976981
+            ],
+            "spread_s": 0.05123495796578936,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "first_w2_wall_s": {
+            "parent_s": [
+              1.917441792,
+              1.91697571
+            ],
+            "candidate_s": [
+              0.419044457,
+              0.418533125
+            ],
+            "saving_s": [
+              1.498397335,
+              1.498442585
+            ],
+            "saving_fraction": [
+              0.7814564912748079,
+              0.7816700948182593
+            ],
+            "spread_s": 0.0005113319999999755,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "opening_with_wire_s": {
+            "parent_s": [
+              6.566802829,
+              6.544722087
+            ],
+            "candidate_s": [
+              5.032094501,
+              5.048631833
+            ],
+            "saving_s": [
+              1.5347083279999998,
+              1.4960902540000003
+            ],
+            "saving_fraction": [
+              0.2337070821165049,
+              0.22859492490471586
+            ],
+            "spread_s": 0.022080741999999987,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "later_bat_wall_s": {
+            "parent_s": [
+              0.004042666,
+              0.004022038
+            ],
+            "candidate_s": [
+              0.004088376,
+              0.004121796
+            ],
+            "saving_s": [
+              -4.571000000000002e-05,
+              -9.975799999999927e-05
+            ],
+            "saving_fraction": [
+              -0.011306895004435196,
+              -0.02480284870505929
+            ],
+            "spread_s": 3.3419999999999284e-05,
+            "gain_exceeds_spread": [
+              false,
+              false
+            ],
+            "regression_exceeds_spread": [
+              true,
+              true
+            ]
+          },
+          "bat_ntt_wall_s": {
+            "parent_s": [
+              0.113619215,
+              0.108842044
+            ],
+            "candidate_s": [
+              0.109273457,
+              0.109861832
+            ],
+            "saving_s": [
+              0.004345757999999991,
+              -0.0010197880000000076
+            ],
+            "saving_fraction": [
+              0.03824844239594501,
+              -0.009369430805617796
+            ],
+            "spread_s": 0.004777170999999997,
+            "gain_exceeds_spread": [
+              false,
+              false
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          }
+        },
+        "check": {
+          "request_wall_s": {
+            "parent_s": [
+              10.291029000014532,
+              10.293074750021333
+            ],
+            "candidate_s": [
+              7.0341371659887955,
+              7.007656207977561
+            ],
+            "saving_s": [
+              3.256891834025737,
+              3.2854185420437716
+            ],
+            "saving_fraction": [
+              0.31647873444153524,
+              0.31918728094702337
+            ],
+            "spread_s": 0.02648095801123418,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "first_w2_wall_s": {
+            "parent_s": [
+              4.159750956,
+              4.161450334
+            ],
+            "candidate_s": [
+              0.905166042,
+              0.903604042
+            ],
+            "saving_s": [
+              3.254584914,
+              3.2578462920000004
+            ],
+            "saving_fraction": [
+              0.7823989821567577,
+              0.7828631920421233
+            ],
+            "spread_s": 0.0016993780000005287,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "opening_with_wire_s": {
+            "parent_s": [
+              5.200438332,
+              5.201223791
+            ],
+            "candidate_s": [
+              1.94101929,
+              1.927324541
+            ],
+            "saving_s": [
+              3.259419042,
+              3.2738992500000004
+            ],
+            "saving_fraction": [
+              0.6267585218622299,
+              0.629447872568958
+            ],
+            "spread_s": 0.013694749000000117,
+            "gain_exceeds_spread": [
+              true,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "later_bat_wall_s": {
+            "parent_s": [
+              0.003994127,
+              0.00400396
+            ],
+            "candidate_s": [
+              0.00399425,
+              0.004009876
+            ],
+            "saving_s": [
+              -1.2300000000031036e-07,
+              -5.9159999999999074e-06
+            ],
+            "saving_fraction": [
+              -3.0795215074610884e-05,
+              -0.001477537238134224
+            ],
+            "spread_s": 1.5625999999999488e-05,
+            "gain_exceeds_spread": [
+              false,
+              false
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          },
+          "bat_ntt_wall_s": {
+            "parent_s": [
+              0.740880211,
+              0.740156415
+            ],
+            "candidate_s": [
+              0.735755874,
+              0.729650909
+            ],
+            "saving_s": [
+              0.005124337000000034,
+              0.010505505999999998
+            ],
+            "saving_fraction": [
+              0.00691655266791845,
+              0.014193629599224643
+            ],
+            "spread_s": 0.006104965000000018,
+            "gain_exceeds_spread": [
+              false,
+              true
+            ],
+            "regression_exceeds_spread": [
+              false,
+              false
+            ]
+          }
+        }
+      },
+      "failed_gain_lines": [],
+      "ordinary_regressions": [],
+      "diagnostic_regressions_for_review": []
+    }
+  },
+  "all_profiles_present": false,
+  "failed_gain_lines": {},
+  "ordinary_regressions": {},
+  "diagnostic_regressions_for_review": {}
+}

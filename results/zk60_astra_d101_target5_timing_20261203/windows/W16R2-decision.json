@@ -1,0 +1,154 @@
+{
+  "order": [
+    "parent",
+    "candidate",
+    "candidate",
+    "parent"
+  ],
+  "revisions": {
+    "parent": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+    "candidate": "2ab2c4881becab0637ede793ba81742b671b447f"
+  },
+  "profiles": {
+    "W16R2": {
+      "guards": [
+        "97a9ef849f66",
+        "f86d8a3d5c86",
+        "a3ab6dd0382d",
+        "f7b2b5b379e8"
+      ],
+      "required_gains": {},
+      "ordinary": {
+        "prove": {
+          "parent_s": [
+            6.615820834005717,
+            6.561476583010517
+          ],
+          "candidate_s": [
+            6.611772042000666,
+            6.56053037501988
+          ],
+          "saving_s": [
+            0.004048792005050927,
+            0.0009462079906370491
+          ],
+          "saving_fraction": [
+            0.0006119863440436435,
+            0.00014420656366998918
+          ],
+          "spread_s": 0.05434425099520013,
+          "gain_exceeds_spread": [
+            false,
+            false
+          ],
+          "regression_exceeds_spread": [
+            false,
+            false
+          ]
+        },
+        "check": {
+          "parent_s": [
+            6.294658166996669,
+            6.304335249995347
+          ],
+          "candidate_s": [
+            6.301219208020484,
+            6.289310791995376
+          ],
+          "saving_s": [
+            -0.006561041023815051,
+            0.015024457999970764
+          ],
+          "saving_fraction": [
+            -0.001042318875743729,
+            0.0023831946437147125
+          ],
+          "spread_s": 0.011908416025107726,
+          "gain_exceeds_spread": [
+            false,
+            true
+          ],
+          "regression_exceeds_spread": [
+            false,
+            false
+          ]
+        }
+      },
+      "diagnostic": {
+        "prove": {
+          "request_wall_s": {
+            "parent_s": [
+              6.69262325001182,
+              6.692451209004503
+            ],
+            "candidate_s": [
+              6.738454374979483,
+              6.738651667023078
+            ],
+            "saving_s": [
+              -0.04583112496766262,
+              -0.046200458018574864
+            ],
+            "saving_fraction": [
+              -0.006848006118913338,
+              -0.006903368672514707
+            ],
+            "spread_s": 0.00019729204359464347,
+            "gain_exceeds_spread": [
+              false,
+              false
+            ],
+            "regression_exceeds_spread": [
+              true,
+              true
+            ]
+          }
+        },
+        "check": {
+          "request_wall_s": {
+            "parent_s": [
+              6.321523374994285,
+              6.332438666984672
+            ],
+            "candidate_s": [
+              6.347515041998122,
+              6.329013499984285
+            ],
+            "saving_s": [
+              -0.025991667003836483,
+              0.003425167000386864
+            ],
+            "saving_fraction": [
+              -0.004111614473601465,
+              0.0005408922502865443
+            ],
+            "spread_s": 0.018501542013837025,
+            "gain_exceeds_spread": [
+              false,
+              false
+            ],
+            "regression_exceeds_spread": [
+              true,
+              false
+            ]
+          }
+        }
+      },
+      "failed_gain_lines": [],
+      "ordinary_regressions": [],
+      "diagnostic_regressions_for_review": [
+        "prove.request_wall_s",
+        "check.request_wall_s"
+      ]
+    }
+  },
+  "all_profiles_present": false,
+  "failed_gain_lines": {},
+  "ordinary_regressions": {},
+  "diagnostic_regressions_for_review": {
+    "W16R2": [
+      "prove.request_wall_s",
+      "check.request_wall_s"
+    ]
+  }
+}

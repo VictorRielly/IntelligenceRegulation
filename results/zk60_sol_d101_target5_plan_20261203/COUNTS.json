@@ -1,0 +1,74 @@
+{
+  "compact_profiles": {
+    "/1": {
+      "baseline_constant_leaves": 41222454,
+      "baseline_eval_leaves": 88845312,
+      "baseline_fp2_products_per_block": 88911550,
+      "baseline_long_microtiles": 347040,
+      "blocks": 26,
+      "input_terms": 3267,
+      "max_candidate_fp2_products_per_block": 28617310,
+      "max_occupied_output_cells": 110592,
+      "min_net_removed_leaf_and_group_adds": 60183648,
+      "min_removed_fp2_products_per_block": 60294240,
+      "min_removed_fp2_products_per_request": 1567650240,
+      "min_removed_microtile_walks": 236448,
+      "normalized_long_keys": 27,
+      "scale_payload_bytes_per_live_worker": 6912
+    },
+    "/2": {
+      "baseline_constant_leaves": 41222454,
+      "baseline_eval_leaves": 88845312,
+      "baseline_fp2_products_per_block": 88911550,
+      "baseline_long_microtiles": 347040,
+      "blocks": 26,
+      "input_terms": 3267,
+      "max_candidate_fp2_products_per_block": 28617310,
+      "max_occupied_output_cells": 110592,
+      "min_net_removed_leaf_and_group_adds": 60183648,
+      "min_removed_fp2_products_per_block": 60294240,
+      "min_removed_fp2_products_per_request": 1567650240,
+      "min_removed_microtile_walks": 236448,
+      "normalized_long_keys": 27,
+      "scale_payload_bytes_per_live_worker": 6912
+    },
+    "J": {
+      "baseline_constant_leaves": 41222454,
+      "baseline_eval_leaves": 88845312,
+      "baseline_fp2_products_per_block": 88911550,
+      "baseline_long_microtiles": 347040,
+      "blocks": 26,
+      "input_terms": 3267,
+      "max_candidate_fp2_products_per_block": 28617310,
+      "max_occupied_output_cells": 110592,
+      "min_net_removed_leaf_and_group_adds": 60183648,
+      "min_removed_fp2_products_per_block": 60294240,
+      "min_removed_fp2_products_per_request": 1567650240,
+      "min_removed_microtile_walks": 236448,
+      "normalized_long_keys": 27,
+      "scale_payload_bytes_per_live_worker": 6912
+    },
+    "J31": {
+      "baseline_constant_leaves": 41222454,
+      "baseline_eval_leaves": 88845312,
+      "baseline_fp2_products_per_block": 88911550,
+      "baseline_long_microtiles": 347040,
+      "blocks": 32,
+      "input_terms": 3267,
+      "max_candidate_fp2_products_per_block": 28617310,
+      "max_occupied_output_cells": 110592,
+      "min_net_removed_leaf_and_group_adds": 60183648,
+      "min_removed_fp2_products_per_block": 60294240,
+      "min_removed_fp2_products_per_request": 1929415680,
+      "min_removed_microtile_walks": 236448,
+      "normalized_long_keys": 27,
+      "scale_payload_bytes_per_live_worker": 6912
+    }
+  },
+  "legacy_W16R2_calls": 0,
+  "scope": "Bounds on arithmetic for the archived aligned native geometry, not exact occupied-cell counts or timing.",
+  "source_sha256": {
+    "results/zk60_astra_d101_target3b_20261203/CENSUS.json": "69d01a5d1ab21d44efdd8461bb095ff0e42e96d61260af868b7b39dbb47a5acb",
+    "results/zk60_astra_d101_target4_20261203/CENSUS.json": "1a41f562f77b777c6000f030c9609b7db1f57d4cfefd1120a25be2683363ff2d"
+  }
+}
