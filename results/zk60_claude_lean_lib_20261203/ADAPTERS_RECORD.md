@@ -24,3 +24,24 @@ a function of its parameters (D103) and a witness that applies its main theorem 
 - Gates: `cargo zk lean` (D103 v4) PASS: source 820 modules; build `270362ce941e`; NONVACUITY OK `5a3a91d82a05` (8
   owned, typed witnesses); AXIOMS OK `17b2cac18ef9` (575 modules, 23,898 declarations, only the three allowed); J4
   `ab1b077c140f`, J5 `ef915a892212`. Name scan: 0 duplicates, 0 base-name hits.
+
+## Sub-step 2: the CFS-masked and the extended sumcheck (`Lib/SumcheckVariants.lean`)
+
+- **`IOPComponent.withLang`**: a component whose claim is replaced by a stronger one (a false new claim gives a false
+  old one); every other field unchanged.
+- `masked_claim_false`, `extended_claim_false`: the deterministic last steps of `SoundSumcheck.lean`'s
+  `sumcheck_sound_masked` / `sumcheck_sound_extended` (those interactive theorems are unchanged).
+- **`maskedSumcheckIOP`**: `sumcheckIOP` on `(f + c·g, S + c·Σg)`; claim: `f` or `g` outside the degree promise, or
+  `S = Σf`; per-round error **`sumcheckErr |F| d p`**, `n` rounds (the mask costs nothing). The statement carries `c`
+  and takes `G = Σg` as the true sum of the mask: that `G` and the terminal `g(ρ)` come from one binding commitment is
+  the mask commitment's obligation, as in `sumcheck_sound_masked`'s docstring.
+- **`extendedSumcheckIOP`**: `sumcheckIOP` on `(fe, C)` over `n + 1` variables; claim: `fe` outside the degree
+  promise, or not an extension of `f` (`fe(·,0) = f`, `fe(·,1) = 0` on the cube), or `C = Σf`; **`n + 1` rounds at
+  `sumcheckErr |F| d p`** (the extension costs one round).
+- Witness (`GF(4)`, degree 1, zero polynomials, claims true by `0 = Σ 0`, not by the degree escape):
+  `SumcheckVariants.nonVacuity`; `masked_fs_sound_fixture`, `extended_fs_sound_fixture` apply `IOPComponent.fs_sound`
+  through `finCodec` on `bitChainDg`.
+- Gates: `cargo zk lean` (v4) PASS: source 821 modules; build `8fed864418e9`; NONVACUITY OK `8dd40c5c7152` (9 owned,
+  typed witnesses); AXIOMS OK `e25ee4d8b7ca` (576 modules, 23,919 declarations, only the three allowed); J4
+  `6a69a004718f`, J5 `200f59fc0e5f`. Name scan: 18 new declarations, 0 duplicates, base-name hits only the
+  conventional `nonVacuity`/`nonVacuitySpec`.

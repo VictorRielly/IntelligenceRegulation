@@ -765,3 +765,4 @@ import ZK60Formal.Lib.Fork
 import ZK60Formal.FSPathCodec
 import ZK60Formal.Lib.Honest
 import ZK60Formal.Lib.Sumcheck
+import ZK60Formal.Lib.SumcheckVariants
