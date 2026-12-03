@@ -66,6 +66,7 @@ import ZK60Formal.FSCompose
 import ZK60Formal.FSLogUp
 import ZK60Formal.FSOpening
 import ZK60Formal.SoundZeroCheck
+import ZK60Formal.Lib.Sumcheck
 
 set_option autoImplicit false
 
@@ -74,61 +75,18 @@ namespace ZK60.Sound
 open scoped ENNReal
 open Finset Prob Code
 
-/-! ## One challenge per round, on digests -/
-
-section Bridge
-
-variable {X M Ch Mf D : Type} [Fintype D] [Nonempty D]
-
-/-- **One challenge per round**, read from the round's first digest through `chal`. -/
-def chalTr (chal : D → Ch) (d₀ : D) (τ : List (M × List D)) : List (M × Ch) :=
-  τ.map (fun e => (e.1, chal (e.2.headD d₀)))
-
-/-- **From one challenge per round to digests.** A protocol that is `RbrSound` with `e` escaping challenges per round,
-each challenge read through `chal` (at most `K` digests per value) from a round of one squeeze, is `RbrWide` with
-width `1` and error `e·K/|D|`. -/
-theorem rbrWide_of_rbrSound [DecidableEq Ch] {n e : ℕ} {L : X → Prop} {accept : X → List (M × Ch) → Mf → Prop}
-    {St : X → List (M × Ch) → Prop} (hR : RbrSound n L accept St e) (chal : D → Ch) (K : ℕ)
-    (hK : ∀ c, (univ.filter (fun dg : D => chal dg = c)).card ≤ K) (d₀ : D) :
-    RbrWide n (fun _ => 1) (fun x τ => St x (chalTr chal d₀ τ)) (((e * K : ℕ) : ℝ≥0∞) / Fintype.card D) where
-  round x τ m hτ hns := by
-    have hτ' : (chalTr chal d₀ τ).length < n := by rw [chalTr, List.length_map]; exact hτ
-    have hE := (hR.round x (chalTr chal d₀ τ) m hτ' hns).comap chal hK
-    show (PMF.uniformOfFintype (Fin 1 → D)).toOuterMeasure
-      {b | St x (chalTr chal d₀ (τ ++ [(m, List.ofFn b)]))} ≤ _
-    have hset : {b : Fin 1 → D | St x (chalTr chal d₀ (τ ++ [(m, List.ofFn b)]))}
-        = {b | St x (chalTr chal d₀ τ ++ [(m, chal (Equiv.funUnique (Fin 1) D b))])} := by
-      ext b
-      simp [chalTr, List.ofFn_succ, Equiv.funUnique_apply, Fin.default_eq_zero]
-    rw [hset, prob_equiv_comp (Equiv.funUnique (Fin 1) D) (fun dg => St x (chalTr chal d₀ τ ++ [(m, chal dg)]))]
-    exact hE.prob_le
-
-end Bridge
-
-/-! ## The sumcheck, one `challenge_fp2` squeeze per round -/
-
 section SumcheckCode
 
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F] {d : ℕ} {X : Type}
 
-/-- **The sumcheck's state on digest transcripts**, the challenges read by the code's `challenge_fp2`. -/
-def scStW (p : ℕ) (ι : ZMod p × ZMod p ≃ F) {n : ℕ} (stmt : X → ((Fin n → F) → F) × F) (d₀ : Dg) (x : X)
-    (τ : List ((Fin (d + 1) → F) × List Dg)) : Prop :=
-  ¬ IndDegLE d (stmt x).1 ∨ scState (chalTr (fp2Field p (2 ^ 128) ι) d₀ τ) n (stmt x).1 (stmt x).2
-
-/-- **The sumcheck on digests**, with the code's `challenge_fp2`: per-round error `d/|F|·(1 + p/2^128)²`. -/
+/-- **The sumcheck on digests**, with the code's `challenge_fp2`: per-round error `d/|F|·(1 + p/2^128)²`. D102 step 2:
+a corollary of the component `ZK60.Lib.sumcheckIOP` (`Lib/Sumcheck.lean`), where `chalTr`, `rbrWide_of_rbrSound`,
+`scStW` and this proof now live, unchanged. -/
 theorem sumcheck_rbrWide_code {n p : ℕ} [NeZero p] (hd : d < ringChar F) (ι : ZMod p × ZMod p ≃ F)
     (stmt : X → ((Fin n → F) → F) × F) (d₀ : Dg) :
     RbrWide n (fun _ => 1) (scStW (d := d) p ι stmt d₀)
-      ((d : ℝ≥0∞) / Fintype.card F * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2) := by
-  have : Nonempty F := ⟨0⟩
-  have hF : Fintype.card F = p ^ 2 := by
-    rw [← Fintype.card_congr ι, Fintype.card_prod, ZMod.card, sq]
-  refine (rbrWide_of_rbrSound (sumcheck_rbr hd stmt) (fp2Field p (2 ^ 128) ι) ((2 ^ 128 / p + 1) ^ 2)
-    (card_fp2Field_fiber_le (2 ^ 128) p ι) d₀).mono ?_
-  rw [div_card_eq_mul_bias (Ch := F)]
-  gcongr
-  exact biasFactor_fp2_le (2 ^ 128) p hF
+      ((d : ℝ≥0∞) / Fintype.card F * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2) :=
+  ⟨(ZK60.Lib.sumcheckIOP hd ι stmt d₀).rbr.round⟩
 
 end SumcheckCode
 
