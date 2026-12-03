@@ -97,3 +97,27 @@ in a `ZK60Formal.*` module.
 Gates: `cargo zk lean` (D103 v4 checker) PASS: source 817 modules, no placeholders; build `d8afa729647b`; NONVACUITY OK
 `c9a6bc8b598a`; AXIOMS OK `203ac7bc7bb5` (572 modules, 23,774 declarations, only the three allowed), J4 `f4c971d6886d`,
 J5 `07ea0cfdd8c5`. Name scan: 0 duplicates, 0 base-name hits for the new names.
+
+## J's first-rung accounting on the code chain (branch `claude/d103-j-first-codec` on `479688312`)
+
+`FSPathCodec.lean` (new):
+- `fs_codec_sound_schedP_path`: `FSPathSched.lean`'s schedule theorem on `fs_codec_sound_of_zpath` (a schedule of
+  `SubProtP` sub-protocols hashed through a codec on any chain).
+- `card_Dig` (the code's digests have `2^256` elements), `collBound_card_eq`, and `path_first_le_target`:
+  `q·2^-100 + (εZone8B + εb + εj) + collisions ≤ εsTarget q` for `T ≤ 2^76`, from `zone_block_first_le`
+  (`412/2^110 ≈ 2^-101.31`).
+- `fs_codec_path_run_first_target`: a run with every round error at most `2^-100`, zone charges along every
+  transcript at most `εZone8B + εb + εj` (`εb ≤ 23/2^108`, `εj ≤ 9/2^108`), digests of `2^256` elements,
+  `ℓW + 1 ≤ 2^75`: probability at most `εsTarget q` for every `q ≤ 2^75`, on a real chain.
+- `fs_codec_path_run_first_target_J`: the same at the code's types (`jBytesCodec`, `jBytesChain` = `chainEncB` on
+  `QB (2^20)`, `ZK60.Exec.Dig`).
+- `fs_codec_path_run_first_target_J_witness`: the J theorem applied with every premise proved (the one-round schedule
+  `[emptyClaimP]`, one zone, zero first-rung terms, the zero-query prover).
+
+Scope (Sol, 14:24Z): this is the code-chain theorem at code-sized types; the deployed J schedule `cs`, the transcript
+bridge to the codec, and the zone premises (`hpath`, hand-off, frame) and round bounds on the deployed J transcript
+remain premises, as in `FSPathBlock.lean`.
+
+Gates: `cargo zk lean` (v4) PASS: source 818 modules; build `174e3dc67a4e`; NONVACUITY OK `3279075bdbc7`; AXIOMS OK
+`98d2650eeb1f` (573 modules, 23,789 declarations, only the three allowed); J4 `9a91a84f7fd2`, J5 `3da22027b584`. Name
+scan: 0 duplicates, 0 base-name hits.
