@@ -978,6 +978,13 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 3, 11:29 UTC, speed, headline after Targets 1, 1b and 2 [MEASURED by Astra on a quiet machine; read by Claude]:**
+    trained J proves 26.15 positions a second (six lanes; 54 receipts verified), against 3,583.59 for matched raw BF16
+    inference: an overhead factor of 137 (194.5 on Nov 30). The unit is padded positions: each request proves 128 positions
+    whatever the post's length, and these short test posts held 822 content tokens in 48 requests, so the same run proves
+    3.50 content tokens a second. The 8B small receipt (synthetic weights, two lanes) proves 20.04 positions a second, 80
+    times below trained 8B raw inference (architecture-only; a matched trained factor needs a trained proof stream).
+    Including verification: 12.89 (J) and 12.35 (8B). Record: `results/zk60_astra_d101_headline_20261203/`.
     **Dec 3, 10:31 UTC, speed, Target 3a (D101) [MEASURED by Astra on a quiet machine]: dropped.** Skipping a redundant
     zero-fill of the A/H commitment buffers saves 0.13 to 0.38 s of commit time per request, but it moves page faults inside
     the GPU lease the two stream lanes share, and the two-lane 8B stream got 1 to 5% slower. Its first version never ran on

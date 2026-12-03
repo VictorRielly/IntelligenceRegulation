@@ -1,0 +1,75 @@
+{
+  "integrated": "87cb3e8d2cf34624c45ff4d53fc6e4c5ce5fc04a",
+  "native_sha256": "cfedc536c2fcb29f6d4f21a89e2db9f6714858e3b8f8e91daa8783f8b25a68bd",
+  "published_stream_revision": "e6d9fc0706783beca1600dd880373987dbb0f1a5",
+  "trained_release": {
+    "reference-metal": {
+      "bytes": 4423616,
+      "sha256": "fa13b75798bb4b9a11b3f15d1ffa970e86d773b0e3ab985bdc2cf1f5f8aad30a",
+      "source_sha256": "c4524dbb44bec1ab2063390aa123e7a8621bbe20c1b2806be5947c49c744a763",
+      "source_files": 367
+    },
+    "reference-cpu": {
+      "bytes": 3543280,
+      "sha256": "c7be51d02de1e8d9b21beb4e5df4c5e1a8616c524c28252d67918d4588994617",
+      "source_sha256": "c4524dbb44bec1ab2063390aa123e7a8621bbe20c1b2806be5947c49c744a763",
+      "source_files": 367
+    }
+  },
+  "trained_resident_patch": "6c5e251fbc56d83f3e8aa3ec5b5aebc31289ba14aecd29ce07c238069e8599b0",
+  "trained_driver_sha256": "b1458fbd9f49f3952b1ee5cdf8dee815f3089470fbf640ed35c6b20e2f37bc00",
+  "j31_source": {
+    "revision": "e6d9fc0706783beca1600dd880373987dbb0f1a5",
+    "native_git_tree": "e45176bbd128d169f3d695d94c612e52ab0bfd60",
+    "native_source_sha256": "cfedc536c2fcb29f6d4f21a89e2db9f6714858e3b8f8e91daa8783f8b25a68bd",
+    "measured_source_sha256": "d2faba115b532be7a81ff2442701a8f1aac36617d948c0e10cacc42bb3293aea",
+    "fixture_sha256": "ee86959cf299664ab0f93b5be58035fd9dac5ef6e1aee7094d1884ce2ebe6401",
+    "historical_observer_patch_sha256": "b3aafcbdf89e74e27c6a0e21fd76051957acc1375145458d37023abaeaf568f6",
+    "applied_gpu_patch_sha256": "0072aea8fbb895fc2335d4f98b02f7415e5dc0d7d9c035b2d4b42f500acb2987",
+    "changed_files": {
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal.rs": "f766e04e39dc7ad4dacff718b519983d3d0461bd77a9665316118d213bc1e940",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_first_fold.rs": "b15704398c0fef13996730eb17a59f6462199f596dbb5d3fbc7ff0b4b9e0e504",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide.rs": "43be0987b52839269a7ce4edfd8c70c16f7f6478845a3384e657a897d9a24a47",
+      "ops/zkp-mvp/gpu-metal/hashline/src/gpu/metal_wide_commit.rs": "cfca637419f51cab74afeeff3697057c8241ea968b0540e3d2c6de4aef7a32f5"
+    }
+  },
+  "j31_driver": {
+    "source_driver_sha256": "9635f3535646b8ff36faa381eb7931eb95f75c9c80268a8d9cd63b3f1d374084",
+    "adapted_driver_sha256": "f75011b7a5a5720132aba36be049f51e54529a8f3adab7eafcc2d93e2dd3e5b7",
+    "test": "tests::d101_j31_stream::d101_j31_stream_study",
+    "selectors": [
+      "HL_D101_RELEASE_BEFORE_JOIN",
+      "HL_D101_FORK_SLOTS"
+    ],
+    "binary_sha256": "df553203ea48ec216157f28845abb3577cb467f8a51cc626712a89ffa3113ccc"
+  },
+  "build_guards": {
+    "J": {
+      "run_id": "a587054d81d2",
+      "label": "d100-reference-examples",
+      "class": "build",
+      "ts_end": "2026-12-03T10:57:23Z",
+      "child_wall_seconds": 126.22532916069031,
+      "peak_rss_gib": 2.04,
+      "peak_vram_mib": null,
+      "min_mem_available_gib": 225.86
+    },
+    "J31": {
+      "run_id": "8b50c4c5312d",
+      "label": "astra-t2-stream-build",
+      "class": "build",
+      "ts_end": "2026-12-03T03:43:54Z",
+      "child_wall_seconds": 203.992427110672,
+      "peak_rss_gib": 5.19,
+      "peak_vram_mib": null,
+      "min_mem_available_gib": 223.94
+    }
+  },
+  "schedule": {
+    "HL_D101_RELEASE_BEFORE_JOIN": 1,
+    "HL_D101_FORK_SLOTS": 8
+  },
+  "raw_3b_sha256": "8ebffa1c007b94992f509b2e7157214165591a22c30967b544b48370738a5a8a",
+  "raw_8b_sha256": "b04e573577c4299ed4ab6e595d84d94577b09c8dcb8ab376fa124e6646bcfd52",
+  "ordered_trained_workload_sha256": "b22235977a4871d9d87ffbf9afbb21a93a4a30cf7c8f513a410be6d8e2d042fc"
+}
