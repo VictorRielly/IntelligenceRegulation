@@ -13,6 +13,18 @@ const MICROTILES_PER_TILE: usize = TILE_WORDS / MICROTILE_WORDS;
 const MAX_GROUPS: usize = 32;
 const UNGROUPED: u8 = u8::MAX;
 
+// Test-only dispatch evidence is local to the caller thread. Neither a
+// different Rust test nor one of the Rayon tile workers can increment it.
+#[cfg(test)]
+thread_local! {
+    static PATH_CALLS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(test)]
+pub(super) fn take_path_calls() -> (usize, usize) {
+    PATH_CALLS.with(|counts| counts.replace((0, 0)))
+}
+
 #[cfg(test)]
 fn generator_message(
     message: &mut [Fp2],
@@ -123,6 +135,11 @@ fn add_eq_slice(dst: &mut [Fp2], skip: usize, span: usize, point: &[Fp2], scale:
 }
 
 pub(super) fn add_terms(weights: &mut [Fp2], terms: &[Term<'_>]) {
+    #[cfg(test)]
+    PATH_CALLS.with(|counts| {
+        let (legacy, grouped) = counts.get();
+        counts.set((legacy + 1, grouped));
+    });
     debug_assert!(terms.iter().all(|t| t.column + t.len <= weights.len()
         && t.point.is_none_or(|point| t.len == 1 << point.len())));
     launch_tiles(weights, TILE_WORDS, |tile, dst| {
@@ -150,6 +167,11 @@ pub(super) fn add_terms(weights: &mut [Fp2], terms: &[Term<'_>]) {
 /// microtile. Only the paired first BAT calls this. Check all grouping support
 /// before writing anything so a declining call uses the original path in full.
 pub(super) fn try_add_grouped_terms(weights: &mut [Fp2], terms: &[Term<'_>]) -> bool {
+    #[cfg(test)]
+    PATH_CALLS.with(|counts| {
+        let (legacy, grouped) = counts.get();
+        counts.set((legacy, grouped + 1));
+    });
     if weights.len() % TILE_WORDS != 0 {
         return false;
     }
@@ -504,12 +526,17 @@ mod tests {
                 *cell = cell.add(t.amount.mul(weight));
             }
         }
-        let mut legacy = initial.clone();
-        add_terms(&mut legacy, &terms);
-        assert_eq!(legacy, expected);
-        let mut got = initial;
-        assert!(try_add_grouped_terms(&mut got, &terms));
-        assert_eq!(got, expected);
+        for workers in [1, 3, 8] {
+            let pool = rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap();
+            pool.install(|| {
+                let mut legacy = initial.clone();
+                add_terms(&mut legacy, &terms);
+                assert_eq!(legacy, expected, "old path with {workers} workers");
+                let mut got = initial.clone();
+                assert!(try_add_grouped_terms(&mut got, &terms));
+                assert_eq!(got, expected, "grouped path with {workers} workers");
+            });
+        }
     }
 
     #[test]
@@ -548,4 +575,30 @@ mod tests {
         assert!(!try_add_grouped_terms(&mut got[..TILE_WORDS-1], &repeated));
         assert_eq!(got, initial);
     }
+
+    #[test]
+    fn t5_bad_bounds_and_dyadic_terms_decline_before_any_weight_write() {
+        let s = [Fp2::ZERO; SUFFIX_LOG];
+        let wide = [Fp2::ONE; SUFFIX_LOG + 1];
+        let a = Fp2::new(Fp::new(19), Fp::new(31));
+        let initial = vec![a; TILE_WORDS];
+        let cases = [
+            ("past last weight", Term { column: TILE_WORDS, len: MICROTILE_WORDS, point: Some(&s), amount: a }),
+            ("point dimension disagrees with interval", Term { column: 0, len: 2*MICROTILE_WORDS, point: Some(&s), amount: a }),
+            ("256-aligned but not aligned to its own len", Term { column: MICROTILE_WORDS, len: 2*MICROTILE_WORDS, point: Some(&wide), amount: a }),
+        ];
+        for (case, bad) in cases {
+            // The prefix is otherwise admissible, so this cannot pass by
+            // accidentally exercising the independent no-shared-key refusal.
+            let terms = [
+                Term { column: 0, len: MICROTILE_WORDS, point: Some(&s), amount: a },
+                Term { column: 0, len: MICROTILE_WORDS, point: Some(&s), amount: a },
+                bad,
+            ];
+            let mut got = initial.clone();
+            assert!(!try_add_grouped_terms(&mut got, &terms), "{case}");
+            assert_eq!(got, initial, "{case} must decline atomically");
+        }
+    }
+
 }

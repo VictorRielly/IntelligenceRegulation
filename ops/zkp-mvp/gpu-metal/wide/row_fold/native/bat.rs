@@ -251,3 +251,53 @@ pub(super) fn batch_from_source(
         allow_zero: batch.allow_zero,
     })
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::super::{Geometry, PadPolicy, Role};
+    use super::super::super::{Batch, Pending, Weighted};
+    use crate::{Layout, RowUnion};
+
+    #[test]
+    fn t5_paired_off_geometry_and_later_source_dispatch_only_to_legacy() {
+        let width = 1 << 12;
+        let layout = Layout::new(12, width, 0).unwrap();
+        let union = RowUnion::new(layout, layout).unwrap();
+        let policy = PadPolicy { words_per_row: 1, sample_count: 1 };
+        let geo = Geometry::from_layouts(union, policy, 13, width, policy, 13).unwrap();
+        let suffix = [Fp2::ZERO; 8];
+        let batch = Batch {
+            union: Some(union), extent: 1 << geo.row_variables, width, k: geo.row_variables,
+            targets: Fp2::ZERO, allow_zero: true,
+            terms: (0..2).map(|_| Weighted {
+                row: 0, column: 0, point: Some(&suffix), len: 256, coefficient: Fp2::ONE,
+            }).collect(),
+        };
+        let tr = geo.transcript([41; 32]);
+        let pending = PendingSwitch {
+            geometry: &geo, batch: &batch, root: [7; 32], generators: vec![], transcript: tr,
+            scalar: Pending { point: vec![Fp2::ZERO; batch.k], epsilon: Fp2::ONE, target: Fp2::ONE },
+        };
+        let ntt = NttTables::new(13);
+
+        // Positive control with the same suffix geometry. Without the paired
+        // profile check these terms would really use the grouped kernel.
+        let terms = [0, 1].map(|_| bat_kernel::Term {
+            column: 0, len: 256, point: Some(&suffix), amount: Fp2::ONE,
+        });
+        assert!(bat_kernel::try_add_grouped_terms(&mut vec![Fp2::ZERO; width], &terms));
+        assert_eq!(bat_kernel::take_path_calls(), (0, 1));
+
+        let off_geometry = pending.batch_next(&ntt).unwrap();
+        assert_eq!(bat_kernel::take_path_calls(), (1, 0));
+
+        let later_source = geo.w2;
+        let next = Shape { rows: later_source.rows + 1, role: Role::W3, ..later_source };
+        let later = batch_from_source(later_source, geo.mask_words, next, &batch,
+            &pending.scalar, &[], pending.transcript(), b"b6b-w2-bat-weights", &ntt).unwrap();
+        assert_eq!(bat_kernel::take_path_calls(), (1, 0));
+        assert_eq!(later.row_weights(0), off_geometry.row_weights(0));
+    }
+}

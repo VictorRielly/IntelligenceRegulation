@@ -13,3 +13,6 @@ native = ["dep:zkp-core"]
 
 [dependencies]
 zkp-core = { path = "../../zkp-core", optional = true }
+
+[dev-dependencies]
+rayon = "1.11"
