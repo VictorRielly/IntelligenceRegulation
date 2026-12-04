@@ -1170,6 +1170,63 @@ theorem installed_verifier_accepts (C : stageCond) (ω : Draw)
       (shdP_honestIn (Hdr := Hdr) tag epBase).base)
     ω (parts C) (verifier).parts (start ω) ω.1 rfl rfl hx (by rwa [proversExact C]) frames last hr
 
+variable (witnessFamily : (input : shieldS0.Tok → ℕ) →
+  ShdU1RunWitness (Hdr := Hdr) tag Rp embDigest bInRow wDigest bOutRow ioIn ioOut
+    checkOpening epBase input)
+
+local notation:max "packed " C:arg => (shdU1_runSite tag Lq hL20 key Rp hR (C).inWidth hw P.hdr ioIn ioOut
+  checkOpening embDigest bInRow wDigest bOutRow blkDig epBase witnessFamily x)
+
+private theorem packed_eq_local (C : stageCond) (hwitness : witnessFamily x = W) :
+    packed C = packU1RunSite (shdP_emptySite Lq) (inSites C) bs os := by
+  subst W
+  rfl
+
+private theorem event_hits_packed (C : stageCond) (hwitness : witnessFamily x = W) (ω : Draw)
+    (e : RefusalEvent Draw IncBudget) (he : e ∈ events (((parts C).map Honest.Part.traced).map TracedSegment.erase))
+    (hf : e.fires ω) :
+    ∃ i, (packed C i).fires shdP_U ω.1 ω.2 := by
+  rw [packed_eq_local Lq hL20 key tag Rp hR hw bndCheck ioIn ioOut checkOpening embDigest
+    bInRow wDigest bOutRow blkDig epBase P x W witnessFamily C hwitness]
+  rw [erased_events] at he
+  obtain ⟨a, ha, he⟩ := List.mem_flatMap.mp he
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
+  change e ∈ p.events at he
+  simp only [installedParts, partsOf, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hp
+  rcases hp with heq | hp | heq
+  · subst p
+    change e ∈ localEvents Lq "IN-C" (inSites C) at he
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp he
+    obtain ⟨i, hi⟩ := packU1RunSite_inc _ _ _ _ j
+    exact ⟨i, by rw [hi]; exact hf⟩
+  · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hp
+    change e ∈ localEvents Lq ("BLK/" ++ toString k.val) (bs k k.isLt) at he
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp he
+    obtain ⟨i, hi⟩ := packU1RunSite_blk _ _ _ _ k k.isLt j
+    exact ⟨i, by rw [hi]; exact hf⟩
+  · subst p
+    change e ∈ localEvents Lq "OUT-C" os at he
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp he
+    obtain ⟨i, hi⟩ := packU1RunSite_outc _ _ _ _ j
+    exact ⟨i, by rw [hi]; exact hf⟩
+
+/-- Read the exact old padded Site family, with the evidence provided by
+the new list's first refusing edge. Allows the legacy assembly shell to
+consume the new proof without stronger premises or a changed statement. -/
+theorem installed_refuse_packed (C : stageCond) (hwitness : witnessFamily x = W) (ω : Draw)
+    (hr : honestSegs verifier P (liftH ω.1) (rootAt ω) verdict x ω.2 = .error ()) :
+    ∃ i, (packed C i).fires shdP_U ω.1 ω.2 := by
+  have he := (installedOutcome_eq Lq hL20 key tag Rp hR hw preA preB check0 paths digest bndCheck
+    ioIn ioOut checkOpening embDigest bInRow wDigest bOutRow blkDig epBase P x W C ω).trans hr
+  have hh := congrArg (fun p : Except Unit (List Honest.Frame × Honest.State) => p.map Prod.snd) he
+  change (runTrace ω ((parts C).map Honest.Part.traced) (start ω)).result = .error () at hh
+  rw [runTrace_result_erase] at hh
+  have hReady := installedParts_ready Lq hL20 key tag Rp hR hw preA preB check0 paths digest bndCheck
+    ioIn ioOut checkOpening embDigest bInRow wDigest bOutRow blkDig epBase P x W C ω
+  obtain ⟨e, hm, hfire⟩ := refusal_cover ω _ (start ω) hReady hh
+  exact event_hits_packed Lq hL20 key tag Rp hR hw preA preB check0 paths digest bndCheck
+    ioIn ioOut checkOpening embDigest bInRow wDigest bOutRow blkDig epBase P x W witnessFamily C hwitness ω e hm hfire
+
 end InstalledRun
 
 section WitnessConstructor
@@ -1235,6 +1292,55 @@ theorem stageConditions_of_rands
       (blkRndOf ω.2 ⟨k, hk⟩) t R hrun
 
 end WitnessConstructor
+
+theorem witness_hcover_from_trace {Hdr Coins : Type} [Fintype Coins] [Nonempty Coins]
+    (tag : MTag) (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (key : Option Dig)
+    (Rp : ClassifyRunPublicP shieldS0) (hR : ShieldU1Run Rp)
+    (hV131072 : Rp.inp.V = 131072)
+    (hweights : ∀ b ∈ Rp.blks, b.pub.Valid) (hinPub : Rp.inp.Valid) (houtPub : Rp.out.Valid)
+    (hw : Hdr → ClsHdrW) (preA preB : Hdr → Except String Unit)
+    (check0 : ClsStmt Hdr → ℕ → Except String Unit)
+    (paths : ClsStmt Hdr → Exec.Block.Segment → Except String Unit)
+    (digest : ClsStmt Hdr → ℕ → Dig)
+    (bndCheck : ClsStmt Hdr → ℕ → List Exec.Block.ZClaim → Tr → Except String Unit)
+    (ioIn ioOut : ℕ)
+    (checkOpening : (HIn → Dig) → Cm → List Exec.Block.ZClaim → Tr → Except String Unit)
+    (embDigest : Dig) (bInRow : ℕ) (wDigest : Dig) (bOutRow : ℕ)
+    (hB0 : (bInRow = 32 ∧ ioIn = 34) ∨ (bInRow = 34 ∧ ioIn = 32))
+    (hBk : (ioOut = 32 ∧ ioIn = 34) ∨ (ioOut = 34 ∧ ioIn = 32))
+    (hB26 : (ioOut = 32 ∧ bOutRow = 34) ∨ (ioOut = 34 ∧ bOutRow = 32))
+    (hdr : Hdr) (refused : ClsStmt Hdr) (blkDig : ℕ → Dig)
+    (hdig : ∀ r v k, k < 26 → digest (honestStmt hdr r v) k = blkDig k)
+    (epBase : Coins → EpxSalt 6)
+    (incRndOf : Coins → IncRandU1) (blkRndOf : Coins → Fin 26 → BlkU1Rand) (outcRndOf : Coins → OutcRand)
+    (hchkA : ∀ (G : QB Lq → Dig) cl t e, checkOpening (liftH G) .a cl t = .error e →
+      ∃ e', checkOpeningExec (liftH G) shdU1_blkOpenGeomA 14 cl t = .error e')
+    (hchkH : ∀ (G : QB Lq → Dig) cl t e, checkOpening (liftH G) .h cl t = .error e →
+      ∃ e', checkOpeningExec (liftH G) shdU1_blkOpenGeomH 14 cl t = .error e')
+    (hbnd : ∀ (G : QB Lq → Dig) s k cl t e, k < 26 → bndCheck s k cl t = .error e →
+      ∃ e', checkOpeningExec (liftH G) shdP_bndOpenGeom 14 cl t = .error e') :
+    let P := shdU1_honestRunP tag Rp hR hweights hinPub houtPub hdr refused ioIn ioOut checkOpening
+      embDigest bInRow wDigest bOutRow check0 digest bndCheck epBase incRndOf blkRndOf outcRndOf
+    let W := shdU1_honestRunWitness (Hdr := Hdr) tag Rp hR hweights hinPub houtPub ioIn ioOut checkOpening
+      embDigest bInRow wDigest bOutRow epBase incRndOf blkRndOf outcRndOf
+    ∀ x, (classifyModelP Rp).admissible x → ∀ G c,
+      honestSegs
+        (shdU1_runV tag key shdU1_runDomain hw preA preB Rp embDigest (embFoldL Rp.inp) bInRow wDigest bOutRow
+          (shdU1_Pk0 tag ioIn ioOut checkOpening Rp) check0 paths digest bndCheck)
+        P (liftH G)
+        (honestRoot (shdP_cin Hdr tag) Lq (le64_of_le20 hL20) (shdP_hr tag hL20) G x
+          ((shdP_honestIn (Hdr := Hdr) tag epBase).base c))
+        ((classifySpecP Rp x).getD 0) x c = .error () →
+      ∃ i, (shdU1_runSite tag Lq hL20 key Rp hR hV131072 hw hdr ioIn ioOut checkOpening
+        embDigest bInRow wDigest bOutRow blkDig epBase W x i).fires shdP_U G c := by
+  intro P W x hx G c hr
+  have conditions := stageConditions_of_rands Lq tag Rp hR hweights hinPub houtPub hV131072 hdr refused
+    ioIn ioOut checkOpening embDigest bInRow wDigest bOutRow check0 digest bndCheck blkDig epBase
+    incRndOf blkRndOf outcRndOf x hx hdig hB0 hBk hB26 hchkA hchkH hbnd
+  exact installed_refuse_packed Lq hL20 key tag Rp hR hw preA preB check0 paths digest bndCheck
+    ioIn ioOut checkOpening embDigest bInRow wDigest bOutRow blkDig epBase P x (W x)
+    W conditions rfl (G, c) hr
+
 
 /-! Closed fixture of the exact 1 / 26 / 1 assembler. It exercises the
 installed list shape via the same real framed fold, but does not purport
