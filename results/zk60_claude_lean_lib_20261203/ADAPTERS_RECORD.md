@@ -76,3 +76,23 @@ a function of its parameters (D103) and a witness that applies its main theorem 
   owned, typed witnesses); AXIOMS OK `cd7aa4e67a19` (577 modules, 23,989 declarations, only the three allowed); J4
   `c0be4ddb0ac1`, J5 `125889467a0c`. Name scan: 100 declarations in the three changed Lib files, 0 duplicates,
   base-name hits only the conventional `nonVacuity`/`nonVacuitySpec`.
+
+## Sub-step 4: batching (`Lib/Batch.lean`)
+
+- **`batchIOP`**: the batching round as a component: one round of `k` squeezes, no message; claim: every relation
+  `R y i` vanishes everywhere; state and check `batchSt` (the combination with the derived coefficients vanishes);
+  per-round error **`batchErr |F| k p = 1/|F|·(1 + p/2^128)^(2k)`**; proof `batch_rbrWide`, unchanged.
+- **`batchedZeroCheckIOP`**: `batchIOP` (the coefficients `μ`) on the cube values of `k` relations of individual
+  degree `≤ d`, then `zeroCheckIOP` on `Σ μ_i·R_i` (`bzRel`, `bzRel_deg` from `IndDegLE.wsum`), by `IOPComponent.seq`
+  with the hand-off `batchedZeroCheck_hand`; claim: every relation vanishes on the cube; budget
+  (`batchedZeroCheckIOP_budget_total`): **`batchErr |F| k p + (mleErr |F| n p + n·sumcheckErr |F| (d + 1) p)`**.
+- Witness (`GF(4)`, `k = 2`, `n = 1`, `d = 0`, relations `0`): `Batch.nonVacuity`; `batch_fs_sound_fixture`,
+  `batchedZeroCheck_fs_sound_fixture` apply `IOPComponent.fs_sound`.
+- False-claim fixtures (`GF(16)`, the relations `0` and `1`): `gfBatchF_false`, `gfBZF_false`; a coefficient digest
+  deriving `μ₁ = 0` makes the zero messages accepted (`gfBatchF_cheat`, `gfBZF_cheat`); `batch_fs_sound_false`,
+  `batchedZeroCheck_fs_sound_false` apply `fs_sound`; `batch_false_bound_lt_one` (errors `≤ 2/16`),
+  `batchedZeroCheck_false_bound_lt_one` (errors `≤ 6/16`).
+- Gates: `cargo zk lean` (v4, through `gate.sh`) PASS: source 823 modules; build `18bad15183ef`; NONVACUITY OK
+  `ee2ad8578fb7` (11 owned, typed witnesses); AXIOMS OK `aa087668dd33` (578 modules, 24,039 declarations, only the
+  three allowed); J4 `00952cdfa20c`, J5 `0ab5e53f46fc`. Name scan: 40 declarations, 0 duplicates, base-name hits only
+  `nonVacuity`/`nonVacuitySpec`.
