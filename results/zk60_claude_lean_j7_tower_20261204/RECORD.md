@@ -108,7 +108,7 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
 * B6 (`Lib/SegmentRun/JTowerSound/W2Good.lean`, draft): `batchClaim`, `BatchGood` (W2 rung's `Good`: `Close` and the
   batch's row-major claim true of the decoding), `w2BatchOf` (the tower's W2 batch: source split, `srcEval`,
   `decodeTower`, `bindBlock`, `first.replay`), `towerStep_w2`, **`W2GoodB`** (export for the constructor:
-  `bi.W2Good := W2GoodB key domain hs hL jp A U enc e rowOf colOf Vw2`), `evLaterW2` (accept, the W2 batch not
+  `bi.W2Good := W2GoodB key domain jp A U enc e rowOf colOf Vw2`), `evLaterW2` (accept, the W2 batch not
   `BatchGood`, the later chain accepts from it: B7's event), `evLater_sub_w2`, `hLater_of_w2`; witness
   `batchGood_zero`, fixture `batchGood_fail`.
 * B3 finding (for the plan): the run's cuts (`cutsOf` = `cuts3 (absOfC (chainEncB ..))` at the BYTE roots of
@@ -121,3 +121,36 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `evLaterW2` carry `w2HandOf .. = some (b2, w2Root, tail)` and the later chain's acceptance at that root and tail;
   `Vw2 : List (QB L × Dig) → Dig → R → ι → K` is read at the prover's log and THAT root (for the code: `w2Tab` of
   `w2ColX` at the root). So B7's bound is about the root the verifier actually used.
+* 9f0b90d60 committed (B1, B6). Astra review 21:39:35Z: B1/B6 correct; record's `W2GoodB` signature fixed to
+  `W2GoodB key domain jp A U enc e rowOf colOf Vw2` (no `hs hL`).
+
+## Remaining plan (handoff for the next session of this lane)
+
+Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
+`CsTie coef enc e Vx csX` (`Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K`; witness `tieCsX coef enc e Vx io`) and
+`W2GoodB key domain jp A U enc e rowOf colOf Vw2` (`Vw2 : List (QB L × Dig) → Dig → R → ι → K`, read at
+`(A.runLog G).2` and the verifier's W2 root). `hFirst` reduces to `prH evFirstSrc ≤ εfirst k` (`hFirst_all_of_src`),
+`hLater` to `prH evLaterW2 ≤ εlater k` (`hLater_of_w2`).
+
+1. **B3 `Vx` concrete** (next, 300-600): `Vx cu rt` = A's rows then H's rows (padded to `2^kr`) of the columns
+   `(merkleEncV (tags .a/.h) L h64).extractCol cutA/cutH codeLog pos rootA/rootH`, `w2Tab`-style (`0` where none). Needs
+   the cut equality between `cuts3 (absOfC (chainEncB ..))` at `root.toList` (what `Cuts3` holds) and the `Dig`-valued
+   `cutAt absOf' root` of `firstA/H_auth_eq_extracted` (`B6bFirstAH.lean`): a lemma `cutAt` agrees when
+   `absOf' y = (absOfC y).bind ofBytes` and `toList` is injective on digests. Also `Vw2 := fun P r => w2Tab rd pos
+   (w2ColX tags L h64 depth P r)` (`B6bFirstRoot`/`B6bFirstW2`).
+2. **B5 first-rung FS assembly** (300-600): instantiate `CodeHandoffStep.fs_code_handoff_log_pos_step` with
+   `c₁ := bindCSub` (`B6bFirstFS`), `c₂ := rungCSubLog` (`B6bFirstLog`), `C := nestEncB` (`B6bFirstChain`), `hS` from
+   `stepsN_ok`, `hR₁/hR₂` from `bindCSub_rbr`/`rungCSubLog_rbr`, `hsk` from `rungCSubLog_sk`, `hrd₂` from
+   `rungSt_log_stable` + `gYlog_stable_of_cRd` + `hroot_of_cRd`, `hhand` from the bind's output statement = the
+   child's `Good`. Result: `q·εmax + (εbind + (kf+3)·εrung) + collBound(q+ℓ+1) Dig + collBound(q+ℓ+2) Dig` on the
+   chain event "bind enters with `¬FirstSrcGood`, child alive at the end". Do NOT use `first_nest_sound*`,
+   `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
+3. **B4 executable → chain** (1000-2500): from `towerStep_w2`'s unfolding and `firstBlockReplay_eq_some_iff`
+   (`B6bFirstExecSpec`), show `evFirstSrc ⊆` (B5's chain event) ∪ (A/H extraction failure, `firstAH_code_extract_fail`)
+   ∪ (W2 extraction failure, `firstW2_auth_eq_extracted`'s event) with `W2GoodB` giving the child's final state; open
+   sub-item: outgoing W2 weights = `LaterRung.nextVal` (J5 open item). B2 (coef = `claimTerms`) is part of this.
+4. **B7 later rungs** (2000-4000): bound `prH evLaterW2`: `laterChain_eq_some_iff`, `replay_eq_some_iff`,
+   `verifyBase_ok_iff_J2` (`B6bTowerExecSpec`) read as `rung_rbrWide` for W2→W3, W3→W4 (`binLaterRung_ok`) and a new
+   BASE `RbrWide` (from `lambda_round`, `col_round`); schedule with hand-offs on the child chain; the W2 root is the
+   one in `w2HandOf` (Astra's requirement, kept by `evLaterW2`).
+5. **B8 J's tower**: the same at `jointVerifyX`/`firstJoint` with `W2GoodJ` (single source, `tags .joint`).
