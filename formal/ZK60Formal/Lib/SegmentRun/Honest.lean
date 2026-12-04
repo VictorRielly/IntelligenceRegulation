@@ -235,3 +235,173 @@ theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨(0 : Fin 4), sampleReady 0, sampleAccepts, sampleWorstCase⟩
 
 end ZK60.Lib.SegmentRun.Honest
+
+/- Generic framed-list assembly.
+The number of block segments and the budget type are independent of a
+concrete profile. Used by the productive R13 adapter. -/
+namespace ZK60.Lib.SegmentRun.Honest.Ordered
+
+open scoped ENNReal
+open ZK60.ProtocolClassify
+
+theorem ready_of_successful_prefixes {Ω St X Coins Θ : Type}
+    {env : Honest.Environment Ω St X Coins} (ω : Ω)
+    (ps : List (Honest.Part (Θ := Θ) env)) (s : Honest.State)
+    (localAt : ∀ before p after s', ps = before ++ p :: after →
+      run ω ((before.map Honest.Part.traced).map TracedSegment.erase) s = .ok s' →
+      p.ready ω s') :
+    Ready ω ((ps.map Honest.Part.traced).map TracedSegment.erase) s := by
+  induction ps generalizing s with
+  | nil => trivial
+  | cons p ps ih =>
+    refine ⟨localAt [] p ps s rfl rfl, ?_⟩
+    intro s' hStep
+    apply ih s'
+    intro before q after z hParts hRun
+    exact localAt (p :: before) q after z (congrArg (List.cons p) hParts)
+      (by simpa only [List.map_cons, run, hStep] using hRun)
+
+theorem framed_prefix_of_run_ok {Ω St X Coins Θ : Type}
+    {env : Honest.Environment Ω St X Coins} (ω : Ω)
+    (ps : List (Honest.Part (Θ := Θ) env)) (s s' : Honest.State)
+    (hr : run ω ((ps.map Honest.Part.traced).map TracedSegment.erase) s = .ok s') :
+    ∃ bs, proveSegs ((env).hash ω) ((env).stmt ω) ((env).input ω) ((env).coins ω)
+      ((env).binding ω) (ps.map Honest.Part.prover) s.1 s.2 = .ok (bs, s') := by
+  rw [← runTrace_result_erase, Trace.result, Honest.outcome_eq_proveSegs] at hr
+  generalize h : proveSegs ((env).hash ω) ((env).stmt ω) ((env).input ω) ((env).coins ω)
+    ((env).binding ω) (ps.map Honest.Part.prover) s.1 s.2 = out at hr ⊢
+  cases out with
+  | error e => cases e; simp [Except.map] at hr
+  | ok p =>
+    obtain ⟨bs, last⟩ := p
+    simp only [Except.map, Except.ok.injEq] at hr
+    subst last
+    exact ⟨bs, rfl⟩
+
+section Shape
+
+variable {Ω St X Coins Θ : Type} {L : ℕ} {env : Honest.Environment Ω St X Coins}
+
+def partsOf (first : Honest.Part (Θ := Θ) env)
+    (block : Fin L → Honest.Part (Θ := Θ) env)
+    (last : Honest.Part (Θ := Θ) env) : List (Honest.Part (Θ := Θ) env) :=
+  first :: ((List.finRange L).map block ++ [last])
+
+theorem partsOf_length (first : Honest.Part (Θ := Θ) env)
+    (block : Fin L → Honest.Part (Θ := Θ) env)
+    (last : Honest.Part (Θ := Θ) env) :
+    (partsOf first block last).length = L + 2 := by
+  simp [partsOf]
+
+theorem partsOf_provers {Hdr : Type}
+    {e : Honest.Environment Ω (ClsStmt Hdr) X Coins}
+    (P : RunP Hdr X Coins)
+    (first : Honest.Part (Θ := Θ) e) (block : Fin L → Honest.Part (Θ := Θ) e)
+    (last : Honest.Part (Θ := Θ) e)
+    (hin : first.prover = P.inC) (hblk : ∀ k, (block k).prover = P.blk k) (hout : last.prover = P.outC) :
+    (partsOf first block last).map Honest.Part.prover = P.parts L := by
+  have hRange : (List.finRange L).map Fin.val = List.range L := by
+    apply List.ext_getElem
+    · simp
+    · intro j hj₁ hj₂
+      simp
+  have hblocks : Honest.Part.prover ∘ block = P.blk ∘ Fin.val := funext hblk
+  simp only [partsOf, RunP.parts, List.map_cons, List.map_append, List.map_nil, hin, hout,
+    List.map_map, hblocks, ← hRange]
+
+/-- Construct readiness from actual accepting prefixes and local stage
+lemmas. The block list position is determined by the profile's index,
+not by frame content or a fresh probability draw. -/
+theorem partsOf_ready (ω : Ω) (s : Honest.State)
+    (first : Honest.Part (Θ := Θ) env)
+    (block : Fin L → Honest.Part (Θ := Θ) env)
+    (last : Honest.Part (Θ := Θ) env)
+    (hFirst : first.ready ω s)
+    (hBlock : ∀ (k : Fin L) (bs : List Honest.Frame) t,
+      proveSegs ((env).hash ω) ((env).stmt ω) ((env).input ω) ((env).coins ω) ((env).binding ω)
+        (((partsOf first block last).map Honest.Part.prover).take (1 + k)) s.1 s.2 =
+          .ok (bs, t) → (block k).ready ω t)
+    (hLast : ∀ (bs : List Honest.Frame) t,
+      proveSegs ((env).hash ω) ((env).stmt ω) ((env).input ω) ((env).coins ω) ((env).binding ω)
+        (((partsOf first block last).map Honest.Part.prover).take (L + 1)) s.1 s.2 =
+          .ok (bs, t) → last.ready ω t) :
+    Ready ω (((partsOf first block last).map Honest.Part.traced).map TracedSegment.erase) s := by
+  apply ready_of_successful_prefixes
+  intro before p after t hParts hRun
+  let j := before.length
+  have hTake : (partsOf first block last).take j = before := by
+    rw [hParts, List.take_left' rfl]
+  have hGet : (partsOf first block last)[j]? = some p := by
+    rw [hParts, List.getElem?_append_right (by rfl)]
+    simp [j]
+  have hj : j < L + 2 := by
+    have h := congrArg List.length hParts
+    rw [partsOf_length, List.length_append, List.length_cons] at h
+    omega
+  obtain ⟨bs, hFramed⟩ := framed_prefix_of_run_ok ω before s t hRun
+  rw [← hTake, List.map_take] at hFramed
+  by_cases hj0 : j = 0
+  · have hnil : before = [] := List.length_eq_zero_iff.mp hj0
+    rw [hnil] at hRun
+    simp only [List.map_nil, run, Except.ok.injEq] at hRun
+    rw [hj0] at hGet
+    have hp : p = first := by simpa [partsOf] using hGet.symm
+    simpa only [← hRun, hp] using hFirst
+  · by_cases hjLast : j < L + 1
+    · let k : Fin L := ⟨j - 1, by omega⟩
+      have he : j = 1 + k.val := by dsimp [k]; omega
+      have hp : (partsOf first block last)[j]? = some (block k) := by
+        rw [he, Nat.add_comm]
+        change (((List.finRange L).map block) ++ [last])[k.val]? = some (block k)
+        rw [List.getElem?_append_left (by simp [k.isLt])]
+        simp [k.isLt]
+      rw [hp, Option.some.injEq] at hGet
+      subst p
+      rw [he] at hFramed
+      exact hBlock k bs t hFramed
+    · have he : j = L + 1 := by omega
+      have hp : (partsOf first block last)[j]? = some last := by
+        rw [he]
+        change (((List.finRange L).map block) ++ [last])[L]? = some last
+        rw [List.getElem?_append_right (by simp)]
+        simp
+      rw [hp, Option.some.injEq] at hGet
+      subst p
+      rw [he] at hFramed
+      exact hLast bs t hFramed
+
+theorem budget_of_list (ps : List (Honest.Part (Θ := Θ) env)) :
+    budget ((ps.map Honest.Part.traced).map TracedSegment.erase) =
+      ps.flatMap (fun p => p.events.map RefusalEvent.term) := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    have hs : ((p.traced).erase).events = p.events := rfl
+    simp only [budget, List.map_cons, events, hs, List.map_append, List.flatMap_cons]
+    exact congrArg (List.append (p.events.map RefusalEvent.term)) ih
+
+theorem total_flatMap_const {A : Type} (xs : List A) (b : A → Budget Θ)
+    (θ : Θ) (v : ℝ≥0∞)
+    (he : ∀ x ∈ xs, Budget.total (b x) θ = v) :
+    Budget.total (xs.flatMap b) θ = (xs.length : ℝ≥0∞) * v := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    rw [List.flatMap_cons, Budget.total_append, he x List.mem_cons_self,
+      ih (fun y hy => he y (List.mem_cons_of_mem x hy)), List.length_cons,
+      Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm v]
+
+end Shape
+
+theorem traceRefusal_le_closed {Ω St X Cns Θ : Type}
+    {e : Honest.Environment Ω St X Cns} (μ : MeasureTheory.OuterMeasure Ω) (θ : Θ)
+    (ps : List (Honest.Part (Θ := Θ) e)) (init : Ω → Honest.State)
+    (hr : ∀ ω, Ready ω ((ps.map Honest.Part.traced).map TracedSegment.erase) (init ω))
+    (hb : ∀ a ∈ events ((ps.map Honest.Part.traced).map TracedSegment.erase),
+      μ {ω | a.fires ω} ≤ a.term.bound θ) :
+    μ {ω | (runTrace ω (ps.map Honest.Part.traced) (init ω)).outcome = .error ()} ≤
+      Budget.total (budget ((ps.map Honest.Part.traced).map TracedSegment.erase)) θ := by
+  simpa only [hr, true_and, Honest.outcome_eq_proveSegs] using
+    (Honest.proveSegs_refusal_le μ θ ps init hb)
+
+end ZK60.Lib.SegmentRun.Honest.Ordered
