@@ -154,3 +154,10 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    BASE `RbrWide` (from `lambda_round`, `col_round`); schedule with hand-offs on the child chain; the W2 root is the
    one in `w2HandOf` (Astra's requirement, kept by `evLaterW2`).
 5. **B8 J's tower**: the same at `jointVerifyX`/`firstJoint` with `W2GoodJ` (single source, `tags .joint`).
+* 6e661d786: gate convention `nonVacuitySpec`/`nonVacuity` in `ZK60.Lib.SegmentRun.JTowerSound` (Goldilocks, `μ = ι =
+  Fin 1`, `enc = id`, zero tables, `U = 1`: `CsTie` holds and, for every `P`, `¬TowerTrue` and `¬FirstSrcGood`) and in
+  `ZK60.Lib.SegmentRun.JTowerSound.W2Good` (`BatchGood` holds for the zero batch, fails for target `fp2U`);
+  `src_fixture_ne`, `batchGood_fail_ne` (any `U ≠ 0`). Gate g2 (`cargo zk lean`, advisory skipped) on 6e661d786:
+  PASSED; build `d06ef78c7d4e`, nonvacuity `91b3a4f351d1` (34 owned typed witnesses). The first gate g1 on 9f0b90d60
+  had FAILED only for the missing `nonVacuitySpec`/`nonVacuity` exports (fixed here). Root import lines needed:
+  `import ZK60Formal.Lib.SegmentRun.JTowerSound`, `import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good`.
