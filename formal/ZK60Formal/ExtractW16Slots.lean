@@ -427,22 +427,62 @@ theorem slotsLenX_blockSchedX (P : BlockParams) (hdrLen : ℕ) (absOf : QB L →
   simp only [slotsLenX, blockSchedX, blockLen, List.map_map]
   rfl
 
+/-- **Slot `k` of the block's schedule over the extracted tables, for any root header** (D102 step 5): slot 0's
+window opens `R.len` operations after the caller's header; the statement reads the trace with `tSeenR R` and the
+roots at the header's positions (`rootsAtR R`). `blockSlotX` is W16R2's (`blockSlotX_eqR`), `jBlockSlotX` J's. -/
+def blockSlotXR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (k : ℕ) :
+    SlotX K L where
+  s := (if k = 0 then hdrLen + R.len else 1) + (P.draws k + 3)
+  d := (slotShape P k).2.2
+  n := (slotShape P k).1 + (slotShape P k).2.1
+  stmt Lg τ :=
+    match tSeenR R P hdrLen k τ with
+    | some (sn, _) => (F (cuts3 absOf Lg (rootsAtR R hdrLen τ)) (rootsAtR R hdrLen τ) k sn, claimOf P k sn)
+    | none => (fun _ => 0, Fp2.zero)
+
+/-- The block's schedule over the extracted tables, for any root header. -/
+def blockSchedXR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    List (SlotX K L) :=
+  (List.range P.geom.slots.length).map (blockSlotXR R P hdrLen absOf F)
+
+omit [Algebra GF K] in
+theorem blockSlotX_eqR (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (k : ℕ) :
+    blockSlotX P hdrLen absOf F k = blockSlotXR (ZK60.Lib.w16Hdr P) P hdrLen absOf F k := rfl
+
+omit [Algebra GF K] in
+theorem blockSchedX_eqR (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    blockSchedX P hdrLen absOf F = blockSchedXR (ZK60.Lib.w16Hdr P) P hdrLen absOf F := rfl
+
+omit [Algebra GF K] in
+/-- The schedule's item count is `blockLenR` at the header's length. -/
+theorem slotsLenX_blockSchedXR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ)
+    (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    slotsLenX (blockSchedXR R P hdrLen absOf F) = blockLenR R.len P.draws P.geom.slots hdrLen := by
+  simp only [slotsLenX, blockSchedXR, blockLenR, List.map_map]
+  rfl
+
 /-- **L9's `BlockWin` with the polynomial over the extracted tables is the slots' win at that log** (the knowledge
-form of `blockWin_slotsWin`). -/
-theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
+form of `blockWin_slotsWin`), for any root header whose operations fit the hash inputs (`hRL`). -/
+theorem blockWinXR_slotsWin (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
     (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
     (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ 55 + 16 * slotTerms P k ≤ L)
-    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L) (G : QB L → Dig) (Lg : List (QB L × Dig))
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L)
+    (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L) (G : QB L → Dig) (Lg : List (QB L × Dig))
     (out : List Op × Core)
-    (hwin : BlockWin U key domain L P hdrLen (fun k sn => F (cuts3 absOf Lg (rootsOf out.2)) (rootsOf out.2) k sn) G out) :
-    SlotsWin U key domain L (slotsAt (blockSchedX P hdrLen absOf F) Lg) G (blockOps P out.1 out.2) := by
+    (hwin : BlockWinR R U key domain L P hdrLen (fun k sn => F (cuts3 absOf Lg (rootsOf out.2)) (rootsOf out.2) k sn) G out) :
+    SlotsWin U key domain L (slotsAt (blockSchedXR R P hdrLen absOf F) Lg) G (blockOpsR R P out.1 out.2) := by
   obtain ⟨hdr, core⟩ := out
   obtain ⟨hhl, hhfit, hcan, hsh, bga, rs, acc, t', hacc, hterm, kf, rf, hrf, hdeg, hfalse⟩ := hwin
   simp only at hhl hhfit hcan hsh hacc
   have hslen : core.slots.length = P.geom.slots.length := by
     rw [hsh.1]
-  rw [blockSlots_eq] at hacc
+  unfold blockSlotsR at hacc
   simp only [← runOps_append] at hacc
   split at hacc
   · rename_i res hloop
@@ -454,9 +494,9 @@ theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P :
     obtain ⟨rs', hrs', hlen, hall⟩ := slotsLoop_ok (liftH G) P _ _ _ core.slots [] 0 {} _ rs acc t' hd1 hloop
     simp only [List.nil_append] at hrs'
     subst hrs'
-    have hbga' : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).1,
-        (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1,
-        ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) :=
+    have hbga' : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).1,
+        (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1,
+        ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) :=
       hbga.symm
     have hcanS : ∀ i q, core.slots[i]? = some q → SlotCanon q := fun i q h => hcan.1 q (List.mem_of_getElem? h)
     have hround : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1 := by
@@ -480,44 +520,44 @@ theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P :
         ⟨_, List.getElem?_eq_getElem (by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hi).1)⟩
       rw [(hall i q r' hq hi).2.1]
       exact (hcanS i q hq).1
-    have hslot : ∀ k sl, (slotsAt (blockSchedX P hdrLen absOf F) Lg)[k]? = some sl →
-        k < core.slots.length ∧ sl = (blockSlotX P hdrLen absOf F k).at Lg := by
+    have hslot : ∀ k sl, (slotsAt (blockSchedXR R P hdrLen absOf F) Lg)[k]? = some sl →
+        k < core.slots.length ∧ sl = (blockSlotXR R P hdrLen absOf F k).at Lg := by
       intro k sl h
-      simp only [slotsAt, blockSchedX, List.map_map, List.getElem?_map] at h
+      simp only [slotsAt, blockSchedXR, List.map_map, List.getElem?_map] at h
       obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
       obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
       rw [List.getElem_range] at hget
       subst hget
       exact ⟨by rw [hslen]; simpa using hlt, rfl⟩
     have hstmt : ∀ k q r, core.slots[k]? = some q → rs[k]? = some r →
-        ((blockSlotX P hdrLen absOf F k).at Lg).stmt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q))
+        ((blockSlotXR R P hdrLen absOf F k).at Lg).stmt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
+          (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q))
           = (F (cuts3 absOf Lg (rootsOf core)) (rootsOf core) k (seenOf bga rs k), r.claimed) := by
       intro k q r hq hr
-      have htr := tSeen_trace (liftH G) P core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround bga rs hbga' hlen
+      have htr := tSeenR_trace (liftH G) R P core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround bga rs hbga' hlen
         (fun i q' r' h1 h2 => by simpa using (hall i q' r' h1 h2).1)
-      have hrt : rootsAt hdr.length (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)) = rootsOf core := by
-        rw [List.append_assoc (hdr ++ rootOps P core)]
-        exact rootsAt_trace _ _ _ _ _ _
+      have hrt : rootsAtR R hdr.length (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
+          (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)) = rootsOf core := by
+        rw [List.append_assoc (hdr ++ R.ops core)]
+        exact rootsAtR_trace _ _ _ _ _ _
       have hhl' : hdr.length = hdrLen := hhl
-      simp only [SlotX.at, blockSlotX]
+      simp only [SlotX.at, blockSlotXR]
       rw [← hhl', htr]
       simp only
       rw [hrt]
       obtain ⟨-, hsc, ⟨df, hdf, hcl⟩, -⟩ := hall k q r hq hr
       rw [claimOf_seenOf P bga rs k r hr hscal df (by rw [hbga']; simpa [histOf] using hdf)
         (by rw [hsc]; simpa using hcl)]
-    have hpre : ∀ k q ok, core.slots[k]? = some q → (blockOps P hdr core)[k]? = some ok →
-        slotPre (blockOps P hdr core) k ok = hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k)
-          ++ slotPreOps P k q := fun k q ok h1 h2 => slotPre_blockOps P hdr core k q ok h1 h2
+    have hpre : ∀ k q ok, core.slots[k]? = some q → (blockOpsR R P hdr core)[k]? = some ok →
+        slotPre (blockOpsR R P hdr core) k ok = hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k)
+          ++ slotPreOps P k q := fun k q ok h1 h2 => slotPre_blockOpsR R P hdr core k q ok h1 h2
     have hok : ∀ k q, core.slots[k]? = some q →
-        (blockOps P hdr core)[k]? = some ((if k = 0 then hdr ++ rootOps P core else [termOp (core.slots.getD (k - 1) q)])
+        (blockOpsR R P hdr core)[k]? = some ((if k = 0 then hdr ++ R.ops core else [termOp (core.slots.getD (k - 1) q)])
           ++ slotPreOps P k q, q.rounds) := by
       intro k q hq
-      rw [blockOps, slotOpsFrom_get P _ 0 core.slots k q hq, Nat.zero_add]
+      rw [blockOpsR, slotOpsFrom_get P _ 0 core.slots k q hq, Nat.zero_add]
     refine ⟨?_, ?_, ?_⟩
-    · rw [blockOps, slotOpsFrom_length, slotsAt, List.length_map, blockSchedX, List.length_map, List.length_range,
+    · rw [blockOpsR, slotOpsFrom_length, slotsAt, List.length_map, blockSchedXR, List.length_map, List.length_range,
         hslen]
     · intro k sl ok h1 h2
       obtain ⟨hk, rfl⟩ := hslot k sl h1
@@ -529,10 +569,9 @@ theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P :
       rw [hpre k q _ hq (hok k q hq)]
       rw [hst]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simp only [SlotX.at, blockSlotX, List.length_append, slotPreOps_length]
+      · simp only [SlotX.at, blockSlotXR, List.length_append, slotPreOps_length]
         split_ifs with hk0
-        · simp only [List.length_append, hhl]
-          rfl
+        · simp only [List.length_append, hhl, ZK60.Lib.RootHdr.ops_length]
         · rfl
       · intro op hop
         simp only [List.mem_append] at hop
@@ -541,7 +580,7 @@ theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P :
           · simp only [List.mem_append] at hop
             rcases hop with hop | hop
             · exact hhfit op hop
-            · exact rootOps_len P core L hL op hop
+            · exact hRL core op hop
           · simp only [List.mem_singleton] at hop
             subst hop
             have hkm : k - 1 < core.slots.length := by omega
@@ -555,21 +594,131 @@ theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P :
       · obtain ⟨-, -, -, hsv⟩ := hall k q r hq hr
         simp only [Nat.zero_add] at hsv
         refine ⟨r.fin, r.rho ++ r.es, ?_, hterm k r hr⟩
-        have hT : runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)
-            = runOps (liftH G) (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOps P core)) 0 core.slots k) (slotPreOps P k q) := by
+        have hT : runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)
+            = runOps (liftH G) (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.ops core)) 0 core.slots k) (slotPreOps P k q) := by
           rw [runOps_append, runOps_append]
           rfl
         rw [hT]
         exact hsv
     · obtain ⟨hk, -⟩ : kf < core.slots.length ∧ True := ⟨by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hrf).1, trivial⟩
       obtain ⟨q, hq⟩ : ∃ q, core.slots[kf]? = some q := ⟨_, List.getElem?_eq_getElem hk⟩
-      refine ⟨kf, (blockSlotX P hdrLen absOf F kf).at Lg, _, ?_, hok kf q hq, ?_⟩
+      refine ⟨kf, (blockSlotXR R P hdrLen absOf F kf).at Lg, _, ?_, hok kf q hq, ?_⟩
       · have hk' : kf < (List.range P.geom.slots.length).length := by rw [List.length_range, ← hslen]; exact hk
-        rw [slotsAt, blockSchedX, List.map_map, List.getElem?_map, List.getElem?_eq_getElem hk', List.getElem_range]
+        rw [slotsAt, blockSchedXR, List.map_map, List.getElem?_map, List.getElem?_eq_getElem hk', List.getElem_range]
         rfl
       · rw [hpre kf q _ hq (hok kf q hq), hstmt kf q rf hq hrf]
         exact ⟨hdeg, hfalse⟩
   · cases hacc
+
+/-- **L9's `BlockWin` with the polynomial over the extracted tables is the slots' win at that log** (the knowledge
+form of `blockWin_slotsWin`; W16R2's header, `blockWinXR_slotsWin`). -/
+theorem blockWinX_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
+    (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L) (G : QB L → Dig) (Lg : List (QB L × Dig))
+    (out : List Op × Core)
+    (hwin : BlockWin U key domain L P hdrLen (fun k sn => F (cuts3 absOf Lg (rootsOf out.2)) (rootsOf out.2) k sn) G out) :
+    SlotsWin U key domain L (slotsAt (blockSchedX P hdrLen absOf F) Lg) G (blockOps P out.1 out.2) := by
+  rw [blockWin_eqR] at hwin
+  rw [blockSchedX_eqR, blockOps_eqR]
+  exact blockWinXR_slotsWin (ZK60.Lib.w16Hdr P) U key domain P hdrLen absOf F hgeom hgt hL
+    (fun c op hop => rootOps_len P c L hL op (by rw [rootOps_eq]; exact hop)) G Lg out hwin
+
+/-- **For any root header** (D102 step 5; the roots read at the header's positions, the window `hdrLen + posH + 1`):
+**Fiat–Shamir soundness of the block's slots, the KNOWLEDGE version** (D63 lane L16; L10-6 (a) for the slots).
+In the random-oracle model on the hash inputs of at most `L` bytes, a prover making at most `q` queries outputs a
+header of `hdrLen` operations and a block core. Let each slot's polynomial be ANY function `F` of the prover's own log
+cut at the first absorption of each of the core's three roots (`cuts3`: the data the extractor reads, as
+`FSOpening.lean`'s extraction rule), of the roots, and of what the trace shows (`Seen`): e.g. the masked slot polynomial
+over the tables extracted from that log. The probability that `blockSlots` accepts, every slot's terminal check
+`fin = f(ρ)` holds for that polynomial, and yet SOME slot's claimed sum is false of it, is at most L9's bound
+`T·dmax/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `T = q + ℓ + 1`, `ℓ = blockLen`. -/
+theorem block_sumchecks_fs_knowledgeR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ (slotShape P k).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinR R U key domain L P hdrLen
+        (fun k sn => F (cuts3 (absOfC (chainEncB key domain hs L hL)) (A.runLog G).2 (rootsOf (A.run G).2))
+          (rootsOf (A.run G).2) k sn) G (A.run G))
+      ≤ (((q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) * dmax : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) Dig
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
+  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOpsR R P out.1 out.2))
+  have hA' : A'.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (blockOpsR R P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
+      from trivial))).mono (by simp)
+  have hrun : ∀ G, A'.run G = blockOpsR R P (A.run G).1 (A.run G).2 := fun G => by
+    simp only [A', OC.run_bind]
+    rfl
+  have hlog : ∀ G, (A'.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A']
+    rw [OC.runLog_bind]
+    simp [OC.runLog]
+  have hsl : ∀ sl ∈ blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F,
+      1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
+    intro sl hsl
+    simp only [blockSchedXR, List.mem_map, List.mem_range] at hsl
+    obtain ⟨k, hk, rfl⟩ := hsl
+    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
+    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
+  have hwin : ∀ k sl, (blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F)[k]? = some sl →
+      hdrLen + R.posH + 1 < slotsLenX ((blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F).take k) + sl.s := by
+    intro k sl h
+    have hHl := R.posH_lt_len ZK60.Lib.core0
+    have h0 : (blockSlotXR (K := K) R P hdrLen (absOfC (chainEncB key domain hs L hL)) F 0).s
+        = hdrLen + R.len + (P.draws 0 + 3) := by
+      simp [blockSlotXR]
+    simp only [blockSchedXR, List.getElem?_map] at h
+    obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
+    obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
+    rw [List.getElem_range] at hget
+    subst k'
+    rw [List.length_range] at hlt
+    rcases Nat.eq_zero_or_pos k with hk0 | hpos
+    · subst hk0
+      rw [List.take_zero, h0]
+      show hdrLen + R.posH + 1 < 0 + (hdrLen + R.len + (P.draws 0 + 3))
+      omega
+    · obtain ⟨m, hm⟩ : ∃ m, P.geom.slots.length = m + 1 := ⟨P.geom.slots.length - 1, by omega⟩
+      obtain ⟨k'', rfl⟩ : ∃ k'', k = k'' + 1 := ⟨k - 1, by omega⟩
+      rw [blockSchedXR, hm, List.range_succ_eq_map, List.map_cons, List.take_succ_cons]
+      simp only [slotsLenX, List.map_cons, List.sum_cons]
+      rw [h0]
+      omega
+  have hstab : ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
+      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + R.posH + 1 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
+      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
+      ∀ sl ∈ blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F, ∀ ext : List (TItem × Dig),
+        sl.stmt (proverLog A' P1) (τ.map entB ++ ext) = sl.stmt (proverLog A' P1') (τ.map entB ++ ext) := by
+    intro G P1 P1' τ qs hc hl hq hpre _ sl hsl ext
+    simp only [blockSchedXR, List.mem_map, List.mem_range] at hsl
+    obtain ⟨k, -, rfl⟩ := hsl
+    have hrt : rootsAtR R hdrLen (τ.map entB ++ ext) = rootsAtR R hdrLen (τ.map entB) :=
+      rootsAtR_append R ZK60.Lib.core0 hdrLen _ ext (by rw [List.length_map, hl])
+    have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1) (rootsAtR R hdrLen (τ.map entB))
+        = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1') (rootsAtR R hdrLen (τ.map entB)) := by
+      unfold cuts3 rootsAtR
+      simp only
+      rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posA), cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posM),
+        cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posH)]
+    simp only [blockSlotXR]
+    rw [hrt, hcut]
+  have hmain := exec_sumchecks_fs_knowledge U hU hK2 key domain hs L hL hL64
+    (blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F) dmax hsl (hdrLen + R.posH + 1) hwin q A' hA' hstab
+  rw [slotsLenX_blockSchedXR] at hmain
+  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  intro G hwinG
+  rw [Set.mem_ofPred_eq] at hwinG ⊢
+  rw [hlog G, hrun G]
+  exact blockWinXR_slotsWin R U key domain P hdrLen (absOfC (chainEncB key domain hs L hL)) F
+    (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 hRL G (A.runLog G).2 (A.run G) hwinG
 
 /-- **Fiat–Shamir soundness of the block's slots, the KNOWLEDGE version** (D63 lane L16; L10-6 (a) for the slots).
 In the random-oracle model on the hash inputs of at most `L` bytes, a prover making at most `q` queries outputs a
@@ -595,74 +744,10 @@ theorem block_sumchecks_fs_knowledge [Fintype K] [DecidableEq K] (U : K) (hU : U
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
-  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOps P out.1 out.2))
-  have hA' : A'.Bounded q :=
-    (hA.bind (fun out => (show (OC.ret (blockOps P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
-      from trivial))).mono (by simp)
-  have hrun : ∀ G, A'.run G = blockOps P (A.run G).1 (A.run G).2 := fun G => by
-    simp only [A', OC.run_bind]
-    rfl
-  have hlog : ∀ G, (A'.runLog G).2 = (A.runLog G).2 := fun G => by
-    simp only [A']
-    rw [OC.runLog_bind]
-    simp [OC.runLog]
-  have hsl : ∀ sl ∈ blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F,
-      1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
-    intro sl hsl
-    simp only [blockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, hk, rfl⟩ := hsl
-    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
-    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
-  have hwin : ∀ k sl, (blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F)[k]? = some sl →
-      hdrLen + 8 < slotsLenX ((blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F).take k) + sl.s := by
-    intro k sl h
-    have h0 : (blockSlotX (K := K) P hdrLen (absOfC (chainEncB key domain hs L hL)) F 0).s
-        = hdrLen + 10 + (P.draws 0 + 3) := by
-      simp [blockSlotX]
-    simp only [blockSchedX, List.getElem?_map] at h
-    obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
-    obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
-    rw [List.getElem_range] at hget
-    subst k'
-    rw [List.length_range] at hlt
-    rcases Nat.eq_zero_or_pos k with hk0 | hpos
-    · subst hk0
-      rw [List.take_zero, h0]
-      show hdrLen + 8 < 0 + (hdrLen + 10 + (P.draws 0 + 3))
-      omega
-    · obtain ⟨m, hm⟩ : ∃ m, P.geom.slots.length = m + 1 := ⟨P.geom.slots.length - 1, by omega⟩
-      obtain ⟨k'', rfl⟩ : ∃ k'', k = k'' + 1 := ⟨k - 1, by omega⟩
-      rw [blockSchedX, hm, List.range_succ_eq_map, List.map_cons, List.take_succ_cons]
-      simp only [slotsLenX, List.map_cons, List.sum_cons]
-      rw [h0]
-      omega
-  have hstab : ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
-      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + 8 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
-      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
-      ∀ sl ∈ blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F, ∀ ext : List (TItem × Dig),
-        sl.stmt (proverLog A' P1) (τ.map entB ++ ext) = sl.stmt (proverLog A' P1') (τ.map entB ++ ext) := by
-    intro G P1 P1' τ qs hc hl hq hpre _ sl hsl ext
-    simp only [blockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, -, rfl⟩ := hsl
-    have hrt : rootsAt hdrLen (τ.map entB ++ ext) = rootsAt hdrLen (τ.map entB) :=
-      rootsAt_append hdrLen _ ext (by rw [List.length_map, hl])
-    have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1) (rootsAt hdrLen (τ.map entB))
-        = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1') (rootsAt hdrLen (τ.map entB)) := by
-      unfold cuts3 rootsAt
-      simp only
-      rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A' hdrLen, cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 3),
-        cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 7)]
-    simp only [blockSlotX]
-    rw [hrt, hcut]
-  have hmain := exec_sumchecks_fs_knowledge U hU hK2 key domain hs L hL hL64
-    (blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F) dmax hsl (hdrLen + 8) hwin q A' hA' hstab
-  rw [slotsLenX_blockSchedX] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hwinG
-  rw [Set.mem_ofPred_eq] at hwinG ⊢
-  rw [hlog G, hrun G]
-  exact blockWinX_slotsWin U key domain P hdrLen (absOfC (chainEncB key domain hs L hL)) F
-    (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 G (A.runLog G).2 (A.run G) hwinG
+  have h := block_sumchecks_fs_knowledgeR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax hdp
+    hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl, ← blockLen_eq] at h
+  simpa only [blockWin_eqR] using h
 
 /-- **At the block's shape**: with Goldilocks' `|K| = p²`, every round degree `≤ dmax ≤ 7` and
 `T = q + ℓ + 1 ≤ 2^64 + 2^20`, a false claimed sum in ANY slot, of polynomials over the tables extracted from the

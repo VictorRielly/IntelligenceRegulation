@@ -156,6 +156,11 @@ theorem jRootHdr_pos (sA sH : SrcShape) :
       ∧ (jRootHdr sA sH).postLen = 6 ∧ (jRootHdr sA sH).len = 16 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- J's header is spaced (`0 + 1 < 7`, `10 + 1 < 16`). -/
+theorem jRootHdr_spaced (sA sH : SrcShape) : (jRootHdr sA sH).Spaced := by
+  show 0 + 1 < 7 ∧ 10 + 1 < 16
+  decide
+
 /-- J's root operations are its header's. -/
 theorem jRootOps_eq (sA sH : SrcShape) (core : Core) : jRootOps sA sH core = (jRootHdr sA sH).ops core := rfl
 
@@ -166,6 +171,21 @@ theorem tSeenJ_eq (sA sH : SrcShape) (P : BlockParams) (hdrLen k : ℕ) :
 
 theorem rootsAtJ_eq (sA sH : SrcShape) (hdrLen : ℕ) (τ : List (TItem × Dig)) :
     rootsAtJ hdrLen τ = rootsAtR (jRootHdr sA sH) hdrLen τ := rfl
+
+/-- `blockSlotsJ` is the loop at J's header. -/
+theorem blockSlotsJ_eqR (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core : Core) (t : Tr) :
+    blockSlotsJ H P sA sH core t = blockSlotsR H (jRootHdr sA sH) P core t :=
+  blockSlotsJ_eq H P sA sH core t
+
+theorem jBlockOps_eqR (P : BlockParams) (sA sH : SrcShape) (hdr : List Op) (core : Core) :
+    jBlockOps P sA sH hdr core = blockOpsR (jRootHdr sA sH) P hdr core := rfl
+
+/-- J's item count at its header is W16R2's at a header six operations longer (`16 = 6 + 10`). -/
+theorem blockLenR_jRootHdr (sA sH : SrcShape) (draws : ℕ → ℕ) (slots : List (ℕ × ℕ × ℕ)) (hdrLen : ℕ) :
+    blockLenR (jRootHdr sA sH).len draws slots hdrLen = blockLen draws slots (hdrLen + 6) := by
+  rw [show (jRootHdr sA sH).len = 16 from rfl, blockLen_eq]
+  unfold blockLenR
+  congr 1
 
 section Trace
 
@@ -244,6 +264,15 @@ def BlockWinJ (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : Bl
     ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
         ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
 
+/-- `BlockWinJ` is the win at J's header, on the header and the core. -/
+theorem blockWinJ_eqR (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams) (sA sH : SrcShape)
+    (hdrLen : ℕ) (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (G : QB L → Dig)
+    (out : JOut) :
+    BlockWinJ U key domain L P sA sH hdrLen f G out
+      = BlockWinR (jRootHdr sA sH) U key domain L P hdrLen f G (out.1.1, out.2) := by
+  unfold BlockWinJ BlockWinR
+  rw [blockSlotsJ_eqR]
+
 end Win
 
 section Sched
@@ -284,8 +313,18 @@ theorem slotsND_jBlockSchedX (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → 
   simp only [slotsND, jBlockSchedX, blockND, List.map_map]
   rfl
 
+omit [Algebra GF K] in
+theorem jBlockSlotX_eqR (sA sH : SrcShape) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (k : ℕ) :
+    jBlockSlotX P hdrLen absOf F k = blockSlotXR (jRootHdr sA sH) P hdrLen absOf F k := rfl
+
+omit [Algebra GF K] in
+theorem jBlockSchedX_eqR (sA sH : SrcShape) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    jBlockSchedX P hdrLen absOf F = blockSchedXR (jRootHdr sA sH) P hdrLen absOf F := rfl
+
 /-- **`BlockWinJ` with the polynomial over the extracted tables is the slots' win at that log** (`ExtractW16Slots.lean`'s
-`blockWinX_slotsWin` on J's header; its proof carried over). -/
+`blockWinXR_slotsWin` at J's header). -/
 theorem blockWinXJ_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
     (sA sH : SrcShape) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
@@ -294,143 +333,13 @@ theorem blockWinXJ_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (P 
     (out : JOut)
     (hwin : BlockWinJ U key domain L P sA sH hdrLen (fun k sn => F (cuts3 absOf Lg (rootsOf out.2)) (rootsOf out.2) k sn) G out) :
     SlotsWin U key domain L (slotsAt (jBlockSchedX P hdrLen absOf F) Lg) G (jBlockOps P sA sH out.1.1 out.2) := by
-  obtain ⟨⟨hdr, bytes⟩, core⟩ := out
-  obtain ⟨hhl, hhfit, hcan, hsh, bga, rs, acc, t', hacc, hterm, kf, rf, hrf, hdeg, hfalse⟩ := hwin
-  simp only at hhl hhfit hcan hsh hacc
-  have hslen : core.slots.length = P.geom.slots.length := by
-    rw [hsh.1]
-  rw [blockSlotsJ_eq] at hacc
-  simp only [← runOps_append] at hacc
-  split at hacc
-  · rename_i res hloop
-    simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-    obtain ⟨hbga, hres⟩ := hacc
-    subst hres
-    have hd1 : ∀ i, i < core.slots.length → 1 ≤ (slotShape P (0 + i)).2.2 := fun i hi => by
-      rw [Nat.zero_add]; exact (hgeom i (by omega)).1
-    obtain ⟨rs', hrs', hlen, hall⟩ := slotsLoop_ok (liftH G) P _ _ _ core.slots [] 0 {} _ rs acc t' hd1 hloop
-    simp only [List.nil_append] at hrs'
-    subst hrs'
-    have hbga' : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2 (liftH G)).1,
-        (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1,
-        ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) :=
-      hbga.symm
-    have hcanS : ∀ i q, core.slots[i]? = some q → SlotCanon q := fun i q h => hcan.1 q (List.mem_of_getElem? h)
-    have hround : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1 := by
-      intro i q hq
-      have hi : i < P.geom.slots.length := by rw [← hslen]; exact (List.getElem?_eq_some_iff.mp hq).1
-      obtain ⟨s, hs⟩ : ∃ s, P.geom.slots[i]? = some s := ⟨_, List.getElem?_eq_getElem hi⟩
-      obtain ⟨tt, htt⟩ : ∃ tt, P.geom.terms[i]? = some tt := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      have := (hsh.2.1 i q s tt hq hs htt).1
-      rw [this, slotShape, List.getD_eq_getElem?_getD, hs, Option.getD_some]
-    have hterms : ∀ i q, core.slots[i]? = some q → q.terms.length = slotTerms P i := by
-      intro i q hq
-      have hi : i < P.geom.slots.length := by rw [← hslen]; exact (List.getElem?_eq_some_iff.mp hq).1
-      obtain ⟨s, hs⟩ : ∃ s, P.geom.slots[i]? = some s := ⟨_, List.getElem?_eq_getElem hi⟩
-      obtain ⟨tt, htt⟩ : ∃ tt, P.geom.terms[i]? = some tt := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      have := (hsh.2.1 i q s tt hq hs htt).2.2
-      rw [this, slotTerms, List.getD_eq_getElem?_getD, htt, Option.getD_some]
-    have hscal : ∀ r' ∈ rs, r'.scalar.Canon := by
-      intro r' hr'
-      obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hr'
-      obtain ⟨q, hq⟩ : ∃ q, core.slots[i]? = some q :=
-        ⟨_, List.getElem?_eq_getElem (by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hi).1)⟩
-      rw [(hall i q r' hq hi).2.1]
-      exact (hcanS i q hq).1
-    have hslot : ∀ k sl, (slotsAt (jBlockSchedX P hdrLen absOf F) Lg)[k]? = some sl →
-        k < core.slots.length ∧ sl = (jBlockSlotX P hdrLen absOf F k).at Lg := by
-      intro k sl h
-      simp only [slotsAt, jBlockSchedX, List.map_map, List.getElem?_map] at h
-      obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
-      obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
-      rw [List.getElem_range] at hget
-      subst hget
-      exact ⟨by rw [hslen]; simpa using hlt, rfl⟩
-    have hstmt : ∀ k q r, core.slots[k]? = some q → rs[k]? = some r →
-        ((jBlockSlotX P hdrLen absOf F k).at Lg).stmt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q))
-          = (F (cuts3 absOf Lg (rootsOf core)) (rootsOf core) k (seenOf bga rs k), r.claimed) := by
-      intro k q r hq hr
-      have htr := tSeenJ_trace (liftH G) P sA sH core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround bga rs hbga' hlen
-        (fun i q' r' h1 h2 => by simpa using (hall i q' r' h1 h2).1)
-      have hrt : rootsAtJ hdr.length (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)) = rootsOf core := by
-        rw [List.append_assoc (hdr ++ jRootOps sA sH core)]
-        exact rootsAtJ_trace _ _ _ _ _ _ _
-      have hhl' : hdr.length = hdrLen := hhl
-      simp only [SlotX.at, jBlockSlotX]
-      rw [← hhl', htr]
-      simp only
-      rw [hrt]
-      obtain ⟨-, hsc, ⟨df, hdf, hcl⟩, -⟩ := hall k q r hq hr
-      rw [claimOf_seenOf P bga rs k r hr hscal df (by rw [hbga']; simpa [histOf] using hdf)
-        (by rw [hsc]; simpa using hcl)]
-    have hpre : ∀ k q ok, core.slots[k]? = some q → (jBlockOps P sA sH hdr core)[k]? = some ok →
-        slotPre (jBlockOps P sA sH hdr core) k ok = hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k)
-          ++ slotPreOps P k q := fun k q ok h1 h2 => jSlotPre_blockOps P sA sH hdr core k q ok h1 h2
-    have hok : ∀ k q, core.slots[k]? = some q →
-        (jBlockOps P sA sH hdr core)[k]? = some ((if k = 0 then hdr ++ jRootOps sA sH core else [termOp (core.slots.getD (k - 1) q)])
-          ++ slotPreOps P k q, q.rounds) := by
-      intro k q hq
-      rw [jBlockOps, slotOpsFrom_get P _ 0 core.slots k q hq, Nat.zero_add]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [jBlockOps, slotOpsFrom_length, slotsAt, List.length_map, jBlockSchedX, List.length_map, List.length_range,
-        hslen]
-    · intro k sl ok h1 h2
-      obtain ⟨hk, rfl⟩ := hslot k sl h1
-      obtain ⟨q, hq⟩ : ∃ q, core.slots[k]? = some q := ⟨_, List.getElem?_eq_getElem hk⟩
-      obtain ⟨r, hr⟩ : ∃ r, rs[k]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      rw [hok k q hq, Option.some.injEq] at h2
-      subst h2
-      have hst := hstmt k q r hq hr
-      rw [hpre k q _ hq (hok k q hq)]
-      rw [hst]
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simp only [SlotX.at, jBlockSlotX, List.length_append, slotPreOps_length]
-        split_ifs with hk0
-        · simp only [List.length_append, hhl]
-          rfl
-        · rfl
-      · intro op hop
-        simp only [List.mem_append] at hop
-        rcases hop with hop | hop
-        · split_ifs at hop with hk0
-          · simp only [List.mem_append] at hop
-            rcases hop with hop | hop
-            · exact hhfit op hop
-            · exact jRootOps_len sA sH core L hL op hop
-          · simp only [List.mem_singleton] at hop
-            subst hop
-            have hkm : k - 1 < core.slots.length := by omega
-            have hq' : core.slots[k - 1]? = some (core.slots.getD (k - 1) q) := by
-              rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hkm, Option.getD_some]
-            exact termOp_len _ (slotTerms P (k - 1)) L (hterms _ _ hq') (hgeom (k - 1) (by omega)).2
-        · exact slotPreOps_len P k q L hL op hop
-      · exact (hcanS k q hq).2.1
-      · obtain ⟨-, -, ⟨df, -, hcl⟩, -⟩ := hall k q r hq hr
-        exact hostedSum_canon _ q.scalar _ _ (hcanS k q hq).1 hcl
-      · obtain ⟨-, -, -, hsv⟩ := hall k q r hq hr
-        simp only [Nat.zero_add] at hsv
-        refine ⟨r.fin, r.rho ++ r.es, ?_, hterm k r hr⟩
-        have hT : runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)
-            = runOps (liftH G) (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOps sA sH core)) 0 core.slots k) (slotPreOps P k q) := by
-          rw [runOps_append, runOps_append]
-          rfl
-        rw [hT]
-        exact hsv
-    · obtain ⟨hk, -⟩ : kf < core.slots.length ∧ True := ⟨by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hrf).1, trivial⟩
-      obtain ⟨q, hq⟩ : ∃ q, core.slots[kf]? = some q := ⟨_, List.getElem?_eq_getElem hk⟩
-      refine ⟨kf, (jBlockSlotX P hdrLen absOf F kf).at Lg, _, ?_, hok kf q hq, ?_⟩
-      · have hk' : kf < (List.range P.geom.slots.length).length := by rw [List.length_range, ← hslen]; exact hk
-        rw [slotsAt, jBlockSchedX, List.map_map, List.getElem?_map, List.getElem?_eq_getElem hk', List.getElem_range]
-        rfl
-      · rw [hpre kf q _ hq (hok kf q hq), hstmt kf q rf hq hrf]
-        exact ⟨hdeg, hfalse⟩
-  · cases hacc
-
+  rw [blockWinJ_eqR] at hwin
+  rw [jBlockSchedX_eqR sA sH, jBlockOps_eqR]
+  exact blockWinXR_slotsWin (jRootHdr sA sH) U key domain P hdrLen absOf F hgeom hgt hL
+    (fun c op hop => jRootOps_len sA sH c L hL op (by rw [jRootOps_eq]; exact hop)) G Lg (out.1.1, out.2) hwin
 
 /-- **Fiat–Shamir soundness of J's slots, knowledge version, per position** (`CountW16Slots.lean`'s
-`block_sumchecks_fs_knowledge_pos` on J's header; its proof carried over): at most
+`block_sumchecks_fs_knowledge_posR` at J's header): at most
 `(q·dmax + blockND)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `T = q + blockLen … (hdrLen + 6) + 1`. -/
 theorem jblock_sumchecks_fs_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2 = algebraMap GF K 7)
     (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
@@ -448,75 +357,26 @@ theorem jblock_sumchecks_fs_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (h
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots (hdrLen + 6) + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots (hdrLen + 6) + 1 + 1) Dig := by
-  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (jBlockOps P sA sH out.1.1 out.2))
-  have hA' : A'.Bounded q :=
-    (hA.bind (fun out => (show (OC.ret (jBlockOps P sA sH out.1.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
+  let A₀ : OC (QB L) Dig (List Op × Core) := A.bind (fun out => .ret (out.1.1, out.2))
+  have hA₀ : A₀.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (out.1.1, out.2) : OC (QB L) Dig (List Op × Core)).Bounded 0
       from trivial))).mono (by simp)
-  have hrun : ∀ G, A'.run G = jBlockOps P sA sH (A.run G).1.1 (A.run G).2 := fun G => by
-    simp only [A', OC.run_bind]
+  have hrun : ∀ G, A₀.run G = ((A.run G).1.1, (A.run G).2) := fun G => by
+    simp only [A₀, OC.run_bind]
     rfl
-  have hlog : ∀ G, (A'.runLog G).2 = (A.runLog G).2 := fun G => by
-    simp only [A']
+  have hlog : ∀ G, (A₀.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A₀]
     rw [OC.runLog_bind]
     simp [OC.runLog]
-  have hsl : ∀ sl ∈ jBlockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F,
-      1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
-    intro sl hsl
-    simp only [jBlockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, hk, rfl⟩ := hsl
-    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
-    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
-  have hwin : ∀ k sl, (jBlockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F)[k]? = some sl →
-      hdrLen + 11 < slotsLenX ((jBlockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F).take k) + sl.s := by
-    intro k sl h
-    have h0 : (jBlockSlotX (K := K) P hdrLen (absOfC (chainEncB key domain hs L hL)) F 0).s
-        = hdrLen + 16 + (P.draws 0 + 3) := by
-      simp [jBlockSlotX]
-    simp only [jBlockSchedX, List.getElem?_map] at h
-    obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
-    obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
-    rw [List.getElem_range] at hget
-    subst k'
-    rw [List.length_range] at hlt
-    rcases Nat.eq_zero_or_pos k with hk0 | hpos
-    · subst hk0
-      rw [List.take_zero, h0]
-      show hdrLen + 11 < 0 + (hdrLen + 16 + (P.draws 0 + 3))
-      omega
-    · obtain ⟨m, hm⟩ : ∃ m, P.geom.slots.length = m + 1 := ⟨P.geom.slots.length - 1, by omega⟩
-      obtain ⟨k'', rfl⟩ : ∃ k'', k = k'' + 1 := ⟨k - 1, by omega⟩
-      rw [jBlockSchedX, hm, List.range_succ_eq_map, List.map_cons, List.take_succ_cons]
-      simp only [slotsLenX, List.map_cons, List.sum_cons]
-      rw [h0]
-      omega
-  have hstab : ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
-      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + 11 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
-      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
-      ∀ sl ∈ jBlockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F, ∀ ext : List (TItem × Dig),
-        sl.stmt (proverLog A' P1) (τ.map entB ++ ext) = sl.stmt (proverLog A' P1') (τ.map entB ++ ext) := by
-    intro G P1 P1' τ qs hc hl hq hpre _ sl hsl ext
-    simp only [jBlockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, -, rfl⟩ := hsl
-    have hrt : rootsAtJ hdrLen (τ.map entB ++ ext) = rootsAtJ hdrLen (τ.map entB) :=
-      rootsAtJ_append hdrLen _ ext (by rw [List.length_map, hl])
-    have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1) (rootsAtJ hdrLen (τ.map entB))
-        = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1') (rootsAtJ hdrLen (τ.map entB)) := by
-      unfold cuts3 rootsAtJ
-      simp only
-      rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A' hdrLen, cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 6),
-        cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 10)]
-    simp only [jBlockSlotX]
-    rw [hrt, hcut]
-  have hmain := exec_sumchecks_fs_knowledge_pos U hU hK2 key domain hs L hL hL64
-    (jBlockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F) dmax hsl (hdrLen + 11) hwin q A' hA' hstab
-  rw [slotsLenX_jBlockSchedX, slotsND_jBlockSchedX] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hwinG
-  rw [Set.mem_ofPred_eq] at hwinG ⊢
+  have h := block_sumchecks_fs_knowledge_posR (jRootHdr sA sH) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax
+    hdp hgeom hgt (fun c op hop => jRootOps_len sA sH c L hL81 op (by rw [jRootOps_eq]; exact hop)) q A₀ hA₀
+  rw [blockLenR_jRootHdr] at h
+  refine le_trans (MeasureTheory.measure_mono ?_) h
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
   rw [hlog G, hrun G]
-  exact blockWinXJ_slotsWin U key domain P sA sH hdrLen (absOfC (chainEncB key domain hs L hL)) F
-    (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 G (A.runLog G).2 (A.run G) hwinG
-
+  rw [blockWinJ_eqR] at hG
+  exact hG
 
 end Sched
 
@@ -526,35 +386,15 @@ section Term
 
 variable {K : Type} [Field K] [Algebra GF K] {L : ℕ}
 
-/-- `ExtractW16Block.lean`'s `blockSlots_fin_canon` on J's header (its proof carried over). -/
+/-- `ExtractW16Block.lean`'s `blockSlots_fin_canon` on J's header (`blockSlotsR_fin_canon` at J's header). -/
 theorem blockSlotsJ_fin_canon (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core : Core) (t : Tr) (bga : Fp2 × Fp2 × Fp2)
     (rs : List SlotRec) (acc : Acc) (t' : Tr) (hacc : blockSlotsJ H P sA sH core t = .ok (bga, rs, acc, t'))
     (hcan : CoreCanon core) (hsh : CoreShape P.geom core)
     (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2) : ∀ r ∈ rs, r.fin.Canon := by
-  have hslen : core.slots.length = P.geom.slots.length := by
-    rw [hsh.1]
-  rw [blockSlotsJ_eq] at hacc
-  split at hacc
-  · rename_i res hloop
-    simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-    obtain ⟨-, hres⟩ := hacc
-    subst hres
-    have hd1 : ∀ i, i < core.slots.length → 1 ≤ (slotShape P (0 + i)).2.2 := fun i hi => by
-      rw [Nat.zero_add]; exact hgeom i (by omega)
-    obtain ⟨rs', hrs', hlen, hall⟩ := slotsLoop_ok H P _ _ _ core.slots [] 0 {} _ rs acc t' hd1 hloop
-    simp only [List.nil_append] at hrs'
-    subst hrs'
-    intro r hr
-    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hr
-    have hil : i < core.slots.length := by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hi).1
-    obtain ⟨q, hq⟩ : ∃ q, core.slots[i]? = some q := ⟨_, List.getElem?_eq_getElem hil⟩
-    obtain ⟨-, -, ⟨df, -, hcl⟩, hsv⟩ := hall i q r hq hi
-    have hcc : r.claimed.Canon := hostedSum_canon _ q.scalar _ _ (hcan.1 q (List.mem_of_getElem? hq)).1 hcl
-    exact scVerify_fin_canon H r.claimed hcc _ _ (hd1 i hil) _ _ _ _ hsv
-  · cases hacc
+  rw [blockSlotsJ_eqR] at hacc
+  exact blockSlotsR_fin_canon H (jRootHdr sA sH) P core t bga rs acc t' hacc hcan hsh hgeom
 
-
-/-- `ExtractW16Terminal.lean`'s `blockSlots_terminal` on J's header (its proof carried over). -/
+/-- `ExtractW16Terminal.lean`'s `blockSlots_terminal` on J's header (`blockSlotsR_terminal` at J's header). -/
 theorem blockSlotsJ_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core : Core)
     (t : Tr) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) (t' : Tr)
     (hacc : blockSlotsJ H P sA sH core t = .ok (bga, rs, acc, t')) (cs : Cm → Block.ZClaim → K) (ms : List (ℕ × List Fp2) → K)
@@ -565,29 +405,8 @@ theorem blockSlotsJ_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn �
     (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (hEval : SlotEval U P cs ms f) :
     ∀ k r, rs[k]? = some r →
       r.fin.toK U = f k (seenOf bga rs k) (fun i => ((r.rho ++ r.es).getD i Fp2.zero).toK U) := by
-  intro k r hr
-  rw [blockSlotsJ_eq] at hacc
-  split at hacc
-  · rename_i res hloop
-    simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-    obtain ⟨hbga, hres⟩ := hacc
-    subst hres
-    subst hbga
-    obtain ⟨-, -, rs', hrs', hlen, hall⟩ := slotsLoop_terminal H P _ _ _ core.slots [] 0 {} _ rs acc t' hloop
-    simp only [List.nil_append] at hrs'
-    subst hrs'
-    obtain ⟨sp, hsp⟩ : ∃ sp, core.slots[k]? = some sp :=
-      ⟨_, List.getElem?_eq_getElem (by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hr).1)⟩
-    obtain ⟨df, vals, rhoFull, hdf, hc0, hcc, -, hrho, hes, hvals, hev, hclk⟩ := hall k sp r hsp hr
-    simp only [Nat.zero_add, List.nil_append] at hdf hrho hes hev
-    have htrue : ∀ q ∈ slotClaimList P r.rho r.es sp.terms df.tabs 0, cs q.1 q.2 = q.2.value.toK U :=
-      fun q hq => hcl q.1 q.2 (hclk q hq)
-    have hmk := hm _ hev
-    simp only at hmk
-    rw [hEval core (_, _, _) rs k r sp df vals rhoFull hsp hr hdf hrho hes hvals htrue, hmk]
-    exact fin_identity U hU r.fin (df.poly vals) r.c (hfin r (List.mem_of_getElem? hr)) (hpolyC k _ _ df hdf vals)
-      hcc hc0
-  · cases hacc
+  rw [blockSlotsJ_eqR] at hacc
+  exact blockSlotsR_terminal U hU H (jRootHdr sA sH) P core t bga rs acc t' hacc cs ms hcl hm hpolyC hfin f hEval
 
 /-- **J's slots accept** (`SlotsAcc` on J's header): the header, a canonical core of the shape, `blockSlotsJ`. -/
 def SlotsAccJ (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
@@ -605,7 +424,23 @@ def BlockWinTJ (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams
     ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
       ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
 
-/-- **The claims' truth discharges the terminal premise on J's header** (`blockWinT_blockWin`). -/
+theorem slotsAccJ_eqR (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
+    (G : QB L → Dig) (out : JOut) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) :
+    SlotsAccJ key domain P sA sH hdrLen G out bga rs acc
+      = SlotsAccR (jRootHdr sA sH) key domain P hdrLen G (out.1.1, out.2) bga rs acc := by
+  unfold SlotsAccJ SlotsAccR
+  rw [blockSlotsJ_eqR]
+
+/-- `BlockWinTJ` is the win at J's header, on the header and the core. -/
+theorem blockWinTJ_eqR (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape)
+    (hdrLen : ℕ) (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (cs : Cm → Block.ZClaim → K) (ms : List (ℕ × List Fp2) → K) (G : QB L → Dig) (out : JOut) :
+    BlockWinTJ U key domain P sA sH hdrLen f cs ms G out
+      = BlockWinTR (jRootHdr sA sH) U key domain P hdrLen f cs ms G (out.1.1, out.2) := by
+  unfold BlockWinTJ BlockWinTR
+  simp only [slotsAccJ_eqR]
+
+/-- **The claims' truth discharges the terminal premise on J's header** (`blockWinTR_blockWinR` at J's header). -/
 theorem blockWinTJ_blockWinJ (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig) (domain : List UInt8)
     (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
     (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
@@ -615,12 +450,11 @@ theorem blockWinTJ_blockWinJ (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Opt
     (hEval : SlotEval U P cs ms f) (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2)
     (G : QB L → Dig) (out : JOut) (h : BlockWinTJ U key domain P sA sH hdrLen f cs ms G out) :
     BlockWinJ U key domain L P sA sH hdrLen f G out := by
-  obtain ⟨bga, rs, acc, ⟨h1, h2, h3, h4, t', hacc⟩, hcl, hm, hfalse⟩ := h
-  refine ⟨h1, h2, h3, h4, bga, rs, acc, t', hacc, ?_, hfalse⟩
-  exact blockSlotsJ_terminal U hU _ P sA sH _ _ bga rs acc t' hacc cs ms hcl hm hpolyC
-    (blockSlotsJ_fin_canon _ P sA sH _ _ bga rs acc t' hacc h3 h4 hgeom) f hEval
+  rw [blockWinTJ_eqR] at h
+  rw [blockWinJ_eqR]
+  exact blockWinTR_blockWinR (jRootHdr sA sH) U hU key domain P hdrLen f cs ms hpolyC hEval hgeom G (out.1.1, out.2) h
 
-/-- **J's slots with the claims' and `M`'s truth, per position** (`block_terminal_knowledge_pos` on J's header). -/
+/-- **J's slots with the claims' and `M`'s truth, per position** (`block_terminal_knowledge_posR` at J's header). -/
 theorem jblock_terminal_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2 = algebraMap GF K 7)
     (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
     (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (sA sH : SrcShape)
@@ -642,12 +476,28 @@ theorem jblock_terminal_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU : 
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots (hdrLen + 6) + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots (hdrLen + 6) + 1 + 1) Dig := by
-  refine le_trans (MeasureTheory.measure_mono ?_)
-    (jblock_sumchecks_fs_knowledge_pos U hU hK2 key domain hs hL hL64 hL81 P sA sH hdrLen F dmax hdp hgeom hgt q A hA)
+  let A₀ : OC (QB L) Dig (List Op × Core) := A.bind (fun out => .ret (out.1.1, out.2))
+  have hA₀ : A₀.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (out.1.1, out.2) : OC (QB L) Dig (List Op × Core)).Bounded 0
+      from trivial))).mono (by simp)
+  have hrun : ∀ G, A₀.run G = ((A.run G).1.1, (A.run G).2) := fun G => by
+    simp only [A₀, OC.run_bind]
+    rfl
+  have hlog : ∀ G, (A₀.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A₀]
+    rw [OC.runLog_bind]
+    simp [OC.runLog]
+  have hcut : ∀ G, cutsOf key domain hs hL A₀ G = cutsOf key domain hs hL A G := fun G => by
+    simp only [cutsOf, hlog G, hrun G]
+  have h := block_terminal_knowledge_posR (jRootHdr sA sH) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F csX msX
+    hpolyC hEval dmax hdp hgeom hgt (fun c op hop => jRootOps_len sA sH c L hL81 op (by rw [jRootOps_eq]; exact hop)) q A₀ hA₀
+  rw [blockLenR_jRootHdr] at h
+  refine le_trans (MeasureTheory.measure_mono ?_) h
   intro G hG
   rw [Set.mem_ofPred_eq] at hG ⊢
-  exact blockWinTJ_blockWinJ U hU key domain P sA sH hdrLen _ _ _ hpolyC (hEval _ _) (fun k hk => (hgeom k hk).1) G
-    (A.run G) hG
+  rw [hcut G, hrun G]
+  rw [blockWinTJ_eqR] at hG
+  exact hG
 
 end Term
 

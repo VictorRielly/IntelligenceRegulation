@@ -52,6 +52,19 @@ def SlotsAcc (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen 
   out.1.length = hdrLen ∧ (∀ op ∈ out.1, op.len ≤ L) ∧ CoreCanon out.2 ∧ CoreShape P.geom out.2
   ∧ ∃ t', blockSlots (liftH G) P out.2 (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) out.1) = .ok (bga, rs, acc, t')
 
+/-- **The slots accept, for any root header** (D102 step 5): `SlotsAcc` with the header's `blockSlotsR`. -/
+def SlotsAccR (R : ZK60.Lib.RootHdr) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ)
+    (G : QB L → Dig) (out : List Op × Core) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) : Prop :=
+  out.1.length = hdrLen ∧ (∀ op ∈ out.1, op.len ≤ L) ∧ CoreCanon out.2 ∧ CoreShape P.geom out.2
+  ∧ ∃ t', blockSlotsR (liftH G) R P out.2 (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) out.1)
+      = .ok (bga, rs, acc, t')
+
+theorem slotsAcc_eqR (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ) (G : QB L → Dig)
+    (out : List Op × Core) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) :
+    SlotsAcc key domain P hdrLen G out bga rs acc = SlotsAccR (ZK60.Lib.w16Hdr P) key domain P hdrLen G out bga rs acc := by
+  unfold SlotsAcc SlotsAccR
+  rw [blockSlots_eqR]
+
 /-- The prover's log cut at the first absorption of each of its core's three roots: what the extractor reads. -/
 def cutsOf (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
     (hL : (startMsg domain).length ≤ L) {α : Type} (A : OC (QB L) Dig (α × Core)) (G : QB L → Dig) : Cuts3 L :=
@@ -59,14 +72,14 @@ def cutsOf (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg d
 
 end Acc
 
-/-- Every slot's final value of an accepting slot loop on a canonical core is canonical. -/
-theorem blockSlots_fin_canon (H : HIn → Dig) (P : BlockParams) (core : Core) (t : Tr) (bga : Fp2 × Fp2 × Fp2)
-    (rs : List SlotRec) (acc : Acc) (t' : Tr) (hacc : blockSlots H P core t = .ok (bga, rs, acc, t'))
+/-- Every slot's final value of an accepting slot loop on a canonical core is canonical, for any root header. -/
+theorem blockSlotsR_fin_canon (H : HIn → Dig) (R : ZK60.Lib.RootHdr) (P : BlockParams) (core : Core) (t : Tr) (bga : Fp2 × Fp2 × Fp2)
+    (rs : List SlotRec) (acc : Acc) (t' : Tr) (hacc : blockSlotsR H R P core t = .ok (bga, rs, acc, t'))
     (hcan : CoreCanon core) (hsh : CoreShape P.geom core)
     (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2) : ∀ r ∈ rs, r.fin.Canon := by
   have hslen : core.slots.length = P.geom.slots.length := by
     rw [hsh.1]
-  rw [blockSlots_eq] at hacc
+  unfold blockSlotsR at hacc
   split at hacc
   · rename_i res hloop
     simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
@@ -86,6 +99,14 @@ theorem blockSlots_fin_canon (H : HIn → Dig) (P : BlockParams) (core : Core) (
     exact scVerify_fin_canon H r.claimed hcc _ _ (hd1 i hil) _ _ _ _ hsv
   · cases hacc
 
+/-- Every slot's final value of an accepting slot loop on a canonical core is canonical. -/
+theorem blockSlots_fin_canon (H : HIn → Dig) (P : BlockParams) (core : Core) (t : Tr) (bga : Fp2 × Fp2 × Fp2)
+    (rs : List SlotRec) (acc : Acc) (t' : Tr) (hacc : blockSlots H P core t = .ok (bga, rs, acc, t'))
+    (hcan : CoreCanon core) (hsh : CoreShape P.geom core)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2) : ∀ r ∈ rs, r.fin.Canon := by
+  rw [blockSlots_eqR] at hacc
+  exact blockSlotsR_fin_canon H (ZK60.Lib.w16Hdr P) P core t bga rs acc t' hacc hcan hsh hgeom
+
 section Compose
 
 variable {K : Type} [Field K] [Algebra GF K] {L : ℕ}
@@ -100,6 +121,36 @@ def BlockWinT (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
     ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
       ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
 
+/-- **The slots' win with the claims TRUE of some data, for any root header** (D102 step 5). -/
+def BlockWinTR (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams)
+    (hdrLen : ℕ) (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (cs : Cm → ZClaim → K) (ms : List (ℕ × List Fp2) → K) (G : QB L → Dig) (out : List Op × Core) : Prop :=
+  ∃ bga rs acc, SlotsAccR R key domain P hdrLen G out bga rs acc ∧ ClaimsTrue U cs acc.claims ∧ MTrue U ms acc.fs
+    ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
+      ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
+
+theorem blockWinT_eqR (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (cs : Cm → ZClaim → K)
+    (ms : List (ℕ × List Fp2) → K) (G : QB L → Dig) (out : List Op × Core) :
+    BlockWinT U key domain P hdrLen f cs ms G out = BlockWinTR (ZK60.Lib.w16Hdr P) U key domain P hdrLen f cs ms G out := by
+  unfold BlockWinT BlockWinTR
+  simp only [slotsAcc_eqR]
+
+/-- **The claims' truth discharges the terminal premise, for any root header** (`blockWinT_blockWin`). -/
+theorem blockWinTR_blockWinR (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Option Dig)
+    (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (cs : Cm → ZClaim → K) (ms : List (ℕ × List Fp2) → K)
+    (hpolyC : ∀ (k : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), P.define k hist dr = .ok df →
+      ∀ vs, (df.poly vs).Canon)
+    (hEval : SlotEval U P cs ms f) (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2)
+    (G : QB L → Dig) (out : List Op × Core) (h : BlockWinTR R U key domain P hdrLen f cs ms G out) :
+    BlockWinR R U key domain L P hdrLen f G out := by
+  obtain ⟨bga, rs, acc, ⟨h1, h2, h3, h4, t', hacc⟩, hcl, hm, hfalse⟩ := h
+  refine ⟨h1, h2, h3, h4, bga, rs, acc, t', hacc, ?_, hfalse⟩
+  exact blockSlotsR_terminal U hU _ R P _ _ bga rs acc t' hacc cs ms hcl hm hpolyC
+    (blockSlotsR_fin_canon _ R P _ _ bga rs acc t' hacc h3 h4 hgeom) f hEval
+
 /-- **The claims' truth discharges the terminal premise** (L10-6 (b), (c)): `BlockWinT` is L9's `BlockWin`, for slot
 polynomials that are the slots' over the data (`SlotEval`) and definitions whose polynomials return canonical
 words. -/
@@ -111,10 +162,41 @@ theorem blockWinT_blockWin (U : K) (hU : U ^ 2 = algebraMap GF K 7) (key : Optio
     (hEval : SlotEval U P cs ms f) (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2)
     (G : QB L → Dig) (out : List Op × Core) (h : BlockWinT U key domain P hdrLen f cs ms G out) :
     BlockWin U key domain L P hdrLen f G out := by
-  obtain ⟨bga, rs, acc, ⟨h1, h2, h3, h4, t', hacc⟩, hcl, hm, hfalse⟩ := h
-  refine ⟨h1, h2, h3, h4, bga, rs, acc, t', hacc, ?_, hfalse⟩
-  exact blockSlots_terminal U hU _ P _ _ bga rs acc t' hacc cs ms hcl hm hpolyC
-    (blockSlots_fin_canon _ P _ _ bga rs acc t' hacc h3 h4 hgeom) f hEval
+  rw [blockWinT_eqR] at h
+  rw [blockWin_eqR]
+  exact blockWinTR_blockWinR _ U hU key domain P hdrLen f cs ms hpolyC hEval hgeom G out h
+
+/-- **For any root header** (D102 step 5):
+**The block's slots, knowledge version with the claims' truth** (D63 lane L16). For slot polynomials, claim
+semantics and `M` semantics that are ANY functions `F`, `csX`, `msX` of the prover's log cut at the roots' absorption
+(the extracted tables) and of the roots, with `F` the slot polynomial over that data (`SlotEval`): the probability
+that the slots accept, every claim handed on and every `M` functional is true of the extracted data, and yet some
+slot's claimed sum is false, is at most L9's bound. -/
+theorem block_terminal_knowledgeR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (csX : Cuts3 L → RootsO → Cm → ZClaim → K) (msX : Cuts3 L → RootsO → List (ℕ × List Fp2) → K)
+    (hpolyC : ∀ (k : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), P.define k hist dr = .ok df →
+      ∀ vs, (df.poly vs).Canon)
+    (hEval : ∀ cu rt, SlotEval U P (csX cu rt) (msX cu rt) (F cu rt)) (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ (slotShape P k).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinTR R U key domain P hdrLen
+        (F (cutsOf key domain hs hL A G) (rootsOf (A.run G).2))
+        (csX (cutsOf key domain hs hL A G) (rootsOf (A.run G).2))
+        (msX (cutsOf key domain hs hL A G) (rootsOf (A.run G).2)) G (A.run G))
+      ≤ (((q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) * dmax : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) Dig
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
+  refine le_trans (MeasureTheory.measure_mono ?_)
+    (block_sumchecks_fs_knowledgeR R U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax hdp hgeom hgt hRL q A hA)
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
+  exact blockWinTR_blockWinR R U hU key domain P hdrLen _ _ _ hpolyC (hEval _ _) (fun k hk => (hgeom k hk).1) G (A.run G) hG
 
 /-- **The block's slots, knowledge version with the claims' truth** (D63 lane L16). For slot polynomials, claim
 semantics and `M` semantics that are ANY functions `F`, `csX`, `msX` of the prover's log cut at the roots' absorption
@@ -141,11 +223,10 @@ theorem block_terminal_knowledge [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
-  refine le_trans (MeasureTheory.measure_mono ?_)
-    (block_sumchecks_fs_knowledge U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax hdp hgeom hgt q A hA)
-  intro G hG
-  rw [Set.mem_ofPred_eq] at hG ⊢
-  exact blockWinT_blockWin U hU key domain P hdrLen _ _ _ hpolyC (hEval _ _) (fun k hk => (hgeom k hk).1) G (A.run G) hG
+  have h := block_terminal_knowledgeR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F csX msX hpolyC
+    hEval dmax hdp hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl, ← blockLen_eq] at h
+  simpa only [blockWinT_eqR] using h
 
 /-- **At the block's shape** (any shape of round degree `≤ 7` and `T = q + ℓ + 1 ≤ 2^64 + 2^20`): at most `2^-61`. -/
 theorem block_terminal_knowledge_shape [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2 = algebraMap GF K 7)

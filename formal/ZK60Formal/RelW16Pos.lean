@@ -240,11 +240,59 @@ theorem rung_defND_le (P : BlockParams) (hdr : P.draws = W16R2.rungDraws) (ks : 
 variable {K : Type} [Field K] [Algebra GF K] {L : ℕ}
 
 omit [Algebra GF K] in
+theorem sqND_defSqR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) (ks : List ℕ) :
+    sqND (ks.map (defSqR R P hdrLen absOf Φ dg)) = defND P ks dg := by
+  unfold sqND defND
+  exact congrArg List.sum (List.map_map.trans rfl)
+
+omit [Algebra GF K] in
 theorem sqND_defSq (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) (ks : List ℕ) :
     sqND (ks.map (defSq P hdrLen absOf Φ dg)) = defND P ks dg := by
   unfold sqND defND
   exact congrArg List.sum (List.map_map.trans rfl)
+
+/-- **For any root header** (D102 step 5): **The slots' draws under Fiat–Shamir, knowledge version, per position** (D63 lane L21; L20-5). As
+`block_defines_fs_knowledge`, with the bound `(q·dmax + Σ_{k ∈ ks} draws_k·dg_k)/|K|·(1 + p/2^128)² + collBound T +
+collBound (T + 1)`, `T = q + defLen + 1`. -/
+theorem block_defines_fs_knowledge_posR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (ks : List ℕ) (hks : ∀ k ∈ ks, k < P.geom.slots.length) (Gd : Cuts3 L → RootsO → ℕ → Hist → Prop)
+    (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) (dmax : ℕ)
+    (hdg : ∀ k ∈ ks, dg k ≤ dmax) (hdeg : ∀ k ∈ ks, ∀ cu rt h, IndDegLE (dg k) (Φ cu rt k h))
+    (hΦ : ∀ cu rt k h, k ∈ ks → (∀ x, Φ cu rt k h x = 0) → Gd cu rt k h)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L
+      ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (hR : R.Spaced)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => DefWinR R U key domain P hdrLen ks Gd Φ (cutsOf key domain hs hL A G)
+        (rootsOf (A.run G).2) G (A.run G))
+      ≤ (((q * dmax + defND P ks dg) : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + defLenR R P hdrLen + 1) Dig + collBound (q + defLenR R P hdrLen + 1 + 1) Dig := by
+  have hmain := fs_sq_knowledge_pos U hU hK2 key domain hs hL hL64
+    (ks.map (defSqR R P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg)) dmax
+    (fun sx hsx => by
+      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
+      exact defSqR_rbr R P hdrLen _ Φ dg k (hdeg k hk))
+    (fun sx hsx => by
+      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
+      exact hdg k hk)
+    (allOpsR R P) (defLenR R P hdrLen) (hdrLen + R.posH + 1)
+    (fun sx hsx => by
+      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hsx
+      have := hR.2
+      show hdrLen + R.posH + 1 < hdrLen + R.len + defOff P 0 k
+      omega)
+    q A hA (defSqR_stab R key domain hs hL P hdrLen ks Φ dg A)
+  rw [sqND_defSqR] at hmain
+  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
+  exact defWinR_event R U key domain hs hL hL81 P hdrLen ks hks Gd Φ dg hΦ hgeom hgt hRL G (A.runLog G).2 (A.run G) hG
 
 /-- **The slots' draws under Fiat–Shamir, knowledge version, per position** (D63 lane L21; L20-5). As
 `block_defines_fs_knowledge`, with the bound `(q·dmax + Σ_{k ∈ ks} draws_k·dg_k)/|K|·(1 + p/2^128)² + collBound T +
@@ -265,25 +313,11 @@ theorem block_defines_fs_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU :
       ≤ (((q * dmax + defND P ks dg) : ℕ) : ℝ≥0∞) / Fintype.card K
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + defLen P hdrLen + 1) Dig + collBound (q + defLen P hdrLen + 1 + 1) Dig := by
-  have hmain := fs_sq_knowledge_pos U hU hK2 key domain hs hL hL64
-    (ks.map (defSq P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg)) dmax
-    (fun sx hsx => by
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
-      exact defSq_rbr P hdrLen _ Φ dg k (hdeg k hk))
-    (fun sx hsx => by
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
-      exact hdg k hk)
-    (allOps P) (defLen P hdrLen) (hdrLen + 8)
-    (fun sx hsx => by
-      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hsx
-      show hdrLen + 8 < hdrLen + 10 + defOff P 0 k
-      omega)
-    q A hA (defSq_stab key domain hs hL P hdrLen ks Φ dg A)
-  rw [sqND_defSq] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hG
-  rw [Set.mem_ofPred_eq] at hG ⊢
-  exact defWin_event U key domain hs hL hL81 P hdrLen ks hks Gd Φ dg hΦ hgeom hgt G (A.runLog G).2 (A.run G) hG
+  have h := block_defines_fs_knowledge_posR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen ks hks Gd Φ
+    dg dmax hdg hdeg hΦ hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop))
+    (ZK60.Lib.w16Hdr_spaced P) q A hA
+  rw [← defLen_eqR] at h
+  simpa only [defWin_eqR] using h
 
 /-- **`hRel` (or any event) from define schedules, per position** (D63 lane L21). For ANY block shape and ANY event
 `Ev` whose every outcome is a win against one of `nd` define schedules (`hcover`), each with escape counts `≤ dmax`
