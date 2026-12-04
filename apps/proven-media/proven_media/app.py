@@ -1,5 +1,5 @@
 """Proven Media: a local demo of a media feed whose posts carry PROVED CONTENT LABELS (one classifier
-proof per registered category, made once at creation) and a signed proof manifest; the feed is
+proof per registered category, made once at creation) and an unsigned proof manifest; the feed is
 filtered per audience by the proved labels (D37 latest: labels are used for distribution).
 
 Run:  apps/proven-media/.venv/bin/python apps/proven-media/serve.py   (see README.md)
@@ -88,7 +88,6 @@ def _init_state_locked(start_worker: bool = True) -> None:
     validate_storage()         # fail before creating a database, key, or worker
     records.categories()      # refuses to start if a registered category policy text changed (design rule 2)
     provers.ensure_private_roots()
-    manifest.public_key_hex()  # creates the local dev signing key (0600) on first start
     S.auth = auth.AuthorAuth(config.PRIVATE_DIR / "auth.sqlite3")
     S.store = Store(config.DB_PATH)
     validate_storage(S.store)  # do not revive saved jobs pointing into /tmp
@@ -273,7 +272,7 @@ def labels_view(p: dict) -> dict:
 
 
 def post_view(p: dict, show_text: bool, audience: dict | None = None) -> dict:
-    """one item as served: its labels and signed manifest travel with it; an item hidden for the viewer's
+    """one item as served: its labels and proof manifest travel with it; an item hidden for the viewer's
     audience is served as a placeholder with the reason, never with its content"""
     if p["status"] != "published":
         # Only authenticated owners may reach this view. Never expose intermediate
@@ -341,7 +340,6 @@ def index():
 
 @app.get("/api/config")
 def api_config():
-    pub = manifest.public_key_hex()
     return {"prover": S.prover.describe(), "prover_mode": config.prover_mode(),
             "classifier": {"name": config.CLASSIFIER_NAME, "source": config.CLASSIFIER_SOURCE,
                            "status": S.prover.describe().get('privacy_status', 'classifier prover in development; the app runs the stub')},
@@ -352,8 +350,7 @@ def api_config():
             "threshold": records.threshold(),
             "image_spec": {"id": items.IMAGE_SPEC_ID, "text": items.IMAGE_SPEC_TEXT, "canvas_px": items.CANVAS_PX,
                            "fill_rgb": items.FILL_RGB},
-            "publisher": {"name": S.publisher.name, "description": S.publisher.description,
-                          "key_id": manifest.key_id(pub), "public_key": pub},
+            "publisher": {"name": S.publisher.name, "description": S.publisher.description},
             "deploy": config.deploy(),
             "limits": {"max_content_tokens": config.deploy()["max_content_tokens"], "max_text_characters": MAX_POST_CHARACTERS,
                        "T": 128 if config.is_shieldstral_mode() else config.STUB_T,
@@ -362,12 +359,6 @@ def api_config():
                                         "verify + open + bind ~45 s), plus any wait for the shared machine",
                          "shieldstral_est_s": "about 7.5 min proving plus preparation and three checks per category; "
                                               "about 700 s total work per category, plus shared-machine wait"}}
-
-
-@app.get("/api/publisher-key")
-def api_publisher_key():
-    pub = manifest.public_key_hex()
-    return {"alg": "Ed25519", "public_key": pub, "key_id": manifest.key_id(pub), "note": "local development key"}
 
 
 @app.post("/api/tokenize")
@@ -560,8 +551,8 @@ def publication_view(p: dict) -> dict | None:
     out = {"anchors": {c: a.to_dict() for c, a in anchors.items()},
            "next_batch_in_s": S.publisher.next_batch_in() if pending else None, "batch_secs": S.publisher.batch_secs}
     if S.publisher.name == LocalChainPublisher.name and not pending and p.get("manifest"):
-        signed = loads(p["manifest"])
-        out["verification_store_available"] = signed.get("category_set", {}).get("id") == config.W16R2_CATEGORY_SET_ID
+        document = loads(p["manifest"])
+        out["verification_store_available"] = document.get("category_set", {}).get("id") == config.W16R2_CATEGORY_SET_ID
     salt = records.salt_of(p["id"], p["salt_enc"])
     if salt is not None and p["text"] is not None:
         out["salt"] = salt.hex()
@@ -589,7 +580,7 @@ def api_verify_publication(pid: str):
 
 @app.get("/api/posts/{pid}/manifest.json")
 def api_manifest(pid: str, req: Request, audience: str = "adult", hide: str = ""):
-    """the signed ProofManifest attached to the item (zk60.manifest/1)"""
+    """the stored ProofManifest attached to the item"""
     p = S.store.post(pid)
     if not p or p["status"] != "published" or not p["manifest"]:
         raise HTTPException(404, "no manifest (labels not complete)")
@@ -604,12 +595,22 @@ def api_manifest(pid: str, req: Request, audience: str = "adult", hide: str = ""
 
 @app.post("/api/posts/{pid}/verify-manifest")
 def api_verify_manifest(pid: str):
-    """signature (against the publisher's key), then each entry's anchor and Merkle path in the local
+    """Verify each published commitment, anchor and Merkle path in the local
     ledger; the proofs themselves are re-run by "Re-verify now" (or tools/verify_manifest.py --run-verifier)"""
     p = S.store.post(pid)
     if not p or p["status"] != "published" or not p["manifest"]:
         raise HTTPException(404, "no manifest")
-    return manifest.verify_manifest(loads(p["manifest"]), S.publisher, expected_public_key=manifest.public_key_hex())
+    from .jobs import item_commitment
+    document = loads(p["manifest"])
+    report = manifest.verify_manifest(document, S.publisher)
+    opening = item_commitment(p)
+    item = document.get("item") if isinstance(document, dict) else None
+    matched = opening is not None and isinstance(item, dict) and item.get("content_commitment") == opening
+    report["checks"]["stored_content_opening"] = matched
+    if not matched:
+        report["accepted"] = False
+        report["reasons"].append("the stored content and salt do not match the item commitment")
+    return report
 
 
 @app.delete("/api/posts/{pid}")
@@ -739,11 +740,11 @@ def api_verification_store(pid: str, req: Request):
     post = S.store.post(pid)
     if not post or post['status'] != 'published' or not post['manifest'] or S.publisher.name != LocalChainPublisher.name:
         raise HTTPException(404, 'No local verification store for this post.')
-    signed = loads(post['manifest'])
-    if signed.get('category_set', {}).get('id') != config.W16R2_CATEGORY_SET_ID:
+    document = loads(post['manifest'])
+    if document.get('category_set', {}).get('id') != config.W16R2_CATEGORY_SET_ID:
         raise HTTPException(404, 'No W16R2 verification store for this post.')
     try:
-        members = store_members(S.publisher, pid, signed)
+        members = store_members(S.publisher, pid, document)
     except (PublishError, provers.ProverError, OSError, ValueError, TypeError, KeyError) as exc:
         log.info('Public verification store unavailable for %s: %s', pid, type(exc).__name__)
         raise HTTPException(409, 'The complete anchored verification store is unavailable.') from exc

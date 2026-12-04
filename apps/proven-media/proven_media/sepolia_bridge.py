@@ -1,8 +1,4 @@
-"""Resumable, fixed-amount funding of the generated Base Sepolia test wallet.
-
-Only the authorized0.01 and0.45 test-ETH deposits are supported. The signed
-envelope is saved before broadcast; retries never create a replacement deposit.
-"""
+"""Prepare and observe the public pilot's fixed-amount Sepolia bridge deposits."""
 import json
 from pathlib import Path
 import time
@@ -62,7 +58,7 @@ class SepoliaBridge:
             result = self.l1.call('eth_call', [{'to': BRIDGE, 'data': data}, 'latest'])
             require(hex_bytes(result, 32) == bytes(12) + hex_bytes(expected, 20), 'bridge counterpart differs')
 
-    def _prepare(self, stage, account):
+    def _prepare(self, stage):
         value = AMOUNTS[stage]
         base = int(self.l1.call('eth_getBlockByNumber', ['latest', False])['baseFeePerGas'], 16)
         tip = min(int(self.l1.call('eth_maxPriorityFeePerGas', []), 16), 200_000_000)
@@ -80,44 +76,33 @@ class SepoliaBridge:
             canary = json.loads((self.directory / 'bridge-canary.complete.json').read_text())
             require(nonce == canary['nonce'] + 1, 'unexpected nonce after canary')
         else:
-            require(nonce == 0, 'unexpected initial throwaway-wallet nonce')
-        tx = {'chainId': L1_CHAIN, 'nonce': nonce, 'to': BRIDGE, 'value': value, 'data': b'',
+            require(nonce == 0, 'unexpected initial pilot wallet nonce')
+        tx = {'chainId': L1_CHAIN, 'nonce': nonce, 'to': BRIDGE, 'value': value, 'data': '0x',
               'gas': gas, 'maxFeePerGas': fee, 'maxPriorityFeePerGas': tip, 'type': 2}
-        signed = account.sign_transaction(tx)
-        return {'schema': 'pm-sepolia-bridge-envelope/1', 'stage': stage, 'value_wei': value,
-                'raw_transaction': '0x' + signed.raw_transaction.hex(), 'tx_hash': '0x' + signed.hash.hex(),
-                'base_start_block': int(height, 16), 'base_start_balance_wei': baseline}
+        return {'schema': 'pm-sepolia-bridge-request/2', 'stage': stage, 'value_wei': value,
+                'transaction': tx, 'base_start_block': int(height, 16), 'base_start_balance_wei': baseline}
 
-    def _decode(self, stage, plan):
-        from eth_account import Account
-        from eth_account.typed_transactions import TypedTransaction
-        from hexbytes import HexBytes
-        raw = HexBytes(plan['raw_transaction'])
-        tx = TypedTransaction.from_bytes(raw).as_dict()
-        require(plan['schema'] == 'pm-sepolia-bridge-envelope/1' and plan['stage'] == stage
-                and plan['value_wei'] == AMOUNTS[stage], 'persisted deposit stage differs')
-        require(tx['chainId'] == L1_CHAIN and bytes(tx['to']) == hex_bytes(BRIDGE, 20)
-                and tx['value'] == AMOUNTS[stage] and bytes(tx['data']) == b''
-                and 21_000 <= tx['gas'] <= MAX_GAS and 0 < tx['maxFeePerGas'] <= MAX_FEE
-                and 0 <= tx['maxPriorityFeePerGas'] <= tx['maxFeePerGas']
-                and Account.recover_transaction(raw).lower() == WALLET.lower()
-                and '0x' + keccak(raw).hex() == plan['tx_hash'], 'signed envelope violates fixed testnet deposit')
+    def _reconcile(self, stage, plan, tx_hash):
+        tx_hash = '0x' + hex_bytes(tx_hash, 32).hex()
+        require(plan['stage'] == stage and plan['value_wei'] == AMOUNTS[stage], 'deposit stage differs')
         require(type(plan['base_start_block']) is int and plan['base_start_block'] >= 0
                 and type(plan['base_start_balance_wei']) is int and plan['base_start_balance_wei'] >= 0,
                 'invalid Base observation')
-        return tx
-
-    def _reconcile(self, stage, plan, allow_send):
-        tx = self._decode(stage, plan)
-        tx_hash = plan['tx_hash']
         receipt = self.l1.call('eth_getTransactionReceipt', [tx_hash])
         if receipt is None:
-            if allow_send and self.l1.call('eth_getTransactionByHash', [tx_hash]) is None:
-                self.check_networks()
-                got = self.l1.call('eth_sendRawTransaction', [plan['raw_transaction']])
-                require(got.lower() == tx_hash, 'RPC returned another transaction hash')
             return {'status': 'pending_l1', 'stage': stage, 'tx_hash': tx_hash}
-        require(int(receipt['status'], 16) == 1, 'deposit reverted; envelope retained')
+        tx = self.l1.call('eth_getTransactionByHash', [tx_hash])
+        require(tx and tx['hash'].lower() == tx_hash and tx['from'].lower() == WALLET.lower()
+                and tx['to'].lower() == BRIDGE.lower() and int(tx['chainId'], 16) == L1_CHAIN
+                and int(tx['value'], 16) == AMOUNTS[stage] and tx['input'] == '0x'
+                and 21_000 <= int(tx['gas'], 16) <= MAX_GAS
+                and 0 < int(tx['maxFeePerGas'], 16) <= MAX_FEE
+                and int(tx['maxPriorityFeePerGas'], 16) <= int(tx['maxFeePerGas'], 16)
+                and tx['blockHash'].lower() == receipt['blockHash'].lower(), 'observed deposit differs')
+        nonce = int(tx['nonce'], 16)
+        if 'transaction' in plan:
+            require(nonce == plan['transaction']['nonce'], 'deposit nonce differs')
+        require(int(receipt['status'], 16) == 1, 'deposit transaction reverted')
         require(receipt['transactionHash'].lower() == tx_hash and receipt['from'].lower() == WALLET.lower()
                 and receipt['to'].lower() == BRIDGE.lower(), 'deposit receipt identity differs')
         block = self.l1.call('eth_getBlockByNumber', [receipt['blockNumber'], False])
@@ -138,7 +123,7 @@ class SepoliaBridge:
         if complete_path.exists():
             old = json.loads(complete_path.read_text())
             require(old['status'] == 'credited' and old['tx_hash'] == tx_hash and old['value_wei'] == AMOUNTS[stage]
-                    and old['nonce'] == tx['nonce'] and old['l1_block_hash'].lower() == block['hash'].lower(),
+                    and old['nonce'] == nonce and old['l1_block_hash'].lower() == block['hash'].lower(),
                     'completion record differs')
             saved = self.l2.call('eth_getBlockByNumber', [hex(old['base_credit_block']), False])
             require(saved['hash'].lower() == old['base_credit_block_hash'].lower(), 'Base credit block reorganized')
@@ -152,7 +137,7 @@ class SepoliaBridge:
             return {'status': 'pending_base_credit', 'stage': stage, 'tx_hash': tx_hash,
                     'base_balance_wei': balance, 'l1_confirmations': confirmations}
         credit_block = self.l2.call('eth_getBlockByNumber', [height, False])
-        result = {'status': 'credited', 'stage': stage, 'tx_hash': tx_hash, 'nonce': tx['nonce'],
+        result = {'status': 'credited', 'stage': stage, 'tx_hash': tx_hash, 'nonce': nonce,
                   'value_wei': AMOUNTS[stage], 'l1_block': int(receipt['blockNumber'], 16),
                   'l1_block_hash': block['hash'], 'l1_confirmations': confirmations,
                   'base_credit_block': int(height, 16), 'base_credit_block_hash': credit_block['hash'],
@@ -161,18 +146,23 @@ class SepoliaBridge:
         atomic_json(complete_path, result)
         return result
 
-    def run(self, stage, account):
-        require(stage in AMOUNTS and account.address.lower() == WALLET.lower(), 'unexpected stage or signing wallet')
+    def run(self, stage, tx_hash=None):
+        require(stage in AMOUNTS, 'unexpected deposit stage')
         self.check_networks()
         if stage == 'bulk':
-            canary_path = self.directory / 'bridge-canary.pending.json'
-            require(canary_path.exists(), 'canary must complete before bulk deposit')
-            check = self._reconcile('canary', json.loads(canary_path.read_text()), False)
-            require(check['status'] == 'credited', 'canary has not reached Base Sepolia')
+            completed = self.directory / 'bridge-canary.complete.json'
+            require(completed.exists(), 'canary must complete before bulk deposit')
+            canary = json.loads((self.directory / 'bridge-canary.pending.json').read_text())
+            check = self._reconcile('canary', canary, json.loads(completed.read_text())['tx_hash'])
+            require(check['status'] == 'credited', 'canary credit is pending')
         path = self.directory / f'bridge-{stage}.pending.json'
         if path.exists():
             plan = json.loads(path.read_text())
         else:
-            plan = self._prepare(stage, account)
+            require(tx_hash is None, 'prepare before submitting the wallet transaction')
+            plan = self._prepare(stage)
             atomic_json(path, plan)
-        return self._reconcile(stage, plan, True)
+        observed = tx_hash or plan.get('tx_hash')
+        if observed:
+            return self._reconcile(stage, plan, observed)
+        return {'status':'awaiting_wallet', 'stage':stage, 'transaction':plan['transaction']}

@@ -7,7 +7,7 @@ a fixed, pre-registered list. Victor confirmed three categories: **sexual / expl
 threshold, so an item has **three proofs**.
 
 Every label is published with its proof, whether it is yes or no, and travels with the item in a
-**signed proof manifest** (content-credentials style). The platform uses the proved labels for
+**unsigned proof manifest** (content-credentials style). The platform uses the proved labels for
 **distribution**: explicit content is not sent to minors, for example. A "yes" label does not
 reject an item. It decides who receives it.
 
@@ -35,9 +35,7 @@ zero-knowledge proof that the approved TinyLlama-1.1B integer model ran on the h
 one run **stands in for the three category proofs**. The labels come from an unproved placeholder
 (a keyword list per category) and are marked "not bound by the proof" everywhere. Images are
 accepted and canonicalised (§1). They stay "pending verification: image proof path in
-development", visible to their author only. Publication and signing are local stubs: a
-content-addressed store, a hash-chained block file and an Ed25519 **development** key. There is no
-chain, network, wallet or real key.
+development", visible to their author only. The default publisher stores receipt objects by hash and records their anchors in a local hash-chained ledger.
 
 ## 1. User flow
 
@@ -52,8 +50,7 @@ chain, network, wallet or real key.
    - a progress bar ("1 of 2 chunk runs done · 3 of 6 category proofs");
    - an estimated time: about 150 s of work per queued chunk run, "if the shared machine is free";
    - the steps: prepare the hidden input → prove → verify from public files only → platform
-     opens the sealed output → check the proof is about this post → publish the labels, anchor,
-     sign the manifest;
+     opens the sealed output → check the proof is about this post → publish the labels and unsigned manifest, then anchor the batch;
    - a **chunk × category grid**: each cell is queued, proving (spinner) or done (the label), or
      "no proof";
    - "waiting for the shared machine" when another lane holds the box.
@@ -62,7 +59,7 @@ chain, network, wallet or real key.
    complete.
 3. **Labels proved.** The item enters the feed with its label chips (`explicit: no`,
    `violence: no`, `hate: no`), a small **credentials** icon (a popover listing the manifest's
-   entries and the signing key id), a `demo stub` tag and **"Check the proofs yourself →"**. The
+   entries and ledger references), a `demo stub` tag and **"Check the proofs yourself →"**. The
    item page states **"proved once, at creation: \<timestamp\>"**.
 4. **A "yes" label** (for example `violence: yes`) is published like any other label. Adults
    receive the item. Minors receive a placeholder: **"Hidden for this audience (Minor): violence:
@@ -135,7 +132,7 @@ Design and cost: the multimodal lane, §4-§5.
  ClassifierProver.collect(...) ◄─ files ──  logs/*.log, *.guard.json, <run>/statement/
     │  labels per category (stub: one run for all three; placeholder values, not bound)
     ├─ per category with an accepted proof → Publisher.publish(PublicationRecord) → AnchorRef
-    ├─ manifest.build_manifest(...) → zk60.manifest/1, Ed25519-signed (dev key)
+    ├─ manifest.build_manifest(...) → zk60.manifest/2, unsigned
     └─ failure → entire item withheld; authenticated author sees one generic failure result
 ```
 
@@ -143,7 +140,7 @@ Design and cost: the multimodal lane, §4-§5.
   tree.
   - `~/zk60-owner-private/proven-media/` (mode 0700) holds:
     - the database;
-    - the salt key (`app.key`) and the manifest signing key (`publisher-dev-ed25519.key`), both 0600;
+    - the salt encryption key (`app.key`, 0600);
     - the 0600 prompt files and the prover-private sequence directories (deleted after proving);
     - the owners' decommitments;
     - image masters and canvases;
@@ -156,7 +153,7 @@ Design and cost: the multimodal lane, §4-§5.
     proofs; Shieldstral would run three per chunk.
   - Per-chunk results go into `chunk_proofs`.
   - When the last chunk finishes, the item is **finalized**: labels aggregated, every accepted
-    (chunk, category) proof published and anchored, the manifest signed.
+    (chunk, category) proof published and anchored, the manifest issued.
   - The queue panel and the Status page show the running chunk, the per-item progress and an ETA
     for each queued item.
 * **Detached, guarded, restart-safe.**
@@ -239,7 +236,7 @@ class ClassifierProver:                         # proven_media/provers.py
 | statement and its SHA-256; receipt segments, sizes, SHA-256s | yes | 24 segments, 255 MB for TinyLlama T32 |
 | hidden-input commitment (the statement's endpoint root) | yes, inside the statement | **not** repeated in the anchors or the manifest (O-2 / D23) |
 | salted content commitment `c` | yes (anchored, in the manifest) | `SHA-256("zk60/proven-media/content/v1" ‖ salt₃₂ ‖ u64-be len ‖ UTF-8)`; the salt is encrypted at rest and served to viewers with the item |
-| the signed proof manifest | yes, with the item | served only to audiences that may receive the item |
+| the unsigned proof manifest | yes, with the item | served only to audiences that may receive the item |
 | **the post's token ids, hidden activations** | **no** | 0600 file; activations deleted after proving |
 | **owners' decommitments** | **no** | D21: a decommitment would be a transferable proof of which content was posted |
 | **the content, for an audience its labels exclude** | **no** | a placeholder with the reason is served instead |
@@ -277,7 +274,7 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
   `chain/blocks.jsonl` for the Base contract. Base Sepolia comes after Victor's chain and
   retention rulings.
 
-**Proof manifest** (`zk60.manifest/1`, `proven_media/manifest.py`; D37 addendum).
+**Proof manifest** (`zk60.manifest/2`, `proven_media/manifest.py`; D37 addendum).
 - **When it is made.** It is produced when the item's labels are complete, whether proved or
   failed.
 - **How it travels.** It is attached to the item in every API response that serves the item, and
@@ -291,14 +288,11 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
     `policy_id`, `policy_sha256`, threshold, `verdict` (yes / no / unproved), `proof_status`,
     `verdict_bound_by_proof`, `statement_sha256`, `bundle` (publication manifest hash and URI),
     `anchor` (chain, contract, leaf hash) and `content_commitment`.
-  - `issued_at`, `issuer` (name, key id, public key).
-- **Signature.** Ed25519 over the canonical JSON without the signature field. The key is a
-  **local dev key** in a 0600 file. Its public half is in the manifest and at
-  `/api/publisher-key`.
-- **Verification.**
-  - "Verify manifest" in the app, or `tools/verify_manifest.py MANIFEST [--public-key HEX]
-    [--rehash] [--run-verifier]`.
-  - It checks the signature, pinned to the publisher's key in the app.
+  - `issued_at` records the issue time.
+- **Authorship.** Manifests are unsigned. Authors may attach an external signature
+  using their own key and scheme. Archived version 1 signatures remain verifiable.
+- **Verification.** Use **Verify manifest** in the app or run
+  `tools/verify_manifest.py MANIFEST --public-dir DIR --rehash`.
   - For each proved entry, it checks the ledger's anchor leaf, the publication manifest (label,
     statement, policy, model, commitment), the Merkle path, the block chain and the batch file.
   - An unproved entry must name no anchor.
@@ -329,7 +323,7 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
 1. **"Re-verify now"** (in the app): a fresh-process `zk60_token_io verify` of the stored run
    against the pinned model files, about 15 s of work through the guard, plus the platform's
    binding check (`input-owner`).
-2. **"Verify manifest"** (in the app): the signature, then each entry against the ledger (§5).
+2. **"Verify manifest"** (in the app): the content commitment and each entry against the ledger (§5).
 3. **"Verify publication"** (in the app): per category, the store, the publication manifest, the
    leaf, every segment, the block chain, the anchor transaction, the Merkle path and the batch
    file.
@@ -357,8 +351,8 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
   The salted commitment is not yet tied *inside* the proof (O4).
 * **Soundness and fidelity.** Soundness is about 2^-95 per run (D27). The integer model's
   perplexity is about 1.2–1.3× that of the float model.
-* **Local stubs.** Publication and signing run on this machine: no chain, network, wallet or real
-  keys.
+* **Publication.** The default publisher issues unsigned manifests and records batch anchors in the local ledger.
+  With Base Sepolia enabled, a wallet holder signs and submits the anchor transaction.
 * **Maturity.** Research prototype, no external audit. A single-user demo with no accounts.
 
 ## 9. Open items
@@ -378,5 +372,5 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
 * **O8:** chunking semantics for the classifier: whether overlap suffices for content that spans
   chunk boundaries, and whether a per-item context summary is needed. The measured cost per
   profile also has to be fixed: 3 proofs per chunk at Shieldstral sizes.
-* **O7:** a real publisher key (KMS/HSM) and key rotation, C2PA interoperability, accounts, and a
+* **O7:** C2PA interoperability, accounts, and a
   real age signal for the minor profile (today it is a viewer toggle).

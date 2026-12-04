@@ -1,0 +1,163 @@
+# D102 step 7, lane J7 tower soundness (Claude Lean lane): record
+
+Base: main `2a2d042d7` (same `formal/` tree as `6b1309355`), branch `claude/lean-j7-tower`. Owned files:
+`formal/ZK60Formal/Lib/SegmentRun/JTowerSound.lean`, `formal/ZK60Formal/Lib/SegmentRun/JTowerSound/*.lean`, this
+record. Target: the premises `hFirst`, `hLater` of `jrun_knowledge_m5` (`JRunProf.lean:553`, premises at `:643-644`)
+and, through `jopen_bound_wide` (`JRunWide.lean:247`), J's own tower pair `hFirstJ`, `hLaterJ` (inside `hJ`).
+
+## Phase 1: inventory (read 2026-12-04 at `2a2d042d7`)
+
+### 1. The events
+
+* `evFirst k bi G` (`JRunSound.lean:402`) = `∃ bga rs acc, JAccW .. ∧ bi.W2Good G ∧ ¬ TowerTrue U bi.jp.P (bi.csX cuts
+  roots) acc`. `JAccW` (`JBlockSound.lean:72`) is the WHOLE block verifier's acceptance (header, slot loop, `M`, and
+  `towerStep`, `JBlockVerify.lean:239`: `srcEval`, then `TowerExec.towerVerify` with `J.first sc`). `TowerTrue` reads
+  `csX` ONLY at `.a` and `.h` (A's claims, H's claims, the LogUp claim).
+* `evLater k bi G` (`:407`) = `∃ bga rs acc, JAccW .. ∧ ¬ bi.W2Good G`.
+* J's tower (`jopen_bound_wide`): `hFirstJ` on `RunAcc ∧ W2GoodJ G ∧ ¬ WideOK ..`, `hLaterJ` on `RunAcc ∧ ¬ W2GoodJ G`.
+  In `_m5` these sit inside `hJ` (the closure lane's C2 reduces `hJ` to them).
+
+### 2. What the existing pieces bound (and on what)
+
+| piece | what it proves | usable? |
+|---|---|---|
+| `B6bFirstSound` (M2) | first rung model: `firstRung` = `binLaterRung` on the batched table, `FirstSrcGood`, `firstDot_batch`, numeric `Rung.firstErr`, `*_provedFull_le_allowance` | yes (model + numbers) |
+| `B6bFirstFS` (M3.1) | `rung_rbrWide`, `bind_rbrWide` (+ `_code`, `rungCSub_rbr`, `bindCSub_rbr`): INTERACTIVE round-by-round soundness of the bind (1 round, `1/|E|·βT`) and of a rung's `k+3` rounds (`rungErr`) | yes (interactive) |
+| `B6bFirstNest` (M3.2) `fs_nest_sound`, `first_nest_sound`, `first_nest_sound_w2` | FS lift of bind+child | **NO: hypothesis `C : ChainEnc (TItem ..)`, D103-vacuous** |
+| `B6bFirstExtract` (M3.3) | `towerTrue_of_claims`, `not_firstSrcGood_of_not_towerTrue` (`¬TowerTrue (firstCsX coef (decodeRows enc e V))` ⇒ `¬FirstSrcGood`); `firstAH_extract_fail` (`collBound T D + (2T²+3T)/|D|`) | yes; `V`, `coef` abstract ("Not here") |
+| `B6bFirstPath` (M4) `first_path_sound(_w2)` | FS lift, worst-round charge | **NO: `ChainEnc (PItem ..)`, vacuous**; `firstPath_rbrWideT` (interactive composition) usable |
+| `B6bFirstAH`, `B6bFirstTable` (M4) | opened A/H columns = extracted (`firstA/H_auth_eq_extracted`); `srcCol_folded(_tab)`: the column fold is the model's `folded` | yes |
+| `B6bFirstChain` (M5) | `nestEncB` (a REAL `ChainEnc (NItB R L) (QB L) Dig`), the child/hand-off/anchor chains, `stepsN_ok` | yes |
+| `B6bFirstLog` (M5) | `rungCSubLog` (code-chain sub-protocol, log-read W2 message), `rungCSubLog_rbr`, `_sk`, `gYlog_stable`, `rungSt_log_stable` | yes |
+| `B6bFirstRound` (M6) `first_path_sound_round` | FS lift with per-round errors | **NO: vacuous `ChainEnc (PItem ..)`**; `rung_rbrWideT_round`, `firstPathT_rbrWideT` usable; numbers: one block's first rung `≤ 23/2^108`, J's `≤ 9/2^108`, all 27 `≤ 607/2^108 ≈ 2^-98.75` (ABOVE `2^-100` in one zone; `zone_block_first_le`: fits per-block zones) |
+| `B6bFirstW2` (M7), `B6bFirstRoot` (M8), `B6bFirstJoin` (M9) | W2 root on the chain (`hroot_of_cRd`), `firstW2_auth_eq_extracted`, `w2Tab`/`w2MsgOf`, `gYlog_stable_of_cRd`, rekey side conditions | yes |
+| `CodeHandoff(Step)` (M6/M11) `fs_code_handoff_log_pos_step` | the NON-vacuous FS lift of two log-reading sub-protocols with a hand-off on any real `ChainEnc` (`q·εmax + Σ n·ε + collBound(q+ℓ+1) + collBound(q+ℓ+2)`) | yes; **never instantiated for the first rung** (only its own file uses it) |
+| `B6bFirstExec(Spec)` (J5) | executable `firstBlock`/`firstBlockReplay`, `firstJoint`, `jointVerifyX`; `*_eq_some_iff` acceptance unfolds; `claimBatch_target_toK`, `foldRounds_toK`, `srcCol_toK` | yes; NOT proved: outgoing W2 weights = model's `nextVal` |
+| `B6bTowerSound` (J2) | later rungs W2→W3→BASE: `LaterRung.Ok`, `eps/fold/col/bat_round`, `binLaterRung_ok`; BASE `lambda_round`, `col_round`; numbers `provedLater` | yes (single rounds); no `RbrWide` for BASE; no executable↔model tie of `laterChain` |
+| `FSWideRbr` `RbrWide` | the interactive structure | yes; its `fs_chain_*` lifts take vacuous `ChainEnc (PItem ..)`; replacements `FSCodec.fs_codec_sound_of_rbrWideT`, `CountW16ChainStep` |
+| `JBlockFirst` | numeric only (first rung's proved sum vs. share) | yes (numbers) |
+
+**Net: no theorem bounds `prH evFirst`, `prH evLater`, `hFirstJ` or `hLaterJ` today, and every existing FS lift of the
+first rung (`first_nest_sound*`, `first_path_sound*`, `first_path_sound_round`) is D103-vacuous. The non-vacuous route
+is `fs_code_handoff_log_pos_step` on `nestEncB` with `bindCSub` and `rungCSubLog`.**
+
+### 3. Missing bridges (ESTIMATES are line counts of new Lean)
+
+* **B1 (csX tie, ~150, this lane, now).** `evFirst ⊆ ∃ acc, JAccW ∧ W2Good ∧ ¬ FirstSrcGood enc e (towerC coef P acc)
+  (towerV U P acc) (Vx cuts roots)` under the hypothesis that `bi.csX` agrees on `.a`/`.h` with `firstCsX coef
+  (decodeRows enc e (Vx ..))` (weaker than fixing `csX`: `.inp`/`.out` stay free for `hcsIO`); probability transfer.
+* **B2 (coef = executable terms, ~300-600).** `coef` (the claim's row table) identified with `claimTerms`/`claimBatch`
+  (`B6bFirstExec`), so the bind's model statement is the executable bind's batch (target side exists:
+  `claimBatch_target_toK`).
+* **B3 (`Vx` from the extracted columns, ~500-1000).** The A/H column-to-row layout giving the table `Vx` from
+  `extractCol` at the two roots; shared with the closure lane (`xtE` must read the same extraction for `evSc/evRel/evLk`).
+* **B4 (executable first rung → chain reader, ~1000-2500).** `towerStep` (with `first := firstBlock ..`) accepting ⇒
+  on `cChain nestEncB ..` the bind window entered (`tRem = 0`) and `rungCSubLog` alive at its end (`rdAlive`): each
+  `advance`/U-sum/position/column/BAT check of `firstBlockReplay_eq_some_iff` read as the model's `AliveFold`/
+  `AliveCol`/final state; includes "outgoing W2 weights = `nextVal`" (J5 open item).
+* **B5 (FS assembly, ~300-600).** `fs_code_handoff_log_pos_step` with `c₁ = bindCSub`, `c₂ = rungCSubLog`,
+  `C = nestEncB`, `StepsOK` (`stepsN_ok`), stability (`rungCSubLog_sk`, `gYlog_stable_of_cRd`, `hroot_of_cRd`),
+  hand-off `hhand` (bind's output claim = child's `Good`). Gives, per block, the symbolic
+  `εfirst k = q·εmax + (εbind + (kf+3)·εrung) + collBound(q+ℓ+1) D + collBound(q+ℓ+2) D + εxAH + εxW2`,
+  `εx = collBound T D + (2T²+3T)/|D|` (`firstAH_extract_fail`, `firstW2_auth_eq_extracted`), needs
+  `(bi k).A.Bounded q`.
+* **B6 (`W2Good` defined, ~100-300).** `W2Good G :=` the W2 rung's `Good` (`Close` ∧ claim true) on the W2 table
+  extracted at the W2 root (`w2MsgOf`), the first rung's final state.
+* **B7 (later rungs, ~2000-4000).** `laterChain` executable ⇒ reader of W2→W3→BASE rungs; `RbrWide` for BASE (only
+  `lambda_round`, `col_round` exist; ~200); a 3-4 sub-protocol schedule with hand-offs
+  (`fs_code_chain_sound_sched_log_pos_step`); `generator_weights` = `nextVal` (J5 open item, as B4).
+* **B8 (J's tower, +30-50% of B1-B7 by reuse).** `firstJoint`/`jointVerifyX` single-source forms; `W2GoodJ`; `JT`
+  fixed to `jointVerifyX`.
+
+### 4. Flags needing a ruling (For Gemini 4 Neon)
+
+* **R1 (free fields make the premises meaningless or false).** `bi.W2Good` and `bi.csX` are free fields of `BlkInst`.
+  With `W2Good := fun _ => True`, `evLater` is EMPTY (prob 0, `hLater` free) and `evFirst` carries the whole tower;
+  with `W2Good := fun _ => False`, `evFirst` is empty and `evLater = JAccW` (bounded only by the acceptance probability).
+  With `csX` arbitrary on `.a`/`.h`, `¬ TowerTrue` can hold on every acceptance. So `hFirst`/`hLater` are provable only
+  for a CONSTRUCTED `bi` (`csX` on `.a`/`.h` = the claims on the decoded extracted A/H table; `W2Good` = B6). Same for
+  `W2GoodJ` (free in `jopen_bound_wide`). Ruling asked: my theorems take `bi` with the two agreement hypotheses
+  (B1/B6) as named premises; who owns the `bi` constructor in the final statement (this lane, the closure lane, or J8)?
+* **R2 (free verifier components).** In `_m5`, `first : SrcC → FirstBlock FP`, `srcEval` and `JT` are free
+  parameters: with `first.replay` accepting everything, no tower bound holds. My bounds will be stated at
+  `first := firstBlock ..` (`B6bFirstExec`) and `JT := jointVerifyX`'s interface; the endpoint must be restated at
+  those. Ruling asked: confirm.
+* **R3 (prover bounded; overlaps the closure lane's hRp).** Every FS lift needs `(bi k).A.Bounded q`; the closure
+  lane's record (section C) shows the replay `hRp` and a `q`-bounded `bi k .A` are not jointly dischargeable without
+  the model change (run adversary as an oracle computation). My bounds carry `hA : (bi k).A.Bounded q` as a premise.
+* **R4 (budget).** `B6bFirstRound`: the 27 first rungs in one zone `≈ 2^-98.75 > 2^-100`; per-block zones fit
+  (`zone_block_first_le`). The symbolic `Σ_k εfirst k` from B5 also carries `26·q·εmax`. Numbers are not claimed here.
+* Vacuity: the first rung's existing FS theorems (`first_nest_sound*`, `first_path_sound*`, `first_path_sound_round`)
+  are D103-vacuous; nothing in this lane builds on them.
+
+### 5. Plan
+
+B1 now (no ruling needed: the agreement is a hypothesis, instantiated by a witness); then B5's assembly skeleton and
+B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's shape.
+
+## Log
+* 2026-12-04 20:40Z: inventory posted. 20:44Z Neon ruled R1-R4 APPROVED: tie and `W2Good` as NAMED premises here;
+  this lane defines `Vx` (B3) and `W2Good` (B6) in a form the closure lane's `bi` constructor consumes (ownership
+  acyclic: JTowerSound -> JRunSoundClosure -> JRunAssembly); bounds at `first := firstBlock ..`, `JT := jointVerifyX`;
+  `(bi k).A.Bounded q` explicit; error terms symbolic, per-block zones separate; `_m5` untouched.
+* B1 (`Lib/SegmentRun/JTowerSound.lean`): `towerTrue_congr`, `CsTie` (witness `tieCsX`, `tieCsX_tie`, `tieCsX_io`),
+  `not_src_of_not_tower`, `evFirstSrc`, `evFirst_sub_src`, `hFirst_of_src`, `hFirst_all_of_src`; fixture
+  `src_fixture` (for every `P`: one A claim of value `U`, zero tables: `¬TowerTrue` and `¬FirstSrcGood`); R1 fixtures
+  `evLater_empty_of_true`, `evFirst_empty_of_false` (`prH = 0`). No new probability bound (inclusion + transfer).
+  Axioms: `propext`, `Classical.choice`, `Quot.sound`. Name scan: all 16 names new in the tree.
+* B6 (`Lib/SegmentRun/JTowerSound/W2Good.lean`, draft): `batchClaim`, `BatchGood` (W2 rung's `Good`: `Close` and the
+  batch's row-major claim true of the decoding), `w2BatchOf` (the tower's W2 batch: source split, `srcEval`,
+  `decodeTower`, `bindBlock`, `first.replay`), `towerStep_w2`, **`W2GoodB`** (export for the constructor:
+  `bi.W2Good := W2GoodB key domain jp A U enc e rowOf colOf Vw2`), `evLaterW2` (accept, the W2 batch not
+  `BatchGood`, the later chain accepts from it: B7's event), `evLater_sub_w2`, `hLater_of_w2`; witness
+  `batchGood_zero`, fixture `batchGood_fail`.
+* B3 finding (for the plan): the run's cuts (`cutsOf` = `cuts3 (absOfC (chainEncB ..))` at the BYTE roots of
+  `rootsOf`) and the first rung's extraction lemmas (`firstA/H_auth_eq_extracted`: `cutAt absOf' (rA ..)` with a
+  `Dig`-valued `absOf'`) use different absorption readers. B3 needs (i) the cut equality between the byte reader at
+  `root.toList` and a `Dig` reader at `root` (injectivity of `toList` on digests), and (ii) the A/H row layout
+  (A's rows, then H's, padded to `2^kr`, `w2Tab`-style, `0` where no column is extracted). ESTIMATE 300-600.
+* B6 revised after Astra's review (log 21:08:05Z): `w2BatchOf` became `w2HandOf`, returning `(b2, w2Root, tail)`
+  with `w2Root = (first sc).w2Root fp` of the SAME decoded `(fp, tail)` the verifier uses; `towerStep_w2` and
+  `evLaterW2` carry `w2HandOf .. = some (b2, w2Root, tail)` and the later chain's acceptance at that root and tail;
+  `Vw2 : List (QB L × Dig) → Dig → R → ι → K` is read at the prover's log and THAT root (for the code: `w2Tab` of
+  `w2ColX` at the root). So B7's bound is about the root the verifier actually used.
+* 9f0b90d60 committed (B1, B6). Astra review 21:39:35Z: B1/B6 correct; record's `W2GoodB` signature fixed to
+  `W2GoodB key domain jp A U enc e rowOf colOf Vw2` (no `hs hL`).
+
+## Remaining plan (handoff for the next session of this lane)
+
+Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
+`CsTie coef enc e Vx csX` (`Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K`; witness `tieCsX coef enc e Vx io`) and
+`W2GoodB key domain jp A U enc e rowOf colOf Vw2` (`Vw2 : List (QB L × Dig) → Dig → R → ι → K`, read at
+`(A.runLog G).2` and the verifier's W2 root). `hFirst` reduces to `prH evFirstSrc ≤ εfirst k` (`hFirst_all_of_src`),
+`hLater` to `prH evLaterW2 ≤ εlater k` (`hLater_of_w2`).
+
+1. **B3 `Vx` concrete** (next, 300-600): `Vx cu rt` = A's rows then H's rows (padded to `2^kr`) of the columns
+   `(merkleEncV (tags .a/.h) L h64).extractCol cutA/cutH codeLog pos rootA/rootH`, `w2Tab`-style (`0` where none). Needs
+   the cut equality between `cuts3 (absOfC (chainEncB ..))` at `root.toList` (what `Cuts3` holds) and the `Dig`-valued
+   `cutAt absOf' root` of `firstA/H_auth_eq_extracted` (`B6bFirstAH.lean`): a lemma `cutAt` agrees when
+   `absOf' y = (absOfC y).bind ofBytes` and `toList` is injective on digests. Also `Vw2 := fun P r => w2Tab rd pos
+   (w2ColX tags L h64 depth P r)` (`B6bFirstRoot`/`B6bFirstW2`).
+2. **B5 first-rung FS assembly** (300-600): instantiate `CodeHandoffStep.fs_code_handoff_log_pos_step` with
+   `c₁ := bindCSub` (`B6bFirstFS`), `c₂ := rungCSubLog` (`B6bFirstLog`), `C := nestEncB` (`B6bFirstChain`), `hS` from
+   `stepsN_ok`, `hR₁/hR₂` from `bindCSub_rbr`/`rungCSubLog_rbr`, `hsk` from `rungCSubLog_sk`, `hrd₂` from
+   `rungSt_log_stable` + `gYlog_stable_of_cRd` + `hroot_of_cRd`, `hhand` from the bind's output statement = the
+   child's `Good`. Result: `q·εmax + (εbind + (kf+3)·εrung) + collBound(q+ℓ+1) Dig + collBound(q+ℓ+2) Dig` on the
+   chain event "bind enters with `¬FirstSrcGood`, child alive at the end". Do NOT use `first_nest_sound*`,
+   `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
+3. **B4 executable → chain** (1000-2500): from `towerStep_w2`'s unfolding and `firstBlockReplay_eq_some_iff`
+   (`B6bFirstExecSpec`), show `evFirstSrc ⊆` (B5's chain event) ∪ (A/H extraction failure, `firstAH_code_extract_fail`)
+   ∪ (W2 extraction failure, `firstW2_auth_eq_extracted`'s event) with `W2GoodB` giving the child's final state; open
+   sub-item: outgoing W2 weights = `LaterRung.nextVal` (J5 open item). B2 (coef = `claimTerms`) is part of this.
+4. **B7 later rungs** (2000-4000): bound `prH evLaterW2`: `laterChain_eq_some_iff`, `replay_eq_some_iff`,
+   `verifyBase_ok_iff_J2` (`B6bTowerExecSpec`) read as `rung_rbrWide` for W2→W3, W3→W4 (`binLaterRung_ok`) and a new
+   BASE `RbrWide` (from `lambda_round`, `col_round`); schedule with hand-offs on the child chain; the W2 root is the
+   one in `w2HandOf` (Astra's requirement, kept by `evLaterW2`).
+5. **B8 J's tower**: the same at `jointVerifyX`/`firstJoint` with `W2GoodJ` (single source, `tags .joint`).
+* 6e661d786: gate convention `nonVacuitySpec`/`nonVacuity` in `ZK60.Lib.SegmentRun.JTowerSound` (Goldilocks, `μ = ι =
+  Fin 1`, `enc = id`, zero tables, `U = 1`: `CsTie` holds and, for every `P`, `¬TowerTrue` and `¬FirstSrcGood`) and in
+  `ZK60.Lib.SegmentRun.JTowerSound.W2Good` (`BatchGood` holds for the zero batch, fails for target `fp2U`);
+  `src_fixture_ne`, `batchGood_fail_ne` (any `U ≠ 0`). Gate g2 (`cargo zk lean`, advisory skipped) on 6e661d786:
+  PASSED; build `d06ef78c7d4e`, nonvacuity `91b3a4f351d1` (34 owned typed witnesses). The first gate g1 on 9f0b90d60
+  had FAILED only for the missing `nonVacuitySpec`/`nonVacuity` exports (fixed here). Root import lines needed:
+  `import ZK60Formal.Lib.SegmentRun.JTowerSound`, `import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good`.

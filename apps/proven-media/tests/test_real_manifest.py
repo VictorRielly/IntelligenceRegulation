@@ -71,11 +71,10 @@ class RealManifestMetadata(unittest.TestCase):
         command = shlex.split(instructions['command'])
         self.assertEqual(command[command.index('--policy') + 1], policy)
 
-    def test_signed_manifest_names_real_registered_policies_and_verifier(self):
+    def test_unsigned_manifest_names_real_registered_policies_and_verifier(self):
         item = {'chunks': self.chunks, 'content_length': 17, 'labels': {}, 'proved_at': '2026-10-29T00:00:00Z'}
         post = {'id': 'fixture', 'kind': 'text', 'created_at': '2026-10-29T00:00:00Z'}
-        with patch.object(manifest, 'sign', side_effect=lambda obj: obj):
-            result = manifest.build_manifest(post, item, {}, {}, None)
+        result = manifest.build_manifest(post, item, {}, {}, None)
         self.assertEqual(result['category_set']['id'], config.category_set_id())
         for entry, category in zip(result['entries'], runtime.categories()):
             self.assertEqual(entry['policy_id'], category['policy_id'])
@@ -86,8 +85,7 @@ class RealManifestMetadata(unittest.TestCase):
     def test_config_endpoint_names_real_policy_set_and_context(self):
         from proven_media import app
         with patch.object(app.S, 'prover', SimpleNamespace(describe=lambda: self.prover), create=True), \
-             patch.object(app.S, 'publisher', SimpleNamespace(name='test',description='fixture'), create=True), \
-             patch.object(manifest, 'public_key_hex', return_value='00'*32):
+             patch.object(app.S, 'publisher', SimpleNamespace(name='test',description='fixture'), create=True):
             cfg = app.api_config()
         self.assertEqual(cfg['category_set']['id'], config.category_set_id())
         self.assertEqual(cfg['limits']['T'], 128)
@@ -132,11 +130,9 @@ class RealManifestMetadata(unittest.TestCase):
         tool = Path(__file__).resolve().parents[1] / 'tools/verify_manifest.py'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.object(config, 'SIGNING_KEY', root / 'signer'):
-                signed = manifest.sign({'schema': manifest.SCHEMA, 'item': {'post_id': 'example'}})
-                trusted = manifest.public_key_hex()
-            with patch.object(config, 'SIGNING_KEY', root / 'different-signer'):
-                other = manifest.public_key_hex()
+            signed = json.loads((Path(__file__).parent/'fixtures/legacy_manifest_v1.json').read_bytes())
+            trusted = signed['issuer']['public_key']
+            other = '00'*32
             path = root / 'manifest.json'
             env = dict(os.environ, PM_PUBLIC_DIR=str(root/'absent-public'), PM_PRIVATE_DIR=str(root/'absent-private'))
             def run(*flags):
@@ -169,15 +165,12 @@ class RealManifestMetadata(unittest.TestCase):
             self.assertFalse((root/'absent-private').exists())
 
     def test_offline_cli_uses_operator_key_document(self):
-        from proven_media.app import api_publisher_key
         tool = Path(__file__).resolve().parents[1] / 'tools/verify_manifest.py'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.object(config, 'SIGNING_KEY', root/'signer'):
-                key_doc = api_publisher_key()
-                signed = manifest.sign({'schema': manifest.SCHEMA, 'item': {'post_id': 'example'}})
-            with patch.object(config, 'SIGNING_KEY', root/'other-signer'):
-                other = api_publisher_key()
+            signed = json.loads((Path(__file__).parent/'fixtures/legacy_manifest_v1.json').read_bytes())
+            key_doc = signed['issuer']
+            other = dict(key_doc, public_key='00'*32, key_id=manifest.key_id('00'*32))
             post, key = root/'post.json', root/'publisher.json'
             post.write_text(json.dumps(signed))
             env = dict(os.environ, PM_PUBLIC_DIR=str(root/'absent-public'), PM_PRIVATE_DIR=str(root/'absent-private'))
@@ -200,25 +193,17 @@ class RealManifestMetadata(unittest.TestCase):
             self.assertFalse((root/'absent-public').exists())
             self.assertFalse((root/'absent-private').exists())
 
-    def test_signed_metadata_must_match_publication_profile_and_verifier(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(config, 'SIGNING_KEY', Path(tmp)/'key'):
-            entry = {'category': 'sexual', 'chunk': 0, 'verdict': 'no', 'statement_sha256': '11'*32,
-                     'policy_sha256': runtime.POLICY_SHAS['sexual'], 'model_id': runtime.IDENTITY,
-                     'profile_id': runtime.PROFILE_SHA, 'verifier_id': runtime.BINARY_SHA,
-                     'content_commitment': '22'*32, 'token_range': [0,17], 'anchor': {'leaf_hash': '33'*32}}
-            publication = {**entry, 'policy_id': entry['policy_sha256']}
-            publisher = SimpleNamespace(anchor_of=lambda *_: SimpleNamespace(leaf_hash='33'*32),
-                verify_publication=lambda *a, **kw: {'accepted': True, 'manifest': publication})
-            def checked(e):
-                m = manifest.sign({'schema': manifest.SCHEMA, 'item': {'post_id': 'fixture'}, 'entries': [e]})
-                return manifest.verify_manifest(m, publisher)
-            self.assertTrue(checked(entry)['accepted'])
-            for field in ('profile_id', 'verifier_id'):
-                for value in ('00'*32, None):
-                    with self.subTest(field=field, value=value):
-                        result = checked({**entry, field: value})
-                        self.assertFalse(result['accepted'])
-                        self.assertTrue(result['checks']['signature'])
+    def test_v2_never_satisfies_legacy_key_pin(self):
+        archive = json.loads((Path(__file__).parent/'fixtures/legacy_manifest_v1.json').read_bytes())
+        key = archive['issuer']['public_key']
+        for field in ('issuer', 'signature'):
+            incomplete = dict(archive)
+            del incomplete[field]
+            self.assertFalse(manifest.verify_manifest(incomplete, None)['accepted'])
+        unsigned = {k:v for k,v in archive.items() if k not in ('issuer','signature')}
+        unsigned['schema'] = manifest.SCHEMA
+        self.assertFalse(manifest.verify_manifest(unsigned, None, key)['accepted'])
+        self.assertFalse(manifest.verify_signature(unsigned, key)['accepted'])
 
 
 if __name__ == '__main__': unittest.main()
