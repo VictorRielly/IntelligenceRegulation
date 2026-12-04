@@ -403,8 +403,7 @@ class W16Tests(unittest.TestCase):
         category = self.runtime.templates()[0].category
         item = {'chunks': [{'index': 0, 'start': 0, 'end': 5, 'category': category,
                            'category_chunk_index': 0, 'record': {'prover': self.runtime.descriptor(), 'labels': {}}}]}
-        with patch.object(manifest, 'sign', side_effect=lambda x: x):
-            result = manifest.build_manifest({'id': 'synthetic', 'kind': 'text', 'created_at': 'test'}, item, {}, {}, None)
+        result = manifest.build_manifest({'id': 'synthetic', 'kind': 'text', 'created_at': 'test'}, item, {}, {}, None)
         self.assertIn('Public content only; privacy not claimed', ' '.join(result['notes']))
         self.assertIn('not production', ' '.join(result['notes']))
         self.assertEqual(result['category_set']['id'], 'shieldstral-moderate-w16r2-public-dev-v1')

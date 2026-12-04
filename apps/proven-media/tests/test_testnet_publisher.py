@@ -1,4 +1,4 @@
-"""Real signing/ABI checks against a controlled RPC; no network or testnet spending."""
+"""Unsigned wallet requests and ABI checks against a controlled RPC; no network or testnet spending."""
 import copy
 import hashlib
 import json
@@ -10,18 +10,16 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from proven_media.base_sepolia import (BaseSepoliaRPC, CHAIN_ID, create_throwaway_key,
-    read_throwaway_key, keccak, anchor_data, EVENT_SIGNATURE)
+from proven_media.base_sepolia import (BaseSepoliaRPC, CHAIN_ID,  keccak, anchor_data, EVENT_SIGNATURE)
 from proven_media.publisher import PublicationRecord, PublishError, make_publisher
 from proven_media.testnet_publisher import BaseSepoliaPublisher
 
 
 class RPC(BaseSepoliaRPC):
-    def __init__(self, key):
-        account = read_throwaway_key(key)
+    def __init__(self):
         self.code = b"test contract runtime"
         super().__init__("https://sepolia.invalid", "0x" + "11" * 20,
-                         keccak(self.code).hex(), account.address, key)
+                         keccak(self.code).hex())
         self.chain_id = CHAIN_ID
         self.tx = self.receipt = None
         self.height = 102
@@ -43,24 +41,13 @@ class RPC(BaseSepoliaRPC):
         if method == "eth_getTransactionByHash": return self.tx
         if method == "eth_getTransactionReceipt": return self.receipt
         if method == "eth_blockNumber": return hex(self.height)
-        if method == "eth_sendRawTransaction":
-            from eth_account import Account
-            from eth_account.typed_transactions import TypedTransaction
-            from hexbytes import HexBytes
-            raw = HexBytes(params[0])
-            signed = TypedTransaction.from_bytes(raw).as_dict()
-            tx_hash = "0x" + keccak(raw).hex()
-            self.tx = {"hash": tx_hash, "from": Account.recover_transaction(raw),
-                       "to": "0x" + bytes(signed["to"]).hex(), "chainId": hex(signed["chainId"]),
-                       "value": hex(signed["value"]), "input": "0x" + bytes(signed["data"]).hex(),
-                       "blockHash": self.block_hash}
-            self.sends += 1
-            self.nonce += 1
-            if self.fail_after_send:
-                self.fail_after_send = False
-                raise PublishError("simulated lost response after successful broadcast")
-            return tx_hash
         raise AssertionError((method, params))
+
+    def observe_wallet(self, request):
+        self.tx = {"hash": "0x" + "ab"*32, "from": "0x" + "33"*20, "to": request["to"],
+                   "chainId": request["chainId"], "value": request["value"], "input": request["data"],
+                   "blockHash": self.block_hash}
+        return self.tx["hash"]
 
     def mine(self):
         data = self.tx["input"][10:]
@@ -77,9 +64,7 @@ class TestBaseSepolia(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.key = self.root / "test.sepolia-key.json"
-        create_throwaway_key(self.key)
-        self.rpc = RPC(self.key)
+        self.rpc = RPC()
         self.pub = BaseSepoliaPublisher(self.rpc, self.root, batch_secs=0)
 
     def record(self, index=1):
@@ -93,56 +78,57 @@ class TestBaseSepolia(unittest.TestCase):
             segments_json=json.dumps(segments).encode(), token_range=(0, 20),
             proof_verified=True, verdict_bound=True)
 
-    def finish(self):
-        record = self.record()
-        a = self.pub.publish(record)
-        self.assertEqual(a.chain, "base-sepolia")
-        self.assertIsNone(self.pub.tick(force=True))
-        self.rpc.mine()
-        self.assertEqual(self.pub.tick(), "batch-000000")
-        return self.pub.anchor_of(record.post_id, record.category)
+    def wallet(self):
+        request = self.pub.wallet_request()
+        tx = request["transaction"]
+        self.assertEqual(tx, {"chainId":hex(CHAIN_ID),"to":self.rpc.contract,"value":"0x0",
+            "data":anchor_data(request["root"],request["count"],request["batch_file_hash"])})
+        self.assertEqual(self.pub.wallet_request(), request)
+        return request["batch_id"], self.rpc.observe_wallet(tx)
 
-    def test_roundtrip_signing_batch_and_read_only_verify(self):
+    def finish(self):
+        row = self.record()
+        self.pub.publish(row)
+        batch, tx_hash = self.wallet()
+        self.assertFalse(self.pub.confirm_wallet_transaction(batch, tx_hash))
+        self.rpc.mine()
+        self.assertTrue(self.pub.confirm_wallet_transaction(batch, tx_hash))
+        self.assertTrue(self.pub.confirm_wallet_transaction(batch, tx_hash))
+        return self.pub.anchor_of(row.post_id, row.category)
+
+    def test_roundtrip_external_wallet_and_read_only_verification(self):
         a = self.finish()
-        self.rpc.key_path = None
         result = self.pub.verify_publication(a)
         self.assertTrue(result["accepted"], result)
-        self.assertEqual(self.rpc.sends, 1)
         self.assertEqual(a.block_number, 100)
         self.assertEqual(self.pub.pending_list(), [])
+        self.assertNotIn("eth_sendRawTransaction", self.rpc.calls)
 
-    def test_lost_broadcast_response_reuses_exact_envelope(self):
+    def test_awaiting_wallet_survives_restart(self):
         self.pub.publish(self.record())
-        self.rpc.fail_after_send = True
-        with self.assertRaises(PublishError): self.pub.tick(force=True)
-        stored = self.pub.inflight.read_bytes()
+        request = self.pub.wallet_request()
         resumed = BaseSepoliaPublisher(self.rpc, self.root)
+        self.assertEqual(resumed.wallet_request(), request)
         self.assertIsNone(resumed.tick())
-        self.assertEqual(stored, resumed.inflight.read_bytes())
-        self.assertEqual(self.rpc.sends, 1)
-        self.rpc.mine()
-        self.assertEqual(resumed.tick(), "batch-000000")
+        self.assertNotIn("raw_transaction", resumed.inflight.read_text())
 
-    def test_finalization_crash_replays_without_duplicate_block_or_send(self):
-        record = self.record()
-        self.pub.publish(record)
-        self.pub.tick(force=True)
+    def test_finalization_crash_replays_without_duplicate_block(self):
+        self.pub.publish(self.record())
+        batch, tx_hash = self.wallet()
         self.rpc.mine()
         with patch.object(self.pub, "_write_anchor", side_effect=OSError("simulated disk failure")):
-            with self.assertRaises(OSError): self.pub.tick()
-        self.assertTrue(self.pub.inflight.exists())
-        self.assertEqual(self.pub.tick(), "batch-000000")
+            with self.assertRaises(OSError):
+                self.pub.confirm_wallet_transaction(batch, tx_hash)
+        self.assertEqual(self.pub.tick(), batch)
         self.assertEqual(len(self.pub.blocks_list()), 1)
-        self.assertEqual(self.rpc.sends, 1)
 
     def test_new_pending_publication_survives_inflight_batch(self):
         self.pub.publish(self.record())
-        self.pub.tick(force=True)
+        batch, tx_hash = self.wallet()
         self.pub.publish(self.record(2))
         self.rpc.mine()
-        self.pub.tick()
-        self.assertEqual(len(self.pub.pending_list()), 1)
-        self.assertEqual(self.pub.pending_list()[0]["post_id"], f"{2:032x}")
+        self.pub.confirm_wallet_transaction(batch, tx_hash)
+        self.assertEqual([p["post_id"] for p in self.pub.pending_list()], [f"{2:032x}"])
 
     def test_refuses_placeholder_unverified_or_changed_receipt(self):
         for field in ("proof_verified", "verdict_bound"):
@@ -191,9 +177,14 @@ class TestBaseSepolia(unittest.TestCase):
         with self.assertRaises(PublishError): self.rpc.prepare("11" * 32, 1, "22" * 32)
         self.assertNotIn("eth_sendRawTransaction", self.rpc.calls)
 
-    def test_gas_bound_refuses_before_sign(self):
-        self.rpc.gas_limit = 21_000
-        with self.assertRaises(PublishError): self.rpc.prepare("11" * 32, 1, "22" * 32)
+    def test_invalid_wallet_hash_or_calldata_does_not_claim_a_batch(self):
+        self.pub.publish(self.record())
+        batch, tx_hash = self.wallet()
+        self.rpc.tx["input"] = "0xde"
+        self.rpc.mine()
+        with self.assertRaises(PublishError):
+            self.pub.confirm_wallet_transaction(batch, tx_hash)
+        self.assertIsNone(self.pub.wallet_request()["tx_hash"])
 
     def test_confirmations_and_reorg_fail_closed(self):
         a = self.finish()
@@ -207,7 +198,7 @@ class TestBaseSepolia(unittest.TestCase):
         a = self.finish()
         tx, receipt = copy.deepcopy(self.rpc.tx), copy.deepcopy(self.rpc.receipt)
         mutations = [("tx", "value", "0x1"), ("tx", "input", "0x00"),
-                     ("tx", "chainId", hex(8453)), ("tx", "from", "0x" + "ff" * 20),
+                     ("tx", "chainId", hex(8453)), ("tx", "hash", "0x" + "ff" * 32),
                      ("receipt", "status", "0x0"), ("receipt", "logs", [])]
         for target, key, value in mutations:
             with self.subTest(target=target, key=key):
@@ -228,30 +219,24 @@ class TestBaseSepolia(unittest.TestCase):
         batchfile.write_text(json.dumps(batch))
         self.assertFalse(self.pub.verify_publication(a)["accepted"])
 
-    def test_key_0600_exclusive_and_no_symlink(self):
-        self.assertEqual(self.key.stat().st_mode & 0o777, 0o600)
-        with self.assertRaises(FileExistsError): create_throwaway_key(self.key)
-        self.key.chmod(0o644)
-        with self.assertRaises(PublishError): read_throwaway_key(self.key)
-        self.key.chmod(0o600)
-        link = self.root / "link"
-        link.symlink_to(self.key)
-        with self.assertRaises(PublishError): read_throwaway_key(link)
+    def test_legacy_contract_still_checks_its_registered_publisher(self):
+        a = self.finish()
+        self.rpc.publisher_address = '0x' + '88'*20
+        self.assertFalse(self.pub.verify_publication(a)['accepted'])
 
     def test_readonly_factory_does_not_need_key_file(self):
         cfg = self.root / "sepolia.json"
         cfg.write_text(json.dumps({"schema": "proven-media/base-sepolia/1", "chain_id": CHAIN_ID,
             "rpc_url": self.rpc.rpc_url, "contract": self.rpc.contract,
-            "runtime_code_hash": self.rpc.runtime_code_hash, "publisher_address": self.rpc.publisher_address}))
+            "runtime_code_hash": self.rpc.runtime_code_hash, "publisher_address": "0x"+"66"*20}))
         p = make_publisher(self.root, mode="base-sepolia", config_path=cfg, read_only=True)
-        self.assertIsNone(p.transport.key_path)
+        self.assertFalse(hasattr(p.transport, "key_path"))
         self.assertEqual(p.name, "base-sepolia")
 
     def test_abi_matches_independent_encoder(self):
-        from eth_abi import encode
-        expected = keccak(b"anchor(bytes32,uint256,bytes32)")[:4] + encode(
-            ["bytes32", "uint256", "bytes32"], [bytes.fromhex("13" * 32), 17, bytes.fromhex("29" * 32)])
-        self.assertEqual(anchor_data("13" * 32, 17, "29" * 32), "0x" + expected.hex())
+        # Independently calculated Solidity selector and three static ABI words.
+        expected = "0x" + "4dc409c2" + "13"*32 + "00"*31 + "11" + "29"*32
+        self.assertEqual(anchor_data("13"*32, 17, "29"*32), expected)
 
 
 if __name__ == "__main__": unittest.main()

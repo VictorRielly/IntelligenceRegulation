@@ -4,7 +4,6 @@ There is deliberately no environment flag to bypass this startup policy. Unit
 tests with synthetic temporary databases patch the app's validator explicitly.
 """
 import os
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -35,7 +34,7 @@ def validate_storage(store=None) -> None:
     if private.is_relative_to(repo):
         raise ValueError('private app state and openings must be outside the repository')
     private_paths = {
-        'database': config.DB_PATH, 'manifest signing key': config.SIGNING_KEY,
+        'database': config.DB_PATH,
         'job and owner files': config.JOBS_DIR, 'private media': config.MEDIA_DIR,
         'salt encryption key': config.PRIVATE_DIR/'app.key',
         'author sessions': config.PRIVATE_DIR/'auth.sqlite3',
@@ -51,11 +50,7 @@ def validate_storage(store=None) -> None:
         if not durable_path(path, label).is_relative_to(public):
             raise ValueError(f'{label} must stay inside the public proof root')
     if os.environ.get('PM_PUBLISHER', 'local') == 'base-sepolia':
-        settings_path = durable_path(Path(os.environ.get('PM_SEPOLIA_CONFIG', '')), 'publisher configuration')
-        settings = json.loads(settings_path.read_text())
-        wallet = durable_path(settings_path.parent/settings['key_file'], 'testnet signing key')
-        if wallet.is_relative_to(repo):
-            raise ValueError('testnet signing key must be outside the repository')
+        durable_path(Path(os.environ.get('PM_SEPOLIA_CONFIG', '')), 'publisher configuration')
     if store is not None:
         for row in store.q('SELECT DISTINCT job_dir FROM jobs WHERE job_dir IS NOT NULL'):
             if not durable_path(row['job_dir'], 'saved job and owner files').is_relative_to(private):

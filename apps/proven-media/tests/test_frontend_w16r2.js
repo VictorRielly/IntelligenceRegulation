@@ -52,7 +52,7 @@ assert.equal(run("verifySection(post, {prover:{kind:'fake'}})"), '');
 assert.doesNotMatch(run('verifySection(post, record)'), /id="verifybtn"|fresh process/);
 run("post.author='@tester'; S.handle='tester'");
 assert.match(run('verifySection(post, record)'), /id="verifybtn"/);
-assert.match(run("manifestSection({id:'pid', manifest:{}})"), /--signature-only --public-key/);
+assert.match(run("manifestSection({id:'pid', manifest:{}})"), /--public-dir public-store --rehash/);
 assert.doesNotMatch(run('verifySection(post, record)'), /CPU privacy statement accepted|stale inherited scope/);
 assert.match(run('privateList(record.prover)'), /Local working files/);
 set(candidate);

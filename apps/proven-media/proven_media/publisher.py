@@ -212,11 +212,11 @@ def make_publisher(root=None, *, mode=None, config_path=None, read_only=False):
     path = Path(config_path or os.environ.get("PM_SEPOLIA_CONFIG", ""))
     try:
         cfg = json.loads(path.read_text())
-        if cfg["schema"] != "proven-media/base-sepolia/1" or cfg["chain_id"] != CHAIN_ID:
+        if cfg["schema"] not in ("proven-media/base-sepolia/1", "proven-media/base-sepolia/2") or cfg["chain_id"] != CHAIN_ID:
             raise PublishError("configuration must name Base Sepolia")
-        key_path = None if read_only else path.parent / cfg["key_file"]
+        legacy_owner = cfg["publisher_address"] if cfg["schema"].endswith("/1") else None
         transport = BaseSepoliaRPC(cfg["rpc_url"], cfg["contract"], cfg["runtime_code_hash"],
-                                   cfg["publisher_address"], key_path,
+                                   legacy_owner,
                                    confirmations=cfg.get("confirmations", 3))
     except (OSError, ValueError, KeyError) as e:
         raise PublishError("invalid Base Sepolia configuration") from e

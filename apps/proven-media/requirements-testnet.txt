@@ -1,2 +1,2 @@
-# Optional Base Sepolia signing support. Core app defaults to the local publisher.
-eth-account==0.13.7
+# Optional Ethereum Keccak hashing for unsigned Base Sepolia requests and evidence.
+eth-hash[pycryptodome]==0.8.0

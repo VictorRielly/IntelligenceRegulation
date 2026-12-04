@@ -1,6 +1,6 @@
 /* Proven Media demo front end: vanilla JS, hash routes (#/, #/post/<id>, #/ledger, #/about).
    Operating model (D37): each item gets one classifier proof per registered category at creation; the
-   proved labels travel with the item in a signed manifest and decide which audiences receive it. */
+   proved labels travel with the item in a proof manifest and decide which audiences receive it. */
 "use strict";
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -126,8 +126,8 @@ function credentials(p) {
   const m = p.manifest; if (!m) return "";
   const rows = (m.entries || []).map(e => `<li><b>${esc(catName(e.category))}</b>: ${esc(e.verdict)} · ${e.proof_status === "accepted" ? "proof accepted" : "no proof"}${e.anchor ? " · anchored leaf " + short(e.anchor.leaf_hash, 8) : ""}</li>`).join("");
   return `<details class="cred"><summary title="Proof manifest (content credentials)">${CRED}<span class="sr">credentials</span></summary>
-    <div class="cred-pop"><b>Proof manifest</b> <span class="muted">zk60.manifest/1</span><ul>${rows}</ul>
-    <div class="muted">Signed (Ed25519) by ${esc(m.issuer && m.issuer.key_id)} · dev key · proved once at creation</div>
+    <div class="cred-pop"><b>Proof manifest</b> <span class="muted">${esc(m.schema)}</span><ul>${rows}</ul>
+    <div class="muted">${m.schema === "zk60.manifest/1" ? "Archived publisher signature" : "Unsigned manifest"} · proved once at creation</div>
     <a href="#/post/${esc(p.id)}">Open the proofs →</a></div></details>`;
 }
 
@@ -323,7 +323,7 @@ async function viewFeed() {
   $("#app").innerHTML = `<div class="grid"><div class="stack">${composeHTML()}<div id="feed" class="stack"><div class="card empty">Loading…</div></div></div>
     <aside class="side"><section class="card pad panel" id="audience">${audiencePanel()}</section>
     <section class="card pad panel" id="queue"></section><section class="card pad panel" id="subs"></section>
-    <section class="card pad panel"><h3>What the labels mean</h3><p class="small">Published items carry three category labels in a signed manifest.
+    <section class="card pad panel"><h3>What the labels mean</h3><p class="small">Published items carry three category labels in a proof manifest.
     The labels decide who receives the item. Open a post to inspect its proofs and what they establish.</p>
     <p class="small muted">${isShieldstral() ? `This demo verifies one Shieldstral proof per category and chunk. ${esc(privacyLabel())}.` :
       isFake() ? "Development mode: no proof is produced." : "In this demo one next-token stub proof stands in for the three classifier proofs; its labels are not bound by the proof."}</p></section></aside></div>`;
@@ -418,7 +418,7 @@ function honestLimits() {
     <li><b>Slow.</b> About 2.5 minutes of work per chunk on a laptop CPU, plus any wait for the shared machine; verifying takes about 15 s
       per chunk. Shieldstral is estimated at 3–5 min per category proof of a 64-token chunk, so N chunks × 3 proofs per item. The product target (≥ 50 proved tokens/s on a high-end GPU) is far away.</li>
     <li><b>Privacy not certified.</b> The proofs are designed so a verifier learns nothing about the item beyond its labels, but no privacy acceptance covers this artifact.</li>
-    <li><b>Binding to the shown text</b> is checked by the platform with its private opening (D21). A viewer can check the signed manifest's salted
+    <li><b>Binding to the shown text</b> is checked by the platform with its private opening (D21). A viewer can check the proof manifest's salted
       commitment against the text, but that commitment is not yet tied inside the proof to its hidden input.</li>
     <li><b>Soundness</b> about 2<sup>-95</sup> per run (the MVP level), not 128-bit. The integer model is less accurate than the original (about 1.2–1.3× perplexity).</li>
     <li><b>Publication.</b> ${esc(S.cfg.publisher.description)} Manifests use an Ed25519 development signing key.</li>
@@ -492,15 +492,14 @@ function labelsTable(p, rec) {
 
 function manifestSection(p) {
   const m = p.manifest; if (!m) return "";
-  return `<section class="card pad stack" id="manifest"><h2>Proof manifest <span class="muted small">zk60.manifest/1 · content credentials</span></h2>
-    <p class="small">Attached to this item whenever it is served: one entry per category (model, policy, label, statement hash, bundle and anchor references,
-    salted content commitment), signed with the app's publisher key (Ed25519, key id <span class="hash">${esc(m.issuer && m.issuer.key_id)}</span>, <b>local development key</b>).</p>
-    <div><button class="btn ghost small" id="vmanbtn">Verify manifest</button> <a class="btn ghost small" href="/api/posts/${esc(p.id)}/manifest.json?${audQuery()}">Download ${esc(p.id.slice(0, 8))}….manifest.json</a>
-      <span class="small muted">signature, then each entry's anchor and Merkle path in the ledger</span></div>
+  return `<section class="card pad stack" id="manifest"><h2>Proof manifest <span class="muted small">${esc(m.schema)} · content credentials</span></h2>
+    <p class="small">Each entry links a label and salted content commitment to its proof bundle and ledger anchor.
+    ${m.schema === "zk60.manifest/1" ? "This archive includes a legacy publisher signature." : "This manifest is unsigned. Authors may attach their own signatures separately."}</p>
+    <div><button class="btn ghost small" id="vmanbtn">Verify manifest</button> <a class="btn ghost small" href="/api/posts/${esc(p.id)}/manifest.json?${audQuery()}">Download ${esc(p.id.slice(0, 8))}….manifest.json</a></div>
     <div id="vmanout" class="small"></div>
-    <details><summary class="small">Check the publisher signature offline</summary>
-      <p class="small">Download the manifest. Obtain the publisher’s public key separately from a trusted source, then run this command from the app directory. It authenticates the publisher’s signed labels. The publication and model proof checks are separate.</p>
-      <pre class="code">python tools/verify_manifest.py ${esc(p.id)}.manifest.json --signature-only --public-key TRUSTED_KEY_HEX</pre></details>
+    <details><summary class="small">Verify the proof evidence offline</summary>
+      <p class="small">Use the public store for this item. Add <code>--run-verifier</code> to replay the receipts with the pinned verifier.</p>
+      <pre class="code">python tools/verify_manifest.py ${esc(p.id)}.manifest.json --public-dir public-store --rehash</pre></details>
     <details><summary class="small">Manifest JSON</summary><pre class="code">${esc(JSON.stringify(m, null, 1))}</pre></details></section>`;
 }
 
@@ -569,7 +568,7 @@ function verifySection(p, rec) {
     ${lastHTML}
     ${isShieldstral(rec.prover || {}) ? `<p class="small"><b>Profile privacy: ${esc(privacyLabel(isPublicContent(rec.prover) ? rec.prover : vw))}.</b> ${isPublicContent(rec.prover) ? "Use only content already intended to be public." : `${esc(vw.privacy_statement?.scope || "Privacy review remains pending for this proving path.")} ${esc(vw.privacy_statement?.conditions || "")}`}</p>` : ""}
     <div><b class="small">Or verify on your own machine</b>
-      <p class="small">The bundle contains the receipts, published statements, record and signed manifest. ${classifier ? "Follow every category and chunk command in VERIFY.md using the pinned binary and public model files." : "Follow the verification instructions in VERIFY.md."}</p>
+      <p class="small">The bundle contains the receipts, published statements, record and proof manifest. ${classifier ? "Follow every category and chunk command in VERIFY.md using the pinned binary and public model files." : "Follow the verification instructions in VERIFY.md."}</p>
       <p><a class="btn ghost small" href="/api/posts/${esc(p.id)}/bundle.tar">Download proof bundle (.tar, ${fmtBytes(rec.receipt.bytes)} of receipts)</a>
          <a class="btn ghost small" href="/api/posts/${esc(p.id)}/record.json">Download record.json</a></p>
       ${p.publication?.verification_store_available ? `<p><a class="btn ghost small" id="store-download" href="/api/posts/${esc(p.id)}/verification-store.tar">Download offline verification store<span aria-live="polite"></span></a> <span class="small muted">Includes this post’s receipts and local ledger evidence. Interrupted downloads can resume.</span></p>` : ""}
@@ -805,7 +804,7 @@ function viewAbout() {
     <details><summary class="small">policy text</summary><pre class="code">${esc(c.policy.text)}</pre></details></li>`).join("");
   $("#app").innerHTML = `<div class="stack" style="padding:20px 0 32px">
   <section class="card pad"><h1>How it works</h1>
-    <p>Proven Media attaches category labels to published items in a <b>signed proof manifest</b> (like content credentials).
+    <p>Proven Media attaches category labels to published items in a <b>proof manifest</b> (like content credentials).
     In classifier mode, a fixed question defines each category and each label is checked against its proof.
     Readers can select an audience filter. The minor filter shows an item only when all three labels say no. Anyone can inspect the proof files. Each label is a statistical screen. Human authorship would require separate evidence.
     ${isPublicContent() ? "Public content only; privacy not claimed." : isShieldstral() ? `${esc(privacyLabel())}. Deployment conditions for non-public posts still apply.` : "The intended proof interface hides the item; the active stub has a separate privacy scope."}</p>
