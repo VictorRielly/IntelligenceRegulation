@@ -798,3 +798,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.StageSlot
 import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
 import ZK60Formal.Lib.SegmentRun.JHonest.ScheduledTrace
+import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
