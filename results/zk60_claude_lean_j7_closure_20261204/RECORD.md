@@ -179,3 +179,18 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   `W16Rels`), so the concrete `bi` step must PRODUCE an actual `JcBlk` at installed J (each field discharged from the
   concrete objects), not leave it assumed; (2) C2's positive/sub-unit fixture exercises only the scalar error formula
   `jcEpsDef`, NOT an inhabited installed `JcBlk`; an installed-instance witness is owed when the constructor lands.
+
+## Gates and plan after session 2
+* C2 gate j7c-g3 on `6ba073cdb`: zk lean PASSED (34 owned witnesses, axioms OK 759 modules), output SHA-256
+  `ea50214b8b2e4a01ec3097f3053df01f5a275184fbd10360f65af7efd1075e9a`. OC module `005ef2aa1` + root import `4b628b030`:
+  gate j7c-g4 (result in the coordination log).
+* `jrun_knowledge_oc`'s open premises: `hrep` (replay correctness), `hdec`, `hXs`, `hIn`/`hOut` (free `InSat`/`OutSat`),
+  `hFirst`/`hLater`/`hFirstJ`/`hLaterJ` (tower lane), `hjp`/`hhl`/`hcs`/`hbiA` (construction equations, `rfl` once `bi`
+  is built), the structural premises of `_m5` (`I`, `hE`, `hRb`, `hRs`, `hRd`, `hEv`, `hF`, `hW`, `h24`), and `f`
+  (`JcBlk` at installed J; Astra 22:01:21Z: must be produced, not assumed).
+* Next, in order: (1) the replay `rep k` as an oracle computation (see "scope of `rep`" above; start with an OC mirror
+  of the transcript skeleton: `jOpsOC` for header/bind/IN-C/stage absorbs, then the block tower terminal's skeleton
+  `bindBlock`/`context`/`laterChain` with `first := firstBlock`, the Merkle checks skipped on the accepted branch),
+  proving `hrep` and `hdec` (`jDecFrame_core`); (2) `hXs` from `jcProver_log` + `cutAt_append` with `Xc` reading J's
+  matrix at the run's root; (3) the concrete `bi` and an installed `JcBlk` (W16R2's `RunBlkU1Spec` per-outcome facts,
+  the tower lane's `Vx`/`W2GoodB`); (4) the InSat/OutSat port against Sol's `decodeJointOutBytes`; (5) the numeric sum.
