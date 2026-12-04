@@ -978,6 +978,10 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 4, 09:22 UTC, speed, Target 6 (D101) not kept [MEASURED by Astra on a quiet machine]:** reading the salt stream
+    in bulk (same bytes, same generator state) saved 0.60 to 0.62 s of salt generation per trained-J request against the
+    registered 1.0 s line, so it is not kept, although the whole J proof got 0.71 to 0.73 s faster. The remaining timing
+    series were cancelled so the machine serves the Lean work, the console's current priority.
     **Dec 4, 08:15 UTC, receipt size, 8B activation groups (tick 96) [READ from the code by the researcher; citations
     checked by Claude]:** the per-block count of activation groups is a calibration output (1 to 4 per layer); no trained
     8B export is on this Mac, so the real 8B value is unknown. The stream fixture fixes 3 groups at all 32 layers, so the
