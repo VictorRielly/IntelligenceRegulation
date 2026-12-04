@@ -978,6 +978,12 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 4, 02:41 UTC, speed, Target 5 (D101) KEPT [MEASURED by Astra on a quiet machine; audited and gated]:** the
+    W16R2 hold cleared (a size-matched block of never-run code moved that clock as much as Target 5 did, so it was code
+    layout, not the change), and the last open line passed: the two-lane 8B-synthetic stream delivered its last proof
+    2.7 to 3.1 s sooner and finished its last independent check 15.1 to 15.8 s sooner, in both run orders. Target 5 is
+    merged. Next is Target 6, a byte-identical bulk reader for the salts (3.3 to 3.4 s per J request); its source
+    audit has passed and its gate is running. Records: `results/zk60_astra_d101_target5_w16_followup_20261203/`.
     **Dec 3, 22:14 UTC, speed, Target 5 (D101) [MEASURED by Astra on a quiet machine; audited and gated; not yet kept]:
     a large gain, on hold for one check.** Summing first-W2 terms that share an exact
     8-coordinate suffix before one equality-tree pass (exact field distributivity; byte-identical receipts, 146/146
