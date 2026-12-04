@@ -41,6 +41,7 @@ labelled absorbs (only `ℓT` changes, as for the header in `FSChainRbr.lean`). 
 of every branch chain and must name its branch (`br_fk`, `br_jn`). The D55 instance is `FSTreeD55.lean`.
 -/
 import ZK60Formal.FSTree
+import ZK60Formal.Lib.FSChain
 
 set_option autoImplicit false
 
@@ -48,6 +49,42 @@ namespace ZK60.Sound
 
 open scoped ENNReal
 open Finset
+
+/-! ## The tree theorem (D102 step 3: one line on the one chain theorem) -/
+
+section TreeSound
+
+variable {It Q D B : Type} [Fintype Q] [DecidableEq Q] [Fintype D] [Nonempty D] [DecidableEq D]
+
+/-- **Fiat–Shamir soundness on a tree of chains** (`FSTree.lean`'s statement, unchanged). A prover making at most `q`
+hash queries, then a verifier `V` making at most `v`, which hashes a family of chains `chains H o` (each of whole steps
+of its branch, the family possibly reading the oracle). If from every doomed path of at least `s` items a step of its
+own branch escapes with probability at most `ε`, the probability that SOME chain of the family is doomed at its first
+`s` heads and not at its end is at most `(q + v)·ε + collBound (q + v) D + collBound (q + v + 1) D`. D102 step 3: the
+one-line corollary `ZK60.Lib.chain_sound_tree` of `ZK60.Lib.chain_sound_sched`. -/
+theorem tree_sound_wide (C : ChainEnc It Q D) (S : B → Steps It) (br : List It → B) (b₀ : B)
+    (St : List (Q × D) → List (It × D) → Prop) (s : ℕ) (ε : ℝ≥0∞)
+    (hround : ∀ P τ it, s ≤ τ.length →
+      (∃ hs : List It, τ.map Prod.fst = hs.flatMap (S (br (τ.map Prod.fst))).items) → ¬ St P τ →
+      (PMF.uniformOfFintype (Fin ((S (br (τ.map Prod.fst))).wd it) → D)).toOuterMeasure
+        {b | St P (τ ++ (S (br (τ.map Prod.fst))).ents it (List.ofFn b))} ≤ ε)
+    (hstab : ∀ (H : Q → D) (P P' : List (Q × D)) (τ : List (It × D)) (qs : List Q) (ext : List (It × D)),
+      C.Chain H τ qs → s ≤ τ.length → (∀ y ∈ qs, y ∈ P.map Prod.fst) → P <+: P' → (∀ e ∈ P', e.2 = H e.1) →
+        (St P (τ ++ ext) ↔ St P' (τ ++ ext)))
+    {α β : Type} (V : α → OC Q D β) (v : ℕ) (hV : ∀ o, (V o).Bounded v)
+    (chains : (Q → D) → α → List (B × List It)) (ℓ : ℕ)
+    (hℓ : ∀ H o, ∀ c ∈ chains H o, (c.2.flatMap (S c.1).items).length ≤ ℓ)
+    (hbr : ∀ H o, ∀ c ∈ chains H o, ∀ its : List It, br ((c.2.take s).flatMap (S c.1).items ++ its) = c.1)
+    (hqV : ∀ H o, ∀ c ∈ chains H o, ∀ y ∈ OC.queries H (C.chainOC (c.2.flatMap (S c.1).items)),
+      y ∈ OC.queries H (V o))
+    (q : ℕ) (A : OC Q D α) (hA : A.Bounded q) :
+    prH (fun H => ∃ c ∈ chains H (A.run H),
+        ¬ St ((A.bind V).runLog H).2 (C.chainFrom H [] ((c.2.take s).flatMap (S c.1).items))
+        ∧ St ((A.bind V).runLog H).2 (C.chainFrom H [] (c.2.flatMap (S c.1).items)))
+      ≤ ((q + v : ℕ) : ℝ≥0∞) * ε + collBound (q + v) D + collBound (q + v + 1) D :=
+  ZK60.Lib.chain_sound_tree C S br b₀ St s ε hround hstab V v hV chains ℓ hℓ hbr hqV q A hA
+
+end TreeSound
 
 /-! ## Two sums over a range -/
 

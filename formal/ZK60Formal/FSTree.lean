@@ -26,7 +26,7 @@ traces back to. Hence:
 * `flip_subset`: the event inclusion of `chain_sound_wide` for one chain of branch `b` whose queries are among those of
   ANY computation `Cm`: if its first `s` steps are doomed and the whole chain is not, then a wide hit, a collision or a
   guess occurs in `Cm`'s log.
-* `tree_sound_wide`: **the theorem.** The prover, then a verifier `V` that hashes any family of chains (each from the
+* `tree_sound_wide` (D102 step 3: now in `FSTreeRbr.lean`, a one-line corollary of `ZK60.Lib.chain_sound_sched`): the prover, then a verifier `V` that hashes any family of chains (each from the
   start query, each of whole steps of its branch, computed from the prover's output AND from the oracle, so a join may
   absorb digests of the forks): the probability that SOME chain of the family flips is at most
   `T·ε + collBound T D + collBound (T + 1) D`, `T = q + v`, `v` the verifier's query budget. Cross-branch digest
@@ -520,80 +520,11 @@ theorem flip_subset (C : ChainEnc It Q D) (S : B → Steps It) (br : List It →
 
 end Flip
 
-/-! ## The tree theorem -/
+/-! ## The tree theorem
 
-section Tree
-
-variable {It Q D B : Type} [Fintype Q] [DecidableEq Q] [Fintype D] [Nonempty D] [DecidableEq D]
-
-/-- **Fiat–Shamir soundness on a tree of chains.** A prover making at most `q` hash queries, then a verifier `V` making
-at most `v`, which hashes a family of chains: each `(b, hs)` of `chains H o` is a chain from the start query of the
-heads `hs`, expanded by branch `b`'s steps `S b`; the family may depend on the oracle (a join's heads carry digests of
-the forks). Let `St` be a state on chains (it may read the log, `hstab` as in `chain_sound_wide`) such that from every
-doomed path of at least `s` items, whole steps of its own branch (`br`), a uniform vector of the next step's width
-escapes doom with probability at most `ε`. If each chain's branch is fixed by its first `s` heads (`hbr`), the
-probability that SOME chain of the family is doomed at its first `s` heads and not doomed at its end is at most
-`T·ε + collBound T D + collBound (T + 1) D`, `T = q + v`: one union over the queries, whatever the number of chains. -/
-theorem tree_sound_wide (C : ChainEnc It Q D) (S : B → Steps It) (br : List It → B) (b₀ : B)
-    (St : List (Q × D) → List (It × D) → Prop) (s : ℕ) (ε : ℝ≥0∞)
-    (hround : ∀ P τ it, s ≤ τ.length →
-      (∃ hs : List It, τ.map Prod.fst = hs.flatMap (S (br (τ.map Prod.fst))).items) → ¬ St P τ →
-      (PMF.uniformOfFintype (Fin ((S (br (τ.map Prod.fst))).wd it) → D)).toOuterMeasure
-        {b | St P (τ ++ (S (br (τ.map Prod.fst))).ents it (List.ofFn b))} ≤ ε)
-    (hstab : ∀ (H : Q → D) (P P' : List (Q × D)) (τ : List (It × D)) (qs : List Q) (ext : List (It × D)),
-      C.Chain H τ qs → s ≤ τ.length → (∀ y ∈ qs, y ∈ P.map Prod.fst) → P <+: P' → (∀ e ∈ P', e.2 = H e.1) →
-        (St P (τ ++ ext) ↔ St P' (τ ++ ext)))
-    {α β : Type} (V : α → OC Q D β) (v : ℕ) (hV : ∀ o, (V o).Bounded v)
-    (chains : (Q → D) → α → List (B × List It)) (ℓ : ℕ)
-    (hℓ : ∀ H o, ∀ c ∈ chains H o, (c.2.flatMap (S c.1).items).length ≤ ℓ)
-    (hbr : ∀ H o, ∀ c ∈ chains H o, ∀ its : List It, br ((c.2.take s).flatMap (S c.1).items ++ its) = c.1)
-    (hqV : ∀ H o, ∀ c ∈ chains H o, ∀ y ∈ OC.queries H (C.chainOC (c.2.flatMap (S c.1).items)),
-      y ∈ OC.queries H (V o))
-    (q : ℕ) (A : OC Q D α) (hA : A.Bounded q) :
-    prH (fun H => ∃ c ∈ chains H (A.run H),
-        ¬ St ((A.bind V).runLog H).2 (C.chainFrom H [] ((c.2.take s).flatMap (S c.1).items))
-        ∧ St ((A.bind V).runLog H).2 (C.chainFrom H [] (c.2.flatMap (S c.1).items)))
-      ≤ ((q + v : ℕ) : ℝ≥0∞) * ε + collBound (q + v) D + collBound (q + v + 1) D := by
-  classical
-  set T := q + v with hT
-  set Cm := A.bind V with hCmdef
-  have hCm : Cm.Bounded T := hA.bind hV
-  have hW := wideHitP_prob_le Cm T hCm (C.wdT S br b₀ ℓ) (C.nxT S br b₀ ℓ)
-    (fun P y b => C.widePts_injective (C.stQ S br b₀ ℓ P y) y b) (C.stepBadT S br b₀ St s ℓ) ε
-    (fun P y => C.stepBadT_prob_le S br b₀ St s ℓ ε hround P y)
-  have hcoll := collision_prob_le Cm T hCm
-  have hgs := freshHitQ_prob_le_gen Cm T hCm C.chainTargets (fun t => t + 1) (fun P y => C.chainTargets_card P y)
-  have hsum : ∀ n : ℕ, ∑ t ∈ range n, (t + 1) = (n + 1) * (n + 1 - 1) / 2 := by
-    intro n
-    rw [← Finset.sum_range_id (n + 1)]
-    simp [Finset.sum_range_succ']
-  rw [hsum T] at hgs
-  have hsub : {H : Q → D | ∃ c ∈ chains H (A.run H),
-        ¬ St (Cm.runLog H).2 (C.chainFrom H [] ((c.2.take s).flatMap (S c.1).items))
-        ∧ St (Cm.runLog H).2 (C.chainFrom H [] (c.2.flatMap (S c.1).items))}
-      ⊆ ({H | WideHitP (C.wdT S br b₀ ℓ) (C.nxT S br b₀ ℓ) (C.stepBadT S br b₀ St s ℓ) H (Cm.runLog H).2}
-          ∪ {H | ∃ a ∈ OC.queries H Cm, ∃ a' ∈ OC.queries H Cm, a ≠ a' ∧ H a = H a'})
-        ∪ {H | FreshHitQ C.chainTargets (Cm.runLog H).2} := by
-    rintro H ⟨c, hcm, hns, hs⟩
-    have hq : ∀ y ∈ OC.queries H (C.chainOC (c.2.flatMap (S c.1).items)), y ∈ OC.queries H Cm := by
-      intro y hy
-      rw [hCmdef, OC.queries_bind]
-      exact List.mem_append_right _ (hqV H _ c hcm y hy)
-    exact flip_subset C S br b₀ St s ℓ hstab Cm H c.1 c.2 (hbr H _ c hcm) (hℓ H _ c hcm) hq hns hs
-  calc prH (fun H => ∃ c ∈ chains H (A.run H),
-        ¬ St (Cm.runLog H).2 (C.chainFrom H [] ((c.2.take s).flatMap (S c.1).items))
-        ∧ St (Cm.runLog H).2 (C.chainFrom H [] (c.2.flatMap (S c.1).items)))
-      ≤ (PMF.uniformOfFintype (Q → D)).toOuterMeasure
-          (({H | WideHitP (C.wdT S br b₀ ℓ) (C.nxT S br b₀ ℓ) (C.stepBadT S br b₀ St s ℓ) H (Cm.runLog H).2}
-            ∪ {H | ∃ a ∈ OC.queries H Cm, ∃ a' ∈ OC.queries H Cm, a ≠ a' ∧ H a = H a'})
-            ∪ {H | FreshHitQ C.chainTargets (Cm.runLog H).2}) := MeasureTheory.measure_mono hsub
-    _ ≤ prH (fun H => WideHitP (C.wdT S br b₀ ℓ) (C.nxT S br b₀ ℓ) (C.stepBadT S br b₀ St s ℓ) H (Cm.runLog H).2)
-          + prH (fun H => ∃ a ∈ OC.queries H Cm, ∃ a' ∈ OC.queries H Cm, a ≠ a' ∧ H a = H a')
-          + prH (fun H => FreshHitQ C.chainTargets (Cm.runLog H).2) :=
-        (MeasureTheory.measure_union_le _ _).trans (add_le_add (MeasureTheory.measure_union_le _ _) le_rfl)
-    _ ≤ _ := add_le_add (add_le_add hW hcoll) hgs
-
-end Tree
+D102 step 3 (FS unification): `tree_sound_wide` keeps its name and statement in `FSTreeRbr.lean`, as the one-line
+corollary `ZK60.Lib.chain_sound_tree` of the one chain theorem `ZK60.Lib.chain_sound_sched` (`Lib/FSChain.lean`). Its
+proof here (the coarse count `(q + v)·ε`) is retired: the one chain theorem gives the same statement. -/
 
 /-! ## The verifier's hashing of several chains -/
 
