@@ -1,0 +1,74 @@
+
+/-! ## 4. The block terms at the run's block instances (closure C2, per block) -/
+
+section Blocks
+
+variable {K : Type} [Field K] [Algebra GF K] [Fintype K] [DecidableEq K] {L : ℕ}
+variable {S : ZK60.Block.BlockShape} {Ct Cw Cg Cj Cd Cf : Type} [Fintype Ct] [Fintype Cw] [Fintype Cg] [Fintype Cj]
+  [Fintype Cd] [Fintype Cf] [DecidableEq Ct] [DecidableEq Cw] [DecidableEq Cg] [DecidableEq Cj] [DecidableEq Cd]
+  [DecidableEq Cf]
+variable {SrcC FP : Type} {Lay : ZK60.Layout.W16Layout S Ct Cw Cg Cj Cd Cf}
+
+/-- **The run's `hM` at block `k`, a theorem** (`jM_bound` at the block instance `bi`): `M`'s chain bound plus the
+extraction failure at `M`'s columns, `jMEps`, given `M`'s profile `pr` at the block's header, the block's prover
+bounded by `q`, the frame decoder's guarantee `hdec`, the header's squeeze count `hsq`, and `msX` reading `M`'s table
+(`hms`). -/
+theorem jc_evM_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.finrank GF K = 2)
+    (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (hL64 : L < 2 ^ 64)
+    (k : ℕ) (bi : BlkInst K L SrcC FP S Lay) (pr : JMProf bi.jp) (hpr : pr.hdrLen = bi.hdrLen)
+    (hPm : bi.jp.P.maskVerify = maskField pr.tag pr.S)
+    (hgt : bi.jp.P.geom.slots.length = bi.jp.P.geom.terms.length)
+    (hgeomL : ∀ j, j < bi.jp.P.geom.slots.length → 1 ≤ (slotShape bi.jp.P j).2.2
+      ∧ 56 + 16 * ((slotShape bi.jp.P j).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms bi.jp.P j ≤ L)
+    (hrowsM : 8 * (2 * pr.S + 4) ≤ L) (hk : 0 < bi.jp.P.nFunctionals)
+    (hms : ∀ cu rt ts, bi.msX cu rt ts = Link.msOfTab U pr.S (Link.colsC pr.tag L (by omega) cu.2.1 rt.2.1) ts)
+    (q : ℕ) (hA : bi.A.Bounded q)
+    (hdec : ∀ G : QB L → Dig, JBlockAcc key domain bi.jp k bi.hdrLen G (bi.A.run G) →
+      CoreCanon (bi.A.run G).2 ∧ CoreShape bi.jp.P.geom (bi.A.run G).2)
+    (hsq : ∀ G : QB L → Dig, JBlockAcc key domain bi.jp k bi.hdrLen G (bi.A.run G) →
+      Link.sqN (bi.A.run G).1.1 = pr.hdrSq) :
+    prH (evM U key domain hs hL k bi) ≤ jMEps (K := K) bi.jp.P.nFunctionals pr.S q := by
+  have h := jM_bound U hU hK2 pr L hL20 hL64 key domain hs hL k hPm hgt hgeomL hrowsM hk bi.msX hms q bi.A hA
+    (by rw [hpr]; exact hdec) (by rw [hpr]; exact hsq)
+  unfold evM
+  rw [← hpr]
+  exact h
+
+/-- **The run's `hSc` at block `k`, a theorem** (`jblock_terminal_knowledge_pos` at `bi`, through the pointwise
+inclusion of `jblock_knowledge`): the slots' per-position Fiat–Shamir bound on J's header. -/
+theorem jc_evSc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.finrank GF K = 2)
+    (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L)
+    (k : ℕ) (bi : BlkInst K L SrcC FP S Lay)
+    (hpolyC : ∀ (j : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), bi.jp.P.define j hist dr = .ok df →
+      ∀ vs, (df.poly vs).Canon)
+    (hEval : ∀ cu rt, SlotEval U bi.jp.P (bi.csX cu rt) (bi.msX cu rt) (bi.F cu rt))
+    (hdeg : ∀ cu rt j sn, IndDegLE (slotShape bi.jp.P j).2.2 (bi.F cu rt j sn)) (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ j, j < bi.jp.P.geom.slots.length → 1 ≤ (slotShape bi.jp.P j).2.2 ∧ (slotShape bi.jp.P j).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape bi.jp.P j).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms bi.jp.P j ≤ L)
+    (hgt : bi.jp.P.geom.slots.length = bi.jp.P.geom.terms.length)
+    (q : ℕ) (hA : bi.A.Bounded q)
+    (hdec : ∀ G : QB L → Dig, JBlockAcc key domain bi.jp k bi.hdrLen G (bi.A.run G) →
+      CoreCanon (bi.A.run G).2 ∧ CoreShape bi.jp.P.geom (bi.A.run G).2) :
+    prH (evSc U key domain hs hL k bi)
+      ≤ (((q * dmax + blockND bi.jp.P.geom.slots) : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLen bi.jp.P.draws bi.jp.P.geom.slots (bi.hdrLen + 6) + 1) Dig
+        + collBound (q + blockLen bi.jp.P.draws bi.jp.P.geom.slots (bi.hdrLen + 6) + 1 + 1) Dig := by
+  refine le_trans (MeasureTheory.measure_mono ?_)
+    (jblock_terminal_knowledge_pos U hU hK2 key domain hs hL hL64 hL81 bi.jp.P bi.jp.srcA bi.jp.srcH bi.hdrLen bi.F
+      bi.csX bi.msX hpolyC hEval dmax hdp hgeom hgt q bi.A hA)
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
+  obtain ⟨bga, rs, acc, hw, ho, hncl⟩ := hG
+  obtain ⟨hacc, hbga, t4, t5, bytes, t', hWl, -, -, -, -⟩ := hw
+  obtain ⟨hcan, hsh⟩ := hdec G hacc
+  obtain ⟨hl, hfit, -⟩ := hacc
+  push Not at hncl
+  obtain ⟨j, r, hr, hne⟩ := hncl
+  subst hbga
+  exact ⟨_, rs, acc, ⟨hl, hfit, hcan, hsh, t4, blockSlotsJ_of (liftH G) bi.jp (bi.A.run G).2 _ rs acc t4 hWl⟩, ho.1,
+    ho.mfs, j, r, hr, hdeg _ _ _ _, hne⟩
+
+end Blocks
