@@ -551,8 +551,8 @@ def publication_view(p: dict) -> dict | None:
     out = {"anchors": {c: a.to_dict() for c, a in anchors.items()},
            "next_batch_in_s": S.publisher.next_batch_in() if pending else None, "batch_secs": S.publisher.batch_secs}
     if S.publisher.name == LocalChainPublisher.name and not pending and p.get("manifest"):
-        signed = loads(p["manifest"])
-        out["verification_store_available"] = signed.get("category_set", {}).get("id") == config.W16R2_CATEGORY_SET_ID
+        document = loads(p["manifest"])
+        out["verification_store_available"] = document.get("category_set", {}).get("id") == config.W16R2_CATEGORY_SET_ID
     salt = records.salt_of(p["id"], p["salt_enc"])
     if salt is not None and p["text"] is not None:
         out["salt"] = salt.hex()
@@ -740,11 +740,11 @@ def api_verification_store(pid: str, req: Request):
     post = S.store.post(pid)
     if not post or post['status'] != 'published' or not post['manifest'] or S.publisher.name != LocalChainPublisher.name:
         raise HTTPException(404, 'No local verification store for this post.')
-    signed = loads(post['manifest'])
-    if signed.get('category_set', {}).get('id') != config.W16R2_CATEGORY_SET_ID:
+    document = loads(post['manifest'])
+    if document.get('category_set', {}).get('id') != config.W16R2_CATEGORY_SET_ID:
         raise HTTPException(404, 'No W16R2 verification store for this post.')
     try:
-        members = store_members(S.publisher, pid, signed)
+        members = store_members(S.publisher, pid, document)
     except (PublishError, provers.ProverError, OSError, ValueError, TypeError, KeyError) as exc:
         log.info('Public verification store unavailable for %s: %s', pid, type(exc).__name__)
         raise HTTPException(409, 'The complete anchored verification store is unavailable.') from exc

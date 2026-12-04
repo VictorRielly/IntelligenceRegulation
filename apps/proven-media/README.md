@@ -299,7 +299,7 @@ and `--public-root`. It takes publisher locks and a SQLite write transaction,
 creates an owner-only database archive in `<private>/demo-archives/`, then
 clears posts, jobs, checks and chunk-proof rows. Screening reservations remain,
 so resetting never permits the same content to be proved again. Keys, private
-job files, receipts, wallet settings and chain history remain in place.
+job files, receipts, public testnet settings and chain history remain in place.
 Archives retain post content; use the app's author-deletion flow when content
 must be erased. Reset refuses queued/running jobs, missing pipeline completion
 markers and pending/in-flight anchors. It starts no worker and sends no RPC.
@@ -421,8 +421,7 @@ nothing and the existing D45 reservation/retry rules remain in force. Operators
 can view the queue and status; only operators can close a pending batch.
 
 Public records omit `timings`, `proved_at`, and local receipt directory paths, including nested chunk records;
-private operator records retain them. Signed manifests are unchanged and retain
-their documented timestamps. This is not a claim of timing-side-channel privacy
+private operator records retain them. Published manifests include their documented timestamps. This is not a claim of timing-side-channel privacy
 or acceptance of the classifier privacy statement.
 
 ## Run it

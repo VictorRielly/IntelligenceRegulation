@@ -76,7 +76,7 @@ class SepoliaBridge:
             canary = json.loads((self.directory / 'bridge-canary.complete.json').read_text())
             require(nonce == canary['nonce'] + 1, 'unexpected nonce after canary')
         else:
-            require(nonce == 0, 'unexpected initial throwaway-wallet nonce')
+            require(nonce == 0, 'unexpected initial pilot wallet nonce')
         tx = {'chainId': L1_CHAIN, 'nonce': nonce, 'to': BRIDGE, 'value': value, 'data': '0x',
               'gas': gas, 'maxFeePerGas': fee, 'maxPriorityFeePerGas': tip, 'type': 2}
         return {'schema': 'pm-sepolia-bridge-request/2', 'stage': stage, 'value_wei': value,
@@ -102,7 +102,7 @@ class SepoliaBridge:
         nonce = int(tx['nonce'], 16)
         if 'transaction' in plan:
             require(nonce == plan['transaction']['nonce'], 'deposit nonce differs')
-        require(int(receipt['status'], 16) == 1, 'deposit reverted; envelope retained')
+        require(int(receipt['status'], 16) == 1, 'deposit transaction reverted')
         require(receipt['transactionHash'].lower() == tx_hash and receipt['from'].lower() == WALLET.lower()
                 and receipt['to'].lower() == BRIDGE.lower(), 'deposit receipt identity differs')
         block = self.l1.call('eth_getBlockByNumber', [receipt['blockNumber'], False])

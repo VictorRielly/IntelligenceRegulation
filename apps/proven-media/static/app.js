@@ -382,13 +382,13 @@ async function refreshSubs() {
 
 /* ---------------------------------------------------------------- proof page */
 const PROVE_STEPS = [["seqgen", "Prepare the hidden input"], ["prove", "Prove (model run on the hidden post)"],
-  ["verify", "Verify from public files only"], ["owner", "Platform opens the sealed output"], ["inowner", "Check the proof is about this post"], ["publish", "Publish the labels, anchor, sign the manifest"]];
+  ["verify", "Verify from public files only"], ["owner", "Platform opens the sealed output"], ["inowner", "Check the proof is about this post"], ["publish", "Publish labels and the unsigned manifest"]];
 
 function stepsHTML(job) {
   const sourceSteps = isPublicContent() ? PROVE_STEPS.map(([key, label]) => [key,
     key === "seqgen" ? "Prepare the public input" : key === "prove" ? "Prove the model run on public content" : label]) : PROVE_STEPS;
   const steps = isShieldstral() ? sourceSteps.filter(s => !["owner", "publish"].includes(s[0])).concat([
-    ["label", "Verify whole-category coverage and aggregate label"], ["publish", "Store proofs, anchor batch, sign manifest"]]) : PROVE_STEPS;
+    ["label", "Verify whole-category coverage and aggregate label"], ["publish", "Store proofs and publish the unsigned manifest"]]) : PROVE_STEPS;
   const cur = job && job.status === "running" ? job.step : null;
   const idx = cur ? steps.findIndex(s => s[0] === cur) : -1;
   return `<ol class="steps">${steps.map(([k, label], i) => {
@@ -421,7 +421,7 @@ function honestLimits() {
     <li><b>Binding to the shown text</b> is checked by the platform with its private opening (D21). A viewer can check the proof manifest's salted
       commitment against the text, but that commitment is not yet tied inside the proof to its hidden input.</li>
     <li><b>Soundness</b> about 2<sup>-95</sup> per run (the MVP level), not 128-bit. The integer model is less accurate than the original (about 1.2–1.3× perplexity).</li>
-    <li><b>Publication.</b> ${esc(S.cfg.publisher.description)} Manifests use an Ed25519 development signing key.</li>
+    <li><b>Publication.</b> ${esc(S.cfg.publisher.description)} New manifests are unsigned.</li>
     <li><b>Operating rules.</b> Each item is proved once per category, at creation, and never re-proved. A category without an accepted proof counts as the most
       restrictive label (hidden from restricted audiences). The category policies are short placeholders until the exact texts land. The content length in tokens is public (pending the project lead).</li>
     <li>Research prototype: internal review rounds only, no external audit; single-user demo, no accounts.</li></ul>`;
@@ -810,7 +810,7 @@ function viewAbout() {
     ${isPublicContent() ? "Public content only; privacy not claimed." : isShieldstral() ? `${esc(privacyLabel())}. Deployment conditions for non-public posts still apply.` : "The intended proof interface hides the item; the active stub has a separate privacy scope."}</p>
     <div class="flow"><div><b>Post</b>The item goes to the platform; the proof's input is written to a private 0600 file. It is pending verification.</div>
     <div><b>Label</b>The prover runs the classifier on each ${isPublicContent() ? "public" : "hidden"} chunk for every category and proves the computation.</div>
-    <div><b>Verify &amp; sign</b>The verifier checks each proof using public model files. The publisher signs the manifest and batches the proof references into the ledger.</div>
+    <div><b>Verify and publish</b>The verifier checks each proof using public model files. The publisher issues an unsigned manifest and groups proof references into ledger batches.</div>
     <div><b>Distribute</b>Each audience receives the item only if its labels allow it. A label without an accepted proof counts as yes (fail closed).</div></div></section>
   <section class="card pad"><h2>The categories and the statement</h2>
     <p class="small"><b>${esc(S.cfg.classifier.name)}</b> (${esc(S.cfg.classifier.source)}). Each category is one fixed policy text with one threshold:

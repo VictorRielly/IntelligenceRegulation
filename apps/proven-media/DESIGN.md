@@ -50,8 +50,7 @@ development", visible to their author only. The default publisher stores receipt
    - a progress bar ("1 of 2 chunk runs done · 3 of 6 category proofs");
    - an estimated time: about 150 s of work per queued chunk run, "if the shared machine is free";
    - the steps: prepare the hidden input → prove → verify from public files only → platform
-     opens the sealed output → check the proof is about this post → publish the labels, anchor,
-     sign the manifest;
+     opens the sealed output → check the proof is about this post → publish the labels and unsigned manifest, then anchor the batch;
    - a **chunk × category grid**: each cell is queued, proving (spinner) or done (the label), or
      "no proof";
    - "waiting for the shared machine" when another lane holds the box.
@@ -352,8 +351,8 @@ AnchorRef{status pending|anchored|l1_checkpointed, chain, contract, tx_hash, blo
   The salted commitment is not yet tied *inside* the proof (O4).
 * **Soundness and fidelity.** Soundness is about 2^-95 per run (D27). The integer model's
   perplexity is about 1.2–1.3× that of the float model.
-* **Local stubs.** Publication and signing run on this machine: no chain, network, wallet or real
-  keys.
+* **Publication.** The default publisher issues unsigned manifests and records batch anchors in the local ledger.
+  With Base Sepolia enabled, a wallet holder signs and submits the anchor transaction.
 * **Maturity.** Research prototype, no external audit. A single-user demo with no accounts.
 
 ## 9. Open items

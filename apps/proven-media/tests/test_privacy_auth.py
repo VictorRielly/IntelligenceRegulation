@@ -225,7 +225,7 @@ class PrivacyRoutes(unittest.TestCase):
         for suffix in ('', '/record.json'):
             r = self.guest.get('/api/posts/' + pid + suffix)
             self.assertEqual(r.status_code, 200)
-            # The already signed manifest has its own documented timestamp fields.
+            # The published manifest has its own documented timestamp fields.
             record = r.json().get('record') if not suffix else r.json()
             text = json.dumps(record)
             self.assertNotIn('timings', text)
