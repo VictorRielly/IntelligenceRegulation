@@ -784,3 +784,6 @@ import ZK60Formal.Lib.FSChainHit
 import ZK60Formal.Lib.FSChain
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
+import ZK60Formal.Lib.SegmentRun.Honest
+import ZK60Formal.Lib.SegmentRun.W16R2Honest
+import ZK60Formal.Lib.SegmentRun.R13Honest
