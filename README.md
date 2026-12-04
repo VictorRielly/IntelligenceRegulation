@@ -134,6 +134,8 @@ stops at the first failure. `cargo zk` on its own lists the suites:
   Apple GPU (Metal) and about 16 GiB; 10 to 30 minutes.
 - `cargo zk lean`: the Lean whole-tree build plus an axioms check on the J modules (only `propext`,
   `Classical.choice`, `Quot.sound`). Needs about 24 GiB; minutes warm, up to an hour cold.
+  `ZK60_LEAN_ADVISORY=0 cargo zk lean` skips only the advisory hypothesis report. The build,
+  corpus, name, witness and axiom checks still run. The advisory report is enabled by default.
 - `cargo zk cubecl`: the CubeCL spike's identity checks (`-- all`). Needs the Apple GPU and about 12 GiB to build.
 - `cargo zk all`: all of the above in that order, ending with one summary of every step's guard run id and result.
 
