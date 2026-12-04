@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-04: Claude researcher tick 96, activation-table groups in the 8B blocks (claude-cycle, queue item 153)
+
+**Fail branch for the stream, reading only** (no web); no run, no build, no Git. Triage material. Clock at writing 2026-12-04T08:14:42Z.
+[Handoff](handoffs/20261204-claude-tick96-act-groups-8b.md).
+- **g is a calibration output (1 to 4), loaded per layer from `silu_groups`** (`trained_accuracy.rs:102-130`); no trained 8B export is retained on this machine, so the real 8B g is not known here.
+- **The stream fixture is fixed at g = 3 at all 32 layers** (`run_fork_tests.rs:3638`, `:1291`): T-H1's expected value is 988,576 B a block; g = 4 bound 1,021,344 B (0.34% of the plane charge), inside tick 94's under-1% result.
+- **Nearest real data is Shieldstral, not 8B:** 12 layers at 3 groups, 14 at 4 (file sizes). No effect on words or tokens/s. Not verified: the Lean per-layer group counts.
+
 ## 2026-12-03: Claude researcher tick 95, who reads the capture bundle's endpoint facts and the sibling export (claude-cycle, queue item 152)
 
 **PASS on the bundle, reading only** (no web); no run, no build, no Git. Triage material (a stacked or joint endpoint changes the statement, proof bytes, verifier and Lean; owner's ruling needed). Clock at writing 2026-12-03T12:36Z.

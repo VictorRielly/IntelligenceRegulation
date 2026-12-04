@@ -978,6 +978,11 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 4, 08:15 UTC, receipt size, 8B activation groups (tick 96) [READ from the code by the researcher; citations
+    checked by Claude]:** the per-block count of activation groups is a calibration output (1 to 4 per layer); no trained
+    8B export is on this Mac, so the real 8B value is unknown. The stream fixture fixes 3 groups at all 32 layers, so the
+    size check should expect 988,576 B a block (1,021,344 B at the 4-group bound), still under tick 94's 1% line.
+    Handoff: `research/zkp-efficiency/handoffs/20261204-claude-tick96-act-groups-8b.md`.
     **Dec 4, 02:41 UTC, speed, Target 5 (D101) KEPT [MEASURED by Astra on a quiet machine; audited and gated]:** the
     W16R2 hold cleared (a size-matched block of never-run code moved that clock as much as Target 5 did, so it was code
     layout, not the change), and the last open line passed: the two-lane 8B-synthetic stream delivered its last proof
