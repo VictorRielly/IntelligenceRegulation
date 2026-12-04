@@ -343,6 +343,21 @@ Old names stay as aliases for at least one release.
 | 8 | **The slot-IR layer by reflection (optional, gated by a spike):** one Boolean checker over the symbolic slot IR, proved sound once, run by `decide` per configuration. Replaces the per-configuration evaluations | 3–6k new lines; retires up to `BlockR13*` + `BlockW16U1*` (27,146 lines) | Block-shape changes at almost no cost | **High:** the kernel cost of `decide` (§6). The checker must work on the IR, never on cube values such as `valsXS_u1` |
 | 9 | **J31 (8B) built only as an instance**: the library's acceptance test | §5 (iii) | The 8B production statement | Medium |
 
+**Progress, 2026-12-04 (merged into the main line; each piece gated, independently reviewed, and built merged):**
+- Steps 1 and 2: done (step 2's adapters complete except the deferred ArkLib adapter; last merge `391e093b1`).
+- Step 3: 3.1 `Lib/FSChainHit` and 3.2 `Lib/FSChain` (`chain_sound_sched`, error `q·εmax + B + two collision terms`)
+  merged `e3ffb1818`; the old wide-hit, one-chain and tree statements are exact corollaries. 3.3 (the 7 chain
+  theorems and 6 round-by-round notions as corollaries) and 3.4 (the per-round tree on the codec chain) in progress.
+  Caveat recorded for 3.4: its query-free term sums the round errors along every verifier chain, not only the
+  hand-off path.
+- Step 4: done, merged `ed17202a9`: `Lib/TowerHiding`, `B6bTowerChain` (hiding by induction over any number of rungs,
+  first rung included), `B6bTowerComponent`; the 18-parameter `towerView_law_eq` is now a one-term corollary.
+- Step 5: 5.1 (the root header as data, `Lib/BlockVerifier`) merged `966a0ee1b`; 5.2 to 5.5 in progress.
+- Step 6: the spike (`Lib/SegmentRun`, W16R2 IN-C) merged `54e526ae7`; the shared `Lib/SegmentRun/Trace` interface
+  merged and frozen `0d707cd61`. Two parallel lanes: honest run and refusal (Sol), privacy (Antigravity).
+- Gates skip the D103 hypothesis advisory stage by default since `2e19e36e4`; the coordinator runs it on merged heads.
+
+
 **J8/J9 options.**
 - *(A) Copy now, fold in later:* J reaches `ProductionReadyL` sooner (the J plan's 12–17 agent-days for J8 and J9),
   then step 7 re-derives about 44k copied lines.
