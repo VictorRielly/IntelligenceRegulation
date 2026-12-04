@@ -769,3 +769,5 @@ import ZK60Formal.Lib.SumcheckVariants
 import ZK60Formal.Lib.ZeroCheck
 import ZK60Formal.Lib.Batch
 import ZK60Formal.Lib.LogUp
+import ZK60Formal.Lib.Opening
+import ZK60Formal.Lib.MaskOpening
