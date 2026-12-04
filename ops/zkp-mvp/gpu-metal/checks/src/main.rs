@@ -6,6 +6,7 @@
 mod run;
 mod lean_corpus;
 mod lean_gates;
+mod lean_hypotheses;
 mod lean_source;
 
 use run::{cargo, Expect, Guard, Run, JOBS};
@@ -177,6 +178,7 @@ fn lean(run: &mut Run) -> Result<(), String> {
         let file_s = file.to_string_lossy().into_owned();
         run.step(&label, LEAN_CHECK, &env, &["lake", "-d", &formal_s, "env", "lean", &file_s], checked)?;
     }
+    lean_hypotheses::advisory(run, LEAN_CHECK, &formal_s, &files, &corpora);
     Ok(())
 }
 
