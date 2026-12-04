@@ -137,3 +137,45 @@ PASSED (build, names, non-vacuity 33 owned witnesses, axioms, corpus; advisory s
 3aa1665a81f6d226ec5b7ec5aa3be2ab528c9f30075475c74eeefa39dacce211. `#print axioms`: `jrun_knowledge_c1` uses only
 propext, Classical.choice, Quot.sound. Name scan: each new declaration occurs once in the tree. No OUT-C decoder was
 written in this lane (Sol owns the OUT-C decode transport, coordination 21:14:42Z).
+
+## C2 (session 2, 2026-12-04): the block terms and J's opening term as theorems
+`Lib/SegmentRun/JRunSoundClosure/Blocks.lean` (commit `f67ab330e`, root import only `6ba073cdb`):
+* `JcBlk U key domain hs hL h64 fams π ix ιL πL κL k bi q`: block `k`'s deterministic facts, each field a premise of one
+  of `jM_bound`, `jblock_terminal_knowledge_pos`, `jrel_bound`, `jlk_bound`, `jio_bound_run` verbatim at `bi`; the
+  query bound `q` a parameter; `bi.A.Bounded q` and the decoder guarantee `JcDec` (= `hdec`) separate premises.
+* Named symbolic errors: `jcEpsDef K D T` (one define schedule: `D/|K|·(1+p/2^128)² + collBound(T+1) + collBound(T+2)`),
+  `JcBlk.eM` (`jMEps`), `.eSc`, `.eRel` (`nR·jcEpsDef`), `.eLk` (`nH·jcEpsDef + LogUp`), `.eIO`.
+* Bridges `jc_evM_bound`, `jc_evSc_bound`, `jc_evRel_bound`, `jc_evLk_bound`, `jc_evIO_bound`.
+* `jrun_knowledge_c2` = `jrun_knowledge_c1` minus `hM`, `hSc`, `hRel`, `hLk`, `hIO`, `hJ` (and `εJ`, `εM`, `εsc`,
+  `εrel`, `εlk`, `εio`), plus `hK2`, `hL64`, `q`, `hA`, `hdec`, `f : ∀ k < 26, JcBlk …`, `hXs` (IO extraction
+  stability), `hEv`, `W2GoodJ`, `hFirstJ`, `hLaterJ` (WideClaims = `List SiteJ`). Error: `(εJf + εJl) + εIn + εOut +
+  Σ_k (εfirst k + εlater k + eM + eSc + eRel + eLk) + Σ_k eIO`.
+* Fixtures: `jcEpsDef_zero` (`= 1/|Dig|`), `_pos`, `_lt_one` (non-vacuity), `jcEpsIO_pos`, ruling flag
+  `jcEpsRel_zero` (`nR = 0` makes the relation term 0; then `hgdR` carries everything; the final instance must fix
+  `nR`, `DR` to W16R2's schedules). `JcBlk` is NOT shown inhabited here: that is the concrete `bi`/`f` step.
+
+## The OC-adversary endpoint (session 2): model, and what `rep` must be
+`Lib/SegmentRun/JRunSoundClosure/Adv.lean`: `jcSegs Adv`, `jcProver Adv rep = Adv.bind rep`, `jcProver_run`,
+`jcProver_bounded` (budget `qa + qr`), `jcProver_log` (log = Adv's ++ replay's), `jrun_knowledge_oc` = `_c2` with
+`segs := jcSegs Adv`, `stmtD := fun _ => stmtD0`, `bdig := fun _ => bdig0`, `hbiA : (bi k).A = jcProver Adv (rep k)`,
+`hRp` restated as `hrep` (the replay's output on the adversary's segments = the run's operations before block `k` and
+the decoded frame, on every trace), `hA` DISCHARGED at `qa + qr k`.
+**Finding (scope of `rep`)**: `jOpsOC` alone cannot be the replay, because the run's operations before block `k`
+(`JRt.preOps`) depend on the oracle beyond replayed absorbs: (i) the binding digest `state tr0` and position tags that
+the IN-C and frame decoders read (transcript states: realizable by `jOpsOC` of the header and earlier operations);
+(ii) each earlier block's source-claim values `va`, `vh` (`Bk.sc`, from `srcEval` of the slot loop's accumulated claims,
+whose points are drawn challenges); (iii) each earlier block tower's TERMINAL (`jTowerOps … term`: `term =
+jTowerTerm H …`, the inner tower transcript: `bindBlock`'s draws and anchor, `context`, `first.replay` (abstract until
+`first := firstBlock`), `laterChain` = two `replay`s (fold rounds, `challengeIndices`, `draws`) and `verifyBase`).
+`rep k` is therefore the run verifier up to block `k` written as an oracle computation; on traces only the accepted
+branch matters, so the Merkle checks (`authenticate`) need no queries in the replay (their result is fixed by
+acceptance); only transcript operations are replayed. ESTIMATE 1,500-3,000 lines (OC mirrors of the slot loop's
+challenge draws, the tower verifier's transcript skeleton, `firstBlockReplay`; each with a `run = pure` theorem on the
+accepted branch). `hdec` then follows if `rep`'s output frame is always `jDecFrame`'s decode (or a canonical default):
+`jDecFrame_core`. Extraction stability (`hcsIO`, `hXs`) from `jcProver_log` and `cutAt_append` (the J root's absorb
+is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
+* Astra's C2 review (log 22:01:21Z): PASS as a conditional reduction. Carried forward: (1) `JcBlk`'s fields include
+  deterministic semantic implications (e.g. with `nR = 0`, `hgdR` alone demands that accepted true claims imply
+  `W16Rels`), so the concrete `bi` step must PRODUCE an actual `JcBlk` at installed J (each field discharged from the
+  concrete objects), not leave it assumed; (2) C2's positive/sub-unit fixture exercises only the scalar error formula
+  `jcEpsDef`, NOT an inhabited installed `JcBlk`; an installed-instance witness is owed when the constructor lands.

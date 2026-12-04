@@ -791,6 +791,7 @@ import ZK60Formal.Lib.SegmentRun.R13Privacy
 import ZK60Formal.Lib.SegmentRun.RunAssembly
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Blocks
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Adv
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
