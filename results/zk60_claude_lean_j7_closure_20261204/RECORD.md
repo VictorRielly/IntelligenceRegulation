@@ -120,3 +120,20 @@ accounting's. Needs every term above instantiated first.
   `inSeg`, `root`, frames), `hdec` (the frame is `jDecFrame`'s output: `jDecFrame_core`), the query bound
   `q_Adv + |preOps k| + 2`, and extraction stability from log-prefix monotonicity (the block's log extends Adv's).
 * Then the InSat/OutSat port, then the numeric sum.
+
+## Ownership ruling (coordinator, 20:44:00Z, item 2)
+Acyclic import order JTowerSound -> JRunSoundClosure -> JRunAssembly. THIS lane owns the concrete per-block instance
+constructor `bi` (Adv + `jOpsOC`, the extracted A/H table `Vx` as used by `xtE`, `csX`, `msX`, `W2Good`, W16R2's `F`)
+and the final run-soundness endpoint restated at the concrete verifiers (`first := firstBlock`, `JT := jointVerifyX`),
+discharging `(bi k).A.Bounded q` through the OC-adversary replay. The tower lane (`wt-lean-j7t`,
+`Lib/SegmentRun/JTowerSound*.lean`) DEFINES `Vx` (its bridge B3) and `W2Good` (its B6) and proves hFirst/hLater with
+`Bounded q` and `csX`-agreement on `.a`/`.h` as explicit premises: import them, do not duplicate; read
+`results/zk60_claude_lean_j7_tower_20261204/RECORD.md` in that worktree first. Numeric sum last, per-block zones
+separate.
+
+## C1 gate
+`cargo zk lean` (gate_wt.sh, label j7c-g2) on the worktree at 9dcabbe79 (C1 104500d66 + the root-import-only commit):
+PASSED (build, names, non-vacuity 33 owned witnesses, axioms, corpus; advisory skipped). Output SHA-256
+3aa1665a81f6d226ec5b7ec5aa3be2ab528c9f30075475c74eeefa39dacce211. `#print axioms`: `jrun_knowledge_c1` uses only
+propext, Classical.choice, Quot.sound. Name scan: each new declaration occurs once in the tree. No OUT-C decoder was
+written in this lane (Sol owns the OUT-C decode transport, coordination 21:14:42Z).
