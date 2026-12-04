@@ -801,6 +801,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.StageSlot
 import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
 import ZK60Formal.Lib.SegmentRun.JHonest.ScheduledTrace
+import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
 import ZK60Formal.Lib.SegmentRun.JPrivacy
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Leakage
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Schedule
