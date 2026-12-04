@@ -10,7 +10,12 @@ mod lean_hypotheses;
 mod lean_source;
 
 use run::{cargo, Expect, Guard, Run, JOBS};
-use std::fs;
+use std::{ffi::OsStr, fs};
+
+/// Only the exact opt-out value disables the advisory scan.
+fn lean_advisory_enabled(value: Option<&OsStr>) -> bool {
+    value != Some(OsStr::new("0"))
+}
 
 struct Suite {
     name: &'static str,
@@ -178,7 +183,11 @@ fn lean(run: &mut Run) -> Result<(), String> {
         let file_s = file.to_string_lossy().into_owned();
         run.step(&label, LEAN_CHECK, &env, &["lake", "-d", &formal_s, "env", "lean", &file_s], checked)?;
     }
-    lean_hypotheses::advisory(run, LEAN_CHECK, &formal_s, &files, &corpora);
+    if lean_advisory_enabled(std::env::var_os("ZK60_LEAN_ADVISORY").as_deref()) {
+        lean_hypotheses::advisory(run, LEAN_CHECK, &formal_s, &files, &corpora);
+    } else {
+        println!("zk lean: hypothesis advisory skipped (ZK60_LEAN_ADVISORY=0)");
+    }
     Ok(())
 }
 
@@ -251,5 +260,19 @@ fn main() {
             eprintln!("\nzk {name}: FAILED: {e}");
             std::process::exit(1)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lean_advisory_is_on_unless_value_is_exactly_zero() {
+        assert!(lean_advisory_enabled(None));
+        for value in ["", "1", "false", "00", " 0", "0 "] {
+            assert!(lean_advisory_enabled(Some(OsStr::new(value))), "{value:?}");
+        }
+        assert!(!lean_advisory_enabled(Some(OsStr::new("0"))));
     }
 }
