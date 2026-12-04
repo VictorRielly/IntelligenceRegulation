@@ -18,6 +18,11 @@ on the transformed statement, with the claim of the ORIGINAL statement as its la
 * **Witnesses** (`GF(4)`, degree 1, zero polynomials): the honest transcripts are accepted
   (`SumcheckVariants.nonVacuity`), and `masked_fs_sound_fixture` / `extended_fs_sound_fixture` apply
   `IOPComponent.fs_sound` through `finCodec` on the code's chain.
+* **False-claim fixtures** (over `GF(16)`, `Lib/Sumcheck.lean`'s numbers): the masked claim `S = 1 ≠ Σ 0` and the
+  extended claim `C = 1 ≠ Σ 0` are false (`gfMaskedF_false`, `gfExtendedF_false`); the cheating message `0, 1` is
+  accepted at a challenge digest deriving `0` (`gfMaskedF_cheat`, `gfExtendedF_cheat`); `masked_fs_sound_false` /
+  `extended_fs_sound_false` apply `IOPComponent.fs_sound` with the cheating prover, and the evaluated bounds are below
+  `1` (`masked_false_bound_lt_one`, `extended_false_bound_lt_one`, each `≤ 4/16`).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -188,6 +193,99 @@ theorem extended_fs_sound_fixture :
   gfExtended.fs_sound _ (by decide) bitChainDg zeroMsg _ (fun _ _ => le_rfl) 0 gfProver trivial
 
 end Witness
+
+/-! ## False-claim fixtures over `GF(16)` -/
+
+section FalseClaim
+
+/-- The masked false claim: `f = g = 0`, `c = 0`, the claimed sum `S = 1 ≠ Σ f`. -/
+noncomputable def falseMaskStmt16 : Unit → ((Fin 1 → GF16) → GF16) × ((Fin 1 → GF16) → GF16) × GF16 × GF16 :=
+  fun _ => (fun _ => 0, fun _ => 0, 0, 1)
+
+/-- The extended false claim: `fe = 0` over one variable, `f = 0` over none, `C = 1 ≠ Σ f`. -/
+noncomputable def falseExtStmt16 : Unit → ((Fin 1 → GF16) → GF16) × ((Fin 0 → GF16) → GF16) × GF16 :=
+  fun _ => (fun _ => 0, fun _ => 0, 1)
+
+noncomputable def gfMaskedF : IOPComponent Unit (Fin 2 → GF16) Dg :=
+  maskedSumcheckIOP (d := 1) gf16_char gf16Equiv falseMaskStmt16 (0, 0)
+
+noncomputable def gfExtendedF : IOPComponent Unit (Fin 2 → GF16) Dg :=
+  extendedSumcheckIOP (d := 1) gf16_char gf16Equiv falseExtStmt16 (0, 0)
+
+/-- The masked claim is false: both polynomials have degree `≤ 1`, and `1 ≠ 0 = Σ f`. -/
+theorem gfMaskedF_false : ¬ gfMaskedF.lang () := by
+  rintro (h | h | h)
+  · exact h (fun _ _ => ⟨0, by simp, fun _ => by simp [falseMaskStmt16]⟩)
+  · exact h (fun _ _ => ⟨0, by simp, fun _ => by simp [falseMaskStmt16]⟩)
+  · simp [falseMaskStmt16, cubeSum] at h
+
+/-- The extended claim is false: `fe` has degree `≤ 1` and extends `f`, and `1 ≠ 0 = Σ f`. -/
+theorem gfExtendedF_false : ¬ gfExtendedF.lang () := by
+  rintro (h | h | h)
+  · exact h (fun _ _ => ⟨0, by simp, fun _ => by simp [falseExtStmt16]⟩)
+  · exact h ⟨fun _ => rfl, fun _ => rfl⟩
+  · simp [falseExtStmt16, cubeSum] at h
+
+/-- **The masked cheat is accepted** at a challenge digest deriving `0`. -/
+theorem gfMaskedF_cheat (d : Dg) (hd0 : fp2Field 4 (2 ^ 128) gf16Equiv d = 0) :
+    gfMaskedF.accepts () [(cheatMsg16, [d])] := by
+  show cheatMsg16 0 + cheatMsg16 1 = 1 + 0 * cubeSum (fun _ : Fin 1 → GF16 => (0 : GF16))
+    ∧ interpEval cheatMsg16 (fp2Field 4 (2 ^ 128) gf16Equiv d) = 0 + 0 * 0
+  refine ⟨by simp [cheatMsg16], ?_⟩
+  rw [hd0, interpEval_zero_node gf16_char]
+  simp [cheatMsg16]
+
+/-- **The extended cheat is accepted** at a challenge digest deriving `0`. -/
+theorem gfExtendedF_cheat (d : Dg) (hd0 : fp2Field 4 (2 ^ 128) gf16Equiv d = 0) :
+    gfExtendedF.accepts () [(cheatMsg16, [d])] := by
+  show cheatMsg16 0 + cheatMsg16 1 = 1 ∧ interpEval cheatMsg16 (fp2Field 4 (2 ^ 128) gf16Equiv d) = 0
+  refine ⟨by simp [cheatMsg16], ?_⟩
+  rw [hd0, interpEval_zero_node gf16_char]
+  simp [cheatMsg16]
+
+/-- **`IOPComponent.fs_sound` applied to the masked false claim**, with the cheating prover. -/
+theorem masked_fs_sound_false :
+    prH (fun H => ¬ gfMaskedF.lang (cheatProver16.run H).1
+        ∧ (finCodec Unit (Fin 2 → GF16) (by simp) card_msg16_le).acceptsW gfMaskedF.rounds gfMaskedF.width
+          gfMaskedF.width_pos gfMaskedF.hasMsg cheatMsg16 (fun x τ (_ : Unit) => gfMaskedF.accepts x τ) bitChainDg H
+          (cheatProver16.run H).1 (cheatProver16.run H).2.1 (cheatProver16.run H).2.2)
+      ≤ ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfMaskedF.rounds, gfMaskedF.err i
+        + collBound (0 + ℓW gfMaskedF.rounds gfMaskedF.width + 1) Dg
+        + collBound (0 + ℓW gfMaskedF.rounds gfMaskedF.width + 1 + 1) Dg :=
+  gfMaskedF.fs_sound _ (by decide) bitChainDg cheatMsg16 _ (fun _ _ => le_rfl) 0 cheatProver16 trivial
+
+/-- **The masked bound is below `1`** (at most `4/16`). -/
+theorem masked_false_bound_lt_one :
+    ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfMaskedF.rounds, gfMaskedF.err i
+        + collBound (0 + ℓW gfMaskedF.rounds gfMaskedF.width + 1) Dg
+        + collBound (0 + ℓW gfMaskedF.rounds gfMaskedF.width + 1 + 1) Dg < 1 :=
+  fs_bound_lt_one 2 (by
+    show ∑ _i ∈ range 1, sumcheckErr (Fintype.card GF16) 1 4 ≤ _
+    rw [Finset.sum_range_one, sumcheckErr, card_GF16]
+    exact frac_bias_le 1 16 (by norm_num) (by norm_num)) (by norm_num) (by decide)
+
+/-- **`IOPComponent.fs_sound` applied to the extended false claim**, with the cheating prover. -/
+theorem extended_fs_sound_false :
+    prH (fun H => ¬ gfExtendedF.lang (cheatProver16.run H).1
+        ∧ (finCodec Unit (Fin 2 → GF16) (by simp) card_msg16_le).acceptsW gfExtendedF.rounds gfExtendedF.width
+          gfExtendedF.width_pos gfExtendedF.hasMsg cheatMsg16 (fun x τ (_ : Unit) => gfExtendedF.accepts x τ)
+          bitChainDg H (cheatProver16.run H).1 (cheatProver16.run H).2.1 (cheatProver16.run H).2.2)
+      ≤ ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfExtendedF.rounds, gfExtendedF.err i
+        + collBound (0 + ℓW gfExtendedF.rounds gfExtendedF.width + 1) Dg
+        + collBound (0 + ℓW gfExtendedF.rounds gfExtendedF.width + 1 + 1) Dg :=
+  gfExtendedF.fs_sound _ (by decide) bitChainDg cheatMsg16 _ (fun _ _ => le_rfl) 0 cheatProver16 trivial
+
+/-- **The extended bound is below `1`** (at most `4/16`). -/
+theorem extended_false_bound_lt_one :
+    ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfExtendedF.rounds, gfExtendedF.err i
+        + collBound (0 + ℓW gfExtendedF.rounds gfExtendedF.width + 1) Dg
+        + collBound (0 + ℓW gfExtendedF.rounds gfExtendedF.width + 1 + 1) Dg < 1 :=
+  fs_bound_lt_one 2 (by
+    show ∑ _i ∈ range 1, sumcheckErr (Fintype.card GF16) 1 4 ≤ _
+    rw [Finset.sum_range_one, sumcheckErr, card_GF16]
+    exact frac_bias_le 1 16 (by norm_num) (by norm_num)) (by norm_num) (by decide)
+
+end FalseClaim
 
 /-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
 

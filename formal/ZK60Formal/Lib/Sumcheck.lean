@@ -16,6 +16,13 @@ unchanged into this module, and the sumcheck becomes an `IOPComponent`:
 * **Witness** (`GF4 = GaloisField 2 2`, `d = 1`, one variable, `f = 0`, claim `0`): the honest one-round transcript
   is accepted (`Sumcheck.nonVacuity`), and `sumcheck_fs_sound_fixture` applies `IOPComponent.fs_sound` to the
   component through `finCodec` on the code's chain (`bitChain` read with the `Dg` digests).
+* **False-claim fixture** (coordinator, 2026-12-03: a true claim makes the bounded event empty): over
+  `GF16 = GaloisField 2 4` (`p = 4`), `f = 0` with the claim `1 ≠ Σ f`; `gfSumcheckF_false`; a cheating message is
+  accepted at a challenge digest deriving `0` (`gfSumcheckF_cheat`, so the event is possible);
+  `sumcheck_fs_sound_false` applies `IOPComponent.fs_sound` with that cheating prover, and `sumcheck_false_bound_lt_one`
+  evaluates the bound below `1` (`≤ 4/16`). The shared numbers: `fp2Field_surjective`, `frac_bias_le`,
+  `nfrac_bias_le`, `collBound_Dg_le`, `fs_bound_lt_one`; `natCast_div_le_div`, `one_add_pow_le` and
+  `fp2_bias_pow_le_two` move here unchanged from `FSComposeBlock.lean`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -91,6 +98,49 @@ theorem sumcheck_rbrWide_code_proof {n p : ℕ} [NeZero p] (hd : d < ringChar F)
   exact biasFactor_fp2_le (2 ^ 128) p hF
 
 end SumcheckCode
+
+/-! ## Numbers (moved unchanged from `FSComposeBlock.lean`, same names) -/
+
+section Numbers
+
+/-- Fractions of naturals compare by cross-multiplication. -/
+theorem natCast_div_le_div {x y u v : ℕ} (hy : y ≠ 0) (hv : v ≠ 0) (h : x * v ≤ u * y) :
+    (x : ℝ≥0∞) / y ≤ (u : ℝ≥0∞) / v := by
+  have hy' : (y : ℝ≥0∞) ≠ 0 := by exact_mod_cast hy
+  have hv' : (v : ℝ≥0∞) ≠ 0 := by exact_mod_cast hv
+  rw [ENNReal.le_div_iff_mul_le (Or.inl hv') (Or.inl (ENNReal.natCast_ne_top v)), ← ENNReal.mul_div_right_comm,
+    ENNReal.div_le_iff hy' (ENNReal.natCast_ne_top y)]
+  exact_mod_cast h
+
+/-- **A Bernoulli bound from above**: `(1 + x)^k ≤ 1 + 2kx` while `2kx ≤ 1`. -/
+theorem one_add_pow_le (x : ℝ≥0∞) : ∀ k : ℕ, 2 * (k : ℝ≥0∞) * x ≤ 1 → (1 + x) ^ k ≤ 1 + 2 * (k : ℝ≥0∞) * x
+  | 0, _ => by simp
+  | k + 1, h => by
+    have hk : 2 * (k : ℝ≥0∞) * x ≤ 1 :=
+      le_trans (mul_le_mul' (mul_le_mul' le_rfl (by exact_mod_cast Nat.le_succ k :
+        (k : ℝ≥0∞) ≤ ((k + 1 : ℕ) : ℝ≥0∞))) le_rfl) h
+    calc (1 + x) ^ (k + 1) = (1 + x) ^ k * (1 + x) := pow_succ _ _
+      _ ≤ (1 + 2 * (k : ℝ≥0∞) * x) * (1 + x) := by gcongr; exact one_add_pow_le x k hk
+      _ = 1 + 2 * (k : ℝ≥0∞) * x + x + (2 * (k : ℝ≥0∞) * x) * x := by ring
+      _ ≤ 1 + 2 * (k : ℝ≥0∞) * x + x + 1 * x := by gcongr
+      _ = 1 + 2 * ((k + 1 : ℕ) : ℝ≥0∞) * x := by push_cast; ring
+
+/-- **The code's `challenge_fp2` bias, many times over**: `(1 + p/2^128)^k ≤ 2` for `p ≤ 2^64` and `k ≤ 2^62`. -/
+theorem fp2_bias_pow_le_two {p k : ℕ} (hp : p ≤ 2 ^ 64) (hk : k ≤ 2 ^ 62) :
+    (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k ≤ 2 := by
+  have hx : 2 * (k : ℝ≥0∞) * ((p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ≤ 1 := by
+    rw [← mul_div_assoc, show (2 : ℝ≥0∞) * k * p = ((2 * k * p : ℕ) : ℝ≥0∞) by push_cast; ring,
+      ENNReal.div_le_iff (by positivity) (ENNReal.natCast_ne_top _), one_mul]
+    have : 2 * k * p ≤ 2 ^ 128 := by
+      calc 2 * k * p ≤ 2 * 2 ^ 62 * 2 ^ 64 := by gcongr
+        _ ≤ 2 ^ 128 := by norm_num
+    exact_mod_cast this
+  calc (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k
+      ≤ 1 + 2 * (k : ℝ≥0∞) * ((p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) := one_add_pow_le _ k hx
+    _ ≤ 1 + 1 := by gcongr
+    _ = 2 := one_add_one_eq_two
+
+end Numbers
 
 end ZK60.Sound
 
@@ -202,6 +252,146 @@ theorem sumcheck_fs_sound_fixture :
   gfSumcheck.fs_sound _ (by decide) bitChainDg zeroMsg _ (fun _ _ => le_rfl) 0 gfProver trivial
 
 end Witness
+
+/-! ## False-claim fixtures: a sixteen-element field and the numbers -/
+
+section FalseClaim
+
+/-- The field with sixteen elements: the false-claim fixtures' errors evaluate below `1` there. -/
+abbrev GF16 : Type := GaloisField 2 4
+
+noncomputable instance : Fintype GF16 := Fintype.ofFinite _
+
+noncomputable instance : DecidableEq GF16 := Classical.decEq _
+
+theorem card_GF16 : Fintype.card GF16 = 16 := by
+  rw [← Nat.card_eq_fintype_card, GaloisField.card 2 4 (by norm_num)]
+  norm_num
+
+/-- `GF(16)` as two `ZMod 4` coordinates (any bijection), the code's `challenge_fp2` at `p = 4`. -/
+noncomputable def gf16Equiv : ZMod 4 × ZMod 4 ≃ GF16 :=
+  Fintype.equivOfCardEq (by simp [card_GF16, ZMod.card])
+
+theorem gf16_char : 1 < ringChar GF16 := by
+  rw [ringChar.eq GF16 2]
+  norm_num
+
+/-- **Every field element is a `challenge_fp2` of some digest**, once `p ≤ N`. -/
+theorem fp2Field_surjective {F : Type} (p N : ℕ) [NeZero p] (hp : p ≤ N) (ι : ZMod p × ZMod p ≃ F) :
+    Function.Surjective (fp2Field p N ι) := by
+  intro c
+  refine ⟨(⟨(ι.symm c).1.val, lt_of_lt_of_le (ZMod.val_lt _) hp⟩, ⟨(ι.symm c).2.val, lt_of_lt_of_le (ZMod.val_lt _) hp⟩),
+    ?_⟩
+  simp only [fp2Field, fp2Chal, ZMod.natCast_zmod_val, Prod.mk.eta, Equiv.apply_symm_apply]
+
+/-- A round error over a small modulus, the bias at most `2`: `a/c·(1 + p/2^128)^k ≤ 2a/c`. -/
+theorem frac_bias_le (a c : ℕ) {k p : ℕ} (hp : p ≤ 2 ^ 64) (hk : k ≤ 2 ^ 62) :
+    (a : ℝ≥0∞) / c * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k ≤ ((2 * a : ℕ) : ℝ≥0∞) / c :=
+  calc (a : ℝ≥0∞) / c * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k ≤ (a : ℝ≥0∞) / c * 2 :=
+        mul_le_mul' le_rfl (fp2_bias_pow_le_two hp hk)
+    _ = ((2 * a : ℕ) : ℝ≥0∞) / c := by rw [Nat.cast_mul, Nat.cast_two, mul_comm, mul_div_assoc]
+
+/-- `n` rounds of such an error: `n·(a/c·(1 + p/2^128)^k) ≤ 2na/c`. -/
+theorem nfrac_bias_le (n a c : ℕ) {k p : ℕ} (hp : p ≤ 2 ^ 64) (hk : k ≤ 2 ^ 62) :
+    (n : ℝ≥0∞) * ((a : ℝ≥0∞) / c * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k)
+      ≤ ((2 * (n * a) : ℕ) : ℝ≥0∞) / c :=
+  calc (n : ℝ≥0∞) * ((a : ℝ≥0∞) / c * (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k)
+        ≤ (n : ℝ≥0∞) * (((2 * a : ℕ) : ℝ≥0∞) / c) := mul_le_mul' le_rfl (frac_bias_le a c hp hk)
+    _ = ((2 * (n * a) : ℕ) : ℝ≥0∞) / c := by
+        rw [← mul_div_assoc, ← Nat.cast_mul, show n * (2 * a) = 2 * (n * a) by ring]
+
+/-- A collision term on `2^256` digests for at most `2^64` items is at most `1/16`. -/
+theorem collBound_Dg_le {T : ℕ} (hT : T ≤ 2 ^ 64) :
+    collBound T Dg ≤ ((1 : ℕ) : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞) := by
+  unfold collBound
+  rw [show Fintype.card Dg = 2 ^ 128 * 2 ^ 128 by simp [Dg]]
+  refine natCast_div_le_div (by positivity) (by norm_num) ?_
+  have h1 : T * (T - 1) / 2 ≤ 2 ^ 64 * 2 ^ 64 :=
+    (Nat.div_le_self _ _).trans (Nat.mul_le_mul hT (by omega))
+  calc T * (T - 1) / 2 * 16 ≤ 2 ^ 64 * 2 ^ 64 * 16 := Nat.mul_le_mul_right _ h1
+    _ ≤ 1 * (2 ^ 128 * 2 ^ 128) := by norm_num
+
+/-- **A zero-query Fiat–Shamir bound below `1`**: the rounds' errors at most `s/16` with `s + 2 < 16`, and the two
+collision terms of at most `2^64` items. -/
+theorem fs_bound_lt_one {ε S : ℝ≥0∞} {T : ℕ} (s : ℕ) (hS : S ≤ (s : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞)) (hs : s + 2 < 16)
+    (hT : T + 1 ≤ 2 ^ 64) :
+    ((0 : ℕ) : ℝ≥0∞) * ε + S + collBound T Dg + collBound (T + 1) Dg < 1 := by
+  rw [Nat.cast_zero, zero_mul, zero_add]
+  calc S + collBound T Dg + collBound (T + 1) Dg
+      ≤ (s : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞) + ((1 : ℕ) : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞)
+        + ((1 : ℕ) : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞) :=
+        add_le_add (add_le_add hS (collBound_Dg_le (by omega))) (collBound_Dg_le hT)
+    _ = ((s + 1 + 1 : ℕ) : ℝ≥0∞) / ((16 : ℕ) : ℝ≥0∞) := by
+        rw [ENNReal.div_add_div_same, ENNReal.div_add_div_same, Nat.cast_add, Nat.cast_add]
+    _ < 1 := ENNReal.div_lt_of_lt_mul (by rw [one_mul]; exact_mod_cast (by omega : s + 1 + 1 < 16))
+
+/-- The node `0` of the round interpolation: the message's first value. -/
+theorem interpEval_zero_node {F : Type} [Field F] {d : ℕ} (hd : d < ringChar F) (s : Fin (d + 1) → F) :
+    interpEval s 0 = s 0 := by
+  have h := Lagrange.eval_interpolate_at_node (s := univ) (v := node d) s (node_injective hd).injOn (mem_univ 0)
+  have h0 : node (F := F) d 0 = 0 := by simp [node]
+  rw [h0] at h
+  rw [interpEval_eq, roundPoly]
+  exact h
+
+/-- **The false-claim statement**: one variable, `f = 0` (degree `≤ 1`), the claimed sum `1 ≠ 0 = Σ f`. -/
+noncomputable def falseStmt16 : Unit → ((Fin 1 → GF16) → GF16) × GF16 := fun _ => (fun _ => 0, 1)
+
+/-- **The false-claim sumcheck**: degree `1`, one round, over `GF(16)`. -/
+noncomputable def gfSumcheckF : IOPComponent Unit (Fin 2 → GF16) Dg :=
+  sumcheckIOP (d := 1) gf16_char gf16Equiv falseStmt16 (0, 0)
+
+/-- The claim is false: `f = 0` has degree `≤ 1` and sums to `0 ≠ 1`. -/
+theorem gfSumcheckF_false : ¬ gfSumcheckF.lang () := by
+  rintro (h | h)
+  · exact h (fun _ _ => ⟨0, by simp, fun _ => by simp [falseStmt16]⟩)
+  · simp [falseStmt16, cubeSum] at h
+
+/-- The cheating round message: the values `0, 1`, which sum to the false claim `1`. -/
+noncomputable def cheatMsg16 : Fin 2 → GF16 := ![0, 1]
+
+/-- **The cheat is accepted** at a challenge digest deriving `0` (`s(0) = 0 = f(0)`): accepting the false claim is
+possible, so the event the theorem bounds is not empty by construction. -/
+theorem gfSumcheckF_cheat (d : Dg) (hd0 : fp2Field 4 (2 ^ 128) gf16Equiv d = 0) :
+    gfSumcheckF.accepts () [(cheatMsg16, [d])] := by
+  show cheatMsg16 0 + cheatMsg16 1 = 1 ∧ interpEval cheatMsg16 (fp2Field 4 (2 ^ 128) gf16Equiv d) = 0
+  refine ⟨by simp [cheatMsg16], ?_⟩
+  rw [hd0, interpEval_zero_node gf16_char]
+  simp [cheatMsg16]
+
+theorem exists_cheat_digest : ∃ d : Dg, fp2Field 4 (2 ^ 128) gf16Equiv d = 0 :=
+  fp2Field_surjective 4 (2 ^ 128) (by norm_num) gf16Equiv 0
+
+theorem card_msg16_le : Fintype.card (Fin 2 → GF16) ≤ 256 := by
+  rw [Fintype.card_fun, card_GF16, Fintype.card_fin]
+  norm_num
+
+/-- The cheating prover: no query, the false statement `()` with the cheating message. -/
+noncomputable def cheatProver16 : OC (ZK60.Exec.QB 64) Dg (Unit × List (Fin 2 → GF16) × Unit) :=
+  .ret ((), [cheatMsg16], ())
+
+/-- **`IOPComponent.fs_sound` applied to the false claim**, with the cheating prover. -/
+theorem sumcheck_fs_sound_false :
+    prH (fun H => ¬ gfSumcheckF.lang (cheatProver16.run H).1
+        ∧ (finCodec Unit (Fin 2 → GF16) (by simp) card_msg16_le).acceptsW gfSumcheckF.rounds gfSumcheckF.width
+          gfSumcheckF.width_pos gfSumcheckF.hasMsg cheatMsg16 (fun x τ (_ : Unit) => gfSumcheckF.accepts x τ)
+          bitChainDg H (cheatProver16.run H).1 (cheatProver16.run H).2.1 (cheatProver16.run H).2.2)
+      ≤ ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfSumcheckF.rounds, gfSumcheckF.err i
+        + collBound (0 + ℓW gfSumcheckF.rounds gfSumcheckF.width + 1) Dg
+        + collBound (0 + ℓW gfSumcheckF.rounds gfSumcheckF.width + 1 + 1) Dg :=
+  gfSumcheckF.fs_sound _ (by decide) bitChainDg cheatMsg16 _ (fun _ _ => le_rfl) 0 cheatProver16 trivial
+
+/-- **The evaluated bound is below `1`** (at most `4/16`). -/
+theorem sumcheck_false_bound_lt_one :
+    ((0 : ℕ) : ℝ≥0∞) * sumcheckErr (Fintype.card GF16) 1 4 + ∑ i ∈ range gfSumcheckF.rounds, gfSumcheckF.err i
+        + collBound (0 + ℓW gfSumcheckF.rounds gfSumcheckF.width + 1) Dg
+        + collBound (0 + ℓW gfSumcheckF.rounds gfSumcheckF.width + 1 + 1) Dg < 1 :=
+  fs_bound_lt_one 2 (by
+    show ∑ _i ∈ range 1, sumcheckErr (Fintype.card GF16) 1 4 ≤ _
+    rw [Finset.sum_range_one, sumcheckErr, card_GF16]
+    exact frac_bias_le 1 16 (by norm_num) (by norm_num)) (by norm_num) (by decide)
+
+end FalseClaim
 
 /-! ## The standard non-vacuity witness (D103 gate convention, `Lib/NonVacuity.lean`) -/
 
