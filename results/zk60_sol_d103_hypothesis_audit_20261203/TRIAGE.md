@@ -6,10 +6,10 @@ All **101** distinct `NO_NAMED_PRODUCER` heads are classified below, covering **
 | --- | ---: | ---: |
 | Generic | 23 | 751 |
 | Generic — external | 17 | 8,608 |
+| Generic — legacy | 1 | 14 |
 | Generic — root obligation | 1 | 99 |
 | Inline | 58 | 797 |
 | Suspicious — finite impossibility | 1 | 19 |
-| Suspicious — legacy | 1 | 14 |
 
 `Inline` means at least one actual construction, not that every index used at every call site is inhabited. `Generic` denotes externally supplied data, a validity interface, or a premise intentionally abstracted over by its caller. The **Root uses** column reports head occurrences on theorem signatures reached from the four registered proof roots. It is **not** a list of proven or unproven top-level premises. Names of the form `root=declaration` identify a constructor site on that root’s declaration slice.
 
@@ -17,7 +17,7 @@ All **101** distinct `NO_NAMED_PRODUCER` heads are classified below, covering **
 
 - **FSEnc has a real conditional impossibility.** [FSEncAudit.lean](FSEncAudit.lean) proves it for finite query types with nonempty statement, message and challenge types. The empty-challenge witness is a control. The 19 occurrences and the four-root reachability result are unchanged. This does not imply that all `FSEnc` instances, or all Fiat–Shamir encoding models, are empty.
 - **KeySep has concrete witnesses for the R13 and W16R2 Shieldstral T128 shape profiles.** The run transcript uses the shape's transcript tag. The native verifier's Merkle/opening path gets its tag from that same shape. The four derivation outputs have pairwise-distinct first bytes for each profile (R13 `01 b9 a7 6d`, W16R2 `cc ae de 12`, in transcript/column/leaf/node order). Independent one-chunk BLAKE3 readback matches the eight development-key pins in the Rust unit test before deriving these two sets. This does not prove separation for arbitrary profiles or make a universal Lean premise disappear. [KeySep](../../formal/ZK60Formal/HonestShieldZKVis.lean#L495), [run transcript](../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs#L1862), [shape tags](../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/shape.rs#L2412), [key derivation and pins](../../ops/zkp-mvp/gpu-metal/zkp-core/src/hashtag.rs#L90), [exact bytes](PROFILE_TAGS.tsv)
-- **Legacy RdBlkR13 is a separate head.** The old `rd_hdblk` takes `Nonempty (RdBlkR13 …)` as part of `hlink`. The R13 deployed bundle constructor returns `RdBlkR13B`, not that exact type. No occurrence in the four registered slices. The shorter-than-four obstruction comes from the old type's explicit length field, not from a missing name. [Legacy bundle](../../formal/ZK60Formal/RunDoomBlk.lean#L359), [current bundle builder](../../formal/ZK60Formal/RunBlkShieldInst.lean#L270)
+- **Legacy RdBlkR13 is inhabited at productive indices, with a reindexed schedule.** The Lean witness takes concrete `ShieldBlkRunData` and returns the exact old record at the same transcript, public block, and boundary planes. It freezes the observed header and reindexes the schedule lists. It does not prove the new schedule’s `RtKData.Valid` or discharge the old universal `hlink`. The legacy head is outside the four registered root slices. For transcripts shorter than four items, its explicit length field rules out an inhabitant. [Checked witness](LegacyR13.lean), [guard and axioms](LEGACY_CHECK.txt), [legacy bundle](../../formal/ZK60Formal/RunDoomBlk.lean#L359).
 - The separate finite `ChainEnc (PItem …)` result is **not one of these 101** because that head has nominal producers. A recorded constructor and an impossible specialization can coexist. [FiniteChainAudit.lean](FiniteChainAudit.lean)
 
 ## Evidence boundary
@@ -107,7 +107,7 @@ The integrated report supplies exact head names, counts, and production reachabi
 | `ZK60.Out.ArgRel` | 6 | Inline | — | `ZK60Formal.StageOutExtract`, `ZK60.StageX.out_sat_of_clauses` |
 | `ZK60.Out.OutPublic` | 75 | Generic | — | Caller next-token output tables, `CircuitOut.OutPublic` |
 | `ZK60.Out.OutPublic.Valid` | 19 | Generic | — | Explicit public-table, numeric and no-wrap bounds in `CircuitOut.OutPublic.Valid` |
-| `ZK60.ProtocolClassify.RdBlkR13` | 14 | Suspicious — legacy | — | `RunDoomBlk.rd_hdblk` takes a bundle furnished by `hlink`. For transcripts shorter than four items the index is impossible; no such conclusion for real transcripts |
+| `ZK60.ProtocolClassify.RdBlkR13` | 14 | Generic — legacy | — | Checked witness `legacyWitnessOfShieldRunData`, at the same productive runtime indices with a reindexed schedule. Legacy universal `hlink` remains conditional. |
 | `ZK60.ProtocolClassify.RhMW` | 11 | Inline | R13, W16R2 | `R13=ZK60.ProtocolClassify.rs_outc_M`; `W16R2=ZK60.ProtocolClassify.rs_outc_M` |
 | `ZK60.ProtocolClassify.RhOpW` | 22 | Inline | R13, W16R2 | `R13=ZK60.ProtocolClassify.rs_outc_opHG`; `W16R2=ZK60.ProtocolClassify.rh_blk_opHG_seg` |
 | `ZK60.ProtocolClassify.RhOpWM` | 22 | Inline | R13, W16R2 | `R13=ZK60.ProtocolClassify.eb_inc_opXG`; `W16R2=ZK60.ProtocolClassify.ex_inc_opXG` |

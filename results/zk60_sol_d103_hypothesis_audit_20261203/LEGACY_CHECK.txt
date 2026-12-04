@@ -1,0 +1,8 @@
+Legacy R13 compatibility check
+Rewritten main: 562f38edf5feae435aee15444c4d8f5e2327e394
+Guard 6c12e1aaaf24, exit 0, 16.55 seconds, 3.72 GiB peak RSS.
+Command from repository root: lake -d formal env lean results/zk60_sol_d103_hypothesis_audit_20261203/LegacyR13.lean
+
+'ZK60.D103.Triage.legacyShortNoWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZK60.D103.Triage.legacyFromExtended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZK60.D103.Triage.legacyWitnessOfShieldRunData' depends on axioms: [propext, Classical.choice, Quot.sound]
