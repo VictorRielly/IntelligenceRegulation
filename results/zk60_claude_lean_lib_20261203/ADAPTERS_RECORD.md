@@ -96,3 +96,23 @@ a function of its parameters (D103) and a witness that applies its main theorem 
   `ee2ad8578fb7` (11 owned, typed witnesses); AXIOMS OK `aa087668dd33` (578 modules, 24,039 declarations, only the
   three allowed); J4 `00952cdfa20c`, J5 `0ab5e53f46fc`. Name scan: 40 declarations, 0 duplicates, base-name hits only
   `nonVacuity`/`nonVacuitySpec`.
+
+## Sub-step 5: LogUp (`Lib/LogUp.lean`)
+
+- **`logupIOP`**: LogUp's two rounds as a component (`(β, γ)` then `α`, no message; messages of any type read through
+  `luForget`, so it composes on one transcript); claim: no looked-up tuple outside the table (`¬ luFalse`); state
+  `luSt`; verifier: some helpers pass every relation and the sum claim (`luAccept`, the helpers being the final
+  message); per-round error **`logupErr |F| N M p = (N + 2M − 1)/|F|·(1 + p/2^128)^4`** (`logupErr_eq`: `luEps`);
+  proof `logup_rbrWide`, unchanged; budget `2·logupErr`.
+- **`logup_fs_sound`**: Fiat–Shamir on any code chain through any codec, the helpers read as the final message
+  (`acceptsW_mono`); it replaces `FSLogUp.lean`'s `fs_logup_chain_sound`, whose chain hypothesis is vacuous (D103).
+- Witness (`GF(4)`, one lookup of the zero tuple in the table `{0}`, multiplicity `1`): at an `α` digest deriving `1`
+  the helpers `1, 1` pass (`LogUp.nonVacuity`); `logup_fs_sound_fixture` applies `logup_fs_sound`.
+- False-claim fixture (`GF(16)`, `p = 4`; over `GF(4)` two rounds of `2/4·(1 + p/2^128)^4` exceed `1`): the lookup
+  `(1, 0, 0, 0)` is not in `{0}` (`gfLogUpF_false`); with multiplicity `0`, an `α` digest deriving the table value `0`
+  lets the helpers `1, 1` pass (`gfLogUpF_cheat`, the zero-multiplicity pole); `logup_fs_sound_false`;
+  `logup_false_bound_lt_one` (errors `≤ 8/16`).
+- Committed as `e62ccb70f` before its gate (HOLD for the history rewrite). Gate afterwards, unchanged source: `cargo zk
+  lean` (v4, `gate.sh`) PASS: source 824 modules; build `38d809baa6bf`; NONVACUITY OK `5f3df03a5cd7` (12 owned, typed
+  witnesses); AXIOMS OK `6af2013f9b0a` (579 modules, 24,083 declarations, only the three allowed); J4 `e9f663b75517`,
+  J5 `52e80b17c82e`. Name scan: 33 declarations, 0 duplicates, base-name hits only `nonVacuity`/`nonVacuitySpec`.
