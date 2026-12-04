@@ -1,0 +1,49 @@
+name = "AeneasV434Spike"
+defaultTargets = ["Aeneas", "FieldBridge"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "AeneasMeta"
+precompileModules = true
+
+[[lean_lib]]
+name = "Aeneas"
+leanOptions = { weak.linter.dupNamespace = false }
+
+[[lean_lib]]
+name = "ZK60Formal"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "FieldSpikeWhile"
+
+[[lean_lib]]
+name = "FieldBridge"
+
+[[lean_lib]]
+name = "BatSpike"
+
+[[lean_lib]]
+name = "BatSpikeSplit"
+
+[[lean_lib]]
+name = "BatBridge"
+
+[[lean_lib]]
+name = "TranscriptSpikeSplit"
+
+[[lean_lib]]
+name = "TranscriptBridge"
+
+[[lean_lib]]
+name = "BatT5SpikeSplit"
+
+[[lean_lib]]
+name = "BatBridgeT5Core"
+
+[[lean_lib]]
+name = "BatBridgeT5"
