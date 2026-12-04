@@ -777,3 +777,4 @@ import ZK60Formal.Lib.Refusal
 import ZK60Formal.Lib.SegmentRun
 import ZK60Formal.Lib.SegmentRun.Trace
 import ZK60Formal.Lib.SegmentRun.Honest
+import ZK60Formal.Lib.SegmentRun.W16R2Honest
