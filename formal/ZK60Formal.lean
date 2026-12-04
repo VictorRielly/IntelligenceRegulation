@@ -774,3 +774,4 @@ import ZK60Formal.Lib.MaskOpening
 import ZK60Formal.Lib.MerkleCommit
 import ZK60Formal.Lib.Transcript
 import ZK60Formal.Lib.Refusal
+import ZK60Formal.Lib.SegmentRun
