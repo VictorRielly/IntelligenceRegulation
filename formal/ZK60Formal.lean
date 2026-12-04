@@ -768,3 +768,6 @@ import ZK60Formal.Lib.Sumcheck
 import ZK60Formal.Lib.SumcheckVariants
 import ZK60Formal.Lib.ZeroCheck
 import ZK60Formal.Lib.Batch
+import ZK60Formal.Lib.TowerHiding
+import ZK60Formal.B6bTowerChain
+import ZK60Formal.B6bTowerComponent

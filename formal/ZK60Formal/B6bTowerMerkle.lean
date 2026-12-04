@@ -91,7 +91,7 @@ no salt is reused (one `coins.salt()` per column, per tree), every column hash a
 kind, every opened leaf's content is in milestone 2's view, and no challenge is derived from a hidden value without a
 salted commitment in between (above).
 -/
-import ZK60Formal.B6bTowerHiding
+import ZK60Formal.B6bTowerChain
 
 namespace ZK60.B6b
 
