@@ -780,3 +780,5 @@ import ZK60Formal.Lib.BlockVerifier
 import ZK60Formal.Lib.TowerHiding
 import ZK60Formal.B6bTowerChain
 import ZK60Formal.B6bTowerComponent
+import ZK60Formal.Lib.FSChainHit
+import ZK60Formal.Lib.FSChain
