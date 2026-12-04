@@ -211,17 +211,45 @@ theorem batchGood_zero (U : K) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
     BatchGood U enc e rowOf colOf (zeroBatch rows width Fp2.zero tr) (0 : R → ι → K) :=
   ⟨close_zero enc e, by rw [batchClaim_zeroBatch]; exact (ZK60.B6b.TowerExec.toK_zero U).symm⟩
 
-/-- **Failure fixture**: with zero weights and the target `U ≠ 0` (`fp2U`), `BatchGood` fails on every table, so the
-later rungs' event's `¬ BatchGood` conjunct has a member. -/
-theorem batchGood_fail (U : K) (hU : U ^ 2 = algebraMap GF K 7) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
+/-- **Failure fixture**, for any `U ≠ 0`: with zero weights and the target `fp2U` (read as `U`), `BatchGood` fails on
+every table, so the later rungs' event's `¬ BatchGood` conjunct has a member. -/
+theorem batchGood_fail_ne (U : K) (hU0 : U ≠ 0) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
     (rowOf : ℕ → R) (colOf : ℕ → μ) (rows width : ℕ) (tr : Tr) (V : R → ι → K) :
     ¬ BatchGood U enc e rowOf colOf (zeroBatch rows width fp2U tr) V := by
   rintro ⟨-, h⟩
   rw [batchClaim_zeroBatch] at h
   change (0 : K) = fp2U.toK U at h
   rw [toK_fp2U] at h
-  exact u_ne_zero_of_sq U hU h.symm
+  exact hU0 h.symm
+
+/-- **Failure fixture** at J's field (`U² = 7`). -/
+theorem batchGood_fail (U : K) (hU : U ^ 2 = algebraMap GF K 7) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
+    (rowOf : ℕ → R) (colOf : ℕ → μ) (rows width : ℕ) (tr : Tr) (V : R → ι → K) :
+    ¬ BatchGood U enc e rowOf colOf (zeroBatch rows width fp2U tr) V :=
+  batchGood_fail_ne U (u_ne_zero_of_sq U hU) enc e rowOf colOf rows width tr V
 
 end Fixture
 
 end ZK60.Lib.SegmentRun.JTower
+
+namespace ZK60.Lib.SegmentRun.JTowerSound.W2Good
+
+open ZK60.Exec ZK60.Exec.Block ZK60.Lib.SegmentRun.JTower
+open ZK60.Circuit (GF)
+
+/-- The component's non-vacuity (gate convention): over the Goldilocks field (`μ = ι = R = Fin 1`, `enc = id`, the
+zero table), `BatchGood` HOLDS for the zero-weight, zero-target batch on every transcript (premise), and FAILS for the
+zero-weight batch with target `fp2U` at `U = 1` (`batchGood_fail_ne`: the later rungs' event's `¬ BatchGood`
+conjunct inhabited). -/
+noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := Unit
+  premises _ := ∀ tr : Tr, BatchGood (1 : GF) (LinearMap.id : (Fin 1 → GF) →ₗ[GF] (Fin 1 → GF)) 0
+    (fun _ => (0 : Fin 1)) (fun _ => (0 : Fin 1)) (zeroBatch 1 1 Fp2.zero tr) (0 : Fin 1 → Fin 1 → GF)
+  honestAccepts _ := ∀ tr : Tr, ¬ BatchGood (1 : GF) (LinearMap.id : (Fin 1 → GF) →ₗ[GF] (Fin 1 → GF)) 0
+    (fun _ => (0 : Fin 1)) (fun _ => (0 : Fin 1)) (zeroBatch 1 1 fp2U tr) (0 : Fin 1 → Fin 1 → GF)
+
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(), fun tr => batchGood_zero (1 : GF) _ 0 _ _ 1 1 tr,
+    fun tr => batchGood_fail_ne (1 : GF) one_ne_zero _ 0 _ _ 1 1 tr _⟩
+
+end ZK60.Lib.SegmentRun.JTowerSound.W2Good

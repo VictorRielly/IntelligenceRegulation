@@ -30,6 +30,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.JRunSound
 import ZK60Formal.B6bFirstExtract
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -170,11 +171,12 @@ theorem u_ne_zero_of_sq (U : K) (hU : U ^ 2 = algebraMap GF K 7) : U ≠ 0 := by
 /-- The fixture's accumulator: one A claim of value `U` (`fp2U`) and nothing else. -/
 def fixAcc : Acc := { claims := { a := [⟨[], fp2U⟩] } }
 
-/-- **Failure fixture** (member of the reduced event's statement part): for EVERY block parameters `P` (so at J's
-installed ones), with zero coefficient tables (every claim's semantics `0`) and the claim of value `U ≠ 0`,
-`TowerTrue` fails, and through `not_src_of_not_tower` the bind's statement is false of the extracted table. -/
-theorem src_fixture {L : ℕ} {μ ι : Type} [Fintype μ] [Fintype ι] {kr : ℕ} (U : K)
-    (hU : U ^ 2 = algebraMap GF K 7) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
+/-- **Failure fixture**, for any `U ≠ 0` (member of the reduced event's statement part): for EVERY block parameters
+`P` (so at J's installed ones), with zero coefficient tables (every claim's semantics `0`) and one A claim of value
+`U` (`fp2U`), `TowerTrue` fails, and through `not_src_of_not_tower` the bind's statement is false of the extracted
+table. -/
+theorem src_fixture_ne {L : ℕ} {μ ι : Type} [Fintype μ] [Fintype ι] {kr : ℕ} (U : K) (hU0 : U ≠ 0)
+    (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
     (Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K) (io : Cuts3 L → RootsO → Cm → Block.ZClaim → K)
     (P : BlockParams) (cu : Cuts3 L) (rt : RootsO) :
     ¬ TowerTrue U P (tieCsX (fun _ _ _ _ => 0) enc e Vx io cu rt) fixAcc
@@ -185,8 +187,17 @@ theorem src_fixture {L : ℕ} {μ ι : Type} [Fintype μ] [Fintype ι] {kr : ℕ
     have h0 : tieCsX (fun _ _ _ _ => (0 : K)) enc e Vx io cu rt .a ⟨[], fp2U⟩ = 0 := by
       simp [tieCsX, firstCsX, ZK60.B6b.firstDot]
     rw [h0, toK_fp2U] at h1
-    exact u_ne_zero_of_sq U hU h1.symm
+    exact hU0 h1.symm
   exact ⟨hnt, not_src_of_not_tower U (fun _ _ _ _ => 0) enc e Vx _ (tieCsX_tie _ enc e Vx io) P fixAcc cu rt hnt⟩
+
+/-- **Failure fixture** at J's field (`U² = 7`). -/
+theorem src_fixture {L : ℕ} {μ ι : Type} [Fintype μ] [Fintype ι] {kr : ℕ} (U : K)
+    (hU : U ^ 2 = algebraMap GF K 7) (enc : (μ → K) →ₗ[K] (ι → K)) (e : ℕ)
+    (Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K) (io : Cuts3 L → RootsO → Cm → Block.ZClaim → K)
+    (P : BlockParams) (cu : Cuts3 L) (rt : RootsO) :
+    ¬ TowerTrue U P (tieCsX (fun _ _ _ _ => 0) enc e Vx io cu rt) fixAcc
+      ∧ ¬ ZK60.B6b.FirstSrcGood enc e (towerC (fun _ _ _ _ => 0) P fixAcc) (towerV U P fixAcc) (Vx cu rt) :=
+  src_fixture_ne U (u_ne_zero_of_sq U hU) enc e Vx io P cu rt
 
 end Fixture
 
@@ -223,3 +234,35 @@ theorem evFirst_empty_of_false (U : K) (key : Option Dig) (domain : List UInt8)
 end Split
 
 end ZK60.Lib.SegmentRun.JTower
+
+namespace ZK60.Lib.SegmentRun.JTowerSound
+
+open ZK60.Exec ZK60.Exec.Block ZK60.J.Blk ZK60.J.Run ZK60.Lib.SegmentRun.JTower
+open ZK60.Circuit (GF)
+
+/-- The fixture's zero coefficient tables (`kr = 0`, `μ = Fin 1`). -/
+abbrev nvCoef : Cm → Block.ZClaim → (Fin 0 → Bool) → Fin 1 → GF := fun _ _ _ _ => 0
+/-- The fixture's code: the identity on `Fin 1 → GF`. -/
+abbrev nvEnc : (Fin 1 → GF) →ₗ[GF] (Fin 1 → GF) := LinearMap.id
+/-- The fixture's extracted table: zero. -/
+abbrev nvVx : Cuts3 0 → RootsO → (Fin 0 → Bool) → Fin 1 → GF := fun _ _ _ _ => 0
+/-- The fixture's IO semantics: zero. -/
+abbrev nvIo : Cuts3 0 → RootsO → Cm → Block.ZClaim → GF := fun _ _ _ _ => 0
+
+/-- The component's non-vacuity (gate convention): one concrete instance over the Goldilocks field (`μ = ι = Fin 1`,
+`enc = id`, the zero table, zero coefficient tables, `U = 1`) whose tie `CsTie` HOLDS (premise) and on which, for
+every block parameters `P`, a false tower claim makes the bind's statement false (`src_fixture_ne`, the reduced
+event's third conjunct inhabited). -/
+noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := Unit
+  premises _ := CsTie nvCoef nvEnc 0 nvVx (tieCsX nvCoef nvEnc 0 nvVx nvIo)
+  honestAccepts _ := ∀ P : BlockParams,
+    ¬ TowerTrue (1 : GF) P (tieCsX nvCoef nvEnc 0 nvVx nvIo ([], [], []) (none, none, none)) fixAcc
+      ∧ ¬ ZK60.B6b.FirstSrcGood nvEnc 0 (towerC nvCoef P fixAcc) (towerV (1 : GF) P fixAcc)
+        (nvVx ([], [], []) (none, none, none))
+
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨(), tieCsX_tie nvCoef nvEnc 0 nvVx nvIo,
+    fun P => src_fixture_ne (1 : GF) one_ne_zero nvEnc 0 nvVx nvIo P ([], [], []) (none, none, none)⟩
+
+end ZK60.Lib.SegmentRun.JTowerSound
