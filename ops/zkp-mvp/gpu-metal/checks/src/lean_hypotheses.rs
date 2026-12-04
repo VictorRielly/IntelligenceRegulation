@@ -26,6 +26,7 @@ struct Inventory {
     inputs: BTreeSet<[String; 7]>,
     producers: BTreeMap<String, BTreeSet<[String; 4]>>,
     unknown: BTreeSet<[String; 5]>,
+    skipped: BTreeSet<[String; 3]>,
 }
 
 fn cols<const N: usize>(line: &str) -> Result<[String; N], String> {
@@ -62,6 +63,14 @@ impl Inventory {
                     }
                     local.unknown.insert([m, thm, i, binder, ty]);
                 }
+                "HYP_DECL_UNKNOWN" => {
+                    let [_, m, decl, limit] = cols(line)?;
+                    if !expected.contains(&m) || !matches!(limit.as_str(), "heartbeat" | "recursion-depth")
+                        || !local.skipped.insert([m, decl, limit])
+                    {
+                        return Err("invalid or duplicate unscanned declaration".into());
+                    }
+                }
                 "HYP_MODULE" => {
                     let [_, m] = cols(line)?;
                     if !seen.insert(m) {
@@ -69,19 +78,20 @@ impl Inventory {
                     }
                 }
                 "HYP_BATCH_DONE" => {
-                    let [_, modules, rows] = cols(line)?;
-                    if done.replace((modules, rows)).is_some() {
+                    let [_, modules, rows, skipped] = cols(line)?;
+                    if done.replace((modules, rows, skipped)).is_some() {
                         return Err("duplicated hypothesis-scan footer".into());
                     }
                 }
                 _ => {}
             }
         }
-        if seen != expected || done != Some((modules.len().to_string(), local.inputs.len().to_string())) {
+        if seen != expected || done != Some((modules.len().to_string(), local.inputs.len().to_string(), local.skipped.len().to_string())) {
             return Err("incomplete hypothesis-scan coverage or row count".into());
         }
         self.inputs.extend(local.inputs);
         self.unknown.extend(local.unknown);
+        self.skipped.extend(local.skipped);
         for (head, rows) in local.producers {
             self.producers.entry(head).or_default().extend(rows);
         }
@@ -238,6 +248,7 @@ fn scan_roots(run: &mut Run, guard: Guard, formal: &str) -> Result<BTreeMap<Stri
 }
 
 fn write_report(out: &Path, inv: &Inventory, complete: bool, roots: &BTreeMap<String, Root>) -> Result<(), String> {
+    let complete = complete && inv.skipped.is_empty();
     let mut providers = "head\tmodule\tdeclaration\tkind\tresult\n".to_owned();
     for (head, rows) in &inv.producers {
         for [m, d, kind, ty] in rows {
@@ -246,6 +257,7 @@ fn write_report(out: &Path, inv: &Inventory, complete: bool, roots: &BTreeMap<St
     }
     let mut report = "module\ttheorem\tordinal\tbinder\tstructure\tknown_family\tnominal_support\tproduction_theorem_reachable\tproduction_nominal_provider\tproduction_constructor_site\tbinder_type\n".to_owned();
     let mut unresolved = "module\ttheorem\tordinal\tbinder\tbinder_type\n".to_owned();
+    let mut skipped = "module\tdeclaration\tresource_limit\n".to_owned();
     let mut absent = BTreeMap::new();
     let mut families = BTreeMap::new();
     let mut found_in_roots = BTreeMap::new();
@@ -274,11 +286,15 @@ fn write_report(out: &Path, inv: &Inventory, complete: bool, roots: &BTreeMap<St
     for row in &inv.unknown {
         let _ = writeln!(unresolved, "{}", row.join("\t"));
     }
+    for row in &inv.skipped {
+        let _ = writeln!(skipped, "{}", row.join("\t"));
+    }
+    fs::write(out.join("hypothesis-skipped.tsv"), skipped).map_err(|e| e.to_string())?;
     fs::write(out.join("hypotheses.tsv"), report).map_err(|e| e.to_string())?;
     fs::write(out.join("hypothesis-producers.tsv"), providers).map_err(|e| e.to_string())?;
     fs::write(out.join("hypothesis-unresolved.tsv"), unresolved).map_err(|e| e.to_string())?;
-    println!("zk lean STRUCTURE HYPOTHESES INFO (advisory, {} inventory): {} typed inputs, {} heads without named project producer in covered objects, {} unresolved/dependent inputs",
-             if complete { "complete object" } else { "INCOMPLETE" }, inv.inputs.len(), absent.len(), inv.unknown.len());
+    println!("zk lean STRUCTURE HYPOTHESES INFO (advisory, {} inventory): {} typed inputs, {} heads without named project producer in covered objects, {} unresolved/dependent inputs, {} unscanned declarations",
+             if complete { "complete object" } else { "INCOMPLETE" }, inv.inputs.len(), absent.len(), inv.unknown.len(), inv.skipped.len());
     for (family, reason) in KNOWN_EMPTY {
         let count = families.get(family).copied().unwrap_or(0);
         println!("   {family}: {count} binder occurrences; PROVED UNINHABITED under {reason}");
@@ -353,13 +369,31 @@ mod tests {
                     HYP\tZK60Formal.Fixture\tF.p\t2\tc\tChainEnc\tPItemChainEnc\tChainEnc (PItem X M) Q D\n\
                     PRODUCER\tZK60Formal.Fixture\tF.ax\tFSEnc\taxiom\tFSEnc X M Ch Q\n\
                     PRODUCER\tZK60Formal.Fixture\tF.code\tChainEnc\tclosed\tChainEnc Other Q D\n\
-                    HYP_MODULE\tZK60Formal.Fixture\nHYP_BATCH_DONE\t1\t2\n";
+                    HYP_MODULE\tZK60Formal.Fixture\nHYP_BATCH_DONE\t1\t2\t0\n";
         project.collect(text, &modules).unwrap();
         assert_eq!(project.inputs.len(), 2);
         assert_eq!(project.named("FSEnc").count(), 0);
         assert_eq!(project.named("ChainEnc").next().unwrap()[3], "ChainEnc Other Q D");
         assert!(project.collect(&text.replace("DONE\t1\t2", "DONE\t1\t0"), &modules).is_err());
         assert!(project.collect(&text.replace("HYP_MODULE\tZK60Formal.Fixture\n", ""), &modules).is_err());
+    }
+
+    #[test]
+    fn a_bounded_declaration_is_visible_and_invalidates_nominal_absence() {
+        let mut project = Inventory::default();
+        let modules = vec!["ZK60Formal.Fixture".into()];
+        let text = "HYP\tZK60Formal.Fixture\tF.t\t1\tc\tFSEnc\tFSEnc\tFSEnc X M Ch Q\n\
+                    HYP_DECL_UNKNOWN\tZK60Formal.Fixture\tF.big\theartbeat\n\
+                    HYP_MODULE\tZK60Formal.Fixture\nHYP_BATCH_DONE\t1\t1\t1\n";
+        project.collect(text, &modules).unwrap();
+        assert_eq!(project.skipped.len(), 1);
+        assert!(project.collect(&text.replace("DONE\t1\t1\t1", "DONE\t1\t1\t0"), &modules).is_err());
+        let d = std::env::temp_dir().join(format!("zk-hypothesis-bounded-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        write_report(&d, &project, true, &BTreeMap::new()).unwrap();
+        assert!(fs::read_to_string(d.join("hypotheses.tsv")).unwrap().contains("UNKNOWN_PARTIAL_SCAN"));
+        assert!(fs::read_to_string(d.join("hypothesis-skipped.tsv")).unwrap().contains("F.big\theartbeat"));
+        fs::remove_dir_all(d).unwrap();
     }
 
     #[test]

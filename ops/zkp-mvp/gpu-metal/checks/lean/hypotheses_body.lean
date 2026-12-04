@@ -37,12 +37,20 @@ private def mode (binders : Array Expr) (head : Name) (ci : ConstantInfo) : Meta
     if structureHead? env ty == some head then return "requires-same-head"
   return "conditional"
 
-private def inspect (env : Environment) (owner : Name) (ci : ConstantInfo) : MetaM Nat := do
+private structure Inspection where
+  records : Array String := #[]
+  inputs : Nat := 0
+  deriving Inhabited
+
+private def inspect (env : Environment) (owner : Name) (ci : ConstantInfo) : MetaM Inspection := do
   match ci with
   | .thmInfo _ | .defnInfo _ | .opaqueInfo _ | .axiomInfo _ =>
     let n := ci.name
-    forallTelescopeReducing ci.type fun xs result => do
+    -- Do not unfold arbitrary computational conclusions while exposing a
+    -- telescope. The reducible aliases are enough for a nominal census.
+    withTransparency .reducible <| forallTelescopeReducing ci.type fun xs result => do
       let mut found := 0
+      let mut records := #[]
       if (match ci with | .thmInfo _ => true | _ => false) && !n.isInternal &&
          !n.toString.startsWith "_private." then
         for i in [0:xs.size] do
@@ -50,10 +58,10 @@ private def inspect (env : Environment) (owner : Name) (ci : ConstantInfo) : Met
           let ty ← withTransparency .reducible (whnf binder.type)
           if let some h := structureHead? env ty then
             let family := (family? ty).getD "-"
-            IO.println s!"HYP\t{field owner}\t{field n}\t{i}\t{field binder.userName}\t{field h}\t{family}\t{← describe ty}"
+            records := records.push s!"HYP\t{field owner}\t{field n}\t{i}\t{field binder.userName}\t{field h}\t{family}\t{← describe ty}"
             found := found + 1
           else if ty.getAppFn.isFVar || ty.isForall || ty.hasMVar then
-            IO.println s!"HYP_UNKNOWN\t{field owner}\t{field n}\t{i}\t{field binder.userName}\t{← describe ty}"
+            records := records.push s!"HYP_UNKNOWN\t{field owner}\t{field n}\t{i}\t{field binder.userName}\t{← describe ty}"
       let result ← withTransparency .reducible (whnf result)
       if !env.isProjectionFn n then
         if let some h := structureHead? env result then
@@ -63,21 +71,37 @@ private def inspect (env : Environment) (owner : Name) (ci : ConstantInfo) : Met
           -- ctor and its use in the generated body in addition to the name.
           unless n == mkFlatCtorOfStructCtorName ctor &&
               (ci.value? true).any (fun v => v.getUsedConstants.contains ctor) do
-            IO.println s!"PRODUCER\t{field owner}\t{field n}\t{field h}\t{← mode xs h ci}\t{← describe result}"
-      return found
-  | _ => pure 0
+            records := records.push s!"PRODUCER\t{field owner}\t{field n}\t{field h}\t{← mode xs h ci}\t{← describe result}"
+      return ⟨records, found⟩
+  | _ => pure {}
 
 def inventory (modules : List Name) : MetaM Unit := do
   let env ← getEnv
   let mut n := 0
+  let mut skipped := 0
   for m in modules do
     let some idx := env.getModuleIdx? m | throwError "object not loaded: {m}"
     for c in env.header.moduleData[idx.toNat]!.constNames do
       if env.getModuleIdxFor? c != some idx then continue
       let some ci := env.find? c | throwError "object constant not present: {m}.{c}"
-      n := n + (← inspect env m ci)
+      -- A single large declaration cannot monopolize the advisory stage.
+      -- Emit records only after this declaration finishes, so no partial
+      -- rows can disagree with the batch footer if a resource limit fires.
+      let result ← tryCatchRuntimeEx
+        (Core.withCurrHeartbeats <| withTheReader Core.Context
+          (fun ctx => { ctx with maxHeartbeats := 100000000 }) <| some <$> inspect env m ci)
+        (fun e => do
+          unless e.isRuntime do throw e
+          let limit := if e.isMaxHeartbeat then "heartbeat" else "recursion-depth"
+          IO.println s!"HYP_DECL_UNKNOWN\t{field m}\t{field c}\t{limit}"
+          return none)
+      if let some report := result then
+        for row in report.records do IO.println row
+        n := n + report.inputs
+      else
+        skipped := skipped + 1
     IO.println s!"HYP_MODULE\t{field m}"
-  IO.println s!"HYP_BATCH_DONE\t{modules.length}\t{n}"
+  IO.println s!"HYP_BATCH_DONE\t{modules.length}\t{n}\t{skipped}"
 
 private def objOwner (env : Environment) (n : Name) : Option Name := do
   let i ← env.getModuleIdxFor? n
