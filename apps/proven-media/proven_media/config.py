@@ -98,9 +98,6 @@ AUDIENCES = {
     "minor": {"name": "Minor (under 18)", "restricted": ["sexual", "violence", "hate"], "custom": False},
 }
 
-# the app's publisher signing key for the proof manifests (Ed25519, LOCAL DEV KEY, 0600; no real keys)
-SIGNING_KEY = PRIVATE_DIR / "publisher-dev-ed25519.key"
-
 # ---- limits of the demo
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 IMAGE_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}

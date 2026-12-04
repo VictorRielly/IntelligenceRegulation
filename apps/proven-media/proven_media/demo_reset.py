@@ -1,7 +1,7 @@
 """Archive a finished demo's database and empty its feed without rescreening.
 
 This is an operator reset, not content erasure. Receipts, private job files,
-screening reservations, app keys, wallet configuration and chain history stay.
+screening reservations, app keys, public testnet configuration and chain history stay.
 No app worker, publisher, RPC client or prover is initialized here.
 """
 from contextlib import ExitStack, closing, contextmanager
