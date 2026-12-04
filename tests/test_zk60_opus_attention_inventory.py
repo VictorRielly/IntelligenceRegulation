@@ -302,7 +302,7 @@ class Record(unittest.TestCase):
         # O4 is an archived inventory, not a claim about every later checkout.
         # The fresh IO profile changes shared zk/private_seam source; rewriting
         # O4's hashes would incorrectly relabel its historical review evidence.
-        self.assertEqual(rec["source_commit"], "b41d036")
+        self.assertEqual(rec["source_commit"], "2585d69")  # b41d036 before the 2026-12-04 history rewrite
         for rel, digest in rec["source_sha256"].items():
             source = subprocess.check_output(
                 ["git", "show", rec["source_commit"] + ":" + rel], cwd=ROOT)

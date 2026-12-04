@@ -12379,7 +12379,7 @@
     },
     "today": "NO mask exists: attention commits with pcs::commit and opens with pcs::open (attention.rs:2866-2885, :3213-3238); there is no mask row, no pad, no salt, no CFS mask and no hiding commitment anywhere on the attention path. Every row of this table is what a mask WOULD have to cover, not what one covers."
   },
-  "source_commit": "b41d036",
+  "source_commit": "2585d69",
   "source_sha256": {
     "hashline/src/attention.rs": "c5ae80ddc909aae40b9ec6b9766e5634cf3dc13172e8902f8f2dc33c77cdf979",
     "hashline/src/attention_schedule.rs": "e6f818d784587fa02ea9c3d189b0294e6cf2a69e0127de460b4a4002ab877bb9",

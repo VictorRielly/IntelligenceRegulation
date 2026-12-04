@@ -1,5 +1,4 @@
-"""Publication of accepted proofs (D39 (2)), shaped to the feasibility report's interface
-(`results/zk60_chain_publication_20261021/REPORT.md` §5-§7):
+"""Publication of accepted proofs, shaped to this interface:
 
     publish(record: PublicationRecord) -> AnchorRef
     resolve(anchor_ref) -> {"manifest", "statement", ...}

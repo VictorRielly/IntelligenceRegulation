@@ -59,6 +59,8 @@ ops/zkp-mvp/candidate/
 
 # Personal and non-technical material is kept outside the repository.
 results/zk60_funding_*/
+# Agent coordination log: local only, never published (console, 2026-12-04).
+ops/zkp-mvp/RECOVERY_COORDINATION.md
 docs/zkmatrix-poc/ZK60_FUNDING_PLAN.md
 **/cv/
 

@@ -9,7 +9,7 @@ We welcome attempts to break it. We are especially interested in:
 - anything a receipt reveals about the hidden inputs, outputs or activations (a privacy break);
 - a gap between the Lean statements in `formal/ZK60Formal/Statements.lean` and what the code does.
 
-**How to report:** email VictorRielly@users.noreply.github.com with the subject "SECURITY", or use GitHub's private vulnerability
-reporting on this repository if it is enabled. Please include the commit, the profile, and a way to reproduce the
+**How to report:** use GitHub's private vulnerability reporting on this repository (the Security tab, "Report a
+vulnerability"). Please include the commit, the profile, and a way to reproduce the
 issue. Please do not open a public issue for an unfixed break. We will acknowledge reports and credit the reporter
 unless they ask us not to.

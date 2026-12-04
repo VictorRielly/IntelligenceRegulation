@@ -40,7 +40,7 @@ def main():
         raise RuntimeError("Research schedule changed unexpectedly")
     evidence = {"before": before, "after": after,
                 "requested_model": explorer.AGENT_MODEL, "schedule_preserved": True}
-    out = ROOT / "results/zk60_techweek_20260929/research-model-reload.json"
+    out = ROOT / "results/zk60_explorer_reload/research-model-reload.json"
     out.write_text(json.dumps(evidence, indent=2) + "\n")
     print(json.dumps(evidence, indent=2))
 

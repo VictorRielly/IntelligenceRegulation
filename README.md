@@ -7,7 +7,6 @@ safety classifier's verdict) without seeing the prompt, the answer or anything c
 - **P1 (current):** inputs, outputs and every intermediate activation are hidden; the model weights are public.
 - **P3 (later):** the weights are hidden too.
 
-Why we are doing this: [docs/VISION.md](docs/VISION.md).
 
 > **Research prototype.** It has not been audited, and no proof made with it is in production use. Our rule
 > (decision D63) is that nothing goes into production before its soundness and zero-knowledge statements are proved
@@ -173,4 +172,4 @@ weights are not included; they are fetched pinned and used under their own licen
 
 ## Contact
 
-Victor Rielly, VictorRielly@users.noreply.github.com.
+Victor Rielly ([VictorRielly](https://github.com/VictorRielly) on GitHub). Security reports: see `SECURITY.md`.

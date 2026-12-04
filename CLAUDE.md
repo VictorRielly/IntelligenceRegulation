@@ -35,14 +35,14 @@ lane launch. In short:
   (`docs/zkmatrix-poc/ZK60_METAL_PORT_PLAN.md`).
 - About 446 GiB of large files (each > 1 MiB) and everything kept outside
   the repo (`/home/victor/zk60-artifacts`, owner-private keys, salts and
-  openings) stayed on the laptop. `SNAPSHOT_20261017_EXCLUDED_LARGE_FILES.json`
-  lists the in-repo ones with hashes.
+  openings) stayed on the laptop.
 - The 2026-10-30 HOLD was for the Windows restart; lanes resume from here.
 
 **Crash recovery, 2026-09-30 UTC:** Victor requested coordination between
 both interactive Codex sessions and Claude after the WSL restart. Before a
 native build/proof or checkpoint calibration, read and acknowledge
-`ops/zkp-mvp/RECOVERY_COORDINATION.md`. It records exclusive file ownership,
+`ops/zkp-mvp/RECOVERY_COORDINATION.md` (a local, git-ignored file since 2026-12-04;
+it is not published). It records exclusive file ownership,
 the shared resource-guard review and launch hold. Builds and proofs need one
 common memory-heavy lock plus admission/caps; separate build/proof locks alone
 permit unsafe overlap. Do not start a second researcher or relaunch a run
