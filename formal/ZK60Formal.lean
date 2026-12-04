@@ -799,3 +799,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.CensusFold
 import ZK60Formal.Lib.SegmentRun.JHonest.StageSlot
 import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
+import ZK60Formal.Lib.SegmentRun.JPrivacy
+import ZK60Formal.Lib.SegmentRun.JPrivacy.Leakage
+import ZK60Formal.Lib.SegmentRun.JPrivacy.Schedule
+import ZK60Formal.Lib.SegmentRun.JPrivacy.TowerView
+import ZK60Formal.Lib.SegmentRun.JTowerSound
+import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
