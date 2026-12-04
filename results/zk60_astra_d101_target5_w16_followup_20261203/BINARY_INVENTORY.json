@@ -1,0 +1,161 @@
+{
+  "arms": {
+    "P": {
+      "driver": {
+        "variant": "P",
+        "pin": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+        "programs": {
+          "metal": {
+            "sha256": "778666db204da764d2e76b9966474b6c54f497e028c6cdac5171e64cf88a51d8",
+            "bytes": 4461504
+          },
+          "cpu": {
+            "sha256": "4642a8c22db4e0c70b004d6235a3fcb8e7b33b8bbffdb28e6ee1ec4c3c1ec6ca",
+            "bytes": 3581296
+          }
+        },
+        "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+        "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+        "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "planes": 52
+        },
+        "warm": 1,
+        "measured": 9,
+        "threads": {
+          "prove": 8,
+          "check": 4
+        },
+        "profile": "W16R2"
+      },
+      "binaries": {
+        "cpu": {
+          "length": 2754048,
+          "virtual_address": 4294969400,
+          "file_offset": 2104,
+          "text_sha256": "6d5642683dbc2eb4ab24cf48e9f05a7dd2b2879a6a2a6191dff8a5d7e085374a",
+          "executable_bytes": 3581296,
+          "sha256": "4642a8c22db4e0c70b004d6235a3fcb8e7b33b8bbffdb28e6ee1ec4c3c1ec6ca"
+        },
+        "metal": {
+          "length": 3337372,
+          "virtual_address": 4294969816,
+          "file_offset": 2520,
+          "text_sha256": "cd541a6ccd771178e3c4ba4617e3890a87bfd86678be0fc891939c0cc74172e1",
+          "executable_bytes": 4461504,
+          "sha256": "778666db204da764d2e76b9966474b6c54f497e028c6cdac5171e64cf88a51d8"
+        }
+      }
+    },
+    "C": {
+      "driver": {
+        "variant": "C",
+        "pin": "2ab2c4881becab0637ede793ba81742b671b447f",
+        "programs": {
+          "metal": {
+            "sha256": "870faebbab3fdf826b1506a98d0419d0a8fae510eab14daf0974a2aaf8ce34ff",
+            "bytes": 4462368
+          },
+          "cpu": {
+            "sha256": "92b160d2fb842d4a733a679ad6e5571652c41f69dacf3f9bd53420236d4c46b1",
+            "bytes": 3582176
+          }
+        },
+        "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+        "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+        "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "planes": 52
+        },
+        "warm": 1,
+        "measured": 9,
+        "threads": {
+          "prove": 8,
+          "check": 4
+        },
+        "profile": "W16R2"
+      },
+      "binaries": {
+        "cpu": {
+          "length": 2759328,
+          "virtual_address": 4294969400,
+          "file_offset": 2104,
+          "text_sha256": "fa6e6c105bbadc8f9034d0426d159bfacdba8e52fd9d07460fc44e9a7075c294",
+          "executable_bytes": 3582176,
+          "sha256": "92b160d2fb842d4a733a679ad6e5571652c41f69dacf3f9bd53420236d4c46b1"
+        },
+        "metal": {
+          "length": 3342652,
+          "virtual_address": 4294969816,
+          "file_offset": 2520,
+          "text_sha256": "e350f4506ce97238787a90ca4e77e8367eb86328c98e07e318004c2002686a02",
+          "executable_bytes": 4462368,
+          "sha256": "870faebbab3fdf826b1506a98d0419d0a8fae510eab14daf0974a2aaf8ce34ff"
+        }
+      }
+    },
+    "L": {
+      "driver": {
+        "variant": "L",
+        "pin": "974e02e1b8ba866b670e2fb3c942c0e8ea872228695fcca1e6b396d08bbfe5d3",
+        "programs": {
+          "metal": {
+            "sha256": "e4003dde02d91c8bd0f1b8d06c077cb9c18307eb52423aa4e42e04f26d734712",
+            "bytes": 4461648
+          },
+          "cpu": {
+            "sha256": "c39bc79c32e082b33a59e03d5fb58d0b2c27313226dd29239e409867b10740b3",
+            "bytes": 3581456
+          }
+        },
+        "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+        "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+        "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+        "fixture": {
+          "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+          "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+          "planes": 52
+        },
+        "warm": 1,
+        "measured": 9,
+        "threads": {
+          "prove": 8,
+          "check": 4
+        },
+        "profile": "W16R2"
+      },
+      "binaries": {
+        "cpu": {
+          "length": 2759328,
+          "virtual_address": 4294969400,
+          "file_offset": 2104,
+          "text_sha256": "3885c98e82da4e9795dedda48f60cb595262d7365316e20c54c42983956c17cc",
+          "executable_bytes": 3581456,
+          "sha256": "c39bc79c32e082b33a59e03d5fb58d0b2c27313226dd29239e409867b10740b3"
+        },
+        "metal": {
+          "length": 3342652,
+          "virtual_address": 4294969816,
+          "file_offset": 2520,
+          "text_sha256": "6286ba04e7f8f7cd85f5c42352e83017d627c4b15c69dc3097c4815992240407",
+          "executable_bytes": 4461648,
+          "sha256": "e4003dde02d91c8bd0f1b8d06c077cb9c18307eb52423aa4e42e04f26d734712"
+        }
+      }
+    }
+  },
+  "text_length_delta_bytes": {
+    "cpu": {
+      "C": 5280,
+      "L": 5280
+    },
+    "metal": {
+      "C": 5280,
+      "L": 5280
+    }
+  }
+}

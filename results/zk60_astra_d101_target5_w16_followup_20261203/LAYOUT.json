@@ -1,0 +1,95 @@
+{
+  "source": {
+    "parent": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+    "p_examples": {
+      "source_sha256": "3b5a5ce8c93d2fc2acf1cddd27aae6dcadc86f0f4ea415e734ab596351b2cb14",
+      "source_files": 368
+    },
+    "l_examples": {
+      "source_sha256": "974e02e1b8ba866b670e2fb3c942c0e8ea872228695fcca1e6b396d08bbfe5d3",
+      "source_files": 368
+    },
+    "only_changed": {
+      "ops/zkp-mvp/gpu-metal/wide/row_fold/native/bat_kernel.rs": {
+        "before": "2a5b5fd5e4dad663078afbf938626b1e57a17ae5c2dcbaf9c75997b1010d2c5e",
+        "after": "44e87b62945f7d7f8b872ca59f8de4d8f285ba1034016cc33c50e65a68070550"
+      }
+    },
+    "untouched_parent_examples": {
+      "instrumented-metal": {
+        "bytes": 4461504,
+        "sha256": "778666db204da764d2e76b9966474b6c54f497e028c6cdac5171e64cf88a51d8",
+        "source_sha256": "3b5a5ce8c93d2fc2acf1cddd27aae6dcadc86f0f4ea415e734ab596351b2cb14",
+        "source_files": 368
+      },
+      "instrumented-cpu": {
+        "bytes": 3581296,
+        "sha256": "4642a8c22db4e0c70b004d6235a3fcb8e7b33b8bbffdb28e6ee1ec4c3c1ec6ca",
+        "source_sha256": "3b5a5ce8c93d2fc2acf1cddd27aae6dcadc86f0f4ea415e734ab596351b2cb14",
+        "source_files": 368
+      }
+    },
+    "payload_sha256": "35eaf46f5cb32658dbc2099d37496b5357c84e4946af41ff424477750157c6ba",
+    "intended_text_bytes": 5280
+  },
+  "executables": {
+    "metal": {
+      "sha256": "e4003dde02d91c8bd0f1b8d06c077cb9c18307eb52423aa4e42e04f26d734712",
+      "bytes": 4461648,
+      "text_bytes": {
+        "P": 3337372,
+        "C": 3342652,
+        "L": 3342652
+      },
+      "deltas": {
+        "c_vs_p": 5280,
+        "l_vs_p": 5280
+      },
+      "staged_payload_text_bytes": 5280,
+      "inert_function_start": "0x1002ae29c",
+      "retained_anchor": "0x1003a82f0",
+      "retained_anchor_kind": "S",
+      "direct_branches_into_payload": []
+    },
+    "cpu": {
+      "sha256": "c39bc79c32e082b33a59e03d5fb58d0b2c27313226dd29239e409867b10740b3",
+      "bytes": 3581456,
+      "text_bytes": {
+        "P": 2754048,
+        "C": 2759328,
+        "L": 2759328
+      },
+      "deltas": {
+        "c_vs_p": 5280,
+        "l_vs_p": 5280
+      },
+      "staged_payload_text_bytes": 5280,
+      "inert_function_start": "0x10022ae20",
+      "retained_anchor": "0x1002e8f88",
+      "retained_anchor_kind": "S",
+      "direct_branches_into_payload": []
+    }
+  },
+  "original_pins_sha256": "4d79a1f355780e6484ee39a51e4df9e20baa472e51d04f3dfec66971063c5b38",
+  "original_files_sha256": {
+    "source-L.json": "2a04b2edcc1c93dc6b432f5f96b2a54ded4cf08c6aef0ea2eed2f851b59ccd6c",
+    "inert.rs": "35eaf46f5cb32658dbc2099d37496b5357c84e4946af41ff424477750157c6ba",
+    "stage.py": "5ab25650c1dc081f1b9685a41f5758cbe78e63f28f664fec2f778a32095f4354",
+    "build_L.py": "9ca334cc9df6a8e4ec96953b05bc4efd24e6d055221f541f6d2b475951674b19",
+    "build-L.json": "7123e1d42f6a6dc3043554ed4bf125c9998b871f89d42b874c75fa919bf7e0e8",
+    "build-L.guard.json": "7dd5a36c3dbe1a7b7576d70cc90900da714b002a3854c4376d2427d67860fe66",
+    "artifact-L.json": "64b51d3d63e4e0786b9644836b4b95fafa6271b13e2656f2e89c08f922a072d2",
+    "verify_L.py": "bfb4abd7566b301683842db17dc75a750c9219af646b384faf35c752704d2412"
+  },
+  "guard": {
+    "run_id": "aaa75aa5fb18",
+    "label": "sol-d101-t5-layout-L",
+    "class": "build",
+    "exit": 0,
+    "ts_end": "2026-12-03T22:48:15Z",
+    "child_wall_seconds": 132.91476202011108,
+    "peak_rss_gib": 2.05
+  },
+  "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25) (Homebrew)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.6\n",
+  "cargo": "cargo 1.96.0 (30a34c682 2026-05-25) (Homebrew)\n"
+}

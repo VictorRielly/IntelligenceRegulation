@@ -1,0 +1,147 @@
+{
+  "window_order": [
+    "P",
+    "C",
+    "L",
+    "L",
+    "C",
+    "P"
+  ],
+  "roles": {
+    "prove": {
+      "parent_s": [
+        6.676628707995405,
+        6.689475833030883
+      ],
+      "candidate_s": [
+        6.71125658301753,
+        6.721940582967363
+      ],
+      "layout_s": [
+        6.731552207987988,
+        6.719501707993913
+      ],
+      "candidate_minus_parent_s": [
+        0.0346278750221245,
+        0.032464749936480075
+      ],
+      "layout_minus_parent_s": [
+        0.05492349999258295,
+        0.03002587496303022
+      ],
+      "max_parent_candidate_spread_s": 0.012847125035477802,
+      "layout_within_side_spread_s": 0.012050499994074926,
+      "candidate_exceeds_both_lines": [
+        false,
+        true
+      ],
+      "attributed_in_both_orders": false,
+      "within_window_range_s": [
+        0.05640445800963789,
+        0.07932216799235903,
+        0.09008729102788493,
+        0.08409316700999625,
+        0.09209854196524248,
+        0.08643291605403647
+      ],
+      "caller_clock_attribution_only": {
+        "parent_s": [
+          6.681808958994225,
+          6.6945220829802565
+        ],
+        "candidate_s": [
+          6.716414750000695,
+          6.727048749977257
+        ],
+        "layout_s": [
+          6.736510458984412,
+          6.7244725420023315
+        ],
+        "candidate_minus_parent_s": [
+          0.0346057910064701,
+          0.032526666997000575
+        ],
+        "layout_minus_parent_s": [
+          0.054701499990187585,
+          0.029950459022074938
+        ],
+        "max_parent_candidate_spread_s": 0.01271312398603186,
+        "layout_within_side_spread_s": 0.012037916982080787,
+        "candidate_exceeds_both_lines": [
+          false,
+          true
+        ],
+        "attributed_in_both_orders": false
+      }
+    },
+    "check": {
+      "parent_s": [
+        6.332862457988085,
+        6.324413374997675
+      ],
+      "candidate_s": [
+        6.346266457985621,
+        6.3259759999928065
+      ],
+      "layout_s": [
+        6.315567084006034,
+        6.323001208977075
+      ],
+      "candidate_minus_parent_s": [
+        0.01340399999753572,
+        0.0015626249951310456
+      ],
+      "layout_minus_parent_s": [
+        -0.017295373982051387,
+        -0.0014121660206001252
+      ],
+      "max_parent_candidate_spread_s": 0.02029045799281448,
+      "layout_within_side_spread_s": 0.007434124971041456,
+      "candidate_exceeds_both_lines": [
+        false,
+        false
+      ],
+      "attributed_in_both_orders": false,
+      "within_window_range_s": [
+        0.04032379199634306,
+        0.05857916598324664,
+        0.02796537397080101,
+        0.033014166954671964,
+        0.021625084045808762,
+        0.03361808299086988
+      ],
+      "caller_clock_attribution_only": {
+        "parent_s": [
+          6.337045791995479,
+          6.330182749952655
+        ],
+        "candidate_s": [
+          6.351495040988084,
+          6.331258165999316
+        ],
+        "layout_s": [
+          6.319856624992099,
+          6.32855829098844
+        ],
+        "candidate_minus_parent_s": [
+          0.014449248992605135,
+          0.0010754160466603935
+        ],
+        "layout_minus_parent_s": [
+          -0.017189167003380135,
+          -0.0016244589642155915
+        ],
+        "max_parent_candidate_spread_s": 0.02023687498876825,
+        "layout_within_side_spread_s": 0.008701665996341035,
+        "candidate_exceeds_both_lines": [
+          false,
+          false
+        ],
+        "attributed_in_both_orders": false
+      }
+    }
+  },
+  "roles_attributed_in_both_orders": [],
+  "verified_receipts": 60,
+  "verified_frames": 1680
+}

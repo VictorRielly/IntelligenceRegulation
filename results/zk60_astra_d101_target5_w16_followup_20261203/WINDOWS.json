@@ -1,0 +1,1022 @@
+[
+  {
+    "admission": {
+      "guard": {
+        "run_id": "50fc4dcb71b8",
+        "label": "t5-w16-layout-1-P-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:33:44Z",
+        "child_wall_seconds": 193.57678413391113,
+        "peak_rss_gib": 16.76,
+        "peak_vram_mib": 6198,
+        "min_mem_available_gib": 210.91
+      },
+      "first_contention_sample_utc": "2026-12-03T23:30:32.184222+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:33:42.383003+00:00",
+      "admission_cpu_idle_pct": 95.74,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 143.7,
+      "contention_samples": 102,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.8926794999861158,
+      "raw_data_sha256": {
+        "admission.jsonl": "937d9d2770823002a593765b14645e870e1dfd4350e1a561a8a3c78aa0eb7a9b",
+        "samples.jsonl": "f157d39fa91e719b5b0309ff05296585f21d1a6632421800b8d12d033e32c642",
+        "activity.json": "6e763dcd7d1752aa059c3e9aeb7f13e5c99d5b661bafe64d284165365e5c3b15",
+        "guard.json": "ffbf8ce32321b37e8551e79a581947700d7e10480d02b31482a70e22eefd5492",
+        "check.phases.tsv": "8acce0cf6100497c3ff7376768085aae45be7ba10a62a3fe15e316775e2af895",
+        "prove.phases.tsv": "dc4febaabccff6533aabc676d977a16818533357ca2b88ed5f6cda219ab06080",
+        "prove.device.26219.tsv": "9d3af30277431269a03eaf94cd8cc47bd372e5f4bc4156cff4f5a1b156ba811e"
+      }
+    },
+    "peak_gpu_gib": 6.0664520263671875,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.880841667007189,
+        "native_request_wall_s": [
+          6.704865000006976,
+          6.676628707995405,
+          6.686251500010258,
+          6.690121959021781,
+          6.648662541992962,
+          6.648460541997338,
+          6.679693625017535,
+          6.6638367919949815,
+          6.6738210410112515
+        ],
+        "process_core_s": [
+          19.733643999999998,
+          19.637937000000008,
+          19.593658000000005,
+          19.580453000000006,
+          19.489711,
+          19.480873000000003,
+          19.380267000000003,
+          19.370623999999992,
+          19.327017000000012
+        ],
+        "caller_wall_s": [
+          6.710271499992814,
+          6.681808958994225,
+          6.691581082995981,
+          6.695299375016475,
+          6.653835957986303,
+          6.65357862500241,
+          6.685000833007507,
+          6.669091832998674,
+          6.679158417013241
+        ],
+        "phase_sha256": "dc4febaabccff6533aabc676d977a16818533357ca2b88ed5f6cda219ab06080",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.293716417014366,
+        "native_request_wall_s": [
+          6.323297875002027,
+          6.330684167012805,
+          6.338520041987067,
+          6.3340290839842055,
+          6.313933249999536,
+          6.332862457988085,
+          6.352610166999511,
+          6.339149709005142,
+          6.312286375003168
+        ],
+        "process_core_s": [
+          21.015766999999997,
+          21.022312,
+          21.024822,
+          21.016017000000005,
+          21.029190999999997,
+          21.02454899999998,
+          21.040609999999987,
+          21.078427999999974,
+          21.000200000000007
+        ],
+        "caller_wall_s": [
+          6.327969208010472,
+          6.336169874994084,
+          6.343011834018398,
+          6.338127041992266,
+          6.319141332991421,
+          6.337045791995479,
+          6.3570204169955105,
+          6.344774500001222,
+          6.316785457980586
+        ],
+        "phase_sha256": "8acce0cf6100497c3ff7376768085aae45be7ba10a62a3fe15e316775e2af895",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "eb3a5a37ff47c41774c25503cce4c518106277fcf9d9a33015be2df78f0b8669",
+      "90f91f248a73cf844d08725e476aa18190cbb424377bb2e4ad05045893c08e57",
+      "d683d4a2e882a90556e613cf88ac4a1af7ec2e41f62950a11472e7c64b86668c",
+      "b72adbd68789636dc6da8576fe5fcd8e408ea3d8a76e5129c9c434a8df2badb0",
+      "c1dc9821b176c67b42c6fa98a83fd5e7fb677f6ee80f1a97ad521d7cb5b5e10e",
+      "6d1a229e9072c9ac427eaaf86e39dc9f4c00545876623227eabee703ea3da0ae",
+      "c0da77e7acbb9a244397c08c1082631d117d3afbbfbd7f7faf7446b98e7b55f7",
+      "74c04bc01bd7e667dfdc43ea84c07c8bac37b611793bfaaaa1572464c8e22ec9",
+      "64aecbc4b8bedb827623260f9acbe580076a52f4550b5a8e2e4dade118d81729",
+      "627e3521f1b68b7282d3983ec892e96e70b6243eb3135986d696fa8216e22c87"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "P",
+      "pin": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+      "programs": {
+        "metal": {
+          "sha256": "778666db204da764d2e76b9966474b6c54f497e028c6cdac5171e64cf88a51d8",
+          "bytes": 4461504
+        },
+        "cpu": {
+          "sha256": "4642a8c22db4e0c70b004d6235a3fcb8e7b33b8bbffdb28e6ee1ec4c3c1ec6ca",
+          "bytes": 3581296
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "P",
+    "order": 1,
+    "excluded": [],
+    "trial": "t5-w16-layout-1-P-1"
+  },
+  {
+    "admission": {
+      "guard": {
+        "run_id": "af0c64dd62c7",
+        "label": "t5-w16-layout-2-C-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:37:00Z",
+        "child_wall_seconds": 193.39208817481995,
+        "peak_rss_gib": 16.77,
+        "peak_vram_mib": 6217,
+        "min_mem_available_gib": 210.82
+      },
+      "first_contention_sample_utc": "2026-12-03T23:33:48.467560+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:36:58.666963+00:00",
+      "admission_cpu_idle_pct": 96.82,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 75.89999999999999,
+      "contention_samples": 102,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.8925197499920614,
+      "raw_data_sha256": {
+        "admission.jsonl": "2008544f0468eec7b032fd9ddab78a09b6371f93f2d9f32e84602ec2ce657e0a",
+        "samples.jsonl": "6ea9e84b8b5d0f6541ef643f143dfa5601832c529052cbf836cf8ac9544f0dd1",
+        "activity.json": "14a18dfbe5ba1a2663d63cbd357672ce813b65900ab49f817c4a1faacacd0f0e",
+        "guard.json": "bfa810375b499191c13ed461adae8a70ea6955f8666db8e4e66b2bd58c10225b",
+        "check.phases.tsv": "750fdbe7fd4dc3d0bf7178fa88caaad79d9ab5244ff5bab52ad7ee3f68cd2024",
+        "prove.phases.tsv": "796fcbaf8f1784e653bb4e7996e21b2057323273ba59736719ca685304018596",
+        "prove.device.27911.tsv": "1e19cba7d9e7b3d02d1145fc7136c661883ec59ee90f61e5684113621fb251de"
+      }
+    },
+    "peak_gpu_gib": 6.079437255859375,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.888008667010581,
+        "native_request_wall_s": [
+          6.762718459009193,
+          6.720337708014995,
+          6.699836625019088,
+          6.71125658301753,
+          6.740181125001982,
+          6.692823959019734,
+          6.6926590419898275,
+          6.744360375014367,
+          6.683396291016834
+        ],
+        "process_core_s": [
+          19.620407999999998,
+          19.453478000000004,
+          19.409255,
+          19.33787000000001,
+          19.300412999999992,
+          19.312374000000005,
+          19.320899999999995,
+          19.336360999999982,
+          19.311909000000014
+        ],
+        "caller_wall_s": [
+          6.7681898750015534,
+          6.725330207991647,
+          6.705230166000547,
+          6.716414750000695,
+          6.745372833975125,
+          6.69818945802399,
+          6.697851958015235,
+          6.749533499998506,
+          6.688474166992819
+        ],
+        "phase_sha256": "796fcbaf8f1784e653bb4e7996e21b2057323273ba59736719ca685304018596",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.2984929170052055,
+        "native_request_wall_s": [
+          6.339884500019252,
+          6.349448125023628,
+          6.363437249994604,
+          6.346266457985621,
+          6.3834809999971185,
+          6.350159499997972,
+          6.339494207990356,
+          6.324901834013872,
+          6.344108624994988
+        ],
+        "process_core_s": [
+          21.028500000000008,
+          21.09216699999999,
+          21.11079799999999,
+          21.036511999999988,
+          21.112662999999998,
+          21.050516999999985,
+          21.074700000000007,
+          21.025423999999987,
+          21.02430800000002
+        ],
+        "caller_wall_s": [
+          6.345588875003159,
+          6.354732000007061,
+          6.370286291989032,
+          6.351495040988084,
+          6.388686124992091,
+          6.35527241701493,
+          6.344279291020939,
+          6.329323249985464,
+          6.348470833996544
+        ],
+        "phase_sha256": "750fdbe7fd4dc3d0bf7178fa88caaad79d9ab5244ff5bab52ad7ee3f68cd2024",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "44b6b9f49cc7b78db6860898da9f3b873864cc7ffdc0422e5fc1f9c09d0e811f",
+      "bb042164127cfc8c317077beafd030f8cd070d202e7038be5c74e04ea076e8b5",
+      "f81aad4e6cdfa680cde8b04dda3b12e0c29f6e970c1112bbdd26f24a05e285e7",
+      "36a86c2f60ed24c05b17f214c2aa9688ac0c42c44acb2aaecfad53d0578589aa",
+      "13ab031acf0c3c932061882dcd9c2b4154dbe4f93b6cfae77c0b39ef41a46bae",
+      "0c98ed95f34ea59db7165a84c3240ac2edc64ba35bb822836cd0278373438b2a",
+      "bccf53e97c5857bf25f87bc5c6669b49a6a9cafc49830128c93e02576c883a5e",
+      "2a1d6fedb64e912c791aac45057f04ba8feb8cb384da079fb1803d132da236d8",
+      "8bac537e2c1636f084955e57835f6a38d4698bf6879e07653f1bf2b48183ef06",
+      "afffa43a36afca66a845cd80f2ab269596b4016600e6711824e261837eaf0dd2"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "C",
+      "pin": "2ab2c4881becab0637ede793ba81742b671b447f",
+      "programs": {
+        "metal": {
+          "sha256": "870faebbab3fdf826b1506a98d0419d0a8fae510eab14daf0974a2aaf8ce34ff",
+          "bytes": 4462368
+        },
+        "cpu": {
+          "sha256": "92b160d2fb842d4a733a679ad6e5571652c41f69dacf3f9bd53420236d4c46b1",
+          "bytes": 3582176
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "C",
+    "order": 2,
+    "excluded": [],
+    "trial": "t5-w16-layout-2-C-1"
+  },
+  {
+    "admission": {
+      "guard": {
+        "run_id": "4b609c2344e0",
+        "label": "t5-w16-layout-3-L-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:40:22Z",
+        "child_wall_seconds": 198.9738850593567,
+        "peak_rss_gib": 16.77,
+        "peak_vram_mib": 6214,
+        "min_mem_available_gib": 211.1
+      },
+      "first_contention_sample_utc": "2026-12-03T23:37:04.640136+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:40:20.595071+00:00",
+      "admission_cpu_idle_pct": 97.39,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 86.8,
+      "contention_samples": 105,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.9262894170242362,
+      "raw_data_sha256": {
+        "admission.jsonl": "160d54e6352db6ecdb25cfa0c0d0216af0c2a5848366a7d449f7a6c6208e56f8",
+        "samples.jsonl": "8e5c942f81f43cb992d6f703661e83517f5061d72430c38e84eba19eb4ac99fe",
+        "activity.json": "f1f0c85f12527ac3bd724ed2bb5de6d0f8552dfa3bdf7a486aa8b982e95219a3",
+        "guard.json": "a5a43415e3f9d4fff8dfc988e1b2c675b8144a90e005338a8733510e30b01212",
+        "check.phases.tsv": "a99b285ee16f5ee2274fb86eec7158315d0001c3462c172489b438711a9f2879",
+        "prove.phases.tsv": "cea176d08a13a5f461cd8386be2b19e0b411e2bc23c8787a74c6be86f1ad2a7a",
+        "prove.device.29576.tsv": "8d6d38b5df866abcb2ba5d8e1fed5f17d16873392c824d56ab7939f8a9c4776e"
+      }
+    },
+    "peak_gpu_gib": 6.079010009765625,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.9043645830242895,
+        "native_request_wall_s": [
+          6.800698666018434,
+          6.770112040976528,
+          6.745305791991996,
+          6.718539083987707,
+          6.710611374990549,
+          6.7106487920100335,
+          6.731552207987988,
+          6.74725899999612,
+          6.720037499995669
+        ],
+        "process_core_s": [
+          19.76072599999999,
+          19.833658000000014,
+          19.73831899999999,
+          19.580623000000003,
+          19.516804999999977,
+          19.547766999999993,
+          19.551889000000017,
+          19.54496500000002,
+          19.57263899999998
+        ],
+        "caller_wall_s": [
+          6.805843584006652,
+          6.775207375001628,
+          6.75043512499542,
+          6.7237631249881815,
+          6.715498874982586,
+          6.715812125010416,
+          6.736510458984412,
+          6.752467916987371,
+          6.725152457976947
+        ],
+        "phase_sha256": "cea176d08a13a5f461cd8386be2b19e0b411e2bc23c8787a74c6be86f1ad2a7a",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.303385917010019,
+        "native_request_wall_s": [
+          6.315749291010434,
+          6.304223209008342,
+          6.314986957993824,
+          6.314341750025051,
+          6.332188582979143,
+          6.322571875003632,
+          6.306731040996965,
+          6.327893250010675,
+          6.315567084006034
+        ],
+        "process_core_s": [
+          20.997337,
+          21.004031999999995,
+          20.998280000000022,
+          21.00469799999999,
+          20.99773300000001,
+          21.01249900000002,
+          20.997345999999993,
+          21.020990000000012,
+          21.019946000000004
+        ],
+        "caller_wall_s": [
+          6.320155207999051,
+          6.309577082982287,
+          6.319625583011657,
+          6.31878729199525,
+          6.337371708999854,
+          6.327652250009123,
+          6.3113230830058455,
+          6.333186832984211,
+          6.319856624992099
+        ],
+        "phase_sha256": "a99b285ee16f5ee2274fb86eec7158315d0001c3462c172489b438711a9f2879",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "be279e29a6fac00695f1afd012b9598dad90cc3e3ce063e1396650f8b20a61ae",
+      "63a3863d93eb4ec27a71348cf9c13e0bbd49b5475510c2111a0f647936b77877",
+      "636256d48444094000752fd5a10185d112c8d194cc56fef4431483d68f3b7c94",
+      "277d85caf2a8ed768108374fcab22df65b0a91f3fb8cfc2283bb4b6e9f64c565",
+      "20be63eb4f112385ca19ee12fc2952faef34ef8ad3ffc25d051fb9a96b0edbc5",
+      "d79494f8e90c78b742e5b8fdc6a137d007f9fe281ca7ccad5f9096f7b012a8c1",
+      "25037da352f59f9336002ad76c33b21067f57a034ad7d3a274fc44f23c1f87c4",
+      "91f1917400ed1d0053dd7a6afe908c258d62b6cba64bc44b6cb3ee814f86b95a",
+      "0cbfcf81fa58e4486a0a840afdcd05a56919c78ed70ae4066711e87c60a95774",
+      "6121b393c409babf6e6a516b8bf8bb430d8736a694f5f08fea1a66fcebf76280"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "L",
+      "pin": "974e02e1b8ba866b670e2fb3c942c0e8ea872228695fcca1e6b396d08bbfe5d3",
+      "programs": {
+        "metal": {
+          "sha256": "e4003dde02d91c8bd0f1b8d06c077cb9c18307eb52423aa4e42e04f26d734712",
+          "bytes": 4461648
+        },
+        "cpu": {
+          "sha256": "c39bc79c32e082b33a59e03d5fb58d0b2c27313226dd29239e409867b10740b3",
+          "bytes": 3581456
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "L",
+    "order": 3,
+    "excluded": [],
+    "trial": "t5-w16-layout-3-L-1"
+  },
+  {
+    "admission": {
+      "guard": {
+        "run_id": "06a9a6cdf816",
+        "label": "t5-w16-layout-4-L-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:43:37Z",
+        "child_wall_seconds": 192.23321866989136,
+        "peak_rss_gib": 16.77,
+        "peak_vram_mib": 6213,
+        "min_mem_available_gib": 211.07
+      },
+      "first_contention_sample_utc": "2026-12-03T23:40:26.385307+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:43:36.580291+00:00",
+      "admission_cpu_idle_pct": 97.24,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 102.8,
+      "contention_samples": 102,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.8906290829763748,
+      "raw_data_sha256": {
+        "admission.jsonl": "1b7b9a4dd1135b5f02dcca29797fa021ec0c4f44aa6294d52819cd4a96a0b8a2",
+        "samples.jsonl": "95379691dcb0ff11a90607dcb8b0e05c190d6b9eaeebd2c71135f7ef15dfb835",
+        "activity.json": "892d757f6631c063aff9e762dc067294896149452f953debe80094e92673fac2",
+        "guard.json": "5ed6d4a577372e0bbb927832e59f69d082e5cb4619c116ff0f1de117d382a03e",
+        "check.phases.tsv": "6786474150d3eade22949af7587775c0271d6af961a0f8cd7d8947db3bc8ad41",
+        "prove.phases.tsv": "536696c36c82b852ef5a98587c97eede79e76e9c7830a0573d18095d24999c04",
+        "prove.device.31294.tsv": "151e156b92e7b8aa617be35be2388979a6e455fb7d7b2112633c7b80ba305aef"
+      }
+    },
+    "peak_gpu_gib": 6.0673828125,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.962839999992866,
+        "native_request_wall_s": [
+          6.736676625005202,
+          6.763357791991439,
+          6.726800458010985,
+          6.698193832999095,
+          6.719501707993913,
+          6.701182874996448,
+          6.7034455410030205,
+          6.6792646249814425,
+          6.735973916016519
+        ],
+        "process_core_s": [
+          19.675535999999994,
+          19.46725699999999,
+          19.469859999999983,
+          19.379338999999987,
+          19.414934999999986,
+          19.381124,
+          19.343412999999998,
+          19.331863,
+          19.346282000000002
+        ],
+        "caller_wall_s": [
+          6.742010791000212,
+          6.7682836659951136,
+          6.732019332994241,
+          6.703430624998873,
+          6.7244725420023315,
+          6.706633624999085,
+          6.708631082990905,
+          6.684272874990711,
+          6.741434916999424
+        ],
+        "phase_sha256": "536696c36c82b852ef5a98587c97eede79e76e9c7830a0573d18095d24999c04",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.3064059159951285,
+        "native_request_wall_s": [
+          6.323001208977075,
+          6.307102458027657,
+          6.340116624982329,
+          6.324219041998731,
+          6.330456208001124,
+          6.314956625021296,
+          6.321576749993255,
+          6.322851875011111,
+          6.3245458750170656
+        ],
+        "process_core_s": [
+          21.020505999999997,
+          21.000868999999994,
+          21.001863000000014,
+          20.992737000000005,
+          21.00827000000001,
+          20.993707999999998,
+          21.018756999999994,
+          21.001283,
+          21.020205999999973
+        ],
+        "caller_wall_s": [
+          6.32855829098844,
+          6.312281041988172,
+          6.345662916981382,
+          6.329732875019545,
+          6.33567829200183,
+          6.3206552079936955,
+          6.326038250001147,
+          6.328437666990794,
+          6.33006187499268
+        ],
+        "phase_sha256": "6786474150d3eade22949af7587775c0271d6af961a0f8cd7d8947db3bc8ad41",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "c9573831b90a06226d666035996b1b5df615faaedde978bc3d8379d05f6e5235",
+      "49147823eb731d3852e0456358a9d26fc0dc37f50fda3c6eb779aba4416a70bc",
+      "2e86517b8f3b493dadadec5db6a5a021a735916719a70a35c017351ef107eb77",
+      "db977c5e0460ee04502307e4c51540ecfd411e16fced2790c44988dd7b09c704",
+      "6bcf412eddb08e668b4ac63e4c1c286541ce27139e5fc402a724e88713a98281",
+      "c79cf1fefe3eb7de331732f7664102df5497fbe0ae4590f851b96653cc4ba799",
+      "6e9004764d507cf69187b7a1901cc6ee538e2f6caac0b5ba1ea25c2cc2b968e8",
+      "bd9d37ba834e8b13d04c9b92b917adb69353340fd61f6b6c292c0328f0cd68f3",
+      "345a6f79493f65d565d502ed12e92c6e9c2f09906e1caccbb4db441f187c91c6",
+      "e39291e607c64ad9a781377f92c3c884cc34ef15f0cf643b1419e0d130f7ef0b"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "L",
+      "pin": "974e02e1b8ba866b670e2fb3c942c0e8ea872228695fcca1e6b396d08bbfe5d3",
+      "programs": {
+        "metal": {
+          "sha256": "e4003dde02d91c8bd0f1b8d06c077cb9c18307eb52423aa4e42e04f26d734712",
+          "bytes": 4461648
+        },
+        "cpu": {
+          "sha256": "c39bc79c32e082b33a59e03d5fb58d0b2c27313226dd29239e409867b10740b3",
+          "bytes": 3581456
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "L",
+    "order": 4,
+    "excluded": [],
+    "trial": "t5-w16-layout-4-L-1"
+  },
+  {
+    "admission": {
+      "guard": {
+        "run_id": "798ccaa6f2e4",
+        "label": "t5-w16-layout-5-C-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:46:52Z",
+        "child_wall_seconds": 192.22989511489868,
+        "peak_rss_gib": 16.76,
+        "peak_vram_mib": 6235,
+        "min_mem_available_gib": 210.68
+      },
+      "first_contention_sample_utc": "2026-12-03T23:43:41.417570+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:46:51.607074+00:00",
+      "admission_cpu_idle_pct": 97.5,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 128.29999999999998,
+      "contention_samples": 102,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.9002652920025866,
+      "raw_data_sha256": {
+        "admission.jsonl": "f92f3e024b6cbae3f9ccbd28077a03d8bd9005517c6a15a139714f789f76ba56",
+        "samples.jsonl": "658ee4f8aac2a257f46547558f0876bc67fc1535d050cb3482c57d33f0ebabad",
+        "activity.json": "1f57bf56f13eab81acfaa5b1237ceecc9f69197b0f0559482dd9fd1d7326c3cc",
+        "guard.json": "265893066110b7f9742eb7407a8266b71020c574206a2ce74d753b2c8d2b9668",
+        "check.phases.tsv": "49fc342e61b41eb19a2dbe223a0976128fdd5f3a0fd0ea7c2b5281b5e3f16a6d",
+        "prove.phases.tsv": "869e2bb1a79a77f202b67ac9fb3a2ac292b5ba821776b74aaad85ec4cb6a746e",
+        "prove.device.32957.tsv": "dc6f87908009f8f426c6680930da59c1915dcd2555da25f5ccfa6f9090809e14"
+      }
+    },
+    "peak_gpu_gib": 6.089324951171875,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.916135540988762,
+        "native_request_wall_s": [
+          6.733596542006126,
+          6.7237544159870595,
+          6.724959166982444,
+          6.722112207993632,
+          6.641498000040883,
+          6.6961984999943525,
+          6.721940582967363,
+          6.711199833021965,
+          6.716366500011645
+        ],
+        "process_core_s": [
+          19.593399000000005,
+          19.46239299999999,
+          19.408271999999982,
+          19.367598999999984,
+          19.359882,
+          19.372219,
+          19.343321000000003,
+          19.34866199999999,
+          19.370700999999997
+        ],
+        "caller_wall_s": [
+          6.738650667015463,
+          6.728847874997882,
+          6.730186166008934,
+          6.727048749977257,
+          6.646889416995691,
+          6.7013232500175945,
+          6.727310957969166,
+          6.716236290987581,
+          6.721629667037632
+        ],
+        "phase_sha256": "869e2bb1a79a77f202b67ac9fb3a2ac292b5ba821776b74aaad85ec4cb6a746e",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.320800792018417,
+        "native_request_wall_s": [
+          6.324599833984394,
+          6.327296625007875,
+          6.338471416034736,
+          6.340979250031523,
+          6.3259759999928065,
+          6.325148667034227,
+          6.320733957982156,
+          6.319354165985715,
+          6.331450166995637
+        ],
+        "process_core_s": [
+          21.015831000000006,
+          21.021506999999986,
+          21.008194000000003,
+          21.061453999999998,
+          21.010001999999986,
+          21.02382700000001,
+          21.018595000000005,
+          21.01694500000002,
+          21.014121999999986
+        ],
+        "caller_wall_s": [
+          6.329499666986521,
+          6.332834083004855,
+          6.343505708035082,
+          6.346237582969479,
+          6.331258165999316,
+          6.329572957998607,
+          6.325875999988057,
+          6.323706874973141,
+          6.336819291987922
+        ],
+        "phase_sha256": "49fc342e61b41eb19a2dbe223a0976128fdd5f3a0fd0ea7c2b5281b5e3f16a6d",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "7c7f52eea20af037ceaf5443b6fcc5e1f5bc41c08ad7d9885e1c4a7efa8c1c91",
+      "611928b8cbf3865df13ca06a147eede6aae1dff56e7fe775f3a7284fdf60edf3",
+      "35ebbc7afe07bdb16a00967d184c067fd5c3682ed3812071f564f877969789e7",
+      "73b6194e9405a7bc3539be906e935ace1131895f0361c4abf0f532a108362bbe",
+      "22c2771208f72bccc78c9fdddfe23f95c0d345433bafad4321e15ce9d5b48d3f",
+      "1f197300acbb5c1bf38fc79ee1d8b7e929f455fcd11ae31cafd6e40f96ad1e37",
+      "cec637c3c796c100acc4d594ecfdc9e56410024cf2a079d6de8cd87171990ec2",
+      "6fc0b9d822d0d99dafa3ae8ae75234cafe2f5d2abfc3d3f85dbc7a066ec4d839",
+      "1fac05a66e2bd8149efe4992fc8b9a18dfeb09f377fc5728c7aa131a1cc914d0",
+      "8ebf405e6aaa6d15a45d6876fe086ab9a41b33839457080b4aae3d70171ad482"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "C",
+      "pin": "2ab2c4881becab0637ede793ba81742b671b447f",
+      "programs": {
+        "metal": {
+          "sha256": "870faebbab3fdf826b1506a98d0419d0a8fae510eab14daf0974a2aaf8ce34ff",
+          "bytes": 4462368
+        },
+        "cpu": {
+          "sha256": "92b160d2fb842d4a733a679ad6e5571652c41f69dacf3f9bd53420236d4c46b1",
+          "bytes": 3582176
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "C",
+    "order": 5,
+    "excluded": [],
+    "trial": "t5-w16-layout-5-C-1"
+  },
+  {
+    "admission": {
+      "guard": {
+        "run_id": "b85d9f3e1d9c",
+        "label": "t5-w16-layout-6-P-1",
+        "class": "gpu",
+        "ts_end": "2026-12-03T23:50:06Z",
+        "child_wall_seconds": 192.04039096832275,
+        "peak_rss_gib": 16.75,
+        "peak_vram_mib": 6196,
+        "min_mem_available_gib": 210.71
+      },
+      "first_contention_sample_utc": "2026-12-03T23:46:56.436542+00:00",
+      "last_contention_sample_utc": "2026-12-03T23:50:06.629977+00:00",
+      "admission_cpu_idle_pct": 97.27,
+      "admission_gpu_busy_pct": 7,
+      "outside_cpu_limit_one_core_pct": 320,
+      "max_outside_cpu_one_core_pct": 159.3,
+      "contention_samples": 102,
+      "contested_samples": 0,
+      "max_contention_sample_interval_s": 1.890919416968245,
+      "raw_data_sha256": {
+        "admission.jsonl": "f650ced995ba6cf977dc82d7c7c31134c59b51ee7d5da91b7de8353b05396097",
+        "samples.jsonl": "c9f07eac1fe9796f96fdf25606953c0bc1e9599ca502ddbd8162e2dd0babefd8",
+        "activity.json": "b736686ad3c8f92b921a3ef1e1bbb3610500cf87a7bfd2fe0d39be13cb10cd60",
+        "guard.json": "586908dec6640780c4e654a3b0ea1b653d519b89d2a58738afd25f082cca4392",
+        "check.phases.tsv": "77e63a8295982a13c6c397aba8f5f2af9bea16cafec537018798427f9f8ccc22",
+        "prove.phases.tsv": "2375eef6473a9c3c562d5c0848f36da802808804072a4c1b7c8fe5a3d9776628",
+        "prove.device.34613.tsv": "1a4fe0dad53d2ed829ed8eb0a21b52c4a8bfe87904c7050fd436f584f206e9fb"
+      }
+    },
+    "peak_gpu_gib": 6.07940673828125,
+    "sides": {
+      "prove": {
+        "warm_native_request_wall_s": 6.835264459019527,
+        "native_request_wall_s": [
+          6.706489124975633,
+          6.745030458027031,
+          6.658597541972995,
+          6.689475833030883,
+          6.71552658296423,
+          6.723963791970164,
+          6.670699540991336,
+          6.664876124996226,
+          6.678742291987874
+        ],
+        "process_core_s": [
+          19.496976000000004,
+          19.458095000000014,
+          19.363303000000002,
+          19.344675999999993,
+          19.36955899999998,
+          19.30405300000001,
+          19.322259000000003,
+          19.351934,
+          19.316220000000015
+        ],
+        "caller_wall_s": [
+          6.711710083007347,
+          6.750340625003446,
+          6.663749833998736,
+          6.6945220829802565,
+          6.720879583037458,
+          6.729070625035092,
+          6.676046915992629,
+          6.670032541966066,
+          6.6828122500446625
+        ],
+        "phase_sha256": "2375eef6473a9c3c562d5c0848f36da802808804072a4c1b7c8fe5a3d9776628",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      },
+      "check": {
+        "warm_native_request_wall_s": 6.312076125002932,
+        "native_request_wall_s": [
+          6.330489333020523,
+          6.324413374997675,
+          6.318663874990307,
+          6.3174911250243895,
+          6.321705750015099,
+          6.305269167001825,
+          6.332191875029821,
+          6.330080457963049,
+          6.338887249992695
+        ],
+        "process_core_s": [
+          21.004273999999995,
+          21.026285,
+          21.014355999999992,
+          21.027882000000005,
+          21.017987000000005,
+          21.014549999999986,
+          21.011098000000004,
+          21.015611999999976,
+          21.014155000000017
+        ],
+        "caller_wall_s": [
+          6.336174083000515,
+          6.330182749952655,
+          6.323809124995023,
+          6.322749875020236,
+          6.326238374982495,
+          6.310664457967505,
+          6.336558583017904,
+          6.335431124956813,
+          6.343309708987363
+        ],
+        "phase_sha256": "77e63a8295982a13c6c397aba8f5f2af9bea16cafec537018798427f9f8ccc22",
+        "empty_w2_sha256": "77f26bbc7aa0d6022d0648e64a3ee57889b51207c0b7e203d088c52ae3d3b9b3"
+      }
+    },
+    "verified": 10,
+    "verified_statements": [
+      "e09e056f211d5d21d907ea5ed2f5e110caf73825e58e7cc6ff85865c7616ae0a",
+      "3b0bd8bd0d91cc31438108fb73b6cd6785503de2080dd0a940e88aa90be4a2aa",
+      "57fda1e98ad6168d5c7bd13f7214b0f69cb9a6b53f61815f8c0d5e15aa25324e",
+      "2a43d47da574a873e9cb8b21a86c1d79db06b3868c965cce80af26c8f23342f0",
+      "2c4dc274a2f5ed57f606bb4de2b13ff3133090c0eac393dd6b98258c47bc9437",
+      "d2a463d665a5e81932ad3b7857a5c57a4f03804e36f0d1f5736820240f253656",
+      "29083be84ef4b6e8bd9278f51f4a10634b62789b1a7ab1a9bb08e494396b0722",
+      "5c8cec64e09c03fb5f77a5e6421abea398bbb73685a9fcf9ab41a112be7b47af",
+      "3cd35a7009e84f8dc1a5f4d07f09772cae0b195a669f97eb20e4a4052b228390",
+      "13516fdd49788b86dd0ed52604d1bcb9440b8480a905dc6bbd1c980b9921e09a"
+    ],
+    "frames": 280,
+    "receipt_bytes": [
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472,
+      669561472
+    ],
+    "driver": {
+      "variant": "P",
+      "pin": "44b706eaa627ef4f2d71204ba2c0c4729977b444",
+      "programs": {
+        "metal": {
+          "sha256": "778666db204da764d2e76b9966474b6c54f497e028c6cdac5171e64cf88a51d8",
+          "bytes": 4461504
+        },
+        "cpu": {
+          "sha256": "4642a8c22db4e0c70b004d6235a3fcb8e7b33b8bbffdb28e6ee1ec4c3c1ec6ca",
+          "bytes": 3581296
+        }
+      },
+      "original_driver_sha256": "28a2a754006d88ef1027a26f1b7fd2b3b58e75034b94dafc85811f2c5214b536",
+      "driver_sha256": "91b797e2c7672bcc037a251f86911c995fb61580b1d98385bfd58421b50a4a2e",
+      "inputs_sha256": "5295858d575d58fe1bdff2c4c7e6b077dcf23a4b2028a38aebd194c4257f19ea",
+      "fixture": {
+        "input_token_sequence_sha256": "cf37c7a269936c015c568effa5d3058a9951be34822438ef05adb80fd5144136",
+        "activation_file_inventory_sha256": "8558a181a336bee9eafae00ca5b62096f478abaa52951ba03f0f5ec523d9b83c",
+        "planes": 52
+      },
+      "warm": 1,
+      "measured": 9,
+      "threads": {
+        "prove": 8,
+        "check": 4
+      },
+      "profile": "W16R2"
+    },
+    "setting": "P",
+    "order": 6,
+    "excluded": [],
+    "trial": "t5-w16-layout-6-P-1"
+  }
+]
