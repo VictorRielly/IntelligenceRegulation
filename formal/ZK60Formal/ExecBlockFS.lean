@@ -28,6 +28,7 @@ W1 (every challenge a single squeeze; `challenge_fp2_vec(n)` is `n` squeezes, pi
 `w16r2_the_lemmas_load_bearing_invariants_are_pinned`): no counter premise.
 -/
 import ZK60Formal.ExecBlockVerify
+import ZK60Formal.Lib.BlockVerifier
 
 namespace ZK60.Exec.Block
 
@@ -347,6 +348,28 @@ prefix. -/
 def tSeen (P : BlockParams) (hdrLen k : ℕ) : TRd Seen :=
   TRd.bnd (tRoot hdrLen) fun bga => TRd.bnd (tSlots P 0 k) fun vs => TRd.bnd (tSlotPre P k) fun v => TRd.ret (bga, vs ++ [v])
 
+/-- **The roots' part of the trace, for any root header** (D102 step 5): the caller's header and the header's `pre`
+skipped, `β`, `γ`, `α`, its `post` skipped. `tRoot` is W16R2's (`tRoot_eq`), `tRootJ` J's. -/
+def tRootR (R : ZK60.Lib.RootHdr) (hdrLen : ℕ) : TRd (Fp2 × Fp2 × Fp2) :=
+  TRd.bnd (tSkipN (hdrLen + R.preLen)) fun _ => TRd.bnd tChal fun b => TRd.bnd tChal fun g => TRd.bnd tChal fun a =>
+  TRd.bnd (tSkipN R.postLen) fun _ => TRd.ret (b, g, a)
+
+/-- **The reader of the trace before slot `k`'s rounds, for any root header.** -/
+def tSeenR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen k : ℕ) : TRd Seen :=
+  TRd.bnd (tRootR R hdrLen) fun bga => TRd.bnd (tSlots P 0 k) fun vs => TRd.bnd (tSlotPre P k) fun v =>
+    TRd.ret (bga, vs ++ [v])
+
+/-- `tRoot` is the reader at W16R2's header. -/
+theorem tRoot_eq (P : BlockParams) (hdrLen : ℕ) : tRoot hdrLen = tRootR (ZK60.Lib.w16Hdr P) hdrLen := rfl
+
+/-- `tSeen` is the reader at W16R2's header. -/
+theorem tSeen_eq (P : BlockParams) (hdrLen k : ℕ) : tSeen P hdrLen k = tSeenR (ZK60.Lib.w16Hdr P) P hdrLen k := rfl
+
+/-- W16R2's root operations are its header's. -/
+theorem rootOps_eq (P : BlockParams) (core : Core) : rootOps P core = (ZK60.Lib.w16Hdr P).ops core := rfl
+
+theorem rootOpsA_eq (P : BlockParams) (core : Core) : rootOpsA P core = (ZK60.Lib.w16Hdr P).pre core := rfl
+
 /-- **Slot `k`'s claimed sum from what the trace shows** (`run_slot`: the scalar plus the hosted scalars times
 `define`'s coefficients). -/
 def claimOf (P : BlockParams) (k : ℕ) (sn : Seen) : Fp2 :=
@@ -453,23 +476,30 @@ theorem tSlots_trace (P : BlockParams) : ∀ (sps : List SlotProof) (j : ℕ) (t
     rw [TRd.bnd_def, ih]
     rfl
 
-/-- The roots' part of the trace reads as `blockSlots` draws `β`, `γ`, `α`. -/
+/-- **The roots' part of the trace reads as the verifier draws `β`, `γ`, `α`**, for any root header. -/
+theorem tRootR_trace (R : ZK60.Lib.RootHdr) (core : Core) (hdr : List Op) (t : Tr) (rest : List (TItem × Dig)) :
+    tRootR R hdr.length (opTrace H t (hdr ++ R.ops core) ++ rest)
+      = some ((((runOps H t (hdr ++ R.pre core)).challengeFp2 H).1,
+          (((runOps H t (hdr ++ R.pre core)).challengeFp2 H).2.challengeFp2 H).1,
+          ((((runOps H t (hdr ++ R.pre core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1), rest) := by
+  have hpre : (opTrace H t (hdr ++ R.pre core)).length = hdr.length + R.preLen := by
+    rw [opTrace_length, List.length_append, R.pre_length]
+  have hsplit : opTrace H t (hdr ++ R.ops core) ++ rest = opTrace H t (hdr ++ R.pre core)
+      ++ (opTrace H (runOps H t (hdr ++ R.pre core)) ([.squeeze, .squeeze, .squeeze] ++ R.post core) ++ rest) := by
+    simp only [ZK60.Lib.RootHdr.ops, ← List.append_assoc, opTrace_append, runOps_append]
+  unfold tRootR
+  rw [hsplit, TRd.bnd_def, tSkipN_app _ _ _ hpre]
+  simp only [opTrace, List.cons_append, List.nil_append, TRd.bnd_def, tChal_cons]
+  rw [tSkipN_app _ _ _ (by rw [opTrace_length, R.post_length])]
+  rfl
+
+/-- The roots' part of the trace reads as `blockSlots` draws `β`, `γ`, `α` (W16R2's header). -/
 theorem tRoot_trace (P : BlockParams) (core : Core) (hdr : List Op) (t : Tr) (rest : List (TItem × Dig)) :
     tRoot hdr.length (opTrace H t (hdr ++ rootOps P core) ++ rest)
       = some ((((runOps H t (hdr ++ rootOpsA P core)).challengeFp2 H).1,
           (((runOps H t (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).1,
-          ((((runOps H t (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1), rest) := by
-  have h4 : (opTrace H t (hdr ++ rootOpsA P core)).length = hdr.length + 4 := by
-    rw [opTrace_length, List.length_append]
-    rfl
-  have hsplit : opTrace H t (hdr ++ rootOps P core) ++ rest = opTrace H t (hdr ++ rootOpsA P core)
-      ++ (opTrace H (runOps H t (hdr ++ rootOpsA P core)) ([.squeeze, .squeeze, .squeeze] ++ rootOpsH P core) ++ rest) := by
-    simp only [rootOps, opTrace_append, runOps_append, List.append_assoc]
-  unfold tRoot
-  rw [hsplit, TRd.bnd_def, tSkipN_app _ _ _ h4]
-  simp only [opTrace, List.cons_append, List.nil_append, rootOpsH, TRd.bnd_def, tChal_cons, tSkipN_three,
-    TRd.ret_apply]
-  rfl
+          ((((runOps H t (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1), rest) :=
+  tRootR_trace H (ZK60.Lib.w16Hdr P) core hdr t rest
 
 theorem walk_getElem? (P : BlockParams) : ∀ (sps : List SlotProof) (t : Tr) (j i : ℕ),
     (walk H P t j sps)[i]? = sps[i]?.map (fun sp => preVals H P (slotTr H P t j sps i) (j + i) sp)
@@ -528,6 +558,49 @@ verifier's counts alone. -/
 def blockLen (draws : ℕ → ℕ) (slots : List (ℕ × ℕ × ℕ)) (hdrLen : ℕ) : ℕ :=
   ((List.range slots.length).map (fun k => (if k = 0 then hdrLen + 10 else 1) + (draws k + 3)
     + 2 * ((slots.getD k (0, 0, 0)).1 + (slots.getD k (0, 0, 0)).2.1))).sum
+
+/-- **Slot `k` of the block's schedule, for any root header**: slot 0's window opens `R.len` operations after the
+caller's header, and the statement is read by `tSeenR R`. `blockSlot` is W16R2's (`blockSlot_eq`). -/
+def blockSlotR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (k : ℕ) : Slot K where
+  s := (if k = 0 then hdrLen + R.len else 1) + (P.draws k + 3)
+  d := (slotShape P k).2.2
+  n := (slotShape P k).1 + (slotShape P k).2.1
+  stmt τ :=
+    match tSeenR R P hdrLen k τ with
+    | some (sn, _) => (f k sn, claimOf P k sn)
+    | none => (fun _ => 0, Fp2.zero)
+
+/-- **The block's schedule, for any root header.** -/
+def blockSchedR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) : List (Slot K) :=
+  (List.range P.geom.slots.length).map (blockSlotR R P hdrLen f)
+
+/-- **The block's item count, for a root header of `rl` operations.** -/
+def blockLenR (rl : ℕ) (draws : ℕ → ℕ) (slots : List (ℕ × ℕ × ℕ)) (hdrLen : ℕ) : ℕ :=
+  ((List.range slots.length).map (fun k => (if k = 0 then hdrLen + rl else 1) + (draws k + 3)
+    + 2 * ((slots.getD k (0, 0, 0)).1 + (slots.getD k (0, 0, 0)).2.1))).sum
+
+omit [Algebra GF K] in
+theorem blockSlot_eq (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    blockSlot P hdrLen f = blockSlotR (ZK60.Lib.w16Hdr P) P hdrLen f := rfl
+
+omit [Algebra GF K] in
+theorem blockSched_eq (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    blockSched P hdrLen f = blockSchedR (ZK60.Lib.w16Hdr P) P hdrLen f := rfl
+
+theorem blockLen_eq (draws : ℕ → ℕ) (slots : List (ℕ × ℕ × ℕ)) (hdrLen : ℕ) :
+    blockLen draws slots hdrLen = blockLenR 10 draws slots hdrLen := rfl
+
+omit [Algebra GF K] in
+/-- The schedule's item count is `blockLenR` at the header's length. -/
+theorem slotsLen_blockSchedR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    slotsLen (blockSchedR R P hdrLen f) = blockLenR R.len P.draws P.geom.slots hdrLen := by
+  simp only [slotsLen, blockSchedR, blockLenR, List.map_map]
+  rfl
 
 omit [Algebra GF K] in
 theorem slotsLen_blockSched (P : BlockParams) (hdrLen : ℕ)
@@ -604,24 +677,24 @@ theorem claimOf_seenOf (P : BlockParams) (bga : Fp2 × Fp2 × Fp2) (rs : List Sl
   rw [hsc, hcur, hcl]
 
 /-- **The trace before slot `k`'s rounds reads as the records show** (`tSeen` of the verifier's own trace). -/
-theorem tSeen_trace (H : HIn → Dig) (P : BlockParams) (core : Core) (hdr : List Op) (t0 : Tr) (k : ℕ) (sp : SlotProof)
+theorem tSeenR_trace (H : HIn → Dig) (R : ZK60.Lib.RootHdr) (P : BlockParams) (core : Core) (hdr : List Op) (t0 : Tr) (k : ℕ) (sp : SlotProof)
     (hsp : core.slots[k]? = some sp)
     (hr : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1)
     (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec)
-    (hbga : bga = (((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).1,
-      (((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).1,
-      ((((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1))
+    (hbga : bga = (((runOps H t0 (hdr ++ R.pre core)).challengeFp2 H).1,
+      (((runOps H t0 (hdr ++ R.pre core)).challengeFp2 H).2.challengeFp2 H).1,
+      ((((runOps H t0 (hdr ++ R.pre core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1))
     (hrs : rs.length = core.slots.length)
     (hv : ∀ i q r, core.slots[i]? = some q → rs[i]? = some r →
       (r.draws, r.c, [r.scalar].flatMap Fp2.toBytes)
-        = preVals H P (slotTr H P (runOps H t0 (hdr ++ rootOps P core)) 0 core.slots i) i q) :
-    tSeen P hdr.length k (opTrace H t0 (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp))
+        = preVals H P (slotTr H P (runOps H t0 (hdr ++ R.ops core)) 0 core.slots i) i q) :
+    tSeenR R P hdr.length k (opTrace H t0 (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp))
       = some (seenOf bga rs k, []) := by
   have hk : k < core.slots.length := (List.getElem?_eq_some_iff.mp hsp).1
-  obtain ⟨t3, ht3⟩ : ∃ t3, t3 = runOps H t0 (hdr ++ rootOps P core) := ⟨_, rfl⟩
+  obtain ⟨t3, ht3⟩ : ∃ t3, t3 = runOps H t0 (hdr ++ R.ops core) := ⟨_, rfl⟩
   have hlenk : (core.slots.take k).length = k := by rw [List.length_take]; omega
-  have hsplit : opTrace H t0 (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp)
-      = opTrace H t0 (hdr ++ rootOps P core) ++ (opTrace H t3 (fullOps P 0 (core.slots.take k))
+  have hsplit : opTrace H t0 (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp)
+      = opTrace H t0 (hdr ++ R.ops core) ++ (opTrace H t3 (fullOps P 0 (core.slots.take k))
           ++ opTrace H (runOps H t3 (fullOps P 0 (core.slots.take k))) (slotPreOps P k sp)) := by
     rw [ht3]
     simp only [opTrace_append, runOps_append, List.append_assoc]
@@ -655,8 +728,8 @@ theorem tSeen_trace (H : HIn → Dig) (P : BlockParams) (core : Core) (hdr : Lis
       rw [hv i sp r hsp hr', ← ht3]
       rfl
     · rw [List.getElem?_eq_none_iff.mpr (by simp [hwl]; omega), List.getElem?_eq_none_iff.mpr (by simp; omega)]
-  unfold tSeen
-  rw [hsplit, TRd.bnd_def, tRoot_trace H P core hdr t0 _]
+  unfold tSeenR
+  rw [hsplit, TRd.bnd_def, tRootR_trace H R core hdr t0 _]
   dsimp only
   rw [TRd.bnd_def, hslots]
   dsimp only
@@ -665,6 +738,21 @@ theorem tSeen_trace (H : HIn → Dig) (P : BlockParams) (core : Core) (hdr : Lis
   rw [TRd.ret_apply, ← hbga, hW]
   rfl
 
+/-- **What the trace shows before slot `k`'s rounds is what the records show** (W16R2's header). -/
+theorem tSeen_trace (H : HIn → Dig) (P : BlockParams) (core : Core) (hdr : List Op) (t0 : Tr) (k : ℕ) (sp : SlotProof)
+    (hsp : core.slots[k]? = some sp)
+    (hr : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1)
+    (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec)
+    (hbga : bga = (((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).1,
+      (((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).1,
+      ((((runOps H t0 (hdr ++ rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1))
+    (hrs : rs.length = core.slots.length)
+    (hv : ∀ i q r, core.slots[i]? = some q → rs[i]? = some r →
+      (r.draws, r.c, [r.scalar].flatMap Fp2.toBytes)
+        = preVals H P (slotTr H P (runOps H t0 (hdr ++ rootOps P core)) 0 core.slots i) i q) :
+    tSeen P hdr.length k (opTrace H t0 (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp))
+      = some (seenOf bga rs k, []) :=
+  tSeenR_trace H (ZK60.Lib.w16Hdr P) P core hdr t0 k sp hsp hr bga rs hbga hrs hv
 
 /-- The lengths of the roots' operations: each at most `81` bytes. -/
 theorem rootOps_len (P : BlockParams) (core : Core) (L : ℕ) (hL : 81 ≤ L) : ∀ op ∈ rootOps P core, op.len ≤ L := by

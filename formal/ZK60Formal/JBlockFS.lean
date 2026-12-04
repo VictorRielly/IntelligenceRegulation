@@ -137,6 +137,36 @@ def tSeenJ (P : BlockParams) (hdrLen k : ℕ) : TRd Seen :=
 def rootsAtJ (hdrLen : ℕ) (τ : List (TItem × Dig)) : RootsO :=
   (absAt τ hdrLen, absAt τ (hdrLen + 6), absAt τ (hdrLen + 10))
 
+/-- **J's root header** (D102 step 5): `A` and its five `absorb_source` fields, `M`; then `H` and its five. Its
+positions are computed from its skeleton (`jRootHdr_pos`: `0`, `6`, `10`, length `16`). -/
+def jRootHdr (sA sH : SrcShape) : ZK60.Lib.RootHdr where
+  pre := jRootOpsA sA
+  post := jRootOpsH sH
+  preSkel := [some labA, some labRows, some labLogCols, some labDataRows, some labCodeLog, some labPads, some labM]
+  postSkel := [some labH, some labRows, some labLogCols, some labDataRows, some labCodeLog, some labPads]
+  pre_skel _ := rfl
+  post_skel _ := rfl
+  pre_A _ := rfl
+  pre_M _ := rfl
+  post_H _ := rfl
+
+/-- **J's positions, computed from its skeleton**: `A` at `0`, `M` at `6`, `H` at `10`, the header `16` long. -/
+theorem jRootHdr_pos (sA sH : SrcShape) :
+    (jRootHdr sA sH).posA = 0 ∧ (jRootHdr sA sH).posM = 6 ∧ (jRootHdr sA sH).posH = 10 ∧ (jRootHdr sA sH).preLen = 7
+      ∧ (jRootHdr sA sH).postLen = 6 ∧ (jRootHdr sA sH).len = 16 :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- J's root operations are its header's. -/
+theorem jRootOps_eq (sA sH : SrcShape) (core : Core) : jRootOps sA sH core = (jRootHdr sA sH).ops core := rfl
+
+theorem tRootJ_eq (sA sH : SrcShape) (hdrLen : ℕ) : tRootJ hdrLen = tRootR (jRootHdr sA sH) hdrLen := rfl
+
+theorem tSeenJ_eq (sA sH : SrcShape) (P : BlockParams) (hdrLen k : ℕ) :
+    tSeenJ P hdrLen k = tSeenR (jRootHdr sA sH) P hdrLen k := rfl
+
+theorem rootsAtJ_eq (sA sH : SrcShape) (hdrLen : ℕ) (τ : List (TItem × Dig)) :
+    rootsAtJ hdrLen τ = rootsAtR (jRootHdr sA sH) hdrLen τ := rfl
+
 section Trace
 
 variable (H : HIn → Dig)
@@ -145,47 +175,25 @@ theorem tSkipN_six (e₁ e₂ e₃ e₄ e₅ e₆ : TItem × Dig) (rest : List (
     tSkipN 6 (e₁ :: e₂ :: e₃ :: e₄ :: e₅ :: e₆ :: rest) = some ((), rest) := by
   simp [tSkipN]
 
-/-- J's roots' part of the trace reads as `blockSlotsJ` draws `β`, `γ`, `α`. -/
+/-- J's roots' part of the trace reads as `blockSlotsJ` draws `β`, `γ`, `α` (`tRootR_trace` at J's header). -/
 theorem tRootJ_trace (sA sH : SrcShape) (core : Core) (hdr : List Op) (t : Tr)
     (rest : List (TItem × Dig)) :
     tRootJ hdr.length (opTrace H t (hdr ++ jRootOps sA sH core) ++ rest)
       = some ((((runOps H t (hdr ++ jRootOpsA sA core)).challengeFp2 H).1,
           (((runOps H t (hdr ++ jRootOpsA sA core)).challengeFp2 H).2.challengeFp2 H).1,
           ((((runOps H t (hdr ++ jRootOpsA sA core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1),
-          rest) := by
-  have h7 : (opTrace H t (hdr ++ jRootOpsA sA core)).length = hdr.length + 7 := by
-    rw [opTrace_length, List.length_append]
-    rfl
-  have hsplit : opTrace H t (hdr ++ jRootOps sA sH core) ++ rest = opTrace H t (hdr ++ jRootOpsA sA core)
-      ++ (opTrace H (runOps H t (hdr ++ jRootOpsA sA core)) ([.squeeze, .squeeze, .squeeze] ++ jRootOpsH sH core)
-        ++ rest) := by
-    simp only [jRootOps, opTrace_append, runOps_append, List.append_assoc]
-  unfold tRootJ
-  rw [hsplit, TRd.bnd_def, tSkipN_app _ _ _ h7]
-  simp only [opTrace, List.cons_append, List.nil_append, jRootOpsH, srcOps, TRd.bnd_def, tChal_cons, tSkipN_six,
-    TRd.ret_apply]
-  rfl
+          rest) :=
+  tRootR_trace H (jRootHdr sA sH) core hdr t rest
 
-/-- **On J's trace the roots are the core's.** -/
+/-- **On J's trace the roots are the core's** (`rootsAtR_trace` at J's header). -/
 theorem rootsAtJ_trace (sA sH : SrcShape) (core : Core) (hdr X : List Op) (t : Tr) :
-    rootsAtJ hdr.length (opTrace H t (hdr ++ jRootOps sA sH core ++ X)) = rootsOf core := by
-  have hl : (opTrace H t hdr).length = hdr.length := opTrace_length H t hdr
-  have h0 : (opTrace H t hdr).length ≤ hdr.length := by rw [hl]
-  have h6 : (opTrace H t hdr).length ≤ hdr.length + 6 := by rw [hl]; omega
-  have h10 : (opTrace H t hdr).length ≤ hdr.length + 10 := by rw [hl]; omega
-  rw [List.append_assoc, opTrace_append]
-  unfold rootsAtJ absAt rootsOf
-  rw [List.getElem?_append_right h0, List.getElem?_append_right h6, List.getElem?_append_right h10, hl]
-  simp [jRootOps, jRootOpsA, jRootOpsH, srcOps, opTrace]
+    rootsAtJ hdr.length (opTrace H t (hdr ++ jRootOps sA sH core ++ X)) = rootsOf core :=
+  rootsAtR_trace H (jRootHdr sA sH) core hdr X t
 
 /-- The roots read off a prefix of at least `hdrLen + 11` entries do not change with what follows. -/
 theorem rootsAtJ_append (hdrLen : ℕ) (l ext : List (TItem × Dig)) (hl : hdrLen + 11 ≤ l.length) :
-    rootsAtJ hdrLen (l ++ ext) = rootsAtJ hdrLen l := by
-  have h0 : hdrLen < l.length := by omega
-  have h6 : hdrLen + 6 < l.length := by omega
-  have h10 : hdrLen + 10 < l.length := by omega
-  unfold rootsAtJ absAt
-  rw [List.getElem?_append_left h0, List.getElem?_append_left h6, List.getElem?_append_left h10]
+    rootsAtJ hdrLen (l ++ ext) = rootsAtJ hdrLen l :=
+  rootsAtR_append (jRootHdr ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩) ZK60.Lib.core0 hdrLen l ext hl
 
 /-- The lengths of J's root operations: each at most `81` bytes. -/
 theorem jRootOps_len (sA sH : SrcShape) (core : Core) (L : ℕ) (hL : 81 ≤ L) :
@@ -214,56 +222,8 @@ theorem tSeenJ_trace (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (cor
       (r.draws, r.c, [r.scalar].flatMap Fp2.toBytes)
         = preVals H P (slotTr H P (runOps H t0 (hdr ++ jRootOps sA sH core)) 0 core.slots i) i q) :
     tSeenJ P hdr.length k (opTrace H t0 (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp))
-      = some (seenOf bga rs k, []) := by
-  have hk : k < core.slots.length := (List.getElem?_eq_some_iff.mp hsp).1
-  obtain ⟨t3, ht3⟩ : ∃ t3, t3 = runOps H t0 (hdr ++ jRootOps sA sH core) := ⟨_, rfl⟩
-  have hlenk : (core.slots.take k).length = k := by rw [List.length_take]; omega
-  have hsplit : opTrace H t0 (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp)
-      = opTrace H t0 (hdr ++ jRootOps sA sH core) ++ (opTrace H t3 (fullOps P 0 (core.slots.take k))
-          ++ opTrace H (runOps H t3 (fullOps P 0 (core.slots.take k))) (slotPreOps P k sp)) := by
-    rw [ht3]
-    simp only [opTrace_append, runOps_append, List.append_assoc]
-  have hslots := tSlots_trace H P (core.slots.take k) 0 t3
-    (opTrace H (runOps H t3 (fullOps P 0 (core.slots.take k))) (slotPreOps P k sp))
-    (fun i q hq => by
-      rw [Nat.zero_add]
-      rw [List.getElem?_take] at hq
-      split_ifs at hq
-      exact hr i q hq)
-  rw [hlenk] at hslots
-  have hpre := tSlotPre_trace' H P k sp (runOps H t3 (fullOps P 0 (core.slots.take k)))
-  have hW : walk H P t3 0 (core.slots.take k) ++ [preVals H P (runOps H t3 (fullOps P 0 (core.slots.take k))) k sp]
-      = (rs.take (k + 1)).map (fun r => (r.draws, r.c, [r.scalar].flatMap Fp2.toBytes)) := by
-    apply List.ext_getElem?
-    intro i
-    have hwl : (walk H P t3 0 (core.slots.take k)).length = k := by rw [walk_length, hlenk]
-    rcases Nat.lt_trichotomy i k with hik | hik | hik
-    · obtain ⟨q, hq⟩ : ∃ q, core.slots[i]? = some q := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      obtain ⟨r, hr'⟩ : ∃ r, rs[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      have hq' : (core.slots.take k)[i]? = some q := by rw [List.getElem?_take_of_lt hik, hq]
-      have hr'' : (rs.take (k + 1))[i]? = some r := by rw [List.getElem?_take_of_lt (by omega), hr']
-      rw [List.getElem?_append_left (by omega), walk_getElem?, hq', List.getElem?_map, hr'']
-      simp only [Option.map_some, Option.some.injEq]
-      rw [slotTr_take H P t3 0 core.slots i k hik.le, Nat.zero_add, hv i q r hq hr', ← ht3]
-    · subst hik
-      obtain ⟨r, hr'⟩ : ∃ r, rs[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      have hr'' : (rs.take (i + 1))[i]? = some r := by rw [List.getElem?_take_of_lt (by omega), hr']
-      rw [List.getElem?_append_right (by omega), hwl, Nat.sub_self, List.getElem?_cons_zero, List.getElem?_map, hr'']
-      simp only [Option.map_some, Option.some.injEq]
-      rw [hv i sp r hsp hr', ← ht3]
-      rfl
-    · rw [List.getElem?_eq_none_iff.mpr (by simp [hwl]; omega), List.getElem?_eq_none_iff.mpr (by simp; omega)]
-  unfold tSeenJ
-  rw [hsplit, TRd.bnd_def, tRootJ_trace H sA sH core hdr t0 _]
-  dsimp only
-  rw [TRd.bnd_def, hslots]
-  dsimp only
-  rw [TRd.bnd_def, hpre]
-  dsimp only
-  rw [TRd.ret_apply, ← hbga, hW]
-  rfl
-
-
+      = some (seenOf bga rs k, []) :=
+  tSeenR_trace H (jRootHdr sA sH) P core hdr t0 k sp hsp hr bga rs hbga hrs hv
 
 /-! ## J's schedule over the extracted tables -/
 

@@ -273,6 +273,14 @@ later), as `rootOps` absorbs them. -/
 def rootsAt (hdrLen : ℕ) (τ : List (TItem × Dig)) : RootsO :=
   (absAt τ hdrLen, absAt τ (hdrLen + 3), absAt τ (hdrLen + 7))
 
+/-- **The roots the trace shows, for any root header** (D102 step 5): the absorbs at the header's computed positions
+`posA`, `posM`, `posH` after the caller's header. `rootsAt` is W16R2's (`rootsAt_eq`), `rootsAtJ` J's. -/
+def rootsAtR (R : ZK60.Lib.RootHdr) (hdrLen : ℕ) (τ : List (TItem × Dig)) : RootsO :=
+  (absAt τ (hdrLen + R.posA), absAt τ (hdrLen + R.posM), absAt τ (hdrLen + R.posH))
+
+theorem rootsAt_eq (P : BlockParams) (hdrLen : ℕ) (τ : List (TItem × Dig)) :
+    rootsAt hdrLen τ = rootsAtR (ZK60.Lib.w16Hdr P) hdrLen τ := rfl
+
 /-- The core's roots. -/
 def rootsOf (core : Core) : RootsO := (some core.aRoot.toList, some core.maskRoot.toList, some core.hRoot.toList)
 
@@ -302,26 +310,58 @@ theorem absOfC_link {L : ℕ} {Q : Type} (C : ChainEnc (ItB L) Q Dig) (d : Dig) 
   rw [C.ldec_link]
   simp only [h]
 
+/-- An absorb operation's entry in the trace shows its bytes. -/
+theorem absAt_opTrace (H : HIn → Dig) : ∀ (t : Tr) (ops : List Op) (i : ℕ) (l x : List UInt8),
+    ops[i]? = some (.absorb l x) → absAt (opTrace H t ops) i = some x
+  | _, [], _, _, _, h => by simp at h
+  | t, .absorb l' x' :: ops, 0, l, x, h => by
+    simp only [List.getElem?_cons_zero, Option.some.injEq, Op.absorb.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    simp [opTrace, absAt]
+  | _, .squeeze :: _, 0, _, _, h => by simp at h
+  | t, .absorb l' x' :: ops, i + 1, l, x, h => by
+    simp only [List.getElem?_cons_succ] at h
+    have := absAt_opTrace H (t.absorb H l' x') ops i l x h
+    unfold absAt at this ⊢
+    simpa [opTrace] using this
+  | t, .squeeze :: ops, i + 1, l, x, h => by
+    simp only [List.getElem?_cons_succ] at h
+    have := absAt_opTrace H (t.squeeze H).2 ops i l x h
+    unfold absAt at this ⊢
+    simpa [opTrace] using this
+
+/-- **On the verifier's trace the roots are the core's**, for any root header. -/
+theorem rootsAtR_trace (H : HIn → Dig) (R : ZK60.Lib.RootHdr) (core : Core) (hdr X : List Op) (t : Tr) :
+    rootsAtR R hdr.length (opTrace H t (hdr ++ R.ops core ++ X)) = rootsOf core := by
+  have hop : ∀ (i : ℕ) (l x : List UInt8), (R.ops core)[i]? = some (.absorb l x) →
+      (hdr ++ R.ops core ++ X)[hdr.length + i]? = some (.absorb l x) := by
+    intro i l x h
+    have hi : i < (R.ops core).length := (List.getElem?_eq_some_iff.mp h).1
+    rw [List.append_assoc, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
+      List.getElem?_append_left hi]
+    exact h
+  unfold rootsAtR rootsOf
+  rw [absAt_opTrace H t _ _ _ _ (hop _ _ _ (R.ops_A core)), absAt_opTrace H t _ _ _ _ (hop _ _ _ (R.ops_M core)),
+    absAt_opTrace H t _ _ _ _ (hop _ _ _ (R.ops_H core))]
+
+/-- The roots read off a prefix that contains the header's root absorbs do not change with what follows. -/
+theorem rootsAtR_append (R : ZK60.Lib.RootHdr) (core : Core) (hdrLen : ℕ) (l ext : List (TItem × Dig))
+    (hl : hdrLen + R.posH + 1 ≤ l.length) : rootsAtR R hdrLen (l ++ ext) = rootsAtR R hdrLen l := by
+  have hA := R.posA_lt_posH core
+  have hM := R.posM_lt_posH core
+  unfold rootsAtR absAt
+  rw [List.getElem?_append_left (by omega), List.getElem?_append_left (by omega),
+    List.getElem?_append_left (by omega)]
+
 /-- **On the verifier's trace the roots are the core's**: the header, then `rootOps`. -/
 theorem rootsAt_trace (H : HIn → Dig) (P : BlockParams) (core : Core) (hdr X : List Op) (t : Tr) :
-    rootsAt hdr.length (opTrace H t (hdr ++ rootOps P core ++ X)) = rootsOf core := by
-  have hl : (opTrace H t hdr).length = hdr.length := opTrace_length H t hdr
-  have h0 : (opTrace H t hdr).length ≤ hdr.length := by rw [hl]
-  have h3 : (opTrace H t hdr).length ≤ hdr.length + 3 := by rw [hl]; omega
-  have h7 : (opTrace H t hdr).length ≤ hdr.length + 7 := by rw [hl]; omega
-  rw [List.append_assoc, opTrace_append]
-  unfold rootsAt absAt rootsOf
-  rw [List.getElem?_append_right h0, List.getElem?_append_right h3, List.getElem?_append_right h7, hl]
-  simp [rootOps, rootOpsA, rootOpsH, opTrace]
+    rootsAt hdr.length (opTrace H t (hdr ++ rootOps P core ++ X)) = rootsOf core :=
+  rootsAtR_trace H (ZK60.Lib.w16Hdr P) core hdr X t
 
 /-- The roots read off a prefix of at least `hdrLen + 8` entries do not change with what follows. -/
 theorem rootsAt_append (hdrLen : ℕ) (l ext : List (TItem × Dig)) (hl : hdrLen + 8 ≤ l.length) :
-    rootsAt hdrLen (l ++ ext) = rootsAt hdrLen l := by
-  have h0 : hdrLen < l.length := by omega
-  have h3 : hdrLen + 3 < l.length := by omega
-  have h7 : hdrLen + 7 < l.length := by omega
-  unfold rootsAt absAt
-  rw [List.getElem?_append_left h0, List.getElem?_append_left h3, List.getElem?_append_left h7]
+    rootsAt hdrLen (l ++ ext) = rootsAt hdrLen l :=
+  rootsAtR_append (ZK60.Lib.w16HdrN 0 0 0) ZK60.Lib.core0 hdrLen l ext hl
 
 /-- **A logged chain logs its roots' absorptions**: if entry `i` of a chain whose queries are logged in `P` absorbs `x`,
 then `P` holds a query absorbing `x`. -/

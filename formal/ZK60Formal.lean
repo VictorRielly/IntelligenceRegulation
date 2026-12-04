@@ -776,3 +776,4 @@ import ZK60Formal.Lib.Transcript
 import ZK60Formal.Lib.Refusal
 import ZK60Formal.Lib.SegmentRun
 import ZK60Formal.Lib.SegmentRun.Trace
+import ZK60Formal.Lib.BlockVerifier
