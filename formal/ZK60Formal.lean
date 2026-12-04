@@ -782,8 +782,12 @@ import ZK60Formal.B6bTowerChain
 import ZK60Formal.B6bTowerComponent
 import ZK60Formal.Lib.FSChainHit
 import ZK60Formal.Lib.FSChain
-import ZK60Formal.Lib.FSChainCompat
-import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.Honest
 import ZK60Formal.Lib.SegmentRun.W16R2Honest
 import ZK60Formal.Lib.SegmentRun.R13Honest
+import ZK60Formal.Lib.SegmentRun.Privacy
+import ZK60Formal.Lib.SegmentRun.W16R2Privacy
+import ZK60Formal.Lib.SegmentRun.R13Privacy
+import ZK60Formal.Lib.SegmentRun.RunAssembly
+import ZK60Formal.Lib.FSChainCompat
+import ZK60Formal.Lib.FSChainTree
