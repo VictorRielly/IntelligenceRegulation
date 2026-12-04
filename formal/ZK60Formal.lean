@@ -777,3 +777,4 @@ import ZK60Formal.Lib.Refusal
 import ZK60Formal.Lib.FSChainHit
 import ZK60Formal.Lib.FSChain
 import ZK60Formal.Lib.FSChainCompat
+import ZK60Formal.Lib.FSChainTree
