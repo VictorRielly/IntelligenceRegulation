@@ -141,3 +141,50 @@ a function of its parameters (D103) and a witness that applies its main theorem 
   `85b1f9b8a80b` (14 owned, typed witnesses); AXIOMS OK `0bb147eeed67` (581 modules, 24,161 declarations, only the
   three allowed); J4 `1198ae6ff7e4`, J5 `ceaf1522b5b1`. Name scan: 68 declarations, 0 duplicates, base-name hits only
   `nonVacuity`/`nonVacuitySpec`.
+
+## Sub-step 7: the salted Merkle column commitment (`Lib/MerkleCommit.lean`)
+
+- **`merkleColCommit`**: a `CommitComponent` for `N` salted columns under any hash `H` (the code's `blake3H` or
+  another): `commit` hashes the salted leaves up `h` levels (`colTreeRoot`); `verify` is the executable
+  `verifyColumn`, `accepts` its model (`verifyColumn_iff`); the failure event is the binding break under the random
+  oracle on `QB L` for any adversary of the parameter type `MBindAdv` (`mBindFail`), bounded by
+  **`merkleErr q h = collBound (q + 2(h + 2)) Dig`** (`exec_merkle_binding`, unchanged); hiding: the opening's view
+  (the opened columns and their salts) depends on the message only through the opened columns (the zero shift).
+  **Not claimed:** that the root and the paths hide the unopened columns (a random-oracle statement, not a coin
+  shift).
+- Witness (two columns, `h = 1`, any hash, `blake3H` in the fixture): the honest opening passes the executable check
+  (`merkle_honest_accepts`, `MerkleCommit.nonVacuity`); a wrong root is refused (`merkle_rejects`).
+- Failure fixture: an adversary outputting two different columns (`colA_ne_colB`) at one position;
+  `merkle_fail_fixture` applies `fail_le`; `merkle_fail_bound_lt_one`: `collBound 6 Dig = 15/2^256`.
+
+## Sub-step 8: the transcript chain through the codec (`Lib/Transcript.lean`)
+
+- **`FSChannel Stmt Msg Q D`**: the chain's item type, the codec's counter bound, the codec (`PCodec`) and the chain
+  (`ChainEnc`); **`IOPComponent.fs_sound_ch`**: `fs_sound` on a channel.
+- **`ChainEnc.card_lt`** (D103's size check, once for every chain): on a finite oracle domain `|D × It| < |Q|` (the
+  start and the injective links); the code's channels are constructed terms (`chainEncB`), so they exist.
+- Channels: `smallChannel X M` (`finCodec` on `bitChainDg`, `QB 64`) and `bytesChannel` (`jBytesCodec` on
+  `jBytesChain`, `QB 2^20`, the code's statement and message sizes).
+- Witness: the honest one-round run through `smallChannel Unit Unit` is accepted under the constant oracle (its chain
+  reads back as one whole round): `Transcript.nonVacuity`.
+- False-claim fixtures: `channel_fs_sound_false` (the false sumcheck claim through `smallChannel`, bound `< 1` by
+  `sumcheck_false_bound_lt_one`); `bytes_fs_sound_false` (a non-empty `32`-byte statement claimed empty, through
+  `bytesChannel`) with `bytes_false_bound_lt_one`.
+
+## Sub-step 9: the refusal classes (`Lib/Refusal.lean`)
+
+- **`RefusalClass Dt K Ch`**: a refusal predicate on data and challenges (`α`, then the rest), its `RefusalKind`, and
+  its shape: "`α` in the public part or in the data's part", the data's part of at most `N` values (`0` for a
+  challenge-only class, `dataPart_empty`).
+- **`RefusalClass.law_eq`** (classes A, C, D, `HidingRefusal.lean`'s `attempt_law_eq`): a challenge-only refusal with
+  views of one law at every challenge value gives attempts of one law for any two data.
+- **`RefusalClass.prob_le`** (class E, `logup_attempt_prob_le`): two data move every event of the attempt by at most
+  **`refusalErr N N |K| = (N + N)/|K|`** (D103).
+- Witnesses over `GF(16)`: the zero-draw refusal (challenge-only, `zeroDraw_law_eq`); the dictionary refusal
+  (data-dependent, `N = 1`): `dictRefusal_prob_le` applies `prob_le`, `dictRefusal_err_lt_one` (`2/16`), and the
+  refusal happens and differs between the two data (`dictRefusal_happens`, `dictRefusal_differs`).
+  `Refusal.nonVacuity`: an attempt at a challenge outside both classes is served.
+- Gates for sub-steps 7 to 9, one run (coordinator, 2026-12-04): `cargo zk lean` (v4, `gate.sh mtr1`) PASS: source 829
+  modules; build `2b2132ed29a6`; NONVACUITY OK `9a4f5784e3bf` (17 owned, typed witnesses); AXIOMS OK `1da3b39d2c67` (584
+  modules, 24,269 declarations, only the three allowed); J4 `df3fd73d9b6d`, J5 `1ec7b579a9e7`. Name scan: 61
+  declarations, 0 duplicates (two Merkle helpers renamed `colTreeRoot`, `colSaltedLeaves` to keep base names unique).
