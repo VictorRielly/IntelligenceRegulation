@@ -273,14 +273,7 @@ instance goldP_neZero : NeZero goldP := ⟨by norm_num [goldP]⟩
 /-- **The per-query rate** at the 8B T128 W16R2 parameters: `135/2^110 ≈ 2^-102.92`. -/
 noncomputable def εRate8B : ℝ≥0∞ := ((135 : ℕ) : ℝ≥0∞) / ((2 ^ 110 : ℕ) : ℝ≥0∞)
 
-/-- Fractions of naturals compare by cross-multiplication. -/
-theorem natCast_div_le_div {x y u v : ℕ} (hy : y ≠ 0) (hv : v ≠ 0) (h : x * v ≤ u * y) :
-    (x : ℝ≥0∞) / y ≤ (u : ℝ≥0∞) / v := by
-  have hy' : (y : ℝ≥0∞) ≠ 0 := by exact_mod_cast hy
-  have hv' : (v : ℝ≥0∞) ≠ 0 := by exact_mod_cast hv
-  rw [ENNReal.le_div_iff_mul_le (Or.inl hv') (Or.inl (ENNReal.natCast_ne_top v)), ← ENNReal.mul_div_right_comm,
-    ENNReal.div_le_iff hy' (ENNReal.natCast_ne_top y)]
-  exact_mod_cast h
+-- `natCast_div_le_div` moved unchanged to `Lib/Sumcheck.lean` (same name and namespace; D102 step 2).
 
 /-- A product of fractions of naturals. -/
 theorem natCast_div_mul_div (x y z w : ℕ) :
@@ -305,33 +298,7 @@ theorem one_add_div_eq (p N : ℕ) (hN : N ≠ 0) :
   have hN0 : (N : ℝ≥0∞) ≠ 0 := by exact_mod_cast hN
   rw [Nat.cast_add, ENNReal.add_div, ENNReal.div_self hN0 (ENNReal.natCast_ne_top N)]
 
-/-- **A Bernoulli bound from above**: `(1 + x)^k ≤ 1 + 2kx` while `2kx ≤ 1`. -/
-theorem one_add_pow_le (x : ℝ≥0∞) : ∀ k : ℕ, 2 * (k : ℝ≥0∞) * x ≤ 1 → (1 + x) ^ k ≤ 1 + 2 * (k : ℝ≥0∞) * x
-  | 0, _ => by simp
-  | k + 1, h => by
-    have hk : 2 * (k : ℝ≥0∞) * x ≤ 1 :=
-      le_trans (mul_le_mul' (mul_le_mul' le_rfl (by exact_mod_cast Nat.le_succ k :
-        (k : ℝ≥0∞) ≤ ((k + 1 : ℕ) : ℝ≥0∞))) le_rfl) h
-    calc (1 + x) ^ (k + 1) = (1 + x) ^ k * (1 + x) := pow_succ _ _
-      _ ≤ (1 + 2 * (k : ℝ≥0∞) * x) * (1 + x) := by gcongr; exact one_add_pow_le x k hk
-      _ = 1 + 2 * (k : ℝ≥0∞) * x + x + (2 * (k : ℝ≥0∞) * x) * x := by ring
-      _ ≤ 1 + 2 * (k : ℝ≥0∞) * x + x + 1 * x := by gcongr
-      _ = 1 + 2 * ((k + 1 : ℕ) : ℝ≥0∞) * x := by push_cast; ring
-
-/-- **The code's `challenge_fp2` bias, many times over**: `(1 + p/2^128)^k ≤ 2` for `p ≤ 2^64` and `k ≤ 2^62`. -/
-theorem fp2_bias_pow_le_two {p k : ℕ} (hp : p ≤ 2 ^ 64) (hk : k ≤ 2 ^ 62) :
-    (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k ≤ 2 := by
-  have hx : 2 * (k : ℝ≥0∞) * ((p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ≤ 1 := by
-    rw [← mul_div_assoc, show (2 : ℝ≥0∞) * k * p = ((2 * k * p : ℕ) : ℝ≥0∞) by push_cast; ring,
-      ENNReal.div_le_iff (by positivity) (ENNReal.natCast_ne_top _), one_mul]
-    have : 2 * k * p ≤ 2 ^ 128 := by
-      calc 2 * k * p ≤ 2 * 2 ^ 62 * 2 ^ 64 := by gcongr
-        _ ≤ 2 ^ 128 := by norm_num
-    exact_mod_cast this
-  calc (1 + (p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ k
-      ≤ 1 + 2 * (k : ℝ≥0∞) * ((p : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) := one_add_pow_le _ k hx
-    _ ≤ 1 + 1 := by gcongr
-    _ = 2 := one_add_one_eq_two
+-- `one_add_pow_le` and `fp2_bias_pow_le_two` moved unchanged to `Lib/Sumcheck.lean` (same names and namespace).
 
 /-- **A small numerator** over `p²` with the bias at most `2`: at most `2^21/p² ≤ εRate8B`. -/
 theorem small_eps_le {F : Type} [Fintype F] (hF : Fintype.card F = goldP ^ 2) {a k : ℕ} (ha : a ≤ 2 ^ 20)

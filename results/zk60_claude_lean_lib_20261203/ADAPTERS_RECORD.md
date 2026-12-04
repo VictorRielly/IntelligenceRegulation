@@ -45,3 +45,34 @@ a function of its parameters (D103) and a witness that applies its main theorem 
   typed witnesses); AXIOMS OK `e25ee4d8b7ca` (576 modules, 23,919 declarations, only the three allowed); J4
   `6a69a004718f`, J5 `200f59fc0e5f`. Name scan: 18 new declarations, 0 duplicates, base-name hits only the
   conventional `nonVacuity`/`nonVacuitySpec`.
+
+## Sub-step 3: the zero-check (`Lib/ZeroCheck.lean`), with false-claim fixtures retrofitted to 2.1 and 2.2
+
+- **`mleIOP`**: the evaluation point as a component (one round of `ℓ` squeezes, no message; claim: the table vanishes
+  on the cube; state and check `mleSt`); per-round error **`mleErr |F| ℓ p = ℓ/|F|·(1 + p/2^128)^(2ℓ)`**; proof
+  `mle_rbrWide`, unchanged.
+- **`zeroCheckIOP`**: `mleIOP` on `R`'s cube values, then `sumcheckIOP` of `eq(τ, ·)·R` on the claim `0` at degree
+  `d + 1`, by `IOPComponent.seq` with the hand-off `zeroCheck_hand` (`zc_handover`'s argument); claim: `R` vanishes on
+  the cube; budget (`zeroCheckIOP_err_sum`, `zeroCheckIOP_budget_total`): **`mleErr |F| n p + n·sumcheckErr |F|
+  (d + 1) p`**. It supersedes `FSComposeZeroCheck.lean`'s `fs_zerocheck_chain_sound` (on a vacuous `ChainEnc (PItem ..)`).
+- Witness (`GF(4)`, `n = 1`, `d = 0`, `R = 0`): `ZeroCheck.nonVacuity`; `zeroCheck_fs_sound_fixture` applies
+  `IOPComponent.fs_sound`.
+- **False-claim fixtures** (coordinator, 2026-12-03): over `GF16 = GaloisField 2 4`, `p = 4` (over `GF(4)` the
+  two-round sums reach `1`):
+  - zero-check: `R = 1` (`gfZeroCheckF_false`); the zero messages are accepted at `τ = 0`, `r = 1`
+    (`gfZeroCheckF_cheat`); `zeroCheck_fs_sound_false` applies `fs_sound` with that prover;
+    `zeroCheck_false_bound_lt_one`: errors `≤ 4/16`, whole bound `≤ 6/16 < 1`.
+  - 2.1 sumcheck: `f = 0`, claim `1` (`gfSumcheckF_false`); the message `(0, 1)` is accepted at a challenge `0`
+    (`gfSumcheckF_cheat`); `sumcheck_fs_sound_false`; `sumcheck_false_bound_lt_one` (errors `≤ 2/16`).
+  - 2.2 masked (`S = 1`) and extended (`C = 1`): `gfMaskedF_false`, `gfExtendedF_false`, the same cheat accepted
+    (`gfMaskedF_cheat`, `gfExtendedF_cheat`), `masked_fs_sound_false`, `extended_fs_sound_false`, bounds `< 1`.
+  - Shared numbers in `Lib/Sumcheck.lean`: `fp2Field_surjective`, `frac_bias_le`, `nfrac_bias_le`,
+    `collBound_Dg_le`, `fs_bound_lt_one`, `interpEval_zero_node`; `natCast_div_le_div`, `one_add_pow_le` and
+    `fp2_bias_pow_le_two` moved unchanged (same names, namespace `ZK60.Sound`) from `FSComposeBlock.lean`.
+  - The fixtures show the cheat is accepted by the component's verifier on the transcript; acceptance through the
+    chain under a specific oracle is not proved (the bound is over all oracles).
+- Gates: `cargo zk lean` (v4) PASS: source 822 modules; build `c8240590105a` (the compile itself ran in the
+  interrupted run's build step `6c631cc2785d`, which passed before the session drop); NONVACUITY OK `59542504ecd1` (10
+  owned, typed witnesses); AXIOMS OK `cd7aa4e67a19` (577 modules, 23,989 declarations, only the three allowed); J4
+  `c0be4ddb0ac1`, J5 `125889467a0c`. Name scan: 100 declarations in the three changed Lib files, 0 duplicates,
+  base-name hits only the conventional `nonVacuity`/`nonVacuitySpec`.
