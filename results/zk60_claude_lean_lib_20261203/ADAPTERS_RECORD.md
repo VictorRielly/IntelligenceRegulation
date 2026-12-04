@@ -116,3 +116,28 @@ a function of its parameters (D103) and a witness that applies its main theorem 
   lean` (v4, `gate.sh`) PASS: source 824 modules; build `38d809baa6bf`; NONVACUITY OK `5f3df03a5cd7` (12 owned, typed
   witnesses); AXIOMS OK `6af2013f9b0a` (579 modules, 24,083 declarations, only the three allowed); J4 `e9f663b75517`,
   J5 `52e80b17c82e`. Name scan: 33 declarations, 0 duplicates, base-name hits only `nonVacuity`/`nonVacuitySpec`.
+
+## Sub-step 6: the regular opening and `M` (`Lib/Opening.lean`, `Lib/MaskOpening.lean`)
+
+- **`openingIOP`**: the regular opening's two rounds (`(λ, ρ)` by `lrCode`, then the clear vectors and the indices by
+  `idxCode`) for any injective linear code with minimum distance `d`, `2e < d` and a correlated-agreement count `A`;
+  claim `GroupsGood`; state `opSt`; verifier: `verify_zk_tagged`'s checks on the named matrix at full length (the
+  Merkle layer is the column commitment's); per-round error **`openErr |E| A w0 N e Q p = max(A/|E|·(1 + p/2^128)^(2·w0),
+  ((N − (e + 1))/N)^Q)`** (`opening_rbrWide_code`, from `opening_rbrWide` unchanged).
+- **`openingThirdIOP`** (δ/3): Reed–Solomon, `3e + K + 1 ≤ 2^h`, `A = e + 1` (`caOn_third`); **`openingHalfIOP`**
+  (δ/2): `2e + K + 1 ≤ 2^h`, `A = 2^h` (`caOn_rsCode`).
+- **`maskIOP`**: `M`'s three rounds (`θ`, then `q'` and `r`, then `prox` and `J`), messages decoded by any `g`; claim
+  `MGood`; state `maskStCode`; verifier `MFinal`; per-round error **`maskErr |F| k e w1 N Q dd p = max(k/|F|·(1 +
+  p/2^128)², (e + 1)/(|F| − 1)·(1 + p/2^128)^(2·w1), ((N − (e + 1))/N)^Q, ((e + dd)/N)^Q)`** (`mask_rbrWide_lib`, from
+  `mask_rbrWide_code` unchanged).
+- Witnesses: the constant code (Reed–Solomon of degree `0` on two points, `constEnc_range`), one zero row, one claim:
+  `Opening.nonVacuity` (`GF(4)`), `opening_fs_sound_fixture`; `M` on zero data with value `0`:
+  `MaskOpening.nonVacuity` (`GF(16)`, `m = 1`, `ω = 1`).
+- False-claim fixtures (`GF(16)`, `p = 4`, four column queries): the zero row claimed to have value `1`
+  (`gfOpenF_false`), accepted when both `(λ, ρ)` digests derive `0` (`gfOpenThirdF_cheat`); bounds `< 1` at δ/3
+  (`4/16`) and δ/2 (`8/16`); `M` with value `1`: residual `X ≠ 0` (`gfMaskF_false`), accepted at `θ = 0`
+  (`gfMaskF_cheat`), bound `< 1` (three rounds `≤ 3/16`).
+- Gates: `cargo zk lean` (v4, `gate.sh op1`) PASS: source 826 modules; build `77040cf36a90`; NONVACUITY OK
+  `85b1f9b8a80b` (14 owned, typed witnesses); AXIOMS OK `0bb147eeed67` (581 modules, 24,161 declarations, only the
+  three allowed); J4 `1198ae6ff7e4`, J5 `ceaf1522b5b1`. Name scan: 68 declarations, 0 duplicates, base-name hits only
+  `nonVacuity`/`nonVacuitySpec`.
