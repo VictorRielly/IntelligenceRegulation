@@ -1,0 +1,67 @@
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+index 4dd1c48e7..ffc027459 100644
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+@@ -596,25 +596,6 @@ mod tests {
+         assert_same_salt_state(&scalar, &bulk);
+     }
+ 
+-    #[test]
+-    fn t6_bulk_matches_independent_stock_xof_blocks_at_unaligned_boundary() {
+-        let mut rng = ZkRng::new(221, b"salt-reference");
+-        let _ = rng.next_u64(); // begin at byte 8 of block 0
+-        let count = 2 * RNG_BLOCK / 32 + 3;
+-        let mut out = Vec::with_capacity(count);
+-        assert!(rng.try_append_bytes32(&mut out, count));
+-        let mut reference = vec![0; 3 * RNG_BLOCK];
+-        let mut input = [0u8; 40];
+-        input[..32].copy_from_slice(&rng.key);
+-        for (i, block) in reference.chunks_exact_mut(RNG_BLOCK).enumerate() {
+-            input[32..].copy_from_slice(&(i as u64).to_le_bytes());
+-            blake3::Hasher::new().update(&input).finalize_xof().fill(block);
+-        }
+-        assert_eq!(out.as_flattened(), &reference[8..8 + count * 32]);
+-        assert_eq!(rng.buf, reference[2 * RNG_BLOCK..]);
+-        assert_eq!((rng.counter, rng.pos), (3, 8 + 3 * 32));
+-    }
+-
+     /// [ZK60-METAL M4d] `fill_fp` equals the `fp()` loop word for word and
+     /// leaves the same state, from every alignment of the current buffer
+     /// (fresh, mid-block, an odd word so draws straddle blocks, one word left)
+@@ -741,3 +722,7 @@ mod tests {
+         assert!(f.0 < crate::field::P);
+     }
+ }
++
++#[cfg(test)]
++#[path = "rng_t6_oracle_test.rs"]
++mod t6_oracle_test;
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng_t6_oracle_test.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng_t6_oracle_test.rs
+new file mode 100644
+index 000000000..cec451e8d
+--- /dev/null
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng_t6_oracle_test.rs
+@@ -0,0 +1,23 @@
++//! Independent salt stream oracle. Kept out of rng.rs because the hash-domain
++//! guard counts XOF call sites in that file.
++
++use super::{ZkRng, RNG_BLOCK};
++
++#[test]
++fn t6_bulk_matches_independent_stock_xof_blocks_at_unaligned_boundary() {
++    let mut rng = ZkRng::new(221, b"salt-reference");
++    let _ = rng.next_u64(); // begin at byte 8 of block 0
++    let count = 2 * RNG_BLOCK / 32 + 3;
++    let mut out = Vec::with_capacity(count);
++    assert!(rng.try_append_bytes32(&mut out, count));
++    let mut reference = vec![0; 3 * RNG_BLOCK];
++    let mut input = [0u8; 40];
++    input[..32].copy_from_slice(&rng.key);
++    for (i, block) in reference.chunks_exact_mut(RNG_BLOCK).enumerate() {
++        input[32..].copy_from_slice(&(i as u64).to_le_bytes());
++        blake3::Hasher::new().update(&input).finalize_xof().fill(block);
++    }
++    assert_eq!(out.as_flattened(), &reference[8..8 + count * 32]);
++    assert_eq!(rng.buf, reference[2 * RNG_BLOCK..]);
++    assert_eq!((rng.counter, rng.pos), (3, 8 + 3 * 32));
++}

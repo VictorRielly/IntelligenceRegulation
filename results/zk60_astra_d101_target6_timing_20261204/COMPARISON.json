@@ -1,0 +1,684 @@
+{
+  "revisions": {
+    "parent": "562f38edf5feae435aee15444c4d8f5e2327e394",
+    "candidate": "740bca7b50afe58554934ba5e15d376c2fa7befe"
+  },
+  "order": [
+    "parent",
+    "candidate",
+    "candidate",
+    "parent"
+  ],
+  "profiles": {
+    "J": {
+      "profile": "J",
+      "guards": [
+        "63e93f4c9d75",
+        "ece94e16b2e1",
+        "59e0ae293195",
+        "2707170db93a"
+      ],
+      "registered": {
+        "aggregate_salt_draw_wall_s": {
+          "parent": [
+            3.3386645427672192,
+            3.363087831879966
+          ],
+          "candidate": [
+            2.739608626172412,
+            2.744098921015393
+          ],
+          "parent_minus_candidate": [
+            0.5990559165948071,
+            0.618988910864573
+          ],
+          "within_side_spread": 0.024423289112746716,
+          "required_gain_floor": 1.0,
+          "each_order_passes": [
+            false,
+            false
+          ],
+          "passed": false
+        },
+        "ordinary_prove_s": {
+          "parent": [
+            16.340231792011764,
+            16.318697832990438
+          ],
+          "candidate": [
+            15.632193374971393,
+            15.585733957996126
+          ],
+          "parent_minus_candidate": [
+            0.7080384170403704,
+            0.7329638749943115
+          ],
+          "within_side_spread": 0.04645941697526723,
+          "required_gain_floor": 0.5,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "ordinary_check_s": {
+          "parent": [
+            6.971694250009023,
+            7.005204582994338
+          ],
+          "candidate": [
+            6.987904250039719,
+            7.012386000016704
+          ],
+          "parent_minus_candidate": [
+            -0.016210000030696392,
+            -0.007181417022366077
+          ],
+          "within_side_spread": 0.03351033298531547,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "peak_rss_gib": {
+          "parent": [
+            19.27,
+            19.15
+          ],
+          "candidate": [
+            19.12,
+            19.18
+          ],
+          "parent_minus_candidate": [
+            0.14999999999999858,
+            -0.030000000000001137
+          ],
+          "within_side_spread": 0.120000000000001,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "peak_gpu_gib": {
+          "parent": [
+            5.62274169921875,
+            5.625
+          ],
+          "candidate": [
+            5.6255035400390625,
+            6.111328125
+          ],
+          "parent_minus_candidate": [
+            -0.0027618408203125,
+            -0.486328125
+          ],
+          "within_side_spread": 0.4858245849609375,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            false
+          ],
+          "passed": false
+        }
+      },
+      "attribution": {
+        "salt_wall_union_s": {
+          "parent": [
+            3.3386645427672192,
+            3.363087831879966
+          ],
+          "candidate": [
+            2.739608626172412,
+            2.744098921015393
+          ],
+          "parent_minus_candidate": [
+            0.5990559165948071,
+            0.618988910864573
+          ],
+          "within_side_spread": 0.024423289112746716,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "salt_caller_cpu_s": {
+          "parent": [
+            3.338854455,
+            3.363262745
+          ],
+          "candidate": [
+            2.739777917,
+            2.744277753
+          ],
+          "parent_minus_candidate": [
+            0.5990765379999998,
+            0.6189849920000001
+          ],
+          "within_side_spread": 0.02440829000000022,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "salt_process_cpu_sum_over_calls_s": {
+          "parent": [
+            3.338929,
+            3.36319
+          ],
+          "candidate": [
+            2.739638,
+            2.744098
+          ],
+          "parent_minus_candidate": [
+            0.599291,
+            0.6190919999999998
+          ],
+          "within_side_spread": 0.024261000000000088,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "diagnostic_prove_s": {
+          "parent": [
+            16.427054958010558,
+            16.39685245900182
+          ],
+          "candidate": [
+            15.774525332963094,
+            15.821710541960783
+          ],
+          "parent_minus_candidate": [
+            0.6525296250474639,
+            0.5751419170410372
+          ],
+          "within_side_spread": 0.04718520899768919,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        "diagnostic_check_s": {
+          "parent": [
+            7.031958375009708,
+            7.014732624986209
+          ],
+          "candidate": [
+            7.021461791999172,
+            7.031589167017955
+          ],
+          "parent_minus_candidate": [
+            0.010496583010535687,
+            -0.016856542031746358
+          ],
+          "within_side_spread": 0.01722575002349913,
+          "required_gain_floor": null,
+          "each_order_passes": [
+            true,
+            true
+          ],
+          "passed": true
+        }
+      },
+      "salt_observations": [
+        {
+          "requests": [
+            {
+              "index": 0,
+              "warmup": true,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.2487727939151227,
+              "wall_union_s": 3.2487727939151227,
+              "caller_cpu_s": 3.24893813,
+              "process_cpu_sum_over_calls_s": 3.248894
+            },
+            {
+              "index": 1,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.346863048209343,
+              "wall_union_s": 3.346863048209343,
+              "caller_cpu_s": 3.347054043,
+              "process_cpu_sum_over_calls_s": 3.346976
+            },
+            {
+              "index": 2,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.333652289933525,
+              "wall_union_s": 3.333652289933525,
+              "caller_cpu_s": 3.33383025,
+              "process_cpu_sum_over_calls_s": 3.333743
+            },
+            {
+              "index": 3,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.329448126722127,
+              "wall_union_s": 3.329448126722127,
+              "caller_cpu_s": 3.329645755,
+              "process_cpu_sum_over_calls_s": 3.329627
+            },
+            {
+              "index": 4,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3240074976929463,
+              "wall_union_s": 3.3240074976929463,
+              "caller_cpu_s": 3.324174784,
+              "process_cpu_sum_over_calls_s": 3.324072
+            },
+            {
+              "index": 5,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.326045664900448,
+              "wall_union_s": 3.326045664900448,
+              "caller_cpu_s": 3.326241415,
+              "process_cpu_sum_over_calls_s": 3.326137
+            },
+            {
+              "index": 6,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.345623917877674,
+              "wall_union_s": 3.345623917877674,
+              "caller_cpu_s": 3.345808787,
+              "process_cpu_sum_over_calls_s": 3.345669
+            },
+            {
+              "index": 7,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3452583339530975,
+              "wall_union_s": 3.3452583339530975,
+              "caller_cpu_s": 3.345443627,
+              "process_cpu_sum_over_calls_s": 3.345354
+            },
+            {
+              "index": 8,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3386645427672192,
+              "wall_union_s": 3.3386645427672192,
+              "caller_cpu_s": 3.338854455,
+              "process_cpu_sum_over_calls_s": 3.338929
+            },
+            {
+              "index": 9,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.349085753026884,
+              "wall_union_s": 3.349085753026884,
+              "caller_cpu_s": 3.349303587,
+              "process_cpu_sum_over_calls_s": 3.349271
+            }
+          ],
+          "measured_median": {
+            "aggregate_wall_s": 3.3386645427672192,
+            "wall_union_s": 3.3386645427672192,
+            "caller_cpu_s": 3.338854455,
+            "process_cpu_sum_over_calls_s": 3.338929
+          }
+        },
+        {
+          "requests": [
+            {
+              "index": 0,
+              "warmup": true,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.743031203863211,
+              "wall_union_s": 2.743031203863211,
+              "caller_cpu_s": 2.743253871,
+              "process_cpu_sum_over_calls_s": 2.743169
+            },
+            {
+              "index": 1,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.738560921046883,
+              "wall_union_s": 2.738560921046883,
+              "caller_cpu_s": 2.738779462,
+              "process_cpu_sum_over_calls_s": 2.738761
+            },
+            {
+              "index": 2,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7398525854805484,
+              "wall_union_s": 2.7398525854805484,
+              "caller_cpu_s": 2.740052204,
+              "process_cpu_sum_over_calls_s": 2.739889
+            },
+            {
+              "index": 3,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.739608626172412,
+              "wall_union_s": 2.739608626172412,
+              "caller_cpu_s": 2.739777917,
+              "process_cpu_sum_over_calls_s": 2.739638
+            },
+            {
+              "index": 4,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7368962080799975,
+              "wall_union_s": 2.7368962080799975,
+              "caller_cpu_s": 2.737107628,
+              "process_cpu_sum_over_calls_s": 2.737021
+            },
+            {
+              "index": 5,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7399294579518028,
+              "wall_union_s": 2.7399294579518028,
+              "caller_cpu_s": 2.740142538,
+              "process_cpu_sum_over_calls_s": 2.739929
+            },
+            {
+              "index": 6,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.740113998996094,
+              "wall_union_s": 2.740113998996094,
+              "caller_cpu_s": 2.740295369,
+              "process_cpu_sum_over_calls_s": 2.740164
+            },
+            {
+              "index": 7,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7373600890277885,
+              "wall_union_s": 2.7373600890277885,
+              "caller_cpu_s": 2.737552251,
+              "process_cpu_sum_over_calls_s": 2.73738
+            },
+            {
+              "index": 8,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.737693787086755,
+              "wall_union_s": 2.737693787086755,
+              "caller_cpu_s": 2.737908333,
+              "process_cpu_sum_over_calls_s": 2.737798
+            },
+            {
+              "index": 9,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.743091205949895,
+              "wall_union_s": 2.743091205949895,
+              "caller_cpu_s": 2.74328625,
+              "process_cpu_sum_over_calls_s": 2.743152
+            }
+          ],
+          "measured_median": {
+            "aggregate_wall_s": 2.739608626172412,
+            "wall_union_s": 2.739608626172412,
+            "caller_cpu_s": 2.739777917,
+            "process_cpu_sum_over_calls_s": 2.739638
+          }
+        },
+        {
+          "requests": [
+            {
+              "index": 0,
+              "warmup": true,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7467346700141206,
+              "wall_union_s": 2.7467346700141206,
+              "caller_cpu_s": 2.746918668,
+              "process_cpu_sum_over_calls_s": 2.746874
+            },
+            {
+              "index": 1,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.74291295214789,
+              "wall_union_s": 2.74291295214789,
+              "caller_cpu_s": 2.743075205,
+              "process_cpu_sum_over_calls_s": 2.74301
+            },
+            {
+              "index": 2,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.744909711065702,
+              "wall_union_s": 2.744909711065702,
+              "caller_cpu_s": 2.745082374,
+              "process_cpu_sum_over_calls_s": 2.744996
+            },
+            {
+              "index": 3,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.743986584828235,
+              "wall_union_s": 2.743986584828235,
+              "caller_cpu_s": 2.744166039,
+              "process_cpu_sum_over_calls_s": 2.744048
+            },
+            {
+              "index": 4,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7438335029873997,
+              "wall_union_s": 2.7438335029873997,
+              "caller_cpu_s": 2.744029789,
+              "process_cpu_sum_over_calls_s": 2.743864
+            },
+            {
+              "index": 5,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.746033253148198,
+              "wall_union_s": 2.746033253148198,
+              "caller_cpu_s": 2.7461965839999998,
+              "process_cpu_sum_over_calls_s": 2.746118
+            },
+            {
+              "index": 6,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.744098921015393,
+              "wall_union_s": 2.744098921015393,
+              "caller_cpu_s": 2.744277753,
+              "process_cpu_sum_over_calls_s": 2.744098
+            },
+            {
+              "index": 7,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.7433231701143086,
+              "wall_union_s": 2.7433231701143086,
+              "caller_cpu_s": 2.743511417,
+              "process_cpu_sum_over_calls_s": 2.743322
+            },
+            {
+              "index": 8,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.744547660870012,
+              "wall_union_s": 2.744547660870012,
+              "caller_cpu_s": 2.744736791,
+              "process_cpu_sum_over_calls_s": 2.744549
+            },
+            {
+              "index": 9,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 2.744603960076347,
+              "wall_union_s": 2.744603960076347,
+              "caller_cpu_s": 2.74479029,
+              "process_cpu_sum_over_calls_s": 2.744655
+            }
+          ],
+          "measured_median": {
+            "aggregate_wall_s": 2.744098921015393,
+            "wall_union_s": 2.744098921015393,
+            "caller_cpu_s": 2.744277753,
+            "process_cpu_sum_over_calls_s": 2.744098
+          }
+        },
+        {
+          "requests": [
+            {
+              "index": 0,
+              "warmup": true,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3258817482856102,
+              "wall_union_s": 3.3258817482856102,
+              "caller_cpu_s": 3.3260437499999997,
+              "process_cpu_sum_over_calls_s": 3.326
+            },
+            {
+              "index": 1,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.360807378136087,
+              "wall_union_s": 3.360807378136087,
+              "caller_cpu_s": 3.360964294,
+              "process_cpu_sum_over_calls_s": 3.360896
+            },
+            {
+              "index": 2,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.375488416000735,
+              "wall_union_s": 3.375488416000735,
+              "caller_cpu_s": 3.375685959,
+              "process_cpu_sum_over_calls_s": 3.375758
+            },
+            {
+              "index": 3,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.365282293292694,
+              "wall_union_s": 3.365282293292694,
+              "caller_cpu_s": 3.365506,
+              "process_cpu_sum_over_calls_s": 3.365404
+            },
+            {
+              "index": 4,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.359983334376011,
+              "wall_union_s": 3.359983334376011,
+              "caller_cpu_s": 3.360154334,
+              "process_cpu_sum_over_calls_s": 3.360088
+            },
+            {
+              "index": 5,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3305499123525806,
+              "wall_union_s": 3.3305499123525806,
+              "caller_cpu_s": 3.330700328,
+              "process_cpu_sum_over_calls_s": 3.33065
+            },
+            {
+              "index": 6,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.363087831879966,
+              "wall_union_s": 3.363087831879966,
+              "caller_cpu_s": 3.363262745,
+              "process_cpu_sum_over_calls_s": 3.36319
+            },
+            {
+              "index": 7,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.36216083279578,
+              "wall_union_s": 3.36216083279578,
+              "caller_cpu_s": 3.36233846,
+              "process_cpu_sum_over_calls_s": 3.362193
+            },
+            {
+              "index": 8,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.3687876689364202,
+              "wall_union_s": 3.3687876689364202,
+              "caller_cpu_s": 3.368973794,
+              "process_cpu_sum_over_calls_s": 3.36892
+            },
+            {
+              "index": 9,
+              "warmup": false,
+              "calls": 52,
+              "salt_bytes": 3489660928,
+              "aggregate_wall_s": 3.373450502229389,
+              "wall_union_s": 3.373450502229389,
+              "caller_cpu_s": 3.373637632,
+              "process_cpu_sum_over_calls_s": 3.373644
+            }
+          ],
+          "measured_median": {
+            "aggregate_wall_s": 3.363087831879966,
+            "wall_union_s": 3.363087831879966,
+            "caller_cpu_s": 3.363262745,
+            "process_cpu_sum_over_calls_s": 3.36319
+          }
+        }
+      ],
+      "missed_lines": [
+        "aggregate_salt_draw_wall_s",
+        "peak_gpu_gib"
+      ],
+      "diagnostic_regressions_for_attribution": []
+    }
+  }
+}

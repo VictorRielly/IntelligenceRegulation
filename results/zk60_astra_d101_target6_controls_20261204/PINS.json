@@ -1,0 +1,47 @@
+{
+  "first_parent": "386b017d74ad620bdcd7dfe374fa4a39adec3d66",
+  "candidate": "a3a9169563e578d3953a99d8d4ac46c28fdb5ea4",
+  "merged_target5": "d3810484fd1e4520a402edb0827b225ba849cfaf",
+  "trees": {
+    "386b017d74ad620bdcd7dfe374fa4a39adec3d66": {
+      "hashline": "a43046cc52572b6eaf7a012d0f2d4d4686d5d2bc",
+      "zkp-core": "ef25506d7d4cad4e9c2783fd3d6d90a119bb8a0b",
+      "wide": "120d8c82131914c87bb53730cb74b93de77fcf2c",
+      "multiproof": "40c39e4e791c2f83f564c09a05876cf116a369f6",
+      "private-block-kernel": "ba9f538a3adf1b2d6e2f0c4cba786da475fb0bc3",
+      "private-block-kernel-shaped": "2f39c6b6411165492c86d1b25da2acac7e57d6bb"
+    },
+    "a3a9169563e578d3953a99d8d4ac46c28fdb5ea4": {
+      "hashline": "a43046cc52572b6eaf7a012d0f2d4d4686d5d2bc",
+      "zkp-core": "3d1a602d5d08b2a3992f360e1c76a845a0ba0c52",
+      "wide": "5991ce22262b2a2f609bca1bac24898f3f6ae62f",
+      "multiproof": "40c39e4e791c2f83f564c09a05876cf116a369f6",
+      "private-block-kernel": "ba9f538a3adf1b2d6e2f0c4cba786da475fb0bc3",
+      "private-block-kernel-shaped": "2f39c6b6411165492c86d1b25da2acac7e57d6bb"
+    },
+    "d3810484fd1e4520a402edb0827b225ba849cfaf": {
+      "hashline": "a43046cc52572b6eaf7a012d0f2d4d4686d5d2bc",
+      "zkp-core": "ef25506d7d4cad4e9c2783fd3d6d90a119bb8a0b",
+      "wide": "120d8c82131914c87bb53730cb74b93de77fcf2c",
+      "multiproof": "40c39e4e791c2f83f564c09a05876cf116a369f6",
+      "private-block-kernel": "ba9f538a3adf1b2d6e2f0c4cba786da475fb0bc3",
+      "private-block-kernel-shaped": "2f39c6b6411165492c86d1b25da2acac7e57d6bb"
+    }
+  },
+  "native_files_changed": [
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs"
+  ],
+  "other_gpu_metal_differences_between_accepted_parents": [
+    "ops/zkp-mvp/gpu-metal/checks/lean/hypotheses_body.lean",
+    "ops/zkp-mvp/gpu-metal/checks/lean/hypothesis_roots.tsv",
+    "ops/zkp-mvp/gpu-metal/checks/src/lean_hypotheses.rs",
+    "ops/zkp-mvp/gpu-metal/checks/src/main.rs"
+  ],
+  "recorded_before_history_rewrite": true,
+  "current_pair": {
+    "parent": "562f38edf5feae435aee15444c4d8f5e2327e394",
+    "candidate": "740bca7b50afe58554934ba5e15d376c2fa7befe"
+  }
+}

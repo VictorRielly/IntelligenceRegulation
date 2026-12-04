@@ -1,0 +1,80 @@
+{
+  "unique_verified": 48,
+  "verified_frames": 1344,
+  "minimum_floor_bits": 97,
+  "max_rss_gib": 19.27,
+  "max_gpu_gib": 6.111328125,
+  "profiles": {
+    "J": [
+      {
+        "order": 1,
+        "setting": "parent",
+        "run_id": "63e93f4c9d75",
+        "rss_gib": 19.27,
+        "gpu_gib": 5.62274169921875,
+        "guard_sha256": "5d535b45dc9ac791594883dbe5c284f890cdd59c9c318297870ab999ddf10917",
+        "activity_sha256": "2ff7ae9cfbea381d4f62c230af7905b16bfacdaecb7b6849567df534e389eaa9",
+        "inventory": "J-1-parent.json",
+        "inventory_sha256": "53c7d5677f5a3823cb28b53357976d33c1d04c48429765952a87d7b32875561a",
+        "floor_bits": 97,
+        "verified_receipts": 12,
+        "frames": 336
+      },
+      {
+        "order": 2,
+        "setting": "candidate",
+        "run_id": "ece94e16b2e1",
+        "rss_gib": 19.12,
+        "gpu_gib": 5.6255035400390625,
+        "guard_sha256": "2477e81d7ffc3e41ac5d64e2fcbb8abc788515c7302d9c44474893cea6b68f2d",
+        "activity_sha256": "907c5cef55d52815cb857f4e7919b90c186d0dce53ca703d5df1860157efb3e7",
+        "inventory": "J-2-candidate.json",
+        "inventory_sha256": "b3f7f58cc884511f734a7a2b917611218f84dab90c3b3bfaf2e0b73231ae6474",
+        "floor_bits": 97,
+        "verified_receipts": 12,
+        "frames": 336
+      },
+      {
+        "order": 3,
+        "setting": "candidate",
+        "run_id": "59e0ae293195",
+        "rss_gib": 19.18,
+        "gpu_gib": 6.111328125,
+        "guard_sha256": "49e019fa4b4b2f2beeee85d48ea3ca6eb2416f4565e72a34c0f3a0f3450eba98",
+        "activity_sha256": "b2ee9c0ad5563b5ed2332f8abfdea3de87f388bed3f8efb36acf0403276cc9fb",
+        "inventory": "J-3-candidate.json",
+        "inventory_sha256": "4ea9fffdcaf0760246e603e2bb10dac6aae8be3f9a1c91dd1607461f30828f27",
+        "floor_bits": 97,
+        "verified_receipts": 12,
+        "frames": 336
+      },
+      {
+        "order": 4,
+        "setting": "parent",
+        "run_id": "2707170db93a",
+        "rss_gib": 19.15,
+        "gpu_gib": 5.625,
+        "guard_sha256": "597e74ee05072201e16ae7c0d14532580a579344bf26dedd19d72e94ab823754",
+        "activity_sha256": "b2c9fde798c912b11287df2d3d40b1ce2b1afd931577db5484360f9dab33132d",
+        "inventory": "J-4-parent.json",
+        "inventory_sha256": "f607bd11852587d2bd9bce5d06851c2fecab1d7aa0f8db36eb25b78c526c1a50",
+        "floor_bits": 97,
+        "verified_receipts": 12,
+        "frames": 336
+      }
+    ]
+  },
+  "excluded_attempts": [
+    {
+      "profile": "J",
+      "order": 1,
+      "setting": "parent",
+      "guard": "27c5480fcd52",
+      "contested_samples": 1,
+      "reason": "outside contention",
+      "inventory": "excluded/J-1-parent-27c5480fcd52.json",
+      "inventory_sha256": "9b6449c45291227455a2321f24c2586febc4cbf36e6f9e3c88ff83f73d5cde6f",
+      "verified_receipts": 12
+    }
+  ]
+}

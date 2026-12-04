@@ -1,0 +1,16 @@
+{
+  "parent": {
+    "revision": "562f38edf5feae435aee15444c4d8f5e2327e394",
+    "files": 367,
+    "native_sha256": "915cd9fd080eef7746576a7513c5842fa4e77d83dcd531d3407b7633d1d2f30d",
+    "old_inventory": "915cd9fd080eef7746576a7513c5842fa4e77d83dcd531d3407b7633d1d2f30d",
+    "differences": []
+  },
+  "candidate": {
+    "revision": "740bca7b50afe58554934ba5e15d376c2fa7befe",
+    "files": 368,
+    "native_sha256": "aacdcf0e7040270fa7e0e62ec80f0f00b1e51907e1f68cd19d6997b4ddbc4112",
+    "old_inventory": "aacdcf0e7040270fa7e0e62ec80f0f00b1e51907e1f68cd19d6997b4ddbc4112",
+    "differences": []
+  }
+}

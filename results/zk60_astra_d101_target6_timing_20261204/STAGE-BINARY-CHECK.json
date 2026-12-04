@@ -1,0 +1,46 @@
+{
+  "parent": {
+    "revision": "562f38edf5feae435aee15444c4d8f5e2327e394",
+    "ordinary_and_diagnostic": {
+      "reference": {
+        "j31": "fcb39c1e3067ae4c030d51ae693dbb53296abcedd3b36624e86d861471087028",
+        "classifier": {
+          "source_sha256": "b5bb6a6db3c054a3ae92379c6a2b5e5a4e9816f5d803fa7a3222e9683b3f543d",
+          "source_files": 367
+        },
+        "files": 368
+      },
+      "instrumented": {
+        "j31": "ab1e878ec9e7deb730bda0a8a84b586d16e5d6c582ad986e3ebcf350c5064cc3",
+        "classifier": {
+          "source_sha256": "5a826ffd7ede1deb9d3217b6c4be97dff5db0cfe56729ca4f4a97d104dba5854",
+          "source_files": 369
+        },
+        "files": 370
+      }
+    },
+    "stream": "31c3b03c3a11b3e5abe643013f45af128a5e744cc64776fed10c1a0fd5d2ced9"
+  },
+  "candidate": {
+    "revision": "740bca7b50afe58554934ba5e15d376c2fa7befe",
+    "ordinary_and_diagnostic": {
+      "reference": {
+        "j31": "1ad99d195cb9141d63c97fe1d3c3ce9c73c6e86c5c03f0202e4ba4129abc5035",
+        "classifier": {
+          "source_sha256": "09e1d48c904ec82e90bfb4338f2e2c73017051eb384fcec262a2b4ee537e1ff8",
+          "source_files": 368
+        },
+        "files": 369
+      },
+      "instrumented": {
+        "j31": "669e3b10290800f8ab92306e457dc1a8e3645ac3b0e3f51b4873c4ed4f128b56",
+        "classifier": {
+          "source_sha256": "2a2ac646e879331fad24e785a13292ccbc7eb39986151d7838808c9a669b8c07",
+          "source_files": 370
+        },
+        "files": 371
+      }
+    },
+    "stream": "0a24cf7db97c99e8c26ce9cb98f193bc71b6f3857146b5249a1ab3d0f117b36e"
+  }
+}

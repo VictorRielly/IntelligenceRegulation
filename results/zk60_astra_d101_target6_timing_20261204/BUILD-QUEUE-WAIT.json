@@ -1,0 +1,23 @@
+{
+  "old_wait_s": 300,
+  "new_wait_s": 1800,
+  "native_job_limit_s": 3600,
+  "runners": {
+    "timing-run/plain-stream-candidate/build.py": {
+      "before": "dc99b990b03425010dda3947b2def1ef78872bdb7ef40fa9d2b195f610ab9d6b",
+      "after": "c8e29def9ab1c791e4958b094f9a3ceeceef55dc71d79a0e2cbb92d70e6f059f"
+    },
+    "timing-run/plain-stream-parent/build.py": {
+      "before": "dc99b990b03425010dda3947b2def1ef78872bdb7ef40fa9d2b195f610ab9d6b",
+      "after": "c8e29def9ab1c791e4958b094f9a3ceeceef55dc71d79a0e2cbb92d70e6f059f"
+    },
+    "timing-stages/candidate/build.py": {
+      "before": "dc99b990b03425010dda3947b2def1ef78872bdb7ef40fa9d2b195f610ab9d6b",
+      "after": "c8e29def9ab1c791e4958b094f9a3ceeceef55dc71d79a0e2cbb92d70e6f059f"
+    },
+    "timing-stages/parent/build.py": {
+      "before": "dc99b990b03425010dda3947b2def1ef78872bdb7ef40fa9d2b195f610ab9d6b",
+      "after": "c8e29def9ab1c791e4958b094f9a3ceeceef55dc71d79a0e2cbb92d70e6f059f"
+    }
+  }
+}

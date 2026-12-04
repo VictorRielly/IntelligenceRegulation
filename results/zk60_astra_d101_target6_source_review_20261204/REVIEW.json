@@ -1,0 +1,26 @@
+{
+  "parent": "386b017d74ad620bdcd7dfe374fa4a39adec3d66",
+  "candidate": "a3a9169563e578d3953a99d8d4ac46c28fdb5ea4",
+  "draft_sha256": "83f249f07f66a54b90091cbafd4c38ffb1137df5ae9a76b7a2e732e0c3ee6436",
+  "files": {
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": {
+      "parent": "893975d5369f75047efe8c49a7f144d61a09862d5e48c8bf1b96fe8407eb88e2",
+      "candidate": "6c4fe77cd14ca3cd798086a65781e925404d7729b4e2eeec623c9afe38f67ac6"
+    },
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs": {
+      "parent": "3559d42dc5202bcfb4a356bdedd9a0389fd5b9be456bf2eb2970d4fcf1574461",
+      "candidate": "ae2912fd778f5ff767b72bcbee6d57aea17ce34127fe7c78271620b39e0e612d"
+    },
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs": {
+      "parent": "912efbbf01f5679aaffbda7f7d265665080a11b4283815ce149fa21ebe784801",
+      "candidate": "8248fa98d04ae957087241bd3c2d81958736c5120c1c262f703a53860ef1e2ec"
+    }
+  },
+  "public_index_model": {
+    "buffer_bytes": 8192,
+    "legal_cursors": 1025,
+    "index_model_cases": 13235,
+    "cases_with_split_salts": 5397,
+    "positive_exact_block_ends": 513
+  }
+}

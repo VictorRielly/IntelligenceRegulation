@@ -1,0 +1,25 @@
+{
+  "qualified_pin": "a3a9169563e578d3953a99d8d4ac46c28fdb5ea4",
+  "committed_gate_fix": "602314d2f6aae568fee23e1e81a8386d467d5942",
+  "evidence_kind": "committed follow-up",
+  "exact_patch_sha256": "7513cdffa22dd908d206e1dde423e998aa4d51e8c6c6aa4cf99fe0ca5e705ffe",
+  "files_before": 367,
+  "files_after": 368,
+  "unchanged_complete_files": 366,
+  "native_inventory_before": "ebf46921c14c1b9d9423163aeaa986fbd960eb8066eae9b564b201045c1825ba",
+  "native_inventory_after": "aacdcf0e7040270fa7e0e62ec80f0f00b1e51907e1f68cd19d6997b4ddbc4112",
+  "common_inventory_after_excluding_only_changed_test_text": "d8287410d2ea918d409429ca16fa57b8ece7338d0c75afeacdc3477b9dd4aebb",
+  "rng_production_prefix_sha256": "498d3a1596893551ac68ed848e7ef36bc040a8b6bf05b2391e8eda62e25c24bd",
+  "rng_production_prefix_bytes": 19657,
+  "freeze_file_sha256": "39164183a54eaa4a2c86decfcc0cc4bb508b7ad8c3ffa5ebfd4095b019d9a3aa",
+  "moved_test_sha256": "0101de78767da905728e86c4e67da29dee422a631388cb82a75ecc40fb59403b",
+  "changed": [
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/rng_t6_oracle_test.rs"
+  ],
+  "test_file_sha256": "014e9f06ac5fd04211547dfb274bb4bfa0207199830183f77fa70c855060ccf2",
+  "rng_sha256": [
+    "8248fa98d04ae957087241bd3c2d81958736c5120c1c262f703a53860ef1e2ec",
+    "2c864ca335e1f8ac798230f0f9aaecb6f028796ab3482457909c87505da1a638"
+  ]
+}

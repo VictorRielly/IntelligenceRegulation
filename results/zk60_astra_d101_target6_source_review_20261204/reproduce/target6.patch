@@ -1,0 +1,330 @@
+diff --git a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+--- a/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
++++ b/ops/zkp-mvp/gpu-metal/zkp-core/src/rng.rs
+@@ -407,6 +407,59 @@
+         (0..n).map(|_| self.fp2()).collect()
+     }
+ 
++    /// Append exactly `count` repetitions of `bytes32` to already reserved
++    /// space, leaving the full RNG state exactly as that loop would. No
++    /// allocation, extra refill, RNG-mode switch, or uninitialized byte slice.
++    /// Returns false without touching either object on unsupported capacity or
++    /// an exhausted counter, so a caller can use the original path.
++    pub fn try_append_bytes32(&mut self, out: &mut Vec<[u8; 32]>, count: usize) -> bool {
++        const SALT: usize = 32;
++        let Some(mut remaining) = count.checked_mul(SALT) else { return false };
++        if remaining == 0 {
++            return true;
++        }
++        if count > out.capacity() - out.len() || self.buf.len() != RNG_BLOCK
++            || self.pos > RNG_BLOCK || self.pos % 8 != 0
++        {
++            return false;
++        }
++        let buffered = RNG_BLOCK - self.pos;
++        let refills = remaining.saturating_sub(buffered).div_ceil(RNG_BLOCK);
++        let Ok(refills) = u64::try_from(refills) else { return false };
++        if self.counter.checked_add(refills).is_none() {
++            return false;
++        }
++
++        // Reading u64-LE then writing u64-LE returns the input bytes. Only a
++        // salt split by a refill needs copying in pieces. All complete salts
++        // append directly from the same initialized refill buffer as next_u64.
++        let mut carry = [0u8; SALT];
++        let mut carried = 0;
++        while remaining != 0 {
++            if self.pos == RNG_BLOCK {
++                self.refill();
++            }
++            let take = remaining.min(RNG_BLOCK - self.pos);
++            let mut bytes = &self.buf[self.pos..self.pos + take];
++            if carried != 0 {
++                // The previous span ended at a block boundary. The next block
++                // is at least a salt long, and the total request is whole salts.
++                let (prefix, rest) = bytes.split_at(SALT - carried);
++                carry[carried..].copy_from_slice(prefix);
++                out.push(carry);
++                bytes = rest;
++            }
++            let (complete, suffix) = bytes.as_chunks::<SALT>();
++            out.extend_from_slice(complete);
++            carry[..suffix.len()].copy_from_slice(suffix);
++            carried = suffix.len();
++            self.pos += take;
++            remaining -= take;
++        }
++        debug_assert_eq!(carried, 0);
++        true
++    }
++
+     pub fn bytes32(&mut self) -> [u8; 32] {
+         let mut out = [0u8; 32];
+         for c in out.chunks_mut(8) {
+@@ -433,6 +486,133 @@
+         }
+         assert!(matches!(ZkRng::from_entropy_reader(b"test", &mut Failed),
+             Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied));
++    }
++
++    fn assert_same_salt_state(a: &ZkRng, b: &ZkRng) {
++        assert_eq!((a.counter, a.pos), (b.counter, b.pos));
++        assert!(a.buf == b.buf);
++    }
++
++    #[test]
++    fn t6_salts_match_every_word_cursor_and_split_or_exact_reads() {
++        fn at_word(i: usize) -> ZkRng {
++            let mut rng = ZkRng::new(133, b"salt-cursor");
++            rng.refill();
++            for _ in 0..i {
++                let _ = rng.next_u64();
++            }
++            rng
++        }
++        for i in 0..=RNG_BLOCK / 8 {
++            let (mut scalar, mut bulk) = (at_word(i), at_word(i));
++            let mut got = Vec::with_capacity(514);
++            let mut expected = vec![[0x57; 32]];
++            got.push(expected[0]);
++            for count in [0, 1, 255, 256, 1] {
++                expected.extend((0..count).map(|_| scalar.bytes32()));
++                assert!(bulk.try_append_bytes32(&mut got, count));
++                assert!(got == expected, "word {i}, last count {count}");
++                assert_same_salt_state(&scalar, &bulk);
++            }
++            assert_eq!(scalar.next_u64(), bulk.next_u64());
++            assert_eq!(scalar.fp(), bulk.fp());
++            assert_eq!(scalar.fp2(), bulk.fp2());
++            assert_eq!(scalar.bytes32(), bulk.bytes32());
++            assert_same_salt_state(&scalar, &bulk);
++        }
++        let (mut scalar, mut bulk) = (at_word(4), at_word(4));
++        let mut got = Vec::with_capacity(255);
++        let expected: Vec<_> = (0..255).map(|_| scalar.bytes32()).collect();
++        assert!(bulk.try_append_bytes32(&mut got, 255));
++        assert_eq!(bulk.pos, RNG_BLOCK);
++        assert_eq!(bulk.counter, 1); // exhausted buffered tail, no eager refill
++        assert_eq!(got, expected);
++        assert_same_salt_state(&scalar, &bulk);
++    }
++
++    #[test]
++    fn t6_salts_decline_before_mutation_and_respect_last_counter() {
++        let mut scalar = ZkRng::new(78, b"salt-edge");
++        let mut bulk = ZkRng::new(78, b"salt-edge");
++        let mut out = Vec::with_capacity(1);
++        out.push([17; 32]);
++        assert!(bulk.try_append_bytes32(&mut out, 0));
++        assert!(!bulk.try_append_bytes32(&mut out, usize::MAX));
++        let over_capacity = out.capacity();
++        assert!(!bulk.try_append_bytes32(&mut out, over_capacity));
++        assert_eq!(out, [[17; 32]]);
++        assert_same_salt_state(&scalar, &bulk);
++
++        scalar.counter = u64::MAX - 1;
++        bulk.counter = scalar.counter;
++        let mut out = Vec::with_capacity(1);
++        assert!(bulk.try_append_bytes32(&mut out, 1));
++        assert_eq!(out, [scalar.bytes32()]);
++        assert_eq!(bulk.counter, u64::MAX);
++        assert_same_salt_state(&scalar, &bulk);
++        let mut out = Vec::with_capacity(RNG_BLOCK / 32);
++        // There are 255 complete salts buffered. Asking for 256 would wrap
++        // while refilling and must not emit the first 255 or move the cursor.
++        assert!(!bulk.try_append_bytes32(&mut out, RNG_BLOCK / 32));
++        assert!(out.is_empty());
++        assert_same_salt_state(&scalar, &bulk);
++        let count = RNG_BLOCK / 32 - 1;
++        assert!(bulk.try_append_bytes32(&mut out, count));
++        assert!(out.into_iter().eq((0..count).map(|_| scalar.bytes32())));
++        assert_eq!(bulk.pos, RNG_BLOCK);
++        assert_same_salt_state(&scalar, &bulk);
++    }
++
++    #[test]
++    fn t6_salts_match_all_64_mib_after_a_rejected_pad_and_the_next_state() {
++        fn fixture() -> ZkRng {
++            let mut entropy = std::io::Cursor::new([0x7b; 32]);
++            let mut rng = ZkRng::from_entropy_reader(b"compact-salt-fixture", &mut entropy).unwrap();
++            rng.refill();
++            // Force a rejection using a public fixture. This is the same
++            // predicate as Coins::base, before the salt pre-draw.
++            rng.buf[..8].copy_from_slice(&u64::MAX.to_le_bytes());
++            rng
++        }
++        let (mut scalar, mut bulk) = (fixture(), fixture());
++        let pad = |rng: &mut ZkRng| loop {
++            let x = rng.next_u64();
++            if x < crate::field::P {
++                break x;
++            }
++        };
++        assert_eq!(pad(&mut scalar), pad(&mut bulk));
++        assert!(scalar.pos >= 16);
++        // One more word makes the usual two-word case cross salt boundaries.
++        assert_eq!(scalar.next_u64(), bulk.next_u64());
++        let n = 1 << 21;
++        let mut got = Vec::with_capacity(n);
++        assert!(bulk.try_append_bytes32(&mut got, n));
++        assert_eq!(got.len() * 32, 64 * 1024 * 1024);
++        assert!(got.into_iter().eq((0..n).map(|_| scalar.bytes32())));
++        assert_same_salt_state(&scalar, &bulk);
++        assert_eq!(scalar.bytes32(), bulk.bytes32());
++        assert_eq!(pad(&mut scalar), pad(&mut bulk));
++        assert_same_salt_state(&scalar, &bulk);
++    }
++
++    #[test]
++    fn t6_bulk_matches_independent_stock_xof_blocks_at_unaligned_boundary() {
++        let mut rng = ZkRng::new(221, b"salt-reference");
++        let _ = rng.next_u64(); // begin at byte 8 of block 0
++        let count = 2 * RNG_BLOCK / 32 + 3;
++        let mut out = Vec::with_capacity(count);
++        assert!(rng.try_append_bytes32(&mut out, count));
++        let mut reference = vec![0; 3 * RNG_BLOCK];
++        let mut input = [0u8; 40];
++        input[..32].copy_from_slice(&rng.key);
++        for (i, block) in reference.chunks_exact_mut(RNG_BLOCK).enumerate() {
++            input[32..].copy_from_slice(&(i as u64).to_le_bytes());
++            blake3::Hasher::new().update(&input).finalize_xof().fill(block);
++        }
++        assert_eq!(out.as_flattened(), &reference[8..8 + count * 32]);
++        assert_eq!(rng.buf, reference[2 * RNG_BLOCK..]);
++        assert_eq!((rng.counter, rng.pos), (3, 8 + 3 * 32));
+     }
+ 
+     /// [ZK60-METAL M4d] `fill_fp` equals the `fp()` loop word for word and
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs
+@@ -392,6 +392,21 @@
+     code_log: u32,
+ }
+ 
++#[derive(Clone, Copy)]
++enum SaltFill {
++    Scalar,
++    // The installed compact source constructor owns both packed A/H inputs.
++    CompactOwned,
++}
++
++impl SaltFill {
++    fn uses_bulk(self, shape: Shape) -> bool {
++        matches!(self, Self::CompactOwned)
++            && matches!((shape.role, shape.rows), (Role::A, 36) | (Role::H, 40))
++            && (shape.width, shape.pads, shape.checks, shape.code_log) == (1 << 20, 275, 275, 21)
++    }
++}
++
+ impl Shape {
+     pub fn logical_rows(self) -> usize {
+         self.rows
+@@ -728,6 +743,7 @@
+         ntt: &NttTables,
+         coins: &mut Coins,
+         committer: &dyn WideOracleCommitter,
++        salt_fill: SaltFill,
+     ) -> Result<Self, Error> {
+         if ntt.max_log < shape.code_log {
+             return Err(Error::Geometry);
+@@ -743,7 +759,10 @@
+         salts
+             .try_reserve_exact(size)
+             .map_err(|_| Error::Allocation)?;
+-        salts.resize_with(size, || coins.salt());
++        let used_bulk = salt_fill.uses_bulk(shape) && coins.0.try_append_bytes32(&mut salts, size);
++        if !used_bulk {
++            salts.resize_with(size, || coins.salt());
++        }
+         let tag = shape.role.tag();
+         let keys = OracleHashKeys {
+             column: tag.column_key().copied(),
+@@ -940,6 +959,7 @@
+     ntt: &NttTables,
+     coins: &mut Coins,
+     committer: &dyn WideOracleCommitter,
++    salt_fill: SaltFill,
+ ) -> Result<CommittedSource<'a>, Error> {
+     if shape.rows.checked_mul(shape.width) != Some(message.len()) {
+         return Err(Error::Geometry);
+@@ -986,6 +1006,7 @@
+         ntt,
+         coins,
+         committer,
++        salt_fill,
+     )?;
+     Ok(CommittedSource {
+         oracle,
+@@ -1037,7 +1058,7 @@
+         coins: &mut Coins,
+         committer: &dyn WideOracleCommitter,
+     ) -> Result<CommittedSource<'a>, Error> {
+-        source_with_committer(self.a, Cow::Borrowed(message), 0, ntt, coins, committer)
++        source_with_committer(self.a, Cow::Borrowed(message), 0, ntt, coins, committer, SaltFill::Scalar)
+     }
+     pub fn commit_h_with_committer<'a>(
+         &self,
+@@ -1053,6 +1074,7 @@
+             ntt,
+             coins,
+             committer,
++            SaltFill::Scalar,
+         )
+     }
+ 
+@@ -1103,7 +1125,7 @@
+         coins: &mut Coins,
+         committer: &dyn WideOracleCommitter,
+     ) -> Result<CommittedSource<'static>, Error> {
+-        source_with_committer(self.a, Cow::Owned(message), 0, ntt, coins, committer)
++        source_with_committer(self.a, Cow::Owned(message), 0, ntt, coins, committer, SaltFill::CompactOwned)
+     }
+ 
+     pub fn commit_h_owned_with_committer(
+@@ -1120,6 +1142,7 @@
+             ntt,
+             coins,
+             committer,
++            SaltFill::CompactOwned,
+         )
+     }
+ }
+@@ -1278,6 +1301,7 @@
+         ntt,
+         coins,
+         committer,
++        SaltFill::Scalar,
+     )?;
+     Ok(ProverSwitch {
+         witness,
+diff --git a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
+--- a/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
++++ b/ops/zkp-mvp/gpu-metal/wide/row_fold/native/tests.rs
+@@ -245,6 +245,26 @@
+ }
+ 
+ #[test]
++fn t6_bulk_salts_require_compact_owned_source_and_exact_geometry() {
++    let a = Shape { role: Role::A, rows:36, width:1<<20, pads:275, checks:275, code_log:21 };
++    let h = Shape { role: Role::H, rows:40, ..a };
++    assert!(SaltFill::CompactOwned.uses_bulk(a));
++    assert!(SaltFill::CompactOwned.uses_bulk(h));
++    assert!(!SaltFill::Scalar.uses_bulk(a));
++    assert!(!SaltFill::Scalar.uses_bulk(h));
++    for off in [
++        Shape { role:Role::Joint, ..a }, Shape { role:Role::W2, ..a },
++        Shape { role:Role::W3, ..a }, Shape { role:Role::W4, ..a },
++        Shape { role:Role::BaseMask, ..a }, Shape { rows:40, ..a },
++        Shape { rows:42, ..h }, Shape { width:1<<19, ..a },
++        Shape { pads:274, ..a }, Shape { checks:274, ..a },
++        Shape { code_log:20, ..a },
++    ] {
++        assert!(!SaltFill::CompactOwned.uses_bulk(off), "{off:?}");
++    }
++}
++
++#[test]
+ fn installed_shape_prices_two_paths_and_no_extra_switch_row_for_u() {
+     use crate::{Layout, RowUnion};
+     let a = Layout::new(20, 2280 * (1 << 14), 111).unwrap();
