@@ -797,3 +797,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.CensusFold
 import ZK60Formal.Lib.SegmentRun.JHonest.StageSlot
 import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
+import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
