@@ -55,7 +55,21 @@ theorem jRootOps_length (sA sH : SrcShape) (core : Core) : (jRootOps sA sH core)
 
 theorem jRootOpsA_length (sA : SrcShape) (core : Core) : (jRootOpsA sA core).length = 7 := rfl
 
-/-- **Slot `k`'s draws on J's trace** (`def_window` on J's header): the window is `defPos P (hdrLen + 6) k`. -/
+theorem jAllOps_eqR (P : BlockParams) (sA sH : SrcShape) (out : JOut) :
+    jAllOps P sA sH out = allOpsR (jRootHdr sA sH) P (out.1.1, out.2) := rfl
+
+/-- J's windows are W16R2's at a header six operations longer (`16 = 6 + 10`). -/
+theorem defPosR_jRootHdr (sA sH : SrcShape) (P : BlockParams) (hdrLen k : ℕ) :
+    defPosR (jRootHdr sA sH) P hdrLen k = defPos P (hdrLen + 6) k := by
+  unfold defPosR defPos
+  rw [show (jRootHdr sA sH).len = 16 from rfl]
+
+theorem defLenR_jRootHdr (sA sH : SrcShape) (P : BlockParams) (hdrLen : ℕ) :
+    defLenR (jRootHdr sA sH) P hdrLen = defLen P (hdrLen + 6) := by
+  unfold defLenR defLen
+  rw [show (jRootHdr sA sH).len = 16 from rfl]
+
+/-- **Slot `k`'s draws on J's trace** (`def_windowR` at J's header): the window is `defPos P (hdrLen + 6) k`. -/
 theorem jDef_window (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core : Core) (hdr : List Op) (t0 : Tr)
     (k : ℕ) (q : SlotProof) (hq : core.slots[k]? = some q)
     (hr : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1) :
@@ -67,39 +81,8 @@ theorem jDef_window (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core
           ++ rest)
       ∧ defPos P (hdr.length + 6) k
         ≤ (opTrace H t0 (hdr ++ jRootOps sA sH core ++ fullOps P 0 core.slots)).length := by
-  have hk : k < core.slots.length := (List.getElem?_eq_some_iff.mp hq).1
-  have hqk : core.slots[k] = q := (List.getElem?_eq_some_iff.mp hq).2
-  have hlenk : (core.slots.take k).length = k := by rw [List.length_take]; omega
-  have hdrop : core.slots.drop k = q :: core.slots.drop (k + 1) := by rw [List.drop_eq_getElem_cons hk, hqk]
-  obtain ⟨Y, hY⟩ : ∃ Y : List Op, Y = [.absorb labPbSlot (le64 (UInt64.ofNat k)), .squeeze,
-      .absorb labPbScalar ([q.scalar].flatMap Fp2.toBytes)] ++ scOps q.rounds ++ [termOp q]
-      ++ fullOps P (k + 1) (core.slots.drop (k + 1)) := ⟨_, rfl⟩
-  have hfo : fullOps P 0 core.slots = fullOps P 0 (core.slots.take k) ++ (drawOps (P.draws k) ++ Y) := by
-    rw [hY]
-    conv_lhs => rw [← List.take_append_drop k core.slots]
-    rw [fullOps_append, hlenk, Nat.zero_add, hdrop]
-    simp only [fullOps, slotPreOps, List.append_assoc]
-  obtain ⟨X, hXd⟩ : ∃ X, X = hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k) := ⟨_, rfl⟩
-  have hlenX : (opTrace H t0 X).length = defPos P (hdr.length + 6) k := by
-    show _ = hdr.length + 6 + 10 + defOff P 0 k
-    rw [opTrace_length, hXd, List.length_append, List.length_append, jRootOps_length,
-      fullOps_length P 0 _ (fun i sp hsp => by
-        rw [Nat.zero_add]
-        rw [List.getElem?_take] at hsp
-        split_ifs at hsp
-        exact hr i sp hsp), hlenk]
-  have htr : opTrace H t0 (hdr ++ jRootOps sA sH core ++ fullOps P 0 core.slots)
-      = opTrace H t0 X ++ (opTrace H (runOps H t0 X) (drawOps (P.draws k))
-        ++ opTrace H (runOps H (runOps H t0 X) (drawOps (P.draws k))) Y) := by
-    rw [hfo, ← List.append_assoc (hdr ++ jRootOps sA sH core), ← hXd, opTrace_append, opTrace_append]
-  have hst : runOps H t0 X = slotTr H P (runOps H t0 (hdr ++ jRootOps sA sH core)) 0 core.slots k := by
-    rw [hXd, runOps_append]
-    rfl
-  refine ⟨?_, ⟨opTrace H (runOps H (runOps H t0 X) (drawOps (P.draws k))) Y, ?_⟩, ?_⟩
-  · rw [htr, ← hlenX, List.take_left' rfl, hXd]
-  · rw [htr, ← hlenX, List.drop_left' rfl, hst]
-  · rw [htr, List.length_append, hlenX]
-    exact Nat.le_add_right _ _
+  rw [← defPosR_jRootHdr sA sH]
+  exact def_windowR H (jRootHdr sA sH) P core hdr t0 k q hq hr
 
 end Pos
 
@@ -112,7 +95,10 @@ draws (`Hist`). -/
 def tHistDJ (P : BlockParams) (hdrLen k : ℕ) : TRd Hist :=
   TRd.bnd (tRootJ hdrLen) fun bga => TRd.bnd (tSlots P 0 k) fun vs => TRd.ret ⟨bga.1, bga.2.1, bga.2.2, vs.map (·.1)⟩
 
-/-- **On J's trace, the header reads as `define`'s history** (`tHistD_trace` on J's header; its proof carried over). -/
+theorem tHistDJ_eqR (sA sH : SrcShape) (P : BlockParams) (hdrLen k : ℕ) :
+    tHistDJ P hdrLen k = tHistDR (jRootHdr sA sH) P hdrLen k := rfl
+
+/-- **On J's trace, the header reads as `define`'s history** (`tHistDR_trace` at J's header). -/
 theorem tHistDJ_trace (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (core : Core) (hdr : List Op) (t0 : Tr)
     (k : ℕ) (hk : k ≤ core.slots.length)
     (hr : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1)
@@ -123,43 +109,8 @@ theorem tHistDJ_trace (H : HIn → Dig) (P : BlockParams) (sA sH : SrcShape) (co
       = some (histOf ((runOps H t0 (hdr ++ jRootOpsA sA core)).challengeFp2 H).1
           (((runOps H t0 (hdr ++ jRootOpsA sA core)).challengeFp2 H).2.challengeFp2 H).1
           ((((runOps H t0 (hdr ++ jRootOpsA sA core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1
-          (rs.take k), []) := by
-  obtain ⟨t3, ht3⟩ : ∃ t3, t3 = runOps H t0 (hdr ++ jRootOps sA sH core) := ⟨_, rfl⟩
-  have hlenk : (core.slots.take k).length = k := by rw [List.length_take]; omega
-  have hsplit : opTrace H t0 (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k))
-      = opTrace H t0 (hdr ++ jRootOps sA sH core) ++ opTrace H t3 (fullOps P 0 (core.slots.take k)) := by
-    rw [ht3, opTrace_append]
-  have hslots := tSlots_trace H P (core.slots.take k) 0 t3 []
-    (fun i q hq => by
-      rw [Nat.zero_add]
-      rw [List.getElem?_take] at hq
-      split_ifs at hq
-      exact hr i q hq)
-  rw [hlenk, List.append_nil] at hslots
-  have hW : (walk H P t3 0 (core.slots.take k)).map (·.1) = (rs.take k).map SlotRec.draws := by
-    apply List.ext_getElem?
-    intro i
-    rw [List.getElem?_map, List.getElem?_map]
-    by_cases hik : i < k
-    · obtain ⟨q, hq⟩ : ∃ q, core.slots[i]? = some q := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      obtain ⟨r, hr'⟩ : ∃ r, rs[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      have hq' : (core.slots.take k)[i]? = some q := by rw [List.getElem?_take_of_lt hik, hq]
-      rw [walk_getElem?, hq', List.getElem?_take_of_lt hik, hr']
-      simp only [Option.map_some, Option.some.injEq]
-      rw [slotTr_take H P t3 0 core.slots i k hik.le, Nat.zero_add, hv i q r hq hr', ← ht3]
-    · have hwl : (walk H P t3 0 (core.slots.take k)).length = k := by rw [walk_length, hlenk]
-      have h1 : (walk H P t3 0 (core.slots.take k)).length ≤ i := by omega
-      have h2 : (rs.take k).length ≤ i := by
-        rw [List.length_take]
-        omega
-      rw [List.getElem?_eq_none_iff.mpr h1, List.getElem?_eq_none_iff.mpr h2]
-      rfl
-  unfold tHistDJ histOf
-  rw [hsplit, TRd.bnd_def, tRootJ_trace H sA sH core hdr t0 _]
-  dsimp only
-  rw [TRd.bnd_def, hslots]
-  dsimp only
-  rw [TRd.ret_apply, hW]
+          (rs.take k), []) :=
+  tHistDR_trace H (jRootHdr sA sH) P core hdr t0 k hk hr rs hrs hv
 
 end Hist
 
@@ -181,17 +132,23 @@ def defSqJ (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8
     | some (h, _) => szSt (Φ (cuts3 absOf Lg (rootsAtJ hdrLen hdr)) (rootsAtJ hdrLen hdr) k h) τ
     | none => True
 
+omit [Algebra GF K] in
+theorem defSqJ_eqR (sA sH : SrcShape) (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) :
+    defSqJ P hdrLen absOf Φ dg = defSqR (jRootHdr sA sH) P hdrLen absOf Φ dg := by
+  funext k
+  unfold defSqJ defSqR
+  rw [defPosR_jRootHdr]
+  rfl
+
 variable [Fintype K] [DecidableEq K]
 
 omit [Algebra GF K] in
 theorem defSqJ_rbr (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K) (dg : ℕ → ℕ) (k : ℕ)
     (hdeg : ∀ cu rt h, IndDegLE (dg k) (Φ cu rt k h)) : (defSqJ P hdrLen absOf Φ dg k).Rbr := by
-  intro Lg hdr τ m hτ hns
-  simp only [defSqJ] at hns ⊢
-  split at hns
-  · exact szSt_escape _ (hdeg _ _ _) τ m hτ hns
-  · exact absurd trivial hns
+  rw [defSqJ_eqR ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩]
+  exact defSqR_rbr _ P hdrLen absOf Φ dg k hdeg
 
 end Def
 
@@ -209,7 +166,16 @@ def DefWinJ (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (
     ∧ ∀ k ∈ ks, ∀ r, rs[k]? = some r →
       Φ cu rt k (histOf bga.1 bga.2.1 bga.2.2 (rs.take k)) (fun i => (r.draws.getD i.val Fp2.zero).toK U) = 0
 
-/-- **A win against the draws on J's header is the composed event** (`defWin_event`, its proof carried over). -/
+theorem defWinJ_eqR (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape)
+    (hdrLen : ℕ) (ks : List ℕ) (Gd : Cuts3 L → RootsO → ℕ → Hist → Prop)
+    (Φ : Cuts3 L → RootsO → (k : ℕ) → Hist → (Fin (P.draws k) → K) → K)
+    (cu : Cuts3 L) (rt : RootsO) (G : QB L → Dig) (out : JOut) :
+    DefWinJ U key domain P sA sH hdrLen ks Gd Φ cu rt G out
+      = DefWinR (jRootHdr sA sH) U key domain P hdrLen ks Gd Φ cu rt G (out.1.1, out.2) := by
+  unfold DefWinJ DefWinR
+  simp only [slotsAccJ_eqR]
+
+/-- **A win against the draws on J's header is the composed event** (`defWinR_event` at J's header). -/
 theorem defWinJ_event (U : K) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
     (hL : (startMsg domain).length ≤ L) (hL81 : 81 ≤ L) (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
     (ks : List ℕ) (hks : ∀ k ∈ ks, k < P.geom.slots.length) (Gd : Cuts3 L → RootsO → ℕ → Hist → Prop)
@@ -231,129 +197,11 @@ theorem defWinJ_event (U : K) (key : Option Dig) (domain : List UInt8) (hs : dec
             = (ks'.map TItem.squeeze).zip ds ++ rest
           ∧ sx.St Lg ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (jAllOps P sA sH out)).take sx.a)
             (ds.map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U))) := by
-  obtain ⟨⟨hdr, b6⟩, core⟩ := out
-  obtain ⟨bga, rs, acc, ⟨hhl, hhfit, -, hsh, t', hacc⟩, ⟨kf, hkf, hgf⟩, hzero⟩ := hw
-  simp only at hhl hhfit hsh hacc hgf hzero
-  have hslen : core.slots.length = P.geom.slots.length := hsh.1
-  rw [blockSlotsJ_eq] at hacc
-  simp only [← runOps_append] at hacc
-  split at hacc
-  · rename_i res hloop
-    simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-    obtain ⟨hbga, hres⟩ := hacc
-    subst hres
-    subst hbga
-    have hshape : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1
-        ∧ (∀ r ∈ q.rounds, r.length = (slotShape P i).2.2 + 1) ∧ q.terms.length = slotTerms P i := by
-      intro i q hq
-      have hi : i < P.geom.slots.length := by rw [← hslen]; exact (List.getElem?_eq_some_iff.mp hq).1
-      obtain ⟨s, hs'⟩ : ∃ s, P.geom.slots[i]? = some s := ⟨_, List.getElem?_eq_getElem hi⟩
-      obtain ⟨tt, htt⟩ : ∃ tt, P.geom.terms[i]? = some tt := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      obtain ⟨h1, h2, h3⟩ := hsh.2.1 i q s tt hq hs' htt
-      have e1 : slotShape P i = s := by rw [slotShape, List.getD_eq_getElem?_getD, hs', Option.getD_some]
-      have e2 : slotTerms P i = tt := by rw [slotTerms, List.getD_eq_getElem?_getD, htt, Option.getD_some]
-      rw [e1, e2]
-      exact ⟨h1, h2, h3⟩
-    have hround : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1 :=
-      fun i q hq => (hshape i q hq).1
-    have hd1 : ∀ i, i < core.slots.length → 1 ≤ (slotShape P (0 + i)).2.2 := fun i hi => by
-      rw [Nat.zero_add]
-      exact (hgeom i (by omega)).1
-    obtain ⟨rs', hrs', hlen, hall⟩ := slotsLoop_ok (liftH G) P _ _ _ core.slots [] 0 {} _ rs acc t' hd1 hloop
-    simp only [List.nil_append] at hrs'
-    subst hrs'
-    have hv : ∀ i q r, core.slots[i]? = some q → rs[i]? = some r →
-        r.draws = (preVals (liftH G) P (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ jRootOps sA sH core)) 0 core.slots i) i q).1 := by
-      intro i q r hq hr
-      have h1 := congrArg Prod.fst (hall i q r hq hr).1
-      rw [Nat.zero_add] at h1
-      exact h1
-    have hfit : ∀ op ∈ jAllOps P sA sH ((hdr, b6), core), op.len ≤ L := by
-      intro op hop
-      simp only [jAllOps, List.mem_append] at hop
-      rcases hop with (hop | hop) | hop
-      · exact hhfit op hop
-      · exact jRootOps_len sA sH core L hL81 op hop
-      · refine fullOps_fit P L 0 core.slots (fun i q hq => ?_) op hop
-        obtain ⟨-, hrl, htl⟩ := hshape i q hq
-        have hi : i < P.geom.slots.length := by rw [← hslen]; exact (List.getElem?_eq_some_iff.mp hq).1
-        obtain ⟨-, hLr, hLt⟩ := hgeom i hi
-        exact ⟨slotPreOps_len P (0 + i) q L hL81, scOps_len L _ hLr q.rounds hrl, termOp_len q _ L htl hLt⟩
-    have hlenOps : (jAllOps P sA sH ((hdr, b6), core)).length = defLen P (hdrLen + 6) := by
-      simp only [jAllOps, defLen, List.length_append, jRootOps_length]
-      rw [fullOps_length P 0 core.slots (fun i sp hsp => by rw [Nat.zero_add]; exact hround i sp hsp), hslen, hhl]
-    have hSt : ∀ k q, core.slots[k]? = some q → ∀ τr,
-        (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg k).St Lg
-          ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (jAllOps P sA sH ((hdr, b6), core))).take
-            (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg k).a) τr
-        ↔ szSt (Φ (cuts3 (absOfC (chainEncB key domain hs L hL)) Lg (rootsOf core)) (rootsOf core) k
-            (histOf ((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2
-              (liftH G)).1
-              (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2
-                (liftH G)).2.challengeFp2 (liftH G)).1
-              ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOpsA sA core)).challengeFp2
-                (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1 (rs.take k))) τr := by
-      intro k q hq τr
-      have hk : k < core.slots.length := (List.getElem?_eq_some_iff.mp hq).1
-      have hw1 := (jDef_window (liftH G) P sA sH core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround).1
-      rw [hhl] at hw1
-      have hhist := tHistDJ_trace (liftH G) P sA sH core hdr (Tr.newKeyed (liftH G) domain key) k hk.le hround rs
-        (by omega) hv
-      rw [hhl] at hhist
-      have hroots := rootsAtJ_trace (liftH G) sA sH core hdr (fullOps P 0 (core.slots.take k))
-        (Tr.newKeyed (liftH G) domain key)
-      rw [hhl] at hroots
-      have e1 : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (jAllOps P sA sH ((hdr, b6), core))).take
-          (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg k).a
-          = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-              (hdr ++ jRootOps sA sH core ++ fullOps P 0 (core.slots.take k)) :=
-        hw1
-      rw [e1]
-      simp only [defSqJ, hhist, hroots]
-    refine ⟨hfit, le_of_eq hlenOps, ?_, ?_⟩
-    · have hkf' : kf < core.slots.length := by rw [hslen]; exact hks kf hkf
-      obtain ⟨q, hq⟩ : ∃ q, core.slots[kf]? = some q := ⟨_, List.getElem?_eq_getElem hkf'⟩
-      refine ⟨defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg kf, List.mem_map.mpr ⟨kf, hkf, rfl⟩,
-        ?_, ?_⟩
-      · have hw3 := (jDef_window (liftH G) P sA sH core hdr (Tr.newKeyed (liftH G) domain key) kf q hq hround).2.2
-        rw [hhl] at hw3
-        exact hw3
-      · rw [hSt kf q hq, szSt_nil]
-        intro h0
-        exact hgf (hΦ _ _ kf _ hkf h0)
-    · intro sx hsx
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
-      have hk' : k < core.slots.length := by rw [hslen]; exact hks k hk
-      obtain ⟨q, hq⟩ : ∃ q, core.slots[k]? = some q := ⟨_, List.getElem?_eq_getElem hk'⟩
-      obtain ⟨r, hr⟩ : ∃ r, rs[k]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-      obtain ⟨rest, hw2⟩ :=
-        (jDef_window (liftH G) P sA sH core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround).2.1
-      rw [hhl] at hw2
-      obtain ⟨ks', ds, h1, h2, h3, h4⟩ := opTrace_drawOps (liftH G) (P.draws k)
-        (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ jRootOps sA sH core)) 0
-          core.slots k)
-      refine ⟨ks', ds, rest, h2, h3, ?_, ?_⟩
-      · show (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-          (hdr ++ jRootOps sA sH core ++ fullOps P 0 core.slots)).drop (defPos P (hdrLen + 6) k) = _
-        rw [hw2, h1]
-      · rw [hSt k q hq]
-        have h4' : ds.map challengeFp2Of = r.draws := by
-          rw [hv k q r hq hr]
-          exact h4
-        have hm : ds.map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U))
-            = (r.draws.map (Fp2.toK U)).map (fun c => (([] : List UInt8), c)) := by
-          rw [← h4']
-          simp only [List.map_map, Function.comp_def]
-        have hlenr : (r.draws.map (Fp2.toK U)).length = P.draws k := by
-          rw [List.length_map, ← h4', List.length_map, h3]
-        rw [hm, szSt_full_map _ _ _ hlenr]
-        have hf : (fun i : Fin (P.draws k) => (r.draws.map (Fp2.toK U)).getD i.val 0)
-            = (fun i : Fin (P.draws k) => (r.draws.getD i.val Fp2.zero).toK U) :=
-          funext (fun i => ZK60.Exec.Block.getD_map_toK U _ _)
-        rw [hf]
-        exact hzero k hk r hr
-  · cases hacc
+  rw [defWinJ_eqR] at hw
+  have h := defWinR_event (jRootHdr sA sH) U key domain hs hL hL81 P hdrLen ks hks Gd Φ dg hΦ hgeom hgt
+    (fun c op hop => jRootOps_len sA sH c L hL81 op (by rw [jRootOps_eq]; exact hop)) G Lg (out.1.1, out.2) hw
+  rw [defLenR_jRootHdr, ← defSqJ_eqR sA sH] at h
+  exact h
 
 omit [Algebra GF K] in
 /-- The draws' states on J's header are frozen once the header up to the `H` root is logged (`cutO_stable`). -/
@@ -366,18 +214,8 @@ theorem defSqJ_stab (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
       P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
       ∀ sx ∈ ks.map (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg), ∀ ext : List (TItem × Dig),
         sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) := by
-  intro G P1 P1' τ qs hc hl hq hpre _ sx hsx ext
-  obtain ⟨k, -, rfl⟩ := List.mem_map.mp hsx
-  have hrt : rootsAtJ hdrLen (τ.map entB ++ ext) = rootsAtJ hdrLen (τ.map entB) :=
-    rootsAtJ_append hdrLen _ ext (by rw [List.length_map, hl])
-  have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A P1) (rootsAtJ hdrLen (τ.map entB))
-      = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A P1') (rootsAtJ hdrLen (τ.map entB)) := by
-    unfold cuts3 rootsAtJ
-    simp only
-    rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A hdrLen, cutO_stable _ G τ qs hc P1 P1' hq hpre A (hdrLen + 6),
-      cutO_stable _ G τ qs hc P1 P1' hq hpre A (hdrLen + 10)]
-  simp only [defSqJ]
-  rw [hrt, hcut]
+  rw [defSqJ_eqR ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩]
+  exact defSqR_stab (jRootHdr ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩) key domain hs hL P hdrLen ks Φ dg A
 
 /-- **The slots' draws under Fiat–Shamir on J's header, per position** (`block_defines_fs_knowledge_pos` on J's
 header): `(q·dmax + Σ draws·dg)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `T = q + defLen P (hdrLen + 6)
@@ -398,28 +236,29 @@ theorem jblock_defines_fs_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU 
       ≤ (((q * dmax + defND P ks dg) : ℕ) : ℝ≥0∞) / Fintype.card K
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + defLen P (hdrLen + 6) + 1) Dig + collBound (q + defLen P (hdrLen + 6) + 1 + 1) Dig := by
-  have hmain := fs_sq_knowledge_pos U hU hK2 key domain hs hL hL64
-    (ks.map (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg)) dmax
-    (fun sx hsx => by
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
-      exact defSqJ_rbr P hdrLen _ Φ dg k (hdeg k hk))
-    (fun sx hsx => by
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
-      exact hdg k hk)
-    (jAllOps P sA sH) (defLen P (hdrLen + 6)) (hdrLen + 11)
-    (fun sx hsx => by
-      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hsx
-      show hdrLen + 11 < hdrLen + 6 + 10 + defOff P 0 k
-      omega)
-    q A hA (defSqJ_stab key domain hs hL P hdrLen ks Φ dg A)
-  have hnd : sqND (ks.map (defSqJ P hdrLen (absOfC (chainEncB key domain hs L hL)) Φ dg)) = defND P ks dg := by
-    unfold sqND defND
-    exact congrArg List.sum (List.map_map.trans rfl)
-  rw [hnd] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  let A₀ : OC (QB L) Dig (List Op × Core) := A.bind (fun out => .ret (out.1.1, out.2))
+  have hA₀ : A₀.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (out.1.1, out.2) : OC (QB L) Dig (List Op × Core)).Bounded 0
+      from trivial))).mono (by simp)
+  have hrun : ∀ G, A₀.run G = ((A.run G).1.1, (A.run G).2) := fun G => by
+    simp only [A₀, OC.run_bind]
+    rfl
+  have hlog : ∀ G, (A₀.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A₀]
+    rw [OC.runLog_bind]
+    simp [OC.runLog]
+  have hcut : ∀ G, cutsOf key domain hs hL A₀ G = cutsOf key domain hs hL A G := fun G => by
+    simp only [cutsOf, hlog G, hrun G]
+  have h := block_defines_fs_knowledge_posR (jRootHdr sA sH) U hU hK2 key domain hs hL hL64 hL81 P hdrLen ks hks Gd Φ
+    dg dmax hdg hdeg hΦ hgeom hgt (fun c op hop => jRootOps_len sA sH c L hL81 op (by rw [jRootOps_eq]; exact hop))
+    (jRootHdr_spaced sA sH) q A₀ hA₀
+  rw [defLenR_jRootHdr] at h
+  refine le_trans (MeasureTheory.measure_mono ?_) h
   intro G hG
   rw [Set.mem_ofPred_eq] at hG ⊢
-  exact defWinJ_event U key domain hs hL hL81 P sA sH hdrLen ks hks Gd Φ dg hΦ hgeom hgt G (A.runLog G).2 (A.run G) hG
+  rw [hcut G, hrun G]
+  rw [defWinJ_eqR] at hG
+  exact hG
 
 /-- **An event from define schedules on J's header, per position** (`rel_of_defines_pos` on J's header). -/
 theorem rel_of_definesJ_pos [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2 = algebraMap GF K 7)
@@ -477,19 +316,22 @@ omit [Algebra GF K] in
 theorem lkSqJ_rbr [Fintype K] (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
     (hN : Fintype.card ι + 2 * Fintype.card π < ringChar K) : (lkSqJ hdrLen absOf Alk T mlk).Rbr :=
-  fun _ _ τ mg hτ hns => lkSt3_rbr _ T _ hN τ mg hτ hns
+  lkSqR_rbr (jRootHdr ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩) hdrLen absOf Alk T mlk hN
+
+omit [Algebra GF K] in
+theorem lkSqJ_eqR (sA sH : SrcShape) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K) :
+    lkSqJ hdrLen absOf Alk T mlk = lkSqR (jRootHdr sA sH) hdrLen absOf Alk T mlk := rfl
 
 /-- J's verifier operations up to the `H` source's absorbs: the header and J's sixteen root operations. -/
 def lkOpsJ (sA sH : SrcShape) (out : JOut) : List Op := out.1.1 ++ jRootOps sA sH out.2
 
+theorem lkOpsJ_eqR (sA sH : SrcShape) (out : JOut) : lkOpsJ sA sH out = lkOpsR (jRootHdr sA sH) (out.1.1, out.2) := rfl
+
 /-- The `A` root is the absorb right after the header, on J's header too. -/
 theorem absAt_jRootsA (H : HIn → Dig) (sA : SrcShape) (core : Core) (hdr : List Op) (t : Tr) :
-    absAt (opTrace H t (hdr ++ jRootOpsA sA core)) hdr.length = some core.aRoot.toList := by
-  have hl : (opTrace H t hdr).length = hdr.length := opTrace_length H t hdr
-  have h0 : (opTrace H t hdr).length ≤ hdr.length := by rw [hl]
-  unfold absAt
-  rw [opTrace_append, List.getElem?_append_right h0, hl, Nat.sub_self]
-  simp [jRootOpsA, srcOps, opTrace]
+    absAt (opTrace H t (hdr ++ jRootOpsA sA core)) hdr.length = some core.aRoot.toList :=
+  absAt_rootsAR H (jRootHdr sA ⟨0, 0, 0, 0, 0⟩) core hdr t
 
 /-- **The prover wins against LogUp on J's header** (`LkWin` on `SlotsAccJ`). -/
 def LkWinJ (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
@@ -500,6 +342,14 @@ def LkWinJ (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (s
     ∧ ∃ Hh, HelperRel (fun l => fold (bga.1.toK U) (bga.2.1.toK U) (Alk cuA l))
         (fun j => fold (bga.1.toK U) (bga.2.1.toK U) (T j)) (mlk cuA) (bga.2.2.toK U) Hh
 
+theorem lkWinJ_eqR (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (sA sH : SrcShape)
+    (hdrLen : ℕ) (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (cuA : List (QB L × Dig)) (G : QB L → Dig) (out : JOut) :
+    LkWinJ U key domain P sA sH hdrLen Alk T mlk cuA G out
+      = LkWinR (jRootHdr sA sH) U key domain P hdrLen Alk T mlk cuA G (out.1.1, out.2) := by
+  unfold LkWinJ LkWinR
+  simp only [slotsAccJ_eqR]
+
 omit [Algebra GF K] in
 /-- LogUp's state is frozen once the header up to the `A` root is logged (`cutO_stable`). -/
 theorem lkSqJ_stab (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
@@ -509,23 +359,10 @@ theorem lkSqJ_stab (key : Option Dig) (domain : List UInt8) (hs : decodeLink (st
       (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + 1 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
       P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
       ∀ sx ∈ [lkSqJ hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk], ∀ ext : List (TItem × Dig),
-        sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) := by
-    intro G P1 P1' τ qs hc hl hq hpre _ sx hsx ext
-    rw [List.mem_singleton] at hsx
-    subst hsx
-    have hab : absAt (τ.map entB ++ ext) hdrLen = absAt (τ.map entB) hdrLen := by
-      unfold absAt
-      rw [List.getElem?_append_left (by rw [List.length_map, hl]; omega)]
-    have hcut := cutO_stable (chainEncB key domain hs L hL) G τ qs hc P1 P1' hq hpre A hdrLen
-    show (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1))) τr)
-      = (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1'))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1'))) τr)
-    rw [hab, hcut]
+        sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) :=
+  lkSqR_stab (jRootHdr ⟨0, 0, 0, 0, 0⟩ ⟨0, 0, 0, 0, 0⟩) key domain hs hL hdrLen Alk T mlk A
 
-/-- **A win against LogUp on J's header is the composed event** (`lkWin_event`, its proof carried over). -/
+/-- **A win against LogUp on J's header is the composed event** (`lkWinR_event` at J's header). -/
 theorem lkWinJ_event (U : K) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
     (hL : (startMsg domain).length ≤ L) (hL81 : 81 ≤ L) (P : BlockParams) (sA sH : SrcShape) (hdrLen : ℕ)
     (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
@@ -543,89 +380,21 @@ theorem lkWinJ_event (U : K) (key : Option Dig) (domain : List UInt8) (hs : deco
           ∧ sx.St (A.runLog G).2
             ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take sx.a)
             (ds.map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U))) := by
-  obtain ⟨bga, _rs, _acc, ⟨hhl, hhfit, -, -, t', hacc⟩, ⟨l, hl⟩, Hh, hH⟩ := hG
-  have hbga : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)).challengeFp2 (liftH G)).1,
-      (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)).challengeFp2
-        (liftH G)).2.challengeFp2 (liftH G)).1,
-      ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)).challengeFp2
-        (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) := by
-    rw [blockSlotsJ_eq] at hacc
-    simp only [← runOps_append] at hacc
-    split at hacc
-    · simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-      exact hacc.1.symm
-    · cases hacc
-  have hfit : ∀ op ∈ lkOpsJ sA sH (A.run G), op.len ≤ L := by
-    intro op hop
-    rcases List.mem_append.mp hop with hop | hop
-    · exact hhfit op hop
-    · exact jRootOps_len sA sH _ L hL81 op hop
-  have htr : opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))
-      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)
-        ++ (opTrace (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-            ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)) (drawOps 3)
-          ++ opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-            ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)) (drawOps 3)) (jRootOpsH sH (A.run G).2)) := by
-    have hops : lkOpsJ sA sH (A.run G) = ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2) ++ (drawOps 3
-        ++ jRootOpsH sH (A.run G).2) := by
-      simp only [lkOpsJ, jRootOps, List.append_assoc]
-      rfl
-    rw [hops, opTrace_append (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2) (drawOps 3 ++ jRootOpsH sH (A.run G).2),
-      opTrace_append (liftH G) _ (drawOps 3) (jRootOpsH sH (A.run G).2)]
-  have hlA : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)).length = hdrLen + 7 := by
-    rw [opTrace_length, List.length_append, hhl, jRootOpsA_length]
-  obtain ⟨ks', ds, h1, h2, h3, h4⟩ := opTrace_drawOps (liftH G) 3
-    (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2))
-  obtain ⟨d1, d2, d3, rfl⟩ := List.length_eq_three.mp h3
-  rw [challengeFp2Vec_three] at h4
-  simp only [List.map_cons, List.map_nil] at h4
-  obtain ⟨e1, h4⟩ := List.cons.inj h4
-  obtain ⟨e2, h4⟩ := List.cons.inj h4
-  obtain ⟨e3, -⟩ := List.cons.inj h4
-  have hb1 : (challengeFp2Of d1).toK U = bga.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e1
-  have hb2 : (challengeFp2Of d2).toK U = bga.2.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e2
-  have hb3 : (challengeFp2Of d3).toK U = bga.2.2.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e3
-  have hhead : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take (hdrLen + 7)
-      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2) := by
-    rw [htr, ← hlA, List.take_left' rfl]
-  have hroot : absAt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)) hdrLen = some (A.run G).2.aRoot.toList := by
-    rw [← hhl]
-    exact absAt_jRootsA (liftH G) sA (A.run G).2 (A.run G).1.1 _
-  have hlen : (lkOpsJ sA sH (A.run G)).length = hdrLen + 16 := by
-    rw [lkOpsJ, List.length_append, hhl, jRootOps_length]
-  refine ⟨hfit, le_of_eq hlen, ⟨lkSqJ hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk,
-    List.mem_singleton_self _, ?_, ?_⟩, ?_⟩
-  · show hdrLen + 7 ≤ (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).length
-    rw [htr, List.length_append, hlA]
-    exact Nat.le_add_right _ _
-  · show ¬ lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take (hdrLen + 7))
-          hdrLen) (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take (hdrLen + 7))
-          hdrLen) (A.runLog G).2)) []
-    rw [hhead, hroot]
-    simp only [lkSt3, not_forall, not_exists]
-    exact ⟨l, hl⟩
-  · intro sx hsx
-    rw [List.mem_singleton] at hsx
-    subst hsx
-    refine ⟨ks', [d1, d2, d3], opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1.1 ++ jRootOpsA sA (A.run G).2)) (drawOps 3)) (jRootOpsH sH (A.run G).2), h2, rfl, ?_, ?_⟩
-    · show (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).drop (hdrLen + 7) = _
-      rw [htr, ← hlA, List.drop_left' rfl, h1]
-    · show lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take (hdrLen + 7))
-          hdrLen) (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsJ sA sH (A.run G))).take (hdrLen + 7))
-          hdrLen) (A.runLog G).2)) ([d1, d2, d3].map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U)))
-      rw [hhead, hroot]
-      simp only [List.map_cons, List.map_nil, lkSt3]
-      rw [hb1, hb2, hb3]
-      exact ⟨Hh, hH⟩
+  let A₀ : OC (QB L) Dig (List Op × Core) := A.bind (fun out => .ret (out.1.1, out.2))
+  have hrun : ∀ G, A₀.run G = ((A.run G).1.1, (A.run G).2) := fun G => by
+    simp only [A₀, OC.run_bind]
+    rfl
+  have hlog : ∀ G, (A₀.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A₀]
+    rw [OC.runLog_bind]
+    simp [OC.runLog]
+  have hcut : ∀ G, cutsOf key domain hs hL A₀ G = cutsOf key domain hs hL A G := fun G => by
+    simp only [cutsOf, hlog G, hrun G]
+  rw [lkWinJ_eqR, ← hcut G, ← hrun G] at hG
+  have h := lkWinR_event (jRootHdr sA sH) U key domain hs hL hL81 P hdrLen Alk T mlk
+    (fun c op hop => jRootOps_len sA sH c L hL81 op (by rw [jRootOps_eq]; exact hop)) A₀ G hG
+  rw [hrun G, hlog G] at h
+  exact h
 
 /-- **LogUp under Fiat–Shamir on J's header, per position** (`block_logup_fs_knowledge_pos` on J's header):
 `(q·e + 3·e)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `e = N + 2M`, `T = q + (hdrLen + 16) + 1`. -/
@@ -1065,5 +834,141 @@ theorem jblock_knowledge_rl [Fintype K] [DecidableEq K] {SrcC FP : Type} {ι π 
       dd NDd hksH hdgH hdegH hΦH hNDH hvH hgdH Alk T mlk hN hbr hhr)
 
 end Know
+
+/-! ## D102 step 5: the generic block verifier at both root headers, non-vacuity and a bound fixture -/
+
+section NonVacuityR
+
+/-- **The generic theorems' premises at both root headers, on an honest run** (D102 step 5.2–5.4): W16R2's and J's
+root operations fit 81-byte hash inputs (`hRL` of `blockWinR_slotsWin`, `block_sumchecks_fs_knowledge_posR`,
+`defWinR_event`, `lkWinR_event`); the generic slot loop `blockSlotsR` accepts the honest run of the core `core0` at
+both headers; the roots read at the computed positions (`rootsAtR`) of the honest trace are the core's. -/
+theorem blockVerifierR_nonVacuity (H : HIn → Dig) (P : BlockParams) (t : Tr) :
+    (∀ c, ∀ op ∈ (ZK60.Lib.w16Hdr P).ops c, op.len ≤ 81)
+      ∧ (∀ c, ∀ op ∈ (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩).ops c, op.len ≤ 81)
+      ∧ (∃ r, blockSlotsR H (ZK60.Lib.w16Hdr P) P ZK60.Lib.core0 t = .ok r)
+      ∧ (∃ r, blockSlotsR H (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩) P ZK60.Lib.core0 t = .ok r)
+      ∧ rootsAtR (ZK60.Lib.w16Hdr P) 0 (opTrace H t ((ZK60.Lib.w16Hdr P).ops ZK60.Lib.core0))
+          = rootsOf ZK60.Lib.core0
+      ∧ rootsAtR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩) 0 (opTrace H t ((jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩).ops ZK60.Lib.core0)) = rootsOf ZK60.Lib.core0 := by
+  refine ⟨fun c op hop => rootOps_len P c 81 le_rfl op (by rw [rootOps_eq]; exact hop),
+    fun c op hop => jRootOps_len _ _ c 81 le_rfl op (by rw [jRootOps_eq]; exact hop), ⟨_, rfl⟩, ⟨_, rfl⟩, ?_, ?_⟩
+  · simpa using rootsAtR_trace H (ZK60.Lib.w16Hdr P) ZK60.Lib.core0 [] [] t
+  · simpa using rootsAtR_trace H (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩) ZK60.Lib.core0 [] [] t
+
+/-- **The bound at J's header, evaluated** (the fixture for `block_sumchecks_fs_soundR` /
+`block_sumchecks_fs_knowledgeR` at `jRootHdr`): with the rung's shape, round degree `≤ 5`, a header of at most
+`2^19` operations and `q ≤ 2^64` queries, the bound at J's item count `blockLenR 16 … = h + 1050` is at most `2^-61`,
+strictly below `1`. -/
+theorem jHdr_rung_bound_lt_one (q h : ℕ) (hq : q ≤ 2 ^ 64) (hh : h ≤ 2 ^ 19) :
+    (((q + blockLenR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩).len W16R2.rungDraws W16R2.rungSlots h + 1) * 5 : ℕ) : ℝ≥0∞)
+        / ((gP ^ 2 : ℕ) : ℝ≥0∞) * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+      + collBound (q + blockLenR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩).len W16R2.rungDraws W16R2.rungSlots h + 1) Dig
+      + collBound (q + blockLenR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩).len W16R2.rungDraws W16R2.rungSlots h + 1 + 1) Dig < 1 := by
+  rw [blockLenR_jRootHdr, W16R2.rung_len]
+  have hT : q + (h + 6 + 1044) + 1 ≤ 2 ^ 64 + 2 ^ 20 := by
+    norm_num at hq hh ⊢
+    omega
+  refine lt_of_le_of_lt (block_bound_le gP _ 5 (by norm_num [gP]) (by norm_num [gP]) hT (by norm_num)) ?_
+  exact pow_lt_one₀ (by positivity) (ENNReal.inv_lt_one.mpr (by norm_num)) (by norm_num)
+
+/-- **A one-slot block shape**: one slot of one round of individual degree `1` and one term, no draws; the rest
+inert (`BlockHelperExportCheck.pChk`'s stand-ins). A NON-EMPTY slot list for the fixture below. -/
+def oneSlotP : BlockParams where
+  geom := ⟨[(1, 0, 1)], [1], 0, 0, 0, 0, 0, ⟨0, 0, 0, 0⟩, 0, 0, 0, 0, 0⟩
+  logCols := 0
+  endpointLogN := 0
+  aRows := 0
+  hRows := 0
+  aPath := 0
+  hPath := 0
+  maskPath := 0
+  preChecks := .ok ()
+  kind _ := .priv
+  name _ := ""
+  draws _ := 0
+  define _ _ _ := .error "stand-in"
+  nFunctionals := 0
+  logupSumClaim := ⟨[], Fp2.zero⟩
+  maskVerify _ _ _ _ t := .ok t
+  checkOpening _ _ _ _ := .ok ()
+  pcsVerify _ _ _ _ _ t := .ok t
+
+/-- **The generic slot theorem applied at J's header to a non-empty slot list, bound evaluated below `1`** (D102
+step 5.2 failure fixture, part 1): `block_sumchecks_fs_knowledge_posR` at `jRootHdr` and `oneSlotP` (one slot), for
+ANY prover of at most `q ≤ 2^64` queries and ANY slot polynomials over the extracted tables: the probability of the
+generic bad event `BlockWinR` (the slots accept, every terminal check holds, the slot's claimed sum is false) is at
+most `(q + 1)/p²·(1 + p/2^128)² + collBound (q + 22) + collBound (q + 23) ≤ 2^-61 < 1`. -/
+theorem jHdr_oneSlot_fs_lt_one {K : Type} [Field K] [Algebra GF K] [Fintype K] [DecidableEq K] (U : K)
+    (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8)
+    (hs : decodeLink (startMsg domain) = none) {L : ℕ} (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64)
+    (hL20 : 2 ^ 20 ≤ L)
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape oneSlotP k).1 + (slotShape oneSlotP k).2.1) → K) → K)
+    (q : ℕ) (hq : q ≤ 2 ^ 64) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩) U key domain L oneSlotP 0
+        (fun k sn => F (cuts3 (absOfC (chainEncB key domain hs L hL)) (A.runLog G).2 (rootsOf (A.run G).2))
+          (rootsOf (A.run G).2) k sn) G (A.run G)) < 1 := by
+  have h81 : 81 ≤ L := le_trans (by norm_num) hL20
+  have h := block_sumchecks_fs_knowledge_posR (jRootHdr ⟨1, 1, 1, 1, 1⟩ ⟨1, 1, 1, 1, 1⟩) U hU hK2 key domain hs hL hL64 h81 oneSlotP 0 F 1
+    (by norm_num [gP])
+    (fun k hk => by
+      have hk0 : k = 0 := by simpa [oneSlotP] using hk
+      subst hk0
+      show 1 ≤ 1 ∧ 1 ≤ 1 ∧ 56 + 16 * (1 + 1) ≤ L ∧ 55 + 16 * 1 ≤ L
+      exact ⟨le_rfl, le_rfl, le_trans (by norm_num) hL20, le_trans (by norm_num) hL20⟩)
+    rfl (fun c op hop => jRootOps_len _ _ c L h81 op (by rw [jRootOps_eq]; exact hop)) q A hA
+  have hF : Fintype.card K = gP ^ 2 :=
+    card_of_pairs gP (Equiv.ofBijective _ (ZK60.Hiding.fp2_bijective hK2 hU seven_not_square))
+  have hnd : blockND oneSlotP.geom.slots = 1 := rfl
+  have hlen : blockLen oneSlotP.draws oneSlotP.geom.slots (0 + 6) = 21 := rfl
+  rw [blockLenR_jRootHdr, hF, hnd, hlen] at h
+  have hT : q + 21 + 1 ≤ 2 ^ 64 + 2 ^ 20 := by
+    norm_num at hq ⊢
+    omega
+  refine lt_of_le_of_lt h (lt_of_le_of_lt (le_trans ?_ (block_bound_le gP (q + 21 + 1) 1 (by norm_num [gP])
+    (by norm_num [gP]) hT (by norm_num))) (pow_lt_one₀ (by positivity) (ENNReal.inv_lt_one.mpr (by norm_num))
+    (by norm_num)))
+  refine add_le_add (add_le_add (mul_le_mul' (ENNReal.div_le_div_right (Nat.cast_le.mpr (by omega)) _) le_rfl)
+    le_rfl) le_rfl
+
+/-- The one-slot, one-round model's round polynomial `g X = X` (D102 step 5.2 failure fixture, part 2). -/
+def slotModelG (x : ZMod 5) : ZMod 5 := x
+
+/-- The model's slot polynomial `f ≡ 0`: its true sum over `{0, 1}` is `0`. -/
+def slotModelF (_ : ZMod 5) : ZMod 5 := 0
+
+/-- **The model's bad event at the challenge `ρ`** (the event `BlockWinR` charges per round: `blockND`'s `n·d/|K|`):
+the claimed sum `g 0 + g 1 = 1` is false for `f`, the round check holds by construction, and the terminal check
+`g ρ = f ρ` holds. -/
+def slotModelWin (ρ : ZMod 5) : Prop :=
+  slotModelG 0 + slotModelG 1 ≠ slotModelF 0 + slotModelF 1 ∧ slotModelG ρ = slotModelF ρ
+
+/-- **The event has a member**: the challenge `0`. -/
+theorem slotModel_event : slotModelWin 0 := by
+  unfold slotModelWin slotModelG slotModelF
+  decide
+
+/-- **Its exact probability** over a uniform challenge: `1/5 = d/|K|`, the per-round Schwartz–Zippel charge attained. -/
+theorem slotModel_probability :
+    (PMF.uniformOfFintype (ZMod 5)).toOuterMeasure {ρ | slotModelWin ρ} = (5 : ℝ≥0∞)⁻¹ := by
+  have hset : {ρ | slotModelWin ρ} = {(0 : ZMod 5)} := by
+    ext ρ
+    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+    revert ρ
+    unfold slotModelWin slotModelG slotModelF
+    decide
+  rw [hset, PMF.toOuterMeasure_apply_singleton]
+  norm_num [PMF.uniformOfFintype_apply, ZMod.card]
+
+/-- **The model's fixture**: a member, strictly positive probability, at most the charge `1/5`, which is below `1`. -/
+theorem slotModel_nontrivial :
+    slotModelWin 0 ∧ 0 < (PMF.uniformOfFintype (ZMod 5)).toOuterMeasure {ρ | slotModelWin ρ}
+      ∧ (PMF.uniformOfFintype (ZMod 5)).toOuterMeasure {ρ | slotModelWin ρ} ≤ (5 : ℝ≥0∞)⁻¹
+      ∧ (5 : ℝ≥0∞)⁻¹ < 1 := by
+  refine ⟨slotModel_event, ?_, slotModel_probability.le, ENNReal.inv_lt_one.mpr (by norm_num)⟩
+  rw [slotModel_probability]
+  exact ENNReal.inv_pos.mpr ENNReal.ofNat_ne_top
+
+end NonVacuityR
 
 end ZK60.J.Blk

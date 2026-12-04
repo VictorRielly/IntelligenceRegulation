@@ -248,6 +248,82 @@ def LkWin (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hd
     ∧ ∃ Hh, HelperRel (fun l => fold (bga.1.toK U) (bga.2.1.toK U) (Alk cuA l))
         (fun j => fold (bga.1.toK U) (bga.2.1.toK U) (T j)) (mlk cuA) (bga.2.2.toK U) Hh
 
+/-- **LogUp as a squeeze-run sub-protocol, for any root header** (D102 step 5): its window at entry
+`hdrLen + R.preLen` (after the header and the header's `pre`), its lookups read off the log cut at the `A` root the
+trace shows at `hdrLen + R.posA`. `lkSq` is W16R2's (`lkSq_eqR`), `lkSqJ` J's. -/
+def lkSqR (R : ZK60.Lib.RootHdr) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K) : SqX K L where
+  a := hdrLen + R.preLen
+  n := 3
+  e := Fintype.card ι + 2 * Fintype.card π + 2 * (univ.image T).card
+  St Lg hdr τ := lkSt3 (Alk (cutO absOf (absAt hdr (hdrLen + R.posA)) Lg)) T
+    (mlk (cutO absOf (absAt hdr (hdrLen + R.posA)) Lg)) τ
+
+omit [Algebra GF K] in
+theorem lkSq_eqR (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K) :
+    lkSq hdrLen absOf Alk T mlk = lkSqR (ZK60.Lib.w16Hdr P) hdrLen absOf Alk T mlk := rfl
+
+omit [Algebra GF K] in
+theorem lkSqR_rbr [Fintype K] (R : ZK60.Lib.RootHdr) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (hN : Fintype.card ι + 2 * Fintype.card π < ringChar K) : (lkSqR R hdrLen absOf Alk T mlk).Rbr :=
+  fun _ _ τ mg hτ hns => lkSt3_rbr _ T _ hN τ mg hτ hns
+
+/-- The verifier's operations up to the end of the root header, for any root header. -/
+def lkOpsR (R : ZK60.Lib.RootHdr) (out : List Op × Core) : List Op := out.1 ++ R.ops out.2
+
+theorem lkOps_eqR (P : BlockParams) (out : List Op × Core) : lkOps P out = lkOpsR (ZK60.Lib.w16Hdr P) out := rfl
+
+/-- The `A` root sits at the header's position `posA` after the caller's header. -/
+theorem absAt_rootsAR (H : HIn → Dig) (R : ZK60.Lib.RootHdr) (core : Core) (hdr : List Op) (t : Tr) :
+    absAt (opTrace H t (hdr ++ R.pre core)) (hdr.length + R.posA) = some core.aRoot.toList := by
+  refine absAt_opTrace H t _ _ labA _ ?_
+  rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+  exact R.pre_A core
+
+/-- **The prover wins against LogUp, for any root header** (`SlotsAccR`). -/
+def LkWinR (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ)
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (cuA : List (QB L × Dig)) (G : QB L → Dig) (out : List Op × Core) : Prop :=
+  ∃ bga rs acc, SlotsAccR R key domain P hdrLen G out bga rs acc
+    ∧ (∃ l, ∀ j, T j ≠ Alk cuA l)
+    ∧ ∃ Hh, HelperRel (fun l => fold (bga.1.toK U) (bga.2.1.toK U) (Alk cuA l))
+        (fun j => fold (bga.1.toK U) (bga.2.1.toK U) (T j)) (mlk cuA) (bga.2.2.toK U) Hh
+
+theorem lkWin_eqR (U : K) (key : Option Dig) (domain : List UInt8) (P : BlockParams) (hdrLen : ℕ)
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (cuA : List (QB L × Dig)) (G : QB L → Dig) (out : List Op × Core) :
+    LkWin U key domain P hdrLen Alk T mlk cuA G out
+      = LkWinR (ZK60.Lib.w16Hdr P) U key domain P hdrLen Alk T mlk cuA G out := by
+  unfold LkWin LkWinR
+  simp only [slotsAcc_eqR]
+
+omit [Algebra GF K] in
+/-- For any root header: LogUp's state is frozen once the header up to the `A` root is logged (`cutO_stable`). -/
+theorem lkSqR_stab (R : ZK60.Lib.RootHdr) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hdrLen : ℕ) (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K)
+    (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K) {β : Type} (A : OC (QB L) Dig β) :
+    ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
+      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + R.posA + 1 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
+      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
+      ∀ sx ∈ [lkSqR R hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk], ∀ ext : List (TItem × Dig),
+        sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) := by
+    intro G P1 P1' τ qs hc hl hq hpre _ sx hsx ext
+    rw [List.mem_singleton] at hsx
+    subst hsx
+    have hab : absAt (τ.map entB ++ ext) (hdrLen + R.posA) = absAt (τ.map entB) (hdrLen + R.posA) := by
+      unfold absAt
+      rw [List.getElem?_append_left (by rw [List.length_map, hl]; omega)]
+    have hcut := cutO_stable (chainEncB key domain hs L hL) G τ qs hc P1 P1' hq hpre A (hdrLen + R.posA)
+    show (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) (hdrLen + R.posA))
+        (proverLog A P1))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) (hdrLen + R.posA))
+        (proverLog A P1))) τr)
+      = (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) (hdrLen + R.posA))
+        (proverLog A P1'))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) (hdrLen + R.posA))
+        (proverLog A P1'))) τr)
+    rw [hab, hcut]
+
 omit [Algebra GF K] in
 /-- LogUp's state is frozen once the header up to the `A` root is logged (`cutO_stable`). -/
 theorem lkSq_stab (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
@@ -257,21 +333,111 @@ theorem lkSq_stab (key : Option Dig) (domain : List UInt8) (hs : decodeLink (sta
       (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + 1 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
       P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
       ∀ sx ∈ [lkSq hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk], ∀ ext : List (TItem × Dig),
-        sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) := by
-    intro G P1 P1' τ qs hc hl hq hpre _ sx hsx ext
+        sx.St (proverLog A P1) (τ.map entB ++ ext) = sx.St (proverLog A P1') (τ.map entB ++ ext) :=
+  lkSqR_stab (ZK60.Lib.w16HdrN 0 0 0) key domain hs hL hdrLen Alk T mlk A
+
+/-- **For any root header** (D102 step 5): **A win against LogUp is the composed event** on the trace of the header and the roots (`fs_sq_knowledge`'s
+premise). -/
+theorem lkWinR_event (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L) (A : OC (QB L) Dig (List Op × Core)) (G : QB L → Dig)
+    (hG : LkWinR R U key domain P hdrLen Alk T mlk (cutsOf key domain hs hL A G).1 G (A.run G)) :
+    (∀ op ∈ lkOpsR R (A.run G), op.len ≤ L) ∧ (lkOpsR R (A.run G)).length ≤ hdrLen + R.len
+      ∧ (∃ sx ∈ [lkSqR R hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk],
+          sx.a ≤ (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).length
+          ∧ ¬ sx.St (A.runLog G).2
+            ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take sx.a) [])
+      ∧ ∀ sx ∈ [lkSqR R hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk],
+          ∃ (ks : List UInt64) (ds : List Dig) (rest : List (TItem × Dig)), ks.length = sx.n ∧ ds.length = sx.n
+          ∧ (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).drop sx.a
+            = (ks.map TItem.squeeze).zip ds ++ rest
+          ∧ sx.St (A.runLog G).2
+            ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take sx.a)
+            (ds.map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U))) := by
+  obtain ⟨bga, _rs, _acc, ⟨hhl, hhfit, -, -, t', hacc⟩, ⟨l, hl⟩, Hh, hH⟩ := hG
+  -- the transcript's β, γ, α are `blockSlots`' bga
+  have hbga : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)).challengeFp2
+      (liftH G)).1,
+      (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)).challengeFp2
+        (liftH G)).2.challengeFp2 (liftH G)).1,
+      ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)).challengeFp2
+        (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) := by
+    unfold blockSlotsR at hacc
+    simp only [← runOps_append] at hacc
+    split at hacc
+    · simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
+      exact hacc.1.symm
+    · cases hacc
+  have hfit : ∀ op ∈ lkOpsR R (A.run G), op.len ≤ L := by
+    intro op hop
+    rcases List.mem_append.mp hop with hop | hop
+    · exact hhfit op hop
+    · exact hRL _ op hop
+  have htr : opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))
+      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)
+        ++ (opTrace (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2))
+          (drawOps 3)
+          ++ opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
+            ((A.run G).1 ++ R.pre (A.run G).2)) (drawOps 3)) (R.post (A.run G).2)) := by
+    have hops : lkOpsR R (A.run G) = ((A.run G).1 ++ R.pre (A.run G).2) ++ (drawOps 3
+        ++ R.post (A.run G).2) := by
+      simp only [lkOpsR, ZK60.Lib.RootHdr.ops, List.append_assoc]
+      rfl
+    rw [hops, opTrace_append (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)
+      (drawOps 3 ++ R.post (A.run G).2), opTrace_append (liftH G) _ (drawOps 3) (R.post (A.run G).2)]
+  have hlA : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2)).length
+      = hdrLen + R.preLen := by
+    rw [opTrace_length, List.length_append, hhl, R.pre_length]
+  obtain ⟨ks', ds, h1, h2, h3, h4⟩ := opTrace_drawOps (liftH G) 3
+    (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2))
+  obtain ⟨d1, d2, d3, rfl⟩ := List.length_eq_three.mp h3
+  rw [challengeFp2Vec_three] at h4
+  simp only [List.map_cons, List.map_nil] at h4
+  obtain ⟨e1, h4⟩ := List.cons.inj h4
+  obtain ⟨e2, h4⟩ := List.cons.inj h4
+  obtain ⟨e3, -⟩ := List.cons.inj h4
+  have hb1 : (challengeFp2Of d1).toK U = bga.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e1
+  have hb2 : (challengeFp2Of d2).toK U = bga.2.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e2
+  have hb3 : (challengeFp2Of d3).toK U = bga.2.2.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e3
+  have hhead : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take (hdrLen + R.preLen)
+      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2) := by
+    rw [htr, ← hlA, List.take_left' rfl]
+  have hroot : absAt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ R.pre (A.run G).2))
+      (hdrLen + R.posA) = some (A.run G).2.aRoot.toList := by
+    rw [← hhl]
+    exact absAt_rootsAR (liftH G) R (A.run G).2 (A.run G).1 _
+  have hlen : (lkOpsR R (A.run G)).length = hdrLen + R.len := by
+    rw [lkOpsR, List.length_append, hhl, R.ops_length]
+  refine ⟨hfit, le_of_eq hlen, ⟨lkSqR R hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk,
+    List.mem_singleton_self _, ?_, ?_⟩, ?_⟩
+  · show hdrLen + R.preLen ≤ (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).length
+    rw [htr, List.length_append, hlA]
+    exact Nat.le_add_right _ _
+  · show ¬ lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
+        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take (hdrLen + R.preLen)) (hdrLen + R.posA))
+        (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
+        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take (hdrLen + R.preLen)) (hdrLen + R.posA))
+        (A.runLog G).2)) []
+    rw [hhead, hroot]
+    simp only [lkSt3, not_forall, not_exists]
+    exact ⟨l, hl⟩
+  · intro sx hsx
     rw [List.mem_singleton] at hsx
     subst hsx
-    have hab : absAt (τ.map entB ++ ext) hdrLen = absAt (τ.map entB) hdrLen := by
-      unfold absAt
-      rw [List.getElem?_append_left (by rw [List.length_map, hl]; omega)]
-    have hcut := cutO_stable (chainEncB key domain hs L hL) G τ qs hc P1 P1' hq hpre A hdrLen
-    show (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1))) τr)
-      = (fun τr => lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1'))) T (mlk (cutO (absOfC (chainEncB key domain hs L hL)) (absAt (τ.map entB ++ ext) hdrLen)
-        (proverLog A P1'))) τr)
-    rw [hab, hcut]
+    refine ⟨ks', [d1, d2, d3], opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
+      ((A.run G).1 ++ R.pre (A.run G).2)) (drawOps 3)) (R.post (A.run G).2), h2, rfl, ?_, ?_⟩
+    · show (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).drop (hdrLen + R.preLen) = _
+      rw [htr, ← hlA, List.drop_left' rfl, h1]
+    · show lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
+        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take (hdrLen + R.preLen)) (hdrLen + R.posA))
+        (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
+        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOpsR R (A.run G))).take (hdrLen + R.preLen)) (hdrLen + R.posA))
+        (A.runLog G).2)) ([d1, d2, d3].map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U)))
+      rw [hhead, hroot]
+      simp only [List.map_cons, List.map_nil, lkSt3]
+      rw [hb1, hb2, hb3]
+      exact ⟨Hh, hH⟩
 
 /-- **A win against LogUp is the composed event** on the trace of the header and the roots (`fs_sq_knowledge`'s
 premise). -/
@@ -292,89 +458,50 @@ theorem lkWin_event (U : K) (key : Option Dig) (domain : List UInt8) (hs : decod
           ∧ sx.St (A.runLog G).2
             ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take sx.a)
             (ds.map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U))) := by
-  obtain ⟨bga, _rs, _acc, ⟨hhl, hhfit, -, -, t', hacc⟩, ⟨l, hl⟩, Hh, hH⟩ := hG
-  -- the transcript's β, γ, α are `blockSlots`' bga
-  have hbga : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)).challengeFp2
-      (liftH G)).1,
-      (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)).challengeFp2
-        (liftH G)).2.challengeFp2 (liftH G)).1,
-      ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)).challengeFp2
-        (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) := by
-    rw [blockSlots_eq] at hacc
-    simp only [← runOps_append] at hacc
-    split at hacc
-    · simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
-      exact hacc.1.symm
-    · cases hacc
-  have hfit : ∀ op ∈ lkOps P (A.run G), op.len ≤ L := by
-    intro op hop
-    rcases List.mem_append.mp hop with hop | hop
-    · exact hhfit op hop
-    · exact rootOps_len P _ L hL81 op hop
-  have htr : opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))
-      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)
-        ++ (opTrace (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2))
-          (drawOps 3)
-          ++ opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-            ((A.run G).1 ++ rootOpsA P (A.run G).2)) (drawOps 3)) (rootOpsH P (A.run G).2)) := by
-    have hops : lkOps P (A.run G) = ((A.run G).1 ++ rootOpsA P (A.run G).2) ++ (drawOps 3
-        ++ rootOpsH P (A.run G).2) := by
-      simp only [lkOps, rootOps, List.append_assoc]
-      rfl
-    rw [hops, opTrace_append (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)
-      (drawOps 3 ++ rootOpsH P (A.run G).2), opTrace_append (liftH G) _ (drawOps 3) (rootOpsH P (A.run G).2)]
-  have hlA : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2)).length
-      = hdrLen + 4 := by
-    rw [opTrace_length, List.length_append, hhl, show (rootOpsA P (A.run G).2).length = 4 from rfl]
-  obtain ⟨ks', ds, h1, h2, h3, h4⟩ := opTrace_drawOps (liftH G) 3
-    (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2))
-  obtain ⟨d1, d2, d3, rfl⟩ := List.length_eq_three.mp h3
-  rw [challengeFp2Vec_three] at h4
-  simp only [List.map_cons, List.map_nil] at h4
-  obtain ⟨e1, h4⟩ := List.cons.inj h4
-  obtain ⟨e2, h4⟩ := List.cons.inj h4
-  obtain ⟨e3, -⟩ := List.cons.inj h4
-  have hb1 : (challengeFp2Of d1).toK U = bga.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e1
-  have hb2 : (challengeFp2Of d2).toK U = bga.2.1.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e2
-  have hb3 : (challengeFp2Of d3).toK U = bga.2.2.toK U := by rw [hbga]; exact congrArg (Fp2.toK U) e3
-  have hhead : (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take (hdrLen + 4)
-      = opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2) := by
-    rw [htr, ← hlA, List.take_left' rfl]
-  have hroot : absAt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) ((A.run G).1 ++ rootOpsA P (A.run G).2))
-      hdrLen = some (A.run G).2.aRoot.toList := by
-    rw [← hhl]
-    exact absAt_rootsA (liftH G) P (A.run G).2 (A.run G).1 _
-  have hlen : (lkOps P (A.run G)).length = hdrLen + 10 := by
-    rw [lkOps, List.length_append, hhl, show (rootOps P (A.run G).2).length = 10 from rfl]
-  refine ⟨hfit, le_of_eq hlen, ⟨lkSq hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk,
-    List.mem_singleton_self _, ?_, ?_⟩, ?_⟩
-  · show hdrLen + 4 ≤ (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).length
-    rw [htr, List.length_append, hlA]
-    exact Nat.le_add_right _ _
-  · show ¬ lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take (hdrLen + 4)) hdrLen)
-        (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take (hdrLen + 4)) hdrLen)
-        (A.runLog G).2)) []
-    rw [hhead, hroot]
-    simp only [lkSt3, not_forall, not_exists]
-    exact ⟨l, hl⟩
-  · intro sx hsx
-    rw [List.mem_singleton] at hsx
-    subst hsx
-    refine ⟨ks', [d1, d2, d3], opTrace (liftH G) (runOps (liftH G) (runOps (liftH G) (Tr.newKeyed (liftH G) domain key)
-      ((A.run G).1 ++ rootOpsA P (A.run G).2)) (drawOps 3)) (rootOpsH P (A.run G).2), h2, rfl, ?_, ?_⟩
-    · show (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).drop (hdrLen + 4) = _
-      rw [htr, ← hlA, List.drop_left' rfl, h1]
-    · show lkSt3 (Alk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take (hdrLen + 4)) hdrLen)
-        (A.runLog G).2)) T (mlk (cutO (absOfC (chainEncB key domain hs L hL))
-        (absAt ((opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (lkOps P (A.run G))).take (hdrLen + 4)) hdrLen)
-        (A.runLog G).2)) ([d1, d2, d3].map (fun d => (([] : List UInt8), (challengeFp2Of d).toK U)))
-      rw [hhead, hroot]
-      simp only [List.map_cons, List.map_nil, lkSt3]
-      rw [hb1, hb2, hb3]
-      exact ⟨Hh, hH⟩
+  rw [lkWin_eqR] at hG
+  exact lkWinR_event (ZK60.Lib.w16Hdr P) U key domain hs hL hL81 P hdrLen Alk T mlk
+    (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) A G hG
+
+/-- **For any root header** (D102 step 5; window `hdrLen + posA + 1`, length `hdrLen + R.len`): **LogUp under Fiat–Shamir on the block's schedule, knowledge version** (D63 lane L21; `hLk`'s probabilistic half).
+For ANY block shape, any lookup list `Alk` and multiplicities `mlk` over the `A` planes extracted from the prover's log
+(cut at the `A` root's first absorption), any table `T` (`N` lookups, `M` distinct table tuples, `N < char K`): the
+probability that the slots accept, some extracted looked-up tuple is not a table tuple, and yet some helpers pass every
+relation at the transcript's `β, γ, α` is at most `T·(N + 2M)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`,
+`T = q + (hdrLen + R.len) + 1` (L8's count; `RelW16Pos.block_logup_fs_knowledge_pos` is the per-position one). -/
+theorem block_logup_fs_knowledgeR [Fintype K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (Alk : List (QB L × Dig) → ι ⊕ (π ⊕ π) → Tup K) (T : κ → Tup K) (mlk : List (QB L × Dig) → κ → K)
+    (hN : Fintype.card ι + 2 * Fintype.card π < ringChar K) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (hR : R.Spaced)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => LkWinR R U key domain P hdrLen Alk T mlk (cutsOf key domain hs hL A G).1 G (A.run G))
+      ≤ (((q + (hdrLen + R.len) + 1) * (Fintype.card ι + 2 * Fintype.card π + 2 * (univ.image T).card) : ℕ) : ℝ≥0∞)
+          / Fintype.card K * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + (hdrLen + R.len) + 1) Dig + collBound (q + (hdrLen + R.len) + 1 + 1) Dig := by
+  have hmain := fs_sq_knowledge U hU hK2 key domain hs hL hL64
+    [lkSqR R hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk]
+    (Fintype.card ι + 2 * Fintype.card π + 2 * (univ.image T).card)
+    (fun sx hsx => by
+      rw [List.mem_singleton] at hsx
+      subst hsx
+      exact lkSqR_rbr R hdrLen _ Alk T mlk hN)
+    (fun sx hsx => by
+      rw [List.mem_singleton] at hsx
+      subst hsx
+      exact le_rfl)
+    (lkOpsR R) (hdrLen + R.len) (hdrLen + R.posA + 1)
+    (fun sx hsx => by
+      rw [List.mem_singleton] at hsx
+      subst hsx
+      have := hR.1
+      show hdrLen + R.posA + 1 < hdrLen + R.preLen
+      omega)
+    q A hA (lkSqR_stab R key domain hs hL hdrLen Alk T mlk A)
+  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
+  exact lkWinR_event R U key domain hs hL hL81 P hdrLen Alk T mlk hRL A G hG
 
 /-- **LogUp under Fiat–Shamir on the block's schedule, knowledge version** (D63 lane L21; `hLk`'s probabilistic half).
 For ANY block shape, any lookup list `Alk` and multiplicities `mlk` over the `A` planes extracted from the prover's log
@@ -392,28 +519,11 @@ theorem block_logup_fs_knowledge [Fintype K] (U : K) (hU : U ^ 2 = algebraMap GF
       ≤ (((q + (hdrLen + 10) + 1) * (Fintype.card ι + 2 * Fintype.card π + 2 * (univ.image T).card) : ℕ) : ℝ≥0∞)
           / Fintype.card K * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + (hdrLen + 10) + 1) Dig + collBound (q + (hdrLen + 10) + 1 + 1) Dig := by
-  have hmain := fs_sq_knowledge U hU hK2 key domain hs hL hL64
-    [lkSq hdrLen (absOfC (chainEncB key domain hs L hL)) Alk T mlk]
-    (Fintype.card ι + 2 * Fintype.card π + 2 * (univ.image T).card)
-    (fun sx hsx => by
-      rw [List.mem_singleton] at hsx
-      subst hsx
-      exact lkSq_rbr hdrLen _ Alk T mlk hN)
-    (fun sx hsx => by
-      rw [List.mem_singleton] at hsx
-      subst hsx
-      exact le_rfl)
-    (lkOps P) (hdrLen + 10) (hdrLen + 1)
-    (fun sx hsx => by
-      rw [List.mem_singleton] at hsx
-      subst hsx
-      show hdrLen + 1 < hdrLen + 4
-      omega)
-    q A hA (lkSq_stab key domain hs hL hdrLen Alk T mlk A)
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hG
-  rw [Set.mem_ofPred_eq] at hG ⊢
-  exact lkWin_event U key domain hs hL hL81 P hdrLen Alk T mlk A G hG
+  have h := block_logup_fs_knowledgeR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen Alk T mlk hN
+    (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop))
+    (ZK60.Lib.w16Hdr_spaced P) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl] at h
+  simpa only [lkWin_eqR] using h
 
 /-- **`block_knowledge`'s `hLk` from LogUp under Fiat–Shamir** (D63 lane L21). For any block shape and any reading `xtE`
 of the extracted planes: if a failing LogUp conclusion on the extracted planes means some extracted looked-up tuple is

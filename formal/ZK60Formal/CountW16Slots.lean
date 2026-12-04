@@ -222,11 +222,110 @@ def blockND (slots : List (ℕ × ℕ × ℕ)) : ℕ :=
     * (slots.getD k (0, 0, 0)).2.2)).sum
 
 omit [Algebra GF K] in
+theorem slotsND_blockSchedXR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdrLen : ℕ)
+    (absOf : QB L → Option (List UInt8))
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
+    slotsND (blockSchedXR R P hdrLen absOf F) = blockND P.geom.slots := by
+  simp only [slotsND, blockSchedXR, blockND, List.map_map]
+  rfl
+
+omit [Algebra GF K] in
 theorem slotsND_blockSchedX (P : BlockParams) (hdrLen : ℕ) (absOf : QB L → Option (List UInt8))
     (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) :
     slotsND (blockSchedX P hdrLen absOf F) = blockND P.geom.slots := by
-  simp only [slotsND, blockSchedX, blockND, List.map_map]
-  rfl
+  rw [blockSchedX_eqR]
+  exact slotsND_blockSchedXR _ P hdrLen absOf F
+
+/-- **For any root header** (D102 step 5; the roots read at the header's positions, the window `hdrLen + posH + 1`):
+**Fiat–Shamir soundness of the block's slots, knowledge version, with the per-position count** (D63 lane L20).
+L16's `block_sumchecks_fs_knowledge`, for ANY block shape and any slot polynomials over the tables extracted from the
+prover's log (cut at the roots' first absorption): at most
+`(q·dmax + blockND)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `T = q + ℓ + 1`. -/
+theorem block_sumchecks_fs_knowledge_posR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ (slotShape P k).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinR R U key domain L P hdrLen
+        (fun k sn => F (cuts3 (absOfC (chainEncB key domain hs L hL)) (A.runLog G).2 (rootsOf (A.run G).2))
+          (rootsOf (A.run G).2) k sn) G (A.run G))
+      ≤ (((q * dmax + blockND P.geom.slots) : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) Dig
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
+  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOpsR R P out.1 out.2))
+  have hA' : A'.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (blockOpsR R P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
+      from trivial))).mono (by simp)
+  have hrun : ∀ G, A'.run G = blockOpsR R P (A.run G).1 (A.run G).2 := fun G => by
+    simp only [A', OC.run_bind]
+    rfl
+  have hlog : ∀ G, (A'.runLog G).2 = (A.runLog G).2 := fun G => by
+    simp only [A']
+    rw [OC.runLog_bind]
+    simp [OC.runLog]
+  have hsl : ∀ sl ∈ blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F,
+      1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
+    intro sl hsl
+    simp only [blockSchedXR, List.mem_map, List.mem_range] at hsl
+    obtain ⟨k, hk, rfl⟩ := hsl
+    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
+    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
+  have hwin : ∀ k sl, (blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F)[k]? = some sl →
+      hdrLen + R.posH + 1 < slotsLenX ((blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F).take k) + sl.s := by
+    intro k sl h
+    have hHl := R.posH_lt_len ZK60.Lib.core0
+    have h0 : (blockSlotXR (K := K) R P hdrLen (absOfC (chainEncB key domain hs L hL)) F 0).s
+        = hdrLen + R.len + (P.draws 0 + 3) := by
+      simp [blockSlotXR]
+    simp only [blockSchedXR, List.getElem?_map] at h
+    obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
+    obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
+    rw [List.getElem_range] at hget
+    subst k'
+    rw [List.length_range] at hlt
+    rcases Nat.eq_zero_or_pos k with hk0 | hpos
+    · subst hk0
+      rw [List.take_zero, h0]
+      show hdrLen + R.posH + 1 < 0 + (hdrLen + R.len + (P.draws 0 + 3))
+      omega
+    · obtain ⟨m, hm⟩ : ∃ m, P.geom.slots.length = m + 1 := ⟨P.geom.slots.length - 1, by omega⟩
+      obtain ⟨k'', rfl⟩ : ∃ k'', k = k'' + 1 := ⟨k - 1, by omega⟩
+      rw [blockSchedXR, hm, List.range_succ_eq_map, List.map_cons, List.take_succ_cons]
+      simp only [slotsLenX, List.map_cons, List.sum_cons]
+      rw [h0]
+      omega
+  have hstab : ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
+      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + R.posH + 1 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
+      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
+      ∀ sl ∈ blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F, ∀ ext : List (TItem × Dig),
+        sl.stmt (proverLog A' P1) (τ.map entB ++ ext) = sl.stmt (proverLog A' P1') (τ.map entB ++ ext) := by
+    intro G P1 P1' τ qs hc hl hq hpre _ sl hsl ext
+    simp only [blockSchedXR, List.mem_map, List.mem_range] at hsl
+    obtain ⟨k, -, rfl⟩ := hsl
+    have hrt : rootsAtR R hdrLen (τ.map entB ++ ext) = rootsAtR R hdrLen (τ.map entB) :=
+      rootsAtR_append R ZK60.Lib.core0 hdrLen _ ext (by rw [List.length_map, hl])
+    have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1) (rootsAtR R hdrLen (τ.map entB))
+        = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1') (rootsAtR R hdrLen (τ.map entB)) := by
+      unfold cuts3 rootsAtR
+      simp only
+      rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posA), cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posM),
+        cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + R.posH)]
+    simp only [blockSlotXR]
+    rw [hrt, hcut]
+  have hmain := exec_sumchecks_fs_knowledge_pos U hU hK2 key domain hs L hL hL64
+    (blockSchedXR R P hdrLen (absOfC (chainEncB key domain hs L hL)) F) dmax hsl (hdrLen + R.posH + 1) hwin q A' hA' hstab
+  rw [slotsLenX_blockSchedXR, slotsND_blockSchedXR] at hmain
+  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  intro G hwinG
+  rw [Set.mem_ofPred_eq] at hwinG ⊢
+  rw [hlog G, hrun G]
+  exact blockWinXR_slotsWin R U key domain P hdrLen (absOfC (chainEncB key domain hs L hL)) F
+    (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 hRL G (A.runLog G).2 (A.run G) hwinG
 
 /-- **Fiat–Shamir soundness of the block's slots, knowledge version, with the per-position count** (D63 lane L20).
 L16's `block_sumchecks_fs_knowledge`, for ANY block shape and any slot polynomials over the tables extracted from the
@@ -248,74 +347,40 @@ theorem block_sumchecks_fs_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
-  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOps P out.1 out.2))
-  have hA' : A'.Bounded q :=
-    (hA.bind (fun out => (show (OC.ret (blockOps P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
-      from trivial))).mono (by simp)
-  have hrun : ∀ G, A'.run G = blockOps P (A.run G).1 (A.run G).2 := fun G => by
-    simp only [A', OC.run_bind]
-    rfl
-  have hlog : ∀ G, (A'.runLog G).2 = (A.runLog G).2 := fun G => by
-    simp only [A']
-    rw [OC.runLog_bind]
-    simp [OC.runLog]
-  have hsl : ∀ sl ∈ blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F,
-      1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
-    intro sl hsl
-    simp only [blockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, hk, rfl⟩ := hsl
-    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
-    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
-  have hwin : ∀ k sl, (blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F)[k]? = some sl →
-      hdrLen + 8 < slotsLenX ((blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F).take k) + sl.s := by
-    intro k sl h
-    have h0 : (blockSlotX (K := K) P hdrLen (absOfC (chainEncB key domain hs L hL)) F 0).s
-        = hdrLen + 10 + (P.draws 0 + 3) := by
-      simp [blockSlotX]
-    simp only [blockSchedX, List.getElem?_map] at h
-    obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
-    obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
-    rw [List.getElem_range] at hget
-    subst k'
-    rw [List.length_range] at hlt
-    rcases Nat.eq_zero_or_pos k with hk0 | hpos
-    · subst hk0
-      rw [List.take_zero, h0]
-      show hdrLen + 8 < 0 + (hdrLen + 10 + (P.draws 0 + 3))
-      omega
-    · obtain ⟨m, hm⟩ : ∃ m, P.geom.slots.length = m + 1 := ⟨P.geom.slots.length - 1, by omega⟩
-      obtain ⟨k'', rfl⟩ : ∃ k'', k = k'' + 1 := ⟨k - 1, by omega⟩
-      rw [blockSchedX, hm, List.range_succ_eq_map, List.map_cons, List.take_succ_cons]
-      simp only [slotsLenX, List.map_cons, List.sum_cons]
-      rw [h0]
-      omega
-  have hstab : ∀ (G : QB L → Dig) (P1 P1' : List (QB L × Dig)) (τ : List (ItB L × Dig)) (qs : List (QB L)),
-      (chainEncB key domain hs L hL).Chain G τ qs → τ.length = hdrLen + 8 → (∀ y ∈ qs, y ∈ P1.map Prod.fst) →
-      P1 <+: P1' → (∀ e ∈ P1', e.2 = G e.1) →
-      ∀ sl ∈ blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F, ∀ ext : List (TItem × Dig),
-        sl.stmt (proverLog A' P1) (τ.map entB ++ ext) = sl.stmt (proverLog A' P1') (τ.map entB ++ ext) := by
-    intro G P1 P1' τ qs hc hl hq hpre _ sl hsl ext
-    simp only [blockSchedX, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, -, rfl⟩ := hsl
-    have hrt : rootsAt hdrLen (τ.map entB ++ ext) = rootsAt hdrLen (τ.map entB) :=
-      rootsAt_append hdrLen _ ext (by rw [List.length_map, hl])
-    have hcut : cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1) (rootsAt hdrLen (τ.map entB))
-        = cuts3 (absOfC (chainEncB key domain hs L hL)) (proverLog A' P1') (rootsAt hdrLen (τ.map entB)) := by
-      unfold cuts3 rootsAt
-      simp only
-      rw [cutO_stable _ G τ qs hc P1 P1' hq hpre A' hdrLen, cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 3),
-        cutO_stable _ G τ qs hc P1 P1' hq hpre A' (hdrLen + 7)]
-    simp only [blockSlotX]
-    rw [hrt, hcut]
-  have hmain := exec_sumchecks_fs_knowledge_pos U hU hK2 key domain hs L hL hL64
-    (blockSchedX P hdrLen (absOfC (chainEncB key domain hs L hL)) F) dmax hsl (hdrLen + 8) hwin q A' hA' hstab
-  rw [slotsLenX_blockSchedX, slotsND_blockSchedX] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hwinG
-  rw [Set.mem_ofPred_eq] at hwinG ⊢
-  rw [hlog G, hrun G]
-  exact blockWinX_slotsWin U key domain P hdrLen (absOfC (chainEncB key domain hs L hL)) F
-    (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 G (A.runLog G).2 (A.run G) hwinG
+  have h := block_sumchecks_fs_knowledge_posR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax
+    hdp hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl, ← blockLen_eq] at h
+  simpa only [blockWin_eqR] using h
+
+/-- **For any root header** (D102 step 5):
+**The block's slots with the claims' and `M`'s truth, per position** (L16's `block_terminal_knowledge` with the
+per-position count): for slot polynomials, claim and `M` semantics over the extracted tables, at most
+`(q·dmax + blockND)/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`. -/
+theorem block_terminal_knowledge_posR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (F : Cuts3 L → RootsO → (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (csX : Cuts3 L → RootsO → Cm → ZClaim → K) (msX : Cuts3 L → RootsO → List (ℕ × List Fp2) → K)
+    (hpolyC : ∀ (k : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), P.define k hist dr = .ok df →
+      ∀ vs, (df.poly vs).Canon)
+    (hEval : ∀ cu rt, SlotEval U P (csX cu rt) (msX cu rt) (F cu rt)) (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ (slotShape P k).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinTR R U key domain P hdrLen
+        (F (cutsOf key domain hs hL A G) (rootsOf (A.run G).2))
+        (csX (cutsOf key domain hs hL A G) (rootsOf (A.run G).2))
+        (msX (cutsOf key domain hs hL A G) (rootsOf (A.run G).2)) G (A.run G))
+      ≤ (((q * dmax + blockND P.geom.slots) : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) Dig
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
+  refine le_trans (MeasureTheory.measure_mono ?_)
+    (block_sumchecks_fs_knowledge_posR R U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax hdp hgeom hgt hRL q A hA)
+  intro G hG
+  rw [Set.mem_ofPred_eq] at hG ⊢
+  exact blockWinTR_blockWinR R U hU key domain P hdrLen _ _ _ hpolyC (hEval _ _) (fun k hk => (hgeom k hk).1) G (A.run G) hG
 
 /-- **The block's slots with the claims' and `M`'s truth, per position** (L16's `block_terminal_knowledge` with the
 per-position count): for slot polynomials, claim and `M` semantics over the extracted tables, at most
@@ -340,11 +405,10 @@ theorem block_terminal_knowledge_pos [Fintype K] [DecidableEq K] (U : K) (hU : U
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
-  refine le_trans (MeasureTheory.measure_mono ?_)
-    (block_sumchecks_fs_knowledge_pos U hU hK2 key domain hs hL hL64 hL81 P hdrLen F dmax hdp hgeom hgt q A hA)
-  intro G hG
-  rw [Set.mem_ofPred_eq] at hG ⊢
-  exact blockWinT_blockWin U hU key domain P hdrLen _ _ _ hpolyC (hEval _ _) (fun k hk => (hgeom k hk).1) G (A.run G) hG
+  have h := block_terminal_knowledge_posR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs hL hL64 hL81 P hdrLen F csX msX
+    hpolyC hEval dmax hdp hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl, ← blockLen_eq] at h
+  simpa only [blockWinT_eqR] using h
 
 end SchedPos
 

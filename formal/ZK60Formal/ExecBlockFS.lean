@@ -134,6 +134,22 @@ theorem slotPre_blockOps (P : BlockParams) (hdr : List Op) (core : Core) (k : �
       = hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp := by
   rw [blockOps, slotPre_from P _ 0 core.slots k sp ok h hok, Nat.zero_add]
 
+/-- **The block's run of slots, for any root header** (D102 step 5): the caller's header and the root header's
+operations before slot 0, then each slot. `blockOps` is W16R2's (`blockOps_eqR`), `jBlockOps` J's. -/
+def blockOpsR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdr : List Op) (core : Core) :
+    List (List Op × List (List Fp2)) :=
+  slotOpsFrom P (hdr ++ R.ops core) 0 core.slots
+
+theorem blockOps_eqR (P : BlockParams) (hdr : List Op) (core : Core) :
+    blockOps P hdr core = blockOpsR (ZK60.Lib.w16Hdr P) P hdr core := rfl
+
+theorem slotPre_blockOpsR (R : ZK60.Lib.RootHdr) (P : BlockParams) (hdr : List Op) (core : Core) (k : ℕ)
+    (sp : SlotProof) (ok : List Op × List (List Fp2)) (h : core.slots[k]? = some sp)
+    (hok : (blockOpsR R P hdr core)[k]? = some ok) :
+    slotPre (blockOpsR R P hdr core) k ok
+      = hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k sp := by
+  rw [blockOpsR, slotPre_from P _ 0 core.slots k sp ok h hok, Nat.zero_add]
+
 /-! ## The slot loop runs on `runOps` of these operations -/
 
 theorem ex_bind_ok {ε α β : Type} {e : Except ε α} {f : α → Except ε β} {b : β} (h : (e >>= f) = .ok b) :
@@ -211,6 +227,24 @@ theorem blockSlots_eq (P : BlockParams) (core : Core) (t : Tr) : blockSlots H P 
         (((runOps H t (rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).1,
         ((((runOps H t (rootOpsA P core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1), r)
     | .error e => .error e := rfl
+
+/-- **The block up to the end of its slot loop, for any root header** (D102 step 5): the root header's `pre`, `β`,
+`γ`, `α`, its `post`, then W16R2's slot loop. `blockSlots` is W16R2's (`blockSlots_eqR`), `blockSlotsJ` J's. -/
+def blockSlotsR (R : ZK60.Lib.RootHdr) (P : BlockParams) (core : Core) (t : Tr) :
+    Except String ((Fp2 × Fp2 × Fp2) × List SlotRec × Acc × Tr) :=
+  match slotsLoop H P ((runOps H t (R.pre core)).challengeFp2 H).1
+      (((runOps H t (R.pre core)).challengeFp2 H).2.challengeFp2 H).1
+      ((((runOps H t (R.pre core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1 [] 0 core.slots {}
+      (runOps H t (R.ops core)) with
+  | .ok r => .ok ((((runOps H t (R.pre core)).challengeFp2 H).1,
+      (((runOps H t (R.pre core)).challengeFp2 H).2.challengeFp2 H).1,
+      ((((runOps H t (R.pre core)).challengeFp2 H).2.challengeFp2 H).2.challengeFp2 H).1), r)
+  | .error e => .error e
+
+/-- `blockSlots` is the loop at W16R2's header. -/
+theorem blockSlots_eqR (P : BlockParams) (core : Core) (t : Tr) :
+    blockSlots H P core t = blockSlotsR H (ZK60.Lib.w16Hdr P) P core t :=
+  blockSlots_eq H P core t
 
 /-- The values `define`, `c` and `pb-scalar` see, on the transcript `t` (squeeze digests and absorbed bytes). -/
 def preVals (P : BlockParams) (t : Tr) (j : ℕ) (sp : SlotProof) : List Fp2 × Fp2 × List UInt8 :=
@@ -629,6 +663,26 @@ def BlockWin (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : Blo
     ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
         ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
 
+/-- **L9's win for any root header** (D102 step 5): `BlockWin` with the header's `blockSlotsR`. -/
+def BlockWinR (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (G : QB L → Dig)
+    (out : List Op × Core) : Prop :=
+  out.1.length = hdrLen ∧ (∀ op ∈ out.1, op.len ≤ L) ∧ CoreCanon out.2 ∧ CoreShape P.geom out.2
+  ∧ ∃ bga rs acc t', blockSlotsR (liftH G) R P out.2 (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) out.1)
+        = .ok (bga, rs, acc, t')
+    ∧ (∀ k r, rs[k]? = some r →
+        r.fin.toK U = f k (seenOf bga rs k) (fun i => ((r.rho ++ r.es).getD i Fp2.zero).toK U))
+    ∧ ∃ k r, rs[k]? = some r ∧ IndDegLE (slotShape P k).2.2 (f k (seenOf bga rs k))
+        ∧ r.claimed.toK U ≠ cubeSum (f k (seenOf bga rs k))
+
+/-- `BlockWin` is the win at W16R2's header. -/
+theorem blockWin_eqR (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (G : QB L → Dig)
+    (out : List Op × Core) :
+    BlockWin U key domain L P hdrLen f G out = BlockWinR (ZK60.Lib.w16Hdr P) U key domain L P hdrLen f G out := by
+  unfold BlockWin BlockWinR
+  rw [blockSlots_eqR]
+
 theorem hostedSum_canon : ∀ (scalars : List Fp2) (scalar : Fp2) (hosted : List (ℕ × Fp2)) (c : Fp2),
     scalar.Canon → hostedSum scalars scalar hosted = .ok c → c.Canon
   | _, _, [], c, hs, h => by
@@ -784,20 +838,22 @@ theorem termOp_len (sp : SlotProof) (m L : ℕ) (hm : sp.terms.length = m) (hL :
   simp only [termOp, Op.len, labPbTerm, List.length_cons, List.length_nil, flatMap_toBytes_length, hm]
   omega
 
-/-- **A win against the block is L8's win against its schedule** (`SlotsWin`) on the verifier's run of slots. -/
-theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams)
+/-- **A win against the block is L8's win against its schedule** (`SlotsWin`) on the verifier's run of slots, for any
+root header whose operations fit the hash inputs (`hRL`). -/
+theorem blockWinR_slotsWin (R : ZK60.Lib.RootHdr) (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams)
     (hdrLen : ℕ) (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
     (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ 55 + 16 * slotTerms P k ≤ L)
-    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L) (G : QB L → Dig) (out : List Op × Core)
-    (hwin : BlockWin U key domain L P hdrLen f G out) :
-    SlotsWin U key domain L (blockSched P hdrLen f) G (blockOps P out.1 out.2) := by
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L)
+    (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L) (G : QB L → Dig) (out : List Op × Core)
+    (hwin : BlockWinR R U key domain L P hdrLen f G out) :
+    SlotsWin U key domain L (blockSchedR R P hdrLen f) G (blockOpsR R P out.1 out.2) := by
   obtain ⟨hdr, core⟩ := out
   obtain ⟨hhl, hhfit, hcan, hsh, bga, rs, acc, t', hacc, hterm, kf, rf, hrf, hdeg, hfalse⟩ := hwin
   simp only at hhl hhfit hcan hsh hacc
   -- the slot loop on the roots' transcript
   have hslen : core.slots.length = P.geom.slots.length := by
     rw [hsh.1]
-  rw [blockSlots_eq] at hacc
+  unfold blockSlotsR at hacc
   simp only [← runOps_append] at hacc
   split at hacc
   · rename_i res hloop
@@ -809,9 +865,9 @@ theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : 
     obtain ⟨rs', hrs', hlen, hall⟩ := slotsLoop_ok (liftH G) P _ _ _ core.slots [] 0 {} _ rs acc t' hd1 hloop
     simp only [List.nil_append] at hrs'
     subst hrs'
-    have hbga' : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).1,
-        (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1,
-        ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOpsA P core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) :=
+    have hbga' : bga = (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).1,
+        (((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1,
+        ((((runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.pre core)).challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).2.challengeFp2 (liftH G)).1) :=
       hbga.symm
     have hcanS : ∀ i q, core.slots[i]? = some q → SlotCanon q := fun i q h => hcan.1 q (List.mem_of_getElem? h)
     have hround : ∀ i q, core.slots[i]? = some q → q.rounds.length = (slotShape P i).1 + (slotShape P i).2.1 := by
@@ -836,37 +892,37 @@ theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : 
       rw [(hall i q r' hq hi).2.1]
       exact (hcanS i q hq).1
     -- facts about slot k of the schedule
-    have hslot : ∀ k sl, (blockSched P hdrLen f)[k]? = some sl → k < core.slots.length ∧ sl = blockSlot P hdrLen f k := by
+    have hslot : ∀ k sl, (blockSchedR R P hdrLen f)[k]? = some sl → k < core.slots.length ∧ sl = blockSlotR R P hdrLen f k := by
       intro k sl h
-      simp only [blockSched, List.getElem?_map] at h
+      simp only [blockSchedR, List.getElem?_map] at h
       obtain ⟨k', hk', rfl⟩ := Option.map_eq_some_iff.mp h
       obtain ⟨hlt, hget⟩ := List.getElem?_eq_some_iff.mp hk'
       rw [List.getElem_range] at hget
       subst hget
       exact ⟨by rw [hslen]; simpa using hlt, rfl⟩
     have hstmt : ∀ k q r, core.slots[k]? = some q → rs[k]? = some r →
-        (blockSlot P hdrLen f k).stmt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k)
+        (blockSlotR R P hdrLen f k).stmt (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k)
           ++ slotPreOps P k q)) = (f k (seenOf bga rs k), r.claimed) := by
       intro k q r hq hr
-      have htr := tSeen_trace (liftH G) P core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround bga rs hbga' hlen
+      have htr := tSeenR_trace (liftH G) R P core hdr (Tr.newKeyed (liftH G) domain key) k q hq hround bga rs hbga' hlen
         (fun i q' r' h1 h2 => by simpa using (hall i q' r' h1 h2).1)
       have hhl' : hdr.length = hdrLen := hhl
-      simp only [blockSlot]
+      simp only [blockSlotR]
       rw [← hhl', htr]
       simp only
       obtain ⟨-, hsc, ⟨df, hdf, hcl⟩, -⟩ := hall k q r hq hr
       rw [claimOf_seenOf P bga rs k r hr hscal df (by rw [hbga']; simpa [histOf] using hdf)
         (by rw [hsc]; simpa using hcl)]
-    have hpre : ∀ k q ok, core.slots[k]? = some q → (blockOps P hdr core)[k]? = some ok →
-        slotPre (blockOps P hdr core) k ok = hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k)
-          ++ slotPreOps P k q := fun k q ok h1 h2 => slotPre_blockOps P hdr core k q ok h1 h2
+    have hpre : ∀ k q ok, core.slots[k]? = some q → (blockOpsR R P hdr core)[k]? = some ok →
+        slotPre (blockOpsR R P hdr core) k ok = hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k)
+          ++ slotPreOps P k q := fun k q ok h1 h2 => slotPre_blockOpsR R P hdr core k q ok h1 h2
     have hok : ∀ k q, core.slots[k]? = some q →
-        (blockOps P hdr core)[k]? = some ((if k = 0 then hdr ++ rootOps P core else [termOp (core.slots.getD (k - 1) q)])
+        (blockOpsR R P hdr core)[k]? = some ((if k = 0 then hdr ++ R.ops core else [termOp (core.slots.getD (k - 1) q)])
           ++ slotPreOps P k q, q.rounds) := by
       intro k q hq
-      rw [blockOps, slotOpsFrom_get P _ 0 core.slots k q hq, Nat.zero_add]
+      rw [blockOpsR, slotOpsFrom_get P _ 0 core.slots k q hq, Nat.zero_add]
     refine ⟨?_, ?_, ?_⟩
-    · rw [blockOps, slotOpsFrom_length, blockSched, List.length_map, List.length_range, hslen]
+    · rw [blockOpsR, slotOpsFrom_length, blockSchedR, List.length_map, List.length_range, hslen]
     · intro k sl ok h1 h2
       obtain ⟨hk, rfl⟩ := hslot k sl h1
       obtain ⟨q, hq⟩ : ∃ q, core.slots[k]? = some q := ⟨_, List.getElem?_eq_getElem hk⟩
@@ -877,10 +933,9 @@ theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : 
       rw [hpre k q _ hq (hok k q hq)]
       rw [hst]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simp only [blockSlot, List.length_append, slotPreOps_length]
+      · simp only [blockSlotR, List.length_append, slotPreOps_length]
         split_ifs with hk0
-        · simp only [List.length_append, hhl]
-          rfl
+        · simp only [List.length_append, hhl, ZK60.Lib.RootHdr.ops_length]
         · rfl
       · intro op hop
         simp only [List.mem_append] at hop
@@ -889,7 +944,7 @@ theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : 
           · simp only [List.mem_append] at hop
             rcases hop with hop | hop
             · exact hhfit op hop
-            · exact rootOps_len P core L hL op hop
+            · exact hRL core op hop
           · simp only [List.mem_singleton] at hop
             subst hop
             have hkm : k - 1 < core.slots.length := by omega
@@ -903,21 +958,77 @@ theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : 
       · obtain ⟨-, -, -, hsv⟩ := hall k q r hq hr
         simp only [Nat.zero_add] at hsv
         refine ⟨r.fin, r.rho ++ r.es, ?_, hterm k r hr⟩
-        have hT : runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOps P core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)
-            = runOps (liftH G) (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ rootOps P core)) 0 core.slots k) (slotPreOps P k q) := by
+        have hT : runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.ops core ++ fullOps P 0 (core.slots.take k) ++ slotPreOps P k q)
+            = runOps (liftH G) (slotTr (liftH G) P (runOps (liftH G) (Tr.newKeyed (liftH G) domain key) (hdr ++ R.ops core)) 0 core.slots k) (slotPreOps P k q) := by
           rw [runOps_append, runOps_append]
           rfl
         rw [hT]
         exact hsv
     · obtain ⟨hk, -⟩ : kf < core.slots.length ∧ True := ⟨by rw [← hlen]; exact (List.getElem?_eq_some_iff.mp hrf).1, trivial⟩
       obtain ⟨q, hq⟩ : ∃ q, core.slots[kf]? = some q := ⟨_, List.getElem?_eq_getElem hk⟩
-      refine ⟨kf, blockSlot P hdrLen f kf, _, ?_, hok kf q hq, ?_⟩
+      refine ⟨kf, blockSlotR R P hdrLen f kf, _, ?_, hok kf q hq, ?_⟩
       · have hk' : kf < (List.range P.geom.slots.length).length := by rw [List.length_range, ← hslen]; exact hk
-        rw [blockSched, List.getElem?_map, List.getElem?_eq_getElem hk', List.getElem_range]
+        rw [blockSchedR, List.getElem?_map, List.getElem?_eq_getElem hk', List.getElem_range]
         rfl
       · rw [hpre kf q _ hq (hok kf q hq), hstmt kf q rf hq hrf]
         exact ⟨hdeg, hfalse⟩
   · cases hacc
+
+/-- **A win against the block is L8's win against its schedule** (W16R2's header, `blockWinR_slotsWin`). -/
+theorem blockWin_slotsWin (U : K) (key : Option Dig) (domain : List UInt8) (L : ℕ) (P : BlockParams)
+    (hdrLen : ℕ) (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hL : 81 ≤ L) (G : QB L → Dig) (out : List Op × Core)
+    (hwin : BlockWin U key domain L P hdrLen f G out) :
+    SlotsWin U key domain L (blockSched P hdrLen f) G (blockOps P out.1 out.2) := by
+  rw [blockWin_eqR] at hwin
+  rw [blockSched_eq, blockOps_eqR]
+  exact blockWinR_slotsWin (ZK60.Lib.w16Hdr P) U key domain L P hdrLen f hgeom hgt hL
+    (fun c op hop => rootOps_len P c L hL op (by rw [rootOps_eq]; exact hop)) G out hwin
+
+/-- **Fiat–Shamir soundness of the block's sumcheck slots, for any root header** (D102 step 5; W16R2's proof with
+the header's operations, `blockLenR R.len`). As `block_sumchecks_fs_sound`. In
+the random-oracle model on the hash inputs of at most `L` bytes, a prover making at most `q` queries outputs a header
+of `hdrLen` operations and a block core. The probability that the executable `blockSlots` (`verify_core` up to the
+end of its slot loop) accepts, every slot's terminal check holds, and yet SOME slot's claimed sum (the scalar plus
+the hosted scalars times `define`'s coefficients, all read off the trace) is false for its polynomial `f k` of
+individual degree `≤ d_k` (any function of what the trace shows), is at most
+`T·dmax/|K|·(1 + p/2^128)² + collBound T + collBound (T + 1)`, `T = q + ℓ + 1`, `ℓ = blockLen`: the bound of ONE slot
+of the largest degree. -/
+theorem block_sumchecks_fs_soundR [Fintype K] [DecidableEq K] (R : ZK60.Lib.RootHdr) (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+    (hK2 : Module.finrank GF K = 2) (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (L : ℕ) (hL : (startMsg domain).length ≤ L) (hL64 : L < 2 ^ 64) (hL81 : 81 ≤ L) (P : BlockParams) (hdrLen : ℕ)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (dmax : ℕ) (hdp : dmax < gP)
+    (hgeom : ∀ k, k < P.geom.slots.length → 1 ≤ (slotShape P k).2.2 ∧ (slotShape P k).2.2 ≤ dmax
+      ∧ 56 + 16 * ((slotShape P k).2.2 + 1) ≤ L ∧ 55 + 16 * slotTerms P k ≤ L)
+    (hgt : P.geom.slots.length = P.geom.terms.length) (hRL : ∀ c, ∀ op ∈ R.ops c, op.len ≤ L)
+    (q : ℕ) (A : OC (QB L) Dig (List Op × Core)) (hA : A.Bounded q) :
+    prH (fun G : QB L → Dig => BlockWinR R U key domain L P hdrLen f G (A.run G))
+      ≤ (((q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) * dmax : ℕ) : ℝ≥0∞) / Fintype.card K
+          * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1) Dig
+        + collBound (q + blockLenR R.len P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
+  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOpsR R P out.1 out.2))
+  have hA' : A'.Bounded q :=
+    (hA.bind (fun out => (show (OC.ret (blockOpsR R P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
+      from trivial))).mono (by simp)
+  have hrun : ∀ G, A'.run G = blockOpsR R P (A.run G).1 (A.run G).2 := fun G => by
+    simp only [A', OC.run_bind]
+    rfl
+  have hsl : ∀ sl ∈ blockSchedR R P hdrLen f, 1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
+    intro sl hsl
+    simp only [blockSchedR, List.mem_map, List.mem_range] at hsl
+    obtain ⟨k, hk, rfl⟩ := hsl
+    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
+    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
+  have hmain := exec_sumchecks_fs_sound U hU hK2 key domain hs L hL hL64 (blockSchedR R P hdrLen f) dmax hsl q A' hA'
+  rw [slotsLen_blockSchedR] at hmain
+  refine le_trans (MeasureTheory.measure_mono ?_) hmain
+  intro G hwin
+  rw [Set.mem_ofPred_eq] at hwin ⊢
+  rw [hrun G]
+  exact blockWinR_slotsWin R U key domain L P hdrLen f (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 hRL G
+    (A.run G) hwin
 
 /-- **Fiat–Shamir soundness of the block's sumcheck slots on the REAL `verify_core` schedule** (D63 step L9). In
 the random-oracle model on the hash inputs of at most `L` bytes, a prover making at most `q` queries outputs a header
@@ -940,27 +1051,10 @@ theorem block_sumchecks_fs_sound [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2
           * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1) Dig
         + collBound (q + blockLen P.draws P.geom.slots hdrLen + 1 + 1) Dig := by
-  let A' : OC (QB L) Dig (List (List Op × List (List Fp2))) := A.bind (fun out => .ret (blockOps P out.1 out.2))
-  have hA' : A'.Bounded q :=
-    (hA.bind (fun out => (show (OC.ret (blockOps P out.1 out.2) : OC (QB L) Dig (List (List Op × List (List Fp2)))).Bounded 0
-      from trivial))).mono (by simp)
-  have hrun : ∀ G, A'.run G = blockOps P (A.run G).1 (A.run G).2 := fun G => by
-    simp only [A', OC.run_bind]
-    rfl
-  have hsl : ∀ sl ∈ blockSched P hdrLen f, 1 ≤ sl.d ∧ sl.d < gP ∧ sl.d ≤ dmax ∧ 56 + 16 * (sl.d + 1) ≤ L := by
-    intro sl hsl
-    simp only [blockSched, List.mem_map, List.mem_range] at hsl
-    obtain ⟨k, hk, rfl⟩ := hsl
-    obtain ⟨h1, h2, h3, -⟩ := hgeom k hk
-    exact ⟨h1, lt_of_le_of_lt h2 hdp, h2, h3⟩
-  have hmain := exec_sumchecks_fs_sound U hU hK2 key domain hs L hL hL64 (blockSched P hdrLen f) dmax hsl q A' hA'
-  rw [slotsLen_blockSched] at hmain
-  refine le_trans (MeasureTheory.measure_mono ?_) hmain
-  intro G hwin
-  rw [Set.mem_ofPred_eq] at hwin ⊢
-  rw [hrun G]
-  exact blockWin_slotsWin U key domain L P hdrLen f (fun k hk => ⟨(hgeom k hk).1, (hgeom k hk).2.2.2⟩) hgt hL81 G
-    (A.run G) hwin
+  have h := block_sumchecks_fs_soundR (ZK60.Lib.w16Hdr P) U hU hK2 key domain hs L hL hL64 hL81 P hdrLen f dmax hdp
+    hgeom hgt (fun c op hop => rootOps_len P c L hL81 op (by rw [rootOps_eq]; exact hop)) q A hA
+  rw [show (ZK60.Lib.w16Hdr P).len = 10 from rfl, ← blockLen_eq] at h
+  simpa only [blockWin_eqR] using h
 
 /-- **At Goldilocks** (`|K| = p²`): the bias `(1 + 2^-64)²`. -/
 theorem block_sumchecks_fs_sound_goldilocks [Fintype K] [DecidableEq K] (U : K) (hU : U ^ 2 = algebraMap GF K 7)

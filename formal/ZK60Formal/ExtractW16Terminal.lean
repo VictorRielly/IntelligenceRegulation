@@ -252,14 +252,16 @@ def SlotEval (U : K) (P : BlockParams) (cs : Cm → ZClaim → K) (ms : List (�
     f k (seenOf bga rs k) (fun i => ((r.rho ++ r.es).getD i Fp2.zero).toK U)
       = (df.poly vals).toK U + r.c.toK U * ms [(k, Cfs.evalWeights rhoFull (slotShape P k).2.2)]
 
-/-- **The terminal premise is discharged by the claims' and `M`'s truth** (finding L10-6 (b), (c); L11-2). If
+/-- **For any root header** (D102 step 5, `blockSlotsR`):
+**The terminal premise is discharged by the claims' and `M`'s truth** (finding L10-6 (b), (c); L11-2). If
 `blockSlots` accepts, every claim the slots handed on is true of the data `cs` reads, every `M` functional is true of
 the data `ms` reads, every definition's polynomial returns canonical words, every final value is canonical, and `f` is
 the slot polynomial over that data (`SlotEval`), then every slot's terminal check `fin = f(ρ)` holds: the premise of
 L9's `BlockWin`. -/
-theorem blockSlots_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn → Dig) (P : BlockParams) (core : Core)
+theorem blockSlotsR_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn → Dig) (R : ZK60.Lib.RootHdr)
+    (P : BlockParams) (core : Core)
     (t : Tr) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) (t' : Tr)
-    (hacc : blockSlots H P core t = .ok (bga, rs, acc, t')) (cs : Cm → ZClaim → K) (ms : List (ℕ × List Fp2) → K)
+    (hacc : blockSlotsR H R P core t = .ok (bga, rs, acc, t')) (cs : Cm → ZClaim → K) (ms : List (ℕ × List Fp2) → K)
     (hcl : ClaimsTrue U cs acc.claims) (hm : MTrue U ms acc.fs)
     (hpolyC : ∀ (k : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), P.define k hist dr = .ok df →
       ∀ vs, (df.poly vs).Canon)
@@ -268,7 +270,7 @@ theorem blockSlots_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn �
     ∀ k r, rs[k]? = some r →
       r.fin.toK U = f k (seenOf bga rs k) (fun i => ((r.rho ++ r.es).getD i Fp2.zero).toK U) := by
   intro k r hr
-  rw [blockSlots_eq] at hacc
+  unfold blockSlotsR at hacc
   split at hacc
   · rename_i res hloop
     simp only [Except.ok.injEq, Prod.mk.injEq] at hacc
@@ -290,6 +292,24 @@ theorem blockSlots_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn �
     exact fin_identity U hU r.fin (df.poly vals) r.c (hfin r (List.mem_of_getElem? hr)) (hpolyC k _ _ df hdf vals)
       hcc hc0
   · cases hacc
+
+/-- **The terminal premise is discharged by the claims' and `M`'s truth** (finding L10-6 (b), (c); L11-2). If
+`blockSlots` accepts, every claim the slots handed on is true of the data `cs` reads, every `M` functional is true of
+the data `ms` reads, every definition's polynomial returns canonical words, every final value is canonical, and `f` is
+the slot polynomial over that data (`SlotEval`), then every slot's terminal check `fin = f(ρ)` holds: the premise of
+L9's `BlockWin`. -/
+theorem blockSlots_terminal (U : K) (hU : U ^ 2 = algebraMap GF K 7) (H : HIn → Dig) (P : BlockParams) (core : Core)
+    (t : Tr) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec) (acc : Acc) (t' : Tr)
+    (hacc : blockSlots H P core t = .ok (bga, rs, acc, t')) (cs : Cm → ZClaim → K) (ms : List (ℕ × List Fp2) → K)
+    (hcl : ClaimsTrue U cs acc.claims) (hm : MTrue U ms acc.fs)
+    (hpolyC : ∀ (k : ℕ) (hist : Hist) (dr : List Fp2) (df : SlotDef), P.define k hist dr = .ok df →
+      ∀ vs, (df.poly vs).Canon)
+    (hfin : ∀ r ∈ rs, r.fin.Canon)
+    (f : (k : ℕ) → Seen → (Fin ((slotShape P k).1 + (slotShape P k).2.1) → K) → K) (hEval : SlotEval U P cs ms f) :
+    ∀ k r, rs[k]? = some r →
+      r.fin.toK U = f k (seenOf bga rs k) (fun i => ((r.rho ++ r.es).getD i Fp2.zero).toK U) := by
+  rw [blockSlots_eqR] at hacc
+  exact blockSlotsR_terminal U hU H (ZK60.Lib.w16Hdr P) P core t bga rs acc t' hacc cs ms hcl hm hpolyC hfin f hEval
 
 end K
 

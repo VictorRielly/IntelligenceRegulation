@@ -160,6 +160,17 @@ theorem w16Hdr_pos (P : BlockParams) :
       ∧ (w16Hdr P).postLen = 3 ∧ (w16Hdr P).len = 10 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- **A spaced root header** (D102 step 5.4): the `A` root is not the last operation of `pre`, and the `H` root is
+not the last operation of the header, so LogUp's window (`hdrLen + preLen`) and the draws' windows
+(`hdrLen + len + …`) lie strictly past the entries `hdrLen + posA` and `hdrLen + posH` the extracted logs are cut
+at. A hypothesis of the define and LogUp knowledge theorems only; `RootHdr` itself does not require it. -/
+def RootHdr.Spaced (R : RootHdr) : Prop := R.posA + 1 < R.preLen ∧ R.posH + 1 < R.len
+
+/-- W16R2's header is spaced (`0 + 1 < 4`, `7 + 1 < 10`). -/
+theorem w16Hdr_spaced (P : BlockParams) : (w16Hdr P).Spaced := by
+  show 0 + 1 < 4 ∧ 7 + 1 < 10
+  decide
+
 /-- A core with zero roots and nothing else. -/
 def core0 : Core := ⟨List.Vector.replicate 32 0, List.Vector.replicate 32 1, List.Vector.replicate 32 2, [],
   ⟨[], [], []⟩, ⟨[], [], []⟩, ⟨[], [], []⟩⟩
