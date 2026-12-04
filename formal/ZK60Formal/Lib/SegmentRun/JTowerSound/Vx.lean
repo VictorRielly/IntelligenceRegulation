@@ -31,6 +31,12 @@ about are one object.
   the same table), **`vw2J_of_auth`** (outside W2's extraction failure event, an accepted W2 column is the table's
   column at its position).
 
+* `vxJ_congr` (the table reads only the A and H cuts and roots), **`vxLog`** (the table read from a log: the prover's
+  part `proverLog A P` cut at the roots a statement names; what the bind's and the first rung's statements on the
+  code's chain read, bridge B5), **`vxLog_stable`** (frozen once both roots' absorbs are logged: the table part of
+  `fs_code_handoff_log_pos_step`'s `hrd₁`), **`vxLog_run`** (on the whole run's log, at the prover's roots,
+  `vxLog = VxJ (cutsOf ..) (rootsOf ..)`, the table of `evFirstSrc`).
+
 No new probability bound: definitions and pointwise equalities outside the existing extraction events.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
@@ -344,6 +350,59 @@ theorem vw2J_of_auth (lbl : List UInt8) (rd : List Fp → Rw → K) (A : OC (QB 
   exact ZK60.B6b.TowerExec.w2Tab_some rd pos _ j ⟨c.words, hc⟩ he r
 
 end W2
+
+/-! ## 6. The table read from a log (bridge B5's `hrd₁`, and the event's table on the actual run) -/
+
+section Log
+
+variable (tags : Role → MTag) (L : ℕ) (h64 : 64 ≤ L) {ι : Type}
+
+/-- **`VxJ` reads only the A and H cuts and roots** (not the mask's). -/
+theorem vxJ_congr {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (cu cu' : Cuts3 L)
+    (rt rt' : RootsO) (h1 : cu.1 = cu'.1) (h3 : cu.2.2 = cu'.2.2) (r1 : rt.1 = rt'.1) (r3 : rt.2.2 = rt'.2.2) :
+    VxJ (K := K) tags L h64 dA dH pos kr rows cu rt = VxJ tags L h64 dA dH pos kr rows cu' rt' := by
+  have hw : wX tags L h64 dA dH pos cu rt = wX tags L h64 dA dH pos cu' rt' := by
+    funext j
+    unfold wX
+    rw [h1, h3, r1, r3]
+  unfold VxJ
+  rw [hw]
+
+/-- **The source table read from a log** (the bind's statement on the code's chain reads THIS): the prover's part of
+the log `P` (`proverLog A P`, recovered by replay) cut at the first absorb of the A root and of the H root the
+statement names, and the columns extracted there. -/
+noncomputable def vxLog {K : Type} [Field K] [Algebra GF K] {γ : Type} (A : OC (QB L) Dig γ)
+    (absOf : QB L → Option Dig) (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (P : List (QB L × Dig)) (aRoot hRoot : Dig) :
+    (Fin kr → Bool) → ι → K :=
+  VxJ tags L h64 dA dH pos kr rows (cutAt absOf aRoot (proverLog A P), [], cutAt absOf hRoot (proverLog A P))
+    (some aRoot.toList, none, some hRoot.toList)
+
+/-- **The log table is frozen once both roots' absorbs are logged** (`cutAt_proverLog_stable` at each root): a longer
+log gives the same table, the stability premise `hrd₁` of `fs_code_handoff_log_pos_step` for the bind. -/
+theorem vxLog_stable {K : Type} [Field K] [Algebra GF K] {γ : Type} (A : OC (QB L) Dig γ)
+    (absOf : QB L → Option Dig) (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (aRoot hRoot : Dig)
+    (P P' : List (QB L × Dig)) (hpre : P <+: P') (ha : ∃ e ∈ P, absOf e.1 = some aRoot)
+    (hh : ∃ e ∈ P, absOf e.1 = some hRoot) :
+    vxLog (K := K) tags L h64 A absOf dA dH pos kr rows P' aRoot hRoot
+      = vxLog tags L h64 A absOf dA dH pos kr rows P aRoot hRoot := by
+  unfold vxLog
+  rw [cutAt_proverLog_stable A absOf aRoot P P' hpre ha, cutAt_proverLog_stable A absOf hRoot P P' hpre hh]
+
+/-- **On the actual run the log table is `CsTie`'s table at the run's cuts and roots**: on any log that starts with
+the prover's own log (the whole run's log, the prover followed by the verifier), read at the prover's roots with the
+chain reader `absDigC (chainEncB ..)`, `vxLog` is `VxJ (cutsOf ..) (rootsOf ..)`, the table of `evFirstSrc`. -/
+theorem vxLog_run {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (key : Option Dig)
+    (domain : List UInt8) (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) {α : Type}
+    (A : OC (QB L) Dig (α × Core)) (G : QB L → Dig) (R : List (QB L × Dig)) :
+    vxLog (K := K) tags L h64 A (absDigC (chainEncB key domain hs L hL)) dA dH pos kr rows ((A.runLog G).2 ++ R)
+        (A.run G).2.aRoot (A.run G).2.hRoot
+      = VxJ tags L h64 dA dH pos kr rows (cutsOf key domain hs hL A G) (rootsOf (A.run G).2) := by
+  unfold vxLog
+  rw [proverLog_runLog]
+  exact vxJ_congr tags L h64 dA dH pos kr rows _ _ _ _ (cutsOf_a key domain hs hL A G).symm
+    (cutsOf_h key domain hs hL A G).symm rfl rfl
+
+end Log
 
 end ZK60.Lib.SegmentRun.JTower
 
