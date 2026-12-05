@@ -245,3 +245,49 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   `dcb25767b075d6d68839b863f04e923ca98dcfe008bb5a45b0f46e813feb4182`. `#print axioms jrun_knowledge_rep`: propext,
   Classical.choice, Quot.sound. Name scan: every new declaration occurs once (the R1 fixture was renamed `ncJcRep` to
   avoid `Adv.ncRep`).
+
+## Session 4 (2026-12-05): R2a, the hXs scope finding, the four-cut ruling
+* Base: merged `origin/perf/zk-batch-optimizations` (`432508e50`: R1, `Vx`, Stages S1, guard fix) as `31384a113`;
+  only conflict the root import lines (kept `ReplayDec` and `Stages`, each once).
+* **R2a** (`Lib/SegmentRun/JRunSoundClosure/BlkRep.lean`, commit `39d9d148e`, root import only `87064ef2c`): the
+  per-block computation `jcBlkOC` CONSTRUCTED: the two `pb-run-*` absorbs, a source part `srcOC` (from the transcript
+  after them), the frame-fixed operations `jcPreOps` (J's sixteen root operations, the slots', `M`'s; capped at
+  `nB j`), a terminal part `termOC` (from the transcript after `M`), the tower's operations (capped at `nB j`).
+  `jcBlkRep_of`: `JcBlkRep` (R1's per-block premise) from `JcSrcRep` (on every accepted block stage `srcOC` returns
+  `Bk.sc`), `JcTermRep` (on every accepted block stage `termOC` returns the terminal `jBlkOps` reads), the cap
+  `JcLenRep` (instance: `blockRun_ops_length`, `jBlkLen`), `hPm`, `hd` (slots of degree at least one) and `hRs`.
+  `jc_tM`: the transcript after `M` is `jcPreOps` run from the transcript after the `pb-run-*` absorbs.
+  `jcBlkOC_bounded`: `2 + (qs j + (nB j + (qt j + (nB j + 0))))` (the caps are counted twice: an upper bound).
+  Witness `ncBlkOC_run`/`_bounded` (`L = 256`, caps 0, constant parts; one-slot shape `oneSlotP`), failure fixture
+  `ncBlkOC_not_bounded0` (the first `pb-run-*` absorb, 68 bytes, is asked). The fixture exercises the construction
+  and its budget only, NOT `JcSrcRep`/`JcTermRep`.
+* Gate j7c-g7 on `87064ef2c` (R2a + root import): zk lean PASSED (NONVACUITY OK 54 owned typed witnesses; AXIOMS OK
+  785 modules / 33,654 declarations, only the three standard axioms; advisory skipped), output SHA-256
+  `7f356f1874d6d63c49ad6f367b25f4d40d070cba95423993656819067abe0262`. Name scan: each of the 14 new names once.
+* R2b started, NOT committed: a draft `SlotRep.lean` (squeeze/absorb OCs, `jcChVecOC`, `jcScLoopOC` with run and
+  budget lemmas) was written outside the worktree and has not been compiled; the next session rewrites or checks it.
+* **hXs finding extended** (log 01:53:08Z): the same Cuts3-only reading also sits in `hcsIO` (C2 reduces it to `hXs`
+  through `withIO`) and in `F` at slots 21/22 (`JcBlk.hEval`'s `SlotEval` reads `cs .inp/.out`), so a 4-cut
+  `jio_bound_run` alone would not close it. **Ruling (Neon 01:59:00Z): Option (1) APPROVED**: an additive four-cut
+  layer inside `JRunSoundClosure/` (`BlkInst4` or `JcBlk`-level `csX4`/`F4`, the five thin bound wrappers by the
+  fixed-cut trick: for a FIXED fourth cut `c4` and root `jr` the Cuts3 theorems apply with `Φ' := Φ4 c4 jr`; one new
+  stability lemma: the cut at J's root, a header absorb of the block transcript at position `|hdr| + 1`, is frozen
+  like the root cuts by `cutO_stable` at that position, inside the window `hdrLen + 11`), `hXs`/`hcsIO` from the
+  common prefix (Adv's log ++ the replay through `bind_root` is a prefix of every block's log; J's root's first
+  absorb lies in it). `JRunSound.lean`, `JRunChain.lean` untouched. ESTIMATE 800-1,400 lines.
+
+### Next for this lane (ordered; Neon 01:59:00Z: R2 first, then the four-cut layer, then the concrete `bi`)
+* **R2b: `srcOC`, discharging `JcSrcRep`.** `Bk.sc` is `jSourceClaims` of the slot loop's accumulator
+  (`blockRun_sc`): needs `jBga`'s three challenges (after `jRootOpsA`, frame-fixed) and `jSlotsLoop`'s claims.
+  Route: an OC mirror `slotStepOC` of `slotStep` (`challengeFp2Vec`, `absorbU64`, one challenge, `absorbFp2`,
+  `scVerify`'s rounds, `absorbFp2`), with each slot's inputs truncated to the geometry's shape so the budget is
+  uniform (on traces the frame decoder's shape makes the truncation the identity: `jDecFrame_shape`); `define`,
+  `hostedSum`, `tabVals`, `jSlotClaims` are pure. `slotsLoop_ok` (ExecBlockFS:273) and `jSlotsLoop_sim` already
+  characterize the accepted loop. ESTIMATE 400-700 lines.
+* **R2c: `termOC`, discharging `JcTermRep`.** `jTowerTerm`: `decodeTower` (pure), `bindBlock` (four absorbs,
+  `drawFields`, the anchor: `newTagged` + three absorbs), `context` (`newTagged` + three absorbs), `first.replay`
+  (PURE in this model: `FirstBlock.replay` takes no oracle), `laterChain` (two `replay`s: `laterT0`, `drawField`,
+  `foldRounds`, `challengeIndices`, `laterCols` whose `authenticate` guard can be dropped in the mirror since on a
+  trace it passed, `laterT3`, `draws`, `generatorWeights` pure; `verifyBase`). ESTIMATE 600-1,000 lines.
+* Then `jrun_knowledge_blk` (= `jrun_knowledge_rep` with `blkOC := jcBlkOC …`, `hblk`, `hblkB` discharged), the
+  four-cut layer, the concrete `bi` with an inhabited `JcBlk`, the numeric sum.
