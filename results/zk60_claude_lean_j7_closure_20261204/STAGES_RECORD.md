@@ -528,8 +528,15 @@ Base: main line current (origin `94c11f553` is an ancestor; nothing to merge).
   premise `hcI`: `csIO .inp = endpointClaim`, `rfl` at `jCsIOI … endpointClaim`), **`jcspi_inc_defAt`** (`ssh_defAtVC` at
   `sshΦIC`, slot start a premise), **`jcspi_inc_termAt`** (`stgFR_termAtC` at `stgFstIC`; premise `hIOv`).
 
+* `2f8d52214` (PerInC, second piece; no new root import). Gate j7s-g19 on `2f8d52214` PASSED (159 witnesses, 890 modules / 36,764
+  declarations, standard axioms; output SHA-256 dea17edf90d08d3c0f6df9be71dfa562c41a9989f47fee67ffe9b6064678aa79); name scan: 2 new names, once each: `jcspi_inc_zero`
+  (alive define state at a reading → `sshΦIC` vanishes at every draw at `τ`'s view), **`jcspi_inc_lkAt`** (the J twin of
+  `shd_hLI_of_rd_w16`: `StgLkAtV` at `jcsi_ΛI` from `hqt` and `hsum := ShdIncSumAt` at the readings; premise `hpos`).
+  So item 1 below is DONE up to assembling `hqt` (`jcsi_inc_qt` with `hz1`/`hz2 := jcspi_inc_zero` at slots 1, 2) and
+  `hsum` (`IncSum` by `shd_incSum_of_lsc`, zero-sum row), which belong in `ComposeI`.
+
 ## Remaining work order (start here next session)
-1. IN-C LogUp per-outcome fact, `jcspi_inc_lkAt` (J twin of `shd_hLI_of_rd_w16`, ~60 lines): `stgLkAtV_of_luInK` (RunStgShieldLuK)
+1. (mostly done, see above) IN-C LogUp per-outcome fact, `jcspi_inc_lkAt` (J twin of `shd_hLI_of_rd_w16`, ~60 lines): `stgLkAtV_of_luInK` (RunStgShieldLuK)
    ∘ `shdLuInAtK_of_slotsT` (RunStgShieldIncJoin) at `Dof := jcsiDataK … hdrLen xJ pos`, `Lv := jcsiLay …`,
    `hd := shdIncHd … rH (hdrLen + 4 + 15)`; head: `stg_rd_head` + `vw_take` + `RunFSJ.jcsf_vwLoc_dataK` (`pos < hdrLen + 4`);
    `hqt` per reading from `InCSat.jcsi_inc_qt` with `hz1`/`hz2` from per-reading alive define states at slots 1, 2
