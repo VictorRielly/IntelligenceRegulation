@@ -158,6 +158,56 @@ inclusion (W2h doomed at start via `w2h_doomed`; BP alive at end via 2c; hand-of
 `base_hand_out`, `tailE_hand` contrapositive: an end doomed makes the next start doomed), item 3 (six windows as ONE
 `WinCs` schedule `[W2h, W2b, W3h, W3b, BL, BP]` on `pr.W` via `WinAg` agreement; `csW_end` is the cover).
 
+* Session 5: Neon 07:51:00Z ruling: option (A) for W2h's statement reader APPROVED (W2h's `xOf` the first rung's
+  `nextX`-analogue on the tower lane's JFirst instance; build 2c / `LRungP` instances meanwhile). Main line merged at
+  `b2928da05`, `claude/lean-j7-closure` (AsmInst) at `d722becb6`, `claude/lean-j7-tower` at `039915501`,
+  `claude/lean-j7-stages` at `75b3cb0d3` (root import conflicts only, both sides kept).
+* L10 (`LaterBaseX.lean`, commit `b759b679e`; root import `5873846be`; gate j7l-g11 PASSED: 4472 jobs, NONVACUITY OK
+  277, AXIOMS OK 1008 modules / 39,678 declarations, output SHA-256 `cfaac4956125...`): item 2c DONE at the reading
+  level. J's BASE decoders `gMtB` (word 1 of round 0's message `[T, Mt]`), `gRB` (word `i` of round 1's extended
+  message, masked message then pads), `gMtB_fpB`, `gRB_fpB`; `bRd` (BASE's reading of the executable's run off
+  `baseT0`/`baseT1`), `bRdC` (`lbaseRdCode` with J's decoders), `lamB_bRd`, `posB_bRd`, `bpos_len`; **`lbase_exec`**:
+  `verifyBase … = some t` gives `lbaseSt (bRdC …) HB dat x (dRd id (bRd …))` (claim check and every column check),
+  premises `hH` (BASE's rung is `baseRungOf` at width `n`, pads `Q`, weights `wK U b.weights n`), `hT`, the column
+  links `hD`/`hM` (extraction facts). 10 names, each once.
+* L11 (`LaterJ.lean`, commit `739af684d`; root import `25757052c`; gate j7l-g12 PASSED: 4473 jobs, NONVACUITY OK 278,
+  AXIOMS OK 1009 modules / 39,700 declarations, output SHA-256 `f6d6a65e3f10...`): item 2 DONE. **`ljRung`**, J's
+  later rung on source shape `s` (BUILT): `μ = Fin (width + pads)`, next message by cell number (`ν = ℕ`), `enc =
+  encLin (ptsK codeLog) (coefForm hn)`, `src = ljSrc`, `upart = ljUp` (U words, zeros to `width`, U pads), `uw = ljUw`,
+  J's decoders, the code's derivations, keyed labels `ljLab`; chain data parameters. `ljRung_src`/`_uw`/`_encS`/
+  `_encU` (hsrc/huw/hencS/hencU for EVERY message; premises `maskWords ≤ width`, `width < 2^64`), `ljRung_rd` (the
+  readers' premises by construction), **`ljRung_hW`**, **`ljRung_hWB`** (`hW_out`/`hWB_out` with no switch or
+  encoder premise left). Witness at J's `laterV2.w2`/`w3` shapes (by `decide`). 18 names, each once.
+* L12 (`LaterWin.lean`, commit `704e45be6`; root import `1e1faeac4`; gate j7l-g13 PASSED: 4474 jobs, NONVACUITY OK
+  279, AXIOMS OK 1010 modules / 39,732 declarations, output SHA-256 `0e7141914f3d...`): item 3 generic. A plain
+  six-member schedule cannot escape when a doomed head dies at the end (everSt needs all alive), so the window is a
+  HAND-OFF list (`Hand3.handCs3` for any length): `relOf`, `handL`, `handL_sk`, `handL_mem`, `ANd`, `ANd_tail`,
+  **`handL_frame`**, `HandOK`, **`allSt_handL`**, **`handL_end`** (first member doomed at entry + HandOK: everSt at the
+  end), **`lrW_round`** (`csW_round` at `handL`), `lrW_stab`, `lrW_start`, `lrW_end`; fixture at `WinCs.c1`
+  (`lw_round`, `lw_mem`, `lw_end`, charge < 1) and failure fixture `lw_fail`. 20 names, each once.
+* L13 (`LaterSix.lean`, commit `1610ede63`; root import `6b0bb8417`; gate j7l-g14 PASSED: 4475 jobs, NONVACUITY OK 280,
+  output SHA-256 `459df43dde0d...`): item 3's later-rung schedule.
+  `sixCs` (`[L.head, L.bat, L'.head, L'.bat, headSub cB 1, tailSubE L.W cB 1 aP ..]`, W3 at `nextWt`/`nextDat`),
+  `six_and`, **`six_handOK`** (HandOK from `tail_hand`, `rung_hand`, `tail_hand`, `base_hand`, `tailE_hand`; data
+  equation `hcB` for BASE's `lbaseCSub`; one width rule `hWW : L'.W = L.W`; entries before the chain's end; BP alive
+  at the end), **`six_end`** (W2h doomed at entry: the later rungs' window escapes at the end), **`six_rbr`** (every
+  member RbrWide: `head_rbr`, `bat_rbr`, `headSub_rbr`/`tailSubE_rbr` of BASE's). 5 names, each once.
+* NOTE (forest rule): the later rungs' multi-squeeze rounds (positions `idxCnt`, BAT `1 + 2·checks`, BASE positions)
+  are non-unit runs at counters past the first rung's, so their windows read under the tower lane's `wJ` EXTENDED by
+  the later runs on the `K_open` transcript (Neon 08:01:00Z / 08:05:30Z: one forest encoding per block root,
+  `nestEncB` / `stepsK` with `toTK`), not `pr.W`; `LRungP.W` takes that rule.
+
+**Session 5 NEXT (in order).** (a) J's six-schedule corollary at `ljRung`: `six_handOK` with `hW` := `ljRung_hW`
+(W2 → W3, `fl X := cellY nxt colOf' X`, `colOf' := ljCol`), `hWB` := `ljRung_hWB` (W3 → BASE), `hgY`/`hgYB` the W
+message decoders (`gY m = fl (decodeRows ..)`: a reading premise of the instance, to be built from the log at the
+reading's next root), `hRB` := `lbaseCSub_rbr`. (b) BASE's chain-level reading: BASE's steps (`bPre`: three absorbs;
+round 0 targets + 1 squeeze; the masked-message absorb as the tail's interstitial; round 1 pads + `idxCnt` squeezes),
+`ext hdr r :=` the last header absorb's bytes `++ r`, and BP alive at the end by `splitE_alive` + `lbase_exec` (the L8
+pattern). (c) The extended width rule for the later runs (with the tower lane: `nsJ ++ [1] ++ replicate k₂ 1 ++ [m2,
+wB₂] ++ …`), `StpOK` of each rung's `lStps` under it (`readAll_exec`'s `hok`). (d) W2h's reader (option (A)) once the
+tower lane's JFirst instance lands; then the inclusion `evLaterW2 ⊆ (W2h doomed at start) ∪ (extraction events)`
+and the cover `hacc` (InstAcc ∧ ¬ jwGood (later) ⇒ the window's event, via `six_end`).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE

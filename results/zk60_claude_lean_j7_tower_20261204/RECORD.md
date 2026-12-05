@@ -824,6 +824,49 @@ theorem exists.
   `rdAlive (batJ ..)` via `split_alive`, `readH`/`readB`, `tRem_a2J`, `tRem_a3_acc`, `fin_of_recv` with `hW` from
   `nextVal_first` + `batchClaim_dotK` + (1), `hF`/`hUu` from `vxJ_folded_of_auth`. (4) item 3 window core at `pr.W`
   (`WinM.lean`'s shape), item 4 fixture, item 5 B8.
+* Session 21 (main line merged at the first boundary: 510d625cc, clean; brought `RepOC`, `SigAd`, `WinAg`, `WinF`).
+  **Layout check DONE (by reading, no code)**: the closure lane's installed `ρA`/`ρH` (`FourCut/LayJ4.jcLayA`/`jcLayH` =
+  `jcLay g base kr Q`: row `jcBits kr (base + φ / 2^20)`, column `φ % 2^20`, `φ = jcPhys g (jcFlat g i s)`) ARE
+  `termOf`'s physical layout plus `claimTerms`' row base (A at `0`, H at `A.rows = 36`); virtual mask row `r` goes to
+  `messageWords + r` (`oneSite`'s `atRe`, `atRe + 1`). **FINDING (claim alignment)** posted 07:57:48Z; **Neon ruled
+  option (a)** (08:0xZ): the per-claim identity under a NAMED premise `hal` (every part of every `towerClaims P acc`
+  entry aligned: `log ≥ 14 → offset % 2^14 = 0`; `log < 14 → no row straddle` and the same column key as the claim's
+  first part), with MANDATORY discharge at J's installed layout (Lean `decide`/`norm_num` if feasible, else an audited
+  concrete check of every installed offset), owned at J's instance assembly; if ANY installed data part is misaligned,
+  STOP and escalate to Neon and Victor (protocol/layout finding).
+  **J10 catch DONE**: `FirstNext.nextVal_first` takes the generator weights' mask width `(mw : ℕ)` (J's `/2` block tower
+  has `maskWords = 13`, U words `15`); commit a5c91cbdc, gate j7t-g52 PASSED (`fcd6962a16e7...`); J10 PASS.
+  `TermTab.lean` (5c2999bab, gate j7t-g51 PASSED: 4465 jobs, NONVACUITY OK 270, AXIOMS OK 1001 / 39,543; output
+  `0a24ce4b1f07...`; J10 PASS): the GENERIC half: `rawTerms`, `scaleT`, `termWt_claimTerms`, `batchCl`,
+  **`claimBatch_terms`**, `firstBatch_padC`, **`firstBatch_termWt`** (on an accepting `claimBatch` over `n ≤ wT`
+  claims, `hθ` (draws read in `K`) and `hC` (each claim's table = its raw terms' table) give `firstBatch (padC C wT) θ =
+  termWt ts`). Root import to add: `.TermTab`.
+  `DySplit.lean` (6fc01a331, gate j7t-g53 PASSED: 4466 jobs, NONVACUITY OK 271, AXIOMS OK 1002 / 39,568; output
+  `d31dc7ad78dd...`): the EXECUTABLE side (private `splitDyadic`/`boundedTz`/`termOf`/`dataPart` opened with `open
+  private … from`): **`eqP_split`** (dyadic split identity), `bTz_dvd`, `chunk_props`, **`chunk_lane`**, `ptW`,
+  `chunk_val`, `chunk_term`, **`split_cover`**, `dataPart_ok`, **`dataPart_cover`** (an accepting `dataPart`'s terms,
+  read at row `R`, column `j < width`, sum to `coef·ptW(φ − offset)` on the cube, `φ = R·width + j`, zero outside).
+  Root import to add: `.DySplit`.
+  `LegW.lean` (873381e99, gate j7t-g54 PASSED: 4467 jobs, NONVACUITY OK 272, AXIOMS OK 1003 / 39,579; output
+  `51aa98765adc...`): the LEGACY side: `eqPoly_bitsP` (legacy `eqPoly` over MSB bits =
+  `eqP`), `legW` (a part's weight at a flat word: `coef·eqP(point, |point|, f − offset)` in its cube), `PartAl` (the
+  ruling's alignment, per part), `lane_iff`, `wide_rows`, **`legacy_part`** (pointed) and **`legacy_part0`** (point-free):
+  row weight times the part's OWN key's column weight at legacy cell `(i, t)` = `legW` at `i·2^N + t`. Root import to
+  add: `.LegW`.
+  **Session 21 NEXT (in order):** (1) `claimW_legW` (new file): for a claim whose parts all have the first part's key
+  (`hkey`, from `hal`) and are aligned: `claimRw·claimCw` at `(i, t)` (`t < 2^14`) = `Σ_parts legW` at `i·2^14 + t`
+  (`BlockDefineClaim.foldZip_toK` for the row fold, `cwK` zero on the `Q` pad columns; `toZClaim`/`toZPart` keep the
+  fields). (2) the per-claim table identity, assembled WITHOUT injectivity: both sides equal `Σ_{φ < Φ} [cell φ = (b,
+  c)]·M(φ)`, `cell φ = (jcBits kr (base + φ / W), φ % W)`, `M(φ)` = the claim's physical mass: LHS by fibering the
+  legacy cells over `jcPhys` (`Finset.sum_fiberwise`; data words: one cell, `legW = cover`; mask row `r`: the whole
+  legacy row, `Σ_{d<2^n} eqP(ρ, n, d) = 1` gives `re.coef`/`im.coef`), RHS by `(m.row, j) ↔ φ = m.row·W + j` per term
+  and `dataPart_cover` (`R = φ / W`, `j = φ % W`) plus the two mask terms; `jcBits = rowBits` (`Nat.testBit_eq_decide_
+  div_mod_eq`), `colOf j := ⟨j % 2^20, _⟩`. (3) `hC` of `TermTab.firstBatch_termWt` at `towerC (jcCoefJ ..) P acc`:
+  index `q` of `towerClaims` (A, H, LogUp) = index `q` of `batchCl [(0, src.a), (36, src.h)]` (`mapBlockClaims`:
+  `siteClaims` keeps the order; the balance's terms last), the balance by the point-free cover (`ev = false`). (4)
+  `hW` at J's first rung from (3) + `nextVal_first` + `batchClaim_dotK`; then `JFirst`, `rdAlive` of the BAT, item 3
+  window core, item 4, item 5 (as Session 20 NEXT). (5) `hal`'s discharge at J's installed layout (Neon: owned at the
+  instance assembly; escalate any misaligned part).
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the

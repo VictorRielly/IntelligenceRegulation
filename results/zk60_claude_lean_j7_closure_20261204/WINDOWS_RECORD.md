@@ -166,3 +166,37 @@ ask the closure lane which encoding its `Wins` uses on block roots before re-sta
    `WinAg.everSt_agree` (with per-key offsets past the last non-unit counter the rule is `1` on the whole stage chain,
    so no frozen readers are needed), events from `Stages/RunFS` (`jcsf_sq_event`, `jcsf_sq_alive`) and the slots'.
 3. IO window; then the cap table's IO row and the stage rows' numbers.
+
+## Session 4 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (root import lines conflicted only, both sides kept) and
+`claude/lean-j7-closure` (clean). Ruling on FINDING 3 (Neon 08:01:00Z; closure lane 07:59:22Z): option (a), the forest's
+link on EVERY root (block and stage) is the nest encoding, key-restricted (`ForestJ.forestJ` on `ItF R Ks L`, closure
+lane 08:06:19Z); steps the tower lane's `stepsK off W` with per-key offsets (`offJ = 0` at the run key).
+
+### Gated pieces (session 4)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W9 `WinNest.lean`: generic related-chain transfer (`lastD_rel`, `chainFrom_rel`, `flatMap_rel`, `map_toTE_rel`, `cChain_rel`, `chainFrom_rel'`, `flatMap_take_len`); `toTO off o` (plain labels, squeeze at `c + off k - o`), `stepsK_okO`; `RlN`, `liftNK`, `liftNK_rel`, `nest_link_rel`, `toTO_rel`, `stepsK_rel`; **`cChainN_stps`** (nest chain of `std key0` heads = `opTrace`), `cChainN_take`, `liftNK_take_len`; fixture `wn_ok`, failure `wn_fail` (rekey-shaped absorb) | 64fac5ee3 (+ 8e1549031) | j7w-g8 PASSED, 4473 jobs, 278 witnesses, 1009 modules / 39,726 decls, 0 warnings | 65ac17614e3a966e12e5419bc2210df59b1c905eb40eebdf449e01a8455f6d35 |
+| W10 `WinGd.lean`: `chain_rel`; guarded state `gSt` (first `s` entries related to a one-key chain, and `csSt`), `gW_round`, `gW_stab` (from the one-key `hstab0` of `csW_stab`), `gW_start`; stage windows `stW_trace`, **`stW_event`**; fixtures `gd_ok`, failure `gd_fail` (a hand-off item relates to no one-key item) | df8e11e63, 2e6de0a3a (+ 71c8695ed) | j7w-g9 PASSED on 71c8695ed + rename 2e6de0a3a, 4474 jobs, 279 witnesses, 0 warnings in WinGd | ff41e2d052dd9b4d42897459b1070ba3f869800d27597a1542ae52739dba9fe5 |
+
+### How a window is stated on the forest (all kinds)
+
+At a root of key `key0` with per-key offset `o = off key0` and forest rule `Wf`: window rule `Wf (· + o)`, reader
+`toTO R L off o`, steps `stepsK off Wf` (`stepsK_okO` gives `csW_round`'s `StepsOK`), state
+`gSt (RlN R L key0) s (Wf (· + o)) cs (toTO ..)` (`gW_round` from the unguarded round, `gW_stab` from the existing
+one-key stability lemmas at `s` entries, e.g. `jcsf_defs_stab`, `jcsf_lk_stab`, the `hstab` premises of `sqW_stab`,
+`scW_stab`, `mW_stab`), heads `liftNK R L key0 (stpHeads 0 ss)`. The event transfers through `cChainN_stps` (the
+reading IS `opTrace`) and `WinAg.everSt_agree`. The key-restricted `ItF` of `ForestJ` adds one `Subtype.val` layer
+(`RlN` composed with `.1`; `forestJ`'s link is `nestEncB`'s).
+
+### Plan (next session)
+1. Stage instances: `stW_event` with `sxs := stgDefsV …` (defines) and `[stgLkSqV …]` (LogUp); the `h1`/`h2` come from
+   the `StgRd` event exactly as in `Stages.RunFS.jcsf_defs_bound` / `jcsf_lk_bound`'s first bullet (copy that mapping);
+   `hstab0` from `jcsf_defs_stab` / `jcsf_lk_stab`; caps `scEps emax` / `scEps e`. Stage slots' sumchecks: the same with
+   `WinSc`'s generic core.
+2. Lift to `ForestJ.ItF` (relation `RlN` through `Subtype.val`) and re-state M / Sc / Sq on block roots (`o = 0`,
+   `Wf = wJ`, `WAgree wJ pr.W` below `cB` via `Widths.wJ_lt` and the agreement on `pr.W`'s non-unit counters); the
+   pre-`M` part of `jChain_split` is `cChainN_stps` at `ss = vSJ pr o` once `StpOK wJ 0 (vSJ pr o)` is shown.
+3. IO window and its cap; plug-in structures (`IsMWin`'s shape) for Sc, Sq/Rel, Lk, stage, IO on the forest.
