@@ -588,3 +588,41 @@ Base: main line current (origin `94c11f553` is an ancestor; nothing to merge).
    is at the H-tower; its stage premises at J's installed instance (`Vi` numerics, `hgeomLI`, `hN`, `hdeg`, OUT-C's) are
    instance facts to discharge at `jRtInst`.
 2. S5 (OUT-C after its head; consume `OutWire`/`Bookends`/`Readback` on the main line).
+
+## Session 12 (2026-12-05): S5 finding; stage numbers discharged at the installed instance; the composed statement
+Base: main line merged first (`d353f5464`, clean merge of `408dc93e5`).
+* **S5 FINDING (OUT-C after its head): no remaining stage obligation.** After OUT-C's head and slots (covered by
+  `jcsf_sl_bound` and the define/LogUp bounds), J's OUT-C verifier runs `M`, refuses output claims, opens `A` and `H`
+  (`jOutcVerify`); then the run refuses unless `ic` is empty, finishes the census, checks the joint tower and the
+  trailer. The openings are `JcsOpenOutOk`, i.e. `εOutOpen` (the opening lane's OUT-C route (a)-(e), approved
+  05:46Z+); `ic` and the census are used where the bound needs them (`jOutcVerify_ok`, `jrun_stages_io_S`: every
+  `B_out` claim true of plane 26, no premise); the census and the tower are `hJ` (closure/tower lanes); the trailer is a
+  decoder check (`decodeJointOutBytes`, consumed here for `hcanT`/`hshT` via `RunPvO.jcspo_canon_out`). `jcsOutRel`
+  (verdict `b`, plane 26 at `Rp.row`) is fully bounded by `jcsc_outc_bound`; nothing after OUT-C's head enters it.
+  Sol's `OutWire` is consumed (`decodeJointOutBytes`, `jOutStageGeom`); `Bookends` / `Readback*` are honest-prover
+  (completeness) files and carry no soundness content for the stage terms.
+* `Stages/InstJ.lean`: `jcsViJ` (W16R2's `shdP_incV` with `embFoldL`), `jcsVoJ` (U1's `shdU1_outcV` at verdict `b`),
+  `jcsj_inc_deg`, `jcsj_inc_ep`, `jcsj_outc_deg`, `jcsj_outGeom` (OutWire's `jOutStageGeom` at the registered public data
+  is the verifier's geometry, `rfl`), **`jcsj_hIn`**, **`jcsj_hOut`**: the endpoint's exact `hIn`/`hOut` at the installed
+  stages and the closure endpoint's blocks (`jInstJ`, `jCfgV2`, `F.fH`, `M` size 23, `jcBlkJH`/`jcQbJH`), every stage
+  number discharged (list in the module header; `dmax = 4`/`5`, `emax = 2`/`12`), `hcanT` from `jDecIn`
+  (`jcsr_canon_in`), `hcanT`/`hshT` OUT-C from `decodeJointOutBytes`, `hfitT` (`jcInst_hfitBH`), block facts from the
+  closure lane's lemmas. Fixtures `jcsj_lead_lt_one` (both installed bounds' leading terms < 1 at `2^64`),
+  `jcsj_hb_fix`.
+* `Stages/KnowJ.lean`: `jcsEpsInJ`, `jcsEpsOutJ` (the two stage errors), **`jrun_knowledge_stagesJ`**:
+  `jrun_knowledge_4bNHM` at the installed stages with `InSat`/`OutSat` fixed to `jcsInRel`/`jcsOutRel` at `jcX4` and
+  `hIn`/`hOut` DISCHARGED. Named: `hopenIn`, `hopenOut`, `hcl`, `hb`, `hPV`, `hPvO`, `hVV`, decoder equations `hdI`,
+  `hRo`, `hhdr`, `hinI` (`rfl` at `jRtInst`), `hn0I`/`hn0O`, budgets; `EpOkP` open.
+* Commits `b977df376` (InstJ, KnowJ), `5c25de4c1` (root import lines only). Gate j7s-g22 on `5c25de4c1`: PASSED (advisory
+  skipped), NONVACUITY OK 202 owned typed witnesses, AXIOMS OK 933 modules / 37,576 declarations, only standard
+  axioms; output SHA-256 9e5da2dc2d860e7e6493587385c662abe006063f351fe8f7b3d79bc25d02b2ba. Name scan: all 13 new names
+  occur once.
+
+## Remaining work order (start here next session)
+1. `hopenIn := StageOpen.BndIH.jso_bndIH` (gated j7o-g10; `hcanXT` by `StageOpen.CanX.jso_canonX_in`): merge
+   `claude/lean-j7-fourcut`, then `Stages/KnowJO.lean`: `jrun_knowledge_stagesJ` at `p := rcIncPart (jcsViJ …) 256 256`,
+   `Gs := rcIncGeom (jcsViJ …) 28`, `Ic := shdP_Iin …`, `εInOpen := jsoEpsIn qI`, `rHI := Ic.pH.rows`, `SI := p.S`, with
+   jso_bndIH's instance premises discharged (`hK` from `hK2`, `hRr`, `htag`, `hIA`/`hIH`/`hIX` by `RunOpenGeoStage`'s
+   `rcIncAt_pA_stage`/`_pH_stage`/`rcIncAt_pX_ep`, `hkM` (8), fits, `hk`, `hsqs` from the part's numbers, `rA` 41 by
+   `shdN_rA`); named: `hep : epRoot = s.inRoot`, `hsq`, `hlen` (header-size fits), `hq102`.
+2. `hopenOut` when the opening lane's OUT-C discharge (route O2-O5) lands, the same way.
