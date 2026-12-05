@@ -978,6 +978,18 @@ item was re-checked against the source by the coordinator.
     (1,071 passed), and its 26-layer check that the Rust witness and the Lean model's integer
     arithmetic agree value for value (0 mismatches). The free
     disk is 55 GiB on a 99% full volume, close to the guard's 40 GiB line for heavy jobs.
+    **Dec 5, 08:18 UTC, receipt size, merging a block's input and output commitments (tick 98) [COUNTED by the
+    researcher's script over the Lean tree; recount and citations checked by Claude]:** 733 Lean declarations in 233
+    files name the block's input or output commitment; only 32 to 82 of them would need restating if a block's pair were
+    merged into one commitment, and no hiding or soundness theorem treats the pair as two independent commitments. At
+    stage level the pair must stay two (a token endpoint and a boundary of different widths). Reading only; nothing is
+    scheduled. Handoff: `research/zkp-efficiency/handoffs/20261205-claude-tick98-lean-pair-statement-count.md`.
+    **Dec 5, 12:15 UTC, receipt size, the same question sorted by kind (tick 99) [COUNTED by the researcher's script;
+    the counts and citations rechecked by Claude]:** of the 461 Lean lines that name `.inp` and `.out` together, 270
+    (58%) are the run's IN-C and OUT-C public data (`Rp.inp`/`Rp.out`), not a block's two endpoints. The block's own
+    pair accounts for 148 lines, and 43 are search artifacts. This narrows tick 98's restatement estimate to the block
+    lines. Reading only; nothing is scheduled. Handoff:
+    `research/zkp-efficiency/handoffs/20261205-claude-tick99-lean-pair-line-families.md`.
     **Dec 4, 09:22 UTC, speed, Target 6 (D101) not kept [MEASURED by Astra on a quiet machine]:** reading the salt stream
     in bulk (same bytes, same generator state) saved 0.60 to 0.62 s of salt generation per trained-J request against the
     registered 1.0 s line, so it is not kept, although the whole J proof got 0.71 to 0.73 s faster. The remaining timing
