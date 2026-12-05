@@ -157,6 +157,21 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   (needs a concrete chain: B4). Gate j7t-g5 PASSED (build 4227 jobs, NONVACUITY OK 36 owned typed witnesses, AXIOMS
   OK, output SHA-256 `91211efd3cbb...`). Root import to add at merge: `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstFS`.
 
+* B4 first piece (`Lib/SegmentRun/JTowerSound/FirstData.lean`): `uxLog`, `uxLog_stable`, `datLog`/`uLog` (the log
+  table and U row read only when the bind header NAMES both roots; a log-independent zero reading otherwise: the
+  partial-header case of Astra's B4 note, log 2026-12-05T01:51:55Z), **`hdat_of_roots`** (`first_fs`'s `hdat` from
+  "every named root is absorbed in the logged part"). Also fixed `first_fs_J_le`'s docstring (`q + ℓ + 1 ≤ 2^77`,
+  Astra's note). B4 findings for the next session: (i) the run's table (`evFirstSrc`, `cutsOf`) uses the reader
+  `absDigC (chainEncB key ..)`; `first_fs`'s log-read table must use the SAME reader (`vxLog_run`), so `hroot` for
+  J needs: a std absorb item of the nest chain under the block key whose bytes are the root is read by
+  `absDigC (chainEncB key ..)` as that root (`chainEncB.ldec` checks `y.1 = key`, then `decodeLink`; the nest's std
+  link is `(k, t.msg d)`, so the item's key must be the block key); (ii) J's `xOf₁` must read the roots only from
+  the header's first `s` entries (so a named root is a chain item of the logged chain, `nest_chain_absorb_logged`
+  gives a logged query, label reader `absLbl`; relate it to (i)); (iii) Astra's `block_first_le`/`blocks_le`
+  (summed per-block FS terms for the 26 /2 towers) can be copied with attribution when the numeric sum is needed.
+  Gate j7t-g6 PASSED (build 4228 jobs, output SHA-256 `54a853dce358...`). Root import to add at merge:
+  `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstData`.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
