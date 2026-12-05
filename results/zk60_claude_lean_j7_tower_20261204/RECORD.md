@@ -297,6 +297,34 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   of `G` while `firstBlock` takes `H`; the tower bounds are stated per oracle at `firstBlock (liftH G) ..`, so the final
   specialization must pass `first := firstBlock (liftH G) ..` (or the closure lane's OC representation of it).
 
+* B4 ninth and tenth pieces (session 7; main line merged first at `4fc7fc377`). **`NxtDet.lean`** (item 3 (a), the
+  generic half of `nxtJ`): a HEAD PROGRAM `hf o τ` (the whole head list the verifier would emit, from the prover's output
+  and the digests it reads off the chain so far) gives the next-head function **`nxtOf`** (count the heads the chain
+  carries with `headIdx`, unique by **`itemsLen_lt`**: every step has an item; return the following head);
+  **`adaptHeads_of_stable`**: the adaptive heads of `nxtOf hf` ARE `hs` when `hf` is PREFIX-STABLE on `hs` (run on the
+  chain of `hs`'s first `i` heads it agrees with `hs` on its first `i + 1` heads, every `i ≤ |hs|`), via
+  `adaptHeads_eq_nil`; `stable_const`. Witness: a digest-reading program (`nvHf`: second head = first digest) is
+  prefix-stable on `[true, false]` and the adaptive heads are that list; `[true, true]` is not prefix-stable.
+  **`ChildW.lean`** (item 3 (b')): **`r2w_round`**: `rungRdCode`'s width of round `i ≤ kr + 2` is `wJ … (1 + 2t)` at
+  `oJ + rcJ kr m2 i` (the round's first squeeze counter: `ε` 0, fold `j` at `j`, positions `kr + 1`, BAT `kr + 1 + m2`),
+  so `wB = 1 + 2t` (`rungRdCode.wB`).
+  **GAP FOUND (blocks item 3 (d) as planned, and B7):** `cRdStep` accepts ONE absorb per round (its message); a
+  second absorb before the round's squeezes makes the reader `none`. The executable first rung absorbs, between the
+  positions and the BAT draws, `blockT3`'s scalar target, two items per opened column and `draws`' BAT label (at least
+  two absorbs in round `kr + 2` of `kr + 3`); the later rungs do the same (`laterT3`, `draws`, `B6bTowerExec.replay`).
+  **`rdAlive_two_absorbs`** (with `cRd_two_absorbs_none`): a window that continues with two absorbs before its `n`
+  rounds are read is NOT alive. So `first_fs`'s child event never contains J's accepting runs, and
+  `evFirstSrc ⊆ first_fs_adapt's event ∪ …` is false with the current reader. Fix options (ruling needed, both outside
+  or at the edge of this lane): (E) split the child: `rungCSub` rounds `0 … kr + 1` and a one-round BAT sub-protocol
+  whose window starts at the BAT label (its message), its statement the rung's post-positions state read from its
+  header; the interstitial `blockT3` absorbs then fall where the first reader is frozen and the second has not started
+  (existing reader unchanged; needs an RBR split of `rung_rbrWide` and a three-sub-protocol schedule, ESTIMATE
+  400-800); (F) generalise `cRdStep` (`ExecComposeFS.lean`, not owned): in a round with `hasMsg i = false`, absorbs
+  before its first squeeze are passed over (state unchanged; an absorb then never revives a doomed reading, so
+  `rdAlive_step`'s argument is unchanged), BAT round `hasMsg = false`; ESTIMATE 150-400 plus re-checking every
+  `cRdStep` user. Witness `JTowerSound.ChildW.nonVacuity` (two-round schedule: "message, squeeze" alive; then an
+  interstitial absorb and a message absorb: `none`).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -329,6 +357,10 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    session 6: **`first_fs_adapt`** (`FirstAdapt.lean`: the bound for the adaptive prover, `q + 1 + n·w` queries),
    **`wJ`/`offJ`** with `stpOK_vSJ_bind_off`, `stpOK_rung_off` (`Widths.lean`: item (b) except the child CSub's
    `R₂` itself), **`adaptHeads_eq_nil`** (`AdaptEq.lean`: adaptive heads = a list reproduced by `nxt`).
+   Session 7: **`nxtOf`/`adaptHeads_of_stable`** (`NxtDet.lean`: (a)'s generic half; `nxtJ := nxtOf S hfJ` for J's head
+   program `hfJ`, the prev digests `anchorPrev`/`contextPrev`/`firstPrev` carried in the prover's output by a wrapper
+   prover that queries them, so `hfJ` reads only `o` and `τ`), **`r2w_round`** (`ChildW.lean`: (b')'s widths), and the
+   **BAT-round reader gap** (`rdAlive_two_absorbs`, log above): (d) waits for a ruling on fix (E) or (F).
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
