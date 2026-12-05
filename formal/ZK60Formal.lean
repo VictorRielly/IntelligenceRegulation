@@ -992,6 +992,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.CutWin
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBase
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterRung
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterStart
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWeights
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterNext
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
