@@ -836,6 +836,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RdUniq
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.PerOutO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.ComposeO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.PerInC
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.ComposeI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
