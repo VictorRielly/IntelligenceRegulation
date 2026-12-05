@@ -803,6 +803,14 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermReplay
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermBase
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstGeo
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstDef
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotN
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.ScN
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.EndN
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4N
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.First4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
@@ -854,6 +862,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SamplerBoundary
 import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeScheduleBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledProducerBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldSampleBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
@@ -864,8 +874,12 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.NestOps
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.NestPre
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstAdapt
+import ZK60Formal.Lib.SegmentRun.JTowerSound.Widths
+import ZK60Formal.Lib.SegmentRun.JTowerSound.AdaptEq
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
 import ZK60Formal.Lib.SegmentRun.JHonest.NativeWiring
 import ZK60Formal.Lib.SegmentRun.JHonest.WireVerify
+import ZK60Formal.Lib.SegmentRun.JHonest.ShieldSample
+import ZK60Formal.Lib.SegmentRun.JHonest.NativeRefusal
