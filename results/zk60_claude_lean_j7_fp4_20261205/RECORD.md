@@ -1,0 +1,148 @@
+# Lane J7 100-bit variant ("J100"): LogUp and tower challenges in Fp4, mask checks Q_M = 261
+
+Branch `claude/lean-j7-fp4` (from the main line at `a77105dbb`). Lean first; no Rust change on this branch. The
+installed Fp2 statements are untouched; the MVP keeps its recorded deviation until a separate decision.
+Source of the numbers: `results/zk60_claude_constant_cost_20261205/` (main line; `constant_term.py`), which found
+C at J about 2^-96.15 (LogUp 76%) and that only a 2^256 challenge field for LogUp and the tower, plus Q_M 257 or
+261, reaches 2^-100 or 2^-101.
+
+## 1. Design note (posted before code)
+
+### (a) Generic in the challenge field, and what hard-wires Fp2
+
+Generic already (field `E`/`K` arbitrary, the challenge derivation an argument with a bias premise):
+
+| Bound | Where | Field assumptions |
+|---|---|---|
+| LogUp rounds `lk_round_beta/gamma/alpha`, `lkSt3_rbr` (escape counts 2M, M, N + 2M - 1) | `LookupW16FS.lean:95-198` | `Field K`, `Fintype K`, `N < ringChar K` |
+| Rung rounds `rung_rbrWide`, error `rungErr E ι B dg e t βE βR βJ βB` | `B6bFirstFS.lean:271-344` | `Field E`, derivations `chE chR chJ chB` with bias premises `hE hR hJ hB` |
+| BASE `lbase_rbrWide`, `lbaseErr E ι A e t βL βJ` | `JTowerSound/LaterBase.lean:149-160` | same pattern |
+| Bind `bind_rbrWide` | `B6bFirstFS.lean` (`bind_rbrWide_code` instantiates it) | same pattern |
+| RS distance and BCIKS20 MCA with N bad values, `Rung.rs_hyps`, `mca_rsCode` | `B6bTowerSound.lean:985-1000` | any finite field with an embedding of the domain |
+| Mask rounds `mask_rbrWide` (three rounds, any derivations with biases) | `ExecOpeningFS.lean:342` | generic; `nQ` (= Q_M) and `m2` are parameters of `mask_rbrWide_code` |
+| Run composition `RunFS.run_chain_sound`, `WinF.hF_of_kinds`, `bkCap` | `JRunSoundClosure/RunFS.lean`, `WinF.lean` | errors are opaque `ℝ≥0∞` caps |
+
+Hard-wired to Fp2:
+
+* Challenge derivations: `chalTheta`, `chalRows` (`ExecOpeningFS.lean:402-430`) and `rungRdCode`,
+  `lbaseRdCode`, `bindCSub` read one challenge from ONE squeeze through `eF : ZMod p × ZMod p ≃ F` (`fp2Field`,
+  `FSChallenge.lean:103`); widths `wE = wR = 1`, `wB = 1 + 2t` (`B6bFirstFS.lean:503-520`).
+* Bias factors `(1 + p/2^128)^2` per challenge (`fp2Bias`, `B6bFirstFS.lean:521`; `prob_fp2_vec_le`,
+  `FSWideRbr.lean:795`), fixed into `rungCSub`, `lbaseCSub`, `FirstFS.errR`/`errB`, `LaterRung.err`.
+* LogUp under FS: `fs_sq_knowledge` (`RelW16Chain.lean:302`) and `block_logup_fs_knowledgeR`
+  (`LookupW16FS.lean:471`) take `U`, `hU : U ^ 2 = algebraMap GF K 7`, `hK2 : Module.finrank GF K = 2`, read each
+  of `β, γ, α` as `challengeFp2Of d` (ONE squeeze), and carry `/|K|·(1 + p/2^128)^2`.
+* `maskEps` (`ExecOpeningFS.lean:580`) fixes `256` and the Fp2 bias; `maskCSub` fixes `nQ := 256`, `m2 := 64`;
+  `maskEps_le`, `jMEps`, `Budget97` take `Fintype.card K = gP ^ 2`.
+* Shield and J instantiations: `shdP_K = GF[u]/(u^2 - 7)` (`RunShieldBlkInst.lean:61-87`), `hK2` in about 220
+  statements (block define, slots, links, extraction); `Rung.laterErr`/`TowerGeom.allowance` are in units of `1/p²`.
+* Unchanged by design (they stay Fp2 and keep their current bounds): mask `θ, r` draws (only Q_M changes), slot
+  sumchecks `scEps` (`WinSc.lean:73`), define draws (`WinSq`), IO, census and stage windows, the IN-C/OUT-C openings
+  (`jsoEpsIn`, `jsoEpsOut`).
+
+### (b) The Fp4 construction and how a challenge is read
+
+* `K4 = Fp2[V]/(V^2 - U)` with `Fp2 = GF[U]/(U^2 - 7)` (the installed Fp2). Equivalently `GF[X]/(X^4 - 7)`
+  (`V^4 = 7`), the quartic extension Plonky2 uses for Goldilocks.
+* Irreducibility: `V^2 - U` is irreducible over Fp2 iff `U` is not a square in Fp2. If `(a + bU)^2 = U` then
+  `a^2 + 7b^2 = 0` and `2ab = 1`, so `b ≠ 0` and `(a/b)^2 = -7`. Since `p ≡ 1 (mod 4)`, `-1 = i^2` in GF, so
+  `(i·a/b)^2 = 7`, against `seven_not_square` (`ExecField.lean:482`). Lean: `X_pow_sub_C_irreducible_of_prime` at
+  degree 2 over Fp2, as for Fp2 itself; no X^4 Capelli criterion needed.
+* Cardinality `|K4| = p^4` from the bijection `(c, d) ↦ c + V·d` (`Hiding.fp2_bijective`, generic in the base field)
+  and `|Fp2| = p^2`; `ringChar K4 = p` (algebra over GF).
+* A K4 challenge is read from TWO consecutive squeezes (64 bytes): squeeze `2i` gives `c0 + U·c1`, squeeze `2i + 1`
+  gives `c2 + U·c3`, challenge `(c0 + U c1) + V (c2 + U c3)`; each 128-bit half reduced mod p as now
+  (`fp2Chal`). Bias factor `(1 + p/2^128)^4` per challenge (`prob_fp2_vec_le` at width 2, then the coordinate
+  equivalence), at most `3/2` for every width used here (`bias_pow_le_three_halves`). Reading four 64-bit limbs from
+  one squeeze instead would cost a bias of about `2^4` (each limb `≈ 2/p`), so two squeezes are chosen.
+
+### (c) Window kinds whose error changes, and the new per-window caps (J100, Q_M = 261)
+
+Per-round caps (all with bias at most 3/2; `|K4| = p^4`; column terms unchanged):
+
+| Kind | Fp2 now (per round) | J100 (per round) | rounds per block or run |
+|---|---|---|---|
+| Lk (β, γ, α) | (N + 2M)/p² ≈ 2^-102.8 | (N + 2M)/p^4 ≤ 2^-215 (any N + 2M ≤ 2^40) | 3 per block |
+| first rung (ε, 7 folds, positions, BAT) | fold 2^21/p² = 2^-107 | column `(1573001/2^21)^275` ≈ 2^-114.10 | kr + 3 = 10 per block, plus the bind |
+| W2, W3 | 2^-110, 2^-113 | columns ≈ 2^-114.46, 2^-114.07 | 9 each per block |
+| BASE | λ line 2^-112 | column ≈ 2^-114.37 | 2 per block |
+| J joint tower (source, W2, W3, BASE) | max(fold, column) | columns ≈ 2^-114.07, 2^-109.43, 2^-108.33, 2^-108.92 | 8, 9, 8, 2 once |
+| M (Q_M 256 → 261, m2 64 → 66 squeezes) | (3071/4096)^256 ≈ 2^-106.37 | (3071/4096)^261 ≈ 2^-108.45 | 3 per block |
+| IN-C / OUT-C openings, Sc, define draws, IO, census, stage | unchanged | unchanged | |
+
+### (d) Plan
+
+Session 1 (this): `J100/Fp4.lean` (the field, its cardinality, `ringChar`, the coordinate equivalence),
+`J100/Chal4.lean` (the two-squeeze K4 derivations and their bias lemmas), `J100/Budget100.lean` (C and the per-query
+coefficient at J100 with every term named and cited; Sc, define draws, IO, census and stage windows named symbolic
+terms with a stated bound). Later sessions:
+1. `rungRdCode4`/`lbaseRdCode4`/bind at K4 (widths `wE = wR = 2`, `wB = 2(1 + 2t)`), instantiating `rung_rbrWide`,
+   `lbase_rbrWide`, `bind_rbrWide` with the Chal4 lemmas; `rungCSub4`/`lbaseCSub4` and the `FirstFS`/`LaterRung`
+   error twins.
+2. Mask at `nQ = 261`, `m2 = 66` (`mask_rbrWide_code` already takes both): `maskCSubQ`, the `jMEps`/`SharpM` twins.
+3. LogUp under FS at K4: a twin of `fs_sq_knowledge` with three rounds of width two (one K4 challenge each), its
+   bias `(1 + p/2^128)^4`, and `block_logup_fs_knowledgeR` at `ringChar K4 = p`.
+4. The executable model: the code's squeeze counts (`pr.W` rules) for the doubled widths, the byte layouts of K4
+   messages (fold messages and folded rows become K4), receipt and time counts; only after the bounds, and Rust
+   only by separate decision.
+
+## 2. Session 1: what is proved
+
+All files under `formal/ZK60Formal/Lib/SegmentRun/J100/`; each exports `nonVacuitySpec`/`nonVacuity` in its own
+namespace. No existing file changed; no root import added (that is a separate labelled commit, on request).
+
+| File | Content |
+|---|---|
+| `Fp4.lean` | `K2 = GF[U]/(U^2 - 7)`, `u2_not_sq` (U is not a square in K2), `K4 = K2[V]/(V^2 - U)`, `card_K4 : Fintype.card K4 = gP ^ 4` (through `Nat.card`), `ringChar_K4 = gP`, `e4` with `e4_apply` (the coordinates `(v0.1 + U v0.2) + V (v1.1 + U v1.2)`). Fixtures: `((0,0),(1,0))` reads as `V4`, `V4^2 = U2`; `((1,0),(0,0))` reads as `1`, `1·1 ≠ U2`. |
+| `Chal4.lean` | `chal4` (two squeezes), `chal4_prob_le` (bias `(1 + p/2^128)^4`), `chal4Rows` (challenge `i` from squeezes `2·eR i`, `2·eR i + 1`), `chal4Rows_prob_le` (bias `^(4w)`), `chal4_K4_prob_le` (`≤ 3/2`). Fixture: at K4 the all-zero squeezes read as `0`; the event `chal4 b = 0` has positive probability; bound `(1/p^4)·b^4 < 1`. |
+| `Budget100.lean` | The evaluated budget (below). |
+| `TowerK4.lean` | `rungRdCode4`/`rung_rbrWide_code4` and `lbaseRdCode4`/`lbase_rbrWide_code4`: the generic `rung_rbrWide`/`lbase_rbrWide` with the Chal4 derivations (widths `wE = wR = wL = 2`, `wB = (1 + 2t)·2`), errors exactly `Budget100.rungErr4`/`baseErr4`'s form; `lkSt3_rbr_K4` (LogUp's rounds over K4, `N < p`). Fixture: the field of 16 elements, one-point code, every premise of `lbase_rbrWide_code4` discharged, honest run alive, doomed start at target 1, error `< 1`. |
+
+### The budget (`Budget100.lean`)
+
+Unit `u120 n = n·2^-120`. Per-round bounds, every one a Lean error expression at J's parameters:
+
+| Term | Lean expression | Parameters (source) | Bound |
+|---|---|---|---|
+| block first rung | `rungErr4 firstRungV2` | 2^21 code, radius 524150, 275 checks (`B6bTowerGeom.lean:158`) | 60 |
+| block W2, W3 | `rungErr4 w2V2`, `rungErr4 w3V2` | `:163`, `:168` | 47, 62 |
+| block BASE | `baseErr4 baseV2` | `:172` | 50 |
+| J source, W2, W3 | `rungErr4 ZK60.J.sourceRung/w2/w3` | `JGeom.lean:120-128` | 62, 1519, 3248 |
+| J BASE | `baseErr4 ZK60.J.base` | `JGeom.lean:131` | 2167 |
+| bind (block, J) | `bindErr4 wT`, `wT ≤ 2^59` | | 1 |
+| mask, Q_M = 261 | `maskEpsQ (K := K2) 34 23 261` (`maskEpsQ_256` is `maskEps`) | `Budget97`'s 34, 23 | 3004 |
+| LogUp | `lkErr4 n`, any `n = N + 2M ≤ 2^40` | | 1 |
+| IN-C, OUT-C at q = 0 | `jsoEpsIn 0`, `jsoEpsOut 0` (unchanged) | `BndI`, `BndO` | 66561, 61441 |
+
+* **`c100_le_eval`: C ≤ 450,610·2^-120 = 2^-101.218, plus the symbolic rest** (`Σ_k (εSc k + εRel k) + Σ_k εIO k +
+  εStg`, the slot sumchecks, define draws, IO, census and stage windows, unchanged by this variant and not
+  instantiated at J in Lean). `c100` is `Budget97.jcTot` of the named terms plus `εStg`.
+* **`c100_le`: C ≤ 2^-101** when that rest is at most 2^-104 (total ≤ 516,146·2^-120 = 2^-101.02). The cost analysis
+  estimates Sc ≈ 2^-112.2 and define draws ≈ 2^-110.8 for the whole run; IO, census and stage are not evaluated
+  anywhere yet.
+* **`coef100_le`: per-query coefficient ≤ 203,757·2^-120 = 2^-102.36 ≤ 2^-100** when the symbolic caps
+  `ε_Sc + ε_IO + nR·ε_Rel` are at most 2^-104 (evaluated part 138,221·2^-120 = 2^-102.92). `coef100` = a block root's
+  caps `Σ bkCap` (`WinF.sum_bkCap`) + every tower window's cap + the openings' `(4,259,841 + 3,932,161)/2^126` per
+  query. It bounds `RunFS`'s `εmax` for any root holding at most one window of each kind (`WinF.hF_of_kinds`'s
+  shape); that shape is assumed, not proved here.
+* **`m256_gt`** (failure fixture): at Q_M = 256, `78·maskEps 34 23 > 2^-101`, so the Q_M change is needed.
+* Added premises (numeric, no conclusions): `wT, wTJ ≤ 2^59` (bind claim counts), `n ≤ 2^40` (LogUp count; makes the
+  analysis's assumed T_d irrelevant), and the 2^-104 bound on the symbolic terms.
+
+### What these theorems do not yet say
+
+The budget evaluates the per-round error EXPRESSIONS. `TowerK4` proves the rung and BASE rounds sound at those
+errors with the K4 derivations; the bind at K4, the code-chain sub-protocols (`rungCSub4`, `lbaseCSub4`), the mask
+sub-protocol at `nQ = 261`, the LogUp FS twin (three width-2 rounds) and the J composition at K4 are later sessions
+(plan §1(d)). Until then the installed Fp2 statements are the only ones about the protocol, and C at J stays ≈ 2^-96.15.
+
+## 3. Log
+
+* Session 1. Commits `e5d86b67f` (Fp4 + design note), `1e2181007` (Chal4), `d555b214e` (Budget100), `5e2b1a8d5`
+  (TowerK4 + this record). Module builds clean (labels j7x-b2, b4, b6, b8; no J100 warnings). Full gate **j7x-g1
+  PASSED** at `5e2b1a8d5`: build 4505 jobs, names OK (44,752 qualified exports, no full collision), non-vacuity OK
+  (310 witnesses, the four J100 modules included), axioms OK (1041 modules, 40,546 declarations, only `propext`,
+  `Classical.choice`, `Quot.sound`); output SHA-256 `5ae8760f6dcca13318f3c47928931af5f8cc15b64d7763d7835113cbce78c9ee`.
+* Next session: plan §1(d) items 1-3 (bind at K4, `rungCSub4`/`lbaseCSub4`, mask sub-protocol at `nQ = 261`,
+  `m2 = 66`, LogUp FS twin with three width-2 rounds), then the J composition at K4; evaluate or bound the IO,
+  census and stage windows to replace the symbolic 2^-104 premise.
