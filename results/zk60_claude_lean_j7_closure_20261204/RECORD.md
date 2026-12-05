@@ -581,3 +581,52 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. `hjpos`, and the `BlkInst4` data per block (`S k := shieldShape (shieldU1LyD h k hk)`, `Lay k := shieldU1LayD …`).
 3. The IO fields (`hA`, `hB`, `hvIO`) once J's planes/`ev` are concrete; `hDA` per the ruling on the finding.
 4. The installed-instance witness (a member of an installed block's bad event), then the numeric 97-bit sum.
+
+## Session 10 (2026-12-05): schedules and per-outcome facts, block k's installed data, the block computation, the installed endpoint
+* Base: merged `origin/perf/zk-batch-optimizations` as `945e1252f`; merged `claude/lean-j7-tower` at `22dbdd0f4` (wAH
+  option (b), gate j7t-g21) as `bd8eac1a8`; no conflicts (the tower's `HeadSeg`/`ChainRead` root lines are left for the
+  coordinator's merge).
+* **`FourCut/SchedH4.lean`** (`747eb4c8b`, root `6408aa964`; gate j7c-g28 PASSED, 163 witnesses, SHA-256
+  `1f0d154e41bbb8a592bfc5da467a959b657b23d261d2604b6a014e426b431278`): item 1. `JcBlk4NH`'s schedules at J's installed
+  parameters: `nR := 4`, `DR := w16r2DR P spR`, `ddR := 80`, `NDdR := 80·426` (`jcR4_hks`, `jcR4_hdg`, `jcR4_hdeg`,
+  `jcR4_hΦ`, `jcR4_hND`), `nH := 1`, `DH := w16r2DH P spH` (`jcH4_*`); **`jcHgdR4H`** (`hgdR` at `algSp` over
+  `dtU1 Pb Lay Bp P hdr bi.xtE xc pwc`: `w16Rels_of_algGood` + `hspecU1`, which holds for ANY planes and `xc`, `pwc`);
+  **`jcHgdH4H`** (`hgdH` at `HGdU1 … D4`); `jcBga_canon`; **`jcHhr4H`** (`hhr`, `hhr_core_u1` on J's acceptance).
+  Added premises (named, adversary-free): `hdr`, `hsl`, `hdef`, `hlc`, `hls`, `hLay`, `hcsH` (the instance's claim
+  semantics reads LogUp's sum claim on `D4`'s H matrix), `hDA`, `hdec`.
+* **FINDING (log 04:29Z)**: after the tower's wAH (b), an extracted A column SHORTER than A's 36 packed rows lets rows
+  `|a| … 35` read H's words, so `hDA` fails at such cuts (extraction is from arbitrary queries; only accepted columns
+  have `words.length = s.lanes`). Ruling 04:30:00Z: option (b'), the tower lane normalizes A's words to `sA.lanes` in
+  `wAH`; merge its commit when it lands, `hDA` named until then. `FirstExpandOC`: option (c) meanwhile (E named).
+* **`FourCut/InstK4.lean`** (`f8e928df3`, root `c5dfda9fe`; gate j7c-g29 PASSED, 164 witnesses, SHA-256
+  `90e4b25f16079641ca60fc5997f1a1650968291e1f528ca353f29b2830863351`): item 2, first pieces. `JcPkAt k Ly Pb`
+  (`jPk … k = jNoLeg (covParamsW16 … Ly Pb)`: fixes `S k := shieldShape Ly`, `Lay k := shdP_bitLay Ly`,
+  `Bp := shdP_w16Pub Ly Pb`); **`jcPkAt_inst`** discharges it for every `k < 26` of an installed run (`ShieldU1Run Rp`)
+  at `shieldExportU1[k]` and the run's own public data (`shdU1_Pk0_eq_blkParams`); `jcPkAt_draws/_slots/_define/
+  _logCols/_logup` (SchedH4's parameter premises), `jcLayR_at`, `jcPrec_at`, `jcLy_mem`, **`jcInst_hjpos`**.
+* **`RepInstH.lean`** (`8ac36a51c`, root `0ca9da1d3`; gate j7c-g30 PASSED, 165 witnesses, SHA-256
+  `d4bb3234bb2757f34832c2ffd844120dfbe72522c7e61f06bb9093bdf3b54f81`): item 3 DISCHARGED. `jcInst_hd2`/`jcInst_hnB2`
+  (J's rung and the tower's rung independent), `jcInst_hdH`, `jcInst_hnBH` (`JcLenRepH`), `jcInst_srcRepH`
+  (`JcSrcRepH` for `jcSrcOC`), **`jcInst_blkRepH`** (`JcBlkRepH` for `jcBlkOC … jcSrcOC … (jcTermOCH tags cfg F nB)`).
+  No premise added (`hRd`, `hRs` as before).
+* **`RunBlk4NH.lean`** (`32d06bab9`, root `cffeb4e62`; gate j7c-g31 PASSED, 166 witnesses, 897 modules / 36,908 declarations, SHA-256
+  `3a59e81e3be4e58c33f6f57ee607e6a63b9ab099919e6748e37ee8203312f91c`): item 4. `jcBlkJH`, `jcQbJH`,
+  `jcBlkJH_bounded`, **`jrun_knowledge_4bNH`** = `End4.jrun_knowledge_4cNH` at `J := jInstJ … first0`,
+  `cfg := jCfgV2`, `mS := 23`, `decF := jDecFrame`, `fH := F.fH`, with `blkOC`, `qb`, `hblkB`, `hblk`
+  (`jcInst_blkRepH`) and `hdec` (`jcDec_inst` at the rung `F.fH (liftH G)` for each oracle, instance
+  `jcAtH (bi k).base F.fH G`) DISCHARGED. Still named in it: `hBr` (dischargeable by `Hdr4.jcBr4H`), `hFirst`/`hLater`
+  (tower lane), `hM` (`BlkM.jM_boundH` + `jcInst_hsq`), `hJ`, `hIn`, `hOut` (run/stage lanes), `f : JcBlk4NH` per block.
+* Name scans: all new names once (18 + 13 + 6 + 4).
+
+### `JcBlk4NH` at installed J: what remains (ordered)
+1. **The installed data family `D4`** (A/H matrices := `VxJ` read through `LayJ4.jcLayA`/`jcLayH`, the IO planes) and
+   the `BlkInst4` fields `xtE := xtU1 U P (D4 ..)`, `csX4 := withIO4 U ev k (tieCsX … (VxJ ..)) (xc4J xJ)`,
+   `F4 := maskedF … (polyS U P (Dof4 ..) (progW16 …) pubs)`, `msX := Link.msXof …`, `W2Good`; needs the tower's (b')
+   commit (then `hDA` by the read-through at `(cutA, [], [])`, and `hcsH`/`hAH` by `AHJ4.jcHAH_coef`).
+2. Assemble `JcBlk4NH` per block from: InstGeo (`dmax`, `hdp`, `hgeom`, `hgt`), InstDef (`hpolyC`), EvJ4/PolyJ4
+   (`hEval`, `hdeg`; open `hIO`), AlgH4 (`hvR`, `hvH`; premises `hform`/`hformH` = `formAt_hosts_u1_raw` at `D4`),
+   SchedH4 (schedules, `hgdR`, `hgdH`, `hhr`), HbrD4/AlgH4 (`hbr`; `hDA`), InstK4 (`hjpos` and the parameter facts);
+   the IO fields `hA`/`hB`/`hvIO` stay named until a concrete `ev` exists (ruling (i)).
+3. Plug `jcBr4H` into `jrun_knowledge_4bNH`'s `hBr`, `jM_boundH` into `hM`; the installed-instance witness (a member of
+   an installed block's bad event at positive probability); then the numeric 97-bit sum (per-block zones separate;
+   `jcQbJH` = `2 + (16 + jcSlotsB P 0 1551) + 1551 + jcTermBH + 1551`, with `F.qd`, `F.qr` from `jcFirstOC`).
