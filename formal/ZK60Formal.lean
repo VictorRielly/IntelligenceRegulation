@@ -913,6 +913,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCapLS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinStU
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCvStU
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinStR
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinStL
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCvStL
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinStJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
@@ -1092,6 +1095,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.HalJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainX
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ColAuthJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.HrecvJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.CtrJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.W2HandJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
@@ -1112,3 +1117,4 @@ import ZK60Formal.Lib.SegmentRun.J100.Rest100
 import ZK60Formal.Lib.SegmentRun.J100.CSub4
 import ZK60Formal.Lib.SegmentRun.J100.Mask261
 import ZK60Formal.Lib.SegmentRun.J100.LkFS4
+import ZK60Formal.Lib.SegmentRun.J100.Widths4
