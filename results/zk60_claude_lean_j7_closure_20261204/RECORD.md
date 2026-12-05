@@ -981,3 +981,65 @@ window and `B_w` is window `w`'s verifier terms alone.
 3. `M`'s window core from `SharpM`'s chain (`mask_knowledge_chain_posS` before its FS lift): root, `inW` (block `k`'s
    M range), `St`, `e`, start-doomed and ends-doomed-implies-reject facts; then `Sc`/`Rel`/`Lk`/`IO` window cores;
    then the re-assembly of `jrun_knowledge_JF` with `jcTot := qa·εmax + Σ_w B_w + coll`.
+
+## Session 18 (2026-12-05): option (A) pieces 2-6 gated (installed record public; its four oracle-reading components as oracle computations; the oracle replay; the Sig adapter); item 5 FINDING
+* Main line merged at `e637d0dfe` (origin `30be86527`, clean).
+* **`RunPub.lean`** (`4dcac5389`, root `0f26f5229`; gate j7c-g47 PASSED, 4446 jobs, 251 witnesses, 982 modules /
+  39,059 declarations, SHA-256 `a2f1fd7a4ecb29b6aef0552217630098ba8ee6229b38c7782472e6139d9acc15`): item 4. Batteries'
+  `open private ... from` the defining module names WireVerify's four private components; `runStepsPub`,
+  `stageStepsPub`, `wireBlockTowerPub`, `wireJointTowerPub` ARE them (definitionally); `verifyReceipt_pub` (rfl); the
+  field equations (rfl). No change to `WireVerify.lean`; Neon's J8 wrapper is no longer needed.
+* **`DecOC.lean`** (same commit and gate): item 1, the frame decoder. `RdO` readers (`lift`, `bnd`, `bndO`, run
+  equations to `Rd.bnd`, budgets), `rdRestoreOC`, `rdMaskTowerOC`, `rdJBodyOC`, `jDecodeOC` (run equations to J6's
+  readers at the expansion's run), `decodeInstalledJBlockOC`, **`decFrameOC_run`** (`= (runStepsPub (liftH G)
+  V).decodeFrame`, the installed field with its `layoutOk` guard and `k < blocks`), **`decFrameOC_bounded`**
+  (`(2 + maskPath) * maskChecks`). Fixture `rdRestoreOC_asks` (not bounded by 0), `rdRestoreOC_refused0`.
+* **`DecIO.lean`** (`762ee7906`, root `8c1a43e0c`; gate j7c-g48 PASSED, 4447 jobs, 252 witnesses, 983 modules / 39,120
+  declarations, SHA-256 `f00b907973eca255debe27a2d1ec70a0ae188748050a84cd13862e2313558b7f`): item 1, IN-C and OUT-C.
+  `exB`/`exBO`, `jDecOpensOC` (run, budget = sum); **`decInOC_run`** (`= (runStepsPub (liftH G) V).decodeIn`),
+  `decInOC_bounded` (sum of `inB` over 4 groups); the SHAPED **`jDecInOC_run`** (= `J.Run.jDecIn` at the run opening
+  reader, shape by `decodeJointIn_shaped`); **`decOutOC_run`** (`= (runStepsPub (liftH G) V).decodeOut`; OutWire's
+  private `decodeJAttachment` opened), `decOutOC_bounded` (sum of `outB` over 3 groups). Fixture `jDecOpensOC_asks2`.
+* **`RepOC.lean`** (`79641a047`, root `74e4a9a80`; gate j7c-g49 PASSED, 4448 jobs, 253 witnesses, 984 modules /
+  39,148 declarations, SHA-256 `fb9b3d514c44df03f67693a776dfbf578ad39dbed7682d428d8173b8806203ba`): item 2.
+  `jcLoopOC`, `jcRepOC` (position tag asked before each decode); **`jcRepOC_run`** (value bridge: `= jcRep` at the
+  components' values at `G`); **`jcRepOC_bounded`** (`1 + |hdr| + bP + bI + (2 + inLen) + Σ_{j<k} (bP + bF j + qb j) +
+  (bP + bF k)`); `jcLoop_traceP`, `jcRep_runP` (Rep4's twins, component equations at the trace's `G` only);
+  **`jcRepOC_runH`** (`hrep` for the oracle replay on every trace of the H-tower, from POINTWISE run equations, which
+  the installed record meets by `posOC_run`, `decInOC_run`/`jDecInOC_run`, `decFrameOC_run`). Fixture `fxRep` (bounded by
+  7, NOT by 2: the start query and both position-tag squeezes are asked).
+* **`SigAd.lean`** (`b81c253f5`, root `6452ea1af`; gate j7c-g50 PASSED, 4449 jobs, 254 witnesses, 985 modules / 39,167 declarations, SHA-256 `68ca116b53af183de95090b43b579d2cdca63a947e13736d96cef88a8e8d05ff`): item 3. `SigJ PB Vi p`,
+  `adaptE`, `adaptR R dIn`, `adaptI`, `adaptJT Jg JT`; `adaptJT_verify` (on bytes that decode to the attachment, the
+  adapted tower verifies as the installed one); at the installed record `jDecInI` (jDecIn at the installed reader),
+  `jDecInI_map` (forgetting the shape = installed `decodeIn`), `adaptR_decodeOut` (= `decodeJointOutBytes` at the
+  installed geometry and `expandOut H`: `hRo`'s form), `decodeOut_joint` (`adaptJT_verify`'s premise holds on every
+  installed decode), `jDecInI_OC_run`, `adaptOut_OC_run`. Fixture `adaptJT_refuses` with `jw_ne0` (decide).
+  NOT yet: the acceptance transfer `accept (installed) = some () → accept (adapted) = some ()` (only this direction is
+  needed for an upper bound); plan: a converse of `accept_trace` at the adapted Sig built from the installed trace
+  (`hdecIn` by `jDecInI_map`, `hinC` by `adaptI`, `hdecOut` by `adaptR`'s map, `hJ` by `adaptJT_verify` +
+  `decodeOut_joint`), or a direct do-block proof (avoid `simp only` over the tuple-pattern binds; case on each bind).
+
+### Item 5 (re-state the assembled statement at the installed record): FINDING, stopped
+`AsmJF.jrun_knowledge_JF` and everything under it (`KnowJF`, `KnowJO`, `InstJ`, `RunPv`, `RunPvO`, `ComposeI/O`,
+`StageOpen/*`, `BridgeH/*`, `RunBlk*`, `RunBrM4H`, `HdrRep`, `ReplayDec`, `FourCut/Pfx`, `FourCut/End*`, `AsmJ*`;
+about 37 files, 12,700 lines) is stated for the ORACLE-FREE replay `jcRep … st0 pos0 decIn0 decF …` and the logs it
+defines (`jcPreR`, `jcLg4`, `jcX4`; `hbi`: block `k`'s prover is `jcProver Adv (jcRep …)`), with `hst hpos hdi hdI hRd
+hRo` as `∀ G` function equations. At the installed record those equations are false, so no choice of the free
+parameters makes `jrun_knowledge_JF` non-vacuous there. Replacing `jcRep` by `jcRepOC` changes block `k`'s prover's LOG
+(extra position-tag and decoder queries interleaved), so every log-reading lemma of the stack must be re-proved; the
+VALUE facts transfer (`jcRepOC_run`, `jcRepOC_runH`, done). Options for Neon:
+  (a) twin the whole stack at `jcRepOC` (each owning lane twins its own files; per-block query budgets grow by
+      `bP + bI + Σ (bP + bF j)`); multi-session, cross-lane.
+  (b) RECOMMENDED: make the installed-record statement THE ruling-(B) re-assembly through `run_chain_sound(_F)` (no
+      replay is read there: the charge uses the traced chain), with `E := adaptE V.entry`, `R G := adaptR
+      (runStepsPub (liftH G) V) (jDecInI (liftH G) V Ic)`, `I G := adaptI (stageStepsPub (liftH G) V)`, `JT G := adaptJT
+      Jg (wireJointTowerPub (liftH G) V)`, the verifier's oracle-reading components charged in `B_w` by `posOC_bounded`,
+      `decInOC_bounded`, `decFrameOC_bounded`, `decOutOC_bounded`, and the acceptance transfer above; window cores that
+      need the replay's VALUE (e.g. the IO window's reading at the fourth cut) use `jcRepOC_run`/`jcRepOC_runH`.
+  (c) keep `jrun_knowledge_JF` as the oracle-free-decoder model only (not a statement about J's real verifier).
+
+### Plan (ordered, for the next session of this lane)
+1. Neon's ruling on item 5 (a)/(b)/(c).
+2. The acceptance transfer (installed accepts → adapted accepts), new file (not `SigAd.lean`).
+3. Under (b): with the window-cores lane's per-block cores, the re-assembly through `run_chain_sound_F` at the
+   adapted installed families, `B_w` including the verifier components' budgets.
