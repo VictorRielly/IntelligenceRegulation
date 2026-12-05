@@ -16,7 +16,9 @@ CHAIN's digests, and the two agree on the executable run:
 * **`tgtRd`**, **`tgtRd_eq`**: the batched-target reader: on a chain whose entries from `i` carry the draw run's
   outputs, it returns the target `claimBatch` computes at the executable's draws;
 * `foldDigs`, **`foldRd`**, **`foldRounds_digs`**: the executable fold rounds' point and final target are `foldRd` of
-  their squeeze outputs (for `blockT3`'s reader: `ptarget` and the point of `gens`).
+  their squeeze outputs (for `blockT3`'s reader: `ptarget` and the point of `gens`);
+* `idxCnt`, **`idxRd`**, **`idxLoop_digs`**: the executable positions (`idxLoop`) are `idxRd` of the `idxCnt` squeeze
+  outputs its trace records (for `blockT3`'s index absorbs).
 
 No probability bound. Witness `nonVacuity`: on two given squeeze outputs, `drawsRd` with zero draws allowed returns
 their two `challengeFp2Of` values, and `tgtRd` agrees with the executable target on the one-draw run of a concrete
@@ -163,6 +165,47 @@ theorem foldRounds_digs (H : HIn → Dig) : ∀ (ms : List (Fp2 × Fp2)) (pt : L
       unfold foldRd
       rw [if_neg h1]
       rfl
+
+/-- **The number of squeezes `idxLoop` takes** (four indices per squeeze, at most `fuel`). -/
+def idxCnt : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | fuel + 1, rem => if rem = 0 then 0 else if rem ≤ 4 then 1 else idxCnt fuel (rem - 4) + 1
+
+/-- **The positions read off given squeeze outputs** (`idxLoop`: each output's eight-byte chunks masked to the
+power-of-two bound, four per squeeze, the last squeeze cut to the remaining count). -/
+def idxRd (bound : ℕ) : ℕ → List Dig → ℕ → List ℕ → List ℕ
+  | 0, _, _, acc => acc
+  | _ + 1, [], _, acc => acc
+  | fuel + 1, d :: ds, rem, acc =>
+    if rem = 0 then acc
+    else if rem ≤ 4 then acc ++ ((chunks8 d).map (fun c => leNat c &&& (bound - 1))).take rem
+    else idxRd bound fuel ds (rem - 4) (acc ++ (chunks8 d).map (fun c => leNat c &&& (bound - 1)))
+
+/-- **The executable's positions are `idxRd` of the squeeze outputs its trace records** (`idxCnt` squeezes). -/
+theorem idxLoop_digs (H : HIn → Dig) (bound : ℕ) : ∀ (fuel : ℕ) (t : Tr) (rem : ℕ) (acc : List ℕ),
+    (idxLoop H bound fuel t rem acc).1
+      = idxRd bound fuel ((opTrace H t (List.replicate (idxCnt fuel rem) Op.squeeze)).map Prod.snd) rem acc
+  | 0, _, _, _ => rfl
+  | fuel + 1, t, rem, acc => by
+    by_cases h0 : rem = 0
+    · have hc : idxCnt (fuel + 1) rem = 0 := by rw [idxCnt]; exact if_pos h0
+      rw [hc]
+      show (idxLoop H bound (fuel + 1) t rem acc).1 = acc
+      rw [idxLoop, if_pos h0]
+    · by_cases h4 : rem ≤ 4
+      · have hc : idxCnt (fuel + 1) rem = 1 := by rw [idxCnt, if_neg h0]; exact if_pos h4
+        rw [hc]
+        show (idxLoop H bound (fuel + 1) t rem acc).1
+          = idxRd bound (fuel + 1) [(t.squeeze H).1] rem acc
+        rw [idxLoop, idxRd, if_neg h0, if_pos h4, if_neg h0, if_pos h4]
+      · have hc : idxCnt (fuel + 1) rem = idxCnt fuel (rem - 4) + 1 := by
+          rw [idxCnt, if_neg h0]; exact if_neg h4
+        rw [hc]
+        show (idxLoop H bound (fuel + 1) t rem acc).1
+          = idxRd bound (fuel + 1) ((t.squeeze H).1
+            :: (opTrace H (t.squeeze H).2 (List.replicate (idxCnt fuel (rem - 4)) Op.squeeze)).map Prod.snd) rem acc
+        rw [idxLoop, if_neg h0, if_neg h4, idxRd, if_neg h0, if_neg h4]
+        exact idxLoop_digs H bound fuel _ _ _
 
 end ChainRead
 
