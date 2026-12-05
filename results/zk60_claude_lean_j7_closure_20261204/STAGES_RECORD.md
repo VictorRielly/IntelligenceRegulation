@@ -458,3 +458,48 @@ Gates (session 8): j7s-g14 on `fccbda9cb` PASSED (155 witnesses, 886 modules / 3
 (155 witnesses, 886 / 36,714; output SHA-256 17ef5e4b1badd704619f5d0c4ffcbffaad0a423d74a6a280b876cefe76ba89d9).
 Lesson: the gate builds EVERY `.lean` file under `formal/`, imported or not; never move or add files there while a
 gate runs (a moved draft failed j7s-g13's first run).
+
+## Session 9 (2026-12-05): readings agree; OUT-C's per-outcome facts
+Base: main line already merged (`94c11f553` is an ancestor of the head). `57d3bf3e0` adds `Stages/RdUniq.lean` and
+`Stages/PerOutO.lean`; `b67975d12` touches ONLY the root import lines (gate j7s-g16, below).
+* **`RdUniq`** (the census lemma of item 1): `jcsuOp`, `jcsu_opTrace_ops` / `jcsu_opTrace_inj` (a trace determines its
+  operations), `jcsu_flat_inj` (canonical `Fp2` lists by their bytes), `jcsu_scOps_len`, `jcsu_scOps_inj`,
+  `jcsu_slotPre_len`, `jcsu_slot_inj`, `jcsu_full_inj` (the slots' operations determine canonical slot proofs of given
+  round counts), `jcsu_ch_eq`, **`jcsu_rd_unique`** (two readings of one transcript: equal header, head challenges,
+  slot proofs, root operations and slot-phase result; premise `hgt` only), **`jcsu_acc_eq`** (equal records and
+  accumulator). Cores may differ only in their openings, which the slot phase does not read. No new premise.
+* **`PerOutO`**: **`jcspd_outc_trueAt`** (W16R2's `StgTrueAt` for OUT-C at every reading of `τ`, from `JcsOpenOutOk`
+  (A/H claims, `M`), the census's `B_out` half at the run's own reading (`hinp`, at views of `hdr0 ++ rest`), and
+  `accW.claims.out = []` (`jOutcVerify_ok`); the reader by `ssh_readO` at the constant family, `rfl`),
+  **`jcspd_outc_defAt`** (`StgDefAtV` at `sshΦO`, `ssh_defAtV` as in `ssh_hDO`, slot start a premise: it is the
+  complement of `jcsf_sl_bound`'s event via `jcsf_slotStart_of`), **`jcspd_outc_termAt`** (`StgTermAtV` at `stgFstO`,
+  `stgFR_termAt`, define polynomials canonical by `stg_hpolyOut` at the constant family), `jcspd_ioo_value`.
+  Fixtures: `jcspd_ok_nil`, `jcspd_true_nil` (opening facts and `StgTrueAt` at the transcript with no reading).
+* Gate j7s-g16 on `b67975d12`: PASSED (advisory skipped), NONVACUITY OK 157 owned typed witnesses, AXIOMS OK 888 modules
+  / 36,745 declarations, only standard axioms; output SHA-256
+  8a1bd23edd43f8d7cfa94339a537d5d57f04f2ba0c974f2080ae337f18215ef4. Name scan: all 21 new names occur once.
+
+## Remaining work order (start here next session)
+1. OUT-C composition (`Stages/ComposeO.lean`): Pr[`hOut` event at `jcX4`/`jcLg4`, `ev := jcsEv`] ≤ `εOutOpen` +
+   `jcsf_sl_bound` (at `F := stgFstO … (vdWout (fun _ => Vo)) …`, `P0`) + defs bound + LogUp bound, at OUT-C's prover
+   `jcProver Adv (jcsRepO … 26)` (ops `id`, header length `H` as in `jcspo_outc_bound`). Event split, pointwise in `G`:
+   (a) `¬ JcsOpenOutOk` at the prover's log/transcript → `jcsOpenEvOut` (premise `JcsOpenBndOut … εOutOpen`);
+   (b) else `jcspd_outc_trueAt` (trace reading from `jcsr_outc_rd`; `hW` from `jOutcVerify_ok` with
+   `jcsr_outFrame_ops` and `jOutHead_ops` as in `jcsr_outc_rd`'s proof; `hout` from the same; `hinp` from `JStageIOV`'s
+   OUT-C half (the hOut event carries it at `Lg := jcLg4`) moved to the prover's log by `jcsr_hX` at both logs and
+   `jcsp_jcXr` (`jCsIOO` reads only `jXv` at `Rt.rootPos`; `preOps 26 = bindPre T ++ _`, `JRt.preOps_bindPre`)), then
+   `jcspd_outc_termAt` gives `StgTermAtV`; if some slot fails at its start → `jcsf_sl_bound`'s event; else
+   `jcsf_slotStart_of` → `jcspd_outc_defAt` → `StgDefAtV`;
+   (c) the doom (`jcspo_outc_doom_pv` at `jcsfF0`, `jcsf_doom2`): a doomed define draw → defs event (`StgDefAtV` in hand);
+   a doomed LogUp run with NO doomed define draw → `StgLkAtV` by `shd_hLO_of_slotsT`, whose `ShdOutcSlotsT` is
+   `shd_outc_slots_run`'s proof (`RunStgShieldOutAt.lean:37`) with `hzk` from "slot `k`'s define state not doomed at
+   the reading" (W16R2 gets it from `¬ rtKR0.Dm` through `stg_outc_def_zero_tau`; at J the per-reading complement of
+   `jcsf_doom2`'s first disjunct, all readings agreeing by `jcsu_rd_unique`), and `hsum` from `JcsOpenOk`'s third
+   conjunct (`lsc`) by `shd_outcSum_of_lsc` (needs `Vo.lay = outcLay O 14`, the claim's value `0`, `stgCsv … .h` =
+   `claimSem … stgIOX`) and its `Σ … = 0` twin. So the proof of `jcspo_outc_bound` is re-run with the defs/LogUp
+   case split inside the event inclusion (the existing statement asks both per-outcome facts at once).
+2. IN-C twin (`PerInC.lean`, `ComposeI.lean`) with `ssh_defAtVC`, `ssh_trueAtC_of_split` (`StgClaimsIOS`: `.inp` from
+   `JcsOpenInOk`'s `StgClaimsEpS`, `.out` from the census's IN-C half), `shd_hLI_of_rd_w16`'s J twin (`jcsi_inc_qt`
+   gives `hqt`; `ShdIncSumAt` from `lsc`), `jcsp_inc_bound`, `εInOpen` (`CloseIn` inside `jcsOpenEvIn`).
+3. The `jrun_knowledge_stages` variant at the four-cut chain with `hIn`/`hOut` discharged (premises `JcsOpenBndIn`,
+   `JcsOpenBndOut` named; `EpOkP` open; `vdChk_le` named); then S5.
