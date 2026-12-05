@@ -58,8 +58,45 @@ every window on a root whose `inW` holds, and the `c_T` windows' `inW` are posit
 (b) a collision-side-event twin separating blocks, (c) a union window per kind on `c_T`. Recommended (a), numbers
 checked by the budget lanes; (b) only if the `c_T` term dominates `εmax` at J.
 
+### Plan (session 1, superseded by session 2 below)
+1. On the ruling: item 4 (`CBForest.lean`).
+2. `chs`, `hwin`, `hB`: need the window family `Wd`.
+
+## Session 2 (2026-12-05)
+
+Rulings implemented (Neon confirmed 10:50:00Z): FINDING 8 (a) (one run rule, own-range plug-in twins, the header's
+parse under it); item-4 FINDING (a) (factor 26 on `c_T`, counting lemma). Setup: merged
+`origin/perf/zk-batch-optimizations` (twice; last at `e673b3185`), `claude/lean-j7-closure`, `claude/lean-j7-tower`,
+`claude/lean-j7-fourcut` (all clean).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBRun.lean`: runs algebra (`wRuns_append_ge`, `wRuns_rep_one`, `wRuns_blk`), **the run rule** `wRun S wT gs tl` (`segJ`, `runsJ`, `pfxJ`, `cMJ`), **`wRun_blk`**, **`wRun_hWr`** (on block `j`'s own range `[hdrSq, cM + (2S + 67))` the run rule IS `pr.W`), `wRun_bind`, **`wRun_tower`**, `wJ_tower`, `wJL_tower`, **`wRun_wJ`**, `wRun_wJL` (one `K_open` offset `offT` for every block), `wRun_pos`, `wRun_le`; agreement from a step boundary: `tRem_take_from`, `rdAlive_agree_from`, `subSt_agree_from`, `allSt_agree_from`, **`everSt_agree_from`**; fixtures `fx_in`, `fx_out` | 87c509dbf | j7cb-g4 | (below) |
+| `CBBR.lean`: `ownStps`, `vSJ_split`, **`ownOK`**, **`bR_everSt`**, **`bR_event`** (twin of `WinBF.bF_event`, own-range `hWr`, guard `sI` items, start `sH` heads, header parse `Zh`), `OKR`, `headsR`, **`IsBWinR`**, **`bR_round`**, `bR_e`, **`bR_stab`**, **`bR_cov`**, **`bR_ev`**; fixtures `fxA_tr`, `fxA_ag`, `fxA_fail` | 9a4f06c56 (+ 73e70312b) | j7cb-g4 PASSED on 73e70312b, 4567 jobs, 372 witnesses, 1103 modules / 41,858 decls | 2e27e2133c6d14d08efbef0afaeac525e5cefbee8416ed3ec24f1a0c0579dc8b |
+
+Root imports (commit 73e70312b, import lines only), after `.CBIO`: `.CBRun`, `.CBBR`.
+
+### What the assembly uses
+* Rule: `Wf := CBRun.wRun 23 wT gs (replicate gO 1 ++ (replicate (kr + 1) 1 ++ [m2, wB] ++ lat))`, offsets `0` on the
+  run key and `offT 23 wT gs gO` on `K_open`; `gs` the 26 blocks' gaps with `pfxJ j <= hdrSq_j` and
+  `cMJ j = (jcInst_pr j ..).cM` (J's frame counts, to instantiate), `gO` at least OUT-C's squeeze count.
+* Block-root windows: `CBBR.IsBWinR` with `sI` = the old `s` (an item count, `>= hdrLen`), `sH` = the rule's head
+  count before it, heads `headsR` of `Zh ++ ownStps`; plug-ins `bR_round`, `bR_e`, `bR_stab`, `bR_cov`, `bR_ev`
+  (`hWr` from `wRun_hWr`).
+
+### FINDING 9 (item 4, the run root's cap sum)
+With one run root, every block's run-chain windows (M, Sc, Rel, Lk, IO, bind) are on it and their ranges `csIn sI`
+are unbounded above, so `RunFS.eF` at a step in block 25's region counts the windows of all 26 blocks: the run root's
+cap sum is `stage sums + 26 * (block run-kind sum)`. Options: (a) accept (sound, counting lemma as for `c_T`);
+(b) bounded ranges `sI <= |tau| < eI` (`eI` the fixed item count at the window's heads' end, `vSJ_ops_length`), so
+different blocks' windows are disjoint and the run root's sum is `stage sums + max_k (block run-kind sum)`; needs
+`IsBWinR`'s range field bounded (mine) and the tower lane's bind window bounded likewise. Recommended (b).
+
 ### Plan (ordered)
-1. On the ruling: item 4 (`CBForest.lean`): the root assignment of `JWin5` (census, stage, block, `c_T` roots; anchor
-   and plan roots host no window), `hF` by per-root sums (`WinF.eF_le_root`), the `c_T` count, the block-root sum
-   with the bind cap in place of `ε_F + ε_L`, `C := ForestJ.forestJ`, `Steps := stepsK` with `LaterWidths.wJL`.
-2. `chs`, `hwin`, `hB`: need the window family `Wd` (the tower lane's bind / first windows not yet built).
+1. Item 4 counting (`CBForest.lean`): root assignment `rtJ` of `JWin5`, `hF` per-root sums (`WinF.hF_of_root`) under
+   the FINDING 9 ruling; caps at J.
+2. Item 1 rest: the header parse `Zh` at J (`StpOK wRun 0` of the run's operations before block `k`, earlier blocks'
+   runs as wide steps, from `BlkFull` / `HdrSq` frame shapes), `sH` per kind (also the tower lane's `HdShape` `sHd`).
+3. Item 2 rest: the kinds' wrappers (twins of `WinCvS` / `WinCvR` plug-in users calling `bR_ev`), stage plug-ins
+   (OUT-C after the blocks: its `WAgree W W1` premise reads earlier wide runs; twin with `everSt_agree_from`).
+4. Item 3: `C`, `Steps`, `roots`, `chs`, `hwin`, `hB` (bind / first-rung windows as named inputs).
