@@ -867,6 +867,77 @@ theorem exists.
   `hW` at J's first rung from (3) + `nextVal_first` + `batchClaim_dotK`; then `JFirst`, `rdAlive` of the BAT, item 3
   window core, item 4, item 5 (as Session 20 NEXT). (5) `hal`'s discharge at J's installed layout (Neon: owned at the
   instance assembly; escalate any misaligned part).
+* Session 22 (merged at the first boundary: local main line 8aef44da8 (Batch 20), `claude/lean-j7-closure`,
+  `claude/lean-j7-stages`: d2fe83fbd, conflict only in `formal/ZK60Formal.lean`'s import lines, both kept; later
+  `claude/lean-j7-closure` again for `AlJ`: db5ebd4f6). **Items (1)-(3) of Session 21 NEXT DONE, no premise carrying a
+  conclusion:**
+  `ClaimW.lean` + `ClaimTab.lean` (ad85e2791; gate j7t-g55 on db5ebd4f6 PASSED: 4484 jobs, NONVACUITY OK 289, AXIOMS OK
+  1020 / 40,043; output `7925f8572cd8...`): `PartWF`, `ClaimAl`, `legacy_any`, **`claimW_legW`**, `sum_eqP`,
+  `sum_grid`, `sum_listMap`, `cellJ`, `jcLay_cell`, `legTab`, **`coefOf_parts`**; `rowBits_jc`, `jcBits_rowIdx`,
+  `cellJ_iff`, **`cell_iff`**, `row_lt`, `colJ`, `tWt1_at`, `termWt_at`, `legW_in`, `legW_total`, `legTab_data`,
+  `split_rows`, `dataPart_pt`, **`data_tab`**, **`mask_tab`**, `zpart_key`, `key_eq`, `claimAl_of`, `mapM_mem`,
+  `data_tabs`, `ClaimAlH` (= `AlJ.ClaimAlJ`'s body on `LegW.PartAl`, definitionally), **`site_tab`** (per site claim:
+  `jcCoefOf (jcLay g base kr Q) (jcClaimW ..) z = termWt (rawTerms base ts)`; `PartWF` and the key equality DERIVED
+  from `oneSite`'s guards + `ClaimAlH`), **`bal_tab`** (the LogUp balance, under per-part `PartAl` and `hwide`).
+  The per-claim identity is proved PART BY PART (sums are linear; no injectivity needed): data parts sit at their own
+  physical words (`jcPhys` is the identity below `messageWords`), a mask part's legacy row collects at one physical
+  word with total weight its coefficient (`sum_eqP`).
+  `ClaimHC.lean` (4c6c4e3ae; gate j7t-g56 PASSED: 4485 jobs, NONVACUITY OK 290, AXIOMS OK 1021 / 40,058; output
+  `47db89154fff...`): `mapM_forall₂`, `forall₂_getD`, `siteClaims_ok`, `mapBlockClaims_ok`, **`towerC_terms`** (`hC`
+  of `firstBatch_termWt` at `towerC (jcCoefJ U rA rH 14 Q (jcLayA kr Q) (jcLayH kr Q))`, groups `[(0, src.a), (36,
+  src.h)]`), `logupSumW16_wide`, `jPk_bal_wide`, **`towerC_terms_J`** (at `jPk … k`: `hal` from `AlJ.jPk_tower_al`,
+  `hwide` from `AlJ.logupSum_c0_al`).
+  `FirstTabJ.lean` (345c9b3a0; gate j7t-g57 PASSED: 4486 jobs, NONVACUITY OK 291, AXIOMS OK 1022 / 40,063; output `e2583c6909bf...`): `batchCl_length`, **`firstTab_J`**
+  (`firstBatch (padC (towerC (jcCoefJ ..) (jPk .. k) acc) wT) θ = termWt U kr shieldA.width (colJ shieldA) ts` on
+  accepting `blockSlots`, `mapShieldClaims`, `claimBatch`, with `hθ`).
+  Root imports to add: `.ClaimW`, `.ClaimTab`, `.ClaimHC`, `.FirstTabJ` (after `.LegW`).
+  **Session 22 NEXT (in order):** (1) `hW` at J's first rung = `FirstNext.nextVal_first` with its `termWt … ts`
+  rewritten by `firstTab_J` (`s := G.a` with `s.width = shieldA.width = 2^20`, `colOf := colJ shieldA`), stated inside
+  J's `JFirst` instance; (2) J's `JFirst` instance (types as Session 20 NEXT (2): `F := K`, `Sx := SxJ`, `Qc := Fin wT`,
+  `M₂ := List UInt8`, `dec₂ := id`, `enc := encLin pts (coefForm hn)` on `μ := Fin (width + pads)`; `datB := datLog ..
+  (CfJ (jcCoefJ U rA rH 14 Q (jcLayA kr Q) (jcLayH kr Q)))`, `uB := uLog ..`, `gYP` from `Vw2J`); post its names at
+  once (the later-rung lane waits, Neon 07:51:00Z option (A)); (3) `rdAlive` of the BAT (`split_alive`, `readH`/`readB`,
+  `tRem_a2J`, `tRem_a3_acc`, `fin_of_recv`; `hF`/`hUu` from `Vx.vxJ_folded_of_auth`); item 3 window core on the forest
+  encoding (`ForestJ`, `WinNest`'s pattern; COVER in `RelInst`'s shape); item 4; item 5 B8.
+* Session 23 (main line merged after the first commit: 25cec103f (origin/perf/zk-batch-optimizations at 299b4d5ab,
+  clean; brought LaterSixJ, LaterWidths, the KeySep evidence)). **Items (1) and (2) of Session 22 NEXT DONE, no premise
+  carrying a conclusion:** `FirstJ.lean` (9dbff40de; gate j7t-g58 on 25cec103f PASSED: 4497 jobs, NONVACUITY OK 302, AXIOMS OK 1033 / 40,319, advisory skipped; output `4dc8ccec64c0...`): column extension `cExt` (a table on
+  `Fin n` read on `Fin m`, zero past `n`), `layX` (a layout composed with `Fin.castLE`), `cExt_zero`, `cExt_add`,
+  **`coefOf_layX`**, **`jcCoefJ_layX`** (the closure lane's coefficient tables through the extended layouts ARE the
+  extension by zero), `padC_cExt`, `firstBatch_cExt`, `tWt1_cExt`, **`termWt_cExt`**; `jfUw` (U's word `j < mw` is
+  coordinate `j`, word `mw + l` is pad coordinate `width + l`: J's block tower encodes U with `mw = 13` words while
+  `maskTargetAdd` reads `1 + 2kr = 15`), **`jfUw_up`**; `jfLab`, **`jfJ`** (J's `JFirst`, built: `p = gP`, `eF =
+  Equiv.ofBijective (fp2 U) hbij`, `h = s.codeLog`, `enc = encLin (ptsK codeLog) (coefForm hn)` on `μ = Fin (width +
+  pads)`, `uw = jfUw`, `src = ljSrc`, `upart = ljUp`, `eQ = refl`, bind round with no message, `t = checks`, `m2 =
+  idxCnt checks checks`, `gM = gMJ U`, `gR = gRJ U`, `dec₂ = id`, every head round a message, `lab₂ = jfLab kk kr`;
+  chain data `W a₁ a₂ e B kr mw wT kk xOf` and log readers `datB uB gYP` parameters), **`jfJL`** (`jfJ` at
+  `first_fs_adapt3`'s log readers: `datLog .. (CfJ coef P wT) (vfJ U P wT) aRJ hRJ`, `uLog`, `gYlog (absLbl
+  "b6b-bind-w2-before-old-positions") digOf? xW2 (proverLog A ·)`), **`jfJ_rdH`** (`ReadJ.readH`'s reader premises),
+  **`jfJ_rdB`** (`readB`'s), `digOf_toList`, **`jfJL_adapt`** (`first_fs_adapt3`'s `hdatB huB hgYP hlab hmsg hrootOf`),
+  `jfJL_C`, **`jfJ_hW`** (hW at `jfJ` for every next message `Y`, given the table identity `hT` and the reading links
+  `hρ hsc heps ha hu hJ`; `hsrc huw hencS hencU` discharged), **`jfJ_tabJ`** (`hT` at J's installed block
+  parameters with the tables `jcCoefJ .. (layX hle (jcLayA kr Q)) (layX hle (jcLayH kr Q))`), **`jfJL_hW`** (hW at
+  `jfJL` with no table premise; named reading link `hx : x.2.2 = acc`). Witness `FirstJ.nonVacuity`. Root import to
+  add: `.FirstJ` (after `.FirstTabJ`). Docstring hygiene (J10 note): session/timestamp references removed from
+  `ClaimW`, `ClaimTab`, `ClaimHC`, `FirstTabJ`.
+  **FINDING (posted to Neon, options):** the closure lane's J role data `D4R.jcRJ` fixes the source code's message
+  coordinates at `Fin (2^20)` (`encG : (Fin (2^20) → GF) →ₗ ..`, `ρA := jcLayA`, `ρH := jcLayH`), but J's first-rung
+  code (`firstRungV2`: width `2^20`, `275` pads, code `2^21`) encodes words AND pads (`hencS` needs `encCo .. pads`),
+  so its encoder lives on `Fin (2^20 + 275)`; `RoleTie.hFirst_of_srcJ` ties `encK`/`encG` at ONE `μ`. Recommended
+  (a): `jcRJ` at `μ := Fin (2^20 + 275)` with `ρA := FirstJ.layX hle (jcLayA kr Q)`, `ρH := FirstJ.layX hle (jcLayH
+  kr Q)`, `encG` J's padded `GF` code; rows unchanged, column values unchanged (`Fin.val_castLE`), coefficient tables
+  = extension by zero (`jcCoefJ_layX`), which is what `jfJ_tabJ`/`jfJL_hW` consume.
+  **Session 23 NEXT (in order):** (1) `rdAlive (jfJL ..).batJ a₃ labB P` on J's accepting chain: `First3.split_alive`
+  with `hd := chain.take a₂` (`a₂ = n1J + 1`, `tRem_a2J`), `es` = the head's entries (`ReadJ.readH` with `jfJ_rdH`;
+  `P.m2 = idxCnt checks checks` at J's segment parameters), `ins` = `blockT3`'s absorbs, `bat` (`readB` with `jfJ_rdB`,
+  `labB = keyBytes K_open ++ "b6b-w2-bat-weights"`, `tRem_a3_acc`); the state: `childX (chain.take a₂) = some
+  (xOf₁ (chain.take a₁), θ)` (`bindDraws` at `a₁ = i0J`, `tRem_a1J`; `θ` = `chalRows` of the bind's digests =
+  `claimBatch`'s draws in `K`: the `hθ` of `jfJ_tabJ`), then `TgtNext.fin_of_recv` with `hW` from `jfJL_hW` (its
+  `ε ρ Jq β` = `Rd.eps/rho/pos/beta` of the reading, links from `RdExec.eps_rd`, `rho_rd`, `pos_rd`, `beta_rd`,
+  `RdTgt.tgt_exec`), `hgY` (the reading's `y` = `fl Y`: choose `xW2` so `gYlog` at the W2 root is the flattened
+  decoded W2 message of `W2GoodB`; `Vx.gYlog_vw2J`), `hrecv` (`W2GoodB`'s claim), `htgt` (`TgtNext.tgt_next` with
+  `hF`/`hUu` from `Vx.vxJ_folded_of_auth`). (2) item 3, the first rung's window core on the forest and its plug-in +
+  COVER (side events Xw: `EvFirstAH`, the W2 extraction event, bounded by their lemmas). (3) item 4 fixture; (4) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
