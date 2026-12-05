@@ -649,6 +649,31 @@ theorem exists.
   `firstBlockReplay_eq_some_iff`); **`tRem_a3_acc`** (`tRem_a3` at `c := |cols|`, the cut `a₃ = n1J + n2J + wB` by
   `hwB`, with `a₃ ≤ |chain|`, at `key0 := P.key`). Witness `CutAcc.nonVacuity`. Root import to add: `.CutAcc` (and
   pending `.FitJ`, `.CutJ`).
+  **CORRECTION (found this session, closed without a premise): session 16's `tRem_a1`/`tRem_a2` are at cuts that are
+  NOT J's windows.** The bind's reader `bindDraws` reads `cRd J.R₁ (hdr.drop a₁)` (one round of `wT` squeezes), so
+  `a₁` is the draws' START `i0J`, not their end `i0J + wT`; the head's reader admits one message absorb before round
+  0's squeeze and segment 2 opens with `firstStartT`'s target absorb then the mask-sum absorb (round 0's message), so
+  `a₂ = n1J + 1` (session 8's layout: the head window is AT the mask-sum absorb). Both old lemmas stay true (step parses
+  at other cuts) and unused. **`CutWin.lean`**: **`tRem_a1J`** (step parse at `a₁ = i0J`: `nHeads_append` after the
+  bind's absorbs, `len_ops_bind1`), **`tRem_a2J`** (at `a₂ = n1J + 1`: split of segment 2 after the target absorb,
+  `len_seg1`, `len_nHeads_ab`); `a₃ = n1J + n2J + wB` (`tRem_a3_acc`) is the BAT label absorb's index, as designed.
+  Witness `CutWin.nonVacuity`. Root import to add: `.CutWin`. Gate j7t-g41 PASSED (4436 jobs, NONVACUITY OK 241,
+  AXIOMS OK, advisory skipped; output SHA-256 `fb007e1537b7...`).
+  **Item 2 (`rdAlive` of the BAT) analysis.** `rdAlive (batJ a₃ labB P)` on the chain needs (i) the head reader
+  `cRd J.R₂h` on `chain.drop a₂` to read `kr + 2` rounds (round 0 = the mask-sum message, `ε`'s squeeze; rounds
+  `1..kr` = `advance`'s message + one squeeze; round `kr + 1` = the W2 root message + `m2` squeezes), the `blockT3`
+  absorbs ignored (head frozen, tail not started), the tail reading the BAT label message + `1 + 2t` squeezes; and
+  (ii) the FINAL rung state `rungSt` at `kr + 3` rounds: `nextVal (ε, ρ, y, J, β) = nextTgt (V, u, ρ, tgt, J, β)` of
+  `firstRung` at the child's statement. (ii) splits into: (a) the reading identification (`rungRdCode`'s `eps`,
+  `mask`, `rho`, `tgt` (= `foldRounds`' `ptarget` via `rp` = `advance`), `pos`, `beta` = the executable's `ε`,
+  `maskSum`, point, `ptarget`, positions, `(sc, a_q, u_q)`, read in `F`); (b) the TARGET side: `draws`' target =
+  `nextTgt` outside `EvFirstAH` (`vxJ_folded_of_auth`: `srcCol` = `folded ρ V (J q)`, `U(J q)`); (c) the WEIGHTS
+  side: `W2GoodB` gives `batchClaim U b2 (dec Vw2) = b2.target`, and `batchClaim` of `firstBatchW`'s weights must be
+  `nextVal` at `y` = the W2 message (`generatorWeights` = `Σ_q a_q·enc(src y)(z_q) + u_q·enc(upart y)(z_q)`,
+  `addTerms` of the claim terms × `eq(point)` = `sc·ε·fin ρ (src y)`, `maskTargetAdd` = `sc·uEv ρ (upart y)`): the
+  J5 identity, whose `generatorWeights`/`maskTargetAdd` core is the SAME as the later rungs' (`laterWeights`), which
+  the later-rungs lane plans to prove; only `addTerms` (the claim terms) is first-rung specific. (c) also fixes how
+  `JFirst`'s `enc`, `src`, `upart`, `uw` are instantiated for J (the W2 message layout).
 
 ## Remaining plan (handoff for the next session of this lane)
 
