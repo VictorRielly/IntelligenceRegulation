@@ -349,3 +349,68 @@ and the trace, and the trace facts (`StpOK` under the forest rule at the stage k
 Next: locate the stage acceptance lemmas that give the three `AtV` conjuncts on J's run (the `jcsf_*_bound` events in
 `Stages/RunFS.lean` and `RunPv.jcsp_inc_doom_pv`'s prover transcript are the starting points), then state
 `stCover` (IN-C/OUT-C acceptance with a true census and a false `InSat`/`OutSat` → `EvStSJ`).
+
+## Session 8 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (4046d885a, Batch 30) and `claude/lean-j7-closure`, both clean.
+Ruling on FINDING 5 (Neon 09:15:30Z): option (b) approved (helpers in the `rel` union window; the closure lane adds a
+new-file twin of `RelInst.jwGood` / `jrelD_of_good`).
+
+### Gated pieces (session 8)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W20 `WinCvSt.lean`: `wLog` (named log constant), `stFullOps_fit`, **`stInCover`** (IN-C: `RunEp.jcsr_inc_doom_run_cl` at the window log, fit and count by `RunPv.jcsp_fit0`), **`stOutCover`** (OUT-C: `RunRd.jcsr_outc_doom_run`, header length fixed by `hO`); fixture `wLog_query`, failure `wLog_ret`. W21 `WinCvH.lean`: **`EvHlpJ`**, `hlpCover`, **`relHCover`** (`evRel ∨ EvHlpJ` → `EvDefF (nR + nH)`), **`lkLCover`** (`evLk ∧ ¬ EvHlpJ` → `EvLkF`), `relLk_good`; failure `relLk_fail`. W22 `WinCapJ.lean`: `shieldSlots_dmax`, **`jPk_dmax`** (J's slot degrees ≤ 5), `w16r2RelH`, `w16r2RelH_dg` (escape counts 80), **`jbwCapJ`**, **`sum_jbwCapJ`**; fixture `shieldSlots_dmax_attained`, failure `shieldSlots_not_dmax4` | b9cf51fd3 (+ dac28163b) | j7w-g16 PASSED on dac28163b, 4515 jobs, 320 witnesses, 1051 modules / 40,584 decls, standard axioms only, 0 warnings in the new files | 1475f25d68576a3451881be397efd649a3fe6bbb7ddcf22cbd4a417ff68dbfa4 |
+
+### The stage covers (W20)
+
+Both stage windows sit on J's run root (`kS = key`, `Tr.newKeyed domain key`): the stage readings of `RunRd` / `RunEp`
+are readings of J's operations from that root. Each cover takes ONE trace `T` of the accepted run
+(`ZK60.J.accept_trace`) and lands in `WinStS.EvStSJ` at the window prover `A`, log `wLog A`:
+
+* IN-C (`stInCover`): `hdrLen = |Rt.hdr| + 4`, `m = 15`, `Pof = fun ch => Vi.bp (incCtx Vi.pub ch)`, `bgaOf = 0`,
+  `Φ = sshΦIC … (jCsIOI … endpointClaim)`, `dg = sshDgI`, `e = eI`, `Λ = jcsi_ΛI …`; refused relation
+  `jcsInRel … (jcXr … (wLog A) …)` with the token words decoded at `wLog A G`, under `CloseIn` at `wLog A G`.
+* OUT-C (`stOutCover`): `hdrLen = hdrO`, `m = 2`, `Pof = fun _ => Vo.bp`, `bgaOf = OutcV.bga`,
+  `Φ = sshΦO … hdrO …`, `dg = sshDgO`, `Λ = shd_ΛO … hdrO`; refused `jcsOutRel … b (jcXr … (wLog A) …)`, `b ≤ 1`.
+* Named premises at `G`: `hops` (the window prover's stage operations are J's operations up to the stage's end and a
+  tail: the closure lane's replay run equation at its prover), `hok` (`Link.StpOK` of them under the forest rule at the
+  run key's offset), `hlab` (no rekey label), `hs0` (start inside the stage header), OUT-C's `hO`
+  (`|Rt.preOps mS T blocks| + 2 = hdrO`) and `hgeomL` (OUT-C slot geometry within `L`); the per-outcome facts `hDV`,
+  `hLV`, `hTV` over the window log (the same facts `RunPv.jcsp_inc_bound` keeps in its event: they need the stages'
+  `A`/`H`/`M` opening soundness on J). Side event: none.
+* For the closure lane's `InSat` / `OutSat`: the cover needs the refused relation at the window log `wLog A`. If
+  `InSat` is stated at the four-cut log `jcLg4` (as `RunBlk4N`'s `εIn`), the transfer is `RunPv.jcsp_close_ext` /
+  `jcsp_rel_ext` given the window log as `jcLg4 G ++ Rx` (a run-log equation of the closure lane's prover).
+
+### Option (b) covers (W21)
+
+`jwGood (k, rel) := ¬ evRel ∧ ¬ EvHlpJ … HGd`, `jwGood (k, lk) := ¬ (evLk ∧ ¬ EvHlpJ … HGd)`;
+`relLk_good` gives `¬ evRel ∧ ¬ evLk` from the two (for the twin of `jrelD_of_good`). Covers: `rel` by `relHCover`
+(`EvDefF` over `nR + nH` layers `fun i => if i < nR then DR i else DH (i - nR)`, event plug `WinCvR.defFPlug_ev`);
+`lk` by `lkLCover` (`EvLkF`, event plug `WinCvR.lkFPlug_ev`). `EvHlpJ` is the `AccTJ` outcome with failing helper
+start claims `HGd` (the `HGd` of `lkCover` / `jlk_bound`).
+
+### The plug-in table, updated (supersedes session 7's Rel / Lk / stage rows)
+
+| Kind | Plug-in structure (data) | Core lemmas | Cover (`hacc`) | Event plug (`hEv`) | Side event | Cap at J |
+|---|---|---|---|---|---|---|
+| M | `WinBF.IsBWin`, `mCs`, `mSk`, `maskEps`, `s = hdrLen + 8` | `bPlug_*` + `mFacts`, `mStab0` | `WinCv.mCover` | `WinBF.mFPlug_ev` | `JBlockM.EvXJ`, `JBlockM.extract_fail_jm` | `maskEps 34 23` (`Budget97.jcTot_eq`) |
+| Sc | `IsBWin`, `csAt U (blockSchedXR4 ..)`, `scSk`, `s = hdrLen + 11` | `bPlug_*` + `scFacts` (dmax 5), `scStab0` | `WinCvS.scCover` | `WinCvS.scFPlug_ev` | none | `scEps 5` (`WinCapJ.jPk_dmax`) |
+| Rel (+ helpers) | `WinBU.IsBUWin`, `n = nR + nH`, layers `fun i => if i < nR then DR i else DH (i - nR)` (at J `WinCapJ.w16r2RelH`: `nR = 4`, `nH = 1`), `s = hdrLen + 11` | `bUPlug_*` + `sqFacts` (emax 80), `sqStab0` | `WinCvH.relHCover` | `WinCvR.defFPlug_ev` | none | `(4 + 1)·scEps 80` (`w16r2RelH_dg`) |
+| IO | `IsBUWin` at `n = 1`, `ioDefSchedJ` | as Rel | `WinCvR.ioCover` | `defFPlug_ev` | none | `scEps 1` |
+| Lk (LogUp only) | `IsBWin`, `sqAt U [lkSqR ..]`, `s = hdrLen + 1` | `bPlug_*` + `sqFacts` | `WinCvH.lkLCover` | `WinCvR.lkFPlug_ev` | none | `scEps (|ι| + 2|π| + 2|image T|)` (lookup lists; symbolic) |
+| IN-C | `WinStS.IsStSWin` at `kS = key`, IN-C data above | `stSPlug_round/_e/_stab/_cov` | `WinCvSt.stInCover` | `WinStS.stSPlug_ev` | none | `scEps emax`, `emax ≥ sshDgI`, `eI`, IN-C slot degrees |
+| OUT-C | `IsStSWin` at `kS = key`, OUT-C data above | as IN-C | `WinCvSt.stOutCover` | `stSPlug_ev` | none | `scEps emax`, `emax ≥ sshDgO`, `e`, OUT-C slot degrees |
+
+Per-root cap at J (`WinCapJ.sum_jbwCapJ`): `ε_F + ε_L + ε_M + scEps 5 + 5·scEps 80 + ε_Lk + scEps 1`. Sources: J's
+blocks are W16R2 Shieldstral `export_u1` (`JRunInst.jPk`, `jPk_slots`: `W16R2.shieldSlots`, max degree 5); the four
+relation layers `CoverW16Inst.w16r2DR P (BlockAlgInst.algSp …)` and the helper layer `w16r2DH P
+(BlockW16U1Help.spHU1 …)` with escape counts 80 (`schedOf … (fun _ => 80)`; degrees `algSp_dg`, `helperU1_dg`;
+instantiated in `RunBlkU1Doom`). Open: `ε_Lk` (the lookup lists' sizes at J), the stage `emax`s.
+
+### Plan (next session)
+1. If the closure lane needs it: the four-cut transfer wrapper (`stInCover` from `InSat` at `jcLg4`, via
+   `jcsp_close_ext` / `jcsp_rel_ext`) once its prover's run-log equation is fixed.
+2. `ε_Lk` at J: the lookup lists' sizes (`|ι|`, `|π|`, `|image T|`) at `export_u1`.
+3. Stage caps: `emax` at IN-C / OUT-C from `sshDgI`, `shdP_eI`, `sshDgO` and the stage slot shapes.
