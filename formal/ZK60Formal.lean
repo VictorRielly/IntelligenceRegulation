@@ -1143,6 +1143,10 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtSub
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtStab
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRun
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCarry
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCov
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRep
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtDead
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
