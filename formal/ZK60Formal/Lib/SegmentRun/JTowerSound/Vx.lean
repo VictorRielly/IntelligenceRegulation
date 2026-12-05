@@ -13,8 +13,8 @@ about are one object.
 * `cutAt_congr`: two readers that recognise the same queries give the same cut. `absDigC` (the digest a chain query
   absorbs), `absDigC_iff`, **`cutO_absOfC`**, **`cutsOf_a`**, **`cutsOf_h`**, `cutsOf_m`: each of the run's three
   cuts is `cutAt (absDigC (chainEncB ..))` at the core's root digest.
-* `colXR` (the column extracted under a role's tag at a cut and a root read from bytes), `wAH` (A's words then H's,
-  the column the code's `srcCol` reads, `oldCols`, `B6bFirstExec.lean`), `wX`, **`VxJ`** (the source table:
+* `colXR` (the column extracted under a role's tag at a cut and a root read from bytes), `wAH` (A's words then H's;
+  A's alone when H's is not extracted; the column the code's `srcCol` reads, `oldCols`, `B6bFirstExec.lean`), `wX`, **`VxJ`** (the source table:
   `srcTab` of `wX`, `B6bFirstTable.lean`; the export for the closure lane's `BlkInst` constructor: `Vx := VxJ tags L
   h64 dA dH pos kr rows`), `UxJ` (U's row from the same columns).
 * **`colXR_a_of_auth`**, **`colXR_h_of_auth`**, **`wX_of_auth`**: outside the code's A/H extraction failure event
@@ -144,11 +144,14 @@ noncomputable def colXR (ro : Role) (depth : ℕ) (cut : List (QB L × Dig)) (rb
   | some d => (merkleEncV (tags ro) L h64).extractCol cut depth j d
   | none => none
 
-/-- **A's words then H's** (the column the code's `srcCol` reads, `oldCols`); empty unless both are extracted. -/
+/-- **A's words then H's** (the column the code's `srcCol` reads, `oldCols`). When H's column is not extracted, A's
+words alone (Neon ruling 2026-12-05T04:21:00Z, option (b): the table's A rows then read the A cut alone); empty when
+A's is not extracted. -/
 def wAH (oa oh : Option (ColV L)) : List Fp :=
   match oa, oh with
   | some a, some h => a.1 ++ h.1
-  | _, _ => []
+  | some a, none => a.1 ++ []
+  | none, _ => []
 
 variable {ι : Type}
 
@@ -416,7 +419,7 @@ def nvLog : List (ℕ × Unit) := [(0, ()), (1, ()), (2, ()), (3, ())]
 /-- The component's non-vacuity (gate convention): two different readers that recognise the same query (`2` read as
 `2`, and as `3` by the shifted reader) — `cutAt_congr`'s premise HOLDS — give the same NONEMPTY cut (the two entries
 before the absorb); and the table's column is A's words then H's (`wAH`, a one-word A column and a three-word H
-column give the four words in that order). -/
+column give the four words in that order; with H's column missing, A's one word is kept). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Unit
   premises _ := ∀ y : ℕ, (some y = some 2 ↔ some (y + 1) = some 3)
@@ -424,9 +427,10 @@ def nonVacuitySpec : NonVacuitySpec.{0} where
     ∧ cutAt (fun y : ℕ => some y) 2 nvLog = [(0, ()), (1, ())]
     ∧ wAH 64 (some ⟨[Fp.one], by simp⟩) (some ⟨[Fp.zero, Fp.zero, Fp.one], by simp⟩)
       = [Fp.one, Fp.zero, Fp.zero, Fp.one]
+    ∧ wAH 64 (some ⟨[Fp.one], by simp⟩) none = [Fp.one]
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨(), fun y => by simp,
-    ⟨cutAt_congr _ _ _ _ (fun y => by simp) nvLog, by decide, rfl⟩⟩
+    ⟨cutAt_congr _ _ _ _ (fun y => by simp) nvLog, by decide, rfl, rfl⟩⟩
 
 end ZK60.Lib.SegmentRun.JTowerSound.Vx
