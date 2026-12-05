@@ -290,15 +290,15 @@ theorem hroot_nest (S : Steps (NItB R L)) (s a₁ : ℕ) (hsa : s ≤ a₁) {Sx 
 
 /-- **`first_fs`'s `hdat` on the nest chain**, for the log-read table and U row with the RUN's reader. -/
 theorem hdat_nest (tags : Role → MTag) (h64 : 64 ≤ L) {K μ Qc Sx : Type} [Field K] [Algebra GF K] [Fintype μ]
-    [Fintype Qc] {kr h : ℕ} {γ : Type} (A : OC (QB L) Dig γ) (U : K) (dA dH : ℕ) (pos : Fin (2 ^ h) → ℕ)
+    [Fintype Qc] {kr h : ℕ} {γ : Type} (A : OC (QB L) Dig γ) (U : K) (nA dA dH : ℕ) (pos : Fin (2 ^ h) → ℕ)
     (rows : ℕ) (Cf : Sx → Qc → (Fin kr → Bool) → μ → K) (vf : Sx → Qc → K) (aR hR : Sx → Option Dig)
     (S : Steps (NItB R L)) (s a₁ : ℕ) (hsa : s ≤ a₁) (xOf₁ : List (TItem × Dig) → Sx) (labA labH : List UInt8)
     (haR : ∀ hdr a, aR (xOf₁ hdr) = some a → ∃ d, (TItem.absorb (keyBytes key ++ labA) a.toList, d) ∈ hdr.take s)
     (hhR : ∀ hdr r, hR (xOf₁ hdr) = some r → ∃ d, (TItem.absorb (keyBytes key ++ labH) r.toList, d) ∈ hdr.take s) :
     JFamEq (nestEncB R key domain hs L hL) (toTK R L off) S s (fun P Lr =>
-      (datLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) dA dH pos rows Cf vf aR hR P (xOf₁ (Lr.take a₁)),
-        uLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) U dA dH pos rows aR hR P (xOf₁ (Lr.take a₁)))) :=
-  hdat_of_roots tags L h64 A _ U dA dH pos rows Cf vf aR hR _ (toTK R L off) S s a₁ xOf₁
+      (datLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) nA dA dH pos rows Cf vf aR hR P (xOf₁ (Lr.take a₁)),
+        uLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) U nA dA dH pos rows aR hR P (xOf₁ (Lr.take a₁)))) :=
+  hdat_of_roots tags L h64 A _ U nA dA dH pos rows Cf vf aR hR _ (toTK R L off) S s a₁ xOf₁
     (hroot_nest R L off key domain hs hL S s a₁ hsa xOf₁ aR hR labA labH haR hhR)
 
 end Reader
@@ -568,11 +568,11 @@ in the header's first `s ≤ a₁` entries (`haR`, `hhR`) and round `kr + 1`'s m
 `keyBytes k ++ lbl` (`hlab`, `hmsg`, `hrootOf`). Every chain premise of `first_fs` is discharged. -/
 theorem first_fs_nest {F μ ν Qc M₁ M₂ Sx : Type} [Field F] [Algebra GF F] [Fintype F] [DecidableEq F] [Fintype μ]
     [Fintype Qc] [DecidableEq Qc] (J : JFirst F μ ν Qc M₁ M₂ Sx (QB L)) [NeZero J.p]
-    (tags : Role → MTag) (h64 : 64 ≤ L) {γ : Type} (A : OC (QB L) Dig γ) (U : F) (dA dH : ℕ)
+    (tags : Role → MTag) (h64 : 64 ≤ L) {γ : Type} (A : OC (QB L) Dig γ) (U : F) (nA dA dH : ℕ)
     (pos : Fin (2 ^ J.h) → ℕ) (rows : ℕ) (Cf : Sx → Qc → (Fin J.kr → Bool) → μ → F) (vf : Sx → Qc → F)
     (aR hR : Sx → Option Dig) (labA labH : List UInt8)
-    (hdatB : J.datB = datLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) dA dH pos rows Cf vf aR hR)
-    (huB : J.uB = uLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) U dA dH pos rows aR hR)
+    (hdatB : J.datB = datLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) nA dA dH pos rows Cf vf aR hR)
+    (huB : J.uB = uLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) U nA dA dH pos rows aR hR)
     (k : Option Dig) (lbl : List UInt8) (rootOf : M₂ → Option Dig) (xW2 : List (QB L × Dig) → Dig → ν → F)
     (hgYP : J.gYP = fun P => ZK60.B6b.gYlog (absLbl lbl) rootOf xW2 (proverLog A P))
     (hlab : J.lab₂ (J.kr + 1) = keyBytes k ++ lbl) (hmsg : J.hasMsg₂ (J.kr + 1) = true)
@@ -609,7 +609,7 @@ theorem first_fs_nest {F μ ν Qc M₁ M₂ Sx : Type} [Field F] [Algebra GF F] 
   have hdat : JFamEq (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) s
       (fun P Lr => (J.datB P (J.xOf₁ (Lr.take J.a₁)), J.uB P (J.xOf₁ (Lr.take J.a₁)))) := by
     rw [hdatB, huB]
-    exact hdat_nest R L off key domain hs hL tags h64 A U dA dH pos rows Cf vf aR hR _ s J.a₁ hs₁.le J.xOf₁ labA labH
+    exact hdat_nest R L off key domain hs hL tags h64 A U nA dA dH pos rows Cf vf aR hR _ s J.a₁ hs₁.le J.xOf₁ labA labH
       haR hhR
   have hgy : JFamEq (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) s
       (fun P Lr => (cRd J.R₂ J.W (Lr.drop J.a₂)).map
