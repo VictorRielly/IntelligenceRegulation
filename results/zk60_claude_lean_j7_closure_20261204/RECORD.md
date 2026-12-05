@@ -776,3 +776,38 @@ traced-back chain is shorter than the window start `s` (or does not decode) name
    positions `< hdrLen ≤ s`, so their traced-back chains are shorter than `s` (on the run; collisions are already in
    the bound's collision terms): `q' = qa + (block k's non-replay queries)`. Then restate `jcTot` with
    `εM k := jMEps 34 23 q'_k` and evaluate: `≈ 26·qa·2^-106.37 + small = qa·2^-101.7 + small`.
+
+## Session 14 (2026-12-05): the sharper FS lift (SharpFS, SharpM) gated; FINDING on `hlong` for the replay twin; D4RJ
+* Main line merged at `4dce747c1` (origin `0272192c3`, clean).
+* **`SharpFS.lean`** (`5c17b4f12`, root `dd843b294`; gate j7c-g38 PASSED, 197 witnesses, 928 modules / 37,562
+  declarations, SHA-256 `a50c7ae8c2d1204268e3b6f39a11f67ce9be98c2930afc1d3ec7d5d9865c9b17`): item 1 DONE. `NoCollL`,
+  `LongQ`, `LongAt` (a long position: its query is a link whose traced-back chain reaches `s`, against a collision-free
+  log), `posErrS`, `posBadS`, `posBadS_prob_le`, `posErrS_sum_le`, **`chain_sound_wide_seq_sharp`** (the step theorem's
+  bound with `q'·εmax` under `hlong : ∀ H, ∃ Tq, Tq.card ≤ q' ∧ ∀ t, LongAt C s ℓ (A.runLog H).2 t → t ∈ Tq`; collision
+  terms at `q`), `chain_sound_wide_seq_sharpS` (strong `hstab`), `hlong_of_bounded`. Fixtures on `FSChain.smallChain`:
+  `jsfFixture` (bound `5/8 < 1`, `jsf_event`), `jsfOneQ_hlong` (`q' = 0 < q = 1`), `jsfTwoQ_not_hlong`.
+  Design deviation: `LongAt` also requires the log before the position to be collision-free (`posBadS` records it at
+  the escaping step, outside the collision event); this makes `hlong` WEAKER (easier), not stronger.
+* **`SharpM.lean`** (`1622549e4`, root `0a3d22979`; gate j7c-g39 PASSED, 198 witnesses, 929 modules / 37,572
+  declarations, SHA-256 `858b2038bf49ee705b134fb9b671eb3e7328195939a9669b82db30a4c432c080`): item 2 DONE.
+  `fs_code_chain_ever_log_posS`, `fs_code_chain_sound_sched_log_posS`, `mask_knowledge_chain_posS`, `evMJ_boundS`,
+  `jM_boundHS`, `jMEpsS`, `jMEpsS_self`; fixture `jsm_fix`.
+* **FINDING, item 3 (coordination entry 05:57:45Z): `hlong` at `q'_k = qa + own` is not provable from the present
+  definitions.** Short by construction: the replay's main-transcript operations (block `k`'s chain prefix, at most
+  `hdrLen_k − 2` items); foreign-domain transcripts (`jcContextOC`). Not shown short: FirstOC's `dec`/`rep` in each
+  earlier block's terminal part (arbitrary links; the endpoint quantifies over every FirstOC), the `jcBindBlockOC` fork
+  of block `k − 1`'s transcript after `M`, `jcSrcOC`, `jcLaterChainOC`. Evaluation (not proved): `q'_k = qa` gives
+  `M ≈ (26 qa + 78)·2^-106 = (qa + 3)·2^-101.3` (below `2^-97` only for `qa ≤ 16`); charging all earlier blocks'
+  non-main replay queries (`≥ 3130` per block) gives `≥ 325·3130·2^-107 ≈ 2^-87`. Options: (A) structural proof +
+  one FirstOC premise; (B) run-level FS (one chain theorem for the whole run, prover `Adv` alone: `M ≈ qa·2^-106 +
+  2^-99.7`); (C) keep. Recommended (B). The replay budget also enters the other per-block FS terms.
+* **`FourCut/D4RJ.lean`** (`525fc4816`, root `ca5645b3a`; gate j7c-g40 PASSED, 199 witnesses, 930 modules / 37,586 declarations, SHA-256 `ee2b28195f8a81cfccc166ee8ab5681f3360dac397affe5c4229fbe7bbabbdfd`): the small follow-up. From
+  `bi.jp = jInstJ … k` and `InstK4.JcPkAt … k Ly Pb`: `jcRJ_hlc`, `jcRJ_hdr`, `jcRJ_hsl`, `jcRJ_hls`, `jcRJ_hep`,
+  `jcRJ_hk`, `jcRJ_hprog`, `jcRJ_hdef` (with `hpubs`, an instance data equation), `jcRJ_layer` (`hcn`, `hS`, `hnG`,
+  `hLay`), `jcRJ_inst`; fixture `jcRJ_fix`.
+
+### Plan for the next session
+1. Neon's ruling on the item 3 finding (A / B / C). Under (A): the replay-log characterisation lemmas per sub-OC and
+   the FirstOC premise; under (B): a run-level chain theorem (all blocks' sub-protocols in one schedule on the run's
+   transcript, prover `Adv`), then re-derive `hM` per block from it.
+2. Apply D4RJ's facts in the endpoint's call of `jcBlk4NH_R` (remaining: `hpubs`, `hxtE`, `hcs`, `hF4`, the IO premises).
