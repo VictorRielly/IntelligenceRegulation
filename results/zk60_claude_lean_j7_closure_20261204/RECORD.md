@@ -811,3 +811,66 @@ traced-back chain is shorter than the window start `s` (or does not decode) name
    the FirstOC premise; under (B): a run-level chain theorem (all blocks' sub-protocols in one schedule on the run's
    transcript, prover `Adv`), then re-derive `hM` per block from it.
 2. Apply D4RJ's facts in the endpoint's call of `jcBlk4NH_R` (remaining: `hpubs`, `hxtE`, `hcs`, `hF4`, the IO premises).
+
+## Session 15 (2026-12-05): the instance by construction (BiJ4), the FirstExpandOC adapter (ExpandJ), the assembled statement (AsmJ); design of ruling (B)
+* Main line merged at `77d00c680` and at `b369e5b3e` (origin `7a504493c`, with J8's `RetainedFrontierOC`); clean.
+* **`FourCut/BiJ4.lean`** (`fd7e60273`, root `57e4d0056`) and **`ExpandJ.lean`** (`3cea62247`, root `3ae9da90b`):
+  gate j7c-g41 PASSED (4404 jobs; 209 owned typed witnesses; 940 modules / 37,700 declarations; SHA-256
+  `645b03fa7397529b3e5c2feacef9f1b7de14b166696d60b1a29b4e5acbff5742`). Item 1 DONE: `jcBi4R` (the four-cut instance
+  read off `jcDof4R`: `F4` masked slot polynomials, `csX4 := withIO4 … (jcCsAHR U RD) Xc4`, `xtE := xtU1` of `D4`),
+  `jcBi4R_hxtE`/`_hcs`/`_hF4`/`_hpubs` (definitional), `jcJ4_hlc`, **`jcBlk4NH_RJ`** (`jcBlk4NH_R` at `bi = jcBi4R …`
+  at installed J with `hjp`, `hjposE`, `hhlE`, `hxtE`, `hcs`, `hF4`, `hpubs` and every D4RJ parameter fact, `hρA`,
+  `hVA` discharged). Item 2 DONE: `jcExpandJ` (Neon's adapter: `BlockFirstWire.decode`/`decodeOC`/`decodeBudget`, no
+  field assumed), `jcFirstOCJ`, `jcFirstOCJ_fH`, `jcFirstOCJ_qd`. Fixtures `jcBi4J_fix`, `jcExpandJ_fix`.
+* **`AsmJ.lean`** (`40c64d72b`, root `d6fb9c4f9`; gate j7c-g42 PASSED, 4405 jobs, 210 owned typed witnesses, SHA-256
+  `55d38b4a974a75111e2bf61e9158da85710b4ccd0efd09e52588491339f04d36`): item 3 DONE.
+  `jcLyJ k := export_u1[k % 26]` (sealed after its lemmas so `CtR (cfgShieldR13 (jcLyJ k))` meets `CtU1` without
+  evaluating the list), `jcLayJ` (the layout typed at `CtU1 …`), `jcPbJ hR k` (the run's block public data),
+  `jcPbJ_hPk` (`hPk` at every `k < 26`), `jcJ_hlc` (row log `14` at every `k`, `jPk_cov`), **`jrun_knowledge_J`**:
+  `jrun_knowledge_4bNHM` at `F := jcFirstOCJ`, `S`/`Lay` the installed layers, `fams := famsLogUpW16U1` (`hF`, `hW`,
+  `h24` discharged), the 26 instances `bi k = jcBi4R …` (`hbi`, a definition; `hbiA`, `hjp`, `hhl`, `hjpos`, `hms`,
+  `csAH4`, `hcs` discharged), `f := jcBlk4NH_RJ` per block (`hPk`, `hLy`, `hdec` by `jcDec_inst`, `h22s` by
+  `jPk_slots` discharged). Fixture `jcLyJ_wrap`.
+
+### What is left (exactly `jrun_knowledge_J`'s named premises)
+1. Tower lane: `hFirst`, `hLater`; the tie's code data `dA dH posI kr rows encG e Q`, `hkr : 7 ≤ kr`.
+2. Stage lanes: `hIn`, `hOut` (via `Stages/EndH.jcsst_hIn_of` / `jcsst_hOut_of` and `StageOpen/BndIH.jso_bndIH`).
+3. IO (ruling (i)): `hIO` (with `ev`), `n`, `h21`, `h22`, `aIn`, `aOut`, `bIn4`, `bOut4`, `pos`, `πr`, `ix`, `hA`,
+   `hB`, `hvIO`.
+4. Run lane: `hJ`.
+5. This lane: `Rm`, `Wd`, `hlin`, `hNs`, `rE`, `QE`, `XE4`, `hcard`; the run data `Rt`, `hsd`, `hbd`, `hst`, `hpos`,
+   `hdi`, `inSq`, `hin` (`InCnt.jcInst_hin`), `hRd`, `hRs`, `d0`/`hd0`, `o0`/`ho0`, `hRtL`, `hRtS`; `hR : ShieldU1Run Rp`
+   (the installed run's shape), `hAdv`.
+6. Fiat–Shamir accounting: the per-block `jMEps 34 23 q_k`, `eSc`, `eRel`, `eLk`, `eIO` at the replayed budget `q_k`;
+   replaced under ruling (B) (below). The constant term stays symbolic (Victor's decision pending).
+
+### Ruling (B) (Neon 06:01:00Z): DESIGN NOTE, run-level Fiat–Shamir (not built yet)
+Goal: one chain theorem over the run's whole transcript, `Adv` the only prover, each adversary query charged once:
+`Pr[accept ∧ ¬Good] ≤ qa·εmax + Σ_w B_w + coll(qa + |run|)`, with `εmax ≈ 2^-106.37` and the `B_w` symbolic.
+1. **Generic lemma** (new closure file `RunFS.lean`): a run schedule `Sch` = a list of windows `w = (s_w, ℓ_w, D_w,
+   ε_w, B_w)` over ONE `ChainEnc C` of the run's transcript: `[s_w, s_w + ℓ_w)` the window's chain positions,
+   `D_w` its doomed-state predicate on the chain prefix, `ε_w` its per-challenge flip error (prover side), `B_w` its
+   verifier-side terms. Windows are pairwise disjoint in chain positions. Theorem `run_chain_sound`: for `Adv.Bounded
+   qa`, `Pr[some window ends not doomed ∧ it started doomed ∧ the run accepts] ≤ qa·max_w ε_w + Σ_w B_w + collBound`.
+   Proof plan: `FSPathWide.chain_sound_wide_seq_step`'s per-position charging on the run's single log; at a prover
+   (Adv) position the named set is the `posBadS` of the UNIQUE window containing the query's traced-back chain
+   position (SharpFS's `LongAt`: a query whose traced-back chain does not end inside some window's squeeze positions
+   names an empty set), so the prover part is `≤ qa·εmax` with no per-block multiplication; the replayed verifier
+   queries are verifier positions (charged `B_w` once). `SharpFS.posErrS`/`posBadS`/`LongAt` are reused with `s`
+   generalised from one window to the schedule (`LongAtSch`).
+2. **Per-block events as windows** (`jrun_knowledge_4bNHM`'s terms): `M` (block `k`'s masked-opening proximity
+   window; today `jM_boundHS`'s chain via `mask_knowledge_chain_posS`), `Sc` (slot sum-checks), `Rel`/`Lk`/`IO`
+   (relation, lookup and IO schedules: `jsc_bound4NH`, `jrel_bound4H`, `jlk_bound4H`, `jio_bound_run4H` each wrap an
+   FS chain lemma over a `DefSched`), first rung and later rungs (tower), stage define/LogUp draws (stages). Each
+   q-parametric statement is restated as its PRE-LIFT core: the window data `(s_w, ℓ_w, D_w, ε_w, B_w)` and the
+   deterministic facts `start doomed` (from the block's bad event) and `ends doomed ⇒ reject`. The q-charged
+   wrappers stay valid and unused. The block window offsets come from the replay's fixed lengths
+   (`jpre_length`, `jcQbJH` counts), so positions are oracle-independent.
+3. **Other lanes provide**: tower: the first/later rungs' window cores (the chain of `first_fs_adapt3` /
+   `first_fs_nest3` BEFORE the FS lift, i.e. the doomed predicate and the per-round errors), not a q-charged bound;
+   stages: the define/LogUp draw windows of `jcsst_hIn_of`/`jcsst_hOut_of` likewise; opening: `jso_bndIH`'s chain
+   core. This lane: `RunFS.lean` (generic), the `M`/`Sc`/`Rel`/`Lk`/`IO` window cores, and the restated assembly with
+   `jcTot := qa·εmax + Σ_w B_w + coll`.
+Order: (a) the generic lemma with a two-window fixture on `FSChain.smallChain` (one query charged once though two
+windows), (b) `M`'s window core from `SharpM`'s chain, (c) the others, (d) the assembly. Post this design before
+building on it (done in the coordination log).
