@@ -12,7 +12,10 @@ so `tgtJ` is `claimBatch`'s target at the executable's draws (`tgtRd_eq`):
 * **`digs_bind`**: the chain of segment 1 carries, at `i0J … i0J + wT`, the outputs of the `wT` squeezes from the
   block transcript after the bind's absorbs;
 * **`tgtJ_seg1`**: on any cut of that chain past the draw run (segment 2 reads the cut at `n1J`), `tgtJ` returns the
-  target `claimBatch` computes at the executable's draws.
+  target `claimBatch` computes at the executable's draws;
+* `seg1Tr_key`, `seg1Tr_counter`, **`seg2_state`**: segment 2 continues the executable run: from the first rung's
+  transcript after segment 1 (keyed `K_open`, counter `0`), the run of segment 2's steps at any target ends at the
+  chain's last digest after segment 2's heads, its new entries the run's trace (`runSteps_nest`).
 
 No probability bound. Witness `nonVacuity`: `digsAt_append` and `digsAt_take` at a concrete chain (the window `[1, 2)`
 of `[(0, 5), (0, 6)]` is `[6]`, also after appending `(0, 7)` and after cutting at `2`).
@@ -116,6 +119,55 @@ theorem tgtJ_seg1 (P : JSegP) (o : JHd)
   refine tgtRd_eq (liftH G) _ t' _ _ _ _ _ _ _ _ ?_ ws hws tgt ts hcb
   rw [digsAt_take _ _ _ _ hk]
   exact digs_bind R L off W hW hW64 domain hs hL G pr P o h1ok h1fit
+
+/-- The first rung's transcript after segment 1 is keyed `K_open`. -/
+theorem seg1Tr_key (H : HIn → Dig) (P : JSegP) (o : JHd) (cA cC cF : Tr) (hkF : cF.key = some P.kOpen) :
+    (seg1Tr domain pr H P o cA cC cF).key = some P.kOpen := by
+  unfold seg1Tr
+  rw [runOps_key]
+  exact hkF
+
+/-- The first rung's transcript after segment 1 is at counter `0` (segment 1 only absorbs under `K_open`). -/
+theorem seg1Tr_counter (H : HIn → Dig) (P : JSegP) (o : JHd) (cA cC cF : Tr) (h0F : cF.counter = 0) :
+    (seg1Tr domain pr H P o cA cC cF).counter = 0 := by
+  unfold seg1Tr
+  rw [runOps_counter, Link.opsCtr_stpsOps, stpsSq_ab _ (abOnly_geoStart P.G o), Link.u64_add_ofNat_zero]
+  exact h0F
+
+/-- **Segment 2 continues the executable run**: from the first rung's transcript after segment 1 (`seg1_state`), the
+run of segment 2's steps at any target `x` ends at the chain's last digest after segment 2's heads, and the new
+entries, read through `toTK`, are its trace read through `keyE`. -/
+theorem seg2_state (P : JSegP) (o : JHd) (cA cC cF : Tr)
+    (hkA : cA.key = some P.kOpen) (hkC : cC.key = some P.kOpen) (hkF : cF.key = some P.kOpen)
+    (h0A : cA.counter = 0) (h0C : cC.counter = 0) (h0F : cF.counter = 0)
+    (hpA : cA.state = o.prevA) (hpC : cC.state = o.prevC) (hpF : cF.state = o.prevF)
+    (h1ok : Link.StpOK (fun c => W (c + off P.key)) 0 (ZK60.J.Blk.vSJ pr o.jo ++ (bindAb o ++ [.sq P.wT])))
+    (h1fit : ∀ it ∈ opItems 0 (Link.stpsOps (ZK60.J.Blk.vSJ pr o.jo ++ (bindAb o ++ [.sq P.wT]))),
+      NIt.Fits R L (.std P.key it))
+    (hrA : NIt.Fits R L (.rekey (some P.kOpen) o.prevA (ascii "b6b-outer-state")))
+    (hrC : NIt.Fits R L (.rekey (some P.kOpen) o.prevC (ascii "b6b-tower-parent")))
+    (hrF : NIt.Fits R L (.rekey (some P.kOpen) o.prevF (ascii "b6b-native-rung-parent")))
+    (hcnt : ∀ it ∈ opItems 0 (Link.stpsOps [.ab (ascii "b6b-outer-counter") (le64 (UInt64.ofNat P.cnt))]),
+      NIt.Fits R L (.std (some P.kOpen) it))
+    (hctx : ∀ it ∈ opItems 0 (Link.stpsOps (ctxAb P.Gg)), NIt.Fits R L (.std (some P.kOpen) it))
+    (hgeo : ∀ it ∈ opItems 0 (Link.stpsOps (geoAb P.G ++ startAb P.G o)), NIt.Fits R L (.std (some P.kOpen) it))
+    (x : Fp2) (h2ok : Link.StpOK (fun c => W (c + off (some P.kOpen))) 0 (s2 P o x))
+    (h2fit : ∀ it ∈ opItems 0 (Link.stpsOps (s2 P o x)), NIt.Fits R L (.std (some P.kOpen) it)) :
+    (runOps (liftH G) (seg1Tr domain pr (liftH G) P o cA cC cF) (Link.stpsOps (s2 P o x))).state
+        = (nestEncB R P.key domain hs L hL).lastD G ((nestEncB R P.key domain hs L hL).chainFrom G
+            ((nestEncB R P.key domain hs L hL).chainFrom G [] ((seg1 R L pr P o).flatMap (stepsK R L off W hW hW64).items))
+            ((seg2 R L P o x).flatMap (stepsK R L off W hW hW64).items))
+      ∧ (((nestEncB R P.key domain hs L hL).chainFrom G
+            ((nestEncB R P.key domain hs L hL).chainFrom G [] ((seg1 R L pr P o).flatMap (stepsK R L off W hW hW64).items))
+            ((seg2 R L P o x).flatMap (stepsK R L off W hW hW64).items)).drop
+            ((nestEncB R P.key domain hs L hL).chainFrom G []
+              ((seg1 R L pr P o).flatMap (stepsK R L off W hW hW64).items)).length).map (toTE (toTK R L off))
+        = (opTrace (liftH G) (seg1Tr domain pr (liftH G) P o cA cC cF) (Link.stpsOps (s2 P o x))).map
+            (keyE (some P.kOpen) off) :=
+  runSteps_nest R L off W hW hW64 P.key domain hs hL G (s2 P o x) _ (some P.kOpen) 0 _
+    (seg1Tr_key domain pr (liftH G) P o cA cC cF hkF) (seg1Tr_counter domain pr (liftH G) P o cA cC cF h0F) h2ok h2fit
+    (seg1_state R L off W hW hW64 domain hs hL G pr P o cA cC cF hkA hkC hkF h0A h0C h0F hpA hpC hpF h1ok h1fit hrA hrC
+      hrF hcnt hctx hgeo).1
 
 end SegRead
 
