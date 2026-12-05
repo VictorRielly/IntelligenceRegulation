@@ -867,3 +867,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
 import ZK60Formal.Lib.SegmentRun.JHonest.NativeWiring
 import ZK60Formal.Lib.SegmentRun.JHonest.WireVerify
+import ZK60Formal.Lib.SegmentRun.JHonest.ShieldSample
+import ZK60Formal.Lib.SegmentRun.JHonest.NativeRefusal
