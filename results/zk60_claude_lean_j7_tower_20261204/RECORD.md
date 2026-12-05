@@ -197,6 +197,14 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   (log 02:18:30Z: the A/H root reads at offsets 0 and 10 of `jRootOps`' 16-op header) is for the inclusion step; not
   yet copied.
 
+* B4 offsets (same file, commit after `3b85626ab`): `toTK R L off` reads a `std` squeeze at counter `c` under key `k`
+  as `squeeze (c + off k)`; **`stepsK`** (the nest's steps with widths `tWd W (toTK ..)`, distinctness as `stepsN`),
+  `stepsK_ok`; every lemma above and `first_fs_nest` now take `off` and `stepsK`. `rootIn` renamed `hdrRoot`
+  (base-name clash with a structure field in `RunShapeProtocol.lean`). Witness extended: the offsets read two
+  transcripts' squeezes at counter `0` as `2^40` and `0`. Gate j7t-g8 PASSED (NONVACUITY OK 60, AXIOMS OK 791
+  modules / 34,090 declarations; output SHA-256 `5593912fc534...`). Name scan: `stepsK`, `hdrRoot`, `hdrRoot_mem`,
+  `nvOff`, `nvSq` new.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -224,10 +232,23 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    `hhand` (the rung's start `Good` = the bind's output statement on the SAME `V`) needs `rungCSub` with `dat P` and
    `gY := gYlog .. (proverLog A P)`, and `hrd₂` then combines `vxLog_stable` with `rungSt_log_stable`. Do NOT use `first_nest_sound*`,
    `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
-3. **B4 executable → chain** (1000-2500): from `towerStep_w2`'s unfolding and `firstBlockReplay_eq_some_iff`
-   (`B6bFirstExecSpec`), show `evFirstSrc ⊆` (B5's chain event) ∪ (A/H extraction failure, `firstAH_code_extract_fail`)
-   ∪ (W2 extraction failure, `firstW2_auth_eq_extracted`'s event) with `W2GoodB` giving the child's final state; open
-   sub-item: outgoing W2 weights = `LaterRung.nextVal` (J5 open item). B2 (coef = `claimTerms`) is part of this.
+3. **B4 executable → chain** (remaining 800-2000 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`) = `first_fs` on
+   `nestEncB R key domain ..` read by `toTK R L off`, steps `stepsK`, with `hS`, `hdat`, `hgy` discharged. OPEN, in
+   order: (a) **heads**: the block's verifier items as a function of the prover's output `out` (header ops
+   `runOps`, `jPreA`/`jBga`/`jHdr`, the slot loop, `M`'s test, `bindBlock`'s absorbs and draws, anchor/context/
+   `firstT0` hand-offs, `firstBlockReplay`'s rounds), with `absorb_std`/`squeeze_std`/`handoff_chain`
+   (`B6bFirstChain.lean`) showing the executable transcript states ARE the chain digests; check that no absorbed
+   datum depends on a challenge in a way `heads` cannot see (claims' points are derived from header digests:
+   `xOf₁` reads the whole header including digests); (b) **W and offsets**: one `W` with `W (c + off key) = 1` on
+   the block transcript's single squeezes, `= wT` at the bind's counter `c_b`, the child rung's round widths at
+   `c + off (some K_open)`; check `hhd` (the first `s` heads width 1) and `s < a₁`; (c) **xOf₁** for J: the claims
+   and roots read off the header (`hdrRoot` on `"b6b-source-bat-a-root"`/`"…-h-root"` under `keyBytes key`, or
+   Astra's `block_root_positions` at offsets 0 and 10 of `jRootOps`, log 02:18:30Z, file in /private/tmp: copy with
+   attribution), `Cf`/`vf` = `towerC coef`/`towerV U` of the accumulator recomputed from the header; (d) **the
+   inclusion**: `evFirstSrc ⊆` `first_fs_nest`'s event ∪ `EvFirstAH` (reader `absDigC (chainEncB ..)`) ∪ W2's
+   extraction event, via `vxLog_run` (table), `firstBlockReplay_eq_some_iff` (the child's rounds alive at the
+   end = `rdAlive`), outgoing W2 weights = `nextVal` (J5 open item); B2 (coef = `claimTerms`) is part of (c)/(d);
+   (e) the whole-chain-event fixture at positive probability.
 4. **B7 later rungs** (2000-4000): bound `prH evLaterW2`: `laterChain_eq_some_iff`, `replay_eq_some_iff`,
    `verifyBase_ok_iff_J2` (`B6bTowerExecSpec`) read as `rung_rbrWide` for W2→W3, W3→W4 (`binLaterRung_ok`) and a new
    BASE `RbrWide` (from `lambda_round`, `col_round`); schedule with hand-offs on the child chain; the W2 root is the

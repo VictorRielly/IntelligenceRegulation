@@ -13,17 +13,19 @@ only the former. Here the nest's items are read WITH their keys (`toTK`: a `std`
 query the run's reader reads as that root (`absDigC_nest_std`).
 
 **What is defined and proved.**
-* `keyBytes_append_inj`; **`toTK`** (the nest's items as code items, with keys); **`stepsK_ok`** (`StepsOK` for the
-  nest's steps `stepsN` read by `toTK`: the premise `hS` of `first_fs`); **`nestK_entry_std`** (an entry read as an
+* `keyBytes_append_inj`; **`toTK`** (the nest's items as code items, with keys; a squeeze's counter shifted by a
+  per-key offset `off`, since every `new_tagged` transcript restarts its counter at `0` and the reader widths `W` are
+  counter-indexed); **`stepsK`** (the nest's steps with widths read through `toTK`); **`stepsK_ok`** (`StepsOK` for the
+  nest's steps `stepsK` (`stepsN` with widths read through `toTK`): the premise `hS` of `first_fs`); **`nestK_entry_std`** (an entry read as an
   absorb of 32 bytes under `keyBytes k ++ lbl` is the `std` absorb of the transcript keyed `k`, for EVERY label).
-* `rootRd`, **`rootIn`** (the root a header names: the first of its first `s` entries absorbing 32 bytes under
-  `keyBytes key ++ lbl`), `rootIn_mem`.
+* `rootRd`, **`hdrRoot`** (the root a header names: the first of its first `s` entries absorbing 32 bytes under
+  `keyBytes key ++ lbl`), `hdrRoot_mem`.
 * `chain_item_link_mem` (generic: every item of a chain is linked by one of its queries), **`absDigC_nest_std`** (the
   run's reader reads a nest `std` absorb of the block's transcript as its data), `jfam_take_mem` (the first `s`
   entries of a step-family reading are the logged chain's).
 * **`hroot_nest`**, **`hdat_nest`**: `first_fs`'s data premise `hdat` for the log-read table `datLog`/`uLog`
   (`FirstData.lean`) with the RUN's reader `absDigC (chainEncB key ..)`, on the nest chain from the block's start, for
-  every statement reader `xOf₁` whose roots are named in the header's first `s ≤ a₁` entries (`haR`, `hhR`; `rootIn`
+  every statement reader `xOf₁` whose roots are named in the header's first `s ≤ a₁` entries (`haR`, `hhR`; `hdrRoot`
   meets them).
 * `MsgSq`, `RdSq`, `rdSq_step`, `rdSq_foldl`, **`cRd_msg_sq`** (generic: a completed round's message is an absorb
   FOLLOWED by a squeeze among the entries read; a sharpening of `cRd_msg_mem`, `B6bFirstRoot.lean`);
@@ -31,7 +33,7 @@ query the run's reader reads as that root (`absDigC_nest_std`).
   is in the LOGGED chain: the one unlogged step of the family is all absorbs or all squeezes).
 * **`hgy_nest`**: `first_fs`'s W2 premise `hgy` for the log-read W2 message `gYlog (absLbl lbl) …` at the round whose
   label is `keyBytes k ++ lbl` and whose message is the root's bytes.
-* **`first_fs_nest`**: `first_fs` at `C := nestEncB R key domain hs L hL`, `toT := toTK R L`, `S := stepsN …`, with
+* **`first_fs_nest`**: `first_fs` at `C := nestEncB R key domain hs L hL`, `toT := toTK R L off`, `S := stepsK …`, with
   the configuration's log-read fields the ones above (`hdatB`, `huB`, `hgYP`: definitional equalities, met by a record
   update): the bound `q·max(εB,εR) + (εB + (kr+3)·εR) + collBound(q+ℓ+1) Dig + collBound(q+ℓ+2) Dig` with only the
   code, window, header and prover premises left (no stability premise).
@@ -78,15 +80,68 @@ variable (R : List UInt8 → Bool) (L : ℕ)
 /-- **A nest item as a code item, with its key**: a `std` absorb's label is prefixed by its transcript's key
 (`keyBytes`), a squeeze is its counter, a hand-off is read as `toTN` reads it (its data carries the new transcript's
 key and its state before the hand-off). -/
-def toTK (it : NItB R L) : TItem :=
+def toTK (off : Option Dig → UInt64) (it : NItB R L) : TItem :=
   match it.1 with
   | .std k (.absorb l x) => .absorb (keyBytes k ++ l) x
-  | .std _ (.squeeze c) => .squeeze c
+  | .std k (.squeeze c) => .squeeze (c + off k)
   | .rekey k prev l => .absorb l (keyBytes k ++ prev.toList)
 
+/-- **The nest's steps for widths `W` read through `toTK`** (as `stepsN`, but a squeeze under key `k` at counter `c`
+starts a step of `W (c + off k)` squeezes): each `new_tagged` transcript restarts its counter at `0`, so one
+counter-indexed `W` serves several transcripts only through the offsets. -/
+def stepsK (off : Option Dig → UInt64) (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k ≤ 2 ^ 64) :
+    Steps (NItB R L) where
+  wd it := tWd W (toTK R L off it)
+  wd_pos it := by
+    obtain ⟨t, _⟩ := it
+    cases t with
+    | rekey k prev l => exact Nat.one_pos
+    | std k t =>
+      cases t with
+      | absorb l x => exact Nat.one_pos
+      | squeeze c => exact hW _
+  cont := contN R L
+  distinct it i j hi hj h := by
+    obtain ⟨t, ht⟩ := it
+    cases t with
+    | rekey k prev l =>
+      simp only [toTK, tWd] at hi hj
+      omega
+    | std k t =>
+      cases t with
+      | absorb l x =>
+        simp only [toTK, tWd] at hi hj
+        omega
+      | squeeze c =>
+        simp only [toTK, tWd] at hi hj
+        have hc := hW64 (c + off k)
+        cases i with
+        | zero =>
+          cases j with
+          | zero => rfl
+          | succ j =>
+            exfalso
+            simp only [stepItem, contN] at h
+            have h := congrArg (fun x : NItB R L => x.1) h
+            simp only [NIt.std.injEq, TItem.squeeze.injEq, true_and] at h
+            exact ctr_add_ne c j (by omega) h.symm
+        | succ i =>
+          cases j with
+          | zero =>
+            exfalso
+            simp only [stepItem, contN] at h
+            have h := congrArg (fun x : NItB R L => x.1) h
+            simp only [NIt.std.injEq, TItem.squeeze.injEq, true_and] at h
+            exact ctr_add_ne c i (by omega) h
+          | succ j =>
+            simp only [stepItem, contN] at h
+            have h := congrArg (fun x : NItB R L => x.1) h
+            simp only [NIt.std.injEq, TItem.squeeze.injEq, true_and] at h
+            rw [ctr_add_inj c i j (by omega) (by omega) h]
+
 /-- **The nest's steps read with keys are whole code steps** (`first_fs`'s `hS`). -/
-theorem stepsK_ok (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k ≤ 2 ^ 64) :
-    StepsOK W (toTK R L) (stepsN R L W hW hW64) := by
+theorem stepsK_ok (off : Option Dig → UInt64) (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k ≤ 2 ^ 64) :
+    StepsOK W (toTK R L off) (stepsK R L off W hW hW64) := by
   intro it
   obtain ⟨t, ht⟩ := it
   cases t with
@@ -95,15 +150,14 @@ theorem stepsK_ok (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k 
     cases t with
     | absorb l x => exact ⟨[], rfl, rfl⟩
     | squeeze c =>
-      obtain ⟨m, hm⟩ : ∃ m, W c = m + 1 := ⟨W c - 1, by have := hW c; omega⟩
-      refine ⟨(List.range m).map (fun j => c + 1 + UInt64.ofNat j), ?_, by simp [toTK, tWd, hm]⟩
-      simp [Steps.items, stepsN, ZK60.B6b.TowerExec.toTN, toTK, tWd, hm, List.range_succ_eq_map, stepItem, contN,
-        Function.comp_def]
+      obtain ⟨m, hm⟩ : ∃ m, W (c + off k) = m + 1 := ⟨W (c + off k) - 1, by have := hW (c + off k); omega⟩
+      refine ⟨(List.range m).map (fun j => c + 1 + UInt64.ofNat j + off k), ?_, by simp [toTK, tWd, hm]⟩
+      simp [Steps.items, stepsK, toTK, tWd, hm, List.range_succ_eq_map, stepItem, contN, Function.comp_def]
 
 /-- **An entry read as an absorb of 32 bytes under `keyBytes k ++ lbl` is the `std` absorb of the transcript keyed
 `k`**, for every label (a hand-off's data has at least 33 bytes). -/
-theorem nestK_entry_std (it : NItB R L) (lbl : List UInt8) (k : Option Dig) (r : Dig)
-    (h : toTK R L it = TItem.absorb (keyBytes k ++ lbl) r.toList) :
+theorem nestK_entry_std (off : Option Dig → UInt64) (it : NItB R L) (lbl : List UInt8) (k : Option Dig) (r : Dig)
+    (h : toTK R L off it = TItem.absorb (keyBytes k ++ lbl) r.toList) :
     ∃ hg : NIt.Fits R L (.std k (.absorb lbl r.toList)), it = ⟨.std k (.absorb lbl r.toList), hg⟩ := by
   obtain ⟨t, ht⟩ := it
   cases t with
@@ -131,12 +185,12 @@ def rootRd (k : Option Dig) (lbl : List UInt8) (e : TItem × Dig) : Option Dig :
   | .squeeze _ => none
 
 /-- **The root a header names**: the first of its first `s` entries absorbing 32 bytes under `keyBytes k ++ lbl`. -/
-def rootIn (k : Option Dig) (lbl : List UInt8) (s : ℕ) (hdr : List (TItem × Dig)) : Option Dig :=
+def hdrRoot (k : Option Dig) (lbl : List UInt8) (s : ℕ) (hdr : List (TItem × Dig)) : Option Dig :=
   (hdr.take s).findSome? (rootRd k lbl)
 
-/-- A root `rootIn` reads is the data of an absorb among the header's first `s` entries. -/
-theorem rootIn_mem (k : Option Dig) (lbl : List UInt8) (s : ℕ) (hdr : List (TItem × Dig)) (r : Dig)
-    (h : rootIn k lbl s hdr = some r) : ∃ d, (TItem.absorb (keyBytes k ++ lbl) r.toList, d) ∈ hdr.take s := by
+/-- A root `hdrRoot` reads is the data of an absorb among the header's first `s` entries. -/
+theorem hdrRoot_mem (k : Option Dig) (lbl : List UInt8) (s : ℕ) (hdr : List (TItem × Dig)) (r : Dig)
+    (h : hdrRoot k lbl s hdr = some r) : ∃ d, (TItem.absorb (keyBytes k ++ lbl) r.toList, d) ∈ hdr.take s := by
   obtain ⟨e, he, hr⟩ := List.exists_of_findSome?_eq_some h
   obtain ⟨t, d⟩ := e
   cases t with
@@ -166,7 +220,7 @@ theorem chain_item_link_mem {It Q D : Type} (C : ChainEnc It Q D) (H : Q → D) 
 
 section Reader
 
-variable (R : List UInt8 → Bool) (L : ℕ)
+variable (R : List UInt8 → Bool) (L : ℕ) (off : Option Dig → UInt64)
 
 /-- **The run's reader reads a nest `std` absorb of the block's transcript as its data**: the nest's query of the
 absorb of `r` under any label, keyed `key`, is the code chain's query of that absorb, and `absDigC (chainEncB key ..)`
@@ -202,14 +256,14 @@ variable (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg dom
 theorem root_logged_nest (S : Steps (NItB R L)) (s a₁ : ℕ) (hsa : s ≤ a₁) (H : QB L → Dig)
     (P : List (QB L × Dig)) (τ : List (NItB R L × Dig)) (qs : List (QB L))
     (hc : (nestEncB R key domain hs L hL).Chain H τ qs) (hl : s ≤ τ.length) (hq : ∀ y ∈ qs, y ∈ P.map Prod.fst)
-    (Lr : List (TItem × Dig)) (hLr : JFam (toTK R L) S τ Lr) (lbl : List UInt8) (a : Dig) (d : Dig)
+    (Lr : List (TItem × Dig)) (hLr : JFam (toTK R L off) S τ Lr) (lbl : List UInt8) (a : Dig) (d : Dig)
     (hmem : (TItem.absorb (keyBytes key ++ lbl) a.toList, d) ∈ (Lr.take a₁).take s) :
     ∃ e ∈ P, absDigC (chainEncB key domain hs L hL) e.1 = some a := by
   rw [List.take_take, Nat.min_eq_left hsa] at hmem
-  have hτ := jfam_take_mem (toTK R L) S τ Lr hLr s hl _ hmem
+  have hτ := jfam_take_mem (toTK R L off) S τ Lr hLr s hl _ hmem
   obtain ⟨⟨it, d'⟩, hit, he⟩ := List.mem_map.mp hτ
   simp only [toTE, Prod.mk.injEq] at he
-  obtain ⟨hg, rfl⟩ := nestK_entry_std R L it lbl key a he.1
+  obtain ⟨hg, rfl⟩ := nestK_entry_std R L off it lbl key a he.1
   obtain ⟨d'', hl'⟩ := chain_item_link_mem _ H hc _ d' hit
   obtain ⟨e, he', hee⟩ := List.mem_map.mp (hq _ hl')
   refine ⟨e, he', ?_⟩
@@ -225,14 +279,14 @@ theorem hroot_nest (S : Steps (NItB R L)) (s a₁ : ℕ) (hsa : s ≤ a₁) {Sx 
     ∀ (H : QB L → Dig) (P P' : List (QB L × Dig)) (τ : List (NItB R L × Dig)) (qs : List (QB L)),
       (nestEncB R key domain hs L hL).Chain H τ qs → s ≤ τ.length → (∀ y ∈ qs, y ∈ P.map Prod.fst) → P <+: P' →
         (∀ e ∈ P', e.2 = H e.1) →
-        ∀ Lr, JFam (toTK R L) S τ Lr → ∀ a r, aR (xOf₁ (Lr.take a₁)) = some a → hR (xOf₁ (Lr.take a₁)) = some r →
+        ∀ Lr, JFam (toTK R L off) S τ Lr → ∀ a r, aR (xOf₁ (Lr.take a₁)) = some a → hR (xOf₁ (Lr.take a₁)) = some r →
           (∃ e ∈ P, absDigC (chainEncB key domain hs L hL) e.1 = some a)
             ∧ (∃ e ∈ P, absDigC (chainEncB key domain hs L hL) e.1 = some r) := by
   intro H P _ τ qs hc hl hq _ _ Lr hLr a r ha hr
   obtain ⟨da, hda⟩ := haR _ a ha
   obtain ⟨dr, hdr⟩ := hhR _ r hr
-  exact ⟨root_logged_nest R L key domain hs hL S s a₁ hsa H P τ qs hc hl hq Lr hLr labA a da hda,
-    root_logged_nest R L key domain hs hL S s a₁ hsa H P τ qs hc hl hq Lr hLr labH r dr hdr⟩
+  exact ⟨root_logged_nest R L off key domain hs hL S s a₁ hsa H P τ qs hc hl hq Lr hLr labA a da hda,
+    root_logged_nest R L off key domain hs hL S s a₁ hsa H P τ qs hc hl hq Lr hLr labH r dr hdr⟩
 
 /-- **`first_fs`'s `hdat` on the nest chain**, for the log-read table and U row with the RUN's reader. -/
 theorem hdat_nest (tags : Role → MTag) (h64 : 64 ≤ L) {K μ Qc Sx : Type} [Field K] [Algebra GF K] [Fintype μ]
@@ -241,11 +295,11 @@ theorem hdat_nest (tags : Role → MTag) (h64 : 64 ≤ L) {K μ Qc Sx : Type} [F
     (S : Steps (NItB R L)) (s a₁ : ℕ) (hsa : s ≤ a₁) (xOf₁ : List (TItem × Dig) → Sx) (labA labH : List UInt8)
     (haR : ∀ hdr a, aR (xOf₁ hdr) = some a → ∃ d, (TItem.absorb (keyBytes key ++ labA) a.toList, d) ∈ hdr.take s)
     (hhR : ∀ hdr r, hR (xOf₁ hdr) = some r → ∃ d, (TItem.absorb (keyBytes key ++ labH) r.toList, d) ∈ hdr.take s) :
-    JFamEq (nestEncB R key domain hs L hL) (toTK R L) S s (fun P Lr =>
+    JFamEq (nestEncB R key domain hs L hL) (toTK R L off) S s (fun P Lr =>
       (datLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) dA dH pos rows Cf vf aR hR P (xOf₁ (Lr.take a₁)),
         uLog tags L h64 A (absDigC (chainEncB key domain hs L hL)) U dA dH pos rows aR hR P (xOf₁ (Lr.take a₁)))) :=
-  hdat_of_roots tags L h64 A _ U dA dH pos rows Cf vf aR hR _ (toTK R L) S s a₁ xOf₁
-    (hroot_nest R L key domain hs hL S s a₁ hsa xOf₁ aR hR labA labH haR hhR)
+  hdat_of_roots tags L h64 A _ U dA dH pos rows Cf vf aR hR _ (toTK R L off) S s a₁ xOf₁
+    (hroot_nest R L off key domain hs hL S s a₁ hsa xOf₁ aR hR labA labH haR hhR)
 
 end Reader
 
@@ -376,7 +430,7 @@ end Sq
 
 section W2
 
-variable (R : List UInt8 → Bool) (L : ℕ)
+variable (R : List UInt8 → Bool) (L : ℕ) (off : Option Dig → UInt64)
 
 /-- The entries of a step pair the step's items with digests. -/
 theorem zipItems_mem {It D : Type} (f : ℕ → It) :
@@ -395,7 +449,7 @@ def sqT : TItem → Prop
 
 /-- **Every item of a nest step reads as a squeeze exactly when its head does.** -/
 theorem stepItemN_kind (it : NItB R L) (m : ℕ) :
-    sqT (toTK R L (stepItem (contN R L) it m)) ↔ sqT (toTK R L it) := by
+    sqT (toTK R L off (stepItem (contN R L) it m)) ↔ sqT (toTK R L off it) := by
   cases m with
   | zero => exact Iff.rfl
   | succ m =>
@@ -411,35 +465,35 @@ theorem stepItemN_kind (it : NItB R L) (m : ℕ) :
 the family is all absorbs or all squeezes. -/
 theorem jfam_msgSq_mem (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k ≤ 2 ^ 64)
     (τ : List (NItB R L × Dig)) (Lr : List (TItem × Dig))
-    (hLr : JFam (toTK R L) (stepsN R L W hW hW64) τ Lr) (lbl x : List UInt8) (h : MsgSq lbl x Lr) :
-    ∃ d, (TItem.absorb lbl x, d) ∈ τ.map (toTE (toTK R L)) := by
+    (hLr : JFam (toTK R L off) (stepsK R L off W hW hW64) τ Lr) (lbl x : List UInt8) (h : MsgSq lbl x Lr) :
+    ∃ d, (TItem.absorb lbl x, d) ∈ τ.map (toTE (toTK R L off)) := by
   obtain ⟨e₁, e₂, d, hEq, k, d', hk⟩ := h
   rcases hLr with ⟨j, rfl⟩ | ⟨it, ds, j, rfl⟩
-  · have hm : (TItem.absorb lbl x, d) ∈ (τ.map (toTE (toTK R L))).take j := by
+  · have hm : (TItem.absorb lbl x, d) ∈ (τ.map (toTE (toTK R L off))).take j := by
       rw [hEq]
       simp
     exact ⟨d, List.mem_of_mem_take hm⟩
   · -- the unlogged step's entries all read as squeezes or all as absorbs
-    have hkind : ∀ p ∈ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L)),
-        (sqT p.1 ↔ sqT (toTK R L it)) := by
+    have hkind : ∀ p ∈ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off)),
+        (sqT p.1 ↔ sqT (toTK R L off it)) := by
       intro p hp
       obtain ⟨⟨it', d''⟩, hp', rfl⟩ := List.mem_map.mp hp
       obtain ⟨m, hm⟩ := zipItems_mem _ 0 ds _ hp'
       simp only at hm
       subst hm
-      exact stepItemN_kind R L it m
-    have hcontra : (TItem.absorb lbl x, d) ∈ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L)) →
-        (TItem.squeeze k, d') ∈ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L)) → False :=
+      exact stepItemN_kind R L off it m
+    have hcontra : (TItem.absorb lbl x, d) ∈ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off)) →
+        (TItem.squeeze k, d') ∈ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off)) → False :=
       fun h1 h2 => (hkind _ h1).mpr ((hkind _ h2).mp trivial)
-    have hEq' : (τ.map (toTE (toTK R L)) ++ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L))).take j
+    have hEq' : (τ.map (toTE (toTK R L off)) ++ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off))).take j
         = e₁ ++ (TItem.absorb lbl x, d) :: e₂ := by
       rw [← List.map_append]
       exact hEq
-    have hM : τ.map (toTE (toTK R L)) ++ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L))
-        = e₁ ++ ((TItem.absorb lbl x, d) :: (e₂ ++ (τ.map (toTE (toTK R L))
-          ++ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L))).drop j)) := by
-      conv_lhs => rw [← List.take_append_drop j (τ.map (toTE (toTK R L))
-        ++ ((stepsN R L W hW hW64).ents it ds).map (toTE (toTK R L)))]
+    have hM : τ.map (toTE (toTK R L off)) ++ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off))
+        = e₁ ++ ((TItem.absorb lbl x, d) :: (e₂ ++ (τ.map (toTE (toTK R L off))
+          ++ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off))).drop j)) := by
+      conv_lhs => rw [← List.take_append_drop j (τ.map (toTE (toTK R L off))
+        ++ ((stepsK R L off W hW hW64).ents it ds).map (toTE (toTK R L off)))]
       rw [hEq']
       simp
     rcases List.append_eq_append_iff.mp hM with ⟨a', -, h2⟩ | ⟨c', h1, h2⟩
@@ -472,7 +526,7 @@ theorem hgy_nest (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k �
     (a i : ℕ) (k : Option Dig) (lbl : List UInt8) (hlab : Rr.lab i = keyBytes k ++ lbl) (hm : Rr.hasMsg i = true)
     {M E ν γ : Type} [Field E] (A : OC (QB L) Dig γ) (dec : List UInt8 → M) (rootOf : M → Option Dig)
     (hrootOf : ∀ x r, rootOf (dec x) = some r → x = r.toList) (xW2 : List (QB L × Dig) → Dig → ν → E) (s : ℕ) :
-    JFamEq (nestEncB R key0 domain hs L hL) (toTK R L) (stepsN R L W hW hW64) s
+    JFamEq (nestEncB R key0 domain hs L hL) (toTK R L off) (stepsK R L off W hW hW64) s
       (fun P Lr => (cRd Rr WR (Lr.drop a)).map
         (fun st => (st.1[i]?).map (fun r => ZK60.B6b.gYlog (absLbl lbl) rootOf xW2 (proverLog A P) (dec r.1)))) := by
   intro H P P' τ qs hc _ hq hpre _ Lr hLr
@@ -489,11 +543,11 @@ theorem hgy_nest (W : UInt64 → ℕ) (hW : ∀ k, 0 < W k) (hW64 : ∀ k, W k �
       have hsq' : MsgSq (Rr.lab i) x Lr := by
         rw [← List.take_append_drop a Lr]
         exact msgSq_prepend _ _ hsq _
-      obtain ⟨d, hd⟩ := jfam_msgSq_mem R L W hW hW64 τ Lr hLr _ _ hsq'
+      obtain ⟨d, hd⟩ := jfam_msgSq_mem R L off W hW hW64 τ Lr hLr _ _ hsq'
       rw [hlab, hx] at hd
       obtain ⟨⟨it, d'⟩, hit, he⟩ := List.mem_map.mp hd
       simp only [toTE, Prod.mk.injEq] at he
-      obtain ⟨hg, rfl⟩ := nestK_entry_std R L it lbl k r he.1
+      obtain ⟨hg, rfl⟩ := nestK_entry_std R L off it lbl k r he.1
       obtain ⟨y, hy, hy'⟩ := nest_chain_absorb_logged R key0 domain hs L hL H lbl r k hg hc d' hit
       obtain ⟨e, he', rfl⟩ := List.mem_map.mp (hq y hy)
       exact ⟨e, he', hy'⟩
@@ -504,11 +558,11 @@ end W2
 
 section Nest
 
-variable (R : List UInt8 → Bool) (L : ℕ) (key : Option Dig) (domain : List UInt8)
+variable (R : List UInt8 → Bool) (L : ℕ) (off : Option Dig → UInt64) (key : Option Dig) (domain : List UInt8)
   (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
 
 /-- **B5 on J's nest chain**: `first_fs` at the nest chain from the block's start (`nestEncB R key domain ..`), its
-items read with keys (`toTK`), its steps `stepsN`, for a configuration whose log-read fields are the log table and U
+items read with keys and counter offsets (`toTK`), its steps `stepsK`, for a configuration whose log-read fields are the log table and U
 row with the RUN's reader (`hdatB`, `huB`) and the W2 message under the W2-root label (`hgYP`), with the roots named
 in the header's first `s ≤ a₁` entries (`haR`, `hhR`) and round `kr + 1`'s message the W2 root's bytes under
 `keyBytes k ++ lbl` (`hlab`, `hmsg`, `hrootOf`). Every chain premise of `first_fs` is discharged. -/
@@ -527,44 +581,44 @@ theorem first_fs_nest {F μ ν Qc M₁ M₂ Sx : Type} [Field F] [Algebra GF F] 
     (h2 : 2 * J.e < d) (hmca : Code.MCA (LinearMap.range J.enc) J.e J.B) (ha : J.a₁ ≤ J.a₂)
     (hW : ∀ c, 0 < J.W c) (hW64 : ∀ c, J.W c ≤ 2 ^ 64)
     {α : Type} (heads : α → List (NItB R L)) (ℓ : ℕ)
-    (hℓ : ∀ o, ((heads o).flatMap (stepsN R L J.W hW hW64).items).length ≤ ℓ)
-    (s : ℕ) (hs₁ : s < J.a₁) (hhd : ∀ o, (((heads o).take s).flatMap (stepsN R L J.W hW hW64).items).length ≤ s)
+    (hℓ : ∀ o, ((heads o).flatMap (stepsK R L off J.W hW hW64).items).length ≤ ℓ)
+    (s : ℕ) (hs₁ : s < J.a₁) (hhd : ∀ o, (((heads o).take s).flatMap (stepsK R L off J.W hW hW64).items).length ≤ s)
     (haR : ∀ hdr a, aR (J.xOf₁ hdr) = some a → ∃ d, (TItem.absorb (keyBytes key ++ labA) a.toList, d) ∈ hdr.take s)
     (hhR : ∀ hdr r, hR (J.xOf₁ hdr) = some r → ∃ d, (TItem.absorb (keyBytes key ++ labH) r.toList, d) ∈ hdr.take s)
     (q : ℕ) (Aq : OC (QB L) Dig α) (hA : Aq.Bounded q) :
-    prH (fun H => J.a₂ ≤ (cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+    prH (fun H => J.a₂ ≤ (cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
           (heads (Aq.run H))).length
-        ∧ tRem J.W ((cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+        ∧ tRem J.W ((cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
           (heads (Aq.run H))).take J.a₁) = some 0
-        ∧ tRem J.W ((cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+        ∧ tRem J.W ((cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
           (heads (Aq.run H))).take J.a₂) = some 0
         ∧ ¬ ZK60.B6b.FirstSrcGood J.enc J.e
-            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsN R L J.W hW hW64) heads Aq).runLog H).2
-              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsK R L off J.W hW hW64) heads Aq).runLog H).2
+              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
                 (heads (Aq.run H))).take J.a₁))).C
-            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsN R L J.W hW hW64) heads Aq).runLog H).2
-              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsK R L off J.W hW hW64) heads Aq).runLog H).2
+              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
                 (heads (Aq.run H))).take J.a₁))).v
-            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsN R L J.W hW hW64) heads Aq).runLog H).2
-              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H
+            (J.datB (((nestEncB R key domain hs L hL).stepRun (stepsK R L off J.W hW hW64) heads Aq).runLog H).2
+              (J.xOf₁ ((cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H
                 (heads (Aq.run H))).take J.a₁))).V
-        ∧ rdAlive J.W (J.childSub (((nestEncB R key domain hs L hL).stepRun (stepsN R L J.W hW hW64) heads Aq).runLog
-            H).2) (cChain (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) H (heads (Aq.run H))))
+        ∧ rdAlive J.W (J.childSub (((nestEncB R key domain hs L hL).stepRun (stepsK R L off J.W hW hW64) heads Aq).runLog
+            H).2) (cChain (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) H (heads (Aq.run H))))
       ≤ (q : ℝ≥0∞) * max J.errB J.errR + (J.errB + ((J.kr + 3 : ℕ) : ℝ≥0∞) * J.errR)
         + collBound (q + ℓ + 1) Dig + collBound (q + ℓ + 1 + 1) Dig := by
-  have hdat : JFamEq (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) s
+  have hdat : JFamEq (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) s
       (fun P Lr => (J.datB P (J.xOf₁ (Lr.take J.a₁)), J.uB P (J.xOf₁ (Lr.take J.a₁)))) := by
     rw [hdatB, huB]
-    exact hdat_nest R L key domain hs hL tags h64 A U dA dH pos rows Cf vf aR hR _ s J.a₁ hs₁.le J.xOf₁ labA labH
+    exact hdat_nest R L off key domain hs hL tags h64 A U dA dH pos rows Cf vf aR hR _ s J.a₁ hs₁.le J.xOf₁ labA labH
       haR hhR
-  have hgy : JFamEq (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64) s
+  have hgy : JFamEq (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64) s
       (fun P Lr => (cRd J.R₂ J.W (Lr.drop J.a₂)).map
         (fun st => (st.1[J.kr + 1]?).map (fun r => J.gYP P (J.dec₂ r.1)))) := by
     rw [hgYP]
-    exact hgy_nest R L key domain hs hL J.W hW hW64 J.R₂ J.W J.a₂ (J.kr + 1) k lbl hlab hmsg A J.dec₂ rootOf hrootOf
+    exact hgy_nest R L off key domain hs hL J.W hW hW64 J.R₂ J.W J.a₂ (J.kr + 1) k lbl hlab hmsg A J.dec₂ rootOf hrootOf
       xW2 s
-  exact J.first_fs hh henc hd h2 hmca ha hW (nestEncB R key domain hs L hL) (toTK R L) (stepsN R L J.W hW hW64)
-    (stepsK_ok R L J.W hW hW64) heads ℓ hℓ s hs₁ hhd hdat hgy q Aq hA
+  exact J.first_fs hh henc hd h2 hmca ha hW (nestEncB R key domain hs L hL) (toTK R L off) (stepsK R L off J.W hW hW64)
+    (stepsK_ok R L off J.W hW hW64) heads ℓ hℓ s hs₁ hhd hdat hgy q Aq hA
 
 end Nest
 
@@ -581,17 +635,30 @@ def nvDig : Dig := List.Vector.replicate 32 0
 squeeze. -/
 def nvHdr : List (TItem × Dig) := [(TItem.absorb ([0] ++ [7]) nvDig.toList, nvDig), (TItem.squeeze 0, nvDig)]
 
+/-- The fixture's counter offsets: `0` for the unkeyed transcript, `2^40` for a keyed one. -/
+def nvOff : Option Dig → UInt64
+  | none => 0
+  | some _ => 2 ^ 40
+
+/-- A squeeze at counter `0` under key `k`, as a nest item (`L = 64`, no rekey labels). -/
+def nvSq (k : Option Dig) : ZK60.B6b.TowerExec.NItB (fun _ => false) 64 :=
+  ⟨.std k (.squeeze 0), trivial, by decide, fun h => h⟩
+
 /-- The component's non-vacuity (gate convention): the reading premise `haR` of `hroot_nest`/`hdat_nest` HOLDS for the
-statement reader `rootIn` (with `xOf₁ = id`), and its antecedent has a member: on a concrete header `rootIn` reads a
-root; and the premise `hgy_nest` needs of a reading (`MsgSq`: the root's absorb followed by a squeeze) has a member. -/
+statement reader `hdrRoot` (with `xOf₁ = id`), and its antecedent has a member: on a concrete header `hdrRoot` reads a
+root; the premise `hgy_nest` needs of a reading (`MsgSq`: the root's absorb followed by a squeeze) has a member; and
+the per-key offsets separate two transcripts' squeezes at the same counter `0` (`toTK` reads them as `2^40` and `0`).
+-/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Unit
-  premises _ := ∀ (hdr : List (TItem × Dig)) (a : Dig), rootIn none [7] 1 (id hdr) = some a →
+  premises _ := ∀ (hdr : List (TItem × Dig)) (a : Dig), hdrRoot none [7] 1 (id hdr) = some a →
     ∃ d, (TItem.absorb (ZK60.B6b.TowerExec.keyBytes none ++ [7]) a.toList, d) ∈ hdr.take 1
-  honestAccepts _ := rootIn none [7] 1 nvHdr = some nvDig ∧ MsgSq ([0] ++ [7]) nvDig.toList nvHdr
+  honestAccepts _ := hdrRoot none [7] 1 nvHdr = some nvDig ∧ MsgSq ([0] ++ [7]) nvDig.toList nvHdr
+    ∧ toTK (fun _ => false) 64 nvOff (nvSq (some nvDig)) = TItem.squeeze (2 ^ 40)
+    ∧ toTK (fun _ => false) 64 nvOff (nvSq none) = TItem.squeeze 0
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), fun hdr a h => rootIn_mem none [7] 1 hdr a h,
-    ⟨by decide, ⟨[], [(TItem.squeeze 0, nvDig)], nvDig, rfl, 0, nvDig, List.mem_singleton_self _⟩⟩⟩
+  ⟨(), fun hdr a h => hdrRoot_mem none [7] 1 hdr a h,
+    ⟨by decide, ⟨[], [(TItem.squeeze 0, nvDig)], nvDig, rfl, 0, nvDig, List.mem_singleton_self _⟩, rfl, rfl⟩⟩
 
 end ZK60.Lib.SegmentRun.JTowerSound.FirstNest
