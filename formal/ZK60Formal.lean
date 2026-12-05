@@ -805,6 +805,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstGeo
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstDef
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HdrSq
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotN
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.ScN
