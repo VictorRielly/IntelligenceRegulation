@@ -105,3 +105,64 @@ Ruling (B)/(b) (07:33:00Z): windows read the adversary's traced chain and the ru
 3. WinSq (generic `SqX` window core; no coarsening needed on block roots, see Finding 2's extent), then WinRel (nR layered windows), WinLk.
 4. Stage IN-C / OUT-C windows (define draws, LogUp, slots) on the stage roots; IO.
 5. hF per root via `WinF.hF_of_kinds` with `BK nR` / `sum_bkCap`, and the disjointness/sharing check against the tower and later-rung windows.
+
+## Session 3 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (43dbba54c) and `claude/lean-j7-closure` (79bd06f3a); root import
+lines only conflicted, both sides kept (6ec53639a, cb437268f).
+
+### Gated pieces (session 3)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W7 `WinSc.lean`: generic slots' window at any `W` (`scSk`, `scEps`, `scW_win`, `scW_round`, `scW_stab`, `scW_start`); event on J's chain (`scStpOK_left`, `wAgree_opTrace`, `slotsLen_take_le`, `raSlots_len`, `scW_end_J`, `scW_end`); J's four-cut instance (`scJ_win`, `scJ_stab0`, `scJ_heads`, `scJ_event`); fixtures `sc_ok`/`sc_agree`, failure `sc_fail_ok`, `scEps_pos`/`scEps_lt_one` | 508f846a0 (+ 6c9efb689) | j7w-g6 PASSED, 4464 jobs, 269 witnesses, 1000 modules / 39,534 decls, 0 warnings | 9eabc07e4e91d4f685a96943b9b82df2392af257d26ccd0f3f15dd66387cb7b1 |
+| W8 `WinSq.lean`: generic squeeze-run window at any `W` (`sqW_win`, `sqW_round`, `sqW_stab`, `sqW_start`); transfer `sq_a_le`, `sqW_end_ext`; J's chain `jChain_split`, `jHeads`, `sqW_end_J`, `sqW_end`; J's define draws `defJ_win`, `defJ_event` (also each relation layer); J's LogUp `lkJ_win`, `lkJ_event`; fixtures `sq_fix`, failure `sq_fail` | 99a787538 (+ d84191375) | j7w-g7 PASSED, 4465 jobs, 270 witnesses, 1001 modules / 39,556 decls, 0 warnings in WinSq | 58f3bbb6d443d2888f9c5254ddb975bb15229d12ac0094258e904eb5f3f9aef7 |
+
+Window data (block `k`'s root, ruling (b), at any log `RL` with `proverLog A RL = (A.runLog G).2`, e.g. the run log via
+`WinM.mW_proverLog`): heads `headsJ pr L o`, steps `stBJ pr L`, `inW = csIn s`, `hcov = WinCs.csW_cov`.
+* Sc: `St = csSt pr.W (csAt U sched A) (·.1)`, `e = csE pr.W (scSk U sched) (scEps dmax) (·.1)`, `s = hdrLen + 11`
+  (`posH = 10`), `hround = scW_round`, `hstab = scW_stab` with `scJ_win`/`scJ_stab0`, event `scJ_event` from `BlockWinR`
+  at the four-cut `f`. NOTE: from `BlockWinR` (the sumcheck-level win), not from `evSc` at `atG` (`jsc_bound4`'s link
+  goes through `SlotEval`).
+* Define draws / each relation layer: `St = csSt pr.W (sqAt U (ks.map (defSqR (jRootHdr ..) J.P pr.hdrLen absOf Φ dg)) A)`,
+  `e = csE pr.W (sqSk ..) (scEps dmax)`, `s = hdrLen + 11`, `hstab = sqW_stab` with `defJ_win`/`defSqR_stab`, event
+  `defJ_event` from `DefWinR` (premise `0 < J.P.draws k` on `ks`).
+* LogUp: `St = csSt pr.W (sqAt U [lkSqR (jRootHdr ..) pr.hdrLen absOf Alk T mlk] A)`, `e = csE pr.W (sqSk ..) (scEps e)`,
+  `e = |ι| + 2|π| + 2|image T|`, `s = hdrLen + 1` (`posA = 0`), `hstab = sqW_stab` with `lkJ_win`/`lkSqR_stab`, event
+  `lkJ_event` from `LkWinR`.
+
+### Per-root cap table (A1, for `WinF.hF_of_kinds` / `BK nR` / `sum_bkCap`)
+
+| Root | Kind | Window core | Per-step cap |
+|---|---|---|---|
+| block `k` | M | `WinM` | `maskEps (K := K) nFunctionals S` |
+| block `k` | Sc | `WinSc` | `scEps dmax` = `dmax·fibC/|Dig|`, `dmax` the slot schedule's largest degree |
+| block `k` | Rel (each of `nR` layers) | `WinSq` (`defJ_event`) | `scEps dmax_r` (`dg ≤ dmax_r` on the layer's `ks`) |
+| block `k` | Lk | `WinSq` (`lkJ_event`) | `scEps (|ι| + 2|π| + 2|image T|)` |
+| block `k` | IO | not yet | open |
+| IN-C / OUT-C stage roots | defines, LogUp, slots | generic cores of `WinSq` / `WinSc` at the forest's rule | `scEps emax` per kind |
+
+### FINDING 3 (forest data on block roots; for Neon and the closure lane)
+
+The tower's first rung runs on the SAME block transcript after `M` (JBlockM's header: `finish_claims` and the compact
+tower run after `M`; the tower lane's `wJ = wRuns cM (pr.ns ++ [wT, g] ++ ..)`, nest items `NItB` read through
+`toTK offJ`, steps `stepsK`). So on a block root the forest has ONE encoding and ONE rule: the tower lane's nest chain
+with `wJ`, not `chainEncB`/`headsJ`/`stBJ` with `pr.W`, which M, Sc, Sq are stated on (they read only up to `M`'s end).
+What carries over unchanged: the generic cores (`scW_round`, `sqW_round`, `*_stab`, `*_start`) at ANY `W` and steps;
+`wJ = pr.W` up to `cB` and `wJ = 1` below `cM` (`JTowerSound.Widths.wJ_lt`); `WinFz`/`sqW_end_ext` allow ANY extension.
+What is needed: (1) the projection identity: on the block key (`offJ = 0` there) the nest chain's `toTK` items of the
+block's operations are the `chainEncB` chain's items (`toTK` reads `std k (absorb l x)` as `absorb (keyBytes k ++ l) x`,
+so the items' labels differ; whether the links coincide is to check; the squeeze counters agree at offset `0`); (2) the window events re-stated on the
+nest chain's heads. Options: (a) state the block-root windows on the nest chain (re-prove `jChain_split` for the nest
+encoding; the transfer lemmas are reused); (b) keep block-root windows on `chainEncB` and give the closure lane a
+forest with TWO roots per block (`chainEncB` for M/Sc/Sq up to `M`'s end, the nest chain for the tower), if the
+encodings' domains separate (keyed vs unkeyed labels); (c) the closure lane's own forest data decides. Recommendation:
+ask the closure lane which encoding its `Wins` uses on block roots before re-stating.
+
+### Plan (next session)
+1. Neon's ruling on FINDING 3; then re-state the block-root window events on that root's encoding (only the event
+   transfer changes).
+2. Stage IN-C / OUT-C windows: the generic cores at the forest's rule on the stage roots; event transfer by
+   `WinAg.everSt_agree` (with per-key offsets past the last non-unit counter the rule is `1` on the whole stage chain,
+   so no frozen readers are needed), events from `Stages/RunFS` (`jcsf_sq_event`, `jcsf_sq_alive`) and the slots'.
+3. IO window; then the cap table's IO row and the stage rows' numbers.
