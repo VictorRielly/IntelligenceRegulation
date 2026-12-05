@@ -1087,3 +1087,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackEndpoints
 import ZK60Formal.Lib.SegmentRun.JHonest.RunReplay
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
+import ZK60Formal.Lib.SegmentRun.J100.Fp4
+import ZK60Formal.Lib.SegmentRun.J100.Chal4
+import ZK60Formal.Lib.SegmentRun.J100.Budget100
+import ZK60Formal.Lib.SegmentRun.J100.TowerK4
