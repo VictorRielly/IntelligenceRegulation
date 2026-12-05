@@ -303,3 +303,46 @@ of `sqSub_alive`. Then: the stage provers from the replay (`jcRep`, four-cut `jc
    `ssh_hDIC`-family at `jCsIOI`/`jCsIOO`).
 5. Compose into `hIn`/`hOut` of `jrun_knowledge_stages` with explicit errors; then S5 (OUT-C after its head, consuming
    `OutWire`/`Bookends`).
+
+## S4b steps 2c-2e (session 6, 2026-12-05)
+Base: main line merged first (`d13f9a432`, clean merge of `1c8b87fd7`).
+* 2c, `726c017ee` adds `Stages/RunFSO.lean`, root import only `435088f13`. Gate j7s-g9 PASSED (125 witnesses, 856 modules /
+  36,152 declarations, standard axioms; output SHA-256 e579ca0a45e1fe67b2a602d85ed15c0f856397cce291a3b5e170cddc6ca751ba;
+  Astra J10 PASS 03:46:07Z). `jcsf_vwLoc_ΛO`, `jcsf_vwLoc_ΦO` (general `n`; `vwLoc_sshΦO`'s `hdrLen + 9` is slot 0's
+  window, so `n = hdrLen + 8`), **`jcsf_outc_lk_bound`** (`(q·2^16 + 2·2^16)/|K|·…`, `stgLkOut_rbr`, `s = hdrLen + 1`),
+  **`jcsf_outc_defs_bound`** (`sshΦO … (jCsIOO U jcsEv xJ pos)`, `sshDgO`, `ssh_outc_rbr` + `jcso_ioDeg`, `s = hdrLen + 8`,
+  premises `pos < hdrLen + 8`, `n0 ≤ hdrLen + 8`, the family's `StgSame`/`lt` at every index). Fixtures `jcsf_vwLoc_fixO`,
+  `jcsf_termO_lt_one` (no doomed OUT-C state exhibited).
+* 2d, `90eaccb29` adds `Stages/RunDoom.lean`, root import only `0f9ad62bf`. Gate j7s-g10 PASSED (126 witnesses, 857 modules
+  / 36,162 declarations; output SHA-256 087fb26e99cfa3367fc69529fc71869c24504f9b132a7a89d49dcf4b1d5a2dd8). FINDING: both
+  stage covers (`jcsi_hdinX_gen`, `jcso_doomAt`, and the run lemmas built on them) hold for EVERY `hostOf`, `F`; at
+  `jcsfF0` (slot polynomial the constant `C_k/2^{n_k}`) every slot state holds before its first round (`jcsf_sl_alive0`),
+  so the doom is a doomed define draw or LogUp run (`jcsf_doom2`) and **`jcsf_doom_bound`** = defs bound + LogUp bound
+  (union; no slot term). Fixtures `jcsf_sl_alive0_fix`, `jcsf_doom_fix` (doom at `jcsfF0` inhabited at S3b's IN-C reading).
+* 2e, `a5bafaf05` adds `Stages/RunSl.lean`, root import only `ff15ab4c3`. Gate j7s-g11 PASSED (127 witnesses, 858 modules / 36,171 declarations, standard axioms; output SHA-256 5aa071d113297f577db5ac764ca2312fbf6199f4a8e0179839e631c00bfb48c8). **`jcsf_sl_bound`**:
+  Pr[reading ∧ some slot state fails before its first round, at the REAL slot polynomial `F` ∧ `StgTermAtV`] ≤
+  `(q+ℓ+1)·dmax/|K|·(1 + p/2^128)² + collBound (q+ℓ+1) + collBound (q+ℓ+2)` (`fs_code_chain_sound_sched_log` at
+  `stgSchedV`; premises: degrees `< p`, `≤ dmax`, `VwLoc s` of `F`, `s` before every slot window, shape facts within `L`,
+  `hostOf`, `81 ≤ L`); `jcsf_slotStart_of` (outside that event, `StgSlotStartAt`, the form `ssh_defAtV` consumes).
+  Fixtures `jcsf_sl_doom_fix` (a slot over `GF` whose state fails), `jcsf_slterm_lt_one` (`2^64·2^10/|K| < 1`).
+
+## S4b remaining work order (start here next session)
+Why a slot bound is still needed: W16R2 derives the per-outcome fact `StgDefAtV` (`ssh_hDI`/`ssh_hDO`,
+`RunStgShieldInst.lean:70`) from `StgSlotStartAt` at the REAL slot polynomial (`stgFstI`/`stgFstO` = `stgFR … (stgRv …)`)
+and `StgTrueAt` (`ssh_defAtV`), and `StgTermAtV` from `StgTrueAt` (`RunStgAlgPoly.lean`, after `StgTrueAt`).
+1. `StgTrueAt` on J at each stage, by W16R2's split (`RunStgShieldTrue.lean:84`, `ssh_trueAt_of_split`): reader part
+   (`ssh_readI` constant; `ssh_readO` from the verdict byte), claims part `StgClaimsAt` (A/H claims true of the
+   extracted data; the IO claims are exactly what `JStageIOV`, a conjunct of the `hIn`/`hOut` event, supplies), `M` part
+   (`ssh_MAt`/`ssh_run_M`: the mask table extraction, W16R2's Merkle event and `M` entrant, to port at J's stage roots).
+   Then `StgTermAtV` and `StgDefAtV` at J (`ssh_defAtV` with `hslot` from `jcsf_slotStart_of`), and `StgLkAtV` (W16R2's
+   `ssh_hLI`-family).
+2. Stage provers: IN-C's is `jcProver Adv (rep 0)`, whose ops are `preOps T 0 ++ jStageOps 0 (bdig0 0)` (`hrep`, `o.1.1`),
+   i.e. `jcsr_inc_rd`'s reading at `rest := jStageOps 0 …`. Its log is `jcLg4 G ++ R` (`jcProver_log`, `jcRep_log_pre`).
+   Apply `jcsr_inc_doom_run_cl` with `Lg :=` the prover's log; to meet `hIn` (stated at `jcX4`/`jcLg4`) show
+   `jcXr` and the endpoint reading `tokX` (`epxAt … s.inRoot`) agree on `jcLg4 G` and `jcLg4 G ++ R`: J's root and the input
+   root are queried inside `jcLg4 G` (`jcPreR_mem`; the header is in `jcPreR`), so the cuts agree (`cutLog` of an append,
+   `FSOpening.lean` near line 350). OUT-C: a replay through block 26 and OUT-C's frame/head/slots.
+3. Compose `jcsf_doom_bound` + `jcsf_sl_bound` + the `StgTrueAt` failure events into `hIn`/`hOut` of
+   `jrun_knowledge_stages` with explicit errors; `CloseIn` stays a named premise (for every `G`), `EpOkP` open,
+   `vdChk_le` named.
+4. Then S5 (OUT-C after its head, consuming `OutWire`/`Bookends`).
