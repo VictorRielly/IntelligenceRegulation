@@ -804,3 +804,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.Bookends
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlot
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSchedule
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockWire
+import ZK60Formal.Lib.SegmentRun.JHonest.ProverFold
+import ZK60Formal.Lib.SegmentRun.JHonest.WideExec
+import ZK60Formal.Lib.SegmentRun.JHonest.WireRun
+import ZK60Formal.Lib.SegmentRun.JHonest.OwnedEndpoints
+import ZK60Formal.Lib.SegmentRun.JHonest.OwnedBlock
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledProducer
