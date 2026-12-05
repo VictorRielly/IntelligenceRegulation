@@ -261,7 +261,9 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   adaptive heads carry exactly `k` items), `flatMap_items_le`, `stepsK_wd_le`. No new probability argument. Witness
   `JTowerSound.FirstAdapt.nonVacuity` (on `Adapt.lean`'s two-head chain `adHeads` returns `[true, true]` with `hnx`
   met at `s = 2`, and `[]` on a three-head output at `n = 2`). Rulings (Neon 02:53:00Z): `hsq` and "header absorbs not
-  hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts).
+  hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts). Commit `c97a7e439`, gate
+  j7t-g11 PASSED (4283 jobs, NONVACUITY OK 88, AXIOMS OK 819 modules / 35,028 declarations; output SHA-256
+  `e64faadd9899...`); Astra J10 PASS 03:07:44Z.
 
 * B4 seventh piece (session 6, `Widths.lean`, record item 3 (b)): **one width function `wJ`** for J's first-rung
   window: runs from `M`'s counter `cM` = `pr.ns` (M's `1, 2S+2, 64`), the bind's `wT` draws at **`cB = cM + 2S + 67`**,
@@ -279,7 +281,8 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `bindBlock` draws on the block transcript ITSELF (not a clone), so the block transcript's later squeezes continue
   from `cB + wT`; the gap run `g` must then be chosen to match the later rungs' first run (or B7 uses its own `W`).
   Witness `JTowerSound.Widths.nonVacuity` (a rung run with `m2 = 2` parses under the fixture's widths, with `m2 = 3`
-  it does not). No probability bound.
+  it does not). No probability bound. Commit `d65576ada`, gate j7t-g12 PASSED (4284 jobs, NONVACUITY OK 89, AXIOMS OK
+  820 modules / 35,085 declarations; output SHA-256 `1c361b9cf035...`).
 
 * B4 eighth piece (session 6, `AdaptEq.lean`): **`adaptHeads_eq`** / **`adaptHeads_eq_nil`**, the converse of
   `adaptHeads_next`: the adaptive heads ARE a list `hs` (at most `n` heads) when `nxt` returns `hs[i]` on the chain of
@@ -287,7 +290,53 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   This is the faithfulness step for the inclusion (d): with `hs` the verifier's executable heads (a function of the
   prover's output and the oracle) and `nxt` the verifier's next-item function, `first_fs_adapt`'s chain is the
   executable run's chain. Witness `JTowerSound.AdaptEq.nonVacuity` (on `Adapt.lean`'s chain the conditions hold for
-  `[true, true]` at `n = 3` and the heads are that list; `[true]` violates `hstop`). No probability bound.
+  `[true, true]` at `n = 3` and the heads are that list; `[true]` violates `hstop`). No probability bound. Commit
+  `1d8d32a40`, gate j7t-g13 PASSED (4285 jobs, NONVACUITY OK 90, AXIOMS OK 821 modules / 35,090 declarations; output
+  SHA-256 `387ae98b2d61...`). Root imports to add at merge: `...JTowerSound.FirstAdapt`, `...JTowerSound.Widths`,
+  `...JTowerSound.AdaptEq`. Scope note (Astra 03:03:38Z, closure lane 03:11:15Z): the run chain fixes `first` independent
+  of `G` while `firstBlock` takes `H`; the tower bounds are stated per oracle at `firstBlock (liftH G) ..`, so the final
+  specialization must pass `first := firstBlock (liftH G) ..` (or the closure lane's OC representation of it).
+
+* B4 ninth and tenth pieces (session 7; main line merged first at `4fc7fc377`). **`NxtDet.lean`** (item 3 (a), the
+  generic half of `nxtJ`): a HEAD PROGRAM `hf o τ` (the whole head list the verifier would emit, from the prover's output
+  and the digests it reads off the chain so far) gives the next-head function **`nxtOf`** (count the heads the chain
+  carries with `headIdx`, unique by **`itemsLen_lt`**: every step has an item; return the following head);
+  **`adaptHeads_of_stable`**: the adaptive heads of `nxtOf hf` ARE `hs` when `hf` is PREFIX-STABLE on `hs` (run on the
+  chain of `hs`'s first `i` heads it agrees with `hs` on its first `i + 1` heads, every `i ≤ |hs|`), via
+  `adaptHeads_eq_nil`; `stable_const`. Witness: a digest-reading program (`nvHf`: second head = first digest) is
+  prefix-stable on `[true, false]` and the adaptive heads are that list; `[true, true]` is not prefix-stable.
+  **`ChildW.lean`** (item 3 (b')): **`r2w_round`**: `rungRdCode`'s width of round `i ≤ kr + 2` is `wJ … (1 + 2t)` at
+  `oJ + rcJ kr m2 i` (the round's first squeeze counter: `ε` 0, fold `j` at `j`, positions `kr + 1`, BAT `kr + 1 + m2`),
+  so `wB = 1 + 2t` (`rungRdCode.wB`).
+  **GAP FOUND (blocks item 3 (d) as planned, and B7):** `cRdStep` accepts ONE absorb per round (its message); a
+  second absorb before the round's squeezes makes the reader `none`. The executable first rung absorbs, between the
+  positions and the BAT draws, `blockT3`'s scalar target, two items per opened column and `draws`' BAT label (at least
+  two absorbs in round `kr + 2` of `kr + 3`); the later rungs do the same (`laterT3`, `draws`, `B6bTowerExec.replay`).
+  **`rdAlive_two_absorbs`** (with `cRd_two_absorbs_none`): a window that continues with two absorbs before its `n`
+  rounds are read is NOT alive. So `first_fs`'s child event never contains J's accepting runs, and
+  `evFirstSrc ⊆ first_fs_adapt's event ∪ …` is false with the current reader. Fix options (ruling needed, both outside
+  or at the edge of this lane): (E) split the child: `rungCSub` rounds `0 … kr + 1` and a one-round BAT sub-protocol
+  whose window starts at the BAT label (its message), its statement the rung's post-positions state read from its
+  header; the interstitial `blockT3` absorbs then fall where the first reader is frozen and the second has not started
+  (existing reader unchanged; needs an RBR split of `rung_rbrWide` and a three-sub-protocol schedule, ESTIMATE
+  400-800); (F) generalise `cRdStep` (`ExecComposeFS.lean`, not owned): in a round with `hasMsg i = false`, absorbs
+  before its first squeeze are passed over (state unchanged; an absorb then never revives a doomed reading, so
+  `rdAlive_step`'s argument is unchanged), BAT round `hasMsg = false`; ESTIMATE 150-400 plus re-checking every
+  `cRdStep` user. Witness `JTowerSound.ChildW.nonVacuity` (two-round schedule: "message, squeeze" alive; then an
+  interstitial absorb and a message absorb: `none`). Commit `b07b1957a`, gate j7t-g14 PASSED (build 4310 jobs,
+  NONVACUITY OK 115 owned typed witnesses, AXIOMS OK 846 modules / 36,010 declarations, standard axioms only; output
+  SHA-256 `f350563cf875...`). Name scan: all 21 names new. Root imports to add at merge: `...JTowerSound.NxtDet`,
+  `...JTowerSound.ChildW`. Entry posted 03:34:09Z (ruling on (E)/(F) asked; (E) recommended: the list-schedule lift
+  `fs_code_chain_sound_sched_log_pos_step` exists, ESTIMATE revised 300-600).
+* Fix (E) groundwork (`RbrSplit.lean`): **`rbrWide_take`** (the first `m ≤ n` rounds stay `RbrWide`), `stTail` (the
+  tail's state: statement `(x, τ₀)`, doomed only when `τ₀` has `m` rounds and `x`'s state of `τ₀ ++ τ` is doomed),
+  `stTail_nil` (the hand-off: the tail's start state is the head's state of its reading), **`rbrWide_tail`** (rounds
+  `m … n − 1` are `RbrWide` with widths `w (m + i)`, same error). For the first rung: head = `rungCSub`'s rounds
+  `0 … kr + 1` (`m = kr + 2`), tail = the BAT round with the head's reading as statement. Witness
+  `JTowerSound.RbrSplit.nonVacuity` (hand-off at `m = 1` holds and is alive; a two-round continuation is doomed).
+  Neon ruled (E) 03:35:30Z (do not touch `ExecComposeFS.lean`). Gate j7t-g15 PASSED (build 4311 jobs, NONVACUITY OK
+  116, AXIOMS OK 847 modules / 36,019 declarations; output SHA-256 `9a2ead9e5bc5...`). Name scan: 5 names new. Root
+  import to add at merge: `...JTowerSound.RbrSplit`.
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -321,6 +370,18 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    session 6: **`first_fs_adapt`** (`FirstAdapt.lean`: the bound for the adaptive prover, `q + 1 + n·w` queries),
    **`wJ`/`offJ`** with `stpOK_vSJ_bind_off`, `stpOK_rung_off` (`Widths.lean`: item (b) except the child CSub's
    `R₂` itself), **`adaptHeads_eq_nil`** (`AdaptEq.lean`: adaptive heads = a list reproduced by `nxt`).
+   Session 7: **`nxtOf`/`adaptHeads_of_stable`** (`NxtDet.lean`: (a)'s generic half; `nxtJ := nxtOf S hfJ` for J's head
+   program `hfJ`, the prev digests `anchorPrev`/`contextPrev`/`firstPrev` carried in the prover's output by a wrapper
+   prover that queries them, so `hfJ` reads only `o` and `τ`), **`r2w_round`** (`ChildW.lean`: (b')'s widths), and the
+   **BAT-round reader gap** (`rdAlive_two_absorbs`, log above): (d) waits for a ruling on fix (E) or (F).
+   **Next session, if (E) is ruled:** (E1) a three-sub-protocol `jfs_handoff3_fam` (copy `jfs_handoff_fam`,
+   `FirstFS.lean` 84-176, with `handCs3 := [c₁ withRel handRel c₂, c₂ withRel handRel c₃, c₃]` and a `handCs3_frame`
+   modelled on `CodeHandoff.handCs_frame` (`CodeHandoff.lean:72`), via `fs_code_chain_sound_sched_log_pos_step`);
+   (E2) `JFirst` gets the BAT sub-protocol: `c₂ := rungCSub` with `kr + 2` rounds (`rbrWide_take`), `c₃` one round at
+   window `a₃` (the BAT label absorb, its message), statement `(childX (hdr.take a₂), the c₂ reading of hdr.drop a₂)`,
+   state `stTail (kr + 2) rungSt` (`rbrWide_tail`), hand-off by `stTail_nil`; (E3) `first_fs3`, `first_fs_nest3`,
+   `first_fs_adapt3` as the existing chain of wrappers (the bound gains nothing: `Σ n·ε` is unchanged,
+   `(kr + 2)·εR + 1·εR`). ESTIMATE 300-600.
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
