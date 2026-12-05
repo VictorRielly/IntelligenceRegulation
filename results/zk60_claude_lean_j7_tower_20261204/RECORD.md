@@ -240,6 +240,16 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `Link.Stp` list with `Link.StpOK pr.W 0`): `runSteps_nest` at `k = key`, `c = 0`, `off key = 0` puts it on the nest
   chain.
 
+  Commit `478e4e828`, gate j7t-g9 PASSED (build 4268 jobs, NONVACUITY OK 73, AXIOMS OK 804 modules / 34,520
+  declarations; output SHA-256 `25913ecd5e0e...`). Root imports to add at merge: `...JTowerSound.NestOps`,
+  `...JTowerSound.Adapt`. Ruling asked (log 02:50:10Z): `hsq` as a named premise of the tower bound.
+* B4 fifth piece (`NestPre.lean`): **`newKeyed_nest`** (the block's start transcript is the nest chain's start
+  digest), **`blockRun_nest`** (any run of steps of the block's transcript from its start, hashed as `nHeads key 0 ss`
+  expanded by `stepsK`: its state is the chain's last digest and `cChain` is `opTrace` read through `keyE`),
+  **`vSJ_nest`** (the same for `JBlockM.lean`'s `vSJ pr o`, under widths with `W (c + off key) = pr.W c`). Witness
+  `JTowerSound.NestPre.nonVacuity`. Also `toTK`'s docstring now states the offset (Astra 02:26:33Z). Root import to
+  add at merge: `...JTowerSound.NestPre`.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
