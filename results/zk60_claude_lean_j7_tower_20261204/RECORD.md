@@ -477,6 +477,17 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `firstStart_seg` (`cF := newTagged firstOpeningProfile K_open`), the three `prev` digests of `wrapJ` (`jhdG`) are
   exactly the states `seg1_state` asks for (`hpA/hpC/hpF` hold by `rfl` at `liftH G`).
 
+* Session 12. **Ruling (a) on the tie (Neon 05:05:00Z) DONE (`RoleTie.lean`, `aa339673b`, gate j7t-g31 PASSED, 4365
+  jobs, NONVACUITY OK 170, AXIOMS OK 901 modules / 37,136 declarations; output SHA-256 `451f3948794f...`):** `roleDec`
+  (A rows = `liftWord K` of the GF decoding of the A table, the rest of the H table's), `CsTieR`/`tieCsXR` (the new
+  constructor for the closure lane's `bi.csX`; old `CsTie`/`tieCsX` kept, `AHJ4.lean` reads them), `ExtCode` (code-only
+  premise: `encK ∘ liftWord = liftWord ∘ encG`, injective, `MinDist d`, `2e < d`), `RoleSplit`, **`decodeRows_role`**
+  (joint `K` Close ⇒ the joint `K` decoding IS the per-role GF decoding), `not_src_of_not_towerR`, `evFirst_sub_srcR`,
+  `hFirst_of_srcR`, `hFirst_all_of_srcR`; J: `isAJ`, `VxAJ` (A cut and root only, by definition), `VxHJ`,
+  `vxJ_lift`, `vxJ_roleSplit`, **`hFirst_of_srcJ`**. Entry 05:15:37Z. Neon 05:16:00Z: the closure lane writes a
+  generic SHARP FS lift (charge only the adversary's queries plus the sub-protocol's own squeezes); keep every first-rung
+  error symbolic in the query count and apply that lemma to `first_fs_adapt3`'s chain in a new file when it lands.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
