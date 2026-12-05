@@ -337,6 +337,16 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   Neon ruled (E) 03:35:30Z (do not touch `ExecComposeFS.lean`). Gate j7t-g15 PASSED (build 4311 jobs, NONVACUITY OK
   116, AXIOMS OK 847 modules / 36,019 declarations; output SHA-256 `9a2ead9e5bc5...`). Name scan: 5 names new. Root
   import to add at merge: `...JTowerSound.RbrSplit`.
+* Fix (E) step E1 (`Hand3.lean`): `handCs3` (bind released by `handRel` of the rung head, the head by `handRel` of the
+  BAT tail, the tail never), `allSt_three`, `sender_frame` (`CodeHandoff.handCs_frame`'s sender argument, the receiver
+  released by any `r` failing at its window), **`handCs3_frame`** (premise `c₂.a ≤ c₃.a`), **`jfs_handoff3_fam`**
+  (`fs_code_chain_sound_sched_log_pos_step` on `handCs3`, stability on the step family as `jfs_handoff_fam`): for a
+  `q`-query prover, `prH (a₃ ≤ |ch| ∧ the three windows at step ends ∧ ¬ c₁'s start claim ∧ c₃ alive at the end) ≤
+  q·εmax + Σ nᵢεᵢ + collBound (q + ℓ + 1) D + collBound (q + ℓ + 2) D`. Witness `JTowerSound.Hand3.nonVacuity`
+  (windows 1, 2, 3, no rounds, three absorbs: alive with all start claims true; NOT alive with the second's false and
+  the third's true). Gate j7t-g16 PASSED (build 4312 jobs, NONVACUITY OK 117, AXIOMS OK, standard axioms only; output SHA-256
+  `13e6d0351465...`). Name scan: 7 names new (fixture `nvCs`, not `nvC`: base name used in `Adapt.lean`). Root import to
+  add at merge: `...JTowerSound.Hand3`. NEXT: E2 (the BAT tail `c₃` and the head `c₂` with `kr + 2` rounds in `JFirst`), E3.
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -374,7 +384,7 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    program `hfJ`, the prev digests `anchorPrev`/`contextPrev`/`firstPrev` carried in the prover's output by a wrapper
    prover that queries them, so `hfJ` reads only `o` and `τ`), **`r2w_round`** (`ChildW.lean`: (b')'s widths), and the
    **BAT-round reader gap** (`rdAlive_two_absorbs`, log above): (d) waits for a ruling on fix (E) or (F).
-   **Next session, if (E) is ruled:** (E1) a three-sub-protocol `jfs_handoff3_fam` (copy `jfs_handoff_fam`,
+   **Next session ((E) ruled 03:35:30Z; E1 DONE as `Hand3.jfs_handoff3_fam`):** (E1) a three-sub-protocol `jfs_handoff3_fam` (copy `jfs_handoff_fam`,
    `FirstFS.lean` 84-176, with `handCs3 := [c₁ withRel handRel c₂, c₂ withRel handRel c₃, c₃]` and a `handCs3_frame`
    modelled on `CodeHandoff.handCs_frame` (`CodeHandoff.lean:72`), via `fs_code_chain_sound_sched_log_pos_step`);
    (E2) `JFirst` gets the BAT sub-protocol: `c₂ := rungCSub` with `kr + 2` rounds (`rbrWide_take`), `c₃` one round at
