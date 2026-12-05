@@ -1145,6 +1145,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
 import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadback
 import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadbackI
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunSteps
+import ZK60Formal.Lib.SegmentRun.JHonest.OpenerLaws
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
