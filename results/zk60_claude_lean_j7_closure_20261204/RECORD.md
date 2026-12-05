@@ -1079,3 +1079,48 @@ VALUE facts transfer (`jcRepOC_run`, `jcRepOC_runH`, done). Options for Neon:
 4. The forest: `C` (roots for the 26 blocks, the two stages, the towers), `chs` (the verifier's listed chains on the
    frames), `hwin`, `hℓ`, `hnV`, `hB` (`vTotF ≤ B`), `hF` per root (`WinF.hF_of_kinds` with A1 caps), one `Steps`
    (Neon 07:36:30Z: option (1), `pr.W` with per-key counter offsets).
+
+## Session 20 (2026-12-05): the bV analysis, item 2 (composition, RelInst) gated j7c-g53, item 3 first piece (ForestJ)
+* Main line merged at `6e4430c2f` (origin `7e57367d5`, clean).
+* **Analysis (log 07:52:43Z)** of the worker lane's bV finding: chgF is already 0 off links (`chgF_of_ldec_none`); the
+  loss is `chgF_sum_le` charging every prover-side position. Merkle inputs separate from links only by KEY (64-byte
+  messages can parse as absorbs). The replay's own chain queries (about 2^15 at J) are links too. Neon 08:05:30Z
+  APPROVED (1) + (1'): a new-file twin of `chgF_sum_le`/`chgF_forest_le` charging only link-decoding queries, replayed
+  chain steps once at their real error inside B, only the ~54 position-tag squeezes at epsmax; KeySep a NAMED premise
+  with a deployed-constant check at J.
+* **FINDING 3 answer (07:59:22Z; Neon 08:01:00Z option (a))**: one root per block on the key-restricted nest encoding;
+  option (b) is not representable (one link/ldec per forest, start injective).
+* **`RelInst.lean`** (`25391fcd0`, root `01923dad5`; gate j7c-g53 PASSED, 4468 jobs, 273 witnesses, 1004 modules /
+  39,657 declarations, SHA-256 `e4168f885e24a0a468706674c7caa1cd2a23464c58d962b0ca47dff5e789c59a`): `JStW`, `JBW`,
+  `JWin` (185), `jwGood`, `JRelD`, **`jrelD_of_good`** (from `jcCovB`/`jcCovI`), `prH_rel_le`, `iE`..`iJT`,
+  `runAcc_inst_iff`, **`jrun_rel_inst`** (Pr[verifyReceipt accepts and not JRelD] at jrun_sound_inst's bound).
+  Fixture `fxRel`, `fxRel_member`.
+* **`ForestJ.lean`** (`597551ecd`, root `4b200ba37`; gate j7c-g54 PASSED, 4469 jobs, 274 witnesses, 1005 modules / 39,679
+  declarations, SHA-256 `bb729c0095d2997f8a7850d9dfcf6614e1c13b5b2bd747f2313777a48fb7f41d`): `ItF`, `ldecF`, `forestJ` (key-restricted nest
+  encoding as one ChainEncF), `forestJ_ldec_none`, `forestJ_chgF_zero`, `embB`, `forestJ_link_embB` (= chainEncB's
+  link), `forestJ_start`, `lastD_map`, `chainFrom_map`. Fixture: nest decoder decodes under `some d`, forest refuses,
+  forest decodes under `none`.
+
+### Which `bi` instantiates RelInst at the installed record (Neon's 08:06 question)
+NOT the old `jcProver Adv (jcRep … pos0 decIn0 …)` of AsmJ/AsmJF (its ∀G component equations are false at the
+installed record, finding 06:42:26Z). The instance is `bi k := jcBi4R …` with block prover
+`A_k := (runP Adv vOC).bind (ret ∘ f k)`, `vOC` a SINGLE-PASS oracle replay (posOC/jDecInOC/decFrameOC components,
+collecting every block's JOut), `f k` the projection; this is also `IsMWin`'s `Ap.bind (ret ∘ f)`. Premise status:
+`hF`/`hW`/`h24` prover-free (AsmJ). `hBr`: from `RepOC.jcRepOC_runH` (pointwise equations, met at the installed
+record) plus `hblk : JcBlkRepH`, today discharged only by `RepInstH.jcInst_blkRepH` under `hRd` with a G-INDEPENDENT
+`expand` (false at installed); every use reads `hRd G` at the trace's own G, so the twin with `expand` indexed by G is
+mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed decodeFrame IS `jDecFrame` at
+`RetainedFrontier.expand (liftH G)`. `hcsIO`: needs J's matrix `X` and `Xc4` read from the ORACLE replay's log (twin of
+`jcX4`/`jcLg4`, which use pos0/decIn0). The covers `hacc`: window lanes.
+
+### Plan (ordered, next session)
+1. Twin of `chgF_sum_le`/`chgF_forest_le` (ruling (1)+(1')) in a new file; then `run_chain_sound_F`'s twin with the
+   refined charge (new file; RunFS/WinRun untouched).
+2. The single-pass oracle replay `vOC` (all blocks' JOut) with its budget split: link queries (chain steps of the
+   listed chains, position-tag squeezes) vs non-link (decoders, KeySep).
+3. The installed `bi`: G-indexed twin of `jcInst_blkRepH`; installed decodeFrame = jDecFrame at expand (liftH G);
+   `hBr` from `jcRepOC_runH`; `X`/`Xc4` at the oracle replay's log for `hcsIO`.
+4. Forest data on ForestJ: roots (26 blocks, stages, towers) with `st`, `hinj`, `hst`; `Ks`; KeySep at J's deployed
+   constants; `chs`, `hwin`, `hℓ`, `hnV`, `hB`, per-root `hF` (WinF.hF_of_kinds).
+5. Tower lane's `hal` (Neon 08:05:30Z): discharge at J's installed layout at the instance assembly (STOP and escalate
+   on any misaligned part).
