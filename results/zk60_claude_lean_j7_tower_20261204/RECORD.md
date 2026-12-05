@@ -124,6 +124,23 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
 * 9f0b90d60 committed (B1, B6). Astra review 21:39:35Z: B1/B6 correct; record's `W2GoodB` signature fixed to
   `W2GoodB key domain jp A U enc e rowOf colOf Vw2` (no `hs hL`).
 
+* B3 (`Lib/SegmentRun/JTowerSound/Vx.lean`, commit `1c566cfd9`; gate j7t-g3 PASSED: build 4226 jobs, NONVACUITY OK 35
+  owned typed witnesses, AXIOMS OK 760 modules / 32,398 declarations, output SHA-256 `2cfd13bca971...`): the run's
+  cuts are the first rung's extraction cuts (`cutAt_congr`, `absDigC`, `absDigC_iff`, `cutO_absOfC`, `cutsOf_a`,
+  `cutsOf_h`, `cutsOf_m`); the concrete table `colXR`, `wAH` (A's words then H's: `oldCols`' `srcCol` input), `wX`,
+  **`VxJ`**, `UxJ`; outside `EvFirstAH` with reader `absDigC (chainEncB ..)` an accepted A/H column pair is the table's
+  column at `(cutsOf .., rootsOf ..)` (`colXR_a_of_auth`, `colXR_h_of_auth`, `wX_of_auth`) and `srcCol`'s folded and U
+  values are `binLaterRung`'s `folded ρ (VxJ ..) j` and `UxJ .. j` (`vxJ_folded_of_auth`); `mapM_some_mem`,
+  `oldCols_mem`; W2: `xW2J`, **`Vw2J`** (cut at the W2 root's absorb under `absLbl lbl`), `gYlog_vw2J`,
+  `vw2J_of_auth`. Witness `JTowerSound.Vx.nonVacuity` (two readers, same nonempty cut; `wAH` order). No new
+  probability bound (no failure fixture needed). Name scan: all new; `colX` renamed `colXR` (clash with
+  `Link.colX`, `ExtractInstW16.lean`). The gate builds unimported modules, so no root-import commit; at merge add
+  `import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx`.
+* B5 hinge (same file, commit after `1c566cfd9`; gate j7t-g4 PASSED: NONVACUITY OK 35, AXIOMS OK 760 modules /
+  32,402 declarations, output SHA-256 `f0457d929650...`): `vxJ_congr`, **`vxLog`** (the table read from a log: `proverLog A P` cut at the
+  roots a statement names), **`vxLog_stable`** (frozen once both roots' absorbs are logged: `hrd₁`'s table part),
+  **`vxLog_run`** (on the run's log at the prover's roots, `vxLog = VxJ (cutsOf ..) (rootsOf ..)`).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -132,18 +149,21 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
 `(A.runLog G).2` and the verifier's W2 root). `hFirst` reduces to `prH evFirstSrc ≤ εfirst k` (`hFirst_all_of_src`),
 `hLater` to `prH evLaterW2 ≤ εlater k` (`hLater_of_w2`).
 
-1. **B3 `Vx` concrete** (next, 300-600): `Vx cu rt` = A's rows then H's rows (padded to `2^kr`) of the columns
-   `(merkleEncV (tags .a/.h) L h64).extractCol cutA/cutH codeLog pos rootA/rootH`, `w2Tab`-style (`0` where none). Needs
-   the cut equality between `cuts3 (absOfC (chainEncB ..))` at `root.toList` (what `Cuts3` holds) and the `Dig`-valued
-   `cutAt absOf' root` of `firstA/H_auth_eq_extracted` (`B6bFirstAH.lean`): a lemma `cutAt` agrees when
-   `absOf' y = (absOfC y).bind ofBytes` and `toList` is injective on digests. Also `Vw2 := fun P r => w2Tab rd pos
-   (w2ColX tags L h64 depth P r)` (`B6bFirstRoot`/`B6bFirstW2`).
+1. **B3 `Vx` concrete: DONE** (`Lib/SegmentRun/JTowerSound/Vx.lean`, see the log below). Exports for the closure
+   lane: `Vx := VxJ tags L h64 dA dH pos kr rows` (A's words then H's, `srcTab`; `dA = G.a.codeLog`, `dH =
+   G.h.codeLog`, `rows = G.a.rows + G.h.rows`, `kr = G.k`, `pos : ι → ℕ` the code positions) and
+   `Vw2 := Vw2J tags L h64 lbl rd pos depth` (`lbl` = the W2-root label, `rekeyR_w2Root_block`).
 2. **B5 first-rung FS assembly** (300-600): instantiate `CodeHandoffStep.fs_code_handoff_log_pos_step` with
    `c₁ := bindCSub` (`B6bFirstFS`), `c₂ := rungCSubLog` (`B6bFirstLog`), `C := nestEncB` (`B6bFirstChain`), `hS` from
    `stepsN_ok`, `hR₁/hR₂` from `bindCSub_rbr`/`rungCSubLog_rbr`, `hsk` from `rungCSubLog_sk`, `hrd₂` from
    `rungSt_log_stable` + `gYlog_stable_of_cRd` + `hroot_of_cRd`, `hhand` from the bind's output statement = the
    child's `Good`. Result: `q·εmax + (εbind + (kf+3)·εrung) + collBound(q+ℓ+1) Dig + collBound(q+ℓ+2) Dig` on the
-   chain event "bind enters with `¬FirstSrcGood`, child alive at the end". Do NOT use `first_nest_sound*`,
+   chain event "bind enters with `¬FirstSrcGood`, child alive at the end". **B3 finding for B5:** the bind's and the
+   rung's statements must read the source table from the LOG (`vxLog` on `proverLog A P` at the roots the header
+   names; `vxLog_stable` is `hrd₁`'s table part, `vxLog_run` identifies it with `VxJ (cutsOf ..) (rootsOf ..)` on the
+   run's own log). `rungCSubLog` lets only `gY` depend on the log, its `dat` (the rung's `V`, `u`, `T`) is fixed, so
+   `hhand` (the rung's start `Good` = the bind's output statement on the SAME `V`) needs `rungCSub` with `dat P` and
+   `gY := gYlog .. (proverLog A P)`, and `hrd₂` then combines `vxLog_stable` with `rungSt_log_stable`. Do NOT use `first_nest_sound*`,
    `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
 3. **B4 executable → chain** (1000-2500): from `towerStep_w2`'s unfolding and `firstBlockReplay_eq_some_iff`
    (`B6bFirstExecSpec`), show `evFirstSrc ⊆` (B5's chain event) ∪ (A/H extraction failure, `firstAH_code_extract_fail`)

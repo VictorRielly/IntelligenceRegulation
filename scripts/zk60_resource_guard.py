@@ -163,6 +163,12 @@ READY_GRACE_SECS = 5.0
 # poll) or ZK60_GUARD_FIFO=1 (this process).  ZK60_GUARD_FIFO=0 keeps this process
 # out of the queue even when the file exists.
 FIFO_ENV = os.environ.get("ZK60_GUARD_FIFO", "")
+# Concurrent build slots (2026-12-04).  Default 1 (legacy strict single-slot).
+# Write an integer > 1 to `<state>/build_slots` (all guards, at their next poll)
+# or set ZK60_GUARD_BUILD_SLOTS=N (=1 opts one process back to single-slot).
+# Only `build` jobs share slots (via LOCK_SH on heavy/build locks); `cpu`, `gpu`,
+# and legacy flock wrappers keep strict LOCK_EX mutual exclusion and FIFO priority.
+BUILD_SLOTS_ENV = os.environ.get("ZK60_GUARD_BUILD_SLOTS", "")
 
 
 def _env_gib(name: str, default: float) -> float:
@@ -818,7 +824,10 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
     mem = meminfo()
     reasons: list[tuple[str, str]] = []
     live = _live_jobs(jobs_dir)
+    slots = _build_slots()
     live_heavy = any(j["class"] in HEAVY_CLASSES for j in live)
+    live_builds = sum(1 for j in live if j["class"] == "build")
+    live_nonbuild_heavy = any(j["class"] in ("cpu", "gpu") for j in live)
     # A GPU job waiting behind a registered GPU holder can keep its ticket
     # while that holder is still consuming VRAM. Only let it precede a runnable
     # newcomer after the heavy slot opens if telemetry independently clears.
@@ -873,11 +882,27 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                                         "there first)" if DARWIN else
                                         "(it holds the VM disk and the Windows page file: "
                                         "free space there first)")))
-        if live_heavy:
-            reasons.append(("heavy", "another heavy guarded job is live (one heavy job at a time)"))
-        elif heavy_ahead:
-            who = ", ".join(t["label"] for t in heavy_ahead)
-            reasons.append(("fifo-heavy", f"fifo: an older queued heavy job goes first [{who}]"))
+        if cls == "build" and slots > 1:
+            exclusive_ahead = [t for t in heavy_ahead
+                               if t["class"] != "build" or not t.get("shared_ok", False)]
+            shared_build_ahead = [t for t in heavy_ahead
+                                  if t["class"] == "build" and t.get("shared_ok", False)]
+            if live_nonbuild_heavy:
+                reasons.append(("heavy", "another heavy guarded job is live (cpu/gpu is exclusive)"))
+            elif live_builds >= slots:
+                reasons.append(("heavy", f"all {slots} build slots are in use ({live_builds} live builds)"))
+            elif exclusive_ahead:
+                who = ", ".join(t["label"] for t in exclusive_ahead)
+                reasons.append(("fifo-heavy", f"fifo: an older queued exclusive job goes first [{who}]"))
+            elif live_builds + len(shared_build_ahead) >= slots:
+                who = ", ".join(t["label"] for t in shared_build_ahead)
+                reasons.append(("fifo-heavy", f"fifo: older queued build jobs fill remaining slots [{who}]"))
+        else:
+            if live_heavy:
+                reasons.append(("heavy", "another heavy guarded job is live (one heavy job at a time)"))
+            elif heavy_ahead:
+                who = ", ".join(t["label"] for t in heavy_ahead)
+                reasons.append(("fifo-heavy", f"fifo: an older queued heavy job goes first [{who}]"))
     return reasons
 
 
@@ -895,6 +920,20 @@ def _fifo_on() -> bool:
     if FIFO_ENV == "0":
         return False
     return FIFO_ENV == "1" or (STATE_DIR / "fifo.on").exists()
+
+
+def _build_slots() -> int:
+    raw = BUILD_SLOTS_ENV.strip()
+    if not raw:
+        try:
+            raw = (STATE_DIR / "build_slots").read_text().strip()
+        except OSError:
+            return 1
+    try:
+        n = int(raw)
+    except ValueError:
+        return 1
+    return max(1, n)
 
 
 def _queue_ahead(my_name: str | None) -> list[dict]:
@@ -943,7 +982,8 @@ def _queue_ahead(my_name: str | None) -> list[dict]:
                             and t_now - float(t["heartbeat"]) <= TICKET_STALE_SECS):
                         row = {"label": str(t.get("label")), "class": cls,
                                "need_gib": need, "run_id": t.get("run_id"),
-                               "budget_priority": budget_priority, "heavy_order": heavy_order}
+                               "budget_priority": budget_priority, "heavy_order": heavy_order,
+                               "shared_ok": t.get("shared_ok") is True}
                         limit = t.get("gpu_idle_limit_mib")
                         if cls == "gpu" and type(limit) is int and limit >= 0:
                             row["gpu_idle_limit_mib"] = limit
@@ -1041,6 +1081,7 @@ class _Ticket:
         if self.rec["priority_expired"]:
             prio = ordered = False
         self.rec.update(state=state, priority=prio, heavy_order=ordered,
+                        shared_ok=(self.rec["class"] == "build" and _build_slots() > 1),
                         gpu_idle_limit_mib=(vram_idle_mib() if gpu_holder and (prio or ordered) else None),
                         heartbeat=t,
                         reasons=[r[:300] for r in reasons[:6]],
@@ -1070,23 +1111,25 @@ class _Ticket:
         self.name = self.fd = self.path = None
 
 
-def _flock_wait(path: Path, deadline: float | None, what: str, stop: dict, *, try_once: bool = False):
-    """Acquire an exclusive flock on `path`, polling so a timeout or a
-    termination signal can interrupt the wait. Returns the fd, or None on
-    timeout or a failed one-shot try; raises Stopped on a signal."""
+def _flock_wait(path: Path, deadline: float | None, what: str, stop: dict, *,
+                try_once: bool = False, shared: bool = False):
+    """Acquire an exclusive (or shared when `shared=True`) flock on `path`,
+    polling so a timeout or a termination signal can interrupt the wait.
+    Returns the fd, or None on timeout or a failed one-shot try; raises Stopped on a signal."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
     try:
         os.chmod(path, 0o666)
     except OSError:
         pass
+    mode = (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB
     t0, last = now(), 0.0
     while True:
         if stop["sig"]:
             os.close(fd)
             raise Stopped()
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, mode)
             return fd
         except BlockingIOError:
             if try_once or (deadline and now() >= deadline):
@@ -1184,7 +1227,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     t_queue = now()
     ticket = _Ticket(run_id, label, cls, need, time.time_ns(), ident) if FIFO_ENV != "0" else None
 
-    def admit_once(final: bool) -> tuple[list[str], bool]:
+    def admit_once(final: bool, *, shared_locks: bool = False) -> tuple[list[str], bool]:
         """One admission decision under the admission lock.  `final` (no locks needed,
         or all locks held): register the job if admitted.  Otherwise only record the
         verdict.  Returns (reasons, registered)."""
@@ -1193,6 +1236,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         try:
             ahead = _queue_ahead(ticket.name if ticket else None)
             tagged = _admission_reasons(cls, need, jobs_dir, ahead)
+            if final and shared_locks and _build_slots() <= 1:
+                tagged.append(("heavy", "build_slots reduced to 1; reacquiring exclusive lock"))
             reasons = [text for _kind, text in tagged]
             if not reasons and final:
                 rec = {"run_id": run_id, "label": label, "class": cls, "need_gib": need,
@@ -1238,8 +1283,10 @@ def cmd_run(args: argparse.Namespace) -> int:
                     # attempts. This refreshes the ticket without leaving it
                     # stale behind a legacy wrapper holding a flock.
                     try_once = ticket is not None and not ticket.broken and _fifo_on()
+                    use_shared = (cls == "build" and _build_slots() > 1)
                     for name in spec["locks"]:  # order heavy -> build, as always
-                        fd = _flock_wait(LOCKS[name], deadline, str(LOCKS[name]), stop, try_once=try_once)
+                        fd = _flock_wait(LOCKS[name], deadline, str(LOCKS[name]), stop,
+                                         try_once=try_once, shared=use_shared)
                         if fd is None:
                             lock_refusal = f"could not take {LOCKS[name]} within {args.wait_secs:g}s"
                             if not try_once:
@@ -1248,7 +1295,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                             break
                         lock_fds.append(fd)
                     else:
-                        reasons, registered = admit_once(final=True)
+                        reasons, registered = admit_once(final=True, shared_locks=use_shared)
                         if registered:
                             break
                     release_locks()  # release any partial or raced acquisition
@@ -1472,13 +1519,14 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 # ------------------------------------------------------------ status/check --
 
-def _lock_free(p: Path) -> bool | None:
+def _lock_free(p: Path, *, shared: bool = False) -> bool | None:
     try:
         fd = os.open(p, os.O_RDWR | os.O_CREAT, 0o666)
     except OSError:
         return None
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        mode = (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB
+        fcntl.flock(fd, mode)
         fcntl.flock(fd, fcntl.LOCK_UN)
         return True
     except BlockingIOError:
@@ -1519,8 +1567,10 @@ def cmd_status(args: argparse.Namespace) -> int:
     for j in s["live_guarded_jobs"]:
         print(f"  job  {j['label']:<28} {j['class']:<5} need {j['need_gib']:g}G "
               f"since {j['started']}")
+    slots = _build_slots()
+    slots_note = f" (build_slots={slots})" if slots > 1 else ""
     print(f"LOCKS heavy {'free' if s['heavy_lock_free'] else 'HELD'}, "
-          f"build {'free' if s['build_lock_free'] else 'HELD'}")
+          f"build {'free' if s['build_lock_free'] else 'HELD'}{slots_note}")
     print(f"GPU   {s['gpu_used_mib']} of {s['gpu_total_mib']} MiB used"
           if s["gpu_used_mib"] is not None else "GPU   unreadable")
     free = host_drive_free_gib()  # text only: the JSON keeps the S3 status shape
@@ -1543,8 +1593,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         return 1
     jobs_dir = _ensure_dirs()
     reasons = admission_verdict(args.cls, need, jobs_dir, _queue_ahead(None))
+    use_shared = (args.cls == "build" and _build_slots() > 1)
     for name in spec["locks"]:
-        if _lock_free(LOCKS[name]) is False:
+        if _lock_free(LOCKS[name], shared=use_shared) is False:
             reasons.append(f"{LOCKS[name]} is held")
     if reasons:
         print("WOULD WAIT/REFUSE: " + "; ".join(reasons))
