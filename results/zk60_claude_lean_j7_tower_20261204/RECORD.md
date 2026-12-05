@@ -469,6 +469,13 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `jSourceClaims` of the slot loop by the closure lane's `jcSlotsLoopOC_run` (as in `SrcRep.jcSrcRep`), and `prevA` with
   `bindBlock`'s anchor needs `outer.key = some pk`. Tie finding (closure 04:54:04Z, option (a) per-role GF decoding)
   awaits Neon; impact reported (JTowerSound.lean's `CsTie`/`evFirstSrc` only).
+  **Item 5, first part (`SegBind.lean`, `e8e645fe6`, gate j7t-g30 PASSED `de0a97dc3a3f...`):** `drawFields_tr`, `anchorPre_key/counter`,
+  `bind_ab`, **`bind_blk`** (an accepting `bindBlock` on the block transcript after `vSJ` has transcript `blkTr` and
+  draws `drawFields` after the four absorbs, `wT = |va| + |vh|`), **`bind_parent`** (its parent is `ancTr`'s state at
+  `cA := anchorPre K_open pk`, block key `some pk`, named premise `hsq`: `blkTr`'s counter is `cnt`), **`context_ctx`**
+  (`context` at that parent is `ctxTr`'s state at `cC := newTagged "b6b-native-tower-plan" K_open`). With
+  `firstStart_seg` (`cF := newTagged firstOpeningProfile K_open`), the three `prev` digests of `wrapJ` (`jhdG`) are
+  exactly the states `seg1_state` asks for (`hpA/hpC/hpF` hold by `rfl` at `liftH G`).
 
 ## Remaining plan (handoff for the next session of this lane)
 
