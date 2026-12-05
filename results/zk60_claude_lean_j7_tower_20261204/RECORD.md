@@ -1352,6 +1352,30 @@ theorem exists.
   FirstCtCov, FirstCtRep; (5) item 4 (whole-chain fixture), B8, the census side event (`Xw (.inl .census)` =
   `RunAcc ∧ ¬ CensusOK`, `CBStg.cbCen_cover`): a bound from J's joint tower in the hFirstJ / hLaterJ form (ask the
   later lane for its later-rung bound in that form).
+* Session 36 (merged origin/perf/zk-batch-optimizations (444acea32), claude/lean-j7-closure ed8f8ecce (BvJ, HopsJ),
+  claude/lean-j7-stages 6037cd15b (CBFix, CBGrd, CBWd); claude/lean-j7-fourcut had nothing new; all clean). The
+  closure lane's twin of `jrun_JH4` at `vOCJsF` (FINDING 14 ruling, 12:40:27Z) has NOT landed; `hcFirst_jB` is
+  generic in the run prover `Ar` and its output type, so it ports to the twin by instantiation (no change).
+  **Item 1 DONE (the assembly)** (`FirstCtAsm.lean`, commit 97d6ee34a, root import 5b48c25bc, gate j7t-g88 PASSED: 4631 jobs, 436 owned witnesses, AXIOMS OK 1167 modules / 42981 declarations, J4/J5 corpus OK, 0 warnings in the new file, SHA-256 2fcc624e..0903): `XwF X0` (guess ∨ collision in the
+  run's log ∨ `X0`), **`hcFirst_jB`** (`ctCoverJ` at `J := jB`: hhd / hhdB from `HdShape`, the bind's false start claim
+  by `bindDoom_st` + `rdJ_forest_take` with `hc := hwB.root_eq`, the per-message conjunct by `hrd_jB` with `hng`/`hnc`
+  from `¬ XwF`), `bad_jb4At` (jrun_JH4's `evFirst` at `jb4At .. b4 G k` IS `hBad`'s form at `bi := b4 k`). Named
+  per-oracle inputs (on `Acc ∧ Bad ∧ ¬ bndOf ∧ ¬ XwF`): `GdLen` (both guards, `a₁ ≤ |τB|`, `a₃ < |τT|`, whole steps at
+  `a₁`, `aT`, `a₃`; owner: closure B's heads parse under `Wrun` once the two windows' heads are concrete),
+  `BindHd` (bind heads = `nHeads key 0 (vSJ pr o ++ Y) ++ r`, parse, fit; owner: whoever fixes the bind window's
+  heads, closure B), `MsgIn` (`hrd_jB`'s `s`, fuel, `hpl`; `hpl` via `hpl_rep` from the closure lane's `rep`),
+  `hbat` (this lane, piece (g)); window-level `hw`, `hwB`, `HdShape` x2, `hwin`; `hcode`, `htie`, `hn'`, `hbiA`.
+  Census request posted to the later-rung lane (hLaterJ at jrun_JH4's instance, `W2GoodJ` at `Vw2A`, joint tags).
+  **Session 36 NEXT (in order):** (1) piece (g) `hbat`: `FirstCtCarry.batCt_carry` at `J := jB` (= LaterChainA's
+  `jJW` when `A := bi.A`, `xW2 := xW2D .. (Vw2A ..)`, `coef := jcCoefJ ..`, `bi.jp.P = jPk ..`), `τN := jXC`,
+  `a₃N := n1J + n2J + wB`, `labB := jfBatLab (some kOpen)`, `P' := (bi.A.runLog G).2 ++ Rl`, `hN` from
+  `batChain_JVA` (`¬ EvFirstAH` from `X0`). `hrun`: `childX` reads only `hdr.take a₁` and the bind's one round from
+  `a₁` (FirstFS.lean:260), so a lemma "childX equal on two headers agreeing through the bind's round" plus
+  `hrd_jB`'s `stM = childX τB` and τB, τN agreeing before the rekey (`cChain_forest` on both, same key and domain)
+  gives it; `hdrop` from `WinNest.cChain_rel` at the rekey's digest; `hd`/`hu` data at the bind's statement
+  (`hrd_jB`'s second conjunct, `First3.bat_st_eq` form); `hy` the W2 message on `P` vs `P'` (`gYlog` stability).
+  (2) joint witnesses (`handCt`, FirstCtCarry/Cov/Rep); (3) item 4 whole-chain fixture; B8; (4) census: hFirstJ at
+  jrun_JH4's instance against the later lane's posted `W2GoodJ`.
 
 ## Remaining plan (handoff for the next session of this lane)
 
