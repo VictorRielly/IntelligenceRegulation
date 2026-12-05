@@ -905,6 +905,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KeySepJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BvJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HopsJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VLogF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinJ4F
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -953,6 +955,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBFor2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBGrd
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBWd
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBFix
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBTw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
