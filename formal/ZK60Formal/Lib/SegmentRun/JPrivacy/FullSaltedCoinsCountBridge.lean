@@ -20,9 +20,11 @@ coin space (`w16b6j-dev-v1`):
      PMF.uniformOfFintype (JCompleteIdealCoins rJ tJ rB tB)` (exact uniform marginal onto M13),
    - `jFullSalted_h512`: `2 ^ 512 ∣ Fintype.card (JFullSaltedCoins rJ tJ rB tB)`.
 
-3. **Zero-Default Salt Installer (`jInstallTowerSalts`, `jInstallFullSaltedDraws`):**
-   Wires ALL 194 Merkle trees' leaf salts AND all Level-1/Level-2 ideal coins from ONE sample
-   `cs : JFullSaltedCoins rJ tJ rB tB` into `ShieldSample.Draws` (with zero `dBase` salts left):
+3. **194-Tree Active Salt Installer (`jInstallTowerSalts`, `jInstallFullSaltedDraws`):**
+   Wires ALL 194 active Profile J Merkle trees' leaf salts AND all Level-1/Level-2 ideal coins from ONE sample
+   `cs : JFullSaltedCoins rJ tJ rB tB` into `ShieldSample.Draws` (retaining `dBase`'s legacy unused `b*`
+   fields in `jIncCoinsToRand` and legacy unused `a*/h*/bnd` fields in `jBlkL2ToRand`, which Profile J
+   replaces with the joint/compact towers):
    - Proves exact leaf-salt recovery for every one of the 194 trees (`TE`, `IN-C A/H`, `OUT-C A/H`,
      all 28 `M` tables, all 5 joint tower trees `src`/`w2`/`w3`/`w4`/`baseMask`, and all `26 × 6`
      block tower trees `a`/`h`/`w2`/`w3`/`w4`/`baseMask`).

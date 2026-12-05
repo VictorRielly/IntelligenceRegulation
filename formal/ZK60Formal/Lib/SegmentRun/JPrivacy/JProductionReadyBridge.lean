@@ -21,17 +21,25 @@ Connects all four D102 Step-7 pillars into the canonical `ZK60.ProductionReadyL`
      discharges `Complete (classifyModelP R) P εc` SOLELY from J8's non-refusal probability
      `1 - εc ≤ prHC (fun H c => (P.prove H () x c).2.isOk)` and honest commitment opening on `.ok`!
 
-3. **Canonical Profile J `ProductionReadyL` Assembly (Ideal + Seeded Native):**
-   - `jFullSalted_productionReadyL`: derives ALL SIX fields of
+3. **Conditional Profile J `ProductionReadyL` Assembly (Ideal + Seeded Native):**
+   - `jFullSalted_productionReadyL`: assembles ALL SIX fields of
      `ProductionReadyL (classifyModelP R) (classifyArithP R) jFullSaltedShieldProtocol (jPublishedLeak R geom) εcTarget εsTarget εsTarget εzkTarget`:
-     - `circuit`: discharged automatically via `shieldU1_circuitIff`,
-     - `complete`: discharged via `jFullSalted_complete_of_nonrefusal`,
-     - `sound`, `binding`: J7 soundness and binding at `εsTarget`,
-     - `zk`, `semantic`: discharged automatically from zero-cardinality `JCausalFSWitness`!
-   - `jFullSalted_seeded_productionReadyL`: simultaneously derives ALL SIX fields of
-     `ProductionReadyL` for ANY seeded native prover `protocolMapCoins jFullSaltedShieldProtocol expand`
-     at `(εcSeeded, εsTarget, εsTarget, fun q R' => Budget.total (jPrivacyBudget ++ Bsamp) ⟨q, R'⟩)`
-     with lossless J7 `KnowledgeSound`/`Binding` transfer and explicit `CoinExpanderIndist` privacy transfer!
+     - `circuit`: discharged outright via `shieldU1_circuitIff`,
+     - `complete`: reduced via `jFullSalted_complete_of_nonrefusal` to caller-supplied J8 non-refusal `hNonRef` + opening `hOpen`,
+     - `sound`, `binding`: caller-supplied J7 `KnowledgeSound` & `Binding` hypotheses (`hSound`, `hBind`) at `εsTarget`,
+     - `zk`, `semantic`: derived via `jFullSalted_zkL_of_causal` from a caller-supplied `W : JCausalFSWitness`
+       (not yet instantiated for Profile J; free protocol parameters `opensIn`/`opensOut`/`Salt`/`fam`/`liftH`/`dBase`
+       also remain parameters until wired to J's concrete instances).
+   - `jFullSalted_ideal_and_seeded_productionReadyL`: simultaneously derives `ProductionReadyL` for ideal
+     `jFullSaltedShieldProtocol` (at D63 targets) and for ANY seeded native prover
+     `protocolMapCoins jFullSaltedShieldProtocol expand` at `(εcSeeded, εsTarget, εsTarget, jPrivacyBudget ++ Bsamp)`
+     from caller-supplied `hNonRefSeeded` and `hSamp : CoinExpanderIndist`.
+   - `jFullSalted_seeded_productionReadyL_d63`: upgrades the seeded native `ProductionReadyL` to exact D63 targets
+     `(εcTarget, εsTarget, εsTarget, εzkTarget)` given explicit arithmetic bounds `εcSeeded ≤ εcTarget` and
+     `∀ q ≤ 2^64, R' ≤ 2^64, Budget.total (jPrivacyBudget ++ Bsamp) ⟨q, R'⟩ ≤ εzkTarget q R'`.
+   NOTE: This module provides the conditional assembly combinator; it does NOT yet establish unconditional D63
+   `ProductionReadyL` for Profile J while `hSound`, `hBind`, `hNonRef`, `hOpen`, `W`, `hSamp`, and target bounds
+   for the deployed seeded expander remain open hypotheses.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.CausalFSCollisionBridge
 
@@ -260,13 +268,14 @@ theorem jFullSalted_seeded_complete_of_nonrefusal {Q D NativeCoins Salt Block Θ
 
 /-! ## 3. Canonical End-to-End Profile J `ProductionReadyL` Assembly (Ideal & Seeded) -/
 
-/-- **End-to-end Ideal Profile J `ProductionReadyL` Assembly Theorem**:
+/-- **Conditional Ideal Profile J `ProductionReadyL` Assembly Theorem**:
 assembles ALL SIX fields of `ProductionReadyL` for `jFullSaltedShieldProtocol` at D63 targets
 `(εcTarget, εsTarget, εsTarget, εzkTarget)` over `jPublishedLeak R geom`:
-- `circuit`: discharged automatically via `shieldU1_circuitIff`,
-- `complete`: discharged via `jFullSalted_complete_of_nonrefusal` (from J8 non-refusal + opening),
-- `sound` & `binding`: from J7 `KnowledgeSound` & `Binding` at `εsTarget`,
-- `zk` & `semantic`: discharged automatically from purely structural zero-cardinality `JCausalFSWitness`! -/
+- `circuit`: discharged outright via `shieldU1_circuitIff`,
+- `complete`: reduced via `jFullSalted_complete_of_nonrefusal` to caller-supplied `hNonRef` + `hOpen`,
+- `sound` & `binding`: caller-supplied J7 `KnowledgeSound` & `Binding` at `εsTarget`,
+- `zk` & `semantic`: derived from caller-supplied `W : JCausalFSWitness` (still open for Profile J;
+  free parameters `opensIn`/`opensOut`/`Salt`/`fam`/`liftH`/`dBase` are explicit inputs). -/
 theorem jFullSalted_productionReadyL {Q Salt Block Θ : Type}
     [DecidableEq Q] [Fintype Q]
     (R : ClassifyRunPublicP shieldS0) (geom : JChunkGeom)
@@ -388,6 +397,82 @@ theorem jFullSalted_ideal_and_seeded_productionReadyL {Q NativeCoins Salt Block 
         binding := protocolMapCoins_binding _ expand εsTarget hBind
         zk := hboth.2.1
         semantic := hboth.2.2 }
+
+/-- **Seeded Native `ProductionReadyL` Target-Bound Upgrade**:
+upgrades `protocolMapCoins jFullSaltedShieldProtocol expand` from `(εcSeeded, jPrivacyBudget ++ Bsamp)`
+to the exact D63 targets `(εcTarget, εsTarget, εsTarget, εzkTarget)` given explicit arithmetic bounds
+`hεc : εcSeeded ≤ εcTarget` and `hεzk : ∀ q ≤ 2^64, R' ≤ 2^64, Budget.total (jPrivacyBudget ++ Bsamp) ⟨q, R'⟩ ≤ εzkTarget q R'`. -/
+theorem jFullSalted_seeded_productionReadyL_d63 {Q NativeCoins Salt Block Θ : Type}
+    [DecidableEq Q] [Fintype Q]
+    [Fintype NativeCoins] [Nonempty NativeCoins] [Inhabited NativeCoins]
+    (R : ClassifyRunPublicP shieldS0) (geom : JChunkGeom)
+    (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
+    (hIn : R.inp.Valid) (hOut : R.out.Valid)
+    (fam : JShieldFamily (Block := Block) (Θ := Θ) R)
+    (liftH : (Q → Dig) → (HIn → Dig))
+    (dBase : ShieldSample.Draws)
+    (rJ : JJointFirstRung) (tJ : JJointTailChain)
+    (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain)
+    (opensIn : (Q → Dig) → Option ℕ → (shieldS0.Tok → ℕ) → Salt → Prop)
+    (opensOut : (Q → Dig) → Option ℕ → Unit → Salt → Prop)
+    (expand : NativeCoins → JFullSaltedCoins rJ tJ rB tB)
+    (εcSeeded : ℝ≥0∞) (Bsamp : PrivacyBudget)
+    (hNonRefSeeded : ∀ x, (classifyModelP R).admissible x →
+      1 - εcSeeded ≤ prHC (fun (H : Q → Dig) (s : NativeCoins) =>
+        ((protocolMapCoins
+          (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+          expand).prove H () x s).2.isOk = true))
+    (hOpen : ∀ x, (classifyModelP R).admissible x →
+      ∀ (H : Q → Dig) (cs : JFullSaltedCoins rJ tJ rB tB),
+      let sr := (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB
+        opensIn opensOut).prove H () x cs
+      sr.2.isOk = true →
+        (∃ r, opensIn H sr.1 x r) ∧ (∃ r, opensOut H sr.1 () r))
+    (hSound : KnowledgeSound (classifyModelP R)
+      (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+      εsTarget)
+    (hBind : Binding (classifyModelP R)
+      (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+      εsTarget)
+    (W : JCausalFSWitness R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+    (hSamp : CoinExpanderIndist
+      (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+      expand (fun q R' => Budget.total Bsamp ⟨q, R'⟩))
+    (hεc : εcSeeded ≤ εcTarget)
+    (hεzk : ∀ q R', q ≤ 2 ^ 64 → R' ≤ 2 ^ 64 →
+      Budget.total (jPrivacyBudget ++ Bsamp) ⟨q, R'⟩ ≤ εzkTarget q R') :
+    let P := jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut
+    ProductionReadyL (classifyModelP R) (classifyArithP R) (protocolMapCoins P expand)
+      (jPublishedLeak R geom) εcTarget εsTarget εsTarget εzkTarget := by
+  have hboth :=
+    jFullSalted_zkL_of_causal R geom hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB
+      opensIn opensOut W expand Bsamp hSamp
+  have hzk : ZeroKnowledgeL (classifyModelP R)
+      (protocolMapCoins
+        (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+        expand) (jPublishedLeak R geom) εzkTarget := by
+    obtain ⟨S, hS⟩ := hboth.2.1
+    refine ⟨S, fun W' q R' Dist hq hR' hW => ?_⟩
+    obtain ⟨h1, h2⟩ := hS W' q R' Dist hq hR' hW
+    exact ⟨h1.trans (add_le_add le_rfl (hεzk q R' hq hR')),
+           h2.trans (add_le_add le_rfl (hεzk q R' hq hR'))⟩
+  have hsem : SemanticHidingL (classifyModelP R)
+      (protocolMapCoins
+        (jFullSaltedShieldProtocol R hR hWeights hIn hOut fam liftH dBase rJ tJ rB tB opensIn opensOut)
+        expand) (jPublishedLeak R geom) (fun q => εzkTarget q 1) := by
+    intro W' μ β g q A hq hA
+    exact (hboth.2.2 W' μ β g q A hq hA).trans
+      (add_le_add le_rfl (hεzk q 1 hq (by decide)))
+  exact
+    { circuit := shieldU1_circuitIff R hR hIn hOut hWeights
+      complete := jFullSalted_seeded_complete_of_nonrefusal R hR hWeights hIn hOut fam liftH dBase
+        rJ tJ rB tB opensIn opensOut expand εcTarget
+        (fun x hadm => (tsub_le_tsub_left hεc 1).trans (hNonRefSeeded x hadm))
+        (fun x hadm H s hok => hOpen x hadm H (expand s) hok)
+      sound := protocolMapCoins_knowledgeSound _ expand εsTarget hSound
+      binding := protocolMapCoins_binding _ expand εsTarget hBind
+      zk := hzk
+      semantic := hsem }
 
 /-! ## 4. Discriminating Negative Control & Owned D103 Non-Vacuity Witness -/
 

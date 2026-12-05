@@ -1,8 +1,9 @@
 /-
-D102 Step 7 — J9 Milestone 18: Exact 194-Tree Binary Merkle DAG & 243,629,886-Point
-Topological Schedule Bridge (`J194TreeMerkleGraphBridge.lean`).
+D102 Step 7 — J9 Milestone 18: Exact 194-Tree Binary Merkle DAG, Stage/Tree-Interleaved
+243,629,886-Point Causal Schedule & Fold-Dependent 2-Tree `FSModel` Witness
+(`J194TreeMerkleGraphBridge.lean`).
 
-Constructs the exact concrete Profile J Fiat–Shamir point DAG matching `Schedule.jZKShape`:
+Constructs the stage/tree-interleaved Profile J Fiat–Shamir point DAG matching `Schedule.jZKShape`:
 
 1. **Exact 194-Tree Internal Merkle Node & Complete Scheduled-Point Indexing:**
    - `JNodeId := Σ t : JTreeId, Fin (2 ^ jTreeDepth t - 1)` with exact cardinality
@@ -15,25 +16,37 @@ Constructs the exact concrete Profile J Fiat–Shamir point DAG matching `Schedu
    - For every tree `t : JTreeId` (`2 ^ d` leaves, `2 ^ d - 1` internal nodes, `d ≥ 11`), maps
      `idx : Fin (2 ^ d - 1)` to 1-indexed binary heap position `p = (2 ^ d - 1) - idx`
      (bottom layer at `idx = 0`, tree root `jTreeRoot t` at `idx = 2 ^ d - 2` / `p = 1`).
-   - Proves for EVERY ONE of the `121,702,206` internal nodes across all 194 trees:
-     - `jNodeLeft_ne_jNodeRight`: distinct children (`2p ≠ 2p + 1`),
-     - `jNodeLeft_same_tree` / `jNodeRight_same_tree`: children stay inside tree `t`.
+   - Proves `jNodeLeft_ne_jNodeRight` across all `121,702,206` internal nodes.
 
-3. **Order-Preserving Topological Equivalence `jPtOrder : JScheduledPt ≃ Fin jZKShape.pts`:**
-   - Uses a polymorphic prefix-sum sigma bijection `sigmaFinEquiv` preserving intra-tree node
-     order (`idx₁ < idx₂ → eNode ⟨t, idx₁⟩ < eNode ⟨t, idx₂⟩`), placing leaves in
-     `[0, leaves)`, nodes in `[leaves, leaves + nodes)`, and chain points in
-     `[leaves + nodes, pts)`.
-   - Proves strict bottom-up causality (`jPtOrder_left_lt_node`, `jPtOrder_right_lt_node`,
-     `jPtOrder_leaf_lt_node`, `jPtOrder_node_lt_chain`, `jPtOrder_left_ne_right`) and EXACT
-     3-way partition cardinalities (`jScheduledKind_card_leaf`, `jScheduledKind_card_node`,
-     `jScheduledKind_card_chain`).
+3. **Explicit Protocol-Ordered 194-Tree Stage/Tree-Interleaved Schedule (`jStageTreeOrder`,
+   `jInterleavedOrder`, `JScheduleOrder`):**
+   - `jStageTreeOrder : JTreeId ≃ Fin 194` orders all 194 trees in Profile J execution order:
+     `TE < IN-C A < IN-C H < M_0 < jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4 <`
+     for each block `k ∈ 0..25`: `blkA k < blkH k < M_{k+1} < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`
+     `< OUT-C A < OUT-C H < M_27`.
+   - For ANY tree order `treeOrd : JTreeId ≃ Fin 194` and ANY chain-point allocation
+     `chainAlloc : Fin 194 → ℕ` summing to `jZKShape.chain = 225,280`, `jInterleavedOrder`
+     interleaves each tree `t`'s points as:
+     `tree t leaves` → `tree t bottom-up Merkle nodes (ending at jTreeRoot t)` →
+     `tree t post-root FS chain steps` → `tree (t+1) leaves`.
+   - Proves strict intra-tree bottom-up causality (`jInterleavedOrder_left_lt_node`,
+     `jInterleavedOrder_right_lt_node`), strict root-before-chain ordering
+     (`jInterleavedOrder_root_lt_chain`), AND strict chain-before-later-tree-leaf ordering
+     (`jInterleavedOrder_chain_lt_later_leaf`), so `W2`/`W3`/`W4` fold leaves causally follow
+     earlier tree roots and their post-root Fiat–Shamir challenges!
+   - `J194DagModelSpec` is parameterized over ANY bottom-up `ord : JScheduleOrder` and upgrades
+     cleanly via `J194DagModelSpec.toCausalFSSpec` → `JPointCountSpec` with exact partition counts
+     (`121,702,400`, `121,702,206`, `225,280`). (Note: `J194DagModelSpec` is not yet instantiated
+     for the full 243,629,886-point executable `jFullSaltedShieldProtocol`.)
 
-4. **Automatic `JCausalFSSpec` & `JPointCountSpec` Discharge for 194-Tree DAG Models:**
-   - `J194DagModelSpec` & `J194DagModelSpec.toCausalFSSpec`: upgrades any 243,629,886-point
-     Profile J `FSModel` respecting the 194-tree DAG (`jNodeLeft`/`jNodeRight`) directly into
-     `JCausalFSSpec` → `JPointCountSpec` → all six counting/ratio bounds (`hK`/`hKc`/`hU`/
-     `hrK`/`hrKc`/`hrKU`), with ZERO manual partition-count or distinct-child proofs!
+4. **Concrete Fold-Dependent 2-Tree `FSModel` + `JCausalFSSpec` Witness & Monolithic Failure:**
+   - Constructs a concrete 7-point 2-tree fold-dependent `FSModel` on `JFullSaltedCoins`
+     (`L₀, L₁, r₀, c₀, L₂(α), L₃(α), r₁`) where Tree 1's fold leaves `L₂, L₃` explicitly depend
+     on FS challenge `α = v c₀` drawn after Tree 0's root `r₀`:
+     - `foldTower2_interleaved_causalSpec`: inhabits `JCausalFSSpec` (and `toPointCountSpec`)
+       under the interleaved schedule;
+     - `foldTower2_monolithic_not_causal`: proves that placing all leaves before chain point `c₀`
+       (the naive monolithic leaf-before-chain order) strictly violates `FSModel.causal`!
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JProductionReadyBridge
 
@@ -129,6 +142,16 @@ private theorem sigmaFinEquiv_mono_same {m : ℕ} (f : Fin m → ℕ) (i : Fin m
     (sigmaFinEquiv f ⟨i, j₁⟩).val < (sigmaFinEquiv f ⟨i, j₂⟩).val := by
   rw [sigmaFinEquiv_val, sigmaFinEquiv_val]
   exact Nat.add_lt_add_left hlt _
+
+private theorem sigmaFinEquiv_lt_of_fst_lt {m : ℕ} (f : Fin m → ℕ)
+    {i₁ i₂ : Fin m} (hi : i₁.val < i₂.val) (j₁ : Fin (f i₁)) (j₂ : Fin (f i₂)) :
+    (sigmaFinEquiv f ⟨i₁, j₁⟩).val < (sigmaFinEquiv f ⟨i₂, j₂⟩).val := by
+  rw [sigmaFinEquiv_val, sigmaFinEquiv_val]
+  have h1 : prefixSum f i₁.val + j₁.val < prefixSum f (i₁.val + 1) := by
+    rw [prefixSum_succ f i₁.val i₁.isLt]
+    exact Nat.add_lt_add_left j₁.isLt _
+  have h2 : prefixSum f (i₁.val + 1) ≤ prefixSum f i₂.val := prefixSum_mono f hi
+  omega
 
 /-! ## 2. Exact 194-Tree Internal Merkle Nodes (`JNodeId`) & 243,629,886 Scheduled Points -/
 
@@ -254,148 +277,390 @@ theorem jNodeLeft_ne_jNodeRight (u : JNodeId) : jNodeLeft u ≠ jNodeRight u := 
   have hc := heapChild_inj _ _ _ _ (hinj heq)
   omega
 
-/-! ## 4. Order-Preserving Topological Equivalence `jPtOrder : JScheduledPt ≃ Fin jZKShape.pts` -/
-
-/-- Tree-index equivalence `JTreeId ≃ Fin 194`. -/
-noncomputable def jTreeFinEquiv : JTreeId ≃ Fin 194 :=
-  Fintype.equivFinOfCardEq (jTreeId_card_eq.trans jTotalTrees_eq)
-
-private noncomputable def jNodeCountFin (i : Fin 194) : ℕ :=
-  2 ^ jTreeDepth (jTreeFinEquiv.symm i) - 1
-
-private theorem jNodeCountFin_sum : (∑ i : Fin 194, jNodeCountFin i) = jZKShape.nodes := by
-  have h1 : (∑ i : Fin 194, jNodeCountFin i) = ∑ t : JTreeId, (2 ^ jTreeDepth t - 1) := by
-    refine Fintype.sum_equiv jTreeFinEquiv.symm _ _ (fun _ => rfl)
-  rw [h1, ← jNodeId_card_eq, Fintype.card_sigma]
-  exact Finset.sum_congr rfl fun t _ => (Fintype.card_fin _).symm
-
-/-- Order-preserving internal-node equivalence `JNodeId ≃ Fin jZKShape.nodes`:
-within every tree `t`, preserves reverse-heap bottom-up order `idx₁ < idx₂`. -/
-noncomputable def jNodeOrder : JNodeId ≃ Fin jZKShape.nodes :=
-  let e1 : JNodeId ≃ (Σ i : Fin 194, Fin (jNodeCountFin i)) :=
-    { toFun := fun ⟨t, idx⟩ =>
-        ⟨jTreeFinEquiv t, cast (by simp [jNodeCountFin]) idx⟩
-      invFun := fun ⟨i, idx⟩ => ⟨jTreeFinEquiv.symm i, idx⟩
-      left_inv := fun ⟨t, idx⟩ => by
-        dsimp only
-        refine Sigma.ext (jTreeFinEquiv.symm_apply_apply t) ?_
-        exact cast_heq _ idx
-      right_inv := fun ⟨i, idx⟩ => by
-        dsimp only
-        refine Sigma.ext (jTreeFinEquiv.apply_symm_apply i) ?_
-        exact cast_heq _ idx }
-  (e1.trans (sigmaFinEquiv jNodeCountFin)).trans (finCongr jNodeCountFin_sum)
-
-private theorem fin_cast_val {a b : ℕ} (h : a = b) (x : Fin a) :
-    (cast (congrArg Fin h) x).val = x.val := by
-  cases h; rfl
-
-private theorem jNodeOrder_mono_same_tree (t : JTreeId)
-    {idx₁ idx₂ : Fin (2 ^ jTreeDepth t - 1)} (hlt : idx₁.val < idx₂.val) :
-    (jNodeOrder ⟨t, idx₁⟩).val < (jNodeOrder ⟨t, idx₂⟩).val := by
-  dsimp only [jNodeOrder, Equiv.trans_apply, finCongr_apply, Fin.val_cast]
-  apply sigmaFinEquiv_mono_same
-  have heq : 2 ^ jTreeDepth t - 1 = jNodeCountFin (jTreeFinEquiv t) := by
-    simp [jNodeCountFin]
-  rw [fin_cast_val heq idx₁, fin_cast_val heq idx₂]
-  exact hlt
-
-/-- Leaf-index equivalence `JLeafId ≃ Fin jZKShape.leaves`. -/
-noncomputable def jLeafOrder : JLeafId ≃ Fin jZKShape.leaves :=
-  Fintype.equivFinOfCardEq jLeafId_card_eq
-
-private theorem jPts_split :
-    jZKShape.leaves + jZKShape.nodes + jZKShape.chain = jZKShape.pts := rfl
-
 /-- Embed `JLeafId ⊕ JNodeId` into `JScheduledPt`. -/
 def embedLN : JLeafId ⊕ JNodeId → JScheduledPt
   | .inl ℓ => .inl ℓ
   | .inr u => .inr (.inl u)
 
-/-- **Complete order-preserving Profile J topological schedule `jPtOrder : JScheduledPt ≃ Fin jZKShape.pts`**:
-places all `121,702,400` leaves in `[0, leaves)`, all `121,702,206` internal Merkle nodes in
-`[leaves, leaves + nodes)` in intra-tree bottom-up order, and all `225,280` chain points in
-`[leaves + nodes, pts)`. -/
-noncomputable def jPtOrder : JScheduledPt ≃ Fin jZKShape.pts :=
-  ((Equiv.sumCongr jLeafOrder (Equiv.sumCongr jNodeOrder (Equiv.refl JChainId))).trans
-    (Equiv.sumCongr (Equiv.refl _) finSumFinEquiv)).trans
-    (finSumFinEquiv.trans (finCongr (by rw [← Nat.add_assoc, jPts_split])))
+private theorem embedLN_inj : Function.Injective embedLN := by
+  intro a b hab
+  cases a <;> cases b
+  · exact congrArg Sum.inl (Sum.inl.inj hab)
+  · cases hab
+  · cases hab
+  · exact congrArg Sum.inr (Sum.inl.inj (Sum.inr.inj hab))
 
-private theorem jPtOrder_leaf_val (ℓ : JLeafId) :
-    (jPtOrder (.inl ℓ)).val = (jLeafOrder ℓ).val := by
-  simp [jPtOrder]
+/-! ## 4. Explicit Protocol-Ordered 194-Tree Stage/Tree-Interleaved Schedule -/
 
-private theorem jPtOrder_node_val (u : JNodeId) :
-    (jPtOrder (.inr (.inl u))).val = jZKShape.leaves + (jNodeOrder u).val := by
-  simp [jPtOrder]
+/-- Explicit protocol-order tree index `JTreeId → Fin 194`:
+- `0..3`: `TE`, `IN-C A`, `IN-C H`, `M_0`,
+- `4..8`: joint tower `jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4`,
+- `9 + 7k .. 9 + 7k + 6` (`k ∈ 0..25`): block `k` in exact rung order
+  `blkA k < blkH k < M_{k+1} < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`,
+- `191..193`: `OUT-C A`, `OUT-C H`, `M_27`. -/
+def jStageTreeIdx : JTreeId → Fin 194
+  | .inl .te => ⟨0, by decide⟩
+  | .inl .inA => ⟨1, by decide⟩
+  | .inl .inH => ⟨2, by decide⟩
+  | .inl (.segM s) =>
+    if h0 : s.val = 0 then ⟨3, by decide⟩
+    else if h27 : s.val = 27 then ⟨193, by decide⟩
+    else ⟨9 + 7 * (s.val - 1) + 2, by have := s.isLt; omega⟩
+  | .inl .outA => ⟨191, by decide⟩
+  | .inl .outH => ⟨192, by decide⟩
+  | .inr .jointSrc => ⟨4, by decide⟩
+  | .inr .jointW2 => ⟨5, by decide⟩
+  | .inr .jointW3 => ⟨6, by decide⟩
+  | .inr .jointBaseMask => ⟨7, by decide⟩
+  | .inr .jointW4 => ⟨8, by decide⟩
+  | .inr (.blkA k) => ⟨9 + 7 * k.val + 0, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkH k) => ⟨9 + 7 * k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW2 k) => ⟨9 + 7 * k.val + 3, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW3 k) => ⟨9 + 7 * k.val + 4, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkBaseMask k) => ⟨9 + 7 * k.val + 5, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW4 k) => ⟨9 + 7 * k.val + 6, by have := k.isLt; change k.val < 26 at this; omega⟩
 
-private theorem jPtOrder_chain_val (c : JChainId) :
-    (jPtOrder (.inr (.inr c))).val = jZKShape.leaves + jZKShape.nodes + c.val := by
-  simp [jPtOrder, Nat.add_assoc]
+/-- Inverse of `jStageTreeIdx`. -/
+def jStageTreeOfIdx (i : Fin 194) : JTreeId :=
+  if h9 : i.val < 9 then
+    if i.val = 0 then .inl .te
+    else if i.val = 1 then .inl .inA
+    else if i.val = 2 then .inl .inH
+    else if i.val = 3 then .inl (.segM ⟨0, by decide⟩)
+    else if i.val = 4 then .inr .jointSrc
+    else if i.val = 5 then .inr .jointW2
+    else if i.val = 6 then .inr .jointW3
+    else if i.val = 7 then .inr .jointBaseMask
+    else .inr .jointW4
+  else if h191 : i.val < 191 then
+    let off := i.val - 9
+    let k : Fin blocks := ⟨off / 7, by change (i.val - 9) / 7 < 26; omega⟩
+    let r := off % 7
+    if r = 0 then .inr (.blkA k)
+    else if r = 1 then .inr (.blkH k)
+    else if r = 2 then .inl (.segM ⟨k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩)
+    else if r = 3 then .inr (.blkW2 k)
+    else if r = 4 then .inr (.blkW3 k)
+    else if r = 5 then .inr (.blkBaseMask k)
+    else .inr (.blkW4 k)
+  else if i.val = 191 then .inl .outA
+  else if i.val = 192 then .inl .outH
+  else .inl (.segM ⟨27, by decide⟩)
 
-/-- Every leaf precedes every internal Merkle node in `jPtOrder`. -/
-theorem jPtOrder_leaf_lt_node (ℓ : JLeafId) (u : JNodeId) :
-    (jPtOrder (.inl ℓ)).val < (jPtOrder (.inr (.inl u))).val := by
-  rw [jPtOrder_leaf_val, jPtOrder_node_val]
-  have := (jLeafOrder ℓ).isLt
+private theorem jStageTree_left_segM : ∀ s : Fin 28,
+    jStageTreeOfIdx (jStageTreeIdx (.inl (.segM s))) = .inl (.segM s) := by decide
+private theorem jStageTree_left_blkA : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkA k))) = .inr (.blkA k) := by decide
+private theorem jStageTree_left_blkH : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkH k))) = .inr (.blkH k) := by decide
+private theorem jStageTree_left_blkW2 : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkW2 k))) = .inr (.blkW2 k) := by decide
+private theorem jStageTree_left_blkW3 : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkW3 k))) = .inr (.blkW3 k) := by decide
+private theorem jStageTree_left_blkBaseMask : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkBaseMask k))) = .inr (.blkBaseMask k) := by decide
+private theorem jStageTree_left_blkW4 : ∀ k : Fin 26,
+    jStageTreeOfIdx (jStageTreeIdx (.inr (.blkW4 k))) = .inr (.blkW4 k) := by decide
+
+/-- **Protocol-ordered 194-tree equivalence `jStageTreeOrder : JTreeId ≃ Fin 194`**. -/
+def jStageTreeOrder : JTreeId ≃ Fin 194 where
+  toFun := jStageTreeIdx
+  invFun := jStageTreeOfIdx
+  left_inv t := by
+    rcases t with t | t
+    · cases t with
+      | te => rfl | inA => rfl | inH => rfl | outA => rfl | outH => rfl
+      | segM s => exact jStageTree_left_segM s
+    · cases t with
+      | jointSrc => rfl | jointW2 => rfl | jointW3 => rfl
+      | jointBaseMask => rfl | jointW4 => rfl
+      | blkA k => exact jStageTree_left_blkA k
+      | blkH k => exact jStageTree_left_blkH k
+      | blkW2 k => exact jStageTree_left_blkW2 k
+      | blkW3 k => exact jStageTree_left_blkW3 k
+      | blkBaseMask k => exact jStageTree_left_blkBaseMask k
+      | blkW4 k => exact jStageTree_left_blkW4 k
+  right_inv := by decide
+
+/-- Joint-tower rung order under `jStageTreeOrder`: `jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4`. -/
+theorem jStageTreeOrder_joint_rungs :
+    (jStageTreeOrder (.inr .jointSrc)).val < (jStageTreeOrder (.inr .jointW2)).val ∧
+    (jStageTreeOrder (.inr .jointW2)).val < (jStageTreeOrder (.inr .jointW3)).val ∧
+    (jStageTreeOrder (.inr .jointW3)).val < (jStageTreeOrder (.inr .jointBaseMask)).val ∧
+    (jStageTreeOrder (.inr .jointBaseMask)).val < (jStageTreeOrder (.inr .jointW4)).val := by
+  decide
+
+/-- Per-block rung order under `jStageTreeOrder`: for every block `k`,
+`blkA k < blkH k < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`. -/
+theorem jStageTreeOrder_blk_rungs (k : Fin blocks) :
+    (jStageTreeOrder (.inr (.blkA k))).val < (jStageTreeOrder (.inr (.blkH k))).val ∧
+    (jStageTreeOrder (.inr (.blkH k))).val < (jStageTreeOrder (.inr (.blkW2 k))).val ∧
+    (jStageTreeOrder (.inr (.blkW2 k))).val < (jStageTreeOrder (.inr (.blkW3 k))).val ∧
+    (jStageTreeOrder (.inr (.blkW3 k))).val < (jStageTreeOrder (.inr (.blkBaseMask k))).val ∧
+    (jStageTreeOrder (.inr (.blkBaseMask k))).val < (jStageTreeOrder (.inr (.blkW4 k))).val := by
+  simp only [jStageTreeOrder, Equiv.coe_fn_mk, jStageTreeIdx]
   omega
 
-/-- Every internal Merkle node precedes every chain point in `jPtOrder`. -/
-theorem jPtOrder_node_lt_chain (u : JNodeId) (c : JChainId) :
-    (jPtOrder (.inr (.inl u))).val < (jPtOrder (.inr (.inr c))).val := by
-  rw [jPtOrder_node_val, jPtOrder_chain_val]
-  have := (jNodeOrder u).isLt
+/-- General bottom-up topological schedule on `JScheduledPt` (any bijection `JScheduledPt ≃ Fin jZKShape.pts`
+respecting intra-tree Merkle child-before-parent order). Does NOT constrain leaves to precede chain points. -/
+structure JScheduleOrder where
+  order : JScheduledPt ≃ Fin jZKShape.pts
+  left_lt : ∀ u : JNodeId, (order (embedLN (jNodeLeft u))).val < (order (.inr (.inl u))).val
+  right_lt : ∀ u : JNodeId, (order (embedLN (jNodeRight u))).val < (order (.inr (.inl u))).val
+
+private abbrev slotSizeOf (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ) (i : Fin 194) : ℕ :=
+  let t := treeOrd.symm i
+  2 ^ jTreeDepth t + (2 ^ jTreeDepth t - 1) + chainAlloc i
+
+private theorem slotSizeOf_sum (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) :
+    (∑ i : Fin 194, slotSizeOf treeOrd chainAlloc i) = jZKShape.pts := by
+  unfold slotSizeOf
+  simp only [Finset.sum_add_distrib]
+  have hL : (∑ i : Fin 194, 2 ^ jTreeDepth (treeOrd.symm i)) = jZKShape.leaves := by
+    have h1 := Fintype.sum_equiv treeOrd.symm (fun i => 2 ^ jTreeDepth (treeOrd.symm i))
+      (fun t => 2 ^ jTreeDepth t) (fun _ => rfl)
+    rw [h1]
+    have h2 := jLeafId_card_eq
+    rw [Fintype.card_sigma] at h2
+    simpa only [Fintype.card_fin] using h2
+  have hN : (∑ i : Fin 194, (2 ^ jTreeDepth (treeOrd.symm i) - 1)) = jZKShape.nodes := by
+    have h1 := Fintype.sum_equiv treeOrd.symm (fun i => 2 ^ jTreeDepth (treeOrd.symm i) - 1)
+      (fun t => 2 ^ jTreeDepth t - 1) (fun _ => rfl)
+    rw [h1]
+    have h2 := jNodeId_card_eq
+    rw [Fintype.card_sigma] at h2
+    simpa only [Fintype.card_fin] using h2
+  rw [hL, hN, hchain]
+  rfl
+
+private def fin3Equiv (a b c : ℕ) : (Fin a ⊕ (Fin b ⊕ Fin c)) ≃ Fin (a + b + c) :=
+  ((Equiv.sumCongr (Equiv.refl (Fin a)) finSumFinEquiv).trans finSumFinEquiv).trans
+    (finCongr (Nat.add_assoc a b c).symm)
+
+private theorem fin3Equiv_inl_val {a b c : ℕ} (x : Fin a) :
+    (fin3Equiv a b c (.inl x)).val = x.val := by
+  simp [fin3Equiv]
+
+private theorem fin3Equiv_inr_inl_val {a b c : ℕ} (y : Fin b) :
+    (fin3Equiv a b c (.inr (.inl y))).val = a + y.val := by
+  simp [fin3Equiv]
+
+private theorem fin3Equiv_inr_inr_val {a b c : ℕ} (z : Fin c) :
+    (fin3Equiv a b c (.inr (.inr z))).val = a + b + z.val := by
+  simp [fin3Equiv, Nat.add_assoc]
+
+private theorem fin_cast_val {a b : ℕ} (h : a = b) (x : Fin a) :
+    (cast (congrArg Fin h) x).val = x.val := by
+  cases h; rfl
+
+/-- **Stage/Tree-Interleaved Bijection `jInterleavedEquiv`** for ANY tree order `treeOrd : JTreeId ≃ Fin 194`
+and ANY chain-point allocation `chainAlloc : Fin 194 → ℕ` summing to `jZKShape.chain = 225,280`:
+places each tree `t`'s leaves, then its bottom-up internal Merkle nodes (ending at `jTreeRoot t`),
+then its `chainAlloc (treeOrd t)` post-root FS chain points, strictly before tree `t+1`'s leaves! -/
+noncomputable def jInterleavedEquiv (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) :
+    JScheduledPt ≃ Fin jZKShape.pts :=
+  let eLeaf : JLeafId ≃ (Σ i : Fin 194, Fin (2 ^ jTreeDepth (treeOrd.symm i))) :=
+    { toFun := fun ⟨t, j⟩ => ⟨treeOrd t, cast (by simp) j⟩
+      invFun := fun ⟨i, j⟩ => ⟨treeOrd.symm i, j⟩
+      left_inv := fun ⟨t, j⟩ => Sigma.ext (treeOrd.symm_apply_apply t) (cast_heq _ j)
+      right_inv := fun ⟨i, j⟩ => Sigma.ext (treeOrd.apply_symm_apply i) (cast_heq _ j) }
+  let eNode : JNodeId ≃ (Σ i : Fin 194, Fin (2 ^ jTreeDepth (treeOrd.symm i) - 1)) :=
+    { toFun := fun ⟨t, j⟩ => ⟨treeOrd t, cast (by simp) j⟩
+      invFun := fun ⟨i, j⟩ => ⟨treeOrd.symm i, j⟩
+      left_inv := fun ⟨t, j⟩ => Sigma.ext (treeOrd.symm_apply_apply t) (cast_heq _ j)
+      right_inv := fun ⟨i, j⟩ => Sigma.ext (treeOrd.apply_symm_apply i) (cast_heq _ j) }
+  let eChain : JChainId ≃ (Σ i : Fin 194, Fin (chainAlloc i)) :=
+    (finCongr hchain.symm).trans (sigmaFinEquiv chainAlloc).symm
+  let eSplit :
+      (Σ i : Fin 194, Fin (2 ^ jTreeDepth (treeOrd.symm i))) ⊕
+        ((Σ i : Fin 194, Fin (2 ^ jTreeDepth (treeOrd.symm i) - 1)) ⊕
+          (Σ i : Fin 194, Fin (chainAlloc i))) ≃
+      (Σ i : Fin 194,
+        Fin (2 ^ jTreeDepth (treeOrd.symm i)) ⊕
+          (Fin (2 ^ jTreeDepth (treeOrd.symm i) - 1) ⊕ Fin (chainAlloc i))) :=
+    { toFun := fun
+        | .inl ⟨i, x⟩ => ⟨i, .inl x⟩
+        | .inr (.inl ⟨i, y⟩) => ⟨i, .inr (.inl y)⟩
+        | .inr (.inr ⟨i, z⟩) => ⟨i, .inr (.inr z)⟩
+      invFun := fun
+        | ⟨i, .inl x⟩ => .inl ⟨i, x⟩
+        | ⟨i, .inr (.inl y)⟩ => .inr (.inl ⟨i, y⟩)
+        | ⟨i, .inr (.inr z)⟩ => .inr (.inr ⟨i, z⟩)
+      left_inv := fun
+        | .inl _ => rfl
+        | .inr (.inl _) => rfl
+        | .inr (.inr _) => rfl
+      right_inv := fun
+        | ⟨_, .inl _⟩ => rfl
+        | ⟨_, .inr (.inl _)⟩ => rfl
+        | ⟨_, .inr (.inr _)⟩ => rfl }
+  let eSlot :
+      (Σ i : Fin 194,
+        Fin (2 ^ jTreeDepth (treeOrd.symm i)) ⊕
+          (Fin (2 ^ jTreeDepth (treeOrd.symm i) - 1) ⊕ Fin (chainAlloc i))) ≃
+      (Σ i : Fin 194, Fin (slotSizeOf treeOrd chainAlloc i)) :=
+    Equiv.sigmaCongrRight fun i =>
+      fin3Equiv (2 ^ jTreeDepth (treeOrd.symm i)) (2 ^ jTreeDepth (treeOrd.symm i) - 1) (chainAlloc i)
+  ((Equiv.sumCongr eLeaf (Equiv.sumCongr eNode eChain)).trans (eSplit.trans eSlot)).trans
+    ((sigmaFinEquiv (slotSizeOf treeOrd chainAlloc)).trans
+      (finCongr (slotSizeOf_sum treeOrd chainAlloc hchain)))
+
+/-- Chain point index corresponding to post-root step `c : Fin (chainAlloc (treeOrd t))` after tree `t`. -/
+noncomputable def jChainOfTree (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain)
+    (t : JTreeId) (c : Fin (chainAlloc (treeOrd t))) : JChainId :=
+  finCongr hchain (sigmaFinEquiv chainAlloc ⟨treeOrd t, c⟩)
+
+private theorem jInterleavedEquiv_leaf_val (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) (ℓ : JLeafId) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (.inl ℓ)).val =
+      prefixSum (slotSizeOf treeOrd chainAlloc) (treeOrd ℓ.1).val + ℓ.2.val := by
+  unfold jInterleavedEquiv
+  simp only [Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl,
+    Equiv.coe_fn_mk, Equiv.sigmaCongrRight_apply, finCongr_apply, Fin.val_cast]
+  rw [sigmaFinEquiv_val, fin3Equiv_inl_val, fin_cast_val (by simp)]
+
+private theorem jInterleavedEquiv_node_val (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) (u : JNodeId) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inl u))).val =
+      prefixSum (slotSizeOf treeOrd chainAlloc) (treeOrd u.1).val +
+        2 ^ jTreeDepth u.1 + u.2.val := by
+  unfold jInterleavedEquiv
+  simp only [Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr,
+    Sum.map_inl, Equiv.coe_fn_mk, Equiv.sigmaCongrRight_apply, finCongr_apply, Fin.val_cast]
+  rw [sigmaFinEquiv_val, fin3Equiv_inr_inl_val, fin_cast_val (by simp), treeOrd.symm_apply_apply]
   omega
 
-/-- **Strict bottom-up causality of left children**: across all `121,702,206` Profile J internal
-Merkle nodes, `(jPtOrder (embedLN (jNodeLeft u))).val < (jPtOrder (.inr (.inl u))).val`. -/
-theorem jPtOrder_left_lt_node (u : JNodeId) :
-    (jPtOrder (embedLN (jNodeLeft u))).val < (jPtOrder (.inr (.inl u))).val := by
+private theorem jInterleavedEquiv_chain_val (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain)
+    (t : JTreeId) (c : Fin (chainAlloc (treeOrd t))) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inr (jChainOfTree treeOrd chainAlloc hchain t c)))).val =
+      prefixSum (slotSizeOf treeOrd chainAlloc) (treeOrd t).val +
+        2 ^ jTreeDepth t + (2 ^ jTreeDepth t - 1) + c.val := by
+  unfold jInterleavedEquiv jChainOfTree
+  simp only [Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inr,
+    Equiv.coe_fn_mk, Equiv.sigmaCongrRight_apply, finCongr_apply, Fin.val_cast]
+  have hcancel :
+      (sigmaFinEquiv chainAlloc).symm
+        (Fin.cast hchain.symm (Fin.cast hchain (sigmaFinEquiv chainAlloc ⟨treeOrd t, c⟩))) =
+        ⟨treeOrd t, c⟩ := by
+    rw [Equiv.symm_apply_eq]
+    ext
+    rfl
+  rw [hcancel]
+  dsimp only
+  rw [sigmaFinEquiv_val, fin3Equiv_inr_inr_val, treeOrd.symm_apply_apply]
+  omega
+
+/-- Strict bottom-up causality of left children under ANY stage/tree-interleaved schedule. -/
+theorem jInterleavedEquiv_left_lt_node (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) (u : JNodeId) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (embedLN (jNodeLeft u))).val <
+      (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inl u))).val := by
   rcases u with ⟨t, idx⟩
   unfold jNodeLeft
   dsimp only
   unfold heapChild
   split_ifs with hlt
   · dsimp only [inTreeLN, embedLN]
-    rw [jPtOrder_node_val, jPtOrder_node_val]
-    refine Nat.add_lt_add_left (jNodeOrder_mono_same_tree t ?_) _
+    rw [jInterleavedEquiv_node_val, jInterleavedEquiv_node_val]
     dsimp only
     have := idx.isLt
     omega
   · dsimp only [inTreeLN, embedLN]
-    exact jPtOrder_leaf_lt_node _ _
+    rw [jInterleavedEquiv_leaf_val, jInterleavedEquiv_node_val]
+    dsimp only
+    have := idx.isLt
+    omega
 
-/-- **Strict bottom-up causality of right children**: across all `121,702,206` Profile J internal
-Merkle nodes, `(jPtOrder (embedLN (jNodeRight u))).val < (jPtOrder (.inr (.inl u))).val`. -/
-theorem jPtOrder_right_lt_node (u : JNodeId) :
-    (jPtOrder (embedLN (jNodeRight u))).val < (jPtOrder (.inr (.inl u))).val := by
+/-- Strict bottom-up causality of right children under ANY stage/tree-interleaved schedule. -/
+theorem jInterleavedEquiv_right_lt_node (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) (u : JNodeId) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (embedLN (jNodeRight u))).val <
+      (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inl u))).val := by
   rcases u with ⟨t, idx⟩
   unfold jNodeRight
   dsimp only
   unfold heapChild
   split_ifs with hlt
   · dsimp only [inTreeLN, embedLN]
-    rw [jPtOrder_node_val, jPtOrder_node_val]
-    refine Nat.add_lt_add_left (jNodeOrder_mono_same_tree t ?_) _
+    rw [jInterleavedEquiv_node_val, jInterleavedEquiv_node_val]
     dsimp only
     have := idx.isLt
     omega
   · dsimp only [inTreeLN, embedLN]
-    exact jPtOrder_leaf_lt_node _ _
+    rw [jInterleavedEquiv_leaf_val, jInterleavedEquiv_node_val]
+    dsimp only
+    have := idx.isLt
+    omega
 
-/-- **Distinct child indices in `Fin jZKShape.pts`** for every one of the `121,702,206` internal nodes. -/
-theorem jPtOrder_left_ne_right (u : JNodeId) :
-    jPtOrder (embedLN (jNodeLeft u)) ≠ jPtOrder (embedLN (jNodeRight u)) := by
-  intro heq
-  have h1 := jPtOrder.injective heq
-  have hinj : Function.Injective embedLN := by
-    intro a b hab
-    cases a <;> cases b
-    · exact congrArg Sum.inl (Sum.inl.inj hab)
-    · cases hab
-    · cases hab
-    · exact congrArg Sum.inr (Sum.inl.inj (Sum.inr.inj hab))
-  exact jNodeLeft_ne_jNodeRight u (hinj h1)
+/-- **Strict root-before-chain causality**: every tree `t`'s Merkle root `jTreeRoot t` strictly
+precedes every post-root chain step assigned to tree `t`. -/
+theorem jInterleavedEquiv_root_lt_chain (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain)
+    (t : JTreeId) (c : Fin (chainAlloc (treeOrd t))) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inl (jTreeRoot t)))).val <
+      (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inr (jChainOfTree treeOrd chainAlloc hchain t c)))).val := by
+  rw [jInterleavedEquiv_node_val, jInterleavedEquiv_chain_val]
+  dsimp only [jTreeRoot]
+  have := two_le_jTreeLeaves t
+  omega
+
+/-- **Strict chain-before-later-tree-leaf causality**: every post-root chain step assigned to
+tree `t₁` strictly precedes EVERY leaf of EVERY later tree `t₂` (`(treeOrd t₁).val < (treeOrd t₂).val`),
+enabling `W2`/`W3`/`W4` fold leaves to depend causally on FS challenges drawn after earlier roots! -/
+theorem jInterleavedEquiv_chain_lt_later_leaf (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain)
+    {t₁ t₂ : JTreeId} (ht : (treeOrd t₁).val < (treeOrd t₂).val)
+    (c : Fin (chainAlloc (treeOrd t₁))) (j : Fin (2 ^ jTreeDepth t₂)) :
+    (jInterleavedEquiv treeOrd chainAlloc hchain (.inr (.inr (jChainOfTree treeOrd chainAlloc hchain t₁ c)))).val <
+      (jInterleavedEquiv treeOrd chainAlloc hchain (.inl ⟨t₂, j⟩)).val := by
+  rw [jInterleavedEquiv_chain_val, jInterleavedEquiv_leaf_val]
+  dsimp only
+  have h1 :
+      prefixSum (slotSizeOf treeOrd chainAlloc) (treeOrd t₁).val +
+          2 ^ jTreeDepth t₁ + (2 ^ jTreeDepth t₁ - 1) + c.val <
+        prefixSum (slotSizeOf treeOrd chainAlloc) ((treeOrd t₁).val + 1) := by
+    rw [prefixSum_succ (slotSizeOf treeOrd chainAlloc) (treeOrd t₁).val (treeOrd t₁).isLt]
+    dsimp only [slotSizeOf]
+    have hEq : (⟨(treeOrd t₁).val, (treeOrd t₁).isLt⟩ : Fin 194) = treeOrd t₁ := Fin.eta _ _
+    rw [hEq, treeOrd.symm_apply_apply]
+    have hc := c.isLt
+    omega
+  have h2 :
+      prefixSum (slotSizeOf treeOrd chainAlloc) ((treeOrd t₁).val + 1) ≤
+        prefixSum (slotSizeOf treeOrd chainAlloc) (treeOrd t₂).val :=
+    prefixSum_mono (slotSizeOf treeOrd chainAlloc) ht
+  omega
+
+/-- Bundle any `(treeOrd, chainAlloc, hchain)` into a `JScheduleOrder`. -/
+noncomputable def jInterleavedOrder (treeOrd : JTreeId ≃ Fin 194) (chainAlloc : Fin 194 → ℕ)
+    (hchain : (∑ i : Fin 194, chainAlloc i) = jZKShape.chain) : JScheduleOrder where
+  order := jInterleavedEquiv treeOrd chainAlloc hchain
+  left_lt := jInterleavedEquiv_left_lt_node treeOrd chainAlloc hchain
+  right_lt := jInterleavedEquiv_right_lt_node treeOrd chainAlloc hchain
+
+/-- Concrete balanced positive post-root chain allocation across all 194 trees:
+`1,162` chain steps after each of the first `46` trees and `1,161` after each of the remaining `148`
+(`46 * 1162 + 148 * 1161 = 225,280 = jZKShape.chain`). -/
+def jDefaultChainAlloc (i : Fin 194) : ℕ :=
+  if i.val < 46 then 1162 else 1161
+
+theorem jDefaultChainAlloc_pos (i : Fin 194) : 0 < jDefaultChainAlloc i := by
+  unfold jDefaultChainAlloc
+  split_ifs <;> omega
+
+theorem jDefaultChainAlloc_sum : (∑ i : Fin 194, jDefaultChainAlloc i) = jZKShape.chain := by
+  have hval : (∑ i : Fin 194, jDefaultChainAlloc i) = 225280 := by decide
+  exact hval.trans jZKShape_counts.2.2.1.symm
+
+/-- Default protocol-ordered stage/tree-interleaved 243,629,886-point schedule on Profile J. -/
+noncomputable def jStageInterleavedOrder : JScheduleOrder :=
+  jInterleavedOrder jStageTreeOrder jDefaultChainAlloc jDefaultChainAlloc_sum
+
+/-! ## 5. Polymorphic 3-Way Partition Counts & General `J194DagModelSpec` -/
 
 /-- Polymorphic 3-way partition classification induced by any equivalence `A ⊕ (B ⊕ C) ≃ N`. -/
 def sum3Kind {A B C N : Type} (e : A ⊕ (B ⊕ C) ≃ N) (i : N) : JPointClass :=
@@ -464,45 +729,38 @@ private theorem sum3Kind_card_chain {A B C N : Type} [Fintype C] [Fintype N]
       | inl _ => rw [hs] at hEq; cases hEq
       | inr c => exact ⟨c, Finset.mem_univ c, by rw [← hs]; exact e.apply_symm_apply i⟩
 
-/-- Scheduled point class of index `i : Fin jZKShape.pts`. -/
-noncomputable def jScheduledKind (i : Fin jZKShape.pts) : JPointClass :=
-  sum3Kind jPtOrder i
+/-- Index map from `JScheduledPt` into `Fin k` for any `ord : JScheduleOrder` and `hk : k = jZKShape.pts`. -/
+noncomputable def JScheduleOrder.orderK (ord : JScheduleOrder) {k : ℕ} (hk : k = jZKShape.pts) :
+    JScheduledPt ≃ Fin k :=
+  ord.order.trans (finCongr hk).symm
 
-/-- Exact leaf count under `jScheduledKind`: `= jZKShape.leaves = 121,702,400`. -/
-theorem jScheduledKind_card_leaf :
-    (univ.filter (fun i : Fin jZKShape.pts => jScheduledKind i = .leaf)).card = jZKShape.leaves :=
-  (sum3Kind_card_leaf jPtOrder).trans jLeafId_card_eq
+/-- Exact leaf count under ANY `ord : JScheduleOrder`: `= jZKShape.leaves = 121,702,400`. -/
+theorem jScheduleOrder_card_leaf (ord : JScheduleOrder) :
+    (univ.filter (fun i : Fin jZKShape.pts => sum3Kind ord.order i = .leaf)).card = jZKShape.leaves :=
+  (sum3Kind_card_leaf ord.order).trans jLeafId_card_eq
 
-/-- Exact internal-node count under `jScheduledKind`: `= jZKShape.nodes = 121,702,206`. -/
-theorem jScheduledKind_card_node :
-    (univ.filter (fun i : Fin jZKShape.pts => jScheduledKind i = .node)).card = jZKShape.nodes :=
-  (sum3Kind_card_node jPtOrder).trans jNodeId_card_eq
+/-- Exact internal-node count under ANY `ord : JScheduleOrder`: `= jZKShape.nodes = 121,702,206`. -/
+theorem jScheduleOrder_card_node (ord : JScheduleOrder) :
+    (univ.filter (fun i : Fin jZKShape.pts => sum3Kind ord.order i = .node)).card = jZKShape.nodes :=
+  (sum3Kind_card_node ord.order).trans jNodeId_card_eq
 
-/-- Exact transcript-chain count under `jScheduledKind`: `= jZKShape.chain = 225,280`. -/
-theorem jScheduledKind_card_chain :
-    (univ.filter (fun i : Fin jZKShape.pts => jScheduledKind i = .chain)).card = jZKShape.chain :=
-  (sum3Kind_card_chain jPtOrder).trans (Fintype.card_fin _)
+/-- Exact chain count under ANY `ord : JScheduleOrder`: `= jZKShape.chain = 225,280`. -/
+theorem jScheduleOrder_card_chain (ord : JScheduleOrder) :
+    (univ.filter (fun i : Fin jZKShape.pts => sum3Kind ord.order i = .chain)).card = jZKShape.chain :=
+  (sum3Kind_card_chain ord.order).trans (Fintype.card_fin _)
 
-/-! ## 5. Automatic `JCausalFSSpec` Discharge for 194-Tree DAG Models -/
-
-/-- Index map from `JScheduledPt` into `Fin k` given `hk : k = jZKShape.pts`. -/
-noncomputable def jPtOrderK {k : ℕ} (hk : k = jZKShape.pts) : JScheduledPt ≃ Fin k :=
-  jPtOrder.trans (finCongr hk).symm
-
-/-- **194-tree Profile J Merkle+Chain DAG realization**:
-for any `FSModel` with `FM.k = jZKShape.pts`, specifies that:
-- Leaf slot `jPtOrderK hk (.inl ℓ)` exposes `jLeafSalt cs ℓ` (independent of earlier leaves & `depFin`),
-- Internal node slot `jPtOrderK hk (.inr (.inl u))` exposes `(v (jNodeLeft u), v (jNodeRight u))`
-  (with `v (jNodeLeft u)` unread by earlier points `j < nodeIdx u`),
-- Chain slot `jPtOrderK hk (.inr (.inr c))` exposes a previous digest `v r` unread by earlier points,
-- Every unopened point (`¬ FM.vis v i`) is a leaf whose salt does not affect `FM.out`.
-Automatically discharges ALL partition counts (`card_leaf`, `card_node`, `card_chain`) and ALL
-`121,702,206` internal-node child-distinctness (`r₁ ≠ r₂`) obligations! -/
+/-- **194-tree Profile J Merkle+Chain DAG realization** parameterized by ANY bottom-up schedule
+`ord : JScheduleOrder` (such as `jStageInterleavedOrder`, where later fold-rung leaves follow
+earlier tree roots and their post-root FS challenges):
+automatically discharges ALL partition counts (`card_leaf`, `card_node`, `card_chain`) and ALL
+`121,702,206` internal-node child-distinctness (`r₁ ≠ r₂`) obligations!
+(Not yet instantiated for the full 243,629,886-point `jFullSaltedShieldProtocol`.) -/
 structure J194DagModelSpec {Q Out : Type} [DecidableEq Q]
     {rJ : JJointFirstRung} {tJ : JJointTailChain}
     {rB : Fin blocks → JBlkFirstRung} {tB : Fin blocks → JBlkTailChain}
     (FM : FSModel Q Dig (shieldS0.Tok → ℕ) (JFullSaltedCoins rJ tJ rB tB) Out)
     (hk : FM.k = jZKShape.pts)
+    (ord : JScheduleOrder)
     (x : shieldS0.Tok → ℕ) (H : Q → Dig) where
   depFin : JFullSaltedCoins rJ tJ rB tB → Finset Q
   hdepSub : ∀ cs q, q ∈ FM.dep x cs → q ∈ depFin cs
@@ -513,8 +771,8 @@ structure J194DagModelSpec {Q Out : Type} [DecidableEq Q]
   hleaf : ∀ ℓ : JLeafId,
     ∃ g : Q → Dig,
       (∀ s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig),
-        g (FM.pts x s.1 H s.2 (jPtOrderK hk (.inl ℓ))) = jLeafSalt s.1 ℓ) ∧
-      (∀ j : Fin FM.k, j.val < (jPtOrderK hk (.inl ℓ)).val →
+        g (FM.pts x s.1 H s.2 (ord.orderK hk (.inl ℓ))) = jLeafSalt s.1 ℓ) ∧
+      (∀ j : Fin FM.k, j.val < (ord.orderK hk (.inl ℓ)).val →
         ∀ (s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig)) (d : Dig),
           FM.pts x (jCoinsSetLeaf s.1 ℓ d) H s.2 j = FM.pts x s.1 H s.2 j) ∧
       (∀ cs d, depFin (jCoinsSetLeaf cs ℓ d) = depFin cs)
@@ -523,83 +781,82 @@ structure J194DagModelSpec {Q Out : Type} [DecidableEq Q]
   hnode : ∀ u : JNodeId,
     ∃ g₁ g₂ : Q → Dig,
       (∀ s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig),
-        g₁ (FM.pts x s.1 H s.2 (jPtOrderK hk (.inr (.inl u)))) =
-          s.2 (jPtOrderK hk (embedLN (jNodeLeft u)))) ∧
+        g₁ (FM.pts x s.1 H s.2 (ord.orderK hk (.inr (.inl u)))) =
+          s.2 (ord.orderK hk (embedLN (jNodeLeft u)))) ∧
       (∀ s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig),
-        g₂ (FM.pts x s.1 H s.2 (jPtOrderK hk (.inr (.inl u)))) =
-          s.2 (jPtOrderK hk (embedLN (jNodeRight u)))) ∧
-      (∀ j : Fin FM.k, j.val < (jPtOrderK hk (.inr (.inl u))).val →
+        g₂ (FM.pts x s.1 H s.2 (ord.orderK hk (.inr (.inl u)))) =
+          s.2 (ord.orderK hk (embedLN (jNodeRight u)))) ∧
+      (∀ j : Fin FM.k, j.val < (ord.orderK hk (.inr (.inl u))).val →
         ∀ (s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig)) (d : Dig),
-          FM.pts x s.1 H (Function.update s.2 (jPtOrderK hk (embedLN (jNodeLeft u))) d) j =
+          FM.pts x s.1 H (Function.update s.2 (ord.orderK hk (embedLN (jNodeLeft u))) d) j =
             FM.pts x s.1 H s.2 j)
   /-- Every chain step `c : JChainId` exposes a causal `v r` unread by earlier points. -/
   hchain : ∀ c : JChainId,
     ∃ (r : Fin FM.k) (g : Q → Dig),
       (∀ s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig),
-        g (FM.pts x s.1 H s.2 (jPtOrderK hk (.inr (.inr c)))) = s.2 r) ∧
-      (∀ j : Fin FM.k, j.val < (jPtOrderK hk (.inr (.inr c))).val →
+        g (FM.pts x s.1 H s.2 (ord.orderK hk (.inr (.inr c)))) = s.2 r) ∧
+      (∀ j : Fin FM.k, j.val < (ord.orderK hk (.inr (.inr c))).val →
         ∀ (s : JFullSaltedCoins rJ tJ rB tB × (Fin FM.k → Dig)) (d : Dig),
           FM.pts x s.1 H (Function.update s.2 r d) j = FM.pts x s.1 H s.2 j)
   /-- Every unopened point (`¬ FM.vis v i`) is a leaf whose salt does not affect `FM.out`. -/
   hhidden : ∀ (v : Fin FM.k → Dig) (i : Fin FM.k), ¬ FM.vis v i →
     ∃ (ℓ : JLeafId) (g : Q → Dig),
-      (jPtOrderK hk).symm i = .inl ℓ ∧
+      (ord.orderK hk).symm i = .inl ℓ ∧
       (∀ cs, g (FM.pts x cs H v i) = jLeafSalt cs ℓ) ∧
       (∀ cs d, FM.out x (jCoinsSetLeaf cs ℓ d) v = FM.out x cs v)
 
-/-- **Automatic upgrade `J194DagModelSpec → JCausalFSSpec`** (discharging all partition counts
-and all `121,702,206` internal-node child-distinctness obligations automatically!). -/
+/-- **Automatic upgrade `J194DagModelSpec → JCausalFSSpec`** for ANY bottom-up `ord : JScheduleOrder`. -/
 noncomputable def J194DagModelSpec.toCausalFSSpec {Q Out : Type} [DecidableEq Q]
     {rJ : JJointFirstRung} {tJ : JJointTailChain}
     {rB : Fin blocks → JBlkFirstRung} {tB : Fin blocks → JBlkTailChain}
     {FM : FSModel Q Dig (shieldS0.Tok → ℕ) (JFullSaltedCoins rJ tJ rB tB) Out}
-    {hk : FM.k = jZKShape.pts}
+    {hk : FM.k = jZKShape.pts} {ord : JScheduleOrder}
     {x : shieldS0.Tok → ℕ} {H : Q → Dig}
-    (D : J194DagModelSpec FM hk x H) : JCausalFSSpec FM x H where
-  kind := sum3Kind (jPtOrderK hk)
-  card_chain := le_of_eq ((sum3Kind_card_chain (jPtOrderK hk)).trans (Fintype.card_fin _))
-  card_leaf := le_of_eq ((sum3Kind_card_leaf (jPtOrderK hk)).trans jLeafId_card_eq)
-  card_node := le_of_eq ((sum3Kind_card_node (jPtOrderK hk)).trans jNodeId_card_eq)
+    (D : J194DagModelSpec FM hk ord x H) : JCausalFSSpec FM x H where
+  kind := sum3Kind (ord.orderK hk)
+  card_chain := le_of_eq ((sum3Kind_card_chain (ord.orderK hk)).trans (Fintype.card_fin _))
+  card_leaf := le_of_eq ((sum3Kind_card_leaf (ord.orderK hk)).trans jLeafId_card_eq)
+  card_node := le_of_eq ((sum3Kind_card_node (ord.orderK hk)).trans jNodeId_card_eq)
   depFin := D.depFin
   hdepSub := D.hdepSub
   mDep := D.mDep
   hmDep := D.hmDep
   hdepCard := D.hdepCard
   hchain i hi := by
-    cases hs : (jPtOrderK hk).symm i with
+    cases hs : (ord.orderK hk).symm i with
     | inl _ => simp only [sum3Kind, hs] at hi; cases hi
     | inr s =>
       cases s with
       | inl _ => simp only [sum3Kind, hs] at hi; cases hi
       | inr c =>
-        have hiEq : i = jPtOrderK hk (.inr (.inr c)) := by
-          rw [← hs]; exact ((jPtOrderK hk).apply_symm_apply i).symm
+        have hiEq : i = ord.orderK hk (.inr (.inr c)) := by
+          rw [← hs]; exact ((ord.orderK hk).apply_symm_apply i).symm
         subst hiEq
         exact D.hchain c
   hleaf i hi := by
-    cases hs : (jPtOrderK hk).symm i with
+    cases hs : (ord.orderK hk).symm i with
     | inl ℓ =>
-      have hiEq : i = jPtOrderK hk (.inl ℓ) := by
-        rw [← hs]; exact ((jPtOrderK hk).apply_symm_apply i).symm
+      have hiEq : i = ord.orderK hk (.inl ℓ) := by
+        rw [← hs]; exact ((ord.orderK hk).apply_symm_apply i).symm
       subst hiEq
       obtain ⟨g, hg, hind, hdep⟩ := D.hleaf ℓ
       exact ⟨ℓ, g, hg, hind, hdep⟩
     | inr s =>
       cases s <;> (simp only [sum3Kind, hs] at hi; cases hi)
   hnode i hi := by
-    cases hs : (jPtOrderK hk).symm i with
+    cases hs : (ord.orderK hk).symm i with
     | inl _ => simp only [sum3Kind, hs] at hi; cases hi
     | inr s =>
       cases s with
       | inl u =>
-        have hiEq : i = jPtOrderK hk (.inr (.inl u)) := by
-          rw [← hs]; exact ((jPtOrderK hk).apply_symm_apply i).symm
+        have hiEq : i = ord.orderK hk (.inr (.inl u)) := by
+          rw [← hs]; exact ((ord.orderK hk).apply_symm_apply i).symm
         subst hiEq
         obtain ⟨g₁, g₂, hg₁, hg₂, hind⟩ := D.hnode u
-        have hne : jPtOrderK hk (embedLN (jNodeLeft u)) ≠ jPtOrderK hk (embedLN (jNodeRight u)) := by
+        have hne : ord.orderK hk (embedLN (jNodeLeft u)) ≠ ord.orderK hk (embedLN (jNodeRight u)) := by
           intro h
-          exact jPtOrder_left_ne_right u ((finCongr hk).symm.injective h)
-        exact ⟨jPtOrderK hk (embedLN (jNodeLeft u)), jPtOrderK hk (embedLN (jNodeRight u)),
+          exact jNodeLeft_ne_jNodeRight u (embedLN_inj ((ord.orderK hk).injective h))
+        exact ⟨ord.orderK hk (embedLN (jNodeLeft u)), ord.orderK hk (embedLN (jNodeRight u)),
           hne, g₁, g₂, hg₁, hg₂, hind⟩
       | inr _ => simp only [sum3Kind, hs] at hi; cases hi
   hhidden v i hi := by
@@ -607,48 +864,365 @@ noncomputable def J194DagModelSpec.toCausalFSSpec {Q Out : Type} [DecidableEq Q]
     refine ⟨?_, ℓ, g, hg, hout⟩
     simp only [sum3Kind, hℓ]
 
-/-! ## 6. Concrete Root-Child Verification & Owned D103 Non-Vacuity Witness -/
+/-! ## 6. Concrete Fold-Dependent 2-Tree `FSModel` Witness & Monolithic Order Counterexample -/
 
-/-- **Concrete Profile J Merkle DAG fixture & discriminating negative control**:
-verifies on real `jTreeRoot (.inr .jointSrc)` (`2^20 = 1,048,576` leaves) and `jTreeRoot (.inl .te)`
-(`2^11 = 2,048` leaves) that:
-1. Total scheduled points = `243,629,886` (`121,702,400` leaves + `121,702,206` nodes + `225,280` chain),
-2. Left and right children of both roots are distinct and strictly precede their parent in `jPtOrder`,
-3. Reversing the child-parent ordering strictly fails (`¬ ((parent).val < (leftChild).val)`). -/
-theorem j194Dag_root_children_fixture :
-    let uJ := jTreeRoot (.inr .jointSrc)
-    let uTE := jTreeRoot (.inl .te)
+private def foldLeaf0 : JLeafId := ⟨.inr .jointSrc, ⟨0, by decide⟩⟩
+private def foldLeaf1 : JLeafId := ⟨.inr .jointSrc, ⟨1, by decide⟩⟩
+private def foldLeaf2 : JLeafId := ⟨.inr .jointW2, ⟨0, by decide⟩⟩
+private def foldLeaf3 : JLeafId := ⟨.inr .jointW2, ⟨1, by decide⟩⟩
+
+private theorem foldLeaves_ne :
+    foldLeaf0 ≠ foldLeaf1 ∧ foldLeaf0 ≠ foldLeaf2 ∧ foldLeaf0 ≠ foldLeaf3 ∧
+    foldLeaf1 ≠ foldLeaf2 ∧ foldLeaf1 ≠ foldLeaf3 ∧ foldLeaf2 ≠ foldLeaf3 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro h <;> cases h
+
+/-- Tagged query space for a concrete 7-point 2-tree fold-dependent Merkle+FS model:
+- `0, 1`: Tree 0 (`jointSrc`) leaves `(salt₀)`, `(salt₁)`,
+- `2`: Tree 0 root node `(v 0, v 1)`,
+- `3`: FS chain squeeze `(v 2)` drawing fold challenge `α := v 3`,
+- `4, 5`: Tree 1 (`jointW2`) fold leaves `(α, salt₂)` and `(α, salt₃)` — **causally dependent on `v 3`!**
+- `6`: Tree 1 root node `(v 4, v 5)`. -/
+private def foldTower2Pts {rJ : JJointFirstRung} {tJ : JJointTailChain}
+    {rB : Fin blocks → JBlkFirstRung} {tB : Fin blocks → JBlkTailChain}
+    (cs : JFullSaltedCoins rJ tJ rB tB) (v : Fin 7 → Dig) (i : Fin 7) :
+    Fin 7 × Dig × Dig :=
+  match i.val with
+  | 0 => (i, jLeafSalt cs foldLeaf0, zeroDig)
+  | 1 => (i, jLeafSalt cs foldLeaf1, zeroDig)
+  | 2 => (i, v ⟨0, by decide⟩, v ⟨1, by decide⟩)
+  | 3 => (i, v ⟨2, by decide⟩, zeroDig)
+  | 4 => (i, v ⟨3, by decide⟩, jLeafSalt cs foldLeaf2)
+  | 5 => (i, v ⟨3, by decide⟩, jLeafSalt cs foldLeaf3)
+  | _ => (i, v ⟨4, by decide⟩, v ⟨5, by decide⟩)
+
+/-- **Concrete 7-point 2-tree fold-dependent `FSModel`** on `JFullSaltedCoins` in stage/tree-interleaved
+order `[L₀, L₁, r₀, c₀, L₂(α), L₃(α), r₁]`: Tree 1's fold leaves `4, 5` explicitly read FS challenge
+`v 3` drawn after Tree 0's root `v 2`, and `FSModel.causal` holds unconditionally! -/
+noncomputable def foldTower2Model
+    (rJ : JJointFirstRung) (tJ : JJointTailChain)
+    (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain) :
+    FSModel (Fin 7 × Dig × Dig) Dig (shieldS0.Tok → ℕ) (JFullSaltedCoins rJ tJ rB tB) Dig where
+  k := 7
+  pts _ cs _ v i := foldTower2Pts cs v i
+  dep _ _ := fun _ => False
+  vis _ i := i.val = 2 ∨ i.val = 3 ∨ i.val = 6
+  out _ _ v := v ⟨6, by decide⟩
+  vp _ _ v i :=
+    match i.val with
+    | 2 => (i, v ⟨0, by decide⟩, v ⟨1, by decide⟩)
+    | 3 => (i, v ⟨2, by decide⟩, zeroDig)
+    | 6 => (i, v ⟨4, by decide⟩, v ⟨5, by decide⟩)
+    | _ => (i, zeroDig, zeroDig)
+  causal _ cs _ v₁ v₂ i hlt := by
+    rcases i with ⟨iv, hilt⟩
+    match iv, hilt with
+    | 0, _ => rfl
+    | 1, _ => rfl
+    | 2, _ =>
+      have h0 : v₁ ⟨0, by decide⟩ = v₂ ⟨0, by decide⟩ := hlt ⟨0, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      have h1 : v₁ ⟨1, by decide⟩ = v₂ ⟨1, by decide⟩ := hlt ⟨1, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      simp only [foldTower2Pts, h0, h1]
+    | 3, _ =>
+      have h2 : v₁ ⟨2, by decide⟩ = v₂ ⟨2, by decide⟩ := hlt ⟨2, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      simp only [foldTower2Pts, h2]
+    | 4, _ =>
+      have h3 : v₁ ⟨3, by decide⟩ = v₂ ⟨3, by decide⟩ := hlt ⟨3, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      simp only [foldTower2Pts, h3]
+    | 5, _ =>
+      have h3 : v₁ ⟨3, by decide⟩ = v₂ ⟨3, by decide⟩ := hlt ⟨3, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      simp only [foldTower2Pts, h3]
+    | 6, _ =>
+      have h4 : v₁ ⟨4, by decide⟩ = v₂ ⟨4, by decide⟩ := hlt ⟨4, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      have h5 : v₁ ⟨5, by decide⟩ = v₂ ⟨5, by decide⟩ := hlt ⟨5, by decide⟩ (Fin.mk_lt_mk.mpr (by decide))
+      simp only [foldTower2Pts, h4, h5]
+    | _ + 7, h => omega
+  sep _ _ _ _ _ _ := rfl
+  vis_pts _ _ _ _ i hi := by
+    rcases i with ⟨iv, hilt⟩
+    match iv, hilt with
+    | 0, _ => rcases hi with h | h | h <;> cases h
+    | 1, _ => rcases hi with h | h | h <;> cases h
+    | 2, _ => rfl
+    | 3, _ => rfl
+    | 4, _ => rcases hi with h | h | h <;> cases h
+    | 5, _ => rcases hi with h | h | h <;> cases h
+    | 6, _ => rfl
+    | _ + 7, h => omega
+
+/-- **Concrete `JCausalFSSpec` witness on `foldTower2Model`**: proves ALL leaf, node, chain, and
+hidden-leaf obligations on the 2-tree fold-dependent model (where Tree 1 leaves read FS challenge `v 3`),
+upgrading via `toPointCountSpec` to all six counting/ratio bounds! -/
+noncomputable def foldTower2_interleaved_causalSpec
+    (rJ : JJointFirstRung) (tJ : JJointTailChain)
+    (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain)
+    (x : shieldS0.Tok → ℕ) (H : (Fin 7 × Dig × Dig) → Dig) :
+    JCausalFSSpec (foldTower2Model rJ tJ rB tB) x H where
+  kind i :=
+    match i.val with
+    | 0 | 1 | 4 | 5 => .leaf
+    | 2 | 6 => .node
+    | _ => .chain
+  card_chain := by
+    have hle : (univ.filter (fun i : Fin 7 =>
+      (match i.val with | 0 | 1 | 4 | 5 => JPointClass.leaf | 2 | 6 => .node | _ => .chain) = .chain)).card ≤
+      (univ : Finset (Fin 7)).card := Finset.card_filter_le _ _
+    rw [Finset.card_univ, Fintype.card_fin] at hle
+    rw [jZKShape_counts.2.2.1]
+    exact hle.trans (by decide)
+  card_leaf := by
+    have hle : (univ.filter (fun i : Fin 7 =>
+      (match i.val with | 0 | 1 | 4 | 5 => JPointClass.leaf | 2 | 6 => .node | _ => .chain) = .leaf)).card ≤
+      (univ : Finset (Fin 7)).card := Finset.card_filter_le _ _
+    rw [Finset.card_univ, Fintype.card_fin] at hle
+    rw [jZKShape_counts.1]
+    exact hle.trans (by decide)
+  card_node := by
+    have hle : (univ.filter (fun i : Fin 7 =>
+      (match i.val with | 0 | 1 | 4 | 5 => JPointClass.leaf | 2 | 6 => .node | _ => .chain) = .node)).card ≤
+      (univ : Finset (Fin 7)).card := Finset.card_filter_le _ _
+    rw [Finset.card_univ, Fintype.card_fin] at hle
+    rw [jZKShape_counts.2.1]
+    exact hle.trans (by decide)
+  depFin _ := ∅
+  hdepSub _ _ h := False.elim h
+  mDep := 0
+  hmDep := Nat.zero_le _
+  hdepCard _ := Nat.le_refl 0
+  hchain i hi := by
+    rcases i with ⟨iv, hilt⟩
+    change iv < 7 at hilt
+    match iv, hilt with
+    | 0, _ => cases hi
+    | 1, _ => cases hi
+    | 2, _ => cases hi
+    | 3, _ =>
+      refine ⟨(⟨2, by decide⟩ : Fin 7), fun q => q.2.1, fun _ => rfl, ?_⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 3 at hj
+      match jv, hjlt with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | 2, _ =>
+        simp only [foldTower2Model, foldTower2Pts, Function.update]
+        split_ifs <;> rfl
+      | _ + 3, _ => omega
+    | 4, _ => cases hi
+    | 5, _ => cases hi
+    | 6, _ => cases hi
+    | _ + 7, h => omega
+  hleaf i hi := by
+    obtain ⟨h01, h02, h03, h12, h13, h23⟩ := foldLeaves_ne
+    rcases i with ⟨iv, hilt⟩
+    change iv < 7 at hilt
+    match iv, hilt with
+    | 0, _ =>
+      refine ⟨foldLeaf0, fun q => q.2.1, fun _ => rfl, ?_, fun _ _ => rfl⟩
+      intro j hj _ _; change j.val < 0 at hj; omega
+    | 1, _ =>
+      refine ⟨foldLeaf1, fun q => q.2.1, fun _ => rfl, ?_, fun _ _ => rfl⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 1 at hj
+      match jv, hjlt with
+      | 0, _ =>
+        exact Prod.ext rfl (Prod.ext ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h01.symm) rfl)
+      | _ + 1, _ => omega
+    | 2, _ => cases hi
+    | 3, _ => cases hi
+    | 4, _ =>
+      refine ⟨foldLeaf2, fun q => q.2.2, fun _ => rfl, ?_, fun _ _ => rfl⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 4 at hj
+      match jv, hjlt with
+      | 0, _ =>
+        exact Prod.ext rfl (Prod.ext ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h02.symm) rfl)
+      | 1, _ =>
+        exact Prod.ext rfl (Prod.ext ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h12.symm) rfl)
+      | 2, _ => rfl
+      | 3, _ => rfl
+      | _ + 4, _ => omega
+    | 5, _ =>
+      refine ⟨foldLeaf3, fun q => q.2.2, fun _ => rfl, ?_, fun _ _ => rfl⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 5 at hj
+      match jv, hjlt with
+      | 0, _ =>
+        exact Prod.ext rfl (Prod.ext ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h03.symm) rfl)
+      | 1, _ =>
+        exact Prod.ext rfl (Prod.ext ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h13.symm) rfl)
+      | 2, _ => rfl
+      | 3, _ => rfl
+      | 4, _ =>
+        exact Prod.ext rfl (Prod.ext rfl ((jFullSaltedSaltLens rJ tJ rB tB).get_set_ne s.1 d h23.symm))
+      | _ + 5, _ => omega
+    | 6, _ => cases hi
+    | _ + 7, h => omega
+  hnode i hi := by
+    rcases i with ⟨iv, hilt⟩
+    change iv < 7 at hilt
+    match iv, hilt with
+    | 0, _ => cases hi
+    | 1, _ => cases hi
+    | 2, _ =>
+      refine ⟨(⟨0, by decide⟩ : Fin 7), (⟨1, by decide⟩ : Fin 7),
+        fun h => absurd (congrArg Fin.val h) (by decide),
+        fun q => q.2.1, fun q => q.2.2, fun _ => rfl, fun _ => rfl, ?_⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 2 at hj
+      match jv, hjlt with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | _ + 2, _ => omega
+    | 3, _ => cases hi
+    | 4, _ => cases hi
+    | 5, _ => cases hi
+    | 6, _ =>
+      refine ⟨(⟨4, by decide⟩ : Fin 7), (⟨5, by decide⟩ : Fin 7),
+        fun h => absurd (congrArg Fin.val h) (by decide),
+        fun q => q.2.1, fun q => q.2.2, fun _ => rfl, fun _ => rfl, ?_⟩
+      intro j hj s d
+      rcases j with ⟨jv, hjlt⟩
+      change jv < 7 at hjlt
+      change jv < 6 at hj
+      match jv, hjlt with
+      | 0, _ => rfl
+      | 1, _ => rfl
+      | 2, _ =>
+        simp only [foldTower2Model, foldTower2Pts, Function.update]
+        split_ifs <;> rfl
+      | 3, _ =>
+        simp only [foldTower2Model, foldTower2Pts, Function.update]
+        split_ifs <;> rfl
+      | 4, _ =>
+        simp only [foldTower2Model, foldTower2Pts, Function.update]
+        split_ifs <;> rfl
+      | 5, _ =>
+        simp only [foldTower2Model, foldTower2Pts, Function.update]
+        split_ifs <;> rfl
+      | _ + 6, _ => omega
+    | _ + 7, h => omega
+  hhidden v i hi := by
+    rcases i with ⟨iv, hilt⟩
+    change iv < 7 at hilt
+    match iv, hilt with
+    | 0, _ => exact ⟨rfl, foldLeaf0, fun q => q.2.1, fun _ => rfl, fun _ _ => rfl⟩
+    | 1, _ => exact ⟨rfl, foldLeaf1, fun q => q.2.1, fun _ => rfl, fun _ _ => rfl⟩
+    | 2, _ => exact absurd (Or.inl rfl) hi
+    | 3, _ => exact absurd (Or.inr (Or.inl rfl)) hi
+    | 4, _ => exact ⟨rfl, foldLeaf2, fun q => q.2.2, fun _ => rfl, fun _ _ => rfl⟩
+    | 5, _ => exact ⟨rfl, foldLeaf3, fun q => q.2.2, fun _ => rfl, fun _ _ => rfl⟩
+    | 6, _ => exact absurd (Or.inr (Or.inr rfl)) hi
+    | _ + 7, h => omega
+
+/-- **Discriminating negative control**: placing Tree 1's fold leaf `L₂(α)` (at index `2`) BEFORE
+the FS chain challenge `c₀` (at index `6`, as in a monolithic all-leaves-before-chains ordering)
+STRICTLY VIOLATES `FSModel.causal`! -/
+theorem foldTower2_monolithic_not_causal
+    (rJ : JJointFirstRung) (tJ : JJointTailChain)
+    (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain)
+    (cs : JFullSaltedCoins rJ tJ rB tB) :
+    let monoPts : (Fin 7 → Dig) → Fin 7 → Fin 7 × Dig × Dig := fun v i =>
+      match i.val with
+      | 0 => (i, jLeafSalt cs foldLeaf0, zeroDig)
+      | 1 => (i, jLeafSalt cs foldLeaf1, zeroDig)
+      | 2 => (i, v ⟨6, by decide⟩, jLeafSalt cs foldLeaf2) -- fold leaf reading challenge at idx 6 > 2!
+      | 3 => (i, v ⟨6, by decide⟩, jLeafSalt cs foldLeaf3)
+      | 4 => (i, v ⟨0, by decide⟩, v ⟨1, by decide⟩)
+      | 5 => (i, v ⟨2, by decide⟩, v ⟨3, by decide⟩)
+      | _ => (i, v ⟨4, by decide⟩, zeroDig)
+    ¬ (∀ (v₁ v₂ : Fin 7 → Dig) (i : Fin 7),
+        (∀ j : Fin 7, j.val < i.val → v₁ j = v₂ j) → monoPts v₁ i = monoPts v₂ i) := by
+  intro monoPts hcausal
+  let d1 : Dig := ⟨List.replicate 32 1, by simp⟩
+  have hne : zeroDig ≠ d1 := by
+    intro h
+    have h0 : (zeroDig.toList[0]?) = (d1.toList[0]?) := congrArg (fun d : Dig => d.toList[0]?) h
+    simp [zeroDig, d1] at h0
+  let v₁ : Fin 7 → Dig := fun _ => zeroDig
+  let v₂ : Fin 7 → Dig := Function.update v₁ ⟨6, by decide⟩ d1
+  have hlt : ∀ j : Fin 7, j.val < (⟨2, by decide⟩ : Fin 7).val → v₁ j = v₂ j := by
+    intro j hj
+    have hjne : j ≠ ⟨6, by decide⟩ := by
+      intro he
+      have hv : j.val = 6 := congrArg Fin.val he
+      have hj2 : j.val < 2 := hj
+      omega
+    exact (Function.update_of_ne hjne d1 v₁).symm
+  have heq := hcausal v₁ v₂ ⟨2, by decide⟩ hlt
+  have hfst : (monoPts v₁ ⟨2, by decide⟩).2.1 = (monoPts v₂ ⟨2, by decide⟩).2.1 :=
+    congrArg (fun q => q.2.1) heq
+  simp [monoPts, v₁, v₂] at hfst
+  exact hne hfst
+
+/-! ## 7. Concrete Stage-Interleaved 194-Tree Fixture & Owned D103 Non-Vacuity Witness -/
+
+/-- **Concrete Profile J Stage-Interleaved DAG fixture**:
+verifies on `jStageInterleavedOrder` that:
+1. All 194 trees (`121,702,206` nodes, `243,629,886` scheduled points) are accounted for exactly,
+2. Within `jointSrc`, children are distinct and strictly precede `jTreeRoot (.inr .jointSrc)`,
+3. `jTreeRoot (.inr .jointSrc)` strictly precedes post-`jointSrc` chain step `0`, which strictly
+   precedes leaf `0` of `jointW2`, which strictly precedes `jTreeRoot (.inr .jointW2)`! -/
+theorem j194Dag_stage_interleaved_fixture :
+    let uSrc := jTreeRoot (.inr .jointSrc)
+    let uW2 := jTreeRoot (.inr .jointW2)
+    let c0 : JChainId :=
+      jChainOfTree jStageTreeOrder jDefaultChainAlloc jDefaultChainAlloc_sum
+        (.inr .jointSrc) ⟨0, jDefaultChainAlloc_pos _⟩
+    let ord := jStageInterleavedOrder.order
     Fintype.card JTreeId = 194 ∧
     Fintype.card JNodeId = 121702206 ∧
     Fintype.card JScheduledPt = 243629886 ∧
-    jPtOrder (embedLN (jNodeLeft uJ)) ≠ jPtOrder (embedLN (jNodeRight uJ)) ∧
-    (jPtOrder (embedLN (jNodeLeft uJ))).val < (jPtOrder (.inr (.inl uJ))).val ∧
-    (jPtOrder (embedLN (jNodeRight uTE))).val < (jPtOrder (.inr (.inl uTE))).val ∧
-    ¬ ((jPtOrder (.inr (.inl uJ))).val < (jPtOrder (embedLN (jNodeLeft uJ))).val) := by
-  have hL := jPtOrder_left_lt_node (jTreeRoot (.inr .jointSrc))
+    ord (embedLN (jNodeLeft uSrc)) ≠ ord (embedLN (jNodeRight uSrc)) ∧
+    (ord (embedLN (jNodeLeft uSrc))).val < (ord (.inr (.inl uSrc))).val ∧
+    (ord (.inr (.inl uSrc))).val < (ord (.inr (.inr c0))).val ∧
+    (ord (.inr (.inr c0))).val < (ord (.inl ⟨.inr .jointW2, ⟨0, by decide⟩⟩)).val ∧
+    (ord (.inl ⟨.inr .jointW2, ⟨0, by decide⟩⟩)).val < (ord (.inr (.inl uW2))).val := by
+  dsimp only [jStageInterleavedOrder, jInterleavedOrder]
   refine ⟨jTreeId_card_eq.trans jTotalTrees_eq,
           jNodeId_card_eq.trans jZKShape_counts.2.1,
           jScheduledPt_card_eq.trans jZKShape_counts.2.2.2.1,
-          jPtOrder_left_ne_right _,
-          hL,
-          jPtOrder_right_lt_node _,
-          Nat.not_lt_of_gt hL⟩
+          fun h => jNodeLeft_ne_jNodeRight _ (embedLN_inj ((jInterleavedEquiv _ _ _).injective h)),
+          jInterleavedEquiv_left_lt_node _ _ _ _,
+          jInterleavedEquiv_root_lt_chain _ _ _ (.inr .jointSrc) ⟨0, jDefaultChainAlloc_pos _⟩,
+          jInterleavedEquiv_chain_lt_later_leaf _ _ _ jStageTreeOrder_joint_rungs.1
+            ⟨0, jDefaultChainAlloc_pos _⟩ ⟨0, by decide⟩,
+          ?_⟩
+  rw [jInterleavedEquiv_leaf_val, jInterleavedEquiv_node_val]
+  dsimp only [jTreeRoot]
+  have := two_le_jTreeLeaves (.inr .jointW2)
+  omega
 
 noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Bool
-  premises bottomUp := bottomUp = true
-  honestAccepts bottomUp :=
-    let uJ := jTreeRoot (.inr .jointSrc)
-    (if bottomUp then
-      (jPtOrder (embedLN (jNodeLeft uJ))).val < (jPtOrder (.inr (.inl uJ))).val
+  premises interleaved := interleaved = true
+  honestAccepts interleaved :=
+    let uSrc := jTreeRoot (.inr .jointSrc)
+    let c0 : JChainId :=
+      jChainOfTree jStageTreeOrder jDefaultChainAlloc jDefaultChainAlloc_sum
+        (.inr .jointSrc) ⟨0, jDefaultChainAlloc_pos _⟩
+    let ord := jStageInterleavedOrder.order
+    (if interleaved then
+      (ord (.inr (.inl uSrc))).val < (ord (.inr (.inr c0))).val ∧
+      (ord (.inr (.inr c0))).val < (ord (.inl ⟨.inr .jointW2, ⟨0, by decide⟩⟩)).val
      else
-      (jPtOrder (.inr (.inl uJ))).val < (jPtOrder (embedLN (jNodeLeft uJ))).val) ∧
+      (ord (.inl ⟨.inr .jointW2, ⟨0, by decide⟩⟩)).val < (ord (.inr (.inr c0))).val) ∧
     Fintype.card JNodeId = jZKShape.nodes ∧
     Fintype.card JScheduledPt = jZKShape.pts
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨true, rfl,
-    ⟨jPtOrder_left_lt_node (jTreeRoot (.inr .jointSrc)),
+    ⟨⟨jInterleavedEquiv_root_lt_chain _ _ _ (.inr .jointSrc) ⟨0, jDefaultChainAlloc_pos _⟩,
+      jInterleavedEquiv_chain_lt_later_leaf _ _ _ jStageTreeOrder_joint_rungs.1
+        ⟨0, jDefaultChainAlloc_pos _⟩ ⟨0, by decide⟩⟩,
      jNodeId_card_eq,
      jScheduledPt_card_eq⟩⟩
 
