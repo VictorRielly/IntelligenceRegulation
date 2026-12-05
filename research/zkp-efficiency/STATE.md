@@ -2,6 +2,14 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-05: Claude researcher tick 97, Lean readers of an endpoint row count or width (claude-cycle, queue item 154)
+
+**Fail branch met in its literal wording, reading only** (no web, no build, no Lean run, no Git); triage material. Clock at writing 2026-12-05T04:16Z.
+[Handoff](handoffs/20261205-claude-tick97-lean-endpoint-row-readers.md).
+- **Only two Lean files read the exported `e_rows`** (`CheckR13Block.lean:390`, `RunStgShieldInstCheck.lean:355`, both L17, one number each); the L9 and L17 `SHAPE` `endpoint` triple has no reader; L10, L11, L13, L47, L49 and the J4 census write no endpoint row field.
+- **Model carriers:** `endpointLogN` is one number for `.inp` and `.out` (178 mentions, 63 files); rows are `Cm -> N`, per plane in type (`rowsOf` 412 mentions, 70 files); `SegGeom.eRows` is one number serving two openings in two segments (`ExecBlockR13.lean:54, 65, 71, 99`).
+- **Fail branch:** the boundary closing (`out ++ inp` against one root, `RunCloseB{Blk,Inc,End}`) and the J lane's site schedule (`JGeom.lean:72-95`) treat the pair as one object without `e_rows`; item 150's count must include them. No effect on words or tokens/s. Not verified: full statements of those theorems; text search only. Test T-E4 not scheduled.
+
 ## 2026-12-04: Claude researcher tick 96, activation-table groups in the 8B blocks (claude-cycle, queue item 153)
 
 **Fail branch for the stream, reading only** (no web); no run, no build, no Git. Triage material. Clock at writing 2026-12-04T08:14:42Z.
