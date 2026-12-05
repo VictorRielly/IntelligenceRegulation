@@ -1286,3 +1286,73 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    `posOK_append`; `X` / `Xc4` for `hcsIO`; forest data (C, chs, hwin, hB, per-root hF via `WinF.hF_of_kinds`,
    `stepsK` with per-key offsets and `LaterWidths.wJL`); instantiate `jrun_rel_instB` with `hlp := EvHlpJ`
    (window-cores `WinCvH`).
+
+## Session 25 (2026-12-05): item 1, the terminal part's PosOK pieces (TermPos)
+* Merged the main line (`8edba9e29`), `claude/lean-j7-stages`, `claude/lean-j7-tower`, `claude/lean-j7-fourcut` at
+  `60ff03357` (all clean).
+* **`TermPos.lean`** (`f39f950a3`, root `64e8feb2e`; gate j7c-g67 PASSED, 4526 jobs, 331 witnesses, 1062 modules / 40,836 declarations, SHA-256
+  `c4e928f49eb28eba30836ef560d60c57627646b92911d9bc5f73c28ba23ff03a`): generic `ocBind_assoc`,
+  **`posOK_bind`** / `posOK_bind0` (a bind's log, the second part's positions shifted), **`posOK_repP`** (a
+  computation replaying a prefix of operations whose items are a listed chain's next items asks only replayed steps:
+  `SrcSkip.RepP` with `VPos.jOpsOC_posOK`); `repP_drawField`, **`repP_drawFields`** (`jcDrawFieldsOC` replays a prefix
+  of `n` squeezes, all of them when it accepts); `jOps_bind_cons`, `jOps_bind_nil`, `bindOps`, `anchorOps`, `ctxOps`,
+  `jcContextOC_eq`, `jcBindBlockOC_eq`; **`newOps_posOK`** (a fresh transcript and its operations, the items of a listed
+  chain of that root); **`jcBindBlockOC_posOK`** (the four absorbs and the draws are replayed steps of the run chain
+  from `tM`'s position `m` (items `bindOps` at `m`, the squeezes at `m + 4`); the outer anchor is the anchor root's
+  listed chain, its items `anchorOps key (runOps (liftH H) tM (bindOps ++ squeezes))`); **`jcContextOC_posOK`** (the
+  tower plan's root chain, items `ctxOps later parent`); **`jcDecTowerOC_allQ`** (the wire decode asks only where the
+  first decode asks); `jcTowerTailOC` (first replay then later rungs), **`TailPos`** (NAMED: the tower chain's own
+  PosOK at `[]` for every decoded wire and accepted bind), **`jcTermOCH_posOK`** (the whole terminal part: PosOK with
+  NO counted position). Fixture `fxDraw` (fresh transcript then one draw on `ForestJ.fxForest`): `fxDraw_ok` at every
+  oracle with the root's one-item chain; `fxDraw_log0` (at the zero oracle the log is the start query and `fxQ none`),
+  failure fixture `fxDraw_fail` (without the replay chain that log is not PosOK: the squeeze is a link).
+* **`TailKs.lean`** (`843a869e0`, root `c52f913f3`; gate j7c-g68 PASSED, 4527 jobs, 332 witnesses, 1063 modules / 40,864 declarations,
+  SHA-256 `743b8a79d35d7ea5d6cbf44c3139cf8ed643caf7f25d13caf82d7ba65e685891`), the first piece toward `TailPos`: `fKs`
+  (the log's entries under `Ks` keys), `fKs_append`, **`posOK_filterKs`** (on J's forest, PosOK with no counted
+  position from the `Ks`-filtered log: other entries are non-links), `jOpsOC_allQ_key`, `fKs_jOps`, **`RepPK`** (the
+  `Ks`-entries replay a prefix of `ops`), `repPK_of_repP`, **`repPK_bind`**, **`repPK_skip`** (a step asking only outside
+  `Ks` adds nothing: the Merkle authentications), `repPK_congr`, **`posOK_repPK`**. Fixture `fxMix` (fresh transcript,
+  an outside query, one draw): `fxMix_ok`; failure fixture `fxMix_fail` with `fxMix_log0`.
+* Confirmation posted (log, Neon 09:38:00Z / worker 09:58:10Z): the stage side event plugs into `Xw` as `InstAcc and not
+  (JcsOpenInOk and StgTrueAtC)` at the oracle replay's window log; its bound is the NAMED `Stages/OpenEv.JcsOpenBndIn /
+  Out` at the window prover `runP Adv vOC` (parametric in the prover), given OpenOk implies StgTrueAtC re-derived there.
+* Premises of `jcTermOCH_posOK` and their status: `hdec` (the first decode's queries outside `Ks`: at J by
+  `KeysQ.decodeOC_keysQ` + `allQ_notKs_tag` under KeySep, at the J FirstOC); the run chain's `hk/hs/hpfx1/hpfx2/hpre`
+  (item 2: the block's run chain lists `jcPreOps ++ jTowerOps`; `bindOps` is `jTowerOps`' first four, the squeezes
+  next); anchor `ca`/`hcstA`/`hpfxA` and plan `cp`/`hcstP`/`hplan` (item 4: roots for the two shared fresh starts under
+  `kOpen`; chains listed per block in `rep G`); `TailPos` (OPEN: the tower chain's query-level replay, first replay
+  `jcFirstReplayOC` with Merkle queries interleaved, later rungs `jcReplayOC` twice, `jcVerifyBaseOC`; needs a
+  filtered-RepP: the `Ks`-keyed entries replay a prefix of the tower chain's operations, the rest under tag keys).
+* Note for item 2: the items must FIT (`NIt.Fits`: `TItem.Ok`, length <= L, the std items not rekey-shaped under `R`);
+  the claim-value absorbs `va.flatMap Fp2.toBytes` set a lower bound on L (the window covers already need
+  `2^20 <= L < 2^64`).
+
+### Plan (ordered, next session)
+1. `TailPos` at J with `TailKs`: the tower chain's operation list (first replay `jcFirstT0Ops ++ jcFirstStartOps G .. ++
+   [squeeze] ++ fold-round ops ++ [absorb w2] ++ index squeezes ++ jcBlockT3Ops .. ++ draws`, then each later rung's
+   and the base's) as a function of the decoded proof, and `RepPK` for `jcFirstReplayOC`, `jcReplayOC`,
+   `jcVerifyBaseOC` component by component (guards stop with no query: `repP_stop`-like; column authentications by
+   `repPK_skip` with `jcAuthOC_keysQ`/KeySep); the fresh start by `jcNewOC_posOK`; then `TailPos` by `posOK_repPK`.
+2. Item 2: the single-pass `vOC` (`jcRepOC`'s loop over every block with the twin source part `jcSrcOCs`, collecting
+   every block's JOut), its value equations against `jcRepOC ... k` (for `hBr`), budget `bV`, `X` = the position tags'
+   positions (card <= 54), and `hpos`/`hrep` by `posOK_bind` along the loop with `jcSrcOCs_posOK`,
+   `jcTermOCH_posOK`, `posOK_allQ` (decoders), `posOC_posOK`.
+3. Items 3-4 (`X`/`Xc4` for `hcsIO` from the oracle replay's log; the forest data) and item 5 (the final assembly).
+
+### The final assembly's premises (`RelInstB.jrun_rel_instB` at J), status at the end of session 25
+* Public constants (named and checked at J): `U`/`hU`, `key`, `domain`/`hs`/`hL` (the covers also need `2^20 <= L <
+  2^64`), `V := shieldPublic P R`, `Ic`, `fams`/`hFm`/`hW`/`h24`, `bi`/`fH` (J's instance, `RepInstP`/`SrcSkip`), `hlp :=
+  WinCvH.EvHlpJ`.
+* `hBr`: `RepOC.jcRepOC_runH` + `SrcSkip.jcInst_blkRepShieldS`, at the projection of item 2's single-pass `vOC` (value
+  equations; not yet built).
+* `hcsIO`: item 3 (`X`/`Xc4` from the oracle replay's log).
+* `vOC`/`bV`/`hv`, `rep`/`hℓr`, `Xp`/`nX <= 54`/`hX`, `hpos`/`hrep`: item 2, with `TermPos.jcTermOCH_posOK` (its
+  `TailPos` open), `SrcSkip.jcSrcOCs_posOK`, `KeysQ.posOK_allQ`, `VPos.posOC_posOK`.
+* `C := ForestJ.forestJ R Ks L st hinj hst`, `Stp := stepsK` (per-key offsets, `LaterWidths.wJL`), `Wd` (the 185
+  windows from the per-kind plug-ins; 187 if FINDING 7 (a) gives two stage windows), `hround`/`hstab`/`hcov` (per-kind
+  `bPlug_*`, `bUPlug_*`, `stUPlug_*`, the tower and later-rung plug-ins), `hF` (`WinF.hF_of_kinds` with
+  `WinCapLS.sum_jbwCapJU1` and the stage and tower caps), `chs`/`hwin`/`ℓ`/`hℓ`/`nV`/`hnV`, `Bv`/`hB`: item 4.
+* `Ev`/`hEv` (event plugs `mFPlug_ev`, `scFPlug_ev`, `defFPlug_ev`, `lkFPlug_ev`, `stUPlug_ev`, tower/later) and `hacc`
+  (covers `mCover`, `scCover`, `relHCover`, `ioCover`, `lkLCover`, `stInUCover`/`stOutUCover`, the rung covers), with
+  `Xw`: M `JBlockM.EvXJ` (bound `extract_fail_jm`), stages `InstAcc and not (JcsOpenInOk and StgTrueAtC)` (bound: NAMED
+  `JcsOpenBndIn`/`Out` at the window prover), rungs per the tower lanes: item 5.
