@@ -264,8 +264,17 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 * Gate j7c-g7 on `87064ef2c` (R2a + root import): zk lean PASSED (NONVACUITY OK 54 owned typed witnesses; AXIOMS OK
   785 modules / 33,654 declarations, only the three standard axioms; advisory skipped), output SHA-256
   `7f356f1874d6d63c49ad6f367b25f4d40d070cba95423993656819067abe0262`. Name scan: each of the 14 new names once.
-* R2b started, NOT committed: a draft `SlotRep.lean` (squeeze/absorb OCs, `jcChVecOC`, `jcScLoopOC` with run and
-  budget lemmas) was written outside the worktree and has not been compiled; the next session rewrites or checks it.
+* **R2b part 1** (`SlotRep.lean`, commit `9ab5f32ac`, root import only `1217d3acc`): the slot loop's transcript
+  primitives as oracle computations, each with run EQUAL to the executable function under `liftH` on every input:
+  `jcSqOC` (`Tr.squeeze`, 1 query), `jcAbOC` (`Tr.absorb`, at most 1), `jcChVecOC` (`challengeFp2Vec`, `n`),
+  `jcScLoopOC` (`scLoop`, `2·|rounds|`). Witness: `jcChVecOC` at `L = 256`, two challenges, run and budget 2; failure
+  fixture `ncChVec_not_bounded1` (both 47-byte squeezes are asked). Gate j7c-g8 on `1217d3acc`: zk lean PASSED (55
+  owned typed witnesses; AXIOMS OK 786 modules / 33,687 declarations), output SHA-256
+  `e14076ea4b0234cca4cd401b329100a267e6b3328fc2d071eef04ac52bf75372`. Name scan: each of the 13 names once.
+  Next in R2b: `slotStepOC` (draws by `jcChVecOC`, `absorbU64`, one challenge, `absorbFp2`, `scVerify` by
+  `jcScLoopOC` with the rounds truncated to the shape's count for a uniform budget, `absorbFp2`; `define`,
+  `hostedSum`, `tabVals`, `scCheck`, `jSlotClaims`, `routeCheck` (check whether it reads the oracle) pure), the
+  `jSlotsLoop` mirror, `jBga` (after `jRootOpsA` by `jOpsOC`, three `jcSqOC`), then `srcOC` and `JcSrcRep`.
 * **hXs finding extended** (log 01:53:08Z): the same Cuts3-only reading also sits in `hcsIO` (C2 reduces it to `hXs`
   through `withIO`) and in `F` at slots 21/22 (`JcBlk.hEval`'s `SlotEval` reads `cs .inp/.out`), so a 4-cut
   `jio_bound_run` alone would not close it. **Ruling (Neon 01:59:00Z): Option (1) APPROVED**: an additive four-cut
