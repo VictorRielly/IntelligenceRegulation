@@ -205,6 +205,21 @@ with open(sys.argv[1], 'w') as f:
             older_b1.remove()
             older_b2.remove()
 
+    def test_build_slots_mixed_version_old_build_ticket_not_starved(self):
+        (self.root / "build_slots").write_text("3\n")
+        b1 = {"class": "build", "label": "b1", "need_gib": 1.0}
+        # Simulate an older guard process (pre-build_slots) that omits `shared_ok` in its ticket.
+        with patch.object(guard, "BUILD_SLOTS_ENV", "1"):
+            old_ver = self.ticket("old-ver-build", "000000000001", need=1.0, kind="build")
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            new_ver = self.ticket("new-ver-build", "000000000002", need=1.0, kind="build")
+            # Even with 2 free build slots, new-version builds must wait behind the older
+            # exclusive-lock build ticket so mixed-version FIFO never starves old worktrees.
+            self.assertEqual(self.reasons("build", 1.0, new_ver), ["fifo-heavy"])
+        old_ver.remove()
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            self.assertEqual(self.reasons("build", 1.0, new_ver), [])
+
     def test_shared_flock_concurrent_with_shared_and_exclusive_against_ex(self):
         lock = self.root / "heavy.lock"
         fd1 = guard._flock_wait(lock, None, "sh1", {"sig": 0}, try_once=True, shared=True)
