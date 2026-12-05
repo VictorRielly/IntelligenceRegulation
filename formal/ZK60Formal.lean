@@ -1043,6 +1043,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSix
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSixJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBaseRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWidths
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2X
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
