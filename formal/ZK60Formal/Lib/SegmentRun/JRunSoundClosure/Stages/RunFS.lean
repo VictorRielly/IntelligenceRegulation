@@ -18,7 +18,7 @@ the transcript of any query-bounded prover `A` whose output's operations are `op
   `(q·emax + Σ_{k drawing} draws_k·dg_k)/|K|·(1 + p/2^128)² + collBound (q+ℓ+1) + collBound (q+ℓ+2)`.
 * **`jcsf_lk_bound`**: the same for the LogUp run (`StgLkAtV`), `(q·e + m·e)/|K|·(1 + p/2^128)² + …`.
 Premises (each a property of the stage's polynomials, to be discharged per stage): `VwLoc s` of `Φ` / `Λ`, `s` before
-every window (`s < stgDefPos …`, `s < hdrLen + 4`), the degrees (`IndDegLE`), LogUp's round bound (`Rbr`).
+every window (`s < stgDefPos …`, `s < hdrLen + 4`), the round bounds (`Rbr`) of the define draws and of LogUp.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): the evaluated bound term `(q·emax + ND)/|K|` at `q = 2^64`, `emax = 2^20`,
 `ND = 2^20` is strictly below `1` for every `K` with `|K| = p^2` (`jcsf_term_lt_one`), and the stability lemma is
@@ -257,14 +257,16 @@ prover `A` whose output's operations are `ops (A.run G)` (within `L` bytes, at m
 transcript is a reading of the stage (`StgRd`) in which some define draw is doomed (the first disjunct of `StgDoomAtV`)
 while every define polynomial vanishes at its drawn challenges (`StgDefAtV`, the per-outcome fact acceptance gives),
 over the prover's log, is at most `(q·emax + Σ_{k drawing} draws_k·dg_k)/|K|·(1 + p/2^128)² + collBound (q+ℓ+1) +
-collBound (q+ℓ+2)`. Premises on the polynomials: degree `dg k ≤ emax`, reading the view below `s`, `s` before every
-define window. -/
+collBound (q+ℓ+2)`. Premises on the polynomials: each drawing slot's define draws round-by-round sound (`Rbr`: from
+plain degree by `stgDefSqV_rbr`, or through canonical histories as W16R2's `ssh_inc_rbrC`), `dg k ≤ emax`, reading the
+view below `s`, `s` before every define window. -/
 theorem jcsf_defs_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.finrank GF K = 2) (key : Option Dig)
     (domain : List UInt8) (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L)
     (hL64 : L < 2 ^ 64) (P0 : Block.BlockParams) (Pof : List Fp2 → Block.BlockParams) (m hdrLen : ℕ)
     (bgaOf : List Fp2 → Fp2 × Fp2 × Fp2)
     (Φ : StgVw L → (k : ℕ) → List Fp2 × List (List Fp2) → (Fin (P0.draws k) → K) → K) (dg : ℕ → ℕ) (emax : ℕ)
-    (hdeg : ∀ k v h, IndDegLE (dg k) (Φ v k h)) (he : ∀ k ∈ stgDrawing P0, dg k ≤ emax)
+    (hR : ∀ k ∈ stgDrawing P0, (stgDefSqV P0 m hdrLen (Block.absOfC (chainEncB key domain hs L hL)) Φ dg k).Rbr)
+    (he : ∀ k ∈ stgDrawing P0, dg k ≤ emax)
     (s : ℕ) (hwin : ∀ k ∈ stgDrawing P0, s < stgDefPos P0 m hdrLen k) (hΦ : ∀ k h, VwLoc s (fun v => Φ v k h))
     (hP : ∀ ch, StgSame P0 (Pof ch)) (hgt : ∀ ch, (Pof ch).geom.slots.length = (Pof ch).geom.terms.length)
     (hgeom : ∀ ch k, k < (Pof ch).geom.slots.length → 1 ≤ (Block.slotShape (Pof ch) k).2.2)
@@ -304,8 +306,8 @@ theorem jcsf_defs_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
           (ZK60.ProtocolClassify.stgΦAt P0 m hdrLen Φ _) dg bgaOf G _ _ hdr core ch rs hrd (hP ch) (hgeom ch) (hgt ch)
           (ZK60.ProtocolClassify.stgDefAt_of_V U key domain P0 Pof m hdrLen bgaOf _ Φ G _ _ hP hgt hDV))
   · intro sx hsx
-    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hsx
-    exact ZK60.ProtocolClassify.stgDefSqV_rbr P0 m hdrLen _ Φ dg k (fun v h => hdeg k v h)
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
+    exact hR k hk
   · intro sx hsx
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hsx
     exact he k hk
