@@ -833,6 +833,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.TerminalBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Level1View
 import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SamplerBoundary
+import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeScheduleBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
