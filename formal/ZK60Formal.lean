@@ -902,6 +902,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BrVJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InvR
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KeySepJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -1122,6 +1123,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXRt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2Any
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSide
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterCovX
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterRecvA
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterChainA
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
@@ -1175,6 +1178,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
 import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadback
 import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadbackI
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunSteps
+import ZK60Formal.Lib.SegmentRun.JHonest.OpenerLaws
+import ZK60Formal.Lib.SegmentRun.JHonest.WriterShape
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
