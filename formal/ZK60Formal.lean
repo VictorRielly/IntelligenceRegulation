@@ -812,6 +812,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
 import ZK60Formal.Lib.SegmentRun.JHonest.InWire
 import ZK60Formal.Lib.SegmentRun.JHonest.Bookends
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlot
+import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSchedule
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockWire
 import ZK60Formal.Lib.SegmentRun.JPrivacy
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Leakage
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Schedule
