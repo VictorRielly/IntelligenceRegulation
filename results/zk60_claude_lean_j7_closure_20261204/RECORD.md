@@ -332,3 +332,42 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   `laterT3`/`draws` (counts capped by `checks`: needs `idxLoop`'s output length ≤ `n`), `replay`, `verifyBase`,
   `laterChain`, then `termOC` = `jTowerTerm` (`first.replay`, `decodeTower`, `generatorWeights` pure) and
   `JcTermRep` (on traces `fr.2 = some Bk.proof`, `jTowerVerify_ops`).
+
+### Session 5, R2c parts 1, 2a, 2b (the tower terminal's pieces)
+* **R2c part 1** (`TermPrim.lean`, commit `4633edd6c`, root import only `0585627f3`): `jcHOC` (one hash input),
+  `jcDrawFieldOC`/`jcDrawFieldsOC`, `jcBindBlockOC` (`8 + |va| + |vh|`), `jcContextOC` (4), `jcAdvanceOC` (2),
+  `jcFoldRoundsOC` (2 per round), `jcIdxLoopOC`/`jcChIdxOC` (`n`; `jcIdxLoop_length`), `jcFoldPathOC`, `jcAuthOC`
+  (`2 + codeLog`, Merkle queries counted). Each run = the executable under `liftH` on every input. Witness: a
+  two-sibling path at position 0; failure fixture `ncFoldPath_not_bounded1`. Gate j7c-g10 on `0585627f3`: PASSED
+  (67 owned typed witnesses; AXIOMS OK 798 modules / 34,387 declarations), output SHA-256
+  `5bc8e711639c9982ba6506181266feb5ce072be25320d799371bdef91d7c4696`. Name scan: 46 names, each once.
+* **R2c part 2a** (`TermRung.lean`, `2fd4b101c`): `jcLaterT0OC` (5), `jcLaterT3OC` (`1 + 2·|gens|`, via
+  `jcLaterT3_fold`: the `foldl` is `runOps` of `jcLaterT3Ops`), `jcDrawStepOC`/`jcDrawFoldOC`/`jcDrawsOC`
+  (`2 + 2·|gens|`), `jcLaterColsOC` (`(2 + codeLog)·|xs|`, run = the `mapM` of `laterCols`; `jcColStep_eq`). Witness and
+  failure fixture: one batching step with zero draws allowed (`ncDrawStep_not_bounded1`, both squeezes asked).
+* **R2c part 2b** (`TermReplay.lean`, `e796fba89`; root imports of 2a and 2b only `850622181`): combinators `jcOBind`,
+  `jcOGuard`; `jcChIdx_length`, `jcMapM_length`; **`jcReplayOC`** with `jcReplayOC_run` (= `replay` under `liftH`, every
+  input) and `jcReplayOC_bounded` (`jcReplayB T`, fixed by the transition's shapes; two extra checks `|pos| ≤ checks`,
+  `|gens| ≤ checks` that the code always meets). Fixture `ncReplay_refuses` (round count mismatch: refused, no
+  query), `jcReplayB` at the zero shapes is 10. Gate j7c-g11 on `850622181`: see the coordination log.
+* Lesson (advance, three times 19.7 GiB and a kernel deep recursion): a closing `rfl`/`simp` between a mirror and the
+  executable whose terms differ beyond unfolding the same constants can make the kernel evaluate; state each step as a
+  small `rfl` lemma at the exact syntactic forms (`jcAdvanceOC_pos`, `_pos_run`, `jcChFold_eq`, `jcRet_run`) and chain
+  `rw`. The pattern that worked for `replay`: `jcOGuard_pos/neg` with `jcOG_pos/neg` per guard, `cases` on each piece's
+  executable result after its `_run` rewrite, `jcOB_some`/`jcOB_none`.
+
+### Next for this lane (after R2c; items 1-3 below are DONE in TermBase/TermRep)
+0. `jrun_knowledge_blk`: `jrun_knowledge_rep` (Replay.lean) with `blkOC := jcBlkOC J mS bdig0 nB (jcSrcOC J nB d0)
+   (jcTermOC tags cfg first nB)`, `qb j :=` `jcBlkOC_det_bounded`'s bound, `hblkB := jcBlkOC_det_bounded`, `hblk :=
+   jcBlkRep_det` (needs `hPm`, `hd`, `hnB`; at installed J: `jPk_hPm`, slot degrees, `blockRun_ops_length`/`jBlkLen`).
+   Mechanical; then the four-cut layer's merge, the concrete `bi`, the numeric sum.
+1. `jcVerifyBaseOC` (`verifyBase`: one guard pair, 4 absorbs (`absorbFp2` of two targets), `drawField`, guards, two
+   `absorbFp2`, `jcChIdxOC` with `checks`, guard `|pos| = |cols|`, the claim check, then the `mapM` over
+   `zip pos cols` with two `jcAuthOC` (data at `s`, mask at `s.withRole .baseMask`, both `codeLog` deep) and the pure
+   `generatorAt`; budget `4 + 1 + 2 + checks + 2·(2 + codeLog)·checks`, extra guard `|pos| ≤ checks` as in replay).
+2. `jcLaterChainOC` (two `jcReplayOC`, `jcVerifyBaseOC`), run = `laterChain`.
+3. `termOC j fr sc tM` := decode `decodeTower cfg.later ((first sc.1).decode aRoot hRoot) (fr.2.getD [])` (pure);
+   `jcBindBlockOC` with the cap `|va| + |vh| ≤ nB j` (else default `tM`; on traces `jTowerOps_length` +
+   `JcLenRep`); `jcContextOC`; `(first sc.1).replay` (pure); `jcLaterChainOC`; output `.getD tM`. Prove
+   `JcTermRep` from `jTowerTerm`'s definition (`fr.2 = some Bk.proof` from `Bk.htd`), then `jcBlkRep_src` gives
+   `JcBlkRep` from the deterministic facts only, and `jrun_knowledge_rep` loses `hblk`.

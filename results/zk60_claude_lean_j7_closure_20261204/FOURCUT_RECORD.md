@@ -52,7 +52,38 @@ the tower lane (to state when the endpoint is assembled).
 * `jrel_bound4`, `jlk_bound4`, `jio_bound4` reuse existing bounds unchanged; no separate evaluated fixture beyond the
   define-layer one above (their terms are `rel_of_definesJ_pos`/`lk_of_logupJ_pos`'s, already evaluated in J6).
 
-## Remaining (next session, in order)
+## Session 2: the common log prefix and the endpoint
+| module | what |
+|---|---|
+| `FourCut/Pfx.lean` | `runOps_key4`, `jOpsOC_append4` (replaying `a ++ b` = replaying `a`, then `b`), `absOfC_absorbMsg4`, `jOpsOC_bind_mem` (`bind_root` asks its root absorb, `99 ≤ L`); `jcPreR` (the replay up to and including `bind_root`, no block index) and `jcLg4` (the adversary's log, then `jcPreR`'s); **`jcRep_log_pre`** (every block's replay log starts with `jcPreR`'s, for every `k`, no trace needed); **`jcPreR_mem`** (`jcPreR`'s log holds a query reading as an absorb of the decoded root); `opAbs_preOps`, **`jr4_trace`** (on every trace `jr4 (|hdr| + 1) = some T.root`); **`cut4_trace`** (on every trace, block `k`'s fourth cut = the cut of `jcLg4 G` at J's root, for every `k`; `cutAt_append`); **`jcXr_four`** (`hXs` at the fourth cut: `xJ (cut4 …) (jr4 …) = jcXr xJ absOfC jcLg4 …`); `withIO4`, `xc4J`, **`withIO4_hcsIO`**, **`jcHcsIO4`** (`jrun_knowledge4`'s `hcsIO` on every accepted run). Fixtures `pf_common` (for every extension the fourth cut of `fcLog d ++ ext` is `[(0,7),(2,d)]`, the block cut `[]`), failure fixture `pf_needs_root` (a common log without J's root absorb: two extensions give different cuts). |
+| `FourCut/End.lean` | `JcBlk4` (block `k`'s deterministic facts at the four-cut instance), its terms `eSc`, `eRel`, `eLk`, `eIO` (`jcEpsDef`, as `JcBlk`'s), `jcX4`, **`jrun_knowledge_4c`**: `jrun_knowledge4` at J's replayed blocks with `hcsIO`, `hSc`, `hRel`, `hLk`, `hIO` (its `hXs4` by `jcXr_four`) and the query bounds (`qa + (1 + (|hdr| + ((2 + inLen) + Σ_{j<k} qb j)))`) DISCHARGED. |
+
+Added premises (named): `99 ≤ L` (the root absorb's hash input fits a query; J's `L ≥ 2^20`); `hjpos : ∀ k, (bi k).jpos =
+|hdr| + 1` and `hcs : (bi k).csX4 = withIO4 … (xc4J xJ)` (construction equations, `rfl` for the constructed `bi`);
+the replay's component equations as in `jcRep_run`. Still premises of `jrun_knowledge_4c` (as in `jrun_knowledge4`):
+`hBr`, `hJ`, `hIn`, `hOut`, `hFirst`, `hLater`, `hM`, `hdec`, `hblk`; the matrix the conclusion reads is `jcX4` (the run's
+reading at the common log `jcLg4`), which the census/stage lanes must take as their `X`.
+Limit of the fixtures: `pf_common` is over `ℕ` logs (Base's `fcLog`), the abstract form of `cut4_trace`'s step; no
+installed `JcBlk4`/`BlkInst4` exists, so no fixture is a member of an installed block's bad event.
+
+Commits and gates (session 2): main merged (fast-forward to `f750a7dda`). `0048fa9f0` Pfx; `9a921d76d` root import only.
+Gate j7f-g3: zk lean PASSED (87 owned typed witnesses; AXIOMS OK 818 modules / 35,035 declarations), output SHA-256
+`1024cf07152d20c31ec3e20e9b5ffb44c3e99f1b347ff9fd3ca45a303ce25503`. `7c1b35467` End; `18b7958d1` root import only.
+Gate j7f-g4: zk lean PASSED (88 owned typed witnesses; AXIOMS OK 819 modules / 35,106 declarations, only the three
+standard axioms; advisory skipped), output SHA-256 `0d19926662642161a26aa45af688b58d009ca73ea9b8336e626d8f0eed2622c8`.
+Name scan: every new name once.
+
+## Remaining after session 2
+1. **The matrix the other premises read**: `jrun_knowledge_4c`'s census, stage and chaining premises read `jcX4`
+   (`jcXr` with `absOf := absOfC (chainEncB …)`, `Lg := jcLg4 …`). The lanes that discharge `hJ`/`hFirstJ` (J's
+   opening), `hIn`, `hOut` must take that reading (their `Lg` is free, so this is an instantiation, to check there).
+2. `evFirst` at `atG` = the tower lane's three-cut event when `csX4` changes only `.inp`/`.out` (`withIO4`): state and
+   prove the equation when the tower endpoint is joined.
+3. An installed `BlkInst4` (the closure lane's `bi` with `jpos := |hdr| + 1`, `csX4 := withIO4 …`) and its `JcBlk4`
+   (the four-cut versions of `JcBlk`'s fields), to join `jrun_knowledge_4c` with `jrun_knowledge_rep`'s
+   `hblk`/`hdec` discharges (R2c, `jcBlkRep_det`) into one endpoint.
+
+## Remaining (first session's plan; items 1-3 done in session 2)
 1. **hcsIO/hXs from the common log prefix** (the ruling's last item). With `bi k .A = jcProver Adv (rep k)`
    (`Adv.lean`), the block log is `Adv's log ++ replay's log` (`jcProver_log`); the replay `jcRep` (Replay.lean) is,
    for every `k`, the same computation up to and including `bind_root` (fresh transcript, header ops, segment-0
