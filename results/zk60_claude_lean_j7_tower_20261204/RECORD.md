@@ -528,13 +528,25 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   rounds, positions, old-column pairs, BAT draws) and `WinC` holds at `cA := anchorPre K_open pk`, `cC :=
   new_tagged("b6b-native-tower-plan", K_open)`. Named premises: `hsq`, `hdec`, `hpA/hpC/hpF` (`rfl` on `wrapJ`),
   `hm2`, `hwB`, the profile's widths/fits. Entry 05:32:14Z. Root import to add: `...JTowerSound.WinExec`.
+  **Option (A), piece A1 DONE (`SlotParse.lean`, `8039b95e4`, gate j7t-g34 PASSED, 4368 jobs, NONVACUITY OK 173, AXIOMS OK 904 modules / 37,183 declarations; output SHA-256 `c26d9eb680a4...`):** `le64_inj`, `fp2Bytes_length`,
+  `fp2Bytes_inj` (no canonicity: `Fp.toBytes = le64 v`), `fp2s_inj`, `scOps_term_inj` (rounds then `pb-term` parse
+  uniquely), `MHead` (`M` starts with one squeeze then `mask-q`), `slot_ne_mhead`, **`fullOps_inj`** (slot operations
+  followed by `M`'s determine the slot proofs and `M`'s operations). Root import to add: `...JTowerSound.SlotParse`.
+  The closure lane's sharp FS lift is designed (log 05:35:02Z: `chain_sound_wide_seq_sharp`, charge `q'` = prover
+  queries whose traced-back chain reaches the window start `s`), not yet code.
 
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 13 NEXT, in order:** (1) the claims reader by the ruled option (A unless Neon objects; finding above):
-A1 op-level parse uniqueness of `jAllOps ++ M` (new file, ~300-500), A2 the chain readings determine the ops and the
-squeeze outputs (TItem/`keyE` level, via `seg1_state`'s trace identity), A3 the slot loop's `acc` depends only on
-them, A4 `clJ` and `clJ_run` (= the executable's `acc` on `JAccW`); (2) item 6 (inclusion at the bridgeH `fH`:
+A1 DONE for the slots (`fullOps_inj`); A1b the split of `stpsOps (vSJ pr o.jo)` = header (`hdrLen` ops, fixed by
+`JAccW`'s `out.1.1.length = hdrLen`) ++ `jRootOps srcA srcH core` (16 ops: the roots' absorbs give `aRoot`, `maskRoot`,
+`hRoot`, `Dig.toList` injective) ++ `fullOps P 0 slots` ++ `M` (`MHead` holds for `stpsOps (mStps S mo)`); A2 equal
+chain readings (first `a₁` entries) give equal operations and equal trace states (`seg1_state`'s second conjunct maps
+the chain to `opTrace (liftH G) … ` through `keyE`; `keyT` injective on J's items); A3 the W16R2 `slotsLoop`'s `acc`
+(the one `JAccW` names) depends only on the operations and the trace states (route: the closure lane's
+`jcSlotStepX` = slot with its oracle reads supplied, or `OC.runLog_eq_of_agree` on `jcSlotsLoopOC` after relating
+`jSlotsLoop` and `slotsLoop` through `jBlockVerify_ok`); A4 `clJ hdr :=` the `acc` of any `(o, G)` whose J chain
+reading is `hdr` (`Classical.choose`, `{}` if none), `clJ_run` (on `JAccW` and the real chain, `clJ hdr = acc`); (2) item 6 (inclusion at the bridgeH `fH`:
 `win_exec` + `adaptHeads_J` for the chain conjuncts, `not_src_xOfJ` at `clJ`, `hFirst_of_srcJ` for the tie); (3) item
 7; (4) the closure lane's sharp FS lift when it lands; (5) B7, B8.
 
