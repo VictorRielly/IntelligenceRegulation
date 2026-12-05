@@ -558,3 +558,33 @@ Base: main line current (origin `94c11f553` is an ancestor; nothing to merge).
    `hIn`/`hOut` discharged by `ComposeI`/`ComposeO` (+ `prH_mono` dropping `CensusOK`); named `JcsOpenBndIn`,
    `JcsOpenBndOut`, `CloseIn` (∀ G), `vdChk_le`; `EpOkP` open.
 4. S5 (OUT-C after its head; consume `OutWire`/`Bookends`/`Readback` on the main line).
+
+## Session 11 (2026-12-05): IN-C composed; the stage bounds at the H-tower; hIn/hOut in the endpoint's shapes
+* `4d8dcf45d` adds `Stages/ComposeI.lean`, `0916e6c6d` root import only. Gate j7s-g20 PASSED (160 witnesses, 891 modules /
+  36,774 declarations, standard axioms; output SHA-256 0493deb3d06743471bcc1f42e6e778e08b0680d0dc9099a065d095248626ab1b).
+  **`jcsci_inc_bound`**: Pr[run accepts ∧ `CloseIn` at `jcLg4` ∧ `JStageIOV` at `jcLg4` (any `epX`) ∧ `jcsInRel` refused
+  at `jcX4`] ≤ `εInOpen` + slot bound (`stgFstIC`) + IN-C define-draw + IN-C LogUp, at block `0`'s prover, any `q`, `ℓ` at
+  least its own. J's `Vi` is NOT `shdP_incV` (a run parameter): `jcsci_zs_of_phi` ports W16R2's `shd_zs_of_phi` to any
+  `Vi` with `bLogN = 14`, `lt = 12`. Helpers `jcsci_inc_rdW`, `jcsci_hout`, `jcsci_vwLoc_FstIC`, `jcsci_inc_sum`,
+  `jcsci_inc_qtAt`; fixture `jcsci_lead_lt_one`. New instance facts: `hlt12`, `h3`, `hN`/`hN64`, `hdeg`, `hgeomLI`.
+* Main line merged at `9132362bb` (origin `0272192c3`, clean; brings `RunBrM4H`, `BridgeH.Rep4`).
+* `3309930c1`: the stage bounds GENERALIZED to the H-tower (first rung `fH (liftH G)` at oracle `G`, premise
+  `Rep4.JcBlkRepH`, `jcRep_runH`, `jcLoop_traceH`): `RunPv.jcsp_inc_doom_pv`, `jcsp_inc_bound`, `RunPvO.jcsRepO_run`,
+  `jcspo_outc_doom_pv`, `jcspo_outc_bound`, `ComposeO.jcsc_outc_bound`, `ComposeI.jcsci_inc_bound` (old forms are
+  `fH := fun _ => first`, `jcBlkRepH_const`, `Iff.rfl`). `ComposeI`'s `hq` now `qa + (1 + (|hdr| + (2 + inLen))) ≤ q`
+  (the opening lane's form). Adds `Stages/EndH.lean`: **`jcsst_hIn_of`**, **`jcsst_hOut_of`** lift the two bounds to
+  `jrun_knowledge_4bNHM`'s exact `hIn`/`hOut` events (`RunAcc ∧ CensusOK (ev := jcsEv, X := jcX4) ∧ ¬ InSat/OutSat`)
+  via `jStageIOV_of` with `hX` by `jcXr_hXJ`; `hcl : ∀ G, CloseIn …` named. `97b22bc6c` root import only. Gate j7s-g21 on `97b22bc6c` PASSED (196 witnesses, 927 modules / 37,471
+  declarations, standard axioms; output SHA-256 2fe4082b9cc8040d6ba3a96e717b071061ab85d1eda9219749adaecac9f2efe6).
+  Plug-in: `InSat := fun G => jcsInRel Rp piB jcsPix0 tokX (jcX4 …) G`, `OutSat := fun G => jcsOutRel … b (jcX4 …) G`,
+  `hIn := jcsst_hIn_of … (jcsci_inc_bound … hopenIn) hcl`, `hOut := jcsst_hOut_of … (jcsc_outc_bound … hopenOut)`.
+* `hopenIn` by the opening lane's `StageOpen.BndI.jso_bndI` (wt-lean-j7f): same prover, ops, header length; it is
+  stated at a FIXED rung (`JcBlkRep … first`, `jcRep_run`), so it instantiates `jcsci_inc_bound` at
+  `fH := fun _ => first` today; at the endpoint's `F.fH` it needs the same three replacements (`first` → `fH (liftH G)`
+  in `T`/`hcanT`/`hcanXT`/the tower, `JcBlkRep` → `JcBlkRepH`, `jcRep_run` → `jcRep_runH`; it uses `hblk` only there).
+
+## Remaining work order (start here next session)
+1. The single composed theorem `jrun_knowledge_stages` (`jrun_knowledge_4bNHM` with the plug-in above) once `jso_bndI`
+   is at the H-tower; its stage premises at J's installed instance (`Vi` numerics, `hgeomLI`, `hN`, `hdeg`, OUT-C's) are
+   instance facts to discharge at `jRtInst`.
+2. S5 (OUT-C after its head; consume `OutWire`/`Bookends`/`Readback` on the main line).
