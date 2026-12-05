@@ -75,4 +75,54 @@ composition matches the stage-port lane's `epsInOpen` / `epsOutOpen` premises on
    the per-stage union bound; match `epsInOpen` / `epsOutOpen`.
 
 ## Session log
-(entries appended below as pieces land)
+### Session 1 (2026-12-05)
+Base: main line merged into `claude/lean-j7-fourcut` first (clean merge).
+* Piece 1, `1f46100ae` adds `StageOpen/Ext.lean` (namespace `...StageOpen.Ext`) and this record; `82e9bf145` touches
+  ONLY the root import line. Gate j7o-g1 on `82e9bf145`: PASSED (advisory skipped), NONVACUITY OK 157 owned typed
+  witnesses, AXIOMS OK 888 modules / 36,783 declarations, only standard axioms; output SHA-256
+  4a6bbdd6a9e0a606c3abd144dc2c59f50956cf11720221fb676bfadf26150283. Name scan: all 13 new names occur once.
+  - `jsoPv` (`_bounded`, `_run`, `_log`): a stage prover (any output, `ops`, `coreOf`) as an `(ops, core)` prover.
+  - `JsoEvX`: L22's `EvXB` at it (three roots: the stage's `A`, `H`, `M`).
+  - **`jso_xfail_bound`**: `Pr[JsoEvX] ≤ collBound T' + (2T'² + 4T')/|Dig|`, `T' = q + nA(dA+2) + nH(dH+2) + nM(dM+2)`.
+  - **`jso_xfail_u126`**: at 256/256/256 columns, depths 16/16/12: `≤ (q+1)(2^16+2^18)/2^126`, `q + 1 ≤ 2^102`.
+  - **`jso_opened_eq_A/H/M`**: outside the event every checked opened column IS the extracted one.
+  - Fixtures: `jso_x_mis_fix` (mismatch conjunct at an empty log, every column/depth/position/root),
+    `jso_term_lt_one` (`(2^64+1)(2^16+2^18)/2^126 < 1`). No new premises.
+* FINDING (helps the plan): J's IN-C operations ARE W16R2's part layout: `jRtInst`'s
+  `inOps seg = stpsOps (rtPartStps (jIncPart p) (jIncData Vi cx0 seg.1))` (JRunInst.lean). So IN-C is a ONE-PART
+  `RtProf` (header: J's header and `bind_root`'s absorbs; part: `jIncPart p`), and W16R2's kinds data `rkData`
+  (`rkData_valid`), kinds `rtKB`/`rtKM`/`rtKA`, alive lemmas `rh_opB_alive`/`rh_M_alive`/`rh_KA_al` and
+  `wr_rkOpen_sem`/`wr_rkMask_sem` apply to it directly. OUT-C has no `inOps`-style layout in J yet (its prover is
+  the stage lane's open item), and no closing opening: it needs a two-opening part.
+* Piece 2, `7bae5944f` adds `StageOpen/Kinds.lean` (namespace `...StageOpen.Kinds`); `07b5a9b75` touches ONLY the root
+  import line. Gate j7o-g2 on `07b5a9b75`: PASSED (advisory skipped), NONVACUITY OK 158 owned typed witnesses, AXIOMS
+  OK 889 modules / 36,794 declarations, only standard axioms; output SHA-256
+  5852805847db99b0a4590365d7091e4b28408d539b235890ff347f90a6f79244. Name scan: all 9 new names occur once.
+  - **`jso_dmal_le`**: any kind `K` (`KindRun`) on any transcript family, any `q`-query prover:
+    `Pr[K.Dm K.np ∧ K.Al K.np] ≤ K.toFirstKind.bnd q` (`KindRun.ev_of_parts`, `FirstKind.prob_le`).
+  - **`jso_dmal_u126`**: at `PowForm n j`, `ℓ ≤ 2^21`: `≤ (q+1)(n·2^(126−j) + 2^17)/2^126`, `q + 1 ≤ 2^102`.
+  - **`jso_opB_u126`**, **`jso_M_u126`**, **`jso_opA_u126`**: W16R2's `rtKB`, `rtKM`, `rtKA` at ANY valid profile `pf`,
+    reader `rd`, kinds data `D` (`D.Valid`), at `n = pf.parts.length`: `opB ≤ (q+1)(1 + 2^17)/2^126`,
+    `M ≤ (q+1)(3·2^20 + 2^17)/2^126`, `opA ≤ (q+1)(2^16 + 2^17)/2^126`. No new premises (`hv`, `hD` are the kinds'
+    own side conditions, instantiated at J's IN-C in step 3 below).
+  - Fixtures: `jso_entD_fix` (`jsoSubF`, a one-round sub-protocol at window `0` with a false state, entered doomed on
+    the empty chain for every parse), `jso_kinds_lt_one` (the three bounds at `q = 2^64` below `1`).
+
+## Remaining work order (start here next session)
+3. `StageOpen/ProfI.lean`: IN-C's one-part profile `⟨|hdr ++ jBindOps …|, sqN …, [jIncPart p]⟩`, the reader `rd` of the
+   stage prover's output (`(hdr ++ jBindOps …, [jIncData Vi cx0 seg])`), `RtGood` from `jInc_ops` (acceptance and
+   `JIncShaped`), its `Valid` from W16R2's IN-C part's numeric facts (or named, with a concrete valid instance), and
+   the kinds data `rkData … (fun _ => psI) (fun _ => accI) (fun _ => lscI) eL` with `psI` IN-C's `RkPart` (empty slot
+   and squeeze lists: those are the stage lane's), `rkData_valid`.
+4. `StageOpen/AliveI.lean`: on acceptance outside `JsoEvX` (piece 1's `jso_opened_eq_*` give `rh_opB_alive`'s `hcolX`
+   and `rh_M_alive`'s `hcols` once the header's root position `ipos` / `mpos` reads `seg.core`'s roots), `opB` and `M`
+   alive (`RtInc`'s openings accept only when `PcsOk` holds: `jInc_ops`'s premise `I`), `opA` from `rh_KA_al`; then
+   `aliveOrd_cons` + `exists_dm_al`: a false claim gives `Dm ∧ Al` of one of the three kinds (piece 2's bounds).
+5. `StageOpen/ClaimsI.lean`: no doomed `opA` / `M` => `wr_rkOpen_sem` / `wr_rkMask_sem` => `StgClaimsAH`
+   (`ssh_AHAt`, `hlink` from `jIncVerify_ok`'s `accW`), `StgMAt`, and the endpoint half of `StgClaimsIOS` (`opX`);
+   the IN-C union `Pr[accept ∧ ¬(…)] ≤ jso_xfail_u126 + jso_opB_u126 + jso_M_u126 + jso_opA_u126`.
+6. Transfer from the one-part profile's transcript to the stage lane's IN-C prover transcript (`preOps T 0` is
+   `hdr ++ jBindOps ++ inOps`, then `jStageOps 0`: a prefix; the claims read only `τ.take a`), and match
+   `epsInOpen` of `Stages/OpenEv.lean` when it lands (merge `claude/lean-j7-stages` first).
+7. OUT-C: a two-opening part layout (J's OUT-C has no closing opening) and its ops contract (the stage lane's OUT-C
+   prover), then 3-6 for OUT-C (`epsOutOpen`).
