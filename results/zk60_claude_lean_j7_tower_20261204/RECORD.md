@@ -1321,6 +1321,38 @@ theorem exists.
   aed7c2dfb); root-import conflicts resolved keeping both sides, no duplicate lines; merged tree gate j7t-g85 PASSED (4614 jobs, 419 owned witnesses, AXIOMS OK 1150 modules /
   42711 declarations, J4/J5 corpus OK, 0 warnings; SHA-256 441f447d..31f0).
 
+* Session 35 (merged origin/perf/zk-batch-optimizations (abc8e3b04), claude/lean-j7-closure 7c404c2fd (ccc09c361:
+  KeySepJ, VSingF), claude/lean-j7-stages ab1f0ad7b (a945dbd4c: CBStg, CBFor2), claude/lean-j7-fourcut 04382e30a
+  (c0cc5eac7: LaterRecvA, LaterChainA = the later lane's first-side twins at Vw2A: `LaterChainA.batChain_JVA`,
+  `LaterRecvA.hrecv_goodA`); all clean).
+  **Item 1 DONE** (`FirstCtSt.lean`, commit 20458a041, root import c02b7163c, gate j7t-g86 PASSED, SHA-256
+  62c949c9..4a2e): `bindSub_st_nil` (the bind's state at no rounds IS `FirstSrcGood` of its data), **`bindSt_false`**
+  (`evFirst` at block `k` in `hcFirst`'s form `jcAtH (bi.atG .. G) fH G` gives the bind's start claim false at `jB :=
+  FirstJ.jfJL .. (xOfJP key labA labH hdrLen (hdrLen + 10) (clJC ..)) .. bi.A (absDigC (chainEncB ..)) ..`, via
+  `InclJ.evFirst_atG_src` and `StmtJ.stmt_J`), `runF_log_proj`, **`bindDoom_st`** (BindDoom's last conjunct exactly,
+  at the log of `runF C Stp Ar chs`, under `hbiA : bi.A = Ar.bind (ret ∘ fk)`). Named inputs: `hcode` (ExtCode of
+  `jB.enc`; `FourCut.D4RX.extCode_encLin`), `htie`, `hn'` (claims fit `wT` on acceptance), `hp` (below), `hbiA`.
+  **Item 2 DONE + `hp`** (`FirstCtPl.lean` commit 2c9d681fb, `FirstCtHp.lean` commit ce93580f0, root imports 0c49c5ca7, gate j7t-g87 PASSED: 4623 jobs, 428 owned witnesses, AXIOMS OK 1159 modules / 42851 declarations, 0 warnings, SHA-256 2d8a1c0b..da70): `hLg_runF`, **`hqr_chs`**
+  (`hrd_cov`'s `hqr` from `jrun_JH4`'s `hwin` form: a window chain whose heads prefix a listed chain has its queries in
+  the run's log, `RunFS.chainOC_queries_sub_forest`), **`hpl_rep`** (`hrd_cov`'s `hpl` from two `rep` memberships per
+  parent message, `FirstCtRep.rep_chain`; named: the listing's shape per message `hlist`, `hrep`, `hLg`),
+  **`hfam_jB`** (`BindWin.hdat_forest` at `jB`, roots from `PosRd.haR_xOfJP`/`hhR_xOfJP`: `hdrLen + 10 < s ≤ a₁`),
+  **`hrd_jB`** (CtFactsR's per-message conjunct at `jB`, `hqr` and `hfam` discharged); **`cChain_forest`** (the forest
+  reading of heads `hF` at a root starting at `(key, startMsg domain)` IS the nest `cChain` of `hF.map Subtype.val`,
+  `ForestJ.chainFrom_map`), **`rdJ_forest_take`** (`bindSt_false`'s `hp` from the head shape `hF.map Subtype.val =
+  nHeads key 0 (vSJ pr o ++ Y) ++ r`, `StmtJ.rdJ_cChain_take`); `hc` comes from `IsLWinK2.root_eq` when the bind
+  window's key and domain are the block transcript's.
+  **Session 35 NEXT (in order):** (1) piece (a) `hhd` = `BindEvJ.hdShape_hhd` on the c_T and bind heads (named
+  `HdShape`), (b) the guard at `sEnt` under `kT` / at `a₁ - 1` under `kB` (closure B's `CBEvR.okrb_J` / `CBBRB`), (c)
+  `a₃ < |τ|`, whole steps at `aT`, `a₃`, `a₁` (the heads' parse, `StpOK`); (2) piece (g) `hbat` = `FirstCtCarry.batCt_carry`
+  on `LaterChainA.batChain_JVA` (gated, at `Vw2A`: `hdrop` from `WinNest.cChain_rel` at the rekey's digest, `hd0`, window
+  equations, `hrun` at `τN.take J.a₂`, data and W2 premises), `EvFirstAH` at `Vw2A` as `Xw`; (3) assemble `ctCoverJ` +
+  `bindDoom_st` (with `rdJ_forest_take`, `hc` from `hwB.root_eq`) + `hrd_jB` (with `hpl_rep`) + (1)-(2) into `hcFirst`
+  in `FinJ4.jrun_JH4`'s exact form; post its name and named inputs; (4) joint witnesses for `handCt`, FirstCtCarry,
+  FirstCtCov, FirstCtRep; (5) item 4 (whole-chain fixture), B8, the census side event (`Xw (.inl .census)` =
+  `RunAcc ∧ ¬ CensusOK`, `CBStg.cbCen_cover`): a bound from J's joint tower in the hFirstJ / hLaterJ form (ask the
+  later lane for its later-rung bound in that form).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
