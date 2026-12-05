@@ -477,6 +477,30 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `firstStart_seg` (`cF := newTagged firstOpeningProfile K_open`), the three `prev` digests of `wrapJ` (`jhdG`) are
   exactly the states `seg1_state` asks for (`hpA/hpC/hpF` hold by `rfl` at `liftH G`).
 
+* Session 12. **Ruling (a) on the tie (Neon 05:05:00Z) DONE (`RoleTie.lean`, `aa339673b`, gate j7t-g31 PASSED, 4365
+  jobs, NONVACUITY OK 170, AXIOMS OK 901 modules / 37,136 declarations; output SHA-256 `451f3948794f...`):** `roleDec`
+  (A rows = `liftWord K` of the GF decoding of the A table, the rest of the H table's), `CsTieR`/`tieCsXR` (the new
+  constructor for the closure lane's `bi.csX`; old `CsTie`/`tieCsX` kept, `AHJ4.lean` reads them), `ExtCode` (code-only
+  premise: `encK ∘ liftWord = liftWord ∘ encG`, injective, `MinDist d`, `2e < d`), `RoleSplit`, **`decodeRows_role`**
+  (joint `K` Close ⇒ the joint `K` decoding IS the per-role GF decoding), `not_src_of_not_towerR`, `evFirst_sub_srcR`,
+  `hFirst_of_srcR`, `hFirst_all_of_srcR`; J: `isAJ`, `VxAJ` (A cut and root only, by definition), `VxHJ`,
+  `vxJ_lift`, `vxJ_roleSplit`, **`hFirst_of_srcJ`**. Entry 05:15:37Z. Neon 05:16:00Z: the closure lane writes a
+  generic SHARP FS lift (charge only the adversary's queries plus the sub-protocol's own squeezes); keep every first-rung
+  error symbolic in the query count and apply that lemma to `first_fs_adapt3`'s chain in a new file when it lands.
+  **Item 4 (`XOf.lean`, `d2b4eaf0a`, gate j7t-g32):** `SxJ`, **`xOfJ key labA labH s cl`** (roots by `hdrRoot` from
+  the header's first `s` entries, claims by a reader `cl`), `aRJ`/`hRJ`, **`haR_xOfJ`/`hhR_xOfJ`** (`first_fs_adapt3`'s
+  `haR`/`hhR` proved for every header), `padC`/`padV` (claims padded to the draw count `wT`, `Qc := Fin wT`),
+  `firstSrcGood_unpad`, `not_pad_of_not`, `CfJ`/`vfJ`, **`datLog_xOfJ`**, **`not_src_xOfJ`** (the statement conjunct of
+  item 6: `evFirstSrc`'s false tower claims of `acc` on `V` give `first_fs_adapt3`'s false bind statement at `xOfJ`
+  when `cl hdr = acc`, both roots named, `vxLog .. = V` (on the run `vxLog_run`), `|towerClaims| ≤ wT`).
+  **Design note for the claims reader (next session decides):** (R1) `cl` reads the slot loop's claims off the chain
+  (segment readers for the header's slot squeezes, as `seg1/seg2`; large: the slot loop is `jcSlotStepX` of its
+  draws); (R2, recommended, ~200-400 lines) read the claims from the log instead: the wrapper's output `src`
+  (`jcSrcOC`, the slot loop replayed with queries) recovered by `OC.replay` of `A₀` on the log; frozen on the step
+  family because `adaptOC` runs `A₀` to completion before any head (`OC.replay_runLog_append`); equal to the
+  executable's `acc` by `wrapJ_run` and `jcSlotsLoopOC_run`. R2 needs a variant of `datLog`/`hdat_nest`/
+  `first_fs_nest3`/`first_fs_adapt3` with log-read `Cf`/`vf` (new files; the existing ones are untouched).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -525,6 +549,11 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
+   **Session 12: tie ruling (a) DONE (`RoleTie.lean`); item 4 DONE except the claims reader (`XOf.lean`; choose
+   R1/R2, log above; R2 recommended). NEXT: the claims reader (R2: log-read claims variant of `first_fs_adapt3`),
+   then (5) the whole-window statement at `wrapJ`, (6) the inclusion (statement part: `not_src_xOfJ`; tie part:
+   `hFirst_of_srcJ`), (7) the whole-chain fixture; keep the query count symbolic for the closure lane's sharp FS lift
+   (Neon 05:16:00Z) and apply it in a new file when it lands.**
    **Session 11: 3c-3f DONE (`SegExec`, `SegPt`, `SegBat`, `Wrap`, log above). NEXT, in order: (4) `xOf₁` for J
    (claims and roots from the header's first `s` entries); (5) the whole-window statement: at the wrapper `wrapJ`, on
    `evFirstSrc`'s event (JAccW at `G`), the adaptive heads `adaptHeads_J` are `segsJ`'s and the chain is the executable
