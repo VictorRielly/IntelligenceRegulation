@@ -230,3 +230,35 @@ Base: main line merged first (fast-forward to `ff7cd7935`). `bf42e6172` adds `St
 4. Fixtures: a bad-event member with an evaluated bound below 1 connected to the composed theorem (also answers Astra's
    02:03:12Z qualification on S2's fixture: a concrete admitted reading in the full doom event).
 Then S5 (OUT-C after its head), then `hIn`/`hOut` discharged in a `jrun_knowledge_stages` variant.
+
+## S4b step 1 (session 5, 2026-12-05): IN-C's endpoint premises reduced to `CloseIn`
+Base: main line merged first (fast-forward to `657ff0288`, includes the four-cut layer). `8a825d7a1` adds
+`Stages/RunEp.lean` (namespace `...Stages.RunEp`); `bede79663` touches ONLY the root import line.
+* Copied with attribution from Astra (SHA-256 verified before copying; proofs unchanged): `hXI_of_closeIn`
+  (`J7EndpointOnRun.lean` 58a93375…aaea), `hXI_at_stage_prefix`, `endpointClaim`, `endpointClaim_spec`,
+  `endpointClaim_loc` (`J7StageEndpointSemantics.lean` 5b0cbaeb…1e97).
+* **`jcsr_inc_doom_run_cl`**: `jcsr_inc_doom_run` at `epX := endpointClaim`, `XI := epUxV … 6`, `tokX` the decoded input
+  message (concrete, ruling (b)); `hXI`, `hepX`, `hepL` DISCHARGED; named endpoint premise `hcl` (`CloseIn`, ruling (c))
+  and `hhdr : Rt.hdr = clsHdrOf hw s` (`rfl` at `jRtInst`). Implementation note: `tokX` is written inline; a separate
+  `def` abstracts the commitment's `msg_place` proof (`_proof_1`) and its unification with Astra's statement then hits
+  the recursion limit or 32 GiB.
+* **`jcsr_hX4`** (coordinator request 03:1xZ): `jcsr_hX` at `Lg := jcLg4 …`, `segs := jcSegs Adv`, concluding with
+  `jcX4`: the stage lemmas instantiate at the four-cut matrix with no new proof (all of them take `Lg` free and read the
+  matrix as `jcXr xJ absOf Lg E R segs`, of which `jcX4` is an `abbrev`).
+* Non-vacuity: `ncep_close_zero` / `ncep_far_one` (`CloseIn` holds and fails on a concrete code), `ncep_n_ok`.
+* Gate j7s-g6 on `bede79663`: PASSED (advisory skipped), NONVACUITY OK 108 owned typed witnesses, AXIOMS OK 839 modules /
+  35,850 declarations, only standard axioms; output SHA-256
+  d8c49a4e95ef45c8b3921149a8b8958e15de26056dce01d3c2139553c97da0e9. Name scan: all 11 new names occur once.
+
+## S4b step 2 design (finding, 2026-12-05)
+`fs_sq_knowledge_pos` and `exec_sumchecks_fs_knowledge` need `hstab`: each state frozen once the chain's first `s`
+entries are logged, `s` strictly before every window. The stage states read the VIEW (cuts at every header position), so
+`hstab` holds when the polynomial reads the view below `s` (`VwLoc s`): cuts at positions `< s` are of roots the chain
+logged (`cutO_stable`). Windows: LogUp at `hdrLen + 4`, define draw `k` at `stgDefPos = hdrLen + (7 + m) + defOff k`
+(slot 0's at `hdrLen + 7 + m`). So LogUp and the define draws take SEPARATE applications (two `s`), and each needs a
+`VwLoc` lemma of `jcsi_ΛI` / `sshΦIC` (and `sshΦO`, `shd_ΛO`) at a bound below its first window: to check against
+the positions they read (data roots at `hdrLen`, `hdrLen + 4 + m`, mask root). The alive-at-end conjuncts come from
+`StgDefAtV`/`StgLkAtV`/`StgTermAtV` through `stg_def_rd`/`stg_lk_rd`/`stg_sl_rd` in `subSt` form; a variant of
+`fs_sq_knowledge_pos` with that event (`jcsf_sq_alive`, proof copied, final step without `sq_event`) avoids a converse
+of `sqSub_alive`. Then: the stage provers from the replay (`jcRep`, four-cut `jcLg4` log), the per-outcome facts
+(`StgDefAtV` etc. on J from slot acceptance), and the bound fixture.
