@@ -257,3 +257,47 @@ unchanged, `vSingOC_proj` for `k < 26` unchanged) with its value lemma (on an ac
    window data (bind, first-rung, later windows from the tower / later lanes, named), `cR`, `cT`, `hroot`, `ε`/`he`.
 4. The coordinator's 12:06:47Z notes: joint witnesses for the `CBKind` / `CBKindJ` fixtures; an `IsBUWinRB` instance
    witness for `CBBURB`.
+
+## Session 6 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-closure` (FinJ4, KeySepJ), `claude/lean-j7-tower`,
+`claude/lean-j7-fourcut` (all clean). Rulings read (12:17:22Z): FINDING 13 (i) to the closure lane, (ii) to closure B;
+census side event to the tower lane; `hwin` choice accepted (the final assembly shows `nR + nV ≤ qa` at J's numbers or
+keeps `Bv` explicit).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBGrd.lean` (stage-operation guards): `gL`, `hdCnt`, **`gOps`** (`gL hdCnt N ∘ ops`), `gOps_cnt`, `gOps_of`, `gOps_mem`, **`gOps_sq`**, `gOps_fit`, **`gOps_lab`**, **`gOps_hops`** (CBStg's `hsqA` / `hlabA` / `hopsA` transfer), **`hdCnt_eq`** (count = number of operations on a well-stepped list within `L`, no rekey item), `gOps_of_len`; heads bounds **`hh_gOps`**, `headsRB_le`, **`bRB_hh`**, **`bURB_hh`**, `cen_hh`; fixtures `fxG_in`, `fxG_out` | ffa5da303 (+ 24fe928fb) | j7cb-g10 PASSED on the working tree (committed after, `git diff` empty), 4619 jobs, 424 witnesses, 1155 modules / 42,840 decls | e68a1459900b3360771f7a2257ffa5d8afda295b91544fdafab1da0d5808ec52 |
+| `CBWd.lean` (assembly): `WinOK` (the five per-window facts), **`wd_round`**, **`wd_stab`**, **`wd_cov`**, **`wd_e`**, **`wd_hℓ`**, **`wd_hnV`** (at `chsW`), `hroot_of_st`; **`winOK_bRB`**, **`winOK_bURB`**, **`winOK_stLk`**, **`winOK_stSD`**, **`winOK_cen`**; `rg_bRB`, `rg_bURB`, `rg_csIn`; fixtures `fxOK_cen`, `fxOK_fail` | ffa5da303 (+ 24fe928fb) | j7cb-g10 (as above) | (as above) |
+| `CBFix.lean` (audit notes): `bWd` / `bUWd`, **`bWd_is`**, **`bUWd_is`** (instance witnesses), `bWd_root_fail`, `bUWd_root_fail`; **`fxOK_bRB`**, **`fxOK_bURB`** (`winOK_bRB` / `winOK_bURB` with every premise instantiated together: empty schedules, `allSt_nil`); **`fxJ_kind`**, **`fxJ_kindU`** (CBKind / CBKindJ structural premises together: window, `hoff`, `hrun`, `hlog`) | a1d6f3b8d (+ 599ca539d) | j7cb-g11 PASSED on the working tree (committed after, `git diff` empty), 4620 jobs, 425 witnesses, 1156 modules / 42,855 decls | 19dd4f5aeb4ff6b51d60cf06c6624f06e23f01f67da1eceee2328c2623cbc374 |
+
+Root imports, after `.CBFor2`: `.CBGrd`, `.CBWd` (24fe928fb), `.CBFix` (599ca539d).
+
+### What the assembly uses
+* `hround`, `hstab`, `hcov`, `he` := `wd_round` / `wd_stab` / `wd_cov` / `wd_e` at `εw := CBForest.capJ εS cap`;
+  `chs := chsW Wd`, `hwin := chsW_hwin Wd`, `ℓ := sup nw`, `hℓ := wd_hℓ`, `nV := Σ_w (nw w + 1)`, `hnV := wd_hnV`;
+  `hroot := hroot_of_st` (start messages; `st` injective); `hdis` by `hdis_of_ranges_top` with `rg_bRB` / `rg_bURB` /
+  `rg_csIn`.
+* Per window: M, Lk, Sc `winOK_bRB` (nw `eI_k`); Rel, IO `winOK_bURB` (nw `eI_k`); IN-C `winOK_stLk` / `winOK_stSD`
+  at `ops := gOps … N (·.1.1)` (nw `N`); census `winOK_cen` (nw `0`). NAMED: first-rung, bind, later-rung windows'
+  `WinOK` (tower / later lanes' plug-ins), OUT-C's two windows.
+* IN-C: `hsqA`, `hlabA` at `gOps` by `gOps_sq` / `gOps_lab`; `hopsA` at `gOps` by `gOps_hops` with the guard at J
+  from `gOps_of_len` (J's IN-C operations well stepped, within `L`, no rekey item, at most `N` of them).
+
+### FINDING 14 (OUT-C: the run prover must carry the final operations)
+`jrun_JH4` fixes the windows' output type `α = List JOut × Option (…)` and the run prover `runP Adv vOCJs`; every
+window's heads are a function of that output. The closure lane's `VSingF.vOCJsF` (FINDING 13 (i)) returns the final
+operations, but in a DIFFERENT output type, so OUT-C's windows can read them only if the run prover is
+`runP Adv vOCJsF`. Needed from the closure lane (its 12:23:30Z "not yet proved, on request"): `vOCJsF`'s log equals
+`vOCJs`'s and its query bound `bVJ`, and `jrun_JH4`'s twin at `vOCJsF` (α := `vOCJsF`'s output; `hposN` / `hrep` /
+`hB` re-read at it). Closure B's covers and constructors are generic in `α`, `Ap` and `f` (block `k`'s projection
+becomes `projOut o0 k ∘ Prod.fst`), so they port unchanged. Then closure B writes OUT-C's run-rule twins.
+
+### Plan (ordered, for session 7)
+1. OUT-C under the run rule at `Ap := runP Adv vOCJsF`: `IsStLkWinR` / `IsStSDWinR` (header-parse heads `zhJ` past
+   block 25 then OUT-C's single steps, split counts `sH` / `sI`, guard as `OKRB` with a heads bound), their `WinOK`
+   (rounds / stab / e as `WinStL`'s at `s0 := sI`; cov from the guard), the event twin of `WinStS.stCsF_event`
+   through `CBRun.everSt_agree_from`, then `hcOutLk` / `hcOutSd` (`WinCvStL.stOutSDCover`'s `hops` from
+   `vOCJsF_last`).
+2. A `jrun_JH4`-shaped assembly statement taking the per-kind structures (with the tower kinds' `WinOK` named) in
+   place of `hround` … `hnV`, once the closure lane's `vOCJsF` twin of `jrun_JH4` exists.
