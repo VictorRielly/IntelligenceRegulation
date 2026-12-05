@@ -1077,6 +1077,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.BatAliveJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.OldPosJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TgtValJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BindRdJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.HalJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainX
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
