@@ -491,3 +491,41 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. `hsq` per the analysis above (then `hM` by `jM_bound` at `jcInst_pr`).
 3. `xtE` / `csX` on `.a`/`.h` vs the tower lane's `VxJ` (`tieCsX … (VxJ …)`, `JTowerSound/Vx.lean`).
 4. The numeric 97-bit sum (per-block zones separate).
+
+## Session 8 (2026-12-05): `hPoly4`, `hsq` (a)-(c), `hAH` by construction
+* Base: merged `origin/perf/zk-batch-optimizations` (`75c708233` line) as `0272eca34`, no conflict.
+* **`FourCut/PolyJ4.lean`** (`8310cdf4f`, root `c4e7d0c1f`; gate j7c-g20 PASSED, 134 witnesses, SHA-256
+  `993fd87ae6d508e34ac2a116194b331a8e4da0f93a9d5c111042de17d3398e4b`): `JcClaimsAgree` (agreement on the claims a
+  defined slot PUSHES), `jcSlotEvalN_congr`, `jcPolyS_slotEvalN`, **`jcHPoly4`**, **`jcHEval4_polyS`**, `JcIOAgree`,
+  **`jcAgree_withIO4`** (agreement at `withIO4` from `hAH` and `hIO`), **`jcInst_defProg`/`jcInst_defProg4`** (installed
+  `hdef`/`hprog`). Finding: `polyS_slotEvalN`'s `hcs` at EVERY claim is too strong at `withIO` (`ioSem` reads a claim
+  not of three parts as `0`, `jcIoSem_short`); stated on pushed claims. Ruling 03:52:08Z: `hIO` stays a named
+  adversary-free premise (option (i)), discharged when `ev` is concrete (J2/J5).
+* **`HdrSq.lean`** (`2d351b831`, root `d4d342016`; gate j7c-g21 PASSED, 135, SHA-256
+  `fc49c6e74d4bd689aea5820cc8080a8cb6a06109b049161f037e6a5d1bcad86c`): hsq (b). `jcBlkOC_ops` (the op list at ANY oracle
+  and frame), `jcSrcOC_len` (claim counts, else `d0`), `jcBlkD_count`, **`jcInst_blkCount`** (installed, every frame
+  `jDecFrame` accepts). Added `hd0` (the default's lengths, a parameter choice).
+* **`HdrRep.lean`** (`2137c5135`, root `94b6413f5`; gate j7c-g22 PASSED, 136, SHA-256
+  `2a281f28692273c54b5bf2f210019bbbb991a404a4ab0958beb49c76c7437887`): hsq (a), (c). `jcLoop_count`, **`jcRep_hsq`**
+  (a header of the run's length forces every earlier block to have decoded, so its squeeze count is fixed),
+  `jcInst_blkSq` (1091 squeezes, 1553 ops per block), **`jcInst_hsq`** (installed `hsq` with `pr.hdrSq := sqN hdr + inSq
+  + 1091·k`, `pr.hdrLen := |hdr| + 2 + inLen + jBlksLen (fun _ => 1551) k + 2`). Owed: `hin` (IN-C's ops on every
+  DECODED segment 0 have `inLen` ops and `inSq` squeezes; `JRt.hin` gives the length only on accepted IN-C).
+* **`FourCut/AHJ4.lean`** (`8212c1839`, root `f2ba677ad`; gate j7c-g23 PASSED, 137 witnesses, 868 modules / 36,328 declarations, SHA-256
+  `6b3fb03735597a6e70fd675ff15655a1631954d200fc5ca6c4bb5454db8e9d96`): item 3. `jcCoefOf ρ w` (coefficient
+  tables through a layout `ρ`), `jcFirstDot_coefOf`, `jcClaimSem_eq`, `jcCoefJ`, **`jcHAH_coef`**: with the tie's
+  `coef := jcCoefJ U rA rH lc Q ρA ρH`, `tieCsX`'s A/H reading of EVERY claim is `claimSem` of the decoded extracted table
+  read through `ρA`/`ρH` (so `hAH` holds for `Dof4`'s A/H matrices := that read-through). No premise added; the
+  layout `ρA`, `ρH` (J's wide placement of the block's A/H messages) is the installed datum still to give.
+* Name scans: every new name once (12 + 11 + 7 + 8).
+
+### Next for this lane (ordered)
+1. Installed `BlkInst4`/`JcBlk4N` per block `k` at `S k`/`Lay k`: waits on the BridgeH endpoint (BRIDGEH_RECORD plan
+   items 1-5, branch `claude/lean-j7-fourcut`). Fields now available: `hvR`/`hvH` (AlgJ4), `hbr` (HbrJ4), `hdeg`
+   (EvJ4), `hEval` (`jcHEval4_polyS` + `jcAgree_withIO4` + `jcHAH_coef`; open `hIO`), `hM` premise `hsq`
+   (`jcInst_hsq`; open `hin`), `hdef`/`hprog` (`jcInst_defProg4`). Dof4: A/H := `decodeRows enc e (VxJ ..)` through
+   `ρA`/`ρH`; IO := J's planes (for `hIO`). Note HbrJ4's `xtE = xtU1 U P (dXof ..)` reads the legacy `dXof`: restate
+   with the new `Dof4` (same `xtU1`, other data).
+2. The layout `ρA`, `ρH` at installed J (wide placement of 2504 / 2606 rows × `2^14 + Q` into the 36 / 40 × `2^20`
+   source table).
+3. The numeric 97-bit sum (per-block zones separate).
