@@ -1067,6 +1067,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatFinJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatAliveJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.OldPosJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.TgtValJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
