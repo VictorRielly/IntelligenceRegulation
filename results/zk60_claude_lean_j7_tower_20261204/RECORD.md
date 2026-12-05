@@ -1366,7 +1366,14 @@ theorem exists.
   heads, closure B), `MsgIn` (`hrd_jB`'s `s`, fuel, `hpl`; `hpl` via `hpl_rep` from the closure lane's `rep`),
   `hbat` (this lane, piece (g)); window-level `hw`, `hwB`, `HdShape` x2, `hwin`; `hcode`, `htie`, `hn'`, `hbiA`.
   Census request posted to the later-rung lane (hLaterJ at jrun_JH4's instance, `W2GoodJ` at `Vw2A`, joint tags).
-  **Session 36 NEXT (in order):** (1) piece (g) `hbat`: `FirstCtCarry.batCt_carry` at `J := jB` (= LaterChainA's
+  Coordination entries 12:52:03Z (item 1, exact name and named inputs with owners) and 12:52:04Z (census request
+  to the later-rung lane: `hLaterJ_inst` at jrun_JH4's instance, `W2GoodJ` in `W2GoodA` form, joint tags).
+  **Item 2, first sub-piece of (g)** (`FirstCtCx.lean`, commit 34597624a, root import 965b04230, gate j7t-g89 PASSED: 4632 jobs, 437 owned witnesses, AXIOMS OK 1168 modules / 42990 declarations, J4/J5 corpus OK, SHA-256 51871204..9220): `cRd_append_frozen` (a reader that
+  has read its rounds is frozen under appending, `foldl_cRdStep_frozen`), **`childX_append`**, **`childX_prefix`**
+  (`childX` is fixed once `a₁ ≤ |hdr|` and the bind reader has read its rounds on `hdr.drop a₁`). Use: `hrun` of
+  `batCt_carry` = `hrd_jB`'s `stM = childX τB` + `childX_prefix` with `τB <+: τN.take J.a₂`.
+  **Session 36 NEXT (in order):** (1) piece (g) `hbat` (remaining: `τB <+: τN.take J.a₂` and the bind round read on
+  `τB`, then the carry itself): `FirstCtCarry.batCt_carry` at `J := jB` (= LaterChainA's
   `jJW` when `A := bi.A`, `xW2 := xW2D .. (Vw2A ..)`, `coef := jcCoefJ ..`, `bi.jp.P = jPk ..`), `τN := jXC`,
   `a₃N := n1J + n2J + wB`, `labB := jfBatLab (some kOpen)`, `P' := (bi.A.runLog G).2 ++ Rl`, `hN` from
   `batChain_JVA` (`¬ EvFirstAH` from `X0`). `hrun`: `childX` reads only `hdr.take a₁` and the bind's one round from
