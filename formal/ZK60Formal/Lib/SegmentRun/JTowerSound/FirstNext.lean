@@ -125,12 +125,13 @@ include hU
 /-- **The first rung's outgoing weights are the model's next claim** at the claim terms' table (`termWt`), the
 first-rung form of `LaterNext.nextVal_exec`: for a first rung that accepted (`generatorWeights` gave `w`), the
 outgoing weights `firstW` on the next message's cells `y` give `nextVal ε ρ Y J β` of `binLaterRung enc e kr (termWt
-ts) uw src upart`, given the reading's links. -/
+ts) uw src upart`, given the reading's links. The mask width `mw` is the one `generatorWeights` was run with (the
+U part's word count; on J's `/2` block tower it is NOT the source shape's `maskWords`, J10 note 2026-12-05T07:46Z). -/
 theorem nextVal_first {μ ι ν : Type} [Fintype μ] [DecidableEq μ] [Fintype ι]
     (enc : (μ → K) →ₗ[K] (ι → K)) (e kr : ℕ) (colOf : ℕ → μ) (uw : (μ → K) → ℕ → K)
-    (src upart : (ν → K) → μ → K) (nttLog : ℕ) (s nxt : Shp) {t : ℕ} (pos : Fin t → ℕ) (aq uq : Fin t → Fp2)
+    (src upart : (ν → K) → μ → K) (nttLog mw : ℕ) (s nxt : Shp) {t : ℕ} (pos : Fin t → ℕ) (aq uq : Fin t → Fp2)
     (w point : List Fp2) (ts : List WTerm) (sc eps : Fp2)
-    (hgw : generatorWeights nttLog s s.maskWords nxt (List.ofFn fun q => (pos q, aq q, uq q)) = some w)
+    (hgw : generatorWeights nttLog s mw nxt (List.ofFn fun q => (pos q, aq q, uq q)) = some w)
     (hk : point.length = kr) (hp : ∀ x ∈ point, x.Canon)
     (hfit : s.width + s.pads + (1 + 2 * kr) ≤ nxt.rows * nxt.width) (hac : ∀ q, (aq q).Canon ∧ (uq q).Canon)
     (hscC : sc.Canon) (Y : ν → K) (y : ℕ → K) (J : Fin t → ι) (β : Option (Fin t × Bool) → K) (ε : K)
@@ -141,15 +142,15 @@ theorem nextVal_first {μ ι ν : Type} [Fintype μ] [DecidableEq μ] [Fintype �
     (hencS : ∀ q, enc (src Y) (J q) = encCo (algebraMap GF K (evalPt s.codeLog (pos q)).toGF)
       (divK s.width (evalPt s.codeLog (pos q))) s.width s.pads y (fun j => y (s.width + j)))
     (hencU : ∀ q, enc (upart Y) (J q) = encCo (algebraMap GF K (evalPt s.codeLog (pos q)).toGF)
-      (divK s.width (evalPt s.codeLog (pos q))) s.maskWords s.pads (fun i => y (s.width + s.pads + i))
-      (fun j => y (s.width + s.pads + s.maskWords + j))) :
+      (divK s.width (evalPt s.codeLog (pos q))) mw s.pads (fun i => y (s.width + s.pads + i))
+      (fun j => y (s.width + s.pads + mw + j))) :
     dotK U (firstW s w ts sc eps point) y
       = (binLaterRung enc e kr (termWt U kr s.width colOf ts) uw src upart).nextVal ε ρ Y J β := by
   have hpc : ∀ p ∈ List.ofFn (fun q => (pos q, aq q, uq q)), p.2.1.Canon ∧ p.2.2.Canon := by
     intro p hp'
     obtain ⟨q, rfl⟩ := List.mem_ofFn.mp hp'
     exact hac q
-  obtain ⟨hwl, hwc, hwd⟩ := dotK_generatorWeights U nttLog s s.maskWords nxt _ w hgw hpc
+  obtain ⟨hwl, hwc, hwd⟩ := dotK_generatorWeights U nttLog s mw nxt _ w hgw hpc
   have hUp : uPre (fun j => y (s.width + s.pads + j)) (fun j => (point.getD j Fp2.zero).toK U) point.length
       = uPre (uw (upart Y)) ρ kr := by
     rw [hk]
@@ -157,8 +158,8 @@ theorem nextVal_first {μ ι ν : Type} [Fintype μ] [DecidableEq μ] [Fintype �
   have hP : ∀ q : Fin t, (aq q).toK U * encCo (algebraMap GF K (evalPt s.codeLog (pos q)).toGF)
         (divK s.width (evalPt s.codeLog (pos q))) s.width s.pads y (fun j => y (s.width + j))
       + (uq q).toK U * encCo (algebraMap GF K (evalPt s.codeLog (pos q)).toGF)
-        (divK s.width (evalPt s.codeLog (pos q))) s.maskWords s.pads (fun i => y (s.width + s.pads + i))
-        (fun j => y (s.width + s.pads + s.maskWords + j))
+        (divK s.width (evalPt s.codeLog (pos q))) mw s.pads (fun i => y (s.width + s.pads + i))
+        (fun j => y (s.width + s.pads + mw + j))
       = β (some (q, false)) * enc (src Y) (J q) + β (some (q, true)) * enc (upart Y) (J q) := fun q => by
     rw [hencS q, hencU q, ha q, hu q]
   rw [dotK_firstW U hU s w ts sc eps point hwc (by rw [hwl, hk]; omega) hscC y, hwd y,
