@@ -300,3 +300,35 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   trace it passed, `laterT3`, `draws`, `generatorWeights` pure; `verifyBase`). ESTIMATE 600-1,000 lines.
 * Then `jrun_knowledge_blk` (= `jrun_knowledge_rep` with `blkOC := jcBlkOC …`, `hblk`, `hblkB` discharged), the
   four-cut layer, the concrete `bi` with an inhabited `JcBlk`, the numeric sum.
+
+## Session 5 (2026-12-05): R2b part 2, `JcSrcRep` proved
+* Base: merged `origin/perf/zk-batch-optimizations` (`a5ce060c9` line, Neon 02:17:00Z) as `58cf0ccbb`, no conflict.
+* **R2b part 2** (`Lib/SegmentRun/JRunSoundClosure/SrcRep.lean`, commit `bbe676c8e`, root import only `80518809e`):
+  `jcSlotStepX`/`jcJSlotStepX` (one slot with its oracle reads supplied) and `jcSlotStep_eq`/`jcJSlotStep_eq` (the
+  executable slot IS that function of its reads, every input; the sumcheck's claimed value `jcClaimed` is computed
+  before the reads and equals the code's on every branch that reaches the sumcheck); `jcSlotStepOC` (budget `jcSlotB`
+  = `draws s + 4 + 2·(n_s + e_s)`: `scVerify` checks the round count first, so the budget is uniform in the proof),
+  `jcSlotsLoopOC` (`jcSlotsB`), `jcSrcOC` (`jRootOpsA` by `jcOpsN 7`, three squeezes, `jRootOpsH` by `jcOpsN 6`, the
+  loop, `jSourceClaims`; more than `nB j` slots answers `d0` with no query), each with run = the executable function
+  under `liftH`. **`jcSrcRep`: `JcSrcRep` PROVED for `jcSrcOC J nB d0` from the cap `JcLenRep` alone** (no new
+  premise: every slot has at least four operations, `jcFullOps_length`, so the cap bounds the slot count). Budget
+  `jcSrcOC_bounded`: `16 + jcSlotsB (J j).P 0 (nB j)` (an upper bound). `jcBlkRep_src`: `JcBlkRep` for
+  `jcBlkOC … (jcSrcOC J nB d0) termOC` from `JcTermRep` and the deterministic facts only.
+* Fixtures: `ncSrcOC_bounded` (cap 0, `16 + jcSlotsB ncJP.P 0 0 = 16`), failure fixture `ncSrcOC_not_bounded0`
+  (empty-slot core: the first `absorb_source(A)` absorb is asked), `ncSrcOC_capped` (one slot over cap 0: answers `d0`,
+  no query). They exercise the computation and its budget; `jcSrcRep` quantifies over accepted block stages (an
+  inhabited `BlockRun` at installed J is the concrete `bi` step's).
+* Gate j7c-g9 on `80518809e`: zk lean PASSED (NONVACUITY OK 66 owned typed witnesses; AXIOMS OK 797 modules /
+  34,298 declarations, only the three standard axioms; advisory skipped), output SHA-256
+  `9b046bef11dc2884c57cae65842f7f5c240984338533719b33ac0d966b2d3a1a`. Name scan: each of the 33 new names once.
+* Lesson: a `rfl` across two do-blocks that differ only past an unknown `Except` bind cost 19.7 GiB and a kernel deep
+  recursion; rewriting with `(.error e >>= f) = .error e` / `(.ok a >>= f) = f a` and `simp only` closed it at 3.8 GiB.
+
+### Next: R2c (`JcTermRep`), plan
+* One primitive `jcHOC q` (one query, run `liftH G q`) covers `newKeyed` and the Merkle hashes. Mirrors, each with run
+  = the executable on every input: `drawField(s)`, `bindBlock` (`|va|+|vh|` capped by `nB j`: `jTowerOps_length`),
+  `context`, `advance`/`foldRounds` (`replay` guards the round count first), `idxLoop`/`challengeIndices`, the Merkle
+  `foldPath`/`authenticate` (counted, not skipped: `2 + codeLog` per column), `laterCols` (`List.mapM`), `laterT0`/
+  `laterT3`/`draws` (counts capped by `checks`: needs `idxLoop`'s output length ≤ `n`), `replay`, `verifyBase`,
+  `laterChain`, then `termOC` = `jTowerTerm` (`first.replay`, `decodeTower`, `generatorWeights` pure) and
+  `JcTermRep` (on traces `fr.2 = some Bk.proof`, `jTowerVerify_ops`).
