@@ -37,7 +37,6 @@ import ZK60Formal.JRunInst
 import ZK60Formal.ExtractW16Terminal
 import ZK60Formal.BlockW16U1Base
 import ZK60Formal.B6bFirstExtract
-import ZK60Formal.ExecBlockCheck
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -392,11 +391,26 @@ def fxPriv (off : ℕ) : Priv := ⟨Cm.a, [(off, Fp2.one)], 7, [], 10, 0⟩
 
 theorem fxPriv_ok : privAlE (fxPriv 128) = true := by decide
 
-/-- A row-`14` parameter record (only `logCols` is read): the corpus stand-in at J's block geometry. -/
-def fxP : BlockParams :=
-  ZK60.Exec.Block.Check.standIn
-    (ZK60.Exec.Block.R13.geom ZK60.Exec.Block.W16R2.shieldSlots ZK60.Exec.Block.W16R2.shieldTerms 50 36 2504 9 2606)
-    14 0 0 0 0 0 0 0 0 [] [] [] []
+/-- A row-`14` parameter record (only `logCols` is read by `buildClaim`), at J's block geometry. -/
+def fxP : BlockParams where
+  geom := ZK60.Exec.Block.R13.geom ZK60.Exec.Block.W16R2.shieldSlots ZK60.Exec.Block.W16R2.shieldTerms 50 36 2504 9 2606
+  logCols := 14
+  endpointLogN := 14
+  aRows := 0
+  hRows := 0
+  aPath := 0
+  hPath := 0
+  maskPath := 0
+  preChecks := .ok ()
+  kind _ := SlotKind.priv
+  name _ := ""
+  draws _ := 0
+  define _ _ _ := .error "fixture"
+  nFunctionals := 0
+  logupSumClaim := ⟨[], Fp2.zero⟩
+  maskVerify _ _ _ _ t := .ok t
+  checkOpening _ _ _ _ := .ok ()
+  pcsVerify _ _ _ _ _ t := .ok t
 
 theorem fxAl_ok : ClaimAlJ 14 (buildClaim fxP (fxPriv 128) [] Fp2.one Fp2.one Fp2.zero) :=
   buildClaim_al fxP (fxPriv 128) [] Fp2.one Fp2.one Fp2.zero (Or.inl rfl) rfl fxPriv_ok
