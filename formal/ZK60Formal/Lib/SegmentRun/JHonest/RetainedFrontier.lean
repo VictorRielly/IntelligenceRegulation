@@ -529,4 +529,548 @@ theorem pack_within_native_extent (H : HIn → Dig) (tag : MTag) (D : Columns) (
     (h : pack H tag D root native = .ok compact) : compact.length ≤ lim :=
   expand_within_native_extent H tag D root compact native lim hl (expand_of_pack H tag D root native compact h)
 
+/-! ## Generic Monadic Hash `expandM` (Exact `Id` Equivalence, Homomorphism, and Query Bound) -/
+
+private def payloadLeafM {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tag : MTag) (D : Columns) (payload : List UInt8) : m (Except String Dig) :=
+  match (rdMany rdFp D.rows) payload with
+  | .error e => pure (.error (if e = noncanonMsg then "noncanonical column word" else e))
+  | .ok (_, rest) =>
+    match nativeDig rest with
+    | .error e => pure (.error e)
+    | .ok (salt, ending) =>
+      if ending.isEmpty then do
+        let colDig ← hashM ⟨tag.col, payload.take (8 * D.rows)⟩
+        let leaf ← hashM ⟨tag.leaf, colDig.toList ++ salt.toList⟩
+        pure (.ok leaf)
+      else
+        pure (.error "invalid column payload extent")
+
+private def readInitialGoM {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tag : MTag) (D : Columns) :
+    List ℕ → Records × Nodes × List UInt8 → m (Except String (Records × Nodes × List UInt8))
+  | [], acc => pure (.ok acc)
+  | i :: restIdx, acc =>
+    match nativeTake (8 * D.rows + 32) acc.2.2 with
+    | .error e => pure (.error e)
+    | .ok (payload, rest) => do
+      let hRes ← payloadLeafM hashM tag D payload
+      match hRes with
+      | .error e => pure (.error e)
+      | .ok h => readInitialGoM hashM tag D restIdx (acc.1.insert i payload, acc.2.1.insert (0, i) h, rest)
+
+private def readParentsGoM {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tag : MTag) (level : ℕ) :
+    List ℕ → Nodes → m (Except String Nodes)
+  | [], tree => pure (.ok tree)
+  | i :: restIdx, tree =>
+    match node tree level (2 * i) with
+    | .error e => pure (.error e)
+    | .ok left =>
+      match node tree level (2 * i + 1) with
+      | .error e => pure (.error e)
+      | .ok right => do
+        let parent ← hashM ⟨tag.node, left.toList ++ right.toList⟩
+        readParentsGoM hashM tag level restIdx (tree.insert (level + 1, i) parent)
+
+private def readLevelsGoM {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tag : MTag) :
+    List ℕ → List ℕ × Nodes × List UInt8 → m (Except String (List ℕ × Nodes × List UInt8))
+  | [], acc => pure (.ok acc)
+  | lvl :: lvls, acc =>
+    match (missingSiblings acc.1).foldlM (fun a i => do
+        let (d, raw) ← nativeDig a.2
+        pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+    | .error e => pure (.error e)
+    | .ok (full, rest) =>
+      let parents := sortedUnique (acc.1.map (fun i => i / 2))
+      do
+        let nextRes ← readParentsGoM hashM tag lvl parents full
+        match nextRes with
+        | .error e => pure (.error e)
+        | .ok next => readLevelsGoM hashM tag lvls (parents, next, rest)
+
+/-- Monadic-hash retained-frontier expansion: identical to `expand` at `m := Id` (`expandM_id`),
+and directly instantiable over `OC (QB L) Dig` for query-bounded oracle replay (`FirstOC`). -/
+def expandM {m : Type → Type} [Monad m] (hashM : HIn → m Dig) (tag : MTag)
+    (D : Columns) (root : Dig) (wire : List UInt8) : m (Except String (List UInt8)) :=
+  match OutWire.jOutColumnsLimit D.count D.rows D.depth with
+  | .error e => pure (.error e)
+  | .ok _ =>
+    match rdMany (rdPosition D) D.count wire with
+    | .error e => pure (.error e)
+    | .ok (positions, rest) =>
+      let selected := sortedUnique positions
+      do
+        let initRes ← readInitialGoM hashM tag D selected (∅, ∅, rest)
+        match initRes with
+        | .error e => pure (.error e)
+        | .ok (records, tree, rest) => do
+          let lvlRes ← readLevelsGoM hashM tag (List.range D.depth) (selected, tree, rest)
+          match lvlRes with
+          | .error e => pure (.error e)
+          | .ok (_, tree, ending) =>
+            match node tree D.depth 0 with
+            | .error e => pure (.error e)
+            | .ok actual =>
+              if !ending.isEmpty || actual ≠ root then
+                pure (.error "compact proof extent or commitment root differs")
+              else
+                match positions.mapM (readRestored D records tree) with
+                | .error e => pure (.error e)
+                | .ok restored => pure (.ok restored.flatten)
+
+private theorem payloadLeafM_id (H : HIn → Dig) (tag : MTag) (D : Columns) (payload : List UInt8) :
+    payloadLeafM (m := Id) H tag D payload = payloadLeaf H tag D payload := by
+  unfold payloadLeafM payloadLeaf
+  cases hr : rdMany rdFp D.rows payload with
+  | error e => rfl
+  | ok p =>
+    rcases p with ⟨_, rest⟩
+    dsimp only [Bind.bind, Except.bind]
+    cases hd : nativeDig rest with
+    | error e => rfl
+    | ok q =>
+      rcases q with ⟨salt, ending⟩
+      dsimp only [Bind.bind, Except.bind, Pure.pure, Except.pure, saltLeaf]
+
+private theorem readInitialGoM_id (H : HIn → Dig) (tag : MTag) (D : Columns)
+    (selected : List ℕ) (acc : Records × Nodes × List UInt8) :
+    readInitialGoM (m := Id) H tag D selected acc =
+      selected.foldlM (fun a i => do
+        let (payload, rest) ← nativeTake (8 * D.rows + 32) a.2.2
+        let h ← payloadLeaf H tag D payload
+        pure (a.1.insert i payload, a.2.1.insert (0, i) h, rest)) acc := by
+  induction selected generalizing acc with
+  | nil => rfl
+  | cons i restIdx ih =>
+    simp only [readInitialGoM, List.foldlM_cons]
+    cases ht : nativeTake (8 * D.rows + 32) acc.2.2 with
+    | error e => rfl
+    | ok pr =>
+      rcases pr with ⟨payload, rest⟩
+      dsimp only [Bind.bind, Id.run, Except.bind]
+      rw [payloadLeafM_id]
+      cases hl : payloadLeaf H tag D payload with
+      | error e => rfl
+      | ok h =>
+        dsimp only [Pure.pure, Except.pure]
+        exact ih _
+
+private theorem readParentsGoM_id (H : HIn → Dig) (tag : MTag) (level : ℕ)
+    (parents : List ℕ) (tree : Nodes) :
+    readParentsGoM (m := Id) H tag level parents tree =
+      parents.foldlM (fun t i => do
+        let left ← node t level (2 * i)
+        let right ← node t level (2 * i + 1)
+        pure (t.insert (level + 1, i) (hashPair H tag left right))) tree := by
+  induction parents generalizing tree with
+  | nil => rfl
+  | cons i restIdx ih =>
+    simp only [readParentsGoM, List.foldlM_cons]
+    cases hl : node tree level (2 * i) with
+    | error e => rfl
+    | ok left =>
+      dsimp only [Bind.bind, Except.bind]
+      cases hr : node tree level (2 * i + 1) with
+      | error e => rfl
+      | ok right =>
+        dsimp only [Bind.bind, Id.run, Pure.pure, Except.pure, hashPair]
+        exact ih _
+
+private theorem readParentLevel_id (H : HIn → Dig) (tag : MTag) (lvl : ℕ)
+    (acc : List ℕ × Nodes × List UInt8) :
+    (match (missingSiblings acc.1).foldlM (fun a i => do
+        let (d, raw) ← nativeDig a.2
+        pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+      | .error e => .error e
+      | .ok (full, rest) =>
+        let parents := sortedUnique (acc.1.map (fun i => i / 2))
+        match readParentsGoM (m := Id) H tag lvl parents full with
+        | .error e => .error e
+        | .ok next => .ok (parents, next, rest)) = readParentLevel H tag lvl acc := by
+  unfold readParentLevel
+  cases hm : (missingSiblings acc.1).foldlM (fun a i => do
+      let (d, raw) ← nativeDig a.2
+      pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+  | error e => rfl
+  | ok pr =>
+    rcases pr with ⟨full, rest⟩
+    dsimp only [Bind.bind, Except.bind, Pure.pure, Except.pure]
+    rw [readParentsGoM_id]
+    dsimp only [Bind.bind, Except.bind, Pure.pure, Except.pure]
+    split <;> rename_i heq <;> simp only [heq]
+
+private theorem readLevelsGoM_id (H : HIn → Dig) (tag : MTag)
+    (lvls : List ℕ) (acc : List ℕ × Nodes × List UInt8) :
+    readLevelsGoM (m := Id) H tag lvls acc =
+      lvls.foldlM (fun a level => readParentLevel H tag level a) acc := by
+  induction lvls generalizing acc with
+  | nil => rfl
+  | cons lvl lvls ih =>
+    simp only [readLevelsGoM, List.foldlM_cons]
+    have hstep := readParentLevel_id H tag lvl acc
+    cases hm : (missingSiblings acc.1).foldlM (fun a i => do
+        let (d, raw) ← nativeDig a.2
+        pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+    | error e =>
+      rw [hm] at hstep
+      dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure] at hstep ⊢
+      rw [← hstep]
+    | ok pr =>
+      rcases pr with ⟨full, rest⟩
+      rw [hm] at hstep
+      dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure] at hstep ⊢
+      cases hn : readParentsGoM (m := Id) H tag lvl (sortedUnique (acc.1.map (fun i => i / 2))) full with
+      | error e =>
+        rw [hn] at hstep
+        dsimp only at hstep
+        rw [← hstep]
+      | ok next =>
+        rw [hn] at hstep
+        dsimp only at hstep
+        rw [← hstep]
+        exact ih _
+
+/-- Exact identity between `expandM (m := Id) H` and `expand H` for every hash, geometry, root,
+and wire input. -/
+theorem expandM_id (H : HIn → Dig) (tag : MTag) (D : Columns) (root : Dig) (wire : List UInt8) :
+    expandM (m := Id) H tag D root wire = expand H tag D root wire := by
+  unfold expandM expand
+  cases hlim : OutWire.jOutColumnsLimit D.count D.rows D.depth with
+  | error e => rfl
+  | ok _ =>
+    dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure]
+    cases hp : rdMany (rdPosition D) D.count wire with
+    | error e => rfl
+    | ok pr =>
+      rcases pr with ⟨positions, rest⟩
+      dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure]
+      have h1 : readInitialGoM (m := Id) H tag D (sortedUnique positions) (∅, ∅, rest) =
+          readInitialLevel H tag D (sortedUnique positions) rest := readInitialGoM_id _ _ _ _ _
+      rw [h1]
+      cases readInitialLevel H tag D (sortedUnique positions) rest with
+      | error e => rfl
+      | ok res =>
+        rcases res with ⟨records, tree, rest'⟩
+        dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure]
+        rw [readLevelsGoM_id]
+        cases (List.range D.depth).foldlM (fun a level => readParentLevel H tag level a)
+            (sortedUnique positions, tree, rest') with
+        | error e => rfl
+        | ok res' =>
+          rcases res' with ⟨_, tree', ending⟩
+          dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure]
+          cases node tree' D.depth 0 with
+          | error e => rfl
+          | ok actual =>
+            dsimp only [Bind.bind, Id.run, Except.bind, Pure.pure, Except.pure]
+            cases (!ending.isEmpty || decide (actual ≠ root))
+            · simp only [Bool.false_eq_true, ↓reduceIte]
+              cases positions.mapM (readRestored D records tree') <;> rfl
+            · simp only [↓reduceIte]
+
+private theorem payloadLeafM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tag : MTag) (D : Columns) (payload : List UInt8) :
+    φ (payloadLeafM hashM tag D payload) = payloadLeafM (fun q => φ (hashM q)) tag D payload := by
+  unfold payloadLeafM
+  cases rdMany rdFp D.rows payload with
+  | error e => exact hpure _
+  | ok p =>
+    rcases p with ⟨_, rest⟩
+    dsimp only
+    cases nativeDig rest with
+    | error e => exact hpure _
+    | ok q =>
+      rcases q with ⟨salt, ending⟩
+      dsimp only
+      cases ending.isEmpty
+      · simp only [Bool.false_eq_true, ↓reduceIte]; exact hpure _
+      · simp only [↓reduceIte, hbind, hpure]
+
+private theorem readInitialGoM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tag : MTag) (D : Columns)
+    (selected : List ℕ) (acc : Records × Nodes × List UInt8) :
+    φ (readInitialGoM hashM tag D selected acc) =
+      readInitialGoM (fun q => φ (hashM q)) tag D selected acc := by
+  induction selected generalizing acc with
+  | nil => exact hpure _
+  | cons i restIdx ih =>
+    unfold readInitialGoM
+    cases nativeTake (8 * D.rows + 32) acc.2.2 with
+    | error e => exact hpure _
+    | ok pr =>
+      rcases pr with ⟨payload, rest⟩
+      rw [hbind, payloadLeafM_hom φ hpure hbind]
+      congr 1
+      funext hRes
+      cases hRes with
+      | error e => exact hpure _
+      | ok h => exact ih _
+
+private theorem readParentsGoM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tag : MTag) (level : ℕ) (parents : List ℕ) (tree : Nodes) :
+    φ (readParentsGoM hashM tag level parents tree) =
+      readParentsGoM (fun q => φ (hashM q)) tag level parents tree := by
+  induction parents generalizing tree with
+  | nil => exact hpure _
+  | cons i restIdx ih =>
+    unfold readParentsGoM
+    cases node tree level (2 * i) with
+    | error e => exact hpure _
+    | ok left =>
+      cases node tree level (2 * i + 1) with
+      | error e => exact hpure _
+      | ok right =>
+        rw [hbind]
+        congr 1
+        funext parent
+        exact ih _
+
+private theorem readLevelsGoM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tag : MTag) (lvls : List ℕ) (acc : List ℕ × Nodes × List UInt8) :
+    φ (readLevelsGoM hashM tag lvls acc) =
+      readLevelsGoM (fun q => φ (hashM q)) tag lvls acc := by
+  induction lvls generalizing acc with
+  | nil => exact hpure _
+  | cons lvl lvls ih =>
+    unfold readLevelsGoM
+    cases (missingSiblings acc.1).foldlM (fun a i => do
+        let (d, raw) ← nativeDig a.2
+        pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+    | error e => exact hpure _
+    | ok pr =>
+      rcases pr with ⟨full, rest⟩
+      dsimp only
+      rw [hbind, readParentsGoM_hom φ hpure hbind]
+      congr 1
+      funext nextRes
+      cases nextRes with
+      | error e => exact hpure _
+      | ok next => exact ih _
+
+/-- Monad-homomorphism law for `expandM`: evaluating an oracle computation against `G` commutes
+with `expandM` directly (`φ := fun oc => oc.run G` yields `expand (liftH G)` in one line). -/
+theorem expandM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tag : MTag) (D : Columns) (root : Dig) (wire : List UInt8) :
+    φ (expandM hashM tag D root wire) = expandM (fun q => φ (hashM q)) tag D root wire := by
+  unfold expandM
+  cases OutWire.jOutColumnsLimit D.count D.rows D.depth with
+  | error e => exact hpure _
+  | ok _ =>
+    cases rdMany (rdPosition D) D.count wire with
+    | error e => exact hpure _
+    | ok pr =>
+      rcases pr with ⟨positions, rest⟩
+      dsimp only
+      rw [hbind, readInitialGoM_hom φ hpure hbind]
+      congr 1
+      funext initRes
+      cases initRes with
+      | error e => exact hpure _
+      | ok res =>
+        rcases res with ⟨records, tree, rest'⟩
+        rw [hbind, readLevelsGoM_hom φ hpure hbind]
+        congr 1
+        funext lvlRes
+        cases lvlRes with
+        | error e => exact hpure _
+        | ok res' =>
+          rcases res' with ⟨_, tree', ending⟩
+          dsimp only
+          cases node tree' D.depth 0 with
+          | error e => exact hpure _
+          | ok actual =>
+            dsimp only
+            cases (!ending.isEmpty || decide (actual ≠ root))
+            · simp only [Bool.false_eq_true, ↓reduceIte]
+              cases positions.mapM (readRestored D records tree') with
+              | error e => exact hpure _
+              | ok restored => exact hpure _
+            · simp only [↓reduceIte]; exact hpure _
+
+private theorem payloadLeafM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tag : MTag) (D : Columns) (payload : List UInt8) :
+    Bd (payloadLeafM hashM tag D payload) 2 := by
+  unfold payloadLeafM
+  cases rdMany rdFp D.rows payload with
+  | error e => exact hpure _ 2
+  | ok p =>
+    rcases p with ⟨_, rest⟩
+    dsimp only
+    cases nativeDig rest with
+    | error e => exact hpure _ 2
+    | ok q =>
+      rcases q with ⟨salt, ending⟩
+      dsimp only
+      cases ending.isEmpty
+      · simp only [Bool.false_eq_true, ↓reduceIte]; exact hpure _ 2
+      · simp only [↓reduceIte]
+        refine hbind _ _ 1 1 (hhash _) (fun colDig => ?_)
+        have h1 : 1 + 0 = 1 := rfl
+        rw [← h1]
+        exact hbind _ _ 1 0 (hhash _) (fun leaf => hpure _ 0)
+
+private theorem readInitialGoM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tag : MTag) (D : Columns) (selected : List ℕ) (acc : Records × Nodes × List UInt8) :
+    Bd (readInitialGoM hashM tag D selected acc) (2 * selected.length) := by
+  induction selected generalizing acc with
+  | nil => exact hpure _ 0
+  | cons i restIdx ih =>
+    unfold readInitialGoM
+    cases nativeTake (8 * D.rows + 32) acc.2.2 with
+    | error e => exact hpure _ _
+    | ok pr =>
+      rcases pr with ⟨payload, rest⟩
+      have hlen : 2 + 2 * restIdx.length = 2 * (i :: restIdx).length := by
+        simp only [List.length_cons]; omega
+      rw [← hlen]
+      refine hbind _ _ 2 (2 * restIdx.length)
+        (payloadLeafM_bd Bd hpure hbind hashM hhash tag D payload) (fun hRes => ?_)
+      cases hRes with
+      | error e => exact hpure _ _
+      | ok h => exact ih _
+
+private theorem readParentsGoM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tag : MTag) (level : ℕ) (parents : List ℕ) (tree : Nodes) :
+    Bd (readParentsGoM hashM tag level parents tree) parents.length := by
+  induction parents generalizing tree with
+  | nil => exact hpure _ 0
+  | cons i restIdx ih =>
+    unfold readParentsGoM
+    cases node tree level (2 * i) with
+    | error e => exact hpure _ _
+    | ok left =>
+      cases node tree level (2 * i + 1) with
+      | error e => exact hpure _ _
+      | ok right =>
+        have hlen : 1 + restIdx.length = (i :: restIdx).length := by
+          simp only [List.length_cons]; omega
+        rw [← hlen]
+        exact hbind _ _ 1 restIdx.length (hhash _) (fun parent => ih _)
+
+private theorem readLevelsGoM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hmono : ∀ {α : Type} (x : m α) {n₁ n₂ : ℕ}, n₁ ≤ n₂ → Bd x n₁ → Bd x n₂)
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tag : MTag) (cap : ℕ) (lvls : List ℕ) (acc : List ℕ × Nodes × List UInt8)
+    (hcap : acc.1.length ≤ cap) :
+    Bd (readLevelsGoM hashM tag lvls acc) (lvls.length * cap) := by
+  induction lvls generalizing acc with
+  | nil =>
+    dsimp only [readLevelsGoM, List.length_nil]
+    exact hpure _ _
+  | cons lvl lvls ih =>
+    unfold readLevelsGoM
+    cases (missingSiblings acc.1).foldlM (fun a i => do
+        let (d, raw) ← nativeDig a.2
+        pure (a.1.insert (lvl, i) d, raw)) (acc.2.1, acc.2.2) with
+    | error e => exact hpure _ _
+    | ok pr =>
+      rcases pr with ⟨full, rest⟩
+      dsimp only
+      let parents := sortedUnique (acc.1.map (fun i => i / 2))
+      have hplen : parents.length ≤ cap :=
+        (frontierUnique_len (acc.1.map (fun i => i / 2))).trans (by simpa [List.length_map] using hcap)
+      have htot : parents.length + lvls.length * cap ≤ (lvl :: lvls).length * cap := by
+        simp only [List.length_cons, Nat.add_mul, one_mul]; omega
+      refine hmono _ htot ?_
+      refine hbind _ _ parents.length (lvls.length * cap)
+        (readParentsGoM_bd Bd hpure hbind hashM hhash tag lvl parents full) (fun nextRes => ?_)
+      cases nextRes with
+      | error e => exact hpure _ _
+      | ok next => exact ih (parents, next, rest) hplen
+
+/-- Generic monadic query bound for `expandM`: at most `(2 + D.depth) * D.count` hash queries on
+every execution path (2 leaf hashes per distinct opened column + 1 parent hash per tree level
+per distinct opened column). -/
+theorem expandM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hmono : ∀ {α : Type} (x : m α) {n₁ n₂ : ℕ}, n₁ ≤ n₂ → Bd x n₁ → Bd x n₂)
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tag : MTag) (D : Columns) (root : Dig) (wire : List UInt8) :
+    Bd (expandM hashM tag D root wire) ((2 + D.depth) * D.count) := by
+  unfold expandM
+  cases OutWire.jOutColumnsLimit D.count D.rows D.depth with
+  | error e => exact hpure _ _
+  | ok _ =>
+    cases hp : rdMany (rdPosition D) D.count wire with
+    | error e => exact hpure _ _
+    | ok pr =>
+      rcases pr with ⟨positions, rest⟩
+      dsimp only
+      have hposLen : positions.length = D.count :=
+        (rdManyNative_len (rdPosition D) 8 (fun _ _ _ h => posNative_len D h) D.count wire rest positions hp).1
+      have hselLen : (sortedUnique positions).length ≤ D.count :=
+        (frontierUnique_len positions).trans hposLen.le
+      have htot : 2 * (sortedUnique positions).length + D.depth * D.count ≤ (2 + D.depth) * D.count := by
+        rw [Nat.add_mul]
+        exact Nat.add_le_add_right (Nat.mul_le_mul_left 2 hselLen) _
+      refine hmono _ htot ?_
+      refine hbind _ _ (2 * (sortedUnique positions).length) (D.depth * D.count)
+        (readInitialGoM_bd Bd hpure hbind hashM hhash tag D (sortedUnique positions) (∅, ∅, rest))
+        (fun initRes => ?_)
+      cases initRes with
+      | error e => exact hpure _ _
+      | ok res =>
+        rcases res with ⟨records, tree, rest'⟩
+        have hrg : (List.range D.depth).length * D.count + 0 = D.depth * D.count := by
+          simp only [List.length_range, add_zero]
+        rw [← hrg]
+        refine hbind _ _ ((List.range D.depth).length * D.count) 0
+          (readLevelsGoM_bd Bd hpure hbind hmono hashM hhash tag D.count (List.range D.depth)
+            (sortedUnique positions, tree, rest') hselLen)
+          (fun lvlRes => ?_)
+        cases lvlRes with
+        | error e => exact hpure _ 0
+        | ok res' =>
+          rcases res' with ⟨_, tree', ending⟩
+          dsimp only
+          cases node tree' D.depth 0 with
+          | error e => exact hpure _ 0
+          | ok actual =>
+            dsimp only
+            cases (!ending.isEmpty || decide (actual ≠ root))
+            · simp only [Bool.false_eq_true, ↓reduceIte]
+              cases positions.mapM (readRestored D records tree') with
+              | error e => exact hpure _ 0
+              | ok restored => exact hpure _ 0
+            · simp only [↓reduceIte]; exact hpure _ 0
+
 end ZK60.Lib.SegmentRun.JHonest.RetainedFrontier

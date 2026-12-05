@@ -101,4 +101,191 @@ def nonVacuitySpec : NonVacuitySpec.{0} where
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨false, rfl, compactFirst_fixture.1⟩
 
+/-! ## Monadic-Hash First-Rung Decode (Option (a) for Oracle-Computation `FirstExpandOC`)
+
+`decodeM` threads a monadic hash oracle `hashM : HIn → m Dig` through both `RetainedFrontier.expandM`
+calls while keeping all pure wire parsing untouched. Existing `decode`, `encode`, and
+`compactFirst_fixture` above are unmodified. -/
+
+private def decodeHeader (G : FirstGeo) (bytes : List UInt8) :
+    Option (Dig × FoldP × List UInt8 × List ℕ × List UInt8 × List UInt8) := do
+  guard (G.a.checks = G.h.checks)
+  let (m, rest) ← rdTake 8 bytes
+  guard (m = magic)
+  let (w2, rest) ← rdDig rest
+  let (f, rest) ← rdFold G.k rest
+  let (header, rest) ← rdTake (G.a.checks * 8) rest
+  let (ps, noIndexRest) ← rdMany (rdIndex G.a.cols) G.a.checks header
+  guard (noIndexRest = [])
+  let (pA, rest) ← rdTake (payloadExtent G.a ps) rest
+  let (pH, rest) ← rdTake (payloadExtent G.h ps) rest
+  guard (rest = [])
+  some (w2, f, header, ps, pA, pH)
+
+private def decodeTail (G : FirstGeo) (w2 : Dig) (f : FoldP) (ps : List ℕ) (a h : List UInt8) :
+    Option FirstRungP := do
+  let (aColumns, leftA) ← rdMany (rdOpened G.a.cols) G.a.checks a
+  let (hs, leftH) ← rdMany (rdOpened G.h.cols) G.h.checks h
+  guard (leftA = [] ∧ leftH = [])
+  guard (aColumns.map Opened.pos = ps ∧ hs.map Opened.pos = ps)
+  some ⟨w2, f, List.zipWith (fun a h => ⟨a.pos, a.col, h.col⟩) aColumns hs⟩
+
+/-- Monadic-hash first-rung decoder: identical to `decode` at `m := Id` (`decodeM_id`), commutes
+with any monad homomorphism (`decodeM_hom`), and makes at most
+`(2 + G.a.codeLog) * G.a.checks + (2 + G.h.codeLog) * G.h.checks` hash queries (`decodeM_bd`). -/
+def decodeM {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig) (bytes : List UInt8) :
+    m (Option FirstRungP) :=
+  match decodeHeader G bytes with
+  | none => pure none
+  | some (w2, f, header, ps, pA, pH) => do
+    let aRes ← RetainedFrontier.expandM hashM (tags G.a.role) (geometry G.a) aRoot (header ++ pA)
+    match aRes.toOption with
+    | none => pure none
+    | some a => do
+      let hRes ← RetainedFrontier.expandM hashM (tags G.h.role) (geometry G.h) hRoot (header ++ pH)
+      match hRes.toOption with
+      | none => pure none
+      | some h => pure (decodeTail G w2 f ps a h)
+
+/-- Exact identity between `decodeM (m := Id) H` and `decode H` on every hash, tag map, geometry,
+root pair, and wire input. -/
+theorem decodeM_id (H : HIn → Dig) (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig)
+    (bytes : List UInt8) :
+    decodeM (m := Id) H tags G aRoot hRoot bytes = decode H tags G aRoot hRoot bytes := by
+  unfold decodeM decode decodeHeader decodeTail
+  dsimp only [guard, Bind.bind, Id.run, Option.bind, Pure.pure]
+  by_cases hchk : G.a.checks = G.h.checks
+  · rw [ite_eq_left hchk]; dsimp only
+    cases rdTake 8 bytes with
+    | none => rfl
+    | some mr =>
+      rcases mr with ⟨m, rest1⟩
+      dsimp only
+      by_cases hm : m = magic
+      · rw [ite_eq_left hm]; dsimp only
+        cases rdDig rest1 with
+        | none => rfl
+        | some wr =>
+          rcases wr with ⟨w2, rest2⟩
+          dsimp only
+          cases rdFold G.k rest2 with
+          | none => rfl
+          | some fr =>
+            rcases fr with ⟨f, rest3⟩
+            dsimp only
+            cases rdTake (G.a.checks * 8) rest3 with
+            | none => rfl
+            | some hr =>
+              rcases hr with ⟨header, rest4⟩
+              dsimp only
+              cases rdMany (rdIndex G.a.cols) G.a.checks header with
+              | none => rfl
+              | some pr =>
+                rcases pr with ⟨ps, noIndexRest⟩
+                dsimp only
+                by_cases hni : noIndexRest = []
+                · rw [ite_eq_left hni]; dsimp only
+                  cases rdTake (payloadExtent G.a ps) rest4 with
+                  | none => rfl
+                  | some pa =>
+                    rcases pa with ⟨pA, rest5⟩
+                    dsimp only
+                    cases rdTake (payloadExtent G.h ps) rest5 with
+                    | none => rfl
+                    | some ph =>
+                      rcases ph with ⟨pH, rest6⟩
+                      dsimp only
+                      by_cases hr6 : rest6 = []
+                      · rw [ite_eq_left hr6]; dsimp only
+                        rw [RetainedFrontier.expandM_id]
+                        cases (RetainedFrontier.expand H (tags G.a.role) (geometry G.a) aRoot
+                            (header ++ pA)).toOption with
+                        | none => rfl
+                        | some a =>
+                          dsimp only
+                          rw [RetainedFrontier.expandM_id]
+                          cases (RetainedFrontier.expand H (tags G.h.role) (geometry G.h) hRoot
+                              (header ++ pH)).toOption with
+                          | none => rfl
+                          | some h => rfl
+                      · rw [ite_eq_right hr6]; rfl
+                · rw [ite_eq_right hni]; rfl
+      · rw [ite_eq_right hm]; rfl
+  · rw [ite_eq_right hchk]; rfl
+
+/-- Monad-homomorphism law for `decodeM`: any monad homomorphism `φ` commutes with `decodeM`. -/
+theorem decodeM_hom {m₁ m₂ : Type → Type} [Monad m₁] [Monad m₂]
+    (φ : ∀ {α : Type}, m₁ α → m₂ α)
+    (hpure : ∀ {α : Type} (a : α), φ (pure a) = pure a)
+    (hbind : ∀ {α β : Type} (x : m₁ α) (f : α → m₁ β), φ (x >>= f) = φ x >>= fun a => φ (f a))
+    (hashM : HIn → m₁ Dig) (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig)
+    (bytes : List UInt8) :
+    φ (decodeM hashM tags G aRoot hRoot bytes) =
+      decodeM (fun q => φ (hashM q)) tags G aRoot hRoot bytes := by
+  unfold decodeM
+  cases decodeHeader G bytes with
+  | none => exact hpure none
+  | some hdr =>
+    rcases hdr with ⟨w2, f, header, ps, pA, pH⟩
+    dsimp only
+    rw [hbind, RetainedFrontier.expandM_hom φ hpure hbind]
+    congr 1
+    funext aRes
+    cases aRes.toOption with
+    | none => exact hpure none
+    | some a =>
+      dsimp only
+      rw [hbind, RetainedFrontier.expandM_hom φ hpure hbind]
+      congr 1
+      funext hRes
+      cases hRes.toOption with
+      | none => exact hpure none
+      | some h => exact hpure _
+
+/-- Generic monadic query bound for `decodeM`: at most
+`(2 + G.a.codeLog) * G.a.checks + (2 + G.h.codeLog) * G.h.checks` hash queries on every path. -/
+theorem decodeM_bd {m : Type → Type} [Monad m]
+    (Bd : ∀ {α : Type}, m α → ℕ → Prop)
+    (hpure : ∀ {α : Type} (a : α) (n : ℕ), Bd (pure a) n)
+    (hbind : ∀ {α β : Type} (x : m α) (f : α → m β) (n₁ n₂ : ℕ),
+      Bd x n₁ → (∀ a, Bd (f a) n₂) → Bd (x >>= f) (n₁ + n₂))
+    (hmono : ∀ {α : Type} (x : m α) {n₁ n₂ : ℕ}, n₁ ≤ n₂ → Bd x n₁ → Bd x n₂)
+    (hashM : HIn → m Dig) (hhash : ∀ q, Bd (hashM q) 1)
+    (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig) (bytes : List UInt8) :
+    Bd (decodeM hashM tags G aRoot hRoot bytes)
+      ((2 + G.a.codeLog) * G.a.checks + (2 + G.h.codeLog) * G.h.checks) := by
+  unfold decodeM
+  cases decodeHeader G bytes with
+  | none => exact hpure _ _
+  | some hdr =>
+    rcases hdr with ⟨w2, f, header, ps, pA, pH⟩
+    dsimp only
+    refine hbind _ _ ((2 + G.a.codeLog) * G.a.checks) ((2 + G.h.codeLog) * G.h.checks)
+      (RetainedFrontier.expandM_bd Bd hpure hbind hmono hashM hhash (tags G.a.role) (geometry G.a)
+        aRoot (header ++ pA))
+      (fun aRes => ?_)
+    cases aRes.toOption with
+    | none => exact hpure _ _
+    | some a =>
+      dsimp only
+      have h0 : (2 + G.h.codeLog) * G.h.checks + 0 = (2 + G.h.codeLog) * G.h.checks := Nat.add_zero _
+      rw [← h0]
+      refine hbind _ _ ((2 + G.h.codeLog) * G.h.checks) 0
+        (RetainedFrontier.expandM_bd Bd hpure hbind hmono hashM hhash (tags G.h.role) (geometry G.h)
+          hRoot (header ++ pH))
+        (fun hRes => ?_)
+      cases hRes.toOption with
+      | none => exact hpure _ 0
+      | some h => exact hpure _ 0
+
+/-- Empty wire bytes are rejected immediately with zero hash queries. -/
+theorem decodeM_nil {m : Type → Type} [Monad m] (hashM : HIn → m Dig)
+    (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig) :
+    decodeM hashM tags G aRoot hRoot [] = pure none := by
+  unfold decodeM decodeHeader
+  by_cases h : G.a.checks = G.h.checks
+  · simp [h, guard, rdTake]
+  · simp [h, guard]
+
 end ZK60.Lib.SegmentRun.JHonest.BlockFirstWire
