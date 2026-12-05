@@ -920,6 +920,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCvStL
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinStJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBStW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBBind
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBOpen
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBIO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
