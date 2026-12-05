@@ -706,6 +706,43 @@ theorem exists.
   (`First3.split_alive` with `readH`/`readB`, `tRem_a2J`, `tRem_a3_acc`). Then item 3 (window core; constant cuts on
   acceptance: `i0J`, `n1J`, `n2J`, `wB` fixed by the profile's shape), item 4, item 5.
 
+* Session 18 (main line merged at the first boundary: 9b7a0eaaf, clean; brought `AsmJF`, `LaterBase`, `LaterRung`,
+  `LaterStart`; the later lane's shared weights module has NOT landed yet, none of its names posted). **Item 2(a), the
+  reading identification on digests, DONE, no new premise: `RdExec.lean`** (gate j7t-g43 PASSED: 4443 jobs, NONVACUITY
+  OK 248, AXIOMS OK 979 modules / 38,885 declarations, advisory skipped; output SHA-256 `61e5701fc91c...`):
+  `rdOut_trace_cons`, `rdOut_trace_append` (the reading of message rounds off their keyed trace, round by round: each
+  round's message and its squeeze outputs), `fRs`/`fRd`/`rdOut_folds` (the fold rounds' reading is their messages with
+  `foldDigs`), `hdRd`, **`rdH_exec`** (the head's reading after the target absorb: mask sum with `ε`'s output, fold
+  rounds with `foldDigs` from `ε`'s transcript, W2 root with the `m2` outputs `sqDs` after it), **`rdB_exec`** (the
+  BAT's reading: label message with the `wB` outputs); the code's reading `rungRdCode gP (Equiv.ofBijective (fp2 U)
+  hbij) ..` of `dRd dec (hdRd .. ++ [BAT])`: **`eps_rd`** (`= (challengeFp2Of dε).toK U`), `mask_rd` (`gM (dec m0)`),
+  `fents_rd`, **`rho_rd`** (`j < kr`: `(challengeFp2Of ds[j]).toK U`), `rho_rd_ge` (`0` beyond), `rdW2_ent`,
+  `rdBat_ent`, `y_rd` (`gY (dec w2)`), **`pos_rd`** (as numbers, `idxOf (2^h) t Dp`), **`beta_rd`** (draw `o` is
+  `(challengeFp2Of dB[batOrder t o]).toK U`); the executable side: **`foldRd_point`** (the accepting point is
+  `challengeFp2Of` of the fold outputs), `idxCnt_bounds`, **`challengeIndices_idxOf`** (accepting positions are `idxOf`
+  of the `idxCnt n n` outputs). Witness `RdExec.nonVacuity`. Root import to add: `.RdExec`.
+  **Item 2(a'), the running target, DONE, no new premise: `RdTgt.lean`** (gate j7t-g44 PASSED: 4444 jobs, NONVACUITY OK 249, AXIOMS OK, advisory skipped; output SHA-256
+  `881b35b9fb0a...`): J's decoders (`M₂ :=
+  List UInt8`, `dec₂ := id`) **`gMJ`** (`(Fp2.fromBytes b).toK U`), **`gRJ`** (the two coefficients, the second off
+  bytes `16 …`), `gMJ_fpB`, `gRJ_fpB` (they return canonical absorbed values); `canon_subJ`; **`advStep_toK`** (one
+  `advance` step read in `K` is `quadRound`'s evaluation, `hU : U^2 = 7`); **`foldRd_canon`** (accepting fold messages
+  are canonical); `qFold` (the `quadRound` fold of the messages at the outputs' `challenge_fp2`s in `K`);
+  **`foldRd_toK`** (the accepting final target in `K` is `qFold` from the start); **`tgt_rd`** (the code's running
+  target on `hdRd (fpB [m0]) d ..` with J's decoders is `qFold` from `(m0 + ε·T).toK`); **`tgt_exec`** (on the
+  accepting `foldRounds` from `maskSum + ε·tgt`, the code's running target at `T := tgt.toK U` on the head's reading
+  with `foldDigs` IS `ptarget.toK U`). Witness `RdTgt.nonVacuity`. Root import to add: `.RdTgt`. ReadJ's linter
+  warnings (4 unused simp arguments, one no-op `unfold`) and header drift (Neon 07:00:00Z notes) fixed in the same
+  commit.
+  **Session 18 NEXT (item 2, in order):** (a-iv) the BAT draws vs `draws`' outputs: `beta_rd` gives draw `o` =
+  `challengeFp2Of dB[batOrder t o]` with `dB = sqDs H (t.absorb label msg) (1 + 2t)` (`rdB_exec`); the executable's
+  `(sc, ps)` are `drawField`s of the same outputs (`SegBat.draws_tr`, `foldl_drawStep_tr`, `ChainRead.drawsRd`,
+  `drawFields_trace`): `sc = challengeFp2Of dB[0]`, `ps[q] = (pos q, challengeFp2Of dB[1+2q], challengeFp2Of
+  dB[2+2q])`; (a-v) assemble on `firstBlockReplay_eq_some_iff`'s acceptance with `readH`/`readB` and `chain_acc`: the
+  decoded reading `dRd id (ptr ++ ρ)` has `eps = eps.toK`, `rho j = point[j].toK` (`foldRd_point`), `pos` = the
+  executable positions (`challengeIndices_idxOf`, `pos_rd`; profile shape `domain = 2^h`, `t = checks`, `m2 = idxCnt
+  checks checks`), `tgt = ptarget.toK` (`tgt_exec`), `beta` = the draws; (b) `b2.target = nextTgt` outside
+  `EvFirstAH` (`Vx.vxJ_folded_of_auth`); (c) the end lemma with `hW` (the later lane's shared weights module has not
+  landed); then items 3-5.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the

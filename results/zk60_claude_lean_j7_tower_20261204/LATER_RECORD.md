@@ -42,17 +42,75 @@ Hand-offs: W2h→W2b and W3h→W3b `First3.tail_hand`; W2b→W3h `LRungP.rung_ha
   algebraic premise of the two hand-offs is the weights identity `hW` (the receiver's claim on a table = the rung's
   `nextVal` on its flattening `fl`); the receiver's target is the model's `nextTgt` by construction (extracted table at
   the positions), so the executable's target (opened values) meets it only outside the extraction-failure event: that
-  goes to the inclusion, not to the hand-off. Fixture `lrung_fix_doomed`.
+  goes to the inclusion, not to the hand-off. Fixture `lrung_fix_doomed`. Commit `96dee59d3`, gate j7l-g2 PASSED (4423
+  jobs, NONVACUITY OK 228, AXIOMS OK 959 modules / 38,093 declarations, output SHA-256 `cb686f75e202...`). Name scan:
+  35 names, each once (`G`, `sub`, `dr`, `head_sk`, `bat_sk` renamed `lG`, `lsub`, `ldr`, `lhead_sk`, `lbat_sk`:
+  base-name clashes). Entry 06:46:24Z.
+* L3 (`LaterStart.lean`, commit `20f157ed2`): `batchWt` (a batch's weights pushed to a claim table along `rowOf`,
+  `colOf`; no hypothesis on the readings), **`batchWt_claim`** (the table's claim IS `batchClaim`),
+  **`good_batchWt_iff`** (the binary later rung at `batchWt b` and target `b.target` is `Good` exactly when `b` is
+  `BatchGood`), **`w2h_doomed`** (a W2 rung whose statement names a batch that is not `BatchGood` starts doomed). So
+  `evLaterW2`'s `¬ BatchGood b2 (Vw2 log w2Root)` is W2h's doomed start once W2h's statement reader returns `b2` and
+  `w2Root` and its table is `Vw2 log w2Root` (plan item 3). Fixture over Goldilocks with `k = 0`: both values of the
+  start claim occur.
+
+* Root import lines (commit `3b2516cf1`, import lines only): `JTowerSound.LaterBase`, `.LaterRung`, `.LaterStart`
+  after `.InclJ` in `formal/ZK60Formal.lean`; gate j7l-g4 on it PASSED (4424 jobs, NONVACUITY OK 229, AXIOMS OK 960
+  modules / 38,101 declarations; output SHA-256 `58a3b2a2e80e...`).
+
+* Session 2: main line merged at `dc77247fd` (root import conflict only: both sides kept), `claude/lean-j7-tower`
+  merged at `82adaab29` (clean).
+* L4 (`LaterWeights.lean`, commit `33dc2394c`; Neon ruling 06:53:00Z: shared with the first rung's end, stated for
+  ANY rung): the currency `dotK U l y = Σ_{n<|l|} l[n]·y n`; `eqP ρ k r` (top bit first), `eqP_lo`/`eqP_hi`,
+  `prod_rowBits` (`binLaterRung.L` at `rowBits k r` is `eqP`), **`eqW_eqP`** (part (a)); `dotK_cons`/`_append`/
+  `_replicate`/`_vadd`/**`_addPrefix`**/`_powSeq`/`_accW`; **`dotK_generatorWeights`** (part (c): `cells` canonical
+  entries, claim `Σ_p a_p·encCo(msg part) + u_p·encCo(U part)`, `divK_eq` for `zⁿ − 1`); **`dotK_maskTargetAdd`**
+  (part (d): `sc·uPre`); **`dotK_laterWeights`**, `laterWeights_canon` (part (e)); `advance_canon`,
+  **`foldRounds_coeff`**, `shrink_toK`, **`foldl_shrink_toK`**, `coeff_padded_toK` (part (b)). Premises: canonical
+  draws `a`, `u`, `sc` and incoming weights (the code does not canonicalise them itself), geometry (the coefficients
+  and the mask fit). Fixtures `eqP_fix_row0/row1`, `dotK_fix`. 44 names, each once (`encK` renamed `encCo`: clash with
+  `ExecOpening.encK`). Gate j7l-g5 (module built, before its root import) PASSED: 4441 jobs, NONVACUITY OK 246, AXIOMS
+  OK 977 modules / 38,883 declarations, output SHA-256 `010ce422065e...`.
+* L5 (`LaterNext.lean`): `encLin_coefForm` (the RS coefficient-form encoder at a point is `encCo`), `uPre_congr`,
+  `eqP_congr`, `batchClaim_dotK` (a batch's claim is `dotK` on the row-major cells), `fin_batchWt`, **`nextVal_exec`**
+  (commit `424dc8e67`):
+  a later rung that accepted hands down weights whose claim on the next message's cells `y` IS the model's
+  `nextVal ε ρ Y J β` of `binLaterRung` at the incoming batch's table (`batchWt U b (rowBits k) colOf`), given the
+  reading's links (draws read in `K` = the model's, in `batOrder`; `Y` reads `y`; the encoder at the drawn positions is
+  `encCo`), geometry and canonical inputs. Fixture `batchClaim_fix`, `uPre_congr` at `i = 0`. 7 names, each once.
+  Root imports `.LaterWeights`, `.LaterNext` (commit `d9a0f60d7`, import lines only); gate j7l-g6 on both PASSED
+  (4442 jobs, NONVACUITY OK 247, AXIOMS OK 978 modules / 38,892 declarations, output SHA-256 `540964bbfbd2...`).
+
+**Session 2 NEXT.** (1) `hW` of `rung_hand`/`base_hand` at J's instance: pick the receiver's weights
+`Wt'(x, r) := batchWt U b'(x, r) (rowBits k') colOf'` with `b'(x, r)` the executable's outgoing batch computed from the
+statement's incoming batch and the reading's draws decoded as `Fp2` (the tower lane's `RdRounds`/reading
+identification, 50a9f11c5, gives digest → draw agreement); then `hW` = `batchWt_claim` + `batchClaim_dotK` +
+`nextVal_exec` with `fl X n := X (rowBits k' (n / W')) (colOf' (n % W'))`, `Y := fl X`, `src`/`upart`/`uw` the switch's
+read-outs on cells (definitional), `hencS`/`hencU` by `encLin_coefForm` + `divK_eq`. BASE: the same with `claimB`
+(`dotK` of `b4.weights` on the message, `toK_dot`). (2) Item 2, the executable inclusion, as planned. (3) Window cores:
+the closure lane's `run_chain_sound` (RunFS.lean) is gated; the window-cores lane's 07:08:13Z finding (hdisj false for
+interleaved windows, proposed twin `run_chain_sound_F` with `hF`) is pending Neon's ruling; conform the six later
+windows once the window interface is fixed.
 
 ## Plan (remaining, in order)
 
-1. **Weights identity for J's rungs (J5's open item).** For the installed W2→W3 and W3→W4 rungs: the executable
-   outgoing weights `laterWeights T.src (generatorWeights …) coeff point sc eps`, read in `K`, are `Wt'` with
-   `Σ Wt'·X = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs and `fl` the
-   row-major flattening of the next table. Parts: (a) `shrink`-fold of the padded weights = `Σ_b eq(ρ, b)·W_b`
-   (`foldRounds`' coefficients vs `binLaterRung.L`); (b) `generatorWeights` = the RS encoder's evaluation functional
-   at `evalPt` (`generatorAt_toK` is the BASE form); (c) `maskTargetAdd` = `uEv` (`uPre`) with `uw` reading U's words.
-   Same for BASE's `claimB` (`wK` of the weights, `verifyBase_ok_iff_J2`). ESTIMATE 500-1000 lines.
+1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: parts
+   (a)-(e) DONE as the generic `LaterWeights.lean` and the rung-level `nextVal_exec` (L4, L5); left: the instance (the
+   reader's draws decoded as `Fp2`, Session 2 NEXT (1)). Original plan: With L3 the
+   receiver's weights are `Wt' := batchWt U b' rowOf' colOf'` of the executable outgoing batch `b'` (so
+   `Σ Wt'·X = batchClaim U b' (X ∘ (rowOf', colOf'))` by `batchWt_claim`), and the identity to prove is
+   `batchClaim U b' (X ∘ …) = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs
+   (`switch.rs` pack: `[folded data (n), carried pads, U's words (maskWords), U's pads, fill]`, row-major cells) and
+   `fl` the cell flattening, `b'.weights = laterWeights T.src (generatorWeights …) coeff point sc eps`, the draws
+   `(sc, a_q, u_q)` the model's `β` in `batOrder`, `pos` the model's `J`. Parts, each with its canonicity side
+   conditions (`Fp2.canon_add`/`canon_sub`/`canon_mul`, `Fp2.toK_add`/`toK_sub`/`toK_mul`): (a) `eqW point idx` read in
+   `K` is `Π_j bitW (point[j]) (bit j of idx, top bit first)` = `binLaterRung.L` at the row's bits (a `foldl` over
+   `zipIdx`, ~80 lines); (b) `foldRounds`' `shrink` of `padded` weights = `Σ_b L ρ b · W_b` (induction over rounds,
+   ~150-250); (c) `generatorWeights`' `msgW/padW/uW/uPadW` dotted with the cells = `Σ_q a_q·enc(src y)(J q) + u_q·
+   enc(upart y)(J q)` with `enc` the coefficient-form RS encoder at `evalPt` (`generatorAt_toK`'s form; ~150-250);
+   (d) `maskTargetAdd point sc` = `sc·uEv ρ (upart y)` (`uPre` with `uw` reading U's words; ~60); (e) assembly through
+   `laterWeights`'s `addPrefix` splits (~100). The same for BASE's `claimB` (`claimLin … (wK U b4.weights …)`).
+   ESTIMATE 500-900 lines in all.
 2. **The 6-window schedule** (if a q-parametric per-block bound is wanted before `RunFS`): Hand3's argument over a
    list (`fs_code_chain_sound_sched_log_pos_step` with `handCs` chained), or directly the closure lane's
    `run_chain_sound` windows when it lands (conform to its window interface).
