@@ -1284,6 +1284,42 @@ theorem exists.
   = `batCt_carry` on `batChain_JV`: `hdrop` from `WinNest.cChain_rel` at the rekey's digest, `hd0`, the window
   equations, `hrun` at `τN.take J.a₂` (equal childX: the bind part of the nest reading is the run chain's), data and
   W2 premises; `EvFirstAH` as `Xw`. Then item 4 (whole-chain fixture), B8.
+* Session 34 (merged origin/perf/zk-batch-optimizations (already contained), claude/lean-j7-closure (InvR, LaterW2Any,
+  LaterXRt arrived), claude/lean-j7-stages, claude/lean-j7-fourcut; all clean). The closure lane's BlkInst4 twin of
+  `FinJH.jrun_JH` (ruling 11:56:06Z) has NOT landed yet; the covers below are per oracle and per block, in the shape
+  `∀ G, Acc G → Bad G → ¬ bndOf (evWin ..) k G → evWin .. (.inr (k, .first)) G ∨ Xw G`, so they plug into either.
+  **Piece (f) DONE** (`FirstCtDead.lean`, commit 8b4421c44, gate j7t-g82 PASSED, SHA-256 2a73fe94..73ea):
+  `dead_of_noEver` (one-member hand-off schedule not escaped at the end + member doomed at its start -> member dead at
+  the end), **`bindDead_of_nev`** (`hdeadB` at the bind window from `¬ evWin` there, via `lK2_ev`), `BindDoom` (bind
+  window facts: start bound, guard at `a₁ - 1`, `a₁ ≤ |τB|`, whole steps at `a₁`, bind's start claim false on the run's
+  log), `CtFactsR` (`CtFacts` at `τr := τB`, `P' :=` run log, no `hdeadB`), `ctFacts_of`, **`ctCoverB`**, **`ctCoverJ`**
+  (at `JWin5`, `Nb := ¬ bndOf (evWin ..) k`). Root imports b3bfc3715 (FirstCtCarry, FirstCtCov, FirstCtRep, FirstCtDead).
+  **Piece (e) DONE** (`FirstCtDat.lean`, commit 815a925a3, gate j7t-g83 PASSED, SHA-256 117ba175..fed4): `cutL_cutAt`, `cutL_prefix`, **`hdat_run`** (FirstCtHand's open
+  `hdat`: `chains_in_cut` puts the run chain in the cut, the cut is a prefix, the data frozen on the run root's family
+  `hfam` (at jfJL: `BindWin.hdat_forest`)), **`hrd_run`** (`stM_run` + `hdat_run`: the per-message conjunct).
+  **Pieces (d)+(e) at the run's log** (`FirstCtMsg.lean`, commit fc79e14f1, root imports 2f3da150a, gate j7t-g84 PASSED, SHA-256 44b21dc8..3569): **`hrd_cov`** (CtFactsR's per-message conjunct
+  EXACTLY, at `A := runF ..`, the run chain = the bind window's chain via `chain_chainFrom`; premise `hpl`: per parent
+  message, the plan and anchor chains with logged queries, `hiP`, `hiA`, `hm`, fuel).
+  **Session 34 NEXT:** (1) `BindDoom`'s last conjunct (the bind's start claim false) from `evFirst` (bad statement:
+  `¬ FirstSrcGood` at the bind's statement read on the run's log); (2) `hpl` from the closure lane's `rep` listing
+  (`FirstCtRep.rep_chain`), `hqr` from `hrep`, `hfam` from `BindWin.hdat_forest` at jfJL; (3) pieces (a) `hhd`
+  (`BindEvJ.hdShape_hhd` on the c_T heads), (b) the guard (closure B's CBEvR), (c) lengths / whole steps, (g) `hbat`
+  (`batCt_carry` on `batChain_JV`, `cChain_rel`); (4) assemble `ctCoverJ` + `hrd_cov` + (1)-(3) into `hcFirst` in the
+  closure lane's twin shape once posted; (5) joint witness for `handCt`'s premises (reviewer B note); item 4, B8.
+  W2 TABLE RULING (coordinator, after 12:06Z, on the later-rung lane's 11:52:05Z finding): ONE table for both sides,
+  `Vw2A` (the W2 table at the `absAny` cut, `LaterW2Any.W2GoodA` / `evLaterW2A`). The later lane writes the first-side
+  twins as new Later* files (`batChain_JV` at `Vw2A`, FirstVJ:286's statement at `Vw2A`, HrecvJ against the `absAny`
+  reader). This lane: (a)-(f) as planned (table-independent; FirstCtDead / FirstCtDat / FirstCtMsg read no W2 table);
+  (g) `hbat` and `EvFirstAH` stated at `Vw2A` through those twins, their exact names kept as named inputs until they
+  are gated; NOTHING new at `Vw2J`.
+  TWIN SHAPE (closure lane's `FinJ4.jrun_JH4`, merged at the session's end): `hcFirst : ∀ k G, RunAcc .. G → evFirst ..
+  k (jcAtH (jb4At key domain hs hL b4 G k) fH G) G → ¬ bndOf (evWin C Stp Wd (runP Adv vOCJs ..) chs) k G → evWin ..
+  (.inr (k, .first)) G ∨ Xw (.inr (k, .first)) G`. `FirstCtDead.ctCoverJ` gives exactly this per `k` at `Ar := runP Adv
+  vOCJs ..`, `C := forestJ R Ks L st hinj hst`, `Stp := stepsF R Ks L off J.W hW hW64`, `Acc := RunAcc ..`, `Bad :=
+  evFirst .. (jcAtH (jb4At .. G k) fH G) G`, `Xw := Xw (.inr (k, .first))`; `hrd_cov` at `A := runF C Stp Ar chs`.
+  Merges at the session's end: origin (batch 43/44, 4fd070106), closure (FinJ4), stages, fourcut (LaterSide, LaterCovX;
+  aed7c2dfb); root-import conflicts resolved keeping both sides, no duplicate lines; merged tree gate j7t-g85 PASSED (4614 jobs, 419 owned witnesses, AXIOMS OK 1150 modules /
+  42711 declarations, J4/J5 corpus OK, 0 warnings; SHA-256 441f447d..31f0).
 
 ## Remaining plan (handoff for the next session of this lane)
 
