@@ -508,7 +508,7 @@ theorem src_false_unit {F μ ι : Type} [Field F] [Fintype μ] [Fintype ι] {k :
   simp [ZK60.B6b.firstDot] at h1
 
 /-- **The bound evaluated at J's installed first rung** (`|F| = p²`, code `2^20`, fold gap `2^20`, J's source radius,
-275 positions, at most `2^30` claims, `q + ℓ + 2 ≤ 2^77`): at most `(q + kr + 4)·2^-106 + 2^-100`. -/
+275 positions, at most `2^30` claims, `q + ℓ + 1 ≤ 2^77`): at most `(q + kr + 4)·2^-106 + 2^-100`. -/
 theorem first_fs_J_le {F : Type} [Fintype F] (hF : Fintype.card F = gP ^ 2) {wT : ℕ} (hw : wT ≤ 2 ^ 30)
     (q ℓ kr : ℕ) (hT : q + ℓ + 1 ≤ 2 ^ 77) :
     let εB := (1 : ℝ≥0∞) / Fintype.card F * ZK60.B6b.fp2Bias gP ^ (2 * wT)
