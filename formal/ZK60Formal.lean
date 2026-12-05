@@ -797,6 +797,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ReplayDec
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BlkRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SrcRep
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermPrim
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
