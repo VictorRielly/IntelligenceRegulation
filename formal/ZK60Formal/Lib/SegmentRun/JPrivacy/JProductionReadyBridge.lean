@@ -545,6 +545,14 @@ private theorem toyProto_bind : Binding toyModel toyProto (fun _ => 0) := by
     simp only [prH, h0]
     simp
 
+/-- Sanity check: for an empty sampler overhead `Bsamp = []` (exact ideal distribution),
+`Budget.total (jPrivacyBudget ++ [])` is strictly within `εzkTarget` on the full D63 query/run
+domain `q ≤ 2^64, R ≤ 2^64`, confirming `jFullSalted_seeded_productionReadyL_d63`'s `hεzk`
+hypothesis is non-vacuous. -/
+theorem jPrivacyBudget_nil_le_epszkTarget (q R : ℕ) (_hq : q ≤ 2 ^ 64) (hR : R ≤ 2 ^ 64) :
+    Budget.total (jPrivacyBudget ++ []) ⟨q, R⟩ ≤ εzkTarget q R := by
+  simpa [d63Budget_total_eq] using jPrivacyBudget_le_d63 q R hR
+
 noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Bool
   premises accepted := accepted = true

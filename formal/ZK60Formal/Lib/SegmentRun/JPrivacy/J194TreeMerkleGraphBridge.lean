@@ -20,10 +20,17 @@ Constructs the stage/tree-interleaved Profile J Fiat–Shamir point DAG matching
 
 3. **Explicit Protocol-Ordered 194-Tree Stage/Tree-Interleaved Schedule (`jStageTreeOrder`,
    `jInterleavedOrder`, `JScheduleOrder`):**
-   - `jStageTreeOrder : JTreeId ≃ Fin 194` orders all 194 trees in Profile J execution order:
-     `TE < IN-C A < IN-C H < M_0 < jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4 <`
-     for each block `k ∈ 0..25`: `blkA k < blkH k < M_{k+1} < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`
-     `< OUT-C A < OUT-C H < M_27`.
+   - `jStageTreeOrder : JTreeId ≃ Fin 194` orders all 194 trees in Profile J's exact execution order
+     (matching Rust `classify_joint_run.rs`/`stage_in_c.rs`/`stage_out_c.rs`/`joint.rs` and Lean
+     `ProverTower.lean`/`Bookends.lean`):
+     - `0..1`: `TE` (input token endpoint), `jointSrc` (bound at run entry before IN-C commits),
+     - `2..4`: IN-C `A < M_0 < H` (each stage commits `A`, then `M`, draws `β, α`, then commits `H`),
+     - `5 + 7k .. 5 + 7k + 6` (`k ∈ 0..25`): block `k` in exact rung order
+       `blkA k < M_{k+1} < blkH k < blkW2 k < blkW3 k < blkW4 k < blkBaseMask k`
+       (`proveBaseLine` commits `BaseMask` on `W4`),
+     - `187..189`: OUT-C `A < M_27 < H`,
+     - `190..193`: joint tower `jointW2 < jointW3 < jointW4 < jointBaseMask` (built in `run.finish`
+       after OUT-C).
    - For ANY tree order `treeOrd : JTreeId ≃ Fin 194` and ANY chain-point allocation
      `chainAlloc : Fin 194 → ℕ` summing to `jZKShape.chain = 225,280`, `jInterleavedOrder`
      interleaves each tree `t`'s points as:
@@ -32,8 +39,11 @@ Constructs the stage/tree-interleaved Profile J Fiat–Shamir point DAG matching
    - Proves strict intra-tree bottom-up causality (`jInterleavedOrder_left_lt_node`,
      `jInterleavedOrder_right_lt_node`), strict root-before-chain ordering
      (`jInterleavedOrder_root_lt_chain`), AND strict chain-before-later-tree-leaf ordering
-     (`jInterleavedOrder_chain_lt_later_leaf`), so `W2`/`W3`/`W4` fold leaves causally follow
-     earlier tree roots and their post-root Fiat–Shamir challenges!
+     (`jInterleavedOrder_chain_lt_later_leaf`), so every stage's `H` leaves causally follow `M`'s
+     root and `β, α` draws, every tower fold's `W2`/`W3`/`W4`/`BaseMask` leaves causally follow
+     earlier tree roots and their post-root FS challenges, and the joint tower follows OUT-C!
+   - Note: `jDefaultChainAlloc` is a balanced positive placeholder allocation summing to `225,280`
+     (not J's per-stage transcript breakdown); `jInterleavedOrder` accepts any concrete allocation.
    - `J194DagModelSpec` is parameterized over ANY bottom-up `ord : JScheduleOrder` and upgrades
      cleanly via `J194DagModelSpec.toCausalFSSpec` → `JPointCountSpec` with exact partition counts
      (`121,702,400`, `121,702,206`, `225,280`). (Note: `J194DagModelSpec` is not yet instantiated
@@ -292,60 +302,63 @@ private theorem embedLN_inj : Function.Injective embedLN := by
 
 /-! ## 4. Explicit Protocol-Ordered 194-Tree Stage/Tree-Interleaved Schedule -/
 
-/-- Explicit protocol-order tree index `JTreeId → Fin 194`:
-- `0..3`: `TE`, `IN-C A`, `IN-C H`, `M_0`,
-- `4..8`: joint tower `jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4`,
-- `9 + 7k .. 9 + 7k + 6` (`k ∈ 0..25`): block `k` in exact rung order
-  `blkA k < blkH k < M_{k+1} < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`,
-- `191..193`: `OUT-C A`, `OUT-C H`, `M_27`. -/
+/-- Explicit Profile J execution-order tree index `JTreeId → Fin 194`:
+- `0..1`: `TE` (token endpoint), `jointSrc` (bound at run entry before IN-C commits),
+- `2..4`: IN-C `A < M_0 < H` (`M` committed & absorbed before `β, α` draw and `H` commit),
+- `5 + 7k .. 5 + 7k + 6` (`k ∈ 0..25`): block `k` in exact execution order
+  `blkA k < M_{k+1} < blkH k < blkW2 k < blkW3 k < blkW4 k < blkBaseMask k`
+  (`proveBaseLine` commits `BaseMask` after `W4`),
+- `187..189`: OUT-C `A < M_27 < H`,
+- `190..193`: joint tower `jointW2 < jointW3 < jointW4 < jointBaseMask` (built in `run.finish`
+  after OUT-C). -/
 def jStageTreeIdx : JTreeId → Fin 194
   | .inl .te => ⟨0, by decide⟩
-  | .inl .inA => ⟨1, by decide⟩
-  | .inl .inH => ⟨2, by decide⟩
+  | .inr .jointSrc => ⟨1, by decide⟩
+  | .inl .inA => ⟨2, by decide⟩
   | .inl (.segM s) =>
     if h0 : s.val = 0 then ⟨3, by decide⟩
-    else if h27 : s.val = 27 then ⟨193, by decide⟩
-    else ⟨9 + 7 * (s.val - 1) + 2, by have := s.isLt; omega⟩
-  | .inl .outA => ⟨191, by decide⟩
-  | .inl .outH => ⟨192, by decide⟩
-  | .inr .jointSrc => ⟨4, by decide⟩
-  | .inr .jointW2 => ⟨5, by decide⟩
-  | .inr .jointW3 => ⟨6, by decide⟩
-  | .inr .jointBaseMask => ⟨7, by decide⟩
-  | .inr .jointW4 => ⟨8, by decide⟩
-  | .inr (.blkA k) => ⟨9 + 7 * k.val + 0, by have := k.isLt; change k.val < 26 at this; omega⟩
-  | .inr (.blkH k) => ⟨9 + 7 * k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩
-  | .inr (.blkW2 k) => ⟨9 + 7 * k.val + 3, by have := k.isLt; change k.val < 26 at this; omega⟩
-  | .inr (.blkW3 k) => ⟨9 + 7 * k.val + 4, by have := k.isLt; change k.val < 26 at this; omega⟩
-  | .inr (.blkBaseMask k) => ⟨9 + 7 * k.val + 5, by have := k.isLt; change k.val < 26 at this; omega⟩
-  | .inr (.blkW4 k) => ⟨9 + 7 * k.val + 6, by have := k.isLt; change k.val < 26 at this; omega⟩
+    else if h27 : s.val = 27 then ⟨188, by decide⟩
+    else ⟨5 + 7 * (s.val - 1) + 1, by have := s.isLt; omega⟩
+  | .inl .inH => ⟨4, by decide⟩
+  | .inr (.blkA k) => ⟨5 + 7 * k.val + 0, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkH k) => ⟨5 + 7 * k.val + 2, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW2 k) => ⟨5 + 7 * k.val + 3, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW3 k) => ⟨5 + 7 * k.val + 4, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkW4 k) => ⟨5 + 7 * k.val + 5, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inr (.blkBaseMask k) => ⟨5 + 7 * k.val + 6, by have := k.isLt; change k.val < 26 at this; omega⟩
+  | .inl .outA => ⟨187, by decide⟩
+  | .inl .outH => ⟨189, by decide⟩
+  | .inr .jointW2 => ⟨190, by decide⟩
+  | .inr .jointW3 => ⟨191, by decide⟩
+  | .inr .jointW4 => ⟨192, by decide⟩
+  | .inr .jointBaseMask => ⟨193, by decide⟩
 
 /-- Inverse of `jStageTreeIdx`. -/
 def jStageTreeOfIdx (i : Fin 194) : JTreeId :=
-  if h9 : i.val < 9 then
+  if h5 : i.val < 5 then
     if i.val = 0 then .inl .te
-    else if i.val = 1 then .inl .inA
-    else if i.val = 2 then .inl .inH
+    else if i.val = 1 then .inr .jointSrc
+    else if i.val = 2 then .inl .inA
     else if i.val = 3 then .inl (.segM ⟨0, by decide⟩)
-    else if i.val = 4 then .inr .jointSrc
-    else if i.val = 5 then .inr .jointW2
-    else if i.val = 6 then .inr .jointW3
-    else if i.val = 7 then .inr .jointBaseMask
-    else .inr .jointW4
-  else if h191 : i.val < 191 then
-    let off := i.val - 9
-    let k : Fin blocks := ⟨off / 7, by change (i.val - 9) / 7 < 26; omega⟩
+    else .inl .inH
+  else if h187 : i.val < 187 then
+    let off := i.val - 5
+    let k : Fin blocks := ⟨off / 7, by change (i.val - 5) / 7 < 26; omega⟩
     let r := off % 7
     if r = 0 then .inr (.blkA k)
-    else if r = 1 then .inr (.blkH k)
-    else if r = 2 then .inl (.segM ⟨k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩)
+    else if r = 1 then .inl (.segM ⟨k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩)
+    else if r = 2 then .inr (.blkH k)
     else if r = 3 then .inr (.blkW2 k)
     else if r = 4 then .inr (.blkW3 k)
-    else if r = 5 then .inr (.blkBaseMask k)
-    else .inr (.blkW4 k)
-  else if i.val = 191 then .inl .outA
-  else if i.val = 192 then .inl .outH
-  else .inl (.segM ⟨27, by decide⟩)
+    else if r = 5 then .inr (.blkW4 k)
+    else .inr (.blkBaseMask k)
+  else if i.val = 187 then .inl .outA
+  else if i.val = 188 then .inl (.segM ⟨27, by decide⟩)
+  else if i.val = 189 then .inl .outH
+  else if i.val = 190 then .inr .jointW2
+  else if i.val = 191 then .inr .jointW3
+  else if i.val = 192 then .inr .jointW4
+  else .inr .jointBaseMask
 
 private theorem jStageTree_left_segM : ∀ s : Fin 28,
     jStageTreeOfIdx (jStageTreeIdx (.inl (.segM s))) = .inl (.segM s) := by decide
@@ -382,23 +395,44 @@ def jStageTreeOrder : JTreeId ≃ Fin 194 where
       | blkW4 k => exact jStageTree_left_blkW4 k
   right_inv := by decide
 
-/-- Joint-tower rung order under `jStageTreeOrder`: `jointSrc < jointW2 < jointW3 < jointBaseMask < jointW4`. -/
+/-- Joint-tower rung order under `jStageTreeOrder`:
+`jointSrc < jointW2 < jointW3 < jointW4 < jointBaseMask`. -/
 theorem jStageTreeOrder_joint_rungs :
     (jStageTreeOrder (.inr .jointSrc)).val < (jStageTreeOrder (.inr .jointW2)).val ∧
     (jStageTreeOrder (.inr .jointW2)).val < (jStageTreeOrder (.inr .jointW3)).val ∧
-    (jStageTreeOrder (.inr .jointW3)).val < (jStageTreeOrder (.inr .jointBaseMask)).val ∧
-    (jStageTreeOrder (.inr .jointBaseMask)).val < (jStageTreeOrder (.inr .jointW4)).val := by
+    (jStageTreeOrder (.inr .jointW3)).val < (jStageTreeOrder (.inr .jointW4)).val ∧
+    (jStageTreeOrder (.inr .jointW4)).val < (jStageTreeOrder (.inr .jointBaseMask)).val := by
   decide
 
-/-- Per-block rung order under `jStageTreeOrder`: for every block `k`,
-`blkA k < blkH k < blkW2 k < blkW3 k < blkBaseMask k < blkW4 k`. -/
+/-- Cross-stage boundary order under `jStageTreeOrder`:
+`TE < jointSrc < IN-C (A < M_0 < H) < blkA 0` and `blkBaseMask 25 < OUT-C (A < M_27 < H) < jointW2`. -/
+theorem jStageTreeOrder_stage_boundaries :
+    (jStageTreeOrder (.inl .te)).val < (jStageTreeOrder (.inr .jointSrc)).val ∧
+    (jStageTreeOrder (.inr .jointSrc)).val < (jStageTreeOrder (.inl .inA)).val ∧
+    (jStageTreeOrder (.inl .inA)).val < (jStageTreeOrder (.inl (.segM ⟨0, by decide⟩))).val ∧
+    (jStageTreeOrder (.inl (.segM ⟨0, by decide⟩))).val < (jStageTreeOrder (.inl .inH)).val ∧
+    (jStageTreeOrder (.inl .inH)).val < (jStageTreeOrder (.inr (.blkA ⟨0, by decide⟩))).val ∧
+    (jStageTreeOrder (.inr (.blkBaseMask ⟨25, by decide⟩))).val < (jStageTreeOrder (.inl .outA)).val ∧
+    (jStageTreeOrder (.inl .outA)).val < (jStageTreeOrder (.inl (.segM ⟨27, by decide⟩))).val ∧
+    (jStageTreeOrder (.inl (.segM ⟨27, by decide⟩))).val < (jStageTreeOrder (.inl .outH)).val ∧
+    (jStageTreeOrder (.inl .outH)).val < (jStageTreeOrder (.inr .jointW2)).val := by
+  decide
+
+/-- Per-block execution order under `jStageTreeOrder`: for every block `k`,
+`blkA k < M_{k+1} < blkH k < blkW2 k < blkW3 k < blkW4 k < blkBaseMask k`. -/
 theorem jStageTreeOrder_blk_rungs (k : Fin blocks) :
-    (jStageTreeOrder (.inr (.blkA k))).val < (jStageTreeOrder (.inr (.blkH k))).val ∧
+    (jStageTreeOrder (.inr (.blkA k))).val <
+      (jStageTreeOrder (.inl (.segM ⟨k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩))).val ∧
+    (jStageTreeOrder (.inl (.segM ⟨k.val + 1, by have := k.isLt; change k.val < 26 at this; omega⟩))).val <
+      (jStageTreeOrder (.inr (.blkH k))).val ∧
     (jStageTreeOrder (.inr (.blkH k))).val < (jStageTreeOrder (.inr (.blkW2 k))).val ∧
     (jStageTreeOrder (.inr (.blkW2 k))).val < (jStageTreeOrder (.inr (.blkW3 k))).val ∧
-    (jStageTreeOrder (.inr (.blkW3 k))).val < (jStageTreeOrder (.inr (.blkBaseMask k))).val ∧
-    (jStageTreeOrder (.inr (.blkBaseMask k))).val < (jStageTreeOrder (.inr (.blkW4 k))).val := by
-  simp only [jStageTreeOrder, Equiv.coe_fn_mk, jStageTreeIdx]
+    (jStageTreeOrder (.inr (.blkW3 k))).val < (jStageTreeOrder (.inr (.blkW4 k))).val ∧
+    (jStageTreeOrder (.inr (.blkW4 k))).val < (jStageTreeOrder (.inr (.blkBaseMask k))).val := by
+  have hk : k.val < 26 := k.isLt
+  have hne0 : ¬ (k.val + 1 = 0) := by omega
+  have hne27 : ¬ (k.val + 1 = 27) := by omega
+  simp only [jStageTreeOrder, Equiv.coe_fn_mk, jStageTreeIdx, hne0, hne27, ↓reduceDIte]
   omega
 
 /-- General bottom-up topological schedule on `JScheduledPt` (any bijection `JScheduledPt ≃ Fin jZKShape.pts`
@@ -642,9 +676,11 @@ noncomputable def jInterleavedOrder (treeOrd : JTreeId ≃ Fin 194) (chainAlloc 
   left_lt := jInterleavedEquiv_left_lt_node treeOrd chainAlloc hchain
   right_lt := jInterleavedEquiv_right_lt_node treeOrd chainAlloc hchain
 
-/-- Concrete balanced positive post-root chain allocation across all 194 trees:
+/-- Concrete balanced positive placeholder chain allocation across all 194 trees:
 `1,162` chain steps after each of the first `46` trees and `1,161` after each of the remaining `148`
-(`46 * 1162 + 148 * 1161 = 225,280 = jZKShape.chain`). -/
+(`46 * 1162 + 148 * 1161 = 225,280 = jZKShape.chain`). Note: this is a uniform placeholder
+allocation (not J's exact per-stage transcript breakdown); `jInterleavedOrder` accepts any
+concrete allocation summing to `jZKShape.chain`. -/
 def jDefaultChainAlloc (i : Fin 194) : ℕ :=
   if i.val < 46 then 1162 else 1161
 

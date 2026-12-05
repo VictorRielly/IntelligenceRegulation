@@ -17,7 +17,7 @@ Eliminates the LAST TWO cardinality obligations (`hpairs` and `hdep`) of
    - Concrete specializations on `JFullSaltedCoins × (Fin k → Dig)` for `.leaf`, `.chain`,
      and `.node` points (zero `Fintype.card` unfolding on concrete coin products).
 
-2. **Purely Structural `JCausalFSSpec` & Zero-Cardinality `JCausalFSWitness`:**
+2. **Structural `JCausalFSSpec` & `JCausalFSWitness`:**
    - `JCausalFSSpec`: replaces `hpairs` and `hdep` with pure causal independence (each
      point `i` exposes a fresh salt or `v`-coordinate that no earlier point `j < i` reads,
      and leaf salts do not affect `FM.dep`, with `(FM.dep x cs).card ≤ mDep`).
@@ -25,7 +25,8 @@ Eliminates the LAST TWO cardinality obligations (`hpairs` and `hdep`) of
      pairs `i < j` and ALL points `i`, upgrading `JCausalFSSpec` into `JPointCountSpec`.
    - `JCausalFSWitness` & `jFullSalted_zkL_of_causal`: derives D63 `ZeroKnowledgeL`,
      `SemanticHidingL`, and seeded `CoinExpanderIndist` transfer on `jFullSaltedShieldProtocol`
-     with ZERO `Finset.card` or `ENNReal` ratio proofs anywhere in the witness!
+     with all `hpairs` / `hdep` cardinality and `ENNReal` ratio proofs discharged structurally
+     (retaining `(FM.dep x cs).card ≤ mDep` and the 3-way partition counts).
 
 3. **Concrete End-to-End 3-Point Causal Instantiation on `JFullSaltedCoins` + Negative Control:**
    - Instantiates a real 3-point FS model (`.leaf` + `.chain` + `.node`) on `JFullSaltedCoins`
@@ -399,8 +400,8 @@ noncomputable def jClassifiedWitness_of_causal {Q Salt Block Θ : Type} [Decidab
   ptsSpec w x H := (W.causalSpec w x H).toPointCountSpec
 
 /-- **End-to-end D63 `ZeroKnowledgeL`, `SemanticHidingL`, and seeded `CoinExpanderIndist` transfer
-on `jFullSaltedShieldProtocol` from purely structural `JCausalFSWitness`** (zero cardinality or
-ratio premises). -/
+on `jFullSaltedShieldProtocol` from `JCausalFSWitness`** (discharges `hpairs` and `hdep`
+structurally; retains `(FM.dep x cs).card ≤ mDep` and partition counts). -/
 theorem jFullSalted_zkL_of_causal {Q NativeCoins Salt Block Θ : Type}
     [DecidableEq Q] [Fintype Q]
     [Fintype NativeCoins] [Nonempty NativeCoins] [Inhabited NativeCoins]

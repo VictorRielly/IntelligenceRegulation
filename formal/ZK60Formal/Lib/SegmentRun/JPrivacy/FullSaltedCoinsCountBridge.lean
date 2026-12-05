@@ -800,7 +800,8 @@ theorem jFullSalted_condFreshLeaf_card {Out Q : Type} [DecidableEq Q]
 
 /-- **Full 194-tree salted concrete `ZK60.Protocol` wrapping `ShieldSample.receiptFromAdmissible`**:
 instantiates `jShieldProtocol` directly on `Coins := JFullSaltedCoins rJ tJ rB tB` with
-`drawsOf := fun _ _ _ cs => jInstallFullSaltedDraws dBase cs` (zero default salts anywhere). -/
+`drawsOf := fun _ _ _ cs => jInstallFullSaltedDraws dBase cs` (all 194 active Profile J tree salts
+come from `cs`; legacy unused `b*` / `a*/h*/bnd` fields remain from `dBase`). -/
 noncomputable def jFullSaltedShieldProtocol {Q D Salt Block Θ : Type}
     (R : ClassifyRunPublicP shieldS0)
     (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
