@@ -47,6 +47,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.PerInC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFS
 import ZK60Formal.RunStgShieldIncZS
 import ZK60Formal.Lib.NonVacuity
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -78,6 +79,7 @@ open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.PerInC (jcspi_inc_trueAtC jcspi
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.OpenEv (JcsOpenInOk jcsOpenEvIn JcsOpenBndIn)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.ComposeO (jcsc_prH_four)
 open ZK60.B6b.TowerExec (BlockCfg FirstBlock Role)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4 (JcBlkRepH jcRep_runH)
 open Code
 open scoped ENNReal
 
@@ -494,7 +496,7 @@ theorem jcsci_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo))
     (hw : Hdr → ClsHdrW) (s : ClsStmt Hdr) (hhdr : Rt.hdr = clsHdrOf hw s)
     (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
@@ -535,29 +537,29 @@ theorem jcsci_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr)) (qb : ℕ → ℕ)
-    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC) (o0 : JOut)
+    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC) (o0 : JOut)
     (Adv : OC (QB L) Dig (List (List UInt8))) (qa : ℕ) (hAdv : Adv.Bounded qa)
-    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), Block.CoreCanon T.inSeg.1.core)
     -- the query budget and operation count (at least IN-C's prover's)
-    (q ℓ : ℕ) (hq : qa + (1 + (Rt.hdr.length + ((2 + Rt.inLen) + ∑ j ∈ Finset.range 0, qb j))) ≤ q)
+    (q ℓ : ℕ) (hq : qa + (1 + (Rt.hdr.length + (2 + Rt.inLen))) ≤ q)
     (hℓ : Rt.hdr.length + (2 + Rt.inLen) + 2 ≤ ℓ)
     -- IN-C's opening facts: the named per-stage premise (ruling 2026-12-05T04:26:30Z)
     (εInOpen : ℝ≥0∞)
     (hopen : JcsOpenBndIn U tag h64 key domain hs hL s Vi (Rt.hdr.length + 4) ogStage.lc ogStage.h ogStage.Q
       ogStage.e rA rH S E R (fun G => jBlockSteps (liftH G) J) (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)
-      (fun G => jBlockTower (liftH G) tags cfg first) JT l (jcSegs Adv)
+      (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l (jcSegs Adv)
       (jcProver Adv (jcRep domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 bdig0 st0 pos0 decIn0 decF blkOC o0 0))
       (fun o : JOut => o.1.1) εInOpen) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J)
-        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg first) JT l
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l
         (jcSegs Adv) G
       ∧ (let C := shdP_cin Hdr tag
          let ops := epxOps tag L h64 key domain hs hL abRdIn 11 6 (N := 2 ^ 11)
            (jcLg4 domain key Rt.hdr stmtD0 st0 pos0 decIn0 Adv G) s
          CloseIn (LinearMap.range (encLin (Q := C.Q) C.pts C.form)) 768 (exX ops) (exU ops))
       ∧ JStageIOV U jcsEv xJ (Block.absOfC (chainEncB key domain hs L hL))
-          (jcLg4 domain key Rt.hdr stmtD0 st0 pos0 decIn0 Adv) epX Vi p epRoot Vo JT J tags cfg first l
+          (jcLg4 domain key Rt.hdr stmtD0 st0 pos0 decIn0 Adv) epX Vi p epRoot Vo JT J tags cfg (fH (liftH G)) l
           (jcSegs Adv) Rt G
       ∧ ¬ jcsInRel Rp (Exec.Block.Join.W16.piB K) jcsPix0
         (fun G t => ((CinJp tag).decodeIn
@@ -579,6 +581,9 @@ theorem jcsci_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
               * (1 + (gP : ℝ≥0∞) / ((2 ^ 128 : ℕ) : ℝ≥0∞)) ^ 2
             + collBound (q + ℓ + 1) Dig + collBound (q + ℓ + 1 + 1) Dig)) := by
   subst hrA
+  have hq0 : qa + (1 + (Rt.hdr.length + ((2 + Rt.inLen) + ∑ j ∈ Finset.range 0, qb j))) ≤ q := by
+    rw [Finset.sum_range_zero, Nat.add_zero]
+    exact hq
   have h99 : 99 ≤ L := le_trans (by norm_num) hL20
   have h143 : 143 ≤ L := le_trans (by norm_num) hL20
   have hL81 : 81 ≤ L := le_trans (by norm_num) hL20
@@ -586,7 +591,7 @@ theorem jcsci_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
   have hA : (jcProver Adv (jcRep domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 bdig0 st0 pos0 decIn0 decF blkOC
       o0 0)).Bounded q :=
     (jcProver_bounded hAdv (fun s => jcRep_bounded domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 bdig0 st0 pos0
-      decIn0 decF blkOC o0 qb hblkB 0 s)).mono hq
+      decIn0 decF blkOC o0 qb hblkB 0 s)).mono hq0
   have hIOl : VwLoc (Rt.hdr.length + 4 + (7 + 15)) (jCsIOI U jcsEv xJ Rt.rootPos
       (endpointClaim tag L h64 key domain hs hL U)) :=
     vwLoc_jCsIOI U jcsEv xJ Rt.rootPos _ (by show Rt.hdr.length + 1 < _; omega) _
@@ -640,7 +645,7 @@ theorem jcsci_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
       o0 0)).run G).1.1
       = Rt.preOps mS T 0 ++ jStageOps 0 (Rt.bdig G 0) := by
     rw [jcProver_run]
-    exact congrArg (fun o => o.1.1) (jcRep_run Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC
+    exact congrArg (fun o => o.1.1) (jcRep_runH Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC
       hblk o0 G T 0 (by decide))
   obtain ⟨hfit, hlen⟩ := jcsp_fit0 hL20 Rt mS T
   obtain ⟨⟨ch, rs, hrd⟩, hdoom⟩ := jcsp_inc_doom_pv key domain hs hL hL20 U hbij hU tag h64 Rp hPV P0 Vi p cx0
