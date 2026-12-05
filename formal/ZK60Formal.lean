@@ -884,6 +884,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepInstG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepInstP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KeysQ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SrcSkip
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RelInstB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -1061,6 +1062,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWidths
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2X
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2E
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterIncl
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterHrd
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterPos
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterTgtJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
@@ -1076,6 +1080,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.BatAliveJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.OldPosJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TgtValJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BindRdJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.HalJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainX
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
@@ -1088,3 +1095,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackEndpoints
 import ZK60Formal.Lib.SegmentRun.JHonest.RunReplay
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
+import ZK60Formal.Lib.SegmentRun.J100.Fp4
+import ZK60Formal.Lib.SegmentRun.J100.Chal4
+import ZK60Formal.Lib.SegmentRun.J100.Budget100
+import ZK60Formal.Lib.SegmentRun.J100.TowerK4
