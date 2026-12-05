@@ -347,6 +347,30 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   the third's true). Gate j7t-g16 PASSED (build 4312 jobs, NONVACUITY OK 117, AXIOMS OK, standard axioms only; output SHA-256
   `13e6d0351465...`). Name scan: 7 names new (fixture `nvCs`, not `nvC`: base name used in `Adapt.lean`). Root import to
   add at merge: `...JTowerSound.Hand3`. NEXT: E2 (the BAT tail `c₃` and the head `c₂` with `kr + 2` rounds in `JFirst`), E3.
+* Session 8 (main line merged first at `2fab45859`). Fix (E) steps E2 and E3 (`First3.lean`, `Adapt3.lean`).
+  Generic split on the code's chain: `headSub c m` (`headSub_rbr` via `rbrWide_take`), `tailR`, `tailSt` (the head's
+  step parse, its EXACTLY-`m`-round reading of the tail's header from the head's window, and `c`'s state of that reading
+  followed by the tail's rounds; not `RbrSplit.stTail`, which is vacuously true on a reading of the wrong length and so
+  cannot give the hand-off), `tailSub` (window `a₃`, never released), **`tailSub_rbr`** (`c`'s error),
+  **`tail_hand`** (the tail's start claim makes the head alive on the whole chain: the head's reader is frozen after
+  `m` rounds), **`split_alive`** (on `hd ++ es ++ ins ++ bat`, with ANY interstitial entries `ins`, the tail at window
+  `|hd ++ es ++ ins|` is alive when `c`'s state of the two readings is: the converse of `rdAlive_two_absorbs`, i.e.
+  `blockT3`'s absorbs fall where the head is frozen and the tail has not started). J's first rung: `JFirst.R₂h`
+  (`kr + 2` rounds), `JFirst.R₃ labB` (one round, its message the BAT label absorb), `headJ`, `batJ a₃ labB`,
+  `batSt_iff`, `childSt_eq`, `rd_head`, `bat_st_eq`, `rd_bat`, `st0_bat`, `jfam_take`; **`JFirst.first_fs3`** (event:
+  the bind enters with `¬FirstSrcGood` of the log-read data, three windows at step ends, `rdAlive (batJ ..)` at the
+  end; bound `q·max(εB,εR) + (εB + (kr + 3)·εR) + collBound(q+ℓ+1) + collBound(q+ℓ+2)`, `first_fs`'s, unchanged;
+  premises as `first_fs` plus `a₂ ≤ a₃`, with `hgy` on the head reader `R₂h`); **`first_fs_nest3`**,
+  **`first_fs_adapt3`** (`Adapt3.lean`, the same wrappers as `first_fs_nest`/`first_fs_adapt`). Fixtures:
+  `first_fs3_J_lt_one` (the bound at J's installed first rung is below 1); `nvChain_bat_alive` and
+  `First3.nonVacuity` (on ChildW's two-round schedule, the J-shaped chain `nvChain` = round 0, an interstitial
+  absorb, the BAT label absorb, a squeeze: the tail (window 3) IS alive, the unsplit sub-protocol is NOT; statement
+  conjunct member `src_false_unit`); `Adapt3.nonVacuity`. Name scan: all 28 names new (`nvC` renamed `nvC3`: the
+  base name is used in `Adapt.lean`). Root imports to add at merge: `...JTowerSound.First3`, `...JTowerSound.Adapt3`.
+  Interface note (bridgeH lane, via Neon): the endpoint's `hFirst`/`hLater` are at
+  `fH := fun H src => firstBlock H tags G kOpen nttLog allowZero src (BlockFirstWire.decode H tags G)` with the
+  per-block parameters `jcJpH J fH G` (`BridgeH/Run.lean`, branch `claude/lean-j7-fourcut`): the final bounds must
+  instantiate at that `fH`.
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -392,6 +416,10 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    state `stTail (kr + 2) rungSt` (`rbrWide_tail`), hand-off by `stTail_nil`; (E3) `first_fs3`, `first_fs_nest3`,
    `first_fs_adapt3` as the existing chain of wrappers (the bound gains nothing: `Σ n·ε` is unchanged,
    `(kr + 2)·εR + 1·εR`). ESTIMATE 300-600.
+   **E2/E3 DONE (session 8): `first_fs3`, `first_fs_nest3`, `first_fs_adapt3` (`First3.lean`, `Adapt3.lean`). Use
+   these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
+   index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
+   bridgeH lane's `fH` (log above).**
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
