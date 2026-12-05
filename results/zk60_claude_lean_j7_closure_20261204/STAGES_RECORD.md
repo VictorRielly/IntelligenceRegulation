@@ -392,3 +392,54 @@ later by (a). OUT-C is the same with `sshΦO`, `ssh_hDO`'s `StgHostTrueAt`, and 
    and OUT-C's decoder guarantee `hcanO`/`hshO`); then `jcsp_outc_doom_pv` / `jcsp_outc_bound` (twins of IN-C's, with
    `jcsr_outc_doom_run` and `jcsf_outc_defs_bound` / `jcsf_outc_lk_bound`; premise (d) `b ≤ 1` named).
 3. Compose into `hIn`/`hOut` once (1) is ruled; then S5. Owed: a doomed OUT-C state fixture (from 2c).
+
+## Ruling on the per-outcome-facts finding (coordinator 2026-12-05 04:26:30Z): option (b) first, then (a)
+Named per-stage opening bounds `εInOpen` / `εOutOpen`; option (a) (their discharge by porting the opening arguments to
+J's stage roots) runs in parallel in the J7 opening lane (wt-lean-j7f, its own `StageOpen/*.lean` files).
+
+## Session 8 (2026-12-05): opening events, OUT-C's prover
+Base: main line merged first (`1664c6476`, clean merge of `94c11f553`).
+* `b04cbea99` adds `Stages/OpenEv.lean`, `fbdaeecac` root import only. Gate j7s-g13 PASSED (154 witnesses, 885 modules /
+  36,693 declarations, standard axioms; output SHA-256 0beb1e5d8f8a878bcd457b91820036935cf6e6d003d501c2d23a70979a8e2c4d).
+  `JcsOpenOk` (W16R2's `StgClaimsAH` at `stgCsv … (fun _ _ _ => 0)` and `StgMAt` at `stgMsv … S (hdrLen + 3)`),
+  `StgClaimsEpS` (the `.inp` half of `StgClaimsIOS`), `JcsOpenInOk` (+ endpoint claims at `endpointClaim`),
+  `JcsOpenOutOk`, events `jcsOpenEvIn` (RunAcc ∧ CloseIn at the prover's log ∧ ¬ JcsOpenInOk) / `jcsOpenEvOut`, the named
+  premises `JcsOpenBndIn … εInOpen` / `JcsOpenBndOut … εOutOpen` (`prH event ≤ ε`), at a generic stage prover `A`, `ops`.
+  Fixtures `jcsoe_noRd`, `jcsoe_ok_nil`, `jcsoe_M_fail`, `jcsoe_C_fail`.
+* AMENDMENT (this session, see below): `JcsOpenOk` gains the `H` opening's LogUp sum claim (`lsc`, the layout's
+  `logupSumClaim`) true at the reading's view: W16R2's LogUp sum facts (`ssh_run_lscI` / `ssh_run_lscO` →
+  `ShdIncSumAt`, `OutCSum`) come from that opening, so the per-outcome fact `StgLkAtV` needs it.
+* `6dac51166` adds `Stages/RunPvO.lean`, `fccbda9cb` root import only (gate j7s-g14). OUT-C's prover:
+  `jcsRepO` (the replay through `nb` blocks, OUT-C's segment `nb + 1` decoded, output the operations through the blocks
+  then OUT-C's frame, head and slots; `nb` a parameter so the kernel never unfolds `jcLoop` at the literal `26`),
+  `jcsRepO_bounded` (`1 + |hdr| + (2 + inLen) + Σ_{j<nb} qb j`), `jcsRepO_log_pre`, `jcsRepO_run` (at `nb = 26`: the
+  trace's `preOps 26 ++ rtOutcFrame ++ stageRootOps core 2 ++ fullOps 0 core.slots`); `jcspo_dec_shape`,
+  **`jcspo_canon_out`** (`hcanO`/`hshO` from Sol's `decodeJointOutBytes`, unmodified); `jcspo_slots_len`,
+  `jcspo_slots_fit`, `jcspo_fitlen`; `jcspo_log`; **`jcspo_outc_doom_pv`**; **`jcspo_outc_bound`**: Pr[run accepts ∧
+  `jcsOutRel` refused at `jcX4` ∧ OUT-C's prover meets `StgDefAtV` (sshΦO … jCsIOO) and `StgLkAtV` (shd_ΛO) over its log,
+  header length `H = |hdr| + 2 + inLen + jBlksLen (jBlkLen J mS cntA cntH) 26 + 2`] ≤ OUT-C defs bound + OUT-C LogUp bound
+  at `q = qa + (1 + (|hdr| + ((2 + inLen) + Σ_{j<26} qb j)))`, `ℓ = H + 9 + shapeLen Vo.bp 0 Vo.bp.geom.slots`. Named:
+  `hfitT` (`jinst_hfitB`), `hcanT`/`hshT` (`jcspo_canon_out`), `hn0`, `hgeomLO` (OUT-C's slot widths within `L`),
+  premise (d) `hb`. Fixture (owed since 2c): `jcspo_lk_doom_fix`: a doomed OUT-C LogUp state at `stgLkOut` (limb plane
+  constantly `256`, not a byte), with `jcsf_termO_lt_one`.
+
+## Remaining work order (start here next session)
+1. Per-outcome facts on J from the opening facts (outside `jcsOpenEv*`), at a reading on the stage prover's transcript:
+   * OUT-C `StgDefAtV` by W16R2's `ssh_defAtV` (as in `ssh_hDO`): slot start `StgSlotStartAt` at `stgFstO … (vdWout
+     (fun _ => Vo)) … S csIO` from `jcsf_slotStart_of` (outside `jcsf_sl_bound`'s event); `StgTrueAt` by
+     `ssh_trueAt_of_split`: reader (`vdWout` of a constant family: `rfl`), claims (`StgClaimsAt` = `ClaimsTrue` on all
+     four lanes: `.a`/`.h` from `JcsOpenOk`'s `StgClaimsAH` (the IO argument of `stgCsv` is irrelevant on `.a`/`.h`),
+     `.inp` from the census (`JStageIOV` via `jStageIOV_of` at `X := jcX4`), `.out` empty (`jOutcVerify_ok`)), `M` from
+     `StgMAt`; `hhf` from `ssh_hostAt_of_M`. The `.inp` / `.out` lanes need the reading's `hdr`/`core`/acc to be the
+     trace's (a reading-uniqueness lemma on `opTrace`: to check whether W16R2 has one, e.g. in `RunStgRun` /
+     `RunStgShieldRd`).
+   * OUT-C `StgLkAtV` by `shd_hLO_of_slotsT`: `ShdOutcSlotsT` from the define draws NOT doomed at the reading (the
+     complement of `jcsf_doom2`'s first disjunct; W16R2's `shd_outc_slots_run` from `¬ rtKR0.Dm`) and the sum facts from
+     `lsc` (`shd_outcSum_of_lsc`, and its `Σ … = 0` twin).
+   * IN-C the same with `ssh_defAtVC` (`StgTrueAtC`, `StgClaimsIOS` = `.inp` from `StgClaimsEpS`, `.out` from the census)
+     and `shd_hLI_of_rd_w16`'s J twin (S3b's `jcsi_inc_qt` gives `hqt`; `ShdIncSumAt` from `lsc`).
+2. Compose: Pr[hOut event] ≤ defs + LogUp (`jcspo_outc_bound`) + slots (`jcsf_sl_bound` at the real `stgFstO`) +
+   `εOutOpen`; Pr[hIn event] likewise with `jcsp_inc_bound` and `εInOpen`; then a `jrun_knowledge_stages` variant at
+   the four-cut chain with `hIn`/`hOut` discharged. `CloseIn` stays named (inside `jcsOpenEvIn`), `EpOkP` open,
+   `vdChk_le` named.
+3. S5 (OUT-C after its head: census finish, claims, final tower, trailer; consume `OutWire`/`Bookends`).

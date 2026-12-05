@@ -11,14 +11,17 @@ two events; it proves no bound.
 
 * `JcsOpenOk`: at every reading of the stage at `τ` and every slot window, the accepted `A` / `H` claims are true of the
   `A` / `H` tables extracted at the stage's roots (`StgClaimsAH` at W16R2's `stgCsv`, roots at `hdrLen` and
-  `hdrLen + 4 + m`; the IO argument of `stgCsv` is irrelevant there and fixed to `0`) and the accepted `M` functionals
+  `hdrLen + 4 + m`; the IO argument of `stgCsv` is irrelevant there and fixed to `0`), the accepted `M` functionals
   and host functionals are true of the mask table extracted at the stage's `M` root (`StgMAt` at `stgMsv … S
-  (hdrLen + 3)`). These are exactly the `A`/`H` and `M` arguments of W16R2's `ssh_hDIC` / `ssh_hDO` (`htrue`, `hhf`).
+  (hdrLen + 3)`), and the `H` opening's LogUp sum claim `lsc` (the layout's `logupSumClaim`, opened with the `H` claims
+  by `pcsVerify` at `hRoot`) is true of the extracted `H` table at the reading's view. These are the `A`/`H` and `M`
+  arguments of W16R2's `ssh_hDIC` / `ssh_hDO` (`htrue`, `hhf`) and the source of its LogUp sum facts (`hsum` of
+  `shd_hLI_of_rd_w16` / `shd_hLO_runR`, through `ssh_run_lscI` / `ssh_run_lscO`).
 * `StgClaimsEpS`: the input-endpoint half of W16R2's `StgClaimsIOS` (claims on `.inp` only), at a semantics `csv`.
 * `JcsOpenInOk`: IN-C's facts, `JcsOpenOk` at IN-C's parameters (`Pof ch = Vi.bp (incCtx Vi.pub ch)`, `m = 15`,
-  `(0, 0, 0)`) AND `StgClaimsEpS` at the endpoint opening `RunEp.endpointClaim` with IN-C's code widths
+  `(0, 0, 0)`, `lsc = Vi.lay.logupSumClaim`) AND `StgClaimsEpS` at the endpoint opening `RunEp.endpointClaim` with IN-C's code widths
   `incElog Vi.pub Vi.geo.bLogN`. `JcsOpenOutOk`: OUT-C's, `JcsOpenOk` at OUT-C's (`Pof _ = Vo.bp`, `m = 2`,
-  `OutcV.bga`); OUT-C opens no endpoint (its `.inp` claims are `B_out`'s, the census).
+  `OutcV.bga`, `lsc = Vo.lay.logupSumClaim`); OUT-C opens no endpoint (its `.inp` claims are `B_out`'s, the census).
 * **`jcsOpenEvIn`**: the run accepts, the input endpoint's openings are close (`CloseIn`, ruling (c), at the prover's
   log), and IN-C's opening facts FAIL over the stage prover's log `(A.runLog G).2` at its transcript
   `τ = opTrace … (ops (A.run G))`. **`jcsOpenEvOut`**: the run accepts and OUT-C's opening facts fail there.
@@ -61,11 +64,14 @@ variable {K : Type} [Field K] [Algebra GF K] {L : ℕ}
 the accepted `M` functionals and host functionals of the mask table extracted at the `M` root (`hdrLen + 3`). -/
 def JcsOpenOk (U : K) (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domain : List UInt8)
     (absOf : QB L → Option (List UInt8)) (Pof : List Fp2 → Block.BlockParams) (m hdrLen : ℕ)
-    (bgaOf : List Fp2 → Fp2 × Fp2 × Fp2) (lc h Q e rA rH S : ℕ) (G : QB L → Dig) (Lg : List (QB L × Dig))
-    (τ : List (TItem × Dig)) : Prop :=
+    (bgaOf : List Fp2 → Fp2 × Fp2 × Fp2) (lc h Q e rA rH S : ℕ) (lsc : Block.ZClaim) (G : QB L → Dig)
+    (Lg : List (QB L × Dig)) (τ : List (TItem × Dig)) : Prop :=
   StgClaimsAH U key domain Pof m hdrLen bgaOf absOf
       (stgCsv U tag h64 lc h Q e rA rH hdrLen (hdrLen + 4 + m) (fun _ _ _ => 0)) G Lg τ
     ∧ StgMAt U key domain Pof m hdrLen bgaOf absOf (stgMsv U tag h64 S (hdrLen + 3)) G Lg τ
+    ∧ ∀ hdr core ch rs, StgRd key domain L Pof m hdrLen bgaOf G τ hdr core ch rs →
+      stgCsv U tag h64 lc h Q e rA rH hdrLen (hdrLen + 4 + m) (fun _ _ _ => 0) (stgVw absOf Lg τ) .h lsc
+        = lsc.value.toK U
 
 /-- **The input-endpoint half of `StgClaimsIOS`**: at every reading and slot window, slot `k`'s claims on `.inp` built at
 the code's width are true under `csv`. -/
@@ -92,7 +98,7 @@ def JcsOpenInOk (U : K) (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domain
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (Vi : IncV)
     (hdrLen lc h Q e rA rH S : ℕ) (G : QB L → Dig) (Lg : List (QB L × Dig)) (τ : List (TItem × Dig)) : Prop :=
   JcsOpenOk U tag h64 key domain (Block.absOfC (chainEncB key domain hs L hL)) (fun ch => Vi.bp (incCtx Vi.pub ch)) 15
-      hdrLen (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero)) lc h Q e rA rH S G Lg τ
+      hdrLen (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero)) lc h Q e rA rH S Vi.lay.logupSumClaim G Lg τ
     ∧ StgClaimsEpS U key domain (fun ch => Vi.bp (incCtx Vi.pub ch)) 15 hdrLen (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero))
       (Block.absOfC (chainEncB key domain hs L hL)) (fun _ k => StageV.incElog Vi.pub Vi.geo.bLogN k)
       (fun v _ z => endpointClaim tag L h64 key domain hs hL U v z) G Lg τ
@@ -102,7 +108,7 @@ def JcsOpenOutOk (U : K) (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domai
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (Vo : OutcV)
     (hdrLen lc h Q e rA rH S : ℕ) (G : QB L → Dig) (Lg : List (QB L × Dig)) (τ : List (TItem × Dig)) : Prop :=
   JcsOpenOk U tag h64 key domain (Block.absOfC (chainEncB key domain hs L hL)) (fun _ => Vo.bp) 2 hdrLen OutcV.bga
-    lc h Q e rA rH S G Lg τ
+    lc h Q e rA rH S Vo.lay.logupSumClaim G Lg τ
 
 end Ok
 
@@ -193,12 +199,9 @@ theorem jcsoe_ok_nil (U : K) (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (d
     (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (Vi : IncV) (Vo : OutcV)
     (hdrLen lc h Q e rA rH S : ℕ) (G : QB L → Dig) (Lg : List (QB L × Dig)) :
     JcsOpenInOk U tag h64 key domain hs hL Vi hdrLen lc h Q e rA rH S G Lg []
-      ∧ JcsOpenOutOk U tag h64 key domain hs hL Vo hdrLen lc h Q e rA rH S G Lg [] :=
-  ⟨⟨⟨fun hdr core ch rs hrd => absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs),
-      fun hdr core ch rs hrd => absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs)⟩,
-    fun hdr core ch rs hrd => absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs)⟩,
-   ⟨fun hdr core ch rs hrd => absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs),
-    fun hdr core ch rs hrd => absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs)⟩⟩
+      ∧ JcsOpenOutOk U tag h64 key domain hs hL Vo hdrLen lc h Q e rA rH S G Lg [] := by
+  refine ⟨⟨⟨?_, ?_, ?_⟩, ?_⟩, ?_, ?_, ?_⟩ <;> intro hdr core ch rs hrd <;>
+    exact absurd hrd (jcsoe_noRd key domain _ _ _ _ G hdr core ch rs)
 
 /-- The per-window `M` fact is refutable: a functional with value `0` against a mask semantics constantly `1`. -/
 theorem jcsoe_M_fail : ¬ Block.MTrue (0 : GF) (fun _ => 1) [⟨[], Fp2.zero⟩] := by
