@@ -379,6 +379,46 @@ and `hD`/`hM` (BASE's), each bounded by the tower lane's `Vx.vxJ_folded_of_auth`
 decomposition `pre ++ K2 ++ K3 ++ KB ++ _` of the event chain. (3) The window's `hstab0` for `IsLWin` (members read the
 log at the W2/W3/BASE roots only past the start segment).
 
+* Session 11: `origin/perf/zk-batch-optimizations` merged at `d1ca1c44d` (6e6d965f3) and `claude/lean-j7-tower` at
+  `5fde6e1be` (90085cd39; brings ColAuthJ, HrecvJ, CtrJ), both clean. Chain-split question RESOLVED (closure lane
+  10:04:39Z, relayed by Neon): at J the first replay, W2, W3 and BASE are ONE transcript chain under `kOpen` on the
+  fresh forest root `c_T = (some kOpen, startMsg firstOpeningProfile)` (no rekey item, counter `0` at `c_T`'s start);
+  option (b): the later window keeps its own heads, a prefix of `c_T`'s listed chain; W2's starting counter is the
+  tower's `CtrJ.hc2_bat` (`kr + 1 + m2 + wB`), later ones `LaterCtr.rep_ctr`.
+* **FINDING (item 1, `IsLWin`'s `hstab0`): NOT PROVABLE as stated.** `LaterPlug.lPlug_stab`'s `hstab0` asks the
+  schedule's stability at the start segment for EVERY extension `ext`; the later members read the log (W2's message
+  reader, `Vn`, `un`, `Dn`, `Mn`) at roots absorbed past the start, i.e. inside the unlogged `ext`, and a reader that
+  cuts the prover's log at the root's first absorption moves with a longer log (fixture `lk_cutFail`). Same fact as the
+  tower's `FirstFS.jfs_handoff_fam`. Replacement (done, L25): `hstab` from the stability on the step family
+  `FirstFS.JFamEq` (prefixes of a logged chain, or of it plus one step).
+* **FINDING (reading):** `IsLWin` reads the forest with `toTF` (plain labels, counters `c + off k - o`), while
+  `ljSix_pos` concludes on the KEYED reading (`toTK`: labels `keyBytes kk ++ l`, counters `c + off kk`), the reading of
+  `fL_readAll_J` (label `keyBytes kk ++ ..`) and `ljHok` (`hoff`). So the later window is the keyed twin `IsLWinK`.
+* L25 (`LaterKWin.lean`, commit `651a38e7f`; root import `bbf985101`; gate j7l-g25, see the coordination entry):
+  `toTFK`, `stepsF_okK`, **`IsLWinK`** (state `gSt (RlF .. kB) s Wf (fun P => handL Wf (cs P)) toTFK`, rule `Wf` itself),
+  **`lK_round`** (per-step escape <= `csE`, via `lrP_round`), `lK_e`, **`lK_stabF`** (RunFS `hstab` from `hfam :
+  JFamEq (forest root chain) toTFK stepsF s (fun P X => allSt Wf (handL Wf (cs P)) X)`), `lK_cov`, `lK_start`,
+  **`lK_ev`** (the window's event from `everSt Wf (handL Wf (cs P)) τ`, `ljSix_pos`'s conclusion, with named `hτ`: the
+  keyed reading of the root chain is `τ`; `hgd`: the first `s` entries are one-key items under `kB`; `hhd`); fixture
+  `lk_cutFail`; witness through `LaterPlug.lp_round`. 10 names, each once.
+
+**Session 11 NEXT (in order).** (1) `hfam` at J (discharges `lK_stabF`'s premise): readers in cut form on the prover's
+log (`cutAt (absD (chainEncB (some kOpen) ..)) r (proverLog A P)` at the root a message names, as `B6bFirstLog.gYlog`);
+per-member congruence: `rungSt` reads `gY` only at round `k + 1`'s message (`B6bFirstLog.rungSt_withY_congr`), W3's
+`nextDat` reads `Vn`/`un` at `msgY` of W2's COMPLETE reading in the header, BASE's `baseDat` reads `Dn` at W3's and
+`Mn` at `zOf hdr`, W2's `dat` at its statement; freezing on the family: a completed round's message absorb is a logged
+query of `τ` (the extra step is a single absorb, whose round is still pending and not read, or a squeeze run, which
+absorbs nothing), as `B6bFirstJoin.gYlog_stable_of_cRd` on the one-key chain. Header roots of a window starting right
+after the extra absorb: check none is log-read (W2's target at `a - 1` is a value, not a root). (2) `lK_ev`'s named
+inputs on `c_T`: `hτ` by `NestOps.runSteps_nest` + `forest_chain_val` with heads `liftF .. (stpHeads 0 ss)` (ss: the
+first replay's steps, then `lStps` W2, W3 and `bStps`), `hgd` as in `WinBF.bsN_event` (`chainFrom_rel`,
+`liftNK_rel`), `hhd`. NOTE (closure lane 10:04:39Z): the first rung's reading lemmas (`fL_readAll_J` on
+`batAlive_J`'s chain) are stated on the tower's nest chain from the block root; on `c_T` they may need restating (the
+tower lane's segs 2/3). (3) The COVER at `.later` (`RelInstB.jrun_rel_instB`'s `hacc`): `InstAcc → evLater k (jcAtH ..)
+G → Ev ∨ Xw`; `evLaterW2` → `w2HandOf`/`laterChain` unfolded → `ljSix_pos` at `kk = some kOpen`, `W := Wf`, `hc2 :=
+CtrJ.hc2_bat`, `hok* := LaterCtr.ljHok`, `hT := LaterTgtJ.ljT_exec`; side events `Xw`: failures of `hF2`/`hUu2`/
+`hF3`/`hUu3` and `hD`/`hM` (template `ColAuthJ.hFU_auth`), each with its extraction bound named.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
