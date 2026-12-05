@@ -810,6 +810,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HdrRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InCnt
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepInstH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4NH
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBrM4H
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotN
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.ScN
