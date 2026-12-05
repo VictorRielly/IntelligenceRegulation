@@ -1000,6 +1000,43 @@ theorem exists.
   `Vx.oldCols_mem`) outside the extraction events, `hrecv` from `W2GoodB` with `xW2` flattening the W2 message
   (`Vx.gYlog_vw2J`); then the first rung's event conjunct `rdAlive` with no link left; (4) item 3 (first rung's window
   core on the forest, plug-in + COVER, per-root cap); (5) item 4 fixture; (6) B8.
+* Session 26 (main line merged at the first commit boundary: 43a1069e7 (origin/perf/zk-batch-optimizations at
+  25dfa7377, clean; brought WinBU, WinCvR, WinCvS, WinCap, the Batch 31 mounts)). **Items (1) and (2) of Session 25
+  NEXT DONE, plus a form FINDING fixed in-lane, no premise carrying a conclusion:**
+  `BindRdJ.lean`: `cRd_sqOnly` (the reader of a one-round message-free schedule of width `w` on the keyed trace of
+  `w` squeezes, then anything, reads exactly that round), `drawsRd_getD`, `chal_bdTh` (`chalRows` of the outputs IS
+  `bdTh U wT ws`, via `chal_toK`), `childX_of` (a `JFirst`'s child statement on a parsed header with one bind round
+  read), `blkPre_J` (the event's chain starts with the keyed block run through the bind's draws), **`hcx_J`**
+  (`childX (chain.take (n1J + 1)) = some (xOf (chain.take i0J), bdTh U wT ws)` at `jfJ`, every log reader),
+  **`hx_J`** (at `xOfJP .. (clJC ..)`, the statement's claims list is `JAccW`'s accumulator; `rdJ_cChain_take`,
+  `clJC_run`).
+  **FINDING (form; fixed here, no ruling needed):** `batChain_J`/`batAlive_J`/`batFin_J`/`jfJL_hW`/`jfJ_tabJ`/
+  `firstTab_J` take the slot phase as `blockSlots H (jPk ..) core t = .ok ..` (W16R2's header), but J's acceptance
+  `JAccW` runs the slot loop on J's header (`blockSlotsJ`), so no `blockSlots` acceptance of the SAME accumulator
+  exists and `hx` could not have met `hacc`. All six use it only for the tower claims' alignment. `HalJ.lean`:
+  **`jPk_tower_alS`** (any accepting `slotsLoop` at `jPk .. k`, any challenges and transcript, aligns the tower's
+  claims), `hal_blockSlotsJ`, `hal_blockSlots` (so `hal` is weaker than the old premise), and `firstTab_JA`,
+  `jfJ_tabJA`, `jfJL_hWA`, `batFin_JA`, `batAlive_JA`, **`batChain_JA`**: the six on `hal` (old signatures kept).
+  `BatChainX.lean`: **`batChain_JX`**: on `JAccW` of `o.jo` with `hP : Jp.P = jPk .. k` and the tower verifier's
+  acceptance, the executable's values exist and for every `Pl`: `hF → hUu → hrecv → rdAlive` of the BAT at
+  `n1J + n2J + wB` on the event's chain, at the statement `xJ = xOfJP .. (clJC ..) (chain.take i0J)` and draws
+  `bdTh U wT ws` (`hcx`, `hx`, `hal` discharged). Witnesses `BindRdJ.nonVacuity` (reader on concrete entries; failure:
+  width 3 leaves the schedule), `HalJ.nonVacuity` (an aligned part; failure: offset 1), `BatChainX.nonVacuity` (the
+  cut arithmetic; failure: cut at 9). Root imports to add: `.BindRdJ`, `.HalJ`, `.BatChainX` (after `.BatChainJ`).
+  **Session 26 NEXT (in order):** (1) `hF`/`hUu` of `batChain_JX`, in the first rung's window-core setting (the
+  block prover `A`, the verifier part `V` whose queries hold the openings): `Pl = (A.runLog G).2 ++ R` (`StmtJ.log_pre`
+  on the adaptive prover), `aRJ xJ = some (A.run G).2.aRoot` / `hRJ` (`PosRd.posRoot_A`/`posRoot_H` with `hp` from
+  `rdJ_cChain_take`, as `StmtJ.stmt_J`), so `datLog .. Pl xJ` has `V = VxJ (cutsOf ..) (rootsOf ..)` (`vxLog_run`);
+  `o.aRoot = (A.run G).2.aRoot` (the tie of the block output to `o`); per position `q`: `Vx.oldCols_mem` (from
+  `win_execX`'s accepting `oldCols`) gives `authenticate` of both columns and `srcCol .. = some (fs, u)` with
+  `(posE q, fs, u) ∈ gens` (with `hgp`/`hgl`, it is `gens.getD q`), then `Vx.vxJ_folded_of_auth` OUTSIDE
+  `EvFirstAH` (a side event Xw) gives `fs.toK U = folded ρ (VxJ ..) j` and `u.toK U = UxJ .. j`; `folded` of
+  `childG` (any `W`) agrees (`BatFinJ.binL_congr`'s pattern: `folded` reads the points only), `uLog` = `UxJ` likewise;
+  the query premises `hqA`/`hqH` come from `V` running the openings. (2) `hrecv` = the W2 batch's `BatchGood` under
+  `W2GoodB` with `xW2` flattening the W2 message (`Vx.gYlog_vw2J`, `vw2J_of_auth` outside W2's extraction event);
+  `¬ W2Good` is the later rungs' event (`evLaterW2`), so it is a COVER case, not a premise. (3) the first rung's
+  window core on the forest, its plug-in and COVER (side events `EvFirstAH`, W2's extraction event, `evLaterW2`),
+  per-root cap; post exact names for the closure lane. (4) item 4 fixture; (5) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
