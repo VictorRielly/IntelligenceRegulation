@@ -1404,3 +1404,35 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    `jcSrcOCs_posOK`, `jcTermOCH_posOK` + `tailPos_first`, `posOK_allQ`, `posOC_posOK`; `hrep` from `jOpsOC_posOK`'s
    fourth component on each listed chain.
 2. Items 3-4 are closure B's (`CB*.lean`, wt-lean-j7s); item 5 (the final assembly) takes their files.
+
+## Session 27 (2026-12-05): item 2 check (a) gated (BlkFull, no truncation finding); FINDING 8 (one run root)
+* Merged the main line at `84f66e180` (fast-forward, Batch 38).
+* **Check (a), the `jcOpsN (nB j)` truncation: NO finding.** The installed decoder fixes the frame's shape
+  (`jDecFrame_shape`: the geometry's slot count and round counts), and `nB j = jcNBJ j = jBlkLen` is the exact count
+  `|jcPreOps| + |jTowerOps|` at the program's claim counts; with the free default `d0` at those counts (`hd0`, as
+  `HdrSq.jcInst_blkCount`) neither cap ever truncates. **`BlkFull.lean`** (`42b1b84c6`, root `cc60009fd`; gate j7c-g70):
+  `jcOpsN_full`, `runLog_bind_congr` (generic), `jcBlkOCF` (the uncapped twin), **`jcBlkOC_full`** (value and log of
+  `jcBlkOC` = `jcBlkOCF` at `G` when both lists fit the cap), `defOff_shapeLen`, `jcPre_le`, `jcTower_le`,
+  **`jcInstS_full`** (at J, every decoded frame, every oracle and transcript, the installed block computation with
+  `SrcSkip.jcSrcOCs` and ANY terminal part asks all of `jStageOps ++ jcPreOps ++ jTowerOps`: all of `M`'s `2S + 67`
+  squeezes, the bind's `|va| + |vh|` draws contiguous). Fixtures `fxOne`, failure `fxTwo_cut`.
+* **FINDING 8 (posted to Neon with options), one run root for all blocks**: the installed verifier
+  (`classify_joint_run.rs` `verify`: one transcript `tr` through IN-C, the 26 blocks and OUT-C; `RepOC.jcRepOC` threads
+  it) has ONE start query, so all 26 blocks' windows (M, Sc, Rel, Lk, bind) and the stage windows are on ONE forest
+  root, the run's `(key, startMsg domain)`; `RunFS` needs ONE `Steps`. The block plug-ins fix the forest rule to the
+  block's own profile below its window: `WinBF.bF_event`'s `hWr : ∀ n < pr.cM + (2S + 67), Wf (n + o) = pr.W n`
+  (`o = off key`, the same for every block) with `pr = InstGeo.jcInst_pr k hdrLen_k hdrSq_k` (cumulative header).
+  For blocks 0 and 1: `Wf (cM_0 + 1 + o) = 2S + 2` (block 0) and `= 1` (block 1, since `cM_0 + 1 < cM_1`):
+  jointly unsatisfiable. Same for any plug-in stated at `wJ`/`wJL` of one block's `pr`. Options in the log entry.
+
+### Plan (ordered, next session)
+1. Neon's ruling on FINDING 8 (it fixes `Stp` and the run chain's heads, hence `rep`'s run-root entry).
+2. Item 2 (S-independent parts first): the single-pass `vOC` (`jcRepOC`'s loop over every block with `jcSrcOCs`,
+   `jcTermOCH` at `jcFirstOCJ`, then the OUT decode; collecting every block's JOut), budget `bV`, value equations;
+   position tags: IN + 26 blocks + OUT decodes = 28 tags, 56 squeezes (54 if `vOC` stops before the OUT decode; the
+   trailer tags are not asked by `vOC`); then `rep`, `hpos`, `hrep` with `BlkFull.jcInstS_full` for the block parts.
+3. Neon's 10:34:30Z note (taken): `tailPos_first`'s `hlist` lists `(cT, hdsT)` on every decoded wire/accepted bind/claim
+   batch, but `jcFirstReplayOC` refuses with NO query when its guards g1 (`a ≠ [] ∧ h ≠ [] ∧ auditOk`), g2 (`rounds =
+   G.k`), g3 (`0 < checks ≤ pads ≤ width`), g4 (`canon maskSum`) fail, and then a listed cT chain would break
+   `ChgJ.hrep`. Item 2 lists the cT chain only on `jcFirstReplayOC_cases`' second case (start asked), with a guarded
+   twin of `tailPos_first` (hlist required only there).
