@@ -618,6 +618,14 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   (tower lane), `hM` (`BlkM.jM_boundH` + `jcInst_hsq`), `hJ`, `hIn`, `hOut` (run/stage lanes), `f : JcBlk4NH` per block.
 * Name scans: all new names once (18 + 13 + 6 + 4).
 
+* Merged `claude/lean-j7-tower` at `6b249dca2` + `39a90cff5` (wAH (b'): A's words normalized to `nA = sA.lanes`;
+  `VxJ`/`wX`/`UxJ` take `nA` before `dA`) as `737040e25`, no conflict. **`FourCut/VxA4.lean`** (`41e10fdb3`, root
+  `69a4ee147`; gate j7c-g32 PASSED, 169 witnesses, 900 modules / 37,028 declarations, SHA-256
+  `e4cd2bce670f7f42f4e0c48ec5ffbba8cad6ac0f73d68e0143dca8ad848b67ec`): `jcWAH_getD_lt` (below `nA` the word is A's alone), **`jcVxJ_cutA`** (every
+  row `rowIdx b < nA` of `VxJ … cu rt` equals the row at `(cu.1, [], [])`, `(rt.1, none, none)`): the core of `hDA`.
+  To finish `hDA`: define `D4`'s A planes from `VxJ`'s rows below `nA = 36` (via `jcLayA`) and
+  `DofA cut := D4 (cut, [], []) (rootOfCut … cut, none, none)`; on the run `rootOfCut_cutsOf` gives the A root.
+
 ### `JcBlk4NH` at installed J: what remains (ordered)
 1. **The installed data family `D4`** (A/H matrices := `VxJ` read through `LayJ4.jcLayA`/`jcLayH`, the IO planes) and
    the `BlkInst4` fields `xtE := xtU1 U P (D4 ..)`, `csX4 := withIO4 U ev k (tieCsX … (VxJ ..)) (xc4J xJ)`,
