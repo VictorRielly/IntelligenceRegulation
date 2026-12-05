@@ -883,6 +883,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.TrO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.CanX
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.ProfO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.AliveO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.ClmO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.BndO
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
