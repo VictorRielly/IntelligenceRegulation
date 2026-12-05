@@ -627,11 +627,18 @@ theorem exists.
   `hl_J`**. Named premises: `hhdr` (header absorbs not hand-off-shaped, ruling 02:53:00Z), `hv15` (`|va|+|vh| ≤
   2^15`), `hkr` (decoded rung has `kr` fold rounds), `hwB` (`wB = 1 + 2|cols|`), `hsq`, `hsh` (follows from
   `Link.slots_shape`), `hk` (block key ≠ `K_open`).
-  **Session 16 NEXT:** (b) `CutJ.lean` (drafted: `tRem_cut`, `cChain_length`, `stpHeads_append`, `nHeads_append`;
-  then `tRem_a1` (via `heads_seg1`, `len_nHeads`, `len_ops_bind`), `tRem_a2` (`len_seg1`), `tRem_a3`/`len_a3` with
-  `c = |gensJ τ₃|` named, then `c = |cols|` on acceptance from `gensJ_eq`/`oldCols_length`); (c) `rdAlive` of the BAT
-  with `EvFirstAH` and the W2 event; (d) the window core of the first rung for ruling (B) plus the q-charged
-  `hFirst` (symbolic); (e) item 7; (f) B8.
+  **Item 6 chain part (b) DONE except `hc`: `CutJ.lean`** (gate j7t-g39): `tRem_cut` (a cut at a head prefix's item
+  count parses as whole steps, from `tRem_steps`), `cChain_length`, `stpHeads_append`, `nHeads_append`; **`tRem_a1`**
+  (`a₁ = i0J + wT`), `segHeads_J3` (J's segment heads written out), **`tRem_a2`** (`a₂ = n1J`), **`tRem_a3`**
+  (`a₃ = n1J + n2J + (1 + 2c)` and `a₃ ≤ |chain|`), with `hc : |gensJ τ₃| = c` at segment 3's read `τ₃`.
+  **Session 16 NEXT:** (b') `hc` at `c = |cols|` on acceptance: `win_exec` gives the executable's `gens` with
+  `oldCols .. = some gens` (and `|gens| = min |pos| |cols| = |cols|` by `oldCols_length` and the positions' count
+  `hlen` of `firstBlockReplay_eq_some_iff`); `readers_seg2` (SegPt:264) identifies `gensJ` on the chain
+  `chainFrom (chainFrom [] seg1-items) seg2-items` at the executable's `tgt` with `gens` (its last conjunct; check);
+  `τ₃` is that chain by `chainFrom_append` + `take` of the full length (`n1J + n2J` = items, `len_seg1`/`len_seg2`),
+  and segment 2's target `tgtJ (take n1J ..) = tgt` by `tgtJ_seg1`; (c) `rdAlive` of the BAT with `EvFirstAH` and
+  the W2 event; (d) the first rung's window core for ruling (B) (the chain of `first_fs_adapt3` before the lift) and
+  the q-charged `hFirst` (symbolic), at `n := nJ pr kr wB`, `R := rekeyR`, `W := wJ ..`; (e) item 7; (f) B8.
 
 ## Remaining plan (handoff for the next session of this lane)
 
