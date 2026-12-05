@@ -62,3 +62,26 @@ shape `S` (generic in the endpoint); `jcsPlane_agree` relates the two readings g
   `decodeJointOutBytes` (never modified).
 * Then `hIn`, `hOut` discharged in a final `jrun_knowledge_stages` variant with explicit errors; fixtures with a bad
   event member whose evaluated bound is strictly below 1 (owed with S2/S3).
+
+## S2 work order (for the next session; start here)
+1. `jcs_identIn` (J's `outc_identIn_w16`): `stgTabK … (stgCsv … (jCsIOO U jcsEv xJ pos) w) 12 1 (bits of c) (.priv ⟨.inp,
+   [(0, 1)], 19, fixedBits r 7 ++ rhoC 0 12, mr, 0⟩) = X(26·width + 4096·r + msbIndex 12 c)` (as a `K` value of `jXv`),
+   via `buildClaim`'s parts (data part offset `0`, log `19`; the two mask parts at the census pair, coefficient `cm`
+   = the table's mask coefficient: check that `stgTabK` evaluates them to zero, else they appear and must be
+   carried), `jcsEv` = `mleAt` over `rowIdx` (`jcsDyRead`), `jcs_outc_row`, `ZK60.Sound.mleAt_bit` on Boolean points.
+2. `jcs_ioDeg` : `StgCsIODeg U hbij eLog (OutcPrivIO Vo.pub) (jCsIOO U jcsEv xJ pos)`: the claim value is affine in
+   each word of `x` (the point enters `jcsEv` multilinearly; the mask coefficients are degree 1 in the `e` tail;
+   compare `stgCsIODeg_of_claimSem`, `RunStgShieldToK.lean:1360`).
+3. `jcs_outc_io0_eq`: copy `outc_io0_eq_w16` (`RunStgShieldU1OutAlg.lean:196`) with `jCsIOO` in place of
+   `stgCsIOm … bxUxVW16`, ending in `pl 0 c = bout c` with `bout c := piB (X(26·width + 4096·row + msbIndex 12 c))`.
+4. `jcs_outc_sat_rd` / `jcs_outc_doomAt`: copy `shd_outc_sat_rd_w16` / `shd_outc_doomAt_w16` (`:276`, `:361`) with
+   `hIOl := vwLoc_jCsIOO`, `hIO := jcs_ioDeg`, OUTC-00 from step 3; the TZC/DZC/margin/bytes lemmas are reused
+   unchanged (they take the IO semantics as an argument). Conclusion: `¬ jcsOutRel … (pix0 := jcsPix0, π := piB)`
+   gives `StgDoomAtV` at OUT-C's head position on J's transcript; premise (d) `s.verdict ≤ 1` named.
+5. Fixture: an OUT-C reading with a doomed entrant whose define-draw bound (`sshDgO k / |K|`) evaluates below 1.
+
+## S1 gate
+`afdc5c183` (Stages.lean + this record) and `2e4306851` (root import line only). Gate j7s-g1 on `2e4306851`
+(`cargo zk lean`, advisory skipped): PASSED, NONVACUITY OK 48 owned typed witnesses, AXIOMS OK 779 modules / 33,506
+declarations (only propext, Classical.choice, Quot.sound); output SHA-256
+c62af07edb68b99be1977cd2f18e834eab6ceb5b5131688414359606b2b89d21. Name scan: every new declaration occurs once.
