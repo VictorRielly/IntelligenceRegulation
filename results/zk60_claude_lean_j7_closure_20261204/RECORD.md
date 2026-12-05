@@ -960,8 +960,20 @@ window and `B_w` is window `w`'s verifier terms alone.
     member at the oracle `tfH`: digest `1` after one head, `0` after two), `tf_bound_lt_one` (`19/64 < 1`).
   - Limitation: one `Steps` for the whole forest (widths read off the step's first item).
 
+* **`PosOC.lean`** (`238fc5f6d`, root `d87dec063`; gate j7c-g46 PASSED, 4438 jobs, 243 owned typed witnesses, SHA-256 `2f0a2644b5b7fe9800736d5f90415d5fb0fa70baecadd58140713a74100c5e15`): option (A) piece 1. `posOC t` (the two
+  squeeze queries of `run::position_tag`, each one `liftHashOC` query), `posOC_run` (`(posOC t).run G = posTag (liftH
+  G) t`, the installed `pos` field exactly), `posOC_bounded` (`2`); fixture `posOC_not_bounded1` (at `L = 64` both
+  47-byte squeeze messages are queried, so not bounded by `1`).
+* Option (A), next pieces (design): `jDecode` (`JBlockDec.lean:154`) calls its `expand` ONCE, in `rdMaskTower`, at
+  `M`'s root `m` (read from the frame) and the retained wire bytes; so `decFrameOC` = a pure pre-pass computing those
+  two arguments from the bytes, `RetainedFrontierOC.expandOC tag (maskColumns g_k) m wire`, then `jDecode` with the
+  constant expansion; its run equation needs one lemma: `jDecode … expand … = jDecode … (fun _ _ => expand m wire) …`
+  (expand is read only at the pre-pass's arguments). The same for IN-C (`groupRead H tag g` in `decodeJointIn`, one
+  expansion per retained group) and OUT-C (`expandOut`, three groups). Then `jcRepOC` (the replay with `posOC`,
+  `decInOC`, `decFrameOC`), its `hrep`/budget lemmas, and the assembly at the public `runStepsPub` with the Sig adapter.
+
 ### Plan (ordered)
-1. Post `run_chain_sound` and the window-core interface (done in the coordination entry with this gate).
+1. Post `run_chain_sound` and the window-core interface: DONE (coordination 07:00:17Z; RunFS has 64 declarations, not 66 as that entry said).
 2. Option (A) (Neon 06:45:00Z: RIGHT AFTER RunFS): oracle-computation verifier components for the replay
    (`PosOC.posOC` first; then `decInOC`, `decFrameOC`, `decOutOC` via `expandOC`; a `jcRepOC` with run equations
    `(R G).pos = fun t => (posOC t).run G` etc.), the Sig adapter, the public `WireVerify.runSteps` wrapper (signature
