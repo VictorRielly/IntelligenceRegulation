@@ -1118,6 +1118,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXCol
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXRt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2Any
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSide
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterCovX
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
@@ -1153,6 +1155,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtHand
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCarry
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCov
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRep
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtDead
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtDat
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtMsg
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends

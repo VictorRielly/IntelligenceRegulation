@@ -629,6 +629,62 @@ columns (`verifyBase_eq_some_iff`, the positions `LaterBaseX.bRdC .. posB` at `b
 `prH Xw ≤ 4·(collBound T Dig + (2T² + 2T)/|Dig|)` (`xEv_bound`, `prH` union), and the inclusion of `ljCoverJ`'s six
 side events into it. (4) `hng`: per Neon's ruling on the FINDING. (5) Item 2's named inputs (posted list).
 
+* Session 17: the coordinator's ruling (11:42:49Z) on session 16's FINDING on `hng`: option (a), the absAny-cut twin
+  written by this lane in new `Later*` files; the extractors are this lane's; items 2-3 stay here, other lanes' inputs
+  named. Merged `origin/perf/zk-batch-optimizations` (52cd8a38d) and `claude/lean-j7-closure` (cd82cd74c; it contains
+  the tower and stages heads), clean.
+* L37 (`LaterW2Any.lean`, commit a67373b1a; root import d9aff06b5; gate j7l-g36 PASSED: 4597 jobs, 402 owned witnesses,
+  AXIOMS OK 1133 modules / 42486 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g36.out` SHA-256
+  `12ce7bdc5668962c86e053c7e089a5e884dd12aa251d16a05abf1e924bd4515e`): **`Vw2A`** (the W2 table at the absAny cut,
+  `xLat` of the extracted columns), **`vw2A_oRd`** (the cover's `oRd` reader on `(A.runLog G).2 ++ Rl` at the root's
+  bytes IS `Vw2A` on the run log), **`W2GoodA`**, **`evLaterW2A`** (`W2GoodB` / `evLaterW2` at `Vw2A`; both are uniform
+  in `Vw2`, so no tower file is touched), **`evLater_sub_w2A`**, **`hLater_of_w2A`**, **`hng_oRd`**,
+  **`evLaterW2A_oRd`** (`hng` in `ljCoverJ`'s form, with the acceptance, hand-off and `laterChain` conjuncts),
+  **`vw2A_of_auth`** (twin of `Vx.vw2J_of_auth`), **`xEvW2_iff`** / **`xEvW2_bound`** (`XEv .w2` is
+  `firstW2_extract_fail`'s event at `absAny`: the W2 member of `Xw`, no new error term). Fixtures `lwa_good`,
+  `lwa_fail` (`vw2A_nil`: the empty log's table is zero). ITEM 1 (hng) DONE on the later side.
+  FINDING posted (same entry): `bi.W2Good` is one field, read by `evFirst` (conjunct) and `evLater` (negation); the
+  tower's first-side chain is at `Vw2J` (`BatChainW.lean:268`, `FirstVJ.lean:286`, `HrecvJ.gYP_w2` against
+  `FirstJ.jfJL`'s reader `gYlog (absLbl "b6b-bind-w2-before-old-positions")`). Options: (i) the tower lane moves the
+  first rung's W2 reader to `absAny` (stability by `LaterFamJ.absAny_of_absK`), recommended; (ii) this lane writes those
+  first-side twins; (iii) a table-agreement event, refused (new error term).
+* L38 (`LaterSide.lean`): the six side events inside four extraction failures. **`side_w2`** (`hF2`, `hUu2` outside
+  `XEv s2.role` at W2's root), **`side_w3`** (`hF3`, `hUu3` outside `XEv s3.role`, W3's table read at W2's next message
+  `p2.nextRoot = root3`), `base_pos`, **`side_base`** (`hD`, `hM` outside `XEv sB.role` and `XEv .baseMask`),
+  **`XwL`** (the union), **`xwL_bound`** (`≤ 4·(collBound T Dig + (2T² + 2T)/|Dig|)`), `side4`, **`lj_sides`** (the
+  cover's disjunction gives the window's event or `XwL`). Named: the four root decodes (`rW`, `r3f`, `rBf`, `rMf` at
+  `A.run G`), `root3 = p2.nextRoot`, `rootB = p3.nextRoot` (from `lj_dec`), `hq`, `8·lanes ≤ L`. Fixtures `lsd_side`,
+  `lsd_fail`.
+  L38: commit 8309f7551; root import 7f192875b; gate j7l-g37 PASSED: 4598 jobs, 403 owned witnesses, AXIOMS OK 1134
+  modules / 42498 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g37.out` SHA-256
+  `e4aa2a4c3458af39ef566e63ff789c5828d3125000ada2a1c6ad3d6f6946f7c5`. Then merged the pushed batch 43
+  (`origin/perf/zk-batch-optimizations` at 04412d8ff; merge e3dfb5aeb, clean).
+* L39 (`LaterCovX.lean`, commit 2c8920474; root import fd7ca64cc; gate j7l-g38 PASSED: 4600 jobs, 405 owned witnesses,
+  AXIOMS OK 1136 modules / 42542 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g38.out` SHA-256
+  `75e7a0a168613683a0d56a09b6ce80a02e4c674d4fe1d357c06639877be8853b`): **`ljCoverX`**, THE COVER IN `hcLater`'S SHAPE:
+  `ljCoverJ`'s premises at the fixed extractors on `(Adv.runLog G).2 ++ Rl`, oracle `liftH G`, with `hng` in
+  `evLaterW2A`'s form (`¬ BatchGood b2 (Vw2A .. (Adv.runLog G).2 w2Root)`) and `LaterSide`'s named premises, give
+  the window's RunFS event at the log `(Adv.runLog G).2 ++ Rl` OR `XwL` (four `XEv` at the `absAny` cut;
+  `xwL_bound`). Fixtures `lcx_side`, `lcx_fail`.
+
+**Session 17 NEXT (in order).** (1) THE `hcLater` INSTANCE at `FinJH.jrun_JH`'s window `.inr (k, .later)`, from
+`evLater key domain k (jcAtH (bi k) fH G) G` with `bi.W2Good := W2GoodA` (`evLater_sub_w2A`, `evLaterW2A_oRd`):
+(a) the log: `evWin`'s state reads `((runF C Stp (runP Adv vOCJs) chs).runLog G).2`; `runF` is `(runP ..).bind
+forestOC ..` and `runP Adv vOCJs` is `Adv.bind vOCJs` (an `abbrev`), so two `SoundRO.runLog_bind` steps make it
+`(Adv.runLog G).2 ++ Rl` with `Rl` the verifier's log: `ljCoverX` at `Adv :=` the run's adversary;
+(b) the block's prover `(jcAtH (bi k) fH G).A` against the forest's adversary (the XEv / reader adversary): a named
+identification from the closure lanes; (c) `lj_dec` on `evLaterW2A`'s `laterChain` for `hR2`, `hR3`, `hvB`, the
+parts and `root3 = p2.nextRoot`, `rootB = p3.nextRoot` (definitional there); (d) the first rung's executable facts
+(`T`, `rounds`, ..., `hbt`, `hgw`, `hm`, `hr`, `hwd`, `hwb`) from `w2HandOf`'s `first.replay`
+(`firstBlockReplay_eq_some_iff`, `RdAcc.firstBatchW_eq`: the tower lane's); (e) the window facts and chain split as
+named inputs in their owners' forms (closure B: `hwin`, `hsh`, `hτC`, `hgd`, the positions `ha2`..`haP`, widths via
+`CBRun.wRun_wJL`; tower: `pre`, `K2`, `K3`, `KB`, `ZZ`, `hτR`, `hpre`; closure lanes: `hq`, the four root decodes,
+`hrd`, `hcx`). Follow the tower lane's `.first` pattern (session 33, `FirstCtCov.ctW_evWin` = `evWin` at the run's
+log and output, and `ctCover`: the cover from `∀ G, Acc G → Bad G → Xw G ∨ Facts G` with a `Facts` record of the run's
+chain facts at one oracle): a `LaterFacts` record of `ljCoverX`'s premises at one oracle, and the `hcLater` shape from
+`∀ G, RunAcc .. G → evLater .. G → XwL .. G ∨ LaterFacts .. G`. (2) The L37 FINDING (one `bi.W2Good`): per the
+coordinator's answer.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
