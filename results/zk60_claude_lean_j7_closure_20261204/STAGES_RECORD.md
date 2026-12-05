@@ -85,3 +85,54 @@ shape `S` (generic in the endpoint); `jcsPlane_agree` relates the two readings g
 (`cargo zk lean`, advisory skipped): PASSED, NONVACUITY OK 48 owned typed witnesses, AXIOMS OK 779 modules / 33,506
 declarations (only propext, Classical.choice, Quot.sound); output SHA-256
 c62af07edb68b99be1977cd2f18e834eab6ceb5b5131688414359606b2b89d21. Name scan: every new declaration occurs once.
+
+## S2 (session 2, 2026-12-05): OUT-C's cover on J, DONE
+`Lib/SegmentRun/JRunSoundClosure/Stages/OutC.lean` (namespace `...Stages.OutC`, 644 lines), commit `83f44e698`, root
+import only `fd7598ecf`:
+* `jcso_ioo_val` / `jcso_ioo_multi`: `jCsIOO`'s value on a private `.inp` table's claim at the stage's words
+  (`(c·sel)·mleAt(plane 26 at the claim point) + cmK·(mask pair of site 53)`; `0` for more than one slice).
+* `jcso_ioDeg`: `StgCsIODeg U hbij eLog pOk (jCsIOO U jcsEv xJ pos)` for every `pOk` (step 2 of the work order).
+* `jcso_identIn` (step 1): OUTC-00's `In` table at `(c, 0)` is `jXv … (blocks·width + (r·4096 + msbIndex 12 c))`; the
+  mask parts vanish at `(c, 0)` (`cmK_cptS`), `sel = 1` (`selK_cptS`).
+* `jcso_io0_val`, `jcso_io0_eq` (step 3), `jcsoData` (W16R2's data with `bout` J's plane 26 via `jXv`),
+  `jcso_outC_of_parts`, `jcso_sat_rd`, `jcso_doomAt` (step 4): W16R2's TZC/DZC/margin/zero/bytes lemmas reused
+  unchanged. New premise vs W16R2: `hpos : pos < hdrLen + 9` (J's root before OUT-C's header end, for `vwLoc_jCsIOO`)
+  and `hrow : verdictRow < 128`; dropped: W16R2's `hIO` (now proved), `rX ipos XO`.
+* `jcso_tie`, `jcso_doom_of_not_rel`: at `π := piB`, `pix0 := jcsPix0`, with premise (d) `b ≤ 1` named, OUT-C's public
+  data matching `Rp.out`/`Rp.row`, and `hX : jXv xJ pos (view) = X G`, `¬ jcsOutRel … → StgDoomAtV …` at `τ`.
+* Non-vacuity: `jcso_out_bad` (relation refuses at the installed shape/reading), `jcso_bound_lt_one`
+  (`23·sshDgO 5/|K| < 1`, slot 5's define draws).
+
+## S3a (session 2): IN-C's IO semantics on J
+`Stages/InC.lean` (namespace `...Stages.InC`): `jcsi_ioSem_val`/`_multi`/`_deg` (any census site), `jcsi_ioDeg`
+(`StgCsIODeg` for `jCsIOI`, with `hepX : epX v = claimSem U Rr lcI QI (XI v)` — ruling (b)'s extraction as an equation
+— and `hpOk` the endpoint row-log fit), `jcsi_bin_row` (J's `B_in` reading at IN-C's table
+`rhoC 5 12 ++ fixedC rEmb` at `(b, 0)` = `mleAt` of plane 0's channel row `t` at `rEmb`), `jcsi_in_bad`,
+`jcsi_bound_lt_one` (`80·451/|K| < 1`, `ssh_inc_dg_count`).
+
+## S3 remaining work order (start here next session)
+W16R2's IN-C file `RunStgShieldU1InAlg.lean` (1,351 lines) is parametrized by its `B_in` reader `stgPlB … 14 15 280
+8052 38 iB 0 19` / `bxUxVW16 … 38 iB` in ~25 places; J's `B_in` is `ioSem` on plane 0 (`jcsi_bin_row`). Port, in a new
+file `Stages/InCSat.lean`, in this order (each twin keeps W16R2's proof, swapping the reader):
+1. `jcsiData` (W16R2's `shdIncDataW16` with `X t c := piB (jXv xJ pos v (t·4096 + msbIndex 12 c))`), `jcsiDataK`
+   (the `K`-valued twin, `X := jXv …` directly), `jcsi_ΛI`, their `_proj_*`/`_tok`/`_X`/`_m`/`_qTup`/`_tTup` lemmas,
+   `inLogUp`/`stgLkIn` iffs, `shdLuInAt_of_K` (lines 44-260): the `B_in` reader enters only through `X`.
+2. `jcsiLay`, `_bosTmpl`, `jcsi_inSat_of_goodK` (264-410).
+3. `jcsiQzcR_vals`, `jcsiTzcR_vals` (411-680): replace the `B_in` branch (lines 495-556) by `jcsi_bin_row`; `hcsO`
+   becomes `csIO := jCsIOI U jcsEv xJ pos epX` (no `claimSem` on `.out`).
+4. `jcsi_hLI_*`, `jcsi_inc_qt*` (680-1010), with `hIOl := vwLoc_jCsIOI` (needs `hpos`, `VwLoc` of `epX`) and
+   `ssh_hIO1m` replaced by `jcsi_ioDeg`.
+5. `jcsi_bosTmpl_of_rd` … `jcsi_inSat_rd`, `jcsi_hdinX_gen` (1013-1351) with `CloseIn` (premise (c)) as at
+   `shdU1_inst_hdin_cl` (`RunStgShieldU1Run.lean:1667`), then the bridge `¬ jcsInRel … (pix0 := jcsPix0, π := piB,
+   tokX := epX's token reading) → StgDoomAtV` as in S2.
+Sol's J8 IN-C transport and endpoint transcript cuts (`InWire`, `Bookends`, `sol/lean-j8` at `c19401ecf`, Astra PASS
+01:54:42Z) are needed for S3's endpoint reading and S5: merge the main line once Neon has merged them; never copy them.
+ESTIMATE for steps 1-5: 900-1,300 lines (mostly W16R2 proofs with the reader swapped).
+
+## Gates (session 2)
+* j7s-g2 on `fd7598ecf` (S2): PASSED, NONVACUITY OK 52 owned typed witnesses, AXIOMS OK 783 modules / 33,614
+  declarations, only standard axioms; output SHA-256 930c52c8862d5dfe5f9f361727b6f98093aae726e1cdbdd7a81df2c90e61f3b7.
+* j7s-g3 on `dd87f9013` (S3a, `29bbc52a6` + root import only `dd87f9013`): PASSED, NONVACUITY OK 53, AXIOMS OK 784
+  modules / 33,623 declarations, only standard axioms; output SHA-256
+  804c4bc118e96315319e87e528930d38e5e887d136e8f4d1f9fe2cee78ef2f89.
+* Name scans: every new declaration of S2 (18) and S3a (7) occurs once in the tree.
