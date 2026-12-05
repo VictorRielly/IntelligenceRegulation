@@ -367,10 +367,61 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   absorb, the BAT label absorb, a squeeze: the tail (window 3) IS alive, the unsplit sub-protocol is NOT; statement
   conjunct member `src_false_unit`); `Adapt3.nonVacuity`. Name scan: all 28 names new (`nvC` renamed `nvC3`: the
   base name is used in `Adapt.lean`). Root imports to add at merge: `...JTowerSound.First3`, `...JTowerSound.Adapt3`.
+  Commit `52d171d07`, gate j7t-g17 PASSED (build 4332 jobs, NONVACUITY OK 137 owned typed witnesses, AXIOMS OK 868
+  modules / 36,326 declarations, standard axioms only; output SHA-256 `ffda1ab5d146...`); entry posted 04:00:25Z.
+  **Window layout read off the executable (`B6bFirstExec.lean`, `B6bTowerExec.draws`), for `nxtJ` and the inclusion:**
+  `firstT0` (new_tagged on `kOpen`, absorbs parent, A/H geometry, U-coefficient count, W2 geometry), then
+  `firstStartT` (absorbs fold shape, A root, H root, mask root (= H root), target `tgt`, then the mask sum). The bind's
+  window `a₁` ends before these. The head window `a₂` is AT the mask-sum absorb (round 0's message, `gM`), so the five
+  earlier absorbs sit where the bind is frozen and the head has not started. `ε` is one squeeze. Each fold round is
+  `advance` (one absorb, its message, then one squeeze). The positions round is the absorb
+  `b6b-bind-w2-before-old-positions` of the W2 root (its message; `hlab`/`hmsg` at `kr + 1`), then `challengeIndices`
+  (`m2` squeezes). Then `blockT3` (the scalar target, then per opened column an index absorb and a targets absorb), with
+  the head frozen. Then `draws` absorbs its label `b6b-w2-bat-weights` (bytes `scalar,ordered-source-and-u`): this
+  absorb's index is `a₃`, and its label (prefixed by `keyBytes (some kOpen)` under `toTK`) is `labB`. Then only
+  squeezes (`drawField`, then `drawStep` per column: `1 + 2t`).
   Interface note (bridgeH lane, via Neon): the endpoint's `hFirst`/`hLater` are at
   `fH := fun H src => firstBlock H tags G kOpen nttLog allowZero src (BlockFirstWire.decode H tags G)` with the
   per-block parameters `jcJpH J fH G` (`BridgeH/Run.lean`, branch `claude/lean-j7-fourcut`): the final bounds must
   instantiate at that `fH`.
+
+* Session 9 (main line merged first at `7df36648f`). Record item 3 (a), `nxtJ`, in segment form.
+  **`HeadSeg.lean`**: a SEGMENTED head program (`HSeg` = a read length `k` and a function of the first `k` chain
+  entries; `segProg ss τ` applies every segment to `τ` cut at its read length), its emitted heads under an oracle
+  (**`segHeads`**: each segment reads the chain of the heads before it), **`SegOK`** (each read length is within the
+  items of the heads before it), `segHeads_ext`, **`chainTake_pre`**, **`segProg_stable(_gen)`** (prefix-stable on
+  `segHeads`), **`adaptHeads_seg`** (the adaptive heads of `nxtOf S (segProg ∘ segs)` ARE `segHeads`, given `SegOK` and
+  at most `n` heads). So `nxtJ := nxtOf S (fun o τ => segProg (segsJ o) τ)` and prefix stability needs no per-head
+  argument: only `SegOK` for J's segment list. Witness `JTowerSound.HeadSeg.nonVacuity` (`nvSegs`: a constant head,
+  then a head equal to the first digest; adaptive heads `[true, false]`; the reading segment placed first violates
+  `SegOK`). Commit `b0a770c6c`, gate j7t-g18 PASSED (build 4341 jobs, NONVACUITY OK, AXIOMS OK, standard axioms only;
+  output SHA-256 `707c0445aa58...`).
+  **`ChainRead.lean`** (values read off the chain, for the reading segments): `digsAt`, `drawRd`, **`drawsRd`**
+  (`draw_field` on given squeeze outputs), **`drawFields_trace`** (the executable's draws are `drawsRd` of the squeeze
+  outputs `opTrace` records, every oracle), **`snd_of_trace`** (chain entries matching a trace through `keyE` carry
+  its digests: with `runSteps_nest`'s second conjunct, the chain's digests ARE the executable's squeeze outputs),
+  **`tgtRd`**/**`tgtRd_eq`** (the batched-target reader returns `claimBatch`'s target at the executable's draws), `foldDigs`, **`foldRd`**, **`foldRounds_digs`** (the
+  executable fold rounds' point and final target are `foldRd` of their squeeze outputs: `blockT3`'s `ptarget` and point).
+  Commit `a9dd562f8`, gate j7t-g19 PASSED (build 4342 jobs, output SHA-256
+  `d8c08b839f02...`). Then `idxCnt`, **`idxRd`**, **`idxLoop_digs`** (the executable positions are `idxRd` of the `idxCnt`
+  squeeze outputs `opTrace` records), commit `aeb10dc92`, gate j7t-g20 PASSED (build 4342 jobs, NONVACUITY OK,
+  AXIOMS OK, standard axioms only; output SHA-256 `5847feb78b55...`). Root imports to add at merge:
+  `...JTowerSound.First3`, `...JTowerSound.Adapt3`, `...JTowerSound.HeadSeg`, `...JTowerSound.ChainRead`. Witness `JTowerSound.ChainRead.nonVacuity`. Name scan: `drawsOf` clashes (three export-check files), renamed
+  `drawsRd`/`drawRd`; all other names new.
+  **J's segment list `segsJ o` (plan, read off the executable, keys and counters as in the window layout above):**
+  S1 `nHeads key 0 (vSJ pr o)` (reads nothing); S2 the bind: four absorbs (`b6b-source-bat-a-root`, `-h-root`,
+  `-a-values`, `-h-values`) and `sq wT` at counter `cB` (reads nothing: roots and values from `o`); S3 the anchor
+  hand-off: `rekey (some kOpen) prevA "b6b-outer-state"` with `prevA = (anchorPrev H kOpen key).state` from the
+  WRAPPER's output (two off-chain queries: `newTagged`, the profile-key absorb), then `b6b-outer-counter`
+  (`cB + wT`, by `hsq`); S4 the context (`contextPrev`, `b6b-tower-parent`, W3/W4 geometry); S5 `firstT0` (`firstPrev`,
+  `b6b-native-rung-parent`, four geometry absorbs); S6 `firstStartT`'s fold shape and three roots (reads nothing); S7
+  the target absorb `[tgtRd …]` (READS the bind's draw run: `k = ` the items through S2); S8 the mask sum, `ε`
+  (`sq 1`), the `kr` fold rounds (`advance`: absorb, `sq 1`), the W2 root absorb, the positions (`sq m2`); S9
+  `blockT3` (READS the chain through S8: `ε`, the fold challenges, the positions; has `foldRounds_digs` and `idxLoop_digs`; still
+  needs `foldDigs` = the chain's fold squeeze digests (every second entry of the rounds' trace), and `gens` from `srcCol` without the Merkle checks, which only gate
+  acceptance); S10 the BAT label absorb and `sq (1 + 2t)`. Then: `SegOK` (item counts of S1..S8 from `stepsK`
+  widths), the chain = executable trace per segment (`runSteps_nest`, `firstT0_chain`, `context_chain`,
+  `handoff_chain`, `tgtRd_eq`), and `hnx` (S1's header items have width 1).
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -420,6 +471,8 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
+   **Session 9: (a) is now in SEGMENT form (`HeadSeg.adaptHeads_seg`; readers `ChainRead.lean`); the segment list
+   S1-S10 is in the log above. Next: define `segsJ` (S1-S10), prove `SegOK`, and the per-segment executable agreement.**
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
