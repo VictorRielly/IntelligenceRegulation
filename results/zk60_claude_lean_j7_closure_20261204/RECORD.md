@@ -874,3 +874,49 @@ Goal: one chain theorem over the run's whole transcript, `Adv` the only prover, 
 Order: (a) the generic lemma with a two-window fixture on `FSChain.smallChain` (one query charged once though two
 windows), (b) `M`'s window core from `SharpM`'s chain, (c) the others, (d) the assembly. Post this design before
 building on it (done in the coordination log).
+
+## Session 16 (2026-12-05): this lane's premises discharged (AsmJR), the stage side folded in (AsmJF); RunFS design
+* Main line merged at `247c3b214` (origin `169fece2d`, clean); `claude/lean-j7-stages` (`f2ad07499`, KnowJF) merged
+  at Neon's request (clean).
+* **`AsmJR.lean`** (`e914007bb`, root `daa3db6d7`; gate j7c-g43 PASSED, 4420 jobs, 225 owned typed witnesses, 956
+  modules / 37,940 declarations, SHA-256 `9f5efa3839a324b820a1bc3894ad4b6deecbdd8f7392afd244f88bd3d8ecffda`): item 1.
+  `jrun_knowledge_JR` = `jrun_knowledge_J` with `hcard` (`card_K_gt`), `Rm := jcRmJ` (`Link.mRowX` at 23 slots over
+  `colsC`), `Wd := 512`, `hlin` (`jcRmJ_hlin`, `msOfTab_mlin`), `hNs` (`jcNsJ_of`), `d0`/`o0` (`jcD0J`, `jcO0J`), and at
+  `hRt : Rt = jRtInst …` (I := `jStageStepsS`): `hsd`, `hbd`, `inSq`/`hin` (`InCnt.jcInst_hin`), `hRtL`/`hRtS`
+  reduced to the IN-C part's `hpL`, `hpS` (header: 8 operations, 0 squeezes). Fixtures `jcNsJ_fix`, `jcRmJ_out`.
+* **`AsmJF.lean`** (`5774ec47d`, root `181c95df6`; gate j7c-g44 PASSED, 4426 jobs, 231 owned typed witnesses, SHA-256
+  `5b08ff4452efbd93a4307018e13a3cafc385670d64a879873c3e163b4bedf209`): item 1b. `jrun_knowledge_JF` =
+  `Stages.KnowJF.jrun_knowledge_stagesJF` (hIn, hOut, both stage openings discharged) at the installed first rung,
+  layers, families, the 26 constructed instances (`ev := jcsEv`, `W2Good k` a PARAMETER per Neon's J10 note), the
+  installed schedule `Rt = jRtInst` at the installed IN-C contract `jcsIcJ` (`Ic` discharged; `hhdr`, `hinI`, `hsd`,
+  `hbd`, `hin`, `hRtL`, `hRtS` discharged), `hbij` (`jcJF_bij`), `h64`.
+* The 28,210 check (Neon): `28210 = 25·1091 + 935` bounds the header entering the LAST block (k = 25) plus block k's
+  935 squeezes before `M` (`jcHM4H`); OUT-C's header has `26·1091 = 28,366` block squeezes, a different fit (the stage
+  lane's `hsqO`). No correction needed.
+
+### What is left in `jrun_knowledge_JF` (one place)
+1. Tower: `hFirst`, `hLater` (now with `W2Good k`), the tie's code data, `hkr`.
+2. Run: `hJ`.
+3. IO (ruling (i)): `hIO` at `ev := jcsEv` with the endpoints' `rE QE XE4`; `n h21 h22 aIn aOut bIn4 bOut4 pos hA hB
+   hvIO`.
+4. Stage side (KnowJF's): `hcl`, `hb`, `hep`, `hPV`, `hPvO`, `hVV`, budget ranges `n0I n0O qI ℓI qO ℓO` and facts,
+   header fits `hsq hlen hsqO hlenO hq102 hq102O`; IN-C numerics `hpL`, `hpS`.
+5. Verifier-record component equations: `hE`, `hRb`, `hRs`, `hst`, `hpos`, `hdi`, `hdI`, `hRd`, `hRo` (which functions
+   the abstract `Entry`/`RunSteps` fields are; definitional at a concrete record).
+6. FS accounting: per-block replayed-budget terms, to be replaced under ruling (B).
+
+### Ruling (B), approved by Neon 06:21:00Z with the forest-of-chains refinement: design point found before code
+`FSChain.traceBack` ends only at `C.start` and `FSWide`'s `WideHit` machinery uses ONE `wdQ`/`nxQ` (from one `ldec`).
+In J every transcript's link queries have the SAME format (`link(d, it)`: the state digest and the operation); only
+the start message differs per domain (`startMsg domain`), and a fork (the bind after `M`) shares its prefix with the
+main chain. So the natural forest model is ONE link encoding with SEVERAL start queries: `ChainEncF` (`starts : Q →
+Option ι`, the chain index), `traceBack` ending at any start and returning `(c, τ)`; windows are predicates on the
+traced `(c, τ)` (start index, length range, and for forks the items after the fork point), pairwise disjoint; the
+verifier recomputes each chain of the forest (`chainOC` per chain, the fork's from its prefix). Plan (a), in order:
+(a1) `ChainEncF` + `traceBackF` with the FSChain lemmas it needs (`chain_ordered`, `traceBack_chain`), single-start
+as the special case; (a2) the window-family charge: `LongQW w`, `posErrW` (≤ εmax per prover position under
+disjointness), `posBadW_prob_le` (union over windows, at most one nonempty); (a3) `run_chain_sound` (the sharp proof
+with the per-window flip: for the escaping window `w`, `chain_flip_steps` on its head range `[a_w, b_w)`, item bounds
+from `α_w ≤ items(a_w)`, `items(b_w) ≤ β_w`), conclusion `qa·εmax + Σ_w B_w + collisions`; (a4) the two-window
+fixture on `FSChain.smallChain`. Window hround is required only for `α_w ≤ |τ| < β_w`, so `e_w := 0` outside the
+window and `B_w` is window `w`'s verifier terms alone.
