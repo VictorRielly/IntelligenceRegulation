@@ -491,3 +491,232 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. `hsq` per the analysis above (then `hM` by `jM_bound` at `jcInst_pr`).
 3. `xtE` / `csX` on `.a`/`.h` vs the tower lane's `VxJ` (`tieCsX … (VxJ …)`, `JTowerSound/Vx.lean`).
 4. The numeric 97-bit sum (per-block zones separate).
+
+## Session 8 (2026-12-05): `hPoly4`, `hsq` (a)-(c), `hAH` by construction
+* Base: merged `origin/perf/zk-batch-optimizations` (`75c708233` line) as `0272eca34`, no conflict.
+* **`FourCut/PolyJ4.lean`** (`8310cdf4f`, root `c4e7d0c1f`; gate j7c-g20 PASSED, 134 witnesses, SHA-256
+  `993fd87ae6d508e34ac2a116194b331a8e4da0f93a9d5c111042de17d3398e4b`): `JcClaimsAgree` (agreement on the claims a
+  defined slot PUSHES), `jcSlotEvalN_congr`, `jcPolyS_slotEvalN`, **`jcHPoly4`**, **`jcHEval4_polyS`**, `JcIOAgree`,
+  **`jcAgree_withIO4`** (agreement at `withIO4` from `hAH` and `hIO`), **`jcInst_defProg`/`jcInst_defProg4`** (installed
+  `hdef`/`hprog`). Finding: `polyS_slotEvalN`'s `hcs` at EVERY claim is too strong at `withIO` (`ioSem` reads a claim
+  not of three parts as `0`, `jcIoSem_short`); stated on pushed claims. Ruling 03:52:08Z: `hIO` stays a named
+  adversary-free premise (option (i)), discharged when `ev` is concrete (J2/J5).
+* **`HdrSq.lean`** (`2d351b831`, root `d4d342016`; gate j7c-g21 PASSED, 135, SHA-256
+  `fc49c6e74d4bd689aea5820cc8080a8cb6a06109b049161f037e6a5d1bcad86c`): hsq (b). `jcBlkOC_ops` (the op list at ANY oracle
+  and frame), `jcSrcOC_len` (claim counts, else `d0`), `jcBlkD_count`, **`jcInst_blkCount`** (installed, every frame
+  `jDecFrame` accepts). Added `hd0` (the default's lengths, a parameter choice).
+* **`HdrRep.lean`** (`2137c5135`, root `94b6413f5`; gate j7c-g22 PASSED, 136, SHA-256
+  `2a281f28692273c54b5bf2f210019bbbb991a404a4ab0958beb49c76c7437887`): hsq (a), (c). `jcLoop_count`, **`jcRep_hsq`**
+  (a header of the run's length forces every earlier block to have decoded, so its squeeze count is fixed),
+  `jcInst_blkSq` (1091 squeezes, 1553 ops per block), **`jcInst_hsq`** (installed `hsq` with `pr.hdrSq := sqN hdr + inSq
+  + 1091·k`, `pr.hdrLen := |hdr| + 2 + inLen + jBlksLen (fun _ => 1551) k + 2`). Owed: `hin` (IN-C's ops on every
+  DECODED segment 0 have `inLen` ops and `inSq` squeezes; `JRt.hin` gives the length only on accepted IN-C).
+* **`FourCut/AHJ4.lean`** (`8212c1839`, root `f2ba677ad`; gate j7c-g23 PASSED, 137 witnesses, 868 modules / 36,328 declarations, SHA-256
+  `6b3fb03735597a6e70fd675ff15655a1631954d200fc5ca6c4bb5454db8e9d96`): item 3. `jcCoefOf ρ w` (coefficient
+  tables through a layout `ρ`), `jcFirstDot_coefOf`, `jcClaimSem_eq`, `jcCoefJ`, **`jcHAH_coef`**: with the tie's
+  `coef := jcCoefJ U rA rH lc Q ρA ρH`, `tieCsX`'s A/H reading of EVERY claim is `claimSem` of the decoded extracted table
+  read through `ρA`/`ρH` (so `hAH` holds for `Dof4`'s A/H matrices := that read-through). No premise added; the
+  layout `ρA`, `ρH` (J's wide placement of the block's A/H messages) is the installed datum still to give.
+* Name scans: every new name once (12 + 11 + 7 + 8).
+
+### Next for this lane (ordered)
+1. Installed `BlkInst4`/`JcBlk4N` per block `k` at `S k`/`Lay k`: waits on the BridgeH endpoint (BRIDGEH_RECORD plan
+   items 1-5, branch `claude/lean-j7-fourcut`). Fields now available: `hvR`/`hvH` (AlgJ4), `hbr` (HbrJ4), `hdeg`
+   (EvJ4), `hEval` (`jcHEval4_polyS` + `jcAgree_withIO4` + `jcHAH_coef`; open `hIO`), `hM` premise `hsq`
+   (`jcInst_hsq`; open `hin`), `hdef`/`hprog` (`jcInst_defProg4`). Dof4: A/H := `decodeRows enc e (VxJ ..)` through
+   `ρA`/`ρH`; IO := J's planes (for `hIO`). Note HbrJ4's `xtE = xtU1 U P (dXof ..)` reads the legacy `dXof`: restate
+   with the new `Dof4` (same `xtU1`, other data).
+2. The layout `ρA`, `ρH` at installed J (wide placement of 2504 / 2606 rows × `2^14 + Q` into the 36 / 40 × `2^20`
+   source table).
+3. The numeric 97-bit sum (per-block zones separate).
+
+## Session 9 (2026-12-05): `hin`, the layouts `ρA`/`ρH`, `hbr` over any data, `JcBlk4NH`'s diagonal facts
+* Base: merged `origin/perf/zk-batch-optimizations` (`1459d05be` line) as `3b8ae9202`; merged `claude/lean-j7-fourcut`
+  (bridgeH endpoint `End4.jrun_knowledge_4cNH`, `Hdr4`, head `f6b7b81f4`) as `8f09bb8ea`; no conflicts.
+* **`InCnt.lean`** (`28f0af5c7`, root `751e7dcca`; gate j7c-g24 PASSED, 151 witnesses, SHA-256
+  `111d4553e5f531db286876d6e7da85483ad487c6e3546f9db98d423e916d866f`): **`hin` DISCHARGED**. `JInSeg Vi p` carries the
+  decoder's shape, and the installed `inOps seg = stpsOps (rtPartStps (jIncPart p) (jIncData Vi cx0 seg))` has counts
+  fixed by the shape and `RtInc` (`rt_stagePre`, `hpre`, `hpsq`, `hgA`, `hgH`), with no acceptance needed. `jcPartSq`,
+  `jcInC_count`, `jcRtInst_in`, **`jcInst_hin`** (every decoder `decIn0`, `inSq := (jIncPart p).sq`). So `hsq` of
+  `jM_bound` holds at installed J from `hd0`, `ho0` alone.
+* **`FourCut/LayJ4.lean`** (`94154f2d4`, root `637192606`; gate j7c-g25 on the bridgeH merge `8f09bb8ea` PASSED, 156
+  witnesses, 887 modules / 36,762 declarations, SHA-256 `264d500523e36c7c3ac6d684631a637c23a79d66e4cd29bc42d4897f852391ce`):
+  item 2. Source: `BlockSources.mapShieldClaims` (data offset `f` → physical `f`; virtual mask row `r` → physical
+  `messageWords + r`; physical `φ` → row `φ / 2^20`, column `φ % 2^20`) and `claimBatch`'s row bases (A `0`, H `36`).
+  `jcBits`/`jcRowIdx_bits`, `jcPhys`, **`jcPhys_word`** (packed word at `jcPhys g f` = `legacyWord g v f`), `jcLay`,
+  **`jcLay_read`**, `jcLayA := jcLay shieldA 0`, `jcLayH := jcLay shieldH 36`, **`jcInst_layA`/`jcInst_layH`** (legacy
+  rows 2502 / 2604, packed rows below 36 / in [36, 76), `kr ≥ 7`). Note: J's /2 legacy view has 2502/2604 rows, not the
+  legacy `dXof`'s 2504/2606.
+* **`FourCut/HbrD4.lean`** (`4ea154582`, root `c92afeb6b`; gate j7c-g26 PASSED, 157 witnesses, 888 modules / 36,766
+  declarations, SHA-256 `875b4002ca302a09266f6eb32c85f96f3e3cc9145b32f3bcd0799e38dd487d2e`): item 3. **`jcHbr4_D`** (`hbr`
+  for any data family `D4`, from `hDA` (A-cut reading agrees), `hX` (base-valued A)), `jcHbr4_D_dXof` (legacy instance).
+  **FINDING (log 04:17:11Z)**: at Dof4 := `VxJ` read through `jcLayA`, `hDA` is unavailable because `JTower.wAH` is
+  `[]` unless both A and H extract. Options (a) A-only extraction for Dof4's A matrix, (b) tower lane's `wAH` keeps A's
+  words, (c) keep `hDA` named.
+* Item 4 (`hIO`): no concrete `ev` on the main line or `claude/lean-j7-stages`; stays named (ruling (i)).
+* **`FourCut/AlgH4.lean`** (`a375cce2c`, root `b62541775`; gate j7c-g27 PASSED, 158 witnesses, SHA-256
+  `8dd966a91adfe3bdf966f627cc448efb02e0ec4fb6066b8dd2c27623fab3af9e`): item 5's first pieces. `JcBlk4NH`'s `hdec` is
+  diagonal, so `jcHvR4`/`jcHvH4` (which take `hdec` at a fixed instance for every oracle) cannot be applied at
+  `jcAt4H bi fH G₀`, `G₀ := G`; restated: **`jcHvR4H`**, **`jcHvH4H`**, **`jcHbr4H`**, `jcAt4H_P`.
+
+### Inventory: the installed `JcBlk4NH` (`BridgeH/End4.lean:191`) per block `k` at `S k`/`Lay k`
+| field(s) | source | status |
+|---|---|---|
+| `hjpos` | `jpos = hdr.length + 1 < hdrLen` | arithmetic, to write |
+| `dmax`, `hdp`, `hgeom`, `hgt` | `InstGeo` (`jcInst_hgeom`, `dmax := 64`, `jcInst_hdp`, `jcInst_hgt`) | ready |
+| `hpolyC` | `InstDef.jcInst_hpolyC` | ready |
+| `hEval` | `EvJ4.jcHEval4_polyS` + `PolyJ4.jcAgree_withIO4` + `AHJ4.jcHAH_coef` at `ρA := jcLayA`, `ρH := jcLayH` | open: `hIO` (ruling (i)) |
+| `hdeg` | `EvJ4.jcHdeg4_polyS` | ready |
+| `nR`, `DR`, …, `hΦR`, `hNDR` | W16R2's `w16r2DR`, `schedOf_facts` | to port |
+| `hvR`, `hvH` | **`AlgH4.jcHvR4H`/`jcHvH4H`** | premises `hform`/`hformH` (adversary-free, `formAt_hosts_u1_raw`), `hlin`, `hN` |
+| `hgdR` | `w16Rels_of_algGood` | to port to `AccTJ4` diagonal |
+| `HGd`, `nH`, `DH`, …, `hgdH` | `Help.HGdU1` | to port |
+| `Alk`, `T`, `mlk`, `hN`, `hbr` | **`AlgH4.jcHbr4H`** + `HbrD4.jcHbr4_D` | open: `hDA` (FINDING above) |
+| `hhr` | `Look.AlkU1` helper relation | to port |
+| `h22s`, `n`, `h21`, `h22`, `aIn`…`pos`, `hA`, `hB`, `hvIO` | IO at the fourth cut (`xc4J`, J's planes) | to port; needs the concrete `ev`/planes |
+| `BlkInst4` data (`xtE`, `csX4`, `F4`, `msX`, `Pb`, `Bp`, `W2Good`) | RECORD session-6 plan item 1 | to assemble |
+
+### Next for this lane (ordered)
+1. The relation/helper schedules (`DR`, `DH` and their degree facts; `hgdR`, `hgdH`, `hhr`) on `AccTJ4` at `jcAt4H`.
+2. `hjpos`, and the `BlkInst4` data per block (`S k := shieldShape (shieldU1LyD h k hk)`, `Lay k := shieldU1LayD …`).
+3. The IO fields (`hA`, `hB`, `hvIO`) once J's planes/`ev` are concrete; `hDA` per the ruling on the finding.
+4. The installed-instance witness (a member of an installed block's bad event), then the numeric 97-bit sum.
+
+## Session 10 (2026-12-05): schedules and per-outcome facts, block k's installed data, the block computation, the installed endpoint
+* Base: merged `origin/perf/zk-batch-optimizations` as `945e1252f`; merged `claude/lean-j7-tower` at `22dbdd0f4` (wAH
+  option (b), gate j7t-g21) as `bd8eac1a8`; no conflicts (the tower's `HeadSeg`/`ChainRead` root lines are left for the
+  coordinator's merge).
+* **`FourCut/SchedH4.lean`** (`747eb4c8b`, root `6408aa964`; gate j7c-g28 PASSED, 163 witnesses, SHA-256
+  `1f0d154e41bbb8a592bfc5da467a959b657b23d261d2604b6a014e426b431278`): item 1. `JcBlk4NH`'s schedules at J's installed
+  parameters: `nR := 4`, `DR := w16r2DR P spR`, `ddR := 80`, `NDdR := 80·426` (`jcR4_hks`, `jcR4_hdg`, `jcR4_hdeg`,
+  `jcR4_hΦ`, `jcR4_hND`), `nH := 1`, `DH := w16r2DH P spH` (`jcH4_*`); **`jcHgdR4H`** (`hgdR` at `algSp` over
+  `dtU1 Pb Lay Bp P hdr bi.xtE xc pwc`: `w16Rels_of_algGood` + `hspecU1`, which holds for ANY planes and `xc`, `pwc`);
+  **`jcHgdH4H`** (`hgdH` at `HGdU1 … D4`); `jcBga_canon`; **`jcHhr4H`** (`hhr`, `hhr_core_u1` on J's acceptance).
+  Added premises (named, adversary-free): `hdr`, `hsl`, `hdef`, `hlc`, `hls`, `hLay`, `hcsH` (the instance's claim
+  semantics reads LogUp's sum claim on `D4`'s H matrix), `hDA`, `hdec`.
+* **FINDING (log 04:29Z)**: after the tower's wAH (b), an extracted A column SHORTER than A's 36 packed rows lets rows
+  `|a| … 35` read H's words, so `hDA` fails at such cuts (extraction is from arbitrary queries; only accepted columns
+  have `words.length = s.lanes`). Ruling 04:30:00Z: option (b'), the tower lane normalizes A's words to `sA.lanes` in
+  `wAH`; merge its commit when it lands, `hDA` named until then. `FirstExpandOC`: option (c) meanwhile (E named).
+* **`FourCut/InstK4.lean`** (`f8e928df3`, root `c5dfda9fe`; gate j7c-g29 PASSED, 164 witnesses, SHA-256
+  `90e4b25f16079641ca60fc5997f1a1650968291e1f528ca353f29b2830863351`): item 2, first pieces. `JcPkAt k Ly Pb`
+  (`jPk … k = jNoLeg (covParamsW16 … Ly Pb)`: fixes `S k := shieldShape Ly`, `Lay k := shdP_bitLay Ly`,
+  `Bp := shdP_w16Pub Ly Pb`); **`jcPkAt_inst`** discharges it for every `k < 26` of an installed run (`ShieldU1Run Rp`)
+  at `shieldExportU1[k]` and the run's own public data (`shdU1_Pk0_eq_blkParams`); `jcPkAt_draws/_slots/_define/
+  _logCols/_logup` (SchedH4's parameter premises), `jcLayR_at`, `jcPrec_at`, `jcLy_mem`, **`jcInst_hjpos`**.
+* **`RepInstH.lean`** (`8ac36a51c`, root `0ca9da1d3`; gate j7c-g30 PASSED, 165 witnesses, SHA-256
+  `d4bb3234bb2757f34832c2ffd844120dfbe72522c7e61f06bb9093bdf3b54f81`): item 3 DISCHARGED. `jcInst_hd2`/`jcInst_hnB2`
+  (J's rung and the tower's rung independent), `jcInst_hdH`, `jcInst_hnBH` (`JcLenRepH`), `jcInst_srcRepH`
+  (`JcSrcRepH` for `jcSrcOC`), **`jcInst_blkRepH`** (`JcBlkRepH` for `jcBlkOC … jcSrcOC … (jcTermOCH tags cfg F nB)`).
+  No premise added (`hRd`, `hRs` as before).
+* **`RunBlk4NH.lean`** (`32d06bab9`, root `cffeb4e62`; gate j7c-g31 PASSED, 166 witnesses, 897 modules / 36,908 declarations, SHA-256
+  `3a59e81e3be4e58c33f6f57ee607e6a63b9ab099919e6748e37ee8203312f91c`): item 4. `jcBlkJH`, `jcQbJH`,
+  `jcBlkJH_bounded`, **`jrun_knowledge_4bNH`** = `End4.jrun_knowledge_4cNH` at `J := jInstJ … first0`,
+  `cfg := jCfgV2`, `mS := 23`, `decF := jDecFrame`, `fH := F.fH`, with `blkOC`, `qb`, `hblkB`, `hblk`
+  (`jcInst_blkRepH`) and `hdec` (`jcDec_inst` at the rung `F.fH (liftH G)` for each oracle, instance
+  `jcAtH (bi k).base F.fH G`) DISCHARGED. Still named in it: `hBr` (dischargeable by `Hdr4.jcBr4H`), `hFirst`/`hLater`
+  (tower lane), `hM` (`BlkM.jM_boundH` + `jcInst_hsq`), `hJ`, `hIn`, `hOut` (run/stage lanes), `f : JcBlk4NH` per block.
+* Name scans: all new names once (18 + 13 + 6 + 4).
+
+* Merged `claude/lean-j7-tower` at `6b249dca2` + `39a90cff5` (wAH (b'): A's words normalized to `nA = sA.lanes`;
+  `VxJ`/`wX`/`UxJ` take `nA` before `dA`) as `737040e25`, no conflict. **`FourCut/VxA4.lean`** (`41e10fdb3`, root
+  `69a4ee147`; gate j7c-g32 PASSED, 169 witnesses, 900 modules / 37,028 declarations, SHA-256
+  `e4cd2bce670f7f42f4e0c48ec5ffbba8cad6ac0f73d68e0143dca8ad848b67ec`): `jcWAH_getD_lt` (below `nA` the word is A's alone), **`jcVxJ_cutA`** (every
+  row `rowIdx b < nA` of `VxJ … cu rt` equals the row at `(cu.1, [], [])`, `(rt.1, none, none)`): the core of `hDA`.
+  To finish `hDA`: define `D4`'s A planes from `VxJ`'s rows below `nA = 36` (via `jcLayA`) and
+  `DofA cut := D4 (cut, [], []) (rootOfCut … cut, none, none)`; on the run `rootOfCut_cutsOf` gives the A root.
+
+### `JcBlk4NH` at installed J: what remains (ordered)
+1. **The installed data family `D4`** (A/H matrices := `VxJ` read through `LayJ4.jcLayA`/`jcLayH`, the IO planes) and
+   the `BlkInst4` fields `xtE := xtU1 U P (D4 ..)`, `csX4 := withIO4 U ev k (tieCsX … (VxJ ..)) (xc4J xJ)`,
+   `F4 := maskedF … (polyS U P (Dof4 ..) (progW16 …) pubs)`, `msX := Link.msXof …`, `W2Good`; needs the tower's (b')
+   commit (then `hDA` by the read-through at `(cutA, [], [])`, and `hcsH`/`hAH` by `AHJ4.jcHAH_coef`).
+2. Assemble `JcBlk4NH` per block from: InstGeo (`dmax`, `hdp`, `hgeom`, `hgt`), InstDef (`hpolyC`), EvJ4/PolyJ4
+   (`hEval`, `hdeg`; open `hIO`), AlgH4 (`hvR`, `hvH`; premises `hform`/`hformH` = `formAt_hosts_u1_raw` at `D4`),
+   SchedH4 (schedules, `hgdR`, `hgdH`, `hhr`), HbrD4/AlgH4 (`hbr`; `hDA`), InstK4 (`hjpos` and the parameter facts);
+   the IO fields `hA`/`hB`/`hvIO` stay named until a concrete `ev` exists (ruling (i)).
+3. Plug `jcBr4H` into `jrun_knowledge_4bNH`'s `hBr`, `jM_boundH` into `hM`; the installed-instance witness (a member of
+   an installed block's bad event at positive probability); then the numeric 97-bit sum (per-block zones separate;
+   `jcQbJH` = `2 + (16 + jcSlotsB P 0 1551) + 1551 + jcTermBH + 1551`, with `F.qd`, `F.qr` from `jcFirstOC`).
+
+## Session 11 (2026-12-05): `hBr` and `hM` discharged at installed J; `JcBlk4NH` assembled; the D4 finding
+* Base: `origin/perf/zk-batch-optimizations` (`94c11f553`) already an ancestor of the branch; nothing merged.
+* **`RunBrM4H.lean`** (`6dbd8fecb`, root `193d90c78`; gate j7c-g33 PASSED, 170 witnesses, 901 modules / 37,041
+  declarations, SHA-256 `3f7f9354f9a3d000cf5e48e19e78809b7f072d97fb46008375219f7522b26fdb`): item 1 DONE.
+  `jcBlkOCS_count` (HdrSq's count for any terminal part), `jcInst_blkCountH`, **`jcInst_hsqH`** (`hsq` of
+  `BlkM.jM_boundH` for `jcBlkJH`), **`jcInst_hfitBH`** (`hfitB` of `Hdr4.jcBr4H`, the two rungs independent),
+  `jcNBJ_fun`, `jcPrJ` (a `JMProf` at any parameters with `P = jPk k`, every field proved), `jcHdrLenJ_eq`,
+  **`jcHM4H`** (the endpoint's `hM` per block: `≤ jMEps 34 23 q_k`), **`jcBr4HJ`** (the endpoint's `hBr`: `jcBr4H`
+  with `hJt`, `hPm`, `hgeom`, `hdefA`, `hdefH`, `hdecS`, `hfitB`, `hdf`, `hblk` discharged), **`jrun_knowledge_4bNHM`**
+  (`jrun_knowledge_4bNH` at `bl := jcNBJ` with `hBr`, `hM`, `εM` discharged). Added premises (named, adversary-free):
+  `hL20` (replaces `hL81`, `h99`), `inSq`/`hin` (`InCnt.jcInst_hin`), `hd0` (`111`/`45`), `hms` (`msX`'s definition),
+  `hRtL`, `hRtS` (numeric header bounds). Fixture `jcRtL_fix`.
+* **FINDING (log 04:54Z), item 2 STOPPED for `hDA`/`hX`.** D4's A/H matrices must be the tie's reading
+  (`AHJ4.jcHAH_coef`: `decodeRows enc e (VxJ … cu rt)` through `jcLayA`/`jcLayH`) for `hEval`. `decodeRows` is
+  `decodeWord ∘ closeTable (range enc) e`, and `closeTable` is JOINT over every row (`Code.Close` needs one column set
+  for all rows, else the table is `0`). (F1) The A rows of `VxJ` read the A cut alone (`VxA4`), but their decoding
+  depends on the H rows (the H cut comes after the A cut), so `hDA` (for every `G`) is false at D4 = joint decode;
+  it holds on `Close(joint table at the run's cuts)` with `2e < d`. (F2) `hX` (D4's A matrix base-valued, for
+  `HbrD4.jcHbr4_D` and `formAt_hosts_u1_raw`) needs the code GF-rational and `2e < d`. Options: (a) the tower lane's
+  tie decodes per role and over GF (recommended); (b) weaken `JcBlk4NH.hbr` to the Close event and cover `¬Close` by
+  the tower's W2 event (`BatchGood` contains `Close`), plus named premises on `enc`; (c) keep `hDA`, `hX` named.
+* **`FourCut/BlkAsm4.lean`** (`82f85740c`, root `f19081420`; gate j7c-g34 PASSED, 171 witnesses, 902 modules / 37,044
+  declarations, SHA-256 `f4c045937924b00c5094ab010fed046bca3f321bc3d8326ad0bca0fc3e13863d`): item 3 first part. `jcBlk4NH_asm`
+  builds block `k`'s `JcBlk4NH` at `bi.jp = jInstJ … k`: `hjpos`, `dmax := 64`, `hdp`, `hgeom`, `hgt`, `hpolyC`,
+  `hdeg`, the relation schedule (`nR := 4`, `DR := w16r2DR P (algSp … (dtU1 … (xcU1 … D4 …) (pwcU1 … D4 …)) hcard)`,
+  `hksR`…`hNDR`, `hvR` by `AlgH4.jcHvR4H`, `hgdR` by `SchedH4.jcHgdR4H`), the helper schedule (`nH := 1`,
+  `DH := w16r2DH P (spHU1 … D4 …)`, `HGd := HGdU1 … D4 …`, `hksH`…`hNDH`, `hvH`, `hgdH`) filled.
+
+### What is left (one place; `jcBlk4NH_asm`'s explicit arguments and `jrun_knowledge_4bNHM`'s named premises)
+1. `hEval` (open `hIO`, ruling (i)): `EvJ4.jcHEval4_polyS` + `PolyJ4.jcAgree_withIO4` + `AHJ4.jcHAH_coef`.
+2. `hform`, `hformH`: `formAt_hosts_u1_raw` at `D4`; blocked by F2 (`hX`).
+3. `Alk`, `T`, `mlk`, `hNL`, `hbr`, `hhr`: `HbrD4.jcHbr4_D`, `SchedH4.jcHhr4H`; blocked by F1 (`hDA`), `hcsH` by
+   `AHJ4.jcHAH_coef` once D4 is fixed.
+4. IO fields `h22s`, `n`, `h21`, `h22`, `aIn`, `aOut`, `bIn4`, `bOut4`, `pos`, `hA`, `hB`, `hvIO` (ruling (i)).
+5. Instance data/parameter facts: `hdec` (`ReplayDec.jcDec_inst`), `hF4`, `hprog`, `hLay` (`InstK4.jcLayR_at`), `hlin`,
+   `hNs`, `hcard`, `hdr` (`InstGeo.jPk_draws`), the D4 family itself (waits on the F1/F2 ruling).
+6. In `jrun_knowledge_4bNHM`: `hFirst`, `hLater` (tower), `hJ`, `hIn`, `hOut` (run/stage lanes), `E : FirstExpandOC`
+   (ruling: named), `hcs` (the instance's `csX4 = withIO4 …`).
+7. Then item 4 (the installed-instance witness: a member of an installed block's bad event at positive probability)
+   and item 5 (the numeric 97-bit sum; `εM k = jMEps 34 23 q_k` is now concrete).
+
+## Session 12 (2026-12-05): the 97-bit sum scaffold and the finding that 97 bits is out of reach as composed
+* Base: `origin/perf/zk-batch-optimizations` (`94c11f553`) already an ancestor; nothing merged. Neon's F1/F2 ruling
+  (log 05:05:00Z): option (a); the tower lane changes `CsTie` to per-role GF decoding; this lane merges
+  `claude/lean-j7-tower` when its entry arrives, then closes `hDA`, `hX`, `hform`, `hformH`, `hcsH` (item 3).
+* **`Budget97.lean`** (`0f3eb74e6`, root `54632dc3c`; gate j7c-g35, result in the coordination log): item 2.
+  `jcQk` (block `k`'s budget exactly as the endpoint writes it), **`jcTot`** (the endpoint's total, every term named:
+  `εJ`, `εIn`, `εOut`; per block `εF`, `εL`, `εM`, `εSc`, `εRel`, `εLk`; the IO zone `εIO`), `jcTot_eq` (the
+  endpoint's right-hand side IS `jcTot` at `εM k := jMEps 34 23 q_k`), `jcTot_le` (term-wise bounds), `jcTot_ge_M`,
+  **`jcMEps_le`** (`|K| = p²`, `q ≤ 2^60`: `jMEps 34 23 q ≤ (q+3)·2^-106 + 2·2^-100`), `jcMColl1_le`, `jcMColl2_le`.
+* **FINDING (item 2 STOPPED at the `≤ 2^-97` lemma: it is false).** `jcMask_lb` (`maskEps ≥ (3071/4096)^256 ≥
+  2^-107`; exactly `2^-106.37`), `jcMEps_lb` (`jMEps k S q ≥ q·2^-107`), `jcQbJH_ge` (every installed block's replayed
+  budget `jcQbJH j ≥ 4683`), `jcQk_ge` (`q_k ≥ 4683·k`), `jcM25_ge` (block 25's `M` term alone `≥ 2^-91`),
+  **`jcTot_gt97`**: for EVERY `qa` (also `0`), header, IN-C length, `FirstOC` and every value of every other term, the
+  endpoint's total exceeds `2^-97`. Numbers at `qa = 0`, empty header: `Σ_k q_k ≥ 1,522,053 ≈ 2^20.5`, so the 26
+  `M` terms alone are `≥ 2^-85.8`; the tower's first rung (`first_fs_J_le`, `(q+kr+4)·2^-106`) charged at the same
+  `q_k` adds about as much. Cause: each block's per-query Fiat–Shamir charge `q_k·ε_rbr` counts the replayed verifier
+  queries of the header and of every earlier block. Charging only block `k`'s own window (`~4683` queries per block)
+  still gives `26·4683·2^-106.37 ≈ 2^-89.5`. Options for Neon: (a) sharper FS lift: charge per query only the
+  adversary's queries and the sub-protocol's own challenge squeezes (a query can flip block `k`'s doomed state only
+  at a squeeze position in block `k`'s window), so the total is `≈ 26·qa·2^-106.37 + O(rounds)·2^-106` =
+  `qa·2^-101.7 + small`, inside `q·2^-97 + 2^-97` (recommended; lanes: `JBlockM.jM_bound`/its chain lemma and the
+  tower's first rung); (b) parameter change: `M`'s proximity queries `256 → ≥ 290` and the first rung's similarly
+  (protocol change, needs a ruling); (c) a target in the total oracle query count including verifier replays
+  (weakens `KnowledgeSound`'s `q`; not recommended).
+* **Item 1 (installed-instance witness) STOPPED, finding.** A member of an installed block's bad event needs an
+  accepting execution of `jBlockVerify` at `jPk k` (34 functionals, 1551-element caps, Merkle and tower checks): an
+  executable completeness result at installed J that no lane has (JHonest's `ReadbackBlock` is conditional on a
+  successful owned block). Estimate: thousands of lines. Options: (i) when JHonest proves acceptance of an honest
+  block at installed J, program the oracle at one challenge to give a false `M` table (the event `evM`); (ii) the
+  same generic constructors at a reduced block shape; (iii) at installed parameters, the probabilistic cores
+  (`jcMask_lb` already evaluates the proximity round's miss probability `(3071/4096)^256 > 0`).
+* Non-vacuity: `nonVacuitySpec`/`nonVacuity` (at `q = 25·4683` the lower evaluation exceeds `2^-97`), failure fixture
+  `jcLb_zero` (at `q = 0` it does not). Name scan: all 18 new names once.
+
+### What is left (updated)
+1. Item 3 after the tower's `CsTie` commit lands: merge it; `D4`; `hDA` (definition + `jcVxJ_cutA` +
+   `rootOfCut_cutsOf`), `hX` (GF by construction), `hform`, `hformH`, `hcsH`; then the lookup fields.
+2. The 97-bit sum waits on Neon's ruling on the finding above; `jcTot_le` + `jcMEps_le` are ready for the
+   substitution once the per-query charge is fixed.
+3. Items 1, 4-6 of session 11's list otherwise unchanged.

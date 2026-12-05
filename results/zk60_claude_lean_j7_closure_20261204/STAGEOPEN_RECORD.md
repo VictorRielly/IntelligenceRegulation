@@ -108,21 +108,101 @@ Base: main line merged into `claude/lean-j7-fourcut` first (clean merge).
   - Fixtures: `jso_entD_fix` (`jsoSubF`, a one-round sub-protocol at window `0` with a false state, entered doomed on
     the empty chain for every parse), `jso_kinds_lt_one` (the three bounds at `q = 2^64` below `1`).
 
+### Session 2 (2026-12-05)
+Main line already merged (94c11f553 an ancestor). Gates j7o-g3, j7o-g4, j7o-g5 (results in the coordination entries).
+* Piece 3, `4301a80c5` adds `StageOpen/ProfI.lean`; `9cd1b792e` root import only. Gate j7o-g3: PASSED, 159 witnesses,
+  890 modules / 36,823 declarations; output SHA-256 9d97c40dfe6cc7803288997f2c8b89243fc7f8e3a70e74ec622f235eb68e368e.
+  - `jsoPfI hl hq p = <hl, hq, [jIncPart p]>`, `jsoPfI_valid` (Valid from the part's numeric facts).
+  - `JsoRdOk`, `jsoRdI`: the profile's reader off ANY output's operations (header `ops.take hl`, part datum chosen).
+  - **`jso_rtTr_I`**: if `ops o = hdr0 ++ stpsOps (rtPartStps (jIncPart p) d) ++ rest` and `RtGood (hdr0, [d])`, the
+    profile's transcript IS `opTrace (hdr0 ++ stpsOps (rtPartStps (jIncPart p) d))`; `jso_opTrace_I`: the trace of all
+    operations is that transcript ++ the trace of `rest` (the transfer fact for step 6).
+  - `jsoPsI`, `jsoAccI`, `jsoDI` (= W16R2's repair-B `ebData`: endpoint under `abRdIn` at header position 1, `ogEp`;
+    `A` at `hl+2`, `M` at `hl+5`, `H` at `hl+6+m`, `ogStage`; accumulator `rkAccInc` at the constant `Vi`; no slots or
+    squeeze runs), **`jso_DI_valid`** (from `RtInc` + `RkPcsAt` + `hk` on `M`'s counts). Fixtures `jso_pex_valid`,
+    `jso_rdok_fix`.
+* Piece 4, `31838437e` adds `StageOpen/AliveI.lean`; `71c551e4e` root import only. Gate j7o-g4: PASSED, 160 witnesses,
+  891 modules / 36,834 declarations; output SHA-256 9e2125b47621f60352b2afc66098c8dd86ef927f3f1c54785f4207d2df8841f6.
+  - **`jso_inc_opA`**, **`jso_inc_opH`** (`RhOpW`, given `RhXOk`), **`jso_inc_M`** (`RhMW` + `MaskOk`, given
+    `RhXMOk`), **`jso_inc_opX`** (`RhOpWM abRdIn`, given `RhXOkM` at `epRoot`), all on the profile's transcript at
+    `jsoRdI`, from `jIncVerify` accepting on `runOps hdr0` (W16R2's `rs_inc_opAG` / `rs_inc_opHG` / `rs_inc_M` /
+    `eb_inc_opXG` re-proved on J; `jso_rtTr_const` lets W16R2's generic `rtTr_part` run at the TRUE datum).
+  - Added hypotheses: `hcan` (CoreCanon), `hcanX` (endpoint opening canonical, X only), `hsh` (JIncShaped), `htag`,
+    `hkM` (M only). These are exactly the premises of W16R2's `eb_hal_opB` / `eb_hal_M` at `jsoDI`.
+* FINDING (extraction): IN-C's stage prover `jcProver Adv (jcRep .. 0)` outputs `JOut` (ops, frame, BLOCK 0's core),
+  not IN-C's segment, so no core reader exists for `JsoEvX` at it. Route taken: a replay twin with the same log.
+* Piece 5, `d7985bc78` adds `StageOpen/RepI.lean`; `06a1f6de5` root import only. Gate j7o-g5: PASSED, 161 witnesses,
+  892 modules, 36846 declarations; output SHA-256 e9b3b29bf25b192be9068c19dc69452badf59e98b020c335a39f682b688b262b. `jsoRepI` (jcRep's queries at `k = 0`, output IN-C's ops and `some T.inSeg`), **`jso_repI_log`**,
+  **`jso_pvI_log`** (the twin prover's log = `jcProver Adv (jcRep .. 0)`'s), **`jso_repI_bounded`**
+  (`1 + (|hdr| + (2 + inLen))`), **`jso_repI_run`** (on every trace: the run's ops through IN-C and `some T.inSeg`).
+* Depths: J's stage `A`/`H` Merkle paths have depth `ogStage.h = 14` (`M`: 12, endpoint: `ogEp.h = 11`); IN-C's
+  extraction event must be `JsoEvX` at 14/14/12 (piece 1's evaluated instance is at 16/16/12).
+
+### Session 3 (2026-12-05)
+Main line already merged (fetch + merge: up to date). Gates j7o-g6, j7o-g7.
+* Piece 4b, `8ae238d08` adds `StageOpen/XI.lean`; `f8d7e6c41` root import only. Gate j7o-g6: PASSED, 162 witnesses,
+  893 modules / 36,873 declarations; output SHA-256 ce0fa6d7301d383cef367ef7d88a45a3a3092dc86d6a363919b3486753caec79.
+  - **`jso_xok_A`**, **`jso_xok_H`**, **`jso_xmok_of`** / **`jso_xmok`**: at ANY stage prover, outside `JsoEvX`, `RhXOk`
+    (A, H) and `RhXMOk` (M, from M's own `MaskOk`) for the core's openings at the prover's log, on any header absorbing
+    the root at the geometry's position (W16R2's `rx_xok` / `rx_xmok` on one stage).
+  - `jsoVxE`, **`JsoEvXE`** (L51's `EvXM` under `rd`, single root `epRoot`, no blocks, `rxWork` on the endpoint
+    opening's columns), **`jso_xfailE_u126`** (`u126 q (2^16 + 2^18)`), **`jso_xokE`** (`RhXOkM rd` outside it).
+  - **`jso_xfail14_u126`**: `JsoEvX` at 256/256/256, depths 14/14/12 (J's stage geometry as built).
+  - Twin: `jsoCoreI`, `jsoEpI`; **`jso_xfailI_u126`**, **`jso_xfailEI_u126`** at `jcProver Adv (jsoRepI ..)`, budget
+    `qa + (1 + (|hdr| + (2 + inLen)))`; **`jso_xokI_A`**, **`jso_xokI_H`**, **`jso_xmokI`**, **`jso_xokEI`**: when the
+    twin outputs `some seg`, the four extraction facts hold at the log of `jcProver Adv (jcRep .. 0)`.
+  - Fixture `jso_xe_mis_fix` (empty log: the endpoint event's mismatch conjunct holds for every column and reader);
+    evaluated bounds `< 1` via `Ext.jso_term_lt_one`.
+* Piece 4c, `e5cb7457b` adds `StageOpen/AlvI.lean`; `26975832e` root import only. Gate j7o-g7: PASSED, 163 witnesses,
+  894 modules / 36,880 declarations; output SHA-256 6624425d5541b6a59881af18b127efeac4a9f748de251cf94e0d953bfa8d1003. `jso_rdI_good` (the reader's datum is good on an output running the profile), **`jso_alI_B`** (`rtKB` alive:
+  `eb_hal_opB` from `jso_inc_opA/H/X`), **`jso_alI_M`** (`rtKM` alive: `eb_hal_M` from `jso_inc_M`), **`jso_alI_A`**
+  (`rtKA` alive when `rtKB` has no doomed entrant: `rh_hal_opA`), **`jso_coverI`** (KB doomed+alive, or KM, or KA, or
+  neither KM nor KA doomed). The extraction facts enter as CONDITIONAL premises in exactly the form XI delivers them
+  (`hxA`/`hxH`: any header absorbing the root at its position; `hxM`: any `MaskOk`; `hxX`: at the profile's header).
+* `hcanX` (endpoint opening canonical): still no source found (the stage lane's `jcsr_canon_in` covers the core only).
+
 ## Remaining work order (start here next session)
-3. `StageOpen/ProfI.lean`: IN-C's one-part profile `⟨|hdr ++ jBindOps …|, sqN …, [jIncPart p]⟩`, the reader `rd` of the
-   stage prover's output (`(hdr ++ jBindOps …, [jIncData Vi cx0 seg])`), `RtGood` from `jInc_ops` (acceptance and
-   `JIncShaped`), its `Valid` from W16R2's IN-C part's numeric facts (or named, with a concrete valid instance), and
-   the kinds data `rkData … (fun _ => psI) (fun _ => accI) (fun _ => lscI) eL` with `psI` IN-C's `RkPart` (empty slot
-   and squeeze lists: those are the stage lane's), `rkData_valid`.
-4. `StageOpen/AliveI.lean`: on acceptance outside `JsoEvX` (piece 1's `jso_opened_eq_*` give `rh_opB_alive`'s `hcolX`
-   and `rh_M_alive`'s `hcols` once the header's root position `ipos` / `mpos` reads `seg.core`'s roots), `opB` and `M`
-   alive (`RtInc`'s openings accept only when `PcsOk` holds: `jInc_ops`'s premise `I`), `opA` from `rh_KA_al`; then
-   `aliveOrd_cons` + `exists_dm_al`: a false claim gives `Dm ∧ Al` of one of the three kinds (piece 2's bounds).
-5. `StageOpen/ClaimsI.lean`: no doomed `opA` / `M` => `wr_rkOpen_sem` / `wr_rkMask_sem` => `StgClaimsAH`
-   (`ssh_AHAt`, `hlink` from `jIncVerify_ok`'s `accW`), `StgMAt`, and the endpoint half of `StgClaimsIOS` (`opX`);
-   the IN-C union `Pr[accept ∧ ¬(…)] ≤ jso_xfail_u126 + jso_opB_u126 + jso_M_u126 + jso_opA_u126`.
-6. Transfer from the one-part profile's transcript to the stage lane's IN-C prover transcript (`preOps T 0` is
-   `hdr ++ jBindOps ++ inOps`, then `jStageOps 0`: a prefix; the claims read only `τ.take a`), and match
-   `epsInOpen` of `Stages/OpenEv.lean` when it lands (merge `claude/lean-j7-stages` first).
-7. OUT-C: a two-opening part layout (J's OUT-C has no closing opening) and its ops contract (the stage lane's OUT-C
-   prover), then 3-6 for OUT-C (`epsOutOpen`).
+5. `StageOpen/ClmI.lean`, IN-C's claims (template: W16R2's `ssh_run_AHI` / `ssh_AHAtI`, RunStgShieldInAHRun.lean):
+   (a) from `¬ KA.Dm` (`wr_ndA … 0`, `rtOps` list: `A` first, `H` second, `X` third) and the `RhOpW` witnesses of
+   `jso_inc_opA/H` (their `hpl`, `hpre`, `hcnt`, `hrd`): `wr_rkOpen_sem`, then `simp only [wrOSem, rkOpen, UxW_eq_cut]`
+   gives every `A` claim and every `H` claim AND the LogUp sum claim (the last of `H`'s list) true as `claimSem … (UxC
+   … (cutO … (absAt (τP.take aO) pos) lg) …)` at `pos = hl + 2` / `hl + (2 + (4 + m))`; (b) `StgClaimsAH` by `ssh_AHAt`
+   at the FULL stage transcript `τ = opTrace … (ops o) = τP ++ trace rest` (`ProfI.jso_opTrace_I`; `τ.take a = τP.take a`
+   for `a ≤ |τP|`), `hdrLen = hl + 2`, `Racc := jsoAccI Vi hl p 0`, `hlink` as in `ssh_AHAtI`'s `hkey` with
+   `ssh_inc_link_ah` (its `he` from `RtInc.hpre`: `12 + m + shapeLen = p.pre`, and `(jIncPart p).pre = p.pre - 3`, so
+   `e = (hl + 2) + (7 + m) + shapeLen`); (c) `StgMAt` likewise from `wr_ndM` + `wr_rkMask_sem` + `ssh_MAt`; (d) the lsc
+   conjunct of `JcsOpenOk` at `stgCsv … .h`; (e) `StgClaimsEpS` from the endpoint opening (X, `wr_rkOpen_sem` at the
+   third `rtOps` entry under `ebOpen`/`colXM`) and `endpointClaim = claimSem U 6 8 256 (epUxV ..)`.
+6. Merge `claude/lean-j7-stages` (latest head; 4ea4e3113 at session 3) and discharge `JcsOpenBndIn` at
+   `A := jcProver Adv (jcRep .. 0)`, `ops := fun o => o.1.1`, hdrLen `|hdr| + 4` (= `hl + 2`, `hl = |hdr| + 2`):
+   on each `G` in the event, the run's trace gives `hops`/`hg` (`ProfI.jso_opTrace_I` direction), the twin's output
+   `some T.inSeg` (`RepI.jso_repI_run`), `habs` for the endpoint (`epRoot = s.inRoot`, header op 1 is `expected-IO`:
+   the stage lane's `jcsp_hdr_mem`, `ab_rdIn_at1` pattern); then event ⊆ `JsoEvX`(twin) ∪ `JsoEvXE`(twin) ∪ KB(Dm∧Al) ∪
+   KM(Dm∧Al) ∪ KA(Dm∧Al) at the stage prover (`jso_coverI` + step 5), `εInOpen := 2·u126 q (2^16+2^18) + opB + M + opA`
+   (`XI.jso_xfailI_u126`, `XI.jso_xfailEI_u126`, `Kinds.jso_opB/M/opA_u126` at `pf = jsoPfI`, `D = jsoDI`).
+7. OUT-C: prover `jcProver Adv (jcsRepO .. 26)`, `ops := id` (stage lane's `RunPvO`); a two-opening part (no closing
+   opening): own one-part layout (`RtPart` asks a third opening; a zero-width third opening or a two-opening
+   `rtPartStps` twin), then 3-6 for OUT-C (no endpoint, no twin needed if `jcsRepO`'s output carries OUT-C's segment).
+
+## Superseded work order (session 2)
+4b. `StageOpen/XI.lean`: at the twin prover `jcProver Adv (jsoRepI ..)` with `coreOf x := (x.2.map (·.1.core))` (some
+   default where none) and `ops := Prod.fst`: (i) `JsoEvX` at 256/256/256 columns, depths 14/14/12 and its u126 bound
+   (`jso_xfail_bound` + `xfail_le_u126_102`); (ii) `RhXOk` for `A`, `H` outside it (`jso_opened_eq_A/H`, `colX_root`
+   at `absAt (tau.take aO) ipos = root`, W16R2's `rx_xok` pattern; the twin's log = the stage prover's by
+   `jso_pvI_log`, its core = `T.inSeg`'s by `jso_repI_run`); (iii) `RhXMOk` for `M` (W16R2's `rx_xmok` pattern on
+   `EvXB`); (iv) the endpoint: `EvXM abRdIn` with roots `fun _ => [epRoot]` (constant) and the endpoint's columns in the
+   extra verifier `Vx` (depth 11, `checkAll`), its bound `extract_fail_xm_u126`, and `RhXOkM` from `ab_xok_in` with
+   `habs : (absAt hdr 1).bind abRdIn = some epRoot` (the stage lane's `jcsp_hdr_mem` / `jcsp_pre_inRoot` give the
+   header's expected-IO absorb at op 1; needs `epRoot = s.inRoot`).
+4c. Alive: `eb_hal_opB`, `eb_hal_M` at `jsoDI` from pieces 4 and 4b; `opA` alive from no doomed `opB`
+   (`rh_KA_al`); the ordered cover `aliveOrd_cons` + `exists_dm_al` over `[rtKB, rtKM, rtKA]`.
+5. `wr_ndA`, `wr_rkOpen_sem`, `wr_rkMask_sem` at part 0 -> `StgClaimsAH` (`ssh_AHAt`, `hlink` from `ssh_inc_link_ah`
+   adapted to J's frame: `rsAccInc` at `hl + 2`), `StgMAt` (`ssh_MAt`), the H opening's LogUp sum claim (the third
+   conjunct of the amended `JcsOpenOk`: it is the last claim of `H`'s list, so it follows from the same `wr_rkOpen_sem`),
+   and `StgClaimsEpS` from the endpoint opening's semantics (`endpointClaim = claimSem U 6 8 256 (epUxV ..)`, relate
+   `ebUxW`/`colXM` at header position 1 to `epUxV`).
+6. Merge `claude/lean-j7-stages` (9cbf9d408 or later); the readings `StgRd` at hdrLen `|hdr| + 4` read the profile's
+   transcript prefix (`jso_opTrace_I`); discharge `JcsOpenBndIn` at `A := jcProver Adv (jcRep .. 0)`,
+   `ops := fun o => o.1.1`, `epsInOpen := xfail + xm + opB + M + opA` (each u126).
+7. OUT-C: a two-opening part (no closing opening): own one-part layout (RtPart asks a third opening; use the stage
+   lane's `jcsRepO` output and a zero-width third opening or a new two-opening `rtPartStps` twin), then 3-6 for OUT-C.
