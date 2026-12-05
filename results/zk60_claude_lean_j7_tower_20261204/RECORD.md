@@ -640,6 +640,72 @@ theorem exists.
   the W2 event; (d) the first rung's window core for ruling (B) (the chain of `first_fs_adapt3` before the lift) and
   the q-charged `hFirst` (symbolic), at `n := nJ pr kr wB`, `R := rekeyR`, `W := wJ ..`; (e) item 7; (f) B8.
 
+* Session 17 (main line merged at the first boundary: 5581c47ad, clean). **Item 6 chain part (b') DONE, no new
+  premise: `CutAcc.lean`** (gate j7t-g40 PASSED: 4435 jobs, NONVACUITY OK 240, AXIOMS OK 971 modules / 38,637
+  declarations, advisory skipped; output SHA-256 `f70a812d2b1c...`): `tau3_eq` (segment 3's read, the chain of
+  segments 1 and 2 at the target read off segment 1's chain cut at `n1J + n2J`, IS the chain at the executable's
+  target: `tgtJ_seg1`, `chainFrom_append`, `len_seg1`, `len_seg2`); **`gensJ_acc`** (on `win_exec`'s premises,
+  `|gensJ τ₃| = |cols|`: `readers_seg2`'s last conjunct, `oldCols_length`, the positions' count of
+  `firstBlockReplay_eq_some_iff`); **`tRem_a3_acc`** (`tRem_a3` at `c := |cols|`, the cut `a₃ = n1J + n2J + wB` by
+  `hwB`, with `a₃ ≤ |chain|`, at `key0 := P.key`). Witness `CutAcc.nonVacuity`. Root import to add: `.CutAcc` (and
+  pending `.FitJ`, `.CutJ`).
+  **CORRECTION (found this session, closed without a premise): session 16's `tRem_a1`/`tRem_a2` are at cuts that are
+  NOT J's windows.** The bind's reader `bindDraws` reads `cRd J.R₁ (hdr.drop a₁)` (one round of `wT` squeezes), so
+  `a₁` is the draws' START `i0J`, not their end `i0J + wT`; the head's reader admits one message absorb before round
+  0's squeeze and segment 2 opens with `firstStartT`'s target absorb then the mask-sum absorb (round 0's message), so
+  `a₂ = n1J + 1` (session 8's layout: the head window is AT the mask-sum absorb). Both old lemmas stay true (step parses
+  at other cuts) and unused. **`CutWin.lean`**: **`tRem_a1J`** (step parse at `a₁ = i0J`: `nHeads_append` after the
+  bind's absorbs, `len_ops_bind1`), **`tRem_a2J`** (at `a₂ = n1J + 1`: split of segment 2 after the target absorb,
+  `len_seg1`, `len_nHeads_ab`); `a₃ = n1J + n2J + wB` (`tRem_a3_acc`) is the BAT label absorb's index, as designed.
+  Witness `CutWin.nonVacuity`. Root import to add: `.CutWin`. Gate j7t-g41 PASSED (4436 jobs, NONVACUITY OK 241,
+  AXIOMS OK, advisory skipped; output SHA-256 `fb007e1537b7...`).
+  **Item 2 (`rdAlive` of the BAT) analysis.** `rdAlive (batJ a₃ labB P)` on the chain needs (i) the head reader
+  `cRd J.R₂h` on `chain.drop a₂` to read `kr + 2` rounds (round 0 = the mask-sum message, `ε`'s squeeze; rounds
+  `1..kr` = `advance`'s message + one squeeze; round `kr + 1` = the W2 root message + `m2` squeezes), the `blockT3`
+  absorbs ignored (head frozen, tail not started), the tail reading the BAT label message + `1 + 2t` squeezes; and
+  (ii) the FINAL rung state `rungSt` at `kr + 3` rounds: `nextVal (ε, ρ, y, J, β) = nextTgt (V, u, ρ, tgt, J, β)` of
+  `firstRung` at the child's statement. (ii) splits into: (a) the reading identification (`rungRdCode`'s `eps`,
+  `mask`, `rho`, `tgt` (= `foldRounds`' `ptarget` via `rp` = `advance`), `pos`, `beta` = the executable's `ε`,
+  `maskSum`, point, `ptarget`, positions, `(sc, a_q, u_q)`, read in `F`); (b) the TARGET side: `draws`' target =
+  `nextTgt` outside `EvFirstAH` (`vxJ_folded_of_auth`: `srcCol` = `folded ρ V (J q)`, `U(J q)`); (c) the WEIGHTS
+  side: `W2GoodB` gives `batchClaim U b2 (dec Vw2) = b2.target`, and `batchClaim` of `firstBatchW`'s weights must be
+  `nextVal` at `y` = the W2 message (`generatorWeights` = `Σ_q a_q·enc(src y)(z_q) + u_q·enc(upart y)(z_q)`,
+  `addTerms` of the claim terms × `eq(point)` = `sc·ε·fin ρ (src y)`, `maskTargetAdd` = `sc·uEv ρ (upart y)`): the
+  J5 identity, whose `generatorWeights`/`maskTargetAdd` core is the SAME as the later rungs' (`laterWeights`), which
+  the later-rungs lane plans to prove; only `addTerms` (the claim terms) is first-rung specific. (c) also fixes how
+  `JFirst`'s `enc`, `src`, `upart`, `uw` are instantiated for J (the W2 message layout).
+  **Neon ruling 06:53:00Z: option (A)**: state the first rung's end with the later lane's purely algebraic weights
+  premise `hW` (as `LaterRung.rung_hand`: receiver claim = `nextVal` on the flattening, for every table); discharge it
+  at J's instance with the later lane's shared lemmas (`eqW`, `generatorWeights`, `maskTargetAdd`, to be posted, module
+  like `JTowerSound/LaterWeights.lean` on `claude/lean-j7-fourcut`; merge that branch when they land; do not
+  duplicate) plus this lane's `addTerms` lemma. NOTE: unlike `rung_hand`, whose receiver's target is the MODEL's
+  `nextTgt`, the first rung's receiver is `W2GoodB` at the EXECUTABLE batch `b2`, so the target side (b) below must be
+  proved (it is an extraction fact, not algebra).
+  **Item 2 part (i) DONE: `RdRounds.lean`, `ReadJ.lean`** (gate j7t-g42 PASSED: 4438 jobs, NONVACUITY OK 243, AXIOMS OK, advisory skipped; output
+  SHA-256 `b087e6e86234...`): `rdStps`/`rdOut` (a run of message rounds and
+  its reading off entries), **`cRd_rdStps`** (the scheduled reader on the keyed trace of `rdStps rs` reads exactly
+  `rdOut rs ..` under `StpOK` and the reader's labels/widths), `rdOut_length`, `rdOut_map_fst`, `absorb_counter`;
+  **`chain_acc`** (on acceptance the event's chain IS the chain of the three segments at the executable's target,
+  segment 3 at the chain of segments 1-2); `rsH`/`rsB` (the head's `kr + 2` rounds, the BAT round), `s2_rsH`,
+  `batStps_rsB`, `rsH_length`, `rdStps_map1`; **`readH`** (from `a₂ = n1 + 1` the head's reader reads exactly `rdOut
+  rsH` of the segment-2 entries after the target absorb, then is frozen; premises: the segment-2 trace equation
+  (`exec_seg2_chain`'s second conjunct), `StpOK` (`h2ok`), the reader's `n = kr + 2`, messages, labels keyed by
+  `K_open`, widths `1`/`m2`, `hkr`); **`readB`** (from `a₃ = n2 + wB` the BAT tail's reader reads exactly `rdOut rsB`;
+  premises: segment 3's trace equation (`WinC`'s second conjunct), `t4.counter` (`seg2Tr_counter`), `hwB`, `StpOK`
+  (`h3ok`), the tail's message/label/width). Witnesses `RdRounds.nonVacuity`, `ReadJ.nonVacuity`. Root imports to add:
+  `.RdRounds`, `.ReadJ`.
+  **Session 17 NEXT (item 2, in order):** (a) the reading identification on `ldr (rdOut rsH .. ++ rdOut rsB ..)`
+  (`rungRdCode`'s `eps`/`rho`/`pos`/`beta` from the chain digests: `chalTheta p eF (vecOf dg0 1 [halves d])` =
+  `(challengeFp2Of d).toK U` by `ExecSumcheckFS.challengeFp2Of_toK` with `eF := Equiv.ofBijective (fp2 U) hbij`;
+  positions by `idxCode` vs `challengeIndices`; `beta` by `chalRows (batOrder t)` vs `draws`' `drawField` order;
+  `mask` = `gM (dec₂ (fpB [maskSum]))`; `Rd.tgt rp T` = `foldRounds`' `ptarget` with `rp` = `advance`'s round
+  polynomial and `T` = `claimBatch`'s target in `K` (`claimBatch_target_toK`)); the digests are the chain's
+  (`SegPt.readers_seg2` reads the same positions); (b) the target side: `draws`' target (`b2.target`) = `nextTgt (V,
+  u, ρ, tgt, J, β)` outside `EvFirstAH` (`Vx.vxJ_folded_of_auth`, `srcCol` values); (c) the end lemma (as `rung_hand`,
+  with `hW`): on `W2GoodB`'s claim for `b2` at the W2 root the reading names, `rdAlive (batJ a₃ labB P)` on the chain
+  (`First3.split_alive` with `readH`/`readB`, `tRem_a2J`, `tRem_a3_acc`). Then item 3 (window core; constant cuts on
+  acceptance: `i0J`, `n1J`, `n2J`, `wB` fixed by the profile's shape), item 4, item 5.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
