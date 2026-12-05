@@ -852,6 +852,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SamplerBoundary
 import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeScheduleBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledProducerBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
@@ -863,6 +864,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.NestPre
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstAdapt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Widths
+import ZK60Formal.Lib.SegmentRun.JTowerSound.AdaptEq
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
