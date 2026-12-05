@@ -862,6 +862,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeScheduleBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledProducerBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldSampleBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
