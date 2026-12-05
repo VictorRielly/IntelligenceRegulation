@@ -36,7 +36,7 @@ import ZK60Formal.Lib.NonVacuity
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-namespace ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH
+namespace ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Base
 
 open ZK60.Sound
 open ZK60.Exec
@@ -345,4 +345,4 @@ theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
 
 end NonVac
 
-end ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH
+end ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Base
