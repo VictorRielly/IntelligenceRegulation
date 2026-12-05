@@ -613,6 +613,26 @@ event; (d) the endpoint theorem `prH (fun G => evFirst .. ((jcAt4H (bi k) fH G).
 B8; (4) apply Neon's ruling (B) (run-level FS) to the first rung's query accounting when the closure lane's run-level
 theorem exists.
 
+* Session 16 (main line merged at the first boundary: bc075ba15, clean). Coordinator notes read: the per-role tie at
+  every fourth cut is `D4R.jcCsTieR_at` with `hcs := jcBi4R_hcs` (closure lane, no new lemma); ruling (B)'s design
+  note (closure log 06:19:20Z): the tower lane supplies the first/later rungs' WINDOW CORES (the chain of
+  `first_fs_adapt3`/`first_fs_nest3` before the FS lift: doomed predicate, per-round errors), not a q-charged bound;
+  B7 moved to the "J7 later rungs" sub-lane (wt-lean-j7f, `Later*.lean`): this lane does not start B7.
+  **Item 6 chain part (a) DONE: `FitJ.lean`** (gate j7t-g38): every fit and width premise of `segOK_J`,
+  `adaptHeads_J`, `stmt_adapt`, `win_exec` at the installed `R := rekeyR`, `W := wJ ..`, `off := offJ ..`,
+  `2^20 ≤ L < 2^64`: generic `fits_opItems`, `fits_stps`, `stpOK_left`, `stpOK_right`; labels `rekey_len`,
+  `blkLbl_rk`, `jStrs_ok` (`decide +kernel`, no axiom), `vSJ_lbl`; `vSJ_fit_acc` (the run through `M` fits, from
+  `JAccW` and a core of the shape); `h1fit_J`, `rk_fits`, `hcnt_J`, `hctx_J`, `hgeo_J`, `h2fit_J`, `h3fit_J`;
+  `rung_s2_s3`, `rung_ok`, `h2ok_J`, `h3ok_J`; **`segOK_JI`**; head count **`nJ pr kr wB = aM + 2kr + wB + 31`,
+  `hl_J`**. Named premises: `hhdr` (header absorbs not hand-off-shaped, ruling 02:53:00Z), `hv15` (`|va|+|vh| ≤
+  2^15`), `hkr` (decoded rung has `kr` fold rounds), `hwB` (`wB = 1 + 2|cols|`), `hsq`, `hsh` (follows from
+  `Link.slots_shape`), `hk` (block key ≠ `K_open`).
+  **Session 16 NEXT:** (b) `CutJ.lean` (drafted: `tRem_cut`, `cChain_length`, `stpHeads_append`, `nHeads_append`;
+  then `tRem_a1` (via `heads_seg1`, `len_nHeads`, `len_ops_bind`), `tRem_a2` (`len_seg1`), `tRem_a3`/`len_a3` with
+  `c = |gensJ τ₃|` named, then `c = |cols|` on acceptance from `gensJ_eq`/`oldCols_length`); (c) `rdAlive` of the BAT
+  with `EvFirstAH` and the W2 event; (d) the window core of the first rung for ruling (B) plus the q-charged
+  `hFirst` (symbolic); (e) item 7; (f) B8.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
