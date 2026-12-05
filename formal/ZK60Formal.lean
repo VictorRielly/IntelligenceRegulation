@@ -1104,6 +1104,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterFamJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterEvJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterCovJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterDecJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXCol
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterXJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
