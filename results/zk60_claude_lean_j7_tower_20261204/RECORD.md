@@ -440,7 +440,9 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   **`seg1_state`** (segment 1's last digest is the first rung's state after `firstStartT`'s four absorbs; the block
   part's trace is the block run's). `SegRead.lean` (`0b0fbc097`, gate j7t-g24): `digs_bind` (segment 1's chain carries
   the bind's draw outputs at `i0J … i0J + wT`), **`tgtJ_seg1`** (segment 2's target is `claimBatch`'s at the
-  executable's draws). Root imports to add at merge: `...JTowerSound.HeadSeg`, `...ChainRead`, `...SegJ`, `...SegRun`,
+  executable's draws); gate j7t-g24 PASSED (`50957b9c06a4...`). `b5f4e558c` adds `seg1Tr_key`, `seg1Tr_counter`,
+  **`seg2_state`** (segment 2 continues the executable run from `seg1Tr`: state and trace, `runSteps_nest`); gate
+  j7t-g25 PASSED (`50444aec5510...`). Root imports to add at merge: `...JTowerSound.HeadSeg`, `...ChainRead`, `...SegJ`, `...SegRun`,
   `...SegRead`.
   **Design note for item 5 (reported):** `va`, `vh` and `src` come from the slot loop's claims, which depend on the slot
   challenges: the wrapper prover must compute them by replaying the verifier with queries (`JRunHdr.jOpsOC` is the
@@ -495,8 +497,7 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
    **Session 10: items 1-2 DONE (`segsJ`, `segOK_J`, `adaptHeads_J`, `SegJ.lean`); item 3 parts 1-2 DONE (`seg1_state`,
-   `tgtJ_seg1`). NEXT, in order: (3c) segment 2 is the executable run from `seg1Tr` (`runSteps_nest` on `s2 P o tgt`
-   from the state `seg1_state` gives; the executable's `firstStartT` target/mask absorbs, `ε` = `challengeFp2`,
+   `tgtJ_seg1`, `seg2_state`). NEXT, in order: (3c) the executable after segment 1 is `runOps` of `s2 P o tgt`'s operations (`firstStartT`'s target/mask absorbs, `ε` = `challengeFp2`,
    `foldRounds`'s absorbs/squeezes = `foldStps (foldAb o)`, the W2 absorb, `challengeIndices` = `idxCnt` squeezes, so
    `m2 = idxCnt checks checks`); (3d) `ptJ`, `posJ`, `gensJ` = the executable's (`foldRounds_digs`, `idxLoop_digs`,
    `oldCols` without guards = `gensJ` when every guard passes); (3e) segment 3 is the run of `blockT3` then `draws`'s
