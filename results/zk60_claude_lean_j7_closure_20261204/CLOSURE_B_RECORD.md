@@ -301,3 +301,36 @@ becomes `projOut o0 k ∘ Prod.fst`), so they port unchanged. Then closure B wri
    `vOCJsF_last`).
 2. A `jrun_JH4`-shaped assembly statement taking the per-kind structures (with the tower kinds' `WinOK` named) in
    place of `hround` … `hnV`, once the closure lane's `vOCJsF` twin of `jrun_JH4` exists.
+
+## Session 7 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (444acea32), `claude/lean-j7-closure` (BvJ, HopsJ, VLogF, FinJ4F),
+`claude/lean-j7-tower` (FirstCtSt), `claude/lean-j7-fourcut` (all clean). Rulings read: FINDING 14 approved (12:40:27Z;
+the closure lane's twin `FinJ4F.jrun_JH4F` at `vOCJsF` is gated, j7c-g84); FINDING 15 (12:48:33Z, option (a)): `chs`
+lists the replay's own chains, `hwin` by the parse-prefix lemma, the tower windows hold only on their own block's
+`c_T` chain; `CBFor2.chsW` / `chsW_hwin` stay gated but are NOT used. 6037cd15b: the comment-only reword of
+`CBFor2.lean:5` (12:30:14Z exception).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBTw.lean` (item 1): `gHd` (heads guard), **`gHd_hh`**, `gHd_of`, `gHd_cases`, **`hdShape_gHd`**; **`winOK_lK2`** (generic two-start window), `rg_lK2`; **`winOK_bindJ`** (`BindWin` facts, `bindW_fam`), **`winOK_ct`** (`FirstCtSub` / `FirstCtStab.ctFam`), **`winOK_lj`** (`LaterPlug.ljSix_sk` / `_and` / `_eps`, `LaterFamJ.ljFamJ`; `hRl` named); fixtures `fxT_keep`, `fxT_drop` | f91ccee5f (+ be3fa2b2a) | j7cb-g12 PASSED on the working tree (committed after, `git diff` empty), 4627 jobs, 432 witnesses, 1163 modules / 42,950 decls | f1b10345b57b765879f26b1615fb43d69e26accd3bfbe63e14b0a28527fe2183 |
+| `CBPfx.lean` (FINDING 15 generic parts): **`parseR_split`**, **`parseR_pfx`**, `stpHeads_pfx`, **`liftF_pfx`**, **`heads_pfx`**, `gL_pfx`, **`gHd_pfx`**, `items_pfx`, `hwin_of`; `withInW`, `withInW_at`, `withInW_ne`, **`evWin_withInW`**, **`winOK_withInW`**, **`cov_csInB`**; fixtures `fxPf_ok`, `fxPf_fail` | bb63ea3a1 (+ 71d8c2720) | j7cb-g13 PASSED on the working tree (committed after, `git diff` empty), 4628 jobs, 433 witnesses, 1164 modules / 42,971 decls | 1427c00c3b35b3f8eb2b01156710c112f18df74a93dd82166d03fb6e458795ee |
+
+Root imports, after `.CBFix`: `.CBTw` (be3fa2b2a), `.CBPfx` (71d8c2720).
+
+Requested (12:53:12Z entry): LATER lane `ljCsF_rbr` (`winOK_lj`'s `hRl`, from `LaterSix.six_rbr` and BASE's
+`lbaseCSub_rbr`); TOWER / LATER lanes block `k`'s `c_T` heads `hdT k` at the twin's output with `HdShape`, and a fixed
+block marker `mkT k` (disjoint across blocks, covering block `k`'s chain past `sEnt`); CLOSURE lane: `rep`'s form.
+
+### Plan (ordered, for session 8)
+1. FINDING 15 (before OUT-C): (a) the bind window bounded (`withInW` at `csInB sEnt eI_k`, cover by `cov_csInB` with
+   the guard `n_bind < eI_k`), so `CBForest.sgJ` can give it block `k`'s segment and the `26·ε_bind` term goes; (b) the
+   tower windows restricted to `csIn sEnt ∧ mkT k` once the tower / later lanes give `mkT`; a `c_T` cap lemma (twin of
+   `hF_JB` with disjointness on `cT` too: `sumT` without the factor 26); (c) `chsJ o` := `(cR, run chain)` (lifted heads
+   of `parseR wRunJ` of all of `o`'s operations, `VSingF.vOCJsF_last`), `(cT, hdT k o)` for `k < 26`, anchor, plan; `hwin`
+   by `heads_pfx` (block kinds: `Zh jo ++ ownStps jo` is a clean split of the run parse; IN-C: single steps, a prefix of
+   all operations; tower kinds: `gHd_pfx` and `hdT`).
+2. Instance data at J: `Wd` (213 windows) from the per-kind structures at the twin's output (block projection
+   `projOut o0 k ∘ Prod.fst`), `ε := capJ`, `cR` / `cT`, the IN-C guard (`HopsJ.jcHopsAJ` is gated: transfer by
+   `CBGrd.gOps_hops` with `gOps_of_len`).
+3. OUT-C at `FinJ4F.jrun_JH4F` (run-rule twins of `WinStL`, header parse past block 25, `vOCJsF_last`).
