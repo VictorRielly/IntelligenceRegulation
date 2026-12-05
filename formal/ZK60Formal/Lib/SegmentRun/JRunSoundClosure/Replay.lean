@@ -22,9 +22,12 @@ DISCHARGED (`jcRep_bounded`); added: `hblk`, `hblkB` (the per-block budget `qb j
 the same kind as `hRd` (`(R G).state = st0`, `(R G).pos = pos0`, `(R G).decodeIn = decIn0`: the run's binding digest,
 position tag and IN-C decoder do not read the oracle). `jrun_knowledge_m5`, `_c1`, `_c2`, `_oc` are untouched.
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): a concrete replay (`L = 64`, one-operation-free header, a decoder that
-always accepts) outputs `bind_root`'s two absorbs, block 0's `pb-run-*` absorbs and the decoded frame (`ncJcRep_run`),
-and asks exactly its budget: it is bounded by `1 + 0 + 2 + 0` queries and NOT by `0` (`ncJcRep_not_bounded0`).
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`): a concrete replay (`L = 64`, empty header and IN-C, a decoder that
+always accepts) outputs `bind_root`'s two absorbs, block 0's `pb-run-*` absorbs and the decoded frame (`ncJcRep_run`);
+its budget `1 + 0 + 2 + 0` is an UPPER bound (`ncJcRep_bounded`): at `L = 64` only the initial 12-byte start message
+is actually queried (both `bind_root` absorbs, 104 and 99 bytes, exceed `L` and take the zero digest without a query),
+and the replay is NOT bounded by `0` (`ncJcRep_not_bounded0`). The fixture is at block 0: it does not exercise the
+earlier-block loop (a loop fixture is owed once the per-block computation is constructed, step R2).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -462,7 +465,8 @@ theorem ncJcRep_not_bounded0 (fr : Core × Option (List UInt8)) (o0 : JOut) (sg 
   simp [ncJcRep, jcRep, jcNewOC, h, OC.bind, OC.Bounded]
 
 /-- The component's non-vacuity (gate convention): the concrete replay outputs the header operations, block 0's
-`pb-run-*` absorbs and the decoded frame, is bounded by its budget `1 + 0 + 2 + 0`, and is not bounded by `0`. -/
+`pb-run-*` absorbs and the decoded frame, is bounded by the upper budget `1 + 0 + 2 + 0` (one real query: the start
+message), and is not bounded by `0`. -/
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := (Core × Option (List UInt8)) × JOut
   premises _ := True
