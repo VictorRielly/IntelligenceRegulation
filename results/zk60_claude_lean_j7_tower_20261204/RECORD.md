@@ -172,6 +172,84 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   Gate j7t-g6 PASSED (build 4228 jobs, output SHA-256 `54a853dce358...`). Root import to add at merge:
   `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstData`.
 
+* B4 second piece (`Lib/SegmentRun/JTowerSound/FirstNest.lean`, session 4): **`first_fs_nest`**, `first_fs` on J's
+  nest chain from the block's start (`nestEncB R key domain ..`) with ALL its chain premises discharged: `hS` by
+  **`stepsK_ok`**, `hdat` by **`hdat_nest`** (log table with the RUN's reader `absDigC (chainEncB key ..)`), `hgy` by
+  **`hgy_nest`** (W2 message `gYlog (absLbl lbl) ..`). Reader mismatch settled: the nest's items are read WITH their
+  keys (**`toTK`**: a `std` absorb's label is prefixed by `keyBytes` of its key; `toTN` forgot it, so a header could
+  not tell the block transcript's root absorb from a child's); `nestK_entry_std` (an absorb of 32 bytes under
+  `keyBytes k ++ lbl` is the `std` absorb keyed `k`, any label, no rekey premise), `absDigC_nest_std` (the run's
+  reader reads that query as the root), `rootIn` (a statement reader taking roots from the header's first `s`
+  entries; meets `hroot_nest`'s reading premises `haR`/`hhR` by `rootIn_mem`). `hgy` needed one more fact:
+  `cRd_msg_sq` (a completed round's message is an absorb FOLLOWED by a squeeze) and `jfam_msgSq_mem` (on a
+  step-family reading such an absorb is in the LOGGED chain: the unlogged step is all absorbs or all squeezes). Astra
+  posted a parallel `root_in_log`/`headerItem` (log 02:11:14Z, /private/tmp, not imported or copied): same obligation,
+  a projection keeping only reserved-root payloads keyed; `toTK` keys every `std` absorb.
+  **New B4 finding (W consistency):** every `new_tagged` transcript restarts its squeeze counter at 0, and the reader
+  widths `W : UInt64 → ℕ` are indexed by the counter alone, so the bind's wide round (main transcript clone, counter
+  `c_b`) and a child rung round (key `K_open`, small counters) share one `W` with the block header's width-1 squeezes
+  at the same counters: the step parse (`tRem`) of J's real chain fails unless the counters are separated. Fix
+  (next piece, small): a counter offset per key in `toTK` (`squeeze c` under key `k` read as `squeeze (c + off k)`)
+  and a matching `Steps` whose widths read `toTK` (StepsOK needs no counter arithmetic).
+  Gate j7t-g7 PASSED (build 4255 jobs, NONVACUITY OK 60 owned typed witnesses, AXIOMS OK 791 modules / 34,085
+  declarations, only the three standard axioms; output SHA-256 `b3b35a6c9909...`). Name scan: all 29 names new. Root
+  import to add at merge: `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNest`. Astra's `block_root_positions`
+  (log 02:18:30Z: the A/H root reads at offsets 0 and 10 of `jRootOps`' 16-op header) is for the inclusion step; not
+  yet copied.
+
+* B4 offsets (same file, commit after `3b85626ab`): `toTK R L off` reads a `std` squeeze at counter `c` under key `k`
+  as `squeeze (c + off k)`; **`stepsK`** (the nest's steps with widths `tWd W (toTK ..)`, distinctness as `stepsN`),
+  `stepsK_ok`; every lemma above and `first_fs_nest` now take `off` and `stepsK`. `rootIn` renamed `hdrRoot`
+  (base-name clash with a structure field in `RunShapeProtocol.lean`). Witness extended: the offsets read two
+  transcripts' squeezes at counter `0` as `2^40` and `0`. Gate j7t-g8 PASSED (NONVACUITY OK 60, AXIOMS OK 791
+  modules / 34,090 declarations; output SHA-256 `5593912fc534...`). Name scan: `stepsK`, `hdrRoot`, `hdrRoot_mem`,
+  `nvOff`, `nvSq` new.
+
+* B4 third and fourth pieces (session 5): **`NestOps.lean`**: `keyT`/`keyE` (a `std` item read as `toTK` reads it),
+  `toTK_std`, `liftN` (+ `_cons_fit`, `_append`, `_val`), `fits_sq`; **`runOps_nest`** (a run of operations of a
+  transcript keyed `k` from a state that is the nest chain's last digest: its state is the chain's last digest after
+  the run's `std` items, and the chain's new entries read through `toTK` are `opTrace` read through `keyE`: the nest
+  form of `opTrace_chainFrom`); `stepsK_items_ab/_rk/_sq`, `nHeads`, **`flatMap_nHeads`**, **`nHeads_items`** (the
+  step heads `Link.stpHeads` of a run, expanded by `stepsK`, are its items when `Link.StpOK (fun c => W (c + off k))`),
+  **`runSteps_nest`** (both: hashing the expanded heads of a `Link.Stp` run IS the executable run, state and trace).
+  **`Adapt.lean`**: the adaptive chain prover `adaptOC` (`A`, the start query, then `n` heads each chosen by `nxt` from
+  `A`'s output and the chain so far), `chainOCFrom_run`, `adaptHeads`, `adaptFrom`, **`adaptOC_run`**,
+  **`adaptOC_bounded`** (`q + (1 + n·w)` queries), **`adaptHeads_next`** (every head is `nxt`'s choice on the chain of
+  the heads before it), `adaptHeads_length`. Witnesses `JTowerSound.NestOps.nonVacuity`, `JTowerSound.Adapt.nonVacuity`.
+  No new probability bound. Name scan: all 31 names new.
+  **Findings for (a)-(b) (next session):**
+  (i) **counter of the bind.** The bind draws on the main key at counter `c_b = hdrSq + 3 + |slot squeezes| + (2S + 67)`
+  (`JBlockM.lean`: J's root operations squeeze 3 times, `M` `2S + 67`); `hdrSq` is the PROVER's header's squeeze count
+  (`JBlockAcc` fixes only the header's length). One counter-indexed `W` serves only one `hdrSq`. Precedent:
+  `JBlockM.lean` takes `hsq : ∀ G, JBlockAcc … → Link.sqN (A.run G).1.1 = pr.hdrSq` as a premise; use the same (the
+  alternative, a union over `hdrSq ≤ hdrLen`, multiplies the bound by `hdrLen + 1`).
+  (ii) **challenge-dependent absorbs.** J's verifier absorbs data it computes from earlier digests: `tgt`
+  (`claimBatch` of the bind's draws, `firstStartT`), the fold's final target and the old columns' targets (`blockT3`,
+  from the fold point and the positions), and each hand-off's `prev` (`anchorPrev`/`contextPrev`/`firstPrev`: oracle
+  values). `first_fs_nest`'s heads are a function of the prover's output, so the prover must be `adaptOC A nxt n`
+  (this session) with `nxt o τ` = the verifier's next step head read off `o` and the chain `τ`; its bound is
+  `first_fs_nest` at `q + 1 + n·w` queries. The faithfulness proof is an induction with `adaptHeads_next`.
+  (iii) **header absorbs shaped like a hand-off.** The header's operations are the prover's: an absorb with a rekey
+  label and 32 bytes is decoded by the nest as a hand-off (`NIt.Fits` refuses it as a `std` item), so the chain would
+  not be the executable run. Needs a premise like (i) (the header's absorbs are not rekey-shaped; true for the run's
+  fixed header) or a check that `R`'s five labels never occur there.
+  (iv) **widths.** main key (`off key`): `1` below `c_b`, `|va| + |vh|` at `c_b` (`drawFields`: one squeeze per draw);
+  `K_open` (`off (some kOpen)`): anchor and context only absorb, so every `K_open` squeeze is the first rung's: `ε`
+  (1), one per fold round (`advance`), `⌈checks/4⌉` for the positions (`idxLoop`: four indices per squeeze), the BAT
+  draws; these must be `rungRdCode`'s round widths (`J.R₂`). The prefix through `M` is `JBlockM.lean`'s `vSJ pr o` (a
+  `Link.Stp` list with `Link.StpOK pr.W 0`): `runSteps_nest` at `k = key`, `c = 0`, `off key = 0` puts it on the nest
+  chain.
+
+  Commit `478e4e828`, gate j7t-g9 PASSED (build 4268 jobs, NONVACUITY OK 73, AXIOMS OK 804 modules / 34,520
+  declarations; output SHA-256 `25913ecd5e0e...`). Root imports to add at merge: `...JTowerSound.NestOps`,
+  `...JTowerSound.Adapt`. Ruling asked (log 02:50:10Z): `hsq` as a named premise of the tower bound.
+* B4 fifth piece (`NestPre.lean`): **`newKeyed_nest`** (the block's start transcript is the nest chain's start
+  digest), **`blockRun_nest`** (any run of steps of the block's transcript from its start, hashed as `nHeads key 0 ss`
+  expanded by `stepsK`: its state is the chain's last digest and `cChain` is `opTrace` read through `keyE`),
+  **`vSJ_nest`** (the same for `JBlockM.lean`'s `vSJ pr o`, under widths with `W (c + off key) = pr.W c`). Witness
+  `JTowerSound.NestPre.nonVacuity`. Also `toTK`'s docstring now states the offset (Astra 02:26:33Z). Root import to
+  add at merge: `...JTowerSound.NestPre`.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -199,10 +277,26 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    `hhand` (the rung's start `Good` = the bind's output statement on the SAME `V`) needs `rungCSub` with `dat P` and
    `gY := gYlog .. (proverLog A P)`, and `hrd₂` then combines `vxLog_stable` with `rungSt_log_stable`. Do NOT use `first_nest_sound*`,
    `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
-3. **B4 executable → chain** (1000-2500): from `towerStep_w2`'s unfolding and `firstBlockReplay_eq_some_iff`
-   (`B6bFirstExecSpec`), show `evFirstSrc ⊆` (B5's chain event) ∪ (A/H extraction failure, `firstAH_code_extract_fail`)
-   ∪ (W2 extraction failure, `firstW2_auth_eq_extracted`'s event) with `W2GoodB` giving the child's final state; open
-   sub-item: outgoing W2 weights = `LaterRung.nextVal` (J5 open item). B2 (coef = `claimTerms`) is part of this.
+3. **B4 executable → chain** (remaining 600-1800 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`) = `first_fs` on
+   `nestEncB R key domain ..` read by `toTK R L off`, steps `stepsK`, with `hS`, `hdat`, `hgy` discharged; the generic
+   tools for (a): `runSteps_nest`/`runOps_nest` (`NestOps.lean`) and the adaptive prover `adaptOC` (`Adapt.lean`); see
+   the session-5 findings (i)-(iv) in the log above. OPEN, in order: (a) **heads** (as `nxt` for `adaptOC`; prefix
+   through `M` = `vSJ`, then the bind's four absorbs and `|va|+|vh|` draws, the three hand-offs, the first rung's
+   rounds): the block's verifier items as a function of the prover's output `out` (header ops
+   `runOps`, `jPreA`/`jBga`/`jHdr`, the slot loop, `M`'s test, `bindBlock`'s absorbs and draws, anchor/context/
+   `firstT0` hand-offs, `firstBlockReplay`'s rounds), with `absorb_std`/`squeeze_std`/`handoff_chain`
+   (`B6bFirstChain.lean`) showing the executable transcript states ARE the chain digests; check that no absorbed
+   datum depends on a challenge in a way `heads` cannot see (claims' points are derived from header digests:
+   `xOf₁` reads the whole header including digests); (b) **W and offsets**: one `W` with `W (c + off key) = 1` on
+   the block transcript's single squeezes, `= wT` at the bind's counter `c_b`, the child rung's round widths at
+   `c + off (some K_open)`; check `hhd` (the first `s` heads width 1) and `s < a₁`; (c) **xOf₁** for J: the claims
+   and roots read off the header (`hdrRoot` on `"b6b-source-bat-a-root"`/`"…-h-root"` under `keyBytes key`, or
+   Astra's `block_root_positions` at offsets 0 and 10 of `jRootOps`, log 02:18:30Z, file in /private/tmp: copy with
+   attribution), `Cf`/`vf` = `towerC coef`/`towerV U` of the accumulator recomputed from the header; (d) **the
+   inclusion**: `evFirstSrc ⊆` `first_fs_nest`'s event ∪ `EvFirstAH` (reader `absDigC (chainEncB ..)`) ∪ W2's
+   extraction event, via `vxLog_run` (table), `firstBlockReplay_eq_some_iff` (the child's rounds alive at the
+   end = `rdAlive`), outgoing W2 weights = `nextVal` (J5 open item); B2 (coef = `claimTerms`) is part of (c)/(d);
+   (e) the whole-chain-event fixture at positive probability.
 4. **B7 later rungs** (2000-4000): bound `prH evLaterW2`: `laterChain_eq_some_iff`, `replay_eq_some_iff`,
    `verifyBase_ok_iff_J2` (`B6bTowerExecSpec`) read as `rung_rbrWide` for W2→W3, W3→W4 (`binLaterRung_ok`) and a new
    BASE `RbrWide` (from `lambda_round`, `col_round`); schedule with hand-offs on the child chain; the W2 root is the
