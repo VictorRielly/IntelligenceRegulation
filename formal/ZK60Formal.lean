@@ -1166,6 +1166,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OpenerLaws
 import ZK60Formal.Lib.SegmentRun.JHonest.WriterShape
 import ZK60Formal.Lib.SegmentRun.JHonest.WriterShapeOut
 import ZK60Formal.Lib.SegmentRun.JHonest.SlotCanonLaw
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockFrameProps
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledPremises
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
