@@ -22,10 +22,11 @@ Facts (each the field of `RunFS.Wins` / premise of `run_chain_sound_F` it names)
   state false, not released) with every sub-protocol alive at the chain's end is an escape at the end.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): a one-round schedule `c1Cs` on digests `Fin 64` (one squeeze of width
-one, alive iff its digest is `0`, error `1/64`): its round bound (`c1_rbr`); the window's escape event has a member
-(`c1_end`: the chain `[absorb, squeeze 0 ↦ 0]` escapes, by `csW_end`), the chain `[absorb]` is not escaped
-(`c1_start`, by `csW_start`); `csW_round` applied at the doomed chain `[absorb]` (`c1Round`) bounds the escape set,
-which has a member (`c1_set_mem`: digest `0`), by `chargeC ≤ 1/64 < 1` (`c1_bound_lt_one`).
+one, alive iff its digest is `0`, error `1/64`, window at entry `1`): its round bound (`c1_rbr`); the empty chain `[]`
+is not escaped (`c1_start`, by `csW_start`); the one-entry chain `tau0 = [(sq1 0, 0)]` is doomed and not escaped
+(`c1_tau0_not`); the two-entry chain `[(sq1 0, 0), (sq1 1, 0)]` escapes (`c1_end`, by `csW_end`); `csW_round`
+applied at `tau0` and the next squeeze `sq1 1` (`c1Round`) bounds the escape set, which has a member (`c1_set_mem`:
+digest `0`), by `chargeC ≤ 1/64 < 1` (`c1_bound_lt_one`).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/

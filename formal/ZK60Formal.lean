@@ -873,6 +873,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepOC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinAg
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
