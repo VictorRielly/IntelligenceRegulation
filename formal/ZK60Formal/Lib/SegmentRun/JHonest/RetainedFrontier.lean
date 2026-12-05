@@ -1073,4 +1073,191 @@ theorem expandM_bd {m : Type → Type} [Monad m]
               | ok restored => exact hpure _ 0
             · simp only [↓reduceIte]; exact hpure _ 0
 
+/-! ## Parametric `packOut` / `expandOut` roundtrip (append-only) -/
+
+private theorem nativeTake_enc (bs rest : List UInt8) (n : ℕ) (h : bs.length = n) :
+    nativeTake n (bs ++ rest) = .ok (bs, rest) := by
+  unfold nativeTake
+  rw [rdBytes_enc bs rest n h]
+
+private theorem nativeDig_enc (d : Dig) (rest : List UInt8) :
+    nativeDig (d.toList ++ rest) = .ok (d, rest) := by
+  unfold nativeDig
+  rw [Rd.bnd_of_ok (nativeTake_enc d.toList rest 32 d.2)]
+  simp [digOf?_toList, Rd.ret]
+
+private theorem colBytes_eq_flatMap (col : List Fp) :
+    colBytes col = col.flatMap Fp.toBytes := by
+  induction col with
+  | nil => rfl
+  | cons x xs _ => simp [colBytes, Fp.toBytes]
+
+private theorem flatMap_toBytes_len (col : List Fp) :
+    (col.flatMap Fp.toBytes).length = 8 * col.length := by
+  rw [← colBytes_eq_flatMap, colBytes_length]
+
+private theorem rdPosition_enc (D : Columns) (j : ℕ) (hj : j < 2 ^ D.depth)
+    (hd : 2 ^ D.depth ≤ 2 ^ 64) (rest : List UInt8) :
+    rdPosition D (le64 (UInt64.ofNat j) ++ rest) = .ok (j, rest) := by
+  have hj64 : j < 2 ^ 64 := lt_of_lt_of_le hj hd
+  have hlen : (le64 (UInt64.ofNat j)).length = 8 := le64_length _
+  have hval : leNat (le64 (UInt64.ofNat j)) = j := by
+    rw [leNat_le64, UInt64.toNat_ofNat', Nat.mod_eq_of_lt hj64]
+  unfold rdPosition
+  rw [Rd.bnd_of_ok (nativeTake_enc _ rest 8 hlen), hval,
+    Rd.bnd_of_ok (Rd.guard_enc (c := 2 ^ D.depth ≤ j) _ (Nat.not_le.mpr hj))]
+  rfl
+
+private theorem payloadLeaf_enc (H : HIn → Dig) (tag : MTag) (D : Columns)
+    (c : Column) (hcan : ColCanon c) (hrows : c.col.length = D.rows) :
+    payloadLeaf H tag D (c.col.flatMap Fp.toBytes ++ c.salt.toList) =
+      .ok (saltLeaf H tag (colDigest H tag c.col) c.salt) := by
+  have hmany : rdMany rdFp D.rows (c.col.flatMap Fp.toBytes ++ c.salt.toList) =
+      .ok (c.col, c.salt.toList) := by
+    have h := rdMany_enc (r := rdFp) (enc := Fp.toBytes) (P := Fp.Canon)
+      (fun x r hx => rdFp_enc x hx r) c.col c.salt.toList (fun x hx => hcan x hx)
+    simpa [hrows] using h
+  have hsalt : nativeDig c.salt.toList = .ok (c.salt, []) := by
+    simpa using nativeDig_enc c.salt []
+  have htake : (c.col.flatMap Fp.toBytes ++ c.salt.toList).take (8 * D.rows) = colBytes c.col := by
+    rw [← hrows, ← flatMap_toBytes_len c.col, List.take_left, colBytes_eq_flatMap]
+  unfold payloadLeaf
+  simp only [hmany, hsalt, Bind.bind, Except.bind, List.isEmpty_nil, ↓reduceIte, htake,
+    pure, Except.pure, colDigest]
+
+private theorem nativeRoot_encColumn (H : HIn → Dig) (tag : MTag) (D : Columns)
+    (c : Column) (hcan : ColCanon c) (hj : c.j < 2 ^ D.depth) (hd : 2 ^ D.depth ≤ 2 ^ 64)
+    (hrows : c.col.length = D.rows) (hpath : c.path.length = D.depth) (rest : List UInt8) :
+    nativeRoot H tag D (encColumn c ++ rest) =
+      .ok (foldPath H tag (saltLeaf H tag (colDigest H tag c.col) c.salt) c.j c.path) := by
+  have hpayLen : (c.col.flatMap Fp.toBytes ++ c.salt.toList).length = 8 * D.rows + 32 := by
+    rw [List.length_append, flatMap_toBytes_len, hrows]
+    exact congrArg (8 * D.rows + ·) c.salt.2
+  have hpathRd : rdMany nativeDig D.depth (c.path.flatMap (fun d => d.toList) ++ rest) =
+      .ok (c.path, rest) := by
+    have h := rdMany_enc (r := nativeDig) (enc := fun d : Dig => d.toList) (P := fun _ => True)
+      (fun d r _ => nativeDig_enc d r) c.path rest (fun _ _ => trivial)
+    simpa [hpath] using h
+  have hrec : rdRecord D (encColumn c ++ rest) =
+      .ok ((c.j, c.col.flatMap Fp.toBytes ++ c.salt.toList, c.path), rest) := by
+    have heq : encColumn c ++ rest =
+        le64 (UInt64.ofNat c.j) ++ ((c.col.flatMap Fp.toBytes ++ c.salt.toList) ++
+          (c.path.flatMap (fun d => d.toList) ++ rest)) := by
+      simp [encColumn, List.append_assoc]
+    rw [heq]
+    unfold rdRecord
+    rw [Rd.bnd_of_ok (rdPosition_enc D c.j hj hd _),
+      Rd.bnd_of_ok (nativeTake_enc _ _ (8 * D.rows + 32) hpayLen),
+      Rd.bnd_of_ok hpathRd]
+    rfl
+  unfold nativeRoot
+  simp only [hrec, payloadLeaf_enc H tag D c hcan hrows, Bind.bind, Except.bind, pure, Except.pure]
+
+private theorem rdU32_leBytes (n : ℕ) (hn : n < 2 ^ 32) (rest : List UInt8) :
+    ZK60.J.Blk.rdU32 (leBytes 4 n ++ rest) = .ok (n, rest) := by
+  unfold ZK60.J.Blk.rdU32
+  rw [Rd.bnd_of_ok (rdBytes_enc (leBytes 4 n) rest 4 (leBytes_length 4 n)),
+    leNat_leBytes, Nat.mod_eq_of_lt (by simpa using hn)]
+  rfl
+
+private theorem jOutColumnsLimit_depth (count rows depth lim : ℕ)
+    (h : OutWire.jOutColumnsLimit count rows depth = .ok lim) : 2 ^ depth ≤ 2 ^ 64 := by
+  unfold OutWire.jOutColumnsLimit at h
+  split_ifs at h with h1
+  have hle : depth ≤ 30 := by omega
+  calc 2 ^ depth ≤ 2 ^ 30 := Nat.pow_le_pow_right (by decide) hle
+    _ ≤ 2 ^ 64 := by decide
+
+/-- Clear-vector byte count for OUT-C retained opening group `i`. -/
+def outClearLen (g : StageGeom) (i : ℕ) : ℕ :=
+  match i with
+  | 0 => 2 * g.g.maskVec * 16
+  | 1 => (g.g.aGroups + 1) * g.g.blk.vec * 16
+  | _ => (g.g.hGroups + 1) * g.g.blk.vec * 16
+
+/-- Parametric roundtrip for one OUT-C retained opening group (`i ∈ {0, 1, 2}`):
+if `packOut` succeeds on `clearBytes ++ (encColumn c ++ restCols)` where `c` is a canonical
+shaped column whose Merkle path folds to `root`, then `jOutRetainedRead` with `expandOut`
+under `root` restores the exact ordinary bytes for every trailing suffix. -/
+theorem packOut_restores (H : HIn → Dig) (tag : MTag) (g : StageGeom) (i : ℕ)
+    (d : Columns) (hd : outColumns g i = some d)
+    (clearBytes restCols compact : List UInt8) (c : Column) (root : Dig)
+    (hclr : clearBytes.length = outClearLen g i)
+    (hcan : ColCanon c) (hj : c.j < 2 ^ d.depth) (hrows : c.col.length = d.rows)
+    (hpath : c.path.length = d.depth)
+    (hroot : foldPath H tag (saltLeaf H tag (colDigest H tag c.col) c.salt) c.j c.path = root)
+    (hp : packOut H tag g i (clearBytes ++ (encColumn c ++ restCols)) = .ok compact) :
+    ∀ suffix, OutWire.jOutRetainedRead g (expandOut H tag g) i root.toList (compact ++ suffix) =
+      .ok (clearBytes ++ (encColumn c ++ restCols), suffix) := by
+  intro suffix
+  unfold packOut at hp
+  rw [hd] at hp
+  simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at hp
+  obtain ⟨d', h1, extent, hext, ⟨head, native⟩, htake, hp⟩ := hp
+  have hdEq : d = d' := Except.ok.inj h1
+  subst hdEq
+  have htake' : nativeTake (outClearLen g i) (clearBytes ++ (encColumn c ++ restCols)) =
+      .ok (clearBytes, encColumn c ++ restCols) :=
+    nativeTake_enc clearBytes (encColumn c ++ restCols) (outClearLen g i) hclr
+  change nativeTake (outClearLen g i) (clearBytes ++ (encColumn c ++ restCols)) = .ok (head, native) at htake
+  rw [htake'] at htake
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj htake)
+  split at hp
+  · cases hp
+  · simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at hp
+    obtain ⟨r0, hr0, packed, hpack, hp⟩ := hp
+    split at hp
+    · cases hp
+    · rename_i h32
+      have hcompact : compact = clearBytes ++ leBytes 4 packed.length ++ packed := by
+        simpa [pure, Except.pure] using (Except.ok.inj hp).symm
+      have hd64 := jOutColumnsLimit_depth d.count d.rows d.depth extent hext
+      have hr0' := nativeRoot_encColumn H tag d c hcan hj hd64 hrows hpath restCols
+      rw [hr0', hroot] at hr0
+      have hrEq : root = r0 := Except.ok.inj hr0
+      subst hrEq
+      have hcap := pack_within_native_extent H tag d root (encColumn c ++ restCols) packed extent hext hpack
+      have hexp := expand_of_pack H tag d root (encColumn c ++ restCols) packed hpack
+      have hlt32 : packed.length < 2 ^ 32 := Nat.lt_of_not_ge h32
+      have hmatch : i = 0 ∨ i = 1 ∨ i = 2 := by
+        cases i with
+        | zero => exact Or.inl rfl
+        | succ n =>
+          cases n with
+          | zero => exact Or.inr (Or.inl rfl)
+          | succ m =>
+            cases m with
+            | zero => exact Or.inr (Or.inr rfl)
+            | succ _ => simp [outColumns] at hd
+      rw [hcompact]
+      simp only [List.append_assoc]
+      rcases hmatch with rfl | rfl | rfl
+      · simp only [outColumns, Option.some.injEq] at hd
+        subst hd
+        simp only [outClearLen] at hclr
+        simp only [OutWire.jOutRetainedRead, ZK60.J.Blk.rdRestore, hext]
+        rw [Rd.bnd_of_ok (rdBytes_enc clearBytes _ _ hclr),
+          Rd.bnd_of_ok (rdU32_leBytes packed.length hlt32 _),
+          Rd.bnd_of_ok (Rd.guard_enc (c := extent < packed.length) _ (Nat.not_lt.mpr hcap)),
+          Rd.bnd_of_ok (rdBytes_enc packed suffix _ rfl)]
+        simp [expandOut, outColumns, digOf?_toList, hexp, Bind.bind, Except.bind]
+      · simp only [outColumns, Option.some.injEq] at hd
+        subst hd
+        simp only [outClearLen] at hclr
+        simp only [OutWire.jOutRetainedRead, ZK60.J.Blk.rdRestore, hext]
+        rw [Rd.bnd_of_ok (rdBytes_enc clearBytes _ _ hclr),
+          Rd.bnd_of_ok (rdU32_leBytes packed.length hlt32 _),
+          Rd.bnd_of_ok (Rd.guard_enc (c := extent < packed.length) _ (Nat.not_lt.mpr hcap)),
+          Rd.bnd_of_ok (rdBytes_enc packed suffix _ rfl)]
+        simp [expandOut, outColumns, digOf?_toList, hexp, Bind.bind, Except.bind]
+      · simp only [outColumns, Option.some.injEq] at hd
+        subst hd
+        simp only [outClearLen] at hclr
+        simp only [OutWire.jOutRetainedRead, ZK60.J.Blk.rdRestore, hext]
+        rw [Rd.bnd_of_ok (rdBytes_enc clearBytes _ _ hclr),
+          Rd.bnd_of_ok (rdU32_leBytes packed.length hlt32 _),
+          Rd.bnd_of_ok (Rd.guard_enc (c := extent < packed.length) _ (Nat.not_lt.mpr hcap)),
+          Rd.bnd_of_ok (rdBytes_enc packed suffix _ rfl)]
+        simp [expandOut, outColumns, digOf?_toList, hexp, Bind.bind, Except.bind]
+
 end ZK60.Lib.SegmentRun.JHonest.RetainedFrontier
