@@ -370,4 +370,33 @@ theorem retainedOutc_envelope_counts :
       jOutWirePrefix g + (m + 4 + 75488) + (a + 4 + 206624) + (h + 4 + 130096) = 2053620 ∧
       2053620 + jointWireLen shield3bOutJointGeo + 32 = 2702052 := by decide
 
+/-- Helper exposing `decodeJointOut` when the underlying `decodeJOutEndpoint` steps succeed
+and `decodeJoint J jointBytes = some (first, tail)` (append-only). -/
+theorem decodeJointOut_of_eq (g : StageGeom) (J : JointGeo)
+    (expand : ℕ → List UInt8 → List UInt8 → Except String (List UInt8))
+    (binding start : Dig) (bytes : List UInt8) (s : StageSeg)
+    (jointBytes : List UInt8) (first : LaterP) (tail : LaterTail) (endTag : Dig)
+    (hJoint : decodeJoint J jointBytes = some (first, tail))
+    (hEnd : decodeJOutEndpoint g (jOutWireGeomOk g) (jOutWirePrefix g) (jOutWireLimit g J)
+      (jointWireLen J) 32 (jOutRetainedRead g expand)
+      (fun b => if b = jointBytes then .ok (DecodedOutAttachment.mk b first tail) else .error "")
+      binding start bytes = .ok (s, DecodedOutAttachment.mk jointBytes first tail, endTag)) :
+    decodeJointOut g J expand binding start bytes =
+      .ok (s, DecodedOutAttachment.mk jointBytes first tail, endTag) := by
+  unfold decodeJointOut
+  unfold decodeJOutEndpoint at hEnd ⊢
+  split_ifs at hEnd ⊢ with h1 h2
+  simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at hEnd
+  obtain ⟨hr, hhr, body, hbody, pa, hpa, ph, hph, pm, hpm, po, hpo, att, hatt, pr, hpr, pt, hpt, hrest⟩ := hEnd
+  split at hpr
+  · rename_i hEq
+    subst hEq
+    have hpr' : pr = DecodedOutAttachment.mk att.1 first tail := (Except.ok.inj hpr).symm
+    subst hpr'
+    have hAtt : decodeJAttachment J att.1 = .ok (DecodedOutAttachment.mk att.1 first tail) := by
+      simp [decodeJAttachment, hJoint]
+    simp only [hhr, hbody, hpa, hph, hpm, hpo, hatt, hAtt, hpt, Bind.bind, Except.bind]
+    exact hrest
+  · cases hpr
+
 end ZK60.Lib.SegmentRun.JHonest.OutWire

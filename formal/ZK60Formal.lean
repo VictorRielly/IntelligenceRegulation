@@ -884,3 +884,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackEndpoints
 import ZK60Formal.Lib.SegmentRun.JHonest.RunReplay
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
+import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadback
