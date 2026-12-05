@@ -440,6 +440,18 @@ CtrJ.hc2_bat`, `hok* := LaterCtr.ljHok`, `hT := LaterTgtJ.ljT_exec`; side events
   (`LaterBaseRd`: geometry, data root, mask root, then the targets absorb at `aB`), and BASE reads `Mn` only after
   round 0 (`lf_lbaseSt_congr`), i.e. after that absorb is logged; W2's statement root is in the first rung (before `s`).
 
+* **FINDING (hfam at J, W2's statement reader; needs a choice).** `FirstFS.JFam` (and RunFS's `hstab`, which
+  `RelInstB.jrun_rel_instB` asks for EVERY `ds`) admits `ents it ds` with MORE digests than the step's width; for an
+  absorb step `contN` repeats the absorb, so a family reading can be `tau' ++ [abs x, abs x]` with `abs x` unlogged.
+  `LaterW2X.w2X` reads the W2 root at `a2 - 2` and `w2Dat` reads the log at it; at `|tau| = a2 - 2` (allowed when
+  `s <= a2 - 2`) that root is the unlogged `x`, so cut readers move with a longer log and `hfam` can fail there.
+  Options: (a) the later window's start `s := a2 - 1` (then the root at `a2 - 2` lies in the logged `tau`; requires
+  `lK_ev`'s `hhd` at that `s` on `c_T`: the first `s` heads must give at most `s` entries, to be checked since the
+  first rung has wide squeeze steps); (b) the closure lane restricts `hstab`/`JFam` to `ds.length <= S.wd it` (the
+  round bound draws only `List.ofFn b`, `b : Fin (S.wd it) -> Dig`), a weakening of a premise; then an absorb step
+  adds one entry and every header root at `<= a - 2` is logged. Recommended (b) if RunFS uses `hstab` only at whole
+  steps; (a) otherwise.
+
 **Session 12 NEXT (in order).** (1) Finish `hfam` at J: define the later readers as cut readers on the keyed forest
 (`Vn`/`un` at W2's round `k + 1` label, `Dn` at W3's, `Mn` at BASE's mask-root label, `dat` at the W2 statement's
 root; template `Vx.Vw2J`, `gYlog`, `cutAt_proverLog_stable`), a forest twin of `nest_chain_absorb_logged` (an absorb
