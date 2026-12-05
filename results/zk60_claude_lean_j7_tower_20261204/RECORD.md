@@ -263,6 +263,24 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   met at `s = 2`, and `[]` on a three-head output at `n = 2`). Rulings (Neon 02:53:00Z): `hsq` and "header absorbs not
   hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts).
 
+* B4 seventh piece (session 6, `Widths.lean`, record item 3 (b)): **one width function `wJ`** for J's first-rung
+  window: runs from `M`'s counter `cM` = `pr.ns` (M's `1, 2S+2, 64`), the bind's `wT` draws at **`cB = cM + 2S + 67`**,
+  a gap run `g`, `kr + 1` width-1 runs (`ε` and the fold rounds of the rung, at offset **`oJ = cB + wT + g`**), the
+  positions' `m2` and the BAT's `wB` squeezes; `offJ kOpen oJ` (`oJ` on `K_open`, `0` elsewhere). Lookups `wJ_lt`,
+  `wJ_r0/_r1/_r2` (as `JMProf.W` on and below `M`), `wJ_cB`, `wJ_open`, `wJ_pos2`, `wJ_bat`, `wJ_pos`, `wJ_le` (premises
+  `hp`: the four widths positive; `h64`: `oJ + kr + 1 + m2 + wB < 2^64`). Step parses: **`stpOK_vSJ_bind(_off)`** (J's
+  run through `M`, any absorbs, one run of `wT` squeezes: `blockRun_nest`'s `hok` at `ss = vSJ ++ ab ++ [sq wT]`;
+  premises `hsq` (NAMED, Neon 02:53:00Z) and `hsh` as `JBlockM.stpOK_vSJ`), **`stpOK_rung(_off)`** (`rungStps`:
+  absorbs, `ε`, `kr` fold rounds `foldStps`, absorbs, `m2` positions, absorbs, `wB` BAT squeezes, under `wJ` at
+  `c + oJ`). Facts read off the executable (`B6bFirstExec`, `B6bTowerExec`, `ExecTranscript`): `challengeFp2` is ONE
+  squeeze; `advance` is one absorb then one squeeze; `challengeIndices` = `idxLoop` takes `⌈checks/4⌉` squeezes with no
+  rejection (fixed count); the BAT's `draws` absorbs its label then `1 + 2·|gens|` squeezes; the anchor and context
+  transcripts (key `K_open` too) only absorb. So `m2 = ⌈checks/4⌉`, `wB = 1 + 2·checks`, `wT = |va| + |vh|`. Note for B7:
+  `bindBlock` draws on the block transcript ITSELF (not a clone), so the block transcript's later squeezes continue
+  from `cB + wT`; the gap run `g` must then be chosen to match the later rungs' first run (or B7 uses its own `W`).
+  Witness `JTowerSound.Widths.nonVacuity` (a rung run with `m2 = 2` parses under the fixture's widths, with `m2 = 3`
+  it does not). No probability bound.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
