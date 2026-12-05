@@ -907,6 +907,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCap
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCvSt
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCvH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCapJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCapLS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
