@@ -1,5 +1,5 @@
 /-
-D102 step 7, lane J7 tower soundness, record item 2 (c), the PER-CLAIM table identity (session 22): **the tie's
+D102 step 7, lane J7 tower soundness, record item 2 (c), the PER-CLAIM table identity: **the tie's
 coefficient table of a claim through J's layout IS the table of the claim's executable terms**, part by part.
 
 Both sides are tables on J's cells (row bits, packed column). The legacy side (`ClaimW.legTab`) collects a part's
