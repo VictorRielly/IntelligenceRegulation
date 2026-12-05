@@ -810,3 +810,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.WireRun
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedEndpoints
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledProducer
+import ZK60Formal.Lib.SegmentRun.JHonest.ProverCommit
+import ZK60Formal.Lib.SegmentRun.JHonest.ProverTower
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockFirstWire
+import ZK60Formal.Lib.SegmentRun.JHonest.ProverBlockTower
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBackend
