@@ -1404,6 +1404,8 @@ theorem exists.
   recorded values), then (g)'s `hdrop` by `WinNest.cChain_rel`; meanwhile the (g) parts not reading `hdw`: the bind
   reading `τB` (heads from `BindHd`: `nHeads key 0 (vSJ pr o ++ Y) ++ r`) a prefix of the nest reading `τN.take J.a₂`
   (same root, related heads up to the bind's squeeze; `cChain_forest`, `WinNest.cChain_rel`), hence `hrun` by
+  [NOTE: `BindHd`'s `Y` is only parse-constrained; the prefix needs `Y = bindAb o ++ [.sq wT] ++ Y'` (a named head-form
+  premise for closure B's bind heads), and `τN`'s first segment is `seg1` of `segsJ` (`SegJ.lean:198`)]
   `childX_prefix`; data `hd`/`hu` (`hrd_jB`'s second conjunct), `hy` (`gYlog` stability); (2) joint witnesses
   (`handCt`, FirstCtCarry/Cov/Rep, `hcFirst_jB`); (3) item 4, B8; (4) census bound against ConstJ's `sideN` budget
   (later lane's answer to 12:52:04Z not yet posted at 13:07Z).
