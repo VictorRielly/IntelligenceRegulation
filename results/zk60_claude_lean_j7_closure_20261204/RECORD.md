@@ -1679,9 +1679,33 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
   `bi := jb4At .. G k`, `hrun`/`hlog` immediate by `CBKind.cbRet_run` / `cbRet_log`); `hcSc` CLOSURE B
   (`CBKindJ.cbSc_cover4` literally); `hcFirst` TOWER LANE; `hcLater` LATER-RUNG LANE.
 
+* **`KeySepJ.lean`** (commit `911f704f4`, root `af9f2d183`; gate j7c-g81): hsep DISCHARGED by computation. A probe showed
+  the kernel evaluates the library's executable BLAKE3 (`ExecBlake3.Blake3.deriveKey`) quickly (`decide +kernel`, one
+  key in seconds; no axiom). `ksDerive`, the four contexts, J's three profile strings (block `.../shieldstral-3b-t128-
+  lh24-w16b6b/2`, `OPENING_PROFILE`, `JOINT_OPENING`), `jMaskTagJ`, `jKsJ` (run key, kOpen, kJoint); the six pins
+  `lit*J` (= results/zk60_claude_keysep_j_20261205's values) with `lit*J_lit` by `decide +kernel`; **`keySep_J`**;
+  **`hsep_J`** (premises `hV : V.maskTag = jMaskTagJ`, `hKs : ∀ k, Ks k → k ∈ jKsJ`: value equations of the installed
+  record / J's forest key set). Failure fixture `fxKs_dup`. Not covered here: the tower's role tags (`V.tags r`), which
+  `hsep` does not ask for; the 8B J profile (`private-block-llama-3-8b-...`), same pattern if needed.
+
+* KeySepJ gate j7c-g81 PASSED (4607 jobs, 412 witnesses, 1143 modules / 42,628 declarations, SHA-256
+  `1d6deb202cccd95e8850202afefda7e8e27484d6ec4c45506bc8020828d01d1a`): `decide +kernel` adds no axiom.
+* Coordinator ruling 12:17:22Z (closure B's FINDING 13 (i): `vOCJs` drops every block's final operations, so OUT-C's
+  operations cannot be read from its output). **`VSingF.lean`** (commit `6b28a85e3`, root `00380e511`; gate j7c-g82 PASSED, 4608 jobs, 413 witnesses,
+  SHA-256 `23a49a95ddb1cc06d7dfaff70c006209c6e0dfe4d75642d01c2c36d384eaacc0`):
+  `spStepF`, `spLoopF`, **`spLoopF_run`** (value: `jcLoopOC`'s state, `spLoop`'s `JOut`s, block `j`'s final operations
+  `((jcLoopOC … x (j+1)).run G).2`), `outOCF`, **`vSingOCF`** (value type `((JOuts, OUT-C decode), per-block final
+  operations, operations after the last block)`), `jcFinOC … n segs` (jcRepOC's twin: the loop to `n`, then its
+  operations), **`vSingOCF_fst`** (= `vSingOC`), **`vSingOCF_fin`** (block `k < nb`: `jcFinOC … (k+1)`),
+  **`vSingOCF_last`** (`jcFinOC … nb`); at J **`vOCJsF`**, `vOCJsF_fst` (= `FinJ.vOCJs`), `vOCJsF_fin`, `vOCJsF_last`.
+  Fixtures `fxFinLoop_run`, failure `fxFin_ne`. NOT yet proved: `vOCJsF`'s log equals `vOCJs`'s (same queries; needed
+  if the run prover becomes `runP Adv vOCJsF`), and its query bound.
+* Same ruling: closure B's hwin choice (one chain per window) accepted; the final assembly must show `nR + nV ≤ qa` at
+  J's numbers or account for `Bv` in the constant.
+
 ### Plan (ordered, next session)
-1. `hsep` (KeySep at J): kernel evaluation probe of `Blake3.deriveKey` (`decide +kernel`) on one derived key; if out of
-   reach, FINDING with options (pinned literals + executable check, or a named premise).
+1. (hsep done.) `vOCJsF`'s log = `vOCJs`'s log and `vOCJsF`'s bound (`bVJ`), if closure B's OUT-C twins need the run
+   prover over `vOCJsF`; the `nR + nV ≤ qa` / `Bv` accounting at J's numbers.
 2. Item (C): `rep` (run root `(cR, hdsR G)` from closure B's `zhJ_parse`, c_T chains via `HListG`, anchor and plan
    roots), `hℓr`, `hrep`, `hc`, `hcst`, `hlH`, `hlIn`, `hB`.
 3. `hopsA` for `jcCsIO4_run` at `vOCJs` (the replay's block operations after `Rt.preOps`).
