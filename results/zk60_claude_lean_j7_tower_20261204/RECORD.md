@@ -1185,6 +1185,44 @@ theorem exists.
   (or `none`, `child_none_false`); the end escaped from `batChain_JV` (BAT alive at the end on the accepting run);
   side events: `EvFirstAH` (FirstVJ) and NoColl of the run's log (a collBound term per window or one shared). (4) item 4
   (whole-chain fixture), B8.
+* Session 31 (merged origin/perf/zk-batch-optimizations at e673b3185, claude/lean-j7-fourcut through 3a278a6eb
+  (LaterMem, LaterFamJ, LaterEvJ), claude/lean-j7-stages through 86294b195 (CBRun, CBBR), claude/lean-j7-closure
+  through de99b4486 (TailRepG, VSing); all clean, merge commit ab2176c15).
+  **Item 1 DONE** (`FirstCtStab.lean`, commit 976daafb0): the c_T window's `hstab` in the restricted form (ruling
+  (a')): `gyF_fam` (the W2 log reader `gYlog (absLbl lbl2) rootOf xW2 (proverLog A P)` frozen on the forest's step
+  family when round `kr + 1`'s label is `keyBytes k ++ lbl2`; forest twin of `FirstNest.hgy_nest`; `absLbl_of_absK`),
+  `childT_st_eq` (the child's state agrees under two logs given the cut readers at the parent message and the W2
+  message agree), `ct_cut` (`LaterCut.cutRd_hdr` at position 0, needs `0 < |tau|`), `ct_head_mem`, `ct_bat_mem`
+  (members pairwise `LMemEq2`), **`ctFam`** (`hfam` via `lf_fam2`, premise `hgy` for every squeeze width),
+  `ctFam_log` (`hgy` discharged), **`ctW_stab`**, **`ctW_stab_log`** (RunFS's `hstab` at an `IsLWinK2` window with
+  schedule `csT`, premise `1 <= sEnt`). KERNEL NOTE: never let the kernel compare two members at different logs
+  (`(childT P).a` against `(childT P').a`, `rfl` for their `R`): the failing structure comparison unfolds the rung's
+  whole state (deterministic timeout); go through the `rfl` field lemmas `childT_a`, `childT_hR`, `headCt_a/R/St`,
+  `batCt_a/R/St`.
+  **Item 2 DONE** (`FirstCtRun.lean`, commit c490aa4c4): `traceBackF_cut` (none, or the chain with every query in the
+  sub-log), `trRd_uniq/some`, `parRd_uniq/some`, `cutL_sub`, **`stM_uniq`** (no collision in a log holding the cut:
+  the statement behind a parent naming the plan's last digest is `childX` of the run chain's reading or `none`),
+  **`stM_some`** (the three chains' queries in the cut, no collision there, fuel: it IS that `childX`).
+  **Item 3 STOPPED: FINDING 10** (coordination entry of this session): the START of the c_T window is covered with
+  NoColl only (`stM_uniq`; `none` is a false start), but the END (the BAT member alive on the accepting run) needs
+  `stM` at the end log to be `some` the true statement, i.e. the plan, anchor and run chains in the cut (the log before
+  the FIRST keyed absorption of the parent digest under the parent label). (i) with `A` the block prover alone a prover
+  that never queries those chains gives `none` at the end: `A` must be the prover followed by the verifier
+  (`runP Adv vOC`, whose replay logs the chains); (ii) an adversary query absorbing the parent digest before the plan's
+  last query is logged moves the cut earlier: a GUESS. A verifier-part cut is NOT frozen (`hstab` quantifies over logs
+  whose c_T queries may be the adversary's), so it does not remove (ii). Recommended option (a): a shared side event
+  "guess" = `FSRbr.FreshHitQ` with targets `RunFS.tgtF` (the digest a query links from) plus the digest it absorbs
+  (`LaterFamJ.absAny`), at most `2 (t + 1)` per position, bounded by `FSChain.freshHitQ_prob_le_gen`
+  (`sum_{t < T} 2 (t + 1) / |Dig|`), with an `inorder` lemma (no guess: the query answering a named or absorbed digest
+  is asked first, as `FSChain.inorder_step`), hence the three chains lie in the cut; then `stM_some` at the end.
+  **Session 31 NEXT (after Neon's ruling on FINDING 10):** (1) under (a): `FirstCtOrd.lean`: the targets, the
+  `inorder` step for absorbed digests, "no guess and NoColl: the plan/anchor/run chains of the verifier's replay lie in
+  the cut" (premises: the chains' queries in the run log, `hrep`-style), the bound and its fixture; (2) the hand-off
+  contrapositive on c_T (a `JFirst.hand` twin with `stM`), `datLog` on the cut equal to the full log's at the bind's
+  roots (`ExtractW16Chain.cutAt_append`; the roots are absorbed before the parent), the BAT alive at the end from
+  `batChain_JW` (nest chain) carried to the c_T reading; (3) the cover `hacc` at `.first` with `bnd := bndOf (evWin ..)`
+  (`bindJ_cover`), side events NoColl (`SharpFS.NoCollL`, the shared `collBound` term), guess, `EvFirstAH`; (4) item 4,
+  B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
