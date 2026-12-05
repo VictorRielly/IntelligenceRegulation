@@ -1602,3 +1602,45 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    (`VPos.jOpsOC_posOK`, `VInJ.jcIn_full`), `hB` (`VPathJ.pathF_full` + `SrcSkip.jcSrcOCs_posOK` +
    `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG`); `hrep`; `hsep` at J's keys.
 4. The four-cut `JRelD4` twin (Neon 11:22:30Z item 4) so `CBIO.cbHcsIOW` discharges `hcsIO`, with closure B.
+
+## Session 31 (2026-12-05): hBr DISCHARGED at the deployed verifier (BrVJ); item 3 first piece (InvR)
+* Merged `origin/perf/zk-batch-optimizations` (cc66f817c), `claude/lean-j7-stages` (d8a4b13ea: CBEvR, CBHdr, CBHdrJ),
+  `claude/lean-j7-tower`, `claude/lean-j7-fourcut`: all clean. `sol/lean-j8` not needed: `RunPub` (this branch) already
+  has `runStepsPub` / `stageStepsPub` and their `rfl` field lemmas.
+* **`BrVJ.lean`** (`2bf7e6793`, root `b00489d0a`; gate j7c-g78 PASSED, 4596 jobs, 401 witnesses, 1132 modules / 42,461
+  declarations, SHA-256 `41182b4f49fa4e16d1bee4532697eac4be45d96a7a4c546559ed70012e4615b7`): `jDecRef_iR`,
+  **`jcBlkRep_iR`** (JcBlkRepH at `iR V Ic` for `blkOCJ`; `jcInst_blkRepHG` is generic in the run record, so no
+  `blockRunUn` transfer was needed), **`jcInst_hfitBG`**, **`jcBrV`** = `FinJH.jrun_JH`'s `hBr` exactly (fH := the
+  installed rung `(jcFirstOCJ V.tags (blockFirstGeometry ..) V.blockKey V.nttLog true).fH`; `iBT V` is that tower by
+  `rfl`). Premises: `hhf`, `hL20`, `hJ : V.blocksAt = jInstJ tag .. srcEval V.tags V.blockKey V.nttLog first0`
+  (`shieldPublic_jInstJ`: holds at `shieldPublic P R` by `rfl`), `hjp`, `hhl`, `hbiA` (block `k`'s prover is
+  `jcProver Adv (fun segs => (vOCJs .. segs).bind (ret ∘ projOut o0 k))`). Fixture `fxInstV_fail`.
+  Lesson: `jhdrOK_of_replays` / `jcRepOC_runH` do not infer `JT`, `J`, `tags`, `cfg`, `first`/`fH`, `l`, `segs` from `T`
+  (whnf timeout); pass them by name.
+* **`InvR.lean`** (`86a2e3711`, root `13ff89338`; gate j7c-g79): `AtP` (the transcript after the items of `pre` on a
+  listed chain, counter `opsCtr 0 pre`, queries in the log), `atP_mono`, `trp_imp`, **`trp_opsP`**, **`trp_newP`**,
+  **`hposN_JR`** (`hposN_J` with `InvN/InvS/InvJ := AtP` at the run root `(cR, hdsR)`: hNew, hHdr, hIn (cap by
+  `jcIn_full`), monotonicity and skip DISCHARGED). Left of hposN: `hc`, `hcst` (run root listed, its start query),
+  `hlH`, `hlIn` (listing prefix facts), `hB` (block computation keeps `AtP` on `PathF`). Fixtures `fxAtP_ok`, `fxAtP_fail`.
+* Coordinator notes (11:4x): N1 drop the duplicate RunAcc premise in the next covers twin; N3 use `RunPub.stageStepsPub`
+  in any WireVerifyH twin; N4 checked (quantification over every oracle inside prH / JcBrH); hsep: discharge KeySep at J
+  by computation on pinned derived keys (cf. results/zk60_claude_keysep_j_20261205), or a FINDING if BLAKE3 is out of
+  reach; N2 the final assembly must bound Σ_w Pr[Xw w] by the per-kind terms.
+
+### rep, and the tower lane's input
+* `rep G` lists: the run root `(cR, hdsR G)` with `hdsR G` = closure B's parse (`CBHdrJ.zhJ_parse` / `CBRun.wRun`) of
+  `opItems 0` of the run's operations at `G` (header, bind + IN-C, then each block's `jStageOps ++ jBlkOps` on the path);
+  per block with `FirstGd` and an accepted claim batch, `(c_T, hdsT)` (`TailRepG.HListG`); the anchor and tower-plan
+  roots' chains (`TermPos`: `anchorOps`, `ctxOps`).
+* For the tower lane: "the plan and anchor chains are among the verifier's logged chains" is `(cA, hdsA) ∈ rep G` and
+  `(cP, hdsP) ∈ rep G` by the DEFINITION of `rep`, and then `hrep` (every query of every listed chain is in
+  `Adv`'s log ++ the single pass's log) gives the logging; `hrep` is discharged per chain by the `AtP`-style invariant's
+  query clause at the chain's end (for the run root: `AtP`'s last conjunct after the whole run).
+
+### Plan (ordered, next session)
+1. `hlH` / `hlIn` / `hc` / `hcst` at `rep` (define `hdsR` from the run's operations at `G` via closure B's parse; the
+   prefix facts are then `opItems_append` + the parse's item equation).
+2. `hB` at `AtP`: `blkOCJ`'s run-chain part (`jStageOps`, `SrcSkip.jcSrcOCs_posOK`, the tower ops back on the run chain)
+   with `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG` for c_T / anchor / plan; `VPathJ.pathF_full`.
+3. `hrep`, `hℓr` (FINDING 9 (b) bounded windows), then `hsep` by computation at J.
+4. The four-cut `JRelD4` twin for `hcsIO` with closure B (`CBIO.cbHcsIOW`); covers twin without N1's duplicate.
