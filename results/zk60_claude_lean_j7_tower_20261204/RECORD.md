@@ -172,6 +172,31 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   Gate j7t-g6 PASSED (build 4228 jobs, output SHA-256 `54a853dce358...`). Root import to add at merge:
   `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstData`.
 
+* B4 second piece (`Lib/SegmentRun/JTowerSound/FirstNest.lean`, session 4): **`first_fs_nest`**, `first_fs` on J's
+  nest chain from the block's start (`nestEncB R key domain ..`) with ALL its chain premises discharged: `hS` by
+  **`stepsK_ok`**, `hdat` by **`hdat_nest`** (log table with the RUN's reader `absDigC (chainEncB key ..)`), `hgy` by
+  **`hgy_nest`** (W2 message `gYlog (absLbl lbl) ..`). Reader mismatch settled: the nest's items are read WITH their
+  keys (**`toTK`**: a `std` absorb's label is prefixed by `keyBytes` of its key; `toTN` forgot it, so a header could
+  not tell the block transcript's root absorb from a child's); `nestK_entry_std` (an absorb of 32 bytes under
+  `keyBytes k ++ lbl` is the `std` absorb keyed `k`, any label, no rekey premise), `absDigC_nest_std` (the run's
+  reader reads that query as the root), `rootIn` (a statement reader taking roots from the header's first `s`
+  entries; meets `hroot_nest`'s reading premises `haR`/`hhR` by `rootIn_mem`). `hgy` needed one more fact:
+  `cRd_msg_sq` (a completed round's message is an absorb FOLLOWED by a squeeze) and `jfam_msgSq_mem` (on a
+  step-family reading such an absorb is in the LOGGED chain: the unlogged step is all absorbs or all squeezes). Astra
+  posted a parallel `root_in_log`/`headerItem` (log 02:11:14Z, /private/tmp, not imported or copied): same obligation,
+  a projection keeping only reserved-root payloads keyed; `toTK` keys every `std` absorb.
+  **New B4 finding (W consistency):** every `new_tagged` transcript restarts its squeeze counter at 0, and the reader
+  widths `W : UInt64 → ℕ` are indexed by the counter alone, so the bind's wide round (main transcript clone, counter
+  `c_b`) and a child rung round (key `K_open`, small counters) share one `W` with the block header's width-1 squeezes
+  at the same counters: the step parse (`tRem`) of J's real chain fails unless the counters are separated. Fix
+  (next piece, small): a counter offset per key in `toTK` (`squeeze c` under key `k` read as `squeeze (c + off k)`)
+  and a matching `Steps` whose widths read `toTK` (StepsOK needs no counter arithmetic).
+  Gate j7t-g7 PASSED (build 4255 jobs, NONVACUITY OK 60 owned typed witnesses, AXIOMS OK 791 modules / 34,085
+  declarations, only the three standard axioms; output SHA-256 `b3b35a6c9909...`). Name scan: all 29 names new. Root
+  import to add at merge: `import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNest`. Astra's `block_root_positions`
+  (log 02:18:30Z: the A/H root reads at offsets 0 and 10 of `jRootOps`' 16-op header) is for the inclusion step; not
+  yet copied.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
