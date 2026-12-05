@@ -549,6 +549,37 @@ LaterPos.ljSix_pos` at the cut readers) or a side event: W2's/W3's Merkle extrac
 the c_T chain identification (`pre`, `K2`, `K3`, `KB` as the keyed trace of the run's c_T steps) and from closure B
 the window's `heads` on c_T.
 
+* Session 15: no ruling yet on session 14's hand-off question, so the lane proceeded. Merged
+  `origin/perf/zk-batch-optimizations` (e673b3185), `claude/lean-j7-tower`, `claude/lean-j7-stages` (closure B) and
+  `claude/lean-j7-closure`, all clean (merge head 12181670e).
+* L32 (`LaterCovJ.lean`, commit `b3db21071`; root import `92d084f4c`; gate j7l-g31 PASSED: 4578 jobs, 383 owned witnesses, AXIOMS OK 1114 modules / 42117
+  declarations, J4/J5 corpus OK, 0 warnings, `zk_j7l-g31.out` SHA-256
+  `66779031f393253a9e977e3822acf7bb5d8bca7d7cad82481693023c3be29270`): **`cov6`** (an event implied by
+  six links holds, or a link fails) and **`ljCoverJ`**, THE COVER at J's later window at the cut readers (`ljCsF`'s
+  `Vn`/`un`/`Dn` := `cutRdD`, `Vr`/`ur`/`Mn` := `oRd`, `zOf hdr := absAt hdr (aB - 1)`): on the executable's accepting
+  first rung, W2, W3, BASE (`ljSix_pos`'s named facts WITHOUT `hT`, `hD`, `hM`; `hT` is `ljT_exec`'s conclusion) and
+  the window facts (`hwin : IsLWinK2 .. ljCsF ..`, `hsh : HdShape`, `hτC` the chain reading is `τ`, `hgd`), either the
+  window's RunFS event (`ljEvJ`) or one of the SIDE EVENTS `¬ hF2`, `¬ hUu2`, `¬ hF3`, `¬ hUu3`, `¬ hD`, `¬ hM` (shapes
+  verbatim in the file: the extracted W2/W3 table and U row at the drawn positions vs `gens2`/`gens3`'s folded and U
+  values; BASE's extracted data row at W3's message and mask row at `absAt (bHd ..) (aB - 1)` vs the opened `c.d`,
+  `c.m`). The window order and `1 <= a2` are DERIVED from the positions and `lStps_len`. The key offset `offK` of
+  the keyed traces is kept apart from the forest's `off` (equal at J). Fixtures `lcv_side`, `lcv_fail`.
+* L33 (`LaterDecJ.lean`, commit `c55e3fd0a`; root import `2a0a923bf`; gate j7l-g32 PASSED: 4579 jobs, 384 owned witnesses, axioms OK, J4/J5 corpus OK, 0
+  warnings, `zk_j7l-g32.out` SHA-256 `f1bc44fd3a104cc376a3438d571a095d178f87c2c944293592a3bacf518ecd28`): `RepParts`, `rep_parts`, `lj_dec` (the accepted `laterChain` gives `hR2`, `hR3`,
+  `hvB` and both replays' fold/positions/columns in `ljCoverJ`'s form).
+
+**Session 15 NEXT (in order).** (1) The side events' inclusions into the Merkle extraction failures at
+`absOf := absAny` (`B6bFirstW2.firstW2_extract_fail` shape, tags `.w2` for W2, W3's role for W3, the base and
+`baseMask` roles for `hD`/`hM`): outside those events every column `laterCols` / `verifyBase` authenticates is the
+extracted one (`role_auth_eq_extracted`), so the links hold once the extractors `xVr`, `xur`, `xVn`, `xun`, `xDn`,
+`xMn` are fixed as the tables of the extracted columns (`w2ColX`-style) and the fold of an extracted column equals
+`laterCols`' folded value. The choice of those extractors (shared with `evLaterW2`'s `Vw2`, so that `hng` follows from
+`evLaterW2`'s `¬ BatchGood`) is closure B's / the tower lane's; post it as a question. (2) Item 2's named inputs on
+`c_T`, still OTHER LANES' data: `hK2`/`hK3`/`hKB`/`hτR` with `hτC` (the tower lane's identification of the c_T chain as
+`pre ++ K2 ++ K3 ++ KB ++ ZZ`), `hsh` via `BindEvJ.hdShape_lift` (closure B's heads on c_T), `hwin` (closure B's
+window), `hgd`, `hpre`, the widths `hok2`/`hok3`/`hokB` (`LaterWidths` under `wJL`, closure B's `wRun_wJL`), the first
+rung's reading links `hrd`, `hcx` (`LaterHrd`), and `hng` from `evLaterW2`.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
