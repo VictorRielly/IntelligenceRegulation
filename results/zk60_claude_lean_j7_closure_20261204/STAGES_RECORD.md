@@ -178,3 +178,55 @@ has fixed positions, so:
    `stgLkSqV`/`stgDefSqV` round lemmas) through `Lib/FSChain`.
 3. the composed bound with explicit errors; fixtures with a bad-event member evaluated below 1.
 Then S5 (OUT-C after its head) as planned above, consuming Sol's `decodeJointOutBytes` and `Bookends`.
+
+## S4a (session 4, 2026-12-05): the stage readings on J's run, `hpos` and `hX` discharged
+Base: main line merged first (fast-forward to `ff7cd7935`). `bf42e6172` adds `Stages/RunRd.lean` (namespace
+`...Stages.RunRd`); `bb3b325fc` touches ONLY the root import line.
+* `jcsr_preOps0` (J's operations up to IN-C's end = bind prefix ++ `Rt.inOps`), `jcsr_bind_fit`.
+* **`jcsr_inc_rd`**: on every `JTrace` and every tail `rest` within `L`, `opTrace (Rt.preOps mS T 0 ++ rest)` is a
+  `StgRd` of IN-C with header `Rt.bindPre T ++ jIncFrameOps Vi` (`Rt.hdr.length + 4` operations), core
+  `T.inSeg.1.core`, `Pof ch := Vi.bp (incCtx Vi.pub ch)`, `m := incHeadDraws Vi.pub`, `bga` zero. Premises: `hin`
+  (`Rt.inOps` is IN-C's step list: `rfl` at `jRtInst`), `hcan` (canonical core).
+* `jcsr_canon_in`: `hcan` from J's decoder `jDecIn` (`jTrace_decIn`, `decodeJointIn_stage`, `rs_decodeStage_canon`).
+* **`jcsr_hX`**: on any list `Rt.bindPre T ++ rest`, `jXv xJ Rt.rootPos (view) = jcXr …` (`jXv_run`, `jcXr_hXJ`).
+* **`jcsr_inc_doom_run`**: refused `jcsInRel` at `jcXr` → the IN-C reading above AND `StgDoomAtV` at that transcript
+  (hdrLen `Rt.hdr.length + 4`, pos `Rt.rootPos`); S3b's `hpos` and `hX` DISCHARGED; added `hm : incHeadDraws Vi.pub = 15`.
+* OUT-C: `jcsr_outFrame_ops`, `jcsr_outC_ok`, **`jcsr_outc_rd`** (`opTrace (preOps 26 ++ rtOutcFrame ++ stageRootOps Vo.bp
+  core 2 ++ fullOps Vo.bp 0 slots ++ rest)` is a `StgRd` of OUT-C, header `preOps 26 ++ rtOutcFrame`, hdrLen
+  `(preOps 26).length + 2`; premises `hcanO`, `hshO` (OUT-C decoder's guarantee, abstract in J1), `hfitB` (block fit,
+  `jpre_fit`'s), J's `jst_ops` instance facts `hPm`/`hgeom`/`hdecS`), **`jcsr_outc_doom_run`** (refused `jcsOutRel` at
+  `jcXr` → that reading AND OUT-C's doom; W16R2's family `F := fun _ => Vo`, so `hW` is `rfl`; S2's `hpos`, `hX`
+  DISCHARGED; premise (d) `b ≤ 1` still named).
+* Non-vacuity: `ncrView` (the view at root position `1` on a concrete bind prefix), `ncr_read`, `ncr_zero`, `ncr_one`
+  (two roots, matrices `0` and `1`), `jcsr_bind_fit` at `2^20`. S4a creates no probability bound.
+* Name scan: all 18 new declarations occur once in the tree. No `sorry`/`axiom`.
+* Gate j7s-g5 on `bb3b325fc`: PASSED (advisory skipped), NONVACUITY OK 72 owned typed witnesses, AXIOMS OK 803 modules /
+  34,486 declarations, only standard axioms; output SHA-256
+  17ebcf62babb8c3a1c113836ea05692832f85bceef92b0019dcee71816a4eae8.
+
+## Material from Astra for `hXI` / `hepX` / `hepL` (copy with attribution when used; never import /private/tmp)
+* `J7EndpointOnRun.lean` SHA-256 58a933751c5c757c3075959d088691fc60d426d4c3fbc8819f06bd3f5646aaea (log 02:39:31Z):
+  `hXI_of_closeIn` (:24), `hXI_on_JRt` (:68) (supersedes `J7EndpointHeaderRead.lean` 1d15e8d0…a8a0, 02:36:34Z).
+* `J7StageEndpointSemantics.lean` SHA-256 5b0cbaebf4e9341d15d24d101818b053d25e5822364ff62efc15501691131e97 (02:42:11Z):
+  `hXI_at_stage_prefix` (exactly `jcsr_inc_doom_run`'s cut at `Rt.preOps mS T 0 ++ rest`, `k = 0`, `tailOps = rest`),
+  `endpointClaim := claimSem U 6 8 256 (epUxV …)`, `endpointClaim_spec` (→ `hepX`), `endpointClaim_loc` (→ `hepL` for
+  every `1 < n`); header premise `Rt.hdr = clsHdrOf hw s` (`rfl` at `jRtInst`). With these `hXI`, `hepX`, `hepL`
+  reduce to `CloseIn` (`Rr := 6`). `EpOkP` and the global FS bound stay open (Astra's caveat).
+
+## S4b work order (start here next session)
+1. (small, first) `Stages/RunEp.lean`: copy Astra's three lemmas with attribution (imports `RunShieldInstP`,
+   `RunStgShieldInXRun`), then `jcsr_inc_doom_run_cl`: `jcsr_inc_doom_run` with `epX := endpointClaim`, `XI := epUxV`,
+   `tokX` the decoded message row, `hXI`/`hepX`/`hepL` discharged, `CloseIn` the one named premise.
+2. The stage prover: block 0's replay `rep 0` (closure lane, `hrep`) outputs `preOps T 0 ++ jStageOps 0 (bdig0 0)`, i.e.
+   `jcsr_inc_rd`'s transcript at `rest := jStageOps 0 …`; for OUT-C a replay of `preOps 26 ++ frame ++ head ++ slots`
+   (needs the closure lane's replay through block 26 plus OUT-C's frame/head/slots from the OUT-C segment).
+3. The FS bound of `reading ∧ StgDoomAtV` at the prover's transcript: define draws and LogUp by
+   `fs_sq_knowledge_pos` (`RelW16Pos.lean:91`, `sxs := stgDefsV … ++ [stgLkSqV …]`, `hR` from `stgDefSqV_rbr` and
+   `jcsi_lu_rbr`, `hstab` from `stgDefSqV_cut`/`stgLkSqV_cut` with every window after the root position), slots by
+   `exec_sumchecks_fs_knowledge` (`ExtractW16Slots.lean:148`) at header `hdr ++ stageRootOps`. Each needs the
+   "alive at the end" conjunct from acceptance (W16R2's `StgDefAtV`/`StgLkAtV`/`StgTermAt` facts: `stg_def_rd`,
+   `stg_lk_rd`, `stg_sl_rd`), which for J come from IN-C's/OUT-C's slot-phase acceptance (`jIncVerify_ok`,
+   `jOutcVerify_ok`) and W16R2's per-outcome algebra.
+4. Fixtures: a bad-event member with an evaluated bound below 1 connected to the composed theorem (also answers Astra's
+   02:03:12Z qualification on S2's fixture: a concrete admitted reading in the full doom event).
+Then S5 (OUT-C after its head), then `hIn`/`hOut` discharged in a `jrun_knowledge_stages` variant.
