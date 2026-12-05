@@ -1709,3 +1709,135 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
 2. Item (C): `rep` (run root `(cR, hdsR G)` from closure B's `zhJ_parse`, c_T chains via `HListG`, anchor and plan
    roots), `hℓr`, `hrep`, `hc`, `hcst`, `hlH`, `hlIn`, `hB`.
 3. `hopsA` for `jcCsIO4_run` at `vOCJs` (the replay's block operations after `Rt.preOps`).
+
+## Session 33 (2026-12-05): item 3 FINDING 15 with the prefix route (BvJ), item (E)'s `hopsA` at `vOCJs` (HopsJ)
+* Merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-stages`, `claude/lean-j7-tower` (all clean; head
+  `e1bd7a406`); `claude/lean-j7-fourcut` already contained.
+* **`BvJ.lean`**: `vSumFrom_pfx_zero`, `eR_pfx_zero` (the repeat rule), **`vTotF_pfx_zero`** (a listing whose every
+  chain is an item prefix of an earlier listed chain on the same root is charged `0`), **`vTotF_pfx`** (`vTotF … []
+  (l₁ ++ l₂) = vTotF … [] l₁` under that premise for `l₂`), **`hB_pfx`** (`FinJ4.jrun_JH4`'s `hB` at `Bv := BR`, any
+  bound on the replay listing's own charge, when the windows' chains are item prefixes of replay chains). Fixtures
+  `fxBv_dup` (a chain listed twice costs `1`, as once), failure `fxBv_one` (listed once it costs `1`, not `0`).
+* **`HopsJ.lean`**: **`jcHopsAJ`** = `FinJ4.jcCsIO4_run`'s `hopsA` at `W := runP Adv vOCJs …`, `f k := projOut o0 k`,
+  `Rt := jRtI …`, `mS := fun _ => 23`, `rest := jStageOps k (Rt.bdig G k)` (`vOCJ_proj` + `jcRepOC_runH` +
+  `BrVJ.jcBlkRep_iR`; premises `hJ`, `hhf`, `hL20` as `BrVJ.jcBrV`). Fixture `fxHops_ok`, failure `fxHops_fail`.
+### FINDING 15 (item 3, the `Bv` accounting at J's numbers; closure B's FINDING 14 is a different item): neither route the 12:17:22Z ruling (4) names meets D105
+* `CBFor2.bv_le` gives `hB` at `Bv := (nR + nV)·εmax`, charging EVERY item of every listed chain `εmax`
+  (`vTotF_le` via `fLen`). The true charge is per window and per sub-protocol round (`WinCs.csE` is nonzero only at a
+  step that starts a round; `eF` is `0` outside the windows).
+* Lower bounds at J (squeeze items only; absorbs not counted): the replay's run chain alone carries at least the
+  run's squeezes, `cIn + 1091·26 = cIn + 28,366` items (`CBHdrJ.hdrJ_sq`), so `nR ≥ 28,366`. With one chain per window
+  (`CBFor2.chsW`), each block-`k` window's heads run from the root through at least the `1091·k` squeezes before block
+  `k`, so `nV ≥ Σ_k 8·(1091·k + 1) + 5 ≈ 2.84·10^6 ≈ 2^21.4`. `εmax = max (sumRB ε) (sumT ε)` is at least the LogUp
+  window's per-round charge, `2^-102.81` (results/zk60_claude_constant_cost_20261205, table row Lk). Hence
+  `nR·εmax ≥ 2^-88.0` and `(nR + nV)·εmax ≥ 2^-81.4`, against D105's constant floor `2^-95` (evaluated `C ≈ 2^-96.15`).
+* `nR + nV ≤ qa` is not a property of J: `qa` is the adversary's query bound. As a premise it would restrict the
+  statement to adversaries with `qa ≥ 2^21.4`; the D63 form `q·2^-100 + C` must hold at every `q`, and at small `q`
+  the crude charge (`≥ 2^-81.4`) exceeds `C`. So the crude route cannot give D105's statement either way.
+* Chosen: carry `Bv` explicitly as THE REPLAY LISTING'S OWN CHARGE. `BvJ.hB_pfx` (gated, this session): if every
+  chain of the windows' listing `chs o` is an item prefix of a chain of `rep G` on the same root, then
+  `vTotF … [] (rep G ++ chs o) = vTotF … [] (rep G)` (the repeat rule `eR` charges the second listing `0`), so
+  `Bv := BR` for any bound `BR` on the replay listing's charge. `BR` is the per-window, per-round sum the constant-cost
+  analysis evaluates (`2^-96.15`), when the run chain is listed once.
+* What this needs (options for the coordinator): (a) RECOMMENDED: closure B's per-window heads are item prefixes of
+  the replay's run chain (`hpfx` of `hB_pfx`: the parse-prefix lemma closure B's 12:16:34Z choice avoided), or closure
+  B lists `chs o := ` the run chain and the `c_T` chains directly (closure B's stated alternative); then `BR` is
+  evaluated per window from the windows' round counts. (b) Keep `chsW` and accept `Bv ≥ 2^-81.4` (needs a ruling
+  against D105). Check for either: the tower windows `(k, first/bind/later)` on `cT` must hold only on block `k`'s
+  `c_T` chain (`inW`), or every block's tower windows are charged on all 26 `c_T` chains (26 × the first-rung term,
+  `2^-98.98 · 26 ≈ 2^-94.3`, over the floor).
+
+* BvJ / HopsJ: commit `8c45110eb`, root `ed8f8ecce`; gate j7c-g83 PASSED (4622 jobs; NONVACUITY OK 427; AXIOMS OK 1158
+  modules / 42,846 declarations, only the three; 0 warning lines), `zk_j7c-g83.out` SHA-256
+  `54f1fff36826dbeb03468bf8f21e3911a481d799946cef9f2065502ba4c5093a`.
+* Coordinator ruling 12:40:27Z (closure B's FINDING 14): (1) **`VLogF.lean`**: `ocBind_assoc`, `ocBind_ret`,
+  `runLog_bindRet`, `bounded_of_bindRet`; `prS`, `spStepF_proj`, `spLoopF_proj`, `outOCF_proj`, `inPre_proj`,
+  **`vSingOCF_proj`** (`(vSingOCF …).bind (ret ∘ fst) = vSingOC …` as oracle computations); at J **`vOCJsF_proj`**,
+  **`vOCJsF_log`** (same log as `vOCJs` at every oracle), **`vOCJsF_bounded`** (`Bounded (bVJ …)`: reviewer D's missing
+  lemma), **`runPF_proj`**, **`runPF_log`**, **`runPF_run`**. (2) **`FinJ4F.lean`**: `posN_port`, `hrep_port`, `wF`,
+  `runF_proj`, **`evWin_port`**, **`evWin_portJ`**, **`jrun_JH4F`** (the twin: run prover `runP Adv vOCJsF`, `Wd` /
+  `chs` on the extended outputs, `hposN` / `hrep` at `vOCJs`'s log, same bound). Port check: closure B's
+  `CBStg.cbStLk_cover` and the tower's `FirstCtDead.ctCoverJ` are generic in the output type, the prover and the
+  listing, so they instantiate at the twin directly; a prover-dependent window premise at `Ap.bind (ret ∘ f)` moves by
+  `runPF_proj` + `ocBind_assoc` (`f := f_old ∘ Prod.fst`). Not every gated cover was audited here.
+* VLogF / FinJ4F: commit `52bbef76e`, root `461bcbd3c`; gate j7c-g84 PASSED (4624 jobs; NONVACUITY OK 429; AXIOMS OK 1160
+  modules / 42,881 declarations, only the three; 0 warning lines), `zk_j7c-g84.out` SHA-256
+  `845d27b9b863dee3759063cad34907d73425433ab64f5a93f83c032376fb844e`.
+
+### Plan (ordered, next session)
+1. Item (C) at the twin (`FinJ4F.jrun_JH4F`): the run root's chain := the lifted parse (closure B's `parseR` / `liftF`
+   under `wRunJ`) of the run's final operations, read off `vOCJsF`'s last component (`VSingF.vOCJsF_last`), with
+   `hdr` kept when the IN-C decode refuses. Then: `jcLoopOC_pfx_le` (draft: the loop's operations only grow; one
+   block at a time, cases on `segs[n+1]?` and the decode, as `RepOC.jcLoopOC_run`); `AtP` pins the transcript
+   (state, counter, key), so `hlH` / `hlIn` follow from prefix facts of the final operations; `hB` needs the
+   invariant strengthened with "the state is the loop's actual state at `G`" (`hposN_J` lets `InvJ` be chosen), then
+   the per-block queries (`VPathJ.pathF_full`, `SrcSkip.jcSrcOCs_posOK`, `TermPos.jcTermOCH_posOK`,
+   `TailRepG.tailPos_firstG`) on the run chain and the `c_T` chains (`HListG`).
+2. `rep G := (cR, hdsR G) :: (c_T, anchor and plan chains)`; `hℓr` from bounded operations; `hrep` from the final
+   invariant's query clause (needs `hposN_J`'s twin also returning the final invariant).
+3. FINDING 15's option once ruled: `hpfx` for `BvJ.hB_pfx` with closure B, then `BR` evaluated per window.
+4. Instance data (`hJ`, `hjp`, `hhl`, `hjpos`, `hcs`, `hV`) and the final instantiation file at `jrun_JH4F`.
+
+## Session 34 (2026-12-05): rep's shape and the per-window split (RepJ); the constant term at J evaluated (ConstJ): 2^-95.217 < 2^-95
+* Merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-stages`, `claude/lean-j7-tower` (all clean; head
+  `996f0bf14`); `claude/lean-j7-fourcut` already contained.
+* **`RepJ.lean`** (ruling 12:48:33Z (1)-(2)): **`repJ cR cT cA cP hR hT hA hP nb`** = `(cR, hR) :: ⋃_{k<nb} [(cT, hT k),
+  (cA, hA k), (cP, hP k)]` (run chain; per block its tower chain on `c_T` (`TailRepG.HListG`), outer-anchor chain
+  (start `b6b-source-bat-outer-anchor`, key `kOpen`) and tower-plan chain (start `b6b-native-tower-plan`, key `kOpen`));
+  `repJ_memR/T/A/P`. The split: `eRW`, `eR_eq_sum`, `vSumFrom_sum`, `vSumFrom_mono`, `vSumFrom_zeroW`, `vTotW`,
+  **`vTotF_eq_sumW`** (the charge is the sum of the windows' parts), `cW` (window `w`'s charge of one chain, no repeat
+  rule), **`vTotW_le`**, `cW_off`, **`vTotF_le_win`**, `sum_repJ_blocks`, `sum_repJ`, **`hBR_repJ`** (no window rooted
+  at `cA`/`cP`; a run-chain budget `bR w` and tower-chain budgets `bT w k` bound the replay listing's charge).
+* **`ConstJ.lean`** (ruling items (2), (4)): units `uJ = 2^-128`. Per-step caps `capN` (= `εJ`, the `ε` of
+  `jrun_JH4F`): first `2^21+1`, later `2^18+1`, bind `2`, M `3245831` (`(3071/4096)^256`), Sc `6`, Rel `401`, Lk
+  `37774697` (`(|ι|+2|π|+2M)/|K|`, W16R2 T128 sizes), IO `2`; census `0`, IN-C LogUp `2^19+1`, IN-C slots/define `9`,
+  OUT-C LogUp `2^16+1`, OUT-C slots/define `25`. Per-window budgets on the replay listing `budN` (rounds x the round's
+  own error): first `10(2^21+1)`, later `9(2^18+1)+9(2^15+1)+2(2^16+1)`, M `3·3245831`, Lk `3·37774697`, bind `2`,
+  IN-C LogUp `3(2^19+1)`, OUT-C LogUp `3(2^16+1)`, census `0`; ALLOWANCE `2^20` (`2^-108`) each for Sc, Rel, IO and the
+  two stage slot/define windows (round counts not instantiated at J; estimates < 2^13). Side events `sideN` = IN-C
+  opening `17039364` + OUT-C opening `15728644` + joint tower `19648470`.
+  `sumRBn_capN = 41545287`, `sumTn_capN = 61341748`, `sum_budN = 3902934374` (`decide +kernel`); `emaxJ_le`
+  (`max (sumRB εJ) (sumT εJ) ≤ 2^-100`); **`constJ_le`**; **`rhsJ_le`** (jrun_JH4F's RHS at `ε := εJ` is
+  `≤ qa·2^-100 + 2^-95` for `qa + bV + nV + 1 ≤ 2^64`, `Bv ≤ Σ budN·uJ`, `Σ prH Xw ≤ sideN·uJ`); `hBR_J`.
+### The constant term at J (units of 2^-128; total 7,390,488,742 = 2^-95.217, 86.0% of 2^33 = 2^-95)
+| Term | units of 2^-128 | log2 |
+|---|---|---|
+| 56·εmax (εmax = sumT 61,341,748 = 26·(first + later caps); sumRB 41,545,287) | 3,435,137,888 | -96.32 |
+| Bv: Lk, 26·3·37,774,697 | 2,946,426,366 | -96.54 |
+| Bv: first rung, 26·10·(2^21+1) | 545,259,780 | -98.98 |
+| Bv: M, 26·3·3,245,831 | 253,174,818 | -100.08 |
+| Bv: later rungs, 26·(9(2^18+1)+9(2^15+1)+2(2^16+1)) | 72,417,800 | -101.89 |
+| Bv: allowances Sc/Rel/IO 26·3·2^20, bind 26·2, stage windows 3,866,630 | 85,655,610 | -101.65 |
+| side events: IN-C + OUT-C openings, joint tower | 52,416,478 | -102.36 |
+| collision terms (`qa + bV + nV + 1 ≤ 2^64`) | 2 | -127 |
+| **total** (Bv = 3,902,934,374) | **7,390,488,742** | **-95.217** |
+
+* Margin: 1,199,445,850 units (2^-97.84). The two leading terms are structural: `56·εmax` (the 56 counted position-tag
+  positions, each charged the root maximum; `sumT` is the tower root's 26 blocks' first + later caps) and LogUp.
+* What the evaluation assumes (each a named input, none a conclusion): (i) closure B instantiates `ε := εJ`, i.e. each
+  window's per-step cap is its OWN kind's (`CBWd.winOK_bRB` at `εmax := capN`, not one shared εmax: a shared Lk cap on
+  M/Sc/Rel/IO would give `sumRB ≈ 9·2^-102.8` and `56·εmax ≈ 2^-93.8`, over the floor); the cap facts `he` at those
+  values (fold lines `2^21/|K|`, `2^18/|K|` with `1/p² ≤ (1+2^-31)/2^128`, `maskEps 34 23 ≤ 3245831·2^-128`, Lk at J's
+  lookup sizes, ASSUMED W16R2 T128 as in results/zk60_claude_constant_cost_20261205); (ii) the per-window charges on
+  `repJ` within `budN` (`RepJ.hBR_repJ`'s `hRw`/`hTw`: round counts, tower windows only on their own block's c_T chain,
+  ruling (3)); (iii) `Σ_w prH (Xw w) ≤ sideN·uJ` (closure B's `CBOpen` bounds; the joint tower's 2^-103.77 is included
+  conservatively; any other side event closure B puts in `Xw` must fit the margin); (iv) `qa + bVJ + nV + 1 ≤ 2^64`.
+* RepJ / ConstJ: commit `b579792b2`, root `2dbdf44fc`; gate j7c-g85 PASSED (4636 jobs; NONVACUITY OK 441; AXIOMS OK 1172
+  modules / 43,100 declarations, only the three; 0 warning lines), `zk_j7c-g85.out` SHA-256
+  `9ebdc3e6589ba2ce5ec1ec7ac3242382b8139112fe59d866898e379249b655f6`; `git diff b579792b2 -- RepJ.lean ConstJ.lean` empty.
+* Not reached this session: item (C)'s concrete heads and `hposN`'s remaining premises. Reason: `hR G` must be
+  `WinSt.liftF key hk` of the TItems of `CBHdr.parseR (wRunJ cIn tl)` of the run's whole operations at `G` (read off
+  `VSingF.vOCJsF`'s value), and `hlH` / `hlIn` / `hB` need a lemma linking `stepsF` items of lifted parsed steps to
+  `(opItems 0 ops).map (NIt.std key)` (`parseR_ops` gives `stpsOps (parseR W ops) = ops`; the missing piece is the
+  item-level twin through `stepsK` / `liftNK`). Nothing found that blocks it; it is a session-sized piece.
+
+### Plan (ordered, next session)
+1. The item twin of `parseR_ops`: `(lifted parse).flatMap (stepsF …).items` mapped to nest items IS
+   `(opItems 0 ops).map (NIt.std key)` (when every item fits); then `hR G`, `hlH`, `hlIn` (prefix of the run's ops), `hc`
+   (`repJ_memR`), `hcst`.
+2. `hT G k` (tower chain: `askOps` of `jcTowerBodyOC`, the `HListG` list), `hA`, `hP` (`anchorOps`, `ctxOps`); `hB` at
+   `AtP` with `TermPos.jcTermOCH_posOK`; `hℓr`; `hrep` from the final invariant's query clause.
+3. Closure B: `chs` := `repJ`'s chains, `hpfx` for `BvJ.hB_pfx`; `ε := ConstJ.εJ` (per-kind caps); window lanes: the
+   per-window charges `RepJ.hBR_repJ`'s `hRw` / `hTw` within `ConstJ.budN`.
+4. Instance data (`hJ`, `hjp`, `hhl`, `hjpos`, `hcs`, `hV`) and the final instantiation file at `jrun_JH4F` with
+   `ConstJ.rhsJ_le`.
