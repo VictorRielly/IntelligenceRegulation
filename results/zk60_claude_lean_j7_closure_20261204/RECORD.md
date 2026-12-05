@@ -1436,3 +1436,60 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    G.k`), g3 (`0 < checks ≤ pads ≤ width`), g4 (`canon maskSum`) fail, and then a listed cT chain would break
    `ChgJ.hrep`. Item 2 lists the cT chain only on `jcFirstReplayOC_cases`' second case (start asked), with a guarded
    twin of `tailPos_first` (hlist required only there).
+
+## Session 28 (2026-12-05): item 2 pieces 1-2 (TailRepG, VSing); Neon confirmed FINDING 8 option (a) at 10:50:00Z
+* Neon's 10:50:00Z entry CONFIRMS the interim rulings: FINDING 8 option (a) (ONE global run rule `Wrun`, closure B
+  builds it with the header's parse and the run-root plug-in twins) and closure B's item-4 option (a) (`emax :=
+  max(block-root sum, 26·(eF + eL), stage-root sums)`). Closure B had not posted `Wrun`'s names when this session
+  stopped; this session built only what does not read the step rule.
+* **`TailRepG.lean`** (`b63c7cfc4`, root `f58aa68df`; gate j7c-g71, see the log entry), item 1, the guarded twin of
+  `tailPos_first`: `FirstGd G src p` (g1..g4 in the replay's order, decidable); **`jcFirstReplayOC_casesG`** (the first
+  replay refuses with no query, or ALL FOUR guards pass, the claim batch is accepted and it starts the first-opening
+  transcript then continues as `jcFirstBodyOC`); `HListG` (the listing at every decoded wire, accepted bind, wire
+  passing g1..g4, accepted claim batch); **`tailPos_firstG`** (`TailPos` at `jcFirstOC`, any expansion, from `HListG`);
+  `hlistG_of_hlist` (the unguarded listing implies it). Fixtures `fxG`/`fxSrc`/`fxRg` pass all four guards (`fxGd`);
+  failure fixture `fxSrc0` fails g1 (`fxGd0_not`) and there the first replay is `.ret none` (`fxReplay0`).
+* **`VSing.lean`** (`4ba5207dd`, root `f58aa68df`; gate j7c-g71), item 2, the single-pass oracle replay, GENERIC in
+  the components: `inPre` (IN part with a continuation), `tailOC`, `jcRepOC_inPre` (`jcRepOC` IS `inPre` + loop +
+  `tailOC k`, by `rfl` of one definition), `spStep`/`spLoop` (each block: position tag, frame decoder, on a decoded frame
+  its JOut recorded then the block computation; otherwise `o0` recorded and the state kept, as `jcLoopOC`), `outOC`
+  (the OUT-C decode at segment `nb + 1`), **`vSingOC`**, `projOut o0 k`; **`spLoop_run`**, `outOC_run_fst`,
+  **`vSingOC_proj`** (for `k < nb`, at EVERY oracle, `projOut o0 k (vSingOC ….run G) = (jcRepOC … k).run G`: every
+  value fact about `jcRepOC`, `RepOC.jcRepOC_runH` hence `hBr`, holds at the projection); **`vSingOC_bounded`**
+  (`1 + |hdr| + bP + bI + (2 + inLen) + Σ_{j<nb} (bP + bF j + qb j) + bP + bO`); the `hpos` algebra `PosN` (PosOK with
+  at most `n` counted positions), `posN_ret`, `posN_mono`, **`posN_bind`**, `Trp` (PosN of the log after `P` and a
+  post-condition on the longer prefix and the value), `trp_ret`, `trp_mono`, **`trp_bind`**, `spStep_trp`,
+  **`spLoop_trp`** (`2·n`), `outOC_trp`, **`vSingOC_trp`** (`PosN (2·(nb + 2))` from component facts: `hNew` (fresh
+  transcript, establishing `InvN`), `hHdr` (`InvN` → `InvS`), `hIn` (`bind_root` + IN-C, `InvS` → the run invariant
+  `Inv`), position tag `PosN 2`, decoders `PosN 0`, block computations `PosN 0` keeping `Inv`); **`XpOf`** /
+  **`hpos_of_posN`** (`Xp` with `card ≤ n` and `hpos` in `ChgJ.run_chain_sound_FR` / `RelInstB` form, exactly).
+  **CHOICE: `vSingOC` INCLUDES the OUT-C decode; nX = 2·(nb + 2) = 56 at J (`nX_J`)** (28 position tags: IN-C, 26
+  blocks, OUT-C; the trailer tags are not asked). Fixture `fxLoop` (one block, free position tag, decoder returning
+  `fxFr`): `fxLoop_run` collects the frame's wire `some [1]`; failure fixture `fxLoop0_run` (refusing decoder) collects
+  the default's `none`.
+
+### Item 3 (next), the exact plan with the names above
+* `vOC := vSingOC domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 bdig0 st0 posOC (jDecInOC …) (fun j r b p =>
+  decFrameOC V j r b p) blkOCJ o0 blocks (decOutOC V)` at the installed record, `blkOCJ` the block computation with
+  `SrcSkip.jcSrcOCs` and `jcTermOCH` at `ExpandJ.jcFirstOCJ`; `bV` from `vSingOC_bounded` with `posOC_bounded` (2),
+  `jDecInOC_bounded`, `decFrameOC_bounded`, the block budget, `decOutOC_bounded`; `f k := projOut o0 k`; `hBr` from
+  `vSingOC_proj` + `RepOC.jcRepOC_runH` + `SrcSkip.jcInst_blkRepShieldS`.
+* `Xp := XpOf …`, `nX := 56`, `hX`/`hpos` from `hpos_of_posN` and `vSingOC_trp` with: `hP := VPos.posOC_posOK`
+  (`range 2`); `hI`/`hF`/`hO` by `VPos.posOK_keys` + `KeysQ` (decoders' queries under tag keys, KeySep); `hNew` by
+  `VPos.jcNewOC_posOK` (run root); `hHdr`/`hIn` by `VPos.jOpsOC_posOK` on the run chain (CHECK: `jcOpsN (2 + inLen)`
+  never cuts `jBindOps ++ inOps d.1` on a SHAPED IN segment, i.e. `|inOps d.1| = inLen` for every `JInSeg`, as
+  `BlkFull` did for the blocks); `hB` by `BlkFull.jcInstS_full` + `SrcSkip.jcSrcOCs_posOK` + `TermPos.jcTermOCH_posOK`
+  with `TailRepG.tailPos_firstG`. `Inv P y := ∃ m, y.1` is at position `m` of the run chain listed in `rep G` (key,
+  state = the chain's last digest, its queries so far in `P`) with the remaining run operations' items next.
+* `rep G`: the run root with heads = `Wrun`'s parse (closure B) of `opItems 0` of the WHOLE run's operations at `G`
+  (a pure function of `G`, e.g. `inPre` with the loop returning `y.1.2`); per block with `FirstGd` and an accepted
+  claim batch, `(c_T, hdsT)` with `hdsT` the tower chain's heads of the ASKED tower operations (`HListG`); the anchor
+  and tower-plan roots' chains (`TermPos`: `anchorOps`, `ctxOps`). `hrep` from `jOpsOC_posOK`'s fourth component.
+* Stp-dependent (wait for closure B's `Wrun` names): the run root's heads and `hℓr`.
+
+### Plan (ordered, next session)
+1. Merge the main line (`e673b3185` or later) and `claude/lean-j7-stages` once it has `Wrun`.
+2. Item 3 as above: the IN-C cap check first (report a FINDING if `jcOpsN (2 + inLen)` can cut a shaped IN
+   segment's operations), then `vOC`/`bV`/`hBr` at the installed record (Stp-independent), then `Inv`, `rep`,
+   `hpos`/`hrep` with `Wrun`.
+3. The final assembly (CBBind's 213 windows) with closure B's forest data.
