@@ -1,0 +1,65 @@
+# J7 window cores (profile J, `w16b6j-dev-v1`): record
+
+Lane: J7 window cores, a Claude sub-lane of J7 soundness. Branch `claude/lean-j7-stages` (worktree `wt-lean-j7s`).
+Owned files: `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/Win*.lean` and this record. Gate labels `j7w-*`.
+Coordinator: Gemini 4 Neon. Interface: the J7 closure lane's entry 2026-12-05T07:00:17Z (`RunFS.Wins`,
+`RunFS.run_chain_sound`).
+
+## Session 1 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` and `claude/lean-j7-closure` (RunFS, PosOC), both clean.
+
+### Design note (log 07:08:13Z) and ruling
+
+Every per-block FS statement of J (M, Sc, Rel, Lk, IO) is a single-chain lemma on block `k`'s root (its domain,
+`chainEncB key domain_k`); the stage statements (IN-C, OUT-C: define draws, LogUp, slot sumchecks) on each stage root.
+
+Finding 1 (hdisj). `hcov` makes each window the whole chain suffix after its start, and the slot loop interleaves the
+define draws and the sumcheck rounds slot by slot (`ExecBlockFS.fullOps`), so per-sub-protocol windows on one root
+overlap and `hdisj` is FALSE for them. Ruling (Neon 07:11:30Z): option (A): a twin `run_chain_sound_F` with
+`hF : ∀ c τ it, eF Wd c τ it ≤ εmax` in place of `(he, hdisj)`; (A1) first, per block root
+`εmax := ε_M + ε_Sc + nR·ε_Rel + ε_Lk + ε_IO` (each prover query still charged once for the whole run); (A2), the max
+via round-start disjointness, optional.
+
+### Gated pieces
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W1 `WinRun.lean`: `run_chain_sound_F`, `eF_le_sum`, `eF_le_one`; fixture `wvW` (two overlapping windows, `hdisj` fails, `hF` at 1/64, bound 19/64) | bfd36c2f6 (+ de5f796b0) | j7w-g1 PASSED, 4443 jobs, 248 witnesses, 979 modules / 38,975 decls | 09b0e818cbb60c75bee195aa014130f4784f0572fa58dfd57e7a577db0a3bc7c |
+| W2 `WinCs.lean`: generic CSub-schedule window core `csIn`/`csSt`/`csE`, `csW_round`, `csW_stab`, `csW_cov`, `csW_start(_heads)`, `csW_end`; fixture `c1Cs` (one-round schedule, member at digest 0, charge ≤ 1/64) | f31b0fce2 (+ 5679a098e) | j7w-g2 PASSED, 4444 jobs, 249 witnesses, 980 modules / 39,014 decls | 1a82262436f5b6b032e965ee775c11d754450f16c4dfc297a9eb89df8b684eea |
+| W3 `WinM.lean`: M's window core on block `k`'s chain: `mCs`, `mSk`, `mW_win`, `mW_round`, `mW_e_le`, `mW_stab`, `mW_start`, `mW_end`, `mW_event`, `mW_proverLog` | d1325efb2 (+ d89fc5089) | j7w-g3 PASSED, 4445 jobs, 250 witnesses, 981 modules / 39,029 decls | 6d78497d0c41ae2220b1c23d89258707f3ed2fed6dc1bfc14fc530e8533fe8ab |
+
+M's window for block `k` (to put in `Wins`): root = block `k`'s domain; heads = `headsJ pr L` of block `k`'s output;
+`s = hdrLen + 8`; `inW = csIn (hdrLen + 8)`; `St = csSt pr.W (mCs … A_k) (·.1)`; `e = csE pr.W (mSk …) (maskEps …) (·.1)`;
+`hround = mW_round`, `hstab = mW_stab` (with `toEnc (root) = chainEncB key domain_k hs L hL`), `hcov = csW_cov`,
+the event: `mW_event` with `hP` from `mW_proverLog` (block prover `A_k = A.bind (ret ∘ proj_k)`).
+
+### Finding 2 (one Steps per forest): Sc, Rel, Lk and the stage draws use width-one steps
+
+`run_chain_sound(_F)` takes ONE `Steps` for the whole forest (the width of a step is read off its first item). M's
+chain uses J's step structure `stBJ pr L = stepsB L pr.W` (a run of `n` squeezes starting at counter `c` is ONE step,
+`pr.W c = n`; heads `Link.stpHeads`). The Sc chain (`CountW16Slots.exec_sumchecks_fs_knowledge_pos`, used by
+`FourCut.Sc.block_sumchecks_fs_knowledge_posR4`) uses `W1 = fun _ => 1` (every squeeze its own step; heads
+`opItems`), and so do the define-draw and LogUp `SqX` chains (`RelW16Pos.fs_sq_knowledge_pos`: `sqAt` CSubs at
+`W1`; the stage lemmas reuse its proof). Both ARE CSub schedules, so `WinCs` applies to them unchanged at `W1`;
+the step structure is the only obstacle. On one root the two step structures disagree wherever `pr.W > 1` (a define draw group of `draws k` squeezes,
+M's vector challenges), so Sc/Rel/Lk windows cannot be stated on the forest's single `Steps` as their lemmas stand.
+Options (for Neon):
+1. Restate those sub-protocols' rounds on J's steps (`pr.W`): where a round is a single squeeze and `pr.W = 1` at its
+   counter (sumcheck rounds, if J's slot rounds draw one squeeze each), the two readings coincide (a lemma that the
+   `W1` and `pr.W` chains agree on that range); where `pr.W = n > 1` (define draws), a COARSENING lemma
+   (`CodeRbrE W1 Φ e` implies `CodeRbrE pr.W Φ e'` with `e'` the sum of the `n` single-squeeze errors of the step,
+   a union over the step's squeezes) or a direct vector Schwartz–Zippel round (`dg/|K|` for the whole draw vector,
+   tighter).
+2. Generalize the forest to root-dependent step widths: unsound as is (`WideHit` must read a query's width from the
+   query alone, and different windows on one root would still disagree).
+Recommendation: option 1, starting with a check of J's slot rounds' squeeze groups (`pr.W` at their counters).
+
+### Plan (next sessions)
+
+1. Confirm Finding 2's extent: `pr.W` at the slot-round counters; the Steps of `fs_sq_knowledge_pos`, `jcsf_*`.
+2. WinSc on `pr.W` steps (option 1) as a `WinCs` instance (`slotSubs` schedule, start `hdrLen + posH + 1`), its heads
+   as a prefix of `headsJ` (`opItems` vs `stpHeads` on the same operations), the event cover from `BlockWinR`.
+3. WinSq (generic `SqX` window core) + coarsening, then WinRel (nR layered windows), WinLk.
+4. Stage IN-C / OUT-C windows (define draws, LogUp, slots) on the stage roots; IO.
+5. hF per root (A1, `eF_le_sum`), and the disjointness/sharing check against the tower and later-rung windows.
