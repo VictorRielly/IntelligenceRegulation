@@ -92,11 +92,29 @@ cap sum is `stage sums + 26 * (block run-kind sum)`. Options: (a) accept (sound,
 different blocks' windows are disjoint and the run root's sum is `stage sums + max_k (block run-kind sum)`; needs
 `IsBWinR`'s range field bounded (mine) and the tower lane's bind window bounded likewise. Recommended (b).
 
-### Plan (ordered)
-1. Item 4 counting (`CBForest.lean`): root assignment `rtJ` of `JWin5`, `hF` per-root sums (`WinF.hF_of_root`) under
-   the FINDING 9 ruling; caps at J.
-2. Item 1 rest: the header parse `Zh` at J (`StpOK wRun 0` of the run's operations before block `k`, earlier blocks'
-   runs as wide steps, from `BlkFull` / `HdrSq` frame shapes), `sH` per kind (also the tower lane's `HdShape` `sHd`).
-3. Item 2 rest: the kinds' wrappers (twins of `WinCvS` / `WinCvR` plug-in users calling `bR_ev`), stage plug-ins
-   (OUT-C after the blocks: its `WAgree W W1` premise reads earlier wide runs; twin with `everSt_agree_from`).
-4. Item 3: `C`, `Steps`, `roots`, `chs`, `hwin`, `hB` (bind / first-rung windows as named inputs).
+### Ruling on FINDING 9 (coordinator, 11:05:30Z): option (b)
+Bounded ranges for the run-root block windows (and OUT-C as the last segment); the bind windows may stay unbounded
+(option (b2), `26·ε_bind`). Implemented below (`CBBRB`, `CBForest` section 3).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBBRB.lean`: `csInB`, `OKRB`, `headsRB`, **`IsBWinRB`** (range `[sI, eI)`), `bRB_range`, **`bRB_round`**, `bRB_e`, **`bRB_stab`**, **`bRB_cov`**, **`bRB_ev`**; fixtures `fxB_in`, `fxB_out` | 6ab0da844 | j7cb-g5 | (below) |
+| `CBForest.lean`: `onT`, **`rtJ`**, `sumR`, `sumT`, **`root_sum_le`**, **`hF_J`**, `capJ`, `univ_JBW8`, `sumR_capJ`, **`sumT_capJ`** (`26·(cap first + cap later)`); ruling (b): **`eF_seg_le`**, `hdis_of_ranges`, `sgJ`, `sumRB`, **`hF_JB`**; fixtures `fx_sumR` (161), `fx_sumT` (52), `fxR_le`, `fx_merged` (213) | b3c3ed119 (+ 3e1e946ce) | j7cb-g5 PASSED on 3e1e946ce, 4569 jobs, 374 witnesses, 1105 modules / 41,920 decls | abe47fe2c595eabd091a31a78fe31bd0413b7ff7193dce4eb76abc5018e36487 |
+
+Root imports (commit 3e1e946ce, import lines only), after `.CBBR`: `.CBBRB`, `.CBForest`.
+
+At J: `εmax := max (sumRB ε) (sumT ε)` = max(census + IN-C caps + `26·ε_bind` + max(block run-kind sum, OUT-C caps),
+`26·(ε_F + ε_L)`), with `ε := capJ εS cap` and `hdis` from `hdis_of_ranges` (block `k`'s kinds in
+`[hdrLen_k, eI_k)`, `eI_k = |vSJ ops| <= hdrLen_{k+1}`; OUT-C from its start, unbounded above).
+
+### Plan (ordered, for session 3)
+1. Item 1 rest: the header parse `Zh` at J (`StpOK wRun 0` of the run's operations before block `k`, earlier blocks'
+   `M` and bind runs as wide steps, from `BlkFull` / `HdrSq` frame shapes); the gaps `gs` (`pfxJ k <= hdrSq_k`,
+   `cMJ k = cM_k`), `gO`; `sH` per kind (and the tower lane's `BindEvJ.HdShape` `sHd`); `OKRB`'s counts at the event
+   (a length lemma: the lifted heads of an OK parse carry `|stpsOps|` items when everything fits).
+2. Item 2 rest: the kinds' wrappers (twins of `WinCvS` / `WinCvR` users of `bPlug_ev`, calling `bRB_ev`); the stage
+   windows under the run rule (OUT-C's `WAgree W W1` premise reads earlier wide runs: twin with
+   `everSt_agree_from`; IN-C unsegmented).
+3. Item 3: `C := forestJ`, `Steps := stepsF` at `wRun` with offsets `0` / `offT`, roots, `chs`, `hwin` (OK parses are
+   unique and prefix-monotone, so each block's heads are a prefix of the run chain's), `hB`; bind / first-rung windows
+   as named inputs (tower lane: `BindWin`, `BindEvJ`, `FirstCt*`).
