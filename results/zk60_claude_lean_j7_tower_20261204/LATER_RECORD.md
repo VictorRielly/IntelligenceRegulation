@@ -419,6 +419,38 @@ G → Ev ∨ Xw`; `evLaterW2` → `w2HandOf`/`laterChain` unfolded → `ljSix_po
 CtrJ.hc2_bat`, `hok* := LaterCtr.ljHok`, `hT := LaterTgtJ.ljT_exec`; side events `Xw`: failures of `hF2`/`hUu2`/
 `hF3`/`hUu3` and `hD`/`hM` (template `ColAuthJ.hFU_auth`), each with its extraction bound named.
 
+* Session 12: `origin/perf/zk-batch-optimizations` merged at `7f38a96c2` (55c403b6b), `claude/lean-j7-tower` at
+  `b03568410` (a39411758), `claude/lean-j7-closure` and `claude/lean-j7-stages` (all clean).
+* L26 (`LaterFam.lean`, commit `b71daffbb`; root import `347ef591c`; gate j7l-g26 PASSED: 4548 jobs, NONVACUITY OK 353,
+  AXIOMS OK 1084 modules / 41,290 declarations, 0 warnings, output SHA-256 `e9e0de06016c...`): item 1, member side.
+  **`LMemEq`** (same window, same `rdAlive`, same start claim at a chain), **`lf_handL_congr`** (members pairwise
+  `LMemEq` give the same `allSt` of the hand-off schedules), **`lf_fam`** (`hfam` of `lK_stabF` from members pairwise
+  `LMemEq` on every family reading), **`lMemEq_of_St`** (`LMemEq` from the states agreeing at the header on the rounds
+  the reader reads, and at the start); member congruences `lf_rungSt_congr` (`G x`, `dat x`, `y` only),
+  `lf_rungCSub_St` (`rungCSub`'s state is `rungSt` at `(rungRdCode .. 0).withY gY`), **`lf_lbaseSt_congr`** (BASE reads
+  the mask row only after round 0), `lf_lbaseCSub_St`, `lf_tail_congr`, `lf_tailE_congr`; fixture `lf_fail`.
+* L27 (`LaterFamRd.lean`, commit `c039b6fab`; root import `cb844317f`; gate j7l-g27, see the coordination entry): item 1,
+  family side. **`lf_cRd_absorbs`** (appended absorbs keep a reader's rounds), `lf_ents_kind` (a forest step's entries,
+  at ANY number of digests, all absorbs or all squeezes: `contN` of an absorb is itself), `lf_fam_shape`,
+  **`lf_fam_msg`** (on a family reading, from any window, every round message read is an absorb of `tau`'s keyed
+  reading under the round's label: logged), **`lf_fam_take`** (the first `n <= |tau|` entries of a family reading are a
+  prefix of `tau`'s keyed reading); fixture `lf_sqFail`.
+* FINDING (positive): `hfam` is provable at J with cut readers. Reads near `tau`'s end: every completed round's message
+  is in `tau` (`lf_fam_msg`); the only header root right before a window is BASE's independent mask root at `aB - 1`
+  (`LaterBaseRd`: geometry, data root, mask root, then the targets absorb at `aB`), and BASE reads `Mn` only after
+  round 0 (`lf_lbaseSt_congr`), i.e. after that absorb is logged; W2's statement root is in the first rung (before `s`).
+
+**Session 12 NEXT (in order).** (1) Finish `hfam` at J: define the later readers as cut readers on the keyed forest
+(`Vn`/`un` at W2's round `k + 1` label, `Dn` at W3's, `Mn` at BASE's mask-root label, `dat` at the W2 statement's
+root; template `Vx.Vw2J`, `gYlog`, `cutAt_proverLog_stable`), a forest twin of `nest_chain_absorb_logged` (an absorb
+of `tau` has its link query in `qs`, read by `absLbl`), then `LMemEq` for the six members of `ljSixCs` at `P`, `P'`
+on every family reading via `lMemEq_of_St` + the congruences (W2h/W2b: `dat` at `xOf (L.take a2)` and `Vn` at the
+round-`k+1` message, `lf_fam_msg`; W3h/W3b: `nextX` of W2 at `L.take a3` (`readAll` messages by `lf_fam_msg`, `x2`
+by `lf_fam_take` when the statement reader reads within `s`), `Dn` at W3's message; BL/BP: `baseH`/`baseDat` at
+`(nextX3, zOf)`, `Mn` only with round 0 read) and `lf_fam`. Needed J fact: W2's statement reader `xOf` reads only
+the first `s` entries (or check its form in `LaterW2E`/`LaterW2X`). (2) `lK_ev`'s `htau`, `hgd`, `hhd` on `c_T`
+(tower lane's `W2HandJ` on `JAccW` may give the chain form). (3) The COVER at `.later` with the side events.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
