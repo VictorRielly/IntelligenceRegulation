@@ -346,3 +346,49 @@ and `StgTrueAt` (`ssh_defAtV`), and `StgTermAtV` from `StgTrueAt` (`RunStgAlgPol
    `jrun_knowledge_stages` with explicit errors; `CloseIn` stays a named premise (for every `G`), `EpOkP` open,
    `vdChk_le` named.
 4. Then S5 (OUT-C after its head, consuming `OutWire`/`Bookends`).
+
+## S4b step 3, IN-C (session 7, 2026-12-05): the stage prover on the four-cut chain
+Base: main line merged first (`5abe11a1e`, clean merge of `03f4395df`). `c2f07e545` adds `Stages/RunPv.lean` (namespace
+`...Stages.RunPv`); `d1dad53b8` touches ONLY the root import line.
+* `jcsp_hdr_mem`, `jcsp_pre_inRoot`: the common replay at the header `clsHdrOf hw s` asks the `expected-IO` absorb, a
+  query that reads (under `abRdIn`) as `s.inRoot` (needs `143 ≤ L`).
+* **`jcsp_cut_in`** / `jcsp_epxAt` / `jcsp_epxOps`: the cut at the input root (hence the endpoint extractor and `tokX`)
+  is the same on `jcLg4 G` and on `jcLg4 G ++ Rx`; **`jcsp_cut_root`** / **`jcsp_jcXr`**: on every trace the same for
+  J's root, so `jcXr` at any extension is `jcX4`; `jcsPvLog`, `jcsp_log`: every block prover's log is `jcLg4 G ++ Rx`.
+* **`jcsp_close_ext`**, **`jcsp_rel_ext`**: `CloseIn` and a refused `jcsInRel` at the four-cut chain transfer to every
+  extension. **`jcsp_inc_doom_pv`**: on every trace, refused `jcsInRel` at `jcX4` (token words at `jcLg4`) plus `CloseIn`
+  at `jcLg4` gives IN-C's reading on block `0`'s prover transcript and IN-C's doom over its log (step 2 for IN-C DONE).
+* **`jcsp_inc_bound`**: Pr[run accepts ∧ `CloseIn`(jcLg4) ∧ `jcsInRel` refused at `jcX4` ∧ `StgDefAtV` ∧ `StgLkAtV` of
+  block `0`'s prover] ≤ IN-C's define-draw bound + LogUp bound at `q = qa + (1 + (|hdr| + (2 + inLen)))`,
+  `ℓ = |hdr| + (2 + inLen) + 2` (`hIOl`, `hIO0`, `hIO1`, locality discharged). Named: `hcanT` (`jcsr_canon_in`), `hn0`.
+* Lesson (kernel): passing the prover's log as `fun G => …` into the stage lemmas leaves a beta-redex inside the inline
+  `tokX`; the kernel's check then exceeded 32 GiB. A named log family (`jcsPvLog`) avoids it.
+* Fixtures: `jcsp_cut_fix`, `jcsp_inRoot_read`; the doom at `jcsfF0` inhabited (`jcsf_doom_fix`) and the leading term
+  below `1` (`jcsf_term_lt_one`).
+* Gate j7s-g12 on `d1dad53b8`: PASSED (advisory skipped), NONVACUITY OK 141 owned typed witnesses, AXIOMS OK (874 modules
+  in scope), only standard axioms; output SHA-256 ec7978cd78d961301daa7637f7e7aa4836f6de77b52b6467e3f196afb1e95f53.
+  Name scan: all 18 new names occur once.
+
+## FINDING (S4b step 1, per-outcome facts on J): what `StgDefAtV` / `StgLkAtV` need
+W16R2's lemmas apply on J unchanged (they are generic in the run): `ssh_defAtVC` + `ssh_trueAtC_of_split` reduce IN-C's
+`StgDefAtV` (at `sshΦIC`) to (i) slot start at the real slot polynomial `stgFstIC` (`jcsf_sl_bound` /
+`jcsf_slotStart_of`, DONE), (ii) `StgReadAt` (IN-C's reader is constant: `ssh_readI`'s argument), (iii) `StgClaimsAH`
+(the stage's `A`/`H` claims true of the data extracted at its roots), (iv) `StgClaimsIOS` (the define's IO claims; the
+`B_in` half is `JStageIOV`'s, the endpoint half is the endpoint opening), (v) `StgMAt` (the stage's `M` functionals true of
+its extracted mask table). `StgLkAtV` (W16R2's `shd_hLI_of_rd_w16`, J twin to write with `jcsiDataK`) reduces to the
+define draws vanishing (from (i)-(v)) plus `ShdIncSumAt` (the `H` table's LogUp sum facts = truth of `H`'s
+`logupSumClaim`, part of (iii)). (iii), (v) and the endpoint half of (iv) are the soundness of the openings `jIncVerify`
+checks itself (`pcsVerify` at `aRoot`/`hRoot`, `maskVerify`, `epVerify`); J's tower does not open them. W16R2 proves them
+on its run profile (`ssh_AHAtI`, `ssh_run_M`: outside the Merkle extraction event `EvXR` and with no doomed `opA`/`M`
+entrant, `RtProf`/`RtKData`), which J does not have. Options: (a) port the two opening arguments to J's stage roots as
+direct per-stage bounds at a reading on the stage prover's transcript (as RunFS did for define draws/LogUp): Merkle
+extraction at the stage's `A`/`H`/`M` roots plus the opening FS entrants; ESTIMATE 1,500-3,000 lines; (b) name the two
+opening events per stage as probability premises `εInOpen`, `εOutOpen` (as J names `hM`/`hFirst` for blocks), discharged
+later by (a). OUT-C is the same with `sshΦO`, `ssh_hDO`'s `StgHostTrueAt`, and `shd_ΛO`.
+
+## Remaining work order (start here next session)
+1. Ruling on the finding above; then the per-outcome facts.
+2. OUT-C's prover: a replay through block 26 then OUT-C's frame/head/slots (needs the closure lane's `jcLoop` at `k = 26`
+   and OUT-C's decoder guarantee `hcanO`/`hshO`); then `jcsp_outc_doom_pv` / `jcsp_outc_bound` (twins of IN-C's, with
+   `jcsr_outc_doom_run` and `jcsf_outc_defs_bound` / `jcsf_outc_lk_bound`; premise (d) `b ≤ 1` named).
+3. Compose into `hIn`/`hOut` once (1) is ruled; then S5. Owed: a doomed OUT-C state fixture (from 2c).
