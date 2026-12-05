@@ -5,6 +5,7 @@ the existing executable commitment keys and digest functions.
 import Std.Data.TreeMap
 import Mathlib.Data.Nat.Bitwise
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
+import ZK60Formal.ProtocolClassify
 
 set_option autoImplicit false
 
@@ -340,5 +341,192 @@ def nonVacuitySpec : NonVacuitySpec.{0} where
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨fixtureNative, rfl, pack_canonical_repeat_fixture, expand_accepts_repeat_fixture⟩
+
+/-! Successful public expansion is within the parser's native byte cap.
+Count the bytes consumed by the actual reads. Deduplication cannot add
+columns, and each traversed level reads at most a sibling per active
+node. The proof does not change either writer or verifier. -/
+
+private theorem frontierInsert_len (i : ℕ) (xs : List ℕ) :
+    (insertPosition i xs).length ≤ xs.length + 1 := by
+  induction xs with
+  | nil => simp [insertPosition]
+  | cons x xs ih =>
+    by_cases h : i < x
+    · simp [insertPosition, h]
+    · by_cases he : i = x
+      · simp [insertPosition, he]
+      · simp only [insertPosition, h, he, ↓reduceIte, List.length_cons]
+        omega
+
+private theorem frontierUnique_len (xs : List ℕ) : (sortedUnique xs).length ≤ xs.length := by
+  have loop : ∀ (more acc : List ℕ),
+      (more.foldl (fun acc i => insertPosition i acc) acc).length ≤ acc.length + more.length := by
+    intro more
+    induction more with
+    | nil => intro acc; simp
+    | cons x more ih =>
+      intro acc
+      have h1 := ih (insertPosition x acc)
+      have h0 := frontierInsert_len x acc
+      simp only [List.foldl_cons, List.length_cons]
+      omega
+  simpa [sortedUnique] using loop xs []
+
+private theorem takeNative_len (k : ℕ) {bs b rest : List UInt8} (h : nativeTake k bs = .ok (b, rest)) :
+    bs.length = rest.length + k := by
+  unfold nativeTake at h
+  cases hb : rdBytes k bs with
+  | error e => simp [hb] at h
+  | ok p =>
+    obtain ⟨a, x⟩ := p
+    simp only [hb, Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    obtain ⟨he, hk⟩ := rdBytes_ok hb
+    simp [he, hk, Nat.add_comm]
+
+private theorem digNative_len {bs rest : List UInt8} {d : Dig} (h : nativeDig bs = .ok (d, rest)) :
+    bs.length = rest.length + 32 := by
+  unfold nativeDig at h
+  obtain ⟨b, mid, htake, hs⟩ := Rd.bnd_ok h
+  cases hh : digOf? b with
+  | none =>
+    rw [hh] at hs
+    exact absurd hs Rd.fail_ok
+  | some x =>
+    have h0 : Rd.ret x mid = .ok (d, rest) := by simpa [hh] using hs
+    obtain ⟨_, hr⟩ := Rd.ret_ok h0
+    subst rest
+    exact takeNative_len 32 htake
+
+private theorem posNative_len (D : Columns) {bs rest : List UInt8} {i : ℕ}
+    (h : rdPosition D bs = .ok (i, rest)) : bs.length = rest.length + 8 := by
+  unfold rdPosition at h
+  obtain ⟨b, mid, ht, hi⟩ := Rd.bnd_ok h
+  obtain ⟨u, afterGuard, hg, he⟩ := Rd.bnd_ok hi
+  obtain ⟨_, hm⟩ := Rd.guard_ok hg
+  obtain ⟨_, hr⟩ := Rd.ret_ok he
+  rw [hr, hm]
+  exact takeNative_len 8 ht
+
+private theorem rdManyNative_len {A : Type} (r : Rd A) (k : ℕ)
+    (hr : ∀ bs a rest, r bs = .ok (a, rest) → bs.length = rest.length + k) :
+    ∀ (n : ℕ) (bs rest : List UInt8) (xs : List A), rdMany r n bs = .ok (xs, rest) →
+      xs.length = n ∧ bs.length = rest.length + n * k
+  | 0, bs, rest, xs, h => by
+    obtain ⟨rfl, rfl⟩ := Rd.ret_ok h
+    simp
+  | n + 1, bs, rest, xs, h => by
+    obtain ⟨a, mid, h0, h1⟩ := Rd.bnd_ok h
+    obtain ⟨ys, ending, h2, h3⟩ := Rd.bnd_ok h1
+    obtain ⟨hxs, hrest⟩ := Rd.ret_ok h3
+    subst xs
+    subst rest
+    obtain ⟨hLen, hBytes⟩ := rdManyNative_len r k hr n mid ending ys h2
+    refine ⟨by simp [hLen], ?_⟩
+    rw [hr bs a mid h0, hBytes, Nat.succ_mul]
+    omega
+
+private theorem budgetFoldNative {A B : Type} (f : A → B → Except String A) (size : A → ℕ)
+    (ok : A → Prop) (cost : ℕ)
+    (hf : ∀ a b q, ok a → f a b = .ok q → ok q ∧ size a ≤ size q + cost) :
+    ∀ (xs : List B) (a q : A), ok a → xs.foldlM f a = .ok q →
+      ok q ∧ size a ≤ size q + xs.length * cost
+  | [], a, q, hOk, h => by
+    cases h
+    exact ⟨hOk, by simp⟩
+  | i :: xs, a, q, hOk, h => by
+    simp only [List.foldlM_cons, ZK60.ProtocolClassify.ex_bind_ok_iff] at h
+    obtain ⟨mid, hm, hq⟩ := h
+    obtain ⟨hmid, ha⟩ := hf a i mid hOk hm
+    obtain ⟨hend, hb⟩ := budgetFoldNative f size ok cost hf xs mid q hmid hq
+    refine ⟨hend, ?_⟩
+    rw [List.length_cons, Nat.succ_mul]
+    omega
+
+private theorem initialNative_len (H : HIn → Dig) (tag : MTag) (D : Columns) (sel : List ℕ)
+    {bs rest : List UInt8} {rc : Records} {tree : Nodes}
+    (h : readInitialLevel H tag D sel bs = .ok (rc, tree, rest)) :
+    bs.length ≤ rest.length + sel.length * (8 * D.rows + 32) := by
+  unfold readInitialLevel at h
+  refine (budgetFoldNative _ (fun a : Records × Nodes × List UInt8 => a.2.2.length) (fun _ => True)
+    (8 * D.rows + 32) ?_ sel _ _ trivial h).2
+  intro a i q _ hstep
+  simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at hstep
+  obtain ⟨⟨payload, tail⟩, ht, leaf, _, he⟩ := hstep
+  cases he
+  exact ⟨trivial, (takeNative_len _ ht).le⟩
+
+private theorem parentNative_len (H : HIn → Dig) (tag : MTag) (level : ℕ)
+    (a q : List ℕ × Nodes × List UInt8) (h : readParentLevel H tag level a = .ok q) :
+    q.1.length ≤ a.1.length ∧ a.2.2.length ≤ q.2.2.length + a.1.length * 32 := by
+  unfold readParentLevel at h
+  simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at h
+  obtain ⟨⟨full, tail⟩, hRead, parentsTree, _, hret⟩ := h
+  cases hret
+  have hPar := frontierUnique_len (a.1.map (fun i => i / 2))
+  simp only [List.length_map] at hPar
+  have hMissing : (missingSiblings a.1).length ≤ a.1.length := by simp [missingSiblings, List.length_filter_le]
+  have hBytes := (budgetFoldNative _ (fun a : Nodes × List UInt8 => a.2.length) (fun _ => True)
+    32 (fun a i q _ hstep => by
+      simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at hstep
+      obtain ⟨⟨d, rest⟩, hd, he⟩ := hstep
+      cases he
+      exact ⟨trivial, (digNative_len hd).le⟩) (missingSiblings a.1) (a.2.1, a.2.2) (full, tail) trivial hRead).2
+  exact ⟨hPar, hBytes.trans (Nat.add_le_add_left (Nat.mul_le_mul_right 32 hMissing) tail.length)⟩
+
+/-- On a successful `expand`, every byte is accounted for within the
+native record count times record extent. This discharges the retained
+header's cap for any successful writer pack. -/
+theorem expand_within_native_extent (H : HIn → Dig) (tag : MTag) (D : Columns) (root : Dig)
+    (compact ordinary : List UInt8) (lim : ℕ)
+    (hl : OutWire.jOutColumnsLimit D.count D.rows D.depth = .ok lim)
+    (h : expand H tag D root compact = .ok ordinary) : compact.length ≤ lim := by
+  unfold expand at h
+  simp only [ZK60.ProtocolClassify.ex_bind_ok_iff] at h
+  obtain ⟨_, _, ⟨positions, afterPos⟩, hPos, ⟨rc, tree, afterInitial⟩, hInitial,
+    ⟨sel, terminal, ending⟩, hFold, actual, _, h⟩ := h
+  split at h
+  · cases h
+  · rename_i hEnd
+    have he : ending = [] := (show ending = [] ∧ actual = root by simpa [List.isEmpty_iff] using hEnd).1
+    obtain ⟨hN, hBytes⟩ := rdManyNative_len (rdPosition D) 8 (fun _ _ _ h => posNative_len D h)
+      D.count compact afterPos positions hPos
+    have hu := (frontierUnique_len positions).trans hN.le
+    have hi := initialNative_len H tag D (sortedUnique positions) hInitial
+    have hi' := hi.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hu) afterInitial.length)
+    have hp := (budgetFoldNative (fun a i => readParentLevel H tag i a) (fun a : List ℕ × Nodes × List UInt8 => a.2.2.length)
+      (fun a => a.1.length ≤ D.count) (D.count * 32) (fun a i q ha hread => by
+        obtain ⟨hn, hb⟩ := parentNative_len H tag i a q hread
+        exact ⟨hn.trans ha, hb.trans (Nat.add_le_add_left (Nat.mul_le_mul_right 32 ha) q.2.2.length)⟩)
+      (List.range D.depth) (sortedUnique positions, tree, afterInitial) (sel, terminal, ending) hu hFold).2
+    simp only [List.length_range, he, List.length_nil, zero_add] at hp
+    have hLim : lim = D.count * (8 + (8 * D.rows + 32) + 32 * D.depth) := by
+      unfold OutWire.jOutColumnsLimit at hl
+      split at hl
+      · cases hl
+      · dsimp only at hl
+        split at hl
+        · cases hl
+        · split at hl
+          · cases hl
+          · simpa only [Nat.mul_comm D.rows 8] using (Except.ok.inj hl).symm
+    calc
+      compact.length = afterPos.length + D.count * 8 := hBytes
+      _ ≤ (afterInitial.length + D.count * (8 * D.rows + 32)) + D.count * 8 := Nat.add_le_add_right hi' _
+      _ ≤ (D.depth * (D.count * 32) + D.count * (8 * D.rows + 32)) + D.count * 8 :=
+        Nat.add_le_add_right (Nat.add_le_add_right hp _) _
+      _ = lim := by
+        rw [hLim]
+        simp only [Nat.mul_add]
+        ac_rfl
+
+/-- The actual writer fits the verifier's cap, retaining the exact
+bytes previously proved by `expand_of_pack`. -/
+theorem pack_within_native_extent (H : HIn → Dig) (tag : MTag) (D : Columns) (root : Dig)
+    (native compact : List UInt8) (lim : ℕ)
+    (hl : OutWire.jOutColumnsLimit D.count D.rows D.depth = .ok lim)
+    (h : pack H tag D root native = .ok compact) : compact.length ≤ lim :=
+  expand_within_native_extent H tag D root compact native lim hl (expand_of_pack H tag D root native compact h)
 
 end ZK60.Lib.SegmentRun.JHonest.RetainedFrontier
