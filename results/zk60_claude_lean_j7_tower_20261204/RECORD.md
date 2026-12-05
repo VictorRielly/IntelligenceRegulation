@@ -1223,6 +1223,36 @@ theorem exists.
   `batChain_JW` (nest chain) carried to the c_T reading; (3) the cover `hacc` at `.first` with `bnd := bndOf (evWin ..)`
   (`bindJ_cover`), side events NoColl (`SharpFS.NoCollL`, the shared `collBound` term), guess, `EvFirstAH`; (4) item 4,
   B8.
+* Session 32 (merged origin/perf/zk-batch-optimizations at d40a32c7b, claude/lean-j7-stages through a228f6d58 (CBHdr,
+  CBHdrJ), claude/lean-j7-closure through c8ef4402c (FinJ), claude/lean-j7-fourcut already in; all clean, merge head
+  022707046). Neon 11:28:00Z RULED option (a) on tower FINDING T10 (one shared guess event, `FreshHitQ` on link and
+  absorbed-digest targets, `freshHitQ_prob_le_gen`, the ordering lemma).
+  **Item 1 DONE** (`FirstCtOrd.lean`, commit 6547d184a, gate j7t-g77 PASSED, SHA-256 c85f3030..33f1): `tgtLA ld ab`
+  (link and absorb targets, `tgtLA_card` <= 2(|P|+1)), **`guess_prob_le`** / **`guessJ_prob_le`** (T-bounded
+  computation: prH(guess) <= T(T+1)/|D|), `guessTgtJ` (at J: `ldF (forestJ ..)` and `LaterFamJ.absAny`), `tgtF_sub`
+  (RunFS.tgtF inside it), **`inorder_abs`**, **`chain_before_abs`**, **`chains_in_cut`**, **`stM_run`** (on the
+  whole run's log, A = prover then verifier: no guess, NoCollL, chains logged, `stM = childX τr`). Proposed place in the
+  final bound: one global term `(qa+bV+nV)(qa+bV+nV+1)/|Dig|` beside the collBound terms, entering the cover as a
+  disjunct of `Xw (k, .first)` (the same event for every k).
+  **Item 2, piece 1** (`FirstCtHand.lean`, commit bf2193326, gate j7t-g78 PASSED, SHA-256 4f0cdc2c..5f89): `handCt_none`, `bindSub_St` (single-log `rfl`; comparing
+  two logs' bind members by unification timed out, the session-31 kernel hazard again), **`handCt`** (the c_T child's start claim, the statement
+  equation `stM P m = childX τ` and the data agreement `datB (cutL P m) x = datB P' x` at the bind's statement give the
+  bind alive at the end of `τ` on `P'`), **`handCt_contra`** (bind dead at the end of `τ`: the c_T child's start claim
+  false).
+  **Session 32 NEXT (in order):** (1) the cover `hacc` at `.inr (k, .first)` with `bnd := bndOf (evWin ..)`: (a) START:
+  automatic (`LaterKWin2.lK2_start` at the c_T window, as `bindW_start`); (b) END escaped = the c_T window's keyed
+  escape `everSt`: the doomed point is the child's start at `aT` (from `not bnd`: the bind window's start is not
+  escaped (`bindW_start`), so its END is not escaped, so the bind is dead at the run chain's draws; then
+  `handCt_contra` with `hrun := stM_run` and `hdat` from the bind's roots absorbed before the parent
+  (`ExtractW16Chain.cutAt_append`, `chains_in_cut`)), the alive point is the BAT member alive at the end: CARRY
+  `FirstVJ.batChain_JV` (BAT alive on the NEST chain `jXC`, read at the block prover's log) to the forest c_T reading:
+  the nest chain's items after the rekey `(some kOpen, absorbMsg prevF "b6b-native-rung-parent" parent)` are the c_T
+  forest chain's items with the same queries and digests (the forest's c_T start is `prevF`'s start query), so the
+  readings agree from the c_T start on (tool: `WinNest.cChain_rel` / `chainFrom_rel'`, generic in two encodings
+  with related items whose links are the same query, applied from the rekey's digest; `liftNK_take_len` for counts); the BAT's statement `childX` on the nest prefix equals `stM` at the run's log
+  (`stM_run`); its data on the block prover's log equals that on the cut (roots absorbed before the parent); (c) side
+  events `Xw (k, .first)`: `EvFirstAH` (`firstAH_code_extract_fail`), `¬ NoCollL` of the run's log (the shared
+  collBound term), the guess event `FreshHitQ (guessTgtJ ..)`. (2) item 4 (whole-chain fixture), B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
