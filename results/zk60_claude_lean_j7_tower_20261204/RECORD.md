@@ -571,6 +571,48 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   (hdrLen + 10) (clJ ..)` (`hdrLen + 10 < s` needed; `s` is J's header window). Witness `PosRd.nonVacuity`.
   Root import to add: `...JTowerSound.PosRd`.
 
+* Session 15 (main line merged at the first boundary: 1d417a255, clean). Neon's ruling 06:01:00Z read: option (B),
+  run-level Fiat-Shamir; the constant term stays symbolic pending Victor. **Item 6, statement conjunct DONE** (two new
+  files, no existing file touched):
+  **FINDING (closed here without a premise):** at the bridgeH interface the block parameters are `jcJpH J fH G = { J
+  with first := fH (liftH G) }`, so `ClaimsRd.clJ` (consistency through `JAccW` at ONE `J`, whose tower conjunct reads
+  `first`) would make `first_fs_adapt3`'s reader `J.xOf₁` depend on the oracle. `StmtJ.lean`: `JAccC` (header length,
+  LogUp challenges, slot loop: nothing that reads `first`), `jAccC_of_W` (any `f`), `accC_eq` (`accW_eq`'s proof,
+  which reads only the core), `accC_eq_of_rd_prefix`, `ConsC`, `consC_acc_eq`, **`clJC`**, **`clJC_run`** (returns the
+  executable's accumulator on an acceptance at EVERY first rung), `not_consC_nil`, `clJC_nil`; `prefix_take_of_le`,
+  **`rdJ_cChain_take`** (with `RunChainCover.cChain_prefix`, reused, not duplicated), **`log_pre`** (the step run of
+  the adaptive prover of `A.bind k` logs `A`'s log first; `wrapG A ..` is `A.bind _`), **`stmt_J`**.
+  `InclJ.lean`: **`evFirst_atG_src`** (the endpoint's event at `(jcAt4H bi fH G).atG .. G`, under `CsTieR` of
+  `bi.csX4` at every fourth cut and root bytes, gives `JAccW` at `{ bi.jp with first := fH (liftH G) }`, the W2 event
+  and the source statement false of `VxJ (cutsOf ..) (rootsOf ..)`), `seg1_split`, **`heads_seg1`** (adaptive heads
+  = segment 1's block-run heads `++ r`), **`stmt_adapt`** (the statement conjunct of `first_fs_adapt3`'s event for the
+  adaptive prover of `A.bind kk`, chain of `adaptHeads`, log of the step run, reader `xOfJP key labA labH hdrLen
+  (hdrLen + 10) (clJC ..)`). Named premises of `stmt_adapt`: `hl`/`hok` (head count and `SegOK`, from `segOK_J`'s fit
+  facts), `h1ok`/`h1fit` (segment 1's block-run widths and fits), `ha` (`a₁` covers J's operations through `M`),
+  `hn` (the tower's claims fit `wT`), `hkey : P.key = key`, `ho`/`hjo` (the wrapper's run carries `A.run G`:
+  `wrapJ_run`). Note for the tie: the closure lane's `jcCsAHR` (FourCut/D4R.lean:249) ignores the fourth cut and is
+  `tieCsXR .. RD.isA RD.encG RD.e RD.VA RD.VH`, so `evFirst_atG_src`'s `htie` is `tieCsXR_tie` when `RD.isA = isAJ kr
+  nA`, `RD.VA = VxAJ ..`, `RD.VH = VxHJ ..` and `withIO4` keeps `.a`/`.h` (to confirm with that lane).
+  Witnesses: `StmtJ.nonVacuity` (no core-consistent triple for the empty header at `ncJP`/`crPr`; `clJC` returns
+  `{}`), `InclJ.nonVacuity` (`seg1_split` at `SegJ`'s fixture). Name scan: 18 new names, each once in the tree
+  (`cChain_prefix` clashed with `RunChainCover.lean:52` and was dropped for the existing lemma before the gate).
+  Root imports to add: `...JTowerSound.StmtJ`, `...JTowerSound.InclJ` (plus pending `.SlotParse`, `.HdrParse`,
+  `.TrAgree`, `.ClaimsRd`, `.PosRd`). Gate j7t-g37 PASSED (4406 jobs, NONVACUITY OK 211, AXIOMS OK 942 modules /
+  37,745 declarations, advisory skipped; output SHA-256 `7b54b9286dc4...`).
+
+**Session 15 NEXT, in order:** (1) item 6, the CHAIN conjuncts of `first_fs_adapt3`'s event on the endpoint's
+event (the statement conjunct is `stmt_adapt`): (a) discharge `hl`/`hok` at `o := jhdG .. (A.run G)` from
+`segOK_J` (fits: header ops have `op.len ≤ L` by `JBlockAcc`; the fixed labels and digests fit at `L`), `n ≥
+|segHeads|`; (b) `tRem J.W (chain.take a₁) = some 0` with `a₁ = i0J + wT` (bind end), `a₂` (after `firstStartT`,
+`n1J`), `a₃` (the BAT label absorb, `n1J + n2J + |t3Stps|`), `a₃ ≤ |chain|`, from `seg1_state`, `seg2_state`,
+`exec_seg2_chain`, `seg3_chain` and `win_exec`'s `WinC` (the chain IS the executable window); (c) `rdAlive` of the BAT
+on the executable's accepting BAT run, with `EvFirstAH` (opened columns = extracted table) and the W2 extraction
+event; (d) the endpoint theorem `prH (fun G => evFirst .. ((jcAt4H (bi k) fH G).atG ..) G) ≤ first_fs_adapt3's bound
+(symbolic in q) + prH EvFirstAH + prH W2-extraction` from `evFirst_atG_src`, `stmt_adapt`, (a)-(c), `wrapJ_run`,
+`wrapJ_bounded`; s is J's header window with the named numeric premise `hdrLen + 10 < s < a₁`. (2) item 7; (3) B7,
+B8; (4) apply Neon's ruling (B) (run-level FS) to the first rung's query accounting when the closure lane's run-level
+theorem exists.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
