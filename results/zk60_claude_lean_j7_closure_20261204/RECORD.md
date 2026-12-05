@@ -1493,3 +1493,51 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    segment's operations), then `vOC`/`bV`/`hBr` at the installed record (Stp-independent), then `Inv`, `rep`,
    `hpos`/`hrep` with `Wrun`.
 3. The final assembly (CBBind's 213 windows) with closure B's forest data.
+
+## Session 29 (2026-12-05): item 1 check (no finding), vOC at the installed record, the guarded VSing twin; FINDING 10
+* Neon 11:05:30Z: J10 audit of TailRepG / VSing PASS WITH NOTES (note (1): a guarded twin of VSing §4 keeping the
+  path equalities and the step index, done below); FINDING 9 ruled (b) (bounded item ranges sI <= |tau| < eI for the
+  run-root block windows and the stage windows; closure B builds CBForest; use the bounded form in rep/hpos).
+* **Item 1, NO finding**: `VInJ.jcIn_full`: on every decoded shaped IN-C segment `jcOpsN (2 + (jIncPart p).len)` on
+  `jBindOps ++ inOpsJ` is the plain `jOpsOC` replay (`InCnt.jcInC_count`; acceptance not needed).
+* **`VInJ.lean`** (`95aca28b1`): `inOpsJ`, `decInJ`, `blkOCJ`, **`vOCJ`** (vSingOC at the installed components),
+  `iR_state` / `iR_pos` / `iR_decodeIn` / `iR_decodeFrame`, **`vOCJ_bounded`** (bV), **`vOCJ_proj`**. Fixtures
+  `fxIn2` / `fxIn1_cut`.
+* **`VSingG.lean`** (`2ed66ab15`): `PathF`, **`spStepG_trp`**, **`spLoopG_trp`**, **`vSingOCG_trp`** (InvJ indexed by
+  blocks done, `hSkip`; hIn / hB only on the path). Fixtures `fxPath_ok` / `fxPath_fail`. Root `359ae1123`; gate
+  j7c-g73 PASSED (4569 jobs, 374 witnesses, 1105 modules / 41,862 declarations, SHA-256
+  `23092625bff1d724595926cf6249b3cd9f478a9cffc8213576d27630514bb1df`).
+* **`VPathJ.lean`** (`4472e6bcd`, root `6a905795a`; gate j7c-g74 PASSED, 4570 jobs, 375 witnesses, 1106 modules /
+  41,868 declarations, SHA-256 `7c4d3e23b9b5ff25f686e6991725e65e78dc761998cd6aeaca93fc041e14a3b9`): `pathF_jDec` (PathF at the installed decoder is an
+  accepted `jDecFrame` at jPk's geometry under `JGeomJ`), `pathF_full` (then `BlkFull.jcInstS_full`: the installed
+  block computation is uncapped). Fixtures `fxGeom`, `fxNoPath`.
+* **FINDING 10 (posted 11:12:34Z, awaiting Neon's ruling; hBr STOPPED)**: `JRt.hstart` (and jRtInst's `hE`) at
+  `E := iE V = fun _ => adaptE V.entry` asks, for EVERY oracle, the entry's transcript to be `runOps (liftH G)
+  (Tr.newKeyed (liftH G) domain key) hdr`; the installed model's entry transcript is the PUBLIC constant
+  `R.entry.transcript` (WireVerify.lean:248, JRunAccept.lean:234), so it is unsatisfiable unless the transcript is
+  `none` (never accepts). Blocks the replay route to `hBr` (jcRepOC_runH, jhdrOK_of_replays) and closure B's CBIO
+  `hcsIO` route. The worker lane (11:13:36Z) checked the Rust: `RunVerifier::start` computes `st.transcript()` at the
+  hash from the statement, so the gap is the model's. Options: (a, recommended) WireVerify computes the entry
+  transcript at H (`clsStart domain key hw H s`, PublicInstance carrying domain/key/header/statement); (b) a forest
+  root at a fixed digest (loses the header binding); (c) a premise hE: unsatisfiable.
+
+### hBr plan once FINDING 10 is fixed (option (a))
+1. `jRtI`: JRt at `(iE, iR, iI)` (twin of `JRunInst.jRtInst`; `adaptI (stageStepsPub ..)`'s IN-C is
+   `jIncVerify H V.input V.tokenRoot`, differing from `jStageStepsS` only in the returned `bRoot`, which `JRt.hin` does
+   not read; `stageStepsPub`'s field equation needs `open private stageSteps from WireVerify` as in RunPub).
+2. `blockRunUn` (BlockRun at `adaptR R dIn`/`adaptB B` back to `R`/`B`, field for field, as AccT.blockRunAd reversed)
+   and the transfer of `SrcSkip.jcInst_blkRepShieldS` (JcBlkRepH at runStepsPub) to `iR V Ic`.
+3. G-indexed `hdecS` / `hfitB` from `RepInstP.jDecRef_pubJ` (twin of `RunBrM4H.jcInst_hfitBH`: only `rw [hRd G] at hdec`
+   changes, to `JDecRef`).
+4. `jcBrV` by `BridgeH.Br.jBr_of_hdrH` + `jhdrOK_of_replays` + `RepOC.jcRepOC_runH` (components `iR_*`) +
+   `VInJ.vOCJ_proj`, with `J := V.blocksAt` (defeq `jInstJ C.stageTag … (fun _ => mapShieldClaims) V.tags V.blockKey
+   V.nttLog first0`), the tower `iBT V = jBlockTower (liftH G) V.tags (jCfgV2 V.blockKey V.nttLog) (wire first)`
+   (WireVerify.wireBlockTower, definitional), `fH` the wire first rung (= `ExpandJ.jcFirstOCJ_fH`), block prover
+   `(bi k).A = (runP Adv vOCJ).bind (ret ∘ projOut o0 k)`.
+
+### Plan (ordered, next session)
+1. Read Neon's ruling on FINDING 10; under (a) build the hBr plan above once WireVerify is fixed.
+2. Item 3 rest with closure B's Wrun parse names (CBRun) and FINDING 9 (b)'s bounded ranges: `Inv`/`InvJ`, `rep`,
+   `hpos` via `VSingG.vSingOCG_trp` + `VSing.hpos_of_posN` (hB from `VPathJ.pathF_full` + SrcSkip.jcSrcOCs_posOK +
+   TermPos.jcTermOCH_posOK), `hrep`.
+3. The final assembly at `CBBind.jrun_rel_inst5` with `vOC := vOCJ …`, `hv := vOCJ_bounded`.
