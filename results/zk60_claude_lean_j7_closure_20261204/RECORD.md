@@ -638,3 +638,44 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 3. Plug `jcBr4H` into `jrun_knowledge_4bNH`'s `hBr`, `jM_boundH` into `hM`; the installed-instance witness (a member of
    an installed block's bad event at positive probability); then the numeric 97-bit sum (per-block zones separate;
    `jcQbJH` = `2 + (16 + jcSlotsB P 0 1551) + 1551 + jcTermBH + 1551`, with `F.qd`, `F.qr` from `jcFirstOC`).
+
+## Session 11 (2026-12-05): `hBr` and `hM` discharged at installed J; `JcBlk4NH` assembled; the D4 finding
+* Base: `origin/perf/zk-batch-optimizations` (`94c11f553`) already an ancestor of the branch; nothing merged.
+* **`RunBrM4H.lean`** (`6dbd8fecb`, root `193d90c78`; gate j7c-g33 PASSED, 170 witnesses, 901 modules / 37,041
+  declarations, SHA-256 `3f7f9354f9a3d000cf5e48e19e78809b7f072d97fb46008375219f7522b26fdb`): item 1 DONE.
+  `jcBlkOCS_count` (HdrSq's count for any terminal part), `jcInst_blkCountH`, **`jcInst_hsqH`** (`hsq` of
+  `BlkM.jM_boundH` for `jcBlkJH`), **`jcInst_hfitBH`** (`hfitB` of `Hdr4.jcBr4H`, the two rungs independent),
+  `jcNBJ_fun`, `jcPrJ` (a `JMProf` at any parameters with `P = jPk k`, every field proved), `jcHdrLenJ_eq`,
+  **`jcHM4H`** (the endpoint's `hM` per block: `≤ jMEps 34 23 q_k`), **`jcBr4HJ`** (the endpoint's `hBr`: `jcBr4H`
+  with `hJt`, `hPm`, `hgeom`, `hdefA`, `hdefH`, `hdecS`, `hfitB`, `hdf`, `hblk` discharged), **`jrun_knowledge_4bNHM`**
+  (`jrun_knowledge_4bNH` at `bl := jcNBJ` with `hBr`, `hM`, `εM` discharged). Added premises (named, adversary-free):
+  `hL20` (replaces `hL81`, `h99`), `inSq`/`hin` (`InCnt.jcInst_hin`), `hd0` (`111`/`45`), `hms` (`msX`'s definition),
+  `hRtL`, `hRtS` (numeric header bounds). Fixture `jcRtL_fix`.
+* **FINDING (log 04:54Z), item 2 STOPPED for `hDA`/`hX`.** D4's A/H matrices must be the tie's reading
+  (`AHJ4.jcHAH_coef`: `decodeRows enc e (VxJ … cu rt)` through `jcLayA`/`jcLayH`) for `hEval`. `decodeRows` is
+  `decodeWord ∘ closeTable (range enc) e`, and `closeTable` is JOINT over every row (`Code.Close` needs one column set
+  for all rows, else the table is `0`). (F1) The A rows of `VxJ` read the A cut alone (`VxA4`), but their decoding
+  depends on the H rows (the H cut comes after the A cut), so `hDA` (for every `G`) is false at D4 = joint decode;
+  it holds on `Close(joint table at the run's cuts)` with `2e < d`. (F2) `hX` (D4's A matrix base-valued, for
+  `HbrD4.jcHbr4_D` and `formAt_hosts_u1_raw`) needs the code GF-rational and `2e < d`. Options: (a) the tower lane's
+  tie decodes per role and over GF (recommended); (b) weaken `JcBlk4NH.hbr` to the Close event and cover `¬Close` by
+  the tower's W2 event (`BatchGood` contains `Close`), plus named premises on `enc`; (c) keep `hDA`, `hX` named.
+* **`FourCut/BlkAsm4.lean`** (`82f85740c`, root `f19081420`; gate j7c-g34 PASSED, 171 witnesses, 902 modules / 37,044
+  declarations, SHA-256 `f4c045937924b00c5094ab010fed046bca3f321bc3d8326ad0bca0fc3e13863d`): item 3 first part. `jcBlk4NH_asm`
+  builds block `k`'s `JcBlk4NH` at `bi.jp = jInstJ … k`: `hjpos`, `dmax := 64`, `hdp`, `hgeom`, `hgt`, `hpolyC`,
+  `hdeg`, the relation schedule (`nR := 4`, `DR := w16r2DR P (algSp … (dtU1 … (xcU1 … D4 …) (pwcU1 … D4 …)) hcard)`,
+  `hksR`…`hNDR`, `hvR` by `AlgH4.jcHvR4H`, `hgdR` by `SchedH4.jcHgdR4H`), the helper schedule (`nH := 1`,
+  `DH := w16r2DH P (spHU1 … D4 …)`, `HGd := HGdU1 … D4 …`, `hksH`…`hNDH`, `hvH`, `hgdH`) filled.
+
+### What is left (one place; `jcBlk4NH_asm`'s explicit arguments and `jrun_knowledge_4bNHM`'s named premises)
+1. `hEval` (open `hIO`, ruling (i)): `EvJ4.jcHEval4_polyS` + `PolyJ4.jcAgree_withIO4` + `AHJ4.jcHAH_coef`.
+2. `hform`, `hformH`: `formAt_hosts_u1_raw` at `D4`; blocked by F2 (`hX`).
+3. `Alk`, `T`, `mlk`, `hNL`, `hbr`, `hhr`: `HbrD4.jcHbr4_D`, `SchedH4.jcHhr4H`; blocked by F1 (`hDA`), `hcsH` by
+   `AHJ4.jcHAH_coef` once D4 is fixed.
+4. IO fields `h22s`, `n`, `h21`, `h22`, `aIn`, `aOut`, `bIn4`, `bOut4`, `pos`, `hA`, `hB`, `hvIO` (ruling (i)).
+5. Instance data/parameter facts: `hdec` (`ReplayDec.jcDec_inst`), `hF4`, `hprog`, `hLay` (`InstK4.jcLayR_at`), `hlin`,
+   `hNs`, `hcard`, `hdr` (`InstGeo.jPk_draws`), the D4 family itself (waits on the F1/F2 ruling).
+6. In `jrun_knowledge_4bNHM`: `hFirst`, `hLater` (tower), `hJ`, `hIn`, `hOut` (run/stage lanes), `E : FirstExpandOC`
+   (ruling: named), `hcs` (the instance's `csX4 = withIO4 …`).
+7. Then item 4 (the installed-instance witness: a member of an installed block's bad event at positive probability)
+   and item 5 (the numeric 97-bit sum; `εM k = jMEps 34 23 q_k` is now concrete).
