@@ -2,6 +2,22 @@
 
 **Deferred levers:** read `DEFERRED.md` before proposing a new profile. Coefficient-form rows (H117b) were deferred by Victor on 2026-11-03: not in W16R2; a candidate for a later profile.
 
+## 2026-12-05: Claude researcher tick 99, the 461 Lean `.inp`/`.out` lines sorted into families (claude-cycle, queue item 155)
+
+**Pass, reading only** (no web, no build, no Lean run, no Git); triage material. Clock at writing 2026-12-05T12:15Z.
+[Handoff](handoffs/20261205-claude-tick99-lean-pair-line-families.md).
+- **The table sums to 461 and 43 lines (9.3%) fit no family** (regex artifacts: `.outcT`, `.input`, `.output`), under the fifth that was the fail line.
+- **270 lines (58%) are `Rp.inp`/`Rp.out`, the run's stage IN-C and OUT-C public data, not the block's endpoint pair.** The block pair is 148 lines: block-define `Cm` cases 74, closing 30, block-verify result 17, stage IO semantics 15, J lane 9, corpus check 3. Item 150's 461 was a name collision.
+- **Corrections to earlier ticks:** the J lane's site schedule uses `Lane.input`/`Lane.output`, so this pattern mostly misses it (three of its files fall in "no family"); the subdirectories add 103 lines in 29 files (37 are `P.statement.inp/out`, a fourth meaning); this pass finds 94 files where tick 97 wrote 91 (3 unexplained). No effect on words or tokens/s. Test T-F1 not scheduled.
+
+## 2026-12-05: Claude researcher tick 98, what one stacked endpoint commitment costs the Lean block model (claude-cycle, queue item 150)
+
+**Pass for the block-level merge, reading only** (no web, no build, no Lean run, no Git); triage material. Clock at writing 2026-12-05T08:17Z.
+[Handoff](handoffs/20261205-claude-tick98-lean-pair-statement-count.md).
+- **733 declarations in 233 files** name `.inp`/`.out` (`Cm` constructors or `claims.inp/out`), by scripted text pass: 181 `param` (enumerate the constructor), 207 `carry` (pass the two lists along), 30 `restate` pins of `⟨.inp, [(0, ..)], ..⟩` literals, 2 `restate` concatenation statements, 313 `reproof` (proof bodies only). Restatement bound 32 to 82.
+- **No hiding or soundness theorem treats the block's two endpoints as independent commitments** (`HidingShape` is a byte-length shape; `IOTrue` is per list against `cs : Cm -> ZClaim -> K`, already a parameter). Fail branch only at stage level: IN-C's `.inp`/`.out` are a token endpoint and a boundary of different widths (`RunStgShieldDg.lean:164-197`), so keep two there.
+- **Precedents:** a boundary already opens `acc0.claims.out ++ acc.claims.inp` on one root (29 lines, 6 files); the J lane already requires empty block endpoint claim lists (`JBlockVerify.lean:261`). The "+1" relation is 4 places, parameter. Method correction: first pass counted `(FM W).out` fields (808); excluded, 733. No effect on words or tokens/s. Test T-E5 not scheduled.
+
 ## 2026-12-05: Claude researcher tick 97, Lean readers of an endpoint row count or width (claude-cycle, queue item 154)
 
 **Fail branch met in its literal wording, reading only** (no web, no build, no Lean run, no Git); triage material. Clock at writing 2026-12-05T04:16Z.

@@ -1146,6 +1146,11 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtSub
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtStab
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRun
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtOrd
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtHand
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCarry
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtCov
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRep
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
@@ -1158,6 +1163,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackEndpoints
 import ZK60Formal.Lib.SegmentRun.JHonest.RunReplay
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
+import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadback
+import ZK60Formal.Lib.SegmentRun.JHonest.EndpointWireReadbackI
+import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunSteps
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
