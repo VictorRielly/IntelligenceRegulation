@@ -940,6 +940,13 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldSampleBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JPointCountingBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.CausalFSCollisionBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JProductionReadyBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.J194TreeMerkleGraphBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
@@ -978,6 +985,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimsRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.PosRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.StmtJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.InclJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FitJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.CutJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBase
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
