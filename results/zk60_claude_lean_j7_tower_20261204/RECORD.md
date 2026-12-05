@@ -535,20 +535,51 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   The closure lane's sharp FS lift is designed (log 05:35:02Z: `chain_sound_wide_seq_sharp`, charge `q'` = prover
   queries whose traced-back chain reaches the window start `s`), not yet code.
 
+* Session 14 (main line merged at the first commit boundary: 48969c6e1, clean, additions only). **Claims reader option
+  (A), pieces A1b-A4 DONE** (three new files, no existing file touched; no new premise anywhere):
+  `HdrParse.lean` (A1b + A2): `jRootOps_cancel`, `jRootOps_parts`, `mHead_mStps`, `mHead_append`, **`allOpsM_prefix`**
+  (one output's operations through `M`'s end followed by any `Z` are another's, headers of equal length: equal
+  headers, root operations, slot proofs); `opOfT`, `opTrace_ops`, `keyT_inj`, `keyE_inj`, `map_prefix_of_inj`,
+  **`opTrace_prefix`**, `ab_step`/`sq_step` (equal trace entries from two transcripts of equal key and counter give
+  equal transcripts), **`ops_same`**, **`ops_start`** (the start state is not a chain entry; after one operation the
+  runs coincide). `TrAgree.lean` (A3, by the executable's own structure, no OC model): `runOps_agree`, `cvec_agree`,
+  `scLoop_agree`, `scVerify_agree`, `scLoop_ok_tr`/`scVerify_ok_tr`/`slotStep_ok_tr` (accepting runs leave `runOps`
+  of their operations, NO degree premise), **`slotStep_agree`** (through the closure lane's `jcSlotStep_eq`),
+  **`slotsLoop_agree`**, **`accW_eq`** (two `JAccW` with equal header/root ops/slots, runs equal after the header and
+  `absorb_source(A)`/`M`, traces equal from there through the slots: equal accumulators). `ClaimsRd.lean` (A4):
+  `rdJ pr key domain off G o` (the trace of `stpsOps (vSJ pr o)` from the keyed start, through `keyE`), `rdJ_prefix`
+  (prefix of the reading of `vSJ ++ Y`, e.g. through the bind), `ConsJ`, **`acc_eq_of_rd_prefix`**,
+  **`consJ_acc_eq`** (uniqueness), **`clJ`** (choice; `{}` if none; reads the header only) and **`clJ_run`**:
+  `JAccW key domain J k hdrLen G o bga rs acc → rdJ pr key domain off G o <+: hdr → clJ pr key domain off k hdrLen hdr
+  = acc`; `not_consJ_nil`, `clJ_nil`. Witnesses: `HdrParse.nonVacuity`, `TrAgree.nonVacuity` (`slotsLoop_agree` at
+  `oneSlotP` with no slots), `ClaimsRd.nonVacuity` (at the closure lane's `BlkRep.ncJP` with profile `crPr`: the empty
+  header has no consistent triple, `clJ` returns `{}`). Gate j7t-g35 PASSED (4394 jobs, NONVACUITY OK 199, AXIOMS
+  OK 930 modules / 37,539 declarations, advisory skipped; output SHA-256 `24c23825c734...`). Name scan: 41 new names,
+  each once in the tree (`ncPr` clashed with `BridgeH/BlkM.lean` and was renamed `crPr` before the gate).
+  Root imports to add: `...JTowerSound.HdrParse`, `...JTowerSound.TrAgree`, `...JTowerSound.ClaimsRd` (plus the
+  pending `.WinExec`, `.SlotParse`). The A1b draft `A1b_draft.lean.txt` in this folder is superseded by `HdrParse`.
+
 ## Remaining plan (handoff for the next session of this lane)
 
-**Session 13 NEXT, in order:** (1) the claims reader by the ruled option (A unless Neon objects; finding above):
-A1 DONE for the slots (`fullOps_inj`); A1b the split of `stpsOps (vSJ pr o.jo)` = header (`hdrLen` ops, fixed by
-`JAccW`'s `out.1.1.length = hdrLen`) ++ `jRootOps srcA srcH core` (16 ops: the roots' absorbs give `aRoot`, `maskRoot`,
-`hRoot`, `Dig.toList` injective) ++ `fullOps P 0 slots` ++ `M` (`MHead` holds for `stpsOps (mStps S mo)`); A2 equal
-chain readings (first `a₁` entries) give equal operations and equal trace states (`seg1_state`'s second conjunct maps
-the chain to `opTrace (liftH G) … ` through `keyE`; `keyT` injective on J's items); A3 the W16R2 `slotsLoop`'s `acc`
-(the one `JAccW` names) depends only on the operations and the trace states (route: the closure lane's
-`jcSlotStepX` = slot with its oracle reads supplied, or `OC.runLog_eq_of_agree` on `jcSlotsLoopOC` after relating
-`jSlotsLoop` and `slotsLoop` through `jBlockVerify_ok`); A4 `clJ hdr :=` the `acc` of any `(o, G)` whose J chain
-reading is `hdr` (`Classical.choose`, `{}` if none), `clJ_run` (on `JAccW` and the real chain, `clJ hdr = acc`); (2) item 6 (inclusion at the bridgeH `fH`:
-`win_exec` + `adaptHeads_J` for the chain conjuncts, `not_src_xOfJ` at `clJ`, `hFirst_of_srcJ` for the tie); (3) item
-7; (4) the closure lane's sharp FS lift when it lands; (5) B7, B8.
+**Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
+inclusion at the bridgeH `fH`, in a new file: on `evFirstSrc`'s event at `(jcAt4H (bi k) fH G).atG ..`, with `A₀ :=
+wrapJ (bi.A) ..` (`wrapJ_run`), `nxt := nxtOf .. segsJ`, show `first_fs_adapt3`'s event (or `EvFirstAH` / the W2
+extraction event). Parts: (a) heads = `segHeads segsJ` (`adaptHeads_J` with `segOK_J`); (b) the chain conjuncts
+(`tRem .. = some 0` at `a₁`, `a₂`, `a₃`, `a₃ ≤` length, `rdAlive` of the BAT) from `win_exec`'s `WinC` and
+`seg1_state`/`seg2_state`; `win_exec`'s `hv` is `JAccW`'s last conjunct (`towerStep` at the bridgeH `fH`); (c) the
+statement: `not_src_xOfJ` at `cl := clJ pr key domain off k hdrLen`, `hacc := clJ_run` fed by `rdJ_prefix` (Y = the
+bind's steps) and `seg1_state`'s second conjunct (the chain's block part read through `toTE (toTK ..)` IS
+`(opTrace ..).map (keyE ..)`), so `rdJ <+: chain.take a₁` needs `|stpsOps (vSJ pr o)| ≤ a₁` (fixed by the profile's
+shape on acceptance); `hV := vxLog_run` (the wrapper's log starts with `bi.A`'s); `hn` (the tower list fits `wT`);
+the roots `ha`/`hh` by `hdrRoot`: CHECK FIRST that `hdrRoot` (the FIRST 32-byte absorb under `keyBytes key ++ labA`
+among the first `s` entries) returns `o.aRoot`: the header `o.1.1` is the prover's output in `JAccW`, so a header op
+`absorb labA x` (32 bytes) would be read instead. Options if the instance does not exclude it: (i) the installed
+header (JRunInst `jHdr`) has no such absorb, proved at the instance; (ii) a position reader (entry `hdrLen` for A,
+`hdrLen + 10` for H; `jRootOps` fixes them) as a new reader beside `xOfJ` (a finding for Neon if (i) fails); (d) the
+tie: `hFirst_of_srcJ`. (2) item 7 (whole-chain fixture at positive probability); (3) the sharp lift: the closure lane's
+`SharpFS.chain_sound_wide_seq_sharp` landed (log 05:51:26Z, branch claude/lean-j7-closure): merge it, then sharp twins
+of `first_fs3`/`first_fs_nest3`/`first_fs_adapt3` in a new file (charge `q'` = prover queries whose traced chain
+reaches `s`); (4) B7, B8.
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
 `CsTie coef enc e Vx csX` (`Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K`; witness `tieCsX coef enc e Vx io`) and
