@@ -558,6 +558,18 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   each once in the tree (`ncPr` clashed with `BridgeH/BlkM.lean` and was renamed `crPr` before the gate).
   Root imports to add: `...JTowerSound.HdrParse`, `...JTowerSound.TrAgree`, `...JTowerSound.ClaimsRd` (plus the
   pending `.WinExec`, `.SlotParse`). The A1b draft `A1b_draft.lean.txt` in this folder is superseded by `HdrParse`.
+  **Item 6 preparation, the roots by position (`PosRd.lean`, gate j7t-g36 PASSED: 4395 jobs, NONVACUITY OK 200, AXIOMS OK 931 modules / 37,562
+  declarations; output SHA-256 `a7e160aac64a...`; 20 new names once each):** in `JAccW` the header ops `o.1.1` are
+  the prover's output (only their count is fixed), so `xOfJ`'s `hdrRoot` (the FIRST 32-byte absorb under the root's
+  label in the first `s` entries) could read a header absorb instead of the root. `posRoot k lbl i hdr` reads the
+  entry at a fixed position: `posRoot_mem` (among the first `s` entries when `i < s`), `posRoot_of_get`,
+  `opTrace_get_absorb`, `rdJ_get`, **`rdJ_aRoot`** / **`rdJ_hRoot`** (the reading's entries `|hdr ops|` and
+  `|hdr ops| + 10` absorb the output's roots), `get_of_prefix`, **`posRoot_A`** / **`posRoot_H`** (on every header of
+  which an acceptance's reading is a prefix the reader returns `o.2.aRoot` / `o.2.hRoot`, no condition on the header),
+  `xOfJP` (positional roots, claims by a reader), **`haR_xOfJP`**/**`hhR_xOfJP`** (`first_fs_adapt3`'s premises for every
+  header, given both positions `< s`), `datLog_xOfJP`, **`not_src_xOfJP`**. Item 6 uses `xOfJP key labA labH hdrLen
+  (hdrLen + 10) (clJ ..)` (`hdrLen + 10 < s` needed; `s` is J's header window). Witness `PosRd.nonVacuity`.
+  Root import to add: `...JTowerSound.PosRd`.
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -571,15 +583,14 @@ statement: `not_src_xOfJ` at `cl := clJ pr key domain off k hdrLen`, `hacc := cl
 bind's steps) and `seg1_state`'s second conjunct (the chain's block part read through `toTE (toTK ..)` IS
 `(opTrace ..).map (keyE ..)`), so `rdJ <+: chain.take a₁` needs `|stpsOps (vSJ pr o)| ≤ a₁` (fixed by the profile's
 shape on acceptance); `hV := vxLog_run` (the wrapper's log starts with `bi.A`'s); `hn` (the tower list fits `wT`);
-the roots `ha`/`hh` by `hdrRoot`: CHECK FIRST that `hdrRoot` (the FIRST 32-byte absorb under `keyBytes key ++ labA`
-among the first `s` entries) returns `o.aRoot`: the header `o.1.1` is the prover's output in `JAccW`, so a header op
-`absorb labA x` (32 bytes) would be read instead. Options if the instance does not exclude it: (i) the installed
-header (JRunInst `jHdr`) has no such absorb, proved at the instance; (ii) a position reader (entry `hdrLen` for A,
-`hdrLen + 10` for H; `jRootOps` fixes them) as a new reader beside `xOfJ` (a finding for Neon if (i) fails); (d) the
-tie: `hFirst_of_srcJ`. (2) item 7 (whole-chain fixture at positive probability); (3) the sharp lift: the closure lane's
+the roots: use `xOfJP` (positional, `PosRd.lean`) with `posRoot_A`/`posRoot_H` (no header condition; `hdrRoot`
+could read a prover-chosen header absorb); (d) the tie: `hFirst_of_srcJ`. (2) item 7 (whole-chain fixture at positive probability); (3) the sharp lift: the closure lane's
 `SharpFS.chain_sound_wide_seq_sharp` landed (log 05:51:26Z, branch claude/lean-j7-closure): merge it, then sharp twins
 of `first_fs3`/`first_fs_nest3`/`first_fs_adapt3` in a new file (charge `q'` = prover queries whose traced chain
-reaches `s`); (4) B7, B8.
+reaches `s`); NOTE for its `hlong`: the closure lane's FINDING (log 05:58:57Z, item 3) that `hlong` at the "own
+queries" count is not provable for its replay prover applies to our wrapper too (`wrapJ` runs `jcSrcOC` and the
+rung's `F.dec`/`F.qd` queries, unconstrained `FirstOC` queries may extend a chain of the same encoding past `s`):
+read Neon's ruling on that finding before writing the sharp first rung; (4) B7, B8.
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
 `CsTie coef enc e Vx csX` (`Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K`; witness `tieCsX coef enc e Vx io`) and
