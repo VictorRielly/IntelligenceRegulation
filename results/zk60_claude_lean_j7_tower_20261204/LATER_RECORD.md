@@ -127,6 +127,37 @@ target link (the tower lane's `TgtNext.tgt_next` under the column links `hF`/`hU
 approved). J's `LRungP` instances (W2, W3: `p = gP`, `eF = Equiv.ofBijective (fp2 U)`, RS coefficient-form encoder,
 the switch read-outs) do not exist yet; `hsrc`/`huw`/`hencS`/`hencU` are discharged there.
 
+* Session 4: main line merged at `0c3bfc4db` (RepOC, clean), `claude/lean-j7-tower` at `b10c4038d` (FirstW, clean),
+  `claude/lean-j7-stages` at `ae8d20a15` (WinF, WinAg, WinFz; root import conflict only, both sides kept).
+* L8 (`LaterRd.lean`, commit `484278243`; root import `040b2b74d`; gate j7l-g9 PASSED: 4465 jobs, NONVACUITY OK 270,
+  AXIOMS OK 1001 modules / 39,554 declarations, output SHA-256 `98fa9337ec4b...`): plan item 2a DONE. The rung's steps
+  `lPre` (laterT0's four absorbs), `rsL` (head rounds), `lt3Stps` (laterT3's absorbs), `rsLB` (BAT round), `lStps`;
+  `laterT0_ops`, `lt3_ops`, `ops_rsL`, `fRs_stps`, **`tH_eq`** (lPre then rsL ends at the positions' transcript),
+  **`ldraws_tr`**; `rdL_exec`, `rdLB_exec`, **`exRd_exec`**; `foldl_tRem_keyE`, **`tRem_keyed`**;
+  **`readAll_exec`**: `LRungP.readAll (pre ++ keyed trace of lStps ++ Z) = some (exRd … (fpB [maskSum]) nextRoot
+  scalar-msg)`, by POSITION (windows `a = |pre| + 4`, `a₃ = a + |ops rsL| + |lt3Stps|`). Premises: the reader's
+  numbers/labels are the executable's keyed ones, `hok` (widths), `hpre` (prefix whole steps), the accepting `ε`,
+  fold rounds, positions. 22 names, each once.
+* L9 (`LaterTgt.lean`, commit `26c336bc0`; root import `51d031856`; gate j7l-g10 PASSED: 4466 jobs, NONVACUITY OK 271,
+  AXIOMS OK 1002 modules / 39,558 declarations, output SHA-256 `3ebd54225955...`): item 2b's TARGET LINK.
+  `gens_len`; **`nextT_exec`**: at the reading `exRd`, for a rung with J's decoders (`gMJ`, `gRJ`, `dec = id`),
+  `L.nextT gY Wt dat x r = tg.toK U` (`tg` the accepting `draws`' target) when `(dat x).T = b.target.toK U` and the
+  column links `hF` (model's folded source at position `q` = opened `fold_q`) and `hUu` (U row = opened `U_q`) hold:
+  the extraction facts, outside the extraction-failure events. 2 names, each once.
+
+**Session 4 NEXT.** (2b, statement reader) W2h's statement. DESIGN POINT (reported to Neon): `b2.weights =
+RdAcc.firstW src w ts sc eps point`; every input but the claim terms `ts` is a digest function readable by position,
+`ts` come from the first rung's statement (`claimBatch` groups). Recommended: W2h's `xOf` is the FIRST rung's
+`nextX`-analogue (statement + complete reading, the tower lane's JFirst instance), W2h's weights `nrmB` of
+`firstW` at that reading (= `b2.weights` by `firstBatchW_eq` and the digests' identification), root and target read by
+position (lPre's root absorb at `a - 2`, the target absorb at `a - 1`); the first rung's target link is the tower
+lane's `tgt_next`. Then `w2h_doomed` turns `evLaterW2`'s `¬ BatchGood` into W2h's doomed start. (2c) BASE's final
+state from `verifyBase_ok_iff_J2` with `claimOut` (read `LaterBase.lbaseSt` at its complete reading; the BASE
+reading's `λ` and positions off `baseT0`/`baseT1` by position, as in L8). Then `LRungP` instances (W2, W3), the
+inclusion (W2h doomed at start via `w2h_doomed`; BP alive at end via 2c; hand-offs `tail_hand`, `rung_hand_out`,
+`base_hand_out`, `tailE_hand` contrapositive: an end doomed makes the next start doomed), item 3 (six windows as ONE
+`WinCs` schedule `[W2h, W2b, W3h, W3b, BL, BP]` on `pr.W` via `WinAg` agreement; `csW_end` is the cover).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
