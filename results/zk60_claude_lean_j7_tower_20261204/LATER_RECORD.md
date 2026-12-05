@@ -463,6 +463,44 @@ by `lf_fam_take` when the statement reader reads within `s`), `Dn` at W3's messa
 the first `s` entries (or check its form in `LaterW2E`/`LaterW2X`). (2) `lK_ev`'s `htau`, `hgd`, `hhd` on `c_T`
 (tower lane's `W2HandJ` on `JAccW` may give the chain form). (3) The COVER at `.later` with the side events.
 
+* Session 13: `origin/perf/zk-batch-optimizations` merged at `2f3150f08` (73c08748a, clean). Coordinator ruling on the
+  session-12 finding: NOT (b) (RunFS stays frozen); option **(a')**: the later window gets a HEAD start `sHd` (`Wd.s w`)
+  and an ENTRY start `sEnt := a2 - 1` (`Wd.inW w = csIn sEnt`, guard and stability at `sEnt`), so every reading in the
+  window range has `a2 - 1 <= |tau|` and W2's statement root at `a2 - 2` is logged whatever the family appends.
+* L28 (`LaterKWin2.lean`, commit `49cab0dac`): **`IsLWinK2`** (data equations with `sHd`, `sEnt`), `lK2_round`
+  (PROBABILITY BOUND, via `lrP_round`), `lK2_e`, **`lK2_stabF`** (hstab from `JFamEq` at `sEnt`), **`lK2_cov`** (hcov
+  from the named head-shape bound `hhdE`: when `sHd` heads exist, they give at least `sEnt` entries), `lK2_start`,
+  **`lK2_ev`** (start bound `hhd`: the first `sHd` heads give at most `sEnt` entries; at J `hhd` and `hhdE` are the
+  one equality `|entries of the first sHd heads| = a2 - 1`); fixtures `lk2_wideOk` / `lk2_wideFail` (one width-2
+  squeeze head: the split bound holds at `sHd = 1, sEnt = 2`, the one-start bound fails).
+* L29 (`LaterCut.lean`, commit `119052d37`; root import `788447caa` for L28 and L29; gate j7l-g28, see the coordination
+  entry): **`LMemEq2`** (the member relation guarded by the window: `al` only when `c.a <= |L|`, `st0` only when
+  `c.a < |L|`; `LaterFam.LMemEq` asked them on readings shorter than the window, where a header reader reads past
+  the end, at a root that need not be logged), `lf_relOf_congr2`, `lf_handL_congr2`, **`lf_fam2`** (hfam of
+  `lK2_stabF` from members pairwise `LMemEq2` on the family), `lMemEq2_of_St`; **`absK`** (a query's absorb under the
+  KEYED label `keyBytes key ++ l`, the label `toTFK` reads), `absK_link`, **`lc_absorb_logged`** (forest twin of
+  `nest_chain_absorb_logged`: a keyed absorb of the forest chain has its link query among the chain's queries; hand-off
+  items never read as a 32-byte absorb); **`cutRd`** (cut reader: extractor `x` (a parameter; the closure lanes plug
+  in the Merkle column extractors) at the prover's log cut at the root's first keyed absorption), `cutRd_stable`,
+  `cutRd_of_mem`, **`cutRd_msg`** (frozen at a round message read on a family reading, any window), **`cutRd_hdr`**
+  (frozen at a header absorb at a position `< |tau|`), **`lf_fam_rd_lt`** (a reader from window `a` that has read a
+  message round on a family reading has `a < |tau|`: BASE's mask root at `aB - 1` is then logged); fixture
+  `lc_unguard` (the unguarded relation fails where the guarded one holds).
+
+**Session 13 NEXT (in order).** (1) L30, the six members at J under `LMemEq2`: `jfam_take` (the family is closed under
+`take`: W2b/W3b/BP headers are `Lr.take a3`); member lemmas for `headSub (rungCSub ..) (k + 2)` (via
+`lf_rungSt_congr` + `lMemEq2_of_St`: `dat P x = dat P' x` at `x = xOf (Lr.take a)`, `gY P m = gY P' m` at the
+round-`k + 1` message of `cRd` on `Lr.drop a`), for `tailSub` (`lf_tail_congr`), for BASE (`lf_lbaseSt_congr`, `Mn`
+only after round 0, so `lf_fam_rd_lt` puts `aB - 1` inside `tau`); J readers: `Vn`/`un` := `cutRd A (L2.lab (k+1))
+..`, `Dn` := `cutRd A (L3.lab (k+1)) ..`, header readers (`dat` at W2's statement root, `Mn` at BASE's mask root)
+cutting under the label READ at that header position (an absorb `(l, m)` there: `cutRd A l x dflt P m`; on accepted
+runs `l` is the W2-root / mask-root keyed label, so the extraction events are the closure lanes' ones). W3's
+statement `W2.nextX hdr` reads W2's complete reading (`readAll`) in W3's header: `Vn`/`un` at its `msgY` by
+`cutRd_msg` on `(hdr.take a3).drop a2`; `ljWt3`/`ljBIn3` read `ljGY2 Vn` at the same message (check `outB`). Named J
+facts to check: `hasMsg (k + 1) = true` at W2/W3, BASE's round-0 message, `ljRung`'s `dec = id`. Then `lf_fam2` gives
+hfam and `lK2_stabF` RunFS's `hstab`. (2) `lK2_ev`'s `htau`, `hgd`, `hhd`/`hhdE` on `c_T` (`sEnt = a2 - 1`). (3) The
+COVER at `.later` with side events.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
