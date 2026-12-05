@@ -877,6 +877,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RelInst
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ForestJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AlJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ChgJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RelInstR
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -1037,11 +1038,18 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBaseX
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWin
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSix
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSixJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBaseRd
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWidths
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
 import ZK60Formal.Lib.SegmentRun.JTowerSound.DySplit
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LegW
+import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimW
+import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimTab
+import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimHC
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstTabJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
