@@ -889,6 +889,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
 import ZK60Formal.Lib.SegmentRun.JHonest.ScheduledTrace
 import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
+import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontierOC
 import ZK60Formal.Lib.SegmentRun.JHonest.InWire
 import ZK60Formal.Lib.SegmentRun.JHonest.Bookends
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlot
