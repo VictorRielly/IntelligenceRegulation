@@ -888,6 +888,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RelInstB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermPos
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TailKs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TailRep
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BlkFull
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
