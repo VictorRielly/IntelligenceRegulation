@@ -367,6 +367,19 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   absorb, the BAT label absorb, a squeeze: the tail (window 3) IS alive, the unsplit sub-protocol is NOT; statement
   conjunct member `src_false_unit`); `Adapt3.nonVacuity`. Name scan: all 28 names new (`nvC` renamed `nvC3`: the
   base name is used in `Adapt.lean`). Root imports to add at merge: `...JTowerSound.First3`, `...JTowerSound.Adapt3`.
+  Commit `52d171d07`, gate j7t-g17 PASSED (build 4332 jobs, NONVACUITY OK 137 owned typed witnesses, AXIOMS OK 868
+  modules / 36,326 declarations, standard axioms only; output SHA-256 `ffda1ab5d146...`); entry posted 04:00:25Z.
+  **Window layout read off the executable (`B6bFirstExec.lean`, `B6bTowerExec.draws`), for `nxtJ` and the inclusion:**
+  `firstT0` (new_tagged on `kOpen`, absorbs parent, A/H geometry, U-coefficient count, W2 geometry), then
+  `firstStartT` (absorbs fold shape, A root, H root, mask root (= H root), target `tgt`, then the mask sum). The bind's
+  window `a₁` ends before these. The head window `a₂` is AT the mask-sum absorb (round 0's message, `gM`), so the five
+  earlier absorbs sit where the bind is frozen and the head has not started. `ε` is one squeeze. Each fold round is
+  `advance` (one absorb, its message, then one squeeze). The positions round is the absorb
+  `b6b-bind-w2-before-old-positions` of the W2 root (its message; `hlab`/`hmsg` at `kr + 1`), then `challengeIndices`
+  (`m2` squeezes). Then `blockT3` (the scalar target, then per opened column an index absorb and a targets absorb), with
+  the head frozen. Then `draws` absorbs its label `b6b-w2-bat-weights` (bytes `scalar,ordered-source-and-u`): this
+  absorb's index is `a₃`, and its label (prefixed by `keyBytes (some kOpen)` under `toTK`) is `labB`. Then only
+  squeezes (`drawField`, then `drawStep` per column: `1 + 2t`).
   Interface note (bridgeH lane, via Neon): the endpoint's `hFirst`/`hLater` are at
   `fH := fun H src => firstBlock H tags G kOpen nttLog allowZero src (BlockFirstWire.decode H tags G)` with the
   per-block parameters `jcJpH J fH G` (`BridgeH/Run.lean`, branch `claude/lean-j7-fourcut`): the final bounds must
