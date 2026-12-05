@@ -588,3 +588,61 @@ Base: main line current (origin `94c11f553` is an ancestor; nothing to merge).
    is at the H-tower; its stage premises at J's installed instance (`Vi` numerics, `hgeomLI`, `hN`, `hdeg`, OUT-C's) are
    instance facts to discharge at `jRtInst`.
 2. S5 (OUT-C after its head; consume `OutWire`/`Bookends`/`Readback` on the main line).
+
+## Session 12 (2026-12-05): S5 finding; stage numbers discharged at the installed instance; the composed statement
+Base: main line merged first (`d353f5464`, clean merge of `408dc93e5`).
+* **S5 FINDING (OUT-C after its head): no remaining stage obligation.** After OUT-C's head and slots (covered by
+  `jcsf_sl_bound` and the define/LogUp bounds), J's OUT-C verifier runs `M`, refuses output claims, opens `A` and `H`
+  (`jOutcVerify`); then the run refuses unless `ic` is empty, finishes the census, checks the joint tower and the
+  trailer. The openings are `JcsOpenOutOk`, i.e. `εOutOpen` (the opening lane's OUT-C route (a)-(e), approved
+  05:46Z+); `ic` and the census are used where the bound needs them (`jOutcVerify_ok`, `jrun_stages_io_S`: every
+  `B_out` claim true of plane 26, no premise); the census and the tower are `hJ` (closure/tower lanes); the trailer is a
+  decoder check (`decodeJointOutBytes`, consumed here for `hcanT`/`hshT` via `RunPvO.jcspo_canon_out`). `jcsOutRel`
+  (verdict `b`, plane 26 at `Rp.row`) is fully bounded by `jcsc_outc_bound`; nothing after OUT-C's head enters it.
+  Sol's `OutWire` is consumed (`decodeJointOutBytes`, `jOutStageGeom`); `Bookends` / `Readback*` are honest-prover
+  (completeness) files and carry no soundness content for the stage terms.
+* `Stages/InstJ.lean`: `jcsViJ` (W16R2's `shdP_incV` with `embFoldL`), `jcsVoJ` (U1's `shdU1_outcV` at verdict `b`),
+  `jcsj_inc_deg`, `jcsj_inc_ep`, `jcsj_outc_deg`, `jcsj_outGeom` (OutWire's `jOutStageGeom` at the registered public data
+  is the verifier's geometry, `rfl`), **`jcsj_hIn`**, **`jcsj_hOut`**: the endpoint's exact `hIn`/`hOut` at the installed
+  stages and the closure endpoint's blocks (`jInstJ`, `jCfgV2`, `F.fH`, `M` size 23, `jcBlkJH`/`jcQbJH`), every stage
+  number discharged (list in the module header; `dmax = 4`/`5`, `emax = 2`/`12`), `hcanT` from `jDecIn`
+  (`jcsr_canon_in`), `hcanT`/`hshT` OUT-C from `decodeJointOutBytes`, `hfitT` (`jcInst_hfitBH`), block facts from the
+  closure lane's lemmas. Fixtures `jcsj_lead_lt_one` (both installed bounds' leading terms < 1 at `2^64`),
+  `jcsj_hb_fix`.
+* `Stages/KnowJ.lean`: `jcsEpsInJ`, `jcsEpsOutJ` (the two stage errors), **`jrun_knowledge_stagesJ`**:
+  `jrun_knowledge_4bNHM` at the installed stages with `InSat`/`OutSat` fixed to `jcsInRel`/`jcsOutRel` at `jcX4` and
+  `hIn`/`hOut` DISCHARGED. Named: `hopenIn`, `hopenOut`, `hcl`, `hb`, `hPV`, `hPvO`, `hVV`, decoder equations `hdI`,
+  `hRo`, `hhdr`, `hinI` (`rfl` at `jRtInst`), `hn0I`/`hn0O`, budgets; `EpOkP` open.
+* Commits `b977df376` (InstJ, KnowJ), `5c25de4c1` (root import lines only). Gate j7s-g22 on `5c25de4c1`: PASSED (advisory
+  skipped), NONVACUITY OK 202 owned typed witnesses, AXIOMS OK 933 modules / 37,576 declarations, only standard
+  axioms; output SHA-256 9e5da2dc2d860e7e6493587385c662abe006063f351fe8f7b3d79bc25d02b2ba. Name scan: all 13 new names
+  occur once.
+
+## Session 12, continued: both opening premises discharged in the composed statement
+* `3b78f8af3` adds `Stages/KnowJO.lean`, `0b0eb2318` root import only; `d3bee23aa` merges `claude/lean-j7-fourcut` at
+  `751c0ad30`. Gate j7s-g23 on `d3bee23aa`: PASSED, NONVACUITY OK 214, AXIOMS OK 945 modules / 37,699 declarations,
+  standard axioms; output SHA-256 d40e9d9a34495d3c206a8bdc93511409c1e4e32b9539fcf01c435a3ad58c2416.
+  `jcsPJ`, `jcsGsJ`, `jcsIcJ` (the installed IN-C contract, `shdP_Iin`), `jcsj_sqs`, `jcsj_pH_rows`, `jcsj_Ic_nums`,
+  `jcsj_Ic_pcs`, `jcsj_openIn` (`jso_bndIH` with every instance premise discharged; `hcanXT` by `jso_canonX_in`),
+  **`jrun_knowledge_stagesJO`** (`εInOpen := jsoEpsIn qI`; named added `hep`, `hsq`, `hlen`, `hq102`).
+* `b744e05e1` adds `Stages/KnowJF.lean`, `3d799cb42` root import only. Gate j7s-g24 on `3d799cb42`: PASSED, NONVACUITY OK 215,
+  AXIOMS OK 946 modules / 37,713 declarations, standard axioms; output SHA-256
+  0395710dd3d22d1bbb83478e75b6ad8c1971ef6654bbedcba2c981a7ee91723f. Name scan: all 10 new names occur once. `jcsPAO`, `jcsPHO` (OUT-C's
+  `A`/`H` contracts: `rcPcsAt` at the verifier's `pcsVerify`), `jcsPOJ` (OUT-C's profile part, U1's claim counts 29/10),
+  `jcsj_PAO_rows` (76), `jcsj_PHO_rows` (38), `jcsj_Oc_pcs`, `jcsj_PO_sqs`, `jcsj_outGroups` (decoded group counts from
+  `decodeJointOutBytes`), `jcsj_openOut` (`jso_bndO` with every instance premise discharged; `hsqT` by
+  `StageOpen.SqO.jso_preSq26` with the IN-C count `hin` and the block count 1091, `jcInst_blkCountH`),
+  **`jrun_knowledge_stagesJF`**: the endpoint with `hIn`, `hOut` AND both opening premises discharged; errors
+  `jcsEpsInJ … (jsoEpsIn qI)` and `jcsEpsOutJ … (jsoEpsOut qO)`. Named: `hcl`, `hb`, `hep`, `hPV`, `hPvO`, `hVV`,
+  decoder equations `hdI`, `hRo`, `hhdr`, `hinI`, header fits `hsq`, `hlen`, `hsqO`, `hlenO`, budget ranges `hq102`,
+  `hq102O`, free positions; the closure lane's `hJ`, `hFirst`, `hLater`, `f`; `EpOkP` open.
+* KERNEL LESSON: `rw [hcard, ZMod.card]` (modulus left to unification) at `Fintype.card GF` exceeded 32 GiB in the
+  kernel; `have hgP : Fintype.card GF = gP := ZMod.card gP; rw [hcard, hgP]` checks in seconds. Also: a `have`-bound
+  structure (`have hOo := shdU1_Oout …`) hides its data fields (`hOo.nA` is not `29`); use the term for data fields.
+
+## Remaining work order (start here next session)
+1. The closure lane's run-level Fiat-Shamir design (approved 06:21Z) will ask this lane for the define/LogUp draw
+   window cores behind `jcsst_hIn_of` / `jcsst_hOut_of` (`RunFSJ`/`RunFSO`'s `jcsf_*_defs_bound`, `jcsf_*_lk_bound`);
+   keep `q` a parameter.
+2. Optional: discharge the header-size fits (`hsq`, `hlen`, `hsqO`, `hlenO`) from the closure lane's `hRtL`/`hRtS`
+   if the numbers allow (they do not directly: `26·1091 > 28210`).
