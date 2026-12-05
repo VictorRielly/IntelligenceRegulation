@@ -484,3 +484,109 @@ Per-root cap at J: `WinCapLS.sum_jbwCapJU1`: `ε_F + ε_L + ε_M + scEps 5 + 5·
 2. The stage windows' `hR` (only if the stage windows stay in the chain sum, i.e. not under (a)).
 3. The four-cut transfer wrapper only if the closure lane asks.
 Every block-root kind (M, Sc, Rel + helpers, IO, Lk) is complete: plug-in, core, cover, event plug, side event, cap.
+
+## Session 10 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` and `claude/lean-j7-closure` (SrcSkip), both clean (merge commits
+7b5690462, 06c60e54b). Ruling on FINDING 6 (Neon 09:38:00Z): option (b'), a 3-schedule DISJUNCTIVE union window on the
+existing stage root (`RelInst.JStW` unchanged), mirroring `WinBU.IsBUWin` at `n = 3`; option (a) refused.
+
+### Gated pieces (session 10)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W24 `WinStU.lean`: `stUSx`, `stUSc` (schedule `0` = slots, `1` = define draws, `2` = LogUp; each `WinStS.stCs U (stUSx i) (stUSc i)`), `stUSx_mem`, `stUSc_mem`, `stUSc_win`, **`stUF_start`**, `StUSl`, `StUDf`, `StULk`, **`stUSl_ever`**, **`stUDf_ever`**, **`stULk_ever`**, **`IsStUWin`**, **`EvStUJ`**, **`stUPlug_round`**, **`stUPlug_e`** (`3·scEps emax`), **`stUPlug_stab`**, **`stUPlug_cov`**, **`stUPlug_ev`**, `stUWd`, `stUWd_is`, `stU_scEps_mul`, **`stUCap_lt_one`**, `stUCap_pos`; fixtures `stU_round3`, `stU_mem3`, `stU_lt_one3` (failure side `WinCs.c1_tau0_not`). W25 `WinCvStU.lean`: `StInOpenFail`, `StOutOpenFail`, **`stInUCover`**, **`stOutUCover`**. W26 `WinStR.lean`: **`stInC_hR`**, **`stOutC_hR`**, `stR_lk_mem`, `stR_def_mem` | 6193d46a9, b29d2ab56, 9512efc22 (+ f30efed57) | j7w-g18 PASSED on f30efed57, 4524 jobs, 329 witnesses, 1060 modules / 40,832 decls, standard axioms only, 0 warnings in the new files | 64142b74e49e80a1aa014f2ff4ded77a3efcf0853c45cf39c834c4fe7a50f3e8 |
+
+### The union window (W24)
+
+`IsStUWin` (data equations only): root = the stage root, range `csIn s0`, state `∃ i < 3, gSt … (stCs U (stUSx … i)
+(stUSc … i) (Ap.bind (ret ∘ f))) …`, heads `liftF … (stpHeads 0 (opsStps (ops (f a))))` (as `IsStSWin`), error
+`∑_{i<3} csE … (stCsSk U (stUSx … i) (stUSc … i)) (scEps emax) …`. Plug-in premises are exactly `IsStSWin`'s: `hR`, `he`,
+`hd` (round), `hws`, `hwk`, `hΦ`, `hΛ`, `hF` (stability), and for `stUPlug_ev` `U² = 7`, `L < 2^64`, `81 ≤ L`, `hoff`,
+`StgSame`, `hgt`, slot geometry within `L`, `hhost`, `hws`, `hwk`. `EvStUJ` = the trace's side conditions (as `EvStSJ`)
+and ONE branch with only its own fact: `StUSl ∧ StgTermAtV`, or `StUDf ∧ StgDefAtV`, or `StULk ∧ StgLkAtV`, each branch
+with its own reading (`∃ hdr core ch rs, StgRd … ∧ doom`). `stUPlug_ev`: every schedule is not escaped at the first `s0`
+heads (`stUF_start`, no event needed), the branch's schedule is escaped at the end (`WinStS.stCsF_event` with
+`stUSl_ever` / `stUDf_ever` / `stULk_ever`).
+
+### The covers (W25), and one deviation from the ruling's wording
+
+`stInUCover` / `stOutUCover` take `WinCvSt.stInCover`'s / `stOutCover`'s premises WITHOUT `hDV`, `hLV`, `hTV`, plus the
+instance facts `ComposeI` / `ComposeO` add (IN-C: `3 < |slots|`, `hN`, `hN64`, `lt = 12`, `n0 ≤ |hdr| + 4 + 20`; OUT-C:
+`7 < |slots|`, `hN`, `hN64`, `lt = 12`, `ltab = 12`, `O.llo = O.ldo = O.ltab = 12`, `n0 ≤ hdrO + 8`, and `hpos8 :
+Rt.rootPos < hdrO + 8`, a positional fact `ComposeO` derives from `JRt.rootPos` and `jpre_length`). The case split is
+`ComposeI` / `ComposeO`'s, at the window log `wLog A G` and the stage trace of `ops (A.run G)`; the reading and doom come
+from `RunEp.jcsr_inc_doom_run_cl` / `RunRd.jcsr_outc_doom_run` at the window log (slot polynomial `jcsfF0`, so
+`jcsf_doom2` leaves define or LogUp). Window data at J: IN-C slots `stgFstIC … S (jCsIOI … endpointClaim)` hosted by
+`stgHostIn`; OUT-C slots `stgFstO … S (jCsIOO …)` hosted by `stgHostOut P0`.
+
+Side event: `StInOpenFail` = `¬ (JcsOpenInOk ∧ StgTrueAtC)` (OUT-C: `¬ (JcsOpenOutOk ∧ StgTrueAt)`) at the window log
+and trace. The ruling wrote `¬ StgTrueAtC` only; the opening facts themselves are needed too: the LogUp branch's sum
+facts come from `JcsOpenInOk`'s `lsc` conjunct (`ComposeI.jcsci_inc_sum`, `hok.1.2.2`; OUT-C `jcsc_outc_sum`), and
+OUT-C's `StgDefAtV` needs `StgMAt` = `hok.2.1` (`jcspd_outc_defAt`). For the closure lane: `¬ JcsOpenInOk` at the
+window prover is the opening event bounded by `εInOpen` (`OpenEv.JcsOpenBndIn`, here at the window prover), and
+`StgTrueAtC` given `JcsOpenInOk` is deterministic from the census (`PerInC.jcspi_inc_trueAtC`; `ComposeI` moves the
+census's `B_in` half from `jcLg4` by `jcsci_hout`, which must be redone at the oracle replay).
+
+### Caps (W24, W26)
+
+`stUPlug_e`: `3·scEps emax`; at J IN-C `3·scEps (2^19)`, OUT-C `3·scEps (2^16)` (`stU_scEps_mul`: `= scEps (3·2^19)`,
+`≤ scEps (2^26) = jLkCap < 1`; `stUCap_lt_one`, `stUCap_pos`). `stUPlug_round`'s premises at J: `he`, `hd` by
+`WinCapLS.stInC_he` / `stInC_hd` (emax `2^19`) and `stOutC_he` / `stOutC_hd` (emax `2^16`), and `hR` by `WinStR.stInC_hR`
+(define draws `ssh_inc_rbrC`, LogUp `jcsi_lu_rbr`, `e = shdP_eI`) / `stOutC_hR` (`ssh_outc_rbr`, `stgLkOut_rbr`,
+`e = shdP_eO`).
+
+### The complete per-kind table (supersedes session 9's IN-C / OUT-C rows)
+
+| Kind | Plug-in structure (data) | Core lemmas | Cover (`hacc`) | Event plug (`hEv`) | Side event + bound | Cap at J |
+|---|---|---|---|---|---|---|
+| M | `WinBF.IsBWin`, `mCs`, `mSk`, `maskEps`, `s = hdrLen + 8` | `bPlug_*` + `mFacts`, `mStab0` | `WinCv.mCover` | `WinBF.mFPlug_ev` | `JBlockM.EvXJ`, `JBlockM.extract_fail_jm` | `maskEps 34 23` |
+| Sc | `IsBWin`, `csAt U (blockSchedXR4 ..)`, `scSk`, `s = hdrLen + 11` | `bPlug_*` + `scFacts` (dmax 5), `scStab0` | `WinCvS.scCover` | `WinCvS.scFPlug_ev` | none | `scEps 5` |
+| Rel (+ helpers) | `WinBU.IsBUWin`, `n = 4 + 1`, `s = hdrLen + 11` | `bUPlug_*` + `sqFacts` (emax 80), `sqStab0` | `WinCvH.relHCover` | `WinCvR.defFPlug_ev` | none | `5·scEps 80` |
+| IO | `IsBUWin` at `n = 1`, `ioDefSchedJ` | as Rel | `WinCvR.ioCover` | `defFPlug_ev` | none | `scEps 1` |
+| Lk (LogUp only) | `IsBWin`, `sqAt U [lkSqR ..]`, `s = hdrLen + 1` | `bPlug_*` + `sqFacts` (emax `2^26`) | `WinCvH.lkLCover` | `WinCvR.lkFPlug_ev` | none | `jLkCap = scEps (2^26)` |
+| IN-C | `WinStU.IsStUWin` (3 schedules) at `kS = key`, slots `stgFstIC … S`, hosting `stgHostIn` | `stUPlug_round` (`he`/`hd` `WinCapLS.stInC_*`, `hR` `WinStR.stInC_hR`), `_e/_stab/_cov` | `WinCvStU.stInUCover` | `WinStU.stUPlug_ev` | `StInOpenFail` (closure lane: `εInOpen` + census at the oracle replay) | `3·scEps (2^19)` |
+| OUT-C | `IsStUWin` at `kS = key`, slots `stgFstO … S`, hosting `stgHostOut P0` | as IN-C (`stOutC_*`, `stOutC_hR`) | `WinCvStU.stOutUCover` | `stUPlug_ev` | `StOutOpenFail` (`εOutOpen` + census) | `3·scEps (2^16)` |
+
+Per-root caps at J: block roots `WinCapLS.sum_jbwCapJU1`; stage roots `3·scEps (2^19)` (IN-C) and `3·scEps (2^16)`
+(OUT-C). `WinStS.IsStSWin` / `EvStSJ` and `WinCvSt.stInCover` / `stOutCover` are superseded for the stage windows.
+
+### FINDING 7 (STOPPED): one common start cannot serve LogUp and the define draws / slots of a stage at J
+
+The union window (like the joint windows `WinStP.IsStWin` / `WinStS.IsStSWin` before it) has ONE start `s0` for all
+schedules, and its plug-in needs, at that `s0`: every window after `s0` (`hws`, `hwk`) and the stability premises
+`VwLoc s0` of `Φ`, `Λ`, `F` (`stUPlug_stab`, from `WinSt.stDL_stab0` / `WinStS.stSl_stab0`). At J's stage data these are
+not jointly dischargeable:
+* LogUp's window starts at the head: `(stgLkSqV m hdrLen e ..).a = hdrLen + 4` (`WinSt.stLk_h12`: the state is read at
+  `τ.take (hdrLen + 4)`), so `hws` needs `s0 < hdrLen + 4`; the closure lane's LogUp bounds use `s = hdrLen + 1`
+  (`RunFSJ.jcsf_inc_lk_bound`, `RunFSO.jcsf_outc_lk_bound`);
+* the define polynomials read the head's claims: `RunFSJ.jcsf_vwLoc_ΦIC` / `RunFSO.jcsf_vwLoc_ΦO` give `VwLoc n Φ` only
+  for `hdrLen + 4 + m < n` (`vwLoc_stgCsv`; IN-C `m = 15`: `n ≥ hdrLen + 20`, OUT-C `m = 2`: `n ≥ hdrLen + 7`); the
+  closure lane's define bounds use `s = hdrLen + 20` / `hdrLen + 8`, the slot bounds `hdrLen + 4 + (7 + 15)` /
+  `hdrLen + (7 + 2)` (the slot polynomial `F` reads the IO claims, `jcsci_vwLoc_FstIC` / `jcsc_vwLoc_FstO`).
+No `s0` meets both; below `hdrLen + 4 + m` the define polynomial reads view positions whose log entries the stability
+step does not fix, so `VwLoc s0 Φ` is not expected to hold there. (The block roots already separate these: `Lk` at
+`s = hdrLen + 1`, `Rel` at `s = hdrLen + 11`, FINDING 5.) The W24-W26 lemmas are sound and generic; only the
+instantiation of ONE `IsStUWin` per stage at J is blocked. Options:
+* (a) [recommended] two windows per stage: the LogUp window (`IsStUWin`'s pattern at the one schedule `[stgLkSqV ..]`,
+  `s = hdrLen + 1`) and the slots + define union window (two schedules, common `s` with `hdrLen + 4 + m < s` below every
+  define and slot window, e.g. IN-C `hdrLen + 4 + (7 + 15)` if it is below the first define window, else the define
+  bound's `hdrLen + 20` with the slots' locality re-checked); `JStW` grows by two windows (the closure lane's twin, as
+  for FINDING 5); the covers here split unchanged (the LogUp branch lands in the LogUp window); about one session here.
+* (b) side-event the stage LogUp branch (`StULk ∧ StgLkAtV` at the window prover) by the closure lane's
+  `jcsf_inc_lk_bound` / `jcsf_outc_lk_bound` (a per-query `q·shdP_e/|K|` term per stage plus collision terms) and keep
+  one stage window with two schedules (slots, define draws); smallest change here (drop schedule `2`), but a q-linear
+  term per stage.
+* (c) per-schedule starts inside one window (`∃ i, gSt s_i …`, window start `min s_i`): needs new generic window lemmas
+  for chains shorter than a schedule's own guard, and the later schedules' stability on window chains between the two
+  starts is not established (a step crossing `s_i` reads log entries outside the chain's queries); a spike first.
+
+### What remains
+
+1. FINDING 7's ruling; then the stage windows' instantiation at J under the chosen option (plug-in data and the
+   positional premises `s`, `hws`, `hwk`, `VwLoc s` of `Φ`, `Λ`, `F`).
+2. The closure lane (not this lane's files): the stage side events' bounds at the window prover and the oracle replay
+   (`¬ JcsOpenInOk` by `εInOpen`; `StgTrueAtC` from the census, `jcspi_inc_trueAtC` / `jcspd_outc_trueAt` with the
+   `B_in` / `B_out` half moved to the window log); OUT-C's `hpos8`, `hn0`, `hO`.
+Every block-root kind (M, Sc, Rel + helpers, IO, Lk) remains complete; for IN-C / OUT-C the cover, event plug, side
+event, round bound `hR`, `he`, `hd` and caps are done, the window's start is open (FINDING 7). The lane is NOT complete.
