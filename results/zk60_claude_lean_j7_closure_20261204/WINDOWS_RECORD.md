@@ -256,6 +256,7 @@ Header docstrings of `WinF`, `WinNest`, `WinGd`, `WinSt` scrubbed of agent names
 |---|---|---|---|
 | W13 `WinStS.lean`: joint schedule `stCs` (squeeze runs ++ slots), `stCs_round`, `stCsF_round`, `stCsF_stab`, `stCsN_event`, `stCsF_event`; stage instance `stSl_stab0`, `stSl_win`, `stSl_deg`, **`stDLS_ever`** (all three disjuncts of `StgDoomAtV`), `stDLSF_event`, `stDLSF_stab`; plug-in **`IsStSWin`**, **`EvStSJ`**, `stSPlug_round/_e/_stab/_cov/_ev`; `stSWd`, `stSWd_is` | 7d0a917b6 (+ 66faa4a49) | j7w-g12 PASSED, 4488 jobs, 293 witnesses, 1024 modules / 40,143 decls, 0 warnings | c8a28d35a6f2f1005dc697502b75272417148d2512dfa11b9eeebe7f46301959 |
 | W14 `WinBF.lean`: `opTrace_sqCtr`, `wRuns_app_pre`, **`prRule_agree`**, `vSJ_sq`, `bAgree`, `bStpOK`; `bsN_event`, `bsF_event`, `headsF`, **`bF_event`**; plug-in **`IsBWin`**, `bPlug_round/_e/_stab/_cov/_ev`; kinds' facts `mFacts`, `mStab0`, `scFacts`, `scStab0`, `sqFacts`, `sqStab0`; `evMJ_good`, **`EvMJF`**, **`mFPlug_ev`** | ff34a35d8 (+ 6b4ec8600) | j7w-g13 PASSED, 4489 jobs, 294 witnesses, 1025 modules / 40,188 decls, 0 warnings | 6f118a488f97856b5da297a61dd96a791a220f9398d8935a89b2b59d24575a06 |
+| W15 `WinCv.lean`: `noRekey`, **`mCover`** (J6's `evM` gives `EvMJF ∨ EvXJ`) | 96a9ba008 (+ f35d89252) | j7w-g14 PASSED, 4490 jobs, 295 witnesses, 1026 modules / 40,194 decls, 0 warnings | 479221155955f4297074dd9e28db2f0fdca8469b6833041d6fa97648898634ac |
 
 ### Window data on the forest (all kinds)
 
@@ -282,6 +283,5 @@ Header docstrings of `WinF`, `WinNest`, `WinGd`, `WinSt` scrubbed of agent names
   `InSat`/`OutSat` to `EvStSJ`: `RunRd.jcsr_inc_doom_run` / `jcsr_outc_doom_run` give `StgDoomAtV` at a reading).
 
 ### Plan (next session)
-1. Gate W15 if not yet gated (`WinCv.lean`, root import after `.WinBF`).
-2. Rel / IO / Lk covers via `cover_layersJ`; then Sc via the four-cut's `BlockWinR`; then the stage covers.
-3. The per-root caps for `WinF.hF_of_kinds` (block root: `maskEps + scEps dmax + nR·scEps dmax_r + scEps e + scEps 1`).
+1. Rel / IO / Lk covers via `cover_layersJ`; then Sc via the four-cut's `BlockWinR`; then the stage covers.
+2. The per-root caps for `WinF.hF_of_kinds` (block root: `maskEps + scEps dmax + nR·scEps dmax_r + scEps e + scEps 1`).
