@@ -1115,6 +1115,9 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.W2HandJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstVJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.BindWin
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BindEvJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtRd
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtSub
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
