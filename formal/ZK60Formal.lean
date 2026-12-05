@@ -894,6 +894,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSing
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VInJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VPathJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
