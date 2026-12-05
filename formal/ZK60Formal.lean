@@ -1044,6 +1044,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.DySplit
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LegW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimTab
+import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimHC
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstTabJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
