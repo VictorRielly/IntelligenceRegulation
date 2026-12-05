@@ -54,6 +54,22 @@ Hand-offs: W2h→W2b and W3h→W3b `First3.tail_hand`; W2b→W3h `LRungP.rung_ha
   `w2Root` and its table is `Vw2 log w2Root` (plan item 3). Fixture over Goldilocks with `k = 0`: both values of the
   start claim occur.
 
+* Root import lines (commit `3b2516cf1`, import lines only): `JTowerSound.LaterBase`, `.LaterRung`, `.LaterStart`
+  after `.InclJ` in `formal/ZK60Formal.lean`; gate j7l-g4 on it PASSED (4424 jobs, NONVACUITY OK 229, AXIOMS OK 960
+  modules / 38,101 declarations; output SHA-256 `58a3b2a2e80e...`).
+
+**Session 1 NEXT (for the next session of this lane):** merge the main line and `claude/lean-j7-tower` first; then
+plan item 1 part (a), `eqW` read in `K` (design worked out, not yet code): define `eqStep idx L acc p := acc.mul (if
+(idx >>> (L - p.2 - 1)) % 2 = 0 then Fp2.one.sub p.1 else p.1)`; `eqW point idx = point.zipIdx.foldl (eqStep idx
+point.length) Fp2.one` by `unfold eqW` then a `foldl` congruence with `obtain ⟨x, i⟩ := p; rfl` (the `match` in
+`eqW`'s lambda is a different matcher, so no `rw`); then by induction on the list, generalizing the `zipIdx` offset
+`n` and the accumulator, `((l.zipIdx n).foldl (eqStep idx L) acc).toK U = acc.toK U * ∏ j ∈ range l.length, bitW
+((l.getD j 0).toK U) (decide ((idx >>> (L - (n + j) - 1)) % 2 ≠ 0))` (`List.zipIdx_cons`, `Finset.prod_range_succ'`,
+`List.getD_cons_succ`; `Fp2.toK_mul` needs `hU` only, `Fp2.toK_sub` needs the point canonical; state over `range`,
+not `Fin l.length`, to avoid a dependent rewrite of `List.length_cons`); then `Fin.prod_univ_eq_prod_range` to
+`binLaterRung.L`. Fixture: a field with `U² = 7` is needed (`AdjoinRoot (X² − C 7)` with the `Fact (Irreducible …)`
+of `toK_injOn_adjoin`), or quantify the spec over `K`, `U` with that premise and instantiate it at `AdjoinRoot`.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** With L3 the
