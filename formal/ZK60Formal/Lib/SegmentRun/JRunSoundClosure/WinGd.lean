@@ -1,6 +1,6 @@
 /-
 D102 step 7, lane J7 WINDOW CORES (profile J, `w16b6j-dev-v1`), piece W10: **the guarded window state on the forest,
-and the stage IN-C / OUT-C squeeze-run windows on the nest chain** (FINDING 3, option (a); Neon 2026-12-05T08:01:00Z).
+and the stage IN-C / OUT-C squeeze-run windows on the nest chain** (FINDING 3, option (a)).
 
 On the forest a window reads the ADVERSARY'S chain from its root's start, which may contain items of other keys or
 hand-offs; the sub-protocol states' stability is proved for one-key (`chainEncB`) chains. The window state is therefore

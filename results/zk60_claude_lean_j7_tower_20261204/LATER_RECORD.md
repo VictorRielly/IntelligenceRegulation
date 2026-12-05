@@ -208,6 +208,42 @@ wB₂] ++ …`), `StpOK` of each rung's `lStps` under it (`readAll_exec`'s `hok`
 tower lane's JFirst instance lands; then the inclusion `evLaterW2 ⊆ (W2h doomed at start) ∪ (extraction events)`
 and the cover `hacc` (InstAcc ∧ ¬ jwGood (later) ⇒ the window's event, via `six_end`).
 
+* Session 6: main line merged at `3a05a473c` (clean), `claude/lean-j7-tower` at `72a578c69` (clean),
+  `claude/lean-j7-stages` at `62cfe7ce5` (root import conflict only, both sides kept).
+* L14 (`LaterSixJ.lean`, commit `a33a78891`; root import `c25260875`; gate j7l-g15 PASSED: 4484 jobs, NONVACUITY OK
+  289, AXIOMS OK 1020 modules / 39,994 declarations, output SHA-256 `f43deb7f9f42...`): item (a) DONE. The schedule
+  at J's instance with every hand-off premise discharged. `hgY`/`hgYB` hold by `rfl`: the reading's W-message decoder
+  is a free parameter of `rungRdCode` and every round bound holds for every decoder, so J's decoders are DEFINED as
+  the decoded next table's cells (`ljGY2`, `ljGY3`). `claimLin_dotK`, `lG_wt`, `zB`, `batchWt_zB`, `ljW2`, `ljW3`,
+  `ljEncB`, `ljGY2`, `ljGY3`, `ljWt2`, `ljWt3`, `ljBIn3` (W3's incoming batch: W2's `outB`, the zero batch without a
+  statement), `ljBIn3_wt`, `ljBIn3_shape`, `ljClaimB` (BASE's `claimLin` at W3's outgoing weights = `baseRungOf`'s
+  claim), `ljCB`, `ljSixCs`, **`ljSix_handOK`**, **`ljSix_end`**. Left: shapes, `hin`, window order, entries, BP alive.
+  Witness: J's installed shapes meet the shape premises; failure fixture W2 -> BASE cell bound. 19 names, each once.
+* L15 (`LaterBaseRd.lean`, commit `3719a0168`; root import `80f74f016`; gate j7l-g16 PASSED: 4485 jobs, NONVACUITY
+  OK 290, AXIOMS OK 1021 modules / 40,011 declarations, output SHA-256 `836997e6d396...`): item (b) DONE. BASE's steps
+  `bPre`, `rsB0`, `bMsg`, `rsB1`, `bStps`; `extB` (header-read message: the last absorb's bytes ++ r), `extB_snoc`,
+  `stpsSq_bPre`, `baseT0_ops`, `bHd`; **`bp_alive_exec`**: on `pre ++ keyed trace of bStps ++ Z`, BASE's window at
+  `pre.length + 3`, BP's at `pre.length + 6`, an accepting `verifyBase` makes BP alive (splitE_alive + lbase_exec).
+  Premises `hpre`, `hok`, labels, and lbase_exec's `hH`, `hT`, `hD`, `hM` at `xOfB (bHd ..)`. 11 names, each once.
+* L16 (`LaterWidths.lean`, commit `5f091cb1b`; root import `25649dde5`; gate j7l-g17 PASSED: 4486 jobs, NONVACUITY OK 291, AXIOMS OK 1022 modules / 40,039 declarations, output SHA-256 `edf7993765a8...`): item (c) DONE.
+  **`wJL pr wT g kr m2 wB lat`** (`nsJ ++ lat` from `M`'s counter), `nsLat` (W2's, W3's, BASE's runs), `oL`
+  (`oJ + kr + 1 + m2 + wB`, where `nsJ` ends; `cM_sum`), **`wJL_agree`** (`wJL = wJ` below `oL`), `wJL_pos`, `wJL_le`
+  (stepsK's bounds), `wJL_lat`, `wJL_at`; **`stpOK_W2`**, **`stpOK_W3`**, **`stpOK_B`** (the later steps parse under
+  `wJL` at `K_open`'s offset `oJ` from counters `c0 = kr + 1 + m2 + wB`, `c0 + d3`, `c0 + dB`: readAll_exec's and
+  bp_alive_exec's `hok`); generic `wRuns_below`, `wRuns_app_lt`, `wRuns_shift`, `wRuns_rung`, `stpOK_rungAt`,
+  `stpOK_runs`, `abOnly_cons`, `abOnly_lPre`, `lStps_rung`, `stpOK_baseAt`, `nsLat_w3`. 23 names, each once.
+
+**Session 6 NEXT (in order).** (d) is blocked on the tower lane's JFirst INSTANCE (only the generic `FirstFS.JFirst`
+structure is on `claude/lean-j7-tower` as of `345c9b3a0`). Once it lands: (1) W2h's statement reader (option (A)):
+`xOf` := the first rung's `nextX`-analogue on the JFirst instance, `bIn x := nrmB s2 (firstW ..)` (meets `hin` by
+`nrmB_shape`); root and target read by position. (2) The inclusion: on acceptance, W2's/W3's readings are `exRd`
+(`readAll_exec` with `hok` from `stpOK_W2`/`stpOK_W3` at the rule `wJL .. (nsLat ..)`), the BASE incoming batch is
+W3's `outB` (`replay_outW`, `batchWt_replay`), so `ljCB`'s `hH` is definitional and `bp_alive_exec` (with `hok` from
+`stpOK_B`) gives `ljSix_handOK`'s `hBP` outside the extraction events (`hT` via `nextT_exec`, `hD`/`hM` the column
+links); `evLaterW2` (`¬ BatchGood b2`) is W2h doomed at entry (`w2h_doomed`), so `ljSix_end` gives the window's
+escape. (3) The cover `hacc` in RelInst's shape and the per-root cap for `WinF.hF_of_kinds`. The forest rule for the
+whole block is `wJL pr wT g kr m2 wB (nsLat k2 m22 wB2 k3 m23 wB3 m2B)` (agrees with `wJ` below `oL`).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE

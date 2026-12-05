@@ -1,6 +1,6 @@
 /-
 D102 step 7, lane J7 WINDOW CORES (profile J, `w16b6j-dev-v1`), piece W4: **the per-root `hF` sums** of
-`WinRun.run_chain_sound_F` (Neon's ruling 07:11:30Z, option (A), stage (A1): on each root the windows' caps are
+`WinRun.run_chain_sound_F` (ruling: option (A), stage (A1): on each root the windows' caps are
 summed, e.g. per block root `ε_M + ε_Sc + nR·ε_Rel + ε_Lk + ε_IO`). Nothing here reads a step structure: the lemmas
 are about `RunFS.eF` (the error of a traced step) only.
 
