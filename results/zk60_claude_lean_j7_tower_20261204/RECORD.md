@@ -423,6 +423,29 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   widths), the chain = executable trace per segment (`runSteps_nest`, `firstT0_chain`, `context_chain`,
   `handoff_chain`, `tgtRd_eq`), and `hnx` (S1's header items have width 1).
 
+* Session 10 (main line merged first at `e8ca46b00`). **Rulings (b) then (b') on `wAH`** (closure lane findings,
+  Neon 04:21:00Z and 04:30:00Z): `22dbdd0f4` (A's words kept when H's column is missing; gate j7t-g21 PASSED,
+  `4a2ff39c9de7...`), then `6b249dca2`: `wAH nA` normalizes A's words to exactly `nA` lanes (`(a ++ replicate nA 0).take
+  nA`, then H's), so `VxJ`'s A rows read the A cut alone at every oracle and position; `auth_words_len` (an accepted
+  column has `s.lanes` words) closes `wX_of_auth` at `nA := sA.lanes`. One argument `nA` (before `dA`) was unavoidably
+  added to `wX`, `VxJ`, `UxJ`, `vxLog`, `uxLog`, `datLog`, `uLog` and their call sites (the export is now `Vx := VxJ tags
+  L h64 nA dA dH pos kr rows`, `nA = G.a.lanes = G.a.rows`); reported to Neon for confirmation.
+  **Items 1-2 DONE (`SegJ.lean`, `91d67d183`, gate j7t-g22 PASSED `e94de9c16883...`):** `JSegP` (fixed parameters),
+  `JHd` (the wrapper prover's output: header `jo`, roots, values `va`/`vh`, `prevA`/`prevC`/`prevF`, claims `src`,
+  decoded rung), `segsJ` in THREE segments (segment 1 reads nothing: S1-S6; segment 2 reads through segment 1: the
+  target `tgtJ`, mask sum, `ε`, fold rounds, W2 root, positions; segment 3 reads through segment 2: `blockT3`'s absorbs
+  from `ptJ`/`posJ`/`gensJ`, BAT label, `sq wB`), item counts `len_seg1` (`n1J`), `len_seg2` (`n2J`), **`segOK_J`**
+  (every oracle), **`adaptHeads_J`**. Witness `JTowerSound.SegJ.nonVacuity`.
+  **Item 3 parts 1-2:** `SegRun.lean` (`39a90cff5`, gate j7t-g23 PASSED `0adc789c01e4...`): `rk_run`, `seg1Tr`,
+  **`seg1_state`** (segment 1's last digest is the first rung's state after `firstStartT`'s four absorbs; the block
+  part's trace is the block run's). `SegRead.lean` (`0b0fbc097`, gate j7t-g24): `digs_bind` (segment 1's chain carries
+  the bind's draw outputs at `i0J … i0J + wT`), **`tgtJ_seg1`** (segment 2's target is `claimBatch`'s at the
+  executable's draws). Root imports to add at merge: `...JTowerSound.HeadSeg`, `...ChainRead`, `...SegJ`, `...SegRun`,
+  `...SegRead`.
+  **Design note for item 5 (reported):** `va`, `vh` and `src` come from the slot loop's claims, which depend on the slot
+  challenges: the wrapper prover must compute them by replaying the verifier with queries (`JRunHdr.jOpsOC` is the
+  building block; its queries add to `q`), or a further reading segment must read them off the chain.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -471,6 +494,14 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
+   **Session 10: items 1-2 DONE (`segsJ`, `segOK_J`, `adaptHeads_J`, `SegJ.lean`); item 3 parts 1-2 DONE (`seg1_state`,
+   `tgtJ_seg1`). NEXT, in order: (3c) segment 2 is the executable run from `seg1Tr` (`runSteps_nest` on `s2 P o tgt`
+   from the state `seg1_state` gives; the executable's `firstStartT` target/mask absorbs, `ε` = `challengeFp2`,
+   `foldRounds`'s absorbs/squeezes = `foldStps (foldAb o)`, the W2 absorb, `challengeIndices` = `idxCnt` squeezes, so
+   `m2 = idxCnt checks checks`); (3d) `ptJ`, `posJ`, `gensJ` = the executable's (`foldRounds_digs`, `idxLoop_digs`,
+   `oldCols` without guards = `gensJ` when every guard passes); (3e) segment 3 is the run of `blockT3` then `draws`'s
+   label and `1 + 2·|gens|` squeezes; (3f) the wrapper `JHd` (a `jOpsOC` replay for `va`/`vh`/`src` and the three
+   `prev` queries) and its query count; then items 4-7 as below.**
    **Session 9: (a) is now in SEGMENT form (`HeadSeg.adaptHeads_seg`; readers `ChainRead.lean`); the segment list
    S1-S10 is in the log above. Next: define `segsJ` (S1-S10), prove `SegOK`, and the per-segment executable agreement.**
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
