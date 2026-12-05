@@ -1356,3 +1356,51 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
   (covers `mCover`, `scCover`, `relHCover`, `ioCover`, `lkLCover`, `stInUCover`/`stOutUCover`, the rung covers), with
   `Xw`: M `JBlockM.EvXJ` (bound `extract_fail_jm`), stages `InstAcc and not (JcsOpenInOk and StgTrueAtC)` (bound: NAMED
   `JcsOpenBndIn`/`Out` at the window prover), rungs per the tower lanes: item 5.
+
+## Session 26 (2026-12-05): TailPos discharged at J's first rung (TailRep)
+* Merged the main line at `890abe431` (clean).
+* Answer to Neon (log 10:04:39Z, the tower lane's 10:02:49Z FINDING): at J the tower's later rungs sit on the tower
+  chain's FRESH root `c_T := (some K_open, startMsg firstOpeningProfile)`, not on the block root through a rekey:
+  `jcFirstReplayOC` starts `jcNewOC firstOpeningProfile (some kOpen)` (the block enters only as the absorbed parent
+  digest), the first replay returns its batch with `tr` = the draws' output, W2/W3 (`jcReplayOC`) start `jOpsOC b.tr`,
+  BASE `jOpsOC b4.tr`. One transcript chain under `K_open` per block tower, all blocks' towers listed chains of the same
+  root. The bind's four absorbs and draws are on the block root's chain (run transcript `tM`); the outer anchor and the
+  tower plan are two further fresh roots. Flag to the tower lane: segsJ's seg2/seg3 (fold/positions, columns/BAT) are
+  on `c_T` too.
+* **`TailRep.lean`** (`67e9c97e1`, root `90f51942f`; gate j7c-g69 PASSED, 4546 jobs, 351 witnesses, 1082 modules / 41,313 declarations, SHA-256
+  `d90f571455d650836c026e314855cfab0345691a253eb6a26766fb12b2dc2dd5`): generic `repPK_stop/nil/map/key`,
+  `repP_key`, `repPK_ops`, `repPK_oguard`, `repPK_obind(K)`, `repPK_bindP`, `repPK_obindP` (transcript-only leaves
+  under a key of `Ks`, key carried), `repPK_skipO` (an optional step asking outside `Ks`), `repPK_obindRet`;
+  **`askN`/`askOps`** (the asked prefix, by choice) with `askOps_spec`, `askOps_pfx`, **`posOK_ask`** (`PosOK` from a
+  listed chain whose next items are the ASKED operations' items: the listing `ChgJ.hrep` admits on refused runs);
+  `RepP` components `repP_chFp2`, `repP_adv`/`repP_fold` (`foldOps`), `idxSq`/`repP_idxLoop`/`repP_chIdx` (`idxOps`),
+  `repP_drawStep`/`repP_drawFold`/`repP_draws` (`drawsOps`); `jcOldColsOC_keysQ`, `jcLaterColsOC_keysQ`,
+  `jcBaseColsOC_keysQ`; the rungs: **`repPK_base`** (`bsOps`), **`repPK_replay`** (`lrOps`), **`repPK_chain`**
+  (`lcOps`), `jcFirstBodyOC` + **`repPK_first`** (`fbOps`), `jcTowerBodyOC` + **`repPK_tower`** (`towerOps`, the whole
+  tower chain from its fresh transcript, Merkle checks skipped under KeySep); `jcFirstReplayOC_cases`,
+  `jcOBind_bind`; **`tailPos_first`**: `TermPos.TailPos` at `BridgeH.First.jcFirstOC tags G kO nttLog az E` (any
+  expansion `E`, so at `ExpandJ.jcFirstOCJ`) from `Ks (some kO)`, `hsep : ∀ r k, Ks k → KeySep (tags r) k`, the
+  first-opening root `cT` with `st cT = (some kO, startMsg firstOpeningProfile)`, and `hlist` (at every decoded wire,
+  accepted bind and accepted claim batch, a listed chain of `cT` whose items begin with the ASKED tower operations'
+  items `askOps Ks H (jcTowerBodyOC …) tn (towerOps …)`, `tn` the fresh transcript). `hlist` is a listing fact
+  about `rep` (item 2 builds `rep` with the same `askOps` term), not a conclusion. Fixture `fxIdx` (fresh transcript,
+  `challenge_indices(4,4)`): `fxIdx_ok` (through `repP_chIdx`, `posOK_ask`, `askOps_pfx`), `fxIdx_log0`, failure
+  fixture `fxIdx_fail`.
+* Notes for item 2: (1) ops along the oracle's answers are functions of `H` (`lrOps H …`, `fbOps H …`): the values
+  (`ptarget`, `gens`, `b2`, `b3`, `b4`) are the OC runs at `H` on the accepting path; on refusal, only the asked prefix
+  is listed (`askOps`). (2) `ChgJ.hrep` lists chains at HEAD (step) granularity: a listed chain's items are
+  `hds.flatMap S.items`, so `rep G` must list heads whose step items equal the asked operations' items. At J the
+  tower's asked prefix ends at a step boundary (allowZero = true at `jCfgV2`, `JGeom.tower`: draws never stop; the
+  index squeezes run in one loop; guards fall between runs); the block chain's `jcOpsN (nB j)` truncation of
+  `jcPreOps`/`jTowerOps` on over-cap frames may cut a wide step: to check first in item 2 (if it can, a FINDING:
+  options a ChgJ twin with prefix `hrep`, or a skip twin replaying whole steps).
+
+### Plan (ordered, next session)
+1. Item 2: (a) the step-boundary check of note (2) for `jcOpsN` truncation (report a FINDING if it can cut a step);
+   (b) the single-pass `vOC` (jcRepOC's loop over every block with `jcSrcOCs` and `jcTermOCH` at `jcFirstOCJ`,
+   collecting every block's JOut), budget `bV`; (c) `rep G`: per block, the block root's chain (`jStageOps ++ pre.take
+   nB ++ tower.take nB` as asked), the anchor/plan chains, the tower chain via `askOps`; (d) `Xp` (two position-tag
+   squeezes per segment: 27 segments, nX = 54), `hpos` by `posOK_bind0`/`posOK_bind` along the loop with
+   `jcSrcOCs_posOK`, `jcTermOCH_posOK` + `tailPos_first`, `posOK_allQ`, `posOC_posOK`; `hrep` from `jOpsOC_posOK`'s
+   fourth component on each listed chain.
+2. Items 3-4 are closure B's (`CB*.lean`, wt-lean-j7s); item 5 (the final assembly) takes their files.
