@@ -48,7 +48,7 @@ section Core
 
 variable {W ι It Q D α β : Type} [Fintype W] [Fintype Q] [DecidableEq Q] [Fintype D] [Nonempty D] [DecidableEq D]
 
-theorem prH_or_le (P R : (Q → D) → Prop) : prH (fun H => P H ∨ R H) ≤ prH P + prH R := by
+theorem prH_orR_le (P R : (Q → D) → Prop) : prH (fun H => P H ∨ R H) ≤ prH P + prH R := by
   unfold prH
   exact MeasureTheory.measure_union_le {H | P H} {H | R H}
 
@@ -112,7 +112,7 @@ theorem run_sound_coverR (C : ChainEncF ι It Q D) (S : Steps It) (Wd : Wins W �
         rcases hacc w H hac hw with he | hx
         · exact Or.inl ⟨w, hEv w H he⟩
         · exact Or.inr ⟨w, hx⟩)
-    _ ≤ _ := (prH_or_le _ _).trans (add_le_add hmain (prH_exists_le Xw))
+    _ ≤ _ := (prH_orR_le _ _).trans (add_le_add hmain (prH_exists_le Xw))
 
 end Core
 
