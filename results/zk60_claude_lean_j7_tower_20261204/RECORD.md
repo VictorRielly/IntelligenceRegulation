@@ -706,6 +706,28 @@ theorem exists.
   (`First3.split_alive` with `readH`/`readB`, `tRem_a2J`, `tRem_a3_acc`). Then item 3 (window core; constant cuts on
   acceptance: `i0J`, `n1J`, `n2J`, `wB` fixed by the profile's shape), item 4, item 5.
 
+* Session 18 (main line merged at the first boundary: 9b7a0eaaf, clean; brought `AsmJF`, `LaterBase`, `LaterRung`,
+  `LaterStart`; the later lane's shared weights module has NOT landed yet, none of its names posted). **Item 2(a), the
+  reading identification on digests, DONE, no new premise: `RdExec.lean`** (gate j7t-g43 PASSED: 4443 jobs, NONVACUITY
+  OK 248, AXIOMS OK 979 modules / 38,885 declarations, advisory skipped; output SHA-256 `61e5701fc91c...`):
+  `rdOut_trace_cons`, `rdOut_trace_append` (the reading of message rounds off their keyed trace, round by round: each
+  round's message and its squeeze outputs), `fRs`/`fRd`/`rdOut_folds` (the fold rounds' reading is their messages with
+  `foldDigs`), `hdRd`, **`rdH_exec`** (the head's reading after the target absorb: mask sum with `ε`'s output, fold
+  rounds with `foldDigs` from `ε`'s transcript, W2 root with the `m2` outputs `sqDs` after it), **`rdB_exec`** (the
+  BAT's reading: label message with the `wB` outputs); the code's reading `rungRdCode gP (Equiv.ofBijective (fp2 U)
+  hbij) ..` of `dRd dec (hdRd .. ++ [BAT])`: **`eps_rd`** (`= (challengeFp2Of dε).toK U`), `mask_rd` (`gM (dec m0)`),
+  `fents_rd`, **`rho_rd`** (`j < kr`: `(challengeFp2Of ds[j]).toK U`), `rho_rd_ge` (`0` beyond), `rdW2_ent`,
+  `rdBat_ent`, `y_rd` (`gY (dec w2)`), **`pos_rd`** (as numbers, `idxOf (2^h) t Dp`), **`beta_rd`** (draw `o` is
+  `(challengeFp2Of dB[batOrder t o]).toK U`); the executable side: **`foldRd_point`** (the accepting point is
+  `challengeFp2Of` of the fold outputs), `idxCnt_bounds`, **`challengeIndices_idxOf`** (accepting positions are `idxOf`
+  of the `idxCnt n n` outputs). Witness `RdExec.nonVacuity`. Root import to add: `.RdExec`.
+  **Session 18 NEXT (item 2, in order):** (a') the running target: J's decoders (`M₂ := List UInt8`, `dec₂ := id`,
+  `gM := (Fp2.fromBytes ·).toK U`, `gR :=` the two coefficients; `Fp2.fromBytes_toBytes`, `Fp2.fromBytes_append`),
+  `foldRd_toK` (the executable's final target in `K` is the `quadRound` fold of the outputs, `toK_add`/`toK_sub`/
+  `toK_mul` with `hU : U^2 = 7`, canonicity from `foldRd`'s checks and `canon_add`), then `Rd.tgt quadRound (tgt.toK U)
+  .. = ptarget.toK U` (`List.foldl_ext`, `quadRound_eval`); the BAT draws vs `draws`' outputs (`SegBat.draws_tr`,
+  `ChainRead.drawsRd`); (b) `b2.target = nextTgt` outside `EvFirstAH`; (c) the end lemma with `hW`; then items 3-5.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
