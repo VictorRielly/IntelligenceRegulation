@@ -20,6 +20,11 @@ opening facts and the census.**
 * **`jcspi_inc_termAt`**: `StgTermAtV` at `stgFstIC` from `StgTrueAtC` (`stgFR_termAtC`; premise `hIOv`: the IO
   semantics reads a claim's functional only).
 
+* `jcspi_inc_zero`: at a reading whose drawing define states are alive, `sshΦIC` vanishes at every draw at `τ`'s view
+  (`hz1`/`hz2` of `InCSat.jcsi_inc_qt`).
+* **`jcspi_inc_lkAt`**: `StgLkAtV` at J's IN-C LogUp predicate `jcsi_ΛI` from SIC_QZC's / SIC_TZC's conclusions and the
+  two sum facts (`ShdIncSumAt`) at the readings (J twin of W16R2's `shd_hLI_of_rd_w16`, at `jcsiDataK` / `jcsiLay`).
+
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `StgClaimsIOS` holds at the transcript with no reading (the empty one),
 and the `.out` truth hypothesis is met by an accumulator with no `.out` claim.
 
@@ -31,6 +36,9 @@ import ZK60Formal.RunStgShieldIOTie
 import ZK60Formal.RunStgShieldTrue
 import ZK60Formal.RunStgShieldDefC
 import ZK60Formal.RunStgAlgHost
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSJ
+import ZK60Formal.RunStgShieldLuK
+import ZK60Formal.RunStgShieldIncJoin
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -44,6 +52,11 @@ open ZK60.Circuit (GF gP)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.OpenEv (StgClaimsEpS jcsoe_noRd)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RdUniq (jcsu_rd_unique jcsu_acc_eq)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp (endpointClaim)
+open ZK60.StageX ZK60.TokenRun
+open ZK60.RunShape.Shield (shieldS0)
+open ZK60.Exec.StageV (IncPub)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.InCSat (jcsiDataK jcsiLay jcsi_ΛI)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSJ (jcsf_vwLoc_dataK jcsf_vwLoc_ΦIC)
 
 section Ios
 
@@ -214,6 +227,83 @@ theorem jcspi_inc_termAt (U : K) (hbij : Function.Bijective (ZK60.Hiding.fp2 (F 
     (fun _ => stg_hpolyIn (fun (_ : Unit) => Vi) () _)
     (stgCsv_value U tag h64 lc h Q e rA rH hdrLen (hdrLen + 4 + 15) csIO hIOv)
     (fun v => stgMsv_mlin U tag h64 S (hdrLen + 3) v) htrue
+
+/-- **At a reading whose drawing define states are alive, IN-C's define polynomial vanishes at every draw at `τ`'s view**
+(slot `k`; `stg_def_zero_of_alive` moved by `stg_rd_def` and `vw_take`, the real `ΦI` reading the view below
+`hdrLen + (7 + 15)`, `RunFSJ.jcsf_vwLoc_ΦIC`). -/
+theorem jcspi_inc_zero (U : K) (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U)) (tag : MTag)
+    (h64 : 64 ≤ L) (key : Option Dig) (domain : List UInt8) (absOf : QB L → Option (List UInt8))
+    (P0 : Block.BlockParams) (Vi : IncV) (n0 hdrLen lc h Q e rA rH : ℕ)
+    (csIO : StgVw L → Block.Cm → Block.ZClaim → K) (hIOl : VwLoc (hdrLen + (7 + 15)) csIO)
+    (hn0 : n0 ≤ hdrLen + (7 + 15)) (G : QB L → Dig) (Lg : List (QB L × Dig)) (τ : List (TItem × Dig))
+    (hP : ∀ ch, StgSame P0 (Vi.bp (incCtx Vi.pub ch)))
+    (hgt : ∀ ch, (Vi.bp (incCtx Vi.pub ch)).geom.slots.length = (Vi.bp (incCtx Vi.pub ch)).geom.terms.length)
+    (hd : ∀ ch k, k < (Vi.bp (incCtx Vi.pub ch)).geom.slots.length →
+      1 ≤ (Block.slotShape (Vi.bp (incCtx Vi.pub ch)) k).2.2)
+    (hdr : List Op) (core : Block.Core) (ch : List Fp2) (rs : List Block.SlotRec)
+    (hrd : StgRd key domain L (fun ch => Vi.bp (incCtx Vi.pub ch)) 15 hdrLen (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero))
+      G τ hdr core ch rs)
+    (k : ℕ) (hk : k ∈ stgDrawing P0)
+    (hal : (stgDefSqV P0 15 hdrLen absOf (sshΦIC U hbij tag h64 P0 Vi n0 hdrLen 15 lc h Q e rA rH csIO) sshDgI k).St
+      Lg (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key)
+        (hdr ++ StageFS.stageRootOps (Vi.bp (incCtx Vi.pub ch)) core 15
+          ++ Block.fullOps (Vi.bp (incCtx Vi.pub ch)) 0 (core.slots.take k))) []) :
+    ∀ y, sshΦIC U hbij tag h64 P0 Vi n0 hdrLen 15 lc h Q e rA rH csIO (stgVw absOf Lg τ) k
+      (ch, (rs.take k).map Block.SlotRec.draws) y = 0 := by
+  intro y
+  have hslen : core.slots.length = (Vi.bp (incCtx Vi.pub ch)).geom.slots.length := hrd.2.2.2.1.1
+  have hkl : k < core.slots.length := by
+    rw [hslen, ← (hP ch).2]
+    exact List.mem_range.mp (List.mem_filter.mp hk).1
+  obtain ⟨q, hq⟩ : ∃ q, core.slots[k]? = some q := ⟨_, List.getElem?_eq_getElem hkl⟩
+  have hz := stg_def_zero_of_alive key domain P0 (fun ch => Vi.bp (incCtx Vi.pub ch)) 15 hdrLen
+    (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero)) absOf (sshΦIC U hbij tag h64 P0 Vi n0 hdrLen 15 lc h Q e rA rH csIO)
+    sshDgI G Lg τ hdr core ch rs hrd (hP ch) (hd ch) (hgt ch) k hkl.le hal y
+  obtain ⟨h1, -⟩ := stg_rd_def key domain (fun ch => Vi.bp (incCtx Vi.pub ch)) 15 hdrLen
+    (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero)) G τ hdr core ch rs hrd (hgt ch) k q hq
+  have hmv := vw_take absOf Lg (hdrLen + (7 + 15)) (stgDefPos (Vi.bp (incCtx Vi.pub ch)) 15 hdrLen k)
+    (by unfold stgDefPos; omega) _
+    (jcsf_vwLoc_ΦIC U tag h64 hbij P0 Vi n0 hdrLen 15 lc h Q e rA rH csIO (hdrLen + (7 + 15)) hIOl (by omega) hn0 k
+      (ch, (rs.take k).map Block.SlotRec.draws)) τ
+  rw [← hmv, h1]
+  exact hz
+
+/-- **IN-C'S `StgLkAtV` AT J'S LogUp PREDICATE** (`jcsi_ΛI`) from SIC_QZC's and SIC_TZC's conclusions and the two sum facts
+at the readings (the J twin of W16R2's `shd_hLI_of_rd_w16`, at J's unprojected data `jcsiDataK` and layout `jcsiLay`;
+`stgLkAtV_of_luInK` ∘ `shdLuInAtK_of_slotsT`; J's root before the head's end, `hpos`). -/
+theorem jcspi_inc_lkAt [DecidableEq K] (U : K) (tag : MTag) (h64 : 64 ≤ L) (P : InPublic shieldS0) (I : IncPub)
+    (Epad : Fin P.V → (Fin 12 → Bool) → GF) (hdrLen rH iH : ℕ)
+    (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K) (pos : ℕ) (hpos : pos < hdrLen + 4)
+    (hv : I.v = P.V) (hV : P.V ≤ 2 ^ 17) (htok : I.tokens = 128)
+    (hcq : ∀ t : shieldS0.Tok, I.ctlQ t.val = decide (ctlPos P t = 1))
+    (key : Option Dig) (domain : List UInt8) (Pof : List Fp2 → Block.BlockParams)
+    (bgaOf : List Fp2 → Fp2 × Fp2 × Fp2) (absOf : QB L → Option (List UInt8))
+    (G : QB L → Dig) (Lg : List (QB L × Dig)) (τ : List (TItem × Dig))
+    (hqt : ∀ hdr core ch rs, StgRd key domain L Pof 15 hdrLen bgaOf G τ hdr core ch rs →
+      ch.length = 15
+      ∧ QzcHolds (incQ (jcsiLay U tag h64 P I Epad hdrLen xJ pos (stgVw absOf Lg τ) hv hV htok hcq) (incChalOf U ch)
+          (shdIncHd U tag h64 I ogStage.lc ogStage.h ogStage.Q ogStage.e rH iH (stgVw absOf Lg τ)))
+        (incChalOf U ch).1.2 (incChalOf U ch).1.1.1
+        ((jcsiLay U tag h64 P I Epad hdrLen xJ pos (stgVw absOf Lg τ) hv hV htok hcq).g (incChalOf U ch))
+        (jcsiLay U tag h64 P I Epad hdrLen xJ pos (stgVw absOf Lg τ) hv hV htok hcq).bos
+      ∧ TzcHolds (incT (jcsiLay U tag h64 P I Epad hdrLen xJ pos (stgVw absOf Lg τ) hv hV htok hcq)
+          (incChalOf U ch) (shdIncHd U tag h64 I ogStage.lc ogStage.h ogStage.Q ogStage.e rH iH (stgVw absOf Lg τ)))
+        (incChalOf U ch).1.2)
+    (hsum : ∀ hdr core ch rs, StgRd key domain L Pof 15 hdrLen bgaOf G τ hdr core ch rs →
+      ShdIncSumAt U tag h64 I rH iH (stgVw absOf Lg τ)) :
+    StgLkAtV U key domain Pof 15 hdrLen bgaOf absOf (jcsi_ΛI U tag h64 P I Epad hdrLen xJ pos) G Lg τ :=
+  stgLkAtV_of_luInK U key domain Pof hdrLen bgaOf absOf (jcsiDataK U tag h64 P I Epad hdrLen xJ pos) G Lg τ
+    (shdLuInAtK_of_slotsT U key domain Pof hdrLen bgaOf absOf (jcsiDataK U tag h64 P I Epad hdrLen xJ pos)
+      (stgVw absOf Lg τ) (jcsiLay U tag h64 P I Epad hdrLen xJ pos (stgVw absOf Lg τ) hv hV htok hcq)
+      (shdIncHd U tag h64 I ogStage.lc ogStage.h ogStage.Q ogStage.e rH iH (stgVw absOf Lg τ)) G Lg τ
+      (fun hdr core ch rs hrd => by
+        obtain ⟨hl, hq, ht⟩ := hqt hdr core ch rs hrd
+        exact ⟨hl, hq, ht, (hsum hdr core ch rs hrd).1, (hsum hdr core ch rs hrd).2⟩)
+      (fun hdr core ch rs hrd => by
+        obtain ⟨h1, -⟩ := stg_rd_head key domain Pof 15 hdrLen bgaOf G τ hdr core ch rs hrd
+        rw [← h1]
+        exact vw_take absOf Lg (hdrLen + 4) (hdrLen + 4) le_rfl _
+          (jcsf_vwLoc_dataK U tag h64 P I Epad hdrLen xJ pos (hdrLen + 4) (by omega) hpos) τ))
 
 end Ios
 
