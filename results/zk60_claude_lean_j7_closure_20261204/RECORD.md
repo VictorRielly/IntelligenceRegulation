@@ -679,3 +679,44 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
    (ruling: named), `hcs` (the instance's `csX4 = withIO4 …`).
 7. Then item 4 (the installed-instance witness: a member of an installed block's bad event at positive probability)
    and item 5 (the numeric 97-bit sum; `εM k = jMEps 34 23 q_k` is now concrete).
+
+## Session 12 (2026-12-05): the 97-bit sum scaffold and the finding that 97 bits is out of reach as composed
+* Base: `origin/perf/zk-batch-optimizations` (`94c11f553`) already an ancestor; nothing merged. Neon's F1/F2 ruling
+  (log 05:05:00Z): option (a); the tower lane changes `CsTie` to per-role GF decoding; this lane merges
+  `claude/lean-j7-tower` when its entry arrives, then closes `hDA`, `hX`, `hform`, `hformH`, `hcsH` (item 3).
+* **`Budget97.lean`** (`0f3eb74e6`, root `54632dc3c`; gate j7c-g35, result in the coordination log): item 2.
+  `jcQk` (block `k`'s budget exactly as the endpoint writes it), **`jcTot`** (the endpoint's total, every term named:
+  `εJ`, `εIn`, `εOut`; per block `εF`, `εL`, `εM`, `εSc`, `εRel`, `εLk`; the IO zone `εIO`), `jcTot_eq` (the
+  endpoint's right-hand side IS `jcTot` at `εM k := jMEps 34 23 q_k`), `jcTot_le` (term-wise bounds), `jcTot_ge_M`,
+  **`jcMEps_le`** (`|K| = p²`, `q ≤ 2^60`: `jMEps 34 23 q ≤ (q+3)·2^-106 + 2·2^-100`), `jcMColl1_le`, `jcMColl2_le`.
+* **FINDING (item 2 STOPPED at the `≤ 2^-97` lemma: it is false).** `jcMask_lb` (`maskEps ≥ (3071/4096)^256 ≥
+  2^-107`; exactly `2^-106.37`), `jcMEps_lb` (`jMEps k S q ≥ q·2^-107`), `jcQbJH_ge` (every installed block's replayed
+  budget `jcQbJH j ≥ 4683`), `jcQk_ge` (`q_k ≥ 4683·k`), `jcM25_ge` (block 25's `M` term alone `≥ 2^-91`),
+  **`jcTot_gt97`**: for EVERY `qa` (also `0`), header, IN-C length, `FirstOC` and every value of every other term, the
+  endpoint's total exceeds `2^-97`. Numbers at `qa = 0`, empty header: `Σ_k q_k ≥ 1,522,053 ≈ 2^20.5`, so the 26
+  `M` terms alone are `≥ 2^-85.8`; the tower's first rung (`first_fs_J_le`, `(q+kr+4)·2^-106`) charged at the same
+  `q_k` adds about as much. Cause: each block's per-query Fiat–Shamir charge `q_k·ε_rbr` counts the replayed verifier
+  queries of the header and of every earlier block. Charging only block `k`'s own window (`~4683` queries per block)
+  still gives `26·4683·2^-106.37 ≈ 2^-89.5`. Options for Neon: (a) sharper FS lift: charge per query only the
+  adversary's queries and the sub-protocol's own challenge squeezes (a query can flip block `k`'s doomed state only
+  at a squeeze position in block `k`'s window), so the total is `≈ 26·qa·2^-106.37 + O(rounds)·2^-106` =
+  `qa·2^-101.7 + small`, inside `q·2^-97 + 2^-97` (recommended; lanes: `JBlockM.jM_bound`/its chain lemma and the
+  tower's first rung); (b) parameter change: `M`'s proximity queries `256 → ≥ 290` and the first rung's similarly
+  (protocol change, needs a ruling); (c) a target in the total oracle query count including verifier replays
+  (weakens `KnowledgeSound`'s `q`; not recommended).
+* **Item 1 (installed-instance witness) STOPPED, finding.** A member of an installed block's bad event needs an
+  accepting execution of `jBlockVerify` at `jPk k` (34 functionals, 1551-element caps, Merkle and tower checks): an
+  executable completeness result at installed J that no lane has (JHonest's `ReadbackBlock` is conditional on a
+  successful owned block). Estimate: thousands of lines. Options: (i) when JHonest proves acceptance of an honest
+  block at installed J, program the oracle at one challenge to give a false `M` table (the event `evM`); (ii) the
+  same generic constructors at a reduced block shape; (iii) at installed parameters, the probabilistic cores
+  (`jcMask_lb` already evaluates the proximity round's miss probability `(3071/4096)^256 > 0`).
+* Non-vacuity: `nonVacuitySpec`/`nonVacuity` (at `q = 25·4683` the lower evaluation exceeds `2^-97`), failure fixture
+  `jcLb_zero` (at `q = 0` it does not). Name scan: all 18 new names once.
+
+### What is left (updated)
+1. Item 3 after the tower's `CsTie` commit lands: merge it; `D4`; `hDA` (definition + `jcVxJ_cutA` +
+   `rootOfCut_cutsOf`), `hX` (GF by construction), `hform`, `hformH`, `hcsH`; then the lookup fields.
+2. The 97-bit sum waits on Neon's ruling on the finding above; `jcTot_le` + `jcMEps_le` are ready for the
+   substitution once the per-query charge is fixed.
+3. Items 1, 4-6 of session 11's list otherwise unchanged.
