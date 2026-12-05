@@ -862,6 +862,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.NestOps
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.NestPre
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstAdapt
+import ZK60Formal.Lib.SegmentRun.JTowerSound.Widths
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
