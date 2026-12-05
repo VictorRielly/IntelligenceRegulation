@@ -92,11 +92,46 @@ the closure lane's `run_chain_sound` (RunFS.lean) is gated; the window-cores lan
 interleaved windows, proposed twin `run_chain_sound_F` with `hF`) is pending Neon's ruling; conform the six later
 windows once the window interface is fixed.
 
+* Session 3: main line merged at `708e447e8` (root import conflict only: both sides kept), `claude/lean-j7-tower`
+  merged at `b35679e05` (RdExec, RdTgt) and `f239d2f88` (BatRd, RdAcc, TgtNext, and the main line through it), clean.
+* L6 (`LaterHw.lean`, commit `4b5098f62`; root import `a672792e6`; gate j7l-g7 PASSED: 4449 jobs, NONVACUITY OK 254,
+  AXIOMS OK 985 modules / 39,150 declarations, output SHA-256 `251fbcfc5418...`): plan item 1 DONE. The reader's
+  draws as canonical words (`wEps`, `wPts`, `wSc`, `wPairs`: `HonestClassify.ofK` of `rungRdCode`'s values), `outW`
+  (replay's last line on them), `outB`, `nrmB` (+ `nrmB_shape`, `batchWt_nrmB`: the W2 statement's batch),
+  `outB_shape` (the W3 statement's batch meets `hin`), `addPrefix_length`, `laterWeights_length`, `gw_some`;
+  **`dotK_outW`**, **`hW_out`** (hW of `rung_hand` for EVERY statement and reading), `rung_hand_out`; `claimOut`,
+  **`hWB_out`** (hW of `base_hand`), `base_hand_out`. Premises: geometry, `hin`, the switch's read-outs on the next
+  message's cells and the encoder in coefficient form at each position (`hsrc`, `huw`, `hencS`, `hencU`). 25 names,
+  each once. Entry 07:24:07Z.
+* L7 (`LaterExec.lean`, commit `334a22d30`; root import `de1e87e1a`): item 2, first part. `drawField_eq`,
+  `pairsOfDs`, `foldl_drawStep_digs`, `draws_digs` (the BAT draws from its squeezes; the tower lane's
+  `BatRd.draws_rd` landed in parallel and covers the same ground in its own form), `pairsOfDs_length/_getD`,
+  `mapM_fst`, `laterCols_fst`, `ofK_toK`; **`wDraws_exec`** (at `hdRd m0 d ms ds w Dp ++ [(mb, dB)]` the reader's
+  words are `challenge_fp2` of the digests, positions `idxOf` of `Dp`, for a rung with `p = gP` and the field reading
+  `Equiv.ofBijective (fp2 U)`; via `eps_rd`, `rho_rd`, `beta_rd`, `pos_rd`); `exRd` (the reading of an executable
+  rung's digests); **`replay_outW`** (an accepted `replay`'s `b'.weights = outW` of the incoming weights at `exRd`,
+  any messages, transcripts pinned), **`batchWt_replay`**. 13 names, each once. Gate j7l-g8 on `de1e87e1a` PASSED
+  (4459 jobs, NONVACUITY OK 264, AXIOMS OK 995 modules / 39,414 declarations; output SHA-256 `3b7e27b09ea1...`).
+
+**Session 3 NEXT.** (2a) The later rung's chain reading: the analogue of `RdExec.rdH_exec`/`rdB_exec` for a later
+rung (round 0 = the `b6b-later-fold-u-sum` absorb with `ε`'s squeeze, the fold rounds under `b6b-source-fold-round`
+(shared with `advance`, so `rdOut_folds` applies), the next root under `b6b-later-bind-next-before-old-positions` with
+the `idxCnt` squeezes, the BAT label `b6b-later-bat-weights` / `scalar,ordered-source-and-u` with `1 + 2·checks`
+squeezes), so that the window's reading of the chain IS `exRd`; then `LRungP.readAll` of a header holding a later
+rung's run is `exRd` (with `laterT0`'s first four absorbs and `laterT3`'s absorbs outside the windows). (2b) the W2
+statement reader by POSITION (`nrmB` of `b2`, `w2Root`), the receivers' tables from the log at the named roots, the
+target link (the tower lane's `TgtNext.tgt_next` under the column links `hF`/`hUu`, extraction facts from
+`Vx.vxJ_folded_of_auth`): outside the extraction events, the executable's `dtarget` is the model's `nextTgt`.
+(2c) BASE: `verifyBase_ok_iff_J2` read as BL/BP's final state with `claimOut`. (3) windows on J's steps `pr.W`
+(window-cores lane FINDING 2; Neon's ruling pending) and `WinRun.run_chain_sound_F` (Neon 07:11:30Z: option (A)
+approved). J's `LRungP` instances (W2, W3: `p = gP`, `eF = Equiv.ofBijective (fp2 U)`, RS coefficient-form encoder,
+the switch read-outs) do not exist yet; `hsrc`/`huw`/`hencS`/`hencU` are discharged there.
+
 ## Plan (remaining, in order)
 
-1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: parts
-   (a)-(e) DONE as the generic `LaterWeights.lean` and the rung-level `nextVal_exec` (L4, L5); left: the instance (the
-   reader's draws decoded as `Fp2`, Session 2 NEXT (1)). Original plan: With L3 the
+1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
+   (L4, L5, L6: `hW_out`, `hWB_out`; the executable side, L7 `replay_outW`). Left only at the instance: the switch
+   read-outs `hsrc`/`huw`/`hencS`/`hencU`. Original plan: With L3 the
    receiver's weights are `Wt' := batchWt U b' rowOf' colOf'` of the executable outgoing batch `b'` (so
    `Σ Wt'·X = batchClaim U b' (X ∘ (rowOf', colOf'))` by `batchWt_claim`), and the identity to prove is
    `batchClaim U b' (X ∘ …) = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs

@@ -749,6 +749,49 @@ theorem exists.
   the merged tree PASSED (4446 jobs, NONVACUITY OK 251, AXIOMS OK, advisory skipped; output SHA-256
   `37eed1271414...`). For (c): `hW` at J's first rung = `batchClaim_dotK` on `b2` + `dotK_generatorWeights` +
   `dotK_maskTargetAdd` + this lane's `addTerms` lemma (`dotK_addPrefix`), with the reading links from `RdExec`/`RdTgt`.
+* Session 19 (main line merged at the first boundary: ec0cab618, clean; brought `RunFS`, `PosOC`). **Item 2(a-iv), the
+  BAT draws, DONE, no new premise: `BatRd.lean`** (gate j7t-g46 PASSED: 4449 jobs, NONVACUITY OK 254, AXIOMS OK 985
+  modules / 39,149 declarations, advisory skipped; output SHA-256 `83680a191d88...`): `psOf` (pairs read off squeeze
+  outputs), `tgOf` (the batched target read off them; a `foldl` over `zip gens psOf`, NOT an accumulator recursion:
+  the accumulator version's equation lemma hit a kernel deep recursion), `psOf_length`, `psOf_getElem`, `drawField_val`,
+  **`foldl_drawStep_rd`**, **`draws_rd`** (scalar = `challengeFp2Of` of output 0 after the label absorb, pairs =
+  `psOf` of the outputs from 1, target = `tgOf` of them from `target·scalar`), `betaX` (the executable's draws in the
+  code's order), **`beta_draws`** (the code's `beta o` on `hdRd .. ++ [BAT]` IS `(betaX t sc ps o).toK U`). Witness
+  `BatRd.nonVacuity`. Root import to add: `.BatRd`.
+  **Item 2(a-v), the reading identification assembled, DONE, no new premise: `RdAcc.lean`** (gate j7t-g47 PASSED:
+  4450 jobs, NONVACUITY OK 255, AXIOMS OK 986 modules / 39,154 declarations; output SHA-256 `9192b3f95a24...`):
+  `firstW` (the BAT's outgoing weights as `firstBatchW` computes them), **`firstBatchW_eq`** (an accepting
+  `firstBatchW` IS `⟨nxt.rows, nxt.width, firstW src w ts sc eps point, tg, t5, z⟩` at accepting `draws` and
+  `generatorWeights`), **`rd_acc`** (at `domain = 2^h`, `checks = t`, `m2 = idxCnt checks checks`, `t = |gens|`: the
+  code's `eps`, `rho j` (`j < kr`), `pos q`, `tgt` at `T := tgt.toK`, `beta o` on the head/BAT reading ARE the
+  executable's `eps`, `point[j]`, `pos[q]`, `ptarget`, `betaX`, all in `K`). Witness `RdAcc.nonVacuity`. Root import
+  to add: `.RdAcc`.
+  **Item 2(b) target side and item 2(c) end lemma on the reading, DONE: `TgtNext.lean`** (gate j7t-g48 PASSED: 4451 jobs, NONVACUITY OK 256, AXIOMS OK, advisory skipped; output
+  SHA-256 `1225eb829d38...`):
+  `gd0`, **`tgOf_toK`** (`tgOf` in `K` = start + Σ_i draws·values), **`tgt_next`** (on an accepting `draws`, the
+  target in `K` IS `G.nextTgt V u ρ (ptarget.toK) J (betaX ..)` for ANY `LaterRung` `G`, given the column links `hF`
+  (`folded ρ V (J q)` = column `q`'s `fold`) and `hUu` (`u (J q)` = column `q`'s `U`): the extraction facts outside
+  `EvFirstAH`, discharged at J's instance by `Vx.vxJ_folded_of_auth`); **`fin_of_recv`** (the rung's final state
+  `rungSt` on a reading of `k + 3` rounds from `hW` (receiver claim = `nextVal` at `fl X`, EVERY table `X`), `hgY`
+  (the reading's `y` = `fl Y`), `hrecv` (receiver claim of `Y` = `T2`, the `W2GoodB` claim) and `htgt` (`T2 =
+  nextTgt`, from `tgt_next`)). Witness `TgtNext.nonVacuity`. Root import to add: `.TgtNext`.
+  **Session 19 NEXT (item 2 assembly at J's instance, in order):** (1) J's `JFirst` instance (none exists yet):
+  `p := gP`, `eF := Equiv.ofBijective (fp2 U) hbij`, `gM := gMJ U`, `gR := gRJ U`, `dec₂ := id`, `t := checks`,
+  `m2 := idxCnt checks checks`, `h` with `domain = 2^h`, `a₂ := n1J + 1`, `W := wJ ..`, and `datB`/`uB`/`gYP`/`enc`/
+  `src`/`upart`/`uw` for J's W2 message layout (`VxJ`/`UxJ` of `Vx.lean`; `firstRung enc e k C θ ..` IS `binLaterRung enc e k
+  (firstBatch C θ) ..`, and `vxJ_folded_of_auth` holds for ANY weights `W`, so `hF`/`hUu` of `tgt_next` come from it at
+  `W := firstBatch C θ`, `k = point.length = kr`); (2) `hW` at J's first rung: `batchClaim_dotK` on `b2`
+  (`firstBatchW_eq`: weights `firstW`), `dotK_append`/`dotK_addPrefix` (split at `width + pads`),
+  `dotK_generatorWeights`, `dotK_maskTargetAdd`, and this lane's `addTerms` lemma (planned `dotK_addTerms`: for canonical `w` and terms whose
+  amounts are canonical (in `firstW` every amount is a `mul` output), `dotK U (addTerms w ts) y = dotK U w y + Σ_{j <
+  |w|} (Σ_{m ∈ ts} (termAmt j m).toK U) · y j`; `addTerms` is `w.zipIdx.map` of a `foldl` of `add (termAmt j m)`, so
+  induct on `ts` inside the map with `Fp2.toK_add` and `canon_add`; then `termAmt j m` in `K` = amount · `eqW pt (j −
+  column)` on the span by `eqW_eqP`), modelled on the later
+  lane's `LaterHw.dotK_outW`/`hW_out` (same switch read-outs `hsrc`, `huw`, `hencS`, `hencU`); (3) the chain end:
+  `rdAlive (batJ a₃ labB P)` by `First3.split_alive` with `readH`/`readB` (readings `rdH_exec`/`rdB_exec`, i.e. the
+  `hdRd` form of `rd_acc`), `tRem_a2J`, `tRem_a3_acc`, and `fin_of_recv` (`rungSt_fin` at `childSub`'s state with
+  `childX` = `some` by the bind's cut `tRem_a1J`); then item 3 (window core, `run_chain_sound_F` per Neon 07:11:30Z),
+  item 4, item 5.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
