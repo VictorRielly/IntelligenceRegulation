@@ -932,6 +932,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBBR
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBBRB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBForest
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBHdr
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CBHdrJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
