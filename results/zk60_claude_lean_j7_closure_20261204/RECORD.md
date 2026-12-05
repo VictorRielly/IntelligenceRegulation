@@ -1209,3 +1209,39 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    and J's padded GF code (tower branch `claude/lean-j7-tower` `9dbff40de`; `FirstJ.jcCoefJ_layX` matches the tables;
    J's JFirst instance gated: `FirstJ.jfJ` / `jfJL`, `jfJ_hW`, `jfJ_tabJ`, `jfJL_hW`). Not started: waits for the ruling;
    does not block items 1-5.
+
+## Session 23 (2026-12-05): jcRJ's twin at J's padded code (D4RX), the geometry link (RepInstP), a FINDING on item 3
+* Merged the main line (`299b4d5ab`) and `claude/lean-j7-tower` (`066cfc860`) at `13cb5aecf` (clean).
+* **`FourCut/D4RX.lean`** (`4a2596662`, root `544d98ffa`; gate j7c-g62 PASSED, 4500 jobs, 305 witnesses, 1036 modules /
+  40,388 declarations, SHA-256 `fb3db30a1a4081db5e7c782c4eece58f5c6ac2c89c64c31e5307ca2e9ad8c51a`), Neon's 08:54:00Z
+  option (a): `jcPtJ`, `twoAdicRoot21_toGF`, `jcPtJ_eq`, `jcPtJ_inj` (J's `2^21` points distinct); `extCode_encLin`
+  (generic `ExtCode` for coefficient-row `encLin` codes), `jcEncGJ` / `jcEncKJ` (J's padded code over GF / K),
+  `jcPtsK_eq`, `jcEncKJ_ptsK` (the tower's `encLin (ptsK 21) (coefForm _)` is `jcEncKJ`), `jcEncJ_ext`,
+  `jcEncJ_ext_radius` (radius 524150); `jcRJX` (twin: `ρA/ρH := FirstJ.layX jcHle (jcLayA/H kr Q)`, `encG := jcEncGJ`),
+  `jcRJX_hρA`, `jcRJX_hVA`, `jcRJX_pad`, `jcCoefX`, `jcRJX_coef`; `jcRJX_tie`, **`jcRJX_hFirst`** (hFirst_of_srcJ with
+  ExtCode discharged), **`jcRJX_atG_src`**. Lesson: statements at the literal `2^20 + 275` whose defeq check unfolds
+  `encLin` hit maxRecDepth (Fin.foldr over 2^20); prove generically and instantiate.
+* **`RepInstP.lean`** (`49db91d69`, root `a3a99a1bc`; gate j7c-g63 PASSED, 4501 jobs, 306 witnesses, 1037 modules /
+  40,397 declarations, SHA-256 `8863878c06fdda577a265f66afbff465f21521aa2e8107dca89ddabc95e7843e`): `JGeomJ`,
+  `shieldPublic_geomJ` (holds at `shieldPublic P R` by definition), `jDecRef_pubJ`, `jcInst_blkRepPub`,
+  **`jcInst_blkRepShield`** (JcBlkRepH at the installed public instance, no premise). Fixture `fxBump_fail`.
+* **FINDING (item 3), posted 09:10:18Z, awaiting Neon's ruling**: `jcSlotStepOC` absorbs pb-term unconditionally after
+  `jcScVerifyOC`; on an early sumcheck exit that query is a link at the stopped transcript, not the run chain's next item
+  (`fullOps` lists all rounds then `termOp`), so the planned twin "jcSrcOC's log = jOpsOC t0 (prefix of jcPreOps)" is
+  false on rejecting oracles (at most one per block). Options: (a) count it in X H (nX up to 80); (b) per-oracle
+  deviation chain in rep H (charged inside B); (c, recommended) new skip-on-error twin of jcSlotStepOC / jcSlotsLoopOC /
+  jcSrcOC with the same run (the error value does not read the post-pb-term transcript), JcSrcRepH by the run equation.
+  The terminal part (jcTermOCH: FirstOC F's rep, later chain, early exits) needs the same check; not done.
+
+### Plan (ordered, next session)
+1. Read Neon's ruling on the 09:10:18Z FINDING. Under (c): new file with `jcSlotStepOCs` (skip pb-term when `sv.1` is
+   an error), `_run` equal to `jcSlotStepOC`'s (case on `sv.1`; `jcJSlotStepX` reads `t6` only in `pure`), loop and
+   `jcSrcOCs` twins, `JcSrcRepH` for the twin from the run equation, `jcBlkRep_ofH_term` with the twin; then the log
+   lemma: for every H, ∃ pre <+: jcPreOps, the twin's log = `(jOpsOC t0 pre).runLog H` (needs per-OC log lemmas:
+   `jcOpsN` = `jOpsOC` of `take`, `jcSqOC` = `jOpsOC [squeeze]`, `jcAbOC` = one absorb, `jcChVecOC`, the sumcheck loop
+   a prefix of `scOps`), then `jOpsOC_posOK` gives `hpos` with no counted position.
+2. Same audit of the terminal part `jcTermOCH` (deviations after early exits; F's rep queries need a premise on the
+   FirstOC, discharged at J's `jfJ`).
+3. Decoders' keys (`decFrameOC` / `jDecInOC` under tag keys), then `posOK_keys` with KeySep.
+4. Single-pass `vOC`, `X` (27 position tags, card <= 54), `bV`; `hpos`/`hrep` by `posOK_append`.
+5. `X` / `Xc4` for `hcsIO`; forest data with the window lanes' plug-ins.
