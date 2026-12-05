@@ -640,6 +640,16 @@ theorem exists.
   the W2 event; (d) the first rung's window core for ruling (B) (the chain of `first_fs_adapt3` before the lift) and
   the q-charged `hFirst` (symbolic), at `n := nJ pr kr wB`, `R := rekeyR`, `W := wJ ..`; (e) item 7; (f) B8.
 
+* Session 17 (main line merged at the first boundary: 5581c47ad, clean). **Item 6 chain part (b') DONE, no new
+  premise: `CutAcc.lean`** (gate j7t-g40 PASSED: 4435 jobs, NONVACUITY OK 240, AXIOMS OK 971 modules / 38,637
+  declarations, advisory skipped; output SHA-256 `f70a812d2b1c...`): `tau3_eq` (segment 3's read, the chain of
+  segments 1 and 2 at the target read off segment 1's chain cut at `n1J + n2J`, IS the chain at the executable's
+  target: `tgtJ_seg1`, `chainFrom_append`, `len_seg1`, `len_seg2`); **`gensJ_acc`** (on `win_exec`'s premises,
+  `|gensJ τ₃| = |cols|`: `readers_seg2`'s last conjunct, `oldCols_length`, the positions' count of
+  `firstBlockReplay_eq_some_iff`); **`tRem_a3_acc`** (`tRem_a3` at `c := |cols|`, the cut `a₃ = n1J + n2J + wB` by
+  `hwB`, with `a₃ ≤ |chain|`, at `key0 := P.key`). Witness `CutAcc.nonVacuity`. Root import to add: `.CutAcc` (and
+  pending `.FitJ`, `.CutJ`).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
