@@ -37,6 +37,50 @@ No twin file is needed now; `EmittedRunAccept` will be stated at a fixed oracle 
    - N1: FINDING (below), not code.
 3. `EmittedRunAccept`, then the refusal cover.
 
+## FINDING N1 (producer-output premises), For the coordinator
+
+`emitJIn_readback` / `emitJOut_readback` (and the new twins) assume `hSegProps`: `EndPaths`, `CoreCanon`,
+`CoreShape` and `FirstColRoot` (M, A, H, and IN-C's token) of the segment `OwnedEndpoints.inc` / `outc` return.
+That segment's openings come from `LocalOpenings` (three abstract algorithms) and are accepted by
+`IncV.maskVerify` / `pcsVerify` / `epVerify`, which are abstract structure fields. For an arbitrary `V` and
+`openings` the properties do NOT follow (a verifier field accepting everything with an opener returning ragged
+columns meets `hEmit` and violates `CoreShape`), so they cannot be derived at the parametric statement. They can only
+come from the installed instance:
+- (a) RECOMMENDED: derive them at the installed instance from the installed verifiers' acceptance
+  (`ProtocolClassify.shdP_incV` / `shdP_outcV`, built by `outcVAt` / its IN-C twin; NOT YET CHECKED that their
+  `pcsVerify` / `maskVerify` cover column count, row length, path length, canonicity and the Merkle path to the root;
+  `FirstColRoot` would be the first column's path check). One lemma per
+  verifier ("accepted => shaped, canonical, first column authenticates"), then the installed corollaries of the
+  readback theorems with `hSegProps` discharged. Multi-session; touches no gated file.
+- (b) derive them from the honest openers (`OpeningBackends.endpointFrom`: `HonestOpen.bOpen` / `bMask` over the
+  committed tables) via their path laws. Needs the same shape facts from the opener side; no cheaper.
+- (c) keep `hSegProps` as named premises of the stage-local openers, documented as open (status quo).
+An installed-shape FIXTURE of the readback theorems is not feasible by evaluation (2^20-wide sources); (a) replaces it.
+
+## `EmittedRunAccept` decomposition (statement at a fixed oracle, at `RunPub`'s installed record)
+
+Target: a completed honest run (`WireRun.drive` / `InstalledProducer.produceTrace` at `NativeWiring.plan`, started at
+`freshJState statementStart.state statementStart …`, the verifier's `R.state tr0` with `V.entry.transcript =
+some statementStart`) publishes frames with `verifyReceipt H V frames = some ()`, via `RunReplay.trace_accept`.
+1. `EmittedRunSteps.runTrace_steps` / `drive_steps`: the completed run IS the chain of the plan's own steps (no
+   premise). Done (see log).
+2. Per block `k`: `WireRun.emitBlock_cuts` + `ReadbackBlock.writtenBlock_replay` + `BlockWire.decodeInstalledJBlock_of_encode`
+   (`PackedMaskFits` from `EmittedBlockStep.packedMaskFits`) + `EmittedBlockStep.blockRun_of_decodedRead` at
+   `runStepsPub H V`; public-statement premises `V.load/passed/stageOk/layoutOk`, and the instance equalities
+   (`V.blocksAt k` = the plan's block params, `V.maskTag`, `V.blockDigest`, `V.tags`, `V.blockKey`, `V.nttLog`), which
+   hold by `rfl` at `shieldPublic`. Producer-output premises `CoreCanon` / `CoreShape` of the block frame: FINDING N1 class.
+3. IN-C: `emitJIn_readback` + `runStepsPub_decodeIn_of_ok`; `seg.bRoot = none` from `OwnedEndpoints.inc`.
+4. OUT-C: `emitJOut_readbackPub`; `jointTower_verifyDecoded` turns `jointVerifyX` into `jointVerify (wireJointTowerPub)`;
+   the joint root equals the IN-C-decoded root (`before.owner.sourceSeal.root` = `A.sourceRoot source`, from `sealJSource`).
+5. Assemble `RunTrace` and apply `RunReplay.trace_accept`; then the `verifyReceiptH` corollary through
+   `WireVerifyH.verifyReceiptH_entryAt` once that file is on the main line.
+Then the refusal cover (probability bound with witness and a failure fixture of positive mass).
+
 ## Log
 
-(filled in per gated piece)
+- `0e173b270` `JHonest/EndpointWireReadbackI.lean` (N4, N2, N3) + this record; `d7f848f63` root import line only.
+  Module build `j8c-b1` clean (no warnings in the file). Gate `zk_j8c-g1.out` PASSED (SHA-256
+  `8de5fb561da0fe17b7f7ab8191e4fdf59ff0bf468c8515bf0c1412c068db1949`, 4,589 jobs, 394 witnesses, 1,125 modules /
+  42,377 decls, standard axioms only). Coordination entry 11:51:25Z.
+- `EmittedRunAccept` piece 1: `JHonest/EmittedRunSteps.lean` (`runTrace_steps`, `drive_steps`; witness `nonVacuity`,
+  failure fixture `toyRefused`). Module build `j8c-b3` clean.
