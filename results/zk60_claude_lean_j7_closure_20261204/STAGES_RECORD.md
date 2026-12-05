@@ -443,3 +443,18 @@ Base: main line merged first (`1664c6476`, clean merge of `94c11f553`).
    the four-cut chain with `hIn`/`hOut` discharged. `CloseIn` stays named (inside `jcsOpenEvIn`), `EpOkP` open,
    `vdChk_le` named.
 3. S5 (OUT-C after its head: census finish, claims, final tower, trailer; consume `OutWire`/`Bookends`).
+   Reading uniqueness (needed for the census lanes `.inp`/`.out` of `StgClaimsAt` / `StgClaimsIOS`, which quantify over
+   EVERY reading at `τ` while `JStageIOV` speaks of the trace's accumulator): no such lemma in W16R2 (`stg_rd_head`,
+   `stg_rd_def`, `stg_rd_slot`, `stg_rd_chal` only). Route: `opTrace` determines its operation list item by item
+   (absorb items carry label and bytes, squeeze items the counter), `hdr.length = hdrLen` fixes the header, and
+   `stageSlots` reads the core only through `aRoot`, `maskRoot`, `hRoot` (absorbed by `stageRootOps`) and `core.slots`
+   (`stageSlots_eq`; rounds and terms absorbed by `fullOps`), so two readings at one `τ` have the same `ch`, `rs` and
+   accumulator. ESTIMATE 200-400 lines; check first whether `SlotProof` has fields `fullOps` does not absorb.
+   Checked: `SlotProof` = `scalar`, `rounds`, `terms`, all absorbed (`slotPreOps`' `pb-scalar`, `scOps`, `termOp`) as
+   `Fp2.toBytes`, injective on canonical values (`CoreCanon`, a conjunct of `StgRd`).
+
+Gates (session 8): j7s-g14 on `fccbda9cb` PASSED (155 witnesses, 886 modules / 36,714 declarations; output SHA-256
+5be923fabb3918ea8f9c27c0dffa6b32109a2b896f12ebdf5067f0155a60fa0c); j7s-g15 on `9cbf9d408` (OpenEv amendment) PASSED
+(155 witnesses, 886 / 36,714; output SHA-256 17ef5e4b1badd704619f5d0c4ffcbffaad0a423d74a6a280b876cefe76ba89d9).
+Lesson: the gate builds EVERY `.lean` file under `formal/`, imported or not; never move or add files there while a
+gate runs (a moved draft failed j7s-g13's first run).
