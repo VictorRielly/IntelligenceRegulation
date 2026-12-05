@@ -367,10 +367,139 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   absorb, the BAT label absorb, a squeeze: the tail (window 3) IS alive, the unsplit sub-protocol is NOT; statement
   conjunct member `src_false_unit`); `Adapt3.nonVacuity`. Name scan: all 28 names new (`nvC` renamed `nvC3`: the
   base name is used in `Adapt.lean`). Root imports to add at merge: `...JTowerSound.First3`, `...JTowerSound.Adapt3`.
+  Commit `52d171d07`, gate j7t-g17 PASSED (build 4332 jobs, NONVACUITY OK 137 owned typed witnesses, AXIOMS OK 868
+  modules / 36,326 declarations, standard axioms only; output SHA-256 `ffda1ab5d146...`); entry posted 04:00:25Z.
+  **Window layout read off the executable (`B6bFirstExec.lean`, `B6bTowerExec.draws`), for `nxtJ` and the inclusion:**
+  `firstT0` (new_tagged on `kOpen`, absorbs parent, A/H geometry, U-coefficient count, W2 geometry), then
+  `firstStartT` (absorbs fold shape, A root, H root, mask root (= H root), target `tgt`, then the mask sum). The bind's
+  window `a₁` ends before these. The head window `a₂` is AT the mask-sum absorb (round 0's message, `gM`), so the five
+  earlier absorbs sit where the bind is frozen and the head has not started. `ε` is one squeeze. Each fold round is
+  `advance` (one absorb, its message, then one squeeze). The positions round is the absorb
+  `b6b-bind-w2-before-old-positions` of the W2 root (its message; `hlab`/`hmsg` at `kr + 1`), then `challengeIndices`
+  (`m2` squeezes). Then `blockT3` (the scalar target, then per opened column an index absorb and a targets absorb), with
+  the head frozen. Then `draws` absorbs its label `b6b-w2-bat-weights` (bytes `scalar,ordered-source-and-u`): this
+  absorb's index is `a₃`, and its label (prefixed by `keyBytes (some kOpen)` under `toTK`) is `labB`. Then only
+  squeezes (`drawField`, then `drawStep` per column: `1 + 2t`).
   Interface note (bridgeH lane, via Neon): the endpoint's `hFirst`/`hLater` are at
   `fH := fun H src => firstBlock H tags G kOpen nttLog allowZero src (BlockFirstWire.decode H tags G)` with the
   per-block parameters `jcJpH J fH G` (`BridgeH/Run.lean`, branch `claude/lean-j7-fourcut`): the final bounds must
   instantiate at that `fH`.
+
+* Session 9 (main line merged first at `7df36648f`). Record item 3 (a), `nxtJ`, in segment form.
+  **`HeadSeg.lean`**: a SEGMENTED head program (`HSeg` = a read length `k` and a function of the first `k` chain
+  entries; `segProg ss τ` applies every segment to `τ` cut at its read length), its emitted heads under an oracle
+  (**`segHeads`**: each segment reads the chain of the heads before it), **`SegOK`** (each read length is within the
+  items of the heads before it), `segHeads_ext`, **`chainTake_pre`**, **`segProg_stable(_gen)`** (prefix-stable on
+  `segHeads`), **`adaptHeads_seg`** (the adaptive heads of `nxtOf S (segProg ∘ segs)` ARE `segHeads`, given `SegOK` and
+  at most `n` heads). So `nxtJ := nxtOf S (fun o τ => segProg (segsJ o) τ)` and prefix stability needs no per-head
+  argument: only `SegOK` for J's segment list. Witness `JTowerSound.HeadSeg.nonVacuity` (`nvSegs`: a constant head,
+  then a head equal to the first digest; adaptive heads `[true, false]`; the reading segment placed first violates
+  `SegOK`). Commit `b0a770c6c`, gate j7t-g18 PASSED (build 4341 jobs, NONVACUITY OK, AXIOMS OK, standard axioms only;
+  output SHA-256 `707c0445aa58...`).
+  **`ChainRead.lean`** (values read off the chain, for the reading segments): `digsAt`, `drawRd`, **`drawsRd`**
+  (`draw_field` on given squeeze outputs), **`drawFields_trace`** (the executable's draws are `drawsRd` of the squeeze
+  outputs `opTrace` records, every oracle), **`snd_of_trace`** (chain entries matching a trace through `keyE` carry
+  its digests: with `runSteps_nest`'s second conjunct, the chain's digests ARE the executable's squeeze outputs),
+  **`tgtRd`**/**`tgtRd_eq`** (the batched-target reader returns `claimBatch`'s target at the executable's draws), `foldDigs`, **`foldRd`**, **`foldRounds_digs`** (the
+  executable fold rounds' point and final target are `foldRd` of their squeeze outputs: `blockT3`'s `ptarget` and point).
+  Commit `a9dd562f8`, gate j7t-g19 PASSED (build 4342 jobs, output SHA-256
+  `d8c08b839f02...`). Then `idxCnt`, **`idxRd`**, **`idxLoop_digs`** (the executable positions are `idxRd` of the `idxCnt`
+  squeeze outputs `opTrace` records), commit `aeb10dc92`, gate j7t-g20 PASSED (build 4342 jobs, NONVACUITY OK,
+  AXIOMS OK, standard axioms only; output SHA-256 `5847feb78b55...`). Root imports to add at merge:
+  `...JTowerSound.First3`, `...JTowerSound.Adapt3`, `...JTowerSound.HeadSeg`, `...JTowerSound.ChainRead`. Witness `JTowerSound.ChainRead.nonVacuity`. Name scan: `drawsOf` clashes (three export-check files), renamed
+  `drawsRd`/`drawRd`; all other names new.
+  **J's segment list `segsJ o` (plan, read off the executable, keys and counters as in the window layout above):**
+  S1 `nHeads key 0 (vSJ pr o)` (reads nothing); S2 the bind: four absorbs (`b6b-source-bat-a-root`, `-h-root`,
+  `-a-values`, `-h-values`) and `sq wT` at counter `cB` (reads nothing: roots and values from `o`); S3 the anchor
+  hand-off: `rekey (some kOpen) prevA "b6b-outer-state"` with `prevA = (anchorPrev H kOpen key).state` from the
+  WRAPPER's output (two off-chain queries: `newTagged`, the profile-key absorb), then `b6b-outer-counter`
+  (`cB + wT`, by `hsq`); S4 the context (`contextPrev`, `b6b-tower-parent`, W3/W4 geometry); S5 `firstT0` (`firstPrev`,
+  `b6b-native-rung-parent`, four geometry absorbs); S6 `firstStartT`'s fold shape and three roots (reads nothing); S7
+  the target absorb `[tgtRd …]` (READS the bind's draw run: `k = ` the items through S2); S8 the mask sum, `ε`
+  (`sq 1`), the `kr` fold rounds (`advance`: absorb, `sq 1`), the W2 root absorb, the positions (`sq m2`); S9
+  `blockT3` (READS the chain through S8: `ε`, the fold challenges, the positions; has `foldRounds_digs` and `idxLoop_digs`; still
+  needs `foldDigs` = the chain's fold squeeze digests (every second entry of the rounds' trace), and `gens` from `srcCol` without the Merkle checks, which only gate
+  acceptance); S10 the BAT label absorb and `sq (1 + 2t)`. Then: `SegOK` (item counts of S1..S8 from `stepsK`
+  widths), the chain = executable trace per segment (`runSteps_nest`, `firstT0_chain`, `context_chain`,
+  `handoff_chain`, `tgtRd_eq`), and `hnx` (S1's header items have width 1).
+
+* Session 10 (main line merged first at `e8ca46b00`). **Rulings (b) then (b') on `wAH`** (closure lane findings,
+  Neon 04:21:00Z and 04:30:00Z): `22dbdd0f4` (A's words kept when H's column is missing; gate j7t-g21 PASSED,
+  `4a2ff39c9de7...`), then `6b249dca2`: `wAH nA` normalizes A's words to exactly `nA` lanes (`(a ++ replicate nA 0).take
+  nA`, then H's), so `VxJ`'s A rows read the A cut alone at every oracle and position; `auth_words_len` (an accepted
+  column has `s.lanes` words) closes `wX_of_auth` at `nA := sA.lanes`. One argument `nA` (before `dA`) was unavoidably
+  added to `wX`, `VxJ`, `UxJ`, `vxLog`, `uxLog`, `datLog`, `uLog` and their call sites (the export is now `Vx := VxJ tags
+  L h64 nA dA dH pos kr rows`, `nA = G.a.lanes = G.a.rows`); reported to Neon for confirmation.
+  **Items 1-2 DONE (`SegJ.lean`, `91d67d183`, gate j7t-g22 PASSED `e94de9c16883...`):** `JSegP` (fixed parameters),
+  `JHd` (the wrapper prover's output: header `jo`, roots, values `va`/`vh`, `prevA`/`prevC`/`prevF`, claims `src`,
+  decoded rung), `segsJ` in THREE segments (segment 1 reads nothing: S1-S6; segment 2 reads through segment 1: the
+  target `tgtJ`, mask sum, `ε`, fold rounds, W2 root, positions; segment 3 reads through segment 2: `blockT3`'s absorbs
+  from `ptJ`/`posJ`/`gensJ`, BAT label, `sq wB`), item counts `len_seg1` (`n1J`), `len_seg2` (`n2J`), **`segOK_J`**
+  (every oracle), **`adaptHeads_J`**. Witness `JTowerSound.SegJ.nonVacuity`.
+  **Item 3 parts 1-2:** `SegRun.lean` (`39a90cff5`, gate j7t-g23 PASSED `0adc789c01e4...`): `rk_run`, `seg1Tr`,
+  **`seg1_state`** (segment 1's last digest is the first rung's state after `firstStartT`'s four absorbs; the block
+  part's trace is the block run's). `SegRead.lean` (`0b0fbc097`, gate j7t-g24): `digs_bind` (segment 1's chain carries
+  the bind's draw outputs at `i0J … i0J + wT`), **`tgtJ_seg1`** (segment 2's target is `claimBatch`'s at the
+  executable's draws); gate j7t-g24 PASSED (`50957b9c06a4...`). `b5f4e558c` adds `seg1Tr_key`, `seg1Tr_counter`,
+  **`seg2_state`** (segment 2 continues the executable run from `seg1Tr`: state and trace, `runSteps_nest`); gate
+  j7t-g25 PASSED (`50444aec5510...`). Root imports to add at merge: `...JTowerSound.HeadSeg`, `...ChainRead`, `...SegJ`, `...SegRun`,
+  `...SegRead`.
+  **Design note for item 5 (reported):** `va`, `vh` and `src` come from the slot loop's claims, which depend on the slot
+  challenges: the wrapper prover must compute them by replaying the verifier with queries (`JRunHdr.jOpsOC` is the
+  building block; its queries add to `q`), or a further reading segment must read them off the chain.
+
+* Session 11 (main line merged first at `054c313a9`; `claude/lean-j7-fourcut` merged at `c3ee7d32e` before 3f, clean).
+  **Item 3c (`SegExec.lean`, `0900eaff7`, gate j7t-g26 PASSED `9ee5ff7c737a...`):** `foldRounds_tr`, `idxLoop_tr`,
+  `challengeIndices_tr`, **`firstStart_seg`** (`firstStartT` after `firstT0` IS `seg1Tr` with `cF = newTagged
+  firstOpeningProfile K_open`, then the target and mask-sum absorbs), `ops_s2`, **`exec_seg2`** (the executable after
+  segment 1 is `runOps` of `s2 P o tgt`, given `m2 = idxCnt checks checks`), **`exec_seg2_chain`**.
+  **Item 3d (`SegPt.lean`, `e4b8d23be`, gate j7t-g27 PASSED `318e4fb8b4d2...`):** `trace_s2`, `foldTr_odd`,
+  `range_filterMap`, `mapM_mono`, **`oldCols_gens`**, **`readers_dig`**, **`readers_seg2`** (on the chain of segments
+  1-2 at the executable's target: `epsJ`, `tgtJ`, `ptJ`, `posJ`, `gensJ` are the executable's), `gensJ_eq`, `tgtJ_append`.
+  **Item 3e (`SegBat.lean`, `a459e34a6`, gate j7t-g28 PASSED `4c20803db273...`):** `blockT3_ops`, `draws_tr`
+  (`TowerExec.foldl_drawStep_none` reused), `stpsSq_s2`, `seg2Tr_key/counter`, **`exec_seg3`**, **`seg3_chain`** (the
+  executable's final first-rung transcript is the chain after segment 3, read off the chain). Segments 1-3 are now the
+  executable window end to end.
+  **Item 3f (`Wrap.lean`, `2342738ff`, gate j7t-g29):** `wrapG` (run `A`; block transcript `jcNewOC` + header
+  `jcOpsN hdrLen`; source part `srcOC`; `anchorPre` by 2 queries, `prevC`, `prevF` by 1 each; rung `rungOC`),
+  **`wrapG_run`** (`= jhdG G (A.run G)` when the header has `≤ hdrLen` operations), `wrapB hdrLen qs qr = 1 + hdrLen + qs
+  + 4 + qr`, **`wrapG_bounded`** (`q + wrapB`); installed: `srcI` = closure's `jcSrcOC` (`16 + jcSlotsB (J j).P 0 (nB
+  j)`), `rungI` = `jcDecTowerOC` at `F.dec` (`F : FirstOC`, budget `F.qd`; `rungI_run`), **`wrapJ`**, `wrapJ_run`,
+  **`wrapJ_bounded`**. Note for (d): `jhdG`'s `va/vh/src` are `jcSrcOC`'s run; identify them with the executable's
+  `jSourceClaims` of the slot loop by the closure lane's `jcSlotsLoopOC_run` (as in `SrcRep.jcSrcRep`), and `prevA` with
+  `bindBlock`'s anchor needs `outer.key = some pk`. Tie finding (closure 04:54:04Z, option (a) per-role GF decoding)
+  awaits Neon; impact reported (JTowerSound.lean's `CsTie`/`evFirstSrc` only).
+  **Item 5, first part (`SegBind.lean`, `e8e645fe6`, gate j7t-g30 PASSED `de0a97dc3a3f...`):** `drawFields_tr`, `anchorPre_key/counter`,
+  `bind_ab`, **`bind_blk`** (an accepting `bindBlock` on the block transcript after `vSJ` has transcript `blkTr` and
+  draws `drawFields` after the four absorbs, `wT = |va| + |vh|`), **`bind_parent`** (its parent is `ancTr`'s state at
+  `cA := anchorPre K_open pk`, block key `some pk`, named premise `hsq`: `blkTr`'s counter is `cnt`), **`context_ctx`**
+  (`context` at that parent is `ctxTr`'s state at `cC := newTagged "b6b-native-tower-plan" K_open`). With
+  `firstStart_seg` (`cF := newTagged firstOpeningProfile K_open`), the three `prev` digests of `wrapJ` (`jhdG`) are
+  exactly the states `seg1_state` asks for (`hpA/hpC/hpF` hold by `rfl` at `liftH G`).
+
+* Session 12. **Ruling (a) on the tie (Neon 05:05:00Z) DONE (`RoleTie.lean`, `aa339673b`, gate j7t-g31 PASSED, 4365
+  jobs, NONVACUITY OK 170, AXIOMS OK 901 modules / 37,136 declarations; output SHA-256 `451f3948794f...`):** `roleDec`
+  (A rows = `liftWord K` of the GF decoding of the A table, the rest of the H table's), `CsTieR`/`tieCsXR` (the new
+  constructor for the closure lane's `bi.csX`; old `CsTie`/`tieCsX` kept, `AHJ4.lean` reads them), `ExtCode` (code-only
+  premise: `encK ∘ liftWord = liftWord ∘ encG`, injective, `MinDist d`, `2e < d`), `RoleSplit`, **`decodeRows_role`**
+  (joint `K` Close ⇒ the joint `K` decoding IS the per-role GF decoding), `not_src_of_not_towerR`, `evFirst_sub_srcR`,
+  `hFirst_of_srcR`, `hFirst_all_of_srcR`; J: `isAJ`, `VxAJ` (A cut and root only, by definition), `VxHJ`,
+  `vxJ_lift`, `vxJ_roleSplit`, **`hFirst_of_srcJ`**. Entry 05:15:37Z. Neon 05:16:00Z: the closure lane writes a
+  generic SHARP FS lift (charge only the adversary's queries plus the sub-protocol's own squeezes); keep every first-rung
+  error symbolic in the query count and apply that lemma to `first_fs_adapt3`'s chain in a new file when it lands.
+  **Item 4 (`XOf.lean`, `d2b4eaf0a`, gate j7t-g32):** `SxJ`, **`xOfJ key labA labH s cl`** (roots by `hdrRoot` from
+  the header's first `s` entries, claims by a reader `cl`), `aRJ`/`hRJ`, **`haR_xOfJ`/`hhR_xOfJ`** (`first_fs_adapt3`'s
+  `haR`/`hhR` proved for every header), `padC`/`padV` (claims padded to the draw count `wT`, `Qc := Fin wT`),
+  `firstSrcGood_unpad`, `not_pad_of_not`, `CfJ`/`vfJ`, **`datLog_xOfJ`**, **`not_src_xOfJ`** (the statement conjunct of
+  item 6: `evFirstSrc`'s false tower claims of `acc` on `V` give `first_fs_adapt3`'s false bind statement at `xOfJ`
+  when `cl hdr = acc`, both roots named, `vxLog .. = V` (on the run `vxLog_run`), `|towerClaims| ≤ wT`).
+  **Design note for the claims reader (next session decides):** (R1) `cl` reads the slot loop's claims off the chain
+  (segment readers for the header's slot squeezes, as `seg1/seg2`; large: the slot loop is `jcSlotStepX` of its
+  draws); (R2, recommended, ~200-400 lines) read the claims from the log instead: the wrapper's output `src`
+  (`jcSrcOC`, the slot loop replayed with queries) recovered by `OC.replay` of `A₀` on the log; frozen on the step
+  family because `adaptOC` runs `A₀` to completion before any head (`OC.replay_runLog_append`); equal to the
+  executable's `acc` by `wrapJ_run` and `jcSlotsLoopOC_run`. R2 needs a variant of `datLog`/`hdat_nest`/
+  `first_fs_nest3`/`first_fs_adapt3` with log-read `Cf`/`vf` (new files; the existing ones are untouched).
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -420,6 +549,27 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
+   **Session 12: tie ruling (a) DONE (`RoleTie.lean`); item 4 DONE except the claims reader (`XOf.lean`; choose
+   R1/R2, log above; R2 recommended). NEXT: the claims reader (R2: log-read claims variant of `first_fs_adapt3`),
+   then (5) the whole-window statement at `wrapJ`, (6) the inclusion (statement part: `not_src_xOfJ`; tie part:
+   `hFirst_of_srcJ`), (7) the whole-chain fixture; keep the query count symbolic for the closure lane's sharp FS lift
+   (Neon 05:16:00Z) and apply it in a new file when it lands.**
+   **Session 11: 3c-3f DONE (`SegExec`, `SegPt`, `SegBat`, `Wrap`, log above). NEXT, in order: (4) `xOf₁` for J
+   (claims and roots from the header's first `s` entries); (5) the whole-window statement: at the wrapper `wrapJ`, on
+   `evFirstSrc`'s event (JAccW at `G`), the adaptive heads `adaptHeads_J` are `segsJ`'s and the chain is the executable
+   trace (`seg1_state`, `exec_seg2_chain`, `seg3_chain`; the wrapper's `prev`/`src`/`rung` values = the executable's via
+   `wrapJ_run`, `rungI_run`, `jcSlotsLoopOC_run`); (6) the inclusion `evFirstSrc ⊆ first_fs_adapt3's event ∪ EvFirstAH ∪
+   W2 extraction`, at the bridgeH `fH` (`jcAt4H (bi k) fH Gr`, `End4.jrun_knowledge_4cNH`), giving `hFirst`; (7) the
+   whole-chain fixture; then B7, B8.**
+   **Session 10: items 1-2 DONE (`segsJ`, `segOK_J`, `adaptHeads_J`, `SegJ.lean`); item 3 parts 1-2 DONE (`seg1_state`,
+   `tgtJ_seg1`, `seg2_state`). NEXT, in order: (3c) the executable after segment 1 is `runOps` of `s2 P o tgt`'s operations (`firstStartT`'s target/mask absorbs, `ε` = `challengeFp2`,
+   `foldRounds`'s absorbs/squeezes = `foldStps (foldAb o)`, the W2 absorb, `challengeIndices` = `idxCnt` squeezes, so
+   `m2 = idxCnt checks checks`); (3d) `ptJ`, `posJ`, `gensJ` = the executable's (`foldRounds_digs`, `idxLoop_digs`,
+   `oldCols` without guards = `gensJ` when every guard passes); (3e) segment 3 is the run of `blockT3` then `draws`'s
+   label and `1 + 2·|gens|` squeezes; (3f) the wrapper `JHd` (a `jOpsOC` replay for `va`/`vh`/`src` and the three
+   `prev` queries) and its query count; then items 4-7 as below.**
+   **Session 9: (a) is now in SEGMENT form (`HeadSeg.adaptHeads_seg`; readers `ChainRead.lean`); the segment list
+   S1-S10 is in the log above. Next: define `segsJ` (S1-S10), prove `SegOK`, and the per-segment executable agreement.**
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's

@@ -34,6 +34,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunPv
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSO
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
 import ZK60Formal.Lib.NonVacuity
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -56,6 +57,7 @@ open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunRd (jcsr_outc_doom_run)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSO (jcsf_outc_defs_bound jcsf_outc_lk_bound)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunDoom (jcsfF0 jcsf_doom2)
 open ZK60.B6b.TowerExec (BlockCfg FirstBlock Role)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4 (JcBlkRepH jcLoop_traceH)
 open scoped ENNReal
 
 /-! ## 1. OUT-C's replay -/
@@ -160,15 +162,15 @@ variable {key : Option Dig} {domain : List UInt8}
 oracle-independent, the statement digest fixed, and the per-block premise `hblk`, the replay outputs the run's
 operations through the 26 blocks, OUT-C's frame, OUT-C's head and slots of the trace's OUT-C core. -/
 theorem jcsRepO_run (Rt : JRt key domain L E R I) (mS : ℕ → ℕ) (stmtD0 : Dig → Dig)
-    (hsd : ∀ G, Rt.stmtD G = stmtD0) (bdig0 : ℕ → Dig) (hbd : ∀ G, Rt.bdig G = bdig0) (st0 pos0 : Tr → Dig)
+    {fH : (HIn → Dig) → SrcC → FirstBlock FP} (hsd : ∀ G, Rt.stmtD G = stmtD0) (bdig0 : ℕ → Dig) (hbd : ∀ G, Rt.bdig G = bdig0) (st0 pos0 : Tr → Dig)
     (hst : ∀ G, (R G).state = st0) (hpos : ∀ G, (R G).pos = pos0)
     (decIn0 : Bytes → Dig → Dig → Option (InSeg × Dig × Dig)) (hdi : ∀ G, (R G).decodeIn = decIn0)
     (decF : ℕ → Bytes → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr))
-    (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC)
+    (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC)
     (decO0 : Bytes → Dig → Dig → Option (StageSeg × JointProof × Dig)) (hdo : ∀ G, (R G).decodeOut = decO0)
-    (Vo : OutcV) (G : QB L → Dig) (T : JTrace E R I JT J tags cfg first l segs G) (nb : ℕ)
+    (Vo : OutcV) (G : QB L → Dig) (T : JTrace E R I JT J tags cfg (fH (liftH G)) l segs G) (nb : ℕ)
     (hnb : nb = ZK60.J.blocks) :
     (jcsRepO domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 st0 pos0 decIn0 decF blkOC decO0 Vo nb (segs G)).run G
       = Rt.preOps mS T nb ++ rtOutcFrame Vo.stageIndex Vo.pub.wDigest
@@ -190,7 +192,7 @@ theorem jcsRepO_run (Rt : JRt key domain L E R I) (mS : ℕ → ℕ) (stmtD0 : D
     · rw [List.length_append, hlen]
       simp [jBindOps]
   -- the blocks
-  have hl := jcLoop_trace Rt mS bdig0 hbd pos0 st0 hst hpos decF hdf blkOC hblk T
+  have hl := jcLoop_traceH Rt mS bdig0 hbd pos0 st0 hst hpos decF hdf blkOC hblk T
     (Rt.hdr ++ jBindOps (stmtD0 (st0 T.tr0)) T.root ++ Rt.inOps T.inSeg) nb (le_of_eq hnb)
   -- OUT-C's segment
   have hraw : (segs G)[nb + 1]? = some T.rawO := by
@@ -401,7 +403,7 @@ theorem jcspo_outc_doom_pv (U : K) (tag : MTag) (h64 : 64 ≤ L)
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)) (mtag : ℕ → MTag) (mS : ℕ → ℕ)
     (hPm : ∀ k, (J k).P.maskVerify = maskField (mtag k) (mS k))
     (hgeom : ∀ k i, i < (J k).P.geom.slots.length → 1 ≤ (slotShape (J k).P i).2.2)
@@ -416,11 +418,11 @@ theorem jcspo_outc_doom_pv (U : K) (tag : MTag) (h64 : 64 ≤ L)
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr))
-    (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC)
+    (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC)
     (decO0 : List UInt8 → Dig → Dig → Option (StageSeg × JointProof × Dig)) (hdo : ∀ G, (R G).decodeOut = decO0)
     (Adv : OC (QB L) Dig (List (List UInt8))) {G : QB L → Dig}
-    (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l (jcSegs Adv) G)
-    (hfitB : ∀ j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg first mS (T.blk j hj), op.len ≤ L)
+    (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l (jcSegs Adv) G)
+    (hfitB : ∀ j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg (fH (liftH G)) mS (T.blk j hj), op.len ≤ L)
     (hcanO : Block.CoreCanon T.outSeg.core) (hshO : StageFS.SlotsShape Vo.bp.geom T.outSeg.core)
     (hnot : ¬ jcsOutRel Rp (Exec.Block.Join.W16.piB K) jcsPix0 b
       (jcX4 xJ key domain hs hL Rt.hdr stmtD0 st0 pos0 decIn0 Adv E R) G) :
@@ -504,7 +506,7 @@ theorem jcspo_outc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)) (mtag : ℕ → MTag) (mS : ℕ → ℕ)
     (hPm : ∀ k, (J k).P.maskVerify = maskField (mtag k) (mS k))
     (hgeom : ∀ k i, i < (J k).P.geom.slots.length → 1 ≤ (slotShape (J k).P i).2.2)
@@ -524,18 +526,18 @@ theorem jcspo_outc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr)) (qb : ℕ → ℕ)
-    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC)
+    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC)
     (decO0 : List UInt8 → Dig → Dig → Option (StageSeg × JointProof × Dig)) (hdo : ∀ G, (R G).decodeOut = decO0)
     (Adv : OC (QB L) Dig (List (List UInt8))) (qa : ℕ) (hAdv : Adv.Bounded qa)
-    (hfitT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
-      (jcSegs Adv) G) j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg first mS (T.blk j hj),
+    (hfitT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
+      (jcSegs Adv) G) j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg (fH (liftH G)) mS (T.blk j hj),
         op.len ≤ L)
-    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), Block.CoreCanon T.outSeg.core)
-    (hshT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hshT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), StageFS.SlotsShape Vo.bp.geom T.outSeg.core) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J)
-        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg first) JT l
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l
         (jcSegs Adv) G
       ∧ ¬ jcsOutRel Rp (Exec.Block.Join.W16.piB K) jcsPix0 b
         (jcX4 xJ key domain hs hL Rt.hdr stmtD0 st0 pos0 decIn0 Adv E R) G

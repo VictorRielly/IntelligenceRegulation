@@ -41,6 +41,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunSl
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -66,6 +67,7 @@ open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSJ (jcsf_inc_defs_bound jcs
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunDoom (jcsfF0 jcsf_doom2)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp (endpointClaim_spec endpointClaim_loc)
 open ZK60.B6b.TowerExec (BlockCfg FirstBlock Role)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4 (JcBlkRepH jcRep_runH)
 open Code
 open scoped ENNReal
 
@@ -371,7 +373,7 @@ theorem jcsp_inc_doom_pv (key : Option Dig) (domain : List UInt8) (hs : decodeLi
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo))
     (hw : Hdr → ClsHdrW) (s : ClsStmt Hdr) (hhdr : Rt.hdr = clsHdrOf hw s)
     (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
@@ -405,9 +407,9 @@ theorem jcsp_inc_doom_pv (key : Option Dig) (domain : List UInt8) (hs : decodeLi
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr))
-    (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC) (o0 : JOut)
+    (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC) (o0 : JOut)
     (Adv : OC (QB L) Dig (List (List UInt8))) {G : QB L → Dig}
-    (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l (jcSegs Adv) G)
+    (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l (jcSegs Adv) G)
     (hcan : Block.CoreCanon T.inSeg.1.core)
     -- ruling (c), at the common log
     (hcl : let C := shdP_cin Hdr tag
@@ -445,7 +447,7 @@ theorem jcsp_inc_doom_pv (key : Option Dig) (domain : List UInt8) (hs : decodeLi
   have hops : ((jcProver Adv (jcRep domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 bdig0 st0 pos0 decIn0 decF blkOC o0
       0)).run G).1.1 = Rt.preOps mS T 0 ++ jStageOps 0 (Rt.bdig G 0) := by
     rw [jcProver_run]
-    have h := jcRep_run Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC hblk o0 G T 0
+    have h := jcRep_runH Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC hblk o0 G T 0
       (by decide)
     exact congrArg (fun o => o.1.1) h
   have hcl' := jcsp_close_ext key domain hs hL tag h64 h143 hw s Rt.hdr hhdr stmtD0 st0 pos0 decIn0 Adv G Rx hcl
@@ -485,7 +487,7 @@ theorem jcsp_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.fi
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo))
     (hw : Hdr → ClsHdrW) (s : ClsStmt Hdr) (hhdr : Rt.hdr = clsHdrOf hw s)
     (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
@@ -518,12 +520,12 @@ theorem jcsp_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.fi
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr)) (qb : ℕ → ℕ)
-    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC) (o0 : JOut)
+    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC) (o0 : JOut)
     (Adv : OC (QB L) Dig (List (List UInt8))) (qa : ℕ) (hAdv : Adv.Bounded qa)
-    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), Block.CoreCanon T.inSeg.1.core) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J)
-        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg first) JT l
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l
         (jcSegs Adv) G
       ∧ (let C := shdP_cin Hdr tag
          let ops := epxOps tag L h64 key domain hs hL abRdIn 11 6 (N := 2 ^ 11)
@@ -601,7 +603,7 @@ theorem jcsp_inc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.fi
       o0 0)).run G).1.1
       = Rt.preOps mS T 0 ++ jStageOps 0 (Rt.bdig G 0) := by
     rw [jcProver_run]
-    exact congrArg (fun o => o.1.1) (jcRep_run Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC
+    exact congrArg (fun o => o.1.1) (jcRep_runH Rt mS stmtD0 hsd bdig0 hbd st0 pos0 hst hpos decIn0 hdi decF hdf blkOC
       hblk o0 G T 0 (by decide))
   obtain ⟨hfit, hlen⟩ := jcsp_fit0 hL20 Rt mS T
   obtain ⟨⟨ch, rs, hrd⟩, hdoom⟩ := jcsp_inc_doom_pv key domain hs hL hL20 U hbij hU tag h64 Rp hPV P0 Vi p cx0
