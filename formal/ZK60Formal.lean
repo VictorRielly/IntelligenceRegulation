@@ -830,6 +830,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.InstK4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.VxA4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.BlkAsm4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Budget97
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.D4R
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WitCore
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
@@ -950,6 +952,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.Wrap
 import ZK60Formal.Lib.SegmentRun.JTowerSound.SegBind
 import ZK60Formal.Lib.SegmentRun.JTowerSound.RoleTie
 import ZK60Formal.Lib.SegmentRun.JTowerSound.XOf
+import ZK60Formal.Lib.SegmentRun.JTowerSound.WinExec
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
