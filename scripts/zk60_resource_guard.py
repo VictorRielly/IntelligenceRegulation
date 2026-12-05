@@ -883,17 +883,19 @@ def _admission_reasons(cls: str, need_gib: float, jobs_dir: Path,
                                         "(it holds the VM disk and the Windows page file: "
                                         "free space there first)")))
         if cls == "build" and slots > 1:
-            nonbuild_ahead = [t for t in heavy_ahead if t["class"] != "build"]
-            build_ahead = [t for t in heavy_ahead if t["class"] == "build"]
+            exclusive_ahead = [t for t in heavy_ahead
+                               if t["class"] != "build" or not t.get("shared_ok", False)]
+            shared_build_ahead = [t for t in heavy_ahead
+                                  if t["class"] == "build" and t.get("shared_ok", False)]
             if live_nonbuild_heavy:
                 reasons.append(("heavy", "another heavy guarded job is live (cpu/gpu is exclusive)"))
             elif live_builds >= slots:
                 reasons.append(("heavy", f"all {slots} build slots are in use ({live_builds} live builds)"))
-            elif nonbuild_ahead:
-                who = ", ".join(t["label"] for t in nonbuild_ahead)
-                reasons.append(("fifo-heavy", f"fifo: an older queued cpu/gpu job goes first [{who}]"))
-            elif live_builds + len(build_ahead) >= slots:
-                who = ", ".join(t["label"] for t in build_ahead)
+            elif exclusive_ahead:
+                who = ", ".join(t["label"] for t in exclusive_ahead)
+                reasons.append(("fifo-heavy", f"fifo: an older queued exclusive job goes first [{who}]"))
+            elif live_builds + len(shared_build_ahead) >= slots:
+                who = ", ".join(t["label"] for t in shared_build_ahead)
                 reasons.append(("fifo-heavy", f"fifo: older queued build jobs fill remaining slots [{who}]"))
         else:
             if live_heavy:
@@ -980,7 +982,8 @@ def _queue_ahead(my_name: str | None) -> list[dict]:
                             and t_now - float(t["heartbeat"]) <= TICKET_STALE_SECS):
                         row = {"label": str(t.get("label")), "class": cls,
                                "need_gib": need, "run_id": t.get("run_id"),
-                               "budget_priority": budget_priority, "heavy_order": heavy_order}
+                               "budget_priority": budget_priority, "heavy_order": heavy_order,
+                               "shared_ok": t.get("shared_ok") is True}
                         limit = t.get("gpu_idle_limit_mib")
                         if cls == "gpu" and type(limit) is int and limit >= 0:
                             row["gpu_idle_limit_mib"] = limit
@@ -1078,6 +1081,7 @@ class _Ticket:
         if self.rec["priority_expired"]:
             prio = ordered = False
         self.rec.update(state=state, priority=prio, heavy_order=ordered,
+                        shared_ok=(self.rec["class"] == "build" and _build_slots() > 1),
                         gpu_idle_limit_mib=(vram_idle_mib() if gpu_holder and (prio or ordered) else None),
                         heartbeat=t,
                         reasons=[r[:300] for r in reasons[:6]],
