@@ -1,0 +1,114 @@
+== validation ==
+PASS official hash(empty)
+PASS official keyed_hash(empty)
+PASS official derive_key(empty)
+PASS repo pin private-block-rung-g-t24-dev transcript
+PASS repo pin private-block-rung-g-t24-dev column
+PASS repo pin private-block-rung-g-t24-dev leaf
+PASS repo pin private-block-rung-g-t24-dev node
+PASS repo pin private-block-m125 transcript
+PASS repo pin private-block-m125 column
+PASS repo pin private-block-m125 leaf
+PASS repo pin private-block-m125 node
+== derivation ==
+-- instance shield: block profile hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2
+   47a25092777ee7a70d693d0ed6992f0a992cec1d00a00173713bd63c7187fff0  Ks:run (block shape transcript)
+   089d0793a57efbf9337a7f573c524a705b3a9f622da9adb55ea16b42e8adb236  Ks:kOpen
+   c541b56bbd99baac81f36e23d5873a2de9263649c35c42737f6292bef76fc083  Ks:kJoint
+   bf5bf79ccee17654eb550312ee52bf0cdd63e77085f7043368228e8a7a84637f  tag:block/column
+   684502b50d575360fa6a8be8fdb875ea2c66fb62c444bd8abfc6f05b314579f2  tag:opening-profile/column
+   6c237f9aa2a5907c7c16b2198096ecea70f50beabe1fbc474436eb5635fa82e8  tag:joint-opening/column
+   c2064efe9d83d2d1593cb3c38a7951e9cc05dcf811073a8d60b0ac6c4b374286  tag:block/leaf
+   f1084cc5d0558860943dd08e86e22e43c2549b93b93bcdc6bedbc1ccbcd3176d  tag:opening-profile/leaf
+   c52244de5f044541443d6ff4e0dbdeed0c300043c0f5f1eb8522dcccc6814cd9  tag:joint-opening/leaf
+   018377da1ae128a1ec3ebd0fc146fc9f3d1076ac0304c999231626b71499f924  tag:block/node
+   e7afe91bfc5f4f9332e6d94da064a86ff1f39e4d23d4abe056fe6870515eb0de  tag:opening-profile/node
+   96b2e288cb565fcb1a844ae10a5554bc9e994173366118caac459f27ea76e35e  tag:joint-opening/node
+   f2fdeace2abb2d7338038e2de99452be36e4bfb47825c64432e79f700526583f  tag:wide-role source-a/column
+   d1f220eae157ff374c6841290052bd0d24005ecc594e603035e58a6adac3ecc8  tag:wide-role source-a/leaf
+   15f2f27d4ac893fcb1207d5c044b4bf353dce67308098bcd345f20ab8e62851c  tag:wide-role source-a/node
+   635283476ab76e8085fe659cff52f977e0474263b5cbd5b55c4435447d3050b8  tag:wide-role source-h/column
+   6d87b683909f649d12d9caa211cca0aeb81ef342a564b28feded08d5d0cb3719  tag:wide-role source-h/leaf
+   fbbf0b87aade184ee03a76501db8b3e33f4bf750d068f8e8c62ceb2cdca8553c  tag:wide-role source-h/node
+   adca5197c389e315736340ad949f3ce0c115edd10066af9b1c745bb040a40a2b  tag:wide-role source-joint-classifier-boundary/column
+   2f306af4efc2d36b184e0287b37f25b192660bd5b080a4294ce35da64f212f2f  tag:wide-role source-joint-classifier-boundary/leaf
+   b179b31a411bbf7d48575402abb284e7acb4d698265cb8f6aafcacbce1475a42  tag:wide-role source-joint-classifier-boundary/node
+   7128291f1f91ac21680268d4014c8a80e9af63b2f1d2951c130913324c95eccd  tag:wide-role switch-w2/column
+   01a22f2ed0ca4e5b308690005b54c06286714014d56b20135bf693bddd3caa9e  tag:wide-role switch-w2/leaf
+   a91c2d9db555fcff25529a00bcef6d987048ebd577ff37b704d126dd974dbdd1  tag:wide-role switch-w2/node
+   930ad31b40b0e8dcae3992d507404072f6adb31d3480dbde8aad7f86b1bd7fa2  tag:wide-role switch-w3/column
+   71c635d6c996f77e9095ad1e5933461453c76c800b970ca11180c61113751295  tag:wide-role switch-w3/leaf
+   ce99c3a4f4e24c0c213c7bd33312713149cbd74084b9cbcb85aa679bcbc20f97  tag:wide-role switch-w3/node
+   26e04d492e6cedba34d83f8840d0741556eb8075c8490061eb72921cea4a6880  tag:wide-role switch-w4/column
+   cbcc2a279087771e3bd2e74bb20880c6689d0aced461e47e19d8784dea0fa5b2  tag:wide-role switch-w4/leaf
+   1f2eb1e2f3ebc07208ff3d1c3c73d62370cd6c83adac5804029517c326941ffe  tag:wide-role switch-w4/node
+   21ba99983d58d3fb64e459353e44681a87f251b592f23a1e85acff47537717d7  tag:wide-role switch-base-mask/column
+   84b5ff69804618b16c4bccd98a82d26f243c2e1dc85df38568d3dda8b5130fcd  tag:wide-role switch-base-mask/leaf
+   4dc49efa735a381da0643acfcafe39528db92582433729d3e3c77fc3323ae35a  tag:wide-role switch-base-mask/node
+   8aedc7acdc896b7888dead9371b9f64cfd08b22592dfadaee8073335a37206a9  extra:wide-role source-a/transcript (unused)
+   b7e6bd95a8c5f971ecc86b681af7e4168a6bedea48964b9765ed1d1a598c1f97  extra:wide-role source-h/transcript (unused)
+   1370d49c52fcacb8842eeaa3de48f94f36a8c0707684c12a17c1221878d35bfa  extra:wide-role source-joint-classifier-boundary/transcript (unused)
+   fd4033c31a6fac00a63fbcb280e708ee80e57baadefc144e71433c0c82966188  extra:wide-role switch-w2/transcript (unused)
+   2ee9d498c468c58ab631bd68b89dca58978eb1bfdd343f6e3efa7910da64e7ea  extra:wide-role switch-w3/transcript (unused)
+   4773ea680737765588c20beab400ceb73ff06a5fb16ff1b81c27fde2d07576b1  extra:wide-role switch-w4/transcript (unused)
+   47f7c8ef4c3f4970d72ba90f26c6eae6b2fb6ded0c4cfecbf1b2b08d8541196c  extra:wide-role switch-base-mask/transcript (unused)
+   8c12e7ea274b22b58125a5d26101c7bd0b2a671897bc2776faacdafec53c2224  extra:would-be un-shieldstral-3b-t128-w16b6j-dev-only/1/transcript (unused)
+   ced39b4b5fd605a98a9ab7f463d6c557517f8d553eb6a47f60b102ae77523cee  extra:would-be un-shieldstral-3b-t128-w16b6j-dev-only/1/column (unused)
+   d3fd90a425f62a9e1fda6a5bd6d9f47cde36d13858b7afb670e4c29f8b9cea80  extra:would-be un-shieldstral-3b-t128-w16b6j-dev-only/1/leaf (unused)
+   1772134728c9b0971ab133970c0f7ec8532da5e048092278c45451c8080043ac  extra:would-be un-shieldstral-3b-t128-w16b6j-dev-only/1/node (unused)
+   keys total 44 (Ks 3, Merkle tags 30, extras 11)
+   all pairwise distinct: True
+   Merkle/tower/stage tag key in Ks: none
+   structural: 4 context strings pairwise distinct: True
+-- instance 8b: block profile hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/2
+   e09d39b0b8b9da10c14f539d90d6e4f161c47c31502f53fffd5f88ffb1033f3c  Ks:run (block shape transcript)
+   089d0793a57efbf9337a7f573c524a705b3a9f622da9adb55ea16b42e8adb236  Ks:kOpen
+   c541b56bbd99baac81f36e23d5873a2de9263649c35c42737f6292bef76fc083  Ks:kJoint
+   6a22d6156c15a0d08792bb1f2c3aa9c6cebf2add463dcd2999fcfdcbf078dbac  tag:block/column
+   684502b50d575360fa6a8be8fdb875ea2c66fb62c444bd8abfc6f05b314579f2  tag:opening-profile/column
+   6c237f9aa2a5907c7c16b2198096ecea70f50beabe1fbc474436eb5635fa82e8  tag:joint-opening/column
+   661a13c8f78cda060e34206764e937072823c938e07abe5978c2ba18851c935f  tag:block/leaf
+   f1084cc5d0558860943dd08e86e22e43c2549b93b93bcdc6bedbc1ccbcd3176d  tag:opening-profile/leaf
+   c52244de5f044541443d6ff4e0dbdeed0c300043c0f5f1eb8522dcccc6814cd9  tag:joint-opening/leaf
+   6029f3da14875a642a96b4591a35f6f790225623941d13330ad3fe4a06177410  tag:block/node
+   e7afe91bfc5f4f9332e6d94da064a86ff1f39e4d23d4abe056fe6870515eb0de  tag:opening-profile/node
+   96b2e288cb565fcb1a844ae10a5554bc9e994173366118caac459f27ea76e35e  tag:joint-opening/node
+   f2fdeace2abb2d7338038e2de99452be36e4bfb47825c64432e79f700526583f  tag:wide-role source-a/column
+   d1f220eae157ff374c6841290052bd0d24005ecc594e603035e58a6adac3ecc8  tag:wide-role source-a/leaf
+   15f2f27d4ac893fcb1207d5c044b4bf353dce67308098bcd345f20ab8e62851c  tag:wide-role source-a/node
+   635283476ab76e8085fe659cff52f977e0474263b5cbd5b55c4435447d3050b8  tag:wide-role source-h/column
+   6d87b683909f649d12d9caa211cca0aeb81ef342a564b28feded08d5d0cb3719  tag:wide-role source-h/leaf
+   fbbf0b87aade184ee03a76501db8b3e33f4bf750d068f8e8c62ceb2cdca8553c  tag:wide-role source-h/node
+   adca5197c389e315736340ad949f3ce0c115edd10066af9b1c745bb040a40a2b  tag:wide-role source-joint-classifier-boundary/column
+   2f306af4efc2d36b184e0287b37f25b192660bd5b080a4294ce35da64f212f2f  tag:wide-role source-joint-classifier-boundary/leaf
+   b179b31a411bbf7d48575402abb284e7acb4d698265cb8f6aafcacbce1475a42  tag:wide-role source-joint-classifier-boundary/node
+   7128291f1f91ac21680268d4014c8a80e9af63b2f1d2951c130913324c95eccd  tag:wide-role switch-w2/column
+   01a22f2ed0ca4e5b308690005b54c06286714014d56b20135bf693bddd3caa9e  tag:wide-role switch-w2/leaf
+   a91c2d9db555fcff25529a00bcef6d987048ebd577ff37b704d126dd974dbdd1  tag:wide-role switch-w2/node
+   930ad31b40b0e8dcae3992d507404072f6adb31d3480dbde8aad7f86b1bd7fa2  tag:wide-role switch-w3/column
+   71c635d6c996f77e9095ad1e5933461453c76c800b970ca11180c61113751295  tag:wide-role switch-w3/leaf
+   ce99c3a4f4e24c0c213c7bd33312713149cbd74084b9cbcb85aa679bcbc20f97  tag:wide-role switch-w3/node
+   26e04d492e6cedba34d83f8840d0741556eb8075c8490061eb72921cea4a6880  tag:wide-role switch-w4/column
+   cbcc2a279087771e3bd2e74bb20880c6689d0aced461e47e19d8784dea0fa5b2  tag:wide-role switch-w4/leaf
+   1f2eb1e2f3ebc07208ff3d1c3c73d62370cd6c83adac5804029517c326941ffe  tag:wide-role switch-w4/node
+   21ba99983d58d3fb64e459353e44681a87f251b592f23a1e85acff47537717d7  tag:wide-role switch-base-mask/column
+   84b5ff69804618b16c4bccd98a82d26f243c2e1dc85df38568d3dda8b5130fcd  tag:wide-role switch-base-mask/leaf
+   4dc49efa735a381da0643acfcafe39528db92582433729d3e3c77fc3323ae35a  tag:wide-role switch-base-mask/node
+   8aedc7acdc896b7888dead9371b9f64cfd08b22592dfadaee8073335a37206a9  extra:wide-role source-a/transcript (unused)
+   b7e6bd95a8c5f971ecc86b681af7e4168a6bedea48964b9765ed1d1a598c1f97  extra:wide-role source-h/transcript (unused)
+   1370d49c52fcacb8842eeaa3de48f94f36a8c0707684c12a17c1221878d35bfa  extra:wide-role source-joint-classifier-boundary/transcript (unused)
+   fd4033c31a6fac00a63fbcb280e708ee80e57baadefc144e71433c0c82966188  extra:wide-role switch-w2/transcript (unused)
+   2ee9d498c468c58ab631bd68b89dca58978eb1bfdd343f6e3efa7910da64e7ea  extra:wide-role switch-w3/transcript (unused)
+   4773ea680737765588c20beab400ceb73ff06a5fb16ff1b81c27fde2d07576b1  extra:wide-role switch-w4/transcript (unused)
+   47f7c8ef4c3f4970d72ba90f26c6eae6b2fb6ded0c4cfecbf1b2b08d8541196c  extra:wide-role switch-base-mask/transcript (unused)
+   0d5026c26bdf0c496bc56b572384963951a52b532e4cbec55832b7e5d66a4cfb  extra:would-be -run-llama-3-8b-t128-lh24-w16b6j-dev01/2/transcript (unused)
+   eea46a98d2929206f3f2677133d64afdd90e23a7003da645fc11deae42a0d9ce  extra:would-be -run-llama-3-8b-t128-lh24-w16b6j-dev01/2/column (unused)
+   974e1546aa4e41410386ea1a47175df7408333075ff8509992c1b2d922cf78c1  extra:would-be -run-llama-3-8b-t128-lh24-w16b6j-dev01/2/leaf (unused)
+   d98e6a6853fcc57b2e59b4bee8a02079636624afa292c18cb265d1bcfe0ac675  extra:would-be -run-llama-3-8b-t128-lh24-w16b6j-dev01/2/node (unused)
+   keys total 44 (Ks 3, Merkle tags 30, extras 11)
+   all pairwise distinct: True
+   Merkle/tower/stage tag key in Ks: none
+   structural: 4 context strings pairwise distinct: True
+cross-instance shared keys (expected: the profile-independent opening/joint/wide keys only): 29
+   Shieldstral Ks vs 8B tags overlap: False; 8B Ks vs Shieldstral tags overlap: False
+VERDICT: KeySep HOLDS at the checked constants

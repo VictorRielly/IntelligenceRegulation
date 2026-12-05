@@ -1,0 +1,120 @@
+# J7 closure B: record
+
+Sub-lane of the J7 closure lane (D102 step 7, D63): new files `JRunSoundClosure/CB*.lean` that the closure lane's
+final assembly of `jrun_rel_instB` at J consumes. Branch `claude/lean-j7-stages` (the finished window-cores lane's
+worktree); gate labels `j7cb-*`. No existing file is modified (root import lines only, in separate labelled commits).
+
+Items (the staffing note of 2026-12-05T10:19:31Z):
+1. the `JStW` twin: four stage windows (IN-C LogUp, IN-C slots + define, OUT-C LogUp, OUT-C slots + define), 187
+   windows, the composition to `JRelD`, `jrun_rel_instB` restated (and, by the coordinator's 10:26:00Z ruling on the
+   first-rung root split, a `bind` kind per block: 213 windows);
+2. the stage side event's bound at the oracle replay: `StgTrueAtC` / `StgTrueAt` from the census at the window
+   prover's log (`OpenOk ⇒ StgTrueAtC`), `JcsOpenBndIn/Out` at the window prover `runP Adv vOC` (vOC a parameter);
+3. `X` / `Xc4` for `hcsIO` read from the oracle replay's log (twins of `jcX4` / `jcLg4`), vOC a parameter;
+4. the forest data on `ForestJ` (roots, per-root caps, `Steps`), OUT-C's `hpos8`, `hn0`, `hO`.
+
+## Session 1 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-closure`, `claude/lean-j7-tower`,
+`claude/lean-j7-fourcut` into `claude/lean-j7-stages` (all clean).
+
+### Gated pieces
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBStW.lean`: `JStW4` (census, `inLk`, `inSd`, `outLk`, `outSd`), `JWin4 := JStW4 ⊕ (Fin blocks × JBW)`, **`jwin4_card`** (187), `StRefIn`, `StRefOut`, `jwGood4` (stage LogUp window `¬ (Ref ∧ lk)`, union window `¬ (Ref ∧ ¬ lk)`, blocks as `RelInstB.jwGoodB hlp`), **`jwGoodB_of_good4`**, **`jrelD_of_good4`**, `cb4_lk_cover`, `cb4_sd_cover`, **`jrun_rel_inst4`**; fixture `fxSplit4` | ae90f777b | j7cb-g1 PASSED on 6aeb685d0 | c3ca9364d2d98ab57583a3a9e34b4da00debdc2d45c51497a51ca3e05c762250 |
+| `CBBind.lean`: `JBW8` (first, **bind**, later, m, sc, rel, lk, io), `JWin5 := JStW4 ⊕ (Fin blocks × JBW8)`, **`jwin5_card`** (213), `jwGood5 … bnd` (first `¬ (FirstFails ∧ ¬ bnd k)`, bind `¬ (FirstFails ∧ bnd k)`), **`jwGood4_of_good5`**, **`jrelD_of_good5`**, `cb5_first_iff` (FirstFails = `evFirst` at block `k`), `cb5_bind_cover`, `cb5_first_cover`, **`jrun_rel_inst5`**; fixture `fxSplit5` | a9225a177 | j7cb-g1 (as above) | (as above) |
+| `CBOpen.lean` (item 2): **`cbIn_trueAtC`** / **`cbOut_trueAt`** (on a trace the window prover replays, J's census true of `jcXr xJ absOf (wLog A) E R segs` and the opening facts at `A`'s log give `StgTrueAtC` / `StgTrueAt` there; the census's IO half read at `A`'s own log by `jStageIOV_of` + `jcXr_hXJ`, no `jcsci_hout` move), `CbInX` / `CbOutX` (the union windows' `Xw`), **`cbIn_open_bound`** / **`cbOut_open_bound`** (`≤ εInOpen` / `εOutOpen` from `JcsOpenBndIn/Out` at the window prover; named `hopsA`, `hcanT`, OUT-C `hfitT`, `hshT`, `hOT`), `cb_prH_sub`; OUT-C's **`cbOut_hO`** (`jpre_length`), **`cbOut_hpos8`**, `cbOut_hn0`; fixture `fxOpenSub` | 985e386ab (+ 429579a2e) | j7cb-g2 PASSED on 429579a2e, 4555 jobs, 360 witnesses, 1091 modules / 41,537 decls | 4ea5b79b4dc4f87e63db3ec304ec139e97f4983f8e4efb83c9aa233647c86d61 |
+| `CBIO.lean` (item 3): `jcLgW` (the window prover's log, twin of `jcLg4`), `jcXW` (J's matrix read there at J's root, twin of `jcX4`), `cbW_runLog`, `cbW_run` (a projected block prover `W.bind (ret ∘ f)` has `W`'s log and the projected result), **`cbW_jr4`** (the fourth-cut position shows J's root, `opAbs_preOps`), **`cbW_xc4`** (`xc4J xJ` at the block prover's fourth cut is `jcXW` at `G`: the same log, `jcXr_hXJ`), **`cbHcsIOW`** (twin of `Rep4.jcHcsIO4H`: on every accepted run each block's IO claims are `ioSem` of `jcXW`; named `hlogA`, `hopsA`, `hjpos`, `hcs`); fixtures `fxW_log`, `fxW_jr` | 5d69852ac (+ 2564bdfe2) | j7cb-g3 PASSED on 2564bdfe2, 4556 jobs, 361 witnesses, 1092 modules / 41,548 decls | 659e940c73702535b89763c3f6bb8a3c2c90b4382543177fa4697dbfb46a1c73 |
+
+Root imports (commit 6aeb685d0, import lines only), after `.WinStJ`: `.CBStW`, `.CBBind`.
+Gate j7cb-g1: build 4554 jobs; ZKLEAN NONVACUITY OK 359 owned typed witnesses; AXIOMS OK 1090 modules / 41,524
+declarations, only `propext` / `Classical.choice` / `Quot.sound`; J4/J5 corpus OK; advisory skipped; 0 warnings in the
+new files.
+
+### Item 1: what the final assembly uses
+
+* Window family: `CBBind.JWin5` (213) per the coordinator's 10:26:00Z ruling; `CBStW.JWin4` (187) remains for a
+  family without the bind split (also `jwGood5` at `bnd := fun _ _ => False`).
+* Good predicates: `jwGood5 U key domain hs hL E R B I BT JT l segs ev X fams bi fH InSat OutSat π ix hlp lkIn lkOut
+  bnd`; at J `hlp := WinCvH.EvHlpJ`, `lkIn` / `lkOut` := `WinStL.EvStLkJ` at IN-C's / OUT-C's LogUp start
+  (`hdrLen + 1`), `bnd k` := the bind window's event at block `k` (the tower lane's).
+* Covers (`hacc`): stage LogUp windows `cb4_lk_cover` (`Xw = False`); stage union windows `cb4_sd_cover` then
+  `WinCvStL.stInSDCover` / `stOutSDCover` (`Xw` = the opening failure, item 2); first-rung / bind windows
+  `cb5_first_cover` / `cb5_bind_cover` then the tower lane's covers; blocks as `RelInstB`.
+
+### Item 3: what the final assembly uses
+* `X := jcXW xJ absOfC (runP Adv vOC) (iE V) (iR V Ic) segs` (= `jcXr … (wLog (runP Adv vOC))`, the matrix `CBOpen`'s
+  census uses), `Xc4 := xc4J xJ` (so `jcBi4R`'s `csX4 = withIO4 … (xc4J xJ)` by definition: `hcs` is `rfl`).
+* Note for the assembly: `RelInst.JcCsIOD` / `JRelD` take a G-independent `BlkInst`, whose `csX` reads only the block's
+  three cuts; the IO semantics needs J's root and the fourth cut, read at `G` (`BlkInst4.atG`), as `AsmJ` does.
+  `cbHcsIOW` is stated at `BlkInst4` / `atG` (the twin of `jcHcsIO4H`); the RelInst-level statement needs the
+  four-cut form of `JcCsIOD` (closure lane's choice).
+
+### FINDING (item 4, STOPPED before code): the per-root `hF` at the shared tower root `c_T`
+See the coordination entry: all 26 blocks' first-rung and later-rung windows sit on the one root `c_T`; `RunFS.eF` sums
+every window on a root whose `inW` holds, and the `c_T` windows' `inW` are position ranges with no block index, so
+`hF` needs `εmax ≥ 26·(ε_F + ε_L)` (sound; a factor up to 26 on that term). Options (a) accept with a counting lemma,
+(b) a collision-side-event twin separating blocks, (c) a union window per kind on `c_T`. Recommended (a), numbers
+checked by the budget lanes; (b) only if the `c_T` term dominates `εmax` at J.
+
+### Plan (session 1, superseded by session 2 below)
+1. On the ruling: item 4 (`CBForest.lean`).
+2. `chs`, `hwin`, `hB`: need the window family `Wd`.
+
+## Session 2 (2026-12-05)
+
+Rulings implemented (Neon confirmed 10:50:00Z): FINDING 8 (a) (one run rule, own-range plug-in twins, the header's
+parse under it); item-4 FINDING (a) (factor 26 on `c_T`, counting lemma). Setup: merged
+`origin/perf/zk-batch-optimizations` (twice; last at `e673b3185`), `claude/lean-j7-closure`, `claude/lean-j7-tower`,
+`claude/lean-j7-fourcut` (all clean).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBRun.lean`: runs algebra (`wRuns_append_ge`, `wRuns_rep_one`, `wRuns_blk`), **the run rule** `wRun S wT gs tl` (`segJ`, `runsJ`, `pfxJ`, `cMJ`), **`wRun_blk`**, **`wRun_hWr`** (on block `j`'s own range `[hdrSq, cM + (2S + 67))` the run rule IS `pr.W`), `wRun_bind`, **`wRun_tower`**, `wJ_tower`, `wJL_tower`, **`wRun_wJ`**, `wRun_wJL` (one `K_open` offset `offT` for every block), `wRun_pos`, `wRun_le`; agreement from a step boundary: `tRem_take_from`, `rdAlive_agree_from`, `subSt_agree_from`, `allSt_agree_from`, **`everSt_agree_from`**; fixtures `fx_in`, `fx_out` | 87c509dbf | j7cb-g4 | (below) |
+| `CBBR.lean`: `ownStps`, `vSJ_split`, **`ownOK`**, **`bR_everSt`**, **`bR_event`** (twin of `WinBF.bF_event`, own-range `hWr`, guard `sI` items, start `sH` heads, header parse `Zh`), `OKR`, `headsR`, **`IsBWinR`**, **`bR_round`**, `bR_e`, **`bR_stab`**, **`bR_cov`**, **`bR_ev`**; fixtures `fxA_tr`, `fxA_ag`, `fxA_fail` | 9a4f06c56 (+ 73e70312b) | j7cb-g4 PASSED on 73e70312b, 4567 jobs, 372 witnesses, 1103 modules / 41,858 decls | 2e27e2133c6d14d08efbef0afaeac525e5cefbee8416ed3ec24f1a0c0579dc8b |
+
+Root imports (commit 73e70312b, import lines only), after `.CBIO`: `.CBRun`, `.CBBR`.
+
+### What the assembly uses
+* Rule: `Wf := CBRun.wRun 23 wT gs (replicate gO 1 ++ (replicate (kr + 1) 1 ++ [m2, wB] ++ lat))`, offsets `0` on the
+  run key and `offT 23 wT gs gO` on `K_open`; `gs` the 26 blocks' gaps with `pfxJ j <= hdrSq_j` and
+  `cMJ j = (jcInst_pr j ..).cM` (J's frame counts, to instantiate), `gO` at least OUT-C's squeeze count.
+* Block-root windows: `CBBR.IsBWinR` with `sI` = the old `s` (an item count, `>= hdrLen`), `sH` = the rule's head
+  count before it, heads `headsR` of `Zh ++ ownStps`; plug-ins `bR_round`, `bR_e`, `bR_stab`, `bR_cov`, `bR_ev`
+  (`hWr` from `wRun_hWr`).
+
+### FINDING 9 (item 4, the run root's cap sum)
+With one run root, every block's run-chain windows (M, Sc, Rel, Lk, IO, bind) are on it and their ranges `csIn sI`
+are unbounded above, so `RunFS.eF` at a step in block 25's region counts the windows of all 26 blocks: the run root's
+cap sum is `stage sums + 26 * (block run-kind sum)`. Options: (a) accept (sound, counting lemma as for `c_T`);
+(b) bounded ranges `sI <= |tau| < eI` (`eI` the fixed item count at the window's heads' end, `vSJ_ops_length`), so
+different blocks' windows are disjoint and the run root's sum is `stage sums + max_k (block run-kind sum)`; needs
+`IsBWinR`'s range field bounded (mine) and the tower lane's bind window bounded likewise. Recommended (b).
+
+### Ruling on FINDING 9 (coordinator, 11:05:30Z): option (b)
+Bounded ranges for the run-root block windows (and OUT-C as the last segment); the bind windows may stay unbounded
+(option (b2), `26·ε_bind`). Implemented below (`CBBRB`, `CBForest` section 3).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBBRB.lean`: `csInB`, `OKRB`, `headsRB`, **`IsBWinRB`** (range `[sI, eI)`), `bRB_range`, **`bRB_round`**, `bRB_e`, **`bRB_stab`**, **`bRB_cov`**, **`bRB_ev`**; fixtures `fxB_in`, `fxB_out` | 6ab0da844 | j7cb-g5 | (below) |
+| `CBForest.lean`: `onT`, **`rtJ`**, `sumR`, `sumT`, **`root_sum_le`**, **`hF_J`**, `capJ`, `univ_JBW8`, `sumR_capJ`, **`sumT_capJ`** (`26·(cap first + cap later)`); ruling (b): **`eF_seg_le`**, `hdis_of_ranges`, `sgJ`, `sumRB`, **`hF_JB`**; fixtures `fx_sumR` (161), `fx_sumT` (52), `fxR_le`, `fx_merged` (213) | b3c3ed119 (+ 3e1e946ce) | j7cb-g5 PASSED on 3e1e946ce, 4569 jobs, 374 witnesses, 1105 modules / 41,920 decls | abe47fe2c595eabd091a31a78fe31bd0413b7ff7193dce4eb76abc5018e36487 |
+
+Root imports (commit 3e1e946ce, import lines only), after `.CBBR`: `.CBBRB`, `.CBForest`.
+
+At J: `εmax := max (sumRB ε) (sumT ε)` = max(census + IN-C caps + `26·ε_bind` + max(block run-kind sum, OUT-C caps),
+`26·(ε_F + ε_L)`), with `ε := capJ εS cap` and `hdis` from `hdis_of_ranges` (block `k`'s kinds in
+`[hdrLen_k, eI_k)`, `eI_k = |vSJ ops| <= hdrLen_{k+1}`; OUT-C from its start, unbounded above).
+
+### Plan (ordered, for session 3)
+1. Item 1 rest: the header parse `Zh` at J (`StpOK wRun 0` of the run's operations before block `k`, earlier blocks'
+   `M` and bind runs as wide steps, from `BlkFull` / `HdrSq` frame shapes); the gaps `gs` (`pfxJ k <= hdrSq_k`,
+   `cMJ k = cM_k`), `gO`; `sH` per kind (and the tower lane's `BindEvJ.HdShape` `sHd`); `OKRB`'s counts at the event
+   (a length lemma: the lifted heads of an OK parse carry `|stpsOps|` items when everything fits).
+2. Item 2 rest: the kinds' wrappers (twins of `WinCvS` / `WinCvR` users of `bPlug_ev`, calling `bRB_ev`); the stage
+   windows under the run rule (OUT-C's `WAgree W W1` premise reads earlier wide runs: twin with
+   `everSt_agree_from`; IN-C unsegmented).
+3. Item 3: `C := forestJ`, `Steps := stepsF` at `wRun` with offsets `0` / `offT`, roots, `chs`, `hwin` (OK parses are
+   unique and prefix-monotone, so each block's heads are a prefix of the run chain's), `hB`; bind / first-rung windows
+   as named inputs (tower lane: `BindWin`, `BindEvJ`, `FirstCt*`).
