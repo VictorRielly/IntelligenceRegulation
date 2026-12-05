@@ -899,6 +899,45 @@ theorem exists.
   once (the later-rung lane waits, Neon 07:51:00Z option (A)); (3) `rdAlive` of the BAT (`split_alive`, `readH`/`readB`,
   `tRem_a2J`, `tRem_a3_acc`, `fin_of_recv`; `hF`/`hUu` from `Vx.vxJ_folded_of_auth`); item 3 window core on the forest
   encoding (`ForestJ`, `WinNest`'s pattern; COVER in `RelInst`'s shape); item 4; item 5 B8.
+* Session 23 (main line merged after the first commit: 25cec103f (origin/perf/zk-batch-optimizations at 299b4d5ab,
+  clean; brought LaterSixJ, LaterWidths, the KeySep evidence)). **Items (1) and (2) of Session 22 NEXT DONE, no premise
+  carrying a conclusion:** `FirstJ.lean` (9dbff40de; gate j7t-g58 on 25cec103f PASSED: 4497 jobs, NONVACUITY OK 302, AXIOMS OK 1033 / 40,319, advisory skipped; output `4dc8ccec64c0...`): column extension `cExt` (a table on
+  `Fin n` read on `Fin m`, zero past `n`), `layX` (a layout composed with `Fin.castLE`), `cExt_zero`, `cExt_add`,
+  **`coefOf_layX`**, **`jcCoefJ_layX`** (the closure lane's coefficient tables through the extended layouts ARE the
+  extension by zero), `padC_cExt`, `firstBatch_cExt`, `tWt1_cExt`, **`termWt_cExt`**; `jfUw` (U's word `j < mw` is
+  coordinate `j`, word `mw + l` is pad coordinate `width + l`: J's block tower encodes U with `mw = 13` words while
+  `maskTargetAdd` reads `1 + 2kr = 15`), **`jfUw_up`**; `jfLab`, **`jfJ`** (J's `JFirst`, built: `p = gP`, `eF =
+  Equiv.ofBijective (fp2 U) hbij`, `h = s.codeLog`, `enc = encLin (ptsK codeLog) (coefForm hn)` on `μ = Fin (width +
+  pads)`, `uw = jfUw`, `src = ljSrc`, `upart = ljUp`, `eQ = refl`, bind round with no message, `t = checks`, `m2 =
+  idxCnt checks checks`, `gM = gMJ U`, `gR = gRJ U`, `dec₂ = id`, every head round a message, `lab₂ = jfLab kk kr`;
+  chain data `W a₁ a₂ e B kr mw wT kk xOf` and log readers `datB uB gYP` parameters), **`jfJL`** (`jfJ` at
+  `first_fs_adapt3`'s log readers: `datLog .. (CfJ coef P wT) (vfJ U P wT) aRJ hRJ`, `uLog`, `gYlog (absLbl
+  "b6b-bind-w2-before-old-positions") digOf? xW2 (proverLog A ·)`), **`jfJ_rdH`** (`ReadJ.readH`'s reader premises),
+  **`jfJ_rdB`** (`readB`'s), `digOf_toList`, **`jfJL_adapt`** (`first_fs_adapt3`'s `hdatB huB hgYP hlab hmsg hrootOf`),
+  `jfJL_C`, **`jfJ_hW`** (hW at `jfJ` for every next message `Y`, given the table identity `hT` and the reading links
+  `hρ hsc heps ha hu hJ`; `hsrc huw hencS hencU` discharged), **`jfJ_tabJ`** (`hT` at J's installed block
+  parameters with the tables `jcCoefJ .. (layX hle (jcLayA kr Q)) (layX hle (jcLayH kr Q))`), **`jfJL_hW`** (hW at
+  `jfJL` with no table premise; named reading link `hx : x.2.2 = acc`). Witness `FirstJ.nonVacuity`. Root import to
+  add: `.FirstJ` (after `.FirstTabJ`). Docstring hygiene (J10 note): session/timestamp references removed from
+  `ClaimW`, `ClaimTab`, `ClaimHC`, `FirstTabJ`.
+  **FINDING (posted to Neon, options):** the closure lane's J role data `D4R.jcRJ` fixes the source code's message
+  coordinates at `Fin (2^20)` (`encG : (Fin (2^20) → GF) →ₗ ..`, `ρA := jcLayA`, `ρH := jcLayH`), but J's first-rung
+  code (`firstRungV2`: width `2^20`, `275` pads, code `2^21`) encodes words AND pads (`hencS` needs `encCo .. pads`),
+  so its encoder lives on `Fin (2^20 + 275)`; `RoleTie.hFirst_of_srcJ` ties `encK`/`encG` at ONE `μ`. Recommended
+  (a): `jcRJ` at `μ := Fin (2^20 + 275)` with `ρA := FirstJ.layX hle (jcLayA kr Q)`, `ρH := FirstJ.layX hle (jcLayH
+  kr Q)`, `encG` J's padded `GF` code; rows unchanged, column values unchanged (`Fin.val_castLE`), coefficient tables
+  = extension by zero (`jcCoefJ_layX`), which is what `jfJ_tabJ`/`jfJL_hW` consume.
+  **Session 23 NEXT (in order):** (1) `rdAlive (jfJL ..).batJ a₃ labB P` on J's accepting chain: `First3.split_alive`
+  with `hd := chain.take a₂` (`a₂ = n1J + 1`, `tRem_a2J`), `es` = the head's entries (`ReadJ.readH` with `jfJ_rdH`;
+  `P.m2 = idxCnt checks checks` at J's segment parameters), `ins` = `blockT3`'s absorbs, `bat` (`readB` with `jfJ_rdB`,
+  `labB = keyBytes K_open ++ "b6b-w2-bat-weights"`, `tRem_a3_acc`); the state: `childX (chain.take a₂) = some
+  (xOf₁ (chain.take a₁), θ)` (`bindDraws` at `a₁ = i0J`, `tRem_a1J`; `θ` = `chalRows` of the bind's digests =
+  `claimBatch`'s draws in `K`: the `hθ` of `jfJ_tabJ`), then `TgtNext.fin_of_recv` with `hW` from `jfJL_hW` (its
+  `ε ρ Jq β` = `Rd.eps/rho/pos/beta` of the reading, links from `RdExec.eps_rd`, `rho_rd`, `pos_rd`, `beta_rd`,
+  `RdTgt.tgt_exec`), `hgY` (the reading's `y` = `fl Y`: choose `xW2` so `gYlog` at the W2 root is the flattened
+  decoded W2 message of `W2GoodB`; `Vx.gYlog_vw2J`), `hrecv` (`W2GoodB`'s claim), `htgt` (`TgtNext.tgt_next` with
+  `hF`/`hUu` from `Vx.vxJ_folded_of_auth`). (2) item 3, the first rung's window core on the forest and its plug-in +
+  COVER (side events Xw: `EvFirstAH`, the W2 extraction event, bounded by their lemmas). (3) item 4 fixture; (4) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
