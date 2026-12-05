@@ -685,6 +685,41 @@ chain facts at one oracle): a `LaterFacts` record of `ljCoverX`'s premises at on
 `∀ G, RunAcc .. G → evLater .. G → XwL .. G ∨ LaterFacts .. G`. (2) The L37 FINDING (one `bi.W2Good`): per the
 coordinator's answer.
 
+* Session 18: the coordinator's ruling (12:11:45Z) on the L37 FINDING: ONE table, `Vw2A`, for `evFirst` and `evLater`
+  (`bi.W2Good := W2GoodA`); this lane writes the first-side twins in new `Later*` files, the tower lane states
+  `CtFacts` (g) `hbat` and `EvFirstAH` through them. Merged `origin/perf/zk-batch-optimizations` (e521d69e1, batch 44),
+  `claude/lean-j7-tower` (815a925a3; root-import conflict, both sides kept), `claude/lean-j7-stages` (383518829),
+  `claude/lean-j7-closure` (a1658dc5e).
+* L40-L41 (`LaterRecvA.lean`, `LaterChainA.lean`, commit a3f0e996e; root import 04382e30a; gate j7l-g39 PASSED: 4615
+  jobs, 420 owned witnesses, AXIOMS OK 1151 modules / 42723 declarations, J4/J5 corpus OK, 0 warning lines,
+  `zk_j7l-g39.out` SHA-256 `f10af27d8e6ff50c45b2b8f463550af625eb7275bf0957dd1916a60b4d9407f3`). Only `BatChainW`,
+  `FirstVJ`, `HrecvJ` fix the table to `Vw2J`; `jfJL`'s reader `gYlog (absLbl ..) digOf? xW2` is uniform in its
+  table argument, so the twins keep the reader (no stability twin: FirstCtStab / FirstNest / Adapt3 / FirstAdapt and
+  every FirstCt* file apply as they are) and set the table to `xW2D .. (Vw2A ..)`, which re-cuts label-free:
+  **`absAny_of_absLbl`**, **`take_findIdx_mono`**, **`cutAt_any_lbl`** (`cutAt absAny r (cutAt (absLbl l) r P) =
+  cutAt absAny r P`), **`gYP_w2A`**, **`hrecv_goodA`** (HrecvJ twins); **`batChain_JWA`**, **`batChain_JVA`**
+  (BatChainW / FirstVJ twins, `hW2 : W2GoodA ..`). Fixtures `lra_cut`/`lra_fail`, `lca_zero`/`lca_fail`.
+* L42 (`LaterCovW.lean`, commit d1a442d28; root import c17b3dbcd; gate j7l-g40 PASSED: 4616 jobs, 421 owned
+  witnesses, AXIOMS OK 1152 modules / 42730 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g40.out` SHA-256
+  `18ade1c91dc37df00d9e99d854e6e79fd16ec84e17a98a1c1578cf67b2310cea`): **`lj_log`** (the run's log is the block
+  prover `Ar.bind (ret ∘ f)`'s log followed by the forest hashing's: two `runLog_bind` steps), **`LaterFacts`**
+  (`ljCoverX`'s per-oracle premises at `a := Ar.run G`, with the log identity `hP`), **`ljCover`** (ctCover's pattern:
+  `∀ G, Acc G → Bad G → Xo G ∨ LaterFacts .. G` gives `evWin .. Ar chs w G ∨ (Xo G ∨ XwL .. G)`; the fixed premises
+  are the geometry, labels, `hwin`, `hsh`, `V`, the decodes `rW .. rMf`, the lane bounds). Fixtures `lcw_log`,
+  `lcw_fail`. The single-file check takes about 14 minutes (the named-argument call to `ljCoverX`).
+
+**Session 18 NEXT (in order).** (1) L43, `LaterFacts` from the later event: on `evLaterW2A` (with `bi.W2Good :=
+W2GoodA`, `evLater_sub_w2A`) at the block prover `Adv = bi.A`, `LaterDecJ.lj_dec` on its `laterChain` conjunct gives
+`T2 := ⟨Gg.w2, Gg.w3⟩`, `p2 := tail.second`, `root3 := tail.second.nextRoot` (`hroot3 := rfl`), `T3`, `p3`, `rootB`
+(`hrootB := rfl`), `pB := tail.base`, `hR2`, `hR3`, `hvB` and the RepParts (`hf2 .. hg3`); `hng` is the event's
+conjunct; `r2`, `x3`, `r3` by `rfl`. State a smaller `LaterFactsE` (the rest) and `laterFacts_of_ev`. (2) The block-`k`
+form (`.inr (k, .later)` at `JWin5`, FinJ4's `hcLater`), the tower's `ctCoverJ` pattern. (3) Named inputs still open
+(owners): `hP`'s prover identification `bi.A = (runP Adv vOC).bind (ret ∘ f k)` (closure, `BrVJ.hbiA` /
+`FinJ4.cbA_jcProver`); the first rung's executable values `T .. hwb` (tower, from `w2HandOf`'s first replay); the c_T
+split `pre`, `K2`, `K3`, `KB`, `ZZ`, `hτR`, `hpre`, `hok*` (tower, closure B for `Wf`); `hwin`, `hsh`, `hτC`, `hgd`,
+`ha2 .. haP` (closure B); `hrd`, `hcx` (this lane's `LaterHrd.fL_readAll_J` given the tower's first-rung chain); the
+four root decodes and `hq2c .. hqm` (closure lanes).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
