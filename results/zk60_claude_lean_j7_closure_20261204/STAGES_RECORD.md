@@ -262,3 +262,44 @@ the positions they read (data roots at `hdrLen`, `hdrLen + 4 + m`, mask root). T
 `fs_sq_knowledge_pos` with that event (`jcsf_sq_alive`, proof copied, final step without `sq_event`) avoids a converse
 of `sqSub_alive`. Then: the stage provers from the replay (`jcRep`, four-cut `jcLg4` log), the per-outcome facts
 (`StgDefAtV` etc. on J from slot acceptance), and the bound fixture.
+
+## S4b step 2a (session 5): stage FS bounds at a reading on any prover's transcript
+`91a7111d4` adds `Stages/RunFS.lean`; `6995ad8f8` root import only. Gate j7s-g7 PASSED (109 witnesses, 840 modules /
+35,865 declarations, standard axioms; output SHA-256 03425a7b97e0149b434bbbfdeb58bdb0a72053dc678ce150df38eab83f563ed0).
+* `jcsf_sq_event`, `jcsf_sq_alive` (`fs_sq_knowledge_pos` with the alive conjunct in `subSt` form, proof copied),
+  `jcsf_absAt`, `jcsf_vw_stab` (a `VwLoc s` reader is stable: `cutO_stable`), `jcsf_defs_stab`, `jcsf_lk_stab`.
+* **`jcsf_defs_bound`**: Pr[`StgRd` at the prover's transcript ∧ a doomed define draw ∧ `StgDefAtV`] ≤
+  `(q·emax + Σ draws_k·dg_k)/|K|·(1 + p/2^128)² + collBound (q+ℓ+1) + collBound (q+ℓ+2)`; since `cd94d511f` it takes the
+  per-slot `Rbr` (W16R2's IN-C/OUT-C draws are sound through canonical histories, `ssh_inc_rbrC`, not plain degree).
+* **`jcsf_lk_bound`**: the same for LogUp with `StgLkAtV`, `(q·e + m·e)/|K|·… `.
+* Fixtures: `jcsf_lk_doom_fix` (doom conjunct inhabited at S3b's concrete IN-C reading), `jcsf_term_lt_one`
+  (`(2^64·2^19 + 15·2^19)/|K| < 1`, `[K : GF] = 2`), `jcsf_vw_stab_const`.
+
+## S4b step 2b (session 5): IN-C's two bounds on J
+`cd94d511f` adds `Stages/RunFSJ.lean` (and the `Rbr` generalization above); `3deb791c6` root import only. Gate j7s-g8 on
+`3deb791c6`: PASSED (110 witnesses, 841 modules / 35,874 declarations, standard axioms; output SHA-256
+84ef3e501f0ccc3a723a59c3933bf5639ff24f4438516c8133f9d54a7e2ebfd1). Name scan: all 6 new names occur once.
+* `jcsf_vwLoc_dataK`, `jcsf_vwLoc_ΛI` (J's IN-C data/LogUp read the view below `n > iA, pos`), `jcsf_vwLoc_ΦIC`
+  (`sshΦIC` below `n > hdrLen + 4 + m`, `n0 ≤ n`, IO semantics local).
+* **`jcsf_inc_lk_bound`**: `jcsf_lk_bound` at `jcsi_ΛI`, `m = 15`, `e = 2^19`, `s = hdrLen + 1` (`jcsi_lu_rbr`), premise
+  `pos < hdrLen + 1` (on J's run `Rt.rootPos = Rt.hdr.length + 1 < Rt.hdr.length + 4 + 1`).
+* **`jcsf_inc_defs_bound`**: `jcsf_defs_bound` at `sshΦIC … csIO`, `dg := sshDgI`, `s = hdrLen + 20`
+  (`ssh_inc_rbrC`); premises `hIOl : VwLoc (hdrLen + 20) csIO` (for `jCsIOI … endpointClaim`: `vwLoc_jCsIOI` +
+  `endpointClaim_loc`), `hn0 : n0 ≤ hdrLen + 20`, `hIO0`/`hIO1` (S3a's `jcsi_ioDeg`).
+
+## S4b remaining work order (start here next session)
+1. OUT-C twins: `VwLoc` of `shd_ΛO` (roots at `hdrLen`) and `vwLoc_sshΦO` (exists, `hdrLen + 9`; OUT-C's first define
+   window is `hdrLen + 9 + defOff 0 k`, so `s = hdrLen + 8` needs `VwLoc (hdrLen + 8)`: check `sshΦO`'s H root
+   `hdrLen + 6 < hdrLen + 8`, re-prove at `hdrLen + 8`), `ssh_outc_rbr`, LogUp `Rbr` of `shd_ΛO`; then
+   `jcsf_outc_lk_bound`, `jcsf_outc_defs_bound`.
+2. The slot disjunct: `exec_sumchecks_fs_knowledge` at `stgSchedV` (statements `stgSlotV` read the view through `F` and
+   `tSeenS`; stability needs `VwLoc s` of `F` with `s` before slot 0's window), alive from `StgTermAtV` (`stg_sl_rd`,
+   `stg_allSt_V`); then the three disjuncts' union bounds `StgDoomAtV` at a reading.
+3. The stage provers: IN-C: `jcProver Adv (rep 0)` (closure's `hrep` at `k = 0` gives `preOps T 0 ++ jStageOps 0 …`, i.e.
+   S4a's reading at `rest := jStageOps 0 …`); OUT-C: a replay through block 26 and OUT-C's frame/head/slots. The log of
+   these provers extends the common log `jcLg4` (four-cut `jcRep_log_pre`), so the doom at `Lg := jcLg4` transfers to
+   the prover's log by the same `VwLoc` stability (cuts below `s` are logged in `jcLg4`'s prefix: to prove).
+4. The per-outcome facts `StgDefAtV`/`StgLkAtV`/`StgTermAtV` on J's run from IN-C/OUT-C acceptance (W16R2's
+   `ssh_hDIC`-family at `jCsIOI`/`jCsIOO`).
+5. Compose into `hIn`/`hOut` of `jrun_knowledge_stages` with explicit errors; then S5 (OUT-C after its head, consuming
+   `OutWire`/`Bookends`).
