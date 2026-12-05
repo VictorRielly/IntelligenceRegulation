@@ -440,3 +440,54 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
    `jcRep`'s header).
 2. Then the numeric 97-bit sum with every probabilistic term instantiated (per-block zones separate). Per-block cap
    numbers: `jcNBJ = 1551`; `jcQbJ` = `2 + 16 + jcSlotsB (jPk k) 0 1551 + 3·1551 + 12 + jcChainB` (to evaluate).
+
+## Session 7 (2026-12-05): the installed instance's ports 1-3
+* Base: merged `origin/perf/zk-batch-optimizations` (`e52118194` line: RunEp, ShieldReleaseBridge, AdaptEq, Widths) as
+  `c2ae8b1f2`, no conflict.
+* **Ports 1-3** (commit `184f01771`, root import only `26f2c7302`), additive files, nothing existing touched:
+  - `FourCut/AlgJ4.lean`: `jcLoop_fns` (J's `slotsLoop` from the empty record list exposes every slot's `SlotFns`),
+    `JcSlotsDef` + `jcSlotsDef_of` (every verified slot defined, host iff it hosts, on `JAccW` alone: the `hslots`
+    hypothesis of `formAt_hosts_u1_raw`), `jcUnmask_of_fns` (`unmask_slots` from the functionals), `jcAccTJ_unmask`,
+    `jcSchedVan_of_form`, `jcAlg_hvR`, `jcAlg_hvH` (the `AccT` lemmas on `AccTJ`; added premise: the decoder's
+    `CoreCanon ∧ CoreShape`, which `JAccW` lacks), `jcAccTJ4_masked`, **`jcHvR4`** (`JcBlk4N.hvR` at `nR := 4`,
+    `DR := w16r2DR P (algSp …)`) and **`jcHvH4`** (`JcBlk4N.hvH` at `nH := 1`, `DH := w16r2DH P spH`), each in the
+    field's exact form, for `F4 = maskedF U (R cu rt) P (Poly4 cu c4 jr rt)` (`hF4`), from `hdec` (installed:
+    `jcDec_inst`), `hlin`, `hN` (installed: `Link.msXof_mlin`, `Wd := 512`, `w16r2_shield_slot64`/mask facts) and the
+    hosts'/helpers' named identities as ADVERSARY-FREE premises on `JcSlotsDef` (`hform`: `formAt_hosts_u1_raw` has
+    exactly this form; `hformH`: the helpers' at `spHU1`).
+  - `FourCut/HbrJ4.lean`: `jcDofAU1_aPl` and **`jcHcov_u1`** (`dofAU1_aPl`/`hcov_u1` with the output type free, so at
+    `JOut`), `jcHbr4` (`JcBlk4N.hbr` from a code table and a cover, `hbr_w16_of_cover`), **`jcHbr4_u1`**
+    (`JcBlk4N.hbr` at `xtE = xtU1 U P (dXof …)` (`hxtE`), `Alk := AlkU1 … (dofAU1 … bi.A)`, `T := TU1 bi.Pb S.nG`,
+    `fams := famsLogUpW16U1`, from `PrecR (cfgU1 cnA cnM) S` (installed: `precR_shieldU1`) and `0 < S.nG`).
+  - `FourCut/EvJ4.lean`: **`jcHdeg4`**, **`jcHdeg4_polyS`** (`JcBlk4N.hdeg` with `Poly4 = polyS U P (Dof4 …) prog pubs`
+    of a checked program; installed check `progW16_shieldU1_okP`), **`jcHEval4`** (`JcBlk4N.hEval` by
+    `maskedF_slotEvalN`; open: `hPoly4`, the table side's `SlotEvalN` with the zero `M` semantics).
+  - Fixtures: `jcLoop_nil` / failure `jcLoop_nil_not_one` (the empty loop returns no record), `jcSlotsDef_nil`;
+    `jcRootOfCut_nil` / failure `jcRootOfCut_ask` (the cut reader's two branches); `jcMasked_zero_deg` / failure
+    `jcMasked_mask_term` (the masked polynomial adds `c·mask`). None is a member of an installed block's bad event.
+  - Name scan: all 25 new names once.
+* Gate j7c-g19 on `26f2c7302`: zk lean PASSED (NONVACUITY OK 124 owned typed witnesses; AXIOMS OK 855 modules /
+  36,130 declarations, only the three standard axioms; advisory skipped), output SHA-256
+  `d2af6c039849e4678cb70a2c7dfbcbf3ce19d2914d992f3e65e2a884e707ca06`.
+
+### `hsq` (item 4): what it needs (analysis, no code yet)
+* `hsq` is needed only for `hM` (`jM_bound`'s premise: `∀ G, JBlockAcc … (A.run G) → sqN (A.run G).1.1 = pr.hdrSq`).
+  `evM` quantifies over EVERY `G` with `JAccW`, not only traces, so a trace-only count does not suffice.
+* On traces (`jcRep_run`): header = `Rt.preOps mS T k ++ jStageOps k _`; `sqN jStageOps = sqN jBindOps = 0`, so
+  `sqN = sqN Rt.hdr + sqN (Rt.inOps T.inSeg) + Σ_{j<k} sqN (jBlkOps … (T.blk j))`.
+* Off traces the replay's header is `hdr ++ jBindOps ++ inOps d.1 ++ Σ_{j<k}(jStageOps ++ blkOC ops)` whenever every
+  decode succeeds (else `o0`, whose empty header fails `JBlockAcc`'s length when `hdrLen > 0`).
+* Owed: (a) a contract `sqN (Rt.inOps seg) = inSq` (JRt has `inLen` only: a new named premise, strictly weaker than
+  fixing the ops); (b) `sqN` of the constructed block computation's output ops (`jcBlkJ`) constant on every frame
+  the decoder accepts (shape from `jDecFrame_shape`): slot phase 819 (`jPk_shape`) + header/M/tower squeezes; check
+  whether `jcBlkOC` emits its op list independently of verification passing (if not, the count must be argued on the
+  replay's own structure); (c) the structural `jcRep` header lemma off traces.
+
+### Next for this lane (ordered)
+1. Installed `BlkInst4`/`JcBlk4N` per block `k` at `S k`/`Lay k` once the BridgeH wrapper's endpoint lands (BridgeH
+   part 1 `Base.lean` gated 03:34:57Z; endpoint not yet). Use ports 1-3 for `hvR`, `hvH`, `hbr`, `hdeg`, `hEval`
+   with `Poly4 := polyS U P (dXof …) (progW16 (cfgU1 cnA cnM) ioIn ioOut) pubs`, `R`/`Wd := 512` from `msXof`.
+   (`cfgU1` is an abbrev of `cfgShieldU1`, so `progW16_shieldU1_okP` and `formAt_hosts_u1_raw` agree.)
+2. `hsq` per the analysis above (then `hM` by `jM_bound` at `jcInst_pr`).
+3. `xtE` / `csX` on `.a`/`.h` vs the tower lane's `VxJ` (`tieCsX … (VxJ …)`, `JTowerSound/Vx.lean`).
+4. The numeric 97-bit sum (per-block zones separate).
