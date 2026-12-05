@@ -364,6 +364,79 @@ theorem stOutSCover (U : K) (tag : MTag) (h64 : 64 ≤ L)
       A ops G hev).elim Or.inl (fun h => Or.inr (Or.inl h))
   · exact Or.inr (Or.inr hx)
 
+/-- **THE `sd` WINDOW'S COVER AT OUT-C** (the closure lane's `hacc` for `jwGood (stage, sd) := ¬ (Ref ∧ ¬ EvStLkJ)`): a
+refused `jcsOutRel` without the LogUp window's event gives the union window's event or the opening failure. -/
+theorem stOutSDCover (U : K) (tag : MTag) (h64 : 64 ≤ L)
+    (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U)) (hU : U ^ 2 = algebraMap GF K 7)
+    (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
+    (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (O : OutcPub)
+    (P0 : Block.BlockParams) (Vi : IncV) (p : RtPart) (epRoot : Dig) (Vo : OutcV) (b n0 rA rH S e : ℕ)
+    (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
+    (hrA : rA = 76)
+    (hP : StgSame P0 Vo.bp) (hgt : Vo.bp.geom.slots.length = Vo.bp.geom.terms.length)
+    (hgeomO : ∀ k, k < Vo.bp.geom.slots.length → 1 ≤ (Block.slotShape Vo.bp k).2.2)
+    (h7 : 7 < P0.geom.slots.length)
+    (hN : ∀ k, k < P0.geom.slots.length → 0 < stgN P0 k ∧ stgN P0 k * (Block.slotShape P0 k).2.2 + 2 ≤ 512)
+    (hN64 : ∀ k, k < P0.geom.slots.length → stgN P0 k < 64)
+    (hGb : Vo.geo.bLogN = 14) (hOL : outcLay Vo.pub 14 = outcLay O 14)
+    (hllo : Vo.pub.llo = 12) (hldo : Vo.pub.ldo = 12) (hltab : Vo.pub.ltab = 12) (hdB : Vo.pub.dBits = 12)
+    (hlift : Vo.pub.lift = 0) (htB : Vo.pub.tBits = 7) (hbo : Vo.pub.bOutLog = 19)
+    (hdPad : Vo.pub.dPad = 4096) (hlt : Vo.pub.lt ≤ ogStage.lc) (hlt12 : Vo.pub.lt = 12) (hlc : 0 < Vo.bp.logCols)
+    (hOllo : O.llo = 12) (hOldo : O.ldo = 12) (hOltab : O.ltab = 12) (hOlt : O.lt = 12)
+    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (hPv : Rp.out.Valid)
+    (hb : b ≤ 1)
+    (hverd : Vo.pub.verdict = b) (hrowR : Vo.pub.verdictRow = Rp.row.val)
+    (hcc : Vo.pub.c = Rp.out.c) (hlim : Vo.pub.limbs = Rp.out.limbs) (hdd : Vo.pub.d = shieldS0.d)
+    (hwl : shieldS0.d ≤ Vo.pub.wDelta.length)
+    (hwD : ∀ i : Fin shieldS0.d, Vo.pub.wDelta.getD i.val 0 = Rp.out.wΔ i)
+    (hg0 : Rp.out.g0 = Vo.pub.g0) (hcn : Rp.out.cn = Vo.pub.cn) (htn : Rp.out.tn = Vo.pub.tn)
+    (hceps : Vo.pub.ceps = Rp.out.ceps)
+    {E : (QB L → Dig) → Entry (jSig SrcC Bytes (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
+    {R : (QB L → Dig) → RunSteps (jSig SrcC Bytes (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
+    {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {segs : (QB L → Dig) → List Bytes}
+    (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)) (mtag : ℕ → MTag) (mS : ℕ → ℕ)
+    (hPm : ∀ k, (J k).P.maskVerify = maskField (mtag k) (mS k))
+    (hgeom : ∀ k i, i < (J k).P.geom.slots.length → 1 ≤ (slotShape (J k).P i).2.2)
+    (hdecS : ∀ (G : QB L → Dig) k raw b p (fr : Core × Option (List UInt8)) fin,
+      (R G).decodeFrame k raw b p = some (fr, fin) → fr.1.slots.length = (J k).P.geom.slots.length
+        ∧ ∀ i sp, fr.1.slots[i]? = some sp → sp.rounds.length = (slotShape (J k).P i).1 + (slotShape (J k).P i).2.1)
+    (hgeomL : ∀ k, k < Vo.bp.geom.slots.length → 56 + 16 * ((Block.slotShape Vo.bp k).2.2 + 1) ≤ L
+      ∧ 55 + 16 * Block.slotTerms Vo.bp k ≤ L)
+    (Rk : List UInt8 → Bool) (o : UInt64) (Wf : UInt64 → ℕ) (hdrO s1 s2 : ℕ)
+    (h1 : s1 ≤ hdrO + (7 + 2)) (h2 : s2 ≤ hdrO + (7 + 2)) {β : Type} (A : OC (QB L) Dig β)
+    (ops : β → List Op) {G : QB L → Dig}
+    (hn0 : n0 ≤ hdrO + 8) (hpos8 : Rt.rootPos < hdrO + 8)
+    (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l segs G)
+    (hfitB : ∀ j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg first mS (T.blk j hj), op.len ≤ L)
+    (hcanO : Block.CoreCanon T.outSeg.core) (hshO : StageFS.SlotsShape Vo.bp.geom T.outSeg.core)
+    (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
+    (hO : (Rt.preOps mS T ZK60.J.blocks).length + 2 = hdrO)
+    (hops : ops (A.run G) = Rt.preOps mS T ZK60.J.blocks ++ rtOutcFrame Vo.stageIndex Vo.pub.wDigest
+      ++ StageFS.stageRootOps Vo.bp T.outSeg.core 2 ++ Block.fullOps Vo.bp 0 T.outSeg.core.slots ++ rest)
+    (hok : Link.StpOK (fun c => Wf (c + o)) 0 (Link.opsStps (ops (A.run G))))
+    (hlab : ∀ lb x, Op.absorb lb x ∈ ops (A.run G) → Rk lb = false)
+    (hnot : ¬ jcsOutRel Rp (Exec.Block.Join.W16.piB K) jcsPix0 b
+      (jcXr xJ (Block.absOfC (chainEncB key domain hs L hL)) (wLog A) E R segs) G)
+    (hnl : ¬ EvStLkJ U Rk key domain hs hL o Wf (fun _ => Vo.bp) 2 hdrO OutcV.bga e (shd_ΛO U tag h64 O hdrO) s2 A ops
+      G) :
+    EvStSDJ U Rk key domain hs hL o Wf P0 (fun _ => Vo.bp) 2 hdrO OutcV.bga (stgHostOut P0)
+      (sshΦO U hbij tag h64 P0 (fun _ => Vo) n0 hdrO ogStage.lc ogStage.h ogStage.Q ogStage.e rA rH
+        (jCsIOO U jcsEv xJ Rt.rootPos))
+      sshDgO
+      (stgFstO U hbij tag h64 P0 (vdWout (fun _ => Vo)) n0 hdrO ogStage.lc ogStage.h ogStage.Q ogStage.e rA rH S
+        (jCsIOO U jcsEv xJ Rt.rootPos)) s1 A ops G
+    ∨ StOutOpenFail U tag h64 key domain hs hL Vo n0 hdrO rA rH S (jCsIOO U jcsEv xJ Rt.rootPos) G (A.runLog G).2
+      (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (ops (A.run G))) := by
+  rcases stOutSCover U tag h64 hbij hU key domain hs hL hL20 O P0 Vi p epRoot Vo b n0 rA rH S e xJ hrA hP hgt hgeomO h7
+    hN hN64 hGb hOL hllo hldo hltab hdB hlift htB hbo hdPad hlt hlt12 hlc hOllo hOldo hOltab hOlt Rp hPv hb hverd hrowR
+    hcc hlim hdd hwl hwD hg0 hcn htn hceps Rt mtag mS hPm hgeom hdecS hgeomL Rk o Wf hdrO s1 s2 h1 h2 A ops hn0 hpos8 T
+    hfitB hcanO hshO rest hrest hO hops hok hlab hnot with h | h | h
+  · exact Or.inl h
+  · exact absurd h hnl
+  · exact Or.inr h
+
 end OutC
 
 /-! ## Non-vacuity -/
