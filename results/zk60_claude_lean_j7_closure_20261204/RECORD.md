@@ -194,3 +194,54 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   proving `hrep` and `hdec` (`jDecFrame_core`); (2) `hXs` from `jcProver_log` + `cutAt_append` with `Xc` reading J's
   matrix at the run's root; (3) the concrete `bi` and an installed `JcBlk` (W16R2's `RunBlkU1Spec` per-outcome facts,
   the tower lane's `Vx`/`W2GoodB`); (4) the InSat/OutSat port against Sol's `decodeJointOutBytes`; (5) the numeric sum.
+
+## Session 3 (2026-12-05, resumed after the 22:30Z-01:29Z drop): the replay R1, `hdec` R1b
+* **R1** (`Lib/SegmentRun/JRunSoundClosure/Replay.lean`, commit `0779d0674`, root import only `75c0ec6a8`): the replay
+  CONSTRUCTED as an oracle computation: `jcNewOC` (the fresh keyed transcript, one query), the header (`jOpsOC`),
+  segment 0 decoded (`decIn0`) against the header's binding digest and position tag, `bind_root` + IN-C (`jcOpsN`,
+  capped at `2 + inLen`), the block loop `jcLoop` over a per-block computation `blkOC j fr t : OC (List Op × Tr)`,
+  block `k`'s frame. `jcRep_run`: on EVERY trace the replay's output is `Rt.preOps … k ++ jStageOps k …` and block `k`'s
+  frame, i.e. `hrep`, from ONE local premise `JcBlkRep` (on every accepted `BlockRun`, `blkOC j Bk.fr tr` returns
+  `jStageOps j (bdig0 j) ++ jBlkOps … Bk` and `tr'`). `jcRep_bounded`: budget `1 + |hdr| + (2 + inLen) + Σ_{j<k} qb j`.
+  `jrun_knowledge_rep` = `jrun_knowledge_oc` with `rep := jcRep …`, `hrep` and `hrepB` DISCHARGED; added `blkOC`,
+  `qb`, `hblkB`, `hblk : JcBlkRep …`, `o0`, and component equations `hRst : (R G).state = st0`, `hRpos : (R G).pos =
+  pos0`, `hRdi : (R G).decodeIn = decIn0` (same kind as `hRd`; at the concrete verifier these are `rfl`, `decIn0 :=
+  jDecIn …`). Fixture `ncJcRep` (L = 64): output = `bind_root`'s two absorbs ++ block 0's `pb-run-*` absorbs and the
+  decoded frame; budget `3` is an UPPER bound (only the 12-byte start message is really queried: the two `bind_root`
+  absorbs, 104 and 99 bytes, exceed `L`; Astra 01:36:53Z); not bounded by `0`. The fixture is at block 0 and does NOT
+  exercise the earlier-block loop: a loop fixture is owed with R2.
+* **R1b** (`ReplayDec.lean`, commit `01f68f539`): `hdec` DISCHARGED for the replay-built provers: `jcRep_core` (output
+  = default `o0` or a frame the decoder accepted), `jcDecFrame_canon_shape` (`jDecode_spec`: canonical and shaped),
+  `jcDec_of_rep`, `jcDec_inst` (at `jPk`: `jPk_hgt`, `jPk_noLegacy`; default with no operations fails acceptance since
+  `Rt.hdrLen … k ≥ 4`). Needs `o0.1.1 = []`.
+
+### Next for this lane (ordered)
+* **R2 (the per-block computation, discharges `JcBlkRep`)**: `blkOC j fr t := jcOpsN n1 t (jStageOps j (bdig0 j) ++
+  jRootOps … fr ++ fullOps P 0 fr.slots ++ stpsOps (mStps 23 fr.maskOpen))` (frame-determined; `n1` = the fixed count,
+  `jDecFrame_shape`) then a TAIL computing `jTowerOps aRoot hRoot va vh term` and the transcript after it. The tail is
+  the real work: `va`, `vh` (the slot loop's claim values from `tH`: `jBga`'s three challenges, `jSlotsLoop`'s
+  squeezes; `blockRun_slots`, `blockRun_sc`) and `term` (`jTowerTerm`: `bindBlock`, `context`, `first.replay` =
+  `firstBlockReplay` at `first := firstBlock`, `laterChain` = two `replay` + `verifyBase`, INCLUDING the Merkle
+  `authenticate` queries, which are oracle queries too: simplest is to count them in `qb` rather than skip them).
+  Suggested route: an "OC-computable" combinator layer (`∃ oc, oc.Bounded n ∧ ∀ G, oc.run G = f (liftH G)`, closed
+  under `bind`, `Tr.absorb`/`squeeze`, `foldl`/`mapM`/`foldlM` over lists, `Option`/`Except` binds) and one lemma per
+  verifier function, then `JcBlkRep` by `blockRun_ops`' proof split at `tM`. ESTIMATE 1,200-2,500 lines.
+* **`hXs`: FINDING, ruling needed before work.** `JcBlk.Xc : Cuts3 L → RootsO → ℕ → K` reads only the cuts of block
+  `k`'s prover log at the first absorption of the BLOCK's three roots (`cutsOf`), while `jcXr` reads `xJ` at the cut of
+  `Lg G` at J's root. J's root is not an argument of `Xc`, and an adversary may absorb a block root before J's root
+  (its own queries come first in the prover's log, `jcProver_log`); then every block cut ends before J's root's absorb
+  and no `Xc` of that type can return J's matrix, so `hXs` is not provable at this reading type for every adversary.
+  When J's root's first absorb precedes the block roots' (e.g. it is in the replay's `bind_root`, before block `k`'s
+  root operations, and the adversary did not absorb a block root first) it is provable with `Lg G :=` the common log
+  prefix (adversary ++ replay through `bind_root`; identical for every `k`) and `cutO` of a prefix containing the first
+  occurrence. Proposed model change (not built): give the IO reading a fourth cut, at J's root (`Xc : Cuts3 L → Cut →
+  RootsO → ℕ → K`), which needs the same change in `jio_bound_run`'s reading (JRunChain, not this lane's file), or a
+  ruling on another form.
+* Then: the concrete `bi` (merge main for `VxJ`/`Vw2J`, installed `JcBlk`), the stage port's endpoint (parallel
+  agent), the numeric sum.
+* Gates: j7c-g5 on `75c0ec6a8` (R1 + root import): zk lean PASSED (48 owned witnesses), output SHA-256
+  `f6b602de2b1a97d7d11575bfdfbdae74b4f5d68d58194d4c7592dc4095bd5f54`. j7c-g6 on `62903fbb3` (R1b + root import):
+  zk lean PASSED (49 owned witnesses; AXIOMS OK 774 modules, 33,164 declarations), output SHA-256
+  `dcb25767b075d6d68839b863f04e923ca98dcfe008bb5a45b0f46e813feb4182`. `#print axioms jrun_knowledge_rep`: propext,
+  Classical.choice, Quot.sound. Name scan: every new declaration occurs once (the R1 fixture was renamed `ncJcRep` to
+  avoid `Adv.ncRep`).
