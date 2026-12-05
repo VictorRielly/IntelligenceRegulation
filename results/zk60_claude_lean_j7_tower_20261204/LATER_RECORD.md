@@ -58,21 +58,45 @@ Hand-offs: W2h→W2b and W3h→W3b `First3.tail_hand`; W2b→W3h `LRungP.rung_ha
   after `.InclJ` in `formal/ZK60Formal.lean`; gate j7l-g4 on it PASSED (4424 jobs, NONVACUITY OK 229, AXIOMS OK 960
   modules / 38,101 declarations; output SHA-256 `58a3b2a2e80e...`).
 
-**Session 1 NEXT (for the next session of this lane):** merge the main line and `claude/lean-j7-tower` first; then
-plan item 1 part (a), `eqW` read in `K` (design worked out, not yet code): define `eqStep idx L acc p := acc.mul (if
-(idx >>> (L - p.2 - 1)) % 2 = 0 then Fp2.one.sub p.1 else p.1)`; `eqW point idx = point.zipIdx.foldl (eqStep idx
-point.length) Fp2.one` by `unfold eqW` then a `foldl` congruence with `obtain ⟨x, i⟩ := p; rfl` (the `match` in
-`eqW`'s lambda is a different matcher, so no `rw`); then by induction on the list, generalizing the `zipIdx` offset
-`n` and the accumulator, `((l.zipIdx n).foldl (eqStep idx L) acc).toK U = acc.toK U * ∏ j ∈ range l.length, bitW
-((l.getD j 0).toK U) (decide ((idx >>> (L - (n + j) - 1)) % 2 ≠ 0))` (`List.zipIdx_cons`, `Finset.prod_range_succ'`,
-`List.getD_cons_succ`; `Fp2.toK_mul` needs `hU` only, `Fp2.toK_sub` needs the point canonical; state over `range`,
-not `Fin l.length`, to avoid a dependent rewrite of `List.length_cons`); then `Fin.prod_univ_eq_prod_range` to
-`binLaterRung.L`. Fixture: a field with `U² = 7` is needed (`AdjoinRoot (X² − C 7)` with the `Fact (Irreducible …)`
-of `toK_injOn_adjoin`), or quantify the spec over `K`, `U` with that premise and instantiate it at `AdjoinRoot`.
+* Session 2: main line merged at `dc77247fd` (root import conflict only: both sides kept), `claude/lean-j7-tower`
+  merged at `82adaab29` (clean).
+* L4 (`LaterWeights.lean`, commit `33dc2394c`; Neon ruling 06:53:00Z: shared with the first rung's end, stated for
+  ANY rung): the currency `dotK U l y = Σ_{n<|l|} l[n]·y n`; `eqP ρ k r` (top bit first), `eqP_lo`/`eqP_hi`,
+  `prod_rowBits` (`binLaterRung.L` at `rowBits k r` is `eqP`), **`eqW_eqP`** (part (a)); `dotK_cons`/`_append`/
+  `_replicate`/`_vadd`/**`_addPrefix`**/`_powSeq`/`_accW`; **`dotK_generatorWeights`** (part (c): `cells` canonical
+  entries, claim `Σ_p a_p·encCo(msg part) + u_p·encCo(U part)`, `divK_eq` for `zⁿ − 1`); **`dotK_maskTargetAdd`**
+  (part (d): `sc·uPre`); **`dotK_laterWeights`**, `laterWeights_canon` (part (e)); `advance_canon`,
+  **`foldRounds_coeff`**, `shrink_toK`, **`foldl_shrink_toK`**, `coeff_padded_toK` (part (b)). Premises: canonical
+  draws `a`, `u`, `sc` and incoming weights (the code does not canonicalise them itself), geometry (the coefficients
+  and the mask fit). Fixtures `eqP_fix_row0/row1`, `dotK_fix`. 44 names, each once (`encK` renamed `encCo`: clash with
+  `ExecOpening.encK`). Gate j7l-g5 (module built, before its root import) PASSED: 4441 jobs, NONVACUITY OK 246, AXIOMS
+  OK 977 modules / 38,883 declarations, output SHA-256 `010ce422065e...`.
+* L5 (`LaterNext.lean`): `encLin_coefForm` (the RS coefficient-form encoder at a point is `encCo`), `uPre_congr`,
+  `eqP_congr`, `batchClaim_dotK` (a batch's claim is `dotK` on the row-major cells), `fin_batchWt`, **`nextVal_exec`**
+  (commit `424dc8e67`):
+  a later rung that accepted hands down weights whose claim on the next message's cells `y` IS the model's
+  `nextVal ε ρ Y J β` of `binLaterRung` at the incoming batch's table (`batchWt U b (rowBits k) colOf`), given the
+  reading's links (draws read in `K` = the model's, in `batOrder`; `Y` reads `y`; the encoder at the drawn positions is
+  `encCo`), geometry and canonical inputs. Fixture `batchClaim_fix`, `uPre_congr` at `i = 0`. 7 names, each once.
+  Root imports `.LaterWeights`, `.LaterNext` (commit `d9a0f60d7`, import lines only); gate j7l-g6 on both PASSED
+  (4442 jobs, NONVACUITY OK 247, AXIOMS OK 978 modules / 38,892 declarations, output SHA-256 `540964bbfbd2...`).
+
+**Session 2 NEXT.** (1) `hW` of `rung_hand`/`base_hand` at J's instance: pick the receiver's weights
+`Wt'(x, r) := batchWt U b'(x, r) (rowBits k') colOf'` with `b'(x, r)` the executable's outgoing batch computed from the
+statement's incoming batch and the reading's draws decoded as `Fp2` (the tower lane's `RdRounds`/reading
+identification, 50a9f11c5, gives digest → draw agreement); then `hW` = `batchWt_claim` + `batchClaim_dotK` +
+`nextVal_exec` with `fl X n := X (rowBits k' (n / W')) (colOf' (n % W'))`, `Y := fl X`, `src`/`upart`/`uw` the switch's
+read-outs on cells (definitional), `hencS`/`hencU` by `encLin_coefForm` + `divK_eq`. BASE: the same with `claimB`
+(`dotK` of `b4.weights` on the message, `toK_dot`). (2) Item 2, the executable inclusion, as planned. (3) Window cores:
+the closure lane's `run_chain_sound` (RunFS.lean) is gated; the window-cores lane's 07:08:13Z finding (hdisj false for
+interleaved windows, proposed twin `run_chain_sound_F` with `hF`) is pending Neon's ruling; conform the six later
+windows once the window interface is fixed.
 
 ## Plan (remaining, in order)
 
-1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** With L3 the
+1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: parts
+   (a)-(e) DONE as the generic `LaterWeights.lean` and the rung-level `nextVal_exec` (L4, L5); left: the instance (the
+   reader's draws decoded as `Fp2`, Session 2 NEXT (1)). Original plan: With L3 the
    receiver's weights are `Wt' := batchWt U b' rowOf' colOf'` of the executable outgoing batch `b'` (so
    `Σ Wt'·X = batchClaim U b' (X ∘ (rowOf', colOf'))` by `batchWt_claim`), and the identity to prove is
    `batchClaim U b' (X ∘ …) = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs
