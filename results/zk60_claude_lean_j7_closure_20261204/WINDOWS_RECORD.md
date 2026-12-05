@@ -84,11 +84,20 @@ run (where `wRuns` is `1`), without `UInt64` overflow, makes them agree everywhe
 | Piece | Commit (+ root import) | Gate | Output SHA-256 |
 |---|---|---|---|
 | W4 `WinF.lean`: `eF_le_root`, `hF_of_root`, `hF_of_kinds`, `BK`, `bkCap`, `sum_bkCap` (A1 per-block cap); fixture `wkFixture` (`hF` at 2/64 from kinds on `WinRun.wvW`, bound 20/64); W5 `WinAg.lean`: `WAgree`, `tRem/cRd/rdAlive/subSt/allSt/everSt/Charged/chargeC_agree`, `prW_ne_one`, `prW_agree_W1(_lt)`; fixture `ag_on`/`ag_tRem`, failure `ag_fail_W`/`ag_fail_tRem` at `cM + 1`; WinCs docstring fixed | a9f0aff94 (+ 45b8d090f) | j7w-g4 PASSED, 4457 jobs, 262 witnesses, 993 modules / 39,390 decls, 0 warnings | 211b0c646de8759fc1eb6bd9953b727dd51c099a0f0e6948eac6ceecbbca727f |
+| W6 `WinFz.lean`: `cRd_agree_frozen`, `cRd_complete_of_absorb`, `rdAlive_ext`, `allSt_ext`, `everSt_ext` (the event transfer W1 prefix → forest rule on any extension once readers are complete); fixture `fz_ever` (`WinCs.c1` under `fzW`, width 2 at counter 5, against `w1`), failure `fz_fail_w1`/`fz_fail_W` (incomplete prefix: alive under `w1`, dead under `fzW`) | ccec93ed6 (+ 072c80411) | j7w-g5 PASSED, 4458 jobs, 263 witnesses, 994 modules / 39,410 decls, 0 warnings | 4721b436e263a1c68d7e2e36ea8852281d85d5195eb988b639f3c6871c29190e |
+
+Ruling (Neon 07:33Z, log line 17199): Finding 2, option (1) APPROVED (agreement branch only); stage windows use
+per-key counter offsets past the last non-unit counter without `UInt64` overflow, compatible with `wJ`/`toTK`/`stepsK`.
+Ruling (B)/(b) (07:33:00Z): windows read the adversary's traced chain and the run log, never jcRep's logs.
 
 ### Plan (next sessions)
 
 1. (done, session 2) Finding 2's extent; `hF` sums (W4); agreement (W5).
-2. WinSc on `pr.W` steps (option 1) as a `WinCs` instance (event transfer: `jAllOps_eqR` = `allOpsR (jRootHdr ..)`,
+2. WinSc on `pr.W` steps (option 1) as a `WinCs` instance; schedule `csAt U (blockSchedXR (jRootHdr ..) ..) A`
+   (FourCut.Sc's), `hR`/`hε`/`hframe` copied from `CountW16Slots.exec_sumchecks_fs_knowledge_pos` at `pr.W`, `hstab`
+   via `allSt_slotsAt_congr U pr.W`; event: `BlockWinR` → `slotsWin_event` (W1, on the `opItems` chain of
+   `blockOpsR`), completeness from `slot_alive` with `Q` = one absorb under a non-`scLabel` label
+   (`WinFz.cRd_complete_of_absorb`), then `WinFz.allSt_ext`/`everSt_ext` with `WinAg.prW_agree_W1_lt` (event transfer: `jAllOps_eqR` = `allOpsR (jRootHdr ..)`,
    so the Sc chain's items `opItems 0 (slotsOps (blockOpsR ..))` are a prefix of `headsJ`'s items; agreement below
    `cM`; a frozen-reader agreement lemma `cRd R W (τ1 ++ τ2) = cRd R W' (τ1 ++ τ2)` when `W`, `W'` agree on `τ1` and
    the reader is complete after `τ1`; windows read the adversary's traced chain and the run log, not jcRep's logs) (`slotSubs` schedule, start `hdrLen + posH + 1`), its heads
