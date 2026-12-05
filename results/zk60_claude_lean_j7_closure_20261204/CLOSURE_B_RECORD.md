@@ -199,3 +199,61 @@ at `atG` through an `F` that reads the log (changes `BlkInst`, not recommended).
    window's chain separately (`collBound` terms negligible at 256-bit digests; `Bv` to be checked); otherwise the
    prefix lemma for `parseR` (`StpOK` is prefix-closed; a clean split gives `parseR ops1 <+: parseR (ops1 ++ ops2)`).
 3. Item 4 (E) with the closure lane, together with FINDING 12.
+
+## Session 5 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-closure` (FinJH, WireVerifyH, BrVJ, InvR),
+`claude/lean-j7-tower`, `claude/lean-j7-fourcut` (all clean). Ruling read: FINDING 12 approved (11:56:06Z): the closure
+lane writes the `BlkInst4` twin of `jrun_JH` with `(bi k).A := (runP Adv vOCJs).bind (ret ∘ f_k)`.
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBStg.lean` (item 2, IN-C and census under the run rule): **`cbIn_hok`** (operations with at most `cIn + 822` squeezes are well stepped under `wRunJ cIn tl` from `0`), `cbX_ret` (J's matrix at the window prover `Ap.bind (ret ∘ f)` is `CBIO.jcXW … Ap`), **`cbStLk_cover`** (`hcInLk`: `EvStLkJ` at the window prover is `evWin` of the LogUp window, `Xw` any), **`cbInSd_cover`** (`hcInSd`: `stInSDCover` then `stSDPlug_ev` at `Wf := wRunJ cIn tl`, `o := 0`; side event `CBOpen.CbInX`), `IsCenWin`, `cen_round`, `cen_stab`, `cen_cov`, `cen_e`, `cen_inW`, `cen_ev`, **`cbCen_cover`** (`hcCen`, side event `RunAcc ∧ ¬ CensusOK`); fixtures `fx_hok`, `fx_hok_fail`, `fxCen_is` | 3f1d2f793 (+ 5e3c3947d) | j7cb-g9 PASSED on the working tree at 3f1d2f793 + 5e3c3947d (committed after, `git diff` empty), 4610 jobs, 415 witnesses, 1146 modules / 42,683 decls | 3141c0edad9037cc534749d3f51d7ac57d17621e6b7a51eaa30ff5e0f9190457 |
+| `CBFor2.lean` (item 3, generic): **`hdis_of_ranges_top`** (an unbounded TOP segment, OUT-C, starting at or after every block segment's end), `chsW` (one chain per window), **`chsW_hwin`**, `chsW_hℓ`, **`chsW_fLen`**, `vSumFrom_le`, `eR_le`, **`vTotF_le`** (the verifier's charge ≤ `fLen · εmax`), **`bv_le`** (`hB` at `Bv := (nR + nV)·εmax`); fixtures `fx_top_ok`, `fx_top_fail` | 3f1d2f793 (+ 5e3c3947d) | j7cb-g9 (as above) | (as above) |
+
+Root imports (5e3c3947d, import lines only), after `.CBKindJ`: `.CBStg`, `.CBFor2`.
+
+### What the assembly uses (IN-C, census)
+* IN-C windows: `IsStLkWin` / `IsStSDWin` at `Wf := wRunJ cIn tl`, `o := 0`, `kS := key`, `m := 15`,
+  `hdrLen := |hdr| + 4`, `s2 := H + 1` (LogUp), `s1 := H + 20` (slots + define), `Ap := runP Adv vOCJs`,
+  `f := projOut o0 0`, `ops := (·.1.1)` (guarded, see the plan); `lkIn := EvStLkJ … (Ap.bind (ret ∘ f)) ops`;
+  `InSat` := `jcsInRel` read at the window prover's log (equal to `Ap`'s, `cbX_ret`); `Xw (.inl .inLk) := False`,
+  `Xw (.inl .inSd) := CbInX … (Ap.bind (ret ∘ f)) ops` (bound `CBOpen.cbIn_open_bound`).
+* Census: `IsCenWin` (state always true, no range, no heads, cap `0`); `Xw (.inl .census) := RunAcc ∧ ¬ CensusOK`.
+  OPEN (owner to assign): its bound is J's joint tower's (`Adv.jrun_knowledge_oc`'s `hFirstJ` / `hLaterJ` form,
+  `censusTrue_of_wideTrue`); no closure-B window kind carries it.
+* Forest: `chs := chsW Wd` (choice for `hwin`, below), `hwin := chsW_hwin Wd`, `ℓ`, `nV` from per-window heads bounds
+  (`chsW_hℓ`, `chsW_fLen`), `Bv := (nR + nV)·εmax` with `hB := bv_le` and `hF := hF_JB`; `nR` bounds `fLen (rep G)`
+  (the closure lane's replay listing). `hdis`: blocks' segments `[hdrLen_k + n, hdrLen_k + 1389)`, OUT-C the top
+  segment from its start (`hdis_of_ranges_top`).
+* Choice for `hwin`: ONE CHAIN PER WINDOW. `hwin` needs no parse-prefix lemma; `nV = Σ_w (n w + 1)` over 213 windows
+  enters only the collision terms (negligible at 256-bit digests) and `Bv = (nR + nV)·εmax`, below the adversary's
+  `qa·εmax` whenever `nR + nV ≤ qa`. Bv stays an honest, explicit count.
+
+### FINDING 13 (STOPPED: OUT-C's two stage windows)
+(i) The OUT-C windows' heads and their event's operations must be J's operations through the 26 blocks, OUT-C's frame,
+head and slots AS A FUNCTION OF THE RUN PROVER'S OUTPUT (`IsStLkWin.heads_eq`, `WinCvStL.stOutSDCover`'s `hops`).
+`FinJ.vOCJs`'s output carries J's operations only up to each block's `pb-run-*` absorbs (`JOut_k.1.1 = preOps T k ++
+jStageOps k`); the last block's own operations (`jBlkOps (liftH G) …`, whose tower terminal is computed with the oracle)
+are in the single pass's final loop state but `VSing.outOC` drops them. So no `ops : α → List Op` meets OUT-C's `hops`.
+(ii) Under the run rule OUT-C's operations contain every block's wide runs, so `WinStL`'s event guard (a single-step
+parse, `StpOK Wf 0 (opsStps ops)`) is false at `wRunJ`, and `IsStLkWin` uses one start for heads and items, which differ
+by `265·26` past the blocks. OUT-C needs a twin of `WinStL`'s plug-ins with the header parse (`zhJ` past the last block),
+split counts `sH` / `sI` (as `CBBR.IsBWinR`) and `stCsF_event`'s twin through `CBRun.everSt_agree_from`.
+Options: (a) RECOMMENDED: the closure lane adds a twin of `vSingOC` / `vOCJs` whose `outOC` also returns the loop's
+final operations (e.g. one more `JOut` entry `((y.1.2, none), c0)`, the output type unchanged, `bVJ` unchanged, `nX`
+unchanged, `vSingOC_proj` for `k < 26` unchanged) with its value lemma (on an accepted run the entry's operations are
+`Rt.preOps mS T 26`); closure B then writes (ii). (b) Keep OUT-C's covers as named premises of the final statement
+(not admissible under D63's "no premise carrying a conclusion"). (c) Rewrite OUT-C's stage reading on its own root
+(not possible: J's transcript is one chain).
+
+### Plan (ordered, for session 6)
+1. On the ruling for FINDING 13: OUT-C's twin plug-ins under the run rule (`IsStLkWinR` / `IsStSDWinR` with `Zh`, `sH`,
+   `sI`; events with the parse guard), `hcOutLk` / `hcOutSd`, OUT-C's `hok` (`hdr_stpOK` past the last block: all 26
+   blocks then single squeezes within `tl`'s leading `replicate gO 1`).
+2. Guarded stage operations (heads items bounded for every output, as `CBBRB.headsRB`'s `eI`), so `chsW_hℓ` /
+   `chsW_fLen` apply to the stage windows; per-window `n w` (block kinds `eI_k`, stage windows their guard, census `0`).
+3. Item 3 rest: `C := forestJ`, `Stp := stepsF` at `wRunJ` (offsets `0` / `offT`), `Wd` assembled from the per-kind
+   window data (bind, first-rung, later windows from the tower / later lanes, named), `cR`, `cT`, `hroot`, `ε`/`he`.
+4. The coordinator's 12:06:47Z notes: joint witnesses for the `CBKind` / `CBKindJ` fixtures; an `IsBUWinRB` instance
+   witness for `CBBURB`.
