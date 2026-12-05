@@ -883,3 +883,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.NativeWiring
 import ZK60Formal.Lib.SegmentRun.JHonest.WireVerify
 import ZK60Formal.Lib.SegmentRun.JHonest.ShieldSample
 import ZK60Formal.Lib.SegmentRun.JHonest.NativeRefusal
+import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackCensus
+import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
