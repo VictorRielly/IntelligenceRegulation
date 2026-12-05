@@ -200,3 +200,45 @@ reading IS `opTrace`) and `WinAg.everSt_agree`. The key-restricted `ItF` of `For
    `Wf = wJ`, `WAgree wJ pr.W` below `cB` via `Widths.wJ_lt` and the agreement on `pr.W`'s non-unit counters); the
    pre-`M` part of `jChain_split` is `cChainN_stps` at `ss = vSJ pr o` once `StpOK wJ 0 (vSJ pr o)` is shown.
 3. IO window and its cap; plug-in structures (`IsMWin`'s shape) for Sc, Sq/Rel, Lk, stage, IO on the forest.
+
+## Session 5 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (a6edfb718; root import lines conflicted only, both sides kept) and
+`claude/lean-j7-closure` (03575bcfa, clean: `ForestJ.lean`).
+
+### Gated pieces (session 5)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W11 `WinSt.lean`: forest adapter (`stepsF`, `contF`, `contN_nkey`, `stepsF_items_val`, `flatMap_stepsF_val`, `toTF`, `stepsF_ok`, `RlF`, `toTF_rel`, `forest_link_rel`); transfer (`liftF`, `liftF_val`, `valE`, `forest_chain_val`, **`gSt_val`**); generic squeeze-run window on a forest root (`sqF_round`, `stSqF_round`, `stSqF_stab`, `stSqF_start`, **`stF_event`**); stage instances (`stDef_h12`, `stLk_h12`, `stDL_h12`, `stDL_stab0`, **`stDLF_event`**, `stDLF_stab`); fixtures `stF_ok`, failure `stF_fail` | 69c72bea7 (+ cdb7bc40e) | j7w-g10 PASSED, 4481 jobs, 286 witnesses, 1017 modules / 39,960 decls, 0 warnings in WinSt | 26188a5dbe33c5f89f96682e203f90a18c22d42ad400fac37473d92c3de57125 |
+| W12 `WinStP.lean`: the stage window's plug-in (`stSxs`, **`IsStWin`**, **`EvStJ`**, `stPlug_round`, `stPlug_e`, `stPlug_stab`, `stPlug_cov`, **`stPlug_ev`**); inhabitation `stWd`, `stWd_is` | f5d1dbfbf (+ 807247a14) | j7w-g11 PASSED, 4482 jobs, 287 witnesses, 1018 modules / 39,984 decls, 0 warnings in WinStP | 0637a8514fe76a52a8c41626cc1f4ba8ef5f04e3d793d0a96e7a5d7c9d6d616c |
+
+### The stage window (IN-C, OUT-C) for the closure lane
+
+One window per stage root, for its define draws and its LogUp run (joint list `stSxs = stgDefsV … ++ [stgLkSqV …]` at
+the absorb reader `Block.absOfC (chainEncB kS domain hs L hL)`): forest `forestJ R Ks L st hinj hst`, steps
+`stepsF R Ks L off Wf hW hW64`, root with `st root = (kS, startMsg domain)`, `inW = csIn s0`,
+`St = gSt (RlF R Ks L kS) s0 (Wf (· + o)) (sqAt U stSxs (Ap.bind (ret ∘ f))) (toTF R Ks L off o)`, `s = s0`,
+heads `liftF R Ks L kS hk (stpHeads 0 (opsStps (ops (f a))))`, `e = csE (Wf (· + o)) (sqSk stSxs) (scEps emax) toTF`.
+`hround = stPlug_round` (premises `hR`, `he`), `hstab = stPlug_stab` (`off kS = o`, `VwLoc s0` of `Φ`, `Λ`, `hwin`),
+`hcov = stPlug_cov`, cap `stPlug_e`, `hEv = stPlug_ev` at `Ev := EvStJ … (Ap.bind (ret ∘ f)) ops`.
+
+### FINDING 4 (covers need side events; for Neon and the closure lane)
+
+The per-window cover `hacc : InstAcc → ¬ jwGood w G → Ev w G` cannot be met with `Ev w` a window event alone for `M`:
+J6's `evM` at a prover gives `EvMJ ∨ EvXJ` (`JBlockM.lean` `jM_bound`'s pointwise step, through `jm_alt`), where
+`EvXJ` (the extraction failure at `M`'s columns) is not a round-by-round event of any window; it is bounded on its own
+by `JBlockM.extract_fail_jm` (a collision term). The same holds wherever a J6 bound adds an extraction or decoder term.
+Options: (a) generalize `run_sound_cover` / `jrun_sound_inst` with per-window side events `Xw` (`hacc : … → Ev w ∨ Xw`)
+and add `Σ_w prH Xw` to the bound (each `Xw` bounded by its existing lemma at the run prover's projection);
+(b) put `EvXJ` into the good predicate's complement handled outside the windows (the closure lane's `jwGood`).
+Recommendation: (a); it keeps the window cores unchanged. Also the stage covers need, from acceptance with a true census
+and a false `InSat`/`OutSat`, a reading with a doomed disjunct of `StgDoomAtV`; the slot sumcheck disjunct joins once the
+stage slots enter the window (next item).
+
+### Plan (next session)
+1. Stage slots' sumchecks into the stage window (a joint CSub list: `sqAt U stSxs A P ++` the slot schedule's CSubs at
+   `WinSc`'s generic core; `stF_event`'s proof extends through `WinGd.gSt` and `everSt` of a concatenation).
+2. Block roots on the forest (`o = 0`, `Wf = wJ`): M (`IsMWin` on `ItF`), Sc, Rel, Lk via `gSt_val` / `liftF` at the
+   run key and `WAgree wJ pr.W` below `cB`.
+3. IO window and cap; the covers once FINDING 4 is ruled.
