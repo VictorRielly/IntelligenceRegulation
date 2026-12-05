@@ -118,3 +118,41 @@ At J: `εmax := max (sumRB ε) (sumT ε)` = max(census + IN-C caps + `26·ε_bin
 3. Item 3: `C := forestJ`, `Steps := stepsF` at `wRun` with offsets `0` / `offT`, roots, `chs`, `hwin` (OK parses are
    unique and prefix-monotone, so each block's heads are a prefix of the run chain's), `hB`; bind / first-rung windows
    as named inputs (tower lane: `BindWin`, `BindEvJ`, `FirstCt*`).
+
+## Session 3 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (f2b35fe0e), `claude/lean-j7-closure`, `claude/lean-j7-tower`,
+`claude/lean-j7-fourcut` (clean, a228f6d58). Rulings read: FINDING 10 (a-additive, `WireVerifyH` / `entryAt`; nothing
+here reads `JRt.hstart`), FINDING 11 (tower, option (a)).
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBHdr.lean` (generic): **`stpOK_unique`**, `parseR`, **`parseR_ops`** (always), **`parseR_eq`**, `parseR_ok`; `BSh` (`ops`, `stps`, `stps_ops`, `stps_sq`, `stps_len`, `pre`), `pfxJ_succ`, `pfxJ_mono`, **`blk_stpOK`**, `BOk`, **`run_stpOK`**, **`hdr_stpOK`**, **`hdr_parse`**, `flatMap_stps_ops`, `flatMap_stps_len`; fixtures `fxP_ok`, `fxP_eq`, `fxP_fail` | 3f6d11fc5 (+ 66b9c02ac) | j7cb-g6 PASSED on 66b9c02ac, 4579 jobs, 384 witnesses, 1115 modules / 42,231 decls | 5a9787c49dd0450c90160c49ede6afd33d6cedf0d3765d104822af02842f4446 |
+| `CBHdrJ.lean` (at J): `towAb1/2`, `bShJ`, **`bShJ_ops`**, `bShJ_sq`, `BShJ`, **`jcInstS_bSh`** (every decoded frame: 822 single squeezes, 156 draws), `gsJ`, `wRunJ`, **`pfxJ_J`**, **`cMJ_J`**, `pfxJ_le_J`, `hdrJ`, `zhJ`, **`zhJ_parse`**, **`zhJ_ok`**, `zhJ_ops`, **`zhJ_len`** (`|Zh| + 265k = |hdr|`), **`hdrJ_sq`** (`cIn + 1091k`); counts **`okr_cnt`**, **`okr_end`**, **`bindPre_ok`**, `bindPre_len`; fixtures `fxJ_pfx`, `fxJ_cM`, `fxJ_r0`, `fxJ_r1`, `fxJ_bad` | 3f6d11fc5 (+ 66b9c02ac) | j7cb-g6 (as above) | (as above) |
+| `CBEvR.lean` (item 2, guard): **`okrb_of`** (`OKRB` at `sH := zL + n`, `sI := hdrLen + n`, `eI ≥ |vSJ|`), **`hWr_J`** (own-range rule premise at `wRunJ` for block `k`'s profile), **`okrb_J`** (`OKRB` at J with `Zh := parseR (wRunJ ·)` of `hdrJ P0 bs k d`, `sH := (hdrLen - 265k) + n`); fixtures `fxR_in`, `fxR_out` | 160e26e75 (+ 530b2a969) | j7cb-g7 PASSED on 530b2a969, 4580 jobs, 385 witnesses, 1116 modules / 42,238 decls | 58ec3dd61a1885583a934edb0b79680258fbcff0104055f912f09d94cb9569a9 |
+
+Root imports, after `.CBForest`: `.CBHdr`, `.CBHdrJ` (66b9c02ac), `.CBEvR` (530b2a969).
+
+### What the assembly uses
+* Rule `Wf := wRunJ cIn tl` (`= CBRun.wRun 23 156 (gsJ cIn) tl`), `tl := replicate gO 1 ++ (replicate (kr + 1) 1 ++
+  [m2, wB] ++ lat)`; `cIn := sqN (hdr ++ jBindOps .. ++ inOps ..)` (installed: `sqN hdr + (jIncPart p).sq`,
+  `InCnt.jcInC_count`); block `k`'s profile `InstGeo.jcInst_pr k hdrLen_k (cIn + 1091k)`.
+* Header parse `Zh := fun jo => parseR (fun c => wRunJ cIn tl (c + 0)) jo.1.1`: `stpsOps (Zh jo) = jo.1.1` ALWAYS
+  (`parseR_ops`), and on a header `hdrJ P0 bs k d` of blocks of J's shape (`jcInstS_bSh` per block; the closure lane's
+  `VSing` collects `x.1.2 ++ jStageOps k (bdig0 k)`, `x.1.2 = P0 ++` the blocks' returned lists) it is `zhJ` with
+  `StpOK` (`zhJ_parse`, `zhJ_ok`).
+* Block-root kind windows (`CBBRB.IsBWinRB`): `sI := hdrLen_k + n_kind` (the old start; `n_kind ≤ 16 + 1258`),
+  `sH := (hdrLen_k - 265k) + n_kind`, `eI := hdrLen_k + 1389` (`|vSJ|` on the shape); guard at the event `okrb_J`;
+  `hWr` by `hWr_J`.
+* Bind window (tower lane, `BindEvJ.hdShape_lift`): `pre := Zh jo ++ ownStps pr jo ++ opsStps (first three bind
+  absorbs)`, `sHd := (hdrLen_k - 265k) + 1274 + 5 + 3`, `sEnt := hdrLen_k + 1389 + 3` (`bindPre_ok`, `bindPre_len`).
+
+### Plan (ordered, for session 4)
+1. Item 2 rest: the kinds' event wrappers (twins of `WinCvR.lkFPlug_ev`, `defFPlug_ev`, `WinCvS.scFPlug_ev`, the M /
+   Rel / IO users of `bPlug_ev`): each is the original's proof with `bPlug_ev` replaced by `CBBRB.bRB_ev`, `IsBWin` by
+   `IsBWinRB`, `hWr` own-range, plus the guard `hok := okrb_J ..`; then the OUT-C stage twin under the run rule
+   (`everSt_agree_from` at the OUT-C header's end; the header parse is `zhJ` at `k = 26` with tail OUT-C's single
+   squeezes inside `gO`: needs a `hdr_stpOK` variant past the last block, counters in `[offT - gO, offT)`).
+2. Item 3: `C := forestJ`, `Steps := stepsF` at `wRunJ` (offset `0` run key, `offT` on `K_open`), roots, `chs`,
+   `hwin` (prefix property: `parseR` of a longer header extends the shorter one's parse, from `stpOK_unique` on the
+   common prefix), `hB`; bind / first-rung windows as named inputs.
