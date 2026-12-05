@@ -42,17 +42,51 @@ Hand-offs: W2h→W2b and W3h→W3b `First3.tail_hand`; W2b→W3h `LRungP.rung_ha
   algebraic premise of the two hand-offs is the weights identity `hW` (the receiver's claim on a table = the rung's
   `nextVal` on its flattening `fl`); the receiver's target is the model's `nextTgt` by construction (extracted table at
   the positions), so the executable's target (opened values) meets it only outside the extraction-failure event: that
-  goes to the inclusion, not to the hand-off. Fixture `lrung_fix_doomed`.
+  goes to the inclusion, not to the hand-off. Fixture `lrung_fix_doomed`. Commit `96dee59d3`, gate j7l-g2 PASSED (4423
+  jobs, NONVACUITY OK 228, AXIOMS OK 959 modules / 38,093 declarations, output SHA-256 `cb686f75e202...`). Name scan:
+  35 names, each once (`G`, `sub`, `dr`, `head_sk`, `bat_sk` renamed `lG`, `lsub`, `ldr`, `lhead_sk`, `lbat_sk`:
+  base-name clashes). Entry 06:46:24Z.
+* L3 (`LaterStart.lean`, commit `20f157ed2`): `batchWt` (a batch's weights pushed to a claim table along `rowOf`,
+  `colOf`; no hypothesis on the readings), **`batchWt_claim`** (the table's claim IS `batchClaim`),
+  **`good_batchWt_iff`** (the binary later rung at `batchWt b` and target `b.target` is `Good` exactly when `b` is
+  `BatchGood`), **`w2h_doomed`** (a W2 rung whose statement names a batch that is not `BatchGood` starts doomed). So
+  `evLaterW2`'s `¬ BatchGood b2 (Vw2 log w2Root)` is W2h's doomed start once W2h's statement reader returns `b2` and
+  `w2Root` and its table is `Vw2 log w2Root` (plan item 3). Fixture over Goldilocks with `k = 0`: both values of the
+  start claim occur.
+
+* Root import lines (commit `3b2516cf1`, import lines only): `JTowerSound.LaterBase`, `.LaterRung`, `.LaterStart`
+  after `.InclJ` in `formal/ZK60Formal.lean`; gate j7l-g4 on it PASSED (4424 jobs, NONVACUITY OK 229, AXIOMS OK 960
+  modules / 38,101 declarations; output SHA-256 `58a3b2a2e80e...`).
+
+**Session 1 NEXT (for the next session of this lane):** merge the main line and `claude/lean-j7-tower` first; then
+plan item 1 part (a), `eqW` read in `K` (design worked out, not yet code): define `eqStep idx L acc p := acc.mul (if
+(idx >>> (L - p.2 - 1)) % 2 = 0 then Fp2.one.sub p.1 else p.1)`; `eqW point idx = point.zipIdx.foldl (eqStep idx
+point.length) Fp2.one` by `unfold eqW` then a `foldl` congruence with `obtain ⟨x, i⟩ := p; rfl` (the `match` in
+`eqW`'s lambda is a different matcher, so no `rw`); then by induction on the list, generalizing the `zipIdx` offset
+`n` and the accumulator, `((l.zipIdx n).foldl (eqStep idx L) acc).toK U = acc.toK U * ∏ j ∈ range l.length, bitW
+((l.getD j 0).toK U) (decide ((idx >>> (L - (n + j) - 1)) % 2 ≠ 0))` (`List.zipIdx_cons`, `Finset.prod_range_succ'`,
+`List.getD_cons_succ`; `Fp2.toK_mul` needs `hU` only, `Fp2.toK_sub` needs the point canonical; state over `range`,
+not `Fin l.length`, to avoid a dependent rewrite of `List.length_cons`); then `Fin.prod_univ_eq_prod_range` to
+`binLaterRung.L`. Fixture: a field with `U² = 7` is needed (`AdjoinRoot (X² − C 7)` with the `Fact (Irreducible …)`
+of `toK_injOn_adjoin`), or quantify the spec over `K`, `U` with that premise and instantiate it at `AdjoinRoot`.
 
 ## Plan (remaining, in order)
 
-1. **Weights identity for J's rungs (J5's open item).** For the installed W2→W3 and W3→W4 rungs: the executable
-   outgoing weights `laterWeights T.src (generatorWeights …) coeff point sc eps`, read in `K`, are `Wt'` with
-   `Σ Wt'·X = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs and `fl` the
-   row-major flattening of the next table. Parts: (a) `shrink`-fold of the padded weights = `Σ_b eq(ρ, b)·W_b`
-   (`foldRounds`' coefficients vs `binLaterRung.L`); (b) `generatorWeights` = the RS encoder's evaluation functional
-   at `evalPt` (`generatorAt_toK` is the BASE form); (c) `maskTargetAdd` = `uEv` (`uPre`) with `uw` reading U's words.
-   Same for BASE's `claimB` (`wK` of the weights, `verifyBase_ok_iff_J2`). ESTIMATE 500-1000 lines.
+1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** With L3 the
+   receiver's weights are `Wt' := batchWt U b' rowOf' colOf'` of the executable outgoing batch `b'` (so
+   `Σ Wt'·X = batchClaim U b' (X ∘ (rowOf', colOf'))` by `batchWt_claim`), and the identity to prove is
+   `batchClaim U b' (X ∘ …) = nextVal(ε, ρ, fl X, J, β)` for `binLaterRung` with `src`/`upart` the switch's read-outs
+   (`switch.rs` pack: `[folded data (n), carried pads, U's words (maskWords), U's pads, fill]`, row-major cells) and
+   `fl` the cell flattening, `b'.weights = laterWeights T.src (generatorWeights …) coeff point sc eps`, the draws
+   `(sc, a_q, u_q)` the model's `β` in `batOrder`, `pos` the model's `J`. Parts, each with its canonicity side
+   conditions (`Fp2.canon_add`/`canon_sub`/`canon_mul`, `Fp2.toK_add`/`toK_sub`/`toK_mul`): (a) `eqW point idx` read in
+   `K` is `Π_j bitW (point[j]) (bit j of idx, top bit first)` = `binLaterRung.L` at the row's bits (a `foldl` over
+   `zipIdx`, ~80 lines); (b) `foldRounds`' `shrink` of `padded` weights = `Σ_b L ρ b · W_b` (induction over rounds,
+   ~150-250); (c) `generatorWeights`' `msgW/padW/uW/uPadW` dotted with the cells = `Σ_q a_q·enc(src y)(J q) + u_q·
+   enc(upart y)(J q)` with `enc` the coefficient-form RS encoder at `evalPt` (`generatorAt_toK`'s form; ~150-250);
+   (d) `maskTargetAdd point sc` = `sc·uEv ρ (upart y)` (`uPre` with `uw` reading U's words; ~60); (e) assembly through
+   `laterWeights`'s `addPrefix` splits (~100). The same for BASE's `claimB` (`claimLin … (wK U b4.weights …)`).
+   ESTIMATE 500-900 lines in all.
 2. **The 6-window schedule** (if a q-parametric per-block bound is wanted before `RunFS`): Hand3's argument over a
    list (`fs_code_chain_sound_sched_log_pos_step` with `handCs` chained), or directly the closure lane's
    `run_chain_sound` windows when it lands (conform to its window interface).
