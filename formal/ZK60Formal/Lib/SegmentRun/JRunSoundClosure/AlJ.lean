@@ -1,15 +1,14 @@
 /-
-D102 step 7, lane J7 closure, session 21, item 1 (Neon 08:05:30Z item 2, the tower lane's claim-alignment premise
-`hal`, APPROVED WITH MANDATORY DISCHARGE at J's installed layout): **every part of every claim the tower is handed at
-J's installed block parameters is aligned to the rows of `2^14` words**, proved by evaluation of J's installed slot
-program, not assumed.
+D102 step 7, J7 closure: the tower's claim-alignment premise `hal` (approved with mandatory discharge at J's installed
+layout) DISCHARGED: **every part of every claim the tower is handed at J's installed block parameters is aligned to
+the rows of `2^14` words**, proved by evaluation of J's installed slot program, not assumed.
 
-The tower lane's premise (`JTowerSound` lane, `LegW.PartAl`, Neon's wording): a part at least a row wide
-(`log ≥ 14`) starts a row (`offset % 2^14 = 0`); a narrower part (`log < 14`) does not cross a row end
-(`offset % 2^14 + 2^log ≤ 2^14`) and sits in its claim's head part's column (`offset % 2^14 = head.offset % 2^14`).
+The premise (`JTowerSound.LegW.PartAl`): a part at least a row wide (`log ≥ 14`) starts a row
+(`offset % 2^14 = 0`); a narrower part (`log < 14`) does not cross a row end (`offset % 2^14 + 2^log ≤ 2^14`) and sits
+in its claim's head part's column (`offset % 2^14 = head.offset % 2^14`).
 
-* `PartAlJ N q` (the same body as `LegW.PartAl`), `ClaimAlJ N c` (every part `PartAlJ`, every narrower part in the
-  head part's column);
+* `PartAlJ N q` (`LegW.PartAl` at `toZPart q`, `partAlJ_legW`), `ClaimAlJ N c` (every part `PartAlJ`, every narrower
+  part in the head part's column);
 * `privAlB` / `progAlB` (a Bool check of a slot program's private `A`/`H` tables' slices), **`progW16_al`** (J's
   installed program `progW16 (cfgShieldU1 cnA cnM) ioIn ioOut` passes, for EVERY `cnA cnM ioIn ioOut`: by
   `decide +kernel` at `(0, 0)` (`rawProg_al_zero`), the tables not depending on `(cnA, cnM)`
@@ -19,9 +18,10 @@ The tower lane's premise (`JTowerSound` lane, `LegW.PartAl`, Neon's wording): a 
   claim an accepting slot phase leaves is aligned when every definition's tables are);
 * `logupSumW16_al` (the LogUp sum claim: 88 parts, each row-aligned with `log ≥ 14`; `decide +kernel`);
 * **`jPk_tower_al`**: at J's installed block parameters `jPk … k` (every block `k`), an accepting slot phase's
-  `towerClaims` are all `ClaimAlJ 14`. This IS `hal` at J's installed layout; no premise.
+  `towerClaims` are all `ClaimAlJ 14`; `jPk_tower_legW`: every part of every tower claim, as the legacy weights read
+  it (`toZClaim`), is `LegW.PartAl 14`. This IS `hal` at J's installed layout; no premise.
 
-Concrete numbers (the evaluation behind `rawProg_al_zero`, recorded in the lane record): 199 `A`/`H` data parts over
+Concrete numbers (the evaluation behind `rawProg_al_zero`): 199 `A`/`H` data parts over
 the 23 slots, logs `{7, 12, 14, 17, 19, 21}`, the 18 `log = 7` parts (the limb sub-slices `limb_off`) at columns
 `0, 128, …, 1024` of their rows; the LogUp sum claim's 88 parts at column `0` with logs `{14, 17, 19, 21}`. The
 code (`layout.rs` `for_shape`: `a_off`/`h_off` are `row * n`; `limb_off(k) = a_off + k * t_pad`, `t_pad = 2^7`;
@@ -37,6 +37,8 @@ import ZK60Formal.JRunInst
 import ZK60Formal.ExtractW16Terminal
 import ZK60Formal.BlockW16U1Base
 import ZK60Formal.B6bFirstExtract
+import ZK60Formal.ExecOpeningBlock
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LegW
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -48,10 +50,14 @@ open private rawSlot_tabs_shieldU1 from ZK60Formal.BlockDefineW16Shield
 
 /-! ## 1. Alignment -/
 
-/-- **A part aligned to rows of `2^N` words** (the body of the tower lane's `LegW.PartAl`): at least a row wide, it
+/-- **A part aligned to rows of `2^N` words** (the body of `JTowerSound.LegW.PartAl`): at least a row wide, it
 starts a row; narrower, it does not cross a row end. -/
 def PartAlJ (N : ℕ) (q : Block.ZPart) : Prop :=
   (N ≤ q.logSize → q.offset % 2 ^ N = 0) ∧ (q.logSize < N → q.offset % 2 ^ N + 2 ^ q.logSize ≤ 2 ^ N)
+
+/-- `PartAlJ` IS the tower's `LegW.PartAl` at the legacy view of the part. -/
+theorem partAlJ_legW (N : ℕ) (q : Block.ZPart) :
+    PartAlJ N q ↔ ZK60.Lib.SegmentRun.JTowerSound.LegW.PartAl N (toZPart q) := Iff.rfl
 
 /-- **A claim aligned to rows of `2^N` words**: every part aligned, and every narrower part in the head part's
 column. -/
@@ -381,6 +387,16 @@ theorem jPk_tower_al (H : HIn → Dig) (k : ℕ) (core : Core) (t : Tr) (bga : F
   refine blockSlots_al H _ rfl ?_ core t bga rs acc t' h
   intro j hist dr df hdf
   exact defineS_al (progW16_al Ly.cnA Ly.cnM ioIn ioOut) hdf
+
+/-- **`hal` in the tower's form**: every part of every tower claim at J's installed block parameters, as the legacy
+weights read it (`toZClaim`), is `LegW.PartAl 14`. -/
+theorem jPk_tower_legW (H : HIn → Dig) (k : ℕ) (core : Core) (t : Tr) (bga : Fp2 × Fp2 × Fp2) (rs : List SlotRec)
+    (acc : Acc) (t' : Tr) (h : blockSlots H (ZK60.J.Run.jPk tag ioIn ioOut checkOpening Rp k) core t = .ok (bga, rs, acc, t')) :
+    ∀ x ∈ ZK60.J.Blk.towerClaims (ZK60.J.Run.jPk tag ioIn ioOut checkOpening Rp k) acc,
+      ∀ q ∈ (toZClaim x.2).parts, ZK60.Lib.SegmentRun.JTowerSound.LegW.PartAl 14 q := by
+  intro x hx q hq
+  obtain ⟨q0, hq0, rfl⟩ := List.mem_map.mp hq
+  exact ((jPk_tower_al tag ioIn ioOut checkOpening Rp H k core t bga rs acc t' h) x hx q0 hq0).1
 
 end Inst
 
