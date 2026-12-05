@@ -792,6 +792,38 @@ theorem exists.
   `hdRd` form of `rd_acc`), `tRem_a2J`, `tRem_a3_acc`, and `fin_of_recv` (`rungSt_fin` at `childSub`'s state with
   `childX` = `some` by the bind's cut `tRem_a1J`); then item 3 (window core, `run_chain_sound_F` per Neon 07:11:30Z),
   item 4, item 5.
+* Session 20 (main line merged at the first boundary: 08cbce5bf, clean; brought Batch 14 incl. `LaterHw`, `WinCs`,
+  `WinM`, `WinRun`). **Item 2(c) weights side, two pieces DONE, no new premise:**
+  `FirstW.lean` (gate j7t-g49 PASSED: 4459 jobs, NONVACUITY OK 264, AXIOMS OK 995 modules / 39,410 declarations,
+  advisory skipped; output SHA-256 `0742d6d2716a...`): `termAmt_canon`, `foldl_termAmt_toK`, **`dotK_addTerms`**
+  (`dotK (addTerms w ts) y = dotK w y + Σ_{j<|w|} (Σ_m termAmt j m)·y j`), `addTerms_length`, `addTerms_canon`, `amtF`
+  (the scaled terms), **`dotK_firstW`** (the first-rung analogue of `dotK_laterWeights`), `firstW_length`,
+  `firstW_canon`, `termAmt_toK`. Witness `FirstW.nonVacuity`. Root import to add: `.FirstW`.
+  `FirstNext.lean` (gate j7t-g50 PASSED: 4460 jobs, NONVACUITY OK 265, AXIOMS OK 996 modules / 39,429 declarations;
+  output SHA-256 `4ad9c313f978...`): `tWt1`/`termWt` (the claim terms' table: row `rowBits kr row`, column `colOf j`,
+  `j < width`), `termWt_nil`/`termWt_cons`, **`fin_tWt1`**, `termAmt_amtF_toK`, **`terms_fin`**, **`nextVal_first`**
+  (an accepting first rung's `dotK (firstW src w ts sc eps point) y` IS `nextVal ε ρ Y J β` of `binLaterRung enc e kr
+  (termWt ts) uw src upart`, with `nextVal_exec`'s reading links), `rowBits_ne`. Witness `FirstNext.nonVacuity`. Root
+  import to add: `.FirstNext` (after `.FirstW`).
+  Neon's FINDING 2 ruling (07:33Z, option 1: windows at J's steps `pr.W`) read: this lane's window uses `wJ`.
+  **Session 20 NEXT (in order):** (1) **the table identity** (reported to Neon with options): `hW` needs J's first-rung
+  table `firstBatch (padC (towerC coef P acc) wT) θ` to equal `termWt` of the claim batch's terms `ts` (`claimBatch k
+  G.a.width .. [(0, src.a), (G.a.rows, src.h)] ws`). Generic half (no layout): `termAmt` is linear in the amount
+  (`claimTerms base w` multiplies amounts by `w`: `termWt (claimTerms base w tms) = w.toK • termWt (raw tms)`),
+  `termWt` of `++`/`flatMap` is the sum, so `termWt ts = Σ_i ws_i.toK • termWt (raw base_i terms_i)`; with `θ_q =
+  ws_q.toK` (`bindDraws` vs `claimBatch`'s draws) and the zero padding this is `firstBatch C' θ` for `C' q := termWt (raw
+  ..)`. Layout half: the closure lane's tie fixes `coef := jcCoefJ U rA rH 14 Q ρA ρH` (`FourCut/AHJ4.lean`: legacy
+  claim weights `jcClaimW` through the layout maps `ρA`/`ρH`), so `C' q = towerC jcCoefJ ..` q needs, per claim `z`
+  accepted by `siteClaims` (`oneSite`: `splitDyadic` + `termOf` physical row `physical / width`, column `physical %
+  width`) or the balance's `dataPart`, `jcCoefOf ρ (jcClaimW ..) z = termWt (raw base (terms z))` as tables: the
+  dyadic split identity `eqW (xs.take (log−c)) (i >>> c) · eq(xs.drop (log−c), ·) = eq(xs, i + ·)` summed over the
+  chunks, with `ρA`/`ρH` the physical layout `termOf` uses. (2) J's `JFirst` instance (types `F := K`, `Sx := SxJ`,
+  `Qc := Fin wT`, `M₂ := List UInt8`, `dec₂ := id`, `enc := encLin pts (coefForm hn)` on `μ := Fin (width + pads)`,
+  `src`/`upart`/`uw` reading the W2 cells as `nextVal_first`'s `hsrc`/`huw` need, `datB := datLog .. (CfJ jcCoefJ ..)`,
+  `uB := uLog ..`, `gYP` from `Vw2J`); then `hencS`/`hencU` at that `enc` by `encLin_coefForm` + `divK_eq`. (3)
+  `rdAlive (batJ ..)` via `split_alive`, `readH`/`readB`, `tRem_a2J`, `tRem_a3_acc`, `fin_of_recv` with `hW` from
+  `nextVal_first` + `batchClaim_dotK` + (1), `hF`/`hUu` from `vxJ_folded_of_auth`. (4) item 3 window core at `pr.W`
+  (`WinM.lean`'s shape), item 4 fixture, item 5 B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
