@@ -1,0 +1,24 @@
+-- DRAFT (not compiled; not under formal/): piece A1b of the claims reader option (A), for the next session.
+-- Target file: formal/ZK60Formal/Lib/SegmentRun/JTowerSound/HdrParse.lean (imports SlotParse, JBlockM).
+-- jRootOps sA sH c = srcOps labA c.aRoot sA ++ [absorb labM c.maskRoot] ++ [squeeze x3] ++ srcOps labH c.hRoot sH
+-- (16 ops; the roots' bytes at positions 0, 6, 10). Dig is a 32-byte subtype, so `Dig.toList` is injective.
+
+theorem jRootOps_inj (sA sH : SrcShape) (c c' : Core) (X X' : List Op)
+    (h : jRootOps sA sH c ++ X = jRootOps sA sH c' ++ X') :
+    c.aRoot = c'.aRoot ∧ c.maskRoot = c'.maskRoot ∧ c.hRoot = c'.hRoot ∧ X = X' := by
+  simp only [jRootOps, jRootOpsA, jRootOpsH, srcOps, List.append_assoc, List.cons_append, List.nil_append,
+    List.cons.injEq, Op.absorb.injEq] at h
+  -- h : (true ∧ aRoot.toList = aRoot'.toList) ∧ ... ; extract the three toList equalities and the tail
+  -- proof to write: Subtype.ext on each toList equality (Dig = {l : List UInt8 // l.length = 32}?) and h's last conjunct
+
+-- The whole block run through M: the header of fixed length, the roots, the slots, M.
+theorem allOpsM_inj (P : BlockParams) (sA sH : SrcShape) (o o' : JOut) (S : ℕ)
+    (hl : o.1.1.length = o'.1.1.length)
+    (h : jAllOps P sA sH o ++ Link.stpsOps (Link.mStps S o.2.maskOpen)
+      = jAllOps P sA sH o' ++ Link.stpsOps (Link.mStps S o'.2.maskOpen)) :
+    o.1.1 = o'.1.1 ∧ o.2.aRoot = o'.2.aRoot ∧ o.2.maskRoot = o'.2.maskRoot ∧ o.2.hRoot = o'.2.hRoot
+      ∧ o.2.slots = o'.2.slots := by
+  -- jAllOps P sA sH o = o.1.1 ++ jRootOps sA sH o.2 ++ fullOps P 0 o.2.slots
+  -- 1. List.append_inj (with hl) splits the header; 2. jRootOps_inj; 3. fullOps_inj with MHead of both M tails
+  --    (stpsOps (mStps S mo) = squeeze :: absorb labMaskQ (mo.q bytes) :: ..., Stp.ops (.sq 1) = [squeeze]).
+  -- proof to write (steps above)
