@@ -1081,6 +1081,37 @@ theorem exists.
   plug-in needs a twin of `WinBF.IsBWin` whose heads are `adaptHeads .. (nxtOf ..)` and whose state is
   `First3`'s three-sub hand-off; `hacc` for `.first` at `jwGoodB`: `evFirst → Ev ∨ EvFirstAH ∨ W2-extraction`;
   per-root cap; (4) item 4 fixture; (5) B8.
+* Session 28 (main line merged at the first commit boundary: b03568410, origin at d1ca1c44d, clean). Neon's ruling
+  10:07:30Z on the chain-split FINDING: option (b) (the later rungs keep their own heads on the tower's fresh root
+  `c_T := (some kOpen, startMsg firstOpeningProfile)`; closure readout 10:04:39Z: the first rung's fold/positions/BAT,
+  W2, W3 and BASE are ONE listed chain of `c_T`; only the bind (4 absorbs + draws) is on the block root's chain).
+  **Item (1) DONE** (`W2HandJ.lean`, commit 0c569bc21, gate j7t-g68 PASSED): `splitLast_concat`, `t5_vSJ` (the
+  transcript after J's accepting slot loop and `M` is `runOps .. (vSJ pr out)`, premises `hPm`, `hd1`), `w2Hand_tv`
+  (an accepting `w2HandOf` is srcEval, decode, bind, replay; W2 root = the rung's), **`jAccW_tv`** (`JAccW` at
+  `{ Jp with first := f }` gives `batChain_JX`'s `hv` on that transcript under the ties `hse`, `hf` (bridgeH:
+  `f sc = firstBlock (liftH G) tags Gf kOpen nttLog z src expand`), `htg`, `hcf`, `hrA`/`hrH`, `hva`/`hvh`),
+  **`jAccW_w2`** (`W2GoodB key domain { Jp with first := f } A ..` gives `BatchGood` of every batch the installed
+  replay computes there, at its rung's W2 root). Export note: the instance's `W2Good` should be
+  `fun G => W2GoodB key domain (jcJpH jp fH G) bi.A ..` (log of the BLOCK prover).
+  **Item (2) DONE** (`BatChainW.lean`, commit 716708e16, gate j7t-g69): `replay_vals` (the accepting replay's batch at given accepting values,
+  determinism), `pos_length`, `fold_point`, `xJ_roots` (the positional reader returns `o.jo`'s roots at the bind's
+  window), **`batChain_JW`**: `batChain_JX` with `hv`/`houter` by `jAccW_tv`, `hrecv` by `jAccW_w2` + `hrecv_good`,
+  `hF`/`hUu` by `hFU_auth` outside `EvFirstAH`; the remaining named links are `hqA`/`hqH` on the verifier part `V`
+  (V's queries contain the opened columns' openings); the jfJL prover is the block prover `A` (`hA : A.run G = o.jo`).
+  **Session 28 NEXT (in order):** (1) item 3 design on `c_T` (Neon 10:07:30Z point 2): the nest chain `jXC` reads the
+  rekey query `(some kOpen, absorbMsg prevF "b6b-native-rung-parent" parent)` as a link from `parent`; the forest's
+  `ChainEncF` has ONE `ldec` (link from the state `prevF = G(c_T)`), so `jXC` is not a forest chain. The first-rung
+  window must sit on `c_T`'s listed chain (heads: that absorb, `geoAb ++ startAb`, `seg2`, `seg3`; counter from 0),
+  and its statement (roots, claims, the bind's draws `ws`) is bound into `c_T` only through the absorbed VALUE
+  `parent` (the plan chain's digest, itself absorbing the anchor chain's, itself the block chain's). Options to post
+  to Neon before code: (a) a two-window split: the bind window on the block root (its draws `ws` are FS on the block
+  chain), the first-rung window on `c_T` whose `St` reads the statement from the LOG at `parent` (a digest-chain
+  reader: the block chain whose chain digest, through the anchor and plan absorbs, is `parent`; stability `hstab`
+  needs that chain's queries inside the log prefix, the later lane's FINDING 1 is the same issue); (b) restate the
+  first rung's FS bound (`first_fs_adapt3`) on a chain encoding whose `ldec` is the forest's, with the statement read
+  by such a reader; check first how the closure lane's `ForestJ`/`WinSt` and the later lane's `IsLWinK` (`LaterKWin`,
+  `lK_stabF` via `FirstFS.JFamEq`) read a statement through an absorbed digest, and reuse it. (2) the per-root cap;
+  (3) item 4 (whole-chain fixture), B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
