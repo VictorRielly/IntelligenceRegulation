@@ -501,7 +501,42 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   executable's `acc` by `wrapJ_run` and `jcSlotsLoopOC_run`. R2 needs a variant of `datLog`/`hdat_nest`/
   `first_fs_nest3`/`first_fs_adapt3` with log-read `Cf`/`vf` (new files; the existing ones are untouched).
 
+* Session 13 (main line already contained). **FINDING on R2 (entry 05:26:19Z, Neon had approved R2 at 05:25:00Z):**
+  R2's log-read claims (`(A₀.replay P).map src`) cannot meet `first_fs_adapt3`'s freeze premise `hdat`: `JFamEq`
+  (`FirstFS.lean:75`) quantifies over EVERY log `P` holding the chain's first `s` queries and every extension `P'`;
+  `P` need not contain `A₀`'s completed run (the block prover `A` inside `A₀` can query the header chain and the bind's
+  draws first), so the replay gives the default on `P` and the real `src` on `P'`. The claims ARE fixed by the
+  header's answers when the draws are first queried (the slot loop's operations `jRootOps ++ fullOps` are chain items
+  inside `vSJ`, `JBlockM.lean:143`), but a replay of `A₀` cannot see them. Session 12's "frozen because `adaptOC` runs
+  `A₀` first" holds only for the honest order. Options sent: **(A, recommended)** a choice reader `cl hdr :=` the
+  claims of any `(o, G)` whose J head-chain reading is `hdr` (`Classical.choose`, `{}` if none): it reads the header
+  only, so `first_fs_adapt3` and `xOfJ` apply unchanged; on the run it equals the executable's `acc` given (i) parse
+  uniqueness (equal `vSJ` op lists give equal header ops, core roots and slot proofs: every `SlotProof` field is
+  absorbed, `Fp.toBytes = le64 v` is injective without canonicity, labels separate slots from `M`: a slot is
+  `squeeze^{draws j}` then `pb-slot`, `M` is one squeeze then `mask-q`) and (ii) the source part's queries are the
+  header chain's queries (`OC.runLog_eq_of_agree` on `jcSrcOC`/`jcSlotsLoopOC_run`, or the W16R2 `slotsLoop` that
+  `JAccW` uses); ESTIMATE 800-1200 lines; (B) a weaker freeze premise (assumption on the adversary's query order, not
+  recommended); (C) segment readers of the slot loop (larger than (A)). Awaiting Neon's ruling; (A) proceeds unless
+  Neon objects. Note: a "worst-case choice" reader (prefer false claims among consistent outputs) does NOT work: the
+  child's statement uses `datB`'s coefficient tables `C` (`childG`), and the BAT's alive-ness on the real run needs
+  the real claims' terms, so the reader must return exactly the executable's `acc`.
+  **Item 5 DONE (`WinExec.lean`, `0318e3e43`, gate j7t-g33 PASSED, 4367 jobs, NONVACUITY OK 172, AXIOMS OK 903
+  modules / 37,170 declarations; output SHA-256 `889f0df585ab...`):** `mapM_some_length`, `oldCols_length`,
+  `firstBatchW_draws`, `WinC` (`seg3_chain`'s conclusion as a predicate), **`win_exec`**: on `towerVerify (liftH G)
+  tags C (firstBlock (liftH G) tags P.G P.kOpen nttLog P.z o.src expand) outer o.aRoot o.hRoot o.va o.vh bytes = some
+  t'` (the bridgeH `fH` form) every executable value of the window exists (bind draws, `claimBatch` target, `ε`, fold
+  rounds, positions, old-column pairs, BAT draws) and `WinC` holds at `cA := anchorPre K_open pk`, `cC :=
+  new_tagged("b6b-native-tower-plan", K_open)`. Named premises: `hsq`, `hdec`, `hpA/hpC/hpF` (`rfl` on `wrapJ`),
+  `hm2`, `hwB`, the profile's widths/fits. Entry 05:32:14Z. Root import to add: `...JTowerSound.WinExec`.
+
 ## Remaining plan (handoff for the next session of this lane)
+
+**Session 13 NEXT, in order:** (1) the claims reader by the ruled option (A unless Neon objects; finding above):
+A1 op-level parse uniqueness of `jAllOps ++ M` (new file, ~300-500), A2 the chain readings determine the ops and the
+squeeze outputs (TItem/`keyE` level, via `seg1_state`'s trace identity), A3 the slot loop's `acc` depends only on
+them, A4 `clJ` and `clJ_run` (= the executable's `acc` on `JAccW`); (2) item 6 (inclusion at the bridgeH `fH`:
+`win_exec` + `adaptHeads_J` for the chain conjuncts, `not_src_xOfJ` at `clJ`, `hFirst_of_srcJ` for the tie); (3) item
+7; (4) the closure lane's sharp FS lift when it lands; (5) B7, B8.
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
 `CsTie coef enc e Vx csX` (`Vx : Cuts3 L → RootsO → (Fin kr → Bool) → ι → K`; witness `tieCsX coef enc e Vx io`) and
