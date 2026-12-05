@@ -1147,7 +1147,9 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
 * **Restated bound** `RelInstR.lean` (`03ce9eb05`, root `ce7af11d2`, rename `5fac0dab7`): `run_sound_coverR`
   (refined charge + per-window side events `Xw`, the window-cores lane's FINDING 4 option (a), relayed by the
   coordinator; `hacc : Acc → ¬ GoodW w → Ev w ∨ Xw w`; bound adds `∑ w, prH (Xw w)`), **`jrun_rel_instR`**
-  (`Pr[verifyReceipt accepts ∧ ¬ JRelD] ≤ qa·εmax + nX·εmax + B + collision terms + ∑ w, prH (Xw w)`). Gate j7c-g59.
+  (`Pr[verifyReceipt accepts ∧ ¬ JRelD] ≤ qa·εmax + nX·εmax + B + collision terms + ∑ w, prH (Xw w)`). Gate j7c-g59
+  on `5fac0dab7` PASSED (4484 jobs, 289 witnesses, 1020 modules / 40,026 declarations), SHA-256
+  `2c4c8e87208011cc6f38cfa91f352417703e0a7134142d79eff72db0f182652d`.
 
 ### Plan (ordered, next session)
 1. Item 3, the single-pass oracle replay `vOC` (posOC, jDecInOC, decFrameOC, all blocks' JOut) built so that its log
