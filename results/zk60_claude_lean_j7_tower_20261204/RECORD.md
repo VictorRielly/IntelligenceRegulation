@@ -938,6 +938,41 @@ theorem exists.
   decoded W2 message of `W2GoodB`; `Vx.gYlog_vw2J`), `hrecv` (`W2GoodB`'s claim), `htgt` (`TgtNext.tgt_next` with
   `hF`/`hUu` from `Vx.vxJ_folded_of_auth`). (2) item 3, the first rung's window core on the forest and its plug-in +
   COVER (side events Xw: `EvFirstAH`, the W2 extraction event, bounded by their lemmas). (3) item 4 fixture; (4) B8.
+* Session 24 (origin/perf/zk-batch-optimizations had nothing new at start: 299b4d5ab already merged in 25cec103f).
+  Neon ruled option (a) on the `jcRJ` coordinates FINDING (08:54:00Z; closure lane's work). **Item (1) of Session 23
+  NEXT DONE up to the chain's own facts, no premise carrying a conclusion:**
+  `BatFinJ.lean` (44e06f909; gate j7t-g59 PASSED: 4498 jobs, NONVACUITY OK 303, AXIOMS OK 1034 / 40,325; output
+  `12d1008547a0...`): `ofFn_getDL`, `binL_congr` (a binary rung's fold weights read only the first `k` points), `jfI`
+  (abbrev: `jfJL` at the closure lane's tables through `layX`, at `jPk .. k`), **`batFin_J`** (the child's state
+  `rungSt` HOLDS on the head's and the BAT's reading `hdRd .. ++ [BAT]` of the executable's accepting first rung, at a
+  header with `childX hdr = some (x, θ)`: `fin_of_recv` + `jfJL_hW` + `rd_acc` + `y_rd` + `tgt_next`). Named links:
+  `hx`, `hgp` (BAT pairs' positions = opened positions), `hTt` (`firstTarget` of the bind's values at `θ` = the
+  `claimBatch` target), `hF`/`hUu` (exactly `Vx.vxJ_folded_of_auth`'s form), `hrecv` (`W2GoodB`'s claim), `hcx`.
+  `BatAliveJ.lean` (adbedf888; gate j7t-g60 PASSED: 4499 jobs, NONVACUITY OK 304, AXIOMS OK 1035 / 40,329;
+  output `ee52ed5dee52...`): `jfBatLab kk = keyBytes kk ++ "b6b-w2-bat-weights"`,
+  **`batAlive_J`**: `rdAlive W ((jfI ..).batJ |hd ++ es ++ ins| (jfBatLab kk) Pl) (hd ++ es ++ ins ++ bat)` by
+  `split_alive` with `readH` (E := hd ++ es, n1 := a₂ − 1, Z := []), `readB` (F := ins ++ bat, n2 := 0),
+  `rdH_exec`/`rdB_exec` and `batFin_J`. Chain premises (the forms `tRem_a2J`, `tRem_a3_acc`, `WinC` deliver): `hhd`,
+  `ha2`, `ht`, `ht₃`, `hE` (segment 2's keyed trace from counter 0), `hokS`, `hF3` (segment 3's keyed trace), `hok3`,
+  `hins`, `hm2P : P.m2 = idxCnt checks checks`.
+  `OldPosJ.lean` (a0f6a4b79; gate j7t-g61 PASSED: 4500 jobs, NONVACUITY OK 305, AXIOMS OK 1036 / 40,335; output
+  `bd0ab75f0519...`): `mapM_zip_fst`, `oldCols_fst`, **`hgp_of_oldCols`** (`hgp` DISCHARGED from the executable's
+  accepting `oldCols` at the opened positions `posE`).
+  `TgtValJ.lean` (dd6536122; gate j7t-g62 PASSED: 4501 jobs, NONVACUITY OK 306, AXIOMS OK 1037 / 40,345;
+  output `d355da8aa654...`): `oneSite_value`, **`towerV_batch`** (the tower's claim values
+  ARE `batchCl`'s, claim by claim), `foldTg_toK`, **`claimBatch_tg`** (an accepting `claimBatch`'s target in `K` is
+  `Σ w_i·value_i`), `firstTarget_padV`, `bal_value_J` (the LogUp balance claim's value at `jPk` is zero, via
+  `jPk_cov`), **`hTt_J`** (`hTt` DISCHARGED at `jPk`, given `hx` and the draws' link `hθ`, both already `jfJL_hW`'s).
+  Root imports to add: `.BatFinJ`, `.BatAliveJ`, `.OldPosJ`, `.TgtValJ` (in this order, after `.FirstJ`).
+  **Session 24 NEXT (in order):** (1) instantiate `batAlive_J`'s chain premises on the event's chain at J's windows:
+  `hd := chain.take (n1J + 1)` (`tRem_a2J` for `ht`), `es` = segment 2 after the target absorb, `ins ++ bat` = segment
+  3 (`WinC`/`seg3_chain`, `tau3_eq`), `ht₃` from `tRem_a3_acc` (`a₃ = n1J + n2J + wB`), `hcx` from `bindDraws` at
+  `a₁ = i0J` (`tRem_a1J`, the bind's draw run read by `cRd J.R₁`, `chalRows` = `claimBatch`'s draws: `jfJ_tabJ`'s
+  `hθ`), `hx` (the claims reader's list at the bind's header is the accepting `acc`: `ClaimsRd.clJ_run`, as in
+  `InclJ.stmt_adapt`; not yet discharged), `hgp` by `OldPosJ.hgp_of_oldCols`, `hTt` by `TgtValJ.hTt_J`, `hrecv`
+  from `W2GoodB` with a choice of `xW2` flattening the W2 message (`Vx.gYlog_vw2J`), `hF`/`hUu` from
+  `Vx.vxJ_folded_of_auth` (with `Vx.oldCols_mem`);
+  (2) item 3 (first rung's window core on the forest, plug-in + COVER, per-root cap); (3) item 4 fixture; (4) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
