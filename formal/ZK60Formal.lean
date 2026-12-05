@@ -814,6 +814,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.First4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.AlgJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.HbrJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.EvJ4
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.PolyJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
@@ -823,6 +824,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunFSO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunDoom
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunSl
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
@@ -830,6 +833,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Run
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Pfx
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.End
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Base
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Run
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.First
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Br
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
@@ -869,6 +875,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledProducerBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldSampleBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
