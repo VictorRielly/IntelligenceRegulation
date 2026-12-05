@@ -244,6 +244,43 @@ links); `evLaterW2` (`¬ BatchGood b2`) is W2h doomed at entry (`w2h_doomed`), s
 escape. (3) The cover `hacc` in RelInst's shape and the per-root cap for `WinF.hF_of_kinds`. The forest rule for the
 whole block is `wJL pr wT g kr m2 wB (nsLat k2 m22 wB2 k3 m23 wB3 m2B)` (agrees with `wJ` below `oL`).
 
+* Session 7: main line merged at `d949ec738`, `claude/lean-j7-tower` at `54594bcda` (FirstJ), `claude/lean-j7-stages`
+  at `84b008918`, `claude/lean-j7-closure` at `9f5d3a277` (all clean).
+* L17 (`LaterW2X.lean`, commit `bb7874663`; root import `3e7aa3974`; gate j7l-g18 PASSED: 4502 jobs, NONVACUITY OK
+  307, AXIOMS OK 1038 modules / 40,439 declarations, output SHA-256 `1bc338891c19...`): items 1 and 2. **W2's
+  statement reader, option (A)**: `fL J a₃F labB` (any `JFirst`, e.g. `jfJ`/`jfJL`, as a later-shaped reading record:
+  `fL_RH = J.R₂h`, `fL_RB = J.R₃ labB`, `fL_nextX`), `SxW`, **`w2X`** (the first rung's `nextX`, root at `a − 2`,
+  target at `a − 1`, by `Block.absAt`), `tgW`, `w2Wts` (`firstW` at the reading's words; claim terms by the reader
+  parameter `tsOf`), `w2B`, `w2BIn` (`nrmB`; `w2_hin`), `w2Dat` (`w2Dat_T`), `batchGood_congr`, `batchGood_nrmB`,
+  **`w2x_doomed`**, `w2x_doomed_of`. **Item 2 check: PASSES** (`rd_draws_gY`, `outW_gY`, `outB_gY`, `nextT_gY`: no
+  executable link reads the W-message decoders; the installed verifier never decodes a W message). 22 names, each once.
+* L18 (`LaterW2E.lean`, commit `055aa7844`; root import `2ae2d0c67`; gate j7l-g19 PASSED: 4503 jobs, NONVACUITY OK 308, AXIOMS OK 1039 modules / 40,453
+  declarations, output SHA-256 `d41476ea744a...`): item 3, first half.
+  `toK_fromBytes_toBytes` (no canonicity), `batchGood_congrK`, `absAt_lPre` (root and target by position on the keyed
+  `lPre` trace), `oldCols_fst`, **`w2Wts_exec`** (the reader's weights at the first rung's executable digests ARE
+  `firstW s w ts sc ε point`, i.e. `b2.weights` by `firstBatchW_eq`), **`w2x_doomed_exec`** (`evLaterW2`'s
+  `¬ BatchGood b2 (Vw2 log w2Root)` at `Vr (some w2Root.toList)` makes W2's head start doomed at `|pre| + 4`).
+  Premises (reading links): `hrd` (the first rung's complete reading before W2's window is the executable's digests:
+  tower's `ReadJ.readH`/`readB`, `RdExec.rdH_exec`/`rdB_exec`), `hcx`, `hts`; instance facts `hp`, `heF`, `hm2`
+  (`rfl` at `jfJ`). 7 names, each once (`absAt_take` reused from `Link`).
+
+**Session 7 NEXT (in order).** (1) The inclusion's second half and assembly, `ljSix_end` at `xOf := w2X ..`,
+`bIn := w2BIn ..`, `dat := w2Dat ..`: `hdoom` from `w2x_doomed_exec`; `hBP` from `bp_alive_exec` on BASE's
+decomposition of the same chain (`aB = |preB| + 3`, `aP = |preB| + 6`, `ext := extB`), its `hH` from W3's `outB`
+weights = the executable BASE incoming batch's (`replay_outW` at W3 at `exRd` = W3's `readAll` by `readAll_exec`,
+and W3's incoming `ljBIn3` = W2's replay output: needs `nrmB (w2B ..)`'s weights = `b2.weights`, i.e. `firstW`'s
+output CANONICAL and of length `rows·width`, or `outW` read through `toK` only: check `padded`/`shrink` read weights
+only in `K` before building), `hT` from W3's `nextT_exec` (column links), `hD`/`hM` the column links (extraction
+facts, the side events `Xw`); entries/whole-step facts from `stpOK_W2`/`stpOK_W3`/`stpOK_B` under `wJL`. (2) The
+first rung's `hrd`: `fL J ..`'s `readAll` of the keyed first-rung trace = the executable's digests (the analogue of
+`readAll_exec` with the tower lane's `rdH_exec`/`rdB_exec`). (3) `tsOf` at J: `claimBatch G.k G.a.width az
+[(0, src.a), (G.a.rows, src.h)] ws` of the statement's claims and the bind draws (or keep it a reader with the link
+`hts` discharged from `firstBlockReplay_eq_some_iff`). (4) The plug-in on the forest (`WinBF.IsBWin`'s shape, root
+`K_open`'s nest, rule `wJL`) and the COVER `hacc` in `RelInstR`'s shape: `¬ jwGood (k, .later)` is `evLater`, into
+`evLaterW2` by `evLater_sub_w2` (needs `bi.W2Good = W2GoodB ..` at the installed instance), then the inclusion, with
+side events `Xw` the Merkle extraction failures of the opened columns (W2, W3, BASE); the per-root cap for
+`WinF.hF_of_kinds` (six windows, errors `errR`-shaped per rung and BASE's).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
