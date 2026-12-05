@@ -1037,6 +1037,50 @@ theorem exists.
   `¬ W2Good` is the later rungs' event (`evLaterW2`), so it is a COVER case, not a premise. (3) the first rung's
   window core on the forest, its plug-in and COVER (side events `EvFirstAH`, W2's extraction event, `evLaterW2`),
   per-root cap; post exact names for the closure lane. (4) item 4 fixture; (5) B8.
+* Session 27 (main line merged at the first commit boundary: f8f872786 (origin at b486906e3, clean), and
+  `claude/lean-j7-closure` at 60ff03357 (e7ae6b1ec, clean; brought `RelInstB`, `LaterTgtJ`)). **Item (1) of Session 26
+  NEXT DONE, item (2)'s executable-free half DONE, no premise carrying a conclusion:**
+  `ColAuthJ.lean`: `mapM_getD_mem`, `oldCols_at` (pair `q` of an accepting `oldCols` from a zipped (position, column)
+  at `posE[q]`, both columns authenticated, values `srcCol` of A's then H's words), `wX_congr`, `uxLog_run`
+  (`vxLog_run`'s twin for U's row), **`hFU_auth`** (at `jfJL` with reader `absDigC (chainEncB ..)`, positions
+  `Fin.val`, `nA = G.a.lanes`, `dA = G.a.codeLog`, `dH = G.h.codeLog`, `rows = G.a.rows + G.h.rows`; block prover
+  `A : OC (α × Core)`, verifier part `V`; log `(A.runLog G).2 ++ R`; statement naming the prover's roots (`hxa`,
+  `hxh`); accepting `oldCols` at those roots; OUTSIDE `EvFirstAH` (side event, `firstAH_code_extract_fail`):
+  `batChain_JX`'s `hF` and `hUu` at every `(x, θ)`; query premises `hqA`/`hqH`: V's queries contain the loop's
+  openings). Gate j7t-g65 PASSED, commit 18513ca4f.
+  `HrecvJ.lean`: `xW2D` (the W2 message from a cut log and root, cell `n` = decoded table at row `n / wd`, column
+  `n % wd`; the export for `jfJL`'s `xW2 := xW2D enc e rowOf colOf wd (xW2J tags L h64 rd pos depth)`), `gYP_w2`
+  (on `(A.runLog G).2 ++ R` the message read at `r.toList` is `xW2D` of `Vw2J .. "b6b-bind-w2-before-old-positions"
+  .. (A.runLog G).2 r`), **`hrecv_good`** (`BatchGood` of a batch with weights `firstW ..`, target `tg`, width `wd`,
+  shape length, on that table, gives `hrecv`). `evFirst` (JRunSound.lean:402) carries `bi.W2Good G` as a conjunct, so
+  the first window's cover has `W2GoodB` available; `¬ W2Good` is `evLater`'s window, not a case here.
+  `HrecvJ` gated j7t-g66, commit 078bc2f63. Later-rungs lane request (relayed by Neon): (1) `hc2` DONE as
+  `CtrJ.hc2_bat` (commit bc7f57295; an accepting `firstBatchW` after `blockT3` from a transcript at counter `kr + 1 + m2` returns a
+  batch at counter `kr + 1 + m2 + wB`; `stpsSq_t3`, `stpsSq_batS`), gate j7t-g67. (2) the split
+  `pre ++ K2 ++ K3 ++ KB ++ _` on the SAME event chain: **FINDING, not provided**: the event chain of `batChain_JX`
+  (`jXC`, the adaptive chain of J's head program `segsJ`) has exactly three segments, all the first rung's (`segsJ`,
+  `SegJ.lean:198`); it contains no W2/W3/BASE items, so no such split exists on it. Options: (a) this lane defines
+  `segsJL := segsJ ++` W2's, W3's and BASE's segments (the later lane's `lStps`/`lPre` steps lifted under `K_open`,
+  counters from `hc2_bat` and `LaterCtr.rep_ctr`), proves the longer event chain extends `jXC` (prefix, so
+  `batChain_JX`'s `rdAlive` at `n1J + n2J + wB` transfers) and the split; (b) the later windows keep their own heads
+  (one forest window per rung, the later lane's `IsLWin`) and need only the counter at their start, no shared split.
+  Needs Neon's choice.
+  **Session 27 NEXT (in order):** (1) the W2 hand-off identification: on `JAccW` of `o.jo` (its slot loop, mask check,
+  bytes and `towerStep`; `W2Good.towerStep_w2`) the hand-off `w2HandOf .. = some (b2, w2Root, tail)` has `b2` =
+  the accepting `firstBlockReplay`'s batch (`RdAcc.firstBatchW_eq`: weights `firstW P.G.a wg ts sc eps point`, target
+  `tg`, width `P.G.w2.width`; `hl` by `LaterIncl.firstW_shp` with `hfit`) and `w2Root = o.rung.w2Root`, so
+  `W2GoodB` gives `hrecv_good`'s `hbg`. NOTE: `batChain_JX` takes `JAccW` at `{ Jp with first := f }` for ANY `f`
+  and the tower verifier's acceptance `hv` at `firstBlock .. o.src expand` separately; `w2HandOf` runs `f sc`, so the
+  identification needs `f sc`'s `replay`/`w2Root`/`decode` to be `firstBlock`'s at `sc = o.src` (at the installed
+  instance `f = fH (liftH G)`: the bridgeH tie, closure lane's `hFirst_of_srcJ` / `BridgeH`); read how `win_exec`
+  obtained `hv` from `JAccW`'s `towerStep` before adding any premise;
+  (2) `batChain_JX` with no link: `hF`/`hUu` by `hFU_auth` (`hxa`/`hxh` by `PosRd.posRoot_A`/`posRoot_H` as in
+  `StmtJ.stmt_J`; `o.aRoot = (A.run G).2.aRoot` from the wrapper's output tie), `hrecv` by (1); the first rung's
+  event conjunct `rdAlive` on `JAccW ∧ W2GoodB ∧ ¬ EvFirstAH ∧ ¬ W2 extraction event`; (3) the window core on the
+  forest: the first rung's chain is the NEST chain at `P.key` with rekey items into `K_open` (not `headsF`), so the
+  plug-in needs a twin of `WinBF.IsBWin` whose heads are `adaptHeads .. (nxtOf ..)` and whose state is
+  `First3`'s three-sub hand-off; `hacc` for `.first` at `jwGoodB`: `evFirst → Ev ∨ EvFirstAH ∨ W2-extraction`;
+  per-root cap; (4) item 4 fixture; (5) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
