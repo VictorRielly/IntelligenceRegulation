@@ -1,7 +1,7 @@
 /-
 D102 step 7, lane J7 WINDOW CORES (profile J, `w16b6j-dev-v1`), piece W9: **one-key chains on the nest encoding**
 (FINDING 3, option (a): the forest's link on every root is the tower lane's nest encoding `nestEncB`,
-`B6bFirstChain.lean`; closure lane 2026-12-05T07:59:22Z, Neon 08:01:00Z).
+`B6bFirstChain.lean`).
 
 A chain of `chainEncB key0 ..` (one transcript, items `ItB L`) is a chain of `nestEncB R key0 ..` over the items
 `std key0 t`: the two links are the same query whenever `t` is not rekey-shaped, so the two chains have the same digests.
