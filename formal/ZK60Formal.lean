@@ -816,6 +816,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InCSat
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunRd
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Def
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Sc
@@ -858,6 +859,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SamplerBoundary
 import ZK60Formal.Lib.SegmentRun.JPrivacy.NativeScheduleBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledProducerBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ShieldReleaseBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
@@ -867,3 +870,13 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNest
 import ZK60Formal.Lib.SegmentRun.JTowerSound.NestOps
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt
 import ZK60Formal.Lib.SegmentRun.JTowerSound.NestPre
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstAdapt
+import ZK60Formal.Lib.SegmentRun.JTowerSound.Widths
+import ZK60Formal.Lib.SegmentRun.JTowerSound.AdaptEq
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
+import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
+import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
+import ZK60Formal.Lib.SegmentRun.JHonest.NativeWiring
+import ZK60Formal.Lib.SegmentRun.JHonest.WireVerify
+import ZK60Formal.Lib.SegmentRun.JHonest.ShieldSample
+import ZK60Formal.Lib.SegmentRun.JHonest.NativeRefusal
