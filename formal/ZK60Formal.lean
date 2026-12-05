@@ -1032,6 +1032,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
 import ZK60Formal.Lib.SegmentRun.JTowerSound.DySplit
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LegW
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
