@@ -197,7 +197,70 @@ clean). Gates j7o-g8, j7o-g9.
   extracted matrices read `cutO` at the roots, which the shared prefix absorbs (`cutAt_append`, the stages lane's
   `jcsp_cut_*` pattern), and the readings `StgRd` at `jcsRepO`'s transcript are readings at the twin's (prefix).
 
+### Session 5 (2026-12-05)
+`claude/lean-j7-stages` merged at 6c0d0b2e5 (`0f2784cf9`, clean; origin/perf/zk-batch-optimizations already contained).
+Gates j7o-g10, j7o-g11. Neon 05:54:00Z: route (a)-(e) APPROVED, inside this lane's files, at `fH` from the start.
+* Piece 7H (Neon's addition, first), `90f835d98` adds `StageOpen/BndIH.lean`: **`jso_bndIH`**, `jso_bndI` at the H-tower
+  (first rung `fH (liftH G)` in the traces, `hcanT`, `hcanXT`, the tower; `JcBlkRepH`; `jcRep_runH`); same q range and
+  bound `jsoEpsIn q`; `jso_bndI` unchanged.
+* Piece O1, `6c8984a34` adds `StageOpen/Kinds2.lean`. FINDING (layout): every `RtProf` part has an `X` window
+  (`RtProf.Valid.pos` forces positive squeeze runs; `pcsStps` is never empty), so no zero-width closing opening exists.
+  J's OUT-C is read as a part whose `X` window holds an unchecked opening, and the opening kinds take only `A`, `H`:
+  `jsoOps2 pf D i := (rtOps pf D i).take 2`; `jsoKA2`, `jsoKB2`; **`jso_opB2_u126`** (`u126 q (1 + 2^17)`),
+  **`jso_opA2_u126`** (`u126 q (2^16 + 2^17)`); `jso_KB2_al`, **`jso_hal_opB2`** (at `rkData`, from `A`'s and `H`'s
+  `RhOpW` only), `jso_KA2_al`, **`jso_hal_opA2`**, **`jso_ndA2`**. `rtKM` is used unchanged (one `M` per part).
+* `22dd8471c` root imports (BndIH, Kinds2). Gate j7o-g10: PASSED, 200 witnesses, 931 modules / 37,512 declarations;
+  output SHA-256 43149eed8e489501262e5aba0e89384f27f750ba78ac6eaf10bfd02054e9dbde.
+* Piece O2, `43b533254` adds `StageOpen/RepO.lean`: `jsoOpenO p seg` (OUT-C's `M`, `A`, `H` and the layout's `X` window
+  holding `seg.closes.headD IncV.ozk0`), **`jso_rtOutc_ops`** (`stpsOps (rtPartStps p (rtOutcData Vo seg))` = frame ++
+  head ++ slots ++ `jsoOpenO p seg`), `jsoRepO` (`jcsRepO`'s queries; output `(ops through the blocks ++ stpsOps
+  (rtPartStps p (rtOutcData Vo seg)), some seg)`), **`jso_repO_log`** / **`jso_pvO_log`** (log = `jcsRepO`'s),
+  `jso_repO_bounded` (`jcsRepO`'s budget), **`jso_repO_run`** (on every H-tower trace: `(Rt.preOps mS T 26 ++ stpsOps
+  (rtPartStps p (rtOutcData Vo T.outSeg)), some T.outSeg)`), **`jso_repO_ext`** (twin ops = `jcsRepO`'s ++ `jsoOpenO`).
+* Piece O2b, `e13374ff1` adds `StageOpen/TrO.lean`: `jso_opTrace_inj` (a trace determines its operations),
+  `jso_rd_ext` (readings survive appended operations within `L`), `jso_absAt_ext`, **`jso_openOk_ext`** /
+  **`jso_outOk_ext`** (`JcsOpenOk` / `JcsOpenOutOk` at the trace of `ops ++ extra` give them at the trace of `ops`).
+  With `jso_pvO_log` (same log) this is step (e): the event at `jcProver Adv (jcsRepO …)` lies in the event at the twin,
+  given the fit of `jsoOpenO p T.outSeg` (to come from O3's `RtPartOk`).
+* `780e110d4` root imports (RepO, TrO). Gate j7o-g11: PASSED, 202 witnesses, 933 modules / 37,545 declarations;
+  output SHA-256 42ca90b0d4f24158e72f5d4a9e97e033d2d307eeb75640701c8ac19f2adfaf66.
+* Piece 7X, `8b53d1d0b` adds `StageOpen/CanX.lean`: **`hcanXT` DISCHARGED**. `jso_rdCloses_canon` (every opening
+  `rdCloses` accepts is `HidingCanon`, from `rdHiding_ok`), `jso_decodeStage_closes` (every close of an accepted
+  `decodeStage` segment), **`jso_canonX_in`** (on every trace whose IN-C decoder is `jDecIn`, `∀ z ∈ T.inSeg.1.closes,
+  HidingCanon z`; generic in the first rung, so it serves `jso_bndI` and `jso_bndIH`; decoder equation `hRi` as the
+  stage lane's `jcsr_canon_in`). `bc5611475` root import. Gate j7o-g12: PASSED, 203 witnesses, 934 modules / 37,552
+  declarations; output SHA-256 223b955c1ac5953789e4aca5e1482a622b3dd5711a16953863db4e10695c89f1.
+
 ## Remaining work order (start here next session)
+O3. `StageOpen/ProfO.lean` + `StageOpen/AliveO.lean` (OUT-C's profile and acceptance facts). REUSE ProfI: `jsoPfI` /
+   `jsoRdI` / `jso_rtTr_I` / `jso_opTrace_I` / `jsoPfI_valid` are generic in `p` except `jIncPart p = {p with pre := p.pre
+   - 3}`; at OUT-C use `p := {pO with pre := pO.pre + 3}` and prove `jIncPart {pO with pre := pO.pre + 3} = pO` (cases on
+   `pO`; never `rfl` across folds). OUT-C's part `pO`: `pre = 11 + shapeLen Vo.bp 0 slots` (W16R2's `RtOutc.hpre`),
+   `preSq = 2 + shapeSq`, `S`, `wA = nA + pA.rows`, `mA`, `wH`, `mH`, and the unchecked `X` window: `wX := wA`, `gX :=
+   IncV.ozk0.groupVecs.length`, `mX := mA` (positive, as `Valid` asks). Header `hdr0 := Rt.preOps mS T 26` (length
+   `|hdr| + 2 + inLen + jBlksLen … 26`, `jpre_length`), output ops = `hdr0 ++ stpsOps (rtPartStps pO (rtOutcData Vo
+   T.outSeg))` exactly (`jso_repO_run`, `rest = []`). Kinds data: `rkData` with part 0's `RkPart` (geometry `ogStage`
+   for `A`, `H`; `gX := gA`, `nX := nA` for the unchecked window, so `opW`'s `X` conjunct holds with `wX := wA`, `mX :=
+   mA`), accumulator `rsAccOutc`-style reader at `hl + 2` (W16R2's OUT-C reader; check RunStageRdHal / RunStgShieldOut*
+   for `rkAccOutc`), `lsc := Vo.lay.logupSumClaim`. Acceptance: `jOutcVerify_ok` gives `stageSlots`, `maskVerify`,
+   both `pcsVerify` and the transcript chain `t4 → t5 → t6 → t'`; port `jso_inc_opA/opH/M` (AliveI) to OUT-C (W16R2's
+   `rs_outc_*` in RunStageRdHal.lean as template; `rt_outcSlots_tr`, `rt_mask_tr`, `rtTr_part`, `rh_take_len`). Since
+   J's OUT-C has no `RtOutc` instance (`hclose` asks one close), take `pA`, `pH : RtPcs …` and the shape facts as
+   separate parameters. The `RtPartOk` fit of `X`'s ops (`IncV.ozk0`'s `pcsStps`) is a numeric fact to prove.
+O4. `StageOpen/XO.lean`, `AlvO.lean`, `ClmO.lean`: XI's `jso_xokI_A/H`, `jso_xmokI` at the twin `jcProver Adv (jsoRepO
+   …)` (core reader `fun x => x.2.map (·.core)`, `ops := Prod.fst`; three roots, depths 14/14/12; no endpoint); cover
+   over `[jsoKB2, rtKM, jsoKA2]` (`jso_hal_opB2`, `eb_hal_M`/`rh_hal_M` at rkData, `jso_hal_opA2`); claims as ClmI
+   (`wr_ndA` → `jso_ndA2`, `wr_rkOpen_sem`, `ssh_AHAt`, `ssh_MAt`; no endpoint conjunct) giving `JcsOpenOutOk` at the
+   twin's transcript (`hdrLen = |preOps| + 2`).
+O5. `StageOpen/BndO.lean`: `JcsOpenBndOut` exactly as in `Stages/OpenEv.lean` at `A := jcProver Adv (jcsRepO … 26)`,
+   `ops := id`, hdrLen `|hdr| + 2 + inLen + jBlksLen … 26 + 2` (the stage lane's OUT-C header, RunPvO), the H-tower
+   (`fH (liftH G)`, `JcBlkRepH`): on each `G` in the event, `accept_trace` gives `T`; the event at `jcsRepO` implies
+   the twin's (`TrO.jso_outOk_ext` with `jso_repO_ext`, `jso_pvO_log`); `εOutOpen := u126 q (2^16+2^18) [XO] + u126 q (1 +
+   2^17) [opB2] + u126 q (3·2^20 + 2^17) [M] + u126 q (2^16 + 2^17) [opA2]` (one `u126 q c`), q a parameter.
+`hcanXT` is DISCHARGED (piece 7X, `CanX.jso_canonX_in`): the stages lane instantiates `jso_bndI`/`jso_bndIH`'s
+`hcanXT` with `fun G T => CanX.jso_canonX_in … (hRi G) T`, as it does `hcanT` with `jcsr_canon_in`.
+
+## Superseded work order (session 4)
 5. DONE (piece 6). `StageOpen/ClmI.lean`, IN-C's claims (template: W16R2's `ssh_run_AHI` / `ssh_AHAtI`, RunStgShieldInAHRun.lean):
    (a) from `¬ KA.Dm` (`wr_ndA … 0`, `rtOps` list: `A` first, `H` second, `X` third) and the `RhOpW` witnesses of
    `jso_inc_opA/H` (their `hpl`, `hpre`, `hcnt`, `hrd`): `wr_rkOpen_sem`, then `simp only [wrOSem, rkOpen, UxW_eq_cut]`
