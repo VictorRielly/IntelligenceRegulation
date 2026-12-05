@@ -826,6 +826,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.HbrD4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.AlgH4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.SchedH4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.InstK4
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.VxA4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
