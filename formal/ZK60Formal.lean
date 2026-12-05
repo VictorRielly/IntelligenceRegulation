@@ -799,6 +799,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InCSat
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
