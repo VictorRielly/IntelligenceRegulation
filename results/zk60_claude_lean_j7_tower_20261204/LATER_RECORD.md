@@ -605,7 +605,16 @@ rung's reading links `hrd`, `hcx` (`LaterHrd`), and `hng` from `evLaterW2`.
   EXACTLY, for every `q`; the reading's `ρ` is the fold point by `rho_rd`/`foldRounds_digs`/`foldRd_point`, its
   positions the drawn ones by `pos_rd`/`challengeIndices_idxOf`).
 
-**Session 16 NEXT (in order).** (1) L36, the W2/W3 side events as extraction failures at the cover's readers: with
+* L36 (`LaterXRt.lean`, commit b4b2449a3; root import e3a665415; gate j7l-g35 PASSED: 4590 jobs, 395 owned witnesses, AXIOMS OK 1126
+  modules / 42376 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g35.out` SHA-256
+  `c2ff949e5f017e0ddbe4836afc9eff0d94a172f1f1e72a03a91c3b8dae2d81b0`): **`w2X_root`** (on `pre ++
+  (keyed trace of W2's steps ++ Z)` with `a2 = |pre| + 4`, `w2X`'s root is `w2Root`'s bytes), **`w2Dat_cut`** (W2's
+  data at the cut readers `oRd` is the extractors at the prover's log cut at the named root), **`nextDat_cut`** (a
+  rung's next data at `cutRdD` readers is `Vn`/`un` at its reading's next message; with `exRd_msgY` the next root),
+  **`bHd_mask`** (BASE's header at `|Q| + 2` is the mask root: `ljCoverJ`'s `ℓMn` reads `xMn` at it). With L34/L35
+  these are all the glue for the W2/W3 links and BASE's mask reader; what remains is the assembly below.
+
+**Session 16 NEXT (in order).** (1) THE ASSEMBLY of the W2/W3 side events (pieces now gated: L34 `laterCols_link`, L35 `lj_link`, L36 `w2X_root` / `w2Dat_cut` / `nextDat_cut`) as extraction failures at the cover's readers: with
 `P := (A.runLog G).2 ++ Rl`, `w2Root = rW (A.run G)`, `p2.nextRoot = r3 (A.run G)` (the prover's decodes; closure
 B's / the tower lane's names), `¬ XEv .. s2.role A rW V G` gives `hF2`, `hUu2` by `lj_link` at `T := T2` (after `subst
 hs2`), `x := w2X ..`, `dat := w2Dat U ℓVr ℓur`: `hV`/`hu` by `rfl` (`w2Dat`'s fields are `ℓVr x.2.1`, `ℓur x.2.1`),

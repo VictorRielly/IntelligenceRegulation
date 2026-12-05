@@ -1644,3 +1644,68 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    with `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG` for c_T / anchor / plan; `VPathJ.pathF_full`.
 3. `hrep`, `hℓr` (FINDING 9 (b) bounded windows), then `hsep` by computation at J.
 4. The four-cut `JRelD4` twin for `hcsIO` with closure B (`CBIO.cbHcsIOW`); covers twin without N1's duplicate.
+
+## Session 32 (2026-12-05): FINDING 12 option (a), the final assembly over a four-cut family (FinJ4)
+* Merged `claude/lean-j7-stages` (fast-forward to `5be81de12`: CBBURB, CBKind, CBKindJ, tower and later-rung pieces);
+  `origin/perf/zk-batch-optimizations`, `claude/lean-j7-tower`, `claude/lean-j7-fourcut` already contained.
+* **`FinJ4.lean`** (commit `e2872470a`, root `01dbe452a`; gate j7c-g80 PASSED, 4606 jobs, 411 witnesses, 1142 modules /
+  42,598 declarations, SHA-256 `e659effef1db35e199fd8f4b5af1aa0beacb1b484986b95ff9575f98a18e0d54`):
+  - the composition at ONE oracle: `JcBrHAt`, `JcCsIODAt` (`JcBrH` / `JcCsIOD` are these at every oracle),
+    `jcNoEndAt`, `jcCovBAt`, `jcCovIAt`, `jrelD_of_goodAt`, `jrelD_of_good5At` (copies of BridgeH.Run's / RelInst's
+    proofs, the bridge and the IO claims used at the oracle in question only);
+  - the family: `jb4At key domain hs hL b4 G := fun k => (b4 k).atG … G`, `jb4Base b4 := fun k => (b4 k).base`;
+    `jcBrHAt_of_base` (the bridge at the base is the bridge at the family at every oracle; definitional),
+    `jrelD_b4_iff` (`Iff.rfl`); `JcCsIO4` (hcsIO's form, = `CBIO.cbHcsIOW`'s conclusion) and **`jcCsIO4_run`**
+    (from `cbHcsIOW` with `(b4 k).A = W.bind (ret ∘ f k)`: `hlogA` by `cbW_runLog`, `hopsA` restated on `f k (W.run G)`);
+  - **`jrun_rel_inst5H4`**, **`haccJH4`** (ONE `RunAcc` per cover: N1 done; `hcSc` in `cbSc_cover4`'s event form
+    `evSc … ((jcAt4H (b4 k) fH G).atG … G) G`), **`jrun_JH4`** (THE J STATEMENT over the four-cut family:
+    relation and bridge at `jb4Base b4`, windows / covers at `jb4At … G`);
+  - `cbA_assoc`, `cbA_jcProver`: `(runP Adv vOC).bind (ret ∘ f) = jcProver Adv (fun s => (vOC s).bind (ret ∘ f))`,
+    so the ruling's prover meets `BrVJ.jcBrV`'s `hbiA` by a rewrite.
+  - Fixtures `fxAssoc` (one-query computation), failure `fxAssoc_fail`; the spec also carries FinJH's engine witness.
+
+### The premises of `jrun_JH4`, with owners
+* (G) data: `U hU key domain hs hL V base hw s Ic hdr cx0 J nB d0 tags cfg F o0 ev X fams hFm hW h24 b4 fH InSat OutSat
+  π ix hlp lkIn lkOut Xw` (at J: `b4 := FourCut.BiJ4.jcBi4R …` with `(b4 k).A := (runP Adv vOCJs).bind (ret ∘ projOut o0 k)`,
+  `X := CBIO.jcXW xJ (absOfC ..) (runP Adv vOCJs) E R segs`, `hlp k G := WinCvH.EvHlpJ .. (jcAtH (jb4At .. G k) fH G) HGd G`).
+* (A) forest data, CLOSURE B: `C Stp Wd cR cT hRT hroot ε he hdis hround hstab hcov chs hwin ℓ hℓ nV hnV Bv hB`.
+* (C) THIS LANE: `rep`, `hℓr`, `hposN` (`InvR.hposN_JR`: left `hc hcst hlH hlIn hB`, plus `hsep`), `hrep`.
+* (D) `hBr` (at `jb4Base b4`): `BrVJ.jcBrV` at `bi := jb4Base b4` (`hjp`, `hhl` instance data; `hbiA` by `cbA_jcProver`;
+  `hJ`, `hhf`, `hL20`).
+* (E) `hcsIO`: `jcCsIO4_run` (premises `hA` definitional, `hjpos`, `hcs` instance data, `hopsA` THIS LANE: the run's
+  operations before block `k` are a prefix of `projOut o0 k` of the replay's output); the forms `iB V` / `iBT V` meet
+  `jBlockSteps` / `jBlockTower` through `hJ` as in `BrVJ.jcBrV`.
+* (F) covers: `hcCen hcInLk hcInSd hcOutLk hcOutSd` CLOSURE B; `hcM hcRel hcLk hcIO` CLOSURE B (`CBKindJ` at
+  `bi := jb4At .. G k`, `hrun`/`hlog` immediate by `CBKind.cbRet_run` / `cbRet_log`); `hcSc` CLOSURE B
+  (`CBKindJ.cbSc_cover4` literally); `hcFirst` TOWER LANE; `hcLater` LATER-RUNG LANE.
+
+* **`KeySepJ.lean`** (commit `911f704f4`, root `af9f2d183`; gate j7c-g81): hsep DISCHARGED by computation. A probe showed
+  the kernel evaluates the library's executable BLAKE3 (`ExecBlake3.Blake3.deriveKey`) quickly (`decide +kernel`, one
+  key in seconds; no axiom). `ksDerive`, the four contexts, J's three profile strings (block `.../shieldstral-3b-t128-
+  lh24-w16b6b/2`, `OPENING_PROFILE`, `JOINT_OPENING`), `jMaskTagJ`, `jKsJ` (run key, kOpen, kJoint); the six pins
+  `lit*J` (= results/zk60_claude_keysep_j_20261205's values) with `lit*J_lit` by `decide +kernel`; **`keySep_J`**;
+  **`hsep_J`** (premises `hV : V.maskTag = jMaskTagJ`, `hKs : ∀ k, Ks k → k ∈ jKsJ`: value equations of the installed
+  record / J's forest key set). Failure fixture `fxKs_dup`. Not covered here: the tower's role tags (`V.tags r`), which
+  `hsep` does not ask for; the 8B J profile (`private-block-llama-3-8b-...`), same pattern if needed.
+
+* KeySepJ gate j7c-g81 PASSED (4607 jobs, 412 witnesses, 1143 modules / 42,628 declarations, SHA-256
+  `1d6deb202cccd95e8850202afefda7e8e27484d6ec4c45506bc8020828d01d1a`): `decide +kernel` adds no axiom.
+* Coordinator ruling 12:17:22Z (closure B's FINDING 13 (i): `vOCJs` drops every block's final operations, so OUT-C's
+  operations cannot be read from its output). **`VSingF.lean`** (commit `6b28a85e3`, root `00380e511`; gate j7c-g82 PASSED, 4608 jobs, 413 witnesses,
+  SHA-256 `23a49a95ddb1cc06d7dfaff70c006209c6e0dfe4d75642d01c2c36d384eaacc0`):
+  `spStepF`, `spLoopF`, **`spLoopF_run`** (value: `jcLoopOC`'s state, `spLoop`'s `JOut`s, block `j`'s final operations
+  `((jcLoopOC … x (j+1)).run G).2`), `outOCF`, **`vSingOCF`** (value type `((JOuts, OUT-C decode), per-block final
+  operations, operations after the last block)`), `jcFinOC … n segs` (jcRepOC's twin: the loop to `n`, then its
+  operations), **`vSingOCF_fst`** (= `vSingOC`), **`vSingOCF_fin`** (block `k < nb`: `jcFinOC … (k+1)`),
+  **`vSingOCF_last`** (`jcFinOC … nb`); at J **`vOCJsF`**, `vOCJsF_fst` (= `FinJ.vOCJs`), `vOCJsF_fin`, `vOCJsF_last`.
+  Fixtures `fxFinLoop_run`, failure `fxFin_ne`. NOT yet proved: `vOCJsF`'s log equals `vOCJs`'s (same queries; needed
+  if the run prover becomes `runP Adv vOCJsF`), and its query bound.
+* Same ruling: closure B's hwin choice (one chain per window) accepted; the final assembly must show `nR + nV ≤ qa` at
+  J's numbers or account for `Bv` in the constant.
+
+### Plan (ordered, next session)
+1. (hsep done.) `vOCJsF`'s log = `vOCJs`'s log and `vOCJsF`'s bound (`bVJ`), if closure B's OUT-C twins need the run
+   prover over `vOCJsF`; the `nR + nV ≤ qa` / `Bv` accounting at J's numbers.
+2. Item (C): `rep` (run root `(cR, hdsR G)` from closure B's `zhJ_parse`, c_T chains via `HListG`, anchor and plan
+   roots), `hℓr`, `hrep`, `hc`, `hcst`, `hlH`, `hlIn`, `hB`.
+3. `hopsA` for `jcCsIO4_run` at `vOCJs` (the replay's block operations after `Rt.preOps`).
