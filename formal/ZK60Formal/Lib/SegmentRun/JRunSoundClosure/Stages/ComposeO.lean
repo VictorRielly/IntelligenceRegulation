@@ -39,6 +39,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.PerOutO
 import ZK60Formal.RunStgShieldOutSum
 import ZK60Formal.RunStgShieldOutZS
 import ZK60Formal.Lib.NonVacuity
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -67,6 +68,7 @@ open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.PerOutO (jcspd_outc_trueAt jcsp
   jcspd_ioo_value)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.OpenEv (JcsOpenOutOk jcsOpenEvOut JcsOpenBndOut)
 open ZK60.B6b.TowerExec (BlockCfg FirstBlock Role)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.BridgeH.Rep4 (JcBlkRepH)
 open scoped ENNReal
 
 /-! ## 1. Helpers -/
@@ -399,7 +401,7 @@ theorem jcsc_outc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof}
-    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {first : SrcC → FirstBlock FP} {l : ℕ}
+    {J : ℕ → JParams SrcC FP} {tags : Role → MTag} {cfg : BlockCfg} {fH : (HIn → Dig) → SrcC → FirstBlock FP} {l : ℕ}
     (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)) (mtag : ℕ → MTag) (mS : ℕ → ℕ)
     (hPm : ∀ k, (J k).P.maskVerify = maskField (mtag k) (mS k))
     (hgeom : ∀ k i, i < (J k).P.geom.slots.length → 1 ≤ (slotShape (J k).P i).2.2)
@@ -419,15 +421,15 @@ theorem jcsc_outc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
     (decF : ℕ → List UInt8 → Dig → Dig → Option ((Core × Option (List UInt8)) × Dig))
     (hdf : ∀ G, (R G).decodeFrame = decF)
     (blkOC : ℕ → Core × Option (List UInt8) → Tr → OC (QB L) Dig (List Op × Tr)) (qb : ℕ → ℕ)
-    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRep R J tags cfg first mS bdig0 blkOC)
+    (hblkB : ∀ j fr t, (blkOC j fr t).Bounded (qb j)) (hblk : JcBlkRepH R J tags cfg fH mS bdig0 blkOC)
     (decO0 : List UInt8 → Dig → Dig → Option (StageSeg × JointProof × Dig)) (hdo : ∀ G, (R G).decodeOut = decO0)
     (Adv : OC (QB L) Dig (List (List UInt8))) (qa : ℕ) (hAdv : Adv.Bounded qa)
-    (hfitT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
-      (jcSegs Adv) G) j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg first mS (T.blk j hj),
+    (hfitT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
+      (jcSegs Adv) G) j (hj : j < ZK60.J.blocks), ∀ op ∈ jBlkOps (liftH G) J tags cfg (fH (liftH G)) mS (T.blk j hj),
         op.len ≤ L)
-    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hcanT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), Block.CoreCanon T.outSeg.core)
-    (hshT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg first l
+    (hshT : ∀ G (T : JTrace E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) JT J tags cfg (fH (liftH G)) l
       (jcSegs Adv) G), StageFS.SlotsShape Vo.bp.geom T.outSeg.core)
     -- the query budget and operation count (at least OUT-C's prover's)
     (q ℓ : ℕ) (hq : qa + (1 + (Rt.hdr.length + ((2 + Rt.inLen) + ∑ j ∈ Finset.range ZK60.J.blocks, qb j))) ≤ q)
@@ -438,15 +440,15 @@ theorem jcsc_outc_bound (U : K) (hU : U ^ 2 = algebraMap GF K 7) (hK2 : Module.f
     (hopen : JcsOpenBndOut U tag h64 key domain hs hL Vo
       (Rt.hdr.length + 2 + Rt.inLen + jBlksLen (jBlkLen J mS cntA cntH) ZK60.J.blocks + 2)
       ogStage.lc ogStage.h ogStage.Q ogStage.e rA rH S E R (fun G => jBlockSteps (liftH G) J)
-      (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg first) JT l
+      (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l
       (jcSegs Adv)
       (jcProver Adv (jcsRepO domain key Rt.hdr Rt.inOps Rt.inLen stmtD0 st0 pos0 decIn0 decF blkOC decO0 Vo
         ZK60.J.blocks)) (fun o : List Op => o) εOutOpen) :
     prH (fun G : QB L → Dig => RunAcc E R (fun G => jBlockSteps (liftH G) J)
-        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg first) JT l
+        (fun G => jStageStepsS (liftH G) Vi p epRoot Vo) (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l
         (jcSegs Adv) G
       ∧ JStageIOV U jcsEv xJ (Block.absOfC (chainEncB key domain hs L hL))
-          (jcLg4 domain key Rt.hdr stmtD0 st0 pos0 decIn0 Adv) epX Vi p epRoot Vo JT J tags cfg first l
+          (jcLg4 domain key Rt.hdr stmtD0 st0 pos0 decIn0 Adv) epX Vi p epRoot Vo JT J tags cfg (fH (liftH G)) l
           (jcSegs Adv) Rt G
       ∧ ¬ jcsOutRel Rp (Exec.Block.Join.W16.piB K) jcsPix0 b
         (jcX4 xJ key domain hs hL Rt.hdr stmtD0 st0 pos0 decIn0 Adv E R) G)

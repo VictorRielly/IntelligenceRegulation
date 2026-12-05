@@ -720,3 +720,59 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. The 97-bit sum waits on Neon's ruling on the finding above; `jcTot_le` + `jcMEps_le` are ready for the
    substitution once the per-query charge is fixed.
 3. Items 1, 4-6 of session 11's list otherwise unchanged.
+
+### Item 3 plan for the next session (Neon 05:05:00Z, option (a))
+* The tower lane's `RoleTie.lean` is committed on `claude/lean-j7-tower` as `aa339673b` (not yet gated when session 12
+  closed): `roleDec`, `CsTieR`, `tieCsXR` (+`_tie`, `_io`), `ExtCode`, `RoleSplit`, `decodeRows_role`, `isAJ kr nA`,
+  `VxAJ` (A table over `GF`, a function of the A cut and root BY DEFINITION), `VxHJ`, `vxJ_lift`, `vxJ_roleSplit`,
+  `hFirst_of_srcJ`. Merge it only after its gated entry (`git -C … merge --no-edit claude/lean-j7-tower`).
+* New file `FourCut/D4R.lean`: (1) `jcHAH_coefR`: `AHJ4.jcHAH_coef` for `tieCsXR` (same proof through
+  `tieCsXR_tie`); (2) the installed `D4R cu rt : CmData K P`: A matrix `algebraMap` of `roleDec isAJ encG e (VxAJ …)
+  (VxHJ …)` read through `LayJ4.jcLayA`, H matrix through `jcLayH`, IO planes as before; (3) `hX` by construction
+  (`algebraMap` lands in `baseR`); (4) `DofA a := D4R` at `(a, [], [])`, `(rootOfCut … a, none, none)`; `hDA` from
+  `VxAJ`'s definition (A cut only), `VxA4.jcVxJ_cutA` and `rootOfCut_cutsOf`; (5) `hcsH` by `jcHAH_coefR`;
+  (6) `hform`/`hformH` via `formAt_hosts_u1_raw` at `D4R`; then `jcBlk4NH_asm`'s `hbr` by `HbrD4.jcHbr4_D`.
+
+## Session 13 (2026-12-05): D4R (per-role tie) gated j7c-g36; the option (iii) witness; the sharper FS lift's design
+* Merged `claude/lean-j7-tower` at `362ab59cf` (RoleTie `aa339673b` gated j7t-g31, XOf `d2b4eaf0a` gated j7t-g32;
+  clean). Main line already an ancestor.
+* **`FourCut/D4R.lean`** (`fab0cc996`, root `973add839`; gate j7c-g36 PASSED, 184 witnesses, 915 modules / 37,348
+  declarations, SHA-256 `334ec4c6e5a1d22db06cb11fb9b7718dff628b7a5bf86c90027c22b7775cd7ed`): item 3 DONE.
+  `JcRD` (data only), `jcXA`/`jcXH`, `jcD4R`, `jcDof4R`, `jcDofAR`; **`jcD4R_base`** (`hX`), `jcD4R_sameAH`,
+  `jcXA_cutA`, `jcD4R_aPl`, **`jcD4R_hDA`** (`hDA`, from `hρA`, `hVA`); `jcCsAHR`, **`jcHAH_coefR`**,
+  `jcD4R_claimSem`, **`jcHAHR`** (`hAH`), **`jcHcsHR`** (`hcsH`), **`jcCsTieR_at`** (the tower's `CsTieR` for
+  `bi.at c4 jr`: `htie` of `hFirst_of_srcJ`); **`jcHformR`**, **`jcHformHR`** (`formAt_hosts_u1_raw` /
+  `helperU1_formAt_pubs` on `D4`, carried to `Dof4` by `SameAH`); **`jcHbrR`**; **`jcBlk4NH_R`** (`jcBlk4NH_asm` with
+  `hEval` from `hIO`, `hform`, `hformH`, the lookups `AlkU1`/`TU1`/`mlkU1`, `hNL`, `hbr`, `hhr` discharged); J's role
+  data `jcRJ` with `jcRJ_hρA` (`kr ≥ 7`; `jcLay_rows`, `jcLayA_isA`, fixture `jcLayH_notA`) and `jcRJ_hVA` (rfl).
+  Remaining arguments of `jcBlk4NH_R`: instance equations `hxtE`, `hcs`, `hF4`; installed parameter facts `hdef`,
+  `hprog`, `hsl`, `hlc`, `hls`, `hcn`, `hS`, `hnG`, `hLay`, `hk3`/`hk19`/`hk20` (all available at `jPk k` from
+  `InstK4.jcPkAt_*`, `jcPrec_at`, `hnG_shieldU1`, `PolyJ4.jcInst_defProg`, `shdU1_Pk0_kind`; wiring is a small
+  follow-up), and the cross-lane `hIO` (+ `ev`, `Xc4`) and IO slot fields.
+* **`WitCore.lean`** (`dbac60483`, root `ac60e389d`; gate j7c-g37 PASSED, 185 witnesses, SHA-256 `1fe27257a4243dd01ff557d3f404a417229dcce50babdc52a459871626bfb647`): Neon 05:16:00Z, finding 2,
+  option (iii). A false pair at distance `1025 = 1024 + 1` over `M`'s `2^12` columns; **`jcWit_exact`**: `256` uniform
+  indices accept it with probability EXACTLY `((2^12 − 1025)/2^12)^256` (`SoundColumnTest.column_miss_prob`), which is
+  `maskEps`'s proximity term; `jcWit_le_mask`, **`jcWit_lb`** (`≥ 2^-107`), **`jcWit_pos`**. Witness: sample `J ≡ 4095`
+  accepted; fixture `jcWit_fix_hit` (sample `J ≡ 0` rejected).
+
+### Finding 1, option (a): the sharper FS lift (design; Neon 05:16:00Z), for the next session
+Where `q·εmax` enters: `FSPathWide.chain_sound_wide_seq_step` applies `wideHit_prob_le_pos` with the per-position charge
+`posErr` (prover position: `εmax`; verifier position: its step error), and `posErr_sum_le` bounds the prover part by
+`k·εmax ≤ q·εmax`. But the named set at a prover position is `posBad ⊆ stepBad`, and `stepBad` (`FSWide.lean:500`)
+REQUIRES `C.ldec y = some (d, it)`, `C.traceBack P (ℓ + 1) d = some τ` and `s ≤ τ.length`. So a prover query whose
+traced-back chain is shorter than the window start `s` (or does not decode) names an EMPTY set and can be charged `0`.
+1. **Generic lemma (new closure file `JRunSoundClosure/SharpFS.lean`)**: `ChainEnc.LongQ C s ℓ P y : Prop :=
+   ∃ d it τ, C.ldec y = some (d, it) ∧ C.traceBack P (ℓ + 1) d = some τ ∧ s ≤ τ.length`; `posErrS` (= `posErr` but
+   `if LongQ P y then εmax else 0` at a prover position); `posBad_prob_leS` (same proof, the short case empty);
+   `posErrS_sum_le` (prover part `≤ q'·εmax` under `hlong : ∀ H, ((range (A.runLog H).2.length).filter (fun t =>
+   LongQ C s ℓ ((A.runLog H).2.take t) ((A.runLog H).2[t]!.1))).card ≤ q'`); and
+   **`chain_sound_wide_seq_sharp`**: `chain_sound_wide_seq_step`'s statement with the extra `(q' : ℕ) (hlong …)` and
+   conclusion `≤ q'·εmax + B + collBound (q + ℓ + 1) D + collBound (q + ℓ + 1 + 1) D` (collisions still at the total
+   `q`: negligible at `|D| = 2^256`). Proof: `chain_sound_wide_seq_step`'s with `posErrS`.
+2. Sharp twins (no edits to the originals): `fs_code_chain_ever_log_pos` → `fs_code_chain_sound_sched_log_pos` →
+   `mask_knowledge_chain_pos` → `JBlockM.evMJ_bound` → `jM_bound` (`jM_boundS` in the closure file), each passing `q'`,
+   `hlong`; the tower lane applies step 1 to `first_fs_adapt3`'s chain.
+3. `hlong` for block `k`'s replay twin: the replayed header and earlier-block verifier queries are chain items at
+   positions `< hdrLen ≤ s`, so their traced-back chains are shorter than `s` (on the run; collisions are already in
+   the bound's collision terms): `q' = qa + (block k's non-replay queries)`. Then restate `jcTot` with
+   `εM k := jMEps 34 23 q'_k` and evaluate: `≈ 26·qa·2^-106.37 + small = qa·2^-101.7 + small`.
