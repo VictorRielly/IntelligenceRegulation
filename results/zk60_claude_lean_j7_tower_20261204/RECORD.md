@@ -743,6 +743,12 @@ theorem exists.
   checks checks`), `tgt = ptarget.toK` (`tgt_exec`), `beta` = the draws; (b) `b2.target = nextTgt` outside
   `EvFirstAH` (`Vx.vxJ_folded_of_auth`); (c) the end lemma with `hW` (the later lane's shared weights module has not
   landed); then items 3-5.
+  Session 18 closing: `claude/lean-j7-fourcut` merged at 4d0124845 (conflict only in the root's import lines, both
+  kept), bringing the later lane's shared `LaterWeights.lean` (`dotK`, `eqP`, `eqW_eqP`, `dotK_generatorWeights`,
+  `dotK_maskTargetAdd`, `dotK_addPrefix`, ...) and `LaterNext.lean` (`batchClaim_dotK`, `nextVal_exec`); gate j7t-g45 on
+  the merged tree PASSED (4446 jobs, NONVACUITY OK 251, AXIOMS OK, advisory skipped; output SHA-256
+  `37eed1271414...`). For (c): `hW` at J's first rung = `batchClaim_dotK` on `b2` + `dotK_generatorWeights` +
+  `dotK_maskTargetAdd` + this lane's `addTerms` lemma (`dotK_addPrefix`), with the reading links from `RdExec`/`RdTgt`.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
