@@ -261,7 +261,9 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   adaptive heads carry exactly `k` items), `flatMap_items_le`, `stepsK_wd_le`. No new probability argument. Witness
   `JTowerSound.FirstAdapt.nonVacuity` (on `Adapt.lean`'s two-head chain `adHeads` returns `[true, true]` with `hnx`
   met at `s = 2`, and `[]` on a three-head output at `n = 2`). Rulings (Neon 02:53:00Z): `hsq` and "header absorbs not
-  hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts).
+  hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts). Commit `c97a7e439`, gate
+  j7t-g11 PASSED (4283 jobs, NONVACUITY OK 88, AXIOMS OK 819 modules / 35,028 declarations; output SHA-256
+  `e64faadd9899...`); Astra J10 PASS 03:07:44Z.
 
 * B4 seventh piece (session 6, `Widths.lean`, record item 3 (b)): **one width function `wJ`** for J's first-rung
   window: runs from `M`'s counter `cM` = `pr.ns` (M's `1, 2S+2, 64`), the bind's `wT` draws at **`cB = cM + 2S + 67`**,
@@ -279,7 +281,8 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `bindBlock` draws on the block transcript ITSELF (not a clone), so the block transcript's later squeezes continue
   from `cB + wT`; the gap run `g` must then be chosen to match the later rungs' first run (or B7 uses its own `W`).
   Witness `JTowerSound.Widths.nonVacuity` (a rung run with `m2 = 2` parses under the fixture's widths, with `m2 = 3`
-  it does not). No probability bound.
+  it does not). No probability bound. Commit `d65576ada`, gate j7t-g12 PASSED (4284 jobs, NONVACUITY OK 89, AXIOMS OK
+  820 modules / 35,085 declarations; output SHA-256 `1c361b9cf035...`).
 
 * B4 eighth piece (session 6, `AdaptEq.lean`): **`adaptHeads_eq`** / **`adaptHeads_eq_nil`**, the converse of
   `adaptHeads_next`: the adaptive heads ARE a list `hs` (at most `n` heads) when `nxt` returns `hs[i]` on the chain of
@@ -287,7 +290,12 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   This is the faithfulness step for the inclusion (d): with `hs` the verifier's executable heads (a function of the
   prover's output and the oracle) and `nxt` the verifier's next-item function, `first_fs_adapt`'s chain is the
   executable run's chain. Witness `JTowerSound.AdaptEq.nonVacuity` (on `Adapt.lean`'s chain the conditions hold for
-  `[true, true]` at `n = 3` and the heads are that list; `[true]` violates `hstop`). No probability bound.
+  `[true, true]` at `n = 3` and the heads are that list; `[true]` violates `hstop`). No probability bound. Commit
+  `1d8d32a40`, gate j7t-g13 PASSED (4285 jobs, NONVACUITY OK 90, AXIOMS OK 821 modules / 35,090 declarations; output
+  SHA-256 `387ae98b2d61...`). Root imports to add at merge: `...JTowerSound.FirstAdapt`, `...JTowerSound.Widths`,
+  `...JTowerSound.AdaptEq`. Scope note (Astra 03:03:38Z, closure lane 03:11:15Z): the run chain fixes `first` independent
+  of `G` while `firstBlock` takes `H`; the tower bounds are stated per oracle at `firstBlock (liftH G) ..`, so the final
+  specialization must pass `first := firstBlock (liftH G) ..` (or the closure lane's OC representation of it).
 
 ## Remaining plan (handoff for the next session of this lane)
 
