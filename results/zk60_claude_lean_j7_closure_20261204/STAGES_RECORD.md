@@ -503,3 +503,51 @@ Base: main line already merged (`94c11f553` is an ancestor of the head). `57d3bf
    gives `hqt`; `ShdIncSumAt` from `lsc`), `jcsp_inc_bound`, `εInOpen` (`CloseIn` inside `jcsOpenEvIn`).
 3. The `jrun_knowledge_stages` variant at the four-cut chain with `hIn`/`hOut` discharged (premises `JcsOpenBndIn`,
    `JcsOpenBndOut` named; `EpOkP` open; `vdChk_le` named); then S5.
+
+## Session 10 (2026-12-05): OUT-C composed; IN-C per-outcome facts (first piece)
+Base: main line current (origin `94c11f553` is an ancestor; nothing to merge).
+* `0ca098ef3` adds `Stages/ComposeO.lean`; `f58cc2540` root import only. Gate j7s-g17 PASSED (advisory skipped), NONVACUITY OK
+  158 owned typed witnesses, AXIOMS OK 889 modules / 36,754 declarations, standard axioms only; output SHA-256
+  103288b2137fb084a95f3431f9f151835c577d5a6d8a983f9a7393f2896f5ca3. Name scan: all 7 new names occur once.
+  **`jcsc_outc_bound`**: Pr[run accepts ∧ `JStageIOV` at `Lg := jcLg4`, `ev := jcsEv` ∧ `jcsOutRel` refused at `jcX4`]
+  ≤ `εOutOpen` + slot bound (`jcsf_sl_bound` at the real `stgFstO`) + define-draw bound + LogUp bound (`RunFSO`), at
+  `AO := jcProver Adv (jcsRepO … 26)`, for any `q ≥` AO's budget and `ℓ ≥` AO's operation count (premises `hq`, `hℓ`).
+  This is `hOut`'s event without `CensusOK` (larger), so `hOut` at `jcLg4` follows by `prH_mono`. Named: `hopen :
+  JcsOpenBndOut … AO id εOutOpen`, premise (d) `hb`, `hcanT`/`hshT`, `hfitT`; new instance facts `Vo.pub.ltab = 12`,
+  `Vo.pub.lt = 12`, `O.llo = O.ldo = O.ltab = 12`, `7 < |P0 slots|`, `hN`/`hN64`, slot degrees `< p`, `≤ dmax` (`hdeg`).
+  Helpers: `jcsc_outc_slots` (W16R2's `shd_outc_slots_run` with the R0 entrant replaced by per-reading alive define
+  states), `jcsc_outc_sum` (`OutCSum` from `lsc` by `shd_outcSum_of_lsc`; zero sum by `ssh_defAllB` slot 7 +
+  `shd_zsO_of_phi`), `jcsc_hinp` (census `B_out` half from `jcLg4` to the prover's log), `jcsc_vwLoc_FstO`,
+  `jcsc_prH_four`. Fixtures: `jcsf_sl_doom_fix`, `jcspo_lk_doom_fix`, `jcsc_lead_lt_one` (three leading terms < 1).
+* `28c52348b` adds `Stages/PerInC.lean`; `13965b550` root import only. Gate j7s-g18 PASSED (159 witnesses, 890 modules /
+  36,762 declarations, standard axioms; output SHA-256 c65386b3dd67bf2832bbe62d0ac1ea2a637905955baf3431330b909e1718c530).
+  Name scan: all 6 new names occur once. No probability bound.
+  **`jcspi_ios`** (IN-C's per-slot IO claims `StgClaimsIOS` at every reading: `.inp` from `StgClaimsEpS`, `.out` as claims of
+  the code-width slot loop's accumulator `accW` (`ssh_stSlotsLoop_mem`), true by the census (`hout`); readings agree by
+  `jcsu_rd_unique`/`jcsu_acc_eq`; replaces W16R2's `rsAccInc` route), **`jcspi_inc_trueAtC`** (`ssh_trueAtC_of_split`;
+  premise `hcI`: `csIO .inp = endpointClaim`, `rfl` at `jCsIOI … endpointClaim`), **`jcspi_inc_defAt`** (`ssh_defAtVC` at
+  `sshΦIC`, slot start a premise), **`jcspi_inc_termAt`** (`stgFR_termAtC` at `stgFstIC`; premise `hIOv`).
+
+## Remaining work order (start here next session)
+1. IN-C LogUp per-outcome fact, `jcspi_inc_lkAt` (J twin of `shd_hLI_of_rd_w16`, ~60 lines): `stgLkAtV_of_luInK` (RunStgShieldLuK)
+   ∘ `shdLuInAtK_of_slotsT` (RunStgShieldIncJoin) at `Dof := jcsiDataK … hdrLen xJ pos`, `Lv := jcsiLay …`,
+   `hd := shdIncHd … rH (hdrLen + 4 + 15)`; head: `stg_rd_head` + `vw_take` + `RunFSJ.jcsf_vwLoc_dataK` (`pos < hdrLen + 4`);
+   `hqt` per reading from `InCSat.jcsi_inc_qt` with `hz1`/`hz2` from per-reading alive define states at slots 1, 2
+   (`stg_def_zero_of_alive` + `vw_take` + `RunFSJ.jcsf_vwLoc_ΦIC`, as `ComposeO.jcsc_outc_slots`'s `hzk`); `hsum` =
+   `ShdIncSumAt`: `IncSum` from `JcsOpenInOk.1.2.2` (`lsc`) by `shd_incSum_of_lsc` (needs `Vi.lay = incLay Vi.pub 14`,
+   `tiLog = 12`, `vocLog = 17`, `lt = 12`; the claim's value `0` by `Fp2.toK_zero`), zero-sum row `Σ u = 0` from slot 3's
+   define polynomial (`ssh_defAll`-family at slot 3 + W16R2's `shd_zs_of_phi`, which is stated at W16R2's instance
+   `shdP_incV …`: either J's `Vi` is that instance (check `jRtInst`'s IN-C verifier) or port the lemma generically).
+2. `Stages/ComposeI.lean` (twin of `ComposeO`): Pr[`RunAcc ∧ JStageIOV ∧ ¬ jcsInRel` at `jcX4`/`jcLg4`, `tokX` inline as in
+   `RunPv.jcsp_inc_bound`] ≤ `εInOpen` + slot bound (`jcsf_sl_bound` at `stgFstIC`, `hostOf := stgHostIn`) + IN-C defs
+   bound + IN-C LogUp bound (`jcsp_inc_bound`'s, prover `jcProver Adv (jcRep … 0)`, ops `fun o : JOut => o.1.1`), with
+   `hcl : ∀ G, CloseIn … (jcLg4 … G)` NAMED (ruling (c); `jcsp_close_ext` moves it to the prover's log, as `jcsOpenEvIn`
+   requires it there). Census `.out` half: `JStageIOV`'s IN-C half gives the code loop at `jIncFrame …`; rewrite with
+   `jIncFrame_ops`, `jInHead_ops`, `runOps_append` (as `jcsr_inc_rd`'s proof) to get `hloop` at the trace reading
+   (its `ch` is `(Vi.headCh … (runOps hdr0)).1`, its records `recs` from `jIncVerify_ok`; equate with `JStageIOV`'s by
+   determinism), and move the truth from `jcLg4` to the prover's log as `ComposeO.jcsc_hinp` (`jCsIOI .out` reads only
+   `jXv`). `hIOv` for `jCsIOI … endpointClaim`: `cases cm` (`.inp` = `claimSem`, check it ignores `value`).
+3. The `jrun_knowledge_stages` variant at `Lg := jcLg4`, `ev := jcsEv`, `π := piB`, `pix0 := jcsPix0`, `tokX` inline, with
+   `hIn`/`hOut` discharged by `ComposeI`/`ComposeO` (+ `prH_mono` dropping `CensusOK`); named `JcsOpenBndIn`,
+   `JcsOpenBndOut`, `CloseIn` (∀ G), `vdChk_le`; `EpOkP` open.
+4. S5 (OUT-C after its head; consume `OutWire`/`Bookends`/`Readback` on the main line).
