@@ -920,3 +920,52 @@ with the per-window flip: for the escaping window `w`, `chain_flip_steps` on its
 from `α_w ≤ items(a_w)`, `items(b_w) ≤ β_w`), conclusion `qa·εmax + Σ_w B_w + collisions`; (a4) the two-window
 fixture on `FSChain.smallChain`. Window hround is required only for `α_w ≤ |τ| < β_w`, so `e_w := 0` outside the
 window and `B_w` is window `w`'s verifier terms alone.
+
+## Session 17 (2026-12-05): the record-field finding (option (A) ruled), RunFS (ruling (B) a1-a4) gated
+* Main line merged at `57991b9a1` (origin `7a074e1ec`, clean).
+* **Item 1, FINDING (coordination 06:42:26Z), no code.** The only installed `RunSteps` record is
+  `JHonest/WireVerify.runSteps` (private, at `Sig Layout PublicBlock`: `InSeg = StageSeg`, `JointProof =
+  DecodedOutAttachment`, so it does not type-check at `AsmJF`'s `jSig … (JInSeg Vi p) StageSeg Blk WideClaims (List
+  UInt8)`). At `H := liftH G`: `hst`, `hRb`, `hRs` are definitional; `hpos` (`posTag H`: two squeezes), `hdi`/`hdI`
+  (`decodeInstalledJInBytes H`: the retained frontier hashed with `H`), `hRd` (`decodeInstalledJBlock H`: `expand :=
+  RetainedFrontier.expand H tag (maskColumns g_k)`, `H`- and `k`-dependent; also a `layoutOk k` guard) and `hRo`
+  (`expandOut H`, attachment type) ask a `G`-INDEPENDENT function where the installed one reads the oracle: as stated
+  they are false whenever the hash matters (session 3's replay assumed oracle-free verifier components). `hE` is a data
+  equation on `PublicInstance.entry`. **Neon 06:45:00Z: option (A) APPROVED, this lane, right after RunFS**: the
+  replay's verifier components as oracle computations (`pos` by its two squeeze queries, `decIn`/`decFrame`/`decOut` by
+  J8's `RetainedFrontierOC.expandOC`, `expandOC_run`, budget `(2 + depth)·count`), run equations of the form
+  `(R G).pos = fun t => (posOC t).run G`; a Sig adapter (`StageSeg → JInSeg` by `decodeJointIn_shaped`;
+  `DecodedOutAttachment → List UInt8` by `att.bytes` / `decodeJointOutBytes_some`); `WireVerify.runSteps` exposed by a
+  public wrapper (Neon offers to add it on `sol/lean-j8`: post the exact signature); `hE` supplied by the installed
+  instance. These verifier queries are charged once in `B_w` under ruling (B).
+* **`RunFS.lean`** (`3e189a2b9`, root `7e805756d`; gate j7c-g45 PASSED, 4437 jobs, 242 owned typed witnesses, 973 modules / 38,856 declarations, SHA-256 `3e56ad32d5c178328a94a00a4ab486a26a994c8dc5a4431a786fbad5433d6baf`): items (a1)-(a4) DONE.
+  - (a1) `ChainEncF ι It Q D` (`start : ι → Q`, `startOf`, shared `link`/`ldec`), `toEnc c` (root `c`'s
+    `ChainEnc`, so every one-chain lemma applies), `traceBackF` (ends at ANY start, returns `(root, τ)`),
+    `traceBackF_of_traceBack`, `traceBackF_chain`; single start: `ofEnc`, `ofEnc_toEnc`, `traceBackF_ofEnc`; the
+    shared guess targets `tgtF` (`tgtF_eq`, `tgtF_card`), widths `wdF`/`nxF`, `widePtsF_injective`.
+  - (a2) `Wins` (data only: `root`, `inW` on a prefix's items, `St`, `s`, `heads`, `e`); `eF` (the error of the window
+    containing a traced step), `eF_le` (`≤ εmax` under `hdisj`: one prover query charged ONCE); `chgF` (charge: a
+    FIRST occurrence against a collision-free log, traced step's `eF`), `badF`, `badF_prob_le`.
+  - (a3) `forestOC` (the verifier recomputes listed chains `(root, heads)`), `fLen`, `eR`/`vTotF` (a step whose items
+    an EARLIER listed chain on the same root already hashed is charged `0`: a fork's shared prefix is free),
+    `chgF_chain_le`, `chgF_forest_le`, `chgF_sum_le`; **`run_chain_sound`**: premises `he`, `hdisj`, `hround` (only
+    for `τ` in the window), `hstab` (step-local, in the window), `hcov` (every step of window `w`'s chain after its
+    `s w` heads is in the window), `hwin` (each window's chain is a prefix of a listed chain on its root), `hℓ`, `hnV`,
+    `hB` (`vTotF ≤ B`), `hA : A.Bounded qa`; conclusion `Pr[∃ w, window w starts doomed ∧ ends alive] ≤ qa·εmax + B +
+    collBound (qa + nV) D + collBound (qa + nV + 1) D`. No replay of the prover is needed (the charge uses the traced
+    chain, which on a collision-free log with the chain's queries logged IS the verifier's own chain).
+  - (a4) fixtures on a two-root forest `tf` (`Bool ⊕ (Fin 64 × Bool)`, digests `Fin 64`), two windows on the SAME root
+    (`tfW`: first step / second step): `tfOnce` (the link after the start query is charged `1/64`, not the two windows'
+    `2/64`); `tfFixture` (the theorem at the one-query prover `tfA`, `qa = 1`, `nV = 3`, `B = 2/64`), `tf_event` (a
+    member at the oracle `tfH`: digest `1` after one head, `0` after two), `tf_bound_lt_one` (`19/64 < 1`).
+  - Limitation: one `Steps` for the whole forest (widths read off the step's first item).
+
+### Plan (ordered)
+1. Post `run_chain_sound` and the window-core interface (done in the coordination entry with this gate).
+2. Option (A) (Neon 06:45:00Z: RIGHT AFTER RunFS): oracle-computation verifier components for the replay
+   (`PosOC.posOC` first; then `decInOC`, `decFrameOC`, `decOutOC` via `expandOC`; a `jcRepOC` with run equations
+   `(R G).pos = fun t => (posOC t).run G` etc.), the Sig adapter, the public `WireVerify.runSteps` wrapper (signature
+   posted to Neon), `hE` from the installed instance.
+3. `M`'s window core from `SharpM`'s chain (`mask_knowledge_chain_posS` before its FS lift): root, `inW` (block `k`'s
+   M range), `St`, `e`, start-doomed and ends-doomed-implies-reject facts; then `Sc`/`Rel`/`Lk`/`IO` window cores;
+   then the re-assembly of `jrun_knowledge_JF` with `jcTot := qa·εmax + Σ_w B_w + coll`.
