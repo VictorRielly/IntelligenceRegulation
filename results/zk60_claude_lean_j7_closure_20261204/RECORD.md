@@ -371,3 +371,72 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
    `JcLenRep`); `jcContextOC`; `(first sc.1).replay` (pure); `jcLaterChainOC`; output `.getD tM`. Prove
    `JcTermRep` from `jTowerTerm`'s definition (`fr.2 = some Bk.proof` from `Bk.htd`), then `jcBlkRep_src` gives
    `JcBlkRep` from the deterministic facts only, and `jrun_knowledge_rep` loses `hblk`.
+
+## Session 6 (2026-12-05): `jrun_knowledge_blk` (R1 + R2 endpoint), the `JcBlk` inventory
+* Base: merged `origin/perf/zk-batch-optimizations` (`1cbf3e0ff` line: tower B4, four-cut Sc & Run, J8 stack) as
+  `c7c9f2e5b`, no conflict.
+* **`jrun_knowledge_blk`** (`Lib/SegmentRun/JRunSoundClosure/RunBlk.lean`, commit `886b20f3d`, root import only
+  `f95724e91`): `jrun_knowledge_rep` with `blkOC := jcBlkJ …` (= `jcBlkD (jInstJ …) (fun _ => 23) tags (jCfgV2 kOpen
+  nttLog) first bdig0 jcNBJ d0`, i.e. `jcBlkOC` over `jcSrcOC` and `jcTermOC`), `qb := jcQbJ …` (`jcQbD`,
+  `jcBlkOC_det_bounded`'s bound), `hblkB` DISCHARGED (`jcBlkD_bounded`), `hblk` DISCHARGED (`jcInst_blkRep` =
+  `jcBlkRep_det` with `hPm := jPk_hPm`, `hd := jcInst_hd`, `hnB := jcInst_hnB`, the theorem's own `hRs`, `hRd`).
+  Added parameter: `d0` only (the source part's over-cap default; never returned on traces). No new premise.
+  - `jcNBJ := jBlkLen (jInstJ …) (fun _ => 23) jCntA jCntH`: block `j`'s exact operation count.
+  - `jcInst_hd`: slots of every accepted block stage have degree at least one (`jDecFrame_shape` via `hRd`, then
+    `jPk_hgeom`).
+  - `jcInst_hnB`: `JcLenRep` at `jcNBJ` with EQUALITY (`blockRun_ops_length`, `jPk_hdefA`/`jPk_hdefH`, the decoder's
+    shape).
+  - Fixtures: `ncBlkD_bounded` (the constructed computation at `ncJP`, caps 0, bounded by `jcQbD`), failure fixture
+    `ncBlkD_not_bounded0` (the first `pb-run-*` absorb, 68 bytes, is asked). `jcInst_hd`/`jcInst_hnB` quantify over
+    accepted block stages at installed J (an inhabited `BlockRun` at installed J is the concrete `bi` step's).
+* Gate j7c-g13 on `f95724e91`: zk lean PASSED (98 owned typed witnesses; AXIOMS OK 829 modules / 35,381 declarations),
+  output SHA-256 `6769d3699883770c37065ca1e6190e77212a73f9753559c5c6aaaa46cbeeb9e1`.
+* **Inventory of `JcBlk`/`BlkInst` at installed J** (coordination entry 03:15:02Z): geometry, `M`, `hpolyC`, the
+  relation/lookup schedules and their acceptance-free facts have existing support (W16R2's `w16r2DR`, `schedOf_facts`,
+  `w16Rels_of_algGood`, `Help.HGdU1`, `Look.AlkU1`, …); to port: `hvR`, `hvH`, `hhr` (stated on the older `AccT`),
+  `hbr` (`hcov_u1` at output type `JOut`), `hdeg`, `hsq` (squeeze count of `jcRep`'s header: no lemma yet), `hAr`/`xtE`
+  (J's extraction vs the legacy `dXof`: no link to the tower's `VxJ`), `csX` on `.a`/`.h` (`tieCsX … (VxJ …)`).
+  FINDING 1: `JcBlk.hEval`/`JcBlk4.hEval` use `SlotEval`, unsatisfiable at a real block (L31-1). FINDING 2: the run
+  chain's `first` is G-independent while installed `firstBlock` takes `H`. Rulings 03:16:15Z: (1) SlotEvalN twins in
+  this lane (done below); (2) H-indexed `first` and per-block `S k`/`Lay k` (Astra 03:19:39Z: J's 26 block shapes are
+  pairwise distinct) go to a second agent (`BridgeH*`, `wt-lean-j7f`, branch `claude/lean-j7-fourcut`).
+* **InstGeo.lean** (`5b64973e4`, root `cd847c229`): `jcInst_hgeom` (`dmax := 64`), `jcInst_hdp`, `jcInst_hgt`,
+  `jcInst_hk` (34 functionals), `jcInst_hPm`, `jcInst_hrowsM`, `jcInst_pr` (`JMProf`, `S = 23`, from `hdrLen + 1389 ≤
+  2^20`, `hdrSq + 935 < 2^64`), `jPk_shape` (1258 / 819), `jPk_defOff`, **`jcNBJ_eq`** (installed cap = 1551 ops/block).
+  Gate j7c-g14 PASSED (99 witnesses), SHA-256 `0a4f545fc813aabaabc12f27a9fc2f26ca1aad31d56f8b919ce0d95018a9f678`.
+* **InstDef.lean** (`27b2546a1`, root `d9b472793`): `jcInst_hpolyC` (existing `defineS_polyC` via `jPk_cov`).
+* Merged `claude/lean-j7-fourcut` (`93c2167d7`, the four-cut lane finished; its remaining items are this lane's) as
+  `288576328`, no conflict.
+* **RunBlk4.lean** (`8b5c4086a`, root `977c87f1d`): **`jrun_knowledge_4b`** = `jrun_knowledge_4c` at `jInstJ`,
+  `jCfgV2`, `mS := 23`, `jDecFrame` (`hRd`), with `hblkB`, `hblk` (as in `jrun_knowledge_blk`) and `hdec`
+  (`jcDec_inst` from `hjp`, `hhl : (bi k).hdrLen = Rt.hdrLen bl k`, `ho0`) DISCHARGED. Gate j7c-g15 PASSED (103
+  witnesses; 834 modules / 35,509 declarations), SHA-256 `d6434c05ea32a667242394736ae07565f9be0e4d87c4bdd1e293e37df42680bd`.
+* **SlotN.lean** (`401979c80`, root `b4e4fb15a`): `blockSlotsR_terminalN`, `blockWinTR_blockWinRN`,
+  `block_terminal_knowledge_posRN`, `blockWinTJ_blockWinJN`, **`jblock_terminal_knowledge_posN`** (each its original's
+  proof with the cited lemma replaced; `BlockWinTR`'s acceptance supplies `CoreCanon` and the shape). Gate j7c-g16
+  PASSED (104), SHA-256 `5661ebfed1d503b9732f7c6f5d2f9cbc874829433e2410b520008b1614c46b2d`.
+* **Four-cut SlotEvalN wrap** (`1ef526bdb`, root `465bd1c9c`): `FourCut/ScN.lean` (`jblock_terminal_knowledge_pos4N`,
+  `jsc_bound4N`), `FourCut/EndN.lean` (`JcBlk4N` = `JcBlk4` with `hEval : SlotEvalN`, its terms, **`jrun_knowledge_4cN`**),
+  `RunBlk4N.lean` (**`jrun_knowledge_4bN`**: the installed endpoint over `JcBlk4N`). Gate j7c-g17 PASSED (107; 838
+  modules / 35,595 declarations), SHA-256 `c3565b427b303b5c74e2259c63731bb4e998eefb53981e53f1a07e1a3add62ea`.
+* **FourCut/First4.lean** (`11c87d088`, root `7d32f039c`): `jcTowerTrue_withIO`, `jcAt3`, **`jcEvFirst_atG`**
+  (`evFirst` at `atG` ↔ `evFirst` at the three-cut `jcAt3 bi csAH` when `csX4 = withIO4 … (fun cu _ _ rt => csAH cu
+  rt) Xc4`), **`jcHFirst_of`** (the tower lane's three-cut `hFirst` bound discharges the four-cut endpoint's `hFirst`).
+  Gate j7c-g18 on `7d32f039c` PASSED (108 owned typed witnesses; AXIOMS OK 839 modules / 35,602 declarations, only
+  the three standard axioms), SHA-256 `e343c7534605ec4c3446d0f996dddc9c019c9848c59851658900f4799a742c0d`.
+* Fixtures and their limits: `ncBlkD_bounded`/`ncBlkD_not_bounded0` (the constructed block computation at `ncJP`);
+  `w16shield_shape`/`jcInst_not_shape0`; `ncIr_eval`/`ncFp2_not_canon`; `ncNBJ_ne0`; `ncSlotEvalN_empty` (SlotEvalN at
+  an empty shape) / `ncOneSlot_pos`; `jcWithIO_inp`. None is a member of an installed block's bad event: no installed
+  `BlkInst4`/`JcBlk4N` exists yet.
+
+### Next for this lane (ordered)
+1. **The installed `BlkInst4`/`JcBlk4N` per block `k` at `S k`/`Lay k`** (plugs into the second agent's `BridgeH*`
+   wrapper when it lands; merge `claude/lean-j7-fourcut` again first). Fields: `jp := jInstJ … k`, `hdrLen :=
+   Rt.hdrLen bl k`, `jpos := |hdr| + 1`, `A := jcProver Adv (jcRep … (jcBlkJ …) o0 k)`, `msX := Link.msXof U tag L h64
+   23`, `csX4 := withIO4 U ev k (fun cu _ _ rt => tieCsX … (VxJ …) cu rt) (xc4J xJ)`, `F4 := maskedFX …` with slots
+   21/22 at the fourth cut, `Pb`/`Bp` (`shdU1_Pk0_eq_blkParams`, `shdP_w16Pub`), `xtE` (open: J's extraction),
+   `W2Good := W2GoodB`. `JcBlk4N` fields from InstGeo/InstDef plus the ports listed in the inventory (`hvR`, `hvH`,
+   `hhr` to `AccTJ4`; `hbr` at `JOut`; `hdeg`; `hEval` by `maskedF_slotEvalN`; `hsq` needs a squeeze-count lemma for
+   `jcRep`'s header).
+2. Then the numeric 97-bit sum with every probabilistic term instantiated (per-block zones separate). Per-block cap
+   numbers: `jcNBJ = 1551`; `jcQbJ` = `2 + 16 + jcSlotsB (jPk k) 0 1551 + 3·1551 + 12 + jcChainB` (to evaluate).
