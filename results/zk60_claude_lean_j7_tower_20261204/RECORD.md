@@ -1112,6 +1112,39 @@ theorem exists.
   by such a reader; check first how the closure lane's `ForestJ`/`WinSt` and the later lane's `IsLWinK` (`LaterKWin`,
   `lK_stabF` via `FirstFS.JFamEq`) read a statement through an absorbed digest, and reuse it. (2) the per-root cap;
   (3) item 4 (whole-chain fixture), B8.
+* Session 29 (merged origin at 039a6d2ec, claude/lean-j7-fourcut through 49cab0dac (LaterKWin2), claude/lean-j7-stages
+  through 7c33d0b0e (CBBind), claude/lean-j7-closure through 64de12d98 (TailRep); all clean). Neon 10:26:00Z ruled
+  OPTION (a) on the first-rung root split (bind window on the block root, first-rung window on `c_T`; closure B's
+  `CBBind`: `jwGood5`, the bind kind, `bnd k` any predicate, at assembly the bind window's event). Neon 10:33:00Z ruled
+  (a') for the later lane: `LaterKWin2.IsLWinK2` (head start `sHd`, entry start `sEnt`), generic in the schedule: the
+  tower lane's windows reuse it.
+  **Item 1 DONE** (`FirstVJ.lean`, commit 2d0279caf, gate j7t-g70 PASSED, SHA-256 5e0c47bc..ce40d): the verifier part
+  of `EvFirstAH` is fixed, `firstVJ tags L h64 Gm E n dA dH out` (decode through `jcDecTowerOC` at the expansion `E`,
+  then `checkAll` of the decoded rung's first `n` old columns' A and H openings at their own positions;
+  `firstVJ_bounded`: `E.q + (n(dA+2) + n(dH+2))`); `firstVJ_q` discharges `hqA`/`hqH`; **`batChain_JV`** is
+  `batChain_JW` at `expand := E.expandH (liftH G)`, `V := firstVJ .. C.later E P.G.a.checks P.G.a.codeLog
+  P.G.h.codeLog`, no named link.
+  **Item 2(i) first piece** (`BindWin.lean`, gate j7t-g71): the bind window as `IsLWinK2` at the schedule
+  `bindCs J P := [J.bindSub P]`: `bindCs_sk/and/rbr/eps/win`, `bindW_round` (hround), `bindW_e`, `bindW_stab` (hstab via
+  `lK2_stabF` and `bindW_fam`: `rd_bind` + `hdat_forest`, roots logged on the forest root by `root_logged_forest`).
+  **Session 29 NEXT (in order):** (1) the bind window's remaining facts at J: the constant window `a₁ := pr.hdrLen +
+  |jRootOps| + (2S + 69) + 4` (= `i0J pr o` on `GoodOJ`; `vSJ_ops_length`), `sEnt := a₁ - 1`, `sHd` := heads of
+  `vSJ ++` first three bind absorbs, heads `hd a := liftF P.key (stpHeads 0 (vSJ pr jo ++ bindAb o ++ [.sq wT]))` on
+  good shape, `hhd`/`hhdE` (the equality `|entries of the first sHd heads| = a₁ - 1`), `haR`/`hhR` by
+  `PosRd.haR_xOfJP`/`hhR_xOfJP` (positions `hdrLen`, `hdrLen + 10` below `sEnt`), and the window's EVENT `EvBindJ`
+  (`lK2_ev`: start not escaped, end escaped) = closure B's `bnd k`; its cover is trivial (`bnd` IS the event).
+  (2) the first-rung window on `c_T` (`IsLWinK2` at root `(some kOpen, startMsg firstOpeningProfile)`, schedule
+  `[childSub', BAT]` with hand-off): the child's statement `(x, θ)` must be read from the LOG at the absorbed `parent`
+  digest (c_T's first item absorbs `parent` = the plan chain's digest; plan absorbs the anchor's digest; anchor absorbs
+  the block chain's state after the bind's draws). Plan: a digest-chain reader `stOfParent P parent` (the block
+  header and draws whose chain digest, through the anchor and plan absorbs, is `parent`, found among the log's
+  queries; `Classical.choose`, default when none), its run equation (on the actual run it returns the block chain's
+  `childX`) and its family-form stability (the parent's preimage chain is asked before `c_T`'s first query, so it is
+  in the logged prefix of every family reading past entry 0); then `childSub'` = `JFirst.childSub` with `childX`
+  replaced by it, its `RbrWide` unchanged (`rungCSub_rbr`), the BAT from `First3`; the cover at `.first`:
+  `FirstFails ∧ ¬ EvBindJ → Ev_first ∨ EvFirstAH ∨ W2 extraction`, using `batChain_JV` (BAT alive at the end on the
+  accepting run) and the bind's end NOT escaped (batched claim false at the draws, i.e. the child's start dead);
+  ESTIMATE 800-1500 lines; (3) item 4 (whole-chain fixture), B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
