@@ -1541,3 +1541,64 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    `hpos` via `VSingG.vSingOCG_trp` + `VSing.hpos_of_posN` (hB from `VPathJ.pathF_full` + SrcSkip.jcSrcOCs_posOK +
    TermPos.jcTermOCH_posOK), `hrep`.
 3. The final assembly at `CBBind.jrun_rel_inst5` with `vOC := vOCJ …`, `hv := vOCJ_bounded`.
+
+## Session 30 (2026-12-05): the final assembly skeleton (FinJ, FinJH); FINDING 10 ruled (a-additive), WireVerifyH
+* Merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-stages`, `claude/lean-j7-tower` (up to date),
+  `claude/lean-j7-fourcut` (ca0ae1150, 0847b92db, ae24d1aa6; all clean).
+* **`FinJ.lean`** (`7264d6ff0`, root `c8ef4402c`; gate j7c-g75 PASSED, 4582 jobs, 387 witnesses, 1118 modules / 42,157
+  declarations, SHA-256 `0be6604b4a70bbaebd2aa907d26e8a5c0308f584aae3ded3d1bd0de087de8adb`): `vOCJs`, `bVJ`,
+  `vOCJs_bounded`, **`haccJ`** (hacc at `bnd := bndOf Ev`: bind windows by `BindEvJ.bindJ_cover`, the other twelve
+  kinds reduced to their window's own failure), **`jrun_J`** (`CBBind.jrun_rel_inst5` at J: `vOC := vOCJs`, `bV :=
+  bVJ`, `Xp := XpOf`, `nX := 56`, `hX`/`hpos` from ONE premise `hposN`, `εmax := max (sumRB ε) (sumT ε)` with `hF :=
+  CBForest.hF_JB`, `Ev := evWin`, `hEv := evWin_hEv`). Fixtures `fxBnd0`, failure `fxBnd1`. Stated at
+  `verifyReceipt` with V's (constant) entry: the pre-ruling form, kept as gated.
+* Neon 11:22:30Z ruled FINDING 10 option (a-additive); the worker lane (11:22:40Z) confirmed against
+  `verify_classify_run_with` (`st.transcript()`: keyed tagged transcript then the eight header absorbs = `clsStart`)
+  and asked that the final statement name `verifyReceiptH` / `entryAt`.
+* **`WireVerifyH.lean`** (`a4f5ba5ae`): `withEntry`, **`verifyReceiptH`**, **`entryAt`** (the deployed start),
+  `verifyReceiptH_entryAt` (at a fixed oracle, an instance whose entry is `entryAt … H` verifies as `verifyReceiptH`),
+  `iEH`, `iEH_transcript` (rfl), `iR/iB/iI/iBT/iJT_withEntry` (rfl), **`verifyReceiptH_adapt`**, `stagePub_inC`,
+  **`jRtI`** (JRt at `(iEH (entryAt …), iR V Ic, iI V)`, `Vi := V.input`; hstart with NO premise; premises only
+  `hhf`, `2^20 <= L`). Fixtures `fxAt_some`, failure `fxConst_fail` (no constant transcript equals the deployed start
+  at every oracle, via `fxStart_ne` at the constant oracles `zeroDig` / `fxD1`).
+* **`FinJH.lean`** (`3f4bcc913`): **`jrun_rel_inst5H`** (CBBind.jrun_rel_inst5's twin at an entry family `eH`: event
+  `verifyReceiptH`, relation and covers at `iEH eH`, hacc on `RunAcc` at `iEH eH`), `haccJH`, **`jrun_JH`** (FinJ's
+  assembly at `eH := entryAt base domain key hw s`: THE FORM OF THE J STATEMENT). Root `963533ede` (WireVerifyH,
+  FinJH); gate j7c-g76 PASSED (4584 jobs, 389 witnesses, 1120 modules / 42,189 declarations, SHA-256
+  `33f10c696c67f905a6d60908fbe63dba5bb2c1d7f1ffc9734b11187006ba8b35`).
+
+### The remaining named premises of `jrun_JH` (= `jrun_J`'s, at `iEH (entryAt …)`), with owners
+* (A) forest data, CLOSURE B: `C` (forestJ), `Stp` (stepsF at wRun, offsets 0 / offT), `Wd` (213 windows), `cR`,
+  `cT`, `hRT`, `hroot`, `ε`, `he`, `hdis`, `chs`, `hwin`, `ℓ`, `hℓ`, `nV`, `hnV`, `Bv`, `hB`.
+* (B) `hround` / `hstab` / `hcov` per kind: M, Sc, Rel, Lk, IO and the stage windows CLOSURE B (bRB_*); bind and
+  first rung THE TOWER LANE; later THE LATER-RUNG LANE.
+* (C) THIS LANE: `rep`, `hℓr`, `hposN` (reduced by `PosJ.hposN_J` to the invariant premises), `hrep`.
+* (D) THIS LANE: `hBr` at `iEH (entryAt …)`: steps 2-4 of the hBr plan with `jRtI` (step 1 done).
+* (E) `hcsIO` at `iEH (entryAt …)` and a G-independent `bi`: CLOSURE B's `CBIO.cbHcsIOW` is at BlkInst4 / atG;
+  needs the four-cut wrapper (Neon 11:22:30Z item 4), CLOSURE B with this lane.
+* (F) the twelve covers: `hcCen`, `hcInLk`, `hcOutLk`, `hcInSd`, `hcOutSd` (CLOSURE B), `hcFirst` (TOWER LANE,
+  FirstCtOrd under Neon's 11:28:00Z ruling), `hcLater` (LATER-RUNG LANE, LaterCovJ), `hcM`, `hcSc`, `hcRel`, `hcLk`,
+  `hcIO` (window cores' covers through CLOSURE B's kind wrappers).
+* (G) data to instantiate at J: `U`, `key`, `domain`, `V`, `Ic` (at `Vi := V.input` for `jRtI`), `base`, `hw`, `s`,
+  `hdr := clsHdrOf hw s`, `cx0`, `J := jInstJ …`, `nB := jcNBJ …`, `d0`, `tags`, `cfg`, `F := ExpandJ.jcFirstOCJ`,
+  `o0`, `ev`, `X := CBIO.jcXW …`, `fams`, `bi`, `fH`, `InSat`, `OutSat`, `π`, `ix`, `hlp := WinCvH.EvHlpJ`,
+  `lkIn` / `lkOut := WinStL.EvStLkJ`, `Xw` (then `Σ Pr[Xw w]` bounded per kind).
+* **`PosJ.lean`** (`4aab4b600`, root `6436e940a`; gate j7c-g77 PASSED, 4585 jobs, 390 witnesses, 1121 modules / 42,194 declarations,
+  SHA-256 `165bd744d8454cb12474332afe256b27e161dc025072f10a3257f46e131c0f60`): **`hposN_J`** (`PosN 56` of `vOCJ`'s log at
+  J's forest from `InvN`/`InvS`/`InvJ`, `hNew`, `hHdr`, `hIn`, `hB` only; position tag by `VPos.posOC_posOK`, the IN-C /
+  frame / OUT-C decoders by `KeysQ.*_keysQ` + `allQ_notKs_tag` + `posOK_allQ` under `hsep : ∀ k, Ks k → KeySep
+  V.maskTag k`). Fixtures `fxPosN_one`, failure `fxPosN_zero`.
+* Closure B posted `CBEvR` (11:31:00Z / 11:32:23Z: J's header parse under the run rule, gaps, item counts): NOT yet
+  merged here.
+
+### Plan (ordered, next session)
+1. Merge `origin/perf/zk-batch-optimizations` and `claude/lean-j7-stages` (CBEvR, the header parse), tower, fourcut.
+2. hBr steps 2-4 at `jRtI` (record "hBr plan once FINDING 10 is fixed"): `blockRunUn` + transfer of
+   `SrcSkip.jcInst_blkRepShieldS` to `iR V Ic`; G-indexed `hdecS` / `hfitB` from `RepInstP.jDecRef_pubJ`; `jcBrV` by
+   `jBr_of_hdrH` + `jhdrOK_of_replays` + `RepOC.jcRepOC_runH` + `VInJ.vOCJ_proj`, at `E := iEH (entryAt ..)` (the form
+   `FinJH.jrun_JH` takes).
+3. Item 2 rest: `Inv` / `InvN` / `InvS` / `InvJ` and `rep` (run root heads = closure B's parse; c_T chains by
+   `HListG`; anchor / plan roots), discharging `hposN_J`'s `hNew` (`VPos.jcNewOC_posOK`), `hHdr` / `hIn`
+   (`VPos.jOpsOC_posOK`, `VInJ.jcIn_full`), `hB` (`VPathJ.pathF_full` + `SrcSkip.jcSrcOCs_posOK` +
+   `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG`); `hrep`; `hsep` at J's keys.
+4. The four-cut `JRelD4` twin (Neon 11:22:30Z item 4) so `CBIO.cbHcsIOW` discharges `hcsIO`, with closure B.
