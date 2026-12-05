@@ -1164,3 +1164,125 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    pinned vectors in its tests for RUNG_G/M125); J's run key, kOpen, kJoint and tower tags still to be located
    (Lean: WireVerify `V.maskTag`, `V.tags r`, `V.blockKey`); no Python blake3 module on the Mac: a small pure-Python
    BLAKE3 checked against the pinned vectors is the route.
+
+## Session 22 (2026-12-05): item 3 first piece (VPos), item 4 first piece (RepInstG)
+* Main line merged at `8ad5a4b85` (origin `5d7f06a2c`, clean).
+* **`VPos.lean`** (`d6ccd64b1`, root `59d3cd479`; gate j7c-g60 PASSED, 4493 jobs, 298 witnesses, 1029 modules / 40,221
+  declarations, SHA-256 `f1cc5e54c6b6d88a2381a16b895c758c2ba11be8e71ea0f852cb0dbe4a41a175`): `PosOK` (ChgJ's `hpos` for
+  one log segment after a prefix), `repAt_mono`, `posOK_mono`, `posOK_nil`, `posOK_all`, `posOK_ldec`, `shiftX`,
+  **`posOK_append`** (segments compose; counted positions shifted, cards add), `chainOC_queries_snoc`, `posOC_posOK`
+  (position tag: `X = range 2`); on `forestJ`: `posOK_keys` (keys outside `Ks`: none counted), `forestJ_link_std`,
+  `step_posOK`, **`jOpsOC_posOK`** (transcript replay of the chain's next items: no counted position; afterwards at
+  position `m + |ops|`, chain queries logged = the `hrep` side), **`jcNewOC_posOK`** (start query non-link, position 0).
+  Fixture: `fxV_ok` / `fxV_fail` / `fxV_counted`.
+* **`RepInstG.lean`** (`453cd3782`, root `65ed58a84`; gate j7c-g61 PASSED, 4494 jobs, 299 witnesses, 1030 modules / 40,238 declarations, SHA-256
+  `c4a6444eff803d38e9e514b7c7ccd6ce0939d4f4ea2e94f7acec84d6ac19b9fc`): `JDecRef` (the frame decoder
+  REFINES `jDecFrame` at a per-oracle, per-block expansion `ex G j`; accepted decodes only), `jDecRef_of_eq` (implied by
+  RepInstH's equation), `jcInst_hdG`, `jcInst_hnBG`, `jcInst_hdHG`, `jcInst_hnBHG`, `jcInst_srcRepHG`,
+  **`jcInst_blkRepHG`** (`JcBlkRepH` at J's installed instance under `JDecRef`), `jDecFrame_pub`,
+  **`decodeFrame_pub_ref`** / **`jDecRef_pub`** (the installed decoder meets `JDecRef` at block k's geometry, extent
+  limits, `blockTowerCap`, expansion `RetainedFrontier.expand (liftH G) V.maskTag (maskColumns g_k)`; NOT an equation:
+  the installed decoder refuses on `layoutOk = false` or `k >= blocks`). Fixture `fxRef_none` / `fxRef_ne`.
+* KeySep's deployed-constant check landed (worker lane 08:38:02Z): HOLDS at J; Ks = {run key, kOpen, kJoint}; 30 tag keys
+  outside; caveat: the Lean `V.tags r` to Rust role correspondence was not re-derived.
+* nX = 54 verified: segment 0 (IN-C) + 26 blocks (`JGeom.blocks`), two squeezes each (56 if vOC decodes OUT-C too).
+
+### Plan (ordered, next session)
+1. Instance link for RepInstG: `(V.blocksAt k).P.geom = (jPk .. k).geom` (a premise at assembly, or found among the
+   public-instance facts), so `jDecRef_pub` feeds `jcInst_blkRepHG` (JDecRef's `g` must be jPk's geometry).
+2. Item 3 continued: query-level twins for the block computation: `jcSrcOC`'s log = `jOpsOC t0 (prefix of jcPreOps)`'s
+   log (transcript only; then `jOpsOC_posOK` applies with `m` = the block's position, repeats are RepAt);
+   `jcTermOCH`'s log filtered by key in `Ks` = `jOpsOC` of its tower ops (Merkle / tower tags outside Ks by KeySep;
+   hand-offs as `NIt.rekey` items need a `jOpsOC_posOK` twin for the rekey step).
+3. Decoders' keys: every query of `decFrameOC` / `jDecInOC` under a tag key (all via `liftHashOC` inside
+   `RetainedFrontier.expandM` / `decodeM`; prove an `AllQ` closure under bind and instantiate along their definitions),
+   then `posOK_keys` with KeySep's named premise (tag keys outside Ks).
+4. The single-pass `vOC` (jcRepOC's loop extended to every block, all JOuts collected) with `rep G := [(run root,
+   lifted ops)] ++ tower/stage chains`, `X` = the 27 position tags' positions (card <= 54), `bV` from
+   `jcRepOC_bounded`'s terms; then `hpos`/`hrep` by `posOK_append` over the segments.
+5. Item 4 rest: `X` / `Xc4` read from the oracle replay's log (twins of `jcX4` / `jcLg4`) for `hcsIO`; item 5 (forest
+   data on ForestJ with the window lanes' plug-ins, WinBF / WinStS now posted).
+6. QUEUED ON NEON'S RULING (tower lane FINDING, log 08:50:54Z, relayed by the coordinator): `FourCut` `D4R.jcRJ` fixes
+   the source code's coordinates at `Fin (2^20)`, but J's first-rung code also encodes 275 pads (`Fin (2^20 + 275)`),
+   and `RoleTie.hFirst_of_srcJ` needs both codes on one coordinate type. Recommended option (a): a new-file twin of
+   `jcRJ` at `μ := Fin (2^20 + 275)` with `ρA := FirstJ.layX hle (jcLayA kr Q)`, `ρH := FirstJ.layX hle (jcLayH kr Q)`
+   and J's padded GF code (tower branch `claude/lean-j7-tower` `9dbff40de`; `FirstJ.jcCoefJ_layX` matches the tables;
+   J's JFirst instance gated: `FirstJ.jfJ` / `jfJL`, `jfJ_hW`, `jfJ_tabJ`, `jfJL_hW`). Not started: waits for the ruling;
+   does not block items 1-5.
+
+## Session 23 (2026-12-05): jcRJ's twin at J's padded code (D4RX), the geometry link (RepInstP), a FINDING on item 3
+* Merged the main line (`299b4d5ab`) and `claude/lean-j7-tower` (`066cfc860`) at `13cb5aecf` (clean).
+* **`FourCut/D4RX.lean`** (`4a2596662`, root `544d98ffa`; gate j7c-g62 PASSED, 4500 jobs, 305 witnesses, 1036 modules /
+  40,388 declarations, SHA-256 `fb3db30a1a4081db5e7c782c4eece58f5c6ac2c89c64c31e5307ca2e9ad8c51a`), Neon's 08:54:00Z
+  option (a): `jcPtJ`, `twoAdicRoot21_toGF`, `jcPtJ_eq`, `jcPtJ_inj` (J's `2^21` points distinct); `extCode_encLin`
+  (generic `ExtCode` for coefficient-row `encLin` codes), `jcEncGJ` / `jcEncKJ` (J's padded code over GF / K),
+  `jcPtsK_eq`, `jcEncKJ_ptsK` (the tower's `encLin (ptsK 21) (coefForm _)` is `jcEncKJ`), `jcEncJ_ext`,
+  `jcEncJ_ext_radius` (radius 524150); `jcRJX` (twin: `ρA/ρH := FirstJ.layX jcHle (jcLayA/H kr Q)`, `encG := jcEncGJ`),
+  `jcRJX_hρA`, `jcRJX_hVA`, `jcRJX_pad`, `jcCoefX`, `jcRJX_coef`; `jcRJX_tie`, **`jcRJX_hFirst`** (hFirst_of_srcJ with
+  ExtCode discharged), **`jcRJX_atG_src`**. Lesson: statements at the literal `2^20 + 275` whose defeq check unfolds
+  `encLin` hit maxRecDepth (Fin.foldr over 2^20); prove generically and instantiate.
+* **`RepInstP.lean`** (`49db91d69`, root `a3a99a1bc`; gate j7c-g63 PASSED, 4501 jobs, 306 witnesses, 1037 modules /
+  40,397 declarations, SHA-256 `8863878c06fdda577a265f66afbff465f21521aa2e8107dca89ddabc95e7843e`): `JGeomJ`,
+  `shieldPublic_geomJ` (holds at `shieldPublic P R` by definition), `jDecRef_pubJ`, `jcInst_blkRepPub`,
+  **`jcInst_blkRepShield`** (JcBlkRepH at the installed public instance, no premise). Fixture `fxBump_fail`.
+* **FINDING (item 3), posted 09:10:18Z, awaiting Neon's ruling**: `jcSlotStepOC` absorbs pb-term unconditionally after
+  `jcScVerifyOC`; on an early sumcheck exit that query is a link at the stopped transcript, not the run chain's next item
+  (`fullOps` lists all rounds then `termOp`), so the planned twin "jcSrcOC's log = jOpsOC t0 (prefix of jcPreOps)" is
+  false on rejecting oracles (at most one per block). Options: (a) count it in X H (nX up to 80); (b) per-oracle
+  deviation chain in rep H (charged inside B); (c, recommended) new skip-on-error twin of jcSlotStepOC / jcSlotsLoopOC /
+  jcSrcOC with the same run (the error value does not read the post-pb-term transcript), JcSrcRepH by the run equation.
+  The terminal part (jcTermOCH: FirstOC F's rep, later chain, early exits) needs the same check; not done.
+
+### Plan (ordered, next session)
+1. Read Neon's ruling on the 09:10:18Z FINDING. Under (c): new file with `jcSlotStepOCs` (skip pb-term when `sv.1` is
+   an error), `_run` equal to `jcSlotStepOC`'s (case on `sv.1`; `jcJSlotStepX` reads `t6` only in `pure`), loop and
+   `jcSrcOCs` twins, `JcSrcRepH` for the twin from the run equation, `jcBlkRep_ofH_term` with the twin; then the log
+   lemma: for every H, ∃ pre <+: jcPreOps, the twin's log = `(jOpsOC t0 pre).runLog H` (needs per-OC log lemmas:
+   `jcOpsN` = `jOpsOC` of `take`, `jcSqOC` = `jOpsOC [squeeze]`, `jcAbOC` = one absorb, `jcChVecOC`, the sumcheck loop
+   a prefix of `scOps`), then `jOpsOC_posOK` gives `hpos` with no counted position.
+2. Same audit of the terminal part `jcTermOCH` (deviations after early exits; F's rep queries need a premise on the
+   FirstOC, discharged at J's `jfJ`).
+3. Decoders' keys (`decFrameOC` / `jDecInOC` under tag keys), then `posOK_keys` with KeySep.
+4. Single-pass `vOC`, `X` (27 position tags, card <= 54), `bV`; `hpos`/`hrep` by `posOK_append`.
+5. `X` / `Xc4` for `hcsIO`; forest data with the window lanes' plug-ins.
+
+## Session 24 (2026-12-05): terminal audit, KeysQ, SrcSkip (ruling (c)), RelInstB (FINDING 5 ruling (b))
+* Merged the main line (`4046d885a`) at `7572419a4` (clean).
+* **Item 1 (terminal audit), no code**: `jcTermOCH` has no query after a failure (every exit is `jcOBind` /
+  `jcOGuard` / a match returning `.ret none`; bind, context, first replay `jcFirstReplayOC`, later chain). Only Merkle
+  queries come after a failed check inside a step (column authentications before the position test), and those are
+  under tag keys. On `none` the block uses `term := tM` for both the terminal and `jTowerOps`. No twin needed.
+* **`KeysQ.lean`** (`01834e057`, root `a3bf28d05`; gate j7c-g64 PASSED, 4509 jobs, 314 witnesses, 1045 modules /
+  40,558 declarations, SHA-256 `023d8b7db6b75c47e348edd8543c3908400b97a10ee79938f98e49ffe0a6dd56`): `AllQ`,
+  `allQ_bind/mono/log`, `KQ`, `TagK`, `RoleK`; `expandM_keysQ`, `decodeM_keysQ` (generic over the monad, `open
+  private`); `expandOC_keysQ`, `decodeOC_keysQ`, `decFrameOC_keysQ`, `decInOC_keysQ`, `jDecInOC_keysQ`,
+  `decOutOC_keysQ`, `jcAuthOC_keysQ`; `allQ_notKs_tag`, `allQ_notKs_role` (under `KeySep`), `posOK_allQ`. Fixtures
+  `fxTagK_sep`, `fxKeys_ok`, `fxKeys_fail`, `fxLegacy_nosep`. Mounted in Batch 32.
+* **`SrcSkip.lean`** (`7c10cb6e9`, root `c9eb1eafd`; gate j7c-g65 PASSED, 4510 jobs, 315 witnesses, 1046 modules /
+  40,644 declarations, SHA-256 `596246d67956a70cc1bf966ddd9664c7d8f8fac11620ffccfeeaedaf8d71157e`): twins
+  `jcSlotTailOCs`, `jcSlotStepOCs`, `jcSlotsLoopOCs`, `jcSrcOCs`; run equations against the originals
+  (`jcSlotStepOCs_run_eq`, `jcSlotsLoopOCs_run_eq`, `jcSrcOCs_run_eq`); budgets unchanged; `RepP` replay algebra
+  (`repP_bind` etc.), `jcSrcOCs_log` (log = `jOpsOC t0` of a prefix of `jcPreOps`), `jcSrcOCs_posOK` (no counted
+  position), `jcInst_blkRepShieldS` (JcBlkRepH at shieldPublic with the twin, no premise). Fixtures `fxTail_ok`,
+  `fxTail_fail`. Lessons: (1) make replay predicates STRUCTURES, not defs (a def unfolds into `runLog` evaluation on
+  mismatch); (2) never use `id` as an output map (lazy delta then evaluates `jOpsOC` on concrete op lists, whnf
+  timeout); use `fun t => t`; (3) chain proofs in layers with run values as VARIABLES (`repP_slot5`, `repP_slot3`,
+  `repP_srcHdr`, `repP_srcLoop`).
+* **`RelInstB.lean`** (`aacf1f43e`, root `9ef1236d3`; gate j7c-g66 PASSED, 4511 jobs, 316 witnesses, 1047 modules / 40,653 declarations,
+  SHA-256 `ab8c2b55c2c0c732c7f04b92a59f3bb9a8147de9e273736d1a72b3cdea16973b`): `jwGoodB hlp` (rel := ¬ evRel ∧
+  ¬ hlp k, lk := ¬ (evLk ∧ ¬ hlp k)), `goodB_split`, `jwGood_of_goodB` (any `hlp`), `jrelD_of_goodB`,
+  `jrun_rel_instB`. Fixtures `fxNarrow` + RelInstR's engine fixture.
+* Answer to the worker lane (09:36:27Z): `Stages/InstJ.jcsj_hIn/hOut` do NOT transfer to the oracle replay by value
+  equations: their events read logs (`jcX4`'s cut, `epxAt` over `jcLg4`, with the oracle-free `decIn0`), and `hRi`
+  fixes an oracle-free decoder before `G`. Recommended (c) via a filter lemma (readings invariant under non-Ks
+  entries, KeysQ) plus a G-indexed decoder in `jcPreR`'s twin.
+
+### Plan (ordered, next session)
+1. Read Neon's rulings on FINDING 6 (stage terms) and any J10 notes on KeysQ / SrcSkip / RelInstB.
+2. Item 3 rest: terminal part's `PosOK` (bind's four absorbs and draws = next items of `jTowerOps` from `tM`; the
+   anchor, tower-plan and first-opening chains as new roots via `jcNewOC_posOK`; Merkle queries via `posOK_allQ`
+   with `jcAuthOC_keysQ`/`decodeOC_keysQ`); the `RepP` algebra of `SrcSkip` applies to the transcript parts.
+3. Item 4: single-pass `vOC` (with `jcSrcOCs`), `bV`, `X` (27 position tags, `nX <= 54`), `hpos`/`hrep` by
+   `posOK_append`; `X` / `Xc4` for `hcsIO`; forest data (C, chs, hwin, hB, per-root hF via `WinF.hF_of_kinds`,
+   `stepsK` with per-key offsets and `LaterWidths.wJL`); instantiate `jrun_rel_instB` with `hlp := EvHlpJ`
+   (window-cores `WinCvH`).
