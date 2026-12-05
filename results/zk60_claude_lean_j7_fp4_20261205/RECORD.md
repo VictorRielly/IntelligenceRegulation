@@ -86,6 +86,54 @@ terms with a stated bound). Later sessions:
    messages (fold messages and folded rows become K4), receipt and time counts; only after the bounds, and Rust
    only by separate decision.
 
-## 2. Log
+## 2. Session 1: what is proved
 
-(entries below are filled from the actual gate outputs)
+All files under `formal/ZK60Formal/Lib/SegmentRun/J100/`; each exports `nonVacuitySpec`/`nonVacuity` in its own
+namespace. No existing file changed; no root import added (that is a separate labelled commit, on request).
+
+| File | Content |
+|---|---|
+| `Fp4.lean` | `K2 = GF[U]/(U^2 - 7)`, `u2_not_sq` (U is not a square in K2), `K4 = K2[V]/(V^2 - U)`, `card_K4 : Fintype.card K4 = gP ^ 4` (through `Nat.card`), `ringChar_K4 = gP`, `e4` with `e4_apply` (the coordinates `(v0.1 + U v0.2) + V (v1.1 + U v1.2)`). Fixtures: `((0,0),(1,0))` reads as `V4`, `V4^2 = U2`; `((1,0),(0,0))` reads as `1`, `1·1 ≠ U2`. |
+| `Chal4.lean` | `chal4` (two squeezes), `chal4_prob_le` (bias `(1 + p/2^128)^4`), `chal4Rows` (challenge `i` from squeezes `2·eR i`, `2·eR i + 1`), `chal4Rows_prob_le` (bias `^(4w)`), `chal4_K4_prob_le` (`≤ 3/2`). Fixture: at K4 the all-zero squeezes read as `0`; the event `chal4 b = 0` has positive probability; bound `(1/p^4)·b^4 < 1`. |
+| `Budget100.lean` | The evaluated budget (below). |
+| `TowerK4.lean` | `rungRdCode4`/`rung_rbrWide_code4` and `lbaseRdCode4`/`lbase_rbrWide_code4`: the generic `rung_rbrWide`/`lbase_rbrWide` with the Chal4 derivations (widths `wE = wR = wL = 2`, `wB = (1 + 2t)·2`), errors exactly `Budget100.rungErr4`/`baseErr4`'s form; `lkSt3_rbr_K4` (LogUp's rounds over K4, `N < p`). Fixture: the field of 16 elements, one-point code, every premise of `lbase_rbrWide_code4` discharged, honest run alive, doomed start at target 1, error `< 1`. |
+
+### The budget (`Budget100.lean`)
+
+Unit `u120 n = n·2^-120`. Per-round bounds, every one a Lean error expression at J's parameters:
+
+| Term | Lean expression | Parameters (source) | Bound |
+|---|---|---|---|
+| block first rung | `rungErr4 firstRungV2` | 2^21 code, radius 524150, 275 checks (`B6bTowerGeom.lean:158`) | 60 |
+| block W2, W3 | `rungErr4 w2V2`, `rungErr4 w3V2` | `:163`, `:168` | 47, 62 |
+| block BASE | `baseErr4 baseV2` | `:172` | 50 |
+| J source, W2, W3 | `rungErr4 ZK60.J.sourceRung/w2/w3` | `JGeom.lean:120-128` | 62, 1519, 3248 |
+| J BASE | `baseErr4 ZK60.J.base` | `JGeom.lean:131` | 2167 |
+| bind (block, J) | `bindErr4 wT`, `wT ≤ 2^59` | | 1 |
+| mask, Q_M = 261 | `maskEpsQ (K := K2) 34 23 261` (`maskEpsQ_256` is `maskEps`) | `Budget97`'s 34, 23 | 3004 |
+| LogUp | `lkErr4 n`, any `n = N + 2M ≤ 2^40` | | 1 |
+| IN-C, OUT-C at q = 0 | `jsoEpsIn 0`, `jsoEpsOut 0` (unchanged) | `BndI`, `BndO` | 66561, 61441 |
+
+* **`c100_le_eval`: C ≤ 450,610·2^-120 = 2^-101.218, plus the symbolic rest** (`Σ_k (εSc k + εRel k) + Σ_k εIO k +
+  εStg`, the slot sumchecks, define draws, IO, census and stage windows, unchanged by this variant and not
+  instantiated at J in Lean). `c100` is `Budget97.jcTot` of the named terms plus `εStg`.
+* **`c100_le`: C ≤ 2^-101** when that rest is at most 2^-104 (total ≤ 516,146·2^-120 = 2^-101.02). The cost analysis
+  estimates Sc ≈ 2^-112.2 and define draws ≈ 2^-110.8 for the whole run; IO, census and stage are not evaluated
+  anywhere yet.
+* **`coef100_le`: per-query coefficient ≤ 203,757·2^-120 = 2^-102.36 ≤ 2^-100** when the symbolic caps
+  `ε_Sc + ε_IO + nR·ε_Rel` are at most 2^-104 (evaluated part 138,221·2^-120 = 2^-102.92). `coef100` = a block root's
+  caps `Σ bkCap` (`WinF.sum_bkCap`) + every tower window's cap + the openings' `(4,259,841 + 3,932,161)/2^126` per
+  query. It bounds `RunFS`'s `εmax` for any root holding at most one window of each kind (`WinF.hF_of_kinds`'s
+  shape); that shape is assumed, not proved here.
+* **`m256_gt`** (failure fixture): at Q_M = 256, `78·maskEps 34 23 > 2^-101`, so the Q_M change is needed.
+* Added premises (numeric, no conclusions): `wT, wTJ ≤ 2^59` (bind claim counts), `n ≤ 2^40` (LogUp count; makes the
+  analysis's assumed T_d irrelevant), and the 2^-104 bound on the symbolic terms.
+
+### What these theorems do not yet say
+
+The budget evaluates the per-round error EXPRESSIONS. `TowerK4` proves the rung and BASE rounds sound at those
+errors with the K4 derivations; the bind at K4, the code-chain sub-protocols (`rungCSub4`, `lbaseCSub4`), the mask
+sub-protocol at `nQ = 261`, the LogUp FS twin (three width-2 rounds) and the J composition at K4 are later sessions
+(plan §1(d)). Until then the installed Fp2 statements are the only ones about the protocol, and C at J stays ≈ 2^-96.15.
+
+## 3. Log
