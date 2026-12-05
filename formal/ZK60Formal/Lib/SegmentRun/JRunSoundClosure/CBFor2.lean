@@ -2,7 +2,7 @@
 D102 step 7, J7 closure B (item 3, the forest data's generic parts): **disjointness with an unbounded last segment,
 the listing of one chain per window, and the verifier's charge `Bv`**.
 
-* **`hdis_of_ranges_top`** (Neon's note on `CBForest.hdis_of_ranges`): segments whose item ranges are `[lo a, hi a)`,
+* **`hdis_of_ranges_top`** (the coordinator's note on `CBForest.hdis_of_ranges`): segments whose item ranges are `[lo a, hi a)`,
   except one TOP segment `t` with range `[lo t, ∞)` (OUT-C, the run's last segment) whose start is at or above every
   other segment's end, never hold together;
 * `chsW` (the listing: one chain per window, `(Wd.root w, Wd.heads w o)`), **`chsW_hwin`** (`hwin` holds by
