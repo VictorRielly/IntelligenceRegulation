@@ -805,6 +805,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TermRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstGeo
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InstDef
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HdrSq
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HdrRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunBlk4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SlotN
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.ScN
@@ -814,6 +816,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.First4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.AlgJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.HbrJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.EvJ4
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.PolyJ4
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.AHJ4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.OutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.InC
@@ -834,6 +838,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.Pfx
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.End
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Base
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Run
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.First
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.Br
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BridgeH.BlkM
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
@@ -891,6 +898,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.NxtDet
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ChildW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.RbrSplit
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Hand3
+import ZK60Formal.Lib.SegmentRun.JTowerSound.First3
+import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt3
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
@@ -900,3 +909,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.ShieldSample
 import ZK60Formal.Lib.SegmentRun.JHonest.NativeRefusal
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackCensus
 import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackBlock
+import ZK60Formal.Lib.SegmentRun.JHonest.ReadbackEndpoints
+import ZK60Formal.Lib.SegmentRun.JHonest.RunReplay
+import ZK60Formal.Lib.SegmentRun.JHonest.EmittedBlockStep
