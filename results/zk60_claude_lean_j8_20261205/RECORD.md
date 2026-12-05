@@ -113,7 +113,7 @@ Then the refusal cover (probability bound with witness and a failure fixture of 
   `SlotsCanon`); `8db5ec6d3` root import line only. Single-file check `j8c-c2` clean. Gate `zk_j8c-g4.out` PASSED (SHA-256
   `e28e6f6560abab9d49155b732f1590de69381b480164d769a8f7f9dedf94c2f4`, 4,592 jobs, 397 witnesses, 1,128 modules / 42,414 decls, standard axioms only).
 
-## Plan from here (session 3)
+## Plan from here (session 3) [superseded, see session 3 log]
 
 1. OUT-C twin: `outcSegProps` (as `incSegProps`, no token) + `emitJOut_readbackN1` from `emitJOut_readbackI` /
    `emitJOut_readbackPub` with `CoreShape` from `writeJOutFrame_cuts`' validate result (g's `maskPath` = 12 and
@@ -125,3 +125,59 @@ Then the refusal cover (probability bound with witness and a failure fixture of 
 5. Instance facts at `shieldConfig`: `DimOf` at `shdP_stgDim` / `shdP_epDim`, and `TableOk` at `inOfWitness` /
    `outOfWitness`.
 
+## Session 3 log
+
+- Main line `e521d69e1` merged first (`58004a139`, no conflict).
+- `fa9342e43` `JHonest/WriterShapeOut.lean` (item 1, the OUT-C twin): `outcCuts`, `outcSegProps` (route (b): `EndPaths`,
+  `CoreCanon` of M/A/H, `FirstColRoot` of M/A/H at the installed openers), `emitJOut_readbackN1` (= `emitJOut_readbackPub`
+  at the installed openers with `hSegProps`, `hgt`, `hdom` discharged; `CoreShape`/`hgt` by route (a) from
+  `writeJOutFrame_cuts`' validate result). Interim premise `SlotsCanonOut`.
+- `f3beb36aa` `JHonest/SlotCanonLaw.lean` (item 3, SlotsCanon ruling): `DataCanon` (a law of the slot data: scalar,
+  round strategy (`WCanon`) and terminal words canonical at every input); `scProve_canon`, `slotProve_sp`,
+  `jStSlotProve_canon`, `value_canon` (the selected terminal's value is canonical for every terminal and pair),
+  `ownSlotData_canon`, `ownedAdvance_canon`, `proveLoop_canon`; `slotsCanon_of_data` / `slotsCanonOut_of_data` discharge
+  both interim premises; `slotData_canon`: the installed `ConcreteSlots.slotData` satisfies `DataCanon` at every input;
+  `emitJIn_readbackN2` / `emitJOut_readbackN2`: the endpoint readbacks with no interim premise.
+  FINDING (hsum): canonicity needs no sum premise. The round words are canonical by construction (`honestW` writes
+  `ofK` images at every challenge), so `hsum` / `SlotSum` is not a premise of any J8 statement; the slot sum itself is
+  checked by the producer's own native replay (`readSlots` compares the produced slots with `jIncSlots` / `jOutcSlots`
+  / `jBlockSlots` on its own output: route (a)).
+- `a18051478` root import lines only. Gate `zk_j8c-g5.out` PASSED (SHA-256
+  `add304bd75f55fef70c74f6d2f0a3358fa724822bb8bc96ab67f67821db017a8`, 4,611 jobs, 416 witnesses, 1,147 modules /
+  42,700 decls, standard axioms only). Coordination entry 12:29:33Z.
+- `4b33650c3` `JHonest/BlockFrameProps.lean` (item 2): `jValidates_shape` / `encodeBlock_shape` (route (a), at a
+  `NoLegacy` geometry), `blockProve_canon` (route (b): slots by `proveLoop_canon`, `M` by the opener law;
+  `maskFrom_canon`), `emitBlock_census`, `emitBlock_readback` (EmittedRunAccept piece 2 at the block level).
+- `96a14345d` `JHonest/InstalledPremises.lean`: `TableOk` at every installed table (`mkPcsTable_ok`, `inOfWitness_ok`,
+  `outOfWitness_ok`, `epTable_ok`, `fromAdmissible_tables`); `incDims` / `outcDims` by evaluation;
+  `algorithms_slotCanon`, `algorithms_blockMask`; joint witness `jointIn` (`RemainingIn` at one-row tables and the
+  installed `Dim`s), `zeroData_canon`, negative control `ragged_refused`.
+- `0d0ac127c` root import lines only. Gate `zk_j8c-g6.out` PASSED (SHA-256
+  `c0d10eef7eecd61b70fbfc280462f33f2ece8bbfcf312039f27c35c11061c43f`, 4,613 jobs, 418 witnesses, 1,149 modules /
+  42,754 decls, standard axioms only). Coordination entry 12:40:52Z.
+- `JHonest/BlockRunPub.lean`: `decodeFrame_of_ok`, `blockRun_pub` (an emitted owned block is a `BlockRun` of the
+  installed record `runStepsPub` / `jBlockSteps H V.blocksAt` / `wireBlockTowerPub`; premises: block `k`'s public
+  statement checks, `takeWrittenBlock`, the instance equalities `V.blocksAt k = J k` and the tower tags / cfg / first
+  reader, `NoLegacy`, `maskDom`, the input laws), negative control `decodeFrame_layoutRefused`. Commit `48320735a`; `48a57e221` root import line only. Gate `zk_j8c-g7.out`
+  PASSED (SHA-256 `2467ab5ce94a26bd52cfd88d451eacd53715df10fdb7a8e0434ab2f13ea0f855`, 4,614 jobs, 419 witnesses,
+  1,150 modules / 42,759 decls, standard axioms only).
+
+## N1 status after session 3
+
+All producer-output premises of the IN-C / OUT-C readbacks and of the block frames are discharged at the installed
+instance: route (b) for openings and slots (`OpenerLaws`, `SlotCanonLaw`), route (a) for shapes (`WriterShape`,
+`WriterShapeOut`, `BlockFrameProps`). Remaining premises are on INPUTS only (`TableOk`, `DataCanon`, the `M` opener
+law; all proved at the installed instance in `InstalledPremises`) and public instance facts (`DimOf`, `encCols`,
+`NoLegacy`, `maskDom`, instance equalities).
+
+## Plan from here (session 4)
+
+1. Piece 5, `RunTrace` assembly at `runStepsPub` from `EmittedRunSteps.drive_steps`: cursor `i` of `orderedCursors`
+   (IN-C at 0, block `k` at `k + 1`, OUT-C at 27); invariants along the run (binding = `R.state tr0` from
+   `freshJState`, `owner.sourceSeal` constant, `root = sourceSeal.root = A.sourceRoot source` from `startWithCommit` /
+   `sealJSource_reads_filled`); IN-C via `emitJIn_readbackN2` + `runStepsPub_decodeIn_of_ok`; blocks via
+   `blockRun_pub`; OUT-C via `emitJOut_readbackN2`, `censusFinish`, `projectWide`, and `jointVerifyX` ->
+   `jointVerify (wireJointTowerPub)`; then `RunReplay.trace_accept`.
+2. Instance equalities at `shieldPublic` (`V.blocksAt`, tags/cfg/first, `maskTag`, `blockDigest`, `input`/`output`)
+   by `rfl`, and the `verifyReceiptH` / `entryAt` corollary via `WireVerifyH.verifyReceiptH_entryAt`.
+3. The refusal cover (probability bound, witness, failure fixture of positive mass).
