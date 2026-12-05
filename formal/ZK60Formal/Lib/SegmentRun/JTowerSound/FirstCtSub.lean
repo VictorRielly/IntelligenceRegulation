@@ -8,13 +8,16 @@ round), with the statement no longer read off the chain before the window (the b
 from the parent message at position `0` and the log (`FirstCtRd`):
 
 * `stM J .. P m` (the statement behind the parent message `m`, `FirstCtRd.ctSt`'s factor: `ctStJ_eq`);
-* **`childT`**: `B6bFirstFS.rungCSub` at J's code, the W2 reader `J.gYP P`, the rung and data `J.childG P`,
-  `J.childDat P` at the statement `stM P m`, window `aT`, statement reader `ctMsg lbl` (the parent message);
+* `cutL A lbl P m` (the prover's log cut at the parent's first absorption); **`childT`**: `B6bFirstFS.rungCSub` at
+  J's code, the W2 reader `J.gYP P`, the rung and data `J.childG`, `J.childDat` READ ON THE CUT `cutL P m` at the
+  statement `stM P m` (so the child is a function of the cut and the W2 message), window `aT`, statement reader
+  `ctMsg lbl` (the parent message);
   `childT_sk` (its skeleton is `JFirst.child_sk`'s at `aT`); the rung facts `cg_ok`, `cg_k`, `cg_deg`, `cg_e` (every
   statement, so also `none`); **`childT_rbr`** (round-by-round sound, `rungCSub_rbr`);
 * the split as in `First3`: `headCt` (rounds `0 … kr + 1`), `batCt` (the BAT round at `a₃`), `headCt_sk`, `batCt_sk`,
   **`headCt_rbr`**, **`batCt_rbr`**;
 * the window's schedule **`csT`** `:= [headCt P, batCt P]`, `skT`, `csT_sk`, `csT_and`, `csT_rbr`, `csT_eps`, `csT_win`;
+  `cutL_fam` (the cut frozen on a forest root's step family from entry `1` on, `LaterCut.cutRd_hdr`);
 * **`ctW_round`** (PROBABILITY BOUND: RunFS's `hround` at a `c_T` first-rung window, the per-step escape at most its
   charge `csE`, through `LaterKWin2.lK2_round`), `ctW_e` (cap `εmax`).
 
@@ -39,11 +42,11 @@ open ZK60.Lib.SegmentRun.JRunSoundClosure.RunFS (Wins)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.WinCs
 open ZK60.Lib.SegmentRun.JRunSoundClosure.WinSt
 open ZK60.Lib.SegmentRun.JRunSoundClosure.ForestJ (ItF forestJ)
-open ZK60.Lib.SegmentRun.JTower (JFirst headSub tailSub headSub_rbr tailSub_rbr)
+open ZK60.Lib.SegmentRun.JTower (JFirst JFamEq headSub tailSub headSub_rbr tailSub_rbr)
 open ZK60.Lib.SegmentRun.JTowerSound.LaterWin
 open ZK60.Lib.SegmentRun.JTowerSound.LaterKWin (toTFK)
 open ZK60.Lib.SegmentRun.JTowerSound.LaterKWin2 (IsLWinK2 lK2_round lK2_e)
-open ZK60.Lib.SegmentRun.JTowerSound.LaterCut (cutRd)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterCut (cutRd cutRd_hdr)
 open ZK60.Lib.SegmentRun.JTowerSound.FirstCtRd
 open scoped ENNReal
 
@@ -66,14 +69,20 @@ theorem ctStJ_eq (P : List (QB L × Dig)) (Lr : List (TItem × Dig)) :
     ctStJ J R Ks off st hinj hst A iP iA f lbl P Lr
       = (ctMsg lbl Lr).bind (stM J R Ks off st hinj hst A iP iA f lbl P) := rfl
 
+/-- **The prover's log cut at the parent's first absorption** (`[]` when the message names no digest): the child's
+data are read there, so the whole child is a function of this cut and of the W2 message. -/
+noncomputable def cutL (P : List (QB L × Dig)) (m : List UInt8) : List (QB L × Dig) :=
+  cutRd A lbl (fun Pc _ => Pc) [] P m
+
 variable (aT : ℕ)
 
 /-- **The first rung's rounds on `c_T`** at the log `P`: J's rung rounds at window `aT`, the statement read from the
 parent message and the log. -/
 noncomputable def childT (P : List (QB L × Dig)) : CSub Dig :=
   ZK60.B6b.rungCSub J.p J.eF J.h J.kr J.t J.m2 J.hnQ J.gM J.gR (J.gYP P)
-    (fun mo => J.childG P (mo.bind (stM J R Ks off st hinj hst A iP iA f lbl P)))
-    (fun mo => J.childDat P (mo.bind (stM J R Ks off st hinj hst A iP iA f lbl P))) J.B 2 J.e aT J.hasMsg₂ J.lab₂
+    (fun mo => J.childG (mo.elim [] (cutL A lbl P)) (mo.bind (stM J R Ks off st hinj hst A iP iA f lbl P)))
+    (fun mo => J.childDat (mo.elim [] (cutL A lbl P)) (mo.bind (stM J R Ks off st hinj hst A iP iA f lbl P))) J.B 2
+    J.e aT J.hasMsg₂ J.lab₂
     (ctMsg lbl) J.dec₂ J.rel₂
 
 theorem childT_sk (P : List (QB L × Dig)) :
@@ -103,7 +112,7 @@ theorem childT_rbr [NeZero J.p] (hh : J.h ≤ 64) (P : List (QB L × Dig)) :
     RbrWide (childT J R Ks off st hinj hst A iP iA f lbl aT P).R.n (childT J R Ks off st hinj hst A iP iA f lbl aT P).R.w
       (childT J R Ks off st hinj hst A iP iA f lbl aT P).St (childT J R Ks off st hinj hst A iP iA f lbl aT P).ε :=
   ZK60.B6b.rungCSub_rbr J.p J.eF hh J.kr J.t J.m2 J.hnQ J.gM J.gR (J.gYP P) _ _
-    (fun _ => cg_ok J henc hd h2 hmca P _) (fun _ => cg_k J P _) (fun _ => cg_deg J P _) (fun _ => cg_e J P _)
+    (fun _ => cg_ok J henc hd h2 hmca _ _) (fun _ => cg_k J _ _) (fun _ => cg_deg J _ _) (fun _ => cg_e J _ _)
     aT J.hasMsg₂ J.lab₂ (ctMsg lbl) J.dec₂ J.rel₂
 
 /-! ## 2. The split: the head rounds and the BAT round -/
@@ -199,6 +208,19 @@ theorem ctW_round [NeZero J.p] (hh : J.h ≤ 64) (ha : aT ≤ a₃) (hε : J.err
     (fun P => csT_and J R Ks off st hinj hst A iP iA f lbl aT a₃ labB ha P)
     (fun P => csT_rbr J R Ks off st hinj hst A iP iA f lbl aT henc hd h2 hmca a₃ labB hh P)
     (fun P => csT_eps J R Ks off st hinj hst A iP iA f lbl aT a₃ labB εmax hε P) hw
+
+/-- **The cut is frozen on a forest root's step family** from entry `1` on (the parent absorb at position `0` is
+logged; `LaterCut.cutRd_hdr`). -/
+theorem cutL_fam (c : ι) (s : ℕ) (hs : 1 ≤ s) :
+    JFamEq ((forestJ R Ks L st hinj hst).toEnc c) (toTFK R Ks L off) (stepsF R Ks L off Wf hW hW64) s
+      (fun P Lr => (ctMsg lbl Lr).map (cutL A lbl P)) := by
+  intro H P P' τ qs hc hl hq hpre _ Lr hLr
+  dsimp only
+  rcases hm : ctMsg lbl Lr with _ | m
+  · rfl
+  · obtain ⟨d, hd⟩ := ctMsg_some hm
+    show some (cutL A lbl P m) = some (cutL A lbl P' m)
+    rw [cutL, cutL, cutRd_hdr A R Ks off st hinj hst Wf hW hW64 lbl _ [] H c hc P P' hq hpre Lr hLr 0 (by omega) m d hd]
 
 /-- **The cap at a `c_T` first-rung window.** -/
 theorem ctW_e
