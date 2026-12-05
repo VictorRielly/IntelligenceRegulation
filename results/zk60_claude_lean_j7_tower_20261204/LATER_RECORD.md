@@ -314,6 +314,38 @@ premises from the layout (`tRem_keyed`, `Block.opTrace_length`, `len_ops_ab`), `
 opened columns) and of W2's/W3's column links. (5) The forest plug-in (`WinBF.IsBWin`, rule `wJL`) and the per-root
 cap for `WinF.hF_of_kinds`.
 
+* Session 9: main line merged at `0a30430de`, `claude/lean-j7-tower` at `a101b8407`, `claude/lean-j7-stages` at
+  `ad2a0d43b`, `claude/lean-j7-closure` at `69e25cfbd` (all clean).
+* L20 (`LaterHrd.lean`, commit `1d90d32b0`; root import `2b2e2381a`; gate j7l-g21 PASSED: 4516 jobs, NONVACUITY OK
+  321, AXIOMS OK 1052 modules / 40,642 declarations, 0 warnings in LaterHrd, output SHA-256 `50fd0723d138...`): item
+  (1) of Session 8 NEXT and `hts` of item (2). `cRd_frz` (a reader that has read its rounds is frozen on anything
+  appended); **`fL_readAll_J`** (`hrd`: on `batAlive_J`'s cut `hd ++ es ++ ins ++ bat` then ANY `Z`, with exactly
+  `batAlive_J`'s chain premises, `fL (jfJ ..) |hd ++ es ++ ins| (jfBatLab kk)` reads `hdRd .. ++ [BAT]`, the form of
+  `ljSix_exec`'s `hrd`; holds at `jfI` since `jfI` is `jfJ` at particular `datB`/`uB`/`gYP`); `wsOf`, **`tsOfJ`**
+  (J's claim-terms reader), `claimBatch_ws`, **`tsOfJ_eq`** (`hts` at `batFin_J`'s `hsrc`, `hcb`, `hθ`, `hnw`, `hx`).
+  `hcx` is `batFin_J`'s own `hcx` (shared with the tower lane, which discharges it from `bindDraws`). 7 names, each
+  once (`nvR` renamed `hrdNvR`). Entry 09:32:04Z.
+* L21 (`LaterPos.lean`, commit `0b7f75e83`; root import `7135ebb4c`; gate j7l-g22 PASSED: 4517 jobs, NONVACUITY OK 322,
+  AXIOMS OK 1053 modules / 40,653 declarations, 0 warnings in LaterPos, output SHA-256 `0abe6d68512c...`): item (3)'s positional
+  half. `tRem_pfx`, the step layout (`lStps_pre`, `lStps_split`, `lHd_len`, `lStps_len`: `4 + |ops rsL| + |laterT3| +
+  |ops BAT|`; `bStps_pre`, `bStps_split`, `bStps_len`: `7 + m2`), **`ljSix_pos`** (`ljSix_exec` with the window order
+  `h0`-`h4`, the entries `en1`-`en5` and the whole-step facts `u0`-`u5` DISCHARGED from `hpre`, `hok2`, `hok3`,
+  `hokB`; the window positions stay named equations `ha2`, `hb2`, `ha3`, `hb3`, `haB`, `haP`). 9 names, each once.
+
+**Session 9 NEXT (in order).** (1) `hT` of `ljSix_pos` from `LaterTgt.nextT_exec` TWICE: W2's (its `dat` is `w2Dat`,
+whose `T` is the target read at `a − 1` = `b2.target` by `LaterW2E.absAt_lPre`; `nextT_exec`'s `hd`, `hf`, `hpos`,
+`hpl`, `hg`, `hdr`, `hmc`, `hr` from `replay_eq_some_iff` at `hR2`, so W3's `dat x3` has `T = b3.target.toK U` by the
+outgoing batch's target being `draws`' `tg`), then W3's at `r3` (`= bB.target.toK U`); this replaces `hT` by the four
+column-link families `hF2`, `hUu2`, `hF3`, `hUu3` (extraction facts, side events). Check first what `LRungP.nextDat`'s
+`T` field is at `x3` (`LaterRung.lean`) and the exact outputs of `replay_eq_some_iff`. (2) `hok2`/`hok3`/`hokB` at the
+forest rule `wJL .. (nsLat ..)` from `LaterWidths.stpOK_W2`/`W3`/`B`: needs the counters `b2.tr.counter = c0` etc. on
+the chain (W2 starts on the first rung's child transcript after the BAT draws: the tower lane's counter facts,
+`h3ok_J`). (3) The COVER: needs the tower lane's instantiation of `batAlive_J`'s chain premises on the event's chain
+(their Session 24 NEXT item 1); then `evLaterW2` gives `w2HandOf .. = some (b2, w2Root, tail)` and `laterChain ..`,
+which unfolds to `replay ⟨w2, w3⟩ w2Root b2`, `replay ⟨w3, w4⟩`, `verifyBase w4`, so `ljSix_pos` applies with
+`hrd := LaterHrd.fL_readAll_J`, `hts := LaterHrd.tsOfJ_eq`, side events `Xw` the failures of `hD`/`hM` and the column
+links. (4) The forest plug-in (`WinBF.IsBWin`, rule `wJL`) and the per-root cap for `WinF.hF_of_kinds`.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
