@@ -899,6 +899,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WireVerifyH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinJH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.PosJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BrVJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.InvR
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
