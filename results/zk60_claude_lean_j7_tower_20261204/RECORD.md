@@ -1145,6 +1145,46 @@ theorem exists.
   `FirstFails ∧ ¬ EvBindJ → Ev_first ∨ EvFirstAH ∨ W2 extraction`, using `batChain_JV` (BAT alive at the end on the
   accepting run) and the bind's end NOT escaped (batched claim false at the draws, i.e. the child's start dead);
   ESTIMATE 800-1500 lines; (3) item 4 (whole-chain fixture), B8.
+* Session 30 (merged origin at 84f66e180, claude/lean-j7-fourcut through 2a82530cb (LaterCut), claude/lean-j7-stages
+  through a49da28b2 (CBOpen, CBIO; closure through 1e884ed4b), all clean). Neon 10:50:00Z CONFIRMED the interim rulings:
+  one global run rule `Wrun` (plug-in twins whose rule premise covers only the window's own counter range plus the
+  header's parse under `Wrun`), and the factor 26 on c_T (`emax := max(.., 26·(eF + eL), ..)`).
+  **Item 1 DONE** (`BindEvJ.lean`, commit 8b2c46dd3, gate j7t-g72 PASSED, SHA-256 39f3d3d5..0f4d): `evWin` (generic
+  window event = `jrun_rel_inst5`'s `hEv` shape, `evWin_hEv`), `bndOf Ev k G` (EvBindJ; `bndOf_fin`), `bindJ_cover`
+  (closure B's `hacc` at `.inr (k, .bind)` with `bnd := bndOf Ev`), `HdShape`, `hdShape_hhd/hhdE`, `bindHd_take`
+  (first `|pre|` heads give `|stpsOps pre|` entries from `pre`'s parse alone), `hdShape_lift`, `bindW_start`,
+  `bindW_cov` (sEnt := a₁ - 1).
+  **Item 2, piece 1 DONE** (`FirstCtRd.lean`, commit add30da10, gate j7t-g73 PASSED, SHA-256 2e2c3562..54ab): the
+  reader along the parent digest (`absAtR`, `trRd`, `parRd`: parent -> plan (item 0 absorbs the anchor digest) ->
+  anchor (item 1 absorbs the run state after the draws) -> run chain, all by `RunFS.ChainEncF.traceBackF`), `ctMsg`,
+  `ctSt` (traced in the prover's log CUT at the parent's first absorption, `LaterCut.cutRd`), `ctSt_fam` (frozen from
+  entry 1, `cutRd_hdr` at position 0), `ctStJ`/`ctStJ_fam` (xr := `JFirst.childX`); `noColl_eq`, **`traceBackF_uniq`**
+  (under `NoCollL Lg`, a chain whose queries are in `Lg`: its last digest traces back in any sub-log to the chain or to
+  nothing). KEY POINT for the cover: `none` is a false start (`child_none_false`), so only NoColl is needed (no
+  ordering event).
+  **Item 2, piece 2** (`FirstCtSub.lean`, commit 8c4d55f64, gate j7t-g74 PASSED, SHA-256 b83130d6..8695): `stM`, `childT` (rungCSub at window `aT`,
+  statement reader `ctMsg lbl`), `cg_ok/k/deg/e`, `childT_rbr`, `headCt`/`batCt` (First3's split), `csT`, `skT`,
+  `csT_sk/and/rbr/eps/win`, **`ctW_round`** (hround via `lK2_round`), `ctW_e`.
+  **Item 2, piece 3 DONE** (`FirstCtSub.lean`, commit c03b1adda, gate j7t-g75 PASSED, SHA-256 7fde7872..576e): `cutL A lbl P m := cutRd A lbl (fun Pc
+  _ => Pc) [] P m` (the prover's log cut at the parent's first absorption); `childT` now reads the rung and data ON THE
+  CUT (`J.childG (mo.elim [] (cutL P)) (mo.bind (stM P))`, `childDat` likewise), so the member is a function of the cut
+  (frozen) and of `J.gYP P` (the W2 message); `cutL_fam` (the cut frozen from entry 1, `cutRd_hdr`). This avoids the
+  forest's ldec inversion (`ldecF y = some (d, it) -> y = link d it`, not in ForestJ) that freezing `J.datB P x` at a
+  traced statement would need.
+  **Session 30 NEXT (in order):** (1) the stability `hstab` of the c_T window: members pairwise
+  `LaterCut.LMemEq2` (`lf_fam2`), from `cutRd_hdr` (stM, cutL at position 0) and the W2 premise (as
+  `First3.rd_head`/`rd_bat`/`st0_bat`), then `lK2_stabF`. (2) the run equation: strengthen `traceBackF_uniq` to "some
+  -> every query of the chain is in `Pc`" (same induction: the found entry's query IS the chain's), then on the actual
+  run with `NoCollL` of the run's log: `stM P m = childX` of the true run chain or `none`, and `datLog A (cutL P m) x =
+  datLog A P x` (the root absorptions are queries of the true chain, in the cut; `ExtractW16Chain.cutAt_append`). The
+  true run chain behind the anchor's `outer-state` is the run root's chain prefix through the draws (`Tr.state` =
+  forest `lastD`: from the closure lanes' replay lemmas, `TermPos`/`BlkFull`). (3) the cover at `.first`: with `bnd :=
+  bndOf (evWin ..)`, `not jwGood5 (.first)` = evFirst and not bnd; not bnd plus `bindW_start` gives the bind window NOT
+  escaped at its end (guard holds on liftF heads), so the bind is dead at the draws' prefix; the hand-off contrapositive
+  (a `JFirst.hand` twin with the child's statement `childX Lr3` on the traced chain) gives the c_T child's start false
+  (or `none`, `child_none_false`); the end escaped from `batChain_JV` (BAT alive at the end on the accepting run);
+  side events: `EvFirstAH` (FirstVJ) and NoColl of the run's log (a collBound term per window or one shared). (4) item 4
+  (whole-chain fixture), B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the

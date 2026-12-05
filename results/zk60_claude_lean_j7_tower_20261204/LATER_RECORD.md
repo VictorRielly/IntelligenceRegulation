@@ -501,6 +501,54 @@ facts to check: `hasMsg (k + 1) = true` at W2/W3, BASE's round-0 message, `ljRun
 hfam and `lK2_stabF` RunFS's `hstab`. (2) `lK2_ev`'s `htau`, `hgd`, `hhd`/`hhdE` on `c_T` (`sEnt = a2 - 1`). (3) The
 COVER at `.later` with side events.
 
+* Session 14: `origin/perf/zk-batch-optimizations` merged at `84f66e180` (2a82530cb, clean). J facts checked (item 1):
+  `ljRung`'s `hasMsg = fun _ => true` (so `hasMsg (k + 1) = true` at W2 and W3 by `rfl`), `dec = id`; BASE's round-0
+  message is `ljSix_pos`'s named `hM0 : hasMsgB 0 = true`; W2's root at `a2 - 2` (`lPre`'s third op), BASE's mask
+  root at `aB - 1` (`bPre`'s third op).
+* L30a (`LaterMem.lean`, commit `d7e8dd8c0`): the member congruences, every premise an equality of two readers at one
+  value. `lm_lsubSt` (a rung's state reads its claim and data at the statement and the decoder at round `k + 1`'s
+  message), **`lm_head`**, **`lm_bat`** (the BAT tail at the head's complete reading; length premise `k + 2`),
+  `lm_nextT`, `lm_getD`, **`lm_nextDat`** (W3's data: `Vn`, `un` at W2's round-`k + 1` message, the next target at W2's
+  data), **`lm_baseDat_dT`** (BASE's data row and target), `lm_baseDat_m` (the mask row), `lm_baseSt`, **`lm_baseHd`**
+  (the mask row only after BASE has read its round), **`lm_baseTl`**; `ljWt3_V`, `ljBIn3_V`, `ljClaimB_V` (W3's claim
+  weights and BASE's claim do not read `Vn`, `Dn`: `LaterW2X.outB_gY`); **`ljSix_mem`** (J's six members pairwise
+  `LMemEq2` at every reading of a family closed under `take`, from `hdat`, `hVn`, `hDn`, `hMn`, `hM0`). Fixture
+  `lm_shortFail` (with `k + 1` head rounds index `k + 1` reads the tail's round).
+* L30b (`LaterFamJ.lean`, commit `d7e8dd8c0`; root import `1db01b8f3`; gate j7l-g29, see the coordination entry): the
+  J readers and `hfam`. **`absAny`** (the digest a query absorbs under ANY keyed label; header readers see bytes only,
+  `Block.absAt`, so a fixed-label cut does not freeze on an arbitrary chain; the extraction bounds take any `absOf`,
+  `B6bFirstW2.firstW2_extract_fail`), `absAny_of_absK`, **`cutRdD`** (label-free cut reader), `oRd` (at a header value
+  that may be missing), `cutRdD_of_mem`, **`cutRdD_msg`**, **`oRd_abs`** (frozen at a header absorb before the logged
+  length); **`ljCsF`** (J's schedule at the log `P`: `ljSixCs` at `ljSix_pos`'s instance `w2X`, `w2BIn`, `w2Dat`,
+  `extB`, with `Vn`/`un`/`Dn` := `cutRdD` at the messages, `w2Dat`'s `Vr`/`ur` := `oRd` at the W2 root, `Mn` := `oRd`
+  at `zOf hdr := absAt hdr (aB - 1)`; the six extractors and defaults are parameters); **`ljFamJ`** (`hfam`:
+  `JFamEq` at the entry start `a2 - 1`, every forest root; premises `ha2 : 2 <= a2`, `hM0`); **`ljStabJ`** (RunFS's
+  `hstab` at an `IsLWinK2` window with schedule `ljCsF`, entry start `a2 - 1`). Fixture `lfj_absFail`.
+  ITEM 1 DONE: `hfam` and `hstab` at J's later window hold with no premise carrying a conclusion.
+* For the closure lanes: the plug-in `ljSix_pos` must be instantiated at `Vn := cutRdD Adv xVn dVn P` etc. with
+  `zOf := fun hdr => Block.absAt hdr (aB - 1)` (as `ljCsF`); its `hD`/`hM` then read the cut readers at the run's
+  log, and their failure events are the Merkle extraction failures at `absOf := absAny`
+  (`firstW2_extract_fail`-shaped, uniform in `absOf`).
+
+* Session 14, second part: `claude/lean-j7-tower` merged at `8c4d55f64` (e3b6e9e96, clean; brings `BindEvJ.HdShape`).
+  L31 (`LaterEvJ.lean`, commit `7fcbaa336`; root import `3a278a6eb`; gate j7l-g30, see the coordination entry):
+  **`ljCsF_win`** (every member's window past the entry start `a2 - 1`, from `ljSix_pos`'s window order and
+  `1 <= a2`), **`ljStartJ`** (`lK2_start`), **`ljCovJ`** (RunFS's `hcov`, `lK2_cov`), **`ljEvJ`** (the window's RunFS
+  event from the keyed escape, `lK2_ev`), the start bounds from `BindEvJ.HdShape hd stepsF sHd (a2 - 1)`
+  (`hdShape_hhd`, `hdShape_hhdE`). Fixture `lev_zero`. ITEM 2 reduced to: `HdShape` at J (from
+  `BindEvJ.hdShape_lift`: the `c_T` steps before W2's target absorb parse and number `sHd`), `htau`, `hgd` on `c_T`.
+
+**Session 14 NEXT (in order).** (2) `ljEvJ`'s remaining inputs on `c_T` at `ljCsF`: `HdShape` by `hdShape_lift` with
+`sHd` = the number of `c_T` steps before W2's target absorb (block `k`'s; constant on the fixed frame) and
+`sEnt = a2 - 1`; `htau` (the keyed reading of the
+heads' chain is the `tau` of `ljSix_pos`: `pre ++ K2 ++ K3 ++ KB ++ ZZ`; tower lane's c_T chain form, `FirstCtRd`),
+`hgd` (header guard, `WinBF.bsN_event` pattern). (3) The COVER at `.later` in `CBBind.jwGood5` /
+`RelInstB.jwGoodB`: on `evLater` (accepted run, `not W2Good`) either the window event (`lK2_ev` with `hE :=
+LaterPos.ljSix_pos` at the cut readers) or a side event: W2's/W3's Merkle extraction failure (`hF2`, `hUu2`, `hF3`,
+`hUu3`) and BASE's (`hD`, `hM`), each `firstW2_extract_fail`-shaped at `absOf := absAny`. Needs from the tower lane
+the c_T chain identification (`pre`, `K2`, `K3`, `KB` as the keyed trace of the run's c_T steps) and from closure B
+the window's `heads` on c_T.
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE
