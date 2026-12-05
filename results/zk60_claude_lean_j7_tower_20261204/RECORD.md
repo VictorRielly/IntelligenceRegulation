@@ -250,6 +250,19 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   `JTowerSound.NestPre.nonVacuity`. Also `toTK`'s docstring now states the offset (Astra 02:26:33Z). Root import to
   add at merge: `...JTowerSound.NestPre`.
 
+* B4 sixth piece (session 6, `FirstAdapt.lean`; main line merged first at `839c2c4d9`): **`first_fs_adapt`**, the
+  first rung's bound on J's nest chain for the ADAPTIVE prover `adaptOC (nestEncB ..) (stepsK ..) A₀ nxt n` (finding
+  (ii)): the event's chain is `adaptHeads .. H nxt (A₀.run H) n []`, the bound is `first_fs_nest`'s at `q + (1 + n·w)`
+  queries and `ℓ = n·w` (`w` bounds `J.W`). `first_fs_nest` asks `hℓ`/`hhd` for EVERY prover output, so the heads are
+  read by the sanitising reader **`adHeads`** (the list if it has at most `n` heads and its first `s` heads have at
+  most `s` items, else `[]`; `adHeads_len`, `adHeads_hd`), which returns exactly the adaptive heads on `adaptOC`'s
+  output (**`adHeads_run`**) under the named premise `hnx` (`nxt` picks a width-1 head while the chain is shorter
+  than `s`: J's header items are absorbs and width-1 squeezes); `adaptHeads_take`/`adaptHeads_hd` (the first `k ≤ s`
+  adaptive heads carry exactly `k` items), `flatMap_items_le`, `stepsK_wd_le`. No new probability argument. Witness
+  `JTowerSound.FirstAdapt.nonVacuity` (on `Adapt.lean`'s two-head chain `adHeads` returns `[true, true]` with `hnx`
+  met at `s = 2`, and `[]` on a three-head output at `n = 2`). Rulings (Neon 02:53:00Z): `hsq` and "header absorbs not
+  hand-off-shaped" are NAMED premises of the tower bound (no union over squeeze counts).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
