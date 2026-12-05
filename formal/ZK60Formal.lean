@@ -1094,6 +1094,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.BatChainX
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ColAuthJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.HrecvJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.CtrJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.W2HandJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
