@@ -897,6 +897,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.NxtDet
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ChildW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.RbrSplit
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Hand3
+import ZK60Formal.Lib.SegmentRun.JTowerSound.First3
+import ZK60Formal.Lib.SegmentRun.JTowerSound.Adapt3
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
