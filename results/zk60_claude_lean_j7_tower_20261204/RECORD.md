@@ -205,6 +205,41 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   modules / 34,090 declarations; output SHA-256 `5593912fc534...`). Name scan: `stepsK`, `hdrRoot`, `hdrRoot_mem`,
   `nvOff`, `nvSq` new.
 
+* B4 third and fourth pieces (session 5): **`NestOps.lean`**: `keyT`/`keyE` (a `std` item read as `toTK` reads it),
+  `toTK_std`, `liftN` (+ `_cons_fit`, `_append`, `_val`), `fits_sq`; **`runOps_nest`** (a run of operations of a
+  transcript keyed `k` from a state that is the nest chain's last digest: its state is the chain's last digest after
+  the run's `std` items, and the chain's new entries read through `toTK` are `opTrace` read through `keyE`: the nest
+  form of `opTrace_chainFrom`); `stepsK_items_ab/_rk/_sq`, `nHeads`, **`flatMap_nHeads`**, **`nHeads_items`** (the
+  step heads `Link.stpHeads` of a run, expanded by `stepsK`, are its items when `Link.StpOK (fun c => W (c + off k))`),
+  **`runSteps_nest`** (both: hashing the expanded heads of a `Link.Stp` run IS the executable run, state and trace).
+  **`Adapt.lean`**: the adaptive chain prover `adaptOC` (`A`, the start query, then `n` heads each chosen by `nxt` from
+  `A`'s output and the chain so far), `chainOCFrom_run`, `adaptHeads`, `adaptFrom`, **`adaptOC_run`**,
+  **`adaptOC_bounded`** (`q + (1 + n·w)` queries), **`adaptHeads_next`** (every head is `nxt`'s choice on the chain of
+  the heads before it), `adaptHeads_length`. Witnesses `JTowerSound.NestOps.nonVacuity`, `JTowerSound.Adapt.nonVacuity`.
+  No new probability bound. Name scan: all 31 names new.
+  **Findings for (a)-(b) (next session):**
+  (i) **counter of the bind.** The bind draws on the main key at counter `c_b = hdrSq + 3 + |slot squeezes| + (2S + 67)`
+  (`JBlockM.lean`: J's root operations squeeze 3 times, `M` `2S + 67`); `hdrSq` is the PROVER's header's squeeze count
+  (`JBlockAcc` fixes only the header's length). One counter-indexed `W` serves only one `hdrSq`. Precedent:
+  `JBlockM.lean` takes `hsq : ∀ G, JBlockAcc … → Link.sqN (A.run G).1.1 = pr.hdrSq` as a premise; use the same (the
+  alternative, a union over `hdrSq ≤ hdrLen`, multiplies the bound by `hdrLen + 1`).
+  (ii) **challenge-dependent absorbs.** J's verifier absorbs data it computes from earlier digests: `tgt`
+  (`claimBatch` of the bind's draws, `firstStartT`), the fold's final target and the old columns' targets (`blockT3`,
+  from the fold point and the positions), and each hand-off's `prev` (`anchorPrev`/`contextPrev`/`firstPrev`: oracle
+  values). `first_fs_nest`'s heads are a function of the prover's output, so the prover must be `adaptOC A nxt n`
+  (this session) with `nxt o τ` = the verifier's next step head read off `o` and the chain `τ`; its bound is
+  `first_fs_nest` at `q + 1 + n·w` queries. The faithfulness proof is an induction with `adaptHeads_next`.
+  (iii) **header absorbs shaped like a hand-off.** The header's operations are the prover's: an absorb with a rekey
+  label and 32 bytes is decoded by the nest as a hand-off (`NIt.Fits` refuses it as a `std` item), so the chain would
+  not be the executable run. Needs a premise like (i) (the header's absorbs are not rekey-shaped; true for the run's
+  fixed header) or a check that `R`'s five labels never occur there.
+  (iv) **widths.** main key (`off key`): `1` below `c_b`, `|va| + |vh|` at `c_b` (`drawFields`: one squeeze per draw);
+  `K_open` (`off (some kOpen)`): anchor and context only absorb, so every `K_open` squeeze is the first rung's: `ε`
+  (1), one per fold round (`advance`), `⌈checks/4⌉` for the positions (`idxLoop`: four indices per squeeze), the BAT
+  draws; these must be `rungRdCode`'s round widths (`J.R₂`). The prefix through `M` is `JBlockM.lean`'s `vSJ pr o` (a
+  `Link.Stp` list with `Link.StpOK pr.W 0`): `runSteps_nest` at `k = key`, `c = 0`, `off key = 0` puts it on the nest
+  chain.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -232,9 +267,12 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    `hhand` (the rung's start `Good` = the bind's output statement on the SAME `V`) needs `rungCSub` with `dat P` and
    `gY := gYlog .. (proverLog A P)`, and `hrd₂` then combines `vxLog_stable` with `rungSt_log_stable`. Do NOT use `first_nest_sound*`,
    `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
-3. **B4 executable → chain** (remaining 800-2000 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`) = `first_fs` on
-   `nestEncB R key domain ..` read by `toTK R L off`, steps `stepsK`, with `hS`, `hdat`, `hgy` discharged. OPEN, in
-   order: (a) **heads**: the block's verifier items as a function of the prover's output `out` (header ops
+3. **B4 executable → chain** (remaining 600-1800 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`) = `first_fs` on
+   `nestEncB R key domain ..` read by `toTK R L off`, steps `stepsK`, with `hS`, `hdat`, `hgy` discharged; the generic
+   tools for (a): `runSteps_nest`/`runOps_nest` (`NestOps.lean`) and the adaptive prover `adaptOC` (`Adapt.lean`); see
+   the session-5 findings (i)-(iv) in the log above. OPEN, in order: (a) **heads** (as `nxt` for `adaptOC`; prefix
+   through `M` = `vSJ`, then the bind's four absorbs and `|va|+|vh|` draws, the three hand-offs, the first rung's
+   rounds): the block's verifier items as a function of the prover's output `out` (header ops
    `runOps`, `jPreA`/`jBga`/`jHdr`, the slot loop, `M`'s test, `bindBlock`'s absorbs and draws, anchor/context/
    `firstT0` hand-offs, `firstBlockReplay`'s rounds), with `absorb_std`/`squeeze_std`/`handoff_chain`
    (`B6bFirstChain.lean`) showing the executable transcript states ARE the chain digests; check that no absorbed
