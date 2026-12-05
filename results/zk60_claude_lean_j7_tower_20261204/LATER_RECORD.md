@@ -530,9 +530,17 @@ COVER at `.later` with side events.
   log, and their failure events are the Merkle extraction failures at `absOf := absAny`
   (`firstW2_extract_fail`-shaped, uniform in `absOf`).
 
-**Session 14 NEXT (in order).** (2) `lK2_ev`'s inputs on `c_T` at `ljCsF`: `hhd`/`hhdE` from the tower lane's
-`BindEvJ.HdShape` / `hdShape_lift` (on `claude/lean-j7-tower`; merge it) with `sHd` = the number of `c_T` steps before
-W2's target absorb (block `k`'s; constant on the fixed frame) and `sEnt = a2 - 1`; `htau` (the keyed reading of the
+* Session 14, second part: `claude/lean-j7-tower` merged at `8c4d55f64` (e3b6e9e96, clean; brings `BindEvJ.HdShape`).
+  L31 (`LaterEvJ.lean`, commit `7fcbaa336`; root import `3a278a6eb`; gate j7l-g30, see the coordination entry):
+  **`ljCsF_win`** (every member's window past the entry start `a2 - 1`, from `ljSix_pos`'s window order and
+  `1 <= a2`), **`ljStartJ`** (`lK2_start`), **`ljCovJ`** (RunFS's `hcov`, `lK2_cov`), **`ljEvJ`** (the window's RunFS
+  event from the keyed escape, `lK2_ev`), the start bounds from `BindEvJ.HdShape hd stepsF sHd (a2 - 1)`
+  (`hdShape_hhd`, `hdShape_hhdE`). Fixture `lev_zero`. ITEM 2 reduced to: `HdShape` at J (from
+  `BindEvJ.hdShape_lift`: the `c_T` steps before W2's target absorb parse and number `sHd`), `htau`, `hgd` on `c_T`.
+
+**Session 14 NEXT (in order).** (2) `ljEvJ`'s remaining inputs on `c_T` at `ljCsF`: `HdShape` by `hdShape_lift` with
+`sHd` = the number of `c_T` steps before W2's target absorb (block `k`'s; constant on the fixed frame) and
+`sEnt = a2 - 1`; `htau` (the keyed reading of the
 heads' chain is the `tau` of `ljSix_pos`: `pre ++ K2 ++ K3 ++ KB ++ ZZ`; tower lane's c_T chain form, `FirstCtRd`),
 `hgd` (header guard, `WinBF.bsN_event` pattern). (3) The COVER at `.later` in `CBBind.jwGood5` /
 `RelInstB.jwGoodB`: on `evLater` (accepted run, `not W2Good`) either the window event (`lK2_ev` with `hE :=
