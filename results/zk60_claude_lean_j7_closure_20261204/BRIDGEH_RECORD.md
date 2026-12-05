@@ -30,6 +30,10 @@ common carrier 128 x 3072); `jPk` wraps `shdU1_Pk0`, typed at `shieldShape Ly`; 
 | `BridgeH/First.lean` (part 2) | operation lists and fold lemmas for `firstT0`, `firstStartT`, `blockT3`; `jcFirstT0OC` (6), `jcChFp2OC` (1), `jcOldStep`/`jcOldColsOC` (A's and H's Merkle checks asked, `jcOldB G` per column), `jcBatTail`/`jcFirstBatchW_eq`; **`jcFirstReplayOC`** with `jcFirstReplayOC_run` (= `firstBlockReplay (liftH G) …`, every input) and `jcFirstReplayOC_bounded` (`jcFirstRepB G = 6 + 6 + 1 + 2k + 1 + checks + jcOldB·checks + (1 + 2·checks) + (2 + 2·checks)`; extra checks `|pos| ≤ checks`, `|gens| ≤ checks` always met); `FirstExpandOC` (the multiproof expansion as an OC) and **`jcFirstOC`** (J's installed first rung as a `FirstOC`). Witness `ncFirstRep_refuses` (no A claim: refused by the mirror with no query and by the executable), `ncFirstRepB_zero` (= 17); failure fixture `ncChFp2_not_bounded0`. |
 | `BridgeH/Run.lean` (part 3) | `jcJpH`, `jcAtH` (per oracle), `jcAtH_A/_bsat/_bio` (rfl), `jcJpH_const`/`jcAtH_const` (old model = constant family); `jrun_union` (the union bound over abstract per-block events with two pointwise covers); `JChainD`, `jcEvB`, `JcBrH`, `JcCsIOD`; `jcNoEndH`, `jcCovB`, `jcCovI` (existing pointwise lemmas at `jcAtH (bi k) fH G`); **`jrun_knowledge_H`** (per-block `S k`/`Lay k`, events at `jcAtH`, same bound). Witness `jcJpH_const` + `jcJpH_moves` (the H-indexing is not vacuous). |
 | `BridgeH/BlkM.lean` (part 5) | `jcPrH` (JMProf transport), `evMJ_jpH` (rfl), **`jM_boundH`** (same `jMEps` as `jM_bound`, events at `jcJpH J fH G`), `evM_jcAtH`. Witness: profile transport and constant family. |
+| `BridgeH/Blk4.lean` (part 6) | `jcAt4H` (four-cut instance with the first rung at the oracle), `jcAt4H_atG`/`_base` (rfl: `(jcAt4H bi fH G).base = jcAtH bi.base fH G`), `jcAt4H_const`; **`jsc_bound4NH`**, **`jrel_bound4H`**, **`jlk_bound4H`**, **`jio_bound4H`**, **`jio_bound_run4H`**: the four-cut bounds' SAME terms for the events at `(jcAt4H bi fH G).atG … G`. Witness: parameters at two oracles share `P`, `srcA`, `srcH`, first rung moves. |
+| `BridgeH/Rep4.lean` (part 7) | **`JcBlkRepH`** (block replay premise on the H-tower), `jcBlkRepH_const` (`Iff.rfl` with `JcBlkRep` at a constant family); `jcLoop_traceH`, **`jcRep_runH`**, `jr4_traceH`, `cut4_traceH`, **`jcXr_fourH`**, **`jcHcsIO4H`** (one shape per block). Witness: `Replay`'s. |
+| `BridgeH/End4.lean` (part 8) | **`jrun_knowledge4H`** (`jrun_knowledge4` per block shape, events at `jcAt4H (bi k) fH G`, via `jrun_union`); **`JcBlk4NH`** (`JcBlk4N` with the `AccTJ4` facts diagonal at `jcAt4H bi fH G`; terms `eSc`/`eRel`/`eLk`/`eIO` = `JcBlk4N`'s, `ofConst` + `ofConst_e*` rfl); **`jrun_knowledge_4cNH`** (THE ENDPOINT, bound = `jrun_knowledge_4cN`'s). |
+| `BridgeH/Hdr4.lean` (part 9) | **`jcHdr4H`** (`HdrOK` for the replayed four-cut blocks on every H-tower trace: `jhdrOK_of_replays` + `jcRep_runH`), **`jcBr4H`** (the endpoint's `hBr`, by `jBr_of_hdrH`). |
 | `BridgeH/Br.lean` (part 4) | `jBlockSteps_jpH`; **`jBr_of_hdrH`** (`JcBrH` from `HdrOK`, by the existing `blockRun_jBlockVerify` at `jcJpH (J k) fH G`); **`jrun_knowledge_hdrH`** (`jrun_knowledge_H` on J's instance with `hBr` discharged). Witness `ncSteps_same`. |
 
 ## Commits and gates
@@ -44,6 +48,11 @@ common carrier 128 x 3072); `jPk` wraps `shdU1_Pk0`, typed at `shieldShape Ly`; 
 * `f4629025c` BlkM, `a51aabb29` root import. Gate j7h-g5: PASSED (114 owned typed witnesses), SHA-256
   `f31b5c65dbf845e49416b620e79e189d20bccde03851e559f931c28976d65e7a`.
 * Name scan: every new name once (fixture `ncQ` renamed `ncQh`: clash with `Adv.ncQ`).
+* Session 2: merged the main line and `claude/lean-j7-closure` as `a559c9856` (no conflict). `df8f74f8f` Blk4,
+  `0696ebfcf` Rep4, `0f7fa25f5` End4, `9d1be81f0` root imports. Gate j7h-g6: PASSED (147 owned typed witnesses;
+  AXIOMS OK 878 modules / 36,659 declarations), SHA-256
+  `b00080c2b6859b1c266d61ae4968a4c19e9d17d23c58f6bee8498bc4bd11fb78`. `ec2a82665` Hdr4, `263e65d64` root import; gate
+  j7h-g7 on `263e65d64`. Name scan: every new name once.
 
 ## Lesson (part 2)
 `simp only [jcOB_some]` on a goal whose executable side is a `do` block with a tuple pattern (`let (tgt, ts) ← …`)
@@ -62,7 +71,33 @@ which do not read the first rung). `evM_jcAtH` (rfl): `jrun_knowledge_H`'s `hM` 
 Witness limited to the profile transport (`jcPrH` keeps `S` and `hdrLen` at two oracles; constant family); the bound
 itself is `jM_bound`'s, evaluated in J6.
 
+## The endpoint and its interface (parts 6-9, session 2)
+**`End4.jrun_knowledge_4cNH`** is `jrun_knowledge_4cN` (closure, `FourCut/EndN.lean`) with: block `k` at `S k`/`Lay k`
+(`bi : (k : ℕ) → BlkInst4 K L SrcC FP (S k) (Lay k)`, `hW k`, `h24 k`, conclusion chaining `JChainD`); the run's block
+tower `fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))` in `RunAcc`/`CensusOK`; `hblk : JcBlkRepH R J tags cfg
+fH mS bdig0 blkOC`; `hBr : JcBrH … (fun k => (bi k).base) fH` (DISCHARGED by `Hdr4.jcBr4H` from the schedule facts
+of `jrun_knowledge_rt` plus `hJt`, `hjp`, `hhl`); `hdec` diagonal (`∀ k < blocks, ∀ G, JBlockAcc key domain (jcJpH
+(bi k).jp fH G) k (bi k).hdrLen G ((bi k).A.run G) → …`); `f : ∀ k, k < blocks → JcBlk4NH … k (bi k) fH`. Same bound.
+How the closure lane plugs in: build `JcBlk4NH` at the installed `bi k` from the same lemmas as `JcBlk4N` (e.g.
+`jcHvR4`, `jcHvH4` are generic in `bi`: apply them at `jcAt4H (bi k) fH G₀` and take `G₀ := G`; `hdec` from R1b at
+`jcJpH (bi k).jp fH G`); at a constant family `JcBlk4NH.ofConst` turns a `JcBlk4N` into one.
+
+**Interface for the tower lane** (their `hFirst`/`hLater`, at the installed rung
+`fH := fun H src => firstBlock H tags G kOpen nttLog allowZero src (BlockFirstWire.decode H tags G)`, `G` here the
+`FirstGeo`; oracle written `Gr`):
+* `hFirst : ∀ k < blocks, prH (fun Gr => evFirst U key domain hs hL k ((jcAt4H (bi k) fH Gr).atG key domain hs hL Gr)
+  Gr) ≤ εfirst k`, i.e. `evFirst` at `jcAtH ((bi k).atG key domain hs hL Gr) fH Gr` (`Blk4.jcAt4H_atG`, rfl): J's
+  accepting run with the parameters `{ (bi k).jp with first := fH (liftH Gr) }`, W2 good, tower claim false.
+* `hLater : ∀ k < blocks, prH (fun Gr => evLater key domain k (jcAt4H (bi k) fH Gr).base Gr) ≤ εlater k`.
+* `hM` at `(jcAt4H (bi k) fH Gr).base` is `BlkM.jM_boundH` (`evM_jcAtH`, with `jcAt4H_base`).
+
 ## Remaining plan (ordered)
+1. (open) `FirstExpandOC` at `BlockFirstWire.decode H tags G` (item 3 below): blocked on `private` helpers of
+   `JHonest/RetainedFrontier.lean` (`readInitialLevel`, `readParentLevel`, `payloadLeaf`, `nativeDig`, `node`,
+   `missingSiblings`, `readRestored` are `private`); options in the coordination entry.
+2. (not needed by the endpoint) the three-cut twins of `hSc`/`hRel`/`hLk`/`hIO` for `Run.jrun_knowledge_H`: same pattern
+   as `Blk4` (the three-cut endpoint is superseded by the four-cut one, `FourCut/Run` fixture `fc_counter`).
+## Earlier remaining plan (session 1, for reference)
 1. **The other block-bound transfers at `jcAtH`** (`hSc`, `hRel`, `hLk`, `hIO` of `jrun_knowledge_H`, and the four-cut
    ones): same pattern as `jM_boundH` (cover at `jcJpH J fH G`, first-independent `hdec`/`hsq`-style premises).
 2. The tower lane's `hFirst`/`hLater` at `jcAtH` (their bounds are per oracle at `firstBlock (liftH G)`, log 03:19:04Z):
