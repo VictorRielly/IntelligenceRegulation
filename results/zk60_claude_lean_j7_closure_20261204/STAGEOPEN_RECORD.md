@@ -161,8 +161,44 @@ Main line already merged (fetch + merge: up to date). Gates j7o-g6, j7o-g7.
   (`hxA`/`hxH`: any header absorbing the root at its position; `hxM`: any `MaskOk`; `hxX`: at the profile's header).
 * `hcanX` (endpoint opening canonical): still no source found (the stage lane's `jcsr_canon_in` covers the core only).
 
+### Session 4 (2026-12-05)
+Main line already merged (origin 94c11f553 an ancestor); `claude/lean-j7-stages` merged at fcfdb4c11 (`051657c4a`,
+clean). Gates j7o-g8, j7o-g9.
+* Piece 6 (step 5), `f04a408be` adds `StageOpen/ClmI.lean`; `1ecbc704a` root import only. Gate j7o-g8: PASSED, 171
+  witnesses, 902 modules / 36,995 declarations; output SHA-256
+  f82fcc193423e7114ea0274eb6ee91a50d4549707b1160c8d544582d13ed6a03.
+  - **`jso_clmI`**: the stages lane's `JcsOpenInOk` (as stated in `Stages/OpenEv.lean`) at the FULL stage transcript,
+    header length `hl + 2`, `ogStage`'s `lc/h/Q/e`, `rA = I.pA.rows`, `rH = I.pH.rows`, `S = p.S`, from IN-C accepting,
+    the four extraction facts (XI's form) and no doomed `rtKM` / `rtKA` entrant (the cover's last case). Pieces
+    `jso_clmI_AH` (`StgClaimsAH` + the LogUp sum claim), `jso_clmI_M` (`StgMAt`), `jso_clmI_Ep` (`StgClaimsEpS` at
+    `endpointClaim`, via `jsoCsvE` and `ssh_iosOfIOC`), `jso_take_full`, `jso_posI`.
+  - Added parameter facts: `hm : incHeadDraws Vi.pub = 15`, `hRr : I.pX.rows = 6`.
+* Piece 7 (step 6), `3b8859a2a` adds `StageOpen/BndI.lean`; `5a30c8b50` root import only. Gate j7o-g9: PASSED, 172
+  witnesses, 903 modules / 37,006 declarations; output SHA-256
+  daebfb1b80ac079e6b73fde1629bdf2768fcacab9d585e95a60613c8300e828b.
+  - **`jso_bndI`**: the stages lane's `JcsOpenBndIn`, exactly as stated in `Stages/OpenEv.lean`, at
+    `A := jcProver Adv (jcRep … 0)`, `ops := fun o : JOut => o.1.1`, hdrLen `|hdr| + 4`, `ogStage`'s `lc/h/Q/e`,
+    `rA = I.pA.rows`, `rH = I.pH.rows`, `S = p.S`, with `εInOpen := jsoEpsIn q`, for every `q ≥ qa + (1 + (|hdr| +
+    (2 + inLen)))` with `q + 1 ≤ 2^102`:
+    `jsoEpsIn q = u126 q (2^16+2^18) [XI, twin's three roots] + u126 q (2^16+2^18) [XI, twin's endpoint]`
+    `+ u126 q (1·2^0 + 2^17) [opB] + u126 q (3·2^20 + 2^17) [M] + u126 q (1·2^16 + 2^17) [opA]`
+    (`jsoEpsIn_eq`: `= u126 q 4,259,841`; `jsoEpsIn_lt_one` at `q = 2^64`).
+  - Named premises: `hep : epRoot = s.inRoot`, `hRr : I.pX.rows = 6`, `hm`, `hcanT` (the stages lane's), **`hcanXT`
+    (endpoint opening canonical, OPEN)**, fits `hfIA/hfIH/hfX/hfM`, profile numerics `hsqs/hsq/hlen/hk/hK`
+    (`jsoPfI_valid`, `jso_DI_valid` instantiated inside: no structure hypothesis assumed).
+* FINDING (step 7, OUT-C): the stages lane's OUT-C prover `jcsRepO` outputs only OUT-C's frame, head and slots
+  (RunPvO header: "OUT-C's own operations are output, not asked"; no `M`, `A`, `H` opening operations). W16R2's
+  argument needs the opening sub-protocols' rounds on the prover's transcript (the kinds' windows), so it does not run
+  at `jcProver Adv (jcsRepO …)` as is. Route: (a) an OUT-C replay twin (this lane, like `RepI`) that also runs OUT-C's
+  `M`, `A`, `H` openings (the two-opening part), with its log an extension of `jcsRepO`'s; (b) a two-opening profile
+  (no closing opening: `RtPart` with `wX = gX = mX = 0` if `pcsStps 0 0` is empty on an empty opening, else a
+  two-opening `rtPartStps` twin); (c) W16R2's OUT-C acceptance facts (`rs_outc_*`) re-proved on `jOutcVerify`; (d) the
+  cover and claims as for IN-C; (e) transfer `JcsOpenOutOk` from the twin's log/transcript to `jcsRepO`'s: the
+  extracted matrices read `cutO` at the roots, which the shared prefix absorbs (`cutAt_append`, the stages lane's
+  `jcsp_cut_*` pattern), and the readings `StgRd` at `jcsRepO`'s transcript are readings at the twin's (prefix).
+
 ## Remaining work order (start here next session)
-5. `StageOpen/ClmI.lean`, IN-C's claims (template: W16R2's `ssh_run_AHI` / `ssh_AHAtI`, RunStgShieldInAHRun.lean):
+5. DONE (piece 6). `StageOpen/ClmI.lean`, IN-C's claims (template: W16R2's `ssh_run_AHI` / `ssh_AHAtI`, RunStgShieldInAHRun.lean):
    (a) from `¬ KA.Dm` (`wr_ndA … 0`, `rtOps` list: `A` first, `H` second, `X` third) and the `RhOpW` witnesses of
    `jso_inc_opA/H` (their `hpl`, `hpre`, `hcnt`, `hrd`): `wr_rkOpen_sem`, then `simp only [wrOSem, rkOpen, UxW_eq_cut]`
    gives every `A` claim and every `H` claim AND the LogUp sum claim (the last of `H`'s list) true as `claimSem … (UxC
@@ -173,14 +209,14 @@ Main line already merged (fetch + merge: up to date). Gates j7o-g6, j7o-g7.
    `e = (hl + 2) + (7 + m) + shapeLen`); (c) `StgMAt` likewise from `wr_ndM` + `wr_rkMask_sem` + `ssh_MAt`; (d) the lsc
    conjunct of `JcsOpenOk` at `stgCsv … .h`; (e) `StgClaimsEpS` from the endpoint opening (X, `wr_rkOpen_sem` at the
    third `rtOps` entry under `ebOpen`/`colXM`) and `endpointClaim = claimSem U 6 8 256 (epUxV ..)`.
-6. Merge `claude/lean-j7-stages` (latest head; 4ea4e3113 at session 3) and discharge `JcsOpenBndIn` at
+6. DONE (piece 7, `jso_bndI`). Merge `claude/lean-j7-stages` (latest head; 4ea4e3113 at session 3) and discharge `JcsOpenBndIn` at
    `A := jcProver Adv (jcRep .. 0)`, `ops := fun o => o.1.1`, hdrLen `|hdr| + 4` (= `hl + 2`, `hl = |hdr| + 2`):
    on each `G` in the event, the run's trace gives `hops`/`hg` (`ProfI.jso_opTrace_I` direction), the twin's output
    `some T.inSeg` (`RepI.jso_repI_run`), `habs` for the endpoint (`epRoot = s.inRoot`, header op 1 is `expected-IO`:
    the stage lane's `jcsp_hdr_mem`, `ab_rdIn_at1` pattern); then event ⊆ `JsoEvX`(twin) ∪ `JsoEvXE`(twin) ∪ KB(Dm∧Al) ∪
    KM(Dm∧Al) ∪ KA(Dm∧Al) at the stage prover (`jso_coverI` + step 5), `εInOpen := 2·u126 q (2^16+2^18) + opB + M + opA`
    (`XI.jso_xfailI_u126`, `XI.jso_xfailEI_u126`, `Kinds.jso_opB/M/opA_u126` at `pf = jsoPfI`, `D = jsoDI`).
-7. OUT-C: prover `jcProver Adv (jcsRepO .. 26)`, `ops := id` (stage lane's `RunPvO`); a two-opening part (no closing
+7. NEXT (see the session-4 FINDING above for the route (a)-(e)). OUT-C: prover `jcProver Adv (jcsRepO .. 26)`, `ops := id` (stage lane's `RunPvO`); a two-opening part (no closing
    opening): own one-part layout (`RtPart` asks a third opening; a zero-width third opening or a two-opening
    `rtPartStps` twin), then 3-6 for OUT-C (no endpoint, no twin needed if `jcsRepO`'s output carries OUT-C's segment).
 
