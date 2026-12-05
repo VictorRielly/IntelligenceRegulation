@@ -1,0 +1,90 @@
+p = 18446744069414584321  log2|K| = 128.0
+maskEps(34,23) at Q=256: 2^-106.370
+first rung errR: fold N/|K| 2^-107.000  miss 2^-114.101  rungErr 2^-107.000
+W2: fold N/|K| 2^-110.000  miss 2^-114.459  rungErr 2^-110.000
+W3: fold N/|K| 2^-113.000  miss 2^-114.069  rungErr 2^-113.000
+BASE: fold 2^-112.000 miss 2^-114.371
+J src: fold 2^-108.000  miss 2^-114.066
+J W2: fold 2^-110.000  miss 2^-109.431
+J W3: fold 2^-114.000  miss 2^-108.335
+J BASE: fold 2^-113.000  miss 2^-108.919
+
+== C at J as the Lean windows charge it (per-window max per round)
+  Lk (block LogUp)                           2^ -96.544   share  76.14%
+  F (block first rung)                       2^ -98.978   share  14.09%
+  M (mask, 3 rounds x maskEps)               2^-100.084   share   6.54%
+  L (block W2)                               2^-102.130   share   1.59%
+  J (run joint tower)                        2^-103.772   share   0.51%
+  IN-C opening (jsoEpsIn 0)                  2^-103.978   share   0.44%
+  OUT-C opening (jsoEpsOut 0)                2^-104.093   share   0.41%
+  L (block W3)                               2^-105.130   share   0.20%
+  L (block BASE)                             2^-106.300   share   0.09%
+  Rel (block define draws, est.)             2^-110.774   share   0.00%
+  Sc (block slot sumchecks, est. rounds)     2^-112.229   share   0.00%
+  TOTAL C                                    2^ -96.150
+
+== C with per-round errors (Lean re-proof only; no protocol change)
+  Lk (block LogUp)                           2^ -98.114   share  57.75%
+  F (block first rung)                       2^ -99.491   share  22.24%
+  M (mask, 3 rounds x maskEps)               2^-100.084   share  14.74%
+  L (block W2)                               2^-102.704   share   2.40%
+  IN-C opening (jsoEpsIn 0)                  2^-103.978   share   0.99%
+  OUT-C opening (jsoEpsOut 0)                2^-104.093   share   0.92%
+  J (run joint tower)                        2^-104.944   share   0.51%
+  L (block W3)                               2^-105.604   share   0.32%
+  L (block BASE)                             2^-107.045   share   0.12%
+  Rel (block define draws, est.)             2^-110.774   share   0.01%
+  Sc (block slot sumchecks, est. rounds)     2^-112.229   share   0.00%
+  TOTAL C                                    2^ -97.322
+
+== Option 2 (query counts only): M's mask checks Q_M
+  Q_M 256: M 2^-100.084   C 2^ -96.150
+  Q_M 260: M 2^-101.746   C 2^ -96.216
+  Q_M 270: M 2^-105.902   C 2^ -96.246
+  Q_M 280: M 2^-110.057   C 2^ -96.248
+  Q_M 290: M 2^-111.713   C 2^ -96.248
+  Q_M 300: M 2^-111.713   C 2^ -96.248
+  Q_M 320: M 2^-111.713   C 2^ -96.248
+  Q_M 350: M 2^-111.713   C 2^ -96.248
+  Q_M 400: M 2^-111.713   C 2^ -96.248
+  (every tower rung's per-round max is its fold line N/|K|, not its column term, except J's W3/BASE)
+  C with every query count -> infinity (M at its 1025/|K| floor): 2^-96.248
+
+== What reaching 2^-100 / 2^-101 needs (not query counts): field of the LogUp and fold challenges
+  LogUp challenges in Fp4 (|K'| = p^4)     Q_M 256: C 2^ -98.217
+  LogUp challenges in Fp4 (|K'| = p^4)     Q_M 280: C 2^ -98.679
+  LogUp challenges in Fp4 (|K'| = p^4)     Q_M 300: C 2^ -98.680
+  LogUp + fold challenges in Fp4           Q_M 256: C 2^ -99.799
+  LogUp + fold challenges in Fp4           Q_M 280: C 2^-102.269
+  LogUp + fold challenges in Fp4           Q_M 300: C 2^-102.274
+  sharp + LogUp in Fp4                     Q_M 256: C 2^ -98.565
+  sharp + LogUp in Fp4                     Q_M 280: C 2^ -99.183
+  sharp + LogUp in Fp4                     Q_M 300: C 2^ -99.184
+  sharp + LogUp + folds in Fp4             Q_M 256: C 2^ -99.892
+  sharp + LogUp + folds in Fp4             Q_M 280: C 2^-102.880
+  sharp + LogUp + folds in Fp4             Q_M 300: C 2^-102.887
+
+== receipt cost of one extra mask column, per block and per run
+  per column per block 824 B; per run (26 blocks) 21424 B = 0.0685% of 31,275,588 B
+  Q_M 256 -> 280: +514,176 B (+1.64%), receipt 31,789,764 B
+  Q_M 256 -> 300: +942,656 B (+3.01%), receipt 32,218,244 B
+
+== minimal Q_M per target (None = unreachable by Q_M alone)
+  installed fields (Fp2), max form             <=2^-100: Q_M None   <=2^-101: Q_M None
+  installed fields, per-round (sharp) form     <=2^-100: Q_M None   <=2^-101: Q_M None
+  LogUp + folds in Fp4, max form               <=2^-100: Q_M 257   <=2^-101: Q_M 261
+  LogUp + folds in Fp4, sharp form             <=2^-100: Q_M 257   <=2^-101: Q_M 260
+
+== C with LogUp + fold challenges in Fp4, max form, Q_M 256
+  M (mask, 3 rounds x maskEps)               2^-100.084   share  82.04%
+  IN-C opening (jsoEpsIn 0)                  2^-103.978   share   5.52%
+  OUT-C opening (jsoEpsOut 0)                2^-104.093   share   5.10%
+  J (run joint tower)                        2^-104.559   share   3.69%
+  F (block first rung)                       2^-106.078   share   1.29%
+  L (block W3)                               2^-106.199   share   1.18%
+  L (block W2)                               2^-106.588   share   0.90%
+  L (block BASE)                             2^-108.670   share   0.21%
+  Rel (block define draws, est.)             2^-110.774   share   0.05%
+  Sc (block slot sumchecks, est. rounds)     2^-112.229   share   0.02%
+  Lk (block LogUp)                           2^-224.544   share   0.00%
+  TOTAL C                                    2^ -99.799

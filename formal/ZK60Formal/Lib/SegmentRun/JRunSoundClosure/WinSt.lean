@@ -1,7 +1,7 @@
 /-
 D102 step 7, lane J7 WINDOW CORES (profile J, `w16b6j-dev-v1`), piece W11: **the stage IN-C / OUT-C squeeze-run
-windows (define draws and LogUp) on J's forest `ForestJ.forestJ`** (key-restricted nest encoding, closure lane
-2026-12-05T08:06:19Z; Neon 08:05:30Z; stage windows at per-key counter offsets, Neon 07:33Z).
+windows (define draws and LogUp) on J's forest `ForestJ.forestJ`** (key-restricted nest encoding;
+stage windows at per-key counter offsets).
 
 `WinGd.stW_event` states a stage window on `nestEncB` (items `NItB R L`); the forest's items are `ForestJ.ItF R Ks L`
 (nest items under a key in `Ks`). This file adds the `Subtype.val` layer and the stage instances:
