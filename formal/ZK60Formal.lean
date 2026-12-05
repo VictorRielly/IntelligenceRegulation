@@ -891,6 +891,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TailRep
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BlkFull
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TailRepG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSing
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VInJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingG
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VPathJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -1095,6 +1098,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterCut
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterMem
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterFamJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterEvJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterCovJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterDecJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
