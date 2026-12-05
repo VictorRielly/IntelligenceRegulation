@@ -31,7 +31,7 @@ def _digest(value):
     return value
 
 
-def signed_post_coverage(manifest):
+def post_coverage(manifest):
     """Reconstruct the claimed whole-post decisions from the registered public plan."""
     item, entries, labels = manifest.get('item'), manifest.get('entries'), manifest.get('labels')
     require(isinstance(item, dict) and item.get('kind') == 'text', 'W16R2 needs a text item')
@@ -40,18 +40,18 @@ def signed_post_coverage(manifest):
             and all(entry.get('verdict') == records.UNPROVED and entry.get('proof_status') == 'none'
                     and entry.get('verdict_bound_by_proof') is False
                     and all(entry.get(k) is None for k in ('statement_sha256','anchor','bundle')) for entry in entries)):
-        # An owner may retain a signed failure report even when planning yielded no jobs.
+        # An owner may retain a declared failure report even when planning yielded no jobs.
         return None
     total = item.get('content_length_tokens')
     commitment = _digest(item.get('content_commitment'))
     templates = baseline.templates()
     plan = proof_plans.category_work_plan(total, templates)
-    require(len(entries) == len(plan), 'signed entries do not cover every planned category and chunk')
+    require(len(entries) == len(plan), 'declared entries do not cover every planned category and chunk')
     policies = {c['id']:c for c in baseline.categories()}
     intake = w16.authority()
     digest = hashlib.sha256(records.canonical([[k,c['sha256']] for k,c in policies.items()])).hexdigest()
     require(manifest.get('category_set') == {'id':config.W16R2_CATEGORY_SET_ID, 'digest':digest},
-            'signed category set differs from the registered W16R2 policies')
+            'declared category set differs from the registered W16R2 policies')
 
     values = {t.category:[] for t in templates}
     seen = set()
@@ -60,7 +60,7 @@ def signed_post_coverage(manifest):
     for entry in entries:
         index = entry.get('chunk')
         require(type(index) is int and 0 <= index < len(plan) and index not in seen,
-                'duplicate or unexpected signed chunk')
+                'duplicate or unexpected declared chunk')
         seen.add(index)
         chunk = plan[index]
         category = chunk['category']
@@ -69,19 +69,19 @@ def signed_post_coverage(manifest):
                     'policy_sha256':policies[category]['sha256'], 'content_commitment':commitment,
                     'threshold':{k:threshold[k] for k in ('tau','c')}}
         require(all(records.canonical(entry.get(k)) == records.canonical(v) for k,v in expected.items()),
-                'signed chunk range, category, policy, threshold or post commitment differs')
+                'declared chunk range, category, policy, threshold or post commitment differs')
         verdict = entry.get('verdict')
-        require(verdict in ('yes','no',records.UNPROVED), 'unknown signed W16R2 verdict')
+        require(verdict in ('yes','no',records.UNPROVED), 'unknown declared W16R2 verdict')
         proved = verdict != records.UNPROVED
         require(entry.get('proof_status') == ('accepted' if proved else 'none')
-                and entry.get('verdict_bound_by_proof') is proved, 'signed verdict and proof status disagree')
+                and entry.get('verdict_bound_by_proof') is proved, 'declared verdict and proof status disagree')
         if proved:
             statement = _digest(entry.get('statement_sha256'))
             require(isinstance(entry.get('anchor'), dict) and isinstance(entry.get('bundle'), dict),
                     'proved W16R2 entry needs a publication anchor and receipt inventory')
             require(statement not in statements, 'duplicate W16R2 statement')
             require(entry.get('profile_id') == w16.PROFILE_SHA and entry.get('verifier_id') == intake['binary_sha256']
-                    and entry.get('model_id') == intake['statement_identity'], 'signed W16R2 proof identity differs')
+                    and entry.get('model_id') == intake['statement_identity'], 'declared W16R2 proof identity differs')
             statements.add(statement)
         else:
             require(all(entry.get(k) is None for k in ('statement_sha256','anchor','bundle')),
@@ -92,9 +92,9 @@ def signed_post_coverage(manifest):
                             'overlap_tokens':t.overlap} for t in templates}
     expected_geometry = {'profile':'per-category', 'n_chunks':len(plan), 'categories':geometry}
     require(records.canonical(manifest.get('chunking')) == records.canonical(expected_geometry),
-            'signed chunking summary differs from the registered plan')
+            'declared chunking summary differs from the registered plan')
     expected_labels = {category:records.aggregate_verdicts(bits) for category,bits in values.items()}
-    require(labels == expected_labels, 'whole-post labels differ from the signed chunk verdicts')
+    require(labels == expected_labels, 'whole-post labels differ from the declared chunk verdicts')
     return {'content_tokens':total, 'planned_chunks':len(plan), 'accepted_chunks':len(statements),
             'labels':expected_labels}
 

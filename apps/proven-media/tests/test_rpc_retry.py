@@ -1,4 +1,4 @@
-"""RPC throttling recovery retains pinned-chain checks and signed bytes."""
+"""RPC throttling recovery retains pinned-chain checks and read-only requests."""
 import io
 import json
 import unittest
@@ -34,13 +34,13 @@ class RetryTests(unittest.TestCase):
             with self.assertRaisesRegex(PublishError,'non-Base-Sepolia'):
                 self.rpc.check_chain()
 
-    def test_broadcast_reuses_identical_payload(self):
+    def test_receipt_read_reuses_identical_payload(self):
         with patch('urllib.request.urlopen',side_effect=[error(503),response('0xhash')]) as request, \
              patch('proven_media.base_sepolia.time.sleep'):
-            self.assertEqual(self.rpc.call('eth_sendRawTransaction',['0xsigned']), '0xhash')
+            self.assertEqual(self.rpc.call('eth_getTransactionReceipt',['0xhash']), '0xhash')
         payloads=[c.args[0].data for c in request.call_args_list]
         self.assertEqual(payloads,[payloads[0]]*2)
-        self.assertEqual(json.loads(payloads[0])['params'],['0xsigned'])
+        self.assertEqual(json.loads(payloads[0])['params'],['0xhash'])
 
     def test_permanent_and_excessive_retry_responses_stop(self):
         for failure in (error(400),error(429,'31')):

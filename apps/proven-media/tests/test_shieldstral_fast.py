@@ -277,7 +277,7 @@ class ConcurrentQueueTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         for key, path in {'PRIVATE_DIR': self.root / 'private', 'JOBS_DIR': self.root / 'jobs',
-                          'SIGNING_KEY': self.root / 'private/key', 'HOLD_FILE': self.root / 'HOLD'}.items():
+                          'HOLD_FILE': self.root / 'HOLD'}.items():
             p = patch.object(config, key, path)
             p.start()
             self.addCleanup(p.stop)

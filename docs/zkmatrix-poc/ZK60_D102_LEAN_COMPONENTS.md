@@ -345,16 +345,11 @@ Old names stay as aliases for at least one release.
 
 **Progress, 2026-12-04 (merged into the main line; each piece gated, independently reviewed, and built merged):**
 - Steps 1 and 2: done (step 2's adapters complete except the deferred ArkLib adapter; last merge `391e093b1`).
-- Step 3: 3.1 `Lib/FSChainHit` and 3.2 `Lib/FSChain` (`chain_sound_sched`, error `q·εmax + B + two collision terms`)
-  merged `e3ffb1818`; the old wide-hit, one-chain and tree statements are exact corollaries. 3.3 (the 7 chain
-  theorems and 6 round-by-round notions as corollaries) and 3.4 (the per-round tree on the codec chain) in progress.
-  Caveat recorded for 3.4: its query-free term sums the round errors along every verifier chain, not only the
-  hand-off path.
-- Step 4: done, merged `ed17202a9`: `Lib/TowerHiding`, `B6bTowerChain` (hiding by induction over any number of rungs,
-  first rung included), `B6bTowerComponent`; the 18-parameter `towerView_law_eq` is now a one-term corollary.
-- Step 5: 5.1 (the root header as data, `Lib/BlockVerifier`) merged `966a0ee1b`; 5.2 to 5.5 in progress.
-- Step 6: the spike (`Lib/SegmentRun`, W16R2 IN-C) merged `54e526ae7`; the shared `Lib/SegmentRun/Trace` interface
-  merged and frozen `0d707cd61`. Two parallel lanes: honest run and refusal (Sol), privacy (Antigravity).
+- Step 3: done (`e3ffb1818` for 3.1 `Lib/FSChainHit` and 3.2 `Lib/FSChain`; `aa1107ddd` merged into `2a2d042d7` for 3.3 the 7 chain theorems and 6 round-by-round notions as corollaries, and 3.4 the per-round tree on the codec chain). Caveat recorded for 3.4: its query-free term sums the round errors along every verifier chain, not only the hand-off path.
+- Step 4: done, merged `ed17202a9`: `Lib/TowerHiding`, `B6bTowerChain` (hiding by induction over any number of rungs, first rung included), `B6bTowerComponent`; the 18-parameter `towerView_law_eq` is now a one-term corollary.
+- Step 5: done (`966a0ee1b` for 5.1 `Lib/BlockVerifier`; `135c57ab2` merged into `2a2d042d7` for 5.2–5.5: the block verifier's slot, terminal, define and LogUp windows generic in the root header, with spacing as a separate `RootHdr.Spaced` predicate; 351 legacy signatures unchanged).
+- Step 6: done, merged `2a2d042d7` (formal tree `d09d6a21b`): spike (`54e526ae7`), frozen `Lib/SegmentRun/Trace` (`0d707cd61`), honest lane (`Lib/SegmentRun/Honest`, `W16R2Honest` with packed-site bridge, `R13Honest`; `753995d4f`), privacy lane (`Lib/SegmentRun/Privacy`, `W16R2Privacy`, `R13Privacy` with no end-to-end ZK premise; `18b73931e`), and `Lib/SegmentRun/RunAssembly` deriving the four legacy W16R2 and R13 `classifyOpenP` and `productionReadyL` endpoints from the honest and privacy lanes.
+- Step 7 (J8–J10 and J7 soundness closure): in progress. Frozen data-only `Lib/SegmentRun/JRunInterface` (`9294310c`) merged; merged parallel foundations across all Step-7 lanes: J8 honest stack (`Lib/SegmentRun/JHonest`, `CensusFold`, `StageSlot`, `StageFold`, `OutWire`, `ScheduledTrace`, `RetainedFrontier`, `InWire`, `Bookends`; `8e2a5bcf3`, `0eb51f3e4`, `dd02399bc`, `6341de7f6`, `c19401ecf`), J9 privacy conditional framework + Level-1/two-level & executable terminal bridge (`Lib/SegmentRun/JPrivacy`, `Leakage`, `Schedule`, `TowerView`, `TerminalBridge`, `Level1View`; `6ff19b07c`, `06a49f85a`), J7 soundness closure C1–C2 + OC-adversary `Adv` + replay `Replay`/`ReplayDec` + fixed stage relations `Stages` (`Lib/SegmentRun/JRunSoundClosure`, `Blocks`, `Adv`, `Replay`, `ReplayDec`, `Stages`; `d8c86c91f`, `6ba073cdb`, `4b628b030`, `75c0ec6a8`, `4e5cf4fde`, `faab851f0`), and J7 tower soundness B1+B6+B3+B5 (`Lib/SegmentRun/JTowerSound`, `W2Good`, `Vx`, `FirstFS`; `77595157f`, `1c566cfd9`, `3bee00925`, `74ab8ce4a`). Full J8 28-segment producer, J9 shared base-source-filler conditioning & concrete witness instantiation, J7 stage covers/R2/4-cut/concrete-instance/numeric closure, and J7 tower B4/B7–B8 remain in flight.
 - Gates skip the D103 hypothesis advisory stage by default since `2e19e36e4`; the coordinator runs it on merged heads.
 
 

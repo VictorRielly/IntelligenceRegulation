@@ -26,6 +26,8 @@ assert.match(run('honestLimits()'), /non-public posts still apply/);
 assert.match(run('honestLimits()'), /benchmark comparison is complete/);
 run("Object.assign(S.cfg, {categories:[], threshold:{rule:'fixed threshold'}, image_spec:{text:'pending image proofs'}}); viewAbout()");
 assert.match(document.querySelector('#app').innerHTML, /CPU privacy statement accepted/);
+assert.match(document.querySelector('#app').innerHTML, /publisher issues an unsigned manifest/i);
+assert.match(run('stepsHTML(null)'), /Store proofs and publish the unsigned manifest/);
 assert.doesNotMatch(document.querySelector('#app').innerHTML, /privacy statement is pending acceptance|Privacy statement pending/);
 assert.doesNotMatch(run('privateList()'), /Privacy statement pending/);
 
@@ -73,4 +75,6 @@ assert.equal(run('isShieldstral()'), false);
 
 setProver({kind:'fake'}); assert.match(run('stubTag()'), /fake: no proof/);
 setProver({kind:'stub-next-token'}); assert.match(run('stubTag()'), /demo stub/);
+assert.match(run('honestLimits()'), /New manifests are unsigned/);
+assert.match(run('stepsHTML(null)'), /Publish labels and the unsigned manifest/);
 console.log('PASS: approved scope, batch scope, missing metadata, escaping, record-vs-current-profile isolation, fake/stub labels');

@@ -13,8 +13,11 @@ from proven_media.storage_policy import durable_path, validate_storage
 class StoragePolicyTests(unittest.TestCase):
     def setUp(self):
         private=Path('/home/victor/zk60-owner-private/storage-policy-fixture')
-        public=config.REPO/'results/storage-policy-fixture'
-        self.values=dict(PRIVATE_DIR=private,DB_PATH=private/'app.sqlite3',SIGNING_KEY=private/'signing.key',
+        repo = Path('/home/victor/storage-policy-fixture/repo')
+        repo_patch = patch.object(config, 'REPO', repo)
+        repo_patch.start(); self.addCleanup(repo_patch.stop)
+        public=repo/'results/storage-policy-fixture'
+        self.values=dict(PRIVATE_DIR=private,DB_PATH=private/'app.sqlite3',
                          JOBS_DIR=private/'jobs',MEDIA_DIR=private/'media',PUBLIC_DIR=public,
                          RUNS_DIR=public/'runs',STORE_DIR=public/'bundle-store',LEDGER_PATH=public/'ledger/ledger.jsonl')
         fixture=patch.multiple(config,**self.values);fixture.start();self.addCleanup(fixture.stop)
@@ -54,7 +57,7 @@ class StoragePolicyTests(unittest.TestCase):
     def test_private_repo_path_and_escaped_key_refuse(self):
         with patch.object(config,'PRIVATE_DIR',config.REPO/'apps/proven-media/.private'):
             with self.assertRaisesRegex(ValueError,'outside the repository'):validate_storage()
-        with patch.object(config,'SIGNING_KEY',Path('/home/victor/elsewhere.key')):
+        with patch.object(config,'DB_PATH',Path('/home/victor/elsewhere.db')):
             with self.assertRaisesRegex(ValueError,'inside the private'):validate_storage()
 
     def test_public_private_overlap_refuses(self):
@@ -70,18 +73,13 @@ class StoragePolicyTests(unittest.TestCase):
     def test_startup_refuses_before_key_or_prover_creation(self):
         from proven_media import app
         with patch.object(config,'PRIVATE_DIR',Path('/tmp/lost-state')), \
-             patch.object(app.manifest,'public_key_hex') as key,patch.object(app.provers,'make_prover') as prover:
+             patch.object(app.provers,'make_prover') as prover:
             with self.assertRaisesRegex(ValueError,'durable storage'):app.init_state(start_worker=False)
-            key.assert_not_called();prover.assert_not_called()
+            prover.assert_not_called()
 
-    def test_testnet_key_requires_durable_external_storage(self):
-        settings=config.REPO/'apps/proven-media/.testnet-private/test-settings.json'
-        for key in ('/tmp/wallet.json',str(config.REPO/'apps/proven-media/.testnet-private/wallet.json')):
-            with self.subTest(key=key),patch.dict('os.environ',{'PM_PUBLISHER':'base-sepolia','PM_SEPOLIA_CONFIG':str(settings)}), \
-                 patch.object(Path,'read_text',return_value=json.dumps({'key_file':key})):
-                with self.assertRaises(ValueError):validate_storage()
-        with patch.dict('os.environ',{'PM_PUBLISHER':'base-sepolia','PM_SEPOLIA_CONFIG':str(settings)}), \
-             patch.object(Path,'read_text',return_value=json.dumps({'key_file':str(config.PRIVATE_DIR/'testnet/key.json')})):
+    def test_testnet_only_requires_public_configuration(self):
+        settings = self.values['PUBLIC_DIR'] / 'testnet.json'
+        with patch.dict('os.environ', {'PM_PUBLISHER':'base-sepolia','PM_SEPOLIA_CONFIG':str(settings)}):
             validate_storage()
 
 

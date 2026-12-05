@@ -4,7 +4,7 @@ D41: a post is split into chunks (deployment profile, deploy.json); each chunk i
 separately per category (the stub: one run per chunk stands in for that chunk's three category
 proofs). When the last chunk of a post finishes, the post is FINALIZED: its labels are aggregated
 (yes if any chunk is yes; not proved if any chunk lacks an accepted proof: fail closed), every
-accepted (chunk, category) proof is published and anchored, and the signed manifest is issued.
+accepted (chunk, category) proof is published and anchored, and the unsigned manifest is issued.
 
 The worker thread lives in the web server, but the jobs do not: a job is launched with
 `setsid -f nohup` and reports through files (`step.current`, `pipeline.done`), so a server restart

@@ -1,0 +1,247 @@
+# D102 step 7, lane J7 closure (Claude Lean lane): record
+
+Base: main `2a2d042d7`, branch `claude/lean-j7-closure`. Owned files: `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure.lean`,
+`formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/*.lean`, this record.
+
+## Phase 1: inventory of the premises of `jrun_knowledge_m5` (`JRunProf.lean:553`)
+
+The chain of run endpoints is `jrun_knowledge` (JRunSound:621) -> `_stable` (JRunSound:779) -> `_hdr` (JRunBridge:349)
+-> `_m2` (JRunWide:286) -> `_rt` (JRunHdr:640) -> `_inst` (JRunInst:713) -> `_m5` (JRunProf:553). `_m5` is a leaf
+(imported only by the root). Its conclusion: `prH (RunAcc ∧ ¬ (CensusOK X ∧ InSat ∧ OutSat ∧ ∀ k<26, BSat (bi k) ∧
+JChain)) ≤ εJ + εIn + εOut + Σ_{k<26}(εfirst+εlater+εM+εsc+εrel+εlk) k + Σ_{k<26} εio k`.
+
+Notation: RA G = `RunAcc E R (jBlockSteps J) (jStageStepsS ..) (jBlockTower ..) JT l segs G`; bi k = the k-th
+`BlkInst` (an ABSTRACT structure: prover `A`, slot polynomials `F`, claim semantics `csX`, `M` semantics `msX`,
+extraction `xtE`, W2 event `W2Good`, all free).
+
+### A. Instance data, not premises (free parameters the final statement must FIX)
+`U, key, domain, hw, s, tag, ioIn, ioOut, checkOpening, Rp, srcEval, tags, kOpen, nttLog, first, lim, mLim, expand,
+maxTower, Vi, p, Gs, cx0, epRoot, Vo, stmtD, bdig, E, R, JT, l, segs, ev, X, fams, bi, xJ, absOf, Lg, epX, π, ix`.
+Three of these make the statement weak until fixed, and are flagged:
+* `InSat`, `OutSat` (free predicates): with `InSat := True` the premise `hIn` is trivially true (empty event). The
+  stage knowledge is therefore entirely in the choice of `InSat`/`OutSat` plus `hIn`/`hOut`; the final statement must
+  fix them to IN-C's / OUT-C's relations.
+* `bi` (abstract `BlkInst`): `BSat (bi k)` reads `(bi k).xtE`; every block premise reads `F`, `csX`, `msX`, `W2Good`.
+  Until `bi` is CONSTRUCTED (the tower's first-rung extraction for `A`/`H`, `M`'s table, W16R2's slot polynomials),
+  the block premises below are about arbitrary functions.
+* `segs : (QB L → Dig) → List (List UInt8)` and the run components `E G`, `R G`, `stmtD G`, `bdig G`: arbitrary
+  functions of the WHOLE oracle `G`, not query-bounded computations (see hRp).
+
+### B. Structural premises (deterministic)
+| premise | type (short) | consumed | status / discharge |
+|---|---|---|---|
+| hU | `U^2 = 7` | everywhere | instance choice of `K = Fp2` (`seven_not_square`); not a protocol premise |
+| hs, hL, hL20, hhf | domain/header byte bounds | `_inst` | decidable numerics at the installed domain/header |
+| I | `RtInc L (fun _ => Vi) (fun _ => Gs) p` (structure) | `jRtInst` (IN-C transcript contract) | built by `rcIncAt` / `rcIncAt_holds` (RunCoverStage:291,303) at J's IN-C verifier; to instantiate in the final statement |
+| hE, hRb, hRs, hRd | component equations of `E`, `R` | `jRtInst`, `_inst` | true by construction once Sol's J8 fixes `E`/`R` as the concrete J verifier (JRunInterface); not discharged here |
+| hF, hW, h24 | `FamsOK fams`, `W16Widths S fams`, `S.h24` | `jblock_cover` | W16R2 circuit layer at J's shape; existing W16R2 instances |
+| hjp, hhl | `(bi k).jp = jInstJ ..`, `(bi k).hdrLen = Rt.hdrLen ..` | `_inst` | `rfl` once `bi` is constructed |
+| **hRp** | `∀ G T k hk, Replays Rt (fun _ => 23) (bi k).A G T k hk` | `_rt` (`jhdrOK_of_replays`) | **NOT dischargeable at the current generality** (see C below) |
+| **hcsIO** | `∀ G, RA G → ∀ k<26, ∀ c, (bi k).csX (bcu) (brt) .inp c = ioSem (X G) (2k+1) c ∧ .. .out .. (2(k+1))` | `jrun_knowledge` | `withIO`/`withIO_hcsIO` (JRunSound:758,766) reduce it to extraction stability `hXs` (block `k`'s log cut reads the run's `X`); `hXs` needs the constructed replay prover (its log must contain the adversary's Merkle queries), so it moves with hRp |
+| **hXJ** | `∀ G, RA G → ∀ T, X G = xJ (cutO absOf (some T.root) (Lg G)) (some T.root)` | `_m5` (`jStageIOV_of`) | **DISCHARGEABLE NOW**: define `X` as `xJ` at the root DECODED from segment 0 (trace-free); every trace's root is that root (entry transcript, `segs[0]`, `decodeIn` are functions of `G`). Closure C1 |
+
+### C. The replay hRp: why it cannot be discharged as stated
+`Replays Rt mS A G T k hk` says `A.run G` = the run's operations before block `k` (header, `bind_root` on
+`stmtD G (state tr0)`, IN-C's ops, earlier blocks' ops with `bdig G`) and the decoded frame. The block bounds that
+consume `bi k` (`jM_bound`, `jrel_bound`, `jlk_bound`, `jblock_terminal_knowledge_pos`, `jio_bound`) all need
+`(bi k).A.Bounded q`. With `segs`, `stmtD`, `bdig`, `R G` arbitrary functions of `G` (e.g. `segs G` may encode `G` at
+2^L points), there is in general no `q`-bounded `A` whose output equals the replay at every `G` with a trace. So hRp
+is consistent but not dischargeable without a MODEL CHANGE: the run adversary as an oracle computation
+`Adv : OC (QB L) Dig (List (List UInt8))` with `segs G = Adv.run G`, the components oracle-independent (`stmtD` is
+blake3 of the configuration, not the oracle; `bdig`, `R`'s decoders likewise), and `bi k .A := Adv` then the
+verifier's operations replayed by queries (`jOpsOC`, JRunHdr:566, already proved to run as `runOps` and to be
+`|ops|`-bounded). This also gives `hdec` (the frame is the decoder's output) and extraction stability (every block's
+log extends the adversary's). Reported to the coordinator before any work-around (not built here).
+
+### D. Probabilistic premises
+| premise | event | existing theorem that bounds it | remaining premises after the bridge |
+|---|---|---|---|
+| hJ | `RA ∧ ¬ CensusOK X` | `jopen_bound_wide` (JRunWide:247) | `hEv` (R's `evalClaims = jEvalClaims`, component eq.), `hFirstJ` (J's tower first rung), `hLaterJ` (J's later rungs' FS lift); WideClaims must be `List SiteJ` |
+| hIn / hOut | `RA ∧ CensusOK ∧ JStageIOV ∧ ¬ InSat/OutSat` | none for J. W16R2's `shdU1_inst_hdin_cl` (RunStgShieldU1Run:1667) / `shdU1_inst_hdout` (:1248) | port: J's run as an `RtProf`-style profile with parts, W16R2's kinds `rtKoW` on `JRt.tr`, `ev` concrete (multilinear evaluation of J's dyadic cubes), `StgCsIODeg` for `jCsIOI`/`jCsIOO`; also OUT-C's own transcript contract (its operations after its head: census finish, claims, J's tower, trailer) which `JRt` does not model. ESTIMATE 2-4k lines |
+| hFirst k | `evFirst` (JRunSound:402) | none composed. First-rung pieces exist (B6bFirstSound/FS/Nest/Extract/AH/Path/Chain/Log/Round/W2/Root/Join, milestones 1-9, 4,215 lines) but no theorem bounds `prH evFirst`; JBlockFirst says so explicitly. D98's row says "discharged against this geometry": that is the numeric side only | the composition (executable first rung = the rounds of B6bFirstSound; FS lift on the code's transcript; Merkle extraction tied to `csX`/`xtE`: B6bFirstExtract "Not here") |
+| hLater k | `evLater` | none (J2's later rungs are round-by-round `RbrWide`; the FS lift on the executable transcript is not done) | as hFirst |
+| hM k | `evM` | `jM_bound` (JBlockM:731), bound `jMEps nFunctionals S q` | `pr : JMProf (bi k).jp` with `pr.hdrLen = (bi k).hdrLen`, `hPm` (`jPk_hPm`), `hgt` (`jPk_hgt`), `hgeomL` (`jPk_geomL`), `hrowsM`, `0 < nFunctionals`, `hms` (msX = M's table, by construction of bi), `A.Bounded q`, `hdec`, `hsq` (header squeeze count) |
+| hSc k | `evSc` | `jblock_terminal_knowledge_pos` (JBlockFS:458) + the pointwise inclusion in `jblock_knowledge`'s proof (JBlockFS:574-587) | `hpolyC`, `SlotEval` of `(F, csX, msX)`, `hdeg`, `dmax < p`, `hgeom`, `hgt`, `A.Bounded q`, `hdec` |
+| hRel k | `evRel` | `jrel_bound` (JBlockRel:632): event matches `evRel` definitionally | define schedules `DR`, their degree/vanishing facts, per-outcome `hvR`, `hgdR`, `A.Bounded q`, `hdec` |
+| hLk k | `evLk` | `jlk_bound` (JBlockRel:676) | `DH`, `hvH`, `hgdH`, `hbr`, `hhr`, LogUp tables `Alk`, `T`, `mlk`, `hN`, `A.Bounded q`, `hdec` |
+| hIO k | `RA ∧ evIO` | `jio_bound_run` (JRunChain:204) | `hvIO`, the reading `hA`, `hB`, extraction stability `hXs`, `h22s`, `A.Bounded q`, `hdec` |
+
+The per-outcome facts (`hvR`, `hgdR`, `hvH`, `hgdH`, `hbr`, `hhr`, `hvIO`, `SlotEval`) are W16R2's form; W16R2 proves
+them for its own instance (`formAt_ioDefSchedB_u1`, `formAt_hosts_u1_raw`, RunBlkU1Spec) on W16R2's MERKLE-COLUMN
+extraction (`RtOpen` at `Q = 280`). J opens `A`/`H` through the tower, so they transfer only once `bi`'s extraction is
+the tower's (the same missing piece as hFirst).
+
+### E. The 97-bit sum
+Symbolic only. Proved numeric pieces: the /2 block tower within `2^-104.01` given its two terms within the first-rung
+share and `provedLater` (`tower_eps_le`, `blockTowerV2_eps_le`, JBlockSound:269,286; first rung's proved round sum,
+JBlockFirst). No theorem evaluates the whole run's sum at the installed `q`; the 97.8-bit figure is the Rust
+accounting's. Needs every term above instantiated first.
+
+### Plan, cheapest first
+* C1 (this lane, now): hXJ discharged (`X` defined from the decoded root). Small.
+* C2 (this lane): hIO, hM, hSc, hRel, hLk replaced by the existing J6/J7 block bounds, with their explicit symbolic
+  errors; hcsIO reduced to stability via `withIO`; hJ reduced to J's two rung terms via `jopen_bound_wide`. Moves the
+  probability from premises into theorems; the remaining premises are the named deterministic facts above.
+* Not in this lane's reach without a ruling or another lane: hRp (model change, C), hFirst/hLater/hFirstJ/hLaterJ
+  (first-rung composition and later-rung FS lift), hIn/hOut (stage port, ESTIMATE 2-4k lines), constructing `bi`.
+
+## Rulings received (coordinator, 2026-12-04 19:57:30Z) and review
+* hRp: APPROVED model change, as a NEW additive endpoint in `JRunSoundClosure*` (`jrun_knowledge_m5` untouched):
+  `Adv : OC (QB L) Dig (List (List UInt8))`, `segs G = Adv.run G`, oracle-independent verifier/header components,
+  `(bi k).A := Adv` then the replayed verifier operations (`jOpsOC`), block provers' query count stated explicitly
+  (Adv's queries plus the replayed verifier queries).
+* InSat/OutSat: REQUIRED to be IN-C's and OUT-C's actual relations; port `shdU1_inst_hdin_cl` / `shdU1_inst_hdout`
+  including OUT-C's post-head transcript, seam coordinated with Sol's J8 frame 27 (draft interface not frozen).
+* hFirst/hLater (tower): a separate Claude lane (`wt-lean-j7t`, `Lib/SegmentRun/JTowerSound*.lean`); not here.
+* 97-bit sum: last, once every term is instantiated; symbolic until then.
+* Astra's source review of C1 (20:25:26Z): `jcRoot_trace` correct; the removed `hXJ` is relative to the supplied
+  `(R G).decodeIn` (`hRd` pins only `decodeFrame`). C1's docstring now says so; the final endpoint instantiates
+  `(R G).decodeIn = jDecIn …` (`jTrace_decIn`).
+
+## Status and remaining plan (for the next session of this lane)
+* C1: `Lib/SegmentRun/JRunSoundClosure.lean` (`jcRoot`, `jcRoot_trace`, `jcXr`, `jcXr_hXJ`, `jrun_knowledge_c1`,
+  non-vacuity `ncSig`/`ncE`/`ncR`/`ncSegs`, `nc_refuse`, `nc_decode`, `nonVacuitySpec`, `nonVacuity`). C1 creates no
+  new bound (the bound is `jrun_knowledge_m5`'s), so its fixture exercises the reader: accepting segment decodes to
+  root 8, refusing segment returns the default. Root import line needed for the gate:
+  `import ZK60Formal.Lib.SegmentRun.JRunSoundClosure`.
+* C2 (next): per-block bridges drafted in `C2_blocks_draft.lean.txt` (NOT yet compiled): `jc_evM_bound` (`jM_bound`
+  at `bi`, header length via `hpr`), `jc_evSc_bound` (`jblock_terminal_knowledge_pos` + the pointwise inclusion of
+  `jblock_knowledge`'s proof). Still to write: `jc_evRel_bound`/`jc_evLk_bound` (`jrel_bound`/`jlk_bound` at `bi`:
+  their events are `evRel`/`evLk` by definition), `hIO` from `jio_bound_run` with `X := jcXr …` and `RA := RunAcc …`,
+  `hJ` from `jopen_bound_wide` (WideClaims = `List SiteJ`, `hEv`), `hcsIO` from `withIO` + stability. At the installed
+  instance, discharge the structural premises with the `jPk_*` facts via `hjp k` (`jInstJ … k`.P = `jPk … k` by
+  `jParamsV2`): `hPm` (`jPk_hPm`, so `pr k` has tag `tag`, `S = 23`), `hgt` (`jPk_hgt`), `hgeomL`
+  (`jPk_hgeom` + `jPk_geomL`), `dmax = 64` (`shieldSlots_deg_le`; `64 < gP`), `h22s` (23 slots), `hrowsM`
+  (`8·50 ≤ 2^20`); `0 < nFunctionals` via `shdU1_Pk0_nFunctionals` (needs `ShieldU1Run Rp`, `k < 26`; check that
+  `jNoLeg` keeps `nFunctionals`). Then `jrun_knowledge_c2` = `jrun_knowledge_c1` with these supplied.
+* hRp endpoint (after C2): build `bi k .A := Adv.bind (fun segs => replay)` where the replay computes the run's
+  operations before block `k` from `segs` with oracle-independent components and asks them with `jOpsOC`
+  (`jOpsOC_run`, `jOpsOC_bounded`, JRunHdr:566-630); prove `Replays` for every trace (trace fields determine
+  `inSeg`, `root`, frames), `hdec` (the frame is `jDecFrame`'s output: `jDecFrame_core`), the query bound
+  `q_Adv + |preOps k| + 2`, and extraction stability from log-prefix monotonicity (the block's log extends Adv's).
+* Then the InSat/OutSat port, then the numeric sum.
+
+## Ownership ruling (coordinator, 20:44:00Z, item 2)
+Acyclic import order JTowerSound -> JRunSoundClosure -> JRunAssembly. THIS lane owns the concrete per-block instance
+constructor `bi` (Adv + `jOpsOC`, the extracted A/H table `Vx` as used by `xtE`, `csX`, `msX`, `W2Good`, W16R2's `F`)
+and the final run-soundness endpoint restated at the concrete verifiers (`first := firstBlock`, `JT := jointVerifyX`),
+discharging `(bi k).A.Bounded q` through the OC-adversary replay. The tower lane (`wt-lean-j7t`,
+`Lib/SegmentRun/JTowerSound*.lean`) DEFINES `Vx` (its bridge B3) and `W2Good` (its B6) and proves hFirst/hLater with
+`Bounded q` and `csX`-agreement on `.a`/`.h` as explicit premises: import them, do not duplicate; read
+`results/zk60_claude_lean_j7_tower_20261204/RECORD.md` in that worktree first. Numeric sum last, per-block zones
+separate.
+
+## C1 gate
+`cargo zk lean` (gate_wt.sh, label j7c-g2) on the worktree at 9dcabbe79 (C1 104500d66 + the root-import-only commit):
+PASSED (build, names, non-vacuity 33 owned witnesses, axioms, corpus; advisory skipped). Output SHA-256
+3aa1665a81f6d226ec5b7ec5aa3be2ab528c9f30075475c74eeefa39dacce211. `#print axioms`: `jrun_knowledge_c1` uses only
+propext, Classical.choice, Quot.sound. Name scan: each new declaration occurs once in the tree. No OUT-C decoder was
+written in this lane (Sol owns the OUT-C decode transport, coordination 21:14:42Z).
+
+## C2 (session 2, 2026-12-04): the block terms and J's opening term as theorems
+`Lib/SegmentRun/JRunSoundClosure/Blocks.lean` (commit `f67ab330e`, root import only `6ba073cdb`):
+* `JcBlk U key domain hs hL h64 fams π ix ιL πL κL k bi q`: block `k`'s deterministic facts, each field a premise of one
+  of `jM_bound`, `jblock_terminal_knowledge_pos`, `jrel_bound`, `jlk_bound`, `jio_bound_run` verbatim at `bi`; the
+  query bound `q` a parameter; `bi.A.Bounded q` and the decoder guarantee `JcDec` (= `hdec`) separate premises.
+* Named symbolic errors: `jcEpsDef K D T` (one define schedule: `D/|K|·(1+p/2^128)² + collBound(T+1) + collBound(T+2)`),
+  `JcBlk.eM` (`jMEps`), `.eSc`, `.eRel` (`nR·jcEpsDef`), `.eLk` (`nH·jcEpsDef + LogUp`), `.eIO`.
+* Bridges `jc_evM_bound`, `jc_evSc_bound`, `jc_evRel_bound`, `jc_evLk_bound`, `jc_evIO_bound`.
+* `jrun_knowledge_c2` = `jrun_knowledge_c1` minus `hM`, `hSc`, `hRel`, `hLk`, `hIO`, `hJ` (and `εJ`, `εM`, `εsc`,
+  `εrel`, `εlk`, `εio`), plus `hK2`, `hL64`, `q`, `hA`, `hdec`, `f : ∀ k < 26, JcBlk …`, `hXs` (IO extraction
+  stability), `hEv`, `W2GoodJ`, `hFirstJ`, `hLaterJ` (WideClaims = `List SiteJ`). Error: `(εJf + εJl) + εIn + εOut +
+  Σ_k (εfirst k + εlater k + eM + eSc + eRel + eLk) + Σ_k eIO`.
+* Fixtures: `jcEpsDef_zero` (`= 1/|Dig|`), `_pos`, `_lt_one` (non-vacuity), `jcEpsIO_pos`, ruling flag
+  `jcEpsRel_zero` (`nR = 0` makes the relation term 0; then `hgdR` carries everything; the final instance must fix
+  `nR`, `DR` to W16R2's schedules). `JcBlk` is NOT shown inhabited here: that is the concrete `bi`/`f` step.
+
+## The OC-adversary endpoint (session 2): model, and what `rep` must be
+`Lib/SegmentRun/JRunSoundClosure/Adv.lean`: `jcSegs Adv`, `jcProver Adv rep = Adv.bind rep`, `jcProver_run`,
+`jcProver_bounded` (budget `qa + qr`), `jcProver_log` (log = Adv's ++ replay's), `jrun_knowledge_oc` = `_c2` with
+`segs := jcSegs Adv`, `stmtD := fun _ => stmtD0`, `bdig := fun _ => bdig0`, `hbiA : (bi k).A = jcProver Adv (rep k)`,
+`hRp` restated as `hrep` (the replay's output on the adversary's segments = the run's operations before block `k` and
+the decoded frame, on every trace), `hA` DISCHARGED at `qa + qr k`.
+**Finding (scope of `rep`)**: `jOpsOC` alone cannot be the replay, because the run's operations before block `k`
+(`JRt.preOps`) depend on the oracle beyond replayed absorbs: (i) the binding digest `state tr0` and position tags that
+the IN-C and frame decoders read (transcript states: realizable by `jOpsOC` of the header and earlier operations);
+(ii) each earlier block's source-claim values `va`, `vh` (`Bk.sc`, from `srcEval` of the slot loop's accumulated claims,
+whose points are drawn challenges); (iii) each earlier block tower's TERMINAL (`jTowerOps … term`: `term =
+jTowerTerm H …`, the inner tower transcript: `bindBlock`'s draws and anchor, `context`, `first.replay` (abstract until
+`first := firstBlock`), `laterChain` = two `replay`s (fold rounds, `challengeIndices`, `draws`) and `verifyBase`).
+`rep k` is therefore the run verifier up to block `k` written as an oracle computation; on traces only the accepted
+branch matters, so the Merkle checks (`authenticate`) need no queries in the replay (their result is fixed by
+acceptance); only transcript operations are replayed. ESTIMATE 1,500-3,000 lines (OC mirrors of the slot loop's
+challenge draws, the tower verifier's transcript skeleton, `firstBlockReplay`; each with a `run = pure` theorem on the
+accepted branch). `hdec` then follows if `rep`'s output frame is always `jDecFrame`'s decode (or a canonical default):
+`jDecFrame_core`. Extraction stability (`hcsIO`, `hXs`) from `jcProver_log` and `cutAt_append` (the J root's absorb
+is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
+* Astra's C2 review (log 22:01:21Z): PASS as a conditional reduction. Carried forward: (1) `JcBlk`'s fields include
+  deterministic semantic implications (e.g. with `nR = 0`, `hgdR` alone demands that accepted true claims imply
+  `W16Rels`), so the concrete `bi` step must PRODUCE an actual `JcBlk` at installed J (each field discharged from the
+  concrete objects), not leave it assumed; (2) C2's positive/sub-unit fixture exercises only the scalar error formula
+  `jcEpsDef`, NOT an inhabited installed `JcBlk`; an installed-instance witness is owed when the constructor lands.
+
+## Gates and plan after session 2
+* C2 gate j7c-g3 on `6ba073cdb`: zk lean PASSED (34 owned witnesses, axioms OK 759 modules), output SHA-256
+  `ea50214b8b2e4a01ec3097f3053df01f5a275184fbd10360f65af7efd1075e9a`. OC module `005ef2aa1` + root import `4b628b030`:
+  gate j7c-g4 (result in the coordination log).
+* `jrun_knowledge_oc`'s open premises: `hrep` (replay correctness), `hdec`, `hXs`, `hIn`/`hOut` (free `InSat`/`OutSat`),
+  `hFirst`/`hLater`/`hFirstJ`/`hLaterJ` (tower lane), `hjp`/`hhl`/`hcs`/`hbiA` (construction equations, `rfl` once `bi`
+  is built), the structural premises of `_m5` (`I`, `hE`, `hRb`, `hRs`, `hRd`, `hEv`, `hF`, `hW`, `h24`), and `f`
+  (`JcBlk` at installed J; Astra 22:01:21Z: must be produced, not assumed).
+* Next, in order: (1) the replay `rep k` as an oracle computation (see "scope of `rep`" above; start with an OC mirror
+  of the transcript skeleton: `jOpsOC` for header/bind/IN-C/stage absorbs, then the block tower terminal's skeleton
+  `bindBlock`/`context`/`laterChain` with `first := firstBlock`, the Merkle checks skipped on the accepted branch),
+  proving `hrep` and `hdec` (`jDecFrame_core`); (2) `hXs` from `jcProver_log` + `cutAt_append` with `Xc` reading J's
+  matrix at the run's root; (3) the concrete `bi` and an installed `JcBlk` (W16R2's `RunBlkU1Spec` per-outcome facts,
+  the tower lane's `Vx`/`W2GoodB`); (4) the InSat/OutSat port against Sol's `decodeJointOutBytes`; (5) the numeric sum.
+
+## Session 3 (2026-12-05, resumed after the 22:30Z-01:29Z drop): the replay R1, `hdec` R1b
+* **R1** (`Lib/SegmentRun/JRunSoundClosure/Replay.lean`, commit `0779d0674`, root import only `75c0ec6a8`): the replay
+  CONSTRUCTED as an oracle computation: `jcNewOC` (the fresh keyed transcript, one query), the header (`jOpsOC`),
+  segment 0 decoded (`decIn0`) against the header's binding digest and position tag, `bind_root` + IN-C (`jcOpsN`,
+  capped at `2 + inLen`), the block loop `jcLoop` over a per-block computation `blkOC j fr t : OC (List Op × Tr)`,
+  block `k`'s frame. `jcRep_run`: on EVERY trace the replay's output is `Rt.preOps … k ++ jStageOps k …` and block `k`'s
+  frame, i.e. `hrep`, from ONE local premise `JcBlkRep` (on every accepted `BlockRun`, `blkOC j Bk.fr tr` returns
+  `jStageOps j (bdig0 j) ++ jBlkOps … Bk` and `tr'`). `jcRep_bounded`: budget `1 + |hdr| + (2 + inLen) + Σ_{j<k} qb j`.
+  `jrun_knowledge_rep` = `jrun_knowledge_oc` with `rep := jcRep …`, `hrep` and `hrepB` DISCHARGED; added `blkOC`,
+  `qb`, `hblkB`, `hblk : JcBlkRep …`, `o0`, and component equations `hRst : (R G).state = st0`, `hRpos : (R G).pos =
+  pos0`, `hRdi : (R G).decodeIn = decIn0` (same kind as `hRd`; at the concrete verifier these are `rfl`, `decIn0 :=
+  jDecIn …`). Fixture `ncJcRep` (L = 64): output = `bind_root`'s two absorbs ++ block 0's `pb-run-*` absorbs and the
+  decoded frame; budget `3` is an UPPER bound (only the 12-byte start message is really queried: the two `bind_root`
+  absorbs, 104 and 99 bytes, exceed `L`; Astra 01:36:53Z); not bounded by `0`. The fixture is at block 0 and does NOT
+  exercise the earlier-block loop: a loop fixture is owed with R2.
+* **R1b** (`ReplayDec.lean`, commit `01f68f539`): `hdec` DISCHARGED for the replay-built provers: `jcRep_core` (output
+  = default `o0` or a frame the decoder accepted), `jcDecFrame_canon_shape` (`jDecode_spec`: canonical and shaped),
+  `jcDec_of_rep`, `jcDec_inst` (at `jPk`: `jPk_hgt`, `jPk_noLegacy`; default with no operations fails acceptance since
+  `Rt.hdrLen … k ≥ 4`). Needs `o0.1.1 = []`.
+
+### Next for this lane (ordered)
+* **R2 (the per-block computation, discharges `JcBlkRep`)**: `blkOC j fr t := jcOpsN n1 t (jStageOps j (bdig0 j) ++
+  jRootOps … fr ++ fullOps P 0 fr.slots ++ stpsOps (mStps 23 fr.maskOpen))` (frame-determined; `n1` = the fixed count,
+  `jDecFrame_shape`) then a TAIL computing `jTowerOps aRoot hRoot va vh term` and the transcript after it. The tail is
+  the real work: `va`, `vh` (the slot loop's claim values from `tH`: `jBga`'s three challenges, `jSlotsLoop`'s
+  squeezes; `blockRun_slots`, `blockRun_sc`) and `term` (`jTowerTerm`: `bindBlock`, `context`, `first.replay` =
+  `firstBlockReplay` at `first := firstBlock`, `laterChain` = two `replay` + `verifyBase`, INCLUDING the Merkle
+  `authenticate` queries, which are oracle queries too: simplest is to count them in `qb` rather than skip them).
+  Suggested route: an "OC-computable" combinator layer (`∃ oc, oc.Bounded n ∧ ∀ G, oc.run G = f (liftH G)`, closed
+  under `bind`, `Tr.absorb`/`squeeze`, `foldl`/`mapM`/`foldlM` over lists, `Option`/`Except` binds) and one lemma per
+  verifier function, then `JcBlkRep` by `blockRun_ops`' proof split at `tM`. ESTIMATE 1,200-2,500 lines.
+* **`hXs`: FINDING, ruling needed before work.** `JcBlk.Xc : Cuts3 L → RootsO → ℕ → K` reads only the cuts of block
+  `k`'s prover log at the first absorption of the BLOCK's three roots (`cutsOf`), while `jcXr` reads `xJ` at the cut of
+  `Lg G` at J's root. J's root is not an argument of `Xc`, and an adversary may absorb a block root before J's root
+  (its own queries come first in the prover's log, `jcProver_log`); then every block cut ends before J's root's absorb
+  and no `Xc` of that type can return J's matrix, so `hXs` is not provable at this reading type for every adversary.
+  When J's root's first absorb precedes the block roots' (e.g. it is in the replay's `bind_root`, before block `k`'s
+  root operations, and the adversary did not absorb a block root first) it is provable with `Lg G :=` the common log
+  prefix (adversary ++ replay through `bind_root`; identical for every `k`) and `cutO` of a prefix containing the first
+  occurrence. Proposed model change (not built): give the IO reading a fourth cut, at J's root (`Xc : Cuts3 L → Cut →
+  RootsO → ℕ → K`), which needs the same change in `jio_bound_run`'s reading (JRunChain, not this lane's file), or a
+  ruling on another form.
+* Then: the concrete `bi` (merge main for `VxJ`/`Vw2J`, installed `JcBlk`), the stage port's endpoint (parallel
+  agent), the numeric sum.
+* Gates: j7c-g5 on `75c0ec6a8` (R1 + root import): zk lean PASSED (48 owned witnesses), output SHA-256
+  `f6b602de2b1a97d7d11575bfdfbdae74b4f5d68d58194d4c7592dc4095bd5f54`. j7c-g6 on `62903fbb3` (R1b + root import):
+  zk lean PASSED (49 owned witnesses; AXIOMS OK 774 modules, 33,164 declarations), output SHA-256
+  `dcb25767b075d6d68839b863f04e923ca98dcfe008bb5a45b0f46e813feb4182`. `#print axioms jrun_knowledge_rep`: propext,
+  Classical.choice, Quot.sound. Name scan: every new declaration occurs once (the R1 fixture was renamed `ncJcRep` to
+  avoid `Adv.ncRep`).

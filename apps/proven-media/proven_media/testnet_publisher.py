@@ -12,7 +12,7 @@ import time
 from dataclasses import replace
 
 from . import records
-from .base_sepolia import BaseSepoliaRPC, CHAIN_NAME, anchor_data
+from .base_sepolia import BaseSepoliaRPC, CHAIN_ID, CHAIN_NAME, anchor_data, hex_bytes
 from .publisher import (AnchorRef, BATCH_SCHEMA, LocalChainPublisher, MAX_BATCH,
                         PublishError, merkle, merkle_check)
 
@@ -98,16 +98,15 @@ class BaseSepoliaPublisher(LocalChainPublisher):
                 file_hash = self.put_bytes(records.canonical(batch_file))
                 batch = {"batch_id": batch_id, "root": root, "count": len(leaves), "leaves": leaves,
                          "proofs": proofs, "take": take, "batch_file_hash": file_hash,
-                         "envelope": self.transport.prepare(root, len(leaves), file_hash)}
-                atomic_json(self.inflight, batch)  # signed envelope durable BEFORE first send
+                         "transaction": self.transport.prepare(root, len(leaves), file_hash)}
+                atomic_json(self.inflight, batch)
             self._validate_batch(batch)
-            envelope = batch["envelope"]
-            # Check before rebroadcast: a previous process may have submitted successfully.
-            confirmed = self.transport.confirmed(envelope["tx_hash"], batch["root"], batch["count"],
-                                                 batch["batch_file_hash"])
+            tx_hash = self._tx_hash(batch)
+            if not tx_hash:
+                return None  # awaiting a wallet submission
+            confirmed = self.transport.confirmed(tx_hash, batch["root"], batch["count"], batch["batch_file_hash"])
             if confirmed is None:
-                self.transport.broadcast(envelope)
-                return None  # confirmation polling is nonblocking; next worker tick continues
+                return None
             batch["confirmation"] = confirmed
             atomic_json(self.batches / (batch["batch_id"] + ".json"), batch)
             blocks = self.blocks_list()
@@ -115,7 +114,7 @@ class BaseSepoliaPublisher(LocalChainPublisher):
                 block = {"batch_id": batch["batch_id"], "block_number": confirmed["block_number"],
                          "block_hash": confirmed["block_hash"], "ts": records.now_iso(),
                          "txs": [{"method": "anchor", "contract": self.contract,
-                                  "tx_hash": envelope["tx_hash"],
+                                  "tx_hash": tx_hash,
                                   "args": {k: batch[k] for k in ("root", "count", "batch_file_hash", "batch_id")}}]}
                 with self.blocks.open("a") as out:
                     out.write(json.dumps(block) + "\n")
@@ -127,7 +126,7 @@ class BaseSepoliaPublisher(LocalChainPublisher):
                     raise PublishError("pending anchor disappeared or changed")
                 a.status, a.batch_id = "anchored", batch["batch_id"]
                 a.chain, a.contract = self.chain_name, self.contract
-                a.tx_hash, a.block_number = envelope["tx_hash"], confirmed["block_number"]
+                a.tx_hash, a.block_number = tx_hash, confirmed["block_number"]
                 a.merkle_root, a.leaf_index = batch["root"], batch["leaves"].index(a.leaf_hash)
                 a.merkle_proof = batch["proofs"][a.leaf_hash]
                 a.anchored_at = records.now_iso()
@@ -153,14 +152,59 @@ class BaseSepoliaPublisher(LocalChainPublisher):
                 os.close(fd)
             return batch["batch_id"]
 
+    @staticmethod
+    def _tx_hash(batch):
+        # Closed batches and pending journals written by version 1 remain readable.
+        return batch.get("tx_hash") or batch.get("envelope", {}).get("tx_hash")
+
+    def wallet_request(self):
+        self.tick(force=True)
+        with self._lock():
+            if not self.inflight.exists():
+                return None
+            batch = json.loads(self.inflight.read_text())
+            self._validate_batch(batch)
+            return {"batch_id": batch["batch_id"], "root": batch["root"], "count": batch["count"],
+                    "batch_file_hash": batch["batch_file_hash"], "tx_hash": self._tx_hash(batch),
+                    "transaction": self.transport.prepare(batch["root"], batch["count"], batch["batch_file_hash"])}
+
+    def confirm_wallet_transaction(self, batch_id, tx_hash):
+        """Record a wallet hash only after the expected canonical event is confirmed."""
+        tx_hash = "0x" + hex_bytes(tx_hash, 32).hex()
+        with self._lock():
+            current = json.loads(self.inflight.read_text()) if self.inflight.exists() else None
+            if current is None or current["batch_id"] != batch_id:
+                batch = self._load_batch(batch_id)
+                self._validate_batch(batch)
+                if self._tx_hash(batch) != tx_hash:
+                    raise PublishError("another transaction finalized this batch")
+                return bool(self.transport.confirmed(tx_hash, batch["root"], batch["count"], batch["batch_file_hash"]))
+            self._validate_batch(current)
+            previous = self._tx_hash(current)
+            if previous and previous != tx_hash:
+                raise PublishError("batch already has a confirmed transaction")
+            if not self.transport.confirmed(tx_hash, current["root"], current["count"], current["batch_file_hash"]):
+                return False
+            current["tx_hash"] = tx_hash
+            atomic_json(self.inflight, current)
+        self.tick()
+        # A reorg between the observations leaves the batch pending.
+        return (self.batches / (batch_id + ".json")).is_file()
+
     def _validate_batch(self, batch):
         bf = json.loads(self.get_bytes(batch["batch_file_hash"]))
         root, proofs, leaves = merkle([p["leaf_hash"] for p in batch["take"]])
+        data = anchor_data(root, len(leaves), batch["batch_file_hash"])
+        if "transaction" in batch:
+            expected = {"chainId": hex(CHAIN_ID), "to": self.contract, "value": "0x0", "data": data}
+            if batch["transaction"] != expected:
+                raise PublishError("unsigned wallet transaction differs from the expected batch")
+        elif batch["envelope"]["transaction"]["data"] != data:
+            raise PublishError("legacy transaction calldata differs from batch")
         if (root != batch["root"] or leaves != batch["leaves"] or proofs != batch["proofs"]
                 or len(leaves) != batch["count"] or len(leaves) != len(batch["take"])
                 or bf["leaves"] != leaves or bf["root"] != root or bf["count"] != len(leaves)
-                or bf["batch_id"] != batch["batch_id"]
-                or batch["envelope"]["transaction"]["data"] != anchor_data(root, len(leaves), batch["batch_file_hash"])):
+                or bf["batch_id"] != batch["batch_id"]):
             raise PublishError("batch plan or transaction differs from content-addressed batch file")
 
     def _verify_anchor(self, a: AnchorRef, chk):
@@ -169,7 +213,7 @@ class BaseSepoliaPublisher(LocalChainPublisher):
             "wrong chain or contract")
         batch = self._load_batch(a.batch_id)
         self._validate_batch(batch)
-        chk("batch_identity", a.tx_hash == batch["envelope"]["tx_hash"] and a.merkle_root == batch["root"])
+        chk("batch_identity", a.tx_hash == self._tx_hash(batch) and a.merkle_root == batch["root"])
         chk("batch_membership", type(a.leaf_index) is int and 0 <= a.leaf_index < batch["count"]
             and batch["leaves"][a.leaf_index] == a.leaf_hash)
         chk("merkle_path", merkle_check(a.leaf_hash, a.merkle_proof, batch["root"]))

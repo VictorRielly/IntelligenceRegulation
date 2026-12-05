@@ -210,3 +210,23 @@ Astra 2026-11-17T07:23:21.324482+00:00: A6 keyboard-recovery child72645 exited0 
 Astra 2026-11-17T08:04:11.955710+00:00: Original19215 is observed terminal exit1; browser exited0, original fixedT256 text exited1, Ximage replay exited0. Xpasses all5guarded leaves,4units, saved102frame ordinary fresh verification and changed-frame rejection. Retained container2873106100B SHA61acab208f0f9bec8c1c590416cba5176157ea7a6ed8023305acf4cd30d8b837; peak13.79GiB, fresh replay98.2172s shared-host diagnostic. Full source/evidence and actual retained frame hashes rechecked before freezing452files/44549701B. RESULT f56699bcc16108320d2d9472c564c4be7357d9230ea768cb814489bce3751dc3; PACKAGE a1a0420973d1ce1f49067699902c22fd07dbee042af33e16b2ea41c85a4dcb11. Oneblack/refusal_free case only, no OSisolation or allTclosure claim. Do not poll/restart original19215 again.
 
 A2 exact-real-length recovery is prepared in a2_real_length_review_20261117: six profiles174/180/181/234/240/241 with storage256, zeroextra padtokens, canonical registries/arithmetic/relations unchanged. Six independent exports authenticate all weight payloads and52RoPEprefixes each; six full162historical-array sequences and exact head margins are prepared. New373file source has8test-hook/validation edits and1newmodule. Fixed24leaf scope covers check/build/profile identity/policy/regression/admission, all6native26layer parity checks before proofs,6proofs and36fresh operations. Preflight passes, native compilation/parity/proofs pending. No new host request this checkpoint; T follow-up remains independent implementation. Resource rules re-read: oneheavylock,2threads,defaultpoll,10sgaps,55GiBfloor. Main native/formal/Git/profile adoption unchanged; full goal active.
+
+## D104 unsigned publication, 2026-12-04
+
+New posts carry `zk60.manifest/2`. The API checks the stored content and salt.
+The public checker compares the commitment, category decisions, receipt inventory
+and ledger references. The optional native replay uses the pinned verifier.
+A real version 1 pilot manifest remains readable with its archived public key.
+Its test fixture SHA-256 is `c6e655cd57c98f87b4c2fb96b54378c3c42c5042ecc8ea31129cd3337e03c09e`.
+
+Local publication remains the default. Base Sepolia exports a wallet request and
+accepts a public transaction hash after checking the canonical batch event.
+Version 2 contracts allow any sender. Version 1 verification retains the original
+contract and sender checks. Deployment and the historical bridge tool also use
+external wallets.
+
+The full Python suite passed 322 tests with the retained TinyLlama and Shieldstral
+tokenizers, the pinned reader guard from the November pilot archive, and the
+existing native transport fixtures. All four frontend suites passed. Testnet
+checks used controlled RPC responses. Native proof replay and live chain deployment
+were outside this app regression run.

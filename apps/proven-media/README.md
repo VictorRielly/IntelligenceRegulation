@@ -3,7 +3,7 @@
 Proven Media is a media feed in which every item carries **proved content labels**. At creation,
 the item is classified once per category: **sexual / explicit**, **graphic violence** and **hate /
 harassment**. Each category has one fixed policy and one threshold. Every label, yes or no, is
-published with its proof and travels with the item in a **signed proof manifest**. The platform
+published with its proof and travels with the item in an **unsigned proof manifest**. The platform
 uses the proved labels in its audience filters. A reader who selects the minor filter
 receives a post only when all three labels are proved "no". Long items are split into **chunks**, and each chunk is
 proved separately per category. The chunk size depends on the hardware profile. (D37, D38, D39,
@@ -13,7 +13,7 @@ D41.)
 - Each chunk gets a real zero-knowledge proof that the approved TinyLlama-1.1B integer model ran
   on the hidden text (today's next-token CLI).
 - That proof is verified in a fresh process, published to a local content-addressed store,
-  anchored in a local hash-chained ledger and listed in an Ed25519-signed manifest (local dev key).
+  anchored in a local hash-chained ledger and listed in an unsigned proof manifest.
 - One stub run per chunk stands in for that chunk's three Shieldstral category proofs. **The
   labels come from a placeholder and are not bound by the proof.** The UI says this everywhere.
 - Images are canonicalised to the 224-px canvas the classifier will see and stay "pending
@@ -30,7 +30,7 @@ using `tools/create_author.py HANDLE`. An invited author can sign in, submit
 short text already intended to be public, and follow it under **Your submissions**.
 A guest can open the feed without an account. After the proofs for every chunk
 in all three categories pass, the guest can read the text, inspect the labels, check the local ledger
-batch and download the signed manifest and proof bundle. The author can also
+batch and download the proof manifest and proof bundle. The author can also
 request a new verification of the stored proofs and their binding to the post.
 
 Before starting a publisher pilot, the operator can check current admission
@@ -46,61 +46,33 @@ current reason. `OK to start now` describes that moment. The publisher takes
 the lock and checks again when work is submitted. [Installed profile](deploy.json) ·
 [Earlier admission wait](../../results/zk60_astra_20261026/app_multichunk_pilot_20261126/README.md)
 
-To try the signature check before setting up the app, download the
-[62 KiB offline example](../../results/zk60_astra_20261026/app_pilot_sample_20261126/proven-media-signature-example.zip).
-It includes a signed pilot post, the checker and instructions for using the example's public key.
+### Check a downloaded manifest
 
-To check a downloaded manifest offline, obtain the publisher's Ed25519 public
-key through a trusted channel. From this app directory, using Python with
-`cryptography` installed, substitute the downloaded filename and that key.
+New posts use `zk60.manifest/2`. The publisher issues the manifest unsigned.
+Its entries bind each claimed label to a proof statement, a salted content commitment
+and a ledger anchor. Anyone who needs to show authorship can attach a separate
+signature using their own key and scheme.
 
-```sh
-python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key TRUSTED_KEY_HEX
-```
-
-The operator can save the public key from their own running instance and give it
-to the guest through an independently authenticated channel. On the operator Mac,
-run this in the directory where the public key document should be saved.
+After a W16R2 batch closes, **Download offline verification store** includes the
+manifest, public statements, receipts and ledger evidence. Extract the archive and
+follow its `VERIFY.md` with this checkout. To inspect an existing public store, run
 
 ```sh
-curl --fail --silent --show-error --output publisher-key.json http://127.0.0.1:8765/api/publisher-key
+python tools/verify_manifest.py POST_ID.manifest.json --public-dir public-store --rehash
 ```
 
-With the current checkout or the [November 28 guest reader](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz), the guest can use that file directly, offline.
+A current manifest reports `signature_status` as `unsigned_expected`. Check
+`accepted` and `pending_anchor` for verification and inclusion. Add
+`--run-verifier` to replay the native proofs. The app can also check the
+displayed content against its private salt.
+
+For an archived version 1 manifest, the legacy signature checker accepts an
+independently trusted key from the original publisher. The historical pilot
+contains an example. [Archived pilot and verification instructions](../../results/zk60_astra_20261026/app_pilot_sample_20261126/proven-media-signature-example.zip)
 
 ```sh
-python tools/verify_manifest.py POST_ID.manifest.json --signature-only --public-key-file publisher-key.json
+python tools/verify_manifest.py ARCHIVED.manifest.json --signature-only --public-key-file archived-publisher-key.json
 ```
-
-To try the command with a published example, use the November 25 pilot's
-[signed manifest](../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/manifest.json)
-and its [public development key](../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z/publisher_public_key.json).
-From this app directory in a repository checkout, run
-
-```sh
-sample=../../results/zk60_astra_20261026/app_composed_native_20261122/qualification-20261125T070919.014403Z
-python tools/verify_manifest.py "$sample/manifest.json" --signature-only --public-key-file "$sample/publisher_public_key.json"
-```
-
-The example checks the signature on a 14-token public fixture using the recorded
-development key. Verifying a new publisher's identity requires obtaining its key
-through the trusted channel described above.
-
-The same file option works with ledger and native-proof checks. For the
-November 25 reader or the standalone signature example, use the `public_key`
-field from the trusted file with the `--public-key` command above.
-
-An accepted result with scope `publisher_signature_only` authenticates the
-publisher's signed labels. To replay a model proof, use the category commands
-in the bundle's `VERIFY.md` with the named native verifier and public model
-export. Once a W16R2 post's local batch closes, **Download offline verification store**
-includes its signed manifest, public statements, receipts and local ledger evidence in
-one archive. Extract it in a new directory and follow its `VERIFY.md` with the trusted
-reader and publisher key. It carries each distinct receipt object once. To check ledger
-inclusion and rehash the stored segments from an existing store, use
-`tools/verify_manifest.py` with `--public-dir` and `--rehash` against a copy of
-the public store. The model screens three kinds of content. Establishing human
-authorship requires separate evidence. [Pilot scope and installed-app evidence](../../results/zk60_astra_20261026/app_composed_native_20261122/PILOT.md)
 
 ### Resume an offline verification store download
 
@@ -122,7 +94,7 @@ test -n "$etag" && curl --fail --continue-at - --header "If-Match: $etag" --outp
 ```
 
 When the download completes, extract it and follow `VERIFY.md` to authenticate
-the signed manifest and proofs. [Test on the full pilot archive](../../results/zk60_astra_20261026/app_composed_native_20261122/DOWNLOAD_RESUME.json)
+the proof manifest and proofs. [Test on the full pilot archive](../../results/zk60_astra_20261026/app_composed_native_20261122/DOWNLOAD_RESUME.json)
 
 For a measured example, a 52-token post needed four receipts because the hate
 policy used two overlapping chunks. The guest downloaded 2,678,433,280 bytes
@@ -135,7 +107,7 @@ from this app directory. The tool copies the pinned Apple Silicon verifier, its 
 integer model export, and the original public checkpoint used to authenticate the tied
 tables. Allow 12 GB for these files, in addition to the proof data.
 
-The participant can use the [guest reader source archive](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz).
+For archived version 1 posts the participant can use the [November guest reader source archive](../../results/zk60_astra_20261026/app_guest_trusted_key_20261128/w16r2-guest-source-keyfile.tar.gz).
 Obtain the archive SHA-256 from a trusted source and compare it with the output of
 `shasum -a 256 w16r2-guest-source-keyfile.tar.gz` before extraction. Extract into a new
 directory and run the commands below from its `apps/proven-media` directory in a
@@ -158,22 +130,21 @@ execute the supplied binary. An existing `HOLD` pauses the app lane. If the
 guard reports `WOULD WAIT/REFUSE`, its output gives the resource condition to
 recheck before transfer. Full replay checks admission again after download.
 
-On the participant Mac, authenticate the transferred kit and check the signed post
+On the participant Mac, authenticate the transferred kit and check the post
 against the `public-store` directory from **Download offline verification store**, or
-an existing copy of the public store. Use the publisher key obtained through a trusted
-channel. The verification creates temporary receipt copies and saves its logs alongside
+an existing copy of the public store. Use this checkout for version 2. The verification creates temporary receipt copies and saves its logs alongside
 the store, so the working copy needs write access.
 
 ```sh
 export PM_W16R2_VERIFIER_KIT=/path/to/received-kit
 python tools/prepare_w16r2_verifier.py --check "$PM_W16R2_VERIFIER_KIT"
-python tools/verify_manifest.py POST_ID.manifest.json --public-key TRUSTED_KEY_HEX \
+python tools/verify_manifest.py POST_ID.manifest.json \
   --public-dir /path/to/public-store-root --rehash --run-verifier
 ```
 
 The first command’s `w16r2_verifier_kit_files` result covers file integrity.
-The manifest checker rebuilds the chunk ranges from the signed token count and
-registered policies, then recomputes each whole-post label. Its `signed_post_coverage`
+The manifest checker rebuilds the chunk ranges from the declared token count and
+registered policies, then recomputes each whole-post label. Its `post_coverage`
 result gives the count and labels. With `--run-verifier`, the
 `complete_post_proof_replay` check also requires every planned receipt to pass
 and each verified statement to name the same total. The publisher keeps the
@@ -328,7 +299,7 @@ and `--public-root`. It takes publisher locks and a SQLite write transaction,
 creates an owner-only database archive in `<private>/demo-archives/`, then
 clears posts, jobs, checks and chunk-proof rows. Screening reservations remain,
 so resetting never permits the same content to be proved again. Keys, private
-job files, receipts, wallet settings and chain history remain in place.
+job files, receipts, public testnet settings and chain history remain in place.
 Archives retain post content; use the app's author-deletion flow when content
 must be erased. Reset refuses queued/running jobs, missing pipeline completion
 markers and pending/in-flight anchors. It starts no worker and sends no RPC.
@@ -450,8 +421,7 @@ nothing and the existing D45 reservation/retry rules remain in force. Operators
 can view the queue and status; only operators can close a pending batch.
 
 Public records omit `timings`, `proved_at`, and local receipt directory paths, including nested chunk records;
-private operator records retain them. Signed manifests are unchanged and retain
-their documented timestamps. This is not a claim of timing-side-channel privacy
+private operator records retain them. Published manifests include their documented timestamps. This is not a claim of timing-side-channel privacy
 or acceptance of the classifier privacy statement.
 
 ## Run it
@@ -507,23 +477,21 @@ touch /home/victor/zk60-owner-private/proven-media/STOP-SERVER
   macOS temporary directories and their symlink aliases are also rejected.
 * **Third-party checks** from public data:
   - `.venv/bin/python tools/verify_manifest.py <item>.manifest.json [--rehash] [--run-verifier]`
-    checks the signature, every entry's anchor and Merkle path, and optionally re-runs each
+    checks the proof inventory, item commitment, anchors and Merkle paths, and optionally re-runs each
     proof's verifier through the guard;
   - `tools/verify_publication.py --post-id ID --category CAT --chunk N` checks one proof.
 
 On the qualified Mac, `PM_PROVER=shieldstral-fast-w16r2` selects the public-content development classifier and its resident writer. On its first start in a fresh `PM_PUBLIC_DIR`, the producer prepares 609 public model files for the separate verifier. Allow 4.25 GB of free space for that copy. The app checks every copied file against its pinned digest before making the directory available. Startup reuses an existing verifier export. [Native release and local publication checks](../../results/zk60_astra_20261026/app_composed_native_20261122/REVIEW.md)
 
 Default storage locations:
-- `~/zk60-owner-private/proven-media/` is private (0700): the database, the salts, the signing dev
-  key, the prompt files and the openings.
+- `~/zk60-owner-private/proven-media/` is private (0700): the database, the salts, the prompt files and the openings.
 - `~/zk60-artifacts/proven-media/` is public: the proofs, the bundle store and the local chain.
 
 Startup rejects volatile paths (`/tmp`, `/var/tmp`, `/dev/shm`, `/run`), including
 symlink aliases, before creating keys or starting the worker. Private state must
 stay outside the repository in its mode-700 root, including saved job and owner
 directories. Public proof evidence may use a durable `results/` directory and
-must not overlap private storage. Testnet keys must also be durable and outside
-the repository. Fake mode follows the same startup rules.
+must not overlap private storage. Optional testnet configuration contains public contract pins. Fake mode follows the same startup rules.
 
 The recovered garden demo uses `~/zk60-owner-private/proven-media-astra-demo/`;
 its public store remains under `results/zk60_astra_20261026/real_app_demo_1/public/`.
@@ -543,7 +511,7 @@ Post text never appears on a command line: the prover reads it from a 0600 file.
   a time. Each chunk's receipt is 255 MB.
 * **Binding to the shown text.** The platform checks it with its private opening (D21). Viewers
   can check the salted commitment, but that commitment is not yet bound inside the proof.
-* **Local stubs.** Publication and signing are local: no chain, network, wallet or real keys.
+* **Local stubs.** The default publisher uses a local ledger. Optional Base Sepolia anchors use an external wallet.
 * **Policies.** The category policies are short placeholders until the calibration lane's exact
   texts land; each new text gets a new registered id.
 * **Privacy, audit and fidelity.** No privacy acceptance and no external audit. Soundness is

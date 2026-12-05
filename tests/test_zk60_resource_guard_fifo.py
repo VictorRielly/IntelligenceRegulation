@@ -166,6 +166,83 @@ with open(sys.argv[1], 'w') as f:
         self.assertIsNotNone(got)
         os.close(got)
 
+    def test_build_slots_allows_concurrent_builds_while_keeping_cpu_gpu_exclusive(self):
+        (self.root / "build_slots").write_text("3\n")
+        self.assertEqual(guard._build_slots(), 3)
+        b1 = {"class": "build", "label": "b1", "need_gib": 2.0}
+        b2 = {"class": "build", "label": "b2", "need_gib": 2.0}
+        b3 = {"class": "build", "label": "b3", "need_gib": 2.0}
+        c1 = {"class": "cpu", "label": "c1", "need_gib": 2.0}
+        # Up to 3 builds fit (budget 10.0), while cpu/gpu remain strictly exclusive.
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            self.assertEqual(guard._admission_reasons("build", 2.0, self.root / "jobs"), [])
+            self.assertIn("heavy", [k for k, _ in guard._admission_reasons("cpu", 2.0, self.root / "jobs")])
+        with patch.object(guard, "_live_jobs", return_value=[b1, b2]):
+            self.assertEqual(guard._admission_reasons("build", 2.0, self.root / "jobs"), [])
+        with patch.object(guard, "_live_jobs", return_value=[b1, b2, b3]):
+            self.assertIn("heavy", [k for k, _ in guard._admission_reasons("build", 2.0, self.root / "jobs")])
+        with patch.object(guard, "_live_jobs", return_value=[c1]):
+            self.assertIn("heavy", [k for k, _ in guard._admission_reasons("build", 2.0, self.root / "jobs")])
+
+    def test_build_slots_fifo_prevents_cpu_starvation_and_orders_builds(self):
+        (self.root / "build_slots").write_text("3\n")
+        b1 = {"class": "build", "label": "b1", "need_gib": 1.0}
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            older_cpu = self.ticket("older-cpu", "000000000001", need=1.0, kind="cpu")
+            younger_b = self.ticket("younger-b", "000000000002", need=1.0, kind="build")
+            # Older queued cpu job blocks younger builds from cutting ahead.
+            self.assertEqual(self.reasons("build", 1.0, younger_b), ["fifo-heavy"])
+            older_cpu.remove()
+            younger_b.remove()
+            # With 1 live build and 1 older queued build (1 + 1 < 3), younger build can also run.
+            older_b1 = self.ticket("older-b1", "000000000003", need=1.0, kind="build")
+            younger_b2 = self.ticket("younger-b2", "000000000004", need=1.0, kind="build")
+            self.assertEqual(self.reasons("build", 1.0, younger_b2), [])
+            # With 1 live build and 2 older queued builds (1 + 2 >= 3), younger build waits.
+            older_b2 = self.ticket("older-b2", "000000000005", need=1.0, kind="build")
+            younger_b3 = self.ticket("younger-b3", "000000000006", need=1.0, kind="build")
+            self.assertEqual(self.reasons("build", 1.0, younger_b3), ["fifo-heavy"])
+            older_b1.remove()
+            older_b2.remove()
+
+    def test_build_slots_mixed_version_old_build_ticket_not_starved(self):
+        (self.root / "build_slots").write_text("3\n")
+        b1 = {"class": "build", "label": "b1", "need_gib": 1.0}
+        # Simulate an older guard process (pre-build_slots) that omits `shared_ok` in its ticket.
+        with patch.object(guard, "BUILD_SLOTS_ENV", "1"):
+            old_ver = self.ticket("old-ver-build", "000000000001", need=1.0, kind="build")
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            new_ver = self.ticket("new-ver-build", "000000000002", need=1.0, kind="build")
+            # Even with 2 free build slots, new-version builds must wait behind the older
+            # exclusive-lock build ticket so mixed-version FIFO never starves old worktrees.
+            self.assertEqual(self.reasons("build", 1.0, new_ver), ["fifo-heavy"])
+        old_ver.remove()
+        with patch.object(guard, "_live_jobs", return_value=[b1]):
+            self.assertEqual(self.reasons("build", 1.0, new_ver), [])
+
+    def test_shared_flock_concurrent_with_shared_and_exclusive_against_ex(self):
+        lock = self.root / "heavy.lock"
+        fd1 = guard._flock_wait(lock, None, "sh1", {"sig": 0}, try_once=True, shared=True)
+        self.assertIsNotNone(fd1)
+        try:
+            fd2 = guard._flock_wait(lock, None, "sh2", {"sig": 0}, try_once=True, shared=True)
+            self.assertIsNotNone(fd2)
+            try:
+                self.assertTrue(guard._lock_free(lock, shared=True))
+                self.assertFalse(guard._lock_free(lock, shared=False))
+                self.assertIsNone(guard._flock_wait(lock, None, "ex", {"sig": 0}, try_once=True, shared=False))
+            finally:
+                os.close(fd2)
+        finally:
+            os.close(fd1)
+        fd_ex = guard._flock_wait(lock, None, "ex", {"sig": 0}, try_once=True, shared=False)
+        self.assertIsNotNone(fd_ex)
+        try:
+            self.assertFalse(guard._lock_free(lock, shared=True))
+            self.assertIsNone(guard._flock_wait(lock, None, "sh3", {"sig": 0}, try_once=True, shared=True))
+        finally:
+            os.close(fd_ex)
+
 
 if __name__ == "__main__":
     unittest.main()

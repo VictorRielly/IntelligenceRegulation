@@ -1,21 +1,9 @@
 #!/usr/bin/env python3
-"""verify_manifest: check an item's signed ProofManifest (zk60.manifest/1) from public data alone.
+"""Verify an unsigned proof manifest and its public ledger evidence.
 
-usage: verify_manifest.py MANIFEST.json [--public-dir DIR] [--public-key HEX] [--rehash] [--run-verifier]
-       verify_manifest.py MANIFEST.json --signature-only --public-key HEX
-       verify_manifest.py MANIFEST.json --signature-only --public-key-file PUBLISHER_KEY.json
-
-Signature-only checking needs only the downloaded manifest and a separately trusted publisher key.
-It reports publisher_signature_only and performs no publication or model proof checks.
-
-1. the Ed25519 signature over the canonical manifest (against --public-key if given: pin the
-   publisher's key; otherwise the key named in the manifest, which proves only self-consistency);
-2. each entry with an accepted proof against the local ledger: its anchor's leaf, the publication
-   manifest (label, statement hash, policy, model, salted commitment), the Merkle path and the block
-   chain (--rehash also re-hashes every receipt segment); an "unproved" entry must name no anchor;
-3. --run-verifier: for each distinct statement among the entries, rebuild the run from the store and
-   run the pinned zk60_token_io verifier through the project's resource guard.
-Prints one JSON object; exit 0 if accepted (anchoring may still be pending: see "pending_anchor").
+Use --public-dir DIR --rehash to verify the receipt bytes. Add --run-verifier
+to replay the proofs using the pinned verifier. Signed version 1 archives also
+support --signature-only with an independently trusted legacy public key.
 """
 import argparse
 import json
@@ -61,7 +49,7 @@ def publisher_key_file(path):
 
 def verify_proofs(m, pub, report, run_verifier):
     runs = {}
-    coverage = report.get('signed_post_coverage')
+    coverage = report.get('post_coverage', report.get('signed_post_coverage'))
     for entry in m.get('entries', []):
         if entry.get('proof_status') != 'accepted':
             continue
@@ -83,8 +71,11 @@ def verify_proofs(m, pub, report, run_verifier):
             report['checks'][f'{tag}.proved_post_extent'] = same
             if not same:
                 report['accepted'] = False
-                report['reasons'].append(f'{tag}.proved_post_extent: verified statement or total differs from the signed post')
+                report['reasons'].append(f'{tag}.proved_post_extent: verified statement or total differs from the post manifest')
     report['proof_verifier_runs'] = runs
+    if not runs:
+        report['accepted'] = False
+        report['reasons'].append('no accepted proof was available for replay')
     category_set = m.get('category_set')
     if coverage is not None or (isinstance(category_set, dict) and category_set.get('id') == config.W16R2_CATEGORY_SET_ID):
         complete = bool(coverage and report['accepted'] and len(runs) == coverage['planned_chunks'])
@@ -101,9 +92,9 @@ def main() -> int:
     key_options = ap.add_mutually_exclusive_group()
     key_options.add_argument("--public-key")
     key_options.add_argument("--public-key-file", metavar="FILE",
-                             help="use an independently trusted /api/publisher-key JSON document")
+                             help="legacy v1 only: independently trusted Ed25519 public-key document")
     ap.add_argument("--signature-only", action="store_true",
-                    help="check the downloaded manifest against a separately trusted --public-key, offline")
+                    help="legacy v1 only: check the signature against a separately trusted key offline")
     ap.add_argument("--sepolia-config", help="public RPC/contract pins, no signing key required")
     ap.add_argument("--rehash", action="store_true")
     ap.add_argument("--run-verifier", action="store_true")

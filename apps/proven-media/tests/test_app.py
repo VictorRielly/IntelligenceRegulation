@@ -158,14 +158,13 @@ class TestPrompting(unittest.TestCase):
         self.assertTrue(prefix.endswith("<Document>:"))         # B-1: the prefix ends at the colon
         self.assertEqual(suffix, "[/INST]")
 
-    def test_manifest_sign_and_tamper(self):
+    def test_manifest_version_and_signature_policy(self):
         from proven_media import manifest
-        m = manifest.sign({"schema": manifest.SCHEMA, "item": {"post_id": "ab" * 16}, "entries": []})
-        pub = LocalChainPublisher(Path(tempfile.mkdtemp(dir=TMP)))
-        self.assertTrue(manifest.verify_manifest(m, pub, manifest.public_key_hex())["checks"]["signature"])
-        m2 = json.loads(json.dumps(m)); m2["item"]["post_id"] = "cd" * 16
-        self.assertFalse(manifest.verify_manifest(m2, pub)["checks"]["signature"])
-        self.assertEqual(stat.S_IMODE(config.SIGNING_KEY.stat().st_mode), 0o600)
+        for invalid in (None, {}, {"schema": "unknown"}, {"schema": manifest.LEGACY_SCHEMA},
+                        {"schema": manifest.SCHEMA, "signature": {}}, {"schema": manifest.SCHEMA, "issuer": None}):
+            with self.subTest(invalid=invalid):
+                self.assertFalse(manifest.verify_manifest(invalid, None)["accepted"])
+
 
 
 class TestPublisher(unittest.TestCase):
@@ -385,10 +384,15 @@ class TestWebFlowFake(unittest.TestCase):
         self.assertTrue(all(a["status"] == "pending" for a in p["publication"]["anchors"].values()))
         self.assertEqual(len(pid), 32)
         m = p["manifest"]
-        self.assertEqual(m["schema"], "zk60.manifest/1")
+        self.assertEqual(m["schema"], "zk60.manifest/2")
+        self.assertNotIn("issuer", m)
+        self.assertNotIn("signature", m)
+        self.assertEqual(c.get("/api/publisher-key").status_code, 404)
         self.assertEqual([e["category"] for e in m["entries"]], ["sexual", "violence", "hate"])
         vm = c.post(f"/api/posts/{pid}/verify-manifest").json()
         self.assertTrue(vm["accepted"], vm["reasons"])
+        self.assertEqual(vm["signature_status"], "unsigned_expected")
+        self.assertTrue(vm["checks"]["stored_content_opening"])
         self.assertEqual(sorted(vm["pending_anchor"]), ["c0.hate", "c0.sexual", "c0.violence"])
         self.assertEqual(c.post("/api/ledger/close-batch").status_code, 200)
         p = c.get(f"/api/posts/{pid}").json()
@@ -396,6 +400,14 @@ class TestWebFlowFake(unittest.TestCase):
         vm = c.post(f"/api/posts/{pid}/verify-manifest").json()
         self.assertTrue(vm["accepted"], vm["reasons"])
         self.assertEqual(vm["pending_anchor"], [])
+        from copy import deepcopy
+        from proven_media import manifest
+        for field, value in (("profile_id", "fe"*32), ("verifier_id", "fe"*32),
+                             ("statement_sha256", "fe"*32), ("content_commitment", "fe"*32)):
+            with self.subTest(field=field):
+                changed = deepcopy(m)
+                changed["entries"][0][field] = value
+                self.assertFalse(manifest.verify_manifest(changed, self.appmod.S.publisher)["accepted"])
         vp = c.post(f"/api/posts/{pid}/verify-publication").json()
         self.assertTrue(vp["accepted"], vp)
         salt = bytes.fromhex(p["publication"]["salt"])
