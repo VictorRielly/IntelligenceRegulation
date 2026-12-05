@@ -272,6 +272,11 @@ time. The mask part is +107,120 B a run (+0.34%, cost analysis §4).
   PASSED** at `5e2b1a8d5`: build 4505 jobs, names OK (44,752 qualified exports, no full collision), non-vacuity OK
   (310 witnesses, the four J100 modules included), axioms OK (1041 modules, 40,546 declarations, only `propext`,
   `Classical.choice`, `Quot.sound`); output SHA-256 `5ae8760f6dcca13318f3c47928931af5f8cc15b64d7763d7835113cbce78c9ee`.
-* Next session: plan §1(d) items 1-3 (bind at K4, `rungCSub4`/`lbaseCSub4`, mask sub-protocol at `nQ = 261`,
-  `m2 = 66`, LogUp FS twin with three width-2 rounds), then the J composition at K4; evaluate or bound the IO,
-  census and stage windows to replace the symbolic 2^-104 premise.
+* Next session (as planned then): plan §1(d) items 1-3, the J composition at K4, the symbolic premise.
+* Session 2. Commits `94032aceb` (Rest100), `d9565e2b8` (CSub4), `9e0f846e5` (Mask261), `1c6580d7c` (LkFS4). Module
+  builds j7x-b10 to b20 (no J100 warnings in the final builds). Full gate **j7x-g2 PASSED** at `9e0f846e5` (4508 jobs,
+  names OK, 313 witnesses, axioms OK 1044 modules / 40,619 declarations; SHA-256
+  `bc665c6ac9c96cdd276fc4916497df0adb4fc70063f260e5031e2986b0359967`); **j7x-g3 PASSED** at `1c6580d7c` (4509 jobs,
+  names OK, 314 witnesses, axioms OK 1045 modules / 40,641 declarations, only `propext`, `Classical.choice`,
+  `Quot.sound`; SHA-256 `e94d1842f36ab59686f1f5970455f22dae7f3da82aca6116de830c870a0f1207`).
+* Next: §4.1 items 1-2 (the two-wide step rule and the LogUp chain twin), then 3-5; §4.2 waits for Victor.
