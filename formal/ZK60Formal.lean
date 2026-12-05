@@ -802,3 +802,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
 import ZK60Formal.Lib.SegmentRun.JHonest.InWire
 import ZK60Formal.Lib.SegmentRun.JHonest.Bookends
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlot
+import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSchedule
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockWire
