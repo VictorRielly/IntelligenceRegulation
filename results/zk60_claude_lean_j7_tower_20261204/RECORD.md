@@ -281,6 +281,14 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   Witness `JTowerSound.Widths.nonVacuity` (a rung run with `m2 = 2` parses under the fixture's widths, with `m2 = 3`
   it does not). No probability bound.
 
+* B4 eighth piece (session 6, `AdaptEq.lean`): **`adaptHeads_eq`** / **`adaptHeads_eq_nil`**, the converse of
+  `adaptHeads_next`: the adaptive heads ARE a list `hs` (at most `n` heads) when `nxt` returns `hs[i]` on the chain of
+  `hs`'s first `i` heads (`hpre`) and `none` on the chain of all of them when fewer than `n` heads are used (`hstop`).
+  This is the faithfulness step for the inclusion (d): with `hs` the verifier's executable heads (a function of the
+  prover's output and the oracle) and `nxt` the verifier's next-item function, `first_fs_adapt`'s chain is the
+  executable run's chain. Witness `JTowerSound.AdaptEq.nonVacuity` (on `Adapt.lean`'s chain the conditions hold for
+  `[true, true]` at `n = 3` and the heads are that list; `[true]` violates `hstop`). No probability bound.
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -308,25 +316,24 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    `hhand` (the rung's start `Good` = the bind's output statement on the SAME `V`) needs `rungCSub` with `dat P` and
    `gY := gYlog .. (proverLog A P)`, and `hrd₂` then combines `vxLog_stable` with `rungSt_log_stable`. Do NOT use `first_nest_sound*`,
    `first_path_sound*`, `first_path_sound_round` (D103-vacuous).
-3. **B4 executable → chain** (remaining 600-1800 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`) = `first_fs` on
-   `nestEncB R key domain ..` read by `toTK R L off`, steps `stepsK`, with `hS`, `hdat`, `hgy` discharged; the generic
-   tools for (a): `runSteps_nest`/`runOps_nest` (`NestOps.lean`) and the adaptive prover `adaptOC` (`Adapt.lean`); see
-   the session-5 findings (i)-(iv) in the log above. OPEN, in order: (a) **heads** (as `nxt` for `adaptOC`; prefix
-   through `M` = `vSJ`, then the bind's four absorbs and `|va|+|vh|` draws, the three hand-offs, the first rung's
-   rounds): the block's verifier items as a function of the prover's output `out` (header ops
-   `runOps`, `jPreA`/`jBga`/`jHdr`, the slot loop, `M`'s test, `bindBlock`'s absorbs and draws, anchor/context/
-   `firstT0` hand-offs, `firstBlockReplay`'s rounds), with `absorb_std`/`squeeze_std`/`handoff_chain`
-   (`B6bFirstChain.lean`) showing the executable transcript states ARE the chain digests; check that no absorbed
-   datum depends on a challenge in a way `heads` cannot see (claims' points are derived from header digests:
-   `xOf₁` reads the whole header including digests); (b) **W and offsets**: one `W` with `W (c + off key) = 1` on
-   the block transcript's single squeezes, `= wT` at the bind's counter `c_b`, the child rung's round widths at
-   `c + off (some K_open)`; check `hhd` (the first `s` heads width 1) and `s < a₁`; (c) **xOf₁** for J: the claims
-   and roots read off the header (`hdrRoot` on `"b6b-source-bat-a-root"`/`"…-h-root"` under `keyBytes key`, or
-   Astra's `block_root_positions` at offsets 0 and 10 of `jRootOps`, log 02:18:30Z, file in /private/tmp: copy with
-   attribution), `Cf`/`vf` = `towerC coef`/`towerV U` of the accumulator recomputed from the header; (d) **the
-   inclusion**: `evFirstSrc ⊆` `first_fs_nest`'s event ∪ `EvFirstAH` (reader `absDigC (chainEncB ..)`) ∪ W2's
-   extraction event, via `vxLog_run` (table), `firstBlockReplay_eq_some_iff` (the child's rounds alive at the
-   end = `rdAlive`), outgoing W2 weights = `nextVal` (J5 open item); B2 (coef = `claimTerms`) is part of (c)/(d);
+3. **B4 executable → chain** (remaining 500-1500 ESTIMATE). DONE: `first_fs_nest` (`FirstNest.lean`); tools
+   `runSteps_nest`/`runOps_nest` (`NestOps.lean`), `adaptOC` (`Adapt.lean`), `vSJ_nest` (`NestPre.lean`);
+   session 6: **`first_fs_adapt`** (`FirstAdapt.lean`: the bound for the adaptive prover, `q + 1 + n·w` queries),
+   **`wJ`/`offJ`** with `stpOK_vSJ_bind_off`, `stpOK_rung_off` (`Widths.lean`: item (b) except the child CSub's
+   `R₂` itself), **`adaptHeads_eq_nil`** (`AdaptEq.lean`: adaptive heads = a list reproduced by `nxt`).
+   OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
+   so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
+   the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
+   last digest and length), `firstT0`/`firstStartT`'s absorbs (`tgt` = `claimBatch` of the draws read off the chain),
+   `ε`, the fold rounds, the W2 root, positions, `blockT3`'s absorbs (from the positions and opened columns), the BAT
+   label and run, as `rungStps`; then `hpre`/`hstop` of `adaptHeads_eq_nil` against the executable heads (the
+   executable transcript states are the chain digests: `runOps_nest`, `absorb_std`/`squeeze_std`/`handoff_chain`),
+   and `hnx` (header items width 1: `wJ_lt`); (b') the child config `J.R₂`'s round widths = `wJ` at `c + oJ`
+   (`rungRdCode`), `hhd` and `s < a₁`; (c) **xOf₁** for J (claims and roots from the header's first `s` entries:
+   `hdrRoot` or Astra's `block_root_positions`, copy with attribution); `Cf`/`vf` = `towerC coef`/`towerV U` recomputed
+   from the header; (d) **the inclusion** `evFirstSrc ⊆ first_fs_adapt`'s event ∪ `EvFirstAH` ∪ W2's extraction event
+   (`vxLog_run`, `firstBlockReplay_eq_some_iff`, outgoing W2 weights = `nextVal`, J5 open item; B2 coef =
+   `claimTerms` inside (c)/(d)); premises `hsq` and "header absorbs not hand-off-shaped" NAMED (Neon 02:53:00Z);
    (e) the whole-chain-event fixture at positive probability.
 4. **B7 later rungs** (2000-4000): bound `prH evLaterW2`: `laterChain_eq_some_iff`, `replay_eq_some_iff`,
    `verifyBase_ok_iff_J2` (`B6bTowerExecSpec`) read as `rung_rbrWide` for W2→W3, W3→W4 (`binLaterRung_ok`) and a new
