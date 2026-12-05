@@ -55,11 +55,53 @@ Options (for Neon):
    query alone, and different windows on one root would still disagree).
 Recommendation: option 1, starting with a check of J's slot rounds' squeeze groups (`pr.W` at their counters).
 
+## Session 2 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (d8c43f8cc) and `claude/lean-j7-closure` (29b3d83d9; root import
+lines conflicted only, both sides kept). No ruling on Finding 2 had arrived (log read to 07:31Z); only
+ruling-independent work was done.
+
+### Finding 2's extent (confirmed, narrower than first reported)
+
+`JMProf.W = wRuns cM [1, 2S + 2, 64]`, and `wRuns c (n :: ns) k = if k = c then n else wRuns (c + n) ns k`, so a
+width other than `1` occurs at EXACTLY two counters: `cM + 1` (`2S + 2`, M's row coefficients) and `cM + 2S + 3`
+(`64`, M's indices) (`WinAg.prW_ne_one`). Every counter below `cM` (header, J's root operations, the slots: sumcheck
+rounds, define draws, LogUp challenges) has width `1`: J's step parse `vSJ` takes the slots as single steps
+(`Link.opsStps`), so NO define draw is a multi-squeeze step under `pr.W`. On a block root, option (1) needs only the
+agreement branch (`WinAg.prW_agree_W1_lt`, `everSt_agree`, `chargeC_agree`), no coarsening and no vector
+Schwartz-Zippel round. The sub-protocols' `hR` (`RbrWide`), `hε` and `hframe` (Sc, SqX: `rel = False`) do not read
+`W`, so `WinCs` applies at `pr.W` directly; what needs work is the event transfer (W1 chain of `opItems` →
+`pr.W` chain of `headsJ`): agreement below `cM`, and after the readers complete their rounds the reading is frozen
+(`foldl_cRdStep_frozen`; `slot_alive` already allows any trailing operations `Q`).
+Remaining global question for the closure lane (forest assembly): one `Steps` for the forest. The tower lane already
+uses one width rule `wJ` (= `pr.W` up to `cB`, then the bind and rung runs) with per-key counter offsets (`toTK`,
+`stepsK`, items `NItB` carrying their key). Stage roots (W1 chains) agree with such a rule iff their squeeze
+counters, after the key's offset, avoid the rule's non-unit counters; an offset placing each stage key past the last
+run (where `wRuns` is `1`), without `UInt64` overflow, makes them agree everywhere.
+
+### Gated pieces (session 2)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W4 `WinF.lean`: `eF_le_root`, `hF_of_root`, `hF_of_kinds`, `BK`, `bkCap`, `sum_bkCap` (A1 per-block cap); fixture `wkFixture` (`hF` at 2/64 from kinds on `WinRun.wvW`, bound 20/64); W5 `WinAg.lean`: `WAgree`, `tRem/cRd/rdAlive/subSt/allSt/everSt/Charged/chargeC_agree`, `prW_ne_one`, `prW_agree_W1(_lt)`; fixture `ag_on`/`ag_tRem`, failure `ag_fail_W`/`ag_fail_tRem` at `cM + 1`; WinCs docstring fixed | a9f0aff94 (+ 45b8d090f) | j7w-g4 PASSED, 4457 jobs, 262 witnesses, 993 modules / 39,390 decls, 0 warnings | 211b0c646de8759fc1eb6bd9953b727dd51c099a0f0e6948eac6ceecbbca727f |
+| W6 `WinFz.lean`: `cRd_agree_frozen`, `cRd_complete_of_absorb`, `rdAlive_ext`, `allSt_ext`, `everSt_ext` (the event transfer W1 prefix → forest rule on any extension once readers are complete); fixture `fz_ever` (`WinCs.c1` under `fzW`, width 2 at counter 5, against `w1`), failure `fz_fail_w1`/`fz_fail_W` (incomplete prefix: alive under `w1`, dead under `fzW`) | ccec93ed6 (+ 072c80411) | j7w-g5 PASSED, 4458 jobs, 263 witnesses, 994 modules / 39,410 decls, 0 warnings | 4721b436e263a1c68d7e2e36ea8852281d85d5195eb988b639f3c6871c29190e |
+
+Ruling (Neon 07:33Z, log line 17199): Finding 2, option (1) APPROVED (agreement branch only); stage windows use
+per-key counter offsets past the last non-unit counter without `UInt64` overflow, compatible with `wJ`/`toTK`/`stepsK`.
+Ruling (B)/(b) (07:33:00Z): windows read the adversary's traced chain and the run log, never jcRep's logs.
+
 ### Plan (next sessions)
 
-1. Confirm Finding 2's extent: `pr.W` at the slot-round counters; the Steps of `fs_sq_knowledge_pos`, `jcsf_*`.
-2. WinSc on `pr.W` steps (option 1) as a `WinCs` instance (`slotSubs` schedule, start `hdrLen + posH + 1`), its heads
+1. (done, session 2) Finding 2's extent; `hF` sums (W4); agreement (W5).
+2. WinSc on `pr.W` steps (option 1) as a `WinCs` instance; schedule `csAt U (blockSchedXR (jRootHdr ..) ..) A`
+   (FourCut.Sc's), `hR`/`hε`/`hframe` copied from `CountW16Slots.exec_sumchecks_fs_knowledge_pos` at `pr.W`, `hstab`
+   via `allSt_slotsAt_congr U pr.W`; event: `BlockWinR` → `slotsWin_event` (W1, on the `opItems` chain of
+   `blockOpsR`), completeness from `slot_alive` with `Q` = one absorb under a non-`scLabel` label
+   (`WinFz.cRd_complete_of_absorb`), then `WinFz.allSt_ext`/`everSt_ext` with `WinAg.prW_agree_W1_lt` (event transfer: `jAllOps_eqR` = `allOpsR (jRootHdr ..)`,
+   so the Sc chain's items `opItems 0 (slotsOps (blockOpsR ..))` are a prefix of `headsJ`'s items; agreement below
+   `cM`; a frozen-reader agreement lemma `cRd R W (τ1 ++ τ2) = cRd R W' (τ1 ++ τ2)` when `W`, `W'` agree on `τ1` and
+   the reader is complete after `τ1`; windows read the adversary's traced chain and the run log, not jcRep's logs) (`slotSubs` schedule, start `hdrLen + posH + 1`), its heads
    as a prefix of `headsJ` (`opItems` vs `stpHeads` on the same operations), the event cover from `BlockWinR`.
-3. WinSq (generic `SqX` window core) + coarsening, then WinRel (nR layered windows), WinLk.
+3. WinSq (generic `SqX` window core; no coarsening needed on block roots, see Finding 2's extent), then WinRel (nR layered windows), WinLk.
 4. Stage IN-C / OUT-C windows (define draws, LogUp, slots) on the stage roots; IO.
-5. hF per root (A1, `eF_le_sum`), and the disjointness/sharing check against the tower and later-rung windows.
+5. hF per root via `WinF.hF_of_kinds` with `BK nR` / `sum_bkCap`, and the disjointness/sharing check against the tower and later-rung windows.
