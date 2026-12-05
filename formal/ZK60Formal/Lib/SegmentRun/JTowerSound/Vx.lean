@@ -13,10 +13,10 @@ about are one object.
 * `cutAt_congr`: two readers that recognise the same queries give the same cut. `absDigC` (the digest a chain query
   absorbs), `absDigC_iff`, **`cutO_absOfC`**, **`cutsOf_a`**, **`cutsOf_h`**, `cutsOf_m`: each of the run's three
   cuts is `cutAt (absDigC (chainEncB ..))` at the core's root digest.
-* `colXR` (the column extracted under a role's tag at a cut and a root read from bytes), `wAH` (A's words then H's;
-  A's alone when H's is not extracted; the column the code's `srcCol` reads, `oldCols`, `B6bFirstExec.lean`), `wX`, **`VxJ`** (the source table:
+* `colXR` (the column extracted under a role's tag at a cut and a root read from bytes), `wAH` (A's words normalized
+  to A's lane count `nA`, then H's; the column the code's `srcCol` reads, `oldCols`, `B6bFirstExec.lean`), `wX`, **`VxJ`** (the source table:
   `srcTab` of `wX`, `B6bFirstTable.lean`; the export for the closure lane's `BlkInst` constructor: `Vx := VxJ tags L
-  h64 dA dH pos kr rows`), `UxJ` (U's row from the same columns).
+  h64 nA dA dH pos kr rows`), `UxJ` (U's row from the same columns).
 * **`colXR_a_of_auth`**, **`colXR_h_of_auth`**, **`wX_of_auth`**: outside the code's A/H extraction failure event
   (`EvFirstAH` with the reader `absDigC (chainEncB ..)`, bounded by `firstAH_code_extract_fail`), at every position
   whose A and H columns the executable `authenticate` accepts against the prover's roots, the table's column is the
@@ -144,32 +144,34 @@ noncomputable def colXR (ro : Role) (depth : ℕ) (cut : List (QB L × Dig)) (rb
   | some d => (merkleEncV (tags ro) L h64).extractCol cut depth j d
   | none => none
 
-/-- **A's words then H's** (the column the code's `srcCol` reads, `oldCols`). When H's column is not extracted, A's
-words alone (Neon ruling 2026-12-05T04:21:00Z, option (b): the table's A rows then read the A cut alone); empty when
-A's is not extracted. -/
-def wAH (oa oh : Option (ColV L)) : List Fp :=
+/-- **A's words, normalized to A's `nA` lanes, then H's** (the column the code's `srcCol` reads, `oldCols`). A's
+words are cut or zero-padded to exactly `nA` (Neon rulings 2026-12-05T04:21:00Z (b) and 04:30:00Z (b')): the table's
+A rows then read the A cut alone at every position, also where H's column is not extracted (A's words alone) or A's
+extracted column is short; an accepted A column has exactly `nA = sA.lanes` words (`auth_words_len`), so nothing
+changes there. Empty when A's column is not extracted. -/
+def wAH (nA : ℕ) (oa oh : Option (ColV L)) : List Fp :=
   match oa, oh with
-  | some a, some h => a.1 ++ h.1
-  | some a, none => a.1 ++ []
+  | some a, some h => (a.1 ++ List.replicate nA Fp.zero).take nA ++ h.1
+  | some a, none => (a.1 ++ List.replicate nA Fp.zero).take nA
   | none, _ => []
 
 variable {ι : Type}
 
 /-- **The extracted column family**: at `j`, the A column (depth `dA`) extracted at the A cut and root, then the H
 column (depth `dH`) at the H cut and root, at the domain index `pos j`. -/
-noncomputable def wX (dA dH : ℕ) (pos : ι → ℕ) (cu : Cuts3 L) (rt : RootsO) : ι → List Fp :=
-  fun j => wAH L (colXR tags L h64 .a dA cu.1 rt.1 (pos j)) (colXR tags L h64 .h dH cu.2.2 rt.2.2 (pos j))
+noncomputable def wX (nA dA dH : ℕ) (pos : ι → ℕ) (cu : Cuts3 L) (rt : RootsO) : ι → List Fp :=
+  fun j => wAH L nA (colXR tags L h64 .a dA cu.1 rt.1 (pos j)) (colXR tags L h64 .h dH cu.2.2 rt.2.2 (pos j))
 
 /-- **The extracted source table `Vx`** (export for the `BlkInst` constructor, `CsTie`'s `Vx`): row `b` at position
 `j` is row `rowIdx b` of A's words then H's (`srcTab`, zero beyond `rows`). -/
-noncomputable def VxJ {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) :
+noncomputable def VxJ {K : Type} [Field K] [Algebra GF K] (nA dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) :
     Cuts3 L → RootsO → (Fin kr → Bool) → ι → K :=
-  fun cu rt => srcTab (K := K) kr rows (wX tags L h64 dA dH pos cu rt)
+  fun cu rt => srcTab (K := K) kr rows (wX tags L h64 nA dA dH pos cu rt)
 
 /-- **U's row from the same extracted columns** (the two lanes after the `rows` real rows). -/
-noncomputable def UxJ {K : Type} [Field K] [Algebra GF K] (U : K) (dA dH : ℕ) (pos : ι → ℕ) (rows : ℕ) :
+noncomputable def UxJ {K : Type} [Field K] [Algebra GF K] (U : K) (nA dA dH : ℕ) (pos : ι → ℕ) (rows : ℕ) :
     Cuts3 L → RootsO → ι → K :=
-  fun cu rt => srcURow U rows (wX tags L h64 dA dH pos cu rt)
+  fun cu rt => srcURow U rows (wX tags L h64 nA dA dH pos cu rt)
 
 variable (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
   (hL : (startMsg domain).length ≤ L)
@@ -212,6 +214,13 @@ theorem colXR_h_of_auth (A : OC (QB L) Dig (α × Core)) (V : α × Core → OC 
   simp only [colXR, rootsOf, Option.bind_some, digOf?_toList]
   exact he
 
+/-- **An accepted column has exactly the shape's lane count of words** (`authenticate`'s length check). -/
+theorem auth_words_len (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (root : Dig) (p : ℕ) (c : Col)
+    (h : authenticate H tags s root p c = true) : c.words.length = s.lanes := by
+  unfold authenticate at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.1.1.1.2
+
 /-- **At an accepted position the table's column is the accepted columns' words**, A's then H's, at the run's cuts
 and roots (the arguments `CsTie` is evaluated at in `evFirstSrc`). -/
 theorem wX_of_auth (A : OC (QB L) Dig (α × Core)) (V : α × Core → OC (QB L) Dig β) (G : QB L → Dig)
@@ -227,14 +236,15 @@ theorem wX_of_auth (A : OC (QB L) Dig (α × Core)) (V : α × Core → OC (QB L
     (hqH : ∀ hc : 8 * cH.words.length ≤ L,
       ∀ v ∈ (merkleEncV (tags .h) L h64).openQs G (pos j) ⟨⟨cH.words, hc⟩, cH.salt, cH.path⟩,
         v ∈ OC.queries G (A.bind V)) :
-    wX tags L h64 sA.codeLog sH.codeLog pos (cutsOf key domain hs hL A G) (rootsOf (A.run G).2) j
+    wX tags L h64 sA.lanes sA.codeLog sH.codeLog pos (cutsOf key domain hs hL A G) (rootsOf (A.run G).2) j
       = cA.words ++ cH.words := by
   obtain ⟨_, ha⟩ := colXR_a_of_auth tags L h64 key domain hs hL A V G hX sA hra (pos j) cA hLa hauA hqA
   obtain ⟨_, hh⟩ := colXR_h_of_auth tags L h64 key domain hs hL A V G hX sH hrh (pos j) cH hLh hauH hqH
-  show wAH L (colXR tags L h64 .a sA.codeLog (cutsOf key domain hs hL A G).1 (rootsOf (A.run G).2).1 (pos j))
+  show wAH L sA.lanes (colXR tags L h64 .a sA.codeLog (cutsOf key domain hs hL A G).1 (rootsOf (A.run G).2).1 (pos j))
     (colXR tags L h64 .h sH.codeLog (cutsOf key domain hs hL A G).2.2 (rootsOf (A.run G).2).2.2 (pos j)) = _
   rw [ha, hh]
-  rfl
+  show (cA.words ++ List.replicate sA.lanes Fp.zero).take sA.lanes ++ cH.words = _
+  rw [List.take_left' (auth_words_len (liftH G) tags sA _ (pos j) cA hauA)]
 
 /-- **The code's column read is the model's folded value of `Vx`**: at an accepted position (outside the A/H
 extraction failure event), `srcCol` of the accepted A then H words gives `folded ρ (VxJ ..) j` (`binLaterRung`) and
@@ -259,9 +269,9 @@ theorem vxJ_folded_of_auth {K : Type} [Field K] [Algebra GF K] (U : K) (hU : U ^
     (fs u : Fp2) (hcol : srcCol ((List.range rows).map (eqW point)) rows (cA.words ++ cH.words) = some (fs, u)) :
     fs.toK U = (ZK60.B6b.binLaterRung enc e point.length W uw src upart).folded
         (fun n => (point.getD n Fp2.zero).toK U)
-        (VxJ tags L h64 sA.codeLog sH.codeLog pos point.length rows (cutsOf key domain hs hL A G)
+        (VxJ tags L h64 sA.lanes sA.codeLog sH.codeLog pos point.length rows (cutsOf key domain hs hL A G)
           (rootsOf (A.run G).2)) j
-      ∧ u.toK U = UxJ tags L h64 U sA.codeLog sH.codeLog pos rows (cutsOf key domain hs hL A G)
+      ∧ u.toK U = UxJ tags L h64 U sA.lanes sA.codeLog sH.codeLog pos rows (cutsOf key domain hs hL A G)
           (rootsOf (A.run G).2) j := by
   rw [← wX_of_auth tags L h64 key domain hs hL A V G hX sA sH hra hrh hLa hLh pos j cA cH hauA hauH hqA hqH] at hcol
   exact srcCol_folded_tab U hU point enc e W uw src upart hp rows hrows _ j fs u hcol
@@ -361,10 +371,10 @@ section Log
 variable (tags : Role → MTag) (L : ℕ) (h64 : 64 ≤ L) {ι : Type}
 
 /-- **`VxJ` reads only the A and H cuts and roots** (not the mask's). -/
-theorem vxJ_congr {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (cu cu' : Cuts3 L)
+theorem vxJ_congr {K : Type} [Field K] [Algebra GF K] (nA dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (cu cu' : Cuts3 L)
     (rt rt' : RootsO) (h1 : cu.1 = cu'.1) (h3 : cu.2.2 = cu'.2.2) (r1 : rt.1 = rt'.1) (r3 : rt.2.2 = rt'.2.2) :
-    VxJ (K := K) tags L h64 dA dH pos kr rows cu rt = VxJ tags L h64 dA dH pos kr rows cu' rt' := by
-  have hw : wX tags L h64 dA dH pos cu rt = wX tags L h64 dA dH pos cu' rt' := by
+    VxJ (K := K) tags L h64 nA dA dH pos kr rows cu rt = VxJ tags L h64 nA dA dH pos kr rows cu' rt' := by
+  have hw : wX tags L h64 nA dA dH pos cu rt = wX tags L h64 nA dA dH pos cu' rt' := by
     funext j
     unfold wX
     rw [h1, h3, r1, r3]
@@ -375,34 +385,34 @@ theorem vxJ_congr {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι �
 the log `P` (`proverLog A P`, recovered by replay) cut at the first absorb of the A root and of the H root the
 statement names, and the columns extracted there. -/
 noncomputable def vxLog {K : Type} [Field K] [Algebra GF K] {γ : Type} (A : OC (QB L) Dig γ)
-    (absOf : QB L → Option Dig) (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (P : List (QB L × Dig)) (aRoot hRoot : Dig) :
+    (absOf : QB L → Option Dig) (nA dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (P : List (QB L × Dig)) (aRoot hRoot : Dig) :
     (Fin kr → Bool) → ι → K :=
-  VxJ tags L h64 dA dH pos kr rows (cutAt absOf aRoot (proverLog A P), [], cutAt absOf hRoot (proverLog A P))
+  VxJ tags L h64 nA dA dH pos kr rows (cutAt absOf aRoot (proverLog A P), [], cutAt absOf hRoot (proverLog A P))
     (some aRoot.toList, none, some hRoot.toList)
 
 /-- **The log table is frozen once both roots' absorbs are logged** (`cutAt_proverLog_stable` at each root): a longer
 log gives the same table, the stability premise `hrd₁` of `fs_code_handoff_log_pos_step` for the bind. -/
 theorem vxLog_stable {K : Type} [Field K] [Algebra GF K] {γ : Type} (A : OC (QB L) Dig γ)
-    (absOf : QB L → Option Dig) (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (aRoot hRoot : Dig)
+    (absOf : QB L → Option Dig) (nA dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (aRoot hRoot : Dig)
     (P P' : List (QB L × Dig)) (hpre : P <+: P') (ha : ∃ e ∈ P, absOf e.1 = some aRoot)
     (hh : ∃ e ∈ P, absOf e.1 = some hRoot) :
-    vxLog (K := K) tags L h64 A absOf dA dH pos kr rows P' aRoot hRoot
-      = vxLog tags L h64 A absOf dA dH pos kr rows P aRoot hRoot := by
+    vxLog (K := K) tags L h64 A absOf nA dA dH pos kr rows P' aRoot hRoot
+      = vxLog tags L h64 A absOf nA dA dH pos kr rows P aRoot hRoot := by
   unfold vxLog
   rw [cutAt_proverLog_stable A absOf aRoot P P' hpre ha, cutAt_proverLog_stable A absOf hRoot P P' hpre hh]
 
 /-- **On the actual run the log table is `CsTie`'s table at the run's cuts and roots**: on any log that starts with
 the prover's own log (the whole run's log, the prover followed by the verifier), read at the prover's roots with the
 chain reader `absDigC (chainEncB ..)`, `vxLog` is `VxJ (cutsOf ..) (rootsOf ..)`, the table of `evFirstSrc`. -/
-theorem vxLog_run {K : Type} [Field K] [Algebra GF K] (dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (key : Option Dig)
+theorem vxLog_run {K : Type} [Field K] [Algebra GF K] (nA dA dH : ℕ) (pos : ι → ℕ) (kr rows : ℕ) (key : Option Dig)
     (domain : List UInt8) (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) {α : Type}
     (A : OC (QB L) Dig (α × Core)) (G : QB L → Dig) (R : List (QB L × Dig)) :
-    vxLog (K := K) tags L h64 A (absDigC (chainEncB key domain hs L hL)) dA dH pos kr rows ((A.runLog G).2 ++ R)
+    vxLog (K := K) tags L h64 A (absDigC (chainEncB key domain hs L hL)) nA dA dH pos kr rows ((A.runLog G).2 ++ R)
         (A.run G).2.aRoot (A.run G).2.hRoot
-      = VxJ tags L h64 dA dH pos kr rows (cutsOf key domain hs hL A G) (rootsOf (A.run G).2) := by
+      = VxJ tags L h64 nA dA dH pos kr rows (cutsOf key domain hs hL A G) (rootsOf (A.run G).2) := by
   unfold vxLog
   rw [proverLog_runLog]
-  exact vxJ_congr tags L h64 dA dH pos kr rows _ _ _ _ (cutsOf_a key domain hs hL A G).symm
+  exact vxJ_congr tags L h64 nA dA dH pos kr rows _ _ _ _ (cutsOf_a key domain hs hL A G).symm
     (cutsOf_h key domain hs hL A G).symm rfl rfl
 
 end Log
@@ -419,18 +429,20 @@ def nvLog : List (ℕ × Unit) := [(0, ()), (1, ()), (2, ()), (3, ())]
 /-- The component's non-vacuity (gate convention): two different readers that recognise the same query (`2` read as
 `2`, and as `3` by the shifted reader) — `cutAt_congr`'s premise HOLDS — give the same NONEMPTY cut (the two entries
 before the absorb); and the table's column is A's words then H's (`wAH`, a one-word A column and a three-word H
-column give the four words in that order; with H's column missing, A's one word is kept). -/
+column give the four words in that order; with H's column missing, A's one word is kept; a one-word A column at
+`nA = 2` is padded with a zero before H's word). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Unit
   premises _ := ∀ y : ℕ, (some y = some 2 ↔ some (y + 1) = some 3)
   honestAccepts _ := cutAt (fun y : ℕ => some y) 2 nvLog = cutAt (fun y : ℕ => some (y + 1)) 3 nvLog
     ∧ cutAt (fun y : ℕ => some y) 2 nvLog = [(0, ()), (1, ())]
-    ∧ wAH 64 (some ⟨[Fp.one], by simp⟩) (some ⟨[Fp.zero, Fp.zero, Fp.one], by simp⟩)
+    ∧ wAH 64 1 (some ⟨[Fp.one], by simp⟩) (some ⟨[Fp.zero, Fp.zero, Fp.one], by simp⟩)
       = [Fp.one, Fp.zero, Fp.zero, Fp.one]
-    ∧ wAH 64 (some ⟨[Fp.one], by simp⟩) none = [Fp.one]
+    ∧ wAH 64 1 (some ⟨[Fp.one], by simp⟩) none = [Fp.one]
+    ∧ wAH 64 2 (some ⟨[Fp.one], by simp⟩) (some ⟨[Fp.one], by simp⟩) = [Fp.one, Fp.zero, Fp.one]
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨(), fun y => by simp,
-    ⟨cutAt_congr _ _ _ _ (fun y => by simp) nvLog, by decide, rfl, rfl⟩⟩
+    ⟨cutAt_congr _ _ _ _ (fun y => by simp) nvLog, by decide, rfl, rfl, rfl⟩⟩
 
 end ZK60.Lib.SegmentRun.JTowerSound.Vx
