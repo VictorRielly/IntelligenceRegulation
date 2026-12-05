@@ -323,7 +323,20 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   before its first squeeze are passed over (state unchanged; an absorb then never revives a doomed reading, so
   `rdAlive_step`'s argument is unchanged), BAT round `hasMsg = false`; ESTIMATE 150-400 plus re-checking every
   `cRdStep` user. Witness `JTowerSound.ChildW.nonVacuity` (two-round schedule: "message, squeeze" alive; then an
-  interstitial absorb and a message absorb: `none`).
+  interstitial absorb and a message absorb: `none`). Commit `b07b1957a`, gate j7t-g14 PASSED (build 4310 jobs,
+  NONVACUITY OK 115 owned typed witnesses, AXIOMS OK 846 modules / 36,010 declarations, standard axioms only; output
+  SHA-256 `f350563cf875...`). Name scan: all 21 names new. Root imports to add at merge: `...JTowerSound.NxtDet`,
+  `...JTowerSound.ChildW`. Entry posted 03:34:09Z (ruling on (E)/(F) asked; (E) recommended: the list-schedule lift
+  `fs_code_chain_sound_sched_log_pos_step` exists, ESTIMATE revised 300-600).
+* Fix (E) groundwork (`RbrSplit.lean`): **`rbrWide_take`** (the first `m ≤ n` rounds stay `RbrWide`), `stTail` (the
+  tail's state: statement `(x, τ₀)`, doomed only when `τ₀` has `m` rounds and `x`'s state of `τ₀ ++ τ` is doomed),
+  `stTail_nil` (the hand-off: the tail's start state is the head's state of its reading), **`rbrWide_tail`** (rounds
+  `m … n − 1` are `RbrWide` with widths `w (m + i)`, same error). For the first rung: head = `rungCSub`'s rounds
+  `0 … kr + 1` (`m = kr + 2`), tail = the BAT round with the head's reading as statement. Witness
+  `JTowerSound.RbrSplit.nonVacuity` (hand-off at `m = 1` holds and is alive; a two-round continuation is doomed).
+  Neon ruled (E) 03:35:30Z (do not touch `ExecComposeFS.lean`). Gate j7t-g15 PASSED (build 4311 jobs, NONVACUITY OK
+  116, AXIOMS OK 847 modules / 36,019 declarations; output SHA-256 `9a2ead9e5bc5...`). Name scan: 5 names new. Root
+  import to add at merge: `...JTowerSound.RbrSplit`.
 
 ## Remaining plan (handoff for the next session of this lane)
 
@@ -361,6 +374,14 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    program `hfJ`, the prev digests `anchorPrev`/`contextPrev`/`firstPrev` carried in the prover's output by a wrapper
    prover that queries them, so `hfJ` reads only `o` and `τ`), **`r2w_round`** (`ChildW.lean`: (b')'s widths), and the
    **BAT-round reader gap** (`rdAlive_two_absorbs`, log above): (d) waits for a ruling on fix (E) or (F).
+   **Next session, if (E) is ruled:** (E1) a three-sub-protocol `jfs_handoff3_fam` (copy `jfs_handoff_fam`,
+   `FirstFS.lean` 84-176, with `handCs3 := [c₁ withRel handRel c₂, c₂ withRel handRel c₃, c₃]` and a `handCs3_frame`
+   modelled on `CodeHandoff.handCs_frame` (`CodeHandoff.lean:72`), via `fs_code_chain_sound_sched_log_pos_step`);
+   (E2) `JFirst` gets the BAT sub-protocol: `c₂ := rungCSub` with `kr + 2` rounds (`rbrWide_take`), `c₃` one round at
+   window `a₃` (the BAT label absorb, its message), statement `(childX (hdr.take a₂), the c₂ reading of hdr.drop a₂)`,
+   state `stTail (kr + 2) rungSt` (`rbrWide_tail`), hand-off by `stTail_nil`; (E3) `first_fs3`, `first_fs_nest3`,
+   `first_fs_adapt3` as the existing chain of wrappers (the bound gains nothing: `Σ n·ε` is unchanged,
+   `(kr + 2)·εR + 1·εR`). ESTIMATE 300-600.
    OPEN, in order: (a) **`nxtJ`**: J's verifier's next head as a function of the prover's output `out` and the chain
    so far: the heads of `vSJ pr out` (`nHeads key 0 ..`), then the bind (`bindBlock`: four absorbs, the `wT` draw run),
    the anchor and context hand-offs and their absorbs (the `prev` digests and `t.state`/`t.counter` read off the chain's
