@@ -242,3 +242,46 @@ stage slots enter the window (next item).
 2. Block roots on the forest (`o = 0`, `Wf = wJ`): M (`IsMWin` on `ItF`), Sc, Rel, Lk via `gSt_val` / `liftF` at the
    run key and `WAgree wJ pr.W` below `cB`.
 3. IO window and cap; the covers once FINDING 4 is ruled.
+
+## Session 6 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (root import lines conflicted only, both sides kept) and
+`claude/lean-j7-closure` (clean: `AlJ`, `ChgJ`). Ruling on FINDING 4: option (a) approved; the closure lane's
+`RelInstR.run_sound_coverR` takes per-window covers `hacc : Acc → ¬ GoodW w → Ev w ∨ Xw w` and adds `Σ_w prH (Xw w)`.
+Header docstrings of `WinF`, `WinNest`, `WinGd`, `WinSt` scrubbed of agent names and timestamps (47719af1a).
+
+### Gated pieces (session 6)
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| W13 `WinStS.lean`: joint schedule `stCs` (squeeze runs ++ slots), `stCs_round`, `stCsF_round`, `stCsF_stab`, `stCsN_event`, `stCsF_event`; stage instance `stSl_stab0`, `stSl_win`, `stSl_deg`, **`stDLS_ever`** (all three disjuncts of `StgDoomAtV`), `stDLSF_event`, `stDLSF_stab`; plug-in **`IsStSWin`**, **`EvStSJ`**, `stSPlug_round/_e/_stab/_cov/_ev`; `stSWd`, `stSWd_is` | 7d0a917b6 (+ 66faa4a49) | j7w-g12 PASSED, 4488 jobs, 293 witnesses, 1024 modules / 40,143 decls, 0 warnings | c8a28d35a6f2f1005dc697502b75272417148d2512dfa11b9eeebe7f46301959 |
+| W14 `WinBF.lean`: `opTrace_sqCtr`, `wRuns_app_pre`, **`prRule_agree`**, `vSJ_sq`, `bAgree`, `bStpOK`; `bsN_event`, `bsF_event`, `headsF`, **`bF_event`**; plug-in **`IsBWin`**, `bPlug_round/_e/_stab/_cov/_ev`; kinds' facts `mFacts`, `mStab0`, `scFacts`, `scStab0`, `sqFacts`, `sqStab0`; `evMJ_good`, **`EvMJF`**, **`mFPlug_ev`** | ff34a35d8 (+ 6b4ec8600) | j7w-g13 PASSED, 4489 jobs, 294 witnesses, 1025 modules / 40,188 decls, 0 warnings | 6f118a488f97856b5da297a61dd96a791a220f9398d8935a89b2b59d24575a06 |
+| W15 `WinCv.lean`: `noRekey`, **`mCover`** (J6's `evM` gives `EvMJF ∨ EvXJ`) | 96a9ba008 (+ f35d89252) | j7w-g14 PASSED, 4490 jobs, 295 witnesses, 1026 modules / 40,194 decls, 0 warnings | 479221155955f4297074dd9e28db2f0fdca8469b6833041d6fa97648898634ac |
+
+### Window data on the forest (all kinds)
+
+* Stage roots (IN-C, OUT-C): ONE window per stage root, `IsStSWin` (supersedes `WinStP.IsStWin`): define draws, LogUp
+  and the slot sumchecks; event `EvStSJ` = side conditions, a reading `StgRd`, `StgDoomAtV` at the prover's log (any
+  disjunct), `StgDefAtV`, `StgLkAtV`, `StgTermAtV`; cap `scEps emax`, `emax ≥` every `dg_k`, LogUp's `e`, every slot
+  degree. The stage cover needs no `Xw`.
+* Block roots (`IsBWin`, rule `Wf` read at the block key's offset `o`, `hWr` discharged by `prRule_agree` at `o = 0`
+  for any rule `wRuns cM (pr.ns ++ rest)`, e.g. `wJ`, `wJL`): M (`mCs`, `mSk`, `maskEps`, `s = hdrLen + 8`, event
+  `mFPlug_ev` from `EvMJF`); Sc (`csAt U (blockSchedXR4 ..)`, `scSk`, `scEps dmax`, `s = hdrLen + posH + 1`, `hE` from
+  `scJ_event.2`); each Rel layer (`sqAt U (ks.map (defSqR ..))`, `scEps dmax_r`, `hE` from `defJ_event.2`); Lk
+  (`sqAt U [lkSqR ..]`, `scEps e`, `s = hdrLen + posA + 1`, `hE` from `lkJ_event.2`); IO = a Rel-kind window at
+  `ks = [21, 22]`, `dg = 1`, cap `scEps 1` (`JRunChain.jio_bound` is `rel_of_definesJ_pos` at `ioDefSchedJ`).
+
+### Covers (option (a))
+
+* M: W15 `WinCv.mCover` (J6's `evM` at the block prover gives `EvMJF ∨ EvXJ`; `Xw = EvXJ`, bounded by
+  `JBlockM.extract_fail_jm`; premise `hlab`: no absorb label of J's run through `M` is a rekey label). At the instance
+  use `J := jcJpH J fH G`, `pr := jcPrH pr fH G` as `SharpM.jM_boundHS` does (`EvMJ` is the same event).
+* Open: Rel / IO / Lk covers (J6's `evRel`/`evIO`/`evLk` to `DefWinR`/`LkWinR` through `cover_layersJ`, as
+  `jio_bound`'s proof, plus the per-outcome facts; for Rel `JBlockRel.hcoverR_layersJ` already gives a layer `i < nR`
+  with `DefWinJ`, to feed `WinSq.defJ_event` at that layer, no `Xw`); Sc cover (`evSc` to `BlockWinR` at the four-cut, NOT through the
+  unsatisfiable `SlotEval`; check what `FourCut.Sc` offers); stage covers (acceptance, true census, false
+  `InSat`/`OutSat` to `EvStSJ`: `RunRd.jcsr_inc_doom_run` / `jcsr_outc_doom_run` give `StgDoomAtV` at a reading).
+
+### Plan (next session)
+1. Rel / IO / Lk covers via `cover_layersJ`; then Sc via the four-cut's `BlockWinR`; then the stage covers.
+2. The per-root caps for `WinF.hF_of_kinds` (block root: `maskEps + scEps dmax + nR·scEps dmax_r + scEps e + scEps 1`).

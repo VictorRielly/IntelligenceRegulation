@@ -1124,3 +1124,43 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    constants; `chs`, `hwin`, `hℓ`, `hnV`, `hB`, per-root `hF` (WinF.hF_of_kinds).
 5. Tower lane's `hal` (Neon 08:05:30Z): discharge at J's installed layout at the instance assembly (STOP and escalate
    on any misaligned part).
+
+## Session 21 (2026-12-05): hal discharged at J (AlJ), the refined charge (ChgJ), the restated bound with side events (RelInstR)
+* Main line merged twice (`06d124c72`, `c94b5ecef`; clean).
+* **Item 1, `hal` at J's installed layout: NO misaligned part; discharged in Lean, no premise.** `AlJ.lean` (`79dc4adf4`,
+  root `22f31e54e`; fixture fix `c5ff2cef7` after gate j7c-g55 failed only on the root build: ExecBlockCheck's `main`
+  clashes with L1Check's; LegW bridge `247babad6`). Gate j7c-g57 on `247babad6` PASSED (4482 jobs, 287 witnesses, 1018
+  modules / 39,996 declarations), SHA-256 `80e8a18fa0dbd9afaed831319f67d82ff9f84b206d541d2395d1c7265f40bd4f`.
+  `progW16_al` (decide +kernel over J's slot program at (0,0), transferred to every (cnA, cnM) by
+  `rawSlot_tabs_shieldU1`, every (ioIn, ioOut) by `numProg_al`), `buildClaim_al`, `slotsLoop_al`, `blockSlots_al`,
+  `logupSumW16_al`, `jPk_tower_al`, `jPk_tower_legW` (the tower's `LegW.PartAl 14` on every `toZClaim` part).
+  Evaluated layout: 199 A/H data parts, logs {7,12,14,17,19,21}; log-7 limb sub-slices at columns 0..1024 step 128;
+  LogUp sum claim 88 parts at column 0. Code agrees (layout.rs `for_shape`, `limb_off`; argument.rs `build_claim`).
+* **Item 2, the refined charge** `ChgJ.lean` (`9977502cf`, root `8ed5230bf`, rename `a28934a44`); gate j7c-g58 on
+  `a28934a44` PASSED (4483 jobs, 288 witnesses, 1019 modules / 40,015 declarations), SHA-256
+  `6ce555490cedd62d557692642ab80effc0dfc604ebd59cd5c6e54dbfec4f509b`. `run_chain_sound_FK` (run_chain_sound_F with
+  the charge sum as premise; proof verbatim), `vTotF_append`, `gR`, `vTotF_eq_sum`, `RepAt`, `repStepQ`, `chg_rep_le`,
+  `chgV_le` (replayed steps once, by injectivity of first occurrences), `chgF_sum_le_rep`, **`run_chain_sound_FR`**:
+  prover `A.bind V`, bound `qa·εmax + nX·εmax + B + collBound (qa+bV+nV) + collBound (qa+bV+nV+1)`, `B ≥ vTotF []
+  (rep H ++ chs o)`, premises `hpos` (every component log position: non-link, in `X H` (card ≤ nX), or a step of a
+  replay chain with its earlier chain queries logged) and `hrep` (every replay chain's queries in A's and V's log).
+* **Restated bound** `RelInstR.lean` (`03ce9eb05`, root `ce7af11d2`, rename `5fac0dab7`): `run_sound_coverR`
+  (refined charge + per-window side events `Xw`, the window-cores lane's FINDING 4 option (a), relayed by the
+  coordinator; `hacc : Acc → ¬ GoodW w → Ev w ∨ Xw w`; bound adds `∑ w, prH (Xw w)`), **`jrun_rel_instR`**
+  (`Pr[verifyReceipt accepts ∧ ¬ JRelD] ≤ qa·εmax + nX·εmax + B + collision terms + ∑ w, prH (Xw w)`). Gate j7c-g59
+  on `5fac0dab7` PASSED (4484 jobs, 289 witnesses, 1020 modules / 40,026 declarations), SHA-256
+  `2c4c8e87208011cc6f38cfa91f352417703e0a7134142d79eff72db0f182652d`.
+
+### Plan (ordered, next session)
+1. Item 3, the single-pass oracle replay `vOC` (posOC, jDecInOC, decFrameOC, all blocks' JOut) built so that its log
+   meets `ChgJ`'s `hpos`/`hrep`: the transcript-chain queries are `chainOC` of replay chains `rep` (one per block root,
+   on `ForestJ.forestJ` items via `embB`), decoder queries are non-links under KeySep (`forestJ_ldec_none`), and the two
+   position-tag squeezes per segment form `X` (nX = 54). Budget `bV`.
+2. Item 4 (instance pieces): G-indexed twin of `RepInstH.jcInst_blkRepH`; installed decodeFrame = `jDecFrame` at
+   `RetainedFrontier.expand (liftH G)`; `X`/`Xc4` from the oracle replay's log for `hcsIO`.
+3. Item 5: forest data on `ForestJ` (C, chs, hwin, hB, per-root hF via WinF.hF_of_kinds, Steps = stepsK with per-key
+   offsets; the coordinator's note: keep `∀ c, Ks (st c).1`; WinNest §1 via a `stepsK` → `Steps (ItF R Ks L)` adapter).
+   KeySep deployed-constant check: keys are `blake3::derive_key(CTX_*, profile)` (zkp-core/src/hashtag.rs:89-99;
+   pinned vectors in its tests for RUNG_G/M125); J's run key, kOpen, kJoint and tower tags still to be located
+   (Lean: WireVerify `V.maskTag`, `V.tags r`, `V.blockKey`); no Python blake3 module on the Mac: a small pure-Python
+   BLAKE3 checked against the pinned vectors is the route.
