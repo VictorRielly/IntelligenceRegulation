@@ -11,7 +11,7 @@ adversary followed by the verifier's oracle-reading components (`A.bind V`, `Asm
   place of `chgF_sum_le` and `hB`.
 * `vTotF_append`, `gR`, `vTotF_eq_sum` (the verifier's charge as a double sum over chains and positions);
 * `RepAt` (a query of the components' log that is a step of a listed REPLAY chain `rep`, every earlier query of that
-  chain already logged), `stepQ`; **`chg_rep_le`** (such a query, charged at all, is charged exactly the error of its
+  chain already logged), `repStepQ`; **`chg_rep_le`** (such a query, charged at all, is charged exactly the error of its
   step at the FIRST replay chain containing that step, `gR`); **`chgV_le`** (the components' log is charged at most
   `|X|·εmax + vTotF [] rep`, `X` the positions that are neither non-links nor replay steps: each replayed step charged
   ONCE, by injectivity of first occurrences);
@@ -339,7 +339,7 @@ def RepAt (C : ChainEncF ι It Q D) (S : Steps It) (H : Q → D) (rep : List (ι
     ∧ ∀ z ∈ OC.queries H ((C.toEnc c).chainOC ((hds.flatMap S.items).take m)), z ∈ P.map Prod.fst
 
 /-- The step query at position `q.2` of listed chain `q.1`. -/
-def stepQ (C : ChainEncF ι It Q D) (S : Steps It) (H : Q → D) (rep : List (ι × List It)) (q : ℕ × ℕ) : Option Q :=
+def repStepQ (C : ChainEncF ι It Q D) (S : Steps It) (H : Q → D) (rep : List (ι × List It)) (q : ℕ × ℕ) : Option Q :=
   match rep[q.1]? with
   | some p => ((p.2.flatMap S.items)[q.2]?).map (fun it =>
       C.link ((C.toEnc p.1).lastD H ((C.toEnc p.1).chainFrom H [] ((p.2.flatMap S.items).take q.2))) it)
@@ -349,7 +349,7 @@ def stepQ (C : ChainEncF ι It Q D) (S : Steps It) (H : Q → D) (rep : List (ι
 theorem chg_rep_le (C : ChainEncF ι It Q D) (S : Steps It) (Wd : Wins W ι It Q D α) (ℓ : ℕ) (H : Q → D)
     (rep : List (ι × List It)) (hℓ : ∀ p ∈ rep, (p.2.flatMap S.items).length ≤ ℓ) (P : List (Q × D))
     (hP : ∀ e ∈ P, e.2 = H e.1) (y : Q) (hy : RepAt C S H rep P y) (hne : chgF C Wd ℓ P y ≠ 0) :
-    ∃ q ∈ range rep.length ×ˢ range ℓ, chgF C Wd ℓ P y ≤ gR C S Wd H [] rep q.1 q.2 ∧ stepQ C S H rep q = some y := by
+    ∃ q ∈ range rep.length ×ˢ range ℓ, chgF C Wd ℓ P y ≤ gR C S Wd H [] rep q.1 q.2 ∧ repStepQ C S H rep q = some y := by
   classical
   obtain ⟨j, c, hds, m, it, hj, hit, rfl, hpre⟩ := hy
   set its := hds.flatMap S.items with hits
@@ -425,8 +425,8 @@ theorem chg_rep_le (C : ChainEncF ι It Q D) (S : Steps It) (Wd : Wins W ι It Q
     show eF Wd c τ it ≤ eR S Wd (rep.take j0) c τ it
     unfold eR
     rw [ite_eq_right hnot]
-  · show stepQ C S H rep (j0, m) = some (C.link (E.lastD H τ) it)
-    unfold stepQ
+  · show repStepQ C S H rep (j0, m) = some (C.link (E.lastD H τ) it)
+    unfold repStepQ
     simp only
     rw [hj0]
     simp only
@@ -466,7 +466,7 @@ theorem chgV_le (C : ChainEncF ι It Q D) (S : Steps It) (Wd : Wins W ι It Q D 
       unfold gpos
       rw [List.getElem?_eq_getElem htl]
     have key : ∀ t ∈ R', ∃ q ∈ range rep.length ×ˢ range ℓ, g t ≤ gR C S Wd H [] rep q.1 q.2
-        ∧ ∃ e, LV[t]? = some e ∧ stepQ C S H rep q = some e.1 := by
+        ∧ ∃ e, LV[t]? = some e ∧ repStepQ C S H rep q = some e.1 := by
       intro t ht
       obtain ⟨e, he, hge⟩ := hent t ht
       have htX : ¬ t ∈ X := (mem_filter.mp (mem_filter.mp ht).1).2
