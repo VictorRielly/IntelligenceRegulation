@@ -356,7 +356,11 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
   `rw`. The pattern that worked for `replay`: `jcOGuard_pos/neg` with `jcOG_pos/neg` per guard, `cases` on each piece's
   executable result after its `_run` rewrite, `jcOB_some`/`jcOB_none`.
 
-### Next for this lane (R2c rest, then the endpoint)
+### Next for this lane (after R2c; items 1-3 below are DONE in TermBase/TermRep)
+0. `jrun_knowledge_blk`: `jrun_knowledge_rep` (Replay.lean) with `blkOC := jcBlkOC J mS bdig0 nB (jcSrcOC J nB d0)
+   (jcTermOC tags cfg first nB)`, `qb j :=` `jcBlkOC_det_bounded`'s bound, `hblkB := jcBlkOC_det_bounded`, `hblk :=
+   jcBlkRep_det` (needs `hPm`, `hd`, `hnB`; at installed J: `jPk_hPm`, slot degrees, `blockRun_ops_length`/`jBlkLen`).
+   Mechanical; then the four-cut layer's merge, the concrete `bi`, the numeric sum.
 1. `jcVerifyBaseOC` (`verifyBase`: one guard pair, 4 absorbs (`absorbFp2` of two targets), `drawField`, guards, two
    `absorbFp2`, `jcChIdxOC` with `checks`, guard `|pos| = |cols|`, the claim check, then the `mapM` over
    `zip pos cols` with two `jcAuthOC` (data at `s`, mask at `s.withRole .baseMask`, both `codeLog` deep) and the pure
