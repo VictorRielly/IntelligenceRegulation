@@ -1,0 +1,63 @@
+[zk60-guard 02:07:59] START j100-cost class=light need=1G cap=2G enforce=watchdog-only waited=0s run=91e02cc917ce
+H wide rows: Fp2 40, Fp4 79; union A+H rows 76 -> 115 (first-rung fold rounds stay 7 while <= 128)
+first-rung words per query: 78 -> 119
+slot words per block 1709 (27,344 B), LogUp slots' words 730
+
+== Direct translation (Fp4 helpers as 4 base limbs; tower geometry unchanged)
+  (a1) H columns in the first rung (+U lanes), 275 queries       90,200 B/block    2,345,200 B/run   7.499%
+  (a2) LogUp slots' messages and H terminals in Fp4              12,384 B/block      321,984 B/run   1.030%
+  (a3) M: +16 mask rows (8 LogUp slots x 2) x 261 columns        33,408 B/block      868,608 B/run   2.777%
+  (b1) first-rung fold messages + mask sum in Fp4                   240 B/block        6,240 B/run   0.020%
+  (b2) W2 lanes 68 -> 136, fold messages                         75,280 B/block    1,957,280 B/run   6.258%
+  (b3) W3 lanes 68 -> 136, fold messages                         65,488 B/block    1,702,688 B/run   5.444%
+  (b4) BASE response and lanes in Fp4                            38,544 B/block    1,002,144 B/run   3.204%
+  (b5) joint tower (stage 27, once)                                   0 B/block      143,344 B/run   0.458%
+  (c)  mask checks 256 -> 261 (5 x 824 B)                         4,120 B/block      107,120 B/run   0.343%
+  TOTAL                                                         319,664 B/block    8,454,608 B/run  27.033%
+  J100 receipt 39,730,196 B = 39.730 MB; under 50 MB: True
+  joint parts: {'source': 4576, 'w2': 65488, 'w3': 34736, 'base': 38544}
+
+== Option (ii)/(iii): coordinates batched into the Fp2 slots; tower as direct
+  (a1) H columns in the first rung (+U lanes), 275 queries       90,200 B/block    2,345,200 B/run   7.499%
+  (a2) H terminals +44 words, second sum coordinate +1              720 B/block       18,720 B/run   0.060%
+  (a3) M rows unchanged                                               0 B/block            0 B/run   0.000%
+  (b1) first-rung fold messages + mask sum in Fp4                   240 B/block        6,240 B/run   0.020%
+  (b2) W2 lanes 68 -> 136, fold messages                         75,280 B/block    1,957,280 B/run   6.258%
+  (b3) W3 lanes 68 -> 136, fold messages                         65,488 B/block    1,702,688 B/run   5.444%
+  (b4) BASE response and lanes in Fp4                            38,544 B/block    1,002,144 B/run   3.204%
+  (b5) joint tower (stage 27, once)                                   0 B/block      143,344 B/run   0.458%
+  (c)  mask checks 256 -> 261 (5 x 824 B)                         4,120 B/block      107,120 B/run   0.343%
+  TOTAL                                                         274,592 B/block    7,282,736 B/run  23.286%
+  J100 receipt 38,558,324 B = 38.558 MB; under 50 MB: True
+
+== Option (iv): LogUp at alpha in Fp4 with Fp2 norm helpers; tower as direct
+  (a1) H: only the U fold-mask lanes 2 -> 4                       4,400 B/block      114,400 B/run   0.366%
+  (a2) zero-check degree +2 (upper) and sum words [ESTIMATE]      4,000 B/block      104,000 B/run   0.333%
+  (a3) M rows unchanged                                               0 B/block            0 B/run   0.000%
+  (b1) first-rung fold messages + mask sum in Fp4                   240 B/block        6,240 B/run   0.020%
+  (b2) W2 lanes 68 -> 136, fold messages                         75,280 B/block    1,957,280 B/run   6.258%
+  (b3) W3 lanes 68 -> 136, fold messages                         65,488 B/block    1,702,688 B/run   5.444%
+  (b4) BASE response and lanes in Fp4                            38,544 B/block    1,002,144 B/run   3.204%
+  (b5) joint tower (stage 27, once)                                   0 B/block      143,344 B/run   0.458%
+  (c)  mask checks 256 -> 261 (5 x 824 B)                         4,120 B/block      107,120 B/run   0.343%
+  TOTAL                                                         192,072 B/block    5,137,216 B/run  16.426%
+  J100 receipt 36,412,804 B = 36.413 MB; under 50 MB: True
+
+== Tower re-geometry [ESTIMATE]: W2 8,976, W3 11,664, BASE 53,904 B/block = 74,544 vs direct 179,312; saves 2,723,968 B/run
+   (ii) + re-geometry: +4,558,768 B/run (14.58%), receipt 35.834 MB
+   (iv) + re-geometry: +2,413,248 B/run (7.72%), receipt 33.689 MB
+
+If the stage-in/out LogUp also moved to Fp4 helpers (upper estimate): +225,280 B/run
+
+== Prover time, direct translation [ESTIMATE by scaling measured phases]
+  source_H word-proportional steps x1.976                            +  5.41 s wall +  25.98 CPU-s
+  LogUp helper arithmetic (<= x3 of other_block_marks 0.814/3.800)   +  1.63 s wall +   7.60 CPU-s
+  first_fold: rows 76->115 and Fp4 x base (x3.03 of 2.936/8.599)     +  5.96 s wall +  17.46 CPU-s
+  w2_add_terms x2 (4.246/33.464)                                     +  4.25 s wall +  33.46 CPU-s
+  w2_commit hash x2 (0.944/5.699 of 1.336/6.767)                     +  0.94 s wall +   5.70 CPU-s
+  second (W3) x2 (2.031/4.457)                                       +  2.03 s wall +   4.46 CPU-s
+  third + base x2 (0.533/1.263)                                      +  0.53 s wall +   1.26 CPU-s
+  LogUp slots in Fp4 (~43% of slot work x2; 3.644/4.177)             +  1.57 s wall +   1.80 CPU-s
+  TOTAL +22.3 s wall (+59%), +97.7 CPU-s (+59%)
+  option (iv): +12.7 s wall (+33%), +57.2 CPU-s (+34%) [first fold x2 at 76 rows, helper norms ~+50%]
+[zk60-guard 02:07:59] END j100-cost exit=0 child_wall=0s peak_rss=0.00G min_avail=230.02G
