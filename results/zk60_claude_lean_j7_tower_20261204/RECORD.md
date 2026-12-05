@@ -1366,7 +1366,14 @@ theorem exists.
   heads, closure B), `MsgIn` (`hrd_jB`'s `s`, fuel, `hpl`; `hpl` via `hpl_rep` from the closure lane's `rep`),
   `hbat` (this lane, piece (g)); window-level `hw`, `hwB`, `HdShape` x2, `hwin`; `hcode`, `htie`, `hn'`, `hbiA`.
   Census request posted to the later-rung lane (hLaterJ at jrun_JH4's instance, `W2GoodJ` at `Vw2A`, joint tags).
-  **Session 36 NEXT (in order):** (1) piece (g) `hbat`: `FirstCtCarry.batCt_carry` at `J := jB` (= LaterChainA's
+  Coordination entries 12:52:03Z (item 1, exact name and named inputs with owners) and 12:52:04Z (census request
+  to the later-rung lane: `hLaterJ_inst` at jrun_JH4's instance, `W2GoodJ` in `W2GoodA` form, joint tags).
+  **Item 2, first sub-piece of (g)** (`FirstCtCx.lean`, commit 34597624a, root import 965b04230, gate j7t-g89 PASSED: 4632 jobs, 437 owned witnesses, AXIOMS OK 1168 modules / 42990 declarations, J4/J5 corpus OK, SHA-256 51871204..9220): `cRd_append_frozen` (a reader that
+  has read its rounds is frozen under appending, `foldl_cRdStep_frozen`), **`childX_append`**, **`childX_prefix`**
+  (`childX` is fixed once `a₁ ≤ |hdr|` and the bind reader has read its rounds on `hdr.drop a₁`). Use: `hrun` of
+  `batCt_carry` = `hrd_jB`'s `stM = childX τB` + `childX_prefix` with `τB <+: τN.take J.a₂`.
+  **Session 36 NEXT (in order):** (1) piece (g) `hbat` (remaining: `τB <+: τN.take J.a₂` and the bind round read on
+  `τB`, then the carry itself): `FirstCtCarry.batCt_carry` at `J := jB` (= LaterChainA's
   `jJW` when `A := bi.A`, `xW2 := xW2D .. (Vw2A ..)`, `coef := jcCoefJ ..`, `bi.jp.P = jPk ..`), `τN := jXC`,
   `a₃N := n1J + n2J + wB`, `labB := jfBatLab (some kOpen)`, `P' := (bi.A.runLog G).2 ++ Rl`, `hN` from
   `batChain_JVA` (`¬ EvFirstAH` from `X0`). `hrun`: `childX` reads only `hdr.take a₁` and the bind's one round from
@@ -1376,6 +1383,32 @@ theorem exists.
   (`hrd_jB`'s second conjunct, `First3.bat_st_eq` form); `hy` the W2 message on `P` vs `P'` (`gYlog` stability).
   (2) joint witnesses (`handCt`, FirstCtCarry/Cov/Rep); (3) item 4 whole-chain fixture; B8; (4) census: hFirstJ at
   jrun_JH4's instance against the later lane's posted `W2GoodJ`.
+
+* Session 37 (merged origin/perf/zk-batch-optimizations (up to date), claude/lean-j7-closure (FinJ4F, VLogF, CBTw),
+  claude/lean-j7-stages (CBPfx); claude/lean-j7-fourcut up to date; all clean, no duplicate root imports).
+  **Closure B's request (12:53:12Z) answered** (`CtMark.lean`, commit 1ec50e81c, root import 59a4cc8d1, gate j7t-g90
+  PASSED: 4637 jobs, 442 owned witnesses, AXIOMS OK 1173 modules / 43073 declarations, 0 warnings, SHA-256
+  09540bf3..17b6): `MkTDisj`, `MkTCov` (closure B's two conditions exactly), **`mkT_none`** (two blocks' heads equal on
+  some outputs past `s`: no marker), **`mkT_none_unif`** (block-uniform heads `hdT k o = g (sel k o)`); fixtures
+  `fxMkT_ok` / `fxMkT_none`. J's c_T items carry no block index (shared root `(some kOpen, firstOpeningProfile)`,
+  parent digest, one shape's geometry, data absorbs; `firstT0`, `firstStartT`, `blockT3`, native.rs:579-589), so the
+  ruling's per-block restriction is not a fixed range. **FINDING T11** (log 13:07:29Z): `hdT k` is not definable at
+  FinJ4F's output (the parent digest and the bind's draws are oracle answers inside the replay, not in `JOut`); options
+  T11-a (closure lane twin recording per block `cx` and the bind's draws; then `hdT` = lifted nest steps after the
+  rekey, `hdShape_lift`; RECOMMENDED), T11-b (log-reading range via `parRd`, RunFS change), T11-c (absorb the block
+  index on c_T: protocol change, Victor), T11-d (keep 26x = 2^-94.3: FOR VICTOR). The coordinator's 13:05:42Z ConstJ
+  condition (ii) ("tower windows stay on their own block's c_T chain") depends on T11's resolution.
+  FinJ4F check: `hcFirst_jB` instantiates at `jrun_JH4F`'s `hcFirst` unchanged (generic in `Ar`, its output type; `C`,
+  `Stp`, `Xw` generic in jrun_JH4F).
+  **Session 37 NEXT (in order):** (1) wait for T11's ruling; with T11-a, `hdT` and `HdShape` (this lane, from the twin's
+  recorded values), then (g)'s `hdrop` by `WinNest.cChain_rel`; meanwhile the (g) parts not reading `hdw`: the bind
+  reading `τB` (heads from `BindHd`: `nHeads key 0 (vSJ pr o ++ Y) ++ r`) a prefix of the nest reading `τN.take J.a₂`
+  (same root, related heads up to the bind's squeeze; `cChain_forest`, `WinNest.cChain_rel`), hence `hrun` by
+  [NOTE: `BindHd`'s `Y` is only parse-constrained; the prefix needs `Y = bindAb o ++ [.sq wT] ++ Y'` (a named head-form
+  premise for closure B's bind heads), and `τN`'s first segment is `seg1` of `segsJ` (`SegJ.lean:198`)]
+  `childX_prefix`; data `hd`/`hu` (`hrd_jB`'s second conjunct), `hy` (`gYlog` stability); (2) joint witnesses
+  (`handCt`, FirstCtCarry/Cov/Rep, `hcFirst_jB`); (3) item 4, B8; (4) census bound against ConstJ's `sideN` budget
+  (later lane's answer to 12:52:04Z not yet posted at 13:07Z).
 
 ## Remaining plan (handoff for the next session of this lane)
 
