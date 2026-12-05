@@ -867,6 +867,38 @@ theorem exists.
   `hW` at J's first rung from (3) + `nextVal_first` + `batchClaim_dotK`; then `JFirst`, `rdAlive` of the BAT, item 3
   window core, item 4, item 5 (as Session 20 NEXT). (5) `hal`'s discharge at J's installed layout (Neon: owned at the
   instance assembly; escalate any misaligned part).
+* Session 22 (merged at the first boundary: local main line 8aef44da8 (Batch 20), `claude/lean-j7-closure`,
+  `claude/lean-j7-stages`: d2fe83fbd, conflict only in `formal/ZK60Formal.lean`'s import lines, both kept; later
+  `claude/lean-j7-closure` again for `AlJ`: db5ebd4f6). **Items (1)-(3) of Session 21 NEXT DONE, no premise carrying a
+  conclusion:**
+  `ClaimW.lean` + `ClaimTab.lean` (ad85e2791; gate j7t-g55 on db5ebd4f6 PASSED: 4484 jobs, NONVACUITY OK 289, AXIOMS OK
+  1020 / 40,043; output `7925f8572cd8...`): `PartWF`, `ClaimAl`, `legacy_any`, **`claimW_legW`**, `sum_eqP`,
+  `sum_grid`, `sum_listMap`, `cellJ`, `jcLay_cell`, `legTab`, **`coefOf_parts`**; `rowBits_jc`, `jcBits_rowIdx`,
+  `cellJ_iff`, **`cell_iff`**, `row_lt`, `colJ`, `tWt1_at`, `termWt_at`, `legW_in`, `legW_total`, `legTab_data`,
+  `split_rows`, `dataPart_pt`, **`data_tab`**, **`mask_tab`**, `zpart_key`, `key_eq`, `claimAl_of`, `mapM_mem`,
+  `data_tabs`, `ClaimAlH` (= `AlJ.ClaimAlJ`'s body on `LegW.PartAl`, definitionally), **`site_tab`** (per site claim:
+  `jcCoefOf (jcLay g base kr Q) (jcClaimW ..) z = termWt (rawTerms base ts)`; `PartWF` and the key equality DERIVED
+  from `oneSite`'s guards + `ClaimAlH`), **`bal_tab`** (the LogUp balance, under per-part `PartAl` and `hwide`).
+  The per-claim identity is proved PART BY PART (sums are linear; no injectivity needed): data parts sit at their own
+  physical words (`jcPhys` is the identity below `messageWords`), a mask part's legacy row collects at one physical
+  word with total weight its coefficient (`sum_eqP`).
+  `ClaimHC.lean` (4c6c4e3ae; gate j7t-g56 PASSED: 4485 jobs, NONVACUITY OK 290, AXIOMS OK 1021 / 40,058; output
+  `47db89154fff...`): `mapM_forall₂`, `forall₂_getD`, `siteClaims_ok`, `mapBlockClaims_ok`, **`towerC_terms`** (`hC`
+  of `firstBatch_termWt` at `towerC (jcCoefJ U rA rH 14 Q (jcLayA kr Q) (jcLayH kr Q))`, groups `[(0, src.a), (36,
+  src.h)]`), `logupSumW16_wide`, `jPk_bal_wide`, **`towerC_terms_J`** (at `jPk … k`: `hal` from `AlJ.jPk_tower_al`,
+  `hwide` from `AlJ.logupSum_c0_al`).
+  `FirstTabJ.lean` (345c9b3a0; gate j7t-g57 PASSED: 4486 jobs, NONVACUITY OK 291, AXIOMS OK 1022 / 40,063; output `e2583c6909bf...`): `batchCl_length`, **`firstTab_J`**
+  (`firstBatch (padC (towerC (jcCoefJ ..) (jPk .. k) acc) wT) θ = termWt U kr shieldA.width (colJ shieldA) ts` on
+  accepting `blockSlots`, `mapShieldClaims`, `claimBatch`, with `hθ`).
+  Root imports to add: `.ClaimW`, `.ClaimTab`, `.ClaimHC`, `.FirstTabJ` (after `.LegW`).
+  **Session 22 NEXT (in order):** (1) `hW` at J's first rung = `FirstNext.nextVal_first` with its `termWt … ts`
+  rewritten by `firstTab_J` (`s := G.a` with `s.width = shieldA.width = 2^20`, `colOf := colJ shieldA`), stated inside
+  J's `JFirst` instance; (2) J's `JFirst` instance (types as Session 20 NEXT (2): `F := K`, `Sx := SxJ`, `Qc := Fin wT`,
+  `M₂ := List UInt8`, `dec₂ := id`, `enc := encLin pts (coefForm hn)` on `μ := Fin (width + pads)`; `datB := datLog ..
+  (CfJ (jcCoefJ U rA rH 14 Q (jcLayA kr Q) (jcLayH kr Q)))`, `uB := uLog ..`, `gYP` from `Vw2J`); post its names at
+  once (the later-rung lane waits, Neon 07:51:00Z option (A)); (3) `rdAlive` of the BAT (`split_alive`, `readH`/`readB`,
+  `tRem_a2J`, `tRem_a3_acc`, `fin_of_recv`; `hF`/`hUu` from `Vx.vxJ_folded_of_auth`); item 3 window core on the forest
+  encoding (`ForestJ`, `WinNest`'s pattern; COVER in `RelInst`'s shape); item 4; item 5 B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the

@@ -1,12 +1,12 @@
 /-
-D102 step 7, lane J7 tower soundness, record item 2 (c), the table identity's layout half, CLAIM level (session 22):
+D102 step 7, lane J7 tower soundness, record item 2 (c), the table identity's layout half, CLAIM level:
 **a legacy claim's weight at a legacy cell is the sum of its parts' weights at the cell's flat word**, and the tie's
 coefficient table of a claim through J's layout is the sum over its parts of each part's weights collected at the
 physical cells.
 
 The tie's coefficient tables (`AHJ4.jcCoefOf ρ (jcClaimW ..)`) read a claim through the legacy weights
 `ExecOpening.claimWeights`: the row weights of all parts added (`BlockDefineClaim.foldZip_toK`), times the column
-weights of the FIRST part's key. Under the ruled alignment premise (Neon 08:0xZ, option (a): `hal`), here per claim
+weights of the FIRST part's key. Under the ruled alignment premise (the coordinator's ruling, option (a): `hal`), here per claim
 `ClaimAl` (every part aligned, `LegW.PartAl`, and carrying the claim's key):
 
 * `PartWF` (a part's executable well-formedness: canonical coefficient and point, point empty or of the part's log
