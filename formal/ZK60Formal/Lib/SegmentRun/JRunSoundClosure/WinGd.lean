@@ -250,7 +250,7 @@ theorem gd_fail (a : ItB 128) (h : (NIt.rekey none dig0 [] : NIt).Fits rAll 128)
   cases hr
 
 /-- A hand-off item that fits (`rAll`, an empty label, `128` bytes). -/
-theorem rk_fits : (NIt.rekey none dig0 [] : NIt).Fits rAll 128 := ⟨rfl, by decide, by decide⟩
+theorem gdRkFits : (NIt.rekey none dig0 [] : NIt).Fits rAll 128 := ⟨rfl, by decide, by decide⟩
 
 /-- The component's non-vacuity (gate convention): the guard holds at the one-squeeze fixture's lifted heads, and a
 hand-off item is related to no one-key item (the guard can fail); the windows' cap at `5` is strictly between `0` and
@@ -260,14 +260,14 @@ def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   premises ts := ∀ t ∈ ts, ¬ rekeyShaped rAll t
   honestAccepts ts := (∃ τ1 : List (ItB 128 × Dig), List.Forall₂ (RlE (RlN rAll 128 none)) τ1
       ((liftNK rAll 128 none ts).map (fun b => (b, dig0))))
-    ∧ (∀ a : ItB 128, ¬ RlN rAll 128 none a ⟨.rekey none dig0 [], rk_fits⟩)
+    ∧ (∀ a : ItB 128, ¬ RlN rAll 128 none a ⟨.rekey none dig0 [], gdRkFits⟩)
     ∧ (0 : ℝ≥0∞) < WinSc.scEps 5 ∧ WinSc.scEps 5 < 1
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
   ⟨[.squeeze 0], fun t ht => by
     rw [List.mem_singleton] at ht
     subst ht
-    exact id, gd_ok, fun a => gd_fail a rk_fits, WinSc.scEps_pos, WinSc.scEps_lt_one⟩
+    exact id, gd_ok, fun a => gd_fail a gdRkFits, WinSc.scEps_pos, WinSc.scEps_lt_one⟩
 
 end NonVac
 
