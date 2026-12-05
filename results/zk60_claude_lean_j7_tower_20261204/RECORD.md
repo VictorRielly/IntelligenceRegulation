@@ -448,6 +448,28 @@ B6, with B2-B4 and B7-B8 as the long work; R1/R2 decide the final statement's sh
   challenges: the wrapper prover must compute them by replaying the verifier with queries (`JRunHdr.jOpsOC` is the
   building block; its queries add to `q`), or a further reading segment must read them off the chain.
 
+* Session 11 (main line merged first at `054c313a9`; `claude/lean-j7-fourcut` merged at `c3ee7d32e` before 3f, clean).
+  **Item 3c (`SegExec.lean`, `0900eaff7`, gate j7t-g26 PASSED `9ee5ff7c737a...`):** `foldRounds_tr`, `idxLoop_tr`,
+  `challengeIndices_tr`, **`firstStart_seg`** (`firstStartT` after `firstT0` IS `seg1Tr` with `cF = newTagged
+  firstOpeningProfile K_open`, then the target and mask-sum absorbs), `ops_s2`, **`exec_seg2`** (the executable after
+  segment 1 is `runOps` of `s2 P o tgt`, given `m2 = idxCnt checks checks`), **`exec_seg2_chain`**.
+  **Item 3d (`SegPt.lean`, `e4b8d23be`, gate j7t-g27 PASSED `318e4fb8b4d2...`):** `trace_s2`, `foldTr_odd`,
+  `range_filterMap`, `mapM_mono`, **`oldCols_gens`**, **`readers_dig`**, **`readers_seg2`** (on the chain of segments
+  1-2 at the executable's target: `epsJ`, `tgtJ`, `ptJ`, `posJ`, `gensJ` are the executable's), `gensJ_eq`, `tgtJ_append`.
+  **Item 3e (`SegBat.lean`, `a459e34a6`, gate j7t-g28 PASSED `4c20803db273...`):** `blockT3_ops`, `draws_tr`
+  (`TowerExec.foldl_drawStep_none` reused), `stpsSq_s2`, `seg2Tr_key/counter`, **`exec_seg3`**, **`seg3_chain`** (the
+  executable's final first-rung transcript is the chain after segment 3, read off the chain). Segments 1-3 are now the
+  executable window end to end.
+  **Item 3f (`Wrap.lean`, `2342738ff`, gate j7t-g29):** `wrapG` (run `A`; block transcript `jcNewOC` + header
+  `jcOpsN hdrLen`; source part `srcOC`; `anchorPre` by 2 queries, `prevC`, `prevF` by 1 each; rung `rungOC`),
+  **`wrapG_run`** (`= jhdG G (A.run G)` when the header has `≤ hdrLen` operations), `wrapB hdrLen qs qr = 1 + hdrLen + qs
+  + 4 + qr`, **`wrapG_bounded`** (`q + wrapB`); installed: `srcI` = closure's `jcSrcOC` (`16 + jcSlotsB (J j).P 0 (nB
+  j)`), `rungI` = `jcDecTowerOC` at `F.dec` (`F : FirstOC`, budget `F.qd`; `rungI_run`), **`wrapJ`**, `wrapJ_run`,
+  **`wrapJ_bounded`**. Note for (d): `jhdG`'s `va/vh/src` are `jcSrcOC`'s run; identify them with the executable's
+  `jSourceClaims` of the slot loop by the closure lane's `jcSlotsLoopOC_run` (as in `SrcRep.jcSrcRep`), and `prevA` with
+  `bindBlock`'s anchor needs `outer.key = some pk`. Tie finding (closure 04:54:04Z, option (a) per-role GF decoding)
+  awaits Neon; impact reported (JTowerSound.lean's `CsTie`/`evFirstSrc` only).
+
 ## Remaining plan (handoff for the next session of this lane)
 
 Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60):
@@ -496,6 +518,13 @@ Exported for the closure lane's `bi` constructor (signatures pinned in 9f0b90d60
    these from here on: the inclusion (d) targets `first_fs_adapt3`'s event, `rdAlive (batJ a₃ labB P)` with `a₃` the
    index of the BAT label absorb and `labB` its label; state the final `hFirst`/`hLater` so they instantiate at the
    bridgeH lane's `fH` (log above).**
+   **Session 11: 3c-3f DONE (`SegExec`, `SegPt`, `SegBat`, `Wrap`, log above). NEXT, in order: (4) `xOf₁` for J
+   (claims and roots from the header's first `s` entries); (5) the whole-window statement: at the wrapper `wrapJ`, on
+   `evFirstSrc`'s event (JAccW at `G`), the adaptive heads `adaptHeads_J` are `segsJ`'s and the chain is the executable
+   trace (`seg1_state`, `exec_seg2_chain`, `seg3_chain`; the wrapper's `prev`/`src`/`rung` values = the executable's via
+   `wrapJ_run`, `rungI_run`, `jcSlotsLoopOC_run`); (6) the inclusion `evFirstSrc ⊆ first_fs_adapt3's event ∪ EvFirstAH ∪
+   W2 extraction`, at the bridgeH `fH` (`jcAt4H (bi k) fH Gr`, `End4.jrun_knowledge_4cNH`), giving `hFirst`; (7) the
+   whole-chain fixture; then B7, B8.**
    **Session 10: items 1-2 DONE (`segsJ`, `segOK_J`, `adaptHeads_J`, `SegJ.lean`); item 3 parts 1-2 DONE (`seg1_state`,
    `tgtJ_seg1`, `seg2_state`). NEXT, in order: (3c) the executable after segment 1 is `runOps` of `s2 P o tgt`'s operations (`firstStartT`'s target/mask absorbs, `ε` = `challengeFp2`,
    `foldRounds`'s absorbs/squeezes = `foldStps (foldAb o)`, the W2 absorb, `challengeIndices` = `idxCnt` squeezes, so
