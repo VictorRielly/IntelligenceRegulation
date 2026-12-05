@@ -9,16 +9,16 @@ on J's accepting chain.**
 * `rsH`, `rsB`: the head's rounds (the mask sum with `ε`'s squeeze, each fold round's message with one squeeze, the W2
   root with the `m2` position squeezes) and the BAT round (its label message with `wB` squeezes); `s2_rsH` (segment 2
   is the target absorb then `rdStps rsH`), `batStps_rsB`;
-* **`readH_acc`**: on acceptance, the head's reader at `a₂ = n1J + 1` reads exactly the head's `kr + 2` rounds
+* **`readH`**: on acceptance, the head's reader at `a₂ = n1J + 1` reads exactly the head's `kr + 2` rounds
   (`rdOut rsH` of the keyed trace of segment 2 after the target absorb) and is then frozen through `blockT3`'s absorbs
-  and the BAT; **`readB_acc`**: the BAT tail's reader at `a₃ = n1J + n2J + wB` reads exactly the BAT round
+  and the BAT; **`readB`**: the BAT tail's reader at `a₃ = n1J + n2J + wB` reads exactly the BAT round
   (`cRd_rdStps`, `exec_seg2_chain`, `WinC`).
 
 The readers' rounds `R`/`Rb` are parameters with their labels, messages and widths named (`JFirst.R₂h`/`R₃` at J's
 instance satisfy them definitionally: `rungRdCode`'s widths `1`, `1`, `m2`, `1 + 2t`; labels keyed by `K_open`).
 
-No probability bound. Witness `nonVacuity`: `rsH` at a rung with no fold round has two rounds (the mask sum and the
-W2 root), and `rdStps` of it is segment 2's tail.
+No probability bound. Witness `nonVacuity`: `rsB` at width `3` is the BAT label absorb and the three-squeeze run, and
+its reading off "absorb, three squeezes" is the label message with the three digests (width `2` reads otherwise).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -166,26 +166,25 @@ theorem readH (R : Rounds) (W : UInt64 → ℕ) (k : Option Dig) (off : Option D
         · by_cases hj : j < kr
           · have hj' : j < (foldAb o).length := by simp [foldAb, hkr, hj]
             rw [hRlf (j + 1) (by omega) (by omega)]
-            simp [rsH, foldAb, List.getElem_append, hkr, hj]
+            simp [rsH, foldAb, hkr, hj]
           · have hjk : j = kr := by omega
             subst hjk
             rw [hRlW]
             have hj' : ((foldAb o).map (fun f => (f.1, f.2, (1 : ℕ)))).length = j := by simp [foldAb, hkr]
-            simp [rsH, foldAb, List.getElem_append, hkr]
+            simp [rsH, foldAb, hkr]
       · rcases i with _ | j
         · rw [hRw 0 (Nat.zero_le _)]
           rfl
         · by_cases hj : j < kr
           · have hj' : j < (foldAb o).length := by simp [foldAb, hkr, hj]
             rw [hRw (j + 1) (by omega)]
-            simp [rsH, foldAb, List.getElem_append, hkr, hj]
+            simp [rsH, foldAb, hkr, hj]
           · have hjk : j = kr := by omega
             subst hjk
             rw [hRwJ]
             have hj' : ((foldAb o).map (fun f => (f.1, f.2, (1 : ℕ)))).length = j := by simp [foldAb, hkr]
-            simp [rsH, foldAb, List.getElem_append, hkr])
+            simp [rsH, foldAb, hkr])
     hok'
-  unfold cRd at hrd
   rw [hrd, List.nil_append]
   exact foldl_cRdStep_frozen R W (by rw [rdOut_length, rsH_length, hkr, hRn]) Z
 
