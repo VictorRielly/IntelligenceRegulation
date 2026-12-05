@@ -720,3 +720,15 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. The 97-bit sum waits on Neon's ruling on the finding above; `jcTot_le` + `jcMEps_le` are ready for the
    substitution once the per-query charge is fixed.
 3. Items 1, 4-6 of session 11's list otherwise unchanged.
+
+### Item 3 plan for the next session (Neon 05:05:00Z, option (a))
+* The tower lane's `RoleTie.lean` is committed on `claude/lean-j7-tower` as `aa339673b` (not yet gated when session 12
+  closed): `roleDec`, `CsTieR`, `tieCsXR` (+`_tie`, `_io`), `ExtCode`, `RoleSplit`, `decodeRows_role`, `isAJ kr nA`,
+  `VxAJ` (A table over `GF`, a function of the A cut and root BY DEFINITION), `VxHJ`, `vxJ_lift`, `vxJ_roleSplit`,
+  `hFirst_of_srcJ`. Merge it only after its gated entry (`git -C … merge --no-edit claude/lean-j7-tower`).
+* New file `FourCut/D4R.lean`: (1) `jcHAH_coefR`: `AHJ4.jcHAH_coef` for `tieCsXR` (same proof through
+  `tieCsXR_tie`); (2) the installed `D4R cu rt : CmData K P`: A matrix `algebraMap` of `roleDec isAJ encG e (VxAJ …)
+  (VxHJ …)` read through `LayJ4.jcLayA`, H matrix through `jcLayH`, IO planes as before; (3) `hX` by construction
+  (`algebraMap` lands in `baseR`); (4) `DofA a := D4R` at `(a, [], [])`, `(rootOfCut … a, none, none)`; `hDA` from
+  `VxAJ`'s definition (A cut only), `VxA4.jcVxJ_cutA` and `rootOfCut_cutsOf`; (5) `hcsH` by `jcHAH_coefR`;
+  (6) `hform`/`hformH` via `formAt_hosts_u1_raw` at `D4R`; then `jcBlk4NH_asm`'s `hbr` by `HbrD4.jcHbr4_D`.
