@@ -529,3 +529,55 @@ is in Adv's part of the log) once `csX`/`Xc` read J's matrix at the run's root.
 2. The layout `ρA`, `ρH` at installed J (wide placement of 2504 / 2606 rows × `2^14 + Q` into the 36 / 40 × `2^20`
    source table).
 3. The numeric 97-bit sum (per-block zones separate).
+
+## Session 9 (2026-12-05): `hin`, the layouts `ρA`/`ρH`, `hbr` over any data, `JcBlk4NH`'s diagonal facts
+* Base: merged `origin/perf/zk-batch-optimizations` (`1459d05be` line) as `3b8ae9202`; merged `claude/lean-j7-fourcut`
+  (bridgeH endpoint `End4.jrun_knowledge_4cNH`, `Hdr4`, head `f6b7b81f4`) as `8f09bb8ea`; no conflicts.
+* **`InCnt.lean`** (`28f0af5c7`, root `751e7dcca`; gate j7c-g24 PASSED, 151 witnesses, SHA-256
+  `111d4553e5f531db286876d6e7da85483ad487c6e3546f9db98d423e916d866f`): **`hin` DISCHARGED**. `JInSeg Vi p` carries the
+  decoder's shape, and the installed `inOps seg = stpsOps (rtPartStps (jIncPart p) (jIncData Vi cx0 seg))` has counts
+  fixed by the shape and `RtInc` (`rt_stagePre`, `hpre`, `hpsq`, `hgA`, `hgH`), with no acceptance needed. `jcPartSq`,
+  `jcInC_count`, `jcRtInst_in`, **`jcInst_hin`** (every decoder `decIn0`, `inSq := (jIncPart p).sq`). So `hsq` of
+  `jM_bound` holds at installed J from `hd0`, `ho0` alone.
+* **`FourCut/LayJ4.lean`** (`94154f2d4`, root `637192606`; gate j7c-g25 on the bridgeH merge `8f09bb8ea` PASSED, 156
+  witnesses, 887 modules / 36,762 declarations, SHA-256 `264d500523e36c7c3ac6d684631a637c23a79d66e4cd29bc42d4897f852391ce`):
+  item 2. Source: `BlockSources.mapShieldClaims` (data offset `f` → physical `f`; virtual mask row `r` → physical
+  `messageWords + r`; physical `φ` → row `φ / 2^20`, column `φ % 2^20`) and `claimBatch`'s row bases (A `0`, H `36`).
+  `jcBits`/`jcRowIdx_bits`, `jcPhys`, **`jcPhys_word`** (packed word at `jcPhys g f` = `legacyWord g v f`), `jcLay`,
+  **`jcLay_read`**, `jcLayA := jcLay shieldA 0`, `jcLayH := jcLay shieldH 36`, **`jcInst_layA`/`jcInst_layH`** (legacy
+  rows 2502 / 2604, packed rows below 36 / in [36, 76), `kr ≥ 7`). Note: J's /2 legacy view has 2502/2604 rows, not the
+  legacy `dXof`'s 2504/2606.
+* **`FourCut/HbrD4.lean`** (`4ea154582`, root `c92afeb6b`; gate j7c-g26 PASSED, 157 witnesses, 888 modules / 36,766
+  declarations, SHA-256 `875b4002ca302a09266f6eb32c85f96f3e3cc9145b32f3bcd0799e38dd487d2e`): item 3. **`jcHbr4_D`** (`hbr`
+  for any data family `D4`, from `hDA` (A-cut reading agrees), `hX` (base-valued A)), `jcHbr4_D_dXof` (legacy instance).
+  **FINDING (log 04:17:11Z)**: at Dof4 := `VxJ` read through `jcLayA`, `hDA` is unavailable because `JTower.wAH` is
+  `[]` unless both A and H extract. Options (a) A-only extraction for Dof4's A matrix, (b) tower lane's `wAH` keeps A's
+  words, (c) keep `hDA` named.
+* Item 4 (`hIO`): no concrete `ev` on the main line or `claude/lean-j7-stages`; stays named (ruling (i)).
+* **`FourCut/AlgH4.lean`** (`a375cce2c`, root `b62541775`; gate j7c-g27 PASSED, 158 witnesses, SHA-256
+  `8dd966a91adfe3bdf966f627cc448efb02e0ec4fb6066b8dd2c27623fab3af9e`): item 5's first pieces. `JcBlk4NH`'s `hdec` is
+  diagonal, so `jcHvR4`/`jcHvH4` (which take `hdec` at a fixed instance for every oracle) cannot be applied at
+  `jcAt4H bi fH G₀`, `G₀ := G`; restated: **`jcHvR4H`**, **`jcHvH4H`**, **`jcHbr4H`**, `jcAt4H_P`.
+
+### Inventory: the installed `JcBlk4NH` (`BridgeH/End4.lean:191`) per block `k` at `S k`/`Lay k`
+| field(s) | source | status |
+|---|---|---|
+| `hjpos` | `jpos = hdr.length + 1 < hdrLen` | arithmetic, to write |
+| `dmax`, `hdp`, `hgeom`, `hgt` | `InstGeo` (`jcInst_hgeom`, `dmax := 64`, `jcInst_hdp`, `jcInst_hgt`) | ready |
+| `hpolyC` | `InstDef.jcInst_hpolyC` | ready |
+| `hEval` | `EvJ4.jcHEval4_polyS` + `PolyJ4.jcAgree_withIO4` + `AHJ4.jcHAH_coef` at `ρA := jcLayA`, `ρH := jcLayH` | open: `hIO` (ruling (i)) |
+| `hdeg` | `EvJ4.jcHdeg4_polyS` | ready |
+| `nR`, `DR`, …, `hΦR`, `hNDR` | W16R2's `w16r2DR`, `schedOf_facts` | to port |
+| `hvR`, `hvH` | **`AlgH4.jcHvR4H`/`jcHvH4H`** | premises `hform`/`hformH` (adversary-free, `formAt_hosts_u1_raw`), `hlin`, `hN` |
+| `hgdR` | `w16Rels_of_algGood` | to port to `AccTJ4` diagonal |
+| `HGd`, `nH`, `DH`, …, `hgdH` | `Help.HGdU1` | to port |
+| `Alk`, `T`, `mlk`, `hN`, `hbr` | **`AlgH4.jcHbr4H`** + `HbrD4.jcHbr4_D` | open: `hDA` (FINDING above) |
+| `hhr` | `Look.AlkU1` helper relation | to port |
+| `h22s`, `n`, `h21`, `h22`, `aIn`…`pos`, `hA`, `hB`, `hvIO` | IO at the fourth cut (`xc4J`, J's planes) | to port; needs the concrete `ev`/planes |
+| `BlkInst4` data (`xtE`, `csX4`, `F4`, `msX`, `Pb`, `Bp`, `W2Good`) | RECORD session-6 plan item 1 | to assemble |
+
+### Next for this lane (ordered)
+1. The relation/helper schedules (`DR`, `DH` and their degree facts; `hgdR`, `hgdH`, `hhr`) on `AccTJ4` at `jcAt4H`.
+2. `hjpos`, and the `BlkInst4` data per block (`S k := shieldShape (shieldU1LyD h k hk)`, `Lay k := shieldU1LayD …`).
+3. The IO fields (`hA`, `hB`, `hvIO`) once J's planes/`ev` are concrete; `hDA` per the ruling on the finding.
+4. The installed-instance witness (a member of an installed block's bad event), then the numeric 97-bit sum.
