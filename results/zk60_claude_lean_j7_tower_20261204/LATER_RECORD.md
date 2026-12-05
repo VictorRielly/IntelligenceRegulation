@@ -580,6 +580,46 @@ extracted one (`role_auth_eq_extracted`), so the links hold once the extractors 
 window), `hgd`, `hpre`, the widths `hok2`/`hok3`/`hokB` (`LaterWidths` under `wJL`, closure B's `wRun_wJL`), the first
 rung's reading links `hrd`, `hcx` (`LaterHrd`), and `hng` from `evLaterW2`.
 
+* Session 16: no answer to session 15's two questions, so this lane took the extractors. Merged
+  `origin/perf/zk-batch-optimizations`, `claude/lean-j7-tower`, `claude/lean-j7-stages`, `claude/lean-j7-closure`, all
+  clean (merge head e145b7b8d).
+* L34 (`LaterXCol.lean`, commit c31ba8dbe; root import 4bcb35500; gate j7l-g33 PASSED: 4588 jobs, 393 owned witnesses,
+  AXIOMS OK 1124 modules / 42355 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g33.out` SHA-256
+  `e9cd8b4da3f864414d1f47d48b1ae2ae11ccad3581b14dcc4f0b3c59a73ad3c2`): THE EXTRACTORS FIXED: `xVr := xLat tags L h64 U
+  s2.role s2.codeLog s2.rowVars s2.rows`, `xur := xLatU .. s2.role s2.codeLog s2.rows`, `xVn`/`xun` the same at `s3`,
+  `xDn := xPair0 .. sB.role sB.codeLog`, `xMn := xPair0 .. .baseMask sB.codeLog` (tables of the columns extracted
+  under the role's tag at the cut and root); `genTarget_folded(_tab)` (the code's `genTarget` is `binLaterRung`'s
+  folded value of `latTab`, U value `latU`); **`XEv`** (one role's extraction failure at `absAny`) with
+  **`xEv_bound`** (`≤ collBound T Dig + (2T² + 2T)/|Dig|`); `wXL_of_auth`, **`laterCols_link`** (hF/hUu at the
+  extracted table outside `XEv`), **`base_link`** (hD/hM: `c.d`, `c.m` are `xPair0` of the extracted data and mask
+  columns outside the two roles' events). Named premises: `hq` (path queries in `A.bind V`), `8·lanes ≤ L`, roots as
+  `rr (A.run G)`. FINDING on `hng` posted (Vw2J cuts under one label, the cut readers under any label; options (a)
+  tower lane twins W2GoodB's consumers at `Vw2A := fun P r => xLat .. (cutAt absAny r P) r`, recommended; (b) a
+  label-checked W2-root reader here; (c) an equality premise, refused).
+* L35 (`LaterXJ.lean`, commit 1128e4de0; root import c56f4805f; gate j7l-g34 PASSED: 4589 jobs, 394 owned witnesses,
+  AXIOMS OK 1125 modules / 42362 declarations, J4/J5 corpus OK, 0 warning lines, `zk_j7l-g34.out` SHA-256
+  `aa1d6faaf314f8a082cb49b139cbb2997d355ca459c687e77a3dd3da73e99671`):
+  `folded_congr`, **`exRd_msgY`** (the next message named by `exRd` is its `w`), **`lj_link`** (at `ljRung` on
+  `T.src`, at `exRd` of an accepting replay at the prover's root, with `hV : (dat x).V = xLat ..` and `hu : (dat x).u
+  = xLatU ..` at the cut reader of `(A.runLog G).2 ++ Rl`, outside `XEv` at `T.src.role`: `ljCoverJ`'s `hF`/`hUu`
+  EXACTLY, for every `q`; the reading's `ρ` is the fold point by `rho_rd`/`foldRounds_digs`/`foldRd_point`, its
+  positions the drawn ones by `pos_rd`/`challengeIndices_idxOf`).
+
+**Session 16 NEXT (in order).** (1) L36, the W2/W3 side events as extraction failures at the cover's readers: with
+`P := (A.runLog G).2 ++ Rl`, `w2Root = rW (A.run G)`, `p2.nextRoot = r3 (A.run G)` (the prover's decodes; closure
+B's / the tower lane's names), `¬ XEv .. s2.role A rW V G` gives `hF2`, `hUu2` by `lj_link` at `T := T2` (after `subst
+hs2`), `x := w2X ..`, `dat := w2Dat U ℓVr ℓur`: `hV`/`hu` by `rfl` (`w2Dat`'s fields are `ℓVr x.2.1`, `ℓur x.2.1`),
+`x.2.1 = absAt (τ.take a2) (a2 - 2) = some w2Root.toList` (`w2X`'s definition, `LaterW2E.absAt_lPre` at `pre`,
+`ha2`, `hK2`; take below `a2`), then `LaterXCol.cutRdD_root`; `hF3`, `hUu3` by `lj_link` at `T := T3`, `dat := W2's
+nextDat` at `x3 = some (w2X .., r2)`: `(ℓND2 x3).V = ℓVn ((ℓW2).msgY r2)` by `rfl`, `msgY r2 = p2.nextRoot.toList` by
+`exRd_msgY`, `root3 = p2.nextRoot` (`lj_dec`). (2) L37, BASE: `hD`, `hM` by `base_link` at `verifyBase`'s accepted
+columns (`verifyBase_eq_some_iff`, the positions `LaterBaseX.bRdC .. posB` at `bRd` = the drawn positions, as
+`pos_rd`), `ℓDn ((ℓW3).msgY r3)` at `p3.nextRoot.toList = rootB.toList` (`exRd_msgY`, `lj_dec`), `ℓMn` at
+`absAt (bHd ..) (aB - 1) = some pB.maskRoot.toList` (`bPre`'s third op). (3) The assembled side event for closure B:
+`Xw := XEv .. s2.role A rW V ∨ XEv .. s3.role A r3 V ∨ XEv .. sB.role A rB V ∨ XEv .. .baseMask A rM V` with
+`prH Xw ≤ 4·(collBound T Dig + (2T² + 2T)/|Dig|)` (`xEv_bound`, `prH` union), and the inclusion of `ljCoverJ`'s six
+side events into it. (4) `hng`: per Neon's ruling on the FINDING. (5) Item 2's named inputs (posted list).
+
 ## Plan (remaining, in order)
 
 1. **Weights identity for J's rungs (J5's open item; discharges `hW` of `rung_hand`/`base_hand`).** STATUS: DONE

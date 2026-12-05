@@ -1541,3 +1541,106 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    `hpos` via `VSingG.vSingOCG_trp` + `VSing.hpos_of_posN` (hB from `VPathJ.pathF_full` + SrcSkip.jcSrcOCs_posOK +
    TermPos.jcTermOCH_posOK), `hrep`.
 3. The final assembly at `CBBind.jrun_rel_inst5` with `vOC := vOCJ …`, `hv := vOCJ_bounded`.
+
+## Session 30 (2026-12-05): the final assembly skeleton (FinJ, FinJH); FINDING 10 ruled (a-additive), WireVerifyH
+* Merged `origin/perf/zk-batch-optimizations`, `claude/lean-j7-stages`, `claude/lean-j7-tower` (up to date),
+  `claude/lean-j7-fourcut` (ca0ae1150, 0847b92db, ae24d1aa6; all clean).
+* **`FinJ.lean`** (`7264d6ff0`, root `c8ef4402c`; gate j7c-g75 PASSED, 4582 jobs, 387 witnesses, 1118 modules / 42,157
+  declarations, SHA-256 `0be6604b4a70bbaebd2aa907d26e8a5c0308f584aae3ded3d1bd0de087de8adb`): `vOCJs`, `bVJ`,
+  `vOCJs_bounded`, **`haccJ`** (hacc at `bnd := bndOf Ev`: bind windows by `BindEvJ.bindJ_cover`, the other twelve
+  kinds reduced to their window's own failure), **`jrun_J`** (`CBBind.jrun_rel_inst5` at J: `vOC := vOCJs`, `bV :=
+  bVJ`, `Xp := XpOf`, `nX := 56`, `hX`/`hpos` from ONE premise `hposN`, `εmax := max (sumRB ε) (sumT ε)` with `hF :=
+  CBForest.hF_JB`, `Ev := evWin`, `hEv := evWin_hEv`). Fixtures `fxBnd0`, failure `fxBnd1`. Stated at
+  `verifyReceipt` with V's (constant) entry: the pre-ruling form, kept as gated.
+* Neon 11:22:30Z ruled FINDING 10 option (a-additive); the worker lane (11:22:40Z) confirmed against
+  `verify_classify_run_with` (`st.transcript()`: keyed tagged transcript then the eight header absorbs = `clsStart`)
+  and asked that the final statement name `verifyReceiptH` / `entryAt`.
+* **`WireVerifyH.lean`** (`a4f5ba5ae`): `withEntry`, **`verifyReceiptH`**, **`entryAt`** (the deployed start),
+  `verifyReceiptH_entryAt` (at a fixed oracle, an instance whose entry is `entryAt … H` verifies as `verifyReceiptH`),
+  `iEH`, `iEH_transcript` (rfl), `iR/iB/iI/iBT/iJT_withEntry` (rfl), **`verifyReceiptH_adapt`**, `stagePub_inC`,
+  **`jRtI`** (JRt at `(iEH (entryAt …), iR V Ic, iI V)`, `Vi := V.input`; hstart with NO premise; premises only
+  `hhf`, `2^20 <= L`). Fixtures `fxAt_some`, failure `fxConst_fail` (no constant transcript equals the deployed start
+  at every oracle, via `fxStart_ne` at the constant oracles `zeroDig` / `fxD1`).
+* **`FinJH.lean`** (`3f4bcc913`): **`jrun_rel_inst5H`** (CBBind.jrun_rel_inst5's twin at an entry family `eH`: event
+  `verifyReceiptH`, relation and covers at `iEH eH`, hacc on `RunAcc` at `iEH eH`), `haccJH`, **`jrun_JH`** (FinJ's
+  assembly at `eH := entryAt base domain key hw s`: THE FORM OF THE J STATEMENT). Root `963533ede` (WireVerifyH,
+  FinJH); gate j7c-g76 PASSED (4584 jobs, 389 witnesses, 1120 modules / 42,189 declarations, SHA-256
+  `33f10c696c67f905a6d60908fbe63dba5bb2c1d7f1ffc9734b11187006ba8b35`).
+
+### The remaining named premises of `jrun_JH` (= `jrun_J`'s, at `iEH (entryAt …)`), with owners
+* (A) forest data, CLOSURE B: `C` (forestJ), `Stp` (stepsF at wRun, offsets 0 / offT), `Wd` (213 windows), `cR`,
+  `cT`, `hRT`, `hroot`, `ε`, `he`, `hdis`, `chs`, `hwin`, `ℓ`, `hℓ`, `nV`, `hnV`, `Bv`, `hB`.
+* (B) `hround` / `hstab` / `hcov` per kind: M, Sc, Rel, Lk, IO and the stage windows CLOSURE B (bRB_*); bind and
+  first rung THE TOWER LANE; later THE LATER-RUNG LANE.
+* (C) THIS LANE: `rep`, `hℓr`, `hposN` (reduced by `PosJ.hposN_J` to the invariant premises), `hrep`.
+* (D) THIS LANE: `hBr` at `iEH (entryAt …)`: steps 2-4 of the hBr plan with `jRtI` (step 1 done).
+* (E) `hcsIO` at `iEH (entryAt …)` and a G-independent `bi`: CLOSURE B's `CBIO.cbHcsIOW` is at BlkInst4 / atG;
+  needs the four-cut wrapper (Neon 11:22:30Z item 4), CLOSURE B with this lane.
+* (F) the twelve covers: `hcCen`, `hcInLk`, `hcOutLk`, `hcInSd`, `hcOutSd` (CLOSURE B), `hcFirst` (TOWER LANE,
+  FirstCtOrd under Neon's 11:28:00Z ruling), `hcLater` (LATER-RUNG LANE, LaterCovJ), `hcM`, `hcSc`, `hcRel`, `hcLk`,
+  `hcIO` (window cores' covers through CLOSURE B's kind wrappers).
+* (G) data to instantiate at J: `U`, `key`, `domain`, `V`, `Ic` (at `Vi := V.input` for `jRtI`), `base`, `hw`, `s`,
+  `hdr := clsHdrOf hw s`, `cx0`, `J := jInstJ …`, `nB := jcNBJ …`, `d0`, `tags`, `cfg`, `F := ExpandJ.jcFirstOCJ`,
+  `o0`, `ev`, `X := CBIO.jcXW …`, `fams`, `bi`, `fH`, `InSat`, `OutSat`, `π`, `ix`, `hlp := WinCvH.EvHlpJ`,
+  `lkIn` / `lkOut := WinStL.EvStLkJ`, `Xw` (then `Σ Pr[Xw w]` bounded per kind).
+* **`PosJ.lean`** (`4aab4b600`, root `6436e940a`; gate j7c-g77 PASSED, 4585 jobs, 390 witnesses, 1121 modules / 42,194 declarations,
+  SHA-256 `165bd744d8454cb12474332afe256b27e161dc025072f10a3257f46e131c0f60`): **`hposN_J`** (`PosN 56` of `vOCJ`'s log at
+  J's forest from `InvN`/`InvS`/`InvJ`, `hNew`, `hHdr`, `hIn`, `hB` only; position tag by `VPos.posOC_posOK`, the IN-C /
+  frame / OUT-C decoders by `KeysQ.*_keysQ` + `allQ_notKs_tag` + `posOK_allQ` under `hsep : ∀ k, Ks k → KeySep
+  V.maskTag k`). Fixtures `fxPosN_one`, failure `fxPosN_zero`.
+* Closure B posted `CBEvR` (11:31:00Z / 11:32:23Z: J's header parse under the run rule, gaps, item counts): NOT yet
+  merged here.
+
+### Plan (ordered, next session)
+1. Merge `origin/perf/zk-batch-optimizations` and `claude/lean-j7-stages` (CBEvR, the header parse), tower, fourcut.
+2. hBr steps 2-4 at `jRtI` (record "hBr plan once FINDING 10 is fixed"): `blockRunUn` + transfer of
+   `SrcSkip.jcInst_blkRepShieldS` to `iR V Ic`; G-indexed `hdecS` / `hfitB` from `RepInstP.jDecRef_pubJ`; `jcBrV` by
+   `jBr_of_hdrH` + `jhdrOK_of_replays` + `RepOC.jcRepOC_runH` + `VInJ.vOCJ_proj`, at `E := iEH (entryAt ..)` (the form
+   `FinJH.jrun_JH` takes).
+3. Item 2 rest: `Inv` / `InvN` / `InvS` / `InvJ` and `rep` (run root heads = closure B's parse; c_T chains by
+   `HListG`; anchor / plan roots), discharging `hposN_J`'s `hNew` (`VPos.jcNewOC_posOK`), `hHdr` / `hIn`
+   (`VPos.jOpsOC_posOK`, `VInJ.jcIn_full`), `hB` (`VPathJ.pathF_full` + `SrcSkip.jcSrcOCs_posOK` +
+   `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG`); `hrep`; `hsep` at J's keys.
+4. The four-cut `JRelD4` twin (Neon 11:22:30Z item 4) so `CBIO.cbHcsIOW` discharges `hcsIO`, with closure B.
+
+## Session 31 (2026-12-05): hBr DISCHARGED at the deployed verifier (BrVJ); item 3 first piece (InvR)
+* Merged `origin/perf/zk-batch-optimizations` (cc66f817c), `claude/lean-j7-stages` (d8a4b13ea: CBEvR, CBHdr, CBHdrJ),
+  `claude/lean-j7-tower`, `claude/lean-j7-fourcut`: all clean. `sol/lean-j8` not needed: `RunPub` (this branch) already
+  has `runStepsPub` / `stageStepsPub` and their `rfl` field lemmas.
+* **`BrVJ.lean`** (`2bf7e6793`, root `b00489d0a`; gate j7c-g78 PASSED, 4596 jobs, 401 witnesses, 1132 modules / 42,461
+  declarations, SHA-256 `41182b4f49fa4e16d1bee4532697eac4be45d96a7a4c546559ed70012e4615b7`): `jDecRef_iR`,
+  **`jcBlkRep_iR`** (JcBlkRepH at `iR V Ic` for `blkOCJ`; `jcInst_blkRepHG` is generic in the run record, so no
+  `blockRunUn` transfer was needed), **`jcInst_hfitBG`**, **`jcBrV`** = `FinJH.jrun_JH`'s `hBr` exactly (fH := the
+  installed rung `(jcFirstOCJ V.tags (blockFirstGeometry ..) V.blockKey V.nttLog true).fH`; `iBT V` is that tower by
+  `rfl`). Premises: `hhf`, `hL20`, `hJ : V.blocksAt = jInstJ tag .. srcEval V.tags V.blockKey V.nttLog first0`
+  (`shieldPublic_jInstJ`: holds at `shieldPublic P R` by `rfl`), `hjp`, `hhl`, `hbiA` (block `k`'s prover is
+  `jcProver Adv (fun segs => (vOCJs .. segs).bind (ret ∘ projOut o0 k))`). Fixture `fxInstV_fail`.
+  Lesson: `jhdrOK_of_replays` / `jcRepOC_runH` do not infer `JT`, `J`, `tags`, `cfg`, `first`/`fH`, `l`, `segs` from `T`
+  (whnf timeout); pass them by name.
+* **`InvR.lean`** (`86a2e3711`, root `13ff89338`; gate j7c-g79): `AtP` (the transcript after the items of `pre` on a
+  listed chain, counter `opsCtr 0 pre`, queries in the log), `atP_mono`, `trp_imp`, **`trp_opsP`**, **`trp_newP`**,
+  **`hposN_JR`** (`hposN_J` with `InvN/InvS/InvJ := AtP` at the run root `(cR, hdsR)`: hNew, hHdr, hIn (cap by
+  `jcIn_full`), monotonicity and skip DISCHARGED). Left of hposN: `hc`, `hcst` (run root listed, its start query),
+  `hlH`, `hlIn` (listing prefix facts), `hB` (block computation keeps `AtP` on `PathF`). Fixtures `fxAtP_ok`, `fxAtP_fail`.
+* Coordinator notes (11:4x): N1 drop the duplicate RunAcc premise in the next covers twin; N3 use `RunPub.stageStepsPub`
+  in any WireVerifyH twin; N4 checked (quantification over every oracle inside prH / JcBrH); hsep: discharge KeySep at J
+  by computation on pinned derived keys (cf. results/zk60_claude_keysep_j_20261205), or a FINDING if BLAKE3 is out of
+  reach; N2 the final assembly must bound Σ_w Pr[Xw w] by the per-kind terms.
+
+### rep, and the tower lane's input
+* `rep G` lists: the run root `(cR, hdsR G)` with `hdsR G` = closure B's parse (`CBHdrJ.zhJ_parse` / `CBRun.wRun`) of
+  `opItems 0` of the run's operations at `G` (header, bind + IN-C, then each block's `jStageOps ++ jBlkOps` on the path);
+  per block with `FirstGd` and an accepted claim batch, `(c_T, hdsT)` (`TailRepG.HListG`); the anchor and tower-plan
+  roots' chains (`TermPos`: `anchorOps`, `ctxOps`).
+* For the tower lane: "the plan and anchor chains are among the verifier's logged chains" is `(cA, hdsA) ∈ rep G` and
+  `(cP, hdsP) ∈ rep G` by the DEFINITION of `rep`, and then `hrep` (every query of every listed chain is in
+  `Adv`'s log ++ the single pass's log) gives the logging; `hrep` is discharged per chain by the `AtP`-style invariant's
+  query clause at the chain's end (for the run root: `AtP`'s last conjunct after the whole run).
+
+### Plan (ordered, next session)
+1. `hlH` / `hlIn` / `hc` / `hcst` at `rep` (define `hdsR` from the run's operations at `G` via closure B's parse; the
+   prefix facts are then `opItems_append` + the parse's item equation).
+2. `hB` at `AtP`: `blkOCJ`'s run-chain part (`jStageOps`, `SrcSkip.jcSrcOCs_posOK`, the tower ops back on the run chain)
+   with `TermPos.jcTermOCH_posOK` + `TailRepG.tailPos_firstG` for c_T / anchor / plan; `VPathJ.pathF_full`.
+3. `hrep`, `hℓr` (FINDING 9 (b) bounded windows), then `hsep` by computation at J.
+4. The four-cut `JRelD4` twin for `hcsIO` with closure B (`CBIO.cbHcsIOW`); covers twin without N1's duplicate.
