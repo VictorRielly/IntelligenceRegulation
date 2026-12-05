@@ -78,7 +78,7 @@ section Keyed
 variable (R : List UInt8 → Bool) (L : ℕ)
 
 /-- **A nest item as a code item, with its key**: a `std` absorb's label is prefixed by its transcript's key
-(`keyBytes`), a squeeze is its counter, a hand-off is read as `toTN` reads it (its data carries the new transcript's
+(`keyBytes`), a squeeze at counter `c` under key `k` is the squeeze at `c + off k` (the per-key offset), a hand-off is read as `toTN` reads it (its data carries the new transcript's
 key and its state before the hand-off). -/
 def toTK (off : Option Dig → UInt64) (it : NItB R L) : TItem :=
   match it.1 with
