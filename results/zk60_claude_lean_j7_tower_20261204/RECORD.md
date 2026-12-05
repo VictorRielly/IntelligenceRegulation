@@ -973,6 +973,33 @@ theorem exists.
   from `W2GoodB` with a choice of `xW2` flattening the W2 message (`Vx.gYlog_vw2J`), `hF`/`hUu` from
   `Vx.vxJ_folded_of_auth` (with `Vx.oldCols_mem`);
   (2) item 3 (first rung's window core on the forest, plug-in + COVER, per-root cap); (3) item 4 fixture; (4) B8.
+* Session 25 (main line merged at the first commit boundary: ad12487d7 (origin/perf/zk-batch-optimizations at
+  4046d885a, clean; brought LaterW2X, LaterW2E, D4RX, RepInstP, the Batch 30 mounts)). **Item (1) of Session 24 NEXT
+  DONE up to the links that read the statement `x`, no premise carrying a conclusion:**
+  `BatChainJ.lean` (2a50363ea; gate j7t-g63 PASSED: 4510 jobs, NONVACUITY OK 315, AXIOMS OK 1046 / 40,521, advisory skipped; output `5bfbeb846e2d...`): `firstBatchW_gw` (an accepting BAT has
+  accepting draws AND generator weights), **`win_execX`** (`win_exec` plus the facts it dropped: `|rounds| = G.k`,
+  `0 < checks`, `canon maskSum`, `|pos| = |cols|`, `generatorWeights .. = some wg`), `bdTh U wT ws` (the draws' vector
+  `θ i = (ws.getD i 0).toK U`; `hθ` by `rfl`), **`batChain_J`**: on an accepting tower verifier (`win_exec`'s
+  premises, plus the head count `hl` and `hrows : G.a.rows = 36`) the executable's values exist (claimBatch, draws,
+  `ε`, fold, positions, old columns, BAT draws, generator weights) and for every `Pl`, `x`:
+  `hx → hF → hUu → hrecv → hcx → rdAlive W ((jfI .. (i0J) (n1J + 1) (some K_open) ..).batJ (n1J + n2J + wB)
+  (jfBatLab (some K_open)) Pl) chain` on the EVENT'S chain `cChain (nestEncB ..) .. (adaptHeads .. (nxtOf .. segsJ) o
+  n [])`. Discharged inside: `hd/es/ins/bat` (take/drop cuts), `ht` (`tRem_a2J`), `ht₃` (`tRem_a3_acc`), `hE`
+  (`seg2_state`), `hF3` (`WinC`), `hok3`, `hins`, `hc4` (`exec_seg2`, `seg2Tr_counter`), `heps`/`hfr`/`hpos`/`hbt`
+  (`firstStart_seg`, `foldRounds_tr`, `blockT3_ops`), `hgl`, `wB = 1 + 2·checks` (`challengeIndices_idxOf`), `hgp`
+  (`hgp_of_oldCols`), `hTt` (`TgtValJ.hTt_J`), `hθ`. Witness `BatChainJ.nonVacuity` (the cut arithmetic on a
+  40-entry chain; failure: the cut at `n1J`). Root import to add: `.BatChainJ` (after `.TgtValJ`; `.TgtValJ` itself
+  still pending).
+  **Session 25 NEXT (in order):** (1) `hcx` at `x := xOf (chain.take i0J)`: `bindDraws` at `a₁ = i0J` (`tRem_a1J`),
+  `cRd J.R₁ W (chain.drop i0J)` reads one round of `wT` squeezes = the bind's digests (`SegRead.digs_bind`; reader
+  facts as `jfJ_rdH`'s), `jfReadOne_eq_some`, `chalRows` entry `i` = `fp2Field .. (halves d_i)` =
+  `(challengeFp2Of d_i).toK U` (`LinkW16MaskChain.chal_toK`) = `(ws.getD i 0).toK U` (`ChainRead.drawFields_trace`,
+  `drawRd`; the accepting `drawFields` of `win_execX`) — so `θ = bdTh U P.wT ws` (funext over `Fin wT`, `vecOf`);
+  (2) `hx`: `(xOf (chain.take i0J)).2.2 = acc` at `xOf := xOfJP .. (clJC ..)` via `ClaimsRd.clJ_run` fed by
+  `rdJ_prefix` and `seg1_state` (as `InclJ.stmt_adapt`); (3) `hF`/`hUu` from `Vx.vxJ_folded_of_auth` (with
+  `Vx.oldCols_mem`) outside the extraction events, `hrecv` from `W2GoodB` with `xW2` flattening the W2 message
+  (`Vx.gYlog_vw2J`); then the first rung's event conjunct `rdAlive` with no link left; (4) item 3 (first rung's window
+  core on the forest, plug-in + COVER, per-root cap); (5) item 4 fixture; (6) B8.
 ## Remaining plan (handoff for the next session of this lane)
 
 **Session 14 NEXT, in order (the claims reader is DONE: `clJ`, `clJ_run` in `ClaimsRd.lean`):** (1) item 6, the
