@@ -805,6 +805,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.StageFold
 import ZK60Formal.Lib.SegmentRun.JHonest.OutWire
 import ZK60Formal.Lib.SegmentRun.JHonest.ScheduledTrace
 import ZK60Formal.Lib.SegmentRun.JHonest.RetainedFrontier
+import ZK60Formal.Lib.SegmentRun.JHonest.InWire
+import ZK60Formal.Lib.SegmentRun.JHonest.Bookends
 import ZK60Formal.Lib.SegmentRun.JPrivacy
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Leakage
 import ZK60Formal.Lib.SegmentRun.JPrivacy.Schedule
@@ -814,3 +816,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.Level1View
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstFS
