@@ -831,6 +831,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.VxA4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.BlkAsm4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Budget97
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.D4R
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FourCut.D4RX
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WitCore
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SharpFS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SharpM
@@ -880,6 +881,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ChgJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RelInstR
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VPos
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepInstG
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepInstP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinRun
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinCs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinM
@@ -1047,6 +1049,8 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSix
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterSixJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterBaseRd
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterWidths
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2X
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterW2E
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstNext
 import ZK60Formal.Lib.SegmentRun.JTowerSound.TermTab
@@ -1056,6 +1060,10 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimW
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimTab
 import ZK60Formal.Lib.SegmentRun.JTowerSound.ClaimHC
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstTabJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BatFinJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.BatAliveJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.OldPosJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends

@@ -1164,3 +1164,48 @@ mechanical (RunBlk.jcInst_hd + RepInstH chain), plus a lemma that the installed 
    pinned vectors in its tests for RUNG_G/M125); J's run key, kOpen, kJoint and tower tags still to be located
    (Lean: WireVerify `V.maskTag`, `V.tags r`, `V.blockKey`); no Python blake3 module on the Mac: a small pure-Python
    BLAKE3 checked against the pinned vectors is the route.
+
+## Session 22 (2026-12-05): item 3 first piece (VPos), item 4 first piece (RepInstG)
+* Main line merged at `8ad5a4b85` (origin `5d7f06a2c`, clean).
+* **`VPos.lean`** (`d6ccd64b1`, root `59d3cd479`; gate j7c-g60 PASSED, 4493 jobs, 298 witnesses, 1029 modules / 40,221
+  declarations, SHA-256 `f1cc5e54c6b6d88a2381a16b895c758c2ba11be8e71ea0f852cb0dbe4a41a175`): `PosOK` (ChgJ's `hpos` for
+  one log segment after a prefix), `repAt_mono`, `posOK_mono`, `posOK_nil`, `posOK_all`, `posOK_ldec`, `shiftX`,
+  **`posOK_append`** (segments compose; counted positions shifted, cards add), `chainOC_queries_snoc`, `posOC_posOK`
+  (position tag: `X = range 2`); on `forestJ`: `posOK_keys` (keys outside `Ks`: none counted), `forestJ_link_std`,
+  `step_posOK`, **`jOpsOC_posOK`** (transcript replay of the chain's next items: no counted position; afterwards at
+  position `m + |ops|`, chain queries logged = the `hrep` side), **`jcNewOC_posOK`** (start query non-link, position 0).
+  Fixture: `fxV_ok` / `fxV_fail` / `fxV_counted`.
+* **`RepInstG.lean`** (`453cd3782`, root `65ed58a84`; gate j7c-g61 PASSED, 4494 jobs, 299 witnesses, 1030 modules / 40,238 declarations, SHA-256
+  `c4a6444eff803d38e9e514b7c7ccd6ce0939d4f4ea2e94f7acec84d6ac19b9fc`): `JDecRef` (the frame decoder
+  REFINES `jDecFrame` at a per-oracle, per-block expansion `ex G j`; accepted decodes only), `jDecRef_of_eq` (implied by
+  RepInstH's equation), `jcInst_hdG`, `jcInst_hnBG`, `jcInst_hdHG`, `jcInst_hnBHG`, `jcInst_srcRepHG`,
+  **`jcInst_blkRepHG`** (`JcBlkRepH` at J's installed instance under `JDecRef`), `jDecFrame_pub`,
+  **`decodeFrame_pub_ref`** / **`jDecRef_pub`** (the installed decoder meets `JDecRef` at block k's geometry, extent
+  limits, `blockTowerCap`, expansion `RetainedFrontier.expand (liftH G) V.maskTag (maskColumns g_k)`; NOT an equation:
+  the installed decoder refuses on `layoutOk = false` or `k >= blocks`). Fixture `fxRef_none` / `fxRef_ne`.
+* KeySep's deployed-constant check landed (worker lane 08:38:02Z): HOLDS at J; Ks = {run key, kOpen, kJoint}; 30 tag keys
+  outside; caveat: the Lean `V.tags r` to Rust role correspondence was not re-derived.
+* nX = 54 verified: segment 0 (IN-C) + 26 blocks (`JGeom.blocks`), two squeezes each (56 if vOC decodes OUT-C too).
+
+### Plan (ordered, next session)
+1. Instance link for RepInstG: `(V.blocksAt k).P.geom = (jPk .. k).geom` (a premise at assembly, or found among the
+   public-instance facts), so `jDecRef_pub` feeds `jcInst_blkRepHG` (JDecRef's `g` must be jPk's geometry).
+2. Item 3 continued: query-level twins for the block computation: `jcSrcOC`'s log = `jOpsOC t0 (prefix of jcPreOps)`'s
+   log (transcript only; then `jOpsOC_posOK` applies with `m` = the block's position, repeats are RepAt);
+   `jcTermOCH`'s log filtered by key in `Ks` = `jOpsOC` of its tower ops (Merkle / tower tags outside Ks by KeySep;
+   hand-offs as `NIt.rekey` items need a `jOpsOC_posOK` twin for the rekey step).
+3. Decoders' keys: every query of `decFrameOC` / `jDecInOC` under a tag key (all via `liftHashOC` inside
+   `RetainedFrontier.expandM` / `decodeM`; prove an `AllQ` closure under bind and instantiate along their definitions),
+   then `posOK_keys` with KeySep's named premise (tag keys outside Ks).
+4. The single-pass `vOC` (jcRepOC's loop extended to every block, all JOuts collected) with `rep G := [(run root,
+   lifted ops)] ++ tower/stage chains`, `X` = the 27 position tags' positions (card <= 54), `bV` from
+   `jcRepOC_bounded`'s terms; then `hpos`/`hrep` by `posOK_append` over the segments.
+5. Item 4 rest: `X` / `Xc4` read from the oracle replay's log (twins of `jcX4` / `jcLg4`) for `hcsIO`; item 5 (forest
+   data on ForestJ with the window lanes' plug-ins, WinBF / WinStS now posted).
+6. QUEUED ON NEON'S RULING (tower lane FINDING, log 08:50:54Z, relayed by the coordinator): `FourCut` `D4R.jcRJ` fixes
+   the source code's coordinates at `Fin (2^20)`, but J's first-rung code also encodes 275 pads (`Fin (2^20 + 275)`),
+   and `RoleTie.hFirst_of_srcJ` needs both codes on one coordinate type. Recommended option (a): a new-file twin of
+   `jcRJ` at `μ := Fin (2^20 + 275)` with `ρA := FirstJ.layX hle (jcLayA kr Q)`, `ρH := FirstJ.layX hle (jcLayH kr Q)`
+   and J's padded GF code (tower branch `claude/lean-j7-tower` `9dbff40de`; `FirstJ.jcCoefJ_layX` matches the tables;
+   J's JFirst instance gated: `FirstJ.jfJ` / `jfJL`, `jfJ_hW`, `jfJ_tabJ`, `jfJL_hW`). Not started: waits for the ruling;
+   does not block items 1-5.

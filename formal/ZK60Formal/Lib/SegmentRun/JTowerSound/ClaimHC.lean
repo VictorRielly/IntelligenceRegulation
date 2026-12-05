@@ -1,5 +1,5 @@
 /-
-D102 step 7, lane J7 tower soundness, record item 2 (c) closed at J's layout (session 22): **`hC` of
+D102 step 7, lane J7 tower soundness, record item 2 (c) closed at J's layout: **`hC` of
 `TermTab.firstBatch_termWt` at the tie's coefficient tables `towerC (jcCoefJ ..)`**: every claim the tower is handed
 (A's, H's, the LogUp balance, `B6bFirstExtract.towerClaims`), read through J's installed layout (`LayJ4.jcLayA` /
 `jcLayH`), has as coefficient table the table of its raw terms at its batch group's row base (`claimBatch`'s groups

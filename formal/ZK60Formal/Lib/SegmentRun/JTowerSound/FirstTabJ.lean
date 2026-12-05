@@ -1,5 +1,5 @@
 /-
-D102 step 7, lane J7 tower soundness, record item 2 (c), Session 21 NEXT (3) closed (session 22): **J's first-rung
+D102 step 7, lane J7 tower soundness, record item 2 (c), the first rung's table identity: **J's first-rung
 table IS the claim batch's terms' table at J's installed block parameters**: `firstBatch (padC (towerC (jcCoefJ U rA rH
 14 Q (jcLayA kr Q) (jcLayH kr Q)) P acc) wT) θ = termWt U kr width (colJ shieldA) ts` for the terms `ts` of the
 executable's accepting `claimBatch … [(0, src.a), (36, src.h)] ws` (`src` from `mapShieldClaims`), when `θ` reads the
