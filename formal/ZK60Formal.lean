@@ -993,6 +993,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.AliveO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.ClmO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.BndO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StageOpen.SqO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunHd
 import ZK60Formal.Lib.FSChainCompat
 import ZK60Formal.Lib.FSChainTree
 import ZK60Formal.Lib.SegmentRun.JRunInterface
@@ -1186,6 +1187,7 @@ import ZK60Formal.Lib.SegmentRun.JTowerSound.CtMark
 import ZK60Formal.Lib.SegmentRun.JTowerSound.RunFSLog
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstCtBat
 import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstJointJ
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstJointJCov
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockSources
 import ZK60Formal.Lib.SegmentRun.JHonest.ConcreteSlots
 import ZK60Formal.Lib.SegmentRun.JHonest.OpeningBackends
