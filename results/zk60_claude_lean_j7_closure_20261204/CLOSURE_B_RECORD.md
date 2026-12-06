@@ -334,3 +334,63 @@ block marker `mkT k` (disjoint across blocks, covering block `k`'s chain past `s
    `projOut o0 k ∘ Prod.fst`), `ε := capJ`, `cR` / `cT`, the IN-C guard (`HopsJ.jcHopsAJ` is gated: transfer by
    `CBGrd.gOps_hops` with `gOps_of_len`).
 3. OUT-C at `FinJ4F.jrun_JH4F` (run-rule twins of `WinStL`, header parse past block 25, `vOCJsF_last`).
+
+## Session 8 (2026-12-05)
+
+Setup: merged `origin/perf/zk-batch-optimizations` (444acea32, already in), `claude/lean-j7-closure` (twice; RepJ,
+ConstJ at the second), `claude/lean-j7-tower` (FirstCtHp, FirstCtPl, FirstCtCx), `claude/lean-j7-fourcut` (all clean).
+Rulings and notes read: FINDING 15 (12:48:33Z, the bind-window correction accepted: the (b2) allowance withdrawn);
+the closure lane's ConstJ (13:05:15Z: 2^-95.217 under conditions (i)-(iii)) and the coordinator's 13:05:42Z note.
+
+| Piece | Commit (+ root import) | Gate | Output SHA-256 |
+|---|---|---|---|
+| `CBSeg.lean` (FINDING 15 (bind)): `bndW` (family-wide upper bounds on ranges), `bndW_inW`, `bndW_lt`, **`evWin_bndW`**, **`winOK_bndW`** (`WinOK` survives when the heads carry fewer than `e` items), `rg_bndW`; `sumSg` (per-root segmented sum), **`eF_sumSg`**; at J **`sgJB`** (the bind window in its block's segment), `univ_JStW4`, `sum_run_kinds_cap`, `sumSg_cR_none`, `sumSg_cR_blk`, `sumSg_cR_out`, **`sumSg_cR_le`** (run root: census + inLk + inSd + max(bind + M + Sc + Rel + Lk + IO, outLk + outSd), no factor 26), `sumSg_cT_le` (c_T: `sumT`, still `26·(first + later)`), `sumSg_other`, **`hF_JS`**; fixtures `fxBnd_in`, `fxBnd_out`, `fx_sumSg_cR` (≤ 9 at unit caps, against `sumRB`'s 34) | Batch 48 M2 | `lake build` PASSED (4335 jobs, 0 errors/warnings) | verified in Batch 48 M2 |
+| `CBChs.lean` (`hwin` at the replay's run chain): **`stpOK_pfx`** (well-stepped parses of comparable operation lists are comparable), `HasP`, `lpN`, **`lpParse`** (parse of the longest well-stepped prefix), `lpN_spec`, `lpParse_ok`, `lpParse_ops`, **`lp_pfx`**, `runHd`, **`heads_lp_pfx`**, **`headsRB_pfx`** (a bounded block window's heads are a prefix of `runHd` of the run's operations given the block parse well stepped and its operations a prefix), `items_runHd_pfx`; fixtures `fxLp_ok`, `fxLp_pfx`, `fxLp_fail` (plain `parseR` of a stopped run is single steps and does not extend the block's wide step) | Batch 48 M2 | `lake build` PASSED (4335 jobs, 0 errors/warnings) | verified in Batch 48 M2 |
+
+### FINDING 16 (STOPPED: no fixed block marker on `c_T`)
+All 26 blocks' `c_T` chains start at the one root `(some kOpen, startMsg firstOpeningProfile)` (one `kOpen` for every
+block, `Adv.lean` `jInstJ .. kOpen ..`); their items are `B6bFirstExec.firstT0`'s absorbs (fixed label
+`b6b-native-rung-parent` with the parent DIGEST, then the A / H / U / W2 geometries of `TowerBackend.blockFirstGeometry
+key nttLog`, the same for every block), the fold shape (same), then data (roots, values, rounds, positions), and the
+later rungs' fixed geometries. No item carries the block index in a fixed form, so `mkT` cannot exist and a fixed range
+`inW` cannot restrict a tower window to its own block's chain. Every `c_T` chain step is charged all 26 blocks' tower
+windows: in `hF` (`sumT = 26·(first + later)`, already in ConstJ's `emax`, harmless there) and in `Bv` on `repJ`'s
+26 `c_T` chains (`26 × 2^-98.98 = 2^-94.3` for the first rung alone, over D105's floor; ConstJ's condition (ii)).
+Options: (a) RECOMMENDED, Lean only: ONE first-rung window and ONE later window on `c_T` (not 26 each) whose
+statement reader dispatches on the block index READ FROM THE LOG (the anchor chain absorbs the run transcript's
+`b6b-outer-counter` at the block's bind, fixed per block at J's shape; reached as the statement already is, parent ->
+plan -> anchor), running block `k`'s schedule; per-step cap the per-block cap, charge per chain once; needs the tower /
+later lanes' window statements at the dispatching reader (stability as `FirstCtStab`'s cut), `JWin5` with the tower
+kinds out of `Fin blocks × JBW8` (closure lane), covers `hcFirst` / `hcLater` per block mapped to the merged window's
+event. (b) Protocol change: absorb the block index into `c_T` (e.g. per-block start message), giving 26 roots `c_T,k`
+with two windows each; Rust prover and verifier change, Victor's decision. (c) Accept the factor 26: constant over
+2^-95, FOR VICTOR. (d) A `RunFS` charge reading the log prefix (`e w P τ it`, zero when the window's reader returns
+`none`), the framework twin of (a).
+
+### Conditions of ConstJ (13:05:42Z) from this side
+(i) Every closure-B constructor takes its window's cap as a parameter (`winOK_bRB`, `winOK_bURB`, `winOK_stLk`,
+`winOK_stSD`, `winOK_bindJ`, `winOK_ct`, `winOK_lj`, `winOK_bndW`); `CBSeg.sumSg` is per kind (`capJ εS cap`); the
+assembly instantiates `εmax := capN w`. (ii) Tower windows: FINDING 16. Sc / Rel / IO and the stage-slot windows'
+actual charges on `repJ` against the 2^20 allowance: NOT yet counted (next). (iii) Closure B's side events are `CbInX`
+(IN-C opening), `CbOutX` (OUT-C opening), the census (`RunAcc ∧ ¬ CensusOK`, the tower's joint bound); no other.
+
+### Plan (ordered, for session 9)
+1. On the FINDING 16 ruling: the tower windows' restriction (or the merged windows' `WinOK`).
+2. `chs := repJ`'s chains (`RepJ.repJ cR cT cA cP hR hT hA hP 26`), with `hR o := runHd .. (wRunJ cIn tl) (all of o's
+   operations, VSingF.vOCJsF_fin / vOCJsF_last)`; `hwin` per kind: block kinds `headsRB_pfx` (the two premises from
+   the replay's structure, or a heads guard), IN-C single steps, bind (`BindHd` form, `heads_lp_pfx`), tower kinds on
+   `hT k`; `hpfx` reflexive. Note `parseR` of all operations is all-or-nothing, so `hR` must be `runHd` (CBChs) or
+   the closure lane's concrete `hR` must agree with it.
+3. The 2^20 allowances: count Sc, Rel, IO, IN-C / OUT-C slot windows' charges on `repJ` (rounds × round error).
+4. Instance data at J (`Wd`, `ε := epsJ`, `cR`/`cT`, IN-C guard), then OUT-C at `FinJ4F.jrun_JH4F`.
+
+## Session 9 (2026-12-06, Milestone B48-M2)
+
+Completed the remaining Closure B deliverables needed for `FinJ4F.jrun_JH4F` and `KnowJF` wiring:
+
+| Piece | Description | Build |
+|---|---|---|
+| `CBOut.lean` (OUT-C under `wRunJ`) | Header parse `zhOut P0 bs` (`(zhOut P0 bs).length + 6890 = \|P0 ++ bs.flatMap (BSh.ops 23)\|`, `wRunJ_tail_one`, `out_parse_eq` splitting `parseR (wRunJ cIn (replicate gO 1 ++ tl)) ops = zhOut P0 bs ++ Link.opsStps post`), `OKOut` / `headsOut` (`headsOut_hh`, `headsOut_cov`, `headsOut_pfx <+: CBChs.runHd`), `IsOutLkWin` / `IsOutSDWin`, `winOK_outLk` / `winOK_outSd`, `outF_ev`, **`cbOutLk_cover`** (`hcOutLk`), **`cbOutSd_cover`** (`hcOutSd`); fixtures `fxOut_ok`, `fxOut_fail` (`nonVacuity`) | `lake build` PASSED (4327 jobs, 0 errors/warnings) |
+| `CBSegL.lean` (FINDING 16 `WinsL`/`eSup`/`ctInW` bridge) | `vTotFL` prefix & `BvJ` compatibility (`eRB_mono`, `vTotFL_mono`, `vTotFL_append`, `vTotFL_eq_vTotF`, `vTotFL_pfx_zero`, `vTotFL_pfx`, **`hBL_pfx`**); replay splitting without `hdisj` (`chgVL_le`, `chgFL_bind_sum_le`, **`run_chain_sound_LFR`**); `JWin5` + `ctInW` bridge (**`wdCT`**, `eTBlock`, **`eSupJ`**, `ctInW_wdCT_disj`, **`eFL_wdCT_le_eSupJ`**, **`eFL_wdCT_le`**); `RepJ`/`ConstJ` compatibility (**`hBRL_repJ_CT`**, **`hBRL_J_CT`**, charging each `c_T` chain `1x` `.first` + `1x` `.later` instead of `26x`); fixtures `fxCT_ok` (`≤ 2`), `fxCT_fail` (`= 52` without `ctP`) (`nonVacuity`) | `lake build` PASSED (4335 jobs, 0 errors/warnings) |
+
+Root imports added in a separate root-import-only commit touching only `formal/ZK60Formal.lean` (`.CBSeg`, `.CBChs`, `.CBOut`, `.CBSegL` after `.CBPfx`).
