@@ -45,27 +45,27 @@ open ZK60.Lib.SegmentRun.JHonest.WireVerify (PublicRunData)
 open ZK60.Lib.SegmentRun.JHonest.WriterShape (TableOk)
 open ZK60.Lib.SegmentRun.JHonest.EmittedRunTrace (EntryFlags)
 open ZK60.Lib.SegmentRun.JHonest.CommitTotal (JointCoinsOk startOf_total)
-open ZK60.Lib.SegmentRun.JHonest.RunReadyInv (RunReady ready_releaseParts_of_runReady)
+open ZK60.Lib.SegmentRun.JHonest.RunReadyInv (RunReady ready_releaseParts_of_runReady_active)
 open ZK60.Lib.SegmentRun.JHonest.ReleaseRefusal (releaseParts startOf release_refusal_cover)
 
 /-! ## 1. Concrete `LocalReady` family at `RunReady` -/
 
 /-- A per-cursor refusal event family covering every failing step of `NativeWiring.shieldPlan P`
-from any `RunReady P s t0 c` state. -/
+from any active (`c ≠ .done`) `RunReady P s t0 c` state. -/
 structure InstalledLocalCover (Θ : Type) (P : NativeWiring.ShieldInstance) (t0 : Tr) where
   eventsOf : Cursor → List (RefusalEvent NativeWiring.NativeSample Θ)
-  coverOf : ∀ c s st, RunReady P s t0 c st →
+  coverOf : ∀ c s st, c ≠ .done → RunReady P s t0 c st →
     (NativeWiring.shieldPlan P).step c s st = .error () →
     ∃ e ∈ eventsOf c, e.fires s
 
 /-- Concrete `WireRun.LocalReady` family for the installed 28-frame Shield3B plan with
-`ready := RunReady P s t0 c`. -/
+`ready := c ≠ .done ∧ RunReady P s t0 c`. -/
 noncomputable def installedLocalReady {Θ : Type} (P : NativeWiring.ShieldInstance) (t0 : Tr)
     (C : InstalledLocalCover Θ P t0) (c : Cursor) :
     WireRun.LocalReady Θ (NativeWiring.shieldPlan P) c where
-  ready s st := RunReady P s t0 c st
+  ready s st := c ≠ .done ∧ RunReady P s t0 c st
   events := C.eventsOf c
-  cover s st hr hstep := C.coverOf c s st hr hstep
+  cover s st hr hstep := C.coverOf c s st hr.1 hr.2 hstep
 
 /-! ## 2. Simultaneous `startOf` and `Ready` discharge -/
 
@@ -78,8 +78,8 @@ theorem installed_startOf_and_ready {Θ : Type} (P : NativeWiring.ShieldInstance
     ∃ st0, startOf P s t0 = some st0 ∧
       Ready s ((releaseParts P (installedLocalReady P t0 C)).map TracedSegment.erase) st0 := by
   obtain ⟨st0, hst0, _⟩ := startOf_total P s t0 hcoins
-  refine ⟨st0, hst0, ready_releaseParts_of_runReady P s t0 st0 (installedLocalReady P t0 C)
-    hkey hst0 (fun _ _ hr => hr)⟩
+  refine ⟨st0, hst0, ready_releaseParts_of_runReady_active P s t0 st0 (installedLocalReady P t0 C)
+    hkey hst0 (fun _ hne _ hr => ⟨hne, hr⟩)⟩
 
 /-! ## 3. End-to-end installed refusal cover and outer-measure bound -/
 

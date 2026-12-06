@@ -1107,16 +1107,17 @@ theorem step_preserves_runReady (P : NativeWiring.ShieldInstance) (s : NativeWir
 
 private theorem orderedCursors_chain :
     ∀ cs : List Cursor, (∀ i (h : i + 1 < cs.length), cs[i + 1] = (cs[i]).next) →
+      (∀ c ∈ cs, c ≠ .done) →
       ∀ {Θ : Type} (P : NativeWiring.ShieldInstance) (s : NativeWiring.NativeSample) (t0 : Tr)
         (L : ∀ c, WireRun.LocalReady Θ (NativeWiring.shieldPlan P) c),
-        (∀ c st, RunReady P s t0 c st → (L c).ready s st) →
+        (∀ c, c ≠ .done → ∀ st, RunReady P s t0 c st → (L c).ready s st) →
         ∀ st, (match cs with | [] => True | c :: _ => RunReady P s t0 c st) →
         Ready s ((cs.map fun c => ScheduledTrace.scheduledPart c (WireRun.part (NativeWiring.shieldPlan P) c (L c))).map
           TracedSegment.erase) st
-  | [], _, _, _, _, _, _, _, _, _ => trivial
-  | c :: cs, hchain, Θ, P, s, t0, L, hL, st, hr => by
+  | [], _, _, _, _, _, _, _, _, _, _ => trivial
+  | c :: cs, hchain, hne, Θ, P, s, t0, L, hL, st, hr => by
     simp only [List.map_cons, Ready]
-    refine ⟨⟨hr.cursor, hL c st hr⟩, ?_⟩
+    refine ⟨⟨hr.cursor, hL c (hne c (by simp)) st hr⟩, ?_⟩
     intro stNext hStep
     change (if st.cursor = c then ((NativeWiring.shieldPlan P).step c s st).map
         (fun p => ({ p.1 with cursor := c.next }, p.2)) else .error ()).map Prod.fst = .ok stNext at hStep
@@ -1140,7 +1141,8 @@ private theorem orderedCursors_chain :
         have hc2 : c2 = c.next := hchain 0 (by simp)
         subst hc2
         exact orderedCursors_chain (c.next :: cs')
-          (fun i hi => hchain (i + 1) (by simpa using hi)) P s t0 L hL st1 hNext
+          (fun i hi => hchain (i + 1) (by simpa using hi))
+          (fun x hx => hne x (by simp [hx])) P s t0 L hL st1 hNext
 
 private theorem orderedCursors_is_chain :
     ∀ i (h : i + 1 < orderedCursors.length), orderedCursors[i + 1] = (orderedCursors[i]).next := by
@@ -1151,10 +1153,25 @@ private theorem orderedCursors_is_chain :
   intro i hi
   exact hfin ⟨i, by omega⟩
 
-/-- **Full `Ready` discharge for `ReleaseRefusal.release_refusal_cover`**:
-any `LocalReady` family `L` whose readiness predicates are implied by `RunReady P s t0 c` is
-automatically ready on every reached edge of the 28-frame installed release starting from any
-keyed `startOf P s t0 = some st0`! -/
+theorem orderedCursors_ne_done : ∀ c ∈ orderedCursors, c ≠ .done := by
+  decide +kernel
+
+/-- **Full `Ready` discharge for `ReleaseRefusal.release_refusal_cover`** (active cursors only):
+any `LocalReady` family `L` whose readiness predicates are implied by `RunReady P s t0 c` on
+active cursors (`c ≠ .done`) is automatically ready on every reached edge of the 28-frame
+installed release starting from any keyed `startOf P s t0 = some st0`! -/
+theorem ready_releaseParts_of_runReady_active {Θ : Type}
+    (P : NativeWiring.ShieldInstance) (s : NativeWiring.NativeSample) (t0 : Tr)
+    (st0 : WireRun.RunState ProverTower.Committed)
+    (L : ∀ c, WireRun.LocalReady Θ (NativeWiring.shieldPlan P) c)
+    (hkey : t0.key.isSome = true)
+    (hst0 : ReleaseRefusal.startOf P s t0 = some st0)
+    (hL : ∀ c, c ≠ .done → ∀ st, RunReady P s t0 c st → (L c).ready s st) :
+    Ready s ((ReleaseRefusal.releaseParts P L).map TracedSegment.erase) st0 :=
+  orderedCursors_chain orderedCursors orderedCursors_is_chain orderedCursors_ne_done P s t0 L hL st0
+    (startOf_runReady P s t0 st0 hkey hst0)
+
+/-- Backwards-compatible wrapper quantifying over all cursors `c`. -/
 theorem ready_releaseParts_of_runReady {Θ : Type}
     (P : NativeWiring.ShieldInstance) (s : NativeWiring.NativeSample) (t0 : Tr)
     (st0 : WireRun.RunState ProverTower.Committed)
@@ -1163,8 +1180,7 @@ theorem ready_releaseParts_of_runReady {Θ : Type}
     (hst0 : ReleaseRefusal.startOf P s t0 = some st0)
     (hL : ∀ c st, RunReady P s t0 c st → (L c).ready s st) :
     Ready s ((ReleaseRefusal.releaseParts P L).map TracedSegment.erase) st0 :=
-  orderedCursors_chain orderedCursors orderedCursors_is_chain P s t0 L hL st0
-    (startOf_runReady P s t0 st0 hkey hst0)
+  ready_releaseParts_of_runReady_active P s t0 st0 L hkey hst0 (fun c _ st hr => hL c st hr)
 
 /-! ## 5. Non-vacuity and negative control -/
 
