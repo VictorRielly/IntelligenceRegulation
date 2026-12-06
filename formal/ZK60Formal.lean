@@ -1209,6 +1209,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.RunReadyInv
 import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlotRefusal
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerTotal
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledRefusalBound
+import ZK60Formal.Lib.SegmentRun.JHonest.FoldTotal
+import ZK60Formal.Lib.SegmentRun.JHonest.PackTotal
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
