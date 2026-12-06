@@ -375,15 +375,17 @@ theorem not_evLater_of_w2Good {K : Type} [Field K] [Algebra GF K] {L : ℕ} {Src
   intro ⟨_, _, _, _, hng⟩
   exact hng hg
 
-/-- The component's non-vacuity: the `JWin5` block-`k` later tag `.inr (k, .later)` is distinct from `.inr (k, .first)`
-and `not_evLater_of_w2Good` blocks `evLater` whenever `W2Good` holds. -/
+/-- The component's non-vacuity: for a concrete block index `k : Fin ZK60.J.blocks`, its index lies in range
+(`k.1 < ZK60.J.blocks`), its `JWin5` later tag `.inr (k, .later)` is distinct from `.inr (k, .first)`, and
+`not_evLater_of_w2Good` blocks `evLater` whenever `W2Good` holds. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Fin ZK60.J.blocks
-  premises _ := True
-  honestAccepts k := (Sum.inr (k, .later) : JWin5) ≠ Sum.inr (k, .first)
+  premises k := k.1 < ZK60.J.blocks
+  honestAccepts k := (Sum.inr (k, .later) : JWin5) ≠ Sum.inr (k, .first) ∧
+    (Sum.inr (k, .later) : JWin5) ≠ Sum.inr (k, .bind)
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨0, by decide⟩, trivial, fun h => by cases h⟩
+  ⟨⟨0, by decide⟩, by show (0 : ℕ) < ZK60.J.blocks; decide, ⟨(fun h => by cases h), (fun h => by cases h)⟩⟩
 
 end NonVac
 
