@@ -1204,6 +1204,11 @@ import ZK60Formal.Lib.SegmentRun.JHonest.RunInvariants
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunTrace
 import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunAccept
 import ZK60Formal.Lib.SegmentRun.JHonest.ReleaseRefusal
+import ZK60Formal.Lib.SegmentRun.JHonest.CommitTotal
+import ZK60Formal.Lib.SegmentRun.JHonest.RunReadyInv
+import ZK60Formal.Lib.SegmentRun.JHonest.OwnedSlotRefusal
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerTotal
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledRefusalBound
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
