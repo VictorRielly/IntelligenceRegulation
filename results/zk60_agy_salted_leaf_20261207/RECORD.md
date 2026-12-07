@@ -62,11 +62,11 @@
 - `eb5691a59`: `zk60(d109): implement Rust CPU salted-column leaf rule for profile J v2` (26 files across `zkp-core`, `multiproof`, `wide`, `hashline`).
 - `ce514576c`: Step 2 record + initial v2 agreement corpus `corpus_salted.txt`.
 - Step 2 review fixes commit (following review items a–d):
-  - **(a) W-11 hash call-site census (`hashline/src/private_block/s25_tests.rs:3298-3416`):** added `"hash_columns_salted_keyed("` to `ENTRY_POINTS` (22 -> 23) and classified its call-site row for `src/private_block/token_io.rs:1701` (`CALL_SITES` 33 -> 34).
+  - **(a) W-11 hash call-site census (`hashline/src/private_block/s25_tests.rs:3298-3416`):** added `"hash_columns_salted_keyed("` to `ENTRY_POINTS` (22 -> 23) and classified its call-site row for `src/private_block/token_io.rs:1703` (`CALL_SITES` 33 -> 34).
   - **(b) Exact profile matching & constructor guards (`zkp-core/src/hashtag.rs`):** replaced the `starts_with(".../b6b-wide-opening-dev-only/2/")` prefix check with `HashTag::leaf_rule_for_profile` matching only the **nine exact J v2 profile strings** (`.../w16b6b/3`, `.../w16b6b-dev/3`, and the 7 exact `hashline-zk-mr1/b6b-wide-opening-dev-only/2/{source-a,source-h,source-joint-classifier-boundary,switch-w2,switch-w3,switch-w4,switch-base-mask}` role strings). `HashTag::for_profile_with_leaf_rule` and `HashTag::for_profile_salted` assert `leaf_rule == HashTag::leaf_rule_for_profile(profile)`, and `HashTag::with_leaf_rule` refuses overriding a keyed tag's deterministic rule as well as refusing `SaltedColumn` under legacy; no code path can pair arbitrary profile keys with `SaltedColumn`. Removed the synthetic `"rungg_v2"` profile entry from `zkp-core/tests/lean_l5_export.rs` so the exported v2 corpus uses strictly the real J v2 profiles.
   - **(c) Justified deviation & registry-count edits:**
     - `OPENING_PROFILE_V2` (`"hashline-zk-mr1/b6b-wide-opening-dev-only/2"`): versioning the wide opening namespace derives fresh role keys for every tower role — **including new tower node keys** alongside new tower leaf keys (a justified deviation from brief §2's general "node hashing unchanged" statement, accepted because 4-row v2 salted leaves are 64 bytes = `32 + 4*8`, and versioning the role namespace keeps v1 64-byte `salt_leaf` inputs and v2 4-row leaves strictly separated across both leaf and node keys).
-    - Registry-count test edits: updated BOTH `hashline/src/private_block/s24_tests.rs:416` (`+ 3 -> + 5` for the two new V3 block profiles `W16B6B_SHIELD_T128_H24_V3` and `W16B6B_8B_T128_H24_V3`) and `hashline/src/private_block/s25_tests.rs:1878` (`+ 2 -> + 4` for the two new opt-in 8B J31 v2 run profiles `RUN_PROFILE_W16B6J_8B_T128_DEV_V2` and `RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2`, matching D90's `4f7d83bdd`). Zero existing golden vectors or expected cryptographic values were edited.
+    - Registry-count test edits: updated BOTH `hashline/src/private_block/s24_tests.rs:224` (`+ 3 -> + 5` for the two new V3 block profiles `W16B6B_SHIELD_T128_H24_V3` and `W16B6B_8B_T128_H24_V3`) and `hashline/src/private_block/s25_tests.rs:1878` (`+ 2 -> + 4` for the two new opt-in 8B J31 v2 run profiles `RUN_PROFILE_W16B6J_8B_T128_DEV_V2` and `RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2`, matching D90's `4f7d83bdd`). Zero existing golden vectors or expected cryptographic values were edited.
   - **(d) Additional negative controls:** added tower path-tamper refusal and reverse cross-rule refusal (`v1` tower proof refused under `tower_v2`) in `wide/row_fold/native/tests.rs` (whole-receipt cross-version refusal covered in Step 4).
 
 ### New Profile Strings and CLI Switch (§2.7)
@@ -115,7 +115,7 @@ Command run from repo root:
 - **`hashline` unit tests** (`--release --lib`, with `HL_R13_LOADER_FIXTURES`):
   - Full Step 2 run: **1,061 passed** (`1,060` on `r13/loader-fixtures` + `accuracy_v2_dense_witness_matches_all_nineteen_independent_integer_traces` on `r14-tier-capture/loader-fixtures`), 104 ignored, 1 expected Mac-absent pre-lane receipt (`private_block::review_tests::a_toy_receipt_made_before_f12_is_refused`).
   - Post-fix re-verification (`s24_tests`, `s25_tests`, `s33_tests`, `hash_domain`, `d109_`, `classify_w16r2`): **56 passed, 0 failed** (including `every_hash_call_site_in_the_lanes_own_sources_is_classified` with `hash_columns_salted_keyed(`).
-  - Zero existing golden vectors or expected cryptographic values changed (only the additive profile count edits in `s24_tests.rs:416` `+3 -> +5` and `s25_tests.rs:1878` `+2 -> +4`).
+  - Zero existing golden vectors or expected cryptographic values changed (only the additive profile count edits in `s24_tests.rs:224` `+3 -> +5` and `s25_tests.rs:1878` `+2 -> +4`).
 - **Rust ↔ Lean Agreement Corpus (§5.4):**
   - Exported v2 corpus (after removing non-v2 `"rungg_v2"`): `results/zk60_agy_salted_leaf_20261207/corpus_salted.txt` (135 lines, 73,232 bytes, SHA-256 `8d05be48f36a8d0cb64b34537d3fa851055bba1296218b9a2b1a530dfa0d6b29`).
   - `lake -d formal env lean --run formal/ZK60Formal/L5SaltedCheck.lean results/zk60_agy_salted_leaf_20261207/corpus_salted.txt`: **`L5SaltedCheck: 174 checks, 0 failed`** (`TAG-KEYS-DERIVED: 2`, `SALTED-LEAF: 10`, `SALTED-LEAF-V1: 10`, `SALTED-LEAF-V2: 22`, `SALTED-LEAF-V1-NE-V2: 10`, `SALTED-LEAF-REV: 10`, `SALTED-LEAF-ORDER-NE: 10`, `SALTED-LEAF-NODE: 2`, `SALTED-LEAF-NODE-NE-V2: 2`, `PCSS-INDICES: 2`, `PCSS-STATE: 2`, `PCSS-COLUMN: 32`, `SALTED-OPENING: 60`).
@@ -147,4 +147,33 @@ Command run from repo root:
 
 ---
 
-## Step 4: End-to-End Shieldstral T128 Classify Verification at v2 (Pending)
+## Step 4: End-to-End Shieldstral T128 Classify Verification at v2 (§4.4)
+
+### Run Configuration
+- **Binary:** `zk60_classify` built from `agy/salted-leaf-j2` (`ba0cd3ae9`) with `--release --features gpu-metal --offline --locked -j 2` (guard `agy-d109-build-classify-metal`, `exit=0`).
+- **Export:** A29 uniform-calibration Shieldstral-1.0-3B T128 export (`verifier-export-w16r2-94643880`, `profile.json` SHA-256 `9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a`), with separate prover and verifier export directories.
+- **Input & Policy:** Public development 35-token content fixture (`chunk = 0`, `T = 128`, `blocks = 26`, `segments = 28`), policy `shieldstral-1.0-3b-moderate-sexual/1`, label `zk60-classify-verdict`.
+- **Execution:** Guard `agy-d109-step4-shieldstral-e2e` (`--class gpu`, `exit=0`, `peak_rss=5.82 GiB`, `peak_vram=4,436 MiB`). Prover ran on Metal GPU (`HL_GPU=1 HL_GPU_REQUIRED=1`, `RAYON_NUM_THREADS=8`, fresh OS randomness); verifier and `input-owner` ran in separate fresh CPU processes (`HL_GPU=0`, `RAYON_NUM_THREADS=4`, `--min-bits 97`, `--expect-statement <independent verifier-derived pin>`).
+- **Disk hygiene:** Both temporary receipts (~31.3 MB each) were deleted immediately after hashing and cross-version testing.
+
+### Side-by-Side Results: Profile J v2 vs. Profile J v1
+
+| Metric | Profile J v2 (`--dev-w16b6j-v2-public-content-only`) | Profile J v1 (`--dev-w16b6j-public-content-only`) |
+|---|---|---|
+| Run profile | `hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/2` | `hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1` |
+| `trained_statement_identity` | `8df5458e787f58e47f36ec372dbf4a357a8be2e177df9e1aa37d818e3382915b` | `a7d627c37ed1d9d734d5466f1d10371621d32786a2d23757945811488bdf0600` |
+| Verdict / `whole_run_floor_bits` | `not-flagged` / `97` (`published_by: this verifier`) | `not-flagged` / `97` (`published_by: this verifier`) |
+| `input-owner` check | `content-checked` (`content_total = 35`, `range = [0, 35]`) | `content-checked` (`content_total = 35`, `range = [0, 35]`) |
+| Segments / total segment bytes | `28` / `31,323,876` B (`segment-000`: 1,122,088; `segment-001`: 1,056,908; `segment-027`: 2,701,620) | `28` / `31,316,532` B (`segment-000`: 1,120,392; `segment-001`: 1,059,356; `segment-027`: 2,704,148) |
+| Total receipt dir bytes | `31,329,240` B | `31,321,896` B |
+| `frame_inventory_sha256` (ordered 28 segments) | `4e6a20d77cf21fa636964249803f8aa940270162cddf2dd3f26c58aeb6ec6fc4` | `02e5eb187290c5ed4fd1d5688315ac7c486332ff160ef58783712452eb753510` |
+| `receipt_manifest_sha256` (all receipt files) | `ff9bfe699db7e74c0e36bef66f832d0a3b47885cd57eb127b3510a1f73ad8449` | `0ce397ee4c3425000e3287eb792cd956bcd8c959e5c8f85447e39de507928560` |
+| Verified `statement.json` SHA-256 | `480c342fa5a09247b2dd3a5c0b4321c5fd92c49ca720899544663bc808e239c4` | `af7d6ad4f870b3b10a16138e16b405081b3b5a9856666348b05872931ca23424` |
+| `input_token_endpoint_root` | `61efe2a4d1da9374c822a99f30437fe755a32fa55d3774715711aca279b0f726` | `1540f5e3ddefa442ceb71c5b55287311127a6f29b4629929b2622c445d47876c` |
+| Prove wall / core prove (Metal GPU) | `53.479` s / `21.734` s | `52.552` s / `21.605` s |
+| Verify wall / core verify (CPU) | `39.773` s / `10.322` s | `39.208` s / `9.785` s |
+| `input-owner` wall (CPU) | `39.797` s | `38.992` s |
+
+### Whole-Receipt Bidirectional Cross-Version Refusal
+- **v2 receipt checked by v1 verifier** (`--dev-w16b6j-public-content-only`, `--expect-statement a7d627c3...0600`): **REFUSED** (`exit 1`, B-3 canonical statement mismatch).
+- **v1 receipt checked by v2 verifier** (`--dev-w16b6j-v2-public-content-only`, `--expect-statement 8df5458e...915b`): **REFUSED** (`exit 1`, B-3 canonical statement mismatch).
