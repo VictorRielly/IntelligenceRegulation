@@ -643,3 +643,57 @@ Open, in order:
 1. `gT` concrete at J's block tower (a file `GtJ`), `hdis` at `loJ`/`hiJ`.
 2. `chs`/`hwin`/`hpfx`, `hcovL`.
 3. Census data fields beyond the window (`hFCen`, `Vx`, roots), covers, remaining fields, the bundle.
+
+## Session 11
+
+Merged the main line (nothing new) and `claude/seal-red` (`cce576a20`, `JPrivacy/JDeployedRB.lean`, gate sred-g19) as
+`5d29bc93f`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8787e042d` | `JRunSoundClosure/GtJ.lean`, `JRunSoundClosure/WdHdisJ.lean` | sj7-g28 PASSED (566 witnesses, 1298 modules) | `cd7a6a207737ba7daf360c71ee0d070f0fde4bb63b3a961d4eb614c0e5ae5f96` |
+| `1295e72f5` | root imports of `GtJ`, `WdHdisJ` | root builds | |
+
+### Item 1 (done): the tower windows `gT` at J's block tower (`GtJ`) and `hdis` (`WdHdisJ`)
+
+`GtJ.winOK_ctJR`: `TwOkJ.winOK_ctJ` with the window's reader oracle `A'` separate from the rung's `A`
+(`FinJ4F.hcFirst_of_bat_jB` instantiates the rung `jfI` on `(b4 k).A` and the window `csT` on `runF … chs`; `winOK_ctJ`
+forced the two equal). **`gTJ`**: per block `k`, the first-rung window (`wK2` on `JRootT.tower`, key `some kO`, `csT` at
+`jfJL` with radius `ljRad sA`, `B = 2^codeLog`, BAT label `jfBatLab kk`, reader `A'`), the bind window (`wK2` on
+`JRootT.run`, key `key`, `bindCs` at the same rung, entry start `a₁ k − 1` as `hcFirst_of_bat_jB`'s `hwB`), the
+later-rungs window (`wK2` on the tower root, `ljCsF` at `w2V`/`w3V`/`bV` with radii `ljRad`, `B = A = N`, the block
+prover's log `A k`, extractors `xLat`/`xLatU`/`xPair0` exactly as `hcLater_of_facts_jB`'s `hwin`). The rung's data
+per block: `a₁ a₂ xOf A Pb : Fin blocks → _` (at J: `i0J pr o`, `n1J pr P o + 1`, `xOfJP …`, `(b4 k).A`, `jPk … k`);
+uniform: `sA` (at J `shpAV2`, `TwOkJ.jfShp_A`), `mw kr wT kk tags nA dA dH posT rows coef xW2`. **`gTJ_first_ok`**,
+**`gTJ_bind_ok`**, **`gTJ_later_ok`**: `WdOkJ.wdBJ_ok`'s `hTf`/`hTb`/`hTl` at `εTJ`; `gTJ_root_*`: `wdBJ_root`'s root
+premises (rfl); `gTJ_bind_rg`: the bind's entries start at `a₁ k − 1`.
+`WdHdisJ.wdBJ_hdis`: the bundle's `hdis` for `wdBJ … gT … (hiJ Rt bl)` on `JRootT.run`, from `HdisJ.wdB_hdis` with
+`gBJ_rg` at `loJ`/`hiJ` (via the pin `hhl`), OUT-C's windows from `hdrO + 1` on (`hgO_J`), the spans ordered (`hrgJ`)
+and below `hdrO + 1` (`htopJ`). Premises: `eI k ≤ hiJ k`, the bind's entries from `loJ k` on (at `gTJ`:
+`gTJ_bind_rg` with `loJ k ≤ a₁ k − 1`), `Rt.hdrLen bl blocks ≤ hdrO + 1`. Constant unchanged; no new probability bound.
+
+Left at `gTJ` (public facts, none carrying a conclusion): per window the heads `hdF`/`hdB`/`hdL`, their `HdShape`,
+their bounds `nT`, `0 < sHd`, `1 ≤ sEnt`; the positions' order; `haR`/`hhR`; `hasMsgB 0`; `wT ≤ 2^60`.
+
+### Design note for item 2 (`chs`/`hwin`/`hpfx`), not yet a finding
+
+Lead: `CBFor2.chsW Wd o` (one chain per window, `(Wd.root w, Wd.heads w o)`) gives `hwin` outright (`chsW_hwin`), `hℓ`
+from the windows' heads bounds (`chsW_hℓ`, at `ℓ := max nT`), `hnV` from `chsW_fLen`. The comparability question then
+sits only in `hpfx`, at actual runs `G`: every run-root window's heads on `Adv.run G` (block windows `CBBRB.headsRB`,
+the stage windows, the bind) must be an item prefix of ONE run chain `hR_hd G`, e.g. `CBChs.runHd … (ops of the run)`.
+`headsRB_pfx` gives this when the block's parse operations are a prefix of the run's (`hpre`), which `OKRB` does not
+contain; whether `vOCJsF` builds the block outputs and the run's operations so that `hpre` holds on every run (not
+only accepting ones) is the first thing to check next session. If it does not, options: (a) twin block windows whose
+guard adds `hpre`; (b) `hpfx` on the windows' guarded heads with a run chain chosen per run among comparable heads.
+
+### Field status after session 11
+
+New: `gT := GtJ.gTJ …` with `hTf`/`hTb`/`hTl` and roots; `hdis` (`WdHdisJ.wdBJ_hdis`). Open, in order:
+1. `chs`/`hwin`/`hpfx`/`hℓ`/`hnV`/`hℓr` (design note above), then `hcovL` at `ctInWR`.
+2. The rest of the census data (`hFCen`, `Vx`, roots).
+3. Covers at `b4Prv`, replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle at J.
+
+## Plan for the next session
+
+1. `chs := chsW wdBJ` (`hwin`, `hℓ`, `hnV`); check `hpre` on every run for `hpfx` (design note); replay heads.
+2. `hcovL` at `ctInWR`; then the census data; then the covers and the remaining fields.
