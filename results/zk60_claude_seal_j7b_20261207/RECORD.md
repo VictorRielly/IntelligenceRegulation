@@ -74,3 +74,74 @@ clause, `hjpos`/`hcs` from `b4S_jpos`/`b4S_hcs`), the IN-C covers with `InSat :=
 1. FINDING J7b-1's ruling; under (a): `jBlockTowerG` and the trace-layer twins (SB files).
 2. The S recording pass's replay at `lrV2` and `PassRep` at S; `hBr`; `hcsIO` at `b4S`.
 3. IN-C covers at `epxOpsS` with `InSatA`; census data and `hSide`; `hrep`/`hposN`; the `J7DataTQ` constructor.
+
+## Session 2 (2026-12-07)
+
+Merged `claude/seal-red` (`e478b6ec3`) and the main line (`3a06909a6`) as `a0372c222` (seal-red first; it had
+already merged the main line, so no root-import conflict). `claude/seal-j7` had nothing gated past `1e45ab57a` at the
+start (its `a19861aea`, Bat parts 1-3, gate sj7-g43, appeared during the session; not merged yet).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a0372c222` | merge of `claude/seal-red` (`e478b6ec3`) | no conflict | |
+| `6396783cd` | `JRunSoundClosure/SBVer.lean`, `SBBr.lean` | sj7b-g2 PASSED (1456 modules, AXIOMS OK, NONVACUITY OK) | `c005770e91343f7ab7c133f96bb12c6cb019b4f3802f7e5928c1788925b0721d` |
+| `cdda849e4` | `JRunSoundClosure/SBTrace.lean` | sj7b-g3 PASSED (1457 modules, 722 witnesses) | `7e4c3dd6cede3ad861b8547fd28b8bd262321bc4dcb9b6e57a925bb11954a2c0` |
+| `f230ef4af` | `JRunSoundClosure/SBGateS.lean`, `SBFix.lean` | sj7b-g4 PASSED (1459 modules, 724 witnesses) | `db34df80f0e64e8d30cedf54920168788ab267df244b025556df80f3d9eab123` |
+| `ded74a0a4` | root imports of `SBVer`, `SBBr`, `SBTrace`, `SBGateS`, `SBFix` | root builds (sj7b-b8) | |
+
+### Parallel split (posted 15:39Z)
+
+Items 4-6 are independent of the S trace layer; J7 may take them (file prefix `SW*`): IN-C covers with `InSatA`,
+census data / `Xw` / `hSide`, `hR_hd`/`hT_hd` with `hrep`/`hposN`. This lane keeps `SB*` and the `J7DataTQ` constructor.
+
+### FINDING J7b-2 (logged 15:43Z; ruled (a) 15:44Z): the per-block side was fixed to v1's block verifier
+
+`BundleSJ.J7DataTQ.hBr : JcBrH` → `BAcc` → `JBlockAcc` → `jBlockVerify` → `towerStep` → `B6bTowerExec.towerVerify`
+(v1 `laterChain`, hard-coded). S checks blocks with `jBlockTowerR lrV2`, so `hBr` was false at S's honest runs; every
+`ev*` carried the same v1 conjunct through `JAccW`. Ruling (a): a tower-generic block verifier; this lane defines the
+base objects, the reduction lane restates its chain, J7 restates the cover producers.
+
+### Done: the base objects (`SBVer`, `SBBr`, gate sj7b-g2)
+
+* `LaterCh`; `towerVerifyG`, `jTowerTermG`, `jTowerVerifyG_ops`, `jBlockTowerG`, `jBlockTowerG_verify`, `towerStepG`,
+  `jBlockVerifyG`, `jBlockVerifyG_ok`; v1 instances by `rfl` (`towerVerify_eqG`, `jTowerTerm_eqG`, `jBlockTower_eqG`,
+  `towerStep_eqG`, `jBlockVerify_eqG`), rule-`lr` by `rfl` (`towerVerifyR_eqG`, `jBlockTowerR_eqG`).
+* At `LC : (HIn → Dig) → LaterCh`: `JBlockAccG`, `JAccWG`, `jAccWG_of`, `BAccG`, `evFirstG` … `evIOG` (v1 `rfl`:
+  `jBlockAcc_eqG`, `jAccW_eqG`, `bAcc_eqG`, `ev*_eqG`); **`jblock_coverG`**, **`jblock_cover_ioG`** for every `LC`
+  (the ruling's "no tower semantics" condition: the proofs carry the tower acceptance only).
+* `SBBr`: `blockRun_jBlockVerifyG`, `JcBrHG` (`jcBrH_eqG`, `rfl`), `jcEvBG` (`jcEvB_eqG`), **`jBr_of_hdrG`**;
+  `firstS`, `wireBlockTowerR_eqG`, **`iBTL_eqG`** (S's tower family is `jBlockTowerG` at `laterChainR lr`, `rfl`).
+
+### Done: item 1, the generic trace layer (`SBTrace`)
+
+`MaskOps` with `maskOps_of_maskField` (v1) and `maskOps_of_maskFieldR` (rule `lr`); `jBlkOpsG` (`jBlkOps_eqG`),
+`blockRun_slotsG`, `blockRun_scG` (any tower), `jc_tMG`, `blockRun_opsG`, `jcBlkOps_splitG`, `blockRun_ops_lengthG`
+(v1's `jBlkLen`); `JTraceG` (`jTrace_eqG`), `preOpsG` (`preOps_eqG`), `preOpsG_succ`, `jst_opsG`, `jpre_lengthG`,
+`jpre_fitG`, `ReplaysG`, `jhdrOK_of_replaysG`. Item 2 (part): `SBGateS` (`PassRepG`, `passRep_lo_eqG`/`hi_eqG`,
+`gateR_of_traceG`, `gateR_tightG`).
+`SBGateS` also has **`jBr_of_replaysG`**: `JcBrHG` from `ReplaysG` of every block prover at the fixed header lengths.
+
+### Done: the ruling's S non-vacuity condition (`SBFix`, gate sj7b-g4)
+
+`fx_accepts`: `jBlockVerifyG toyH (laterChainR lrV2 toyH) (fxJ true) 0 fxCore (some fxBytes) fxTr` is `some` (every
+check runs: header, empty slot loop, `M`, wire decode, bind, toy first rung, the two `replayR lrV2` steps, BASE, the
+terminal absorb); controls `fx_refuses` (`towerOk := false`) and `fx_tail_refuses` (one trailing byte). Limit: the
+later geometry is degenerate (one row, no opened column), so no Merkle column is authenticated.
+
+### Field status after session 2
+
+Done: `b4S` (`hPb` by `rfl`); the gate (`gateR_of_traceG` at the generic trace); the tower-generic verifier and events;
+the trace layer at S's tower (`iBTL_eqG`, `maskOps_of_maskFieldR`); `hBr` at S reduced to `ReplaysG` of S's block
+provers (`jBr_of_replaysG`). Open: (i) the S recording pass's replay: `ReplaysG` for `b4S`'s block provers (the pass
+`vOCJsTG` at `lrV2` reading the statement; its per-block `JOut` is `preOpsG ++ jStageOps`, needing `PassRepG` from the
+pass's run on a `JTraceG`), plus S's instance facts `hJt` (`V.blocksAt k` carry `V.tags`, `jCfgV2 …`), `hdecS`,
+`hdefA`/`hdefH`, `hfitB`, `hhl`, `MaskOps` via `maskOps_of_maskFieldR` (S's mask is `maskFieldR lrV2 tag 23`), `JRt` at
+S; (ii) `hcsIO` (`FinJ4.jcCsIO4_run`, `hopsA` from `PassRepG`'s first clause); (iii) items 4-6 (offered to J7, prefix
+`SW*`); (iv) the constructor into the reduction lane's lc-generic `J7DataTQ` once restated (after its FINDING 24 work).
+
+## Plan for the next session
+
+1. Merge `claude/seal-red` (lc restatement when posted) and `claude/seal-j7` (`a19861aea` Bat parts, later gates).
+2. The S recording pass's replay: `PassRepG` on every `JTraceG` from the pass's run, then `ReplaysG` for `b4S`'s
+   provers and `hBr` at S via `jBr_of_replaysG`; S's instance facts listed above.
+3. `hcsIO` at `b4S`; then the constructor (with J7's `SW*` and `hcFirst` pieces).
