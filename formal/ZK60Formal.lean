@@ -1287,6 +1287,15 @@ import ZK60Formal.Lib.SegmentRun.JHonest.MaskTrueStagesJ
 import ZK60Formal.Lib.SegmentRun.JHonest.ShapeOkJ
 import ZK60Formal.Lib.SegmentRun.JHonest.CompleteS3
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkAlphaSiteJ
+import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkG
+import ZK60Formal.Lib.SegmentRun.JHonest.CursorJG
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG1
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG
+import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverG1
+import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverG
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverG1
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverG
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGK
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
