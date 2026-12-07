@@ -1324,3 +1324,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WdOkJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenWinJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.GtJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WdHdisJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunOpsJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunHdJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ChsJ
