@@ -1344,13 +1344,14 @@ Numbers: `εJB 3909225842 q + 3q·u + jfxEpsFarD (q + 15,719)` = `q·43,433,391�
 | `Xf A`, `b4f A` (per prover) | bundle field (census pin `hX`; J7's `jcBi4R`) |
 | `hPb : (jb4Base (b4f A) k).Pb = jcPbJ hR k` | bundle field (pin; `rfl` at `jcBi4R`) |
 | `vd : ∀ q A, A.Bounded q → q < 2^100 → J7DataTQ …` at `aF … (aProj s0 A)` | bundle |
-| `hCen : ∀ q A, … → Pr[RunAcc ∧ ¬ CensusOK] ≤ εCenJ q` at the same families | **other** (finding 23) |
+| `hCen : ∀ q A, … → Pr[RunAcc ∧ ¬ CensusOK] ≤ εCenJ q` at the same families | **other** (FINDING 24) |
 | `ff : FarFactsS` | public fact (S verifier code facts, `KeySep`, IN-C canonicity, count; S instance open) |
 
 `tablesOk` does not occur. Rekey predicate: not fixed by the theorem; `Rm` is a field of the bundle (J7's choice,
-`RmPins` or `rekeyR`), and the census's `Rcen` is its own field; both stay parameters.
+`RmPins` or `rekeyR`), and the census's `Rcen` is its own field; both stay parameters. Coordinator ruling on J7's
+FINDING 23: `Rm := fun _ => false` everywhere; J7b's constructor fixes it, the final theorem keeps `Rm` a bundle field.
 
-### Finding 23 (no FOR VICTOR): the census term at the prover's statement and `q < 2^100` is not built at S
+### FINDING 24 (renumbered by the coordinator; 23 is J7's rekey finding; ruling: ACCEPTED, the lift is this lane's): the census term at the prover's statement and `q < 2^100` is not built at S
 
 `CenCenTSJ.cenJL_le` bounds the census term at a FIXED statement (`iEH (entryAt … s)`, prover of frames only) and asks
 `qa ≤ 2^64`, `qaLater + nVCen + 1 ≤ 2^64`, `TV ≤ 2^64`. The final theorem needs it at `aF … (aProj s0 A)` for every
@@ -1375,6 +1376,14 @@ event (a union over statements).
 
 1. `FarDepSJ`: construct `FinASJ.FarFactsS` at S's deployed families (`RtIncLJ.shdP_IinR`, `jRtI` at `iRL lrV2`,
    `InNdSJ.jInNd_S`, `jIncSqs_S`, `jIncSq_S`, `jIncLen_S`), leaving only `KeySep`, `hcan` as public premises.
-2. Finding 23 (a): the adaptive census at S, `qa < 2^100` (`CenAS`: freeze bridge, `hFirstJ_A` / `hLaterJ_A` twins at
+2. FINDING 24 (a): the adaptive census at S, `qa < 2^100` (`CenAS`: freeze bridge, `hFirstJ_A` / `hLaterJ_A` twins at
    S); then `hCen` disappears.
+   If the lift adds a per-query term `q·u`, post the exact `u`: the condition is `43,433,391 + u ≤ 2^28 =
+   268,435,456` units per query; if it does not fit, FOR VICTOR. (v1's `CenA` adds `u = 1`.)
 3. Optional: split `CenFjSubSJ` and `CenFjChSJ`.
+
+FarDepSJ survey (for item 1): twins needed of `FarDepJ.jRtIV` at `iRL lrV2` (with `RtIncLJ.jInc_opsR` for the
+`hin` field), of `iR_pos`/`iR_decodeIn`/`iR_state` at `iRL lrV2` (check `FamLJ`), of `icsD`/`icsD_pX`/`icsD_rows`/
+`icsD_nIn` from `RtIncLJ.shdP_IinR`/`OpXCSJ.shdP_IinR_pX`, and the decoder bound from `InNdSJ.decInJS_bounded_S`
+(`14,080 ≤ 15,104`, so `hcount` holds). Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity
+`hcan`.
