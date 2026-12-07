@@ -806,3 +806,50 @@ inside the charged `blkU1AlphaBadSet` or has `≤ 2^17` values per block. Note t
 3. Blocks: `readBlock` bridge; 4. cursor/post-loop facts, `TowerClaimsJ`, `HonestCursorJG`; 5. restate at S (see above).
 
 - Session 12: `16cc8f5ae` PlaneTermJ (sj8-g33), root `fddeb0d66`; `8d37aea50` MODEL CORRECTION (CFG-1) (sj8-g34).
+
+## Session 13
+
+Main line merged (up to date). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Item 1: IN-C slot 1, no open input (DONE)
+
+Route as planned in session 12, with one change: the legacy side is at mask row `32` on a GHOST `IncRand`, and the
+two `BlockParams` (`shdVi .. b` and `shdVi .. 32`) are related by a propositional variable count (`inc_slotN1`) and
+`Fin.cast` transport, never by unfolding: a definitional comparison of the two instances unfolds their `define`
+fields (timeouts at 1.6M heartbeats). Lesson for blocks / OUT-C slot 0: never let the elaborator compare two
+`bp`s that differ in a mask row; transport along `slotN` equalities, rewrite row logs through a per-`b` lemma
+(`inc_rowLog`), and rewrite legacy readers through `incCs_a`-style `rfl` lemmas (an `rfl` that compares two `incCs`
+with different `TB` explodes in `mkPcsTable`).
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `d3ab90cca` (+ root `ae13b51f4`) | `SelectedRetargetJ`, `IncSlot1J`, `IncSelJ` | sj8-g35 PASSED (1,292 modules / 46,810 decls, standard axioms; zk_sj8-g35.out SHA-256 `ef135bdd545ba481…`) | below |
+| `f449429d4` | `IncSlot1J`, `IncSelJ` (NV only) | sj8-g36 PASSED (SHA-256 `f2d308c3c38c02a9…`); J10 audit PASS, all three NV STRONG | non-vacuity on owned definitions |
+
+- `SelectedRetargetJ` (generic, reusable for OUT-C slot 0 and the blocks' IO slots): `withRow`;
+  **`privateWords_retarget`** (J's patched words at a slot whose last private table is the selected one ARE the legacy
+  words with that table's mask row moved to any `m`, for a reader agreeing off it and reading it as J's terminal);
+  `tabVals_last_priv`; `stgPrivVals_params_congr`; `facts_cast`, `stgWords_cast` (transport along `n = m`);
+  `standalone_maskArith_of_fun`.
+- `IncSlot1J`: `ghostRnd` (B_in mask rows `32`, `33` constant at the pair's limbs), `PlaneIsEmb`, `bY_plane`,
+  `bY_mask0/1`, `incDefQZC_regeo`, **`inc_slot1_poly_eq`** (J's slot-1 polynomial at mask row `b` = ghost legacy
+  `slotPolyK` at row `32`, re-indexed).
+- `IncSelJ`: `PairsCanon`, `take_pair_canon`; **`loopMaskArith_of_edges_agree`** (the pairs-agree invariant through
+  `advance_pairCounts`); `inc_slot1_maskArith`; `inc_edge_sel_J`; **`inc_cursor_arith_J2`** (the LoopArithmetic and
+  mTrue conjuncts of `hInDet`, no `h1`); `inC_plane_prepare`, **`planeIsEmb_prepare`** (at `ShieldSample.prepare`).
+
+`inc_cursor_arith_J2` premises: sample tables `hA hH hT hm` (by `rfl` at `fromAdmissible`), `hEmb` (public pin), input
+shape `hP hV hx`, `hfit` / `hPl` (from `planeIsEmb_prepare` + `shdU1_blkState_zero`), and **`PairsCanon
+smp.prepared`** (NEW, a coin fact: `d.pairs` canonical; to be discharged from the coin model with `dDraws_coins`).
+
+### Plan (after session 13, item 1)
+
+2. OUT-C. Slots 1-7: priv slots (1, 3) need no invariant (their scalar is `ofK (cubeSum poly + c·G)`); host slots
+   (2, 4) need the J twin of `OutcAccInv`: `cs` / `scalars` lengths `= s`, canonical, and `scalars[k].toK =
+   outcPrivSum k + cs[k].toK · G_k` for `k = 1, 3` (`G_k` = cube sum of J's committed mask). Carry it through
+   `advance` (needs a lemma: `jStSlotProve`'s acc has `cs ++ [c]`, `scalars ++ [D.scalar ..]`, from `slotProve`'s
+   `slotAcc`; both `advance` branches). Generalise `loopMaskArith_of_edges_agree` with an invariant. Legacy facts:
+   `outc_slot{1..7}_arith` at `shdVo .. P.outRow w.v` with `TB` arbitrary (`hwv : w.v = P.verdict`), `jOutAssign`
+   vs `outcCs` off `.inp`. Slot 0: ghost `TB` (data rows = final trajectory plane, mask rows the pair) at row `32`
+   through `privateWords_retarget`; check `BndTableSpec` for the ghost and `shdU1_blkState_last` for the plane.
+3-5 unchanged.
