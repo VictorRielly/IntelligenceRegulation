@@ -654,3 +654,79 @@ False` (privacy lane's pOC on S; must cover the 26 block α sites). `TowerOkJK` 
    pins become facts about pads from the coins (`jInstallSourcePads`); `hFresh` on the privacy lane's pOC.
 
 - Session 10: `712c145ee` MaskTrueStagesJ (sj8-g26); `dc1255a91` ShapeOkJ (sj8-g27); merge seal-tow `3f6f0048b`; `008de3a4b` CompleteS3, `a83cc027a` BlkAlphaSiteJ (sj8-g28); `f16e953ea` HonestDetOkG + CursorJG, `5a1e957b9` guarded covers (sj8-g29); SealedCoverG + SealedFreshG (sj8-g30, see git log); root imports in separate commits.
+
+## Session 11
+
+Main line merged (`docs/zkmatrix-poc/ZK60_DECISIONS.md` only). `claude/seal-tow` (gated `towerOkJK_holdsR`, stow-g12) and
+`claude/seal-priv` (pOC parts 1-5) not merged yet: item 4 needs them, items 1-3 do not.
+
+### Item 1: `LoopArithmetic` and `polyCanon` under the guard
+
+Route: both the `LoopArithmetic` and the `mTrue` conjuncts of `HonestCursorJG` reduce to `MaskTrueJ.LoopMaskArith`
+(per reachable cursor: `ShapeOk` and `SlotMaskArith` at the pair the slot uses); per slot, `SlotMaskArith` at an
+unselected slot comes from the legacy per-slot lemmas through the reader bridge.
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `3476a0bd4` (+ root `a885574ca`) | `LoopArithJ`, `IncSlotsJ` | sj8-g31 PASSED (1,287 modules, standard axioms; zk_sj8-g31.out SHA-256 `5b2cf9db…`) | below |
+| `873d6228b` (+ root `5ef67a79f`) | `IncLoopJ` | sj8-g32 PASSED (1,288 modules, standard axioms; zk_sj8-g32.out SHA-256 `0c996c9d…`) | below |
+| `b0b627b23` | 25 own files, `nonVacuitySpec` only | sj8-g32 PASSED | NV hygiene, below |
+
+- `LoopArithJ`: `slotSum_of_maskArith`, `edgeArith_of_mask`, **`loopArith_of_mask`** (`LoopMaskArith` → `LoopArithmetic` on
+  `loopD`), `loopMaskArith_of_edges`; bridge `stgPrivVals_congr`, **`slotPolynomial_none_eq`** (J's slot polynomial at an
+  unselected slot IS legacy `slotPolyK` for any reader agreeing on the slot's private commitments);
+  **`standalone_maskArith`** (a standalone unselected slot's `SlotMaskArith` from the legacy facts).
+- `IncSlotsJ`: `inc_legacy_facts` (all four IN-C slots, from `inc_slot{0..3}_arith`; slots 1, 2 under
+  `incAlphaBad = false`; slot 1 also `Rp.inp.Valid`, `V = 131072`, admissible tokens); **`inc_polyCanon`** (every IN-C
+  slot); `inc_tabs_noOut` (slots 0, 2, 3 name no `.out` table); `jInAssign_agrees` (J's reader = legacy `incCs` off
+  `.out` at the legacy tables, `claimSem_rows`); `inc_unsel_maskArith`, `inc_edge_unsel`, **`inc_edge_unsel_J`**
+  (`EdgeMaskArith` at slots 0, 2, 3 at EVERY cursor, on `jInAssign`, public pin `embeddingFold = embFoldL`).
+- `IncLoopJ`: `incHead_draws`; `inc_loopMaskArith_J`; **`inc_cursor_arith_J`**: at every IN-C head off the guard, the
+  `LoopArithmetic` and `mTrue` conjuncts of `hInDet`, given ONE open input `h1`: `EdgeMaskArith` at slot 1 (selected,
+  lane `.output`) at every cursor.
+
+### What is left of item 1 (exact)
+
+1. **Selected slots (the plane bridge).** IN-C slot 1, OUT-C slot 0 (lane `.input`, reads `.inp`), and each block's
+   selected slots (`Blk.selected k`). Their private IO word is `OwnedSlot.terminalFor (plane lane) p rho es`'s
+   `value pair` (masked extension of `evalPlaneTable` with the J pair as the own-round mask word), not a table read.
+   Needed: (a) a K-level form of `SelectedTerminal.value` / `evalPlaneTable` (multilinear in the point, linear in the
+   extension challenges) for `IndDegLE`; (b) on the boolean cube with all extension bits `0` it equals the legacy
+   boundary read (`TB` data rows = J's source plane `sourcePlane prepared site`: IN-C `B_in` 2^19 words = legacy
+   `TB` 32 rows of 2^14; bit order `eqW` MSB-first vs `tabMat`), and every IN-C / OUT-C circuit carries the `eq`
+   factor `(1 - prod e)` so the extension-bit-1 points vanish (`cubeSum_split_ext`); so the cube sum equals the legacy
+   one. polyCanon there: `inc_polyCanon` already covers IN-C slot 1.
+2. **OUT-C unselected slots 1-7.** Same route, but kinds `priv` (1, 3) and `host` (2, 4): the host slots' `claimed`
+   reads `acc.scalars` of slots 1, 3, so `EdgeMaskArith` holds only at reachable cursors: needs a J twin of
+   `OutcAccInv` (scalars / cs lengths, canonical, priv sums) carried through `advance`, then `outc_slot*_arith`.
+   Only slot 0 reads `.inp` (J reads `0`), as for IN-C's `.out`.
+3. **Blocks.** Reader bridge `readBlock` (`BlockSources.readLogical` on `SourceWords`) vs legacy `blkU1TAData` /
+   `blkU1THData`; guard `blkAlphaGoodAt` → `blkU1AlphaBad = false` (`blkU1AlphaBadSet_mem_TU1`,
+   `blkU1AlphaBad_eq_true_imp`); legacy `HonestShieldU1BlockArith` / `blkU1_slot_step`.
+
+### Non-vacuity hygiene (coordinator relay of Neon's J10-audit reading, `NV_TRIVIAL`)
+
+This lane's own files with `premises _ := True` (25): `InCoverB`, `InCoverB1`, `InCoverG`, `InCoverG1`, `HonestDetOkB`,
+`HonestDetOkG`, `CursorJ`, `CursorJG`, `HonestSampleData`, `OutCoverB`, `OutCoverB1`, `OutCoverG`, `OutCoverG1`,
+`SealedCoverB`, `SealedCoverG`, `SealedFreshG`, `CompleteS3`, `BlkAlphaSiteJ`, `BlkCoverB1`, `BlkCoverG1`,
+`BlkCoverGK`, `BlkCoverK`, `BlockCommitJ`, `SealedFactsS`, `HonestTowerFacts`. Each now keeps its statement and adds a
+concrete fixture, the stage's installed slot schedule `(m, k, d)` (IN-C / OUT-C / block), with the witness "every
+scheduled slot has degree `≥ 1`" and the failure control "past the schedule the degree is `0`" (closed `decide`).
+Honest limit: for the covers whose statement is a projection of `HonestSampleDetOk*` / `TowerFactsJ`, the fixture is
+the schedule, not a constructed sample (no concrete `ShieldInstance` is cheap to build). The 11 `Tower*` files with
+the same pattern come from `claude/seal-tow` (merged), not this lane.
+Three more files with `premises _ := True` (`BlockRunPub`, `InstalledPremises`, `ShieldSample`) are already on the
+main line (not edited here; existing files).
+
+### Plan (after session 11)
+
+1. Item 1, the plane bridge for the selected slots (IN-C slot 1 first: the open `h1` of `inc_cursor_arith_J`). Data
+   check done on paper: legacy `shdP_incTBData` row `r < 32`, column `col` holds token `(r·16384+col)/4096`, coordinate
+   `(r·16384+col) % 4096` (zero past 3072) of `Rp.inp.emb`; J's `planeWord` holds `state (i/4096, i%4096)` (zero past
+   3072): same flat layout, so the bridge needs `shdU1_blkState .. 0 = emb` and the `eqW` / `tabMat` bit order.
+2. OUT-C: J twin of `OutcAccInv` through `advance`, then slots 1-7 from `outc_slot*_arith`; slot 0 = plane bridge.
+3. Blocks: `readBlock` bridge, guard conversion, `blkU1_slot_step` facts.
+4. Then the per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, item 2 (`TowerClaimsJ`),
+   item 3 (`HonestCursorJG` assembly), item 4 (restate at S, merge `claude/seal-tow` / `claude/seal-priv`).
+
+- Session 11: `3476a0bd4` LoopArithJ + IncSlotsJ, root `a885574ca` (sj8-g31); `873d6228b` IncLoopJ, `b0b627b23` NV hygiene, root `5ef67a79f` (sj8-g32).
