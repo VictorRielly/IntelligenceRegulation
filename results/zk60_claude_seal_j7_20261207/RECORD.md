@@ -516,3 +516,67 @@ Open, in order:
    `ZeroClJ.hcInSd_clZ` from a `cbInSd_coverC`-shaped cover and a `ZeroClJ.cbInSd_coverZ`-shaped cover; the
    reduction lane takes `d.InSat := (InSat ∧ ZeroInJ …) ∨ ¬ CloseInJ …`. Merge `claude/seal-red` once its root import
    is announced gated.
+
+## Session 9
+
+Merged the main line (nothing new) and `claude/seal-red` (`e0e1839f4`, root import of `ZeroClJ`, `OwnLogJ`,
+`SplitJTZ`, gate sred-g17; then its record `c9ee1cac8`). The session was cut once by a Claude Code restart (the first
+check of `GsOkJ` was killed, exit 143; re-run clean).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8fff3fecd` | `JRunSoundClosure/GsOkJ.lean` | sj7-g24 PASSED (554 witnesses) | `66ce632d243b59a85f6601854cab363e30e46c23153f37d6f03f248a1111fbc8` |
+| (next) | root import of `GsOkJ` | root builds | |
+
+### Item 1 (done for the stage windows): `gSJ_ok`'s premises at the covers' stage parameters (`GsOkJ`)
+
+`gSJc`: `GsJ.gSJ` at offset `0` and the covers' stage data: IN-C at header `H` (at J `Rt.hdr.length + 4`), LogUp
+`jcsi_ΛI … H xJ pos` from start `H + 1`, `sshΦIC` / `stgFstIC` (`jCsIOI … endpointClaim`, `ogStage`) from `H + 20`,
+`stgHostIn`; OUT-C at header `hdrO`, LogUp `shd_ΛO … hdrO` from `hdrO + 1`, `sshΦO` / `stgFstO` (`jCsIOO`) from
+`hdrO + 8`, `stgHostOut`. **`gSJc_ok`**: every stage window `WinOK` at `(εSJ s, nSJ N s)`, with every `Rbr`, `VwLoc` and
+position premise discharged by `WinStJ` (`stInLk_hR`, `stOutLk_hR`, `stInSD_hR`, `stOutSD_hR`, `stInLk_hΛ`,
+`stInSD_hΦ`, `stInSD_hF`, `stOutLk_hΛ`, `stOutSD_hΦ`, `stOutSD_hF`, `stLk_ws`, `stDef_ws`, `stDef_wk`). Left: public
+facts (`st c = (kS, …)`, at J `ForestJT.stT_run`; `off kS = 0`; `pos < H + 1`, at J `WinStJ.stIn_rootPos`;
+`pos < hdrO + 8`, the OUT-C cover's `hpos8`; `n0 ≤ H + 20`, `n0 ≤ hdrO + 8`; `StgSame`; `lt ≤ ogStage.lc`;
+`V ≤ 2^17`; `U² = 7`; the stage numbers). `gSJc_root`, `gSJc_ePot` (within `bRJ 267 666`), `gSJc_cap`.
+
+### FINDING 19 (09:25Z): the OUT-C covers' window start is before OUT-C's root
+
+`CBOut.cbOutLk_cover` and `cbOutSd_cover` fix both OUT-C windows' start at `sI = |(Rt.preOps … 26)| = hdrO − 2`
+(their `hsI`, and `hO : |preOps| + 2 = hdrO`). OUT-C's `A` root is absorbed at `hdrO`; `shd_ΛO … hdrO` reads it
+(`RunFSO.jcsf_vwLoc_ΛO` needs `hdrO < n`) and the define polynomials read up to `hdrO + 6`. So `VwLoc sI`, the
+`hstab` premise of `CBOut.winOK_outLk` / `winOK_outSd`, has no proof at `sI = hdrO − 2`: windows placed where the
+covers cover them are not `WinOK`, and windows that are `WinOK` (`GsOkJ`, at `hdrO + 1` / `hdrO + 8`) are not covered
+by the existing covers. `WinCvStL.stOutSDCover` itself allows any `s1, s2 ≤ hdrO + 9`; only the `CBOut` wrappers pin
+`sI`. Constant unchanged. Options:
+(a) twins `cbOutLk_coverS` / `cbOutSd_coverS` in a new file of mine at a start `s ≥ sI` with head count `sH'`
+    (`OKOut … sH' s N`): the proofs reuse `outF_ev`, `bR_start`, `out_parse_eq` (public) and `everSt_from_aux`,
+    `out_w1_to_wRunJ` (private, via `open private`; `out_w1_to_wRunJ`'s `hca` only needs `|pre| ≤ c.a`, which
+    `s ≥ sI` gives); the new piece is the head count: past `zhOut` every OUT-C operation is a one-item head, so
+    `sH' := |zhOut| + (s − sI)` gives `s` items (estimate about 300 lines);
+(b) the same twins with the head-count fact `(heads.take sH').items.length = s` as a named per-output premise (an
+    instance fact, like `hsI`), proved later.
+Recommendation (a). Not FOR VICTOR.
+
+### Field status after session 9
+
+New: the stage components' `WinOK` with every window premise discharged (`GsOkJ.gSJc_ok`). Open, in order:
+1. The whole family's `WinOK` (`HdisJ.wdB_ok` over `WdJ.wdJ_ok` at `gS := gSJc …`, root `JRootT.run`): needs the tower
+   kinds' `WinOK` (`TwOkJ`; left per window: root start, head shape, heads bound, `0 < sHd`, `1 ≤ sEnt`, position
+   order, the bind's root-reader positions) and `nT k .bind < hi k`.
+2. The OUT-C cover twins (FINDING 19).
+3. `hBle`: no concrete census window `WdCen` exists in the tree (only `J7CensusT`'s field); the bound needs `WdCen`
+   (`IsLWinK2` at `ljCsF`), then `RepJ.vTotF_le_win` with `ChgPotJ.cW_le_potU` over `ljCsF`'s skeletons (W2, W3,
+   BASE rounds at their errors; estimate about `3.5·10^6` units against `2^25`).
+4. `chs`/`hwin`/`hpfx` (run chain `CBChs.runHd`; IN-C's single steps are well stepped by `CBStg.cbIn_hok`, so
+   `heads_lp_pfx` applies once IN-C's operations are a prefix of the run's; OUT-C's `headsOut` is well stepped by
+   `OKOut`), then `hcovL`.
+5. Covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`), census data, replay heads, `hBr`, `hcsIO`, `hSide`,
+   `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle.
+
+## Plan for the next session
+
+1. FINDING 19 option (a), unless the coordinator rules otherwise: a file `CBOutS` with `cbOutLk_coverS`,
+   `cbOutSd_coverS` at the `GsOkJ` starts.
+2. `wdB`'s `WinOK` at `gSJc` (a file `WdOkJ`), with `TwOkJ`'s positional premises discharged where J fixes them.
+3. `chs`/`hwin`/`hpfx`, `hcovL`; then `WdCen` and `hBle`; then the covers and the remaining fields.
