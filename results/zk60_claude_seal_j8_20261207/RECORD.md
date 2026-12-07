@@ -443,6 +443,68 @@ The `mTrue` part of item 3 is STOPPED until this is ruled; the other cursor clau
    including the eight header absorbs (`clsHdrOf`) and every Merkle / commitment hash before the site; then
    `squeezeFresh_of_oc`. Multi-session; not started.
 
+## Session 9
+
+Ruling on FINDING 6: option (a) approved as a one-time model correction, with conditions (Rust evidence; the one-line
+change in its own commit; full gate; STOP if more than about 5 existing files or any theorem STATEMENT must change;
+a non-vacuity fixture). Main line merged (already up to date); `claude/seal-tow` has no gated `TowerOkJK` discharge yet.
+
+### FINDING 6, step 1: the deployed prover commits the mask rows' VALUES on `G_512` (confirmed)
+
+All paths under `ops/zkp-mvp/gpu-metal/`:
+- `hashline/src/private_block/protocol.rs:3459` and `hashline/src/private_block/token_io/stage_in.rs:363`: the
+  deployed private-block and IN-C paths commit `M` with `zk::mask_commit_tagged`.
+- `hashline/src/zk.rs:801-875` (`mask_commit_tagged`; untagged twin `mask_commit`, 749-786): for each mask `s` and each
+  part (re, im) the row's MESSAGE is `msg[..len] = CfsMask.coeffs` (+ `MASK_Q` pads), lines 818-822 (fast path) / 852-855; then
+  `ntt.inverse(msg)` (835 on the fast path, 856 on the other), and the result `a_coefs` is the row polynomial's
+  coefficient vector, encoded on the coset (`encode_coeffs_coset`).
+- `zkp-core/src/ntt.rs:54-61`: `forward` maps coefficients to evaluations at `omega^i` (natural order); `inverse` maps
+  evaluations to coefficients. So the committed row polynomial's value at `omega_512^j` is the mask's word `j`.
+- `zkp-core/src/sumcheck.rs:194-199`: `CfsMask.coeffs` are the words `[a_0, a', a_{j,e}..]` the functionals weigh.
+- `hashline/src/zk.rs:1192-1200` (`mask_verify`): the check is `sum over G_512 of q' = Σ θ^i value_i`, i.e. the
+  functionals are read on the rows' values on `G_512` (`Sound.mTrue`).
+Conclusion: the Rust and the `M` opening agree (values); no Rust bug. The Lean `committedMaskWords` (coefficients) was
+the outlier.
+
+### FINDING 6, step 2-3: the edit and the gate
+
+- `ConcreteSlots.lean`: the one line, `committedMaskWords U M s j := (pairK U M (2s) (2s+1)).eval (algebraMap GF K
+  (rootFp 9).toGF ^ j)`. No new import needed (`rootFp` is already in scope). Builds (sj8-b3).
+- Downstream: the only other file that breaks is this lane's own `MaskWordsBridge.lean`, whose negative control
+  `committedMaskWords_ne_mRowKOf` STATES the pre-correction value (`committedMaskWords shdP_U onesM 0 1 = 0`), now false,
+  and whose `nonVacuitySpec.honestAccepts` states `committedMaskWords .. ≠ mRowKOf ..`.
+- Candidate fix for `MaskWordsBridge.lean` (prepared, NOT committed): rename the negative control to
+  `coeffMaskWords_ne_mRowKOf`, stating the pre-correction reading explicitly (`(pairK shdP_U onesM (2*0) (2*0+1)).coeff 1
+  = 0`); add `committedMaskWords_eq_evalMaskWords` (`rfl`) and `committedMaskWords_mkMTable` (the installed words are
+  `mRowKOf` at an honest table); `nonVacuitySpec` now witnesses `committedMaskWords .. onesM 0 1 = mRowKOf ..` (the
+  ruling's item 4 fixture) with the coefficient reading as the failure fixture.
+- Whole-tree gate with both edits: `sj8-g24` PASSED (zk_sj8-g24.out SHA-256
+  `371a06de2ece7796d8479ddbad870b6e3ed2b97d842f2426e3e3c52a0e029169`; standard axioms only). (`sj8-g23` was killed by
+  the session restart, not a failure.) No other existing file needed an edit: every other proof over
+  `ConcreteSlots.slotData` is generic in the mask words.
+- Files that would be touched: `ConcreteSlots.lean` (the one line) and `MaskWordsBridge.lean` (this lane's own file;
+  the statement of its negative control and of its `nonVacuitySpec`). Two files, one theorem statement + one spec.
+- STOPPED under the ruling's condition 3 (a theorem STATEMENT must change). Nothing in `formal/` committed. The diff is
+  saved as `finding6_candidate.patch` in this directory (SHA-256
+  `5874b0d2f0b7d9597e7b4bb306fe7c239a5774eacbd19e2d998547c5528038ec`) and stays uncommitted in the worktree.
+- Request to the coordinator: approve the restated negative control (its whole content was the defect being fixed),
+  then the plan is: commit 1 `MODEL CORRECTION (J8 FINDING 6):` = the ConcreteSlots line only; commit 2 = the
+  MaskWordsBridge restatement; both from the gated tree (re-gate first if the tree moved).
+
+## Plan (after session 9)
+
+1. On approval: the two commits above. Then `mTrue`: design drafted (not written): an invariant
+   `AccTrue R S acc` (every functional in `acc.fs`, `acc.hostFs` has terms below `S` and value = Σ of its terms'
+   `Block.mdot` on `R = mRowKOf S a`); a per-slot step for `ConcreteSlots.slotData` at `M = mkMTable S a ..`
+   (standalone / host sum functionals by `mTrue_sumWeights_eq` + `maskPoly_evalMaskWords`; host terms via
+   `Fp2.toK_neg`/`toK_mul`; eval functional by `scVerify_honest` + `scVerify_fin_eq` + `Slot.terminal_iff`, with per-slot
+   inputs `IndDegLE` of `jF`, the hosted claimed sum, and `(df.poly vals).Canon`); a `slotProve_congr` (slotProve reads
+   `D` only at slot `s`) plus `ownSlotData` terms = `slotData` terms at a selected slot when the plane agrees
+   (`scheduledPlane_agrees`, `patchSelected_idempotent`); then the loop induction over `OwnedSchedule.proveLoop` and the
+   final bridge to `mTrue` via `mTrue_terms_mdot` / `wtOf`.
+2. Block value lists, item 3 bridges, `LoopArithmetic`, `HonestCursorJ`, `TowerClaimsJ` as in the session-8 plan.
+3. `hFresh` on the privacy lane's OC model once it lands.
+
 ## Log
 
 - Session 1: `0d7558fd4` InstalledCover28Fresh (gate sj8-g1 PASSED); `ac615fc23` InstalledCover28FreshSeal (gate
@@ -456,3 +518,4 @@ The `mTrue` part of item 3 is STOPPED until this is ruled; the other cursor clau
 - Session 6: `8e0246425` HonestTowerInputK + `efecf75b0` root (sj8-g15); `efd8bd887` HonestTowerFacts + OutCoverB1 + OutCoverB, `28c6d4e03` root (sj8-g16); `09fe3d01c` BlkCoverK + SealedCoverB + SealedFreshB, `a5ef1a781` root (sj8-g17).
 - Session 7: `f75e413fd` HonestSampleData + `c74d076d8` root (sj8-g18); `7394189b7` SlotArithJ + `a5e342d29` root (sj8-g19); `4618aae3b` CursorJ + SealedFreshS + `e9bfc572c` root (sj8-g20 failed on the module name; sj8-g21 PASSED).
 - Session 8: `082d99373` MaskWordsBridge + SampledCoinsJ + BlockCommitJ + SealedFactsS, `eb8f8d587` root (sj8-g22).
+- Session 9: FINDING 6 Rust evidence (values on `G_512`, confirmed); one-line correction + MaskWordsBridge restatement gated (sj8-g24 PASSED); STOPPED before commit (a theorem statement changes); candidate saved as `finding6_candidate.patch`.
