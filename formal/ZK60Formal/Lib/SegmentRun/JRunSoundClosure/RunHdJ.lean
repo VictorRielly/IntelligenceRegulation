@@ -187,12 +187,12 @@ theorem fxW_off : Link.wRuns 5 [1, 48, 64] 7 = 1 := by decide
 
 /-- The component's non-vacuity (gate convention): `M`'s width is read at one counter only. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := Link.wRuns 5 [1, 48, 64] 6 = 48 ∧ Link.wRuns 5 [1, 48, 64] 7 ≠ 48
+  Fixture := ℕ
+  premises c := c = 6
+  honestAccepts c := Link.wRuns 5 [1, 48, 64] c = 48 ∧ Link.wRuns 5 [1, 48, 64] (c + 1) ≠ 48
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fxW_r1, by rw [fxW_off]; decide⟩
+  ⟨(6 : ℕ), rfl, fxW_r1, by show Link.wRuns 5 [1, 48, 64] 7 ≠ 48; rw [fxW_off]; decide⟩
 
 end NonVac
 
