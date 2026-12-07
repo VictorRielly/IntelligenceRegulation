@@ -21,6 +21,7 @@ import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
+set_option linter.auxLemma false
 set_option maxHeartbeats 1200000
 
 namespace ZK60.Lib.SegmentRun.JRunSoundClosure.CenFjChSJ
@@ -210,7 +211,7 @@ theorem firstJointOCA_chain {L : ℕ} {au : AuOC L} {lr : LeafRule} {oq : OqF L}
       let d_bat0 := G (C.link d_t3 abBatIt)
       let batIts := sqRangeIts (by omega : 48 ≤ L) (some kJoint) 75 551
       let foldDigsL := ((chainSeg C G [] d_eps foldIts).1.filter
-        (fun e => match e.1.1.1 with | .std _ (.squeeze _) => true | _ => false)).map Prod.snd
+        (fun e => FirstJointJCov.sqDigsOf.match_1 (motive := fun _ => Bool) e.1.1.1 (fun _ _ => true) (fun _ => false))).map Prod.snd
       let chIdxDigs := (chainSeg C G [] d_w2 chIdxIts).1.map Prod.snd
       let batDigs := (chainSeg C G [] d_bat0 batIts).1.map Prod.snd
       claimBatch sJ.rowVars sJ.width true [(0, wc.map fun c => (c.terms, c.value))] ws = some (tgt, ts) ∧
@@ -295,7 +296,7 @@ theorem firstJointOCA_chain {L : ℕ} {au : AuOC L} {lr : LeafRule} {oq : OqF L}
             [tgt].flatMap Fp2.toBytes, [fr.fold.maskSum].flatMap Fp2.toBytes,
             some d_eps, pre,
             ((chainSeg C G [] d_eps (foldRoundPairIts (some kJoint) 1 (by omega : 101 ≤ L) pre)).1.filter
-              (fun e => match e.1.1.1 with | .std _ (.squeeze _) => true | _ => false)).map Prod.snd,
+              (fun e => FirstJointJCov.sqDigsOf.match_1 (motive := fun _ => Bool) e.1.1.1 (fun _ _ => true) (fun _ => false))).map Prod.snd,
             some curPr, none, [], none, []⟩) ∧
       (∀ P, (∀ e ∈ P, e.2 = G e.1) → NoCollL P →
         (∀ q ∈ chainSegQs C G outer.state absIts, q ∈ P.map Prod.fst) →
@@ -611,7 +612,7 @@ theorem firstJointOCA_chain {L : ℕ} {au : AuOC L} {lr : LeafRule} {oq : OqF L}
         (opsToIts (some kJoint) (jointChildOps kJoint key shield3bOutJointGeo root ⟨oAnc, oCnt, some key⟩) hb_ch)).2
         (opsToIts (some kJoint) maskOps hb_mk)).2 (squeezeIt (by omega : 48 ≤ L) (some kJoint) 0)))
         (foldRoundPairIts (some kJoint) 1 (by omega : 101 ≤ L) fr.fold.rounds)).1.filter
-        (fun e => match e.1.1.1 with | .std _ (.squeeze _) => true | _ => false)).map Prod.snd =
+        (fun e => FirstJointJCov.sqDigsOf.match_1 (motive := fun _ => Bool) e.1.1.1 (fun _ _ => true) (fun _ => false))).map Prod.snd =
         ZK60.Lib.SegmentRun.JTower.foldDigs (liftH G) fr.fold.rounds
           { state := G (C.link (chainSeg C G [] (chainSeg C G [] (G (C.start i0))
               (opsToIts (some kJoint) (jointChildOps kJoint key shield3bOutJointGeo root ⟨oAnc, oCnt, some key⟩) hb_ch)).2
