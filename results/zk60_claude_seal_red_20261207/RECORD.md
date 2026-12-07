@@ -218,7 +218,14 @@ Gate sred-g5 (see the coordination log for the commit):
   evaluated parts, `εA q ≤ q·2^-100 + 2^-95 + εX q` for every `q`; **`jDeployed_knowledgeSound_A`**:
   `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol …) (q·2^-100 + 2^-95 + εX q)`.
 
-### Exact statement and remaining premises of `jDeployed_knowledgeSound_A`
+Gate sred-g6 (ranged block predicate, after merging the J7 lane's `CtInWR`/`TwinJTR`; see the coordination log):
+- `JRunSoundClosure/AdaptRunJR.lean`: `jrun_closed_q100_AR`, `jrun_closed_q100_A` with `cr`, `hcr` replaced by the spans
+  `lo`, `hi`, `hrg` and `hcovL` read at `CtInWR.ctInWR … cR lo hi k`, so that `hcovL` is constructible. Same bound.
+- `JRunSoundClosure/AdaptDataJR.lean`: `JAdaptRunDataR` (+ `bound`), `JAdaptDeployedDataR`, `jDeployed_runSoundX_AR`,
+  **`jDeployed_knowledgeSound_AR`**: the deployed theorems over the ranged data. These are the ones to instantiate
+  (they match `TwinJTR.J7FixedStmtVerifyDataTR`); the `cr`/`hcr` versions are kept as gated.
+
+### Exact statement and remaining premises of `jDeployed_knowledgeSound_A` (ranged twin `jDeployed_knowledgeSound_AR`: identical, `JAdaptDeployedDataR`)
 
 ```
 theorem jDeployed_knowledgeSound_A (E Jrel) (s0 : ClsStmt Hdr) (εC εX : ℕ → ℝ≥0∞)
