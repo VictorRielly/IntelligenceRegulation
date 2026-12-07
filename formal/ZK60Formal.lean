@@ -1256,6 +1256,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.TowerFirstJCol
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerFirstJoint
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerWire
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerJointTower
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockCol
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerFirstBlock
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestTowerInput
 import ZK60Formal.Lib.SegmentRun.JHonest.OutRetainedHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.JStagePublicFacts
