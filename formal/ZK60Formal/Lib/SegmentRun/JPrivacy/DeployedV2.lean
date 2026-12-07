@@ -6,7 +6,8 @@ Profile J v2 (D109) differs from v1 only in the Merkle leaf of every committed c
 assembles the v2 protocol from the leaf-generic spine (`LeafRuleExec`, `LeafRuleProver`, `LeafRuleRun`) at `lrV2`:
 * the statement's input root is the salted plane commitment (`honestRootS`: Neon's `saltedMerkleEncB` leaves under the
   unchanged `merkleEncB` nodes), and `opensIn` is its opening (`PlaneCommit.OpensS`);
-* the tower keys are `cfg.P₀.towerTags` (a parameter: the v2 instance supplies the v2 opening profile's keys);
+* the configuration is `JDeployedConfigS`: the stage tag, the tower role tags, the tower transcript keys and the run
+  transcript key are pinned to the v2 keys (`DeployedV2Keys.JV2KeysPinned`);
 * **the source RS pads are coins** (`jInstallSourcePads`): the joint source pads and every block's A/H source pads are
   the first rung's row pads of the Level-1 coins, read row by row (the A rows first, then H's), instead of the fixed
   `dBase` words that `jInstallFullSaltedDraws` leaves in place (the privacy lane's source-pad finding; the Rust draws
@@ -21,6 +22,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleRun
 import ZK60Formal.Lib.SegmentRun.JPrivacy.WireVerifyHEndpointBridge
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Keys
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -45,6 +47,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jTeCoinsToEpx jInst
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins jInstallFullSaltedDraws)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Keys (JV2KeysPinned)
 
 /-! ## 1. Source pads from the coins -/
 
@@ -148,17 +151,24 @@ theorem pubAt_tokenRoot (s : ClsStmt Hdr) : (cfg.pubAt s).tokenRoot = s.inRoot :
 
 end JDeployedConfigR
 
+/-- **The deployed v2 configuration**: a rule-`lrV2` configuration whose stage tag, tower role tags, tower transcript
+keys and run transcript key are the pinned v2 keys (`DeployedV2Keys`; every tag keyed, leaf key different from node key,
+which the Rust requires of the salted-column leaf). -/
+structure JDeployedConfigS (Hdr PB Θ : Type) (R : ClassifyRunPublicP shieldS0)
+    extends JDeployedConfigR lrV2 Hdr PB Θ R where
+  hkeys : JV2KeysPinned P₀ key
+
 /-! ## 4. The v2 protocol -/
 
 /-- **The deployed Profile J v2 protocol** (D109) over `JFullSaltedCoins`, `Stmt := Option (ClsStmt Hdr)`: the
-leaf-generic spine at `lrV2`, the salted input plane root, the tower keys `cfg.P₀.towerTags`, and the source pads from
+leaf-generic spine at `lrV2`, the salted input plane root, the pinned v2 keys (`JDeployedConfigS`), and the source pads from
 the coins (`jInstallFullSaltedDrawsS`). -/
 noncomputable def jDeployedShieldProtocolS {Hdr PB Θ : Type}
     (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (R : ClassifyRunPublicP shieldS0)
     (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
     (hIn : R.inp.Valid) (hOut : R.out.Valid)
-    (cfg : JDeployedConfigR lrV2 Hdr PB Θ R)
+    (cfg : JDeployedConfigS Hdr PB Θ R)
     (dBase : ShieldSample.Draws)
     (rJ : JJointFirstRung) (tJ : JJointTailChain)
     (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain) :
@@ -208,7 +218,7 @@ variable {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
   (R : ClassifyRunPublicP shieldS0)
   (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
   (hIn : R.inp.Valid) (hOut : R.out.Valid)
-  (cfg : JDeployedConfigR lrV2 Hdr PB Θ R)
+  (cfg : JDeployedConfigS Hdr PB Θ R)
   (dBase : ShieldSample.Draws)
   (rJ : JJointFirstRung) (tJ : JJointTailChain)
   (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain)
