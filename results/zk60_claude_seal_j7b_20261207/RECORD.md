@@ -197,3 +197,74 @@ does not read `verdict`/`tokenRoot` (`blockVerifierR lr C.H …`), so `J` is con
    from `hdom`, `ev := jcsEv`, the six `aF` families as posted; `Xf A` EXACTLY `xJS U (cd q A …).tg … ((aProj s0
    A).bind (cd q A …).PreOC)` (pin `hXf`), `tg`/`PreOC` from J7c's census data `cd`. Merge `claude/seal-red` (sred-g39)
    first.
+
+## Session 4 (2026-12-07)
+
+Merged `claude/seal-j7` (`7811c6082`, Bat*G, gate sj7-g47) and `claude/seal-j7c` (`4c5d6d0fc`/`7c0f50b11`, SWSide,
+SWInC, gate sj7c-g1) as `acd7c3a3e`/`78674dc69` (no conflict). Main line and `claude/seal-red` had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `acd7c3a3e`, `78674dc69` | merges of `claude/seal-j7` (sj7-g47) and `claude/seal-j7c` (sj7c-g1) | no conflict | |
+| `1a7de9d4f` | `JRunSoundClosure/SBBrS.lean`, `SBPar.lean`, `SBIO.lean`, `SBHBr.lean`, `SBVd.lean` | sj7b-g6 PASSED (AXIOMS OK 1487 modules / 52,764 decls, 754 witnesses) | `a0e158732d40a980894159f7eb90e322e8a85a37873192cd3e0cd2acace33137` |
+| `58c5ce670` | root imports of the five | root builds (sj7b-b13) | |
+
+### Done: item 1, the statement-indexed bridge (`SBBrS`) and `hBr` at S (`SBHBr`)
+
+* `SBBrS.jBr_of_replaysGS`: `JcBrHG` at the families `fun G => Es (σ G) G` from a run schedule `Rt s` per statement and
+  the replays at `Rt (σ G)` (header length per oracle).
+* `SBHBr`: `rtSJ` (S's schedule per statement, `jRtIVL` at `lrV2`, `icsDS`, `rcCx0`), `rtSJ_hdrLen` (statement-free
+  `hdrLenS`), `nBS`, `fHS` (the bundle's first rung `firstS lrV2 · (cfg.pubAt sJ)`), **`vOCS`** (S's recording pass at
+  the prover's output `(s, frames)`; OUT-C decoder `decOut` a parameter), `blkRepS` (`jcBlkRepG_T` at S), `replaysS`,
+  **`hBrS`** (the field `hBr` at S's families, given `hjp`, `hhl`, `hrun`).
+
+### Done: item 2, S's parameter facts (`SBPar`)
+
+`jPkR_cov2`, one-sided `covParamsW16R_geom`/`_define`, `jPkR_geomV1`, `jPkR_defineV1`, `jPkR_hPm`, `jPkR_hgt`,
+`_noLegacy`, `_hgeom`, `_hdefA`, `_hdefH`, `_maskVec`, `_geomL`, `_slots`; `jBlkOpsG_fit` (any later chain);
+`decodeFrameR_ref`; at S: `jpS_P`, `jpS_hM` (MaskOps), `jpS_hJt`, `jpS_hgeom`, `jpS_hdefA/H`, `sRS_hdecS`, `sRS_core`,
+`sRS_hd`, `sRS_hnB` (cap at `jBlkLen`), `sRS_hfitB`. Lesson: a two-sided `rfl` between `covParamsW16R lr` and
+`covParamsW16R lrV1` hit kernel deep recursion at 21 GiB; one-sided `rfl` lemmas against `covParamsW16` fixed it.
+
+### Done: item 3, `hcsIO` (`SBIO`, `SBHBr.hcsIOS`)
+
+`SBIO.opAbs_preOpsG`, `hopsA_of_replays` (hopsA FROM THE SAME REPLAYS as the bridge), `cbHcsIOWGS` (generic tower,
+statement-indexed), `jcCsIO4_ofAcc` (move to any matrix equal on accepted runs); `SBHBr.hcsIOS` at S's families with
+the matrix `jcXW xJ (absOfC …) W …` read from the run prover's log.
+
+### Done: item 4, the constructor (`SBVd`)
+
+`J7RestG` (the bundle's fields without `fH`, `hBr`, `hcsIO`), `J7RestG.toG`, **`vdS`** (any block instances with the
+value equations), **`b4SS`** (`SBInst.b4S` at `jpS cfg sJ`, `hdrLenS`, `jpos := 9`, `vOCS`, `fOutT o0`), `b4SS_hPb`,
+**`vdSS`** (`vdS` at `b4SS`, every value equation discharged). Named inputs of `vdSS`: `D : J7RestG …` and `hX`.
+
+### Named inputs of `SBVd.vdSS` and what remains
+
+Parameters (instance data / public facts, no conclusion): `sJ` (any statement; `jpS`, `fHS` do not depend on it,
+`rfl`), `hhf` (from the header pin, `FarDepSJ.hhf_of_pinS hp`), `decOut` (S's OUT-C decoder by queries: OPEN, a
+rule-`lrV2` twin of `DecIO.decOutOC`; the block replays never read it), `d0`, `o0`, `b4SS`'s instance data (`RD`, `rE`,
+`QE`, `XE4`, `Rm`, `ioIn`, `ioOut`, `msX`, `xJ`), `ixU`.
+
+Named inputs:
+* `D : SBVd.J7RestG (laterChainR lrV2) … (vOCS …) (fHS cfg sJ)`: every field other than `fH`, `hBr`, `hcsIO`. Owners:
+  `hcFirst` (J7, field form at `fH := fHS cfg sJ`, open); `hcInLk`, `hcInSd` (J7c: `SWInC.hcInSd_A` gated, the S covers
+  open), `Xw`/`hSide` (J7c: `SWSide.xwJ`, `hSide_xwJ_J` gated; FINDING J7c-1 pending), `hR_hd`/`hT_hd`/`hrep`/`hposN`
+  (J7c, open, at `vOC := vOCS …`); the window and run fields (reduction lane); `hcOutLk`/`hcOutSd` (J8, open);
+  `hcLater`, `hcM`, `hcSc`, `hcRel`, `hcLk`, `hcIO` at `ev*G (laterChainR lrV2)` (open).
+* `hX : ∀ G, RunAcc … G → X G = jcXW xJ (absOfC (chainEncB …)) (P.bind (vOCS …)) (aF (sES cfg) P) (aF (sRS …) P)
+  (aSg P) G`: the bundle's matrix agrees on accepted runs with J's matrix read from the run prover's log at J's root
+  (the matrix the block instances' IO claims read). Against the final theorem's pin `hXf : Xf A = xJS U cd.tg …
+  ((aProj s0 A).bind cd.PreOC)` this asks the census prefix `cd.PreOC` and the reading `xJ` to give the same table on
+  accepted runs. Posted after this gate (sred-g40, `FinalCSJ2`): `X := XfS … PreOC A = xJS U (tgS cfg) (fit64S hL20)
+  (fitRS hL20) ((aProj s0 A).bind PreOC)` with ONE free replay `PreOC` (to be built, open group (1) of sred-g40); so `hX`
+  asks `xJS … (P.bind PreOC) G = jcXW xJ … (P.bind (vOCS …)) … G` on accepted runs: a design constraint on `PreOC`
+  (natural choice: `PreOC` a prefix of `vOCS`, so the two logs share the cut prefix) and on `xJ`.
+
+## Plan for the next session
+
+1. Merge `claude/seal-red` (sred-g40, `FinalCSJ2`); with the reduction lane fix `PreOC` against `vOCS` and `xJ` so
+   that `hX` holds at `XfS … PreOC` (common-prefix argument of `FourCut.Pfx`/`CBIO`), or report a mismatch as a finding;
+   retarget the assembly at `jDeployedSU_knowledgeSoundF2`.
+2. Assemble `vd` for `FinalCSJ.jDeployedSU_knowledgeSoundF` from `vdSS` at `P := aProj s0 A`, `b4f A := b4SS …`,
+   `hPb := b4SS_hPb`, `vOC := vOCS …` once `D`'s fields are posted (J7 `hcFirst`, J7c items 4-6, J8 OUT covers).
+3. A rule-`lrV2` OUT-C decoder by queries for `decOut` if no other lane owns it.
