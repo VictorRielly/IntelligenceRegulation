@@ -332,3 +332,70 @@ Gate sred-g8 (see the coordination log for the commit):
    run data (`TwinJTR.J7FixedStmtVerifyDataTR` restated at the adaptive run), `hJrel_deployed`, and `hExt`.
 3. Item 4: the final deployed theorem with premises = public facts + J7 bundle fields + `tablesOk`.
 4. Merge `claude/seal-j7` when it lands `hPre_match`/`hPre_w2` in the uniform form (`J7CensusA.hPreM`, `hPreW`).
+
+## Session 5
+
+Merged the main line (nothing new) and `claude/seal-j7` (`WdRunJ`, `WdStgJ`, `WdTwJ`, `WdAsmJ`; clean).
+
+### Finding 11: `hExt` cannot be met at `jDeployedShieldProtocol` (the input opening is the all-columns one)
+
+- `JRelX`'s last conjunct `EpOkP` is `P.opensIn G s (canonWord ∘ e.epW) e.r`. At `jDeployedShieldProtocol`
+  (`WireVerifyHEndpointBridge.lean:239`) that is `ZK60.Exec.opensIn (shdP_cin …)`, i.e. `PlaneCommit.Opens`
+  (`BindingW16.lean:116`): the value is admissible and ALL `N = 2^11 = 2,048` columns of the input tree verify against
+  `s.inRoot`. The verifier checks `256` of them (`epTokenCommit`: `2^8` message columns, rate 1/8; D77a, L48).
+- **Attack [ARGUMENT, not proved in Lean].** Run the honest prover, but put in the input tree, at one column `j*`,
+  the leaf of a changed column. Every check reads only the sampled columns and the row combination, so the receipt is
+  accepted whenever `j*` is not sampled: probability `1792/2048 = 0.875` (`(2047/2048)^256 = 0.8825` if indices can
+  repeat). On acceptance no `(x, r)` opens fully: the other `2,047` columns fix every row polynomial (degree
+  `< n + Q = 512`), so column `j*` of any admissible encoding is the honest one, and its leaf matches only through a
+  hash collision (at most about `q²/2^256`). Every other part of the run is honest, so `Jrel` holds.
+- So `Pr[verify ∧ Jrel ∧ ¬ JRelX] ≥ 0.875 - q²·2^-256`. `FoldXJ` allows at most
+  `q·225,010,284·2^-128 + 1,561,462,294·2^-128 ≈ q·2^-100.25 + 2^-97.46`: it does not fit for any `q < 2^99`.
+- Consequence: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol …)` at `q·2^-100 + 2^-95` is false (the
+  attack defeats every extractor). The `hData` of `jDeployed_knowledgeSound_AR`, `…_AR_d105` and the `hExt` field of
+  `JAdaptDeployedData(R)` cannot all be met. This is L24-1 again (D75 (1)), at J.
+- D77 (1) already ruled the remedy for the classify run's input commitment: it opens when all but at most `e` columns
+  verify, `e` the unique-decoding radius at its largest value; at this commitment `e = 768` (D77a, L48:
+  `2·768 + 256 + 256 = 2,048`; `769` fails).
+
+Options:
+1. **(Recommended; what D77 (1) rules)** State J's knowledge soundness at `JDeployedU.jDeployedShieldProtocolU`:
+   `jDeployedShieldProtocol` with `opensIn := OpensU … 768`. The verifier, prover, statement, receipt and output
+   opening are the same terms (`rfl`); a full opening is still an opening (`jDeployedU_opensIn_of`), so completeness
+   is unaffected. Gated this session, with the deployed theorems restated at it. No code change.
+2. Keep the all-columns opening: J's knowledge soundness cannot be proved.
+
+**FOR VICTOR (decision needed):** confirm that D77 (1) applies to J's deployed instance, so that J's production
+`KnowledgeSound` statement is at `jDeployedShieldProtocolU` (radius-768 input opening). The seal lanes continue on
+option 1 in the meantime; nothing is lost if option 2 is chosen, since the old instance is untouched.
+
+### Finding 12: IN-C's and OUT-C's relations cannot be fixed values at J (amends finding 8)
+
+Finding 8 listed `InSat`, `OutSat` among the values fixed before the prover. At J they read per-prover data:
+`Stages.jcsInRel` reads J's census table (`xJ … ((aProj s0 A).bind PreOC)`) and the endpoint's token words, and
+`jcsOutRel` reads the prover's verdict. They are read from the log instead, as `X` already is (`JrelLogLJ`).
+
+### Proved (gated)
+
+- `JRunSoundClosure/JrelLogLJ.lean`: `JrelJL` (`JrelJ` with `InSatL log o`, `OutSatL log o`), **`hJrel_deployedL`**
+  (the `hJrel` bridge with per-prover stage relations), at J `jInSatL`, `jOutSatL`, `xJ_aProj_eq`, **`jInSat_toL`**
+  (given the per-prover token words are the log-read ones at `G`), **`jOutSat_toL`**.
+- `JPrivacy/JDeployedU.lean`: **`jDeployedShieldProtocolU`**, `jDeployedU_verify`/`_prove`/`_ypub`/`_opensOut`
+  (`rfl`), `jDeployedU_opensIn_some`, `jDeployedU_opensIn_of`, `jDeployedU_knowledgeSound_of_runSoundX`,
+  `JAdaptDeployedDataRU`, `jDeployed_runSoundX_ARU`, **`jDeployed_knowledgeSound_ARU_d105`**
+  (`KnowledgeSound` at the new instance at exactly `q·2^-100 + 2^-95`).
+
+## Plan for the next session
+
+1. `hExt` at `jDeployedShieldProtocolU` (if Victor confirms option 1): the extractor reads the input opening from the
+   prover's log (decode on the columns that open, the `CloseIn` set of `epxOps … log s`), the token words are the
+   decoded ones (`tokL`, the same function as IN-C's `tokX`), and the planes are chosen classically among those that
+   satisfy the classifier's relation at those tokens and the statement's verdict (J's planes witness existence under
+   `JrelJL`). Then `EpOkP` at radius `768` follows from `CloseIn` on the prover's log and the log being true of `G`;
+   the deterministic bridges needed: blocks at `R.blks[k].pub` (`(bi k).Pb`), the carrier/block position maps
+   (`Stages.jcsPlane_agree`), `ypub (some s) = s.verdict`. εX is the far case `Pr[accept ∧ ¬ CloseIn]`
+   (`closeIn_comb_prob`: `N/|Fp2|`, about `2^11` units per query), which fits `xQ`.
+2. The per-prover data constructor (finding 8 with finding 12): `JAdaptRunDataR` as a literal at the fixed `K`, `U`,
+   `ev := jcsEv`, `b4`, `π`, `ix`, with `InSat := fun G => jcsInRel … tokA (xJ …) G`, `OutSat` at the prover's verdict,
+   `hCen` from `J7CensusA.bound` (`hPreM`/`hPreW` named), `hJrel` from `hJrel_deployedL` + `jInSat_toL`/`jOutSat_toL`.
+3. The final theorem (item 3) at `jDeployedShieldProtocolU` once 1 and 2 are in.
