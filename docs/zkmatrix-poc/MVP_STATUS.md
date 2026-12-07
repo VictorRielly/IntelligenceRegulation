@@ -123,6 +123,13 @@ Mac. A request counts as 128 tokens, padding included.
   open is now read: at the value of a public table the model follows the full form, the limit
   named above for R13, now with the same Lean theorems [Nov 27, 10:52 UTC; Nov 28]. The 8B
   next-token profile is a further port that the list does not cover.
+- **Lean proofs, deployed profile J (`w16b6j-dev-v1`, D102 step 7):** the D63 statements are **not yet proved**
+  for J [cross-model audit, Dec 7, 04:22 UTC; `results/zk60_claude_seal_audit_20261207/README.md`]. The
+  assembly `JDeployedSeal.jDeployed_sealed_d105` builds with only Lean's three standard axioms (1,214 modules),
+  and `circuit`, `binding` and the leakage bound are proved outright. But soundness, completeness and zero
+  knowledge each enter as premises that are never constructed. The J8 completeness premise is unsatisfiable as
+  stated. The soundness error used, q·2^-100 + 2^-94, is above D105's 2^-95 constant term. An earlier
+  "sealed" label is withdrawn; work to discharge the premises resumed on Dec 7 (Victor).
 - **Receipt size:** see 2. The D83 target, one installed classifier request under 50 MB, is met by
   a development profile (45.8 MB, measured, independently verified, 97.38 bits checked; its
   revision `/2`, 46.2 MB; the joint boundary commitment J, 31.3 MB, qualified Nov 30 and in its

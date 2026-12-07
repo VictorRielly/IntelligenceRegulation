@@ -1,4 +1,11 @@
 /-
+STATUS (cross-model audit, 2026-12-07; `results/zk60_claude_seal_audit_20261207/README.md`): this file is a
+CONDITIONAL ASSEMBLY, not a proof of the D63 statements for deployed Profile J. Soundness rests on the premises
+`J7FixedStmtVerifyData`, `hStmtReduce` and `hExtractSound`; completeness on `JDeployedSealedAligned` (whose
+`hSqueezeUnif` admits an oracle-dependent bad set and is unsatisfiable as stated); zero knowledge on
+`JDeployedInterleavedDagData`. None of these is constructed in the tree, and the soundness error used here
+(`q * 2^-100 + 2^-94`) is above D105's `2^-95` constant term. Read every "seal" / "closed" below with that in mind.
+
 D102 Step 7 — J9/J10 Unified `ProductionReadyL` Assembly at `WireVerifyH.verifyReceiptH / entryAt`:
 connects `J194DagModelSpec` (243.6M-point 194-tree DAG), J8 non-refusal (`EmittedRunAccept` + `ReleaseRefusal`),
 J7 `KnowledgeSound` at `WireVerifyH.verifyReceiptH / entryAt`, and unconditional `Binding` into the canonical
