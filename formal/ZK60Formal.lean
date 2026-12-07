@@ -1103,6 +1103,11 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCProd
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Later
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Suffix
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1SuffixChain
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1BlockTail
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1BlockPre
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Block
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Joint
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Stage
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
