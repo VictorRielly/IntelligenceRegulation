@@ -1266,6 +1266,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.EvJointA
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenFirstA
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenLaterA
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenA
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FoldXJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.JrelLogJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LkSizeJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ForestJT
 import ZK60Formal.Lib.SegmentRun.JTowerSound.CtInWR
