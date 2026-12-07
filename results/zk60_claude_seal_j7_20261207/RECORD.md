@@ -1090,3 +1090,83 @@ the plan's log (lift from the pass to `Adv.bind vOC` by `RungLogJ.sub_bind_r`). 
 2. The `HpfxJ` twin (rung heads `rungHd` are output-dependent: `hT_hd G k` from the record).
 3. At S's families: `b4` at `jcBi4R` (gives `hPb`), `hcInLk`/`hcInSd` at `epxOpsS` with `InSat` stated (gives `hJ`;
    the leaf-rule reader `InNdSJ.groupReadOCR` is available), `hBr`, `hcsIO`, census data, `hSide`; then the bundle at S.
+
+## Session 18
+
+Merged `claude/seal-red` (`7a93d32f0`: `CenVerSJ`, `CenLatSJ`, `CenLat2SJ`, `CenLat3SJ`, gate sred-g30) as
+`4a2230580`; the main line had nothing new; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `12bfbf3cc` | `JRunSoundClosure/RungFitJ.lean`, `RunFaJ.lean` | sj7-g40 PASSED (698 witnesses, axioms over 1433 modules) | `adb90452aa0d8780950c637166da4616c2d92c3628e5e48964eb87eb593344df` |
+| `87a1700da` | `JRunSoundClosure/RunPassJ.lean`, `RungGJ.lean` | sj7-g41 PASSED (700 witnesses, axioms over 1435 modules) | `fffcd0b66d16d075a33258cd1dc09e909df9abc5b7854014ab3d54751e11b7cf` |
+| `7b6e4e9f5` | `JRunSoundClosure/HpfxTJ.lean` | sj7-g42 PASSED (701 witnesses, axioms over 1436 modules) | `e8bd6b40adb800b3659ef5efb5ffa509b4f7d0d1c9e622ad35c4e80a0cbb4e4f` |
+| `e2e1b12e7` | root imports of the five files | root builds (sj7-b19) | |
+
+### FINDING 22 (resolved in lane; logged 14:47:54Z): `TermW`'s span clause is false at ungated rung heads
+
+`RungHdJ.rungHd` is nonempty whenever block `k`'s terminal part records, whatever happened before block `k`. When an
+earlier block's segment is missing or its frame does not decode, the loop keeps its state, so block `k`'s operations
+start before `lo k` and its bind sits below `lo k`; when an earlier block's frame or tower operations exceed the cap
+`nB j`, the replayed transcript is not the replay of the recorded operations. At such runs, for an oracle without
+collisions, no run chain of length in `[lo k, hi k)` ends at the bind's state, so `TermW` (and `RungTr`) cannot hold.
+Fixed spans cannot repair it (with skipping, block `k + 1`'s bind can sit where block `k`'s does).
+
+Fix taken (a construction choice of this lane, no premise, no bound touched): the rung heads are GATED on a fact of the
+pass's own output, as the block windows are gated by `OKRB` on their header length (`RungGJ.GateR`): block `k`'s
+`JOut` carries at least `lo k` operations, no earlier decoded block was cut (`RunPassJ.NBo`: frame operations within
+`nB j`, per-block operations within `|JOut| + |frame| + nB j`), block `k`'s frame operations are within `nB k`, its
+per-block operations plus 2 end within `hi k`, and every item of them fits the forest under the run key. On an honest
+run every clause holds with `lo := loJ`, `hi := hiJ` (equalities). Gating only empties heads (window bounds, `hdis`,
+`hpfx` are prefix-closed). Alternative not taken: a different span notion (not available with fixed `lo`, `hi`).
+Coordinator to confirm.
+
+### Item 1 (done): the rest of `TermW`, and the rung part of `hcovL`
+
+* `RungFitJ`: **`RmPins R`** (`b6b-tower-parent`, `b6b-outer-profile-key`, `b6b-outer-state`, `b6b-native-rung-parent`
+  not rekey labels; met by `fun _ => false`, NOT by the code's `rekeyR`, which accepts three of them), **`ctx_fits`**,
+  **`anchor_fits`**, **`parent_fits`** at `256 ≤ L`.
+* `RunFaJ`: **`Fa`** (a loop state's transcript is the fresh replay of its operations, whose queries are in `B`'s log),
+  `fa_step`, `frOC_key`, `frOC_counter`, **`inPre_fa`** (premise `hIn`: IN-C's operations within `2 + inLen`;
+  `VInJ.jcIn_full` at J), `blkT_fst`, `blkT_snd`, **`blk_fa`**.
+* `RunPassJ`: `tail_dec`, `loop_dec`, `rec_dec`, `rec_nil`, `NBj`, **`loop_fa`**, **`NBo`**, `out_lists`,
+  **`pass_blk`** (block `k` in `vSingOCT` at `jcBlkOCT`: record `[]`, or its `JOut`, per-block operations, record and
+  a faithful `tM`, all from the pass's output).
+* `RungGJ`: **`GateR`**, **`rungHdG`**, `rungHdG_of`, **`runChain_of_fa`**, `log_lift`, **`termW_J`** (`TermW` at
+  `Adv.bind (vOCJsTG … (some kR) …)` for heads `rungHdG` with start `≥ 1`), **`rungTr_J`**, **`hcovL_JG`** (the
+  bundle's `hcovL` from `WinOK`, the rung roots `cT`, heads gated; `iP = 0`, `iA = 1`, label
+  `keyBytes (some kOpen) ++ "b6b-native-rung-parent"`).
+
+Premises of `hcovL_JG` (public facts or family choices, none carrying a conclusion): `hcR` (run root's start query,
+`ForestJT.stT` at `JRootT.run`), `Ks (some kR)`, `Ks (some kOpen)`, `RmPins Rm`, `256 ≤ L`, `hIn`, the plan and anchor
+roots' start queries (`ForestJT.stT_plan`, `stT_anchor`), `4 ≤ f`, `hi k ≤ f`, rung heads `rungHdG` with start `≥ 1`
+(`GtJ`'s `0 < sHdF k`), `WinOK` on every window, rung roots `cT`. Note: `GateR`'s fit clause needs the run's labels
+(including `b6b-checked-tower-terminal`) not rekey labels of `Rm` for honest runs to pass the gate: `Rm := fun _ =>
+false` gives that (completeness of coverage only; soundness does not need it).
+
+### Item 2 (done, gate sj7-g42): the `HpfxJ` twin
+
+`HpfxTJ`: **`rungHdG_pfx`** (gated heads a prefix of the record's lifted step heads), **`rungHdG_shape`**
+(`HdShape`: `GtJ.gTJ_first_ok`'s `hsh`), **`rungHdG_bnd`** (its `hhb`), **`wdBJ_hpfxT`** (`HpfxJ.wdBJ_hpfx` with block
+`k`'s tower chain `hTfA a k` read from the output; at J `hTfA a k := runHd … (some kOpen) … (a.2.getD k [])`, so
+`hTt` is `rungHdG_pfx` and `hT_hd G k := trI Stp ℓ (hTfA ((Adv.bind vOC).run G) k)`).
+
+Constant unchanged (no bound touched).
+
+### Field status after session 18
+
+Done at J's pass (generic in the leaf, so at S's `vOCJsTG` too): `RungTr` and the rung part of `hcovL` (`hcovL_JG`),
+`hpfx` with output-read tower chains (`wdBJ_hpfxT`), the rung heads' `HdShape` and bounds. Open (item 3): `b4` at
+S's `jcBi4R` (gives `hPb` by `rfl`; needs S's counterpart of `AsmJR.jInstJ` with all `jcBi4R` arguments: `jp`, the
+window prover `A`, `RD`, `rE`/`QE`/`XE4`, `Rm` rows, `ev`, `Xc4`, `msX`, `Pb := jcPbJ hR k`, `Bp`), the IN-C covers
+`hcInLk`/`hcInSd` at `epxOpsS` with `InSat` stated (gives `hJ`), `hBr` (`JcBrH`: block provers accept on every run
+trace and their IO records match), `hcsIO` (`JcCsIO4`), census data, `hSide`, then the bundle at S. Also open from the
+bundle: `hR_hd`/`hT_hd` listings' `hrep`/`hposN` (the tower listing is now `runHd` of the output's record).
+
+## Plan for the next session
+
+1. FINDING 22: get the coordinator's confirmation of the gating (`RungGJ.GateR`).
+2. `b4` at S (`jcBi4R` at S's instance data; `hPb` by `rfl`), then `hBr` and `hcsIO` at that `b4` (FinJ4's `JcBrHAt`,
+   `CBIO.cbHcsIOW`).
+3. The IN-C covers at `epxOpsS` with `InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS` (gives `hJ`), census data,
+   `hSide`; then the bundle at S with its constructor posted.
