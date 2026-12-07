@@ -240,3 +240,67 @@ draws `·401 = 170826`, `IO` `38` draws `·2 = 76` units, all below `2^20`.
 3. `lo` / `hi` and the bind-position fact; `hcovL` by `ctInWR_cov`.
 4. Covers and charges (`hRbud` from the round counts above, `hBle`), then the census data with the reduction lane's
    statement-uniform form.
+
+## Session 5
+
+Merged the main line (nothing new) and `claude/seal-red` (fast-forward to `3066f8115`: `CenA`, `EvJointA`, `CenFirstA`,
+`CenLaterA`, `FoldXJ`, `JrelLogJ`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `ed087c33a` | `JRunSoundClosure/CapFbJ.lean` | sj7-g12 PASSED (1335 modules, 521 witnesses) | `43997d1986b03b9b3005afc24a5f230fc9777ca7ac5c679a4180e83f46bf4556` |
+| `dd0db910a` | root import of `CapFbJ` | root builds | |
+| `2d6685fca` | `JRunSoundClosure/WdBlkJ.lean` | sj7-g14 PASSED (1336 modules, 522 witnesses; sj7-g13 passed before the `fxT` rename) | `c572029347e8836498bb00339af376aabaf7277dddd3b4b15d00b824443d7a6a` |
+| `4175613ba` | root import of `WdBlkJ` | root builds | |
+
+### Item 1 (done): the block first-rung and bind caps (`CapFbJ`)
+
+J's block first rung (`firstRungV2`; the shapes `shpAV2`, `shpHV2`: width `2^20`, `275` checks, code `2^21`, radius
+`524150`): `errR_le_first` / `errR_jfJL_le`: `errR ≤ εJ (.inr (k, .first)) = (2^21 + 1)·2^-128` (fold line binds;
+positions `(1573001/2^21)^275 ≈ 2^-114.1`); `errB_le_bind` / `errB_jfJL_le`: `errB ≤ 2·2^-128` for `wT ≤ 2^60`. So
+`CBTw.winOK_ct`'s and `winOK_bindJ`'s `hε` hold at `εJ`; ConstJ's caps stand; the constant is unchanged (`2^-95.289`).
+
+### Item 2 (part): one block's eight windows (`WdBlkJ`)
+
+`gRunJ` (block `k`'s windows: `M` `wM`, `Lk` `wLk` at export_u1's index types and escape count `35422208`, `Sc` `wSc`
+at `dmax 5`, `Rel` `wDef` over `w16r2RelH` (4 + 1 layers, escape `80`), `IO` `wDef` over one `ioDefSchedJ` (escape
+`1`); tower kinds given), **`gRunJ_ok`** (every window `WinOK`: `hN_u1`, `lkE_u1J`, slot degrees, `jcR4_hdeg` /
+`jcH4_hdeg`, `w16r2RelH_dg`, `ioDefSchedJ_indDeg` discharged), **`gRunJ_cap`** (every cap `≤ εJ (.inr (k, j))`),
+`gRunJ_root`, `hdm_jPk` (slot degrees at `jPk`). With `WdAsmJ.wdJT gS (fun k => gRunJ … (data k) (gT k))`,
+`wdJT_ok`/`wdJT_he`/`wdJT_round`/`wdJT_stab` follow once the tower kinds' `WinOK` (item 3) are supplied.
+Remaining public premises per block: the root start `hc`, `off kB = o`, `0 < nFunctionals` (at J `34`, `jPk_nFun`),
+`jpos < hdrLen`, the certified relation/helper degrees `≤ 80` (`algSp_dg`, `helperU1_dg`), `S = 23` (`jcInst_pr`).
+
+### FINDING (session 5): `b4.A` cannot be the same for every prover (finding 8 vs the covers)
+
+`BlkInst4` carries the block prover `A`; `BlkInst4.atG` keeps it, and every block cover (`CBKindJ.cbM_cover`,
+`cbRel_cover`, `cbLk_cover`, `cbIO_cover`, `cbSc_cover4`; `FirstCtAsm`, `LaterCovW`) needs, at the bundle's
+`bi := jb4At … d.b4 G k`, `hrun : bi.A.run G = f (Ap.run G)` and `hlog : (bi.A.runLog G).2 = (Ap.runLog G).2` for
+the adversary's run prover `Ap`. `JRelD` also reads `bi.A` (`BAcc`, `BSat`, `bcu`, `brt` via `cutsOf … bi.A G`). If
+`b4` is fixed before the prover (reduction finding 8), two adversaries with different block outputs at one `G` cannot
+both meet `hrun`, so the covers are unprovable for all but one prover. The windows themselves (item 2) read the run
+prover, not `bi.A`, and are not affected. Options:
+(a) `JrelJ` takes `bi` as a function of the transcript `(log, statement, frames)`, with `bi.A` the log-replay prover
+    (queries the run log's questions in order, returns the logged output); then `hrun`/`hlog` hold at `G` and the
+    covers' `∀ G'` premises (`hdec`, `hsq`) are about accepted outputs only;
+(b) keep `b4` per prover and have `Jrel` read only what `JRelD` uses of `A` (its log and output at `G`) from the
+    transcript: the same as (a) in effect, done in `JrelLogJ`;
+(c) change `RelInst.JRelD` to read the block cuts from the frames instead of `bi.A` (edits existing files).
+Recommendation: (a)/(b), in the reduction lane's `JrelLogJ`. Not FOR VICTOR (no constant change).
+
+### `J7FixedStmtVerifyDataTR`: field status after session 5
+
+New since session 4: the first-rung and bind caps (`CapFbJ`); every run-root block window `WinOK` at J's schedules
+with caps `≤ εJ` (`WdBlkJ`). Still open, in order: (2b) the assembly `wdJT gS (fun k => gRunJ … (data k) (gT k))`
+with the per-block data from `d.b4 k` (`jp`, `jpos`, `F4`) and `InstGeo.jcInst_pr`; (3) the tower kinds' `WinOK`
+(`winOK_ct`: `henc`, `hdm`, `h2`, `hmca` from `B6bFirstSound.firstCode_facts` at `firstRungV2` with `ptsK` injective,
+`LaterCodeJ.ptsK_inj_of`; `winOK_bindJ`; `winOK_lj`'s `hRl`); (4) `hdis`, `chs`/`hwin`, `hpfx`; (5) `lo`/`hi`,
+`hcovL`; (6) the covers (blocked in form by the session-5 finding on `b4.A`); (7) `hRw`/`hRbud`; (8) `hBle`;
+(9) the census data in the statement-uniform form (`CenA.J7CensusA`: `PreOC` on `(statement, frames)`, `hPreM`, `hPreW`).
+
+## Plan for the next session
+
+1. Item 2b: the assembled family at J (a file `WdJ`): `gB k := gRunJ … ((d.b4 k).jp-data) (gT k)`, `wdJT_ok`, `wdJT_he`,
+   `wdJT_round`, `wdJT_stab`, `wdJT_root` at `rtJ cR cT`, with the stage components `WdStgJ`.
+2. Item 3: `winOK_ct` at `jfJL` on `shpAV2` (`firstCode_facts firstRungV2`, `ptsK_inj_of`), `winOK_bindJ`, `winOK_lj`.
+3. Items 4-5, then 7-8; item 6 after the reduction lane answers the `b4.A` finding; item 9 last.
