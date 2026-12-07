@@ -10,11 +10,11 @@ use super::{
 use crate::field::{Fp, Fp2, GENERATOR, P};
 use std::borrow::Cow;
 use zkp_core::{
-    hashtag::{hasher, HashTag},
+    hashtag::{hasher, HashTag, LeafRule},
     kernel::{launch_ordered_checks, launch_tiles, launch_try_tiles},
     merkle::{Digest, MerkleTree},
     ntt::NttTables,
-    pcs::{coset_powers, hash_columns_keyed, salt_leaf_keyed},
+    pcs::{coset_powers, hash_columns_keyed, hash_columns_salted_keyed, salt_leaf_keyed},
     rng::ZkRng,
     transcript::Transcript,
 };
@@ -30,6 +30,8 @@ pub use tower::{
 };
 
 pub const OPENING_PROFILE: &str = "hashline-zk-mr1/b6b-wide-opening-dev-only/1";
+/// [D109] Salted-column leaf tower opening profile (J v2).
+pub const OPENING_PROFILE_V2: &str = "hashline-zk-mr1/b6b-wide-opening-dev-only/2";
 const DEV_CODE_LOG_LIMIT: u32 = 21;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -89,6 +91,7 @@ pub struct OracleHashKeys {
     pub column: Option<[u8; 32]>,
     pub leaf: Option<[u8; 32]>,
     pub node: Option<[u8; 32]>,
+    pub leaf_rule: LeafRule,
 }
 
 /// Immutable input view of one oracle's raw base-field message and pad rows,
@@ -258,14 +261,27 @@ impl WideOracleCommitter for CpuWideOracleCommitter {
         CpuWideRowEncoder
             .forward_rows(&mut encoded, input.code_log, ntt)
             .map_err(|e| WideCommitError::Backend(e.0))?;
-        let mut leaves = hash_columns_keyed(&encoded, rows, domain, input.keys.column.as_ref());
-        const SALT_TILE: usize = 256;
-        launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
-            let first = tile * SALT_TILE;
-            for (i, leaf) in out.iter_mut().enumerate() {
-                *leaf = salt_leaf_keyed(leaf, &input.salts[first + i], input.keys.leaf.as_ref());
+        let leaves = match input.keys.leaf_rule {
+            LeafRule::TwoStep => {
+                let mut leaves = hash_columns_keyed(&encoded, rows, domain, input.keys.column.as_ref());
+                const SALT_TILE: usize = 256;
+                launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
+                    let first = tile * SALT_TILE;
+                    for (i, leaf) in out.iter_mut().enumerate() {
+                        *leaf = salt_leaf_keyed(leaf, &input.salts[first + i], input.keys.leaf.as_ref());
+                    }
+                });
+                leaves
             }
-        });
+            LeafRule::SaltedColumn => {
+                if input.keys.leaf.is_none() {
+                    return Err(WideCommitError::Geometry(
+                        "SaltedColumn leaf rule requires a keyed leaf domain".into(),
+                    ));
+                }
+                hash_columns_salted_keyed(&encoded, rows, domain, input.salts, input.keys.leaf.as_ref())
+            }
+        };
         let tree = MerkleTree::build_keyed(leaves, input.keys.node.as_ref());
         Ok((encoded, tree))
     }
@@ -344,7 +360,7 @@ enum Role {
 }
 
 impl Role {
-    fn tag(self) -> HashTag {
+    fn tag_with_rule(self, leaf_rule: LeafRule) -> HashTag {
         let role = match self {
             Self::A => "source-a",
             Self::H => "source-h",
@@ -354,7 +370,14 @@ impl Role {
             Self::W4 => "switch-w4",
             Self::BaseMask => "switch-base-mask",
         };
-        HashTag::for_profile(&format!("{OPENING_PROFILE}/{role}"))
+        match leaf_rule {
+            LeafRule::TwoStep => HashTag::for_profile(&format!("{OPENING_PROFILE}/{role}")),
+            LeafRule::SaltedColumn => {
+                let tag = HashTag::for_profile(&format!("{OPENING_PROFILE_V2}/{role}"));
+                debug_assert_eq!(tag.leaf_rule(), LeafRule::SaltedColumn);
+                tag
+            }
+        }
     }
 }
 
@@ -390,6 +413,7 @@ pub struct Shape {
     pads: usize,
     checks: usize,
     code_log: u32,
+    leaf_rule: LeafRule,
 }
 
 impl Shape {
@@ -420,7 +444,16 @@ impl Shape {
     }
 
     pub fn hash_tag(self) -> HashTag {
-        self.role.tag()
+        self.role.tag_with_rule(self.leaf_rule)
+    }
+
+    pub fn leaf_rule(self) -> LeafRule {
+        self.leaf_rule
+    }
+
+    fn with_leaf_rule(mut self, leaf_rule: LeafRule) -> Self {
+        self.leaf_rule = leaf_rule;
+        self
     }
 
     fn new(
@@ -451,6 +484,7 @@ impl Shape {
             pads: policy.words_per_row,
             checks: policy.sample_count,
             code_log,
+            leaf_rule: LeafRule::TwoStep,
         };
         if matches!(role, Role::W2 | Role::W3) && (rows < 2 || s.fold_mask_words() > width) {
             return Err(Error::Geometry);
@@ -605,6 +639,14 @@ impl Geometry {
     pub fn first_fold_rounds(&self) -> usize {
         self.row_variables
     }
+
+    /// [D109] Select the leaf-hashing rule on `A`, `H`, and `W2` shapes.
+    pub fn with_leaf_rule(mut self, leaf_rule: LeafRule) -> Self {
+        self.a = self.a.with_leaf_rule(leaf_rule);
+        self.h = self.h.with_leaf_rule(leaf_rule);
+        self.w2 = self.w2.with_leaf_rule(leaf_rule);
+        self
+    }
 }
 
 struct Oracle {
@@ -691,8 +733,7 @@ impl Oracle {
         encoder
             .forward_rows(&mut encoded, shape.code_log, ntt)
             .map_err(|_| Error::Backend)?;
-        let tag = shape.role.tag();
-        let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+        let tag = shape.hash_tag();
         let mut salts = Vec::new();
         salts
             .try_reserve_exact(size)
@@ -700,13 +741,25 @@ impl Oracle {
         // Preserve the contiguous RNG draw stream. Salting and all column
         // hashes are pure once these words and the key are fixed.
         salts.resize_with(size, || coins.salt());
-        const SALT_TILE: usize = 256;
-        launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
-            let first = tile * SALT_TILE;
-            for (i, leaf) in out.iter_mut().enumerate() {
-                *leaf = salt_leaf_keyed(leaf, &salts[first + i], tag.leaf_key());
+        let leaves = match tag.leaf_rule() {
+            LeafRule::TwoStep => {
+                let mut leaves = hash_columns_keyed(&encoded, rows, size, tag.column_key());
+                const SALT_TILE: usize = 256;
+                launch_tiles(&mut leaves, SALT_TILE, |tile, out| {
+                    let first = tile * SALT_TILE;
+                    for (i, leaf) in out.iter_mut().enumerate() {
+                        *leaf = salt_leaf_keyed(leaf, &salts[first + i], tag.leaf_key());
+                    }
+                });
+                leaves
             }
-        });
+            LeafRule::SaltedColumn => {
+                if tag.leaf_key().is_none() {
+                    return Err(Error::Geometry);
+                }
+                hash_columns_salted_keyed(&encoded, rows, size, &salts, tag.leaf_key())
+            }
+        };
         let tree = MerkleTree::build_keyed(leaves, tag.node_key());
         Ok(Self {
             shape,
@@ -744,11 +797,12 @@ impl Oracle {
             .try_reserve_exact(size)
             .map_err(|_| Error::Allocation)?;
         salts.resize_with(size, || coins.salt());
-        let tag = shape.role.tag();
+        let tag = shape.hash_tag();
         let keys = OracleHashKeys {
             column: tag.column_key().copied(),
             leaf: tag.leaf_key().copied(),
             node: tag.node_key().copied(),
+            leaf_rule: tag.leaf_rule(),
         };
         let input = OracleCommitInput {
             base_rows,
@@ -806,15 +860,32 @@ fn authenticate(shape: Shape, root: &Digest, at: usize, opening: &Column) -> Res
     {
         return Err(Error::Geometry);
     }
-    let tag = shape.role.tag();
-    let mut hash = hasher(tag.column_key());
+    let tag = shape.hash_tag();
     for &word in &opening.words {
         if word.0 >= P {
             return Err(Error::NonCanonical);
         }
-        hash.update(&word.to_bytes());
     }
-    let leaf = salt_leaf_keyed(hash.finalize().as_bytes(), &opening.salt, tag.leaf_key());
+    let leaf = match tag.leaf_rule() {
+        LeafRule::TwoStep => {
+            let mut hash = hasher(tag.column_key());
+            for &word in &opening.words {
+                hash.update(&word.to_bytes());
+            }
+            salt_leaf_keyed(hash.finalize().as_bytes(), &opening.salt, tag.leaf_key())
+        }
+        LeafRule::SaltedColumn => {
+            if tag.leaf_key().is_none() {
+                return Err(Error::Geometry);
+            }
+            let mut hash = hasher(tag.leaf_key());
+            hash.update(&opening.salt);
+            for &word in &opening.words {
+                hash.update(&word.to_bytes());
+            }
+            *hash.finalize().as_bytes()
+        }
+    };
     if !MerkleTree::verify_path_keyed(root, at, &leaf, &opening.path, tag.node_key()) {
         return Err(Error::Authentication);
     }

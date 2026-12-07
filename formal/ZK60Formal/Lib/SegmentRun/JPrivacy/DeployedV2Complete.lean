@@ -5,7 +5,7 @@ Release safety and honest opening of the deployed Profile J v2 protocol `jDeploy
 prover publishes `(some stmt, .ok fs)`, the protocol's verifier accepts `fs`, the statement carries the model's verdict,
 `fs` has the 28 segments, the input commitment opens to the input (salted plane, `PlaneCommit.OpensS`) and the output
 commitment opens. The ingredients are twins of the v1 lemmas:
-* `verifiedPublicViewR_accepts`, `shieldReceiptR_accepts`, `receiptFromAdmissibleR_accepts`: the v2 prover publishes
+* `verifiedPublicViewR_accepts`, `shieldReceiptRC_accepts`, `receiptFromAdmissibleRC_accepts`: the v2 prover publishes
   only frames its own verifier `verifyReceiptR` accepted;
 * `verifyReceiptR_segments`: accepted frames are 28 segments (`accept_trace`);
 * `verifyReceiptR_first_irrel`, `verifyReceiptR_shieldPublicR_withH`: the verifier does not read the instance's own
@@ -43,6 +43,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleProver hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRunC hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 hiding nonVacuitySpec nonVacuity
 open private publish stageSteps from ZK60Formal.Lib.SegmentRun.JHonest.WireVerify
 
@@ -68,26 +69,26 @@ theorem verifyReceiptR_segments (H : HIn → Dig) (V : PublicInstance PublicBloc
   exact (accept_trace V.entry (runStepsR lr H V) (ZK60.J.Run.jBlockSteps H V.blocksAt) (stageSteps H V)
     (wireBlockTowerR lr H V) (wireJointTowerR lr H V) blocks frames h).elim fun checked => checked.hsegs
 
-theorem shieldReceiptR_accepts {Θ : Type} (P : NativeWiring.ShieldInstance) (R : PublicRunData PublicBlock)
-    (L : ∀ c, LocalReadyR lr Θ (shieldPlanR lr P) c) (s : NativeWiring.NativeSample)
-    (frames : List JRunInterface.Frame) (h : shieldReceiptR lr P R L s = .ok frames) :
+theorem shieldReceiptRC_accepts {Θ : Type} (P : NativeWiring.ShieldInstance) (R : PublicRunData PublicBlock)
+    (L : ∀ c, LocalReadyR lr Θ (shieldPlanRC lr P) c) (s : NativeWiring.NativeSample)
+    (frames : List JRunInterface.Frame) (h : shieldReceiptRC lr P R L s = .ok frames) :
     verifyReceiptR lr P.H (shieldPublicR lr P R) frames = some () := by
-  unfold shieldReceiptR at h
+  unfold shieldReceiptRC at h
   split at h
   · cases h
   · split at h
     · cases h
     · exact (verifiedPublicViewR_accepts lr P.H _ _ frames h).2
 
-theorem receiptFromAdmissibleR_accepts {Θ : Type} (P : NativeWiring.ShieldInstance) (R : PublicRunData PublicBlock)
-    (L : ∀ c, LocalReadyR lr Θ (shieldPlanR lr P) c)
+theorem receiptFromAdmissibleRC_accepts {Θ : Type} (P : NativeWiring.ShieldInstance) (R : PublicRunData PublicBlock)
+    (L : ∀ c, LocalReadyR lr Θ (shieldPlanRC lr P) c)
     (hR : ShieldU1Run P.statement) (hWeights : ∀ b ∈ P.statement.blks, b.pub.Valid)
     (hIn : P.statement.inp.Valid) (hOut : P.statement.out.Valid)
     (tok : shieldS0.Tok → ℕ) (hv : classifySpecP P.statement tok = some P.verdict) (d : ShieldSample.Draws)
     (frames : List JRunInterface.Frame)
-    (h : receiptFromAdmissibleR lr P R L hR hWeights hIn hOut tok hv d = .ok frames) :
+    (h : receiptFromAdmissibleRC lr P R L hR hWeights hIn hOut tok hv d = .ok frames) :
     verifyReceiptR lr P.H (shieldPublicR lr P R) frames = some () ∧ frames.length = segments := by
-  have hv' := shieldReceiptR_accepts lr P R L _ frames h
+  have hv' := shieldReceiptRC_accepts lr P R L _ frames h
   exact ⟨hv', verifyReceiptR_segments lr P.H _ frames hv'⟩
 
 /-- The v2 verifier does not read the blocks' first-rung readers (twin of
@@ -211,7 +212,7 @@ theorem jDeployedS_prove_ok_verifies (hRValid : R.Valid) (G : QB Lq → Dig) (to
       have hvv : v' = v := Option.some.inj (hv'.symm.trans hv)
       subst hvv
       dsimp only at h2
-      exact receiptFromAdmissibleR_accepts lrV2 _ _ _ _ _ _ _ _ _ _ fs h2
+      exact receiptFromAdmissibleRC_accepts lrV2 _ _ _ _ _ _ _ _ _ _ fs h2
   have hver : (verifyReceiptHR lrV2 (liftH G) (cfg.pubAt stmt)
       (entryAt cfg.baseEntry cfg.domain cfg.key cfg.hw stmt) fs).isSome = true := by
     have e := verifyReceiptR_shieldPublicR_withH lrV2 (liftH G) cfg.P₀.H
@@ -262,12 +263,23 @@ theorem map_uniform_ofK_c0 :
 theorem climbS_nil_fixture (G : QB 64 → Dig) (d : Dig) :
     (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d [] = d := rfl
 
-def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (G : QB 64 → Dig) (d : Dig),
-    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d [] = d
+/-- An all-one digest. -/
+def ncOneDigS : Dig := ⟨List.replicate 32 1, by simp⟩
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, climbS_nil_fixture⟩
+/-- **Failure fixture.** On a one-sibling path the climb asks the node hash: under the all-zero oracle it ends at the
+zero digest, not at the start. -/
+theorem climbS_one_fixture :
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb (fun _ => zeroDig) 0 ncOneDigS [ncOneDigS] ≠ ncOneDigS := by
+  show zeroDig ≠ ncOneDigS
+  decide +kernel
+
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := List Dig
+  premises path := path = []
+  honestAccepts path := (∀ (G : QB 64 → Dig) (d : Dig),
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d path = d) ∧
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb (fun _ => zeroDig) 0 ncOneDigS [ncOneDigS] ≠ ncOneDigS
+
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨[], rfl, climbS_nil_fixture, climbS_one_fixture⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Complete

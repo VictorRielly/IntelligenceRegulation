@@ -291,13 +291,13 @@ theorem ncMap_not_bounded1 : ¬ (ocMap (hq (L := 64)) [qlNcQ, qlNcQ]).Bounded 1 
   exact h1 zeroDig
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := (∀ G : QB 64 → Dig, (ocMap (hq (L := 64)) [qlNcQ, qlNcQ]).run G = [liftH G qlNcQ, liftH G qlNcQ])
-    ∧ (ocMap (hq (L := 64)) [qlNcQ, qlNcQ]).Bounded 2 ∧ ¬ (ocMap (hq (L := 64)) [qlNcQ, qlNcQ]).Bounded 1
+  Fixture := HIn
+  premises q := q = qlNcQ
+  honestAccepts q := (∀ G : QB 64 → Dig, (ocMap (hq (L := 64)) [q, q]).run G = [liftH G q, liftH G q])
+    ∧ (ocMap (hq (L := 64)) [q, q]).Bounded 2 ∧ ¬ (ocMap (hq (L := 64)) [q, q]).Bounded 1
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fun G => by rw [ocMap_run]; simp only [List.map_cons, List.map_nil, hq_run],
+  ⟨qlNcQ, rfl, fun G => by rw [ocMap_run]; simp only [List.map_cons, List.map_nil, hq_run],
     ocMap_bounded _ 1 _ (fun _ _ => hq_bounded _), ncMap_not_bounded1⟩
 
 end NonVac

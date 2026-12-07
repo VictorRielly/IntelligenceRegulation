@@ -4,6 +4,8 @@ The deployed Profile J v2 protocol `jDeployedShieldProtocolS` (part 4 of 4 of th
 Profile J v2 (D109) differs from v1 only in the Merkle leaf of every committed column (one keyed query
 `H(tag.leaf; salt ‖ column bytes)`) and, for the tower roles, in the hash keys (the v2 opening profile). This file
 assembles the v2 protocol from the leaf-generic spine (`LeafRuleExec`, `LeafRuleProver`, `LeafRuleRun`) at `lrV2`:
+* the block prover refuses when the block LogUp `α` hits a table value, as the deployed prover does
+  (`LeafRuleRunC`: `shieldPlanRC`, `receiptFromAdmissibleRC`, refusal predicate `shieldBad`);
 * the statement's input root is the salted plane commitment (`honestRootS`: Neon's `saltedMerkleEncB` leaves under the
   unchanged `merkleEncB` nodes), and `opensIn` is its opening (`PlaneCommit.OpensS`);
 * the configuration is `JDeployedConfigS`: the stage tag, the tower role tags, the tower transcript keys and the run
@@ -21,6 +23,7 @@ verifier endpoint shape (`verifyReceiptHR lrV2`).
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleRun
+import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleRunC
 import ZK60Formal.Lib.SegmentRun.JPrivacy.WireVerifyHEndpointBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Keys
 
@@ -47,6 +50,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jTeCoinsToEpx jInst
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins jInstallFullSaltedDraws)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRunC hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Keys (JV2KeysPinned)
 
 /-! ## 1. Source pads from the coins -/
@@ -129,7 +133,7 @@ structure JDeployedConfigR (lr : LeafRule) (Hdr PB Θ : Type) (R : ClassifyRunPu
   hdr : Hdr
   refusedStmt : ClsStmt Hdr
   localReadyAt : (H : HIn → Dig) → (s : ClsStmt Hdr) →
-    ∀ c, LocalReadyR lr Θ (shieldPlanR lr { P₀ with H := H, verdict := s.verdict, tokenRoot := s.inRoot }) c
+    ∀ c, LocalReadyR lr Θ (shieldPlanRC lr { P₀ with H := H, verdict := s.verdict, tokenRoot := s.inRoot }) c
 
 namespace JDeployedConfigR
 
@@ -203,7 +207,7 @@ noncomputable def jDeployedShieldProtocolS {Hdr PB Θ : Type}
       have hv' : classifySpecP P.statement tok = some P.verdict := by
         rw [hStmt]
         exact hv
-      (some stmt, receiptFromAdmissibleR lrV2 P (cfg.runDataAt h stmt) (cfg.localReadyAt h stmt)
+      (some stmt, receiptFromAdmissibleRC lrV2 P (cfg.runDataAt h stmt) (cfg.localReadyAt h stmt)
         hR' hW' hIn' hOut' tok hv' (jInstallFullSaltedDrawsS dBase cs))
   verify G _ st rc :=
     match st, rc with
@@ -251,11 +255,11 @@ theorem idealBaseWords_length_fixture (p : Fin 2 → Fin 3 → shdP_K) : (idealB
   simp [idealBaseWords, List.ofFn_succ]
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ p : Fin 2 → Fin 3 → shdP_K, (idealBaseWords p).length = 6
+  Fixture := Fin 2 → Fin 3 → shdP_K
+  premises p := p = fun _ _ => 0
+  honestAccepts p := (idealBaseWords p).length = 6 ∧ (idealBaseWords p).length ≠ 5
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, idealBaseWords_length_fixture⟩
+  ⟨fun _ _ => 0, rfl, idealBaseWords_length_fixture _, by rw [idealBaseWords_length_fixture]; decide⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.DeployedV2

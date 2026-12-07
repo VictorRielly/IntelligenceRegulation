@@ -226,14 +226,14 @@ theorem ncCommit_refused {lr : LeafRule} {L : ℕ} (lo : LeafOC lr L) (tags : Ro
   simp [h]
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := 4 * 1 + 4 = 8 ∧ ∀ (tags : Role → MTag) (s : Shp) (uWords : ℕ) (source : SourceRows)
+  Fixture := ℕ
+  premises n := n = 4
+  honestAccepts n := n * 1 + n = 8 ∧ ∀ (tags : Role → MTag) (s : Shp) (uWords : ℕ) (source : SourceRows)
     (salts : ℕ → Dig), sourceRowsOkWith s uWords source = false →
       commitRowsWithOC (lrV2OC (L := 64)) tags s uWords source salts = .ret none
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, ncCommitBd, fun tags s uWords source salts h => ncCommit_refused _ tags s uWords source salts h⟩
+  ⟨(4 : ℕ), rfl, ncCommitBd, fun tags s uWords source salts h => ncCommit_refused _ tags s uWords source salts h⟩
 
 end NonVac
 

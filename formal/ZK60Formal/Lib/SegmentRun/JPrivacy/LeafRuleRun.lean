@@ -575,11 +575,11 @@ theorem planStepR_done {Ω Source Wide : Type} (lr : LeafRule) (P : WireRun.Plan
     (s : WireRun.RunState Source) : planStepR lr P .done ω s = .error () := rfl
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (P : WireRun.Plan Unit Unit Unit) (s : WireRun.RunState Unit),
-    planStepR lrV2 P .done () s = .error ()
+  Fixture := Cursor
+  premises c := c = .done
+  honestAccepts c := ∀ (P : WireRun.Plan Unit Unit Unit) (s : WireRun.RunState Unit),
+    planStepR lrV2 P c () s = .error ()
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, fun P s => planStepR_done lrV2 P () s⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨.done, rfl, fun P s => planStepR_done lrV2 P () s⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun

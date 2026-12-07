@@ -1436,6 +1436,190 @@ kernel void k_hash_merge(device const uint *cvs [[buffer(0)]],
     for (uint i = 0; i < 8; i++) { leaves[j * 8 + i] = right[i]; }
 }
 
+// ------------------------------------------- [D109] single-query salted column leaves
+// Profile J v2: leaf[j] = BLAKE3_keyed(K_leaf, salt[j][32] || col_bytes(col j)).
+// Since salt is 32 bytes (4 u64 slots = half a 64-byte BLAKE3 block), every 8-byte
+// slot s = chunk * 128 + blk * 8 + t maps cleanly to salts[j] for s < 4 and
+// enc[(s - 4) * nn + j] for 4 <= s < 4 + rows.
+inline void b3_load_block_salted(device const ulong *enc, device const uint *salts,
+                                 ulong rows, ulong nn, ulong j,
+                                 ulong chunk, uint blk, thread uint *w) {
+    ulong s0 = chunk * 128UL + ulong(blk) * 8UL;
+    for (uint t = 0; t < 8; t++) {
+        ulong s = s0 + ulong(t);
+        if (s < 4UL) {
+            uint idx = uint(s);
+            w[2 * t]     = salts[j * 8UL + 2u * idx];
+            w[2 * t + 1] = salts[j * 8UL + 2u * idx + 1u];
+        } else {
+            ulong e = s - 4UL;
+            ulong v = e < rows ? enc[e * nn + j] : 0UL;
+            w[2 * t]     = uint(v & 0xFFFFFFFFUL);
+            w[2 * t + 1] = uint(v >> 32);
+        }
+    }
+}
+
+kernel void k_hash_cols_salted(device const ulong *enc [[buffer(0)]],
+                               device const uint *salts [[buffer(1)]],
+                               device uint *leaves [[buffer(2)]],
+                               constant HashArgs &args [[buffer(3)]],
+                               uint gid [[thread_position_in_grid]]) {
+    ulong j = ulong(gid);
+    if (j >= args.nn) { return; }
+    ulong rows = args.rows;
+    ulong nn = args.nn;
+    uint kw[8];
+    uint base_flags = args.keyed != 0 ? KEYED_HASH : 0u;
+    for (uint i = 0; i < 8; i++) { kw[i] = args.keyed != 0 ? args.key[i] : B3_IV[i]; }
+
+    ulong total = 32UL + rows * 8UL;                // salt (32 B) || column bytes
+    ulong n_chunks = (total + 1023UL) / 1024UL;     // >= 1
+    uint stack[B3_STACK * 8];
+    uint sp = 0;
+    uint block[16];
+    uint cv[8];
+
+    for (ulong c = 0; c + 1 < n_chunks; c++) {
+        for (uint i = 0; i < 8; i++) { cv[i] = kw[i]; }
+        for (uint blk = 0; blk < 16; blk++) {
+            b3_load_block_salted(enc, salts, rows, nn, j, c, blk, block);
+            uint fl = base_flags | (blk == 0 ? CHUNK_START : 0u) | (blk == 15 ? CHUNK_END : 0u);
+            uint nxt[8];
+            b3_compress(cv, block, c, 64u, fl, nxt);
+            for (uint i = 0; i < 8; i++) { cv[i] = nxt[i]; }
+        }
+        ulong total_chunks = c + 1;
+        while ((total_chunks & 1UL) == 0UL) {
+            sp -= 1;
+            uint pb[16];
+            for (uint i = 0; i < 8; i++) { pb[i] = stack[sp * 8 + i]; pb[8 + i] = cv[i]; }
+            uint nxt[8];
+            b3_compress(kw, pb, 0UL, 64u, base_flags | PARENT, nxt);
+            for (uint i = 0; i < 8; i++) { cv[i] = nxt[i]; }
+            total_chunks >>= 1;
+        }
+        for (uint i = 0; i < 8; i++) { stack[sp * 8 + i] = cv[i]; }
+        sp += 1;
+    }
+
+    ulong c = n_chunks - 1;
+    ulong chunk_bytes = total - c * 1024UL;
+    uint n_blocks = uint((chunk_bytes + 63UL) / 64UL);
+    for (uint i = 0; i < 8; i++) { cv[i] = kw[i]; }
+    for (uint blk = 0; blk + 1 < n_blocks; blk++) {
+        b3_load_block_salted(enc, salts, rows, nn, j, c, blk, block);
+        uint fl = base_flags | (blk == 0 ? CHUNK_START : 0u);
+        uint nxt[8];
+        b3_compress(cv, block, c, 64u, fl, nxt);
+        for (uint i = 0; i < 8; i++) { cv[i] = nxt[i]; }
+    }
+    uint last = n_blocks - 1;
+    b3_load_block_salted(enc, salts, rows, nn, j, c, last, block);
+    uint out_cv[8];
+    for (uint i = 0; i < 8; i++) { out_cv[i] = cv[i]; }
+    uint out_block[16];
+    for (uint i = 0; i < 16; i++) { out_block[i] = block[i]; }
+    ulong out_counter = c;
+    uint out_len = uint(chunk_bytes - ulong(last) * 64UL);
+    uint out_flags = base_flags | (last == 0 ? CHUNK_START : 0u) | CHUNK_END;
+
+    while (sp > 0) {
+        uint ocv[8];
+        b3_compress(out_cv, out_block, out_counter, out_len, out_flags, ocv);
+        sp -= 1;
+        for (uint i = 0; i < 8; i++) { out_block[i] = stack[sp * 8 + i]; out_block[8 + i] = ocv[i]; }
+        for (uint i = 0; i < 8; i++) { out_cv[i] = kw[i]; }
+        out_counter = 0UL;
+        out_len = 64u;
+        out_flags = base_flags | PARENT;
+    }
+
+    uint root[8];
+    b3_compress(out_cv, out_block, 0UL, out_len, out_flags | ROOT, root);
+    for (uint i = 0; i < 8; i++) { leaves[j * 8 + i] = root[i]; }
+}
+
+kernel void k_hash_chunk_salted(device const ulong *enc [[buffer(0)]],
+                                device const uint *salts [[buffer(1)]],
+                                device uint *cvs [[buffer(2)]],
+                                device uint *leaves [[buffer(3)]],
+                                constant HashArgs &args [[buffer(4)]],
+                                uint2 gid [[thread_position_in_grid]]) {
+    ulong j = ulong(gid.x);
+    ulong c = ulong(gid.y);
+    ulong rows = args.rows, nn = args.nn;
+    if (j >= nn) { return; }
+    ulong total = 32UL + rows * 8UL;
+    ulong n_chunks = (total + 1023UL) / 1024UL;
+    if (c >= n_chunks) { return; }
+    uint kw[8];
+    uint base_flags = args.keyed != 0 ? KEYED_HASH : 0u;
+    for (uint i = 0; i < 8; i++) { kw[i] = args.keyed != 0 ? args.key[i] : B3_IV[i]; }
+    ulong chunk_bytes = min(1024UL, total - c * 1024UL);
+    uint n_blocks = uint((chunk_bytes + 63UL) / 64UL);
+    uint cv[8];
+    for (uint i = 0; i < 8; i++) { cv[i] = kw[i]; }
+    uint block[16];
+    for (uint blk = 0; blk < n_blocks; blk++) {
+        b3_load_block_salted(enc, salts, rows, nn, j, c, blk, block);
+        bool last = blk + 1 == n_blocks;
+        uint len = last ? uint(chunk_bytes - ulong(blk) * 64UL) : 64u;
+        uint fl = base_flags | (blk == 0 ? CHUNK_START : 0u) | (last ? CHUNK_END : 0u) | ((last && n_chunks == 1) ? ROOT : 0u);
+        uint nxt[8];
+        b3_compress(cv, block, c, len, fl, nxt);
+        for (uint i = 0; i < 8; i++) { cv[i] = nxt[i]; }
+    }
+    if (n_chunks == 1) {
+        for (uint i = 0; i < 8; i++) { leaves[j * 8 + i] = cv[i]; }
+    } else {
+        for (uint i = 0; i < 8; i++) { cvs[(c * nn + j) * 8 + i] = cv[i]; }
+    }
+}
+
+kernel void k_hash_merge_salted(device const uint *cvs [[buffer(0)]],
+                                device uint *leaves [[buffer(1)]],
+                                constant HashArgs &args [[buffer(2)]],
+                                uint gid [[thread_position_in_grid]]) {
+    ulong j = ulong(gid);
+    ulong rows = args.rows, nn = args.nn;
+    if (j >= nn) { return; }
+    ulong n_chunks = (32UL + rows * 8UL + 1023UL) / 1024UL;
+    if (n_chunks <= 1) { return; }
+    uint kw[8];
+    uint base_flags = args.keyed != 0 ? KEYED_HASH : 0u;
+    for (uint i = 0; i < 8; i++) { kw[i] = args.keyed != 0 ? args.key[i] : B3_IV[i]; }
+    uint stack[B3_STACK * 8];
+    uint sp = 0;
+    uint cv[8];
+    for (ulong c = 0; c + 1 < n_chunks; c++) {
+        for (uint i = 0; i < 8; i++) { cv[i] = cvs[(c * nn + j) * 8 + i]; }
+        ulong total_chunks = c + 1;
+        while ((total_chunks & 1UL) == 0UL) {
+            sp -= 1;
+            uint pb[16];
+            for (uint i = 0; i < 8; i++) { pb[i] = stack[sp * 8 + i]; pb[8 + i] = cv[i]; }
+            uint nxt[8];
+            b3_compress(kw, pb, 0UL, 64u, base_flags | PARENT, nxt);
+            for (uint i = 0; i < 8; i++) { cv[i] = nxt[i]; }
+            total_chunks >>= 1;
+        }
+        for (uint i = 0; i < 8; i++) { stack[sp * 8 + i] = cv[i]; }
+        sp += 1;
+    }
+    uint right[8];
+    for (uint i = 0; i < 8; i++) { right[i] = cvs[((n_chunks - 1) * nn + j) * 8 + i]; }
+    while (sp > 0) {
+        sp -= 1;
+        uint pb[16];
+        for (uint i = 0; i < 8; i++) { pb[i] = stack[sp * 8 + i]; pb[8 + i] = right[i]; }
+        uint nxt[8];
+        b3_compress(kw, pb, 0UL, 64u, base_flags | PARENT | (sp == 0 ? ROOT : 0u), nxt);
+        for (uint i = 0; i < 8; i++) { right[i] = nxt[i]; }
+    }
+    for (uint i = 0; i < 8; i++) { leaves[j * 8 + i] = right[i]; }
+}
+
 // ------------------------------------------- M6: the Fiat-Shamir step on the device
 // zkp-core `transcript.rs` on one thread, byte for byte.
 // - The message is at most one BLAKE3 chunk (1024 bytes): every block is
