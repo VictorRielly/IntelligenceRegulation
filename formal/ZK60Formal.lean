@@ -1051,6 +1051,9 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.WireVerifyHEndpointBridge
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedProductionReady
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedSeal
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDagWitnessObstructions
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SaltAwareHiding
+import ZK60Formal.Lib.SegmentRun.JPrivacy.RelaxedChainSpec
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedSaltDagWitness
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
