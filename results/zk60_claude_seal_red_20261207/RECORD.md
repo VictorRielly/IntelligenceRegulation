@@ -1078,3 +1078,77 @@ Note for J7: `hJ` (input of `hExt_le_farSU`) needs the bundle's IN-C token words
    J7 posts them: `jfa_far_adaptS` at them (`jfa_far_depS`, `nD = 15,104` via item 1 above).
 3. The final theorem at `jDeployedShieldProtocolSU` against `TwinJTT.J7FixedStmtVerifyDataTT` (merged after sred-g27):
    adaptive families as `AdaptDataJRB` did, `hExt` by `hExt_le_farSU` + `jfa_far_depS`, census at `lr` (J7 open item 2).
+
+## Session 17
+
+Merged `claude/seal-j7` (`69e9cc976`, fast-forward; it carries `claude/seal-priv` through `44c107ecf`); the main line had
+nothing new.
+
+### Item 1 (gated): `nD` at S, by closed evaluation
+
+Gate sred-g28 PASSED (1502 source modules, 685 witnesses, AXIOMS OK 1418 modules / 50,926 declarations; output SHA-256
+`ad9cefc0cd3bd1d45eb1f1ec220bf36b0da3e439ac35aab743d9340fa9a5f8f5`), commit `622828461` (`InNdSJ`, `CenXSJ`), root
+imports `302098759` (root builds, sred-b18).
+
+- `JRunSoundClosure/InNdSJ.lean`: the IN-C decoder at a leaf rule by queries: `groupReadOCR` (`_run`: `= groupReadR lr
+  (liftH G) …`), `inBR bd g i = (bd + depth)·count`, `groupReadOCR_bounded`, `decInOCgR` (`_run`: `=
+  decodeInstalledJInBytesR lr (liftH G) …`), **`decInJS`** (the shaped decoder `DecIO.jDecInOC` at `groupReadOCR`),
+  **`decInJS_run`** (`= DecIO.shapeIn Vi p (decodeInstalledJInR lr (liftH G) …)`), **`decInJS_bounded`**. Counts at
+  S's IN-C verifier by per-field lemmas on ABSTRACT arguments (`incVAtR_pub/geo/blk/ed`, `incVAt_*`, `bp_draws`,
+  `rcIncPart_incVAtR`, `jInStageGeom_incVAtR`) then `rw [shdP_incVR, shdP_incV]`: **`rcIncPart_R`**, `jInStageGeom_R`,
+  **`jIncLen_S`** (`602`), **`jIncSqs_S`**, **`jIncSq_S`**, `jInNd_R_v1` (at `bd = 2` the sum IS v1's `15,104`),
+  **`jInNd_S`** (`14,080` at `bd = 1`), **`jInNd_S_le`** (`≤ 15,104`), **`decInJS_bounded_S`** (S's shaped decoder
+  asks at most `14,080`).
+- Lesson (kernel): a direct `rfl` between `shdP_incVR …` and `shdP_incV …` field projections (or their `jInStageGeom`)
+  hit kernel deep recursion at 22 GiB (sred-b16): the kernel compares the two structures field by field, including the
+  opening-check closures. Fix: `rfl` only against a VARIABLE (`(incVAtR … pub …).pub = pub`), then chain.
+
+So `nD` at S is `14,080` (Neon's export agrees: SaltedColumn `14,080`, `−1,024` leaf savings). Used as an upper bound in
+the existing fold: `jfa_far_adaptS` at `q = qa + 15,719` (its `hq` is `≤`), so the far term stays `jfxEpsFarD (qa +
+15,719)` and the constant `7,163,982,166` units. (Folding at `qa + 14,695` would lower it; not needed.)
+
+### Item 2 (census at a leaf rule): layers 1 and 2 gated
+
+- `JRunSoundClosure/CenXSJ.lean` (gated with item 1): the salted twin of `JTowerSound.LaterXCol`: `encS`,
+  **`authenticateR_opensS`**, `colXS`, `wXS`, **`xLatS`**, **`xLatUS`**, **`xPair0S`**, **`XEvS`**, **`xEvS_bound`**
+  (v1's `xEv_bound` constant, from `SaltXJ.sOpenX_fail_run`), **`wXS_of_auth`**, `laterColsR_getD` (any `lr`),
+  **`laterColsS_link`**, **`baseS_link`**. New named premise vs v1: the salted fit `32 + 8·lanes ≤ L` per role.
+- `JRunSoundClosure/CenSrcSJ.lean`: gate sred-g29 PASSED (1503 source modules, 686 witnesses, AXIOMS OK 1419 modules /
+  50,943 declarations; output SHA-256 `c4045a43930b3dd11a0358dc168b9716e62809222c9bee0bf001dde5e5de1e99`), commit
+  `23d2cf1aa`, root import `41b851610` (root builds, sred-b20): `xSrcS`, `xSrcUS`, **`jointSrcVS`**,
+  **`jointSrcUS`** (the census matrix at S is `jointSrcFlat U (jointSrcVS …)`), **`srcColsS_link`**, **`Vw2AS`**,
+  `vw2AS_nil`, **`vw2AS_of_auth`**, **`XwLS`**, **`xwLS_bound`** (v1's `xwL_bound` constant), `xEvS_of_none`.
+
+### The census port: map and plan (read-only survey this session)
+
+The v1 leaf reaches `KnowJT.jcs_census_bound_J7_tight` through ~8 interfaces; everything else is a statement-level
+twin (proofs never look inside the leaf) or leaf-free (`jopen_bound`, `hlink`, the forest `R_J`/`Ks_J`/`forestJ1`,
+tracers, decoders, chain segments, RBR and window machinery):
+
+1. `authenticate_opensV` -> `authenticateR_opensS` (done); 2. `role_auth_eq_extracted`/`wXL_of_auth` -> `wXS_of_auth`
+(done); 3. `XEv`/`xEv_bound` -> `XEvS`/`xEvS_bound` (done); 4. extractors (done); 5. `laterCols_link`/`base_link`
+(done); 6. `xSrc`/`jointSrcV`/`srcCols_link`, `Vw2A`/`vw2A_of_auth`, `XwL`/`xwL_bound` (layer 2); 7. query coverage
+`jcFoldPathOC_climbQs_mem`, `jcAuthOC_openQs_mem`, `jcSrcColsOC_chain` (FirstJointJCov 7959-8122, 8044-9118): twin at
+`auLeaf lrV2OC.oc`; 8. the forest needs only "a leaf query is not a squeeze" (`sqCount_jcAuthOC` via
+`isSqQ_of_msg_len_ne`, message length `≠ 47`; at v2 the leaf message is `32 + 8·lanes`, still `≠ 47`).
+
+`iJT` unfolds in exactly two places (`FirstJointJ.joint_first_of_runTrace`, `LaterJointJ.joint_later_of_runTrace`)
+through `adaptJT_verify`, `jointTower_verifyDecoded`, `jointVerifyX_ok_iff`, `firstJoint_eq_some_iff`, then
+`laterChain_`/`replay_`/`verifyBase_eq_some_iff`: these need `lr` twins (and J7's `iJTL lr`).
+
+Size: FirstJointJCov ~550 leaf-specific lines, ~3,200 statement-level twin lines (`firstJointOC` and its run/bounded/
+chain lemmas, `jfCheckV`, `BadBind`/`BadFirst` statements via `jointSrcV`, `Ev_joint`, `jointFirstBad_sub_ev_joint`),
+~6,500 leaf-free; the later chain ~350 leaf-specific (done or layer 2) and ~1,600 statement-level. Estimate: 3-5
+sessions. Recommended route: make the `FirstJointJCov` OC layer generic in `au : TwRung.AuOC L` and in a table
+extractor, so the v1 file becomes an instance (`auLeaf_v1`), rather than a 10k-line copy.
+
+## Plan for the next session (replaces the session-16 plan)
+
+1. The `lr` twins of the verifier unfoldings
+   (`jointVerifyXR_ok_iff`, `firstJointR_eq_some_iff`, `laterChainR_`/`replayR_`/`verifyBaseR_eq_some_iff`), generic
+   in `lr`, with `_eqV1` checks.
+2. The later rungs at S: `LaterRootQueries`/`LaterFactsE` with salted `openQs`, `lj_link`, `side_*`, `lj_sides` at
+   `XwLS`, `hLaterJ_inst` at S taking the joint family through a link premise `JT G = (J7's iJTL lrV2 …) G`.
+3. The first rung: `FirstJointJCov` OC layer generic in `au` (see above), then `hFirstJ_inst_tight` at S.
+4. `J7CensusTS` (twin of `CenDataJT.J7CensusT`: `hF` at `replayR`/`verifyBaseR`, `hPre_w2` at `Vw2AS`, `X :=
+   jointSrcFlat U (jointSrcVS …)`), `cenJL_le` at `RunG.εCenJ qa`; then the final theorem at SU.
