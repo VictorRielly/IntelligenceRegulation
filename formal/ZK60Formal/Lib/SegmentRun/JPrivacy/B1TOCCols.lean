@@ -8,7 +8,7 @@ it committed earlier. Their twins re-ask every authentication query at the commi
 * `authGA`, `authGB`, `authG` (the authentication's two guards, decided on the opened column alone), **`authPsG`**
   (the positions when the guards pass, none otherwise: the list's length is always the authentication's query count,
   `authOC_queries_length`), `foldPath_queries_length`;
-* **`authOC_reaskOkG`** (honest at the guarded list), `ColOk` (the column is the honest opening of the committed tree:
+* **`authOC_reaskOkG`** (honest at the guarded list), `OpenOk` (the column is the honest opening of the committed tree:
   `opening_colOk` from `B1TOCAuth.opening_spec`);
 * `colsPs`, **`laterColsOC_reaskOk`**: the column loop's twin `reaskL (colsPs …) (laterColsOC …)` is honest;
 * `baseColsPs`, **`baseColsOC_reaskOk`**: the BASE loop's twin, data tree and mask tree at their own offsets.
@@ -108,14 +108,14 @@ theorem authOC_queries_length (G : QB L → Dig) (tags : Role → MTag) (s : Shp
     rfl
 
 /-- The column is the honest opening at `pos` of the tree committed over `enc` with `salts` (stored levels `lv`). -/
-def ColOk (enc : List (Array Fp)) (salts : ℕ → Dig) (s : Shp) (lv : List (Array Dig)) (pos : ℕ) (col : Col) : Prop :=
+def OpenOk (enc : List (Array Fp)) (salts : ℕ → Dig) (s : Shp) (lv : List (Array Dig)) (pos : ℕ) (col : Col) : Prop :=
   pos < s.domain ∧ col.words = enc.map (fun row => vget row pos) ∧ col.salt = salts pos ∧
     ∀ u < col.path.length, (lv.getD u #[])[sibI (pos / 2 ^ u)]? = col.path[u]?
 
-/-- **The honest opening is `ColOk`.** -/
+/-- **The honest opening is `OpenOk`.** -/
 theorem opening_colOk (od : OracleData) (pos : ℕ) (col : Col)
     (h : ZK60.Lib.SegmentRun.JHonest.ProverCommit.opening od pos = some col) :
-    ColOk od.rows od.salts od.shape od.tree pos col :=
+    OpenOk od.rows od.salts od.shape od.tree pos col :=
   opening_spec od pos col h
 
 /-- **The guarded twin of an authentication is honest** at an honest opening. -/
@@ -124,7 +124,7 @@ theorem authOC_reaskOkG (G : QB L → Dig) (tags : Role → MTag) (s : Shp) (roo
     (hc : ∀ i < s.domain, (OC.queries G (leafF lo (tags s.role) enc salts i)).length = c) (h64 : 64 ≤ L)
     (pos off : ℕ) (col : Col) (log : List (QB L))
     (hlog : ∀ x q, (OC.queries G (treeOC lo (tags s.role) s enc salts))[x]? = some q → log[off + x]? = some q)
-    (hcol : ColOk enc salts s ((treeOC lo (tags s.role) s enc salts).run G) pos col) :
+    (hcol : OpenOk enc salts s ((treeOC lo (tags s.role) s enc salts).run G) pos col) :
     ReaskOk G (authPsG c s off pos col ((treeOC lo (tags s.role) s enc salts).run G))
       (authOC lo tags s root pos col) log := by
   unfold authPsG
@@ -136,7 +136,7 @@ theorem authOC_reaskOkG (G : QB L → Dig) (tags : Role → MTag) (s : Shp) (roo
 /-- The leaf count at an honest column is the tree's leaf count. -/
 theorem colLeaf_length (G : QB L → Dig) (tag : MTag) (s : Shp) (enc : List (Array Fp)) (salts : ℕ → Dig) (c : ℕ)
     (hc : ∀ i < s.domain, (OC.queries G (leafF lo tag enc salts i)).length = c) (lv : List (Array Dig)) (pos : ℕ)
-    (col : Col) (hcol : ColOk enc salts s lv pos col) :
+    (col : Col) (hcol : OpenOk enc salts s lv pos col) :
     (OC.queries G (colLeafOC lo tag col.words col.salt)).length = c := by
   rw [hcol.2.1, hcol.2.2.1]
   exact hc pos hcol.1
@@ -161,7 +161,7 @@ theorem laterColsOC_reaskOk (G : QB L → Dig) (tags : Role → MTag) (T : Trans
     (hlog : ∀ x q, (OC.queries G (treeOC lo (tags T.src.role) T.src enc salts))[x]? = some q →
       log[off + x]? = some q) :
     ∀ xs : List (ℕ × Opened),
-      (∀ x ∈ xs, ColOk enc salts T.src ((treeOC lo (tags T.src.role) T.src enc salts).run G) x.1 x.2.col) →
+      (∀ x ∈ xs, OpenOk enc salts T.src ((treeOC lo (tags T.src.role) T.src enc salts).run G) x.1 x.2.col) →
       ReaskOk G (colsPs c T.src off ((treeOC lo (tags T.src.role) T.src enc salts).run G) xs)
         (laterColsOC lo tags T root point xs) log
   | [], _ => reaskOk_of_queries_nil G _ _ log rfl
@@ -200,8 +200,8 @@ theorem baseColsOC_reaskOk (G : QB L → Dig) (tags : Role → MTag) (s : Shp) (
     (hlogM : ∀ x q, (OC.queries G (treeOC lo (tags (s.withRole .baseMask).role) (s.withRole .baseMask) encM saltsM))[x]?
       = some q → log[offM + x]? = some q) :
     ∀ xs : List (ℕ × BaseCol),
-      (∀ x ∈ xs, ColOk enc salts s ((treeOC lo (tags s.role) s enc salts).run G) x.1 x.2.data ∧
-        ColOk encM saltsM (s.withRole .baseMask)
+      (∀ x ∈ xs, OpenOk enc salts s ((treeOC lo (tags s.role) s enc salts).run G) x.1 x.2.data ∧
+        OpenOk encM saltsM (s.withRole .baseMask)
           ((treeOC lo (tags (s.withRole .baseMask).role) (s.withRole .baseMask) encM saltsM).run G) x.1 x.2.mask) →
       ReaskOk G (baseColsPs c s offD offM ((treeOC lo (tags s.role) s enc salts).run G)
           ((treeOC lo (tags (s.withRole .baseMask).role) (s.withRole .baseMask) encM saltsM).run G) xs)
@@ -232,19 +232,19 @@ end Base
 section NonVac
 
 /-- The fixture's shape: role `a`, no rows (no lane), four leaves. -/
-def ncShp : Shp := ⟨.a, 0, 0, 0, 0, 2⟩
+def ncColShp : Shp := ⟨.a, 0, 0, 0, 0, 2⟩
 
 /-- A column with no word and a path of `k` entries. -/
 def ncCol (k : ℕ) : Col := ⟨[], zeroDig, List.replicate k zeroDig⟩
 
 /-- **Fixture**: a passing column at position `2` gets the positions `2`, `5`, `6`. -/
 theorem ncPass (lv : List (Array Dig)) (hlv : lv = [Array.replicate 4 zeroDig, Array.replicate 2 zeroDig]) :
-    authPsG 1 ncShp 0 2 (ncCol 2) lv = [2, 5, 6] := by
+    authPsG 1 ncColShp 0 2 (ncCol 2) lv = [2, 5, 6] := by
   subst hlv
   decide
 
 /-- **Failure control**: a column whose path is one level short fails the guard and gets no position. -/
-theorem ncShort (lv : List (Array Dig)) : authPsG 1 ncShp 0 2 (ncCol 1) lv = [] := by
+theorem ncShort (lv : List (Array Dig)) : authPsG 1 ncColShp 0 2 (ncCol 1) lv = [] := by
   unfold authPsG
   rw [if_neg (by decide)]
 
@@ -253,7 +253,7 @@ control: a column with a short path gets none. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := List (Array Dig)
   premises lv := lv = [Array.replicate 4 zeroDig, Array.replicate 2 zeroDig]
-  honestAccepts lv := authPsG 1 ncShp 0 2 (ncCol 2) lv = [2, 5, 6] ∧ authPsG 1 ncShp 0 2 (ncCol 1) lv = []
+  honestAccepts lv := authPsG 1 ncColShp 0 2 (ncCol 2) lv = [2, 5, 6] ∧ authPsG 1 ncColShp 0 2 (ncCol 1) lv = []
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨_, rfl, ncPass _ rfl, ncShort _⟩
