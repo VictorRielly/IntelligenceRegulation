@@ -1292,3 +1292,115 @@ top-level `have` needs lemma statements carrying that context. Not split this se
   (with `set_option linter.auxLemma false`), or close with `<;> rfl` after `rw` (default transparency).
 - `jointSrcVS` does not take `U`; `K` is implicit and must be given (`(K := K)`) where no expected type fixes it.
 - Ambiguity `halvesEquiv` (`Exec` vs `FirstJointJCov`): qualify as `FirstJointJCov.halvesEquiv`.
+
+## Session 20
+
+Merged `claude/seal-j7` (`96812cb79`: `RungFitJ`, `RunFaJ`, `RunPassJ`, `RungGJ`, `HpfxTJ`, sj7 g40-g42) at `7b81ed0b9`;
+the main line had nothing new.
+
+### Item 5: the final deployed theorem at SU
+
+Gate sred-g35 PASSED (1533 source modules, 716 witnesses, AXIOMS OK 1449 modules / 51,709 declarations; output SHA-256
+`604ad8f4a5fbeff023db83d6b0ce50d53481c6aa8ff4fc4cf0336059246378aa`), commit `3e5d3918c`, root imports `9e041e3a3`
+(root builds, sred-b55).
+
+**`FinalSJ.jDeployedSU_knowledgeSound`**: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocolSU …)
+(fun q => q·2^-100 + 2^-95)`. No `hStmtReduce`, no `hExtractSound`.
+
+How the two premises are replaced:
+- **Statement choice**: J's run relation is taken at S's families READ AT THE PROVER'S OWN STATEMENT
+  (`FinASJ.aF f (aProj s0 A)`, `f ∈ {sES, sRS Ics, sBS, sIS, sBTS, sJTS}`), so the run bound applies to the adaptive
+  prover directly; acceptance gives `RunAcc` there pointwise (`FinASJ.aRunAccS`). No reduction to a fixed statement.
+- **Extraction**: `JRunSoundX` with the run relation `True` (it never enters `KnowledgeSound`), extractor
+  `JDeployedSUX.extSU`; per prover the bad event splits into `verify ∧ ¬ JRelD` (run bound) and
+  `verify ∧ JRelD ∧ ¬ JRelX` (`hExt_le_farSU`, `hJ` from `planesOk_of_jrelD`), then the far case. So finding 8
+  (`Jrel` fixed before the prover) is moot: every relation datum (`X`, `b4`, `InSat`, `OutSat`) may depend on the prover.
+
+Files (all under `JRunSoundClosure/`):
+- `RunGBSJ.lean`: `haccJGB`, `jrunRelGB`, **`jrunClosedGQ`**: J7's generic chain (`RunG`) for a prover of ANY output
+  type `β`, free run frames `segs`, and `qa < 2^100` (`hq64` replaced by `bV + nV + 1 ≤ 2^63`; bound gains `3·qa·u`).
+- `BundleSJ.lean`: **`J7DataTQ`** (J7's `J7FixedStmtVerifyDataTT` with `β`, `segs`, `vOC : β → OC`, `hV` in place of
+  `hq64`; every other field identical), **`jrunTQ_le`**, **`jrunTQ_le_εJB`** (`≤ εJB 3909225842 qa + 3·qa·u` given the
+  census term `≤ εCenJ qa`), **`J7DataTQ.ofTT`** (any TT bundle with `bV + nV + 1 ≤ 2^63` is a TQ bundle).
+- `FinASJ.lean`: S's statement-indexed families, `aF`, `aSg`, `acc_split`, **`aRunAccS`**, **`FarFactsS`**
+  (`jfa_far_adaptS`'s premises at S's families as one structure of public facts), **`farSU_le`**
+  (`Pr[verify ∧ ¬ CloseInJS] ≤ jfxEpsFarD (q + 15,719)`), **`foldSU`**.
+- `FinalSJ.lean`: `sOfA`, `tokA`, `ZA`, `ClA`, **`InSatA`**, **`OutSatA`**, `jDeployedSU_opensOut_acc`, **`badSU_le`**,
+  **`jDeployedSU_knowledgeSound`**.
+
+Numbers: `εJB 3909225842 q + 3q·u + jfxEpsFarD (q + 15,719)` = `q·43,433,391·u + 7,163,982,166·u ≤ q·2^-100 + 2^-95`
+(`foldSU`; constant ≈ `2^-95.26`, margin `1,425,952,426` units; per query `225,002,065` units of margin). No FOR VICTOR.
+
+### Premise list of `jDeployedSU_knowledgeSound` (posted on the log)
+
+| premise | class |
+|---|---|
+| `Lq`, `hL20 : 2^20 ≤ Lq` | public fact |
+| `R`, `hR`, `hWeights`, `hIn`, `hOut` | public fact |
+| `cfg : JDeployedConfigS`, `dBase`, `rJ tJ rB tB` | public fact (configuration / prover data; theorem holds for all) |
+| `hs`, `hL` (domain decode and length) | public fact |
+| `Ics : ∀ s, RtIncL lrV2 … (gIn (cfg.pubAt s)) prt` | public fact (S's IN-C contract; `RtIncLJ.shdP_IinR` builds it) |
+| `K'`, `U`, `π`, `ev`, `SrcC`, `FP`, `vOC`, `s0` | bundle field (parameters of J7's bundle) |
+| `Xf A`, `b4f A` (per prover) | bundle field (census pin `hX`; J7's `jcBi4R`) |
+| `hPb : (jb4Base (b4f A) k).Pb = jcPbJ hR k` | bundle field (pin; `rfl` at `jcBi4R`) |
+| `vd : ∀ q A, A.Bounded q → q < 2^100 → J7DataTQ …` at `aF … (aProj s0 A)` | bundle |
+| `hCen : ∀ q A, … → Pr[RunAcc ∧ ¬ CensusOK] ≤ εCenJ q` at the same families | **other** (FINDING 24) |
+| `ff : FarFactsS` | public fact (S verifier code facts, `KeySep`, IN-C canonicity, count; S instance open) |
+
+`tablesOk` does not occur. Rekey predicate: not fixed by the theorem; `Rm` is a field of the bundle (J7's choice,
+`RmPins` or `rekeyR`), and the census's `Rcen` is its own field; both stay parameters. Coordinator ruling on J7's
+FINDING 23: `Rm := fun _ => false` everywhere; J7b's constructor fixes it, the final theorem keeps `Rm` a bundle field.
+
+### FINDING 24 (renumbered by the coordinator; 23 is J7's rekey finding; ruling: ACCEPTED, the lift is this lane's): the census term at the prover's statement and `q < 2^100` is not built at S
+
+`CenCenTSJ.cenJL_le` bounds the census term at a FIXED statement (`iEH (entryAt … s)`, prover of frames only) and asks
+`qa ≤ 2^64`, `qaLater + nVCen + 1 ≤ 2^64`, `TV ≤ 2^64`. The final theorem needs it at `aF … (aProj s0 A)` for every
+`q < 2^100`; it is the premise `hCen` (a probability bound, so class "other"). Options: (a) port v1's adaptive lift
+(`EvJointA`, `CenFirstA`, `CenLaterA`, `CenA`: `ev_joint_freeze`, the uniform `hPreM`/`hPreW`) onto S's census pieces
+(`CenFjEvSJ`, `CenFjInstSJ`, `CenLatJSJ`, `CenCenSJ`) with the q100 later-rung units (`QUnitsJ.laterJ_units_q100`):
+2-3 sessions, this lane. Note: v1's adaptive census bound carries an extra `qa·u` (`CenA.J7CensusA.bound`); with it the
+per-query units become `43,433,392`, still under `2^28`, so `hCen`'s target would widen to `εCenJ q + q·u` and
+`foldSU` gains one unit: no constant change. (b) none cheaper: a fixed-statement census does not bound the adaptive
+event (a union over statements).
+
+### Notes for J7
+
+- The bundle the final theorem consumes is `BundleSJ.J7DataTQ` at the families `FinASJ.aF f (aProj s0 A)` with
+  `β := ClsStmt Hdr × JFrames`, `segs := FinASJ.aSg (aProj s0 A)`, `vOC : ClsStmt Hdr × JFrames → OC …` (the replay
+  pass may read the statement: at S `vOCJsTG … (cfg.pubAt o.1) … o.2`), `InSat := FinalSJ.InSatA …`,
+  `OutSat := FinalSJ.OutSatA …`, `ix := jcIxJ`, and `hV : bV + nV + 1 ≤ 2^63` in place of `hq64`. A constructor of
+  `J7FixedStmtVerifyDataTT` at a fixed statement does not give it (`J7DataTQ.ofTT` covers `β = frames` only).
+- `FarFactsS` is the far case's public-fact interface at S (twin of `FarDepJ`'s instantiation): my lane's next item.
+
+## Plan for the next session (replaces the session-19 plan)
+
+1. `FarDepSJ`: construct `FinASJ.FarFactsS` at S's deployed families (`RtIncLJ.shdP_IinR`, `jRtI` at `iRL lrV2`,
+   `InNdSJ.jInNd_S`, `jIncSqs_S`, `jIncSq_S`, `jIncLen_S`), leaving only `KeySep`, `hcan` as public premises.
+2. FINDING 24 (a): the adaptive census at S, `qa < 2^100` (`CenAS`: freeze bridge, `hFirstJ_A` / `hLaterJ_A` twins at
+   S); then `hCen` disappears.
+   If the lift adds a per-query term `q·u`, post the exact `u`: the condition is `43,433,391 + u ≤ 2^28 =
+   268,435,456` units per query; if it does not fit, FOR VICTOR. (v1's `CenA` adds `u = 1`.)
+3. Optional: split `CenFjSubSJ` and `CenFjChSJ`.
+
+FarDepSJ survey (for item 1): twins needed of `FarDepJ.jRtIV` at `iRL lrV2` (with `RtIncLJ.jInc_opsR` for the
+`hin` field), of `iR_pos`/`iR_decodeIn`/`iR_state` at `iRL lrV2` (check `FamLJ`), of `icsD`/`icsD_pX`/`icsD_rows`/
+`icsD_nIn` from `RtIncLJ.shdP_IinR`/`OpXCSJ.shdP_IinR_pX`, and the decoder bound from `InNdSJ.decInJS_bounded_S`
+(`14,080 ≤ 15,104`, so `hcount` holds). Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity
+`hcan`.
+
+
+## Session 21 (resumed by the coordinator's ruling; stopped near the context limit)
+
+Record-only commit `0038bb4e6` (FINDING 24 renumbered; ruling ACCEPTED). No new Lean this session: the context was
+too close to its limit to start `FarDepSJ` safely. Survey for it (read-only):
+- available: `RtIncLJ.shdP_IinR` (S's IN-C contract, `nIn = 1`, `pX.rows = 6`, `shdP_IinR_nums`),
+  `OpXCSJ.shdP_IinR_pX` (`RkPcsAtL … ogEp`), `RtIncLJ.jInc_opsR` (for `JRt.hin`, needs `JIncShaped`), `InNdSJ`
+  (`decInJS`, `decInJS_run`, `decInJS_bounded_S`: `14,080`; `jIncLen_S = 602`, `jIncSqs_S`, `jIncSq_S`);
+- to write: `jRtIVL` (twin of `FarDepJ.jRtIV` at `iRL lrV2`, `hin` via `jInc_opsR`), `iRL_state`/`iRL_pos`/
+  `iRL_decodeIn` (twins of `VInJ.iR_state`/`iR_pos`/`iR_decodeIn`; expected by unfolding `FamLJ.iRL`), `icsDS`
+  (twin of `FarDepJ.icsD` from `shdP_IinR` read at `gIn (cfg.pubAt s)`, via a `rtIncG` twin for `RtIncL`), then
+  `farFactsS_dep : FarFactsS …` at `Vi := S's viD`, `prt := S's pD`, `Ics := icsDS`, `decO s := decInJS …`,
+  `nD := 15,104` (or `14,080`), `posO := posOC`, `nP := 2`; `hcount`: `1 + 8 + 2 + 14,080 + 2 + 602 ≤ 15,719`.
+  Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity `hcan`. Note: `FarFactsS` takes `Ics`
+  as a parameter, so the final theorem's `Ics` must then be instantiated at `icsDS` (a public contract), which J7b's
+  bundle must use too.
