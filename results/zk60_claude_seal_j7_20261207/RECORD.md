@@ -1414,3 +1414,114 @@ No step reads the later chain's value; no premise added or dropped relative to v
    800-1500 lines.
 2. `hok`/`hfit`/`hm` once J7b posts `Wf`.
 3. Adapt `hcFirst_fldG` to the reduction lane's J7c-1 restatement when posted.
+
+## Session 23
+
+Merged: `claude/seal-j7b` (with J7c's SWSide/SWInC; root-import conflict with `claude/seal-red` kept both sides,
+`0376e7f7a`), `claude/seal-red` (sred-g40, then sred-g41: `BundleSG.J7DataTQS`, the guarded bundle).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7372036cf` | `JRunSoundClosure/RepSRun.lean`, `RepSRoot.lean`, `BatFldSG.lean` | sj7-g50 PASSED (AXIOMS OK 1502 modules, NONVACUITY OK 769) | `0698d8b431d2b172cc9f045089c5912cca1dd34a3dc8a4501938a74042575364` |
+| `45e23de9c` | root imports of the three files above | root builds (sj7-b36) | |
+
+### Item 6 (run root done; the rest moves to the J8 lane)
+
+* `RepSRun` (generic in the chain encoding, components and invariant): the pass's actual values at `H` (`tnA`,
+  `t0A`, `x1A` = the state entering block 0 or `none` on an early exit, `sA … x j` = `jcLoopOC`'s state after `j`
+  blocks, `opsA … n` = the run's operations after `n` blocks, the header on an early exit), the loop's step equations
+  (`sA_succ_none`, `sA_succ_ref`, `sA_succ_blk`) and `sA_pfx` (operations after `j` blocks a prefix of those after
+  `n ≥ j`); **`vSingOCR_trp`**: `Trp (2·(nb + 2))` of `VSing.vSingOC` with a FINAL post-condition `Fn`, the block
+  fact asked only at the actual state `sA … x j` on block `j`'s path (no skip premise; unindexed invariant).
+* `RepSRoot`: **`hdsRA`** := `RunHd.hdsR … key hk (opsA … blocks)` (THE RUN ROOT'S LISTING `hR_hd G` at `H := G`);
+  `RootQ` (every query of a listed chain in a log), `hdr_pfx_opsA`, `len_hdsR`, `rootQ_of_atP`; **`root_trpR`**
+  (`Trp` with post-condition `RootQ` at `InvR.AtP`; `hNew`, `hHdr`, `hIn` (IN-C uncapped by `jcIn_fullL` at
+  `RtIncL lr`), the position tags and EVERY listing premise discharged); **`root_passT`**: at `vOCJsTG au …` (any
+  authenticator, decoders, first rung) `PosN 56` of the pass log after `P0` (THE `hposN` FIELD) and `RootQ` at
+  `P0 ++` the pass log (THE `hrep` FIELD AT `q = (cR, hR_hd G)`).
+* Open premises of `root_passT` (none carrying a conclusion): `hpar`/`hfit` (the run rule `Wf (c + off key)` parses
+  `opsA … blocks` and its items fit; from `Wf`), `hc`/`hcst` (`(cR, hdsRA …) ∈ rep`: `RepJ.repJ_memR`; `st cR` the
+  run's start), the decoders' `PosN 0` (`hI`, `hF`, `hO`; at S's salted-leaf decoders the KeysQ route needs every
+  decoder query outside `Ks`, FINDING J7c-2 context), and **`hBlk`**: from `AtP … P t pre` and the listing condition
+  `(opItems 0 (pre ++ block ops)).map (std key) <+: hdsRA items`, the block computation
+  `prj (blkOCJT au …) j fr t` keeps `AtP` at `pre ++ z.1` with `PosN 0`.
+
+### HAND-OFF TO THE J8 LANE (item 6, coordinator 17:01Z): exactly where it stopped
+
+1. `hBlk` (the block computation, per block): parts of `TwTerm.jcBlkOCT` in order: (a) `jcOpsN 2 t (jStageOps …)`,
+   (b) `jcSrcOCs` (check its queries: slot reads on the run transcript?), (c) `jcOpsN (nB j) t0 (jcPreOps …)`,
+   (d) the terminal part `jcTermOCHT au …`, (e) `jcOpsN (nB j) tM (jTowerOps …)`. (a), (c), (e) are run-chain replays
+   by `InvR.trp_opsP` once the caps do not cut (cap facts: `SBRep.JcLenRepG` shape, but needed at EVERY oracle on the
+   path, not only accepting traces; `RepSInv.jcIn_fullL` is the IN-C model). (d): v1 model
+   `TermPos.jcTermOCH_posOK` (bind on the run chain, anchor chain `cA`, plan chain `cP`, wire decode outside `Ks`,
+   tower chain via `TailPos`); a twin at `jcTermOCHT au` is needed (log equal through `prj`). `TailPos` (the tower
+   chain `cT`): from the RECORD (`TwPrim` twins record exactly the operations applied to the tower transcript, also
+   on failure); planned listing `hT_hd G k := trI Stp ℓ (hTfA ((Adv.bind vOC).run G) k)` (session-16 design,
+   `HpfxTJ`), i.e. the lifted heads of block `k`'s record under `off (some kOpen)`. Needed: a generic lemma "a twin
+   computation from a transcript at position `pre` of chain `c` asks only `RepAt` steps and ends at `pre ++ record`"
+   (by the twin combinators: `wRet`, `wLift` (no link query), `wBind`, `wOps` via `VPos.jOpsOC_posOK`, `jcSqOCT`).
+   Partial-step caution: `hrep` needs ALL listed queries in the log, so the record must end on a whole step of `Wf`;
+   at J `allowZero = true` (`JGeom`), so `jcDrawFieldOCT` never aborts inside the `wB` step; check every other
+   multi-squeeze step (`m2`, the index loop: fixed `ceil(n/4)` squeezes, no abort).
+2. `hT_hd`, `hA_hd`, `hP_hd` and their `hrep`: the tower chain from the record (as above), anchor/plan chains from
+   `TermPos.anchorOps`/`ctxOps` (fresh `kOpen` transcripts, three absorbs).
+3. `hpfx`, `hℓr`: `HpfxTJ.wdBJ_hpfxT` (v1 at J's pass, generic in the leaf) and the bound `ℓ`.
+4. Bundle form: `hposN`/`hrep` at `vOC := S's pass` = `(root_passT …).1`/`.2` with `P0 := (Adv.runLog G).2`, then
+   the three non-root chains' `hrep`.
+
+### Item 3 (done): `hcFirst` at the guarded bundle (`BundleSG.J7DataTQS`, sred-g41)
+
+`BatFldSG.xwF_guard` (generic: under `¬ FreshHitQ` and `NoCollL` of the run log, `Y ∨ XwF … X0` gives `Y ∨ X0`);
+**`BatFldSG.hcFirst_fldSG`**: `hcFirst_fldS`'s premises, conclusion = `J7DataTQS.hcFirst`'s body at block `k` with the
+two guards after `RunAcc` and **`Xw (.inr (k, .first)) := X0`** (the guess and collision disjuncts are gone, as the
+ruling allowed).
+
+### hok / hfit / hm
+
+Not started: J7b has not posted `Wf`. Per the coordinator (17:01Z), state them next with `Wf`'s per-counter values as
+named instance premises.
+
+## Window-system survey (new ownership from the next session, coordinator 17:01Z)
+
+Fields: `Rm := fun _ => false`, `Ks`, `off`, `Wf`, `hWf`, `hW64`, `ι`, `st`, `hinj`, `hst`, `Wd`, `cR`, `cT`, `cA`,
+`cP`, the five distinctness facts, `hroot`, `he`, `hdis`, `hround`, `hstab`, `chs`, `hwin`, `ℓ`, `hℓ`, `eFst`,
+`eLat`, `heFst`, `heLat`, `bR`, `hRw`, `hRbud`, `hTwF`, `hTwL`, `hcovL`.
+
+### Windows (`JWin5 = JStW4 ⊕ (Fin 26 × JBW8)`, 213) and their squeeze counters
+
+Counters move only on squeezes (`Exec.opsCtr`). Two keys are in the forest: the run key (`off = 0`) and `some kOpen`
+(`ForestJT.KsT`, `ksT_J`); every other query (Merkle, salted leaf) must be outside `Ks`.
+* Run transcript (run key, counters from 0): header, `bind_root` + IN-C (`cIn` squeezes, the first gap of
+  `CBHdrJ.gsJ cIn = (cIn + 822) :: replicate 25 822`), then per block `segJ 23 156 g = replicate g 1 ++ [1, 48, 64,
+  156]` (stage, `2·23 + 2`, 64, the tower ops `wT = 156`), then OUT-C and the tail `tl`. Rule `CBHdrJ.wRunJ cIn tl`
+  (`CBRun.wRun`); IN-C covers take `wRunJ cIn tl` for any `tl`, OUT-C's `wRunJ cIn (replicate gO 1 ++ tl)`:
+  choose `Wf := wRunJ cIn (replicate gO 1 ++ tl0)` (session-8 note).
+* Stage windows (`.inl`): `census` (`WdCen`, census data, reduction lane), `inLk` (IN-C LogUp, from header `H + 1`,
+  `H = Rt.hdr.length + 4`), `inSd` (slots/define from `H + 20`), `outLk` (from `hdrO + 1`), `outSd` (from
+  `hdrO + 8`); v1 instance `GsJ.gSJ` / `GsOkJ.gSJc` / `gSJc_ok` (WinOK, roots, `ePot` within `bRJ 267 666`). AT S:
+  IN-C's must use J7c's `SWExt.sshΦICG` / `stgFstICG` with `cx := cxS` (FINDING J7c-2), not v1's `sshΦIC`.
+* Block windows (`.inr (k, ·)`): `bind` (run key, guard at `a₁ - 1`, `a₁` the bind window end), `first` (tower key
+  `kOpen`, heads `RungGJ.rungHdG … k o` with `sHd = sEnt = 1`, `c_T` window from `aT = 10` to `a₃ = 9 + n2J P o + wB`),
+  `later`, `m`, `sc`, `rel`, `lk`, `io` (run key, block `k`'s segment `[lo k, hi k)` with `lo k := Rt.hdrLen bl k`).
+* Tower key rule: the record's steps `BatTwA.towStps = towPre (absorbs) ++ s2 (1 per fold round) ++ t3Stps ++
+  batStps wB`, i.e. widths `1` at counter `0` (ε) and each round `1 + j`, `m2` at `1 + rounds`, `wB` at
+  `1 + rounds + m2` (record, session 22). One `Wf` serves both keys only through `off`: put `off (some kOpen)` past the
+  run's runs, on a dedicated segment of `tl0` holding `[1, 1 × rounds, m2, wB, …]` (`wRun`'s docstring: "past the
+  tail's unit runs, the tower key"). Then `hok`/`hfit`/`hm` follow from that segment.
+
+### What exists (gated, this lane)
+
+`WdOkJ.wdBJ_ok`/`wdBJ_root` (block windows' WinOK and roots), `HdisJ.wdB_ok`, `RwJ.hRwJ` + `NdJ.hRbudJ_J` (`hRw`,
+`hRbud` at `bRJ 267 666`), `HcovJ.hcovL_J` and `RungGJ.hcovL_JG` (the rung part of `hcovL` via `RungTr`/`TermW`,
+heads `rungHdG` gated by `GateR`), `HpfxTJ` (`rungHdG_pfx`, `rungHdG_shape`, `rungHdG_bnd`, `wdBJ_hpfxT`), `CBChs`
+(`lpParse`, `headsRB_pfx`, chs/hwin design, FINDING 15 (a)), `ForestJT` (`stT_run`, `stT_plan`, `stT_anchor`,
+`KsT`), `WinStJ` (stage `Rbr`/`VwLoc`/positions), `BatFst*`/`BatFld*` (first-rung windows' facts).
+Open: one `Wf`/`off` at S, the census window, `he`/`hround`/`hstab` for the whole family at S's stage windows
+(J7c-2 generic forms), `eFst`/`eLat` with `heFst`/`heLat`, `hTwF`/`hTwL`, and `hcovL` beyond the rung part.
+
+## Plan for the next session
+
+1. Window system at S (new ownership): fix `Wf`/`off` (run rule plus the tower segment; post the exact definitions
+   for J7b); assemble `Wd` from `gSJc` at J7c's generic IN-C forms and `wdBJ`; `he`, `hdis`, `hround`, `hstab`,
+   `chs`/`hwin`/`ℓ`/`hℓ`, `bR`/`hRw`/`hRbud`, `eFst`/`eLat`, `hTwF`/`hTwL`, `hcovL`.
+2. `hok`/`hfit`/`hm`/`h1ok`/`h1fit` at that `Wf` (or with `Wf`'s per-counter values as named premises meanwhile).
