@@ -1024,3 +1024,57 @@ stays `jfxEpsFarD` and the constant `7,163,982,166` units (`≈ 2^-95.26`) canno
    `exS_hops`, `exS_hcan`).
 3. The final theorem at `jDeployedShieldProtocolSU` with the J7 bundle's fields as named inputs once `TwinJTT` is
    typed at the generic families; until then state it with the families as parameters.
+
+## Session 16
+
+Merged `claude/seal-j7` (`a225217db`: `TwHead`, gate sj7-g33) at `107f7afd8`; the main line had nothing new. After the
+gate, merged `claude/seal-j7` again (`1d561b29a`: `RunG`, `TwinJTT` gated sj7-g34, `TwinJTTV1` sj7-g35) at `266e689b6`; the merged root builds
+(sred-b15).
+
+### Proved (gate sred-g27 PASSED: 1493 source modules, 676 witnesses, AXIOMS OK 1409 modules / 50,600 declarations;
+output SHA-256 `547ef39671ae9970791ea5a81ee8219b53d6b79b9ab6a973f79195897c9b3a10`; commit `9611cf1e0`, root imports
+`b49935512`, root builds sred-b14): item 1 (the close part of `hExt`) and item 2 (the generic far replay at S)
+
+- `JPrivacy/JEpLinkSU.lean`: `epOkSU_link` (the decoding link at the salted encoding, generic in the commitment),
+  `jOpsS`, `closeInJS_iff` (`CloseInJS` is `jClose` at `jOpsS`), **`ZeroInJS`**, **`jEpOpensS_of_closeIn`**,
+  **`jEpOkPS_of_closeIn`**, `jEpOkPS_runLog` (`EpOkP` at `jDeployedShieldProtocolSU`; `jEpW`, `jEpR`, `jMk` are v1's,
+  leaf-free).
+- `JRunSoundClosure/CloseExtJ.lean`: `chooseOr`, **`PlanesOk`**, **`extPl`** (the extractor: words and opening data read
+  from the log, planes and OUT-C's row chosen classically), **`jRelX_extPl`**; item (e): `blockOn_of_cast`,
+  **`jcPbJ_blockOn`** (the pin to `R.blks[k].pub`), `blockOn_congr`, **`planesOk_of_jcs`**, **`planesOk_of_jrelD`**
+  (from `JRelD` at `InSat := (jcsInRel ∧ Z) ∨ ¬ Cl`, `OutSat := jcsOutRel`, on the close case). Premises of the pin:
+  `hPb : (bi k).Pb = jcPbJ hR k` (`rfl` at J's `jcBi4R`), `hix : ix ((jcLayJ k).dPos q) = jcsPix0 q` (the IO slots'
+  index is the native packed index; `ix` is still a free bundle field).
+- `JPrivacy/JDeployedSUX.lean`: `jDeployedSU_verify_some`, **`extSU`** (the extractor at S), **`jRelX_extSU`**,
+  **`hExt_le_farSU`**: `Pr[verify ∧ Jrel ∧ ¬ JRelX (extSU)] ≤ Pr[verify ∧ ¬ CloseInJS (statement, own log)]`.
+- `JRunSoundClosure/OwnLogSJ.lean`: `NoMQS`, `sNode_append`, `sDescP_append`, `sLeaf_append`, **`sOpenX_append`**,
+  `noMQS_of_key`, **`epxAtS_append_key`**, `jcsp_epxAtS`, `jcLg4_epxOpsS`, `own_epxOpsS`, **`own_closeInJS`**,
+  `own_zeroInJS`.
+- `JRunSoundClosure/FarTSJ.lean`: **`jfxKAS_t115`** (`u126 q (2^11 + 2)`), **`jfxKBS_t`** (`u126 q 3`), **`jfaEvXCS`**,
+  **`jfa_xfailS_t`** (`u126 q 2`), `jfa_not_fixS`.
+- `JRunSoundClosure/FarAdSJ.lean`: **`jfa_far_ptS`**, **`jfa_far_adaptS`**: `Pr[RunAcc at the prover's statement ∧
+  ¬ CloseInJS at its own log] ≤ jfxEpsFarD q` for `q ≥ qa + 1 + 8 + nP + nD + 2 + |IN-C|`, generic in the
+  statement-indexed families, IN-C contract `RtIncL lrV2`, `RkPcsAtL`, `32 + 8·6 ≤ L` (v1's premises otherwise).
+
+### Finding 22 (no FOR VICTOR): the close part of `hExt` costs nothing
+
+On the close case `JRelX` holds DETERMINISTICALLY at `extSU`: `EpOkP` from `CloseInJS ∧ ZeroInJS` (`jEpOpensS_of_closeIn`),
+the other conjuncts from `JRelD` (`planesOk_of_jrelD`), the planes chosen classically (existence witnessed by J's planes
+at `G`, so the extractor never reads the oracle). So item (d), collisions, is NOT needed: `k = 0`, and `hExt` is bounded
+by the far term alone. With `jfa_far_adaptS` the far term at S is `jfxEpsFarD (qa + 15,719)` once `nD` at S is `15,104`
+(S's IN-C verifier `shdP_incVR` is a structure update of `shdP_incV` changing only the opening checks, so `geom`, `ed`,
+`pub`, `lay`, `geo`, `bp` are v1's: the evaluation carries over; to state as `jInNd_S` next). Constant unchanged:
+`7,163,982,166` units (`≈ 2^-95.26`).
+
+Note for J7: `hJ` (input of `hExt_le_farSU`) needs the bundle's IN-C token words to be `jEpW` at the SALTED extractor
+`jOpsS` and `d.InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS`, i.e. the IN-C cover `StgClJ.cbInSd_coverC` and
+`ZeroClJ.cbInSd_coverZ` at `epxOpsS` (today at v1's `epxAt`).
+
+## Plan for the next session (replaces the session-15 plan)
+
+1. `jInNd_S`, `jIncLen_S`, `jIncSqs_S`, `jIncSq_S` (field `rfl` lemmas `shdP_incVR … = shdP_incV …` on `pub`, `geom`,
+   `ed`, `lay`, `geo`, `bp`, then v1's evaluations).
+2. S's deployed record families: LEFT TO THE J7 LANE (coordinator, after sred-g27; item 3 was not started here). Once
+   J7 posts them: `jfa_far_adaptS` at them (`jfa_far_depS`, `nD = 15,104` via item 1 above).
+3. The final theorem at `jDeployedShieldProtocolSU` against `TwinJTT.J7FixedStmtVerifyDataTT` (merged after sred-g27):
+   adaptive families as `AdaptDataJRB` did, `hExt` by `hExt_le_farSU` + `jfa_far_depS`, census at `lr` (J7 open item 2).
