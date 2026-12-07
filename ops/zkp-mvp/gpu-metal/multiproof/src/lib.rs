@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use zkp_core::field::P;
-use zkp_core::hashtag::{hasher, HashTag};
+use zkp_core::hashtag::{hasher, HashTag, LeafRule};
 use zkp_core::merkle::{hash_pair_keyed, Digest};
 use zkp_core::pcs::salt_leaf_keyed;
 
@@ -96,15 +96,28 @@ fn leaf(column_and_salt: &[u8], tag: &HashTag) -> Result<Digest> {
     {
         return Err("noncanonical column word");
     }
-    let hash = *hasher(tag.column_key())
-        .update(column)
-        .finalize()
-        .as_bytes();
-    Ok(salt_leaf_keyed(
-        &hash,
-        salt.try_into().unwrap(),
-        tag.leaf_key(),
-    ))
+    match tag.leaf_rule() {
+        LeafRule::TwoStep => {
+            let hash = *hasher(tag.column_key())
+                .update(column)
+                .finalize()
+                .as_bytes();
+            Ok(salt_leaf_keyed(
+                &hash,
+                salt.try_into().unwrap(),
+                tag.leaf_key(),
+            ))
+        }
+        LeafRule::SaltedColumn => {
+            if tag.leaf_key().is_none() {
+                return Err("salted column leaf requires keyed tag");
+            }
+            let mut h = hasher(tag.leaf_key());
+            h.update(salt);
+            h.update(column);
+            Ok(*h.finalize().as_bytes())
+        }
+    }
 }
 
 /// Expand canonical bytes to the native ordered (index, column, salt, path)
