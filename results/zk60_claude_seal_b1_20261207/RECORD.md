@@ -660,3 +660,72 @@ The driver (`QLDrive`) is gated, but privacy A's top level (`pOC`, `start`, `att
    Also needed: the tail decode of `encodeSuffix sfx.1` (`TowerBlockTower.decodeTower_encode`'s `TailOk`).
 4. The joint producer the same way (8.5), then the stage twins once privacy A posts `pOC`.
 Steps 3 and 4 of the lane plan (per-site lenses; `JNativeL1DataB` at J) unchanged; fallback if 2c blocks.
+
+## 11. Session 9: the producer twins' generic layer and the later rung's twin (item 2c, step 1)
+
+Merged `claude/seal-priv` at `f897ae707` (privacy A's QL part 30, `QLAttach`, gated spriv-g38; no root import yet);
+clean merge. Main line unchanged (`3a06909a6`, already merged).
+
+### 11.1 Design: stage twins return position information (`B1TOCProd.lean`, gate sb1-g23)
+
+A later stage re-asks points an earlier stage committed (rung 3's replay re-asks the W3 tree that rung 2 committed; the
+tower verifier's chain re-asks the rungs' replays). The re-asking twin names them by position, and only the committing
+stage knows them (they are counts inside it). So a stage twin returns, next to its result, its position information;
+the producer composes stage twins with **`obindC`** (the count-threading stopping bind: `run_obindC`, `rlog_obindC`,
+`honest_obindC`). Forgetting the tags also forgets the information: **`fgt f t`** (forget, then map the result);
+a stage twin FORGETS TO the stage `S` when `fgt (Option.map Prod.fst) t = S`. Composition lemmas:
+`toOC_bindC_eq`, `toOC_obindC_eq`, `fgt_bindC_eq`, `fgt_obindC_eq`, `fgt_bindC_ofOC`, and **`toOC_obindC_fst`** /
+**`fgt_obindC_fst`** (a bind after a stage twin that forgets to `S`, whose continuations read only the result,
+forgets to `QLBase.obind S K`). This is the route for the assembly theorem: the top twin forgets to `pOC` exactly
+(`toOC`), each stage by `fgt`, with no premise. Fixture: a commit stage returning its leaf's position, then a re-ask at
+that position (honest at every oracle, one fresh point); failure: a re-ask one past it is not honest.
+
+### 11.2 The later rung's twin (`B1Later.lean`, gate sb1-g23)
+
+- **`maskedFoldT`** (the fold: prefix and rounds fresh, the prover's re-read re-asks the rounds' block read off the
+  counts): `toOC_maskedFoldT` (= `proveMaskedFoldOC`), **`honest_maskedFoldT`** (every oracle, no premise),
+  **`maskedFoldT_some`** (on success: prefix and rounds returned, result, fresh log = prefix log ++ rounds log).
+- `jcLaterT0OC_maskSum`, `laterStartOC_queries`, `laterStartOC_some` (the prefix: `laterT0` then `ε`).
+- `afterSwitchOC_some` (the next commitment: its log is its tree's log; stored levels = the tree's run),
+  `openAt_openOk` (the prover's stored openings are `OpenOk`).
+- **`proveLaterT`** returns `LInfo = (offset of the next tree, the replay's list, start of the replay's fresh tail)`;
+  `laterList` = fold block `c…m1-1` ++ absorb-and-positions block `m2…m4-1` ++ the data tree's column re-asks
+  (`colsPs`). **`fgt_proveLaterT`**: it forgets to `QLTowerP.proveLaterOC`, no premise.
+  **`honest_proveLaterT`**: honest at every oracle given only the data tree's facts (`hdt`: stored levels = the tree's
+  run; `hcL`: leaf query count; `h64`; `hlog`: the tree's log at `offD`). Core: `laterReplay_reaskOk` (through
+  `B1TOCJoint.replayOC_reaskOkL` with `pt` = the two blocks; the fold block equals the replay's `T0 ‖ ε ‖ rounds` by
+  `jcLaterT0OC_maskSum` and `foldRounds_eq_makeRounds`; the absorb reads the fold's end transcript).
+  **`proveLaterT_some`** (fresh log = fold ++ next tree ++ absorb ++ positions ++ the replay's fresh tail; the info's
+  offset and tail start; the next tree's stored levels; the replay's result), **`proveLaterT_nextLog`** (the next
+  tree's log sits at the info's offset: the next rung's `hlog`), **`rlog_proveLaterT_le`** (fresh points ≤
+  `laterPB lo.bd T`, via the generic `rlog_length_le_fgt`).
+- Fixture `nl_fits` (fold block `0`, commitment `1`, absorb block `2, 3` fit `[7, 9, 10]` in `[7, 8, 9, 10]`);
+  failure `nl_block_fails` (one block `0, 1, 2`).
+- No premise carries a conclusion; no finding against the target.
+
+### 11.3 Gates and commits
+
+- sb1-c59..c76: checks of `B1TOCProd` and `B1Later` (drafts outside `formal/`); sb1-b10: module build of `B1TOCProd`.
+  Axiom prints: `honest_proveLaterT`, `fgt_proveLaterT`, `proveLaterT_nextLog`, `rlog_proveLaterT_le`,
+  `B1TOCProd.nonVacuity`: `propext`, `Classical.choice`, `Quot.sound`; `B1Later.nonVacuity`, `fgt_obindC_fst`:
+  `propext`, `Quot.sound`.
+- Name scan: all 57 new names unique in the tree (only the per-module `nonVacuitySpec` / `nonVacuity` repeat).
+- sb1-g23: `zk lean` PASSED (log SHA-256 `517c02f42c6000642fb4ef306a5aecc522546b2aa30dc6dd302947928f888f43`); files
+  unchanged across the gate (`B1TOCProd.lean` `abde8799…2c48d6`, `B1Later.lean` `5c4ef02a…2254fb`); commit `7be17450b`.
+- sb1-g24 (root import lines): `zk lean` PASSED (log SHA-256
+  `7fd8b1f36886942fb01361313bd8d47a9114f218b2deac076c18b5c01b83ba30`); commit `0d5b45cb1`.
+
+### 11.4 Revised plan and estimate (2c, in order)
+
+1. **`proveBaseLineT`** (BASE line: mask commit fresh, transcript fresh, `verifyBaseOC` re-asked by
+   `B1TOCBase.verifyBaseOC_reaskOk` at the transcript block and the data/mask trees; info: mask tree offset, the
+   check's list) and **`proveSuffixT`** (rung 2 at `offD`, rung 3 at rung 2's `LInfo.1` with `proveLaterT_nextLog`
+   and `proveLaterT_some`'s tree fact as its `hlog`/`hdt`, then BASE): 250-400 lines. Leaf count `cL` for the next
+   rungs: a premise `∀ s enc salts, ∀ i < s.domain, |leafF …| = cL` (v2: one query per leaf when it fits; to be
+   discharged at J from the fit bound).
+2. The chain lists for the tower verifier: `ReaskOk` of each rung's `LInfo` list at the log after the rung (from
+   `laterReplay_reaskOk` at `proveLaterT_some`'s parts) plus `B1TOCChain.reaskOk_again` with the tail at
+   `LInfo.2.2`: 100-200 lines.
+3. `produceBlockTowerT`, the joint producer, then the stage twins against privacy A's `start`, `attachOC`, and
+   `pOC`/`hrun`/`hbd` when they land (unchanged from 10.5 items 3-4).
+4. Fallbacks if 2c blocks: steps 4 and 3 (unchanged).
