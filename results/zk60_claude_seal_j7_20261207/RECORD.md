@@ -440,3 +440,79 @@ Open, in order:
 1. `hRw` for `wdB` at `bRJ` (a file `RwJ`), then `NdI`/`NdO` at J.
 2. `gS`, `chs`/`hwin`/`hpfx`, `hcovL`.
 3. Covers at `b4Prv`; census data; `hBle`; the remaining fields; the bundle `J7FixedStmtVerifyDataTB` at J.
+
+## Session 8
+
+Merged the main line (nothing new) and `claude/seal-red` to its gated root import `a4747b52c` (sred-g16: `FarClJ`,
+`ZeroDoomJ`, `ZeroCovJ`, `ZeroCostJ`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2f9045847` | `JRunSoundClosure/RwJ.lean`, `JRunSoundClosure/NdJ.lean` | sj7-g22 PASSED (549 witnesses) | `684ea9e9b685ffaecfac478211c55793bd40cb7540c7edcac68a32b9db5aefad` |
+| `9fd5ff929` | root imports of `RwJ`, `NdJ` | root builds | |
+| `9ac5ef78c` | `JRunSoundClosure/GsJ.lean` | sj7-g23 PASSED (550 witnesses) | `278ce58c46130acbbcd6c743514fa70345fecab8fd931fa93789c31729511274` |
+| (next) | root import of `GsJ` | root builds | |
+
+### Item 1 (done): `hRw` at `bR := bRJ` (`RwJ`)
+
+`EPot Wd w b`: window `w`'s error is `Σ_{i<n} csE Wr (sk i) εmax toT` with `Σ potSk (sk i) ≤ b`. `cW_le_ePot`
+(`ChgPotJ.cW_le_potU`), `hRw_of_ePot` (the bundle's `hRw` from `EPot` at every run-root window), `ePot_wdB` (through
+`HdisJ.wdB`: `bndW` cuts only ranges, `wdOf` reads components at `()`). Block kinds at J: `ePot_wM`, `ePot_wLk`
+(exact count `lkE_u1J`), `ePot_wSc`, `ePot_wRel`, `ePot_wIO`, `gRunJ_ePot`, `gBJ_ePot` (pins `hP`: `34` functionals,
+`jPk_slots`, `drwJ`). Bind: `ePot_bindK2` (`wK2` with `[⟨a, Jf.R₁, Jf.errB⟩]`, one round, `CapFbJ.errB_le_bind`).
+Stage windows: `ePot_wCen`, `ePot_wStLk`, `ePot_wOutLk` (`scEps (m·e)`), `ePot_wStSD`, `ePot_wOutSD` (`scEps Nd`).
+**`RwJ.hRwJ`**: the bundle's `hRw` for `wdB gS (gBJ …) hi` at `bRJ NdI NdO`, given each stage component's `EPot` at
+`bRJ (.inl s)` (from the stage lemmas once `gS` is fixed), each block's bind `EPot` at `2·uJ` (`ePot_bindK2`) and the
+`first`/`later` windows off the run root.
+
+### Item 2 (done): `NdI = 267`, `NdO = 666` (`NdJ`)
+
+`ndSD_eq`: a stage slot-and-define window's count is `Σ_{k<slots} stgN k·d_k + Σ_{k drawing} draws k·dg k`.
+`ndI_J` (IN-C at `clog2 inEpWords = 8`, `tiLog = 12`, `vocLog = 17`, `lt = 12`: slots `177` + defines `90` = **267**),
+`ndO_J` (OUT-C at `dBits = llo = ldo = ltab = lt = 12`: slots `292` + defines `374` = **666**), premises exactly the
+covers' (`StgSame P0 …`, the stage numbers). `ndI_J_le`: `≤ 2^20`, so the reduction lane's zero-event cost assumption
+holds (CONFIRMED, with margin: 267 vs 1,048,576). `hRbudJ_J`: `hRbudJ 267 666`.
+
+### Item 4 (part): the stage components `gSJ` (`GsJ`)
+
+`gSJ`: census `wCen`; IN-C LogUp `wStLk` (`m = 15`, `e = emax = 2^19`), IN-C slots-and-define `wStSD` (`m = 15`,
+`dg = sshDgI`, `emax = 4`), both on the guarded operations `gOps N`; OUT-C LogUp `wOutLk` (`m = 2`, `e = emax = 2^16`),
+OUT-C slots-and-define `wOutSD` (`dg = sshDgO`, `emax = 12`). `gSJ_root`; **`gSJ_ePot`** (every stage window within
+`bRJ 267 666`: this is `RwJ.hRwJ`'s `hS`, so the bundle's `hRw` holds at `bRJ 267 666`, within `budNC` by
+`NdJ.hRbudJ_J`); `εSJ`, `nSJ`, `gSJ_cap` (against `εJ`); **`gSJ_ok`** (`WinOK` at `(εSJ s, nSJ N s)`, the define
+escape counts `defE_I`/`defE_O` and slot degrees `slDeg` discharged at J from `StgSame` and the stage numbers).
+Left in `gSJ_ok` (public stage facts): root start, `off kS = o`, the head runs' and define runs' `Rbr`, the readers'
+`VwLoc`, the positions `hws`/`hwk`. The stage parameters (`hdrI`, `ΛI`, `s0I`, `P0I`, `hostI`, `ΦI`, `FI`, `s1I`, and
+OUT-C's) are to be taken from the covers' instantiation at J (item 6): `CBStg.cbInSd_cover` (`P0`, `15`,
+`Rt.hdr.length + 4`, `stgHostIn`, `sshΦIC …`, `stgFstIC …`, `s1`), `CBOut.cbOutLk_cover` / `cbOutSd_cover`.
+Consistency note: the family has ONE step rule `Wf`; IN-C's covers take `wRunJ cIn tl` for any `tl`, OUT-C's
+`wRunJ cIn (replicate gO 1 ++ tl)`, so choose `Wf := wRunJ cIn (replicate gO 1 ++ tl0)` for both.
+
+### Field status after session 8 (bundle `TwinJTB.J7FixedStmtVerifyDataTB`)
+
+Constructed or derivable: as after session 7, plus `hRw` at `bR := bRJ 267 666` (`RwJ.hRwJ` with `GsJ.gSJ_ePot` and
+`RwJ.ePot_bindK2`), `hRbud` at the same `bR` (`NdJ.hRbudJ_J`), the stage components `gS := gSJ …` with roots, caps and
+`WinOK` up to the public stage facts listed above.
+Open, in order:
+1. `hBle` (`BCen ≤ 2^25`): needs the census tower window `WdCen` (census data).
+2. `gSJ_ok`'s public stage facts at the covers' parameters; then `wdB_ok` / `hround` / `hstab` / `he` for the whole
+   family at `gS := gSJ`.
+3. `chs`/`hwin`/`hpfx` (FINDING 15 option (a): `CBChs.lpParse`, `headsRB_pfx`), `hcovL` at `ctInWR` with
+   `lo k := Rt.hdrLen bl k`, `hi k := lo (k + 1)`.
+4. Covers at `JrelLogBJ.b4Prv`; census data; replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`;
+   the bundle.
+
+## Plan for the next session
+
+1. Fix the stage parameters from the covers (`cbInSd_cover`, `cbStLk_cover` at IN-C, `cbOutLk_cover`,
+   `cbOutSd_cover`) and discharge `gSJ_ok`'s `Rbr`/`VwLoc`/position facts there (look for the covers' own proofs of
+   them in `CBStg`, `CBOut`, `WinStL`, `RunStgAlgList`); assemble `wdB gSJ gBJ hi`'s `WinOK` (`HdisJ.wdB_ok`).
+2. `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Census data with `WdCen` and `hBle`; covers at `b4Prv`; the remaining fields; the bundle at J.
+   Leads: `RunStgShieldLu.stgLkSqV_rbr` (Rbr from per-round `EscapesWithin`); the J-level `hLuStg` premise of
+   `RunStgShieldTopSJ` / `RunStgShieldClSJ` (IN-C `stgLkSqV 15 (pf.off 0 + 5) eI AbsS ΛI`, OUT-C
+   `stgLkSqV 2 (pf.off 27 + 2) eO AbsS ΛO`); reconcile its `hdrLen` with the covers' `Rt.hdr.length + 4`.
+   Reduction lane 08:57Z (sred-g17, `bec936d59`, FINDING 17): build the bundle's `hcInSd` with
+   `ZeroClJ.hcInSd_clZ` from a `cbInSd_coverC`-shaped cover and a `ZeroClJ.cbInSd_coverZ`-shaped cover; the
+   reduction lane takes `d.InSat := (InSat ∧ ZeroInJ …) ∨ ¬ CloseInJ …`. Merge `claude/seal-red` once its root import
+   is announced gated.
