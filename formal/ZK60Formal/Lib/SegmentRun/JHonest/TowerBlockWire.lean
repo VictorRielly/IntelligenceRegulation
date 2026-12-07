@@ -339,11 +339,21 @@ theorem blockWire_complete (H : HIn → Dig) (tags : Role → MTag) (G : FirstGe
 
 /-! ## 4. Non-vacuity: the wire magic, and the old-column reconstruction on a one-column rung -/
 
+/-- Non-vacuity: the wire magic has eight bytes; failure control: a block-first proof truncated inside the magic is
+refused by the decoder at every geometry, key and roots. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := BlockFirstWire.magic.length = 8
+  Fixture := List UInt8
+  premises b := b = BlockFirstWire.magic
+  honestAccepts b := b.length = 8 ∧
+    ∀ (H : HIn → Dig) (tags : Role → MTag) (G : FirstGeo) (aRoot hRoot : Dig),
+      BlockFirstWire.decode H tags G aRoot hRoot (b.take 7) = none
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, magic_length⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, magic_length, fun H tags G aRoot hRoot => ?_⟩
+  have h7 : (BlockFirstWire.magic.take 7).length = 7 := by decide +kernel
+  unfold BlockFirstWire.decode
+  by_cases hc : G.a.checks = G.h.checks
+  · simp [hc, rdTake, h7, bind, Option.bind]
+  · simp [hc, bind, Option.bind]
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBlockWire

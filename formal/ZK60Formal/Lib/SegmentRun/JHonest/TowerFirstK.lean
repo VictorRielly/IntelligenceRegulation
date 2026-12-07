@@ -238,11 +238,14 @@ end K2
 theorem termAmt_scale_fixture :
     termAmt 0 (0, 0, 0, none, (Fp2.one.add Fp2.one).mul Fp2.one) = Fp2.one.add Fp2.one := by decide +kernel
 
+/-- Non-vacuity: a term scaled by two contributes twice at its row; failure control: past the term's span
+(`j = start + 2 ^ log`) it contributes zero. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := termAmt 0 (0, 0, 0, none, (Fp2.one.add Fp2.one).mul Fp2.one) = Fp2.one.add Fp2.one
+  Fixture := WTerm
+  premises t := t = (0, 0, 0, none, (Fp2.one.add Fp2.one).mul Fp2.one)
+  honestAccepts t := termAmt 0 t = Fp2.one.add Fp2.one ∧ termAmt (t.2.1 + 2 ^ t.2.2.1) t ≠ Fp2.one.add Fp2.one
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, termAmt_scale_fixture⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨_, rfl, termAmt_scale_fixture, by decide +kernel⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerFirstK

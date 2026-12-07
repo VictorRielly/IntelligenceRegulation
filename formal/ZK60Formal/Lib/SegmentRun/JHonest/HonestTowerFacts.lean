@@ -94,13 +94,21 @@ theorem jStageAbsC_key (H : HIn → Dig) (bdig : ℕ → Dig) (k : ℕ) (t : Tr)
 
 /-! ## Non-vacuity -/
 
+/-- Non-vacuity: the module's statement, plus the block slot schedule `(m, k, d)` as the concrete fixture
+(every scheduled slot has degree `≥ 1`); failure control: past the schedule the degree is `0`. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample),
-    TowerFactsJ P t0 s → TowerCoinsOk (jointCfgJ P).geo.src (jointCfgJ P).geo.later s.joint.switch
+  Fixture := List (ℕ × ℕ × ℕ)
+  premises L := L =
+    [(19, 1, 4), (19, 1, 4), (7, 1, 3), (14, 1, 4), (19, 1, 3), (12, 1, 2), (12, 1, 2), (12, 1, 2), (10, 2, 3),
+    (10, 2, 3), (12, 1, 2), (12, 1, 2), (12, 1, 2), (14, 1, 2), (19, 1, 5), (19, 1, 4), (17, 1, 4), (19, 1, 4),
+    (21, 1, 5), (14, 1, 3), (14, 1, 2), (19, 1, 2), (19, 1, 2)]
+  honestAccepts L := (∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample),
+      TowerFactsJ P t0 s → TowerCoinsOk (jointCfgJ P).geo.src (jointCfgJ P).geo.later s.joint.switch) ∧
+    (∀ i < L.length, 1 ≤ (L.getD i (0, 0, 0)).2.2) ∧ ¬ 1 ≤ (L.getD L.length (0, 0, 0)).2.2
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fun _ _ _ h => h.jointCoins⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, ?_⟩
+  refine ⟨(fun _ _ _ h => h.jointCoins), ?_⟩
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.HonestTowerFacts

@@ -336,12 +336,17 @@ theorem blockFirstGeoOk_installed (key : Dig) :
   refine ⟨⟨rfl, rfl, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩⟩
   all_goals decide
 
+/-- Non-vacuity: the installed first-rung geometry at `(zero key, nttLog 21)`; failure control: past the NTT bound
+(`nttLog = 0`, below A's code length) the geometry check fails. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Dig
-  premises _ := True
-  honestAccepts key := BlockFirstGeoOk (TowerBackend.blockFirstGeometry key 21) 21
+  Fixture := Dig × ℕ
+  premises p := p = (List.Vector.replicate 32 0, 21)
+  honestAccepts p := BlockFirstGeoOk (TowerBackend.blockFirstGeometry p.1 p.2) p.2 ∧
+    ¬ BlockFirstGeoOk (TowerBackend.blockFirstGeometry p.1 p.2) 0
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, blockFirstGeoOk_installed _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, blockFirstGeoOk_installed _, fun h => absurd h.ntt ?_⟩
+  show ¬ ZK60.J.Blk.shpAV2.codeLog ≤ 0
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerFirstBlock

@@ -317,3 +317,62 @@ side event `XwLS`; medium.
 1. Ruling on FINDING J7b-3; then `hcLater` at S (twin of `hcLater_jB` on `ljCoverXS`), then the cores per the ruling.
 2. Window-system owner (flagged on the log): fix `Wf`/`off`/`Wd`/`chs` and the cover facts.
 3. Keep `vdSS3` current; post `xJB`/`PreOCS` to the reduction lane (its `kc` carries `hPreM`/`hPreW`/`hPre_no_trace`/`qPre`).
+
+## Session 6 (2026-12-07)
+
+Merged `claude/seal-j7c` (`ce7ebab88`, sj7c-g4/g5: SWLam, SWBaseA/B, SWSatA/B) and `claude/seal-j7` (`b3b44f69e`, sj7-g50:
+RepSRun, RepSRoot, BatFldSG) as `6273552ac`/`c9d29262f`, no conflict. Main line and `claude/seal-red` had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `6273552ac`, `c9d29262f` | merges of `claude/seal-j7c` (sj7c-g5) and `claude/seal-j7` (sj7-g50) | no conflict | |
+| `1b0632d00` | `JRunSoundClosure/SBLat.lean`, `SBMk.lean`, `SBMj.lean`, `SBMc.lean` | sj7b-g8 PASSED (AXIOMS OK 1513 modules / 53,376 decls, NONVACUITY OK 780) | `08df68cdbe6632e9269f8e08e537e3d75928c89fd09f7dddfdc3c2d51cb8402e` |
+| `fea2ad675` | `JRunSoundClosure/SBMs.lean`, `SBMv.lean` | sj7b-g9 PASSED (AXIOMS OK 1515 modules / 53,401 decls, NONVACUITY OK 782) | `14d3929faab1a5730b99e17029c73e494382a7112a4465ad5e3acf327f6c4936` |
+| `689e5e698` | root imports of the six | root builds (sj7b-b30) | |
+
+### Done: item 1, `hcLater` at S (`SBLat`)
+
+S's block instances fix `W2Good := fun _ => True` (`SBInst.b4FS`, exactly as v1's `AsmJ.jrun_knowledge_J` `hbi`), so
+`SBVer.evLaterG LC … (jcAtH (jb4At … b4SS G k) fH G) G` is EMPTY at every later chain: `not_evLaterG_of_good`,
+`hcLater_of_good` (field shape, every guard, every conclusion), `b4SS_W2Good`, **`hcLater_b4SS`**. The joint tower's
+later rungs are charged in the census (`CenLaterAS.hLaterJ_AS` on `CenLatXSJ.ljCoverXS`), as at v1. So the planned twin
+of `LaterEvW.hcLater_jB` on `ljCoverXS` is not needed for the bundle (it would need `W2Good ↔ W2GoodAS`, false at
+`b4SS`); not built.
+
+### Done: item 2 (part), the `M` core generic in leaf rule, later chain and extractor
+
+* `SBMk`: `maskOkL_mFinal`, `maskL_subSt_of_ok`, `maskL_subSt_of_ok'` (twins of L22's `maskOk_mFinal`,
+  `mask_subSt_of_ok`: the path check is never read), `maskOkL_of_field`.
+* `SBMj`: `colsMG cx` (`colsMG_v1 : = Link.colsM` at `cxV1`, `rfl`), `colsMG_root`, `colsMG_cuts` (= `SWExt.colsG cx`
+  at the statement's cut), `DmJG`, `GMJG`, `EvMJG` (`dmJG_v1`, `gMJG_v1`, `evMJG_v1`), `slotsAccJ_of_jAccWG`,
+  `RunAccJL`, `run_accJG` (at `JAccWG LC`, `hPm : maskVerify = maskFieldR lr tag S`).
+* `SBMc`: the extraction link `MExtL lr cx tag S … A Xm` (a deterministic fact proved per instance), `mExtL_v1` (v1:
+  `lrV1`, `cxV1`, `Xm := EvXJ`), `jm_altG`, `jm_semG` (`msX` reading `SWExt.colsG cx`), **`jm_coverG`**.
+* `SBMs`: S's instance: `blockVJS` (salted depth-12 checks of the first 256 columns, `256·(12+2)` queries), `EvXJS`,
+  **`extract_fail_jmS`** (EXACTLY v1's `extract_fail_jm` RHS; constant unchanged), **`mExtL_S`**.
+* `SBMv`: `EvMJFG` (`evMJFG_v1 : = WinBF.EvMJF` at `cxV1`), **`mCoverG`** (twin of `WinCv.mCover`).
+
+Observation (not a finding): the Sc/Rel/Lk/IO cores (`WinCvS.scCover`, `WinCvH.relHCover`/`lkLCover`, `WinCvR.ioCover`)
+use `hPm` ONLY through `WinCvR.goodOJ_acc` (the chain parse, via `run_accJ`); they never read the mask table. Their
+twins need `goodOJ_accG` (a few lines from `SBMj.run_accJG`) and the restatement of their events at `JAccWG LC`
+(`AccTJ`, `defCover`, `relCover`, `hlpCover`, `scCover`, `ioCover`), no extractor work.
+
+### Named inputs of `D : SBVdS.J7RestS …` (for `vdSS3`) and status
+
+* J7b: `hcLater` DONE (`SBLat.hcLater_b4SS`); `hcM` core DONE at S (`SBMv.mCoverG` + `SBMs.mExtL_S`, side event
+  `SBMs.EvXJS`), the window plug open; `hcSc`, `hcRel`, `hcLk`, `hcIO` open; `fams`, `hFm`, `hW`, `h24`, `hlp`, the
+  rung-gate data `iP iA f lbl lo hi hrg` (`SBGate.gateR_of_ops`) open.
+* J7: `hcFirst` (gated: `BatFldSG.hcFirst_fldSG`, `Xw (.inr (k,.first)) := X0`; to plug); the window system (`Rm`,
+  `Ks`, `off`, `Wf`, …, `Wd`, `chs`, `hround`, `hstab`, `hcovL`, …) open.
+* J7c: `hcInLk`, `hcInSd`, `Xw`, `hSide`, `lkIn`, `lkOut`; J8: `hcOutLk`, `hcOutSd`, the replay listings `hR_hd`,
+  `hT_hd`, `hA_hd`, `hP_hd`, `hpfx`, `hℓr`, `hposN`, `hrep` (J7's `RepSRoot` partial); reduction: `hU`, `bV`, `hv`, `nV`,
+  `hnV`, `hA`, `hV`; `hX` done (`SBX.hX_XfS`).
+* Instance data for `b4SS`: `msX := fun _ cu rt ts => Link.msOfTab U 23 (SWExt.colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`
+  (so `hms` holds by `rfl`), `JMProf` at `S = 23`.
+
+## Plan for the next session
+
+1. The `M` plug at `DmJG`: twins of `WinM.mCs`/`mSk`/`mW_end`/`mW_event`, `WinBF.mFPlug_ev`, `CBKind.cbMJF_mv`/`cbM_ev`,
+   `CBKindJ.cbM_cover` (extractor-generic; the window owner J7 fixes the window at S over them), then `hcM` at `b4SS`.
+2. `goodOJ_accG`, then the Sc/Rel/Lk/IO cores at `JAccWG LC` (no extractor work) and `hcSc`/`hcRel`/`hcLk`/`hcIO`.
+3. `hrg` and the gate data from `SBGate.gateR_of_ops`; `fams`/`hFm`/`hW`/`h24` at `jcLyJ`; keep `vdSS3` current.
