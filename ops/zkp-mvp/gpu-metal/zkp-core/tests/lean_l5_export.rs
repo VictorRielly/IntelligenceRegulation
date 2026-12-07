@@ -441,3 +441,180 @@ fn lean_l5_export_the_agreement_corpus() {
         eprintln!("LEAN-L5: written to {path}");
     }
 }
+
+/// D109 single-query salted-column leaf and PCS opening corpus (for `formal/ZK60Formal/L5SaltedCheck.lean`).
+fn salted_v2_records(c: &mut Corpus) {
+    const JV2_SHIELD: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
+    const JV2_8B: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3";
+
+    let tags = [
+        ("jv2_shield", HashTag::for_profile_salted(JV2_SHIELD)),
+        ("jv2_8b", HashTag::for_profile_salted(JV2_8B)),
+        ("rungg_v2", HashTag::for_profile_salted(RUNG_G)),
+    ];
+    for (name, t) in &tags {
+        tag_line(c, name, t);
+    }
+
+    // Standalone v2 single-query salted leaves + specific mismatch checks against v1 two-step leaves,
+    // node-keyed 64-byte hashes (for 4-entry columns), and reversed (col || salt) order.
+    for (name, t) in &tags {
+        let prof = match *name {
+            "jv2_shield" => JV2_SHIELD,
+            "jv2_8b" => JV2_8B,
+            _ => RUNG_G,
+        };
+        let v1 = HashTag::for_profile_with_leaf_rule(prof, zkp_core::hashtag::LeafRule::TwoStep);
+        for (rows, seed) in [(1usize, 11u64), (3, 12), (4, 13), (9, 14), (40, 15)] {
+            let salt: [u8; 32] = gen_bytes(200 + seed, 32).try_into().unwrap();
+            let col: Vec<Fp> = (0..rows as u64)
+                .map(|i| Fp::new((seed * 1_000_003 + i).wrapping_mul(0x9E37_79B9_7F4A_7C15) % P))
+                .collect();
+            let v2_leaf = pcs::leaf_for_column(&col, &salt, t);
+            let v1_leaf = pcs::leaf_for_column(&col, &salt, &v1);
+            assert_ne!(v2_leaf, v1_leaf);
+            c.line(format!("MSLEAF {name} {} {} {}", hex(&salt), fp_csv(&col), hex(&v2_leaf)));
+            c.line(format!("MSLEAF_V1 {name} {} {} {} {}", hex(&salt), fp_csv(&col), hex(&v1_leaf), hex(&v2_leaf)));
+
+            let mut rev_buf = Vec::with_capacity(32 + rows * 8);
+            for v in &col {
+                rev_buf.extend_from_slice(&v.to_bytes());
+            }
+            rev_buf.extend_from_slice(&salt);
+            let rev_leaf = keyed(t.leaf_key(), &rev_buf);
+            assert_ne!(v2_leaf, rev_leaf);
+            c.line(format!("MSLEAF_ORDER {name} {} {} {} {}", hex(&salt), fp_csv(&col), hex(&rev_leaf), hex(&v2_leaf)));
+
+            if rows == 4 {
+                let col_bytes: Vec<u8> = col.iter().flat_map(|v| v.to_bytes()).collect();
+                let rhs: [u8; 32] = col_bytes.try_into().unwrap();
+                let node = hash_pair_keyed(&salt, &rhs, t.node_key());
+                assert_ne!(v2_leaf, node);
+                c.line(format!("MSLEAF_NODE {name} {} {} {} {}", hex(&salt), fp_csv(&col), hex(&node), hex(&v2_leaf)));
+            }
+        }
+    }
+
+    // Full v2 PCS openings (positive + tampered negative items + cross-rule refusal)
+    for (name, profile, log_cols, inv_rate, q, seed) in [
+        ("jv2_shield", JV2_SHIELD, 4u32, 4usize, 12usize, 41u64),
+        ("jv2_8b", JV2_8B, 5, 2, 20, 42),
+    ] {
+        let tag = HashTag::for_profile_salted(profile);
+        let v1_tag = HashTag::for_profile_with_leaf_rule(profile, zkp_core::hashtag::LeafRule::TwoStep);
+        let p = PcsParams { log_cols, inv_rate, num_col_checks: q };
+        let n = p.cols();
+        let nn = p.enc_cols();
+        let ntt = NttTables::new(log_cols + 4);
+        let mut rng = ZkRng::new(seed, b"lean-l5 salted v2 pcs corpus");
+        let rows = 3usize;
+        let mut d: Vec<Fp> = (0..rows * n).map(|i| Fp::from_i64(((i as i64 * 41) % 256) - 128)).collect();
+        for r in [1usize, 2] {
+            for j in 0..n {
+                d[r * n + j] = rng.fp();
+            }
+        }
+        let zk = ZkOpts::standard(&p);
+        let mut cmz = pcs::commit_zk_owned_with_tag(&Cpu, &p, d.clone(), &ntt, &zk, &mut rng, &tag);
+        cmz.mask_rows = vec![1];
+        cmz.prox_mask_row = Some(2);
+        let pt: Vec<Fp2> = (0..log_cols as u64).map(|i| Fp2::new(Fp::new(4000 + i * 7 + 3), Fp::new(5 + i * 11 + 5))).collect();
+        let e = Fp2::new(Fp::new(77773), Fp::new(11));
+        let vp = eval_mle_base(&d[0..n], &pt);
+        let vr = eval_mle_base(&d[n..2 * n], &pt);
+        let claims = vec![ZClaim {
+            parts: vec![
+                ZPart { slice: Slice { offset: 0, log_size: log_cols }, coef: Fp2::ONE.sub(e), point: pt.clone() },
+                ZPart { slice: Slice { offset: n, log_size: log_cols }, coef: e, point: pt.clone() },
+            ],
+            value: Fp2::ONE.sub(e).mul(vp).add(e.mul(vr)),
+        }];
+        let root = cmz.commitment().root;
+        let domain = b"lean-l5/pcs-salted-opening";
+        let mk = |tk: &[u8; 32]| {
+            let mut t = Transcript::new_tagged(domain, *tk);
+            t.absorb(b"root", &root);
+            t
+        };
+        let mut tp = mk(tag.transcript_key().unwrap());
+        let op = pcs::open_zk(&cmz, &claims, &mut tp);
+        let mut tv = mk(tag.transcript_key().unwrap());
+        pcs::verify_zk_tagged(&p, &zk, &cmz.commitment(), &claims, &op, &ntt, &mut tv, &tag).expect("v2 opening verifies");
+        assert_eq!(tv.state(), tp.state());
+        // Cross-rule refusal (v2 opening checked under v1 tag fails)
+        let mut tx = mk(v1_tag.transcript_key().unwrap());
+        assert!(pcs::verify_zk_tagged(&p, &zk, &cmz.commitment(), &claims, &op, &ntt, &mut tx, &v1_tag).is_err());
+
+        c.line(format!("PCSS {name} {} {} {rows} {nn} {q} {}", hex(domain), hex(&root), op.group_vecs.len()));
+        for g in &op.group_vecs {
+            c.line(format!("PCSG {}", fp2_csv(g)));
+        }
+        c.line(format!("PCSP {}", fp2_csv(&op.prox_vec)));
+        let depth = nn.trailing_zeros() as usize;
+        for (j, col, salt, path) in &op.columns {
+            c.line(format!("PCSC {j} {} {} {}", fp_csv(col), hex(salt), path_csv(path)));
+        }
+        c.line(format!("PCSSEND {}", hex(&tv.state())));
+
+        let verdict = |j: usize, col: &[Fp], salt: &[u8; 32], path: &[[u8; 32]]| -> bool {
+            path.len() == depth
+                && col.len() == rows
+                && MerkleTree::verify_path_keyed(&root, j, &pcs::leaf_for_column(col, salt, &tag), path, tag.node_key())
+        };
+        for (k, (j, col, salt, path)) in op.columns.iter().enumerate().take(4) {
+            let mut emit = |j: usize, col: &[Fp], salt: &[u8; 32], path: &[[u8; 32]], want: bool| {
+                let v = verdict(j, col, salt, path);
+                assert_eq!(v, want, "v2 salted verdict mismatch at item {k}");
+                c.line(format!("MKS {name} {depth} {rows} {} {j} {} {} {} {}", hex(&root), fp_csv(col), hex(salt), path_csv(path), v as u8));
+            };
+            emit(*j, col, salt, path, true);
+            let mut c2 = col.clone();
+            c2[k % rows] = c2[k % rows].add(Fp::ONE);
+            emit(*j, &c2, salt, path, false);
+            let mut s2 = *salt;
+            s2[k] ^= 4;
+            emit(*j, col, &s2, path, false);
+            emit(*j ^ 1, col, salt, path, false);
+            emit(*j, &col[..rows - 1], salt, path, false);
+            emit(*j, col, salt, &path[..depth - 1], false);
+            let mut p2 = path.clone();
+            p2[k % depth][0] ^= 1;
+            emit(*j, col, salt, &p2, false);
+        }
+
+        // Cross-rule negative MKS check: commit the same matrix under v1 two-step leaves and emit its honest
+        // opening against the v1 root with expected=0 under the v2 salted verifier.
+        let mut rng_v1 = ZkRng::new(seed, b"lean-l5 salted v2 pcs corpus");
+        let mut d_v1: Vec<Fp> = (0..rows * n).map(|i| Fp::from_i64(((i as i64 * 41) % 256) - 128)).collect();
+        for r in [1usize, 2] {
+            for j in 0..n {
+                d_v1[r * n + j] = rng_v1.fp();
+            }
+        }
+        let mut cmz_v1 = pcs::commit_zk_owned_with_tag(&Cpu, &p, d_v1, &ntt, &zk, &mut rng_v1, &v1_tag);
+        cmz_v1.mask_rows = vec![1];
+        cmz_v1.prox_mask_row = Some(2);
+        let root_v1 = cmz_v1.commitment().root;
+        assert_ne!(root_v1, root);
+        let mut tv1 = Transcript::new_tagged(domain, *v1_tag.transcript_key().unwrap());
+        tv1.absorb(b"root", &root_v1);
+        let op_v1 = pcs::open_zk(&cmz_v1, &claims, &mut tv1);
+        for (j, col, salt, path) in op_v1.columns.iter().take(2) {
+            let v2_ok = MerkleTree::verify_path_keyed(&root_v1, *j, &pcs::leaf_for_column(col, salt, &tag), path, tag.node_key());
+            assert!(!v2_ok, "v1 commitment opening must be refused by v2 leaf verifier");
+            c.line(format!("MKS {name} {depth} {rows} {} {j} {} {} {} 0", hex(&root_v1), fp_csv(col), hex(salt), path_csv(path)));
+        }
+    }
+}
+
+#[test]
+fn lean_l5_export_salted_v2_corpus() {
+    let mut c = Corpus { out: String::new(), n: 0 };
+    let _ = writeln!(c.out, "# D109 L5 salted-leaf v2 agreement corpus (zkp-core tests/lean_l5_export.rs)");
+    salted_v2_records(&mut c);
+    eprintln!("LEAN-L5-SALTED: {} records, {} bytes", c.n, c.out.len());
+    if let Ok(path) = std::env::var("LEAN_L5_SALTED_CORPUS") {
+        std::fs::write(&path, &c.out).expect("write the salted v2 corpus");
+        eprintln!("LEAN-L5-SALTED: written to {path}");
+    }
+}

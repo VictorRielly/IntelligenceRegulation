@@ -785,3 +785,147 @@ fn a_frame_one_path_entry_short_is_refused_at_decode() {
     let e = verify_bytes(&blk, &expected, &long).expect_err("a frame one path entry long was accepted");
     assert_eq!(e, "private block wire: frame length", "{e}");
 }
+
+// =====================================================================  D109
+
+/// **D109 input-length table and domain separation for single-query salted leaves.**
+/// Every v2 leaf input has exact length `32 + 8 * rows` bytes under `tag.leaf_key()`
+/// (salt[32] || canonical little-endian Fp words), is never 47 bytes (transcript squeeze),
+/// differs from the v1 two-step leaf on the same column and salt, differs from a Merkle
+/// inner node on the same 64 bytes (`rows = 4`), and is refused under the legacy rule.
+#[test]
+fn d109_salted_leaf_input_length_table_and_hashline_round_trips() {
+    use crate::field::{Fp, Fp2};
+    use crate::merkle::{hash_pair_keyed, MerkleTree};
+    use crate::ntt::NttTables;
+    use crate::pcs::{self, PcsParams, ZkOpts};
+    use crate::private_block::endpoint_g::EndpointSpecG;
+    use crate::private_block::shape::{W16B6B_8B_T128_H24_V2, W16B6B_8B_T128_H24_V3, W16B6B_SHIELD_T128_H24_V2, W16B6B_SHIELD_T128_H24_V3};
+    use crate::private_block::token_io::{owner_rebuild_root, Decommitment};
+    use crate::transcript::Transcript;
+    use crate::zk::{mask_commit_tagged, mask_open, mask_verify_tagged, MaskFunctional, MASK_LOG_DOM};
+    use zkp_core::hashtag::{HashTag, LeafRule};
+    use zkp_core::rng::ZkRng;
+
+    // 1. Input-length table for v2 leaf inputs (32 + 8 * rows bytes under leaf key)
+    let v2_leaf_input_len = |rows: usize| 32usize + 8 * rows;
+    for rows in [1usize, 2, 4, 6, 30, 36, 42, 50, 68, 133, 2280, 2516] {
+        let len = v2_leaf_input_len(rows);
+        assert_eq!(len, 32 + 8 * rows);
+        assert_ne!(len, super::SQUEEZE_LEN, "v2 leaf length must never collide with 47-byte squeeze");
+        assert_eq!(len % 8, 0);
+    }
+
+    // 2. Profile selection: only J v2 block profiles select SaltedColumn; legacy refuses it
+    assert!(HashTag::legacy().with_leaf_rule(LeafRule::SaltedColumn).is_err());
+    for (v1_p, v2_p) in [(W16B6B_SHIELD_T128_H24_V2, W16B6B_SHIELD_T128_H24_V3), (W16B6B_8B_T128_H24_V2, W16B6B_8B_T128_H24_V3)] {
+        let s1 = crate::private_block::range16_tests::built(v1_p);
+        let s2 = crate::private_block::range16_tests::built(v2_p);
+        assert_eq!(s1.hash_tag().leaf_rule(), LeafRule::TwoStep);
+        assert_eq!(s2.hash_tag().leaf_rule(), LeafRule::SaltedColumn);
+    }
+
+    // 3. v2 leaf != v1 leaf and != node hash on identical 64 bytes (rows = 4)
+    let v1_tag = HashTag::for_profile_with_leaf_rule(W16B6B_SHIELD_T128_H24_V3, LeafRule::TwoStep);
+    let v2_tag = HashTag::for_profile(W16B6B_SHIELD_T128_H24_V3);
+    assert_eq!(v2_tag.leaf_rule(), LeafRule::SaltedColumn);
+    let col4 = vec![Fp::new(11), Fp::new(22), Fp::new(33), Fp::new(44)];
+    let salt = [0x5au8; 32];
+    let l1 = pcs::leaf_for_column(&col4, &salt, &v1_tag);
+    let l2 = pcs::leaf_for_column(&col4, &salt, &v2_tag);
+    assert_ne!(l2, l1);
+    let rhs: [u8; 32] = col4.iter().flat_map(|w| w.to_bytes()).collect::<Vec<_>>().try_into().unwrap();
+    assert_ne!(l2, hash_pair_keyed(&salt, &rhs, v2_tag.node_key()));
+
+    // 4. Mask commit / open / verify round-trip under v2, tamper refusal, and cross-rule refusal
+    let ntt = NttTables::new(MASK_LOG_DOM);
+    let specs = [(0usize, 4usize), (1usize, 4usize)];
+    let mut r1 = ZkRng::new(101, b"d109-mask");
+    let m1 = mask_commit_tagged(&specs, &ntt, &mut r1, &v1_tag);
+    let mut r2 = ZkRng::new(101, b"d109-mask");
+    let m2 = mask_commit_tagged(&specs, &ntt, &mut r2, &v2_tag);
+    assert_eq!(m1.salts, m2.salts);
+    assert_ne!(m1.tree.root(), m2.tree.root());
+
+    let mk_funcs = |mc: &crate::zk::MaskCommit| -> Vec<MaskFunctional> {
+        let len = mc.masks[0].coeffs.len();
+        vec![MaskFunctional {
+            terms: vec![(0, vec![Fp2::ONE; len])],
+            value: mc.masks[0].coeffs.iter().fold(Fp2::ZERO, |a, &x| a.add(x)),
+        }]
+    };
+    let f1 = mk_funcs(&m1);
+    let f2 = mk_funcs(&m2);
+    let r1_root = m1.tree.root();
+    let r2_root = m2.tree.root();
+    let mut tr_p1 = Transcript::new_tagged(b"d109-mask-tr", *v1_tag.transcript_key().unwrap());
+    let op1 = mask_open(&m1, &f1, &ntt, &mut tr_p1);
+    let mut tr_v1 = Transcript::new_tagged(b"d109-mask-tr", *v1_tag.transcript_key().unwrap());
+    mask_verify_tagged(&r1_root, &specs, &f1, &op1, &ntt, &mut tr_v1, &v1_tag).expect("v1 mask verifies");
+
+    let mut tr_p2 = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    let op2 = mask_open(&m2, &f2, &ntt, &mut tr_p2);
+    let mut tr_v2 = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    mask_verify_tagged(&r2_root, &specs, &f2, &op2, &ntt, &mut tr_v2, &v2_tag).expect("v2 mask verifies");
+
+    // Cross-rule refusal (v1 under v2, v2 under v1)
+    let mut trx1 = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    assert!(mask_verify_tagged(&r1_root, &specs, &f1, &op1, &ntt, &mut trx1, &v2_tag).is_err());
+    let mut trx2 = Transcript::new_tagged(b"d109-mask-tr", *v1_tag.transcript_key().unwrap());
+    assert!(mask_verify_tagged(&r2_root, &specs, &f2, &op2, &ntt, &mut trx2, &v1_tag).is_err());
+
+    // Tamper salt / column word / path node in mask opening
+    let mut bad_s = op2.clone();
+    bad_s.columns[0].2[0] ^= 1;
+    let mut tb = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    assert!(mask_verify_tagged(&r2_root, &specs, &f2, &bad_s, &ntt, &mut tb, &v2_tag).is_err());
+
+    let mut bad_w = op2.clone();
+    bad_w.columns[0].1[0] = bad_w.columns[0].1[0].add(Fp::ONE);
+    let mut tb = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    assert!(mask_verify_tagged(&r2_root, &specs, &f2, &bad_w, &ntt, &mut tb, &v2_tag).is_err());
+
+    let mut bad_p = op2.clone();
+    bad_p.columns[0].3[0][0] ^= 1;
+    let mut tb = Transcript::new_tagged(b"d109-mask-tr", *v2_tag.transcript_key().unwrap());
+    assert!(mask_verify_tagged(&r2_root, &specs, &f2, &bad_p, &ntt, &mut tb, &v2_tag).is_err());
+
+    // 5. owner_rebuild_root (token_io.rs) round-trip under v2 and cross-rule refusal
+    let spec = EndpointSpecG::new_with_tag([7u8; 32], 32, 8, 0, 1, 2, 8, 4, 16, &v2_tag).expect("spec");
+    let params: PcsParams = spec.params();
+    let n = params.cols();
+    let rows = spec.commitment_rows();
+    let mut rng_ep = ZkRng::new(202, b"d109-owner-ep");
+    let data: Vec<Fp> = (0..rows * n).map(|i| Fp::new((i as u64) + 1)).collect();
+    let ntt_ep = NttTables::new(spec.enc_log());
+    let cm_ep = pcs::commit_zk_owned_with_tag(&pcs::Cpu, &params, data.clone(), &ntt_ep, &ZkOpts::standard(&params), &mut rng_ep, &v2_tag);
+    let dec = Decommitment { data: cm_ep.data.clone(), pads: cm_ep.pads.clone(), salts: cm_ep.salts.clone() };
+    let rebuilt = owner_rebuild_root(&spec, &cm_ep.commitment().root, &dec, &v2_tag).expect("v2 owner check passes");
+    assert_eq!(rebuilt, data[..spec.len()]);
+    assert!(owner_rebuild_root(&spec, &cm_ep.commitment().root, &dec, &v1_tag).is_err(), "v2 root must fail under v1 tag");
+
+    // 6. multiproof pack/expand round-trip under v2 and cross-rule refusal
+    let depth = 3u32;
+    let nn = 1usize << depth;
+    let cols_mp: Vec<Vec<Fp>> = (0..nn).map(|j| vec![Fp::new(j as u64 + 1), Fp::new(j as u64 + 100)]).collect();
+    let salts_mp: Vec<[u8; 32]> = (0..nn).map(|j| [j as u8 + 10; 32]).collect();
+    let leaves_mp: Vec<[u8; 32]> = cols_mp.iter().zip(&salts_mp).map(|(c, s)| pcs::leaf_for_column(c, s, &v2_tag)).collect();
+    let tree_mp = MerkleTree::build_keyed(leaves_mp, v2_tag.node_key());
+    let root_mp = tree_mp.root();
+    let geom_mp = astra_column_multiproof::Columns { count: 2, rows: 2, depth };
+    let mut raw_mp = Vec::new();
+    for idx in [1usize, 5usize] {
+        raw_mp.extend_from_slice(&(idx as u64).to_le_bytes());
+        for w in &cols_mp[idx] {
+            raw_mp.extend_from_slice(&w.to_bytes());
+        }
+        raw_mp.extend_from_slice(&salts_mp[idx]);
+        for node in tree_mp.path(idx) {
+            raw_mp.extend_from_slice(&node);
+        }
+    }
+    let packed = astra_column_multiproof::pack(geom_mp, &raw_mp, &root_mp, &v2_tag).expect("v2 multiproof pack");
+    let expanded = astra_column_multiproof::expand(geom_mp, &packed, &root_mp, &v2_tag).expect("v2 multiproof expand");
+    assert_eq!(expanded, raw_mp);
+    assert!(astra_column_multiproof::expand(geom_mp, &packed, &root_mp, &v1_tag).is_err(), "v2 multiproof must fail under v1 tag");
+}

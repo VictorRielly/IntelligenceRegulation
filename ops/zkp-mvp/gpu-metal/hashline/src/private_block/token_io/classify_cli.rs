@@ -306,6 +306,8 @@ pub(crate) fn load_export(path: &Path) -> Result<ExportPublic, String> {
 fn load_export_for(path: &Path, f: &[(String, String)]) -> Result<ExportPublic, String> {
     if let Some(block) = w16r2::selected_w16b6b_block(f)? {
         w16r2::load_export_w16b6b(path, block)
+    } else if w16r2::wants_joint_v2(f) {
+        w16r2::load_export_joint_v2(path)
     } else if w16r2::wants_joint(f) {
         w16r2::load_export_joint(path)
     } else if w16r2::wants_w16r2(f) {
@@ -774,7 +776,7 @@ pub fn classify_prove_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify prove: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify prove: {e}");
@@ -1280,7 +1282,7 @@ fn door_statement(p: &ExportPublic, tables: &super::classify_tied::BoundClassifi
 
 /// `zk60_classify verify ...`
 pub fn classify_verify_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify verify: {e}");
@@ -1329,7 +1331,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify input-owner: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify input-owner: {e}");
@@ -1364,7 +1366,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
 /// own token count, is required and is checked against the chunk runs
 /// ([`aggregate_label`]) before any label is printed.
 pub fn classify_label_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify label: {e}");

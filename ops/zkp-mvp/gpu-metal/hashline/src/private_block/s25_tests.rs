@@ -333,17 +333,29 @@ fn kinds_of(sh: &Shape, run: Option<(&str, usize, &RunStatement)>) -> Vec<Kind> 
         }
     }
 
-    // (4) THE COMMITMENTS' COLUMN DIGESTS, and the two 64-byte tree hashes.
-    push("the A commitment's column digest".to_string(), column_f, 8 * lay.a_rows);
-    push("the H commitment's column digest".to_string(), column_f, 8 * lay.h_rows);
-    push("the M commitment's column digest".to_string(), column_f, 8 * M_ROWS);
-    push("an external endpoint's column digest".to_string(), column_f, 8 * sh.endpoint_rows);
-    if let Some((_, l, st)) = run {
-        if l > 1 {
-            push("an internal boundary's column digest".to_string(), column_f, 8 * st.boundary_spec(0).expect("the run's first boundary").commitment_rows());
+    // (4) THE COMMITMENTS' COLUMN DIGESTS / SALTED LEAVES, and the 64-byte inner node hash.
+    if sh.hash_tag().leaf_rule() == zkp_core::hashtag::LeafRule::SaltedColumn {
+        push("the A commitment's salted column leaf".to_string(), leaf_f, 32 + 8 * lay.a_rows);
+        push("the H commitment's salted column leaf".to_string(), leaf_f, 32 + 8 * lay.h_rows);
+        push("the M commitment's salted column leaf".to_string(), leaf_f, 32 + 8 * M_ROWS);
+        push("an external endpoint's salted column leaf".to_string(), leaf_f, 32 + 8 * sh.endpoint_rows);
+        if let Some((_, l, st)) = run {
+            if l > 1 {
+                push("an internal boundary's salted column leaf".to_string(), leaf_f, 32 + 8 * st.boundary_spec(0).expect("the run's first boundary").commitment_rows());
+            }
         }
+    } else {
+        push("the A commitment's column digest".to_string(), column_f, 8 * lay.a_rows);
+        push("the H commitment's column digest".to_string(), column_f, 8 * lay.h_rows);
+        push("the M commitment's column digest".to_string(), column_f, 8 * M_ROWS);
+        push("an external endpoint's column digest".to_string(), column_f, 8 * sh.endpoint_rows);
+        if let Some((_, l, st)) = run {
+            if l > 1 {
+                push("an internal boundary's column digest".to_string(), column_f, 8 * st.boundary_spec(0).expect("the run's first boundary").commitment_rows());
+            }
+        }
+        push("a salted Merkle leaf".to_string(), leaf_f, 64);
     }
-    push("a salted Merkle leaf".to_string(), leaf_f, 64);
     push("a Merkle inner node".to_string(), node_f, 64);
 
     // (5) THE TAG KEY DERIVATION, at a tagged profile only: BLAKE3's third
@@ -600,14 +612,20 @@ fn kinds_of_classify(st: &super::token_io::classify::ClassifyRunStatement, model
     push(format!("the classifier run's public statement digest over {l} blocks (CL5)"), "F_U", 31 + 32 * l + 64);
     push("the classifier run's calibration digest (CL6)".to_string(), "F_U", 32 + 64);
     push("the classifier run's schedule digest (CL7)".to_string(), "F_U", schedule_digest_input_len(33, &lines));
-    // (4) THE COLUMN DIGESTS, named by their row count alone
+    // (4) THE COLUMN DIGESTS / SALTED LEAVES, named by their row count alone
     let mut rows = vec![lay.a_rows, lay.h_rows, M_ROWS, st.boundary_spec(0).expect("B_in").commitment_rows(), li.a_rows, li.h_rows, li.m_rows(), lo.a_rows, lo.h_rows, lo.m_rows(), st.in_spec.commitment_rows()];
     rows.sort_unstable();
     rows.dedup();
-    for r in rows {
-        push(format!("a commitment column digest of {r} rows"), column_f, 8 * r);
+    if sh.hash_tag().leaf_rule() == zkp_core::hashtag::LeafRule::SaltedColumn {
+        for r in rows {
+            push(format!("a salted column leaf of {r} rows"), leaf_f, 32 + 8 * r);
+        }
+    } else {
+        for r in rows {
+            push(format!("a commitment column digest of {r} rows"), column_f, 8 * r);
+        }
+        push("a salted Merkle leaf".to_string(), leaf_f, 64);
     }
-    push("a salted Merkle leaf".to_string(), leaf_f, 64);
     push("a Merkle inner node".to_string(), node_f, 64);
     // (5) THE TAG KEYS: the run uses its block shape's four (s24 item 4)
     for (role, ctx) in [("transcript", zkp_core::hashtag::CTX_TRANSCRIPT), ("column", zkp_core::hashtag::CTX_COLUMN), ("leaf", zkp_core::hashtag::CTX_LEAF), ("node", zkp_core::hashtag::CTX_NODE)] {
@@ -827,12 +845,14 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
             profiles.push((p.to_string(),sh.clone(),Some((p,l,st))));
         }
     }
-    // D90: opt-in 8B compact+J31 development base run (measured at L = 32, never skipped)
-    {
+    // D90 / D109: opt-in 8B compact+J31 development base runs (measured at L = 32, never skipped)
+    for (blk_prof, p) in [
+        (super::shape::W16B6B_8B_T128_H24_V2, super::run::RUN_PROFILE_W16B6J_8B_T128_DEV),
+        (super::shape::W16B6B_8B_T128_H24_V3, super::run::RUN_PROFILE_W16B6J_8B_T128_DEV_V2),
+    ] {
         use super::trained_statement::{IntegerCalibration, LayerRecord, ModelSource, Provenance, SourceKind, TrainedModelStatement};
-        let sh = super::range16_tests::built(super::shape::W16B6B_8B_T128_H24_V2);
+        let sh = super::range16_tests::built(blk_prof);
         let l = super::joint_boundary::LLAMA_8B_BLOCKS;
-        let p = super::run::RUN_PROFILE_W16B6J_8B_T128_DEV;
         let spec = IoSpec::new_shaped(&sh, s25_context(), 0, 0).unwrap();
         let mut prov = Provenance::recipe("s25 D90 8B J31 census (public synthetic)", 1.0, [3; 32], [4; 32]);
         prov.rope_theta = super::shape::trained_rope_theta(sh.profile).unwrap();
@@ -886,7 +906,7 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
     // joint-boundary accounting requires its real 26-block geometry (measured
     // here at L = joint_boundary::BLOCKS, never skipped)
     for (p, sh) in super::token_io::classify::registered_classify_runs() {
-        let l = if p == super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+        let l = if matches!(p, super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
             super::joint_boundary::BLOCKS
         } else {
             2
@@ -900,8 +920,9 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
     // source registry; each is measured below, over every R13 base statement
     // (asserted after that loop), so it is counted here
     measured.extend(super::run::D55_RUN_PROFILES.iter().map(|(d, _)| d.to_string()));
-    // D90: opt-in 8B compact+J31 fork-run profile, measured below in d55_bases
+    // D90 / D109: opt-in 8B compact+J31 fork-run profiles, measured below in d55_bases
     measured.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV.to_string());
+    measured.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2.to_string());
     measured.sort();
     measured.dedup();
     assert_eq!(in_source, measured, "a profile in the source registry has no hash-input table here (or vice versa)");
@@ -1854,7 +1875,7 @@ fn stage_24s_twelve_key_test_still_covers_every_tagged_profile() {
     }
     assert_eq!(
         in_source.len(),
-        all_shapes.len() + every_run().len() + super::trained_calib_tests::registered_trained_runs().len() + super::token_io::registered_token_runs().len() + super::token_io::classify::registered_classify_runs().len() + super::accuracy_profile_tests::registered_runs().len() + super::run::D55_RUN_PROFILES.len() + 2,
+        all_shapes.len() + every_run().len() + super::trained_calib_tests::registered_trained_runs().len() + super::token_io::registered_token_runs().len() + super::token_io::classify::registered_classify_runs().len() + super::accuracy_profile_tests::registered_runs().len() + super::run::D55_RUN_PROFILES.len() + 4,
         "the source registry holds a profile this test does not measure (or vice versa)"
     );
     eprintln!(

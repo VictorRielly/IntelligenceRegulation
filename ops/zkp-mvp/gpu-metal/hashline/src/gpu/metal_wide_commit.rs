@@ -242,6 +242,10 @@ impl WideOracleCommitter for MetalWideOracleCommitter {
     ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
         // Geometry validation always runs first; invalid caller shapes never fall back.
         let (rows, domain) = input.validate(ntt)?;
+        // Until Step 3 wires the Metal salted-column kernel, decline SaltedColumn cleanly to CPU.
+        if input.keys.leaf_rule == zkp_core::hashtag::LeafRule::SaltedColumn {
+            return CpuWideOracleCommitter.commit_oracle(input, ntt);
+        }
         match self.commit_oracle_device(input, rows, domain, ntt) {
             Ok(out) => Ok(out),
             // Semantic errors and host allocation failures never silently fall back.
@@ -1330,11 +1334,13 @@ mod tests {
             column: tag.column_key().copied(),
             leaf: tag.leaf_key().copied(),
             node: tag.node_key().copied(),
+            leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
         };
         let unkeyed = OracleHashKeys {
             column: None,
             leaf: None,
             node: None,
+            leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
         };
 
         struct TestRng(u64);

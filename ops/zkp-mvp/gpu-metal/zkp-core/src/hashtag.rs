@@ -59,6 +59,16 @@ pub const KEYED_RULE_NAME: &str = "blake3-keyed/1";
 /// The name of the legacy (unkeyed) rule.
 pub const LEGACY_RULE_NAME: &str = "legacy";
 
+/// Which leaf-hashing rule a commitment uses (D109).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum LeafRule {
+    /// Two-step leaf (default, all pre-D109 profiles): `d = H_col(col_bytes)`, then `leaf = H_leaf(d || salt)`.
+    #[default]
+    TwoStep,
+    /// Single-query salted-column leaf (D109, profile J v2): `leaf = H_leaf(salt || col_bytes)` (salt first).
+    SaltedColumn,
+}
+
 /// Which rule a profile hashes under. Private: a `HashTag` is whole or it is
 /// legacy, and there is no third state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -67,7 +77,13 @@ enum Rule {
     #[default]
     Legacy,
     /// the complete key set of ONE profile
-    Keyed { transcript: [u8; 32], column: [u8; 32], leaf: [u8; 32], node: [u8; 32] },
+    Keyed {
+        transcript: [u8; 32],
+        column: [u8; 32],
+        leaf: [u8; 32],
+        node: [u8; 32],
+        leaf_rule: LeafRule,
+    },
 }
 
 /// **The tag (ruling T-7).** Either the legacy rule or the complete key set
@@ -85,18 +101,65 @@ impl HashTag {
         HashTag { rule: Rule::Legacy }
     }
 
-    /// **A tagged profile's complete key set (D19).** The four keys are
+    /// **A tagged profile's complete key set (D19, D109).** The four keys are
     /// `blake3::derive_key(<context>, profile.as_bytes())`, so a new profile
     /// string cannot exist without a new key set and the obligation cannot be
-    /// forgotten by a reviewer's memory.
+    /// forgotten by a reviewer's memory. Selects [`LeafRule::SaltedColumn`]
+    /// solely for the D109 J v2 profile strings and [`LeafRule::TwoStep`] for
+    /// every other profile.
     pub fn for_profile(profile: &str) -> HashTag {
+        let leaf_rule = if matches!(
+            profile,
+            "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3"
+                | "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3"
+        ) || profile.starts_with("hashline-zk-mr1/b6b-wide-opening-dev-only/2/")
+        {
+            LeafRule::SaltedColumn
+        } else {
+            LeafRule::TwoStep
+        };
+        Self::for_profile_with_leaf_rule(profile, leaf_rule)
+    }
+
+    /// **A tagged profile's complete key set with an explicit [`LeafRule`] (D109).**
+    pub fn for_profile_with_leaf_rule(profile: &str, leaf_rule: LeafRule) -> HashTag {
         HashTag {
             rule: Rule::Keyed {
                 transcript: blake3::derive_key(CTX_TRANSCRIPT, profile.as_bytes()),
                 column: blake3::derive_key(CTX_COLUMN, profile.as_bytes()),
                 leaf: blake3::derive_key(CTX_LEAF, profile.as_bytes()),
                 node: blake3::derive_key(CTX_NODE, profile.as_bytes()),
+                leaf_rule,
             },
+        }
+    }
+
+    /// **A tagged profile selecting the single-query salted-column leaf rule (D109).**
+    pub fn for_profile_salted(profile: &str) -> HashTag {
+        Self::for_profile_with_leaf_rule(profile, LeafRule::SaltedColumn)
+    }
+
+    /// Attach an explicit [`LeafRule`] to an existing tag. Refuses
+    /// [`LeafRule::SaltedColumn`] under the legacy (unkeyed) rule (D109).
+    pub fn with_leaf_rule(self, leaf_rule: LeafRule) -> Result<HashTag, &'static str> {
+        match self.rule {
+            Rule::Legacy => match leaf_rule {
+                LeafRule::TwoStep => Ok(self),
+                LeafRule::SaltedColumn => {
+                    Err("SaltedColumn leaf rule is refused under the legacy (unkeyed) hash rule")
+                }
+            },
+            Rule::Keyed { transcript, column, leaf, node, .. } => Ok(HashTag {
+                rule: Rule::Keyed { transcript, column, leaf, node, leaf_rule },
+            }),
+        }
+    }
+
+    /// Which leaf-hashing rule this tag selects.
+    pub fn leaf_rule(&self) -> LeafRule {
+        match self.rule {
+            Rule::Legacy => LeafRule::TwoStep,
+            Rule::Keyed { leaf_rule, .. } => leaf_rule,
         }
     }
 
@@ -249,5 +312,23 @@ mod tests {
         let mut keyed = hasher(t.node_key());
         keyed.update(msg);
         assert_ne!(legacy.finalize().as_bytes(), keyed.finalize().as_bytes(), "a keyed hasher matched the unkeyed one");
+    }
+
+    #[test]
+    fn salted_column_leaf_rule_refused_under_legacy_and_preserves_keyed_keys() {
+        let legacy = HashTag::legacy();
+        assert_eq!(legacy.leaf_rule(), LeafRule::TwoStep);
+        assert!(legacy.with_leaf_rule(LeafRule::TwoStep).is_ok());
+        assert!(legacy.with_leaf_rule(LeafRule::SaltedColumn).is_err());
+
+        let v1 = HashTag::for_profile(RUNG_G);
+        let v2 = HashTag::for_profile_salted(RUNG_G);
+        assert_eq!(v1.leaf_rule(), LeafRule::TwoStep);
+        assert_eq!(v2.leaf_rule(), LeafRule::SaltedColumn);
+        assert_eq!(v1.with_leaf_rule(LeafRule::SaltedColumn).unwrap(), v2);
+        assert_ne!(v1, v2);
+        assert_eq!(v1.transcript_key(), v2.transcript_key());
+        assert_eq!(v1.leaf_key(), v2.leaf_key());
+        assert_eq!(v1.node_key(), v2.node_key());
     }
 }

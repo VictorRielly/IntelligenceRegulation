@@ -1693,8 +1693,16 @@ pub(crate) fn owner_rebuild_root(spec: &super::endpoint_g::EndpointSpecG, root: 
     for r in 0..rows {
         zkp_core::pcs::encode_row_zk(&ntt, &dec.data[r * n..(r + 1) * n], &dec.pads[r * q..(r + 1) * q], &pows, &mut encoded[r * nn..(r + 1) * nn]);
     }
-    let leaves = zkp_core::pcs::hash_columns_keyed(&encoded, rows, nn, tag.column_key());
-    let salted: Vec<Digest> = leaves.iter().zip(dec.salts.iter()).map(|(l, s)| zkp_core::pcs::salt_leaf_keyed(l, s, tag.leaf_key())).collect();
+    let salted: Vec<Digest> = match tag.leaf_rule() {
+        zkp_core::hashtag::LeafRule::TwoStep => {
+            let leaves = zkp_core::pcs::hash_columns_keyed(&encoded, rows, nn, tag.column_key());
+            leaves.iter().zip(dec.salts.iter()).map(|(l, s)| zkp_core::pcs::salt_leaf_keyed(l, s, tag.leaf_key())).collect()
+        }
+        zkp_core::hashtag::LeafRule::SaltedColumn => {
+            let key = tag.leaf_key().ok_or_else(|| "owner check: SaltedColumn requires a keyed hash tag".to_string())?;
+            zkp_core::pcs::hash_columns_salted_keyed(&encoded, rows, nn, &dec.salts, Some(key))
+        }
+    };
     let tree = crate::merkle::MerkleTree::build_keyed(salted, tag.node_key());
     if tree.root() != *root {
         return Err("owner check: the decommitment does not rebuild the receipt's root".into());

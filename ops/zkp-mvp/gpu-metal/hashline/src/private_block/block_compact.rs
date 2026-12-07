@@ -52,7 +52,13 @@ pub(super) fn joint_row_encoder() -> Result<impl B6bWideRowEncoder, String> {
 pub(super) fn enabled(sh: &Shape) -> bool { super::shape::is_w16b6b_profile(sh.profile) }
 
 pub(super) fn revision2(sh: &Shape) -> bool {
-    matches!(sh.profile, super::shape::W16B6B_SHIELD_T128_H24_V2 | super::shape::W16B6B_8B_T128_H24_V2)
+    matches!(
+        sh.profile,
+        super::shape::W16B6B_SHIELD_T128_H24_V2
+            | super::shape::W16B6B_SHIELD_T128_H24_V3
+            | super::shape::W16B6B_8B_T128_H24_V2
+            | super::shape::W16B6B_8B_T128_H24_V3
+    )
 }
 
 fn policy(q: usize) -> PadPolicy { PadPolicy { words_per_row: q, sample_count: q } }
@@ -85,14 +91,14 @@ fn schedules(lay: &Layout) -> Result<[SourceSchedule; 2], String> {
 
 pub(super) fn tower(lay: &Layout) -> Result<Tower, String> {
     let [a,h] = schedules(lay)?;
-    tower_at(a.layout(), h.layout(), revision2(lay.shape()))
+    tower_at(a.layout(), h.layout(), revision2(lay.shape()), lay.shape().hash_tag().leaf_rule())
 }
 
 // /2 fixes the measured rate 1/8; the /1 geometry is unchanged.
 const V2_W2_CHECKS: usize = 138;
 const V2_W2_CODE_LOG: u32 = 18;
 
-fn tower_at(a: WideLayout, h: WideLayout, v2: bool) -> Result<Tower, String> {
+fn tower_at(a: WideLayout, h: WideLayout, v2: bool, leaf_rule: zkp_core::hashtag::LeafRule) -> Result<Tower, String> {
     let union = RowUnion::new(a, h).map_err(err)?;
     let (w2_checks, w2_code_log) = if v2 { (V2_W2_CHECKS, V2_W2_CODE_LOG) } else { (120, 20) };
     let first = Geometry::from_layouts(union, policy(275), 21, 1<<15, policy(w2_checks), w2_code_log).map_err(err)?;
@@ -103,7 +109,8 @@ fn tower_at(a: WideLayout, h: WideLayout, v2: bool) -> Result<Tower, String> {
     let s = tower.wire_shapes();
     let geometry = |x: zk60_b6b_opening_dev::row_fold::native::Shape| (x.width(), x.pads(), x.checks(), x.depth());
     if geometry(s.a) != geometry(s.h) { return Err("W16B6B sources have inconsistent code geometry".into()); }
-    Ok(if v2 { tower.allow_zero_draws() } else { tower })
+    let tower = if v2 { tower.allow_zero_draws() } else { tower };
+    Ok(tower.with_leaf_rule(leaf_rule))
 }
 
 /// Exact packed word capacity for a `/2` source (`A`: `36 * 2^20`, `H`: `40 * 2^20`),
@@ -239,7 +246,7 @@ pub(super) fn classifier_tower_error(sh: &Shape) -> f64 {
     static V2: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
     *V2.get_or_init(|| {
         let layout = |rows: usize, sites| WideLayout::new(20, rows << 14, sites).expect("fixed installed W16B6B schedule");
-        let tower = tower_at(layout(2280, 111), layout(2516, 44), true).expect("fixed installed W16B6B tower");
+        let tower = tower_at(layout(2280, 111), layout(2516, 44), true, zkp_core::hashtag::LeafRule::TwoStep).expect("fixed installed W16B6B tower");
         tower_error_of(&tower)
     })
 }
