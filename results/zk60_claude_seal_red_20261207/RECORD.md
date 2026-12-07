@@ -192,8 +192,79 @@ generates `JPrivacy/JDeployedConstsJ.lean` from the JSON and a checker regenerat
 explicit remaining premise until the tables are modelled.
 
 
+## Session 3 (proved, gated)
+
+Merged `claude/seal-j7` (twice; root-import conflict kept both sides). Gate sred-g4, commit `6a3b50156`:
+- `JRunSoundClosure/AdaptRelJ.lean`: `jrun_rel_genL`, J's relation layer (`FinJ4F.jrun_rel_inst5H4L`) for ANY
+  oracle-indexed families `E R B I BT JT segs`, any acceptance event `Acc` that implies `RunAcc`, any prover output type;
+  `hacc5_gen` (`haccJH4` with the families free); the adaptive families `aE aR aB aI aBT aJT aSegs` (each reads the
+  prover's statement `(A.run G).1`), `aAcc` (the deployed receipt verifier at that statement), `aRunAcc_of_acc`;
+  `aE_const`, `aR_const` (a constant-statement prover gives the fixed families).
+- `JRunSoundClosure/AdaptRunJ.lean`: `jrun_closed_q100_A`, the closed J7 run bound at a prover-chosen statement for every
+  `qa < 2^100`: `Pr[aAcc ∧ ¬ JRelD(adaptive families)] ≤ qa·runQ·u + runC·u + 3·qa·u + εCen`. Verifier replay
+  `vA o = vOCJsF … (Vs o.1) … o.2`, uniform `bV ≥ bVJ … (Vs s) …`. The census term is still the premise `hCen` (at the
+  adaptive families).
+- `JRunSoundClosure/QUnitsJ.lean` (item 2, arithmetic): `rhsJ_units_q100`, `jointFirst_tight_le_q100` (unchanged
+  `fjQ`, `fjC`), `laterJ_units_q100` (`TV ≤ qa + 2^63`, `nVL + 1 ≤ 2^63`), `εJTq q = q·(totQ + 4)·u + totC·u`,
+  `totJTq_le`, `εJTq_le_d105`. Per query `43425172` units (`εJT` + 4), constant unchanged `7028472298`.
+
+Gate sred-g5 (see the coordination log for the commit):
+- `JRunSoundClosure/AdaptDataJ.lean`: `JAdaptRunData key domain Vs eHs A qa`, every input of `jrun_closed_q100_A` as a
+  named field (the window family `Wd` stays a named input), and `JAdaptRunData.bound`.
+- `JRunSoundClosure/AdaptDeployedJ.lean`: `aProj s0 A` (statement, `s0` for `none`; frames, `[]` for an error),
+  `aAcc_of_verify`; `JAdaptDeployedData` (per prover: `d : JAdaptRunData` at `aProj s0 A`, `hCenLe : d.εCen ≤ εC`,
+  `hJrel` (JRelD at the adaptive families gives `Jrel` at the prover's log), `hExt : Pr[verify ∧ Jrel ∧ ¬ JRelX] ≤ εX`);
+  **`jDeployed_runSoundX_A`**: `JRunSoundX` at the deployed protocol, error `εA εC εX`; `εA_le`: with the census at its
+  evaluated parts, `εA q ≤ q·2^-100 + 2^-95 + εX q` for every `q`; **`jDeployed_knowledgeSound_A`**:
+  `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol …) (q·2^-100 + 2^-95 + εX q)`.
+
+### Exact statement and remaining premises of `jDeployed_knowledgeSound_A`
+
+```
+theorem jDeployed_knowledgeSound_A (E Jrel) (s0 : ClsStmt Hdr) (εC εX : ℕ → ℝ≥0∞)
+    (hC : ∀ q, εC q ≤ (q·fjQ·u + fjC·u) + (q·capLJ·u + (bLJ + 18)·u + q·u))
+    (hData : ∀ q A, A.Bounded q → q < 2^100 → JAdaptDeployedData … E Jrel s0 A q (εC q) (εX q)) :
+    KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol …) (fun q => q·2^-100 + 2^-95 + εX q)
+```
+Remaining premises, all inside `hData` (per prover, adaptive statement):
+1. `d.hCen` with `hCenLe`/`hC`: the census probability at the adaptive families at the census units. This is the
+   adaptive census lift (next item). Statement-free census arithmetic is done (`QUnitsJ`).
+2. The covers and replay facts of `JAdaptRunData` (the J7 instance lane's `J7FixedStmtVerifyDataT` fields, restated at
+   the adaptive run). `Wd` is a named input until the J7 lane defines it.
+3. `hJrel`: the bridge from JRelD at the adaptive families to the log-reading `Jrel` (with the census `X` read from the
+   log, as the J7 lane's finding asks); a definition at J.
+4. `hExt`: the extraction bound `Pr[verify ∧ Jrel ∧ ¬ JRelX] ≤ εX` (ROM log extraction plus `EpOkP` from the opening
+   lane, finding 2). `εX` enters the final error additively; the D105 margin under `2^-95` is `1561462294` units.
+
+## Findings (session 3)
+
+7. **The adaptive census lift is mechanical, in three pieces.** The census bound `jcs_census_bound_J7_tight` is
+   `jopen_bound` (generic) of a first-rung part and a later-rung part. Both parts are "pointwise implication into an
+   event + probability bound on that event":
+   - first rung: `jointFirstBad_sub_ev_joint` (pointwise at `G`, ~1300 lines) into `Ev_joint`, bounded by
+     `ev_joint_prob_le`. `Ev_joint … Adv PreOC` reads `Adv` and `PreOC` ONLY through `Adv.bind PreOC` (and
+     `jfCheckOC = (Adv.bind PreOC).bind jfCheckV`); it reads the public instance only through `tags`, `jointKey`,
+     `nttLog`, which `pubAt s` does not change. `ev_joint_prob_le`'s proof (`wideHit_badBind_prob_le`,
+     `wideHit_badFirst_prob_le`, the collision, fresh-hit and `XEv` bounds) never uses the type `List (List UInt8)`:
+     a copy generic in the prover's output type (`Adv : OC _ _ β`, `PreOC : β → OC _ _ _`) gives the bound at the
+     adaptive prover `A` with `PreOC_A : σ × frames → OC`.
+   - the pointwise part transfers by freezing: at `G`, with `s := (A.run G).1`, apply the fixed lemma at `(Vs s, s,
+     Ics s)`, prover `A.bind (ret ∘ Prod.snd)` and `PreOC_s := fun fs => PreOC_A (s, fs)`. Its `∀ G'` premises
+     `hPre_match`, `hPre_w2` hold at every `G'` if the instance states them UNIFORMLY in the statement (for every `s`
+     and frames with a `RunTrace` at `s`, `PreOC_A (s, frames)` recovers the trace's data): a deterministic replay of
+     the verifier at `s` satisfies this. Then `Ev_joint` at `PreOC_s` and at `PreOC_A` agree at `G` (both are
+     `A.bind …` with the same continuation at `A.run G`), which needs one agreement lemma per component of `Ev_joint`
+     (`BadBind`/`BadFirst` read `proverLog (A.bind …) P`).
+   - later rungs: the same pattern through `hLaterJ_inst` (not yet read in detail).
+   Size: about 3 files of 300-500 lines. Nothing here needs Victor.
+
 ## Plan for the next session
 
-1. Adaptive lift, step 1: `AdaptRelJ.lean` (`jrun_rel_inst5H4L_A`), then `AdaptRunJ.lean`.
-2. Check `bVJ ... (pubAt s)` is statement-free; define `JDeployedRelParamsA`.
-3. When the export lands: `JDeployedConstsJ.lean`, its generator and checker, and the fully pinned config.
+1. Adaptive census, step 1: `EvJointA.lean`, `ev_joint_prob_le` generic in the prover's output type (copy of
+   `wideHit_badBind_prob_le`, `wideHit_badFirst_prob_le`, `ev_joint_prob_le` with `β`), then the census q-range at
+   `jointFirst_tight_le_q100`.
+2. Adaptive census, step 2: the freeze bridge for `jointFirstBad_sub_ev_joint` (uniform `hPre_match`/`hPre_w2`) and the
+   agreement lemmas for `Ev_joint`; then the later rungs; then `hCen` at the adaptive families from `jopen_bound`.
+3. A constructor `JAdaptRunData` from the J7 lane's `J7FixedStmtVerifyDataT` (statement-free fields copied, covers at
+   `(A.run G).1`) once the J7 lane defines `Wd`.
+4. When the export lands: `JDeployedConstsJ.lean`, its generator and checker, and the fully pinned config.
