@@ -204,12 +204,49 @@ Options:
 4. Remaining clauses (`LoopArithmetic`, `ClaimTrue`, `MHonest`, `ColsHonest`, audit and grouping), `hFresh` at J, final
    `jDeployed_complete`.
 
+## Session 5
+
+Rulings in force: option (b); `hFresh` via `squeezeFresh_of_oc` / `startProg_point_fresh` with `KeySepJ`; FINDING 4
+option (a): the tower-completeness lane (`claude/seal-tow`) owns block and joint tower success; J8 takes it as ONE
+temporary input `hTowerOk`, posted to the coordination log at the start of the session.
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `710d430cc` | `JHonest/HonestTowerInput.lean` | sj8-g12 PASSED (1,312 modules, 498 witnesses) | **`TowerOkJ P t0 s`** (`hTowerOk`): `blk` = at every reachable block state, after the slot loop and `openingInput`, for every `afterMask`, the installed block tower opener returns bytes and `towerStep` accepts them (hBlkDet's tower conjunct); `joint` = at every reachable OUT-C state, after the slot loop, for the source `jointCommit` makes from the sealed filled planes (not every source) and every ending, `produceJointTower` succeeds on the projected census |
+| `710d430cc` | `JHonest/OutRetainedHonest.lean` | sj8-g12 | `outRetained_maskFrom`, `outRetained_pcsFrom`, `OutBoundsOk`; **`outc_encode_ok`**, **`outc_encode_ok_attached`**: the installed OUT-C writer accepts `outc`'s segment with the producer's own joint tower bytes (length from `jointBytes_length`) |
+| `710d430cc` | `JHonest/JStagePublicFacts.lean` | sj8-g12 | closed public facts at every `ShieldInstance`: `inV_facts` (`DimOf` stage and endpoint, `lay.logN = pub.lt`, `ed.encCols <= 2^64`), `outV_facts`, `inV_groupBounds` (`GroupBoundsOk`), `outV_bounds` (`OutBoundsOk`) |
+| `027218216` | `JHonest/HonestDetOkB.lean` | sj8-g13 PASSED (1,315 modules, 501 witnesses, 1,232 modules / 45,621 declarations, standard axioms) | **`HonestSampleDetOkB`**: `HonestSampleDetOk` with the `forall df` jSlotClaims clauses, hInDet's writer clause, hBlkDet's tower and writer clauses, hOutDet's last clause (every proof, every source) and the unused `bind`/`src` binders removed; everything else unchanged (field names kept) |
+| `027218216` | `JHonest/InCoverB1.lean`, `JHonest/InCoverB.lean` | sj8-g13 | **`inc_cover_of_detOkB`**: the IN-C cursor cover on `HonestSampleDetOkB`, same `inCSiteExtractor`; jSlotClaims refusal closed by `inc_sel_claims_ok`, writer refusal by `in_encode_contradictB` (`inc_encode_ok` + public facts) |
+| `cd6385559` | root imports | sj8-g13 | |
+| `dcab0a51d` (+ root `416e0e224`) | `JHonest/BlkCoverB1.lean`, `JHonest/BlkCoverB.lean` | sj8-g14 PASSED (1,317 modules, 503 witnesses, 1,234 modules / 45,633 declarations, standard axioms) | **`blk_cover_of_detOkB`** (premises `HonestSampleDetOkB`, `hTowerOk`): the block cover, same `blkSiteExtractor`; jSlotClaims by `blk_sel_claims_ok`, tower refusal by `hTowerOk.blk`, writer refusal by `blk_encode_ok` at the producer's own frame |
+
+Method: the restated covers are copies of the original proofs (suffix `B`), made by a text transform of the original
+files (rename, `HonestSampleDetOk` to `HonestSampleDetOkB`, a handful of patched lines); the unchanged private helpers are
+reused through `open private`. The tower input must be instantiated next to `hDet` (before the `set`s) so that the
+`set` abbreviations rewrite it too.
+
+### Premises now (target `jDeployed_complete`)
+
+| premise | status |
+|---|---|
+| `hTowerOk : TowerOkJ P t0 s` | OPEN, temporary; tower-completeness lane |
+| `HonestSampleDetOkB` data fields (`TableOk`, row counts, token root, `MHonest`, `ColsHonest`, `JointCoinsOk`) | witness-table facts; instance at J is item 3 |
+| `HonestSampleDetOkB` cursor clauses (`slotD` degree, `LoopArithmetic`, `jStRoute`, `checkSelected`, `pushAll`) | OPEN, item 3 |
+| post-loop clauses (`mTrue`, `ClaimTrue`, lengths, `claims.inp/out`, audit and grouping, block `openingInput`) | OPEN, item 3 (witness-relation facts) |
+| public J facts for the writers | PROVED (`JStagePublicFacts`) |
+
 ## Plan (next session)
 
-1. OUT-C writer at J (Remaining 1 above), then commit.
-2. Open the tower-completeness lane (FINDING 4) if the coordinator chooses (a).
-3. `HonestSampleDetOkB` and the restated covers, stage by stage (IN-C first: its writer and claims facts are all proved).
-4. Remaining clauses, `hFresh` at J, final assembly.
+1. OUT-C cover on `HonestSampleDetOkB` + `hTowerOk` (`InstalledCover28OutC`: copy `out_openM_A_H_cover`, `out_localInv`,
+   `out_loopErr_some_cover` (jSlotClaims via `outc_sel_claims_ok`), `out_loopErr_cover`, `out_ownedOk_cover`,
+   `out_outOk_extract` (shape: `outc_validate_ok`; attachment: `hTowerOk.joint` + `attach_iff_produce`; writer:
+   `outc_encode_ok_attached`), `outc_cover_of_detOk`). Sub-lemma needed: at a reachable OUT-C state,
+   `TowerBackend.jointCommit ... s.joint (s.prepared.filled s.unusedJoint) = some st.owner.sourceSeal.source` (from
+   `startOf`, `Bookends.sealJSource_reads_filled` and the sourceSeal invariant in `RunInvariants`).
+2. Sealed assembly on the B covers: restate `InstalledCover28Sealed`'s use of the three covers with
+   `HonestSampleDetOkB` + `hTowerOk`.
+3. Item 3: the remaining clauses at reachable states (or named witness-relation facts), then `hFresh` at J and
+   `jDeployed_complete` with the evaluated non-refusal bound.
 
 ## Log
 
@@ -220,3 +257,4 @@ Options:
 - Session 3: `d693270d6` SlotClaimsHonest (sj8-g8); `319039749` OutValidateHonest (sj8-g9); `b49cb26c3` root import
   lines for both (gated in sj8-g9).
 - Session 4: `ddaba755c` BlockTowerSize + BlockEncodeHonest (sj8-g10); `5fc20281d` root imports; `540b08c4f` OutEncodeHonest (sj8-g11); `090ecb24c` root import.
+- Session 5: `710d430cc` HonestTowerInput + OutRetainedHonest + JStagePublicFacts (sj8-g12); `027218216` HonestDetOkB + InCoverB1 + InCoverB (sj8-g13); `cd6385559` root imports; `dcab0a51d` BlkCoverB1 + BlkCoverB, `416e0e224` root imports (sj8-g14).
