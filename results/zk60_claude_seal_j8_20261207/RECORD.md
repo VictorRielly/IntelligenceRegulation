@@ -491,19 +491,44 @@ the outlier.
   then the plan is: commit 1 `MODEL CORRECTION (J8 FINDING 6):` = the ConcreteSlots line only; commit 2 = the
   MaskWordsBridge restatement; both from the gated tree (re-gate first if the tree moved).
 
+### FINDING 6 landed (coordinator APPROVED the restatement)
+
+| commit | content | gate |
+|---|---|---|
+| `754fd428f` | `MODEL CORRECTION (J8 FINDING 6):` the one `committedMaskWords` line (`ConcreteSlots.lean`) | sj8-g24 PASSED |
+| `b1cea4ebe` | `MaskWordsBridge.lean`: `coeffMaskWords_ne_mRowKOf` (restated control), `committedMaskWords_eq_evalMaskWords`, `committedMaskWords_mkMTable`, fixture | sj8-g24 PASSED |
+
+`git diff` of both files against the commits: empty.
+
+### `mTrue` (item 1 of the session plan): `JHonest/MaskTrueJ.lean`
+
+Commit `0f57f4a12` (root import `ea39a6f88`); gate `sj8-g25` PASSED (1,250 modules / 45,918 decls, standard axioms; zk_sj8-g25.out SHA-256
+`d59f4cbfcf53f8e1544a2727e147826a068ffbb3f935436793ab1a9b716e8f92`). Every new declaration name was checked against the tree.
+
+
+- `FTrue S R mf` / `AccTrue S R acc`: every functional of `acc.fs ++ acc.hostFs` names masks `< S` and its value is the
+  sum of its terms' `Block.mdot` on `R`.
+- `slot_accTrue`: one honest slot of `ConcreteSlots.slotData` at `M = mkMTable S a ..` keeps `AccTrue` (standalone and
+  host sum functionals by `mTrue_sumWeights_eq` + `jMask_mkMTable` + `hosted_mdot`; the eval functional by
+  `scVerify_honest`, `scVerify_fin_eq`, `Slot.terminal_iff`, `mTrue_evalWeights_eq`).
+- `own_terms_eq` + `slotProve_congr`: the selected slot (`ownSlotData`) proves exactly as `slotData` at the plane the
+  schedule fixes (`scheduledPlane_agrees`).
+- `proveLoop_accTrue`: J's whole slot loop keeps `AccTrue` under `LoopMaskArith` (per reachable cursor: `ShapeOk`, and
+  `SlotMaskArith` at the pair used).
+- `mTrue_of_accTrue`: `AccTrue` of the final accumulator IS `HonestCursorJ`'s `mTrue` conjunct.
+- New per-slot input `SlotMaskArith` (structure): `deg`, `claimed` = the per-slot facts `LoopArithmetic` already needs
+  (`SlotArithJ`); `polyCanon : ∀ vals, (df.poly vals).Canon` (planned from the circuits' `Fp2` operations, not yet
+  checked); `hosted` and `ShapeOk` public closed evaluations. Instance: planned together with `LoopArithmetic`.
+
 ## Plan (after session 9)
 
-1. On approval: the two commits above. Then `mTrue`: design drafted (not written): an invariant
-   `AccTrue R S acc` (every functional in `acc.fs`, `acc.hostFs` has terms below `S` and value = Σ of its terms'
-   `Block.mdot` on `R = mRowKOf S a`); a per-slot step for `ConcreteSlots.slotData` at `M = mkMTable S a ..`
-   (standalone / host sum functionals by `mTrue_sumWeights_eq` + `maskPoly_evalMaskWords`; host terms via
-   `Fp2.toK_neg`/`toK_mul`; eval functional by `scVerify_honest` + `scVerify_fin_eq` + `Slot.terminal_iff`, with per-slot
-   inputs `IndDegLE` of `jF`, the hosted claimed sum, and `(df.poly vals).Canon`); a `slotProve_congr` (slotProve reads
-   `D` only at slot `s`) plus `ownSlotData` terms = `slotData` terms at a selected slot when the plane agrees
-   (`scheduledPlane_agrees`, `patchSelected_idempotent`); then the loop induction over `OwnedSchedule.proveLoop` and the
-   final bridge to `mTrue` via `mTrue_terms_mdot` / `wtOf`.
-2. Block value lists, item 3 bridges, `LoopArithmetic`, `HonestCursorJ`, `TowerClaimsJ` as in the session-8 plan.
-3. `hFresh` on the privacy lane's OC model once it lands.
+1. `mTrue` per stage: show `s.input.m` / `s.output.m` / `(s.middle k).mask` are `mkMTable 4/8/23 ..` at the sampler,
+   `(cfgAlgs P).inSlot s draws` / `outSlot` / `blockSlot` are `loopD` (expected `rfl`), the initial accumulator `{}`
+   (`accTrue_empty`); then the three stage wrappers of `proveLoop_accTrue` + `mTrue_of_accTrue`.
+2. `ShapeOk` per stage (closed evaluations as in `SlotArithJ`), `polyCanon`, then `LoopArithmetic` / `SlotMaskArith`
+   together (same per-slot facts).
+3. Block value lists, item 3 bridges, `HonestCursorJ`, `TowerClaimsJ` as in the session-8 plan.
+4. `hFresh` on the privacy lane's OC model once it lands.
 
 ## Log
 
@@ -519,3 +544,4 @@ the outlier.
 - Session 7: `f75e413fd` HonestSampleData + `c74d076d8` root (sj8-g18); `7394189b7` SlotArithJ + `a5e342d29` root (sj8-g19); `4618aae3b` CursorJ + SealedFreshS + `e9bfc572c` root (sj8-g20 failed on the module name; sj8-g21 PASSED).
 - Session 8: `082d99373` MaskWordsBridge + SampledCoinsJ + BlockCommitJ + SealedFactsS, `eb8f8d587` root (sj8-g22).
 - Session 9: FINDING 6 Rust evidence (values on `G_512`, confirmed); one-line correction + MaskWordsBridge restatement gated (sj8-g24 PASSED); STOPPED before commit (a theorem statement changes); candidate saved as `finding6_candidate.patch`.
+- Session 9 (cont.): coordinator approved; `754fd428f` MODEL CORRECTION + `b1cea4ebe` MaskWordsBridge (sj8-g24); `0f57f4a12` MaskTrueJ + `ea39a6f88` root (sj8-g25).
