@@ -167,3 +167,76 @@ Open:
    `FirstCtAsm` / `BindWin`). Each kind's `WinOK` from `CBWd.winOK_*` gives `he` / `hround` / `hstab`.
 2. `lo` / `hi` at J and the bind-position fact, then `hcovL` from `CtInWR.ctInWR_cov`.
 3. The covers and charges (`hRbud`, `hBle`) from the windows' round lists.
+
+## Session 4
+
+Merged `claude/seal-red` (`AdaptRelJ`, `QUnitsJ`, `AdaptRunJ`, `AdaptDataJ`, `AdaptDeployedJ`; gated sred-g4, sred-g5)
+by fast-forward to `38d8c1fc6`; the main line had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `87638fcbd` | `JRunSoundClosure/WdRunJ.lean`, `JRunSoundClosure/WdStgJ.lean` | sj7-g9 PASSED (1324 modules, 510 witnesses) | `15e4eb3db5ad6871a061ac057eecafadb585cf0ee93837b9fccb87cd4c0d0c76` |
+| `8de3d171e` | root imports of `WdRunJ`, `WdStgJ` | root builds | |
+| `c335776f7` | `JRunSoundClosure/WdTwJ.lean` | sj7-g10 PASSED (1325 modules, 511 witnesses) | `9c6fe951ae5106085570be0505c8294f40f1e2014a02a01ab51e1f9288167923` |
+| `829edc48a` | root import of `WdTwJ` | root builds | |
+| `cc3a50740` | `JRunSoundClosure/WdAsmJ.lean` | sj7-g11 PASSED (1326 modules, 512 witnesses) | `96def89ad041c36acdf781b5dbd024cb6e0e041ef7bce6bc18afce09121ea321` |
+| `a4a5db7cc` | root import of `WdAsmJ` | root builds | |
+
+### The window family `WdJT` (item 1)
+
+- `WdRunJ.wdOf g`: the family whose window `w` is the one-window family `g w`; `WinOK`, `IsBWinRB`, `IsBUWinRB`,
+  `IsCenWin` transfer (`WdStgJ`: `IsStLkWin`, `IsStSDWin`, `IsOutLkWin`, `IsOutSDWin`; `WdTwJ`: `IsLWinK2`), so
+  `CBWd.wd_*` and the kinds' covers (`CBKindJ`, `CBStg`, `CBOut`, `FirstCtAsm`, `LaterCovW`) apply to it.
+- One-window families with their data equations by construction and `WinOK` with every `winOK_bRB` / `winOK_bURB`
+  premise discharged from the window cores (only public instance facts stay): `wM`, `wLk`, `wSc`, `wDef` (`Rel`, `IO`)
+  on the run prover's block projection; `wCen`, `wStLk`, `wStSD` (IN-C at `CBGrd.gOps`), `wOutLk`, `wOutSD`; `wK2`
+  (bind, first rung, later rungs: `CBTw.winOK_bindJ` / `winOK_ct` / `winOK_lj` apply at `wK2_is`).
+- `WdAsmJ.wdJT gS gB` (213 windows from stage and per-block components), `wdJT_root` (`hroot`), `wdJT_ok`, `wdJT_he`
+  (`he` at `εJ`), `wdJT_round`, `wdJT_stab` (`hround`, `hstab` in the bundle's form); per-kind caps at `εJ`.
+
+Caps proved against `ConstJ` (units `2^-128`): `M` `maskEps 34 23 ≤ 3245831` (binding term `(3071/4096)^256 =
+3245830.04`), `Sc` `scEps 5 ≤ 6`, `Rel` `5·scEps 80 ≤ 401`, `IO` `scEps 1 ≤ 2`, `Lk` `scEps 35422208 ≤ 37774697`,
+later rungs at the BLOCK shapes `ljCapL ≤ 2^18 + 1` (`laterV2`: W2 `2^15` wide, `138` checks, radius `114619`;
+positions terms about `11923`, `15617`, `12672`); stage: `2^19 + 1`, `2·scEps 4 ≤ 9`, `2^16 + 1`, `2·scEps 12 ≤ 25`.
+
+**Finding (Lk cap).** `WinCapLS.jLkCap = scEps 2^26` is `67108864` units, ABOVE `capB .lk = 37774697`. The exact
+`export_u1` count (`WdRunJ.lkE_u1J`: `5767168 + 2·14565376 + 2·262144 = 35422208`) is needed; with it the cap holds.
+No budget change.
+
+**Note (later rungs).** `ConstJ`'s per-block later cap `2^18 + 1` was the fold line only; the positions terms at the
+block shapes are below it (`WdTwJ.ljCapL_blk_le`), so the cap and the later budget stand. (The joint tower's
+`capLJ = 831351` is the census tower's W2 at `120` checks, a different shape.)
+
+**Reduction lane's request (05:26Z, 05:30Z).** When building the census data: state `hPre_match` / `hPre_w2` uniformly
+in the statement (every `s` and every frames with a `RunTrace` at `s`), and let `PreOC` read `(statement, frames)`.
+The window constructions here are generic in the adversary, the run prover and the statement.
+
+### `J7FixedStmtVerifyDataTR`: field status after session 4
+
+Constructed or derivable from gated pieces: `ι`, `st`, `hinj`, `hst`, `Ks`, the four roots and their distinctness,
+`hrg`, the census code premises, `hcap`, `hεmax`; `Wd := wdJT gS gB` with `hroot`, `he`, `hround`, `hstab` once the
+components' `WinOK` premises are met (all component `WinOK` lemmas exist; caps at `εJ` proved for every kind except
+`first` and `bind`).
+
+Open:
+- the components' instance data per block `k`: the `M` profile (`hdrLen_k`, `hdrSq_k`; `InstGeo.jcInst_pr`),
+  `Zh_k`, `sH_k`, `eI_k`, `f_k := projOut o0 k ∘ Prod.fst`, LogUp's readers, the `Rel` / `IO` schedules, `jpos`, `F4`
+  (all from `d.b4 k` and the run layout) and their public facts (`34 > 0`; slot degrees `≤ 5` by `WinCapJ.jPk_dmax`;
+  define degrees `≤ 80`; `hN_u1`; `jpos < hdrLen`);
+- the tower kinds' schedules and `CBTw`'s named code premises; the caps `εJ_first` (`2^21 + 1`), `εJ_bind` (`2`) at
+  J's block first-rung geometry;
+- `hdis`, `chs` / `hwin`, `hpfx`, `lo` / `hi` and the bind-position fact, `hcovL`, the covers, `hRw`, `hRbud`, `hBle`,
+  `heFst` / `heLat`, `hTwF` / `hTwL`, the replay heads, `hBr`, `hcsIO`, `hSide`, the census data.
+
+Round counts for `hRbud` (J100's `Rest100`, not yet tied to the windows): `Sc` `370` rounds `·6 = 2220`, `Rel` `426`
+draws `·401 = 170826`, `IO` `38` draws `·2 = 76` units, all below `2^20`.
+
+## Plan for the next session
+
+1. `εJ_first`, `εJ_bind` at J's block first-rung geometry (`TowerBackend.blockFirstGeometry`), as `FirstJointJT`'s
+   `εFirst_le_u` / `εBind_le_u` at the joint geometry.
+2. The per-block instance data (`gB k j` at `d.b4 k`, the run layout's header counts) and the public facts, so
+   `wdJT_ok` holds for every window; then `hdis` (bind windows' ranges), `chs := repJ` chains and `hwin`.
+3. `lo` / `hi` and the bind-position fact; `hcovL` by `ctInWR_cov`.
+4. Covers and charges (`hRbud` from the round counts above, `hBle`), then the census data with the reduction lane's
+   statement-uniform form.
