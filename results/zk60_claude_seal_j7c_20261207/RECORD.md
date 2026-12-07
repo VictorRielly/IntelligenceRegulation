@@ -13,6 +13,10 @@ listings `hR_hd` / `hT_hd` with `hrep` / `hposN` at the S pass.
 | `7ce2b78f5` | merges of `claude/seal-red` (`827ca3965`), `claude/seal-j7b`, `claude/seal-j7` (root-import conflicts kept both sides) | | |
 | `4c5d6d0fc` | `JRunSoundClosure/SWSide.lean`, `JRunSoundClosure/SWInC.lean` | sj7c-g1 PASSED (743 witnesses, AXIOMS OK 1476 modules / 52,533 declarations) | `e433f3276cb24b6e46cdf6b21b9ce09ff02382c79befd3df51a17e0566f1d634` |
 | `7c0f50b11` | root imports of `SWSide`, `SWInC` | root builds (sj7c-b1, 4908 jobs) | |
+| `70a99641f`, `a9f2e0fce` | merges of `claude/seal-j7` (`7811c6082`), `claude/seal-j7b` (`14a3f6b4c`) | | |
+| `c834a4b4b` | `JRunSoundClosure/SWExt.lean` | sj7c-g2 PASSED (750 witnesses, AXIOMS OK 1483 modules / 52,627 declarations) | `64b185deaeb73efb0ad6419ab8a3de1c6f1a4232c76090847d35efbaf49e884a` |
+| `988c6b701` | `JRunSoundClosure/SWOpen.lean` | sj7c-g3 PASSED (751 witnesses, AXIOMS OK 1484 modules / 52,636 declarations) | `96f23eeacef97d694b50674f3a962134d5b5b35c0f67dc0a510aac3981fb821d` |
+| `ed1b0193f` | root imports of `SWExt`, `SWOpen` | root builds (sj7c-b2, 4912 jobs) | |
 
 ## Session 1
 
@@ -77,3 +81,61 @@ The allowance is a parameter so the combinator serves FINDING J7c-1's ruling unc
    `w := .inl .inLk`, `Pre := RunAcc …`, with the free field `lkIn G := EvStLkJ … (Ap.bind (ret ∘ f)) ops G`, given
    `IsStLkWin` of the bundle's window `Wd (.inl .inLk)` (the window family's owner supplies it).
 3. Item 6: `hposN_JR`'s open premises at `vOCJsTG`, then `hrep`.
+
+## Session 2
+
+Merged `claude/seal-j7` (`7811c6082`, gate sj7-g47) as `70a99641f` and `claude/seal-j7b` (`14a3f6b4c`, gate sj7b-g5) as
+`a9f2e0fce`; the main line and `claude/seal-red` had nothing new. Ruling J7c-1 received (reduction lane owns the fix;
+covers stated against the restated fields, guess / no-collision premises as hypotheses until it posts). Item 6 moved
+to J7.
+
+### FINDING J7c-2: the v1 IN-C cover stack is pinned to v1's two-query leaf; S needs it at the salted extraction
+
+The v1 IN-C covers (`WinCvSt*`, `CBOpen`, `CBStg`, `StgClJ`, `ZeroCovJ`, `ZeroClJ`) and everything they stand on read
+the stage's `A`/`H`/`M` tables and the input endpoint through v1's leaf (`Link.colXc` at `merkleEncV`, two queries):
+`ProtocolClassify.stgCsv` / `stgMsv` / `stgRv`, hence `sshΦIC`, `stgFstIC` (the windows' `Φ`, slot polynomial),
+`InCSat.jcsi_ΛI` (through `stgPlK`, the LogUp `Λ`), `OpenEv.JcsOpenInOk`, `WinCvStU.StInOpenFail`, `CBOpen.CbInX`
+(the side event), and `RunEp.endpointClaim` (`epxAt`). At S every IN-C opening is checked at rule `lrV2`
+(`LeafRuleExec.incVAtR`: `pcsAtR`, `maskFieldR`; `epVerify` by `pcsAtR`), one salted query per leaf, so v1's extraction
+returns no column at S's roots. Twinning only the stage family and trace (the briefed route) would therefore land every
+refused IN-C relation in a v1 side event (`StInOpenFail`: claims true of v1-extracted tables) that holds on essentially
+every accepted S run: an unboundable side event, i.e. a vacuous cover. The windows' event definitions
+(`WinStL`/`WinStU`/`WinStS`) are generic in `Φ`/`Λ`, so the fix is instantiation there, but the J-level IN-C stack
+(`InCSat` 1,293 lines, `PerInC`, `ComposeI` 779, `OpenEv`, `RunEp`, the IN-C parts of `RunRd`/`RunPv`, then the
+2,900-line cover files) must be restated generic in the extractor: about 7,500 lines, not 2,900. Consequences outside
+this lane: J7's `Wd` at S must take IN-C's windows at the salted `Φ`/`Λ` (`SWExt.sshΦICG` / `stgFstICG` at `cxS`, `Λ`
+to come), not v1's `sshΦIC`; the IN-C opening bound at S (`StageOpen.BndI`/`BndIH` twins, at `StInOpenFailG … cxS`) is
+part of ruling J7c-1 (c). No constant moves by this finding alone.
+
+Route taken (option (a), "generic in the leaf" per D109): every twin is generic in a column extractor `cx : ColEx L`
+and an endpoint semantics `epX`; v1 is the instance `cxV1` / `endpointClaim` (cross-checked by unfolding), S is
+`cxS` / the salted endpoint reader.
+
+Coordinator note (after the finding): J7c also owns the OUT-C covers `hcOutLk` (via `FinJ4F.hcOutLk_of_cbOut`) and
+`hcOutSd` (twin of the IN-C side cover), at S's families, with the bundle's pass `vOC := SBVd.vOCS` (sj7b-g6). FINDING
+J7c-2 applies to OUT-C too: at S OUT-C's openings are at `lrV2` (`LeafRuleExec.outcVAtR`), and `StOutOpenFail` /
+`sshΦO` read v1's extraction.
+
+### Proved (gates sj7c-g2, sj7c-g3)
+
+* `SWExt` (namespace `…JRunSoundClosure.SWExt`): **`ColEx L`** (a column extractor: depth, rows, cut log, root bytes,
+  position ↦ words), `cxV1`, **`cxS`** (salted `sOpenX` at `saltedMerkleEncB tag L rows`), `uxG`, **`stgCsvG`**,
+  `colsG`, **`stgMsvG`**, **`stgRvG`**, **`sshΦICG`**, **`stgFstICG`** (v1 originals with `tag h64` replaced by `cx`);
+  v1 cross-checks `uxG_v1`, `stgCsvG_v1`, `colsG_v1`, `stgMsvG_v1`, `stgRvG_v1`, `sshΦICG_v1`, `stgFstICG_v1`;
+  `stgCsvG_value`, `stgMsvG_mlin`; `cxS_nil`, `cxS_two` (NV).
+* `SWOpen` (namespace `…JRunSoundClosure.SWOpen`): **`JcsOpenOkG`**, **`JcsOpenInOkG`** (extractor `cx`, endpoint
+  semantics `epX`), **`StInOpenFailG`** (the IN-C side event at S is this at `cxS`); `jcsOpenOkG_v1`,
+  `jcsOpenInOkG_v1`, `stInOpenFailG_v1`; `jcsOpenInOkG_nil` (NV).
+
+## Plan for the next session (item 4 port, generic in `cx` / `epX`, S at `cxS`)
+
+1. `Λ`: twin of `InCSat.jcsiDataK` / `jcsi_ΛI` (its `stgPlK … 41 iA` at `cx`); then `jcsi_doom_of_not_rel` at
+   `sshΦICG` (check which W16R2 lemmas below it are generic in `csv`; they take `csv`/`msv` as arguments).
+2. S's endpoint semantics `epXS` (salted, from `SaltEpxJ.exUxS` at the input root) and `hXI` from `CloseInJS`
+   (twin of `RunEp.hXI_at_stage_prefix`), matching `FinalSJ.tokA` / `ClA`.
+3. Trace layer: `jcsr_inc_rd` / `jcsr_inc_doom_run` at a generic stage family (hypothesis: an accepted IN-C step is
+   `jIncVerify` at `Vi`, `epRoot`; at S `SWInC.sIS_inC`) and at `JTraceG`.
+4. `PerInC`, `ComposeI`, `WinCvSt`/`U`/`L`, `CBOpen`, `CBStg`, `StgClJ`, `ZeroCovJ`, `ZeroClJ` twins; then
+   `hcInSd` via `SWInC.hcInSd_A`, `hcInLk` via `FinJ4F.hcInLk_of_cbStg` (`IsStLkWin` from J7's `Wd` at S, which must use
+   `sshΦICG`/`stgFstICG` at `cxS`).
+5. OUT-C covers (same route, `outcVAtR`), then `Xw`/`hSide` after the J7c-1 restatement.
