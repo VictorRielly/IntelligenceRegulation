@@ -1101,6 +1101,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1PackWire
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Enc
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCProd
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Later
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Suffix
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1SuffixChain
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
