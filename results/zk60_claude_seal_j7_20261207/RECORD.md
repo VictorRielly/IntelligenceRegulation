@@ -969,3 +969,59 @@ Unchanged from session 14 for the instance fields. The generic type, its closed 
    RunAcc` by `AccT.accept_adapt` with the decoder link at `lr`; then the `lrV2` instance of the type.
    The census term at `lr` (joint tower at `jointVerifyR lr`) is OPEN: v1's `cenJ_le` reads v1's `replay`/`verifyBase`.
 2. `RungTr` from the record (session-14 plan item 1), then `HpfxJ`'s twin, then the session-13 list.
+
+## Session 16
+
+Merged `claude/seal-red` (`81d493816`: `JEpLinkSU`, `CloseExtJ`, `JDeployedSUX`, `OwnLogSJ`, `FarTSJ`, `FarAdSJ`, gate
+sred-g27) and `claude/seal-priv` (`44c107ecf`: comment rewording, gate spriv-g24) as `69e9cc976`; the main line had
+nothing new; no conflict. Ownership: the reduction lane did NOT start S's record families (its record, session 16
+plan item 2: left to this lane), so they are built here. Coordinator ruling (after sred-g27): the census term at a
+leaf rule (former item 2) moves to the reduction lane; this lane keeps item 1 (families) and item 3.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4c43de242` | `JRunSoundClosure/FamLJ.lean`, `TwinJTTS.lean` | sj7-g36 PASSED (685 witnesses, axioms over 1418 modules) | `4c626bbc90324b807cc2430d4b2dc22ec68ff4c77d429f93f41dfefad4ba79e0` |
+| `82131fcd8` | root imports of `FamLJ`, `TwinJTTS` | root builds (sj7-b16c) | |
+
+### Item 1 (done): the families at a leaf rule and the `lrV2` instance
+
+* `FamLJ` (leaf-generic, no premise): the shaped IN-C decoder under `RtIncLJ.RtIncL lr` (`decodeJointIn_shapedL`,
+  **`jDecInL`**, `jDecInL_eq`: equal to `jDecIn` at any two contracts, `jDecInOC_runL`); at `runStepsR lr`:
+  **`jDecInIL`**, **`jDecInIL_map`**, **`decodeOutR_joint`**; the families **`iRL lr V Ic`**, **`iBTL lr V`**,
+  **`iJTL lr V`** (with v1's `iB`, `iI`, `iEH`, which read no leaf); the acceptance link **`verifyReceiptHR_adaptL`**
+  (`AccT.accept_adapt`, no premise); at `lrV1`: **`iRL_eqV1`**, **`iBTL_eqV1`**, **`iJTL_eqV1`**, `jDecInIL_eqV1`
+  (per piece, from `LeafRuleV1Eq`; no whole-run `rfl`).
+* `TwinJTTS`: **`jcIxJ`** (native packed index) with **`jcIxJ_hix`** (`rfl`: `CloseExtJ.planesOk_of_jrelD`'s `hix`, so
+  `ix` is PINNED, not a field); **`JDeployedStmtRelParamsS`** (S's relation parameters: `Ic : RtIncL lrV2`, J's cell
+  types, shapes `shieldShape (jcLyJ k)` and layouts `jcLayJ k` pinned); **`jDeployedSU_verify_runAcc`**;
+  **`jDeployedSU_verifyH_closed_TT_le`** (any generic bundle at S's families: `Pr[S verifies ∧ ¬ JRelD] ≤
+  qa·runQ·uJ + runCB 3909225842·uJ + census term`), **`jDeployedSU_verifyH_closed_TT_εJB`** (with the census term
+  `≤ εCenJ qa`: `εJB 3909225842 qa`, unchanged).
+
+Constant unchanged. No finding.
+
+Reduction-lane points (coordinator relay this session), status (posted on the log 13:55:31Z):
+* `hix`: DONE by pinning (`jcIxJ_hix`).
+* `hPb : (jb4Base d.b4 k).Pb = jcPbJ hR k`: `b4` is still a field of `JDeployedStmtRelParamsS`; holds by `rfl` once
+  `b4` is built at `jcBi4R` (instance work, open).
+* `hJ` (IN-C token words `jEpW` at `jOpsS`) and the IN-C covers `cbInSd_coverC` / `cbInSd_coverZ` at `epxOpsS`: these
+  are the bundle's `hcInLk` / `hcInSd` fields at S (`InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS`); `InSat` is a
+  free field today. Open with the field instances (item 3 list).
+* NOT built: an oracle form of the rule-`lr` IN-C opening reader (twin of `DecIO.groupReadOC` at `groupReadR lr`,
+  i.e. `expandOC` at the rule's leaf), needed for `jfa_far_adaptS`'s `hdi`/`nD` at `iRL lrV2`. `jDecInOC_runL` is the
+  decoder half; the reader half is open (owner to settle with the reduction lane).
+
+### Field status after session 16
+
+The bundle TYPE and its closed theorem are now instantiated at S's families. The instance fields are as after
+session 14 (open: `RungTr`, `HpfxJ`'s twin, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`, census data, `hSide`).
+
+## Plan for the next session
+
+1. `RungTr` from the record (session-14 plan item 1): sub-piece order (a) the plan chain at one oracle from
+   `jcContextOC_eq` (fresh root `st cP`, `ctxOps`, position `iP = 0` absorbs the anchor's state), (b) the anchor chain
+   from `jcBindBlockOC_eq` (`anchorOps`, `iA = 1` absorbs the run transcript's state), (c) the run chain (`CBChs.runHd`
+   of the run operations up to the bind; length in block `k`'s span), (d) "queries in `A`'s log" by `runLog_bind`
+   down `vOCJsTG_rec`.
+2. The rule-`lr` reader OC (if the reduction lane does not take it), then `HpfxJ`'s twin, then the session-13 list at
+   S's families.
