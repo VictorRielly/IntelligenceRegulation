@@ -214,3 +214,28 @@ Not done (not in scope): `packOutR` totality (OUT-C retained groups, not used by
 
 - Session 5: merge `c416f4bde`; `b61791b52` TowerPackR + TowerPackR2 (stow-g11), `17c138c2e` root imports; merge
   `abfa03222`; `53c920deb` 15 twin files + TowerOkR (stow-g12), `a2099ae60` root imports.
+
+### Session 6: NV hygiene (pre-merge clean-up)
+
+The merge audit `zk60_j10_audit.py` fails closed on `premises _ := True` (NV_TRIVIAL). Sixteen of this lane's files
+had one: `TowerBackend`, `TowerBlockCol`, `TowerBlockExtent`, `TowerBlockTower`, `TowerBlockTree`, `TowerBlockWire`,
+`TowerCommitR`, `TowerFirstBlock`, `TowerFirstJCol`, `TowerFirstJoint`, `TowerFirstK`, `TowerJointTower`, `TowerOkR`,
+`TowerPackR`, `TowerSpecR`, `TowerWire`. Each now pins a concrete fixture in `premises` and adds a failure control to
+`honestAccepts`; no theorem statement or other definition changed. The nine `*R` files that re-export a base file's
+spec (`TowerBlockColR`, `TowerBlockTowerR`, `TowerBlockTreeR`, `TowerBlockWireR`, `TowerFirstBlockR`,
+`TowerFirstJColR`, `TowerFirstJointR`, `TowerJointTowerR`, `TowerWireR`) inherit the change.
+
+- Geometry files (`TowerFirstBlock`, `TowerBlockTower`, `TowerJointTower`, `TowerFirstJoint`): fixture
+  `(zero key, nttLog 21)`; failure control: at `nttLog = 0` the installed geometry check fails (code length above the
+  NTT bound). `TowerFirstJCol`: the source shape is not a valid next rung (role). `TowerBackend`: the H-only mask count
+  differs from the A/H-union count. `TowerOkR`: zero key; the wrong toy claim is not TRUE.
+- `TowerCommitR`: position 3 opens and authenticates; the same commitment refuses an opening at its domain size.
+  `TowerPackR`: the fixture tree; its v2 leaf is not the v1 leaf. `TowerSpecR`: rule `lrV1`; `lrV2` is a different
+  rule (distinct empty-column leaf on a length-counting oracle).
+- Small fixtures: `TowerBlockCol` (H's row is not A's), `TowerBlockExtent` (with the siblings selected nothing is
+  missing), `TowerBlockTree` (sibling of `2 ^ 3` leaves the range), `TowerBlockWire` (a proof truncated inside the
+  magic is refused by `decode` at every geometry), `TowerFirstK` (past the term's span it contributes zero),
+  `TowerWire` (seven bytes are not a word).
+- Session 6: merge `5c0e0e3c4` (main line `dd9d0a85f`); `a30f76f79` NV hygiene, 16 files (stow-g13 PASSED). Audit
+  `zk60_j10_audit.py` on the commit: no NV_TRIVIAL (8 STRONG, 8 TOY_ONLY); it still fails on agent-name wording in
+  comments of `TowerCommitR` (5 lines), `TowerBlockTreeR` and `TowerPackR2` (1 each), left for a separate comment-only fix.
