@@ -497,3 +497,113 @@ one cursor step, and the closed count must be checked against `qp` (slack about 
    per-cursor prefix interface to J8 as soon as `driveR`'s OC is gated.
 2. The verifier re-run at `lrV2` (reuse J7's twins; leaf-generic decoders).
 3. `pOC`/`hrun`/`hbd` at J; then the J8 interface post (top-level gated).
+
+## 11. Session 6 (tower provers; budget check; non-vacuity hygiene)
+
+Merged `origin/perf/zk-batch-optimizations` (`43febdd6b`, D110 entry only) at the session start.
+
+### 11.1 Pieces written this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content |
+|---|---|---|
+| `QLAuth.lean` | ~530 | the verifier the tower prover re-runs, at any `LeafOC`: `authOC` (= `authenticateR lr`, `bd + codeLog`), `laterColsOC`, `replayOC` (= `replayR lr`, `replayB`), `baseColsOC`, `verifyBaseOC` (= `verifyBaseR lr`, `baseB`), `laterChainOC` (= `laterChainR lr`, `chainB`); leaf-free pieces are J7's `TermPrim`/`TermRung` |
+| `QLFold.lean` | ~280 | `makeRoundOC`, `makeRoundsOC` (exactly `n` words on every answer), `replayFoldOC`, `proveMaskedFoldOC` (= `ProverFold.proveMaskedFold` given the rung prefix as an OC; budget prefix + `4·rowVars`); `bind_congrO`, `obind_bounded_dep`, `allRet_obind` |
+| `QLTowerP.lean` | ~340 | `laterStartOC`, `afterSwitchOC`, `proveLaterOC` (= `proveLaterR lr`, `laterPB`), `proveBaseLineOC` (= `proveBaseLineR lr`, `basePB`), `proveSuffixOC` (= `proveSuffixR lr`, `suffixPB`) |
+
+Lean lesson (posted with the gate line): a `Bounded` statement over an OC whose head unfolds to an `if` on field
+arithmetic (`makeRound`'s sum check) times out at `whnf` in the elaborator's implicit-lambda `whnfForall`, even with a
+`sorry` body. Fix: `@[irreducible]` on such OCs, `by_cases` before `unfold`, `generalize` the heavy argument before
+`exact`. Run lemmas: `bind_congrO` (continuations agree pointwise) instead of `cases` on long terms, after
+`dsimp only` to remove the twin's `let`s.
+
+### 11.2 Budget check (coordinator item, Neon's point 1)
+
+`jZKShape.qp = 2·leaves + nodes + chain + 256 = 365,332,542`. At v2 a leaf is one query, so committing each of the
+194 trees ONCE costs `leaves + nodes = 243,404,606`, leaving `121,927,936` for everything else.
+
+Extra queries of `pOC` beyond one commitment per tree (upper estimates from the schedule's shapes):
+- re-run verifications of each block tower (inner `replayOC`/`verifyBaseOC`, `produceBlockTowerR`'s final
+  `towerVerifyR`, `ownedBlockProveR`'s `towerStepR`, the final `verifyReceiptR` in `publish`): about 4 passes of
+  (1,048 opened columns: `2·275·22 + 138·19 + 120·16 + 240·17 = 20,722` leaf+path queries, frontier re-expansion
+  about 13K, transcript about 2.5K) = about 145K per block, 3.8M for 26 blocks; joint tower about 90K;
+- M-group and endpoint openings re-verified about 3 times: about 0.36M; the M tables and endpoint trees if a twin
+  recomputes them (`maskRootOfR` and `maskFromR`; `endpointFromR` for roots and openings): about 0.64M;
+- transcript chain: prover plus up to 4 re-verifications, at most `5 · 225,280 = 1.13M`; fold re-reads negligible.
+
+Total about 249.4M (6M of extras; even 3x that, 261M) against 365.3M: **fits, slack at least 104M (28%)**.
+
+Condition: each block's A and H trees (depth 21, 2,097,152 leaves) must be committed ONCE. The definitional prover
+commits them twice (`algorithmsR.blockRoots` for the header roots, and again in `blockOpen`'s `getSources` for the
+tower opener; same `ms`, same `bga`), costing `26 · 2 · 4,194,303 = 218,103,756` extra: 461.5M, over `qp`. The
+query-log model therefore computes the A and H trees once per block and hands the stored trees to the opener (the
+`run` lemma compares values only; both calls are on equal arguments). This is a design constraint on the stage
+provers (next item), not a finding.
+
+### 11.3 Non-vacuity hygiene (coordinator item, Neon's point 2)
+
+The J10 audit classes `premises _ := True` as TRIVIAL. All 15 of my files with that form now have a real premise
+(the fixture pinned, or a refusal guard: `s.rows ≤ 1` in `QLFold`, `d.oracle.shape = ncShpA` in `QLTowerP`) and a
+failure control in `honestAccepts` (added where missing: `DeployedV2` length `≠ 5`, `DeployedV2Complete` a one-sibling
+climb ends at the zero digest, `LeafRuleV1Eq` the v1 and v2 leaves differ): DeployedV2, DeployedV2Complete, LeafRuleExec, LeafRuleProver, LeafRuleRun,
+LeafRuleV1Eq, QLBase, QLTree, QLStart, QLCommit, QLOpen, QLMask, QLAuth, QLFold, QLTowerP.
+
+### 11.4 Model correction to S: the block alpha refusal (coordinator ruling after the privacy-b1 finding)
+
+The deployed block prover refuses (`ZERO_DENOMINATOR`) when the block LogUp `α` equals any table entry
+(`hashline/src/private_block/protocol.rs`, `table_helper` and `range_table_helper`; the periodic shortcut inverts only
+the first `U8_LEN` entries of a table all of whose entries repeat them, so the refused set is the same). S did not.
+New file `LeafRuleRunC.lean` (the uncorrected twins and the `LeafRuleV1Eq` equalities are unchanged):
+- `tabBadAt Ly Pb (β, γ, α)`: `∃ t : Fin 16, ∃ i : Fin 2^14, foldWd β γ (tabTupU1 Pb nG t i) = α` (the 16 `export_u1`
+  table columns that `cTabU1` reads at every cube point, padded entries included, in the code's fold); `jBlkTabBad Rp k`
+  at the layer and public data `shdU1_Pk0R` uses; `shieldBad P k := jBlkTabBad P.statement k`;
+- `ownedBlockProveRC lr H bad`: `ownedBlockProveR`'s body with `if bad k bga then .error ...` right after `jBga`, before
+  the H commitment (where the deployed prover builds the helper columns); `ownedBlockProveRC_noBad`: with no bad value
+  it is `ownedBlockProveR` (at every leaf rule; v1 had the same gap);
+- `makePlanRC`, `produceTraceRC`, `planRC`, `traceRC`, `shieldPlanRC`, `shieldTraceRC`, `shieldReceiptRC`,
+  `receiptFromAdmissibleRC`. `DeployedV2`: `JDeployedConfigR.localReadyAt` is over `shieldPlanRC`, and
+  `jDeployedShieldProtocolS.prove` calls `receiptFromAdmissibleRC`. `DeployedV2Complete`: `shieldReceiptRC_accepts`,
+  `receiptFromAdmissibleRC_accepts` (renamed from the R versions).
+- Cross-check for J8 (not proved here): J8's charged set `blkU1AlphaBadSet` folds the ACTIVE entries in `K`; the
+  refused set folds all `2^14` entries in `Fp2`. They agree when `fold`/`foldWd` agree under `toK` and the padded entries
+  repeat active ones (bytes and exp `i % 256`, range `i % supW`, ACT padding = group-0 entry 2048, active iff `nG ≥ 1`);
+  at `nG = 0` the refused set has at most one more value, still `≤ 2^17`.
+- pOC: the block stage OC must test `shieldBad` after the draws and stop before the H commitment (fewer queries on the
+  refused branch; the budget of 11.2 is unaffected).
+
+### 11.5 Gates and commits (session 6)
+
+- Builds `spriv-b44`..`b53`, checks `spriv-c31`..`c33` (scratch files outside the tree).
+- `spriv-g20` PASSED (1379 source modules, AXIOMS OK; log SHA-256
+  `306e37bbd1121913bde32fed5191bd5999e68b3fe9f80171f0cc37c5e961bc3c`); the 15 files hashed before the gate, unchanged
+  after it. Commit `2b1dc6e0c` (QLAuth, QLFold, QLTowerP, and the non-vacuity edits).
+- `spriv-g21`: the S correction (LeafRuleRunC, DeployedV2, DeployedV2Complete) and the root import lines of
+  LeafRuleRunC and the nine QL files (not root-imported before; the gate builds every file regardless). Result and
+  commits in the log entry "S CORRECTED (block alpha refusal)".
+
+### 11.6 Lines done, lines left, revised estimate
+
+Done this session: 1,154 lines of pOC (QLAuth 533, QLFold 280, QLTowerP 341) plus the 285-line S correction; pOC so
+far 2,614 lines in 9 files. Left (estimates):
+- first rung and tower producers: `oldColsOC`, `firstBlockReplayOC` (port of J7 `BridgeH/First`, leaf-generic),
+  `srcColsOC`, `firstJointOC`, `jointVerifyXOC`, the retained-frontier writer/reader `packR`/`expandR` OCs,
+  `firstEncodeOC`/`firstDecodeOC`, `towerVerifyOC`, `produceBlockTowerOC`, `produceJointTowerOC` (A/H trees passed in,
+  committed once): 1,300-1,800;
+- stage provers (block stage with the corrected refusal and A/H/M sharing, IN-C/OUT-C endpoints, slots): 1,200-1,800;
+- emitters and driver with per-cursor prefixes for J8 (header absorbs, block alpha squeezes): 600-1,000;
+- the final receipt verifier at v2 (`verifyReceiptR`, decoders): 1,500-2,500 (J7's v1 twins reusable where leaf-free);
+- top-level `pOC`/`hrun`/`hbd` with the closed count against `qp`: 300-600.
+Left about 4,900-7,700; revised total about 7,500-10,300 (the S correction and the A/H sharing add a little).
+
+### 11.7 Plan (next session)
+
+1. `QLFirst` (first-rung verifiers at any leaf rule), then the frontier writer/reader OCs, then `produceBlockTowerOC`
+   and `produceJointTowerOC` taking the committed A/H (and J) sources.
+2. The block stage OC on `ownedBlockProveRC` (refusal before the H commitment; A, H, M trees once), then IN-C/OUT-C.
+3. Emitters, driver, per-cursor prefixes; post the J8 interface; the verifier re-run; top-level `pOC`.
+
+### 11.8 Addendum: part 9 (`QLFirst.lean`, 312 lines)
+
+`oldColsOC` (= `oldColsR lr`, `oldB bd G` per column) and `firstBlockReplayOC` (= `firstBlockReplayR lr`, budget
+`firstRepB bd G`): the J7 `BridgeH/First` computations with the leaf generic (`QLAuth.authOC`). Gate `spriv-g22`; commit
+and root import line in the log entry. pOC so far 2,926 lines in 10 files; left about 4,600-7,400 (item 1 of 11.7 now
+starts at `srcColsOC`/`firstJointOC` and the frontier writer/reader OCs).

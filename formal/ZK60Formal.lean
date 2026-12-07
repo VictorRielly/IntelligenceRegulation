@@ -1063,6 +1063,17 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.V2ChainFacts
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Keys
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Complete
 import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleV1Eq
+import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleRunC
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLBase
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTree
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLStart
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLCommit
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLOpen
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLMask
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLAuth
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFold
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTowerP
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
