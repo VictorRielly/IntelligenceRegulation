@@ -990,3 +990,58 @@ namespace); mine are `groupReadOCR`/`expandOutOCR`.
    adds, per block, one `M` expansion (`decBlkB`), the slot loop, the mask check and the tower verify; per stage the
    group expansions (`grpB`, `outGrpB`) and `incVB`; and one joint verify: the same order as the prover's own checks,
    which the §11.2 estimate already counts once.
+
+## 18. Session 13 (OUT-C verifier budget; generic `acceptOC`; components; the receipt verifier by queries)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date with `305794e4d`).
+
+### 18.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVStageB.lean` | 93 | **`outcVB`**, **`outcVerifyOC_bounded`** (the OUT-C stage verifier's budget at `nS` slots) | spriv-g45 PASSED | `d9801c5ee` |
+| `QLVAcc.lean` | 480 | **generic `acceptOC`** over `J.Sig`: `StepsOC` (one OC per hashing step of `accept`), `RunsAt` (each runs as its step, every input), `PureR`/`PureB` (the non-hashing steps, read as values; `pureR`/`pureB`), `ofoldM`, `blockStepOC`, `accTailOC`, `accRunOC`, `entryChecks`; **`acceptOC_run`**: `(acceptOC (pureR R) (pureB B) X E l segs).run G = accept E R B St BT JT l segs`; budget **`acceptOC_bounded`** (`acceptB cs`, from per-component `Costs`/`BoundedBy`: the slot loop at a decoded frame's shape `PF`, the stages at their decoded segments' shapes `PIn`/`POut`, the block tower at `sourceClaims`' claims, the joint tower at a finished census's wide claims) | spriv-g45 (first form), spriv-g46 (on `PureR`/`PureB`) | `d9801c5ee`, `fd6d9dca0` |
+| `QLVComp.lean` | 232 | `jBlockTowerR_verify` (twin of `jBlockTower_verify`), `firstJointR_labeled`; **`jointAttOC`** (J's tower on a DECODED attachment, no re-decode) with **`jointAttOC_run`** (= `jointVerify (jointTowerR lr (liftH G) tags C) root sites pf outer` on every attachment: the 17.2 decode condition is not needed) and budget `jointVB`; `absSrcOC`, `absMOC`, `chalOC` with run and budget | spriv-g46 PASSED | `fd6d9dca0` |
+| `QLVerify.lean` | 290 | `vDecFrameOC`, **`vStepsOC`** (the instance's components, read from `V`'s oracle-free fields and the block parameters `Pb k`, never from `V.blocksAt`); `vInst lr G V Pb` (= `V` with `blocksAt := blockVerifierR lr (liftH G) … (Pb k) …`); **`vStepsOC_runs`** (`RunsAt` at `vInst`, premises: IN-C `hMi/hPi/hEi`, OUT-C `hMo/hPo`, block mask `hMb : ∀ k, (Pb k).maskVerify = maskFieldR lr btag 23`); `vPureR`/`vPureB` (oracle-free; `pureR_vInst`, `pureB_vInst`); **`verifyOC`** with **`verifyOC_run`**: `(verifyOC lo V Pb … frames).run G = verifyReceiptR lr (liftH G) (vInst lr G V Pb) frames` | spriv-g47 PASSED | `948747802` |
+| `QLVerifyB.lean` | 75 | `jValidates_slots`; **`decodeBlockOC_slots`** (every frame the block decoder returns, on any answers, has `g.slots.length` slots), **`vDecFrameOC_slots`** (the shape fact `PF` for `BoundedBy.decodeFrameP`) | spriv-g48 PASSED | `27036a216` |
+
+Root import lines: `3f480d5fd` (QLVStageB, QLVAcc, QLVComp; g46), `abc0c6c1b` (QLVerify; g47), `0fe4ae957` (QLVerifyB; g48). Gates g45-g48 all PASSED (AXIOMS OK); every gated file hashed before its gate,
+unchanged after it. Checks spriv-c180..c217 (scratch files outside the tree).
+
+### 18.2 Lean lessons
+
+* **The OUT-C budget's whnf timeout (17.3) is diagnosed.** `OutcV.lay` is `outcLay V.pub V.geo.bLogN`, whose site
+  lists are closed; after the `refuseIf` step the elaborator evaluated `claimB (ogeoA V)` (`List.rec`/`Nat.rec`/
+  `rowsOf` in `set_option diagnostics true`) while checking the next goal. Fix: `generalize ogeoA V = gA`,
+  `generalize ogeoH V = gH`, `generalize V.lay = ly` right after `unfold`; the proof then passes at 400k heartbeats.
+  The IN-C layout keeps a variable in its rows, which is why the mirror proof passed.
+* `accept`'s `if … then for … ` elaborates to a join point; `accept = entryChecks >>= accRunP` is proved by
+  `cases E.legacyStack` and `simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte, bind_assoc,
+  pure_bind]` then `rfl` (state it with `>>=`, not `Option.bind`, or `bind_assoc` does not fire).
+* The whole run lemma of the generic verifier (blocks, tail, entry) is one `simp only [obind_run, OC.run_bind,
+  OC.run, <component runs>]` and `rfl` per piece: abstract signature, cheap.
+* `rfl` for `pureB (jBlockSteps H (bvR H …)) = pureB (jBlockSteps H0 (bvR H0 …))` hit the maximum recursion depth;
+  state the oracle-free value explicitly (`vPureB`) and prove it by `unfold` + `simp only [bvR_P, bvR_rev2, bvR_tow,
+  bvR_srcEval]`.
+* The verifier OC must not read the oracle through a value: `acceptOC` takes only `PureR`/`PureB` (not `RunSteps`/
+  `BlockSteps`, whose hashing fields carry `H`).
+
+### 18.3 Remaining work (status) and plan
+
+1. OUT-C verifier budget: DONE (`QLVStageB`).
+2. Generic `acceptOC` with run and budget: DONE (`QLVAcc`).
+3. Instantiation: run DONE (`verifyOC_run`). **Budget at the instance: NOT DONE.** Needs (a) the frame decoder's shape:
+   DONE (`QLVerifyB.vDecFrameOC_slots`); (b) the stage decoders' segment slot counts: `decJointInOC`/`decJOutOC` end
+   in the PURE `decodeStage g binding start …`, so one pure lemma (`decodeStage … = .ok (seg, e) →
+   seg.core.slots.length = <g's count>`, via its reader and `QLEmitB.rdMany_len_ok`) and the same `allRet_bind
+   (allRet_true _)` pattern as (a); (c) the block tower's `towerVB` (it reads `va.length + vh.length`): the twin of `QLBlockC.openingInput_len` for
+   `vPureB`'s `sourceClaims` (`= nT`);
+   (d) the joint's `jointVB` at `projectWide_shape` (`QLDriveB`). Then `Costs`/`BoundedBy` at J and `verifyOC_bounded`.
+   About 250-350 lines.
+4. Top level `pOC`/`hrun`/`hbd`: NOT STARTED. The verifier OC takes the instance `V` as a value, so the top level
+   passes `{shieldPublicR lr P0 R with entry := <runtime entry>}` and bridges `shieldPublicR lr P R` (at `P.H = liftH
+   G`) to `vInst lr G V Pb` with `Pb k = jPkR lr C.stageTag P.ioIn P.ioOut P.checkOpening P.statement k`; the stage
+   premises at `shieldConfigR` (`QLJInst`: `jHMi`/`jHPi`/`jHEi`/`jHMo`/`jHPo`), the block mask premise
+   (`shieldConfigR_hM`). Plus the two bridges named in the brief (`shieldConfigR {P with H}`, `Hdr` vs `Unit`).
+   300-600 lines.
+5. Numeric total against `qp = 365,332,542`: NOT EVALUATED (the instance budget, item 3, is its last missing term).
