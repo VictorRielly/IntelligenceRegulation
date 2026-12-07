@@ -625,3 +625,68 @@ not `RunAcc ∧ ¬ jZero`; the census conjunct is available because the final re
    J7 lane's `RunPv.jcsp_close_ext` for `CloseIn` on log extensions).
 3. Items (d), (e), the extractor `E`, `JAdaptDeployedDataRU`, the final theorem over the J7 lane's generic-budget chain
    with `foldGenX` at `a = 524,298`, `b = 28,573,719`, `k` the collision weight.
+
+## Session 10
+
+Merged `claude/seal-j7` up to `894ce1da0` (`RbudJ`, gate sj7-g20; `ConstJB` … `TwinJTB`, gate sj7-g21) at `596346a32`
+(clean); the main line had nothing new.
+
+### Proved (gate sred-g17 PASSED, 550 witnesses, output SHA-256 `f9938389db86931146e1cd74b0f40a72970b9210d096c801100c445e93f27322`;
+commit `bec936d59`, root imports `e0e1839f4` (root builds); files under `JRunSoundClosure/`)
+
+- `ZeroClJ.lean` (item 1): **`ZeroInJ`** (the decoded input data row is `0` off the token positions, read on a LOG at the
+  statement's input root; `JEpLinkU.jZero` at `jOps … lg s`), `zeroInJ_ret`, `zeroInJ_word`; **`cbInSd_coverZ`** (the J7
+  lane's `StgClJ.cbInSd_coverC` shape, premises, window and side event `CbInX`, with the refused stage relation replaced
+  by `¬ ZeroInJ` at the window log; proof by `ZeroCovJ.jzInSCover`, the LogUp branch excluded by the cover's own
+  `¬ EvStLkJ`); **`hcInSd_clZ`** (the two covers are the bundle's `hcInSd` at `InSatZ G := (I G ∧ Z G) ∨ ¬ Cl G`);
+  `relZ_cl`, **`jrelD_clZ`**.
+- `OwnLogJ.lean` (item 2, the own log): `findPre_bind_append`, `NoMQ`, **`ebOpenX_append`** (the checked opening ignores
+  appended queries that are no node, leaf or column query), `cutAt_append_none`, **`epxAt_append_key`** (the checked
+  extractor ignores an appended log whose queries carry a key `KeySep`-separated from the tag), `jOpsOC_keys`,
+  `jcNewOC_keys`, **`jcPreR_keys`** (every query of the common replay carries the run key), **`jcLg4_epxOps`**,
+  **`own_epxOps`**, **`own_closeInJ`**, **`own_zeroInJ`**: at every log `jcLg4 G ++ Rx` (every block prover's log,
+  `RunPv.jcsp_log`), the extractor, `CloseInJ` and `ZeroInJ` are the ones at the ADVERSARY'S OWN log. Premises:
+  `KeySep tag key` (decided at J: `KeySepJ.keySep_J`), `143 ≤ L`.
+- `SplitJTZ.lean`: **`jDeployed_closed_JTZ_le`**: with the bundle `TwinJTB.J7FixedStmtVerifyDataTB` at `d`,
+  `d.InSat = fun G => (I G ∧ Z G) ∨ ¬ Cl G` and the far case bounded by `b`,
+  `Pr[verify accepts ∧ ¬ (JRelD at I ∧ Z ∧ Cl)] ≤ εJB 3909225842 qa + b`.
+
+### Finding 17: the zero event costs nothing (supersedes the session-9 cost model)
+
+`jzInSCover` lands the zero event in exactly the three events of the J7 lane's IN-C slots + define cover (`EvStSDJ`,
+`EvStLkJ`, the opening failure `CbInX`, census included as finding 15 asks). The bundle's stage relation `d.InSat` is the
+reduction lane's choice (J7 record, session 7: "the reduction lane instantiates `d.InSat` at `InSat'`"), so taking it as
+`(InSat ∧ ZeroInJ) ∨ ¬ CloseInJ` keeps every window, event and side event of the 187-window chain: no window instance
+of its own, no `run_chain_sound` instance, no new collision term. The brief's route (two single-window instances,
+`a = 524,298`, `b = 25,952,275`) is therefore not needed; `ZeroCostJ` stays gated as an upper estimate. The `NdI` caveat
+no longer applies to the zero event (it applied to the J7 chain's own `hRbud`, which the J7 lane closed at gate
+sj7-g22, `2f9045847`: `NdJ`, `NdI = 267`, `NdO = 666`).
+
+**For the J7 lane (interface):** build the bundle's `hcInSd` with `ZeroClJ.hcInSd_clZ` from `StgClJ.cbInSd_coverC` and
+`ZeroClJ.cbInSd_coverZ` (same premises; `CloseInJ` and `ZeroInJ` at the same window log), at
+`d.InSat := fun G => (InSat G ∧ ZeroInJ … (wlog G)) ∨ ¬ CloseInJ … (wlog G)`.
+
+### Numbers (u = 2^-128)
+
+`a = 0`, `b = 2,621,444` (far case only), collision weight up to `k = 222,388,840`: `FoldGenJ.margins_J16_far` (proved,
+sred-g15) is the check of the final numbers against the margins, subject to finding 18.
+
+### Finding 18 (open evaluation, possibly FOR VICTOR): the far case's constant at the adaptive prover
+
+`FarBndJ.jfx_far_bndIH` is stated at IN-C's stage prover with query budget `q ≥ qa + 3 + |hdr| + inLen` (the replay's
+queries count). In the `(q + 1)·2,621,444·u` form that puts `(3 + |hdr| + inLen)·2,621,444` units in the constant; the
+constant margin left after `b_far` (`1,552,549,382`) allows `3 + |hdr| + inLen ≤ 592`. IN-C's operation count at J is a
+profile numeric not yet evaluated (`(jIncPart p).len`; `CBStg.cbIn_hok` caps its squeezes at `822`, so it may exceed
+`592`). If it does: charge the far kinds `jfxKA`/`jfxKB` only on the queries that can hit them (to check: the
+adversary's queries and the replay's endpoint-test squeezes), or it is FOR VICTOR (the constant would pass `2^-95`).
+
+## Plan for the next session (replaces the session-9 plan)
+
+1. The far case at the adversary's own log: `jfx_far_bndIH`'s event at `CloseInJ` of the stage prover's log, moved by
+   `RunPv.jcsp_log` and `OwnLogJ.own_closeInJ` to the own log; evaluate `|hdr| + inLen` at J (finding 18) and refine the
+   count if needed.
+2. The adaptive JTB chain: `CenDataJTB.jrun_JH4F_closed_JTcB` at the adaptive families (as `AdaptRunJR` did for the old
+   chain), then `JAdaptRunDataR` / `JAdaptDeployedDataRU` at `εJB` with `d.InSat := (InSat ∧ ZeroInJ) ∨ ¬ CloseInJ` at the
+   own log.
+3. Items (d) collisions, (e) blocks at `R.blks[k].pub`, the extractor `E` (`jEpW`/`jEpR` at `jOps … (A.runLog G).2 s`,
+   `JEpLinkU.jEpOkP_runLog` with `CloseInJ` and `ZeroInJ` at the own log), the final theorem.
