@@ -2,10 +2,12 @@
 """Generate formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean
 from the deployed Profile J v2 config JSON exported by zk60_export_j_config.
 
-The generated Lean file holds DEFINITIONS ONLY (`def` byte lists, `Nat`s,
-`Bool`s, and `List`s thereof), plus a header comment naming the input JSON's
-SHA-256. No theorems, no `sorry`, no root imports, no timestamps, no local
-filesystem paths. Output is 100% deterministic.
+The generated Lean file holds exported deployed constants (`def` byte lists,
+`Nat`s, `Bool`s, and `List`s thereof), a header comment naming the input JSON's
+SHA-256, and the single `ZK60.Lib.NonVacuitySpec` / `nonVacuity` witness
+required by `ops/zkp-mvp/gpu-metal/checks/src/lean_gates.rs`. No other
+theorems, no `sorry`, no root imports, no timestamps, no local filesystem paths.
+Output is 100% deterministic.
 """
 
 from __future__ import annotations
@@ -111,9 +113,11 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
         f"Policy:              {data['policy_id']}",
         f"Leaf rule:           {data['leaf_rule']}",
         "",
-        "DEFINITIONS ONLY: byte lists (`List UInt8`), `Nat`s, `Bool`s, and lists",
-        "thereof. No theorems, no `sorry`, no external imports.",
+        "DEFINITIONS + REQUIRED NON-VACUITY WITNESS: byte lists (`List UInt8`),",
+        "`Nat`s, `Bool`s, lists thereof, and the `ZK60.Lib.NonVacuity` spec/witness",
+        "required by `lean_gates.rs`. No other theorems, no `sorry`.",
         "-/",
+        "import ZK60Formal.Lib.NonVacuity",
         "",
         "set_option autoImplicit false",
         "",
@@ -221,10 +225,10 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
     emit_nat_def(out, "jP0TemplatePrefixLen", emb_fold["template_prefix_len"])
     emit_nat_def(out, "jP0TemplateSuffixLen", emb_fold["template_suffix_len"])
 
-    emit_nat_def(out, "jP0InRow", p0["in_row"], "Boundary mask row for IN-C (32).")
-    emit_nat_def(out, "jP0OutRow", p0["out_row"], "Boundary mask row for OUT-C (34).")
-    emit_nat_def(out, "jP0IoIn", p0["io_in"], "Boundary mask row for block input (34).")
-    emit_nat_def(out, "jP0IoOut", p0["io_out"], "Boundary mask row for block output (32).")
+    emit_nat_def(out, "jP0InRow", p0["in_row"], f"Boundary mask row for IN-C ({int(p0['in_row'])}).")
+    emit_nat_def(out, "jP0OutRow", p0["out_row"], f"Boundary mask row for OUT-C ({int(p0['out_row'])}).")
+    emit_nat_def(out, "jP0IoIn", p0["io_in"], f"Boundary mask row for block input ({int(p0['io_in'])}).")
+    emit_nat_def(out, "jP0IoOut", p0["io_out"], f"Boundary mask row for block output ({int(p0['io_out'])}).")
     emit_bool_def(out, "jP0RowPattern32_34Ok", p0["row_pattern_32_34_ok"])
 
     emit_nat_def(out, "jP0CheckOpenInCAGroups", chk_open["stage_in_c_a_groups"])
@@ -343,8 +347,52 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
     emit_nat_def(out, "jInCPartLen", inc_len["total_ops"], "IN-C part transcript operation count (`602`).")
     emit_nat_def(out, "jInCFarReplayOps", inc_len["far_replay_total_ops"], "Far replay operation count `1 + 8 + 2 + 602 = 613`.")
 
-    out.append("end ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ")
-    out.append("")
+    st_tk_head = hex_to_bytes(st_tag["transcript_key_hex"], "stage.transcript", 32)[:4]
+    st_tk_head_lit = fmt_byte_list(st_tk_head)
+    out.extend([
+        "/-! ## 7. Non-Vacuity Spec and Witness (`ZK60.Lib.NonVacuity`) -/",
+        "",
+        "/-- Non-vacuity spec tied to the exported deployed Profile J constants, with",
+        "explicit failure controls (`domainLen != 35`, `inRow != 32` per FINDING-CFG-1,",
+        "`stageLeafKey != stageNodeKey`, and `inCPartLen != 605`). -/",
+        "def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where",
+        "  Fixture := List UInt8 × Nat × Nat × Nat × Nat × Nat × Nat × List UInt8",
+        "  premises cfg :=",
+        "    cfg = (jRunDomainBytes, jRInpV, jInCPartLen, jP0InRow, jP0IoIn, jP0IoOut, jP0OutRow, jStageLeafKeyBytes) ∧",
+        "    jEntryFlagsAllOk = true ∧",
+        "    jR0AllBlocksLoaded = true ∧",
+        "    jR0AllBlocksStageOk = true ∧",
+        "    jR0AllBlocksLayoutOk = true ∧",
+        "    jCfgKeyPresent = true ∧",
+        "    jDecoderCanonEnforced = true ∧",
+        "    jHdrFitsLhs ≤ jHdrFitsLqMin",
+        "  honestAccepts cfg :=",
+        "    let (dom, v, incLen, inR, ioIn, ioOut, outR, leafKey) := cfg",
+        "    dom.length = jRunDomainLen ∧",
+        "    dom.length ≠ 35 ∧",
+        f"    v = {int(ei['r_inp_v'])} ∧",
+        f"    incLen = {int(inc_len['total_ops'])} ∧",
+        f"    inR = {int(p0['in_row'])} ∧ ioIn = {int(p0['io_in'])} ∧ ioOut = {int(p0['io_out'])} ∧ outR = {int(p0['out_row'])} ∧",
+        "    inR ≠ 32 ∧",
+        "    jP0RowPattern32_34Ok = false ∧",
+        "    leafKey.length = 32 ∧",
+        "    leafKey ≠ jStageNodeKeyBytes ∧",
+        f"    jStageTranscriptKeyBytes.take 4 = {st_tk_head_lit} ∧",
+        f"    jDecoderQueriesV1TwoStep = {int(dec_p['decoder_query_count_v1_two_step'])} ∧",
+        f"    jDecoderQueriesV2SaltedColumn = {int(dec_p['decoder_query_count_v2_salted_column'])} ∧",
+        f"    jP0BlockDigestsBytes.length = {len(block_digests)} ∧",
+        f"    jR0BlockLoadDigestsBytes.length = {len(blocks_r0)} ∧",
+        "    incLen ≠ 605",
+        "",
+        "/-- Non-vacuity witness for `nonVacuitySpec`, proved by `rfl` and `decide` (no extra axioms). -/",
+        "theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=",
+        "  ⟨(jRunDomainBytes, jRInpV, jInCPartLen, jP0InRow, jP0IoIn, jP0IoOut, jP0OutRow, jStageLeafKeyBytes),",
+        "    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide⟩,",
+        "    ⟨rfl, by decide, rfl, rfl, rfl, rfl, rfl, rfl, by decide, rfl, rfl, by decide, rfl, rfl, rfl, rfl, rfl, by decide⟩⟩",
+        "",
+        "end ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ",
+        "",
+    ])
     return "\n".join(out)
 
 

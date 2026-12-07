@@ -2,7 +2,8 @@
 """Byte-for-byte checker for formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean.
 
 Regenerates JDeployedConstsJ.lean in memory using scripts/zk60_gen_j_consts.py,
-verifies definitions-only hygiene (no theorem/lemma/sorry/axiom/local paths),
+verifies hygiene (only the required nonVacuitySpec/nonVacuity witness, no other
+theorem/lemma/axiom, no sorry, no trivial `premises _ := True`, no local paths),
 and compares byte for byte against the committed Lean file. Exits 0 on exact
 match and non-zero on any difference.
 """
@@ -25,9 +26,12 @@ import zk60_gen_j_consts as gen  # noqa: E402
 
 LOCAL_HOME_PREFIX = "/" + "Users" + "/"
 
+THEOREM_DECL_RE = re.compile(r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma|axiom)\s+(\S+)", re.MULTILINE)
+ALLOWED_THEOREMS = {"nonVacuity"}
+
 FORBIDDEN_TOKENS = [
-    (re.compile(r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma|axiom)\b", re.MULTILINE), "theorem/lemma/axiom declaration"),
     (re.compile(r"\bsorry\b"), "sorry"),
+    (re.compile(r"premises\s+_\s*:=\s*True\b"), "trivial premises _ := True"),
     (re.compile(re.escape(LOCAL_HOME_PREFIX)), "local home path"),
 ]
 
@@ -36,6 +40,12 @@ def check_hygiene(text: str) -> list[str]:
     problems: list[str] = []
     # Strip block comments before scanning for declaration keywords (keep local-path scan on full text).
     no_comments = re.sub(r"/-.*?-/", "", text, flags=re.DOTALL)
+    found_theorems = set(THEOREM_DECL_RE.findall(no_comments))
+    extra = sorted(found_theorems - ALLOWED_THEOREMS)
+    if extra:
+        problems.append(f"unexpected theorem/lemma/axiom declarations: {extra}")
+    if "nonVacuity" not in found_theorems or "def nonVacuitySpec" not in no_comments:
+        problems.append("missing required nonVacuitySpec / nonVacuity declarations")
     for pat, label in FORBIDDEN_TOKENS:
         haystack = text if label == "local home path" else no_comments
         if pat.search(haystack):

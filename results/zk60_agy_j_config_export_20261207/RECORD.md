@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 Branch: `agy/j-config-export`
-Scope: Read-only deterministic export of the deployed Profile J v2 (`--dev-w16b6j-v2-public-content-only`, `.../w16b6j-dev-only/2`, `.../w16b6b/3`, `LeafRule::SaltedColumn`) and Profile J v1 (`--dev-w16b6j-public-content-only`, `.../w16b6j-dev-only/1`, `.../w16b6b/2`, `LeafRule::TwoStep`) statement and configuration parameters, plus the Lean definitions-only constants generator and byte-for-byte checker. No protocol behavior changed; no existing Lean files edited; `JDeployedConstsJ.lean` is not root-imported.
+Scope: Read-only deterministic export of the deployed Profile J v2 (`--dev-w16b6j-v2-public-content-only`, `.../w16b6j-dev-only/2`, `.../w16b6b/3`, `LeafRule::SaltedColumn`) and Profile J v1 (`--dev-w16b6j-public-content-only`, `.../w16b6j-dev-only/1`, `.../w16b6b/2`, `LeafRule::TwoStep`) statement and configuration parameters, plus the Lean constants generator (with the `ZK60.Lib.NonVacuity` witness required by `lean_gates.rs`) and byte-for-byte checker. No protocol behavior changed; no existing Lean files edited; `JDeployedConstsJ.lean` is not root-imported.
 
 ---
 
@@ -13,9 +13,9 @@ Scope: Read-only deterministic export of the deployed Profile J v2 (`--dev-w16b6
 | `zk60_export_j_config` (CPU-only binary, separate temp `CARGO_TARGET_DIR`, deleted after runs) | 1,937,024 | `68393a5a0b42caae710e0914c442a0acf0671931f2f0325f64ab644d1efdca95` |
 | `results/zk60_agy_j_config_export_20261207/j_v2_config.json` | 32,644 | `9847ad2e2bfada454873fa348ae4dab528779e69c2cb657f44935e11a7e8d957` |
 | `results/zk60_agy_j_config_export_20261207/j_v1_config.json` | 32,561 | `69ca2ce8d6b27a0f9935ec808ea570c4504f6d963a72b05f4fc61c50a5b1dbd3` |
-| `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean` | 50,015 | `c2e7299f412a1028413946298a4ca21823680df49eecfac1b80fd1fe578ac08a` |
-| `scripts/zk60_gen_j_consts.py` | — | deterministic generator (`j_v2_config.json` -> `JDeployedConstsJ.lean`) |
-| `scripts/zk60_check_j_consts.py` | — | deterministic byte-for-byte + definitions-only hygiene checker |
+| `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean` | 52,006 | `e7543a3147bc483390fe86bca6a42b53af5455c8b1d7a5bb143a206b983de124` |
+| `scripts/zk60_gen_j_consts.py` | — | deterministic generator (`j_v2_config.json` -> `JDeployedConstsJ.lean`, with `ZK60.Lib.NonVacuity` witness) |
+| `scripts/zk60_check_j_consts.py` | — | deterministic byte-for-byte + non-vacuity hygiene checker |
 
 ### Export Source
 - Shieldstral-1.0-3B T128 uniform-calibration export (`shieldstral-s2-uniform-cal-a29-low-h24-t128-dev1`, read-only, `profile.json` SHA-256 `9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a`) with its `token_io/` tables directory and pinned Shieldstral checkpoint (`ZK60_MODELS`).
@@ -72,15 +72,24 @@ All Rust builds/runs and Lean checks ran under `scripts/zk60_resource_guard.py`.
    python3 scripts/zk60_check_j_consts.py --target "$TMP_TAMPER"   # exits 1 (PASS)
    rm -f "$TMP_TAMPER"
    ```
-   Result: `PASS: JDeployedConstsJ.lean matches byte for byte (50015 B, sha256=c2e7299f...8ac08a; json sha256=9847ad2e...8d957)`; tampered copy exited `1` as required.
+   Result: `PASS: JDeployedConstsJ.lean matches byte for byte (52006 B, sha256=e7543a31...de124; json sha256=9847ad2e...8d957)`; tampered copy exited `1` as required.
 
-4. **Standalone Lean 4 type-check (`--class light`, zero imports):**
+4. **Standalone Lean 4 type-check + `lean_gates.rs` `witness_driver` + `#print axioms` (`--class light`):**
    ```bash
+   # Compiles formal/ZK60Formal/Lib/NonVacuity.lean, JDeployedConstsJ.lean, and exact lean_gates.rs driver:
+   #   example : ZK60.Lib.NonVacuityWitness ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.nonVacuitySpec :=
+   #     ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.nonVacuity
+   #   #print axioms ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.nonVacuity
    python3 scripts/zk60_resource_guard.py run --class light \
-     --label agy-j-consts-lean-check --need-gib 1 --cap-gib 2 --max-secs 120 -- \
-     lean formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean
+     --label agy-j-consts-nv-verify --need-gib 1 --cap-gib 3 --max-secs 120 -- \
+     /bin/zsh -c '
+       cd "$TMP_LEAN" && export LEAN_PATH="$TMP_LEAN"
+       lean -o ZK60Formal/Lib/NonVacuity.olean ZK60Formal/Lib/NonVacuity.lean
+       lean -o ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.olean ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean
+       lean witness_driver.lean
+     '
    ```
-   Result: `exit=0`, `child_wall=1s`, `peak_rss=0.47G`, `run=058eeed14049`.
+   Result: `exit=0`, `child_wall=2s`, `peak_rss=0.47G`, `run=f3e814297e71`. Axiom check output: `'ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.nonVacuity' does not depend on any axioms`. Temporary Lean verification directory deleted immediately after the run.
 
 5. **Rust regression suites (`wide` + `hashline` `s24_tests`, `s25_tests`, `joint_boundary`):**
    - `wide/native` (`cargo test --offline --locked -j 2 --lib`): **44 passed, 0 failed, 1 ignored** (`run=69dadf551bf4`).
@@ -95,8 +104,8 @@ All Rust builds/runs and Lean checks ran under `scripts/zk60_resource_guard.py`.
 |---|---|---|---|
 | **v2 keys (`DeployedV2Keys.lean`)** | All 40 32-byte keys (`jV2Stage*` x4, `jV1Opening*` x4, `jJointOpening*` x4, 7 `jV2Role_*` x4) | `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/DeployedV2Keys.lean` (`JV2KeysPinned`) | **40/40 EXACT MATCH** |
 | **v1 run & mask keys (`KeySepJ.lean`)** | `run_key = 47a25092...87fff0`, `blockKey = 089d0793...adb236`, `jointKey = c541b56b...6fc083`, `stage_tag = (bf5bf79c...84637f, c2064efe...374286, 018377da...99f924)` | `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/KeySepJ.lean` (`litRunJ`, `litOpenJ`, `litJointJ`, `jMaskTagJ` = `litColJ`/`litLeafJ`/`litNodeJ`) | **6/6 EXACT MATCH** |
-| **IN-C part length** | `602` (`pre=191 [24+167]`, `M=77`, `A=112`, `H=149`, `X=73`; far replay `1+8+2+602 = 613`) | `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/InLenJ.lean` (`jIncLen_J = 602`, `jFarN_J = 613`) | **EXACT MATCH** |
-| **IN-C decoder query count** | v1 TwoStep: `15,104` (`3584+4096+4096+3328`); v2 SaltedColumn: `14,080` (`3328+3840+3840+3072`, `-1,024` single-query leaf savings) | `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/FarDepJ.lean` (`jInNd_J = 15,104` at v1 TwoStep) | **EXACT MATCH** (and v2 savings noted) |
+| **IN-C part length** | `602` (`pre=191 [24+167]`, `M=77`, `A=112`, `H=149`, `X=73`; far replay `1+8+2+602 = 613`) [formula-derived from live layout] | `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/InLenJ.lean` (`jIncLen_J = 602`, `jFarN_J = 613`) | **EXACT MATCH** (parameter/formula check) |
+| **IN-C decoder query count** | v1 TwoStep: `15,104` (`3584+4096+4096+3328`); v2 SaltedColumn: `14,080` (`3328+3840+3840+3072`, `-1,024` single-query leaf savings) [formula-derived from live `Dim`/`JointInGeom`] | `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/FarDepJ.lean` (`jInNd_J = 15,104` at v1 TwoStep) | **EXACT MATCH** (parameter/formula check; v2 savings noted) |
 | **Run profile domain length** | `74` bytes (both v2 `.../2` and v1 `.../1`), `74 != 35` | `domain.length != 35` | **MATCH** |
 | **Header fits `Lq >= 2^20`** | `64 + (88 + 2469 + 56 + 84) = 2,761 <= 1,048,576` (`startMsg` len `96`) | `FarDepJ.lean:177`, `RunAbsHdr.lean:109` | **MATCH** |
 | **EntryFlags & `cfg.key`** | `rulingsBuilt=true`, `tierOk=true`, `floorBits=97 >= minBits=95`, `blockCount=26`, `fitsNtt=true` (`nttLog=21`), `tablesOk=true`, `legacyStack=false`, `isJoint=true`, `cfg_key_present=true` | `EmittedRunTrace.lean:163`, `JRunAccept.lean:76`, `SealedFreshS.lean:260-261` | **MATCH** |
@@ -124,10 +133,13 @@ All Rust builds/runs and Lean checks ran under `scripts/zk60_resource_guard.py`.
   - `formal/ZK60Formal/RunShieldInstP.lean:149` (`shdP_incGeo`) and `:192` (`shdP_outcGeo`) hardcode W16R2's `bLogN = 14, bRows = 38, bDataRows = 32`.
 - **Protocol impact:** In Profile J's joint mode, Rust routes all 54 IO claims through `joint_boundary::StageIo::record` (`token_io.rs:1148-1150`, `protocol.rs:4496`), which ignores `BoundarySpec::mask_row` and uses the single joint commitment's `within_mask_row = [2*ord, 2*ord+1]` (`joint_boundary.rs:141`). Thus no joint-mode proof or transcript byte depends on `128/130` vs `32/34`. However, Lean's `JConfigPins` (`hInRow`/`hIoOut`/`hOutRow`) cannot be proved against the exported deployed Rust constants (`jP0InRow = 128`, `jP0IoIn = 130`, `jP0IoOut = 128`, `jP0OutRow = 130`) until Lean reconciles those pins with W16B6B's `128/130` boundary geometry (or drops the unused sequential boundary-row pins in joint mode).
 - **Non-finding note (v2 decoder query count):** `FarDepJ.jInNd_J = 15,104` matches Rust's v1 TwoStep IN-C decoder (`(2+12)*256 + (2+14)*256 + (2+14)*256 + (2+11)*256`). At Profile J v2 (`LeafRule::SaltedColumn`), single-query salted leaves reduce this by `4 * 256 = 1,024` queries to `14,080` (`(1+12)*256 + (1+14)*256 + (1+14)*256 + (1+11)*256`). Both values are exported (`jDecoderQueriesV1TwoStep = 15104`, `jDecoderQueriesV2SaltedColumn = 14080`).
+- **Methodology & review notes:**
+  - *Transcript op/query counts (review note a):* Because `zk60_export_j_config` is strictly witness-free and executes no prover/verifier run, `in_c_part_len` (`602`) and decoder query counts (`15,104` v1 / `14,080` v2) in `classify_j_config_export.rs:273-330` are computed from the live `StageLayout`, `Dim`, `JointInGeom`, and `PcsParams` via the verifier's call-schedule formulas rather than counted from a live proof transcript. They therefore confirm parameter and formula consistency against Lean (`InLenJ.jIncLen_J`, `FarDepJ.jInNd_J`), not an independent transcript execution measurement (which requires a full proof/verify run outside this read-only exporter).
+  - *Hash helper call sites (review note b):* `classify_j_config_export.rs` header comment was updated (comment-only edit; binary and exported JSONs unchanged) to clarify that it adds no new hash call sites or profile string literals under `src/private_block/`, deriving all keys and statement digests through existing helpers in `wide` (`tower_keys_for_rule`) and `private_block` (`statement_digest`).
 
 ---
 
 ## 5. Hygiene Verification
 - Zero local home paths, credentials, personal data, or agent names in any committed JSON, Lean, Python, or Rust file on `agy/j-config-export`.
-- `JDeployedConstsJ.lean` contains definitions only (no `theorem`, `lemma`, `axiom`, `sorry`, or external imports), is not root-imported in `ZK60Formal.lean`, and type-checks standalone with Lean 4.
-- Separate temporary `CARGO_TARGET_DIR` deleted after builds and tests; main checkout's `hashline/target` untouched.
+- `JDeployedConstsJ.lean` imports only `ZK60Formal.Lib.NonVacuity`, exports constants plus the single required `ZK60.Lib.NonVacuitySpec` / `nonVacuity` witness (non-trivial premises over exported flags/header fit + explicit failure controls `dom.length != 35`, `inR != 32`, `jP0RowPattern32_34Ok = false`, `leafKey != jStageNodeKeyBytes`, `incLen != 605`; proved by `rfl` / `decide` with zero axioms; no `sorry`, no other theorems), is not root-imported in `ZK60Formal.lean`, and passes the exact `lean_gates.rs` `witness_driver` check.
+- Separate temporary `CARGO_TARGET_DIR` and temporary Lean verification directory deleted after runs; main checkout's `hashline/target` untouched.
