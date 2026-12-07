@@ -1094,6 +1094,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.QLEmit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLDrive
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLEmitOut
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLEmitJOut
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLAttach
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedConstsJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
