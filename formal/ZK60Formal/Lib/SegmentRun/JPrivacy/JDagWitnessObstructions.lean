@@ -23,7 +23,7 @@ fields conflict with the deployed prover's shape:
 
 Each step is a theorem about arbitrary models; whether the deployed prover has the shape (challenge-dependent column
 hashes, a transcript state read twice, opened tower salts in the receipt) is argued from the cited prover code in
-`results/zk60_claude_seal_priv_20261207/RECORD.md`.
+the privacy lane record.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/

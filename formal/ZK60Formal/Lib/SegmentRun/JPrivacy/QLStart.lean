@@ -1,7 +1,7 @@
 /-
 The shared query-log model of the honest prover, part 3: the statement's input root and the run's start transcript.
 
-The deployed v2 prover `DeployedV2.jDeployedShieldProtocolS` first commits the token input (`honestRootS`: Neon's
+The deployed v2 prover `DeployedV2.jDeployedShieldProtocolS` first commits the token input (`honestRootS`: the D109
 single-query salted leaves under the unchanged node encoding), forms the statement `⟨hdr, rIn, verdict⟩`, and keys the
 run transcript with it (`clsStart`: the fresh keyed transcript and the eight header absorbs, `clsHdrOf`). Here:
 

@@ -68,7 +68,7 @@ end Leaf
 theorem colLeafR_v1 (H : HIn → Dig) (tag : MTag) (col : List Fp) (salt : Dig) :
     colLeafR lrV1 H tag col salt = saltLeaf H tag (colDigest H tag col) salt := rfl
 
-/-- At v2 the leaf is Neon's single-query leaf. -/
+/-- At v2 the leaf is the D109 single-query leaf. -/
 theorem colLeafR_v2 (H : HIn → Dig) (tag : MTag) (col : List Fp) (salt : Dig) :
     colLeafR lrV2 H tag col salt = saltedColLeaf H tag salt col := rfl
 
@@ -78,7 +78,7 @@ theorem verifyColumnR_v1 (H : HIn → Dig) (tag : MTag) (depth rows : ℕ) (root
     verifyColumnR lrV1 H tag depth rows root j col salt path = verifyColumn H tag depth rows root j col salt path :=
   rfl
 
-/-- At v2 the column check is Neon's `verifyColumnSalted`. -/
+/-- At v2 the column check is the D109 `verifyColumnSalted`. -/
 theorem verifyColumnR_v2 (H : HIn → Dig) (tag : MTag) (depth rows : ℕ) (root : Dig) (j : ℕ) (col : List Fp)
     (salt : Dig) (path : List Dig) :
     verifyColumnR lrV2 H tag depth rows root j col salt path =

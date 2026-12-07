@@ -607,3 +607,70 @@ Left about 4,900-7,700; revised total about 7,500-10,300 (the S correction and t
 `firstRepB bd G`): the J7 `BridgeH/First` computations with the leaf generic (`QLAuth.authOC`). Gate `spriv-g22`; commit
 and root import line in the log entry. pOC so far 2,926 lines in 10 files; left about 4,600-7,400 (item 1 of 11.7 now
 starts at `srcColsOC`/`firstJointOC` and the frontier writer/reader OCs).
+
+## 12. Session 7 (joint verifier, frontier, first-rung wire, tower producers)
+
+Merged `origin/perf/zk-batch-optimizations` at the session start (merge commit `6fe69ec63`; D109 already merged).
+
+### 12.1 Pieces written this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content |
+|---|---|---|
+| `QLJoint.lean` | 498 | `bindJOC` (`bindJoint` on EVERY input: J7's `bindJointOC` without its 54-site guard; budget `bindJB sites`), `srcColsOC` (= `srcColsR lr`), `firstJointOC` (= `firstJointR lr`, any joint geometry; `firstJB bd s`, 7,167 at J v2), `absTermOC`, `jointVerifyXOC` (= `jointVerifyXR lr`; `jointVB`) |
+| `QLFront.lean` | 432 | the retained frontier at any leaf rule: `payloadLeafOC`, `readInitOC`, `readParentsOC`/`readLevelOC`/`readLevelsOC`, `expandOCR` (= `expandR lr`), `packOCR` (= `packR lr`); budget `(bd + depth) * count` (J8's `expandOC` is v1-only) |
+| `QLFirstW.lean` | 306 | `firstEncodeOC` (= `firstEncodeR lr`), `firstDecodeOC` (= `firstDecodeR lr`), both `firstWB bd G`; `towerVerifyOC` (= `towerVerifyR lr` at `firstBlockR lr`; `towerVB`) |
+| `QLTowerB.lean` | 405 | `blockStartOC`, `jointStartOC`; `produceBlockTowerOC` (= `produceBlockTowerR lr`; `blockPB`), `produceJointTowerOC` (= `produceJointTowerR lr`; `jointPB`) |
+
+Every `_run` lemma holds on every input (no premise); every budget is closed in the shapes and claim counts.
+The A/H sharing (§11.2) is by construction: the producers take the committed `a h : Committed` (stored tree levels) as
+inputs, read old-column openings from them with no query, and never recommit A or H. The block stage OC (next) must
+commit A and H once and pass the stored trees here.
+
+Coins: the new files take `TowerCoins` as an input and read no `JFullSaltedCoins` field, so the σ ruling (A) or (B)
+(coordinator, 13:11Z) does not touch them. `QLStart.jStartOC` (gated, session 5) takes `JFullSaltedCoins` as a whole;
+if (B) changes that type, only its signature follows.
+
+### 12.2 Gates and commits (session 7)
+
+- Builds `spriv-b54`, `b55`; checks `spriv-c34`..`c40`.
+- `spriv-g23` PASSED (AXIOMS OK; log SHA-256 `d83cf313b8ee7c07f99d2830f92ff3ebbc03fbd1dc96f346b7ab6ecb3f02a504`); the
+  four files and the root file hashed before the gate, unchanged after it. Commits `693da1613` (the four files) and
+  `fce5bcf92` (root import lines); `git diff 693da1613 -- <files>` empty.
+- Name scan: `firstJointOC`, `firstJointOC_run`, `firstJointOC_bounded` also exist in `JTowerSound.FirstJointJCov`
+  (the v1, `sJ`-specific twins), in a different namespace; no clash (only explicit names are opened). Every other new
+  name is unique in the tree.
+
+### 12.3 Lines done, lines left, revised estimate
+
+pOC so far 4,567 lines in 14 files (item 1 of §11.7 done: 1,641 lines against the 1,300-1,800 estimate). Left:
+- block stage OC on `ownedBlockProveRC` (refusal before the H commitment; A, H, M trees once; hands A/H to
+  `produceBlockTowerOC`), IN-C/OUT-C endpoints, slots: 1,200-1,800;
+- emitters and driver with per-cursor prefixes for J8 (28 cursor sites, 8 header absorbs, 26 block alpha squeezes),
+  incl. `nativeRootR`/`packOutR` OCs for OUT-C: 700-1,100;
+- the receipt verifier re-run at v2 (`verifyReceiptR`, the v2 decoders): 1,200-2,000 (QLJoint/QLFirstW/QLFront now
+  cover the tower and frontier parts);
+- top-level `pOC`/`hrun`/`hbd` with the closed count against `qp = 365,332,542`: 300-600.
+Left about 3,400-5,500; revised total about 8,000-10,100.
+
+### 12.4 Plan (next session)
+
+1. Block stage OC (`ownedBlockProveRC`): commit A once, draw, test `shieldBad`, stop before H on a bad value, commit H
+   once, M, then `produceBlockTowerOC` on the stored A/H. Then IN-C/OUT-C and slots.
+2. Emitters, driver, per-cursor prefixes; post the J8 interface on the log.
+3. Verifier re-run at v2; top-level `pOC`/`hrun`/`hbd` with the closed budget.
+
+### 12.5 Addendum: coordinator items after the session report
+
+- Agent names in comments (J10 audit, PII_OR_AGENT_LEAK): comment-only rewording in DeployedV2 (lines 9, 98),
+  JDagWitnessObstructions (26: the record path, now "the privacy lane record"), LeafRuleExec (71, 81), LeafRuleProver
+  (10), QLStart (4), V2ChainFacts (9): "Neon's X" now reads "the D109 X". Gate `spriv-g24` PASSED (AXIOMS OK; log SHA-256
+  `7ce7b20b5aeca962e9754196ce35421e2808445bd982ade53bdcf0471bbd911a`); commit `7363653c0`.
+  A scan of all my JPrivacy files finds no other agent name.
+- IN-C/OUT-C alpha order: the Rust refuses right after the draws, before any H data is built
+  (`hashline/src/private_block/token_io/stage_in_c.rs:407-409`, `stage_out_c.rs:641-643`). S's `jIncSlotProve` /
+  `jOutcSlotProve` test `incAlphaBad` / `outcAlphaBad` on the head's draws; the head (`jIncSlotHead`,
+  `jOutcSlotHead`) holds `roots.h ch`, but S is a pure value and both orders return `.error ()` on a bad draw, so S
+  is faithful (no finding). The endpoint stage OCs will test the alpha set right after the draws and commit H only
+  when it passes, as the block stage OC does for `jBlkTabBad`; `hrun` is unaffected.
+- σ: noted that privacy-b1 is checking option (B'), which keeps `JFullSaltedCoins` and σ = refl; nothing in pOC
+  depends on the outcome.
