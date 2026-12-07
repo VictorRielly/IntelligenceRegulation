@@ -149,11 +149,13 @@ Command run from repo root:
 
 ## Step 4: End-to-End Shieldstral T128 Classify Verification at v2 (§4.4)
 
-### Run Configuration
-- **Binary:** `zk60_classify` built from `agy/salted-leaf-j2` (`ba0cd3ae9`) with `--release --features gpu-metal --offline --locked -j 2` (guard `agy-d109-build-classify-metal`, `exit=0`).
-- **Export:** A29 uniform-calibration Shieldstral-1.0-3B T128 export (`verifier-export-w16r2-94643880`, `profile.json` SHA-256 `9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a`), with separate prover and verifier export directories.
-- **Input & Policy:** Public development 35-token content fixture (`chunk = 0`, `T = 128`, `blocks = 26`, `segments = 28`), policy `shieldstral-1.0-3b-moderate-sexual/1`, label `zk60-classify-verdict`.
-- **Execution:** Guard `agy-d109-step4-shieldstral-e2e` (`--class gpu`, `exit=0`, `peak_rss=5.82 GiB`, `peak_vram=4,436 MiB`). Prover ran on Metal GPU (`HL_GPU=1 HL_GPU_REQUIRED=1`, `RAYON_NUM_THREADS=8`, fresh OS randomness); verifier and `input-owner` ran in separate fresh CPU processes (`HL_GPU=0`, `RAYON_NUM_THREADS=4`, `--min-bits 97`, `--expect-statement <independent verifier-derived pin>`).
+### Run Configuration and Provenance
+- **Driver & Summary:** Committed in this directory as `step4_e2e_driver.py` (parameterized CLI, no machine-local paths) and `step4_e2e_summary.json` (scrubbed output of guard run `0af09306a00e`, including exact command templates and artifact SHA-256 digests).
+- **Binary:** `zk60_classify` built from `agy/salted-leaf-j2` (`ba0cd3ae9`) with `--release --features gpu-metal --offline --locked -j 2` (guard `agy-d109-build-classify-metal`, `exit=0`; `4,458,672` bytes, SHA-256 `de8529aad9a489b897a88c210864d2e35d884c417a36e92ed4f5d2ba4448a5db`).
+  - *Build-target note:* to conserve disk space, `CARGO_TARGET_DIR` reused the main checkout's `ops/zkp-mvp/gpu-metal/hashline/target`, so `ops/zkp-mvp/gpu-metal/hashline/target/release/examples/zk60_classify` in the main checkout now holds this branch build (v1 behavior is byte-identical).
+- **Export:** A29 uniform-calibration Shieldstral-1.0-3B T128 app-pilot export (`verifier-export-w16r2-94643880`, read-only, `profile.json` SHA-256 `9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a`), with separate prover and verifier export directories.
+- **Input & Policy:** Owner-private 35-token input ID list (SHA-256 `ba6e5de65586f7e74913cf95611999e473022af1125e4b83da3691064009b8d1`, never copied into the repository) and owner-private precomputed uniform-export activations for `category_1` (52 files `x_{in,out}_L00..L25.bin`, `40,894,464` bytes, sorted manifest SHA-256 `20998d6214a77a02223f65d2004f7848c698d63a9d983ebe2aeaafdd109f7808`, `complete.json` SHA-256 `512cc3826e8cea10d298a6c3ddeb3b23e5092c8492f7197c6ea67a155f4e103f`), `chunk = 0`, `T = 128`, `blocks = 26`, `segments = 28`, policy `shieldstral-1.0-3b-moderate-sexual/1`, label `zk60-classify-verdict`.
+- **Execution:** Guard `agy-d109-step4-shieldstral-e2e` (`run_id 0af09306a00e`, `--class gpu`, `exit=0`, `peak_rss=5.82 GiB`, `peak_vram=4,436 MiB`). Prover ran on Metal GPU (`HL_GPU=1 HL_GPU_REQUIRED=1`, `RAYON_NUM_THREADS=8`, fresh OS randomness); verifier and `input-owner` ran in separate fresh CPU processes (`HL_GPU=0`, `RAYON_NUM_THREADS=4`, `--min-bits 97`, `--expect-statement <independent verifier-derived pin>`).
 - **Disk hygiene:** Both temporary receipts (~31.3 MB each) were deleted immediately after hashing and cross-version testing.
 
 ### Side-by-Side Results: Profile J v2 vs. Profile J v1
@@ -174,6 +176,16 @@ Command run from repo root:
 | Verify wall / core verify (CPU) | `39.773` s / `10.322` s | `39.208` s / `9.785` s |
 | `input-owner` wall (CPU) | `39.797` s | `38.992` s |
 
+- **Receipt size-variance note:** Receipt layout, field count, and profile string lengths are unchanged between J v1 and J v2 (run profiles `.../w16b6j-dev-only/1` and `.../2` are both 70 bytes; block profiles `.../2` and `.../3` are both 63 bytes). The `+7,344`-byte total difference (`31,323,876` B vs `31,316,532` B) is purely query-position / Merkle-multiproof sibling-deduplication variance under fresh OS randomness (per-segment signs vary: `segment-000` `+1,696` B, `segment-001` `-2,448` B, `segment-027` `-2,528` B; fresh v1 runs alone span `31,275,588` to `31,316,532` B).
+
 ### Whole-Receipt Bidirectional Cross-Version Refusal
 - **v2 receipt checked by v1 verifier** (`--dev-w16b6j-public-content-only`, `--expect-statement a7d627c3...0600`): **REFUSED** (`exit 1`, B-3 canonical statement mismatch).
 - **v1 receipt checked by v2 verifier** (`--dev-w16b6j-v2-public-content-only`, `--expect-statement 8df5458e...915b`): **REFUSED** (`exit 1`, B-3 canonical statement mismatch).
+
+### Guard Attempt Log (Step 4)
+Four earlier guarded attempts failed cleanly before passing run `0af09306a00e`:
+1. `09:47:35Z` (`run_id 4be86a280be8`, `exit=1`, `0.09` s): initial driver attempted to import `mistral_common` under the default `python3` interpreter to retokenize inline before switching to precomputed activations.
+2. `09:49:48Z` (`run_id 51455fd7b330`, `exit=71`): guard `OSError: [Errno 5] Input/output error` caused by an external session restart 15 s after job start.
+3. `10:10:35Z` (`run_id 9ba3e59c5f36`, `exit=1`, `29.05` s): `zk60_classify verify` properly refused the non-uniform baseline export `native_low_h24_t128` (`layer 0's own calibration moves the plane list A 72 -> 71, H 44 -> 43`), prompting the switch to the A29 uniform-calibration export (`94643880...`).
+4. `10:25:57Z` (`run_id 57b40ad8cf08`, `exit=1`, `55.77` s): `zk60_classify prove` properly refused `--owner-dir` placed in the same parent directory as `--out` (`owner_dir_at` isolation check); fixed by placing `--out` under `<work>/<case>/public/receipt` while keeping `--owner-dir` at `<work>/<case>/owner`.
+5. `10:33:41Z` (`run_id 0af09306a00e`, `exit=0`, `378.30` s): **PASSED** (results above).
