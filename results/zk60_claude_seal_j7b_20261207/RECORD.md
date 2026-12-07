@@ -145,3 +145,55 @@ S; (ii) `hcsIO` (`FinJ4.jcCsIO4_run`, `hopsA` from `PassRepG`'s first clause); (
 2. The S recording pass's replay: `PassRepG` on every `JTraceG` from the pass's run, then `ReplaysG` for `b4S`'s
    provers and `hBr` at S via `jBr_of_replaysG`; S's instance facts listed above.
 3. `hcsIO` at `b4S`; then the constructor (with J7's `SW*` and `hcFirst` pieces).
+
+## Session 3 (2026-12-07)
+
+Merged `claude/seal-j7` (`f530d388b`, Bat parts 1-4, gate sj7-g44) and `claude/seal-red` twice (the second at
+`a086f71b9`/`7aadc4939`, the lc-generic bundle `BundleLG.J7DataTQG`, gate sred-g38; root-import conflict resolved by
+keeping both sides, merge `4b9ba368b`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d87495131` | `JRunSoundClosure/SBRep.lean`, `SBAuS.lean` | sj7b-g5 PASSED (1470 modules, AXIOMS OK, 737 witnesses) | `0ad00eb0d87c9a87488c3a23e07d70a7e4bc8a626f570136326015676728931b` |
+| `4a41454b2` | root imports of `SBRep`, `SBAuS` | root builds (sj7b-b9) | |
+| `57c21f054` | merge of `claude/seal-red` (sred-g39, `FinalCSJ`) | root-import conflict kept both sides | |
+
+### Done: item 2, the recording pass's replay (`SBRep`, `SBAuS`)
+
+* `SBRep` (generic in the later chains `LC`, the authenticator `au`, the decoders and the recording first rung `F`):
+  `JcBlkRepG`/`JcLenRepG`/`JcSrcRepG`/`JcTermRepG` at `jBlockTowerG (liftH G) (LC (liftH G))`; `jcSrcRep_any` (the
+  source part at ANY block tower), `jcSrcRepsG`; `prj_jcTermTowerOCHT_gen`, `jcTermTowerOCHT_runG`, `jcTermRepG` (from
+  `hLC`, the later chain's run equation); `jcBlkRep_ofG`, **`jcBlkRepG_T`** (the pass's block computation
+  `prj ∘ blkOCJT au …` meets `JcBlkRepG` from `MaskOps`, `hRs`, `hd`, the cap); trace twins `jcBlksOpsG`,
+  `jcLoop_tracePG`, `jcRep_runPG`, `jcRepOC_runHG`; **`pass_replaysG`** (block `k`'s `JOut` of `vOCJsTG` IS the run's
+  replay on every `JTraceG`), **`replaysG_of_pass`** (`ReplaysG` for a prover whose value is that `JOut`).
+* `SBAuS` (any `LeafOC lr L`; at S `lrV2OC`): `auLeaf_authOC` (`rfl`), the column loops, `prj_replayA`,
+  `prj_verifyBaseA`, `prj_laterChainA`, **`laterChainA_run`** (`hLC` at `LC := laterChainR lr`), `prj_firstReplayA`;
+  **`firstOCTA lo V`** (the recording first rung at `V`, `fH H = firstS lr H V`, `repT = jcFirstReplayOCT (auLeaf lo.oc)`);
+  **`decFrameOCA lo V`** with `decFrameOCA_run` (`= (runStepsR lr (liftH G) V).decodeFrame`) and `decFrameOCA_bounded`.
+
+### Design note (not a finding): the run header varies with the prover's statement
+
+`J7DataTQG`'s families are `aF (s*S cfg) (aProj s0 A)`, read at the prover's statement `s(G)`. A `JRt` fixes `hdr :
+List Op`, but S's header `clsHdrOf hw s` reads `s.inRoot` and `s.verdict`, so no single `JRt` exists over the `aF`
+families. Everything downstream is pointwise in `G` (`jhdrOK_of_replaysG`, `SBBr.jBr_of_hdrG`'s `hHdr`), and the header
+LENGTH is constant (`clsHdrOps_length = 8`), so the plan is a statement-indexed bridge `jBr_of_replaysGS` (`Rt s :=
+FarDepSJ.jRtIVL lrV2 … s …` per statement, applied at `s(G)`; `hhl` from the constant length). `J = (cfg.pubAt s).blocksAt`
+does not read `verdict`/`tokenRoot` (`blockVerifierR lr C.H …`), so `J` is constant (expected `rfl`).
+
+## Plan for the next session
+
+1. `jBr_of_replaysGS` (statement-indexed `Rt`, pointwise in `G`), then `hBr` at S: `replaysG_of_pass` at
+   `au := auLeaf lrV2OC.oc`, `F := firstOCTA lrV2OC (cfg.pubAt s)`, `decF := decFrameOCA lrV2OC (cfg.pubAt s)`,
+   `decIn := FarDepSJ.decOS`, `Rt s := jRtIVL …`; `hpos`/`hst`/`hdi` from `FarDepSJ.iRL_pos`/`iRL_state`/`iRL_decodeIn`,
+   `hdf` from `decFrameOCA_run`; `jcBlkRepG_T` with `laterChainA_run`.
+2. S's parameter facts at `jPkR lrV2` (twins of `JRunInst.jPk_hPm`/`hgeom`/`hgt`/`hdefA`/`hdefH` via `SBInst.jPkR_cov`):
+   `MaskOps` by `maskOps_of_maskFieldR`, `hd`/`hgeom`, `hdefA`/`hdefH`, `hdecS` (from `decFrameOCA_run` and
+   `jDecode_spec`), the cap `JcLenRepG` (from `blockRun_ops_lengthG`), `hfitB`, `hhl`.
+3. `hcsIO` at `b4S`; then the constructor into `BundleLG.J7DataTQG (laterChainR lrV2) …` (vOC := the pass at
+   `cfg.pubAt s`, with J7's `SW*`/`hcFirst` pieces).
+4. Constructor target (coordinator, sred-g39, log 16:17:32Z): `FinalCSJ.jDeployedSU_knowledgeSoundF`'s `vd : ∀ q A,
+   A.Bounded q → q < 2^100 → BundleLG.J7DataTQG (laterChainR lrV2) …` with `Sg := SigJ PB (viDS cfg) (pDS cfg)`, `hs`/`hL`
+   from `hdom`, `ev := jcsEv`, the six `aF` families as posted; `Xf A` EXACTLY `xJS U (cd q A …).tg … ((aProj s0
+   A).bind (cd q A …).PreOC)` (pin `hXf`), `tg`/`PreOC` from J7c's census data `cd`. Merge `claude/seal-red` (sred-g39)
+   first.
