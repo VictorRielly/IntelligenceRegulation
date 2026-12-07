@@ -1045,3 +1045,75 @@ unchanged after it. Checks spriv-c180..c217 (scratch files outside the tree).
    (`shieldConfigR_hM`). Plus the two bridges named in the brief (`shieldConfigR {P with H}`, `Hdr` vs `Unit`).
    300-600 lines.
 5. Numeric total against `qp = 365,332,542`: NOT EVALUATED (the instance budget, item 3, is its last missing term).
+
+## 19. Session 14 (the receipt verifier's instance budget; the top level by queries)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 19.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVerifyC.lean` | 315 | **`decodeStage_slots`** (a stage segment the pure codec accepts has `nSlotsG s = (s.g.slots.zip s.g.terms).length` slots, through `rdStageBody`/`rdCore`/`rdSlots_ok`); `decJointInOC_slots`, `decJOutOC_slots`, **`decodeInOC_slots`**, **`decodeOutOC_slots`** (the shape facts `PIn`/`POut`, `AllRet` on every answer); **`vSourceClaims_len`** (twin of `openingInput_len`: `nT` values); `vDecFrameOC_bounded`; **`vCosts`**, **`vBoundedBy`**, **`verifyOC_bounded`**: `(verifyOC lo V Pb …).Bounded (acceptB (vCosts lo.bd V Pb ilr iq ielr ieq olr oq))` | spriv-g49 PASSED (AXIOMS OK) | `01a3c5fb7` (+ root `32e13dc4a`) |
+
+### 19.2 FINDING 9 (coordinator note): the 139 collision sites
+
+This model supplies no per-site freshness facts yet, for any site. The future per-site context computations for
+`squeezeFresh_of_oc` (J8's `SealedFreshGC.JDeployedSqueezeFreshSC`) cover the 139 sites (IN-C kind-1 `32772..32780`,
+OUT-C `24002..24131`) with no new argument: `CollFireJ.inCollAt`/`outCollAt` squeeze at `scChalTrAt … (slotT4 …) c.kb`,
+the same squeeze family as the existing sumcheck-round sites (`InstalledCover28InC.lean:202`), and their context
+`c.val cur.recs` is a pure function of the cursor's earlier records. No finding.
+
+### 19.3 The top level (`QLTop.lean`, draft, NOT gated)
+
+Draft at `the lane scratch directory `spriv/QLTop.lean`` (about 300 lines; the session scratchpad, outside the tree). Content:
+`publishOC` (`publish` by queries) with run and budget; the bridges `instS` (`{cfg.P₀ with verdict, tokenRoot}`),
+`instAt_eq`, `shieldConfigR_withH`, `shieldPublicR_vInst`, `epTable_hdr` (the Hdr-vs-Unit bridge: `shdP_epTable` does
+not read the header type) — all `rfl`, CHECKED (spriv-c223); `sampleS`, `pubS`, `tailOC`, **`pOC`** (classify; the
+plane's leaves and levels once by `planeTreeOC`; `clsStartOC`; `traceOC` with the plane levels as `lvTok`; `verifyOC`;
+`publishOC`) — CHECKED (c223); `fromAdm_withH` (abstract `P`, `rfl`), `smp_eq`, `rcpt_eq`, `trace_eq`, `pub_eq`,
+`verify_shield_run` (the receipt verifier at an ABSTRACT deployed instance), `tailOC_run`, **`pOC_run`** (= `hrun`),
+`tailB`, `tailOC_bounded`, **`pOC_bounded_of`** (`hbd` from `∀ s t, 2^12 + (9 + tailB R cfg s t) ≤ n`): NOT YET CHECKED.
+
+Check history: c224-c229. Lessons:
+* `show` of the release's unfolded `match` hit max recursion; `rfl` of the whole `receiptFromAdmissibleRC` equation
+  too. Split into small `rfl` lemmas over ABSTRACT `P` (`fromAdm_withH`), then `congrArg … |>.trans`.
+* `unfold receiptFromAdmissibleRC` then `rw` fails ("target not type-correct at implicit transparency"): rewrite
+  through `congrArg` instead.
+* Passing `jHMi`/`jHPi`/… at the CONCRETE instance (`pubS R cfg s t`) to `verifyOC_run` timed out at `whnf` (1.2M
+  heartbeats; with the final `rfl`, 32.7 GiB, guard-killed twice: c227, c229). Fix in the draft: `verify_shield_run`
+  over an abstract `P`, used by `publishOC_run`. Bisection pending (c230 was refused: disk 39.4 GiB < 40).
+* `split` on `pOC`'s `match hv : classifySpecP R tok` splits the left side only; the right side's match needs a second
+  `split` with the contradictory branches closed from the two `heq`s (the `pOC_run` proof is still to be written in
+  that form).
+
+### 19.4 Remaining work (status) and plan
+
+1. Instance budget: DONE (`QLVerifyC.verifyOC_bounded`, g49).
+2. Top level: `pOC` CHECKED; `pOC_run` (`hrun`) and `pOC_bounded_of` DRAFTED, NOT CHECKED (disk below 40 GiB from
+   about 17:35Z). Next: bisect the 32 GiB term (the `tailOC_run` some-branch `rfl` or the `hTok` `rfl`), finish `pOC_run`
+   with the double `split`, gate, post the statements for the b1 lane.
+3. Numeric total: NOT EVALUATED. `hbd` needs `∀ s t, 4096 + (9 + tailB R cfg s t) ≤ qp = 365,332,542`. `tailB` reads
+   `shieldConfigR lrV2 (instS cfg s)` (only `R`'s shape, the stage tag and keys: not `s.inRoot`, not `t`), so the plan is
+   a lemma `tailB R cfg s t = N` per component (`startB_eq`, `driveJB` at the exported rows, `acceptB (vCosts …)`)
+   by `simp only` over the budget definitions and the J constants, with `R`'s shape from `ShieldU1Run` where a layout
+   reads it; then `N ≤ qp` by `norm_num`.
+
+### 19.5 Unchecked drafts at the disk pause (coordinator's pause, 2026-12-07; nothing under `formal/`)
+
+In the lane scratch directory `spriv/` (session scratchpad), in this order:
+1. `QLTop.lean` (about 330 lines). Imports `QLVerifyC` (g49), `QLTrace`, `QLJInst` (all gated). Checked parts (c223):
+   sections 1-2 and the definitions of section 3 up to `pOC`. Unchecked, in dependency order: `verify_shield_run`
+   (needs `QLVerify.verifyOC_run`, `QLJInst.jH*`, `QLBlockB.jPkR_maskVerify`); `fromAdm_withH`; `smp_eq`; `rcpt_eq`
+   (`smp_eq`); `trace_eq`; `pub_eq`; `tailOC_run` (all of these, `QLTrace.traceOC_run`, `QLTokTree.planeTree_tokTable`,
+   `epTable_hdr`); `pOC_run` (`tailOC_run`, `planeTreeOC_root`, `clsStartOC_run`; its body is still the probe with
+   `sorry`: to be rewritten with the double `split` of 19.3); `tailB`, `tailOC_bounded` (`traceOC_bounded`,
+   `QLJInst.jRows`, `publishOC_bounded`, `verifyOC_bounded`); `pOC_bounded_of` (`tailOC_bounded`, `planeTreeOC_bounded`,
+   `clsStartOC_bounded`).
+2. `QLTopA.lean`: the bisection copy of `QLTop.lean` with `tailOC_run`'s body replaced by `sorry` (never commit). First
+   check on relaunch: if it stays below 32 GiB, the blowup is in `tailOC_run` (its `hTok` `rfl` or the final `rfl`).
+3. `rec17.md`, `rec18.md`, `rec19.md`: record drafts (already merged here).
+
+Plan on relaunch: (a) check `QLTopA`, then `QLTop` (bisect `tailOC_run` with `sorry` per step if needed); (b) gate
+`QLTop` as spriv-g50 and post `pOC`/`pOC_run`/`pOC_bounded_of` for the b1 lane; (c) item 5 (19.4.3).
+
