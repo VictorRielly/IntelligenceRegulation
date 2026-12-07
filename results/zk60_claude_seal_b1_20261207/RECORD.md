@@ -800,3 +800,99 @@ No premise carries a conclusion; no finding against the target (`εzk = q·2^-12
 3. The stage twins against privacy A's `startOC`/`traceOC`, the stage OCs and `attachOC` (merged at `871ed14c7`).
 4. The b1 assembly theorem once privacy A posts `pOC` (the tagged twin forgets to `pOC`; fresh points ≤ R).
 5. Fallbacks if 2c blocks: steps 4 (`JNativeL1DataB` at J) and 3 (per-site lenses), unchanged.
+
+## 13. Session 11: the block tower producer's twin (item 2c, step 3)
+
+Merged `claude/seal-priv` at `305794e4d` (privacy A's QL parts 36-37: `QLVDec`, `QLVStage`, gated spriv-g44); the
+root-import conflict resolved keeping both sides with the duplicate `JDeployedConstsJ` line removed (merge
+`c9bb090f3`). Main line unchanged (`3a06909a6`, already merged).
+
+### 13.1 The suffix is read back; the chain re-asks it (`B1BlockTail.lean`)
+
+- `colOk_of_authR`, **`laterOk_of_replayR`**, **`baseOk_of_verifyBaseR`**: a later rung or BASE line the
+  leaf-generic verifier accepts is one the wire reader reads back (twins of `TowerWire.laterOk_of_replay` /
+  `baseOk_of_verifyBase`).
+- **`suffixT_tail`**: after an honest successful `proveSuffixT`, its tail is `TailOk`, and at every longer log the
+  tower verifier's three chain parts re-ask the prover's suffix by `chainL` of the three infos (the `h₁`/`h₂`/`h₃`
+  facts, factored out of `honest_laterChainT_suffix` as planned in 12.5).
+- **`decodeTower_blockBytes`**: the re-run's decode of `blockBytes b tail` returns `(p, tail)` (from
+  `B1Enc.firstDecodeOC_enc` and `TowerBlockTower.decodeTower_encode`; premise: the later depths at most 64).
+- Fixture: an empty later rung is read back at zero rounds; failure: not at one round.
+
+### 13.2 The re-asked parts (`B1BlockPre.lean`)
+
+- `jcFoldRoundsOC_coeff` (the rounds' log and transcript ignore the coefficient list: the first-block replay folds with
+  `[]`, the prover with the padded weights), `chFp2_draw_queries`, `chFp2_of_draw`, `blockStartOC_queries`,
+  `blockStartOC_some`.
+- `encSide`, `packSide_reaskOk`, **`firstEncodeOC_reaskOk`**: on honest openings the ENCODER's frontier packs re-ask
+  the A and H commitments (the same `expPs` list as the decode). This was not in the 12.5 plan ("pure in the twin"
+  there was wrong: the packs expand, so they query; fresh they would duplicate the A and H tree points).
+- `blockCols_some`, `zip_map_pos`; `blockList`, **`blockReplay_reaskOk`** (the replay re-asks the fold block, the
+  absorb-and-positions block and the A and H columns); `reaskOk_fresh_block`.
+- **`honest_towerVerifyT_path`**: `honest_towerVerifyT` with `h₂`/`h₃` needed only on the path taken. The gated
+  `honest_towerVerifyT` quantifies `h₂` over EVERY first-rung batch `b2`, which the prover's lists cannot meet (a
+  different `b2` changes the chain's queries); the variant ties `b2` to the replay's run. Not a finding against the
+  target: a stronger-than-needed premise in a gated lemma, replaced by a new lemma.
+
+### 13.3 The block producer's twin (`B1Block.lean`)
+
+- `encL`, `BInfo` (the re-run's decode, bind, context and replay lists, the suffix's infos, the re-run's fresh-tail
+  start), `blockTailT` (replay, suffix, encoder, verifier re-run), **`produceBlockTowerT`**.
+- **`fgt_produceBlockTowerT`**: it forgets to `QLTowerB.produceBlockTowerOC`, no premise.
+- **`honest_produceBlockTowerT`**: honest at every oracle given: the A and H trees' stored levels, row counts and logs
+  at `offA`/`offH` (the block stage's commitments, to be supplied by the stage twin), `LeafCnt lo Gr cL N` with the
+  A, H, W2, W3, W4 and BASE-mask row counts at most `N` (at J v2 `leafCnt_v2`), `64 ≤ L`, and the later depths at most
+  64. No premise carries a conclusion; each is a public geometry fact or the block stage's own commitment facts.
+- **`rlog_produceBlockTowerT_le`**: fresh points at most `QLTowerB.blockPB lo.bd G C claims`.
+- Fixture `b1bk_fits` (the replay list with the W2 commitment between its two transcript blocks fits); failure
+  `b1bk_fails`.
+
+No finding against the target (`εzk = q·2^-128 + R·2^-120` unchanged).
+
+### 13.4 The joint producer's twin (`B1Joint.lean`, gate sb1-g29, commit `5a655650d`)
+
+- `laterOk_of_firstJointR` (an accepted first joint rung is read back), `jointStartOC_queries`, `jointStartOC_some`,
+  `jointList`, **`jointReplay_reaskOk`**.
+- `JInfo`, `jointTailT`, **`produceJointTowerT`**, **`fgt_produceJointTowerT`** (forgets to
+  `QLTowerB.produceJointTowerOC`, no premise), **`honest_produceJointTowerT`** (premises: the joint source tree's
+  stored levels, row count and log at `offS`; `LeafCnt` with the source, W2, W3, W4 and mask lanes at most `N`;
+  `64 ≤ L`; the joint geometry's depths at most 64), **`rlog_produceJointTowerT_le`** (at most `jointPB`).
+- The joint wire's decode is pure: `TowerWire.decodeJoint_encode` with the first rung's `LaterOk` (from the prover's own
+  re-run) and the suffix's `TailOk` (`suffixT_tail`). `honest_jointVerifyXT`'s chain premises are already path-tied.
+
+### 13.5 Stage twins, part 1 (`B1Stage.lean`, gate sb1-g30)
+
+- **`startT`** (twin of `QLTrace.startOC`; returns the committed joint source and its offset), `fgt_startT`,
+  `honest_startT`, **`startT_some`** (fresh log = the source tree's log; stored levels = the tree's run; shape and row
+  count): this supplies `honest_attachT`'s source premises at the start's offset.
+- **`towerOpenT`** (twin of `QLBlock.towerOpenOC`, returns `BInfo`), `fgt_towerOpenT`, **`honest_towerOpenT`** (A and H
+  committed earlier: the block stage's `nwCommitAOC`/`nwCommitHOC`), `rlog_towerOpenT_le` (at most `blockPBn`).
+- **`attachT`** (twin of `QLAttach.attachOC`), `fgt_attachT`, **`honest_attachT`**, `rlog_attachT_le` (at most
+  `jointPB`).
+- Fixture: a refused opener asks nothing, carries no information; failure: its result is not bytes.
+
+### 13.6 Gates and commits
+
+- sb1-c91..c107: checks (drafts outside `formal/`); sb1-b11, sb1-b12: module builds of `B1BlockTail`, `B1BlockPre`.
+  Axiom prints of every headline theorem and every `nonVacuity`: within `propext`, `Classical.choice`, `Quot.sound`.
+  Peak RSS of a check: about 4.1 GiB.
+- Name scan: all new names unique in the tree.
+- sb1-g28: `zk lean` PASSED (log SHA-256 `93a2878813108ab23e47e4fe5dc848b09b1e7e153bad241d5e00c8f57cf7520f`); files
+  unchanged across the gate (`B1BlockTail.lean` `b6db4030…81082f43`, `B1BlockPre.lean` `18914351…7e3e45fd`,
+  `B1Block.lean` `690b1462…94fe9bdd`); commit `b20173db6`.
+- sb1-g29: `zk lean` PASSED (log SHA-256 `1a0f8011aac36b7ec3a0f898a89706c755b3cc80e72a390b23fe36d8a943885d`); file
+  unchanged (`B1Joint.lean` `ace5939b…a2ff8266`); commit `5a655650d`.
+
+- sb1-g30 (`B1Stage` and the root import lines for the five new modules): `zk lean` PASSED (log SHA-256
+  `7bb3ce46c723e86e7730ecee20aac109c201fe400244cee35e2ec1e9bd9b9afe`); files unchanged across the gate; commits
+  `36c1ff07c` (`B1Stage.lean`) and `dc5f84410` (root imports).
+
+### 13.7 Revised plan and estimate (2c, in order)
+
+1. **Stage twins, part 2** (privacy A's stage OCs, merged): the block stage (`nwCommitAOC`/`nwCommitHOC` fresh, whose
+   tree facts at their offsets are `honest_towerOpenT`'s premises via `commitSourceOC_some`/`commitHOC`; the slot loop;
+   `towerStepOC` re-asks `towerVerifyOC` on the same bytes with `BInfo`'s lists plus the terminal absorb's two points
+   from `BInfo.2.2`, given that the step's claims and values are the producer's), then IN-C, OUT-C, the emitters and
+   `traceOC`; the driver's twin threads the infos with `obindC`. Estimate 800-1,500 lines.
+2. **The assembly theorem** once privacy A posts `pOC` (the tagged twin forgets to `pOC`; fresh points ≤ R): blocked.
+3. Fallbacks while 2c is blocked: step 4 (`JNativeL1DataB` at J) and step 3 (per-site lenses), unchanged.
