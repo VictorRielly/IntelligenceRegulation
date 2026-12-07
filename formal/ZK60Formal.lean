@@ -1094,6 +1094,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCFold
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCMask
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCBlock
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Front
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FrontDec
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
