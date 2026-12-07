@@ -134,12 +134,47 @@ table has one slice (a public fact about the installed `define`).
    audit/grouping facts) are satisfiable witness-correctness facts at reachable states; their derivation from the
    witness relation is a separate, larger task (the honest prover's arithmetic correctness).
 
+## Session 3
+
+Coordinator rulings in force: option (b) for every defective clause; FINDING 3 at the slot's own reachable `define`;
+`attachVerified` and `hFresh` at J are this lane's.
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `d693270d6` | `JHonest/SlotClaimsHonest.lean` | sj8-g8 PASSED (1,305 modules, 491 witnesses, standard axioms) | FINDING 3 discharged: `jSlotClaims_ok_of_recordable` (selected-lane claims succeed on tables whose IO private tables have one slice and log below `2^32`, whatever `rho`, `es`, `terms`, claims); builder invariant over `SBTr` (`incDefQZC_recordable`, `outcDefIO_recordable`); W16 block program IO slots (`progW16_io_recS`); at J **`inc_sel_claims_ok`**, **`outc_sel_claims_ok`**, **`blk_sel_claims_ok`**: at every selected slot, every definition the installed `define` returns (any history, draws) passes `jSlotClaims`. Premise: `hEmbFold` (IN-C only, an instance field of `ShieldInstanceOk`). Failure fixture: a two-slice IO table is refused |
+| `319039749` | `JHonest/OutValidateHonest.lean` | sj8-g9 PASSED (1,306 modules, 492 witnesses, 1,223 modules / 45,476 declarations, standard axioms) | `validate_outc_of`, `jOutcSlots_shape`, **`outc_validate_ok`**: the OUT-C writer's shape check (`validateStageWireShape` at `jOutStageGeom`) passes on what `OwnedEndpoints.outc` writes at the installed openers. Premises: DATA (`TableOk`, row counts of `A`, `H`) and PUBLIC (`DimOf V.pub.lt V.blk`, `V.lay.logN = V.pub.lt`) |
+
+How the covers will use them: the restated `in_loopErr_some_cover` / block / OUT-C analogues take, instead of
+`hClmDet : ∀ df ...`, the definition `df` that `jStSlotProve_refuses` returns (`P.define s hist r.draws = .ok df`), and
+close the `jSlotClaims` refusal branch with `*_sel_claims_ok` at that `df`. `outc_validate_ok` replaces the shape
+conjunct of `hOutDet`'s last clause.
+
+### Remaining for item 1 (route (b))
+
+- Block writer `BlockWire.encodeInstalledJBlock` at the honest openers: needs `jLimit` success (public), `jValidates`
+  on the frame (slot shapes from `jBlockSlots`, mask shape from `maskFrom_laws`, **tower length at most
+  `blockTowerCap = 2^20`**), `packMask` success (`HonestGroups.groupRetained_maskFrom` gives the pack), and the byte
+  length within `limit`. The tower length bound is a size fact about the honest tower opener's output (TowerTotal /
+  ProverBlockTower); not yet located in the tree.
+- OUT-C `encodeInstalledJOut` after `attachVerified` (item 4 below).
+
 ## Plan (next session)
 
-1. Commit/gate state check; read this record.
-2. FINDING 3 at the reachable `df`, then the block and OUT-C writers (route (b), reusing this session's files).
-3. Joint tower honest completeness (`attachVerified = some`).
-4. Restated covers; then `JDeployedSqueezeFresh` at J via `squeezeFresh_of_oc`.
+1. Block writer at the honest openers (`BlockEncodeHonest.lean`): locate or prove the honest tower opener's output
+   length bound; `jLimit` at J by evaluation; mask pack from `HonestGroups`.
+2. `attachVerified`: `produceJointTower` total, `jointVerifyX` accepts its output (`B6bFirstExecSpec.jointVerifyX_ok_iff`,
+   `TowerTotal.bindJoint_total`); then `encodeInstalledJOut` at J.
+3. Restated covers (item 2 of the brief), stage by stage, ~500 lines each, in pieces: a predicate
+   `HonestSampleDetOkB` = `HonestSampleDetOk` without the `jSlotClaims`, encoder, shape and attach clauses; copy the
+   cover sub-lemmas that take `hSOk` (InC: `in_openM_A_H_cover`, `in_openM_A_H_afterH`, `in_afterH_cover`,
+   `in_loopErr_cover`, `in_ownedOk_afterH_cover`, `in_ownedOk_cover`, `inc_cover_of_detOk`; reuse the rest through
+   `open private`), deriving the removed facts from this lane's lemmas at the reachable state. The writer facts need
+   the cover to read the producer's actual `inc` / `outc` / block output (`NativeWiring.algorithms` input/output
+   stages are `OwnedEndpoints.inc` / `outc` at `OpeningBackends.endpointFrom`), so each restated cover also needs the
+   public J facts `DimOf`, `lay.logN = pub.lt`, `GroupBoundsOk`, `ed.encCols ≤ 2^64` evaluated at `inInstanceV P` /
+   `outInstanceV P`.
+4. Remaining `HonestSampleDetOk` clauses (`LoopArithmetic`, `ClaimTrue`, `MHonest`, `ColsHonest`, audit/grouping):
+   witness arithmetic correctness, then `hFresh` at J and the final `jDeployed_complete`.
 
 ## Log
 
@@ -147,3 +182,5 @@ table has one slice (a public fact about the installed `define`).
   sj8-g2 PASSED); root import lines in a separate commit.
 - Session 2: `2b7ec09bf` HonestTreeBridge (sj8-g3), `2d7b386d3` InEncodeTotal (sj8-g4), `ed4b66b2b` HonestGroups
   (sj8-g5), `96aa2bab6` SlotWireShape (sj8-g6), `68d5a601b` InEncodeHonest (sj8-g7); root import lines in separate commits.
+- Session 3: `d693270d6` SlotClaimsHonest (sj8-g8); `319039749` OutValidateHonest (sj8-g9); `b49cb26c3` root import
+  lines for both (gated in sj8-g9).
