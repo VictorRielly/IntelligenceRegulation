@@ -14,8 +14,8 @@ source plane (`hPl`) and its two mask rows the pair, so the legacy claim value o
 * `inc_slot1_poly_eq`: J's slot polynomial IS the ghost legacy `slotPolyK` at bInRow `32`.
 * `inc_slot1_maskArith`: `SlotMaskArith` at slot `1`, any pair that is canonical.
 
-Non-vacuity: the ghost mask row `0` reads the pair's real limb; failure fixture: row `1` reads the imaginary limb, which
-differs at the pair `(0, 1)`.
+Non-vacuity: at an all-zero `IncRand` and the pair `(0, 1)`, the ghost mask rows read the real and the imaginary limb;
+failure control: those limbs differ.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -296,15 +296,24 @@ end Slot1
 
 /-! ## Non-vacuity -/
 
-/-- Witness: the ghost mask row `0` reads the pair's real limb; failure fixture: at the pair `(0, 1)` the imaginary
-limb differs from it. -/
-def nonVacuitySpec : NonVacuitySpec.{0} where
+/-- An all-zero `IncRand` (a concrete fixture). -/
+noncomputable def zeroRnd : IncRand :=
+  ⟨fun _ _ => 0, fun _ _ => 0, fun _ _ => Fp.zero, fun _ => default, fun _ _ => 0, fun _ _ => 0, fun _ => (0, 0),
+    fun _ _ => Fp.zero, fun _ => default, fun _ _ => 0, fun _ _ => 0, fun _ _ => Fp.zero, fun _ => default,
+    fun _ _ => Fp2.zero, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => default⟩
+
+/-- Witness: at the pair `(0, 1)` the ghost mask rows of `zeroRnd` read the real limb (row `0`) and the imaginary
+limb (row `1`); failure control: the two limbs differ, so a ghost reading the real limb on both rows is not this one. -/
+noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Fp2
   premises q := q = ⟨Fp.zero, Fp.one⟩
-  honestAccepts q := (if ((0 : Fin 4) : ℕ) = 0 then q.c0 else q.c1) = q.c0 ∧ q.c1 ≠ q.c0
+  honestAccepts q := (ghostRnd zeroRnd q).bMask 0 0 = q.c0.toGF ∧ (ghostRnd zeroRnd q).bMask 1 0 = q.c1.toGF ∧
+    q.c1 ≠ q.c0
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
-  refine ⟨⟨Fp.zero, Fp.one⟩, rfl, rfl, ?_⟩
-  decide
+  refine ⟨⟨Fp.zero, Fp.one⟩, rfl, ?_, ?_, ?_⟩
+  · simp [ghostRnd]
+  · simp [ghostRnd]
+  · decide
 
 end ZK60.Lib.SegmentRun.JHonest.IncSlot1J

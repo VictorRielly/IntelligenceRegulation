@@ -13,7 +13,8 @@ the J8 lane record, session 13): `IncLoopJ.inc_cursor_arith_J` without its slot-
 * `inC_plane_prepare`: at `ShieldSample.prepare`, the IN-C `.output` plane is the first trajectory plane, so
   `PlaneIsEmb` holds at `ShieldSample.fromAdmissible`'s source (its plane `0` is the input embedding).
 
-Non-vacuity: `PairsCanon` of a source with zero pairs words; failure fixture: a non-canonical limb is not canonical.
+Non-vacuity: `PairsCanon` of a concrete source whose pairs are all `(0, 1)`; failure control: a source whose pairs carry
+the limb `2^64 - 1` fails it.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -253,15 +254,30 @@ theorem planeIsEmb_prepare (Rp : ClassifyRunPublicP shieldS0) (x : shieldS0.Tok 
 
 /-! ## Non-vacuity -/
 
-/-- Witness: the canonical limbs `(0, 1)` pass `PairsCanon`'s per-pair test; failure fixture: the limb `2^64 - 1` is not
-canonical. -/
+/-- A source with every pair equal to `q` (concrete fixture; the message is all zero). -/
+def constSource (q : Fp × Fp) : PreparedPairSource where
+  message := List.replicate (planes * width) Fp.zero
+  pairs := List.replicate sites q
+  messageLength := List.length_replicate
+  pairCount := List.length_replicate
+
+/-- Witness: the source with every pair `(0, 1)` has canonical pairs; failure control: with every pair at the limb
+`2^64 - 1` it does not. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Fp × Fp
   premises q := q = (Fp.zero, Fp.one)
-  honestAccepts q := (q.1.Canon ∧ q.2.Canon) ∧ ¬ (⟨18446744073709551615⟩ : Fp).Canon
+  honestAccepts q := PairsCanon (constSource q) ∧ ¬ PairsCanon (constSource (⟨18446744073709551615⟩, Fp.zero))
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
-  refine ⟨(Fp.zero, Fp.one), rfl, ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩ <;> decide
+  refine ⟨(Fp.zero, Fp.one), rfl, ?_, ?_⟩
+  · intro q hq
+    rw [show (constSource (Fp.zero, Fp.one)).pairs = List.replicate sites (Fp.zero, Fp.one) from rfl,
+      List.mem_replicate] at hq
+    rw [hq.2]
+    exact ⟨by decide, by decide⟩
+  · intro h
+    have hm : ((⟨18446744073709551615⟩ : Fp), Fp.zero) ∈ (constSource (⟨18446744073709551615⟩, Fp.zero)).pairs :=
+      List.mem_replicate.mpr ⟨by decide, rfl⟩
+    exact absurd (h _ hm).1 (by decide)
 
 end ZK60.Lib.SegmentRun.JHonest.IncSelJ
