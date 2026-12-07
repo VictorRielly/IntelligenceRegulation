@@ -1236,6 +1236,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28Fresh
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28FreshSeal
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestTreeBridge
 import ZK60Formal.Lib.SegmentRun.JHonest.InEncodeTotal
+import ZK60Formal.Lib.SegmentRun.JHonest.HonestGroups
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
