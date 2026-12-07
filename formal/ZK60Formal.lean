@@ -1352,3 +1352,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshGR
 import ZK60Formal.Lib.SegmentRun.JHonest.RouteIncJ
 import ZK60Formal.Lib.SegmentRun.JHonest.RouteOutJ
 import ZK60Formal.Lib.SegmentRun.JHonest.RouteBlkJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SelCheckJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkSelJ
