@@ -117,28 +117,42 @@ transcripts; premises `TowerClaimsTrue` (a), `SitesWellFormed` / `BlockClaimsWel
 `SwitchCoinsOk old next uLen` and `BaseCoinsOk w4`, not the tower lane's same-named structures: convert in step 5). Not
 yet merged into `claude/seal-tow` (merge when composing).
 
+### Pieces (session 3)
+
+Merged `claude/seal-j8` at `1846047fc` (merge `879cefec8`; root-import conflict, both sides kept).
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `5bddf3aa8` | `JHonest/TowerFirstK.lean` | stow-g7 PASSED (1,338 modules, 524 witnesses, 1,255 modules / 46,085 declarations, standard axioms) | `termAmt_scale`, `claimTerms_sum`, `claim_true_K`, `claimBatch_eq`, **`claimBatch_true`** (on `TowerClaimsTrue` groups the batched target is `dot (initialWeights ts) data`), **`dotK_firstW_later`** (the sparse first-rung weights read the later form on the folded dense weights) |
+| `5bddf3aa8` | `JHonest/TowerFirstJCol.lean` | stow-g7 | `jsrcFacts_of`, `joint_col`, **`joint_cols`** (honest J columns pass `srcCols`), `FirstSwitchOk`, `first_switch_rowsOk`, `firstBatchW_some`, `firstSwitchOk_joint` |
+| `5bddf3aa8` | `JHonest/TowerFirstJoint.lean` | stow-g7 | `batch_terms_ok`, `jointStart`, `JointFirstGeoOk`, **`jointFirst_complete`** (keyed outer, honest J commit, `SitesWellFormed` + `TowerClaimsTrue`, shaped first-switch coins: every prover step up to `firstJoint` returns, W2 honestly committed, the W2 batch TRUE), `jointFirstGeoOk_installed` |
+| `392519ff8` | `JHonest/TowerWire.lean` | stow-g8 PASSED (1,340 modules, 526 witnesses, 1,257 modules / 46,155 declarations, standard axioms) | readers on encodings (`rdManyO_enc`, `rdLater_enc`, `rdBase_enc`, `rdTail_enc`), `encLater_length`, `encBase_length`, **`decodeJoint_encode`**; shapes from acceptance: **`laterOk_of_replay`**, **`laterOk_of_firstJoint`**, **`baseOk_of_verifyBase`** (the round trip needs no fact beyond the rungs' acceptance) |
+| `392519ff8` | `JHonest/TowerJointTower.lean` | stow-g8 | `SuffixGeoOk`, **`proveSuffix_complete`**, `JointGeoOkJ`, **`produceJointTower_complete`** (incl. the final `jointVerifyX` on the encoded bytes), `switchCoins_of_J8`, `baseCoins_of_J8`, `jointGeoOkJ_installed` (closed arithmetic), **`jointTowerOkK_holds : ∀ P t0 s, JointTowerOkK P t0 s`** (no premise) |
+
+Root imports in separate commits (`01c009ccc`, `350a3ca13`).
+
 ## Plan
 
-Done: 1 (TowerLater), 2 (TowerBase); the dense half of 3 (TowerDense). Remaining, in order:
+Done: 1 (TowerLater), 2 (TowerBase), 3 joint (TowerFirst*), 4 joint (TowerWire), 5 joint (TowerJointTower):
+**`TowerOkJK.joint` is discharged** (`jointTowerOkK_holds`). Remaining: `TowerOkJK.blk` (`BlkTowerOkK`), in order:
 
-3. First rungs.
-   - Joint (`TowerFirstJoint.lean`): `claimBatch`'s target is TRUE for the dense weights (from `TowerClaimsTrue`:
-     `dotK_initialWeights` on each claim, `claimTerms` scales amounts by the draw, `dot` linear over the flattened
-     terms); `proveMaskedFold_end` with `coeff = initialWeights`; the verifier's `foldRounds` with `[]` coefficients
-     (`TowerFoldEnd.foldRounds_coeff_free`); base-field source columns (`TowerColumn.srcCol_rows`, `laneBase_toK`,
-     `physicalRows_baseU`); the BAT identity with sparse terms: `FirstW.dotK_firstW` + `sparse_span` + `dense_fold`
-     (+ `FirstW.termAmt_toK` for `amtF`'s amount `sc·eps·eqW(point,row)·coef`) against `later_next_K`'s pattern;
-     `bindJoint` (`TowerTotal.bindJoint_total`, keyed transcript), `firstJoint` acceptance; then the first switch is
-     `proveLater`'s switch (`switch_rowsOk`). Output: `TrueBatch G.w2 w2.source.data b2`.
-   - Block (`TowerFirstBlock.lean`): the same on `ProverBlockTower.unionShape` with `unionWitness`, A and H openings
-     (`physicalRows_a`, `physicalRows_baseU`), `oldCols`, `firstBlockReplay`, `bindBlock_true_total`.
-4. Round trips: `decodeJoint (encodeJointTower first tail) = some (first, tail)` (`rdLater`/`rdBase` on the encoders,
-   lengths from `replay_eq_some_iff` / `verifyBase_eq_some_iff`); block `decodeTower` with
-   `BlockFirstWire.decode ∘ encode` (multiproof expansion).
-5. Composition: `proveSuffix` from `proveLater_complete` twice + `proveBaseLine_complete`; `produceJointTower`,
-   `produceBlockTower`; convert J8's `TowerCoinsOk` to `SwitchCoinsOk`/`BaseCoinsOk` here; `LaterGeoOk` at J's
-   shapes by closed evaluation (`attachmentCfg`, `jCfgV2`, `laterV2`); the honest commitment of `jointCommit`'s and
-   `blockSourceA/H`'s sources (`commitSource` = `commitRows`); discharge `TowerOkJK`.
+3b. Block first rung (`TowerFirstBlock.lean`, model on `TowerFirstJoint`): `bindBlock_true_total`; `claimBatch_true` with
+    two groups `[(0, A), (a.rows, H)]` (already general); `unionWitness_installed_total`; the union's rows
+    (`rowOf (a.data ++ h.data) W r` is A's row `r` for `r < a.rows`, H's row `r - a.rows` after); `oldCols` on
+    `a.words ++ h.words` (A: `physicalRows_a`, no U; H: `physicalRows_baseU` with `uWords = G.uWords`, H committed by
+    `commitRowsWith G.h G.uWords`); `startFold`'s extra `guard (canon eps)` (`challengeFp2_canon`); the BAT on A's
+    shape with `G.uWords` (`firstBatchW_some`, `dotK_firstW_later` on `unionShape G`, `later_next_K` with
+    `mw = G.uWords`: check `later_next_K` takes `s.maskWords`; `unionShape G`'s `maskWords` is `1 + 2·rowVars(a+h) =
+    G.uWords`, so it matches); `firstBlockReplay_eq_some_iff`.
+4b. Block wire: `BlockFirstWire.encode` succeeds on honest columns (needs `RetainedFrontier.pack` total on honest
+    openings: `packCandidate` on well-sized records with `jOutColumnsLimit`, then `expand` restores the native records
+    from the honest tree; this is the multiproof lemma and it reads the LEAF hash, so D109 affects it); decode via
+    `expand_of_pack` then `rdMany rdOpened` on `plainRecord`; `b.length < 2^32` at J's closed numbers;
+    `decodeTower` round trip (`towerMagic`, `leBytes 4`, `rdTail_enc`); shapes from `firstBlockReplay` acceptance.
+5b. `produceBlockTower_complete`; the installed opener `TowerBackend.blockOpeners` (root and value-list checks against
+    `blockSourceA/H`, `openingInput`); `towerStep` = `splitLast`, `balanceOk`, `srcEval`, `towerVerify` (check that
+    `towerStep`'s `srcEval` returns the same `BlockSrc` as `openingInput`, and the balance check); `blkTowerOkK_holds`;
+    then `towerOkJK_holds : TowerOkJK P t0 s` and post it.
 
 ## Log
 
@@ -146,3 +160,5 @@ Done: 1 (TowerLater), 2 (TowerBase); the dense half of 3 (TowerDense). Remaining
   `e9ee57f24` root import; `c51de2f4b` TowerFoldEnd (stow-g3), `fa9a8856d` root import.
 - Session 2: `574a9b842` TowerLaterK + TowerLater (stow-g4), `e3d2e60d9` root imports; `c0cd4ad64` TowerBase
   (stow-g5), `ad09e2415` root import; `b8f2d1f47` TowerDense (stow-g6), `b6d66fe2d` root import.
+- Session 3: merge `879cefec8`; `5bddf3aa8` TowerFirstK + TowerFirstJCol + TowerFirstJoint (stow-g7), `01c009ccc` root
+  imports; `392519ff8` TowerWire + TowerJointTower (stow-g8), `350a3ca13` root imports.
