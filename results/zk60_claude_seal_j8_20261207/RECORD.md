@@ -730,3 +730,79 @@ main line (not edited here; existing files).
    item 3 (`HonestCursorJG` assembly), item 4 (restate at S, merge `claude/seal-tow` / `claude/seal-priv`).
 
 - Session 11: `3476a0bd4` LoopArithJ + IncSlotsJ, root `a885574ca` (sj8-g31); `873d6228b` IncLoopJ, `b0b627b23` NV hygiene, root `5ef67a79f` (sj8-g32).
+
+## Session 12
+
+Main line merged (`dd9d0a85f`, D109). `claude/seal-tow` / `claude/seal-priv` not merged yet (item 5 only).
+
+### Item 1: the plane bridge, generic part (`JHonest/PlaneTermJ.lean`)
+
+- `terminal_value_toK`: J's selected word `T.value pair` (from `OwnedSlot.terminalFor`) read in `K` is
+  `eval·Π(1 − e) + pair·maskCoef es r`, canonical (canonical challenges and pair).
+- `evalPlaneTable_single`: a one-slice table (offset 0, coefficient 1) evaluates to `Σ_{i<2^log} eqP(point, i)·plane_i`.
+- `claimSem_single`: the legacy `Link.claimSem` (R rows, `2^c` columns) of `buildClaim` for such a table with
+  `log = a + c` and mask row `m` (`2^a ≤ m`, `m + 1 < R`) is `cd·Σ_r eqP_a(r)·Σ_t Y(r,t)·eqP_c(t) + cm·(Σ_t Y(m,t)eqP_c(t) +
+  U·Σ_t Y(m+1,t)eqP_c(t))`.
+- **`terminal_claimSem`**: if the matrix's data rows hold the plane (`Y(r,t) = plane[r·2^c + t]`) and its mask rows `m`,
+  `m + 1` hold the pair's limbs, the legacy claim value IS J's terminal (and the terminal exists).
+- **`patchSelected_eq`** (with `lanePriv`, `selectedPrivate_ge`, `set_stgPrivVals`): J's patched private words equal the
+  legacy words of a reader agreeing off the selected lane and reading the selected table as the terminal (needs exactly
+  one lane-private table, `tabs.filter (lanePriv lane) = [.priv p]`).
+- `standalone_maskArith_of_eq`: `SlotMaskArith` at a standalone slot from `slotPolynomial = slotPolyK` and the legacy facts.
+
+Planned use (IN-C slot 1): a ghost legacy `IncRand` equal to J's except `bMask` rows constant at the pair's limbs, so
+`slotPolynomial = slotPolyK` at the ghost for EVERY point, and `inc_slot1_arith` at the ghost gives `IndDegLE` and the
+cube sum. Needs canonical pairs, so `h1` becomes "at every cursor whose pairs agree with the prepared source"
+(`advance_pairCounts` carries it), and the selected pair is canonical from the coins (`dDraws_coins`).
+
+### FINDING CFG-1 (coordinator ruling: model correction): STOPPED, condition 3
+
+Re-pinning `shdP_incGeo` / `shdP_outcGeo` (shared W16R2 definitions) to `bLogN 12 / 134 rows / 128 data rows` is not a
+constant update: 76 files read the 14 / 38 / 32 geometry (`shdN_Gb := rfl`, `incElog V.pub 14`, `tabMat 38 14`,
+`shdP_incTB` 38 × 2^14, the soundness lane's `JRunSoundClosure/Stages/*`). Pins only (geometry left at 14) breaks the IN-C
+slot-1 bridge above at `m = 128` (the legacy B table has 38 rows). Posted options (log, 12:53Z): (a) shared re-pin
+(multi-lane rewrite), (b) RECOMMENDED J-local deployed geometry (new J IN-C / OUT-C verifier defs, legacy untouched);
+`PlaneTermJ` already fits `a = 7, c = 12, R = 134, m = 128`; only the boundary-reading slots (IN-C 1, OUT-C 0) need the
+deployed-geometry per-slot arith; (c) pins only, rejected.
+
+Ruling (coordinator): (b) APPROVED on condition that S's verifier / prover do not read the B geometry. Checked and
+posted with file:line (log 12:57Z): J has no B root (`jIncFrame`, `OutcV.frame`, `hasB = false`); the B fields reach J
+only through the selected boundary table's `Priv` (`maskRow`) and its `rowLog`, which `recordOf` and
+`terminalFor` / `evalPlaneTable` never read; no other `.inp` / `.out` table sits at a `bLogN` slot (IN-C slot 0 uses
+`epLogN` / `epDataRows`); `mGeom` reads no `Sched.rowLog`; blocks: only the IO slots 21 / 22 name `.inp` / `.out`
+(`BlockDefineW16.lean:492-494`), both selected. MODEL CORRECTION (CFG-1): pins re-pinned to `(128, 130, 128, 130)` in
+`InstalledCover28Base.lean:773-775` and `SealedFreshS.lean:267-269`; `SealedFreshS` non-vacuity now `RowPins
+deployedRows` with failure control `¬ RowPins (32, 34, 32, 34)`.
+
+IN-C slot 1 at `inRow = 128` (route, not yet written): J's verifier keeps `bLogN = 14`, so J's `.out` claim has
+`rowLog 14`, mask row 128; the legacy `incCs` reads only 38 rows, so the ghost cannot hold the pair at row 128.
+Route: J's slot polynomial does not read `maskRow` (`terminalFor`, `selectedPrivate`, `tabVals`, and `jInAssign .out = 0`),
+so J's `slotPolynomial` at `df` (bInRow 128) equals it at `df'` = the legacy `incDefQZC` at bInRow 32 on the same draws
+(tabs differ only in the `.out` `maskRow`; `poly`, `hosted` equal; `P.geom` / `slotShape` / `rowLog` do not depend on
+bInRow). At `df'` apply `terminal_claimSem` with `a = 5, c = 14, R = 38, m = 32` and the ghost `bMask`, then
+`inc_slot1_arith` at bInRow 32.
+
+### Coordinator relay: S CORRECTED (block α refusal `jBlkTabBad`)
+
+For item 5: prove the S refusal event (`tabBadAt`: α equals the fold of any of 16 columns at any of `2^14` entries) is
+inside the charged `blkU1AlphaBadSet` or has `≤ 2^17` values per block. Note the crude count is `16·2^14 = 2^18`; the
+`≤ 2^17` bound needs the padding structure (padded entries repeat active ones; at `nG = 0` one extra value). If only
+`2^18` is provable, the reserved kind-5 slots (`zeroExtractor (2^17)`) need re-accounting; the total stays far below
+`2^-40` (about `2^-105`), so no budget issue, a proof restructure only.
+
+### Pieces (session 12)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `16cc8f5ae` (+ root `fddeb0d66`) | `JHonest/PlaneTermJ.lean` | sj8-g33 PASSED; with the root import sj8-g34 PASSED (1,289 modules / 46,741 decls, standard axioms; zk_sj8-g34.out SHA-256 `324b2533d52e8501…`) | the generic plane bridge above |
+| `8d37aea50` | `InstalledCover28Base.lean` (pin lines 773-775 only), `SealedFreshS.lean` (pins + non-vacuity) | sj8-g34 PASSED | MODEL CORRECTION (CFG-1) |
+
+### Plan (after session 12)
+
+1. IN-C slot 1 at `inRow = 128` by the `df'` route above (ghost rnd at bInRow 32 + `terminal_claimSem` +
+   `patchSelected_eq` + `standalone_maskArith_of_eq`), then `inc_cursor_arith_J` without `h1` (pairs-agree invariant;
+   `inc_edge_unsel_J` already holds for any bInRow).
+2. OUT-C slots 1-7 with a J twin of `OutcAccInv` (drop the legacy `.inp` claims conjunct); slot 0 as IN-C slot 1.
+3. Blocks: `readBlock` bridge; 4. cursor/post-loop facts, `TowerClaimsJ`, `HonestCursorJG`; 5. restate at S (see above).
+
+- Session 12: `16cc8f5ae` PlaneTermJ (sj8-g33), root `fddeb0d66`; `8d37aea50` MODEL CORRECTION (CFG-1) (sj8-g34).
