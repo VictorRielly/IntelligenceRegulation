@@ -1285,6 +1285,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.MaskWordsBridge
 import ZK60Formal.Lib.SegmentRun.JHonest.MaskTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.MaskTrueStagesJ
 import ZK60Formal.Lib.SegmentRun.JHonest.ShapeOkJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CompleteS3
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkAlphaSiteJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
