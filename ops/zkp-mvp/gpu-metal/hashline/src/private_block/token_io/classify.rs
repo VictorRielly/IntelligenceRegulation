@@ -289,7 +289,7 @@ pub(crate) const CHUNK_OVERLAPS: [(&str, usize); 3] = [
 pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
 
 pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
-    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
+    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
         return Ok(8);
     }
     #[cfg(test)]
@@ -380,6 +380,7 @@ pub(crate) fn registered_classify_runs() -> Vec<(&'static str, Shape)> {
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V3, &r13_census_calibration(), 9, 20).expect("the W16B6B v3 Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
     v
 }
@@ -1493,7 +1494,7 @@ impl ClassifyRunStatement {
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
         let mut whole_run = whole_run_of_classifier(sh, l, &cp);
-        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+        if matches!(rs.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
             super::classify_joint::account(&mut whole_run, l)?;
         }
         let base = sh.norm_calibration();
@@ -1570,7 +1571,7 @@ impl ClassifyRunStatement {
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
         let mut whole_run = whole_run_of_classifier(sh, l, &cp);
-        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+        if matches!(rs.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
             super::classify_joint::account(&mut whole_run, l)?;
         }
         let base = sh.norm_calibration();
@@ -1893,7 +1894,7 @@ impl ClassifyRunStatement {
     }
 
     pub(crate) fn is_joint(&self) -> bool {
-        self.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
+        matches!(self.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2)
     }
 
     pub(crate) fn joint_in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {

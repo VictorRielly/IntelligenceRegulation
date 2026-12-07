@@ -600,3 +600,10 @@ Left about 4,900-7,700; revised total about 7,500-10,300 (the S correction and t
    and `produceJointTowerOC` taking the committed A/H (and J) sources.
 2. The block stage OC on `ownedBlockProveRC` (refusal before the H commitment; A, H, M trees once), then IN-C/OUT-C.
 3. Emitters, driver, per-cursor prefixes; post the J8 interface; the verifier re-run; top-level `pOC`.
+
+### 11.8 Addendum: part 9 (`QLFirst.lean`, 312 lines)
+
+`oldColsOC` (= `oldColsR lr`, `oldB bd G` per column) and `firstBlockReplayOC` (= `firstBlockReplayR lr`, budget
+`firstRepB bd G`): the J7 `BridgeH/First` computations with the leaf generic (`QLAuth.authOC`). Gate `spriv-g22`; commit
+and root import line in the log entry. pOC so far 2,926 lines in 10 files; left about 4,600-7,400 (item 1 of 11.7 now
+starts at `srcColsOC`/`firstJointOC` and the frontier writer/reader OCs).

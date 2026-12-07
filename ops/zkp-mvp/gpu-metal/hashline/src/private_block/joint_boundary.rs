@@ -45,6 +45,7 @@ pub(super) struct JointConfig {
     pub fold_rounds: usize,
     pub destinations: [[u32; 4]; 3],
     pub has_endpoint_stages: bool,
+    pub leaf_rule: zkp_core::hashtag::LeafRule,
 }
 
 impl JointConfig {
@@ -61,6 +62,7 @@ impl JointConfig {
         fold_rounds: FOLD_ROUNDS,
         destinations: DESTINATIONS,
         has_endpoint_stages: true,
+        leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
     };
 
     pub(super) const LLAMA_8B_J31: Self = Self {
@@ -76,7 +78,13 @@ impl JointConfig {
         fold_rounds: FOLD_ROUNDS,
         destinations: DESTINATIONS,
         has_endpoint_stages: false,
+        leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
     };
+
+    pub(super) const fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.leaf_rule = leaf_rule;
+        self
+    }
 
     pub(super) const fn width(self) -> usize { 1usize << self.width_log }
 
@@ -559,7 +567,9 @@ pub(super) fn installed_tower_for(config: JointConfig) -> Result<JointTower, Str
         policy: PadPolicy { words_per_row: pads as usize, sample_count: checks as usize },
     });
     let tower = JointTower::new(config.layout()?, PadPolicy { words_per_row: config.source_pads, sample_count: config.source_pads },
-                                config.source_code_log, w2, w3, w4).map_err(adapter)?;
+                                config.source_code_log, w2, w3, w4)
+        .map_err(adapter)?
+        .with_leaf_rule(config.leaf_rule);
     let wire = tower.wire_shapes();
     if wire.source.physical_lanes() != config.physical_rows || wire.fold_rounds != [config.fold_rounds, 6, 5] {
         return Err("joint boundary: installed fold shape mismatch".into());
@@ -712,7 +722,10 @@ pub(super) struct VerifierRun {
 
 impl VerifierRun {
     pub(super) fn begin(root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
-        let config = JointConfig::SHIELD_3B;
+        Self::begin_with(JointConfig::SHIELD_3B, root, tr, context, scale)
+    }
+
+    pub(super) fn begin_with(config: JointConfig, root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
         let tower = installed_tower_for(config)?;
         bind_root(config, tr, context, scale, &root)?;
         Ok(Self { tower, root, claims: ClaimCensus::new_with(config) })
