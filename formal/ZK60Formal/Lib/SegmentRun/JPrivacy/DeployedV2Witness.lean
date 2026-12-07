@@ -7,6 +7,12 @@ relaxed chain freshness) with the protocol replaced by `DeployedV2.jDeployedShie
 proofs verbatim: the counting fields read only `FM`, `dagSpec` and the coin types, which v2 leaves unchanged; the
 leakage is the same `jPublishedLeak R geom`.
 
+`σ` (a coin re-parametrization) lets the decomposition read the coins through any bijection: the deployed run installs
+the first rung's source pads by their base coordinate (`jInstallSourcePads`, the Rust pads are base-field words), so
+the deployed receipt is a function of the Level-1 view (whose first-rung columns carry the full `shdP_K` pads) only
+after shearing the tail coins by the folded imaginary part of those pads; any bijection keeps the coin law uniform
+(`hπ`), so the conclusion is unchanged. The privacy lane record (section 9) has the construction plan.
+
 The premise is not constructed here: `pOC`/`hrun`/`hbd`, `FM`/`hP`, `D1`, `D2`, `build`/`hdecomp_some` and `dagSpec`
 remain (the privacy lane record, section 7).
 
@@ -58,7 +64,7 @@ structure JDeployedDagFSSaltWitnessS {Hdr PB Θ : Type}
     (R : ClassifyRunPublicP shieldS0)
     (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
     (hIn : R.inp.Valid) (hOut : R.out.Valid)
-    (cfg : JDeployedConfigR lrV2 Hdr PB Θ R)
+    (cfg : JDeployedConfigS Hdr PB Θ R)
     (dBase : ShieldSample.Draws)
     (rJ : JJointFirstRung) (tJ : JJointTailChain)
     (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain) where
@@ -91,6 +97,9 @@ structure JDeployedDagFSSaltWitnessS {Hdr PB Θ : Type}
       (JNativeL1Coins jInstalledEpSpec (rJv W v) (tJv W v) (rBv W v) (tBv W v))
       (JNativeL1View jInstalledEpSpec ks (rJv W v) (rBv W v))
       (D1 W v verdict).view (shdSegKind s) (shdSegHosts hc s) shdP_U (7 : GF) (shdP_L2Spec s) (qs s)
+  /-- the coin re-parametrization the decomposition reads (`Equiv.refl` when the views read the coins as drawn; a
+  shear of the tail coins when the first rung's source pads enter the run through their base coordinate) -/
+  σ : (W : Unit) → (Fin (FM W).k → Dig) → JFullSaltedCoins rJ tJ rB tB ≃ JFullSaltedCoins rJ tJ rB tB
   build : (W : Unit) → (v : Fin (FM W).k → Dig) → (verdict : ℕ) →
     (JNativeL1View jInstalledEpSpec ks (rJv W v) (rBv W v) ×
       ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (qs s))) × JTowerSaltCoins →
@@ -99,9 +108,10 @@ structure JDeployedDagFSSaltWitnessS {Hdr PB Θ : Type}
       (cs : JFullSaltedCoins rJ tJ rB tB),
     (FM W).out x cs v =
       build W v verdict
-        (((D1 W v verdict).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) cs.1.1),
-          fun s => (D2 W v verdict s).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) cs.1.1) (cs.1.2 s)),
-         cs.2)
+        (((D1 W v verdict).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) (σ W v cs).1.1),
+          fun s => (D2 W v verdict s).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) (σ W v cs).1.1)
+            ((σ W v cs).1.2 s)),
+         (σ W v cs).2)
   dagSpec : ∀ W x H, J194DagModelSpecR (FM W) (hk W) ord x H
 
 section Upgrade
@@ -110,7 +120,7 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
   {R : ClassifyRunPublicP shieldS0}
   {hR : ShieldU1Run R} {hWeights : ∀ b ∈ R.blks, b.pub.Valid}
   {hIn : R.inp.Valid} {hOut : R.out.Valid}
-  {cfg : JDeployedConfigR lrV2 Hdr PB Θ R}
+  {cfg : JDeployedConfigS Hdr PB Θ R}
   {dBase : ShieldSample.Draws}
   {rJ : JJointFirstRung} {tJ : JJointTailChain}
   {rB : Fin blocks → JBlkFirstRung} {tB : Fin blocks → JBlkTailChain}
@@ -135,8 +145,8 @@ noncomputable def JDeployedDagFSSaltWitnessS.toVerdictSaltWitness
   ks := W.ks
   qs := W.qs
   hc := W.hc
-  π w v := jSaltCoinsEquiv (W.hJc w v) (W.hBc w v)
-  hπ w v := ZK60.Hiding.map_uniform_equiv (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v))
+  π w v := (W.σ w v).trans (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v))
+  hπ w v := ZK60.Hiding.map_uniform_equiv ((W.σ w v).trans (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v)))
   D1 := W.D1
   D2 := W.D2
   build := W.build
@@ -176,7 +186,7 @@ structure JDeployedInterleavedDagSaltDataS {Hdr PB Θ : Type}
     (R : ClassifyRunPublicP shieldS0)
     (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
     (hIn : R.inp.Valid) (hOut : R.out.Valid)
-    (cfg : JDeployedConfigR lrV2 Hdr PB Θ R)
+    (cfg : JDeployedConfigS Hdr PB Θ R)
     (dBase : ShieldSample.Draws)
     (rJ : JJointFirstRung) (tJ : JJointTailChain)
     (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain) where
