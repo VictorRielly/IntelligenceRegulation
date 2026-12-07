@@ -427,3 +427,73 @@ All exceed the 6,000-line threshold. The query-log model is also what J8's `hFre
   unchanged after it. Commit `99e291026`.
 - Root imports: `spriv-g14` PASSED (log SHA-256 `014a8d18e1f432b6be0b5a0b1896cd9bbe54ad3872f86d6e5ada26ab73bf466a`),
   commit `ea9eebc06`.
+
+## 10. Session 5 (the shared query-log model `pOC` on S, bottom-up)
+
+Merged `claude/seal-j8` (`3f6f0048b`, which carries `claude/seal-tow`) at the session start; main line already merged.
+
+### 10.1 `jointKey` (coordinator item 1)
+
+The joint tower's child transcript is keyed at `ops/zkp-mvp/gpu-metal/wide/row_fold/native/tower/joint.rs:13`
+(`JOINT_OPENING = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1"`) and `:120-121`
+(`HashTag::for_profile(JOINT_OPENING)`, `Transcript::new_tagged(JOINT_OPENING.as_bytes(), *tag.transcript_key()...)`); the
+key is `blake3::derive_key(CTX_TRANSCRIPT, profile)` (`ops/zkp-mvp/gpu-metal/zkp-core/src/hashtag.rs:95`). Recomputed
+with an independent pure-Python BLAKE3 (checked on the empty-input test vector): `c541b56b…f76fc083`, equal to
+`DeployedV2Keys.jJointOpeningTranscript`. The pinned value matches.
+
+### 10.2 Design of `pOC`
+
+- Every twin is an `OC (QB L) Dig _` asking `liftH`-shaped queries (J7's convention), with a `_run` lemma (value equal to
+  the spine function under `liftH G`, on every input) and a `_bounded` lemma. J7's verifier primitives are reused
+  unchanged (`jcSqOC`, `jcAbOC`, `jcChVecOC`, `jcChIdxOC`, `jcNewOC`, `jOpsOC`).
+- The computation may share work the definitional prover repeats: a tree is computed once and every opening is read
+  from its stored levels (`readRoot_treeLevels`, `readPath_treeLevels`: the stored root/path ARE `Complete.treeRoot` /
+  `treePath`). Without this the endpoint openings (`pathOfR` recomputes sibling subtrees) would cost about a whole tree
+  per opened column and break `jZKShape.qp`.
+- Leaf rule generic: `QLTree.LeafOC lr L` (instances `lrV2OC`, one query; `lrV1OC`, two).
+- Two Lean lessons (posted): (i) a concrete-size OC must be `@[irreducible]` (elaborating a `Bounded` lemma at the
+  input plane evaluated its `2^11` leaves: whnf timeout); (ii) pass budgets explicitly to `OC.Bounded.bind`
+  (`(t := …) (q := …)`), never let a literal budget be unified against `?t + ?q`.
+- The log interface for every route and for J8: the log at `G` is `OC.queries G A`; `QLBase.mem_queries_bind`,
+  `qlPos_bind` (the second part's queries start at position `|queries G A|`), `queries_bind_prefix`. J8's per-site
+  OCs are prefixes of `pOC` composed with the site's in-cursor transcript.
+
+### 10.3 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLBase.lean` | 305 | `obind`, `ebind`, `ocMap`, `ocMapO`, `ocFoldl`, `AllRet` + `bounded_bind_dep`, `hq`, the log interface | spriv-g15 | `d8b4811c5` |
+| `QLTree.lean` | 258 | `treeLevelsOC` (= `ProverCommit.treeLevels`), `readRoot`/`readPath` = honest root/path, `LeafOC` | spriv-g15 | `d8b4811c5` |
+| `QLStart.lean` | 226 | `planeRootOC` (= `honestRootS`), `clsStartOC` (= `clsStart`, 9 queries), `jStartOC` (S's prefix: statement and `dT0S`), its log | spriv-g16 | `d3875ab01` |
+| `QLCommit.lean` | 240 | `commitRowsWithOC` (= `commitRowsWithR lr`), `commitSourceOC`, `jointCommitOC`, `commitAOC`, `commitHOC` | spriv-g17 | `167672d04` |
+| `QLOpen.lean` | 271 | `tableTreeOC` (root/path = `rootOfR`/`pathOfR lr`), `rhosOC`, `absorbVecsOC`, `pcsProveOC`, `pcsFromOC` (= `pcsFromR lr`) | spriv-g18 | `8e3f3ae42` |
+| `QLMask.lean` | 160 | `maskProveOC` (= `maskProveR lr`), `maskFromOC` (= `maskFromR lr`) | spriv-g19 | `bbfcd5772` |
+
+Gates: spriv-g15 PASSED (1372 modules, AXIOMS OK), g16 (1373), g17 (1374), g18 (1375), g19 (1376; AXIOMS OK 1291 modules / 47517 declarations; log SHA-256 `cb9798be7bd31c178d29714a0b21e787a47eb90e72a5c1800c049b8f39ff78be`), all standard axioms only.
+Builds `spriv-b19`..`b43`, checks `spriv-c22` (spine DAG metaprogram, scratch) .. `c30` (isolation experiments, scratch).
+
+### 10.4 Lines done, lines left, revised estimate
+
+Done: 1,460 lines (6 files). Left, by layer (estimates; the spine DAG of check `spriv-c22`, 351 oracle-typed
+definitions, plus the functions that take a `ShieldInstance`/`Plan`/`NativeConfig` carrying `H`, which that count misses):
+
+| Layer | Spine definitions | Estimate |
+|---|---|---|
+| tower provers: `proveMaskedFold`, `makeRounds`, `proveLaterR`, `proveSuffixR`, `proveBaseLineR`, `firstEncodeR`, `packR`/`expandR`, `produceBlockTowerR`, `produceJointTowerR`, `jointOpenR`, `blockOpenersR` | ~30 | 1,500-2,000 |
+| stage provers: `HonestClassify.scProve`/`slotProve` family, `jStSlotProve`, `OwnedSlot`, `OwnedSchedule`, `OwnedEndpoints.inc/outc`, `ownedBlockProveR` | ~35 | 1,200-1,800 |
+| wire encoders and emitters: `writeGroupsR`, `groupPackR`, `packMaskR`, `encodeInstalledJIn/JBlockR`, `writeJOutFrameR`, `emitJInR`, `emitBlockR`, `emitJOutR` | ~15 | 600-900 |
+| producer and driver: `start`, `planStepR`, `driveR`, `produceTraceR`, `shieldTraceR`, per-cursor prefixes for J8 | ~10 | 300-500 |
+| the verifier the prover re-runs at `lrV2`: `verifyReceiptR` (`runStepsR`, the v2 decoders `expandR`/`groupReadR`/`decodeInstalledJ*R`, `jIncVerify`, `jOutcVerify`, `jBlockSteps`, `jointVerifyXR`, `jBlockTowerR`) | ~120 | 1,500-2,500 (J7's v1 twins reusable where leaf-free) |
+| top level: `pOC`, `hrun`, `hbd` at J (closed per-tree counts against `jZKShape.qp = 365,332,542`) | — | 300-600 |
+
+Left: about 5,400-8,300 lines. Revised total: about 6,900-9,800 (the original 5,000-8,000 did not count the verifier
+re-run's v2 decoders and the `H`-carrying structure functions). Risk for `hbd`: the definitional prover repeats work
+(endpoint roots recomputed in `pcsFromR`, block A/H sources recommitted in `blockOpen`); `pOC` shares what it can within
+one cursor step, and the closed count must be checked against `qp` (slack about `121.7M` after the v2 leaf).
+
+### 10.5 Plan (next session)
+
+1. Tower provers (`QLTower*`), then the block and endpoint stage provers, then the emitters and the driver; post the
+   per-cursor prefix interface to J8 as soon as `driveR`'s OC is gated.
+2. The verifier re-run at `lrV2` (reuse J7's twins; leaf-generic decoders).
+3. `pOC`/`hrun`/`hbd` at J; then the J8 interface post (top-level gated).
