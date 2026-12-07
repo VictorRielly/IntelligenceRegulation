@@ -823,3 +823,68 @@ Far term at the deployed record: `jfxEpsFarD (qa + 615 + nD) = (qa + 616 + nD)·
    (I ∧ ZeroInJ) ∨ ¬ CloseInJ`), item (d) collisions, item (e) blocks at `R.blks[k].pub`, the extractor `E`.
 3. The final theorem (premises: public facts, the J7 bundle fields, `tablesOk`, `(jIncPart d.prt).len ≤ 602`, the
    decoder facts `hcan`, `hhf`), post its premise list.
+
+## Session 13
+
+Merged `claude/seal-j7` at `face88dcb` (`GtJ`, `WdHdisJ`, gate sj7-g28; clean); the main line had nothing new.
+Coordinator (10:44Z): S READY accepted; the convergence target is `jDeployedShieldProtocolS` (`JDeployedConfigS`,
+branch `claude/seal-priv`); state the final theorem generic in `LeafRule` and keyed tags, then instantiate at S.
+
+### Proved (gated): item 1, the far case at the deployed configuration, and the far/close split of `hExt`
+
+Gate sred-g22 PASSED (1384 source modules, 570 witnesses, AXIOMS OK; output SHA-256
+`0e62db92e88594d5e6d83b00f62f63f97c9aabe737bc8e881dc561b7e63e4d58`), commit `1b4a1e628`, root imports `1ef36402d`
+(root builds).
+
+- `JRunSoundClosure/FarDepJ.lean`:
+  - **`jInNd_J`**: the IN-C decoder's budget at J, by closed evaluation: `Σ_{j<4} inB (jInStageGeom (shdP_incV …)) j
+    = 15,104` (`M` `(2 + 12)·256`, `A` and `H` `(2 + 14)·256` each, endpoint `(2 + 11)·256`; the session-12 estimate
+    `15,616` used path `14` for `M`, whose path is `W16R2.maskPath = 12`). `jIncSqs_J`, `jIncSq_J`: IN-C's squeeze
+    numerics at J for every `embFold` (`FarAdJ`'s `hsqs`, `hsq`).
+  - `rtIncG`, **`icsD`** (J's IN-C contract at the deployed decoder geometry `gIn (cfg.pubAt s)`, from W16R2's
+    `shdP_Iin`; `rcIncGeom` and `jInStageGeom` share `g` and `closes`), `icsD_pX` (`RkPcsAt … ogEp`, from
+    `rcIncAt_pX_ep`), `icsD_rows`, `icsD_nIn`; so the IN-C contract is NOT a bundle input: it is built.
+  - `jRtIV` (`jRtI` with `V.input = Vi`).
+  - **`jfa_far_dep`**: at `cfg : JDeployedConfig`, every `qa`-query prover `A`, `qa < 2^100`:
+    `Pr[aAcc at (aProj s0 A) ∧ ¬ CloseInJ … ((aProj s0 A).run G).1 (A.runLog G).2] ≤ jfxEpsFarD (qa + 15,719)`
+    (`15,719 = 1 + 8 + 2 + 15,104 + 2 + 602`). Premises, all public: `KeySep cfg.P₀.stageTag cfg.key`; the header fits
+    `hhf`; the decoder canonicity `hcan` (stated on `decInJ`'s run); the field `K`, `U` (`hU`, `hK`, `hbij`); `L` facts
+    (`2^20 ≤ L < 2^64`, `143 ≤ L`); domain facts `hs`, `hL`. The `(jIncPart d.prt).len ≤ 602` premise is gone (`p` is
+    fixed at J, `jIncLen_J`).
+  - `jfxEpsFarD_J`: `jfxEpsFarD (qa + 15,719) = qa·8,220·u + 129,218,400·u`; `margins_farD`; failure fixture
+    `fxNd_old_over` (the `2^-110` charge passes `2^33`).
+- `JPrivacy/JDeployedRD.lean`: `εX_farD_units`, `margins_RB_farD` (`a + b + k ≤ 225,002,064`,
+  `b ≤ 1,425,952,426`), **`jDeployed_knowledgeSound_ARBU_farD`** (`KnowledgeSound` at `jDeployedShieldProtocolU` at
+  exactly `q·2^-100 + 2^-95` for `εX q ≤ jfxEpsFarD (q + 15,719) + q·a·u + (q + 1)·b·u + k·q²/|Dig|`), **`hExt_far_split`**:
+  `Pr[verify ∧ Jrel ∧ ¬ JRelX] ≤ jfxEpsFarD (qa + 15,719) + Pr[verify ∧ Jrel ∧ CloseInJ ∧ ¬ JRelX]`.
+
+### Numbers (u = 2^-128)
+
+Constant `7,034,763,766 + 129,218,400 = 7,163,982,166 ≤ 2^33` (about `2^-95.26`, within D105); per query
+`43,425,172 + 8,220 = 43,433,392`, collision room `225,002,064` under `2^28`. No FOR VICTOR.
+
+### Design notes for items 2 and 3 (not findings yet)
+
+1. **The close part, item (e)**: `JRelX`'s block conjunct is `BlockOn R.blks[k].pub (planes k) (planes (k+1))`, which
+   asks int16 preimages of both boundary planes and `BlockSat` at the pinned public block. `JRelD` gives
+   `BSat … (bi k) G = BlockSat (bi k).Pb (X of bi.xtE …) (X2 …) (toWit …)` and the chain `JChainD` (`BIO` per block).
+   Needed: (i) `(b4 k).Pb = R.blks[k].pub` (the pin; from `cfg.hStmt₀` and the block verifier's `jPk`); (ii) the
+   extractor's planes defined from the per-block extractions with `planes (k+1)` = block `k`'s output = block `k+1`'s
+   input (from `BIO`); (iii) the int16 preimages: `BlockSat.inX` gives `Word16` of the input plane and `BlockSat.res2`
+   `Word16` of the output plane, so `BlockOn`'s `i16` preimages come from `Word16` (`CircuitField.word16_iff` gives the
+   integer preimage in `[-2^15, 2^15 - 1]`).
+2. **The input conjuncts**: `InSat R.inp e.tokW (planes 0)` and `epW = tokW` from `d.InSat = (I ∧ ZeroInJ) ∨ ¬ CloseInJ`
+   on `CloseInJ` (the far split supplies `CloseInJ`), `EpOkP` from `JEpLinkU.jEpOkP_runLog` at `jEpW`/`jEpR`.
+3. **At S** (`claude/seal-priv`): `(cfg.pubAt s).input` is `(shieldConfigR lrV2 P).input`, whose openings verify a
+   SALTED leaf; `icsD_pX`'s `RkPcsAt` and the far machinery's extraction (`epxOps`, `CloseInJ`, the kinds' `exUx`/`exXx`)
+   read the v1 leaf query. The far case at S needs the salted twins of `epxOps`/`CloseInJ` and of `jfx_far_cover`'s
+   opening-extraction step; the probability layer (`kind_bnd_le_t`, the `2^-115` first round) is leaf-generic. This
+   is the largest open piece for the S instance; it is not free, so this session stayed at v1.
+
+## Plan for the next session (replaces the session-12 plan)
+
+1. Merge `claude/seal-priv`; list exactly which far-case lemmas read the leaf query (`epxOps`, `exUx`, `exXx`,
+   `CloseInJ`, `jfx_xokM`/`jfx_xokC`) and state their `LeafRule`-generic forms; port `jfa_far_dep` to S.
+2. Item (e) at v1: the pin `(b4 k).Pb = R.blks[k].pub`, the planes from the per-block extractions, `i16`; then the
+   extractor `E` and the close part of `hExt` (with (d), collisions, at `k ≤ 225,002,064`).
+3. The final theorem, generic in `LeafRule` and tags, instantiated at S; post its premise list.
