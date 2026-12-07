@@ -1354,3 +1354,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.RouteOutJ
 import ZK60Formal.Lib.SegmentRun.JHonest.RouteBlkJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SelCheckJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSelJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutcSelJ
+import ZK60Formal.Lib.SegmentRun.JHonest.IncSelCJ
