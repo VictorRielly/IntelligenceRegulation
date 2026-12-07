@@ -674,3 +674,74 @@ Left about 3,400-5,500; revised total about 8,000-10,100.
   when it passes, as the block stage OC does for `jBlkTabBad`; `hrun` is unaffected.
 - σ: noted that privacy-b1 is checking option (B'), which keeps `JFullSaltedCoins` and σ = refl; nothing in pOC
   depends on the outcome.
+
+## 13. Session 8 (slot prover, mask verifier, block stage)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` is an ancestor of `44c107ecf`).
+
+### 13.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLSlot.lean` | 423 | `scProveOC`, `scChalOC`, `slotProveOC` (= `HonestClassify.slotProve`, via `slotFin`/`slotProve_eq`), `jStSlotProveOC` (= `jStSlotProve`), `ownedSlotOC` (= `proveOwnedSlot`, hence `proveFromPrepared`), `advanceOC`, `proveLoopOC` (= `OwnedSchedule.proveLoop`); budgets `slotPB = draws + 4 + 4·slotN`, `jStPB = draws + slotPB`, `loopB` | spriv-g25 | `cb9ae9c40` |
+| `QLMaskV.lean` | 304 | `mColsOC`, `maskVerifyOC` (= `maskVerifyR lr`, via `maskVerifyX`/`maskVerifyR_eqX`), `maskFieldOC` (= `maskFieldR lr`); `jcChIdxOC_len` (at most `n` indices on every answer); budget `maskVB bd S = 1 + 1 + (2S+2) + 1 + mQ + mQ·(bd+12)` | spriv-g25 | `cb9ae9c40` |
+| `QLBlock.lean` | 508 | `nwCommitAOC`/`nwCommitHOC`, `blockSlotsOC`, `towerOpenOC` (the tower on the STORED A/H), `towerStepOC`, **`blockStageOC`** with **`blockStageOC_run`**: equal to `ownedBlockProveRC lr (liftH G) bad` at `algorithmsR lr {C with H := liftH G}` on every input (premise `hM`: the block parameters' `maskVerify` is `maskFieldR lr C.stageTag 23`) | spriv-g26 | `8a733f666` |
+| `QLBlockB.lean` | 140 | `shieldConfigR_hM` (`hM` at the deployed configuration, through `jPkR`/`jNoLeg`/`shdU1_Pk0R`), `ebind_bounded_dep`, `proveLoopOC_len` | spriv-g27 | `4669f5a0c` |
+
+Gates: spriv-g25 PASSED (AXIOMS OK; zk log SHA-256 `81c8c674767aeacea20a9b94a45cc4fc56515faa2c47092607b15f91146249c4`),
+spriv-g26 PASSED (AXIOMS OK; `6f74df72362fd2257991f827c53202a68ab489f597b595ddab3018762e128f99`), spriv-g27 PASSED
+(AXIOMS OK; `9e4deda0a555a47a72a63870f6cbaf5ca3c85dcf8e3bccca713b944049946989`; root import lines of the four files,
+commit `e1405483d`). Files hashed before each gate, unchanged after it. Checks `spriv-c41`..`c97` (one, `c75`, was stopped by the
+guard at 32 GiB: see 13.3).
+
+### 13.2 Design of the block stage (`blockStageOC`)
+
+Order: the A source tree ONCE (`nwCommitAOC`), the M table tree ONCE (`tableTreeOC`), `absorb_source(A)` and `M`
+(`jOpsOC`), `β`, `γ`, `α`; **the zero-denominator test `bad k (β, γ, α)` here, before any H work**; the H source tree
+ONCE at the drawn values (`nwCommitHOC`); `absorb_source(H)`; the owned slot loop (`proveLoopOC`); the verifier's slot
+loop on the SAME header (`blockSlotsOC`; the spine recomputes `jBga`/`jHdr`, equal values); `readSlots`; the M opening
+from the stored tree (`maskProveOC`; the spine's root check passes by construction, `maskFromR_self`); the M check
+(`maskFieldOC`); `openingInput`; the tower produced on the STORED A and H (`towerOpenOC`; the spine's opener recommits
+both, equal values); the tower step (`towerStepOC`). So each block's A, H and M trees are committed once (§11.2).
+The OC reads only H-free fields of the configuration; `blockStageOC_run` compares with the spine at
+`{C with H := liftH G}`, so one OC serves every oracle.
+
+### 13.3 Lean lessons (for the remaining stage models)
+
+- `@[irreducible]` on a structurally recursive def breaks its equation lemmas ("failed to generate equational
+  theorem"); keep it for non-recursive OCs only.
+- `dsimp` with rfl-lemmas rewrites an `ite` condition but not its `Decidable` instance; the goal is then not
+  type-correct at reducible transparency and `rw`/`simp` cannot find the `ite`. Use only delta unfolding in `dsimp`;
+  remove a decided `ite` with `ite_eq_right_of_eq_false` (instance implicit), compare two `ite`s with `ite_congr'`
+  (both instances implicit, `Subsingleton`), never with `if_pos`/`ite_congr` (they synthesize the instance).
+- A defeq check between `asCore ar hr mr` and `asCore ar hr' mr'` unfolds the H commitment: one check reached
+  32 GiB and the guard stopped it (`spriv-c75`). Normalize `jRootOpsA`/`asCore` with `simp only` inside the SMALL
+  side goals, and give root equalities by `asCore_mask`, not `rfl`.
+- `rw` on the whole block goal timed out; normalize the OC side first with ONE `simp only` set of run lemmas (before
+  unfolding the spine), then step with `bind_congrE'` (each `A = A'` side goal is small).
+- `let x ← match … ; rest` in a `do` block elaborates as a match with `rest` in each branch; make the two
+  discriminants syntactically equal (`simp only [bvR_srcA, bvR_P]` on the last, small goal), then `generalize`.
+
+### 13.4 Lines done, lines left, revised estimate
+
+Done this session: 1,375 lines (QLSlot 423, QLMaskV 304, QLBlock 508, QLBlockB 140). pOC so far 5,942 lines in 18
+files. Left (estimates):
+- the block stage's budget `blockStageOC_bounded` (A, H, M trees once, `loopB`, `jcSlotsB` at the slot count by
+  `proveLoopOC_len`, `maskVB`, `blockPB`/`towerVB` with the claim counts fixed by `mapShieldClaims`' `siteClaims`
+  guards; `TermReplay.jcMapM_length` gives the `mapM` length): 150-250;
+- IN-C/OUT-C stage OCs (test the endpoint alpha set right after the draws, commit H only if it passes) and their
+  slots (`proveLoopOC`, `maskVerifyOC` reusable): 800-1,300;
+- emitters and driver with per-cursor prefixes (28 cursor sites, 8 header absorbs, 26 block alpha squeezes), then the
+  J8 interface post: 700-1,100;
+- the receipt verifier re-run at v2: 1,200-2,000;
+- top-level `pOC`/`hrun`/`hbd` with the closed budget against `qp = 365,332,542`: 300-600.
+Left about 3,150-5,250; revised total about 9,100-11,200.
+
+### 13.5 Plan (next session)
+
+1. `blockStageOC_bounded` (new file; the length facts first: `siteClaims`/`mapShieldClaims` counts, then the
+   budget with `ebind_bounded_dep`).
+2. IN-C and OUT-C stage OCs on `OwnedEndpoints.inc`/`outc` (alpha test before H; H, A, M once; `endpointFromR`'s
+   tables computed once), with run lemmas in the style of `blockStageOC_run`.
+3. Emitters, driver, per-cursor prefixes; post the J8 interface on the log; then the verifier re-run and the top
+   level.
