@@ -265,7 +265,7 @@ Remaining premises, all inside `hData` (per prover, adaptive statement):
    - later rungs: the same pattern through `hLaterJ_inst` (not yet read in detail).
    Size: about 3 files of 300-500 lines. Nothing here needs Victor.
 
-## Plan for the next session
+## Plan after session 3 (done in session 4, items 1-2; superseded below)
 
 1. Adaptive census, step 1: `EvJointA.lean`, `ev_joint_prob_le` generic in the prover's output type (copy of
    `wideHit_badBind_prob_le`, `wideHit_badFirst_prob_le`, `ev_joint_prob_le` with `β`), then the census q-range at
@@ -275,3 +275,60 @@ Remaining premises, all inside `hData` (per prover, adaptive statement):
 3. A constructor `JAdaptRunData` from the J7 lane's `J7FixedStmtVerifyDataT` (statement-free fields copied, covers at
    `(A.run G).1`) once the J7 lane defines `Wd`.
 4. When the export lands: `JDeployedConstsJ.lean`, its generator and checker, and the fully pinned config.
+
+## Session 4 (proved, gated)
+
+Gate sred-g7, commit `a1a0b71bc` (root imports `7a2872741`): **the adaptive census lift (finding 7)**.
+- `JRunSoundClosure/EvJointA.lean`: `Ev_jointM` (`Ev_joint` read through `M = Adv.bind PreOC` only; `ev_joint_iff_M` is
+  `Iff.rfl`), `ev_jointM_prob_le` (`ev_joint_prob_le` for a prover of ANY output type, same bound), and the freeze:
+  `advF A` (frames only), `replay_bind_congr`/`proverLog_bind_congr` (continuations agreeing at the run's result give
+  the same prover log on every prefix of the run's log), `ev_jointM_congr`, **`ev_joint_freeze`**.
+- `JRunSoundClosure/CenFirstA.lean`: `xJ` (the census table of `A.bind PreOC`), **`hFirstJ_A`** (joint first rung at a
+  prover-chosen statement, `qa·fjQ·u + fjC·u` for `qa < 2^100`), `hlink_A`.
+- `JRunSoundClosure/CenLaterA.lean`: **`hLaterJ_A`** (`hLaterJ_inst` at the adaptive run; the probability parts are
+  statement-free given uniform `tg`, `nL`; `hF` stated at the adaptive run).
+- `JRunSoundClosure/CenA.lean`: **`J7CensusA`** (adaptive twin of the J7 lane's `CenDataJT.J7CensusT`) and
+  **`J7CensusA.bound`**: `Pr[RunAcc ∧ ¬ CensusOK]` at the adaptive families, `ev = jcsEv`, `X = xJ … (A.bind PreOC)`,
+  is at most `(qa·fjQ·u + fjC·u) + (qa·capLJ·u + (bLJ + 18)·u + qa·u)` for every `qa < 2^100`: exactly the `hC`
+  shape of `AdaptDataJR.jDeployed_knowledgeSound_AR`.
+- The J7 lane's inputs, kept as named fields in this exact form: `hPreM s`, `hPreW s` are `jointFirstBad_sub_ev_joint`'s
+  `hPre_match`, `hPre_w2` at EVERY statement `s` with prover `advF A` and replay `fun fs => PreOC (s, fs)` (`PreOC`
+  reads `(statement, frames)`); `hPre_no_trace` at every `(statement, frames)`; `htg`, `hkJ`, `hnL` (tags, joint key,
+  NTT size uniform in the statement; expected `rfl` at `cfg.pubAt`); `hEv` at every statement; later-rung counts in the
+  q100 form `nVCen + 1 ≤ 2^63`, `TV ≤ qa + 2^63`, `qaLater ≤ qa`; `XoCen` of probability `0`.
+
+Gate sred-g8 (see the coordination log for the commit):
+- `JRunSoundClosure/FoldXJ.lean` (item 3, arithmetic): **`εA_fold`**: if `εX q ≤ q·xQ·u + xC·u` for `q < 2^100` with
+  `totQ + 4 + xQ ≤ 2^28` and `totC + xC ≤ 2^33`, then `εA εC εX q ≤ q·2^-100 + 2^-95` for every `q`. Margins at J:
+  `xQ ≤ 225010284` units per query, `xC ≤ 1561462294` units. `sqDig_le_units`: `k·q²/|Dig| ≤ q·k·u` for `q < 2^100`
+  (a collision term costs `k` per-query units, no constant); `fx_fold_coll`. **`jDeployed_knowledgeSound_AR_d105`**:
+  `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol …)` at EXACTLY `q·2^-100 + 2^-95`.
+- `JRunSoundClosure/JrelLogJ.lean` (item 2): `xLog` (the census table read from the prover's log, output and `G`),
+  `xJ_bind_eq_xLog`, `JrelJ` (JRelD at the statement and frames, `X` from the log), **`jrelD_to_jrelJ`** and
+  **`hJrel_deployed`** (the `hJrel` field's form at `aProj s0 A`, with `Jrel log so rc G := JrelJ … log
+  (stmtFrames s0 (so, rc)) G`).
+
+## Findings (session 4)
+
+8. **`hJrel` constrains how `JAdaptRunDataR` is built.** `Jrel` is fixed before the prover, so `K'`, `U`, `ev`, `b4`,
+   `InSat`, `OutSat`, `π`, `ix` must be the same values for every prover (they are per-prover fields today). Not a
+   blocker: build each prover's data as a literal with those fixed values (`ev := jcsEv`, `X := xJ … (A.bind PreOC)`),
+   then `hJrel` is `hJrel_deployed`. A constructor `JAdaptRunDataR` from `J7CensusA` + the J7 run data is the next
+   step.
+9. **`hExt` is not started; εX is not yet evaluated at J.** It needs (a) the extractor `E` from the log (planes from
+   `xLog`, `tokW`/`epW` from the IN-C extraction), (b) `InSat`/`OutSat`/`bi` chosen so that `JRelD`'s conjuncts are
+   `JRelX`'s (`InSat R.inp e.tokW (e.planes 0)`, `BlockOn R.blks[k].pub`, `OutOkP` with the verdict), and (c) `EpOkP`
+   from the opening lane (`Stages.OpenEv.JcsOpenBndIn`): its error is εX. `FoldXJ` shows any εX within
+   `q·225010284·u + 1561462294·u` keeps the final error at exactly `q·2^-100 + 2^-95`; a `k·q²/|Dig|` term fits for
+   every `k ≤ 225010284`. Whether the opening lane's term fits is open until it is evaluated (no FOR VICTOR yet).
+10. Item 4 (the final theorem with only public facts, J7 bundle fields and `tablesOk`) waits on 8's constructor and 9.
+
+## Plan for the next session
+
+1. `hExt` (finding 9): read `Stages/OpenEv.lean` (`JcsOpenBndIn`) and `JExtractX.JRelX`; define `E` from the log; prove
+   `Pr[verify ∧ JrelJ ∧ ¬ JRelX] ≤ εX` with εX the opening term; evaluate εX at J into `xQ`, `xC` and apply `εA_fold`.
+   If εX exceeds the margins: STOP, FOR VICTOR.
+2. Constructor (finding 8): `JAdaptDeployedDataR` from `J7CensusA` (census, `hCenLe` from `J7CensusA.bound`), the J7
+   run data (`TwinJTR.J7FixedStmtVerifyDataTR` restated at the adaptive run), `hJrel_deployed`, and `hExt`.
+3. Item 4: the final deployed theorem with premises = public facts + J7 bundle fields + `tablesOk`.
+4. Merge `claude/seal-j7` when it lands `hPre_match`/`hPre_w2` in the uniform form (`J7CensusA.hPreM`, `hPreW`).
