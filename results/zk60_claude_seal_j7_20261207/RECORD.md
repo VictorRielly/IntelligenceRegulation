@@ -588,3 +588,58 @@ New: the stage components' `WinOK` with every window premise discharged (`GsOkJ.
 1. (done: `CBOutS`.)
 2. `wdB`'s `WinOK` at `gSJc` (a file `WdOkJ`), with `TwOkJ`'s positional premises discharged where J fixes them.
 3. `chs`/`hwin`/`hpfx`, `hcovL`; then `WdCen` and `hBle`; then the covers and the remaining fields.
+
+## Session 10
+
+Merged the main line (nothing new) and `claude/seal-red` (`ce4243c72`, root import of `InLenJ`, `FarTightJ`, `FarOwnJ`,
+`FarFoldJ`, `AdaptRunJRB`, `AdaptDataJRB`, gate sred-g18; record `a6c395a25`) as `9a8ecbedc`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d620f3c16` | `JRunSoundClosure/WdOkJ.lean` | sj7-g26 PASSED (562 witnesses) | `475c78ebc82d2cc8134cf46ef5be86f5c4b385514e9a0482bb8e92e6cafeb5b4` |
+| `f4bf649d5` | root import of `WdOkJ` | root builds | |
+| `0a81db737` | `JRunSoundClosure/CenWinJ.lean` | sj7-g27 PASSED (563 witnesses, 1295 modules) | `6bc7eba96b6b18e38d3f520b0b25c41f76a06fdc36ee101c532152f932a34913` |
+| `5e45abdfe` | root import of `CenWinJ` | root builds | |
+
+### Item 1 (done): the whole family's `WinOK` (`WdOkJ`)
+
+`wdBJ` (the bundle's `Wd`): `HdisJ.wdB (GsOkJ.gSJc …) (WdJ.gBJ … gT) hi`, the stage components on `JRootT.run` at stage
+key `key` (`Or.inl rfl : KsT key kO key`). **`wdBJ_ok`**: every window `WinOK` at
+`(εOfJ εSJ (εBJ … εTJ), nOfJ (nSJ N) (nBJ eI nT))`, `εTJ k j := εJ (.inr (k, j))`, from `gSJc_ok`'s public facts,
+the pins `hjpos`/`hhl`, the tower kinds' `WinOK` at `εTJ` (exactly what `TwOkJ.winOK_ctJ` / `winOK_bindV` /
+`winOK_ljV` prove for `wK2` windows) and the cut `nT k .bind < hi k`. **`wdBJ_round`**, **`wdBJ_stab`**, **`wdBJ_he`**
+(at `εJ`, `|K| = p²`, caps `gSJc_cap`), **`wdBJ_root`** (`rtJ JRootT.run JRootT.tower`, given the tower windows'
+roots): the bundle's `hround`, `hstab`, `he`, `hroot`. The cut: `nTB nT hi` sets the bind window's heads bound to
+`hi k − 1` (`nTB_bind_lt`, from `0 < hi k`); that bound is the `hhb` premise `winOK_bindV` takes at `n := hi k − 1`
+(the bind window's heads stay in block `k`'s span). Spans: `loJ k := Rt.hdrLen bl k`, `hiJ k := Rt.hdrLen bl (k + 1)`,
+`hiJ_pos`, **`hrgJ`** (the bundle's `hrg`, from `jBlksLen_mono`).
+
+### Item 3 (done, numeric part): census window and `hBle` (`CenWinJ`)
+
+`wCenJ` (`WdCen`: `WdTwJ.wK2` at `LaterFamJ.ljCsF`, root `c`, start `a2 − 1`; `wCenJ_is` is the census bundle's
+`hwinCen`), `chsCenJ o := [(c, hd o)]` (one chain; `chsCenJ_heads` = `hchsCen`, `chsCenJ_len` = `hℓCen` at `nH`,
+`chsCenJ_fLen` = `hnVCen` at `nH + 1`). `ljCsF_ns`: the six members' rounds are `r₂+2, 1, r₃+2, 1, 1, 1` (rungs `k + 3`,
+BASE `2`), so `ljCsF_rounds = r₂ + r₃ + 8`; `potSk_le` + `LaterPlug.ljSix_eps` give `potSk ≤ (r₂ + r₃ + 8)·εmax`
+(`potSk_ljCsF_le`); `vTotF_one_le` + `wCenJ_bnd`: the bundle's `hBCen` at `BCen := bCenJ s2 s3 εmax`. **`hBle_J`**: at the
+joint shapes (`rowVars` 6 and 5, `jointRounds = 19`) and `εmax ≤ capLJ` units (the bundle's `hεmax`),
+`BCen ≤ 19·831351 = 15795669 ≤ 2^25` units. The earlier 3.5·10^6 estimate was per-rung; the uniform-cap bound used
+here is looser but within `bLJ` with margin 17758763 units. Constant unchanged.
+
+### Field status after session 10
+
+Constructed or derivable, new: `Wd := wdBJ …` with `hroot`, `he`, `hround`, `hstab` (`WdOkJ`), `hrg` at `loJ`/`hiJ`;
+census `WdCen`, `chsCen`, `hchsCen`, `ℓCen`/`hℓCen`, `nVCen`/`hnVCen`, `BCen`/`hBCen`, `hBle` (`CenWinJ`).
+Open, in order:
+1. The tower windows `gT` at J's block tower data (`wK2` with `FirstCtSub.csT` / `BindWin.bindCs` / `ljCsF` at the
+   instance's `jfJL` parameters, as `FinJ4F.hcFirst_of_bat_jB` instantiates them), with `TwOkJ`'s window-level
+   position facts; `hdis` via `HdisJ.wdB_hdis` + `gBJ_rg` at `loJ`/`hiJ`.
+2. `chs`/`hwin`/`hpfx` (`CBChs.runHd`, `headsRB_pfx`, `heads_lp_pfx`; IN-C via `CBStg.cbIn_hok`, OUT-C via `OKOut`),
+   then `hcovL` at `ctInWR`.
+3. Covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`), the rest of the census data (statement-uniform), replay
+   heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle `J7FixedStmtVerifyDataTB` at J.
+
+## Plan for the next session
+
+1. `gT` concrete at J's block tower (a file `GtJ`), `hdis` at `loJ`/`hiJ`.
+2. `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Census data fields beyond the window (`hFCen`, `Vx`, roots), covers, remaining fields, the bundle.
