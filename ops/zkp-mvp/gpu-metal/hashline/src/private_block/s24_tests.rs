@@ -63,7 +63,9 @@ pub(super) fn opt_in_unregistered_shapes() -> Vec<Shape> {
     let mut v: Vec<Shape> = super::shape::W16_PROFILES.iter().chain(super::shape::W16R2_PROFILES.iter()).map(|s| super::range16_tests::built(s.profile)).collect();
     v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24));
     v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24_V2));
+    v.push(super::range16_tests::built(super::shape::W16B6B_SHIELD_T128_H24_V3));
     v.push(super::range16_tests::built(super::shape::W16B6B_8B_T128_H24_V2));
+    v.push(super::range16_tests::built(super::shape::W16B6B_8B_T128_H24_V3));
     v
 }
 
@@ -208,16 +210,18 @@ fn every_registered_profile_is_covered_and_every_tagged_ones_keys_are_pairwise_d
     // blocks-only base (literals of `run.rs`); each a run profile of its own
     // domain under its base BLOCK shape's keys, measured in (4) and (5)
     runs.extend(super::run::D55_RUN_PROFILES.iter().map(|(d, _)| *d));
-    // D90: opt-in 8B compact+J31 development run profile strings (unregistered, D63)
+    // D90 / D109: opt-in 8B compact+J31 development run profile strings (unregistered, D63)
     runs.push(super::run::RUN_PROFILE_W16B6J_8B_T128_DEV);
+    runs.push(super::run::RUN_PROFILE_W16B6J_8B_T128_DEV_V2);
     runs.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV);
+    runs.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2);
     // M26 (2026-11-01): W16's opt-in block profiles are in `shape.rs` and are
     // UNREGISTERED. That is CHECKED here, not assumed: none is a registered
     // block profile, a registered run profile, or the block of a registered
     // accuracy run. They are then measured with the registered ones (their
     // keys enter (3) below), and the registry comparison holds over both.
     let opt_in = opt_in_unregistered_shapes();
-    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 3);
+    assert_eq!(opt_in.len(), super::shape::W16_PROFILES.len() + super::shape::W16R2_PROFILES.len() + 5);
     for sh in &opt_in {
         assert!(sh.range16(), "{}: an opt-in W16 profile does not build a W16 shape", sh.name);
         // D59 / W16B6B: Shieldstral W16B6B pairs rate-1/2 block Q=280 with rate-1/8 W16B1

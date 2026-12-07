@@ -39,7 +39,8 @@ pub(super) fn verify(
         binding,
         &position_tag(tr),
     )?;
-    let mut run = VerifierRun::begin(root, tr, binding, b0.scale())?;
+    let joint_cfg = joint_boundary::JointConfig::SHIELD_3B.with_leaf_rule(tag.leaf_rule());
+    let mut run = VerifierRun::begin_with(joint_cfg, root, tr, binding, b0.scale())?;
     super::super::stage_in_c::verify_joint(
         &input,
         cp,
@@ -81,7 +82,7 @@ pub(super) fn verify(
     }
 
     let output = super::super::stage_out_c::layout(sh, cp);
-    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
+    let wire = JointWire::new(&joint_boundary::installed_tower_for(joint_cfg)?).map_err(str::to_owned)?;
     let (segment, proof, end) = st.joint_out_geom(&output).decode_joint_out(
         sh,
         &segments[OUT_INDEX],
@@ -139,7 +140,8 @@ pub(super) fn prove(
         .chain(outputs.iter().map(Vec::as_slice))
         .collect();
     let start = position_tag(tr);
-    let owner_j = joint_boundary::UnboundProver::prepare_runtime(&planes, ntt)?;
+    let joint_cfg = joint_boundary::JointConfig::SHIELD_3B.with_leaf_rule(tag.leaf_rule());
+    let owner_j = joint_boundary::UnboundProver::prepare_runtime_with(joint_cfg, &planes, ntt)?;
     let (root, mut run) = owner_j.begin(tr, binding, b0.scale())?;
     let input = super::super::stage_in_c::layout(sh, cp);
     let (segment, decommitment) = super::super::stage_in_c::prove_joint(
@@ -233,7 +235,7 @@ pub(super) fn prove(
         tag,
     )?;
     let proof = run.finish(tr, ntt)?;
-    let wire = JointWire::new(&joint_boundary::installed_tower()?).map_err(str::to_owned)?;
+    let wire = JointWire::new(&joint_boundary::installed_tower_for(joint_cfg)?).map_err(str::to_owned)?;
     let raw = st.joint_out_geom(&out_lay).encode_joint_out(
         sh,
         &output.seg,
