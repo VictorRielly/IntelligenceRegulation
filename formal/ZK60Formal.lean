@@ -1054,6 +1054,12 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.JDagWitnessObstructions
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SaltAwareHiding
 import ZK60Formal.Lib.SegmentRun.JPrivacy.RelaxedChainSpec
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedSaltDagWitness
+import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleExec
+import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleProver
+import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleRun
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Witness
+import ZK60Formal.Lib.SegmentRun.JPrivacy.V2ChainFacts
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
