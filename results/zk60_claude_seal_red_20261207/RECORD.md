@@ -1217,3 +1217,78 @@ root imports (root builds, sred-b28). Item 2 (later rungs at S) is DONE: `CenLat
    `jcs_census_bound_J7_tight`'s twin, `cenJL_le` at `RunG.εCenJ qa`; post the interface for J7.
 3. Item 5: the final theorem at SU through `TwinJTTS.jDeployedSU_verifyH_closed_TT_εJB` + `hExt_le_farSU` +
    `jfa_far_adaptS`; post its premise list.
+
+## Session 19
+
+Merged `claude/seal-j7` (`4a2230580`, sj7 gates g37-g39) at `ee25b48b4`; the main line had nothing new for this lane.
+
+### Item 3 (first rung at S): the authenticator contract and the layer restated against it
+
+- `JRunSoundClosure/CenAuSJ.lean` (gate sred-g32, commit `0df98de43`): **`AuContract au lr oq`**, four fields, each a
+  public property of the authenticator: `run_eq` (the run is `authenticateR lr`), `bounded` (`2 + codeLog`), `noSq`
+  (no query has the squeeze length `47`, so a leaf query is never a squeeze), `openQs_mem` (an accepted column's
+  Merkle queries `oq` are in its log). `OqF`, `oqV1` (v1's `merkleEncV` openings), `oqS` (the salted `encS`
+  openings). Instances: **`auContract_S`** at `auLeaf lrV2OC.oc` / `lrV2` / `oqS`, **`auContract_v1`** at `jcAuthOC`
+  / `lrV1` / `oqV1` (cross-check). Generic helpers `auLeaf_run`, `auLeaf_bounded`, `auLeaf_noSq` (any `LeafOC`),
+  `climbQs_encS_eq` (the salted climb queries are v1's), `jcAuthOC_openQs_memA`, `sqCount_au`. Failure control:
+  `auTrue` (accept everything, no query) violates the contract.
+- `CenFjOCSJ.lean` (sred-g32): `jcSrcColsOCA`, `firstJointOCA`, `jfCheckVA`, `jfCheckOCA` and their run / bound /
+  squeeze-count / chain lemmas, generic in `au` under the contract. Counts are v1's (`22` per column, `7500`, `626`,
+  `8700`, `680`).
+- `CenFjChSJ.lean` (gate sred-g33, commit `8c7d57dd5`): `firstJointR_decompose`, **`firstJointOCA_chain`** (v1's
+  chain-segment theorem, the Merkle-query clause now `∀ o ∈ fr.cols, ∀ v ∈ oq tags G sJ o.pos o.col, v ∈ srcLog`).
+  File ~1,060 lines: the chain proof (~890 lines) is one tactic block whose bullets all read ~80 local facts; not split.
+- `CenFjBadSJ.lean` (sred-g33): `BadBindT`, `BadFirstT`, `fBindT`, `fFirstT`, `firstTauMT`, `badBindT_prob_le`,
+  `badFirstT_prob_le`, `wideHit_badBindT_prob_le`, `wideHit_badFirstT_prob_le`: generic in the extracted tables
+  (`Vt`, `Ut`, `Vw` parameters; at S `jointSrcVS`, `jointSrcUS`, `Vw2AS`); per-query constants v1's.
+Gate sred-g34 PASSED (1524 source modules, 707 witnesses, AXIOMS OK 1440 modules / 51,440 declarations; output
+SHA-256 `776326de65f8fb96f2727cc647c1c26b711d6c8c920a0194352b7fb67a6c2036`), commit `0d5072772` (CenFjEvSJ, CenFjSubSJ,
+CenFjInstSJ, CenCenSJ, CenCenTSJ, and CenFjChSJ's squeeze filter rewritten at v1's matcher), root imports `80fb3bc26`
+(root builds, sred-b50). Item 3 is DONE.
+
+- `CenFjEvSJ.lean`: `Ev_jointS`, **`ev_jointS_prob_le`** (v1's right-hand side, `xEvS_bound`), `gYP_joint_w2AS`,
+  `firstJoint_w2_recvS`, `JointFirstBadS`, **`joint_first_of_runTraceS`** (through `iJTL_verify`,
+  `jointVerifyXR_ok_iff`, `firstJointR_eq_some_iff`), `hFirstJ_of_coverS`.
+- `CenFjSubSJ.lean`: **`jointFirstBad_sub_ev_jointS`** (v1's 1,338-line proof at S; the column link through
+  `srcColsS_link` with the contract's `oqS` membership).
+- `CenFjInstSJ.lean`: **`hFirstJ_instS`** (`≤ qa·2^-100 + 2^-95`) and **`hFirstJ_inst_tightS`**
+  (`≤ qa·fjQ·2^-128 + fjC·2^-128`), at `iRL/iBTL/iJTL lrV2`, `RtIncL lrV2`, `W2GoodJS`, X at `jointSrcVS`.
+  New named premises vs v1: the salted fits `32 + 8·lanes ≤ L` for the joint source and W2 (hold at 2^20).
+
+### Item 4 (census at S), part 1
+
+- `CenCenSJ.lean` (sred-g34): **`jcs_census_bound_J7_tightS`**, twin of `KnowJT.jcs_census_bound_J7_tight`: the
+  census link, `hFirstJ_inst_tightS`, `hLaterJ_instS`, `jopen_bound` at `W2GoodJS`. Constant v1's.
+- `CenCenTSJ.lean` (sred-g34): **`J7CensusTS`** (twin of `CenDataJT.J7CensusT` at the rule-`lrV2` families; the salted
+  fits for the joint source, W2, W3, BASE and BASE's mask are structure PARAMETERS, replacing v1's `8·lanes ≤ L`
+  fields) and **`cenJL_le`**: `Pr[RunAcc ∧ ¬ CensusOK … ev X] ≤ RunG.εCenJ qa` at `iRL/iBTL/iJTL lrV2` (the `hCen` of
+  `TwinJTTS.jDeployedSU_verifyH_closed_TT_εJB`). Interface posted for J7.
+
+### Deviations (file size)
+
+`CenFjChSJ` (1,057 lines) and `CenFjSubSJ` (1,469 lines) each hold one v1 proof (~890 and ~1,340 lines) restated; the
+proofs are single tactic blocks whose parts read ~80 local facts (the chain's `let`s and `obtain`s), so a split at a
+top-level `have` needs lemma statements carrying that context. Not split this session; both are gated and committed.
+
+## Plan for the next session (replaces the session-18 plan)
+
+1. Item 5, the final theorem at SU: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocolSU …) (q·2^-100 +
+   2^-95)` from `TwinJTTS.jDeployedSU_verifyH_closed_TT_εJB` (J7's `vd` bundle a named input; `hCen` from
+   `CenCenTSJ.cenJL_le` at a `J7CensusTS`, with `hev`/`hX` matching `d.ev`/`d.X`), `JDeployedSUX.hExt_le_farSU`
+   (extractor `extSU`), `FarAdSJ.jfa_far_adaptS` (far case, `nD ≤ 15,104` per session 17), `ConstJB.εJB_le_d105`. The
+   v1 route (`J7DeployedSoundness.jDeployed_knowledgeSound_d105`) uses `hStmtReduce`/`hExtractSound`; at SU these
+   must come from the fixed-statement reduction of the adversary's statement choice (J7's `vd` per statement) and
+   `hExt_le_farSU`: survey which of the two J7 already supplies before writing. Post the premise list.
+2. Optional: split `CenFjSubSJ` (hP8 and the four telescope cases as lemmas) and `CenFjChSJ`.
+
+
+### Lessons (Lean)
+
+- Inline `match` lambdas elaborate to a matcher auxiliary of the module they are written in (`<decl>.match_n`); within
+  one module identical matchers are shared, across modules they are not. A twin that restates a v1 statement with an
+  inline match then fails `rw` against v1 lemmas (instances transparency does not unfold matchers), e.g. the squeeze
+  filter `fun e => match e.1.1.1 with | .std _ (.squeeze _) => true | _ => false`. Fix used: write the v1 matcher
+  explicitly, `FirstJointJCov.sqDigsOf.match_1 (motive := fun _ => Bool) e.1.1.1 (fun _ _ => true) (fun _ => false)`
+  (with `set_option linter.auxLemma false`), or close with `<;> rfl` after `rw` (default transparency).
+- `jointSrcVS` does not take `U`; `K` is implicit and must be given (`(K := K)`) where no expected type fixes it.
+- Ambiguity `halvesEquiv` (`Exec` vs `FirstJointJCov`): qualify as `FirstJointJCov.halvesEquiv`.
