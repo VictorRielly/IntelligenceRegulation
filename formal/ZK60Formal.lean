@@ -1098,6 +1098,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Front
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FrontDec
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Pack
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1PackWire
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Enc
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
