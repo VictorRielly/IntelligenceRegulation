@@ -9,8 +9,7 @@
   accumulator fact `scalars[k] = X + cs[k]·G_k` (what slot `k`'s private scalar wrote).
 * `slotC_canon`: the slot challenge is canonical.
 
-Non-vacuity: `hostedSum` over the empty hosted list returns the scalar; failure control: an out-of-range hosted index
-is refused.
+Non-vacuity: `HostAcc` at a one-slot accumulator; failure control: the empty accumulator fails it.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -88,20 +87,23 @@ theorem priv_maskArith (s : ℕ) (hist : Hist) (acc : Acc) (df : SlotDef) (c : F
     rw [hh] at hm
     cases hm
 
+/-- The accumulator fact a hosted slot reads: slot `k`'s scalar is `X + cs[k]·G_k`. -/
+def HostAcc (acc : Acc) (k : ℕ) (X G : shdP_K) : Prop :=
+  k < acc.scalars.length ∧ (acc.scalars.getD k Fp2.zero).toK shdP_U = X + (acc.cs.getD k Fp2.zero).toK shdP_U * G
+
 /-- **A slot hosting slot `k` with coefficient `κ`**: its `SlotMaskArith` from `cubeSum Q = κ·X` and the
 accumulator fact `scalars[k] = X + cs[k]·G_k`. -/
 theorem host_maskArith (s : ℕ) (hist : Hist) (acc : Acc) (df : SlotDef) (c : Fp2) (k : ℕ) (κ : Fp2) (X : shdP_K)
     (hk : P.kind s = .host) (hd1 : 1 ≤ slotD P s)
     (hdeg : IndDegLE (slotD P s)
       (ConcreteSlots.slotPolynomial shdP_U shdP_hbij P (assign hist) (select s) plane pair s df))
-    (hh : df.hosted = [(k, κ)]) (hκ : κ.Canon) (hcan : ∀ vals, (df.poly vals).Canon)
+    (hh : df.hosted = [(k, κ)]) (hcan : ∀ vals, (df.poly vals).Canon)
     (hz : cubeSum (ConcreteSlots.slotPolynomial shdP_U shdP_hbij P (assign hist) (select s) plane pair s df) =
       κ.toK shdP_U * X)
-    (hlen : k < acc.scalars.length) (hsc : (acc.scalars.getD k Fp2.zero).Canon)
-    (hinv : (acc.scalars.getD k Fp2.zero).toK shdP_U =
-      X + (acc.cs.getD k Fp2.zero).toK shdP_U * gJ P S a bRe bIm uRe uIm salts k)
+    (hacc : HostAcc acc k X (gJ P S a bRe bIm uRe uIm salts k))
     (hshape : k < S ∧ 0 < slotN P k ∧ slotN P k < 64 ∧ slotN P k * slotD P k + 2 ≤ 512) :
     SlotMaskArith P assign select plane pair S a bRe bIm uRe uIm salts s hist acc df c := by
+  obtain ⟨hlen, hinv⟩ := hacc
   refine ⟨IndDegLE.add_smul hdeg (ZK60.Exec.Link.maskPoly_indDeg _ s _ _ hd1) _, ?_, hcan, ?_⟩
   · intro claimed hcl
     rw [hh] at hcl
@@ -128,15 +130,15 @@ end Kinds
 
 /-! ## Non-vacuity -/
 
-/-- Witness: `hostedSum` over the empty hosted list returns the scalar; failure control: an out-of-range hosted index
-is refused. -/
+/-- Witness: an accumulator whose slot-`0` scalar is `1` and challenge `0` meets `HostAcc` at `X = 1`; failure control:
+the empty accumulator does not (no slot `0`). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Fp2
-  premises sc := sc = Fp2.one
-  honestAccepts sc := hostedSum [] sc [] = .ok sc ∧ ∀ v, hostedSum [] sc [(0, Fp2.one)] ≠ .ok v
+  Fixture := Acc
+  premises acc := acc = { cs := [Fp2.zero], scalars := [Fp2.one] }
+  honestAccepts acc := HostAcc acc 0 1 0 ∧ ¬ HostAcc {} 0 1 0
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
-  refine ⟨Fp2.one, rfl, rfl, fun v h => ?_⟩
-  simp [hostedSum] at h
+  refine ⟨{ cs := [Fp2.zero], scalars := [Fp2.one] }, rfl, ⟨by decide, ?_⟩, fun h => absurd h.1 (by decide)⟩
+  simp [Fp2.toK_one, Fp2.toK_zero]
 
 end ZK60.Lib.SegmentRun.JHonest.SlotKindsJ

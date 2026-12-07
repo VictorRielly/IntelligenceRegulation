@@ -9,8 +9,7 @@ what the hosted slots' claimed sums read (OUT-C slots `2`, `4` host the private 
 * `InvLoopMaskArith`: `LoopMaskArith` from the edges at every reachable cursor that agrees with the source and
   satisfies an invariant the step keeps.
 
-Non-vacuity: `slotAcc` appends to the challenge list of the empty accumulator; failure control: the result is not the
-empty list.
+Non-vacuity: `slotAcc` on the empty accumulator meets `CsGrows`; failure control: the empty accumulator does not.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -31,6 +30,9 @@ open ZK60.Lib.SegmentRun.JHonest.MaskTrueJ
 open ZK60.Lib.SegmentRun.JHonest.OwnedSchedule
 
 /-! ## 1. One slot -/
+
+/-- An accumulator step appends `c` to the challenge list. -/
+def CsGrows (acc acc' : Acc) (c : Fp2) : Prop := acc'.cs = acc.cs ++ [c]
 
 /-- **The honest slot appends its challenge and its scalar.** -/
 theorem slotProve_acc (H : HIn → Dig) (P : BlockParams) (D : SlotData P) (s : ℕ) (hist : Hist) (acc : Acc) (t : Tr)
@@ -146,14 +148,15 @@ end Loop
 
 /-! ## Non-vacuity -/
 
-/-- Witness: `slotAcc` on the empty accumulator has challenge list `[c]`; failure control: it is not empty. -/
+/-- Witness: `slotAcc` on the empty accumulator grows the challenge list by `c` (`CsGrows`); failure control: the empty
+accumulator is not a growth of itself. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Fp2
   premises c := c = Fp2.one
-  honestAccepts c := (slotAcc StageSlot.fixtureParams 0 {} ⟨[], fun _ => Fp2.zero, []⟩ c Fp2.zero Fp2.zero [] []).cs =
-      [c] ∧ (slotAcc StageSlot.fixtureParams 0 {} ⟨[], fun _ => Fp2.zero, []⟩ c Fp2.zero Fp2.zero [] []).cs ≠ []
+  honestAccepts c := CsGrows {} (slotAcc StageSlot.fixtureParams 0 {} ⟨[], fun _ => Fp2.zero, []⟩ c Fp2.zero Fp2.zero
+      [] []) c ∧ ¬ CsGrows {} {} c
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨Fp2.one, rfl, rfl, List.cons_ne_nil _ _⟩
+  ⟨Fp2.one, rfl, rfl, fun h => List.cons_ne_nil _ _ h.symm⟩
 
 end ZK60.Lib.SegmentRun.JHonest.SlotAccJ
