@@ -263,9 +263,11 @@ theorem towerOkJK_holds_v2_pinned (P : NativeWiring.ShieldInstance) (key : Optio
 
 /-! ## 6. Non-vacuity: the coin and claim premises have instances at J, and a v2 commitment exists -/
 
+/-- Non-vacuity at the zero key: coin instances for both towers, a TRUE toy claim, and the failure control that the
+wrong toy claim value is not TRUE. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Dig
-  premises _ := True
+  premises key := key = List.Vector.replicate 32 0
   honestAccepts key :=
     (∃ c, TowerCoinsOk (unionShape (TowerBackend.blockFirstGeometry key 21)) (ZK60.J.Blk.jCfgV2 key 21).later c) ∧
     (∃ c, TowerCoinsOk (InstalledProducer.attachmentCfg key 21).geo.src
@@ -274,7 +276,7 @@ def nonVacuitySpec : NonVacuitySpec.{0} where
     ¬ TowerClaimsTrue HonestTowerInputK.toyShp HonestTowerInputK.toyData 0 (HonestTowerInputK.toyClaims Fp2.zero)
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, HonestTowerInputK.towerCoinsOk_block_exists _,
+  ⟨_, rfl, HonestTowerInputK.towerCoinsOk_block_exists _,
     HonestTowerInputK.towerCoinsOk_joint_exists _, HonestTowerInputK.towerClaimsTrue_toy,
     HonestTowerInputK.towerClaimsTrue_toy_wrong⟩
 

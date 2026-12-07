@@ -193,13 +193,19 @@ theorem fx_v2_opening :
   obtain ⟨col, hcol, ha, -⟩ := honest_openingR lrV2 fxH fxTags fxToy fxToy.maskWords fxWords _ o 3 ho (by decide)
   exact ⟨o, col, ho, hcol, ha⟩
 
+/-- Non-vacuity: a concrete v2 commitment and its authenticated opening at position `3`; failure control: the same
+commitment refuses an opening at its domain size (past the bound). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
+  Fixture := ℕ
+  premises pos := pos = 3
+  honestAccepts pos :=
     ∃ o col, commitRowsWithR lrV2 fxH fxTags fxToy fxToy.maskWords fxWords (fun i => fxDig (UInt8.ofNat (i + 1))) =
-      some o ∧ opening o 3 = some col ∧ authenticateR lrV2 fxH fxTags fxToy o.root 3 col = true
+      some o ∧ opening o pos = some col ∧ authenticateR lrV2 fxH fxTags fxToy o.root pos col = true ∧
+      opening o o.shape.domain = none
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, fx_v2_opening⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  obtain ⟨o, col, ho, hcol, ha⟩ := fx_v2_opening
+  refine ⟨(3 : ℕ), rfl, o, col, ho, hcol, ha, ?_⟩
+  simp [opening]
 
 end ZK60.Lib.SegmentRun.JHonest.TowerCommitR

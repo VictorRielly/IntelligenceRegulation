@@ -302,12 +302,16 @@ end Accept
 theorem authenticateR_v1 (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (root : Dig) (pos : ℕ) (c : Col) :
     authenticateR lrV1 H tags s root pos c = authenticate H tags s root pos c := rfl
 
+/-- Non-vacuity: the rule `lrV1`, at which the column check is the v1 one; failure control: the v2 rule is a
+different leaf rule (on a length-counting oracle its empty-column leaf differs). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (root : Dig) (pos : ℕ) (c : Col),
-    authenticateR lrV1 H tags s root pos c = authenticate H tags s root pos c
+  Fixture := LeafRule
+  premises lr := lr = lrV1
+  honestAccepts lr := (∀ (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (root : Dig) (pos : ℕ) (c : Col),
+      authenticateR lr H tags s root pos c = authenticate H tags s root pos c) ∧
+    lr.leaf (fun q => List.Vector.replicate 32 (UInt8.ofNat q.msg.length)) MTag.legacy (List.Vector.replicate 32 0) [] ≠
+      lrV2.leaf (fun q => List.Vector.replicate 32 (UInt8.ofNat q.msg.length)) MTag.legacy (List.Vector.replicate 32 0) []
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, authenticateR_v1⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨_, rfl, authenticateR_v1, by decide +kernel⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerSpecR

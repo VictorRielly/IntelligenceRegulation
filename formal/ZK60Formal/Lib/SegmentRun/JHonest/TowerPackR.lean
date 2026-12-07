@@ -686,11 +686,13 @@ theorem fxTree_leaf_v2_ne_v1 :
     fxTree.treeOf 0 0 ≠ saltLeaf fxH fxTag (colDigest fxH fxTag [fxWord 0]) (fxSalt 0) := by
   decide +kernel
 
+/-- Non-vacuity: the fixture's consistent v2 tree (its columns and its tree are the fixture's); failure control: its
+v2 leaf is not the v1 leaf of the same column and salt. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := ConsistentTreeR lrV2 fxH fxTag fxCols
-  premises _ := True
+  premises T := T.colOf = fxCol ∧ T.treeOf = fxTreeOf
   honestAccepts T := T.treeOf 0 0 ≠ saltLeaf fxH fxTag (colDigest fxH fxTag [fxWord 0]) (fxSalt 0)
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨fxTree, trivial, fxTree_leaf_v2_ne_v1⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨fxTree, ⟨rfl, rfl⟩, fxTree_leaf_v2_ne_v1⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerPackR
