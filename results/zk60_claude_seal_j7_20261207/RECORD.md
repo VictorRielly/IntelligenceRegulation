@@ -749,3 +749,70 @@ Non-tower windows: `wdCT`'s `inW` is `Wd.inW`, given by `WinOK.cov` of `wdBJ_ok`
    `k`) and discharge `ctInWR_cov`'s premises for the rungs.
 2. The rest of the census data (`hFCen`, `Vx`, roots).
 3. Covers at `b4Prv`, replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle at J.
+
+## Session 13
+
+Merged the main line (`43febdd6b`, D110 note only) and `claude/seal-red` (`b20de783d`: `FarDepJ`, `JDeployedRD`,
+`FarAdJ`, gate sred-g22; record) as `2312c0858`; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b141b420b` | `JRunSoundClosure/HcovJ.lean` | sj7-g31 PASSED (575 witnesses, 1307 modules) | `ed27f3c8df756451f700c6947f4872dc2d7e8ef89e2b3a6f11519a9b75e877bf` |
+| `0f409dc58` | root import of `HcovJ` | root builds | |
+
+### Item 1 (done in the generic form; the rung part blocked by FINDING 21): `hcovL` (`HcovJ`)
+
+**`HcovJ.hcovL_of`** (generic in the forest, steps, composite `A`, hit predicate): the bundle's `hcovL` from `WinOK.cov`'s
+form on every window plus a rung premise `hR` (`ctP` at `.first`/`.later` under `hcovL`'s own hypotheses);
+`wdCT_inW_of` (non-rung kinds read `Wd.inW` only; `ChainEnc.chainFrom_nil_map_fst` turns `τ` into the heads' items).
+**`HcovJ.rung_of_tr`**: `hR` at `ctP k := ctInWR … k.1` from **`RungTr`** (per block, rung kind and oracle: when the
+heads reach past the start, the chain of their prefix absorbs at position `0`, under `lbl`, a plan chain's digest; plan
+at `iP` the anchor's; anchor at `iA` the run chain's; the three chains' queries in `A`'s log; fuel; the run chain's
+length in `[lo k, hi k)`), by `CtInWR.ctInWR_cov` with `OC.runLog_answer` and `OC.runLog_bind` (`A`'s log is a prefix
+of `runF … A chs`'s, `log_sub_runF`). **`HcovJ.hcovL_J`**: the two combined at J's forest; at `wdBJ` the `hok` is
+`WdOkJ.wdBJ_ok`. `RungTr` is a fact of the verifier's deterministic computation at one oracle; no premise carries a
+conclusion. Constant unchanged; no probability bound.
+
+### FINDING 21 (logged 12:05:01Z): the rung windows' heads are not definable at `vOCJsF`'s output (T11 at the instance)
+
+The tower lane's FINDING T11 (2026-12-04, `zk60_claude_lean_j7_tower_20261204/RECORD.md`, session 37) stands at the
+J7 instance and was not resolved by the D108 `ctInWR` ruling (that ruling settled block disjointness, not the heads).
+`Wd.heads w : α → List ItF` reads only the output of `Adv.bind vOCJsF`: per block the `JOut` (run operations prefix,
+tower wire bytes `jo.1.2`, core), the per-block run operations, the final run operations. Block `k`'s tower chain
+(root `JRootT.tower`, key `some kOpen`) absorbs at position `0` the plan digest `cx` (`jcContextOC`, an oracle answer
+of the terminal part never absorbed on the run transcript), and later absorbs further oracle-derived values (e.g.
+`jcBlockT3Ops`' `ptarget`, from the fold's squeezed challenges). The output carries only the tower's terminal state
+(`jTowerOps`' `b6b-checked-tower-terminal`). So no output function gives the rung heads with the correct position-`0`
+item: `RungTr` (hence `hcovL`'s rung part), `FirstCtAsm.GdLen` (hcFirst's heads past `a₃`), `hcLater`,
+`heFst`/`heLat` and `hTwF`/`hTwL` all need them. (Session 12's `HpfxJ.wdBJ_hpfx` took the rung heads below a FIXED
+`hTf k`; that premise only holds for heads independent of the output, e.g. empty, and is to be retaken
+output-dependent once the heads are fixed; `ChsJ.wdB_hpfx` is already per output.)
+
+Options:
+- (a) RECOMMENDED: a twin of the block terminal part that also returns block `k`'s tower operation list (as `VSingF`
+  did for the run operations: same queries, same log, richer output), recorded in the twin pass's output; the rung
+  heads are then `liftF … (stpHeads 0 (opsStps towerOps))` under `some kOpen` (as `CBChs.runHd`), and `RungTr` follows
+  from the terminal part's run (`jcContextOC_eq`, `jcBindBlockOC_eq`). Needs a twin bundle over the new output type;
+  `FinJ4F`'s port lemmas carry over (log unchanged). Cost: twins of `jcFirstReplayOC`, `jcLaterChainOC`,
+  `jcTermTowerOCH` with value/log lemmas, about 600-1000 lines; the reduction lane instantiates the twin bundle.
+- (b) Log-reading heads: trace the tower chain back from the recorded terminal state in the run's log (a `RunFS`
+  change: heads reading `(output, log)`); larger change to the engine.
+- (c) Empty rung heads in `Wd` (then `hcovL`'s and `hpfx`'s rung parts are vacuous) and the rung bad events moved to
+  `Xw`, charged in `hSide`; needs a separate per-block tower bound inside `sideN·uJ`; may move the constant (FOR VICTOR
+  if it would exceed `2^-95`).
+
+### Field status after session 13
+
+New: `hcovL` reduced to `WinOK.cov` (from `WdOkJ.wdBJ_ok`) plus `RungTr` on the rung windows (`HcovJ.hcovL_J`).
+Blocked by FINDING 21 (awaiting a ruling): the rung heads `hdF`/`hdL` at `vOCJsF`'s output, hence `RungTr`, `hcFirst`,
+`hcLater`, `heFst`/`heLat`, `hTwF`/`hTwL`, and the output-dependent retake of `HpfxJ`'s `hTf`. Not blocked, open:
+census data (`hFCen`, `Vx`, roots `rW`/`r3f`/`rBf`/`rMf`, `TV`), covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`),
+`hBr` (`BridgeH.Run.JcBrH`: no producer in the tree yet), `hcsIO`, `hSide`, the bundle.
+
+## Plan for the next session
+
+1. FINDING 21's ruling. Under (a): the twin terminal part recording each block's tower operations, the twin pass and
+   bundle, the rung heads from those operations, `RungTr` from `jcContextOC_eq`/`jcBindBlockOC_eq`, `HpfxJ`'s twin
+   with output-dependent `hTf`.
+2. Independent of the ruling: `hBr` (a `JcBrH` producer at `jb4Base d.b4`), `hcsIO`, `hcInSd` at `b4Prv`.
+3. Census data (`hFCen` from `LaterEvW.LaterFactsE` at the census window, `Vx`, roots); `hSide`; the bundle.
