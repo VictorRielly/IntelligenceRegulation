@@ -131,28 +131,34 @@ Merged `claude/seal-j8` at `1846047fc` (merge `879cefec8`; root-import conflict,
 
 Root imports in separate commits (`01c009ccc`, `350a3ca13`).
 
+### Pieces (session 4)
+
+Merged `claude/seal-j8` at `0c486eea3` (merge `26f590284`).
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `709754692` | `JHonest/TowerBlockCol.lean` | stow-g9 PASSED (1,346 modules, 532 witnesses, 1,263 modules / 46,269 declarations, standard axioms) | `rowOf_append_left/right` (union rows), `BaseSrc`, `baseSrc_a/h`, `codeK_congr`, `openAH` (the prover's openings), `AHGeoOk`, **`block_cols`** (honest A/H columns open, authenticate, `oldCols` reads the union rows' codewords and U's) |
+| `709754692` | `JHonest/TowerFirstBlock.lean` | stow-g9 | `blockStart`, `BlockFirstGeoOk`, **`blockFirst_complete`** (keyed outer, honest A/H, `BlockClaimsWellFormed` + `TowerClaimsTrue` at bases 0 and A.rows, shaped first-switch coins: every prover step to `firstBlockReplay` returns, W2 batch TRUE), `blockFirstGeoOk_installed` |
+| `3b6a9201b` | `JHonest/TowerBlockTree.lean` | stow-g10 PASSED (1,350 modules, 536 witnesses, 1,267 modules / 46,364 declarations, standard axioms) | `upA`, `levels_get/last`, `mapM_zipIdx_some`, **`honest_tree`** (an honest `commitRowsWith` oracle is a `PackTotal.ConsistentTree`, top = root, columns = honest openings), **`honest_pack`** (`pack` on honest openings = header ++ tail, expand restores) |
+| `3b6a9201b` | `JHonest/TowerBlockExtent.lean` | stow-g10 | `nodup_eraseDups`, `peMiss`, `payloadExtent_eq`, `peMiss_selectedAt` (eraseDups chain ~ `selectedAt`), **`payloadExtent_tail`** |
+| `3b6a9201b` | `JHonest/TowerBlockWire.lean` | stow-g10 | `cols_of_openAH`, `BlockWireGeoOk`, **`blockWire_complete`** (`BlockFirstWire.encode` returns bytes < 2^32 that `decode` reads back to the same rung) |
+| `3b6a9201b` | `JHonest/TowerBlockTower.lean` | stow-g10 | `decodeTower_encode`, `BlockGeoOkJ`, **`produceBlockTower_complete`**, `blockGeoOkJ_installed`, `commitA_rows`, `commitH_rows`, `openingInput_ok`, **`blkTowerOkK_holds`**, **`towerOkJK_holds : ∀ P t0 s, TowerOkJK P t0 s`** |
+
 ## Plan
 
-Done: 1 (TowerLater), 2 (TowerBase), 3 joint (TowerFirst*), 4 joint (TowerWire), 5 joint (TowerJointTower):
-**`TowerOkJK.joint` is discharged** (`jointTowerOkK_holds`). Remaining: `TowerOkJK.blk` (`BlkTowerOkK`), in order:
+Done: `TowerOkJK` is discharged (`towerOkJK_holds`, `JHonest/TowerBlockTower.lean`), no premise beyond the
+instance, start transcript and sample: J8's `hTowerOk` can be replaced by it.
 
-3b. Block first rung (`TowerFirstBlock.lean`, model on `TowerFirstJoint`): `bindBlock_true_total`; `claimBatch_true` with
-    two groups `[(0, A), (a.rows, H)]` (already general); `unionWitness_installed_total`; the union's rows
-    (`rowOf (a.data ++ h.data) W r` is A's row `r` for `r < a.rows`, H's row `r - a.rows` after); `oldCols` on
-    `a.words ++ h.words` (A: `physicalRows_a`, no U; H: `physicalRows_baseU` with `uWords = G.uWords`, H committed by
-    `commitRowsWith G.h G.uWords`); `startFold`'s extra `guard (canon eps)` (`challengeFp2_canon`); the BAT on A's
-    shape with `G.uWords` (`firstBatchW_some`, `dotK_firstW_later` on `unionShape G`, `later_next_K` with
-    `mw = G.uWords`: check `later_next_K` takes `s.maskWords`; `unionShape G`'s `maskWords` is `1 + 2·rowVars(a+h) =
-    G.uWords`, so it matches); `firstBlockReplay_eq_some_iff`.
-4b. Block wire: `BlockFirstWire.encode` succeeds on honest columns (needs `RetainedFrontier.pack` total on honest
-    openings: `packCandidate` on well-sized records with `jOutColumnsLimit`, then `expand` restores the native records
-    from the honest tree; this is the multiproof lemma and it reads the LEAF hash, so D109 affects it); decode via
-    `expand_of_pack` then `rdMany rdOpened` on `plainRecord`; `b.length < 2^32` at J's closed numbers;
-    `decodeTower` round trip (`towerMagic`, `leBytes 4`, `rdTail_enc`); shapes from `firstBlockReplay` acceptance.
-5b. `produceBlockTower_complete`; the installed opener `TowerBackend.blockOpeners` (root and value-list checks against
-    `blockSourceA/H`, `openingInput`); `towerStep` = `splitLast`, `balanceOk`, `srcEval`, `towerVerify` (check that
-    `towerStep`'s `srcEval` returns the same `BlockSrc` as `openingInput`, and the balance check); `blkTowerOkK_holds`;
-    then `towerOkJK_holds : TowerOkJK P t0 s` and post it.
+Remaining (D109 genericity, NOT done): the pack proof is stated for the v1 leaf only. `PackTotal.pack_total` (used via
+`honest_pack`) is generic in the hash `H` and the tags, but `RetainedFrontier.pack`/`expand` hash the payload with the
+v1 leaf (`saltLeaf (H ⟨tag.col, bytes⟩) salt`). The privacy lane's `LeafRuleProver.packR lr` (branch `claude/seal-priv`)
+is the leaf-generic twin. Plan: a twin `TowerPackLeaf*.lean` of `PackTotal` over a leaf function
+`lf : (HIn → Dig) → MTag → Dig → List UInt8 → Dig` (= `LeafRule.leaf`), with `ConsistentTree.leaf_eq` stated as
+`treeOf 0 i = lf H tag salt (colBytes col)`; its body is `PackTotal` with `payloadLeaf`/`readInitialLevel`/`expand`/
+`nativeRoot`/`pack` replaced by leaf-generic twins (definitionally `packR lr` at `lf := lr.leaf`); then `honest_tree`
+for `ProverCommitSalted`'s v2 oracle. The rest of the tower lane's proofs are generic in `H` and tags but use the v1
+`ProverCommit`/`authenticate`; a v2 tower completeness needs the same twins of `TowerColumn.honest_opening` and
+`TowerBlockTree.honest_tree` (the leaf appears only there and in `committed_column_verifies`).
 
 ## Log
 
@@ -162,3 +168,5 @@ Done: 1 (TowerLater), 2 (TowerBase), 3 joint (TowerFirst*), 4 joint (TowerWire),
   (stow-g5), `ad09e2415` root import; `b8f2d1f47` TowerDense (stow-g6), `b6d66fe2d` root import.
 - Session 3: merge `879cefec8`; `5bddf3aa8` TowerFirstK + TowerFirstJCol + TowerFirstJoint (stow-g7), `01c009ccc` root
   imports; `392519ff8` TowerWire + TowerJointTower (stow-g8), `350a3ca13` root imports.
+- Session 4: merge `26f590284`; `709754692` TowerBlockCol + TowerFirstBlock (stow-g9), `1918d7fae` root imports;
+  `3b6a9201b` TowerBlockTree + TowerBlockExtent + TowerBlockWire + TowerBlockTower (stow-g10), `98fdf6384` root imports.
