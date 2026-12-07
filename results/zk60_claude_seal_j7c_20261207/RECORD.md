@@ -200,3 +200,61 @@ No finding this session; no constant moves.
 
 Scratch tools (outside the repository): `twinG.py` (twin generator, renames list), `closure.py` (extractor-dependent
 closure of a target set).
+
+## Session 4
+
+Merged `claude/seal-red` (sred-g42 `b79b2fb24`/`3fea46c49`, which carries sj7-g50 and sj7b-g7) as `d668074e0`, no
+conflict; the main line had nothing new.
+
+### FINDING J7c-3 (no constant moves, no premise added): the IN-C trace layer was pinned to v1's run type
+
+`SWRd`/`SWCvU`/`SWCvL` read a trace of `JRunBridge.JTrace` (block tower `jBlockTower`, a fixed first rung) and
+`JRt.preOps mS T 0`. S's run is `SBTrace.JTraceG` at `laterChainR lrV2` (block tower `FamLJ.iBTL`). IN-C reads only the
+prefix before block `0`, so the layer is restated at any `ZK60.J.RunTrace` block stage `Bk` and tower `BT` (`SWTr`, then
+`SWRdT`/`SWCvUT`/`SWCvLT`, proofs unchanged apart from three trace facts).
+
+### Written this session (ALL UNCHECKED: the guard refused every check, disk 39.4 GiB < 40 GiB floor)
+
+Drafts are in the lane scratch subdirectory `sj7c/` and, durable, in the coordinator's private folder `sj7c-drafts-s4/`
+(never under `formal/`). About 1,800 draft lines past the last checked state (`ee72adba1`).
+
+* `SWEp`: S's salted input endpoint at the view: **`epUxVS`** (checked salted extraction `SaltEpxJ.exUxS` at the cut the
+  header's position `1` shows, decoded at `encGL 8 11 256`, radius `768`), **`endpointClaimS`**, `endpointClaimS_spec`
+  (`hepX`), `vwLoc_epUxVS`, `endpointClaimS_loc` (`hepL`), `exUxS_view`, `exUxS_of_epxAtS`, **`sep_bridge`**,
+  `epUxVS_tokW`, `epWOf_ep`, `epUxVS_tokWO`, `epUxVS_nz`, **`hXIS_of_closeIn`**, **`hXIS_at_pre0`** (`hXI` at
+  `XI := epUxVS … 6`, `tokX := FinalSJ.tokA`'s `jEpW … (jOpsS … lg s)`, from `CloseInJS`).
+* `SWTr`: `bindPreT`, `pre0T`, `pre0T_v1`, `pre0T_G`, `jInHead_opsT`, `jcsr_hXT`, `jcsp_fit0T`.
+* `SWRdT`, `SWCvUT`, `SWCvLT`: `jcsr_inc_rdT`, `jcsr_inc_doom_runT`, `stInUCoverT`, `stInSCoverT`, `stInSDCoverT`.
+* `SWStg`: **`CbInXG`** (IN-C's side event at `xE`, `epX`, closeness `Cl`, any `B`/`BT`), **`cbInSd_coverT`**
+  (`StgClJ.cbInSd_coverC`'s twin; `hXIp` under `Cl`).
+* `SWZd`: `jz_hdzW_genG`, `jz_hdzW_opsS`, `jz_hrootT`, **`jz_doom_runT`** (zero-padding doom at S's endpoint, word read
+  from `jOpsS`).
+* `SWCvD`: `stInUCoverD`, `stInSCoverD`, `stInSDCoverD` (the covers from a given reading and doom `hRD`).
+* `SWZc`: **`cbInSd_coverZS`** (zero cover at S: refused `ZeroInJS` at the window log lands in the same side event).
+
+Hazard noted: an equation stated directly between `jEpW tag (jOpsS …) t` and `(shdP_cin Hdr tag).decodeIn …` ran out of
+memory (32 GiB) even after `unfold`; `jEpW tag ops = epWOf (shdP_cin Hdr tag) shdP_epPos ops 768` and a generic
+`epWOf C pos ops e t = …` are cheap, so the token word is carried in `epWOf` form (`epUxVS_tokWO`).
+
+## Plan for the next session
+
+1. Check, then gate, the unchecked drafts in this order (each line: file, lines, what it imports among the drafts):
+   1. `SWTr` (182): `Stages.RunPv`, `SBTrace` only.
+   2. `SWEp` (409): `SaltEpxJ`, `JEpLinkSU`, `RunStgShieldEpBridge`, `SWTr`. First single-file attempt failed on two
+      points, both since rewritten and not re-checked: rows generalized to `R` (recursion depth at `R = 6`), token word
+      carried as `epWOf` (`epWOf_ep`, `epUxVS_tokWO`). A side test of `epWOf_ep`'s rfl and of
+      `jEpW … = epWOf (epTokenCommit …) …` (`T1.lean`, `tD`/`tF`) is also unchecked.
+   3. `SWRdT` (224): `SWRd`, `SWTr`.
+   4. `SWCvUT` (231): `SWRdT`, `SWCvU`.
+   5. `SWCvLT` (232): `SWCvUT`, `SWCvL`.
+   6. `SWStg` (212): `SWCvLT`, `StgClJ`.
+   7. `SWZd` (322): `SWEp`, `SWRdT`, `ZeroDoomJ`.
+   8. `SWCvD` (425): `SWCvLT` (copies `SWCvUT`'s proof with `hRD` in place of the doom call).
+   9. `SWZc` (196): `SWStg`, `SWZd`, `SWCvD`.
+   Then root imports (separate commit).
+2. `hcInSd` at `BundleSG.J7DataTQS`'s field at S's families, per oracle at the statement `σ G` (`FinASJ.aF`): both
+   covers at `Es (σ G)`, `Rt (σ G) := FarDepSJ.jRtIVL lrV2 …`, `hIv` from `SWInC.sIS_inC`, `Cl := ClA`, `XI := epUxVS`,
+   `hXIp` from `hXIS_at_pre0`, `hhdr` `rfl`, `(Rt s).hdr.length = 8` (`clsHdrOps_length`) to make the window
+   parameters statement-free; combine by `SWInC.hcInSd_A`. Then `hcInLk` via `FinJ4F.hcInLk_of_cbStg`. Window facts
+   (`IsStSDWin`, `IsStLkWin` of `Wd` at S at `sshΦICG cxS`/`jcsi_ΛIG cxS`) are J7's.
+3. OUT-C (`outcVAtR`) on the same layer, then `Xw`/`hSide` at `εS`.
