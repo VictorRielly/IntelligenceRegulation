@@ -91,10 +91,15 @@ All Rust builds/runs and Lean checks ran under `scripts/zk60_resource_guard.py`.
    ```
    Result: `exit=0`, `child_wall=2s`, `peak_rss=0.47G`, `run=f3e814297e71`. Axiom check output: `'ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.nonVacuity' does not depend on any axioms`. Temporary Lean verification directory deleted immediately after the run.
 
-5. **Rust regression suites (`wide` + `hashline` `s24_tests`, `s25_tests`, `joint_boundary`):**
+5. **Rust regression suites (`wide` + full `cargo zk prover`):**
    - `wide/native` (`cargo test --offline --locked -j 2 --lib`): **44 passed, 0 failed, 1 ignored** (`run=69dadf551bf4`).
-   - `hashline` (`cargo test --offline --locked -j 2 --lib -- s24_tests s25_tests joint_boundary`, with `s25_tests.rs` module-graph census updated `63 -> 64` for read-only `classify_j_config_export.rs`; zero new hash call sites or RNG sites): **38 passed, 0 failed, 0 ignored** (`run=f0fab93088a9`, `child_wall=129s`, `peak_rss=4.85G`).
-   - Temporary `CARGO_TARGET_DIR` deleted immediately after tests (`rm -rf "$TEMP_TARGET"`).
+   - Initial targeted `hashline` run (`s24_tests`, `s25_tests`, `joint_boundary`; `s25_tests.rs` module-graph census `63 -> 64`): **38 passed, 0 failed, 0 ignored** (`run=f0fab93088a9`, `child_wall=129s`, `peak_rss=4.85G`).
+   - Registered `token_io/classify_j_config_export.rs` in `ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain_tests.rs` (`lane` `63 -> 64`, `followed` `61 -> 62`; verified zero `.absorb` calls in `classify_j_config_export.rs`).
+   - Prior failed build attempt: `zk-prover-build` `run=5157c6fc9a46` (`exit=101`, `child_wall=59s`: fixed-size array length `lane: [(&str, &str); 63]` needed updating to `64`).
+   - **Full `cargo zk prover` suite** (`ZK60_REPO=<worktree>`, separate temp `ZK60_CHECKS_TARGET_DIR` and `CARGO_TARGET_DIR`, both deleted immediately after completion):
+     - `zk-prover-build`: `exit=0`, `child_wall=215s`, `peak_rss=5.18G`, `run=01f72bd10ecc`.
+     - `zk-prover-lib-bins`: `exit=0`, `child_wall=357s`, `peak_rss=9.07G`, `run=143f99d6db4f` — **1092 passed, 0 failed, 170 ignored** (`private_block::hash_domain::tests::every_absorb_label_on_the_path_is_in_the_table ... ok`).
+   - All temporary `CARGO_TARGET_DIR` / `ZK60_CHECKS_TARGET_DIR` directories deleted immediately after tests; main checkout's `hashline/target` untouched.
 
 ---
 
