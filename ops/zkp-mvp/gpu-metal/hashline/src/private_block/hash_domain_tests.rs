@@ -825,13 +825,18 @@ fn d109_salted_leaf_input_length_table_and_hashline_round_trips() {
         assert_eq!(s2.hash_tag().leaf_rule(), LeafRule::SaltedColumn);
     }
 
-    // 3. v2 leaf != v1 leaf and != node hash on identical 64 bytes (rows = 4)
-    let v1_tag = HashTag::for_profile_with_leaf_rule(W16B6B_SHIELD_T128_H24_V3, LeafRule::TwoStep);
+    // 3. v2 leaf != v1 two-step leaf (on the exact same keys) and != node hash on identical 64 bytes (rows = 4)
+    let v1_tag = HashTag::for_profile(W16B6B_SHIELD_T128_H24_V2);
     let v2_tag = HashTag::for_profile(W16B6B_SHIELD_T128_H24_V3);
+    assert_eq!(v1_tag.leaf_rule(), LeafRule::TwoStep);
     assert_eq!(v2_tag.leaf_rule(), LeafRule::SaltedColumn);
     let col4 = vec![Fp::new(11), Fp::new(22), Fp::new(33), Fp::new(44)];
     let salt = [0x5au8; 32];
-    let l1 = pcs::leaf_for_column(&col4, &salt, &v1_tag);
+    let l1 = pcs::salt_leaf_keyed(
+        &pcs::hash_columns_keyed(&col4, col4.len(), 1, v2_tag.column_key())[0],
+        &salt,
+        v2_tag.leaf_key(),
+    );
     let l2 = pcs::leaf_for_column(&col4, &salt, &v2_tag);
     assert_ne!(l2, l1);
     let rhs: [u8; 32] = col4.iter().flat_map(|w| w.to_bytes()).collect::<Vec<_>>().try_into().unwrap();

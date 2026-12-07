@@ -947,7 +947,23 @@ fn d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal() {
     };
     let sc = super::SourceClaims::new(a_s, h_s, &ac, &hc, &balance).unwrap();
 
-    let tag = HashTag::for_profile_salted("b6b-salted-v2-test-only");
+    let tag = HashTag::for_profile("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3");
+    let mut tr_prove_v1 = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    let mut c_prove_v1 = Coins(ZkRng::new(0x7102, OPENING_PROFILE.as_bytes()));
+    let proof_v1 = tower_v1
+        .prove_attached_with_all_backends(
+            &sc,
+            &mut tr_prove_v1,
+            &a_v1,
+            &h_v1,
+            &ntt,
+            &mut c_prove_v1,
+            &CpuWideOracleCommitter,
+            &CpuWideRowEncoder,
+            &super::CpuRowFoldBackend,
+        )
+        .unwrap();
+
     let mut tr_prove = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
     let mut c_prove = Coins(ZkRng::new(0x7102, OPENING_PROFILE_V2.as_bytes()));
     let proof_v2 = tower_v2
@@ -971,13 +987,17 @@ fn d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal() {
         .unwrap();
     assert_eq!(tr_ver.state(), tr_prove.state());
 
-    // Cross-rule refusal: v2 proof under v1 tower must fail
+    // Cross-rule refusal in both directions: v2 proof under v1 tower AND v1 proof under v2 tower must fail
     let mut tr_cross = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
     assert!(tower_v1
         .verify_attached(&sc, &mut tr_cross, a_v2.root(), h_v2.root(), &proof_v2, &ntt)
         .is_err());
+    let mut tr_cross_rev = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_cross_rev, a_v1.root(), h_v1.root(), &proof_v1, &ntt)
+        .is_err());
 
-    // Tamper refusal: mutating an opened column word or salt must fail
+    // Tamper refusal: mutating an opened column word, salt, or path node must fail
     let mut bad_word = proof_v2.clone();
     bad_word.first.old_columns[0].a.words[0] = bad_word.first.old_columns[0].a.words[0].add(Fp::ONE);
     let mut tr_bad_w = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
@@ -990,5 +1010,12 @@ fn d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal() {
     let mut tr_bad_s = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
     assert!(tower_v2
         .verify_attached(&sc, &mut tr_bad_s, a_v2.root(), h_v2.root(), &bad_salt, &ntt)
+        .is_err());
+
+    let mut bad_path = proof_v2.clone();
+    bad_path.first.old_columns[0].a.path[0][0] ^= 1;
+    let mut tr_bad_p = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_bad_p, a_v2.root(), h_v2.root(), &bad_path, &ntt)
         .is_err());
 }

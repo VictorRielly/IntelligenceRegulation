@@ -3295,7 +3295,7 @@ fn the_draw_accounting_assertions_are_still_blocked_on_the_generators_accessor()
 /// — and the three `cfg(test)` modules that WRITE a retained bundle, because
 /// a retained capture counts as publishing and its digests are call sites
 /// like any other.
-const CALL_SITES: [(&str, &str, usize, &str); 33] = [
+const CALL_SITES: [(&str, &str, usize, &str); 34] = [
     // W16B6J (2026-11-30): the joint classifier boundary's layout-binding
     // statement digest (`joint_boundary.rs:67`, `bind_root`), absorbed as
     // `joint-boundary-statement` followed by `joint-boundary-root` before any
@@ -3316,6 +3316,7 @@ const CALL_SITES: [(&str, &str, usize, &str); 33] = [
     // of the memo, done by the endpoint's owner outside any proof)
     ("src/private_block/token_io.rs", "hash_columns_keyed(", 1, "P2 recomputed by the token endpoint's OWNER (owner check, D25 T5): the column digests under the profile's column key, outside the proof"),
     ("src/private_block/token_io.rs", "salt_leaf_keyed(", 1, "P3 recomputed by the token endpoint's OWNER: the salted leaves under the profile's leaf key, outside the proof"),
+    ("src/private_block/token_io.rs", "hash_columns_salted_keyed(", 1, "P2+P3 (D109) recomputed by the token endpoint's OWNER under SaltedColumn: single-query salted leaves H_leaf(salt || col_bytes) under the profile's leaf key, outside the proof"),
     ("src/private_block/token_io.rs", "MerkleTree::build_keyed(", 1, "P4 recomputed by the token endpoint's OWNER: the tree under the profile's node key, outside the proof"),
     // TK4-TK6: the token-I/O run's public statement, calibration and schedule
     ("src/private_block/token_io/run.rs", "blake3::Hasher::new(", 3, "TK4-TK6 — the token-I/O run's public statement digest (31-byte literal, block, embedding and head digests), its calibration digest (32-byte literal, model identity, profile digest) and its schedule digest (33-byte literal, framed lines), all unkeyed"),
@@ -3392,7 +3393,7 @@ const CALL_SITES: [(&str, &str, usize, &str); 33] = [
 
 /// Hash entry points the scan looks for. Anything matched must be classified
 /// by [`CALL_SITES`]; anything not in this list is not a hash call at all.
-const ENTRY_POINTS: [&str; 22] = [
+const ENTRY_POINTS: [&str; 23] = [
     "blake3::hash(",
     "blake3::Hasher::new(",
     "blake3::Hasher::new_keyed(",
@@ -3410,6 +3411,7 @@ const ENTRY_POINTS: [&str; 22] = [
     // check (before it, no lane file called them and the scan did not look)
     "hash_columns_keyed(",
     "salt_leaf_keyed(",
+    "hash_columns_salted_keyed(",
     "MerkleTree::build_keyed(",
     // A21 (efficiency plan, 2026-11-06): BLAKE3's tree API (`blake3::hazmat`), which
     // D2's parallel form calls, and the in-tree SHA-256 (its round instruction and

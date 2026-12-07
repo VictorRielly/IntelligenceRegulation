@@ -448,30 +448,24 @@ fn salted_v2_records(c: &mut Corpus) {
     const JV2_8B: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3";
 
     let tags = [
-        ("jv2_shield", HashTag::for_profile_salted(JV2_SHIELD)),
-        ("jv2_8b", HashTag::for_profile_salted(JV2_8B)),
-        ("rungg_v2", HashTag::for_profile_salted(RUNG_G)),
+        ("jv2_shield", HashTag::for_profile(JV2_SHIELD)),
+        ("jv2_8b", HashTag::for_profile(JV2_8B)),
     ];
     for (name, t) in &tags {
+        assert_eq!(t.leaf_rule(), zkp_core::hashtag::LeafRule::SaltedColumn);
         tag_line(c, name, t);
     }
 
-    // Standalone v2 single-query salted leaves + specific mismatch checks against v1 two-step leaves,
-    // node-keyed 64-byte hashes (for 4-entry columns), and reversed (col || salt) order.
+    // Standalone v2 single-query salted leaves + specific mismatch checks against v1 two-step leaves
+    // (on the exact same keys), node-keyed 64-byte hashes (for 4-entry columns), and reversed (col || salt) order.
     for (name, t) in &tags {
-        let prof = match *name {
-            "jv2_shield" => JV2_SHIELD,
-            "jv2_8b" => JV2_8B,
-            _ => RUNG_G,
-        };
-        let v1 = HashTag::for_profile_with_leaf_rule(prof, zkp_core::hashtag::LeafRule::TwoStep);
         for (rows, seed) in [(1usize, 11u64), (3, 12), (4, 13), (9, 14), (40, 15)] {
             let salt: [u8; 32] = gen_bytes(200 + seed, 32).try_into().unwrap();
             let col: Vec<Fp> = (0..rows as u64)
                 .map(|i| Fp::new((seed * 1_000_003 + i).wrapping_mul(0x9E37_79B9_7F4A_7C15) % P))
                 .collect();
             let v2_leaf = pcs::leaf_for_column(&col, &salt, t);
-            let v1_leaf = pcs::leaf_for_column(&col, &salt, &v1);
+            let v1_leaf = pcs::salt_leaf_keyed(&column_digest(&col, t.column_key()), &salt, t.leaf_key());
             assert_ne!(v2_leaf, v1_leaf);
             c.line(format!("MSLEAF {name} {} {} {}", hex(&salt), fp_csv(&col), hex(&v2_leaf)));
             c.line(format!("MSLEAF_V1 {name} {} {} {} {}", hex(&salt), fp_csv(&col), hex(&v1_leaf), hex(&v2_leaf)));
@@ -496,12 +490,14 @@ fn salted_v2_records(c: &mut Corpus) {
     }
 
     // Full v2 PCS openings (positive + tampered negative items + cross-rule refusal)
-    for (name, profile, log_cols, inv_rate, q, seed) in [
-        ("jv2_shield", JV2_SHIELD, 4u32, 4usize, 12usize, 41u64),
-        ("jv2_8b", JV2_8B, 5, 2, 20, 42),
+    const JV1_SHIELD: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
+    const JV1_8B: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/2";
+    for (name, profile, v1_profile, log_cols, inv_rate, q, seed) in [
+        ("jv2_shield", JV2_SHIELD, JV1_SHIELD, 4u32, 4usize, 12usize, 41u64),
+        ("jv2_8b", JV2_8B, JV1_8B, 5, 2, 20, 42),
     ] {
-        let tag = HashTag::for_profile_salted(profile);
-        let v1_tag = HashTag::for_profile_with_leaf_rule(profile, zkp_core::hashtag::LeafRule::TwoStep);
+        let tag = HashTag::for_profile(profile);
+        let v1_tag = HashTag::for_profile(v1_profile);
         let p = PcsParams { log_cols, inv_rate, num_col_checks: q };
         let n = p.cols();
         let nn = p.enc_cols();

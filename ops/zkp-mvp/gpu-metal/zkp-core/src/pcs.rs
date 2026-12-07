@@ -2008,14 +2008,25 @@ mod tag_tests {
 
     #[test]
     fn d109_salted_column_leaf_differs_from_v1_and_node_and_matches_tiled() {
-        let v1_tag = HashTag::for_profile(RUNG_G);
-        let v2_tag = HashTag::for_profile_salted(RUNG_G);
+        const SHIELD_V1: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
+        const SHIELD_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
+        let v1_tag = HashTag::for_profile(SHIELD_V1);
+        let v2_tag = HashTag::for_profile(SHIELD_V2);
+        assert_eq!(v1_tag.leaf_rule(), crate::hashtag::LeafRule::TwoStep);
+        assert_eq!(v2_tag.leaf_rule(), crate::hashtag::LeafRule::SaltedColumn);
         // 4 canonical Fp words -> 32 bytes, so salt || col_bytes is 64 bytes (same length as a Merkle node!)
         let col = vec![Fp::new(3), Fp::new(5), Fp::new(7), Fp::new(11)];
         let salt = [0x42u8; 32];
         let v1_leaf = leaf_for_column(&col, &salt, &v1_tag);
         let v2_leaf = leaf_for_column(&col, &salt, &v2_tag);
         assert_ne!(v2_leaf, v1_leaf, "v2 salted leaf must differ from v1 two-step leaf");
+        // Also distinct from two-step hashing even under the exact same leaf key.
+        let two_step_same_key = salt_leaf_keyed(
+            &hash_column_keyed(&col, v2_tag.column_key()),
+            &salt,
+            v2_tag.leaf_key(),
+        );
+        assert_ne!(v2_leaf, two_step_same_key, "v2 salted leaf must differ from two-step on same keys");
 
         let col_bytes: Vec<u8> = col.iter().flat_map(|v| v.to_bytes()).collect();
         let rhs: [u8; 32] = col_bytes.try_into().unwrap();
@@ -2036,13 +2047,15 @@ mod tag_tests {
 
     #[test]
     fn d109_salted_column_round_trip_tamper_and_cross_rule_refusal() {
+        const SHIELD_V1: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
+        const SHIELD_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
         let p = tparams();
         let n = p.cols();
         let ntt = NttTables::new(8);
         let zk = ZkOpts::standard(&p);
         let d = vals(19, 3 * n);
-        let v1_tag = HashTag::for_profile(RUNG_G);
-        let v2_tag = HashTag::for_profile_salted(RUNG_G);
+        let v1_tag = HashTag::for_profile(SHIELD_V1);
+        let v2_tag = HashTag::for_profile(SHIELD_V2);
 
         // Same seed draws identical pads & salts under v1 and v2
         let mut r1 = ZkRng::new(91, b"d109-pcs-test");

@@ -373,7 +373,9 @@ impl Role {
         match leaf_rule {
             LeafRule::TwoStep => HashTag::for_profile(&format!("{OPENING_PROFILE}/{role}")),
             LeafRule::SaltedColumn => {
-                HashTag::for_profile_salted(&format!("{OPENING_PROFILE_V2}/{role}"))
+                let tag = HashTag::for_profile(&format!("{OPENING_PROFILE_V2}/{role}"));
+                debug_assert_eq!(tag.leaf_rule(), LeafRule::SaltedColumn);
+                tag
             }
         }
     }
