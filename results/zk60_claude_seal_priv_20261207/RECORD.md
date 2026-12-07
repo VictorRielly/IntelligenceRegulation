@@ -663,7 +663,8 @@ Left about 3,400-5,500; revised total about 8,000-10,100.
 
 - Agent names in comments (J10 audit, PII_OR_AGENT_LEAK): comment-only rewording in DeployedV2 (lines 9, 98),
   JDagWitnessObstructions (26: the record path, now "the privacy lane record"), LeafRuleExec (71, 81), LeafRuleProver
-  (10), QLStart (4), V2ChainFacts (9): "Neon's X" now reads "the D109 X". Gate `spriv-g24`; commit in the log entry.
+  (10), QLStart (4), V2ChainFacts (9): "Neon's X" now reads "the D109 X". Gate `spriv-g24` PASSED (AXIOMS OK; log SHA-256
+  `7ce7b20b5aeca962e9754196ce35421e2808445bd982ade53bdcf0471bbd911a`); commit `7363653c0`.
   A scan of all my JPrivacy files finds no other agent name.
 - IN-C/OUT-C alpha order: the Rust refuses right after the draws, before any H data is built
   (`hashline/src/private_block/token_io/stage_in_c.rs:407-409`, `stage_out_c.rs:641-643`). S's `jIncSlotProve` /
