@@ -10,9 +10,9 @@ Inner node hashing (`hashPair`) and path climbing (`foldPath` / `verifyPath`) ar
 What is proved (only `propext`, `Classical.choice`, `Quot.sound`):
 * `saltColBytes_length` and `saltColBytes_length_ne_47`: the leaf payload has `32 + 8 * col.length` bytes
   (never `47`, separating it by length from 47-byte transcript squeezes).
-* `splitSaltCol_append`, `saltedColLeafQ_inj`, `saltedColLeaf_binding_of_inj`, `saltedColLeaf_binding_local`,
-  and `saltedColLeaf_collision`: the encoding `(salt, col) ↦ salt ‖ colBytes col` is injective via an explicit decoder,
-  so under a collision-free hash function two equal leaves have equal salts and equal columns (and equal column bytes).
+* `splitSaltCol_append`, `saltedColLeafQ_inj`, `saltedColLeaf_binding_local`, and `saltedColLeaf_collision`:
+  the encoding `(salt, col) ↦ salt ‖ colBytes col` is injective via an explicit decoder, so equal v2 leaves either
+  have equal salts and equal columns (and equal column bytes) or exhibit an explicit collision of `H`.
 * `SaltedMerkleEnc`: one-query Merkle encoding model (`leafQ : S → Col → Q`, `nodeQ : D → D → Q`), with `Opens`,
   `openOC` (`h + 1` queries), `opens_collision`, and random-oracle binding (`merkle_binding` and `merkle_binding_pair`,
   probability at most `collBound (q + 2 * (h + 1)) D`).
@@ -95,14 +95,6 @@ theorem saltedColLeaf_binding_local (H : HIn → Dig) (tag : MTag) {s₁ s₂ : 
     s₁ = s₂ ∧ c₁ = c₂ ∧ colBytes c₁ = colBytes c₂ := by
   have ⟨hs, hc⟩ := saltedColLeafQ_inj tag (hnocoll heq)
   exact ⟨hs, hc, congrArg colBytes hc⟩
-
-/-- **Leaf binding (collision-free oracle)**: if `H` has no collisions (`Function.Injective H`), two equal v2 leaves
-have equal salts, equal columns, and equal column bytes. -/
-theorem saltedColLeaf_binding_of_inj (H : HIn → Dig) (tag : MTag) (hinj : Function.Injective H)
-    {s₁ s₂ : Dig} {c₁ c₂ : List Fp}
-    (heq : saltedColLeaf H tag s₁ c₁ = saltedColLeaf H tag s₂ c₂) :
-    s₁ = s₂ ∧ c₁ = c₂ ∧ colBytes c₁ = colBytes c₂ :=
-  saltedColLeaf_binding_local H tag (fun h => hinj h) heq
 
 /-- **Deterministic leaf collision**: equal v2 leaves with differing salts or columns exhibit an explicit collision of
 `H` at the two leaf inputs. -/
