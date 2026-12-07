@@ -1170,3 +1170,71 @@ bundle: `hR_hd`/`hT_hd` listings' `hrep`/`hposN` (the tower listing is now `runH
    `CBIO.cbHcsIOW`).
 3. The IN-C covers at `epxOpsS` with `InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS` (gives `hJ`), census data,
    `hSide`; then the bundle at S with its constructor posted.
+
+## Session 19
+
+Merged `claude/seal-red` twice (first as `96812cb79`: `CenVerSJ`, `CenLat*SJ`, `hLaterJ_instS`, `CenAuSJ`, `CenFjOCSJ`,
+`CenFjChSJ`, `CenFjBadSJ`; then fast-forward to `7b81ed0b9`: `CenFjEvSJ`, `CenFjSubSJ`, `CenFjInstSJ`, `CenCenSJ`,
+`CenCenTSJ`, gate sred-g34); the main line had nothing new; no conflict. No Lean file added this session (both
+coordinator checks first, as briefed; check (B) stops the construction).
+
+### Check (A): FINDING 22's gate does not make the cover vacuous where it matters (by argument; Lean pending)
+
+Where empty rung heads are harmless: `hcovL`, `hpfx`/`HpfxTJ`, `hdis` are prefix-closed (empty heads satisfy them
+trivially and only drop chains); `heFst`/`heLat`, `hTwF`/`hTwL`, `hℓr` are upper bounds (empty heads only lower the
+sums). Where they are NOT harmless: the bundle fields `hcFirst` and `hcLater` (`TwinJTT.J7FixedStmtVerifyDataTT`) must
+produce the rung window's event on `RunAcc ∧ bad`; their constructors read the rung heads (`FirstCtAsm.hcFirst_jB`'s
+`GdLen` asks `a₃ < |chain of the .first heads|`, its `hbat` and `MsgIn` read that chain; `LaterEvW.hcLater_jB` reads the
+`.later` heads). So the gate must hold on every run the bound counts (route 1); route 2 does not apply.
+
+Route 1 holds, by the run's FIXED operation counts (`JRunHdr`), given the pass-to-trace bridge that the `hBr` producer
+needs anyway (on a `JTrace T` of an accepted run the pass decodes T's frames and its loop state before block `k`
+carries `Rt.preOps mS T k`; no producer in the tree yet, as recorded in session 13). At `lo := WdOkJ.loJ`,
+`hi := WdOkJ.hiJ`, `nB k ≥ jBlkLen … k`, `R := fun _ => false`:
+1. `lo k ≤ |JOut_k|`: `jpre_length` (equality, `= JRt.hdrLen bl k`);
+2. `NBo j` for `j < k` and 3. frame operations `≤ nB k`: block `j` decoded (`JOut_j` nonempty), its frame and tower
+   operations are a part of `jBlkOps j`, whose count is `jBlkLen j` (`blockRun_ops_length`);
+4. `|per-block_k| + 2 ≤ hi k`: `|per-block_k| = |preOps (k+1)|`, so `+ 2 = hdrLen (k+1) = hiJ k` (`jpre_length` at
+   `k + 1 ≤ blocks`, the last block included);
+5. fits: every operation within `L` (`jpre_fit` with `hfitB`) and nothing rekey-shaped at `fun _ => false`.
+Planned Lean form: `gateR_of_trace` next to the `hBr` producer, with the accepted-run fixture (`rungHdG ≠ []`) and the
+honest-run evaluation at `loJ`/`hiJ`. Not built this session. No finding; the conditional is the `hBr` bridge.
+
+### Check (B): FINDING 23 (logged this session): no single rekey predicate serves the bundle
+
+The bundle has ONE `Rm` (`J7FixedStmtVerifyDataTT.Rm`, the forest `ForestJ.forestJ Rm Ks L`, every window, `GtJ`).
+A 32-byte absorb under label `l` fits the forest as a plain item only if `Rm l = false` and as a hand-off link
+(`NIt.rekey`) only if `Rm l = true`. Two parts of the planned bundle need opposite values on the same three labels
+`b6b-outer-state`, `b6b-tower-parent`, `b6b-native-rung-parent`:
+- **false needed**: the rung heads (`RungHdJ.rungHd`/`rungHdG`: the record's first item is the plain absorb
+  `b6b-native-rung-parent` of the plan digest; `liftF` stops at the first item that does not fit, so under `rekeyR`
+  the heads are `[]` on EVERY run, `RungFitJ.fxPar_fail`), `RungTr`/`hcovL` (`ctx_fits`, `anchor_fits`), `MsgIn`
+  (`absAtR` reads only plain absorbs), and `hcFirst_jB`'s `GdLen` (heads past `a₃`).
+- **true needed**: `hcFirst_jB`'s `hbat` (the `c_T` BAT member alive) as produced by `FirstCtBat.hbat_jB` →
+  `FirstCtCarry.batCt_carry` on `LaterChainA.batChain_JVA`, which carries aliveness from v1's NEST chain (the run
+  through the bind, then the three hand-offs as `rekey` links, then the tower): premises `hfA`/`hfC`/`hfF`
+  (`NIt.Fits R L (.rekey (some kOpen) _ l)`), restated in `FinJ4F.hcFirst_of_bat_jB`'s `hBatData`. These are only
+  demanded on `RunAcc ∧ evFirst ∧ ¬ bndOf ∧ ¬ XwF`, which is not contradictory, so they cannot hold vacuously.
+So `hcFirst_of_bat_jB` cannot be instantiated at the twin pass under any single predicate (its own `hgl`/`hmsg` need
+false, its `hBatData` true). Elsewhere: `rekeyR` is used only in `JTowerSound/FitJ.lean` (no downstream user; its
+`fits_opItems`/`fits_stps` are generic and hold trivially at `fun _ => false`, `rk_fits` fails there and is needed only
+by the nest route); `hcLater`'s route (`LaterEvW`, `LaterCov*`) has no rekey premise; the joint census forest uses its
+own `R_J := fun _ => false`. Constant untouched. Options:
+- (a) RECOMMENDED: `Rm := fun _ => false` everywhere (`RmPins` holds, the gate's fits hold on honest and accepted runs);
+  replace `hbat`'s producer by a forest-native one: `rdAlive` of `batCt` on the tower root `cT` read from the twin
+  pass's tower record (the tower is ONE fresh chain on `cT`, FINDING 21's design), i.e. twins of `LaterChainA.batChain_JV(A)`
+  and of `hbat_jB` without the nest prefix, and `hcFirst_of_bat_jB`'s `hBatData` without the three rekey fits and the
+  nest head count. Estimate 600-1200 lines (`LaterChainA` 373, `FirstCtCarry` 237, `FirstCtBat` 491 lines today).
+- (b) Keep `rekeyR`: rung heads as nest continuations with `rekey` items and the plan/anchor trace-back read through
+  rekey links; changes `CtInWR.ctInWR` (the D108 ruling's predicate, a bundle field shape), `RungTr`, `TermW`,
+  `MsgIn`; larger, and reopens a ruled design.
+- (c) Two forests (one per predicate) in one bundle: the bundle has one `Rm` and one chain encoding; a new bundle
+  shape and new port lemmas; not recommended.
+
+## Plan for the next session
+
+1. FINDING 23's ruling. Under (a): the forest-native `hbat` (twins of `batChain_JVA`, `hbat_jB`, `hcFirst_of_bat_jB`
+   at `Rm := fun _ => false`).
+2. Check (A)'s Lean form with the `hBr` bridge: `gateR_of_trace`, the accepted-run fixture, the honest evaluation.
+3. Then the briefed list: `b4` at S's `jcBi4R` (`hPb`), `hBr`/`hcsIO`, IN-C covers with `InSat`, census data (the
+   reduction lane's `CenCenTSJ.J7CensusTS`/`cenJL_le` is gated), `hSide`, the tower listing's `hrep`/`hposN`, the bundle.
