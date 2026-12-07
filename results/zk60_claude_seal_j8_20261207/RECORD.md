@@ -1179,3 +1179,59 @@ deep recursion at 19.8 GiB; the abstract lemmas `jStRoute_some_of` / `jStRoute_n
    reuses the IN-C kind-4 family; premise list).
 
 - Session 17: `6dcc19071` + root `c5b0363c6` (sj8-g48); `0c9b75f66` + root `036aaf57c` (sj8-g49).
+
+## Session 18
+
+Main line merged at start (already up to date). `claude/seal-tow` / `claude/seal-priv` not merged before the item-4
+pieces below (see the plan).
+
+### Item 4: route clauses and selected-slot conjuncts DONE (all three stages)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `d521f9d8c` (+ root `f9295eb59`) | `RouteBlkJ` | sj8-g50 PASSED (1,408 modules, 1,325 in the axioms scope, AXIOMS OK, 591 NV witnesses; SHA-256 `8fd8057a4baa3722…`) | block route clause |
+| `3439997db` (+ root `fe571ec50`) | `SelCheckJ`, `BlkSelJ` | sj8-g51 PASSED (1,410 modules, 1,327 in the axioms scope, AXIOMS OK, 593 NV witnesses; SHA-256 `35d9638b2a3a9236…`) | generic `checkSelected` / census record / `take`; block selected-slot conjuncts |
+| `67d1e5016` (+ root `00195af66`) | `OutcSelJ`, `IncSelCJ` | sj8-g52 PASSED (1,412 modules, 1,329 in the axioms scope, AXIOMS OK, 595 NV witnesses; SHA-256 `b54779394a64e0d9…`) | OUT-C and IN-C selected-slot conjuncts |
+
+- `RouteBlkJ`: `cursor_recs_canon` (recorded draws canonical along `proveSlotCursor`, by `advance_rec` +
+  `chalVec_canon`), `jBga_canon` (`β`, `α` are drawn challenges), `routeOk_snoc`, `blkIo_define_ok` (IO slots 21 / 22:
+  `nonzero = []`, so `defineS` accepts wherever `HistCanon`; the table list routes by `io_tabs`), **`blk_route_J`**,
+  **`blk_route_cursor`** (`hBlkDet`'s route conjunct, at every cursor reached from the empty start, no premise beyond
+  `ShieldU1Run`). With `RouteIncJ` / `RouteOutJ` all three route clauses hold at J.
+- `SelCheckJ` (generic): `slotProve_out`, `ownSlotData_terms_sel`, `jSlotClaims_snoc_rec` (one record, the last lane
+  table's, at ordinal `privTabCount l`), `siteClaimOk_of_record` (unit slice at offset `0`, canonical point, the slot's
+  checked `e` (canonical, `≠ 0`, `≠ 1`) give `cd ≠ 0`, `cm ≠ 0` in the field, so `SiteClaimOk n n`), `pushAll_single`,
+  `SelShape`, **`checkSelected_of_prove`** (an accepted owned slot passes `checkSelected`, emits its one record, and the
+  record passes `SiteClaimOk` at a canonical pair), `cursor_pairs`, `takes_zero`, `takes_succ`, **`take_at_cursor`**,
+  `sourcePlane_length`.
+- `BlkSelJ`: `slotData_terms_len` (one private word per private table), `pair_getD_canon`, `io_coords`
+  (IO table point `ρ_0 .. ρ_18`), `blk_selShape`, `blk_takes21` / `blk_takes22`, **`blk_sel_J`**.
+- `OutcSelJ`: `outc_selShape` (`outcDefIO_ok`: `Inp` table, log 19, verdict-row fixed bits then `ρ_0 .. ρ_11`),
+  **`outc_sel_J`**.
+- `IncSelCJ`: `inc_selShape` (where `incDefQZC` accepts: `Out` table, log 19, `ρ_5 .. ρ_11` then `r_emb` = head draws
+  `3 .. 14`), **`inc_sel_J`**.
+
+Premises of the selected-slot conjuncts, classified: `ShieldU1Run P.statement` (public fact, blocks), `hEmb :
+P.embeddingFold = embFoldL P.statement.inp` (public fact, IN-C), `PairsCanon s.prepared` (sampler fact: the sampled
+pairs are canonical words), IN-C head `ch.length = 15` and canonical (both hold at the head: `incHeadDraws = 15`,
+`chalVec_canon`; to be discharged at assembly). Nothing in "other". No new probability term.
+
+Status of `hCur` (`HonestCursorJG2`) at the sample: LoopArithmetic + `mTrue` (sessions 13-16), all three route
+clauses, all three selected-slot conjunct groups: PROVED. Still OPEN: the post-loop facts of each stage (`fs` length,
+`mTrue` at the end, `ClaimTrue` of the accumulated claims, claim counts, `auditClaims` / `openingGroupsAt`, block
+`openingInput`), and the assembly. `TowerClaimsJ` OPEN.
+
+### Plan (after session 18)
+
+1. Item 4, post-loop facts per stage (IN-C, OUT-C, blocks), then assemble `HonestCursorJG2` at the sample from
+   `blk_route_cursor` / `inc_route_forall` / `outc_route_J`, `blk_sel_J` / `inc_sel_J` / `outc_sel_J`, the
+   LoopArithmetic pieces; IN-C head facts (`ch.length = 15` from `incHeadDraws`, `chalVec_canon`); `PairsCanon` of the
+   sampler's source. Then `TowerClaimsJ`, the remaining public pins.
+2. Item 5: merges DONE (`f91e81c43` `claude/seal-priv` at `871ed14c7`, `8c70c8819` `claude/seal-tow` at `d101b8ebb`,
+   no conflict; merged tree sj8-g53 PASSED: 1,479 modules, 1,396 in the axioms scope, AXIOMS OK, 662 NV witnesses;
+   SHA-256 `d1cdc8e75dbde9c6…`). Next: the bridge `jBlkTabBad = false → blkU1AlphaBad = false` (via
+   `BlkTabBadJ.foldWd_mem_badJ`, `BlkWireJ.blkAlphaBad_false`; `LeafRuleRunC.tabBadAt` at `shdU1_layer` /
+   `shdU1_blkPub` under `ShieldU1Run`), the kind-4 reuse check at S, the final theorem at S (privacy lane's
+   QLDrive / QLEmit interface), the premise list.
+
+- Session 18: `d521f9d8c` + root `f9295eb59` (sj8-g50); `3439997db` + root `fe571ec50` (sj8-g51); `67d1e5016` + root `00195af66` (sj8-g52); merges `f91e81c43`, `8c70c8819` (sj8-g53).
