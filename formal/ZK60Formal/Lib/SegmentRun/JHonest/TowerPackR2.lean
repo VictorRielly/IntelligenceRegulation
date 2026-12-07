@@ -12,7 +12,7 @@ native extent, and `expandR lr` restores the native openings. This is `PackTotal
   writer's byte bound and round trip (`RetainedFrontier`'s, with the generic leaf);
 * **`pack_totalR`**.
 
-At `lrV1` every definition here is the v1 one (`payloadLeafR_v1`); at `lrV2` the leaf is Neon's single salted query.
+At `lrV1` every definition here is the v1 one (`payloadLeafR_v1`); at `lrV2` the leaf is the D109 single salted query.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/

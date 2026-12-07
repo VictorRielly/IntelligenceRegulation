@@ -6,7 +6,7 @@ The only place the leaf enters an honest tower commitment is the column leaf of 
 `ProverCommit` and `TowerColumn` prove at the v1 leaf:
 
 * `commitRowsWithR_v1`, **`commitRowsWithR_v2`**, **`authenticateR_v2`**: at `lrV1` the twin is the v1 commitment; at
-  `lrV2` it is Neon's single-query salted commitment `ProverCommitSalted.commitRowsWithS` and its column check is
+  `lrV2` it is the D109 single-query salted commitment `ProverCommitSalted.commitRowsWithS` and its column check is
   `authenticateSalted` (definitional);
 * `commitRowsWith_totalR`: every row set passing the public layout checks commits, at any leaf rule;
 * `committed_column_verifiesR`: every opening of a committed tree authenticates under the same rule;
@@ -39,12 +39,12 @@ theorem commitRowsWithR_v1 (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (u
     (salts : ℕ → Dig) : commitRowsWithR lrV1 H tags s uWords src salts = commitRowsWith H tags s uWords src salts :=
   rfl
 
-/-- **At `lrV2` the twin is Neon's single-query salted commitment.** -/
+/-- **At `lrV2` the twin is the D109 single-query salted commitment.** -/
 theorem commitRowsWithR_v2 (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (uWords : ℕ) (src : SourceRows)
     (salts : ℕ → Dig) : commitRowsWithR lrV2 H tags s uWords src salts = commitRowsWithS H tags s uWords src salts :=
   rfl
 
-/-- **At `lrV2` the column check is Neon's `authenticateSalted`.** -/
+/-- **At `lrV2` the column check is the D109 `authenticateSalted`.** -/
 theorem authenticateR_v2 (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (root : Dig) (pos : ℕ) (c : Col) :
     authenticateR lrV2 H tags s root pos c = authenticateSalted H tags s root pos c := rfl
 
@@ -132,7 +132,7 @@ theorem committed_column_verifiesR (lr : LeafRule) (H : HIn → Dig) (tags : Rol
     simp only [verifyColumnR, verifyPath, hlen, hvc, decide_true, Bool.and_self, Bool.true_and, decide_eq_true_eq]
     exact hroot
 
-/-- **The v2 instance of `committed_column_verifiesR`** is Neon's statement over `commitRowsWithS` and
+/-- **The v2 instance of `committed_column_verifiesR`** is the privacy lane's statement over `commitRowsWithS` and
 `authenticateSalted` (`ProverCommitSalted.committed_column_verifies_salted`). -/
 theorem committed_column_verifies_v2 (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (uWords : ℕ)
     (src : SourceRows) (salts : ℕ → Dig) (o : OracleData) (pos : ℕ)
@@ -165,7 +165,7 @@ theorem honest_openingR (lr : LeafRule) (H : HIn → Dig) (tags : Role → MTag)
   rw [TowerColumn.opening_words o pos col ho, (commitRowsWith_rowsR lr H tags s uWords src salts o hc).1, List.map_map]
   rfl
 
-/-- **The v2 instance**: an honest opening of Neon's single-query salted commitment authenticates under
+/-- **The v2 instance**: an honest opening of the D109 single-query salted commitment authenticates under
 `authenticateSalted`. -/
 theorem honest_opening_salted (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (uWords : ℕ)
     (src : SourceRows) (salts : ℕ → Dig) (o : OracleData) (pos : ℕ)

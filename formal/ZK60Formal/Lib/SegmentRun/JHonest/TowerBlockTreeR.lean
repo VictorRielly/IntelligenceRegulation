@@ -154,7 +154,7 @@ theorem honest_treeR (lr : LeafRule) (H : HIn → Dig) (tags : Role → MTag) (s
     simp only [guard, hq', if_true]
     rfl
 
-/-- **The v2 instance**: Neon's single-query salted commitment `ProverCommitSalted.commitRowsWithS` is a consistent
+/-- **The v2 instance**: the D109 single-query salted commitment `ProverCommitSalted.commitRowsWithS` is a consistent
 tree at the v2 leaf (`lrV2`: leaf `H(tag.leaf; salt ‖ column bytes)`), its top the root, its columns the openings. -/
 theorem honest_tree_salted (H : HIn → Dig) (tags : Role → MTag) (s : Shp) (uWords : ℕ) (src : SourceRows)
     (salts : ℕ → Dig) (o : OracleData)
