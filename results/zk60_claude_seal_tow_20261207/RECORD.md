@@ -170,3 +170,47 @@ for `ProverCommitSalted`'s v2 oracle. The rest of the tower lane's proofs are ge
   imports; `392519ff8` TowerWire + TowerJointTower (stow-g8), `350a3ca13` root imports.
 - Session 4: merge `26f590284`; `709754692` TowerBlockCol + TowerFirstBlock (stow-g9), `1918d7fae` root imports;
   `3b6a9201b` TowerBlockTree + TowerBlockExtent + TowerBlockWire + TowerBlockTower (stow-g10), `98fdf6384` root imports.
+
+## Session 5: tower completeness at J v2 (D109), any leaf rule
+
+Merged `claude/seal-priv` at `e134b44c3` (merge `c416f4bde`, clean) and again at `d8b4811c5` (merge `abfa03222`,
+clean; S fixes: pinned v2 keys `DeployedV2Keys.JV2KeysPinned`, source pads as coins; the `LeafRule` spine files
+`LeafRuleExec` / `LeafRuleProver` / `LeafRuleRun` unchanged).
+
+Method. The privacy lane's twins (`authenticateR lr`, `commitRowsWithR lr`, `replayR lr`, `verifyBaseR lr`,
+`firstJointR lr`, `firstBlockReplayR lr`, `towerVerifyR lr`, `proveLaterR lr`, `produceJointTowerR lr`,
+`produceBlockTowerR lr`, `packR lr` / `expandR lr`, `towerStepR lr`, `algorithmsR lr`) differ from v1 only in the leaf.
+Every tower-lane lemma whose statement mentions one of them was restated with the twin and the original proof (a
+mechanical substitution, checked module by module); lemmas that do not mention the leaf are reused unchanged. The
+leaf genuinely enters only in four places, each proved generically: the tree's `leaf_eq` (`ConsistentTreeR`), the
+payload reader (`payloadLeafR_enc`), the commitment's nodes (`commitRowsWith_totalR`,
+`committed_column_verifiesR`), and `honest_treeR`'s leaf level.
+
+### Pieces (session 5)
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `b61791b52` | `JHonest/TowerPackR.lean` | stow-g11 PASSED (1,366 modules, 549 witnesses, 47,083 declarations, standard axioms) | **`ConsistentTreeR lr H tag D`** (leaf `lr.leaf H tag salt (colBytes col)`), the leaf-free half of `PackTotal` on it (`packCandidate_totalR`, sibling / parent readers); fixture: a depth-two tree at `lrV2` whose leaf differs from v1's |
+| `b61791b52` | `JHonest/TowerPackR2.lean` | stow-g11 | `payloadLeafR_enc`, `readInitialLevel_okR`, `expand_expectedCompactR`, `expand_within_native_extentR`, `expandR_of_packR`, **`pack_totalR`** (`LeafRuleProver.packR lr` total, within the extent, `expandR lr` restores); fixture + wrong-root negative control at `lrV2` |
+| `53c920deb` | `JHonest/TowerSpecR.lean` | stow-g12 (PASSED, 1,389 modules, 572 witnesses, 47,610 declarations, standard axioms) | acceptance conditions of the twins: `replay_eq_some_iffR`, `verifyBase_eq_some_iffR`, `towerVerify_ok_iffR`, `jointVerify_ok_iffR`, `laterChain_eq_some_iffR`, `firstJoint_eq_some_iffR`, `firstBlockReplay_eq_some_iffR`, `jointVerifyX_ok_iffR`, `laterCols` / `srcCols_isSome_iffR`, `authenticate_canonR` |
+| `53c920deb` | `JHonest/TowerCommitR.lean` | stow-g12 | `commitRowsWithR_v1`, **`commitRowsWithR_v2`** (= `ProverCommitSalted.commitRowsWithS`), **`authenticateR_v2`** (= `authenticateSalted`), `commitRowsWith_totalR`, **`committed_column_verifiesR`** (+ `committed_column_verifies_v2`), `commitRowsWith_rowsR`, **`honest_openingR`** (+ `honest_opening_salted`); fixture: a concrete v2 commitment whose opening authenticates |
+| `53c920deb` | `TowerLaterR`, `TowerBaseR`, `TowerFirstJColR`, `TowerFirstJointR`, `TowerWireR`, `TowerJointTowerR` | stow-g12 | twins: `proveLater_completeR`, `proveBaseLine_completeR`, `joint_colsR`, `jointFirst_completeR`, `laterOk_of_replayR` / `laterOk_of_firstJointR` / `baseOk_of_verifyBaseR`, `proveSuffix_completeR`, **`produceJointTower_completeR`** |
+| `53c920deb` | `TowerBlockColR`, `TowerFirstBlockR`, `TowerBlockTreeR`, `TowerBlockExtentR`, `TowerBlockWireR`, `TowerBlockTowerR` | stow-g12 | twins: `block_colsR`, `blockFirst_completeR`, **`honest_treeR`** (+ `honest_tree_salted` over `commitRowsWithS`), `honest_packR`, `payloadExtent_tailR`, `blockWire_completeR`, **`produceBlockTower_completeR`** |
+| `53c920deb` | `JHonest/TowerOkR.lean` | stow-g12 | `cfgAlgsR lr P` (= `LeafRuleRun.algorithmsR lr (shieldConfigR lr P) shdP_U shdP_hbij`), `BlkTowerOkKR`, `JointTowerOkKR`, **`TowerOkJKR lr P t0 s`**, `blkTowerOkK_holdsR`, `jointTowerOkK_holdsR`, **`towerOkJK_holdsR : ∀ lr P t0 s, TowerOkJKR lr P t0 s`**, **`towerOkJK_holds_v2`**, `towerOkJK_holds_v2_pinned` |
+
+Root imports in separate commits (`17c138c2e`, `a2099ae60`).
+
+### Status (session 5)
+
+Done: tower completeness at any `LeafRule` and any tags (`P.towerTags` arbitrary; the pinned v2 keys are an instance),
+with no premise beyond J8's own (a)-(c), instantiated at `lrV2`. Generic where the privacy lane's pending fixes act:
+pads and the sample are universally quantified (`s`), tags through `P`. `TowerOkJKR` mirrors `TowerOkJK` exactly with
+the leaf-generic producer; a J v2 assembly can take `towerOkJK_holdsR lrV2` as its `hTowerOk`. If the privacy lane
+changes `LeafRule`'s shape or the twins' argument order, the twins here are regenerated mechanically (the leaf-free
+lemmas are reused, so only statements mentioning the spine move).
+
+Not done (not in scope): `packOutR` totality (OUT-C retained groups, not used by the tower); `TowerOkJKR lrV1 ↔ TowerOkJK`
+(definitional in principle, not stated, to avoid a large kernel unfolding).
+
+- Session 5: merge `c416f4bde`; `b61791b52` TowerPackR + TowerPackR2 (stow-g11), `17c138c2e` root imports; merge
+  `abfa03222`; `53c920deb` 15 twin files + TowerOkR (stow-g12), `a2099ae60` root imports.
