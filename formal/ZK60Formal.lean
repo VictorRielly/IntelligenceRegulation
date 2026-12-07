@@ -1244,6 +1244,12 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutValidateHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockTowerSize
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockEncodeHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeHonest
+import ZK60Formal.Lib.SegmentRun.JHonest.HonestTowerInput
+import ZK60Formal.Lib.SegmentRun.JHonest.OutRetainedHonest
+import ZK60Formal.Lib.SegmentRun.JHonest.JStagePublicFacts
+import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkB
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverB1
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverB
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
