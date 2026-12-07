@@ -1152,3 +1152,68 @@ extractor, so the v1 file becomes an instance (`auLeaf_v1`), rather than a 10k-l
 3. The first rung: `FirstJointJCov` OC layer generic in `au` (see above), then `hFirstJ_inst_tight` at S.
 4. `J7CensusTS` (twin of `CenDataJT.J7CensusT`: `hF` at `replayR`/`verifyBaseR`, `hPre_w2` at `Vw2AS`, `X :=
    jointSrcFlat U (jointSrcVS …)`), `cenJL_le` at `RunG.εCenJ qa`; then the final theorem at SU.
+
+## Session 18
+
+Merged `claude/seal-j7` (`24127330c`: `FamLJ`, `TwinJTTS`, gate sj7-g36) at `257791ba7`; the main line had nothing new.
+
+### Item 1 (gated sred-g30): the verifier unfoldings at a leaf rule
+
+Gate sred-g30 PASSED (1509 source modules, 692 witnesses, AXIOMS OK 1425 modules / 51,052 declarations; output
+SHA-256 `9dea22303ee4a3cf385c61009f1d6eae952ba543365b2b4393f240f0e12a4645`), commit `e72272e51`, root imports
+`7a93d32f0` (root builds, sred-b25).
+
+- `JRunSoundClosure/CenVerSJ.lean`: **`laterChainR_eq_some_iff`**, **`jointVerifyR_ok_iff`**, **`replayR_eq_some_iff`**,
+  `laterColsR_isSome_iff`, `baseColAuthR`, `baseColOkR`, **`verifyBaseR_eq_some_iff`**, **`firstJointR_eq_some_iff`**,
+  `srcColsR_isSome_iff`, **`jointVerifyXR_ok_iff`**, `firstJointR_labeled`, **`jointTowerR_verifyDecoded`**,
+  **`iJTL_verify`** (J7's `iJTL lr V G` on decoding bytes IS `jointVerifyXR lr` at the attachment configuration).
+
+### Item 2 (later rungs): the generic layer gated (sred-g30), the layer at S checked
+
+Method: the v1 declarations are restated by a twin generator (scratch tooling, not committed) that substitutes the
+`LeafRuleExec` twins and the `CenVerSJ` unfoldings and copies each source section's opens, variables and local
+notations; `lr` is the first explicit argument, so every call site only gains `lr`. The leaf closure of
+`hLaterJ_inst` was computed from the tree (45 declarations; 8 already twinned in sessions 16-17).
+
+- Gated with item 1 (sred-g30), generic in `lr`: `CenLatSJ` (`laterColsR_fst`, `replay_outWR`, `gens_lenR`,
+  `nextT_execR`, `authenticateR_canon`, `verifyBaseR_ok_J2`, `lbase_execR`, `tgt_repR`, `RepPartsR`, `rep_partsR`,
+  **`lj_decR`**, `base_posR`); `CenLat2SJ` (`bp_alive_execR`, `lj_replayR`, `ljBP_execR`, **`ljSix_execR`**);
+  `CenLat3SJ` (`ljT_execR`, `ljSix_posR`, **`ljCoverJR`**).
+- At S (gate sred-g31, see below): `CenLatXSJ` (**`lj_linkS`**, **`side_w2S`**, **`side_w3S`**, **`side_baseS`**,
+  `vw2AS_oRd`, `hng_oRdS`, `lj_sidesS`, **`ljCoverXS`**); `CenLatJSJ` (`LaterRootQueriesS`, **`LaterFactsES`**,
+  **`W2GoodJS`**, **`joint_later_of_runTraceS`**, **`hLaterJ_instS`**: `Pr[RunAcc ∧ ¬ W2GoodJS]` at the rule-`lrV2`
+  families `iRL lrV2`, `iBTL lrV2`, `iJTL lrV2`, IN-C contract `RtIncL lrV2`, bounded by v1's `hLaterJ_inst` right-hand
+  side with `XwLS`). New named premises vs v1: the salted fits `32 + 8·lanes ≤ L` for W2, W3, BASE and BASE's mask
+  (public geometry; they hold at `L = 2^20`, `CenLatJSJ.fitsS_2p20`). No premise carries a conclusion; constant
+  unchanged.
+
+### Item 3 survey (first rung): where the authenticator enters `FirstJointJCov`
+
+Leaf closure of `hFirstJ_inst_tight` (computed from the tree): 30 declarations, ~3,270 lines, dominated by two single
+proofs, `firstJointOC_chain` (~1,090 lines) and `jointFirstBad_sub_ev_joint` (~1,340 lines). `jcAuthOC` occurs only in
+`jcSrcColsOC` (line 1027) and four facts about it: its run (`jcAuthOC_run`: `= authenticate`), its bound
+(`jcAuthOC_bounded`), `sqCount_jcAuthOC` (a leaf query is never a squeeze) and `jcAuthOC_openQs_mem` (an accepted
+column's Merkle queries are in its log). So the generic route is an **authenticator contract** for `au : TwRung.AuOC L`
+with those four facts as fields (each a public property of the authenticator, provable for `auLeaf lrV2OC.oc` from
+`QLTree`; none a conclusion), then `jcSrcColsOCA au`, `firstJointOCA au`, and the two big proofs restated against the
+contract. The two big proofs exceed 800 lines each; plan: split each at its top-level `have` blocks into lemmas
+(one file per proof, two parts each), so each committed file stays near 800 lines.
+
+Gate sred-g31 PASSED (1511 source modules, 694 witnesses, AXIOMS OK 1427 modules / 51,100 declarations; output SHA-256
+`7c4fc6e7e7a5069bf33d9676746b1271f13490aad2191ba7d945b1956764ce00`), commit `7b6903b15` (`CenLatXSJ`, `CenLatJSJ`),
+root imports (root builds, sred-b28). Item 2 (later rungs at S) is DONE: `CenLatJSJ.hLaterJ_instS` is the twin of
+`LaterJointJ.hLaterJ_inst` at J7's rule-`lrV2` families.
+
+## Plan for the next session (replaces the session-17 plan)
+
+1. Item 3, the first rung, generic in `au : TwRung.AuOC L` (survey above): an authenticator contract structure (run =
+   `authenticateR lr`, bound, `sqCount = 0`, open-query membership at the rule's encoding) with its instance at
+   `auLeaf lrV2OC.oc`; then `jcSrcColsOCA`, `firstJointOCA`, `firstJointOCA_chain` and
+   `jointFirstBad_sub_ev_jointA` (split at top-level `have`s into ~800-line files), `joint_first_of_runTrace` at
+   `iJTL lrV2` (via `CenVerSJ.iJTL_verify`), `hFirstJ_inst`/`hFirstJ_inst_tight` at S using `CenSrcSJ.jointSrcVS`,
+   `srcColsS_link`. The twin generator (`twin.py`, `gen.py`, `stwin.py`) is saved in the coordinator's private tools folder (`sred-twin-tools`, outside the repo); its internal paths name this session's scratch folder, so repoint them before reuse.
+2. Item 4: `J7CensusTS` (twin of `CenDataJT.J7CensusT`: `iRL lrV2`/`iJTL lrV2`, `hFCen` at `replayR lrV2`/
+   `verifyBaseR lrV2` and `LaterFactsES`, `hPre_w2` at `Vw2AS`, `hX` at `jointSrcVS`, plus the four salted fits),
+   `jcs_census_bound_J7_tight`'s twin, `cenJL_le` at `RunG.εCenJ qa`; post the interface for J7.
+3. Item 5: the final theorem at SU through `TwinJTTS.jDeployedSU_verifyH_closed_TT_εJB` + `hExt_le_farSU` +
+   `jfa_far_adaptS`; post its premise list.
