@@ -1514,6 +1514,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPar
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBIO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBHBr
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBVd
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBVdS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBX
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenLaterAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ
