@@ -1970,6 +1970,8 @@ fn production_sources() -> Vec<(String, String)> {
             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_serve.rs"),
             // [A25] the W16R2 development classifier profile (behind its CLI switch)
             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_w16r2.rs"),
+            // J v2/v1 read-only config export (zero hash calls, zero RNG, zero protocol behavior change)
+            ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_j_config_export.rs"),
             // W16B6J: additive joint classifier run driver and joint compact wire framing
             ("src/private_block/token_io/classify_run.rs", "src/private_block/token_io/classify_joint_run.rs"),
             ("src/private_block/token_io/compact_wire.rs", "src/private_block/token_io/compact_wire/joint.rs"),
@@ -1985,8 +1987,9 @@ fn production_sources() -> Vec<(String, String)> {
     // run_fork and run_fork_wire; [A24]: + token_io/classify_serve; [A25]: + token_io/classify_w16r2;
     // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
     // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
-    // token_io/compact_wire/joint, wire/joint (58 -> 63)
-    assert_eq!(graph.files.len(), 63, "the path's production files are no longer the 63 this census was written against");
+    // token_io/compact_wire/joint, wire/joint (58 -> 63);
+    // J config export: + token_io/classify_j_config_export (63 -> 64)
+    assert_eq!(graph.files.len(), 64, "the path's production files are no longer the 64 this census was written against");
     graph.files.into_iter().map(|(f, _)| {
         let t = source(&f);
         (f, t)

@@ -818,6 +818,10 @@ pub use serve::{classify_check_serve_command, classify_serve_command};
 #[path = "classify_w16r2.rs"]
 pub(crate) mod w16r2;
 
+#[path = "classify_j_config_export.rs"]
+mod j_config_export;
+pub use j_config_export::classify_export_j_config_command;
+
 /// A5 (token round 18): what a `prove-batch` job borrows from its batch — the
 /// one digest pass, the one tied table derivation and the whole content, all
 /// immutable — and the batch's ONE claim, which the job's directories join

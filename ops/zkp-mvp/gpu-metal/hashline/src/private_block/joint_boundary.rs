@@ -32,7 +32,7 @@ pub(super) const LLAMA_8B_LOGICAL_ROWS: usize = LLAMA_8B_PLANES + 1;
 pub(super) const LLAMA_8B_PHYSICAL_ROWS: usize = LLAMA_8B_LOGICAL_ROWS + 2;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct JointConfig {
+pub(crate) struct JointConfig {
     pub domain: &'static [u8],
     pub blocks: usize,
     pub planes: usize,
@@ -49,7 +49,7 @@ pub(super) struct JointConfig {
 }
 
 impl JointConfig {
-    pub(super) const SHIELD_3B: Self = Self {
+    pub(crate) const SHIELD_3B: Self = Self {
         domain: b"zk60-joint-classifier-boundary-layout-draft/1",
         blocks: BLOCKS,
         planes: PLANES,
@@ -81,7 +81,7 @@ impl JointConfig {
         leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
     };
 
-    pub(super) const fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+    pub(crate) const fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
         self.leaf_rule = leaf_rule;
         self
     }
@@ -149,10 +149,8 @@ fn layout() -> Result<Layout, String> {
 fn adapter(err: impl std::fmt::Debug) -> String { format!("joint boundary claim adapter: {err:?}") }
 fn canonical(x: Fp2) -> bool { x.c0.0 < P && x.c1.0 < P }
 
-/// A serialized root cannot choose the placement of a plane, pair or U word.
-/// Invoke once before any stage/fork challenge is drawn.
-fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
-    if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
+/// Layout-binding statement digest hashed into `joint-boundary-statement`.
+pub(crate) fn statement_digest(config: JointConfig, context: &[u8; 32], scale: i32) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     h.update(config.domain);
     h.update(context);
@@ -171,7 +169,15 @@ fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale
             h.update(&(num as u64).to_le_bytes());
         }
     }
-    tr.absorb(b"joint-boundary-statement", h.finalize().as_bytes());
+    *h.finalize().as_bytes()
+}
+
+/// A serialized root cannot choose the placement of a plane, pair or U word.
+/// Invoke once before any stage/fork challenge is drawn.
+fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
+    if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
+    let digest = statement_digest(config, context, scale);
+    tr.absorb(b"joint-boundary-statement", &digest);
     tr.absorb(b"joint-boundary-root", root);
     Ok(())
 }
