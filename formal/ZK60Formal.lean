@@ -1089,6 +1089,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCAuth
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCCols
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCBase
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCReplay
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCChain
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TOCFold
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
