@@ -1265,6 +1265,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.CursorJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshS
 import ZK60Formal.Lib.SegmentRun.JHonest.MaskWordsBridge
 import ZK60Formal.Lib.SegmentRun.JHonest.MaskTrueJ
+import ZK60Formal.Lib.SegmentRun.JHonest.MaskTrueStagesJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
