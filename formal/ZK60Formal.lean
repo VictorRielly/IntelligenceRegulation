@@ -1506,3 +1506,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWSide
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInC
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWExt
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpen
