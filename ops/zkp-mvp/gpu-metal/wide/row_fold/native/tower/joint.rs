@@ -10,7 +10,7 @@ use crate::{canonical, eq, Claim, ClaimKind, Layout, field::Fp,
 use std::borrow::Cow;
 use super::super::commit_switch_with;
 
-const JOINT_OPENING: &str = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1";
+pub const JOINT_OPENING: &str = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1";
 
 pub struct JointSource(CommittedSource<'static>);
 
