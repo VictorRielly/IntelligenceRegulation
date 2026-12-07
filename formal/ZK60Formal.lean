@@ -1403,3 +1403,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunHdJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ChsJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HpfxJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HcovJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwPrim
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwRung
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwTerm
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.VSingTR
