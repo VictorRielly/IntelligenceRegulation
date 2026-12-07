@@ -884,3 +884,60 @@ smp.prepared`** (NEW, a coin fact: `d.pairs` canonical; to be discharged from th
 
 - Session 13: `d3ab90cca` + root `ae13b51f4` (sj8-g35); `f449429d4` NV (sj8-g36); `36a68e241` record; `c319b1f2d` +
   root `03eb48442` (sj8-g37); `77eff341d` (sj8-g38).
+
+## Session 14
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Item 1 (OUT-C) DONE, no open input
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `ffad149d6` (+ root `84973b9ff`) | `OutcSlotsJ` | sj8-g39 PASSED (SHA-256 `168a638d90cf05d0…`) | slots 1-7, invariant, loop with slot 0's edge as the one input |
+| `c8dfa4615` (+ root `45cbd3675`) | `OutcSlot0J` | sj8-g40 PASSED (564 witnesses; SHA-256 `e715accbbfb0c91e…`) | slot 0 (ghost boundary table), `outc_cursor_arith_J2` |
+| `57730d479` (+ root `919d75095`) | `StageSampleJ` | sj8-g41 PASSED (565 witnesses, 1,299 modules; SHA-256 `32ec087665e4ca1b…`) | sample premises at `fromAdmissible`, `dSample_pairsCanon` |
+
+- `OutcSlotsJ`: `tb0` (empty table) and `outcCsL`: J's OUT-C reader IS the legacy `outcCs TA TH tb0` on EVERY commitment
+  (`jOutAssign_agrees`; `.inp` reads `0` on both sides), so the legacy `outc_slot{1..7}_arith` (any `TB`) apply as they
+  stand. `outc_priv_maskArith` (1, 3; also J's scalar `= outcPrivSum s + c·G s`), `outc_host_maskArith` (2, 4, from
+  `HostAcc` of the hosted slot), `outc_sa_maskArith` (5, 6, 7); `OutAccJ` (lengths + `HostAcc` at 1, 3 once written),
+  `outAccJ_step`, `outc_inv_step` (via `SlotAccJ.advance_acc`); `outc_edge_unsel`, `outc_loopMaskArith`
+  (`invLoopMaskArith`); at J: `outInstanceV_eq` (rfl), `outc_loopMaskArith_J`, `outc_cursor_arith_J` (verdict moved
+  by `rw` along `hwv : w.v = P.verdict`, never by unfolding).
+- `OutcSlot0J`: the IN-C slot-1 route. Ghost `B_out` = the HONEST legacy constructor `shdP_outcBndTable w.y25
+  (ghostBnd pair)` (mask rows 32, 33 constant at the pair's limbs; prox, pads zero), so `BndTableSpec` holds by
+  `shdP_outcBndTable_spec` and `outc_slot0_arith` applies at bOutRow 32. `outc_slot0_poly_eq` (J's slot-0 polynomial
+  at mask row `b` = ghost legacy `slotPolyK` at row 32, via `privateWords_retarget` + `terminal_claimSem` with `R = 38,
+  a = 5, c = 14, m = 32`), `outc_slot0_maskArith`, `outc_edge_sel_J`, **`outc_cursor_arith_J2`** (LoopArithmetic +
+  mTrue of `hOutDet`; premises: `hwv`, sample tables `hA hH hm`, `PlaneIsOut w.y25` on the `.outC .input` plane and
+  its length, `PairsCanon smp.prepared`, head draws canonical, `outcAlphaBad = false`); `outC_plane_prepare` (plane 26
+  = `siteRow (sites - 1)`), `planeIsOut_prepare`.
+- `StageSampleJ`: **`dSample_pairsCanon`** (the open premise `PairsCanon smp.prepared`, item 4, from `dDraws_coins`),
+  `fromAdmissible_pairsCanon`, `fromAdmissible_outV` (`w.hv_spec`), `fromAdmissible_outPlane`
+  (`shdU1_blkState_last`), `outcHead_draws_canon`; **`outc_cursor_arith_fromAdmissible`** and
+  **`inc_cursor_arith_fromAdmissible`**: both endpoint stages' LoopArithmetic + mTrue at the sampler's sample, every
+  sample premise discharged; remaining premises: the sampled pair limbs below the modulus (`dDraws_coins` at `dSample`),
+  IN-C's public pins `embeddingFold = embFoldL` and `inp.V = 131072`, head draws canonical / of length 15
+  (`incHead_draws`, `outcHead_draws_canon`), the α guards.
+
+### Plan (after session 14)
+
+2. **Blocks (next).** The reader is `readBlock` = `BlockSources.readLogical` on `SourceWords` (data = `blkU1TAData`
+   rows `< 2280` / `blkU1THData` rows `< 2516` flattened; mask rows VIRTUAL, constant at `c.aPairs` / `c.hPairs` limbs,
+   `legacyWord`), the legacy reader `blkU1Cs` = `claimSem 2504/2606 14` of `tabMat` of `blkU1TA w rnd` / `blkU1TH ..`.
+   (a) Ghost `BlkU1Rand` whose `aMask` / `hMask` rows are the compact pairs' limbs (the legacy block lemmas are `∀ rnd`;
+   `M` = `blkU1TM rnd` does not read `aMask` / `hMask`). (b) Generic bridge (new, the core): `readLogical g v z =
+   claimSem R lc 0 (tabMat R lc rows) z` when `rows`' flat words agree with `legacyWord g v` on every index the claim
+   reads and the claim's parts share the first part's column key (`claimWeights` reads only the FIRST part's key;
+   `zpartWeights` splits `logSize` vs `logCols`: whole rows with `eqTableMsb (point.take lr)` row weights, or a
+   sub-row slice at `offset % 2^lc`); the honest claims from `define` meet it (audit invariant). (c) Then per slot
+   `blkU1_slot_indDeg`, `blkU1_host_cubeSum_eq_hosted`, `blkU1_standalone_cubeSum_eq_zero`, `BlkU1AccInv` priv sums, on
+   the ghost; the IO slots 21 / 22 by `privateWords_retarget` with ghost `TB_prev` / `TB_next`
+   (`FullBndTableSpecU1`, planes `2k+1`, `2k+2`); guard `blkAlphaGoodAt` → `blkU1AlphaBad = false`.
+3. Per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, `TowerClaimsJ`, `HonestCursorJG`.
+4. `PairsCanon` DONE (`dSample_pairsCanon`).
+   Risk noted for 2(a): the ghost must leave `blkU1THData` rows `< 2516` unchanged; they read `blkU1HValK w rnd bga`
+   (its `H_U` row reads `hURaw` only, checked); confirm `blkU1HValK` reads no `hMask` before relying on it.
+5. Final theorem at S (merges, block-α count, premise list) unchanged.
+
+- Session 14: `ffad149d6` + root `84973b9ff` (sj8-g39); `c8dfa4615` + root `45cbd3675` (sj8-g40); `57730d479` + root `919d75095` (sj8-g41).
