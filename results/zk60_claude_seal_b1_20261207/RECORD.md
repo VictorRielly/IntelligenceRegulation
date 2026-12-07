@@ -592,3 +592,71 @@ needs `a.take extent = h.take extent`, the encoder's own guard). The encoder twi
   `QLOpenB`, `QLInC`, `QLTokTree`; merge `be67a76e7`); root-import conflicts resolved keeping both sides.
 - sb1-g20 on the merged tree: `zk lean` PASSED (AXIOMS OK 1335 modules / 49248 declarations; log SHA-256
   `4354dbc12981033a23fa7125a9c011d0932a4e5c2aaa80145a49e570d1dd7433`).
+
+## 10. Session 8: the wire facts of `hD`; the decode of the prover's own rung (2c inputs)
+
+Merged `claude/seal-priv` at `0584d7683` (QLOutC, merge at the session start) and `f5b0f4a23` (privacy A's QL parts
+26-29: `QLEmit`, `QLDrive`, `QLEmitOut`, `QLEmitJOut`; merge `26193c62f`, root-import conflict resolved keeping both
+sides). Token tree: confirmed against `QLInC` / `QLTokTree` (IN-C opens the stored `lvTok`; no second commit, no reask
+twin). Main line unchanged (`3a06909a6`).
+
+### 10.1 The leaf-free pack candidate (`B1Pack.lean`, gate sb1-g21)
+
+- Generic over a payload map `pay` and a node map `tv` (copies of `PackTotal`'s table lemmas with the tree replaced by
+  the two maps; no leaf or parent equation): `b1PayTbl`, `b1PathZip`, `b1SibTbl`, `b1FrontFold`, `b1RdRecord`,
+  `b1PlainRecord_len`, **`b1PackCand`**.
+- At the stored levels (`b1Tv lv l k`, `b1Path_of_openOk`, `b1Front_bytes`): **`packCandidate_hcW`**: the candidate of
+  honest openings (`OpenOk`, path length `codeLog`) is `hcW (geometry s) positions enc salts lv`, for ANY `lv`.
+- The encoder's success: `packCandidate_of_packR`, `limit_of_packCandidate`, **`firstEncodeR_some`**.
+- Fixture `nv_pack` (one record, depth 0, via `b1PackCand`); failure `nv_pack_fail` (position outside the domain).
+
+### 10.2 The block wire facts (`B1PackWire.lean`, gate sb1-g21)
+
+- `hcT`, `hcW_split`, `frB_length`, **`payloadExtent_hcT`** (`payloadExtent` = the tail's length, through
+  `TowerBlockExtent.peMiss_selectedAt`), **`decodeHeader_hcW`**, `blockBytes_frame`.
+- **`decode_reaskOk_enc`**: `hD` of `honest_towerVerifyT` on `blockBytes b tail`, from the encoder's success
+  (`firstEncodeOC … run = some b`), the producer's guard `b.length < 2^32` and honest openings of every `p.cols`
+  column at the A and H trees. No wire premise is left (the 9.3 items (i) and (ii) are discharged).
+- Fixture `nv_decode` (one position: `decodeHeader_hcW`'s premises met); failure `nv_decode_fail` (wrong magic).
+
+### 10.3 The decode returns the prover's rung (`B1Enc.lean`, gate sb1-g22)
+
+- `expand_of_packR`, `firstEncodeR_packR`, `wColOk_of_wellSized`, `decodeTail_plain`, **`firstDecodeOC_enc`**: on
+  honest openings, `(firstDecodeOC lo tags Gf aRoot hRoot b).run G = some p` for the encoder's bytes `b` of `p` (the
+  re-run's `d.1` is the prover's rung; 7.5 item 2 "the decoded wire = the prover's first rung").
+- Fixture `nv_ws`; failure `nv_ws_fail` (a path one level too long fails the size guard).
+
+### 10.4 Gates and commits
+
+- sb1-c49..c58: checks (drafts outside `formal/`); sb1-b9: module build of `B1Pack`. Axiom prints of
+  `packCandidate_hcW`, `firstEncodeR_some`, `decode_reaskOk_enc`, `firstDecodeOC_enc`, the three `nonVacuity`:
+  `propext`, `Classical.choice`, `Quot.sound` (`B1Enc.nonVacuity`: `propext`, `Quot.sound`).
+- Name scan: `fxCol`, `fxGeo` existed (private, other namespaces); renamed `b1PkCol`, `b1PkGeo`, `b1PkFold`.
+- sb1-g21: `zk lean` PASSED (AXIOMS OK 1344 modules / 49416 declarations; log SHA-256
+  `7023dd7b57b1327250cb25d2f7c0680a60b754c32e24992b29f217f5cc87a726`); files unchanged across the gate
+  (`B1Pack.lean` `aa8fb49c…3ad5b0`, `B1PackWire.lean` `e11e2fe4…f3a4d`); commits `3d28ed27c` + `67b501bbe`.
+- sb1-g22: `zk lean` PASSED (AXIOMS OK, 49428 declarations; log SHA-256
+  `b8204b6bc8ce93b9fa247e4d067841eb1b217e0e69514db4daf1dd40e2b0c9a1`); file unchanged across the gate (`B1Enc.lean`
+  `a6d52989…a40f78b`).
+
+### 10.5 Plan for 2c (the producer twins), in order
+
+The driver (`QLDrive`) is gated, but privacy A's top level (`pOC`, `start`, `attachOC`, the J instance) is not yet;
+2c proceeds bottom-up, one producer twin at a time, each `toOC`-equal to its OC and honest on the honest run.
+1. **`proveLaterT`** (twin of `QLTowerP.proveLaterOC`, fresh count `c` at its start; next session). The prover's log
+   on success: `laterStartOC` = `jcLaterT0OC T root b ⟨root, ⟨sum, []⟩, []⟩` then `jcDrawFieldOC`; then
+   `makeRoundsOC` (from `foldInit s coeff data pads r0.2.1 r0.2.2`); then `replayFoldOC` (a REASK:
+   `replayFoldOC_reaskOk` at the rounds' block); then `afterSwitchOC` (fresh commit); `jcAbOC` next-root absorb;
+   `jcChIdxOC`; then `replayOC` (REASK: `replayOC_reaskOkL` with `pt` = [T0 ‖ ε block] ++ [rounds block] ++
+   [absorb ‖ idx block], columns at the data tree's offset). Matching facts, all checked this session by reading:
+   `jcLaterT0Ops` reads `p` only through `p.fold.maskSum` (= `sum`); `foldInit`'s point `[]`, sum `r0.2.1`
+   (= `sum + ε·target`), transcript `r0.2.2`, coefficients `padded T.src b.weights` are exactly `rpFold`'s
+   arguments, so `foldRounds_eq_makeRounds` gives the rounds block. Estimate 400-600 lines.
+2. `proveSuffixT` (two `proveLaterT`, the base line twin with `verifyBaseOC_reaskOk`): 200-300.
+3. `produceBlockTowerT`: fresh prefix, `proveSuffixT`, `firstEncodeOC` (pure in the twin), then `towerVerifyT` with
+   `psD` from `decode_reaskOk_enc`, `psB`/`psX` the prover's own `jcBindBlockOC`/`jcContextOC` blocks
+   (`reaskOk_again` with an empty prefix), `psF` the prover's `firstBlockReplayOC` (same arguments once
+   `firstDecodeOC_enc` gives `d.1 = p`), the chain lists from the suffix (`reaskOk_again`, 7.1): 400-600.
+   Also needed: the tail decode of `encodeSuffix sfx.1` (`TowerBlockTower.decodeTower_encode`'s `TailOk`).
+4. The joint producer the same way (8.5), then the stage twins once privacy A posts `pOC`.
+Steps 3 and 4 of the lane plan (per-site lenses; `JNativeL1DataB` at J) unchanged; fallback if 2c blocks.
