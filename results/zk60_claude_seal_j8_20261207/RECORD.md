@@ -1235,3 +1235,78 @@ clauses, all three selected-slot conjunct groups: PROVED. Still OPEN: the post-l
    QLDrive / QLEmit interface), the premise list.
 
 - Session 18: `d521f9d8c` + root `f9295eb59` (sj8-g50); `3439997db` + root `fe571ec50` (sj8-g51); `67d1e5016` + root `00195af66` (sj8-g52); merges `f91e81c43`, `8c70c8819` (sj8-g53).
+
+## Session 19
+
+Main line merged at start (already up to date). `claude/seal-priv` has new gated commits (spriv-g44, QL parts 36-37);
+not merged this session (not needed by the pieces below).
+
+### FINDING 9 (posted on the log; coordinator ruling: option (a), (c) declined)
+
+`HonestCursorJG2`'s group-count conjuncts (`gA.length = incAGroups`, `gH.length = incHGroups`: `CursorJGR.lean:106,110`;
+`outcAGroups` / `outcHGroups`: `:197,201`) are random events. `openingGroupsAt` (`ExecOpeningBlock.lean:177-182`) files
+claims by `partKeyAt` (point tail, column window); `checkOpeningExec` refuses unless the count is the schedule's
+(`:199-201`). IN-C slots 0 and 1 both claim A plane TOK (`StageVerifyExecLay.lean:181-183`) at points
+`0^(tiLog-lw) ++ ρ0` and `ρ1`; equal keys (positive probability; and `hCur` quantifies over every oracle `G`,
+`SealedFreshGR.lean:289-291`) merge two groups and the honest run is refused. The J cover takes the count as a
+hypothesis (`InstalledCover28InC.lean:359-368`; IN-C kind 1 is opening zero draws only, `:131-157`). The audit
+(`auditClaims`) is deterministic: the reserved pair weights are `cm`, `cm·u` (`ExecBlockVerify.lean:233`), determinant
+`N(cm) ≠ 0` for `cm ≠ 0`.
+
+Ruling conditions and status:
+1. Per-site bound. A collision site is `GroupCollJ.collExtractor` (one bad value, `boundK = 1 = kPer 1`). Its cost is
+   a kind-1 site's: `fibC / |Dig| ≤ 2^130 / 2^256 = 2^-126` as proved (`ProtocolClassifyComplete.fibC_le`); the true
+   value is about `1/p^2 ≈ 2^-127.99999998`. **`≤ 2^-128` literally cannot hold** (`|Fp2| = p^2 < 2^128`); reported to
+   the coordinator. Independence: the later group's key coordinate is a sumcheck round challenge of a later slot,
+   squeezed after the earlier slot's `ρ` is fixed in the transcript (the site context is a function of the
+   transcript before the squeeze point: the same freshness condition `JDeployedSqueezeFresh` as every site).
+2. Total. Proposal: the 139 sites take idle kind-1 indices (IN-C `32772..32780` of `39321`, OUT-C `24002..24131` of
+   `26214`), whose old extractors never fire (`incOpenZeroTr` / `outOpenZeroTr` return `none` there:
+   `InstalledCover28InC.lean:157`, `InstalledCover28OutC.lean:112`), as `BlkAlphaSiteJ` did for FINDING 7. Site counts
+   and per-kind bounds unchanged, so the total stays `≤ εcTarget = 2^-40` with no new term. (New indices instead would
+   add `139 · 2^-126 < 2^-118`, also `≤ 2^-40`.)
+3. Fixtures: `GroupCollJ.nonVacuity` (distinct keys: count 2 = schedule; equal keys: count 1, collision disjunct,
+   the site's bad set holds the value; `checkOpening_refuses_of_count`: a wrong count refuses).
+4. Inhabitation: OPEN (needs the honest claim lists, see the plan).
+5. `auditClaims` left as is.
+
+### Pieces (session 19)
+
+`60405b734` (+ root `596f70751`): `GroupCollJ`, `BlkTabBridgeJ`; sj8-g54 PASSED (1,481 source modules, 1,398 in the axioms scope, AXIOMS OK, 664 NV witnesses; SHA-256 `9e2d9341de68e266…`); root build sj8-b54 OK.
+
+- `GroupCollJ` (generic): `keyOf`, `bumpKey_mem`, `bumpKey_nodup`, `openingGroupsAt_spec` (group keys duplicate-free,
+  exactly the claims' keys), **`groupCount_or_coll`** (designated keys covering every claim: count = `m`, or two
+  designated keys equal), `groupCount_of_inj`, `checkOpening_refuses_of_count`, **`collExtractor`**,
+  `extractorFires_coll`, `collExtractor_bound`.
+- `BlkTabBridgeJ` (item 5): `jBlkTabBad_eq` (under `ShieldU1Run`, `jBlkTabBad = tabBadAt` at `shdU1_layer k`,
+  `shdU1_blkPub`), **`blkU1AlphaBad_false_of_tab`** (`jBlkTabBad = false`, `α` canonical → `blkU1AlphaBad = false`).
+  No new probability term: S's refused set is inside `blkAlphaBadJ` (`BlkTabBadJ.foldWd_mem_badJ`), charged at block
+  `k`'s kind-5 site.
+
+Kind-4 reuse at S (item 5): no separate refusal sum exists at S yet. S's prover differs from the J spine only by the
+block refusal (`LeafRuleRunC.lean:98`, `ownedBlockProveRC_noBad` `:140`: with no bad value it is the uncorrected
+prover) and the v2 leaf, so S's completeness reuses the 28-cursor family, IN-C kind 4 included
+(`InstalledCover28InC.lean:204`, the `incNzList` extractor), once each; the block refusal is the kind-5 site. No double
+count.
+
+### Plan (after session 19)
+
+1. FINDING 9, integration (ruling (a)):
+   a. Designated keys per stage from the loop's records: IN-C A (3: slot 0 TOK at `0^(tiLog-lw) ++ ρ0`, slot 1 TOK at
+      `ρ1`, slot 2 MULT at `ρ2`), IN-C H (4), OUT-C A (16), OUT-C H (5; the LogUp sum claim's key is fixed). For each
+      pair, the coordinate whose equality the key equality forces (the later group's last `ρ` coordinate in its key
+      tail, through `rho` / `flip`), and the transcript where it is squeezed (the slot's last sumcheck round).
+   b. `HonestCursorJG3` (copy of `JG2`): each group-count conjunct becomes `count = schedule ∨ ∃ i ≠ j, rep i = rep j`
+      (the reps read off `cur1.recs`), no conclusion carried. `cursorG3_of_G2`.
+   c. `siteExtractorC`: `siteExtractorA` with the idle kind-1 indices replaced by `collExtractor`s; `firesC_of_firesA`,
+      bound lemma (as `BlkAlphaSiteJ`). Copies of the covers that read the count (`InCoverG1R`, `InCoverGR`,
+      `OutCoverG1R`, `OutCoverGR`, `SealedCoverGR`, `SealedFreshGR`): the collision branch fires a `collExtractor`.
+   d. Inhabitation: the honest claim lists' keys are the reps (`groupCount_or_coll` needs `hcov`, `hheld`).
+2. Item 4, deterministic post-loop facts: `fs` length, `ClaimTrue` (invariant through the loop from
+   `own_terms_eq` + `HonestShield.slotClaims_claimTrue`-style induction over `jSlotClaims`, and `claimTrue_iff_claimSem`
+   for `readTable`), claim counts, `auditClaims` (deterministic), block `openingInput`; then the assembly at the sample,
+   `TowerClaimsJ`, the public pins, the IN-C head facts.
+3. Item 5: the final theorem at S (`jDeployedShieldProtocolS` at `lrV2`, `iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`)
+   by transport from the J covers through `ownedBlockProveRC_noBad` and `blkU1AlphaBad_false_of_tab`; premise list.
+
+- Session 19: `60405b734` + root `596f70751` (sj8-g54, sj8-b54).
