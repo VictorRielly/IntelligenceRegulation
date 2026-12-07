@@ -697,3 +697,55 @@ New: `gT := GtJ.gTJ …` with `hTf`/`hTb`/`hTl` and roots; `hdis` (`WdHdisJ.wdBJ
 
 1. `chs := chsW wdBJ` (`hwin`, `hℓ`, `hnV`); check `hpre` on every run for `hpfx` (design note); replay heads.
 2. `hcovL` at `ctInWR`; then the census data; then the covers and the remaining fields.
+
+## Session 12
+
+Merged the main line (nothing new) and `claude/seal-red` (`2df6721f8`, `FarDecJ`, gate sred-g20). Coordinator check on
+FINDING 20 (10:39Z): no J7 bound replays IN-C with a constant decoder or position tag (`cbInSd_cover` /
+`cbInSd_coverC` read the window prover's own log; census and budgets are potential units; the only replay query count
+is `hq64`'s `bVJ`, which sums the deployed decoder's `inB`); logged 10:41Z, no finding.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `aa4c84d36` | `JRunSoundClosure/RunOpsJ.lean`, `RunHdJ.lean`, `ChsJ.lean` | sj7-g29 PASSED (570 witnesses, 1302 modules) | `5085ce5591b9cffab7b442f5721b6eb0ef5e5d32218be4679b869c5351f67135` |
+| `dc1cdbdf7` | root imports of `RunOpsJ`, `RunHdJ`, `ChsJ` | root builds | |
+| `3938ddc6d` | `JRunSoundClosure/HpfxJ.lean` | sj7-g30 PASSED (571 witnesses, 1303 modules) | `99281cade60f3b3f8db675a85184b764bdbb47d2221208e12552628b9add7f8b` |
+| `29f8a69ee` | root import of `HpfxJ` | root builds | |
+
+### Item 1 (done for `chs`/`hwin`/`hℓ`/`hnV`/`hpfx`/`hℓr`): the design note settled, no finding
+
+**Answer: yes.** `vOCJsF` makes `headsRB_pfx`'s `hpre` hold on every run that reaches a block window.
+`RunOpsJ.vOCJsF_rec`: on every oracle every recorded `JOut` is `o0` or `jo.1.1 ++ jcPreOps J (fun _ => 23) i (jo.2,
+none)` is a prefix of the pass's final operations `.2.2` (the loop's operations only grow; a decoded block appends
+`jStageOps ++ jcPreOps ++ tower`). `hok` is not in `OKRB` (it needs `CBBR.ownOK`'s slot squeeze count `hsh`), but
+`RunHdJ.goodOJ_hsh` derives `hsh` from `GoodOJ` (`pr.W` reads `M`'s width `2S + 2` only at `cM + 1`; `S = 23`).
+`RunHdJ.headsRB_run` / `HpfxJ.headsRB_runG`: the block window's heads are a prefix of `CBChs.runHd` of the run's
+operations. Constant unchanged.
+
+Instance choices (J): `chs := chsW wdBJ` (`hwin`/`hℓ`/`hnV` by `CBFor2.chsW_hwin`/`chsW_hℓ`/`chsW_fLen`);
+`fK k a := joAt o0 (gRec P o0 a.1.1 a.2.2) k` (`HpfxJ.gRec`: the record kept when `RecOK` holds, so the property holds
+for EVERY output; `gRec_eq` + `vOCJsF_rec` make it the pass's record on real runs); `o0.1.1 = []`; IN-C
+`opsI ∘ fI := ChsJ.gSq cIn` of block `0`'s header operations (prefix by `RunOpsJ.recOK_hdr`, well stepped by
+`CBStg.cbIn_hok`); OUT-C `opsO ∘ fO := (·.2.2)`; bind heads `ChsJ.gHdG … (runHd … a.2.2)` (`HdShape`, bound and
+prefix by construction); rung heads `gHdG …` of a per-block tower chain `hTf k`; `hR_hd G := trI Stp ℓ (runHd …
+(run G).2.2)`, `hT_hd G k := trI Stp ℓ (hTf k)` (`ChsJ.pfx_trI`, `repJ_hℓ` give `hℓr`). **`HpfxJ.wdBJ_hpfx`**: the
+bundle's `hpfx` at `wdBJ` for every output.
+
+Premises left (instance facts, none carrying a conclusion): `hWr` per block (`CBRun.wRun_hWr` at J), the profile's
+`srcA`/`srcH`/`P` = the pass's `J k` (choose `J k := (b4 k).jp`'s), `o0`'s header length ≠ `(b4 k).hdrLen`,
+`off key = 0`, `hInOk` (`cbIn_hok` after `gSq`), the roots (`WdOkJ.wdBJ_root`), the heads within `ℓ` (`WinOK.hh` of
+`wdBJ_ok` with `ℓ` the max of `nOfJ`), the tower chain `hTf k` (fixed with the covers).
+
+### `hcovL` (open)
+
+Non-tower windows: `wdCT`'s `inW` is `Wd.inW`, given by `WinOK.cov` of `wdBJ_ok`. Rung windows (`first`, `later`) add
+`ctInWR … cR lo hi k P τ`: `CtInWR.ctInWR_cov` with the plan / anchor / run trace-back chains (`cP`, `cA`, `cR`;
+`hA_hd`, `hP_hd` in `repJ`), their indices `iP`, `iA`, `f`, and `hn` (the run chain's length at block `k`'s bind in
+`[loJ k, hiJ k)`). Needs the tower chain `hTf k` and the trace-back chains fixed first.
+
+## Plan for the next session
+
+1. `hcovL`: the non-tower part from `WinOK.cov`; fix `hTf k`, `hA_hd`, `hP_hd` (tower, anchor, plan chains of block
+   `k`) and discharge `ctInWR_cov`'s premises for the rungs.
+2. The rest of the census data (`hFCen`, `Vx`, roots).
+3. Covers at `b4Prv`, replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle at J.
