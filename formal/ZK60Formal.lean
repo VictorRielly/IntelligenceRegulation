@@ -1242,6 +1242,11 @@ import ZK60Formal.Lib.SegmentRun.J100.Mask261
 import ZK60Formal.Lib.SegmentRun.J100.LkFS4
 import ZK60Formal.Lib.SegmentRun.J100.Widths4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.J7DeployedSoundness
+import ZK60Formal.Lib.SegmentRun.JTowerSound.FirstJointJT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ConstJT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.KnowJT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.KnowJTD
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LaterCodeJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.QRangeJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunQ100J
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KnowQ100J
