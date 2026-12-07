@@ -1315,6 +1315,10 @@ import ZK60Formal.Lib.SegmentRun.JHonest.BlkRangeJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkGhostJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSlotsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkHostJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkWireJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkIoProgJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkIoJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkIoWireJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
