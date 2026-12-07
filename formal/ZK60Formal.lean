@@ -1450,3 +1450,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FamLJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwinJTTS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RungChJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RungTrJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RungLogJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RungHdJ
