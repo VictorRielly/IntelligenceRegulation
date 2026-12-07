@@ -896,3 +896,97 @@ No finding against the target (`εzk = q·2^-128 + R·2^-120` unchanged).
    `traceOC`; the driver's twin threads the infos with `obindC`. Estimate 800-1,500 lines.
 2. **The assembly theorem** once privacy A posts `pOC` (the tagged twin forgets to `pOC`; fresh points ≤ R): blocked.
 3. Fallbacks while 2c is blocked: step 4 (`JNativeL1DataB` at J) and step 3 (per-site lenses), unchanged.
+
+## 14. Session 12: the slot twins, the slot loops, the tower step: drafted, NOT CHECKED (disk pause)
+
+Merged `claude/seal-priv` at `32e13dc4a` (privacy A's QL parts 38-43: `QLVStageB`, `QLVAcc`, `QLVComp`, `QLVerify`,
+`QLVerifyB`, `QLVerifyC`, gated spriv-g45..g49); root-import conflict resolved keeping both sides with the duplicate
+`JDeployedConstsJ` line removed (merge `afd035f8f`, not yet gated: no check could run). Main line unchanged
+(`3a06909a6`, already merged).
+
+**Status: nothing in 14.2-14.4 has been checked by Lean.** Every guarded check this session was refused: the guard's
+disk floor is 40 GiB and `/System/Volumes/VM` stayed at 39.4-39.5 GiB (sb1-c111 refused after a 30-minute wait;
+sb1-c112 queued). Only sb1-c108..c110 ran (the first 140 lines of `B1Slot.lean`: `scChal_scProve`, `scLoop_prefix`,
+`reaskOk_blk` compiled clean at c110). The coordinator paused the lane (disk pause, drafts capped); nothing was written
+under `formal/`, nothing deleted. The descriptions below are of the DRAFTS: their statements are the intended ones, not
+proved results.
+
+### 14.1 Finding (design, not against the target): the slot prover re-asks inside itself
+
+The honest slot prover (`QLSlot.jStSlotProveOC`) asks the routing draws, then `slotProveOC` asks the SAME draws again
+(same transcript), and after the sumcheck rounds (`scProveOC`) it re-derives the rounds' challenges (`scChalOC`: the
+same absorbs and squeezes again). Tagged fresh, each would be a deterministic duplicate fresh point. Both are tagged
+re-asks. The block verifier's slot loop (`SrcRep.jcSlotsLoopOC`) re-asks the prover's slots too; when its sumcheck
+refuses, its `pb-term` absorb is at a transcript the prover never reached, so that one query is fresh (the stage then
+refuses). The tags follow the verifier's own path (`tagIf` on the sumcheck's verdict), never a query value.
+
+### 14.2 One slot (`B1Slot.lean`)
+
+- `scChal_scProve` (the re-derivation asks exactly the rounds' log, same end transcript), `scLoop_prefix` (the
+  verifier's sumcheck on the prover's words asks a prefix of that log; all of it, same end, when it accepts),
+  `reaskOk_blk` (a block `o, o + 1, …` of any length re-asks a computation whose log is a prefix of the held log).
+- `SlotI` (start of the slot's fresh block, position of its `pb-term`), `spineRest`, `slotSpine`, `slotTerm`.
+- **`slotProveT`**, **`jStSlotProveT`** (twins), `fgt_slotProveT`, **`fgt_jStSlotProveT`** (forget to the OCs, no
+  premise), `honest_slotProveT`, **`honest_jStSlotProveT`** (every oracle, no premise), `slotFin_ok`, `jStTail_ok`,
+  `slotProveT_some`, **`jStSlotProveT_some`** (fresh log = spine ++ `pb-term`, info = (start, start + |spine|), the
+  returned transcript = after `pb-term`).
+- **`vSlotT`** (the verifier slot: spine part re-asked at the info's block; `pb-term` re-asked at the info's position
+  when the sumcheck accepted, fresh otherwise), **`toOC_vSlotT`** (= `jcSlotStepOC`), `vFirst_prefix`,
+  **`honest_vSlotT`**, `jcSlotStepX_ok`, `jcJSlotStepX_ok`, **`vSlotT_ok`** (an accepted step ends at the prover's
+  transcript after `pb-term`).
+
+### 14.3 The loops (`B1SlotLoop.lean`)
+
+- `liftI`, `fgt_bindC_liftI`, `liftI_ok`, **`ebindC`** (count-threading `Except` bind), `fgt_ebindC`, `run_ebindC`,
+  `rlog_ebindC`, `honest_ebindC`.
+- **`ownedSlotT`**, **`advanceT`**, **`proveLoopT`** (one `SlotI` per slot), `fgt_ownedSlotT`, `fgt_advanceT`,
+  **`fgt_proveLoopT`** (forgets to `proveLoopOC`, no premise), **`honest_proveLoopT`** (every oracle, no premise).
+- **`SlotsOk`** (each slot's spine and `pb-term` held at its info's positions, slot after slot), `slotsOk_mono`,
+  `slotsEnd`, `advanceT_some`, **`proveLoopT_some`** (on success the slots are `SlotsOk` at the log after the loop
+  and the cursor ends at `slotsEnd`).
+- **`vLoopT`**, **`toOC_vLoopT`** (= `jcSlotsLoopOC`), **`honest_vLoopT`** (given `SlotsOk`).
+
+### 14.4 The tower step (`B1BlockEnd.lean`)
+
+- **`againOf T c`** (a twin asked again: its `j`-th fresh query re-asks `c + j`), `toOC_againOf`, `rlog_againOf` (no
+  fresh point), **`honest_againOf`** (honest at every log extending the log after T's first honest run). Generic: any
+  later re-run of a computation the prover's twin already ran honestly needs no new list.
+- `nav_obindC`, `nav_bindC`; `verifyOfInfo` (the block verifier's twin rebuilt from `BInfo`);
+  **`produceBlockTowerT_end`** (on an honest successful producer run, its verifier re-run rebuilt from the returned
+  bytes and `BInfo` was honest at a log of length `BInfo.2.2`, its fresh points following inside the log after the
+  producer).
+- **`towerStepT`**, `toOC_towerStepT` (= `towerStepOC`), `rlog_towerStepT` (no fresh point), **`honest_towerStepT`**.
+
+No premise carries a conclusion; no finding against the target (`εzk = q·2^-128 + R·2^-120` unchanged).
+
+### 14.5 Unchecked drafts, in check order (all in the session scratchpad's `sb1/` subdirectory, outside `formal/`)
+
+| order | file | lines | SHA-256 (first 16) | depends on | state |
+|---|---|---|---|---|---|
+| 1 | `B1Slot.lean` | 659 | `eb828f4237ee24c5` | `B1TOCProd`, `B1TOCBase`, `QLSlot` (all gated) | lines 1-140 checked (c110); rest unchecked |
+| 2 | `B1SlotLoop.lean` | 467 | `a85d670360a72bb9` | `B1Slot` | unchecked |
+| 3 | `B1BlockEnd.lean` | 307 | `63360870be9b0fca` | `B1Stage` (gated) | unchecked |
+| 4 | `sib_part.lean` | 39 | `cb1b5627d9b1dbfb` | `QLTree`, `B1TOCAuth.sibI` | unchecked fragment (`readPath_sib`, for `MaskColOk`); goes into the stage file |
+| 5 | `B1BlkStage.lean` | 226 | `1311c964c2e3c50f` | `B1SlotLoop`, `B1BlockEnd`, `B1TOCMask`, `QLBlock` | unchecked; definition plus a PARTIAL `toOC_blockStageT` ending in a `sorry` placeholder: never to be copied into `formal/` as is |
+
+`B1Slot` and `B1BlockEnd` are independent and can be checked in parallel; `B1SlotLoop` needs `B1Slot` built (module
+build), `B1BlkStage` needs both. Expected first-check fixes: beta-redexes after `refine … fun … => ?_` (add
+`beta_reduce` before `rcases`/`by_cases` on the match discriminant), `rw` instance order in `slotProveT_some`, and
+the `nav_obindC` chain in `produceBlockTowerT_end` (15 steps through `produceBlockTowerT`/`blockTailT`).
+
+### 14.6 Revised plan and estimate (2c, in order)
+
+0. **On relaunch**: check drafts 1-3 (fix, name-scan, gate as sb1-g31, commit, root imports), and gate the merge
+   `afd035f8f` with them.
+1. **The block stage's twin** (`B1BlkStage.lean`, draft outside `formal/`): definition written (commits, the mask tree,
+   the transcript and draws fresh; `proveLoopT`; `vLoopT` at the prover's infos; the mask opener fresh; the mask check
+   re-asking the opener's block read off the counts plus `mColsPs` at the mask tree; `towerOpenT`; `towerStepT` at the
+   opener's `BInfo`). Remaining: `toOC_blockStageT`; honesty, whose inputs are `proveLoopT_some` + `honest_vLoopT`
+   (slots), `maskVerifyOC_reaskOk` with two new facts (the opener asks `mvPQ` of its own opening; its columns are
+   `MaskColOk`: the stored levels' sizes bound the siblings), `honest_towerOpenT` with the A/H commitments' tree facts
+   (`commitSourceOC_some`; a `commitHOC` twin of it), and `honest_towerStepT` from `produceBlockTowerT_end` +
+   `openingInput` (the step's claims, values and transcript are the opener's). Estimate 500-700 lines.
+2. Then IN-C, OUT-C (they use the same slot loops: `proveLoopT`, a verifier-loop twin), the emitters, `traceOC`, the
+   driver: estimate 600-1,000 lines.
+3. The assembly theorem once privacy A posts `pOC`.
+4. Fallbacks unchanged (step 4 `JNativeL1DataB` at J; step 3 per-site lenses).
