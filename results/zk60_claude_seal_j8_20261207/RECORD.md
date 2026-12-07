@@ -1,0 +1,103 @@
+# J8 completeness lane (seal): record
+
+Ruling D108 (2026-12-07): profile J (`w16b6j-dev-v1`) is not sealed; discharge the premises of the conditional
+assembly. This lane works on completeness (J8): audit items 3 and 5, "What sealed would take" step 1
+(`results/zk60_claude_seal_audit_20261207/README.md`). Branch `claude/seal-j8`, base `aafaeb40c`.
+
+## Session 1
+
+### Piece 1: squeeze freshness, restated and proved (`JHonest/InstalledCover28Fresh.lean`)
+
+Commit `0d7558fd4`. Gate `sj8-g1` PASSED (SHA-256 `7d184e2bb433e5aef3b6a0e6b7c64698e0d960d40c059c9b1ce23291db6544ad`;
+1,298 source modules, 484 witnesses, standard axioms only).
+
+- `ReprogInvariant ctx Coll`: the site context `ctx H = some (q, B)` (the squeeze point and the bad answers) and the
+  failure of `Coll` do not change when the oracle is reprogrammed at `q`. The bad set may depend on the coins and on
+  anything asked before the site; it cannot read the answer at `q`.
+- `prH_site_le`, `prHC_site_le`: `Pr[H q ∈ B] ≤ K / |D| + Pr[Coll]`, PROVED from the uniform oracle
+  (`Sound.prob_fresh_mem_le`, `Complete.prHC_le_of_forall`).
+- `reprogInvariant_of_oc`: a context computed by an `OC` that never asks its own point is invariant with
+  `Coll := False`.
+- `oracleReadingCtx_not_invariant`: negative control; the audit's counterexample `B := {H q}` fails the condition.
+- `siteCtxOf` (each deployed site's point in `QB Lq` and its bad digests, read through
+  `InstalledCover28Sealed.siteExtractor`), `siteCtxOf_card` (`≤ kPer kind · fibC`), `siteCtxOf_hit` (a firing
+  extractor is a hit, under `P.H = liftH G`).
+- Non-vacuity: `toyCtx` (reads no oracle value) is invariant; its hit has probability `> 0` (failure fixture) and
+  `≤ 1/2 < 1` by the proved lemma.
+
+### Piece 2: non-refusal re-derived (`JHonest/InstalledCover28FreshSeal.lean`)
+
+Commit `ac615fc23`. Gate `sj8-g2` PASSED (SHA-256 `31023c97b26e148626314e663706d266342c4804cf3d54b4c00f0a9271d84084`;
+1,299 source modules, 485 witnesses, 1,216 modules / 45,357 declarations, standard axioms only).
+
+- `dStmt`, `dInst`, `dT0`, `dSample`, `deployedCtx`: what `jDeployedShieldProtocol.prove` computes from `(G, cs)`.
+- `JDeployedSqueezeFresh ... Coll`: every site's `deployedCtx` is `ReprogInvariant` outside `Coll site`. No
+  probability, refusal or acceptance appears in it.
+- `squeezeFresh_of_oc`: the structure holds with `Coll := False` when each site's context is the run of an `OC` that
+  never asks its own point.
+- `JDeployedSampleDet`: the old `hSampleDet` field as a named `Prop` (see FINDING 2: as stated it is not
+  satisfiable).
+- `jDeployed_nonrefusal_le_fresh`: `Pr[refuse] ≤ εcTarget + collTotal Coll`, where `collTotal` is the sum over the
+  28 cursors' sites of `Pr[Coll site]`. `jDeployed_nonrefusal_le_epsCTarget_fresh` (`Coll := False`): `≤ 2^-40`.
+  `jDeployed_complete_fresh`: `Complete (classifyModelP R) (jDeployedShieldProtocol ...) εcTarget`.
+
+Premises of `jDeployed_complete_fresh`:
+
+| premise | kind | status |
+|---|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, rungs | public instance data | `cfg` unpinned (audit item 7) |
+| `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | statement relation | input facts |
+| `hFresh : ∀ tok v hv, JDeployedSqueezeFresh ... False` | ROM data-flow fact | OPEN: to be built per site (plan below) |
+| `hDet : ∀ tok v hv, JDeployedSampleDet ...` | producer success | OPEN and NOT satisfiable as stated (FINDING 2) |
+
+### How `JDeployedSqueezeFresh` will be built at J
+
+Through `squeezeFresh_of_oc`: for each site, write the honest computation up to the site as a transcript program
+(`HonestClassify.TProg` from `Tr.newKeyed`, i.e. `HonestOracle.StartProg`; Merkle roots and the input commitment as
+`ext` queries / `RootProg`, which are never 47 bytes, so `TProg.Sep` holds), prove that its run equals `deployedCtx`,
+and take freshness from `startProg_point_fresh` (counter strictly increases; `squeezeMsg` is injective; the start
+message is not 47 bytes when `cfg.domain.length ≠ 35`). Config facts needed: `cfg.domain.length ≠ 35`, no wrap
+below `2^64` squeezes, and every other transcript the producer runs on the same key separated from the main one (if
+not, a nonzero `Coll` with a birthday term enters `collTotal`). Existing pieces for Shieldstral R13 are in
+`HonestOracleProg.lean` and `HonestShieldProgBase.lean`; none covers the installed J producer yet.
+
+### FINDING 1 (coordinator): the old freshness field
+
+Confirmed and fixed as above; the new statement excludes the counterexample (machine-checked negative control).
+
+### FINDING 2 (coordinator): `HonestSampleDetOk` is not satisfiable as stated
+
+`InstalledCover28Base.HonestSampleDetOk.hInDet`'s last conjunct requires, for EVERY `mProof aProof hProof epClose`,
+`∃ bytes, InWire.encodeInstalledJIn ... seg ... = .ok bytes`, with `seg.core.maskOpen := mProof`.
+`encodeInstalledJIn` runs `validateStageWireShape`, which refuses unless `mProof.q.length = g.g.maskVec` (and the
+other opening shapes hold). So at any reachable state where the honest slot loop returns, the clause fails for an
+ill-shaped `mProof` (for example `q = []`, `maskVec ≠ 0`). `hBlkDet` (`∀ maskProof`, `encodeInstalledJBlock`) and
+`hOutDet` (`∀ mProof aProof hProof ending`, `validateStageWireShape ... = .ok ()`) have the same form. Paper argument,
+read at `InstalledCover28Base.lean` 781-991, `InWire.lean` 127-159, `OwnedEndpoints.lean` 53-54; not machine-checked
+(it needs a reachable state with a returning slot loop at J). Consequence: the old `JDeployedSealedAligned.hSampleDet`
+is vacuous for a second, independent reason, and so is `JDeployedSampleDet`.
+
+Options:
+- (a) Restate the predicate with the encoder clauses quantified only over the honest openers' outputs
+  (`OpenerLaws.maskFrom_laws` / `pcsFrom_laws` give their shapes) and only at reachable states (the covers instantiate
+  `hInDet` / `hBlkDet` / `hOutDet` at `st.transcript`, `st.owner.pairs`, ... of a reachable state), then re-prove the
+  three cursor covers (`inc_cover_of_detOk`, `blk_cover_of_detOk`, `outc_cover_of_detOk`) against it in new files.
+- (b) Derive each success fact directly in the cover proofs from totality lemmas (CommitTotal, PackTotal, FoldTotal,
+  TowerTotal, RunReadyInv, writer success from `EmittedRunAccept`'s readback chain), dropping the predicate.
+Recommended: (b) for the encoder / audit / grouping facts, which the J8 readback lane already proves on honest
+output; `attachVerified` needs the joint tower's honest completeness (`produceJointTower` then `jointVerifyX`,
+characterised by `B6bFirstExecSpec.jointVerifyX_ok_iff`: decode, `bindJoint` (total: `TowerTotal.bindJoint_total`),
+`firstJoint`, `laterChain`), which is not in the tree.
+
+## Plan (next session)
+
+1. Commit/gate state check; read this record.
+2. FINDING 2 route (b), smallest first: the IN-C encoder clause at the honest openers (reuse `emitJIn_readbackN2`'s
+   writer-success facts), then block and OUT-C encoders, `auditClaims` / `openingGroupsAt`.
+3. Joint tower honest completeness (`attachVerified = some`).
+4. `JDeployedSqueezeFresh` at J via `squeezeFresh_of_oc`, starting with the IN-C sites.
+
+## Log
+
+- Session 1: `0d7558fd4` InstalledCover28Fresh (gate sj8-g1 PASSED); `ac615fc23` InstalledCover28FreshSeal (gate
+  sj8-g2 PASSED); root import lines in a separate commit.
