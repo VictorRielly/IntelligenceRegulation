@@ -1232,6 +1232,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28InC
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28Blk
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28OutC
 import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28Sealed
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28Fresh
+import ZK60Formal.Lib.SegmentRun.JHonest.InstalledCover28FreshSeal
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
