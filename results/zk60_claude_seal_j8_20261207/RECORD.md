@@ -941,3 +941,75 @@ Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` n
 5. Final theorem at S (merges, block-α count, premise list) unchanged.
 
 - Session 14: `ffad149d6` + root `84973b9ff` (sj8-g39); `c8dfa4615` + root `45cbd3675` (sj8-g40); `57730d479` + root `919d75095` (sj8-g41).
+
+## Session 15
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 3 only).
+
+### Risk check (blocks, 2(a)): no finding
+
+`blkU1HValK` reads the randomness only at plane 43 through `blkU1HUVal rnd`, which reads `rnd.hURaw` only
+(`HonestShieldU1BlockTables.lean:232`, `:617-660`). It never reads `hMask`; `hValK_ghost` is `rfl`.
+
+### Item 1 (blocks): the reader bridge DONE
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `e27609456` (+ root `2d5c8f5d6`) | `BlkReadJ`, `BlkRangeJ` | sj8-g42 PASSED (1,301 modules in the axioms scope, standard axioms; SHA-256 `17e730fa5375af24…`) | generic bridge; program range check |
+| `c2c2a6eea` (+ root `6431cb1f8`) | `BlkGhostJ` | sj8-g43 PASSED (1,302 modules in the axioms scope; SHA-256 `497737e98088d858…`) | ghost randomness, words, the reader on built claims, unselected slot polynomial |
+| `e3d7ef497` (+ root `53647e754`) | `BlkSlotsJ` | sj8-g44 PASSED (1,303 modules in the axioms scope; SHA-256 `42c98e452e23ffa8…`) | private and standalone (`3`, `19`, `20`) block slots |
+
+- `BlkReadJ` (generic): `readLogical_eq` (a claim of readable parts is read as the sum of its parts' values),
+  `partVal_toK`, `legW_sumY`, `claimSem_legW` (the legacy claim value is `Σ_parts Σ_f Y(f)·legW(f)` on flat words, from
+  the soundness lane's `ClaimW.claimW_legW`), **`readLogical_claimSem`**: J's block reader IS `Link.claimSem` on any
+  matrix holding the legacy view's words, for a claim that is `ClaimW.ClaimAl` (aligned, every part keyed as the head)
+  with well-formed parts inside the matrix.
+- `BlkRangeJ`: `privRangeB` (an `A` / `H` table: nonempty slices, log `< 64`, point of its log, data slices inside the
+  data words, reserved pair at an even row in the virtual mask rows `[2280, 2502)` / `[2516, 2604)`), **`progW16_range`**
+  (by `decide +kernel` at `(0, 0, 0, 0)`, transported to every `(cnA, cnM, ioIn, ioOut)` as `AlJ.progW16_al`),
+  `defineS_range`, `RangeSpec`; `buildClaim_claimAl` (from `AlJ.buildClaim_al` + `ClaimTab.key_eq`), `buildClaim_in`,
+  `buildClaim_wf`.
+- `BlkGhostJ`: **`ghostBlkRnd rnd c`** (the sampled `BlkU1Rand` with `aMask` / `hMask` rows the compact pairs' limbs);
+  `taData_data`, `thData_data` (data rows unchanged), `taData_mask`, `thData_mask`; **`wordsA`**, **`wordsH`** (the
+  legacy view of `blockOfWitness w rnd c` reads the ghost `blkU1TA` / `blkU1TH` at every flat word below `2502·2^14` /
+  `2604·2^14`); `tbE` (empty boundary table); **`readBlock_built`**: at J's program (`Pj.define = defineS (progW16
+  (cfgShieldU1 cnA cnM) ioIn ioOut) pubs`, `Pj.logCols = 14`), for every private table of an accepted definition and
+  canonical `rho`, `readBlock (blockOfWitness w rnd c) hist p.cm (buildClaim ..) = blkU1Cs (blkU1TA w ghost)
+  (blkU1TH w ghost (β, γ, α)) tbE tbE p.cm (buildClaim ..)` (`.inp` / `.out`: both `0`); `stgPrivVals_built`,
+  **`slotPolynomial_blk`**: J's slot polynomial at an UNSELECTED slot of `atLog (jNoLeg Pl) e` IS `blkSlotPolyK Pl cs`
+  for a reader agreeing on the built claims.
+- `BlkSlotsJ`: `csG` (ghost legacy reader, `tbE` boundaries), `blkRdJ`, `pJ = atLog (jNoLeg (shdU1_blkParams ..)) 14`;
+  **`blk_poly_eq`** (J's slot polynomial at an unselected slot = `blkU1SlotPolyK` of `csG` at the history's `(β, γ, α)`);
+  **`blk_priv_maskArith`** (private slots, any `s < 23`), `blk_priv_scalar` (J's private scalar = ghost cube sum
+  `+ c·G`, what the hosts read); **`blk_sa_maskArith`** (slots `3`, `19`, `20` under `blkU1AlphaBad = false`).
+
+Lessons (block tables): never restate `(blockOfWitness ..).a.data` as an `ofFn` term and close by `rfl` (maximum
+recursion: the elaborator unfolds `List.ofFn 2280`); unfold `blockOfWitness`, `dsimp only`, then `exact` a lemma with the
+row function left as `_`. `split_ifs` on `blkU1TAData` exceeds simp's steps; rewrite the if-chain with explicit
+`if_neg (show ¬ (r.val = k) by omega)` steps, or `rw [dif_pos h, dif_pos h]` for two sides differing only in a branch.
+
+### Plan (after session 15)
+
+1. **Blocks, per slot (next).** New file `BlkSlotsJ`. At the ghost (`TB_prev = TB_next = tbE` for unselected slots):
+   - J's reader agrees on built claims (`readBlock_built`) → J's slot polynomial = `blkSlotPolyK (shdU1_blkParams ..)
+     (blkU1Cs ghost tbE tbE)` (`slotPolynomial_blk`, `hrow` from `blkRowLog_eq`; `jPk_cov` + `hvp'` as in
+     `BlkCoverB1.lean:163-175`);
+   - priv slots and standalone `3, 19, 20`: DONE at the legacy instance (`BlkSlotsJ`); at J still needed: the
+     guard `blkAlphaGoodAt` → `blkU1AlphaBad Ly Pb bga = false` (`BlkAlphaSiteJ.blkAlphaBadJ` is the legacy bad set),
+     and the instance's `Ly`, `Pb` = the witness's (`shdU1_Pk0_eq_blkParams` vs `shdU1_layer k`, `shdU1_blkPub`);
+   - host slots (`2, 14-18`, SEVERAL hosted slots each): generalise `SlotKindsJ.host_maskArith` to a hosted list; a J
+     twin of `BlkU1AccInv` (lengths, `recs_def`, `priv_ok` against `spSum P (polyS ..) bga recs j`), kept by
+     `SlotAccJ.advance_acc`; J's private scalar `= spSum + c·G` via `blkU1SlotPolyK_eq_polyS` at `seenOf bga recs' j`;
+     `blkU1_host_cubeSum_eq_hosted` (needs `recs_def` at the host's records: a NEW lemma that `advance` appends the
+     slot record with the drawn challenges, `OwnedSchedule.appendSlot`; `SlotAccJ.advance_acc` gives only `cs` /
+     `scalars`). Multi-host `SlotMaskArith`: `hostedSum_ok_val` (`HonestShieldBlockArith.lean:438`). The legacy
+     `seenOf_append_lt_u1` is private: re-prove or `open private`.
+   - loop by `invLoopMaskArith` with slots `21`, `22` as the open edges.
+2. **IO slots 21 / 22** (selected): `privateWords_retarget` with ghost `TB_prev` / `TB_next` = honest boundary tables of
+   the prepared planes `2k + 1`, `2k + 2` (`FullBndTableSpecU1`), pair at row `32`; `blkU1_slot21/22_cubeSum`.
+3. Per-slot cursor facts, post-loop facts (`openingInput` needs `mapShieldClaims` to accept: `BlkRangeJ` already gives
+   the ranges `oneSite` checks), `TowerClaimsJ`, `HonestCursorJG`, remaining public pins.
+4. Final theorem at S (merges `claude/seal-tow`, `claude/seal-priv`; block-α count `≤ 2^17` or re-account; premise
+   list), unchanged.
+
+- Session 15: `e27609456` + root `2d5c8f5d6` (sj8-g42); `c2c2a6eea` + root `6431cb1f8` (sj8-g43); `e3d7ef497` + root `53647e754` (sj8-g44).
