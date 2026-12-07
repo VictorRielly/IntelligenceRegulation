@@ -60,6 +60,14 @@
 
 ### Commits
 - `eb5691a59`: `zk60(d109): implement Rust CPU salted-column leaf rule for profile J v2` (26 files across `zkp-core`, `multiproof`, `wide`, `hashline`).
+- `ce514576c`: Step 2 record + initial v2 agreement corpus `corpus_salted.txt`.
+- Step 2 review fixes commit (following review items a–d):
+  - **(a) W-11 hash call-site census (`hashline/src/private_block/s25_tests.rs:3298-3416`):** added `"hash_columns_salted_keyed("` to `ENTRY_POINTS` (22 -> 23) and classified its call-site row for `src/private_block/token_io.rs:1701` (`CALL_SITES` 33 -> 34).
+  - **(b) Exact profile matching & constructor guards (`zkp-core/src/hashtag.rs`):** replaced the `starts_with(".../b6b-wide-opening-dev-only/2/")` prefix check with `HashTag::leaf_rule_for_profile` matching only the **nine exact J v2 profile strings** (`.../w16b6b/3`, `.../w16b6b-dev/3`, and the 7 exact `hashline-zk-mr1/b6b-wide-opening-dev-only/2/{source-a,source-h,source-joint-classifier-boundary,switch-w2,switch-w3,switch-w4,switch-base-mask}` role strings). `HashTag::for_profile_with_leaf_rule` and `HashTag::for_profile_salted` assert `leaf_rule == HashTag::leaf_rule_for_profile(profile)`, and `HashTag::with_leaf_rule` refuses overriding a keyed tag's deterministic rule as well as refusing `SaltedColumn` under legacy; no code path can pair arbitrary profile keys with `SaltedColumn`. Removed the synthetic `"rungg_v2"` profile entry from `zkp-core/tests/lean_l5_export.rs` so the exported v2 corpus uses strictly the real J v2 profiles.
+  - **(c) Justified deviation & registry-count edits:**
+    - `OPENING_PROFILE_V2` (`"hashline-zk-mr1/b6b-wide-opening-dev-only/2"`): versioning the wide opening namespace derives fresh role keys for every tower role — **including new tower node keys** alongside new tower leaf keys (a justified deviation from brief §2's general "node hashing unchanged" statement, accepted because 4-row v2 salted leaves are 64 bytes = `32 + 4*8`, and versioning the role namespace keeps v1 64-byte `salt_leaf` inputs and v2 4-row leaves strictly separated across both leaf and node keys).
+    - Registry-count test edits: updated BOTH `hashline/src/private_block/s24_tests.rs:416` (`+ 3 -> + 5` for the two new V3 block profiles `W16B6B_SHIELD_T128_H24_V3` and `W16B6B_8B_T128_H24_V3`) and `hashline/src/private_block/s25_tests.rs:1878` (`+ 2 -> + 4` for the two new opt-in 8B J31 v2 run profiles `RUN_PROFILE_W16B6J_8B_T128_DEV_V2` and `RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2`, matching D90's `4f7d83bdd`). Zero existing golden vectors or expected cryptographic values were edited.
+  - **(d) Additional negative controls:** added tower path-tamper refusal and reverse cross-rule refusal (`v1` tower proof refused under `tower_v2`) in `wide/row_fold/native/tests.rs` (whole-receipt cross-version refusal covered in Step 4).
 
 ### New Profile Strings and CLI Switch (§2.7)
 - **Block profiles (`hashline/src/private_block/shape.rs`):**
@@ -70,7 +78,7 @@
   - `RUN_PROFILE_W16B6J_8B_T128_DEV_V2`: `"hashline-zk-mr1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/3"` (maps to `W16B6B_8B_T128_H24_V3`)
   - `RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2`: `"hashline-zk-mr1/d55-commit-fork-join-run/dev-opt-in-d90-j31-01/v1/private-run-llama-3-8b-t128-lh24-w16b6j-dev01/3"`
 - **Wide opening tower profile (`wide/row_fold/native.rs`):**
-  - `OPENING_PROFILE_V2`: `"hashline-zk-mr1/b6b-wide-opening-dev-only/2"` (versions tower `Role` keys for `SaltedColumn` so 4-lane v2 leaves cannot collide in key+length with 64-byte v1 `salt_leaf` under `OPENING_PROFILE` `.../1`)
+  - `OPENING_PROFILE_V2`: `"hashline-zk-mr1/b6b-wide-opening-dev-only/2"` (versions tower `Role` keys — both leaf and node keys, an accepted justified deviation — for `SaltedColumn` so 4-row v2 leaves cannot collide in key+length with 64-byte v1 `salt_leaf` under `OPENING_PROFILE` `.../1`).
 - **CLI switch (`hashline/src/private_block/token_io/classify_w16r2.rs`):**
   - `DEV_W16B6J_V2_SWITCH`: `"--dev-w16b6j-v2-public-content-only"` (mutually exclusive with all other dev switches; wired into `prove`, `verify`, `input-owner`, `label` in `classify_cli.rs`).
 
@@ -89,33 +97,54 @@ Command run from repo root:
 | `wide/row_fold/native.rs:17,266,271,744,749,873` | **changed** | `CpuWideOracleCommitter`, `Oracle::commit_with`, and `authenticate` branch on `LeafRule`; `OracleHashKeys` & `Shape` carry `leaf_rule`; `Role::tag_with_rule` uses `OPENING_PROFILE_V2` under `SaltedColumn`; RNG draw stream unchanged. |
 | `hashline/src/zk.rs:685,784,1214,1291` | **changed** | Tagged mask commit (`:842-843`, `:872-873`) and verify (`:1268`) now call `pcs::leaves_for_columns` / `pcs::leaf_for_column`. Unkeyed legacy `mask_commit` (`:784`) and `mask_verify` (`:1214`) stay legacy-only; `pcs_hash_column_keyed` (`:1291`) kept for legacy/helper parity. |
 | `hashline/src/private_block/token_io.rs:1698-1699` | **changed** | `owner_rebuild_root` branches on `tag.leaf_rule()` (preserving exact 1 occurrence each of `hash_columns_keyed(` and `salt_leaf_keyed(` for `s25_tests.rs`). |
-| `hashline/src/gpu/metal_kernels.metal:1203,1268,1353,1356,1409` & `hashline/src/gpu/metal.rs:52,705,717,743,3898,3935,3980` | **changed (Step 3)** | `Backend::try_commit_zk_salted_keyed` added to `zkp-core`; Metal `k_hash_cols_salted` + `metal_wide_commit.rs` salted-column kernel land in Step 3 (in Step 2 both decline cleanly to CPU). |
+| `hashline/src/gpu/metal_kernels.metal:1203,1268,1353,1356,1409` & `hashline/src/gpu/metal.rs:52,705,717,743,3898,3935,3980` | **changed (Step 3)** | `Backend::try_commit_zk_salted_keyed` added to `zkp-core` and implemented in `MetalBackend` (`gpu/mod.rs`); Metal `b3_load_block_salted`, `k_hash_cols_salted`, `k_hash_chunk_salted`, `k_hash_merge_salted` (`metal_kernels.metal`, `metal.rs`) and `k_blake3_salted_first_chunk`, `k_blake3_salted_final` (`metal_wide_commit.rs`) all land in Step 3 with byte-identical CPU/GPU parity. |
 | `hashline/src/gpu/cuda.rs:31,35,1813-2949` | **out of scope** | CUDA backend (not on macOS Metal path; `try_commit_zk_salted_keyed` default returns `None` and falls back to CPU). |
 | `hashline/src/pcs.rs:417` | **out of scope** | **Not on J's receipt path:** CUDA-only legacy unkeyed `commit_zk_device` (J uses `zkp_core::pcs::commit_zk_owned_with_tag` with keyed `HashTag`). Left untouched per §3. |
 | `hashline/src/stable_weight_material.rs:268` | **out of scope** | **Not on J's receipt path:** legacy unkeyed stable-weight commitment helper (`pcs::hash_columns` + `pcs::salt_leaf`), unused by J's `TrainedExport` / `W16B6J` receipt path. Left untouched per §3. |
 | `hashline/src/zk_f12_tests.rs:51`, `hashline/src/private_block/hash_domain_tests.rs:49`, `w16r2_tests.rs:1221,1222,1481`, `s25_tests.rs:3317-3412`, `hashline/tests/zk60_tagged_gpu_commit.rs:32,36`, `zk60_endpoint_hash_boundary.rs:13` | **test-only** | Existing tests & source-scan invariants (all unchanged and passing; D109 additive tests added in `hash_domain_tests.rs`, `classify_w16r2.rs`, `zkp-core`, and `wide`). |
 | `cubecl-spike/src/main.rs:359-761`, `cube_blake3.rs:5,9,367` | **out of scope** | Explicitly out of scope per brief §3 (`cubecl-spike` spike crate). |
 
-*(Note: in addition to `metal_kernels.metal`, `hashline/src/gpu/metal_wide_commit.rs` also implements a fused Metal BLAKE3 column-hash + leaf-salt kernel for B6b/J tower commitments; in Step 2 it cleanly delegates `SaltedColumn` to `CpuWideOracleCommitter`, and Step 3 adds its native Metal single-chunk salted-column kernel.)*
+*(Note: in addition to `metal_kernels.metal`, `hashline/src/gpu/metal_wide_commit.rs` also implements a fused Metal BLAKE3 column-hash + leaf-salt kernel for B6b/J tower commitments; Step 3 implements its native Metal single-chunk and multi-chunk streaming `SaltedColumn` kernels.)*
 
 ### Test Counts (Zero Edits to Existing Expected Values / Golden Vectors)
-- **`zkp-core`** (`cargo test --offline --locked -j 2`): **96 passed, 0 failed, 2 ignored** (91 unit + 5 integration incl. `lean_l5_export` v1 & v2).
+- **`zkp-core`** (`cargo test --offline --locked -j 2`): **98 passed, 0 failed, 2 ignored** (93 unit incl. exact-9-profile & constructor panic guards + 5 integration incl. `lean_l5_export` v1 & v2).
 - **`multiproof`** (`--offline --locked -j 2`, default): **3 passed, 0 failed, 0 ignored**.
 - **`multiproof`** (`--features wide-rung --offline --locked -j 2`): **3 passed, 0 failed, 0 ignored**.
-- **`wide/native`** (`zk60-b6b-opening-dev`, `--offline --locked -j 2`): **44 passed, 0 failed, 1 ignored** (includes `d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal`).
+- **`wide/native`** (`zk60-b6b-opening-dev`, `--offline --locked -j 2`): **44 passed, 0 failed, 1 ignored** (includes `d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal` covering salt, word, path tamper, and bidirectional v1/v2 cross-rule refusal).
 - **`hashline` integration tests** (`--test "*"`, 27 test binaries, `--offline --locked -j 2`): **141 passed, 0 failed, 0 ignored**.
 - **`hashline` unit tests** (`--release --lib`, with `HL_R13_LOADER_FIXTURES`):
-  - **1,060 passed, 104 ignored, 2 failed** on `r13/loader-fixtures`, of which:
-    - `accuracy_v2_dense_witness_matches_all_nineteen_independent_integer_traces` **PASSED** (`1 passed, 0 failed`) when pointed at `results/zk60_sol_20261031/r14-tier-capture/loader-fixtures` (which holds `independent_trace.tsv`), bringing total verified `hashline --lib` passes to **1,061 passed**.
-    - The sole remaining failure is `private_block::review_tests::a_toy_receipt_made_before_f12_is_refused` (pre-lane laptop-only toy receipts absent on this Mac, as documented in `review_tests.rs:714-716`).
-  - Zero existing golden vectors or expected cryptographic values changed (only the additive opt-in profile count `+ 2 -> + 4` in `s25_tests.rs:1878` for the two new opt-in 8B J31 v2 run profiles, matching D90's `4f7d83bdd`).
+  - Full Step 2 run: **1,061 passed** (`1,060` on `r13/loader-fixtures` + `accuracy_v2_dense_witness_matches_all_nineteen_independent_integer_traces` on `r14-tier-capture/loader-fixtures`), 104 ignored, 1 expected Mac-absent pre-lane receipt (`private_block::review_tests::a_toy_receipt_made_before_f12_is_refused`).
+  - Post-fix re-verification (`s24_tests`, `s25_tests`, `s33_tests`, `hash_domain`, `d109_`, `classify_w16r2`): **56 passed, 0 failed** (including `every_hash_call_site_in_the_lanes_own_sources_is_classified` with `hash_columns_salted_keyed(`).
+  - Zero existing golden vectors or expected cryptographic values changed (only the additive profile count edits in `s24_tests.rs:416` `+3 -> +5` and `s25_tests.rs:1878` `+2 -> +4`).
 - **Rust ↔ Lean Agreement Corpus (§5.4):**
-  - Exported v2 corpus: `results/zk60_agy_salted_leaf_20261207/corpus_salted.txt` (152 lines, 80,177 bytes, SHA-256 `fa6ea77d939f9c565e8bca32291b9805dc1e040a85c3f66976f0a51d6e7ff7e0`).
-  - `lake -d formal env lean --run formal/ZK60Formal/L5SaltedCheck.lean results/zk60_agy_salted_leaf_20261207/corpus_salted.txt`: **`L5SaltedCheck: 213 checks, 0 failed`** (`TAG-KEYS-DERIVED: 3`, `SALTED-LEAF: 15`, `SALTED-LEAF-V1: 15`, `SALTED-LEAF-V2: 33`, `SALTED-LEAF-V1-NE-V2: 15`, `SALTED-LEAF-REV: 15`, `SALTED-LEAF-ORDER-NE: 15`, `SALTED-LEAF-NODE: 3`, `SALTED-LEAF-NODE-NE-V2: 3`, `PCSS-INDICES: 2`, `PCSS-STATE: 2`, `PCSS-COLUMN: 32`, `SALTED-OPENING: 60`).
+  - Exported v2 corpus (after removing non-v2 `"rungg_v2"`): `results/zk60_agy_salted_leaf_20261207/corpus_salted.txt` (135 lines, 73,232 bytes, SHA-256 `8d05be48f36a8d0cb64b34537d3fa851055bba1296218b9a2b1a530dfa0d6b29`).
+  - `lake -d formal env lean --run formal/ZK60Formal/L5SaltedCheck.lean results/zk60_agy_salted_leaf_20261207/corpus_salted.txt`: **`L5SaltedCheck: 174 checks, 0 failed`** (`TAG-KEYS-DERIVED: 2`, `SALTED-LEAF: 10`, `SALTED-LEAF-V1: 10`, `SALTED-LEAF-V2: 22`, `SALTED-LEAF-V1-NE-V2: 10`, `SALTED-LEAF-REV: 10`, `SALTED-LEAF-ORDER-NE: 10`, `SALTED-LEAF-NODE: 2`, `SALTED-LEAF-NODE-NE-V2: 2`, `PCSS-INDICES: 2`, `PCSS-STATE: 2`, `PCSS-COLUMN: 32`, `SALTED-OPENING: 60`).
   - Regression check of v1 corpus on `L5Check.lean`: **`L5Check: 5553 checks, 0 failed`**.
 
 ---
 
-## Step 3: Metal Kernel and CPU/GPU Parity (Pending)
+## Step 3: Metal Kernel and CPU/GPU Parity (§2.4, §4.3)
+
+### Implementation Summary
+- **`hashline/src/gpu/metal_kernels.metal`:**
+  - Added `b3_load_block_salted` (prepends the 32-byte column salt at byte offset `0..32` before row-major canonical `Fp` little-endian 8-byte words at byte offset `32 + r * 8`, hashing directly under `leaf_key` with `KEYED_HASH` flag and zero second BLAKE3 call).
+  - Added single-pass `k_hash_cols_salted` and A28 two-pass `k_hash_chunk_salted` + `k_hash_merge_salted` handling arbitrary chunk counts `(32 + rows * 8).div_ceil(1024)` (single-chunk `rows <= 124`, multi-chunk `rows >= 125`, exact 64-byte block and 1024-byte chunk boundaries).
+- **`hashline/src/gpu/metal.rs` & `hashline/src/gpu/mod.rs`:**
+  - Registered the three new Metal pipelines (`KERNELS: [&str; 26]`), added `upload_salts` and `encode_hash_salted`, generalized `commit_impl` with `salts: Option<&[[u8; 32]]>` across all three dispatch paths (A28 two-pass `HL_A28_HASH=1`, single-pass `HL_A28_HASH=0`, and staged `HL_METAL_STAGED=1`), exposed `metal_commit_zk_salted`, and implemented `MetalBackend::try_commit_zk_salted_keyed` (returning `Ok(None)` cleanly if legacy/unkeyed or mismatched salt count).
+  - Existing v1 `TwoStep` GPU kernels (`k_hash_cols`, `k_hash_chunk`, `k_hash_merge`) are untouched.
+- **`hashline/src/gpu/metal_wide_commit.rs`:**
+  - Added `MAX_SINGLE_CHUNK_SALTED_ROWS = 124` (`32 + 124 * 8 = 1024` B), `k_blake3_salted_first_chunk` (single-chunk direct root or multi-chunk chunk-0 CV with `salt[32]` + `4 + 8k` rows), and `k_blake3_salted_final` (merges chunk CVs directly into the root leaf with zero second BLAKE3 call).
+  - Removed the Step 2 CPU fallback so `LeafRule::SaltedColumn` runs natively on Metal for both single-chunk and multi-chunk streaming B6b/J tower commitments (chunk 0 carries `4 + 8k` rows, middle chunks carry `8k` rows reusing `k_blake3_col_chunk`, final chunk completes via `k_blake3_salted_final`).
+- **`hashline/tests/zk60_metal_commit.rs` & `hashline/src/gpu/metal_wide_commit.rs`:**
+  - Added `d109_metal_salted_column_commit_parity_across_chunk_boundaries` testing `rows = 1, 4, 37, 124 (1024 B = 1 chunk), 125 (1032 B = 2 chunks), 128, 129, 257, 133 (W16B1 endpoint)` for byte-identical `Commitment`, `root`, `leaves`, `encoded`, `pads`, `salts`, and `open_zk` verification against CPU.
+  - Added `d109_metal_wide_commit_salted_column_parity_and_streaming` verifying native Metal single-chunk and forced multi-chunk streaming parity against `CpuWideOracleCommitter`, plus distinctness from v1 and proof verification.
+
+### GPU Parity Verification (`--release --features gpu-metal`, `HL_GPU=1 HL_GPU_REQUIRED=1`, guard `agy-d109-step3-gpu-parity`)
+- **`metal_wide_commit` (`--lib -- metal_wide_commit`):** **4 passed, 0 failed** (0.23s; v1 + `d109_metal_wide_commit_salted_column_parity_and_streaming`).
+- **`zk60_metal_commit` (`HL_A28_HASH=1`, two-pass `k_hash_chunk_salted` + `k_hash_merge_salted`, full suite):** **11 passed, 0 failed, 2 heavy ignored** (3.06s; v1 regression + `d109_metal_salted_column_commit_parity_across_chunk_boundaries`).
+- **`zk60_metal_commit` (`HL_A28_HASH=0`, single-pass `k_hash_cols_salted`):** **1 passed, 0 failed** (0.09s).
+- **`zk60_metal_commit` (`HL_METAL_STAGED=1`, staged dispatch):** **1 passed, 0 failed** (0.09s).
+
+---
 
 ## Step 4: End-to-End Shieldstral T128 Classify Verification at v2 (Pending)

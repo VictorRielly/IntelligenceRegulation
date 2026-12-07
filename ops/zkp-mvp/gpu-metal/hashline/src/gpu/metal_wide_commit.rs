@@ -40,6 +40,11 @@ use zkp_core::merkle::MerkleTree;
 /// are `A = 36` (`288 B`), `H = 42` (`336 B`), and `W2 = 68` (`544 B`).
 pub const MAX_SINGLE_CHUNK_ROWS: usize = 128;
 
+/// [D109] Maximum physical base-field rows supported by single-chunk salted-column
+/// BLAKE3 leaf hashing (`32 + 124 * 8 = 1,024` bytes = one BLAKE3 chunk).
+/// Installed B6b/J oracles are `A = 36` (`320 B`), `H = 42` (`368 B`), and `W2 = 68` (`576 B`).
+pub const MAX_SINGLE_CHUNK_SALTED_ROWS: usize = 124;
+
 /// Default maximum bytes per temporary NTT scratch buffer (`256 MiB`, matching
 /// `metal_wide::DEFAULT_MAX_CHUNK_BYTES`).
 pub const DEFAULT_MAX_CHUNK_BYTES: usize = crate::gpu::metal_wide::DEFAULT_MAX_CHUNK_BYTES;
@@ -242,10 +247,6 @@ impl WideOracleCommitter for MetalWideOracleCommitter {
     ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
         // Geometry validation always runs first; invalid caller shapes never fall back.
         let (rows, domain) = input.validate(ntt)?;
-        // Until Step 3 wires the Metal salted-column kernel, decline SaltedColumn cleanly to CPU.
-        if input.keys.leaf_rule == zkp_core::hashtag::LeafRule::SaltedColumn {
-            return CpuWideOracleCommitter.commit_oracle(input, ntt);
-        }
         match self.commit_oracle_device(input, rows, domain, ntt) {
             Ok(out) => Ok(out),
             // Semantic errors and host allocation failures never silently fall back.
@@ -616,6 +617,129 @@ kernel void k_blake3_col_final_and_salt(
     }
 }
 
+// [D109] Non-final first chunk kernel for SaltedColumn: c_rows >= 4 and (c_rows - 4) % 8 == 0.
+// Starts a single-chunk keyed BLAKE3 state under leaf_key with salt[32] || enc[0..c_rows]
+// and stores the running CV in merkle_buf[0..domain].
+kernel void k_blake3_salted_first_chunk(
+    device const ulong *enc [[buffer(0)]],
+    device const uint *salts_buf [[buffer(1)]],
+    device uint *merkle_buf [[buffer(2)]],
+    constant ColChunkArgs &args [[buffer(3)]],
+    uint gid [[thread_position_in_grid]]
+) {
+    if (gid >= args.domain) {
+        return;
+    }
+    ulong col = ulong(gid);
+    ulong dom = ulong(args.domain);
+    ulong off = col * 8UL;
+    uint mode_flag = (args.leaf_keyed != 0u) ? B3_KEYED_HASH : 0u;
+    uint cv[8];
+    for (uint i = 0u; i < 8u; ++i) {
+        cv[i] = (args.leaf_keyed != 0u) ? args.leaf_key[i] : B3_IV[i];
+    }
+    uint total_slots = 4u + args.c_rows;
+    uint num_blocks = total_slots >> 3;
+    for (uint b = 0u; b < num_blocks; ++b) {
+        uint s0 = b << 3;
+        uint m[16];
+        for (uint j = 0u; j < 8u; ++j) {
+            uint s = s0 + j;
+            if (s < 4u) {
+                m[2u * j] = salts_buf[off + 2u * s];
+                m[2u * j + 1u] = salts_buf[off + 2u * s + 1u];
+            } else {
+                ulong w = enc[ulong(s - 4u) * dom + col];
+                m[2u * j] = uint(w & 0xFFFFFFFFUL);
+                m[2u * j + 1u] = uint(w >> 32);
+            }
+        }
+        uint flags = mode_flag | ((b == 0u) ? B3_CHUNK_START : 0u);
+        b3_compress(cv, m, 64u, flags);
+    }
+    for (uint i = 0u; i < 8u; ++i) {
+        merkle_buf[off + i] = cv[i];
+    }
+}
+
+// [D109] Final chunk kernel for SaltedColumn: computes leaf = BLAKE3_keyed(leaf_key, salt || col_bytes)
+// directly in one BLAKE3 chunk (no second salting compression) and writes it to merkle_buf[0..domain].
+kernel void k_blake3_salted_final(
+    device const ulong *enc [[buffer(0)]],
+    device const uint *salts_buf [[buffer(1)]],
+    device uint *merkle_buf [[buffer(2)]],
+    constant ColChunkArgs &args [[buffer(3)]],
+    uint gid [[thread_position_in_grid]]
+) {
+    if (gid >= args.domain) {
+        return;
+    }
+    ulong col = ulong(gid);
+    ulong dom = ulong(args.domain);
+    ulong off = col * 8UL;
+    uint mode_flag = (args.leaf_keyed != 0u) ? B3_KEYED_HASH : 0u;
+    uint cv[8];
+    if (args.is_first_chunk != 0u) {
+        for (uint i = 0u; i < 8u; ++i) {
+            cv[i] = (args.leaf_keyed != 0u) ? args.leaf_key[i] : B3_IV[i];
+        }
+        uint total_slots = 4u + args.c_rows;
+        uint num_blocks = (total_slots + 7u) >> 3;
+        for (uint b = 0u; b < num_blocks; ++b) {
+            uint s0 = b << 3;
+            uint s_in_block = min(8u, total_slots - s0);
+            uint m[16];
+            for (uint j = 0u; j < 8u; ++j) {
+                if (j < s_in_block) {
+                    uint s = s0 + j;
+                    if (s < 4u) {
+                        m[2u * j] = salts_buf[off + 2u * s];
+                        m[2u * j + 1u] = salts_buf[off + 2u * s + 1u];
+                    } else {
+                        ulong w = enc[ulong(s - 4u) * dom + col];
+                        m[2u * j] = uint(w & 0xFFFFFFFFUL);
+                        m[2u * j + 1u] = uint(w >> 32);
+                    }
+                } else {
+                    m[2u * j] = 0u;
+                    m[2u * j + 1u] = 0u;
+                }
+            }
+            bool is_last = (b + 1u == num_blocks);
+            uint flags = mode_flag
+                | ((b == 0u) ? B3_CHUNK_START : 0u)
+                | (is_last ? (B3_CHUNK_END | B3_ROOT) : 0u);
+            b3_compress(cv, m, s_in_block * 8u, flags);
+        }
+    } else {
+        for (uint i = 0u; i < 8u; ++i) {
+            cv[i] = merkle_buf[off + i];
+        }
+        uint num_blocks = (args.c_rows + 7u) >> 3;
+        for (uint b = 0u; b < num_blocks; ++b) {
+            uint r0 = b << 3;
+            uint r_in_block = min(8u, args.c_rows - r0);
+            uint m[16];
+            for (uint j = 0u; j < 8u; ++j) {
+                if (j < r_in_block) {
+                    ulong w = enc[ulong(r0 + j) * dom + col];
+                    m[2u * j] = uint(w & 0xFFFFFFFFUL);
+                    m[2u * j + 1u] = uint(w >> 32);
+                } else {
+                    m[2u * j] = 0u;
+                    m[2u * j + 1u] = 0u;
+                }
+            }
+            bool is_last = (b + 1u == num_blocks);
+            uint flags = mode_flag | (is_last ? (B3_CHUNK_END | B3_ROOT) : 0u);
+            b3_compress(cv, m, r_in_block * 8u, flags);
+        }
+    }
+    for (uint i = 0u; i < 8u; ++i) {
+        merkle_buf[off + i] = cv[i];
+    }
+}
+
 struct MerkleLevelArgs {
     ulong in_offset;
     ulong out_offset;
@@ -750,6 +874,8 @@ kernel void k_blake3_single_chunk_bytes(
         prepare: ComputePipelineState,
         col_chunk: ComputePipelineState,
         col_final: ComputePipelineState,
+        salted_first: ComputePipelineState,
+        salted_final: ComputePipelineState,
         merkle_level: ComputePipelineState,
         single_bytes: ComputePipelineState,
         cosets: Mutex<HashMap<(u32, u64), Buffer>>,
@@ -778,6 +904,8 @@ kernel void k_blake3_single_chunk_bytes(
                         prepare: make("k_prepare_coeffs_coset")?,
                         col_chunk: make("k_blake3_col_chunk")?,
                         col_final: make("k_blake3_col_final_and_salt")?,
+                        salted_first: make("k_blake3_salted_first_chunk")?,
+                        salted_final: make("k_blake3_salted_final")?,
                         merkle_level: make("k_merkle_level")?,
                         single_bytes: make("k_blake3_single_chunk_bytes")?,
                         cosets: Mutex::new(HashMap::new()),
@@ -945,22 +1073,58 @@ kernel void k_blake3_single_chunk_bytes(
                     input.code_log, MAX_WIDE_ROW_LOG
                 )));
             }
-            if rows > MAX_SINGLE_CHUNK_ROWS {
+            let salted = input.keys.leaf_rule == zkp_core::hashtag::LeafRule::SaltedColumn;
+            if salted && input.keys.leaf.is_none() {
+                return Err(WideCommitError::Geometry(
+                    "metal_wide_commit: SaltedColumn requires a keyed leaf tag".into(),
+                ));
+            }
+            let max_rows = if salted {
+                MAX_SINGLE_CHUNK_SALTED_ROWS
+            } else {
+                MAX_SINGLE_CHUNK_ROWS
+            };
+            if rows > max_rows {
                 return Err(WideCommitError::Backend(format!(
-                    "metal_wide_commit: physical_rows {rows} exceeds single-chunk BLAKE3 limit {MAX_SINGLE_CHUNK_ROWS}"
+                    "metal_wide_commit: physical_rows {rows} exceeds single-chunk BLAKE3 limit {max_rows}"
                 )));
             }
             let row_bytes = domain
                 .checked_mul(8)
                 .ok_or_else(|| WideCommitError::Backend("metal_wide_commit: row byte overflow".into()))?;
             let raw_max_rows = (self.max_chunk_bytes / row_bytes).max(1);
-            // Non-final row chunks must be a positive multiple of 8 rows (= 64 B = 1 BLAKE3 block).
-            let chunk_rows = if rows <= 8 || raw_max_rows >= rows {
-                rows
+            // Non-final row chunks must align to 64-byte BLAKE3 block boundaries:
+            // TwoStep: each non-final chunk is a multiple of 8 rows (64 B).
+            // SaltedColumn: salt occupies 32 B (4 u64 slots), so chunk 0 (if non-final)
+            // has `4 + 8k` rows and subsequent non-final chunks have `8k` rows.
+            let mut chunk_plan: Vec<usize> = Vec::new();
+            if !salted {
+                let chunk_rows = if rows <= 8 || raw_max_rows >= rows {
+                    rows
+                } else {
+                    ((raw_max_rows / 8).max(1) * 8).min(rows)
+                };
+                let mut rem = rows;
+                while rem > 0 {
+                    let take = rem.min(chunk_rows);
+                    chunk_plan.push(take);
+                    rem -= take;
+                }
+            } else if rows <= 4 || raw_max_rows >= rows {
+                chunk_plan.push(rows);
             } else {
-                ((raw_max_rows / 8).max(1) * 8).min(rows)
-            };
-            let need_bytes = (chunk_rows as u64)
+                let first_rows = (((raw_max_rows.saturating_sub(4)) / 8) * 8 + 4).min(rows);
+                chunk_plan.push(first_rows);
+                let mid_rows = (raw_max_rows / 8).max(1) * 8;
+                let mut rem = rows - first_rows;
+                while rem > 0 {
+                    let take = rem.min(mid_rows);
+                    chunk_plan.push(take);
+                    rem -= take;
+                }
+            }
+            let max_chunk_rows = chunk_plan.iter().copied().max().unwrap_or(rows);
+            let need_bytes = (max_chunk_rows as u64)
                 .checked_mul(row_bytes as u64)
                 .ok_or_else(|| WideCommitError::Backend("metal_wide_commit: scratch byte overflow".into()))?;
 
@@ -992,18 +1156,21 @@ kernel void k_blake3_single_chunk_bytes(
             let merkle_buf = alloc_shared_buf(&session.device, total_merkle_bytes)
                 .map_err(|e| WideCommitError::Backend(e.0))?;
 
-            let num_chunks = rows.div_ceil(chunk_rows);
+            let num_chunks = chunk_plan.len();
             let mut row_start = 0usize;
-            for chunk_idx in 0..num_chunks {
+            for (chunk_idx, &c_rows) in chunk_plan.iter().enumerate() {
                 if self.fault == Some(CommitFault::Chunk(chunk_idx)) {
                     return Err(WideCommitError::Backend(format!(
                         "metal_wide_commit: injected Chunk({chunk_idx}) fault"
                     )));
                 }
-                let c_rows = (rows - row_start).min(chunk_rows);
                 let is_first_chunk = chunk_idx == 0;
                 let is_last_chunk = chunk_idx + 1 == num_chunks;
-                debug_assert!(is_last_chunk || c_rows % 8 == 0);
+                if !salted {
+                    debug_assert!(is_last_chunk || c_rows % 8 == 0);
+                } else if !is_last_chunk {
+                    debug_assert!((is_first_chunk && c_rows >= 4 && (c_rows - 4) % 8 == 0) || (!is_first_chunk && c_rows % 8 == 0));
+                }
 
                 // Stage raw message + pads for this chunk into `session.dst_buf()`.
                 upload_raw_chunk(session.dst_buf(), input, row_start, c_rows, raw_stride);
@@ -1014,13 +1181,15 @@ kernel void k_blake3_single_chunk_bytes(
                     *(flag_buf.contents() as *mut u32) = 0u32;
                 }
 
-                // Only allocate and upload CPU-drawn salts right before the final chunk.
-                let salts_buf = if is_last_chunk {
-                    if self.fault == Some(CommitFault::BeforeMerkle) {
-                        return Err(WideCommitError::Backend(
-                            "metal_wide_commit: injected BeforeMerkle fault".into(),
-                        ));
-                    }
+                if is_last_chunk && self.fault == Some(CommitFault::BeforeMerkle) {
+                    return Err(WideCommitError::Backend(
+                        "metal_wide_commit: injected BeforeMerkle fault".into(),
+                    ));
+                }
+                // Upload CPU-drawn salts only on the chunk that consumes them:
+                // final chunk for TwoStep, first chunk for SaltedColumn.
+                let need_salts = (!salted && is_last_chunk) || (salted && is_first_chunk);
+                let salts_buf = if need_salts {
                     let sb = alloc_shared_buf(&session.device, (domain as u64) * 32u64)
                         .map_err(|e| WideCommitError::Backend(e.0))?;
                     upload_salts(&sb, input.salts);
@@ -1074,13 +1243,50 @@ kernel void k_blake3_single_chunk_bytes(
                         domain: domain as u32,
                         c_rows: c_rows as u32,
                         is_first_chunk: u32::from(is_first_chunk),
-                        col_keyed,
-                        col_key,
+                        col_keyed: if salted { leaf_keyed } else { col_keyed },
+                        col_key: if salted { leaf_key } else { col_key },
                         leaf_keyed,
                         pad0: 0,
                         leaf_key,
                     };
-                    if !is_last_chunk {
+                    if !salted {
+                        if !is_last_chunk {
+                            let col_tg = TG_SIZE.min(c.col_chunk.max_total_threads_per_threadgroup());
+                            enc.set_compute_pipeline_state(&c.col_chunk);
+                            enc.set_buffer(0, Some(enc_buf), 0);
+                            enc.set_buffer(1, Some(&merkle_buf), 0);
+                            set_bytes(enc, 2, &col_args);
+                            enc.dispatch_thread_groups(
+                                MTLSize::new((domain as u64).div_ceil(col_tg), 1, 1),
+                                MTLSize::new(col_tg, 1, 1),
+                            );
+                        } else {
+                            let sb = salts_buf.as_ref().expect("salts buffer allocated on final chunk");
+                            let fin_tg = TG_SIZE.min(c.col_final.max_total_threads_per_threadgroup());
+                            enc.set_compute_pipeline_state(&c.col_final);
+                            enc.set_buffer(0, Some(enc_buf), 0);
+                            enc.set_buffer(1, Some(sb), 0);
+                            enc.set_buffer(2, Some(&merkle_buf), 0);
+                            set_bytes(enc, 3, &col_args);
+                            enc.dispatch_thread_groups(
+                                MTLSize::new((domain as u64).div_ceil(fin_tg), 1, 1),
+                                MTLSize::new(fin_tg, 1, 1),
+                            );
+                        }
+                    } else if is_first_chunk && !is_last_chunk {
+                        let sb = salts_buf.as_ref().expect("salts buffer allocated on first salted chunk");
+                        let sf_tg = TG_SIZE.min(c.salted_first.max_total_threads_per_threadgroup());
+                        enc.set_compute_pipeline_state(&c.salted_first);
+                        enc.set_buffer(0, Some(enc_buf), 0);
+                        enc.set_buffer(1, Some(sb), 0);
+                        enc.set_buffer(2, Some(&merkle_buf), 0);
+                        set_bytes(enc, 3, &col_args);
+                        enc.dispatch_thread_groups(
+                            MTLSize::new((domain as u64).div_ceil(sf_tg), 1, 1),
+                            MTLSize::new(sf_tg, 1, 1),
+                        );
+                    } else if !is_last_chunk {
+                        // Middle salted chunk: continues running leaf_key CV from merkle_buf.
                         let col_tg = TG_SIZE.min(c.col_chunk.max_total_threads_per_threadgroup());
                         enc.set_compute_pipeline_state(&c.col_chunk);
                         enc.set_buffer(0, Some(enc_buf), 0);
@@ -1091,46 +1297,46 @@ kernel void k_blake3_single_chunk_bytes(
                             MTLSize::new(col_tg, 1, 1),
                         );
                     } else {
-                        let sb = salts_buf.as_ref().expect("salts buffer allocated on final chunk");
-                        let fin_tg = TG_SIZE.min(c.col_final.max_total_threads_per_threadgroup());
-                        enc.set_compute_pipeline_state(&c.col_final);
+                        let sb_ref: &Buffer = salts_buf.as_ref().unwrap_or(&merkle_buf);
+                        let fin_tg = TG_SIZE.min(c.salted_final.max_total_threads_per_threadgroup());
+                        enc.set_compute_pipeline_state(&c.salted_final);
                         enc.set_buffer(0, Some(enc_buf), 0);
-                        enc.set_buffer(1, Some(sb), 0);
+                        enc.set_buffer(1, Some(sb_ref), 0);
                         enc.set_buffer(2, Some(&merkle_buf), 0);
                         set_bytes(enc, 3, &col_args);
                         enc.dispatch_thread_groups(
                             MTLSize::new((domain as u64).div_ceil(fin_tg), 1, 1),
                             MTLSize::new(fin_tg, 1, 1),
                         );
+                    }
 
-                        // 4. Keyed BLAKE3 Merkle levels 1..=code_log in the same command buffer.
-                        if input.code_log > 0 {
-                            let mk_tg = TG_SIZE.min(c.merkle_level.max_total_threads_per_threadgroup());
-                            enc.set_compute_pipeline_state(&c.merkle_level);
-                            enc.set_buffer(0, Some(&merkle_buf), 0);
-                            let mut cur_off = 0u64;
-                            let mut cur_n = domain as u64;
-                            while cur_n > 1 {
-                                let next_off = cur_off + cur_n;
-                                let next_n = cur_n >> 1;
-                                set_bytes(
-                                    enc,
-                                    1,
-                                    &MerkleLevelArgs {
-                                        in_offset: cur_off,
-                                        out_offset: next_off,
-                                        out_count: next_n as u32,
-                                        node_keyed,
-                                        node_key,
-                                    },
-                                );
-                                enc.dispatch_thread_groups(
-                                    MTLSize::new(next_n.div_ceil(mk_tg), 1, 1),
-                                    MTLSize::new(mk_tg, 1, 1),
-                                );
-                                cur_off = next_off;
-                                cur_n = next_n;
-                            }
+                    // 4. Keyed BLAKE3 Merkle levels 1..=code_log in the same command buffer.
+                    if is_last_chunk && input.code_log > 0 {
+                        let mk_tg = TG_SIZE.min(c.merkle_level.max_total_threads_per_threadgroup());
+                        enc.set_compute_pipeline_state(&c.merkle_level);
+                        enc.set_buffer(0, Some(&merkle_buf), 0);
+                        let mut cur_off = 0u64;
+                        let mut cur_n = domain as u64;
+                        while cur_n > 1 {
+                            let next_off = cur_off + cur_n;
+                            let next_n = cur_n >> 1;
+                            set_bytes(
+                                enc,
+                                1,
+                                &MerkleLevelArgs {
+                                    in_offset: cur_off,
+                                    out_offset: next_off,
+                                    out_count: next_n as u32,
+                                    node_keyed,
+                                    node_key,
+                                },
+                            );
+                            enc.dispatch_thread_groups(
+                                MTLSize::new(next_n.div_ceil(mk_tg), 1, 1),
+                                MTLSize::new(mk_tg, 1, 1),
+                            );
+                            cur_off = next_off;
+                            cur_n = next_n;
                         }
                     }
 
@@ -1493,6 +1699,178 @@ mod tests {
                 assert!(matches!(err, Some(WideCommitError::Backend(_))));
                 assert_eq!(wide_commit_metal_stats().fallbacks, fb_before);
             }
+        }
+    }
+
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    #[test]
+    fn d109_metal_wide_commit_salted_column_parity_and_streaming() {
+        use zk60_b6b_opening_dev::row_fold::native::OracleHashKeys;
+        use zkp_core::hashtag::{HashTag, LeafRule};
+        use zkp_core::merkle::MerkleTree;
+
+        let _stats_lock = WIDE_COMMIT_STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _local = crate::gpu::LocalDeclinesGuard::enter();
+
+        let ntt = NttTables::new(12);
+        let tag_v2 = HashTag::for_profile("hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-h");
+        assert_eq!(tag_v2.leaf_rule(), LeafRule::SaltedColumn);
+        let salted_keys = OracleHashKeys {
+            column: tag_v2.column_key().copied(),
+            leaf: tag_v2.leaf_key().copied(),
+            node: tag_v2.node_key().copied(),
+            leaf_rule: LeafRule::SaltedColumn,
+        };
+        let v1_same_keys = OracleHashKeys {
+            leaf_rule: LeafRule::TwoStep,
+            ..salted_keys
+        };
+
+        struct Rng(u64);
+        impl Rng {
+            fn next_u64(&mut self) -> u64 {
+                self.0 ^= self.0 << 13;
+                self.0 ^= self.0 >> 7;
+                self.0 ^= self.0 << 17;
+                self.0
+            }
+            fn next_fp(&mut self) -> Fp {
+                Fp::new(self.next_u64() % crate::field::P)
+            }
+            fn next_salt(&mut self) -> [u8; 32] {
+                let mut s = [0u8; 32];
+                for chunk in s.chunks_exact_mut(8) {
+                    chunk.copy_from_slice(&self.next_u64().to_le_bytes());
+                }
+                s
+            }
+        }
+        let mut rng = Rng(0xD109_0001_CAFE_BABEu64);
+
+        // Cover every single-chunk boundary including installed B6b/J row counts (A=36, H=42, W2=68)
+        // and the exact 1024-byte ceiling (rows=124 -> 32 + 124*8 = 1024 B), both single-chunk and
+        // forced multi-chunk streaming (first=4, mid=8, final=rem).
+        for &(base_rows, extra_rows, width, pads, extra_prefix, code_log) in &[
+            (1usize, 0usize, 1usize, 0usize, 0usize, 0u32),
+            (4, 0, 16, 4, 0, 5),
+            (12, 0, 16, 4, 0, 6),
+            (15, 2, 64, 8, 5, 8),
+            (36, 0, 128, 16, 0, 9),
+            (40, 2, 128, 16, 9, 9),
+            (68, 0, 128, 16, 0, 9),
+            (124, 0, 16, 4, 0, 6),
+        ] {
+            let domain = 1usize << code_log;
+            let base_message: Vec<Fp> = (0..base_rows * width).map(|_| rng.next_fp()).collect();
+            let base_pads: Vec<Fp> = (0..base_rows * pads).map(|_| rng.next_fp()).collect();
+            let extra_message: Vec<Fp> = (0..extra_rows * extra_prefix).map(|_| rng.next_fp()).collect();
+            let extra_pads: Vec<Fp> = (0..extra_rows * pads).map(|_| rng.next_fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..domain).map(|_| rng.next_salt()).collect();
+            let input = OracleCommitInput {
+                base_rows,
+                base_message: &base_message,
+                base_pads: &base_pads,
+                extra_rows,
+                extra_prefix,
+                extra_message: &extra_message,
+                extra_pads: &extra_pads,
+                width,
+                pads_per_row: pads,
+                code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR),
+                salts: &salts,
+                keys: salted_keys,
+            };
+            let (enc_cpu, tree_cpu) = CpuWideOracleCommitter.commit_oracle(&input, &ntt).unwrap();
+            let (_, tree_v1) = CpuWideOracleCommitter
+                .commit_oracle(&OracleCommitInput { keys: v1_same_keys, ..input }, &ntt)
+                .unwrap();
+            assert_ne!(tree_cpu.root(), tree_v1.root(), "v2 root must differ from v1 root");
+
+            let fb0 = wide_commit_metal_stats().fallbacks;
+            for &chunk_b in &[DEFAULT_MAX_CHUNK_BYTES, 1usize] {
+                let (enc_mtl, tree_mtl) = MetalWideOracleCommitter::with_max_chunk_bytes(chunk_b)
+                    .commit_oracle(&input, &ntt)
+                    .unwrap();
+                assert_eq!(wide_commit_metal_stats().fallbacks, fb0, "salted Metal commit must not fall back");
+                assert_eq!(enc_mtl, enc_cpu, "encoded mismatch rows={} chunk_b={chunk_b}", base_rows + extra_rows);
+                assert_eq!(tree_mtl.levels, tree_cpu.levels, "Merkle levels mismatch rows={} chunk_b={chunk_b}", base_rows + extra_rows);
+                assert_eq!(tree_mtl.root(), tree_cpu.root(), "root mismatch rows={} chunk_b={chunk_b}", base_rows + extra_rows);
+                for at in [0usize, domain / 2, domain - 1] {
+                    let p_mtl = tree_mtl.path(at);
+                    assert_eq!(p_mtl, tree_cpu.path(at));
+                    assert!(MerkleTree::verify_path_keyed(
+                        &tree_mtl.root(),
+                        at,
+                        &tree_mtl.levels[0][at],
+                        &p_mtl,
+                        salted_keys.node.as_ref(),
+                    ));
+                }
+            }
+        }
+
+        // Unkeyed SaltedColumn is refused with Geometry error (never falls back).
+        let bm = vec![Fp::new(3); 4 * 8];
+        let bp = vec![Fp::new(5); 4 * 2];
+        let salts = vec![[7u8; 32]; 32];
+        let unkeyed_salted = OracleCommitInput {
+            base_rows: 4,
+            base_message: &bm,
+            base_pads: &bp,
+            extra_rows: 0,
+            extra_prefix: 0,
+            extra_message: &[],
+            extra_pads: &[],
+            width: 8,
+            pads_per_row: 2,
+            code_log: 5,
+            coset_generator: Fp::new(crate::field::GENERATOR),
+            salts: &salts,
+            keys: OracleHashKeys {
+                column: None,
+                leaf: None,
+                node: None,
+                leaf_rule: LeafRule::SaltedColumn,
+            },
+        };
+        assert!(matches!(
+            MetalWideOracleCommitter::new().commit_oracle(&unkeyed_salted, &ntt),
+            Err(WideCommitError::Geometry(_))
+        ));
+
+        // Over-limit rows = 125 (> MAX_SINGLE_CHUNK_SALTED_ROWS = 124) falls back cleanly under
+        // HL_GPU_REQUIRED=0 (matching CPU byte-for-byte) and fails closed under HL_GPU_REQUIRED=1.
+        let bm125 = vec![Fp::new(9); 125 * 8];
+        let bp125 = vec![Fp::new(11); 125 * 2];
+        let in125 = OracleCommitInput {
+            base_rows: 125,
+            base_message: &bm125,
+            base_pads: &bp125,
+            extra_rows: 0,
+            extra_prefix: 0,
+            extra_message: &[],
+            extra_pads: &[],
+            width: 8,
+            pads_per_row: 2,
+            code_log: 5,
+            coset_generator: Fp::new(crate::field::GENERATOR),
+            salts: &salts,
+            keys: salted_keys,
+        };
+        let (enc125_cpu, tree125_cpu) = CpuWideOracleCommitter.commit_oracle(&in125, &ntt).unwrap();
+        {
+            let _req = crate::gpu::RequiredGuard::set(Some(false));
+            let (enc125_fb, tree125_fb) = MetalWideOracleCommitter::new().commit_oracle(&in125, &ntt).unwrap();
+            assert_eq!(enc125_fb, enc125_cpu);
+            assert_eq!(tree125_fb.levels, tree125_cpu.levels);
+        }
+        {
+            let _req = crate::gpu::RequiredGuard::set(Some(true));
+            assert!(matches!(
+                MetalWideOracleCommitter::new().commit_oracle(&in125, &ntt),
+                Err(WideCommitError::Backend(_))
+            ));
         }
     }
 }
