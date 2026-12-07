@@ -43,7 +43,7 @@
 //! consumption, RNG draw order and serialization are unchanged.
 
 use crate::field::{Fp, Fp2};
-use crate::hashtag::HashTag;
+use crate::hashtag::{HashTag, LeafRule};
 use crate::merkle::{Digest, MerkleTree};
 use crate::mle::eq_table_msb;
 use crate::ntt::NttTables;
@@ -233,6 +233,89 @@ pub fn hash_columns_keyed(encoded: &[Fp], rows: usize, nn: usize, key: Option<&[
         }
     });
     leaves
+}
+
+/// [ZK60 D109] Single-query salted column leaf: `H(key; salt[32] || col_bytes)`
+/// (salt first, followed by each canonical little-endian `Fp` word in order).
+pub fn salted_column_leaf_keyed(col: &[Fp], salt: &[u8; 32], key: Option<&[u8; 32]>) -> Digest {
+    let mut h = crate::hashtag::hasher(key);
+    h.update(salt);
+    for v in col {
+        h.update(&v.to_bytes());
+    }
+    *h.finalize().as_bytes()
+}
+
+/// [ZK60 D109] Parallel tiled single-query salted column leaves:
+/// `leaf[j] = H(key; salts[j] || col_bytes(j))` for every column `0..nn`.
+pub fn hash_columns_salted_keyed(
+    encoded: &[Fp],
+    rows: usize,
+    nn: usize,
+    salts: &[[u8; 32]],
+    key: Option<&[u8; 32]>,
+) -> Vec<Digest> {
+    const TILE: usize = 64;
+    assert_eq!(salts.len(), nn, "hash_columns_salted_keyed: salts length {} != nn {nn}", salts.len());
+    let mut leaves = vec![[0u8; 32]; nn];
+    if nn == 0 {
+        return leaves;
+    }
+    let stride = rows.checked_mul(8).expect("column byte length");
+    let tiles = nn.div_ceil(TILE);
+    let stripe_cols = tiles.div_ceil(rayon::current_num_threads()) * TILE;
+    leaves.par_chunks_mut(stripe_cols).enumerate().for_each(|(stripe_index, stripe)| {
+        let mut scratch = vec![0u8; stride.checked_mul(stripe.len().min(TILE)).expect("column tile byte length")];
+        for (tile_index, out) in stripe.chunks_mut(TILE).enumerate() {
+            let c0 = stripe_index * stripe_cols + tile_index * TILE;
+            let width = out.len();
+            if stride != 0 {
+                let columns = &mut scratch[..width * stride];
+                for i in 0..rows {
+                    let start = i * nn + c0;
+                    let row = &encoded[start..start + width];
+                    let b0 = i * 8;
+                    for (column, word) in columns.chunks_exact_mut(stride).zip(row) {
+                        column[b0..b0 + 8].copy_from_slice(&word.to_bytes());
+                    }
+                }
+            }
+            for (j, leaf) in out.iter_mut().enumerate() {
+                let b0 = j * stride;
+                let mut hasher = crate::hashtag::hasher(key);
+                hasher.update(&salts[c0 + j]);
+                hasher.update(&scratch[b0..b0 + stride]);
+                *leaf = *hasher.finalize().as_bytes();
+            }
+        }
+    });
+    leaves
+}
+
+/// [ZK60 D109] Compute one column's Merkle leaf according to `tag.leaf_rule()`.
+pub fn leaf_for_column(col: &[Fp], salt: &[u8; 32], tag: &HashTag) -> Digest {
+    match tag.leaf_rule() {
+        LeafRule::TwoStep => salt_leaf_keyed(&hash_column_keyed(col, tag.column_key()), salt, tag.leaf_key()),
+        LeafRule::SaltedColumn => {
+            let key = tag.leaf_key().expect("SaltedColumn leaf rule requires a keyed HashTag");
+            salted_column_leaf_keyed(col, salt, Some(key))
+        }
+    }
+}
+
+/// [ZK60 D109] Compute all `nn` salted Merkle leaves of an encoded matrix
+/// according to `tag.leaf_rule()`.
+pub fn leaves_for_columns(encoded: &[Fp], rows: usize, nn: usize, salts: &[[u8; 32]], tag: &HashTag) -> Vec<Digest> {
+    match tag.leaf_rule() {
+        LeafRule::TwoStep => {
+            let leaves = hash_columns_keyed(encoded, rows, nn, tag.column_key());
+            leaves.par_iter().zip(salts.par_iter()).map(|(l, s)| salt_leaf_keyed(l, s, tag.leaf_key())).collect()
+        }
+        LeafRule::SaltedColumn => {
+            let key = tag.leaf_key().expect("SaltedColumn leaf rule requires a keyed HashTag");
+            hash_columns_salted_keyed(encoded, rows, nn, salts, Some(key))
+        }
+    }
 }
 
 /// Commit to `data` (length must be a multiple of n) on the CPU.
@@ -805,20 +888,36 @@ pub fn commit_zk_owned_with_tag<B: Backend>(backend: &B, params: &PcsParams, dat
     let pads = rng.fp_vec(rows * q);
     let salts: Vec<[u8; 32]> = (0..nn).map(|_| rng.bytes32()).collect();
     let pows = coset_powers(zk.coset, nn);
-    // Only a backend that explicitly implements keyed hashing sees this offer.
-    let dev: Option<(B::Store, Vec<Digest>)> = match tag.column_key() {
-        None => backend.try_commit_zk(params, data_ref, &pads, &pows, ntt),
-        Some(key) => backend.try_commit_zk_keyed(params, data_ref, &pads, &pows, ntt, key),
-    };
-    let (store, leaves) = match dev {
-        Some((dc, leaves)) => (Store::Device(dc), leaves),
-        None => {
-            let encoded = encode_buffer::encode_rows(ntt, data_ref, n, &pads, q, &pows);
-            let leaves = hash_columns_keyed(&encoded, rows, nn, tag.column_key());
-            (Store::Host { encoded }, leaves)
+    let (store, salted) = match tag.leaf_rule() {
+        LeafRule::TwoStep => {
+            // Only a backend that explicitly implements keyed hashing sees this offer.
+            let dev: Option<(B::Store, Vec<Digest>)> = match tag.column_key() {
+                None => backend.try_commit_zk(params, data_ref, &pads, &pows, ntt),
+                Some(key) => backend.try_commit_zk_keyed(params, data_ref, &pads, &pows, ntt, key),
+            };
+            let (store, leaves) = match dev {
+                Some((dc, leaves)) => (Store::Device(dc), leaves),
+                None => {
+                    let encoded = encode_buffer::encode_rows(ntt, data_ref, n, &pads, q, &pows);
+                    let leaves = hash_columns_keyed(&encoded, rows, nn, tag.column_key());
+                    (Store::Host { encoded }, leaves)
+                }
+            };
+            let salted: Vec<Digest> = leaves.par_iter().zip(salts.par_iter()).map(|(l, s)| salt_leaf_keyed(l, s, tag.leaf_key())).collect();
+            (store, salted)
+        }
+        LeafRule::SaltedColumn => {
+            let leaf_key = tag.leaf_key().expect("SaltedColumn leaf rule requires a keyed HashTag");
+            match backend.try_commit_zk_salted_keyed(params, data_ref, &pads, &pows, ntt, &salts, leaf_key) {
+                Some((dc, salted)) => (Store::Device(dc), salted),
+                None => {
+                    let encoded = encode_buffer::encode_rows(ntt, data_ref, n, &pads, q, &pows);
+                    let salted = hash_columns_salted_keyed(&encoded, rows, nn, &salts, Some(leaf_key));
+                    (Store::Host { encoded }, salted)
+                }
+            }
         }
     };
-    let salted: Vec<Digest> = leaves.par_iter().zip(salts.par_iter()).map(|(l, s)| salt_leaf_keyed(l, s, tag.leaf_key())).collect();
     let tree = MerkleTree::build_keyed(salted, tag.node_key());
     CommittedZk {
         cm: Committed { params: *params, rows, store, tree },
@@ -1329,7 +1428,7 @@ pub fn verify_zk_tagged(
             if col.len() != rows {
                 return Err("pcs zk: column length".into());
             }
-            let leaf = salt_leaf_keyed(&hash_column_keyed(col, tag.column_key()), salt, tag.leaf_key());
+            let leaf = leaf_for_column(col, salt, tag);
             if !MerkleTree::verify_path_keyed(&cm.root, *j, &leaf, path, tag.node_key()) {
                 return Err(format!("pcs zk: Merkle path for column {j} fails"));
             }
@@ -1905,5 +2004,124 @@ mod tag_tests {
         let c = commit_zk_owned_with(&Cpu, &p, d, &ntt, &zk, &mut r3);
         assert_eq!(a.cm.tree.root(), c.cm.tree.root(), "commit_zk_owned_with_tag(LEGACY) is not commit_zk_owned_with");
         assert_eq!(a.salts, c.salts);
+    }
+
+    #[test]
+    fn d109_salted_column_leaf_differs_from_v1_and_node_and_matches_tiled() {
+        const SHIELD_V1: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
+        const SHIELD_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
+        let v1_tag = HashTag::for_profile(SHIELD_V1);
+        let v2_tag = HashTag::for_profile(SHIELD_V2);
+        assert_eq!(v1_tag.leaf_rule(), crate::hashtag::LeafRule::TwoStep);
+        assert_eq!(v2_tag.leaf_rule(), crate::hashtag::LeafRule::SaltedColumn);
+        // 4 canonical Fp words -> 32 bytes, so salt || col_bytes is 64 bytes (same length as a Merkle node!)
+        let col = vec![Fp::new(3), Fp::new(5), Fp::new(7), Fp::new(11)];
+        let salt = [0x42u8; 32];
+        let v1_leaf = leaf_for_column(&col, &salt, &v1_tag);
+        let v2_leaf = leaf_for_column(&col, &salt, &v2_tag);
+        assert_ne!(v2_leaf, v1_leaf, "v2 salted leaf must differ from v1 two-step leaf");
+        // Also distinct from two-step hashing even under the exact same leaf key.
+        let two_step_same_key = salt_leaf_keyed(
+            &hash_column_keyed(&col, v2_tag.column_key()),
+            &salt,
+            v2_tag.leaf_key(),
+        );
+        assert_ne!(v2_leaf, two_step_same_key, "v2 salted leaf must differ from two-step on same keys");
+
+        let col_bytes: Vec<u8> = col.iter().flat_map(|v| v.to_bytes()).collect();
+        let rhs: [u8; 32] = col_bytes.try_into().unwrap();
+        let node = crate::merkle::hash_pair_keyed(&salt, &rhs, v2_tag.node_key());
+        assert_ne!(v2_leaf, node, "v2 salted leaf must differ from node hash on identical 64 bytes");
+
+        // Tiled multi-column matches single-column on every column
+        let rows = 5usize;
+        let nn = 131usize;
+        let enc: Vec<Fp> = (0..rows * nn).map(|i| Fp::new((i as u64).wrapping_mul(2654435761) % crate::field::P)).collect();
+        let salts: Vec<[u8; 32]> = (0..nn).map(|j| [j as u8; 32]).collect();
+        let tiled = hash_columns_salted_keyed(&enc, rows, nn, &salts, v2_tag.leaf_key());
+        for j in 0..nn {
+            let c: Vec<Fp> = (0..rows).map(|r| enc[r * nn + j]).collect();
+            assert_eq!(tiled[j], salted_column_leaf_keyed(&c, &salts[j], v2_tag.leaf_key()), "tiled != single at col {j}");
+        }
+    }
+
+    #[test]
+    fn d109_salted_column_round_trip_tamper_and_cross_rule_refusal() {
+        const SHIELD_V1: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
+        const SHIELD_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
+        let p = tparams();
+        let n = p.cols();
+        let ntt = NttTables::new(8);
+        let zk = ZkOpts::standard(&p);
+        let d = vals(19, 3 * n);
+        let v1_tag = HashTag::for_profile(SHIELD_V1);
+        let v2_tag = HashTag::for_profile(SHIELD_V2);
+
+        // Same seed draws identical pads & salts under v1 and v2
+        let mut r1 = ZkRng::new(91, b"d109-pcs-test");
+        let mut cm1 = commit_zk_owned_with_tag(&Cpu, &p, d.clone(), &ntt, &zk, &mut r1, &v1_tag);
+        let mut r2 = ZkRng::new(91, b"d109-pcs-test");
+        let mut cm2 = commit_zk_owned_with_tag(&Cpu, &p, d.clone(), &ntt, &zk, &mut r2, &v2_tag);
+        assert_eq!(cm1.pads, cm2.pads);
+        assert_eq!(cm1.salts, cm2.salts);
+        assert_eq!(r1.fp(), r2.fp());
+        assert_ne!(cm1.commitment().root, cm2.commitment().root);
+
+        cm1.mask_rows = vec![1];
+        cm1.prox_mask_row = Some(2);
+        cm2.mask_rows = vec![1];
+        cm2.prox_mask_row = Some(2);
+
+        let pt: Vec<Fp2> = (0..p.log_cols as u64).map(|i| Fp2::new(Fp::new(100 + i), Fp::new(200 + i))).collect();
+        let e = Fp2::new(Fp::new(17), Fp::new(23));
+        let vp = crate::mle::eval_mle_base(&d[0..n], &pt);
+        let vr = crate::mle::eval_mle_base(&d[n..2 * n], &pt);
+        let claims = vec![ZClaim {
+            parts: vec![
+                ZPart { slice: Slice { offset: 0, log_size: p.log_cols }, coef: Fp2::ONE.sub(e), point: pt.clone() },
+                ZPart { slice: Slice { offset: n, log_size: p.log_cols }, coef: e, point: pt },
+            ],
+            value: Fp2::ONE.sub(e).mul(vp).add(e.mul(vr)),
+        }];
+
+        let mk = |tag: &HashTag, root: &Digest| {
+            let mut tr = Transcript::new_tagged(b"d109-pcs-round-trip", *tag.transcript_key().unwrap());
+            tr.absorb(b"root", root);
+            tr
+        };
+
+        let mut tp1 = mk(&v1_tag, &cm1.commitment().root);
+        let op1 = open_zk(&cm1, &claims, &mut tp1);
+        let mut tv1 = mk(&v1_tag, &cm1.commitment().root);
+        verify_zk_tagged(&p, &zk, &cm1.commitment(), &claims, &op1, &ntt, &mut tv1, &v1_tag).expect("v1 verifies");
+
+        let mut tp2 = mk(&v2_tag, &cm2.commitment().root);
+        let op2 = open_zk(&cm2, &claims, &mut tp2);
+        let mut tv2 = mk(&v2_tag, &cm2.commitment().root);
+        verify_zk_tagged(&p, &zk, &cm2.commitment(), &claims, &op2, &ntt, &mut tv2, &v2_tag).expect("v2 verifies");
+
+        // Cross-rule verification refused in both directions
+        let mut tx1 = mk(&v2_tag, &cm1.commitment().root);
+        assert!(verify_zk_tagged(&p, &zk, &cm1.commitment(), &claims, &op1, &ntt, &mut tx1, &v2_tag).is_err(), "v1 accepted under v2");
+        let mut tx2 = mk(&v1_tag, &cm2.commitment().root);
+        assert!(verify_zk_tagged(&p, &zk, &cm2.commitment(), &claims, &op2, &ntt, &mut tx2, &v1_tag).is_err(), "v2 accepted under v1");
+
+        // Single salt byte tamper refused
+        let mut bad_salt = op2.clone();
+        bad_salt.columns[0].2[0] ^= 1;
+        let mut tb = mk(&v2_tag, &cm2.commitment().root);
+        assert!(verify_zk_tagged(&p, &zk, &cm2.commitment(), &claims, &bad_salt, &ntt, &mut tb, &v2_tag).is_err());
+
+        // Single column word tamper refused
+        let mut bad_word = op2.clone();
+        bad_word.columns[0].1[0] = bad_word.columns[0].1[0].add(Fp::ONE);
+        let mut tb = mk(&v2_tag, &cm2.commitment().root);
+        assert!(verify_zk_tagged(&p, &zk, &cm2.commitment(), &claims, &bad_word, &ntt, &mut tb, &v2_tag).is_err());
+
+        // Single path node byte tamper refused
+        let mut bad_path = op2.clone();
+        bad_path.columns[0].3[0][0] ^= 1;
+        let mut tb = mk(&v2_tag, &cm2.commitment().root);
+        assert!(verify_zk_tagged(&p, &zk, &cm2.commitment(), &claims, &bad_path, &ntt, &mut tb, &v2_tag).is_err());
     }
 }

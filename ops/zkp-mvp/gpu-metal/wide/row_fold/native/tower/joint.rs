@@ -57,6 +57,15 @@ impl JointTower {
         Ok(Self { layout, source, w2, switch, second, third })
     }
 
+    /// [D109] Select the leaf-hashing rule across every oracle in this joint tower.
+    pub fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.source = self.source.with_leaf_rule(leaf_rule);
+        self.w2 = self.w2.with_leaf_rule(leaf_rule);
+        self.second = self.second.with_leaf_rule(leaf_rule);
+        self.third = self.third.with_leaf_rule(leaf_rule);
+        self
+    }
+
     pub fn wire_shapes(&self) -> JointWireShapes {
         let w3 = self.second.next;
         let w4 = self.third.next;

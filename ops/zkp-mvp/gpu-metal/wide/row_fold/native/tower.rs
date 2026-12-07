@@ -39,12 +39,19 @@ impl Transition {
             code.width,
             code.policy,
         )?;
-        let next = Shape::new(role, switch.rows(), code.width, code.policy, code.code_log)?;
+        let next = Shape::new(role, switch.rows(), code.width, code.policy, code.code_log)?
+            .with_leaf_rule(source.leaf_rule);
         Ok(Self {
             source,
             next,
             switch,
         })
+    }
+
+    fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.source = self.source.with_leaf_rule(leaf_rule);
+        self.next = self.next.with_leaf_rule(leaf_rule);
+        self
     }
 
     fn start(
@@ -540,6 +547,14 @@ impl Tower {
     /// degenerate tower draws. The default keeps the /1 refusal policy.
     pub fn allow_zero_draws(mut self) -> Self {
         self.allow_zero = true;
+        self
+    }
+
+    /// [D109] Select the leaf-hashing rule across every oracle in this tower.
+    pub fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.first = self.first.with_leaf_rule(leaf_rule);
+        self.second = self.second.with_leaf_rule(leaf_rule);
+        self.third = self.third.with_leaf_rule(leaf_rule);
         self
     }
 

@@ -59,6 +59,16 @@ pub const KEYED_RULE_NAME: &str = "blake3-keyed/1";
 /// The name of the legacy (unkeyed) rule.
 pub const LEGACY_RULE_NAME: &str = "legacy";
 
+/// Which leaf-hashing rule a commitment uses (D109).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum LeafRule {
+    /// Two-step leaf (default, all pre-D109 profiles): `d = H_col(col_bytes)`, then `leaf = H_leaf(d || salt)`.
+    #[default]
+    TwoStep,
+    /// Single-query salted-column leaf (D109, profile J v2): `leaf = H_leaf(salt || col_bytes)` (salt first).
+    SaltedColumn,
+}
+
 /// Which rule a profile hashes under. Private: a `HashTag` is whole or it is
 /// legacy, and there is no third state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -67,7 +77,13 @@ enum Rule {
     #[default]
     Legacy,
     /// the complete key set of ONE profile
-    Keyed { transcript: [u8; 32], column: [u8; 32], leaf: [u8; 32], node: [u8; 32] },
+    Keyed {
+        transcript: [u8; 32],
+        column: [u8; 32],
+        leaf: [u8; 32],
+        node: [u8; 32],
+        leaf_rule: LeafRule,
+    },
 }
 
 /// **The tag (ruling T-7).** Either the legacy rule or the complete key set
@@ -85,18 +101,86 @@ impl HashTag {
         HashTag { rule: Rule::Legacy }
     }
 
-    /// **A tagged profile's complete key set (D19).** The four keys are
+    /// Deterministic mapping from profile string to [`LeafRule`] (D109).
+    /// Only the nine exact J v2 block and wide-opening role profile strings
+    /// select [`LeafRule::SaltedColumn`]; every other profile selects
+    /// [`LeafRule::TwoStep`].
+    pub fn leaf_rule_for_profile(profile: &str) -> LeafRule {
+        match profile {
+            "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3"
+            | "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-a"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-h"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-joint-classifier-boundary"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w2"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w3"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w4"
+            | "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-base-mask" => {
+                LeafRule::SaltedColumn
+            }
+            _ => LeafRule::TwoStep,
+        }
+    }
+
+    /// **A tagged profile's complete key set (D19, D109).** The four keys are
     /// `blake3::derive_key(<context>, profile.as_bytes())`, so a new profile
     /// string cannot exist without a new key set and the obligation cannot be
-    /// forgotten by a reviewer's memory.
+    /// forgotten by a reviewer's memory. Selects [`LeafRule::SaltedColumn`]
+    /// solely for the exact D109 J v2 profile strings and [`LeafRule::TwoStep`]
+    /// for every other profile.
     pub fn for_profile(profile: &str) -> HashTag {
+        Self::for_profile_with_leaf_rule(profile, Self::leaf_rule_for_profile(profile))
+    }
+
+    /// **A tagged profile's complete key set with an explicit [`LeafRule`] (D109).**
+    /// Asserts that `leaf_rule` equals [`Self::leaf_rule_for_profile`]`(profile)`,
+    /// so no caller can pair an arbitrary profile's keys with `SaltedColumn`.
+    pub fn for_profile_with_leaf_rule(profile: &str, leaf_rule: LeafRule) -> HashTag {
+        let expected = Self::leaf_rule_for_profile(profile);
+        assert_eq!(
+            leaf_rule, expected,
+            "HashTag::for_profile_with_leaf_rule: profile {profile:?} requires {expected:?}, got {leaf_rule:?}"
+        );
         HashTag {
             rule: Rule::Keyed {
                 transcript: blake3::derive_key(CTX_TRANSCRIPT, profile.as_bytes()),
                 column: blake3::derive_key(CTX_COLUMN, profile.as_bytes()),
                 leaf: blake3::derive_key(CTX_LEAF, profile.as_bytes()),
                 node: blake3::derive_key(CTX_NODE, profile.as_bytes()),
+                leaf_rule,
             },
+        }
+    }
+
+    /// **A tagged profile selecting the single-query salted-column leaf rule (D109).**
+    /// Panics if `profile` is not one of the exact D109 salted-leaf profiles.
+    pub fn for_profile_salted(profile: &str) -> HashTag {
+        Self::for_profile_with_leaf_rule(profile, LeafRule::SaltedColumn)
+    }
+
+    /// Validate that an existing tag matches the requested [`LeafRule`] (D109).
+    /// Refuses [`LeafRule::SaltedColumn`] under the legacy (unkeyed) rule and
+    /// refuses overriding a keyed profile tag's deterministic rule.
+    pub fn with_leaf_rule(self, leaf_rule: LeafRule) -> Result<HashTag, &'static str> {
+        match self.rule {
+            Rule::Legacy => match leaf_rule {
+                LeafRule::TwoStep => Ok(self),
+                LeafRule::SaltedColumn => {
+                    Err("SaltedColumn leaf rule is refused under the legacy (unkeyed) hash rule")
+                }
+            },
+            Rule::Keyed { leaf_rule: current, .. } if current == leaf_rule => Ok(self),
+            Rule::Keyed { .. } => {
+                Err("cannot override a keyed profile tag's deterministic leaf rule")
+            }
+        }
+    }
+
+    /// Which leaf-hashing rule this tag selects.
+    pub fn leaf_rule(&self) -> LeafRule {
+        match self.rule {
+            Rule::Legacy => LeafRule::TwoStep,
+            Rule::Keyed { leaf_rule, .. } => leaf_rule,
         }
     }
 
@@ -249,5 +333,56 @@ mod tests {
         let mut keyed = hasher(t.node_key());
         keyed.update(msg);
         assert_ne!(legacy.finalize().as_bytes(), keyed.finalize().as_bytes(), "a keyed hasher matched the unkeyed one");
+    }
+
+    #[test]
+    fn salted_column_leaf_rule_is_pinned_to_exact_v2_profiles_and_refused_elsewhere() {
+        let legacy = HashTag::legacy();
+        assert_eq!(legacy.leaf_rule(), LeafRule::TwoStep);
+        assert!(legacy.with_leaf_rule(LeafRule::TwoStep).is_ok());
+        assert!(legacy.with_leaf_rule(LeafRule::SaltedColumn).is_err());
+
+        let v1 = HashTag::for_profile(RUNG_G);
+        assert_eq!(v1.leaf_rule(), LeafRule::TwoStep);
+        assert_eq!(v1.with_leaf_rule(LeafRule::TwoStep).unwrap(), v1);
+        assert!(v1.with_leaf_rule(LeafRule::SaltedColumn).is_err());
+
+        // An unlisted role under the v2 wide-opening prefix stays TwoStep (exact match only).
+        let unlisted = HashTag::for_profile("hashline-zk-mr1/b6b-wide-opening-dev-only/2/unlisted");
+        assert_eq!(unlisted.leaf_rule(), LeafRule::TwoStep);
+
+        let exact_v2 = [
+            "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3",
+            "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-a",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-h",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/source-joint-classifier-boundary",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w2",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w3",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-w4",
+            "hashline-zk-mr1/b6b-wide-opening-dev-only/2/switch-base-mask",
+        ];
+        for p in exact_v2 {
+            let t = HashTag::for_profile(p);
+            assert_eq!(t.leaf_rule(), LeafRule::SaltedColumn, "expected SaltedColumn for {p}");
+            assert_eq!(HashTag::for_profile_salted(p), t);
+            assert_eq!(t.with_leaf_rule(LeafRule::SaltedColumn).unwrap(), t);
+            assert!(t.with_leaf_rule(LeafRule::TwoStep).is_err());
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "for_profile_with_leaf_rule")]
+    fn for_profile_salted_refuses_non_v2_profile() {
+        let _ = HashTag::for_profile_salted(RUNG_G);
+    }
+
+    #[test]
+    #[should_panic(expected = "for_profile_with_leaf_rule")]
+    fn for_profile_with_leaf_rule_refuses_two_step_on_v2_profile() {
+        let _ = HashTag::for_profile_with_leaf_rule(
+            "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3",
+            LeafRule::TwoStep,
+        );
     }
 }

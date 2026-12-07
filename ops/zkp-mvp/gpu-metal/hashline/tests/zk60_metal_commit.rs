@@ -1198,4 +1198,116 @@ mod device {
             );
         }
     }
+
+    /// [D109] CPU vs Metal byte-identical parity for single-query salted column leaves
+    /// (`LeafRule::SaltedColumn`, `k_hash_cols_salted` and A28 two-pass `k_hash_chunk_salted` +
+    /// `k_hash_merge_salted`) across every BLAKE3 chunk/block boundary including 124 (1024 B = 1 chunk)
+    /// and 125 (1032 B = 2 chunks), plus full `commit_zk_owned_with_tag` / `open_zk` / `verify_zk_tagged`
+    /// parity at identical RNG seeds.
+    #[test]
+    fn d109_metal_salted_column_commit_parity_across_chunk_boundaries() {
+        let _lock = lock_device();
+        require_device();
+        let backend = hashline::gpu::backend();
+        let ntt = NttTables::new(14);
+        let tag_v2 = HashTag::for_profile("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3");
+        assert_eq!(tag_v2.leaf_rule(), zkp_core::hashtag::LeafRule::SaltedColumn);
+        let tag_v1 = HashTag::for_profile("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2");
+        assert_eq!(tag_v1.leaf_rule(), zkp_core::hashtag::LeafRule::TwoStep);
+        let leaf_key = tag_v2.leaf_key().expect("keyed");
+
+        // Exercise 1-chunk, exact 1024 B (124 rows), 2-chunk crossing (125 rows), 128/129, and multi-chunk (257 rows).
+        for &(log_cols, inv_rate, rows, q_pad) in &[
+            (6u32, 4usize, 1usize, 8usize),
+            (6, 4, 4, 8),
+            (7, 4, 37, 16),
+            (7, 4, 124, 16),
+            (7, 4, 125, 16),
+            (7, 2, 128, 16),
+            (7, 4, 129, 25),
+            (7, 4, 257, 16),
+            (8, 2, 133, 32), // Shieldstral W16B1 endpoint rows = 133 (1096 B = 2 chunks)
+        ] {
+            let p = PcsParams { log_cols, inv_rate, num_col_checks: q_pad.min(16) };
+            let n = p.cols();
+            let nn = p.enc_cols();
+            let zk = ZkOpts { q_pad, coset: Fp::new(7) };
+            let data = rnd(0xD109 + rows as u64 * 17 + log_cols as u64, rows * n);
+
+            // 1. Direct leaf-by-leaf comparison: `metal_commit_zk_salted` vs CPU `hash_columns_salted_keyed`
+            let mut rng_dir = ZkRng::new(0xD109_0001 + rows as u64, b"d109-direct");
+            let pads: Vec<Fp> = (0..rows * q_pad).map(|_| rng_dir.fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..nn).map(|_| rng_dir.bytes32()).collect();
+            let pows = pcs::coset_powers(zk.coset, nn);
+            let mut enc = vec![Fp::ZERO; rows * nn];
+            for r in 0..rows {
+                pcs::encode_row_zk(&ntt, &data[r * n..(r + 1) * n], &pads[r * q_pad..(r + 1) * q_pad], &pows, &mut enc[r * nn..(r + 1) * nn]);
+            }
+            let cpu_leaves = pcs::hash_columns_salted_keyed(&enc, rows, nn, &salts, Some(leaf_key));
+            let (store, gpu_leaves) = hashline::gpu::metal_commit_zk_salted(&p, &data, &pads, &pows, &ntt, &salts, leaf_key)
+                .expect("metal_commit_zk_salted");
+            assert_eq!(gpu_leaves, cpu_leaves, "salted leaves mismatch rows={rows} log_cols={log_cols} ir={inv_rate}");
+            let indices = [0usize, 1, nn / 2, nn - 1];
+            let got_cols = zkp_core::pcs::EncodedStore::columns(&store, &indices).expect("columns");
+            for (k, &col) in indices.iter().enumerate() {
+                let want: Vec<Fp> = (0..rows).map(|r| enc[r * nn + col]).collect();
+                assert_eq!(got_cols[k], want, "opened column {col} mismatch rows={rows}");
+            }
+
+            // 2. Full `commit_zk_owned_with_tag` CPU vs Metal at identical seed: identical root,
+            //    Merkle tree, pads, salts, RNG continuation, and open/verify bytes.
+            let mut r_cpu = ZkRng::new(0xD109_0002 + rows as u64, b"d109-full");
+            let mut r_gpu = ZkRng::new(0xD109_0002 + rows as u64, b"d109-full");
+            let mut cm_cpu = pcs::commit_zk_owned_with_tag(&Cpu, &p, data.clone(), &ntt, &zk, &mut r_cpu, &tag_v2);
+            let mut cm_gpu = pcs::commit_zk_owned_with_tag(&backend, &p, data.clone(), &ntt, &zk, &mut r_gpu, &tag_v2);
+            assert!(matches!(cm_gpu.cm.store, Store::Device(_)), "expected Metal device store at rows={rows}");
+            assert_eq!(cm_gpu.commitment().root, cm_cpu.commitment().root, "root mismatch at rows={rows}");
+            assert_eq!(cm_gpu.cm.tree.levels, cm_cpu.cm.tree.levels, "tree levels mismatch at rows={rows}");
+            assert_eq!(cm_gpu.pads, cm_cpu.pads);
+            assert_eq!(cm_gpu.salts, cm_cpu.salts);
+            assert_eq!(r_gpu.fp(), r_cpu.fp(), "RNG continuation moved at rows={rows}");
+
+            if rows >= 3 {
+                cm_cpu.mask_rows = vec![1];
+                cm_cpu.prox_mask_row = Some(2);
+                cm_gpu.mask_rows = vec![1];
+                cm_gpu.prox_mask_row = Some(2);
+                let pt: Vec<Fp2> = (0..log_cols as u64).map(|i| Fp2::new(Fp::new(700 + i * 13), Fp::new(9 + i * 5))).collect();
+                let e = Fp2::new(Fp::new(42421), Fp::new(19));
+                let v0 = zkp_core::mle::eval_mle_base(&data[0..n], &pt);
+                let v1 = zkp_core::mle::eval_mle_base(&data[n..2 * n], &pt);
+                let claims = vec![ZClaim {
+                    parts: vec![
+                        ZPart { slice: Slice { offset: 0, log_size: log_cols }, coef: Fp2::ONE.sub(e), point: pt.clone() },
+                        ZPart { slice: Slice { offset: n, log_size: log_cols }, coef: e, point: pt.clone() },
+                    ],
+                    value: Fp2::ONE.sub(e).mul(v0).add(e.mul(v1)),
+                }];
+                let tk = *tag_v2.transcript_key().unwrap();
+                let mut tp_cpu = Transcript::new_tagged(b"d109-metal-open", tk);
+                tp_cpu.absorb(b"root", &cm_cpu.commitment().root);
+                let op_cpu = pcs::open_zk(&cm_cpu, &claims, &mut tp_cpu);
+
+                let mut tp_gpu = Transcript::new_tagged(b"d109-metal-open", tk);
+                tp_gpu.absorb(b"root", &cm_gpu.commitment().root);
+                let op_gpu = pcs::open_zk(&cm_gpu, &claims, &mut tp_gpu);
+
+                assert_eq!(tp_gpu.state(), tp_cpu.state());
+                assert_eq!(op_gpu.group_vecs, op_cpu.group_vecs);
+                assert_eq!(op_gpu.prox_vec, op_cpu.prox_vec);
+                assert_eq!(op_gpu.columns, op_cpu.columns);
+
+                let mut tv = Transcript::new_tagged(b"d109-metal-open", tk);
+                tv.absorb(b"root", &cm_gpu.commitment().root);
+                pcs::verify_zk_tagged(&p, &zk, &cm_gpu.commitment(), &claims, &op_gpu, &ntt, &mut tv, &tag_v2)
+                    .expect("Metal v2 opening must verify");
+                assert_eq!(tv.state(), tp_gpu.state());
+
+                // Cross-rule refusal on Metal v2 commitment under v1 tag
+                let mut tx = Transcript::new_tagged(b"d109-metal-open", tk);
+                tx.absorb(b"root", &cm_gpu.commitment().root);
+                assert!(pcs::verify_zk_tagged(&p, &zk, &cm_gpu.commitment(), &claims, &op_gpu, &ntt, &mut tx, &tag_v1).is_err());
+            }
+        }
+    }
 }

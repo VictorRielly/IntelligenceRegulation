@@ -236,7 +236,9 @@ AccuracyProfile{profile:R13_RUNG_LOW_DD,name:"R13_RUNG_LOW_DD",legacy:TRAINED_HD
 AccuracyProfile{profile:R13_RUNG_H24_DD,name:"R13_RUNG_H24_DD",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
  ];
 pub(crate) fn accuracy_spec(profile:&str)->Option<&'static AccuracyProfile> {
+    if profile == W16B6B_8B_T128_H24_V3 { return Some(&W16B6B_8B_SPEC_V3); }
     if profile == W16B6B_8B_T128_H24_V2 { return Some(&W16B6B_8B_SPEC_V2); }
+    if profile == W16B6B_SHIELD_T128_H24_V3 { return Some(&W16B6B_SPEC_V3); }
     if profile == W16B6B_SHIELD_T128_H24_V2 { return Some(&W16B6B_SPEC_V2); }
     if profile == W16B6B_SHIELD_T128_H24 { return Some(&W16B6B_SPEC); }
     ACCURACY_PROFILES.iter().chain(W16_PROFILES.iter()).chain(W16R2_PROFILES.iter()).find(|s|s.profile==profile)
@@ -305,21 +307,27 @@ pub(crate) const W16B6B_SHIELD_T128_H24: &str = "hashline-zk-mr1/private-block-s
 static W16B6B_SPEC: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24,name:"W16B6B_SHIELD_T128_H24",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
 pub(crate) const W16B6B_SHIELD_T128_H24_V2: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/2";
 static W16B6B_SPEC_V2: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24_V2,name:"W16B6B_SHIELD_T128_H24_V2",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
+/// D109: salted-leaf J v2 Shieldstral compact block profile (single-query `H_leaf(salt || col_bytes)`).
+pub(crate) const W16B6B_SHIELD_T128_H24_V3: &str = "hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3";
+static W16B6B_SPEC_V3: AccuracyProfile = AccuracyProfile{profile:W16B6B_SHIELD_T128_H24_V3,name:"W16B6B_SHIELD_T128_H24_V3",legacy:SHIELDSTRAL_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Shieldstral,tokens:128,width:3072,hidden:9216,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
 /// **D90 (development profile only; no production or privacy claim, D63):**
 /// Llama-3-8B T128 H24 compact wide-packed block profile (`/2` A/H tower,
 /// log-21 NTT, legacy `M`, retaining W16R2's rate-1/2 `2^14` external endpoints).
 /// Same 63-byte string length as `W16B6B_SHIELD_T128_H24_V2` (constructor 75 B).
 pub(crate) const W16B6B_8B_T128_H24_V2: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/2";
 static W16B6B_8B_SPEC_V2: AccuracyProfile = AccuracyProfile{profile:W16B6B_8B_T128_H24_V2,name:"W16B6B_8B_T128_H24_V2",legacy:LLAMA3_8B_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:128,width:4096,hidden:14336,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
+/// D109: salted-leaf J v2 Llama-3-8B compact block profile (single-query `H_leaf(salt || col_bytes)`).
+pub(crate) const W16B6B_8B_T128_H24_V3: &str = "hashline-zk-mr1/private-block-llama-3-8b-t128-lh24-w16b6b-dev/3";
+static W16B6B_8B_SPEC_V3: AccuracyProfile = AccuracyProfile{profile:W16B6B_8B_T128_H24_V3,name:"W16B6B_8B_T128_H24_V3",legacy:LLAMA3_8B_T128_TRAINED_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:128,width:4096,hidden:14336,q_heads:32,head_dim:128,kv_heads:8,log_cols:14};
 
 /// The Shieldstral-3B compact profiles, which pair the compact A/H tower with
 /// rate-1/8 `2^12` W16B1 endpoints (`endpoint_rows = 133`).
 pub(crate) fn is_w16b6b_shield_profile(profile: &str) -> bool {
-    matches!(profile, W16B6B_SHIELD_T128_H24 | W16B6B_SHIELD_T128_H24_V2)
+    matches!(profile, W16B6B_SHIELD_T128_H24 | W16B6B_SHIELD_T128_H24_V2 | W16B6B_SHIELD_T128_H24_V3)
 }
 
 pub(crate) fn is_w16b6b_profile(profile: &str) -> bool {
-    is_w16b6b_shield_profile(profile) || profile == W16B6B_8B_T128_H24_V2
+    is_w16b6b_shield_profile(profile) || matches!(profile, W16B6B_8B_T128_H24_V2 | W16B6B_8B_T128_H24_V3)
 }
 pub(crate) const W16R2_PROFILES:[AccuracyProfile;3]=[
 AccuracyProfile{profile:W16R2_RUNG_H24,name:"W16R2_RUNG_H24",legacy:TRAINED_HD_RUNG_PROFILE,stack:super::accuracy_precision::Stack::LowH24,registry:super::accuracy_tables::Registry::Standard,tokens:32,width:384,hidden:768,q_heads:16,head_dim:64,kv_heads:8,log_cols:14},
@@ -691,7 +699,14 @@ const REGISTERED_BLOCK_SHAPES: [fn() -> Shape; 9] = [Shape::toy, Shape::rung, Sh
 /// then is the string a retired version, refused by name in every build,
 /// test builds included. No profile string is written here either.
 pub(crate) fn pre_f12_successor(profile: &str) -> Option<String> {
-    if matches!(profile, W16B6B_SHIELD_T128_H24 | super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV) { return None; }
+    if matches!(
+        profile,
+        W16B6B_SHIELD_T128_H24
+            | super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV
+            | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
+    ) {
+        return None;
+    }
     profile.strip_suffix("/1").map(|stem| format!("{stem}/2"))
 }
 

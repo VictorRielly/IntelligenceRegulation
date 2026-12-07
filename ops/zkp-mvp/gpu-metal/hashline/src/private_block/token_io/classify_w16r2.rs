@@ -37,6 +37,7 @@ pub(crate) const DEV_W16R2_SWITCH: &str = "--dev-w16r2-public-content-only";
 pub(crate) const DEV_W16B6B_SWITCH: &str = "--dev-w16b6b-public-content-only";
 pub(crate) const DEV_W16B6B_V2_SWITCH: &str = "--dev-w16b6b-v2-public-content-only";
 pub(crate) const DEV_W16B6J_SWITCH: &str = "--dev-w16b6j-public-content-only";
+pub(crate) const DEV_W16B6J_V2_SWITCH: &str = "--dev-w16b6j-v2-public-content-only";
 pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
 
 /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
@@ -104,6 +105,10 @@ pub(crate) fn wants_joint(f: &[(String, String)]) -> bool {
     flag(f, DEV_W16B6J_SWITCH).is_some()
 }
 
+pub(crate) fn wants_joint_v2(f: &[(String, String)]) -> bool {
+    flag(f, DEV_W16B6J_V2_SWITCH).is_some()
+}
+
 pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
     use super::super::super::shape::W16B6B_SHIELD_T128_H24_V2;
     let select_run = |shape: &Shape| {
@@ -116,10 +121,22 @@ pub(crate) fn load_export_joint(path: &Path) -> Result<ExportPublic, String> {
         .map(|(public, _)| public)
 }
 
+pub(crate) fn load_export_joint_v2(path: &Path) -> Result<ExportPublic, String> {
+    use super::super::super::shape::W16B6B_SHIELD_T128_H24_V3;
+    let select_run = |shape: &Shape| {
+        if shape.profile != W16B6B_SHIELD_T128_H24_V3 {
+            return Err("joint v2 classifier requires salted-leaf compact revision 3 blocks".into());
+        }
+        Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2)
+    };
+    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V3), select_run, false)
+        .map(|(public, _)| public)
+}
+
 pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
     let v1 = flag(f, DEV_W16B6B_SWITCH).is_some();
     let v2 = flag(f, DEV_W16B6B_V2_SWITCH).is_some();
-    if [v1, v2, wants_w16r2(f), wants_joint(f)].into_iter().filter(|on| *on).count() > 1 { return Err("choose one development profile".into()); }
+    if [v1, v2, wants_w16r2(f), wants_joint(f), wants_joint_v2(f)].into_iter().filter(|on| *on).count() > 1 { return Err("choose one development profile".into()); }
     Ok(if v2 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2) }
        else if v1 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24) } else { None })
 }
@@ -210,4 +227,24 @@ fn joint_profile_uses_its_own_run_selector_and_the_revision_two_block() {
     let matches: Vec<_> = registry.iter().filter(|(profile, _)| *profile == joint).collect();
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V2);
+
+    // D109: J v2 switch selects RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2 -> W16B6B_SHIELD_T128_H24_V3 (SaltedColumn)
+    let v2_flags = vec![(DEV_W16B6J_V2_SWITCH.to_string(), "true".to_owned())];
+    assert!(wants_joint_v2(&v2_flags));
+    assert!(!wants_joint(&v2_flags));
+    assert_eq!(selected_w16b6b_block(&v2_flags).unwrap(), None);
+    let both_j = vec![
+        (DEV_W16B6J_SWITCH.to_string(), "true".to_owned()),
+        (DEV_W16B6J_V2_SWITCH.to_string(), "true".to_owned()),
+    ];
+    assert!(selected_w16b6b_block(&both_j).is_err());
+    let joint_v2 = run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2;
+    assert_ne!(joint_v2, joint);
+    assert_eq!(run::w16r2_dev_classify_block(joint_v2), Some(shape::W16B6B_SHIELD_T128_H24_V3));
+    assert!(run::is_classify_run_profile(joint_v2));
+    assert_eq!(super::super::classify::chunk_overlap_of(joint_v2).unwrap(), 8);
+    let matches_v2: Vec<_> = registry.iter().filter(|(profile, _)| *profile == joint_v2).collect();
+    assert_eq!(matches_v2.len(), 1);
+    assert_eq!(matches_v2[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V3);
+    assert_eq!(matches_v2[0].1.hash_tag().leaf_rule(), zkp_core::hashtag::LeafRule::SaltedColumn);
 }
