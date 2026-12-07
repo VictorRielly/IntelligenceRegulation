@@ -1263,6 +1263,10 @@ import ZK60Formal.Lib.SegmentRun.JHonest.HonestSampleData
 import ZK60Formal.Lib.SegmentRun.JHonest.SlotArithJ
 import ZK60Formal.Lib.SegmentRun.JHonest.CursorJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshS
+import ZK60Formal.Lib.SegmentRun.JHonest.MaskWordsBridge
+import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
