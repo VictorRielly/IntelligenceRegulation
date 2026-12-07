@@ -130,4 +130,10 @@ the verifier's re-query of the leaf, a branch-dependent point), failure fixture 
   `29e5bdbfb1e97f6fe0fbe0e16c7c521de800144ee2bb308ef3794588f451abc8`, `B1Tagged.lean`
   `6961de07acfff7c64b0a1aa25a91d886aa3aed1a1743a58b04d607e2b0143c34`, `B1Witness.lean`
   `11452e70d36f627fe97b5431858bf3ee1899dc2e376e9abf2499cc7e3e6b9e59`.
-- Root imports of the four files: in their own commit (next gate).
+- `sb1-g3`: `zk lean` PASSED (root imports of the four files; log SHA-256
+  `a0000242605f1a14e7924ee1cf0d83af30a103b89f3e621f52955750427dbacf`), commit `5367b53e1`.
+- Merge of `claude/seal-priv` (`b2a09e3c8`: privacy A's S correction `LeafRuleRunC` (block α refusal at `jBlkTabBad`,
+  public: `tabBadAt` tests every entry of the 16 `export_u1` table columns), `DeployedV2` on the corrected chain, pOC
+  parts 6–8). Root-import conflict resolved keeping both sides. `jDeployedShieldProtocolS` in `B1Witness` is the
+  corrected protocol. Gate `sb1-g4` on the merged tree PASSED (AXIOMS OK 1299 modules / 47960 declarations; log SHA-256
+  `d7679e383ce12657b90386c72414b68ad67f6597a62bc3f3463bb036d95a7e2d`).
