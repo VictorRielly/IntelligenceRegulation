@@ -107,9 +107,123 @@ on `FM` / `dagSpec`.
 - `spriv-g1`: `zk lean` PASSED (1298 source modules, axioms OK). Commit `43d008b2a` (file + this record).
 - `spriv-g2`: root import of `JDagWitnessObstructions`, in its own commit.
 
-## 5. Plan (next session)
+## 5. Plan after session 1 (done or superseded in session 2, section 6)
 
-1. After the ruling: if 1(c), add a salt-aware decomposition structure and its upgrade to
-   `JVerdictNativeFSWitness` (new file), with a fixture.
-2. Settle the open `rJ tJ rB tB` question (fixed challenges in the Level-1 views versus value-dependent challenges).
-3. Prove `JDeployedConstOracleSaltExposed` or find the guard that refuses at constant oracles.
+1. 1(c) salt-aware decomposition: done (`SaltAwareHiding.lean`, `JDeployedSaltDagWitness.lean`).
+2. The `rJ tJ rB tB` question: settled, a fourth obstruction (6.3); restated with challenge-indexed views.
+3. `JDeployedConstOracleSaltExposed`: no longer needed (6.2).
+
+## 6. Session 2 (coordinator direction: 1(c) with challenge-indexed views, then 1(b); no work on `FM` or `dep`)
+
+New files under `Lib/SegmentRun/JPrivacy/`: `SaltAwareHiding.lean`, `RelaxedChainSpec.lean`,
+`JDeployedSaltDagWitness.lean`. No existing file changed.
+
+### 6.1 1(c): `build` reads the opened salts; leakage unchanged
+
+- `saltPublish_law_eq`, `saltPublish_hHV`: if a view's law does not depend on the input, neither does the law of
+  (view, salt), when the salt is uniform and independent of the view's coins. In the interfaces this is exactly
+  `hπ` (coins project uniformly onto `(Level-1 × Level-2) × Salt`) plus the shape of `hdecomp_some` (the salt enters
+  `build` directly, not through the input). Nothing else is needed.
+- Fixtures: `toyPad_saltPublish_law_eq` (independent salt: equal laws); `toyPad_correlatedSalt_law_ne` and
+  `toyPad_correlatedSalt_mass` (publishing the pad's own coin as "salt": the bad point `(true, false)` has mass `1/2`
+  for one input and `0` for the other), so the independence premise is load-bearing.
+- `JVerdictNativeFSSaltWitness` (twin of `JVerdictNativeFSWitness`) and its `_hHV`, `_zeroKnowledge`,
+  `_zkL_and_sem_tight`, `_zkL_and_sem_d63`, `_ideal_and_seeded`: same conclusions, same budget, **same leakage
+  `jPublishedLeak R geom`**. The leakage function does not change: the salts are coins, not a function of the input,
+  and the simulator samples them itself. No finding for Victor here. `jVerdictNativeFSWitness_toSalt`: the old
+  witness is the special case `Salt := Unit`.
+- Deployed twin `JDeployedDagFSSaltWitness` (+ `JDeployedInterleavedDagSaltData`): `build` reads `cs.2`
+  (`JTowerSaltCoins`); `toVerdictSaltWitness` uses `π := jSaltCoinsEquiv` (a coin equivalence, so `hπ` is
+  `map_uniform_equiv`); `jDeployed_zkL_and_sem_d63_of_saltDag`, `jDeployed_productionReadyL_of_saltDag`,
+  `jDeployed_d105_productionReadyL_of_saltDag` restate the two `ProductionReadyL` assemblies with the twin.
+  `jDeployedDagFSWitness_toSalt`, `JDeployedInterleavedDagData.toSaltData`: old premise implies new.
+
+### 6.2 `JDeployedConstOracleSaltExposed`: not proved, not refuted, no longer needed
+
+With `build` reading `cs.2` the salt-blindness argument (finding 3) does not apply to the twin; `toySalt_saltAware`
+shows the salt-printing toy prover (no salt-blind factorization, `toySalt_noFactor`) has a salt-aware one. Proving
+the deployed statement would need (i) a constant oracle `d₀` at which `WireVerify.shieldReceipt` returns `.ok`, i.e.
+no refusal site of `InstalledCover28Sealed.sealedSiteFires` fires when every squeeze returns `d₀` (the bad sets
+depend on earlier challenges, all equal to one value here, so a union bound does not give it), and (ii) a lemma that
+the `.ok` frames contain an opened tower salt from `cs.2` (`ProverCommit.opening`, `ProverTower.encBody`). Neither
+exists; I did not pursue them.
+
+### 6.3 The open question: yes, a fourth obstruction (fixed tower challenges)
+
+- `rJ : JJointFirstRung` is `RungAt shdP_K …` (`Lib/SegmentRun/JPrivacy/Level1View.lean:140-155`), "one folded
+  rung at one set of challenges" (`B6bTowerChain.lean:111`); its `P : LaterPub` holds the opened positions `s`, the
+  batching draw `eps`, the fold point `rho`, the BAT draws (`B6bTowerHiding.lean:327-347`).
+- The old premise fixes `rJ tJ rB tB` for every value vector `v` (`JDeployedProductionReady.lean:91`,
+  `JDeployedSeal.lean:244`: `D1 W v verdict : JNativeL1Data … rJ tJ rB tB`), and they also index the protocol.
+- The deployed prover draws the positions from the transcript after the next root:
+  `JHonest/ProverTower.lean:60` (`bound.challengeIndices H T.src.checks T.src.domain`) and `:143`
+  (`beforeCols.challengeIndices`), so they vary with `v`.
+- Lean: `no_build_of_view_collision` (general), `toyFixedChallenge_noFactor` (a view opening a padded word at the
+  fixed position `0` does not determine the opening at position `1`), control `toyIndexedChallenge_factor`. At the
+  deployed prover the step from these to "`hdecomp_some` fails" is a paper argument (an opening at a drawn position
+  outside the fixed `s` is not a function of the fixed-position view).
+- Restatement (done, no protocol change): `rJv tJv rBv tBv` are functions of `(W, v)`; `D1`, `D2`, `build`, `π`
+  are indexed by `v`. The coin types depend only on the shapes and the fill sizes `fl` (`towerChainFl`,
+  `towerChainCoins_eq_of_fl`), so the coin space and the protocol keep their fixed parameters; the fields
+  `hJc`, `hBc` (coin types equal) are the only link. **Instance plan at J:** take the protocol's `rJ tJ rB tB`
+  with the deployed `fl` values; for each `v`, build `rJv W v` from the challenges the transcript draws at `v` with
+  the same `fl`, and discharge `hJc`, `hBc` by `towerChainCoins_eq_of_fl` (fill sizes are shape constants).
+  `JNativeL1Data`'s `ChainAt.Coset` / `Honest` premises must then hold at the drawn challenges, which holds off the
+  completeness bad set (distinct positions outside the roots of unity); that is a premise to discharge with `D1`.
+
+### 6.4 1(b): chain freshness relaxed to "fresh, or always a different query"
+
+- `JCausalFSSpecR` / `J194DagModelSpecR`: per earlier point, either it does not read the exposed value, or its query
+  differs from the chain point's for every draw. `jCausalFSSpecR_hpairs` re-proves the pair bound (the second branch
+  has an empty collision set), `jCausalFSSpecR_hdep`, `JCausalFSSpecR.toPointCountSpec`,
+  `J194DagModelSpecR.toCausalFSSpecR`; `jCausalFSSpec_toRelaxed`, `j194DagModelSpec_toRelaxed`: old implies new.
+  `JDeployedDagFSSaltWitness.dagSpec` uses `J194DagModelSpecR`.
+- Fixtures: the toy fork (`toyFork_noFreshExposure` under the strict rule) meets the relaxed rule
+  (`toyFork_relaxedExposure`); the same-query fork does not (`toySame_noRelaxedExposure`), and its pair collides on
+  every draw (`toySame_hpairs_fails`).
+- Instance obligations this leaves for the deployed `FM`: (i) for the posTag fork, the squeeze input is 47 bytes and
+  the absorb input at least 48 (`ExecTranscript.lean`, `squeezeMsg` / `absorbMsg`; Rust
+  `private_block/hash_domain_tests.rs:51-53`), so a length lemma gives "always distinct"; (ii) block `k`'s end tag and
+  block `k + 1`'s start tag make the identical query and must be one point of the model.
+
+### 6.5 Sizes for Victor (rough; Lean line counts are estimates from the files named)
+
+**Option 1 (Lean restatement only).**
+- 1(c) + challenge-indexed views: done this session (~870 lines in 2 files).
+- 1(b): spec done this session (~490 lines). Remaining inside the `FM` / `dagSpec` instance: the 47-vs-48-byte
+  length lemma and the end/start-tag merge, ~150-300 lines.
+- 1(a) (value-dependent dependence set): a variant of `FSModel` whose `dep` reads the values below each point;
+  re-prove Lemma U (`FSModel.unprog_count`, `ZKW16Step.lean`, 442 lines, and the `apBad_card` hybrid it calls in
+  `ZKHybrid.lean` / `ZKW16Hyb.lean`) and twins of `zk_within_target_of_shape` (`ZKW16Shape.lean`) and the counting
+  bridge (`JPointCountingBridge`, `CausalFSCollisionBridge`, the DAG spec). Estimate 1,500-2,500 new lines in 5-7
+  files. Risk: the hybrid argument must stay valid when the set of unprogrammed queries depends on earlier answers
+  (adaptivity); this is a mathematical question, not only Lean work. Weeks.
+
+**Option 2 (protocol change, finding 1 only).** One salted leaf query `H(salt ‖ column)` instead of
+`H(H(column) ‖ salt)` (Rust `zkp-core/src/pcs.rs:711` `salt_leaf`, `:725` `salt_leaf_keyed`; 11 occurrences of
+`salt_leaf(` in `zkp-core/src` and `hashline/src`, definition included).
+- Rust: the leaf hash in the committer and every verifier path, tests, golden vectors: ~200-500 lines. New profile
+  version (receipts not compatible with `w16b6j-dev-v1`).
+- Receipt: same fields (the opened column and salt are already sent); the leaf digests change; size unchanged; one
+  hash fewer per committed column for the prover.
+- Lean: `ExecMerkle.lean` (`saltLeaf`, `colDigest`), `JHonest/ProverCommit.lean:100-101`, the verifier model, the
+  J7 Merkle extraction lemmas and the J8 completeness wiring that cite the leaf encoding: ~1,000-2,000 lines touched
+  in ~15-25 files (not counted file by file).
+- The posTag fork needs no protocol change under 1(b). Findings 3 and 4 need the restatements of 6.1 and 6.3 under
+  either option (done).
+
+### 6.6 Gates and commits (session 2)
+
+- `spriv-c3`..`spriv-c12`: single-file checks; `spriv-b1`..`spriv-b3`: module builds; axioms of the main new
+  declarations: `propext`, `Classical.choice`, `Quot.sound` only.
+- `spriv-g3`: `zk lean` PASSED (1301 source modules, axioms OK). Commit `3d67dd37e` (the three files, unchanged
+  since the gate: hashes checked, `git diff 3d67dd37e` on them empty).
+- Root imports of the three files: a separate commit after its own gate.
+
+## 7. Plan (next session)
+
+1. After Victor's ruling on finding 1 (option 1(a) or option 2): either the value-dependent `FSModel` variant and
+   Lemma U re-proof, or the Lean model of the one-query salted leaf.
+2. Then the `FM` / `dagSpec` instance with `J194DagModelSpecR`: the 47-vs-48-byte length lemma for the posTag pair,
+   and the merged end/start tag point.
+3. `D1` at the drawn challenges: `ChainAt.Coset` / `Honest` at transcript challenges (completeness bad set).
