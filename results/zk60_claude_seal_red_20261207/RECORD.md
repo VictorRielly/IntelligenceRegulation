@@ -1473,3 +1473,48 @@ Coordinator answer on the start-message note: the model matches the deployed cod
 `12 + domain_len = 86` bytes, `transcript.rs` `new` and `new_tagged`); the exporter's `22 + domain_len` formula is
 wrong and is being fixed by the export owner. `JDeployedConstsJ.lean` does not carry `jStartMsgLen` into any proof
 here; this lane keeps the model's `startMsg` (`startLenDomS`) and never pins it to the exported start-message length.
+
+## Session 23 (resumed by the coordinator; reordered: FINDING 24 first, the lc restatement when J7b gates)
+
+### FINDING 24, steps 1 and 2 (gated sred-g37)
+
+Gate sred-g37 PASSED (1543 source modules, 726 witnesses, AXIOMS OK 1459 modules / 52,005 declarations; output SHA-256
+`f3e54011492523314e4fd123def24de7a210f8a93fad9da6601c0a013f532932`), commit `433c5f79a`, root imports `3decb50b7` (root
+builds, sred-b59). Then merged `claude/seal-j7b` (`6396783cd`, sj7b-g2: `SBVer`, `SBBr`, the J7b-2 base objects).
+
+- `JRunSoundClosure/EvJointAS.lean` (twin of `EvJointA` at S): `jfCheckMA`, `Ev_jointMS` (`Ev_jointS` read through
+  `M = Adv.bind PreOC`; `ev_jointS_iff_MS` is `Iff.rfl`), `jfCheckMA_bounded`, `jfCheckMA_log`,
+  `wideHit_badBindT_prob_leM`, `wideHit_badFirstT_prob_leM`, **`ev_jointMS_prob_le`** (`ev_jointS_prob_le` for a
+  prover of ANY output type, same bound), **`ev_jointMS_congr`**, **`ev_jointS_freeze`** (reuses `EvJointA`'s
+  generic `advF`, `advF_bind`, `advF_bind_runLog`, `proverLog_bind_congr`, `wideHit_congrB`, `take_split3`).
+- `JRunSoundClosure/CenFirstAS.lean` (twin of `CenFirstA` at S): `aRS`, `aBTS`, `aJTS` (S's run record and towers at
+  the prover's statement; `AdaptRelJ.aE`, `aB`, `aI`, `aSegs` reused), `xJS` (`jointSrcVS` table of a composed prefix
+  computation), **`hFirstJ_AS`**: `Pr[RunAcc ∧ W2GoodJS ∧ some wide site false of xJS … (A.bind PreOC)] ≤
+  qa·fjQ·u + fjC·u` for `qa < 2^100` (pointwise `joint_first_of_runTraceS` + `jointFirstBad_sub_ev_jointS` at the
+  fixed statement, then `ev_jointS_freeze`; probability `ev_jointMS_prob_le` + `jointFirst_tight_le_q100`), and
+  **`hlink_AS`**. Named inputs as at v1 (`hPreM`, `hPreW` at every statement with `Vw2AS`, `hPre_no_trace`, `htg`,
+  `hkJ`, `hnL`). **The first rung adds no term** (v1's `fjQ`, `fjC`).
+
+### Lean lessons (also for the shared rules)
+
+- `rw [← Fintype.card_congr (Equiv.ofBijective _ shdP_hbij), Fintype.card_prod, ZMod.card]` for `Fintype.card shdP_K`
+  ran past 32 GiB twice (session 22); `Fintype.card_eq_nat_card`, `Nat.card_congr`, `Nat.card_prod`, `Nat.card_zmod`
+  took 13 s. Prefer `Nat.card` for the card of a concrete extension field.
+- A zsh unquoted heredoc (`<<EOF`) ran backtick spans in a Python patch as commands; use `<<'EOF'` and pass paths as
+  arguments.
+
+## Plan for the next session (replaces the session-22 plan)
+
+1. FINDING 24, step 3: `CenLaterAS.hLaterJ_AS`, the adaptive twin of `CenLatJSJ.hLaterJ_instS` exactly as
+   `CenLaterA.hLaterJ_A` is of `LaterJointJ.hLaterJ_inst` (families `aE`/`aRS`/`aB`/`aI`/`aBTS`/`aJTS`/`aSegs`;
+   `advF A = Ar.bind (ret ∘ fk)`; `hAccF` by `simp only [RunAcc, advF_run]`; `joint_later_of_runTraceS` at the
+   prover's statement; `htg`, `hnL`; `hF` stated at the adaptive run).
+2. Step 4: `CenAS` (`J7CensusAS`, `.bound` via `jopen_bound` of `hFirstJ_AS`, `hLaterJ_AS`, `hlink_AS`, in the q100
+   later-rung form of `QUnitsJ.laterJ_units_q100`); evaluate the added per-query term u (v1's `CenA` adds `qa·u`, so
+   u = 1 is expected: `43,433,391 + 1 ≤ 2^28`); then restate at `FinASJ.aF … (aProj s0 A)` (`Vs := cfg.pubAt`,
+   `Ics := FarDepSJ.icsDS hL20 cfg`) so it discharges `FinalSJ`'s `hCen` (target `εCenJ q`, or `εCenJ q + q·u` with
+   `foldSU` re-proved at `43,433,392`).
+3. The `lc`-generic restatement (ruling J7b-2): J7b's base objects are gated and merged (`SBVer`: `LaterCh`,
+   `towerVerifyG`, `jBlockVerifyG`, `JBlockAccG`, `BAccG`, `ev*G` with `LC : (HIn → Dig) → LaterCh`; `SBBr`: `JcBrHG`,
+   `jcEvBG`, `jBr_of_hdrG`, `iBTL_eqG`); restate `BridgeH/Run` → `RunG` → `RunGBSJ` → `BundleSJ` → `FinalSJ` over `LC`.
+4. The final theorem with `ff := farFactsS_pin`, `hCen` discharged, `lc := laterChainR lrV2`; post the premise list.
