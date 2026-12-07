@@ -690,3 +690,60 @@ adversary's queries and the replay's endpoint-test squeezes), or it is FOR VICTO
    own log.
 3. Items (d) collisions, (e) blocks at `R.blks[k].pub`, the extractor `E` (`jEpW`/`jEpR` at `jOps … (A.runLog G).2 s`,
    `JEpLinkU.jEpOkP_runLog` with `CloseInJ` and `ZeroInJ` at the own log), the final theorem.
+
+## Session 11
+
+Gate sred-g18 PASSED (1372 source modules, 558 witnesses, AXIOMS OK; output SHA-256 `4fc4951ea05b91c19d945735e423efd595df19e14a6583771cff1adce0041808`), commit `ec66631ea`, root imports in the next commit (root builds).
+
+Merged `claude/seal-j7` up to `9fd5ff929` (`RwJ`, `NdJ`, gate sj7-g22, and their root import) at `c1a5a33a3` (clean); the
+main line had nothing new.
+
+### FINDING 18 resolved (no FOR VICTOR): IN-C's count is 602, the far case refined to fit
+
+(i) Closed evaluation (`InLenJ.lean`): **`jIncLen_J`**: `(jIncPart (rcIncPart (shdP_incV …) 256 256)).len = 602`
+(`pre = 12 + 15 + 167 − 3 = 191`, the slot phase `jInc_shapeLen_J = 30 + 47 + 60 + 30 = 167`; `M` `77`; `A`
+`44 + 3 + 1 + 64`; `H` `80 + 4 + 1 + 64`; the endpoint `7 + 1 + 1 + 64`); **`jFarN_J`**: with the header's `8`
+operations the replay count is `1 + (8 + (2 + 602)) = 613`. So `3 + |hdr| + inLen = 613 > 592`: the old weight puts the
+constant at `7,034,763,766 + 614·2,621,444 = 8,644,330,382` units, `2^-94.99`, over `2^-95`
+(`FarTightJ.margins_far_old_over`).
+
+(ii) Refinement (`FarTightJ.lean`): of the far case's `655,361` units per `(q + 1)`, `2^17 + 2^17 + 2^16 + 2^18` were the
+crude linear forms of four COLLISION-type terms (`coll_le_u126_102`, `xfail_le_u126_102` square `t ≤ 2^22·(q + 1)`). At
+`t ≤ q + 2^22`, `q + 1 ≤ 2^102` each is below `(q + 1)·2^-126` (`coll_le_u126_1`, `xfail_le_u126_2`, `kind_bnd_le_t`):
+the replay's queries then cost only the kinds' soundness parts (`2^-110`, `2^-126` per query). I took this route rather
+than the brief's "far-kind windows only" count: it needs no new first-doom theorem, and it fits with a wide margin.
+- **`jfx_far_bndIHT`**: `Pr[jfxFarEv] ≤ jfxEpsFarT q = u126 q 65,543` at IN-C's stage prover, premises of
+  `jfx_far_bndIH` unchanged (`jfx_xfailI_t` `u126 q 2`, `jfxKA_t` `u126 q (2^16 + 2)`, `jfxKB_t` `u126 q 3`).
+- **`jfxEpsFarT_J`**: at `q = qa + 613`, `qa·262,172·u + 160,973,608·u`; **`margins_far_T`**: constant
+  `7,034,763,766 + 160,973,608 = 7,195,737,374 ≤ 2^33` (about `2^-95.256`), per query `43,425,172 + 262,172`, leaving
+  collision weight up to `224,748,112` under `2^28`.
+
+Lift to the own log (`FarOwnJ.lean`): **`jfx_far_own`**: with `KeySep tag key`, `143 ≤ L`,
+`Pr[RunAcc ∧ ¬ CloseInJ … s (Adv.runLog G).2] ≤ jfxEpsFarT q` (`RunPv.jcsp_log`, `OwnLogJ.own_closeInJ`,
+`FarClJ.jfxFarEv_iff`). This is the `b` of `SplitJTZ.jDeployed_closed_JTZ_le`.
+
+Open on this item: `(jIncPart d.prt).len ≤ 602` is a profile fact of the deployed IN-C verifier; it holds at
+`d.prt := rcIncPart (shdP_incV …) 256 256` (`jIncLen_J`). The final theorem takes it as a public-fact premise unless
+the configuration pin (`JConfigPin`) pins `V.input` to `shdP_incV`.
+
+`FarFoldJ.lean`: **`εJB_far_le`**: `εJB 3909225842 qa + jfxEpsFarT (qa + 613) ≤ qa·2^-100 + 2^-95` for every `qa`
+(per query `43,687,340`, constant `7,195,737,374` units); failure fixture `far_old_fold_fails`.
+
+Item 2 started (`AdaptRunJRB.lean`, `AdaptDataJRB.lean`): **`rhsJ_unitsB_q100`** (`QUnitsJ.rhsJ_units_q100` at a
+budget `bud`, `Σ bud ≤ Bd`), **`jrun_closed_q100_ARB`** (`AdaptRunJR.jrun_closed_q100_AR` with `hRbud` against `bud`,
+`hbT`; bound `qa·runQ·u + runCB Bd·u + 3·qa·u + εCen` for `qa < 2^100`): the adaptive twin of the J7 lane's
+`CenDataJTB.jrun_JH4F_closed_JTcB` with the census kept separate as `AdaptRunJR` does (`εCen`, bounded by
+`CenA.J7CensusA.bound`); **`JAdaptRunDataRB`** (fields `bud`, `hbud : Σ bud ≤ 3909225842`, `hbT`, `hRbud`; met by
+`RbudJ.budNC`, `ConstJB.hbud_NC`, `hbT_NC`, `RbudJ.hRbudJ`) and **`JAdaptRunDataRB.bound`** at `runCB 3909225842`.
+
+## Plan for the next session (replaces the session-10 plan)
+
+1. (rest of item 2) `JAdaptDeployedDataRB` / `JAdaptDeployedDataRU` over `JAdaptRunDataRB` (as `AdaptDataJR`'s
+   deployed part, at `jDeployedShieldProtocolU` via `JDeployedUX`), with `εAB` at `runCB 3909225842` and its fold (a
+   `totJTq_le` twin at `totCB`, the `3·q` term included), plus the far term. The J7 lane's
+   `TwinJTB.jDeployed_knowledgeSound_JTB` still takes `hStmtReduce`, which this replaces.
+2. Compose the far case: at the deployed verifier, `verify accepts ⇒ RunAcc` at `jRtI` (`WireVerifyH`), so
+   `FarOwnJ.jfx_far_own` at `Rt := jRtI …`, `q := qa + 613` (`InLenJ.jFarN_J`, premise `(jIncPart d.prt).len ≤ 602`)
+   discharges `SplitJTZ`'s `hb`; with `FarFoldJ.εJB_far_le` the fixed-statement bound is `≤ qa·2^-100 + 2^-95`.
+3. Items (d) collisions (weight up to `224,748,112` per query left), (e) blocks at `R.blks[k].pub`, the extractor `E`,
+   the final theorem; post its premise list.
