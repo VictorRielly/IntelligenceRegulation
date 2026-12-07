@@ -7,7 +7,7 @@ spine call replaced by its twin. This file: the honest PCS and mask openers (`Ho
 (`JHonest/RetainedFrontier`, whose payload leaf hashes the raw column bytes); the B6b tower commit and prover
 (`JHonest/ProverCommit`, `ProverTower`, `ProverBlockTower`, `BlockFirstWire`, `TowerBackend`).
 
-At v2, `commitRowsWithR lrV2` has the leaf of Neon's `ProverCommitSalted.commitRowsWithS`
+At v2, `commitRowsWithR lrV2` has the leaf of the D109 `ProverCommitSalted.commitRowsWithS`
 (`ExecMerkleSalted.saltedColLeaf`); the node queries are `H ((merkleEnc tag).nodeQ a b)` with the role's tag, so the
 v2 tower node keys enter through `tags`.
 
