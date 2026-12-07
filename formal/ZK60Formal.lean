@@ -1250,6 +1250,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.JStagePublicFacts
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkB
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverB1
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverB
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverB1
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverB
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
