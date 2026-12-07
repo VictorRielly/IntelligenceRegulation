@@ -203,12 +203,17 @@ theorem jointTowerOkK_holds (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : Nat
 
 /-! ## 5. Non-vacuity: the installed joint geometry -/
 
+/-- Non-vacuity: the installed joint geometry at `(zero key, nttLog 21)`; failure control: past the NTT bound
+(`nttLog = 0`) the geometry check fails. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Dig
-  premises _ := True
-  honestAccepts key := JointGeoOkJ (InstalledProducer.attachmentCfg key 21)
+  Fixture := Dig × ℕ
+  premises p := p = (List.Vector.replicate 32 0, 21)
+  honestAccepts p := JointGeoOkJ (InstalledProducer.attachmentCfg p.1 p.2) ∧
+    ¬ JointGeoOkJ (InstalledProducer.attachmentCfg p.1 0)
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, jointGeoOkJ_installed _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, jointGeoOkJ_installed _, fun h => absurd h.first.ntt ?_⟩
+  show ¬ OutWire.shield3bOutJointGeo.src.codeLog ≤ 0
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerJointTower

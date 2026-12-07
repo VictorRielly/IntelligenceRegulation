@@ -295,12 +295,17 @@ theorem jointFirstGeoOk_installed (key : Dig) : JointFirstGeoOk (InstalledProduc
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_, firstSwitchOk_joint key⟩
   all_goals (dsimp only; decide)
 
+/-- Non-vacuity: J's first-rung geometry at `(zero key, nttLog 21)`; failure control: past the NTT bound
+(`nttLog = 0`) the check fails. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Dig
-  premises _ := True
-  honestAccepts key := JointFirstGeoOk (InstalledProducer.attachmentCfg key 21)
+  Fixture := Dig × ℕ
+  premises p := p = (List.Vector.replicate 32 0, 21)
+  honestAccepts p := JointFirstGeoOk (InstalledProducer.attachmentCfg p.1 p.2) ∧
+    ¬ JointFirstGeoOk (InstalledProducer.attachmentCfg p.1 0)
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, jointFirstGeoOk_installed _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, jointFirstGeoOk_installed _, fun h => absurd h.ntt ?_⟩
+  show ¬ OutWire.shield3bOutJointGeo.src.codeLog ≤ 0
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerFirstJoint

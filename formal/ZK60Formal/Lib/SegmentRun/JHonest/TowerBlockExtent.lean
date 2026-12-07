@@ -188,11 +188,14 @@ end RF
 
 theorem peMiss_fixture : peMiss 2 [0, 3] = 2 + 0 := by decide
 
+/-- Non-vacuity: two levels over the selection `[0, 3]` miss two siblings; failure control: once the siblings
+`1, 2` are selected too, nothing is missing, so the count `2` fails. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := peMiss 2 [0, 3] = 2 + 0
+  Fixture := ℕ × List ℕ
+  premises p := p = (2, [0, 3])
+  honestAccepts p := peMiss p.1 p.2 = 2 + 0 ∧ peMiss p.1 (p.2 ++ [1, 2]) ≠ 2 + 0
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, peMiss_fixture⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨_, rfl, peMiss_fixture, by decide⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBlockExtent
