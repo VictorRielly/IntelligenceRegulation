@@ -1256,6 +1256,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.HonestTowerInputK
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestTowerFacts
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverB1
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverB
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverK
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverB
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshB
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
