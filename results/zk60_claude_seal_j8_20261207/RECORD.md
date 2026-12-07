@@ -853,3 +853,34 @@ smp.prepared`** (NEW, a coin fact: `d.pairs` canonical; to be discharged from th
    vs `outcCs` off `.inp`. Slot 0: ghost `TB` (data rows = final trajectory plane, mask rows the pair) at row `32`
    through `privateWords_retarget`; check `BndTableSpec` for the ghost and `shdU1_blkState_last` for the plane.
 3-5 unchanged.
+
+### Item 2 (OUT-C), generic part (session 13)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `c319b1f2d` (+ root `03eb48442`) | `SlotAccJ`, `SlotKindsJ` | sj8-g37 PASSED (SHA-256 `37dc41a5697918e9…`) | below |
+| `77eff341d` | same (refinement + NV) | sj8-g38 PASSED (562 witnesses; SHA-256 `f688b45f09bbde19…`); J10 audit PASS on `6292d0d3e..77eff341d`, all five session-13 modules NV STRONG, no spotlights | `HostAcc`, `CsGrows` |
+
+- `SlotAccJ`: `slotProve_acc`, `jStSlotProve_accCs`, **`advance_acc`** (one loop step appends `slotC` to `acc.cs` and the
+  used pair's slot-data scalar to `acc.scalars`, both branches); **`invLoopMaskArith`** (`LoopMaskArith` from edges at
+  reachable cursors that agree with the source and satisfy any invariant the step keeps).
+- `SlotKindsJ`: `scalar_priv_toK`, `scalar_host_toK`; **`priv_maskArith`** (a private slot needs only degree, empty
+  hosted list, canonical outputs); **`host_maskArith`** (from `cubeSum Q = κ·X` and `HostAcc acc k X G_k`);
+  `slotC_canon`.
+
+### Plan (after session 13)
+
+2. OUT-C, specific part (next): new file with `tb0` (empty `B` table: legacy `outcCs .. tb0` reads `.inp` as `0` =
+   `jOutAssign`, so J's reader equals the legacy one on EVERY commitment at hist's `γ, α`; slots 1-7 need no `hTB`);
+   `outInstanceV P = shdVo .. P.outRow P.verdict` and `hwv : w.v = P.verdict`; elog `fun _ => endpointLogN` is
+   `fun _ => 14` by `rfl`; per slot: 1, 3 `priv_maskArith` (`outc_slot1/3_arith`), 2, 4 `host_maskArith`
+   (`outc_slot2/4_arith`; slot 4 needs `outcAlpha_ne_u8K` from the guard), 5, 6, 7 `standalone_maskArith`;
+   invariant `OutAccJ s acc` (lengths `= s`, canonical, `HostAcc` at `k = 1` for `s > 1`, `k = 3` for `s > 3`) kept by
+   `advance_acc` + `scalar_priv_toK` + legacy cube sums; loop by `invLoopMaskArith` with ONE open input `h0` (slot 0).
+   Then slot 0 by the IN-C route (`privateWords_retarget`, ghost `B` table at row `32`; check `BndTableSpec` for the
+   ghost and `shdU1_blkState_last` for the plane).
+3-5 unchanged (blocks `readBlock`; cursor / post-loop facts, `TowerClaimsJ`, `HonestCursorJG`; final theorem at S with
+   the merges, the block-α count, the premise list). New premise to discharge in item 4/5: `PairsCanon smp.prepared`.
+
+- Session 13: `d3ab90cca` + root `ae13b51f4` (sj8-g35); `f449429d4` NV (sj8-g36); `36a68e241` record; `c319b1f2d` +
+  root `03eb48442` (sj8-g37); `77eff341d` (sj8-g38).
