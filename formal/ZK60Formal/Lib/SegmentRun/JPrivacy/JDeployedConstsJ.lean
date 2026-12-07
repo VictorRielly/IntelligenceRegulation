@@ -9,9 +9,11 @@ Block profile:       hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b
 Policy:              shieldstral-1.0-3b-moderate-sexual/1
 Leaf rule:           SaltedColumn
 
-DEFINITIONS ONLY: byte lists (`List UInt8`), `Nat`s, `Bool`s, and lists
-thereof. No theorems, no `sorry`, no external imports.
+DEFINITIONS + REQUIRED NON-VACUITY WITNESS: byte lists (`List UInt8`),
+`Nat`s, `Bool`s, lists thereof, and the `ZK60.Lib.NonVacuity` spec/witness
+required by `lean_gates.rs`. No other theorems, no `sorry`.
 -/
+import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
 
@@ -599,16 +601,16 @@ def jP0TemplatePrefixLen : Nat := 72
 
 def jP0TemplateSuffixLen : Nat := 1
 
-/-- Boundary mask row for IN-C (32). -/
+/-- Boundary mask row for IN-C (128). -/
 def jP0InRow : Nat := 128
 
-/-- Boundary mask row for OUT-C (34). -/
+/-- Boundary mask row for OUT-C (130). -/
 def jP0OutRow : Nat := 130
 
-/-- Boundary mask row for block input (34). -/
+/-- Boundary mask row for block input (130). -/
 def jP0IoIn : Nat := 130
 
-/-- Boundary mask row for block output (32). -/
+/-- Boundary mask row for block output (128). -/
 def jP0IoOut : Nat := 128
 
 def jP0RowPattern32_34Ok : Bool := false
@@ -1017,5 +1019,45 @@ def jInCPartLen : Nat := 602
 
 /-- Far replay operation count `1 + 8 + 2 + 602 = 613`. -/
 def jInCFarReplayOps : Nat := 613
+
+/-! ## 7. Non-Vacuity Spec and Witness (`ZK60.Lib.NonVacuity`) -/
+
+/-- Non-vacuity spec tied to the exported deployed Profile J constants, with
+explicit failure controls (`domainLen != 35`, `inRow != 32` per FINDING-CFG-1,
+`stageLeafKey != stageNodeKey`, and `inCPartLen != 605`). -/
+def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := List UInt8 × Nat × Nat × Nat × Nat × Nat × Nat × List UInt8
+  premises cfg :=
+    cfg = (jRunDomainBytes, jRInpV, jInCPartLen, jP0InRow, jP0IoIn, jP0IoOut, jP0OutRow, jStageLeafKeyBytes) ∧
+    jEntryFlagsAllOk = true ∧
+    jR0AllBlocksLoaded = true ∧
+    jR0AllBlocksStageOk = true ∧
+    jR0AllBlocksLayoutOk = true ∧
+    jCfgKeyPresent = true ∧
+    jDecoderCanonEnforced = true ∧
+    jHdrFitsLhs ≤ jHdrFitsLqMin
+  honestAccepts cfg :=
+    let (dom, v, incLen, inR, ioIn, ioOut, outR, leafKey) := cfg
+    dom.length = jRunDomainLen ∧
+    dom.length ≠ 35 ∧
+    v = 131072 ∧
+    incLen = 602 ∧
+    inR = 128 ∧ ioIn = 130 ∧ ioOut = 128 ∧ outR = 130 ∧
+    inR ≠ 32 ∧
+    jP0RowPattern32_34Ok = false ∧
+    leafKey.length = 32 ∧
+    leafKey ≠ jStageNodeKeyBytes ∧
+    jStageTranscriptKeyBytes.take 4 = [0x49, 0x11, 0xd2, 0xc5] ∧
+    jDecoderQueriesV1TwoStep = 15104 ∧
+    jDecoderQueriesV2SaltedColumn = 14080 ∧
+    jP0BlockDigestsBytes.length = 26 ∧
+    jR0BlockLoadDigestsBytes.length = 26 ∧
+    incLen ≠ 605
+
+/-- Non-vacuity witness for `nonVacuitySpec`, proved by `rfl` and `decide` (no extra axioms). -/
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨(jRunDomainBytes, jRInpV, jInCPartLen, jP0InRow, jP0IoIn, jP0IoOut, jP0OutRow, jStageLeafKeyBytes),
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide⟩,
+    ⟨rfl, by decide, rfl, rfl, rfl, rfl, rfl, rfl, by decide, rfl, rfl, by decide, rfl, rfl, rfl, rfl, rfl, by decide⟩⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ

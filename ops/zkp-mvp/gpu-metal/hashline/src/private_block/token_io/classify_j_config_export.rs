@@ -3,8 +3,10 @@
 //! and `JPrivacy/JDeployedConstsJ.lean`.
 //!
 //! Strictly read-only: performs zero proving, changes no protocol behavior,
-//! contains no hash call sites or profile string literals, and writes only
-//! canonical protocol constants and hex byte strings (no local filesystem paths).
+//! adds no new hash call sites or profile string literals under `src/private_block/`
+//! (all keys and statement digests are derived through existing helpers in `wide`
+//! and `private_block`), and writes only canonical protocol constants and hex byte
+//! strings (no local filesystem paths).
 
 use super::*;
 use super::super::super::accuracy_precision::Stack;
