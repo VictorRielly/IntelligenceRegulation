@@ -378,3 +378,65 @@ Open, in order: (7b) `hRbud` per kind (skeleton round counts vs `budN`); (8) `hB
 2. The stage windows' assembly `gS` (`WdStgJ`'s WinOK premises at IN-C/OUT-C's parameters).
 3. `chs`/`hwin`/`hpfx` and `hcovL` at `lo k := Rt.hdrLen bl k`.
 4. Covers at `JrelLogBJ.b4Prv` (stage covers with `CloseIn G →`), then the census data.
+
+## Session 7
+
+Merged the main line (`ZK60_D109_SALTED_LEAF_BRIEF.md`, D109 in the decisions register) and `claude/seal-red`
+(`JDeployedUX`, gated sred-g12).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `9917a36b5` | `JRunSoundClosure/StgClJ.lean` | sj7-g19 PASSED (531 witnesses) | `5b7aec73a5d19c8033f1913600392f4e95fc8e28f40127acd068da07e163af0a` |
+| `3b212a0b2` | root import of `StgClJ` | root builds | |
+| `2ecf41e6c` | `JRunSoundClosure/RbudJ.lean` | sj7-g20 PASSED (532 witnesses) | `f4f716c27b6f9f31260f40e41cb50341a3d54b94781f997e30b6cc508fb644e1` |
+
+### Item 1 (done): IN-C's input closeness per oracle (`StgClJ`)
+
+`CloseInJ Hdr tag L h64 key domain hs hL s lg` (posted to the reduction lane 07:11Z): `CloseIn` of IN-C's input code
+at radius `768` inside `exX eo`, rows `exU eo`, `eo := epxOps tag L h64 key domain hs hL abRdIn 11 6 lg s`; the term of
+`cbInSd_cover`'s `hcl` and `CbInX`'s third conjunct, read on a log. `closeInJ_ret` (window prover's log = run prover's);
+`cbInSd_coverC` (the cover with `CloseInJ … →` per oracle); `hcInSd_cl` (such a cover is the bundle's `hcInSd` at
+`InSat' := InSat ∨ ¬ Cl`); `jrelD_cl`; `prH_split_cl` (`Pr[acc ∧ ¬Rel] ≤ Pr[acc ∧ ¬Rel'] + Pr[acc ∧ ¬Cl]`). No twin
+of the closure chain is needed for the closeness: the reduction lane instantiates `d.InSat` at `InSat'` and splits.
+
+### Item 2 (done): `hRbud` (`RbudJ`), FINDING 16 and the budget-generic chain
+
+Potentials at J (units `2^-128`, `scEps d ≈ d` units): `M` `3·maskEps 34 23 ≤ 3·3245831`; `Lk` `scEps(3·35422208)`;
+`Sc` `≤ scEps 1850` (J's slot list, decided); `Rel` with helpers `≤ scEps 170400`; `IO` `scEps 38`; bind one round at
+`errB ≤ 2`; OUT-C LogUp `scEps(2·2^16)`; the two stage slot-and-define windows `≤ scEps Nd` from their counts.
+`bRJ NdI NdO`, `hRbudJ` (every window within `budNC` for `NdI, NdO ≤ 1048000`).
+
+FINDING 16 (ruled option (b)): IN-C's LogUp window has `m = incHeadDraws = 15` rounds at `2^19`, not the `3`
+`ConstJ.budS .inLk` counted. `RbudJ.budNC` corrects that entry to `15·(2^19 + 1)`; `Σ budNC = 3909225842`.
+Budget-generic chain: `ConstJB` (`hBRL_J_CTB`, `rhsJ_unitsB`, `runCB`, `totCB`, `εJB`, `totJB_le`, `εJB_le_d105`;
+`totCB_NC`: `7034763766` units = `2^-95.2877`, margin `1555170826`), `Stages/KnowJTB.jrun_JH4F_closed_cen_unitsB`,
+`Stages/KnowJTDB.jrun_JH4F_closed_JTB`, `Stages/CenDataJTB.jrun_JH4F_closed_JTcB` (all generic in `bud`, `Bd`,
+`hbud`, `hbT`), `TwinJTB.J7FixedStmtVerifyDataTB` (`hRbud` against `budNC`),
+**`TwinJTB.jDeployed_verifyH_closed_JTB_le`** (`≤ εJB 3909225842 qa`), `jDeployed_knowledgeSound_JTB`.
+The reduction lane should switch from `TwinJTR` to `TwinJTB`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d4c9c1ec6` | `ConstJB.lean`, `Stages/KnowJTB.lean`, `Stages/KnowJTDB.lean`, `Stages/CenDataJTB.lean`, `TwinJTB.lean` | sj7-g21 PASSED (537 witnesses) | `3a66c4c01a654ac5eaabb061ce806a943caf70751590c633f910bae50698a5e1` |
+| `13b570691` | root imports of `RbudJ` and the five files above | root builds | |
+
+### Field status after session 7 (bundle `TwinJTB.J7FixedStmtVerifyDataTB`)
+
+Constructed or derivable: as after session 6, plus `hRbud` at `bR := bRJ NdI NdO` (`RbudJ.hRbudJ`), given the stage
+slot-and-define counts `NdI, NdO ≤ 1048000`; `hcInSd` in its closeness-per-oracle form (`StgClJ`).
+Open, in order:
+1. `hRw` at `bR := bRJ`: `ChgPotJ.cW_le_pot` / `cW_le_potU` through the family wrappers (`wdB_e`, `wdJT`, `wdOf`) to each
+   component window's `e`, then the per-kind potentials of `RbudJ` (pins: `hP`, `jPk_slots`, `jPk_draws`, `lkE_u1J`).
+2. `NdI`, `NdO` closed at J (IN-C and OUT-C stage geometry, `WinStS.stSch` and `stgDefsV` at J's `IncPub`/`OutcPub`;
+   the define parts are `≤ 4·80·451`, `≤ 8·80·451` by `Rest100.stgDefIn_le`/`stgDefOut_le`).
+3. `hBle` (`≤ 2^25`): needs the census tower window `WdCen` (with item 9).
+4. `gS` (the stage windows' WinOK premises of `WdStgJ`), `chs`/`hwin`/`hpfx`, `hcovL` at `ctInWR` with
+   `lo k := Rt.hdrLen bl k`, `hi k := lo (k + 1)`.
+5. Covers at `JrelLogBJ.b4Prv` (the IN-C cover through `StgClJ.cbInSd_coverC`), census data (statement-uniform), the
+   replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; then the bundle at J.
+
+## Plan for the next session
+
+1. `hRw` for `wdB` at `bRJ` (a file `RwJ`), then `NdI`/`NdO` at J.
+2. `gS`, `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Covers at `b4Prv`; census data; `hBle`; the remaining fields; the bundle `J7FixedStmtVerifyDataTB` at J.
