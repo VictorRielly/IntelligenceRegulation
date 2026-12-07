@@ -1713,7 +1713,7 @@ impl ClassifyRunStatement {
         v
     }
 
-    fn public_statement(&self) -> Digest {
+    pub(crate) fn public_statement(&self) -> Digest {
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-run-blocks/v1");
         for d in &self.block_digests {
@@ -1724,7 +1724,7 @@ impl ClassifyRunStatement {
         *h.finalize().as_bytes()
     }
 
-    fn calibration(&self) -> Digest {
+    pub(crate) fn calibration(&self) -> Digest {
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-calibration/v1");
         h.update(&self.model_identity);
@@ -1832,7 +1832,7 @@ impl ClassifyRunStatement {
         Ok(out)
     }
 
-    fn schedule_digest(&self) -> Result<Digest, String> {
+    pub(crate) fn schedule_digest(&self) -> Result<Digest, String> {
         let sh = self.sh();
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-run-schedule/v1");
@@ -1856,6 +1856,31 @@ impl ClassifyRunStatement {
         Ok(*h.finalize().as_bytes())
     }
 
+    pub(crate) fn shape_words(&self) -> [u64; 11] {
+        let sh = self.sh();
+        [
+            self.l() as u64,
+            sh.tokens as u64,
+            sh.width as u64,
+            sh.hidden as u64,
+            sh.q_heads as u64,
+            sh.kv_heads as u64,
+            sh.head_dim as u64,
+            self.cp.v as u64,
+            self.cp.p0() as u64,
+            self.cp.n as u64,
+            self.cp.policy.suffix.len() as u64,
+        ]
+    }
+
+    pub(crate) fn shape_bytes(&self) -> Vec<u8> {
+        let mut shape_bytes = Vec::with_capacity(11 * 8);
+        for v in self.shape_words() {
+            shape_bytes.extend_from_slice(&v.to_le_bytes());
+        }
+        shape_bytes
+    }
+
     /// **the run header, absorbed before any commitment exists** — the
     /// public verdict last, so a receipt read under the other verdict derives
     /// another transcript (strong Fiat-Shamir: the public output before any
@@ -1863,10 +1888,7 @@ impl ClassifyRunStatement {
     pub(crate) fn transcript(&self) -> Result<Transcript, String> {
         let sh = self.sh();
         let mut tr = protocol::tagged_transcript(sh, self.rs.profile().as_bytes());
-        let mut shape_bytes = Vec::with_capacity(11 * 8);
-        for v in [self.l(), sh.tokens, sh.width, sh.hidden, sh.q_heads, sh.kv_heads, sh.head_dim, self.cp.v, self.cp.p0(), self.cp.n, self.cp.policy.suffix.len()] {
-            shape_bytes.extend_from_slice(&(v as u64).to_le_bytes());
-        }
+        let shape_bytes = self.shape_bytes();
         tr.absorb(b"run-shape", &shape_bytes);
         tr.absorb(b"expected-IO", &self.expected_bytes());
         tr.absorb(b"public-statement", &self.public_statement());
