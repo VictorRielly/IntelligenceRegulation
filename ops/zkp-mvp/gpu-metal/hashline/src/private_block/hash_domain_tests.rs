@@ -379,7 +379,7 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         assert!(!u.label.is_empty() && !u.site.is_empty() && !u.data.is_empty(), "the table entry for `{}` is incomplete", u.label);
     }
     let table: Vec<String> = entries.iter().map(|u| u.label.to_string()).collect();
-    let lane: [(&str, &str); 63] = [
+    let lane: [(&str, &str); 64] = [
         ("argument_accuracy.rs", include_str!("argument_accuracy.rs")),
         ("accuracy_act.rs", include_str!("accuracy_act.rs")),
         ("accuracy_fold.rs", include_str!("accuracy_fold.rs")),
@@ -473,6 +473,8 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         ("token_io/classify_joint_run.rs", include_str!("token_io/classify_joint_run.rs")),
         ("token_io/compact_wire/joint.rs", include_str!("token_io/compact_wire/joint.rs")),
         ("wire/joint.rs", include_str!("wire/joint.rs")),
+        // J config export: read-only deterministic JSON exporter (absorbs no labels)
+        ("token_io/classify_j_config_export.rs", include_str!("token_io/classify_j_config_export.rs")),
     ];
     // TOKEN ROUND 18 (REVIEW A5 finding 2) and ROUND 19 (REVIEW_R18 R18-2),
     // FAIL-CLOSED over every module line: every production FILE module a
@@ -511,8 +513,9 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // [A24] + classify_cli -> classify_serve; [A25] + classify_cli -> classify_w16r2;
     // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
     // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
-    // token_io/compact_wire/joint, wire/joint (56 -> 61)
-    assert_eq!(followed, 61, "the scanned files' production modules moved");
+    // token_io/compact_wire/joint, wire/joint (56 -> 61);
+    // J config export: + token_io/classify_j_config_export (61 -> 62)
+    assert_eq!(followed, 62, "the scanned files' production modules moved");
     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
     // the run capture's rebuild of that header; the shared table, and so every
