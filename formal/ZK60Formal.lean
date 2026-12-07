@@ -1422,3 +1422,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SelCheckJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSelJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutcSelJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IncSelCJ
+import ZK60Formal.Lib.SegmentRun.JHonest.GroupCollJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkTabBridgeJ
