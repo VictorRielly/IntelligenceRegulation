@@ -888,3 +888,81 @@ Constant `7,034,763,766 + 129,218,400 = 7,163,982,166 ≤ 2^33` (about `2^-95.26
 2. Item (e) at v1: the pin `(b4 k).Pb = R.blks[k].pub`, the planes from the per-block extractions, `i16`; then the
    extractor `E` and the close part of `hExt` (with (d), collisions, at `k ≤ 225,002,064`).
 3. The final theorem, generic in `LeafRule` and tags, instantiated at S; post its premise list.
+
+## Session 14
+
+Merged `origin/perf/zk-batch-optimizations` (`43febdd6b`, D109/D110 notes), `claude/seal-j7` (`a41f0d87a`: `HpfxJ`,
+`RunOpsJ`, `RunHdJ`, `ChsJ`, gate sj7-g30) and `claude/seal-priv` (`7795179c5`: S, `LeafRule*`, `QL*`, gate spriv-g19), all
+clean (merge commit `d80a11259`).
+
+### Proved: the opening-extraction step at the salted leaf, and the soundness target at S
+
+Gate sred-g24 (result and commit on the coordination log; sred-g23 ran while the non-vacuity specs were being
+rewritten and does not certify the committed files):
+
+- `JRunSoundClosure/SaltXJ.lean`: the tag-checked extraction of a single-query salted Merkle opening (`SaltedMerkleEnc`):
+  `sNode`, `sDescP`, `sLeaf`, **`sOpenX`**; soundness **`sDescP_climb`**, **`sOpenX_opens`** (no event); the targets
+  `sKids`, `sTargets` (`≤ 3|L| + 1`); completeness outside the bad event **`sDesc_of_climb`**, **`sOpen_of_opens`**
+  (bad event: L16's `ExtBad` at the salted targets, of the verifier's queries `openQs` = leaf query + climb). The run
+  bound is GENERIC in the encoding: **`epxG_fail_run`** (kid set `kd`, opening predicate `Op`, queries `oq`, any `Bad` that
+  forces `ExtBad` at `tgG kd`), bound `collBound T D + (2T² + (1 + nr)·T)/|D|`, v1's unchanged; `tgG_v1`: at v1's kids
+  `tgG` IS `MerkleEnc.targets` (`rfl`), so v1's `epx_fail_run` is the v1 instance; **`sOpenX_fail_run`**: the salted
+  instance. `sOpenX_two`: a depth-1 opening logged in order is extracted, for every salted encoding. Non-vacuity: premise
+  = the fixture log is consistent with a toy oracle; the extraction returns the opening and it opens (`sOpenX_opens`);
+  control: the empty log gives `none`.
+- `JRunSoundClosure/SaltEpxJ.lean`: the checked salted extractor on the transcript log, twins of `epxAt`, `epxHn`,
+  `epxH`, `exXx`, `exUx`, `epxOps`: **`epxAtS`**, `epxHnS`, `epxHS`, **`exXxS`**, **`exUxS`**, **`epxOpsS`** (the cut
+  `cutAt (absMOf … rd)` and the reader are v1's: they read the transcript chain, not the leaf); **`epxAtS_opens`**,
+  **`exS_hops`** (every returned opening opens under `saltedMerkleEncB`, the encoding of `OpensS`), `epxAtS_canon`,
+  `exS_hcan`, `epxHnS_cutEq`, **`exXxS_cut`**, **`exUxS_cut`** (the kinds' `hXc`, `hUc`), `epxHnS_at_root`,
+  `epxHS_at_root`, `epxAtS_of_ext`; **`CloseInJS`** (IN-C's input closeness at radius `768` on the salted extractor;
+  the `CloseInJ` of S), `closeInJS_ret`. Failure fixture: `CloseInJS` fails on the empty log (`fx_closeInJS_nil`).
+- `JPrivacy/JDeployedSU.lean` (the coordinator's 10:44Z point (1)): **`OpensSU`** (salted opening at a radius),
+  `opensSU_of_opensS`, **`opensSU_of_decoded`**, **`opensSU_of_closeIn`** (`BindingUDecode`'s decoding link at the
+  salted encoding; `decodeIn`, `agree_of_closeIn`, `column_mk` are leaf-free and reused), **`jDeployedShieldProtocolSU`**
+  (S with `opensIn := OpensSU … 768`; at the all-columns `OpensS` the knowledge statement is false, as at v1, D75 (1)),
+  `jDeployedSU_verify`, `_ypub`, `_opensOut`, `_leak` (`rfl`), `jDeployedSU_opensIn_some`, **`jDeployedSU_opensIn_of`**
+  (every S opening is an SU opening, so completeness carries over). A `prove` `rfl` lemma timed out at 1.2M heartbeats
+  and was dropped (the structure update keeps the field; it is not needed for soundness).
+
+On "v1 instance equal to the existing one": `sOpenX` is a salted twin (v1's two-query leaf is not an instance of it);
+the shared layer is `epxG_fail_run`, whose v1 instance is v1's targets by `rfl` (`tgG_v1`). No whole-run `rfl` was used.
+
+### Inventory: what of the far case and of `hExt` still reads the v1 leaf (S's remaining work, my lane)
+
+1. `RunEpXExt.EvXC` / `extract_fail_xc` / `FarXCJ.jfx_xfail_u126`: the event at the endpoint opening's Merkle work
+   (`XI.jsoVxE`, v1 `checkOC` over `ColV`). Twin: the salted endpoint work (`SaltedMerkleEnc.checkOC` exists), event
+   `JfxEvXCS`, bound by `sOpenX_fail_run` (at most v1's `(q + 1)(2^16 + 2^18)/2^126`).
+2. `RhXOkC` (`RunEpXOpW`) and `RhXOkM` (`RunEpBInc`): the sampled column verifies under `verifyPath … saltLeaf colDigest`.
+   Twin `RhXOkCS` at `verifyColumnSalted`; check whether the S cover needs the unchecked `RhXOkM` (v1's `ex_xB_alive`).
+3. `FarOpWCJ.jfx_inc_opXC` (IN-C accepts ⇒ the endpoint's sampled columns verify): twin at `LeafRuleExec.incVAtR lrV2`
+   (its PCS check `pcsAtR`).
+4. `FarCovJ.jfxKA`/`jfxKB` and their `u126` bounds: twins reading `exUxS`/`exXxS` (the cut lemmas are done), and
+   `jfx_far_cover` at S.
+5. The replay (`StageOpen.RepI`, `FarDecJ.jfaRep`, `FarAdJ`, `FarDepJ.jfa_far_dep`): at S the record's IN-C decoder is
+   `decodeInstalledJInBytesR lrV2`; its budget `nD` must be re-evaluated (`jInNd_J` analogue). One leaf query instead of
+   two can only lower it, so the constant `7,163,982,166` units cannot grow. No FOR VICTOR expected.
+6. Not my lane but needed for the S theorem: the deployed families at S (`iR`/`iI`/`iBT`/`iJT` built on `runStepsR lrV2`,
+   `wireBlockTowerR`, `wireJointTowerR`), `aAcc` at `verifyReceiptHR lrV2`, and the J7 bundle (`JAdaptRunDataRB`,
+   `JRelD` covers) stated at those families. The final theorem takes the bundle as named inputs, but its TYPE must be
+   stated at S's families first. To settle with the coordinator and the J7 lane.
+
+### Non-vacuity specs (Neon's note, relayed 12:27Z)
+
+The three new modules first had `premises _ := True`, which the J10 audit (`NV_TRIVIAL`) refuses. Rewritten before the
+gate: `SaltXJ` (fixture log consistent with a toy oracle; extraction returns the opening and it opens; empty-log
+control), `SaltEpxJ` (`L = 2^20`, premise `2^20 ≤ L`; `sOpenX_two` at the deployed salted encoding of `shdP_cin`;
+control `fx_closeInJS_nil`), `JDeployedSU` (radius `768`, premise `2e + n + Q ≤ N`; every full salted opening of
+`shdP_cin` is one at the radius; controls: radius `769` breaks unique decoding, inadmissible values open at no radius).
+Earlier lane files (47 added `.lean` files from my commits): none has a `True`/`rfl` premise or honest field. Files whose
+`honestAccepts` is numeric only and may classify `TOY_ONLY` (a spotlight, not a failure) if the audit does not count
+their owned constants: `FarBndJ`, `FarCovJ`, `FarXCJ`, `FarTightJ`, `FoldGenJ`, `FoldXJ`, `JDeployedUX`, `ZeroCostJ`,
+`ZeroClJ`, `ZeroCovJ`, `ZeroDoomJ`; for the pre-merge cleanup, once the audit is run on the branch.
+
+## Plan for the next session (replaces the session-13 plan)
+
+1. Items 1-4 of the inventory (salted `EvXC`, `RhXOkCS`, the IN-C acceptance link at `incVAtR lrV2`, the kinds at
+   `exUxS`/`exXxS`, `jfx_far_cover` at S).
+2. Item 5: the replay at S, `nD` at S by closed evaluation, `jfa_far_dep` at `JDeployedConfigS`, fold.
+3. Item (e) and (d) of `hExt` (unchanged from session 13), the extractor `E` at S (`opensSU_of_closeIn` with
+   `exS_hops`, `exS_hcan`), then the final theorem at `jDeployedShieldProtocolSU` once item 6 has a type.
