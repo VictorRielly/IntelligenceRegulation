@@ -1487,6 +1487,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatDoomG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatFstG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatFldG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatFldS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepSPos
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepSInv
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunGBSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BundleSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinASJ
