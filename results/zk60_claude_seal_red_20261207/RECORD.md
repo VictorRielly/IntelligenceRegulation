@@ -1468,3 +1468,8 @@ or gated at the end of this session. Survey of this lane's part (read-only): `Br
    `43,433,391 + 1 = 43,433,392 ≤ 2^28`; to be confirmed by the proved bound. ~1,300 lines, 2 sessions.
 3. The final theorem with `ff := FarDepSJ.farFactsS_pin …`, `Ics := FarDepSJ.icsDS hL20 cfg` and `hCen` from item 2;
    premises then: public facts (incl. `Lq < 2^64`, the domain and header pins, `hcan`), the bundle, `tablesOk` if needed.
+
+Coordinator answer on the start-message note: the model matches the deployed code (`b"hashline-v1/" || domain`,
+`12 + domain_len = 86` bytes, `transcript.rs` `new` and `new_tagged`); the exporter's `22 + domain_len` formula is
+wrong and is being fixed by the export owner. `JDeployedConstsJ.lean` does not carry `jStartMsgLen` into any proof
+here; this lane keeps the model's `startMsg` (`startLenDomS`) and never pins it to the exported start-message length.
