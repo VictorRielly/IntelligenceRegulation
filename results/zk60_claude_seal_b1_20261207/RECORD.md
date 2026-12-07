@@ -1,0 +1,133 @@
+# Privacy (b1) lane record: point-by-point exposure for J v2 (D110)
+
+Branch `claude/seal-priv-b1`, branched from `claude/seal-priv` at `7795179c5`. Ruling D110 (2026-12-07): the privacy
+route for J v2 (`jDeployedShieldProtocolS`) is (b1), point-by-point exposure; guardrail: the generic exposure /
+conditioning lemma first, and an early check of the step-5 `hdecomp_some` shape. Paths below are under
+`formal/ZK60Formal/Lib/SegmentRun/JPrivacy/` unless stated.
+
+## 1. Session 1
+
+### 1.1 The generic conditioning lemma (`B1Exposure.lean`, gate sb1-g1, commit `834a92124`)
+
+The draws `Ω` of one receipt are the coins and the oracle answers. A point EXPOSES a coordinate when its query is
+injective in it with everything else fixed. Which coordinate may depend on earlier answers: a selector
+`σ : Ω → B1Lens Ω E` picks a lawful coordinate view (`get`/`set`) at every draw. The one condition, `LineInv σ`: the
+selector is constant along its own selected line `e ↦ (σ ω).set ω e` (it does not read the coordinate it selects).
+
+- `b1Swap_involutive`: `(ω, e) ↦ ((σ ω).set ω e, (σ ω).get ω)` is an involution of `Ω × E`. This is the conditioning
+  argument: resampling the selected coordinate is a measure-preserving bijection even though which coordinate is
+  selected varies with `ω`.
+- **`b1_line_card`**: if every selected line meets an event in at most `m ω` points, `#event · |E| ≤ Σ_ω m ω`.
+- **`b1_fresh_uniform`** (the distributional form): `#{rest ∈ S ∧ get = e} · |E| = #{rest ∈ S}`: the selected value is
+  uniform and independent of the rest of the draws, for every set `S` of rests.
+- Corollaries: `b1_hit_card` (`#{q = z}·|E| ≤ |Ω|`), `b1_hit_card_on` (inside a line-invariant class), `b1_pair_card`
+  (an earlier point is constant along the later point's selected line, i.e. FRESH, or always different from it, i.e.
+  FORMAT-SEPARATED, the choice per line: `#{q' = q}·|E| ≤ |Ω|`), `b1_mem_card` (a query set read off a line-invariant
+  output: `#{q ∈ Z (g ω)}·|E| ≤ |Ω|·m`).
+- Fixtures: adaptive selector on `Fin 3 → Bool` (`toy_hit`: bad event of mass `2/8 > 0`, bound `1/2 < 1`). Failure
+  fixtures: a selector reading its own coordinate gives a biased "fresh" value (`toySelf_biased`: `6/8`, not `1/2`);
+  a coordinate reused by an earlier point with the same format collides on every draw (`toyReuse_pair_gt`).
+
+### 1.2 The receipt-model specification (`B1FSSpec.lean`)
+
+`B1ExposureSpec M x H` (per point and draw: a selected single coordinate `sel`, line-invariant and exposed; per pair:
+the earlier point fresh or format-separated along the later point's line; the directly read oracle points `dep` inside
+one finite `depF`; double points `dbl`/`sel₂` (Merkle nodes, both children) for the `2^-512` rate; per value vector,
+a coin lens for every hidden point that the receipt does not read; per-draw caps `nS`, `nD`, `nH`). Proved:
+`B1ExposureSpec.hK`, `.hKc`, `.hU`, exactly the three counting premises of `ZKW16.FSModel.fs_step`, with bounds
+`N·nS/|D| + N·nD/|D|²`, `pairs·(N/|D|) + k·(N·|depF|/|D|)`, `nH·(|C|·q₂/|D|)`. Lenses `valLens`, `coinLens`,
+`valPairLens`; `b1_line_card_on` (the conditioning lemma on a class closed along the selected lines, Neon's note (b)). Toy `toyM`/`toySpec` (3 points, a hidden salt, a chain point, a point whose exposed answer is chosen by a
+coin; when it reads the same answer as point 1 it is format-separated): all fields constructed; `toy_hidden_hit`
+(mass `> 0`, bound `2/4 < 1`). Failure fixture `toyReuse_noPair`.
+
+### 1.3 What (b1) discharges in the witness (`B1Witness.lean`)
+
+`JDeployedB1WitnessS` = `DeployedV2Witness.JDeployedDagFSSaltWitnessS` with exactly two premise changes, and
+`jDeployedS_zkL_and_sem_d63_b1` has the SAME conclusion as `jDeployedS_zkL_and_sem_d63` (`ZeroKnowledgeL` /
+`SemanticHidingL` of `jDeployedShieldProtocolS`, `εzkTarget`, leakage `jPublishedLeak R geom`):
+- `ord` and `dagSpec : ∀ W x H, J194DagModelSpecR (FM W) (hk W) ord x H` are REPLACED by
+  `expSpec : ∀ W x H, JB1Spec (FM W) x H` (a `B1ExposureSpec` with `nS ≤ chain + leaves`, `nD ≤ nodes`,
+  `nH ≤ leaves`, `2·|depF| ≤ pts`). `J194DagModelSpecR → JCausalFSSpecR → JPointCountSpec` was used only for `hK`,
+  `hKc`, `hU`; `jB1_hK`, `jB1_hKc`, `jB1_hU` give them at the SAME budgets `jProgBudgetK`, `jCollBudgetKc`,
+  `jHidBudgetKU`, so `hrK`/`hrKc`/`hrKU` are the existing `jPointCountSpec_hr*` and `jZKShape` is unchanged. The
+  exact schedule (`JScheduleOrder`, the exact 243,629,886-point inventory) is no longer asked; `hk : k = pts` stays
+  (padding).
+- `hc : ShdHostCoeffs shdP_K` becomes `hc W v` (the host coefficients `ν` are Fiat–Shamir challenges; Neon's point (i),
+  accepted by the coordinator). Generic twin `JVerdictB1Witness` (`SaltAwareHiding.JVerdictNativeFSSaltWitness` with
+  this one change) and its `jVerdictB1_hHV`, `_zeroKnowledge`, `_zkL_and_sem_d63`.
+
+### 1.4 Step 5: `hdecomp_some` at every fixed answer vector (D110 guardrail; posted on the log first)
+
+- At a fixed `v`, S's refusals at IN-C α (`incAlphaBad (incCtx V.pub ch)`, over the whole public vocabulary), OUT-C α
+  (`outcAlphaBad ch`) and kinds 0–4 (`lineBad`, zero, degenerate, `ν`/batching) are functions of `v` and public data,
+  so `build W v` reproduces them. The challenge-dependent L1/L2 premises (`ChallengesOk`, `c ≠ 0`, `cmB ≠ 0`) coincide
+  with those refusals; `ChainAt.Coset`/`Honest` do not depend on challenges (`FoldChain` is an identity at every
+  `ρ`; `Coset` is the public domain). At refusal `v`, `D1 W v` can be taken at any good parameters (build ignores it).
+- Blocks were the exception (J8 FINDING 7): J's Lean block prover did not refuse when the block LogUp α hits a table
+  value, and there its output depends on the witness's multiplicities. The Rust refuses on public data
+  (`hashline/src/private_block/protocol.rs` 2746–2784, `table_helper` / `range_table_helper`: every table entry is
+  inverted, any zero refuses). Charging that set (Neon's option) costs `≈ 26·2^17/|Fp2| ≈ 2^-106.3` per proof against
+  `2^-120` per proof in `εzkTarget`, so it does not fit. **Coordinator ruling: option (a), a model correction (S's
+  block prover refuses when α hits any block table entry), made by privacy A; not a decision for Victor; target
+  unchanged.** Merge `claude/seal-priv` after "S CORRECTED (block alpha refusal)".
+- No restated `hdecomp_some` is needed after that correction: the approved shape (every `v`) stands.
+
+### 1.5 Structural tags for re-queries (`B1Tagged.lean`)
+
+A memo keyed by query VALUE breaks `LineInv`: moving one fresh answer along its line makes some later query equal an
+earlier one for one value of the answer, which shifts every later point index. So the model's memo is STRUCTURAL:
+`TOC` tags each query `fresh` or `again p` (a re-query of the `p`-th fresh point); the model answers by the tag.
+`TOC.mrun_eq_run` (on an honest program the model run with the real answers is the real run: `hP`),
+`TOC.mrun_log_take` (the first `m + 1` points depend only on answers below `m`: `Causal`), toy `toyT` (leaf, node,
+the verifier's re-query of the leaf, a branch-dependent point), failure fixture `toyBadT` (a mis-named re-query).
+
+## 2. Plan for per-site tagging against pOC's log interface (step 3; no per-site code yet)
+
+1. **Tagged form of pOC.** Privacy A's `pOC` (QLBase `OC`, log `OC.queries G A`, `mem_queries_bind`, `qlPos_bind`,
+   `queries_bind_prefix`) gets a tagged twin `pTOC` with `TOC.toOC pTOC = pOC` (a forgetful map, to be added with
+   `run`/`queries` equalities), so `hrun`/`hbd` are unchanged. Tags: every first commit query `fresh`; every query of
+   the prover's re-run verifier (`replayOC`, `verifyBaseOC`, `jointVerifyX`, `verifyReceiptR`) `again p`, `p` the
+   position of the committing query (a function of earlier answers is allowed). Honesty per site: the re-run
+   recomputes the same input (leaf from the opened column and salt, node from the path), which is the verifier's
+   completeness on honest data.
+2. **FM from the tagged program.** `k := jZKShape.pts`; point `i` = the `i`-th fresh query of a REFUSAL-FREE total
+   twin of `pTOC` (it keeps asking the honest schedule after a failed check and returns the refusal output at the
+   end), padded with dummy points of a reserved tag up to `pts`. The total twin makes every selector structural (no
+   point's kind or index depends on a refusal decision); `hP` holds because the refusal output reads no post-refusal
+   answer. Pads: singles until `chain + leaves`, then doubles, so the per-draw caps hold. `Causal` from
+   `TOC.mrun_log_take`; `dep` = the eight header absorbs and the start squeeze read through `H` (`depF`, 9 queries).
+3. **Per-site tags** (each a `sel` choice plus its `LineInv`, `Exposes`, `pair` facts), by site kind:
+   - salted leaf `H(salt ‖ column)`: `coinLens (saltB1Lens (jFullSaltedSaltLens ..) ℓ)`, `ℓ` structural; hidden
+     when unopened (`hsel` = the same lens, `hout`: the receipt never reads an unopened salt);
+   - Merkle node `(tag.node, l ‖ r)`: `dbl`, `sel₂ = valPairLens jl jr` (children's positions, structural), single
+     `sel = valLens jl`;
+   - transcript absorb of a root/digest and squeeze: `valLens` of the previous chain answer; the posTag fork pair is
+     format-separated (`squeezeQ_ne_absorbQ`, 47 vs ≥ 48 bytes); block `k`'s end tag and block `k + 1`'s start tag
+     are one fresh point plus an `again` (`emitBlockR_end_eq_next_start`);
+   - pads (Neon's note, 12:27:34Z, agreed): never constant dummy queries (they would break `exposes`); pad `i` is
+     `(padTag, i, v (i − 1))` (`valLens (i − 1)`; a double pad reads `v (i − 2), v (i − 1)`), format-separated from
+     every real query and from other pads by `i`, and VISIBLE (`vis v i = True`, recomputable from `v`), so
+     `exposes`, `pair` and `vis_pts` hold on refused draws too.
+   - if (b1) is applied on the oracle itself (e.g. J8's `hFresh`), selectors are only line-invariant on a good class
+     (no earlier hit); use `B1FSSpec.b1_line_card_on` (a class closed along the selected lines).
+4. **`pair` per kind**: fresh unless the earlier point reads the same answer (then the format argument above);
+   the only such readers are the posTag fork and Merkle siblings (both children read only by their parent).
+5. **Open risks**: (a) every selector must be structural in the total twin (to be checked site by site; the
+   adaptivity in the opened positions only affects `again` tags and `vis`, not `sel`); (b) the closed query count of
+   `pTOC` against `jZKShape.qp` (privacy A's check, Neon's point (2)); (c) the σ tail-chain shear on a 2-row toy
+   before `D1` (Neon's point (ii), second half).
+
+## 3. Gates and commits
+
+- `sb1-c1`, `sb1-c2`: checks of `B1Exposure.lean`; `sb1-c3`: axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- `sb1-g1`: `zk lean` PASSED (1292 modules; AXIOMS OK 47561 declarations). File SHA-256 before and after the gate
+  `0886bd40f65bda9782eb2b6030f2961e848df3574f40957a0ddda72fd61b370b`. Commit `834a92124`.
+- `sb1-c4`..`sb1-c13`: checks of `B1FSSpec`, `B1Tagged`, `B1Witness` (and axiom prints: `jDeployedS_zkL_and_sem_d63_b1`,
+  `B1ExposureSpec.hKc`, `b1_line_card_on`, the `nonVacuity` theorems: `propext`, `Classical.choice`, `Quot.sound`);
+  `sb1-b1`: module build of `B1FSSpec`.
+- `sb1-g2`: `zk lean` PASSED (AXIOMS OK 1295 modules / 47821 declarations; log SHA-256 `d026659ad967e76492ae7da4db99b059de3348fb120f48ed0116787dab1cdff8`). The three
+  files hashed before the gate and checked after it (unchanged): `B1FSSpec.lean`
+  `29e5bdbfb1e97f6fe0fbe0e16c7c521de800144ee2bb308ef3794588f451abc8`, `B1Tagged.lean`
+  `6961de07acfff7c64b0a1aa25a91d886aa3aed1a1743a58b04d607e2b0143c34`, `B1Witness.lean`
+  `11452e70d36f627fe97b5431858bf3ee1899dc2e376e9abf2499cc7e3e6b9e59`.
+- Root imports of the four files: in their own commit (next gate).
