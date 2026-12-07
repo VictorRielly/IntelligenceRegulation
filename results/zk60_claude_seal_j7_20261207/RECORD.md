@@ -1351,3 +1351,66 @@ replay of an accepting `towerVerifyG lc`, any `lc`), `jAccWG_tv` (twin of (i)), 
    .first)) := XwF … X0`, per-oracle header `o` with `i0J pr o = a₁` (constant). Estimate 700-1200 lines.
 2. SW* items 4-6 at `J7DataTQG`'s fields (`hcInLk`/`hcInSd`, census, `hR_hd`/`hT_hd` with `hrep`/`hposN`).
 3. The `hBr` header identification for `termT_tow`/`towHd_term`; the profile facts `hok`/`hfit`/`hm` at J's `W`.
+
+## Session 22
+
+Merged: `claude/seal-red` (sred-g39, FinalCSJ/CenAS/CenLaterAS) and `claude/seal-j7b` (root-import conflict kept both
+sides, `a8f01d07b`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7811c6082` | `JRunSoundClosure/BatW2G.lean`, `BatTwG.lean`, `BatDoomG.lean`, `BatFstG.lean` | sj7-g47 PASSED (AXIOMS OK, NONVACUITY OK) | `a13d7d977b318113fac02a7f4fae1a6c4eb8b1a80c87cfa225dd6d53fb1bd8df` |
+| `933e0581c` | `JRunSoundClosure/BatFldG.lean`, `BatFldS.lean` | sj7-g48 PASSED (AXIOMS OK, NONVACUITY OK) | `c67b68c5214170d0d5770b59f119437983c6e00e5e20aa8704ddbe87af6cb636` |
+| `309bb84df` | root imports of the six files above (root builds, sj7-b30) | | |
+
+### Item 1 (done): generic-chain twins, every later chain `LC`
+
+No step reads the later chain's value; no premise added or dropped relative to v1.
+* `BatW2G`: `towerStepG_w2` (hand-off of an accepting generic tower step), `jAccWG_w2` (twin of `W2HandJ.jAccW_w2`),
+  `jAccC_of_WG` (core `StmtJ.JAccC` of `JAccWG`), `clJC_runC` (`clJC_run` from the core), `win_execFG`, `hx_forestG`.
+* `BatTwG.batTow_JG` (twin of `BatTwJ.batTow_J`); `BatFstG.hbat_jBFG` (twin of `BatFstJ.hbat_jBF`).
+* `BatDoomG`: `evFirstG_atG_src`, `stmt_JC` (stmt_J on the core, LC-free), `bindSt_falseG`, `bindDoom_stG`,
+  `hcFirst_jBG` (twin of `FirstCtAsm.hcFirst_jB`, `hBad` at `evFirstG LC`, `hn'` at `JAccWG LC`).
+
+### Item 2 (done): the field form
+
+* `BatFldG.hcFirst_fldG`: conclusion = `J7DataTQG.hcFirst`'s body at `Rm := fun _ => false`,
+  `Xw (.inr (k,.first)) := XwF … X0`, for every `LC`, families, `Adv`, `vOC`; per-oracle data `FstBatG` (header `o`
+  per oracle, `i0J pr o = a₁`, `aT = 10`, `a₃ = 9 + n2J P o + wB`). `BatFldS.hcFirst_fldS`: the S instance
+  (`LC := laterChainR lrV2`, `aF (s*S cfg) (aProj s0 A)`, `Adv := aProj s0 A`, `key := cfg.key`). Posted on the log.
+* Stated at J7DataTQG's CURRENT type. Ruling J7c-1 (b) may add guess / no-collision premises to the covers: then
+  XwF's guess and collision disjuncts are contradicted and `Xw` can shrink to `X0`; adapt once the reduction lane
+  posts the type.
+
+### Item 3 (done): open premises of `hcFirst_fldG` and owners
+
+* J7b, `hBr`: the header identification in `FstBatG` (`hA`, `hoA`/`hoH`, `hva`/`hvh`, `hse`/`hf`, `hdec`, `hsq`)
+  and `towHd_term`'s record facts (`hrec0`, `hd`, `hr`; `hacc` from `BatAccG.acc_of_tvG` + `jAccWG_tv`), which give
+  `hTow` through `BatRecT.towHd_term`.
+* J7 (me), once J7b fixes `Wf`: `hok` (StpOK of `towStps` under K_open: width 1 at counter 0 and at each fold round
+  `1 + j`, `m2` at `1 + rounds`, `wB` at `1 + rounds + m2`; `towPre` and `t3Stps ++ [batLb]` are absorb-only, use
+  `Widths.stpOK_ab`, `Widths.stpOK_folds`, an append lemma), `hfit` (item lengths at `Rm = false`), `hm`
+  (`mH ≥ |nHeads (towStps …)|`), `h1ok`/`h1fit` (block run + bind steps), from `JDeployedConstsJ`.
+* Windows / heads owners (J7b): `hwT`, `hwB`, `hshT`, `hshB`, `GdLen`, `BindHd`, `MsgIn`.
+
+### Item 6 (coordinator, moved from J7c): replay listings at S's pass, `RepS*` files
+
+* `RepSPos`: `vOCJsTG_log` (log of the recording pass at any `au`/decoders = log of `VSing.vSingOC` at the same
+  decoders and `prj ∘ blkOCJT au`), `hposN_JTG` (`PosN 56` from `vSingOCG_trp`'s premises; decoders' `PosN 0` named),
+  `hposN_JT` (J's installed decoders, discharged under `hsep`, any `au`).
+* `RepSInv`: `jcInC_countL`, `jcIn_fullL` (IN-C count/cap at `RtIncL lr`), `hposN_JRTG` (twin of `InvR.hposN_JR` at
+  `vOCJsTG` and `RtIncL lr`; left: `hc`, `hcst`, `hlH`, `hlIn`, `hI`/`hF`/`hO`, `hB`).
+* Commit `8c6d166b3` (`RepSPos.lean`, `RepSInv.lean`), gate sj7-g49 PASSED (AXIOMS OK, NONVACUITY OK), output SHA-256
+  `7138ea24d1918df1170a389ea70b070548546ae4d45d3d4af59ae206e7b13777`; root imports `9f912e731` (root builds, sj7-b32).
+
+## Plan for the next session
+
+1. Item 6 continued: (a) S's decoders' `PosN 0` facts (`hI`/`hF`/`hO`; at S's decoders, the KeysQ route if they are the
+   installed wire decoders; check what S's pass uses, which is still a free `vOC` in `FinalCSJ`); (b) `hB` (each block
+   on its guarded path keeps `AtP` at `prj ∘ blkOCJT au`, au := the lrV2 authenticator); (c) `hlH`/`hlIn` from the
+   run root listing `hR_hd G := trI Stp ℓ (runHd …)`; (d) `hrep`: NO v1 producer exists (`FinJ4F.hrep_port` only
+   ports). For the run root it should follow from the final `AtP` invariant (its last conjunct: the chain's queries up
+   to `pre` are in the log); for the tower chains `hT_hd G k` from block `k`'s recording computation. Estimate
+   800-1500 lines.
+2. `hok`/`hfit`/`hm` once J7b posts `Wf`.
+3. Adapt `hcFirst_fldG` to the reduction lane's J7c-1 restatement when posted.
