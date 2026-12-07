@@ -524,3 +524,67 @@ For the joint verifier re-run inside `produceJointTowerOC` (and the same for the
    leaf, the node pair and the transcript absorb (section 2 item 3), about 300-500 of the 600-1,000 lines.
 4. Step 4 (`D2`/`build`/`hdecomp_some` at S, `JNativeL1DataB` at J with `cosetHb = 7`): unchanged, about 800-1,500
    lines; `JNativeL1DataB`'s chain fields (`hcosJ`, `hhonJ`, `hclaimJ`, the block twins) do not need the driver.
+
+## 9. Session 7: the frontier decode (item 2b, the last part)
+
+Merged nothing: no new gated commit on `claude/seal-priv` since `325f61acd`; main line unchanged (`dd9d0a85f`).
+Coordinator note (posted to this lane): privacy A decides whether the token-input tree (`QLStart.planeRootOC`) is
+committed once (option (a), nothing changes here) or twice through `QLOpen.pcsFromOC` (option (b): the second commit
+then needs a `reaskL` twin). Check the log for privacy A's choice before 2c.
+
+### 9.1 The expansion re-asks the commitment (`B1Front.lean`)
+
+- `payB` (honest payload: words, salt), **`payloadLeafOC_payB`** (its leaf IS the commitment's leaf computation
+  `leafF`; byte reads by `rdMany_enc`/`rdFp_enc`/`nativeDig_enc`).
+- `lvSize` (stored level `l` holds `2^(codeLog - l)` values), `b1LvLeaf`, `b1LvParent` (stored leaves and parents).
+- **`NOk lv t`**: every node the expansion's `Std.TreeMap` (at `compareNode`) holds is the stored value; kept by
+  `insert` (`node_get?_insert` through `open private`, instances from `PackTotal`), `nOk_insert`.
+- **`readInitOC_reaskOk`** (per distinct position its `c` leaf queries at `c·i + j`; always completes on honest
+  payloads), **`readParentsOC_reaskOk`** (when both children are in the map they are stored, so the parent query is the
+  commitment's node `c·domain + lvlOff lv l + j` and the inserted parent is stored), `sibFold_ok` (the sibling reads),
+  `readLevelOC_reaskOk`, **`readLevelsOC_reaskOk`**, `readLevelsOC_len`, `missing_stored`.
+- `hcW D positions enc salts lv` (the honest compact wire: positions, payloads of the distinct positions, per level the
+  stored values of the missing siblings), `expPs`, **`expandOCR_reaskOk`** (on EVERY run, a refusing one too) and
+  **`expandOCR_len`** (log ≤ list; equal when it completes).
+- Fixture `nOk_fixture` (the stored leaf at its place); failure `nOk_fail` (the same value at a place the level does not
+  hold).
+
+### 9.2 The decode part (`B1FrontDec.lean`)
+
+- `jcDecTowerOC_reaskOk` (framing and tail pure), `firstDecodeOC_reaskOk` (A list then H list),
+  **`decode_reaskOk`**: `hD` of `honest_towerVerifyT` with `psD = expPs (A tree, offset offA) ++ expPs (H tree,
+  offset offH)`. Its premises are the tree facts already used by `oldColsOC_reaskOk` plus wire facts:
+  the tower framing of `bytes` (`rdTake`/`rdU32`/`rdTake`), `decodeHeader Gf first = some (…, header, ps, pA, pH)`, and
+  `header ++ pA = hcW (geometry Gf.a) positions encA saltsA lvA` (same for H). No premise carries a conclusion.
+
+### 9.3 What remains for `hD` at assembly (2c input 6, new)
+
+The wire facts of 9.2 at the prover's own bytes: (i) **`packCandidate (geometry s) (cols.flatMap plainRecord) = .ok
+(hcW …)`** for honest openings (`OpenOk`). `JHonest.PackTotal.packCandidate_total` proves exactly this shape
+(`expectedCompact`) but over `ConsistentTree`, whose `leaf_eq` is the v1 leaf; its proof uses only `col_j`,
+`col_canon`, `col_rows`, `col_path`. Plan: a leaf-free copy of that proof over the stored levels (about 250-350 lines,
+reusing PackTotal's private helpers via `open private`); then `expectedFrontiers` = `frB` (both are the stored values
+of `missingSiblings (selectedAt positions l)`). (ii) the first-rung encode/decode framing round trip (tower magic,
+length, `decodeHeader` of `magic ++ w2 ++ fold ++ a ++ h.drop extent` returns `header ++ pA = a`, `header ++ pH = h`;
+needs `a.take extent = h.take extent`, the encoder's own guard). The encoder twin (2c) uses the same
+`expandOCR_reaskOk` for its two `packOCR`s (`packOCR` = pure candidate, then `expandOCR` on it).
+
+### 9.4 Gates and commits
+
+- sb1-c44..c47: checks of `B1Front` (drafted and checked outside `formal/`); sb1-b8: module build of `B1Front`;
+  sb1-c48: check of `B1FrontDec` with axiom prints (`decode_reaskOk`, `expandOCR_reaskOk`, `expandOCR_len`, both
+  `nonVacuity`: `propext`, `Classical.choice`, `Quot.sound`).
+- Name scan: `lv_zero`, `lv_succ`, `hq_queries` already existed elsewhere (other namespaces); renamed `b1LvLeaf`,
+  `b1LvParent`, `b1HqQueries` before the gate. Every other new name is unique in the tree.
+- sb1-g19: `zk lean` PASSED (AXIOMS OK 1331 modules / 48996 declarations; log SHA-256
+  `d58d4025ce8e35778abaca509697c94e25e09d2ffa73889d73f917d990b11777`); files unchanged across the gate (`B1Front.lean`
+  `10a5f3f9…cfe61`, `B1FrontDec.lean` `8c332d14…eee`); commits `d581e426b` + `f4081e8f5`.
+
+### 9.5 Revised plan and estimate
+
+1. Item 2b: DONE except the wire facts of 9.3, which are assembly inputs (2c input 6). The leaf-free
+   `packCandidate` lemma (9.3 (i)) does not need the driver: next session, about 250-350 lines.
+2. Item 2c (assembly): blocked on privacy A's driver; inputs 8.5 items 1-5, 7.5 item 2, 9.3; check the log for privacy
+   A's token-tree choice (9, header).
+3. Step 3 (`FM`/`expSpec` at J, per-site lenses): unchanged (8.7 item 3), not started this session.
+4. Step 4 (`JNativeL1DataB` at J, `cosetHb = 7`, chain fields): unchanged (8.7 item 4), not started this session.
