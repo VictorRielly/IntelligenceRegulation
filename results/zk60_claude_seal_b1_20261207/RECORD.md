@@ -428,3 +428,99 @@ merged). Item 2c (assembly) still waits for privacy A's driver.
    premises from the prover's own run (same computations at the same arguments) and the opener/verifier argument
    equalities (`toMO (ofMO ·)`, the decoded wire = the prover's tail, the first-block replay's batch = the prover's).
 3. Steps 3 and 4: unchanged (5.5 items 3, 4).
+
+## 8. Session 6: the joint and block verifier re-runs (item 2b, all but the frontier decode)
+
+Merged `claude/seal-priv` at `72495c06a` (privacy A's QL parts 16-18: `QLBlock`, `QLBlockB`, `QLBlockC`); no conflict;
+merge commit `ae9cd288b`. Main line unchanged (`dd9d0a85f`, already merged).
+
+### 8.1 Correction to section 6 (`replayOC_reaskOk`): the transcript part is not one block
+
+`B1TOCReplay.replayOC_reaskOk` names the later rung's transcript part (`laterT0`, `ε`, the rounds, the next-root
+absorb, the positions) by ONE contiguous block `o, o + 1, …` of the fresh log. In the prover (`QLTowerP.proveLaterOC`)
+the next rung's commitment (`afterSwitchOC`, fresh points) lies between the fold rounds and the next-root absorb, so
+that premise cannot be met at the honest prover. Same shape for the first joint rung and the block first-rung replay.
+Not a finding against the target: **`B1TOCJoint.replayOC_reaskOkL`** takes any list `pt` with `pt.length = |rpPQ|` and
+`ListOk pt rpPQ log` (at assembly: three blocks, prefix `T0 ‖ ε`, the rounds, `absorb ‖ positions`, joined by
+`listOk_append`; the old lemma is the one-block case, `listOk_block`). The BASE check (`verifyBaseOC_reaskOk`: mask
+commit BEFORE `T1`) and the mask verifier (`maskVerifyOC_reaskOk`: the opener's five computations are adjacent) keep
+their one-block form correctly.
+
+### 8.2 The joint verifier (`B1TOCJoint.lean`, gate sb1-g17)
+
+- `srcColsOC_reaskOk`, `srcColsOC_length_of_some` (the source column loop at the joint source tree).
+- `fjFold`, `fjAb`, `fjPQ`, `fjTail`, `fjQ`, **`firstJointOC_queries_prefix`**, `fjQ_eq`, **`firstJointOC_reaskOk`**
+  (any list fitting the transcript part, then the source columns; past the list the tail `T3` + BAT draws is fresh).
+- **`jointVerifyXT`** (bind, first joint rung, `laterChainT`, all `reaskL`; the terminal absorb `ofOC`),
+  `toOC_jointVerifyXT` (= `jointVerifyXOC`), `run_jointVerifyXT`, **`honest_jointVerifyXT`** (per-part `ReaskOk` on the
+  path taken), `honest_jointVerifyXT_none`, **`rlog_jointVerifyXT_le`** (lists covering the budgets: at most 2 fresh
+  points, the terminal absorb's).
+- Fixture: positions `0, 2` fit `[7, 9]` split by a commitment in `[7, 8, 9]`; failure: the one block `0, 1` does not.
+
+### 8.3 The block verifier (`B1TOCBlock.lean`, gate sb1-g17)
+
+- `oldColsPs`, **`oldColsOC_reaskOk`** (A then H authentication per position), `oldColsOC_length_of_some`.
+- `fbFold`, `fbAb`, `fbS`, `fbPQ`, `fbTail`, `fbQ`, **`firstBlockReplayOC_queries_prefix`**, `fbQ_eq`,
+  **`firstBlockReplayOC_reaskOk`**.
+- `pbindT` (plain tagged bind: `toOC_pbindT`, `rlog_pbindT`, `honest_pbindT`); **`towerVerifyT`** (decode, bind,
+  anchor, first-rung replay, chain re-asked; terminal absorb fresh), `toOC_towerVerifyT` (= `towerVerifyOC`),
+  `run_towerVerifyT`, **`honest_towerVerifyT`**, **`rlog_towerVerifyT_le`** (at most 2 fresh points).
+- Fixture: an old column pair's A-then-H positions fit; failure: the swapped order does not.
+
+### 8.4 What remains of 2b: the frontier decode's list (`hD` of `honest_towerVerifyT`)
+
+`hD : ReaskOk G psD (jcDecTowerOC C.later (firstDecodeOC …) bytes) log` is a part premise like every other part's,
+discharged by a lemma still to write (no premise carries a conclusion). Plan:
+- the decode asks `expandOCR` on A's then H's compact wire; at the honest wire its queries are the encoder's pack
+  queries (`packOCR` = pure candidate, then `expandOCR` on the same compact), so the decode re-asks exactly what the
+  encoder's twin asked;
+- the expansion's queries against the block stage's A/H commitments: `readInitOC` asks, per sorted unique position `i`,
+  the leaf of the opened column (commit position `c·i + j`, `treeOC_leaf_getElem`); `readLevelsOC` asks, at level `l`,
+  per parent `j` of the level's selection, the node of children `2j, 2j + 1` (commit position
+  `c·domain + lvlOff lv l + j`, `treeOC_node_getElem`). Honesty needs the invariant "every `Nodes` entry `(l, i)` is the
+  stored `lv[l][i]`": leaves by the honest payload (`plainRecord` words and salt = the opening's), siblings read from the
+  wire = the native path (`packCandidate` writes them from the opened paths = stored levels, `OpenOk`), parents by
+  `treeLevelsOC_level_succ`. `Std.TreeMap` get/insert reasoning at `compareNode`; byte-level reads of `plainRecord`
+  (`rdRecord`, `nativeTake`, `nativeDig`). Estimate 500-900 lines (two sessions).
+
+### 8.5 Assembly inputs that wait on 2c (privacy A's driver; not yet posted)
+
+For the joint verifier re-run inside `produceJointTowerOC` (and the same for the block):
+1. the wire round trip: `decodeJoint C.geo (encodeJointTower ⟨w2, fs.1, columns⟩ sfx.1) = some (⟨…⟩, sfx.1)` (block:
+   `decodeTower … (blockBytes b sfx.1)` returns the encoder's first rung and `sfx.1`);
+2. `psB`: the prover's own `bindJOC` / `jcBindBlockOC` (+ `jcContextOC`) fresh block (`listOk_range`);
+3. `psF`: the prover's own first-rung twin list ++ its fresh tail positions (`reaskOk_again`); for the prover's twin
+   `pt` = three blocks (start prefix, `makeRoundsOC` log via `foldRounds_eq_makeRounds`, absorb ‖ positions); the block
+   start's `jcDrawFieldOC t z` and the replay's `jcChFp2OC t` are each the one squeeze `jcSqOC t` then a pure return
+   (checked this session: equal logs on every oracle);
+4. the source / A / H trees' log offsets (`hlog`) from the stage that committed them (joint stage; `QLBlock`'s
+   `blockStageOC`, A/H/M once) and `OpenOk` of the stored openings (`opening_colOk`);
+5. the chain lists from the suffix's rungs (`reaskOk_again`, as section 7.1).
+
+### 8.6 Gates and commits
+
+- sb1-c40..c43: checks of `B1TOCJoint` (c40: type of the claim terms fixed; c41 clean; c42 axiom prints of
+  `honest_jointVerifyXT`, `rlog_jointVerifyXT_le`, `firstJointOC_reaskOk`, `replayOC_reaskOkL`: `propext`,
+  `Classical.choice`, `Quot.sound`; `nonVacuity`: `propext`, `Quot.sound`) and of `B1TOCBlock` (c43 clean). Both
+  drafted and checked outside `formal/`, copied in only with no gate running.
+- sb1-g17: `zk lean` PASSED (AXIOMS OK 1326 modules / 48850 declarations; log SHA-256
+  `fe6307c2d3e590514d007c03e843ea9e9089cc961695174dc265f548996c78d0`); files unchanged across the gate
+  (`B1TOCJoint.lean` `5326624d…251a6c`, `B1TOCBlock.lean` `2d5fd9f7…3eb70`); commits `fb316cd37` + `c51ccd724`.
+- Merged `claude/seal-priv` at `325f61acd` (privacy A's QL parts 19-21: `QLStSlots`, `QLEpV`, `QLOpenAH`; root import of
+  `QLBlockC`): clean, merge commit `83f40bb29`.
+- sb1-g18 on the merged tree: `zk lean` PASSED (AXIOMS OK 1329 modules / 48945 declarations; log SHA-256
+  `102952115e9366f3982119884ab7002bef7c2c4622c60f5d9713fe473f644097`).
+
+### 8.7 Revised plan and estimate
+
+1. Item 2b, remaining: the frontier decode's list (8.4): `Std.TreeMap` lemmas at `compareNode` (`TransCmp`,
+   `LawfulEqCmp`, `get?_insert`), the honest compact wire's reads (`packCandidate` on `plainRecord`s), the
+   `Nodes = stored levels` invariant through `readInitOC` / `readLevelsOC`, then `expandOCR_reaskOk` and the decode's
+   `hD`; about 500-900 lines.
+2. Item 2c (assembly): blocked on privacy A's driver (its emitters/driver interface is not yet posted). Inputs that wait
+   on it: 8.5 items 1-5, plus section 7.5 item 2 (`hseg`/`htail`/column premises, `toMO (ofMO ·)`).
+3. Step 3 (`FM`/`expSpec` at J): every selector is read off the tagged total program (section 2 item 2), so `FM`
+   itself waits on 2c; driver-independent parts: per-site lenses and their `LineInv`/`Exposes` facts for the salted
+   leaf, the node pair and the transcript absorb (section 2 item 3), about 300-500 of the 600-1,000 lines.
+4. Step 4 (`D2`/`build`/`hdecomp_some` at S, `JNativeL1DataB` at J with `cosetHb = 7`): unchanged, about 800-1,500
+   lines; `JNativeL1DataB`'s chain fields (`hcosJ`, `hhonJ`, `hclaimJ`, the block twins) do not need the driver.
