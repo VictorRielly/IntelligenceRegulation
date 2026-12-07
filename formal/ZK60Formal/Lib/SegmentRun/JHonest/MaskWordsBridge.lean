@@ -1,26 +1,25 @@
 /-
-The mask-word bridge of item 3 (cursor clauses), and why it fails at the installed algorithms (FINDING 6 of the J8
-lane record).
+The mask-word bridge of item 3 (cursor clauses), and the model correction of FINDING 6 of the J8 lane record.
 
 The `M` opening decodes a mask row pair as its VALUES on `G_512` (`Sound.mTrue`: `Σ_j w_j · Ah_s(ω^j)`), and the
 honest table builder `HonestShield.mkMTable` interpolates the mask's coefficient vector `aCoeffs s` on `G_512`, so the
 decoded message is the mask's coefficient vector (`mkMTable_mA_eval`; the code's `CfsMask.coeffs`, `zk.rs`). The
-installed J slot data (`NativeWiring.algorithms` → `ConcreteSlots.slotData`) reads the mask words through
-`ConcreteSlots.committedMaskWords U M s j = (pairK U M (2s) (2s+1)).coeff j`: the row polynomial's COEFFICIENTS, not
-its values. The two readings differ (negative control below), so the functional values the slot loop accumulates
-(`slotAcc`: `c·Σ g` and `g(ρ)` of the mask polynomial the prover used) are not `mTrue` of the committed rows, and the
-`mTrue` conjunct of `CursorJ.HonestCursorJ` (as of `HonestSampleDetOk`'s) fails at the installed algorithms for
-generic masks.
+installed J slot data (`NativeWiring.algorithms` → `ConcreteSlots.slotData`) read the mask words, before the
+correction, as the row polynomial's COEFFICIENTS `(pairK U M (2s) (2s+1)).coeff j`, not its values; the two readings
+differ (negative control below). The deployed prover commits the values (`mask_commit` places the mask coefficients
+as the message on `G_512` and inverse-transforms them), so `ConcreteSlots.committedMaskWords` now reads the row pair's
+value at `ω^j` (`committedMaskWords_eq_evalMaskWords`).
 
 * `evalMaskWords`: the reading the `M` opening decodes (the row pair's value at `ω^j`).
 * `evalMaskWords_mkMTable`: at an honest table it is the legacy `mRowKOf` (the bridge, for the corrected reading).
 * `maskPoly_evalMaskWords`: the mask polynomial on `evalMaskWords` is the legacy `Link.maskPoly (mRowKOf ..)` whenever
   the slot's words fit (`N·d + 2 ≤ 512`), so the legacy `mTrue_evalWeights_eq` / `mTrue_sumWeights_eq` transfer.
-* Negative control `committedMaskWords_ne_mRowKOf`: at the all-ones mask the committed word `1` is `0` (a coefficient
-  of the constant polynomial) while the decoded word is `1`.
+* `committedMaskWords_mkMTable`: the installed words are the legacy `mRowKOf` at an honest table.
+* Negative control `coeffMaskWords_ne_mRowKOf`: at the all-ones mask the pre-correction coefficient reading of word `1`
+  is `0` (a coefficient of the constant polynomial) while the decoded and installed word is `1`.
 
-Non-vacuity: the bridge holds at the all-ones table (witness); failure fixture: the installed coefficient reading
-disagrees there.
+Non-vacuity: the installed words agree with `mRowKOf` at the all-ones table (witness); failure fixture: the
+pre-correction coefficient reading disagrees there.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -82,7 +81,18 @@ theorem maskPoly_evalMaskWords (S : ℕ) (a : Fin S → Fin 512 → Fp2) (bRe bI
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun e _ => ?_
   rw [evalMaskWords_mkMTable S a bRe bIm uRe uIm salts s _ hs (idx_lt N d j e hW)]
 
-/-! ## 2. Negative control: the installed coefficient reading is not the decoded reading -/
+/-- The installed J words are the decoded reading. -/
+theorem committedMaskWords_eq_evalMaskWords (M : MTable) (s j : ℕ) :
+    ConcreteSlots.committedMaskWords shdP_U M s j = evalMaskWords shdP_U omegaK M s j := rfl
+
+/-- **The installed words at an honest table** are the legacy `mRowKOf` words. -/
+theorem committedMaskWords_mkMTable (S : ℕ) (a : Fin S → Fin 512 → Fp2) (bRe bIm uRe uIm : Fin 1024 → GF)
+    (salts : ℕ → Dig) (s j : ℕ) (hs : s < S) (hj : j < 512) :
+    ConcreteSlots.committedMaskWords shdP_U (mkMTable S a bRe bIm uRe uIm salts) s j = mRowKOf S a s j := by
+  rw [committedMaskWords_eq_evalMaskWords]
+  exact evalMaskWords_mkMTable S a bRe bIm uRe uIm salts s j hs hj
+
+/-! ## 2. Negative control: the pre-correction coefficient reading is not the decoded reading -/
 
 /-- The all-ones one-mask table (zero blinding and proximity rows). -/
 noncomputable def onesM : MTable :=
@@ -116,13 +126,13 @@ theorem onesM_row1 : onesM.row 1 = C 0 := by
   simp only [one_c1]
   exact mInterp_const 0
 
-/-- **Negative control (FINDING 6)**: at the all-ones mask the installed J reading of word `1` is `0` (the
-coefficient of `X` in the constant row), the decoded / legacy word is `1`. -/
-theorem committedMaskWords_ne_mRowKOf :
-    ConcreteSlots.committedMaskWords shdP_U onesM 0 1 = 0 ∧ mRowKOf 1 (fun _ _ => Fp2.one) 0 1 = 1 ∧
+/-- **Negative control (FINDING 6)**: at the all-ones mask the pre-correction coefficient reading of word `1` is `0`
+(the coefficient of `X` in the constant row), the decoded / legacy word is `1`. -/
+theorem coeffMaskWords_ne_mRowKOf :
+    (pairK shdP_U onesM (2 * 0) (2 * 0 + 1)).coeff 1 = 0 ∧ mRowKOf 1 (fun _ _ => Fp2.one) 0 1 = 1 ∧
       evalMaskWords shdP_U omegaK onesM 0 1 = 1 := by
-  have hcm : ConcreteSlots.committedMaskWords shdP_U onesM 0 1 = 0 := by
-    unfold ConcreteSlots.committedMaskWords pairK
+  have hcm : (pairK shdP_U onesM (2 * 0) (2 * 0 + 1)).coeff 1 = 0 := by
+    unfold pairK
     rw [show 2 * 0 = 0 from rfl, show 2 * 0 + 1 = 1 from rfl, onesM_row0, onesM_row1]
     simp [Polynomial.coeff_one]
   have hr : mRowKOf 1 (fun _ _ => Fp2.one) 0 1 = 1 := by
@@ -138,13 +148,13 @@ theorem committedMaskWords_ne_mRowKOf :
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := MTable
   premises M := M = onesM
-  honestAccepts M := evalMaskWords shdP_U omegaK M 0 1 = mRowKOf 1 (fun _ _ => Fp2.one) 0 1 ∧
-    ConcreteSlots.committedMaskWords shdP_U M 0 1 ≠ mRowKOf 1 (fun _ _ => Fp2.one) 0 1
+  honestAccepts M := ConcreteSlots.committedMaskWords shdP_U M 0 1 = mRowKOf 1 (fun _ _ => Fp2.one) 0 1 ∧
+    (pairK shdP_U M (2 * 0) (2 * 0 + 1)).coeff 1 ≠ mRowKOf 1 (fun _ _ => Fp2.one) 0 1
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
   refine ⟨onesM, rfl, ?_, ?_⟩
-  · exact evalMaskWords_mkMTable 1 _ _ _ _ _ _ 0 1 (by norm_num) (by norm_num)
-  · obtain ⟨h0, h1, -⟩ := committedMaskWords_ne_mRowKOf
+  · exact committedMaskWords_mkMTable 1 _ _ _ _ _ _ 0 1 (by norm_num) (by norm_num)
+  · obtain ⟨h0, h1, -⟩ := coeffMaskWords_ne_mRowKOf
     rw [h0, h1]
     exact zero_ne_one
 
