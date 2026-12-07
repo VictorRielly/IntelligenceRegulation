@@ -1097,6 +1097,10 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.QLJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFront
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLFirstW
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTowerB
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLSlot
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLMaskV
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLBlock
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLBlockB
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
