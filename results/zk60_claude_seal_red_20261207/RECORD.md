@@ -747,3 +747,144 @@ budget `bud`, `Σ bud ≤ Bd`), **`jrun_closed_q100_ARB`** (`AdaptRunJR.jrun_clo
    discharges `SplitJTZ`'s `hb`; with `FarFoldJ.εJB_far_le` the fixed-statement bound is `≤ qa·2^-100 + 2^-95`.
 3. Items (d) collisions (weight up to `224,748,112` per query left), (e) blocks at `R.blks[k].pub`, the extractor `E`,
    the final theorem; post its premise list.
+
+## Session 12
+
+Merged `claude/seal-j7` at `e80d5ba26` (`GsJ`, `GsOkJ`, gate sj7-g24; clean); the main line had nothing new. The session
+was cut once by a Claude Code restart (resumed from the worktree; no work lost).
+
+### Proved (gated)
+
+Gate sred-g19 PASSED (1375 source modules, 561 witnesses, AXIOMS OK; SHA-256
+`fc02759e4ddde0782ed379d45743ecf8925896f0536137fa674bed9fa3f95783`), commit `cce576a20`: item 1.
+- `JPrivacy/JDeployedRB.lean`: `εAB` (the adaptive error at `runCB 3909225842`), **`εAB_fold`**,
+  **`JAdaptDeployedDataRBU`** (per-prover data over `AdaptDataJRB.JAdaptRunDataRB`: `d`, `hCenLe`, `hJrel`, `hExt` at
+  `jDeployedShieldProtocolU`), **`jDeployed_runSoundX_ARBU`**, `jDeployed_knowledgeSound_ARBU_d105`, `εX_far_units`,
+  `margins_RB_far`, **`jDeployed_knowledgeSound_ARBU_far`**: `KnowledgeSound` at `jDeployedShieldProtocolU` at exactly
+  `q·2^-100 + 2^-95` when `εX q ≤ jfxEpsFarT (q + 613) + q·a·u + (q + 1)·b·u + k·q²/|Dig|`, `a + b + k ≤ 224,748,112`,
+  `b ≤ 1,394,197,218`.
+
+### FINDING 20 (resolved in-lane, no FOR VICTOR): the far case at the DEPLOYED record replays an oracle-reading decoder
+
+`FarOwnJ.jfx_far_own` (session 11) does not apply at the deployed families (`jRtI`, `iR`, `iI`), contrary to the
+session-11 plan: it replays IN-C through `StageOpen.RepI.jsoRepI`, whose premises `hpos`, `hdi` ask the record's
+position tag and IN-C decoder to be CONSTANT in the oracle, and its stage family to be `jStageStepsS`. The deployed record
+reads both at the oracle (`VInJ.iR_pos`: `posOC`, 2 queries; `VInJ.iR_decodeIn`: `decInJ`, which RESTORES the four
+retained groups' Merkle frontiers, `Σ_{j<4} inB (gIn V)` queries; at J about `3·(2+14)·256 + (2+11)·256 = 15,616`, not
+yet evaluated in Lean), and its stage family is `adaptI (stageStepsPub …)` (bridged by `WireVerifyH.stagePub_inC`). A
+twin without those queries is impossible: the decoded segment contains hash outputs. So the far twin must ask them,
+and the far kinds charge every query of their prover. At the kinds' `2^-110` first round (`2^16` units per query) the
+replay of about `16,232` queries costs about `4.26·10^9` units and the constant would pass `2^-95`
+(`FarDecJ.fxFarD_old_over`). The endpoint test's first round is proved at `2^-115` under the SAME premises
+(`ProtocolClassifyEP.XTest.εA_ep`; `εA_ep110` is only its weakening), which charges `2^11` units per query: the far term
+becomes `u126 q 2055` (`8,220` units per query), and with `q = qa + 615 + nD` the constant is
+`7,034,763,766 + (616 + nD)·8,220`, about `7.168·10^9 ≤ 2^33` at `nD = 15,616` (`FarDecJ.fxFarD_new_fits`); the fold
+leaves room for `nD` up to about `188,000`.
+
+Gate sred-g20 PASSED (1376 source modules, 562 witnesses, AXIOMS OK; SHA-256
+`fbfcb1761ec4aa04bf51da4615a542f42c585d8b676d27e235c8b6cc5c455e42`), commit `2df6721f8`:
+- `JRunSoundClosure/FarDecJ.lean`: **`jfxKA_t115`** (`u126 q (2^11 + 2)`), `jfxEpsFarD` (`= u126 q 2055`), the deployed
+  twin **`jfaRep`** (`jsoRepI` with the position tag `posO` and decoder `decO` as oracle computations; `jfaTail`),
+  `jfaRep_bounded` (`1 + (|hdr| + (nP + (nD + (2 + inLen))))`), **`jfaRep_run`**, `jcPreR_none`, **`jfaRep_log`** (common
+  replay at the empty decoder, then the tail: `OwnLogJ.own_closeInJ`'s form), **`jfaEvXC`** (extraction event at the
+  OUTPUT's root), `jfa_xfail_t` (`u126 q 2`), `jfa_not_fix`.
+
+Gate sred-g21 PASSED (1377 source modules, 563 witnesses, AXIOMS OK; SHA-256
+`b93108982a675d3b9e496695085f1c4e5e3f2e599b63435b5c8e9cbd22a19e18`), commit `dc98a3306`: item 2, the far case at an
+adaptive statement (generic in the record; the deployed instantiation is next).
+- `JRunSoundClosure/FarAdJ.lean`: the adaptive twin `jfaTwA` (the prover, then `jfaRep` at the header `clsHdrOf hw s`,
+  digest `sd s`, decoder `decO s` of the statement `s` it chose, returning `s`), `jfaTwA_bounded`, `jfaTwA_run`,
+  `jfaTwA_log`; **`jfa_far_pt`** (pointwise: `RunAcc` at the statement-indexed families read at `(A.run G).1` and
+  `¬ CloseInJ` at the prover's own log give the extraction event or one of the kinds at `jfaTwA`; no union over
+  statements); **`jfa_far_adapt`**: `Pr[RunAcc at the prover's statement ∧ ¬ CloseInJ (A.run G).1 (A.runLog G).2] ≤
+  jfxEpsFarD q` for `q ≥ qa + 1 + 8 + nP + nD + 2 + |IN-C|`. Premises: per-statement schedule `Rt s` (`hhdr`, `hsd`), the
+  IN-C bridge `hinC`, the record's state / position tag / decoder as oracle computations (`hst`, `hpos`, `hdi`) with budgets
+  `nP`, `nD`, decoder canonicity `hcan`, IN-C profile numerics, contract `I0`, `KeySep tag key`, `143 ≤ L`.
+
+### Numbers (u = 2^-128)
+
+Far term at the deployed record: `jfxEpsFarD (qa + 615 + nD) = (qa + 616 + nD)·8,220·u`. With the run's
+`43,425,172`/`7,034,763,766`: per query `43,433,392` (collision room `225,002,064`), constant
+`7,034,763,766 + (616 + nD)·8,220`; at `nD = 15,616` that is `7,168,190,806 ≤ 2^33` (about `2^-95.26`). `JDeployedRB`'s
+`_far` corollary is stated at the older `jfxEpsFarT (q + 613)`; the deployed instance will use a `jfxEpsFarD` twin
+(arithmetic only).
+
+## Plan for the next session (replaces the session-11 plan)
+
+1. Instantiate `FarAdJ.jfa_far_adapt` at the deployed record: `Es s := iEH (eAt cfg s)`, `Rs s := iR (cfg.pubAt s)
+   (Ics s)`, `Is s := iI (cfg.pubAt s)`, `Rt s := jRtI … s (hhf s) hL20 (cfg.pubAt s) (Ics s) cx0 cfg.baseEntry`
+   (`(cfg.pubAt s).input` is `shdP_incV cfg.P₀.stageTag cfg.P₀.statement …` for every `s`, so `Vi` can be that term;
+   `(cfg.pubAt s).statementDigest = cfg.P₀.statementDigest`), `hinC` from `WireVerifyH.stagePub_inC` (`tokenRoot`
+   `rfl`), `posO := posOC` (`nP = 2`), `decO s := decInJ Vi p (cfg.pubAt s)` (`nD = Σ_{j<4} inB (gIn …)`; evaluate it by
+   closed evaluation as `InLenJ` did), `hst`/`hpos`/`hdi` from `VInJ.iR_state`/`iR_pos`/`iR_decodeIn`; the prover
+   `aProj s0 A`. Then a `JDeployedRB` fold at `jfxEpsFarD (q + 615 + nD)`.
+2. `hExt` of `JAdaptDeployedDataRBU`: split `Pr[verify ∧ Jrel ∧ ¬ JRelX]` into the far case (step 1) and the close
+   case; on the close case `JEpLinkU.jEpOkP_runLog` with `CloseInJ`, `ZeroInJ` at the own log (`d.InSat :=
+   (I ∧ ZeroInJ) ∨ ¬ CloseInJ`), item (d) collisions, item (e) blocks at `R.blks[k].pub`, the extractor `E`.
+3. The final theorem (premises: public facts, the J7 bundle fields, `tablesOk`, `(jIncPart d.prt).len ≤ 602`, the
+   decoder facts `hcan`, `hhf`), post its premise list.
+
+## Session 13
+
+Merged `claude/seal-j7` at `face88dcb` (`GtJ`, `WdHdisJ`, gate sj7-g28; clean); the main line had nothing new.
+Coordinator (10:44Z): S READY accepted; the convergence target is `jDeployedShieldProtocolS` (`JDeployedConfigS`,
+branch `claude/seal-priv`); state the final theorem generic in `LeafRule` and keyed tags, then instantiate at S.
+
+### Proved (gated): item 1, the far case at the deployed configuration, and the far/close split of `hExt`
+
+Gate sred-g22 PASSED (1384 source modules, 570 witnesses, AXIOMS OK; output SHA-256
+`0e62db92e88594d5e6d83b00f62f63f97c9aabe737bc8e881dc561b7e63e4d58`), commit `1b4a1e628`, root imports `1ef36402d`
+(root builds).
+
+- `JRunSoundClosure/FarDepJ.lean`:
+  - **`jInNd_J`**: the IN-C decoder's budget at J, by closed evaluation: `Σ_{j<4} inB (jInStageGeom (shdP_incV …)) j
+    = 15,104` (`M` `(2 + 12)·256`, `A` and `H` `(2 + 14)·256` each, endpoint `(2 + 11)·256`; the session-12 estimate
+    `15,616` used path `14` for `M`, whose path is `W16R2.maskPath = 12`). `jIncSqs_J`, `jIncSq_J`: IN-C's squeeze
+    numerics at J for every `embFold` (`FarAdJ`'s `hsqs`, `hsq`).
+  - `rtIncG`, **`icsD`** (J's IN-C contract at the deployed decoder geometry `gIn (cfg.pubAt s)`, from W16R2's
+    `shdP_Iin`; `rcIncGeom` and `jInStageGeom` share `g` and `closes`), `icsD_pX` (`RkPcsAt … ogEp`, from
+    `rcIncAt_pX_ep`), `icsD_rows`, `icsD_nIn`; so the IN-C contract is NOT a bundle input: it is built.
+  - `jRtIV` (`jRtI` with `V.input = Vi`).
+  - **`jfa_far_dep`**: at `cfg : JDeployedConfig`, every `qa`-query prover `A`, `qa < 2^100`:
+    `Pr[aAcc at (aProj s0 A) ∧ ¬ CloseInJ … ((aProj s0 A).run G).1 (A.runLog G).2] ≤ jfxEpsFarD (qa + 15,719)`
+    (`15,719 = 1 + 8 + 2 + 15,104 + 2 + 602`). Premises, all public: `KeySep cfg.P₀.stageTag cfg.key`; the header fits
+    `hhf`; the decoder canonicity `hcan` (stated on `decInJ`'s run); the field `K`, `U` (`hU`, `hK`, `hbij`); `L` facts
+    (`2^20 ≤ L < 2^64`, `143 ≤ L`); domain facts `hs`, `hL`. The `(jIncPart d.prt).len ≤ 602` premise is gone (`p` is
+    fixed at J, `jIncLen_J`).
+  - `jfxEpsFarD_J`: `jfxEpsFarD (qa + 15,719) = qa·8,220·u + 129,218,400·u`; `margins_farD`; failure fixture
+    `fxNd_old_over` (the `2^-110` charge passes `2^33`).
+- `JPrivacy/JDeployedRD.lean`: `εX_farD_units`, `margins_RB_farD` (`a + b + k ≤ 225,002,064`,
+  `b ≤ 1,425,952,426`), **`jDeployed_knowledgeSound_ARBU_farD`** (`KnowledgeSound` at `jDeployedShieldProtocolU` at
+  exactly `q·2^-100 + 2^-95` for `εX q ≤ jfxEpsFarD (q + 15,719) + q·a·u + (q + 1)·b·u + k·q²/|Dig|`), **`hExt_far_split`**:
+  `Pr[verify ∧ Jrel ∧ ¬ JRelX] ≤ jfxEpsFarD (qa + 15,719) + Pr[verify ∧ Jrel ∧ CloseInJ ∧ ¬ JRelX]`.
+
+### Numbers (u = 2^-128)
+
+Constant `7,034,763,766 + 129,218,400 = 7,163,982,166 ≤ 2^33` (about `2^-95.26`, within D105); per query
+`43,425,172 + 8,220 = 43,433,392`, collision room `225,002,064` under `2^28`. No FOR VICTOR.
+
+### Design notes for items 2 and 3 (not findings yet)
+
+1. **The close part, item (e)**: `JRelX`'s block conjunct is `BlockOn R.blks[k].pub (planes k) (planes (k+1))`, which
+   asks int16 preimages of both boundary planes and `BlockSat` at the pinned public block. `JRelD` gives
+   `BSat … (bi k) G = BlockSat (bi k).Pb (X of bi.xtE …) (X2 …) (toWit …)` and the chain `JChainD` (`BIO` per block).
+   Needed: (i) `(b4 k).Pb = R.blks[k].pub` (the pin; from `cfg.hStmt₀` and the block verifier's `jPk`); (ii) the
+   extractor's planes defined from the per-block extractions with `planes (k+1)` = block `k`'s output = block `k+1`'s
+   input (from `BIO`); (iii) the int16 preimages: `BlockSat.inX` gives `Word16` of the input plane and `BlockSat.res2`
+   `Word16` of the output plane, so `BlockOn`'s `i16` preimages come from `Word16` (`CircuitField.word16_iff` gives the
+   integer preimage in `[-2^15, 2^15 - 1]`).
+2. **The input conjuncts**: `InSat R.inp e.tokW (planes 0)` and `epW = tokW` from `d.InSat = (I ∧ ZeroInJ) ∨ ¬ CloseInJ`
+   on `CloseInJ` (the far split supplies `CloseInJ`), `EpOkP` from `JEpLinkU.jEpOkP_runLog` at `jEpW`/`jEpR`.
+3. **At S** (`claude/seal-priv`): `(cfg.pubAt s).input` is `(shieldConfigR lrV2 P).input`, whose openings verify a
+   SALTED leaf; `icsD_pX`'s `RkPcsAt` and the far machinery's extraction (`epxOps`, `CloseInJ`, the kinds' `exUx`/`exXx`)
+   read the v1 leaf query. The far case at S needs the salted twins of `epxOps`/`CloseInJ` and of `jfx_far_cover`'s
+   opening-extraction step; the probability layer (`kind_bnd_le_t`, the `2^-115` first round) is leaf-generic. This
+   is the largest open piece for the S instance; it is not free, so this session stayed at v1.
+
+## Plan for the next session (replaces the session-12 plan)
+
+1. Merge `claude/seal-priv`; list exactly which far-case lemmas read the leaf query (`epxOps`, `exUx`, `exXx`,
+   `CloseInJ`, `jfx_xokM`/`jfx_xokC`) and state their `LeafRule`-generic forms; port `jfa_far_dep` to S.
+2. Item (e) at v1: the pin `(b4 k).Pb = R.blks[k].pub`, the planes from the per-block extractions, `i16`; then the
+   extractor `E` and the close part of `hExt` (with (d), collisions, at `k ≤ 225,002,064`).
+3. The final theorem, generic in `LeafRule` and tags, instantiated at S; post its premise list.
