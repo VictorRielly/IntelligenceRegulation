@@ -158,23 +158,58 @@ conjunct of `hOutDet`'s last clause.
   ProverBlockTower); not yet located in the tree.
 - OUT-C `encodeInstalledJOut` after `attachVerified` (item 4 below).
 
+## Session 4
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `ddaba755c` | `JHonest/BlockTowerSize.lean` | sj8-g10 PASSED (1,308 modules, 494 witnesses, 1,225 modules / 45,537 declarations, standard axioms) | `ReadsAtMost` for every tower-wire reader; `decodeTower_length_le`, `firstDecode_length_le` (`payloadExtent_le`); **`towerStep_length`**: a tower the installed block verifier's compact step accepts is nonempty and at most `towerJMax`; **`towerJMax_le_cap`** (`towerJMax_value`: 1,019,628 <= 2^20, closed evaluation). Failure fixture: a trailing byte is refused |
+| `ddaba755c` | `JHonest/BlockEncodeHonest.lean` | sj8-g10 | `encodeInstalledJBlock_total` (generic writer totality: slot shape, `MaskRetained`, tower within the cap, ceiling and retained extent); `jSlotsLoop_shape`, `jBlockSlots_shape`; `maskRetained_maskFrom`; `jBlkGeom`, `jPk_geom` and closed facts (`jBlk_ceil`, `jBlk_ext` = 210,944, `jBlk_consts`); **`blk_encode_ok`**: the block writer accepts the frame `OwnedBlock.prove` writes, from the producer's own accepting `jBlockSlots`, `maskFrom` and `towerStep` (no premise on any other proof object). Failure fixture: an empty tower is refused |
+| `5fc20281d` | root imports | sj8-g10 | |
+| `090ecb24c` | root import | sj8-g11 | |
+| `540b08c4f` | `JHonest/OutEncodeHonest.lean` | sj8-g11 PASSED (1,309 modules, 495 witnesses, 1,226 modules / 45,546 declarations, standard axioms) | `produceJointTower_verified` (the joint prover returns only bytes its own `jointVerifyX` call accepted); **`attachVerified_iff`, `attach_iff_produce`**: at the installed algorithms `attachVerified = some out` iff the producer's own `produceJointTower` returns `out`; `jointBytes_length`; **`encodeInstalledJOut_total`** (generic OUT-C writer totality: own shape check, three `OutRetained` groups, attached bytes of `jointWireLen`). Failure fixture: wrong-length attachment refused |
+
+`blk_encode_ok` discharges the block writer conjunct of `hBlkDet`'s last clause at the producer's reachable values. The
+writer's `jValidates` tower cap is derived, not assumed: the tower reader consumes at most `towerJMax` bytes.
+
+### FINDING 4 (coordinator): `attachVerified` is exactly the joint tower prover's success; its completeness is not in the tree
+
+`attach_iff_produce` proves the attachment clause equivalent to `ProverTower.produceJointTower ... = some out` at the
+sample's joint coins (the second `jointVerifyX` repeats the prover's own last step). The block tower has the same
+form: `produceBlockTower`'s last step is `towerVerify` on its own bytes, the call `towerStep` makes (paper argument;
+the block equivalence is not yet machine-checked). So both
+`hBlkDet`'s `tower = .ok tb ∧ towerStep = some et` and `hOutDet`'s attachment reduce to one statement: **the B6b tower
+prover succeeds on true claims** (honest completeness of the tower). Prover-side totality exists (`TowerTotal`:
+bindJoint, claimBatch, initialWeights, switchPack, challengeIndices; `FoldTotal.proveMaskedFold_total`, which needs
+the batched target to equal the true inner product: the true-claims witness fact). The verifier half is not in the
+tree: `firstJoint` / `firstBlockReplay` accepting the honest first rung (fold replay, switch-encoding consistency at
+the opened positions, Merkle openings) and `laterChain` accepting `proveSuffix`'s rungs (W2, W3, BASE).
+
+Options:
+- (a) Prove tower completeness as its own lane (one theorem serves the block and joint towers; `laterChain` is shared):
+  per-rung acceptance of the honest fold (`replayFold` of `makeRounds`, partly in `FoldTotal`), switch encoding
+  consistency (`switchPack` vs the opened columns), Merkle path acceptance (honest trees, as `PackTotal`), then the
+  chain. Several sessions.
+- (b) Name "the installed tower prover succeeds" as a witness fact: not admissible (it carries the conclusion).
+- Recommended: (a). True claims about the source enter as the witness fact the ruling allows (the batched target equals
+  the true evaluation).
+
+### Remaining (route (b))
+
+1. OUT-C writer at J: `encodeInstalledJOut_total` at `OwnedEndpoints.outc`'s segment (`OutValidateHonest.outc_validate_ok`
+   for the shape; `OutRetained` from `maskFrom` / `pcsFrom` at `outColumns`, as `HonestGroups` does for `groupAt`;
+   attached bytes from `jointBytes_length`).
+2. Tower completeness (FINDING 4).
+3. `HonestSampleDetOkB` and the three restated cursor covers (session-3 plan item 3), now able to use `inc_encode_ok`,
+   `blk_encode_ok`, `outc_validate_ok`, `*_sel_claims_ok`, `attach_iff_produce`.
+4. Remaining clauses (`LoopArithmetic`, `ClaimTrue`, `MHonest`, `ColsHonest`, audit and grouping), `hFresh` at J, final
+   `jDeployed_complete`.
+
 ## Plan (next session)
 
-1. Block writer at the honest openers (`BlockEncodeHonest.lean`): locate or prove the honest tower opener's output
-   length bound; `jLimit` at J by evaluation; mask pack from `HonestGroups`.
-2. `attachVerified`: `produceJointTower` total, `jointVerifyX` accepts its output (`B6bFirstExecSpec.jointVerifyX_ok_iff`,
-   `TowerTotal.bindJoint_total`); then `encodeInstalledJOut` at J.
-3. Restated covers (item 2 of the brief), stage by stage, ~500 lines each, in pieces: a predicate
-   `HonestSampleDetOkB` = `HonestSampleDetOk` without the `jSlotClaims`, encoder, shape and attach clauses; copy the
-   cover sub-lemmas that take `hSOk` (InC: `in_openM_A_H_cover`, `in_openM_A_H_afterH`, `in_afterH_cover`,
-   `in_loopErr_cover`, `in_ownedOk_afterH_cover`, `in_ownedOk_cover`, `inc_cover_of_detOk`; reuse the rest through
-   `open private`), deriving the removed facts from this lane's lemmas at the reachable state. The writer facts need
-   the cover to read the producer's actual `inc` / `outc` / block output (`NativeWiring.algorithms` input/output
-   stages are `OwnedEndpoints.inc` / `outc` at `OpeningBackends.endpointFrom`), so each restated cover also needs the
-   public J facts `DimOf`, `lay.logN = pub.lt`, `GroupBoundsOk`, `ed.encCols ≤ 2^64` evaluated at `inInstanceV P` /
-   `outInstanceV P`.
-4. Remaining `HonestSampleDetOk` clauses (`LoopArithmetic`, `ClaimTrue`, `MHonest`, `ColsHonest`, audit/grouping):
-   witness arithmetic correctness, then `hFresh` at J and the final `jDeployed_complete`.
+1. OUT-C writer at J (Remaining 1 above), then commit.
+2. Open the tower-completeness lane (FINDING 4) if the coordinator chooses (a).
+3. `HonestSampleDetOkB` and the restated covers, stage by stage (IN-C first: its writer and claims facts are all proved).
+4. Remaining clauses, `hFresh` at J, final assembly.
 
 ## Log
 
@@ -184,3 +219,4 @@ conjunct of `hOutDet`'s last clause.
   (sj8-g5), `96aa2bab6` SlotWireShape (sj8-g6), `68d5a601b` InEncodeHonest (sj8-g7); root import lines in separate commits.
 - Session 3: `d693270d6` SlotClaimsHonest (sj8-g8); `319039749` OutValidateHonest (sj8-g9); `b49cb26c3` root import
   lines for both (gated in sj8-g9).
+- Session 4: `ddaba755c` BlockTowerSize + BlockEncodeHonest (sj8-g10); `5fc20281d` root imports; `540b08c4f` OutEncodeHonest (sj8-g11); `090ecb24c` root import.
