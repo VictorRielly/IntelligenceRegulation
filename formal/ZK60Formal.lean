@@ -1258,6 +1258,10 @@ import ZK60Formal.Lib.SegmentRun.JHonest.TowerWire
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerJointTower
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockCol
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerFirstBlock
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockTree
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockExtent
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockWire
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerBlockTower
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestTowerInput
 import ZK60Formal.Lib.SegmentRun.JHonest.OutRetainedHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.JStagePublicFacts
