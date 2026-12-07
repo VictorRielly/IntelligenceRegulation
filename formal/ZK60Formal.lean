@@ -1302,6 +1302,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.LoopArithJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IncSlotsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IncLoopJ
 import ZK60Formal.Lib.SegmentRun.JHonest.PlaneTermJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SelectedRetargetJ
+import ZK60Formal.Lib.SegmentRun.JHonest.IncSlot1J
+import ZK60Formal.Lib.SegmentRun.JHonest.IncSelJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
