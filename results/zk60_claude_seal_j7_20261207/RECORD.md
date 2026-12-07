@@ -526,7 +526,9 @@ check of `GsOkJ` was killed, exit 143; re-run clean).
 | Commit | Files | Gate | Gate output SHA-256 |
 |---|---|---|---|
 | `8fff3fecd` | `JRunSoundClosure/GsOkJ.lean` | sj7-g24 PASSED (554 witnesses) | `66ce632d243b59a85f6601854cab363e30e46c23153f37d6f03f248a1111fbc8` |
-| (next) | root import of `GsOkJ` | root builds | |
+| `4f13f77c9` | root import of `GsOkJ` | root builds | |
+| `7f27bbd75` | `JRunSoundClosure/CBOutS.lean` | sj7-g25 PASSED (555 witnesses, 1287 modules) | `6fa879fe5c78ee345e782783473bf36afc93ced716ec11d07e52d09823ac7a71` |
+| `09158d972` | root import of `CBOutS` | root builds | |
 
 ### Item 1 (done for the stage windows): `gSJ_ok`'s premises at the covers' stage parameters (`GsOkJ`)
 
@@ -558,13 +560,20 @@ by the existing covers. `WinCvStL.stOutSDCover` itself allows any `s1, s2 ≤ hd
     instance fact, like `hsI`), proved later.
 Recommendation (a). Not FOR VICTOR.
 
+**Ruled option (a) (coordinator, 09:50Z); done (`CBOutS`, gate sj7-g25).** `cbOutLk_coverS` / `cbOutSd_coverS`: `CBOut`'s
+covers with the start `sI` free above the boundary `sB = |P0 ++ blocks|` and the head count `sH = |zhOut| + (sI − sB)`;
+`cbOutSd_coverS` takes the LogUp start `sL` separately (both `≤ hdrO + 9`). The head count is proved
+(`out_head_len_s`, from `itemsAll_len`: a well-stepped parse's lifted heads carry `|stpsOps Z|` items, and `liftF_len`);
+the bound `sI ≤ |ops|` it needs comes from the window's event (`EvStLkJ` / `EvStSDJ`'s `s0 ≤ |ops|`). `CBOut`'s private
+helpers are reached by `open private`. At J: `sI := hdrO + 1` (LogUp), `hdrO + 8` (slots + define), as in `GsOkJ`.
+
 ### Field status after session 9
 
 New: the stage components' `WinOK` with every window premise discharged (`GsOkJ.gSJc_ok`). Open, in order:
 1. The whole family's `WinOK` (`HdisJ.wdB_ok` over `WdJ.wdJ_ok` at `gS := gSJc …`, root `JRootT.run`): needs the tower
    kinds' `WinOK` (`TwOkJ`; left per window: root start, head shape, heads bound, `0 < sHd`, `1 ≤ sEnt`, position
    order, the bind's root-reader positions) and `nT k .bind < hi k`.
-2. The OUT-C cover twins (FINDING 19).
+2. The OUT-C cover twins (FINDING 19): done (`CBOutS`).
 3. `hBle`: no concrete census window `WdCen` exists in the tree (only `J7CensusT`'s field); the bound needs `WdCen`
    (`IsLWinK2` at `ljCsF`), then `RepJ.vTotF_le_win` with `ChgPotJ.cW_le_potU` over `ljCsF`'s skeletons (W2, W3,
    BASE rounds at their errors; estimate about `3.5·10^6` units against `2^25`).
@@ -576,7 +585,6 @@ New: the stage components' `WinOK` with every window premise discharged (`GsOkJ.
 
 ## Plan for the next session
 
-1. FINDING 19 option (a), unless the coordinator rules otherwise: a file `CBOutS` with `cbOutLk_coverS`,
-   `cbOutSd_coverS` at the `GsOkJ` starts.
+1. (done: `CBOutS`.)
 2. `wdB`'s `WinOK` at `gSJc` (a file `WdOkJ`), with `TwOkJ`'s positional premises discharged where J fixes them.
 3. `chs`/`hwin`/`hpfx`, `hcovL`; then `WdCen` and `hBle`; then the covers and the remaining fields.
