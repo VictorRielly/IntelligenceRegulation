@@ -7,7 +7,9 @@ the verifier's signature.
   **`RunsAt`**: each one's run at an oracle is the step itself, on every input;
 * `ofoldM` (`List.foldlM` in `Option` by queries), **`blockStepOC`** (`blockStep`), **`accTailOC`** (OUT-C and the joint
   tower), **`acceptOC`** (`accept`); every pure step is the step's own value;
-* **`acceptOC_run`**: `(acceptOC …).run G = accept E R B St BT JT l segs` when the components run as the steps.
+* **`acceptOC_run`**: `(acceptOC (pureR R) (pureB B) X …).run G = accept E R B St BT JT l segs` when the components
+  run as the steps; the verifier by queries reads only the non-hashing steps `PureR`/`PureB` as values, so it is
+  defined without the oracle.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): at a concrete signature, an entry whose rulings are not built is refused
 by `acceptOC` before any query (the failure control), and its run is `accept`'s refusal.
@@ -72,6 +74,40 @@ structure RunsAt (G : I → O) (R : RunSteps S) (B : BlockSteps S) (St : StageSt
 
 /-! ## 2. The verifier by queries -/
 
+/-- The steps of `RunSteps` that do not hash (read by the verifier by queries as values). -/
+structure PureR (S : Sig) where
+  state : S.TS → S.Dig
+  load : ℕ → Option S.Blk
+  passed : ℕ → Bool
+  stageOk : ℕ → S.Blk → Bool
+  boundary0 : Bool
+  boundaryL : Bool
+  towerOk : Bool
+  wireOk : Bool
+  keyed : S.TS → Bool
+  layoutOk : ℕ → Bool
+  evalClaims : Census → Option S.WideClaims
+
+/-- The steps of `BlockSteps` that do not hash. -/
+structure PureB (S : Sig) where
+  revision2 : ℕ → Bool
+  pre : ℕ → S.Blk → S.Frame → Bool
+  aRoot : S.Frame → S.Dig
+  hRoot : S.Frame → S.Dig
+  finishClaims : ℕ → S.Acc → List S.SeqClaim × List S.SeqClaim × List S.SeqClaim × List S.SeqClaim
+  towerDecode : ℕ → S.Frame → Option S.TowerProof
+  sourceClaims : ℕ → List S.SeqClaim → List S.SeqClaim → Option S.SrcClaims
+
+/-- The non-hashing part of `RunSteps`. -/
+def pureR (R : RunSteps S) : PureR S :=
+  ⟨R.state, R.load, R.passed, R.stageOk, R.boundary0, R.boundaryL, R.towerOk, R.wireOk, R.keyed, R.layoutOk,
+    R.evalClaims⟩
+
+/-- The non-hashing part of `BlockSteps`. -/
+def pureB (B : BlockSteps S) : PureB S :=
+  ⟨B.revision2, B.pre, B.aRoot, B.hRoot, B.finishClaims, B.towerDecode, B.sourceClaims⟩
+
+
 /-- `List.foldlM` in `Option` by oracle computations: stops at the first `none`. -/
 def ofoldM {α β : Type} (f : β → α → OC I O (Option β)) : β → List α → OC I O (Option β)
   | b, [] => .ret (some b)
@@ -87,7 +123,7 @@ theorem ofoldM_run {α β : Type} (G : I → O) (f : β → α → OC I O (Optio
 
 section Defs
 
-variable (R : RunSteps S) (B : BlockSteps S) (X : StepsOC S I O)
+variable (R : PureR S) (B : PureB S) (X : StepsOC S I O)
 
 /-- **`blockStep` by queries.** -/
 def blockStepOC (segs : List S.Bytes) (binding : S.Dig) (st : S.TS × Census) (k : ℕ) :
@@ -221,8 +257,8 @@ def accRunP (segs : List S.Bytes) (tr : S.TS) (raw0 : S.Bytes) : Option Unit := 
 
 /-- **`accept` is the entry's checks, then `accRunP`.** -/
 theorem accept_eq (E : Entry S) (l : ℕ) (segs : List S.Bytes) :
-    accept E R B St BT JT l segs = entryChecks R E l segs >>= fun p => accRunP R B St BT JT segs p.1 p.2 := by
-  unfold accept entryChecks
+    accept E R B St BT JT l segs = entryChecks (pureR R) E l segs >>= fun p => accRunP R B St BT JT segs p.1 p.2 := by
+  unfold accept entryChecks pureR
   cases E.legacyStack <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte, bind_assoc, pure_bind] <;> rfl
 
 variable {R B St BT JT}
@@ -230,15 +266,15 @@ variable (X : StepsOC S I O) (G : I → O)
 
 theorem blockStepOC_run (hX : RunsAt G R B St BT JT X) (segs : List S.Bytes) (binding : S.Dig)
     (st : S.TS × Census) (k : ℕ) :
-    (blockStepOC R B X segs binding st k).run G = blockStep R B BT segs binding st k := by
+    (blockStepOC (pureR R) (pureB B) X segs binding st k).run G = blockStep R B BT segs binding st k := by
   obtain ⟨tr, c⟩ := st
-  unfold blockStepOC blockStep
+  unfold blockStepOC blockStep pureR pureB
   simp only [obind_run, OC.run_bind, OC.run, hX.pos, hX.decodeFrame, hX.absorbStage, hX.absorbA, hX.absorbM,
     hX.challenges, hX.absorbH, hX.slots, hX.maskVerify, hX.tower]
   cases R.passed k <;> rfl
 
 theorem accRunOC_run (hX : RunsAt G R B St BT JT X) (segs : List S.Bytes) (tr : S.TS) (raw0 : S.Bytes) :
-    (accRunOC R B X segs tr raw0).run G = accRunP R B St BT JT segs tr raw0 := by
+    (accRunOC (pureR R) (pureB B) X segs tr raw0).run G = accRunP R B St BT JT segs tr raw0 := by
   unfold accRunOC accTailOC accRunP
   simp only [obind_run, OC.run_bind, OC.run, hX.pos, hX.decodeIn, hX.bindRoot, hX.inC, ofoldM_run,
     blockStepOC_run X G hX, hX.decodeOut, hX.outC, hX.joint]
@@ -246,9 +282,9 @@ theorem accRunOC_run (hX : RunsAt G R B St BT JT X) (segs : List S.Bytes) (tr : 
 
 /-- **J's run verifier by queries runs as `accept`.** -/
 theorem acceptOC_run (hX : RunsAt G R B St BT JT X) (E : Entry S) (l : ℕ) (segs : List S.Bytes) :
-    (acceptOC R B X E l segs).run G = accept E R B St BT JT l segs := by
+    (acceptOC (pureR R) (pureB B) X E l segs).run G = accept E R B St BT JT l segs := by
   rw [accept_eq, acceptOC]
-  cases entryChecks R E l segs with
+  cases entryChecks (pureR R) E l segs with
   | none => rfl
   | some p => exact accRunOC_run X G hX segs p.1 p.2
 
@@ -311,7 +347,7 @@ structure Costs (S : Sig) where
 /-- **The components keep their budgets** (`slots` at a decoded frame's shape, the stages at their decoded segments'
 shapes, the block tower at the source claims `sourceClaims` returns, the joint tower at the wide claims of a finished
 census). -/
-structure BoundedBy (R : RunSteps S) (B : BlockSteps S) (X : StepsOC S I O) (cs : Costs S) : Prop where
+structure BoundedBy (R : PureR S) (B : PureB S) (X : StepsOC S I O) (cs : Costs S) : Prop where
   pos : ∀ t, (X.pos t).Bounded cs.pos
   decodeIn : ∀ b d s, (X.decodeIn b d s).Bounded cs.decIn
   decodeInP : ∀ b d s, AllRet (fun o => ∀ v, o = some v → cs.PIn v.1) (X.decodeIn b d s)
@@ -346,7 +382,7 @@ def acceptB (cs : Costs S) : ℕ :=
   cs.pos + (cs.decIn + (cs.bindRoot + (cs.inC + (cs.pos + (((List.range blocks).map (blockB cs)).sum +
     accTailB cs)))))
 
-variable {R : RunSteps S} {B : BlockSteps S} {X : StepsOC S I O} {cs : Costs S}
+variable {R : PureR S} {B : PureB S} {X : StepsOC S I O} {cs : Costs S}
 
 theorem blockStepOC_bounded (hb : BoundedBy R B X cs) (segs : List S.Bytes) (binding : S.Dig)
     (st : S.TS × Census) (k : ℕ) : (blockStepOC R B X segs binding st k).Bounded (blockB cs k) := by
@@ -429,14 +465,14 @@ def ncEntry : Entry uSig := ⟨false, true, 97, 97, blocks, true, true, true, so
 
 /-- **Failure control.** `acceptOC` refuses an entry whose rulings are not built, with no query, and so does
 `accept`. -/
-theorem ncAccept_refuses (R : RunSteps uSig) (B : BlockSteps uSig) (X : StepsOC uSig Unit Unit) (l : ℕ)
+theorem ncAccept_refuses (R : PureR uSig) (B : PureB uSig) (X : StepsOC uSig Unit Unit) (l : ℕ)
     (segs : List uSig.Bytes) : acceptOC R B X ncEntry l segs = .ret none := rfl
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Entry uSig
   premises e := e = ncEntry
   honestAccepts e := e.rulingsBuilt = false ∧
-    (∀ (R : RunSteps uSig) (B : BlockSteps uSig) (X : StepsOC uSig Unit Unit) l segs,
+    (∀ (R : PureR uSig) (B : PureB uSig) (X : StepsOC uSig Unit Unit) l segs,
       acceptOC R B X e l segs = .ret none ∧ (acceptOC R B X e l segs).Bounded 0) ∧
     ∀ (R : RunSteps uSig) (B : BlockSteps uSig) (St : StageSteps uSig)
       (BT : BlockTowerIface uSig.TS uSig.CS uSig.Dig uSig.SrcClaims uSig.TowerProof)
