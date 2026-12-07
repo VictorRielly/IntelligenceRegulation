@@ -1337,3 +1337,16 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.J7DeployedSoundness
 import ZK60Formal.ExecMerkleSalted
 import ZK60Formal.HonestShieldProgSalted
 import ZK60Formal.Lib.SegmentRun.JHonest.ProverCommitSalted
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverBR
+import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkGR
+import ZK60Formal.Lib.SegmentRun.JHonest.CursorJGR
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG1R
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverGR
+import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverG1R
+import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGR
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverG1R
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGR
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGKR
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverGR
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshGR
+import ZK60Formal.Lib.SegmentRun.JHonest.RouteIncJ
