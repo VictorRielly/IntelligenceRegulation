@@ -48,26 +48,170 @@ open ZK60.Lib.SegmentRun.JHonest.CommitTotal (JointCoinsOk startOf_total)
 open ZK60.Lib.SegmentRun.JHonest.RunReadyInv (RunReady ready_releaseParts_of_runReady_active)
 open ZK60.Lib.SegmentRun.JHonest.ReleaseRefusal (releaseParts startOf release_refusal_cover)
 
-/-! ## 1. Concrete `LocalReady` family at `RunReady` -/
+/-! ## 1. Concrete `LocalReady` family at `RunReady` and `TraceReachable` -/
+
+/-- Trace-reachability from `ReleaseRefusal.startOf P s t0` along `NativeWiring.shieldPlan P`.
+Pinning `st` to the unique trace-reachable state prevents spurious non-trace `st` values from
+entering `InstalledLocalCover.coverOf`. -/
+inductive TraceReachable (P : NativeWiring.ShieldInstance) (s : NativeWiring.NativeSample)
+    (t0 : Tr) : Cursor → WireRun.RunState ProverTower.Committed → Prop
+  | start {st0 : WireRun.RunState ProverTower.Committed} :
+      startOf P s t0 = some st0 →
+      TraceReachable P s t0 .inC st0
+  | step {c c' : Cursor} {st st' : WireRun.RunState ProverTower.Committed} {f : Frame} :
+      c ≠ .done →
+      c' = c.next →
+      TraceReachable P s t0 c st →
+      (NativeWiring.shieldPlan P).step c s st = .ok (st', f) →
+      TraceReachable P s t0 c' st'
+
+private def cursorIdx : Cursor → ℕ
+  | .inC => 0
+  | .block k => k.val + 1
+  | .outC => blocks + 1
+  | .done => blocks + 2
+
+private theorem cursorIdx_inj {c₁ c₂ : Cursor} (h : cursorIdx c₁ = cursorIdx c₂) : c₁ = c₂ := by
+  cases c₁ with
+  | inC => cases c₂ <;> simp [cursorIdx] at h ⊢
+  | block k₁ =>
+    cases c₂ with
+    | inC => simp [cursorIdx] at h
+    | block k₂ => simp [cursorIdx] at h; exact congrArg Cursor.block (Fin.ext h)
+    | outC => simp [cursorIdx] at h; exact absurd h (by have := k₁.isLt; omega)
+    | done => simp [cursorIdx] at h; exact absurd h (by have := k₁.isLt; omega)
+  | outC =>
+    cases c₂ with
+    | inC => simp [cursorIdx] at h
+    | block k₂ => simp [cursorIdx] at h; exact absurd h (by have := k₂.isLt; omega)
+    | outC => rfl
+    | done => simp [cursorIdx] at h
+  | done =>
+    cases c₂ with
+    | inC => simp [cursorIdx] at h
+    | block k₂ => simp [cursorIdx] at h; exact absurd h (by have := k₂.isLt; omega)
+    | outC => simp [cursorIdx] at h
+    | done => rfl
+
+private theorem cursorIdx_next {c : Cursor} (h : c ≠ .done) :
+    cursorIdx c.next = cursorIdx c + 1 := by
+  cases c with
+  | inC => simp [cursorIdx, Cursor.next]
+  | block k =>
+    simp only [Cursor.next]
+    split
+    · simp [cursorIdx]
+    · simp [cursorIdx]; omega
+  | outC => simp [cursorIdx, Cursor.next]
+  | done => exact absurd rfl h
+
+private theorem cursor_next_ne_inC {c : Cursor} : c.next ≠ .inC := by
+  intro h
+  cases c with
+  | inC => cases h
+  | block k =>
+    have hidx := congrArg cursorIdx h
+    rw [cursorIdx_next (by simp)] at hidx
+    simp [cursorIdx] at hidx
+  | outC => cases h
+  | done => cases h
+
+private theorem cursor_next_inj {c₁ c₂ : Cursor} (h₁ : c₁ ≠ .done) (h₂ : c₂ ≠ .done)
+    (hEq : c₁.next = c₂.next) : c₁ = c₂ := by
+  apply cursorIdx_inj
+  have hidx := congrArg cursorIdx hEq
+  rw [cursorIdx_next h₁, cursorIdx_next h₂] at hidx
+  omega
+
+/-- `TraceReachable P s t0 c` determines the state `st` uniquely. -/
+theorem traceReachable_unique {P : NativeWiring.ShieldInstance} {s : NativeWiring.NativeSample}
+    {t0 : Tr} : ∀ {c : Cursor} {st₁ st₂ : WireRun.RunState ProverTower.Committed},
+    TraceReachable P s t0 c st₁ → TraceReachable P s t0 c st₂ → st₁ = st₂ := by
+  intro c st₁ st₂ h₁
+  induction h₁ generalizing st₂ with
+  | start hst0 =>
+    intro h₂
+    cases h₂ with
+    | start hst0' => exact Option.some.inj (hst0.symm.trans hst0')
+    | step _ hcEq _ _ => exact absurd hcEq.symm cursor_next_ne_inC
+  | @step c₀ c₁ st₀ st₁' f₀ hne₀ hcEq₀ hreach₀ hstep₀ ih =>
+    intro h₂
+    cases h₂ with
+    | start _ => exact absurd hcEq₀.symm cursor_next_ne_inC
+    | @step c₀' _ st₀' _ f₀' hne₀' hcEq₀' hreach₀' hstep₀' =>
+      have hCEq : c₀ = c₀' := cursor_next_inj hne₀ hne₀' (hcEq₀.symm.trans hcEq₀')
+      subst hCEq
+      have hstEq : st₀ = st₀' := ih hreach₀'
+      subst hstEq
+      have hok := hstep₀.symm.trans hstep₀'
+      exact (Prod.mk.inj (Except.ok.inj hok)).1
 
 /-- A per-cursor refusal event family covering every failing step of `NativeWiring.shieldPlan P`
-from any active (`c ≠ .done`) `RunReady P s t0 c` state. -/
+from any active (`c ≠ .done`), `RunReady P s t0 c`, `TraceReachable P s t0 c` state. -/
 structure InstalledLocalCover (Θ : Type) (P : NativeWiring.ShieldInstance) (t0 : Tr) where
   eventsOf : Cursor → List (RefusalEvent NativeWiring.NativeSample Θ)
-  coverOf : ∀ c s st, c ≠ .done → RunReady P s t0 c st →
+  coverOf : ∀ c s st, c ≠ .done → RunReady P s t0 c st → TraceReachable P s t0 c st →
     (NativeWiring.shieldPlan P).step c s st = .error () →
     ∃ e ∈ eventsOf c, e.fires s
 
 /-- Concrete `WireRun.LocalReady` family for the installed 28-frame Shield3B plan with
-`ready := c ≠ .done ∧ RunReady P s t0 c`. -/
+`ready := c ≠ .done ∧ RunReady P s t0 c st ∧ TraceReachable P s t0 c st`. -/
 noncomputable def installedLocalReady {Θ : Type} (P : NativeWiring.ShieldInstance) (t0 : Tr)
     (C : InstalledLocalCover Θ P t0) (c : Cursor) :
     WireRun.LocalReady Θ (NativeWiring.shieldPlan P) c where
-  ready s st := c ≠ .done ∧ RunReady P s t0 c st
+  ready s st := c ≠ .done ∧ RunReady P s t0 c st ∧ TraceReachable P s t0 c st
   events := C.eventsOf c
-  cover s st hr hstep := C.coverOf c s st hr.1 hr.2 hstep
+  cover s st hr hstep := C.coverOf c s st hr.1 hr.2.1 hr.2.2 hstep
 
 /-! ## 2. Simultaneous `startOf` and `Ready` discharge -/
+
+private def cursorChainBool : Cursor → List Cursor → Bool
+  | _, [] => true
+  | c0, c :: rest => decide (c = c0) && cursorChainBool c.next rest
+
+private theorem orderedCursors_chain : cursorChainBool .inC JRunInterface.orderedCursors = true := by
+  decide
+
+private theorem orderedCursors_ne_done : ∀ c ∈ JRunInterface.orderedCursors, c ≠ .done := by
+  decide
+
+private theorem ready_from_cursor {Θ : Type} (P : NativeWiring.ShieldInstance)
+    (s : NativeWiring.NativeSample) (t0 : Tr)
+    (L : (c : Cursor) → WireRun.LocalReady Θ (NativeWiring.shieldPlan P) c)
+    (hAct : ∀ c st, c ≠ .done → RunReady P s t0 c st → TraceReachable P s t0 c st → (L c).ready s st) :
+    ∀ (cs : List Cursor), (∀ c ∈ cs, c ≠ .done) →
+      ∀ (c0 : Cursor), cursorChainBool c0 cs = true →
+        ∀ (st : WireRun.RunState ProverTower.Committed),
+          RunReady P s t0 c0 st → TraceReachable P s t0 c0 st →
+          Ready s ((cs.map (fun c =>
+            ScheduledTrace.scheduledPart c (WireRun.part (NativeWiring.shieldPlan P) c (L c)))).map
+              TracedSegment.erase) st := by
+  intro cs hne c0 hchain st hrun htr
+  induction cs generalizing c0 st with
+  | nil => exact trivial
+  | cons c rest ih =>
+    simp only [cursorChainBool, Bool.and_eq_true, decide_eq_true_eq] at hchain
+    rcases hchain with ⟨rfl, hchainRest⟩
+    have hcNe : c ≠ .done := hne c (by simp)
+    have hL : (L c).ready s st := hAct c st hcNe hrun htr
+    simp only [List.map_cons, Ready, ScheduledTrace.scheduledPart, WireRun.part, TracedSegment.erase]
+    refine ⟨⟨hrun.cursor, hL⟩, ?_⟩
+    intro st' hok
+    rw [ite_eq_left hrun.cursor] at hok
+    cases hstep : (NativeWiring.shieldPlan P).step c s st with
+    | error e => rw [hstep] at hok; cases hok
+    | ok p =>
+      rw [hstep] at hok
+      obtain ⟨st1, f⟩ := p
+      have hst'Eq : { st1 with cursor := c.next } = st' := by
+        simpa [Except.map] using hok
+      have hpres := RunReadyInv.step_preserves_runReady P s t0 c st st1 f hrun hstep
+      have hst1Eq : st' = st1 := by
+        rw [← hst'Eq]
+        cases st1; simp only [WireRun.RunState] at *; rw [hpres.1]
+      subst hst1Eq
+      have htr' : TraceReachable P s t0 c.next st' := TraceReachable.step hcNe rfl htr hstep
+      exact ih (fun x hx => hne x (by simp [hx])) c.next hchainRest st' hpres.2 htr'
 
 /-- **Simultaneous discharge of `hst0` and `hr` in `ReleaseRefusal.release_refusal_cover`**:
 any sample satisfying `JointCoinsOk s` at a keyed entry transcript `t0` automatically has a
@@ -78,8 +222,13 @@ theorem installed_startOf_and_ready {Θ : Type} (P : NativeWiring.ShieldInstance
     ∃ st0, startOf P s t0 = some st0 ∧
       Ready s ((releaseParts P (installedLocalReady P t0 C)).map TracedSegment.erase) st0 := by
   obtain ⟨st0, hst0, _⟩ := startOf_total P s t0 hcoins
-  refine ⟨st0, hst0, ready_releaseParts_of_runReady_active P s t0 st0 (installedLocalReady P t0 C)
-    hkey hst0 (fun _ hne _ hr => ⟨hne, hr⟩)⟩
+  have hrun0 := RunReadyInv.startOf_runReady P s t0 st0 hkey hst0
+  have htr0 : TraceReachable P s t0 .inC st0 := TraceReachable.start hst0
+  refine ⟨st0, hst0, ?_⟩
+  simpa [releaseParts, ScheduledTrace.scheduledParts] using
+    ready_from_cursor P s t0 (installedLocalReady P t0 C)
+      (fun _ _ hne hr htr => ⟨hne, hr, htr⟩)
+      JRunInterface.orderedCursors orderedCursors_ne_done .inC orderedCursors_chain st0 hrun0 htr0
 
 /-! ## 3. End-to-end installed refusal cover and outer-measure bound -/
 

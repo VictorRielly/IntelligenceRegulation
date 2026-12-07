@@ -364,7 +364,7 @@ noncomputable def cursorEventsOf (c : Cursor)
 per-site-kind refusal predicates (automatically enforcing the exact 28-part J8 site budget!). -/
 structure InstalledCover28Spec (P : NativeWiring.ShieldInstance) (t0 : Tr) where
   fires : ∀ (c : Cursor) (kind : Fin 7), Fin (cursorSiteCounts c kind) → NativeWiring.NativeSample → Prop
-  cover : ∀ c s st, c ≠ .done → RunReady P s t0 c st →
+  cover : ∀ c s st, c ≠ .done → RunReady P s t0 c st → InstalledRefusalBound.TraceReachable P s t0 c st →
     (NativeWiring.shieldPlan P).step c s st = .error () →
     ∃ kind idx, fires c kind idx s
 
@@ -372,8 +372,8 @@ structure InstalledCover28Spec (P : NativeWiring.ShieldInstance) (t0 : Tr) where
 noncomputable def InstalledCover28Spec.toLocalCover {P : NativeWiring.ShieldInstance} {t0 : Tr}
     (S : InstalledCover28Spec P t0) : InstalledLocalCover Unit P t0 where
   eventsOf c := cursorEventsOf c (S.fires c)
-  coverOf c s st hne hr hstep := by
-    obtain ⟨kind, idx, hf⟩ := S.cover c s st hne hr hstep
+  coverOf c s st hne hr htr hstep := by
+    obtain ⟨kind, idx, hf⟩ := S.cover c s st hne hr htr hstep
     refine ⟨⟨S.fires c kind idx, j8SiteTerm kind⟩, ?_, hf⟩
     unfold cursorEventsOf
     rw [List.mem_flatMap]
@@ -546,7 +546,7 @@ noncomputable def fxCover28 (P : NativeWiring.ShieldInstance) (t0 : Tr) :
     | .block _, ⟨2, _⟩ => True
     | .outC, ⟨2, _⟩ => True
     | _, _ => False
-  cover c _ _ hne _ _ := by
+  cover c _ _ hne _ _ _ := by
     cases c with
     | inC => exact ⟨⟨2, by decide⟩, ⟨0, by decide⟩, trivial⟩
     | block _ => exact ⟨⟨2, by decide⟩, ⟨0, by simp [cursorSiteCounts]⟩, trivial⟩
