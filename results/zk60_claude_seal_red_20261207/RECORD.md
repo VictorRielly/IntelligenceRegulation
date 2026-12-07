@@ -1842,3 +1842,88 @@ The four groups of `J7CenOpS`'s open fields (session 25 list), with the count no
 
 Session-end notes: the root import `506826af3` is not yet built by a gate (the next gate builds it). At session end the
 shared disk was at 39.5 GiB free (heavy jobs wait under 40 GiB), so the scratch check of the `FDoomR` draft was queued.
+
+## Session 28 (the coordinator's order: route (3), (a') extraction invariance, then (b), then the fixed part)
+
+Merged `claude/seal-j7` (`92e792f4a`, which carries `claude/seal-j7b`, `claude/seal-j7c` and `claude/seal-j8`): merge
+commit `b1144d69f` (root-import conflict resolved keeping both sides, no duplicates); the main line had nothing new.
+
+### Item (a'), extraction invariance: drafted for IN-C and for S's kinds-data form (UNCHECKED: disk pause)
+
+Unchecked drafts, in order (kept in the session scratchpad's `sred/` subdirectory, outside `formal/`; the scratch check
+`sred-c1` was queued behind the 40 GiB disk floor and not admitted):
+1. `sred/XInvJ.lean` (547 lines), target `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/XInvJ.lean`. Depends on
+   gated modules only: `OwnLogSJ` (`sOpenX_append`, `noMQS_of_key`, `epxAtS_append_key`), `OwnLogJ`
+   (`cutAt_append_none`, `jOpsOC_keys`, `jOpsOC_run_key`, `jcNewOC_keys`), `SWExt`, `SaltEpxJ`, `AliveSJ` (`ebOpenS`),
+   `Replay`, `Adv`, `KeySepJ`, `RunTrKinds`, `RunEpBOpen`. Name scan against the tree: clean. Next: scratch check,
+   then gate `sred-g44` (which also builds the pending root import `506826af3`), then its root import.
+
+Contents of `XInvJ.lean`:
+- `KInv k f` (a log reader ignores appended `k`-keyed queries), **`kInv_cut`** (also after the cut at a root's first
+  absorption, any absorption reader), `AppK` (column extractors);
+- at S: **`cxS_appK`** (`SWExt.cxS` at every key separated from the tag), **`exUxS_kInv`** (the checked salted endpoint
+  matrix); `uxGc_kInv`, `colsGc_kInv`, `mDataGc_kInv` (the stage readers at a header-indexed cut, any `AppK` extractor);
+- **S's kinds-data form**: `rkOpenG`, `rkMaskG`, `rkDataG` (W16R2's readers with the column extractor a parameter;
+  `rkOpenG_v1_Ux`: at v1's extractor the matrix is `rkOpen`'s), `ebDataGS` (part `0`'s closing opening `ebOpenS`);
+  `KInvD` and **`rkDataG_kInvD`**, **`ebDataGS_kInvD`**. These are the readers the S twin of `ProfI.jsoDI` (part (d))
+  should use; its `KInvD` then comes free;
+- `opA_kInv`, `opB_kInv`, `mSub_kInv`, `KInvK`, **`rtKA_kInvK`**, **`rtKB_kInvK`**, **`rtKM_kInvK`**, `kSched_kInv`,
+  **`kDm_kInv`**, **`kAl_kInv`**;
+- `jcRep_zero_keys` (IN-C's replay `jcRep … 0` asks only run-key queries), **`own_inC_kind`**, **`own_inC_sched`**: at
+  IN-C's stage prover a `key`-invariant kind's doomed/alive conditions and `FirstKind` schedule are those on the
+  adversary's own log.
+
+### FINDING 27 (design; for the coordinator): route (3)'s steps (b) and (a') as revised by FINDING 26 do not go through
+
+1. **The stage chain's items are not a function of the adversary's output** (so `FirstKind` at prover `Adv` with
+   `heads` read off the segments cannot be built; FINDING 26's step 1 assumed it).
+   - IN-C: the items include `jBindOps (stmtD G ((R G).state T.tr0)) T.root` (`JRunHdr.lean:402`): `bind_root`'s first
+     absorb is the statement digest of the transcript state after the header, a chain digest; the decoder
+     `decIn0 raw0 (st0 t0) (pos0 t0)` also reads it.
+   - OUT-C: the items include every block's tower operations `jTowerOps … sc.2.1 sc.2.2 term` (`TwTerm.jcBlkOCT`), whose
+     values come from the block replay's own queries (source challenges, terminal tower).
+   `FirstKind.heads : α → List It` and `cChain` read fixed items; the digests are the only oracle-dependent part.
+2. **OUT-C's replay is not key-separated from OUT-C's extractor**: `jcsRepO … 26` runs the 26 block replays, whose
+   column authenticator `TwRung.auLeaf` asks salted-leaf and node queries under `tags s.role`. The block tags are not
+   pinned (`JConfigPin`: "tower tags" open); the stage tag is `jMaskTagJ`, derived from the block profile, so the block
+   tags may well equal it (not checked against `hashtag.rs`), and no separation premise between them can be assumed. So the deterministic invariance proved for IN-C fails for OUT-C when the adversary's log does not
+   absorb OUT-C's root (the cut then runs into the replay). It holds outside a fresh-answer event (a block-replay query
+   first asked by the replay answering a digest the adversary named), which `SoundRO.freshHit_prob_le` bounds by
+   about `(4 + 3t)` per position over `2^256`: negligible, but a new term.
+
+Options:
+- **(A), recommended: session 26's original part (a).** A first-doom lemma at a prover `A.bind R` charging `εmax` only on
+  `A`'s queries; `R`'s queries are either links of the realized chain (treated as the verifier's own links: a fresh
+  link's flip costs its round error, all rounds of the first doomed sub-protocol together at most `B`) or non-link
+  queries (run-key-separated Merkle and block-key queries, which change no state after the root's absorption: the
+  existing cut stability `hstab`). The schedule may read the WHOLE stage-prover log (the first doomed sub-protocol is
+  frozen at its window by `hstab`), so no extraction invariance is needed and OUT-C's tag-keyed replay queries do not
+  matter. FDoomR's obstacle (session 27) came from reading the schedule at `A`'s log only. Estimate 700-1,100 lines,
+  plus (b') the replay-is-chain facts for `jcRep … 0` and `jcsRepO … 26` (300-500) and (c) the tight `BndI`/`BndO`
+  twins (about 300). Constant unchanged: own-query fixed part `oOS_fix` 7,196,669,830 ≤ 2^33.
+- (B) Keep FINDING 26's lemma, give the chain encoding digest-dependent items (an absorb whose message is a function of
+  the previous digest) and prepend the header/block replays' outputs as "virtual" items: needs a new chain encoding and
+  a re-run of the kinds machinery at it; larger than (A), and OUT-C's block items still need the replay.
+- (C) Charge the replay (no new proof): over `2^33` (session 26's table), FOR VICTOR.
+
+Nothing FOR VICTOR under (A).
+
+### Owner question (not this lane's this session)
+
+S's OUT-C decoder (the one-query-leaf twin of `DecIO.decOutOC`: `decodeJOutEndpointOC` read with `expandOCR lrV2OC`, as
+`decInJS` does for IN-C; budget `outNdS_eq` 11,008) is still a parameter of `SBHBr.vOCS`. Which lane defines it? Until
+then `QCntS.vOCS_bounded` and the census group 1 take it as an argument.
+
+### Census plan
+
+Unchanged from session 27 (groups 1-4); group 1 waits on the OUT-C decoder above.
+
+## Plan for the next session (replaces the session-27 plan)
+
+0. When the guard admits jobs: scratch-check `sred/XInvJ.lean` (fix, re-check), copy it to `formal/`, gate `sred-g44`,
+   commit, root import. If the scratchpad was cleared, redraft it from the contents list above (about one hour).
+1. If the coordinator rules (A): state the first-doom lemma for `A.bind R` (its premises: `R`'s every query is a link
+   of the chain read off the final log or a query that is no link; the existing `hstab` for the schedule), at the
+   `ZoneCodeFirst.fs_code_chain_first_log` interface, in files of about 800 lines.
+2. Then (b'): the replay-is-chain facts for `jcRep … 0` (IN-C) and `jcsRepO … 26` (OUT-C).
+3. Census data `co` when assigned.
