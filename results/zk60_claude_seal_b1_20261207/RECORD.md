@@ -729,3 +729,74 @@ that position (honest at every oracle, one fresh point); failure: a re-ask one p
 3. `produceBlockTowerT`, the joint producer, then the stage twins against privacy A's `start`, `attachOC`, and
    `pOC`/`hrun`/`hbd` when they land (unchanged from 10.5 items 3-4).
 4. Fallbacks if 2c blocks: steps 4 and 3 (unchanged).
+
+## 12. Session 10: the BASE line and suffix twins; the tower verifier's chain lists (item 2c, steps 1-2)
+
+Merged `claude/seal-priv` at `871ed14c7` (privacy A's QL parts 31-35: `QLStageB`, `QLEmitB`, `QLJInst`, `QLDriveB`,
+`QLTrace`, gated spriv-g39..g43); root-import conflict resolved keeping both sides with the duplicate
+`JDeployedConstsJ` line removed (merge `d910c46e1`). Main line unchanged (`3a06909a6`, already merged).
+
+### 12.1 The leaf count at J v2 (`B1Suffix.lean`, gate sb1-g25)
+
+- **`LeafCnt lo G cL N`**: every leaf over at most `N` committed rows asks `cL` queries. **`leafCnt_v2`**: at
+  `lrV2OC` (D109, one salted query) `LeafCnt lrV2OC G 1 N` whenever `32 + 8·N ≤ L` (salt 32 bytes, 8 bytes per row).
+  At J, `L ≥ 2^20`, so any `N ≤ 131068` works; the rungs' row counts (`Shp.lanes`) are far below. This replaces the
+  11.4 plan's universally quantified leaf-count premise (which is false at `lrV2OC` for oversized inputs) by a
+  satisfiable one constructed at J.
+- `commitRowsWithOC_rows`, **`commitSourceOC_some`** (log = tree's log, stored levels = tree's run, shape = target,
+  `lanes` rows), `afterSwitchOC_rows`, `proveLaterT_next`, `baseCols_openOk`.
+
+### 12.2 The BASE line and suffix twins (`B1Suffix.lean`, gate sb1-g25, commit `7274402c8`)
+
+- **`proveBaseLineT`** (mask commitment and transcript fresh; the re-run `verifyBaseOC` re-asks the transcript block
+  `m1…m5-1` and the data/mask columns, `baseList`; returns `LInfo` = (mask tree offset, list, tail start)),
+  **`fgt_proveBaseLineT`** (forgets to `proveBaseLineOC`, no premise), **`honest_proveBaseLineT`** (data tree's
+  `hdt`/`hcL`/`hlog`, `LeafCnt` and the mask lanes `≤ N`), `rlog_proveBaseLineT_le` (≤ `basePB`).
+- **`proveSuffixT`** (returns `SInfo := LInfo × LInfo × LInfo`; rung 3's data offset is rung 2's `LInfo.1`, BASE's
+  is rung 3's), **`fgt_proveSuffixT`** (forgets to `proveSuffixOC`, no premise), **`honest_proveSuffixT`** (W2
+  tree's facts, `LeafCnt lo G cL N`, W3/W4/BASE-mask lanes `≤ N`, `64 ≤ L`), `rlog_proveSuffixT_le` (≤ `suffixPB`).
+- Fixture `nv_leaf` (`L = 64`, four rows fit); failure `nv_leaf_fails` (five rows: the leaf asks no query).
+
+### 12.3 The chain lists (`B1SuffixChain.lean`, gate sb1-g26)
+
+- `reaskOk_of_honest` (converse of `honest_reaskL`), `honest_obindC_some`, `honest_bindC_path`, **`chainOk_of`**.
+- `proveLaterT_replayOk` (+ next root = next commitment's root), **`proveLaterT_chainOk`**;
+  `proveBaseLineT_baseOk`, **`proveBaseLineT_chainOk`**.
+- `chainL i n := i.2.1 ++ (range n).map (i.2.2 + ·)` and **`honest_laterChainT_suffix`**: after an honest successful
+  `proveSuffixT` (result `sx`), at every log extending the log after it, `laterChainT … w2.oracle.root b2 sx.1.1
+  (chainL sx.2.1 (replayB bd ⟨w2,w3⟩)) (fun _ => chainL sx.2.2.1 (replayB bd ⟨w3,w4⟩)) (fun _ => chainL sx.2.2.2
+  (baseB bd w4))` is honest and has no fresh point on any oracle. This is 2c input "chain lists" for
+  `honest_towerVerifyT`.
+- Fixture: an honest one-query re-ask names its point; failure: the same list at another log does not.
+
+No premise carries a conclusion; no finding against the target (`εzk = q·2^-128 + R·2^-120` unchanged).
+
+### 12.4 Gates and commits
+
+- sb1-c77..c90: checks (drafts outside `formal/`). Axiom prints of `honest_proveSuffixT`, `fgt_proveSuffixT`,
+  `rlog_proveSuffixT_le`, `honest_proveBaseLineT`, `honest_laterChainT_suffix`, `proveBaseLineT_chainOk`, both
+  `nonVacuity`: `propext`, `Classical.choice`, `Quot.sound`. Peak RSS of a check: about 4 GiB.
+- Name scan: all new names unique in the tree (the fixture names `nvA`, `nv_ok`, `nv_fail` existed elsewhere and were
+  renamed `b1scA`, `b1sc_ok`, `b1sc_fail`).
+- sb1-g25: `zk lean` PASSED (log SHA-256 `40419fc886e9a9b476885a3446f62aab56e484fc4508e6ba1b0d67bb84fd5c6e`); file
+  unchanged across the gate (`B1Suffix.lean` `0874f54e…1de229f`); commit `7274402c8`.
+- sb1-g26: `zk lean` PASSED (log SHA-256 `b12ebba3e6e9d72a2aa82be3994f32ac765af092bef5a939bbdadf7785d25e00`); file
+  unchanged across the gate (`B1SuffixChain.lean` `d738e584…4b6400c64c`); commit `a8c97fbc8`.
+- sb1-g27 (root import lines for `B1Suffix`, `B1SuffixChain`): `zk lean` PASSED (log SHA-256
+  `719c1571fd6fc9bb9d4d6a6d3631ef3a6bdf13e1c9bcdba8ac6171daed84fd1b`); commit `fa2df3093`.
+
+### 12.5 Revised plan and estimate (2c, in order)
+
+1. **`produceBlockTowerT`** (twin of `QLTowerB.produceBlockTowerOC`, about 20 binds): the bind, context, fold, W2
+   commitment, absorb, positions fresh; `firstBlockReplayOC` re-asked (`B1TOCBlock.firstBlockReplayOC_reaskOk` at the
+   prover's blocks, as `laterReplay_reaskOk` for the later rung); `proveSuffixT` at the W2 tree's offset; then
+   `towerVerifyT` with `psD` from `B1PackWire.decode_reaskOk_enc` + `B1Enc.firstDecodeOC_enc` (the decoded first rung
+   is the prover's), `psB`/`psX` the prover's own bind/context blocks (`reaskOk_again`, empty prefix), `psF` the
+   prover's first-rung replay list plus its tail, and `h₁`/`h₂`/`h₃` from `proveLaterT_chainOk` /
+   `proveBaseLineT_chainOk` (the proof of `honest_laterChainT_suffix` already derives all three; factor them out as a
+   lemma in the step-3 file). Still needed: the tail decode of the encoded suffix (`TowerBlockTower.decodeTower_encode`,
+   `TailOk`) so that `d.2 = sx.1.1` and `d.1.w2Root = w2.oracle.root`. Estimate 500-700 lines, two files.
+2. The joint producer the same way (8.5).
+3. The stage twins against privacy A's `startOC`/`traceOC`, the stage OCs and `attachOC` (merged at `871ed14c7`).
+4. The b1 assembly theorem once privacy A posts `pOC` (the tagged twin forgets to `pOC`; fresh points ≤ R).
+5. Fallbacks if 2c blocks: steps 4 (`JNativeL1DataB` at J) and 3 (per-site lenses), unchanged.
