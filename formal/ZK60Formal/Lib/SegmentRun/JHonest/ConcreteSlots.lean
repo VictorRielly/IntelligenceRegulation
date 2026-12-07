@@ -55,7 +55,7 @@ section Polynomial
 variable {K : Type} [Field K] [Algebra GF K] (U : K)
 variable (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
 
-noncomputable def committedMaskWords (M : MTable) (s j : ℕ) : K := (pairK U M (2 * s) (2 * s + 1)).coeff j
+noncomputable def committedMaskWords (M : MTable) (s j : ℕ) : K := (pairK U M (2 * s) (2 * s + 1)).eval (algebraMap GF K (rootFp 9).toGF ^ j)
 
 /-- `assign` supplies the ordinary A/H and token table reads for the
 current transcript history. The only redirected terminal is the one
