@@ -318,3 +318,112 @@ interleaved order `hord` for `JDeployedInterleavedDagSaltDataS`.
    `run` lemma): several thousand lines; to be sized before starting.
 2. `FM` (step 2 at the deployed prover): blocked on 1; its `out` must memoize the prover's re-verification.
 3. `D1`'s view must read the base coordinate of the source-pad coins, as `jInstallSourcePads` does.
+
+## 9. Session 4 (S fixes from the faithfulness review, then the sizing)
+
+Merged `claude/seal-j8` (J8's in-place model correction of `ConcreteSlots.committedMaskWords`, 754fd428f) at
+`e134b44c3`, no conflict. S inherits it: `LeafRuleRun.algorithmsR` calls `ConcreteSlots.slotData` directly (`inSlot`,
+`outSlot`, `blockSlot`), and `slotData` reads `committedMaskWords` (`ConcreteSlots.lean:83`); no copy exists.
+
+### 9.1 The four fixes
+
+1. Gate of the tip `e134b44c3`: `spriv-g11` was cut off by the session restart (guard `exit=143`, not a failure);
+   `spriv-g12` PASSED (1346 source modules, AXIOMS OK; log SHA-256
+   `c4f8a1c9167ecac93f7a53ff36e7d71f5fcfa4ae5b57198bd82978d02673cd23`).
+2. First-rung source pads. The coin pads are `shdP_K`-valued; the run installs their base coordinate
+   (`jInstallSourcePads`). `map_uniform_ofK_c0`: that coordinate is a uniform base-field word (the Rust `Coins::base`
+   law). The decomposition problem (the coordinator's point: the next rung carries `rowFold L (base pads)`, which is not a
+   function of a view that reads the full `shdP_K` pads) is solved without changing the coin type: the v2 premise gains
+   a coin re-parametrization `σ : JFullSaltedCoins ≃ JFullSaltedCoins` read by `hdecomp_some`, and the upgrade uses
+   `π := σ.trans jSaltCoinsEquiv` (any bijection keeps `hπ`). Construction plan for `σ` (step 5): keep the first-rung
+   coins and shear the tail-chain coins by `s(δ)`, where `δ = carryCells(0, i·im(pads))` is the difference between the
+   model's and the deployed carried cells (a function of the first-rung pads only) and `s` is the tail chain's data
+   shift (`view_tail(T + δ, c) = view_tail(T, c + s(δ))`, the shift the existing chain hiding proof is built on). Then
+   the model view at `σ cs` has the deployed tail view, and its first-rung columns have the deployed columns as their
+   base coordinate, provided the first-rung data are base-valued on the (base-field) domain: an obligation on
+   `D1.buildJ`/`buildB`. The existing Level-1 law lemmas are reused unchanged; no coin type changes, so no lane's
+   convergence target moves.
+3. Keys: `DeployedV2Keys.lean` (literals derived with an independent BLAKE3 that reproduces both profiles pinned in
+   `hashtag.rs`'s tests): stage profile `.../private-block-shieldstral-3b-t128-lh24-w16b6b/3` (all four keys; the run
+   transcript key `cfg.key`), the seven `.../b6b-wide-opening-dev-only/2/<role>` tower tags, `blockKey` = the v1
+   opening profile's transcript key (`native/tower.rs` `context`, `native/source.rs` outer anchor), `jointKey` = the
+   joint opening profile's (`native/tower/joint.rs`). `KeyedSep` (keyed, leaf key ≠ node key) holds for the stage
+   tag and all seven role tags (`decide` on the byte lists). S now takes `cfg : JDeployedConfigS`, which extends
+   `JDeployedConfigR lrV2` with `hkeys : JV2KeysPinned P₀ key` (edited in place in my own `DeployedV2.lean`; the
+   witness and the new files follow).
+4. `LeafRuleV1Eq.lean` (607 lines, written by a helper agent under my brief, checked by me): one lemma
+   `fooR_eqV1 : fooR lrV1 = foo` per twin, bottom-up (`delta`, `rw` of the sub-twin lemmas, `rfl` over non-recursive
+   unfolding only); `colsCheckR`, `mColsCheckR`, `writeGroupsR` by induction. Top level: `verifyReceiptHR_eqV1`,
+   `verifyReceiptR_eqV1`, `shieldPlanR_eqV1`, `planStepR_eqV1`, and `receiptFromAdmissibleR_eqV1` (with the converter
+   `localReadyV1` from `WireRun.LocalReady` data). `DeployedV2Complete.lean`: `jDeployedS_prove_ok_verifies` (twin of
+   `jDeployed_prove_ok_verifies`: published v2 receipts verify, verdict, 28 segments, both commitments open; the salted
+   input root opens by `honestInS_opens`/`climbS_eq`), and `map_uniform_ofK_c0`. Axioms of the top-level
+   declarations: `propext`, `Classical.choice`, `Quot.sound` (check `spriv-c21`).
+
+Minor items from the review: `toySaltedPt_sep_empty` (8.4) is a toy and proves nothing about the deployed leaf; the
+deployed fact is Neon's `saltedLeafLayerPProg_spec` (`DepIn ∅`) applied to S's commit, to be stated with the OC model.
+`jDeployedS_leaksAtMost` holds by definition (`⟨id, rfl⟩`). `emitBlockR_end_eq_next_start` is about the frame's
+`posTag H ending`; the next block starts from `after`, whose transcript is `ending` (the `after` literal in
+`emitBlockR`), to be stated explicitly with the OC model.
+
+### 9.2 Sizing note: steps 2 and 4 (the exact model and `pOC`)
+
+Measured input (check `spriv-c18`, a metaprogram over the environment, scratch file outside the tree): from
+`jDeployedShieldProtocolS` 3,286 ZK60 definitions are reachable (9,972 source lines, `prove` and `verify` together);
+**357 of them take an oracle argument (a function into `Dig`), 2,227 source lines in 62 modules** (largest:
+the three `LeafRule*` spine files 894 lines, `B6bTowerExec` 138, `B6bFirstExec` 85, `JRunStage` 84). Every one of
+these on the prover's path needs an `OC` twin, a `run` lemma and a `Bounded` lemma for `pOC`.
+
+Two facts fix the floor. (i) `pOC`/`hrun`/`hbd` are needed by every route: the standard hybrid over the `R` proof
+requests (`zeroKnowledge_of_oneStep`) runs the other honest proofs as oracle computations, so their queries must be
+counted. (ii) At v2 the dependence set is empty (`jZKShape_dep_zero`, Neon's `DepIn ∅`), so an `FSModel` can be
+derived from `pOC` generically (memoize repeated queries; the `i`-th point is the `i`-th distinct query along the
+answers `v`), and `hP` follows from `hrun`. The open question is only how the per-point facts (`hK`, `hKc`, `hU`, the
+visible points) are proved.
+
+| Route | What it needs beyond `pOC` | New lines (estimate) | Mathematical risk |
+|---|---|---|---|
+| (a) direct, exact `ord` (243,629,886 points, `J194DagModelSpecR`) | generic memo OC → `FSModel` (800-1,200); the exact schedule theorem: the `i`-th distinct query on EVERY path (refusal paths included, padded with dummy leaf/node/chain points) is `ord.symm i`'s point, and every query of the prover's re-run verifier is a memo hit (4,000-7,000); `hleaf/hnode/hchain/hhidden` and `vp` (every visible query recomputable from the receipt and the answers) (2,000-4,000) | `pOC` 5,000-8,000; total **11,000-19,000** | low-medium: the statements are right; risk is the path-dependence of the schedule (refusals at arbitrary answers) and the exact 194-tree inventory |
+| (b1) exposure-based counting, no fixed schedule | generic memo OC → `FSModel` (800-1,200); a generic lemma "each point exposes a fresh uniform 256-bit value (salt, child digest, chain value) that no earlier point reads, or is always a different query" ⇒ `hK`, `hKc`, `hU` directly, bypassing `JScheduleOrder` and the exact counts (700-1,300); `ZKShape` reshaped (`chain := chain + nodes`, `nodes := 0`: `δprog` becomes `pts·2^-256`; still fits `a = 29, b = 29, c = 28`, so the conclusion stays at `εzkTarget`); per-site exposure and visibility facts, carried by tagging each OC query with its kind (2,000-3,500) | `pOC` 5,000-8,000; total **8,500-14,000** | medium: which coordinate a point exposes may depend on earlier answers; needs a conditioning argument in the generic lemma |
+| (b2) lazily-sampled oracle, new simulation proof | a new ROM game-hopping framework replacing the `FSModel` hybrid (3,000-5,000), per-site facts (2,000-3,500) | **10,000-16,000** | high: adaptive programming, the same question as option 1(a) of section 6.5 |
+| (b3) per-block composition (26 blocks + stages) | a generic FS-segment composition theorem (1,500-2,500), five segment models (input, output, block, joint, endpoint) (5,000-8,000); `pOC` assembled from segment OCs | **10,000-15,000** | medium; it shortens step 5 but not the ROM part |
+
+Common risk for step 5 under every route: `hHV`/`hdecomp_some` are asked at every FIXED answer vector `v`. If the
+prover's refusal at some `v` depends on the private input (rather than on `v` and public data alone), the
+decomposition is false at those `v`, and the premise needs an "except a bad set of answers" form charged to the budget
+(J8's refusal bound would feed it). Not yet checked at the deployed prover.
+
+Recommendation: (b1). It shares `pOC` with J8's `hFresh` (the same query-logging OC up to each cursor), removes the exact
+enumeration, and keeps the approved statement and target. Every route is above 6,000 lines, so this is a decision for
+Victor (section 9.3); per the brief no route is started.
+
+### 9.3 FOR VICTOR (decision needed): the route to the exact privacy model
+
+In plain words. Proving zero knowledge for J v2 needs a step-by-step "query log" model of the whole prover (every hash
+it asks), whichever route is taken: about 5,000-8,000 Lean lines on its own (357 prover and verifier definitions touch the
+hash, 2,227 source lines). On top of that:
+- (a) the exact model with all 243,629,886 hash points in a fixed order: about 11,000-19,000 lines in total;
+- (b1, recommended) count the risk point by point ("each hash input contains a fresh random value nobody saw
+  before") without fixing the order or the exact counts: about 8,500-14,000 lines; same approved statement and error
+  target;
+- (b2) a new simulation proof style: 10,000-16,000 lines, highest mathematical risk;
+- (b3) a block-by-block composition: 10,000-15,000 lines.
+All exceed the 6,000-line threshold. The query-log model is also what J8's `hFresh` needs, so it is shared work.
+
+### 9.4 Plan (after the ruling)
+
+1. The query-log `OC` of the v2 spine (`pOC`), cursor by cursor, tagged by query kind; post its interface on the log
+   for J8's `hFresh`.
+2. Route (b1) or the route ruled: generic memo OC → `FSModel`, the exposure lemma, the reshaped shape.
+3. Step 5: `D1`, `D2`, `build`, `hdecomp_some` at the drawn challenges, with `σ` the tail-chain shear (9.1 item 2) and
+   the base-valued first-rung data; check whether refusal at fixed answers depends on private data (9.2).
+
+### 9.5 Gates and commits (session 4)
+
+- `spriv-g12` PASSED on the tip `e134b44c3` (fix 1). Checks `spriv-c18` (spine metaprogram, 9.2), `spriv-c19`/`c20`
+  (keys), `spriv-c21` (axioms); builds `spriv-b14`..`b18`; the helper's checks `spriv-v1-c1`..`c3`.
+- `spriv-g13` PASSED (1349 source modules; AXIOMS OK 1264 modules / 46751 declarations; log SHA-256
+  `e82a68978a6c28fa89f9ee1f31540e287ed9ce92f3dbdd1cf953d910b29f61e1`); the five files hashed before the gate and
+  unchanged after it. Commit `99e291026`.
+- Root imports: `spriv-g14` PASSED (log SHA-256 `014a8d18e1f432b6be0b5a0b1896cd9bbe54ad3872f86d6e5ada26ab73bf466a`),
+  commit `ea9eebc06`.
