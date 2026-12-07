@@ -89,15 +89,61 @@ output; `attachVerified` needs the joint tower's honest completeness (`produceJo
 characterised by `B6bFirstExecSpec.jointVerifyX_ok_iff`: decode, `bindJoint` (total: `TowerTotal.bindJoint_total`),
 `firstJoint`, `laterChain`), which is not in the tree.
 
+## Session 2
+
+Coordinator ruling: FINDING 2 by option (b); `attachVerified` and `hFresh` at J are this lane's.
+
+### Pieces (all gated, each committed with its own root-import commit)
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `2b7ec09bf` | `JHonest/HonestTreeBridge.lean` | sj8-g3 PASSED | `honestTree`: an honest table is a `PackTotal.ConsistentTree` whose `colOf` is the column the honest openers emit; `rootOf_eq_treeOf`; `groupPack_total` (`InWire.groupPack` total on a consistent tree); negative control `jSlotClaims_forall_df_false` (FINDING 3) |
+| `2d7b386d3` | `JHonest/InEncodeTotal.lean` | sj8-g4 PASSED | `GroupRetained`; `writeGroups_cons_ok`; `encodeInstalledJIn_total`: the IN-C writer succeeds on any segment that passes its own shape check and whose four retained groups are consistent trees' columns |
+| `ed4b66b2b` | `JHonest/HonestGroups.lean` | sj8-g5 PASSED | `groupRetained_pcsFrom`, `groupRetained_maskFrom`: the installed openers' outputs are retained groups |
+| `96aa2bab6` | `JHonest/SlotWireShape.lean` | sj8-g6 PASSED | `slotStep_shape`, `jStSlotsLoop_shape`: slot proofs an accepting J slot loop read have the geometry's wire shape |
+| `68d5a601b` | `JHonest/InEncodeHonest.lean` | sj8-g7 PASSED | `validate_inc_of`, `inc_validate_ok`, **`inc_encode_ok`**: the installed IN-C writer accepts what `OwnedEndpoints.inc` writes at the installed openers |
+
+`inc_encode_ok` premises: DATA on the witness tables (`TableOk` of `A`, every `H ch`, the token table; their row
+counts `lay.aRows`, `lay.hRows`, `geo.epRows`) and PUBLIC instance facts (`DimOf V.pub.lt V.blk`,
+`DimOf V.pub.epLogN V.ed`, `V.lay.logN = V.pub.lt`, `V.ed.encCols ≤ 2^64`, `GroupBoundsOk V`). No premise mentions a
+proof object or a verifier's acceptance. It replaces `hInDet`'s encoder clause (the `∀ mProof aProof hProof epClose`
+clause of FINDING 2) once the cover is re-proved against a predicate without that clause.
+
+### FINDING 3 (coordinator): the `jSlotClaims` clause has FINDING 2's defect
+
+`HonestSampleDetOk.hInDet` / `hBlkDet` / `hOutDet` each contain `∀ (lane) (df : SlotDef) (rho es terms) (cl),
+sel i = some lane → ∃ cl' rs', jSlotClaims ... df.tabs 0 cl [] = .ok (cl', rs')`. For the slot definition holding one
+private table of that lane with no slice, `J.record` refuses. Machine-checked:
+`HonestTreeBridge.jSlotClaims_forall_df_false` (for every `BlockParams` and lane, the clause is false). So the clause
+fails at any reachable cursor at a selected slot (IN-C slot 1, OUT-C's input slot, each block's IO slots). Route (b)
+applies: derive it at the slot's own definition (`P.define` at the reachable draws), where the selected lane's private
+table has one slice (a public fact about the installed `define`).
+
+### Remaining for item 1 (route (b))
+
+1. The `jSlotClaims` clause at the reachable `df` (FINDING 3): recordOf succeeds on the installed `define`'s selected
+   table (one slice, log below `2^32`).
+2. Block writer (`BlockWire.encodeInstalledJBlock`) and OUT-C writer (`validateStageWireShape`, `encodeInstalledJOut`)
+   at the honest openers, by the same route (`HonestGroups` for the openers, `SlotWireShape` for the slots).
+3. `attachVerified` (item 2): `produceJointTower` then `jointVerifyX` accepts.
+4. Re-prove the three cursor covers (`inc_cover_of_detOk`, `blk_cover_of_detOk`, `outc_cover_of_detOk`) against
+   `HonestSampleDetOk` with the encoder and `jSlotClaims` clauses removed, deriving those facts from (1)-(3) inside
+   the covers. The private sub-lemmas of the existing covers that do not take `hSOk` can be reused through
+   `open private`; the ones that take `hSOk` must be restated (about 500 lines per stage).
+5. The remaining clauses of `HonestSampleDetOk` (`LoopArithmetic`, `ClaimTrue`, `MHonest`, `ColsHonest`, row counts,
+   audit/grouping facts) are satisfiable witness-correctness facts at reachable states; their derivation from the
+   witness relation is a separate, larger task (the honest prover's arithmetic correctness).
+
 ## Plan (next session)
 
 1. Commit/gate state check; read this record.
-2. FINDING 2 route (b), smallest first: the IN-C encoder clause at the honest openers (reuse `emitJIn_readbackN2`'s
-   writer-success facts), then block and OUT-C encoders, `auditClaims` / `openingGroupsAt`.
+2. FINDING 3 at the reachable `df`, then the block and OUT-C writers (route (b), reusing this session's files).
 3. Joint tower honest completeness (`attachVerified = some`).
-4. `JDeployedSqueezeFresh` at J via `squeezeFresh_of_oc`, starting with the IN-C sites.
+4. Restated covers; then `JDeployedSqueezeFresh` at J via `squeezeFresh_of_oc`.
 
 ## Log
 
 - Session 1: `0d7558fd4` InstalledCover28Fresh (gate sj8-g1 PASSED); `ac615fc23` InstalledCover28FreshSeal (gate
   sj8-g2 PASSED); root import lines in a separate commit.
+- Session 2: `2b7ec09bf` HonestTreeBridge (sj8-g3), `2d7b386d3` InEncodeTotal (sj8-g4), `ed4b66b2b` HonestGroups
+  (sj8-g5), `96aa2bab6` SlotWireShape (sj8-g6), `68d5a601b` InEncodeHonest (sj8-g7); root import lines in separate commits.
