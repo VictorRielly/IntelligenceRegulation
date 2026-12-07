@@ -1437,3 +1437,6 @@ import ZK60Formal.ExecMerkleSalted
 import ZK60Formal.HonestShieldProgSalted
 import ZK60Formal.Lib.SegmentRun.JHonest.ProverCommitSalted
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwHead
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunG
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwinJTT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.TwinJTTV1

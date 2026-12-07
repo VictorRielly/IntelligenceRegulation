@@ -920,3 +920,52 @@ list (census data, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`, `hSide`).
    `TwinJTB` is fixed to the v1 families (`FinJ4F` alone names `vOCJsF` 114 times), so this is a multi-session port;
    the twin pass is already leaf-generic (`vOCJsTG`). Post the generic signature to the reduction lane when gated.
 3. `HpfxJ` twin; then the session-13 list.
+
+## Session 15
+
+Merged the main line (nothing new) and `claude/seal-red` (`71695c8e0`: `PcsOkLJ`, `RtIncLJ`, `AliveSJ`, `SaltXJ`,
+`SaltEpxJ`, `JDeployedSU`; gates sred-g24, sred-g25) as `2385cb717`; no conflict. Coordinator relay (code reading
+13:18:25Z): four older files had `premises _ := True` (NV_TRIVIAL); fixed below, statements unchanged.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `1194fb572` | `JRunSoundClosure/RunG.lean`, `TwinJTT.lean`; NV fixes in `ChsJ.lean`, `HpfxJ.lean`, `RunHdJ.lean`, `RunOpsJ.lean` | sj7-g34 PASSED (670 witnesses, axioms over 1403 modules) | `b5f298e4f5c3b8161e6fc57b58d72862be0e2311f8342a3bfa77442cf9f915a6` |
+| `ae397a1e7` | root imports of `RunG`, `TwinJTT` | root builds | |
+| `1f84a8b5a` | `JRunSoundClosure/TwinJTTV1.lean` | sj7-g35 PASSED (671 witnesses, axioms over 1404 modules) | `143200db6caf793f010ad2bec1238d4d71dfa16bfe5e0dad3c7b765688436473` |
+| `d53ee389c` | root import of `TwinJTTV1` | root builds | |
+
+### Item 1 (type, closed theorem and v1 instance done; lr families open): the generic bundle
+
+Design: the closed chain's proofs read the v1 records only through (i) acceptance implies `RunAcc` at the records
+(`verifyReceiptH_adapt`) and (ii) the pass's query bound. So the chain is stated over ANY signature `Sg`, families
+`E R B I BT JT`, acceptance `Acc` with `hAcc : Acc G → RunAcc …`, and pass `vOC` (any output `α`, bound `bV`). This is
+strictly more generic than "generic in `lr`": a leaf rule enters only through the families (`runStepsR lr`,
+`wireBlockTowerR lr`, `wireJointTowerR lr`) and the pass (`VSingT.vOCJsTG`), and the constant does not depend on it.
+
+* `RunG`: `haccJG` (`haccJH4`'s case split), `jrunRelG` (`jrun_rel_inst5H4L`), **`jrunClosedG`** (the closed bound
+  `qa·runQ·2^-128 + runCB Bd·2^-128 + Pr[RunAcc ∧ ¬ CensusOK]`: the census term is EXPLICIT, so no premise states a
+  bound), `εCenJ` (v1's census part), `runCen_le_εJB` (run + census = `εJB Bd`).
+* `TwinJTT`: **`J7FixedStmtVerifyDataTT`** (TB's run fields over the parameters; census not a field; `hU`, `bV`, `hv`
+  added), **`jrunTT_le`**, **`jrunTT_le_εJB`** (census `≤ εCenJ qa` gives `εJB 3909225842 qa`, TB's constant).
+* NV fixes: `ChsJ`, `HpfxJ`, `RunHdJ`, `RunOpsJ` now take a concrete fixture with a pinning premise and keep their
+  failure controls.
+
+* `TwinJTTV1`: `cenJ_le` (v1's census data bounds the census term by `εCenJ qa`), **`ofTB`** (every
+  `J7FixedStmtVerifyDataTB` IS a `J7FixedStmtVerifyDataTT` at v1's records and `vOCJsF`; `hposN`/`hrep` ported by
+  `vOCJsF_log`, no whole-run `rfl`), **`jDeployed_verifyH_closed_TTv1_le`** (TwinJTB's exact statement and constant
+  proved through the generic chain).
+
+Constant unchanged. No finding.
+
+### Field status after session 15
+
+Unchanged from session 14 for the instance fields. The generic type, its closed theorem and the v1 instance are gated.
+
+## Plan for the next session
+
+1. Families at a leaf rule: `iRL lr V Ic` (needs a `jDecInI` twin at `decodeInstalledJInBytesR lr` and the IN-C
+   contract `RtIncL lr` from the reduction lane), `iBTL`, `iJTL`; their `_eqV1` lemmas from `LeafRuleV1Eq`
+   (`runStepsR_eqV1`, `wireBlockTowerR_eqV1`, `wireJointTowerR_eqV1`); the acceptance link `verifyReceiptHR lr →
+   RunAcc` by `AccT.accept_adapt` with the decoder link at `lr`; then the `lrV2` instance of the type.
+   The census term at `lr` (joint tower at `jointVerifyR lr`) is OPEN: v1's `cenJ_le` reads v1's `replay`/`verifyBase`.
+2. `RungTr` from the record (session-14 plan item 1), then `HpfxJ`'s twin, then the session-13 list.

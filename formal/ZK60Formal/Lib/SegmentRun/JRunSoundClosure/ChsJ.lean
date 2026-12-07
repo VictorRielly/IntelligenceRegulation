@@ -340,12 +340,12 @@ theorem fxTr_fail : ¬ [7, 8, 9] <+: trI fxSc 2 [7, 8, 9] := by
 
 /-- The component's non-vacuity (gate convention): the cut keeps a short prefix and refuses the whole chain. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := [7] <+: trI fxSc 2 [7, 8, 9] ∧ ¬ [7, 8, 9] <+: trI fxSc 2 [7, 8, 9]
+  Fixture := List ℕ
+  premises h := h = [7, 8, 9]
+  honestAccepts h := [7] <+: trI fxSc 2 h ∧ ¬ h <+: trI fxSc 2 h
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fxTr_pfx, fxTr_fail⟩
+  ⟨[7, 8, 9], rfl, fxTr_pfx, fxTr_fail⟩
 
 end NonVac
 

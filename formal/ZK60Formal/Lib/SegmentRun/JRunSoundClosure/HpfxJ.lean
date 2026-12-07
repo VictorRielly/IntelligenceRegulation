@@ -279,14 +279,13 @@ theorem fxRec_drop : gRec (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) 
 /-- The component's non-vacuity (gate convention): the kept record is the pass's when the property holds, none
 otherwise. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := gRec (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo]
-      [Op.squeeze, Op.squeeze, Op.squeeze] = [fxJo]
+  Fixture := List Op
+  premises ops := ops = [Op.squeeze, Op.squeeze, Op.squeeze]
+  honestAccepts ops := gRec (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo] ops = [fxJo]
     ∧ gRec (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo] [Op.squeeze] = []
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fxRec_keep, fxRec_drop⟩
+  ⟨[Op.squeeze, Op.squeeze, Op.squeeze], rfl, fxRec_keep, fxRec_drop⟩
 
 end NonVac
 

@@ -267,14 +267,13 @@ theorem fxRec_fail : ¬ RecOK (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCo
 
 /-- The component's non-vacuity (gate convention): one decoded entry recorded against three squeezes, not against one. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := RecOK (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo]
-      [Op.squeeze, Op.squeeze, Op.squeeze]
+  Fixture := List Op
+  premises ops := ops = [Op.squeeze, Op.squeeze, Op.squeeze]
+  honestAccepts ops := RecOK (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo] ops
     ∧ ¬ RecOK (fun _ _ => [Op.squeeze]) (([], none), Replay.ncCore) [fxJo] [Op.squeeze]
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fxRec_ok, fxRec_fail⟩
+  ⟨[Op.squeeze, Op.squeeze, Op.squeeze], rfl, fxRec_ok, fxRec_fail⟩
 
 end NonVac
 
