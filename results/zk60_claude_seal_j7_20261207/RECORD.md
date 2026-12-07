@@ -1238,3 +1238,63 @@ own `R_J := fun _ => false`. Constant untouched. Options:
 2. Check (A)'s Lean form with the `hBr` bridge: `gateR_of_trace`, the accepted-run fixture, the honest evaluation.
 3. Then the briefed list: `b4` at S's `jcBi4R` (`hPb`), `hBr`/`hcsIO`, IN-C covers with `InSat`, census data (the
    reduction lane's `CenCenTSJ.J7CensusTS`/`cenJL_le` is gated), `hSide`, the tower listing's `hrep`/`hposN`, the bundle.
+
+## Session 20
+
+Ruling on FINDING 23 (coordinator): option (a), `Rm := fun _ => false` everywhere, forest-native `hbat` producer.
+Merged the main line (root-import conflict resolved keeping both sides, `be9459a64`), `claude/seal-red` (`a571d1dd6`)
+and `claude/seal-j7b` (`c4918a3fe`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a19861aea` | `JRunSoundClosure/BatAlCt.lean`, `BatTwA.lean`, `BatTwJ.lean` | sj7-g43 PASSED (715 witnesses, axioms over 1448 modules) | `11c020bd30030a6843484f45686aefd6d9fa664731a25e2a271a0331f1593a16` |
+| `e19d9961c` | `JRunSoundClosure/BatFstJ.lean` | sj7-g44 PASSED (723 witnesses, axioms over 1456 modules) | `d45b0ff5a71d3e1ea6a11bf42c6132089124fdce648b8b6739aeab141e77a915` |
+
+### What is proved (no rekey fit anywhere)
+
+* `BatAlCt.batAlive_Ct`: the `c_T` BAT member `FirstCtSub.batCt` (statement read along the parent message, `stM`) is
+  alive on `hd ++ es ++ ins ++ (bat ++ Z)`, given the statement bridge (`stM … m = J.childX hN`, `J.childX hN = (x, θ)`,
+  cut agreements of `datB`/`uB` at `x`); `HalJ.batFin_JA` at `hN`, moved to `childT` by `FirstCtCarry.childT_St_of`.
+* `BatTwA`: `win_execF` (`win_execX` without `WinC`), `towPre`/`towStps` (the single tower chain on `c_T` through the
+  BAT: parent absorb, `firstT0` geometry, `firstStartT` shape/roots, segment 2, `blockT3`, BAT), `pre_seg1`,
+  `towT_split`, `towCut`, `len_s2`, `towT_forest` (a forest reading of a keyed std run is its keyed trace, any `R`),
+  `hcx_forest`, `hx_forest`, `roots_forest`, `tRem_bind_forest` (bind window's forest reading).
+* `BatTwJ.batTow_J`: twin of `LaterChainA.batChain_JVA`: on `JAccW`, `W2GoodA`, the installed first rung's ties, the
+  bind window's heads and `TowHd` at every executable value `TowV`, for every log extension `Rl` outside `EvFirstAH`
+  and every parent message with the statement bridge, `rdAlive (batCt (jfI … (i0J pr o) a₂ …) … 10 (9 + n2J + wB) …)`
+  on the `c_T` reading. Dropped vs. `batChain_JVA`: `hfA`/`hfC`/`hfF`, `hcnt`, `hctx`, `hgeo`, `h2ok`/`h2fit`,
+  `h3ok`/`h3fit`, `hl`, `hpA`/`hpC`/`hpF`.
+* `BatFstJ.hbat_jBF`: twin of `FirstCtBat.hbat_jB` (no nest shift `hdrop`/`hdl`/`hd0`, no rekey fits, header `o` per
+  oracle). `BatFstJ.towHd_rungHdG` (with `gHdG_towHd`, `liftF_valN`): `TowHd` at the bundle's gated `.first` heads
+  `rungHdG … (some kOpen) … k out`, `r` = the next `mH − |nHeads (towStps …)|` record heads, from `GateR`, the guard,
+  `mH ≥ |nHeads (towStps …)|` and the record prefix `stpsOps (towStps … tgt pt gens) <+: out.2.getD k []`.
+
+### Coordinator's TowHd check (note after sj7-g43)
+
+1. Heads: `hdF k o := RungGJ.rungHdG Rm Ks S kOpen hk (fun c => Wf (c + off (some kOpen))) sHd sEnt nH mH key J nB
+   loJ hiJ o0 k o` (the same heads `RungTr`/`hcovL_JG`/`HpfxTJ` use), with `sHd = sEnt = 1` (the parent absorb),
+   `mH = |nHeads (towStps …)|` (a constant at J: `rounds = G.k`, `|gens| = checks`), so `r = []`.
+2. `TowHd` for those heads: `towHd_rungHdG` (gated with BatFstJ), reducing it to (i) `GateR` (J7b's
+   `SBGate.gateR_of_ops`/`gateR_of_trace`, S twin under ruling J7b-1), (ii) the guard (item counts), (iii) the RECORD
+   PREFIX `stpsOps (towStps … cxJ tgt pt gens) <+:` block `k`'s tower record at the accepted run's values, with whole
+   steps and fits at `Rm := fun _ => false`. (iii) is a fact of the twin pass's deterministic computation
+   (`TwRung.jcFirstReplayOCT`'s record; head already `TwHead.jcFirstReplayOCT_hd`), NOT yet proved: next item.
+   Also needed there: `cxJ` (my plan digest via `ctxTr`) equals `jcContextOC … r.2.1`'s value (`TermPos` lemmas).
+3. Agreement: `RungTr`/`hcovL` and `MsgIn`'s `ctMsg` read position `0` = the parent absorb (`RungHdJ.rungHd_recHd`),
+   which is `towStps`'s first step; `GdLen`'s `c_T` part (`a₃ < |τT|`, whole steps at `aT = 10`, `a₃`) holds on
+   `towStps`'s trace (`BatTwA.towCut`) when `mH` covers `towStps`. One choice of heads serves all; no finding.
+
+### Ruling J7b-2 (tower-generic block verifier)
+
+`Bat*` reads the tower only through `JAccW` → `towerVerify` acceptance (`W2HandJ.jAccW_tv`/`jAccW_w2`) and then only the
+decode, the bind and the FIRST rung's replay (`towerVerify_ok_iff`; the later-chain conjunct is discarded). A thin
+restatement at `evFirstG` / `JAccWG` (lc := `laterChainR lrV2`) needs J7b's `JAccWG → towerVerifyG` hand-off; to do
+once J7b posts the signatures.
+
+## Plan for the next session
+
+1. The record prefix (iii) for block `k` at the twin pass (`jcFirstReplayOCT` record content on acceptance; `cxJ`
+   agreement), then `TowHd` at `hdF` closed.
+2. The `hcFirst` wiring at the bundle's form (`FirstCtAsm.hcFirst_jB` + `hbat_jBF`) and the `evFirstG` restatement.
+3. SW* items (coordinator assignment): IN-C covers `hcInLk`/`hcInSd` at `FinASJ.aF`, `InSatA`, `Ics` = `shdP_IinR`;
+   census data (`J7CensusTS`, `cenJL_le`, `Xw`, `hSide`); replay listings `hR_hd`/`hT_hd` with `hrep`/`hposN`.
