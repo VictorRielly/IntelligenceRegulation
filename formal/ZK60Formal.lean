@@ -1296,6 +1296,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverG
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverG1
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverG
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGK
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverG
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshG
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
