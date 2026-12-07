@@ -588,3 +588,7 @@ needs `a.take extent = h.take extent`, the encoder's own guard). The encoder twi
    A's token-tree choice (9, header).
 3. Step 3 (`FM`/`expSpec` at J, per-site lenses): unchanged (8.7 item 3), not started this session.
 4. Step 4 (`JNativeL1DataB` at J, `cosetHb = 7`, chain fields): unchanged (8.7 item 4), not started this session.
+- Merged main line `3a06909a6` (merge `fd8da28d7`) and `claude/seal-priv` `86d51e3b8` (privacy A's QL parts 22-24:
+  `QLOpenB`, `QLInC`, `QLTokTree`; merge `be67a76e7`); root-import conflicts resolved keeping both sides.
+- sb1-g20 on the merged tree: `zk lean` PASSED (AXIOMS OK 1335 modules / 49248 declarations; log SHA-256
+  `4354dbc12981033a23fa7125a9c011d0932a4e5c2aaa80145a49e570d1dd7433`).
