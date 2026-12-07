@@ -282,14 +282,85 @@ same 28-cursor site budget as before: `site_budget_le`). Premises:
 | ... `TowerOkJK` | the one temporary input | OPEN, tower lane |
 | ... `TowerFactsJ` (coin shapes, block source commitment, true and well-formed tower claims) | sampler and witness-relation facts | OPEN (derive from `ClaimTrue` / census construction / sampler) |
 
-## Plan (next session)
+## Plan (next session; updated in session 7)
 
-1. Item 3: discharge or sharpen the `HonestSampleDetOkB` clauses; first the public ones (`slotD` degree bounds are
-   closed facts of the installed slot shapes), then `jStRoute` / `checkSelected` / `pushAll` at the honest slot data,
-   then `LoopArithmetic`, `mTrue`, `ClaimTrue` and the audit / grouping facts from the witness relation.
-2. `TowerFactsJ`: the census sites' well-formedness from `WideExec.projectSite` and the census construction; true
-   claims from the selected-slot claims; coin shapes as the sampler's fact (like `JointCoinsOk`).
-3. `hFresh` at J (`squeezeFresh_of_oc`, `startProg_point_fresh`, `KeySepJ`, named public `cfg.domain.length ≠ 35`).
+1. Item 3, `HonestCursorJ` (session-7 section, "Item 3"): first the two bridges (mask words of `mkMTable`; J's
+   `slotPolynomial` at an unselected slot = legacy `slotPolyK` with the agreeing `cs`), then transfer the legacy
+   degree and cube-sum lemmas slot by slot (IN-C 4, OUT-C 8, block 23), then the plane bridge for the selected slots,
+   then the post-loop facts.
+2. `TowerFactsJ` (item 2): coin shapes from the installer (`jInstallFullL1Draws`'s `idealTowerCoins`, as
+   `dDraws_coins`); block sources commit (`commitA_total`, `commitH_total_of_words`); true and well-formed claims.
+3. `hFresh` at `dT0S` (item 4): the start program must now include the eight header absorbs (`clsHdrOf`).
+
+## Session 7
+
+Rulings in force: option (b); `TowerOkJK` the one temporary input; tower facts derived where they follow; `hFresh` via
+`squeezeFresh_of_oc` / `startProg_point_fresh` with `KeySepJ` and the public `cfg.domain.length ≠ 35`; D109.
+Main line merged (already up to date at `bdece8056`); `claude/seal-tow` has no gated `TowerOkJK` discharge yet (not merged).
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `f75e413fd` (+ root `c74d076d8`) | `JHonest/HonestSampleData.lean` | sj8-g18 PASSED (1,325 modules, 511 witnesses, 1,242 modules / 45,762 decls, standard axioms) | **`dSample_data`**: every data field of `HonestSampleDetOkB` at the deployed sample, at every oracle and coin (`HonestSampleDataJ`: `TableOk`, row counts, `MHonest` of the IN-C / OUT-C / block masks, `ColsHonest`, the token root (`dSample_tokenRoot` via `shdP_epTable_root`), `JointCoinsOk` (`dSample_jointCoins`: pair limbs, unused words and source mask words are sampled, canonical by construction; `dDraws_coins`)). One public premise: `BasePadsOk dBase` (the joint source pads the installer keeps from the base draws) |
+| `7394189b7` (+ root `a5e342d29`) | `JHonest/SlotArithJ.lean` | sj8-g19 PASSED (1,326 modules, 512 witnesses, 1,243 modules / 45,779 decls) | **`inc_slotD_bounds`, `outc_slotD_bounds`, `blk_slotD_bounds`** (the degree conjunct of each stage clause; public, closed); `SlotSum` at J's `ConcreteSlots.slotData`: **`slotSum_priv`** (claimed sum = cube sum by construction; premises: degree bound, empty hosted list), **`slotSum_standalone`** (+ vanishing cube sum), **`slotSum_own`** (the selected slot's `ownSlotData` keeps it), `jTerms_length`; **`edgeArith_of`**: `EdgeArithmetic` from per-pair `SlotSum` |
+| see Log | `JHonest/CursorJ.lean`, `JHonest/SealedFreshS.lean` | sj8-g20 FAILED (the checker requires a module's non-vacuity under its own module name; file renamed `HonestCursorJ.lean` to `CursorJ.lean`), sj8-g21 PASSED (1,328 modules, 514 witnesses, 1,245 modules / 45,829 decls, standard axioms); commit `4618aae3b` (+ root `e9bfc572c`) | **`HonestCursorJ`** (the stage clauses without data fields and degree bounds) and **`detOkB_of`**; FINDING 5 fix (`dT0S`, restated `JDeployedSampleDetS`, `JDeployedSqueezeFreshS`, `jDeployed_complete_freshS`); **`JConfigPins`**, `installedSampleOk_S`, `shieldInstanceOk_S`; **`jDeployed_complete_S`**; `oldT0_forces_eq` |
+
+`BlkCoverB` (session 5) is SUPERSEDED: it consumes the false `HonestTowerInput.TowerOkJ`; nothing in the current
+assembly uses it except its `blk_encode_contradictB`, which does not read the tower input.
+
+### FINDING 5 (coordinator): the session-1 start transcript `dT0` is not the deployed run's
+
+`InstalledCover28FreshSeal.dT0 cfg G = Tr.newKeyed (liftH G) cfg.domain cfg.key`. The deployed run's entry is
+`WireVerifyH.entryAt`, whose transcript is `clsStart cfg.domain cfg.key cfg.hw (liftH G) stmt =
+runOps (Tr.newKeyed ...) (clsHdrOf hw stmt)` (eight header absorbs, `RunAbsHdr.lean` 96-101; `Tr.absorb` replaces the
+state by `H ⟨key, absorbMsg ...⟩`, `ExecTranscript.lean` 102). `InstalledSampleOk R t0 s` contains
+`R.entry.transcript = some t0`, so `JDeployedSampleDet` (session 2) and `JDeployedSampleDetB` (session 6) require, at
+EVERY oracle `G`, `clsStart ... = Tr.newKeyed ...` (machine-checked: `SealedFreshS.oldT0_forces_eq`), i.e. equal
+oracle answers at the last header absorb's query and the start query: false at any `G` separating the two (paper; the
+two queries differ). So `jDeployed_complete_fresh` / `_freshB` had an unsatisfiable `hDet`. Fixed in `SealedFreshS` at
+`dT0S := clsStart ...` (`runDataAt_transcript` by `rfl`; `dT0S_key`: same key, so every `t0.key` premise is unchanged).
+The old theorems should be read as superseded by `jDeployed_complete_freshS` / `jDeployed_complete_S`.
+
+### `jDeployed_complete_S`: the exact premise list
+
+`Complete (classifyModelP R) (jDeployedShieldProtocol Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB) εcTarget`
+(refusal `≤ 2^-40`), premises:
+
+| premise | kind | status |
+|---|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, `rJ tJ rB tB` | public instance data | `cfg`, `dBase` unpinned |
+| `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | the statement relation's run shape | public facts of `R` |
+| `hPins : JConfigPins cfg` | public config | to be pinned (below) |
+| `hPads : BasePadsOk dBase` | public base draws | to be pinned |
+| `hCur : ∀ tok v hv G cs, HonestCursorJ (dInst ..) (dT0S ..) (dSample ..)` | witness relation at reachable cursors | OPEN (item 3, plan below) |
+| `hTow : ∀ ..., TowerOkJK (dInst ..) (dT0S ..) (dSample ..)` | the one temporary input | tower lane |
+| `hTF : ∀ ..., TowerFactsJ (dInst ..) (dT0S ..) (dSample ..)` | witness and sampler facts | OPEN (item 2, not started) |
+| `hFresh : ∀ tok v hv, JDeployedSqueezeFreshS ... False` | ROM data-flow fact | OPEN (item 4, not started) |
+
+Fields of `cfg` (and `dBase`) a config export must pin: `cfg.baseEntry` (`EntryFlags`: rulings built, tier ok,
+`minBits ≤ floorBits`, `blockCount = 26`, fits NTT, tables ok, joint), `cfg.key` (`isSome`), `cfg.R₀`
+(`inputLayoutOk`, `outputLayoutOk`, `load k = some pub ∧ stageOk k pub` and `layoutOk k` for `k < 26`),
+`cfg.P₀` (`inRow`, `ioIn`, `ioOut`, `outRow` in the installed 32/34 pattern; `embeddingFold = embFoldL R.inp`;
+`statement = R` is already `cfg.hStmt₀`), `R.inp.V = 131072`, `dBase.joint.sourcePads` (length `rows·pads`,
+canonical), and for item 4 `cfg.domain.length ≠ 35`.
+
+### Item 3 (`HonestCursorJ`): what is left and how
+
+1. `LoopArithmetic` (per stage, at the reachable start cursor): by `edgeArith_of` + `slotSum_priv` /
+   `slotSum_standalone` it is, per slot and reachable cursor: (i) `IndDegLE (slotD) (jF ...)`; (ii) a standalone
+   slot's circuit polynomial has zero cube sum; (iii) a host slot's hosted identity; (iv) non-host definitions have no
+   hosted entries. Route: J's `slotPolynomial` at an unselected slot IS `HonestShield.slotPolyK` with `cs` = J's
+   `readTable` assignment, which equals the legacy `incCs` / `outcCs` on `.a`, `.h`, `.inp` (`claimSem` of `tabMat`
+   at the same row counts) but sends `.out` to `0`. So the legacy arithmetic (`inc_slot_step`, `outc_slot_step`,
+   `blkU1_slot_step`, `blk*_slot_indDeg`, `*_cubeSum`) transfers to unselected slots given (a) the mask bridge
+   `committedMaskWords U (mkMTable ..) = mRowKOf ..` and (b) `cs` agreement on the tables each slot reads. Selected
+   slots need the plane bridge: `evalPlaneTable (sourcePlane prepared site) p point` = the legacy boundary table's
+   claim value at the point. Blocks read `readBlock` (`BlockSources.readLogical` on `SourceWords`), a second bridge
+   to `blkU1TAData` / `blkU1THData`.
+2. Cursor facts at selected slots: `take` succeeds (the scheduled site), `checkSelected` (`terminalFor` on the plane),
+   `pushAll` on the census.
+3. Post-loop: `mTrue` (legacy `IncAccInv`'s `M` clause with the mask bridge), `ClaimTrue` (claims carry
+   `readTable` values, true by construction), lengths, audit / grouping (legacy `groupZclaims_*`), the block's
+   `openingInput`.
 
 ## Log
 
@@ -302,3 +373,4 @@ same 28-cursor site budget as before: `site_budget_le`). Premises:
 - Session 4: `ddaba755c` BlockTowerSize + BlockEncodeHonest (sj8-g10); `5fc20281d` root imports; `540b08c4f` OutEncodeHonest (sj8-g11); `090ecb24c` root import.
 - Session 5: `710d430cc` HonestTowerInput + OutRetainedHonest + JStagePublicFacts (sj8-g12); `027218216` HonestDetOkB + InCoverB1 + InCoverB (sj8-g13); `cd6385559` root imports; `dcab0a51d` BlkCoverB1 + BlkCoverB, `416e0e224` root imports (sj8-g14).
 - Session 6: `8e0246425` HonestTowerInputK + `efecf75b0` root (sj8-g15); `efd8bd887` HonestTowerFacts + OutCoverB1 + OutCoverB, `28c6d4e03` root (sj8-g16); `09fe3d01c` BlkCoverK + SealedCoverB + SealedFreshB, `a5ef1a781` root (sj8-g17).
+- Session 7: `f75e413fd` HonestSampleData + `c74d076d8` root (sj8-g18); `7394189b7` SlotArithJ + `a5e342d29` root (sj8-g19); `4618aae3b` CursorJ + SealedFreshS + `e9bfc572c` root (sj8-g20 failed on the module name; sj8-g21 PASSED).
