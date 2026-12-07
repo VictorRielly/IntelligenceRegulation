@@ -1247,6 +1247,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeHonest
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerNtt
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerColumn
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerFoldEnd
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerLaterK
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerLater
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
