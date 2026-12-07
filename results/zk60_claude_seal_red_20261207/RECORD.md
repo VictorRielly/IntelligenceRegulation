@@ -1590,3 +1590,78 @@ see `q`); the natural construction (public tags, a statement-reading replay) mee
 1. Constructors (with J7/J7b): `J7CensusAS` at S (twin of v1's census-data constructor, if one exists; else from
    `CenCenTSJ.J7CensusTS` fields lifted uniformly in the statement), and the pin `hXf`.
 2. Optional: `BridgeH/Run.jrun_knowledge_H` at `LC` (not on the path).
+
+## Session 25 (the coordinator's reassignment: construct `cd` at S, post `Xf`/`hXf`, restate the final theorem)
+
+Merged `claude/seal-j7c` (fast-forward to `7ce2b78f5`; it contains `claude/seal-j7` `a8f01d07b` and `claude/seal-j7b`
+`4b9ba368b`); the main line had nothing new.
+
+### FINDING 25: `CenAS.J7CensusAS.hEv` is FALSE at S (so `cd` cannot be supplied as stated)
+
+`hEv : ∀ s G, (iRL lrV2 (Vs s) (Ics s) G).evalClaims = jEvalClaims` asks a FUNCTION equality. S's run steps
+(`FamLJ.iRL` = `adaptR (runStepsR …)`) read the wide claims through the executable projection
+`WideExec.projectWide` (`rfl`), which refuses a well-formed census whose records are not at their own sites while
+`jEvalClaims` accepts it. Proved: `CenOpAS.projectWide_ne_jEval` (the reversed 54-site fixture: `projectWide = none`,
+`jEvalClaims ≠ none`), `CenOpAS.evalClaims_ne`, `FinalCSJ2.evalClaims_ne_S` (for every `cfg`, `hL20`, `s`, `G`). The
+same holds at v1 (`WireVerify.runSteps.evalClaims := projectWide`): `TwinJTR`/`TwinJTB`'s `hEv` fields and
+`CenA.J7CensusA.hEv` cannot be supplied either. Fix (taken): the link reads `hEv` only at an accepted trace's
+`heval`, so the accept direction suffices (`hEvA`, discharged at S by `projectWide_accept`: `FinalCSJ2.evAcc_S`).
+No constant change.
+
+### Gated sred-g40
+
+Gate sred-g40 PASSED (NONVACUITY OK 743, AXIOMS OK 1476 modules / 52,637 declarations; output SHA-256
+`9938f53f7a5f8f182197a67da26f1cd32333c0996e16ce6f2fe29fd8acfe7229`), commit `f30b7c382`, root imports `81c1611c2`
+(root builds, sred-b68).
+
+
+- `JRunSoundClosure/CenOpAS.lean`: `cardK_of_bij` (`|K'| = gP²` from `hbij`, via `Nat.card`), **`hlink_ASa`** (the link
+  with `hEvA`), **`J7CenOpS`** (`J7CensusAS` minus its public fields; `tg`, `kJ`, `nL`, `PreOC` are parameters),
+  **`J7CenOpS.bound`** (`J7CensusAS.bound`'s bound, same terms: no constant change), the FINDING 25 lemmas,
+  non-vacuity (accept direction on the indexed fixture; failure control the reversed one).
+- `JRunSoundClosure/FinalCSJ2.lean`: `tgS cfg := cfg.P₀.towerTags`, `kJS cfg := cfg.P₀.jointKey` (pins `rfl`, NTT log
+  `21` `rfl`), `evAcc_S`, `evalClaims_ne_S`, **`XfS`**, **`cenSU_le2`**, **`jDeployedSU_knowledgeSoundF2`**.
+
+Discharged in `J7CenOpS` (no longer premises): `hcardK`, `hU` (from `vd`), `hL384`, `tg`/`kJ`/`nL` and `htg`/`hkJ`/
+`hnL`, `hEv`, the fifteen code fields (`LaterCodeJ.ljCodeJ` at `ljRad`, `B = A = 2^codeLog`), `hcap`/`εmax`/`hεmax`
+(`hcapJ`, `εmax = capLJ·2^-128`), `hntt` (`18 ≤ 21`), `XoCen`/`hXoB` (`XoCen := False`, `prH False = 0`; `hFCen` now
+must hold on EVERY accepting run outside W2 goodness, as the J7 lane's plan had it).
+
+`Xf` posted: `FinalCSJ2.XfS Lq hL20 R cfg U PreOC s0 A := xJS U (tgS cfg) (fit64S hL20) (fitRS hL20)
+((aProj s0 A).bind PreOC)`; with the bundle at `Xf A := XfS … PreOC A`, `hXf` holds by `rfl` (gone from the theorem).
+
+Premise list of `FinalCSJ2.jDeployedSU_knowledgeSoundF2`:
+
+| premise | class |
+|---|---|
+| `Lq`, `hL20`, `hL64`, `R`, `hR`, `hWeights`, `hIn`, `hOut`, `cfg`, `dBase`, `rJ tJ rB tB` | public fact / configuration |
+| `hdom`, `hp`, `hcan` | public pins / accepted premise |
+| `K'`, `U`, `hbij` | public fact (field) |
+| `π`, `vOC`, `s0`, `b4f`, `hPb` | parameters / bundle pin |
+| `PreOC` | ONE replay function (no query bound) |
+| `vd : ∀ q A, … → J7DataTQG (laterChainR lrV2) … (XfS … PreOC A) …` | bundle (J7 / J7b / J7c) |
+| `co : ∀ q A, … → J7CenOpS … (tgS cfg) (kJS cfg) 21 PreOC (aProj s0 A) q` | open census data |
+
+### Why `cd` is not constructed this session (the open fields of `J7CenOpS`)
+
+No census data exists anywhere in the tree, v1 included (every v1 theorem takes `J7CensusT`/`J7CensusA` as input;
+the J7 lane's record lists it as never started: no `PreOC`, no joint `JFirst`, no census window `WdCen`, no `hFCen`).
+The open fields, in four groups:
+1. Replay (`PreOC`, `qPre ≤ 2^25`, `hPre`, `hPre_no_trace`, `hPreM`, `hPreW`): a statement-reading replay of the run
+   verifier through OUT-C returning `(tr2, root, wc, fr)` (base: `VSing.vSingOC` / `RepOC.jcRepOC`), with `hPreM`
+   against every `RunTrace`. RISK: `qPre ≤ 2^25` is `FirstJointJT`'s budget; the run's replay count `bVJ` is not
+   evaluated. A transcript-only replay is needed if `bVJ > 2^25`; if even that exceeds `2^25` the first-rung units
+   move (would be FOR VICTOR).
+2. The joint tower's first rung as a `JFirst` (`Jc`, `a₃F`, `labF`, `mw`, `tsOf`, `hp`, `heF`, `hm2`, `ht0`): a joint
+   twin of the block tower's `FirstJ.jfJL`.
+3. The census window: `WdCen := WdTwJ.wK2 …` (`IsLWinK2` by construction), `chsCen` as `CBFor2.chsW`
+   (`hchs`, `hℓ`, `hnV`), heads `hdCen` from the decoded joint frames, `hBle : BCen ≤ 2^25` units (J7's estimate
+   `3.5·10^6`-`1.6·10^7`, unproved).
+4. The later facts provider: `Vx`, roots, `TV`, decoders `dVr … dMn`, and `hFCen` (`LaterFactsES` on every accepting
+   run outside W2 goodness: first-rung values, chain split `hτC`, window positions, Merkle query coverage).
+
+## Plan for the next session (replaces the session-24 plan)
+
+1. Count `bVJ` at S (or a transcript-only replay's count) against `qPre ≤ 2^25` first: it decides group 1's design.
+2. Group 3 (window, `hchs`/`hℓ`/`hnV`, then `hBle`), then group 2, then 1, then 4 (`hFCen` last: it reads all).
+3. Then `co`'s constructor and the final theorem with premises public + `vd` only.
