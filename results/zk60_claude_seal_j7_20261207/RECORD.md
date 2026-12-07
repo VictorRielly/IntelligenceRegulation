@@ -102,12 +102,68 @@ units per round (`capLk_slack`, `lkSizeJ_cap`). Using the exact cap `35153257` w
 `26·3·2621440 = 204472320` and `runQ` by `2621440` (`56×` in the constant): `εJT`'s constant about `6677199338`
 units (`2^-95.36`) and per-query `40803728`. Not applied: ConstJ is an existing file.
 
+## Session 3
+
+Merged `claude/seal-red` (`JExtractX`, `JConfigPin`, gated sred-g3) at `d19bf3d34`; the main line had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `835ccbed6` | `JRunSoundClosure/ForestJT.lean`, `JTowerSound/CtInWR.lean` | sj7-g7 PASSED (1313 modules, 499 witnesses) | `f0545286eaef9126669fbb4bb4c22fd6e2a18579e6ce983128c4f44cad425b71` |
+| `84a686315` | root imports of `ForestJT`, `CtInWR` | root builds | |
+| `fb5d54ee3` | `Stages/KnowJTR.lean`, `Stages/KnowJTDR.lean`, `Stages/CenDataJTR.lean`, `TwinJTR.lean` | sj7-g8 PASSED (1317 modules, 503 witnesses) | `0ccf789586516c135df87f6663f738e04db8dff6a270eb84e31371c5f6a71e21` |
+| `0b4b3c48f` | root imports of the four twins | root builds | |
+
+### Finding (05:15Z): `hcovL` at `ctInW … (cr k)` cannot be supplied at J
+
+`RunFSLog.parRoot` returns the ROOT of the traced run chain. J's run is one transcript (`vOCJsF = vSingOCF`, one start;
+`rtJ` puts every block's run kinds on `cR`), so `parRoot = some cR` for every block, and `ctInW … (cr k)` with
+injective `cr` fails for the 25 blocks with `cr k ≠ cR` whenever their tower chains have a covered step. Affected:
+`J7FixedStmtVerifyData`, my `J7FixedStmtVerifyDataT`, `FinJ4F`'s `ctInW` variants, `KnowJT` / `KnowJTD` / `CenDataJT`'s
+closed theorems. Option (b) (no split) would raise the replay charge on the 26 tower chains about 26-fold (about
+`1.5·10^10` units, above `2^33`), breaking the `2^-95` budget. The coordinator ruled option (a).
+
+### Option (a), done (gate sj7-g8)
+
+- `CtInWR.ctInWR C toT iP iA f lbl cR lo hi k`: the traced run chain has root `cR` and length in block `k`'s span
+  `[lo k, hi k)`. `ctInWR_disj` / `ctInWR_wdCT_disj` from the ordering `hrg : k₁ < k₂ → hi k₁ ≤ lo k₂`;
+  `ctInWR_cov` is `ctInW_cov` at `cR` with the one added premise `lo k ≤ |τr| < hi k`.
+- Twins through `FinJ4F.jrun_JH4F` (generic in `ctP`): `KnowJTR.jrun_JH4F_closed_cen_unitsR`,
+  `KnowJTDR.jrun_JH4F_closed_JTR`, `CenDataJTR.jrun_JH4F_closed_JTcR`, `TwinJTR.J7FixedStmtVerifyDataTR` (fields `lo`,
+  `hi`, `hrg` for `cr`, `hcr`; `hcovL` at `ctInWR`), `TwinJTR.jDeployed_verifyH_closed_JTR_le` (`≤ εJT qa`, the
+  constant unchanged at `2^-95.289`), `TwinJTR.jDeployed_knowledgeSound_JTR` (same `hStmtReduce` / `hExtractSound`).
+- The reduction lane should consume `TwinJTR.J7FixedStmtVerifyDataTR` and `jDeployed_verifyH_closed_JTR_le` instead of
+  the `TwinJT` ones (same interface otherwise).
+
+### `ForestJT` (gate sj7-g7)
+
+`JRootT` = `run | tower | anchor | plan`; `stT key domain hL kO h64` (run `(key, startMsg domain)`, tower
+`(some kO, startMsg firstOpeningProfile)`, anchor `(some kO, startMsg "b6b-source-bat-outer-anchor")`, plan
+`(some kO, startMsg "b6b-native-tower-plan")`); `stT_inj` (needs `key ≠ some kO`; at J `keyJ_ne`), `stT_hst` (needs the
+run domain's `hs`, which `JDeployedStmtRelParams` carries), `KsT key kO` (run key and `K_open`; `ksT_J`: inside
+`KeySepJ.jKsJ` at J's pins), `forestJT`, `rootT_*` (the five distinctness facts). No block root exists.
+
+## 2'. `J7FixedStmtVerifyDataTR` at J: field status
+
+Constructed or constructible from gated pieces: `ι := JRootT`, `st`, `hinj`, `hst`, `Ks` (with `key = some litRunJ`,
+`kO = litOpenJ`), `cR cT cA cP` and `hRT hAR hAT hPR hPT` (`ForestJT`); `hrg` for any ordered spans; the census code
+premises and `hcap` (`LaterCodeJ`); `hεmax` and the later caps (`ConstJT`).
+
+Open:
+- `lo`, `hi` at J: block `k`'s run-chain span, and for `hcovL` the fact that block `k`'s bind state (the anchor's
+  absorbed run state) is reached at a run-chain length in `[lo k, hi k)` (from the run's operation counts:
+  `vSJ_ops_length`, the header and slot counts per block).
+- `Wd` (WdJT) and everything reading it: `he`, `hround`, `hstab`, `hdis`, `hwin`, `hpfx`, `hcovL`, the twelve covers,
+  `hRw`, `hRbud`, `heFst` / `heLat`, `hTwF` / `hTwL`. Note: the stage windows' `IsStLkWin` / `IsStSDWin` read the run
+  prover `Ap`, so `Wd` is built per adversary (as the bundle already is).
+- the replay heads (`hR_hd …`, `hposN`, `hrep`), `hBr`, `hcsIO`, `hSide`, the census structure's `PreOC` facts, `Jc`,
+  `WdCen`, `hFCen`.
+
 ## Plan for the next session
 
-1. `ForestJT`: the forest roots at J (`ι`, `st` from the run, tower, anchor and plan keys and domains; `KeySepJ`),
-   `hinj`, `hst`, the distinctness facts.
-2. `WdJT`: the concrete `Wd` by cases on `JWin5`, each window the kind's data equations (block kinds from
-   `CBBRB` / `CBBURB` at J's ranges `vSJ_ops_length` and the window cores' sub-protocol lists; tower windows from
-   `LaterKWin` / `FirstCtAsm`; stage windows from `WinStL` / `WinStS` / `CBOut`; census from `IsCenWin`). Then `hroot`
-   by `rfl`, `he` / `hround` / `hstab` per kind (`bRB_e`, `bRB_round`, `bRB_stab`), `hdis` (`CBForest.hdis_of_ranges`).
-3. The covers, `hwin` / `hpfx` (`FinJ4F.hpfx_of_runHd_rb`), then the charges (`hRw`, `hRbud`, `hTwF`, `hTwL`).
+1. `WdJT` by kind group, each sub-file at most about 800 lines: (i) census and the run-root block kinds (`M`, `Lk`, `Sc`
+   via `CBBRB.IsBWinRB`; `Rel`, `IO` via `CBBURB.IsBUWinRB`) at `cR` with `kB := key`, `domain := cfg.domain`; (ii) the
+   stage windows (`WinStL.IsStLkWin` / `IsStSDWin` at `CBGrd.gOps`, OUT-C's `CBOut`); (iii) the tower kinds at `cT`
+   (`LaterKWin.IsLWinK` with `kB := some kO`, `domain := towerDom`; the first-rung and bind windows from
+   `FirstCtAsm` / `BindWin`). Each kind's `WinOK` from `CBWd.winOK_*` gives `he` / `hround` / `hstab`.
+2. `lo` / `hi` at J and the bind-position fact, then `hcovL` from `CtInWR.ctInWR_cov`.
+3. The covers and charges (`hRbud`, `hBle`) from the windows' round lists.
