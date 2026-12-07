@@ -197,3 +197,90 @@ folded imaginary pad parts at all `Q` coefficients, which the model view does no
    the session). Design unchanged (section 2); a generic layer first (`TOC.toOC`, tagged `bind`, refusal-free total
    `obind`/`ebind`, fresh-count positions), then per-site tags: about 1,500-2,500 lines over the pOC parts.
 3. Items 3-4 (`FM`/`expSpec`, `D2`/`build`/`hdecomp_some`): as in section 2, after 1 and 2.
+
+## 5. Session 3: (B') integrated, the generic tagged-program layer
+
+Merged `claude/seal-priv` (privacy A's QL parts 10-13, gates spriv-g23/g24); merge commit `820798d01`, gate `sb1-g8`
+PASSED (AXIOMS OK 1306 modules / 48181 declarations; log SHA-256
+`c69b79c395268b933eaa16996e9bb606a22eee21831d36b008218884a77a79e6`).
+
+### 5.1 Risk check before D1 (passed)
+
+The first-rung data are base-valued in S and in the deployed code, joint terminals included:
+- S: the joint source is the plane message, each site's mask pair as TWO base cells (`ShieldSample.prepare`:
+  `((pair i).c0, (pair i).c1)`, flattened by `packOwned`), and the unused fill; all mapped by `Fp2.fromBase`
+  (`CommitTotal.jointSourceRowsOk` checks `c1 = 0` on data and pads). The first-rung pads are `idealBaseWords` of the
+  coins (`DeployedV2.jInstallSourcePads`), i.e. `basePad`.
+- Deployed code: `SourceSchedule` draws each site mask as `[coins.base(), coins.base()]`, `pack_owned` flattens them
+  into the `Vec<Fp>` message; the joint `prove_first` reads words and pads by `Fp2::from_base`; block A/H sources are
+  `Vec<Fp>` likewise.
+
+### 5.2 (B') at Level 1 (`B1L1Base.lean`, gate sb1-g9, commits `29922042c` + root imports `98e67ee95`)
+
+- `base_of_coset`, `baseDom_of_cosetRung`: a coset domain with a base shift and order `2^k` (`k ≤ 32`) is base-valued
+  (via `rootFp_isPrimitiveRoot`), so the base domain `basePadChain_lawHides` needs is DERIVED, not a new premise.
+- `padsCoinsVia`, `basePadStage_shift_fill`, `basePadTower_with_first_fill` (twin of `tower_with_first_fill`).
+- `jExec54_boundaryTowerB_law_eq`, `jBlockTowerV2B_law_eq`; **`JNativeL1DataB`** (as `JNativeL1Data`, but
+  `cosetHb : GF` and `buildJ`/`buildB` return base matrices `JJointBaseData`/`JBlkBaseData`), its view (same type
+  `JNativeL1View`; first-rung coins through `padsCoinsVia basePad`), **`jNativeL1B_law_eq`**,
+  `jNativeTwoLevelB_law_eq`, `jNativeTwoLevelSaltB_hHV`.
+- Fixture `toy_tower_fill_law_eq` (two base rows, same claim, equal `(fill, deployed view)` laws); failure control
+  `toy_UDom_not_base` (a `U`-shifted domain is not base).
+- `B1Witness`: `D1` at `JNativeL1DataB`, `σ` removed (`π = jSaltCoinsEquiv`); same conclusion
+  `jDeployedS_zkL_and_sem_d63_b1`.
+- Gate sb1-g9 PASSED (AXIOMS OK 1307 / 48232; log SHA-256
+  `098869ca12fa4bfb49ff5f45f030bf8c16d01f1722dea97d141bdd26119c8169`); files unchanged across the gate
+  (`B1L1Base.lean` `d73cf3773bbeeb5d61eb20ac08b7a318df7a4123055e11d4cb77f353bd7b7192`, `B1Witness.lean`
+  `544b0109d8466dd1f8fd077a1b38fa62139a3c28e1619703bc1cdcbaf7944d1e`).
+- Obligation left for `D1` at J (item 4): construct `JNativeL1DataB` from S's source rows (`buildJ` = the packed joint
+  source as a base matrix; `hclaimJ` from the joint claim), with `cosetHb = 7`.
+
+### 5.3 The generic tagged layer (`B1TOC.lean`, gate sb1-g10, commits `7612e506e` + `54571e1d0`)
+
+`toOC` (forget tags: `toOC_run`, `toOC_queries`, `rlog_sublist`, `rlog_length_le`); `bindC` (continuation gets the
+fresh count: `run_bindC`, `rlog_bindC`, `alog_bindC`, `rlog_bindC_pos`, `bounded_bindC`, `honest_bindC`,
+`mrun_bindC`, `WFC`/`wf_bindC`); total binds `tobind`/`tebind` (`tobind_run`, `toOC_tobind_run` = `QLBase.obind`'s
+run, `tobind_bounded` same budget `a + b`, `rlog_tobind`: fresh points independent of the refusal). Fixture: commit +
+re-query by position, two points at an accepting and a refusing oracle; failure fixture: the stopping bind has 1 vs 2
+points. Gate sb1-g10 PASSED (AXIOMS OK 1308 / 48310; log SHA-256
+`aab5bfc9198eabbca0833fe6e6accefe529a528b77a3b92fcb1d50ecf231762e`; file SHA-256
+`3d5dfa49c21bfc43c451be43fc478a39f85ec3a9a151f5932216e1691d8d04fc`).
+
+### 5.4 Fresh commits and re-queries (`B1TOCFresh.lean`, gate sb1-g11, commits `8806771b7` + `f6c256942`)
+
+Key simplification found: privacy A's `pOC` commits each tree ONCE and reads openings from the stored levels
+(`QLTree.readPath_treeLevels`), so the prover's own commit parts ask each query once: their tagged twin is just
+`ofOC` (every query fresh: `toOC_ofOC`, `rlog_ofOC`, `honest_ofOC`, `wf_ofOC`, `ofOC_bind`). Only the prover's re-run
+of its own verifier (QL parts 6, 9, 10, 12: `replayOC`, `verifyBaseOC`, the joint and block verifiers) needs `again`
+tags: `reask p q` (`honest_reask`: honest iff the `p`-th fresh query is `q`). Positions: `ocMap_queries`, `qbOf`,
+`ocMap_hq_getElem`, `ocMap_hq_length` (in a map of fitting hash queries, element `i` is at position `i`). Fixture: a
+two-point commit and a re-query by position (honest, model run = real run); failure fixture: the re-query named at the
+wrong position is not honest. Gate sb1-g11 PASSED (AXIOMS OK 1309 / 48352; log SHA-256
+`ba6f6206cdb71f3d9a59c9394b735756d147d7be2558cbde0289a39141fa89b8`), file unchanged across the gate.
+
+### 5.4a Tree-commit positions (`B1TOCTree.lean`, gate sb1-g12, commits `894b1e0ee` + `2a79d38b2`)
+
+`lvlOff` (parents on the stored levels below `ℓ`), `levelUpOC_queries`, `levelUpOC_length`, **`treeLevelsOC_length`**
+(the commit asks every parent once: `lvlOff lv n` queries), **`treeLevelsOC_getElem`** (the query at
+`lvlOff lv ℓ + i` is the node query of children `2i`, `2i + 1` of stored level `ℓ`), `treeLevelsOC_run_head`. Fixture:
+a two-level tree over four leaves (3 queries; position 1 = parent of leaves 2, 3); failure fixture: that position is
+not the first parent when the leaves differ. File SHA-256 `36c55ffdc42d69f7bd9baec683801b574decdba9ebcec5dc77d70a9c2d29fba3`. Gate sb1-g12 PASSED
+(AXIOMS OK 1310 / 48379; log SHA-256 `799436e9a9979e2aabb035fc0f2f8dfb6ef5387e87599be1702b5d39d5ea5f5b`), file unchanged
+across the gate.
+
+### 5.5 Revised plan and estimate
+
+1. (B') integration: DONE (sections 5.2).
+2. Tagged pOC twin, remaining:
+   a. tree-commit positions: DONE (5.4a); still to add: the leaf `j` of a leaf rule's column loop (v2: one query per
+      leaf, `ocMap_hq_getElem`; v1: two) and the offset of the tree after the leaves in privacy A's commit parts
+      (`QLCommit`); about 100-200 lines;
+   b. tagged verifier pieces: `authOC` (leaf + path fold as `reask`s at those positions; honesty from
+      `readPath_treeLevels` = the commit's stored node inputs), then `laterColsOC`, `replayOC`, `verifyBaseOC`,
+      `laterChainOC`, the joint and block verifiers (parts 6, 9, 10, 12) and their transcript replays; about
+      700-1,200 lines;
+   c. assembly: the commit parts by `ofOC`, the verifier parts tagged, composed with `bindC`/`tobind`/`tebind`
+      following privacy A's driver (when it lands); `hrun`/`hbd` from `toOC_tobind_run`, `tobind_bounded`; about
+      300-500 lines.
+3. `FM`/`expSpec` at J (selectors per site kind as in section 2): about 600-1,000 lines.
+4. `D2`/`build`/`hdecomp_some` at S, and `JNativeL1DataB` at J: about 800-1,500 lines.
