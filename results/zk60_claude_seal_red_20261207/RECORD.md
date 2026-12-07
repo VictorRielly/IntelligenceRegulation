@@ -1404,3 +1404,117 @@ too close to its limit to start `FarDepSJ` safely. Survey for it (read-only):
   Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity `hcan`. Note: `FarFactsS` takes `Ics`
   as a parameter, so the final theorem's `Ics` must then be instantiated at `icsDS` (a public contract), which J7b's
   bundle must use too.
+
+## Session 22
+
+Merged the main line (`3a06909a6`: `JDeployedConstsJ`, the J config export; root-import conflict kept both sides) at
+`e07748af6` and `claude/seal-j7` (record only) at `e478b6ec3`; `claude/seal-j7b` had nothing new.
+
+### Item 1 (gated sred-g36): `FarDepSJ`, `FarFactsS` at S's deployed configuration
+
+Gate sred-g36 PASSED (1535 source modules, 718 witnesses, AXIOMS OK 1451 modules / 51,907 declarations; output SHA-256
+`ba0a970fecaa9a397f631b6f15141b3c5e886d1d77a1bf5245f7792e5611191b`), commit `a87c7d9a7`, root import `f640b1a8f` (root
+builds, sred-b57). Then merged `claude/seal-j7` (`f530d388b`, sj7-g44: `BatFstJ` etc.) at `b4c23231b`.
+
+`JRunSoundClosure/FarDepSJ.lean`:
+- `viDS`, `pDS` (S's IN-C verifier `shdP_incVR lrV2 …` and profile at the deployed configuration), `pubAt_inputS`
+  (`rfl`); `rtIncGL`; **`icsDS hL20 cfg s : RtIncL lrV2 L (fun _ => viDS cfg) (fun _ => gIn (cfg.pubAt s)) (pDS cfg)`**
+  (S's deployed IN-C contract, `shdP_IinR` read at `gIn (cfg.pubAt s)`; `Ics` is fixed to it, posted for J7b).
+- `iRL_state`, `iRL_pos`, **`iRL_decodeIn`** (the rule-`lr` record's decoder is `InNdSJ.decInJS lo`'s run, any `lo :
+  LeafOC lr L`); `decOS`, `decOS_bounded` (`14,080`).
+- **`jRtIVL`** (`FarDepJ.jRtIV` at `iRL lr`, `hin` by `jInc_opsR`; generic in the leaf rule).
+- `shdP_K_card` (`Fintype.card shdP_K = gP^2`, through `Nat.card`); **`keySepS`**: `KeySep cfg.P₀.stageTag cfg.key`
+  from `cfg.hkeys` alone (the pinned v2 keys; `decide` on the literals): `KeySep` is no longer a premise.
+- `JHdrPinS hw` (shape, parameter line and chunk words are `JDeployedConstsJ`'s), `hdrLensS` (`88`, `2,469`, `56`),
+  **`hhf_of_pinS`** (`2,761 ≤ 2^20`); `hsDomS`, `startLenDomS`, `hs_of_domS`, `hL_of_domS` (the exported run domain
+  gives `hs` and `hL`).
+- **`farFactsS_dep`** (`FarFactsS` from `hL64`, `hhf`, `hcan`) and **`farFactsS_pin`** (from `hL64`,
+  `cfg.domain = jRunDomainBytes`, `JHdrPinS cfg.hw`, `hcan`). Count `1 + 8 + 2 + 14,080 + 2 + 602 = 14,695 ≤ 15,719`.
+- Non-vacuity: exported header fits at `2^20`, the count, `KeySep` at the pinned v2 tag/key; failure controls
+  `fx_keySep_fails` (run key = column key), `fx_hdr_over` (`2^11`).
+- Lean lesson: `rw [← Fintype.card_congr (Equiv.ofBijective _ shdP_hbij), Fintype.card_prod, ZMod.card]` ran past
+  32 GiB (killed twice); `Fintype.card_eq_nat_card` + `Nat.card_congr` + `Nat.card_prod` + `Nat.card_zmod` takes 13 s.
+
+So `ff` reduces to the public premises `Lq < 2^64`, the two pins (domain, header words; checked against the export)
+and `hcan` (the IN-C decoder's canonicity, accepted public premise). `KeySep` is discharged.
+
+Note (not a finding; for the coordinator): the export's `jStartMsgLen = 22 + domain_len = 96`, while the model's
+`startMsg domain = "hashline-v1/" ‖ domain` has `12 + 74 = 86` bytes (`startLenDomS`). Either the export counts a
+framing the model omits or the model's transcript start differs from the Rust's `Transcript::new`; worth a check by
+whoever owns `ExecTranscript` (it does not affect `hs`/`hL`, which are proved at the model's message).
+
+### Coordinator ruling J7b-2 (received this session): option (a), the lc-generic restatement is this lane's
+
+The bundle's per-block side (`BAcc`, `JBlockAcc`, `JAccW`, every `ev*`, `JcBrH`) is fixed to v1's block verifier
+(`towerVerify` with v1's `laterChain`). J7b defines `towerVerifyG`/`towerStepG`/`jBlockVerifyG` (later chain `lc` a
+parameter), `JBlockAccG`, `JAccWG`, `BAccG`, `ev*G`, `JcBrHG` in SB files and posts their signatures; NOT yet posted
+or gated at the end of this session. Survey of this lane's part (read-only): `BridgeH/Run.lean` (`jcEvB`, `JcBrH`,
+`jcNoEndH`, `jcCovB`, `jcCovI`, `jrun_knowledge_H`; `jrun_union` is event-generic and needs no twin), `RunG.lean`
+(`haccJG`, `jrunRelG`, `jrunClosedG`), `RunGBSJ.lean` (lines 111, 220, 365, 384 read `JcBrH`/`evFirst`),
+`BundleSJ.lean` (195 `hBr`, 229 `evFirst`), `FinalSJ.lean`. Each gains `lc`; the v1 instance by `rfl`.
+
+## Plan for the next session (replaces the session-20 plan)
+
+1. Merge `claude/seal-j7b` when its J7b-2 base objects are gated; then restate generic in `lc`: `jcEvBG`, `JcBrHG`,
+   `jcNoEndHG`/`jcCovBG`/`jcCovIG`, `jrun_knowledge_HG` (BridgeH/Run twin, own file), `haccJGG`/`jrunRelGG`/
+   `jrunClosedGG` (RunG twin), `RunGBSJ`/`BundleSJ`/`FinalSJ` twins (`J7DataTQG`, `jDeployedSU_knowledgeSoundG`) with
+   `_eqV1 : … (laterChain H) = v1 := rfl` checks; instantiate at `lc := laterChainR lrV2`. Post the new bundle type for
+   J7b/J7.
+2. FINDING 24 (adaptive census at S): `EvJointAS` (M-generic twins of `CenFjBadSJ.wideHit_badBindT_prob_le`,
+   `wideHit_badFirstT_prob_le` and `CenFjEvSJ.ev_jointS_prob_le` for a prover of any output type, exactly as
+   `EvJointA` does for v1, then `ev_jointMS_congr`, `ev_jointS_freeze`), `CenFirstAS` (`hFirstJ_AS`, `hlink_AS` from
+   `hFirstJ_inst_tightS`), `CenLaterAS` (`hLaterJ_AS` from `hLaterJ_instS`), `CenAS` (`J7CensusAS`, `.bound` at the
+   `aF … (aProj s0 A)` families of `FinASJ`). Expected added per-query term `u = 1` (v1's `CenA` adds `qa·u`):
+   `43,433,391 + 1 = 43,433,392 ≤ 2^28`; to be confirmed by the proved bound. ~1,300 lines, 2 sessions.
+3. The final theorem with `ff := FarDepSJ.farFactsS_pin …`, `Ics := FarDepSJ.icsDS hL20 cfg` and `hCen` from item 2;
+   premises then: public facts (incl. `Lq < 2^64`, the domain and header pins, `hcan`), the bundle, `tablesOk` if needed.
+
+Coordinator answer on the start-message note: the model matches the deployed code (`b"hashline-v1/" || domain`,
+`12 + domain_len = 86` bytes, `transcript.rs` `new` and `new_tagged`); the exporter's `22 + domain_len` formula is
+wrong and is being fixed by the export owner. `JDeployedConstsJ.lean` does not carry `jStartMsgLen` into any proof
+here; this lane keeps the model's `startMsg` (`startLenDomS`) and never pins it to the exported start-message length.
+
+## Session 23 (resumed by the coordinator; reordered: FINDING 24 first, the lc restatement when J7b gates)
+
+### FINDING 24, steps 1 and 2 (gated sred-g37)
+
+Gate sred-g37 PASSED (1543 source modules, 726 witnesses, AXIOMS OK 1459 modules / 52,005 declarations; output SHA-256
+`f3e54011492523314e4fd123def24de7a210f8a93fad9da6601c0a013f532932`), commit `433c5f79a`, root imports `3decb50b7` (root
+builds, sred-b59). Then merged `claude/seal-j7b` (`6396783cd`, sj7b-g2: `SBVer`, `SBBr`, the J7b-2 base objects).
+
+- `JRunSoundClosure/EvJointAS.lean` (twin of `EvJointA` at S): `jfCheckMA`, `Ev_jointMS` (`Ev_jointS` read through
+  `M = Adv.bind PreOC`; `ev_jointS_iff_MS` is `Iff.rfl`), `jfCheckMA_bounded`, `jfCheckMA_log`,
+  `wideHit_badBindT_prob_leM`, `wideHit_badFirstT_prob_leM`, **`ev_jointMS_prob_le`** (`ev_jointS_prob_le` for a
+  prover of ANY output type, same bound), **`ev_jointMS_congr`**, **`ev_jointS_freeze`** (reuses `EvJointA`'s
+  generic `advF`, `advF_bind`, `advF_bind_runLog`, `proverLog_bind_congr`, `wideHit_congrB`, `take_split3`).
+- `JRunSoundClosure/CenFirstAS.lean` (twin of `CenFirstA` at S): `aRS`, `aBTS`, `aJTS` (S's run record and towers at
+  the prover's statement; `AdaptRelJ.aE`, `aB`, `aI`, `aSegs` reused), `xJS` (`jointSrcVS` table of a composed prefix
+  computation), **`hFirstJ_AS`**: `Pr[RunAcc ∧ W2GoodJS ∧ some wide site false of xJS … (A.bind PreOC)] ≤
+  qa·fjQ·u + fjC·u` for `qa < 2^100` (pointwise `joint_first_of_runTraceS` + `jointFirstBad_sub_ev_jointS` at the
+  fixed statement, then `ev_jointS_freeze`; probability `ev_jointMS_prob_le` + `jointFirst_tight_le_q100`), and
+  **`hlink_AS`**. Named inputs as at v1 (`hPreM`, `hPreW` at every statement with `Vw2AS`, `hPre_no_trace`, `htg`,
+  `hkJ`, `hnL`). **The first rung adds no term** (v1's `fjQ`, `fjC`).
+
+### Lean lessons (also for the shared rules)
+
+- `rw [← Fintype.card_congr (Equiv.ofBijective _ shdP_hbij), Fintype.card_prod, ZMod.card]` for `Fintype.card shdP_K`
+  ran past 32 GiB twice (session 22); `Fintype.card_eq_nat_card`, `Nat.card_congr`, `Nat.card_prod`, `Nat.card_zmod`
+  took 13 s. Prefer `Nat.card` for the card of a concrete extension field.
+- A zsh unquoted heredoc (`<<EOF`) ran backtick spans in a Python patch as commands; use `<<'EOF'` and pass paths as
+  arguments.
+
+## Plan for the next session (replaces the session-22 plan)
+
+1. FINDING 24, step 3: `CenLaterAS.hLaterJ_AS`, the adaptive twin of `CenLatJSJ.hLaterJ_instS` exactly as
+   `CenLaterA.hLaterJ_A` is of `LaterJointJ.hLaterJ_inst` (families `aE`/`aRS`/`aB`/`aI`/`aBTS`/`aJTS`/`aSegs`;
+   `advF A = Ar.bind (ret ∘ fk)`; `hAccF` by `simp only [RunAcc, advF_run]`; `joint_later_of_runTraceS` at the
+   prover's statement; `htg`, `hnL`; `hF` stated at the adaptive run).
+2. Step 4: `CenAS` (`J7CensusAS`, `.bound` via `jopen_bound` of `hFirstJ_AS`, `hLaterJ_AS`, `hlink_AS`, in the q100
+   later-rung form of `QUnitsJ.laterJ_units_q100`); evaluate the added per-query term u (v1's `CenA` adds `qa·u`, so
+   u = 1 is expected: `43,433,391 + 1 ≤ 2^28`); then restate at `FinASJ.aF … (aProj s0 A)` (`Vs := cfg.pubAt`,
+   `Ics := FarDepSJ.icsDS hL20 cfg`) so it discharges `FinalSJ`'s `hCen` (target `εCenJ q`, or `εCenJ q + q·u` with
+   `foldSU` re-proved at `43,433,392`).
+3. The `lc`-generic restatement (ruling J7b-2): J7b's base objects are gated and merged (`SBVer`: `LaterCh`,
+   `towerVerifyG`, `jBlockVerifyG`, `JBlockAccG`, `BAccG`, `ev*G` with `LC : (HIn → Dig) → LaterCh`; `SBBr`: `JcBrHG`,
+   `jcEvBG`, `jBr_of_hdrG`, `iBTL_eqG`); restate `BridgeH/Run` → `RunG` → `RunGBSJ` → `BundleSJ` → `FinalSJ` over `LC`.
+4. The final theorem with `ff := farFactsS_pin`, `hCen` discharged, `lc := laterChainR lrV2`; post the premise list.
