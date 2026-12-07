@@ -399,3 +399,20 @@ Finding 8 listed `InSat`, `OutSat` among the values fixed before the prover. At 
    `ev := jcsEv`, `b4`, `π`, `ix`, with `InSat := fun G => jcsInRel … tokA (xJ …) G`, `OutSat` at the prover's verdict,
    `hCen` from `J7CensusA.bound` (`hPreM`/`hPreW` named), `hJrel` from `hJrel_deployedL` + `jInSat_toL`/`jOutSat_toL`.
 3. The final theorem (item 3) at `jDeployedShieldProtocolU` once 1 and 2 are in.
+
+### Session 5, part 2: the log-replay block prover (coordinator ruling, option (a), on the J7 lane's `b4.A` finding)
+
+`JRunSoundClosure/JrelLogBJ.lean` (gate sred-g10):
+- `b4` splits into `b4F` (fixed before the prover; its `A` is overwritten), `V` (the verifier replay at the statement
+  and frames, so `A.bind V` is `AsmInst.runP A V`) and `fOut k` (the block's output map), all fixed before the prover.
+- **`b4Prv b4F V fOut A`** (the bundle's, per prover): block prover `(A.bind V).bind (ret ∘ fOut k)`;
+  **`b4Prv_run`**, **`b4Prv_log`** are the covers' `hrun`, `hlog`.
+- **`b4Log b4F V fOut log o G`** (`Jrel`'s, per run): block prover `jLogReplay` of `log ++ ((V o).runLog G).2`
+  returning `fOut k ((V o).run G)`; **`b4Log_runLog`**: at the prover's log and output it has `b4Prv`'s run and log
+  at `G`.
+- `bcu_brt_congr`, **`jrelD_congrA`**: `JRelD` reads a block prover only through its run and log at `G`.
+- **`JrelJB`** (`JrelJL` at `jb4Base (b4Log …)`), **`hJrel_deployedB`**: the `hJrel` bridge from the bundle's
+  `jb4Base (b4Prv b4F V fOut (aProj s0 A))`.
+- The shape was posted to the coordination log for the J7 lane before the gate.
+
+`InSat`, `OutSat` stay fixed before the prover in the log-read form of finding 12 (`InSatL`, `OutSatL`).
