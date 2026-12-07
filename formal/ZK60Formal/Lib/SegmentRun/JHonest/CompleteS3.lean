@@ -72,12 +72,18 @@ end Deployed
 
 /-! ## Non-vacuity -/
 
+/-- Non-vacuity: the module's statement, plus the OUT-C slot schedule `(m, k, d)` as the concrete fixture
+(every scheduled slot has degree `≥ 1`); failure control: past the schedule the degree is `0`. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample), TowerOkJK P t0 s
+  Fixture := List (ℕ × ℕ × ℕ)
+  premises L := L =
+    [(12, 1, 2), (12, 1, 4), (1, 1, 3), (12, 1, 2), (12, 1, 4), (12, 1, 5), (12, 1, 3), (12, 1, 2)]
+  honestAccepts L := (∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample), TowerOkJK P t0 s) ∧
+    (∀ i < L.length, 1 ≤ (L.getD i (0, 0, 0)).2.2) ∧ ¬ 1 ≤ (L.getD L.length (0, 0, 0)).2.2
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, TowerBlockTower.towerOkJK_holds⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, ?_⟩
+  refine ⟨TowerBlockTower.towerOkJK_holds, ?_⟩
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.CompleteS3

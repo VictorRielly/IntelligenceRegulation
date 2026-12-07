@@ -361,14 +361,22 @@ theorem blk_loopErr_coverB (P : NativeWiring.ShieldInstance) (t0 : Tr) (k : Fin 
 
 /-! ## Non-vacuity -/
 
+/-- Non-vacuity: the module's statement, plus the block slot schedule `(m, k, d)` as the concrete fixture
+(every scheduled slot has degree `≥ 1`); failure control: past the schedule the degree is `0`. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample),
-    HonestSampleDetOkB P t0 s → ∀ k : Fin blocks,
-      MHonest shdP_U (algebraMap GF shdP_K (rootFp 9).toGF) (s.middle k).mask 23
+  Fixture := List (ℕ × ℕ × ℕ)
+  premises L := L =
+    [(19, 1, 4), (19, 1, 4), (7, 1, 3), (14, 1, 4), (19, 1, 3), (12, 1, 2), (12, 1, 2), (12, 1, 2), (10, 2, 3),
+    (10, 2, 3), (12, 1, 2), (12, 1, 2), (12, 1, 2), (14, 1, 2), (19, 1, 5), (19, 1, 4), (17, 1, 4), (19, 1, 4),
+    (21, 1, 5), (14, 1, 3), (14, 1, 2), (19, 1, 2), (19, 1, 2)]
+  honestAccepts L := (∀ (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeWiring.NativeSample),
+      HonestSampleDetOkB P t0 s → ∀ k : Fin blocks,
+        MHonest shdP_U (algebraMap GF shdP_K (rootFp 9).toGF) (s.middle k).mask 23) ∧
+    (∀ i < L.length, 1 ≤ (L.getD i (0, 0, 0)).2.2) ∧ ¬ 1 ≤ (L.getD L.length (0, 0, 0)).2.2
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, fun _ _ _ h k => h.hBlkMHonest k⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, ?_⟩
+  refine ⟨(fun _ _ _ h k => h.hBlkMHonest k), ?_⟩
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.BlkCoverB1
