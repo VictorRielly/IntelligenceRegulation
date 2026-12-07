@@ -2,7 +2,7 @@
 Route (b1), D110, at the deployed J v2 protocol: the zero-knowledge premise with the exposure specification in place of
 the fixed schedule, and the host coefficients read at the drawn challenges.
 
-`JDeployedB1WitnessS` is `DeployedV2Witness.JDeployedDagFSSaltWitnessS` with two premise changes and the same
+`JDeployedB1WitnessS` is `DeployedV2Witness.JDeployedDagFSSaltWitnessS` with three premise changes and the same
 conclusion (`jDeployedS_zkL_and_sem_d63_b1`: `ZeroKnowledgeL` and `SemanticHidingL` of `jDeployedShieldProtocolS` at
 `εzkTarget`, leakage `jPublishedLeak R geom`):
 * `ord` and `dagSpec : J194DagModelSpecR (FM W) (hk W) ord x H` are replaced by `expSpec : JB1Spec (FM W) x H` (a
@@ -11,13 +11,18 @@ conclusion (`jDeployedS_zkL_and_sem_d63_b1`: `ZeroKnowledgeL` and `SemanticHidin
   (`jB1_hK`, `jB1_hKc`, `jB1_hU`), so `hrK`, `hrKc`, `hrKU` are the existing `jPointCountSpec_hr*`.
 * `hc : ShdHostCoeffs shdP_K` becomes `hc : (W : Unit) → (v : Fin (FM W).k → Dig) → ShdHostCoeffs shdP_K`: the host
   coefficients `ν` are Fiat–Shamir challenges, so the Level-2 data `D2 W v` read them at `v`, like the tower parameters.
-  The generic verdict witness `JVerdictB1Witness` is `SaltAwareHiding.JVerdictNativeFSSaltWitness` with this one
-  change; `jVerdictB1_hHV`, `jVerdictB1_zeroKnowledge`, `jVerdictB1_zkL_and_sem_d63` are its proofs with `hc W v`.
+  The generic verdict witness `JVerdictB1Witness` is `SaltAwareHiding.JVerdictNativeFSSaltWitness` with this change
+  and the next; `jVerdictB1_hHV`, `jVerdictB1_zeroKnowledge`, `jVerdictB1_zkL_and_sem_d63` are its proofs.
+* Option (B') of the shear finding (`B1Shear`, `B1BasePad`): the Level-1 data `D1` are `B1L1Base.JNativeL1DataB`
+  (base first-rung data, base coset shift), whose view is the DEPLOYED Level-1 view (first-rung pads through
+  `basePad`, as `DeployedV2.jInstallSourcePads` installs them); its law is `B1L1Base.jNativeL1B_law_eq`. The coin
+  relabelling `σ` is gone (it is the identity): the coins project by `jSaltCoinsEquiv` alone.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FSSpec
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Witness
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1L1Base
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -42,7 +47,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.Leakage hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.Schedule hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.TowerView
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View
-open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Data JNativeL1Coins JNativeL1View)
+open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Coins JNativeL1View)
 open ZK60.Lib.SegmentRun.JPrivacy.InstalledReceiptLaw (JFrames)
 open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge
@@ -53,6 +58,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.JDeployedSaltDagWitness hiding nonVacuitySpec 
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1Exposure hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1FSSpec hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.B1L1Base (JNativeL1DataB jNativeTwoLevelSaltB_hHV)
 
 /-! ## 1. The exposure specification within `jZKShape`, and the three budgets -/
 
@@ -188,8 +194,9 @@ variable {S : BlockShape} {Q D Coins : Type} [DecidableEq Q]
   {Salt : Type} [Fintype Salt] [Nonempty Salt]
 
 open Classical in
-/-- **`SaltAwareHiding.JVerdictNativeFSSaltWitness` with the host coefficients read at the drawn challenges**: the one
-change is `hc : W → v → ShdHostCoeffs shdP_K` (the Fiat–Shamir `ν` draws), read by `D2 W v`. -/
+/-- **`SaltAwareHiding.JVerdictNativeFSSaltWitness` with the host coefficients read at the drawn challenges and the
+deployed Level-1 view**: `hc : W → v → ShdHostCoeffs shdP_K` (the Fiat–Shamir `ν` draws), read by `D2 W v`; `D1` is a
+`JNativeL1DataB` (option (B')). -/
 structure JVerdictB1Witness
     (R : ClassifyRunPublicP S)
     (P : Protocol Q D Coins (classifyModelP R))
@@ -216,7 +223,7 @@ structure JVerdictB1Witness
     PMF.uniformOfFintype
       ((JNativeL1Coins E (rJ W v) (restJ W v) (rB W v) (restB W v) × ShdL2Coins GF shdP_K L2) × Salt)
   D1 : (W : (classifyModelP R).Weights) → (v : Fin (FM W).k → D) → (verdict : ℕ) →
-    JNativeL1Data (AdmissibleFor R verdict) E ks (rJ W v) (restJ W v) (rB W v) (restB W v)
+    JNativeL1DataB (AdmissibleFor R verdict) E ks (rJ W v) (restJ W v) (rB W v) (restB W v)
   D2 : (W : (classifyModelP R).Weights) → (v : Fin (FM W).k → D) → (verdict : ℕ) → (s : Fin 28) →
     ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
       (JNativeL1Coins E (rJ W v) (restJ W v) (rB W v) (restB W v))
@@ -252,7 +259,8 @@ structure JVerdictB1Witness
   hrKc : ∀ W, (Kc W : ℝ≥0∞) / Fintype.card (Coins × (Fin (FM W).k → D)) ≤ jZKShape.εcoll
   hrKU : ∀ W, (KU W : ℝ≥0∞) / Fintype.card Coins ≤ jZKShape.δhid
 
-/-- **`hHV` from the witness**: as `jVerdictNativeFSSalt_hHV`, with the host coefficients `hc W v`. -/
+/-- **`hHV` from the witness**: as `jVerdictNativeFSSalt_hHV`, with the host coefficients `hc W v` and the deployed
+Level-1 view (`jNativeTwoLevelSaltB_hHV`). -/
 theorem jVerdictB1_hHV (R : ClassifyRunPublicP S) (P : Protocol Q D Coins (classifyModelP R))
     (W : JVerdictB1Witness R P Salt)
     (wt : (classifyModelP R).Weights) (x : S.Tok → ℕ) (v : Fin (W.FM wt).k → D) :
@@ -270,7 +278,7 @@ theorem jVerdictB1_hHV (R : ClassifyRunPublicP S) (P : Protocol Q D Coins (class
     exact congrArg (PMF.uniformOfFintype Coins).map hfun
   | some verdict =>
     have hx' : classifySpecP R x' = some verdict := hst.trans hx
-    exact jNativeTwoLevelSalt_hHV W.E W.L2 (W.rJ wt v) (W.restJ wt v) (W.rB wt v) (W.restB wt v)
+    exact jNativeTwoLevelSaltB_hHV W.E W.L2 (W.rJ wt v) (W.restJ wt v) (W.rB wt v) (W.restB wt v)
       (W.π wt v) (W.hπ wt v) W.ks W.qs (W.hc wt v)
       (W.D1 wt v verdict) (W.D2 wt v verdict) (W.build wt v verdict)
       (fun y c => (W.FM wt).out y.1 c v)
@@ -310,7 +318,8 @@ end VerdictB1
 
 open Classical in
 /-- **The (b1) zero-knowledge premise at J v2**: `JDeployedDagFSSaltWitnessS` with `ord`/`dagSpec` replaced by the
-exposure specification `expSpec`, and the host coefficients `hc W v` read at the drawn challenges. -/
+exposure specification `expSpec`, the host coefficients `hc W v` read at the drawn challenges, and `D1` the deployed
+Level-1 data `JNativeL1DataB` (option (B'); no coin relabelling `σ`). -/
 structure JDeployedB1WitnessS {Hdr PB Θ : Type}
     (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (R : ClassifyRunPublicP shieldS0)
@@ -343,13 +352,12 @@ structure JDeployedB1WitnessS {Hdr PB Θ : Type}
   /-- the host coefficients `ν` at the challenges drawn from `v` -/
   hc : (W : Unit) → (Fin (FM W).k → Dig) → ShdHostCoeffs shdP_K
   D1 : (W : Unit) → (v : Fin (FM W).k → Dig) → (verdict : ℕ) →
-    JNativeL1Data (AdmissibleFor R verdict) jInstalledEpSpec ks (rJv W v) (tJv W v) (rBv W v) (tBv W v)
+    JNativeL1DataB (AdmissibleFor R verdict) jInstalledEpSpec ks (rJv W v) (tJv W v) (rBv W v) (tBv W v)
   D2 : (W : Unit) → (v : Fin (FM W).k → Dig) → (verdict : ℕ) → (s : Fin 28) →
     ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
       (JNativeL1Coins jInstalledEpSpec (rJv W v) (tJv W v) (rBv W v) (tBv W v))
       (JNativeL1View jInstalledEpSpec ks (rJv W v) (rBv W v))
       (D1 W v verdict).view (shdSegKind s) (shdSegHosts (hc W v) s) shdP_U (7 : GF) (shdP_L2Spec s) (qs s)
-  σ : (W : Unit) → (Fin (FM W).k → Dig) → JFullSaltedCoins rJ tJ rB tB ≃ JFullSaltedCoins rJ tJ rB tB
   build : (W : Unit) → (v : Fin (FM W).k → Dig) → (verdict : ℕ) →
     (JNativeL1View jInstalledEpSpec ks (rJv W v) (rBv W v) ×
       ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (qs s))) × JTowerSaltCoins →
@@ -358,10 +366,10 @@ structure JDeployedB1WitnessS {Hdr PB Θ : Type}
       (cs : JFullSaltedCoins rJ tJ rB tB),
     (FM W).out x cs v =
       build W v verdict
-        (((D1 W v verdict).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) (σ W v cs).1.1),
-          fun s => (D2 W v verdict s).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) (σ W v cs).1.1)
-            ((σ W v cs).1.2 s)),
-         (σ W v cs).2)
+        (((D1 W v verdict).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) cs.1.1),
+          fun s => (D2 W v verdict s).view ⟨x, hx⟩ (jL1CoinsEquiv (hJc W v) (hBc W v) cs.1.1)
+            (cs.1.2 s)),
+         cs.2)
   /-- the (b1) exposure specification, in place of the fixed schedule -/
   expSpec : ∀ W x H, JB1Spec (FM W) x H
 
@@ -397,8 +405,8 @@ noncomputable def JDeployedB1WitnessS.toVerdictB1Witness
   ks := W.ks
   qs := W.qs
   hc := W.hc
-  π w v := (W.σ w v).trans (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v))
-  hπ w v := ZK60.Hiding.map_uniform_equiv ((W.σ w v).trans (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v)))
+  π w v := jSaltCoinsEquiv (W.hJc w v) (W.hBc w v)
+  hπ w v := ZK60.Hiding.map_uniform_equiv (jSaltCoinsEquiv (W.hJc w v) (W.hBc w v))
   D1 := W.D1
   D2 := W.D2
   build := W.build
