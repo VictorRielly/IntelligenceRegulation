@@ -1013,3 +1013,76 @@ row function left as `_`. `split_ifs` on `blkU1TAData` exceeds simp's steps; rew
    list), unchanged.
 
 - Session 15: `e27609456` + root `2d5c8f5d6` (sj8-g42); `c2c2a6eea` + root `6431cb1f8` (sj8-g43); `e3d7ef497` + root `53647e754` (sj8-g44).
+
+## Session 16
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Items 1-3 (blocks): host slots, IO slots, J wiring DONE
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `b590c76aa` (+ root `41f7b608f`) | `BlkHostJ` | sj8-g45 PASSED (570 non-vacuity witnesses, 1,302 modules in the axioms scope; SHA-256 `856a864c870d639f…`) | host slots, accumulator invariant, block loop |
+| `73893830c` (+ root `109ceb2dd`) | `BlkWireJ`, `BlkIoProgJ`, `BlkIoJ`, `BlkIoWireJ` | sj8-g46 PASSED (574 non-vacuity witnesses, 1,306 modules in the axioms scope; SHA-256 `bdbccefe0a34f073…`) | J wiring, IO slots 21 / 22, IO edges at the sample |
+
+- `BlkHostJ`: `slotProve_rec`, `jStSlotProve_rec`, **`advance_rec`** (one loop step appends the slot record; its draws
+  are the drawn challenges; `appendSlot` through `open private`), **`hostL_maskArith`** (a slot hosting a LIST of
+  slots, from `HostAcc` at every hosted slot and `cubeSum Q = Σ κ·X`), `spG` (ghost legacy `spSum` of `polyS` at
+  `blkU1CmData` of the ghost tables, `tbE` boundaries), **`BlkAccJ`** (lengths, `recs_def`, `priv_ok`: private scalar
+  `= spG + cs[j]·gJ j`), `blkAccJ_zero`, `blkPoly_eq_polyS`, **`blkAccJ_step`** (from `advance_acc` + `advance_rec` +
+  `blk_priv_scalar`), **`blk_host_maskArith`** (slots `2`, `14`-`18`, from `blkU1_host_cubeSum_eq_hosted` at the ghost),
+  `blk_edge_unsel`, **`blk_loopMaskArith`** (block `LoopMaskArith` at `jNoLeg (shdU1_blkParams ..)`, elog `14`, from
+  the IO slots' edges; invariant `s < 23 → BlkAccJ`).
+- `BlkWireJ`: **`blkP_eq`** (`((cfgAlgs P).middle k).P = jNoLeg (shdU1_blkParams .. (shdU1_layer k) (shdU1_blkPub ..))`
+  by `shdU1_Pk0_eq_blkParams`), **`blkAlphaBad_false`** (`α ∉ blkAlphaBadJ` and `α` canonical give
+  `blkU1AlphaBad = false`, via `blkU1AlphaBad_eq_true_imp` + `blkU1AlphaBadSet_mem_TU1`), `blk_selected_none`, `smpA`
+  (the sampler's sample), `IoEdges`, `blk_loopMaskArith_J`, `blk_cursor_arith_J` (the sample's block reader IS
+  `blkRdJ` of `shdU1_blkWitnessAt`, by definition of `fromAdmissible`).
+- `BlkIoProgJ`: `progW16 c ioIn ioOut` vs `progW16 c ioIn' ioOut'` differ only in the `.inp` / `.out` mask rows
+  (`numTabs_re`, `numProg_re`, `progW16_getD_re`), **`defineS_re`**.
+- `BlkIoJ`: the OUT-C slot-0 route for the block IO slots: ghost `ghostBndU1` / `ghostTBU1 = shdU1_bndTable y ..`
+  (mask rows 32, 33 at the pair; `FullBndTableSpecU1` by `shdU1_bndTable_spec`), `privateWords_retarget_b` (the
+  retarget bridge with agreement on BUILT claims only, `BlkGhostJ.stgPrivVals_built`), `io_tabs`, **`io_poly_eq`**
+  (J's IO-slot polynomial = legacy `blkSlotPolyK` at endpoint rows `32` on the ghost boundary table),
+  **`io21_maskArith`**, **`io22_maskArith`** (from `blkU1_slot21/22_cubeSum` at `ioIn = ioOut = 32`).
+- `BlkIoWireJ`: `site_plane_prepare`, `planeIsOut_site` (site `2k+1` reads plane `k`, site `2(k+1)` plane `k+1`),
+  **`blk_ioEdges`**, **`blk_cursor_arith_fromAdmissible`**: block `k`'s `LoopArithmetic` and `mTrue` conjuncts of
+  `hBlkDet` at the sample; premises: sampled pair limbs `< P64` (as for OUT-C), `β`, `α` canonical, the guard
+  `α ∉ blkAlphaBadJ P k β γ`.
+
+Fit to `CursorJG.HonestSampleDetOkG.hBlkDet` (`CursorJG.lean:108`): its `LoopArithmetic` conjunct is
+`blk_cursor_arith_fromAdmissible`'s at `cur0 = {recs := [], acc := {}, ..}` and `bga = (jBga ..).1`; its guard
+`blkAlphaGoodAt P s k trIn` unfolds to the `hgood` premise; `β`, `α` canonical are `canon_challengeFp2Of` (to wire in
+item 4).
+
+### Block-α count (coordinator relay, checked)
+
+`BlkAlphaSiteJ.blkAlphaBadJ_card` already gives `≤ 2^17` per block from `blkU1AlphaBadSet_card` (`≤ 127,736`).
+S's refusal (`claude/seal-priv`, `JPrivacy/LeafRuleRunC.lean:60`) is `tabBadAt Ly Pb bga = decide (∃ t : Fin 16,
+∃ i : Fin 2^14, foldWd β γ (tabTupU1 Pb nG t i) = α)`, at block `k`'s layer / cast public data (`jBlkTabBad`, the same
+`min k 25` / `cast` as `shdU1_Pk0`, so `= shdU1_layer k`, `shdU1_blkPub` under `ShieldU1Run`). It applies: `TU1 Pb nG
+(t, b) = tupK (tabTupU1 Pb nG t (msbIndex 14 b))` (`BlockW16U1LookBase.lean:253`) and `blkU1AlphaBadSet_mem_TU1`
+covers EVERY `j : TbIxU1`, so `{α.toK : tabBadAt}` ⊆ `blkU1AlphaBadSet Ly Pb [β, γ]` once `msbIndex 14` is onto
+`[0, 2^14)` and `foldWd` maps to `fold` on canonical words (`blkU1AlphaBad_eq_true_imp` does that step). Not yet
+written: the bridge `tabBadAt = false → α ∉ blkAlphaBadJ` (or `→ blkU1AlphaBad = false` directly) and the
+probability accounting at S. No re-accounting needed; total unchanged.
+
+Docstring nit noted (coordinator): `OutcSlot0J.lean:3` says the deployed out_row is 128; it is 130. Fix only when the
+file is touched for another reason.
+
+`BlkTabBadJ` (`bbb5dda67` + root `058a91068`, sj8-g47 PASSED: 575 witnesses, 1,307 modules; SHA-256 `e8211d34b477462f…`): **`foldWd_mem_badJ`**: every folded table entry of block `k`
+(column `< 16`, index `< 2^14`, `tabTupU1` at the block's layer / public data), read in `K`, lies in
+`blkAlphaBadJ P k β γ` (via `blkU1AlphaBadSet_mem_TU1` at `msbBits 14 i`). So S's refused `α` set is inside the counted
+set.
+
+### Plan (after session 16)
+
+1. Item 4: per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, `TowerClaimsJ`,
+   `HonestCursorJG`, the remaining public pins.
+2. Item 5: merge `claude/seal-tow` (`towerOkJK_holdsR`), `claude/seal-priv` (S corrected); the bridge from S's
+   `tabBadAt = false` (`jBlkTabBad`) to `blkU1AlphaBad = false` at canonical `α` (`blkU1AlphaBad = true` gives an
+   active index `i < 2^14` with `α = foldWd β γ (tabTupEU1 ..)`, i.e. a `tabBadAt` hit; `jBlkTabBad = tabBadAt` at
+   `shdU1_layer k` / `shdU1_blkPub` under `ShieldU1Run`); the probability side by `foldWd_mem_badJ` +
+   `blkAlphaBadJ_card`; the final theorem and the premise list.
+
+- Session 16: `b590c76aa` + root `41f7b608f` (sj8-g45); `73893830c` + root `109ceb2dd` (sj8-g46); `bbb5dda67` + root `058a91068` (sj8-g47).
