@@ -202,9 +202,11 @@ fn every_registered_profile_context_and_label_is_printable_ascii_with_no_nul() {
     built.extend(super::accuracy_profile_tests::registered_runs().iter().map(|(p,_)|p.to_string()));
     // D60 (2026-11-02): the registered D55 fork-run profiles (literals of run.rs)
     built.extend(super::run::D55_RUN_PROFILES.iter().map(|(d, _)| d.to_string()));
-    // D90: opt-in 8B compact+J31 development run profile literals of run.rs
+    // D90 / D109: opt-in 8B compact+J31 development run profile literals of run.rs
     built.push(super::run::RUN_PROFILE_W16B6J_8B_T128_DEV.to_string());
+    built.push(super::run::RUN_PROFILE_W16B6J_8B_T128_DEV_V2.to_string());
     built.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV.to_string());
+    built.push(super::run::RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2.to_string());
     // M26 (2026-11-01): W16's opt-in, UNREGISTERED block profiles, whose
     // strings are in `shape.rs` (s24's H-4 test checks they are on no
     // registered list); a W16 proof hashes them, so the premise covers them
