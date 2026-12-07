@@ -1707,3 +1707,73 @@ terms (as FarTightJ did for the far case: 65,543 → 8,220 units per query), whi
    `SWOpen.StInOpenFailG` (count first whether their per-query constant matches v1's `4,259,841`).
 2. OUT-C's replay offset at S (`Σ_k qb k`).
 3. The census data `co` (groups in the session-25 part 1 list): `bVJ` count against `qPre ≤ 2^25` first.
+
+## Session 26 (the coordinator's fixed-part steps 1-4, then the census data `co`)
+
+Merged nothing new: `claude/seal-j7`, `claude/seal-j7b`, `claude/seal-j7c` and the main line were already in `86c767620`
+(J7c's `SWExt`/`SWOpen`, gates sj7c-g2/g3, came in at session 25's fast-forward).
+
+### The fixed-part problem: the three numbers (units of `2^-128`; D105's fixed part `2^33 = 8,589,934,592`)
+
+The old fixed part without the openings' old `q = 0` charges is `ocsBase = 7,131,214,158` (`totCB + 129,218,400 =
+ocsBase + 17,039,364 + 15,728,644`), so the openings may add at most `1,458,720,434` units. OUT-C's replay offset
+`oO = 613 + Σ_{j<26} qb j` is at least `122,371` (each block's replay at least `4,683` queries, `Budget97.jcQbJH_ge`).
+
+| route | IN-C per stage query / fixed | OUT-C per stage query / fixed | D105 fixed part |
+|---|---|---|---|
+| v1 constants (`jso_bndI`/`jso_bndO`) | 17,039,364 at `qa + 613` | 15,728,644 at `qa + oO` | ≥ 1,942,339,007,222 (≈ 2^-87.18), over |
+| S constants | same as v1 (see below) | same | same, over |
+| tightened (collisions at size, `q·εmax + B` unrounded) | 4,456,492 / 12,845,100 | 4,456,484 / 12,845,092 | IN-C alone 9,875,888,854 > 2^33; over at every `oO` |
+| own queries (kinds' `εmax` on `qa` only; replay inside `B`; tightened collisions) | 4,456,492 per `qa`; B 12,845,060 + 614·40 | 4,456,484 per `qa`; B 12,845,060 + 32·(oO + 1) | 7,156,928,838 + 32·(oO + 1) ≤ 2^33 iff oO + 1 ≤ 44,781,429; at oO = 122,371: 7,160,844,742 (≈ 2^-95.26) |
+
+Per query on the own-query route: `43,433,392 + 8,912,976 = 52,346,368 ≤ 2^28`.
+
+Why tightening cannot fit: the replay's queries are charged the kinds' `εmax` each. `M`'s round error is the proximity
+round's `(3071/4096)^256 ≈ 2^-106.25` (`maskEps`, a protocol constant, not a rounding), i.e. about `3.5·10^6` units per
+replayed query; IN-C's `613` replayed queries alone cost about `2.2·10^9` units, over the `1.46·10^9` left.
+
+S constants: the openings' only leaf-dependent terms are the Merkle extraction terms; at the salted leaf
+(`SaltXJ.sOpenX_fail_run`) the bound has v1's form, so the per-query constant is v1's (`ocs_sx_u126`). The kinds' terms
+(`StageOpen.Kinds`) hold for any profile, reader and valid kinds data. Full `BndI`/`BndIH`/`BndO` twins at `SWExt.cxS` /
+`SWOpen.StInOpenFailG` are NOT built: they need S twins of `XI`, `AlvI`, `ClmI`, `RepI` and `ProfI.jso_DI_valid` (the
+kinds data valid at `lrV2`'s readers), estimated 1,500-2,500 lines; they do not change the decision, since the deciding
+term (`εmax` times the replay offset) is leaf-independent.
+
+### Option (3): charge the kinds only on the prover's own queries (written argument and size)
+
+The stage provers are `jcProver Adv (replay)`; the replay recomputes the run verifier's transcript. `FirstKind.bnd`
+charges every query of the stage prover's log `εmax` (state restoration) and adds `B` (one sub-protocol's `n` rounds)
+for chain points nobody asked. The replay's queries are the verifier's own chain links (and key-separated non-chain
+queries, `OwnLogJ`'s `KeySep`), deterministic in what precedes them. On the realized chain a doomed sub-protocol becomes
+alive only at one of its own `n` round challenges; at the moment such a link is first asked (by the replay or by no one)
+its answer is fresh, so that flip has probability at most the round's `ε`. Summed over the first doomed sub-protocol's
+rounds this is at most `n·ε ≤ B`, whoever asks. Non-chain replay queries can flip nothing except by a collision, which
+the collision terms (at `qa + o + ℓ`, quadratic over `|Dig| = 2^256`) already cover. So the bound is
+`qa·εmax + B + collBound(qa + o + ℓ + 1) + collBound(qa + o + ℓ + 2)`.
+
+Lines: (a) a first-doom lemma for a prover `A.bind replay` whose replay asks only chain links of the realized chain
+or key-separated queries (`ZoneCodeFirst.fs_code_chain_first_log`'s twin), about 600-900; (b) the replay-is-chain facts
+for `jcRep` (IN-C, via `jso_rtTr_I`) and `jcsRepO` with the blocks' replays (OUT-C), about 300-500; (c) `BndI`/`BndO`
+twins with the tight collision forms (as `FarTightJ` did), about 300; (d) S twins of the extraction side (above). Total
+about 1,200-2,000 lines over 3-5 sessions, before the S twins.
+
+### Gated sred-g42
+
+Gate sred-g42 PASSED (NONVACUITY OK 767, AXIOMS OK 1500 modules / 53,108 declarations; output SHA-256
+`efe1635fe1c164e649a9ff1e4bbf9917493f2cc952ed2b61b38ad3bce955841d`), commit `e265dea61`, root import `c9da8af55`.
+
+- `JRunSoundClosure/OpenCSJ.lean`: `ocs_sx_u126`, `ocs_sx_t` (S's salted extraction term: v1's `2^16 + 2^18`, at its
+  size `2`), `ocs_pow_units`, `ocs_kind_t`, `ocs_dmal_t`, `ocs_opB_t`, `ocs_M_t`, `ocs_opA_t` (kinds with the linear part
+  unrounded), `ocsInT`/`ocsOutT` and their units, `ocs_offO_ge` (`oO ≥ 122,371`), `ocs_base`, `ocs_fix_v1`,
+  `ocs_fix_tIN`, `ocs_fix_t`, `ocs_fix_own`, `ocs_fix_own_at`, `ocs_q_own`, non-vacuity.
+
+FOR VICTOR (decision needed), as posted: no route without a new proof keeps the fixed part at or under `2^33`; the
+own-query route (3) does, at about `2^-95.26`, for any `oO + 1 ≤ 44,781,429`, at a cost of about 1,200-2,000 lines.
+
+## Plan for the next session (replaces the session-25 plan)
+
+1. If route (3) is chosen: its first-doom lemma for `A.bind replay` (part (a) above) first.
+2. The census data `co`, group 1: evaluate `bVJ` / `PreOC`'s count at S against `qPre ≤ 2^25` (needs the installed
+   first-rung geometry `blockFirstGeometry`, `laterV2`, the slot counts `jcSlotsB`, `maskPath`/`maskChecks`; rough
+   estimate 1-2·10^6 queries, not proved); the same count gives OUT-C's exact offset (needed `≤ 44,781,428`).
+3. Then groups 3, 2, 4 of the session-25 list.

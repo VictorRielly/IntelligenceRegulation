@@ -268,3 +268,52 @@ Named inputs:
 2. Assemble `vd` for `FinalCSJ.jDeployedSU_knowledgeSoundF` from `vdSS` at `P := aProj s0 A`, `b4f A := b4SS …`,
    `hPb := b4SS_hPb`, `vOC := vOCS …` once `D`'s fields are posted (J7 `hcFirst`, J7c items 4-6, J8 OUT covers).
 3. A rule-`lrV2` OUT-C decoder by queries for `decOut` if no other lane owns it.
+
+## Session 5 (2026-12-07)
+
+Merged `claude/seal-j7` (`0376e7f7a`, sj7-g48/g49: BatFldG/BatFldS, RepSPos/RepSInv), `claude/seal-j7c` (`988c6b701`,
+sj7c-g2/g3: SWExt, SWOpen) and `claude/seal-red` (`86c767620`, sred-g41: RunSGE, RunSG, BundleSG, FinalCSJ3), no
+conflict. The main line had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `483e3151d`, `26723dda6`, fast-forward to `86c767620` | merges of `claude/seal-j7`, `claude/seal-j7c`, `claude/seal-red` | no conflict | |
+| `9bdd5403c` | `JRunSoundClosure/SBVdS.lean`, `SBX.lean` | sj7b-g7 PASSED (AXIOMS OK 1501 modules / 53,214 decls, NONVACUITY OK 768) | `b8e548716854fda56156d72e8e06037c42ca2110eaf87a11371d43225d1e9e9a` |
+| `8645da53d` | root imports of `SBVdS`, `SBX` | root builds (sj7b-b20) | |
+
+### Done: the retarget at the restated bundle (`SBVdS`)
+
+Coordinator note (sred-g41): the target is `BundleSG.J7DataTQS … εS` (the eleven covers guarded by `hcovL`'s guess and
+no-collision premises; `hSide ≤ sideN·u + εS`) and `FinalCSJ3.jDeployedSU_knowledgeSoundF3`. `SBVdS`: `J7RestS`
+(`J7DataTQS` minus `fH`, `hBr`, `hcsIO`), `J7RestS.toS`, `vdS3`, **`vdSS3`** (at `SBVd.b4SS`). `SBVd` stays as gated.
+
+### Done: item 2, `hX` (`SBX`)
+
+* The replay `PreOC` is fixed in SHAPE: **`PreOCS kc`** = `inPreD` at `vOCS`'s own prefix arguments (fresh keyed
+  transcript, header `clsHdrOf`, `posOC`, IN-C decoder `decOS`, `bind_root`, IN-C's operations), then the continuation
+  `kc b t0 d x : OC (Tr × List SiteJ × LaterP)` (reduction lane's: the census replay), returning `some (tr, ROOT, wc,
+  fr)` with ROOT the decoded root `d.2.1` by construction.
+* The block instances' reading: **`xJB U (tgS cfg) (fit64S hL20) (fitRS hL20)`** (the census table at the any-label
+  cut of the given log at the root bytes); pass it as `xJ` to `SBVd.b4SS`.
+* **`hX_XfS`**: on every accepted run, `XfS … (PreOCS kc) s0 A G = jcXW (xJB …) (absOfC …) ((aProj s0 A).bind vOCS) …
+  G`: exactly `vdSS3`'s `hX` at `X := XfS … (PreOCS kc) A`, for EVERY `kc`. Proof: `inPreD_split` (every `inPreD`
+  with the same prefix arguments has log `C ++ continuation`, `C` asks the root absorb), `cutAt_cutAt` with
+  `absAny_of_absOfC` (the chain reader's cut then the any-label cut is the any-label cut), `cutAt_append`.
+
+### FINDING J7b-3 (block covers M/Sc/Rel/Lk/IO at S; no constant change)
+
+The five v1 window cores the block covers go through (`WinCv.mCover`, `WinCvS.scCover`, `WinCvH.relHCover`,
+`WinCvH.lkLCover`, `WinCvR.ioCover`, hence `CBKindJ.cbM_cover` … `cbIO_cover`) all take `hPm : maskVerify = maskField
+pr.tag pr.S` and read the mask table through v1's two-query leaf (`Link.colsC`, `hms`). At S `maskVerify =
+maskFieldR lrV2 tag 23` (`SBPar.jPkR_hPm`), so `hPm` is false and no v1 cover applies (the block analogue of FINDING
+J7c-2). Options: (a) RECOMMENDED: twins of the five cores generic in the column extractor (`SWExt.ColEx`, `cxS` at
+S; D109 leaf-generic), then the CBKindJ covers at `ev*G` with `hdec`/`hsq` at `JBlockAccG`; large (the cores and their
+`jm_cover`/`Link` layer: several sessions). (b) at `lrV2` only: same size, no v1 reuse. `hcLater`: a twin of
+`FinJ4F.hcLater_jB` at `LC := laterChainR lrV2` on the reduction lane's salted later window (`CenLatXSJ.ljCoverXS`),
+side event `XwLS`; medium.
+
+## Plan for the next session
+
+1. Ruling on FINDING J7b-3; then `hcLater` at S (twin of `hcLater_jB` on `ljCoverXS`), then the cores per the ruling.
+2. Window-system owner (flagged on the log): fix `Wf`/`off`/`Wd`/`chs` and the cover facts.
+3. Keep `vdSS3` current; post `xJB`/`PreOCS` to the reduction lane (its `kc` carries `hPreM`/`hPreW`/`hPre_no_trace`/`qPre`).
