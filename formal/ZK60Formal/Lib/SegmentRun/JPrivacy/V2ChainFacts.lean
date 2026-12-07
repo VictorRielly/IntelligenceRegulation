@@ -6,7 +6,7 @@ Facts for the Fiat–Shamir model at Profile J v2 (steps 2 and 3 of the privacy 
    (`JDagWitnessObstructions.toyDep_forced`: `2^256` inputs). At v2 the column bytes go into the salted leaf query
    itself, a point whose input is a function of the values and coins only, so it reads no oracle input:
    `toySaltedPt_sep_empty` (the v2 toy point is separated by `dep = ∅`) next to `toyDep_forced`. For the deployed
-   leaf layer the same fact is Neon's `HonestShieldProgSalted.saltedLeafLayerPProg_spec` (`DepIn ∅`). With `dep = ∅`
+   leaf layer the same fact is the D109 `HonestShieldProgSalted.saltedLeafLayerPProg_spec` (`DepIn ∅`). With `dep = ∅`
    the cardinality premise `2 * mDep ≤ jZKShape.pts` of `J194DagModelSpec` holds with `mDep = 0`
    (`jZKShape_dep_zero`).
 2. **Squeeze ≠ absorb.** A squeeze input is `47` bytes (`squeezeInput_length`), an absorb input at least `48`

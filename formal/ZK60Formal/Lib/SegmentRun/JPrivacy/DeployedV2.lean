@@ -6,7 +6,7 @@ Profile J v2 (D109) differs from v1 only in the Merkle leaf of every committed c
 assembles the v2 protocol from the leaf-generic spine (`LeafRuleExec`, `LeafRuleProver`, `LeafRuleRun`) at `lrV2`:
 * the block prover refuses when the block LogUp `α` hits a table value, as the deployed prover does
   (`LeafRuleRunC`: `shieldPlanRC`, `receiptFromAdmissibleRC`, refusal predicate `shieldBad`);
-* the statement's input root is the salted plane commitment (`honestRootS`: Neon's `saltedMerkleEncB` leaves under the
+* the statement's input root is the salted plane commitment (`honestRootS`: the D109 `saltedMerkleEncB` leaves under the
   unchanged `merkleEncB` nodes), and `opensIn` is its opening (`PlaneCommit.OpensS`);
 * the configuration is `JDeployedConfigS`: the stage tag, the tower role tags, the tower transcript keys and the run
   transcript key are pinned to the v2 keys (`DeployedV2Keys.JV2KeysPinned`);
@@ -95,7 +95,7 @@ section Plane
 variable {V' St' Salt : Type} (C : PlaneCommit V' St' Salt) (L : ℕ) (h64 : 64 ≤ L) (hr : 8 * C.R ≤ L)
   (hrS : 32 + 8 * C.R ≤ L)
 
-/-- The salted leaves of a plane commitment (Neon's `saltedMerkleEncB`). -/
+/-- The salted leaves of a plane commitment (the D109 `saltedMerkleEncB`). -/
 noncomputable def planeLeavesS (G : QB L → Dig) (v : V') (r : Salt) : ℕ → Dig :=
   fun i => if hi : i < C.N then (saltedMerkleEncB C.tag L C.R h64 hrS).leafDigest G (C.salt r ⟨i, hi⟩)
     (C.column v r ⟨i, hi⟩) else zeroDig
