@@ -308,12 +308,17 @@ theorem towerOkJK_holds (P : NativeWiring.ShieldInstance) (t0 : Tr) (s : NativeW
 
 /-! ## 5. Non-vacuity: the installed block tower geometry -/
 
+/-- Non-vacuity: the installed block tower geometry at `(zero key, nttLog 21)`; failure control: past the NTT bound
+(`nttLog = 0`) the geometry check fails. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Dig
-  premises _ := True
-  honestAccepts key := BlockGeoOkJ (TowerBackend.blockFirstGeometry key 21) ZK60.J.Blk.laterV2 21 limAJ limHJ
+  Fixture := Dig × ℕ
+  premises p := p = (List.Vector.replicate 32 0, 21)
+  honestAccepts p := BlockGeoOkJ (TowerBackend.blockFirstGeometry p.1 p.2) ZK60.J.Blk.laterV2 p.2 limAJ limHJ ∧
+    ¬ BlockGeoOkJ (TowerBackend.blockFirstGeometry p.1 p.2) ZK60.J.Blk.laterV2 0 limAJ limHJ
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, blockGeoOkJ_installed _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, blockGeoOkJ_installed _, fun h => absurd h.first.ntt ?_⟩
+  show ¬ ZK60.J.Blk.shpAV2.codeLog ≤ 0
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBlockTower

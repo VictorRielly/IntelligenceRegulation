@@ -17,6 +17,14 @@ listings `hR_hd` / `hT_hd` with `hrep` / `hposN` at the S pass.
 | `c834a4b4b` | `JRunSoundClosure/SWExt.lean` | sj7c-g2 PASSED (750 witnesses, AXIOMS OK 1483 modules / 52,627 declarations) | `64b185deaeb73efb0ad6419ab8a3de1c6f1a4232c76090847d35efbaf49e884a` |
 | `988c6b701` | `JRunSoundClosure/SWOpen.lean` | sj7c-g3 PASSED (751 witnesses, AXIOMS OK 1484 modules / 52,636 declarations) | `96f23eeacef97d694b50674f3a962134d5b5b35c0f67dc0a510aac3981fb821d` |
 | `ed1b0193f` | root imports of `SWExt`, `SWOpen` | root builds (sj7c-b2, 4912 jobs) | |
+| `9b7683175`, `4c39b1bfa`, `ccf7d86a6`, `86c767620` (ff) | merges of `claude/seal-red` (sred-g40, then sred-g41), `claude/seal-j7`, `claude/seal-j7b` | | |
+| `6fc8b46c4` | `JRunSoundClosure/SWLam.lean` | sj7c-g4 PASSED (767 witnesses, AXIOMS OK 1502 modules) | `ec9500eb38069ca1eeef43d18a3b4754cfee10afadf6824807d577702c8804ae` |
+| `f2420dbdf` | `SWBaseA.lean`, `SWBaseB.lean`, `SWSatA.lean`, `SWSatB.lean` | sj7c-g5 PASSED (771 witnesses, AXIOMS OK 1506 modules) | `7448b7164875c769ed2a7d77bada942463efe2eaf784d09963e59cb97bafb48e` |
+| `ce7ebab88` | root imports of `SWLam`, `SWBaseA`, `SWBaseB`, `SWSatA`, `SWSatB` | root builds (sj7c-b8, 4936 jobs) | |
+| `340d68f91` | `SWRun.lean` | sj7c-g6 PASSED (772 witnesses, AXIOMS OK 1507 modules) | `c61062afc6e49c0a4d75948523ed90b5f13e5cd80c264bad4ed74c2d58e146c0` |
+| `16e570bfe` | `SWRd.lean`, `SWCvU.lean` | sj7c-g7 PASSED (774 witnesses, AXIOMS OK 1509 modules) | `c2a15b33f2b87d31932492a82b170cde0cad8cdf679b893c9b445136287ab9c4` |
+| `cb48f7484` | `SWCvL.lean` | sj7c-g8 PASSED (775 witnesses, AXIOMS OK 1510 modules) | `441bdf5e0ef473b170cbd42b7cbd12aeb5c298046a77b212c9112307b1c727fa` |
+| `ee72adba1` | root imports of `SWRun`, `SWRd`, `SWCvU`, `SWCvL` | root builds (sj7c-b10, 4940 jobs) | |
 
 ## Session 1
 
@@ -139,3 +147,56 @@ J7c-2 applies to OUT-C too: at S OUT-C's openings are at `lrV2` (`LeafRuleExec.o
    `hcInSd` via `SWInC.hcInSd_A`, `hcInLk` via `FinJ4F.hcInLk_of_cbStg` (`IsStLkWin` from J7's `Wd` at S, which must use
    `sshΦICG`/`stgFstICG` at `cxS`).
 5. OUT-C covers (same route, `outcVAtR`), then `Xw`/`hSide` after the J7c-1 restatement.
+
+## Session 3
+
+Merged the main line (nothing new), `claude/seal-red` (sred-g40 `a84c439f9`, then sred-g41 `86c767620`: the bundle is
+now `BundleSG.J7DataTQS … εS`; every cover may assume `hcovL`'s no-guess / no-collision premises; `hSide ≤ sideN·uJ +
+εS`), `claude/seal-j7` (`0376e7f7a`), `claude/seal-j7b` (`26723dda6`); root-import conflicts kept both sides.
+Coordinator ruling on FINDING J7c-2: restate the IN-C stack generic in the extractor (done below for the stack through
+the union and split covers).
+
+### Method
+
+Twins are produced mechanically (scratch tool `twinG.py`: each declaration copied with its v1 name + `G`, the pair
+`tag h64` replaced by an extractor `xE : SWExt.ColEx L`, the v1 binders `(tag : MTag) (h64 : 64 ≤ L)` by `(xE : ColEx L)`,
+every already-twinned name renamed), proofs unchanged; hand edits only where the v1 statement is pinned to v1's stage
+family or v1's input endpoint (listed per file). The extractor-dependent closure of the IN-C covers was computed first
+(83 declarations, about 3,500 lines, in 32 files).
+
+### Proved (gates sj7c-g4 to sj7c-g7)
+
+* `SWLam` (g4): `stgIOXG` (decoded stage matrix), `stgPlBG`, `stgPlKG`, `stgPlKG_eq_alg`, `stgIOXG_loc`,
+  `stgIOXG_head`, `jcsiDataG`, `jcsiDataKG`, **`jcsi_ΛIG`** (IN-C's LogUp `Λ`), `jcsi_not_lk_nilG`, `jcsiLayG`; v1
+  cross-checks by `rfl` (`jcsi_ΛIG_v1` etc.).
+* `SWBaseA`, `SWBaseB` (g5): the W16R2 stage lemmas below the cover (`stgSpT_eval_and_degG`, `stgΦBC_sa_evalG`,
+  `inc_qzc_clausesG`, `inc_tzc_clausesG`, `shdIncHdG`, `stgΦBC_sa_evalTG`, `ssh_inc0_Φ_boolG`, `stg_inc_def_zero_alG`,
+  `ShdIncSumAtG`, `shd_incSum_of_lscG`, `vwLoc_stg*G`).
+* `SWSatA`, `SWSatB` (g5): `InCSat` sections 3-7, through **`jcsi_doom_of_not_relG`**.
+* `SWRun` (g6): `RunFSJ` / `PerInC` / `ComposeI` twins; `jcsci_inc_sumG` reads `SWOpen.JcsOpenInOkG xE epX`;
+  `jcsci_inc_qtAtG` takes the input endpoint `epX`, its matrix `XI` and `hepX` as parameters.
+* `SWRd` (g7): **`jcsr_inc_rdG`**, **`jcsr_inc_doom_runG`** at ANY stage family `I` with `hIv` (an accepted IN-C step
+  of `I G` is `jIncVerify (liftH G) Vi e` for some `e`; v1 `jStageStepsS_inC`, S `SWInC.sIS_inC`); `hIv_v1`.
+* `SWCvU` (g7): **`stInUCoverG`** (union cover) at a generic stage family, extractor and endpoint: parameters `I`,
+  `hIv`, `xE`, `epX`, `XI`, `hepX`, `hepL`, `tokX`, and `hXI` (token words = endpoint matrix entries at the window view;
+  v1 derives it from `CloseIn` by `RunEp.hXI_at_stage_prefix`, S must derive it from `SaltEpxJ.CloseInJS`).
+* `SWCvL` (g8): **`stInSCoverG`**, **`stInSDCoverG`** (split covers; the split is v1's `evStU_split`).
+
+No finding this session; no constant moves.
+
+## Plan for the next session
+
+1. Item 2 at S: the salted input-endpoint reader at the view (twin of `RunStgShieldIOPin.epUxV` over
+   `SaltEpxJ.epxAtS` / `exUxS`), its `hepX` / `hepL`, the token words `tokX` (salted `decodeIn`), and `hXI` from
+   `SaltEpxJ.CloseInJS` (twin of `RunEp.hXI_of_closeIn` / `hXI_at_stage_prefix`: needs the salted twins of
+   `ssh_ebUxW_view`, `ssh_ep_bridge`, `epUxV_tokW` and of the commitment's `agree_of_closeIn`). These instantiate the
+   parameters `epX`, `XI`, `hepX`, `hepL`, `tokX`, `hXI` of `SWCvU` / `SWCvL`.
+2. The remaining IN-C cover twins over `stInSCoverG` / `stInSDCoverG`: `CBOpen.CbInX` (side event at `cxS`, probably
+   `StInOpenFailG` directly), `StgClJ.cbInSd_coverC`, `ZeroDoomJ` (3), `ZeroCovJ` (2), `ZeroClJ.cbInSd_coverZ` (about 670
+   v1 lines), then `hcInSd` via `SWInC.hcInSd_A` and `hcInLk` via `FinJ4F.hcInLk_of_cbStg` at S's families against
+   `BundleSG.J7DataTQS`'s fields (guess / no-collision premises available), `vOC := SBVd.vOCS`, `I := iI V`, `hIv` from
+   `SWInC.sIS_inC`, `Rt := FarDepSJ.jRtIVL lrV2 …`.
+3. OUT-C (`outcVAtR`), then `Xw` / `hSide` at `εS`.
+
+Scratch tools (outside the repository): `twinG.py` (twin generator, renames list), `closure.py` (extractor-dependent
+closure of a target set).

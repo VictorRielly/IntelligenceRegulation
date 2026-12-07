@@ -376,11 +376,14 @@ theorem baseOk_of_verifyBase (H : HIn → Dig) (tags : Role → MTag) (s : Shp) 
 
 theorem rdWord_fixture : rdWord ((Fp.new 5).toBytes ++ [1]) = some (Fp.new 5, [1]) := by decide
 
+/-- Non-vacuity: a canonical word followed by one byte reads back; failure control: a buffer one byte short of a
+word is refused. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := rdWord ((Fp.new 5).toBytes ++ [1]) = some (Fp.new 5, [1])
+  Fixture := List UInt8
+  premises b := b = (Fp.new 5).toBytes ++ [1]
+  honestAccepts b := rdWord b = some (Fp.new 5, [1]) ∧ rdWord (b.take 7) = none
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, rdWord_fixture⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
+  ⟨_, rfl, rdWord_fixture, by decide⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerWire
