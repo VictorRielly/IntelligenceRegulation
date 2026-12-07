@@ -1250,6 +1250,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.TowerFoldEnd
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerLaterK
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerLater
 import ZK60Formal.Lib.SegmentRun.JHonest.TowerBase
+import ZK60Formal.Lib.SegmentRun.JHonest.TowerDense
 import ZK60Formal.Lib.SegmentRun.J100.Fp4
 import ZK60Formal.Lib.SegmentRun.J100.Chal4
 import ZK60Formal.Lib.SegmentRun.J100.Budget100
