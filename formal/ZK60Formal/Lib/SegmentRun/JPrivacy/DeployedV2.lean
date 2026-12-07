@@ -251,11 +251,11 @@ theorem idealBaseWords_length_fixture (p : Fin 2 → Fin 3 → shdP_K) : (idealB
   simp [idealBaseWords, List.ofFn_succ]
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ p : Fin 2 → Fin 3 → shdP_K, (idealBaseWords p).length = 6
+  Fixture := Fin 2 → Fin 3 → shdP_K
+  premises p := p = fun _ _ => 0
+  honestAccepts p := (idealBaseWords p).length = 6 ∧ (idealBaseWords p).length ≠ 5
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, idealBaseWords_length_fixture⟩
+  ⟨fun _ _ => 0, rfl, idealBaseWords_length_fixture _, by rw [idealBaseWords_length_fixture]; decide⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.DeployedV2

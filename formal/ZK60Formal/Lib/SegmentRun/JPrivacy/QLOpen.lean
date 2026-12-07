@@ -257,13 +257,13 @@ theorem ncPcsFrom_refused {lr : LeafRule} {L : ℕ} (lo : LeafOC lr L) (tag : MT
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Table × Dig
-  premises _ := True
+  premises p := p = (⟨[], fun _ => [], fun _ => zeroDig⟩, zeroDig)
   honestAccepts p := rhosBd 2 [] = 2 ∧ ∀ (cs : List Block.ZClaim) (t : Tr),
     pcsFromOC (lrV2OC (L := 64)) ⟨none, none, none⟩ ⟨1, 0, 1⟩ p.1 p.2 cs t =
       .ret (.error "endpoint table root or rate differs")
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(⟨[], fun _ => [], fun _ => zeroDig⟩, zeroDig), trivial, rfl,
+  ⟨(⟨[], fun _ => [], fun _ => zeroDig⟩, zeroDig), rfl, rfl,
     fun cs t => ncPcsFrom_refused _ _ _ _ cs t⟩
 
 end NonVac

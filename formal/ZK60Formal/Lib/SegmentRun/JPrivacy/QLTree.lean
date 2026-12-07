@@ -244,13 +244,13 @@ theorem ncLevels_not_bounded0 (a b : Dig) :
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Dig × Dig
-  premises _ := True
+  premises p := p = (zeroDig, zeroDig)
   honestAccepts p := (treeLevelsOC (L := 64) (fun _ _ => qlNcQ) zeroDig 1 #[p.1, p.2]).Bounded 2
     ∧ ¬ (treeLevelsOC (L := 64) (fun _ _ => qlNcQ) zeroDig 1 #[p.1, p.2]).Bounded 0
     ∧ ∀ G : QB 64 → Dig, ((lrV2OC (L := 64)).oc ⟨none, none, none⟩ p.1 []).run G = liftH G ⟨none, p.1.toList ++ []⟩
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(zeroDig, zeroDig), trivial, treeLevelsOC_bounded _ _ 1 _, ncLevels_not_bounded0 _ _,
+  ⟨(zeroDig, zeroDig), rfl, treeLevelsOC_bounded _ _ 1 _, ncLevels_not_bounded0 _ _,
     fun G => (lrV2OC (L := 64)).run_eq G _ _ _⟩
 
 end NonVac

@@ -502,12 +502,14 @@ theorem payloadLeafR_fixture :
   decide +kernel
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    payloadLeafR lrV2 toyH MTag.legacy ⟨1, 1, 0⟩ (List.replicate 8 0 ++ (toyDig 1).toList) =
-      .ok (toyH ⟨MTag.legacy.leaf, (toyDig 1).toList ++ List.replicate 8 0⟩)
+  Fixture := Dig
+  premises s := s = toyDig 1
+  honestAccepts s :=
+    payloadLeafR lrV2 toyH MTag.legacy ⟨1, 1, 0⟩ (List.replicate 8 0 ++ s.toList) =
+        .ok (toyH ⟨MTag.legacy.leaf, s.toList ++ List.replicate 8 0⟩) ∧
+      payloadLeafR lrV2 toyH MTag.legacy ⟨1, 1, 0⟩ (List.replicate 8 0 ++ (toyDig 1).toList ++ [0]) ≠
+        .ok (toyH ⟨MTag.legacy.leaf, (toyDig 1).toList ++ List.replicate 8 0⟩)
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, payloadLeafR_fixture.1⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨toyDig 1, rfl, payloadLeafR_fixture⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.LeafRuleProver

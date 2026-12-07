@@ -262,12 +262,23 @@ theorem map_uniform_ofK_c0 :
 theorem climbS_nil_fixture (G : QB 64 → Dig) (d : Dig) :
     (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d [] = d := rfl
 
-def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := ∀ (G : QB 64 → Dig) (d : Dig),
-    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d [] = d
+/-- An all-one digest. -/
+def ncOneDigS : Dig := ⟨List.replicate 32 1, by simp⟩
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, climbS_nil_fixture⟩
+/-- **Failure fixture.** On a one-sibling path the climb asks the node hash: under the all-zero oracle it ends at the
+zero digest, not at the start. -/
+theorem climbS_one_fixture :
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb (fun _ => zeroDig) 0 ncOneDigS [ncOneDigS] ≠ ncOneDigS := by
+  show zeroDig ≠ ncOneDigS
+  decide +kernel
+
+def nonVacuitySpec : NonVacuitySpec.{0} where
+  Fixture := List Dig
+  premises path := path = []
+  honestAccepts path := (∀ (G : QB 64 → Dig) (d : Dig),
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb G 0 d path = d) ∧
+    (saltedMerkleEncB MTag.legacy 64 0 le_rfl (by norm_num)).climb (fun _ => zeroDig) 0 ncOneDigS [ncOneDigS] ≠ ncOneDigS
+
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨[], rfl, climbS_nil_fixture, climbS_one_fixture⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Complete
