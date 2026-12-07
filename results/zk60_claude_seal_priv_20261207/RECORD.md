@@ -228,3 +228,90 @@ exists; I did not pursue them.
 2. Then the `FM` / `dagSpec` instance with `J194DagModelSpecR`: the 47-vs-48-byte length lemma for the posTag pair,
    and the merged end/start tag point.
 3. `D1` at the drawn challenges: `ChainAt.Coset` / `Honest` at transcript challenges (completeness bad set).
+
+## 8. Session 3 (D109: Profile J v2, one salted leaf query)
+
+Merged `origin/perf/zk-batch-optimizations` (`baf37554c`) and `agy/salted-leaf-j2` (`a385931ca`) at `feb7e3ede`.
+
+### 8.1 Step 1: inventory and route
+
+- Exact inventory by a Lean metaprogram over the environment (not grep): the constants reachable from
+  `jDeployedShieldProtocol` whose value reaches `saltLeaf`, `colDigest`, `MerkleEnc.leafDigest` or `merkleEncB`:
+  138 constants in 36 modules, about 1,300 source lines of definitions. Both the prover's commits (tower
+  `commitRowsWith`, endpoint `HonestOpen.leafAt/rootOf/pathOf`, the input plane root `honestRoot`) and the verifier the
+  prover re-runs (`B6bTowerExec.authenticate`/`replay`/`towerVerify`/`jointVerify`, `ExecOpening.pcsVerify`,
+  `ExecOpeningM.maskVerify`, `RetainedFrontier.payloadLeaf`, `WireVerify.verifyReceipt`, the stage and block
+  verifier parameters) are on it, and so is `JDeployedConfig` (its `localReadyAt` names `shieldPlan`).
+- Sizes: (a) generic restatement plus v1 equality bridges ~3,000-4,000 lines; (b) new-file twins ~1,400-1,800 lines;
+  (c) simulation: no oracle transform exists (a 32-byte digest cannot carry the column bytes; a run-dependent
+  transform is circular through the Fiat–Shamir challenges), so a whole-run relational proof, >= 3,000 lines.
+- Chosen: (b), written generic in one `LeafRule` (bytes-level leaf; `lrV1`, `lrV2`; `colLeafR_v1`/`_v2` and
+  `verifyColumnR_v1`/`_v2` are `rfl` to the existing and Neon's definitions) and in the tags (`Role → MTag`, so the v2
+  tower leaf and node keys enter through `ShieldInstance.towerTags`).
+
+### 8.2 The spine twin (new files under `Lib/SegmentRun/JPrivacy/`)
+
+- `LeafRuleExec.lean`: leaf rules; PCS/mask verifiers; stage/block verifier parameters (`{ original with field :=
+  twin }`); B6b tower verifiers; `towerStepR`, `jBlockTowerR`.
+- `LeafRuleProver.lean`: honest openers and backends; retained-frontier reader/writer (`payloadLeafR` hashes the raw
+  column bytes); tower commit and provers; `BlockFirstWire` encode/decode; `TowerBackend`.
+- `LeafRuleRun.lean`: frame writers/readers, `planStepR`, `LocalReadyR`, `driveR`, `ownedBlockProveR`, producer,
+  `shieldConfigR`, `algorithmsR` (reuses `ConcreteSlots.slotData`, so the J8 FINDING 6 correction of
+  `committedMaskWords` is inherited), `verifyReceiptR`, `shieldReceiptR`, `receiptFromAdmissibleR`.
+- `DeployedV2.lean`: `jInstallSourcePads` / `jInstallFullSaltedDrawsS` (source pads from the coins), the salted plane
+  root `honestRootS` and opening `PlaneCommit.OpensS`, `JDeployedConfigR`, **`jDeployedShieldProtocolS`**,
+  `jDeployedS_leaksAtMost`, `jDeployedS_inadmissible_refuses`.
+- `DeployedV2Witness.lean`: `JDeployedDagFSSaltWitnessS` (the v2 premise), `toVerdictSaltWitness`,
+  **`jDeployedS_zkL_and_sem_d63`**, `JDeployedInterleavedDagSaltDataS`.
+
+### 8.3 Source pads (coordinator question, session 3)
+
+- Rust: fresh per proof. `CommittedSource` draws its RS pads, `pads.resize_with(pad_len, || coins.base())`
+  (`ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs:898`, `:951`); `Coins::base` is rejection-sampled uniform `Fp`
+  (`:369-375`); `Coins::from_os` per proof (`:366`; callers `hashline/src/private_block/joint_boundary.rs:611`, `:642`,
+  `block_compact.rs:129`).
+- Lean v1 model: fixed across proofs. `jDeployedShieldProtocol.prove` installs `jInstallFullSaltedDraws dBase cs`
+  (`JPrivacy/WireVerifyHEndpointBridge.lean:264`); neither `jInstallTowerSalts` (`FullSaltedCoinsCountBridge.lean:452`)
+  nor `jInstallFullL1Draws` (`IdealFullTowerDrawsBridge.lean:143-152`) sets `joint.sourcePads` or `compact k`
+  `aPads`/`hPads`, which `TowerBackend.jointCommit` (`:40`) and `NativeWiring.commitA/H` (`:143`, `:147`) read.
+- The privacy chain treats them as uniform coins: the first rung's `LaterCoins` row pads (`B6bTowerHiding.lean:350`,
+  component `.1`) are sampled in `JFullSaltedCoins` but never installed. FINDING posted; accepted (coordinator
+  09:02:00Z). Fixed at v2 by `jInstallSourcePads`. Open sub-point: the coin pads are `shdP_K`-valued while the Rust
+  pads are base-field words; the installer takes the base coordinate of `ofK` (uniform), so `D1`'s view must read the
+  same base coordinate (to settle when `D1`/`build` are constructed).
+
+### 8.4 Steps 2 and 3 (bounded lemmas, `V2ChainFacts.lean`)
+
+- Obstruction 1 gone: `toySaltedPt_sep_empty` (the v2 salted-leaf toy point is separated by `dep = ∅`; the v1 toy
+  forces `(2, t)` into any separating `dep`); deployed leaf layer: Neon's `saltedLeafLayerPProg_spec` (`DepIn ∅`);
+  `jZKShape_dep_zero` (`mDep = 0` meets `2 * mDep ≤ pts`).
+- `squeezeInput_length` (47), `absorbInput_length_ge` (48), `squeezeQ_ne_absorbQ` (any keys, any states): the posTag
+  fork meets the "always different" branch of `JCausalFSSpecR`.
+- `emitBlockR_ok_transcript`, `emitBlockR_end_eq_next_start`: block `k`'s end tag and block `k + 1`'s start tag are
+  the same `posTag` query (one model point).
+- `jCausalFSSpecR_hpairs` at J needs the deployed `FM` (not built).
+
+### 8.5 Final theorem at J v2 (conditional) and its premise list
+
+`DeployedV2Witness.jDeployedS_zkL_and_sem_d63 (geom) (W : JDeployedDagFSSaltWitnessS Lq hL20 R hR hWeights hIn hOut cfg
+dBase rJ tJ rB tB) : ZeroKnowledgeL (classifyModelP R) (jDeployedShieldProtocolS …) (jPublishedLeak R geom) εzkTarget ∧
+SemanticHidingL … (fun q => εzkTarget q 1)`. Premises (fields of `W`), none constructed: `pOC`, `hrun`, `hbd`
+(step 4); `FM`, `hk`, `hP`, `hnone_out`, `dagSpec` (step 2 at the deployed prover: the exact 243,629,886-point
+model); `rJv tJv rBv tBv`, `hJc`, `hBc`, `ks`, `qs`, `hc`, `D1`, `D2`, `build`, `hdecomp_some` (step 5). Plus the
+interleaved order `hord` for `JDeployedInterleavedDagSaltDataS`.
+
+### 8.6 Gate (session 3)
+
+- Builds `spriv-b4`..`spriv-b13`; checks `spriv-c13`..`spriv-c17` were the spine metaprogram (scratch file, outside
+  the tree).
+- `spriv-g7`: `zk lean` PASSED (1311 source modules; 494 non-vacuity witnesses; AXIOMS OK 1226 modules / 45936
+  declarations, standard axioms only). Gate log SHA-256 `12a31294dc304857f39d124569ffafdf71d9353ac31d0acf43892c46c109717c`.
+  The six files were hashed before the gate and re-checked after it (unchanged).
+
+### 8.7 Plan (next session)
+
+1. `pOC` on `jDeployedShieldProtocolS` (step 4; shared with J8's hFresh): a memoizing query-logging OC of the
+   leaf-generic spine, cursor by cursor (28 sites). Estimated large (every spine function needs an OC twin and a
+   `run` lemma): several thousand lines; to be sized before starting.
+2. `FM` (step 2 at the deployed prover): blocked on 1; its `out` must memoize the prover's re-verification.
+3. `D1`'s view must read the base coordinate of the source-pad coins, as `jInstallSourcePads` does.
