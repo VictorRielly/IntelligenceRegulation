@@ -1086,3 +1086,96 @@ set.
    `blkAlphaBadJ_card`; the final theorem and the premise list.
 
 - Session 16: `b590c76aa` + root `41f7b608f` (sj8-g45); `73893830c` + root `109ceb2dd` (sj8-g46); `bbb5dda67` + root `058a91068` (sj8-g47).
+
+## Session 17
+
+Main line merged at start (`204e99c5b`: J v2 config constants, `JDeployedConstsJ`). `claude/seal-tow` / `claude/seal-priv`
+not merged yet (item 5). Privacy lane's J8 driver/emitter interface (QLOutC / QLEmit / QLDrive, gated spriv-g33..35;
+log 15:29:46Z) noted for the item-5 driver.
+
+### FINDING 8 (posted 15:31Z; coordinator ruling: option (a))
+
+`HonestCursorJG.hInDet` / `HonestSampleDetOkG.hInDet` required `jStRoute .. (jIncSel i) i hist cur.tr = .ok ()` at every
+reachable IN-C cursor. At the selected slot 1, `jStRoute` runs `define` first (`JRunStage.lean:77-83`), and IN-C slot 1's
+`define` is `incDefQZC` (`StageVerifyExecInC.lean:165-169`), which refuses through `nonzeroE` on a zero among draws
+12..16. Those draws come from the cursor's transcript (after slot 0), and the clause quantifies over every keyed
+`tr0`, so it is false for essentially every oracle: `hCur` was unsatisfiable. OUT-C slot 0 (`outcDefIO`, no `nonzeroE`)
+and block IO slots 21 / 22 (`defineS`, `nonzero = []`, `BlockDefineW16.lean:492-494`) keep the unconditional clause.
+
+Fix (option (a)), new copies only, no existing file edited:
+- `HonestDetOkGR.HonestSampleDetOkG2`, `CursorJGR.HonestCursorJG2`: the IN-C route conjunct becomes
+  `∀ df, define .. = .ok df → jStRoute .. = .ok ()`; everything else unchanged. `detOkG2_of_G`, `cursorG2_of_G`: the old
+  predicates give the new ones.
+- `InCoverBR.in_loopErr_some_coverB2`: the route-error branch splits on `define` at the cursor's draws: acceptance
+  contradicts `hRt`; refusal goes to the IN-C kind-4 site through `incDefine_refuses_sites`, the same code path the
+  `slotProve` branch already uses.
+- `InCoverG1R`, `InCoverGR`, `OutCoverG1R`, `OutCoverGR`, `BlkCoverG1R`, `BlkCoverGR`, `BlkCoverGKR`, `SealedCoverGR`,
+  `SealedFreshGR`: renamed copies against the new predicate (every cover took the whole predicate, so the block and
+  OUT-C covers needed copies too; their proofs are unchanged). **`SealedFreshGR.jDeployed_complete_G2`**: as
+  `jDeployed_complete_G`, premise `hCur : ∀ .., HonestCursorJG2 ..`.
+- `RouteIncJ.inc_route_J` / `inc_route_forall`: the weakened IN-C route clause HOLDS at J at every cursor (unselected
+  slots trivially; slot 1 by `incDefQZC_eq_of_ok`: its only IO table is the `Out` table). `jStRoute_some_of`,
+  `jStRoute_none` (abstract in the parameters).
+
+Budget evidence (condition 1). The event "IN-C slot 1's `define` refuses" is covered by already-charged sites, with no
+new site and no new term:
+- `incDefine_refuses_sites` (`InstalledCover28Base.lean:1382-1404`): every IN-C `define` refusal has a zero draw at an
+  entry of `incNzList`;
+- `incNzList` (`HonestShieldSegRefusal.lean:801-802`) = `(1, 12..16)` (slot 1's five batching draws) and `(2, 17..19)`;
+  8 entries;
+- `cursorSiteCounts .inC 4 = 146` (`InstalledCover28.lean:314`); the kind-4 extractor at `idx < incNzList.length` is the
+  unit-zero extractor on that draw (`InstalledCover28InC.lean:204-207`), charged `kPer 4 = 1` value
+  (`HonestClassifyCount.lean:381`); the sum over all sites is `InstalledRefusalBound.lean:304-312` (`Σ kPer ≤ 2^85`,
+  `≤ εcTarget`).
+- No double count: the bound sums over SITES (`SiteIdx j8SiteCounts`), once each; the new branch routes to an existing
+  site. No gap: every route error is either a `define` refusal (that site) or contradicts `hRt`.
+- At S: these IN-C sites are the J protocol's; whether S's refusal sum reuses `siteExtractorA`'s IN-C family is checked
+  in item 5 (no change to S's verifier is involved).
+
+Fixtures (condition 2): `CursorJGR.nonVacuity` / `InCoverBR.nonVacuity`: draws `[1, 1, 1, 1]` pass `nonzeroE` (define can
+accept; route then required, and `RouteIncJ` proves it), `[1, 0, 1, 1]` is refused, and slot 1's draws 12..16 are
+`incNzList` entries inside the 146 charged kind-4 sites, `kPer 4 = 1` (closed `decide`). `RouteIncJ.nonVacuity`:
+`routeOk .output` holds with one `Out` table, fails with two.
+
+Non-vacuity of `hCur` (condition 3), honest status: `HonestCursorJG2` has three conjunct groups per stage. Proved at
+the sampler's sample so far: LoopArithmetic + `mTrue` (IN-C, OUT-C, blocks: sessions 13-16) and now the IN-C route
+clause (`inc_route_forall`). Still open (item 4): `take` / `checkSelected` / `pushAll` at selected slots, the OUT-C and
+block route clauses (need `define` success: OUT-C slot 0 deterministic, blocks `HistCanon`), and the post-loop facts.
+`hCur` is not yet shown inhabited; it is no longer refuted.
+
+### Pieces (session 17)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `6dcc19071` (+ root `c5b0363c6`) | `InCoverBR`, `HonestDetOkGR`, `CursorJGR`, `InCoverG1R`, `InCoverGR`, `OutCoverG1R`, `OutCoverGR`, `BlkCoverG1R`, `BlkCoverGR`, `BlkCoverGKR`, `SealedCoverGR`, `SealedFreshGR`, `RouteIncJ` | sj8-g48 PASSED (1,406 source modules, 1,323 in the axioms scope, AXIOMS OK, 589 NV witnesses; SHA-256 `12c779002278962f…`) | FINDING 8 fix; IN-C route clause at J |
+| `0c9b75f66` (+ root `036aaf57c`) | `RouteOutJ` | sj8-g49 PASSED (1,407 source modules, 1,324 in the axioms scope, AXIOMS OK, 590 NV witnesses; SHA-256 `ea610850841aa6d3…`) | `outc_route_J`: OUT-C route clause, unconditional (`outcDefIO_ok`) |
+
+Lessons: (1) a `dsimp only` reducing the `match` after `rw [hdf]` inside `jStRoute` at a CONCRETE stage `bp` hit kernel
+deep recursion at 19.8 GiB; the abstract lemmas `jStRoute_some_of` / `jStRoute_none` (parameters abstract) avoid it.
+(2) Never `cp` a whole scratch directory into `formal/`: an old scratch dir held stale copies of four owned files
+(restored from HEAD with `git restore` before any build; nothing committed from them). Use a fresh per-session dir.
+
+### Plan (after session 17)
+
+1. Item 4, route clauses: IN-C (`inc_route_forall`) and OUT-C (`outc_route_J`) DONE. Blocks: `Blk.selected k i`
+   (21 / 22) needs `define` success = `HistCanon` (α, β canonical: premises as in `blk_cursor_arith_fromAdmissible`;
+   recorded draws canonical along reachable cursors: induction on `proveSlotCursor` with `BlkHostJ.advance_rec` +
+   `chalVec_canon`) and the slot's `nonzero = []` (`rawSlot` at `scIOIN` / `scIOOUT`, `BlockDefineW16.lean:492-494`;
+   `numTabs` keeps `nonzero`), plus `routeOk` on the evaluated tabs (one IO table per IO slot: an `IoRecS`-style
+   invariant through `numTabs` / `eval`, as `SlotClaimsHonest.progW16_io_recS`).
+2. Item 4, selected-slot facts (`take`, `checkSelected`, `pushAll`), generic route: `jStSlotProve ok r` gives `define`
+   ok at `r.draws` (unfold, cases), `HonestShield.slotProve_ok_struct` (es canonical, ≠ 0, ≠ 1, lengths), terms =
+   `ownSlotData` terms at `slotRho` (`slotSP` projection, `rfl`), `df.tabs = l ++ [.priv p]` with no lane table in `l`
+   (`incDefQZC_eq_of_ok`, `outcDefIO_ok`, block program), `selectedPrivate_append_last`, `stgPrivVals_len_count`;
+   `jSlotClaims` over `l ++ [.priv p]` records exactly `[(lane, recordOf ..)]` (induction, as
+   `jSlotClaims_ok_of_recordable`); `checkSelected_total`; `SiteClaimOk` from `record`'s fields: `2^log ≤ width`,
+   alignment, point length, `canon_mul`, `mulW_w2`, nonzero `oneMinusProd` / `maskCoef` through `toK` (`PlaneTermJ`
+   `oneMinusProd_toK`, `maskCoef_toK`, `Fp2.toK_injective`), value canonical (`terminal_value_toK`); `take` by
+   `livePairs_take_total` with the schedule's site (`Stage.site`) = `pairs.next` (`advance_pairCounts`).
+3. Item 4, post-loop facts, `TowerClaimsJ`, assembly of `HonestCursorJG2` at the sample, remaining public pins (J v2
+   constants from `JDeployedConstsJ` on the main line).
+4. Item 5 unchanged (merges `claude/seal-tow`, `claude/seal-priv` with the privacy lane's QLDrive / QLEmit interface;
+   `tabBadAt = false → blkU1AlphaBad = false`; final theorem at S on `HonestCursorJG2`; check that S's refusal sum
+   reuses the IN-C kind-4 family; premise list).
+
+- Session 17: `6dcc19071` + root `c5b0363c6` (sj8-g48); `0c9b75f66` + root `036aaf57c` (sj8-g49).
