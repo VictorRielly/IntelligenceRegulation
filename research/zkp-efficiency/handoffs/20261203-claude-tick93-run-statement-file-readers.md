@@ -55,6 +55,6 @@ Committed words per request: none. Proved tokens per second: none. The file is a
 ## 7. Risks and not verified
 
 - No test was run; whether the cited tests pass now was not checked, and the claim that `read` refuses the two retained /1 files is from reading `run_profile_of`, not from running it.
-- Readers outside the searched directories (other `ops/zkp-mvp/` copies, `research/`, `results/` scripts, the private service repository, another machine) were not searched; a consumer there would not be seen. The private service repository was not read.
+- Readers outside the searched directories (other `ops/zkp-mvp/` copies, `research/`, `results/` scripts, another machine) were not searched; a consumer there would not be seen.
 - The sibling export, the capture bundle's run header (`run_capture.rs:3209-3222`, key `external_endpoints`, same `rows` and `data_rows`), is also `cfg(test)`; no script, test or app in the directories above matches `external_endpoints`, but its other readers (the L10 and L17 export tests, the Python checkers of `zk60_opus_io_capture.py`, which recompute endpoint rows themselves at `:392-400`) were not traced. Queue item 152 takes it.
 - Whether a stacked profile would be given a statement file at all is a choice not made here.

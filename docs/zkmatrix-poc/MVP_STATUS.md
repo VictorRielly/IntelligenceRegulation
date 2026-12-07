@@ -154,11 +154,10 @@ Mac. A request counts as 128 tokens, padding included.
 **Waiting for Victor, refreshed Dec 1, 21:35 UTC** (the dated entries below and the coordination file hold
 the evidence). The ten items of 09:14 UTC and the four left at 21:10 UTC are answered: D87 to D96 in the
 decisions register. Most came from the collaborator filling in for Victor as his proxy, so Victor's own
-confirmation is pending for them; D94 (licence) is Victor's, relayed. The research and library repository
-stays public; the service's client and server code goes to its own private GitHub repository. Still
+confirmation is pending for them; D94 was removed from the public record on 2026-12-04. Still
 open: (1) *privacy acceptance* of P1 for the profile the app
-will use, deferred to Victor himself, with the collaborator relaying. Settled since: `apps/proven-media/`
-stays here as the reference implementation, and the service is built in a private repository.
+will use, deferred to Victor himself, with the collaborator relaying. `apps/proven-media/`
+stays here as the reference implementation.
 
 **2026-11-23 UTC, speed against the 50 tokens/s target [MEASURED; details and limits in the dated entries further down]:** on the synthetic 8B shape the stream proves 40.2 tokens/s with the two GPU switches merged on Nov 22 turned on, and 37.2 at the merged head's defaults (`results/zk60_composed_8b_20261123/README.md`). The trained 3B classifier that the app runs proves 48.6 to 50.0 tokens/s at six lanes with eight threads each (`results/zk60_lane_threads_20261122/README.md`). The two figures are different models and different tests and must not be merged. The switches are off by default; the 8B figure is a shape figure, not trained 8B weights.
 
