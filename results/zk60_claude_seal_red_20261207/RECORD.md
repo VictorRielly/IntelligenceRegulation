@@ -416,3 +416,34 @@ Finding 8 listed `InSat`, `OutSat` among the values fixed before the prover. At 
 - The shape was posted to the coordination log for the J7 lane before the gate.
 
 `InSat`, `OutSat` stay fixed before the prover in the log-read form of finding 12 (`InSatL`, `OutSatL`).
+
+### Session 5, part 3
+
+Coordinator rulings: finding 11 is ruled under D77 (1) / D77a (not for Victor): `jDeployedShieldProtocolU` is J's
+production target. Finding 12 accepted. A second instance had briefly put `BlkReplayJ.lean` in this worktree during
+sred-g10 (1340 modules); sred-g11 on the committed head `3f66e7b11` is clean: PASSED, 1339 modules, 525 witnesses,
+output SHA-256 `795ea0f91b3325fdf871cfd3329113bce366e4a917de80f5342eb7b607cc3a8d`.
+
+`JPrivacy/JDeployedUX.lean` (gate sred-g12): the extraction term in its three-part form, `εX q ≤ q·a·u + (q+1)·b·u +
+k·q²/|Dig|` (CloseIn far case per query, extraction failure, collisions); `εX_units_J` folds it to
+`q·(a+b+k)·u + b·u`; **`jDeployed_knowledgeSound_ARU_d105X`**: `KnowledgeSound` at `jDeployedShieldProtocolU` at
+exactly `q·2^-100 + 2^-95` when `a + b + k ≤ 225,010,284` and `b ≤ 1,561,462,294`. At the estimated J numbers
+`a = 8193` (`XTest.εA_ep ≤ 2^-115 = 2^13 u` plus `εB_ep ≤ 2^-126`), `b = 1,310,720` (EvXC), the collision weight may
+be up to `k = 223,691,371` (`fxXJ_fits`; `fxXJ_over` one more fails). The three parts are NOT yet proved at J's run.
+
+## Plan for the next session (replaces the session-5 plan)
+
+1. `hExt` at `jDeployedShieldProtocolU` in the three-part form, at J's run:
+   - the far case `Pr[accept ∧ ¬ CloseIn] ≤ q·a·u`: `BindingUTest.openX_chain_pos` at J's IN-C endpoint chain (it is
+     used only at the L48 verifier today); agree the exact `CloseIn → …` form of the J7 stage covers with the J7 lane
+     (their `hcl : ∀ G, CloseIn …` is unsatisfiable and is being restated per oracle);
+   - the deterministic link: `PlaneCommit.opensU_of_closeIn` (`BindingUDecode.lean:258`) with `hdata` from IN-C's
+     input check (`posPlane_eq_of_zero`); the extractor `E` decodes `decodeIn` on the prover's log, the planes are
+     chosen classically, witnessed by J's planes under `JrelJB`;
+   - the extraction failure `EvXC` (`(q+1)·b·u`) and the collisions; blocks pinned at `R.blks[k].pub`, the
+     position maps (`Stages.jcsPlane_agree`), `ypub (some s) = s.verdict`.
+   Keep statements generic in the leaf hash (D109, J v2: leaf `H(salt ‖ column)`).
+2. The per-prover data constructor `JAdaptDeployedDataRU` (finding 8 with 12 and the log-replay `b4Prv`/`b4Log`):
+   `hJrel` from `hJrel_deployedB` + `jInSat_toL` / `jOutSat_toL`, `hCen` from `J7CensusA.bound`.
+3. The final theorem at `jDeployedShieldProtocolU` (from `jDeployed_knowledgeSound_ARU_d105X`) with premises: public
+   facts, the J7 bundle fields, `tablesOk`.
