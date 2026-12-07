@@ -104,11 +104,96 @@ fields come from the free `cfg.baseEntry`, so they are unpinned:
   relation never reads the tables.
 - **Cheap next step:** a predicate `JEntryPinned base` with these values, threaded through the pinned config.
 
+## Session 2 (proved, gated)
+
+Gate sred-g2 (commit `0927270a8`), q < 2^100 twins, each replacing `hq64` by `hqa : qa < 2^100` and
+`hV : bV + nV + 1 <= 2^63`, the guess term kept as `guessJ_prob_le` proves it, the final step `rhsJ_CBSegL_le_q100`:
+- `JRunSoundClosure/RunQ100J.lean`: `jrun_JH4F_d105_q100`.
+- `JRunSoundClosure/KnowQ100J.lean`: `jrun_JH4F_closed_cen_d105_q100` (bound `qa*2^-100 + 2^-95 + epsCen`).
+- `JRunSoundClosure/DeployedQ100J.lean`: `jDeployed_verifyH_closed_d105_le_q100` (at `jDeployedShieldProtocol`).
+
+Gate sred-g3 (see the coordination log for the commit):
+- `JPrivacy/JExtractX.lean` (ruling 2): `JRelX`, `JRunSoundX`, `jointExtractP_of_runSoundX`,
+  `iopExtract_of_jointP_acc`, `knowledgeSound_of_runSoundX`, and **`jDeployed_knowledgeSound_of_runSoundX`**:
+  `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocol ...) eps` from `JRunSoundX` ALONE (CircuitIff, the output
+  opening on accepted transcripts and `0 < R.blks.length` discharged at J). This replaces both `hStmtReduce` and
+  `hExtractSound`. Failure fixture: `JRelX` fails at the statement `none` whatever the extraction.
+- `JPrivacy/JConfigPin.lean` (ruling 3): `JEntryPinned mb`, `entryFlags_of_pinned`, `JConfigPinned mb cfg`
+  (`cfg.key = some litRunJ`, `cfg.P0.stageTag = jMaskTagJ`, pinned entry), `jConfigPinned_keySep`,
+  `jDeployed_prove_irrel_ready`, `jDeployed_verify_irrel_ready`. Fixture `mb = 95`; failure fixture `mb = 98`.
+
+### The strengthened relation (ruling 2), exact shape
+
+```
+def JRelX (Jrel : Prop) (G : QB Lq -> Dig) (s : P.Stmt) (e : RunExt S P.Salt) : Prop :=
+  Jrel                                                        -- J's run relation (JRelD at the run's families)
+    /\ InSat R.inp e.tokW (e.planes 0)                         -- stage IN-C on the extracted planes
+    /\ (forall t, e.epW t = e.tokW t)                          -- epW = tokW
+    /\ (forall k (hk : k < R.blks.length),
+          BlockOn R.blks[k].pub (e.planes k) (e.planes (k + 1))) -- blocks pinned to R.blks
+    /\ OutOkP R (P.ypub s) e                                   -- verdict = s.verdict (ypub (some s) = s.verdict)
+    /\ EpOkP P G s e                                           -- s.inRoot opens (shdP_cin) to the endpoint words
+
+def JRunSoundX (E : log -> Stmt -> Receipt -> RunExt) (Jrel : log -> Stmt -> Receipt -> (QB Lq -> Dig) -> Prop) eps :=
+  forall q (A : OC (QB Lq) Dig (P.Stmt x P.Receipt)), A.Bounded q ->
+    prH (fun G => P.verify G () (A.runLog G).1.1 (A.runLog G).1.2 = true
+       /\ not JRelX R P (Jrel log s rc G) G s (E log s rc)) <= eps q     -- s, rc, log read from A.runLog G
+```
+What the J7 instance lane (`claude/seal-j7`) must deliver: `JRunSoundX` at `jDeployedShieldProtocol` with
+`eps q = q*2^-100 + c`, an extractor `E` reading the log, and `Jrel` its `JRelD` at the adaptive families. The
+statement is adaptive by construction (`(A.runLog G).1.1`).
+
+### Adaptive feasibility (ruling 1): feasible, white-box
+
+- **Roots are statement-free.** The forest roots are `stJ`: `(key, startMsg domain)` and
+  `(some jointKey, startMsg jointOpening)` (`FirstJointJCov.lean:1819`). `pubAt s` changes only `verdict` and
+  `tokenRoot`, and `jointKey`, `maskTag`, `blockKey` come from `cfg.P0`. The statement enters only through items: the
+  header absorbs of `clsStart` (shape, expected-IO with `s.inRoot`, verdict, ...) on the run root's chain.
+- **The engine is already adaptive.** `FinJ4F.run_sound_coverLR` is generic in the prover's output type `beta` and the
+  verifier `V : beta -> OC`, with `Acc` and `GoodW` arbitrary and the covers pointwise in `G`.
+- **The J layer is pointwise.** `JRelD`, `RunAcc`, `CensusOK`, `JcBrH`, `JcCsIO4` take oracle-indexed families
+  `E R B I BT JT segs`; `RunAcc ... G` reads them only at `G`. So at the adaptive run use
+  `E_A G := iEH (entryAt base domain key hw (sOf G)) G`, `R_A G := iR (pubAt (sOf G)) (Ic (sOf G)) G`, etc., with
+  `sOf G := (A.run G).1`; `verifyReceiptH_adapt` and `jrelD_of_good5At` apply at each `G` with `V := pubAt (sOf G)`.
+- **What changes type:** `JDeployedStmtRelParams` carries the field `K'`, the block types and `b4` per statement;
+  the adaptive version needs them uniform (a `JDeployedRelParamsA` with `Ic : forall s, RtInc ... (gIn (pubAt s)) p`).
+  `bVJ ... (pubAt s)` reads only `gIn`, `gOut`, `blocksAt`, which `pubAt` does not change (expected `rfl`; to check).
+- **Premises to restate for the adaptive run:** `hCen` and `hSide` (probabilities), and the pointwise covers,
+  `hpfx`, `hposN`, `hrep`, `hcovL` at the verifier `fun o => vOCJsF ... (pubAt o.1) ... o.2`.
+- **Hardest part:** the census bound `KnowJF.jcs_census_bound_J7` is itself a fixed-statement probability bound
+  (through `FirstJointJCov.hFirstJ_inst`, `LaterJointJ.hLaterJ_inst`); its adaptive lift is a separate piece.
+
+Plan (files under `JRunSoundClosure/`, line estimates):
+1. `AdaptRelJ.lean` (~350): `jrun_rel_inst5H4L_A`, the J layer at the adaptive families over `run_sound_coverLR`.
+2. `AdaptRunJ.lean` (~450): `jrun_JH4F_A`, then `jrun_JH4F_closed_cen_q100_A` (q < 2^100).
+3. `AdaptDeployedJ.lean` (~400): `JDeployedRelParamsA`, the deployed adaptive bound, and `JRunSoundX` from it given
+   the instance lane's `Jrel -> JRelX` covers (the extractor `E`).
+4. Census adaptive lift (instance or census lane; several sessions).
+
+## Findings (session 2)
+
+5. **The census term breaks the D105 shape.** `J7FixedStmtVerifyData.hCenLe : epsCen <= 2^-95`, but the census bound
+   `jcs_census_bound_J7` is `qa*2^-100 + 2^-95 + (later and first-joint terms)`. For `qa >= 1` `hCenLe` cannot be
+   discharged from it, and the total is about `2*qa*2^-100 + 2^-94 + ...`, above D105's `q*2^-100 + 2^-95`.
+   The census bound also asks `hqa : qa <= 2^64` (`KnowJF.lean`, `jcs_census_bound_J7`), the same range gap that
+   `QRangeJ` closed for the run term. Options: (a) tighten the census constants and extend its range (the audit's
+   item 3); (b) if (a) cannot reach the target, restate the soundness error. (b) would be a ruling.
+6. **No export of the deployed J statement is in the repository** (only 1B-native `statement.json` files).
+
+### Export needed for the remaining config fields (ruling 3)
+
+A CPU-only run under the guard, on the installed profile `w16b6j-dev-v1`, that writes ONE JSON file (hex bytes) with:
+the run profile `domain` bytes; the header words `hw hdr` (`shape`, `inDig`, `pubSt`, `params`, `calib`, `sched`,
+`chunk`); `P0`: `embeddingDigest`, `embeddingFold`, `weightsDigest`, `inRow`, `outRow`, `ioIn`, `ioOut`, `checkOpening`,
+`towerTags`, `blockKey`, `jointKey`, `statementDigest`, `blockDigest`; `R0`: the per-block `load` digests, `passed`,
+`stageOk`, `legacyStack`; and the run key and stage tag (to cross-check `litRunJ` and `jMaskTagJ`). Then a script
+generates `JPrivacy/JDeployedConstsJ.lean` from the JSON and a checker regenerates it and compares byte for byte.
+`tablesOk` stays a premise: the relation never reads the tables, so their binding to the trained statement is an
+explicit remaining premise until the tables are modelled.
+
+
 ## Plan for the next session
 
-1. `jrun_JH4F_d105_q100` (copy of `FinJ4F:629-848` with the new final step), then the `KnowJF` closed twin, then the
-   deployed twin of `jDeployed_verifyH_closed_d105_le`.
-2. Wait for the coordinator's ruling on finding 1(b). Then start the adaptive lift: first check whether the forest
-   roots `st` are statement-free.
-3. `JEntryPinned` and a partially pinned config (key, stage tag, entry flags, `localReadyAt`), with the
-   `localReadyAt`-independence of `jDeployedShieldProtocol`.
+1. Adaptive lift, step 1: `AdaptRelJ.lean` (`jrun_rel_inst5H4L_A`), then `AdaptRunJ.lean`.
+2. Check `bVJ ... (pubAt s)` is statement-free; define `JDeployedRelParamsA`.
+3. When the export lands: `JDeployedConstsJ.lean`, its generator and checker, and the fully pinned config.
