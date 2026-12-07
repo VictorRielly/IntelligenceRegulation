@@ -818,3 +818,56 @@ endpoint extras are re-runs of the checks (estimate, not yet counted: thousands 
 1. The audit claim-count lemma; `openMAHOC_bounded`.
 2. `QLInC.lean` (`incStageOC`, `incStageOC_run`, `incStageOC_bounded`) per 14.3; then `QLOutC.lean`.
 3. Emitters, driver, per-cursor prefixes; post the J8 interface; then the verifier re-run and the top level.
+
+## 15. Session 10 (claim count; IN-C and OUT-C stages; token tree once; emitters; driver)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 15.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLOpenB.lean` | 330 | **`auditClaims_count`** (accepted audit: `2·#claims ≤ #siteRows + 2`, general site rows: the touched rows form a duplicate-free sublist of the site rows), `claimB`, `groupZclaims_len_le`, `checkOpeningOC_bounded`/`_claims`, `pcsStoredOC_bounded`, `pcsAtOC_bounded'`, **`openMAHOC_bounded`** (`openB`) | spriv-g31 | `df0085c8f` (+ roots `ad79c07d3`: QLOpenAH, QLOpenB) |
+| `QLInC.lean` | 318 | head lemmas over abstract roots (`jIncSlotHead_eq`, `jIncSlots_head`), `checkTokenEpOC`, **`incStageOC`** with **`incStageOC_run`** (= `OwnedEndpoints.inc` at the native algorithms; premises hM/hP/hE rule checks, hTok token levels) | spriv-g32 | `af2dc96b6` (+ `86d51e3b8`) |
+| `QLTokTree.lean` | 164 | `planeTreeOC`, `planeRootOC_eq` (prefix log unchanged), **`planeTree_tokTable`** (input-plane levels = token table's tree under lrV2 at depth 11; discharges hTok) | spriv-g32 | same |
+| `QLOutC.lean` | 233 | `jOutcSlotHead_eq`, `jOutcSlots_head`, **`outcStageOC`** with **`outcStageOC_run`** (= `OwnedEndpoints.outc`) | spriv-g33 | `20f01c67c` (+ `0584d7683`) |
+| `QLEmit.lean` | 415 | `groupPackOC`, `writeGroupsOC`, `encodeInJOC`, `packMaskOC`, `encodeBlockJOC`, `enterJInOC`, **`emitJInOC_run`**, **`emitBlockOC_run`** (generic in the stage OC) | spriv-g34 | `26e8ad0dd` (+ `ed5404774`) |
+| `QLDrive.lean` | 209 | `schedStepOC`, `runTraceOC` (+ `runTraceOC_run`, `runTraceOC_queries_cons`), `planStepOC`, **`driveOC_run`** (= `driveR lr P L ω start` at the emitters) | spriv-g35 | `420ab0936` (+ `5653a87a6`) |
+| `QLEmitOut.lean` | 241 | `nativeRootOC`, `packOutOC`, `encodeJOutOC` (generic in the group writer) | spriv-g36 | `100dddf74` (+ `d532b96d0`) |
+| `QLEmitJOut.lean` | 182 | `finishJointOC`, `writeJOutOC`, **`emitJOutOC_run`** (= `emitJOutR lr`, generic in the stage and attachment computations) | spriv-g37 | `d414dba80` (+ `29dd7cc56`) |
+
+Gates g31-g37 PASSED (AXIOMS OK; g37: 1316 modules / 48301 declarations); every gated file hashed before its gate,
+unchanged after it. Checks `spriv-c114`..`c151` (scratch files outside the tree).
+
+### 15.2 Decisions
+
+- Token tree committed ONCE (coordinator item, choice (a)): the prefix's input plane (`shdP_cin`) and IN-C's token
+  table (`shdP_epTable`) are the same tree (same columns, salts, tag, leaf query, node encoding); IN-C opens the stored
+  levels (`pcsStoredOC lvTok`). Saves 2^11 + 2^11 - 1 = 4,095 queries; the b1 lane needs no reask twin.
+- Emitters and driver are generic in the stage computations (hypotheses `hp`, `hIn`, `hBlk`, `hOut`), so each stage's
+  run lemma plugs in without re-proof.
+- Planned for the attach: the joint producer (`produceJointTowerOC`) already runs `jointVerifyXOC` on its bytes with the
+  same configuration, outer transcript, root and sites as `attachVerifiedR`'s second verify, so the attach OC reuses
+  that ending (needs the lemma `produceJointTowerR = some (b, e) → jointVerifyXR … b = some e`); saves one joint verify.
+
+### 15.3 Lean lessons
+
+- `rw`/`simp` match at `instances` transparency: a term typed through a structure projection (`(algorithmsR …).inSlot`)
+  does not unify with a lemma typed at `C.input.bp …`; restate it as a def with the wanted type (`incSlotD`).
+- `simp` cannot rewrite inside a dependent argument (`P` and `D : SlotData P`); `rw` abstracts all occurrences at once
+  and can (`rw [jcChVecOC_run]`), then `generalize` the draws.
+- After `cases` on an `Except` that the spine binds through `Except.ok x >>= f`, the spine still shows the bind; reduce
+  it (`rw [QLBlock.hbE]; dsimp only`) before the next `cases`. `match Except.ok x with` on the spine needs `dsimp only`.
+
+### 15.4 Lines and plan
+
+Done this session: about 2,090 lines (8 files). Left (estimates):
+1. The attachment computation `attachOC` (`attachVerifiedR lr`: `produceJointTowerOC`, its ending reused for the
+   second verify; lemma `produceJointTowerR = some (b, e) → jointVerifyXR … b = some e`), then `driveOC` at the native
+   plan (`hIn`/`hBlk`/`hOut` from parts 16, 23, 25, 26, 29): 150-250.
+2. Budgets: `incStageOC_bounded`, `outcStageOC_bounded` (closed by `openMAHOC_bounded`; the H table's row count must
+   not depend on the draws: premise or lemma at J), emitter and driver budgets: 300-450.
+3. `start` (`startWithCommit` with `jointCommitOC`) and the J instance: hM/hP/hE at `shieldConfigR` (through
+   `incVAtR`/`outcVAtR`), `(tokShape C).depth = 11` for `planTree_tokTable`: 150-250.
+4. Verifier re-run at v2: 1,000-1,800. 5. Top level `pOC`/`hrun`/`hbd` against `qp = 365,332,542`: 300-600.
+Budget: no change to the §11.2 estimate (about 249M); the token tree once and the shared joint verify only lower it.
