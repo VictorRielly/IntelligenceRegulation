@@ -1063,6 +1063,10 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.V2ChainFacts
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Keys
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Complete
 import ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleV1Eq
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Exposure
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FSSpec
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Tagged
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Witness
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
