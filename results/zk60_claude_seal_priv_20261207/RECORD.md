@@ -745,3 +745,76 @@ Left about 3,150-5,250; revised total about 9,100-11,200.
    tables computed once), with run lemmas in the style of `blockStageOC_run`.
 3. Emitters, driver, per-cursor prefixes; post the J8 interface on the log; then the verifier re-run and the top
    level.
+
+## 14. Session 9 (block stage budget; endpoint verifier twins; the endpoint opening phase)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 14.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLBlockC.lean` | 284 | **`blockStageOC_bounded`**: the block stage asks at most `blockSB lo.bd C k` queries on every input and answer, closed in the configuration (A, H, M trees once; `7 + 3 + 6` header operations; owned and verifier slot loops at `(C.middle k).geom.slots.length` via `proveLoopOC_len`; mask opening and check at `S = 23`; tower producer `blockPBn` and tower step `towerVBn` at `nT = shieldA.count + shieldH.count + 1` claims, from `siteClaims_len`/`mapBlockClaims_len`/`openingInput_len`) | spriv-g28 | `72495c06a` |
+| `QLStSlots.lean` | 191 | `jcJStSlotStep_eq` (`jStSlotStep` IS a function of its oracle reads), `jcStSlotStepOC` (= `jStSlotStep`, budget `jcSlotB`), `jcStSlotsLoopOC` (= `jStSlotsLoop`, budget `stSlotsB`) | spriv-g29 | `60ead33d3` |
+| `QLEpV.lean` | 375 | `groupDrawsOC`, `gdFoldOC`, `openingChallengesOC`, **`checkOpeningOC`** (= `checkOpeningExec`), `colsCheckOC` (= `colsCheckR lr`), **`pcsVerifyOC`** (= `pcsVerifyR lr`, budget `pcsVB`), **`pcsAtOC`** (= `pcsAtR lr`) | spriv-g29 | `60ead33d3` |
+| `QLOpenAH.lean` | 186 | `pcsStoredOC` (`pcsFromR lr` on a stored tree), **`openMAHOC`** with **`openMAHOC_run`**: equal to `OwnedEndpoints.openM_A_H` at the native openers (M, A, H trees passed in, each committed once by the stage), on every input, when the stage's checks are the rule's (premises `hcA`/`hcH`: `checkOpeningExec` at the A/H geometries; `hpA`/`hpH`: `pcsAtR lr` at the A/H rows) | spriv-g30 | `2ad3f56e2` |
+
+Root import lines: `QLBlockC` (commit `02a0ade98`, gate spriv-g29); `QLStSlots`, `QLEpV` (commit `6a7d48ff7`, gate
+spriv-g30); `QLOpenAH` next. Gates: spriv-g28 PASSED (zk log SHA-256
+`b7e9f5e4f981ef061abd8ae56e9bf2ae12861586a2371831cb7d51735ea78f15`), g29 PASSED
+(`088a282da1563e1d8d6739b6bf7a6b5da617188b9537f6fd1c22026a01540e42`), g30 PASSED (AXIOMS OK 1308 modules / 48101
+declarations; `4daf4ff8ce132450a7550e2ca1b542a262347f7e1c80d4453c1f021a29683670`); every gated file hashed before its
+gate, unchanged after it. Checks `spriv-c98`..`c113` (scratch files outside the tree).
+
+### 14.2 Lean lessons
+
+- **`bind_congrE' rfl` against an `Except.ok x >>= f` on the spine side unifies `A' := Except.ok x`**, so `rfl` asks
+  the kernel to EVALUATE the other side's computation (here the whole mask check): kernel deep recursion at 20 GiB
+  (`spriv-c111`, `c112`). Reduce the spine's `ok`-binds first (`rw [QLBlock.hbE]`) and only then step.
+- `split` on a match splits the OC side only; the spine's match on the same discriminant stays. Name the equation with
+  `rename_i … h` and `rw [h]` on the spine side.
+- `split_ifs` splits every nested `if` at once in a `Bounded` goal; step with `split` (outermost first) instead.
+- Error strings differ between the block (`"…unexpected block terminal layout"`) and stage (`"…unexpected classifier
+  stage terminal layout"`) routing checks; copy the spine's string.
+
+### 14.3 Design of the IN-C stage OC (next session; OUT-C the same with `jOutcSlotHead`'s two draws)
+
+Spine: `OwnedEndpoints.inc` at `algorithmsR lr {C with H := liftH G}` (roots and openers from `endpointFromR`, token
+opener `tokenFromR` = `pcsFromR` at `CommitShape.ofStage V.pub.epLogN V.ed`, `epRoot = C.tokenRoot`). OC order:
+A tree (`tableTreeOC`, depth `(CommitShape.ofStage V.pub.lt V.blk).depth`) and M tree (`mTab V.lay.ns`) once; the frame
+(`absorbU64 labRunStage 0`, `absorb labRunBlock embDigest`); `absorb_root(A)` and `M` (4 absorbs); the
+`incHeadDraws V.pub` draws (`jcChVecOC`); **the `incAlphaBad` test here, before any H work** (refusal string
+`"joint IN-C owned slot failed"`, `liftLocal`'s); the H tree at the draws once; `absorb_root(H)` (3 absorbs);
+`proveLoopOC` from `slotStart head`; the verifier loop `jcStSlotsLoopOC` on the head's draws and transcript (the spine
+recomputes the head inside `jIncSlots`: equal values, prove `headCh`/`slotT` depend only on the roots by small
+rewrites, never by a defeq check across the H root); `readSlots`; `openMAHOC` (Sv = 4; logN = `V.lay.logN`, which is
+`V.pub.lt` by projection; `lr' = 2`, `q = 256`); a `checkTokenEpOC` (`openingChallengesOC [1] (data + 5) (data + 2)`);
+the token tree and opening `QLOpen.pcsFromOC` (once); `pcsAtOC` at `(V.pub.epLogN, 3, 256, V.geo.epRows)`.
+Run premises at J (all `rfl` through `incVAtR`): `maskVerify = maskFieldR lr tag 4`, `pcsVerify` and `epVerify` the
+`pcsAtR` forms.
+
+Budget closure (open item): `checkOpeningOC`/`pcsVerifyOC` budgets grow with the claim count (`Σ` group members =
+claims; `openingGroupsAt` counts each claim once). The closed bound comes from the schedule audit, which runs first:
+by my reading of the code (not yet proved), `auditClaims` accepted ⇒ every non-sum claim touches exactly two distinct
+site rows, every site row is used exactly once, at most one (last) sum claim, so `claims.length ≤ siteRows.length / 2
++ 1`. Prove that lemma (about 150 lines,
+`auditLoop`/`incAt`/`claimTouched` list facts), then `openMAHOC_bounded` and the stage budgets.
+
+### 14.4 Lines done, lines left, revised estimate
+
+Done this session: 1,036 lines (QLBlockC 284, QLStSlots 191, QLEpV 375, QLOpenAH 186). pOC so far 6,978 lines in 22
+files. Left (estimates):
+- the audit claim-count lemma and `openMAHOC_bounded`: 200-300;
+- IN-C and OUT-C stage OCs with run lemmas and budgets (`checkTokenEpOC`, head lemmas): 600-900;
+- emitters and driver with per-cursor prefixes, then the J8 interface post: 700-1,100;
+- the receipt verifier re-run at v2: 1,000-1,800 (QLEpV/QLStSlots now cover the stage verifiers' opening and slot
+  checks);
+- top-level `pOC`/`hrun`/`hbd` against `qp = 365,332,542`: 300-600.
+Left about 2,800-4,700; revised total about 9,800-11,700. Budget: no change to the §11.2 estimate (about 249M); the
+endpoint extras are re-runs of the checks (estimate, not yet counted: thousands of queries per stage, not millions).
+
+### 14.5 Plan (next session)
+
+1. The audit claim-count lemma; `openMAHOC_bounded`.
+2. `QLInC.lean` (`incStageOC`, `incStageOC_run`, `incStageOC_bounded`) per 14.3; then `QLOutC.lean`.
+3. Emitters, driver, per-cursor prefixes; post the J8 interface; then the verifier re-run and the top level.
