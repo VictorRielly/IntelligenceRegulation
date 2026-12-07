@@ -595,12 +595,13 @@ theorem colsCheckR_fixture :
   rw [colsCheckR_eqV1]
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    colsCheckR lrV1 toyH MTag.legacy (toyDig 0) 1 [] (fun _ => []) [(0, [Fp.zero], toyDig 1, [])] [0] =
-      colsCheck toyH MTag.legacy (toyDig 0) 1 [] (fun _ => []) [(0, [Fp.zero], toyDig 1, [])] [0]
+  Fixture := Dig
+  premises s := s = toyDig 1
+  honestAccepts s :=
+    colsCheckR lrV1 toyH MTag.legacy (toyDig 0) 1 [] (fun _ => []) [(0, [Fp.zero], s, [])] [0] =
+      colsCheck toyH MTag.legacy (toyDig 0) 1 [] (fun _ => []) [(0, [Fp.zero], s, [])] [0] ∧
+    colLeafR lrV1 toyH MTag.legacy [Fp.zero] s ≠ colLeafR lrV2 toyH MTag.legacy [Fp.zero] s
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, colsCheckR_fixture⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨toyDig 1, rfl, colsCheckR_fixture, leafRule_fixture.1⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.LeafRuleV1Eq
