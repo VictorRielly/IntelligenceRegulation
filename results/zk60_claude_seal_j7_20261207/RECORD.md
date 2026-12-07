@@ -304,3 +304,77 @@ with the per-block data from `d.b4 k` (`jp`, `jpos`, `F4`) and `InstGeo.jcInst_p
    `wdJT_round`, `wdJT_stab`, `wdJT_root` at `rtJ cR cT`, with the stage components `WdStgJ`.
 2. Item 3: `winOK_ct` at `jfJL` on `shpAV2` (`firstCode_facts firstRungV2`, `ptsK_inj_of`), `winOK_bindJ`, `winOK_lj`.
 3. Items 4-5, then 7-8; item 6 after the reduction lane answers the `b4.A` finding; item 9 last.
+
+## Session 6
+
+Merged the main line (nothing new) and `claude/seal-red` (fast-forward to `b62933dba`: `JrelLogLJ`, `JDeployedU`; then
+`b80080145`: `JrelLogBJ`, the log-replay block instances `b4Prv` / `b4Log`, gate sred-g10).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a8c70d577` | `JRunSoundClosure/WdJ.lean` | sj7-g15 PASSED (525 witnesses) | `09df437eeda3f5f749233a98820e9684801bf118d5604bcc1ba890919a916f90` |
+| `021fd8cfe` | root import of `WdJ` | root builds | |
+| `63768913f` | `JRunSoundClosure/TwOkJ.lean` | sj7-g16 PASSED (527 witnesses) | `e897782f09a530cdc170c4eee7b694e426f7d05eff3f118b76e085a6284809f9` |
+| `f4d7ff4b5` | `JRunSoundClosure/HdisJ.lean` | sj7-g17 PASSED (528 witnesses) | `57d6c42da24608cb5759d0966020d6a5969fdcce37bb0a68a6301754a0c329c9` |
+| `654eb6411` | root import of `TwOkJ` | in sj7-g17 | |
+| `cacc49ff3` | `JRunSoundClosure/ChgPotJ.lean` | sj7-g18 PASSED (529 witnesses) | `62dd7ab84a4272c323b4a4b2433ccff076379698df5a07ab1d4dcf2e7e032a31` |
+| (next) | root imports of `HdisJ`, `ChgPotJ` | root builds | |
+
+### Item 2b (done): the assembled family (`WdJ`)
+
+`wdJ = WdAsmJ.wdJT gS gBJ`, block `k`'s windows `WdBlkJ.gRunJ` at `J := (b4 k).jp`, `(b4 k).jpos`, `(b4 k).F4`, the `M`
+profile `prJ` (`S = 23`, `hdrLen := (b4 k).hdrLen`), relation layers `algSp`, helper layer `spHU1`, on J's forest
+`ForestJT.stT` at root `JRootT.run`. `gBJ_ok` discharges every per-block public fact: root start (`stT_run`), offset
+(`o := off key`), `34` functionals (`jPk_nFun`), `jpos < hdrLen` (`jpos_lt_hdrLen` from the run engine's pins
+`hjpos : (b4 k).jpos = Rt.hdr.length + 1`, `hhl : (b4 k).hdrLen = Rt.hdrLen bl k`), slot degrees `≤ 5`, relation and
+helper degrees `≤ 80`, `S = 23`. Pins kept: `hP : (b4 k).jp.P = jPk … k`, the header bounds of `jcInst_pr`.
+`wdJ_root`/`wdJ_ok`/`wdJ_he`/`wdJ_round`/`wdJ_stab`: the bundle's `hroot`, `he`, `hround`, `hstab`.
+
+### Item 3 (done): the tower kinds' `WinOK` (`TwOkJ`)
+
+`winOK_ctJ` (first rung on `cT`, `csT` at `jfJL` on a source shape of code `2^21`, `275` checks, radius `ljRad`:
+`henc`/`hdm`/`h2`/`hmca` from `ljCode_facts` with `ptsK` injective by the existing `FourCut.D4RX.twoAdicRoot21_toGF`,
+`hε` from `CapFbJ`, `hgy` from `FirstCtStab.gyF_fam` at `jfJL`'s reader, `jfLab_w2`); `winOK_bindV` (`errB`);
+`winOK_ljV` (block later rungs at `laterV2`: `hRl` from `LaterRbrJ.ljCsF_rbr` with `ljCodeV`, new
+`twoAdicRoot16_toGF`; cap `ljCapL_blk_le`). `jfShp_A`/`jfShp_H`: J's source shapes meet the premises. Left per window:
+root start, head shape, heads bound, `0 < sHd`, `1 ≤ sEnt`, position order, the bind's root-reader positions.
+
+### Item 4 (part): `hdis` (`HdisJ`)
+
+FINDING (resolved by `CBSeg`'s existing ruling): the bind window `wK2` has range `csIn sEnt` (unbounded above) and
+`sgJB` puts it in block `k`'s segment, so `hdis` fails on the unbounded family. The bundle's `Wd` must be
+`wdB := bndW (wdJT gS g) (ubJ hi)` (bind window cut at `hi k`). `wdB_ok` (WinOK when the bind heads carry fewer than
+`hi k` items), `hdisJ` / `wdB_hdis` (from ranges, OUT-C as the unbounded top segment, the bundle's own `hrg`),
+`gBJ_rg` (J's run-root kinds inside `[lo k, hi k)` from `lo k ≤ hdrLen_k`, `eI k ≤ hi k`). The same `lo`/`hi` serve
+`hcovL`'s `ctInWR`. Natural choice: `lo k := Rt.hdrLen bl k`, `hi k := lo (k+1)`, OUT-C from `hi 25`.
+
+### Item 7 (part): `hRw` (`ChgPotJ`, gate sj7-g18)
+
+`cW_le_pot` / `cW_le_potU`: a window's charge on any listed chain is at most its skeleton's round potential
+`potSk sk = Σ n_k·ε_k` (`CountW16Chain.vSumFrom_chargeC_nil_le`), for single and union (`Σ_{i<n}`) skeletons. So `hRw`
+holds at `bR w := potSk (skeleton of w)`; `hRbud` is the numeric comparison per kind (`RelW16Pos.sqSk_charge` gives
+`potSk (sqSk sxs) = sqND sxs·fibC/|Dig|` for `Lk`, `Rel`, `IO`; `Sc` via `slotSubs`; `M` via `maskCSubX`).
+
+### Coordinator notes received (06:55Z)
+
+- Stage covers: `hcl : ∀ G, CloseIn …` is unsatisfiable; restate in twins as `CloseIn G → …` at each oracle; the mass
+  of `Pr[accept ∧ ¬CloseIn]` goes to the reduction lane's `εX`.
+- Covers (item 6) at `JrelLogBJ.b4Prv` (`b4Prv_run`, `b4Prv_log` give `hrun`, `hlog`).
+- D109: J v2 changes only the Merkle leaf (salted `H(salt ‖ column)`); keep statements generic in the leaf hash.
+
+### Field status after session 6
+
+Constructed: `ι`, `st`, `hinj`, `hst`, `Ks`, roots and distinctness, `hrg`, `Wd := wdB …` with `hroot`, `he`, `hround`,
+`hstab` (given the stage windows' WinOK and the tower windows' positional premises), `hdis` (given the range facts),
+`hRw` (at `bR := potSk`), census code premises, `hcap`, `hεmax`.
+Open, in order: (7b) `hRbud` per kind (skeleton round counts vs `budN`); (8) `hBle`; (4') `chs`/`hwin`, `hpfx`;
+(5) `hcovL` at `ctInWR`; (6) covers at `b4Prv`, stage covers with `CloseIn G → …`; the stage windows' assembly `gS`
+(WinOK premises of `WdStgJ`); (9) census data; replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`.
+
+## Plan for the next session
+
+1. `hRbud`: per kind, `potSk` of the skeleton ≤ `budN` (`sqSk_charge` + `sqND` of `lkSxB` / `defSx` at J; `Sc` slot
+   rounds `370·6`; `M`: one mask sub-protocol, `n` rounds · `maskEps`); then `hBle`.
+2. The stage windows' assembly `gS` (`WdStgJ`'s WinOK premises at IN-C/OUT-C's parameters).
+3. `chs`/`hwin`/`hpfx` and `hcovL` at `lo k := Rt.hdrLen bl k`.
+4. Covers at `JrelLogBJ.b4Prv` (stage covers with `CloseIn G →`), then the census data.
