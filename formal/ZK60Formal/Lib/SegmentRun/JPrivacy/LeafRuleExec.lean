@@ -497,11 +497,12 @@ theorem leafRule_fixture :
   decide +kernel
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    colLeafR lrV1 toyH MTag.legacy [Fp.zero] (toyDig 1) ≠ colLeafR lrV2 toyH MTag.legacy [Fp.zero] (toyDig 1)
+  Fixture := Dig
+  premises s := s = toyDig 1
+  honestAccepts s :=
+    colLeafR lrV1 toyH MTag.legacy [Fp.zero] s ≠ colLeafR lrV2 toyH MTag.legacy [Fp.zero] s ∧
+      colLeafR lrV2 toyH MTag.legacy [Fp.zero] s = toyH ⟨MTag.legacy.leaf, s.toList ++ colBytes [Fp.zero]⟩
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, leafRule_fixture.1⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨toyDig 1, rfl, leafRule_fixture⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec

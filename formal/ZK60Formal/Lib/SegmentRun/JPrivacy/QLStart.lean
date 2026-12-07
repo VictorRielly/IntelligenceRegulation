@@ -212,14 +212,14 @@ theorem ncStart_not_bounded0 :
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := ClsStmt Unit
-  premises _ := True
+  premises s := s = ⟨(), zeroDig, 0⟩
   honestAccepts s := (∀ G : QB (2 ^ 20) → Dig, (clsStartOC [] none (fun _ : Unit => ncHdrW) s).run G =
       clsStart [] none (fun _ : Unit => ncHdrW) (liftH G) s)
     ∧ (clsStartOC (L := 2 ^ 20) [] none (fun _ : Unit => ncHdrW) s).Bounded (1 + 8)
     ∧ ¬ (clsStartOC (L := 2 ^ 20) [] none (fun _ : Unit => ncHdrW) s).Bounded 0
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨(), zeroDig, 0⟩, trivial, fun G => clsStartOC_run _ _ _ _ G, clsStartOC_bounded _ _ _ _, ncStart_not_bounded0⟩
+  ⟨⟨(), zeroDig, 0⟩, rfl, fun G => clsStartOC_run _ _ _ _ G, clsStartOC_bounded _ _ _ _, ncStart_not_bounded0⟩
 
 end NonVac
 

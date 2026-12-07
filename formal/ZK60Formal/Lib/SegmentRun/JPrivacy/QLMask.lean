@@ -148,12 +148,12 @@ theorem ncMask_not_bounded0 {K : Type} [Field K] [Algebra GF K] (U : K)
 
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Tr
-  premises _ := True
+  premises t := t = ⟨zeroDig, 0, none⟩
   honestAccepts t := ¬ (maskProveOC (L := 64) ZK60.ProtocolClassify.shdP_U ZK60.ProtocolClassify.shdP_hbij Fp.zero
     Fp.zero [] ⟨fun _ => 0, fun _ => zeroDig⟩ 0 [] t).Bounded 0
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨zeroDig, 0, none⟩, trivial, ncMask_not_bounded0 _ _ _ _ _ _ _⟩
+  ⟨⟨zeroDig, 0, none⟩, rfl, ncMask_not_bounded0 _ _ _ _ _ _ _⟩
 
 end NonVac
 
