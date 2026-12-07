@@ -658,3 +658,18 @@ Left about 3,400-5,500; revised total about 8,000-10,100.
    once, M, then `produceBlockTowerOC` on the stored A/H. Then IN-C/OUT-C and slots.
 2. Emitters, driver, per-cursor prefixes; post the J8 interface on the log.
 3. Verifier re-run at v2; top-level `pOC`/`hrun`/`hbd` with the closed budget.
+
+### 12.5 Addendum: coordinator items after the session report
+
+- Agent names in comments (J10 audit, PII_OR_AGENT_LEAK): comment-only rewording in DeployedV2 (lines 9, 98),
+  JDagWitnessObstructions (26: the record path, now "the privacy lane record"), LeafRuleExec (71, 81), LeafRuleProver
+  (10), QLStart (4), V2ChainFacts (9): "Neon's X" now reads "the D109 X". Gate `spriv-g24`; commit in the log entry.
+  A scan of all my JPrivacy files finds no other agent name.
+- IN-C/OUT-C alpha order: the Rust refuses right after the draws, before any H data is built
+  (`hashline/src/private_block/token_io/stage_in_c.rs:407-409`, `stage_out_c.rs:641-643`). S's `jIncSlotProve` /
+  `jOutcSlotProve` test `incAlphaBad` / `outcAlphaBad` on the head's draws; the head (`jIncSlotHead`,
+  `jOutcSlotHead`) holds `roots.h ch`, but S is a pure value and both orders return `.error ()` on a bad draw, so S
+  is faithful (no finding). The endpoint stage OCs will test the alpha set right after the draws and commit H only
+  when it passes, as the block stage OC does for `jBlkTabBad`; `hrun` is unaffected.
+- σ: noted that privacy-b1 is checking option (B'), which keeps `JFullSaltedCoins` and σ = refl; nothing in pOC
+  depends on the outcome.
