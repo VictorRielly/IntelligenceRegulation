@@ -1243,3 +1243,8 @@ import ZK60Formal.Lib.SegmentRun.J100.LkFS4
 import ZK60Formal.Lib.SegmentRun.J100.Widths4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.J7DeployedSoundness
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.QRangeJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunQ100J
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KnowQ100J
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.DeployedQ100J
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JExtractX
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JConfigPin
