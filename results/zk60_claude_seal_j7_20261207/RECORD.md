@@ -1604,3 +1604,63 @@ Not FOR VICTOR (the constant is unchanged).
    (gBJ …) hi` and `hroot`/`he`/`hround`/`hstab` by `WdAsmJ.wdJT_*`.
 3. `hdis`, `hRw`/`hRbud`, `hcovL` at `WfS` (generic lemmas), `chs`/`hwin`/`ℓ`/`hℓ` with the run root listing
    (`RepSRoot.hdsRA`) and J8's tower listings; `hTwF`/`hTwL` at `eFstS`/`eLatS` once `hT_hd` is fixed.
+
+## Session 25
+
+Merged: `claude/seal-j8` (sj8-g55, sj8-g56; root-import conflict resolved keeping both sides, merge `a4c97e206`),
+`claude/seal-j7b` (sj7b-g8, sj7b-g9: `SBLat`, `SBMk`, `SBMj`, `SBMc`, `SBMs`, `SBMv`). No gate this session: the guard
+paused checks for disk (coordinator note) before the gate could run. Nothing committed except this record.
+
+### Item 1 (ruling J7-24 (a)): the segment-1 twin over a whole-step parse `Z`
+
+Design: every bind-window fact reads `vSJ` only through its OPERATIONS (`nHeads_items`), so each `vSJ`-parse premise
+is replaced by "a step list `Z` with `stpsOps Z = stpsOps (vSJ pr o.jo)` and `StpOK (Z ++ (bindAb o ++ [.sq wT]))`",
+the heads `nHeads key 0 (Z ++ …)`; `h1fit` stays at `vSJ`'s operations (equal). All conclusions are word for word the
+v1 lemmas'. `BatChainJ` / `BatChainX` are NOT on S's `hcFirst` path (`BatFldSG → BatFldS → BatFldG → BatFstG/BatDoomG →
+BatTwG → BatTwA/BatW2G`, whose only `h1ok` consumers are `bindPre_forest`, `tRem_bind_forest`, `rdJ_forest_take`,
+`hcx_forest`, `roots_forest`, `hx_forestG`); they serve the v1 nest-chain route only, so they were not twinned.
+
+Files (under `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/`), in dependency order:
+
+| File | Contents | State |
+|---|---|---|
+| `BatZB.lean` | `opsZ_app`, `rdJ_forest_takeZ`, `bindPre_forestZ`, `tRem_bind_forestZ`, `hcx_forestZ`, `roots_forestZ`, `hx_forestGZ`, **`BindHdZ`**, `bindHdZ_of` (v1 `BindHd` → `BindHdZ`, `Z := vSJ`); NV at BLOCK 1: `fxZ_ok` (`CBHdrJ.zhJ fxP0 [fxB] 1 d` parses at `WfS 5 0 0 2 3 []`), `fxZ_ops`, failure control `fxU_bad` (the unit-step header does not parse) | BUILT (sj7-b40, `lake build` OK), in `formal/`, not gated, not committed |
+| `BatZT.lean` | **`batTow_JGZ`** (`BatTwG.batTow_JG` at `Z`) | BUILT (sj7-b40), in `formal/`, not gated |
+| `BatZF1.lean` | **`hbat_jBFGZ`** (`BatFstG.hbat_jBFG` at `Z`) | BUILT (sj7-b40), in `formal/`, not gated |
+| `BatZD.lean` | **`hcFirst_jBGZ`** (`BatDoomG.hcFirst_jBG` with `hbh : BindHdZ`) | BUILT (sj7-b40), in `formal/`, not gated |
+| `BatZF.lean` | **`FstBatZ`** (`FstBatG` with `∃ Z rB, hZ ∧ StpOK (Z ++ …) ∧ heads = nHeads (Z ++ …) ++ rB`, the `vSJ` `h1ok` conjunct removed), `fstBatZ_of` (v1 instance), **`hcFirst_fldGZ`** | UNCHECKED draft, scratch `sj7/staged/BatZF.lean`; depends on `BatZF1`, `BatZD`, `BatFldG` |
+| `BatZS.lean` | **`hcFirst_fldSZ`**, **`hcFirst_fldSGZ`** (the restated S field: `hbh : BindHdZ`, `hBatData : FstBatZ`) | UNCHECKED draft, scratch `sj7/staged/BatZS.lean`; depends on `BatZF`, `BatFldSG` |
+| `BatZJ.lean` | **`zJ_ok`**: at J, `Zh ++ ownStps pr jo` has `vSJ`'s operations and `… ++ (ab ++ [.sq wT])` parses (from `CBHdrJ.whole_ok`; named rule reading `hw` at the bind's draw counter) | UNCHECKED draft, scratch `sj7/staged/BatZJ.lean`; depends on `BatZB` (and `CBHdrJ`) |
+
+The four BUILT files were produced by `sj7/gen.py` (scratch) from the v1 files with counted text replacements;
+`gen.py F S` regenerates `BatZF`/`BatZS`. The three drafts were moved OUT of `formal/` (identical copies in scratch
+`sj7/` and `sj7/staged/`; nothing deleted) when checks paused; their build `sj7-b41` was queued and is expected to be
+refused by the guard.
+
+Conditions of ruling J7-24: v1 / block-0 instance holds (`bindHdZ_of`, `fstBatZ_of`); non-vacuity at block 1 (`BatZB`
+NV, shared by all seven modules); no premise carries a conclusion (`hZ`, `StpOK` at `Z` are parse facts); constant
+unchanged (no bound touched).
+
+### Coordinator note (J7b sessions 6, sj7b-g8/g9): S's `M` window
+
+When building `Wd`'s `M` component at S: read `SBMj.DmJG` at `cxS`, side event `SBMs.EvXJS`, `b4SS`'s `msX :=
+msOfTab U 23 (SWExt.colsG cxS …)` (not v1's `Link.colsM`). `hcLater`: empty block event (`W2Good := fun _ => True`,
+`SBLat`). Sc/Rel/Lk/IO block windows do not need the extractor (they never read the mask table). Names checked: `DmJG`
+(SBMj.lean:94), `EvXJS` (SBMs.lean:112), `colsG` (SWExt.lean:90).
+
+### Window system (item 1 survey)
+
+`WdAsmJ.wdJT_root/he/round/stab` are generic in `Stp`, so at `Stp := stepsF … (WfS …)` they apply unchanged; their only
+open inputs are the components' `WinOK` (stage: J7c's `WinStJ` twins at `cxS`; tower kinds) and the caps. `hdis`
+(`HdisJ.wdB_hdis`) needs per-block item ranges `lo`/`hi` read off the windows' guards (not started).
+
+## Plan for the next session
+
+1. When the guard admits jobs: copy `sj7/staged/BatZF.lean`, `BatZS.lean`, `BatZJ.lean` into `formal/…/JRunSoundClosure/`;
+   build `BatZS` and `BatZJ` (fix if needed; regenerate with `python3 sj7/gen.py F S`); gate `sj7-g53` over all seven
+   `BatZ*` files; commit them, root imports separately; post the interfaces (`BindHdZ`, `FstBatZ`, `hcFirst_fldSGZ`,
+   `zJ_ok`, `bindHdZ_of`, `fstBatZ_of`) for J7b's constructor.
+2. Discharge at J: `hw` (the rule `WfS` at the bind's draw counter is `156` = `P.wT`), then `hZ`/`h1ok` of `FstBatZ` and
+   `BindHdZ` from `zJ_ok` with `Zh := zhJ …` (`zhJ_ok`, `zhJ_ops`).
+3. Window system: the `M` component per the coordinator note above; the stage windows on J7c's `WinStJ` twins at `cxS`;
+   `hdis` ranges; `chs`/`hwin`/`ℓ`/`hℓ` and `hTwF`/`hTwL` on J8's tower listings.
