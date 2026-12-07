@@ -218,7 +218,8 @@ exists; I did not pursue them.
   declarations: `propext`, `Classical.choice`, `Quot.sound` only.
 - `spriv-g3`: `zk lean` PASSED (1301 source modules, axioms OK). Commit `3d67dd37e` (the three files, unchanged
   since the gate: hashes checked, `git diff 3d67dd37e` on them empty).
-- Root imports of the three files: a separate commit after its own gate.
+- Root imports of the three files: `spriv-g4` and `spriv-g5` gated an unchanged root (my edit had not applied; not
+  counted); `spriv-g6` PASSED (1301 source modules, axioms OK), commit `356caabc6`.
 
 ## 7. Plan (next session)
 
