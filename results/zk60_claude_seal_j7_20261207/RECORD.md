@@ -836,3 +836,87 @@ Ruling received after the session-13 report: (a) APPROVED, (b) and (c) not taken
 * The twin bundle `TwinJTT.J7FixedStmtVerifyDataTT` (same fields as `TwinJTB.J7FixedStmtVerifyDataTB` with
   `vOCJsF` replaced by `vOCJsT` and the output type extended), its closed theorem by porting through `_log`.
   Estimate 800-1200 lines over several files.
+
+## Session 14
+
+Merged the main line (nothing new) and `claude/seal-red` (`d80a11259`: seal-priv's query-log model parts 1-5, J8,
+tower completeness) as `f17e8e2d1`; no conflict. Coordinator notes received (Neon code readings 12:08:22Z, 12:27:34Z):
+build the twin generic in the leaf rule, with the wire decoders parameters, and keep `nonVacuitySpec` premises
+non-trivial (no `_ := True`). Both are done below. `JDeployedSU` (seal-red worktree, uncommitted) changes only `opensIn`;
+the twin pass does not touch it, so there is nothing to align beyond the leaf and the decoders.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b6f0b30f6` | `JRunSoundClosure/TwPrim.lean`, `TwRung.lean`, `TwTerm.lean`, `VSingT.lean`, `VSingTR.lean` | sj7-g32 PASSED (656 witnesses, axioms over 1389 modules) | `b70f834cbb38fc0691fe33fa34528e4f6a3547cb5c027f705986fc4b012bea61` |
+| `218455b54` | root imports of the five files | root builds | |
+| `af33bf99a` | merge of `claude/seal-priv` (`b2a09e3c8`: `LeafRuleRunC`, QL query-log parts 6-8; coordinator request for `LeafRuleRun`) | root builds | |
+| `a225217db` | `JRunSoundClosure/TwHead.lean` | sj7-g33 PASSED (662 witnesses, axioms over 1395 modules) | `79d1e5673b9073abe56193d438c5096bfe7d5190d221aa52f6872bf0448382d5` |
+| `8d97cd8e2` | root import of `TwHead` | root builds | |
+
+### Item 1 (done): the FINDING 21 twin, bottom up
+
+Design: a twin of `A : OC (QB L) Dig α` is `AT : OC (QB L) Dig (α × List Op)` with the same queries, returning also the
+operations it applied to the block's tower transcript. ONE equation ties them, `prj AT = A` (`prj` = bind with
+`ret ∘ fst`), an equation of oracle computations: it gives "same value" (`TwPrim.prj_run`, `run_of_prj`) and "same
+log" (`prj_log`, `log_of_prj`) at every oracle at once, as `VLogF` did for `vOCJsF`.
+
+* `TwPrim`: writer combinators `prj`, `wRet`, `wLift` (off-record computations: decode, bind, plan digest, column
+  checks), `wBind`, `wOBind`, `wOGuard`, `wOps` with their `prj_` equations; the transcript primitives `jcAbOCT`,
+  `jcSqOCT`, `jcChFp2OCT`, `jcDrawFieldOCT`, `jcAdvanceOCT`, `jcFoldRoundsOCT`, `jcIdxLoopOCT`, `jcChIdxOCT`,
+  `jcDrawStepOCT`, `jcDrawFoldOCT`, `jcDrawsOCT`, `jcFirstT0OCT` (the fresh start not recorded; `jcFirstT0OCT_rec`:
+  its record is the five absorbs `jcFirstT0Ops`).
+* `TwRung`: leaf-generic. `AuOC L` (column authenticator), `auLeaf lf` (from any leaf computation `lf : MTag → Dig →
+  List UInt8 → OC …`, the type of `JPrivacy.QLTree.LeafOC.oc`), `lfV1`, **`auLeaf_v1 : auLeaf lfV1 = jcAuthOC`**; the
+  column loops at an authenticator (`jcOldColsOCA`, `jcLaterColsOCA`, `jcBaseColsOCA`, each `= installed` at
+  `jcAuthOC`); twins `jcReplayOCT`, `jcVerifyBaseOCT`, `jcLaterChainOCT`, `jcFirstReplayOCT` (parameter `au`) with
+  `prj_… : prj (… jcAuthOC …) = installed`.
+* `TwTerm`: **`FirstOCT`** (`FirstOC` + `repT` + `repT_prj`; `repT_fst`, `repT_log` derived), **`jcFirstOCT`** (J's
+  installed first rung, `repT := jcFirstReplayOCT jcAuthOC`); `jcTermTowerOCHT`, `jcTermOCHT`, `jcBlkOCT`, `blkOCJT`
+  with `prj_jcTermTowerOCHT`, `prj_jcTermOCHT`, `prj_jcBlkOCT`, **`prj_blkOCJT`** (projection = `VInJ.blkOCJ` at
+  `F.toFirstOC`).
+* `VSingT`: `spStepT`/`spLoopT`/`outOCT`/`vSingOCT`, **`vSingOCT_proj`** (generic); at J **`vOCJsTG au … decIn decF
+  decOut …`** (authenticator AND the three wire decoders parameters: J v2 instantiates the same pass), `vOCJsT` (J's
+  installed decoders); at `jcAuthOC`: **`vOCJsT_proj`**, **`vOCJsT_fst`** (first component = `vOCJsF`'s value at
+  `F.toFirstOC`), **`vOCJsT_log`** (log = `vOCJsF`'s), `vOCJsT_log_vOCJs`, **`vOCJsT_bounded`** (`bVJ`), `runPT_proj`,
+  **`runPT_log`**, `runPT_run`. Output: `vOCJsF`'s output paired with a `List (List Op)` (per block the tower record,
+  `[]` for a block not decoded).
+* `VSingTR`: `recOC`, `spLoopT_rec`, `jcRecOC`, **`vSingOCT_rec`**, **`vOCJsTG_rec`** / `vOCJsT_rec` (block `k`'s
+  record = the replay of the run before block `k`, then block `k`'s record; the analogue of `vSingOCF_fin`).
+
+Constant unchanged (no bound touched; the log equality is exact). No premise; every `nonVacuitySpec` has a concrete
+premise and a failure control.
+
+Interface for the reduction lane (gated in sj7-g32): `VSingT.vOCJsT (au : AuOC L) domain key hdr Vi p cx0 V J nB d0
+tags cfg (F : TwTerm.FirstOCT L BlockSrc FPj) o0 segs : OC (QB L) Dig (((List JOut × Option (StageSeg ×
+OutWire.DecodedOutAttachment × Dig)) × List (List Op) × List Op) × List (List Op))`, and `vOCJsT_log G segs :
+((vOCJsT jcAuthOC … segs).runLog G).2 = ((vOCJsF … F.toFirstOC … segs).runLog G).2`; leaf-generic form `vOCJsTG`.
+`TwinJTT.J7FixedStmtVerifyDataTT` is NOT built yet (item 3).
+
+### Item 2 (part): the record's head (`TwHead`)
+
+`HdP` (refusal with the empty record, or a record starting with `parentOp cx = absorb "b6b-native-rung-parent" cx`),
+**`jcFirstReplayOCT_hd`**, `FirstOCTH` (+ `repT_hd`), **`jcFirstOCTH`** (J's installed first rung), and
+**`jcTermOCHT_hd`**: block `j`'s terminal twin records `[]`, or the wire decodes to `d`, the bind accepts with `r`, and
+the record starts with the absorb of `jcContextOC kOpen later r.2.1`'s value (the tower plan's digest). This is the
+position-`0` fact of `RungTr`; the chains' query membership in `A`'s log is next.
+
+### Field status after session 14
+
+Unblocked by the twin: the rung heads can now be defined at the output (`liftF … (some kOpen) (stpHeads 0 (opsStps
+(a.2.getD k [])))`). Open: `RungTr` (item 2), the twin bundle (item 3), `HpfxJ`'s twin (item 4), and the session-13
+list (census data, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`, `hSide`).
+
+## Plan for the next session
+
+1. `RungTr` from the record: the plan chain (`jcContextOC_eq`, `iP = 0`), the anchor chain (`jcBindBlockOC_eq`,
+   `anchorOps`, `iA = 1`), the run chain to the bind (`CBChs.runHd` of the run operations), and "queries in `A`'s
+   log" by `SoundRO.runLog_bind` down `vOCJsT`'s structure (`vOCJsTG_rec`'s replay: `inPre`, `jcLoopOC` to `k`, the
+   block step, `jcBlkOCT`, the terminal part). The same record also discharges `TermPos.TailPos` (the tower chain's
+   query-level replay) once a faithfulness lemma (`runOps` of the record = the tower transcript) is added.
+2. `TwinJTT.J7FixedStmtVerifyDataTT` at `runP Adv vOCJsT`, per the reduction lane's request (coordinator note after
+   12:59Z): state the bundle and its closed theorem GENERIC in `lr : LeafRule` / `LeafOC` and the verifier families
+   (`LeafRuleRun.runStepsR lr`, `wireBlockTowerR`, `wireJointTowerR`), with the v1 instance equal to today's by
+   per-piece `_eqV1` lemmas (no whole-run `rfl`) and an `lrV2` instance. Today the chain `FinJ4F` → `CenDataJTB` →
+   `TwinJTB` is fixed to the v1 families (`FinJ4F` alone names `vOCJsF` 114 times), so this is a multi-session port;
+   the twin pass is already leaf-generic (`vOCJsTG`). Post the generic signature to the reduction lane when gated.
+3. `HpfxJ` twin; then the session-13 list.
