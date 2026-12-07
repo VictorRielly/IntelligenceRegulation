@@ -1424,3 +1424,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutcSelJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IncSelCJ
 import ZK60Formal.Lib.SegmentRun.JHonest.GroupCollJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkTabBridgeJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CollLoopJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CollSiteJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CollFireJ
