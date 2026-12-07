@@ -235,11 +235,18 @@ theorem basePadsOk_empty (d : ShieldSample.Draws) (h : d.joint.sourcePads = []) 
   rw [h] at hl
   exact absurd hl (by decide)
 
+/-- Non-vacuity: the module's statement, plus the IN-C slot schedule `(m, k, d)` as the concrete fixture
+(every scheduled slot has degree `≥ 1`); failure control: past the schedule the degree is `0`. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := (∀ x : GF, (Fp.ofGF x).v < P64) ∧ 0 < shield3bOutJointGeo.src.rows * shield3bOutJointGeo.src.pads
+  Fixture := List (ℕ × ℕ × ℕ)
+  premises L := L =
+    [(8, 1, 3), (12, 1, 4), (17, 1, 4), (12, 1, 2)]
+  honestAccepts L := ((∀ x : GF, (Fp.ofGF x).v < P64) ∧ 0 < shield3bOutJointGeo.src.rows * shield3bOutJointGeo.src.pads) ∧
+    (∀ i < L.length, 1 ≤ (L.getD i (0, 0, 0)).2.2) ∧ ¬ 1 ≤ (L.getD L.length (0, 0, 0)).2.2
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, ofGF_lt, by decide⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, ?_⟩
+  refine ⟨⟨ofGF_lt, by decide⟩, ?_⟩
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.HonestSampleData

@@ -770,9 +770,9 @@ structure ShieldInstanceOk (P : NativeWiring.ShieldInstance) : Prop where
   hIn : P.statement.inp.Valid
   hOut : P.statement.out.Valid
   hV : P.statement.inp.V = 131072
-  hInRow : P.inRow = 32 ∧ P.ioIn = 34 ∨ P.inRow = 34 ∧ P.ioIn = 32
-  hIoOut : P.ioOut = 32 ∧ P.ioIn = 34 ∨ P.ioOut = 34 ∧ P.ioIn = 32
-  hOutRow : P.ioOut = 32 ∧ P.outRow = 34 ∨ P.ioOut = 34 ∧ P.outRow = 32
+  hInRow : P.inRow = 128 ∧ P.ioIn = 130
+  hIoOut : P.ioOut = 128 ∧ P.ioIn = 130
+  hOutRow : P.ioOut = 128 ∧ P.outRow = 130
   hEmbFold : P.embeddingFold = embFoldL P.statement.inp
 
 /-- Genuine deterministic witness, table, polynomial-sumcheck, commitment, and wire-packing
