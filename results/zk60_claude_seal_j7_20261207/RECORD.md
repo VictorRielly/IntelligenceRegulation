@@ -1025,3 +1025,68 @@ session 14 (open: `RungTr`, `HpfxJ`'s twin, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`,
    down `vOCJsTG_rec`.
 2. The rule-`lr` reader OC (if the reduction lane does not take it), then `HpfxJ`'s twin, then the session-13 list at
    S's families.
+
+## Session 17
+
+Merged `claude/seal-red` (`302098759`: `InNdSJ` with the leaf-rule IN-C reader, `CenXSJ`; gate sred-g28) as
+`24127330c`; the main line had nothing new; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4870ad71d` | `JRunSoundClosure/RungChJ.lean`, `RungTrJ.lean` | sj7-g37 PASSED (689 witnesses, axioms over 1424 modules) | `6296b18b77db07fa33584e30f139d1cf727a7438e62608e65a3386f9d5f342c0` |
+| `7d54b0809` | root imports of `RungChJ`, `RungTrJ` | root builds (sj7-b17) | |
+| `cb7640cbe` | `JRunSoundClosure/RungLogJ.lean` | sj7-g38 PASSED (690 witnesses, axioms over 1425 modules) | `a626a2a92a7ab98d46e9ad49dafb5b234f490e95b0e768b75a3595dc715fa8a2` |
+| `91a53a468` | `JRunSoundClosure/RungHdJ.lean` | sj7-g39 PASSED (691 witnesses, axioms over 1426 modules) | `edfdc75c24b78c79ceacec6fa1476cf5bdaf4c33f975d49072feebb51dfe9c4a` |
+| `013ac6944` | root imports of `RungLogJ`, `RungHdJ` | root builds (sj7-b18) | |
+
+### Item 1 (in progress): `RungTr` (`HcovJ.RungTr`)
+
+Bottom up, four files (all gated):
+
+* `RungChJ` (the three chains at one oracle, generic on J's forest): `liftF_full`, `chain_full`, `absAtR_std`,
+  `ctMsg_std`, `jOps_chain` (a replay from position `m` of a chain, at one-item steps), `newOps_chain` (a fresh
+  transcript and its operations), **`jcContextOC_chain`** (the plan chain on `cP`: last digest = the plan digest, its
+  queries in `jcContextOC`'s log, position `0` absorbs the parent; 3 items), **`jcBindBlockOC_chains`** (when the bind
+  accepts with `r`: the run chain `4 + n` items past `m` ends at `r.1`'s state; the anchor chain on `cA` ends at `r.2.1`,
+  position `1` absorbs `r.1`'s state; queries in the bind's log).
+* `RungTrJ`: **`TermW`** (the terminal part's witness per rung window and oracle: the heads' first item is the parent
+  absorb of `jcContextOC kO Gm r.2.1`'s value, the bind accepted from `outer` at position `m` of the run chain on `cR`
+  with the bind's items next, the chain so far / the bind / the plan logged in `A`'s log, the plan's and the anchor's
+  items fit, `lo k ≤ m + 4 + n < hi k`) and **`rungTr_of_termW`**: `TermW` gives `RungTr` at `iP = 0`, `iA = 1`,
+  `lbl = keyBytes (some kO) ++ "b6b-native-rung-parent"`, `4 ≤ f`, `hi k ≤ f`.
+* `RungLogJ`: `Sub` (log inclusion) and its combinators; `spLoopT_log`, `loop_log_pfx`, `inPre_sub`, `inPre_cases`,
+  **`jcRecOC_sub`** (block `k`'s record computation is logged in the pass), `recOC_cases`, `jcBlkOCT_term`,
+  `jcTermOCHT_sub`, **`vOCJsTG_recHd`** (block `k`'s record in `vOCJsTG`'s output is `[]` or starts with the plan
+  digest's absorb, the bind accepted with `r` from `tM` = the transcript after block `k`'s stage and pre-operations from
+  a loop state `t`, the bind's and the plan's queries in the pass's log).
+* `RungHdJ`: `flatMap_items_head`, `runHd_nil`, **`runHd_head`** (lifted step heads of operations starting with a fitting
+  absorb start with it), **`rungHd`** (block `k`'s rung heads: `ChsJ.gHdG` of `CBChs.runHd … (some kO) … (o.2.getD k [])`)
+  and **`rungHd_recHd`** (at J's pass, a nonempty prefix of the rung heads starts with the parent absorb of the plan
+  digest; bind accepted from `tM`; bind and plan logged in the pass). Premise: the parent absorb `Fits` (an `Rm`/`L`
+  pin). Fixture names repeat across namespaces as elsewhere in the tree (`fxHd_ok` also in `RunHd`).
+
+Constant unchanged (no bound touched). No finding.
+
+### `TermW` clause status (towards `RungTr` at the instance)
+
+DONE at the pass: the head (`RungHdJ.rungHd_recHd`, rung heads `rungHd … k o`), the bind's acceptance, the bind's and
+the plan's log (lift from the pass to `Adv.bind vOC` by `RungLogJ.sub_bind_r`). OPEN:
+1. The run chain at `tM`: `tM.key = some key`, `tM.state` = last digest of the run chain on `cR` at position `m`, the
+   chain's next items `bindOps ++ squeezes` (checked: `jTowerOps = bindOps ++ replicate (|va| + |vh|) squeeze ++ [two
+   absorbs]`, exactly `TermW`'s `hpfx` shape), the chain so far in the pass's log. Needs the run
+   transcript's faithfulness through `inPre` (fresh start, header, bind/IN-C), the loop's blocks (`jcOpsN 2` stage,
+   `jcOpsN (nB j)` pre-operations and tower operations) and the run heads `hR_hd` as the lifted step heads of the run
+   operations (`CBChs.runHd`); `jcOpsN n t ops = jOpsOC t (ops.take n)`, so it replays fully when `|ops| ≤ n`.
+2. The span: `loJ k ≤ m + 4 + n < hiJ k` (`WdOkJ.loJ k = Rt.hdrLen bl k`): the run operations' count before block
+   `k`'s bind.
+3. The fits (`Fits Rm L`) of `ctxOps`'s and `anchorOps`' items and of the parent absorb: instance pins on `Rm` (none
+   of `b6b-tower-parent`, `b6b-outer-profile-key`, `b6b-outer-state`, `b6b-native-rung-parent` a rekey label) and `L`.
+4. Then the rung part of `hcovL` by `HcovJ.hcovL_J` with `hTr` from `rungTr_of_termW`.
+
+## Plan for the next session
+
+1. `TermW`'s run-chain clauses (1, 2 above): the run transcript's faithfulness at `tM` and the span; then the fits at
+   S's `Rm`; assemble `RungTr` and the rung part of `hcovL` at `rungHd`.
+2. The `HpfxJ` twin (rung heads `rungHd` are output-dependent: `hT_hd G k` from the record).
+3. At S's families: `b4` at `jcBi4R` (gives `hPb`), `hcInLk`/`hcInSd` at `epxOpsS` with `InSat` stated (gives `hJ`;
+   the leaf-rule reader `InNdSJ.groupReadOCR` is available), `hBr`, `hcsIO`, census data, `hSide`; then the bundle at S.
