@@ -1298,3 +1298,56 @@ once J7b posts the signatures.
 2. The `hcFirst` wiring at the bundle's form (`FirstCtAsm.hcFirst_jB` + `hbat_jBF`) and the `evFirstG` restatement.
 3. SW* items (coordinator assignment): IN-C covers `hcInLk`/`hcInSd` at `FinASJ.aF`, `InSatA`, `Ics` = `shdP_IinR`;
    census data (`J7CensusTS`, `cenJL_le`, `Xw`, `hSide`); replay listings `hR_hd`/`hT_hd` with `hrep`/`hposN`.
+
+## Session 21
+
+Merged: nothing new at start; after sj7-g45, `claude/seal-red` (sred-g38, the lc-generic bundle `BundleLG.J7DataTQG`)
+and `claude/seal-j7b` (SBVer, SBBr, SBTrace, SBGateS, SBFix; root-import conflict kept both sides, `7c43219f8`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f7a8671cf` | `JRunSoundClosure/BatRecJ.lean`, `BatRecT.lean` | sj7-g45 PASSED (AXIOMS OK, NONVACUITY OK) | `8823c7ef6680bb3defc9bbf509f2017b896b255f862f6c171ec2fdbdaf33b3f9` |
+| `d4b1066c0` | root imports of BatRecJ, BatRecT (root builds, sj7-b24) | | |
+| `47b84ef2d` | `JRunSoundClosure/BatAccG.lean` | sj7-g46 PASSED (AXIOMS OK) | `c9bd90a1e80f338b678a34f79a73ddf89500cd47b4bc664dfcd04609174e2243` |
+
+### Item 1 (done): the record prefix and the `cxJ` agreement
+
+* `BatRecJ.frT_rec` (any column authenticator `au`, so D109's salted leaf too): an accepting first-rung twin
+  `jcFirstReplayOCT au …` records exactly `stpsOps (towStps P o parent tgt pt gens)` at its own values, which are the
+  executable's (`claimBatch`, `firstStartT ∘ firstT0` then `challengeFp2`, `foldRounds`, `challengeIndices`, the column
+  loop at `au`); premises `hm2`, `hwB` only. `frT_recV` (v1): the same record for EVERY `TowV`-style triple.
+  Supporting: twin-combinator inversion (`wOGuard_some`, `wOBind_some`, `wBind_eq`), records of the loops on success
+  (`foldT_rec`, `idxLoopT_rec`, `chIdxT_rec`, `drawStepT_rec`, `drawFoldT_rec`, `drawsT_rec`), `jcOldColsOCA_len`,
+  `towStps_ops` (the step list as the twin's operations).
+* `BatRecT.ctx_cxJ`: `jcContextOC P.kOpen P.Gg r.2.1` runs to `BatTwJ.cxJ` at an accepting bind of the transcript after
+  `vSJ` (`bind_parent`, `context_ctx`); `bind_ws`; `termT_pfx` (terminal twin record starts with the first rung
+  twin's); `acc_of_tv`; `termT_tow` (for every `TowV` triple the prefix holds at block `j`); `towHd_term` (`hTow` of
+  `hbat_jBF` at `rungHdG … k out` from `GateR`, the guard, `pass_blk`'s record equation).
+* OPEN, as named premises (facts, not conclusions): the HEADER IDENTIFICATION at block `k` (decoded rung `= o.rung`, roots,
+  `sc = (o.src, o.va, o.vh)`, `tM` = transcript after `vSJ pr o.jo`) is the pass-to-header bridge `hBr` (plan item);
+  `hok`/`hfit`/`hm` are profile facts at the bundle's `W` (`StpOK` widths of `towStps`: `W` at `K_open` counters `0..`
+  is `1` (ε), `1` per round, `m2`, `wB`; fits at `Rm = false` are length bounds).
+
+### Item 2/3 (started): `hcFirst` at `BundleLG.J7DataTQG`'s field (`SBVer.evFirstG LC`, `LC := laterChainR lrV2`)
+
+Coordinator note 16:08Z: state `hcFirst` exactly at the `J7DataTQG` field. Dependency scan of the v1 chain
+`FirstCtAsm.hcFirst_jB` + `BatFstJ.hbat_jBF`: `evFirst`/`JAccW` (v1, later chain inside `towerStep`) is consumed at
+(i) `W2HandJ.jAccW_tv` (towerVerify acceptance), (ii) `W2HandJ.jAccW_w2` (via `towerStep_w2`, W2's batch),
+(iii) `BatTwJ.batTow_J` (header length `hWa.1.1`, slot loop for `hal`, `hx_forest`), (iv) `BatTwA.win_execF`
+(`towerVerify_ok_iff`, first three conjuncts only), (v) `FirstCtSt.bindSt_false`/`bindDoom_st` via
+`InclJ.evFirst_atG_src` and `stmt_J` (header, slots, `¬ TowerTrue`), (vi) `hn'` (claims count on `JAccW`).
+Every one reads only the decode, the bind, the first rung's replay, the header and slot/mask checks; none reads the
+later chain's value. `W2GoodB` itself has no later chain (it is stated at `w2HandOf`). So the thin restatement is a
+set of G twins, no semantic change. Done this session (`BatAccG`, gate sj7-g46): `towerVerifyG_first` (decode/bind/first
+replay of an accepting `towerVerifyG lc`, any `lc`), `jAccWG_tv` (twin of (i)), `acc_of_tvG` (the `hacc` of
+`termT_tow` at every `lc`).
+
+## Plan for the next session
+
+1. G twins, in order: `towerStepG_w2` + `jAccWG_w2` (ii); `win_execFG` (iv, copy of `win_execF` from
+   `towerVerifyG_first`); `hx_forestG`/`roots_forestG` and `batTow_JG` (iii) in a new `Bat*` file; `hbat_jBFG`;
+   `evFirstG_atG_src` + `stmt_JG` + `bindDoom_stG` (v), then `hcFirst_jBG` (twin of `FirstCtAsm.hcFirst_jB` with
+   `hBad` at `evFirstG LC`), then the field form at `BundleLG.J7DataTQG` with `LC := laterChainR lrV2`, `Xw (.inr (k,
+   .first)) := XwF … X0`, per-oracle header `o` with `i0J pr o = a₁` (constant). Estimate 700-1200 lines.
+2. SW* items 4-6 at `J7DataTQG`'s fields (`hcInLk`/`hcInSd`, census, `hR_hd`/`hT_hd` with `hrep`/`hposN`).
+3. The `hBr` header identification for `termT_tow`/`towHd_term`; the profile facts `hok`/`hfit`/`hm` at J's `W`.
