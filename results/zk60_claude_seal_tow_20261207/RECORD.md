@@ -78,18 +78,47 @@ only; it implies `claimBatch`'s target `= ⟨initialWeights terms, data⟩`, the
 claims (`cur1.census`, the block's `openingInput`) must be true about the committed source; that is the witness fact
 this lane takes as a premise.
 
+### Pieces (session 1)
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `43a9ba504` | `JHonest/TowerNtt.lean` | stow-g1 PASSED (1,310 modules, 496 witnesses, 1,227 modules / 45,566 declarations, standard axioms) | `twoAdicRoot_toGF` (= `rootGF k`, k ≤ 32), `rootGF_half`, `evalPt_toGF`; `powPushRun_spec`; **`evalRadix_spec`** (the radix-two transform); **`encodeCoeffRow_at`**: the committed word at a position is `m(z) + (z^n − 1)·p(z)` at `z = evalPt codeLog pos` |
+| `04f97703f` | `JHonest/TowerColumn.lean` | stow-g2 PASSED (1,311 modules, 497 witnesses, standard axioms) | `honest_opening` (exists, authenticated, words = encoded lanes); `codeK` (a row's codeword in `K`); **`lanePair_toK`**; **`extColumn_genTarget`** (W2/W3: `genTarget` returns `Σ_i g_i·codeK(row_i)` and U's codeword); `physicalRows_baseU`, `physicalRows_a`, **`laneBase_toK`**, **`srcCol_rows`** (base-field sources) |
+| `c51de2f4b` | `JHonest/TowerFoldEnd.lean` | stow-g3 PASSED (1,312 modules, 498 witnesses, 1,229 modules / 45,602 declarations, standard axioms) | `makeRounds_shrink`, `foldRounds_coeff_free`, `uPrefix_toK` (prover U prefix = model `uPre`), **`proveMaskedFold_end`**: on a true target the fold returns, the verifier's `foldRounds` replays it from the padded coefficients, data/pads/coeff are the iterated `shrink`, final sum `= ε·⟨coeff', data'⟩ + uPre` in every `K` |
+
+Root import lines are in separate commits (`55f3c7c39`, `e9ee57f24`, `fa9a8856d`).
+
+### What J8 must supply at reachable states (posted to the coordination log)
+
+1. Keyed transcripts: `bindJoint` / `bindBlock` refuse `outer.key = none`; `JointTowerOk`'s `∀ ending` and `BlkTowerOk`'s
+   `∀ afterMask` must be narrowed to keyed (or the reachable) transcripts.
+2. True claims (the ruling's witness fact), per claim, executable form: joint `∀ c ∈ claims, ∃ w, initialWeights
+   g.src (claimTerms 0 Fp2.one c.terms) = some w ∧ dot w src.source.data = c.value`; block the same on the union
+   shape and data, A's claims at row base 0 and H's at `G.a.rows`.
+3. Claim well-formedness (guards of `claimBatch` / `bindJoint`): site count `= evalSites`, `layoutOk`, `kind = some o`,
+   canonical values, every term inside the row width with a point of its span's log (canonical).
+4. Tower coin shapes (sampler facts, like `CommitTotal.JointCoinsOk`): per switch `unusedWords`, `freshPads`, `freshU`
+   lengths and canonicity for W2, W3, W4 (W4: `freshU = []`); BASE message `= w4.width`, pads `= w4.pads`, canonical.
+
 ## Plan
 
-1. `TowerNtt.lean`: `twoAdicRoot k` is `rootGF k` (k ≤ 32); `evalRadix` computes the DFT; `encodeCoeffRow` at a
-   position is `m(z) + (z^n − 1)·p(z)` at `z = evalPt codeLog pos`.
-2. `TowerFoldLin.lean`: iterated `shrink` = `eq`-weighted row sum; the fold-end identity.
-3. `TowerBat.lean`: the BAT identity for `laterWeights` and `firstBatchW`; the column reading (`genTarget`, `srcCol`)
-   of an honest opening.
-4. `TowerLater.lean`: `proveLater` returns `some`, its batch is true for the committed next rung (induction step);
-   `TowerBase.lean`: `proveBaseLine` returns `some`.
-5. `TowerFirst*.lean`: the joint and block first rungs; `TowerRound*.lean`: decode/encode round trips.
-6. `TowerJ.lean`: compose at J's shapes; discharge `hTowerOk` in the J8 lane's posted form.
+1. `TowerLater.lean`: `proveLater` returns `some` on a TRUE batch (`dot b.weights data = b.target`), and its batch is
+   TRUE for the committed next rung. Ingredients all in the tree: `proveMaskedFold_end`, `honest_opening`,
+   `extColumn_genTarget`, `LaterWeights.dotK_generatorWeights` / `dotK_laterWeights` / `foldl_shrink_toK` /
+   `eqW_eqP`, `draws_target_toK`, `TowerTotal.challengeIndices_pow2_total`, `switchPack_total`,
+   `commit_after_switch`. Glue also in the tree: `B6bTowerExecSpec.toK_dot` (`dot` in `K` on equal lengths), `LaterWeights.coeff_padded_toK`
+   (the padded fold of weights AND of data; pads via `padded {s with width := s.pads}`, since
+   `(2^k − rows)·P = 2^k·P − rows·P`), `LaterWeights.getD_append_zeros`, `divK_eq`. Still to write: encCo linearity
+   (`Σ_r e_r·codeK(row_r) = encCo` of the folded rows) and `uMsg`'s zero tail (`encCo` with `mw` words).
+2. `TowerBase.lean`: `proveBaseLine` returns `some` (`verifyBase` accepts: linearity of `dot` and `generatorAt_toK`
+   against `codeK` of the data and mask rows).
+3. `TowerFirstJoint.lean`, `TowerFirstBlock.lean`: the first rungs (`dotK_firstW`, `termAmt_toK`, sparse/dense
+   coefficient fold, `srcCol_rows`, the A/H union for the block).
+4. Round trips: `decodeJoint ∘ encodeJointTower`, `decodeTower` with `BlockFirstWire.decode ∘ encode`.
+5. Compose (`proveSuffix`, `produceJointTower`, `produceBlockTower`) and discharge `TowerOkJ` at J's shapes
+   (`attachmentCfg`, `jCfgV2`, `laterV2`, `shpAV2`, `shpHV2`: closed evaluations of the geometry side conditions).
 
 ## Log
 
-- Session 1: record (this file).
+- Session 1: `43a9ba504` TowerNtt + record (stow-g1), `55f3c7c39` root import; `04f97703f` TowerColumn (stow-g2),
+  `e9ee57f24` root import; `c51de2f4b` TowerFoldEnd (stow-g3), `fa9a8856d` root import.
