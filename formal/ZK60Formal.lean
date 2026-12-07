@@ -1242,3 +1242,6 @@ import ZK60Formal.Lib.SegmentRun.J100.Mask261
 import ZK60Formal.Lib.SegmentRun.J100.LkFS4
 import ZK60Formal.Lib.SegmentRun.J100.Widths4
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.J7DeployedSoundness
+import ZK60Formal.ExecMerkleSalted
+import ZK60Formal.HonestShieldProgSalted
+import ZK60Formal.Lib.SegmentRun.JHonest.ProverCommitSalted
