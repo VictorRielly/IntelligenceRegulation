@@ -362,6 +362,87 @@ canonical), and for item 4 `cfg.domain.length ≠ 35`.
    `readTable` values, true by construction), lengths, audit / grouping (legacy `groupZclaims_*`), the block's
    `openingInput`.
 
+## Session 8
+
+Rulings in force: option (b); `TowerOkJK` the one temporary input; FINDING 5 ruled (the old `jDeployed_complete_fresh` /
+`_freshB` are SUPERSEDED: their `dT0 = Tr.newKeyed` is not the deployed entry transcript, which makes their `hDet`
+unsatisfiable; `SealedFreshS` at `dT0S := clsStart` is the line going forward; the old files are not edited); `hFresh`
+must include the eight header absorbs (`squeezeFresh_of_oc`, `startProg_point_fresh`, `KeySepJ`, public
+`cfg.domain.length ≠ 35`); `JConfigPins cfg` and `BasePadsOk dBase` stay public premises (not pinned here). Main line
+merged (already up to date); `claude/seal-tow` has no gated `TowerOkJK` discharge yet (not merged).
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `082d99373` (+ root `eb8f8d587`) | `JHonest/MaskWordsBridge.lean`, `JHonest/SampledCoinsJ.lean`, `JHonest/BlockCommitJ.lean`, `JHonest/SealedFactsS.lean` | sj8-g22 PASSED (1,332 source modules, 518 witnesses, 1,249 modules / 45,880 decls, standard axioms; zk_sj8-g22.out SHA-256 `7db58a0ab8b68ed6ef3772486324f23430bfb6500fa15adbed068b90be007617`) | FINDING 6 (`evalMaskWords`, `evalMaskWords_mkMTable`, `maskPoly_evalMaskWords`, negative control `committedMaskWords_ne_mRowKOf`); **`dSample_jointTowerCoins`, `dSample_blkTowerCoins`** (`towerCoinsOk_ideal`); **`dSample_blockCommit`, `blkCommit_of`** (`BlockPadsOk`, `blockSources_commit`, `packSource_spec`); **`TowerClaimsJ`, `towerFactsJ_of`, `jDeployed_complete_S2`** |
+
+### FINDING 6 (coordinator): J's modelled honest prover reads the mask rows' coefficients, the `M` opening decodes values
+
+`NativeWiring.algorithms` builds every slot's data with `ConcreteSlots.slotData`, whose mask words are
+`ConcreteSlots.committedMaskWords U M s j = (pairK U M (2s) (2s+1)).coeff j`: the COEFFICIENTS of the committed row
+polynomials. The `M` opening decodes a row as its VALUES on `G_512` (`Sound.mTrue`: `Σ_j w_j · Ah_s(ω^j)`), and the
+sampler's `mkMTable` interpolates the mask's coefficient vector on `G_512` (`mkMTable_mA_eval`), exactly as the Rust
+does (`zkp-core` `CfsMask.coeffs` are the message words). So the functional values the slot loop accumulates
+(`slotAcc`: `c·Σ g` and `g(ρ)` for the mask polynomial the modelled prover used) are not `mTrue` of the committed rows for
+generic masks, and the `mTrue` conjunct of `HonestCursorJ` (inherited from `HonestSampleDetOk`) is false at the
+installed algorithms; with it, the modelled honest prover's `M` opening is refused (residual nonzero) except on a
+negligible set of masks. Machine-checked half (`MaskWordsBridge.committedMaskWords_ne_mRowKOf`): at the all-ones mask
+the installed reading of word 1 is `0`, the decoded / legacy word is `1`. The rest is a paper argument (it needs a
+reachable state with a returning slot loop at J). This is a Lean-model defect, not a Rust one as far as read
+(`ops/zkp-mvp/gpu-metal/zkp-core/src/sumcheck.rs` `CfsMask`, `hashline/src/private_block/argument.rs` 2074-2089).
+Soundness is unaffected (the verifier side does not read `committedMaskWords`).
+
+Options:
+- (a) RECOMMENDED: change `ConcreteSlots.committedMaskWords` (one line, an existing file another lane owns) to the
+  decoded reading, `(pairK U M (2s) (2s+1)).eval (ω^j)` with `ω := algebraMap GF K (rootFp 9).toGF`
+  (`MaskWordsBridge.evalMaskWords`). Every proof over `ConcreteSlots.slotData` that I know of is generic in the words
+  (`SlotArithJ`, `SlotCanonLaw`); the corrected words then equal the legacy `mRowKOf` (`evalMaskWords_mkMTable`) and the
+  legacy `mTrue_evalWeights_eq` / `mTrue_sumWeights_eq` transfer slot by slot (`maskPoly_evalMaskWords`). Needs the
+  owner's or the coordinator's edit, then a whole-tree gate.
+- (b) A parallel corrected `NativeWiring` / deployed protocol in new files: the deployed protocol statement would no
+  longer be `jDeployedShieldProtocol`; very large.
+The `mTrue` part of item 3 is STOPPED until this is ruled; the other cursor clauses do not depend on it.
+
+### Item 2 (`TowerFactsJ`): what is derived
+
+- `jointCoins`, `blkCoins` (c): `SampledCoinsJ.dSample_jointTowerCoins`, `dSample_blkTowerCoins`, no premise (the
+  deployed installer fills every tower's coins with `idealTowerCoins` from one ideal sample; generic
+  `towerCoinsOk_ideal`; fill counts `15823` / `32203`, tails `771` / `773` and `735` / `771`).
+- `blkCommit`: `BlockCommitJ.blkCommit_of` (generic `blockSources_commit`; `packSource_spec`), one NEW public premise
+  `BlockPadsOk dBase`: every block's A / H source pads are kept from the base draws (`dBase.compact k`), like the joint
+  pads of `BasePadsOk`; the config export should pin both. (Remark for the privacy lane, not checked here: the block and
+  joint source pads are fixed base draws, not sampled coins.)
+- `SealedFactsS.TowerClaimsJ` = the two claim fields (`jointClaims`, `blkClaims`: (a) true and (b) well formed), still
+  OPEN; `towerFactsJ_of` assembles `TowerFactsJ`.
+
+### `jDeployed_complete_S2`: the exact premise list
+
+`Complete (classifyModelP R) (jDeployedShieldProtocol Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB) εcTarget`
+(refusal `≤ 2^-40`), premises:
+
+| premise | kind | status |
+|---|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, `rJ tJ rB tB` | public instance data | `cfg`, `dBase` unpinned |
+| `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | run shape of `R` | public facts |
+| `hPins : JConfigPins cfg` | public config | to be pinned by the export |
+| `hPads : BasePadsOk dBase`, `hBP : BlockPadsOk dBase` | public base draws | to be pinned by the export |
+| `hCur : ∀ tok v hv G cs, HonestCursorJ ..` | witness relation at reachable cursors | OPEN (item 3); its `mTrue` conjunct is FALSE as modelled (FINDING 6) |
+| `hTow : ∀ .., TowerOkJK ..` | the one temporary input | tower lane |
+| `hTC : ∀ .., TowerClaimsJ ..` | witness relation (true, well-formed tower claims) | OPEN (item 2 (a)/(b)) |
+| `hFresh : ∀ tok v hv, JDeployedSqueezeFreshS .. False` | ROM data-flow fact | OPEN (item 4, not started) |
+
+## Plan (after session 8)
+
+1. FINDING 6 ruling. With option (a): `mTrue` per stage from `maskPoly_evalMaskWords` + legacy `mTrue_terms_mdot`.
+2. Block value lists (item 2 (b), the part named in the brief): `openingInput` returns `(src, csA.map value,
+   hs.map value ++ [0])` and `mapShieldClaims` keeps each claim's value (`oneSite` returns `z.value`), so
+   `src.a.map snd = va`, `src.h.map snd = vh`, `src.a ≠ []`, `src.h ≠ []`, `auditOk` follow by a `mapM` induction (needs
+   `open private oneSite`); then `TermOk` of `splitDyadic`'s terms (alignment by `boundedTz`).
+3. Item 3 bridges: `readTable` vs legacy `incCs` / `outcCs` (`.out` sent to `0`), plane to boundary table, `readBlock` to
+   `blkU1TAData` / `blkU1THData`; then `LoopArithmetic` slot by slot.
+4. `hFresh` (item 4): needs an `OC` (query-logging) form of the honest run up to each of the 28 cursors' sites,
+   including the eight header absorbs (`clsHdrOf`) and every Merkle / commitment hash before the site; then
+   `squeezeFresh_of_oc`. Multi-session; not started.
+
 ## Log
 
 - Session 1: `0d7558fd4` InstalledCover28Fresh (gate sj8-g1 PASSED); `ac615fc23` InstalledCover28FreshSeal (gate
@@ -374,3 +455,4 @@ canonical), and for item 4 `cfg.domain.length ≠ 35`.
 - Session 5: `710d430cc` HonestTowerInput + OutRetainedHonest + JStagePublicFacts (sj8-g12); `027218216` HonestDetOkB + InCoverB1 + InCoverB (sj8-g13); `cd6385559` root imports; `dcab0a51d` BlkCoverB1 + BlkCoverB, `416e0e224` root imports (sj8-g14).
 - Session 6: `8e0246425` HonestTowerInputK + `efecf75b0` root (sj8-g15); `efd8bd887` HonestTowerFacts + OutCoverB1 + OutCoverB, `28c6d4e03` root (sj8-g16); `09fe3d01c` BlkCoverK + SealedCoverB + SealedFreshB, `a5ef1a781` root (sj8-g17).
 - Session 7: `f75e413fd` HonestSampleData + `c74d076d8` root (sj8-g18); `7394189b7` SlotArithJ + `a5e342d29` root (sj8-g19); `4618aae3b` CursorJ + SealedFreshS + `e9bfc572c` root (sj8-g20 failed on the module name; sj8-g21 PASSED).
+- Session 8: `082d99373` MaskWordsBridge + SampledCoinsJ + BlockCommitJ + SealedFactsS, `eb8f8d587` root (sj8-g22).
