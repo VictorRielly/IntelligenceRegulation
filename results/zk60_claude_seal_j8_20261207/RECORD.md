@@ -235,7 +235,7 @@ reused through `open private`. The tower input must be instantiated next to `hDe
 | post-loop clauses (`mTrue`, `ClaimTrue`, lengths, `claims.inp/out`, audit and grouping, block `openingInput`) | OPEN, item 3 (witness-relation facts) |
 | public J facts for the writers | PROVED (`JStagePublicFacts`) |
 
-## Plan (next session)
+## Plan (after session 5)
 
 1. OUT-C cover on `HonestSampleDetOkB` + `hTowerOk` (`InstalledCover28OutC`: copy `out_openM_A_H_cover`, `out_localInv`,
    `out_loopErr_some_cover` (jSlotClaims via `outc_sel_claims_ok`), `out_loopErr_cover`, `out_ownedOk_cover`,
@@ -248,6 +248,49 @@ reused through `open private`. The tower input must be instantiated next to `hDe
 3. Item 3: the remaining clauses at reachable states (or named witness-relation facts), then `hFresh` at J and
    `jDeployed_complete` with the evaluated non-refusal bound.
 
+## Session 6
+
+Coordinator ruling (06:44Z / 06:57Z tower-lane notes): the session-5 `HonestTowerInput.TowerOkJ` is false
+(`bindBlock` / `bindJoint` refuse an unkeyed transcript; it quantified over every `afterMask` / `ending`). Narrow to
+keyed transcripts at the reachable points and take the tower lane's premises (a) true claims, (b) claim
+well-formedness, (c) coin shapes; J8 supplies them.
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `8e0246425` (+ root `efecf75b0`) | `JHonest/HonestTowerInputK.lean` | sj8-g15 PASSED (504 witnesses, 1,235 modules / 45,670 declarations, standard axioms) | **`TowerOkJK`** (fields `blk : BlkTowerOkK`, `joint : JointTowerOkK`): the corrected `hTowerOk`. Same reachable prefixes; `ending.key.isSome` / `afterMask.key.isSome`; hypotheses `TowerClaimsTrue` (a), `SitesWellFormed` / `BlockClaimsWellFormed` (b, incl. the opener's value lists), `TowerCoinsOk` (c), block sources `blockSourceA` / `blockSourceH` committed. Generic in hash and leaf (D109). Instances at J: `towerCoinsOk_joint_exists`, `towerCoinsOk_block_exists` (closed evaluation of the carry fits); toy true / false claim fixtures. Posted to the log 07:05:47Z |
+| `efd8bd887` (+ root `28c6d4e03`) | `JHonest/HonestTowerFacts.lean`, `JHonest/OutCoverB1.lean`, `JHonest/OutCoverB.lean` | sj8-g16 PASSED (507 witnesses, 1,238 modules / 45,698 declarations, standard axioms) | **`TowerFactsJ`** (named witness facts (a)-(c) and block source commitment at reachable points); **`outc_source_of_reachable`** (sealed source = `jointCommit` of the sealed filled planes, by induction on `TraceReachable`); **`outc_ending_keyed`**; **`outc_cover_of_detOkB`** (premises `HonestSampleDetOkB`, `TowerOkJK`, `TowerFactsJ`) |
+| `09fe3d01c` (+ root `a5ef1a781`) | `JHonest/BlkCoverK.lean`, `JHonest/SealedCoverB.lean`, `JHonest/SealedFreshB.lean` | sj8-g17 PASSED (510 witnesses, 1,241 modules / 45,716 declarations, standard axioms) | **`blk_cover_of_detOkK`** (block cover on `TowerOkJK` + `TowerFactsJ`; the mask transcript is keyed: `maskField_key`, `jStSlotsLoop_key`, `jHdr`/`jStageAbsC` keep the key); **`sealedCover28SpecB`** (28-cursor cover on the three restated covers, bundle `SealedPremisesB`); **`jDeployed_complete_freshB`**: `Complete (classifyModelP R) (jDeployedShieldProtocol ...) εcTarget` |
+
+`BlkCoverB` (session 5) still consumes the superseded `TowerOkJ`; it is not used by the new assembly (only its
+`blk_encode_contradictB`, which does not read the tower input).
+
+### `jDeployed_complete_freshB`: premises and bound
+
+Bound: refusal probability `≤ εcTarget + collTotal Coll`; with `Coll := False`, `≤ εcTarget = 2^-40` (J8's budget, the
+same 28-cursor site budget as before: `site_budget_le`). Premises:
+
+| premise | kind | status |
+|---|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, rungs | public instance data | `cfg` unpinned (audit item 7) |
+| `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | statement relation | input facts |
+| `hFresh : JDeployedSqueezeFresh ... False` | ROM data-flow fact | OPEN (item 4; plan in session 1: `squeezeFresh_of_oc` + `startProg_point_fresh`, `KeySepJ`, public `cfg.domain.length ≠ 35`) |
+| `hDet : JDeployedSampleDetB` = `InstalledSampleOk` ∧ `SealedPremisesB` at every `(G, cs)` | | |
+| ... `ShieldInstanceOk` | public instance facts | as before |
+| ... `HonestSampleDetOkB` data fields (`TableOk`, row counts, token root, `MHonest`, `ColsHonest`, `JointCoinsOk`) | witness-table facts | named; instance at J is item 3 |
+| ... `HonestSampleDetOkB` cursor clauses (`slotD`, `LoopArithmetic`, `jStRoute`, `checkSelected`, `pushAll`) | witness-relation facts at reachable cursors | OPEN (item 3) |
+| ... `HonestSampleDetOkB` post-loop clauses (`mTrue`, `ClaimTrue`, lengths, `claims.inp/out`, audit / grouping, block `openingInput`) | witness-relation facts | OPEN (item 3) |
+| ... `TowerOkJK` | the one temporary input | OPEN, tower lane |
+| ... `TowerFactsJ` (coin shapes, block source commitment, true and well-formed tower claims) | sampler and witness-relation facts | OPEN (derive from `ClaimTrue` / census construction / sampler) |
+
+## Plan (next session)
+
+1. Item 3: discharge or sharpen the `HonestSampleDetOkB` clauses; first the public ones (`slotD` degree bounds are
+   closed facts of the installed slot shapes), then `jStRoute` / `checkSelected` / `pushAll` at the honest slot data,
+   then `LoopArithmetic`, `mTrue`, `ClaimTrue` and the audit / grouping facts from the witness relation.
+2. `TowerFactsJ`: the census sites' well-formedness from `WideExec.projectSite` and the census construction; true
+   claims from the selected-slot claims; coin shapes as the sampler's fact (like `JointCoinsOk`).
+3. `hFresh` at J (`squeezeFresh_of_oc`, `startProg_point_fresh`, `KeySepJ`, named public `cfg.domain.length ≠ 35`).
+
 ## Log
 
 - Session 1: `0d7558fd4` InstalledCover28Fresh (gate sj8-g1 PASSED); `ac615fc23` InstalledCover28FreshSeal (gate
@@ -258,3 +301,4 @@ reused through `open private`. The tower input must be instantiated next to `hDe
   lines for both (gated in sj8-g9).
 - Session 4: `ddaba755c` BlockTowerSize + BlockEncodeHonest (sj8-g10); `5fc20281d` root imports; `540b08c4f` OutEncodeHonest (sj8-g11); `090ecb24c` root import.
 - Session 5: `710d430cc` HonestTowerInput + OutRetainedHonest + JStagePublicFacts (sj8-g12); `027218216` HonestDetOkB + InCoverB1 + InCoverB (sj8-g13); `cd6385559` root imports; `dcab0a51d` BlkCoverB1 + BlkCoverB, `416e0e224` root imports (sj8-g14).
+- Session 6: `8e0246425` HonestTowerInputK + `efecf75b0` root (sj8-g15); `efd8bd887` HonestTowerFacts + OutCoverB1 + OutCoverB, `28c6d4e03` root (sj8-g16); `09fe3d01c` BlkCoverK + SealedCoverB + SealedFreshB, `a5ef1a781` root (sj8-g17).
