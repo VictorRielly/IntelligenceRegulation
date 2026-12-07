@@ -816,3 +816,23 @@ census data (`hFCen`, `Vx`, roots `rW`/`r3f`/`rBf`/`rMf`, `TV`), covers at `b4Pr
    with output-dependent `hTf`.
 2. Independent of the ruling: `hBr` (a `JcBrH` producer at `jb4Base d.b4`), `hcsIO`, `hcInSd` at `b4Prv`.
 3. Census data (`hFCen` from `LaterEvW.LaterFactsE` at the census window, `Vx`, roots); `hSide`; the bundle.
+
+### FINDING 21 ruled (coordinator): option (a); design for the next session
+
+Ruling received after the session-13 report: (a) APPROVED, (b) and (c) not taken. Design (checked against the tree):
+
+* Block `k`'s tower chain is ONE chain: `jcFirstT0OC` starts it fresh (root `JRootT.tower`, key `some kOpen`); the
+  later rungs continue the same transcript through `Batch.tr` (`jcReplayOC`, `jcVerifyBaseOC`: no fresh start, no
+  rekey). So one operation list per block suffices; rung heads `liftF … (some kOpen) (stpHeads 0 (opsStps ops))` as
+  `CBChs.runHd`, both rung windows reading prefixes of it.
+* Twins (value, ops) with `_fst` (value = the original's) and `_log` (same `runLog`) lemmas, bottom up: the Tr
+  primitives used on the tower transcript (`jOpsOC`, `jcAbOC`, `jcSqOC`, `jcChFp2OC`, `jcAdvanceOC`/`jcFoldRoundsOC`,
+  `jcIdxLoopOC`/`jcChIdxOC`, `jcDrawFieldOC`/`jcDrawsOC`), then `jcFirstT0OC`, `jcFirstReplayOC`, `jcReplayOC`,
+  `jcVerifyBaseOC`, `jcLaterChainOC`, `jcTermTowerOCH`, `jcTermOCH`, `jcBlkOC`/`blkOCJ`, the pass `vSingOCF` →
+  `vOCJsT` recording per block the tower operations (an extra `List (List Op)` component). `FirstOC.rep` is a field;
+  the twin takes a `FirstOCT` (a `FirstOC` plus `repT` with `repT_fst`, `repT_log`), instantiated at `jcFirstOC`.
+* `RungTr` from the terminal part's run: the plan digest by `TermPos.jcContextOC_eq`, the anchor by `jcBindBlockOC_eq`,
+  the run chain by `CBChs.runHd` of the run operations up to the bind (span from the block's header length).
+* The twin bundle `TwinJTT.J7FixedStmtVerifyDataTT` (same fields as `TwinJTB.J7FixedStmtVerifyDataTB` with
+  `vOCJsF` replaced by `vOCJsT` and the output type extended), its closed theorem by porting through `_log`.
+  Estimate 800-1200 lines over several files.
