@@ -928,3 +928,65 @@ and `traceOC_bounded` (`startB + driveJB`). Gate spriv-g43 PASSED (1323 modules 
 3. **The closed budget against `qp = 365,332,542`**: `driveJB 1 (shieldConfigR lrV2 P) 41 76 6 76 38 2 256 3 256 2 256
    + startB + prefix + verifier re-run` evaluated at J. NOT EVALUATED. Estimate unchanged (about 249M; the attach
    saves one joint verify, the token tree once saves 4,095).
+
+## 17. Session 12 (the receipt verifier re-run: frame readers and stage verifiers)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` = `3a06909a6`, an ancestor of
+`871ed14c7`).
+
+### 17.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVDec.lean` | 560 | byte readers by queries (`RdOC`, `qvLift`, `qvBnd`, `qvBnd_run`), **`qvRestore`** (= `J.Blk.rdRestore` at an expansion OC); block frame reader `qvJBody`/**`qvJDecode`** (= `jDecode`), **`decodeBlockOC`** (= `decodeInstalledJBlockR lr`, budget `decBlkB bd g` = one `M` expansion); `decOpensOC` (= `jDecOpens`, budget `opsB`), `groupReadOCR` (= `groupReadR lr`), `decJointInOC` (= `decodeJointIn`), **`decodeInOC`** (= `decodeInstalledJInBytesR lr`, budget `opsB (grpB bd g) 0 4`); `outReadOC` (= `jOutRetainedRead`), `expandOutOCR` (= `expandOutR lr`), `decJOutOC` (= `decodeJOutEndpoint`), **`decodeOutOC`** (= `(decodeJointOut g J (expandOutR lr H tag g) …).toOption`, budget `opsB (outGrpB bd g) 0 3`). Every run lemma holds on every input. | spriv-g44 PASSED (AXIOMS OK) | `1e680531a` |
+| `QLVStage.lean` | 306 | `jIncSlots_core`/`jOutcSlots_core` (the slot phases at ANY core); **`incVerifyOC`** with **`incVerifyOC_run`** (= `jIncVerify (liftH G) V epRoot seg t`; premises hM/hP/hE as `incStageOC_run`), **`incVerifyOC_bounded`** (`incVB bd V nS lr' q elr eq`, at the segment's slot count `nS`); `outcSlotsOC` (= `jOutcSlots`), **`outcVerifyOC`** with **`outcVerifyOC_run`** (= `jOutcVerify`, premises hM/hP); `outcSlotsOC_bounded`, `chkPcs_bounded` (one opening check then its PCS check) | spriv-g44 | same |
+
+Root import lines: QLTrace, QLVDec, QLVStage (commit `dfd84245a`, same gate). Checks spriv-c165..c179 (scratch files
+outside the tree). Names `groupReadOC`/`expandOutOC` exist in `JRunSoundClosure.DecIO` (the v1 twins, another
+namespace); mine are `groupReadOCR`/`expandOutOCR`.
+
+### 17.2 Design of the verifier re-run (the rest of item 1)
+
+* **Which `V` the OC sees.** The release calls `verifiedPublicViewR lr P.H (shieldPublicR lr P R) tr` with
+  `P = cfg.instAt (liftH G) stmt` and `R = cfg.runDataAt (liftH G) stmt`: `V.entry` (its transcript) and `V.blocksAt`
+  (`blockVerifierR lr (liftH G) …`) depend on the oracle. So the verifier OC must take the entry as a RUNTIME value
+  (the entry transcript the prefix already computes, `QLStart.jStartOC`) and must never read `V.blocksAt`: it reads the
+  block parameters `Pk k` (`jPkR …`, H-free; `bvR_P`, `bvR_rev2`, `bvR_srcA/H`, `bvR_srcEval` give the fields). Its run
+  lemma is stated at `{V with blocksAt := fun k => blockVerifierR lr (liftH G) V.tags V.blockKey V.nttLog (Pk k)
+  BlockSources.mapShieldClaims}`; the top level then needs the bridge `shieldPublicR lr {P with H := h} R = {… with
+  blocksAt := …}` (fieldwise `rfl`, one per field).
+* **Plan: a generic `acceptOC`** over `J.Sig` (file `QLVAcc`, about 350 lines): one OC component per H-dependent step of
+  `ZK60.J.accept` (`pos`, `decodeIn`, `bindRoot`, `decodeFrame`, `absorbStage`, `absorbA/M/H`, `challenges`, `slots`,
+  `maskVerify`, the block tower, `inC`, `outC`, `decodeOut`, the joint tower), the pure steps as values, and ONE run
+  lemma from per-component run hypotheses (the joint component's only for attachments `decodeOut` returned, because
+  `jointVerifyXOC` re-decodes the bytes: `jointTower_verifyDecoded`'s twin for `jointTowerR`). Budget: per-component
+  bounds, the slot-dependent ones conditional on the reader's `AllRet` (block frames: `jValidates` fixes
+  `fr.slots.length`; stage segments: `decodeStage`'s shape), the tower's on `mapShieldClaims`' counts (QLBlockC), the
+  joint's on `censusFinish` + `projectWide_shape` (QLDriveB).
+* **Instantiation** (file `QLVerify`, about 300 lines): `decodeBlockOC`/`decodeInOC`/`decodeOutOC`, `posOC`,
+  `jOpsOC` for `bindRoot`/`absorbStage`/`absorbSource`/`absorb M`, `jcChVecOC`-style challenges, `blockSlotsOC`
+  (= `jSlotsLoop`), `maskFieldOC` at `S = 23` (`shieldConfigR_hM`), `towerVerifyOC` (bridge: `towerVerify
+  (jBlockTowerR …) = towerVerifyR …`, the twin of `jBlockTower_verify`), `incVerifyOC`/`outcVerifyOC`,
+  `jointVerifyXOC`; then `verifiedPublicViewOC` (= `publish`).
+
+### 17.3 Lean lessons
+
+* BSD `sed -E` has no `\b`: a rename by `sed` silently did nothing; rename with `python3 re.sub`.
+* `outcVerifyOC_bounded` (the exact mirror of the gated IN-C budget proof) hits a `whnf` timeout (also at 6M
+  heartbeats, 219 s) at the first opening-check step, even through the closed helper `chkPcs_bounded` (`apply` or
+  `refine`); the IN-C proof of the same shape passes. Not yet understood; next try: state the OUT-C OC's tail as its own
+  def (so the goal is a constant applied to variables) and bound that def first.
+* `refine OC.Bounded.mono (q := ?qb) ?hb (le_of_eq ?he)` does not help: inner `ebind_bounded` then cannot synthesize
+  its continuation bound.
+
+### 17.4 Remaining work (status) and plan
+
+1. OUT-C verifier budget (`outcVerifyOC_bounded`): NOT DONE (17.3); 30-60 lines once the timeout is avoided.
+2. Generic `acceptOC` with run and budget lemmas: NOT STARTED; about 350 lines.
+3. Instantiation, `verifiedPublicViewOC`, the V bridge: NOT STARTED; about 300-400 lines.
+4. Top level `pOC`/`hrun`/`hbd` (two bridges: `shieldConfigR {P with H}`; `Hdr` of `shdP_cin` vs `Unit` in
+   `fromAdmissible`'s token table for `jHTok`): NOT STARTED; 300-600 lines.
+5. The numeric total against `qp = 365,332,542`: NOT EVALUATED (estimate unchanged, about 249M). The verifier re-run
+   adds, per block, one `M` expansion (`decBlkB`), the slot loop, the mask check and the tower verify; per stage the
+   group expansions (`grpB`, `outGrpB`) and `incVB`; and one joint verify: the same order as the prover's own checks,
+   which the §11.2 estimate already counts once.
