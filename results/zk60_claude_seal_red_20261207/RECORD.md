@@ -1298,7 +1298,11 @@ top-level `have` needs lemma statements carrying that context. Not split this se
 Merged `claude/seal-j7` (`96812cb79`: `RungFitJ`, `RunFaJ`, `RunPassJ`, `RungGJ`, `HpfxTJ`, sj7 g40-g42) at `7b81ed0b9`;
 the main line had nothing new.
 
-### Item 5: the final deployed theorem at SU (gate sred-g35; result and commit below)
+### Item 5: the final deployed theorem at SU
+
+Gate sred-g35 PASSED (1533 source modules, 716 witnesses, AXIOMS OK 1449 modules / 51,709 declarations; output SHA-256
+`604ad8f4a5fbeff023db83d6b0ce50d53481c6aa8ff4fc4cf0336059246378aa`), commit `3e5d3918c`, root imports `9e041e3a3`
+(root builds, sred-b55).
 
 **`FinalSJ.jDeployedSU_knowledgeSound`**: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocolSU …)
 (fun q => q·2^-100 + 2^-95)`. No `hStmtReduce`, no `hExtractSound`.
