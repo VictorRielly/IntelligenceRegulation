@@ -24,7 +24,7 @@ mod source;
 mod tower;
 pub use bat::SwitchBatch;
 pub use source::{BoundClaims, SourceClaims, SourceSchedule};
-pub use tower::joint::{JointProof, JointSource, JointTower, JointWireShapes};
+pub use tower::joint::{JointProof, JointSource, JointTower, JointWireShapes, JOINT_OPENING};
 pub use tower::{
     BaseColumn, BaseProof, Code, LaterRung, OpenedColumn, Tower, TowerProof, WireShapes,
 };
@@ -379,6 +379,32 @@ impl Role {
             }
         }
     }
+}
+
+/// Read-only view of the tower's derived domain keys for `leaf_rule`:
+/// `(block_opening_tag, joint_opening_tag, [(lean_name, role_str, profile_str, tag); 7])`.
+pub fn tower_keys_for_rule(
+    leaf_rule: LeafRule,
+) -> (HashTag, HashTag, [(&'static str, &'static str, String, HashTag); 7]) {
+    let block_open = HashTag::for_profile(OPENING_PROFILE);
+    let joint_open = HashTag::for_profile(JOINT_OPENING);
+    let prefix = match leaf_rule {
+        LeafRule::TwoStep => OPENING_PROFILE,
+        LeafRule::SaltedColumn => OPENING_PROFILE_V2,
+    };
+    let entry = |lean_name: &'static str, role_str: &'static str, role: Role| {
+        (lean_name, role_str, format!("{prefix}/{role_str}"), role.tag_with_rule(leaf_rule))
+    };
+    let roles = [
+        entry("a", "source-a", Role::A),
+        entry("h", "source-h", Role::H),
+        entry("joint", "source-joint-classifier-boundary", Role::Joint),
+        entry("w2", "switch-w2", Role::W2),
+        entry("w3", "switch-w3", Role::W3),
+        entry("w4", "switch-w4", Role::W4),
+        entry("baseMask", "switch-base-mask", Role::BaseMask),
+    ];
+    (block_open, joint_open, roles)
 }
 
 /// Used only behind the boundary for creating secret native material.
