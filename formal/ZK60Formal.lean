@@ -1308,6 +1308,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.IncSelJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SlotAccJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SlotKindsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutcSlotsJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutcSlot0J
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
