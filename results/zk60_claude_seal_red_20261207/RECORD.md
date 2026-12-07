@@ -966,3 +966,61 @@ their owned constants: `FarBndJ`, `FarCovJ`, `FarXCJ`, `FarTightJ`, `FoldGenJ`, 
 2. Item 5: the replay at S, `nD` at S by closed evaluation, `jfa_far_dep` at `JDeployedConfigS`, fold.
 3. Item (e) and (d) of `hExt` (unchanged from session 13), the extractor `E` at S (`opensSU_of_closeIn` with
    `exS_hops`, `exS_hcan`), then the final theorem at `jDeployedShieldProtocolSU` once item 6 has a type.
+
+## Session 15
+
+Merged `origin/perf/zk-batch-optimizations` (`dd9d0a85f`, D109 merged), `claude/seal-priv` (through `6fe69ec63`: S
+CORRECTED, block alpha refusal; it changes S's `prove` only, so `JDeployedSU` builds unchanged) and `claude/seal-j7`
+(`b6f0b30f6`: the FINDING 21 twin `vOCJsTG`, leaf-generic in the authenticator; `TwinJTT` not built yet). Root-import
+conflicts resolved keeping both sides.
+
+### Proved (gated): item 1 at S, the acceptance layer, the far cover and the extraction event
+
+Gate sred-g25 PASSED (1476 source modules, 659 witnesses, AXIOMS OK 1392 modules; output SHA-256
+`2c6d6d5dd1e15f475ccc650de50af873528d38221dcddbd55f591674041edb2c`), commit `606f737cd`:
+
+- `JRunSoundClosure/PcsOkLJ.lean`: the opening verifier's acceptance generic in a `LeafRule`: `ColOkL`, **`PcsOkL`**
+  (`pcsOkL_v1 : PcsOkL lrV1 ↔ PcsOk`, `Iff.rfl`), `colsCheckR_none_iff`, **`pcsVerifyR_ok_iff`**, `pcsOkL_named`,
+  `opening_columns_KL`, **`pcsOkL_groupsAccept`**, `pcsOkL_groupsAccept'`, **`RtPcsL`**, `RtPcsL.tr`, **`rcPcsAtR`**.
+  Proofs are the originals' (scripted copies with the leaf replaced); none reads the leaf beyond carrying it.
+- `JRunSoundClosure/RtIncLJ.lean`: `M` at a leaf rule (`MaskOkL`, **`maskVerifyR_ok_iff`**, `maskFieldR_transcript`,
+  `rt_mask_trR`), `rt_tailR`, **`RtIncL`** (IN-C's contract at `RtPcsL lr` and `maskFieldR lr`), `rcIncOfL`,
+  **`rcIncAtR`**, **`shdP_IinR`** (S's IN-C contract at `shdP_incVR lr`, BUILT, no premise), **`jInc_opsR`**.
+- `JRunSoundClosure/AliveSJ.lean`: `ebOpenS` (matrix `exUxS`), **`RhXOkCS`**, `RhOpWS`, `eb_opB_aliveS`,
+  **`ex_xB_aliveS`**: at S the endpoint column test's second half is alive with the CHECKED salted extractor directly
+  (inventory item 2's question: the unchecked `RhXOkM` is NOT needed at S).
+
+Gate sred-g26 PASSED (1486 source modules, 669 witnesses, AXIOMS OK 1402 modules / 50,511 declarations; output SHA-256
+`6ef5d12ec562ef7ab8615675810400cdbf64299b246974f7ff62964f04cb64aa`), commit `b5de8115d`; root imports of all five files in
+the next commit (root builds, sred-b10):
+
+- `JRunSoundClosure/OpXCSJ.lean`: `RkPcsAtL`, **`rcIncAtR_pX_ep`**, **`shdP_IinR_pX`** (S's endpoint verifier has the
+  geometry `ogEp`), **`jfx_inc_opXCS`** (inventory item 3: S's IN-C acceptance + `RhXOkCS` give `Nonempty RhOpWS`),
+  `jfxKAS`, `jfxKBS`, **`jfxKAS_u126`**, **`jfxKBS_u126`** (v1's bounds), **`jfx_far_coverS`** (inventory item 4).
+- `JRunSoundClosure/EvXCSJ.lean`: the salted Merkle work `rxColsS`/`rxCheckS`/`jsoVxES` (`≤ 256·66` queries),
+  **`JfxEvXCS`**, **`jfx_xfailS_u126`** (`≤ (q + 1)·(2^16 + 2^18)/2^126`, v1's), **`jfx_xokCS`** (outside the event,
+  `RhXOkCS`; inventory item 1).
+
+### Numbers
+
+Every far-case term at S is v1's (`jfxKAS_u126`, `jfxKBS_u126`, `jfx_xfailS_u126` have v1's constants), so the far term
+stays `jfxEpsFarD` and the constant `7,163,982,166` units (`≈ 2^-95.26`) cannot grow. No FOR VICTOR.
+
+### Remaining for item 1 at S (inventory item 5)
+
+1. `OwnLogJS`: `own_closeInJS` (CloseInJS at an extension of the common log is CloseInJS at the prover's own log):
+   twins of `jcLg4_epxOps`/`epxAt_append_key` for `sOpenX` (`NoMQ`-style append lemma for `sDescP`/`sLeaf`).
+2. `FarAdSJ`: `jfaEvXCS` (event at the output's root, `sOpenX_fail_run` with `rootsOf := [rt o]`), `jfa_far_ptS`,
+   `jfa_far_adaptS` (FarAdJ with `RtIncL lrV2`, `RkPcsAtL`, `jInc_opsR`, `CloseInJS`); generic in the record families.
+3. The deployed S instance (`jfa_far_dep` at `JDeployedConfigS`) and `nD` at S: needs S's deployed families
+   (`iR`/`iI` on `runStepsR lrV2`), not yet built by any lane (J7 plans its bundle at the generic families as its
+   item 3, multi-session). The IN-C decoder's queries are not leaf queries (`decInJ` restores frontiers by node
+   queries), so `nD = 15,104` should carry over; to confirm by closed evaluation at S's decoder.
+
+## Plan for the next session (replaces the session-14 plan)
+
+1. `OwnLogJS`, `FarAdSJ` (items 1-2 above); then the S fold `jDeployed_knowledgeSound_…_farS` at `jfxEpsFarD`.
+2. Item 2 of the brief (close part of `hExt`: (e) pins, (d) collisions, extractor `E` from `opensSU_of_closeIn` with
+   `exS_hops`, `exS_hcan`).
+3. The final theorem at `jDeployedShieldProtocolSU` with the J7 bundle's fields as named inputs once `TwinJTT` is
+   typed at the generic families; until then state it with the families as parameters.
