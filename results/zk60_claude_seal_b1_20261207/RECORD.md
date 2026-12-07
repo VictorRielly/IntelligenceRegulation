@@ -137,3 +137,63 @@ the verifier's re-query of the leaf, a branch-dependent point), failure fixture 
   parts 6–8). Root-import conflict resolved keeping both sides. `jDeployedShieldProtocolS` in `B1Witness` is the
   corrected protocol. Gate `sb1-g4` on the merged tree PASSED (AXIOMS OK 1299 modules / 47960 declarations; log SHA-256
   `d7679e383ce12657b90386c72414b68ad67f6597a62bc3f3463bb036d95a7e2d`).
+
+## 4. Session 2: the sigma-shear test (D110 guardrail) and the route to D1
+
+Merged `claude/seal-priv` (`6fe69ec63`: pOC part 9 `QLFirst`, main line `dd9d0a85f`); root-import conflict resolved
+keeping both sides; gate `sb1-g5` PASSED; merge commit `8b9efe5fb`.
+
+### 4.1 FINDING: the planned shear fails (`B1Shear.lean`, gate sb1-g6, commit `627dbbfdd`)
+
+Privacy A's plan (record 9.1 there): keep the first-rung coins, shear only the tail coins by `s(delta)`. It fails:
+- `baseView_claim_eq`: BASE's view determines its claim (`lambda != 0`); `tail_view_ne_of_claim_ne`: with different next
+  claims the tail views differ at EVERY pair of tail coins, so no tail map works;
+- `carry_claim_sub`: with the first-rung coins kept, the next claim moves with the pads by
+  `sum_t a_t (x_t^n - 1) sum_l (rowFold L (p - p'))_l x_t^l`; for `p' = basePad p` this is not zero in general;
+- `toy_shear_fails`: two-row chain over `shdP_K` meeting `ChainAt.Ok`, model pads `(U, 0)`, deployed `(0, 0)`.
+Recorded as a failure fixture (coordinator: keep it). Gate sb1-g6 PASSED (file SHA-256
+`f3e428f18167e4b9d06637ed858a04b8bb7152a0de0b09f0fcfce675f4eb2d87`, unchanged after the gate).
+
+### 4.2 Options considered
+
+- (A) shear the first rung's U constant word too (`toy_shearU_claim`, `toy_shearU_tail` pass at the toy). Its bad set:
+  every compensating coefficient vanishes only at BAT scalar `0`; S does not refuse it (`JGeom.tower.allowZero = true`;
+  Rust `wide/row_fold/native/tower/joint.rs:117`, `:137` draw with `allow_zero = true`; `/2` block towers call
+  `allow_zero_draws`, `hashline/src/private_block/block_compact.rs:106`; `bat.rs:40-46` refuses zero only without
+  `allow_zero`). A slack lemma (`B1BadSlack`, draft, not gated: existing per-receipt terms use at most `2^-121` of the
+  `2^-120`, so `27/|K| <= 2^-121` fits) hit a 32 GiB build blow-up in its `|shdP_K|` lemma and was shelved when (B')
+  arrived; draft kept outside the tree.
+- (B) base-valued first-rung pad coins: changes `JFullSaltedCoins`; not needed.
+- **(B') (Neon, coordinator ruling: take it if the toy passes): CHECKED, passes** (`B1BasePad.lean`, gate sb1-g7):
+  the deployed first rung hides directly. With base data and a base domain, the column shift absorbing `D - D'` is
+  taken base-valued (`exists_pad_absorb` over `GF`), and `basePad (z + iota d) = basePad z + iota d`
+  (`basePad_add_lift`); the U shifts are `laterView_shift`'s; the next claim reads the pads only through the opened
+  columns (`carry_claim_congr`, any `L`). No division by a challenge: holds at every `v` (BAT scalar, `u`, `eps`,
+  `lambda` zero included). `laterView_shift_base`, `basePadStage_shift`, `basePadChain_lawHides` (generic, any
+  first rung in front of any hiding chain), fixture `toy_basePad_law_eq` (two different base rows, same claim, equal
+  laws of the deployed view at the toy). Gate sb1-g7 PASSED (file SHA-256
+  `343f997f987be796e1ac0f38280166daf6e919f51c5444ab2a10582de14b39ff`, unchanged after the gate), commit `1f8f9469c`.
+
+### 4.3 What (B') still needs (my estimate; Neon's "about 35 lines" covers only the stage shift, done above)
+
+`sigma = Equiv.refl` works only if `D1`'s view IS the deployed (base-pad) view: with the existing `JNativeL1Data.view`
+(K pads) no `build` reproduces the deployed output at `sigma = refl` (the deployed tail differs from the model's by the
+folded imaginary pad parts at all `Q` coefficients, which the model view does not determine; cf. 4.1). So:
+1. `JNativeL1DataB` (twin of `NativeSourceAndTrace.JNativeL1Data`): same fields, `buildJ`/`buildB` producing BASE head
+   data (`Fin r -> Fin n -> GF`, mapped), `X` base (`cosetH` base); view with the first-rung pads through `basePad`;
+   `jNativeL1B_law_eq` from twins of `jExec54_boundaryTower_sharedSourceFill_law_eq` and
+   `jBlockTowerV2_sharedSourceFill_law_eq` using `basePadChain_lawHides`: about 300-450 lines.
+2. `jNativeTwoLevelB_law_eq`: the L2 layer is generic in the L1 view (`ShdSegL2Data ... D1.view`), so a short
+   restatement: about 50-100 lines.
+3. `B1Witness`: the `D1` field at the twin type and `sigma` dropped (or `Equiv.refl`): about 50-150 lines.
+4. Obligation at construction (unchanged from privacy A's 9.1): the first-rung data are base-valued. To check: the
+   joint source's terminal values (`GF x GF` pairs) must enter the source rows as two base cells, not as one `shdP_K`
+   element, as the Rust source rows are `Fp` words. If they do not, (B') fails for those rows: FINDING then.
+
+### 4.4 Revised plan and estimate
+
+1. (B') integration, items 1-3 above: about 400-700 lines (my lane, new files plus my own `B1Witness`).
+2. Item 2 of the brief (tagged twin of pOC): not started this session (the shear test and the (A)/(B') evaluation took
+   the session). Design unchanged (section 2); a generic layer first (`TOC.toOC`, tagged `bind`, refusal-free total
+   `obind`/`ebind`, fresh-count positions), then per-site tags: about 1,500-2,500 lines over the pOC parts.
+3. Items 3-4 (`FM`/`expSpec`, `D2`/`build`/`hdecomp_some`): as in section 2, after 1 and 2.
