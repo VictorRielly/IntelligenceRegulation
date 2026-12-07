@@ -1282,6 +1282,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FarClJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ZeroCovJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ZeroCostJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ZeroClJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OwnLogJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SplitJTZ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LkSizeJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ForestJT
 import ZK60Formal.Lib.SegmentRun.JTowerSound.CtInWR
