@@ -306,7 +306,10 @@ interleaved order `hord` for `JDeployedInterleavedDagSaltDataS`.
   the tree).
 - `spriv-g7`: `zk lean` PASSED (1311 source modules; 494 non-vacuity witnesses; AXIOMS OK 1226 modules / 45936
   declarations, standard axioms only). Gate log SHA-256 `12a31294dc304857f39d124569ffafdf71d9353ac31d0acf43892c46c109717c`.
-  The six files were hashed before the gate and re-checked after it (unchanged).
+  The six files were hashed before the gate and re-checked after it (unchanged). Commit `96667aaff`.
+- Root imports: `spriv-g8` and `spriv-g9` gated an unchanged root (my edit had not applied; not counted);
+  `spriv-g10` PASSED (1311 modules, AXIOMS OK; log SHA-256
+  `15bad8f0b914d2d77d344a32101e9143fde16419f39e26b992ae643ea4fd073e`), commit `538a5b5f1`.
 
 ### 8.7 Plan (next session)
 
