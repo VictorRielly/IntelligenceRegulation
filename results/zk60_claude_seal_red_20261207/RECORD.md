@@ -1387,3 +1387,20 @@ FarDepSJ survey (for item 1): twins needed of `FarDepJ.jRtIV` at `iRL lrV2` (wit
 `icsD_nIn` from `RtIncLJ.shdP_IinR`/`OpXCSJ.shdP_IinR_pX`, and the decoder bound from `InNdSJ.decInJS_bounded_S`
 (`14,080 ≤ 15,104`, so `hcount` holds). Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity
 `hcan`.
+
+
+## Session 21 (resumed by the coordinator's ruling; stopped near the context limit)
+
+Record-only commit `0038bb4e6` (FINDING 24 renumbered; ruling ACCEPTED). No new Lean this session: the context was
+too close to its limit to start `FarDepSJ` safely. Survey for it (read-only):
+- available: `RtIncLJ.shdP_IinR` (S's IN-C contract, `nIn = 1`, `pX.rows = 6`, `shdP_IinR_nums`),
+  `OpXCSJ.shdP_IinR_pX` (`RkPcsAtL … ogEp`), `RtIncLJ.jInc_opsR` (for `JRt.hin`, needs `JIncShaped`), `InNdSJ`
+  (`decInJS`, `decInJS_run`, `decInJS_bounded_S`: `14,080`; `jIncLen_S = 602`, `jIncSqs_S`, `jIncSq_S`);
+- to write: `jRtIVL` (twin of `FarDepJ.jRtIV` at `iRL lrV2`, `hin` via `jInc_opsR`), `iRL_state`/`iRL_pos`/
+  `iRL_decodeIn` (twins of `VInJ.iR_state`/`iR_pos`/`iR_decodeIn`; expected by unfolding `FamLJ.iRL`), `icsDS`
+  (twin of `FarDepJ.icsD` from `shdP_IinR` read at `gIn (cfg.pubAt s)`, via a `rtIncG` twin for `RtIncL`), then
+  `farFactsS_dep : FarFactsS …` at `Vi := S's viD`, `prt := S's pD`, `Ics := icsDS`, `decO s := decInJS …`,
+  `nD := 15,104` (or `14,080`), `posO := posOC`, `nP := 2`; `hcount`: `1 + 8 + 2 + 14,080 + 2 + 602 ≤ 15,719`.
+  Public premises left: `KeySep`, the header fits `hhf`, the decoder's canonicity `hcan`. Note: `FarFactsS` takes `Ics`
+  as a parameter, so the final theorem's `Ics` must then be instantiated at `icsDS` (a public contract), which J7b's
+  bundle must use too.
