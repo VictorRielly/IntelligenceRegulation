@@ -1310,3 +1310,93 @@ count.
    by transport from the J covers through `ownedBlockProveRC_noBad` and `blkU1AlphaBad_false_of_tab`; premise list.
 
 - Session 19: `60405b734` + root `596f70751` (sj8-g54, sj8-b54).
+
+## Session 20
+
+Main line merged at start (already up to date). Coordinator answers to FINDING 9: per-site bound `fibC/|Dig| ≤ 2^-126`
+ACCEPTED; idle kind-1 indices ACCEPTED under conditions (counted with their charge and idle today, one index per pair,
+injective, total unchanged).
+
+### FINDING 9 integration, part 1: keys, sites, firing (gated)
+
+`2496a9a9c` (+ root `b305c88d6`): `CollLoopJ`, `CollSiteJ`, `CollFireJ`; sj8-g55 PASSED (1,484 source modules, 1,401 in
+the axioms scope, AXIOMS OK, 667 NV witnesses; zk_sj8-g55.out SHA-256 `6dc3851be44a7803…`).
+
+Designated keys (`CollSiteJ.RepK`, `repKey`), read from `StageVerifyExecInC` / `StageVerifyExecOutC` at J's logs (IN-C
+`tiLog = 12`, `vocLog = 17`, endpoint words `2^8`; OUT-C every log `12`, `lift = 0`, `toLog = 1`; `A` plane offsets are
+multiples of `2^12`, so a log-1 slice's window is `(offset mod 2^12, 2)`):
+
+| list | keys |
+|---|---|
+| IN-C `A` (`repsInA`, 3) | slot 0 `TOK` `0^4 ++ ρ0[0..8)`; slot 1 `TOK` `ρ1[0..12)`; slot 2 `MULT` `ρ2[5..17)` |
+| IN-C `H` (`repsInH`, 4) | slot 1 `h_q` `ρ1[0..12)`; slot 2 `h_tab` `ρ2[5..17)`; slot 3 `u` `ρ3[0..12)`; LogUp sum claim `([], 0, 2^12)` |
+| OUT-C `A` (`repsOutA`, 16) | slots 0, 1 `X`; slot 2 windows `(2kk, 2)` at `[ρ2[0]]`, `kk < 9` (`D`, `DSQ`, limb 0 share window 0); slot 3 `Y`; slot 4 `LIMB`; slot 5 (twelve planes, one key); slot 5 `D` at `[0]`, window `(0, 2)`; slot 6 `MULT` |
+| OUT-C `H` (`repsOutH`, 5) | slots 4, 5 (six planes, one key), 6, 7; the sum claim |
+
+Pairs `a < b` in lexicographic order (`pairList`); pair events (`pairSpec`): two `long` keys of slots `j < j'`:
+`ρ_{j'}[last] = ρ_j[last]` (IN-C: `ρ1[11] = ρ0[7]`, `ρ2[16] = ρ0[7]`, `ρ2[16] = ρ1[11]`, `ρ3[11] = ρ1[11]`,
+`ρ3[11] = ρ2[16]`; OUT-C: `ρ_{j'}[11] = ρ_j[11]`); slot 2 window 0 against slot 5's fixed `D`: `ρ2[0] = 0`; every other
+pair (different windows, or a point against the empty sum-claim point) cannot collide (`none`, its site never fires).
+
+Mapping (ruling conditions 1-2): IN-C pair `q` (`3 + 6 = 9`) -> kind-1 index `32772 + q`; OUT-C pair `q`
+(`120 + 10 = 130`) -> `24002 + q` (`CollFireJ.collSlot`, an offset: injective, no index reused). Evidence: counted with
+`kPer 1 = 1` (`cursorSiteCounts .inC 1 = 39321`, `.outC 1 = 26214`, `InstalledCover28.lean:311,325`;
+`HonestClassifyCount.lean:378`); idle today (`incOpenZeroTr` none past `32771`, `InstalledCover28InC.lean:131-157`;
+`outOpenZeroTr` none past `24001`, `InstalledCover28OutC.lean:94-112`); machine-checked `inOld_not_fires`,
+`outOld_not_fires`, `firesC_of_firesA`, `siteExtractorC_bound_le` (same per-kind bounds: total `≤ εcTarget = 2^-40`, no
+new term). Per site `fibC/|Dig| ≤ 2^-126` (kind 1).
+
+- `CollLoopJ`: `slotProve_rho`, `jStSlotProve_sp`, **`advance_rho`** (a step's record has `ρ_k` = the squeeze at
+  `scChalTrAt` over the step's own round words), `proveSlotCursor_split`, `proveSlotCursor_recs`, **`loop_slot_at`**,
+  `rhoAt`.
+- `CollSiteJ`: `RepK`, `repKey`, `CollSpec` (`jb`, `kb`, source), `pairSpec`, `pairOkB`, **`coll_of_eq`**, `pairList`,
+  `specList`, `specList_coll`, the four lists, `specIn` (9) / `specOut` (130), bounds by closed evaluation.
+- `CollFireJ`: `inCollAt` / `outCollAt` (squeeze point = slot `jb`'s round-`kb` transcript, context = the source value
+  of the cursor's records, earlier slots only), `collSlot`, **`siteExtractorC`**, `siteExtractorC_bound_le`,
+  **`firesC_of_firesA`**, **`inColl_fires`** / `outColl_fires`, `KeyColl`, **`inColl_cover`** / `outColl_cover`.
+
+### FINDING 9 integration, part 2: `HonestCursorJG3` and the covers on `siteExtractorC` (gated)
+
+`c2765a57c` (+ root `6713bcf32`); sj8-g56 PASSED (1,495 source modules, 1,412 in the axioms scope, AXIOMS OK (1,410 modules, 49,887 declarations), 678 NV witnesses; zk_sj8-g56.out SHA-256 `9f9e6d615d14e7fd…`).
+
+Copies (text transform `…R` -> `…C`, `HonestSampleDetOkG2` -> `G3`, `HonestCursorJG2` -> `JG3`; proofs unchanged except
+below): `HonestDetOkGC`, `CursorJGC`, `InCoverG1C`, `InCoverGC`, `OutCoverG1C`, `OutCoverGC`, `BlkCoverG1C`,
+`BlkCoverGC`, `BlkCoverGKC`, `SealedCoverGC`, `SealedFreshGC`.
+
+- **`HonestSampleDetOkG3`** / **`HonestCursorJG3`**: each group-count conjunct is now
+  `gs.length = groups ∨ CollFireJ.KeyColl reps cur1.recs` (IN-C `A`/`H`: `repsInA`/`repsInH`; OUT-C: `repsOutA`/`repsOutH`).
+  The disjunct is a statement about the loop's records, no conclusion carried. `detOkG3_of_G2`, `cursorG3_of_G2`:
+  the old predicates give the new ones; `detOkG3_of`: data + `JG3` give `G3`.
+- `InCoverGC.in_ownedOk_coverG` / `OutCoverGC.out_ownedOk_coverG`: case on each count; a collision fires
+  `CollFireJ.inColl_cover` / `outColl_cover`; otherwise the old proof (`inFiresC` / `outFiresC` lift old firings by
+  `firesC_of_firesA ∘ firesA_of_fires`). Conclusions on `siteExtractorC`.
+- `SealedCoverGC.sealedCover28SpecG` on `siteExtractorC` (block firings lifted by `firesC_of_firesA`);
+  `SealedFreshGC`: `siteCtxOfC`, `JDeployedSqueezeFreshSC`, **`jDeployed_complete_G3`** (premise `hCur : ∀ ..,
+  HonestCursorJG3 ..`; freshness now over `siteExtractorC`: the privacy lane's OC model must cover the 139 collision
+  sites, whose squeeze point is a sumcheck round of a later slot and whose context is read from earlier records).
+
+### Status of `hCur` (`HonestCursorJG3`) at the honest sample
+
+PROVED (sessions 13-18): LoopArithmetic + `mTrue`, the three route clauses, the three selected-slot conjunct groups.
+OPEN: the post-loop facts of each stage (`fs` length, `ClaimTrue`, counts, `auditClaims`, `openingGroupsAt` success with
+count-or-collision, block `openingInput`). For the count-or-collision conjunct the route is fixed:
+`GroupCollJ.groupCount_or_coll` with `reps i := repKey cur1.recs (reps.getD i .empty)`; it needs `hcov` / `hheld`
+(every claim's `keyOf 12` is a designated key, each designated key is held), i.e. the per-slot claim pushes of
+`jSlotClaims` at the installed `define` outputs (IN-C 4 slots, OUT-C 8 slots including the builder loops of slots 2
+and 5).
+
+## Plan (after session 20)
+
+1. Item 1d (inhabitation of the count-or-collision conjunct): per stage, an invariant through the slot loop on
+   `acc.claims.a` / `.h` (each claim's key is the designated key of its slot's table, by slot), from the installed
+   `define` shapes (as `IncSelCJ.inc_selShape` / `OutcSelJ.outc_selShape` do for the selected table) and
+   `jSlotClaims`'s pushes (`buildClaim`'s first part: point `claimPoint p ρ`, log `p.log`, offset); then
+   `groupCount_or_coll`, `openingGroupsAt` success (all parts of one claim share the key: `buildClaim`'s pair parts
+   use `point.drop (log - logm)`), and `Σ counts = length` (a lemma beside `openingGroupsAt_spec`).
+2. Item 4: `fs` length, `ClaimTrue`, counts, audit, block `openingInput`; assembly of `HonestCursorJG3` at the sample;
+   `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+3. Item 5: the final theorem at S (`jDeployedShieldProtocolS` at `lrV2`, `iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`)
+   from `SealedFreshGC.jDeployed_complete_G3` by transport (`ownedBlockProveRC_noBad`, `blkU1AlphaBad_false_of_tab`);
+   premise list; `nonVacuitySpec`.
+
+- Session 20: `2496a9a9c` + root `b305c88d6` (sj8-g55); `c2765a57c` + root `6713bcf32` (sj8-g56).
