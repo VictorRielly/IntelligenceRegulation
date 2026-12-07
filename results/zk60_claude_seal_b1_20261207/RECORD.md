@@ -358,3 +358,73 @@ Merged `claude/seal-priv` (`cb9ae9c40`: privacy A's QL parts 14-15, `QLSlot`, `Q
 3. Item 2c, assembly following privacy A's driver (`ofOC` commits, `reaskL` re-runs, `bindC` counts for the blocks,
    the `hseg` / `hlog` premises discharged from the prover's own run): about 300-500 lines, after privacy A's driver.
 4. Steps 3 and 4: unchanged (5.5 items 3, 4).
+
+## 7. Session 5: the later chain, the fold re-reads, the mask verifier (item 2b, most of it)
+
+No new gated commit on `claude/seal-priv` since `cb9ae9c40` (already merged); main line unchanged (`dd9d0a85f`
+merged). Item 2c (assembly) still waits for privacy A's driver.
+
+### 7.1 The later chain (`B1TOCChain.lean`, gate sb1-g15)
+
+- Correction to 6.5 (2a): the chain re-run inside the tower verifiers (`QLFirstW.towerVerifyOC`,
+  `QLJoint.jointVerifyXOC`) comes AFTER the prover's suffix (`QLTowerB`: `proveSuffixOC`, then the verifier), whose
+  rungs already re-ran `replayOC` / `verifyBaseOC` with the same arguments. So the chain re-asks those in-rung re-runs,
+  their earlier FRESH tails (`laterT3`, BAT draws) included: the chain adds no fresh point.
+- Generic: `TOC.obindT` (stopping bind of tagged programs; `toOC_obindT` = `QLBase.obind`, `run_obindT`,
+  `rlog_obindT`, **`honest_obindT`**, `wf_obindT`), `bindC_count_irrel`, `toOC_bindC_const`, `wfc_mono`, `wfc_reaskL`;
+  **`reaskOk_mono`**, **`reaskOk_again`** (a computation run earlier as `reaskL ps A`, its fresh tail logged at
+  `c, c+1, …`, is re-asked honestly by `ps ++ (range n).map (c + ·)`), `rlog_reaskL_nil_of_bounded`.
+- **`laterChainT`** (three `reaskL` twins joined by `obindT`), `toOC_laterChainT` (= `laterChainOC`: run, log and
+  budget unchanged), **`honest_laterChainT`**, **`rlog_laterChainT_nil`** (lists as long as the budgets: no fresh
+  point on any oracle, so the chain's tags are structural).
+- Fixture: a two-query computation re-asked a second time, its earlier tail at position 1 (honest, no fresh point);
+  failure: the tail named at position 0.
+
+### 7.2 The fold re-reads (`B1TOCFold.lean`, gate sb1-g15)
+
+- **`foldRounds_eq_makeRounds`**: if `makeRoundsOC … n s` returns `(words, s')`, then `jcFoldRoundsOC words` from
+  `s` asks EXACTLY `makeRoundsOC`'s log and returns `s'`'s point, sum, transcript, coefficients. Induction on `n`
+  (`foldEq_zero`, `foldEq_succ`; per step `makeRoundOC_some` against `jcFoldRoundsOC_cons`); no `rfl` across the two
+  recursions. **`replayFoldOC_queries_eq`**, **`replayFoldOC_reaskOk`** (the prover's re-read re-asks the rounds'
+  block). The same equality serves the verifier re-run's fold (`B1TOCReplay.rpFold`) at assembly.
+- Lean note: a `dsimp only` reducing a `match` after `rw [h1]` over an `obind` log made the kernel fail with deep
+  recursion at 19.8 GiB (twice, in the theorem and in its split-off step); the generic `obind_queries_some` lemma
+  (`rw` only) fixed it. Recommend the same to writers.
+- Fixture: zero rounds; failure: a non-canonical word (never written by `makeRounds`) makes the re-read refuse.
+
+### 7.3 The mask verifier (`B1TOCMask.lean`, gate sb1-g16)
+
+- Generic tree `gTreeOC` (`tableTreeOC_eq`: the mask table's tree is one), `gTree_leaf_getElem`,
+  `gTree_node_getElem`, **`gFoldPath_reaskOk`** (twin of `foldPath_reaskOk` for any such tree).
+- **`mColsOC_reaskOk`**: with every opened column honest (`MaskColOk`: index below `2^12`, the table's column and
+  salt, the stored siblings), the column loop re-asks per column the leaf (`leafPs`) and path (`pathPs … 0 12`).
+- `mvQ`, **`maskVerifyOC_queries_prefix`**, `mvPQ` (the transcript part: `θ`, `q'` absorb, row coefficients,
+  proximity absorb, indices), **`maskVerifyOC_reaskOk`** (transcript at the opener's block `o, …`; columns at the tree).
+  Assembly obligation: the opener (`QLMask.maskProveOC`) asked the same five computations (same `t`, and the
+  re-run's opening `toMO (ofMO r.1)` equal to the opener's).
+- Fixture: the tree over one leaf places the leaf's query at position 0; failure: nothing at position 1.
+- Procedure note: the mask draft was briefly written under `formal/` while gate sb1-g15 ran (after its build and
+  axiom step had passed); it was moved out at once and checked from outside the tree. The gated files' hashes were
+  unchanged across that gate.
+
+### 7.4 Gates and commits
+
+- sb1-c27..c39: checks (`B1TOCChain`, `B1TOCFold`, `B1TOCMask`); sb1-b7: module build of `B1TOCChain`.
+- sb1-g15: `zk lean` PASSED (AXIOMS OK 1320 modules / 48688 declarations; log SHA-256
+  `edea1fec5cc9122a4ed9c7d71d12cba30f63f388bcd8bb04096911184250e1d8`); files unchanged across the gate
+  (`B1TOCChain.lean` `13e355ff…bbfb7b`, `B1TOCFold.lean` `7536bed0…e7ec`); commits `ebca35fa2` + `425fb26a6`.
+- sb1-g16: `zk lean` PASSED (AXIOMS OK 1321 modules / 48714 declarations; log SHA-256
+  `c43c25679d89dd72b2b78dcd696cf03e964af5e4078bfcdf129688639aae0a8d`); file unchanged across the gate
+  (`B1TOCMask.lean` `bc5549ef…cb11e`); commits `056ab7826` + `8e0a802a5`.
+
+### 7.5 Revised plan and estimate
+
+1. Item 2b, remaining: the joint verifier `jointVerifyXOC` (`bindJOC` transcript, `firstJointOC` fold + `srcColsOC`
+   against the joint source tree, `laterChainT`, `absTermOC`; composed by `obindT`): about 300-450 lines; the block
+   verifier `towerVerifyOC` (`firstDecodeOC`: the retained-frontier expansions re-ask the A/H tree nodes the frontier
+   packing asked, `jcBindBlockOC`, `jcContextOC`, `firstBlockReplayOC`, `laterChainT`, `absTermOC`): about 450-700
+   lines, the frontier decode being the largest part.
+2. Item 2c (assembly): unchanged (6.5 item 3), after privacy A's driver; it discharges the `hseg` / `htail` / column
+   premises from the prover's own run (same computations at the same arguments) and the opener/verifier argument
+   equalities (`toMO (ofMO ·)`, the decoded wire = the prover's tail, the first-block replay's batch = the prover's).
+3. Steps 3 and 4: unchanged (5.5 items 3, 4).
