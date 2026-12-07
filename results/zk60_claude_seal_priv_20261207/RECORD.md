@@ -104,7 +104,8 @@ on `FM` / `dagSpec`.
 ## 4. Gates and commits
 
 - `spriv-c1`: check failed (one `Function.update_self` elaboration), fixed. `spriv-c2`: check passed.
-- Gate and commit: see below.
+- `spriv-g1`: `zk lean` PASSED (1298 source modules, axioms OK). Commit `43d008b2a` (file + this record).
+- `spriv-g2`: root import of `JDagWitnessObstructions`, in its own commit.
 
 ## 5. Plan (next session)
 
