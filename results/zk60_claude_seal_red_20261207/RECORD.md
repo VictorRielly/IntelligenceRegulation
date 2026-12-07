@@ -1665,3 +1665,45 @@ The open fields, in four groups:
 1. Count `bVJ` at S (or a transcript-only replay's count) against `qPre ≤ 2^25` first: it decides group 1's design.
 2. Group 3 (window, `hchs`/`hℓ`/`hnV`, then `hBle`), then group 2, then 1, then 4 (`hFCen` last: it reads all).
 3. Then `co`'s constructor and the final theorem with premises public + `vd` only.
+
+### Ruling J7c-1 (gate sred-g41)
+
+Gate sred-g41 PASSED (NONVACUITY OK, AXIOMS OK 1499 modules / 53,082 declarations; output SHA-256
+`1d2ed5ea249353ea460ae61241aaf30851fd8250f6a0f2193b4df18ba9202098`), commit `cee5e57bb`, root imports `2784a8ebc`
+(the gate built them).
+
+Merged `claude/seal-j7c` again (fast-forward to `f9c0aa1de`: SWExt, SWOpen, J7c record).
+
+- `JRunSoundClosure/RunSGE.lean` ((b), the engine): `CollQ`, `noColl_of_not_collQ`, `liftCov`, `fold4`,
+  `run_chain_sound_LFRc` (`CBSegL.run_chain_sound_LFR` with the run log's collision inside its event; same bound, the
+  proof's union already holds it), **`run_sound_coverLRS`** (`FinJ4F.run_sound_coverLR` with covers that may assume
+  `¬ Xg` and `NoCollL` of the run log; same bound: guess and collision charged once).
+- `JRunSoundClosure/RunSG.lean`: `jrunRelGBS`, **`jrunClosedGQS`** (guarded covers; `hSide ≤ sideN·u + εS`; bound
+  `qa·runQ·u + runCB·u + 3qa·u + εS + Pr[census]`; the old `sideN` stays inside `runCB`, `εS` is only the excess).
+- `JRunSoundClosure/BundleSG.lean`: **`J7DataTQS LC … vOC εS`** (the restated bundle: J7DataTQG with the 11 covers
+  guarded by `¬ FreshHitQ (guessTgtJ Rm Ks st hinj hst) log → NoCollL log →`, `log = (OC.runLog G (runF (forestJ Rm Ks
+  L st hinj hst) (stepsF Rm Ks L off Wf hWf hW64) (Adv.bind vOC) chs)).2`, and `hSide ≤ sideN·u + εS`), `jrunTQ_leS`.
+- `JRunSoundClosure/FinalCSJ3.lean`: (c) `inOffS` (IN-C replay offset at S `= 613`), `jsoIn_unitsS`
+  (`jsoEpsIn (qa + 613) = (qa·17,039,364 + 10,462,169,496)·u`), `jsoOut_unitsS`, **`side_fitS`** (for every `q` the
+  two openings at S's offsets are the old `q = 0` charges plus `(32,768,008·q + 613·17,039,364 + o·15,728,644)·u`),
+  **`fitQ_S`** (`43,433,392 + 32,768,008 = 76,201,400 ≤ 2^28`), **`fixed_overS`** (for every OUT-C offset `o ≥ 613` the
+  fixed part `7,163,982,166 + 613·17,039,364 + o·15,728,644 > 2^33`; at `o = 613` it is `27,250,771,070 ≈ 2^34.67`),
+  `foldS`, `foldS_d105`, `jrunTQ_le_εJB1S`, `badSU_leS`, **`jDeployedSU_knowledgeSoundF3`** (exact units, any `sQ sF`),
+  **`jDeployedSU_knowledgeSoundF3D`** (D105 form under the two fits).
+
+FOR VICTOR (decision needed): with the openings' extraction bounds as they stand (v1's `jso_bndI`/`jso_bndO` form:
+`(q'+1)·4,259,841/2^126` and `(q'+1)·3,932,161/2^126` at the stage prover's budget `q' = qa + 613`, resp. `qa + 613 +
+Σ_k qb k`), the side events need a fixed part of at least `20,086,788,904` units, so the constant becomes at least
+`27,250,771,070·2^-128 ≈ 2^-93.33` (D105: `2^-95`). The per-query term fits (`76,201,400 ≤ 2^28`). Options: (1) accept
+a larger constant (about `2^-93.3` at `o = 613`, worse with OUT-C's true offset); (2) tighten the openings' extraction
+terms (as FarTightJ did for the far case: 65,543 → 8,220 units per query), which needs the salted twins anyway
+(coordinator note on J7c-2: S's openings are at `lrV2`, v1's extractor finds no column; the S bound must be a
+`BndI`/`BndIH` twin on J7c's `SWExt.cxS` / `SWOpen.StInOpenFailG`, so the per-query constant at S is not yet proved);
+(3) charge the openings' extraction only on the prover's own queries (a new proof).
+
+## Plan for the next session (replaces the session-24 plan)
+
+1. Victor's decision on the constant; meanwhile the S opening bounds: `BndI`/`BndIH`/`BndO` twins at `SWExt.cxS` /
+   `SWOpen.StInOpenFailG` (count first whether their per-query constant matches v1's `4,259,841`).
+2. OUT-C's replay offset at S (`Σ_k qb k`).
+3. The census data `co` (groups in the session-25 part 1 list): `bVJ` count against `qPre ≤ 2^25` first.
