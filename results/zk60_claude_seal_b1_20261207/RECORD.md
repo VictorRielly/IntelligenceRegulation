@@ -284,3 +284,77 @@ across the gate.
       300-500 lines.
 3. `FM`/`expSpec` at J (selectors per site kind as in section 2): about 600-1,000 lines.
 4. `D2`/`build`/`hdecomp_some` at S, and `JNativeL1DataB` at J: about 800-1,500 lines.
+
+## 6. Session 4: commit positions and the verifier re-runs' re-queries (items 2a, 2b in part)
+
+Merged `claude/seal-priv` (`cb9ae9c40`: privacy A's QL parts 14-15, `QLSlot`, `QLMaskV`); no conflict.
+
+### 6.1 Item 2a, DONE (`B1TOCCommit.lean`, gate sb1-g13)
+
+- `ocMap_getElem_const` / `ocMap_length_const`: in a map whose parts each ask exactly `c` queries, query `j < c` of
+  part `i` is at `c*i + j`.
+- **`treeOC_leaf_getElem`** (query `j` of leaf `i` of `QLCommit.treeOC` at `c*i + j`, `c` the leaf rule's count),
+  **`treeOC_node_getElem`** (node of children `2i`, `2i+1` of stored level `l` at `c*domain + lvlOff lv l + i`),
+  `treeOC_length`; per rule: `colLeafV2_queries` (v2: one salted query), `colLeafV1_queries` (v1: digest, then leaf),
+  **`treeOCv2_leaf_getElem`** (v2: leaf `i` is query `i`).
+- `commitRowsWithOC_of_some`: a commitment returning `od` has the tree's log over `od.rows`/`od.salts`, and
+  `od.tree` is the tree's stored levels.
+
+### 6.2 Item 2b, generic layer and the column/transcript re-runs (gates sb1-g13, sb1-g14)
+
+- `B1TOCReask.lean`: **`reaskL ps A`** (the `i`-th query of `A` re-asks point `ps[i]`; past the list fresh: the
+  fresh/re-query split is by query index, structural), `toOC_reaskL` (so run, log and budget are `A`'s),
+  `rlog_reaskL` (fresh points = `A`'s log past `|ps|`), `wf_reaskL`, **`ReaskOk`** / **`honest_reaskL`**,
+  `reaskOk_bind`, `mrun_reaskL_eq`.
+- `B1TOCAuth.lean`: `treeLevelsOC_level_succ` (level `t+1` = one level up from `t`), `authPs`,
+  **`foldPath_reaskOk`**, **`authOC_reaskOk`** (the re-run's authentication of an honest opening re-asks the
+  commitment's leaf and nodes), **`opening_spec`** (what `ProverCommit.opening` reads).
+- `B1TOCCols.lean`: `authPsG` (positions only when the authentication's guards pass, so the list length always equals
+  the log length: `authOC_queries_length`), `OpenOk`, `opening_colOk`, **`laterColsOC_reaskOk`**,
+  **`baseColsOC_reaskOk`**.
+- `B1TOCBase.lean`: `ListOk`, `reaskOk_of_prefix` (a refusing guard only shortens the log),
+  `verifyBaseOC_queries_prefix` (the BASE check's log is a prefix of `vbQ` on every oracle), **`verifyBaseOC_reaskOk`**
+  (transcript part `vbPQ` re-asked at the prover's block `o, o+1, …`; columns at their trees).
+- `B1TOCReplay.lean`: `replayOC_queries_prefix`, `laterColsOC_length_of_some`, **`replayOC_reaskOk`** (transcript
+  part `rpPQ` at the prover's block; columns at the committed tree; the tail `laterT3` + BAT draws past the list is
+  FRESH: the prover never asked it).
+
+### 6.3 Findings for the remaining work (no finding against the target; no premise carries a conclusion)
+
+1. Correction to 5.4: the COMMITS need no tags, but the prover also re-asks inside its fold: `QLFold.replayFoldOC`
+   (the prover's re-read of its own rounds) asks the rounds' transcript again. Its twin is a `reaskL` block too.
+2. The re-run premises `hseg` (the prover's block `o, …` holds the re-run's transcript part) are discharged at assembly
+   (2c): the prover asks the same computations on the same values (verifyBase: literally the same `jOpsOC`,
+   `jcDrawFieldOC`, `jcChIdxOC` calls). The fold: the prover's own re-read `replayFoldOC` IS `jcFoldRoundsOC`, the
+   function the verifier's re-run asks, so both re-ask the fresh rounds of `makeRoundsOC`; one query-list equality
+   `queries (jcFoldRoundsOC words …) = queries (makeRoundsOC …)` by induction on the rounds (`advance` against
+   `jcAdvanceOC`; never `rfl` across the two folds) serves both.
+3. The block `o, o+1, …` has length `|vbPQ|` / `|rpPQ|`, which the twin reads as a difference of `bindC` fresh counts
+   (the counts the continuation receives), so the lists are structural data at every draw.
+
+### 6.4 Gates and commits
+
+- sb1-c20..c26: checks of the six files; sb1-b2..b6: module builds.
+- sb1-g13: `zk lean` PASSED (AXIOMS OK 1316 modules / 48596 declarations; log SHA-256
+  `e3d183f15be70c40c5fde15115301dd9367c153e433c998613cfbad3c1b5a2a2`); files unchanged across the gate; commits
+  `2b2b4ac7d` (B1TOCCommit, B1TOCReask, B1TOCAuth, B1TOCCols) + `49f18cfd9` (root imports).
+- sb1-g14: `zk lean` PASSED (AXIOMS OK 1318 modules / 48630 declarations; log SHA-256
+  `2684ef28cd2feecc9d84ccb872b8f65d70c560d16bc2dcaececd83bcceb0e758`); files unchanged across the gate; commits
+  `f94227524` (B1TOCBase, B1TOCReplay; B1TOCCols renames `ColOk` -> `OpenOk`, `ncShp` -> `ncColShp`, both names
+  already used elsewhere in the tree, in other namespaces) + `620bbbde4` (root imports).
+
+### 6.5 Revised plan and estimate
+
+1. Item 2a: DONE (6.1).
+2. Item 2b, remaining (verifier-side twins, same pattern as `verifyBaseOC_reaskOk` / `replayOC_reaskOk`: a
+   `*_queries_prefix` lemma, the transcript part at the prover's block, the columns by `B1TOCCols`):
+   a. `laterChainOC` (two `replayOC` + `verifyBaseOC`): each replay's tail is fresh IN THE MIDDLE of the chain, so the
+      chain's twin is a `bindC` composition of the per-rung `reaskL` twins (not one `reaskL`), honest by
+      `honest_bindC` with the log extended by each tail; needs `toOC` of a `bindC` whose continuation's `toOC` ignores
+      the count: about 100-200 lines;
+   b. the fold equality of 6.3 (2) and the prover's `replayFoldOC` twin: about 150-250 lines;
+   c. `jointVerifyXOC` (QL part 10), `towerVerifyOC` (part 12, the block verifier), `maskVerifyOC` (part 15): about
+      400-700 lines (each a prefix lemma plus its column reads).
+3. Item 2c, assembly following privacy A's driver (`ofOC` commits, `reaskL` re-runs, `bindC` counts for the blocks,
+   the `hseg` / `hlog` premises discharged from the prover's own run): about 300-500 lines, after privacy A's driver.
+4. Steps 3 and 4: unchanged (5.5 items 3, 4).
