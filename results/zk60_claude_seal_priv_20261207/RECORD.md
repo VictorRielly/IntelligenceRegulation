@@ -871,3 +871,60 @@ Done this session: about 2,090 lines (8 files). Left (estimates):
    `incVAtR`/`outcVAtR`), `(tokShape C).depth = 11` for `planTree_tokTable`: 150-250.
 4. Verifier re-run at v2: 1,000-1,800. 5. Top level `pOC`/`hrun`/`hbd` against `qp = 365,332,542`: 300-600.
 Budget: no change to the §11.2 estimate (about 249M); the token tree once and the shared joint verify only lower it.
+
+## 16. Session 11 (attachment; stage, emitter and driver budgets; J instances; start and trace)
+
+Main line `3a06909a6` (`JDeployedConstsJ`) merged at the session start (`f5b0f4a23`; root-import conflict resolved by
+keeping both sides, no duplicates).
+
+### 16.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLAttach.lean` | 273 | `produceJointTowerR_verified`, **`attachVerifiedR_algR`** (at the native algorithms the attach IS the producer's joint tower; the second verify is its own last step), **`attachOC`**/`attachOC_run`; `driveOC_at` (driver premises at one sample); deployed emitters `emitInJ`/`emitBlkJ`/`emitOutJ`, **`driveJOC`** with **`driveJOC_run`** (= `driveR lr (planRC lr {C with H := liftH G} U hbij bad)`) | spriv-g38 | `f897ae707` (+ root `aa4a528cf`) |
+| `QLStageB.lean` | 265 | slot budgets context-free (`loopB_congr`/`stSlotsB_congr`, `bp_draws`/`bp_geom`), `checkTokenEpOC_bounded`/`_one`, `openB_mono`, **`incStageOC_bounded`** (`incSB`), **`outcStageOC_bounded`** (`outcSB`), row counts as premises | spriv-g39 | `94ca7db31` (+ root `a4fb05e3b`) |
+| `QLEmitB.lean` | 367 | reader length facts (`rdMany_len_ok`, `gpPre_path`, `wgPre_group`, `rdRecord_path`, `poPre_cols`); frame writer budgets (`groupB`, `wgB`, `poB`, mask pack); emitter budgets `emitJInOC_bounded`, `emitBlockOC_bounded`, `finishJointOC_bounded`, `writeJOutOC_bounded`, `emitJOutOC_bounded` | spriv-g40 | `2a013f7c0` (+ root `6772ec9b0`) |
+| `QLJInst.lean` | 179 | J instances: `jHMi`/`jHPi`/`jHEi`/`jHMo`/`jHPo` at `shieldConfigR lr P` (IN-C `2 256 3 256`, OUT-C `2 256`), **`driveJOC_shield_run`** (only `hTok` left); `jTokDepth` (= `jInputEpMerkleDepth` = 11), `jEpLogN` (= `jInputEpLogCols`); honest-sample rows **`jRows`** (IN-C A/H 41/76, token 6, OUT-C A/H 76/38, each = the exported `JDeployedConstsJ` value); **`jHTok`** (the premise `hTok` at the honest sample, rule v2) | spriv-g41 | `fa9246bd7` (+ root `95c99744c`) |
+| `QLDriveB.lean` | 256 | `runTraceOC_bounded`, `curB`, `planStepOC_bounded`, `driveOC_bounded`; projected claims: `projectWide_shape` (`sites` claims, 3 terms each), `bindJB_projected` (`bindJBn sites`), **`attachOC_bounded`** (`attachB`); **`driveJOC_bounded`** (`driveJB`), **`driveJOC_shield_bounded`** (at the exported row counts) | spriv-g42 | `ce2129bcd` (+ root `95c99744c`) |
+
+### 16.2 Decisions
+
+- The attachment computation is ONE `produceJointTowerOC` call (`attachOC`); `attachVerifiedR`'s second verify equals the
+  producer's own last step (`produceJointTowerR_verified`), so it is not re-run. Saves one joint verify (`jointVB`).
+- The driver's emitter premises are taken at the one sample (`driveOC_at`): the stored token levels belong to it.
+- Budgets close over row-count parameters; at J they are the exported constants (`jRows`), so the closed budget reads
+  `JDeployedConstsJ`.
+
+### 16.3 Lean lessons
+
+- `rfl` between `loopB (V.bp c)` and `loopB (V.bp c')` timed out at `whnf` (it unfolds the slot relation's context);
+  prove budgets context-free through field lemmas (`(V.bp c).draws = incDraws V.pub` by `unfold IncV.bp stageBP; rfl`)
+  and a congruence lemma over a variable `P`.
+- `exact hb` with `hb : X.Bounded n` against `X.Bounded m` (n, m equal after unfolding) timed out at `whnf`; use
+  `hb.mono (le_of_eq ?_)` and prove the number equality separately.
+- On a `match` whose discriminant is itself a `match` (`nativeTake (match i with …)`), `cases h : …` cannot be
+  rewritten back; use `split at h` twice.
+- A `rfl` for a field of `algorithmsR` (`.commit s = jointCommitR …`) hit the maximum recursion depth; `simp only
+  [algorithmsR]` proves it at once.
+
+### 16.4 Last pieces and commits
+
+`QLDriveB` gated at spriv-g42, commit `ce2129bcd` (root `95c99744c`). `QLTrace.lean` (174 lines): **`startOC`** (the
+joint source commitment once, then the fresh IN-C state) with **`startOC_run`** (= `InstalledProducer.start` at
+`algorithmsR lr {C with H := liftH G}`), `startOC_bounded` (`startB`); **`traceOC`** with **`traceOC_run`** (= the
+corrected deployed trace `traceRC lr {C with H := liftH G} U hbij bad Lr s statementStart`, premises as `driveJOC_run`)
+and `traceOC_bounded` (`startB + driveJB`). Gate spriv-g43 PASSED (1323 modules / 48604 declarations, AXIOMS OK), commit `847d4a255`. Root import lines: QLJInst `95c99744c` (g42), QLDriveB `58b399d65` (g43); **QLTrace's root import line is NOT yet added** (next gate). Gates g38-g43 all PASSED; every gated file hashed before its gate, unchanged after it. Checks spriv-c152..c164 (scratch files outside the tree).
+
+### 16.5 Remaining work (status) and plan
+
+1. **The receipt verifier re-run at v2** (`verifiedPublicViewR lr = publish (verifyReceiptR lr H V)`, i.e.
+   `ZK60.J.accept` over the 28 frames) by queries, with run lemma and budget: NOT STARTED; 1,000-1,800 lines (reuse
+   `QLEpV`, `QLStSlots`, `jointVerifyXOC`, the tower verifiers).
+2. **The prefix and the top level** `pOC`/`hrun`/`hbd` for `jDeployedShieldProtocolS`: the input plane by
+   `planeTreeOC` (its root is `honestRootS`, its levels are `lvTok`), the entry transcript (`QLStart.jStartOC`), then
+   `traceOC` at `shieldConfigR lrV2 (cfg.instAt (liftH G) stmt)` (needs `shieldConfigR lr {P with H := h} = {shieldConfigR
+   lr P with H := h}` and `planRC` = `shieldPlanRC`; the `Hdr` of `shdP_cin` in the prefix versus `Unit` in
+   `fromAdmissible`'s token table must be bridged for `jHTok`), then the verifier re-run. NOT STARTED; 300-600 lines.
+3. **The closed budget against `qp = 365,332,542`**: `driveJB 1 (shieldConfigR lrV2 P) 41 76 6 76 38 2 256 3 256 2 256
+   + startB + prefix + verifier re-run` evaluated at J. NOT EVALUATED. Estimate unchanged (about 249M; the attach
+   saves one joint verify, the token tree once saves 4,095).
