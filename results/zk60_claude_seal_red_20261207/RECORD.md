@@ -1777,3 +1777,68 @@ own-query route (3) does, at about `2^-95.26`, for any `oO + 1 ≤ 44,781,429`, 
    first-rung geometry `blockFirstGeometry`, `laterV2`, the slot counts `jcSlotsB`, `maskPath`/`maskChecks`; rough
    estimate 1-2·10^6 queries, not proved); the same count gives OUT-C's exact offset (needed `≤ 44,781,428`).
 3. Then groups 3, 2, 4 of the session-25 list.
+
+## Session 27 (the coordinator's order: the replay count first, then route (3); D105 kept until Victor rules)
+
+Merged `claude/seal-j7` (`b3b44f69e`), `claude/seal-j7b` (`c9d29262f`) and `claude/seal-j7c` (`340d68f91`): merge
+commits `695aa45e4`, `0a5ce9cb7`, `3fea46c49`; the main line had nothing new.
+
+### Item 1, the replay count at S (gated sred-g43): both numbers fit
+
+Gate sred-g43 PASSED (NONVACUITY OK, AXIOMS OK, 1514 modules in the axioms scope; output SHA-256
+`9e77fc0ef076240a546ca5b6963388f7db0ef62c27622abd42b3f692ece1de59`), commit `4cded32d4`, root import `506826af3`
+(built by the next gate).
+
+`JRunSoundClosure/QCntS.lean`:
+- generic at any leaf computation `lo`: `prj_termTowerA`, `termTowerA_bounded`, `termOCHTA_bounded` (`termBA bd`),
+  `blkOCJTA_bounded` (`qbA bd`), **`vOCJsTGA_bounded`** (the recording pass at `auLeaf lo.oc`, any decoders of the
+  stated budgets), `inPreD_bounded`;
+- at S: `nBS_eq` (`1551`), `slotsS_eq` (`7370`: `1258` over the 23 slots, `4` per empty one), `qdS_eq` (`12,100`),
+  `qrS_eq` (`13,506`), `chainS_eq` (`10,083`), **`qbS_eq`** (block replay `47,742`), `frameS_eq` (`3,328`),
+  `outNdS_eq` (OUT-C at a one-query leaf `11,008`; `outNdS_two` `11,776` at v1's leaf), `preLenS`;
+- **`vOCS_bounded`** (`vOCS` asks at most `qPreS = 1,353,577` given OUT-C's decoder at `11,008`),
+  **`PreOCS_bounded`** (`14,695 + kB`), **`PreOCS_bounded_pass`** (at `kBS = 1,338,882`: `qPreS`), **`qPreS_le`**
+  (`≤ 2^25`, margin about 24.8x);
+- **`oOS_eq`** (OUT-C's offset `613 + Σ_{j<26} qb j = 1,241,905`), **`oOS_fit`** (`+1 ≤ 44,781,429`), **`oOS_fix`**
+  (own-query fixed part `7,196,669,830 ≤ 2^33`, about `2^-95.25`), `qPreS_fit` (even the whole pass count fits).
+
+Open in group 1 (for whoever takes the census): S's OUT-C decoder is still a parameter of `vOCS`; its one-query-leaf
+twin of `DecIO.decOutOC` (`decodeJOutEndpointOC` reading with `expandOCR lrV2OC`, as `decInJS` does for IN-C) has the
+budget `Σ_{j<3} outBR 1 (gOut V) j = 11,008` (`outNdS_eq`), so `vOCS_bounded` applies to it once it is defined. The
+continuation `kc` of `PreOCS` must be bounded by `kBS`; the pass's own continuation (blocks, OUT-C) is.
+
+### Route (3), part (a): FINDING 26 (design): the first-doom lemma "adversary, then replay" adds nothing; the work is extraction invariance
+
+Drafted (NOT gated, NOT committed; kept outside `formal/`): `FDoomR.chain_sound_wide_seq_R`, the code's chain count for
+the computation "adversary `A`, then replay `R (A's output)`, then the verifier's chain of `A`'s heads", charging
+`εmax` only at `A`'s positions and a replay query the verifier's error of item `m` exactly when it is item `m`'s link
+at the chain read off the log (`chainP`; each question fresh once, so replay and verifier pay at most `vSumFrom`
+together); bound `q·εmax + B + coll(q + qR + ℓ + 1) + coll(… + 1)`. While writing it: its round hypothesis charges
+`e (A's log) τ it`, so the state `St` it can serve reads only `A`'s log (a kind schedule `cs` read off the stage
+prover's whole log changes along the replay, and the verifier's charge is then not along one schedule). With `St`
+reading `A`'s log only, the event is literally the event of the plain `ZoneCodeWide.chain_sound_wide_seq_L` at the
+prover `A` (the replay's entries are never read), whose bound is smaller (collisions at `q + ℓ + 1`). So route (3)'s
+first-doom step is the EXISTING `ZoneCodeFirst.fs_code_chain_first_log` / `RunExtractKinds.FirstKind` at the prover
+`Adv` (budget `qa`), with
+1. heads a function of `Adv`'s output: the stage chain from `C.start` through the run prefix (header, IN-C, for OUT-C
+   the blocks) and the stage, its items read from the statement and segments (the prefix carries no opening
+   sub-protocol: windows after `s`, so it costs nothing in `B`);
+2. the kinds' data extracted from `Adv`'s log. This is the real new work, (a'): **extraction invariance**: the
+   openings' extractors (`XI`/`XO` at `lrV2`, `SWExt.cxS`) read on `Adv`'s log `++` the replay's log equal the same
+   read on `Adv`'s log, because every replay query is a transcript (absorb/squeeze) query, key-separated from the
+   salted-leaf and node queries the extractor reads (`OwnLogJ.KeySep`). Estimated 300-600 lines.
+No constant change; nothing FOR VICTOR. The coordinator's estimate for (a) (600-900 lines) is replaced by (a').
+
+### Census plan (for hand-off; groups 3, 2, 4 are not this lane's this session)
+
+The four groups of `J7CenOpS`'s open fields (session 25 list), with the count now known:
+1. Replay: `PreOC := SBX.PreOCS kc` with `kc` the pass's continuation (blocks, OUT-C, returning `(tr2, wc, fr)`);
+   `qPre := qPreS`, `hPre`/`hqPre` from `QCntS.PreOCS_bounded_pass` (needs S's OUT-C decoder, above); `hPre_no_trace`,
+   `hPreM` (against every `RunTrace`), `hPreW` remain.
+2. The joint tower's first rung as a `JFirst` (`Jc`, `a₃F`, `labF`, `mw`, `tsOf`, `hp`, `heF`, `hm2`, `ht0`).
+3. The census window: `WdCen := WdTwJ.wK2 …`, `chsCen := CBFor2.chsW` (`hchs`, `hℓ`, `hnV`), heads `hdCen`,
+   `hBle : BCen ≤ 2^25` units.
+4. The later facts provider (`Vx`, roots, `TV`, decoders `dVr … dMn`, `hFCen` last).
+
+Session-end notes: the root import `506826af3` is not yet built by a gate (the next gate builds it). At session end the
+shared disk was at 39.5 GiB free (heavy jobs wait under 40 GiB), so the scratch check of the `FDoomR` draft was queued.
