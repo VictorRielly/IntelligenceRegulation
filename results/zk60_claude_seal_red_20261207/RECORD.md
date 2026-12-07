@@ -447,3 +447,181 @@ be up to `k = 223,691,371` (`fxXJ_fits`; `fxXJ_over` one more fails). The three 
    `hJrel` from `hJrel_deployedB` + `jInSat_toL` / `jOutSat_toL`, `hCen` from `J7CensusA.bound`.
 3. The final theorem at `jDeployedShieldProtocolU` (from `jDeployed_knowledgeSound_ARU_d105X`) with premises: public
    facts, the J7 bundle fields, `tablesOk`.
+
+## Session 7
+
+Merged the main line (`d1f80e878`: D108 audit, D109 brief) and `claude/seal-j7` (`WdJ`, clean) at `10ee9945c`. The J7
+lane has not yet posted its restated per-oracle `CloseIn` term; its covers (`AsmJF`, `KnowJF`, `CBOpen`, `OpenEv`) all
+use ONE term, which this session takes as the target: `CloseIn (range (encLin C.pts C.form)) 768 (exX ops) (exU ops)`
+with `C := shdP_cin Hdr tag`, `ops := epxOps tag L h64 key domain hs hL abRdIn 11 6 (N := 2^11) log s` (the checked
+extractor at the statement's input root), `log` the relevant prover's log.
+
+### Proved (gated, sred-g13): item 1 (b), the deterministic link
+
+`JPrivacy/JEpLinkU.lean`:
+- **`epOkU_link`** (generic in the commitment, hence in its leaf encoding, D109): extracted openings verifying against the
+  statement's root with canonical columns, `CloseIn`, and the decoded data rows vanishing off the token positions give
+  `C.OpensU … e` to the decoded words (read canonically) with the built opening data (`epWOf`, `epROf`).
+- At J: `jOps` (= the J7 term's `ops`), `jMk` (`epxMk` at `shdP_cin`), `jEpW`, `jEpR`, `jClose` (the J7 term), `jZero`;
+  **`jEpOpens_of_closeIn`** (`opensIn` of `jDeployedShieldProtocolU` at `some s`, radius `768`), **`jEpOkP_of_closeIn`**
+  (`JRelX`'s `EpOkP` for any extraction with `epW = jEpW …`, `r = jEpR …`), `jEpOkP_runLog` (at a prover's own log).
+  `hops`/`hcan` are discharged by `RunEpXExt.epxAt_opens` / `ex_hcan`; nothing about the far case is assumed.
+- Lean note: stating the J conclusion with the decoded-word lambda written out at J's types hit "maximum recursion
+  depth" in `isDefEq` (same term up to implicit `Fin C.n` vs `Fin (2^8)` arguments); routing both sides through the
+  generic `epWOf`/`epROf` fixes it. Use `jEpW`/`jEpR`, never the expanded lambda.
+
+### Finding 13: a fourth event, the endpoint's zero padding (`jZero`), is not in the three-part εX
+
+`EpOkP` needs `jZero` (the decoded data row is `0` at the `128` positions past the tokens; `shdP_stgInLay`: `128`
+tokens, `256` words). J's IN-C relation `Stages.jcsInRel` is `InSat` on the `128` token words only, so `JrelJB` does not
+give it. W16R2 charges it to a stage doom cover (`RunStgShieldInZero.ssh_dzero_word`, `shdU1_inst_hdzero`: a nonzero
+word past the tokens makes IN-C's endpoint claim at that word false, so a stage kind is doomed and alive). Options:
+(1, recommended) port `shdU1_inst_hdzero` to J's IN-C one-part profile (`StageOpen.ProfI`), adding its kind's
+first-doom term to εX (expected inside the existing margin: W16R2's kinds are `u126` terms, a few `2^20` units at most);
+(2) ask the J7 lane to add the zero-padding words to `jcsInRel` (changes their covers). Not FOR VICTOR: it is a missing
+term, not a ruling.
+
+### Plan for item 1 (a), (c) at J (all machinery exists and is generic in the profile `pf` and reader `rd`)
+
+At IN-C's stage prover `A0 := jcProver Adv (jcRep … 0)` (the J7 opening lane's `StageOpen` setting, one-part profile
+`ProfI.jsoPfI`, reader `jsoRdI`), port W16R2's `shdU1_inst_hX` (`RunStgShieldU1Run.lean:1493`):
+1. (c) `JsoEvXCE`: `XI.JsoEvXE` with `EvXC` (`RunEpXExt`, checked extractor) for `EvXM`; bound
+   `extract_fail_xc_u126`: `(q+1)·(2^16+2^18)/2^126`; outside it `RhXOkC` and (by `evXC_of_xm`) `RhXOkM` for IN-C's
+   endpoint opening (twin `RepI.jsoRepI`, as `XI.jso_xokEI`).
+2. `RhOpWC` = `AliveI.jso_inc_opX`'s `RhOpWM` with step 1's `RhXOkC`; `ex_xB_alive` (test second half alive with
+   `exUx`/`exXx`); `rtTr_winX` at part `0`; `epxH_at_root` (root read at header position `1` under `abRdIn`,
+   `StageOpen.BndI.jso_hdr_abs1`); `xlink_of_read` + `xRun_cover` on `rtRC2 … jsoPfI jsoRdI`: `¬ jClose` ⇒ `xRunA` or
+   `xRunB` fires; `FirstKind.prob_le` with `xRunA_lin`/`xRunB_lin` (`εA_ep110`, `εB_ep`): `u126 q 2^16 + u126 q 1`.
+3. The far case at A0: `Pr[IN-C accepts ∧ ¬ jClose (jOps … (A0.runLog G).2 s)] ≤ u126 q (2^16+2^18) + u126 q (2^16+1)`.
+   Then lift to the adaptive prover (`aProj s0 A`) as `CenA` did, and to the prover's own log (the J7 lane's
+   `RunPv.jcsp_close_ext`: `CloseIn` at the common log holds at every extension).
+
+Numbers (`u = 2^-128`; `u126 q c = (q+1)·4c·u`): every term is in the `(q+1)` form, so `a = 0` and
+`b = 4·(2^16+1) + 4·(2^16+2^18) = 262,148 + 1,310,720 = 1,572,868`. Then the collision weight may be up to
+`k = 225,010,284 − 1,572,868 = 223,437,416` (less finding 13's term), and `b ≤ 1,561,462,294`. The fold fits; no
+FOR VICTOR on the numbers. (Session 5's estimate `a = 8,193` used `εA_ep ≤ 2^-115`; the kinds lemmas use `εA_ep110`,
+`2^-110`, and charge `(q+1)`.)
+
+## Plan for the next session (replaces the session-5 part 3 plan)
+
+1. Item 1 (c) then (a) at A0 as above (two modules, `StageOpen`-style, about 300 lines each), then finding 13's port.
+2. The extractor `E` from the log: `epW = tokW = jEpW … (jOps … log s)`, `r = jEpR …`, planes chosen classically
+   (witnessed by J's planes under `JrelJB`); (e) blocks at `R.blks[k].pub` from `(bi k).Pb`.
+3. `JAdaptDeployedDataRU` constructor and the final theorem from `jDeployed_knowledgeSound_ARU_d105X` with
+   `a = 0`, `b = 1,572,868` (+ finding 13's), `k` the collision weight.
+
+## Session 8
+
+Merged `claude/seal-j7` (`TwOkJ`, `HdisJ`, `ChgPotJ`; clean) at `e2de3822b`; the main line had nothing new.
+
+### Proved (gated): items (c) and (a), the far case
+
+Gate sred-g14, commit `98db74858` (files under `JRunSoundClosure/`):
+- `FarXCJ.lean` (item (c)): **`JfxEvXC`** (`EvXC` at `XI.JsoEvXE`'s parameters, the checked extraction too),
+  `jfx_evXC_of_xe`, **`jfx_xfail_u126`** (`≤ u126 q (2^16 + 2^18)`), **`jfx_xokC`** (`RhXOkC` outside it),
+  `jfx_xokM`; at the twin `jfx_xfailI_u126`, **`jfx_xokCI`**, `jfx_xokMI` (on IN-C's stage prover's log).
+- `FarOpWCJ.lean`: **`jfx_inc_opXC`**, `AliveI.jso_inc_opX` with the `RhOpWM` witness exposed, giving `RhOpWC`
+  (`jso_inc_opX` only gives `Nonempty`, so the checked fact could not be attached to its opening).
+- `FarCovJ.lean` (item (a)): `jfxT` (`ebT` at the profile's part `0`), kinds **`jfxKA`**, **`jfxKB`** (`xRunA`, `xRunB` on
+  `rtRC2` of `jsoPfI`/`jsoRdI`), **`jfxKA_u126`** (`u126 q (2^16 + 2^17)`), **`jfxKB_u126`** (`u126 q (1 + 2^17)`),
+  **`jfx_far_cover`** (W16R2's `shdU1_inst_hX` on J: not `CloseIn` at `epxOps … 11 6` at the statement ⇒ `KA` or `KB`).
+- `FarBndJ.lean`: **`jfxFarEv`** (`RunAcc ∧ ¬ CloseIn`, the `CloseIn` body written exactly as the J7 lane's
+  `StgClJ.CloseInJ` / `OpenEv.jcsOpenEvIn`), `jfxEpsFar`, `jfxEpsFar_eq` (`= u126 q 655,361`), **`jfx_far_bndIH`**:
+  `Pr[jfxFarEv] ≤ u126 q 655,361` at IN-C's stage prover `jcProver Adv (jcRep … 0)`, H-tower setting of `jso_bndIH`.
+  Premises: `jso_bndIH`'s that it reads (`hcanT`, `hcanXT` both discharged by the J7 lane), plus `hK` and
+  `hnC : I.nIn + 6 ≤ 2^61`.
+
+Gate sred-g15 (see the coordination log for the commits): `FoldGenJ.lean`: `u126_units`, **`foldGen`** (the fold
+generic in the run's constants `rQ`, `rC`, for the J7 lane's generic-budget chain, finding 16), **`foldGenX`** (three-part
+`εX`), **`jfxEpsFar_units`** (`= (q + 1)·2,621,444·2^-128`), `margins_J16`, `margins_J16_far`, `margins_J16_over`; root
+imports of the five modules.
+
+### Numbers (proved where marked)
+
+`u = 2^-128`. Far case (proved, `jfxEpsFar_units`): `a_far = 0`, `b_far = 2,621,444` (session 7's estimate `1,572,868`
+omitted the kinds' two collision terms, `2^17` each in `u126`). At the J7 lane's corrected run constant
+`rC = 7,034,763,766` (finding 16) and `rQ = 43,425,172`: constant margin `b ≤ 1,555,170,826`, per-query
+`a + b + k ≤ 225,010,284`; with `b = b_far` the collision weight may be up to `k = 222,388,840` (`margins_J16_far`), less
+the zero event's cost. The far case is bounded at IN-C's stage prover with query budget `q`; the lift to the adaptive
+prover is the next step (as `CenA`; the twin and the stage prover read the adaptive prover's frames).
+
+### Finding 14: the zero-padding event cannot be ported on the opening lane's one-part profile as it stands
+
+W16R2's `shdU1_inst_hdzero` makes a nonzero padding word doom a stage SUMCHECK kind of `rtKoW` (`ssh_hdzW_coreU`:
+`StgDoomAtV`, the stage's define-draw sub-protocol or its LogUp sub-protocol false at its window). On J's one-part
+profile the kinds data `ProfI.jsoDI` has NO slot, round or LogUp data (`jsoPsI`: those lists empty, "the stage lane's"),
+so there is no kind to doom. Two routes:
+1. (recommended) **J-native**: prove the J analogue of `ssh_hdzW_gen` at J's IN-C stage reader (`Stages.RunEp`'s
+   `endpointClaim` on the endpoint matrix `epxOps`): a nonzero word past the tokens refutes the stage relation's
+   endpoint claim, so J's stage doom holds; then `WinCvStL`'s split puts the event in IN-C's slots+define window
+   (`EvStSDJ`) or LogUp window (`EvStLkJ`), and the cost is those two windows' terms (a single-window instance of the
+   `RunFS` engine, `badF_prob_le`). The LogUp window is the one finding 16 recounted (15 rounds at `2^19`).
+2. Fill J's IN-C stage kinds data at the one-part profile (`RkD.ValidW` for IN-C at J): a port of W16R2's
+   `shdU1_RkD_inst` part for one stage, much larger.
+The cost is not evaluated yet, so no FOR VICTOR on the numbers. A `(q + 1)`-form window term of a few `2^23` units would
+fit both margins.
+
+## Plan for the next session
+
+1. Zero event, route 1 above: the hdzW analogue at J's IN-C reader, the window split, the two windows' bounds; evaluate
+   the cost against `margins_J16_far`. STOP and report FOR VICTOR if it does not fit.
+2. Lift `jfx_far_bndIH` to the adaptive prover (`aProj s0 A`, as `CenA` did) and to the prover's own log
+   (`RunPv.jcsp_close_ext`); check `jfxFarEv`'s `CloseIn` against `StgClJ.CloseInJ` by `Iff.rfl` once the J7 lane commits
+   it.
+3. Items (d), (e), the extractor `E`, `JAdaptDeployedDataRU`, the final theorem over the J7 lane's generic-budget chain
+   with `foldGenX`.
+
+## Session 9
+
+Merged `claude/seal-j7` up to its gated root import `3b212a0b2` (`StgClJ`, gate sj7-g19) at `881efebfb`; the main line had
+nothing new. The later J7 commit `2ecf41e6c` (`RbudJ`) was not announced as gated and is not merged.
+
+### Proved (gate sred-g16; files under `JRunSoundClosure/`)
+
+- `FarClJ.lean` (item 1): **`jfxFarEv_iff`** (`Iff.rfl`) and `jfxFarEv_eq` (`rfl`): the far case's `CloseIn` body is exactly
+  `StgClJ.CloseInJ … (A.runLog G).2`, so `jfx_far_bndIH` is `Pr[RunAcc ∧ ¬ CloseInJ] ≤ u126 q 655,361` at IN-C's stage prover.
+- `ZeroDoomJ.lean` (item 3, step 1, the ruling's step 1): **`jz_hdzW_gen`** (`ssh_hdzW_gen` at J's IO semantics
+  `jCsIOI U jcsEv xJ pos epX`, `hIO0` from `Stages.InC.jcsi_ioDeg`), **`jz_hdzW_ops`** (at `XI := epUxV`, the commitment
+  given as `epTokenCommit`), `jz_hroot_hdr`, `jz_hroot` (the run's header shows the input root at position `1`),
+  **`jz_doom_run`**: on a trace of J's accepted run, a decoded input word at `(k, i)` that is not a token position and is
+  non-zero, read at `epxOps … 11 6 (Lg G) s` (exactly `JEpLinkU.jZero`'s term), gives IN-C's reading AND IN-C's doom, in
+  `RunEp.jcsr_inc_doom_run_cl`'s conclusion form. No `CloseIn` premise.
+- `ZeroCovJ.lean` (the ruling's step 2): **`jzInUCover`** (`WinCvStU.stInUCover` with the zero doom; the rest of its case
+  split is unchanged) and **`jzInSCover`** (with `WinCvStL.evStU_split`): the zero event at a window prover lands in
+  IN-C's `EvStSDJ` (start `s1`), `EvStLkJ` (start `s2`), or IN-C's opening failure `StInOpenFail` at the window log.
+- `ZeroCostJ.lean` (the ruling's step 4, arithmetic): cost model `jzCostA = capS .inSd + capS .inLk = 524,298` per query,
+  `jzCostB = budS .inSd + 15·capS .inLk + 4·4,259,841 = 25,952,275` in the `(q + 1)` form (the two windows' verifier
+  charges, the LogUp window's 15 rounds per finding 16, the opening term of `StageOpen.BndIH`); **`margins_J16_zero`**: with
+  the far case, `FoldGenJ.foldGenX`'s margins hold for collision weight up to `k = 195,912,267` (`margins_J16_zero_over`:
+  one more fails). The zero event fits; no FOR VICTOR on the numbers.
+
+Lean note: stating the zero word through `fun j => epxAt … j.val` with the ops passed as that lambda made the KERNEL
+time out (32 GiB, `(kernel) deterministic timeout` under a heartbeat cap). Stating it at `epxOps (Hdr := Hdr) … (N := 2^11)`
+with `shdP_cin Hdr tag` (as W16R2's `OpsU`/`CinU`) checks in seconds.
+
+### Numbers at J (u = 2^-128)
+
+Far case (proved): `a = 0`, `b = 2,621,444`. Zero event (cost model, bound not yet proved): `a = 524,298`, `b = 25,952,275`,
+plus four hash-collision terms (two `collBound` per single-window `run_chain_sound` instance). Totals:
+`a = 524,298`, `b = 28,573,719`; per query `a + b + k ≤ 225,010,284` leaves `k ≤ 195,912,267`; constant
+`7,034,763,766 + 28,573,719 = 7,063,337,485 ≤ 2^33`. Caveat: the slots + define window's verifier charge is assumed
+`≤ budS .inSd = 2^20` (the J7 lane's open `ndS` fact, finding 16).
+
+### Finding 15: the zero event's opening-failure branch needs the census at the window log
+
+`jzInSCover`'s third branch `StInOpenFail` (`¬ (JcsOpenInOk ∧ StgTrueAtC)`) is bounded by `StageOpen.BndIH`'s
+`Pr[jcsOpenEvIn] ≤ u126 q 4,259,841` only together with J's census at the window log (`CBOpen.cbIn_trueAtC` turns the
+opening facts plus the census into `StgTrueAtC`). So the event to bound is `RunAcc ∧ CensusOK (window log) ∧ ¬ jZero`,
+not `RunAcc ∧ ¬ jZero`; the census conjunct is available because the final relation is split as
+`Pr[acc ∧ ¬ Rel] ≤ Pr[acc ∧ ¬ (census-part of Rel)] + Pr[acc ∧ census ∧ CloseIn ∧ ¬ jZero] + …`. Not FOR VICTOR.
+
+## Plan for the next session (replaces the session-8 plan)
+
+1. Zero event, the probability bound: two single-window instances of `RunFS.run_chain_sound` at IN-C's stage prover
+   (forest `forestJ`, steps `stepsF`, windows `WinStL.stSDWd` and `stLkWd`, round/stab/cov from `stSDPlug_*` /
+   `stLkPlug_*`, `Rbr` from `WinStR`), plus `jso_bndIH`'s opening bound with the census (finding 15); prove
+   `Pr[RunAcc ∧ Cen ∧ ¬ jZero] ≤ q·jzCostA·u + (q + 1)·jzCostB·u + collisions`, replacing the cost model by the proved bound.
+2. Lift the far case and the zero event from IN-C's stage prover to the adaptive prover and its own log (as `CenA`; the
+   J7 lane's `RunPv.jcsp_close_ext` for `CloseIn` on log extensions).
+3. Items (d), (e), the extractor `E`, `JAdaptDeployedDataRU`, the final theorem over the J7 lane's generic-budget chain
+   with `foldGenX` at `a = 524,298`, `b = 28,573,719`, `k` the collision weight.
