@@ -545,3 +545,112 @@ Commit `0f57f4a12` (root import `ea39a6f88`); gate `sj8-g25` PASSED (1,250 modul
 - Session 8: `082d99373` MaskWordsBridge + SampledCoinsJ + BlockCommitJ + SealedFactsS, `eb8f8d587` root (sj8-g22).
 - Session 9: FINDING 6 Rust evidence (values on `G_512`, confirmed); one-line correction + MaskWordsBridge restatement gated (sj8-g24 PASSED); STOPPED before commit (a theorem statement changes); candidate saved as `finding6_candidate.patch`.
 - Session 9 (cont.): coordinator approved; `754fd428f` MODEL CORRECTION + `b1cea4ebe` MaskWordsBridge (sj8-g24); `0f57f4a12` MaskTrueJ + `ea39a6f88` root (sj8-g25).
+
+## Session 10
+
+Main line merged (up to date); `claude/seal-tow` has no gated `towerOkJK_holds` yet (head `1918d7fae`), not merged.
+
+### Item 1: per-stage `mTrue` wrappers (`JHonest/MaskTrueStagesJ.lean`)
+
+- `fromAdmissible_masks`: the sampler's IN-C / OUT-C / block mask tables ARE `mkMTable 4 / 8 / 23` of the draws (`rfl`).
+- `jInAssign`, `jOutAssign`, `jBlkAssign`: the claim readers `NativeWiring.algorithms` builds (block: the private
+  `readBlock`, via `open private`).
+- `inSlot_eq_loopD`, `outSlot_eq_loopD`, `blockSlot_eq_loopD`: at a mask equal to `mkMTable S a ..` the three stage
+  slot-data functions ARE `MaskTrueJ.loopD` with those readers.
+- `loop_mTrue` (generic), `inc_mTrue`, `outc_mTrue`, `blk_mTrue`: the `mTrue` conjunct of `hInDet` / `hOutDet` /
+  `hBlkDet`, exactly in `CursorJ.HonestCursorJ`'s form, from `LoopMaskArith` at the start cursor.
+
+### FINDING 7 (coordinator): the cursor clauses' slot arithmetic is false at bad-α heads
+
+`CursorJ.HonestCursorJ` (and `HonestDetOkB.HonestSampleDetOkB`, `InstalledCover28Base.HonestSampleDetOk`, which it
+mirrors) asks `LoopArithmetic` at EVERY head (`hInDet`: `∀ tr0 pairs census bind srcRoot`; `hBlkDet`: `∀ trIn ..`;
+`hOutDet`: `∀ trIn ..`), with no bad-challenge guard. At a head whose LogUp `α` hits a used table value
+(`incAlphaBad` for IN-C, `outcAlphaBad` for OUT-C, `blkU1AlphaBad` for a block), the honest `H` table has
+`inv 0 = 0` at that query, the standalone zero-check (IN-C `INC-01`; the block's LogUp slots) has a nonzero
+constraint, so its cube sum is the constraint's multilinear extension at `τ`, nonzero for some `τ`; `SlotSum` then fails
+(the prover's scalar `c·Σg` is not `Σ(f + c·g)`). Since `hCur` is `∀ tok v hv G cs` and `G` can put `α` there, `hCur`
+is unsatisfiable as stated, so `jDeployed_complete_S2` is vacuous in `hCur` (paper argument; a machine check needs a
+reachable returning loop at J). The legacy arithmetic carries exactly these guards (`inc_slot_step` `hbad`,
+`HonestShieldU1BlockArith` `blkU1AlphaBad = false`).
+- IN-C / OUT-C: the J prover already refuses on `incAlphaBad` / `outcAlphaBad` (`OwnedSchedule` 232 / 244) and the
+  refusal bound has their sites (`incAlphaBadAt`, card `≤ 2^17`); only the clause needs the guard.
+- Blocks: J's block prover does NOT refuse on `blkU1AlphaBad`, and no J cover names the event (`grep` of `JHonest/`:
+  no `blkU1AlphaBad`). The legacy W16R2 refusal counts it as a block site (`W16R2Honest.lean` ~625,
+  `blkU1AlphaBadP`; `HonestShieldU1SegRefusal.blkU1AlphaBadSet_card`, `≤ 127,736 ≤ 2^17`). So J's 28-cursor refusal
+  bound is missing 26 terms of about `2^17 / |K|` (≈ `2^-111` each, about `2^-106` in all): negligible against the
+  `2^-40` completeness target, soundness untouched, but the bound as proved rests on a false premise.
+
+Options:
+- (a) RECOMMENDED: new guarded cursor predicate (`hInDet` under `incAlphaBad .. = false`, `hOutDet` under
+  `outcAlphaBad .. = false`, `hBlkDet` under `blkU1AlphaBad .. bga = false`), re-prove the IN-C / OUT-C covers against
+  it in new files (the loop branch is reached only after the prover's α check), and for blocks add a block α-bad
+  extractor site (card from `blkU1AlphaBadSet_card`) to a new 28-cursor refusal sum; `εcTarget` keeps `2^-40`.
+- (b) Model change: J's block prover refuses on `blkU1AlphaBad` like IN-C / OUT-C (needs Rust evidence first; edits
+  an existing file), plus the guards of (a).
+Item 2 (`LoopArithmetic` / `SlotMaskArith`) is STOPPED until ruled: under either option the per-slot facts are proved
+under the guard, from the legacy per-slot lemmas (`inc_slot*_arith`, `HonestShieldStageOutSlots`,
+`HonestShieldU1BlockArith`) through the item-4 `readTable` / plane / `readBlock` bridges. `polyCanon` and `ShapeOk`
+do not depend on the ruling.
+
+### Pieces
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `712c145ee` (+ root `59bf00404`) | `JHonest/MaskTrueStagesJ.lean` | sj8-g26 PASSED (520 witnesses, 1,251 modules / 45,933 decls, standard axioms; zk_sj8-g26.out SHA-256 `402d1a982b5044e7d96026cc64fb861681d368c952831c42b4f7163b2482214e`) | item 1 above |
+| `dc1255a91` | `JHonest/ShapeOkJ.lean` | sj8-g27 PASSED | `inc_shapeOk`, `outc_shapeOk`, `blk_shapeOk` (closed evaluations; `ShapeOk` does not depend on FINDING 7) |
+
+### `jDeployed_complete_S2`: premise list (session 10)
+
+Unchanged from session 8 except the status of `hCur`:
+
+| premise | status |
+|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, `rJ tJ rB tB`; `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | public instance data / run shape |
+| `hPins : JConfigPins cfg`; `hPads : BasePadsOk dBase`, `hBP : BlockPadsOk dBase` | public pins for v1 (pads from the coins once S is READY) |
+| `hCur : ∀ tok v hv G cs, HonestCursorJ ..` | OPEN; NOT satisfiable as stated (FINDING 7: no bad-α guard); `mTrue` conjunct now reduced to `LoopMaskArith` (`MaskTrueStagesJ`), `ShapeOk` proved (`ShapeOkJ`) |
+| `hTow : ∀ .., TowerOkJK ..` | temporary input (tower lane; joint half done) |
+| `hTC : ∀ .., TowerClaimsJ ..` | OPEN (item 5) |
+| `hFresh : ∀ tok v hv, JDeployedSqueezeFreshS .. False` | OPEN, on the privacy lane's OC model on S |
+
+## Plan (after session 10)
+
+1. FINDING 7 ruling. Under (a): guarded `HonestCursorJ` in a new file, then `LoopArithmetic` / `SlotMaskArith` per slot
+   under the guard from the legacy per-slot lemmas via the item-4 bridges.
+2. `polyCanon` per stage from the legacy `.. ∧ ∀ vals, (df.poly vals).Canon` conjuncts (same `define`; check that
+   `shdVi` / the legacy `bp` equals `inInstanceV P`'s and the endpoint logs agree, 14 vs `geo.bLogN`).
+3. Block value lists, `TermOk`, item-4 bridges, `TowerClaimsJ`.
+
+### Session 10 (cont.): tower merge, FINDING 7 option (a)
+
+Coordinator: FINDING 7 option (a) APPROVED; `claude/seal-tow` gated `towerOkJK_holds` (merged, `3f6f0048b`); S READY
+accepted (target `jDeployedShieldProtocolS`, `claude/seal-priv`; not merged yet).
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `dc1255a91` (+ root `9949cabd3`) | `ShapeOkJ` | sj8-g27 PASSED (521 witnesses, 1,252 modules / 45,941 decls; SHA-256 `185daea4…`) | `inc_shapeOk`, `outc_shapeOk`, `blk_shapeOk` |
+| `008de3a4b`, `a83cc027a` (+ root `16f1e85a7`) | `CompleteS3`, `BlkAlphaSiteJ` | sj8-g28 PASSED (541 / 1,272 / 46,451; SHA-256 `93c7c667…`) | `jDeployed_complete_S3` (hTow discharged); block α site: `blkAlphaBadJ` (legacy `blkU1AlphaBadSet`, ≤ 127,736 ≤ 2^17), `blkAlphaGoodAt`, `blkAlphaExtractor`, `siteExtractorA` (block k's reserved kind-5 site 0 replaced), `siteExtractorA_bound_le`, `firesA_of_fires`, `blkAlpha_fires` |
+| `f16e953ea`, `5a1e957b9` (+ root `0a366a66a`) | `HonestDetOkG`, `CursorJG`, `InCoverG1`, `InCoverG`, `OutCoverG1`, `OutCoverG`, `BlkCoverG1`, `BlkCoverG`, `BlkCoverGK` | sj8-g29 PASSED (550 / 1,281 / 46,538; SHA-256 `c8c35ac4…`) | guarded predicate (stage clauses under `incAlphaBad = false` / `blkAlphaGoodAt` / `outcAlphaBad = false`); covers re-proved (copies with the guard; IN-C / OUT-C case on α before the loop branches, the α-bad branch is the existing `in_alphaBad_cover` / `out_alphaBad_cover`; block: `blk_cover_of_detOkGA`) |
+| see Log | `SealedCoverG`, `SealedFreshG` | sj8-g30 PASSED (552 / 1,283 / 46,563; SHA-256 `7aa5c2bb…`) | `sealedCover28SpecG` on `siteExtractorA`; `siteCtxOfA`, `JDeployedSqueezeFreshSA`, `jDeployed_complete_freshSG`; **`jDeployed_complete_G`** |
+
+Refusal bound: unchanged. `cursorSiteCounts` and the per-kind bounds are the same (`siteExtractorA_bound_le`): the 26
+block α events take the 26 reserved kind-5 slots (`zeroExtractor (2^17)`, never fired), already charged
+`2^17 · fibC / |Dig|` each. Total = `Σ_sites kPer·fibC/|Dig|` with `Σ kPer ≤ 2^85` (`j8_bad_values_le`), `≤ εcTarget =
+2^-40` (`site_budget_le`), plus `collTotal = 0` with no exception event.
+
+`jDeployed_complete_G` premises: public `hRValid`, `hPins : JConfigPins cfg`, `hPads : BasePadsOk dBase`,
+`hBP : BlockPadsOk dBase`; run shape `hR hWeights hIn hOut`; OPEN `hCur : ∀ tok v hv G cs, HonestCursorJG ..` (item 2,
+now satisfiable in form); OPEN `hTC : ∀ .., TowerClaimsJ ..`; OPEN `hFresh : ∀ tok v hv, JDeployedSqueezeFreshSA ..
+False` (privacy lane's pOC on S; must cover the 26 block α sites). `TowerOkJK` is no longer a premise.
+
+## Plan (after session 10)
+
+1. Item 2 under the guard: `LoopMaskArith` / `LoopArithmetic` per slot from the legacy per-slot lemmas
+   (`inc_slot*_arith` with `hbad`; `HonestShieldStageOutSlots`; `HonestShieldU1BlockArith` with
+   `blkU1AlphaBad = false`, from `blkAlphaGoodAt` via `blkU1AlphaBadSet_mem_TU1` + `blkU1AlphaBad_eq_true_imp`),
+   through the item-4 bridges (`jInAssign` / `jOutAssign` vs `incCs` / `outcCs`, `.out ↦ 0`; plane; `jBlkAssign` vs the
+   block tables). `polyCanon` from the legacy conjuncts. `ShapeOk` done.
+2. Block value lists, `TermOk`, `TowerClaimsJ`.
+3. Restate the final theorem at S (`jDeployedShieldProtocolS`, `JDeployedConfigS`), generic in `LeafRule` / tags;
+   pins become facts about pads from the coins (`jInstallSourcePads`); `hFresh` on the privacy lane's pOC.
+
+- Session 10: `712c145ee` MaskTrueStagesJ (sj8-g26); `dc1255a91` ShapeOkJ (sj8-g27); merge seal-tow `3f6f0048b`; `008de3a4b` CompleteS3, `a83cc027a` BlkAlphaSiteJ (sj8-g28); `f16e953ea` HonestDetOkG + CursorJG, `5a1e957b9` guarded covers (sj8-g29); SealedCoverG + SealedFreshG (sj8-g30, see git log); root imports in separate commits.
