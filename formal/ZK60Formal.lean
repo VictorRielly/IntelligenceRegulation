@@ -1272,6 +1272,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.JrelLogLJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.JrelLogBJ
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedU
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedUX
+import ZK60Formal.Lib.SegmentRun.JPrivacy.JEpLinkU
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LkSizeJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ForestJT
 import ZK60Formal.Lib.SegmentRun.JTowerSound.CtInWR
