@@ -1312,6 +1312,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutcSlot0J
 import ZK60Formal.Lib.SegmentRun.JHonest.StageSampleJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkReadJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkRangeJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkGhostJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SampledCoinsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlockCommitJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFactsS
