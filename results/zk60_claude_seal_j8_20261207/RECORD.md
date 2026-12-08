@@ -3447,3 +3447,106 @@ sj8-g118 PASSED (1,855 source modules, AXIOMS OK 1,771 / 58,463, NONVACUITY OK 1
 1. "What remains" items 1-2 in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 46: `f05e45b2c` + `5ec13058a` (sj8-g117); `a78e87f7d` (sj8-g118) + root `1218f4613` (next gate).
+
+## Session 47
+
+Rulings in force (coordinator, 2026-12-08): discharge `JDeployedSqueezeFreshSR` via FreshLogJ; public pins are
+configuration facts (`cfg.key.isSome`, the domain pin); completeness `≤ 2^-40`. Main line merged at start (already up
+to date).
+
+### Item 1 (brief): the padding sites (gate sj8-g119)
+
+sj8-g119 PASSED (1,856 source modules, NONVACUITY OK 1,039; zk_sj8-g119.out SHA-256 `0bed7b6906bc5229…`; also built
+root `1218f4613`): `4ea567025` + root `b65c4571f`; `git diff` empty.
+
+* `SiteNoneJ`: **`NoneSite c kind v`** (IN-C kind 1 `≥ 32781`, kind 3 `≥ 144`, kind 4 `≥ 8`; block kind 3 `≥ 138`,
+  kind 4 `≥ 16`, kind 5 `≠ 0`, kind 6; OUT-C kind 1 `≥ 24132`, kind 3 `≥ 144`, kind 4 `≥ 23`), **`pairE_none`** (at
+  every rule, instance, start and sample the extractor's pair is `none`), **`noneSiteOk`** (`SiteOkS` via `noneS`, no
+  pin).
+
+### Item 2 (brief): the OUT-C kind-5 and block `α` anchors (gate sj8-g120)
+
+sj8-g120 PASSED (1,857 source modules, AXIOMS OK 1,773 / 58,515, NONVACUITY OK 1,040; SHA-256 `b6a6c0f29126c068…`):
+`5c5cb9869` + root `c9d00c44d`; `git diff` empty.
+
+* `SiteHeadsJ`: `outBaseOC` (the `A`/`M` trees, `QLOutC.outcHeadOps`), **`outBaseOC_run`** (=
+  `OutSitesRJ.outHeadBaseTrR lrV2 (instG P0 G)`); `blkBaseOC` (`QLBlock.nwCommitAOC`, the mask tree, `jStageOps ++
+  jRootOpsA jSrcAV2`), **`blkBaseOC_run`** (= `BlkSitesRJ.blkPreAR lrV2 (instG P0 G)`, via `jPreA_ops`); discipline
+  (tower keys through `FreshBlkJ.logBelow_nwCommitAOC` and the pin `towerKeys`), keys, budgets (`outBaseB`, `blkBaseB`
+  `< 2^40`; OUT-C `A` depth `14`, block `A` domain `2^21`); **`outAlphaSiteOk`** (24 OUT-C kind-5 sites, one draw, bad
+  set `outcAlphaChunkAt γ idx`), **`blkAlphaSiteOk`** (every block's `α` site, two draws, bad set `blkAlphaBadJ P k β γ`,
+  `blkAlphaBadJ_dInst` is `rfl`: no oracle). The three head shapes did not agree enough for one generic lemma (IN-C
+  has the bind absorbs, OUT-C a frame, the block a tower commitment); each is about 60 lines.
+
+### Item 3 (brief), generic layer and IN-C: the slot cursor (gates sj8-g121, sj8-g122)
+
+sj8-g121 PASSED (1,859 source modules, AXIOMS OK 1,775 / 58,576, NONVACUITY OK 1,042; SHA-256 `dd28ee71f9d937a1…`):
+`eaff7e34a` + root `00e5ec296`; `git diff` empty.
+
+* `SiteCurJ` (generic, every stage): **`slotCurOC`** (the first `i` owned slot steps, `QLSlot.advanceOC`),
+  **`slotCurOC_run`** (= `proveSlotCursor`), **`discX_slotCurOC`** (exact `FreshSlotJ.loopSq`), `slotCurOC_bounded`
+  (`QLSlot.loopB`); the prover's slot keeps the transcript key (`scProve_keyC`, `slotT4_key`, `slotProve_keyC`,
+  `jStSlotProve_key`, `proveOwnedSlot_key`, `advance_key`), **`proveSlotCursor_key`**.
+* `SiteInCurJ` (IN-C): `inHeadAt`, `inCurAt` (`inSlotCurR_eq`: `inSlotCurR` is the trace state then `inCurAt`, `rfl`);
+  **`inCurOC`** (trees, bind and head absorbs, head draws, `H` tree, `absorb_root(H)`, `slotCurOC` through the
+  non-dependent wrapper `inLoopOC`), **`inCurOC_run`**, **`disc_inCurOC`**, **`inCurOC_key`**, `inCurOC_bounded`,
+  **`inCurB_le`** (every slot `≤ 4` within `104,954`, from `SiteStateJ.incSB_shield` and `loopB_mono`); S layer
+  `inCurS` (+ run, bound, disc, key), `disc_omap`, `pairE_unitZero`; **`inC4SiteOk`**: all 146 IN-C kind-4 sites (the 8
+  `incNzList` entries through the cursor anchor, the rest padding via `SiteNoneJ.noneSiteOk`).
+* `SiteInSlotJ` (IN-C kind 2; sj8-g122 PASSED: 1,860 source modules, AXIOMS OK 1,776 / 58,591, NONVACUITY OK 1,043;
+  SHA-256 `67ff70fce6afa845…`; `60d9a0f2c`, root line in the record commit's predecessor; `git diff` empty): `slotT2OC` (+ run, exact discipline, budget), `loopB_snoc`,
+  `inCurB_step` (an anchor plus a slot's draws and one absorb fits the cursor budget at the next slot),
+  `pairE_inC2`, **`inC2SiteOk`** (the four IN-C kind-2 sites).
+
+Hazards met (for the rules file):
+* run lemmas cannot rewrite under a dependent argument: `simp only [jcChVecOC_run, slotCurOC_run]` left the runs
+  inside `slotCurOC`'s `D` argument (its type depends on the block parameters at the drawn context) and `rw` found no
+  instance; fix: a wrapper `inLoopOC C s prep d i cur` with the draws `d` as a plain argument, and its own run lemma.
+* `rfl` across `algorithmsR lrV2 {C with H := h}` and `algorithmsR lrV2 C` timed out at whnf (once inside
+  `proveSlotCursor`'s arguments); fix: `rfl` lemmas `algIn_withH`, `algSlot_withH`, `incShape_withH` used by `dsimp`
+  (which rewrites in dependent positions); then `dsimp` itself closed the goal.
+* nested `discX_bindT` with a continuation whose advance depends on a bound value (the draws' context, the `H` root)
+  cannot fix one `d`, and elaborating it as one term timed out at whnf; fix: `FreshBlkJ.disc_bindV` /
+  `disc_bind_freeV` with every piece weakened to `Disc … 0` (`disc_mono_e`), stated by `refine` one step at a time.
+* a `DiscX` whose start counter is `(slotStart …).tr.counter` cannot be matched against `tH.counter` while the cursor
+  is still a metavariable; fix: `discX_slotCurOC'` with the counter as a variable and an equation `rfl`.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 47 | `SiteNoneJ` (235), `SiteHeadsJ` (378), `SiteCurJ` (212), `SiteInCurJ` (427), `SiteInSlotJ` (231) | 1,483 freshness | 7,678 freshness |
+
+### Site status after session 47 (`SiteOkS` per site)
+
+| Cursor / kind | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| IN-C | open (3) | open (32,772 + 9 coll.); padding done | **done** (4) | open (144); padding done | **done** (146) | **done** (13) | (none) |
+| block `k` | (none) | (none) | open (23) | open (138); padding done | open (16); padding done | **done** (α + 3 padding) | **done** (padding) |
+| OUT-C | open (2) | open (24,002 + 130 coll.); padding done | open (8) | open (144); padding done | open (23); padding done | **done** (24) | (none) |
+
+### What remains for "J8 COMPLETENESS DONE"
+
+1. **Block and OUT-C cursor anchors** (`blkCurOC`, `outCurOC`), the `SiteInCurJ` pattern: block: `nwCommitAOC`, mask
+   tree, stage + `jRootOpsA` absorbs, three squeezes (`QLBlock.jBga_sq`), `nwCommitHOC` at `(β, γ, α)`,
+   `jRootOpsH`, then `slotCurOC` at `(β, γ, α)` from `BlkSitesRJ.blkStartR`; budget from `SiteStateJ.blockSB_shield`;
+   OUT-C: the `A`/`M` trees, `outcHeadOps`, two draws, `H` tree, `absorb_root(H)`, `slotCurOC` at `OutcV.bga`; budget
+   from the OUT-C stage budget (mind the `outcLay` hazard). Then kinds 2 and 4 there exactly as `SiteInSlotJ` /
+   `inC4SiteOk` (estimate 600-900 lines).
+2. **Kind 3** (all three stages; sumcheck round points `scChalTrAt sp.rounds (slotT4 …) (m + j)`): the cursor, then
+   the slot's draws, `define`, `pb-slot`, the CFS squeeze, `pb-scalar`, the prover's rounds (`scProveOC`) as a fork and
+   the challenge replay (`scChalOC`) to round `m + j`; and the **collision sites** (IN-C 9, OUT-C 130): the cursor at
+   `c.jb`, `advanceOC`, the replay to round `c.kb` (estimate 700-1,200 lines).
+3. **Opening anchors** (IN-C kinds 0, 1 below `32772`; OUT-C kinds 0, 1 below `24002`): the cursor at the last slot
+   (`4` / `8`), the mask prove and verify, the `A` and `H` PCS prove and verify (FreshIncJ/FreshOpenJ pieces), then
+   draws (estimate 800-1,500 lines).
+4. **Item 4/5**: one `∀ c kind idx, ∃ M, SiteOkS …` by cases, `squeezeFreshSR_of_siteOk`, restate
+   `jDeployedSV_completeJ`; premise list, satisfiability at `jDeployedConfigS` / `admRunS`, NV, `≤ 2^-40`.
+
+### Plan (after session 47)
+
+1. "What remains" items 1-4 in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 47: `4ea567025` + `b65c4571f` (sj8-g119); `5c5cb9869` + `c9d00c44d` (sj8-g120); `eaff7e34a` + `00e5ec296`
+  (sj8-g121); `60d9a0f2c` (sj8-g122) + root import line (builds at the next gate, sj8-g123).
+- No FINDING this session; nothing FOR VICTOR.
