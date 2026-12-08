@@ -2494,3 +2494,71 @@ Remaining public fact for using `sOutRepTS_hoff` at `(hlS, hqS, pOS)`: `hP0` (`P
 2. Step (c): `OpnIS` (A)-(C) as posted (post any type change first), then BndO at the twins.
 3. The final theorem at SUV with `FixNXS.fixNX_le`, verdict conjunct from `DeployedV2V` (ii), or over an abstract
    verify with (ii) as a parameter if it is still missing.
+
+## Session 36 (the coordinator's order: hP0/hps, then DeployedV2V taken over from the privacy lane's draft, then step (c), then the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g73..g75): merge commit `2c5371790`; the main line was already contained. No `agy/*`
+branch was announced for merge.
+
+### Gated sred-g59: `JRunSoundClosure/OutPadS.lean`, `JPrivacy/DeployedV2V.lean`, `JRunSoundClosure/BndTwS.lean`
+
+Gate sred-g59 PASSED (NONVACUITY OK 961, AXIOMS OK 1694 modules / 57,185 declarations; output SHA-256
+`f53596ba62a2a909019cfd3aa3d77b79e0f557a85b379b274055bc96b494193e`; it also built root import `81501f130` and the
+merge), commits `08ef10afd` (DeployedV2V), `08aad273f` (OutPadS, BndTwS), root import `e2e0e8fef` (built by the next
+gate).
+
+- `OutPadS` (item 1, DONE): `part_sq_le`, `shapeSq_le_defOffG`, `shapeSq_le_defOff`, `jcBlkSq_le`, `sqBlks_le_jBlksLen`,
+  `jsoPOR_ps`; at S `hpsDS`, **`hpsOS`** (`hps` at `pOS`), **`hP0S`** (`Pad (hlS cfg sJ) (hqS cfg sJ) Lq (clsHdrOf cfg.hw s)`
+  from `hhf s` alone), **`sOutRepTS_hoffS`** (`nX = 56` at `(hlS, hqS, pOS)`, premises `hL20`, `hs`, `hL`, `hhf`, `hC`:
+  all public).
+- `DeployedV2V` (taken over from the privacy lane's uncommitted draft, read only from its worktree): `entryAtV`
+  (transcript only when `s.verdict ≤ 1`, docstring cites `classify.rs:1473`, and `:1551` for `new_chunk_prover`),
+  `jDeployedShieldProtocolSV`, `jDeployedShieldProtocolSUV`; (i) `jDeployedSV_prove`, `jDeployedSUV_prove`
+  (definitional; closed by `dsimp only` because a bare `rfl` timed out at `whnf`); (ii) `jDeployedSV_verify_sound`,
+  `jDeployedSV_verify_some_sound`, `jDeployedSUV_verify_sound`, `jDeployedSUV_verify_some_sound`; (iii)
+  `jDeployedSV_verify_eq_of_le`, `jDeployedSUV_verify_eq_of_le`; `*_verify_true_iff`, `*_verify_false_of_gt`,
+  `jDeployedSV/SUV_prove_ok_verifies`, field equalities, `jDeployedSUV_opensIn_of`. Changes against the draft: (1) its
+  `2^64` wraparound section (`jDeployedS_verdict_wrap_eq` and four private lemmas) did not compile on this branch
+  (kernel deep recursion, an unknown `Exec.StageV.StageCore`, a `whnf` timeout): removed, stated as an argument in the
+  docstring; (2) its non-vacuity used `jDeployedConfigSHdr`, `jAdmRun`, `jAdmTok`, which exist only as uncommitted edits
+  of `DeployedV2Inst.lean` in the privacy lane's worktree: replaced by a fixture on the committed
+  `jDeployedConfigS jZeroRun`: at `fxStmt0` (verdict 0) `entryAtV` builds the transcript and `SV`/`SUV` verify equals
+  `S` verify at every oracle and frame list; at the same fixture with verdict 2 (`fxStmt2`) no transcript and
+  `SV`/`SUV` refuse at every oracle and frame list. An unconditional ACCEPTING receipt fixture is not available in the
+  tree (honest acceptance at the leaf rule is the J8 lane's open b1 item).
+- `BndTwS` (step (c), the probability step): **`prob_le_twinX`** (twin bound with `nX` counted positions),
+  `atStmt`, `sndOC`, `bind_atStmt_runLog`, **`offAt_congr`**, **`hoff_stmt`**, **`prob_le_twinStmt`** (the kind's event
+  at the stage prover read at the prover's OWN statement, one `bndB K qa qR nX` term: no union over statements);
+  `sInRepT_bounded`, `qRIS`, **`sInRepTS_bounded`**; **`bndInS`** (IN-C at S: every kind at `jsoPfI 10 0 (pDS cfg)`
+  on the code's chain, every prover `P : OC (ClsStmt × frames)` of `qa` queries: `Pr[RunAcc at the aF families of P ∧
+  K.Ev (P.bind (atStmt (sInRepS Lq cfg)))] ≤ bndB K qa (qRIS cfg) 2`; premises `hp` (header pin), `hs`, `hL`, `hC`).
+
+Constant note (correction to post, within `2^33`, not FOR VICTOR): `FixNXS.fixNX_le` charges IN-C's collisions at
+replay size `613` (`614·40`). At S the IN-C twin decodes by queries, so its query bound is `qRIS = 1 + 8 + 2 + 14,080 +
+(2 + 602) = 14,695`; the collision term becomes `14,696·40 = 587,840` units (+563,280). OUT-C's twin bound `qROS`
+(not yet proved) includes the frame decoders, the position peeks and `decOutS` (11,008) on top of `oO = 1,241,905`;
+at `32` units per query the increase is `32·(qROS − 1,241,905)`. Room in `fixNX_le`: `1,134,790,546` units.
+
+Audit ("at S"): `bndInS` uses `sES`/`sRS cfg (icsDS hL20 cfg)`/`sIS` read at `P`'s statement (`FinASJ.aF`),
+`sInRepS`/`sInRepTS` (`decOS` at `lrV2OC`, `posOC`, `clsHdrOf cfg.hw s`), `sInRepTS_agree_trace` at
+`cfg.baseEntry`. No v1 object. No premise carries a conclusion; nothing FOR VICTOR.
+
+### Status of the brief's items
+
+1. `hP0`, `hps`: DONE (`OutPadS`).
+2. DeployedV2V: DONE (gated, see above).
+3. Step (c): the probability step DONE generically (`prob_le_twinStmt`) and for IN-C at S (`bndInS`). NOT yet:
+   (a) OUT-C's twin query bound `qROS` and `bndOutS` (agreement needs a `JTraceG` at S's families from `RunAcc` at the
+   `aF` families, as `SBX`/`SBHBr` do; `hoff` by `sOutRepTS_hoffS`); (b) the event inclusion at S (the `OpnIS` (A)-(C)
+   bound): S twins of `XI` (extraction at `SWExt.cxS`, salted, `SaltXJ.sOpenX_fail_run`), `AlvI`/`ClmI` (IN-C),
+   `ClmO` (OUT-C), the kinds data valid at `lrV2`'s readers (`jso_DI_valid`/`jso_DO_valid` twins); estimate 1,500-2,500
+   lines; (c) `fixNX_le` re-stated with `qRIS`, `qROS`.
+4. Final theorem at SUV: NOT started (needs 3).
+
+## Plan for the next session (replaces the session-35 plan)
+
+0. Root imports of `OutPadS`, `DeployedV2V`, `BndTwS` (committed after g59) are built by the next gate (sred-g60).
+1. `qROS` (OUT-C twin query bound) and `bndOutS` (OUT-C probability step at the prover's statement, `nX = 56`).
+2. The fixed part re-stated with `qRIS`, `qROS` (post the numbers).
+3. The S cover twins for (A)-(C) (extraction at `cxS`, kinds data at `lrV2`, `ClmI`/`ClmO`), then BndI/BndO at S.
+4. The final theorem at SUV with `DeployedV2V` (ii).
