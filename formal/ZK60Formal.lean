@@ -1847,6 +1847,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SlotSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSlotCoverRJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnICg
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnInBS
 import ZK60Formal.Lib.SegmentRun.JHonest.InOpenRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG1RJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSZ
@@ -1861,3 +1863,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSO
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SideFitS3
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOLg

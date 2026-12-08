@@ -2892,3 +2892,154 @@ Gate sred-g69 PASSED (NONVACUITY OK 1031, AXIOMS OK 1764 modules / 58,027 declar
 4. OUT-C twins (ClmO/BndO at S with `BndOutS.bndOutS`).
 5. Final theorem at SUV with `fixNX3_le`, ruling 1 above (unweakened OutSatA, verdict ≤ 1 from DeployedV2V (ii)
    inside), `PreOC := SBX.PreOCS (kcS .. XsS RpS BpS)`; premise list with owners; every premise satisfiable.
+
+## Session 41 (the coordinator's order: OpnIS (C) at the window prover first, then XsS with hX, hPreW / hPre_no_trace, the OUT-C twins, the final theorem at SUV)
+
+Merged `claude/seal-j7` @ `17609b8e7`, `claude/seal-j7c` @ `347f7a0ff`, `claude/seal-j7b` @ `5bd60d938`, `claude/seal-j8`
+@ `1e2910834`; the main line was contained. No root-import conflict, no duplicate import line. Gate sred-g70 PASSED on
+the merged tree (NONVACUITY OK 1067, AXIOMS OK 1800 modules / 58,487 declarations; it built root import `58ce8c6fa`).
+
+### Gated sred-g71: `JRunSoundClosure/OpnICg.lean`, `JRunSoundClosure/OpnInBS.lean` (OpnIS part (C))
+
+Gate sred-g71 PASSED (NONVACUITY OK 1069, AXIOMS OK 1802 modules / 58,567 declarations; output SHA-256 prefix
+`498a5ad0ba660eda`), commit `27258bf10` (`git diff` of both files empty), root import `f184f58db` (built by the next
+gate). Posted for J7c's (f) on the log (10:07Z).
+
+- `OpnICg` (generic): **`AbsIn`** (every absorb of a trace is absorbed by a query of a log), `absIn_mono`,
+  `absIn_append`, **`cutEq_of_absIn`** (`CutEq absOf τ (P ++ X) P`), **`jOpsOC_absIn`** (replaying operations by queries
+  absorbs every absorb of their trace), `absOfC_absorb`; **`kr_dm_cutEq`**, **`kr_al_cutEq`** (a kind's doomed /
+  alive facts move between logs cut alike, by the kind's `hcut`); `cutO_app`, **`rhXOkS_app`**, **`rhXMOkS_app`**,
+  **`rhXOkCS_app`** (the extraction facts move to `P ++ X` once their root is absorbed in `P`); **`inPreD_runE`**,
+  **`inPreD_logE`** (explicit run and log on a decoded segment 0), **`inPreD_absIn`**.
+- `OpnInBS` (at S): `rcPcsAtR_stage` (ONE-SIDED, on the rule-`lr` record's fields; the 2026-12-08 hazard forbids a
+  v1/rule-`lr` field defeq), **`shdP_IinR_pA`**, **`shdP_IinR_pH`**; `decS_trace`, `pre0T_S`, `RPS` / `RXS` (the
+  IN-C replay at the prover's statement, without / with its segment), **`logS_ext`** (accepted run: the window
+  prover's log is the replay's log followed by more queries; the replay's log absorbs IN-C's transcript; the replay
+  outputs the run's prefix then block `0`'s stage absorbs); `rowsA_S` (41), `rowsH_S` (76), `nF_S` (8), `pS_S` (4),
+  `hrA_S`, `hrH_S`, `hrX_S`, `hrM_S`, `runAcc_aF_of` (generic, the converse of `SWInCS.runAcc_aF`: an `exact` across
+  aF and fixed-statement families timed out at whnf, as the hazard line says); `DIS`, **`DIS_valid`**, `KBS`, `KMS`,
+  `KAS`, `KEvS`, `XAS`, `XHS`, `XMS`, `XXS`; **`opnIC_mem`** (the opening event lies in the four salted extraction
+  events at the replay with its segment and the three kinds' events at the replay on accepted runs); **`epsInS`**,
+  **`jcsOpenBndInS`** (`Pr ≤ 4·u126 (qa + qRIS) 2 + bndB KB + bndB KM + bndB KA`, each `bndB K qa qRIS 2`):
+  `SWTruS.xinSdS_bound`'s `hopen` at `rH := (icsDS hL20 cfg sJ0).pH.rows`, `S := (pDS cfg).S`.
+- Inputs, none a conclusion: public `hhf`, `hs`, `hL`, `hL64`, `hK`, `hv`, `hp`; `hcan` (FinalCSJ3's); `hopsA`
+  (window system's, J7c); `hA`, `hq`. Constant unchanged (FixNXS3's IN-C terms).
+- Audit ("at S"): `cxS`, `epSS`, `icsDS`, `viDS`, `pDS`, `decOS`, `sInRepS`, `vOCS`; no v1 object; no v1/rule-`lr`
+  defeq.
+- HAZARD found (macOS, case-insensitive disk): a new file `OpnICS.lean` overwrote the gated `OpnIcS.lean` on copy;
+  restored at once from `HEAD` (`git show`), before any build or commit; the S file is named `OpnInBS.lean`. Check
+  `ls | grep -i <name>` before copying any new file.
+
+### Status of the brief's items
+1. OpnIS (C) at the window prover: DONE (g71).
+2. XsS with hX: NOT started (scope below).
+3. hPreW / hPre_no_trace: NOT started.
+4. OUT-C twins: NOT started.
+5. Final theorem at SUV: NOT started.
+
+### Item 2 scope (read this session)
+`hX : RunsAt G (iRL lrV2 V Ic G) (iB V G) (iI V G) (iBTL lrV2 V G) (iJTL lrV2 V G) (Xs s)` at `V := cfg.pubAt s`. The
+privacy lane's `QLVerify.vStepsOC` / `vStepsOC_runs` is at `Layout PublicBlock` and at `vInst lr G V Pb` (block
+verifiers rebuilt at `liftH G`). At S: `iRL = adaptR (runStepsR lrV2 (liftH G) V) (jDecInIL ..)` (decodeIn: use
+`FarDepSJ.iRL_decodeIn`; decodeOut: mapped to bytes), `iI = adaptI` (inC on `s.1`), `iB = jBlockSteps (liftH G)
+V.blocksAt` with `V.blocksAt k = blockVerifierR lrV2 cfg.P₀.H ..` (the stored oracle sits only in the first-rung
+verifier; `jBlockSteps` reads `P`, `srcA`, `srcH`, `towerOk`, so `Pb k := (V.blocksAt k).P`), `iBTL = wireBlockTowerR
+lrV2 (liftH G) V` (rebuilds `first` at `liftH G`), `iJTL = adaptJT .. (wireJointTowerR ..)`. Plan: an S file `XsS`
+with the twin `vStepsOCS` (components from vOCS's existing OC pieces where they exist: `decOS`, `decFrameOCA lrV2OC`,
+`posOC`, jOpsOC) and `vStepsOCS_runs` field by field, then `BoundedBy` at `QLVerifyC.vCosts` and the numeric
+`qPre ≤ 14,695 + 1,217,439 ≤ 2^25`.
+
+Item 2 probes (checked, not gated): at `V := cfg.pubAt s`, `V.input.maskVerify = maskFieldR lrV2 cfg.P₀.stageTag 4` and
+`V.input.pcsVerify … = pcsAtR lrV2 cfg.P₀.stageTag V.input.lay.logN 2 256 …` hold by `rfl` (`QLVerify.vStepsOC_runs`'s
+`hMi`, `hPi`); the block mask `(V.blocksAt k).P.maskVerify` is NOT `rfl`-equal to `maskFieldR lrV2 _ 23`
+(`V.blocksAt k = blockVerifierR lrV2 C.H … (jPkR lrV2 C.stageTag …)`): use `SBPar.jPkR_hPm` (as `SBHs2.prS_hPm`).
+
+## Plan for the next session (replaces the session-40 plan)
+0. Root import `f184f58db` (OpnICg, OpnInBS) is built by the next gate (sred-g72).
+1. Item 2, new file `XsS.lean` (check `ls | grep -i xss` first: case-insensitive disk): `vStepsOCS` over
+   `SigJ PB (viDS cfg) (pDS cfg)`: `pos := posOC`, `decodeIn := decOS Lq cfg s`, `bindRoot`/`absorbStage` by
+   `jOpsOC`, `decodeFrame := decFrameOCA lrV2OC V` (`SBAuS.decFrameOCA_run`), `decodeOut := decodeOutOC … mapped to
+   bytes`, block fields as `QLVerify.vStepsOC`'s at `Pb k := (V.blocksAt k).P`, `inC` on `s.1`, `joint` decoding the
+   bytes then `jointAttOC` (as `SigAd.adaptJT`); `vStepsOCS_runs` field by field (the block fields from
+   `vStepsOC_runs`' generic lemmas: `absSrcOC_run`, `absMOC_run`, `chalOC_run`, `jcSlotsLoopOC_run`,
+   `maskFieldOC_run` with `SBPar.jPkR_hPm`; `towerVerifyOC_run` (wireBlockTowerR rebuilds `first` at `liftH G`)).
+   Then `BoundedBy` at `QLVerifyC.vCosts` and `qPre ≤ 14,695 + 1,217,439 ≤ 2^25`.
+2. hPreW / hPre_no_trace (tag / key separation); a failure is a FINDING.
+3. OUT-C twins (ClmO/BndO at S with `BndOutS.bndOutS`; J7c's `SWOutLS.XoutSdS` is the OUT-C side event, rA 76).
+4. Final theorem at SUV with `fixNX3_le`, ruling J7c-5 (b), `PreOC := SBX.PreOCS (kcS .. XsS RpS BpS)`; premise list
+   with owners; every premise satisfiable.
+
+## Session 42 (the coordinator's order: OUT-C's opening bound (C) at the window prover, then XsS with hX, hPreW / hPre_no_trace, the hSide check against fixNX3_le, the final theorem at SUV)
+
+Merged `claude/seal-j7c` @ `1dc6fa5af` (it contains `claude/seal-j7` @ `8b5f6a2fb`, `claude/seal-j7b` @ `b9ad1818b`,
+`claude/seal-j8` @ `7f43bddd7`); the main line was contained. Root-import conflict only; both sides kept, no duplicate
+line. Gate sred-g72 PASSED on the merged tree (NONVACUITY OK 1100, AXIOMS OK 1833 modules / 59,013 declarations; output
+SHA-256 prefix `a11562e6be3c89be`; it built root import `f184f58db`).
+
+### Gated sred-g73: `JRunSoundClosure/OpnOS.lean`, `JRunSoundClosure/SideFitS3.lean`
+
+Gate sred-g73 PASSED (NONVACUITY OK 1102, AXIOMS OK 1835 modules / 59,033 declarations; SHA-256 prefix
+`af8e0954cdee6c75`), commit `ab7ff0ea4` (`git diff` of both files empty), root import `a5714c014`.
+
+- `OpnOS` (item 1, OUT-C parts (A), (B)): **`jcsOpenEvOutG`** (RunAcc and not `SWOutF.JcsOpenOutOkG` at `Vo`, at the
+  prover's log and transcript), **`JcsOpenBndOutG`**, `jcsOpenOutOkG_nil`, `jcsOpenEvOutG_nil`; **`OutTrueStepF`**
+  (census-to-`StgTrueAt` at one oracle, at the family `F`), **`cbOutF_mem`** (`SWOutXSF.CbOutXF` member and the step
+  give a `jcsOpenEvOutG` member at header `hdrO`, the stage code geometry), **`cbOutF_open_boundP`**.
+- `SideFitS3` (item 4): **`evF_units`** (J7's first-rung side event `EvFirstAHS`: `≤ (8·qa + 8)·uJ`, half of
+  `FixNXS3.xw_units`), `sQ3 = 8,913,632`, `sF3 = 297,543,202`, **`sideS3_fixed`**, **`sideS3_fixNX3`**,
+  **`sideS3_perQ`**, **`fixS3_final`** (per query `52,347,024 ≤ 2^28`, fixed `7,461,525,368 ≤ 2^33`),
+  `fixS3_vs_fixNX3`, `fixS3_fail`.
+
+### Item 4 result (posted 10:21Z)
+
+In units of `2^-128`: `εI = epsInS` = `qa·(4,456,492 + 16) + (12,845,060 + 2·4,456,452 + 14,696·56)`; `εO` (OUT-C (C):
+three `u126 (qa + qROS) 2`, three `bndB K qa qROS 56`) = `qa·(4,456,484 + 16) + (12,845,060 + 56·4,456,452 +
+1,353,578·48)`; `εL = 16·qa + 16` per block; `εF = 8·qa + 8` per block (not listed in `fixNX3_eq`). Without `εF` the
+fixed parts are exactly `fixNX3_eq`'s terms beyond `ocsBase` (`349,959,472`). `hSide_S_SG`'s `hc` holds at `εS :=
+(sQ3·qa + sF3)·uJ`: `sideN` (`52,416,478`) absorbs the old opening charges and the joint tower's `19,648,470` (no side
+event at S's `XwS`). `FinalCSJ3.badSU_leS` at that allowance: per query `52,347,024`, fixed `7,461,525,368` (=
+`fixNX3`'s `7,481,173,630 − 19,648,470 + 208`, about `2^-95.20`). Not FOR VICTOR. Open: the ENNReal unit lemmas
+`epsInS ≤ (…)·uJ`, `εO ≤ (…)·uJ` (this lane, for the final theorem; the kinds' units through `OpenCSJ.ocs_*_t`).
+
+### Gated sred-g74: `JRunSoundClosure/OpnOLg.lean`
+
+Gate sred-g74 PASSED (NONVACUITY OK 1103, AXIOMS OK 1836 modules / 59,039 declarations; SHA-256 prefix
+`898ca850c087969b`; it built root import `a5714c014`), commit `c31228e71` (`git diff` empty), root import `dd0441b92`.
+
+- **`vSingOCT_log_sOutRep`** (generic): once segment `0` decodes, the recording single pass `vSingOCT` and OUT-C's stage
+  prover `OutTwS.sOutRep` at the same prefix, `prjB blkOCT` and the same OUT-C decoder have the same log.
+- **`logO_eqS`** (at S): with `decOut := decOutS Lq cfg` (the final instance's), once segment `0` decodes at the
+  prover's statement, `((ApSS Lq R cfg sJ0 (decOutS Lq cfg) d0 o0 s0 A).bind (ret ∘ f))`'s log EQUALS `(aProj s0
+  A).bind (atStmt fun s => sOutRepS Lq cfg s s d0 pO)`'s log (`bndOutS`'s replay). `blkS` is statement-free by `rfl`
+  (checked: `(cfg.pubAt s).tags/blockKey/nttLog`, `blkS Lq cfg sJ s d0 = blkS Lq cfg sJ' s d0`). So OUT-C's kinds'
+  facts at the replay's log ARE facts at the window prover's log: no cut argument (unlike IN-C's `OpnICg`).
+
+### Status of the brief's items
+1. OUT-C (C): (A), (B) DONE (g73); the log identity DONE (g74). NOT yet: the pieces below.
+2. XsS with hX: NOT started.
+3. hPreW / hPre_no_trace: NOT started (depends on XsS's queries).
+4. hSide check against fixNX3_le: DONE (g73, posted).
+5. Final theorem at SUV: NOT started.
+
+## Plan for the next session (replaces the session-41 plan)
+0. Root import of `OpnOLg` (committed after sred-g74) is built by the next gate (sred-g75).
+1. OUT-C (C), remaining pieces, in order (each a new file; check `ls | grep -i <name>` first):
+   a. `OpnOcS` (~450 lines): the AliveO twins at S (`StageOpen.AliveO.jso_outc_opA/opH/M` at `jsoPOR lrV2`,
+      `OutShS.pAG/pHG` = `rcPcsAtR lrV2 … O.lt` so `OpnInBS.rcPcsAtR_stage … rfl` gives `RkPcsAtL ogStage`; mask
+      `maskFieldR lrV2 tag S` via `RtIncLJ.rt_mask_trR`, `MaskOkL lrV2`); template `OpnIcS` (IN-C's).
+   b. `OpnDOS` (~100): `jsoDOS := OpnDS.ebDataS … (jsoPfI hl hq (pOS cfg)) (fun _ => jsoPsO …) (jsoAccO Vo hl p)
+      (fun _ => Vo.lay.logupSumClaim) 0 hr` and `jso_DOS_valid` (template `jso_DIS_valid` / `ProfO.jso_DO_valid`;
+      OUT-C has no endpoint, `hr` at rows `0`).
+   c. `OpnCvOS` (~150): the cover (`ClmO.jso_coverO` twin, as `OpnCvS.jso_coverIS`).
+   d. `OpnClOS` (~200): the good case (`ClmO.jso_clmO` twin at `cxS`, `OpnClS.ssh_AHAtG` / `ssh_MAtG`; conclusion
+      `SWOutF.JcsOpenOutOkG` at the stage prover's transcript, then at the window prover's via `TrO.jso_outOk_ext`'s
+      twin: the window prover's ops are the replay's prefix then more, J7c's `hopsO` form).
+   e. `OpnOXS` (~150): the OUT-C replay with its segment (`sOutRepXS`, twin of `OpnXS.sInRepXS`: output the decoded
+      OUT-C segment), its log = `sOutRepS`'s, bounded by `qROS`; the three `OpnXS.XOpS` events (`A`, `H`, `M` at rows
+      `pAG.rows`, `pHG.rows`, `2·S + 4`).
+   f. `OpnOutBS` (~400): `opnOC_mem` (on accepted runs: `logO_eqS`, the replay's run/ops on the trace via
+      `OutAgTS.sOutRepTS_agree_traceS` and `OutTwS`, cover, good case, extraction facts by `OpnXS.xokS_AH` / `xokS_M`),
+      `epsOutS := 3·u126 (qa + qROS) 2 + Σ bndB K qa qROS 56` (kinds by `BndOutS.bndOutS`), **`jcsOpenBndOutS`** at
+      the window prover, `Vo := voS cfg (sOfA … G).verdict`, `rA = 76`, `hdrO` J7c's; post for J7c's `XoutSdF`.
+2. Item 2 (XsS with hX), then item 3, as in the session-41 plan (unchanged).
+3. The unit lemmas for `epsInS` / `εO`, then the final theorem at SUV with `fixS3_final` (allowance `sQ3`, `sF3`).
