@@ -3631,3 +3631,70 @@ empty), root import in the next commit (built by the next gate).
    carry `TrOK lg b.tr` through `Batch`), `absTermOC`. `K_open ≠ kJ` from `NoTrJk.keySepJS`.
 2. `hdecI` at S; then `noTrace_PreOCS_B` at XsS with every premise discharged; post "NOTRACEC AT S DONE".
 3. Punch-list items, then the final theorem at SUV from `SWDry2.dry2_badSUV` (other lanes' items as named parameters).
+
+## Session 52 (the coordinator's order: xsS_tower, hdecI at S, NoTraceC at S, the punch-list items, the final theorem at SUV; mid-session: item 3b, the block D data)
+
+Merged `claude/seal-j7c` @ `c11d6e64d` (sj7c-g51: SWDry3, SWOthP, SWRepS) and `claude/seal-j7` @ `2d219162d` (sj7-g101..103,
+contains `claude/seal-j8` @ `5ec13058a`, sj8-g117); `claude/seal-j7b` already contained. No conflict. Gate sred-g103
+PASSED on the merged tree (2061 modules; built roots `d1169cfd0`, `0ed567d5f`).
+
+### Gated sred-g104: `RedTwP.lean`, `RedTwS.lean`, `RedDcI.lean` (items 1-3)
+Gate PASSED (2064 modules, AXIOMS OK 63097 decls; NONVACUITY OK 1329; out SHA-256 prefix `45621a453f5fa8f4`), commit
+`a808ac26a` (`git diff` empty), root import `2aaa4c51c` (built by sred-g105).
+- RedTwP: `trpN_jcOGuard`, `trpN_jcOBind`, **`trpN_repP`** (any `SrcSkip.RepP` replay of `OpOK` operations is an `NTq`
+  triple keeping `TrOK`), `trpN_repPO`, `trpN_repPT`, `jOps_trpN`, `trpN_nl`; `OpOK` of every rung's operation list
+  (`absOKs`, `foldOps_ok`, `idxOps_ok`, `drawsOps_ok`, `firstT0Ops_ok`, `firstStartOps_ok`, `blockT3Ops_ok`,
+  `laterT0Ops_ok`, `laterT3Ops_ok`); Merkle checks never 47 bytes (`authOC_nl`, `oldColsOC_nl`, `laterColsOC_nl`,
+  `baseColsOC_nl`); **`firstReplayOC_trpN`**, **`replayOC_trpN`**, **`verifyBaseOC_trpN`** (BASE's message/pads
+  length-checked before absorbing; fits `71 + 16·width`, `68 + 16·pads`), **`laterChainOC_trpN`**.
+- RedTwS: `firstDecodeOC_nl`, `bindBlockOC_trpN` (value fit `71 + 16·(|va|+|vh|)`), `contextOC_trpN`, `absTermOC_trpN`,
+  **`towerVerifyOC_trpN`** (any `BlockCfg` with `K_open ≠ kJ` and BASE fitting); at S `srcClaims_lenS`
+  (`|va|+|vh| = nT` on a passed `sc`), `blockKey_ne_joint`, `towerFitS`, **`xsS_tower`**, **`ntxBS`** (all 14 NTXB
+  fields at `XsS`, `kJ = cfg.P₀.jointKey`).
+- RedDcI: `LabOK`, **`labOK_inOps`** (no IN-C absorb label is 27 or 33 bytes, every segment), **`hdecIS`**, `hLJS`,
+  **`noTraceC_S`** (NoTraceC at S; premises `Lq < 2^64`, `2^20 ≤ Lq`, `hdom`, `hp`, all public). Posted "NOTRACEC AT S
+  DONE".
+
+### Gated sred-g105: `RedOq.lean`, `RedFin.lean` (item 4)
+Gate PASSED (2066 modules; NONVACUITY OK 1331; out SHA-256 prefix `39977ac72ec64a9e`), commit `752144167` (`git diff`
+empty), root import `35e3dcd5b` (built by sred-g106).
+- RedOq: `J7OthQ` (`SWOthP.J7OthP` minus `hU bV hv nV hnV hA hV`), **`J7OthQ.toP`** (`nV := Σ_w (ℓ+1)`, `hnV` from
+  `O.hℓ` via `CBFor2.chsW_fLen`).
+- RedFin: `hVS` (213 windows, `bVE2S + 213·(NRS+1) + 1 ≤ 2^63`), **`dry5_badSUV`** (`dry4_badSUV` with `hdom` first and
+  `hs`, `hL` from it; `kc := kcS …`; `ff := farFactsS_pin … hdom hp (HcanS.hcanS Lq cfg)`; `O := J7OthQ.toP O hU bVE2S
+  (vOCSE2S_bounded … decOutS_bounded) (aProj_bounded s0 hA0) hVS`).
+
+### Item 3b (block D data), started
+- RedMs (gate sred-g106 PASSED, 2067 modules, NONVACUITY OK 1332, out SHA-256 prefix `f34c3efb7db8e9db`; commit
+  `f7abf4892`, `git diff` empty; root import in the next commit, built by the next gate): `msXOf U Rm` (the functionals as Σ `mdot` on the rows), `hlinOf` (`hlin` by `rfl` for any
+  rows).
+- RD at S: J7's `BatRS.jcRJS (cfg.pubAt sJ).tags Lq h64 21 21 42 pos kr rows e Q` (salted `cxSR` extraction; `htieS`
+  uses it with `kr := (PS).G.k`, `rows := a.rows + h.rows`); to pin `kr = 7`, `e`, `Q` and check `(PS).G.k = 7`.
+- RmB at S: OPEN. `AsmJR.jcRmJ` reads v1's `Link.colsC` (unsalted): not usable at S (audit rule). Needs a salted
+  mask-row extraction (the mask's leaves at `cfg.P₀.stageTag`, `maskFieldOC lrV2OC … 23`), the twin of `cxSR` for `M`;
+  then `e2` (W2's radius) as J7's `jcRJS` `e`.
+
+### Classified premise list of `dry5_badSUV` (the final theorem's punch list)
+- Public (satisfiable at the deployed fixture / evaluated): `Lq`, `hL20`, `hL64`, `h64`, `hL2`, `R`, `hR`, `hWeights`,
+  `hIn`, `hOut`, `cfg`, `hp`, `hdom`, `hPV`, `hVV`, `hEF`, `hPv`, `hd0`, `hnI`, `U`, `hU`, `hbij`, `hK` (`K = GF(p²)`),
+  `qa`, `h1 : 1 ≤ qa`, `hqa : qa < 2^100`, `hA0 : A.Bounded qa` (adversary budget).
+- Block D data (item 3b): `RD` (J7's `jcRJS`), `RmB` (open), `msX := msXOf U RmB` (hlin by `rfl`), `e2`; `dBase rJ tJ rB
+  tB` (base data, J7c's dry-run inputs).
+- Other lanes, named parameters: J7c: `gS gB hgI hgL hgO hgK`, window head facts `hS hSi hB hBi hBT`, `hposN`, the five
+  window fields; J7: `O : J7OthQ` (incl. `hcFirst`), root pins `hcR hcT hcA hcP`; J7b: `co` at S (inside `dry2`'s type).
+- Discharged here: `kc`, `ff`, `hs`, `hL`, O's `hU bV hv nV hnV hA hV`, NoTraceC at S (`noTraceC_S`, for J7b's
+  transfer to PreOCS2).
+
+### Status of the brief's items
+1. `xsS_tower`: DONE (g104). 2. `hdecI` at S: DONE (g104). 3. NoTraceC at S: DONE (g104), posted.
+4. Punch list (O's seven, `kc`, `ff`): DONE (g105), posted. 3b: `hlin`/`msX` done (g106); `RD` to pin; `RmB`, `e2` OPEN.
+5. Final theorem at SUV: `dry5_badSUV` is the current form (a definition whose type is the theorem); the theorem with
+   3b and the other lanes' items as named parameters is NOT yet stated separately.
+
+## Plan for the next session (replaces the session-51 plan)
+0. Root import `35e3dcd5b` (RedOq, RedFin) was built by sred-g106; RedMs's root import is built by the next gate.
+1. Item 3b: S's salted mask-row table `RmS` (the `M` twin of `BatRX.cxSR`: leaves at `cfg.P₀.stageTag`, 23 slots, width
+   512), `msX := msXOf U RmS`, `RD := BatRS.jcRJS … 7 rows e Q` with `kr = 7` checked against `(PS).G.k`, `e2`; ask J7
+   for the mask extraction if it has one.
+2. `dry6_badSUV`: `dry5_badSUV` at those data; then the final theorem at SUV with the other lanes' items as named
+   parameters and each remaining premise shown satisfiable.
