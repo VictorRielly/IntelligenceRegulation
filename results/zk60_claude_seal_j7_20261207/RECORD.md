@@ -3077,3 +3077,65 @@ sred-g99). No conflict. The main line: nothing new.
 1. `blockRun_srcG`, `acc_traceG`, then `hsrc`/`hva`/`hvh` at S from `runC_S` + `recT_SE2`.
 2. `hd`/`hd1`/`hr` at `Bk` (the trace's tower acceptance `Bk.htower` at `jBlockTowerG` decodes and binds), `hg`.
 3. Assemble `towHd_termSW` at S (all premises), then `FstBatS`'s other conjuncts; READY post; item 4.
+
+## Session 49
+
+Merged: `claude/seal-red` @ `d1169cfd0` (RedSl, RedSt sred-g101), `claude/seal-j7c` @ `c11d6e64d` (SWDry3, SWOthP,
+SWRepS sj7c-g51; carries `claude/seal-j7b` @ `6ea584e46`: SBPq, SBCz2, SBCoT, SBCzS), `claude/seal-j8` @ `5ec13058a`
+(SiteAtJ sj8-g117). No conflict. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `eb2685fb6` | `JRunSoundClosure/BatSrcT.lean`, `JRunSoundClosure/BatSrcS.lean` | sj7-g104 PASSED (2,144 source modules; AXIOMS OK, 2,062 in scope; also built root `05714a5ad` BatPr) | `3cc8081ee3364ec7c686ca01ade921a33fdb837d67b5237e5c59c16d2cffe88c` |
+| `4d004fd74` | root imports of BatSrcT, BatSrcS | built in sj7-g105 | |
+| `d87b44e84` | `JRunSoundClosure/BatTwT.lean`, `JRunSoundClosure/BatTwH.lean` | sj7-g105 PASSED (2,146 source modules; AXIOMS OK, 2,064 in scope; NONVACUITY OK 1,329; also built root `4d004fd74`) | `852455f63f62a2bdcc0e62f1d7566fdf5c33774a0eca8ec88535d1cce78918c0` |
+| `41b2ad0e1` | root imports of BatTwT, BatTwH | builds in the next gate | |
+
+### Item 1 DONE: `hsrc` / `hva` / `hvh` / `haR` / `hhR` at S on every trace (`BatSrcT`, `BatSrcS`, sj7-g104). NO FINDING.
+
+* **`BatSrcT.blockRun_srcG`** (the draft, gated): the accepted stage's `srcEval` value is `Bk.sc.1`.
+* **`BatSrcT.acc_traceG`**: a `JAccWG` at an output whose core is `Bk.fr.1` and whose header operations replay to
+  `R.absorbStage k tr` has `acc.claims.a/h = Bk.acc.claims.a/h` (same `slotsLoop` at the same `jBga` / `jHdr`;
+  premises `hP`, `hsA`, `hsH`). **`hdr_traceG`**: `Bk.sc.1 = sc`, `Bk.sc.2.1 = acc.claims.a.map value`, `Bk.sc.2.2 =
+  acc.claims.h.map value ++ [0]`, roots agree. **`stage_trG`**, **`hdr_passG`**: the same on a trace at block `k`'s
+  pass output `((preOpsG k ++ jStageOps k, fr.2), fr.1)`.
+* **`BatSrcS.out_S`** (`(b4SSw .. k).A.run G` IS that output: `b4SSw_run`, `passRep_S`), **`hdrT_S`**: the five
+  header equations at `o := RDRc.oRC ((b4SSw .. k).A.run G) acc pv sc ex d`, for every `T : TrGS .. Pr G`, any first
+  rung `fR`. Premises `hhf`, `hw`, `hsc` (run facts).
+
+### Items 2-3 (part): `towHd_termSW` at S with every premise but `hg` (`BatTwT`, `BatTwH`, sj7-g105). NO FINDING.
+
+* **`BatTwT.tow_runG`** (generic): at an accepted stage `Bk` (tower `jBlockTowerG … (F.fH ..)`): `Bk.fr.2 = some
+  Bk.proof`, the generic tower verifier accepts at `Bk.tM`, the recording decode returns `(fp, tail)` and agrees with
+  `decodeTower` at `F.fH`'s decode, the recording bind returns. **`tM_traceG`**: `Bk.tM` is the fresh replay of
+  `preOpsG k ++ (jStageOps k ++ jcPreOps J mS k Bk.fr)`.
+* **`BatTwH.towHd_SX`**: at the PIN (`m2 = 69`, `wB = 551`, `cnt = cntBS cfg k`), `pr := prMS cfg sJ k hk (b4SSw ..
+  k).jp rfl`, `o := oRC .. sc (exS G) dfl`, the FINAL pass `vOCSE2 ..`: `∃ pk, cfg.key = some pk ∧ ∀ tgt pt gens,
+  TowVR … → TowHd … (rungHdG … (vOCSE2 ..).run G)`, i.e. `FstBatS`'s `hTow` at S. Discharged: `hgate` (`gate_SE2`),
+  `hrec0` (`recT_SE2`), `hcap` (`156 ≤ 1551` via `runC_S`'s `wT` and `hdrT_S`), `hd`/`hr`/`hv` (`tow_runG`),
+  `hd1`/`hdec` (`runC_S`'s decode conjunct at the stage's bytes), the five header equations (`hdrT_S`), `htM`
+  (`tM_traceG`, `vSJ_recS`), `hwT`/`hpk`/`hsq`/`hwB` (`runC_S`; its `sc` is `hsc`'s by `srcEval` determinism), `hm2`
+  (`idx69 : idxCnt 275 275 = 69`). The block's own `JAccWG` replaced `rec0Hdr_SE2`'s existential decomposition: every
+  object is the trace's `Bk`.
+* Remaining premises of `towHd_SX`: **`hg` (OPEN)**, `h64W` (S's window constants, J7c's `cInS`/`gOS`), `hks`, and
+  the standing choices `hd0`, `h0`, `hs`, `hL`, `hhf`; `hw` / `hsc` come from the run (`evFirstG`, `runC_S`).
+
+### Not done this session (status)
+
+* **`hg`** (head-count prefix of the `.first` heads, `sHd = sEnt = 1`, `mH = mHS P = 581`, cap `nH`): plan: from the
+  acceptance's `TowVR` triple (`BatRA`), `BatRecT.termT_tow` gives `towStps` ops as a prefix of the record; show
+  `|nHeads (towStps ..)| = mHS P` exactly (refine `WinSWf.hm_S`'s `≤`), so `(runHd rec).take mH` is the lifted
+  `nHeads (towStps ..)`; then count items: the first head (parent absorb) has one item, and the total is a constant
+  of `towStps` (va 111, vh 45, cols 275, k 7), which fixes the pin `nH`. `nH` is a free parameter of `hdwF` (my pin,
+  item 5); `hg` is a run fact, not a conclusion.
+* `hd0` at the READY statement: instantiate `d0 := SBHs2.d0F b` (any `b`), `hd0 := d0F_hd0`.
+* `FstBatS`'s other conjuncts at S on accepted runs (bind heads at `Z`: `BatFz`; message chain; `i0J`, `aT`, `a₃`;
+  the `JAccWG`/`mapShieldClaims`/first-rung/static conjuncts from `runC_S`, `BatSG.jSegS_geo`), `hBatX`, the READY
+  post, the `gS`/`gB`/`chs` pins and `hcIO_SE2F`'s window inputs: not started.
+
+## Plan for the next session
+
+1. `hg` at S as above (exact head count of `towStps`, item count, pin `nH`).
+2. `hBatX`: `FstBatS` at S at `o := oRC ..` from `runC_S`, `towHd_SX`, `BatFz`/`RDFz` bind-heads, the message chain;
+   with the trace from `RA` (`accept_trace` through `runAcc_aF`); `d0 := d0F`.
+3. "J7 HCFIRST AT S READY" with `hcFirst_SX`'s statement and classified premises; then item 5.
