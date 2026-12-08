@@ -2445,3 +2445,52 @@ at verdict `0`) with `jIncPart` equal at every verdict (`rc_outcV_geom`, `rc_sha
 `Stages.RunRd.jcsr_outC_ok`); (5) the decoder's shape on `T.outSeg` (`OutWire.decodeJointOut_spec` →
 `decodeStage (gOut V)` → `RunPvO.jcspo_dec_shape`, `CoreShape` → `SlotsShape` and the group counts). Estimate 300-450
 lines, one session.
+
+### sred-g58: `JRunSoundClosure/OutShS.lean` (item 1 (d): OUT-C's datum shape at S)
+
+Gate sred-g58 PASSED (NONVACUITY OK 953, AXIOMS OK 1686 modules / 56,981 declarations; output SHA-256
+`1d9bbad974f97924fd9ed015b53d6e055f74c44992c9385d39980b8f8980b4ad`; it also built root import `dad66f70e`), commit
+`421518ba0`, root import `81501f130` (built by the next gate).
+
+- Generic in the leaf rule: `JsoPcsAR`, `JsoPcsHR` (`PcsOkLJ.RtPcsL lr` at OUT-C's `A`/`H` verifiers), `jsoPOR` (twin of
+  `ProfO.jsoPO`), **`jso_outc_partOkR`** (twin of `ProfO.jso_outc_partOk`: `M` by `RtIncLJ.rt_mask_trR`, openings by
+  `RtPcsL.tr`); `stagePub_outCS` (the installed stage record's accepted OUT-C step is an accepted `jOutcVerify`).
+- S's OUT-C verifier form `voG tag O geo v` (`LeafRuleExec.outcVAtR lrV2 … (rcVerdict O v) (shdP_outcGeo …) shdP_stgDim
+  R13.blkDim 27 2 2 256 256`), contracts `pAG`/`pHG` (`rcPcsAtR lrV2 … O.lt 2 256`), `pOG`, **`pO_eqG`** (the part is
+  verdict-free; proved at an abstract base `O` through `rc_outcLay_verdict`, `rc_outcDraws_verdict` — `rfl` on S's
+  concrete data timed out); at S `oPubS`, `voS`, `pubAt_outputS` (`rfl`), `h15S`, **`pOS cfg`** (statement-free OUT-C
+  part: `M` count 8, claim counts 29/10, groups `outcAGroups`/`outcHGroups`).
+- **`hOutS`**: on every trace `T` of S, `RtPartOk Lq (jIncPart (pOS cfg)) (rtOutcData (cfg.pubAt s).output T.outSeg)`
+  (from `T.houtC`; decoder shape via `T.hdecOut`, `OutWire.decodeJointOut_spec`, `RunPvO.jcspo_dec_shape`; counts and
+  slot bounds from the generic `rc_outcSlots_counts`, `rc_outcBounds`, `rc_outcGeom_gt`).
+- **`sOutRepTS_agree_traceS`**: ITEM 1 DONE AT S: for every trace `T` of S, `(sOutRepTS Lq cfg sJ s d0 (pOS cfg) (hlS cfg sJ)
+  (hqS cfg sJ) (segs G)).runLog G = (sOutRepS Lq cfg sJ s d0 (pOS cfg) (segs G)).runLog G`; premises `hhf` (public,
+  `FarDepSJ.hhf_of_pinS`), `hL20`.
+
+Audit ("at S"): `voS` is `(cfg.pubAt s).output` by `rfl` (rule `lrV2`: `maskFieldR lrV2`, `pcsAtR lrV2`); the decoder is
+S's `runStepsR lrV2` `decodeOut` (`expandOutR lrV2`); no v1 `maskField`/`pcsAt` in any S statement (the generic v1
+lemmas used read only `bp`/`geom`/`lay`, which `outcVAtR` shares with `outcVAt`). No premise carries a conclusion;
+nothing FOR VICTOR (constant unchanged).
+
+Remaining public fact for using `sOutRepTS_hoff` at `(hlS, hqS, pOS)`: `hP0` (`Pad (hlS) (hqS) Lq (clsHdrOf …)`, i.e.
+`8 + hqS ≤ hlS` and the header's fit by `hhf`; arithmetic: each part's squeezes are at most its operations) and `hps`
+(`(jIncPart (pOS cfg)).preSq ≤ .pre`, from `pOS`'s single phase `11 + shapeLen` vs `2 + shapeSq`). Not yet stated.
+
+### Status of the brief's items
+
+1. Agreement at S: DONE (a)-(d). `OutShS.sOutRepTS_agree_traceS` (premises `hhf` public, `hL20`). `hP0`/`hps` at
+   `(hlS, hqS, pOS)`: public arithmetic facts, not yet stated (see above).
+2. Step (c): NOT started (`OpnIS` (A)-(C) as posted, then BndO with `prob_le_bind` at `sInRepTS` (`nX = 2`) and
+   `sOutRepTS` (`nX = 56`) at the profile `jsoPfI (hlS) (hqS) (pOS)`, agreement from `RepTwIT.sInRepTS_agree_trace`
+   and `OutShS.sOutRepTS_agree_traceS`). Note for (c): the twins take a FIXED statement `s`; at the final theorem the
+   statement is the prover's `(P.run G).1`; the event must be split per statement or the twins read at `aF` families.
+3. Final theorem at SUV: NOT started (`DeployedV2V` not announced gated).
+
+## Plan for the next session (replaces the session-34 plan)
+
+0. Root import of `OutShS` (`81501f130`) is built by the next gate (sred-g59).
+1. `hP0`, `hps` at `(hlS cfg sJ, hqS cfg sJ, pOS cfg)` (arithmetic: squeezes ≤ operations per part and per block;
+   `pOS`'s `2 + shapeSq ≤ 11 + shapeLen`).
+2. Step (c): `OpnIS` (A)-(C) as posted (post any type change first), then BndO at the twins.
+3. The final theorem at SUV with `FixNXS.fixNX_le`, verdict conjunct from `DeployedV2V` (ii), or over an abstract
+   verify with (ii) as a parameter if it is still missing.
