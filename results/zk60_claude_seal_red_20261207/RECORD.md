@@ -3698,3 +3698,55 @@ empty), root import `35e3dcd5b` (built by sred-g106).
    for the mask extraction if it has one.
 2. `dry6_badSUV`: `dry5_badSUV` at those data; then the final theorem at SUV with the other lanes' items as named
    parameters and each remaining premise shown satisfiable.
+
+## Session 53 (the coordinator's order: salted RmS, RD at kr = 7 and e2, dry6 with the 3b data, the final theorem at SUV; mid-session: use J7's BatHgS.gk7)
+
+Merged `claude/seal-j7b` @ `c60fa1618` (contains `claude/seal-j7c` @ `008e580d4`, `claude/seal-j8` @ `c9d00c44d`) and
+`claude/seal-j7` @ `bd70f6cb1` (sj7-g106 `BatHgS.gk7`; J7c sj7c-g55 `SWRepA`/`SWRepB`). No conflict; no existing Lean
+file changed.
+
+### Item 1 (salted `RmS`): already supplied by J7b
+J7b's `SBPo3.RmS U tag Lq h64 := fun _ cu rt => Link.mRowX U 23 (colsG (cxS tag Lq h64) 23 cu.2.1 rt.2.1)` (gated
+sj7b-g19) is the `M` twin of `cxSR`: the salted extraction `SWExt.cxS` at depth 12, `2·23 + 4` words. With
+`msX := SBFm.msXS U cfg.P₀.stageTag Lq h64` (the instance's `M` semantics, the form `SBFm.hcM_SS`'s `hmsX` asks) and
+`hlin := SBPo3.hlinS`. `RedMs.msXOf` is not used at S (kept; harmless).
+
+### Gated sred-g107: `RedPn.lean`, `RedFx.lean` (items 2-4)
+Gate PASSED (2170 source modules; AXIOMS OK 2086 modules / 63460 decls; NONVACUITY OK 1353; out SHA-256 prefix
+`9ecf279bb83d87a6`; also built root `09fc6a48d`), commit `bdc2e53d1` (`git diff` empty), root import `ababfd9eb`
+(root `lake build ZK60Formal` already OK, sred-b109).
+- RedPn: `jSegS_rows` (`G.a.rows + G.h.rows = 76`), `jSegS_k` (= J7's `BatHgS.gk7`), **`rdS tags Lq h64 : JcRD Lq 7
+  (Fin (2^20+275)) (Fin (2^21)) := BatRS.jcRJS tags Lq h64 21 21 42 (fun j => j) 7 76 524150 256`**, `rdS_e` (= the
+  installed `firstRungV2.radius`), `rdS_he` (`jcRJS_atG_src`'s radius premise), **`e2S := w2V2.radius`** (`= 114619`,
+  `e2S_ud`: inside unique decoding), **`hL2S`**. `Q = 256` is the shield block layout's; the claim semantics does not
+  depend on `Q` (pad columns weigh `0`, `Link.cwK`).
+- RedFx: **`dry6_badSUV`** = J7c's `SWRepB.dry5_badSUV` (O at the pass's own listings, J7c-pos1 fixed) with `hs`, `hL`,
+  `kc`, `ff`, O's seven fields (`RedOq.J7OthQ.toP`), `RD := rdS (cfg.pubAt sJ0).tags Lq h64`, `Rm := RmS`,
+  `msX := msXS` (both at `cfg.P₀.stageTag`), `hlin := hlinS`, `hL2 := hL2S hL20`, `e2 := e2S`; **`soundSUV : type_of%
+  @dry6_badSUV`** (the final theorem at SUV, a theorem); **`kSatS`** (`GF[u]/(u²−7)` meets `hU`, `hbij`, `hK`);
+  **`pubSatSUV`** (every public premise together at `Lq = 2^20`, `jZeroRun`, `jDeployedConfigS jZeroRun`, `qa = 1`,
+  the adversary returning at once).
+
+### Classified premise list of `soundSUV`
+- Public, all satisfiable together (`pubSatSUV`): `Lq hL20 hL64 h64`, `R hR hWeights hIn hOut`, `cfg hp hdom hPV hVV
+  hEF hPv hio`, `d0 hd0` (any source), `o0 h0` (any core), `nI hnI`, `K U hU hbij hK`; free: statements `sJ0 s0`, coin
+  values `dBase rJ tJ rB tB`.
+- Adversary budget: `qa h1 hqa A hA0`.
+- J7: `O : RedOq.J7OthQ …` (incl. `hcFirst`, at `RD := rdS`), root pins `hcR hcT hcA hcP`, `hcIO_SE2F`'s window inputs
+  `o Zh sH eI sk εmax hoff hWr hw hok`.
+- J7c: `gS gB hgI hgL hgO hgK`, head facts `hS hSi hB hBi hBT`, `hposN`, `hFn` (new in SWRepB), the five window fields
+  `hcLaterF hcMF hcScF hcRelF hcLkF`.
+- J7b: `co`.
+- Discharged here: `hs hL kc ff`, O's `hU bV hv nV hnV hA hV`, `RD Rm msX hlin hL2 e2`.
+- Note for J7: `BatSI.htieS` is stated at `RD := jcRJS … (PS).G.k ((PS).G.a.rows + (PS).G.h.rows) e Q`; at `soundSUV`
+  the RD is `rdS` (literal `7`, `76`, `e = 524150`, `Q = 256`); `RedPn.jSegS_k` / `jSegS_rows` give the equalities.
+
+### Status of the brief's items
+1. Salted `RmS`: DONE (J7b's `SBPo3.RmS`). 2. `RD` at `kr = 7`, `e2`: DONE (g107). 3. `dry6` with 3b: DONE (g107).
+4. Final theorem at SUV: `soundSUV` stated (g107), public premises satisfiable together (`pubSatSUV`); other lanes'
+   items are named parameters (list above).
+
+## Plan for the next session (replaces the session-52 plan)
+0. Root imports of RedPn, RedFx (`ababfd9eb`) already built (sred-b109); the next gate re-checks them.
+1. Follow the other lanes' deliveries (J7 hcFirst READY at `rdS`; J7c window fields, `hFn`; J7b `co`) and plug each into
+   `soundSUV` as it lands (a `dry7` with the delivered fields applied), re-running `pubSatSUV`.
