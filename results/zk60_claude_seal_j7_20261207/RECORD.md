@@ -2709,3 +2709,59 @@ SWIo4/SWIoS (`hcIO_SS4`, gated sj7c-g39), SWLkG, SWSdS). Clean merge. The main l
 2. `GdLen`, `MsgIn` at S from `hdwF` / `hdBF`.
 3. The block reader `childXH` and block `hF` on `LaterFactsESG` (log of `(b4SSw .. k).A`).
 4. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
+
+## Session 43
+
+Merged: `claude/seal-j7b` @ `cfbe385f5` (SBHrC, SBXr, SBRz/SBXz, SBRb; contains `claude/seal-red` @ `f2b116903`
+NoTrG/NoTrK/NoTrS and `claude/seal-j8` @ `893661352` FreshSlotJ), then `claude/seal-j7c` @ `af6fc9afd` (SWDryO, SWDry,
+WinSGnI, gated sj7c-g42; red's NoTrP). Clean merges. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `94f674fcb` | `JRunSoundClosure/RDPb.lean` | sj7-g92 PASSED (AXIOMS OK, 1,990 modules in scope; NONVACUITY OK 1,255; also built BatIo root `7265c74f8`) | `8c71a48cc9c801fab77eedd93d6c7fcb742e2f1d3d0298d122f0f233c696849c` |
+| `06f5970a3` | root import of RDPb | builds in the next gate | |
+
+### Coordinator rulings M2-M4 (15:29:50Z) acknowledged (posted 15:32Z)
+
+* M3: `BatIo.hwIO_BJ` and `BatWB.gBJS` are generic in `gS`; the final family is stated at `gS := SWDry.gSS gc`.
+* M4: `hcFirst` will conclude `Xw (.inr (k, .first))` = `SWDry.XwFin`'s `xFS` at BatPin's objects (`AfS Lq cfg sJ0 d0 o0
+  (aProj s0 A)`, `rAS`, `rHS`, `VfS`, `absOfS`, tags `(cfg.pubAt sJ0).tags`), `P0 = aProj s0 A`.
+* M2: re-check `hwIO_BJ` against the restated (prefix) `hcIO_SS4` when the IN-C/IO lane posts it.
+
+### Item 1, run record DONE: `hfit` at every oracle (`RDPb`, gated sj7-g92). NO FINDING.
+
+* **`rtPart_fitD`** (generic): a run part's operations fit `Lq ≥ 2^20` when the part before `M` fits and every absorbed
+  vector has at most `2^15` words; no acceptance used.
+* **`rdCloses_vec`**, **`decodeStage_vec`**, **`headD_vec`**: every close `decodeStage` returns has its `Dim`'s vector
+  length (`Block.rdHiding_ok`); the endpoint opening `closes.headD ozk0` then has vectors of at most `2^15` words.
+* **`spLoopF_fitP`**, **`vSingOCF_fitP`**, **`vOCJsTG_fitP`**: every op of the pass's record satisfies a predicate when
+  the header, `bind_root`, every decoded IN-C segment's ops and every decoded frame's block computation do.
+* At S: **`inS_fit`** (JInSeg's core shape, `icsDS`'s slot bounds, the endpoint close at `shdP_epDim` = 512 words via
+  `HcanS`'s decode path), **`blkS_fit`** (`jDecFrame_core`, `jPkR_geomL`, `jPkR_maskVec`, source values 111/45 via
+  `jcSrcOC_len`), **`outS_fit`** (`decodeJointOut_spec`, `jcspo_dec_shape` at `gOut`, `rc_outcBounds`; OUT-C has no
+  close), **`vOCS_fit`**, **`opsE_fitS`**, **`hfit_SR`**: every item of `SWPassE.opsE` (the run chain's ops at
+  `vOCSE` / `vOCSE2`) is `NIt.Fits (fun _ => false) Lq (.std key it)`, every key, input and oracle.
+* Premises: `hL20`, `hL64`, `hd0` (met by `SBHs2.d0F`), `hhf` (met at S's pinned header by `FarDepSJ.hhf_of_pinS`).
+  Constant unchanged. With `RDPa.hpar_S` this closes RepSRoot's `(hpar, hfit)` for the run record.
+
+### Not done this session (status)
+
+* Item 1, tower records: `hpar` / `hfit` at the tower rule for `out.2.getD k []`. Not started in Lean. Plan: a
+  RecB-style twin of `RDTw` ("every recorded op satisfies `P`": `RecF A P := ∀ G, ∀ op ∈ (A.run G).2, P op`, with the
+  same combinators `wRet/wLift/wBind/wOBind/wOGuard/wOps`), primitives per absorb site (TwPrim `jcAbOCT` fold rounds
+  `2` Fp2, draws labels; TwRung base: `p.msg`/`p.pads` absorbed only after `wOGuard (p.msg.length = s.width ∧
+  p.pads.length = s.pads)`; later/first start ops from public geometry and digests). Expected NO finding for `hfit`
+  (each absorbed vector's length is guarded before it is recorded); `hpar` at the tower rule needs the refused-rung
+  prefix check (see session 41 plan).
+* Items 2 (GdLen, MsgIn at S), 3 (block reader `childXH` / block `hF` on `LaterFactsESG`), 4 (READY post; J7b's six
+  block window fields and block D fields): not started. All must be stated at the FINAL instance (vOCSE2, ApSE2,
+  aProj s0 A) per the 15:29Z general rule.
+
+## Plan for the next session
+
+1. Tower records' `hfit` (RecF twin of RDTw) and `hpar` at the tower rule; FINDING if a refused rung's prefix does not
+   parse.
+2. `GdLen`, `MsgIn` at S (final instance) from `hdwF` / `hdBF`.
+3. The block reader `childXH` and block `hF` on `LaterFactsESG` (log of `(b4SSw .. k).A`).
+4. "J7 HCFIRST AT S READY" (concluding at XwFin's xFS, M4; gS := SWDry.gSS gc, M3); J7b's six block window fields and
+   block D fields; re-check `hwIO_BJ` against the restated `hcIO_SS4` (M2).

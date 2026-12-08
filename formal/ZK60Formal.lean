@@ -1919,6 +1919,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPin
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDTw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDPa
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatIo
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDPb
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
@@ -2019,5 +2020,13 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RootPw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrJk
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrM
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDry
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWIoP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBNs
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshOpenJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncSJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshBlkSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPw
