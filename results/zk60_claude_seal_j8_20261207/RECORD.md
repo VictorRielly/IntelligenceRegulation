@@ -1876,3 +1876,183 @@ source, given the cursor's agreement, `pairs.next < sites`, canonical challenges
 4. Item 6: J7's replay listings.
 
 - Session 27: `8365961da` + root `6873ba6f6` (sj8-g68); `8b19a2f09` + root `0a5bbffde` (sj8-g69).
+
+## Session 28
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait. `DeployedV2V` not yet announced
+gated on the log.
+
+### Item 5, joint part: the restated joint field PROVED (gated)
+
+`cd24859cf` (+ root `c90a25183`); sj8-g70 PASSED (1,529 source modules, AXIOMS OK 1,444 modules / 50,922 declarations,
+712 NV witnesses; zk_sj8-g70.out SHA-256 `d73dd49446c7f444…`).
+
+`JointSiteTrueJ` (leaf-independent): `jointCommit_data` (the joint commitment holds `filled.map fromBase`),
+`dataTerm_sum`, `maskTerm_sum`, **`site_sum`** (the three projected terms of a true record collect its value),
+`fillD_toK`, **`site_dotJ`**, `projectWide_some`, `site_facts`, **`census_towerTrue`** (a full, invariant, true census
+gives `TowerClaimsTrue` on J's source), **`census_sitesWF`** (a full invariant census gives `SitesWellFormed`; no truth
+needed).
+
+`JointLoopTrueJ` (stage-generic): `slot_es_canon`, `push_site_ok`, **`push_true2`** (`push_true` with every canonicity
+premise discharged: challenges from the slot's own check, the point from the census push's check, the pair from the
+filled words), `selCount`, `advance_true`, **`loop_trueJ`** (any stage's `proveLoop` keeps pair agreement and census
+truth; the census grows by `selCount`), `CensusTrueJ`, **`JointClaimsJ`** (the restated field: `TowerClaimsJ.jointClaims`
+plus the hypothesis `CensusTrueJ s census`), `selCount_outC`, **`jointClaims_of`** (`JointClaimsJ` from
+`JointCoinsOk s`, a sampler fact). The push-truth premises of the session-27 plan (canonical challenges, point, pair,
+cursor agreement) are all discharged inside; none remains.
+
+### Item 5, joint part: the `StateReady` twin (gated)
+
+`f73db48a1` (+ root `b73271c6b`); sj8-g71 PASSED (1,530 source modules, AXIOMS OK 1,445 modules / 50,941 declarations,
+713 NV witnesses; zk_sj8-g71.out SHA-256 `b54536284a6b2bba…`).
+
+`CensusReadyJ`: `CensusTrueAt`; `inc_local_true`, `block_local_true`, `outc_local_true` (each stage's local endpoint
+returns a true census from a true one; OUT-C through `InstalledCover28OutC.outc_ok_inv`, since unfolding `outc` with
+`simp` hit kernel deep recursion at about 20 GiB in a draft); **`makePlan_step_censusTrue`** (generic in the
+algorithms `A`, so it serves the leaf-rule twins); **`StateReadyT`** (`StateReady` and census truth);
+**`makePlan_step_preserves_stateReadyT`**; `RunReadyT`, `startOf_stateReadyT` (empty census at the start),
+**`stateReadyT_reachable`**, **`censusTrue_reachable`** (every reachable state of the installed plan, keyed entry
+transcript, `JointCoinsOk s`: `CensusTrueJ s st.joint.census`).
+
+FINDING 11 note (per the coordinator's answer): the v1 statements whose premise was unsatisfiable are
+`SealedFactsS.TowerClaimsJ.jointClaims` / `HonestTowerFacts.TowerFactsJ.jointClaims` and every theorem taking them
+(`SealedFactsS.jDeployed_complete_S2`, `CursorPinsJ.jDeployed_complete_G4`, the v1 chain through `TowerFactsJ`); the
+note is in the docstrings of `JointLoopTrueJ` and `TowerClaimsTJ`; the coordinator edits the v1 docstrings at the batch
+merge.
+
+### Status of the joint part
+
+DONE at the generic level: the restated field (`JointClaimsJ`) holds from `JointCoinsOk`, the census truth it needs
+holds at every reachable state, and the twin invariant is preserved at the `makePlan` level. What item 5 still owes on
+it: the OUT-C covers restated at S take `JointClaimsJ` (+ the block field) instead of `TowerFactsJ.jointClaims`, and
+pass `censusTrue_reachable` (or the twin's field) at the OUT-C state.
+
+### Item 5, joint part: the restated tower claim facts SATISFIED at the honest sample (gated)
+
+`52c55815f` (+ root `b088e9a89`); sj8-g72 PASSED (1,531 source modules, AXIOMS OK 1,446 modules / 50,952 declarations,
+714 NV witnesses; zk_sj8-g72.out SHA-256 `4bbeee83b40d8e63…`).
+
+`TowerClaimsRestJ`: **`TowerClaimsTJ`** (joint field `JointClaimsJ`, block field
+`BlkClaimsJ`, the same text as `TowerClaimsJ.blkClaims`); **`towerClaimsTJ_dSample`** (it HOLDS at `dInst` / `dSample`
+from `BasePadsOk dBase` and the run shape only: `jointClaims_of` + `dSample_jointCoins`, `blkClaims_dSample`);
+**`censusTrue_dSample`** (every reachable producer state at `dSample`, keyed entry transcript, has a true census). Both
+at v1's deployed sample; the S instance follows once item 5 fixes S's sample (the facts used, `JointCoinsOk` and the
+run shape, are leaf-independent). Premise classification: `BasePadsOk dBase` public; `JointCoinsOk` sampler (derived);
+nothing else.
+
+### Plan (after session 28)
+
+1. Item 5 per ruling (a) and the session-26 notes, now carrying the joint part:
+   a. inventory of the covers reading `TowerFactsJ` (`OutCover{B,G,GC,GR}`, `BlkCover{K,GK,GKC,GKR}`,
+      `SealedCover{B,G,GC,GR}`, `SealedFresh{B,S}`, `SampledCoinsJ`, `BlockCommitJ`) by what they read of the receipt;
+   b. restate the OUT-C cover over `shieldReceiptRC lr` with `TowerClaimsTJ` + the coin / commit fields in place of
+      `TowerFactsJ`, and `CensusReadyJ.censusTrue_reachable` (or `RunReadyT`) at the OUT-C state for the census-truth
+      hypothesis;
+   c. the rest of the session-26 list: `jBlkTabBad` charged to the block α site, honest openings at every `lr` (not via
+      `cfg.P₀.checkOpening`), the `shieldReceipt_irrel_ready` twin at `lrV2` (no budget from `cfg.localReadyAt`),
+      `JConfigPins` at S (`128` / `130`), S's objects throughout.
+2. The final theorem at SV (when `DeployedV2V` is announced gated): premise list classified, each premise shown
+   satisfiable at the honest sample, non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 28: `cd24859cf` + root `c90a25183` (sj8-g70); `f73db48a1` + root `b73271c6b` (sj8-g71); `52c55815f` + root
+  `b088e9a89` (sj8-g72).
+
+## Session 29
+
+Main line merged at start (already up to date). `DeployedV2V` not yet announced gated on the log. Disk 42-43 GiB free;
+no wait.
+
+### Item 5, S's objects (checklist 5 and 6; gated)
+
+`d86dbe7d4` (+ root `661f5396b`); sj8-g73 PASSED (1,532 source modules, AXIOMS OK 1,447 modules / 50,991 declarations,
+NONVACUITY OK 715 owned; zk_sj8-g73.out SHA-256 `fd0011fa4f3f298a…`).
+
+`SampleSJ`: **`dStmtS`**, **`dInstS`**, **`dT0R`**, **`dSampleS`** (the v2 prover's statement with `honestRootS`, its
+instance, start transcript and sample at `jInstallFullSaltedDrawsS dBase cs`); **`proveS_snd`** / `proveS_fst` (the
+v2 prover's receipt is `shieldReceiptRC lrV2` at exactly these objects); `idealBaseWords_length` / `_canon`,
+**`basePadsOk_S`**, **`blockPadsOk_S`**, **`dSampleS_jointCoins`** (at S the source pads are coins, so `BasePadsOk`,
+`BlockPadsOk` and `JointCoinsOk` hold at S's draws with NO premise: v1's public premises `BasePadsOk dBase` /
+`BlockPadsOk dBase` disappear); **`JConfigPinsS`** (CFG-1 at `128` / `130`), `shieldInstanceOk_SS`,
+**`installedSampleOk_SS`**; **`tokenRoot_S`** (S's token root is the `rootOfR lrV2` root of S's sample token table).
+Hazard met: `rfl` (and `rw` closing by `rfl`) on `List.drop (shpAV2.rows * shpAV2.pads) _` against the draws' `hPads`
+field hit max recursion (the kernel unfolds `List.drop` on the literal); `dsimp only [jInstallFullSaltedDrawsS,
+jInstallSourcePads]` and a generic `take_drop_facts` avoid it.
+
+### Item 5, the refusal frame at any leaf rule (gated)
+
+`8a9f4c586` (+ root `a63232ac0`); sj8-g74 PASSED (1,533 source modules, AXIOMS OK 1,448 modules / 51,037 declarations,
+NONVACUITY OK 716 owned; zk_sj8-g74.out SHA-256 `e92a1993435ce9e1…`).
+
+`RefusalFrameRJ` (generic in `lr` and in the boundary invariant `Inv`): **`shieldReceiptRC_irrel_ready`** (checklist
+4: no budget from `cfg.localReadyAt`), `startOfRC`, `shieldTraceRC_eq`, **`TraceReachableRC`**,
+`traceReachableRC_unique`, `InstalledLocalCoverRC`, **`installedLocalReadyRC`**, `releasePartsRC`, **`StepInv`**,
+**`ready_of_startRC`**, **`release_refusal_coverRC`** (refusal of `shieldReceiptRC lr` on a ready start fires an event
+of the 28 parts, given `hAcc`: the leaf-rule verifier accepts the completed honest trace's frames, the honest-acceptance
+obligation of checklist 3; an interface input, not a final premise).
+
+### Item 5, transcript keys at any leaf rule (gated)
+
+`d46e0e8f5` (+ root `db2e7a980`); sj8-g75 PASSED (1,534 source modules, AXIOMS OK 1,449 modules / 51,046 declarations,
+NONVACUITY OK 717 owned; zk_sj8-g75.out SHA-256 `93251a63372842e1…`).
+
+`KeyRJ`: `pcsVerifyR_key`, `pcsAtR_key`, `pcsFieldR_key`, `maskVerifyR_key`, `maskFieldR_key`, `towerStepR_key`,
+`jointVerifyXR_key` (the key inputs `StateReady` needs along the corrected plan).
+
+### FINDING 12 (posted 03:54Z; for the coordinator): item 5 scope
+
+My session-25 estimate (1,500-2,500 lines) counted only the 16 files reading the receipt. The v1 refusal cover is
+stated at v1's concrete plan, mostly through private lemmas: per-cursor covers (`InCoverGC`, `BlkCoverGKC`,
+`OutCoverGC` and their stacks), the site extractors (`siteExtractorC` re-runs `NativeWiring.shieldPlan P`),
+`RunReadyInv`, and the honest acceptance behind `release_refusal_cover` (`EmittedRunTrace` and its readback / pack
+stack). Measured (import closure of `SealedFreshGC` in `JHonest`): 153 modules / about 50,400 lines; 71 files / about
+29,300 lines read a leaf-dependent v1 object; honest acceptance alone 27 files / about 7,600. Remainder about
+12,000-18,000 new lines (10-15 lane-sessions alone). Options posted: (a) this lane alone; (b, recommended) split into
+lanes b1 honest acceptance, b2 IN-C cover, b3 block cover (with `jBlkTabBad` charged to the block α site), b4 OUT-C
+cover, J8 keeping the frame, `StepInv`, the S site extractors, S's objects and the SV assembly; (c) an exception to
+"never modify existing Lean files" to parameterize the v1 files by `lr`. No constant changes (completeness error stays
+the v1 site budget `≤ 2^-40`). Also noted: `TowerClaimsTJ` / `JointClaimsJ` / `BlkClaimsJ` are stated over `cfgAlgs P`
+(v1's algorithms); their S instance must be restated over `cfgAlgsR lrV2`.
+
+### FINDING 12 ruling (coordinator, 03:55:52Z)
+
+Option (a): this lane continues the leaf-rule twins alone. (c) refused (no in-place edits of gated v1 files); (b) held
+until Victor decides on extra lanes. Order: StepInv at the corrected plan; TowerClaimsTJ / JointClaimsJ / BlkClaimsJ
+over `cfgAlgsR lrV2`; b1 honest acceptance at `lr` (EmittedRunTrace twin and readback stack); b2 IN-C cover; b3 block
+cover (`jBlkTabBad` on the existing block α site); b4 OUT-C cover; assembly at SV. Files about 800 lines or fewer; a
+running count of twin lines against the estimate at each session end.
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+
+### Plan (after session 29)
+
+Order per the FINDING 12 ruling (supersedes the option-conditional wording below where they differ): 1a StepInv,
+1c TowerClaimsTJ over `cfgAlgsR lrV2` (+ 1b census-truth twin), then b1, b2, b3, b4, then 2 (SV assembly), then 3.
+
+
+1. Per the FINDING 12 ruling. Whatever the option, J8 does next:
+   a. **`StepInv` at the corrected plan** with `Inv := StateReady s.prepared s.unusedJoint t0` (twin of
+      `RunReadyInv.makePlan_step_preserves_stateReady` over `makePlanRC lr`): IN-C by `emitJInR` (same structure; use
+      `open private inc_local_props stateAfter`), block by a twin of the private `block_local_props` for
+      `ownedBlockProveRC lr` (extra `bad` branch; `KeyRJ.towerStepR_key`), OUT-C by twins of `Bookends.emitJOut_local`,
+      `writeJOutFrame_cuts` and the private `writeJOutFrame_state` at `writeJOutFrameR lr` (`packOutR lr`), the attach
+      key from `KeyRJ.jointVerifyXR_key`; key hypotheses from `KeyRJ` (`maskFieldR_key`, `pcsAtR_key`); `ns` and slot
+      counts as v1 (`shdP_incVR` / `jPkR` twins of `shdP_incV_ns`, `jPk_slots_length`). Then `startOfRC` totality and
+      the IN-C `StateReady` from `JointCoinsOk` (twin of `startOf_total`, `startOf_runReady`; the commitment is
+      `commitJointSourceR lr`).
+   b. The census-truth twin (`CensusReadyJ` over `makePlanRC lr`: `makePlan_step_censusTrue` is generic in `A` but at
+      `InstalledProducer.makePlan`), `censusTrue_reachable` at `TraceReachableRC`.
+   c. `JointClaimsJR` / `BlkClaimsJR` / `TowerClaimsTJR` over `cfgAlgsR lr P` (`jointCommitR`, `blockSourceAR/HR`),
+      proofs as `jointClaims_of` / `blkClaims_of_bal` (generic in the slot data); instance at `dInstS` / `dSampleS`.
+   d. If the ruling keeps the covers in this lane: the site extractors at S (`siteExtractorC` over `planStepR lr`),
+      then the IN-C cover twin first (smallest).
+2. The final theorem at SV (when `DeployedV2V` is announced gated): premise list classified, each premise shown
+   satisfiable at the honest sample, non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 29: `d86dbe7d4` + root `661f5396b` (sj8-g73); `8a9f4c586` + root `a63232ac0` (sj8-g74); `d46e0e8f5` + root
+  `db2e7a980` (sj8-g75).
