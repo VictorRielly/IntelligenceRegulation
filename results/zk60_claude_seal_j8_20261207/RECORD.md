@@ -2611,3 +2611,63 @@ Premise classification so far for the block cover at S: `ShieldU1Run R` (public 
        writer branch = (d).
 2. b4 OUT-C, the admissible token, the SV assembly (unchanged).
 - Session 36: `47a78b93d` + `7f43bddd7` (sj8-g93); `c117d7ca6` + `5564f1dcd` (sj8-g94); `70c772efc` + `9da8048a8` (sj8-g95).
+
+## Session 37
+
+Main line merged at start (already up to date). Disk 39.9 GiB free, below the 40 GiB floor for most of the session:
+one single-file check ran (at 40 GiB), then every check and build waited 30-60 min and was REFUSED by the guard
+(exit 70). Nothing deleted. NO GATE this session; no Lean commit.
+
+### b3 (d): the writer branch (checked, NOT gated: disk)
+
+`BlkEncodeRJ` (361 lines, in `formal/.../JHonest/`, untracked; single-file check `sj8-c1` CLEAN, 6 s):
+`MaskRetainedR`, **`encodeInstalledJBlockR_total`** (via `TowerPackR2.pack_totalR`, `native_length_eqR`),
+`maskRetainedR_bMaskR` (via `InTreeRJ.honestTreeR`, `bMaskR_columns`, `rootOfR_eq_treeOfR`),
+`firstDecodeR_length_le`, `towerStepR_decode`, **`towerStepR_length`** (twin of `towerStep_length` at `blockVerifierR
+lr`), `jPkR_geom` (`SBPar.jPkR_geomV1` then `jPk_geom`), **`blk_encode_okR`** (premises: the producer's own successful
+`jBlockSlots`, `maskFromR lr`, `towerStepR lr`, slot count). NV: geometry facts at every rule; failure control: the v2
+writer refuses an empty tower (`decide +kernel`).
+
+### b3 (d)-(e): the ok-decomposition and the block cover (drafted, NOT checked: imports BlkEncodeRJ, build refused)
+
+`BlkCoverRJ` (265, draft in `drafts_s37/`): `emitBlockR_refuses_of_ready`, **`ownedBlockRC_ok`** (ok-decomposition of
+`ownedBlockProveRC`), `blk_encode_contradictR` (no honesty premise: `proveLoop_length` + `blk_encode_okR`),
+**`blk_cover_of_detOkR`** at `planStepR lr (shieldPlanRC lr P) (.block k)`; premises `ShieldU1Run P.statement`,
+`StateReady`, `TraceReachableRC lr`, `HonestBlkDetR lr` (holds at S: `honestBlkDetR_S`), `BlkFactsR lr` (holds at S:
+`blkFactsR_S`). Prover branch = `blk_prove_coverR`. NV: record rev2 + geometry; failure control: step refuses at a
+`.done` cursor.
+
+### b4 started (drafts, NOT checked)
+
+* `OutSitesRJ` (220): twins of `outHeadBaseTr`, `outSlotCur`, `outCheckATr`, `outCheckHTr`, `outOpenZeroTr`,
+  **`outCSiteExtractorR`**, `_bound_le` (generated mechanically from `InstalledCover28OutC` 47-188).
+* `OutSwapRJ` (172): FINDING 13 at OUT-C. `OutcV.bp` is a def reading `V.maskVerify / checkOpening / pcsVerify`, so the
+  rule-`lr` OUT-C bp is NOT v1's; `outSlotGen`, `outSlotGen_swap`, `outcBp_swap`, `outV*_nf`, **`outBpR_swap`**, field
+  lemmas `outQR_*`.
+* `OutCoverHelpRJ` (329): twins of `outV_*`, `outCSiteExtractor_0_*/_5`, `outCheck*Tr_of_ok`,
+  `out_check{A,H}_refuses_sites`, `out_localInv` (premise now `StateReady` only), `out_alphaBad_cover`.
+
+### b4 inventory (OUT-C cover at lr)
+
+v1 chain of `OutCoverGC.outc_cover_of_detOkG`: `InstalledCover28OutC` (1,221: sites, helpers above, `out_loopErr_checks`,
+`out_loopErr_none_cover`, `out_loopErr_some_cover`, `out_ownedOk_cover`, `out_outOk_extract`), `OutCoverG1C`
+(`out_openM_A_H_coverG`, `out_loopErr_some_coverG`, `out_loopErr_coverG`), `OutCoverGC` (`outc_source_of_reachableG`,
+`out_ownedOk_coverG`, `out_outOk_extractG`), the OUT-C clause `hOutDet` of `HonestSampleDetOkG3` (needs `OutBodyQ` +
+`outBodyQ_R_iff` in `OutSwapRJ`, and `HonestOutDetR` + `honestOutDetR_S`), `CollFireJ.siteExtractorC .outC` (collision
+twin), the writer (`OutRetainedHonest`, `OutValidateHonest`) at `packOutR lr`, and the attachment at
+`attachVerifiedR lr` through the J7 joint tower input. Estimate 2,500-3,200 twin lines.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 37 | `BlkEncodeRJ` (361, checked), `BlkCoverRJ` (265), `OutSitesRJ` (220), `OutSwapRJ` (172), `OutCoverHelpRJ` (329), all UNGATED | 1,347 drafted | 10,121 twin gated (11,468 with drafts) |
+
+### Plan (after session 37)
+
+1. When disk is at or above 40 GiB: build `BlkEncodeRJ`, move the four drafts from `drafts_s37/` into
+   `formal/.../JHonest/` (names checked case-insensitively: no clash), check each, then gate sj8-g96 (BlkEncodeRJ +
+   BlkCoverRJ) and sj8-g97 (OutSitesRJ, OutSwapRJ, OutCoverHelpRJ), root imports in separate commits.
+2. b4 rest: `OutBodyQ`/`outBodyQ_R_iff`, `HonestOutDetR` + `_S`; slot-level OUT-C cover; collision family; opening
+   cover; writer and attachment at lr; `outc_cover_of_detOkR`.
+3. Admissible token, SV assembly (unchanged).
