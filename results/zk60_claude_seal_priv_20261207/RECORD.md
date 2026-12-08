@@ -1141,6 +1141,14 @@ Plan on relaunch: (a) check `QLTopA`, then `QLTop` (bisect `tailOC_run` with `so
 ### 20.3 Gate outputs
 
 - `agy-priv-g1`: `zk lean: PASSED` (1,418 source modules, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5 corpus checks, 601 NV witnesses; `zk_agy-priv-g1.out` SHA-256 `dd34a1a4e8bf73dfeecf75cf8d957510eec2c4f258d1f48823a67028e96c0776`).
+- `agy-priv-g2` (root imports `629b311eb`): `zk lean: PASSED` (1,418 source modules, 4,799 build jobs, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5, 601 NV witnesses; `zk_agy-priv-g2.out` SHA-256 `e2ebb0796dfe6fe6d2ebe1f840b11b0f7d4b10880f963e08f06e82910280aa7d`).
 - File SHA-256s: `QLTop.lean` `d7e5a98ce22ecc1d4f8ccd27d0cdfa6585553835e97597a13c56d64260d6e884`, `QLTopB.lean` `8ee43c621ef92e327d11097759744b137c23588a9291833d5740d42b7ed7d752`.
+
+## 21. Session 21 (deployed `JDeployedConfigS` inhabitant at J v2 constants)
+
+| File | Lines | Content | Gate |
+|---|---|---|---|
+| `DeployedV2Inst.lean` | 403 | `jV2Keys_match_export` (all 40 32-byte keys in `DeployedV2Keys` equal `JDeployedConstsJ` by `decide`); concrete `jBaseEntry`, `jPublicRunData`, `jDeployedHdrW`, `jShieldInstance`, non-vacuous `jLocalReadyAt` (`ready := fun _ _ => True`), and **`jDeployedConfigS R : JDeployedConfigS Unit Dig Unit R`** for any `R : ClassifyRunPublicP shieldS0`; full pin proofs (`jDeployedConfigS_keySep`, `_dom`, `_hdr`, `_entryFlags`, `_rowPins` `(128,130,128,130)`, `_runDataPins` across all 26 blocks, `_embFold`, `_localReady_true`); concrete valid `jZeroRun` + **`jDeployedConfigS_inhabited`** (`∃ R, ShieldU1Run R ∧ R.Valid ∧ R.inp.V = 131072 ∧ Nonempty (JDeployedConfigS Unit Dig Unit R)`); `jDeployedConfigS_pOC_exercise` exercising `QLTop.pOC`/`pOC_run`/`QLTopB.pOC_bounded` on `jDeployedConfigS jZeroRun` with discriminating failure controls (`stageOk 0 zeroDig = false`, legacy tag fails `KeySep`, 1-below-exact cap `247,816,681` fails). | `agy-priv-g3` PASSED (1,419 source modules, 602 NV, AXIOMS OK 1,334 modules / 49,100 decls + J4/J5; `zk_agy-priv-g3.out` SHA-256 `253e479249976e6f12f50a619aa0db07cc2479c8556255e9cc7779614fad7ec3`; file SHA-256 `d1b8ef9471f8082a0a5216029ec381e9203c776afcae97d75b3f9d2a9c0481d9`) |
+
 
 
