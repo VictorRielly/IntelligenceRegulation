@@ -1605,6 +1605,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunGBSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BundleSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinASJ
