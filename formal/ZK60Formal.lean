@@ -1793,3 +1793,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyPJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshTowerJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshBlkJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshPinsJ
