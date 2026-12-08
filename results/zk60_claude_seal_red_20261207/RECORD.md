@@ -2797,3 +2797,98 @@ unchanged by the appended replay), four `OpnXS.xOpS_u126` terms. Not started.
 3. `InTrueStepG` at S if the coordinator assigns it here (twin of `CBOpen.cbIn_trueAtC` at `sIS` / `RtSS`).
 4. OUT-C: `ClmO` / `BndO` twins at S with `BndOutS.bndOutS`.
 5. Final theorem at SUV with `FixNXS3.fixNX3_le`, `DeployedV2V` (ii), `PreOC := SBX.PreOCS kc`, `vOC := SBHBr.vOCS`.
+
+## Session 40 (the coordinator's order: kcS first (J7b's co waits on it), then OpnIS (C) at the window prover, the OUT-C twins, the final theorem at SUV)
+
+### FINDING (design correction, no constant change): the posted kcS cannot be a query-free projection of vOCS
+
+The session-39 post (09:11Z) defined `kc` as `vOCS`'s continuation followed by a query-free projection to
+`(T.tr2, T.wc, fr)`. That cannot meet `J7CenOpS.hPreM`:
+- `T.wc` is `projectWide` of the finished census, whose records carry challenge-derived points
+  (`JGeom.TermClaim.point`, values); `vOCS`'s value (`SBHBr.OutS`: per-block operation lists, roots, cores) does not
+  hold them, so no query-free function of it yields `T.wc`;
+- `T.tr2` is the transcript after OUT-C's stage verify (`T.houtC`); `vOCS` stops at the OUT-C decode (`outOCF`) and
+  drops the loop's final transcript.
+So `kc` re-runs, BY QUERIES, the run verifier's tail after the decoded IN-C segment (the privacy lane's
+`QLVAcc.StepsOC` components): root bind, IN-C, the 26 block steps (`QLVAcc.blockStepOC`), the OUT-C decode, OUT-C,
+then the census push/finish/evaluation and `decodeJoint` (pure). Its queries are the verifier's own queries (re-asked),
+not new kinds; the joint tower is NOT run.
+
+### Gated sred-g68: `JRunSoundClosure/KcS.lean`
+
+Gate sred-g68 PASSED (NONVACUITY OK 1030, AXIOMS OK 1763 modules / 58,019 declarations; output SHA-256 prefix
+`352a7c3eae52c374`; it built root import `ed29a43b7`), commit `0d397906b` (`git diff` of the file empty), root import
+`1f35dca7e`. Posted for J7b on the log (09:27Z).
+
+- generic: **`kcTailOC R B X segs tr0 d`**, **`kcTailOC_run`** (`RunsAt G Rr Bb St BT JT X` and any `RunTrace T`:
+  run = `some (T.tr2, T.wc, T.proof)`), `foldRange_chain`, `pureR_state`, `pureR_evalClaims`;
+  `pureR_iRL_const`, `pureB_iB_const` (the oracle-free parts of S's records are oracle-independent, generic `V`);
+- at S: `frZ`, **`kcProj`**, `kcProj_some`, **`kcS Lq cfg Xs Rp Bp`** (type `ClsStmt Hdr × JFrames → Tr →
+  JInSeg (viDS cfg) (pDS cfg) × Dig × Dig → Tr × List Op → OC (QB Lq) Dig (Tr × List SiteJ × LaterP)`, SBX.PreOCS's kc
+  type), **`RpS Lq hL20 cfg`**, **`BpS Lq cfg`**, `hR_S`, `hB_S`, **`kcS_hPreM`**, **`kcS_hPreMS`**:
+  `(SBX.PreOCS Lq cfg (kcS Lq cfg Xs (RpS ..) (BpS ..)) (s, frames)).run G = some (T.tr2, T.root, T.wc, fr)` on every
+  trace of S's families (`cfg.pubAt s`, `icsDS hL20 cfg s`) with `decodeJoint .. T.proof = some (fr, tail)`, from
+  `hX : RunsAt G (iRL ..) (iB ..) (iI ..) (iBTL ..) (iJTL ..) (Xs s)` and public `hs`, `hL`.
+
+Audit: S's actual objects (`iRL lrV2 (cfg.pubAt s) (icsDS hL20 cfg s)`, `iB/iI/iBTL lrV2/iJTL lrV2 (cfg.pubAt s)`,
+`entryAt cfg.baseEntry ..`, `decOS`, `OutWire.shield3bOutJointGeo`); no v1 object. `hX` is a component fact (each
+query computation computes its step), not a conclusion; `hR`/`hB` are discharged (`hR_S`, `hB_S`).
+
+### Open on kcS (for co)
+- `Xs` (S's hashing steps by queries) with `hX` at every `s`, `G`: twin of the privacy lane's `QLVerify.vStepsOC` /
+  `vStepsOC_runs` at S's records (adapted signature: `decodeIn` = `FarDepSJ.iRL_decodeIn`'s `decInJS lrV2OC`,
+  `decodeOut` mapped to bytes, `inC` on `s.1`; blocks at `(cfg.pubAt s).blocksAt`, whose verifiers take the oracle as
+  an argument (`jBlockSteps`), so the block components are `vStepsOC`'s at `Pb k := ((cfg.pubAt s).blocksAt k)`'s
+  parameters). NOT started. Owner: this lane unless reassigned.
+- `qPre` / `hPre`: `KcSB.kcS_bounded` (gated sred-g69) gives the continuation's budget from a
+  `QLVAcc.BoundedBy` of `Xs`; the prefix's budget and the numeric `≤ 2^25` follow once `Xs`'s costs are fixed (the
+  privacy lane's `QLVerifyC.vCosts` / `QLTopB` numbers are the twin).
+- `hPreW` / `hPre_no_trace` are about the replay's queries, now the verifier's own: the block towers' and stages'
+  Merkle/transcript queries under the pinned v2 keys. To check: no replay query absorbs `fr.nextRoot` (the joint tower
+  is not run; the OUT-C decode's hashing must be checked) and none traces into `forestJ1` (key separation `kJ`).
+  If either fails it is a FINDING.
+
+### Status of the brief's items
+1. kcS: DONE (g68: definition, `kcS_hPreM`/`kcS_hPreMS`; g69: budget). Remaining input `hX` (concrete `XsS`): NOT
+   started (this lane, per ruling 2).
+2. OpnIS (C) at the window prover: NOT started.
+3. OUT-C twins: NOT started.
+4. Final theorem at SUV: NOT started.
+
+### Coordinator rulings (about 09:29Z), recorded
+1. FINDING J7c-5 option (b): J7c states `hcOutSd` at `OutSat' := verdict ≤ 1 → OutSatA`. The final theorem at SUV
+   states the UNWEAKENED relation; inside it, prove "SUV accepts → verdict ≤ 1 (DeployedV2V (ii)) → OutSat' gives
+   OutSatA", with no new premise.
+2. kc design correction accepted. This lane owns the concrete `Xs` (twin of `QLVerify.vStepsOC` / `vStepsOC_runs` at
+   S's adapted records). J7b writes `co` against `kcS_hPreMS` with `hX` named.
+
+### Gated sred-g69: `JRunSoundClosure/KcSB.lean`
+
+Gate sred-g69 PASSED (NONVACUITY OK 1031, AXIOMS OK 1764 modules / 58,027 declarations; output SHA-256 prefix
+`9b299dd523e8fa88`; it built root import `1f35dca7e`), commit `7e3b14c0c` (`git diff` empty), root import `58ce8c6fa`
+(built by the next gate). Budget answer posted (09:30Z).
+
+- **`kcTailB cs`**, **`kcTailOC_bounded`** (under `QLVAcc.BoundedBy R B X cs`, from a decoded segment with
+  `cs.PIn d.1`), **`kcS_bounded`** (`(kcS ..).Bounded (kcTailB cs + 0)` given `hb : ∀ s, BoundedBy (Rp s) (Bp s)
+  (Xs s) cs`, `hIn : ∀ d, cs.PIn d`); NV `fxCs`, `fxB_two` (317), `fxB_three` (343).
+- Constant: kc's budget enters NO term of `fixNX3_le`. `J7CenOpS.bound` is `qa·fjQ·uJ + fjC·uJ` with `qPre` only
+  through `hqPre : qPre ≤ 2^25`; the `(32 + 16)·1,353,578` term of `fixNX3_eq` is OUT-C's stage prover count, not kc.
+  At the privacy lane's verifier costs (`QLTopB.acceptB_const_eq`: 1,217,439; `blockB` 44,102 per block) `kcTailB ≤
+  1,217,439`, so `qPre ≤ 14,695 + 1,217,439 = 1,232,134 ≤ 2^25` once `Xs := ` the `vStepsOC` twin (costs `vCosts`).
+  Total unchanged: 7,481,173,630 ≤ 2^33.
+- hPreW (`Vw2AS` = `xLatS` at `cutAt absAny fr.nextRoot`): the replay does not run the joint tower; it reads only
+  W2-role (s2J) tree queries, and the replay's Merkle queries are stage/block roles. Expected to hold by tag
+  separation; NOT proved. hPre_no_trace (`forestJ1`, key `kJ`): expected by key separation; NOT proved.
+
+## Plan for the next session (replaces the session-39 plan)
+0. Root import of `KcSB` (committed after sred-g69) is built by the next gate (sred-g70).
+1. `Xs` at S (`XsS`): twin of `QLVerify.vStepsOC` at the adapted signature (`decodeIn := decInJS lrV2OC`, `decodeOut`
+   mapped to bytes, `inC` on `s.1`), block parameters `(cfg.pubAt s).blocksAt k`; `hX` by `vStepsOC_runs`' pattern
+   plus `adaptR`/`adaptI`/`iRL_decodeIn`. Then `BoundedBy` at `vCosts` and `qPre ≤ 2^25` numerically.
+2. hPreW / hPre_no_trace for the replay (tag / key separation); a failure is a FINDING.
+3. (C) `jcsOpenBndInS` at the window prover `(ApSS ..).bind (ret ∘ f)` (BndI twin; cover `OpnCvS.jso_coverIS`, good
+   case `OpnClS.jso_clmIS`, extraction `OpnXS.xokS_*`, kinds by `BndTwS.bndInS`, four `xOpS_u126` terms). J7c's (f)
+   waits on it.
+4. OUT-C twins (ClmO/BndO at S with `BndOutS.bndOutS`).
+5. Final theorem at SUV with `fixNX3_le`, ruling 1 above (unweakened OutSatA, verdict ≤ 1 from DeployedV2V (ii)
+   inside), `PreOC := SBX.PreOCS (kcS .. XsS RpS BpS)`; premise list with owners; every premise satisfiable.
