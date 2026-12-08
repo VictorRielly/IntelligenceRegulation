@@ -3139,3 +3139,59 @@ SWRepS sj7c-g51; carries `claude/seal-j7b` @ `6ea584e46`: SBPq, SBCz2, SBCoT, SB
 2. `hBatX`: `FstBatS` at S at `o := oRC ..` from `runC_S`, `towHd_SX`, `BatFz`/`RDFz` bind-heads, the message chain;
    with the trace from `RA` (`accept_trace` through `runAcc_aF`); `d0 := d0F`.
 3. "J7 HCFIRST AT S READY" with `hcFirst_SX`'s statement and classified premises; then item 5.
+
+## Session 50
+
+Merged: `claude/seal-red` @ `4fc6ce8c6` (NoTrB sred-g102), `claude/seal-j7c` @ `9b2bcb608` (SWPosR sj7c-g52, SWTrpP,
+SWTmG sj7c-g53), `claude/seal-j7b` @ `1e7565abc` (SBRec sj7b-g54), `claude/seal-j8` @ `c9d00c44d` (SiteInHeadJ,
+SiteNoneJ, SiteHeadsJ sj8-g118..g120). No conflict. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `75e2f167b` | `JRunSoundClosure/BatHgG.lean`, `JRunSoundClosure/BatHgS.lean` | sj7-g106 PASSED (2,156 source modules; AXIOMS OK, 2,072 modules / 63,185 decls; NONVACUITY OK 1,339; also built root `41b2ad0e1` BatTwT/BatTwH) | `c531329b5ca5efd7713ae475d1473f3a76ad37df6f8ef789ae718d414468a0bc` |
+| `8e54b3d69` | root imports of BatHgG, BatHgS | builds in the next gate | |
+
+### Item 1 DONE: `hg` at S from the run (`BatHgG`, sj7-g106). NO FINDING.
+
+* **`BatHgG.hg_ofPfx`** (generic, any `R`, `Ks`, `off`, `W`): at the steps `stepsF R Ks L off W hW hW64`, if a
+  whole-step list `Z = .ab l x :: Z'` (fits, `StpOK` at `W (· + off kS)`) is a prefix of the record's operations and
+  `|nHeads Z| = m`, then `gHdG … 1 1 n m (runHd …) = (runHd …).take m` for every `n ≥ |stpsOps Z|`. Proof: `runHd`
+  starts with the lifted heads of `Z` (`heads_lp_pfx`), so `take m` IS them; the first head is the absorb (one item);
+  their items are `|stpsOps Z|` (`flatMap_stepsF_val`, `len_nHeads`).
+* **`nHeads_tow`**: `|nHeads (towStps P o cx tgt pt gens)| = mHS P = 16 + 2·G.k + wB` EXACTLY, given `G.k` fold rounds,
+  `|gens| = |cols|`, `wB = 1 + 2·|cols|` (refines `WinSWf.hm_S`). **`ops_tow`**: `|stpsOps (towStps …)| = 15 + 2·G.k
+  + m2 + wB + 2·|gens|`.
+* **`towVR_ex`**: an accepting leaf-rule replay at the recorded bind's draws gives `∃ tgt pt gens, TowVR … ∧ |gens| =
+  |cols| ∧ |rounds| = G.k` (`BatRA.firstBlockReplayR_eq_some_iff`: `pos.length = cols.length`, `oldColsR_length`).
+* **`hg_termSW`**: `hg` at S's rule `WfS cIn gO G.k m2 wB lat`, `offS`, `sHd = sEnt = 1`, head count `mHS PS`, item
+  cap **`nHS PS := 15 + 2·G.k + m2 + wB + (wB − 1)`** (= 1199 at the PIN), from exactly `towHd_termSW`'s run inputs
+  (`hacc_S`, `bind_ws`, `towVR_ex`, `termT_towR`, `hok_S`, `hfit_S`).
+* Pin: **`nH := nHS P = 1199`**, `mH = mHS P = 581`, `sHd = sEnt = 1`.
+
+### Item 2 DONE: `hg`, `h64W`, `hks`, `hd0` discharged at S (`BatHgS`, sj7-g106). NO FINDING.
+
+* **`BatHgS.gk7`**: `(jSegS ..).G.k = 7` (from `RDTw.first_numS`). **`h64W_S`**: `cInS cfg + 28366 + gOS cfg + (G.k +
+  1 + 69) < 2^64` (`cIn ≤ 602`, `gO = 708`). **`stepsF_congr`**.
+* **`towHd_SXF`** (`FstBatS`'s `hTow` at S, every run premise discharged): at `d0 := SBHs2.d0F b0` (`hd0 :=
+  d0F_hd0`), `Ks := KsT cfg.key (cfg.pubAt sJ).blockKey` (`hks := Or.inr rfl`), `cIn := cInS cfg`, `gO := gOS cfg`,
+  `lat := rsLat laterV2`, `Wf := WfS cIn gO 7 69 551 lat`, `off := offS (PSk k).kOpen cIn gO`, steps `stepsF (fun _ =>
+  false) Ks Lq off Wf (SWDry3.hW_S ..) (SWDry3.hW64_S ..)`, heads `rungHdG … (Or.inr rfl) … 1 1 (nHS (PSk k)) (mHS
+  (PSk k)) key (jpS cfg sJ) (nBS cfg sJ) (loGS cfg sJ) (hiGS cfg sJ) o0 k ((vOCSE2 … (SBHs2.d0F b0) …).run G)`, for
+  every trace `T : TrGS ..`, acceptance `hw` (`evFirstG`'s form), source `hsc`, any `key`, `pv`, `dfl`. Remaining
+  premises: public choices `h0`, `hs`, `hL`, `hhf`, `hL64`; run facts `hw`, `hsc`, `T`.
+
+### Not done this session (status)
+
+* `hBatX` (item 3): not started. Shape found: `FstBatS`'s `.first` heads are `Wd.heads (.inr (k, .first))`, i.e. the
+  `hdw` of `BatTwS.gTS` inside `BatWX.gBJSS`; pinning `hdw k out := rungHdG …` (as in `towHd_SXF`) makes the `hTow`
+  conjunct `towHd_SXF` once the trace `T : TrGS .. (aProj s0 A) G` is obtained from `RA` (`ZK60.J.accept_trace`,
+  `SWInCS.runAcc_aF`) and `Ar.run G` is identified with `(vOCSE2 ..).run G`. The other conjuncts are not started.
+* "J7 HCFIRST AT S READY", the `gS`/`gB`/`chs` pins and `hcIO_SE2F`'s window inputs: not started.
+
+## Plan for the next session
+
+1. Trace from `RA`: `TrGS .. (aProj s0 A) G` from `RA G` (`accept_trace`, `runAcc_aF`); check that `TrGS`'s fixed
+   `jpS cfg sJ` agrees with the families read at `((aProj s0 A).run G).1` (statement-uniform block steps).
+2. `hdw` pin (`fun out => rungHdG … k out` as in `towHd_SXF`) and `Ar.run G = (vOCSE2 ..).run G`; then `hTow`.
+3. `FstBatS`'s other conjuncts (bind heads `BatFz`/`RDFz`, message chain, `i0J`/`aT`/`a₃`, static conjuncts from
+   `runC_S` and `BatSG.jSegS_geo`), then `hBatX`, then the READY post.
