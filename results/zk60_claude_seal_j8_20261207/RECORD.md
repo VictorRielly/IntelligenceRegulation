@@ -2457,3 +2457,77 @@ The FINDING 13 layer came in at 523 lines (estimate 600-900).
 
 - Session 34: `a18227fd1` (sj8-g86); `8f4bb28f6` + root `af97a0b1d` (sj8-g87); `b01205a44` + root `1e2910834`
   (sj8-g88); `409e7ec32` + root `09b7e728b` (sj8-g89).
+
+## Session 35
+
+Main line merged at start (already up to date). Disk 40-41 GiB free.
+
+### b2 rest (gate sj8-g90) — b2 DONE
+
+sj8-g90 PASSED (1,811 source modules, AXIOMS OK 1,727 modules / 57,647 declarations, NONVACUITY OK 994 owned;
+zk_sj8-g90.out SHA-256 `5af83b89fe2a5666…`). `e7d751ec6` (b2) + `c566d60e2` (b3 part 1) + root `aecc77042`; `git diff`
+empty.
+
+* `InCollRJ` (204): `inHeadR`, `inCollAtR`, **`inSiteCR`** (the IN-C family at rule `lr`: `inCSiteExtractorR` with
+  kind-1 indices `32772 + q`, `q < 9`, replaced by the collision sites of `CollSiteJ.specIn`, as v1's
+  `CollFireJ.siteExtractorC` at `.inC`), `inSiteCR_bound_le`, `inOld_not_firesR`, `firesCR_of_fires`, `inFiresCR`,
+  `inc_mainR`, `inColl_firesR`, **`inColl_coverR`**.
+* `InTreeRJ` (292): `lvlR`, `honestColR`, **`honestTreeR`** (an honest leaf-rule commitment is a
+  `ConsistentTreeR lr`), `rootOfR_eq_treeOfR`, **`groupPack_totalR`** (via `TowerPackR2.pack_totalR`),
+  `GroupRetainedR`, `bOpenR_columns`, `bMaskR_columns`, `groupRetained_maskFromR`, `groupRetained_pcsFromR`.
+* `InEncodeRJ` (389): `writeGroups_cons_okR`, **`encodeInstalledJInR_total`**, `inc_validate_okR`,
+  **`inc_encode_okR`** (the rule-`lr` IN-C writer accepts what the rule-`lr` producer writes; premises DATA and PUBLIC
+  only).
+* `InCoverGCRJ` (466): `emitJInR_refuses_of_ready`, `inVR_facts`, `inVR_groupBounds`, `in_encode_contradictR`,
+  `in_loopErr_coverR`, `in_ownedOk_afterH_coverR`, `in_ownedOk_coverR`, **`inc_cover_of_detOkR`** (premises
+  `StateReady`, `TraceReachableRC lr`, `ShieldInstanceOk`, `HonestInDataR lr`, `HonestInDetR lr`; conclusion: an
+  `inSiteCR lr` site fires). Hazard met: `(inInstanceVR lr P).ed = (inInstanceV P).ed := rfl` (a cross-record
+  field `rfl`) hit kernel deep recursion at 20 GiB; fixed with single-sided `inVR_ed_nf` / `inV_ed_nf`.
+
+### b3 part 1: the block record swap (gate sj8-g90)
+
+`BlkSwapRJ` (228): **`jPkR_swap`** (symbolic in the covered set: `jPkR lr` is `jPk` with the three opening-check
+fields swapped, via `SBPar.jPkR_cov2` at `lr` / `lrV1` and `jPkR_eqV1`), `blkPR_nf`, `blkPV_nf`, **`blkBpR_swap`**,
+field lemmas, `blkSlotGen`, `blkSlotR_eq` / `blkSlotV_eq`, `blkSlotGen_swap`, `jStSlotProve_blk_swap`, `BlkBodyQ`
+(the block clause body at a record, challenges and start cursor), **`blkBodyQ_swap`**, **`blkBodyQ_R_iff`**.
+
+### b3 part 2: the block sites at rule lr with the jBlkTabBad refusal on the alpha site (gate sj8-g91)
+
+sj8-g91 PASSED (1,812 source modules, AXIOMS OK 1,728 / 57,680, NONVACUITY OK 995; zk_sj8-g91.out SHA-256
+`0668138a2bdc8228…`). `533211cab` + root `266d79b1e`; `git diff` empty.
+
+`BlkSitesRJ` (276): `inBlockOf`, `blkBgaR`, `blkStartR`, `blkSlotCurR`, **`blkSiteExtractorR`**,
+`blkSiteExtractorR_bound_le`, `blkPreAR`, `blkAlphaAtR`, `blkAlphaGoodAtR`, `blkAlphaExtractorR` (bad set v1's
+leaf-free `blkAlphaBadJ`, `≤ 2^17`), `blkAlpha_firesR`, **`tabBad_not_goodR`** / **`tabBad_firesR`** (premise
+`ShieldU1Run P.statement`: `jBlkTabBad` at the block's `(β, γ, α)` puts `α` in the counted set, so the corrected block
+refusal fires the EXISTING block `α` site; no new term), **`blkSiteAR`** (kind-5 site `0` replaced by the `α` site),
+`blkSiteAR_bound_le`, `oldR_not_fires`, `firesAR_of_fires`. Completeness error unchanged (`≤ 2^-40`).
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 34 | (see above) | 1,563 twin (1,745 with S's) | 7,447 twin / 8,059 |
+| 35 | `InCollRJ` (204), `InTreeRJ` (292), `InEncodeRJ` (389), `InCoverGCRJ` (466), `BlkSwapRJ` (228), `BlkSitesRJ` (276) | 1,855 | 9,302 twin / 9,914 |
+
+### Plan (after session 35)
+
+1. b3 rest, in order:
+   (a) `HonestBlkDetR lr P t0 s` (the block clause over `BlkBodyQ` at `((cfgAlgsRC lr P).middle k).P`, guarded by
+       `blkAlphaGoodAtR`) and its truth at S (`blkBodyQ_R_iff`, then v1's block body at the sampler's sample: checked
+       generic in `bga` / cursor / `J` — `BlkIoWireJ.blk_cursor_arith_fromAdmissible` takes any `bga` off the guard,
+       `RouteBlkJ.blk_route_cursor` any `J core tA`, `BlkSelJ.blk_sel_J`, `FsLenJ.blk_fs_J`,
+       `CursorAsmJ.blk_io_nil_J`, `BlkSiteStagesJ.blk_openingInput_J` any challenges and cursor);
+   (b) the slot-loop branch: twin of `BlkCoverG1C.blk_loopErr_coverG` (320 lines) at `blkSlotCurR` /
+       `blkSiteExtractorR`, slot-level facts moved through `blkBpR_swap`;
+   (c) the proveLoop-ok branch: twin of `BlkCoverGKC.blk_proveLoopOk_contradictGK` with the leaf-rule block openers
+       (`maskFromR`, `blockOpenersR`) and the tower input `TowerOkR.TowerOkJKR` (`towerOkJK_holdsR`, gated by J7);
+       a twin of `HonestTowerFacts.TowerFactsJ` is still needed;
+   (d) the writer branch: block writer totality at lr (`encodeInstalledJBlockR`, `packMaskR` via `honestTreeR` /
+       `pack_totalR`);
+   (e) `blk_cover_of_detOkR`: after `ownedBlockProveRC`'s `bad k bga` test, the `jBlkTabBad` branch closes by
+       `tabBad_firesR` (premise `ShieldU1Run P.statement`, satisfiable at S); the rest as v1's `blk_cover_of_detOkGA`
+       with `blkSiteAR`.
+2. b4 OUT-C (same pattern as IN-C: sites, collision family, writer, cover), the admissible token, the SV assembly.
+
+- Session 35: `e7d751ec6` + `c566d60e2` + root `aecc77042` (sj8-g90); `533211cab` + root `266d79b1e` (sj8-g91).
