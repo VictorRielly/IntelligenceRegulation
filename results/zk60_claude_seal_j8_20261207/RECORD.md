@@ -1740,3 +1740,75 @@ Estimate: about 1,500 to 2,500 new lines over 4 to 6 sessions.
 3. Item 6: J7's replay listings.
 
 - Session 25: `3950a28d6` + root `93dca56e8` (sj8-g65).
+
+## Session 26
+
+Main line merged at start (already up to date). Merged `agy/priv` at `41dc11657` (`abb09de7d`, the reviewed
+`DeployedV2Inst`), as the coordinator allowed. Disk 43 GiB free throughout; no wait.
+
+Coordinator notes received this session (they bind item 5):
+- the v2 completeness theorem must never take its error budget from `cfg.localReadyAt`: `DeployedV2Inst`'s
+  `localReadyAt` is `ready := True` with one event bounded by `1`. Add the twin of `shieldReceipt_irrel_ready`
+  (`InstalledCover28FreshSeal.lean:205`) for `shieldReceiptRC` at `lrV2`, which swaps the cover out as v1 does;
+- the honest-openings proof must not rely on `cfg.P₀.checkOpening` (that instance accepts everything);
+- `JConfigPins` is stated on v1 `JDeployedConfig`; an S version at `128` / `130` (CFG-1) is needed;
+- ruling: the final completeness statement is at **SV** (`jDeployedShieldProtocolSV`, `JPrivacy/DeployedV2V.lean`, the
+  privacy lane's, verify gated on `s.verdict ≤ 1`), reached from the S work through (iii) (on `verdict ≤ 1`, verify SV =
+  verify S) and the honest verdict bound (cf. `HonestShieldU1BlockBase.lean:197`, `clsStmtOfP .verdict ≤ 1`). Take the
+  file when the log announces it gated.
+
+### Item 3 (`TowerClaimsJ`), block part, generic piece (gated)
+
+`e256ddf5d` (+ root `71ebf7fd8`); sj8-g66 PASSED (1,524 source modules, AXIOMS OK 1,439 modules / 50,825 declarations,
+707 NV witnesses; zk_sj8-g66.out SHA-256 `3e485f8ba374a1bd…`).
+
+`BlkDotJ` (generic in the layout, the source and the shape; reads no commitment, so leaf-independent):
+`split_fit`, `oneSite_facts` (closed form of an accepting `oneSite`), `list_termSum_rows`, **`dataPart_termSum`**,
+`data_termSum`, `mask_partVal`, `mask_termSum`, **`site_termSum`** (in `K`: a site claim's terms' span sums on the
+packed words are the `readLogical` value), **`site_terms_ok`** / `dataTerms_ok` (`TermOk` facts), **`site_dot`** (in
+the field words: `initialWeights` of the unit-draw terms succeeds and `dot w D` is the `readLogical` value). Built on the
+tower-soundness lane's `DySplit.dataPart_cover` and the tower lane's `TowerDense.dotK_initialWeights`. No premise.
+
+### Item 3, block part, stage piece (gated)
+
+`937df6082` (+ root `53eb58fb6`); sj8-g67 PASSED (1,525 source modules, AXIOMS OK 1,440 modules / 50,857 declarations,
+708 NV witnesses; zk_sj8-g67.out SHA-256 `7055375fde28e0fa…`).
+
+
+`BlkTowerTrueJ`: `siteClaims_facts`, `mapShield_facts`, `openingInput_facts`, `readLogical_canon`; `ValRead`,
+**`blk_valRead`** (every `A` / `H` claim of the honest block loop is valued at `ofK` of its legacy read,
+`ValCanonJ.loop_ofK`); **`sites_true`**, `sites_wf`, `bal_wf`, `blockSourceA_data`, `blockSourceH_data`, `geoJ_dims`
+(closed); **`blk_claimsTrue_J`** (A claims true, H site claims true, `BlockClaimsWellFormed`, from the empty start
+only); `balSum`, `bal_termSum`, **`bal_true`**; **`blk_hTrue_J`**: all three block conjuncts of `TowerClaimsJ.blkClaims`
+given **`hBal`**: `balSum shdP_U shieldH ((smp.middle k).h bga) logupSumClaim.parts = 0`.
+
+Premise classification of the block part: `hBal` is a **sampler fact** (the LogUp sum is `0` on the honest H table).
+Route to discharge it: `BlkBalJ.blk_sum_eq` (the balance is `logupSumW16 c0`, `ShieldU1Run`),
+`HonestShieldU1.blkU1_logupSumClaim_true` (`ClaimTrue` on `blkU1TH w rnd bga`), the point-free claim semantics, and
+`BlkGhostJ.wordsH` (legacy H words = `yH`) at the sample's `blockOfWitness`. Nothing else.
+
+### Item 3 estimate (posted on the log)
+
+- block part: `hBal` discharge (about 150-250 lines), then the `blkClaims` field of `TowerClaimsJ` (about 100 lines);
+- joint part (`jointClaims`): the census's sites are the OUT-C loop's `cur1.census` projected by `WideExec.projectSite`;
+  needs `SitesWellFormed` (count `= evalSites`, kinds `= ordinals`, from `CensusInv` and the pair count) and the truth of
+  every census claim on `s.prepared.filled s.unusedJoint` (value `= oneMinusProd·coef·MLE(plane, point) +
+  maskCoef·(pair.c0 + u·pair.c1)`: the selected terminals' `eval` equals the plane's MLE at the point, the recorded-lane
+  twin of `ClaimTrueJ`). About 800-1,200 lines.
+
+### Plan (after session 26)
+
+1. Item 3, block: discharge `hBal` at the deployed sample (route above), then state the `blkClaims` field of
+   `TowerClaimsJ` from `blk_hTrue_J` (the loop's `cur0` has `acc := {}`; `bga` is the eta form).
+2. Item 3, joint: `SitesWellFormed` and census truth on the filled joint source (estimate above); then
+   `TowerClaimsJ` at `dInst` / `dSample` and the remaining public pins (`JDeployedConstsJ`).
+3. Item 5 per ruling (a) and this session's coordinator notes: covers over `shieldReceiptRC lr` (v1 by `rfl` through
+   `LeafRuleV1Eq`), the `jBlkTabBad` refusal charged to the block α site, honest openings proved at every `lr` (not
+   through `cfg.P₀.checkOpening`), the twin of `shieldReceipt_irrel_ready` at `lrV2` (no budget from
+   `cfg.localReadyAt`), an S version of `JConfigPins` at `128` / `130`, instantiation at S's objects, then the final
+   statement at SV through (iii) and the honest verdict bound. The block tower-claim pieces of item 3 are already
+   leaf-independent (`BlkDotJ`, `BlkTowerTrueJ.sites_true` / `bal_true` take the commitments only through
+   `ca.source.data = packed.map fromBase`), so `TowerOkR.blockSourceAR lr` needs only the two `*_data` twins.
+4. Item 6: J7's replay listings.
+
+- Session 26: merge `abb09de7d`; `e256ddf5d` + root `71ebf7fd8` (sj8-g66); `937df6082` + root `53eb58fb6` (sj8-g67).
