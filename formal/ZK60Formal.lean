@@ -2031,6 +2031,10 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedDcI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedOq
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedFin
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedMs
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedPn
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedFx
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedGs
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedD7
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
@@ -2111,9 +2115,13 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBZc
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBZo
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBNtW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBGd
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBOk
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteKeyJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteStateJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteAtJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteInHeadJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteNoneJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteHeadsJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SiteCurJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SiteInCurJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SiteInSlotJ
