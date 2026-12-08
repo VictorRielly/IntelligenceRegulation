@@ -894,3 +894,53 @@ needed, facts of the verifier's own run.
 2. **M1**: an SW* twin of `SBVa.vdSS3wS` / `J7WinSS` at `vOC := vOCSE2` (runs by `vOCSE2_run`, logs by prefix,
    every log-equality premise (`hcsIOS`'s `hlogA`, …) a prefix premise, the same absorption facts); J7b reviews.
 3. Re-run the dry run with the M1 twin and J7's `hcFirst` at S.
+
+## Session 18
+
+Merged at start: `claude/seal-j7b` @ `71c0a40e8` (SBNs), `claude/seal-j8` @ `e92e6fb18` (FreshOpenJ, FreshIncJ,
+FreshIncSJ, FreshBlkSlotJ). Root-import conflicts only (kept both sides, no duplicate); no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7a63336a0` (root `b5944e37c`) | `SWRtA`, `SWRtS`, `SWIoE` | sj7c-g45 PASSED (2,080 source modules; AXIOMS OK 1,998; NONVACUITY OK; also built root `7e00ea2d4`) | `d1db967790b9d673ce3bff82dfb5ff62b2103c9544573addd9b12a528e125808` |
+
+1. **M2 at S (done, no finding).** `SWRtA` (generic): `JoK` (a collected `JOut` is the default, or a decoded frame's
+   core whose block computation, from a transcript under the run key, has its log in the pass's), `spStepT_jo`,
+   `spLoopT_jo`, `inPre_casesK`, **`vSingOCT_jo`**; `jcBlkOCT_key`, `jcBlkOCT_preSub`, **`jOpsOC_absMem`**,
+   **`jcBlkOCT_rtAbs`** (cap `≥ 16` = `|jRootOps|`: the three core roots are absorbed). `SWRtS` (at S): `nBS_16`,
+   `vOCS_jo`, **`hRt_S`** (the default `JOut` is excluded on accepted runs: the replay gives it operations, `h0` says
+   the default has none), **`hJr_S`** (`opAbs_preOpsG` + `vOCS_rootMem`). `SWIoE`: `cbIO_coverSE` (through
+   `cbIO_coverG4P`), **`hcIO_SE`** (the restated field: `hcIO_SS4` with `hlog` a PREFIX premise; `hRt`, `hJr`
+   discharged inside, no new premise), **`hrun_SE2`**, **`hlog_SE2`**, **`hcIO_SE2F`** (the field at `ApSE2`,
+   `P := aProj s0 A`, `fk k := fOutT o0 k`, both discharged). Hazard met: `SBIO.hopsA_of_replays` with an
+   explicitly typed trace timed out at whnf (the trace from `accept_trace` on the `aF`-unfolded run differs from the
+   replay's by beta); `rw [hrep]` then `exact SBIO.opAbs_preOpsG _ _ _ _ _` is instant.
+2. **M1 (gated in sj7c-g46, see below).** `SWVdE`: the proofs of `SBVdS.vdS3`, `SBVw.vdSS3w`, `SBVa.J7WinSS`/`DSS`/
+   `vdSS3wS` never read the window pass: `hBr` (`hBrS`), `hcsIO` (`hcsIOS`) and `hX` read the block provers and the
+   RECORDING pass `vOCS`; `hcsIOS`'s `hlogA` equates the block provers' log with `P.bind vOCS`'s (`b4SSw_log`, by
+   definition), not with the window prover's. So the twins take `vOC` as a parameter with the same proofs:
+   **`vdS3E`**, **`vdSS3wE`**, **`J7WinSE`**, **`DSSE`**, **`vdSS3wSE`**, and **`vdSS3wSE2`** (at `vOCSE2`);
+   **`hX_fin`** (`hX` holds at the final `X := XfS … (PreOCS kc)`, `P := aProj s0 A`, `xJ := xJB …`: `SBX.hX_XfS`).
+   No log-equality premise against a prover log remains; no prefix premise was needed for M1.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `58f7ef1f5` (root `b06560673`) | `SWVdE` | sj7c-g46 PASSED (2,081 source modules; AXIOMS OK 1,999; NONVACUITY OK 1,264; also built root `b5944e37c`) | `fad7291f1d4188fca9988e48b3cd32d66e7e062e751d0cd277320077e6d8a0f8` |
+
+No premise carries a conclusion. No finding for Victor. Item 3 not started: J7's "HCFIRST AT S READY" is not posted
+(15:56Z: `BatHcS.hcFirst_SGL` gated, M4's `X0 := xFS` pending).
+
+## Plan for the next session
+
+1. **Item 2b** (coordinator, before the dry-run re-run): the 26 tower records' `hpar` / `hfit` at the tower rule, in a
+   new SW* file (twin of J7's `RDTw.vOCS_towLen`, at every adversarial oracle; `hfit` from the tower code's length
+   checks, the base rung's width check first; `hpar` including a refused rung's recorded prefix), reusing
+   `RDPa.hpar_S`, `RDPb.hfit_SR` pieces (`opsE_fitS`, `rtPart_fitD`, `vSingOCF_fitP`, `spLoopF_fitP`; merge J7 first,
+   `RDPb` was not on this branch); together they give `RepSRoot`'s `(hpar, hfit)`. FINDING if a rung can record an op
+   that does not fit at some oracle.
+2. **Item 3**: re-run the dry run with `vd := SWVdE.vdSS3wSE2 W (hX_fin …) …` (build `W : J7WinSE … vOCSE2` from
+   `SWDryO.J7OthS`-style other fields plus this lane's eight, `hcIO` from `SWIoE.hcIO_SE2F`, adapted to the field's
+   extra `FreshHitQ`/`NoCollL` hypotheses), and with J7's `hcFirst` at S once "J7 HCFIRST AT S READY" is posted;
+   switch the prediction event to `PredWR'` when gated.
