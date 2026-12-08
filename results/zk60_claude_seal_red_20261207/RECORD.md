@@ -3043,3 +3043,60 @@ Gate sred-g74 PASSED (NONVACUITY OK 1103, AXIOMS OK 1836 modules / 59,039 declar
       the window prover, `Vo := voS cfg (sOfA … G).verdict`, `rA = 76`, `hdrO` J7c's; post for J7c's `XoutSdF`.
 2. Item 2 (XsS with hX), then item 3, as in the session-41 plan (unchanged).
 3. The unit lemmas for `epsInS` / `εO`, then the final theorem at SUV with `fixS3_final` (allowance `sQ3`, `sF3`).
+
+## Session 43 (the coordinator's order: OUT-C (C) to the end, then XsS with hX, hPreW / hPre_no_trace, hcan, the final theorem at SUV)
+
+Merged `claude/seal-j7c` @ `825a72890` (contains `claude/seal-j7b` @ `3791367af`), `claude/seal-j7` @ `abb6888be`,
+`claude/seal-j8` @ `7c7f32b2c`; the main line was contained. Root-import conflict only (both sides kept, no duplicate).
+Gate sred-g75 PASSED on the merged tree (NONVACUITY OK 1119, AXIOMS OK 1852 modules / 59,281 declarations; output
+SHA-256 `aa2d3c3c75ed94d5`; it built root import `dd0441b92`).
+
+### OUT-C (C): design points found this session
+
+- The kinds must be statement-free (`bndOutS` bounds one fixed kind), but OUT-C's slot reader `rsAccS Vo.bp` reads the
+  verifier's `define`, which reads the verdict. So the kinds data `OpnClOS.jsoDOS` takes a header-read verifier
+  reader `W` (at S: `vdWout (voS cfg)`, FINDING J7c-6's reader) and `lsc`; the cover / good case take `hW : W (τ.take
+  (hl + pre)) = Vo` (from `SWOutSdS.vd_clsHdr` on the run's header) and `hlsc`, `hrA`, `hrH` (rows statement-free).
+- `vd_clsHdr` needs the verdict below `256` (one header byte). The bounded event is therefore `OpnOutBS.JOvS` :=
+  `verdict < 256 ∧ OpnOS.jcsOpenEvOutG …` at `voS cfg verdict`, header `hlS cfg sJ0 + 2`, `rA = 76`, `rH = 38`, `S = 8`.
+  J7c's side event carries `v ≤ 1` (`not_outSatVS`), so `cbOutF_mem` composed with that gives membership. Not a
+  finding: no constant moves, no premise carries a conclusion.
+- The extraction events sit at the padded twin with its decoded segment (`OpnOXS.sOutRepTXS`, `qROS` queries): the
+  unguarded stage prover's query count is not bounded. Its log is the twin's (`sOutRepTX_log`), the twin's is the
+  stage prover's on traces (`OutShS.sOutRepTS_agree_traceS`), which is the window prover's (`OpnOLg.logO_eqS`).
+
+### Gated sred-g76: `OpnAlOS`, `OpnClOS`, `OpnOXS`, `OpnOutBS` (OUT-C (C), item 1 DONE)
+
+Gate sred-g76 PASSED (NONVACUITY OK 1123, AXIOMS OK 1856 modules / 59,359 declarations; SHA-256 prefix
+`269a17a596ec25f6`), commit `cb442b99c` (`git diff` of the four files empty), root import `567c8df2a` (built by the
+next gate). Checks were refused for about 40 minutes at the 40 GiB disk floor (39.9 free) before the disk cleared.
+
+- `OpnAlOS` (piece a): **`jso_outc_opAS`**, **`jso_outc_opHS`**, **`jso_outc_MS`** (AliveO twins at `JsoPcsAR lrV2`,
+  `RkPcsAtL lrV2`, `maskFieldR lrV2`, conclusions `RhOpWSc` / `RhMWS` given `RhXOkS` / `RhXMOkS`).
+- `OpnClOS` (pieces b-d): **`jsoDOS W lsc …`** (ebDataS, header-read reader), **`jso_DOS_valid`**, **`es_hal_opB2`**,
+  `rhOpWSc_congr`, `rhMWS_congr`, `rdW_eq`, **`jso_coverOS`**, **`jso_clmO_AHS`**, **`jso_clmO_MS`**, **`jso_clmOS`**
+  (`SWOutF.JcsOpenOutOkG` at `cxS`).
+- `OpnOXS` (piece e): generic **`sOutRepTX`**, `sOutRepTX_log`, `sOutRepTX_bounded`, `sOutRepTX_run`, `sOutRep_run`;
+  at S **`sOutRepTXS`**, `sOutRepTXS_log`, **`sOutRepTXS_bounded`** (`qROS`), **`sOutRepTXS_trace`** (segment =
+  `T.outSeg`; stage prover's run = `W0S T ++` OUT-C part steps; header prefix), **`bindXO_log`**.
+- `OpnOutBS` (piece f): `pAO`, `pHO`, `rowsAO` (76), `rowsHO` (38), `kMO` (14), `DOS`, `DOS_valid`, `KBO`, `KMO`,
+  `KAO`, `KEvO`, `RXO`, `XAO`/`XHO`/`XMO`, **`JOvS`**, **`opnOC_mem`**, **`epsOutS`**, **`jcsOpenBndOutS`**.
+- Inputs, none a conclusion: public `hhf`, `hs`, `hL`, `hL64`, `hK`, `hv` (OUT-C profile valid: NOT yet discharged);
+  `hdecO` (J7c's form); `hopsO` (window system's). Audit "at S": `voS`, `pAG`/`pHG` (`rcPcsAtR lrV2`), `cxS`,
+  `maskFieldR lrV2`, `decOutS`, `sOutRepS`; no v1 object, no v1/rule-`lr` defeq.
+
+### Status of the brief's items
+1. OUT-C (C): DONE (g76), posted for J7c's εO.
+2. XsS with hX: NOT started.
+3. hPreW / hPre_no_trace: NOT started (the premises live in `CenCenTSJ` / `EvJointAS`).
+4. hcan from decOS: NOT started.
+5. Final theorem at SUV: NOT started. Ruling J7b-cen1 noted: switch `co` / `cenSU_le2` to J7b's `J7CenOpW` once it is
+   announced gated.
+
+## Plan for the next session (replaces the session-42 plan)
+0. Root import `567c8df2a` is built by the next gate.
+1. `hv` for OUT-C's profile: `(jsoPfI (hlS cfg s) (hqS cfg s) (pOS cfg)).Valid` (as IN-C's `jsoPfI 10 0 (pDS cfg)`),
+   a public fact, needed by `jcsOpenBndOutS` and the final theorem.
+2. Item 2 (XsS with hX), as in the session-41 plan.
+3. hPreW / hPre_no_trace (a failure is a FINDING), hcan from `decOS`'s definition.
+4. The ENNReal unit lemmas `epsInS ≤ …·uJ`, `epsOutS ≤ …·uJ`, then the final theorem at SUV with `fixS3_final`.
