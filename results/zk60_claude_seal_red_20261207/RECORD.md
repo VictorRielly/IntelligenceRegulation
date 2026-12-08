@@ -1930,8 +1930,8 @@ Unchanged from session 27 (groups 1-4); group 1 waits on the OUT-C decoder above
 
 ## Session 29 (the coordinator's ruling on FINDING 27: option (A); XInvJ first, then route (3)'s first-doom lemma)
 
-Merged nothing: the main line was already contained; `claude/seal-j8` had only a record commit; `claude/seal-priv` is
-not merged yet (needed for item 3, not started).
+Merged nothing: the main line was already contained; `claude/seal-j8` had only a record commit; `claude/seal-priv` was
+merged later in the session for item 3 (below).
 
 ### Item 1, XInvJ: checked and gated (sred-g44)
 
