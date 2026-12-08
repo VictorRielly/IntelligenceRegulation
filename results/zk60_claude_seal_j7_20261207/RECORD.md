@@ -1664,3 +1664,63 @@ open inputs are the components' `WinOK` (stage: J7c's `WinStJ` twins at `cxS`; t
    `BindHdZ` from `zJ_ok` with `Zh := zhJ …` (`zhJ_ok`, `zhJ_ops`).
 3. Window system: the `M` component per the coordinator note above; the stage windows on J7c's `WinStJ` twins at `cxS`;
    `hdis` ranges; `chs`/`hwin`/`ℓ`/`hℓ` and `hTwF`/`hTwL` on J8's tower listings.
+
+## Session 26
+
+Merged: the main line (up to date) and `claude/seal-red` @ `601a3007f` (sred-g59, with `claude/seal-j8`'s gated work).
+Ruling (a) on FINDING (j7) received (the earlier `hcFirst` "S instance" was vacuous at S: `hPeq`, `hPm`, `fR`,
+`merkleEncV` are v1's objects). J7 lane given back by the console after the other model's queue made no commits.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `36e66af6e` | `JRunSoundClosure/BatZB`, `BatZJ`, `BatZT`, `BatZF1`, `BatZD`, `BatZF`, `BatZS`, `BatRA` | sj7-g53 PASSED (AXIOMS OK 1702 modules / 57,232 decls, NONVACUITY OK 969) | `82027c14d88224aa2531aa1701ec3ff78b4d2391a2ef3a5db11e05eb47193ba8` |
+| `6147040ac` | root imports of the eight files above | root built in sj7-b47 | |
+
+### Status of the `BatZ*` files under ruling (a)
+
+* COUNT AT S (leaf-rule independent; docstrings say so): `BatZB` (`BindHdZ`, `bindHdZ_of`, `rdJ_forest_takeZ`,
+  `bindPre_forestZ`, `tRem_bind_forestZ`, `hcx_forestZ`, `roots_forestZ`, `hx_forestGZ`; NV at block 1), `BatZJ`
+  (`zJ_ok`: J's whole-step parse `Zh ++ ownStps pr jo` has `vSJ`'s operations and parses under the rule).
+* v1 LEMMAS ONLY (docstrings: "counts for nothing at S"): `BatZT` (`batTow_JGZ`), `BatZF1` (`hbat_jBFGZ`), `BatZD`
+  (`hcFirst_jBGZ`, at `jfJL` with v1's `VxAJ`), `BatZF` (`FstBatZ`, `fstBatZ_of`, `hcFirst_fldGZ`), `BatZS`
+  (`hcFirst_fldSZ`, `hcFirst_fldSGZ`).
+
+### Item 1 (started): the leaf-rule twin, layer A (`BatRA`, gated)
+
+`firstBlockReplayR_eq_some_iff`, `fxReplayR_none`, `t5_vSJR` (`hPm : maskVerify = maskFieldR lr tag S`, from
+`RtIncLJ.rt_mask_trR`), `jAccWG_tvR` (at `firstBlockR lr`), `acc_of_tvR`, `win_execFR` (column loop `oldColsR lr`).
+
+### Layer C started (`BatRE`: builds (root build sj7-b47), NOT gated: sj7-g54 was refused by the guard at step zk-lean-names-26, host volume 39.6 GiB free < 40 GiB floor; file kept outside `formal/` in scratch `sj7/s26/staged_BatRE.lean` and the backup directory `drafts-20261207/sj7/s26/`)
+
+`XEvR` (one role's salted extraction failure at ANY reader `absOf`), `xEvR_bound`, **`EvFirstAHS`**,
+**`evFirstAHS_bound`** (`≤ 2·(collBound T Dig + (2T² + 2T)/|Dig|)`, exactly v1's `firstAH_code_extract_fail`),
+`wXR_of_auth`, `xEvR_of_none`. The first rung's side event `X0` at S is `EvFirstAHS (absDigC (chainEncB ..))`: the
+soundness constant does NOT change (same term as v1's `EvFirstAH`).
+
+### Where the leaf rule and the extractor enter the `hcFirst` chain (survey)
+
+1. Leaf rule only (layer A, done): `maskField` (`t5_vSJ`), `firstBlock` / `firstBlockReplay` / `oldCols` (`jAccWG_tv`,
+   `acc_of_tvG`, `win_execFG`, `replay_vals`, `bind_blk` use only the replay iff).
+2. W2 (layer B): `BatW2G.jAccWG_w2` and `LaterRecvA.hrecv_goodA` read `W2GoodA` / `Vw2A` (v1 extraction). At S:
+   J7b's salted `W2GoodAS` and `CenSrcSJ.Vw2AS` / `vw2AS_of_auth`. Request posted to J7b.
+3. Extractor (layer C): `jfJL`'s readers `FirstData.datLog` / `uLog` → `Vx.vxLog` / `uxLog` → `VxJ` / `UxJ` / `wX` /
+   `colXR` (v1 `merkleEncV`); `RoleTie.VxAJ` / `VxHJ` (the `htie` premise); `ColAuthJ.hFU_auth`; `FirstVJ.firstVJ_q`
+   (`EvFirstAH`'s verifier part `firstVJ` and its queries). Plan: `wAHG`/`wXG`/`VxJG`/`UxJG`/`VxAJG`/`VxHJG` over a
+   per-role Option-valued extractor, S instance at `CenXSJ.colXS` (the same `sOpenX` as `SWExt.cxS` before `getD`);
+   `_of_auth` from `BatRE.wXR_of_auth` outside `EvFirstAHS`; the verifier part's queries at `CenAuSJ.oqS`.
+4. First-rung instance (layer D): `jfJLG` (= `jfJ` at `datLogG`/`uLogG`; `jfJ` itself is generic in its readers, so
+   its reader lemmas `jfJ_rdH`, `jfJ_rdB`, … carry over); twins of the lemmas that unfold `datLog`/`uLog`:
+   `FirstCtSt.bindDoom` (via `htie`), `FirstCtPl.hrd_jB`, `BatTwA.hcx_forest`, `BatFinJ.jfI`.
+5. Chain (layer E): `BatTwG`, `BatFstG`, `BatDoomG`, `BatFldG`/`S`/`SG` twins at `lr`, the extractor and `Z` (from
+   `BatZB`), instantiated at `b4SS`, `jPkR lrV2`, `maskFieldR lrV2` tag 23, `SBHBr.fHS`, `EvFirstAHS`.
+6. `HalJ.jPk_tower_alS` at `jPkR lrV2` (claims alignment; per the hazard, through `logupSumW16 c0`, never `rfl`).
+
+Estimate: 3,500-5,000 new lines, 6-9 lane-sessions.
+
+## Plan for the next session
+
+1. When disk is above the floor: copy `BatRE.lean` back into `formal/…/JRunSoundClosure/`, add its root import, gate (next gate `sj7-g55`), commit; post `EvFirstAHS` / `evFirstAHS_bound` as the first rung side event at S.
+2. Layer C: `BatRX` (generic per-role extractor tables `wXG`, `VxJG`, `UxJG`, `VxAJG`, `VxHJG`, `vxLogG`, `uxLogG`,
+   `datLogG`, `uLogG`, the `_stable` lemmas, the S instance at `colXS`, `wXG_of_auth` at S).
+3. Layer B once J7b posts `W2GoodAS`; layer D, then E.
+4. Window system (item 2) after the J7c interface for `IsStSDWin` at `sshΦICG cxS` is agreed.
