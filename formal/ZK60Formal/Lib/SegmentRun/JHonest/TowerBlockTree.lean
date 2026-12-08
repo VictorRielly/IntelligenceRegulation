@@ -275,13 +275,16 @@ theorem mapM_zipIdx_fixture :
     ([10, 20].zipIdx 0).mapM (fun (x : ℕ × ℕ) => some (x.1 + x.2)) = some ([0, 1].map fun j => 10 * (j + 1) + j) := by
   decide
 
+/-- Non-vacuity: the sibling of `5` stays below `2 ^ 3`, and a two-entry indexed `mapM`; failure control: past the
+bound (`x = 2 ^ 3`) the sibling leaves the range. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := (5 : ℕ) ^^^ 1 < 2 ^ 3 ∧
-    ([10, 20].zipIdx 0).mapM (fun (x : ℕ × ℕ) => some (x.1 + x.2)) = some ([0, 1].map fun j => 10 * (j + 1) + j)
+  Fixture := ℕ × ℕ
+  premises p := p = (5, 3)
+  honestAccepts p := (p.1 ^^^ 1 < 2 ^ p.2 ∧
+    ([10, 20].zipIdx 0).mapM (fun (x : ℕ × ℕ) => some (x.1 + x.2)) = some ([0, 1].map fun j => 10 * (j + 1) + j)) ∧
+    ¬ (2 ^ p.2) ^^^ 1 < 2 ^ p.2
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(), trivial, sib_lt 5 3 (by norm_num) (by norm_num), mapM_zipIdx_fixture⟩
+  ⟨_, rfl, ⟨sib_lt 5 3 (by norm_num) (by norm_num), mapM_zipIdx_fixture⟩, by decide⟩
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBlockTree

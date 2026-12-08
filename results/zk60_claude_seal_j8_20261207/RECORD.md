@@ -545,3 +545,1514 @@ Commit `0f57f4a12` (root import `ea39a6f88`); gate `sj8-g25` PASSED (1,250 modul
 - Session 8: `082d99373` MaskWordsBridge + SampledCoinsJ + BlockCommitJ + SealedFactsS, `eb8f8d587` root (sj8-g22).
 - Session 9: FINDING 6 Rust evidence (values on `G_512`, confirmed); one-line correction + MaskWordsBridge restatement gated (sj8-g24 PASSED); STOPPED before commit (a theorem statement changes); candidate saved as `finding6_candidate.patch`.
 - Session 9 (cont.): coordinator approved; `754fd428f` MODEL CORRECTION + `b1cea4ebe` MaskWordsBridge (sj8-g24); `0f57f4a12` MaskTrueJ + `ea39a6f88` root (sj8-g25).
+
+## Session 10
+
+Main line merged (up to date); `claude/seal-tow` has no gated `towerOkJK_holds` yet (head `1918d7fae`), not merged.
+
+### Item 1: per-stage `mTrue` wrappers (`JHonest/MaskTrueStagesJ.lean`)
+
+- `fromAdmissible_masks`: the sampler's IN-C / OUT-C / block mask tables ARE `mkMTable 4 / 8 / 23` of the draws (`rfl`).
+- `jInAssign`, `jOutAssign`, `jBlkAssign`: the claim readers `NativeWiring.algorithms` builds (block: the private
+  `readBlock`, via `open private`).
+- `inSlot_eq_loopD`, `outSlot_eq_loopD`, `blockSlot_eq_loopD`: at a mask equal to `mkMTable S a ..` the three stage
+  slot-data functions ARE `MaskTrueJ.loopD` with those readers.
+- `loop_mTrue` (generic), `inc_mTrue`, `outc_mTrue`, `blk_mTrue`: the `mTrue` conjunct of `hInDet` / `hOutDet` /
+  `hBlkDet`, exactly in `CursorJ.HonestCursorJ`'s form, from `LoopMaskArith` at the start cursor.
+
+### FINDING 7 (coordinator): the cursor clauses' slot arithmetic is false at bad-α heads
+
+`CursorJ.HonestCursorJ` (and `HonestDetOkB.HonestSampleDetOkB`, `InstalledCover28Base.HonestSampleDetOk`, which it
+mirrors) asks `LoopArithmetic` at EVERY head (`hInDet`: `∀ tr0 pairs census bind srcRoot`; `hBlkDet`: `∀ trIn ..`;
+`hOutDet`: `∀ trIn ..`), with no bad-challenge guard. At a head whose LogUp `α` hits a used table value
+(`incAlphaBad` for IN-C, `outcAlphaBad` for OUT-C, `blkU1AlphaBad` for a block), the honest `H` table has
+`inv 0 = 0` at that query, the standalone zero-check (IN-C `INC-01`; the block's LogUp slots) has a nonzero
+constraint, so its cube sum is the constraint's multilinear extension at `τ`, nonzero for some `τ`; `SlotSum` then fails
+(the prover's scalar `c·Σg` is not `Σ(f + c·g)`). Since `hCur` is `∀ tok v hv G cs` and `G` can put `α` there, `hCur`
+is unsatisfiable as stated, so `jDeployed_complete_S2` is vacuous in `hCur` (paper argument; a machine check needs a
+reachable returning loop at J). The legacy arithmetic carries exactly these guards (`inc_slot_step` `hbad`,
+`HonestShieldU1BlockArith` `blkU1AlphaBad = false`).
+- IN-C / OUT-C: the J prover already refuses on `incAlphaBad` / `outcAlphaBad` (`OwnedSchedule` 232 / 244) and the
+  refusal bound has their sites (`incAlphaBadAt`, card `≤ 2^17`); only the clause needs the guard.
+- Blocks: J's block prover does NOT refuse on `blkU1AlphaBad`, and no J cover names the event (`grep` of `JHonest/`:
+  no `blkU1AlphaBad`). The legacy W16R2 refusal counts it as a block site (`W16R2Honest.lean` ~625,
+  `blkU1AlphaBadP`; `HonestShieldU1SegRefusal.blkU1AlphaBadSet_card`, `≤ 127,736 ≤ 2^17`). So J's 28-cursor refusal
+  bound is missing 26 terms of about `2^17 / |K|` (≈ `2^-111` each, about `2^-106` in all): negligible against the
+  `2^-40` completeness target, soundness untouched, but the bound as proved rests on a false premise.
+
+Options:
+- (a) RECOMMENDED: new guarded cursor predicate (`hInDet` under `incAlphaBad .. = false`, `hOutDet` under
+  `outcAlphaBad .. = false`, `hBlkDet` under `blkU1AlphaBad .. bga = false`), re-prove the IN-C / OUT-C covers against
+  it in new files (the loop branch is reached only after the prover's α check), and for blocks add a block α-bad
+  extractor site (card from `blkU1AlphaBadSet_card`) to a new 28-cursor refusal sum; `εcTarget` keeps `2^-40`.
+- (b) Model change: J's block prover refuses on `blkU1AlphaBad` like IN-C / OUT-C (needs Rust evidence first; edits
+  an existing file), plus the guards of (a).
+Item 2 (`LoopArithmetic` / `SlotMaskArith`) is STOPPED until ruled: under either option the per-slot facts are proved
+under the guard, from the legacy per-slot lemmas (`inc_slot*_arith`, `HonestShieldStageOutSlots`,
+`HonestShieldU1BlockArith`) through the item-4 `readTable` / plane / `readBlock` bridges. `polyCanon` and `ShapeOk`
+do not depend on the ruling.
+
+### Pieces
+
+| commit | file | gate | content |
+|---|---|---|---|
+| `712c145ee` (+ root `59bf00404`) | `JHonest/MaskTrueStagesJ.lean` | sj8-g26 PASSED (520 witnesses, 1,251 modules / 45,933 decls, standard axioms; zk_sj8-g26.out SHA-256 `402d1a982b5044e7d96026cc64fb861681d368c952831c42b4f7163b2482214e`) | item 1 above |
+| `dc1255a91` | `JHonest/ShapeOkJ.lean` | sj8-g27 PASSED | `inc_shapeOk`, `outc_shapeOk`, `blk_shapeOk` (closed evaluations; `ShapeOk` does not depend on FINDING 7) |
+
+### `jDeployed_complete_S2`: premise list (session 10)
+
+Unchanged from session 8 except the status of `hCur`:
+
+| premise | status |
+|---|---|
+| `Lq`, `hL20`, `R`, `cfg`, `dBase`, `rJ tJ rB tB`; `hR`, `hWeights`, `hIn`, `hOut`, `hRValid` | public instance data / run shape |
+| `hPins : JConfigPins cfg`; `hPads : BasePadsOk dBase`, `hBP : BlockPadsOk dBase` | public pins for v1 (pads from the coins once S is READY) |
+| `hCur : ∀ tok v hv G cs, HonestCursorJ ..` | OPEN; NOT satisfiable as stated (FINDING 7: no bad-α guard); `mTrue` conjunct now reduced to `LoopMaskArith` (`MaskTrueStagesJ`), `ShapeOk` proved (`ShapeOkJ`) |
+| `hTow : ∀ .., TowerOkJK ..` | temporary input (tower lane; joint half done) |
+| `hTC : ∀ .., TowerClaimsJ ..` | OPEN (item 5) |
+| `hFresh : ∀ tok v hv, JDeployedSqueezeFreshS .. False` | OPEN, on the privacy lane's OC model on S |
+
+## Plan (after session 10)
+
+1. FINDING 7 ruling. Under (a): guarded `HonestCursorJ` in a new file, then `LoopArithmetic` / `SlotMaskArith` per slot
+   under the guard from the legacy per-slot lemmas via the item-4 bridges.
+2. `polyCanon` per stage from the legacy `.. ∧ ∀ vals, (df.poly vals).Canon` conjuncts (same `define`; check that
+   `shdVi` / the legacy `bp` equals `inInstanceV P`'s and the endpoint logs agree, 14 vs `geo.bLogN`).
+3. Block value lists, `TermOk`, item-4 bridges, `TowerClaimsJ`.
+
+### Session 10 (cont.): tower merge, FINDING 7 option (a)
+
+Coordinator: FINDING 7 option (a) APPROVED; `claude/seal-tow` gated `towerOkJK_holds` (merged, `3f6f0048b`); S READY
+accepted (target `jDeployedShieldProtocolS`, `claude/seal-priv`; not merged yet).
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `dc1255a91` (+ root `9949cabd3`) | `ShapeOkJ` | sj8-g27 PASSED (521 witnesses, 1,252 modules / 45,941 decls; SHA-256 `185daea4…`) | `inc_shapeOk`, `outc_shapeOk`, `blk_shapeOk` |
+| `008de3a4b`, `a83cc027a` (+ root `16f1e85a7`) | `CompleteS3`, `BlkAlphaSiteJ` | sj8-g28 PASSED (541 / 1,272 / 46,451; SHA-256 `93c7c667…`) | `jDeployed_complete_S3` (hTow discharged); block α site: `blkAlphaBadJ` (legacy `blkU1AlphaBadSet`, ≤ 127,736 ≤ 2^17), `blkAlphaGoodAt`, `blkAlphaExtractor`, `siteExtractorA` (block k's reserved kind-5 site 0 replaced), `siteExtractorA_bound_le`, `firesA_of_fires`, `blkAlpha_fires` |
+| `f16e953ea`, `5a1e957b9` (+ root `0a366a66a`) | `HonestDetOkG`, `CursorJG`, `InCoverG1`, `InCoverG`, `OutCoverG1`, `OutCoverG`, `BlkCoverG1`, `BlkCoverG`, `BlkCoverGK` | sj8-g29 PASSED (550 / 1,281 / 46,538; SHA-256 `c8c35ac4…`) | guarded predicate (stage clauses under `incAlphaBad = false` / `blkAlphaGoodAt` / `outcAlphaBad = false`); covers re-proved (copies with the guard; IN-C / OUT-C case on α before the loop branches, the α-bad branch is the existing `in_alphaBad_cover` / `out_alphaBad_cover`; block: `blk_cover_of_detOkGA`) |
+| see Log | `SealedCoverG`, `SealedFreshG` | sj8-g30 PASSED (552 / 1,283 / 46,563; SHA-256 `7aa5c2bb…`) | `sealedCover28SpecG` on `siteExtractorA`; `siteCtxOfA`, `JDeployedSqueezeFreshSA`, `jDeployed_complete_freshSG`; **`jDeployed_complete_G`** |
+
+Refusal bound: unchanged. `cursorSiteCounts` and the per-kind bounds are the same (`siteExtractorA_bound_le`): the 26
+block α events take the 26 reserved kind-5 slots (`zeroExtractor (2^17)`, never fired), already charged
+`2^17 · fibC / |Dig|` each. Total = `Σ_sites kPer·fibC/|Dig|` with `Σ kPer ≤ 2^85` (`j8_bad_values_le`), `≤ εcTarget =
+2^-40` (`site_budget_le`), plus `collTotal = 0` with no exception event.
+
+`jDeployed_complete_G` premises: public `hRValid`, `hPins : JConfigPins cfg`, `hPads : BasePadsOk dBase`,
+`hBP : BlockPadsOk dBase`; run shape `hR hWeights hIn hOut`; OPEN `hCur : ∀ tok v hv G cs, HonestCursorJG ..` (item 2,
+now satisfiable in form); OPEN `hTC : ∀ .., TowerClaimsJ ..`; OPEN `hFresh : ∀ tok v hv, JDeployedSqueezeFreshSA ..
+False` (privacy lane's pOC on S; must cover the 26 block α sites). `TowerOkJK` is no longer a premise.
+
+## Plan (after session 10)
+
+1. Item 2 under the guard: `LoopMaskArith` / `LoopArithmetic` per slot from the legacy per-slot lemmas
+   (`inc_slot*_arith` with `hbad`; `HonestShieldStageOutSlots`; `HonestShieldU1BlockArith` with
+   `blkU1AlphaBad = false`, from `blkAlphaGoodAt` via `blkU1AlphaBadSet_mem_TU1` + `blkU1AlphaBad_eq_true_imp`),
+   through the item-4 bridges (`jInAssign` / `jOutAssign` vs `incCs` / `outcCs`, `.out ↦ 0`; plane; `jBlkAssign` vs the
+   block tables). `polyCanon` from the legacy conjuncts. `ShapeOk` done.
+2. Block value lists, `TermOk`, `TowerClaimsJ`.
+3. Restate the final theorem at S (`jDeployedShieldProtocolS`, `JDeployedConfigS`), generic in `LeafRule` / tags;
+   pins become facts about pads from the coins (`jInstallSourcePads`); `hFresh` on the privacy lane's pOC.
+
+- Session 10: `712c145ee` MaskTrueStagesJ (sj8-g26); `dc1255a91` ShapeOkJ (sj8-g27); merge seal-tow `3f6f0048b`; `008de3a4b` CompleteS3, `a83cc027a` BlkAlphaSiteJ (sj8-g28); `f16e953ea` HonestDetOkG + CursorJG, `5a1e957b9` guarded covers (sj8-g29); SealedCoverG + SealedFreshG (sj8-g30, see git log); root imports in separate commits.
+
+## Session 11
+
+Main line merged (`docs/zkmatrix-poc/ZK60_DECISIONS.md` only). `claude/seal-tow` (gated `towerOkJK_holdsR`, stow-g12) and
+`claude/seal-priv` (pOC parts 1-5) not merged yet: item 4 needs them, items 1-3 do not.
+
+### Item 1: `LoopArithmetic` and `polyCanon` under the guard
+
+Route: both the `LoopArithmetic` and the `mTrue` conjuncts of `HonestCursorJG` reduce to `MaskTrueJ.LoopMaskArith`
+(per reachable cursor: `ShapeOk` and `SlotMaskArith` at the pair the slot uses); per slot, `SlotMaskArith` at an
+unselected slot comes from the legacy per-slot lemmas through the reader bridge.
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `3476a0bd4` (+ root `a885574ca`) | `LoopArithJ`, `IncSlotsJ` | sj8-g31 PASSED (1,287 modules, standard axioms; zk_sj8-g31.out SHA-256 `5b2cf9db…`) | below |
+| `873d6228b` (+ root `5ef67a79f`) | `IncLoopJ` | sj8-g32 PASSED (1,288 modules, standard axioms; zk_sj8-g32.out SHA-256 `0c996c9d…`) | below |
+| `b0b627b23` | 25 own files, `nonVacuitySpec` only | sj8-g32 PASSED | NV hygiene, below |
+
+- `LoopArithJ`: `slotSum_of_maskArith`, `edgeArith_of_mask`, **`loopArith_of_mask`** (`LoopMaskArith` → `LoopArithmetic` on
+  `loopD`), `loopMaskArith_of_edges`; bridge `stgPrivVals_congr`, **`slotPolynomial_none_eq`** (J's slot polynomial at an
+  unselected slot IS legacy `slotPolyK` for any reader agreeing on the slot's private commitments);
+  **`standalone_maskArith`** (a standalone unselected slot's `SlotMaskArith` from the legacy facts).
+- `IncSlotsJ`: `inc_legacy_facts` (all four IN-C slots, from `inc_slot{0..3}_arith`; slots 1, 2 under
+  `incAlphaBad = false`; slot 1 also `Rp.inp.Valid`, `V = 131072`, admissible tokens); **`inc_polyCanon`** (every IN-C
+  slot); `inc_tabs_noOut` (slots 0, 2, 3 name no `.out` table); `jInAssign_agrees` (J's reader = legacy `incCs` off
+  `.out` at the legacy tables, `claimSem_rows`); `inc_unsel_maskArith`, `inc_edge_unsel`, **`inc_edge_unsel_J`**
+  (`EdgeMaskArith` at slots 0, 2, 3 at EVERY cursor, on `jInAssign`, public pin `embeddingFold = embFoldL`).
+- `IncLoopJ`: `incHead_draws`; `inc_loopMaskArith_J`; **`inc_cursor_arith_J`**: at every IN-C head off the guard, the
+  `LoopArithmetic` and `mTrue` conjuncts of `hInDet`, given ONE open input `h1`: `EdgeMaskArith` at slot 1 (selected,
+  lane `.output`) at every cursor.
+
+### What is left of item 1 (exact)
+
+1. **Selected slots (the plane bridge).** IN-C slot 1, OUT-C slot 0 (lane `.input`, reads `.inp`), and each block's
+   selected slots (`Blk.selected k`). Their private IO word is `OwnedSlot.terminalFor (plane lane) p rho es`'s
+   `value pair` (masked extension of `evalPlaneTable` with the J pair as the own-round mask word), not a table read.
+   Needed: (a) a K-level form of `SelectedTerminal.value` / `evalPlaneTable` (multilinear in the point, linear in the
+   extension challenges) for `IndDegLE`; (b) on the boolean cube with all extension bits `0` it equals the legacy
+   boundary read (`TB` data rows = J's source plane `sourcePlane prepared site`: IN-C `B_in` 2^19 words = legacy
+   `TB` 32 rows of 2^14; bit order `eqW` MSB-first vs `tabMat`), and every IN-C / OUT-C circuit carries the `eq`
+   factor `(1 - prod e)` so the extension-bit-1 points vanish (`cubeSum_split_ext`); so the cube sum equals the legacy
+   one. polyCanon there: `inc_polyCanon` already covers IN-C slot 1.
+2. **OUT-C unselected slots 1-7.** Same route, but kinds `priv` (1, 3) and `host` (2, 4): the host slots' `claimed`
+   reads `acc.scalars` of slots 1, 3, so `EdgeMaskArith` holds only at reachable cursors: needs a J twin of
+   `OutcAccInv` (scalars / cs lengths, canonical, priv sums) carried through `advance`, then `outc_slot*_arith`.
+   Only slot 0 reads `.inp` (J reads `0`), as for IN-C's `.out`.
+3. **Blocks.** Reader bridge `readBlock` (`BlockSources.readLogical` on `SourceWords`) vs legacy `blkU1TAData` /
+   `blkU1THData`; guard `blkAlphaGoodAt` → `blkU1AlphaBad = false` (`blkU1AlphaBadSet_mem_TU1`,
+   `blkU1AlphaBad_eq_true_imp`); legacy `HonestShieldU1BlockArith` / `blkU1_slot_step`.
+
+### Non-vacuity hygiene (coordinator relay of Neon's J10-audit reading, `NV_TRIVIAL`)
+
+This lane's own files with `premises _ := True` (25): `InCoverB`, `InCoverB1`, `InCoverG`, `InCoverG1`, `HonestDetOkB`,
+`HonestDetOkG`, `CursorJ`, `CursorJG`, `HonestSampleData`, `OutCoverB`, `OutCoverB1`, `OutCoverG`, `OutCoverG1`,
+`SealedCoverB`, `SealedCoverG`, `SealedFreshG`, `CompleteS3`, `BlkAlphaSiteJ`, `BlkCoverB1`, `BlkCoverG1`,
+`BlkCoverGK`, `BlkCoverK`, `BlockCommitJ`, `SealedFactsS`, `HonestTowerFacts`. Each now keeps its statement and adds a
+concrete fixture, the stage's installed slot schedule `(m, k, d)` (IN-C / OUT-C / block), with the witness "every
+scheduled slot has degree `≥ 1`" and the failure control "past the schedule the degree is `0`" (closed `decide`).
+Honest limit: for the covers whose statement is a projection of `HonestSampleDetOk*` / `TowerFactsJ`, the fixture is
+the schedule, not a constructed sample (no concrete `ShieldInstance` is cheap to build). The 11 `Tower*` files with
+the same pattern come from `claude/seal-tow` (merged), not this lane.
+Three more files with `premises _ := True` (`BlockRunPub`, `InstalledPremises`, `ShieldSample`) are already on the
+main line (not edited here; existing files).
+
+### Plan (after session 11)
+
+1. Item 1, the plane bridge for the selected slots (IN-C slot 1 first: the open `h1` of `inc_cursor_arith_J`). Data
+   check done on paper: legacy `shdP_incTBData` row `r < 32`, column `col` holds token `(r·16384+col)/4096`, coordinate
+   `(r·16384+col) % 4096` (zero past 3072) of `Rp.inp.emb`; J's `planeWord` holds `state (i/4096, i%4096)` (zero past
+   3072): same flat layout, so the bridge needs `shdU1_blkState .. 0 = emb` and the `eqW` / `tabMat` bit order.
+2. OUT-C: J twin of `OutcAccInv` through `advance`, then slots 1-7 from `outc_slot*_arith`; slot 0 = plane bridge.
+3. Blocks: `readBlock` bridge, guard conversion, `blkU1_slot_step` facts.
+4. Then the per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, item 2 (`TowerClaimsJ`),
+   item 3 (`HonestCursorJG` assembly), item 4 (restate at S, merge `claude/seal-tow` / `claude/seal-priv`).
+
+- Session 11: `3476a0bd4` LoopArithJ + IncSlotsJ, root `a885574ca` (sj8-g31); `873d6228b` IncLoopJ, `b0b627b23` NV hygiene, root `5ef67a79f` (sj8-g32).
+
+## Session 12
+
+Main line merged (`dd9d0a85f`, D109). `claude/seal-tow` / `claude/seal-priv` not merged yet (item 5 only).
+
+### Item 1: the plane bridge, generic part (`JHonest/PlaneTermJ.lean`)
+
+- `terminal_value_toK`: J's selected word `T.value pair` (from `OwnedSlot.terminalFor`) read in `K` is
+  `eval·Π(1 − e) + pair·maskCoef es r`, canonical (canonical challenges and pair).
+- `evalPlaneTable_single`: a one-slice table (offset 0, coefficient 1) evaluates to `Σ_{i<2^log} eqP(point, i)·plane_i`.
+- `claimSem_single`: the legacy `Link.claimSem` (R rows, `2^c` columns) of `buildClaim` for such a table with
+  `log = a + c` and mask row `m` (`2^a ≤ m`, `m + 1 < R`) is `cd·Σ_r eqP_a(r)·Σ_t Y(r,t)·eqP_c(t) + cm·(Σ_t Y(m,t)eqP_c(t) +
+  U·Σ_t Y(m+1,t)eqP_c(t))`.
+- **`terminal_claimSem`**: if the matrix's data rows hold the plane (`Y(r,t) = plane[r·2^c + t]`) and its mask rows `m`,
+  `m + 1` hold the pair's limbs, the legacy claim value IS J's terminal (and the terminal exists).
+- **`patchSelected_eq`** (with `lanePriv`, `selectedPrivate_ge`, `set_stgPrivVals`): J's patched private words equal the
+  legacy words of a reader agreeing off the selected lane and reading the selected table as the terminal (needs exactly
+  one lane-private table, `tabs.filter (lanePriv lane) = [.priv p]`).
+- `standalone_maskArith_of_eq`: `SlotMaskArith` at a standalone slot from `slotPolynomial = slotPolyK` and the legacy facts.
+
+Planned use (IN-C slot 1): a ghost legacy `IncRand` equal to J's except `bMask` rows constant at the pair's limbs, so
+`slotPolynomial = slotPolyK` at the ghost for EVERY point, and `inc_slot1_arith` at the ghost gives `IndDegLE` and the
+cube sum. Needs canonical pairs, so `h1` becomes "at every cursor whose pairs agree with the prepared source"
+(`advance_pairCounts` carries it), and the selected pair is canonical from the coins (`dDraws_coins`).
+
+### FINDING CFG-1 (coordinator ruling: model correction): STOPPED, condition 3
+
+Re-pinning `shdP_incGeo` / `shdP_outcGeo` (shared W16R2 definitions) to `bLogN 12 / 134 rows / 128 data rows` is not a
+constant update: 76 files read the 14 / 38 / 32 geometry (`shdN_Gb := rfl`, `incElog V.pub 14`, `tabMat 38 14`,
+`shdP_incTB` 38 × 2^14, the soundness lane's `JRunSoundClosure/Stages/*`). Pins only (geometry left at 14) breaks the IN-C
+slot-1 bridge above at `m = 128` (the legacy B table has 38 rows). Posted options (log, 12:53Z): (a) shared re-pin
+(multi-lane rewrite), (b) RECOMMENDED J-local deployed geometry (new J IN-C / OUT-C verifier defs, legacy untouched);
+`PlaneTermJ` already fits `a = 7, c = 12, R = 134, m = 128`; only the boundary-reading slots (IN-C 1, OUT-C 0) need the
+deployed-geometry per-slot arith; (c) pins only, rejected.
+
+Ruling (coordinator): (b) APPROVED on condition that S's verifier / prover do not read the B geometry. Checked and
+posted with file:line (log 12:57Z): J has no B root (`jIncFrame`, `OutcV.frame`, `hasB = false`); the B fields reach J
+only through the selected boundary table's `Priv` (`maskRow`) and its `rowLog`, which `recordOf` and
+`terminalFor` / `evalPlaneTable` never read; no other `.inp` / `.out` table sits at a `bLogN` slot (IN-C slot 0 uses
+`epLogN` / `epDataRows`); `mGeom` reads no `Sched.rowLog`; blocks: only the IO slots 21 / 22 name `.inp` / `.out`
+(`BlockDefineW16.lean:492-494`), both selected. MODEL CORRECTION (CFG-1): pins re-pinned to `(128, 130, 128, 130)` in
+`InstalledCover28Base.lean:773-775` and `SealedFreshS.lean:267-269`; `SealedFreshS` non-vacuity now `RowPins
+deployedRows` with failure control `¬ RowPins (32, 34, 32, 34)`.
+
+IN-C slot 1 at `inRow = 128` (route, not yet written): J's verifier keeps `bLogN = 14`, so J's `.out` claim has
+`rowLog 14`, mask row 128; the legacy `incCs` reads only 38 rows, so the ghost cannot hold the pair at row 128.
+Route: J's slot polynomial does not read `maskRow` (`terminalFor`, `selectedPrivate`, `tabVals`, and `jInAssign .out = 0`),
+so J's `slotPolynomial` at `df` (bInRow 128) equals it at `df'` = the legacy `incDefQZC` at bInRow 32 on the same draws
+(tabs differ only in the `.out` `maskRow`; `poly`, `hosted` equal; `P.geom` / `slotShape` / `rowLog` do not depend on
+bInRow). At `df'` apply `terminal_claimSem` with `a = 5, c = 14, R = 38, m = 32` and the ghost `bMask`, then
+`inc_slot1_arith` at bInRow 32.
+
+### Coordinator relay: S CORRECTED (block α refusal `jBlkTabBad`)
+
+For item 5: prove the S refusal event (`tabBadAt`: α equals the fold of any of 16 columns at any of `2^14` entries) is
+inside the charged `blkU1AlphaBadSet` or has `≤ 2^17` values per block. Note the crude count is `16·2^14 = 2^18`; the
+`≤ 2^17` bound needs the padding structure (padded entries repeat active ones; at `nG = 0` one extra value). If only
+`2^18` is provable, the reserved kind-5 slots (`zeroExtractor (2^17)`) need re-accounting; the total stays far below
+`2^-40` (about `2^-105`), so no budget issue, a proof restructure only.
+
+### Pieces (session 12)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `16cc8f5ae` (+ root `fddeb0d66`) | `JHonest/PlaneTermJ.lean` | sj8-g33 PASSED; with the root import sj8-g34 PASSED (1,289 modules / 46,741 decls, standard axioms; zk_sj8-g34.out SHA-256 `324b2533d52e8501…`) | the generic plane bridge above |
+| `8d37aea50` | `InstalledCover28Base.lean` (pin lines 773-775 only), `SealedFreshS.lean` (pins + non-vacuity) | sj8-g34 PASSED | MODEL CORRECTION (CFG-1) |
+
+### Plan (after session 12)
+
+1. IN-C slot 1 at `inRow = 128` by the `df'` route above (ghost rnd at bInRow 32 + `terminal_claimSem` +
+   `patchSelected_eq` + `standalone_maskArith_of_eq`), then `inc_cursor_arith_J` without `h1` (pairs-agree invariant;
+   `inc_edge_unsel_J` already holds for any bInRow).
+2. OUT-C slots 1-7 with a J twin of `OutcAccInv` (drop the legacy `.inp` claims conjunct); slot 0 as IN-C slot 1.
+3. Blocks: `readBlock` bridge; 4. cursor/post-loop facts, `TowerClaimsJ`, `HonestCursorJG`; 5. restate at S (see above).
+
+- Session 12: `16cc8f5ae` PlaneTermJ (sj8-g33), root `fddeb0d66`; `8d37aea50` MODEL CORRECTION (CFG-1) (sj8-g34).
+
+## Session 13
+
+Main line merged (up to date). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Item 1: IN-C slot 1, no open input (DONE)
+
+Route as planned in session 12, with one change: the legacy side is at mask row `32` on a GHOST `IncRand`, and the
+two `BlockParams` (`shdVi .. b` and `shdVi .. 32`) are related by a propositional variable count (`inc_slotN1`) and
+`Fin.cast` transport, never by unfolding: a definitional comparison of the two instances unfolds their `define`
+fields (timeouts at 1.6M heartbeats). Lesson for blocks / OUT-C slot 0: never let the elaborator compare two
+`bp`s that differ in a mask row; transport along `slotN` equalities, rewrite row logs through a per-`b` lemma
+(`inc_rowLog`), and rewrite legacy readers through `incCs_a`-style `rfl` lemmas (an `rfl` that compares two `incCs`
+with different `TB` explodes in `mkPcsTable`).
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `d3ab90cca` (+ root `ae13b51f4`) | `SelectedRetargetJ`, `IncSlot1J`, `IncSelJ` | sj8-g35 PASSED (1,292 modules / 46,810 decls, standard axioms; zk_sj8-g35.out SHA-256 `ef135bdd545ba481…`) | below |
+| `f449429d4` | `IncSlot1J`, `IncSelJ` (NV only) | sj8-g36 PASSED (SHA-256 `f2d308c3c38c02a9…`); J10 audit PASS, all three NV STRONG | non-vacuity on owned definitions |
+
+- `SelectedRetargetJ` (generic, reusable for OUT-C slot 0 and the blocks' IO slots): `withRow`;
+  **`privateWords_retarget`** (J's patched words at a slot whose last private table is the selected one ARE the legacy
+  words with that table's mask row moved to any `m`, for a reader agreeing off it and reading it as J's terminal);
+  `tabVals_last_priv`; `stgPrivVals_params_congr`; `facts_cast`, `stgWords_cast` (transport along `n = m`);
+  `standalone_maskArith_of_fun`.
+- `IncSlot1J`: `ghostRnd` (B_in mask rows `32`, `33` constant at the pair's limbs), `PlaneIsEmb`, `bY_plane`,
+  `bY_mask0/1`, `incDefQZC_regeo`, **`inc_slot1_poly_eq`** (J's slot-1 polynomial at mask row `b` = ghost legacy
+  `slotPolyK` at row `32`, re-indexed).
+- `IncSelJ`: `PairsCanon`, `take_pair_canon`; **`loopMaskArith_of_edges_agree`** (the pairs-agree invariant through
+  `advance_pairCounts`); `inc_slot1_maskArith`; `inc_edge_sel_J`; **`inc_cursor_arith_J2`** (the LoopArithmetic and
+  mTrue conjuncts of `hInDet`, no `h1`); `inC_plane_prepare`, **`planeIsEmb_prepare`** (at `ShieldSample.prepare`).
+
+`inc_cursor_arith_J2` premises: sample tables `hA hH hT hm` (by `rfl` at `fromAdmissible`), `hEmb` (public pin), input
+shape `hP hV hx`, `hfit` / `hPl` (from `planeIsEmb_prepare` + `shdU1_blkState_zero`), and **`PairsCanon
+smp.prepared`** (NEW, a coin fact: `d.pairs` canonical; to be discharged from the coin model with `dDraws_coins`).
+
+### Plan (after session 13, item 1)
+
+2. OUT-C. Slots 1-7: priv slots (1, 3) need no invariant (their scalar is `ofK (cubeSum poly + c·G)`); host slots
+   (2, 4) need the J twin of `OutcAccInv`: `cs` / `scalars` lengths `= s`, canonical, and `scalars[k].toK =
+   outcPrivSum k + cs[k].toK · G_k` for `k = 1, 3` (`G_k` = cube sum of J's committed mask). Carry it through
+   `advance` (needs a lemma: `jStSlotProve`'s acc has `cs ++ [c]`, `scalars ++ [D.scalar ..]`, from `slotProve`'s
+   `slotAcc`; both `advance` branches). Generalise `loopMaskArith_of_edges_agree` with an invariant. Legacy facts:
+   `outc_slot{1..7}_arith` at `shdVo .. P.outRow w.v` with `TB` arbitrary (`hwv : w.v = P.verdict`), `jOutAssign`
+   vs `outcCs` off `.inp`. Slot 0: ghost `TB` (data rows = final trajectory plane, mask rows the pair) at row `32`
+   through `privateWords_retarget`; check `BndTableSpec` for the ghost and `shdU1_blkState_last` for the plane.
+3-5 unchanged.
+
+### Item 2 (OUT-C), generic part (session 13)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `c319b1f2d` (+ root `03eb48442`) | `SlotAccJ`, `SlotKindsJ` | sj8-g37 PASSED (SHA-256 `37dc41a5697918e9…`) | below |
+| `77eff341d` | same (refinement + NV) | sj8-g38 PASSED (562 witnesses; SHA-256 `f688b45f09bbde19…`); J10 audit PASS on `6292d0d3e..77eff341d`, all five session-13 modules NV STRONG, no spotlights | `HostAcc`, `CsGrows` |
+
+- `SlotAccJ`: `slotProve_acc`, `jStSlotProve_accCs`, **`advance_acc`** (one loop step appends `slotC` to `acc.cs` and the
+  used pair's slot-data scalar to `acc.scalars`, both branches); **`invLoopMaskArith`** (`LoopMaskArith` from edges at
+  reachable cursors that agree with the source and satisfy any invariant the step keeps).
+- `SlotKindsJ`: `scalar_priv_toK`, `scalar_host_toK`; **`priv_maskArith`** (a private slot needs only degree, empty
+  hosted list, canonical outputs); **`host_maskArith`** (from `cubeSum Q = κ·X` and `HostAcc acc k X G_k`);
+  `slotC_canon`.
+
+### Plan (after session 13)
+
+2. OUT-C, specific part (next): new file with `tb0` (empty `B` table: legacy `outcCs .. tb0` reads `.inp` as `0` =
+   `jOutAssign`, so J's reader equals the legacy one on EVERY commitment at hist's `γ, α`; slots 1-7 need no `hTB`);
+   `outInstanceV P = shdVo .. P.outRow P.verdict` and `hwv : w.v = P.verdict`; elog `fun _ => endpointLogN` is
+   `fun _ => 14` by `rfl`; per slot: 1, 3 `priv_maskArith` (`outc_slot1/3_arith`), 2, 4 `host_maskArith`
+   (`outc_slot2/4_arith`; slot 4 needs `outcAlpha_ne_u8K` from the guard), 5, 6, 7 `standalone_maskArith`;
+   invariant `OutAccJ s acc` (lengths `= s`, canonical, `HostAcc` at `k = 1` for `s > 1`, `k = 3` for `s > 3`) kept by
+   `advance_acc` + `scalar_priv_toK` + legacy cube sums; loop by `invLoopMaskArith` with ONE open input `h0` (slot 0).
+   Then slot 0 by the IN-C route (`privateWords_retarget`, ghost `B` table at row `32`; check `BndTableSpec` for the
+   ghost and `shdU1_blkState_last` for the plane).
+3-5 unchanged (blocks `readBlock`; cursor / post-loop facts, `TowerClaimsJ`, `HonestCursorJG`; final theorem at S with
+   the merges, the block-α count, the premise list). New premise to discharge in item 4/5: `PairsCanon smp.prepared`.
+
+- Session 13: `d3ab90cca` + root `ae13b51f4` (sj8-g35); `f449429d4` NV (sj8-g36); `36a68e241` record; `c319b1f2d` +
+  root `03eb48442` (sj8-g37); `77eff341d` (sj8-g38).
+
+## Session 14
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Item 1 (OUT-C) DONE, no open input
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `ffad149d6` (+ root `84973b9ff`) | `OutcSlotsJ` | sj8-g39 PASSED (SHA-256 `168a638d90cf05d0…`) | slots 1-7, invariant, loop with slot 0's edge as the one input |
+| `c8dfa4615` (+ root `45cbd3675`) | `OutcSlot0J` | sj8-g40 PASSED (564 witnesses; SHA-256 `e715accbbfb0c91e…`) | slot 0 (ghost boundary table), `outc_cursor_arith_J2` |
+| `57730d479` (+ root `919d75095`) | `StageSampleJ` | sj8-g41 PASSED (565 witnesses, 1,299 modules; SHA-256 `32ec087665e4ca1b…`) | sample premises at `fromAdmissible`, `dSample_pairsCanon` |
+
+- `OutcSlotsJ`: `tb0` (empty table) and `outcCsL`: J's OUT-C reader IS the legacy `outcCs TA TH tb0` on EVERY commitment
+  (`jOutAssign_agrees`; `.inp` reads `0` on both sides), so the legacy `outc_slot{1..7}_arith` (any `TB`) apply as they
+  stand. `outc_priv_maskArith` (1, 3; also J's scalar `= outcPrivSum s + c·G s`), `outc_host_maskArith` (2, 4, from
+  `HostAcc` of the hosted slot), `outc_sa_maskArith` (5, 6, 7); `OutAccJ` (lengths + `HostAcc` at 1, 3 once written),
+  `outAccJ_step`, `outc_inv_step` (via `SlotAccJ.advance_acc`); `outc_edge_unsel`, `outc_loopMaskArith`
+  (`invLoopMaskArith`); at J: `outInstanceV_eq` (rfl), `outc_loopMaskArith_J`, `outc_cursor_arith_J` (verdict moved
+  by `rw` along `hwv : w.v = P.verdict`, never by unfolding).
+- `OutcSlot0J`: the IN-C slot-1 route. Ghost `B_out` = the HONEST legacy constructor `shdP_outcBndTable w.y25
+  (ghostBnd pair)` (mask rows 32, 33 constant at the pair's limbs; prox, pads zero), so `BndTableSpec` holds by
+  `shdP_outcBndTable_spec` and `outc_slot0_arith` applies at bOutRow 32. `outc_slot0_poly_eq` (J's slot-0 polynomial
+  at mask row `b` = ghost legacy `slotPolyK` at row 32, via `privateWords_retarget` + `terminal_claimSem` with `R = 38,
+  a = 5, c = 14, m = 32`), `outc_slot0_maskArith`, `outc_edge_sel_J`, **`outc_cursor_arith_J2`** (LoopArithmetic +
+  mTrue of `hOutDet`; premises: `hwv`, sample tables `hA hH hm`, `PlaneIsOut w.y25` on the `.outC .input` plane and
+  its length, `PairsCanon smp.prepared`, head draws canonical, `outcAlphaBad = false`); `outC_plane_prepare` (plane 26
+  = `siteRow (sites - 1)`), `planeIsOut_prepare`.
+- `StageSampleJ`: **`dSample_pairsCanon`** (the open premise `PairsCanon smp.prepared`, item 4, from `dDraws_coins`),
+  `fromAdmissible_pairsCanon`, `fromAdmissible_outV` (`w.hv_spec`), `fromAdmissible_outPlane`
+  (`shdU1_blkState_last`), `outcHead_draws_canon`; **`outc_cursor_arith_fromAdmissible`** and
+  **`inc_cursor_arith_fromAdmissible`**: both endpoint stages' LoopArithmetic + mTrue at the sampler's sample, every
+  sample premise discharged; remaining premises: the sampled pair limbs below the modulus (`dDraws_coins` at `dSample`),
+  IN-C's public pins `embeddingFold = embFoldL` and `inp.V = 131072`, head draws canonical / of length 15
+  (`incHead_draws`, `outcHead_draws_canon`), the α guards.
+
+### Plan (after session 14)
+
+2. **Blocks (next).** The reader is `readBlock` = `BlockSources.readLogical` on `SourceWords` (data = `blkU1TAData`
+   rows `< 2280` / `blkU1THData` rows `< 2516` flattened; mask rows VIRTUAL, constant at `c.aPairs` / `c.hPairs` limbs,
+   `legacyWord`), the legacy reader `blkU1Cs` = `claimSem 2504/2606 14` of `tabMat` of `blkU1TA w rnd` / `blkU1TH ..`.
+   (a) Ghost `BlkU1Rand` whose `aMask` / `hMask` rows are the compact pairs' limbs (the legacy block lemmas are `∀ rnd`;
+   `M` = `blkU1TM rnd` does not read `aMask` / `hMask`). (b) Generic bridge (new, the core): `readLogical g v z =
+   claimSem R lc 0 (tabMat R lc rows) z` when `rows`' flat words agree with `legacyWord g v` on every index the claim
+   reads and the claim's parts share the first part's column key (`claimWeights` reads only the FIRST part's key;
+   `zpartWeights` splits `logSize` vs `logCols`: whole rows with `eqTableMsb (point.take lr)` row weights, or a
+   sub-row slice at `offset % 2^lc`); the honest claims from `define` meet it (audit invariant). (c) Then per slot
+   `blkU1_slot_indDeg`, `blkU1_host_cubeSum_eq_hosted`, `blkU1_standalone_cubeSum_eq_zero`, `BlkU1AccInv` priv sums, on
+   the ghost; the IO slots 21 / 22 by `privateWords_retarget` with ghost `TB_prev` / `TB_next`
+   (`FullBndTableSpecU1`, planes `2k+1`, `2k+2`); guard `blkAlphaGoodAt` → `blkU1AlphaBad = false`.
+3. Per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, `TowerClaimsJ`, `HonestCursorJG`.
+4. `PairsCanon` DONE (`dSample_pairsCanon`).
+   Risk noted for 2(a): the ghost must leave `blkU1THData` rows `< 2516` unchanged; they read `blkU1HValK w rnd bga`
+   (its `H_U` row reads `hURaw` only, checked); confirm `blkU1HValK` reads no `hMask` before relying on it.
+5. Final theorem at S (merges, block-α count, premise list) unchanged.
+
+- Session 14: `ffad149d6` + root `84973b9ff` (sj8-g39); `c8dfa4615` + root `45cbd3675` (sj8-g40); `57730d479` + root `919d75095` (sj8-g41).
+
+## Session 15
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 3 only).
+
+### Risk check (blocks, 2(a)): no finding
+
+`blkU1HValK` reads the randomness only at plane 43 through `blkU1HUVal rnd`, which reads `rnd.hURaw` only
+(`HonestShieldU1BlockTables.lean:232`, `:617-660`). It never reads `hMask`; `hValK_ghost` is `rfl`.
+
+### Item 1 (blocks): the reader bridge DONE
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `e27609456` (+ root `2d5c8f5d6`) | `BlkReadJ`, `BlkRangeJ` | sj8-g42 PASSED (1,301 modules in the axioms scope, standard axioms; SHA-256 `17e730fa5375af24…`) | generic bridge; program range check |
+| `c2c2a6eea` (+ root `6431cb1f8`) | `BlkGhostJ` | sj8-g43 PASSED (1,302 modules in the axioms scope; SHA-256 `497737e98088d858…`) | ghost randomness, words, the reader on built claims, unselected slot polynomial |
+| `e3d7ef497` (+ root `53647e754`) | `BlkSlotsJ` | sj8-g44 PASSED (1,303 modules in the axioms scope; SHA-256 `42c98e452e23ffa8…`) | private and standalone (`3`, `19`, `20`) block slots |
+
+- `BlkReadJ` (generic): `readLogical_eq` (a claim of readable parts is read as the sum of its parts' values),
+  `partVal_toK`, `legW_sumY`, `claimSem_legW` (the legacy claim value is `Σ_parts Σ_f Y(f)·legW(f)` on flat words, from
+  the soundness lane's `ClaimW.claimW_legW`), **`readLogical_claimSem`**: J's block reader IS `Link.claimSem` on any
+  matrix holding the legacy view's words, for a claim that is `ClaimW.ClaimAl` (aligned, every part keyed as the head)
+  with well-formed parts inside the matrix.
+- `BlkRangeJ`: `privRangeB` (an `A` / `H` table: nonempty slices, log `< 64`, point of its log, data slices inside the
+  data words, reserved pair at an even row in the virtual mask rows `[2280, 2502)` / `[2516, 2604)`), **`progW16_range`**
+  (by `decide +kernel` at `(0, 0, 0, 0)`, transported to every `(cnA, cnM, ioIn, ioOut)` as `AlJ.progW16_al`),
+  `defineS_range`, `RangeSpec`; `buildClaim_claimAl` (from `AlJ.buildClaim_al` + `ClaimTab.key_eq`), `buildClaim_in`,
+  `buildClaim_wf`.
+- `BlkGhostJ`: **`ghostBlkRnd rnd c`** (the sampled `BlkU1Rand` with `aMask` / `hMask` rows the compact pairs' limbs);
+  `taData_data`, `thData_data` (data rows unchanged), `taData_mask`, `thData_mask`; **`wordsA`**, **`wordsH`** (the
+  legacy view of `blockOfWitness w rnd c` reads the ghost `blkU1TA` / `blkU1TH` at every flat word below `2502·2^14` /
+  `2604·2^14`); `tbE` (empty boundary table); **`readBlock_built`**: at J's program (`Pj.define = defineS (progW16
+  (cfgShieldU1 cnA cnM) ioIn ioOut) pubs`, `Pj.logCols = 14`), for every private table of an accepted definition and
+  canonical `rho`, `readBlock (blockOfWitness w rnd c) hist p.cm (buildClaim ..) = blkU1Cs (blkU1TA w ghost)
+  (blkU1TH w ghost (β, γ, α)) tbE tbE p.cm (buildClaim ..)` (`.inp` / `.out`: both `0`); `stgPrivVals_built`,
+  **`slotPolynomial_blk`**: J's slot polynomial at an UNSELECTED slot of `atLog (jNoLeg Pl) e` IS `blkSlotPolyK Pl cs`
+  for a reader agreeing on the built claims.
+- `BlkSlotsJ`: `csG` (ghost legacy reader, `tbE` boundaries), `blkRdJ`, `pJ = atLog (jNoLeg (shdU1_blkParams ..)) 14`;
+  **`blk_poly_eq`** (J's slot polynomial at an unselected slot = `blkU1SlotPolyK` of `csG` at the history's `(β, γ, α)`);
+  **`blk_priv_maskArith`** (private slots, any `s < 23`), `blk_priv_scalar` (J's private scalar = ghost cube sum
+  `+ c·G`, what the hosts read); **`blk_sa_maskArith`** (slots `3`, `19`, `20` under `blkU1AlphaBad = false`).
+
+Lessons (block tables): never restate `(blockOfWitness ..).a.data` as an `ofFn` term and close by `rfl` (maximum
+recursion: the elaborator unfolds `List.ofFn 2280`); unfold `blockOfWitness`, `dsimp only`, then `exact` a lemma with the
+row function left as `_`. `split_ifs` on `blkU1TAData` exceeds simp's steps; rewrite the if-chain with explicit
+`if_neg (show ¬ (r.val = k) by omega)` steps, or `rw [dif_pos h, dif_pos h]` for two sides differing only in a branch.
+
+### Plan (after session 15)
+
+1. **Blocks, per slot (next).** New file `BlkSlotsJ`. At the ghost (`TB_prev = TB_next = tbE` for unselected slots):
+   - J's reader agrees on built claims (`readBlock_built`) → J's slot polynomial = `blkSlotPolyK (shdU1_blkParams ..)
+     (blkU1Cs ghost tbE tbE)` (`slotPolynomial_blk`, `hrow` from `blkRowLog_eq`; `jPk_cov` + `hvp'` as in
+     `BlkCoverB1.lean:163-175`);
+   - priv slots and standalone `3, 19, 20`: DONE at the legacy instance (`BlkSlotsJ`); at J still needed: the
+     guard `blkAlphaGoodAt` → `blkU1AlphaBad Ly Pb bga = false` (`BlkAlphaSiteJ.blkAlphaBadJ` is the legacy bad set),
+     and the instance's `Ly`, `Pb` = the witness's (`shdU1_Pk0_eq_blkParams` vs `shdU1_layer k`, `shdU1_blkPub`);
+   - host slots (`2, 14-18`, SEVERAL hosted slots each): generalise `SlotKindsJ.host_maskArith` to a hosted list; a J
+     twin of `BlkU1AccInv` (lengths, `recs_def`, `priv_ok` against `spSum P (polyS ..) bga recs j`), kept by
+     `SlotAccJ.advance_acc`; J's private scalar `= spSum + c·G` via `blkU1SlotPolyK_eq_polyS` at `seenOf bga recs' j`;
+     `blkU1_host_cubeSum_eq_hosted` (needs `recs_def` at the host's records: a NEW lemma that `advance` appends the
+     slot record with the drawn challenges, `OwnedSchedule.appendSlot`; `SlotAccJ.advance_acc` gives only `cs` /
+     `scalars`). Multi-host `SlotMaskArith`: `hostedSum_ok_val` (`HonestShieldBlockArith.lean:438`). The legacy
+     `seenOf_append_lt_u1` is private: re-prove or `open private`.
+   - loop by `invLoopMaskArith` with slots `21`, `22` as the open edges.
+2. **IO slots 21 / 22** (selected): `privateWords_retarget` with ghost `TB_prev` / `TB_next` = honest boundary tables of
+   the prepared planes `2k + 1`, `2k + 2` (`FullBndTableSpecU1`), pair at row `32`; `blkU1_slot21/22_cubeSum`.
+3. Per-slot cursor facts, post-loop facts (`openingInput` needs `mapShieldClaims` to accept: `BlkRangeJ` already gives
+   the ranges `oneSite` checks), `TowerClaimsJ`, `HonestCursorJG`, remaining public pins.
+4. Final theorem at S (merges `claude/seal-tow`, `claude/seal-priv`; block-α count `≤ 2^17` or re-account; premise
+   list), unchanged.
+
+- Session 15: `e27609456` + root `2d5c8f5d6` (sj8-g42); `c2c2a6eea` + root `6431cb1f8` (sj8-g43); `e3d7ef497` + root `53647e754` (sj8-g44).
+
+## Session 16
+
+Main line merged (up to date at start). `claude/seal-tow` / `claude/seal-priv` not merged (item 5 only).
+
+### Items 1-3 (blocks): host slots, IO slots, J wiring DONE
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `b590c76aa` (+ root `41f7b608f`) | `BlkHostJ` | sj8-g45 PASSED (570 non-vacuity witnesses, 1,302 modules in the axioms scope; SHA-256 `856a864c870d639f…`) | host slots, accumulator invariant, block loop |
+| `73893830c` (+ root `109ceb2dd`) | `BlkWireJ`, `BlkIoProgJ`, `BlkIoJ`, `BlkIoWireJ` | sj8-g46 PASSED (574 non-vacuity witnesses, 1,306 modules in the axioms scope; SHA-256 `bdbccefe0a34f073…`) | J wiring, IO slots 21 / 22, IO edges at the sample |
+
+- `BlkHostJ`: `slotProve_rec`, `jStSlotProve_rec`, **`advance_rec`** (one loop step appends the slot record; its draws
+  are the drawn challenges; `appendSlot` through `open private`), **`hostL_maskArith`** (a slot hosting a LIST of
+  slots, from `HostAcc` at every hosted slot and `cubeSum Q = Σ κ·X`), `spG` (ghost legacy `spSum` of `polyS` at
+  `blkU1CmData` of the ghost tables, `tbE` boundaries), **`BlkAccJ`** (lengths, `recs_def`, `priv_ok`: private scalar
+  `= spG + cs[j]·gJ j`), `blkAccJ_zero`, `blkPoly_eq_polyS`, **`blkAccJ_step`** (from `advance_acc` + `advance_rec` +
+  `blk_priv_scalar`), **`blk_host_maskArith`** (slots `2`, `14`-`18`, from `blkU1_host_cubeSum_eq_hosted` at the ghost),
+  `blk_edge_unsel`, **`blk_loopMaskArith`** (block `LoopMaskArith` at `jNoLeg (shdU1_blkParams ..)`, elog `14`, from
+  the IO slots' edges; invariant `s < 23 → BlkAccJ`).
+- `BlkWireJ`: **`blkP_eq`** (`((cfgAlgs P).middle k).P = jNoLeg (shdU1_blkParams .. (shdU1_layer k) (shdU1_blkPub ..))`
+  by `shdU1_Pk0_eq_blkParams`), **`blkAlphaBad_false`** (`α ∉ blkAlphaBadJ` and `α` canonical give
+  `blkU1AlphaBad = false`, via `blkU1AlphaBad_eq_true_imp` + `blkU1AlphaBadSet_mem_TU1`), `blk_selected_none`, `smpA`
+  (the sampler's sample), `IoEdges`, `blk_loopMaskArith_J`, `blk_cursor_arith_J` (the sample's block reader IS
+  `blkRdJ` of `shdU1_blkWitnessAt`, by definition of `fromAdmissible`).
+- `BlkIoProgJ`: `progW16 c ioIn ioOut` vs `progW16 c ioIn' ioOut'` differ only in the `.inp` / `.out` mask rows
+  (`numTabs_re`, `numProg_re`, `progW16_getD_re`), **`defineS_re`**.
+- `BlkIoJ`: the OUT-C slot-0 route for the block IO slots: ghost `ghostBndU1` / `ghostTBU1 = shdU1_bndTable y ..`
+  (mask rows 32, 33 at the pair; `FullBndTableSpecU1` by `shdU1_bndTable_spec`), `privateWords_retarget_b` (the
+  retarget bridge with agreement on BUILT claims only, `BlkGhostJ.stgPrivVals_built`), `io_tabs`, **`io_poly_eq`**
+  (J's IO-slot polynomial = legacy `blkSlotPolyK` at endpoint rows `32` on the ghost boundary table),
+  **`io21_maskArith`**, **`io22_maskArith`** (from `blkU1_slot21/22_cubeSum` at `ioIn = ioOut = 32`).
+- `BlkIoWireJ`: `site_plane_prepare`, `planeIsOut_site` (site `2k+1` reads plane `k`, site `2(k+1)` plane `k+1`),
+  **`blk_ioEdges`**, **`blk_cursor_arith_fromAdmissible`**: block `k`'s `LoopArithmetic` and `mTrue` conjuncts of
+  `hBlkDet` at the sample; premises: sampled pair limbs `< P64` (as for OUT-C), `β`, `α` canonical, the guard
+  `α ∉ blkAlphaBadJ P k β γ`.
+
+Fit to `CursorJG.HonestSampleDetOkG.hBlkDet` (`CursorJG.lean:108`): its `LoopArithmetic` conjunct is
+`blk_cursor_arith_fromAdmissible`'s at `cur0 = {recs := [], acc := {}, ..}` and `bga = (jBga ..).1`; its guard
+`blkAlphaGoodAt P s k trIn` unfolds to the `hgood` premise; `β`, `α` canonical are `canon_challengeFp2Of` (to wire in
+item 4).
+
+### Block-α count (coordinator relay, checked)
+
+`BlkAlphaSiteJ.blkAlphaBadJ_card` already gives `≤ 2^17` per block from `blkU1AlphaBadSet_card` (`≤ 127,736`).
+S's refusal (`claude/seal-priv`, `JPrivacy/LeafRuleRunC.lean:60`) is `tabBadAt Ly Pb bga = decide (∃ t : Fin 16,
+∃ i : Fin 2^14, foldWd β γ (tabTupU1 Pb nG t i) = α)`, at block `k`'s layer / cast public data (`jBlkTabBad`, the same
+`min k 25` / `cast` as `shdU1_Pk0`, so `= shdU1_layer k`, `shdU1_blkPub` under `ShieldU1Run`). It applies: `TU1 Pb nG
+(t, b) = tupK (tabTupU1 Pb nG t (msbIndex 14 b))` (`BlockW16U1LookBase.lean:253`) and `blkU1AlphaBadSet_mem_TU1`
+covers EVERY `j : TbIxU1`, so `{α.toK : tabBadAt}` ⊆ `blkU1AlphaBadSet Ly Pb [β, γ]` once `msbIndex 14` is onto
+`[0, 2^14)` and `foldWd` maps to `fold` on canonical words (`blkU1AlphaBad_eq_true_imp` does that step). Not yet
+written: the bridge `tabBadAt = false → α ∉ blkAlphaBadJ` (or `→ blkU1AlphaBad = false` directly) and the
+probability accounting at S. No re-accounting needed; total unchanged.
+
+Docstring nit noted (coordinator): `OutcSlot0J.lean:3` says the deployed out_row is 128; it is 130. Fix only when the
+file is touched for another reason.
+
+`BlkTabBadJ` (`bbb5dda67` + root `058a91068`, sj8-g47 PASSED: 575 witnesses, 1,307 modules; SHA-256 `e8211d34b477462f…`): **`foldWd_mem_badJ`**: every folded table entry of block `k`
+(column `< 16`, index `< 2^14`, `tabTupU1` at the block's layer / public data), read in `K`, lies in
+`blkAlphaBadJ P k β γ` (via `blkU1AlphaBadSet_mem_TU1` at `msbBits 14 i`). So S's refused `α` set is inside the counted
+set.
+
+### Plan (after session 16)
+
+1. Item 4: per-slot cursor facts (`take`, `checkSelected`, `pushAll`), post-loop facts, `TowerClaimsJ`,
+   `HonestCursorJG`, the remaining public pins.
+2. Item 5: merge `claude/seal-tow` (`towerOkJK_holdsR`), `claude/seal-priv` (S corrected); the bridge from S's
+   `tabBadAt = false` (`jBlkTabBad`) to `blkU1AlphaBad = false` at canonical `α` (`blkU1AlphaBad = true` gives an
+   active index `i < 2^14` with `α = foldWd β γ (tabTupEU1 ..)`, i.e. a `tabBadAt` hit; `jBlkTabBad = tabBadAt` at
+   `shdU1_layer k` / `shdU1_blkPub` under `ShieldU1Run`); the probability side by `foldWd_mem_badJ` +
+   `blkAlphaBadJ_card`; the final theorem and the premise list.
+
+- Session 16: `b590c76aa` + root `41f7b608f` (sj8-g45); `73893830c` + root `109ceb2dd` (sj8-g46); `bbb5dda67` + root `058a91068` (sj8-g47).
+
+## Session 17
+
+Main line merged at start (`204e99c5b`: J v2 config constants, `JDeployedConstsJ`). `claude/seal-tow` / `claude/seal-priv`
+not merged yet (item 5). Privacy lane's J8 driver/emitter interface (QLOutC / QLEmit / QLDrive, gated spriv-g33..35;
+log 15:29:46Z) noted for the item-5 driver.
+
+### FINDING 8 (posted 15:31Z; coordinator ruling: option (a))
+
+`HonestCursorJG.hInDet` / `HonestSampleDetOkG.hInDet` required `jStRoute .. (jIncSel i) i hist cur.tr = .ok ()` at every
+reachable IN-C cursor. At the selected slot 1, `jStRoute` runs `define` first (`JRunStage.lean:77-83`), and IN-C slot 1's
+`define` is `incDefQZC` (`StageVerifyExecInC.lean:165-169`), which refuses through `nonzeroE` on a zero among draws
+12..16. Those draws come from the cursor's transcript (after slot 0), and the clause quantifies over every keyed
+`tr0`, so it is false for essentially every oracle: `hCur` was unsatisfiable. OUT-C slot 0 (`outcDefIO`, no `nonzeroE`)
+and block IO slots 21 / 22 (`defineS`, `nonzero = []`, `BlockDefineW16.lean:492-494`) keep the unconditional clause.
+
+Fix (option (a)), new copies only, no existing file edited:
+- `HonestDetOkGR.HonestSampleDetOkG2`, `CursorJGR.HonestCursorJG2`: the IN-C route conjunct becomes
+  `∀ df, define .. = .ok df → jStRoute .. = .ok ()`; everything else unchanged. `detOkG2_of_G`, `cursorG2_of_G`: the old
+  predicates give the new ones.
+- `InCoverBR.in_loopErr_some_coverB2`: the route-error branch splits on `define` at the cursor's draws: acceptance
+  contradicts `hRt`; refusal goes to the IN-C kind-4 site through `incDefine_refuses_sites`, the same code path the
+  `slotProve` branch already uses.
+- `InCoverG1R`, `InCoverGR`, `OutCoverG1R`, `OutCoverGR`, `BlkCoverG1R`, `BlkCoverGR`, `BlkCoverGKR`, `SealedCoverGR`,
+  `SealedFreshGR`: renamed copies against the new predicate (every cover took the whole predicate, so the block and
+  OUT-C covers needed copies too; their proofs are unchanged). **`SealedFreshGR.jDeployed_complete_G2`**: as
+  `jDeployed_complete_G`, premise `hCur : ∀ .., HonestCursorJG2 ..`.
+- `RouteIncJ.inc_route_J` / `inc_route_forall`: the weakened IN-C route clause HOLDS at J at every cursor (unselected
+  slots trivially; slot 1 by `incDefQZC_eq_of_ok`: its only IO table is the `Out` table). `jStRoute_some_of`,
+  `jStRoute_none` (abstract in the parameters).
+
+Budget evidence (condition 1). The event "IN-C slot 1's `define` refuses" is covered by already-charged sites, with no
+new site and no new term:
+- `incDefine_refuses_sites` (`InstalledCover28Base.lean:1382-1404`): every IN-C `define` refusal has a zero draw at an
+  entry of `incNzList`;
+- `incNzList` (`HonestShieldSegRefusal.lean:801-802`) = `(1, 12..16)` (slot 1's five batching draws) and `(2, 17..19)`;
+  8 entries;
+- `cursorSiteCounts .inC 4 = 146` (`InstalledCover28.lean:314`); the kind-4 extractor at `idx < incNzList.length` is the
+  unit-zero extractor on that draw (`InstalledCover28InC.lean:204-207`), charged `kPer 4 = 1` value
+  (`HonestClassifyCount.lean:381`); the sum over all sites is `InstalledRefusalBound.lean:304-312` (`Σ kPer ≤ 2^85`,
+  `≤ εcTarget`).
+- No double count: the bound sums over SITES (`SiteIdx j8SiteCounts`), once each; the new branch routes to an existing
+  site. No gap: every route error is either a `define` refusal (that site) or contradicts `hRt`.
+- At S: these IN-C sites are the J protocol's; whether S's refusal sum reuses `siteExtractorA`'s IN-C family is checked
+  in item 5 (no change to S's verifier is involved).
+
+Fixtures (condition 2): `CursorJGR.nonVacuity` / `InCoverBR.nonVacuity`: draws `[1, 1, 1, 1]` pass `nonzeroE` (define can
+accept; route then required, and `RouteIncJ` proves it), `[1, 0, 1, 1]` is refused, and slot 1's draws 12..16 are
+`incNzList` entries inside the 146 charged kind-4 sites, `kPer 4 = 1` (closed `decide`). `RouteIncJ.nonVacuity`:
+`routeOk .output` holds with one `Out` table, fails with two.
+
+Non-vacuity of `hCur` (condition 3), honest status: `HonestCursorJG2` has three conjunct groups per stage. Proved at
+the sampler's sample so far: LoopArithmetic + `mTrue` (IN-C, OUT-C, blocks: sessions 13-16) and now the IN-C route
+clause (`inc_route_forall`). Still open (item 4): `take` / `checkSelected` / `pushAll` at selected slots, the OUT-C and
+block route clauses (need `define` success: OUT-C slot 0 deterministic, blocks `HistCanon`), and the post-loop facts.
+`hCur` is not yet shown inhabited; it is no longer refuted.
+
+### Pieces (session 17)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `6dcc19071` (+ root `c5b0363c6`) | `InCoverBR`, `HonestDetOkGR`, `CursorJGR`, `InCoverG1R`, `InCoverGR`, `OutCoverG1R`, `OutCoverGR`, `BlkCoverG1R`, `BlkCoverGR`, `BlkCoverGKR`, `SealedCoverGR`, `SealedFreshGR`, `RouteIncJ` | sj8-g48 PASSED (1,406 source modules, 1,323 in the axioms scope, AXIOMS OK, 589 NV witnesses; SHA-256 `12c779002278962f…`) | FINDING 8 fix; IN-C route clause at J |
+| `0c9b75f66` (+ root `036aaf57c`) | `RouteOutJ` | sj8-g49 PASSED (1,407 source modules, 1,324 in the axioms scope, AXIOMS OK, 590 NV witnesses; SHA-256 `ea610850841aa6d3…`) | `outc_route_J`: OUT-C route clause, unconditional (`outcDefIO_ok`) |
+
+Lessons: (1) a `dsimp only` reducing the `match` after `rw [hdf]` inside `jStRoute` at a CONCRETE stage `bp` hit kernel
+deep recursion at 19.8 GiB; the abstract lemmas `jStRoute_some_of` / `jStRoute_none` (parameters abstract) avoid it.
+(2) Never `cp` a whole scratch directory into `formal/`: an old scratch dir held stale copies of four owned files
+(restored from HEAD with `git restore` before any build; nothing committed from them). Use a fresh per-session dir.
+
+### Plan (after session 17)
+
+1. Item 4, route clauses: IN-C (`inc_route_forall`) and OUT-C (`outc_route_J`) DONE. Blocks: `Blk.selected k i`
+   (21 / 22) needs `define` success = `HistCanon` (α, β canonical: premises as in `blk_cursor_arith_fromAdmissible`;
+   recorded draws canonical along reachable cursors: induction on `proveSlotCursor` with `BlkHostJ.advance_rec` +
+   `chalVec_canon`) and the slot's `nonzero = []` (`rawSlot` at `scIOIN` / `scIOOUT`, `BlockDefineW16.lean:492-494`;
+   `numTabs` keeps `nonzero`), plus `routeOk` on the evaluated tabs (one IO table per IO slot: an `IoRecS`-style
+   invariant through `numTabs` / `eval`, as `SlotClaimsHonest.progW16_io_recS`).
+2. Item 4, selected-slot facts (`take`, `checkSelected`, `pushAll`), generic route: `jStSlotProve ok r` gives `define`
+   ok at `r.draws` (unfold, cases), `HonestShield.slotProve_ok_struct` (es canonical, ≠ 0, ≠ 1, lengths), terms =
+   `ownSlotData` terms at `slotRho` (`slotSP` projection, `rfl`), `df.tabs = l ++ [.priv p]` with no lane table in `l`
+   (`incDefQZC_eq_of_ok`, `outcDefIO_ok`, block program), `selectedPrivate_append_last`, `stgPrivVals_len_count`;
+   `jSlotClaims` over `l ++ [.priv p]` records exactly `[(lane, recordOf ..)]` (induction, as
+   `jSlotClaims_ok_of_recordable`); `checkSelected_total`; `SiteClaimOk` from `record`'s fields: `2^log ≤ width`,
+   alignment, point length, `canon_mul`, `mulW_w2`, nonzero `oneMinusProd` / `maskCoef` through `toK` (`PlaneTermJ`
+   `oneMinusProd_toK`, `maskCoef_toK`, `Fp2.toK_injective`), value canonical (`terminal_value_toK`); `take` by
+   `livePairs_take_total` with the schedule's site (`Stage.site`) = `pairs.next` (`advance_pairCounts`).
+3. Item 4, post-loop facts, `TowerClaimsJ`, assembly of `HonestCursorJG2` at the sample, remaining public pins (J v2
+   constants from `JDeployedConstsJ` on the main line).
+4. Item 5 unchanged (merges `claude/seal-tow`, `claude/seal-priv` with the privacy lane's QLDrive / QLEmit interface;
+   `tabBadAt = false → blkU1AlphaBad = false`; final theorem at S on `HonestCursorJG2`; check that S's refusal sum
+   reuses the IN-C kind-4 family; premise list).
+
+- Session 17: `6dcc19071` + root `c5b0363c6` (sj8-g48); `0c9b75f66` + root `036aaf57c` (sj8-g49).
+
+## Session 18
+
+Main line merged at start (already up to date). `claude/seal-tow` / `claude/seal-priv` not merged before the item-4
+pieces below (see the plan).
+
+### Item 4: route clauses and selected-slot conjuncts DONE (all three stages)
+
+| commit | files | gate | content |
+|---|---|---|---|
+| `d521f9d8c` (+ root `f9295eb59`) | `RouteBlkJ` | sj8-g50 PASSED (1,408 modules, 1,325 in the axioms scope, AXIOMS OK, 591 NV witnesses; SHA-256 `8fd8057a4baa3722…`) | block route clause |
+| `3439997db` (+ root `fe571ec50`) | `SelCheckJ`, `BlkSelJ` | sj8-g51 PASSED (1,410 modules, 1,327 in the axioms scope, AXIOMS OK, 593 NV witnesses; SHA-256 `35d9638b2a3a9236…`) | generic `checkSelected` / census record / `take`; block selected-slot conjuncts |
+| `67d1e5016` (+ root `00195af66`) | `OutcSelJ`, `IncSelCJ` | sj8-g52 PASSED (1,412 modules, 1,329 in the axioms scope, AXIOMS OK, 595 NV witnesses; SHA-256 `b54779394a64e0d9…`) | OUT-C and IN-C selected-slot conjuncts |
+
+- `RouteBlkJ`: `cursor_recs_canon` (recorded draws canonical along `proveSlotCursor`, by `advance_rec` +
+  `chalVec_canon`), `jBga_canon` (`β`, `α` are drawn challenges), `routeOk_snoc`, `blkIo_define_ok` (IO slots 21 / 22:
+  `nonzero = []`, so `defineS` accepts wherever `HistCanon`; the table list routes by `io_tabs`), **`blk_route_J`**,
+  **`blk_route_cursor`** (`hBlkDet`'s route conjunct, at every cursor reached from the empty start, no premise beyond
+  `ShieldU1Run`). With `RouteIncJ` / `RouteOutJ` all three route clauses hold at J.
+- `SelCheckJ` (generic): `slotProve_out`, `ownSlotData_terms_sel`, `jSlotClaims_snoc_rec` (one record, the last lane
+  table's, at ordinal `privTabCount l`), `siteClaimOk_of_record` (unit slice at offset `0`, canonical point, the slot's
+  checked `e` (canonical, `≠ 0`, `≠ 1`) give `cd ≠ 0`, `cm ≠ 0` in the field, so `SiteClaimOk n n`), `pushAll_single`,
+  `SelShape`, **`checkSelected_of_prove`** (an accepted owned slot passes `checkSelected`, emits its one record, and the
+  record passes `SiteClaimOk` at a canonical pair), `cursor_pairs`, `takes_zero`, `takes_succ`, **`take_at_cursor`**,
+  `sourcePlane_length`.
+- `BlkSelJ`: `slotData_terms_len` (one private word per private table), `pair_getD_canon`, `io_coords`
+  (IO table point `ρ_0 .. ρ_18`), `blk_selShape`, `blk_takes21` / `blk_takes22`, **`blk_sel_J`**.
+- `OutcSelJ`: `outc_selShape` (`outcDefIO_ok`: `Inp` table, log 19, verdict-row fixed bits then `ρ_0 .. ρ_11`),
+  **`outc_sel_J`**.
+- `IncSelCJ`: `inc_selShape` (where `incDefQZC` accepts: `Out` table, log 19, `ρ_5 .. ρ_11` then `r_emb` = head draws
+  `3 .. 14`), **`inc_sel_J`**.
+
+Premises of the selected-slot conjuncts, classified: `ShieldU1Run P.statement` (public fact, blocks), `hEmb :
+P.embeddingFold = embFoldL P.statement.inp` (public fact, IN-C), `PairsCanon s.prepared` (sampler fact: the sampled
+pairs are canonical words), IN-C head `ch.length = 15` and canonical (both hold at the head: `incHeadDraws = 15`,
+`chalVec_canon`; to be discharged at assembly). Nothing in "other". No new probability term.
+
+Status of `hCur` (`HonestCursorJG2`) at the sample: LoopArithmetic + `mTrue` (sessions 13-16), all three route
+clauses, all three selected-slot conjunct groups: PROVED. Still OPEN: the post-loop facts of each stage (`fs` length,
+`mTrue` at the end, `ClaimTrue` of the accumulated claims, claim counts, `auditClaims` / `openingGroupsAt`, block
+`openingInput`), and the assembly. `TowerClaimsJ` OPEN.
+
+### Plan (after session 18)
+
+1. Item 4, post-loop facts per stage (IN-C, OUT-C, blocks), then assemble `HonestCursorJG2` at the sample from
+   `blk_route_cursor` / `inc_route_forall` / `outc_route_J`, `blk_sel_J` / `inc_sel_J` / `outc_sel_J`, the
+   LoopArithmetic pieces; IN-C head facts (`ch.length = 15` from `incHeadDraws`, `chalVec_canon`); `PairsCanon` of the
+   sampler's source. Then `TowerClaimsJ`, the remaining public pins.
+2. Item 5: merges DONE (`f91e81c43` `claude/seal-priv` at `871ed14c7`, `8c70c8819` `claude/seal-tow` at `d101b8ebb`,
+   no conflict; merged tree sj8-g53 PASSED: 1,479 modules, 1,396 in the axioms scope, AXIOMS OK, 662 NV witnesses;
+   SHA-256 `d1cdc8e75dbde9c6…`). Next: the bridge `jBlkTabBad = false → blkU1AlphaBad = false` (via
+   `BlkTabBadJ.foldWd_mem_badJ`, `BlkWireJ.blkAlphaBad_false`; `LeafRuleRunC.tabBadAt` at `shdU1_layer` /
+   `shdU1_blkPub` under `ShieldU1Run`), the kind-4 reuse check at S, the final theorem at S (privacy lane's
+   QLDrive / QLEmit interface), the premise list.
+
+- Session 18: `d521f9d8c` + root `f9295eb59` (sj8-g50); `3439997db` + root `fe571ec50` (sj8-g51); `67d1e5016` + root `00195af66` (sj8-g52); merges `f91e81c43`, `8c70c8819` (sj8-g53).
+
+## Session 19
+
+Main line merged at start (already up to date). `claude/seal-priv` has new gated commits (spriv-g44, QL parts 36-37);
+not merged this session (not needed by the pieces below).
+
+### FINDING 9 (posted on the log; coordinator ruling: option (a), (c) declined)
+
+`HonestCursorJG2`'s group-count conjuncts (`gA.length = incAGroups`, `gH.length = incHGroups`: `CursorJGR.lean:106,110`;
+`outcAGroups` / `outcHGroups`: `:197,201`) are random events. `openingGroupsAt` (`ExecOpeningBlock.lean:177-182`) files
+claims by `partKeyAt` (point tail, column window); `checkOpeningExec` refuses unless the count is the schedule's
+(`:199-201`). IN-C slots 0 and 1 both claim A plane TOK (`StageVerifyExecLay.lean:181-183`) at points
+`0^(tiLog-lw) ++ ρ0` and `ρ1`; equal keys (positive probability; and `hCur` quantifies over every oracle `G`,
+`SealedFreshGR.lean:289-291`) merge two groups and the honest run is refused. The J cover takes the count as a
+hypothesis (`InstalledCover28InC.lean:359-368`; IN-C kind 1 is opening zero draws only, `:131-157`). The audit
+(`auditClaims`) is deterministic: the reserved pair weights are `cm`, `cm·u` (`ExecBlockVerify.lean:233`), determinant
+`N(cm) ≠ 0` for `cm ≠ 0`.
+
+Ruling conditions and status:
+1. Per-site bound. A collision site is `GroupCollJ.collExtractor` (one bad value, `boundK = 1 = kPer 1`). Its cost is
+   a kind-1 site's: `fibC / |Dig| ≤ 2^130 / 2^256 = 2^-126` as proved (`ProtocolClassifyComplete.fibC_le`); the true
+   value is about `1/p^2 ≈ 2^-127.99999998`. **`≤ 2^-128` literally cannot hold** (`|Fp2| = p^2 < 2^128`); reported to
+   the coordinator. Independence: the later group's key coordinate is a sumcheck round challenge of a later slot,
+   squeezed after the earlier slot's `ρ` is fixed in the transcript (the site context is a function of the
+   transcript before the squeeze point: the same freshness condition `JDeployedSqueezeFresh` as every site).
+2. Total. Proposal: the 139 sites take idle kind-1 indices (IN-C `32772..32780` of `39321`, OUT-C `24002..24131` of
+   `26214`), whose old extractors never fire (`incOpenZeroTr` / `outOpenZeroTr` return `none` there:
+   `InstalledCover28InC.lean:157`, `InstalledCover28OutC.lean:112`), as `BlkAlphaSiteJ` did for FINDING 7. Site counts
+   and per-kind bounds unchanged, so the total stays `≤ εcTarget = 2^-40` with no new term. (New indices instead would
+   add `139 · 2^-126 < 2^-118`, also `≤ 2^-40`.)
+3. Fixtures: `GroupCollJ.nonVacuity` (distinct keys: count 2 = schedule; equal keys: count 1, collision disjunct,
+   the site's bad set holds the value; `checkOpening_refuses_of_count`: a wrong count refuses).
+4. Inhabitation: OPEN (needs the honest claim lists, see the plan).
+5. `auditClaims` left as is.
+
+### Pieces (session 19)
+
+`60405b734` (+ root `596f70751`): `GroupCollJ`, `BlkTabBridgeJ`; sj8-g54 PASSED (1,481 source modules, 1,398 in the axioms scope, AXIOMS OK, 664 NV witnesses; SHA-256 `9e2d9341de68e266…`); root build sj8-b54 OK.
+
+- `GroupCollJ` (generic): `keyOf`, `bumpKey_mem`, `bumpKey_nodup`, `openingGroupsAt_spec` (group keys duplicate-free,
+  exactly the claims' keys), **`groupCount_or_coll`** (designated keys covering every claim: count = `m`, or two
+  designated keys equal), `groupCount_of_inj`, `checkOpening_refuses_of_count`, **`collExtractor`**,
+  `extractorFires_coll`, `collExtractor_bound`.
+- `BlkTabBridgeJ` (item 5): `jBlkTabBad_eq` (under `ShieldU1Run`, `jBlkTabBad = tabBadAt` at `shdU1_layer k`,
+  `shdU1_blkPub`), **`blkU1AlphaBad_false_of_tab`** (`jBlkTabBad = false`, `α` canonical → `blkU1AlphaBad = false`).
+  No new probability term: S's refused set is inside `blkAlphaBadJ` (`BlkTabBadJ.foldWd_mem_badJ`), charged at block
+  `k`'s kind-5 site.
+
+Kind-4 reuse at S (item 5): no separate refusal sum exists at S yet. S's prover differs from the J spine only by the
+block refusal (`LeafRuleRunC.lean:98`, `ownedBlockProveRC_noBad` `:140`: with no bad value it is the uncorrected
+prover) and the v2 leaf, so S's completeness reuses the 28-cursor family, IN-C kind 4 included
+(`InstalledCover28InC.lean:204`, the `incNzList` extractor), once each; the block refusal is the kind-5 site. No double
+count.
+
+### Plan (after session 19)
+
+1. FINDING 9, integration (ruling (a)):
+   a. Designated keys per stage from the loop's records: IN-C A (3: slot 0 TOK at `0^(tiLog-lw) ++ ρ0`, slot 1 TOK at
+      `ρ1`, slot 2 MULT at `ρ2`), IN-C H (4), OUT-C A (16), OUT-C H (5; the LogUp sum claim's key is fixed). For each
+      pair, the coordinate whose equality the key equality forces (the later group's last `ρ` coordinate in its key
+      tail, through `rho` / `flip`), and the transcript where it is squeezed (the slot's last sumcheck round).
+   b. `HonestCursorJG3` (copy of `JG2`): each group-count conjunct becomes `count = schedule ∨ ∃ i ≠ j, rep i = rep j`
+      (the reps read off `cur1.recs`), no conclusion carried. `cursorG3_of_G2`.
+   c. `siteExtractorC`: `siteExtractorA` with the idle kind-1 indices replaced by `collExtractor`s; `firesC_of_firesA`,
+      bound lemma (as `BlkAlphaSiteJ`). Copies of the covers that read the count (`InCoverG1R`, `InCoverGR`,
+      `OutCoverG1R`, `OutCoverGR`, `SealedCoverGR`, `SealedFreshGR`): the collision branch fires a `collExtractor`.
+   d. Inhabitation: the honest claim lists' keys are the reps (`groupCount_or_coll` needs `hcov`, `hheld`).
+2. Item 4, deterministic post-loop facts: `fs` length, `ClaimTrue` (invariant through the loop from
+   `own_terms_eq` + `HonestShield.slotClaims_claimTrue`-style induction over `jSlotClaims`, and `claimTrue_iff_claimSem`
+   for `readTable`), claim counts, `auditClaims` (deterministic), block `openingInput`; then the assembly at the sample,
+   `TowerClaimsJ`, the public pins, the IN-C head facts.
+3. Item 5: the final theorem at S (`jDeployedShieldProtocolS` at `lrV2`, `iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`)
+   by transport from the J covers through `ownedBlockProveRC_noBad` and `blkU1AlphaBad_false_of_tab`; premise list.
+
+- Session 19: `60405b734` + root `596f70751` (sj8-g54, sj8-b54).
+
+## Session 20
+
+Main line merged at start (already up to date). Coordinator answers to FINDING 9: per-site bound `fibC/|Dig| ≤ 2^-126`
+ACCEPTED; idle kind-1 indices ACCEPTED under conditions (counted with their charge and idle today, one index per pair,
+injective, total unchanged).
+
+### FINDING 9 integration, part 1: keys, sites, firing (gated)
+
+`2496a9a9c` (+ root `b305c88d6`): `CollLoopJ`, `CollSiteJ`, `CollFireJ`; sj8-g55 PASSED (1,484 source modules, 1,401 in
+the axioms scope, AXIOMS OK, 667 NV witnesses; zk_sj8-g55.out SHA-256 `6dc3851be44a7803…`).
+
+Designated keys (`CollSiteJ.RepK`, `repKey`), read from `StageVerifyExecInC` / `StageVerifyExecOutC` at J's logs (IN-C
+`tiLog = 12`, `vocLog = 17`, endpoint words `2^8`; OUT-C every log `12`, `lift = 0`, `toLog = 1`; `A` plane offsets are
+multiples of `2^12`, so a log-1 slice's window is `(offset mod 2^12, 2)`):
+
+| list | keys |
+|---|---|
+| IN-C `A` (`repsInA`, 3) | slot 0 `TOK` `0^4 ++ ρ0[0..8)`; slot 1 `TOK` `ρ1[0..12)`; slot 2 `MULT` `ρ2[5..17)` |
+| IN-C `H` (`repsInH`, 4) | slot 1 `h_q` `ρ1[0..12)`; slot 2 `h_tab` `ρ2[5..17)`; slot 3 `u` `ρ3[0..12)`; LogUp sum claim `([], 0, 2^12)` |
+| OUT-C `A` (`repsOutA`, 16) | slots 0, 1 `X`; slot 2 windows `(2kk, 2)` at `[ρ2[0]]`, `kk < 9` (`D`, `DSQ`, limb 0 share window 0); slot 3 `Y`; slot 4 `LIMB`; slot 5 (twelve planes, one key); slot 5 `D` at `[0]`, window `(0, 2)`; slot 6 `MULT` |
+| OUT-C `H` (`repsOutH`, 5) | slots 4, 5 (six planes, one key), 6, 7; the sum claim |
+
+Pairs `a < b` in lexicographic order (`pairList`); pair events (`pairSpec`): two `long` keys of slots `j < j'`:
+`ρ_{j'}[last] = ρ_j[last]` (IN-C: `ρ1[11] = ρ0[7]`, `ρ2[16] = ρ0[7]`, `ρ2[16] = ρ1[11]`, `ρ3[11] = ρ1[11]`,
+`ρ3[11] = ρ2[16]`; OUT-C: `ρ_{j'}[11] = ρ_j[11]`); slot 2 window 0 against slot 5's fixed `D`: `ρ2[0] = 0`; every other
+pair (different windows, or a point against the empty sum-claim point) cannot collide (`none`, its site never fires).
+
+Mapping (ruling conditions 1-2): IN-C pair `q` (`3 + 6 = 9`) -> kind-1 index `32772 + q`; OUT-C pair `q`
+(`120 + 10 = 130`) -> `24002 + q` (`CollFireJ.collSlot`, an offset: injective, no index reused). Evidence: counted with
+`kPer 1 = 1` (`cursorSiteCounts .inC 1 = 39321`, `.outC 1 = 26214`, `InstalledCover28.lean:311,325`;
+`HonestClassifyCount.lean:378`); idle today (`incOpenZeroTr` none past `32771`, `InstalledCover28InC.lean:131-157`;
+`outOpenZeroTr` none past `24001`, `InstalledCover28OutC.lean:94-112`); machine-checked `inOld_not_fires`,
+`outOld_not_fires`, `firesC_of_firesA`, `siteExtractorC_bound_le` (same per-kind bounds: total `≤ εcTarget = 2^-40`, no
+new term). Per site `fibC/|Dig| ≤ 2^-126` (kind 1).
+
+- `CollLoopJ`: `slotProve_rho`, `jStSlotProve_sp`, **`advance_rho`** (a step's record has `ρ_k` = the squeeze at
+  `scChalTrAt` over the step's own round words), `proveSlotCursor_split`, `proveSlotCursor_recs`, **`loop_slot_at`**,
+  `rhoAt`.
+- `CollSiteJ`: `RepK`, `repKey`, `CollSpec` (`jb`, `kb`, source), `pairSpec`, `pairOkB`, **`coll_of_eq`**, `pairList`,
+  `specList`, `specList_coll`, the four lists, `specIn` (9) / `specOut` (130), bounds by closed evaluation.
+- `CollFireJ`: `inCollAt` / `outCollAt` (squeeze point = slot `jb`'s round-`kb` transcript, context = the source value
+  of the cursor's records, earlier slots only), `collSlot`, **`siteExtractorC`**, `siteExtractorC_bound_le`,
+  **`firesC_of_firesA`**, **`inColl_fires`** / `outColl_fires`, `KeyColl`, **`inColl_cover`** / `outColl_cover`.
+
+### FINDING 9 integration, part 2: `HonestCursorJG3` and the covers on `siteExtractorC` (gated)
+
+`c2765a57c` (+ root `6713bcf32`); sj8-g56 PASSED (1,495 source modules, 1,412 in the axioms scope, AXIOMS OK (1,410 modules, 49,887 declarations), 678 NV witnesses; zk_sj8-g56.out SHA-256 `9f9e6d615d14e7fd…`).
+
+Copies (text transform `…R` -> `…C`, `HonestSampleDetOkG2` -> `G3`, `HonestCursorJG2` -> `JG3`; proofs unchanged except
+below): `HonestDetOkGC`, `CursorJGC`, `InCoverG1C`, `InCoverGC`, `OutCoverG1C`, `OutCoverGC`, `BlkCoverG1C`,
+`BlkCoverGC`, `BlkCoverGKC`, `SealedCoverGC`, `SealedFreshGC`.
+
+- **`HonestSampleDetOkG3`** / **`HonestCursorJG3`**: each group-count conjunct is now
+  `gs.length = groups ∨ CollFireJ.KeyColl reps cur1.recs` (IN-C `A`/`H`: `repsInA`/`repsInH`; OUT-C: `repsOutA`/`repsOutH`).
+  The disjunct is a statement about the loop's records, no conclusion carried. `detOkG3_of_G2`, `cursorG3_of_G2`:
+  the old predicates give the new ones; `detOkG3_of`: data + `JG3` give `G3`.
+- `InCoverGC.in_ownedOk_coverG` / `OutCoverGC.out_ownedOk_coverG`: case on each count; a collision fires
+  `CollFireJ.inColl_cover` / `outColl_cover`; otherwise the old proof (`inFiresC` / `outFiresC` lift old firings by
+  `firesC_of_firesA ∘ firesA_of_fires`). Conclusions on `siteExtractorC`.
+- `SealedCoverGC.sealedCover28SpecG` on `siteExtractorC` (block firings lifted by `firesC_of_firesA`);
+  `SealedFreshGC`: `siteCtxOfC`, `JDeployedSqueezeFreshSC`, **`jDeployed_complete_G3`** (premise `hCur : ∀ ..,
+  HonestCursorJG3 ..`; freshness now over `siteExtractorC`: the privacy lane's OC model must cover the 139 collision
+  sites, whose squeeze point is a sumcheck round of a later slot and whose context is read from earlier records).
+
+### Status of `hCur` (`HonestCursorJG3`) at the honest sample
+
+PROVED (sessions 13-18): LoopArithmetic + `mTrue`, the three route clauses, the three selected-slot conjunct groups.
+OPEN: the post-loop facts of each stage (`fs` length, `ClaimTrue`, counts, `auditClaims`, `openingGroupsAt` success with
+count-or-collision, block `openingInput`). For the count-or-collision conjunct the route is fixed:
+`GroupCollJ.groupCount_or_coll` with `reps i := repKey cur1.recs (reps.getD i .empty)`; it needs `hcov` / `hheld`
+(every claim's `keyOf 12` is a designated key, each designated key is held), i.e. the per-slot claim pushes of
+`jSlotClaims` at the installed `define` outputs (IN-C 4 slots, OUT-C 8 slots including the builder loops of slots 2
+and 5).
+
+## Plan (after session 20)
+
+1. Item 1d (inhabitation of the count-or-collision conjunct): per stage, an invariant through the slot loop on
+   `acc.claims.a` / `.h` (each claim's key is the designated key of its slot's table, by slot), from the installed
+   `define` shapes (as `IncSelCJ.inc_selShape` / `OutcSelJ.outc_selShape` do for the selected table) and
+   `jSlotClaims`'s pushes (`buildClaim`'s first part: point `claimPoint p ρ`, log `p.log`, offset); then
+   `groupCount_or_coll`, `openingGroupsAt` success (all parts of one claim share the key: `buildClaim`'s pair parts
+   use `point.drop (log - logm)`), and `Σ counts = length` (a lemma beside `openingGroupsAt_spec`).
+2. Item 4: `fs` length, `ClaimTrue`, counts, audit, block `openingInput`; assembly of `HonestCursorJG3` at the sample;
+   `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+3. Item 5: the final theorem at S (`jDeployedShieldProtocolS` at `lrV2`, `iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`)
+   from `SealedFreshGC.jDeployed_complete_G3` by transport (`ownedBlockProveRC_noBad`, `blkU1AlphaBad_false_of_tab`);
+   premise list; `nonVacuitySpec`.
+
+- Session 20: `2496a9a9c` + root `b305c88d6` (sj8-g55); `c2765a57c` + root `6713bcf32` (sj8-g56).
+
+## Session 21
+
+Main line merged at start (already up to date). Disk 40 GiB free at start, then 39.0-39.5 GiB: the guard refused the
+IN-C check after its 30-minute wait (sj8-c21b, exit 70, "39.4 GiB free < floor 40 GiB"). The coordinator then paused the
+lane (disk pause until Victor approves freeing space). Nothing deleted. No gate and no commit of Lean files this session.
+
+### Draft status (in order; the scratch directory is the lane's `s21/` subdirectory)
+
+| order | file | state | depends on |
+|---|---|---|---|
+| 1 | `ClaimKeyJ.lean` (603 lines) | CHECKED: single-file check sj8-c21a passed; module build sj8-b57a OK. A copy sits UNTRACKED at `formal/ZK60Formal/Lib/SegmentRun/JHonest/ClaimKeyJ.lean` (identical to scratch; copied so dependants could import it). Not gated, not committed. | `CollFireJ` |
+| 2 | `InKeysJ.lean` (213 lines) | UNCHECKED (check refused on disk) | `ClaimKeyJ`, `IncSelCJ` |
+| 3 | `OutKeysJ.lean` (283 lines) | UNCHECKED | `InKeysJ` (for imports only), `HonestShieldStageOutSlots` lemmas via the chain |
+
+Risk points in the unchecked drafts: the per-slot closings `exact ⟨rfl, rfl, rfl⟩` rely on kernel/elaborator
+evaluation of `tabsOkB` / `MatchB (pushedSyms ..)` on the explicit `define` outputs after rewriting the stage logs
+(free variables remain only in `.eq` / `.pub` tables, offsets of log-`≥ 12` planes and mask rows, which are never
+evaluated). If an `rfl` is slow or stuck, rewrite the remaining parameter (e.g. `aOff`, `hLog`) before it, or close
+with `simp only [pushedSyms, tabsOkB, recB, symKey, privOkB]` then `decide`. The `match s, hdf, hlen` in
+`inc_slotKeys` / `outc_slotKeys` relies on `incDefine` / `outcDefine` reducing at literal slots.
+
+### Item 1 (FINDING 9 inhabitation, drafted; ClaimKeyJ checked): the count-or-collision conjunct, IN-C and OUT-C
+
+Route: symbolic keys. A private table's opening key at row width `2^12` depends only on its coordinate list, log and
+(below a row) its column; every `define` output's `A` / `H` tables are fixed symbolic data (the stage's
+`define = .ok df` extractors), so each slot's pushed keys are checked against the designated keys by closed
+evaluation, and an invariant carries the claim keys through J's loop.
+
+- `ClaimKeyJ` (generic): `coordVal`, `claimPoint_eq`, `symKey`, `evalKey`, `privOkB`, `Uniform`, `partKeyAt_eq`,
+  **`buildClaim_key`** (a built claim's key is `evalKey ρ (symKey N p)` and every part carries it), `recB`,
+  `pushedSyms`, `tabsOkB`, `SlotAdds`, **`jSlotClaims_keys`** (J's claims loop appends exactly the pushed keys, all
+  uniform; the selected lane's IO table is recorded), `jStSlotProve_claims`, **`advance_claims`** (a loop step
+  appends one record `r` and runs the claims loop at `r.ρ` on the accepted definition), `repSym`, `repSlotB`,
+  `repKey_eval`, `repKey_snoc_old/new`, **`KeyInv`**, `MatchB`, `OwnB`, **`keyInv_step`**, `SlotKeysOk`,
+  **`loop_keyInv`**, `bumpKey_sum`, `groups_fold_ok`, **`opening_groups`** (uniform, covered, held claims:
+  `openingGroupsAt` success, `count = |reps| ∨ KeyColl`, count sum), `final_cover`, **`logupSum_key`** (the LogUp sum
+  claim is uniform with key `([], 0, 2^N)` when every `H` plane is at least a row).
+- `InKeysJ`: `ownInA = [0, 1, 2]`, `ownInH = [1, 2, 3, 4]`; `inc0_keys` .. `inc3_keys` (from `incDefIO_ok`,
+  `incDefQZC_eq_of_ok`, `incDefTZC_eq_of_ok`, `incDefZS_ok`); **`inc_slotKeys`**; **`inc_groups`**,
+  **`inc_groups_J`** (at `inInstanceV P`, no premise).
+- `OutKeysJ`: `ownOutA` (16), `ownOutH = [4, 5, 6, 7, 8]`; layout facts `aLog_eq`, `hLog_eq`, `aOff_eq` (plane
+  offsets `0`, `2^12`, `2^13`), `lift_eq`; `outc0_keys` .. `outc7_keys` (slots 2 and 5 through
+  `outcDefTZC_eq_of_ok` / `outcDefDZC_eq_of_ok`, the builder loops' explicit lists); **`outc_slotKeys`**;
+  **`outc_groups`**, **`outc_groups_J`** (at `outInstanceV P`, no premise).
+
+`inc_groups_J` / `outc_groups_J` give the `openingGroupsAt` / count-or-collision / count-sum parts of the
+`gA` / `gH` conjuncts of `HonestCursorJG3.hInDet` / `hOutDet` at `cur0 = slotStart head pairs census` (records `[]`,
+claims empty, by `rfl`). Premises: none (classified: public facts only, the stage logs, discharged inside). No new
+probability term.
+
+## Plan (after session 21)
+
+1. On relaunch: check `InKeysJ`, `OutKeysJ` (scratch `s21/`), fix, then gate `ClaimKeyJ` + `InKeysJ` + `OutKeysJ`
+   (sj8-g57), commit, root imports in a separate commit, log line, post `inc_groups_J` / `outc_groups_J` on the log.
+2. Item 4, rest of the post-loop facts per stage: `auditClaims` (route: `HonestShield.auditClaims_ok_of_surviving`;
+   per claim the reserved pair rows `aMaskBase + 2·(prefix s + k)` / `hMaskBase + ..`, data parts below the mask
+   base, `maskCoef ≠ 0` from `slotProve`'s degenerate-extension refusal; symbolic per-slot rows as in item 1),
+   `fs` length, `ClaimTrue` (J twin of `IncAccInv` through `advance_claims`), counts, `claims.out = []`, the IN-C
+   `inp` claim shape, block `openingInput`; assemble `HonestCursorJG3` at the sample with the session 13-18 pieces;
+   `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+3. Item 5 unchanged (final theorem at S, premise list, `nonVacuitySpec`).
+
+- Session 21: no Lean commit (disk pause).
+
+## Session 22
+
+Main line merged at start (already up to date). Disk 40.0-40.6 GiB free; no wait.
+
+### Item 1 (FINDING 9 inhabitation) DONE: claim keys, gated
+
+`8ea686574` (+ root `4df751f0b`): `ClaimKeyJ`, `InKeysJ`, `OutKeysJ`; sj8-g57 PASSED (1,498 source modules, AXIOMS OK
+1,413 modules / 50,015 declarations, 681 NV witnesses; zk_sj8-g57.out SHA-256 `f8c2646c6c525a45…`).
+
+Fixes to the session-21 drafts: `InKeysJ` opened `ProtocolClassify.shdP_incPub`; `OutKeysJ` imports `ClaimKeyJ` and
+`IncSelCJ` directly, annotates the binder types of `hrA` / `hrH`, and closes OUT-C slot 2 through `normT`
+(`pushedSyms_norm`, `tabsOkB_norm`). Cause, kept for later slots: the elaborator does not reduce a `Nat` `/` or `%`
+whose expression contains a free variable anywhere (here the slot-2 limb tables' mask rows sat in the same structure
+as their column offsets), so a closed evaluation by `rfl` / `decide` must first remove every free variable from the
+evaluated terms (normalize the tables, rewrite the layout numbers to literals).
+
+Posted on the log: `InKeysJ.inc_groups_J`, `OutKeysJ.outc_groups_J` (gated; no premise beyond the loop's success and
+the empty start).
+
+### Item 4, opening audit (gated)
+
+`cae54cdbe` (+ root `db8857a19`); sj8-g58 PASSED (1,501 source modules, AXIOMS OK 1,416 modules / 50,108
+declarations, 684 NV witnesses; zk_sj8-g58.out SHA-256 `3567721f390780c5…`).
+
+
+- `AuditJ` (generic): `pushedPrivs`, `Built`, **`jSlotClaims_built`** (J's claims loop appends exactly the built claims
+  of the pushed tables), `jStSlotProve_es`, **`advance_audit`** (the step's record has canonical extension challenges
+  off `0`, `1`, of the schedule's length: `HonestShield.slotProve_ok_struct`), `privAudB`, `slotAudB`, `normC`
+  (`pushedPrivs_normC`, `slotAudB_normC`), `touched`, `AudInv`, `built_audit` (from
+  `HonestShield.buildClaim_survivingAuditClaim`), **`audInv_step`**, `SlotAudOk`, **`loop_audInv`**, **`audit_final`**,
+  **`audit_final_sum`** (LogUp sum claim appended; `HonestShield.auditClaims_ok_of_surviving`).
+- `InAuditJ`: layout at J's IN-C logs (`aMaskBase = 33`, `hMaskBase = 68`, prefixes `[1, 1, 1, 0]` / `[0, 1, 1, 1]`,
+  `aProx = 39`, `hProx = 74`, zero-sum pair rows `66, 67`), `inc0_aud` .. `inc3_aud`, `inc_slotAud`, **`inc_audit`**,
+  **`inc_audit_J`** (at `inInstanceV P`, no premise).
+- `OutAuditJ`: OUT-C (`aMaskBase = 16`, `hMaskBase = 18`, prefixes `[1, 1, 11, 1, 1, 13, 1, 0]` /
+  `[0, 0, 0, 0, 1, 6, 1, 1]`, `aProx = 74`, `hProx = 36`, pair rows `16, 17`), `outc0_aud` .. `outc7_aud`,
+  `outc_slotAud`, **`outc_audit`**, **`outc_audit_J`**.
+
+No new probability term; no premise (public stage logs discharged inside).
+
+### Item 4, IO claim lists (gated)
+
+`4c4281e0e` (+ root `90760d5e2`); sj8-g59 PASSED (1,502 source modules, AXIOMS OK 1,417 modules / 50,134
+declarations, 685 NV witnesses; zk_sj8-g59.out SHA-256 `bcf9a3fc75b6b53b…`).
+
+`IoClaimsJ`: `jSlotClaims_keep` (a claims loop that pushes no table to `cm` keeps that list), `NoPushOk`,
+**`loop_keep`**, `inc_noOut`, **`inc_out_nil_J`** (IN-C: slot 1's output table is recorded, so `claims.out = []`),
+`outc_noIO`, **`outc_io_nil_J`** (OUT-C: `claims.inp = []`, `claims.out = []`). No premise beyond an empty start.
+
+Both audit theorems also give the claim counts (`3` / `3` at IN-C, `29` / `9` at OUT-C), which discharge the
+`≤ 16384` / `≤ 12000` count conjuncts.
+
+### Status of the post-loop conjuncts of `hInDet` / `hOutDet` (after session 22)
+
+| conjunct | status |
+|---|---|
+| `openingGroupsAt` success, count-or-collision, count sum | PROVED (`inc_groups_J`, `outc_groups_J`) |
+| `auditClaims` (`A`; `H` with the LogUp sum claim) | PROVED (`inc_audit_J`, `outc_audit_J`), gate sj8-g58 |
+| claim counts `≤ 16384` / `≤ 12000` | PROVED (counts in `inc_audit_J`, `outc_audit_J`) |
+| `fs.length = nFunctionals` | OPEN (route: `slotProve_ok_struct`'s functional increment, `slotFuncInc`, through the loop) |
+| `ClaimTrue` of every claim (`A`, `H` + sum claim, IN-C `inp`) | OPEN (route: J twin of `IncAccInv` through `advance_audit`'s `Built` lists and `claimTrue_iff_claimSem`) |
+| `claims.out = []`, OUT-C `claims.inp = []` | PROVED (`inc_out_nil_J`, `outc_io_nil_J`), gate sj8-g59 |
+| IN-C `inp` claim shape (one claim, three parts, rows, nonzero coefficients) | OPEN (slot 0's pushed `.inp` table; `buildClaim` parts) |
+| block `openingInput` | OPEN |
+
+## Plan (after session 22)
+
+1. Item 4, rest, per stage: `fs` length; the IN-C `inp` claim shape; `ClaimTrue`
+   (the largest piece); block `openingInput`; then assemble `HonestCursorJG3` at the honest sample with the session
+   13-18 pieces and this session's; `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+2. Item 5 unchanged (final theorem at S, premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE").
+3. Then the replay listings J7 handed off.
+
+Lesson for closed evaluations at a stage's define outputs: rewrite every layout number to a literal and remove the
+non-evaluated tables (`AuditJ.normC`, `OutKeysJ.normT`) before `decide` / `rfl`; a free variable anywhere in the
+evaluated term blocks `Nat` division and remainder.
+
+- Session 22: `8ea686574` + root `4df751f0b` (sj8-g57); `cae54cdbe` + root `db8857a19` (sj8-g58); `4c4281e0e` + root
+  `90760d5e2` (sj8-g59).
+
+## Session 23
+
+Main line merged at start (already up to date). Disk 40 GiB free throughout; no wait.
+
+### Item 4: functional count and the IN-C `inp` claim (gated)
+
+`9802ac6f9` (+ root `8cd873b9f`); sj8-g60 PASSED (1,504 source modules, AXIOMS OK 1,419 modules / 50,160 declarations,
+687 NV witnesses; zk_sj8-g60.out SHA-256 `362e0bb972503ee0…`).
+
+- `FsLenJ`: `jStSlotProve_fs`, **`advance_fs`**, **`loop_fs`** (the count grows by `HonestShield.famFuncInc` of the slot
+  kinds), `inc_famFuncInc` / `outc_famFuncInc` (by `rfl`: `8`, `14`), **`inc_fs_J`**, **`outc_fs_J`**, **`blk_fs_J`**
+  (`34`, through `BlkWireJ.blkP_eq`; premise `ShieldU1Run`). Discharges `fs.length = nFunctionals` at all three
+  stages from an empty start.
+- `InpClaimJ`: `loop_first`, **`loop_keep_ge`** (`IoClaimsJ.loop_keep` from a starting slot), `ceil_div_one`,
+  **`inpClaim_shape`** (an `inp` table with one unit slice at offset `0` and mask row `d`: parts at rows `(0, d)`,
+  `(d, d + 1)`, `(d + 1, d + 2)`, nonzero coefficients), `inc_noInp`, **`inc_inp`**, **`inc_inp_J`** (the IN-C `inp`
+  conjunct; J's `epLogN = 8`, `inEpWords = 256`, `epDataRows = 1`, all public, discharged inside).
+
+### Item 4: `ClaimTrue` (gated)
+
+`2034cf3d7` (+ root `aef914d61`); sj8-g61 PASSED (1,506 source modules, AXIOMS OK 1,421 modules / 50,193
+declarations, 689 NV witnesses; zk_sj8-g61.out SHA-256 `32dd19d9172609c4…`).
+
+- `ClaimTrueJ` (generic): `AllQ`, `allQ_empty`, `allQ_push`; `RecAt` (the `j`-th private table is the recorded lane
+  table), `selectedPrivate_recAt`; `TermsOk` (words agree with `stgPrivVals` off the recorded tables), **`set_termsOk`**,
+  **`patch_termsOk`**, `own_terms_cases`; **`jSlotClaims_true`** (J twin of `HonestShield.slotClaims_claimTrue`: the
+  claims loop keeps `AllQ Q` when every pushed word is its reader's value); `jStSlotProve_terms`, **`advance_terms`**
+  (a step runs the claims loop on the words of the slot data used: the stage's at pair `0`, or the owned slot's write
+  over the stage's); `csD` (the installed `ConcreteSlots.slotData`, any mask table), `csD_termsOk`, **`loop_true`**.
+- `ClaimTrueStagesJ`: `inQ`, `inQ_of` (by `claimTrue_iff_claimSem`; the reader `jInAssign` IS `Link.claimSem` on the
+  sample's rows, by `rfl`), **`inc_claimTrue`**, **`inc_claimTrue_conj`**; `outQ`, `outQ_of` (OUT-C's reader reads `H`
+  at the history's `[γ, α]`), **`outc_claimTrue`**, **`outc_claimTrue_conj`**.
+
+Premises of the `ClaimTrue` conjuncts, classified: the empty start (discharged by `slotStart`); `hSum` (the LogUp sum
+claim is `ClaimTrue` on the sample's `H` rows): **sampler fact**, to be discharged at the sample by
+`HonestShield.shdP_inc_logupSumClaim_true` (needs the tokens `< 131072`, from admissibility) and
+`shdP_outc_logupSumClaim_true`; `hHt` (OUT-C only: the sample's `H` table reads only the first two head draws):
+**sampler fact**, `rfl` at `NativeWiring.outOfWitness`. Nothing in "other". No new probability term.
+
+### Item 4: block `openingInput`, part 1 (balance and reduction; gated)
+
+`a0c5fe986` (+ root `17f255846`); sj8-g62 PASSED (1,507 source modules, AXIOMS OK 1,422 modules / 50,206
+declarations, 690 NV witnesses; zk_sj8-g62.out SHA-256 `5eb2b3a410ec007b…`).
+
+`BlkBalJ`: `splitLast_snoc`, `blk_srcEval` (J's block source map is `mapShieldClaims`, `rfl`), **`blk_sum_eq`** (the
+block LogUp sum claim is the closed claim `logupSumW16 c0` at every layer: `blkP_eq` + `W16U1.logupSumW16_cfgU1`),
+**`bal_ok`** (`balanceOk`), **`bal_terms`** (every one of its `88` parts is a data part of `H`), `bal_len` (all three
+by `decide +kernel`, a few seconds), **`mapShield_of_sites`**, **`blk_openingInput_of_sites`**: the block
+`openingInput` conjunct follows from `siteClaims shieldA claims.a = some _` and `siteClaims shieldH claims.h = some _`.
+Premise `ShieldU1Run` (public fact). No new probability term.
+
+### Status of the post-loop conjuncts (after session 23)
+
+| conjunct | status |
+|---|---|
+| `openingGroupsAt` success, count-or-collision, count sum | PROVED (session 22) |
+| `auditClaims`, claim counts | PROVED (session 22) |
+| `claims.out = []`, OUT-C `claims.inp = []` | PROVED (session 22) |
+| `fs.length = nFunctionals` (IN-C, OUT-C, blocks) | PROVED (`FsLenJ`), sj8-g60 |
+| IN-C `inp` claim shape | PROVED (`InpClaimJ.inc_inp_J`), sj8-g60 |
+| `ClaimTrue` (IN-C `A`, `H` + sum, `inp`; OUT-C `A`, `H` + sum) | PROVED up to the two sampler facts above (`ClaimTrueStagesJ`) |
+| block `openingInput` | REDUCED to the two `siteClaims` (`BlkBalJ`); `siteClaims` OPEN (plan below) |
+
+### Plan (after session 23)
+
+1. Block `siteClaims shieldA claims.a` / `shieldH claims.h` (then `BlkBalJ.blk_openingInput_of_sites`):
+   (a) `oneSite_built` (generic): `oneSite g (buildClaim P p pt cd cm v) = some ((p.maskRow - g.dataRows) / 2, _, v)`
+       for a table with `rowLog = legacyLog = 14`, `privRangeE` (slices nonempty and inside the data words, log `< 64`,
+       point of its log, even pair row in the virtual rows), `privAlE` (column + `2^min log 14 ≤ 2^14`), canonical
+       point, `cd = oneMinusProd es`, `cm = maskCoef es p.extRound` on non-degenerate canonical `es` (re `≠ 0`;
+       `(cm·1)·u = cm·u` by `fp2_mul_one`), canonical value `v` (`oneSite` is private: `open private`);
+   (b) the mask-row numbering: `DefW16.numProg` / `numTabs` give the `j`-th `A` (`H`) table of the program the row
+       `aBase + 2j` (`hBase + 2j`) by construction (`setRow`), so the loop's claims carry consecutive ordinals
+       `0, 1, ..`; an invariant through the loop (pushed `A` / `H` tables of slot `s` = the numbered slot's tables via
+       `defineS_ok`, `PrivS.eval` keeps `cm`, `maskRow`), with counts `cmCountS .a (rawProg c0) = 111`, `.h = 44`
+       (closed, `decide +kernel`); ordinals `= List.range n` give `Nodup` and the length guard;
+   (c) canonical values: the pushed word is `ofK` (`ofK_canon`); a variant of `ClaimTrueJ.jSlotClaims_true` whose
+       hypothesis gives `Q cm ⟨ps, ofK ..⟩`.
+2. Assemble `HonestCursorJG3` at the honest sample (sessions 13-18 pieces, session 22-23 pieces); discharge the
+   sampler facts (`hSum`, `hHt`, tokens `< 131072`); IN-C head facts (`ch.length = 15`, canonical).
+3. `TowerClaimsJ` (block: `TowerClaimsTrue` of `src.a`, `src.h` on the block sources and `BlockClaimsWellFormed`;
+   joint: `SitesWellFormed`, `TowerClaimsTrue` of the census), the public pins (`JDeployedConstsJ`).
+4. Item 5 (final theorem at S, premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE"); item 6 after it.
+
+- Session 23: `9802ac6f9` + root `8cd873b9f` (sj8-g60); `2034cf3d7` + root `aef914d61` (sj8-g61); `a0c5fe986` + root `17f255846` (sj8-g62).
+
+## Session 24
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait.
+
+### Item 4: block `openingInput` CLOSED (gated)
+
+`1039e5766` (+ root `1686fd16b`); sj8-g63 PASSED (1,510 source modules, AXIOMS OK 1,425 modules / 50,273 declarations,
+693 NV witnesses; zk_sj8-g63.out SHA-256 `7f93226fbd63df35…`).
+
+- `BlkSiteJ` (generic): `mapM_isSome`, `dataPart_some`, **`oneSite_of`** (a claim of the reserved-pair shape),
+  **`oneSite_built`** (a built claim of a ranged, aligned `A` / `H` table at row log `14`, canonical point,
+  non-degenerate canonical `es`, `extRound < |es|`, canonical value: ordinal `(maskRow - dataRows) / 2`); `SiteAt`
+  (the `j`-th claim, at a canonical value, is site `j`), `siteAt_snoc`, `mapM_ord`, **`siteClaims_of`**; `SiteFacts`,
+  **`siteAt_built`**, `rows_at`; `jStSlotProve_esRho`, **`advance_site`** (one step, with canonical `ρ` from
+  `scChal_canon`), `SlotSiteOk`, **`loop_siteAt`**.
+- `ValCanonJ`: **`jSlotClaims_ofK`**, **`loop_ofK`** (`ClaimTrueJ`'s loop with the hypothesis form `v = ofK (reader)`),
+  **`loop_valCanon`** (every pushed claim's value canonical).
+- `BlkSiteStagesJ`: **`numTabs_pushed`** (a numbered slot's pushed `A` / `H` tables sit at consecutive sites, by
+  induction, no evaluation), `preS`, `preS_succ`, **`numProg_slotTabs`**, `preS_congr`, `getD_tabs_congr`; closed
+  `rawExt_zero` (extension rounds below the schedule's: slots 8, 9 carry `extRound = 1` at `e = 2`), **`preS_total`**
+  (`111` / `44`); `blk_slotShape_e`, `blk_defineS_eq`, `blk_logCols`, **`blk_slotSiteOk`**, **`blk_sites_J`**,
+  **`blk_openingInput_J`**. Premises: `ShieldU1Run` (public fact), the empty start. No new probability term.
+
+### Item 2 (assembly): `HonestCursorJG3` HOLDS at the sampler's sample (gated)
+
+`6980d9b41` (+ root `01ea77df1`); sj8-g64 PASSED (1,511 source modules, 1,428 in the axioms scope, AXIOMS OK, 694 NV
+witnesses; zk_sj8-g64.out SHA-256 `28f33ca796a5b060…`).
+
+`CursorAsmJ`: `pushedPrivs_nil_count`, `pushedPrivs_nil_sel`, closed `rawIo_zero` (the block's `inp` / `out` tables
+only at slots `21` / `22`), `blk_noPush`, **`blk_io_nil_J`** (the block `claims.inp = [] ∧ claims.out = []`
+conjunct, previously unlisted); **`cursorJG3_fromAdmissible`** (every conjunct of `hInDet`, `hBlkDet`, `hOutDet` from
+the session 13-23 pieces); **`sampler_facts`**: `hSumIn` (by `shdP_inc_logupSumClaim_true`, tokens `< 131072` from
+`adm_tok_lt` + `hV`), `hSumOut` (`shdP_outc_logupSumClaim_true`), `hHt` (`rfl` at `outOfWitness`) DISCHARGED;
+**`cursorJG3_fromAdmissible'`**; **`cursorJG3_dSample`** (the exact form of `SealedFreshGC.jDeployed_complete_G3`'s
+`hCur`; `hPair` by `dDraws_coins`).
+
+Premises left, classified: `hEmb : (dInst ..).embeddingFold = embFoldL (dInst ..).statement.inp` and
+`hV : (dInst ..).statement.inp.V = 131072`: **public facts** (both in `SealedFreshS.JConfigPins`: `hEmbFold`, `hV`; the
+transport through `cfg.instAt` is the next small step). Sampler facts: none left. Other: none.
+
+### FINDING 10 (item 5 scope): the completeness chain is at v1's objects, not S's
+
+`SealedFreshGC.jDeployed_complete_G3` (and `SealedFreshS.jDeployed_complete_S`) conclude
+`Complete (classifyModelP R) (jDeployedShieldProtocol …) εcTarget` over `JDeployedConfig`, `dInst` / `dSample`
+(`jInstallFullSaltedDraws`), i.e. v1's protocol. S's protocol is `DeployedV2.jDeployedShieldProtocolS` over
+`JDeployedConfigS` (extends `JDeployedConfigR lrV2`), `honestRootS`, `jInstallFullSaltedDrawsS`, receipt via the
+leaf-generic `RC` path. `DeployedV2Complete` has the v2 release-safety / opening twins (`jDeployedS_prove_ok_verifies`)
+but no `Complete` theorem. So item 5 needs either (a) a v2 twin of the refusal-cover chain (`SealedCoverGC`,
+`SealedFreshGC`, `installedSampleOk_S`, `shieldInstanceOk_S`) at `cfgAlgs` of the v2 instance, or (b) a transport
+lemma: the v2 prover's refusal event equals v1's at the same `(G, cs)` except the salted leaf (D109: only the Merkle
+leaf changes), so `Complete` transfers. The cursor facts proved here are leaf-independent (`cfgAlgs P`, `NativeSample`)
+and should carry over unchanged in either route. Coordinator ruling wanted on (a) vs (b).
+
+### Plan (after session 24)
+
+1. `cursorJG3_dSample` from `JConfigPins` (transport `hEmbFold` / `hV` through `cfg.instAt`), then `TowerClaimsJ`
+   (`SealedFactsS.lean:56`) and the remaining public pins.
+2. Item 5 per the FINDING 10 ruling: the v2 completeness theorem at `jDeployedShieldProtocolS` at `lrV2`
+   (`iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`), premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 24: `1039e5766` + root `1686fd16b` (sj8-g63); `6980d9b41` + root `01ea77df1` (sj8-g64).
+
+## Session 25
+
+Resumed by the coordinator's FINDING 10 ruling: option (a). Restate the refusal-cover chain generic in the leaf rule
+and in the config, keeping the v1 instance equal by `rfl`. Then instantiate it at `jDeployedShieldProtocolS` /
+`JDeployedConfigS` at `lrV2` with the block refusal of `ownedBlockProveRC` / `LeafRuleRunC`. Conditions:
+- honest openings verify at every leaf rule (proved, not assumed);
+- the refusal sites and their charges stay unchanged, and the error stays `≤ 2^-40`;
+- the S statement names S's objects;
+- a non-trivial `nonVacuitySpec`;
+- `cfg` stays a parameter.
+
+Main line merged at start (already up to date).
+
+### Item 1 of session 25: the pins (gated)
+
+`3950a28d6` (+ root `93dca56e8`); sj8-g65 PASSED (1,512 source modules, AXIOMS OK 1,427 modules / 50,296 declarations,
+695 NV witnesses; zk_sj8-g65.out SHA-256 `df9e46149da17c7d…`).
+
+`CursorPinsJ`:
+- **`cursorJG3_pins`**: `HonestCursorJG3` at `dSample` from `JConfigPins cfg`, via `shieldInstanceOk_S`'s `hEmbFold` and `hV`.
+- **`jDeployed_complete_G4`**: `jDeployed_complete_G3` with `hCur` discharged, for v1's protocol. Premises:
+  - public facts: `hRValid`, `JConfigPins`, `BasePadsOk`, `BlockPadsOk`, and the run shape;
+  - `TowerClaimsJ` (item 3, open);
+  - `JDeployedSqueezeFreshSC` (the privacy lane's).
+
+### Item 5 estimate (posted on the log)
+
+Scope: 16 `JHonest` files (about 6,300 lines) read the v1 receipt (`shieldReceipt`, `shieldTrace`,
+`receiptFromAdmissible`, `ownedBlockProve`). The cursor and sample facts are leaf-independent. Route:
+1. Restate the covers over `shieldReceiptRC lr` (a `LeafRule` parameter, `cfg` generic). The v1 instance is equal by
+   `rfl` through `JPrivacy/LeafRuleV1Eq`.
+2. Charge the `LeafRuleRunC` refusal `jBlkTabBad` to the existing block `α` site: `jBlkTabBad = false →
+   blkU1AlphaBad = false` (`BlkTabBadJ.foldWd_mem_badJ`, `BlkWireJ.blkAlphaBad_false`). No new site.
+3. Prove honest openings at every `lr`; the twins `climbS_eq` and `honestInS_opens` exist for `lrV2`.
+4. Instantiate at `jDeployedShieldProtocolS`.
+
+Estimate: about 1,500 to 2,500 new lines over 4 to 6 sessions.
+
+### Plan (after session 25)
+
+1. Item 3: `TowerClaimsJ` (`SealedFactsS.lean:56`) and the remaining public pins (`JDeployedConstsJ`).
+2. Item 5, ruling (a), in the order above. First piece: the inventory of the 16 files by what they read of the receipt,
+   then the generic `refusal_hits_site` at `shieldReceiptRC lr`.
+3. Item 6: J7's replay listings.
+
+- Session 25: `3950a28d6` + root `93dca56e8` (sj8-g65).
+
+## Session 26
+
+Main line merged at start (already up to date). Merged `agy/priv` at `41dc11657` (`abb09de7d`, the reviewed
+`DeployedV2Inst`), as the coordinator allowed. Disk 43 GiB free throughout; no wait.
+
+Coordinator notes received this session (they bind item 5):
+- the v2 completeness theorem must never take its error budget from `cfg.localReadyAt`: `DeployedV2Inst`'s
+  `localReadyAt` is `ready := True` with one event bounded by `1`. Add the twin of `shieldReceipt_irrel_ready`
+  (`InstalledCover28FreshSeal.lean:205`) for `shieldReceiptRC` at `lrV2`, which swaps the cover out as v1 does;
+- the honest-openings proof must not rely on `cfg.P₀.checkOpening` (that instance accepts everything);
+- `JConfigPins` is stated on v1 `JDeployedConfig`; an S version at `128` / `130` (CFG-1) is needed;
+- ruling: the final completeness statement is at **SV** (`jDeployedShieldProtocolSV`, `JPrivacy/DeployedV2V.lean`, the
+  privacy lane's, verify gated on `s.verdict ≤ 1`), reached from the S work through (iii) (on `verdict ≤ 1`, verify SV =
+  verify S) and the honest verdict bound (cf. `HonestShieldU1BlockBase.lean:197`, `clsStmtOfP .verdict ≤ 1`). Take the
+  file when the log announces it gated.
+
+### Item 3 (`TowerClaimsJ`), block part, generic piece (gated)
+
+`e256ddf5d` (+ root `71ebf7fd8`); sj8-g66 PASSED (1,524 source modules, AXIOMS OK 1,439 modules / 50,825 declarations,
+707 NV witnesses; zk_sj8-g66.out SHA-256 `3e485f8ba374a1bd…`).
+
+`BlkDotJ` (generic in the layout, the source and the shape; reads no commitment, so leaf-independent):
+`split_fit`, `oneSite_facts` (closed form of an accepting `oneSite`), `list_termSum_rows`, **`dataPart_termSum`**,
+`data_termSum`, `mask_partVal`, `mask_termSum`, **`site_termSum`** (in `K`: a site claim's terms' span sums on the
+packed words are the `readLogical` value), **`site_terms_ok`** / `dataTerms_ok` (`TermOk` facts), **`site_dot`** (in
+the field words: `initialWeights` of the unit-draw terms succeeds and `dot w D` is the `readLogical` value). Built on the
+tower-soundness lane's `DySplit.dataPart_cover` and the tower lane's `TowerDense.dotK_initialWeights`. No premise.
+
+### Item 3, block part, stage piece (gated)
+
+`937df6082` (+ root `53eb58fb6`); sj8-g67 PASSED (1,525 source modules, AXIOMS OK 1,440 modules / 50,857 declarations,
+708 NV witnesses; zk_sj8-g67.out SHA-256 `7055375fde28e0fa…`).
+
+
+`BlkTowerTrueJ`: `siteClaims_facts`, `mapShield_facts`, `openingInput_facts`, `readLogical_canon`; `ValRead`,
+**`blk_valRead`** (every `A` / `H` claim of the honest block loop is valued at `ofK` of its legacy read,
+`ValCanonJ.loop_ofK`); **`sites_true`**, `sites_wf`, `bal_wf`, `blockSourceA_data`, `blockSourceH_data`, `geoJ_dims`
+(closed); **`blk_claimsTrue_J`** (A claims true, H site claims true, `BlockClaimsWellFormed`, from the empty start
+only); `balSum`, `bal_termSum`, **`bal_true`**; **`blk_hTrue_J`**: all three block conjuncts of `TowerClaimsJ.blkClaims`
+given **`hBal`**: `balSum shdP_U shieldH ((smp.middle k).h bga) logupSumClaim.parts = 0`.
+
+Premise classification of the block part: `hBal` is a **sampler fact** (the LogUp sum is `0` on the honest H table).
+Route to discharge it: `BlkBalJ.blk_sum_eq` (the balance is `logupSumW16 c0`, `ShieldU1Run`),
+`HonestShieldU1.blkU1_logupSumClaim_true` (`ClaimTrue` on `blkU1TH w rnd bga`), the point-free claim semantics, and
+`BlkGhostJ.wordsH` (legacy H words = `yH`) at the sample's `blockOfWitness`. Nothing else.
+
+### Item 3 estimate (posted on the log)
+
+- block part: `hBal` discharge (about 150-250 lines), then the `blkClaims` field of `TowerClaimsJ` (about 100 lines);
+- joint part (`jointClaims`): the census's sites are the OUT-C loop's `cur1.census` projected by `WideExec.projectSite`;
+  needs `SitesWellFormed` (count `= evalSites`, kinds `= ordinals`, from `CensusInv` and the pair count) and the truth of
+  every census claim on `s.prepared.filled s.unusedJoint` (value `= oneMinusProd·coef·MLE(plane, point) +
+  maskCoef·(pair.c0 + u·pair.c1)`: the selected terminals' `eval` equals the plane's MLE at the point, the recorded-lane
+  twin of `ClaimTrueJ`). About 800-1,200 lines.
+
+### Plan (after session 26)
+
+1. Item 3, block: discharge `hBal` at the deployed sample (route above), then state the `blkClaims` field of
+   `TowerClaimsJ` from `blk_hTrue_J` (the loop's `cur0` has `acc := {}`; `bga` is the eta form).
+2. Item 3, joint: `SitesWellFormed` and census truth on the filled joint source (estimate above); then
+   `TowerClaimsJ` at `dInst` / `dSample` and the remaining public pins (`JDeployedConstsJ`).
+3. Item 5 per ruling (a) and this session's coordinator notes: covers over `shieldReceiptRC lr` (v1 by `rfl` through
+   `LeafRuleV1Eq`), the `jBlkTabBad` refusal charged to the block α site, honest openings proved at every `lr` (not
+   through `cfg.P₀.checkOpening`), the twin of `shieldReceipt_irrel_ready` at `lrV2` (no budget from
+   `cfg.localReadyAt`), an S version of `JConfigPins` at `128` / `130`, instantiation at S's objects, then the final
+   statement at SV through (iii) and the honest verdict bound. The block tower-claim pieces of item 3 are already
+   leaf-independent (`BlkDotJ`, `BlkTowerTrueJ.sites_true` / `bal_true` take the commitments only through
+   `ca.source.data = packed.map fromBase`), so `TowerOkR.blockSourceAR lr` needs only the two `*_data` twins.
+4. Item 6: J7's replay listings.
+
+- Session 26: merge `abb09de7d`; `e256ddf5d` + root `71ebf7fd8` (sj8-g66); `937df6082` + root `53eb58fb6` (sj8-g67).
+
+## Session 27
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait.
+
+### Item 3, block part: `hBal` DISCHARGED (gated)
+
+`8365961da` (+ root `6873ba6f6`); sj8-g68 PASSED (1,526 source modules, AXIOMS OK 1,441 modules / 50,876 declarations,
+709 NV witnesses; zk_sj8-g68.out SHA-256 `59dc140a3021d2f9…`).
+
+`BlkBalTrueJ`: closed `bal_parts` (`decide +kernel`: every part of `logupSumW16 c0` point-free, at least a row wide,
+row-aligned, inside the first `2604` rows, canonical coefficient), `legW_sum0` (point-free weights), `balZ_wf`,
+`bal_al`, `bal_sum_gen`, `part_eq`, **`bal_zero_ghost`** (the point-free reading on `blockOfWitness`'s `H` source is
+`0`: `blkU1_logupSumClaim_true` at `ghostBlkRnd`, `claimSem_legW`, `wordsH`), **`hBal_fromAdmissible`**,
+`blk_hTrue_adm`, `BlkClaimsJ` (the same text as `TowerClaimsJ.blkClaims`), `blkClaims_of_bal`, **`hBal_dSample`**,
+**`blkClaims_dSample`**. Premises: the run shape only (public). The block part of `TowerClaimsJ` is closed and
+leaf-independent.
+
+### FINDING 11 (posted; coordinator ruling: option (a))
+
+`TowerClaimsJ.jointClaims` (and `TowerFactsJ.jointClaims`) is unsatisfiable: it quantifies over every census meeting
+`CensusInv` (geometry and encodings only; a value is any canonical word), while the OUT-C loop's `cur1.census` keeps
+the input census, so changing one earlier entry's value keeps every antecedent and breaks `TowerClaimsTrue`. Every
+theorem taking `hTC` / `TowerFactsJ` (v1 chain, `jDeployed_complete_S2`, `_G4`) has an unsatisfiable premise. Ruling
+(a): in the restated chain at S the joint field takes a hypothesis `CensusTrueJ s census`, and a `StateReady` twin
+carries it, preserved by the IN-C, block and OUT-C pushes. Budget 1,500-2,200 lines. Further instructions: add one
+docstring line naming FINDING 11 to the v1 statements taking `hTC` / `TowerFactsJ` when restating (this conflicts with
+the lane rule "never modify existing Lean files"; ask the coordinator which wins before editing); before posting
+"J8 COMPLETENESS DONE", show every remaining premise satisfiable at the honest sample.
+
+### Item 5, joint part, generic piece: every selected push is true (gated)
+
+`8b19a2f09` (+ root `0a5bbffde`); sj8-g69 PASSED (1,527 source modules, AXIOMS OK 1,442 modules / 50,888 declarations,
+710 NV witnesses; zk_sj8-g69.out SHA-256 `ed79f23ad06bdc8d…`).
+
+`JointRecTrueJ` (stage-generic, leaf-independent): `getD_mapK`, **`evalPlaneTable_one`** (a one-slice table `(o, κ)`
+is `κ·Σ eq·plane_{o+i}`; its guard gives the point length and the fit), `recordOf_one`, `evJ`, `RecTrueJ` (value =
+`coef·evJ(wideOffset)` + `cm·(X(re) + U·X(im))`), `fillX`, **`rec_true`**, `checkSelected_record`, **`push_true`**
+(an accepted `proveFromPrepared` slot appends exactly `(pairs.next, record)` and the record is `RecTrueJ` of the filled
+source, given the cursor's agreement, `pairs.next < sites`, canonical challenges, point and consumed pair).
+
+### Plan (after session 27)
+
+1. Joint part, continued (in item 5's restated chain):
+   a. `jointCommit_data` (the joint source data is `filled.map fromBase`, as `BlkTowerTrueJ.blockSourceA_data`);
+   b. `site_tower_true`: `RecTrueJ shdP_U (fillX ..) x` and the `CensusInv` facts of `x` give
+      `TowerClaimsTrue (jointCfgJ P).geo.src (filled.map fromBase) 0 [((projectSite x).terms, (projectSite x).value)]`
+      (`BlkDotJ.initialWeights_some`, `TowerDense.dotK_initialWeights`, `FirstW.termAmt_toK`, `toK_dot`; three terms:
+      the data term at `wideOffset` with its point, the two mask terms of log `0`);
+   c. `SitesWellFormed` from `census.length = 54` and `CensusInv` (`FirstJointJCov.projectWide_terms_ok` gives the
+      bounds, kinds and canonicity; `WideExec.projectWide` is `some (c.map projectSite)` there);
+   d. `CensusTrueJ s census := ∀ x ∈ census, RecTrueJ shdP_U (fillX s.prepared s.unusedJoint) x`; the joint field
+      restated with it (`JointClaimsJ`), proved from (a)-(c) and `push_true` over the OUT-C loop (the canonicity
+      hypotheses from the cursor facts: `hPair` by `dDraws_coins`, challenges canonical, `SelShape` points);
+   e. the `StateReady` twin carrying `CensusTrueJ`, preserved by the IN-C, block and OUT-C pushes (`push_true` at each
+      stage's selected slot; the census starts empty).
+2. Item 5 per ruling (a) and the session-26 notes (covers over `shieldReceiptRC lr`, `jBlkTabBad` charged to the block α
+   site, honest openings at every `lr`, the `shieldReceipt_irrel_ready` twin at `lrV2`, `JConfigPins` at S, S's
+   objects), carrying the joint part above.
+3. The final theorem at SV, premise list classified, every premise shown satisfiable at the honest sample (new audit
+   rule), non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+4. Item 6: J7's replay listings.
+
+- Session 27: `8365961da` + root `6873ba6f6` (sj8-g68); `8b19a2f09` + root `0a5bbffde` (sj8-g69).
+
+## Session 28
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait. `DeployedV2V` not yet announced
+gated on the log.
+
+### Item 5, joint part: the restated joint field PROVED (gated)
+
+`cd24859cf` (+ root `c90a25183`); sj8-g70 PASSED (1,529 source modules, AXIOMS OK 1,444 modules / 50,922 declarations,
+712 NV witnesses; zk_sj8-g70.out SHA-256 `d73dd49446c7f444…`).
+
+`JointSiteTrueJ` (leaf-independent): `jointCommit_data` (the joint commitment holds `filled.map fromBase`),
+`dataTerm_sum`, `maskTerm_sum`, **`site_sum`** (the three projected terms of a true record collect its value),
+`fillD_toK`, **`site_dotJ`**, `projectWide_some`, `site_facts`, **`census_towerTrue`** (a full, invariant, true census
+gives `TowerClaimsTrue` on J's source), **`census_sitesWF`** (a full invariant census gives `SitesWellFormed`; no truth
+needed).
+
+`JointLoopTrueJ` (stage-generic): `slot_es_canon`, `push_site_ok`, **`push_true2`** (`push_true` with every canonicity
+premise discharged: challenges from the slot's own check, the point from the census push's check, the pair from the
+filled words), `selCount`, `advance_true`, **`loop_trueJ`** (any stage's `proveLoop` keeps pair agreement and census
+truth; the census grows by `selCount`), `CensusTrueJ`, **`JointClaimsJ`** (the restated field: `TowerClaimsJ.jointClaims`
+plus the hypothesis `CensusTrueJ s census`), `selCount_outC`, **`jointClaims_of`** (`JointClaimsJ` from
+`JointCoinsOk s`, a sampler fact). The push-truth premises of the session-27 plan (canonical challenges, point, pair,
+cursor agreement) are all discharged inside; none remains.
+
+### Item 5, joint part: the `StateReady` twin (gated)
+
+`f73db48a1` (+ root `b73271c6b`); sj8-g71 PASSED (1,530 source modules, AXIOMS OK 1,445 modules / 50,941 declarations,
+713 NV witnesses; zk_sj8-g71.out SHA-256 `b54536284a6b2bba…`).
+
+`CensusReadyJ`: `CensusTrueAt`; `inc_local_true`, `block_local_true`, `outc_local_true` (each stage's local endpoint
+returns a true census from a true one; OUT-C through `InstalledCover28OutC.outc_ok_inv`, since unfolding `outc` with
+`simp` hit kernel deep recursion at about 20 GiB in a draft); **`makePlan_step_censusTrue`** (generic in the
+algorithms `A`, so it serves the leaf-rule twins); **`StateReadyT`** (`StateReady` and census truth);
+**`makePlan_step_preserves_stateReadyT`**; `RunReadyT`, `startOf_stateReadyT` (empty census at the start),
+**`stateReadyT_reachable`**, **`censusTrue_reachable`** (every reachable state of the installed plan, keyed entry
+transcript, `JointCoinsOk s`: `CensusTrueJ s st.joint.census`).
+
+FINDING 11 note (per the coordinator's answer): the v1 statements whose premise was unsatisfiable are
+`SealedFactsS.TowerClaimsJ.jointClaims` / `HonestTowerFacts.TowerFactsJ.jointClaims` and every theorem taking them
+(`SealedFactsS.jDeployed_complete_S2`, `CursorPinsJ.jDeployed_complete_G4`, the v1 chain through `TowerFactsJ`); the
+note is in the docstrings of `JointLoopTrueJ` and `TowerClaimsTJ`; the coordinator edits the v1 docstrings at the batch
+merge.
+
+### Status of the joint part
+
+DONE at the generic level: the restated field (`JointClaimsJ`) holds from `JointCoinsOk`, the census truth it needs
+holds at every reachable state, and the twin invariant is preserved at the `makePlan` level. What item 5 still owes on
+it: the OUT-C covers restated at S take `JointClaimsJ` (+ the block field) instead of `TowerFactsJ.jointClaims`, and
+pass `censusTrue_reachable` (or the twin's field) at the OUT-C state.
+
+### Item 5, joint part: the restated tower claim facts SATISFIED at the honest sample (gated)
+
+`52c55815f` (+ root `b088e9a89`); sj8-g72 PASSED (1,531 source modules, AXIOMS OK 1,446 modules / 50,952 declarations,
+714 NV witnesses; zk_sj8-g72.out SHA-256 `4bbeee83b40d8e63…`).
+
+`TowerClaimsRestJ`: **`TowerClaimsTJ`** (joint field `JointClaimsJ`, block field
+`BlkClaimsJ`, the same text as `TowerClaimsJ.blkClaims`); **`towerClaimsTJ_dSample`** (it HOLDS at `dInst` / `dSample`
+from `BasePadsOk dBase` and the run shape only: `jointClaims_of` + `dSample_jointCoins`, `blkClaims_dSample`);
+**`censusTrue_dSample`** (every reachable producer state at `dSample`, keyed entry transcript, has a true census). Both
+at v1's deployed sample; the S instance follows once item 5 fixes S's sample (the facts used, `JointCoinsOk` and the
+run shape, are leaf-independent). Premise classification: `BasePadsOk dBase` public; `JointCoinsOk` sampler (derived);
+nothing else.
+
+### Plan (after session 28)
+
+1. Item 5 per ruling (a) and the session-26 notes, now carrying the joint part:
+   a. inventory of the covers reading `TowerFactsJ` (`OutCover{B,G,GC,GR}`, `BlkCover{K,GK,GKC,GKR}`,
+      `SealedCover{B,G,GC,GR}`, `SealedFresh{B,S}`, `SampledCoinsJ`, `BlockCommitJ`) by what they read of the receipt;
+   b. restate the OUT-C cover over `shieldReceiptRC lr` with `TowerClaimsTJ` + the coin / commit fields in place of
+      `TowerFactsJ`, and `CensusReadyJ.censusTrue_reachable` (or `RunReadyT`) at the OUT-C state for the census-truth
+      hypothesis;
+   c. the rest of the session-26 list: `jBlkTabBad` charged to the block α site, honest openings at every `lr` (not via
+      `cfg.P₀.checkOpening`), the `shieldReceipt_irrel_ready` twin at `lrV2` (no budget from `cfg.localReadyAt`),
+      `JConfigPins` at S (`128` / `130`), S's objects throughout.
+2. The final theorem at SV (when `DeployedV2V` is announced gated): premise list classified, each premise shown
+   satisfiable at the honest sample, non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 28: `cd24859cf` + root `c90a25183` (sj8-g70); `f73db48a1` + root `b73271c6b` (sj8-g71); `52c55815f` + root
+  `b088e9a89` (sj8-g72).
+
+## Session 29
+
+Main line merged at start (already up to date). `DeployedV2V` not yet announced gated on the log. Disk 42-43 GiB free;
+no wait.
+
+### Item 5, S's objects (checklist 5 and 6; gated)
+
+`d86dbe7d4` (+ root `661f5396b`); sj8-g73 PASSED (1,532 source modules, AXIOMS OK 1,447 modules / 50,991 declarations,
+NONVACUITY OK 715 owned; zk_sj8-g73.out SHA-256 `fd0011fa4f3f298a…`).
+
+`SampleSJ`: **`dStmtS`**, **`dInstS`**, **`dT0R`**, **`dSampleS`** (the v2 prover's statement with `honestRootS`, its
+instance, start transcript and sample at `jInstallFullSaltedDrawsS dBase cs`); **`proveS_snd`** / `proveS_fst` (the
+v2 prover's receipt is `shieldReceiptRC lrV2` at exactly these objects); `idealBaseWords_length` / `_canon`,
+**`basePadsOk_S`**, **`blockPadsOk_S`**, **`dSampleS_jointCoins`** (at S the source pads are coins, so `BasePadsOk`,
+`BlockPadsOk` and `JointCoinsOk` hold at S's draws with NO premise: v1's public premises `BasePadsOk dBase` /
+`BlockPadsOk dBase` disappear); **`JConfigPinsS`** (CFG-1 at `128` / `130`), `shieldInstanceOk_SS`,
+**`installedSampleOk_SS`**; **`tokenRoot_S`** (S's token root is the `rootOfR lrV2` root of S's sample token table).
+Hazard met: `rfl` (and `rw` closing by `rfl`) on `List.drop (shpAV2.rows * shpAV2.pads) _` against the draws' `hPads`
+field hit max recursion (the kernel unfolds `List.drop` on the literal); `dsimp only [jInstallFullSaltedDrawsS,
+jInstallSourcePads]` and a generic `take_drop_facts` avoid it.
+
+### Item 5, the refusal frame at any leaf rule (gated)
+
+`8a9f4c586` (+ root `a63232ac0`); sj8-g74 PASSED (1,533 source modules, AXIOMS OK 1,448 modules / 51,037 declarations,
+NONVACUITY OK 716 owned; zk_sj8-g74.out SHA-256 `e92a1993435ce9e1…`).
+
+`RefusalFrameRJ` (generic in `lr` and in the boundary invariant `Inv`): **`shieldReceiptRC_irrel_ready`** (checklist
+4: no budget from `cfg.localReadyAt`), `startOfRC`, `shieldTraceRC_eq`, **`TraceReachableRC`**,
+`traceReachableRC_unique`, `InstalledLocalCoverRC`, **`installedLocalReadyRC`**, `releasePartsRC`, **`StepInv`**,
+**`ready_of_startRC`**, **`release_refusal_coverRC`** (refusal of `shieldReceiptRC lr` on a ready start fires an event
+of the 28 parts, given `hAcc`: the leaf-rule verifier accepts the completed honest trace's frames, the honest-acceptance
+obligation of checklist 3; an interface input, not a final premise).
+
+### Item 5, transcript keys at any leaf rule (gated)
+
+`d46e0e8f5` (+ root `db2e7a980`); sj8-g75 PASSED (1,534 source modules, AXIOMS OK 1,449 modules / 51,046 declarations,
+NONVACUITY OK 717 owned; zk_sj8-g75.out SHA-256 `93251a63372842e1…`).
+
+`KeyRJ`: `pcsVerifyR_key`, `pcsAtR_key`, `pcsFieldR_key`, `maskVerifyR_key`, `maskFieldR_key`, `towerStepR_key`,
+`jointVerifyXR_key` (the key inputs `StateReady` needs along the corrected plan).
+
+### FINDING 12 (posted 03:54Z; for the coordinator): item 5 scope
+
+My session-25 estimate (1,500-2,500 lines) counted only the 16 files reading the receipt. The v1 refusal cover is
+stated at v1's concrete plan, mostly through private lemmas: per-cursor covers (`InCoverGC`, `BlkCoverGKC`,
+`OutCoverGC` and their stacks), the site extractors (`siteExtractorC` re-runs `NativeWiring.shieldPlan P`),
+`RunReadyInv`, and the honest acceptance behind `release_refusal_cover` (`EmittedRunTrace` and its readback / pack
+stack). Measured (import closure of `SealedFreshGC` in `JHonest`): 153 modules / about 50,400 lines; 71 files / about
+29,300 lines read a leaf-dependent v1 object; honest acceptance alone 27 files / about 7,600. Remainder about
+12,000-18,000 new lines (10-15 lane-sessions alone). Options posted: (a) this lane alone; (b, recommended) split into
+lanes b1 honest acceptance, b2 IN-C cover, b3 block cover (with `jBlkTabBad` charged to the block α site), b4 OUT-C
+cover, J8 keeping the frame, `StepInv`, the S site extractors, S's objects and the SV assembly; (c) an exception to
+"never modify existing Lean files" to parameterize the v1 files by `lr`. No constant changes (completeness error stays
+the v1 site budget `≤ 2^-40`). Also noted: `TowerClaimsTJ` / `JointClaimsJ` / `BlkClaimsJ` are stated over `cfgAlgs P`
+(v1's algorithms); their S instance must be restated over `cfgAlgsR lrV2`.
+
+### FINDING 12 ruling (coordinator, 03:55:52Z)
+
+Option (a): this lane continues the leaf-rule twins alone. (c) refused (no in-place edits of gated v1 files); (b) held
+until Victor decides on extra lanes. Order: StepInv at the corrected plan; TowerClaimsTJ / JointClaimsJ / BlkClaimsJ
+over `cfgAlgsR lrV2`; b1 honest acceptance at `lr` (EmittedRunTrace twin and readback stack); b2 IN-C cover; b3 block
+cover (`jBlkTabBad` on the existing block α site); b4 OUT-C cover; assembly at SV. Files about 800 lines or fewer; a
+running count of twin lines against the estimate at each session end.
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+
+### Plan (after session 29)
+
+Order per the FINDING 12 ruling (supersedes the option-conditional wording below where they differ): 1a StepInv,
+1c TowerClaimsTJ over `cfgAlgsR lrV2` (+ 1b census-truth twin), then b1, b2, b3, b4, then 2 (SV assembly), then 3.
+
+
+1. Per the FINDING 12 ruling. Whatever the option, J8 does next:
+   a. **`StepInv` at the corrected plan** with `Inv := StateReady s.prepared s.unusedJoint t0` (twin of
+      `RunReadyInv.makePlan_step_preserves_stateReady` over `makePlanRC lr`): IN-C by `emitJInR` (same structure; use
+      `open private inc_local_props stateAfter`), block by a twin of the private `block_local_props` for
+      `ownedBlockProveRC lr` (extra `bad` branch; `KeyRJ.towerStepR_key`), OUT-C by twins of `Bookends.emitJOut_local`,
+      `writeJOutFrame_cuts` and the private `writeJOutFrame_state` at `writeJOutFrameR lr` (`packOutR lr`), the attach
+      key from `KeyRJ.jointVerifyXR_key`; key hypotheses from `KeyRJ` (`maskFieldR_key`, `pcsAtR_key`); `ns` and slot
+      counts as v1 (`shdP_incVR` / `jPkR` twins of `shdP_incV_ns`, `jPk_slots_length`). Then `startOfRC` totality and
+      the IN-C `StateReady` from `JointCoinsOk` (twin of `startOf_total`, `startOf_runReady`; the commitment is
+      `commitJointSourceR lr`).
+   b. The census-truth twin (`CensusReadyJ` over `makePlanRC lr`: `makePlan_step_censusTrue` is generic in `A` but at
+      `InstalledProducer.makePlan`), `censusTrue_reachable` at `TraceReachableRC`.
+   c. `JointClaimsJR` / `BlkClaimsJR` / `TowerClaimsTJR` over `cfgAlgsR lr P` (`jointCommitR`, `blockSourceAR/HR`),
+      proofs as `jointClaims_of` / `blkClaims_of_bal` (generic in the slot data); instance at `dInstS` / `dSampleS`.
+   d. If the ruling keeps the covers in this lane: the site extractors at S (`siteExtractorC` over `planStepR lr`),
+      then the IN-C cover twin first (smallest).
+2. The final theorem at SV (when `DeployedV2V` is announced gated): premise list classified, each premise shown
+   satisfiable at the honest sample, non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 29: `d86dbe7d4` + root `661f5396b` (sj8-g73); `8a9f4c586` + root `a63232ac0` (sj8-g74); `d46e0e8f5` + root
+  `db2e7a980` (sj8-g75).

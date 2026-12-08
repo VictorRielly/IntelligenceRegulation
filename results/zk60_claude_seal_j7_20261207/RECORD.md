@@ -1525,3 +1525,82 @@ Open: one `Wf`/`off` at S, the census window, `he`/`hround`/`hstab` for the whol
    for J7b); assemble `Wd` from `gSJc` at J7c's generic IN-C forms and `wdBJ`; `he`, `hdis`, `hround`, `hstab`,
    `chs`/`hwin`/`ℓ`/`hℓ`, `bR`/`hRw`/`hRbud`, `eFst`/`eLat`, `hTwF`/`hTwL`, `hcovL`.
 2. `hok`/`hfit`/`hm`/`h1ok`/`h1fit` at that `Wf` (or with `Wf`'s per-counter values as named premises meanwhile).
+
+## Session 24
+
+Merged: `claude/seal-j7c` (sj7c-g4, `SWLam`). Window system at S (sole owner since the coordinator's 17:01Z
+assignment).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `92e464a53` | `JRunSoundClosure/WinSWf.lean`, `WinSEf.lean` | sj7-g52 PASSED (AXIOMS OK 1507 modules, NONVACUITY OK 772) | `f01a549eae6e512998ded418fd8a6492db383462481741c28074141ec010a78b` |
+| `91b156c62` | root imports of the two files above | built in sj7-g52 | |
+
+### Item 1 (done): `Wf` and `off`, POSTED
+
+`WinSWf` (namespace `ZK60.Lib.SegmentRun.JRunSoundClosure.WinSWf`):
+
+* `twS kr m2 wB lat := replicate (kr + 1) 1 ++ [m2, wB] ++ lat` (the tower key's runs: the first rung's `ε` and `kr`
+  fold rounds, `m2` positions, `wB` BAT draws; then the later rungs' `lat`, at J `LaterWidths.nsLat k₂ m₂₂ wB₂ k₃ m₂₃
+  wB₃ m2B`: W2, W3, BASE continue on `K_open`);
+* `tlWS gO kr m2 wB lat := replicate gO 1 ++ twS …`;
+* **`WfS cIn gO kr m2 wB lat := CBHdrJ.wRunJ cIn (tlWS gO kr m2 wB lat)`** (= `wRunJ cIn (replicate gO 1 ++ tl0)`,
+  `tl0 := twS …`);
+* **`offS kO cIn gO := JTower.offJ kO (oTS cIn gO)`**, `oTS cIn gO := CBRun.offT 23 156 (gsJ cIn) gO`, `oTS_eq`:
+  `= cIn + 28366 + gO`; `offS_open`, `offS_key` (`key ≠ some kO → offS … key = 0`, the run rule's offset `0`).
+
+Instance numbers (the bundle fixes them; none depends on `G`): `cIn = sqN P0` (run part before block 0: header,
+`bind_root`, IN-C), `gO ≥ sqN` of OUT-C and the tail, `kr = G.k` (`BatW2G`: `rounds.length = P.G.k`), `m2 = P.m2 =
+idxCnt checks checks`, `wB = P.wB = 1 + 2·|cols|`, `lat` the later rungs' runs.
+
+Proved: **`hWf_S`** (`0 < m2`, `0 < wB`, `lat` positive), **`hW64_S`** (`m2, wB, lat ≤ 2^64`), **`WfS_tow`** (at
+`K_open`, tower counter `c`, the rule reads `twS` at `c`), and the first-rung window's tower premises of
+`BatFstJ.towHd_rungHdG` / `BatFldG.FstBatG`'s `TowHd`: **`hok_S`** (`StpOK (fun c => WfS … (c + offS kO cIn gO (some
+P.kOpen))) 0 (towStps P o cx tgt pt gens)`, from `P.kOpen = kO`, `P.m2 = m2`, `P.wB = wB`, `rounds.length = kr`,
+positivity and `cIn + 28366 + gO + (kr + 1 + m2) < 2^64`), **`hfit_S`** (every item fits at `Rm := fun _ => false`,
+`2^20 ≤ L < 2^64`), **`hm_S`** (at most `16 + 2·kr + wB` heads: the head count `mH := 16 + 2·kr + wB`, from
+`|gens| ≤ |cols|` and `wB = 1 + 2·|cols|`), `towV_gens_le` (`TowV` gives `|gens| ≤ |cols|`).
+
+### FINDING J7-24 (Lean-checked, `WinSWf.h1ok_false`): `h1ok` / `BindHd` fail at the shared rule for blocks `k ≥ 1`
+
+`BatFldG.FstBatG` (`hBatData` of `BatFldSG.hcFirst_fldSG`) and `FirstCtAsm.BindHd` (`hbh`) ask
+`StpOK (fun c => Wf (c + off P.key)) 0 (vSJ pr o.jo ++ Y)` and bind heads `nHeads key 0 (vSJ pr o.jo ++ Y) ++ r`.
+`vSJ` steps block `k`'s CUMULATIVE header (`hdrSq = cIn + 1091·k`) one squeeze at a time; the shared run rule reads
+block `0`'s row-coefficient run `48` at counter `cIn + 823` (`WfS_M0`). So for every block output with at least
+`cIn + 824` header squeezes the premise is false (`h1ok_false`, any `Y`). Any single rule that keeps block `0`'s `M`
+run whole (the `M` windows need it, closure FINDING 8) has the same conflict; `off` cannot help (the run key's offset
+must be `0`). The same `h1ok` feeds the tower lane's segment-1 chain (`BatChainJ`/`BatChainX`: `segOK_J`, `len_seg1`,
+`tau3_eq`, `tgtJ_seg1`, `tRem_a2J`), so `hcFirst` at blocks `1..25` is not dischargeable as stated. Block `0` is fine.
+Options: (a) twin the segment-1 chain with the run through `M` given as a step list `Z₁` (any whole-step parse under
+`Wf` with `vSJ`'s operations: at J `CBHdrJ.zhJ` (`zhJ_ok`, `zhJ_ops`) for the header, unit steps for the roots and
+slots, `mStps`); the chain reads `vSJ` through its operations, item count (`i0J`) and fits, so the twin should be
+mechanical, spanning `BatChainJ`, `BatChainX`, `SegOK`, `FirstCtMsg`, `BatTwJ`, `BatFstJ`, `BatFldG`, `BatFldSG`
+(estimate 1–2 sessions); (b) heads from block `k`'s own segment start `pfxJ k` (chain lemmas generic in the start
+counter; larger); (c) separate per-block bind transcripts (contradicts the single run transcript). Recommendation (a).
+Not FOR VICTOR (the constant is unchanged).
+
+### Item 3 (part): `eFst` / `eLat`, `heFst` / `heLat` (done, `WinSEf`)
+
+`eFstS Wd := CBSegL.eTBlock Wd .first`, `eLatS Wd := eTBlock Wd .later` (supremum over the blocks, the tower half of
+`CBSegL.eSupJ`); `heFst_S`, `heLat_S` (any `Wd`, no premise); `eSupJ_cT`.
+
+### Window objects: status
+
+* `Ks := ForestJT.KsT key kO`, `ι := JRootT`, `st := stT key domain hL kO h64`, `hinj := stT_inj … hkey`,
+  `hst := stT_hst … hs`, `cR/cT/cA/cP := .run/.tower/.anchor/.plan`, `hRT … hPT := rootT_RT …` (ForestJT, gated
+  earlier; the constructor uses them directly).
+* `Wd`: `HdisJ.wdB gS (gBJ …) hi` with `hroot`/`he`/`hround`/`hstab` from `WdAsmJ.wdJT_root/he/round/stab` (generic in
+  the stage family). OPEN at S: the stage components' `WinOK` at S's IN-C readers (`SWLam.jcsi_ΛIG`, `SWExt.sshΦICG`,
+  `stgFstICG` at `cxS`): needs the twins of `WinStJ.stInLk_hR`, `stInLk_hΛ`, `stInSD_hR`, `stInSD_hΦ`, `stInSD_hF` at
+  the generic readers (J7c's FINDING J7c-2 stack); the tower kinds' `WinOK` (`hTf`/`hTb`/`hTl` of `WdOkJ`).
+* `hdis` (`HdisJ.wdB_hdis`), `hRw`/`hRbud` (`RwJ.hRwJ`, `NdJ.hRbudJ_J`), `hcovL` (`RungGJ.hcovL_JG`): generic in
+  `Wf`; apply at `WfS`.
+
+## Plan for the next session
+
+1. FINDING J7-24's ruling; under (a), the segment-1 twin at a whole-step parse `Z₁` (if assigned here).
+2. The S stage components: `GsJ.gSJ` at S's IN-C readers (`SWLam.jcsi_ΛIG`, `SWExt.sshΦICG`, `stgFstICG` at `cxS`)
+   and their `WinOK` once the `WinStJ` twins at the generic readers exist (J7c's stack); then `Wd := HdisJ.wdB gSS
+   (gBJ …) hi` and `hroot`/`he`/`hround`/`hstab` by `WdAsmJ.wdJT_*`.
+3. `hdis`, `hRw`/`hRbud`, `hcovL` at `WfS` (generic lemmas), `chs`/`hwin`/`ℓ`/`hℓ` with the run root listing
+   (`RepSRoot.hdsRA`) and J8's tower listings; `hTwF`/`hTwL` at `eFstS`/`eLatS` once `hT_hd` is fixed.

@@ -674,3 +674,481 @@ Left about 3,400-5,500; revised total about 8,000-10,100.
   when it passes, as the block stage OC does for `jBlkTabBad`; `hrun` is unaffected.
 - σ: noted that privacy-b1 is checking option (B'), which keeps `JFullSaltedCoins` and σ = refl; nothing in pOC
   depends on the outcome.
+
+## 13. Session 8 (slot prover, mask verifier, block stage)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` is an ancestor of `44c107ecf`).
+
+### 13.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLSlot.lean` | 423 | `scProveOC`, `scChalOC`, `slotProveOC` (= `HonestClassify.slotProve`, via `slotFin`/`slotProve_eq`), `jStSlotProveOC` (= `jStSlotProve`), `ownedSlotOC` (= `proveOwnedSlot`, hence `proveFromPrepared`), `advanceOC`, `proveLoopOC` (= `OwnedSchedule.proveLoop`); budgets `slotPB = draws + 4 + 4·slotN`, `jStPB = draws + slotPB`, `loopB` | spriv-g25 | `cb9ae9c40` |
+| `QLMaskV.lean` | 304 | `mColsOC`, `maskVerifyOC` (= `maskVerifyR lr`, via `maskVerifyX`/`maskVerifyR_eqX`), `maskFieldOC` (= `maskFieldR lr`); `jcChIdxOC_len` (at most `n` indices on every answer); budget `maskVB bd S = 1 + 1 + (2S+2) + 1 + mQ + mQ·(bd+12)` | spriv-g25 | `cb9ae9c40` |
+| `QLBlock.lean` | 508 | `nwCommitAOC`/`nwCommitHOC`, `blockSlotsOC`, `towerOpenOC` (the tower on the STORED A/H), `towerStepOC`, **`blockStageOC`** with **`blockStageOC_run`**: equal to `ownedBlockProveRC lr (liftH G) bad` at `algorithmsR lr {C with H := liftH G}` on every input (premise `hM`: the block parameters' `maskVerify` is `maskFieldR lr C.stageTag 23`) | spriv-g26 | `8a733f666` |
+| `QLBlockB.lean` | 140 | `shieldConfigR_hM` (`hM` at the deployed configuration, through `jPkR`/`jNoLeg`/`shdU1_Pk0R`), `ebind_bounded_dep`, `proveLoopOC_len` | spriv-g27 | `4669f5a0c` |
+
+Gates: spriv-g25 PASSED (AXIOMS OK; zk log SHA-256 `81c8c674767aeacea20a9b94a45cc4fc56515faa2c47092607b15f91146249c4`),
+spriv-g26 PASSED (AXIOMS OK; `6f74df72362fd2257991f827c53202a68ab489f597b595ddab3018762e128f99`), spriv-g27 PASSED
+(AXIOMS OK; `9e4deda0a555a47a72a63870f6cbaf5ca3c85dcf8e3bccca713b944049946989`; root import lines of the four files,
+commit `e1405483d`). Files hashed before each gate, unchanged after it. Checks `spriv-c41`..`c97` (one, `c75`, was stopped by the
+guard at 32 GiB: see 13.3).
+
+### 13.2 Design of the block stage (`blockStageOC`)
+
+Order: the A source tree ONCE (`nwCommitAOC`), the M table tree ONCE (`tableTreeOC`), `absorb_source(A)` and `M`
+(`jOpsOC`), `β`, `γ`, `α`; **the zero-denominator test `bad k (β, γ, α)` here, before any H work**; the H source tree
+ONCE at the drawn values (`nwCommitHOC`); `absorb_source(H)`; the owned slot loop (`proveLoopOC`); the verifier's slot
+loop on the SAME header (`blockSlotsOC`; the spine recomputes `jBga`/`jHdr`, equal values); `readSlots`; the M opening
+from the stored tree (`maskProveOC`; the spine's root check passes by construction, `maskFromR_self`); the M check
+(`maskFieldOC`); `openingInput`; the tower produced on the STORED A and H (`towerOpenOC`; the spine's opener recommits
+both, equal values); the tower step (`towerStepOC`). So each block's A, H and M trees are committed once (§11.2).
+The OC reads only H-free fields of the configuration; `blockStageOC_run` compares with the spine at
+`{C with H := liftH G}`, so one OC serves every oracle.
+
+### 13.3 Lean lessons (for the remaining stage models)
+
+- `@[irreducible]` on a structurally recursive def breaks its equation lemmas ("failed to generate equational
+  theorem"); keep it for non-recursive OCs only.
+- `dsimp` with rfl-lemmas rewrites an `ite` condition but not its `Decidable` instance; the goal is then not
+  type-correct at reducible transparency and `rw`/`simp` cannot find the `ite`. Use only delta unfolding in `dsimp`;
+  remove a decided `ite` with `ite_eq_right_of_eq_false` (instance implicit), compare two `ite`s with `ite_congr'`
+  (both instances implicit, `Subsingleton`), never with `if_pos`/`ite_congr` (they synthesize the instance).
+- A defeq check between `asCore ar hr mr` and `asCore ar hr' mr'` unfolds the H commitment: one check reached
+  32 GiB and the guard stopped it (`spriv-c75`). Normalize `jRootOpsA`/`asCore` with `simp only` inside the SMALL
+  side goals, and give root equalities by `asCore_mask`, not `rfl`.
+- `rw` on the whole block goal timed out; normalize the OC side first with ONE `simp only` set of run lemmas (before
+  unfolding the spine), then step with `bind_congrE'` (each `A = A'` side goal is small).
+- `let x ← match … ; rest` in a `do` block elaborates as a match with `rest` in each branch; make the two
+  discriminants syntactically equal (`simp only [bvR_srcA, bvR_P]` on the last, small goal), then `generalize`.
+
+### 13.4 Lines done, lines left, revised estimate
+
+Done this session: 1,375 lines (QLSlot 423, QLMaskV 304, QLBlock 508, QLBlockB 140). pOC so far 5,942 lines in 18
+files. Left (estimates):
+- the block stage's budget `blockStageOC_bounded` (A, H, M trees once, `loopB`, `jcSlotsB` at the slot count by
+  `proveLoopOC_len`, `maskVB`, `blockPB`/`towerVB` with the claim counts fixed by `mapShieldClaims`' `siteClaims`
+  guards; `TermReplay.jcMapM_length` gives the `mapM` length): 150-250;
+- IN-C/OUT-C stage OCs (test the endpoint alpha set right after the draws, commit H only if it passes) and their
+  slots (`proveLoopOC`, `maskVerifyOC` reusable): 800-1,300;
+- emitters and driver with per-cursor prefixes (28 cursor sites, 8 header absorbs, 26 block alpha squeezes), then the
+  J8 interface post: 700-1,100;
+- the receipt verifier re-run at v2: 1,200-2,000;
+- top-level `pOC`/`hrun`/`hbd` with the closed budget against `qp = 365,332,542`: 300-600.
+Left about 3,150-5,250; revised total about 9,100-11,200.
+
+### 13.5 Plan (next session)
+
+1. `blockStageOC_bounded` (new file; the length facts first: `siteClaims`/`mapShieldClaims` counts, then the
+   budget with `ebind_bounded_dep`).
+2. IN-C and OUT-C stage OCs on `OwnedEndpoints.inc`/`outc` (alpha test before H; H, A, M once; `endpointFromR`'s
+   tables computed once), with run lemmas in the style of `blockStageOC_run`.
+3. Emitters, driver, per-cursor prefixes; post the J8 interface on the log; then the verifier re-run and the top
+   level.
+
+## 14. Session 9 (block stage budget; endpoint verifier twins; the endpoint opening phase)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 14.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLBlockC.lean` | 284 | **`blockStageOC_bounded`**: the block stage asks at most `blockSB lo.bd C k` queries on every input and answer, closed in the configuration (A, H, M trees once; `7 + 3 + 6` header operations; owned and verifier slot loops at `(C.middle k).geom.slots.length` via `proveLoopOC_len`; mask opening and check at `S = 23`; tower producer `blockPBn` and tower step `towerVBn` at `nT = shieldA.count + shieldH.count + 1` claims, from `siteClaims_len`/`mapBlockClaims_len`/`openingInput_len`) | spriv-g28 | `72495c06a` |
+| `QLStSlots.lean` | 191 | `jcJStSlotStep_eq` (`jStSlotStep` IS a function of its oracle reads), `jcStSlotStepOC` (= `jStSlotStep`, budget `jcSlotB`), `jcStSlotsLoopOC` (= `jStSlotsLoop`, budget `stSlotsB`) | spriv-g29 | `60ead33d3` |
+| `QLEpV.lean` | 375 | `groupDrawsOC`, `gdFoldOC`, `openingChallengesOC`, **`checkOpeningOC`** (= `checkOpeningExec`), `colsCheckOC` (= `colsCheckR lr`), **`pcsVerifyOC`** (= `pcsVerifyR lr`, budget `pcsVB`), **`pcsAtOC`** (= `pcsAtR lr`) | spriv-g29 | `60ead33d3` |
+| `QLOpenAH.lean` | 186 | `pcsStoredOC` (`pcsFromR lr` on a stored tree), **`openMAHOC`** with **`openMAHOC_run`**: equal to `OwnedEndpoints.openM_A_H` at the native openers (M, A, H trees passed in, each committed once by the stage), on every input, when the stage's checks are the rule's (premises `hcA`/`hcH`: `checkOpeningExec` at the A/H geometries; `hpA`/`hpH`: `pcsAtR lr` at the A/H rows) | spriv-g30 | `2ad3f56e2` |
+
+Root import lines: `QLBlockC` (commit `02a0ade98`, gate spriv-g29); `QLStSlots`, `QLEpV` (commit `6a7d48ff7`, gate
+spriv-g30); `QLOpenAH` next. Gates: spriv-g28 PASSED (zk log SHA-256
+`b7e9f5e4f981ef061abd8ae56e9bf2ae12861586a2371831cb7d51735ea78f15`), g29 PASSED
+(`088a282da1563e1d8d6739b6bf7a6b5da617188b9537f6fd1c22026a01540e42`), g30 PASSED (AXIOMS OK 1308 modules / 48101
+declarations; `4daf4ff8ce132450a7550e2ca1b542a262347f7e1c80d4453c1f021a29683670`); every gated file hashed before its
+gate, unchanged after it. Checks `spriv-c98`..`c113` (scratch files outside the tree).
+
+### 14.2 Lean lessons
+
+- **`bind_congrE' rfl` against an `Except.ok x >>= f` on the spine side unifies `A' := Except.ok x`**, so `rfl` asks
+  the kernel to EVALUATE the other side's computation (here the whole mask check): kernel deep recursion at 20 GiB
+  (`spriv-c111`, `c112`). Reduce the spine's `ok`-binds first (`rw [QLBlock.hbE]`) and only then step.
+- `split` on a match splits the OC side only; the spine's match on the same discriminant stays. Name the equation with
+  `rename_i … h` and `rw [h]` on the spine side.
+- `split_ifs` splits every nested `if` at once in a `Bounded` goal; step with `split` (outermost first) instead.
+- Error strings differ between the block (`"…unexpected block terminal layout"`) and stage (`"…unexpected classifier
+  stage terminal layout"`) routing checks; copy the spine's string.
+
+### 14.3 Design of the IN-C stage OC (next session; OUT-C the same with `jOutcSlotHead`'s two draws)
+
+Spine: `OwnedEndpoints.inc` at `algorithmsR lr {C with H := liftH G}` (roots and openers from `endpointFromR`, token
+opener `tokenFromR` = `pcsFromR` at `CommitShape.ofStage V.pub.epLogN V.ed`, `epRoot = C.tokenRoot`). OC order:
+A tree (`tableTreeOC`, depth `(CommitShape.ofStage V.pub.lt V.blk).depth`) and M tree (`mTab V.lay.ns`) once; the frame
+(`absorbU64 labRunStage 0`, `absorb labRunBlock embDigest`); `absorb_root(A)` and `M` (4 absorbs); the
+`incHeadDraws V.pub` draws (`jcChVecOC`); **the `incAlphaBad` test here, before any H work** (refusal string
+`"joint IN-C owned slot failed"`, `liftLocal`'s); the H tree at the draws once; `absorb_root(H)` (3 absorbs);
+`proveLoopOC` from `slotStart head`; the verifier loop `jcStSlotsLoopOC` on the head's draws and transcript (the spine
+recomputes the head inside `jIncSlots`: equal values, prove `headCh`/`slotT` depend only on the roots by small
+rewrites, never by a defeq check across the H root); `readSlots`; `openMAHOC` (Sv = 4; logN = `V.lay.logN`, which is
+`V.pub.lt` by projection; `lr' = 2`, `q = 256`); a `checkTokenEpOC` (`openingChallengesOC [1] (data + 5) (data + 2)`);
+the token tree and opening `QLOpen.pcsFromOC` (once); `pcsAtOC` at `(V.pub.epLogN, 3, 256, V.geo.epRows)`.
+Run premises at J (all `rfl` through `incVAtR`): `maskVerify = maskFieldR lr tag 4`, `pcsVerify` and `epVerify` the
+`pcsAtR` forms.
+
+Budget closure (open item): `checkOpeningOC`/`pcsVerifyOC` budgets grow with the claim count (`Σ` group members =
+claims; `openingGroupsAt` counts each claim once). The closed bound comes from the schedule audit, which runs first:
+by my reading of the code (not yet proved), `auditClaims` accepted ⇒ every non-sum claim touches exactly two distinct
+site rows, every site row is used exactly once, at most one (last) sum claim, so `claims.length ≤ siteRows.length / 2
++ 1`. Prove that lemma (about 150 lines,
+`auditLoop`/`incAt`/`claimTouched` list facts), then `openMAHOC_bounded` and the stage budgets.
+
+### 14.4 Lines done, lines left, revised estimate
+
+Done this session: 1,036 lines (QLBlockC 284, QLStSlots 191, QLEpV 375, QLOpenAH 186). pOC so far 6,978 lines in 22
+files. Left (estimates):
+- the audit claim-count lemma and `openMAHOC_bounded`: 200-300;
+- IN-C and OUT-C stage OCs with run lemmas and budgets (`checkTokenEpOC`, head lemmas): 600-900;
+- emitters and driver with per-cursor prefixes, then the J8 interface post: 700-1,100;
+- the receipt verifier re-run at v2: 1,000-1,800 (QLEpV/QLStSlots now cover the stage verifiers' opening and slot
+  checks);
+- top-level `pOC`/`hrun`/`hbd` against `qp = 365,332,542`: 300-600.
+Left about 2,800-4,700; revised total about 9,800-11,700. Budget: no change to the §11.2 estimate (about 249M); the
+endpoint extras are re-runs of the checks (estimate, not yet counted: thousands of queries per stage, not millions).
+
+### 14.5 Plan (next session)
+
+1. The audit claim-count lemma; `openMAHOC_bounded`.
+2. `QLInC.lean` (`incStageOC`, `incStageOC_run`, `incStageOC_bounded`) per 14.3; then `QLOutC.lean`.
+3. Emitters, driver, per-cursor prefixes; post the J8 interface; then the verifier re-run and the top level.
+
+## 15. Session 10 (claim count; IN-C and OUT-C stages; token tree once; emitters; driver)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 15.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLOpenB.lean` | 330 | **`auditClaims_count`** (accepted audit: `2·#claims ≤ #siteRows + 2`, general site rows: the touched rows form a duplicate-free sublist of the site rows), `claimB`, `groupZclaims_len_le`, `checkOpeningOC_bounded`/`_claims`, `pcsStoredOC_bounded`, `pcsAtOC_bounded'`, **`openMAHOC_bounded`** (`openB`) | spriv-g31 | `df0085c8f` (+ roots `ad79c07d3`: QLOpenAH, QLOpenB) |
+| `QLInC.lean` | 318 | head lemmas over abstract roots (`jIncSlotHead_eq`, `jIncSlots_head`), `checkTokenEpOC`, **`incStageOC`** with **`incStageOC_run`** (= `OwnedEndpoints.inc` at the native algorithms; premises hM/hP/hE rule checks, hTok token levels) | spriv-g32 | `af2dc96b6` (+ `86d51e3b8`) |
+| `QLTokTree.lean` | 164 | `planeTreeOC`, `planeRootOC_eq` (prefix log unchanged), **`planeTree_tokTable`** (input-plane levels = token table's tree under lrV2 at depth 11; discharges hTok) | spriv-g32 | same |
+| `QLOutC.lean` | 233 | `jOutcSlotHead_eq`, `jOutcSlots_head`, **`outcStageOC`** with **`outcStageOC_run`** (= `OwnedEndpoints.outc`) | spriv-g33 | `20f01c67c` (+ `0584d7683`) |
+| `QLEmit.lean` | 415 | `groupPackOC`, `writeGroupsOC`, `encodeInJOC`, `packMaskOC`, `encodeBlockJOC`, `enterJInOC`, **`emitJInOC_run`**, **`emitBlockOC_run`** (generic in the stage OC) | spriv-g34 | `26e8ad0dd` (+ `ed5404774`) |
+| `QLDrive.lean` | 209 | `schedStepOC`, `runTraceOC` (+ `runTraceOC_run`, `runTraceOC_queries_cons`), `planStepOC`, **`driveOC_run`** (= `driveR lr P L ω start` at the emitters) | spriv-g35 | `420ab0936` (+ `5653a87a6`) |
+| `QLEmitOut.lean` | 241 | `nativeRootOC`, `packOutOC`, `encodeJOutOC` (generic in the group writer) | spriv-g36 | `100dddf74` (+ `d532b96d0`) |
+| `QLEmitJOut.lean` | 182 | `finishJointOC`, `writeJOutOC`, **`emitJOutOC_run`** (= `emitJOutR lr`, generic in the stage and attachment computations) | spriv-g37 | `d414dba80` (+ `29dd7cc56`) |
+
+Gates g31-g37 PASSED (AXIOMS OK; g37: 1316 modules / 48301 declarations); every gated file hashed before its gate,
+unchanged after it. Checks `spriv-c114`..`c151` (scratch files outside the tree).
+
+### 15.2 Decisions
+
+- Token tree committed ONCE (coordinator item, choice (a)): the prefix's input plane (`shdP_cin`) and IN-C's token
+  table (`shdP_epTable`) are the same tree (same columns, salts, tag, leaf query, node encoding); IN-C opens the stored
+  levels (`pcsStoredOC lvTok`). Saves 2^11 + 2^11 - 1 = 4,095 queries; the b1 lane needs no reask twin.
+- Emitters and driver are generic in the stage computations (hypotheses `hp`, `hIn`, `hBlk`, `hOut`), so each stage's
+  run lemma plugs in without re-proof.
+- Planned for the attach: the joint producer (`produceJointTowerOC`) already runs `jointVerifyXOC` on its bytes with the
+  same configuration, outer transcript, root and sites as `attachVerifiedR`'s second verify, so the attach OC reuses
+  that ending (needs the lemma `produceJointTowerR = some (b, e) → jointVerifyXR … b = some e`); saves one joint verify.
+
+### 15.3 Lean lessons
+
+- `rw`/`simp` match at `instances` transparency: a term typed through a structure projection (`(algorithmsR …).inSlot`)
+  does not unify with a lemma typed at `C.input.bp …`; restate it as a def with the wanted type (`incSlotD`).
+- `simp` cannot rewrite inside a dependent argument (`P` and `D : SlotData P`); `rw` abstracts all occurrences at once
+  and can (`rw [jcChVecOC_run]`), then `generalize` the draws.
+- After `cases` on an `Except` that the spine binds through `Except.ok x >>= f`, the spine still shows the bind; reduce
+  it (`rw [QLBlock.hbE]; dsimp only`) before the next `cases`. `match Except.ok x with` on the spine needs `dsimp only`.
+
+### 15.4 Lines and plan
+
+Done this session: about 2,090 lines (8 files). Left (estimates):
+1. The attachment computation `attachOC` (`attachVerifiedR lr`: `produceJointTowerOC`, its ending reused for the
+   second verify; lemma `produceJointTowerR = some (b, e) → jointVerifyXR … b = some e`), then `driveOC` at the native
+   plan (`hIn`/`hBlk`/`hOut` from parts 16, 23, 25, 26, 29): 150-250.
+2. Budgets: `incStageOC_bounded`, `outcStageOC_bounded` (closed by `openMAHOC_bounded`; the H table's row count must
+   not depend on the draws: premise or lemma at J), emitter and driver budgets: 300-450.
+3. `start` (`startWithCommit` with `jointCommitOC`) and the J instance: hM/hP/hE at `shieldConfigR` (through
+   `incVAtR`/`outcVAtR`), `(tokShape C).depth = 11` for `planTree_tokTable`: 150-250.
+4. Verifier re-run at v2: 1,000-1,800. 5. Top level `pOC`/`hrun`/`hbd` against `qp = 365,332,542`: 300-600.
+Budget: no change to the §11.2 estimate (about 249M); the token tree once and the shared joint verify only lower it.
+
+## 16. Session 11 (attachment; stage, emitter and driver budgets; J instances; start and trace)
+
+Main line `3a06909a6` (`JDeployedConstsJ`) merged at the session start (`f5b0f4a23`; root-import conflict resolved by
+keeping both sides, no duplicates).
+
+### 16.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLAttach.lean` | 273 | `produceJointTowerR_verified`, **`attachVerifiedR_algR`** (at the native algorithms the attach IS the producer's joint tower; the second verify is its own last step), **`attachOC`**/`attachOC_run`; `driveOC_at` (driver premises at one sample); deployed emitters `emitInJ`/`emitBlkJ`/`emitOutJ`, **`driveJOC`** with **`driveJOC_run`** (= `driveR lr (planRC lr {C with H := liftH G} U hbij bad)`) | spriv-g38 | `f897ae707` (+ root `aa4a528cf`) |
+| `QLStageB.lean` | 265 | slot budgets context-free (`loopB_congr`/`stSlotsB_congr`, `bp_draws`/`bp_geom`), `checkTokenEpOC_bounded`/`_one`, `openB_mono`, **`incStageOC_bounded`** (`incSB`), **`outcStageOC_bounded`** (`outcSB`), row counts as premises | spriv-g39 | `94ca7db31` (+ root `a4fb05e3b`) |
+| `QLEmitB.lean` | 367 | reader length facts (`rdMany_len_ok`, `gpPre_path`, `wgPre_group`, `rdRecord_path`, `poPre_cols`); frame writer budgets (`groupB`, `wgB`, `poB`, mask pack); emitter budgets `emitJInOC_bounded`, `emitBlockOC_bounded`, `finishJointOC_bounded`, `writeJOutOC_bounded`, `emitJOutOC_bounded` | spriv-g40 | `2a013f7c0` (+ root `6772ec9b0`) |
+| `QLJInst.lean` | 179 | J instances: `jHMi`/`jHPi`/`jHEi`/`jHMo`/`jHPo` at `shieldConfigR lr P` (IN-C `2 256 3 256`, OUT-C `2 256`), **`driveJOC_shield_run`** (only `hTok` left); `jTokDepth` (= `jInputEpMerkleDepth` = 11), `jEpLogN` (= `jInputEpLogCols`); honest-sample rows **`jRows`** (IN-C A/H 41/76, token 6, OUT-C A/H 76/38, each = the exported `JDeployedConstsJ` value); **`jHTok`** (the premise `hTok` at the honest sample, rule v2) | spriv-g41 | `fa9246bd7` (+ root `95c99744c`) |
+| `QLDriveB.lean` | 256 | `runTraceOC_bounded`, `curB`, `planStepOC_bounded`, `driveOC_bounded`; projected claims: `projectWide_shape` (`sites` claims, 3 terms each), `bindJB_projected` (`bindJBn sites`), **`attachOC_bounded`** (`attachB`); **`driveJOC_bounded`** (`driveJB`), **`driveJOC_shield_bounded`** (at the exported row counts) | spriv-g42 | `ce2129bcd` (+ root `95c99744c`) |
+
+### 16.2 Decisions
+
+- The attachment computation is ONE `produceJointTowerOC` call (`attachOC`); `attachVerifiedR`'s second verify equals the
+  producer's own last step (`produceJointTowerR_verified`), so it is not re-run. Saves one joint verify (`jointVB`).
+- The driver's emitter premises are taken at the one sample (`driveOC_at`): the stored token levels belong to it.
+- Budgets close over row-count parameters; at J they are the exported constants (`jRows`), so the closed budget reads
+  `JDeployedConstsJ`.
+
+### 16.3 Lean lessons
+
+- `rfl` between `loopB (V.bp c)` and `loopB (V.bp c')` timed out at `whnf` (it unfolds the slot relation's context);
+  prove budgets context-free through field lemmas (`(V.bp c).draws = incDraws V.pub` by `unfold IncV.bp stageBP; rfl`)
+  and a congruence lemma over a variable `P`.
+- `exact hb` with `hb : X.Bounded n` against `X.Bounded m` (n, m equal after unfolding) timed out at `whnf`; use
+  `hb.mono (le_of_eq ?_)` and prove the number equality separately.
+- On a `match` whose discriminant is itself a `match` (`nativeTake (match i with …)`), `cases h : …` cannot be
+  rewritten back; use `split at h` twice.
+- A `rfl` for a field of `algorithmsR` (`.commit s = jointCommitR …`) hit the maximum recursion depth; `simp only
+  [algorithmsR]` proves it at once.
+
+### 16.4 Last pieces and commits
+
+`QLDriveB` gated at spriv-g42, commit `ce2129bcd` (root `95c99744c`). `QLTrace.lean` (174 lines): **`startOC`** (the
+joint source commitment once, then the fresh IN-C state) with **`startOC_run`** (= `InstalledProducer.start` at
+`algorithmsR lr {C with H := liftH G}`), `startOC_bounded` (`startB`); **`traceOC`** with **`traceOC_run`** (= the
+corrected deployed trace `traceRC lr {C with H := liftH G} U hbij bad Lr s statementStart`, premises as `driveJOC_run`)
+and `traceOC_bounded` (`startB + driveJB`). Gate spriv-g43 PASSED (1323 modules / 48604 declarations, AXIOMS OK), commit `847d4a255`. Root import lines: QLJInst `95c99744c` (g42), QLDriveB `58b399d65` (g43); **QLTrace's root import line is NOT yet added** (next gate). Gates g38-g43 all PASSED; every gated file hashed before its gate, unchanged after it. Checks spriv-c152..c164 (scratch files outside the tree).
+
+### 16.5 Remaining work (status) and plan
+
+1. **The receipt verifier re-run at v2** (`verifiedPublicViewR lr = publish (verifyReceiptR lr H V)`, i.e.
+   `ZK60.J.accept` over the 28 frames) by queries, with run lemma and budget: NOT STARTED; 1,000-1,800 lines (reuse
+   `QLEpV`, `QLStSlots`, `jointVerifyXOC`, the tower verifiers).
+2. **The prefix and the top level** `pOC`/`hrun`/`hbd` for `jDeployedShieldProtocolS`: the input plane by
+   `planeTreeOC` (its root is `honestRootS`, its levels are `lvTok`), the entry transcript (`QLStart.jStartOC`), then
+   `traceOC` at `shieldConfigR lrV2 (cfg.instAt (liftH G) stmt)` (needs `shieldConfigR lr {P with H := h} = {shieldConfigR
+   lr P with H := h}` and `planRC` = `shieldPlanRC`; the `Hdr` of `shdP_cin` in the prefix versus `Unit` in
+   `fromAdmissible`'s token table must be bridged for `jHTok`), then the verifier re-run. NOT STARTED; 300-600 lines.
+3. **The closed budget against `qp = 365,332,542`**: `driveJB 1 (shieldConfigR lrV2 P) 41 76 6 76 38 2 256 3 256 2 256
+   + startB + prefix + verifier re-run` evaluated at J. NOT EVALUATED. Estimate unchanged (about 249M; the attach
+   saves one joint verify, the token tree once saves 4,095).
+
+## 17. Session 12 (the receipt verifier re-run: frame readers and stage verifiers)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` = `3a06909a6`, an ancestor of
+`871ed14c7`).
+
+### 17.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVDec.lean` | 560 | byte readers by queries (`RdOC`, `qvLift`, `qvBnd`, `qvBnd_run`), **`qvRestore`** (= `J.Blk.rdRestore` at an expansion OC); block frame reader `qvJBody`/**`qvJDecode`** (= `jDecode`), **`decodeBlockOC`** (= `decodeInstalledJBlockR lr`, budget `decBlkB bd g` = one `M` expansion); `decOpensOC` (= `jDecOpens`, budget `opsB`), `groupReadOCR` (= `groupReadR lr`), `decJointInOC` (= `decodeJointIn`), **`decodeInOC`** (= `decodeInstalledJInBytesR lr`, budget `opsB (grpB bd g) 0 4`); `outReadOC` (= `jOutRetainedRead`), `expandOutOCR` (= `expandOutR lr`), `decJOutOC` (= `decodeJOutEndpoint`), **`decodeOutOC`** (= `(decodeJointOut g J (expandOutR lr H tag g) …).toOption`, budget `opsB (outGrpB bd g) 0 3`). Every run lemma holds on every input. | spriv-g44 PASSED (AXIOMS OK) | `1e680531a` |
+| `QLVStage.lean` | 306 | `jIncSlots_core`/`jOutcSlots_core` (the slot phases at ANY core); **`incVerifyOC`** with **`incVerifyOC_run`** (= `jIncVerify (liftH G) V epRoot seg t`; premises hM/hP/hE as `incStageOC_run`), **`incVerifyOC_bounded`** (`incVB bd V nS lr' q elr eq`, at the segment's slot count `nS`); `outcSlotsOC` (= `jOutcSlots`), **`outcVerifyOC`** with **`outcVerifyOC_run`** (= `jOutcVerify`, premises hM/hP); `outcSlotsOC_bounded`, `chkPcs_bounded` (one opening check then its PCS check) | spriv-g44 | same |
+
+Root import lines: QLTrace, QLVDec, QLVStage (commit `dfd84245a`, same gate). Checks spriv-c165..c179 (scratch files
+outside the tree). Names `groupReadOC`/`expandOutOC` exist in `JRunSoundClosure.DecIO` (the v1 twins, another
+namespace); mine are `groupReadOCR`/`expandOutOCR`.
+
+### 17.2 Design of the verifier re-run (the rest of item 1)
+
+* **Which `V` the OC sees.** The release calls `verifiedPublicViewR lr P.H (shieldPublicR lr P R) tr` with
+  `P = cfg.instAt (liftH G) stmt` and `R = cfg.runDataAt (liftH G) stmt`: `V.entry` (its transcript) and `V.blocksAt`
+  (`blockVerifierR lr (liftH G) …`) depend on the oracle. So the verifier OC must take the entry as a RUNTIME value
+  (the entry transcript the prefix already computes, `QLStart.jStartOC`) and must never read `V.blocksAt`: it reads the
+  block parameters `Pk k` (`jPkR …`, H-free; `bvR_P`, `bvR_rev2`, `bvR_srcA/H`, `bvR_srcEval` give the fields). Its run
+  lemma is stated at `{V with blocksAt := fun k => blockVerifierR lr (liftH G) V.tags V.blockKey V.nttLog (Pk k)
+  BlockSources.mapShieldClaims}`; the top level then needs the bridge `shieldPublicR lr {P with H := h} R = {… with
+  blocksAt := …}` (fieldwise `rfl`, one per field).
+* **Plan: a generic `acceptOC`** over `J.Sig` (file `QLVAcc`, about 350 lines): one OC component per H-dependent step of
+  `ZK60.J.accept` (`pos`, `decodeIn`, `bindRoot`, `decodeFrame`, `absorbStage`, `absorbA/M/H`, `challenges`, `slots`,
+  `maskVerify`, the block tower, `inC`, `outC`, `decodeOut`, the joint tower), the pure steps as values, and ONE run
+  lemma from per-component run hypotheses (the joint component's only for attachments `decodeOut` returned, because
+  `jointVerifyXOC` re-decodes the bytes: `jointTower_verifyDecoded`'s twin for `jointTowerR`). Budget: per-component
+  bounds, the slot-dependent ones conditional on the reader's `AllRet` (block frames: `jValidates` fixes
+  `fr.slots.length`; stage segments: `decodeStage`'s shape), the tower's on `mapShieldClaims`' counts (QLBlockC), the
+  joint's on `censusFinish` + `projectWide_shape` (QLDriveB).
+* **Instantiation** (file `QLVerify`, about 300 lines): `decodeBlockOC`/`decodeInOC`/`decodeOutOC`, `posOC`,
+  `jOpsOC` for `bindRoot`/`absorbStage`/`absorbSource`/`absorb M`, `jcChVecOC`-style challenges, `blockSlotsOC`
+  (= `jSlotsLoop`), `maskFieldOC` at `S = 23` (`shieldConfigR_hM`), `towerVerifyOC` (bridge: `towerVerify
+  (jBlockTowerR …) = towerVerifyR …`, the twin of `jBlockTower_verify`), `incVerifyOC`/`outcVerifyOC`,
+  `jointVerifyXOC`; then `verifiedPublicViewOC` (= `publish`).
+
+### 17.3 Lean lessons
+
+* BSD `sed -E` has no `\b`: a rename by `sed` silently did nothing; rename with `python3 re.sub`.
+* `outcVerifyOC_bounded` (the exact mirror of the gated IN-C budget proof) hits a `whnf` timeout (also at 6M
+  heartbeats, 219 s) at the first opening-check step, even through the closed helper `chkPcs_bounded` (`apply` or
+  `refine`); the IN-C proof of the same shape passes. Not yet understood; next try: state the OUT-C OC's tail as its own
+  def (so the goal is a constant applied to variables) and bound that def first.
+* `refine OC.Bounded.mono (q := ?qb) ?hb (le_of_eq ?he)` does not help: inner `ebind_bounded` then cannot synthesize
+  its continuation bound.
+
+### 17.4 Remaining work (status) and plan
+
+1. OUT-C verifier budget (`outcVerifyOC_bounded`): NOT DONE (17.3); 30-60 lines once the timeout is avoided.
+2. Generic `acceptOC` with run and budget lemmas: NOT STARTED; about 350 lines.
+3. Instantiation, `verifiedPublicViewOC`, the V bridge: NOT STARTED; about 300-400 lines.
+4. Top level `pOC`/`hrun`/`hbd` (two bridges: `shieldConfigR {P with H}`; `Hdr` of `shdP_cin` vs `Unit` in
+   `fromAdmissible`'s token table for `jHTok`): NOT STARTED; 300-600 lines.
+5. The numeric total against `qp = 365,332,542`: NOT EVALUATED (estimate unchanged, about 249M). The verifier re-run
+   adds, per block, one `M` expansion (`decBlkB`), the slot loop, the mask check and the tower verify; per stage the
+   group expansions (`grpB`, `outGrpB`) and `incVB`; and one joint verify: the same order as the prover's own checks,
+   which the §11.2 estimate already counts once.
+
+## 18. Session 13 (OUT-C verifier budget; generic `acceptOC`; components; the receipt verifier by queries)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date with `305794e4d`).
+
+### 18.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVStageB.lean` | 93 | **`outcVB`**, **`outcVerifyOC_bounded`** (the OUT-C stage verifier's budget at `nS` slots) | spriv-g45 PASSED | `d9801c5ee` |
+| `QLVAcc.lean` | 480 | **generic `acceptOC`** over `J.Sig`: `StepsOC` (one OC per hashing step of `accept`), `RunsAt` (each runs as its step, every input), `PureR`/`PureB` (the non-hashing steps, read as values; `pureR`/`pureB`), `ofoldM`, `blockStepOC`, `accTailOC`, `accRunOC`, `entryChecks`; **`acceptOC_run`**: `(acceptOC (pureR R) (pureB B) X E l segs).run G = accept E R B St BT JT l segs`; budget **`acceptOC_bounded`** (`acceptB cs`, from per-component `Costs`/`BoundedBy`: the slot loop at a decoded frame's shape `PF`, the stages at their decoded segments' shapes `PIn`/`POut`, the block tower at `sourceClaims`' claims, the joint tower at a finished census's wide claims) | spriv-g45 (first form), spriv-g46 (on `PureR`/`PureB`) | `d9801c5ee`, `fd6d9dca0` |
+| `QLVComp.lean` | 232 | `jBlockTowerR_verify` (twin of `jBlockTower_verify`), `firstJointR_labeled`; **`jointAttOC`** (J's tower on a DECODED attachment, no re-decode) with **`jointAttOC_run`** (= `jointVerify (jointTowerR lr (liftH G) tags C) root sites pf outer` on every attachment: the 17.2 decode condition is not needed) and budget `jointVB`; `absSrcOC`, `absMOC`, `chalOC` with run and budget | spriv-g46 PASSED | `fd6d9dca0` |
+| `QLVerify.lean` | 290 | `vDecFrameOC`, **`vStepsOC`** (the instance's components, read from `V`'s oracle-free fields and the block parameters `Pb k`, never from `V.blocksAt`); `vInst lr G V Pb` (= `V` with `blocksAt := blockVerifierR lr (liftH G) … (Pb k) …`); **`vStepsOC_runs`** (`RunsAt` at `vInst`, premises: IN-C `hMi/hPi/hEi`, OUT-C `hMo/hPo`, block mask `hMb : ∀ k, (Pb k).maskVerify = maskFieldR lr btag 23`); `vPureR`/`vPureB` (oracle-free; `pureR_vInst`, `pureB_vInst`); **`verifyOC`** with **`verifyOC_run`**: `(verifyOC lo V Pb … frames).run G = verifyReceiptR lr (liftH G) (vInst lr G V Pb) frames` | spriv-g47 PASSED | `948747802` |
+| `QLVerifyB.lean` | 75 | `jValidates_slots`; **`decodeBlockOC_slots`** (every frame the block decoder returns, on any answers, has `g.slots.length` slots), **`vDecFrameOC_slots`** (the shape fact `PF` for `BoundedBy.decodeFrameP`) | spriv-g48 PASSED | `27036a216` |
+
+Root import lines: `3f480d5fd` (QLVStageB, QLVAcc, QLVComp; g46), `abc0c6c1b` (QLVerify; g47), `0fe4ae957` (QLVerifyB; g48). Gates g45-g48 all PASSED (AXIOMS OK); every gated file hashed before its gate,
+unchanged after it. Checks spriv-c180..c217 (scratch files outside the tree).
+
+### 18.2 Lean lessons
+
+* **The OUT-C budget's whnf timeout (17.3) is diagnosed.** `OutcV.lay` is `outcLay V.pub V.geo.bLogN`, whose site
+  lists are closed; after the `refuseIf` step the elaborator evaluated `claimB (ogeoA V)` (`List.rec`/`Nat.rec`/
+  `rowsOf` in `set_option diagnostics true`) while checking the next goal. Fix: `generalize ogeoA V = gA`,
+  `generalize ogeoH V = gH`, `generalize V.lay = ly` right after `unfold`; the proof then passes at 400k heartbeats.
+  The IN-C layout keeps a variable in its rows, which is why the mirror proof passed.
+* `accept`'s `if … then for … ` elaborates to a join point; `accept = entryChecks >>= accRunP` is proved by
+  `cases E.legacyStack` and `simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte, bind_assoc,
+  pure_bind]` then `rfl` (state it with `>>=`, not `Option.bind`, or `bind_assoc` does not fire).
+* The whole run lemma of the generic verifier (blocks, tail, entry) is one `simp only [obind_run, OC.run_bind,
+  OC.run, <component runs>]` and `rfl` per piece: abstract signature, cheap.
+* `rfl` for `pureB (jBlockSteps H (bvR H …)) = pureB (jBlockSteps H0 (bvR H0 …))` hit the maximum recursion depth;
+  state the oracle-free value explicitly (`vPureB`) and prove it by `unfold` + `simp only [bvR_P, bvR_rev2, bvR_tow,
+  bvR_srcEval]`.
+* The verifier OC must not read the oracle through a value: `acceptOC` takes only `PureR`/`PureB` (not `RunSteps`/
+  `BlockSteps`, whose hashing fields carry `H`).
+
+### 18.3 Remaining work (status) and plan
+
+1. OUT-C verifier budget: DONE (`QLVStageB`).
+2. Generic `acceptOC` with run and budget: DONE (`QLVAcc`).
+3. Instantiation: run DONE (`verifyOC_run`). **Budget at the instance: NOT DONE.** Needs (a) the frame decoder's shape:
+   DONE (`QLVerifyB.vDecFrameOC_slots`); (b) the stage decoders' segment slot counts: `decJointInOC`/`decJOutOC` end
+   in the PURE `decodeStage g binding start …`, so one pure lemma (`decodeStage … = .ok (seg, e) →
+   seg.core.slots.length = <g's count>`, via its reader and `QLEmitB.rdMany_len_ok`) and the same `allRet_bind
+   (allRet_true _)` pattern as (a); (c) the block tower's `towerVB` (it reads `va.length + vh.length`): the twin of `QLBlockC.openingInput_len` for
+   `vPureB`'s `sourceClaims` (`= nT`);
+   (d) the joint's `jointVB` at `projectWide_shape` (`QLDriveB`). Then `Costs`/`BoundedBy` at J and `verifyOC_bounded`.
+   About 250-350 lines.
+4. Top level `pOC`/`hrun`/`hbd`: NOT STARTED. The verifier OC takes the instance `V` as a value, so the top level
+   passes `{shieldPublicR lr P0 R with entry := <runtime entry>}` and bridges `shieldPublicR lr P R` (at `P.H = liftH
+   G`) to `vInst lr G V Pb` with `Pb k = jPkR lr C.stageTag P.ioIn P.ioOut P.checkOpening P.statement k`; the stage
+   premises at `shieldConfigR` (`QLJInst`: `jHMi`/`jHPi`/`jHEi`/`jHMo`/`jHPo`), the block mask premise
+   (`shieldConfigR_hM`). Plus the two bridges named in the brief (`shieldConfigR {P with H}`, `Hdr` vs `Unit`).
+   300-600 lines.
+5. Numeric total against `qp = 365,332,542`: NOT EVALUATED (the instance budget, item 3, is its last missing term).
+
+## 19. Session 14 (the receipt verifier's instance budget; the top level by queries)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 19.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVerifyC.lean` | 315 | **`decodeStage_slots`** (a stage segment the pure codec accepts has `nSlotsG s = (s.g.slots.zip s.g.terms).length` slots, through `rdStageBody`/`rdCore`/`rdSlots_ok`); `decJointInOC_slots`, `decJOutOC_slots`, **`decodeInOC_slots`**, **`decodeOutOC_slots`** (the shape facts `PIn`/`POut`, `AllRet` on every answer); **`vSourceClaims_len`** (twin of `openingInput_len`: `nT` values); `vDecFrameOC_bounded`; **`vCosts`**, **`vBoundedBy`**, **`verifyOC_bounded`**: `(verifyOC lo V Pb …).Bounded (acceptB (vCosts lo.bd V Pb ilr iq ielr ieq olr oq))` | spriv-g49 PASSED (AXIOMS OK) | `01a3c5fb7` (+ root `32e13dc4a`) |
+
+### 19.2 FINDING 9 (coordinator note): the 139 collision sites
+
+This model supplies no per-site freshness facts yet, for any site. The future per-site context computations for
+`squeezeFresh_of_oc` (J8's `SealedFreshGC.JDeployedSqueezeFreshSC`) cover the 139 sites (IN-C kind-1 `32772..32780`,
+OUT-C `24002..24131`) with no new argument: `CollFireJ.inCollAt`/`outCollAt` squeeze at `scChalTrAt … (slotT4 …) c.kb`,
+the same squeeze family as the existing sumcheck-round sites (`InstalledCover28InC.lean:202`), and their context
+`c.val cur.recs` is a pure function of the cursor's earlier records. No finding.
+
+### 19.3 The top level (`QLTop.lean`, draft, NOT gated)
+
+Draft at `the lane scratch directory `spriv/QLTop.lean`` (about 300 lines; the session scratchpad, outside the tree). Content:
+`publishOC` (`publish` by queries) with run and budget; the bridges `instS` (`{cfg.P₀ with verdict, tokenRoot}`),
+`instAt_eq`, `shieldConfigR_withH`, `shieldPublicR_vInst`, `epTable_hdr` (the Hdr-vs-Unit bridge: `shdP_epTable` does
+not read the header type) — all `rfl`, CHECKED (spriv-c223); `sampleS`, `pubS`, `tailOC`, **`pOC`** (classify; the
+plane's leaves and levels once by `planeTreeOC`; `clsStartOC`; `traceOC` with the plane levels as `lvTok`; `verifyOC`;
+`publishOC`) — CHECKED (c223); `fromAdm_withH` (abstract `P`, `rfl`), `smp_eq`, `rcpt_eq`, `trace_eq`, `pub_eq`,
+`verify_shield_run` (the receipt verifier at an ABSTRACT deployed instance), `tailOC_run`, **`pOC_run`** (= `hrun`),
+`tailB`, `tailOC_bounded`, **`pOC_bounded_of`** (`hbd` from `∀ s t, 2^12 + (9 + tailB R cfg s t) ≤ n`): NOT YET CHECKED.
+
+Check history: c224-c229. Lessons:
+* `show` of the release's unfolded `match` hit max recursion; `rfl` of the whole `receiptFromAdmissibleRC` equation
+  too. Split into small `rfl` lemmas over ABSTRACT `P` (`fromAdm_withH`), then `congrArg … |>.trans`.
+* `unfold receiptFromAdmissibleRC` then `rw` fails ("target not type-correct at implicit transparency"): rewrite
+  through `congrArg` instead.
+* Passing `jHMi`/`jHPi`/… at the CONCRETE instance (`pubS R cfg s t`) to `verifyOC_run` timed out at `whnf` (1.2M
+  heartbeats; with the final `rfl`, 32.7 GiB, guard-killed twice: c227, c229). Fix in the draft: `verify_shield_run`
+  over an abstract `P`, used by `publishOC_run`. Bisection pending (c230 was refused: disk 39.4 GiB < 40).
+* `split` on `pOC`'s `match hv : classifySpecP R tok` splits the left side only; the right side's match needs a second
+  `split` with the contradictory branches closed from the two `heq`s (the `pOC_run` proof is still to be written in
+  that form).
+
+### 19.4 Remaining work (status) and plan
+
+1. Instance budget: DONE (`QLVerifyC.verifyOC_bounded`, g49).
+2. Top level: `pOC` CHECKED; `pOC_run` (`hrun`) and `pOC_bounded_of` DRAFTED, NOT CHECKED (disk below 40 GiB from
+   about 17:35Z). Next: bisect the 32 GiB term (the `tailOC_run` some-branch `rfl` or the `hTok` `rfl`), finish `pOC_run`
+   with the double `split`, gate, post the statements for the b1 lane.
+3. Numeric total: NOT EVALUATED. `hbd` needs `∀ s t, 4096 + (9 + tailB R cfg s t) ≤ qp = 365,332,542`. `tailB` reads
+   `shieldConfigR lrV2 (instS cfg s)` (only `R`'s shape, the stage tag and keys: not `s.inRoot`, not `t`), so the plan is
+   a lemma `tailB R cfg s t = N` per component (`startB_eq`, `driveJB` at the exported rows, `acceptB (vCosts …)`)
+   by `simp only` over the budget definitions and the J constants, with `R`'s shape from `ShieldU1Run` where a layout
+   reads it; then `N ≤ qp` by `norm_num`.
+
+### 19.5 Unchecked drafts at the disk pause (coordinator's pause, 2026-12-07; nothing under `formal/`)
+
+In the lane scratch directory `spriv/` (session scratchpad), in this order:
+1. `QLTop.lean` (about 330 lines). Imports `QLVerifyC` (g49), `QLTrace`, `QLJInst` (all gated). Checked parts (c223):
+   sections 1-2 and the definitions of section 3 up to `pOC`. Unchecked, in dependency order: `verify_shield_run`
+   (needs `QLVerify.verifyOC_run`, `QLJInst.jH*`, `QLBlockB.jPkR_maskVerify`); `fromAdm_withH`; `smp_eq`; `rcpt_eq`
+   (`smp_eq`); `trace_eq`; `pub_eq`; `tailOC_run` (all of these, `QLTrace.traceOC_run`, `QLTokTree.planeTree_tokTable`,
+   `epTable_hdr`); `pOC_run` (`tailOC_run`, `planeTreeOC_root`, `clsStartOC_run`; its body is still the probe with
+   `sorry`: to be rewritten with the double `split` of 19.3); `tailB`, `tailOC_bounded` (`traceOC_bounded`,
+   `QLJInst.jRows`, `publishOC_bounded`, `verifyOC_bounded`); `pOC_bounded_of` (`tailOC_bounded`, `planeTreeOC_bounded`,
+   `clsStartOC_bounded`).
+2. `QLTopA.lean`: the bisection copy of `QLTop.lean` with `tailOC_run`'s body replaced by `sorry` (never commit). First
+   check on relaunch: if it stays below 32 GiB, the blowup is in `tailOC_run` (its `hTok` `rfl` or the final `rfl`).
+3. `rec17.md`, `rec18.md`, `rec19.md`: record drafts (already merged here).
+
+Plan on relaunch: (a) check `QLTopA`, then `QLTop` (bisect `tailOC_run` with `sorry` per step if needed); (b) gate
+`QLTop` as spriv-g50 and post `pOC`/`pOC_run`/`pOC_bounded_of` for the b1 lane; (c) item 5 (19.4.3).
+
+## 20. Session 20 (top-level `pOC`, `pOC_run`, exact numeric total, and `pOC_bounded`)
+
+### 20.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate |
+|---|---|---|---|
+| `QLTop.lean` | 611 | `publishOC` (`publishOC_run`, `publishOC_bounded`); `@[irreducible]` wrappers `pPlaneOC` (`pPlaneOC_eq`, `pPlaneOC_bounded_at`) and `pTraceOC` (`pTraceOC_eq`, `pTraceOC_run`, `pTraceOC_bounded`); abstract bridges `instS`, `instAt_eq`, `shieldConfigR_withH`, `pbOf`, `shieldPublicR_vInst`, `topEpTable_hdr`, `tokShape_shieldConfigR`, `stageTag_shieldConfigR`, `fromAdmissible_token`, `jInstallFullSaltedDrawsS_token`, `verify_shield_run`, `topOptView`, `tailCont`, `shieldTraceRC_withH`; `sampleD`, `pubS`, `tailDOC`, `topTailOC`, **`pOC`**; `fromAdm_withH`, `smpD_eq`, `shieldReceiptRC_some`, `rcptD_eq`, `tailDOC_run`, `topTailOC_run`, **`pOC_run`** (`= hrun` at `jDeployedShieldProtocolS`); `tailB`, `tailDOC_bounded`, `topTailOC_bounded`, **`pOC_bounded_of`**. | `agy-priv-g1` PASSED (AXIOMS OK, 1,418 modules / 601 NV) |
+| `QLTopB.lean` | 577 | Constant block/stage parameter witnesses `cBlkGeom`, `cBlkP`, `cIncPub`, `cOutcPub`, `cIncV`, `cOutcV`, `cCfg`, `cPub`; `topBlk_cov`/`topBlk_geom`/`topBlk_draws`/`topBlk_endpointLogN`/`topJcSlotsB_congr`; `topIncLay_eq`/`topIncDraws_eq`/`topIncHeadDraws_eq`/`topOutcLay_eq`/`topOutcDraws_eq`; `startB_shield`, `inJB_shield`, `blkJB_shield`, `outJB_shield`, `driveJB_shield`, `acceptB_shield`, **`tailB_eq`** (`tailB R cfg s t = tailBConst`); exact numeric equalities `startB_const_eq` (`2,097,152`), `inJB_const_eq` (`104,952`), `blkJB_const_eq` (`9,368,081`), `outJB_const_eq` (`822,928`), `driveJB_const_eq` (`244,497,986`), `blockB_const_eq` (`44,102`), `acceptB_const_eq` (`1,217,439`), `tailBConst_eq` (`247,812,577`), **`total_const_eq`** (`247,816,682`), **`total_const_le`** (`247,816,682 ≤ jZKShape.qp = 365,332,542`, headroom `117,515,860`), and **`pOC_bounded`** (`= hbd` at `jZKShape.qp`). | `agy-priv-g1` PASSED (AXIOMS OK, 1,418 modules / 601 NV) |
+
+### 20.2 Engineering notes (OOM / `whnf` resolution)
+
+1. **`cases P; rfl` on abstract `ShieldInstance`:** `fromAdm_withH`, `shieldConfigR_withH`, `shieldPublicR_vInst`,
+   `shieldTraceRC_withH`, and `tailAbs_run` keep `P : ShieldInstance` abstract and split `cases P` before comparing
+   `{ P with H := h }` terms, preventing the kernel from unfolding `shieldConfigR` across 26 blocks (32.7 GiB → 4.1 GiB).
+2. **`@[irreducible]` wrappers `pPlaneOC` and `pTraceOC`:** `OC.Bounded` is structurally recursive on `OC`; wrapping
+   `planeTreeOC` (2,048 leaves) and `traceOC` (`PreparedPairSource.filled`, 524,180 words) behind `@[irreducible]` defs
+   with `_eq`/`_run`/`_bounded` lemmas and a shared `tailCont` / `topOptView` keeps `QLTop.lean` at 3s / 4.08 GiB.
+3. **Exact numeric budget (`QLTopB.lean`):** `topIncLay_eq`/`topOutcLay_eq` reuse `shdP_incPub_logs`/`shdP_outcPub_logs`
+   instead of unfolding `clog2` during `whnf`, and `driveB_sum` keeps `inB`/`blkB`/`outB` abstract before rewriting the
+   exact `decide` counts (9s / 4.16 GiB). Total `pOC` query count: `4,096 + 9 + 2,097,152 + 104,952 + 26 * 9,368,081 + 822,928 + 1,217,439 = 247,816,682 ≤ 365,332,542 = jZKShape.qp`.
+
+### 20.3 Gate outputs
+
+- `agy-priv-g1`: `zk lean: PASSED` (1,418 source modules, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5 corpus checks, 601 NV witnesses; `zk_agy-priv-g1.out` SHA-256 `dd34a1a4e8bf73dfeecf75cf8d957510eec2c4f258d1f48823a67028e96c0776`).
+- `agy-priv-g2` (root imports `629b311eb`): `zk lean: PASSED` (1,418 source modules, 4,799 build jobs, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5, 601 NV witnesses; `zk_agy-priv-g2.out` SHA-256 `e2ebb0796dfe6fe6d2ebe1f840b11b0f7d4b10880f963e08f06e82910280aa7d`).
+- File SHA-256s: `QLTop.lean` `d7e5a98ce22ecc1d4f8ccd27d0cdfa6585553835e97597a13c56d64260d6e884`, `QLTopB.lean` `8ee43c621ef92e327d11097759744b137c23588a9291833d5740d42b7ed7d752`.
+
+## 21. Session 21 (deployed `JDeployedConfigS` inhabitant at J v2 constants)
+
+| File | Lines | Content | Gate |
+|---|---|---|---|
+| `DeployedV2Inst.lean` | 403 | `jV2Keys_match_export` (all 40 32-byte keys in `DeployedV2Keys` equal `JDeployedConstsJ` by `decide`); concrete `jBaseEntry`, `jPublicRunData`, `jDeployedHdrW`, `jShieldInstance`, non-vacuous `jLocalReadyAt` (`ready := fun _ _ => True`), and **`jDeployedConfigS R : JDeployedConfigS Unit Dig Unit R`** for any `R : ClassifyRunPublicP shieldS0`; full pin proofs (`jDeployedConfigS_keySep`, `_dom`, `_hdr`, `_entryFlags`, `_rowPins` `(128,130,128,130)`, `_runDataPins` across all 26 blocks, `_embFold`, `_localReady_true`); concrete valid `jZeroRun` + **`jDeployedConfigS_inhabited`** (`∃ R, ShieldU1Run R ∧ R.Valid ∧ R.inp.V = 131072 ∧ Nonempty (JDeployedConfigS Unit Dig Unit R)`); `jDeployedConfigS_pOC_exercise` exercising `QLTop.pOC`/`pOC_run`/`QLTopB.pOC_bounded` on `jDeployedConfigS jZeroRun` with discriminating failure controls (`stageOk 0 zeroDig = false`, legacy tag fails `KeySep`, 1-below-exact cap `247,816,681` fails). | `agy-priv-g3` PASSED (1,419 source modules, 602 NV, AXIOMS OK 1,334 modules / 49,100 decls + J4/J5; `zk_agy-priv-g3.out` SHA-256 `253e479249976e6f12f50a619aa0db07cc2479c8556255e9cc7779614fad7ec3`; file SHA-256 `d1b8ef9471f8082a0a5216029ec381e9203c776afcae97d75b3f9d2a9c0481d9`) |
+
+
+
