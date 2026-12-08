@@ -2531,3 +2531,17 @@ refusal fires the EXISTING block `α` site; no new term), **`blkSiteAR`** (kind-
 2. b4 OUT-C (same pattern as IN-C: sites, collision family, writer, cover), the admissible token, the SV assembly.
 
 - Session 35: `e7d751ec6` + `c566d60e2` + root `aecc77042` (sj8-g90); `533211cab` + root `266d79b1e` (sj8-g91).
+
+### b3 (a): the block sample clause at rule lr, and its truth at S (gate sj8-g92)
+
+sj8-g92 PASSED (1,813 source modules, AXIOMS OK 1,729 / 57,688, NONVACUITY OK 996; zk_sj8-g92.out SHA-256
+`d8473fe49d3f0c7c…`). `730a05721` + root `ea2eb91d1`; `git diff` empty.
+
+`BlkDetSJ` (165 lines): `blkBgaAtR`, `blkCur0R`, **`HonestBlkDetR lr P t0 s`** (the block clause over
+`BlkSwapRJ.BlkBodyQ` at the rule-`lr` record, challenges and cursor, off the `α` guard), `blkBodyV_fromAdmissible`
+(v1's block body at the sampler's sample at ANY challenge source `J core tA` and start cursor),
+`honestBlkDetR_fromAdmissible`, **`honestBlkDetR_S`** (HOLDS at `dInstS` / `dSampleS` / `lrV2`, any start transcript,
+no premise beyond the run-shape parameters). Twin-line total now 9,302 twin / 10,079 with S's objects.
+
+Plan (after session 35, updated): b3 (a) DONE; next (b) the block slot-loop branch, then (c)-(e) as listed above.
+- Session 35 (cont.): `730a05721` + root `ea2eb91d1` (sj8-g92).
