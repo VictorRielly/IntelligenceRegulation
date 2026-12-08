@@ -2004,3 +2004,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.FreshStepJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshStartJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrG
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDry
