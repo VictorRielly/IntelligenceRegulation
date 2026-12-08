@@ -1730,6 +1730,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInBd
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWPassE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInSE
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutSE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
