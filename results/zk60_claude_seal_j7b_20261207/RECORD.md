@@ -1232,3 +1232,78 @@ Confirmed on the log (J7's ask, ruling 15:03Z): shared `T := BatPin.TS qa = qa +
    `CenFirstASG.hFirstJ_ASG`, `RootFS.preWCS`, `PredWR` (`prH_guard`, `predWR_bind_le`); satisfiability at S; post
    "J7b CO READY".
 5. J7's IO window against J7c's `SWIoS.hcIO_SS4` (gated sj7c-g39) once J7 posts its IO twin window.
+
+## Session 20 (2026-12-08)
+
+Merged `claude/seal-red` @ `f2b116903` then @ `d8b84b0d2` (NoTrG/NoTrK/NoTrS/NoTrP), `claude/seal-j7c` @ `a3f07ea17`,
+`claude/seal-j7` @ `ce1e96535` (`claude/seal-j8` @ `893661352` contained); root-import conflicts resolved by keeping both
+sides with no duplicate (every imported file exists); no existing Lean file changed.
+
+### Choice on the census hpos (coordinator, about 15:22Z)
+
+Asked the reduction lane (15:22Z) to generalize its TrpN/NTX calculus to a parametric per-query predicate and to add the
+log-free key clause `y.1 ≠ some kJ` for every query of `PreOCS (kcS ..)` (transcript queries by TrOK's key clause;
+Merkle/decoder queries by key separation of S's tags from `some kJ`), plus the output transcript's key.
+
+### Item 1 done: the census replay's no-step property (`SBNs`, gate sj7b-g41)
+
+The census window's forest is **`forestC kJ hLJ`** (`forestJ R_J (KsC kJ) L (stC kJ hLJ) ..`, `KsC kJ := (· = some kJ)`,
+single root `(some kJ, startMsg jointOpening)`; the census chain items are all `std (some kJ) _`, CenFjChSJ). Then a
+query not under `some kJ` is no link, and `RbC`'s only joint-keyed queries are the child's start (no link) and its 8
+header absorbs, whose trace-back (no collision) is the header prefix (`CAt`, `traceBackF_len`): at most 7 items, before
+the window start `n0 = a2 - 1 ≥ 8`. **`hposC`** is `SBXz.hLaterJ_ASLZ`'s `hpos` at `Rb := RbC PreOC kJ J` (first
+disjunct), from `hPreK`/`hPreT` (PreOC's key facts, the reduction lane's), `hfitC` (header lengths), `hin`, `h8`.
+
+### Item 2: the census guard (`SBPw`, gate sj7b-g42); ruling about 15:36Z
+
+The reader cuts at the first absorb of the anchor as DATA (`absAny`, byte `48 + |label|`), outside `digs2`. Ruling:
+**`PredWR'`** (`digsP'` adds each prover query's absorbed-data digest; `≤ 3·qa + 1` digests) replaces `PredWR` as the
+single prediction event; **`predWR'_prob_le_256`** `(qa + qp)(3qa + 1)/2^256`, **`predWR'_units`** `≤ qa·uJ` at
+`1 ≤ qa`, `qa + qp ≤ 2^126`; **`freshHit_prefix`**, **`predWR'_prefix`**, **`bindRbC_prefix`**, **`predWR_census`**
+(PredWR on `A.bind PreOC`'s log implies PredWR' on `A.bind (RbC ..)`'s). ONE census guard
+`Xc G := PredWR' qa rt ((A.bind (RbC PreOC kJ J)).runLog G).2 ∨ ¬ NoCollL (..)` pays the first-rung guard once.
+
+### Item 4 prep: the later bound outside the guard (`SBXo`, gate sj7b-g43)
+
+**`hLaterJ_ASLZn`**: `hLaterJ_ASLZ` on the event `RunAcc ∧ ¬ W2GoodJS ∧ ¬ Xo`, no `εXo` term (the guard is paid once by
+`co`'s bound).
+
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f8025e8c5`, `ad225c189`, `cfbe385f5`, later red merge | merges of `claude/seal-red`, `-j7c`, `-j7` | root-import conflicts kept both sides | |
+| `99d8d4da0` | `JRunSoundClosure/SBNs.lean` | sj7b-g41 PASSED (AXIOMS OK 1,985 / 61,450; NONVACUITY OK 1,252; SBRb's root built) | `4d07a17b0e01de07a50e7a6b30b068ba86eb787241f4d5623da40e453dd3594b` |
+| `71c0a40e8` | root import of `SBNs` | built in sj7b-g42 | |
+| `abe5ff195` | `JRunSoundClosure/SBPw.lean` | sj7b-g42 PASSED (AXIOMS OK 1,986 / 61,478; NONVACUITY OK 1,253) | `caff6cdb2ca767d7c6923819c4adbb949469afbbdec6f1016b4991c634fa8e84` |
+| `bb008749b` | root import of `SBPw` | built in sj7b-g43 | |
+| `c7b6cc82f` | `JRunSoundClosure/SBXo.lean` | sj7b-g43 PASSED (AXIOMS OK 1,987 / 61,482; NONVACUITY OK 1,254) | `b78d52b076d3eb331a1bd8caf88583092b9750c63f24a4b5a510d0fcd044c145` |
+| `dd2bee475` | root import of `SBXo` | builds in the next gate (sj7b-g44) | |
+
+### Coordination this session
+
+* Coordinator 15:29:50Z: co at the final instance (Adv := aProj s0 A, PreOC := PreOCS (kcS ..)), prefix/guarded premises
+  only; acknowledged 15:34Z (the census op has no vOC argument; its window computation is `advF A` then `RbC`).
+* Reduction lane 15:37:30Z: generalized calculus `NoTrW.TrpG N` (any per-query predicate) and a census `NCen` route on
+  forestJ1. Answered 15:40Z: the census forest is `forestC` (joint key only), so Merkle/leaf queries need key separation,
+  not eF; what I need is `hPreK`/`hPreT` (TrpG at `N := fun _ y => y.1 ≠ some kJ` at `PreOCS (kcS ..)`). Awaiting confirmation.
+
+## Plan for the next session
+
+1. **co** (new file, e.g. `SBCz`): `J7CenOpZ`, the twin of `SBCoP.J7CenOpP` with: the census forest fixed to `forestC kJ hLJ`
+   (`Rcen := R_J`, `KsCen := KsC kJ`, `ιCen := Unit`, `stCen := stC kJ hLJ`); `ArCen := A`, `fkCen := Prod.snd`
+   (`SBCa.hAdvA_S`), `Rb := fun o => RbC PreOC kJ shield3bOutJointGeo o`, `αCen := (ClsStmt Hdr × List (List UInt8)) × RbOut`,
+   `bV := qPre + 1200` (`RbC_bounded`); window/facts at the G versions (`ljCsFLG`, `LaterFactsESG`, fields `xF`, `tsL`,
+   `hts : TsFrozenG ..` at R_J/KsC: needs a generic-Ks twin of `SBXn.tsFrozenG_census`, whose proof is generic, via
+   `SBLr.xRFrozen_oRd` at any R Ks); `hpos` from `SBNs.hposC` with fields `hPreK`, `hPreT`, `hfitC`, `h9 : 9 ≤ a2`
+   (`hin` from `hwinCen.inW_eq`, csIn); `X := ∅`, `nX := 0`, `rep := []`; guarded `hPreW` (hFirstJ_ASG's form, field `rt`);
+   `hFCen` asked only outside `Xc G := PredWR' qa rt ((A.bind (RbC ..)).runLog G).2 ∨ ¬ NoCollL (..)`.
+   **Bound**: `prH_guard` with `P := Xc`, then `jopen_bound` at `RunAccQ := RunAcc ∧ ¬ Xc`: first part
+   `hFirstJ_ASG` by monotonicity (`¬ Xc → ¬ PredWR (A.bind PreOC log)`, `SBPw.predWR_census`), later part
+   `SBXo.hLaterJ_ASLZn` (Xo := Xc); `prH Xc ≤ (qa + qPre + 1200)(3qa + 1)/2^256 + collBound (qa + qPre + 1200) Dig`
+   (`predWR'_prob_le_256` at qp := qPre + 1200, `SoundRO.collision_prob_le` via the log's queries). Units:
+   `laterJ_units_q100` at `nVL := qPre + 1200 + nVCen`, `predWR'_units`.
+2. Satisfiability at S (after 1): `hPreK`/`hPreT` (reduction lane), `hfitC` (header op lengths at `shield3bOutJointGeo`),
+   `9 ≤ a2` (first-rung offsets), heads/`Wd`/`hwin` at `jfJC` (item 3), `hFCen` outside `Xc` (item 2: `ancTs` via
+   `traceBindFromOuterAnchor_of_chain` on the cut; the cut is after RbC's bind chain unless PredWR' or a collision).
+   Then post "J7b CO READY" with co's vOC statement (none; window = advF A then RbC).
+3. IO window check (J7's BatIo against J7c's hcIO_SS4 / SWIoP) when asked.

@@ -3447,3 +3447,63 @@ Gate PASSED (1971 modules; NONVACUITY OK 1236; out SHA-256 prefix `33376ded59f1c
    `Xs := XsS`, `kJ := cfg.P₀.jointKey`.
 2. The cenSU twin once J7b posts the census op (after the anc1 restructure); the final theorem at SUV with `co` as a
    parameter; satisfiability of every premise.
+
+## Session 49 (the coordinator's order: J7b first, then hdec / decodeFrame / decodeOut, the remaining NTX fields, NoTraceC at S, the cenSU twin, the final theorem at SUV; mid-session: PredWR' lift, hPreK / hPreT)
+
+Merged `claude/seal-j7` @ `d44b21d70` (contains j7b, j7c, j8; root-import conflict kept both lines) and later
+`claude/seal-j7b` @ `abe5ff195` (SBPw), no conflict.
+
+### Gated sred-g95: `NoTrW.lean`, `NoTrF.lean` (item 0: J7b's question of 15:14Z)
+Gate PASSED (1988 modules in axioms scope; NONVACUITY OK 1253; out SHA-256 prefix `a6b7520b866e4096`; built NoTrP's
+root `27667cd0a`), commit `051f1f229` (`git diff` empty), root import `911a79186` (built by g96).
+- NoTrW: the triple calculus at ANY per-query predicate `N : Lg L → QB L → Prop`: `NAft`, **`TrpG`**, `trpG_*`,
+  `trpG_monoN`, **`trpG_at`** (FR0's `hpos` shape after any prior log), **`NTXG`**, `blockStepOC_trpG`,
+  `kcTailOC_trpG`, the transcript interface **`TrStep N TI Ok`**, `jOpsOC_trpG`, `jcNewOC_trpG`, `posOC_trpG`,
+  `inPreD_trpG`; the NTq versions are instances (`trpN_iff` and `ntxG_of_ntx` by `Iff.rfl` / field copy, `trStep_ntq`).
+- NoTrF: the census forest instance: `DeadS`, `deadS_link`, `deadS_start`, `NCen`, `chgF_zero_of_nCen`, `trStep_cen`,
+  `cenStart`, `forestJ1_start_ne`. J7b then moved the census window to `SBNs.forestC` (links only at `some kJ`), so
+  what the census needs is the log-free key clause (hPreK / hPreT), not NCen.
+
+### Gated sred-g96: `NoTrD.lean`, `CenFirstASE.lean`, `RootPw.lean` (item 1; the PredWR' ruling)
+Gate PASSED (1993 modules; NONVACUITY OK 1258; out SHA-256 prefix `8fc0d2eca0f59935`), commit `5c7ed2aed` (`git diff`
+empty), root import `d5d5e5e96` (built by g97).
+- NoTrD: `NL q := q.2.1.length ≠ 47`; S's decoders ask no 47-byte query (leaf `32 + 8·rows` by `rdManyFp_len`, node
+  `64`): `decInJS_nl`, `decodeOutOC_nl`, `vDecFrameOC_nl`; **`hdecNT`** (= `noTrace_PreOCS`'s `hdec`, DISCHARGED),
+  **`xsS_decodeFrame`**, **`xsS_decodeOut`**.
+- CenFirstASE: **`hFirstJ_ASE`** = `hFirstJ_ASG` at any guard event `Pw` (proof verbatim).
+- RootPw: **`preWCS'`** (guard `¬ PredWR'`, via `SBPw.predWR_le_predWR'`), **`hFirstJ_ASW`** (the guarded first rung
+  at S under `PredWR' qa (rtRootS Vs A)` with `hPreW` DISCHARGED).
+- Review of SBPw (J7b): correct. `predWR'_units` needs `1 ≤ qa`: the final theorem takes the adversary-budget premise
+  `1 ≤ qa` (a 0-query adversary is covered at qa = 1 since `Bounded` is monotone); recorded as an adversary-budget
+  premise.
+
+### Gated sred-g97: `NoTrJk.lean`, `NoTrM.lean`
+Gate PASSED (1995 modules; NONVACUITY OK 1260; out SHA-256 prefix `02eef72f6cef086d`), commit `69987c757` (`git diff`
+empty), root import `aff3039dc` (builds in the next gate).
+- NoTrJk: **`keySepJS cfg`** (stage tag, every tower role tag, run key, block key all separated from
+  `some cfg.P₀.jointKey`, from `cfg.hkeys`), `tagK_ne_joint`, `roleK_ne_joint` (for J7b's hPreK and for J8).
+- NoTrM: the mask check at any `(N, TI)` with `TrStep N TI (OpOK L)` and the Merkle kit `MerkOK N tag`:
+  `maskVerifyOC_trpG`, `maskFieldOC_trpG`, `xsS_maskVerifyG`; instances **`xsS_maskVerify`** (NTX field, 10 of 14)
+  and **`xsS_maskVerifyK`** (key clause, `NK kJ` / `TK kJ`, `trStep_key`, `merkOK_key`).
+
+### Status of the brief's items
+0. J7b: DONE (answered, generic calculus gated).
+1. hdec, decodeFrame, decodeOut: DONE (g96).
+2. NTX at XsS: 10 of 14 (pos, bindRoot, absorbStage/A/H/M, challenges, decodeFrame, decodeOut, maskVerify). OPEN:
+   slots (`jcSlotsLoopOC`), inC (`incVerifyOC`: slot loop, mask, `checkOpeningOC`, `pcsAtOC`), outC
+   (`outcVerifyOC`), tower (`towerVerifyOC`: fresh transcripts under `blockKey`, Merkle at role tags), and `hin`'s
+   IN-C ops `OpOK`.
+3. NoTraceC at S: waits on 2.
+4. hPreK / hPreT for J7b (coordinator, 15:4xZ): CONFIRMED on the log; route = NoTrW at `N := NK kJ`,
+   `TI := TK kJ`; mask done (g97); the other 13 fields at the key clause still to state (transcript-only fields via
+   `TrStep`, decoders via `KeyDecS.decOS_keysQ` / `KeyFrS.decFrS_keysQ` / `decOutS_keysQ` + `tagK_ne_joint`).
+5. cenSU twin, final theorem at SUV: NOT started (co not posted).
+
+## Plan for the next session (replaces the session-48 plan)
+0. Root import `aff3039dc` (NoTrJk, NoTrM) is built by the next gate.
+1. Make slots / inC / outC / tower generic over `(N, TI)` with `TrStep` + `MerkOK` (+ a fresh-transcript kit for the
+   tower's `blockKey` transcripts) so each gives both the NTq field and the key-clause field; then `hin`'s IN-C ops.
+2. The key-clause NTXG at XsS (all 14), then **hPreK / hPreT at `PreOCS (kcS ..)`** via `inPreD_trpG`
+   (start query at `cfg.key ≠ some kJ`); post "HPREK AT S DONE".
+3. `noTrace_PreOCS` at `XsS` with every premise discharged; post "NOTRACEC AT S DONE".
+4. cenSU twin on J7b's co; the final theorem at SUV with `PredWR'`, `1 ≤ qa`, `Lq < 2^64` classified.
