@@ -2470,3 +2470,62 @@ SWOpsOS). Clean merge. The main line: nothing new.
 2. `GdLen`, `MsgIn` on accepted runs from those heads.
 3. J7-blk1 block reader against SBLr (`xRFrozen_oRd` at a header absorb `p < a₁`); the block hF.
 4. IO twin once J7b gates the log-read `hcIO_SS`; then "J7 HCFIRST AT S READY"; J7b's block window and D fields.
+
+## Session 39
+
+Merged: `claude/seal-j7b` @ `e750a20e3` (contains `claude/seal-red` @ `1bf1366b3`: HcanS, EpsUnS, PredW; `claude/seal-j7c`
+@ `c60f9f7a6`: WinSOutE, SWFitO, SWOutW; J7b's SBLj, SBCl; `claude/seal-j8` @ `1e8e8e638`: FreshLogJ). Clean merge;
+`claude/seal-j7c`, `claude/seal-red`, `claude/seal-j8`: already contained. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2e00f4238` | `JRunSoundClosure/BatHdS.lean` | sj7-g85 PASSED (1,927 modules in the axioms scope, AXIOMS OK, NONVACUITY OK; also built BatTwS's root import) | `010c5208df3b3715860f9c2b397af64dc37847f853f652bbc8542511f4efbe3a` |
+| `1fbf76766` | root import of BatHdS | builds in the next gate | |
+
+### Item 1 DONE (per block): `J k := jI`, the `.first` and `.bind` heads at S (`BatHdS`, gated sj7-g85)
+
+The bind constants depend on the block (`consts_S`: `sHdB + 265·k = aM + 8`, `aM = hdrLenS k + 16 + |shape|`), and the
+first rung reads the block's `a₁`, `a₂`, `JSegP` (counter `cntBS k`), header length and prover, so `BatTwS.gTSk` (one
+`a₁`, one `sHdB`) cannot carry S. New, per block:
+
+* heads: **`hdwF`** (`rungHdG` under `some kO`, `sHd = sEnt = 1`), **`hshT_F`**; **`opBk k o := o.1.2.1.getD k []`**,
+  **`hdBF`** (`hdBS` at `opBk k`, `sHdB k`, `eB k`, `nBd k`), **`hshB_F`** (at `a₁ - 1 = eB k`), **`hshB_S`** (at S's
+  constants);
+* S's numbers: **`aMS`** (`aMS_eq`: `prMS`'s `aM`; `aMS_ge`: `≥ 1553·k`), **`a₁S = aM + 119`** (`i0J`), **`a₂S = aM +
+  290`** (`n1J + 1`), **`eBS = aM + 118`**, **`nBdS = aM + 277`**, **`sHdBS = aM + 8 - 265·k`**, **`constsS`** (all of
+  `bindHdZ_SA`'s `hsHd`/`he`/`hn`/`ha₁` and `a₁S - 1 = eBS`), the gate span `loGS k = hdrLenS k`, `hiGS k = hdrLenS (k+1)`
+  (`rtSJ_hdrLen` gives `loJ`/`hiJ`), `aTS = 10`, **`a₃S P = 9 + (3 + 2·G.k + 1 + m2) + wB`**, `mHS P = 16 + 2·G.k + wB`;
+* **`jIk k`**: `BatSS`'s `jI` verbatim at `P k`, `pr k`, `hn k`, `hnQ k`, `hle k`, `a₁ k`, `a₂ k` (dependent types per
+  block are fine: each `gTS` application elaborates separately);
+* **`gTSF`** (block `k`'s tower windows), **`hwT_F`**, **`hwB_F`** (any family whose block `k` reads `gTSF`; at
+  `g := gBJSS .. (gT := gTSF ..)` the hypothesis is `rfl`).
+* FIT CHECKED (sj7-c12, scratch only, not committed): `BatSS.hcFirst_fldSGS` at block `k` with `hwT := hwT_F ..`,
+  `hwB := hwB_F ..`, `A := runF Fo Sj (runP (aProj s0 Adv) vOC) chs`, `key := (P k).key` elaborated.
+
+S's argument values (for the final instance): `P k := jSegS cfg.key kOS (cfg.pubAt sJ).nttLog (cntBS cfg k)
+(idxCnt 275 275) 551`, `b4 := SBLs.b4SSw ..`, `pr k := prMS cfg sJ k k.2 (b4SSw .. k).jp rfl`, `a₁ := a₁S`, `a₂ :=
+a₂S`, `sHdB := sHdBS`, `a₃ := a₃S (P k)`, `aT := 10`, `iP = 0`, `iA = 1`, `lbl = keyBytes (some kOS) ++ "b6b-native-rung-parent"`,
+`hdw := hdwF .. kOS .. 1 1 nH (mHS ..) cfg.key (jpS cfg sJ) nB loGS hiGS o0`, `nB j := jBlkLen (jpS cfg sJ) (fun _ =>
+23) jCntA jCntH j`, `hdB := hdBF .. cfg.key .. sHdBS eBS nBdS`, `cT := JRootT.tower` (`kT = some kOS`, `towerDom`), `c
+:= JRootT.run`; `Wf := WfS ..`, `off := offS kOS ..`.
+
+### Item 3: hposN choice (posted)
+
+pick the caps so the cut never bites. nE := nT := l := NR with NR := bV + nO (bV = vOCS's query bound at S, FinJ.bVJ's form; nO = OUT-C's operation count, a public constant of pOS cfg). Then (i) hrep_SES's premises l <= nE, l <= nT hold with equality; (ii) once every record (opsE out, and each block's tower record out.2.getD k []) has length <= NR at every oracle, trI l (runHd ops) = runHd ops (runHd's items are at most |ops|), so no replay query falls past the l cut: no partial-head straddle, no long tail; (iii) the remaining uncovered replay queries are those past runHd's well-stepped / fitting prefix, which the named facts hpar / hfit (RepSRoot's, at the run rule; the same pair at the tower rule for the tower records) rule out. Proof obligations, mine (J7): recLen_le (each recorded op is one query of the pass, so |record| <= bV; |outcOpsS| <= nO) and hpar / hfit at the tower records for every oracle; if either fails for an adversarial oracle I post a FINDING and switch to counting. CONSTANT EFFECT: no counted position added (PosN stays 56). The verifier's query bound becomes bV + (1 + NR) + 28 (1 + NR) <= 30 bV + 29 (nO + 1) (vOCSE2_bounded); it enters hV (<= 2^63, met) and any per-verifier-query term (PredW's qp, under 1 unit per query): for every bV + nO < 2^27 the added total stays below 2^33 units, so NOT FOR VICTOR unless S's bV is at least 2^27 (not yet evaluated in Lean; I will evaluate bVJ's closed form at S and post it; I expect it far smaller). nH (the .first heads' item cap) := l as well.
+
+### Coordinator ruling J7b-cen4 (option (a)) acknowledged
+
+The block `LaterFactsES.hcx` reads `J.childX`, which needs a squeeze the block tower chain does not have before `ε`.
+J7b builds the later-chain twins at a reader `xF`; I supply the block's `xF` (draws-free `childXH`: `some (J.xOf₁
+(hdr.take J.a₁), fun _ => 0)` when `tRem J.W (hdr.take J.a₁) = some 0`), the bind's draws entering through the log-read
+claim terms. Block reader and block `hF` wait for those twins.
+
+## Plan for the next session
+
+1. `GdLen` at S from `hdwF` / `hdBF` on accepted runs (`BatGd.gdBS_S` gives the bind guard; `a₁S ≤` the bind chain,
+   whole steps at `a₁S` from `recB_S`'s layout; `.first`: `towHd_rungHdG`, `BatTwA.towCut` at `aT = 10`, `a₃S`).
+   `MsgIn` from the terminal part's run.
+2. hposN obligations: `recLen_le` (each record `≤ bV`, `|outcOpsS| ≤ nO`), `hpar`/`hfit` at the tower records; evaluate
+   `bVJ` at S and post it.
+3. J7-blk1 block reader once J7b's `xF` twins gate (cen4 ruling); block `hF`.
+4. IO twin once J7b gates the log-read `hcIO_SS`; then "J7 HCFIRST AT S READY"; J7b's block window and D fields.
