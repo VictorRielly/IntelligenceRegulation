@@ -1400,3 +1400,67 @@ and 5).
    premise list; `nonVacuitySpec`.
 
 - Session 20: `2496a9a9c` + root `b305c88d6` (sj8-g55); `c2765a57c` + root `6713bcf32` (sj8-g56).
+
+## Session 21
+
+Main line merged at start (already up to date). Disk 40 GiB free at start, then 39.0-39.5 GiB: the guard refused the
+IN-C check after its 30-minute wait (sj8-c21b, exit 70, "39.4 GiB free < floor 40 GiB"). The coordinator then paused the
+lane (disk pause until Victor approves freeing space). Nothing deleted. No gate and no commit of Lean files this session.
+
+### Draft status (in order; the scratch directory is the lane's `s21/` subdirectory)
+
+| order | file | state | depends on |
+|---|---|---|---|
+| 1 | `ClaimKeyJ.lean` (603 lines) | CHECKED: single-file check sj8-c21a passed; module build sj8-b57a OK. A copy sits UNTRACKED at `formal/ZK60Formal/Lib/SegmentRun/JHonest/ClaimKeyJ.lean` (identical to scratch; copied so dependants could import it). Not gated, not committed. | `CollFireJ` |
+| 2 | `InKeysJ.lean` (213 lines) | UNCHECKED (check refused on disk) | `ClaimKeyJ`, `IncSelCJ` |
+| 3 | `OutKeysJ.lean` (283 lines) | UNCHECKED | `InKeysJ` (for imports only), `HonestShieldStageOutSlots` lemmas via the chain |
+
+Risk points in the unchecked drafts: the per-slot closings `exact ⟨rfl, rfl, rfl⟩` rely on kernel/elaborator
+evaluation of `tabsOkB` / `MatchB (pushedSyms ..)` on the explicit `define` outputs after rewriting the stage logs
+(free variables remain only in `.eq` / `.pub` tables, offsets of log-`≥ 12` planes and mask rows, which are never
+evaluated). If an `rfl` is slow or stuck, rewrite the remaining parameter (e.g. `aOff`, `hLog`) before it, or close
+with `simp only [pushedSyms, tabsOkB, recB, symKey, privOkB]` then `decide`. The `match s, hdf, hlen` in
+`inc_slotKeys` / `outc_slotKeys` relies on `incDefine` / `outcDefine` reducing at literal slots.
+
+### Item 1 (FINDING 9 inhabitation, drafted; ClaimKeyJ checked): the count-or-collision conjunct, IN-C and OUT-C
+
+Route: symbolic keys. A private table's opening key at row width `2^12` depends only on its coordinate list, log and
+(below a row) its column; every `define` output's `A` / `H` tables are fixed symbolic data (the stage's
+`define = .ok df` extractors), so each slot's pushed keys are checked against the designated keys by closed
+evaluation, and an invariant carries the claim keys through J's loop.
+
+- `ClaimKeyJ` (generic): `coordVal`, `claimPoint_eq`, `symKey`, `evalKey`, `privOkB`, `Uniform`, `partKeyAt_eq`,
+  **`buildClaim_key`** (a built claim's key is `evalKey ρ (symKey N p)` and every part carries it), `recB`,
+  `pushedSyms`, `tabsOkB`, `SlotAdds`, **`jSlotClaims_keys`** (J's claims loop appends exactly the pushed keys, all
+  uniform; the selected lane's IO table is recorded), `jStSlotProve_claims`, **`advance_claims`** (a loop step
+  appends one record `r` and runs the claims loop at `r.ρ` on the accepted definition), `repSym`, `repSlotB`,
+  `repKey_eval`, `repKey_snoc_old/new`, **`KeyInv`**, `MatchB`, `OwnB`, **`keyInv_step`**, `SlotKeysOk`,
+  **`loop_keyInv`**, `bumpKey_sum`, `groups_fold_ok`, **`opening_groups`** (uniform, covered, held claims:
+  `openingGroupsAt` success, `count = |reps| ∨ KeyColl`, count sum), `final_cover`, **`logupSum_key`** (the LogUp sum
+  claim is uniform with key `([], 0, 2^N)` when every `H` plane is at least a row).
+- `InKeysJ`: `ownInA = [0, 1, 2]`, `ownInH = [1, 2, 3, 4]`; `inc0_keys` .. `inc3_keys` (from `incDefIO_ok`,
+  `incDefQZC_eq_of_ok`, `incDefTZC_eq_of_ok`, `incDefZS_ok`); **`inc_slotKeys`**; **`inc_groups`**,
+  **`inc_groups_J`** (at `inInstanceV P`, no premise).
+- `OutKeysJ`: `ownOutA` (16), `ownOutH = [4, 5, 6, 7, 8]`; layout facts `aLog_eq`, `hLog_eq`, `aOff_eq` (plane
+  offsets `0`, `2^12`, `2^13`), `lift_eq`; `outc0_keys` .. `outc7_keys` (slots 2 and 5 through
+  `outcDefTZC_eq_of_ok` / `outcDefDZC_eq_of_ok`, the builder loops' explicit lists); **`outc_slotKeys`**;
+  **`outc_groups`**, **`outc_groups_J`** (at `outInstanceV P`, no premise).
+
+`inc_groups_J` / `outc_groups_J` give the `openingGroupsAt` / count-or-collision / count-sum parts of the
+`gA` / `gH` conjuncts of `HonestCursorJG3.hInDet` / `hOutDet` at `cur0 = slotStart head pairs census` (records `[]`,
+claims empty, by `rfl`). Premises: none (classified: public facts only, the stage logs, discharged inside). No new
+probability term.
+
+## Plan (after session 21)
+
+1. On relaunch: check `InKeysJ`, `OutKeysJ` (scratch `s21/`), fix, then gate `ClaimKeyJ` + `InKeysJ` + `OutKeysJ`
+   (sj8-g57), commit, root imports in a separate commit, log line, post `inc_groups_J` / `outc_groups_J` on the log.
+2. Item 4, rest of the post-loop facts per stage: `auditClaims` (route: `HonestShield.auditClaims_ok_of_surviving`;
+   per claim the reserved pair rows `aMaskBase + 2·(prefix s + k)` / `hMaskBase + ..`, data parts below the mask
+   base, `maskCoef ≠ 0` from `slotProve`'s degenerate-extension refusal; symbolic per-slot rows as in item 1),
+   `fs` length, `ClaimTrue` (J twin of `IncAccInv` through `advance_claims`), counts, `claims.out = []`, the IN-C
+   `inp` claim shape, block `openingInput`; assemble `HonestCursorJG3` at the sample with the session 13-18 pieces;
+   `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+3. Item 5 unchanged (final theorem at S, premise list, `nonVacuitySpec`).
+
+- Session 21: no Lean commit (disk pause).

@@ -1672,3 +1672,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGC
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverGKC
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverGC
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshGC
+import ZK60Formal.Lib.SegmentRun.JHonest.ClaimKeyJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InKeysJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutKeysJ
+import ZK60Formal.Lib.SegmentRun.JHonest.AuditJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InAuditJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutAuditJ
