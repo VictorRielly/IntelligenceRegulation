@@ -3558,3 +3558,76 @@ commit `af6daa4a3` (`git diff` empty), root import `b32d72fb8` (builds in the ne
 2. `hin`'s IN-C ops, then `noTrace_PreOCS` at `XsS` with every premise discharged; post "NOTRACEC AT S DONE".
 3. The final theorem at SUV with `cenSUZ_le` (co's bound as input), `PredWR'`, `1 ≤ qa`, `Lq < 2^64` classified; use
    J7c's dry run (`SWDry.dry_badSUV`, `vdDry`) as the template.
+
+## Session 51 (the coordinator's order: NoTraceC's remaining NTq fields (slots, inC, outC, tower), NoTraceC at S, the punch-list items, the final theorem at SUV)
+
+Merged `claude/seal-j7c` @ `378f8277b` (sj7c-g49: SWDryW, SWCenZ, SWDry2), `claude/seal-j7b` @ `0b8ef6878` (sj7b-g49,
+contains j8 sj8-g116) and `claude/seal-j7` @ `e3d0954bc` (sj7-g100: BatPb, BatPbS); no conflict. Gate sred-g100
+PASSED on the merged tree (2046 modules; NONVACUITY OK 1311; built root `b32d72fb8`).
+
+### The pb-term question (item 1): NO FINDING
+`SrcRep.jcSlotStepOC` (and the stage twin) asks every oracle read first, so the `pb-term` absorb of `sp.terms` comes
+before the pure checks. But the executable model `ExecBlockVerify.slotStep` checks `slotDefChecks` (pinning `nPriv =
+slotTerms P s`) and `exGuard (terms.length ≠ nPriv)` BEFORE the `pb-scalar` absorb, and the code does the same
+(`private_block/argument.rs:2325`, the terminal count before `pb-scalar`; the wire decoder `run_fork_wire.rs`
+`validate_fork` also checks `sp.terms.len() == lay.slot_terms(i)`). In the query form an over-long `sp.terms` only
+makes the eager absorb unfit (no query, state `zeroDig`) on a path the pure step refuses, and the slot loop asks
+nothing after a refused slot. On an accepted slot the absorb is `55 + 16·slotTerms P s` bytes, a geometry fact. The
+sumcheck checks each round's length before its absorb. The openings: group vectors pass `groupCheck` (every one: the
+count is checked and `rhos` returns one combination per group) and the proximity vector's length is checked, both
+before their absorbs.
+
+### Gated sred-g101: `JRunSoundClosure/RedSl.lean`, `JRunSoundClosure/RedSt.lean` (item 1: slots, inC, outC)
+Gate PASSED (2048 modules; NONVACUITY OK 1313; out SHA-256 prefix `b0f14ddd2f1add9f`), commit `bf8aa1eb2` (`git diff`
+empty), root import `d1169cfd0`.
+- RedSl: `jcAbOC_trpGc` (absorb with a conditional fit), `jcScLoopOC_trpG`, `jcScVerifyOC_trpG`,
+  `jcSlotStepX_terms` / `jcJSlotStepX_terms` / `jcJStSlotStepX_terms`, `SlFit`, `SOkG`, `slotPre_trpG`,
+  **`jcSlotsLoopOC_trpG`**, **`jcStSlotsLoopOC_trpG`**, `slFit_out`, `slFit_PbS`, `xsS_slotsG`, **`xsS_slots`**.
+- RedSt: `trpG_ebind`, `trpG_ebindR`, `trpG_false`, `EOkG`, `VOkG`, `groupCheck_len`, opening challenges
+  (`groupDrawsOC_trpG` .. `checkTokenEpOC_trpG`), `rhosOC_trpG`, `foldAb_trpG`, **`pcsVerifyOC_trpG`**,
+  **`pcsAtOC_trpG`**, `preW_trpG`, `absOK`, `rootAbsOps_ok`, `incHeadOps_ok`, `outcHeadOps_ok`,
+  **`incVerifyOC_trpG`**, `outcSlotsOC_trpG`, **`outcVerifyOC_trpG`**, `slFit_inS`, `slFit_outS`, `inS_logN`,
+  `inS_epLogN`, `outS_logN`, `xsS_inCG`, `xsS_outCG`, **`xsS_inC`**, **`xsS_outC`**.
+- NTX fields at `XsS`: 13 of 14 (all but `tower`). Inputs: `Lq < 2^64`, `2^20 ≤ Lq` only.
+- Hazard (now in this record): `omega` on a goal with `2 ^ 8` / `2 ^ 12` next to `hL20 : 2 ^ 20 ≤ Lq` hit maximum
+  recursion depth; `exact le_trans (by norm_num) hL20` works. Unifying `(XsS ..).inC` with a lemma at `viDS cfg` also
+  hit maximum recursion; `show` the `incVerifyOC (cfg.pubAt s).input ..` form, then `rw [FarDepSJ.pubAt_inputS]`.
+
+### FINDINGS in this lane's own structures (fixed or being fixed in-lane; not FOR VICTOR)
+- red-NT1 (FIXED, NoTrB below): `NoTrK.NTX.tower` / `NoTrW.NTXG.tower` quantify over EVERY source-claim triple `sc`.
+  At S that field is unsatisfiable: with `va` and `vh` both too long for `Lq`, the bind's two value absorbs ask nothing
+  and leave the run transcript at `zeroDig`; its draws then squeeze from a state that, at an oracle never answering
+  `zeroDig`, is the answer of no logged query. The block step only passes `sc` with `B.sourceClaims k ac hc = some sc`,
+  which at S pins `va.length + vh.length = nT` (`siteClaims` checks each count; `QLVerifyC.vSourceClaims_len`, as
+  `XsG.XJ_bounded` uses). Fix: `NoTrB.NTXB` restricts the tower field to those `sc`.
+- red-NT2 (FIXED in the assembly, discharge open): `NoTrS.noTrace_PreOCS`'s `hin` quantifies over every `JInSeg`.
+  `JIncShaped` pins the core's shape and the closing opening's group COUNT, not its vectors' lengths, and IN-C's
+  operations absorb them: unsatisfiable at S. Fix: `NoTrB.inPreD_trpND` reads the fit off the decoder's triple
+  (`hdecI`: the decoder's post gives `OpOK` on the segment it returns; at S `RDPb.inS_fit` gives the fits on decoded
+  segments).
+
+### Gated sred-g102: `JRunSoundClosure/NoTrB.lean`
+Gate PASSED (2049 modules; NONVACUITY OK 1314; out SHA-256 prefix `2c8d011478847834`), commit `4be329f86` (`git diff`
+empty), root import in the next commit (built by the next gate).
+- **`NTXB N Iv X B`**, `ntxB_of_ntxG`, **`blockStepOC_trpB`**, **`kcTailOC_trpB`**, **`inPreD_trpND`**, `kcS_trpB`,
+  **`PreOCS_trpB`**, **`noTrace_PreOCS_B`** (`hX : ∀ s, NTXB (NTq kJ) (TrOK kJ) (Xs s) (Bp s)`, `hdecI` in place of
+  `hin` / `hdec`; other inputs as `noTrace_PreOCS`).
+
+### Status of the brief's items
+1. NTq fields: slots, inC, outC DONE (g101). tower OPEN (plan below). pb-term: no finding.
+2. NoTraceC at S: assembly restated over NTXB (g102). OPEN: `xsS_tower` (restricted), `hdecI` at S (= `NoTrD.hdecNT`
+   + `RDPb.inS_fit` + a label lemma: no absorb label of `inOpsJ` is `BadL`; the IN-C labels checked so far are at most 12 bytes, the full list is to verify),
+   then `noTrace_PreOCS_B` at `Xs := XsS Lq cfg`, `Rp := RpS ..`, `Bp := BpS ..`, `kJ := cfg.P₀.jointKey`.
+3. Punch-list items (O's `hU bV hv nV hnV hA hV`, `kc := kcS`, `ff`): NOT started.
+4. Final theorem at SUV: NOT started.
+
+## Plan for the next session (replaces the session-50 plan)
+0. Root imports `d1169cfd0` (RedSl, RedSt) and the NoTrB root import are built by the next gate.
+1. `xsS_tower` at `NTq` for `sc` with `(BpS ..).sourceClaims k ac hc = some sc` (so `va.length + vh.length = nT`):
+   tower decode (Merkle, `NL`), `jcBindBlockOC` (values fit from `nT`; the anchor transcript at `some K_open` starts
+   with a start query: prove `TrOK` after a fresh transcript whose domain decodes as no link, `decide +kernel` on the
+   concrete `ascii` domains), `jcContextOC`, `firstBlockReplayOC` / `replayOC` ×2 / `verifyBaseOC` (every absorb is
+   guarded by a length check first: rounds count, `gens.length ≤ checks`, `msg.length = width`, `pads.length = pads`;
+   carry `TrOK lg b.tr` through `Batch`), `absTermOC`. `K_open ≠ kJ` from `NoTrJk.keySepJS`.
+2. `hdecI` at S; then `noTrace_PreOCS_B` at XsS with every premise discharged; post "NOTRACEC AT S DONE".
+3. Punch-list items, then the final theorem at SUV from `SWDry2.dry2_badSUV` (other lanes' items as named parameters).

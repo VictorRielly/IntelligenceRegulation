@@ -3024,3 +3024,56 @@ with `kr = 7`, `m2 = 69`, `wB = 551`, `lat = SWTwB.rsLat laterV2` (`SWTwS.rsS_tw
 2. Header identification for `towHd_termSW` from `rec0_SE2` + `runC_S` (`htM` from `Fa`; `hva`/`hvh`/`hsrc` from the
    pass's source computation vs the acceptance's claims; `hd`/`hr` from the terminal part's run).
 3. `FstBatS`'s remaining conjuncts at the PIN; READY post; then the `gS`/`gB`/`chs` pins and `hcIO_SE2F`'s inputs.
+
+## Session 48
+
+Merged: `claude/seal-red` @ `c8b761189` (which carries `claude/seal-j7c` @ `378f8277b`: SWDryW/SWCenZ/SWDry2 sj7c-g49;
+`claude/seal-j7b` @ `bccfea662`; `claude/seal-j8` @ `95e9447f5`: SiteKeyJ/SiteStateJ sj8-g116; RedKW/RedKT/CenZS
+sred-g99). No conflict. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `aa0495460` | `JRunSoundClosure/BatPo.lean`, `JRunSoundClosure/BatGtS.lean` | sj7-g101 PASSED (2,130 source modules; AXIOMS OK, 2,048 in scope; NONVACUITY OK; also built root `78d08b1fd` BatPb/BatPbS) | `629c03ae8a25d11f3aa17bb5940c67ed0e81ba8247845bc46652925a005ade45` |
+| `ac59302d4` | root imports of BatPo, BatGtS | built in sj7-g102 | |
+| `348dfcdde` | `JRunSoundClosure/BatHdI.lean` | sj7-g102 PASSED (2,131 source modules; AXIOMS OK, 2,049 in scope; NONVACUITY OK 1,314) | `67f88933fcb288f02c882a8d5f48bccdc3b697f32cbd10382638c7cfa0cd7c0e` |
+| `c15616136` | root import of BatHdI | builds in sj7-g103 | |
+| `3c0f914e2` | `JRunSoundClosure/BatPr.lean` | sj7-g103 PASSED (2,132 source modules; AXIOMS OK, 2,050 in scope; NONVACUITY OK 1,315) | `36d2d790d20bf4a9ff6a93bbbdddc8c262ee3e7a2e2b6e76206f89f06e241ed7` |
+| `05714a5ad` | root import of BatPr | builds in the next gate | |
+
+### Item 1 DONE: `hgate` at S on every trace (`BatPo`, `BatGtS`, sj7-g101). NO FINDING.
+
+* **`BatPo.pass_opsG`** (generic): `PassRepG`'s second clause, block `j`'s per-block operations in the recording pass
+  `vOCJsTG` are `preOpsG … (j + 1)` (`RunPassJ.out_lists`, then `inPre_runT` (the IN prefix on a trace) and
+  `inPreLoop_runG`); premises exactly `SBRep.pass_replaysG`'s. **`passRep_ofG`**: `PassRepG` at every block.
+* **`BatGtS.gate_S`**: `GateR Rk kR (jpS cfg sJ) (nBS cfg sJ) (loGS cfg sJ) (hiGS cfg sJ) o0 k (vOCS .. (P.run G))` for
+  every trace `T : TrGS ..` (S's families at the prover's statement, = `SBHBr.replaysS`'s), any `Rk` false everywhere,
+  any `kR` (`SBGateS.gateR_of_traceG`; `loJ = loGS`, `hiJ = hiGS` by `rtSJ_hdrLen`). **`gate_SE2`** at the final pass
+  `vOCSE2`; **`rec0_SE2T`**: `BatPbS.rec0_SE2` with the gate discharged.
+
+### Item 2 (part): header identification (`BatHdI` sj7-g102, `BatPr` sj7-g103). NO FINDING.
+
+* **`BatHdI.hlen_S`**, **`sum156_S`**, **`hcap_S`** (`towHd_termSW`'s `hcap`: `156 ≤ nBS k = 1551`), **`htM_S`**
+  (`htM` from `rec0`'s `Fa` and `BatOp.vSJ_recS`), **`rec0Hdr_SE2`** (`hrec0`, `hcap`, `htM` at the final pass at one
+  decomposition). Extra premise `hd0` (the default source has 111 / 45 values, as `RDRc.runC_S`).
+* **`BatPr.pass_recG`** (generic) / **`recT_S`**, **`recT_SE2`**: the pass's record at block `k` IS the terminal part's
+  at the TRACE's block run `Bk := T.blk k`: `((termPS .. k Bk.fr Bk.sc Bk.tM).run G).2` (`out_lists`' record clause,
+  `rec_dec`, `blkT_snd`, `jcSrcRepsG`, `jc_tMG`). So `hrec0` holds at `fr := Bk.fr`, `sc := Bk.sc`, `tM := Bk.tM`, and
+  `hsrc` / `hva` / `hvh` become statements about the accepted stage `Bk`.
+
+### Not done this session (status)
+
+* `hsrc` / `hva` / `hvh` at `sc := Bk.sc` against `RDRc.runC_S`'s header `oRC (A.run G) acc ..`: plan, all pieces
+  exist: (a) `blockRun_srcG` (drafted and single-file checked, sj7-c114; not yet in `formal/`), twin of `SBTrace.blockRun_scG` also returning `(J k).srcEval Bk.acc.claims.a
+  Bk.acc.claims.h logup = some Bk.sc.1` (same proof, keep `hev`); (b) `acc_traceG`: a `JAccWG` at the block's `JOut`
+  (`= ((preOpsG k ++ stage, Bk.fr.2), Bk.fr.1)` by `PassRepG`) has `acc.claims.a/h = Bk.acc.claims.a/h` (both are the
+  same `slotsLoop` at `jBga`/`jHdr` of `absorbStage k (T.st k).1 = runOps newKeyed (preOpsG k ++ stage)` by
+  `jst_opsG`; `blockRun_slotsG` + the `hbga`/`hH` lines of `SBBr.blockRun_jBlockVerifyG`); (c) at S, `hsrc` by `srcEval`
+  determinism (`runC_S`'s `srcEval … = some sc`, `b4SSw_srcEval`), `hva`/`hvh` by `blockRun_scG`.
+* `hd` / `hd1` / `hr` (the terminal part's tower decode and bind at `Bk`), `hg` (head-count prefix); then `FstBatS`'s
+  remaining conjuncts, the READY post, the `gS`/`gB`/`chs` pins and `hcIO_SE2F`'s window inputs: not started.
+
+## Plan for the next session
+
+1. `blockRun_srcG`, `acc_traceG`, then `hsrc`/`hva`/`hvh` at S from `runC_S` + `recT_SE2`.
+2. `hd`/`hd1`/`hr` at `Bk` (the trace's tower acceptance `Bk.htower` at `jBlockTowerG` decodes and binds), `hg`.
+3. Assemble `towHd_termSW` at S (all premises), then `FstBatS`'s other conjuncts; READY post; item 4.
