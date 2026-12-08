@@ -1766,3 +1766,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverHelpRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutDetSJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutSlotCoverRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutOpenRJ
