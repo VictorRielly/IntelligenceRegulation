@@ -1162,3 +1162,73 @@ window's alone), `X := ∅`; Merkle hashes are non-links. Collision terms take `
 3. `co` (twin of `SBCoP.J7CenOpP` on `LaterFactsESG`, guarded `hPreW`, guarded first-rung bound as a named parameter if
    not posted); satisfiability at S after 1-2; the census `rW .. rMf`, `Vx` from `SBVl` at `s2J s3J sBJ`.
 4. Item 4 (J7-io1) moved to J7c (coordinator, 14:49Z).
+
+## Session 19 (2026-12-08)
+
+Merged `claude/seal-red` @ `682efe31f` (RootFS, SWLkG, SWSdS, CenFirstASG, PredWR: the guarded first-rung bound) and
+`claude/seal-j8` @ `0dc6c1758` (`claude/seal-j7c` @ `cd566fc35` and `claude/seal-j7` @ `2798d6288` already in); root
+imports checked (no duplicate, every imported file exists); no existing Lean file changed.
+
+### Item 1 done: the census `J0` and `hrd` (`SBHrC`, gate sj7b-g37)
+
+Label-substitution twin of the block readers. `jfLabC`, `jfBatLabC`; **`jfJC`** (`FirstJ.jfJ`'s fields at a GENERIC
+statement type `SxF`, so `xOf := id` at `SxF := List (TItem × Dig)`; census labels); single-sided `rfl` lemmas
+`jfJC_a₁/a₂/kr/m2/t/h/W`; the census steps `s2C ms rs w2 m2 x` (fold target, mask sum, `ε`, fold rounds, W2 root
+`joint-classifier-w2-root-before-source-columns`, `m2` position squeezes), `t3StpsC` (`jointT3`), `batStpsC`, rounds
+`rsHC`/`rsBC`; `readHC`, `readBC`, `rdHC_exec`, `rdBC_exec`, `jfJC_rdH`, `jfJC_rdB`; **`fL_readAll_JC`** (`hrd` at the
+census, same premise forms as `LaterHrd.fL_readAll_J`). The census `ε` is `drawField .. true` = `challengeFp2` (one
+squeeze), the fold rounds are `advance`'s (`b6b-source-fold-round`), so only labels differ from the block.
+
+### Item 2 (generic part done): option (a) at the census
+
+* `SBXr` (gate sj7b-g38): `lj_logR` (run log at `Ar.bind Rb` = prover ++ replay ++ forest) and **`hLaterJ_ASLR`**
+  (`SBXl.hLaterJ_ASLG` with window computation `Ar.bind Rb`, facts at `advF A`'s log ++ replay ++ forest, on
+  `ChgJ.run_chain_sound_FR`; bound `qa·εmax + nX·εmax + B + collBound (qa+bV+nV) + collBound (qa+bV+nV+1)` + the same
+  side terms).
+* Correction to my session-18 note ("no new generic theorem needed"): `FR`'s `hpos` frees a replay query only if it is
+  a NON-LINK (`C.ldec = none`). The census forest admits every key (`Ks_J := True`), so every keyed transcript step of
+  `PreOC` and of the outer bind is a link; listing all of them as replay chains would need every stage chain's root in
+  `ι`. Hence `SBRz` (gate sj7b-g39): **`chgV_le0`, `chgF_sum_le_rep0`, `run_chain_sound_FR0`** (`hpos`'s first
+  disjunct `chgF (log before t) y = 0`, proofs verbatim), `hpos0_of_ldec` (FR's form implies FR0's), and the no-step
+  core **`chgF_zero_of_trace`** (uncharged when: already logged, collision, non-link, trace-back fails, or the traced
+  chain is in no window). `SBXz` (gate sj7b-g39): **`hLaterJ_ASLZ`** (`hLaterJ_ASLR` on `FR0`).
+* `SBRb` (gate sj7b-g40): **`RbC PreOC kJ J b`** (`PreOC b`, then
+  `bindJointOC kJ J 54 tr2 root sites`; keeps `b`), `RbC_bounded` (`qPre + 1200`), `RbC_fst`, `RbC_run_none`,
+  `RbC_run_some`.
+
+At S the window computation is `Ar := A` (output `(s, frames)`; `advF A = A.bind (ret ∘ Prod.snd)` by definition),
+`Rb := RbC (SBX.PreOCS ..) kJ shield3bOutJointGeo`; the census reader is `SBXn.tsLC (A.bind Rb) ..` (`TsFrozenG` by
+`tsFrozenG_census`, any prover); the heads `hd` read the replay's output.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `880c81cc2`, `82d7ceda0` | merges of `claude/seal-red`, `claude/seal-j8` | no conflicts | |
+| `2c7ac21db` | `JRunSoundClosure/SBHrC.lean` | sj7b-g37 PASSED (AXIOMS OK 1969 modules / 61,099 decls; NONVACUITY OK 1236; SBVl's root built) | `f2b7d8df9384bb80a87e8c22202b0e1a6c67e5dff78b8c7a6febeebcf01091f9` |
+| `10e4e1bd2` | root import of `SBHrC` | built in sj7b-g38 | |
+| `f149344ab` | `JRunSoundClosure/SBXr.lean` | sj7b-g38 PASSED (AXIOMS OK 1970 / 61,104; NONVACUITY OK 1237) | `dcc234b2777532e71c02d302f99e928a78417a17aebd0e716174c3b606d37075` |
+| `9bd2e4b5e` | root import of `SBXr` | built in sj7b-g39 | |
+| `d1e8eed5f` | `JRunSoundClosure/SBRz.lean`, `SBXz.lean` | sj7b-g39 PASSED (AXIOMS OK 1972 / 61,115; NONVACUITY OK 1239) | `30ae2fab8971f888cff3ed0eeca00d277805a4032758dd0517a8ea39f1a7bd48` |
+| `1417e2b84` | root imports of `SBRz`, `SBXz` | built in sj7b-g40 | |
+| `17aeca1a9` | `JRunSoundClosure/SBRb.lean` | sj7b-g40 PASSED (AXIOMS OK 1973 / 61,125; NONVACUITY OK 1240) | `55177e6e6902391adf76a519869c8a548f89e0c5730c16dd8fe09d8c1d764c52` |
+| `749429b08` | root import of `SBRb` | builds in the next gate (sj7b-g41) | |
+
+Confirmed on the log (J7's ask, ruling 15:03Z): shared `T := BatPin.TS qa = qa + 2^63` (`SBVl.blockT_le`).
+
+## Plan for the next session
+
+1. Census `hpos` at S (the no-step property, `SBRz.chgF_zero_of_trace`): for each query of
+   `RbC (SBX.PreOCS ..) kJ shield3bOutJointGeo b`: keyed transcript steps of the run and of the outer bind trace back
+   to a start that is not the census root (`forestJ1 kJ`: `domain ≠ jointOpening`), so `traceBackF = none` under
+   `NoCollL` (needs a chain invariant: every logged answer on the chain is the chain's own step); Merkle and leaf
+   queries: non-links or trace-back none (the reduction lane's length analysis, `NoTraceC`); the child's eight header
+   absorbs: `RepAt` with `rep G := [(census root, the eight header items)]` (their chain queries are `Rb`'s own) or
+   `eF = 0` (before the window start `a2 - 1`). Coordinate with the reduction lane (asked on the log 15:14Z).
+2. `ancTs` correctness on accepting runs outside `PredWR`: `traceBindFromOuterAnchor_of_chain` on
+   `cutAt absAny anchor (proverLog (A.bind Rb) P)`; the bind chain is `Rb`'s; ask whether PredWR needs the bind-chain
+   digests (the anchor or a link named by the prover before `Rb` asks it).
+3. Census heads `hd` from `RbC`'s output (child header ++ `firstJointR`'s ops ++ the later chain, as forest items),
+   `chs := SBCa.chsS`, one-window `Wd` at the census root, `hwin` at `J0 := SBHrC.jfJC .. id ..`, offsets from `SBOf`.
+4. `co`: twin of `SBCoP.J7CenOpP` on `SBXz.hLaterJ_ASLZ` / `LaterFactsESG`, guarded `hPreW` with
+   `CenFirstASG.hFirstJ_ASG`, `RootFS.preWCS`, `PredWR` (`prH_guard`, `predWR_bind_le`); satisfiability at S; post
+   "J7b CO READY".
+5. J7's IO window against J7c's `SWIoS.hcIO_SS4` (gated sj7c-g39) once J7 posts its IO twin window.
