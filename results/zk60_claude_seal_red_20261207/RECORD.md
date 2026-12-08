@@ -2948,3 +2948,23 @@ lrV2 (liftH G) V` (rebuilds `first` at `liftH G`), `iJTL = adaptJT .. (wireJoint
 with the twin `vStepsOCS` (components from vOCS's existing OC pieces where they exist: `decOS`, `decFrameOCA lrV2OC`,
 `posOC`, jOpsOC) and `vStepsOCS_runs` field by field, then `BoundedBy` at `QLVerifyC.vCosts` and the numeric
 `qPre ≤ 14,695 + 1,217,439 ≤ 2^25`.
+
+Item 2 probes (checked, not gated): at `V := cfg.pubAt s`, `V.input.maskVerify = maskFieldR lrV2 cfg.P₀.stageTag 4` and
+`V.input.pcsVerify … = pcsAtR lrV2 cfg.P₀.stageTag V.input.lay.logN 2 256 …` hold by `rfl` (`QLVerify.vStepsOC_runs`'s
+`hMi`, `hPi`); the block mask `(V.blocksAt k).P.maskVerify` is NOT `rfl`-equal to `maskFieldR lrV2 _ 23`
+(`V.blocksAt k = blockVerifierR lrV2 C.H … (jPkR lrV2 C.stageTag …)`): use `SBPar.jPkR_hPm` (as `SBHs2.prS_hPm`).
+
+## Plan for the next session (replaces the session-40 plan)
+0. Root import `f184f58db` (OpnICg, OpnInBS) is built by the next gate (sred-g72).
+1. Item 2, new file `XsS.lean` (check `ls | grep -i xss` first: case-insensitive disk): `vStepsOCS` over
+   `SigJ PB (viDS cfg) (pDS cfg)`: `pos := posOC`, `decodeIn := decOS Lq cfg s`, `bindRoot`/`absorbStage` by
+   `jOpsOC`, `decodeFrame := decFrameOCA lrV2OC V` (`SBAuS.decFrameOCA_run`), `decodeOut := decodeOutOC … mapped to
+   bytes`, block fields as `QLVerify.vStepsOC`'s at `Pb k := (V.blocksAt k).P`, `inC` on `s.1`, `joint` decoding the
+   bytes then `jointAttOC` (as `SigAd.adaptJT`); `vStepsOCS_runs` field by field (the block fields from
+   `vStepsOC_runs`' generic lemmas: `absSrcOC_run`, `absMOC_run`, `chalOC_run`, `jcSlotsLoopOC_run`,
+   `maskFieldOC_run` with `SBPar.jPkR_hPm`; `towerVerifyOC_run` (wireBlockTowerR rebuilds `first` at `liftH G`)).
+   Then `BoundedBy` at `QLVerifyC.vCosts` and `qPre ≤ 14,695 + 1,217,439 ≤ 2^25`.
+2. hPreW / hPre_no_trace (tag / key separation); a failure is a FINDING.
+3. OUT-C twins (ClmO/BndO at S with `BndOutS.bndOutS`; J7c's `SWOutLS.XoutSdS` is the OUT-C side event, rA 76).
+4. Final theorem at SUV with `fixNX3_le`, ruling J7c-5 (b), `PreOC := SBX.PreOCS (kcS .. XsS RpS BpS)`; premise list
+   with owners; every premise satisfiable.
