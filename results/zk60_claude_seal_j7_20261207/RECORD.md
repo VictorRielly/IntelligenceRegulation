@@ -2108,3 +2108,67 @@ composition is not built.
    with `SBDc.decS_cs`, `SBHs2.vOCS_hsq`); then `hbh` with no run premise.
 3. `FstBatS`'s bind-heads conjunct (`fstZ_zJS`, `BatSO.rec_splitB` with the header `o` from the replay), then `gBJS`
    (`.rel` at `SBFrR.DSF`), `hwin`, `GdLen`, `MsgIn`, the run conjuncts, "J7 HCFIRST AT S READY", J7b's D fields.
+
+## Session 33
+
+Merged (no conflicts; only new files and root-import lines): `claude/seal-red` @ `4dc7dea5e` (OpnICg, OpnInBS),
+`claude/seal-j7c` @ `825a72890` (SWOutFF, SWOutCvF, SWOutXSF, SWOutSdS, WinSOut), `claude/seal-j7b` @ `f1eb92f19`
+(SBIa..SBIf), `claude/seal-j8` @ `5564f1dcd` (BlkLoopRJ, BlkDecompRJ, BlkOkRJ). Main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `587e1fcf6` | `JRunSoundClosure/BatGd.lean` | sj7-g71 PASSED (AXIOMS OK 1,844 modules / 59,130 decls, NONVACUITY OK 1,111) | `2cf4f533ae9dc4c56f3bdd8998aaaa5208645a5472bf311fbcbee4afac20c5dc` |
+| `fb5c2ae9d` | root import of BatGd | built in sj7-g71 | |
+| `19a49383d` | `JRunSoundClosure/BatFz.lean` | sj7-g72 PASSED (AXIOMS OK 1,845 modules / 59,138 decls, NONVACUITY OK 1,112) | `e376f9b65cd9ad1a2dbbc8fcae16deaaad5ffa3f66df30a9746aa3e66b85dea4` |
+| `1a5214e77` | root import of BatFz | built in sj7-g72 | |
+| `34d631b16` | `JRunSoundClosure/BatWn.lean` | sj7-g73 PASSED (AXIOMS OK 1,846 modules / 59,149 decls, NONVACUITY OK 1,113) | `29ae4e8901fe2e0401cb9553be16987ff6cee2380f573182b7d5abebbd2055bd` |
+| `05e7e9972` | root import of BatWn | built in sj7-g73 | |
+| `c7d5fbe48` | `JRunSoundClosure/BatWd.lean` | sj7-g74 PASSED (AXIOMS OK 1,847 modules / 59,158 decls, NONVACUITY OK 1,114) | `7301d48e8b4492e1ea68c160b1be9b14f5fa4d0ab191926f73a793c4e986e155` |
+| `0a199964d` | root import of BatWd | built in sj7-g74 | |
+
+### Item 1 DONE: `hbh` at S's run from acceptance (`BatGd`, gated sj7-g71)
+
+**`bindHdZ_SA`**: `BindHdZ` at block `k`'s bind window (`WfS inSq …`, `offS kO inSq gO`, profile `SBHs2.prMS cfg sJ k
+hkb bi.jp hP`) from block `k`'s acceptance `JAccWG LC cfg.key cfg.domain bi.jp k (hdrLenS k) G (bi.A.run G) bga rs acc`
+(any later chain). All four run facts of `BatHb.bindHdZ_S` are proved, none typed:
+* `GoodOJ` and the core shape: **`goodS_acc`** (`SBRc.goodOJ_accG` with `SBDc.hdecS`, `SBHs2.vOCS_hsq`, `prS_hPm`,
+  `jpS_hgt`, the `hgeomL` of `SBIs.hgeomLS` restated for `BlkInst4`);
+* the guard: **`gdBS_S`** at `sHdB + 265·k = aM + 8` (the header parse `zhJ` has `hdrLen − 265·k` steps, the own part
+  `16 + shapeLen`, `M` five steps, three bind absorbs: `BindEvJ.bindHd_take` at `pre := Zh ++ ownStps ++
+  opsStps (towAb1.take 3)`), `e = aM + 2S + 72` (`= i0J − 1`), `n ≥ aM + 2S + 231` (all `|vSJ| + 162` per-block items,
+  `bindHd_take` at the whole parse with an empty tail);
+* the fits: **`fitB_S`** (`vSJ`'s operations by `GoodOJ`, the tower's by `jTowerOps_fit` at `|va| + |vh| = 156`; no
+  item is rekey-shaped under the refusing rule, `noRk`);
+* `|vSJ| ≤ a₁`: `vSJlen_S` (`|vSJ| = aM + 2S + 69` on a core of the block's shape).
+**`consts_S`**: the four window constants are met at once (with `e + 1 = a₁ = aM + 2S + 73`, the value of `i0J`).
+Remaining premises: the instance's value equations (`hA`, `hop`, `hhd`, `hP`, `hsA`, `hsH`), free choices (`2^20 ≤ Lq
+< 2^64`, `hd0`, `h0`, `key ≠ some kO`), the domain facts `hs`/`hL` (met at the run domain, `FarDepSJ.hsDomS`).
+
+### Item 2 DONE (the conjunct): `FstBatS`'s bind-heads conjunct (`BatFz`, gated sj7-g72)
+
+**`fstZ_SA`**: from the same acceptance, there are recorded values `va`, `vh` (`|va| + |vh| = 156`) such that for
+EVERY run header `o` of the replay (`o.jo` the recorded output, its roots, `o.va = va`, `o.vh = vh`) the conjunct holds
+at `P.wT := 156` (`BatSZ.fstZ_zJS`, `BatSO.bindAb_ab1`, `recR_S`). **`jhdR`**: such a header exists (every other field
+free). NOT YET SHOWN: `FstBatS`'s other conjuncts about `o` (`i0J pr o = a₁` holds by `vSJlen_S`; the acceptance's
+claims values `acc.claims.a.map value = o.va`, `… ++ [0] = o.vh`, i.e. the replay's recorded tower values equal the
+accepting verifier's claims: a fact of S's pass to prove next, not a premise).
+
+### Item 3 (part): the block windows at S (`BatWn`, gated sj7-g73; `BatWd`, sj7-g74)
+
+* **`gRunS`** (twin of `WdBlkJ.gRunJ`): `M`, `Lk`, `Sc`, `IO` as v1's (their data read only the profile, the header
+  parse, the item ranges and the run prover: no leaf rule, no extractor), `Rel := wDef … 5 DS 80` at ANY five-layer
+  schedule `DS`, tower kinds from `gT`. **`gRunS_ok`**: every window `WinOK` at v1's caps (`εRunJ`, unchanged:
+  `5·scEps 80` for `Rel`). **`hwRel_wdJT`**: block `k`'s `Rel` window of `wdJT gS g` is `IsBUWinRB … 5 …` at `DS`:
+  this is `SBFl.hcRel_SS`'s `hw` at `DS := SBFrR.DSF` (`defSx` is `ks.map defSqR` by definition).
+* **`BatWd`**: `relF` (the filtered union), **`DSF_hdeg`**, **`DSF_dg`**: `gRunS_ok`'s `hdegS`/`hdgS` at S's `DSF`,
+  from `algSp_dg` and `helperU1_dg`; no premise left.
+* NOT YET DONE: `gBJS` as the per-block family at S's objects (`pr := prMS`, `kB := cfg.key`, `Zh`, `sH`, `eI`, the
+  `.bind` window `wK2 … hdBS` and `.first` window `wK2 … rungHdG` as `gT`), then `hwin`, `GdLen`, `MsgIn`.
+
+## Plan for the next session
+
+1. The replay's tower values equal the acceptance's claims at S (`acc.claims.a.map value = va`, `vh = acc.claims.h.map
+   value ++ [0]` on an accepted block), then `FstBatS`'s header conjuncts at `o := jhdR …`.
+2. `gBJS k := gRunS … (DSF …) (gT k)` at S's per-block objects with `gT k .bind := wK2 … hdBS` (constants from
+   `BatGd.consts_S`) and `gT k .first := wK2 … rungHdG`; `hBok` for `BatWS.wdS_ok`; then `hwin`, `GdLen`, `MsgIn`.
+3. `FstBatS`'s run conjuncts (`hTow`, `wB`, `cnt`, `P.key = some pk`), "J7 HCFIRST AT S READY", J7b's D fields.
