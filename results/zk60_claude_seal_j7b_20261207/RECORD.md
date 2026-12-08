@@ -806,3 +806,64 @@ Merged `claude/seal-red` @ `c6e280fb7` (sred-g69: KcS, KcSB), `claude/seal-j7c` 
    later values, SBC8 assembly `coS`.
 2. When J7 posts the block windows (`gBJS`), check that their window data meet the six field theorems' `hw` forms
    (`Rel` at `SBFrR.DSF`, `IO` at `SBIf.ioSchS`, `Sc` at `blockSchedXR4 … 9 … F4`).
+
+## Session 13 (2026-12-08)
+
+Merged `claude/seal-red` @ `6957ae35d`, `claude/seal-j7c` @ `275fb748f`, `claude/seal-j7` @ `abb6888be` (root-import
+conflict: both sides kept, no duplicate line) and `claude/seal-j8` @ `7c7f32b2c`; no existing Lean file changed (only
+the root file).
+
+### Census data `co`, part 0 (`SBC0`): the replay group at `PreOC := SBX.PreOCS (kcS .. Xs RpS BpS)`
+
+* `qPreC cs := 14,695 + (kcTailB cs + 0)`; **`hPreC`** (`hPre`, from `QCntS.PreOCS_bounded`, `KcSB.kcS_bounded` and
+  the component budgets `hb`, IN-C shape `hIn`); **`hqPreC`** (from the fit `14,695 + kcTailB cs ≤ 2^25`; the reduction
+  lane's verifier costs give `kcTailB ≤ 1,217,439`); **`hPreMC`** (`hPreM` at `(advF A).run G`, `KcS.kcS_hPreMS`,
+  `hs`/`hL` from `hdom`; named fact `hX`).
+* **`NoTraceC`**, **`PreWC`**: the exact field statements of `hPre_no_trace` / `hPreW` (owner: the reduction lane).
+
+### FINDING J7b-cen1 (posted 12:20Z; ruling option (a), about 12:21Z)
+
+The later-rung window's root was tied to the run's domain: `J7CenOpS.hwinCen` / `CenLaterAS.hLaterJ_AS.hwin` (and
+v1's `hLaterJ_inst`) at `(kB, startMsg cfg.domain)`, `SBLw.hcLater_jBS.hwin` at the bundle's domain. The joint tower
+starts at `Tr.newTagged (ascii jointOpening) kJ`, a block tower at `Tr.newTagged (ascii firstOpeningProfile) kO`;
+`LaterFactsES.chain.hτC` equates the window chain with the tower transcript's states, impossible from another root
+without a collision, and `hFCen` has no collision guard: `co` was unsatisfiable. Fix (a): twins with a separate
+window domain used only in `IsLWinK2`:
+
+* `SBLwW.hcLater_jBSW` (`dW`, `hLW`; at S `dW := ForestJT.towerDom`, `kB := some kO`), `rootW_tower`, `rootW_run_ne`;
+* `SBCw.hLaterJ_ASW` (`dW`, `hLW`);
+* `SBCo.J7CenOpW` (no `kB` field; window at `(some kJ, startMsg (ascii jointOpening))` with the fit `hLJ`) and
+  `J7CenOpW.bound` (`J7CenOpS.bound`'s bound). The reduction lane switches FinalCSJ3's `co` to `J7CenOpW`.
+* `SBCa` (census prover part): `ArCen := advF A`, `fkCen := id` (`hAdvA_S`), `hArCen_S` (`qaLater := qa`, `hqL :=
+  le_rfl`), one chain per output `chsS` with `hchsS`, `hℓS`, `hnVS` (`ℓCen := nH`, `nVCen := nH + 1` from a heads bound).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | `claude/seal-red`, `-j7c`, `-j7`, `-j8` | root conflict resolved (both sides) | |
+| `8e66c08c7` | `JRunSoundClosure/SBC0.lean` | sj7b-g26 PASSED (waited about 35 min at the 40 GiB disk floor) | `62a2d92eb7dcc93060bec8f6f451d3cddeaf49de472a84084bdab37e834a1515` |
+| `963245171` | root import of `SBC0` | root built in sj7b-g28 | |
+| `fb76f3f2e` | `JRunSoundClosure/SBLwW.lean`, `SBCw.lean`, `SBCo.lean`, `SBCa.lean` | sj7b-g28 PASSED (AXIOMS OK 1857 modules / 59,428 decls; NONVACUITY OK 1124 owned); g27 failed on two NV numerals only | `965d8fd06dc2fa05ce739b9d753603a4b8b593d690fe2566b3838df7efa3ed71` |
+| `288695fb2` | root imports of the four | root builds in the next gate | |
+
+Checks sj7b-c2..c4 were REFUSED for disk (39.9 GiB); the gate ran after space was freed.
+
+### Satisfiability notes for `co` at `J7CenOpW`
+
+* replay group: `SBC0` (named `hX`, `hb`, `hIn`, fit: the reduction lane's `XsS`; `hPre_no_trace`, `hPreW`: the
+  reduction lane's, statements `NoTraceC`, `PreWC`);
+* `hAdvA`, `hArCen`, `hqL`, `hchsCen`, `hℓCen`, `hnVCen`: `SBCa` (with `hd` the cut heads `SBCa.hdT`);
+* `hwinCen`: `IsLWinK2` is data equations only; a one-window `Wins Unit` built from its fields meets it, given a root
+  `c` with `stCen c = (some kJ, startMsg (ascii jointOpening))` (to build in SBC4-6);
+* open, the real work: `Jc` (a `JFirst` for the JOINT first rung: `firstJointR` draws `eps` by `drawField .. true` =
+  `challengeFp2`, `rowVars` fold rounds, the W2 root label `joint-classifier-w2-root-before-source-columns`, positions
+  `challengeIndices s.checks s.domain`, BAT label `joint-classifier-w2-bat-weights`), the fixed offsets `a2 .. aP`
+  (must equal the lengths `LaterChainFacts` computes on EVERY accepting run: check the joint geometry pins them),
+  `hFCen` (`LaterFactsES` from the joint replay), `BCen`/`hBle`.
+
+## Plan for the next session
+
+1. `co` at `SBCo.J7CenOpW`: SBC1-3 `Jc` and table data for the joint first rung (check first that the offsets
+   `a2 .. aP` are constant over accepting runs; a run-dependent offset is a finding), SBC4-6 the one-window census
+   system at the joint root (`WdCen`, `stCen`, `hwinCen`, `hshCen`, `hhbCen`, `BCen`), SBC7 `hFCen`, SBC8 assembly.
+2. J7's block windows against the `hw` forms (Rel at `SBFrR.DSF`: J7 posted `BatWn.hwRel_wdJT`, not yet checked
+   here; IO at `SBIf.ioSchS`; Sc at `blockSchedXR4 … 9`); J7's block LATER windows against `SBLwW.hcLater_jBSW`.
