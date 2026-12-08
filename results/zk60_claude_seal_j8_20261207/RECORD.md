@@ -2237,3 +2237,86 @@ well under the session-30 inventory (47 modules / 8,600 lines): b1 now needs abo
 4. Item 6.
 
 - Session 31: `3e302875c` (sj8-g79); sj8-g80 refused on disk (no Lean failure).
+
+## Session 32
+
+Main line already merged (origin head `3a06909a6` is an ancestor). Disk 42 GiB free; no wait.
+
+### b1 (b): re-gated and committed
+
+sj8-g81 PASSED on the unchanged session-31 tree (1,790 source modules, AXIOMS OK 1,706 modules / 57,330 declarations,
+NONVACUITY OK 973 owned; zk_sj8-g81.out SHA-256 `7f963472622ff122…`). `4309196a2` (`InWireRJ`, `FrontierRJ`,
+`OpenerLawsRJ`, `DecodeOutRJ`, `EndpointInRJ`, `EndpointOutRJ`, `BlockWireRJ`) + root `58d0679ce` (eight lines, with
+`OpenRJ`'s); `git diff` empty.
+
+### b1 (c)-(d): honest acceptance at any leaf rule, and `hAcc` at S (gated) — b1 DONE
+
+sj8-g82 PASSED (1,797 source modules, AXIOMS OK 1,713 modules / 57,372 declarations, NONVACUITY OK 980 owned;
+zk_sj8-g82.out SHA-256 `badeebeee1a7c84c…`). `50f30eb56` + root `1feb2ef18`; `git diff` empty.
+
+* the five session-31 block drafts, unchanged except `EmittedBlockStepRJ.nonVacuity` (numeral typed `(25 : ℕ)`):
+  `ReadbackBlockRJ.writtenBlockR_replay`, `EmittedBlockStepRJ.blockRun_of_decodedReadR`,
+  `BlockFramePropsRJ.emitBlockR_readback`, `BlockRunPubRJ.blockRunR_pub`, `InstalledPremisesRJ` (`incDimsR`,
+  `outcDimsR`, `algorithmsR_slotCanon`, `algorithmsR_blockMask`, `jointTowerR_verifyWire`);
+* `EmittedRunTraceRJ`: `decodeInBytesR_of_ok`, `jPkR_maskDomR` (via `SBPar.jPkR_geomV1`), **`emittedRun_traceR`** (the
+  `RunTrace` at `runStepsR lr` / `stageStepsPub` / `wireBlockTowerR lr` / `wireJointTowerR lr` of a completed
+  `driveR lr (shieldPlanRC lr P)` run from `startOfRC`), **`emittedRun_acceptR`** (exactly the `hAcc` shape of
+  `release_refusal_coverRC`). Premises: DATA `TableOk`, `EntryFlags`, entry transcript, IO layout, statement checks,
+  block layout. No `checkOpening` on any honest opening; the corrected block refusal only stops a run.
+* `HAccSJ`: **`hAcc_S`** (at S's ACTUAL objects `dInstS`, `cfg.runDataAt (liftH G) (dStmtS ..)`, `dSampleS`, `dT0R`,
+  `lrV2`, any readiness family; only premise `JConfigPinsS R cfg`), **`start_hAcc_S`** (S's start exists, from
+  `dSampleS_jointCoins`, no premise), **`jConfigPinsS_jDeployed`** (the pins HOLD at the concrete
+  `DeployedV2Inst.jDeployedConfigS R` for every `R` with `R.inp.V = 131072`; non-vacuity at `jZeroRun`).
+
+### b2 base and b2 (a): trace state and IN-C site extractors at lr (gated)
+
+sj8-g83 PASSED (1,798 source modules, AXIOMS OK 1,714 modules / 57,388 declarations, NONVACUITY OK 981 owned;
+zk_sj8-g83.out SHA-256 `5df4904a33cd69a9…`): `a9e6678c0` + root `946ac1b55`. sj8-g84 PASSED (1,799 source modules,
+AXIOMS OK 1,715 modules / 57,416 declarations, NONVACUITY OK 982 owned; zk_sj8-g84.out SHA-256 `a3751fa592853d8c…`):
+`0bfbfc190` + root `768729bc9`. `git diff` empty after each.
+
+`InSitesRJ` (268 lines): `inHeadBaseTrR`, `inSlotStartR`, `inSlotCurR`, `inCheckATrR`, `inCheckHTrR`, `inCheckEpTrR`,
+`incOpenZeroTrR` (public twins of the private v1 helpers), **`inCSiteExtractorR`**, **`inCSiteExtractorR_bound_le`**
+(each site within v1's `kPer`; site counts v1's). The leaf-free private `inEnteredState` is used as it is.
+
+`TraceStateRJ`: `traceStateFromRC`, **`traceStateAtRC`**, `traceStateFromRC_step_next`,
+**`traceStateAtRC_of_traceReachable`**, `traceStateAtRC_inC_of_start`, `cfgAlgsRC`, `inInstanceVR`, `outInstanceVR`
+(the canonical state of the corrected plan the site extractors at rule `lr` read).
+
+### b2 inventory (IN-C cover at lr)
+
+v1 chain read by the final IN-C cover `InCoverGC.inc_cover_of_detOkG` (premises `RunReady`, `TraceReachable`,
+`ShieldInstanceOk`, `HonestDetOkGC.HonestSampleDetOkG3`; conclusion: a `siteExtractorC P t0 .inC` site fires):
+`InstalledCover28InC` (1,696 lines: the extractor `inCSiteExtractor` and its private cover lemmas), `InCoverB` (530),
+`InCoverBR` (269), `InCoverG1C` (351), `InCoverGC` (407), `HonestDetOkGC` (the sample predicate; its IN-C clause reads
+`inInstanceV` / `cfgAlgs`), `CollFireJ.siteExtractorC` (the kind-1 collision sites). Leaf-dependent there: every
+`traceStateAt` / `cfgAlgs` / `inInstanceV` read (now `traceStateAtRC` / `cfgAlgsRC` / `inInstanceVR`), the opening
+verifiers (`pcsVerifyR`, `maskVerifyR`) and the token root (`rootOfR lr`). Leaf-free and reused through `open private`:
+`inEnteredState`, `jIncSlotHead`, the slot cursor machinery of `InstalledCover28Base`, `checkOpeningExec` and
+`openingChallenges_to_sites`. Note: the stage record's `checkOpening` (challenge-zero / line-bad refusals of the code's
+own check, `incVAtR` keeps v1's field) is a code check, so the kind-0 / kind-1 sites stay in the twin family; what the
+twin drops is every honest-opening ACCEPTANCE through `checkOpening` (b1 (a) gives it at `lr`). Site counts and
+`kPer` bounds are v1's, so the completeness constant is unchanged (`≤ 2^-40`).
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+| 30 | `StepReadyRJ` (483), `CensusReadyRJ` (324), `ClaimsRJ` (380), `DriveRunRJ` (188) | 1,375 | 1,819 twin / 2,120 |
+| 31 | `OpenRJ` (332) + the seven b1 (b) files (1,960) | 2,292 | 4,111 twin / 4,412 |
+| 32 | `ReadbackBlockRJ` (154), `EmittedBlockStepRJ` (143), `BlockFramePropsRJ` (184), `BlockRunPubRJ` (118), `InstalledPremisesRJ` (104), `EmittedRunTraceRJ` (251), `TraceStateRJ` (155), `InSitesRJ` (268); `HAccSJ` (129, S's objects) | 1,377 twin (1,506 with S's) | 5,488 twin / 5,918 |
+
+All of b1 is committed (b1: about 4,300 twin lines, inside the session-30 inventory).
+
+### Plan (after session 32)
+
+1. b2 IN-C cover at `lr`: (a) DONE (`InSitesRJ`); (b) the cover lemmas of
+   `InstalledCover28InC` at `planStepR lr .inC` (split in files of at most 800 lines); (c) the G/GC route lemmas
+   (`InCoverB`, `InCoverBR`, `InCoverG1C`, `InCoverGC`) and the sample predicate's IN-C clause over `inInstanceVR`;
+   (d) its satisfiability at S's honest sample (twin of v1's `HonestSampleDetOkG3` instance at `dSample`).
+2. b3 block cover (`jBlkTabBad` on the existing block α site), b4 OUT-C cover, then the assembly at SV.
+3. Item 6.
+
+- Session 32: `4309196a2` + root `58d0679ce` (sj8-g81); `50f30eb56` + root `1feb2ef18` (sj8-g82); `a9e6678c0` + root
+  `946ac1b55` (sj8-g83); `0bfbfc190` + root `768729bc9` (sj8-g84).
