@@ -2631,3 +2631,94 @@ Estimate unchanged: 1,500-2,500 lines, three to four sessions.
 0. Root imports of `BndOutS`, `FixNXS2` (committed after this gate) are built by the next gate (sred-g61).
 1. Item 2 in the order above: `OpnXS`, `OpnAlS`, `OpnClS`, `OpnIS`, then OUT-C's.
 2. The final theorem at SUV with `FixNXS2.fixNX2_le`, `DeployedV2V` (ii), `bndInS`, `bndOutS`.
+
+## Session 38 (the coordinator's order: the OpnIS (A)-(C) event inclusion, the XwLS charge in the restated fixed part, then the final theorem at SUV)
+
+Merged the announced gated lane work: `claude/seal-j7c` @ `f640c88ce` (sj7c-g9: SWTru, SWInCP), `claude/seal-j7b` @
+`0fb2ec19d` (sj7b-g10r: SBLw/SBLs/SBVw and the rest of the batch), `claude/seal-j7` @ `9f67a4897` (sj7-g53: BatZ*,
+BatRA), `claude/seal-j8` @ `3fa815b26` (sj8-g79: JHonest/OpenRJ); the main line was already contained. No root-import
+conflict, no duplicate import line. No `agy/*` branch was announced for merge.
+
+Gate sred-g61 PASSED on the merged tree (NONVACUITY OK 995, AXIOMS OK 1728 modules / 57,534 declarations; output
+SHA-256 `e7ab53f2705b31f0e4910178c6f280c2fe7d87ba59d892df040fdd187f4ccf61`; it built root import `4edfa4cc1` and the four
+merges).
+
+### Gated sred-g62: `JRunSoundClosure/FixNXS3.lean`, `JRunSoundClosure/OpnXS.lean`
+
+Gate sred-g62 PASSED (NONVACUITY OK 997, AXIOMS OK 1730 modules / 57,568 declarations; output SHA-256
+`1b3fad6afc6e182f35cf7d253a43e8540d21506ea04c3d6ce4719664fb4ee089`), commit `82d2fe99e` (`git diff` of both files
+against it empty), root import `221ce7aad` (built by sred-g63).
+
+- `FixNXS3` (item 2, DONE): **`xw_units`** (one later rung's `XwLS` bound `4·(collBound T + (2T² + 2T)/|Dig|)` is at
+  most `16·qa + 16` units of `2^-128` for `qa < 2^100`, `T ≤ qa + 2^63`: below `2^64` total queries `collBound ≤ 1`,
+  the quadratic term `≤ 3`; above, `T ≤ 2·qa`), **`xwLS_units`** (the event itself, through `CenSrcSJ.xwLS_bound`),
+  **`xw26_units`** (26 rungs: `416·qa + 416`); **`fixNX3_eq`**: `ocsBase + 2·12,845,060 + 14,696·(40 + 16) + (32 +
+  16)·1,353,578 + 58·4,456,452 + 26·16 = 7,481,173,630` units; **`fixNX3_le`** `≤ 2^33` (log2 `32.8006`, about
+  `2^-95.20`); `fixNX3_room` `1,108,760,962`; `fixNX3_delta` (`+416` XwLS, `+16·14,696` IN-C and `+16·1,353,578` OUT-C
+  extraction terms against `FixNXS2`); **`fixNX3_perQ`**: per query `52,346,368 + 416 + 32 = 52,346,816 ≤ 2^28`.
+  Constant note: the extraction terms are new accounting found while writing `OpnXS` (S's openings have one salted
+  extraction event per row count: IN-C four where v1 charged two, OUT-C three where v1 charged one). Within `2^33`:
+  not FOR VICTOR.
+- `OpnXS` (item 1, piece 1, DONE): §1 generic: `wkS` (the verifier's salted Merkle work on an opening's columns),
+  **`XOpS`** (one opening's salted extraction event: root named by the prover's output, opens under
+  `saltedMerkleEncB` of `rows`-word columns, queries asked, `sOpenX` at the cut does not return it), **`xOpS_u126`**
+  (`≤ u126 q 2`), `wkS_queries`; §2 the facts outside it: **`RhXOkS`**/**`xokS_AH`** (`A`, `H`: verifying columns
+  under `colLeafR lrV2` are `SWExt.cxS`'s at the header's root, the cut and bytes `stgCsvG` reads through the stage
+  view), `cxS_of_ext`, **`RhXMOkS`**/**`xokS_M`** (`M`: from `RtIncLJ.MaskOkL lrV2`, `colsG cxS` at every sampled
+  index), **`xokS_X`** (the endpoint: `AliveSJ.RhXOkCS` with the root named by the output); §3
+  `inPreD_log_ret`, `inPreD_run_dec`, **`sInRepXS`** (S's IN-C stage prover with the decoded segment and the statement
+  in its output), **`sInRepXS_log`** (always `sInRepS`'s log), **`bindX_log`** (at the prover's own statement, the log
+  of `P.bind (atStmt (sInRepS Lq cfg))`, `bndInS`'s prover), **`sInRepXS_bounded`** (`qRIS cfg`),
+  **`sInRepXS_trace`** (on every `RunTrace` of S's entry/run record/stage steps at `s`: output `(some T.inSeg, s)`).
+  NV: `u126 (2^64) 2 < 1`, `fx_sOpenX_none`, `fx_rhXOkS_nil`.
+
+Audit ("at S"): `sInRepXS` is `RepTwI.sInRepS`'s computation (`clsHdrOf cfg.hw s`, `(cfg.pubAt s).stmtDigest`,
+`posOC`, `decOS Lq cfg s`, `inOpsJ (viDS cfg) (pDS cfg) rcCx0`, `stgInS cfg s`); the trace lemma is at
+`iEH (entryAt base …)`, `iRL lrV2 (cfg.pubAt s) (icsDS hL20 cfg s)`, `iI (cfg.pubAt s)`; the facts read `cxS`
+(salted, single query), `colLeafR lrV2`, `MaskOkL lrV2`. No v1 object. No premise carries a conclusion.
+
+### Gated sred-g63: `JRunSoundClosure/OpnAlS.lean`
+
+Gate sred-g63 PASSED (NONVACUITY OK 998, AXIOMS OK 1731 modules / 57,622 declarations; output SHA-256
+`a0df3628d244b1ecdfd6ad1c2b95814dfa81156d799057d6e54824ea1e470df7`; it also built root import `221ce7aad`), commit
+`336aeab7f` (`git diff` against it empty), root import `1765dea99` (built by the next gate).
+
+- `OpnAlS` (item 1, piece 2a): **`uxS`** (`SWExt.uxG` at `cxS` on the cut the header shows at the opening's position:
+  `stgCsvG`'s matrix through the stage view), **`uxS_cut`**, **`rkOpenS`** (`rkOpen` with `Ux := uxS`),
+  `rkOpenS_cut`; **`rh_opB_aliveS`** (`RunHalOpB.rh_opB_alive` at `PcsOkL lrV2` given `OpnXS.RhXOkS`, the proof of
+  `AliveSJ.eb_opB_aliveS` with the matrix step reading `cxS`), **`RhOpWSc`**, `rh_opB_ofSc`; `M`: **`colsMS`**
+  (`colsG cxS`, `stgMsvG`'s table), **`rkMaskS`**, `rkMaskS_cut`, **`rh_M_aliveS`** (`RunHalM.rh_M_alive` at
+  `MaskOkL lrV2` through `SBMk.maskL_subSt_of_ok'`, given `OpnXS.RhXMOkS`). NV: `fx_uxS_nil` (zero matrix on the
+  empty log), `fx_rhXOkS_nil`.
+
+### Item 1 inventory for the next pieces (OpnAlS, OpnClS)
+
+The v1 cover consumes `RhOpW` (RunHalOpB: `PcsOk` at the v1 leaf, `hcolX` at `colX`) through `rh_opB_alive` /
+`rh_KB_al` on the kinds data `jsoDI = ebData … abRdIn …` whose `A`/`H` openings are `rkOpen` (matrix `UxW`, v1's
+`colX`) and whose `M` kind reads `colsC`. At S:
+1. DONE (g63): `rkOpenS`, `uxS_cut`, `RhOpWSc`, `rh_opB_aliveS`;
+2. DONE (g63): `rkMaskS`, `rkMaskS_cut`, `rh_M_aliveS` (a `RhMW` twin structure `RhMWS` is still to add with the
+   `hal_M` twin);
+3. `ebDataS` (twin of `RunEpBOpen.ebData` with `rkOpenS`, the `cxS` `M` table, `AliveSJ.ebOpenS` for the endpoint) and
+   `ebDataS_valid` (twin of `ebData_valid`; the cut readers), then `jsoDIS` and `jso_DIS_valid`;
+4. `AliveI` twins at `RtIncL lrV2` (`jIncVerify_ok`, `rt_mask_trR`, `RtPcsL`), `AlvI` twins and `jso_coverIS`;
+5. `OpnClS` (`ClmI` twin at `cxS`), `OpnIS` (A)-(C) with `BndTwS.bndInS` and four `xOpS_u126` terms.
+The kinds' probability layer (`bndInS`) is stated at `jsoRdI`/`jsoPfI` for any `KindRun`, so the S kinds data plugs
+into it unchanged.
+
+### Status of the brief's items
+
+1. OpnIS event inclusion: piece 1 (`OpnXS`) DONE (gated g62); piece 2a (`OpnAlS`: the `A`/`H`/`M` alive twins) DONE
+   (gated g63); `ebDataS` and validity, the `AliveI`/`AlvI` twins, `OpnClS`, `OpnIS`, the OUT-C twins NOT started
+   (inventory above; about 1,000-1,700 lines left).
+2. XwLS charge: DONE (`FixNXS3.fixNX3_le`, with the extraction terms).
+3. Final theorem at SUV: NOT started (needs 1).
+
+## Plan for the next session (replaces the session-37 plan)
+
+0. Root import of `OpnAlS` (committed after sred-g63) is built by the next gate (sred-g64).
+1. Item 1 in the order of the inventory: `ebDataS` (`RunEpBOpen.ebData` twin with `rkOpenS`, `rkMaskS`,
+   `AliveSJ.ebOpenS`) and `ebDataS_valid`, `jsoDIS`/`jso_DIS_valid`, the `AliveI` twins at `RtIncL lrV2`, the `AlvI`
+   twins and `jso_coverIS`, `OpnClS`, `OpnIS` (A)-(C) (four `xOpS_u126` terms at `P.bind (atStmt (sInRepXS Lq cfg))`,
+   facts transferred by `bindX_log`), then OUT-C's.
+2. The final theorem at SUV with `FixNXS3.fixNX3_le`, `DeployedV2V` (ii), `bndInS`, `bndOutS`.
