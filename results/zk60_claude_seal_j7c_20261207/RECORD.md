@@ -974,12 +974,20 @@ Merged at start: `claude/seal-red` @ `0736bc7e5`, `claude/seal-j7b` @ `c636a2bf6
 
 No premise carries a conclusion. No finding for Victor. Constant unchanged.
 
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `df0f93777` (root `73927ec59`) | `SWDryW`, `SWCenZ`, `SWDry2` | sj7c-g49 PASSED (2,102 source modules; AXIOMS OK 2,020; NONVACUITY OK 1,285; also built root `8162352f9`) | `fe66ef7e13ef09d9712e95dae52b0cc6abd423bb444bec32061b99b1b1353d67` |
+
+3. **Item 2, the dry-run re-run: `FinSUV.badSUV_leS` type-checks at the window-pass bundle.** `SWDryW.J7OthW`
+   (`SBVa.J7WinS` minus this lane's eight, window system as parameters, `hcFirst` kept); `SWCenZ.cenSU_leZ`
+   (`cenSU_le2` for `co := SBCz.J7CenOpZ`, `1 ≤ q`, constant unchanged); `SWDry2.toWinF` (`J7WinSE … vOCSE2` from `O`
+   and the eight), **`dry2_badSUV`** (a def whose type is the theorem: `vd := vdFin … (toWinF …)` with `hcIO :=
+   hcIO_SE2F`, `hCen := cenSU_leZ … co`; `hPb` (`rfl` at `b4SSw`), `hX`, `hRw`, `hk'` discharged). Public premises
+   jointly satisfiable at `R := jZeroRun`. Punch list and open mismatches (M4; J7b-hd1; the five other window fields
+   at `ApSE2`; the tower-rule pin `kr = 7, m2 = 69, wB = 551, lat = rsLat laterV2`) posted 16:38Z.
+
 ## Plan for the next session
 
-1. **Item 2, the dry-run re-run** (not started in Lean; design fixed): `SWDryW` = `J7OthW` (`SBVa.J7WinS` without this
-   lane's eight fields and `hcFirst`, window-system data as parameters, copied from `SWDryO.J7OthS` minus `hrg`, `fams`
-   … `hcIO`) and `toWinF` (fills the eight from `SWDry.vdDry`'s expressions, `hcFirst` an input); a per-block bridge
-   from `BatHcS.hcFirst_SGL` with M4 (`X0 → XwFin (.inr (k, .first))`) as a named premise; `SWDry2` = `vdDry2 :=
-   SWVdF.vdFin (toWinF …)` with `hcIO := SWIoE.hcIO_SE2F`, `cenSU_leZ` (the `FinalCSJ2.cenSU_le2` twin for
-   `SBCz.J7CenOpZ`, `1 ≤ qa`), `dry2_badSUV` (`FinSUV.badSUV_leS` at `b4 := b4SSw …`, `vOC := vOCSE2`, `X := XfS …
-   (PreOCS kc)`). Known pending: co's `hFCen` (FINDING J7b-hd1, ruled (a), J7b), M4 (J7), `hPb` at `b4SSw`.
+1. Re-check `dry2_badSUV` when J7 posts "J7 HCFIRST AT S READY" (M4) and J7b restates co's `hFCen` (J7b-hd1) and the
+   five window fields at `ApSE2`; replace the matching binders.
+2. Pin `kr m2 wB lat` in the dry run to `7, 69, 551, rsLat laterV2` (then `hW`, `hW64` from `WinSWf.hWf_S`/`hW64_S`).
