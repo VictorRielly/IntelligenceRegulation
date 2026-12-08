@@ -1996,3 +1996,54 @@ the union `WinCapJ.w16r2RelH`; `hcRel_SS` (SBFl) reads the window as `IsBUWinRB 
 3. `FstBatS`'s remaining run conjuncts (`hTow` with the tower listings, `wB`, `cnt`, `P.key = some pk`); then post
    "J7 HCFIRST AT S READY".
 4. For J7c: `hwd`, `hwl`, `hopsA`, `hsqA`; for J7b: the remaining D fields.
+
+## Session 31
+
+Merged (only root-import lines conflicted; both sides kept, no existing Lean file changed): `claude/seal-j7c` @
+`98d37c7d6` (SWOutXS, SWNumO), `claude/seal-j7b` @ `8095bf098`, `claude/seal-j8` @ `aecc77042` (InCollRJ, InTreeRJ,
+InEncodeRJ, InCoverGCRJ, BlkSwapRJ). `claude/seal-red`: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `17da97a43` | `JRunSoundClosure/BatWS.lean` | sj7-g65 PASSED (AXIOMS OK 1,818 modules / 58,768 decls, NONVACUITY OK 1,085) | `b1740bc6dc8ffc6930b90b79fe4f43df7e1a5e4888f1248a412c7e925fa0bca6` |
+| `d3e3f4912` | root import of BatWS | built in sj7-g65 | |
+| `c5b2982cd` | `JRunSoundClosure/BatWR.lean` | sj7-g66 PASSED (AXIOMS OK 1,819 modules / 58,778 decls, NONVACUITY OK 1,086) | `aad3e29a80b7f769741f2052b49d97ff761c8f3cdca15e5f41b5749209fc7e7f` |
+| `13cd699ed` | root import of BatWR | built in sj7-g66 | |
+| `f061c9efa` | `JRunSoundClosure/BatSO.lean` | sj7-g67 PASSED (AXIOMS OK 1,820 modules / 58,789 decls, NONVACUITY OK 1,087) | `2a8f72c4a0270049d466edeb208cf793131697be73f5e68c91e04a0e1be3abb9` |
+| `77e6e87df` | root import of BatSO | built in sj7-g67 | |
+
+### Item 1 DONE: the WfS generic window lemmas (`BatWS`, posted 09:56Z)
+
+At S's forest `fS := WdJ.fJ (fun _ => false) h64 key kO domain hs hL hkey` (roots `JRootT`, starts `stT`, keys
+`KsT key kO`) and steps `stpS := stepsF (fun _ => false) (KsT key kO) L (offS kO cIn gO) (WfS cIn gO kr m2 wB lat) hW
+hW64`, for the family `HdisJ.wdB gS g hi` at ANY stage components `gS` and block components `g`: `wdS_ok` (every
+window `WinOK` from `hSok`, `hBok`, the bind cut `hnb`), `hroot_WS`, `he_WS`, `hround_WS`, `hstab_WS`, `hdis_WS`,
+`hRw_WS` (at `bRJ NdI NdO` from per-component `EPot`), `hRbud_WS` (`NdI, NdO ≤ 1048000`), `hcovL_WS` (`RungTr` on the
+rung kinds). J7c's stage windows plug in as `hSok`; the block windows as `hBok`.
+
+### Item 2 (part): `hbh`'s WfS inputs (`BatWR`) and the recorded split (`BatSO`)
+
+* `BatWR`: `WfS_run` (run key reads `wRunJ cIn tl` at offset `0`), **`hokZ_WS`** (header `hdrJ P0 bs k d` with
+  `sqN P0 = cIn`, `|bs| = k < 26`, `BsJ bs` parses into whole steps), `hcM_WS`, **`hWr_WS`** (own range rule; premises
+  `pr.S = 23`, `pr.hdrSq = cIn + 1091·k`, slot squeezes `819`), `hw_cM`, **`hw_WS`** (`156` at the bind's draw counter).
+* `BatSO`: `vSJ_rec`, `towerOps_split`, `abOnly_ab1/2`, **`rec_split`** (`bindHdZ_zJS`'s
+  `hops` with `ab := opsStps (towAb1 …)`, `T := opsStps (towAb2 term)`, `wT := |va| + |vh|`), `bindAb_ab1`,
+  **`rec_splitB`** (`fstZ_zJS`'s `hops` at a header `o`).
+* Checked by reading: S's pass `VSingT.vOCJsTG` is `vSingOCT … (blkOCJT au J …)` and `blkOCJT := jcBlkOCT J (fun _ => 23)
+  V.blockDigest nB (jcSrcOCs J nB d0) (jcTermOCHT …)`, so `RunPassJ.pass_blk` (generic in `J`, `srcOC`, `termOCT`)
+  applies at S unchanged and gives the recorded list in `rec_split`'s form on a decoded block.
+
+Still open for `hbh` at S (facts of S's pass, none a conclusion): the header form `jo.1.1 = hdrJ P0 bs k d` with
+`BsJ bs` (needs S's twin of `CBHdrJ.jcInstS_bSh` at `jPkR lrV2`'s block computation, plus the loop induction gluing the
+earlier blocks; v1 gated this on the pass's output, `GateR`), `pr.hdrSq = cIn + 1091·k` (`hdrJ_sq`), the slot count
+`819` at `jPkR lrV2` (`SBPar.jPkR_slots` gives `shieldSlots`, so v1's `jPk_shape` route applies), `GoodOJ`, `hsh`, the guard `GdBS` from `okr_cnt`/`okr_end`, `pass_blk`'s cut premises `hNB`,
+`hpk`, the fits and `|vSJ| ≤ a₁`.
+
+## Plan for the next session
+
+1. S's twin of `jcInstS_bSh` (block shape `BShJ` at `jPkR lrV2`'s block computation `blkOCJT`), the loop induction to
+   `hdrJ P0 bs k d` on guarded outputs, then `hbh` at S's pass by `bindHdZ_zJS` + `BatWR` + `BatSO` + `pass_blk`.
+2. S's block windows `gBJS` (twin of `WdJ.gBJ` at `jPkR lrV2`; `.rel` at `SBFrR.DSF`; `.bind` at `wK2 … hdBS`;
+   `.first` at `wK2 … rungHdG`) as `BatWS`'s `g`; `hwin`, `GdLen`, `MsgIn`.
+3. `FstBatS`'s run conjuncts (`hTow` with the tower listings, `wB`, `cnt`, `P.key = some pk`); then post
+   "J7 HCFIRST AT S READY"; then J7b's remaining block D fields.
