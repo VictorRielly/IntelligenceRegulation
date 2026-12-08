@@ -1588,3 +1588,46 @@ identified the record of `jVerT` (BatRecJ.frT_rec covers only the block first ru
    then `TailKs.posOK_repPK` at `rep G := chsCenJ () (hdBHS .. (cenOps kJ J)) ((A.bind RbC2).run G)`.
 3. `hBCen` (`SBWz.wCenZ_bnd2`), `hBle` (`hBle2_J`); `hwinCen`/`hchsCen` (`wCenZ_is`/`wCenZ_heads`), `hts`.
 4. `hFCen` outside `XcZ2` (LaterFirstVals, LaterChainFactsG at `Zc`'s trace, `SBVl` roots); then co at S.
+
+## Session 26 (2026-12-08)
+
+Merged `claude/seal-j7` @ `2d219162d`, `claude/seal-red` @ `4fc6ce8c6`, `claude/seal-j7c` @ `1134560cc`,
+`claude/seal-j8` @ `4d270f755`; no conflict; no existing Lean file changed.
+
+### Item 1 (core): the census rule and the parse (`SBZc`, gate sj7b-g55)
+
+* **`nsCen Gm := SWTwB.rsRep sJ ++ SWTwB.rsLat Gm`** (the census chain's squeeze runs), **`WfC ns c := Link.wRuns 0
+  ns c.toNat`** (the census rule; take `WfCen := WfC (nsCen shield3bOutJointGeo.later)`, `offCen := fun _ => 0`),
+  `WfC_pos`, `WfC_le`, `nsCen_pos`; **`stpOK_WfC`** (runs `= ns`, sum `< 2^64` give `StpOK (WfC ns) 0`).
+* `chIdxT_len`; **`rpT_recL`**, **`chainT_recL`**: SBRec's rung/chain records with the lengths kept
+  (`|rounds| = rowVars`, `|gens| = checks`), so the rung BAT draws are `1 + 2·checks` (LaterChainFactsG's form).
+* **`Zc kJ key J root trial ms rs w2 tgt pt gens b2 b3 b4 tl pt2 pt3 gens2 gens3`** (child absorbs ++ `fjStpsC` ++
+  `lStps` W2 ++ `lStps` W3 ++ `bStps`), **`sqLs_Zc`**, **`stpOK_Zc`**, **`parse_Zc`** (`parseR (fun c => WfC .. (c + off
+  (some kJ)))` of its operations IS `Zc` when `off (some kJ) = 0`).
+* **`cenOps_Zc`**: on an accepting `jVerT`, `cenOps kJ J (b, some (x, some z), v) = stpsOps (Zc ..)` at the run's
+  values, with the first rung's run equations (claimBatch, draw, fold, chIdx, source columns), the chain's (W2, W3,
+  BASE), all lengths, and the parse. At S: `geoS`, `sumS` (decide). Premises: public geometry only.
+
+### Item 1 (offsets): `SBZo` (gate sj7b-g56)
+
+`foldOpsT_len`, `fjOps_len`, `bOps_len`; constants `fjN`, `lN s`, **`a2C`** (`8 + fjN + 4`), **`b2aC`, `a3C`,
+`b3aC`, `aBC`, `aPC`** (SBOf.offsets_of_pin's closed forms), **`sHdC`** (`19 + 2·sJ.rowVars + 2·sJ.checks`),
+**`nHC`**; **`cenOps_len`** (`|stpsOps Zc| = nHC` at the shape's lengths); `ord_C` (the bundle's `ho0..ho4`, `h9`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `65522159d` | `JRunSoundClosure/SBZc.lean` | sj7b-g55 PASSED (2,147 source modules; AXIOMS OK 2,063 / 63,120; NONVACUITY OK; also built SBRec's root `9e8897ee8`) | `1b88cd9010315be635f1fb5a3f8dff4a135f41a25fb7527a2e7775ae91f24f57` |
+| `b587c1f05` | root import of SBZc | builds in sj7b-g56 | |
+| `985c640cd` | `JRunSoundClosure/SBZo.lean` | sj7b-g56 PASSED (2,148 source modules; AXIOMS OK; NONVACUITY OK 1,331; also built root `b587c1f05` (SBZc)) | `d79ad82d863d604ee9d74480661873ecd8b62405f11380bde03d6b23f020ef0a` |
+| `3e6b6474a` | root import of SBZo | builds in the next gate (sj7b-g57) | |
+
+## Plan for the next session (co at S, continued)
+
+1. The head guard on accepting runs: `GdBS sHdC (a2C - 1) (nHC ..)` at `cenOps` (RunHd.heads_items at `Zc` under
+   `WfC (nsCen ..)`, `FitJ.stpHeads_length`, take of `liftF` over fitting heads; fits: `R_J = fun _ => false`, absorb
+   lengths fixed except BASE's msg/pads, bounded on acceptance by `SWTwB.okR_base`'s ShR or BASE's guard
+   `p.msg.length = s.width ∧ p.pads.length = s.pads`); then `hdCen = hdBHS` on accepting runs.
+2. `hposE`/`hrep` (key-filtered replay of `jVerT`, `TailKs.posOK_repPK` at `rep G := chsCenJ () (hdBHS ..)`).
+3. `hBCen` (`SBWz.wCenZ_bnd2`), `hBle` (`hBle2_J`), `hwinCen`/`hchsCen` (`wCenZ_is`/`wCenZ_heads`), `hts`.
+4. `hFCen` outside `XcZ2`: LaterChainFactsG at `Zc`'s trace (`pre` = child ++ first-rung trace, `offK := fun _ => 0`,
+   hok2/3/B by `stpOK_right` of `stpOK_Zc`, ha2.. by `SBZo`), the twin's gens/pt = PinR's (same oracle); then co at S.
