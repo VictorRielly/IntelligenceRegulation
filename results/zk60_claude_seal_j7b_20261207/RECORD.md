@@ -1623,6 +1623,8 @@ Merged `claude/seal-j7` @ `2d219162d`, `claude/seal-red` @ `4fc6ce8c6`, `claude/
 
 ## Plan for the next session (co at S, continued)
 
+0. Merge `claude/seal-red` @ `2aaa4c51c` (gated sred-g104: `RedDcI.noTraceC_S`, NoTraceC at S at `PreOCS Lq cfg (kcS ..)`); transfer
+   `hPre_no_trace` (and `hPreW` when posted) to `P2S` by `SBCoT.preOf_P2S`.
 1. The head guard on accepting runs: `GdBS sHdC (a2C - 1) (nHC ..)` at `cenOps` (RunHd.heads_items at `Zc` under
    `WfC (nsCen ..)`, `FitJ.stpHeads_length`, take of `liftF` over fitting heads; fits: `R_J = fun _ => false`, absorb
    lengths fixed except BASE's msg/pads, bounded on acceptance by `SWTwB.okR_base`'s ShR or BASE's guard
