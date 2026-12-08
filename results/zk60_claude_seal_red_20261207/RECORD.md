@@ -2096,3 +2096,69 @@ built by the next gate).
 1. OUT-C's twin at S (item 1 above), then post `nX_OUT` (expected 56; anything over 310 total is FOR VICTOR).
 2. Step (c): S BndI twin at `sInRepTS` with `prob_le_bind` (`nX = 2`), then BndO.
 3. The final theorem with the route-(3) fixed part `fixNX_le`.
+
+## Session 31 (the coordinator's order: OUT-C's twin through the 26 blocks, then (c), then the final theorem)
+
+Merged `claude/seal-j8` (gated sj8-g60..g62): merge commit `aa55e2fea`; the main line was already contained. No `agy/*`
+branch was announced for merge.
+
+### Design for OUT-C (recorded; replaces the session-30 plan's single-split idea)
+
+`hoff_of_split` (one inserted block) does not fit OUT-C: every block of S's block computation (`TwPrim.prj` of
+`TwTerm.blkOCJT` at `auLeaf lrV2OC.oc`, i.e. `BlkRep.jcBlkOC` with `SrcSkip.jcSrcOCs` and the terminal part) RE-ASKS a
+prefix of its own run operations (the source part replays a prefix of `jcPreOps`, `SrcSkip.jcSrcOCs_log`; the terminal
+part's bind replays `jTowerOps`' four absorbs and draws, `TermPos.jcBindBlockOC_eq`), and interleaves tag-keyed Merkle
+queries and `K_open`-keyed tower transcripts. So the log is accounted ENTRY BY ENTRY and the accounts compose along
+binds (`PosCh`): every entry is a non-link, an already-logged query, an on-chain link, or one of `nX` counted positions.
+The run-transcript calls are on-chain relative to a global operation sequence `W` (at the twin: its output prefix) once
+`W`'s items begin the realized items (`hW`).
+
+Twin design (next session): a guarded `jcBlkOC` (before a block: `|pre| ≤ nB j` and the asked sequence plus
+`stage ++ pre` stays paddable to OUT-C's header count and squeeze count with every operation fitting; after the terminal
+part: the same for the tower operations), stopping on failure with output `asked ++ pad ++ padD`-part (so `asked` is a
+prefix of the output and the output has `RtGood`), the final decode by `posOC` and `decOutS`, output `asked ++` OUT-C's
+part steps on the decoded segment when its shape holds. Counted positions: the position tags only, `2 + 26·2 + 2 = 56`.
+
+### Gated sred-g50: `PosCh.lean`, `KeyFrS.lean`
+
+Gate sred-g50 PASSED (NONVACUITY OK, AXIOMS OK incl. J4/J5 corpus checks; output SHA-256
+`95d051ade268944adc81850b9b9427f446878d090588eae9261248c6149f68d1`; it also built root import `8274845d0`), commit
+`d36dc4fad`, root import `883b32094` (built by the next gate).
+
+- `PosCh` (generic, then `chainEncB`): `OkE`, **`PosC`**, `posC_nil`, `posC_mono`, `posC_count`, **`posC_append`**,
+  `TrpC`, `trpC_ret`, `trpC_mono`, **`trpC_bind`**; **`hoff_of_posC`** (THE MULTI-BLOCK SPLIT LEMMA: `PosC nX` of the
+  replay's log after the adversary's at every oracle gives `hoff` of `FDoomK.FirstKind.prob_le_bind` at `nX`); `preW`,
+  `AtW`, `atW_mono`, `preW_log_succ`, `preW_run_succ`, `preW_log_chain`; **`jcNewOC_trpC`**, **`jOpsOC_trpC`**,
+  **`jOpsOC_trpC'`**, **`reask_trpC`** (source part / bind), **`keys_trpC`** (keyed outside the run key),
+  `count_trpC` (position tag). Fixture: `FDoomB.fxRBad` meets `PosC 1` (hoff at 1); failure control: not `PosC 0`
+  (via `fx_rc_fail`).
+- `KeyFrS`: `ebind_keysQ`, `qvBnd_keysQ`, `qvRestore_keysQ`, `outReadOC_keysQ`, `decOpensOC_keysQ`, `decJOutOC_keysQ`,
+  `expandOutOCR_keysQ`, **`decodeOutOC_keysQ`**, `decodeJBlockOCA_keysQ`, **`decFrameOCA_keysQ`**, `tagK_ne`; at S
+  **`decFrS_keysQ`**, **`decOutS_keysQ`**, **`stageK_ne`**, `decFrS_ldec_none`, `decOutS_ldec_none`.
+
+Audit ("at S" = S's actual objects): `decFrS_*` at `decFrameOCA lrV2OC (cfg.pubAt s)` (the S pass `vOCS`'s frame
+decoder), `decOutS_*` at `DecOutS.decOutS` (`lrV2OC`), keys `cfg.P₀.stageTag` / `cfg.key` (`keySepS`). No v1 object.
+No premise carries a conclusion; nothing FOR VICTOR (constant unchanged: `FixNXS.fixNX_le`, `nX_OUT = 56` expected).
+
+### Status of the brief's items
+
+1. OUT-C's twin: split lemma DONE (`hoff_of_posC`); key lemmas DONE for the frame decoder and `decOutS`; NOT yet: the
+   terminal part's keys (the bind's anchor and the plan digest under `some K_open`: `TailKs.jOpsOC_allQ_key`; the tower
+   tail at S, i.e. `firstOCTA lrV2OC`'s `repT` = `jcFirstReplayOCT (auLeaf lrV2OC.oc)` and `jcLaterChainOCT`: every
+   query at `some K_open` (= `blockKey`, pinned `jV1OpeningTranscript`) or a tower tag key (pinned
+   `jV2TowerTags`), needing a key-preservation invariant on the batch transcripts, about 300 lines), the guarded twin,
+   its agreement on accepting runs, and the S instantiation (`nX = 56`).
+2. Step (c): NOT started. The coordinator asked (P2 batch-1 review): state S's IN-C opening-failure bound so that it
+   applies to `SWOpen.StInOpenFailG` at `cxS` (or a one-line bridge), and post its name and type for the privacy lane.
+3. Final theorem: NOT restated (waits on (c)).
+
+## Plan for the next session (replaces the session-30 plan)
+
+0. Root import of `PosCh`, `KeyFrS` is committed; the next gate builds it.
+1. Terminal-part keys at S (anchor, plan digest, tower tail with the batch-key invariant), then the guarded OUT-C twin
+   (`PosCh` triples per block: stage `jOpsOC_trpC'`, source `reask_trpC`, frame `jOpsOC_trpC'`, terminal part = bind
+   `reask_trpC` + keys, tower `jOpsOC_trpC'`; decoders `keys_trpC`; position tags `count_trpC 2`), its agreement on
+   accepting runs, S instantiation, post `nX_OUT = 56` (anything over 310 total is FOR VICTOR).
+2. Step (c) with the coordinator's addition: S's IN-C opening-failure bound stated at `SWOpen.StInOpenFailG … cxS`
+   (Neon's `hSide`/`εS`), name and type posted on the log; then BndO.
+3. The final theorem with `fixNX_le`.
