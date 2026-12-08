@@ -1869,3 +1869,68 @@ The v1 chain under `BatTwG.batTow_JG` was twinned file by file; every v1 object 
    "J7 HCFIRST AT S READY".
 2. Window system: generic lemmas at `WfS` (hroot, he, hround, hstab, hdis, hRw, hRbud, hcovL), the tower kinds'
    `WinOK`, `IsStSDWin` for J7c, and J7b's D fields (log 08:43Z).
+
+## Session 29
+
+Merged (no conflicts, no existing Lean file changed): `claude/seal-j7c` @ `adb2a491e` (SWOutA-SWOutF), `claude/seal-j7b`
+@ `4afe4f172` (SBHg, SBIs), `claude/seal-red` @ `ba906d3ee` (already contained). `claude/seal-j8`: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `640e5c8cc` | `JRunSoundClosure/BatSI.lean` | sj7-g61 PASSED (AXIOMS OK 1,787 modules / 58,297 decls, NONVACUITY OK 1,054) | `72c03468f55d1f3fb32bba8bf5a3e33c1f6e250cda6d66dd4d92daeb3ffd998f` |
+| `17609b8e7` | root import of BatSI | built in sj7-g61 | |
+| `4dd3aa08c` | `JRunSoundClosure/BatSW.lean` | sj7-g62 PASSED (AXIOMS OK 1,788 modules / 58,307 decls, NONVACUITY OK 1,055) | `5844b79777d7eb5cceaa9e57774c21562653162f3028b17bed94defca7a8bbf7` |
+| `275cfeba4` | root import of BatSW | built in sj7-g62 | |
+| `a0d581b99` | `JRunSoundClosure/BatSG.lean` | sj7-g63 PASSED (AXIOMS OK 1,789 modules / 58,315 decls, NONVACUITY OK 1,056) | `6dae57a3b15dd91434cf3ddca1bc00ef5b6ed0fa1ba67bfbcce43628caadff53` |
+| `b51ffb95d` | root import of BatSG | built in sj7-g63 | |
+
+### Item 1: `hcFirst_fldSGS`'s premises at S's objects (part)
+
+DISCHARGED (no premise left, at `b4 := SBLs.b4SSw ..`, `P := BatSI.jSegS ..`):
+
+* `hn'` — `BatSI.hn'_S` via `towerClaims_len_shield`: the code's `siteClaims` guards fix the A and H claim counts
+  (`111`, `44`), so every `JAccWG` acceptance has exactly `156 = wT` tower claims.
+* `hcode` — `BatSI.hcodeS` / `hcodeS_radius`: the first rung's encoder at `jSegS`'s A shape is `jcEncKJ`; `ExtCode`
+  against `jcEncGJ` for `2e < 2^21 − (2^20 + 274)`, in particular at the installed radius `524150`. The premise is a
+  property of the installed code only (the "no discharge lemma, v1 included" point is closed).
+* `htie` — `BatSI.htieS` from `BatRS.jcRJS_tie` and `SBInst.b4S_hcs`, at `RD := jcRJS (cfg.pubAt sJ).tags Lq h64 21 21
+  42 (fun j => j) (jSegS ..).G.k 76 e Q` (posted to the reduction lane and J7b as the instance hcFirst needs).
+* `FstBatS`'s static conjuncts — `BatSG.jSegS_geo` (all geometry conjuncts, `2502 ≤ rA`, `2604 ≤ rH`),
+  `BatSG.jSegS_cfg` (`C.kOpen`, `C.later`, `C.allowZero`, `wT = 156`), `BatSG.bat_len_shield` (`wT = |va| + |vh|` on
+  every acceptance).
+
+S's `JSegP`: `jSegS key kO n cnt m2 wB` with `G := blockFirstGeometry kO n` (what `blockVerifierR` installs),
+`wT = 156`, `Gg := laterV2`, `zB = z = true`. Final instance: `key := cfg.key`, `kO := (cfg.pubAt sJ).blockKey`,
+`n := (cfg.pubAt sJ).nttLog`, `m2 := idxCnt 275 275`; `cnt` and `wB` are fixed by the window system (`cnt` is the
+block counter after the bind; `wB = 1 + 2·|cols|` needs the decoded rung's column count, a decoder fact).
+
+STILL OPEN (window-dependent, item 2): `hwT`, `hwB`, `hshT`, `hshB`, `hwin`, `hgl` (`GdLen`), `hbh` (`BindHdZ`),
+`hmsg` (`MsgIn`), and `FstBatS`'s run conjuncts (`o`, the bind heads at `Z`, the message chain, `P.key = some pk`,
+the counter `cnt`, the decoder's rung, `wB`, `hd1`, the fits, the tower root, `hTow : TowVR → TowHd` with the tower
+listings). Not "J7 HCFIRST AT S READY".
+
+### Item 2 (started): the tower kinds' `WinOK` at S's first rung (`BatSW`)
+
+`bindW_famS` (bind window's family at `jfJLG` via `BatRJ.hdat_forestG`), `winOK_bindJS`, `bindW_stabS`,
+`errR_jfJLG_le`, `errB_jfJLG_le`, **`winOK_ctJS`**, **`winOK_bindVS`** (twins of `TwOkJ.winOK_ctJ` / `winOK_bindV` at
+`jfJLG`; the round / cap lemmas `BindWin.bindW_round`, `bindW_e`, `CBTw.winOK_ct` are generic in the first rung and
+apply unchanged). The later-rungs window `TwOkJ.winOK_ljV` is generic in `J` (no twin needed).
+
+### Window design note for the bind window at S (next session)
+
+The bind window is `WdTwJ.wK2 cB key off Wf (bindCs jI) [⟨a₁, R₁, errB⟩] ε sHdB (a₁ − 1) hdB` (so `hwB` is `wK2_is`).
+Choose `hdB a := ` the forest items of `nHeads (fun _ => false) L key 0 (Zh (fk a) ++ ownStps pr (fk a) ++ (bindAb ++
+[.sq 156]))` with `Zh := CBHdrJ.zhJ ..` (whole-step parse, ruling J7-24 (a)); then `BindHdZ` (`hbh`) holds by
+construction with `Y := bindAb ++ [.sq 156]`, `r := []`, `zJ_ok` gives `StpOK`, and `HdShape` / heads bound come from
+the item count (`a₁ − 1` entries before the draw). Needs: `NItB → ItF` membership (keys outside `KsT` except the run
+key; fits at `Rm := false`), `hw : WfS (sqN vSJ + 0) = 156` (the rule at the bind's draw counter), `CBHdrJ.whole_ok`'s inputs (`GoodOJ`, the slot-shape equation `hsh`, the rule reading `hWr` from `pr.hdrSq`,
+the header parse `Zh` with `hZh` / `hokZ`) at S's accepted outputs (J7b's `hdecS_bi` / `hsqS_bi` give the decode side).
+
+## Plan for the next session
+
+1. The bind window at S per the design note: `hdB`, `hbh`, `hwB`, `hshB`, heads bound; then `GdLen` (`hgl`) and
+   `MsgIn` (`hmsg`).
+2. The first-rung window at S (`hwT`, `hshT`, heads `rungHdG` at `jSegS`), `hwin`/`chs` with the run root listing
+   and the tower listings (`hTow : TowVR → TowHd`, `hTwF`/`hTwL`).
+3. `FstBatS`'s run conjuncts; then post "J7 HCFIRST AT S READY".
+4. For J7c: `hwd` (`IsStSDWin`), `hwl` (`IsStLkWin`), `hopsA`, `hsqA` at their 08:32Z arguments; J7b's D fields.
