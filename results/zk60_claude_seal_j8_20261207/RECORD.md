@@ -3197,3 +3197,106 @@ Pieces of `QLBlock.blockStageOC`, in order, with the route for each:
 1. Items 1-4 above, in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 43: `56fea9e28` + `82445b741` (sj8-g111); `e92e6fb18` + `3b00f8060` (sj8-g112).
+
+## Session 44
+
+Rulings in force (coordinator, 2026-12-08): as in session 43 (discharge `JDeployedSqueezeFreshSR` through
+`FreshLogJ.squeezeFreshSR_of_log`; the domain pin and the run-key separation from the plane, stage, tower and joint tag
+keys, `K_open` and `K_joint` are public configuration facts; completeness `≤ 2^-40`). Coordinator message (about
+15:41Z): reuse the reduction lane's key-separation statement for the pins. Main line merged at start (already up to
+date).
+
+### Item 1 (brief): the block stage premise `hblk` DISCHARGED (gate sj8-g113)
+
+sj8-g113 PASSED (1,849 source modules, AXIOMS OK 1,765 / 58,358, NONVACUITY OK 1,032; zk_sj8-g113.out SHA-256
+`9859b17222dc6a66…`): `ce33038c3` + root `072c14fd4`; `git diff` empty.
+
+* `FreshKeyJ` (generic): **`KO k G Q x`** (no squeeze under `k` at `G`, and `Q` of the value), `OQJ`, composition
+  (`ko_bind`, `ko_obind`, `ko_jcOBind`, `ko_jcOGuard`), `ko_allQ` (keys of a set excluding `k`), `ko_of_repP` (a
+  `SrcSkip.RepP` replay from a transcript keyed outside `k` keeps its key); primitives keeping the key (`ko_jOpsOC`,
+  `ko_jcAbOC`, `ko_jcSqOC`, `ko_jcChFp2OC`, `ko_jcDrawFieldOC`, `ko_jcAdvanceOC`, `ko_jcFoldRoundsOC`, `ko_jcChIdxOC`,
+  `ko_jcDrawsOC`, `ko_jcNewOC`, `ko_jcFirstT0OC`, `ko_jcContextOC`); Merkle checks at the roles' tag keys
+  (`authOC_keysQ`, `oldColsOC_keysQ`, `laterColsOC_keysQ`, `baseColsOC_keysQ`, leaf rule generic: `hlo` in the
+  `KeyTailS.firstDecodeOC_keysQ` form); the verifier's rungs under `some K_open`: **`ko_firstBlockReplayOC`**,
+  **`ko_replayOC`**, `ko_verifyBaseOC`, **`ko_laterChainOC`**.
+* `FreshKeyPJ` (prover-only parts, D109 leaf for the commitments): `ko_makeRoundOC`, `ko_makeRoundsOC`,
+  `ko_replayFoldOC`, **`ko_proveMaskedFoldOC`** (generic in its start), **`ko_blockStartOC`**, `ko_laterStartOC`,
+  `ko_commitSourceOC`, `ko_afterSwitchOC`, **`ko_proveLaterOC`**, `ko_proveBaseLineOC`, **`ko_proveSuffixOC`**,
+  `packOCR_keysQ`, **`ko_firstEncodeOC`**, **`ko_decTowerOC`**.
+* `FreshTowerJ`: DiscU / DiscX composition (`discU_bind_ko`, `discU_obind_ko`, `discU_jcOBind_ko`, `discU_obindX`,
+  `discU_shift`, `discX_jcOBind_free`, `discX_jcOBind`, `discU_of_repP`); the bind on the run transcript
+  **`discX_jcBindBlockOC`** (exactly `|va| + |vh|`) and **`discU_jcBindBlockOC`** (below it, whatever it returns);
+  **`discX_towerVerifyOC`**, **`discU_towerVerifyOC`**, **`discU_produceBlockTowerOC`** (the prover's own bind and its
+  inner verifier re-run from the SAME outer transcript draw the same; all else under `some K_open` and tag keys);
+  **`discU_towerOpenOC`** (below `|va| + |vh|`), **`discX_towerStepOC`** (exactly `|csA| + |csH|`),
+  `openingInput_lenJ` (the opening input's value lists have `|csA| + |csH|` entries), `splitLast_len`.
+* `FreshBlkJ`: **`disc_blockStageOC`** (the block stage model disciplined from its start transcript to its ending, at
+  EVERY sample, when the stage tag's leaf and node keys, the tower tags' keys and `some K_open` differ from `k`);
+  `disc_blockStageS` (S's configuration and honest sample); **`disc_stateAtS_full`**: the tag-free state at S's
+  objects is `Disc k G 0 0` at every oracle, coins and cursor with BOTH stage premises discharged; remaining premises:
+  the domain pin and the key separations (item 2).
+
+**Tower fork check: no FINDING.** The prover's tower draws `|claims.a| + |claims.h|` on the run transcript (its bind
+and its inner verifier re-run, both from `afterMask`); the opener refuses unless the claims' values are `va`, `vh`; the
+opening input's lists have `|csA| + |csH|` entries, which is what the verifier's step draws (`splitLast` keeps all but
+the balance, then `++ [0]`).
+
+Hazards met (for the rules file): (1) a closing proof `oq_some hr` where the goal's triple `(r.1, sum.add (r.1.mul t),
+r.2)` met `r.2` under the same head `Prod.snd` hit KERNEL deep recursion (about 21 GiB): the kernel compared `r` with
+the triple by eta and unfolded the `Fp2` arithmetic; fix: state the post-condition through `P r.2.2` with `P` a
+transcript predicate (`oq_triple`); (2) `cases ha` on `some X = some a` with `X` a big tuple timed out at whnf; use
+`Option.some.inj` rewriting; (3) `disc_bindT` / `disc_bind_free` substitute the run (`A.run G`) into every later goal;
+after three nested squeezes the slot fork's elaboration timed out at whnf; use the variable forms `disc_bindV` /
+`disc_bind_freeV` (continuation at every value); (4) `QLBlock` uses `OwnedBlock`'s private `liftLocal`, not
+`OwnedEndpoints`' (`FreshIncJ.liftLocalJ_ok` does not apply; `liftLocalB_ok`, `eC_liftLocalB`).
+
+### Interfaces published (gated sj8-g113)
+
+* `ZK60.Lib.SegmentRun.JHonest.FreshBlkJ.disc_blockStageOC` (file `JHonest/FreshBlkJ.lean`).
+* `ZK60.Lib.SegmentRun.JHonest.FreshBlkJ.disc_stateAtS_full` (file `JHonest/FreshBlkJ.lean`).
+* `ZK60.Lib.SegmentRun.JHonest.FreshKeyJ.KO` and the rung lemmas (file `JHonest/FreshKeyJ.lean`).
+
+### Item 2 (brief): the pins structure (gate sj8-g114)
+
+sj8-g114 PASSED (1,850 source modules, AXIOMS OK 1,766 / 58,375, NONVACUITY OK 1,033; zk_sj8-g114.out SHA-256
+`123529aa7d21faea…`): `e5906f3d5` + root `bfeb393c1`; `git diff` empty.
+
+* `FreshPinsJ`: **`JFreshPinsS cfg v k`** (fields: `domain` `(startMsg cfg.domain).length ≠ 47`; the input plane tag's
+  leaf and node keys; the stage tag's leaf and node keys and the tower tags' keys (`RoleK`, so column keys too) and
+  `some K_open` at `shieldConfigR lrV2 (instS cfg ⟨cfg.hdr, x, v⟩)` for every statement root `x`; all `≠ k`);
+  **`jFreshPinsS_of`**: at every `cfg : JDeployedConfigS` and `k := cfg.key` every KEY field HOLDS (from `cfg.hkeys`
+  through the gated `FarDepSJ.keySepS` and `KeyTailS.twK_ne_key`); only the domain pin is a premise (an accepted
+  public pin); **`disc_stateAtS_pins`**, **`disc_stateAtS_key`** (at `cfg.key`, only the domain pin remains).
+* `K_joint` is not in the list: the state's model asks the joint commitment only as tree queries under the tower tags'
+  keys (`FreshStartJ.logBelow_jointCommitOC`); no joint transcript appears.
+* Coordinator message (reuse the reduction lane's key separation): the reduction lane's `NoTrJk.keySepJS` separates the
+  tags from the JOINT key `some cfg.P0.jointKey`; J8 needs the RUN key `cfg.key`, for which the gated
+  `FarDepSJ.keySepS` and `KeyTailS.twK_ne_key` already exist (statement-free, from `cfg.hkeys`); no key separation is
+  proved again here.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 44 | `FreshKeyJ` (368), `FreshKeyPJ` (265), `FreshTowerJ` (429), `FreshBlkJ` (279), `FreshPinsJ` (124) | 1,465 freshness | 4,966 freshness |
+
+### What remains for "J8 COMPLETENESS DONE"
+
+1. **Item 3, per-site models** (`M c kind idx cs` for `FreshLogJ.squeezeFreshSR_of_log`): for each cursor (`inC`, `block k`,
+   `outC`), site kind and index, a query model whose run is `deployedCtxSR` (`hrun`: `siteCR lrV2 P t0 c kind idx`'s
+   `trOf`/`prevOf` at the run's state, through `stateAtS_run`) and whose log is below the site transcript's counter
+   (`hlog`: `disc_stateAtS_key` for the prefix up to the cursor, then the stage prefix up to the site, from the same
+   pieces: slot loop prefixes `discX_proveLoopOC`/`discX_jcStSlotsLoopOC` up to slot `s`, the mask, the openings, the
+   tower; plus the query budget `|log| < 2^64` from the pieces' `Bounded` lemmas). Site counts: IN-C 3 / 39,321 / 4 /
+   146 / 146 / 13 / 0, block 0 / 0 / 23 / 146 / 146 / 4 / 1, OUT-C (see `InstalledCover28.cursorSiteCounts`). The
+   extractors `InCollRJ.inSiteCR`, `BlkSitesRJ.blkSiteAR`, `OutCollRJ.outSiteCR` name the sites; read their `trOf` first.
+   Estimate 2,500-5,500 lines (the largest remaining piece).
+2. **Item 4**: restate `jDeployedSV_completeJ` with `JDeployedSqueezeFreshSR` discharged (via
+   `squeezeFreshSR_of_log` at `k := cfg.key`); classified final premise list (expected: the domain pin, the run's
+   public validity facts, the coins' law); each shown satisfiable at `admRunS`; NV; then post "J8 COMPLETENESS DONE".
+
+### Plan (after session 44)
+
+1. Items 1-2 of "What remains", in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 44: `ce33038c3` + `072c14fd4` (sj8-g113); `e5906f3d5` + `bfeb393c1` (sj8-g114).
