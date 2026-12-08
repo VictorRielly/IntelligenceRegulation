@@ -1599,6 +1599,11 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatST
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSD
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSF1
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunGBSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BundleSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinASJ
@@ -1685,6 +1690,12 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWLog
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWNum
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInCS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInCL
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutA
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutC
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutD
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutE
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1779,6 +1790,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnIcS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnCvS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnClS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnIS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnISp
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KcS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KcSB
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkBalTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointRecTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointSiteTrueJ
@@ -1810,3 +1824,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.HAccSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.TraceStateRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverHelpRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SlotSwapRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InSwapRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InDetSJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InSlotCoverRJ
