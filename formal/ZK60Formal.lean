@@ -1719,6 +1719,13 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutCvF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutXSF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutSdS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSOut
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDecO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWRbrA
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWRbrB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWRbrI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSOk
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSIn
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSRb
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1871,6 +1878,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGd
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatFz
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWn
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWd
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDTr
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDSv
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDFz
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
@@ -1884,3 +1894,10 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnAlOS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnClOS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOXS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOutBS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBC0
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLwW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCw
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCo
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCa
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkEncodeRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ

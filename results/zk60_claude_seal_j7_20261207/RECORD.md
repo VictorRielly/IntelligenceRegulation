@@ -2172,3 +2172,54 @@ accepting verifier's claims: a fact of S's pass to prove next, not a premise).
 2. `gBJS k := gRunS … (DSF …) (gT k)` at S's per-block objects with `gT k .bind := wK2 … hdBS` (constants from
    `BatGd.consts_S`) and `gT k .first := wK2 … rungHdG`; `hBok` for `BatWS.wdS_ok`; then `hwin`, `GdLen`, `MsgIn`.
 3. `FstBatS`'s run conjuncts (`hTow`, `wB`, `cnt`, `P.key = some pk`), "J7 HCFIRST AT S READY", J7b's D fields.
+
+## Session 34
+
+Merged (only root-import lines conflicted; both sides kept, no existing Lean file changed): `claude/seal-red` @
+`6957ae35d` (OpnOS, SideFitS3, OpnOLg), `claude/seal-j7b` @ `3791367af` (SBVa), `claude/seal-j8` @ `7c7f32b2c`
+(BlkFactsSJ). `claude/seal-j7c`, the main line: nothing new.
+
+Disk: the first two single-file checks (sj7-c34a, sj7-c34b) were REFUSED by the guard (VM volume 39.9 GiB < 40 GiB
+floor, about 12:17Z-12:52Z); space returned about 13:04Z and work resumed.
+
+Ruling on J7b's FINDING J7b-cen1, option (a), acknowledged: the block LATER windows use their own window domain,
+`dW := ascii firstOpeningProfile`, `kB := some kO` (the tower root, `Tr.newTagged (ascii firstOpeningProfile) kO`), with
+`hLW : (startMsg dW).length ≤ L` used only for `IsLWinK2`; `gBJS` puts `gT k .later` there (v1's `gBJ` already roots
+`.later` at `JRootT.tower`). The joint census window is J7b's (`dW := ascii jointOpening`, `kB := some kJ`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `53a872820` | `JRunSoundClosure/RDTr.lean`, `RDSv.lean`, `RDFz.lean` | sj7-g75 PASSED (AXIOMS OK 1,855 modules / 59,316 decls, NONVACUITY OK 1,122) | `da83d1191235ee1a3a50c4cf408ee5f1c62bf2655bfda36e17faa0efda4df6a5` |
+| `a0c7eb2c3` | root imports of RDTr, RDSv, RDFz | built in sj7-g75 | |
+
+### Item 1 DONE: the replay's tower values are the acceptance's claim values (`RDTr`, `RDSv`, `RDFz`)
+
+* `RDTr` (generic): **`RecT T0 Qt`**, the recording pass's paired record WITH the transcript each decoded block ran at
+  (`runOps T0 opsK`); **`spLoopF_recT`**, **`vSingOCF_recT`**, **`vOCJsTG_recT`**: the pass's transcript stays
+  `runOps (Tr.newKeyed domain key)` of its operations when no cap drops an operation (block computations leave `runOps t
+  zo`; the IN-C cap `hin`).
+* `RDSv`: **`jcBlkOC_runT`** (a block computation with at most `2 + nB j` operations drops none), **`jcSrcOC_acc`** (on
+  `JAccWG` at `((hdr, fr.2), fr.1)`, the source part at `fr` and `runOps … hdr` returns `acc.claims.a.map value`,
+  `acc.claims.h.map value ++ [0]`: the J and W16R2 slot loops agree by `jBlockVerifyG_ok`, the claims by
+  `towerStepG`'s split/balance/`srcEval`), `QtS`, **`blkS_opsT`** (S's decoded blocks: `1553` operations, so no cap
+  drops one; `156` values), **`vOCS_recT`**, **`vOCS_accOps`**: on block `k`'s acceptance at its recorded output
+  (header length `hdrLenS k`) the per-block operations carry the acceptance's values.
+* `RDFz`: **`recA_S`**, **`fstZ_SAc`** (`BatFz.fstZ_SA` with `o.va = acc.claims.a.map value`, `o.vh =
+  acc.claims.h.map value ++ [0]`), **`fstHdr_SA`**: at every run header `o` with the recorded output, its roots and the
+  acceptance's values: `i0J (prMS …) o = aM + 2·23 + 73`, the claims conjuncts `acc.claims.a.map value = o.va`,
+  `acc.claims.h.map value ++ [0] = o.vh`, `156 = |o.va| + |o.vh|` (`P.wT`), the roots, the bind-heads conjunct. Such an
+  `o` exists at any `prevA`, source and rung (`BatFz.jhdR`).
+* New named premise: `hsE : bi.jp.srcEval = (jpS cfg sJ k).srcEval` (value equation of the instance, `rfl` at
+  `b4SS`, like `hP`/`hsA`/`hsH`). `RDFz` fixes the block instance's source type to `BlockSrc` (S's).
+
+## Plan for the next session
+
+1. `FstBatS`'s run conjuncts at `o := ⟨bi.A.run G, roots, acc values, …, src, rung⟩`: `aT = 10`, `a₃ := 9 + n2J P o +
+   P.wB`, `mapShieldClaims … = some o.src` (choose `o.src` from the acceptance), the rung from `decodeTower` (choose
+   `o.rung` as the decoded first-rung proof), `wB = 1 + 2·|o.rung.cols|`, `cnt`, `P.key = some pk`, `hTow` with the
+   tower listings.
+2. `gBJS k := BatWn.gRunS … (SBFrR.DSF …) (gT k)` at `prMS cfg sJ k k.2 (jpS cfg sJ k) rfl`, `kB := cfg.key`,
+   `jpos := 9` (J7b's `blockSchedXR4 … 9`); IO at `SBIf.ioSchS` (check `gRunS`'s `ioDS` against it; generalize `.io`
+   like `.rel` if they differ); `gT k .bind := wK2 … hdBS`, `.first := wK2 … rungHdG`, `.later` at `dW := ascii
+   firstOpeningProfile`, `kB := some kO` (ruling J7b-cen1 (a)); then `hwin`, `GdLen`, `MsgIn`.
+3. "J7 HCFIRST AT S READY"; then the six window fields for J7b's `vdSS3wS` and its block D fields.
