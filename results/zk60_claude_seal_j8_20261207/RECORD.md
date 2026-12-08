@@ -3365,3 +3365,85 @@ No FINDING. Hazard met: `List.Chain` / `List.chain_cons` are unknown in this Mat
 1. "What remains" items 1-3 in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 45: `30d8ac8d9` + `a24c47eee` (sj8-g115); `af7500cdb` + `b943ac510` (sj8-g116).
+
+## Session 46
+
+Rulings in force (coordinator, 2026-12-08): discharge `JDeployedSqueezeFreshSR` via FreshLogJ; public pins are
+configuration facts (`cfg.key.isSome` among them); completeness `≤ 2^-40`. Main line merged at start (already up to
+date).
+
+### Item 1 (brief): `siteAtS` (gate sj8-g117)
+
+sj8-g117 PASSED (1,854 source modules, AXIOMS OK 1,770 / 58,445, NONVACUITY OK 1,037; zk_sj8-g117.out SHA-256
+`8edb22888b272fda…`): `f05e45b2c` + root `5ec13058a`; `git diff` empty.
+
+* `SiteAtJ`: **`stateAtSI_bounded`** (the tag-free state at S, behind the irreducible wrapper `stateAtSI`, asks at most `stateBudgetS = 267,350,277` queries: plane
+  `2^11 + 2^11` through `QLTop.pPlaneOC` (the irreducible wrapper: `planeTreeOC_bounded` directly timed out at whnf),
+  start `1 + 8`, token tree `2^11 + 2^11`, then `stateAtJTF_boundedS` at an abstract configuration with J's stage
+  budgets and the honest rows `41 / 76 / 6` (`sampleD_rows`, through `QLJInst.jRows`, `jPinned`));
+  `anchorS F cs c` (the plane tree only to name the statement root `x`, then the state, then `F cs x st`), `siteS`
+  (an anchor then draws, `SiteTailJ.anchorTail`); **`anchorS_run`**, **`siteS_run`** (F at S's root `(dStmtS ..).inRoot`
+  and the v2 run's state `traceStateAtRC lrV2` at S's objects), **`disc_anchorS`** / **`disc_siteS`** (from counter `0`
+  at `cfg.key`, F disciplined from the state's counter at the run's state; only the domain pin),
+  **`siteS_key`** (F keeps the state's key; `cfg.key.isSome` pin, `SiteKeyJ.stateKeyS`), **`siteS_budget`** (F and
+  the draw count below `2^40`), `noneS` (sites whose extractor names nothing), `pairE_map`;
+* **`SiteOkS c kind idx M`** (the four obligations of `SiteTailJ.squeezeFreshSR_of_disc` at the run key),
+  **`squeezeFreshSR_of_siteOk`** (`JDeployedSqueezeFreshSR` from one model per site), `siteOk_noneS`,
+  **`siteOk_siteS`**.
+
+Hazard met: `planeTreeOC_bounded` and implicit `_` arguments for the sample (`sampleD ..`) send the unifier into whnf
+of the honest sample (timeout / maximum recursion); use `QLTop.pPlaneOC` and pass configuration, `bad` and sample
+explicitly.
+Hazard met (for the rules file): an `OC.Bounded` fact about `TagFreeStateSJ.stateAtS` (or any model holding a `2^11`
+leaf tree) cannot be matched against a goal, even an identical one: `apply` of the proved bound timed out at whnf, and
+a hypothesis of that type made the declaration time out (`OC.Bounded` is recursive; the unifier unfolds it into the
+trees). Fix: irreducible wrappers (`stateAtSI`, `anchorS`, `SiteInHeadJ.inBaseOC`), as the privacy lane's
+`QLTop.pPlaneOC` / `pTraceOC`; and close the composed bound with `refine` holes (configuration, `bad`, sample taken
+from the goal, never re-elaborated).
+
+### Item 2 (brief), first anchor: the IN-C head base, kind 5 (gate sj8-g118)
+
+sj8-g118 PASSED (1,855 source modules, AXIOMS OK 1,771 / 58,463, NONVACUITY OK 1,038; zk_sj8-g118.out SHA-256
+`3eea9fd24d19e582…`): `a78e87f7d`; `git diff` empty; root `1218f4613` (import line only) builds at the next gate.
+
+* `SiteInHeadJ`: `inBaseOC` (the `A` and `M` trees, then one replay of the bind and head absorbs from the state;
+  irreducible), **`inBaseOC_run`** (at every `P0`, oracle-free configuration `shieldConfigR lrV2 P0` kept abstract: the
+  head base `InSitesRJ.inHeadBaseTrR lrV2 (instG P0 G)`; closed by `algorithmsR_inc`, `rootOf_mask` and
+  `dsimp only [incRoots, inEnteredState, slotCore, incShape]` before `rfl`: a bare `rfl` timed out unfolding
+  `rootOfR`), **`disc_inBaseOC`** (absorbs only; stage tag keys `≠ k`), `inBaseOC_key`, `inBaseOC_bounded`
+  (`inBaseB`: `A` tree depth `14`, mask depth `12`, `8` absorbs); `inBaseF` at S; `pairE_inAlpha`; **`inAlpha_run`**
+  (the 15-draw prefix context equals the `(2 + idx)`-draw one, `challengeFp2Vec_getD_eq_squeeze`);
+  **`inAlphaSiteOk`**: each of the 13 IN-C kind-5 sites has a model meeting `SiteOkS` (pins: domain, `cfg.key.isSome`).
+* Bad-set check (brief): no FINDING. Every site's `bad` reads only its pre-context value and configuration fields:
+  `incAlphaBadAt` (statement, embedding digest), `lineBad`, `{0}`, `{0, 1}`, the collision singleton,
+  `blkAlphaBadJ` (statement), `outcAlphaChunkAt` (`γ`); `incAlphaBadAt_dInst` is `rfl` (no oracle).
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 46 | `SiteAtJ` (406), `SiteInHeadJ` (249) | 655 freshness | 6,195 freshness |
+
+### What remains for "J8 COMPLETENESS DONE"
+
+1. **Per-site models** via `SiteAtJ.siteOk_siteS` (anchor `F`: run, discipline from the state's counter, key, bound)
+   or `siteOk_noneS` (extractor names nothing), then `squeezeFreshSR_of_siteOk`. Done: IN-C kind 5 (13 sites).
+   Remaining, in order of reuse:
+   * `noneS` sites (no model work, only `pairE .. = none` by unfolding): IN-C kind 1 indices `≥ 32781`, IN-C/block/OUT-C
+     kind 4 indices past the nonzero lists, block kind 5 indices `1..3`, block kind 6, IN-C kind 6, block kinds 0/1;
+   * the other two head anchors (same shape as `inBaseOC`): OUT-C kind 5 (`outHeadBaseTrR`: frame + `A` + `M`
+     absorbs; mind the OUT-C `outcLay` hazard: generalize `V.lay`) and the block `α` site (`blkPreAR`: stage absorb +
+     `jRootOpsA`, two draws; `QLBlock.jBga_sq`);
+   * the slot-cursor anchor (`proveSlotCursor` to slot `i`, a prefix of `QLSlot.proveLoopOC`; FreshSlotJ's
+     `discX_proveLoopOC` pieces): IN-C kinds 2, 4 and 3 (in-slot sumcheck points), block kinds 2, 3, 4, OUT-C kinds 2,
+     3, 4, and the collision sites (`inCollAtR`, OUT-C twin);
+   * the opening anchors (`inCheckATrR`, `inCheckHTrR`, `inCheckEpTrR`, OUT-C twins): mask prove + verify, PCS prove +
+     verify (FreshIncJ/FreshOpenJ pieces), IN-C kinds 0, 1 (< 32772), OUT-C kinds 0, 1.
+2. **Item 4** unchanged (restate `jDeployedSV_completeJ` with `hFresh` from `squeezeFreshSR_of_siteOk`; premise list,
+   satisfiability at `jDeployedConfigS` / `admRunS`, NV, `≤ 2^-40`).
+
+### Plan (after session 46)
+
+1. "What remains" items 1-2 in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 46: `f05e45b2c` + `5ec13058a` (sj8-g117); `a78e87f7d` (sj8-g118) + root `1218f4613` (next gate).
