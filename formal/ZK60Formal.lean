@@ -1634,6 +1634,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ3
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpenCSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.QCntS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.XInvJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FDoomB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FDoomK
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverBR
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkGR
 import ZK60Formal.Lib.SegmentRun.JHonest.CursorJGR
