@@ -522,6 +522,8 @@ Merged `claude/seal-red` @ `113c906a0` (`668540a56`), `claude/seal-j7c` @ `f640c
 | `41bd61488` | root import of `SBBg` | root builds (sj7b-b42) | |
 | `54c8f5d70` | `JRunSoundClosure/SBDc.lean` | sj7b-g12 PASSED (AXIOMS OK 1729 modules / 57,545 decls; NONVACUITY OK 996 owned) | `d0ed331149e1864686aa2712b02b77a7947122616cf93553c4c559d9c4d26b5c` |
 | `85dc7f64c` | root import of `SBDc` | root builds (sj7b-b44) | |
+| `29fae98d4` | `JRunSoundClosure/SBHs.lean` | sj7b-g13 PASSED (AXIOMS OK 1730 modules / 57,557 decls; NONVACUITY OK 997 owned) | `6ead22119f6958062e4034a9b13bdbbff10ee27c9aed1ba98314420daee4fe46` |
+| `04af52f3e` | root import of `SBHs` | root builds (sj7b-b46) | |
 
 ### Done: item 1, `BatchGood` from `W2GoodAS` for J7 (`SBBg`)
 
@@ -555,18 +557,122 @@ J7's window system fixes `Rm := fun _ => false` (`WinSWf.hfit_S`), so every cove
 See the log entry of this session ("D-FIELD OWNERS"). J7b's remaining fields: the five field forms at `b4SSw` and
 `hsq`; `hlp`'s helper start claims `HGd`.
 
+### Done (gate sj7b-g13): `hsq`, part 1, the pass-level count (`SBHs`)
+
+* `RecJ`, `HdQ` (a header of `c0 + m·cL + 2` operations and `s0 + m·cS` squeezes for some `m ≤ i`);
+* **`spLoopF_cnt`** (the loop grows by whole decoded blocks; every recorded header satisfies `HdQ`), **`vSingOCF_hd`**
+  (the pass, with IN-C's counts `hin` on decoded segments; the default branches record `o0` only),
+  **`vSingOCF_hsq`**: a recorded header of the run's length `|hdr| + 2 + inLen + k·cL + 2` has exactly
+  `sqN hdr + inSq + k·cS` squeezes (`0 < cL`, `o0.1.1 = []`). Twin of `HdrRep.jcRep_hsq` on `VSingF.vSingOCF`.
+
 ## Plan for the next session
 
-1. **`hsq` at S** (twin of `HdrRep.jcRep_hsq` on the recording pass, new file `SBHs`): `RecJ` (per-entry predicate on
-   the whole `JOut`), a loop invariant on `spLoopF` (`∃ m ≤ n`, ops length `|x.2| + m·cL`, squeezes `sqN x.2 + m·cS`;
-   every decoded entry `i`'s header `∃ m ≤ i` with length `|x.2| + m·cL + 2`, squeezes `sqN x.2 + m·cS`), an `inPre`
-   lemma that exposes the decoded IN-C state `x = (t1, hdr ++ jBindOps … ++ inOps d.1)` (`RunOpsJ.inPre_pred` is too
-   weak: it quantifies over every `x`), then acceptance length `hdrLenS k` forces `m = k`. Inputs at S: per-block
-   counts for `prj (blkOCJT (auLeaf lrV2OC.oc) …)` (twin of `RunBrM4H.jcBlkOCS_count`; `TwTerm.prj_blkOCJT` is only
-   at `jcAuthOC`), `hd0` (a choice of `d0`), IN-C's `hin` (`InCnt.jcInC_count` needs `RtInc`; S has
-   `RtIncL lrV2`: twin or bridge). `pr.hdrSq := sqN hdr + (jIncPart p).sq + k·cS`.
+1. **`hsq` at S, part 2** (`SBHs2`): (a) the projection: block `k`'s output of `vOCS` is `vSingOCF`'s record at
+   `blkOC := fun j fr t => prj (blkOCJT (auLeaf lrV2OC.oc) …)` (`VSingT.vSingOCT_proj`, as in `SBDc.vOCJsTG_q`);
+   (b) `hc` at S: `TwTerm.prj_jcBlkOCT` (termOC := `prj ∘ jcTermOCHT`, `hT := rfl`) turns the block computation into
+   `jcBlkOC J (fun _ => 23) … (jcSrcOCs …)`, then `RunBrM4H.jcBlkOCS_count` (check `jcSrcOCs` vs `jcSrcOC`) with
+   `jpS_hdefA`/`jpS_hdefH`, `hd0` (a choice of `d0`) and the frame shape from `SBPar.sRS_hdecS`-style decode facts
+   (`SBDc.decS_cs` route); (c) `hin` at S: twin of `InCnt.jcInC_count` at `RtIncL lrV2` (fields `hgt`, `hgeomL`,
+   `hpre`, `hpsq` exist; `icsDS hL20 cfg s`); (d) `hdrLenS k = |hdr| + 2 + (jIncPart (pDS cfg)).len + k·cL + 2`
+   (`jBlksLen_const`-style, with `nBS` constant `cL`) and `pr.hdrSq := sqN hdr + (jIncPart (pDS cfg)).sq + k·cS`;
+   then `hsq` in `cbM_coverG`'s form.
 2. Field forms of `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` (window data named inputs, owner J7; `hdec` by
-   `SBDc.hdecS_bi`, `hlab` by `rfl`, `hsq` by item 1, `hms` from the choice `msX := fun _ cu rt ts => Link.msOfTab U
-   23 (colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`, `Xm := SBMs.EvXJS`, `hext := SBMs.mExtL_S`).
+   `SBDc.hdecS_bi`, `hlab` by `rfl` at `Rm := fun _ => false`, `hsq` by item 1, `hms` from the choice `msX := fun _ cu
+   rt ts => Link.msOfTab U 23 (colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`, `Xm := SBMs.EvXJS`, `hext :=
+   SBMs.mExtL_S`).
 3. Keep `vdSS3w` current; "J7b VD READY" when every D field has a constructed value whose premises are shown
    satisfiable at S.
+
+## Session 10 (2026-12-08)
+
+Merged `claude/seal-j7` @ `0398f9b4a` (sj7-g55..g58: BatRE, BatRX, BatRJ, BatRD, BatRS; with `claude/seal-j8` sj8-g81..g84
+and `claude/seal-j7c` sj7c-g10) and `claude/seal-red` @ `223bbed79` (sred-g61..g63: FixNXS3, OpnXS, OpnAlS); both
+merges clean, no existing Lean file changed (`git diff --diff-filter=M` on `formal/`: the root file only).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `09b2b2e5e`, `b0451340e` | merges of `claude/seal-j7`, `claude/seal-red` | no conflict | |
+| `bc84ec90f` | `JRunSoundClosure/SBHs2.lean` | sj7b-g14 PASSED (AXIOMS OK, 1760-module scope; NONVACUITY OK 1024 owned) | `6b6074dd927b68c41a103b323fdb46d720269a33b600cc505bf6cfe3ca261b06` |
+| `c1d7e9d80` | `JRunSoundClosure/SBFm.lean` | sj7b-g15 PASSED (AXIOMS OK; NONVACUITY OK 1025 owned) | `5dc822f93463ec9819559f0d9e82cac918494d78ff602deedfb2fd6c1859f996` |
+
+### Done (gate sj7b-g14): item 1, `hsq` at S (`SBHs2`)
+
+* Counts at S (the leaf rule changes none of v1's): `jPkR_draws`, `jpS_slots_len`, `jpS_shape` (1258 / 819),
+  `jpS_defOff`, **`nBS_c`** (`nBS k = 1551`), **`jpS_blk`** (`jcBlkSq = 1091`, `jcBlkLenD = 1553`), **`hdrLenS_eq`**
+  (`8 + 2 + inLen + k·1553 + 2`), `pDS_len` (`602`).
+* **`vOCJsTG_hsq`** (`SBHs.vSingOCF_hsq` on `vOCJsTG`, generic), **`blkS_count`** (`prj (blkOCJT …)` at `jpS`/`nBS` on
+  every frame S's decoder returns at ANY statement: `TwTerm.prj_jcBlkOCT`, `SrcSkip.jcBlkOC_run_src` +
+  `jcSrcOCs_run_eq`, `RunBrM4H.jcBlkOCS_count`, frame shape by `decodeFrameR_ref` / `jDecFrame_shape`; premise `hd0`),
+  **`hinS`** (IN-C: J7's gated twin `RepSInv.jcInC_countL` at `icsDS` already is the planned twin, so no new twin was
+  written), **`vOCS_hsq`**, **`hsqS_bi`** (`hsq` in `cbM_coverG`'s form).
+* **`prMS`** (`M`'s `JMProf` at S's block `k < 26`: tag `cfg.P₀.stageTag`, `S = 23`, `hdrLenS k`, `inSq + k·1091`;
+  `hlen`/`hsq` proved from `pDS_len`, `OutPadS.part_sq_le`), `prS_hdrLen`, `prS_hdrSq` (`rfl`), **`prS_hPm`**. (The
+  three lemma names keep the `prS_` prefix; the profile is `prMS`.)
+* `d0F` / `d0F_hd0`: a default source value meeting `hd0` (choice for the bundle).
+
+### Done (gate sj7b-g15): item 2 (part `M`), `hcM`'s field form (`SBFm`)
+
+* **`cbM_coverS`**: `SBMp.cbM_coverG` at any S block instance with `hpr`, `hPm`, `hgt`, `hgeomL`, `hms`, `hext :=
+  SBMs.mExtL_S`, `hdec := SBDc.hdecS_bi`, `hsq := SBHs2.hsqS_bi`, `hlab` (from `hRw : ∀ l, Rw l = false`) DISCHARGED.
+* `msXS` / `msXS_hms` (the instance's `msX` choice, `rfl`); **`hcM_SS`**: the field `J7RestS.hcM` at `b4SSw` (three
+  run guards unused, any `Ap`); named inputs by owner as posted on the log; **`ownSat`**: this lane's own premises
+  (`hL20`, `hL64`, `h64`, `hr`, `hd0`, `h0`, `hmsX`, `hRw`) hold at `Lq = 2^20`, `d0F`, `SBDc.fxO`, `msXS`,
+  `Rw := fun _ => false`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2eb9c26d2` | `JRunSoundClosure/SBHg.lean` | sj7b-g16 PASSED (AXIOMS OK, 1761-module scope; NONVACUITY OK 1026 owned) | `a092425d9f555c738f94152581e0495b787a2cdb1adbb34b0af75b6fabab3135` |
+| `bc3d2b75f` | root imports of `SBHs2`, `SBFm` | root built in gate sj7b-g16 | |
+| `9e0f1ffe3` | `JRunSoundClosure/SBIs.lean` | sj7b-g17 PASSED (AXIOMS OK, 1762-module scope; NONVACUITY OK 1027 owned) | `bd85c1d51a8185fad08493c36ba68b7365bfcb37eeeded426a7b34291271f6c0` |
+| `e11fb3a7c` | root imports of `SBHg`, `SBIs` | root builds (sj7b-b51) | |
+
+### Done (gate sj7b-g16): item 3, `hlp`'s helper start claims (`SBHg`)
+
+* **`HGdS4`**: the start claims at a four-cut block instance, literally `FourCut.D4R.jcBlk4NH_R`'s `HGd` field
+  (`HGdU1` over `dtU1 … (xcU1 … D4 …) (pwcU1 … D4 …)`, `D4 := fun cu rt => jcDof4R P hlc RD rE QE XE4 cu [] none rt`),
+  so the per-outcome facts `hgdH` / `hhr` written for that family speak about the same predicate;
+* `b4SSw_hdr` (S's draws are W16R2's), **`HGdSS`** (at `b4SSw`'s block `k`, the bundle's `RD`, `rE`, `QE`, `XE4`;
+  J7's interface `RD := BatRS.jcRJS ..`), **`hlpSS`** (the bundle's `hlp` = `SBRg.hlpS` at `laterChainR lrV2`, `b4SSw`,
+  `fHS`, `HGdSS`), `hlpSS_eq` (`rfl`).
+
+### Done (gate sj7b-g17): item 2 (common part), the covers' instance premises at S (`SBIs`)
+
+`hprS`, `hPmS`, `hgtS`, `hgeomLS`, **`hgeomS`** (degrees `≤ 64 < gP`), **`hdecS1`**, **`hsqS1`** (one-oracle forms of
+`hdecS_bi` / `hsqS_bi` at `prMS`), `hlabS`, **`hjposS`** (`9 < hdrLenS k`), `hL81S`: every instance premise of
+`SBRk.cbRel_coverG` / `cbLk_coverG` / `cbIO_coverG` / `cbSc_cover4G` (and `SBMp.cbM_coverG`) at any S block instance
+(`cbSc_cover4G` takes a `BlkInst4`: apply them to `b4.base`, same `A`, `hdrLen`, `jp`).
+
+### Item 5: the census data `co` (scope estimate only; posted, not built)
+
+`FinalCSJ3`'s `co` is, for every `q`, `A` with `A.Bounded q`, `q < 2^100`, a `CenOpAS.J7CenOpS … (tgS cfg) (kJS cfg) 21
+PreOC (aProj s0 A) q`: about 80 fields in three groups. (a) The replay `PreOC` (`qPre`, `hPre`, `hqPre`,
+`hPre_no_trace`, `hPreM`, `hPreW`): at `PreOC := SBX.PreOCS kc` with the reduction lane's continuation `kc`;
+`QCntS.qPreS` / `qPreS_le` give `qPre`, `hqPre`; `hPreM`/`hPreW`/`hPre_no_trace` are replay-equality and log facts of
+`kc`. (b) The joint first rung `Jc : JFirst …` and its table data (`a₃F`, `labF`, `mw`, `tsOf`, `dVr`, `dur`, `dVn`,
+`dun`, `dDn`, `dMn`, `kk`, `aB`, `aP`, `hasMsgB`, `labB`, `relB`, `hmP`, `labP`, …). (c) The census window system
+(`Rcen`, `KsCen`, `offCen`, `stCen`, `WfCen`, `WdCen`, `chsCen`, `hwinCen : IsLWinK2 …`, `hchsCen`, `ℓCen`, `nVCen`,
+`BCen`, `hBCen`, `hBle`, `qaLater`, `hArCen`, `Vx`, `rW`, `r3f`, `rBf`, `rMf`, `TV`, `hCmV`, `hTV`, `hnV63`) and the
+facts provider `hFCen` (a `CenLatJSJ.LaterFactsES` on every accepting run outside `W2GoodJS`). No instance of
+`J7CenOpS`, `J7CensusAS` or v1's `J7CensusA` exists anywhere in the tree, so this is a from-scratch construction
+(the joint tower's first rung data, a fourth window system, the later facts provider): estimate 2,500-4,000 lines,
+several sessions, after the reduction lane fixes `kc` and with the census window owner's choices. It does not fit
+this session; not started.
+
+### `vdSS3w` (item 4) status
+
+Not assembled: of this lane's fields `lo`/`hi`/`hrg`/`fams`/`hFm`/`hW`/`h24` (`SBRg`), `hlp` (`SBHg.hlpSS`),
+`hcLater` (`SBLw.hcLater_jBS`) and `hcM` (`SBFm.hcM_SS`) are in field form; `hcSc`, `hcRel`, `hcLk`, `hcIO` have every
+instance premise discharged (`SBIs`) but no field form yet at `b4SSw`. Their remaining inputs are the window system's
+(J7) and the per-outcome facts of the block algebra (`hvR`, `hgdR`, `hvH`, `hgdH`, `hbr`, `hhr`, `hvIO`, `hA`, `hB`,
+`hXs`, `hpolyC`, `hEvalN`, `hdeg`, `DR`, `DH`, `Alk`, `T`, `mlk`, IO data): these have NO owner today (v1's were in
+`FourCut.D4R.jcBlk4NH_R` / `BlkAsm4`; at S the twins at `RD := jcRJS`, `lrV2` are unwritten). Flagged to the
+coordinator.
+
+## Plan for the next session
+
+1. Field forms `hcSc_SS`, `hcRel_SS`, `hcLk_SS`, `hcIO_SS` at `b4SSw` (pattern of `SBFm.hcM_SS`; instance premises from
+   `SBIs`; `cbSc_cover4G` at `b4SSw k` itself (a `BlkInst4`) with `hdec`/`hsq` via `SBIs` at `(b4SSw k).base`).
+2. Then `vdSS3w`'s constructor from this lane's fields (other lanes' fields named inputs, by owner); show own
+   premises satisfiable at S (`SBFm.ownSat` pattern); post "J7b VD READY (own fields)".
+3. On the coordinator's ruling: the owner of the per-outcome facts at S (twins of `D4R.jcBlk4NH_R`'s discharges at
+   `RD := jcRJS`); `co` per the estimate above.

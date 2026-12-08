@@ -2320,3 +2320,63 @@ All of b1 is committed (b1: about 4,300 twin lines, inside the session-30 invent
 
 - Session 32: `4309196a2` + root `58d0679ce` (sj8-g81); `50f30eb56` + root `1feb2ef18` (sj8-g82); `a9e6678c0` + root
   `946ac1b55` (sj8-g83); `0bfbfc190` + root `768729bc9` (sj8-g84).
+
+## Session 33
+
+Main line merged at start (already up to date). Disk 41-42 GiB free.
+
+### b2 (b), part 1: the IN-C cover helpers at any leaf rule (gate sj8-g85)
+
+sj8-g85 PASSED (1,800 source modules, AXIOMS OK, NONVACUITY OK 983 owned; zk_sj8-g85.out SHA-256
+`2ba094bd0e33e6a9…`). `f192416c8` + root `e12bd6f33`; `git diff` empty.
+
+`InCoverHelpRJ` (396 lines): `inV_logNR`, `inV_aRows_eqR`, `inV_hRows_eqR`, **`inV_eq_shdViR`** (the record is
+`shdP_incVR lr` at `embFoldL`), `inV_bp_slotsLenR`, `inV_bp_draws_eqR`, `in_headCh_len15R`, `inV_pub_eqR`,
+`inCSiteExtractor_5R`, `inCheckATr_of_okR`, `inCheckHTr_of_okR`, **`in_checkA_refuses_sitesR`**,
+**`in_checkH_refuses_sitesR`** (the stage record's own `checkOpening` challenge checks, kinds 0 / 1), `in_tokenOpen_eqR`
+(the token opener is `pcsFromR lr`), **`in_alphaBad_coverR`** (kind 5), `inCSiteExtractor_3_eqR`. All at
+`traceStateAtRC lr` / `cfgAlgsRC lr` / `inInstanceVR lr` and the `InSitesRJ` extractors; proofs the originals'.
+
+### FINDING 13 (design; for the coordinator, no constant change): the stage block parameters carry the verifiers
+
+`IncV.bp cx = stageBP .. V.maskVerify V.checkOpening V.pcsVerify`, so `atLog ((inInstanceVR lr P).bp _) _` is NOT
+v1's (`shdVi`'s) block parameter record, and `SlotData` is indexed by it. Consequences:
+* every v1 slot-level fact stated at `(inInstanceV P).bp`, `shdVi` or `(cfgAlgs P).inSlot` (`incDefine_refuses_sites`,
+  `slotShape_e_bound_inC`, `shdP_inc_slotChecks_ok`, `SlotClaimsHonest.inc_sel_claims_ok`, and the whole `CursorAsmJ`
+  chain behind `HonestCursorJG3.hInDet`) does not apply to the rule-`lr` objects by defeq;
+* hazards met: a cross-record `rfl` (`atLog` at `shdP_incVR lr` vs `shdVi`) is simply false; a concrete cross-record
+  `rfl` (`proveLoop` at the rule-`lr` parameters = at v1's) ran 6 minutes to 22 GiB (I stopped the `lean` child with
+  SIGTERM, guard exit 143, nothing else touched); an elaborator-accepted cross-record defeq (`.define` of the two
+  records) sent the kernel into deep recursion at about 20 GiB. Proposed hazard line: "never let a v1 stage record and a
+  rule-`lr` stage record (or their `bp`) meet in a defeq check; bridge through single-sided normal-form field lemmas".
+* plan: (i) single-sided field lemmas (`((inInstanceVR lr P).bp cx).define = incDefine pub geo cx`, likewise `draws`,
+  `slotShape`, `geom`, `nFunctionals`, `logupSumClaim`, and the same for v1's record), then the slot-level IN-C twins
+  (`in_loopErr_checksR`, `in_loopErr_none_coverR`, and twins of `incDefine_refuses_sites` / `slotShape_e_bound_inC`);
+  (ii) for b2 (d), a generic invariance lemma: the slot prover (`advance`, `proveLoop`, `proveSlotCursor`,
+  `LoopArithmetic`, `jStRoute`, `jStSlotProve`, `checkSelected`, `jSlotClaims`) at `{Q with maskVerify := m,
+  pcsVerify := p}` with the slot data re-typed (`SlotData` depends on `Q` only through `slotN`) equals its value at `Q`,
+  for SYMBOLIC `Q` (induction on the loop count, one unfolding per function), then instantiated through (i). Estimate:
+  +600 to 900 lines on b2. Site family, counts and `kPer` unchanged; completeness error stays `≤ 2^-40`.
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 32 | (see above) | 1,377 twin (1,506 with S's) | 5,488 twin / 5,918 |
+| 33 | `InCoverHelpRJ` (396) | 396 | 5,884 twin / 6,314 |
+
+### Plan (after session 33)
+
+1. b2 (b) rest, in order: field lemmas (FINDING 13 (i)); `in_loopErr_checksR`, `in_loopErr_none_coverR`; the IN-C
+   collision family twin (`inHeadR`, `inCollAtR`, `inSiteCR` = `CollFireJ.siteExtractorC` at `.inC` over `InSitesRJ`,
+   `inColl_coverR`); `InCoverB` / `InCoverBR` twins (`in_loopErr_some_coverB2R`); `InCoverG1C` twin (honest openings at
+   `lr`: `OpenerLawsRJ.maskFromR_okJ`, `pcsFromR_ok`, `OpenRJ.maskFieldR_of_prove`, `pcsAtR_of_prove`; head roots
+   `rootOfR lr`; token root `SampleSJ.tokenRoot_S`); IN-C writer totality at `lr` (twins of
+   `InEncodeTotal.encodeInstalledJIn_total`, `HonestGroups.groupRetained_*`, `InEncodeHonest.inc_encode_ok` through
+   `TowerPackR2.pack_totalR` / `TowerBlockTreeR.honest_packR`); `InCoverGC` twin (`inc_cover_of_detOkR` at
+   `planStepR lr (shieldPlanRC lr P) .inC`; premises `StateReady`, `TraceReachableRC`, `ShieldInstanceOk`, the IN-C
+   sample clause `HonestInDetR` over `inInstanceVR` / `cfgAlgsRC`).
+2. b2 (d): FINDING 13 (ii), then `HonestInDetR` at `dSampleS` from the `CursorAsmJ` IN-C pieces (generic in the head).
+3. b3, b4, the admissible token, the SV assembly, item 6 (unchanged).
+
+- Session 33: `f192416c8` + root `e12bd6f33` (sj8-g85).
