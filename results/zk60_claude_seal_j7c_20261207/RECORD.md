@@ -1205,3 +1205,59 @@ ExtL bridge (IN-C decodes) and the header count (IN-C absent or refused). `hne` 
 2. `hBlk` at S on the path (as in the punch list), including `Aq` for the anchor and plan chains.
 3. The five window fields `hcLater hcM hcSc hcRel hcLk` at `ApSE2` / `gBJS` from J7b's `SBLwG.hcLater_jBSPG` and the
    SBFm / SBIc / SBFl providers; J7's hcFirst when "J7 HCFIRST AT S READY" is posted.
+
+## Session 24
+
+Merged at start: `claude/seal-j7` @ `bd70f6cb1` (contains `claude/seal-red` @ `0cee6fae2`: BatHgG, BatHgS, RedDcI, RedFin,
+RedMs, RedOq, RedTwP, RedTwS, SBNtW, SBZc, SBZo) and `claude/seal-j7b` @ `d949e3ee3` (SBGd); no conflict; no existing
+Lean file changed. Coordinator: the five window fields moved to J7b; the gS/gB pins moved to the reduction lane
+(session 54). This lane's scope: `hS hSi hB hBi hBT`, `hposN`, `hFn` (the final theorem is `RedFx.soundSUV` on
+`claude/seal-red`, built on `SWRepB.dry5_badSUV`).
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2b001810a` (root `dc71e0972`) | `SWPosF`, `SWPosS` | sj7c-g57 PASSED (2,172 source modules; 2,090 in the axioms scope, AXIOMS OK; NONVACUITY OK; also built root `2db30eb99`) | `9edf3ae8694e7e61ef8902f29bdb8957244301a6d54103c333c9e6903a50eb34` |
+| `2a94e75e5` (root `0733c6374`) | `SWPosD` | sj7c-g58 PASSED (2,173 source modules; 2,091 in the axioms scope, AXIOMS OK; NONVACUITY OK; also built root `dc71e0972`) | `864153d060ae6c7cd1443de2fa5c1c38fb2b92e607509ee97fe0f6692bedc4f8` |
+
+1. **Item 1, `hposN` and `hFn` at S: reduced to one block premise.**
+   - `SWPosF` (generic): `posN_len`, `jOpsOC_log_le`, `t0A_eq`, **`vSingOCT_opsA`** (IN-C decodes: the pass's final
+     operations are `(sA … x nb).2`), **`vSingOCT_posN_none`** (segment 0 absent or IN-C refused: `PosN (|hdr| + 2)`),
+     `extL_cons`, `extL_sub_cons`, **`BlkP`** (root_passTP's path-pinned block premise, named), **`passPF`**
+     (`PosN 56` at a TARGET listing holding the run root at `hR`, and `FnP`: decoded case by `root_passTP` at
+     `(cR, hdsRA …) :: rep` and the bridge; refused case by the header count `8 + 2 ≤ 56`, `FnP` vacuous).
+   - `SWPosS` (at S): `hparO_S`, `hfitO_S` (S's output operations parse and fit: `RDPa.vOCS_ropsF` + `runParseJ`
+     with an empty tail; `RDPb.hfit_SR` on a prefix), **`vOCS_opsA`**, `h64TS`, **`posFn_S`** (`dry5_badSUV`'s
+     `hposN` and `hFn` exactly; the bridge `hdsRA` → `hRSE2` via `RunHd.hdsR_items`, `pfx_trI_runHd` at `opsE`,
+     `items_pfx_of_map`; the replay parts by `repE_posN` (`hpar_S`, `hfit_SR`, `vOCS_opsELenS`) and `towR_posN`
+     (`hparT_SE2`, `hfitT_SE2`, `RDTw.vOCS_towLen_NRS` CITED)).
+2. **The decoders' `PosN 0` at S: discharged** (`SWPosD`): `posN0_keys` (queries outside `Ks` are no forest link),
+   `tagS_ne_blk` (stage-tag Merkle keys ≠ `K_open`, decided on the pinned literals), `tagS_notKs`, `hIS_S`, `hFS_S`,
+   `hOS_S` (from `KeyDecS.decOS_keysQ`, `KeyFrS.decFrS_keysQ`, `KeyFrS.decOutS_keysQ`), **`posFn_SD`** (`posFn_S`
+   with them plugged in; binders `hd0` and `hBlkS` only).
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+Satisfiability of what remains of `hposN` / `hFn`: `hd0` is public (met by `SBHs2.d0F`); `hBlkS` is
+`root_passTP`'s block premise at the actual run (same form as `RepSRoot.root_passT`'s `hBlk`, whose at-J content
+is the per-block analysis below); it is asked only on the pass's own path (`PathF`) at the pass's own state, so it is
+not quantified over unpinned values.
+
+### Punch list (dry5)
+
+`dry5_badSUV` binders of this lane: `hS hSi hB hBi hBT` (window head facts; need the reduction lane's gS/gB pins),
+`hposN` + `hFn` = `SWPosD.posFn_SD hd0 hBlkS` (open: `hBlkS`).
+
+## Plan for the next session
+
+1. **`hBlkS` at S** (`SWPosF.BlkP` at S's objects, listing `(run, hdsRA …) :: repJ …`, `Aq := AqAP … (ancF ..) (plnF ..)`).
+   Block `j` = `jcBlkOC` (BlkRep): stage absorbs (`jcOpsN 2`, run key: `InvR.trp_opsP` on `hdsRA` from the BlkP
+   prefix premise), the source part (`SrcSkip.jcSrcOCs_log`: re-asks a prefix of `jcPreOps` from `t0` → trp_opsP,
+   then keep `AtP` at `t0` by `atP_mono`), the frame (`jcOpsN (nB j) t0 (jcPreOps …)`: trp_opsP), the terminal part
+   (`SWAnL.term_posOK_lst` at `tmA`, with `ancP_path`/`plnP_path` so `ancA`/`plnA` are `ancF G j`/`plnF G j`; `hdec`
+   from `KeyFrS`-style keys; `htail : TermPos.TailPos` at the tower root `(tower, hTSE2 G j)`; `Aq j` from
+   `RungChJ.jcBindBlockOC_chains` / `jcContextOC_chain` and `SWAnL.anc_items` / `ctx_items`), then the tower
+   operations (`jcOpsN (nB j) tM (jTowerOps …)`: trp_opsP). Compose with `trp_bind`; the `prj`/`blkOCJT` wrapper by
+   `TwTerm.prj_jcBlkOCT` (as in `SWRepA.hne_JT`).
+2. `hS hSi hB hBi hBT` once the reduction lane posts the gS/gB pins (window heads `<+: rHdR (ropsS …)` at `vOCSE`).
