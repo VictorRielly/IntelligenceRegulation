@@ -2968,3 +2968,78 @@ Item 2 probes (checked, not gated): at `V := cfg.pubAt s`, `V.input.maskVerify =
 3. OUT-C twins (ClmO/BndO at S with `BndOutS.bndOutS`; J7c's `SWOutLS.XoutSdS` is the OUT-C side event, rA 76).
 4. Final theorem at SUV with `fixNX3_le`, ruling J7c-5 (b), `PreOC := SBX.PreOCS (kcS .. XsS RpS BpS)`; premise list
    with owners; every premise satisfiable.
+
+## Session 42 (the coordinator's order: OUT-C's opening bound (C) at the window prover, then XsS with hX, hPreW / hPre_no_trace, the hSide check against fixNX3_le, the final theorem at SUV)
+
+Merged `claude/seal-j7c` @ `1dc6fa5af` (it contains `claude/seal-j7` @ `8b5f6a2fb`, `claude/seal-j7b` @ `b9ad1818b`,
+`claude/seal-j8` @ `7f43bddd7`); the main line was contained. Root-import conflict only; both sides kept, no duplicate
+line. Gate sred-g72 PASSED on the merged tree (NONVACUITY OK 1100, AXIOMS OK 1833 modules / 59,013 declarations; output
+SHA-256 prefix `a11562e6be3c89be`; it built root import `f184f58db`).
+
+### Gated sred-g73: `JRunSoundClosure/OpnOS.lean`, `JRunSoundClosure/SideFitS3.lean`
+
+Gate sred-g73 PASSED (NONVACUITY OK 1102, AXIOMS OK 1835 modules / 59,033 declarations; SHA-256 prefix
+`af8e0954cdee6c75`), commit `ab7ff0ea4` (`git diff` of both files empty), root import `a5714c014`.
+
+- `OpnOS` (item 1, OUT-C parts (A), (B)): **`jcsOpenEvOutG`** (RunAcc and not `SWOutF.JcsOpenOutOkG` at `Vo`, at the
+  prover's log and transcript), **`JcsOpenBndOutG`**, `jcsOpenOutOkG_nil`, `jcsOpenEvOutG_nil`; **`OutTrueStepF`**
+  (census-to-`StgTrueAt` at one oracle, at the family `F`), **`cbOutF_mem`** (`SWOutXSF.CbOutXF` member and the step
+  give a `jcsOpenEvOutG` member at header `hdrO`, the stage code geometry), **`cbOutF_open_boundP`**.
+- `SideFitS3` (item 4): **`evF_units`** (J7's first-rung side event `EvFirstAHS`: `≤ (8·qa + 8)·uJ`, half of
+  `FixNXS3.xw_units`), `sQ3 = 8,913,632`, `sF3 = 297,543,202`, **`sideS3_fixed`**, **`sideS3_fixNX3`**,
+  **`sideS3_perQ`**, **`fixS3_final`** (per query `52,347,024 ≤ 2^28`, fixed `7,461,525,368 ≤ 2^33`),
+  `fixS3_vs_fixNX3`, `fixS3_fail`.
+
+### Item 4 result (posted 10:21Z)
+
+In units of `2^-128`: `εI = epsInS` = `qa·(4,456,492 + 16) + (12,845,060 + 2·4,456,452 + 14,696·56)`; `εO` (OUT-C (C):
+three `u126 (qa + qROS) 2`, three `bndB K qa qROS 56`) = `qa·(4,456,484 + 16) + (12,845,060 + 56·4,456,452 +
+1,353,578·48)`; `εL = 16·qa + 16` per block; `εF = 8·qa + 8` per block (not listed in `fixNX3_eq`). Without `εF` the
+fixed parts are exactly `fixNX3_eq`'s terms beyond `ocsBase` (`349,959,472`). `hSide_S_SG`'s `hc` holds at `εS :=
+(sQ3·qa + sF3)·uJ`: `sideN` (`52,416,478`) absorbs the old opening charges and the joint tower's `19,648,470` (no side
+event at S's `XwS`). `FinalCSJ3.badSU_leS` at that allowance: per query `52,347,024`, fixed `7,461,525,368` (=
+`fixNX3`'s `7,481,173,630 − 19,648,470 + 208`, about `2^-95.20`). Not FOR VICTOR. Open: the ENNReal unit lemmas
+`epsInS ≤ (…)·uJ`, `εO ≤ (…)·uJ` (this lane, for the final theorem; the kinds' units through `OpenCSJ.ocs_*_t`).
+
+### Gated sred-g74: `JRunSoundClosure/OpnOLg.lean`
+
+Gate sred-g74 PASSED (NONVACUITY OK 1103, AXIOMS OK 1836 modules / 59,039 declarations; SHA-256 prefix
+`898ca850c087969b`; it built root import `a5714c014`), commit `c31228e71` (`git diff` empty), root import `dd0441b92`.
+
+- **`vSingOCT_log_sOutRep`** (generic): once segment `0` decodes, the recording single pass `vSingOCT` and OUT-C's stage
+  prover `OutTwS.sOutRep` at the same prefix, `prjB blkOCT` and the same OUT-C decoder have the same log.
+- **`logO_eqS`** (at S): with `decOut := decOutS Lq cfg` (the final instance's), once segment `0` decodes at the
+  prover's statement, `((ApSS Lq R cfg sJ0 (decOutS Lq cfg) d0 o0 s0 A).bind (ret ∘ f))`'s log EQUALS `(aProj s0
+  A).bind (atStmt fun s => sOutRepS Lq cfg s s d0 pO)`'s log (`bndOutS`'s replay). `blkS` is statement-free by `rfl`
+  (checked: `(cfg.pubAt s).tags/blockKey/nttLog`, `blkS Lq cfg sJ s d0 = blkS Lq cfg sJ' s d0`). So OUT-C's kinds'
+  facts at the replay's log ARE facts at the window prover's log: no cut argument (unlike IN-C's `OpnICg`).
+
+### Status of the brief's items
+1. OUT-C (C): (A), (B) DONE (g73); the log identity DONE (g74). NOT yet: the pieces below.
+2. XsS with hX: NOT started.
+3. hPreW / hPre_no_trace: NOT started (depends on XsS's queries).
+4. hSide check against fixNX3_le: DONE (g73, posted).
+5. Final theorem at SUV: NOT started.
+
+## Plan for the next session (replaces the session-41 plan)
+0. Root import of `OpnOLg` (committed after sred-g74) is built by the next gate (sred-g75).
+1. OUT-C (C), remaining pieces, in order (each a new file; check `ls | grep -i <name>` first):
+   a. `OpnOcS` (~450 lines): the AliveO twins at S (`StageOpen.AliveO.jso_outc_opA/opH/M` at `jsoPOR lrV2`,
+      `OutShS.pAG/pHG` = `rcPcsAtR lrV2 … O.lt` so `OpnInBS.rcPcsAtR_stage … rfl` gives `RkPcsAtL ogStage`; mask
+      `maskFieldR lrV2 tag S` via `RtIncLJ.rt_mask_trR`, `MaskOkL lrV2`); template `OpnIcS` (IN-C's).
+   b. `OpnDOS` (~100): `jsoDOS := OpnDS.ebDataS … (jsoPfI hl hq (pOS cfg)) (fun _ => jsoPsO …) (jsoAccO Vo hl p)
+      (fun _ => Vo.lay.logupSumClaim) 0 hr` and `jso_DOS_valid` (template `jso_DIS_valid` / `ProfO.jso_DO_valid`;
+      OUT-C has no endpoint, `hr` at rows `0`).
+   c. `OpnCvOS` (~150): the cover (`ClmO.jso_coverO` twin, as `OpnCvS.jso_coverIS`).
+   d. `OpnClOS` (~200): the good case (`ClmO.jso_clmO` twin at `cxS`, `OpnClS.ssh_AHAtG` / `ssh_MAtG`; conclusion
+      `SWOutF.JcsOpenOutOkG` at the stage prover's transcript, then at the window prover's via `TrO.jso_outOk_ext`'s
+      twin: the window prover's ops are the replay's prefix then more, J7c's `hopsO` form).
+   e. `OpnOXS` (~150): the OUT-C replay with its segment (`sOutRepXS`, twin of `OpnXS.sInRepXS`: output the decoded
+      OUT-C segment), its log = `sOutRepS`'s, bounded by `qROS`; the three `OpnXS.XOpS` events (`A`, `H`, `M` at rows
+      `pAG.rows`, `pHG.rows`, `2·S + 4`).
+   f. `OpnOutBS` (~400): `opnOC_mem` (on accepted runs: `logO_eqS`, the replay's run/ops on the trace via
+      `OutAgTS.sOutRepTS_agree_traceS` and `OutTwS`, cover, good case, extraction facts by `OpnXS.xokS_AH` / `xokS_M`),
+      `epsOutS := 3·u126 (qa + qROS) 2 + Σ bndB K qa qROS 56` (kinds by `BndOutS.bndOutS`), **`jcsOpenBndOutS`** at
+      the window prover, `Vo := voS cfg (sOfA … G).verdict`, `rA = 76`, `hdrO` J7c's; post for J7c's `XoutSdF`.
+2. Item 2 (XsS with hX), then item 3, as in the session-41 plan (unchanged).
+3. The unit lemmas for `epsInS` / `εO`, then the final theorem at SUV with `fixS3_final` (allowance `sQ3`, `sF3`).
