@@ -991,3 +991,47 @@ No premise carries a conclusion. No finding for Victor. Constant unchanged.
 1. Re-check `dry2_badSUV` when J7 posts "J7 HCFIRST AT S READY" (M4) and J7b restates co's `hFCen` (J7b-hd1) and the
    five window fields at `ApSE2`; replace the matching binders.
 2. Pin `kr m2 wB lat` in the dry run to `7, 69, 551, rsLat laterV2` (then `hW`, `hW64` from `WinSWf.hWf_S`/`hW64_S`).
+
+## Session 20
+
+Merged at start: `claude/seal-j7` @ `a51fff31e` (contains `claude/seal-red` @ `c8b761189`, `claude/seal-j7b` @
+`bccfea662`, `claude/seal-j8`); root-import conflicts none; no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `74c211460` (root `214cf9a0a`) | `SWDry3`, `SWOthP`, `SWRepS` | sj7c-g51 PASSED (2,131 source modules; 2,049 in the axioms scope, AXIOMS OK; NONVACUITY OK 1,314) | `219443c2ac4caa965203284b3174332bd5ead9e3835c7fc77d9e43366967929b` |
+
+1. **Item 1 (the tower-rule pin in the dry run): done.** `SWDry3`: `rsLat_pos`, `rsLat_le` (decided on `laterV2`),
+   **`hW_S`**, **`hW64_S`** (`WinSWf.hWf_S` / `hW64_S` at `7, 69, 551, rsLat laterV2`, every `cIn`, `gO`),
+   **`dry3_badSUV`** (`dry2_badSUV` with `kr m2 wB lat` pinned, `hW`, `hW64` discharged).
+2. **Item 2 (O's `hR_hd` … `hrep` at S): seven of the eight done; `hposN` open.** `SWOthP`: `J7OthP` (J7OthW minus
+   the listings `ℓ hR_hd hT_hd hA_hd hP_hd`, now parameters, and minus `hpfx hℓr hposN hrep`), `J7OthP.toW`.
+   `SWRepS`: **`othS`** (`J7OthW` at S's objects: `vOCSE2 … NRS kO NRS towerDom anchorDom planDom`,
+   `Adv := aProj s0 A`, `stT`/`KsT`, the pinned rule, `Wd := wdB gS gB hiSJ`, `chs := chsW Wd`; listings
+   `hRSE2`/`hTSE2`/`[]`/`[]`, `ℓ := NRS`; `hℓr := hlr_SE2`, `hrep := hrep_SE2` (starts by `rfl`, `ℓ ≤ nE`, `ℓ ≤ nT`
+   with equality), `hpfx := hpfx_SE2` (root map `O'.hroot`)); **`dry4_badSUV`** (`dry3` at `nE = nT := NRS`, the
+   three domains, `chs := chsW …`, `O := othS …`). Named inputs of `othS`: root pins `O'.cR = .run`, `.cT = .tower`,
+   `.cA = .anchor`, `.cP = .plan` (J7's values, `BatWS.hroot_WS`); the windows' head facts `hS hSi hB hBi hBT` (at
+   `vOCSE … NRS`, the run heads `runHd … (ropsS …)`, within `NRS` items; tower kinds below `hTSE2`); `hposN` at the
+   four roots.
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+## Plan for the next session
+
+1. **`hposN` at S** (`PosN 56` of `vOCSE2`'s log after the adversary's, listing `repJ .run .tower .anchor .plan
+   (hRSE2 G) (hTSE2 G) [] []`): split the log `vOCS ++ (run replay ++ opsE) ++ repL` (`RDSe2.vOCSE2_log`,
+   `SWPassE.vOCSE_log`); `vOCS`'s part by `RepSRoot.root_passT` (needs `hBlk`: each block's tower / anchor / plan
+   transcripts' queries RepAt the tower listing or not chain links; hpar/hfit from `RDPa.hpar_S`, `RDPb.hfit_SR`,
+   `SWTwS.hparT_SE2`, `hfitT_SE2`); the listing mismatch `hdsRA` (root_passT) vs `hRSE2` (`trI NRS (runHd … ropsS)`)
+   to bridge (both are the run heads of the same operations; `RDLn.vOCS_opsELenS` keeps the cut from biting); the
+   replays RepAt their own listings (`rootQ_replay` gives membership, PosOK needs the step order too).
+2. **Item 3**: the five window fields at `ApSE2` / `vOCSE2` from J7b's `SBLwG.hcLater_jBSPG` and the SBFm / SBIc /
+   SBFl providers at `wdB gS (BatWB.gBJS …) hiSJ` (J7's `hwM_BJ`, `hwLk_BJ`, `hwSc_BJ`, `hwRel_BJ`).
+3. **Item 4**: block D data `RD RmB msX e2` + `hlin`.
+4. Reuse check for `hposN`: the reduction lane's `PosBlkS` / `PosCh` per-block accounts (route (3)) count only the
+   run key; ours (`forestJ` at `KsT`) also lists the `K_open` chains, so block tower queries need RepAt witnesses at
+   `(cT, hTSE2 G k)`.
+5. `hpfx`'s window-head facts at J7's pinned `gS = gSS`, `gB = gBJS` (ask J7 whether its window analysis gives them).
