@@ -1784,3 +1784,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeStateSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshTreeJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshStepJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshStartJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
