@@ -2345,3 +2345,78 @@ conflicted, both sides kept). `claude/seal-j7b`, the main line: nothing new.
 3. `hwin`, `GdLen`, `MsgIn` (never discharged, v1 included; they need the `.first` window `wK2 … rungHdG` at `jSegS`).
 4. The block reader for J7-blk1 once J7b posts the reader interface.
 5. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
+
+## Session 37
+
+Merged: `claude/seal-j7c` @ `e8487839e` (SWPassE, SWOpsI, SWOpsO, SBCf, SBCoP, SBCp, SBLwP, SBOf, SBRw; at session start),
+`claude/seal-red` @ `0600028d6` (XsG, XsS), `claude/seal-j8` @ `53c7af024` (OutEncodeRJ, OutAttachRJ, OutCoverGCRJ,
+AdmTokSJ, SealedCoverRJ); root-import conflicts only, both sides kept. `claude/seal-j7b`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `e83f9a507` | `JRunSoundClosure/RDHr.lean` | sj7-g80 PASSED (AXIOMS OK 1,903 modules / 60,186 decls, NONVACUITY OK 1,170; also built BatMS's root import) | `978d41142c9e38e1c31edee88ebc027bab0fe872e8edd9ef1dbf22939dc8cb83` |
+| `ee5924f4e` | root import of RDHr | built in sj7-g81 | |
+| `47e40d44a` | `JRunSoundClosure/BatWB.lean` | sj7-g81 PASSED (AXIOMS OK 1,904 modules / 60,200 decls, NONVACUITY OK 1,171) | `a8d27cd79e7163634702178611efe9d4bd850b902247eb82349e41e4517ac5f5` |
+| `a1c45302e` | root import of BatWB | built in sj7-g82 | |
+| `f1f432efa` | `JRunSoundClosure/RDSe2.lean` | sj7-g82 PASSED (AXIOMS OK 1,905 modules / 60,228 decls, NONVACUITY OK 1,172) | `35cf49be42acbf41a8840e98d8123798e9ac7a012eeb4b3aa23a00288a47c2c7` |
+| `6ce4525b0` | root import of RDSe2 | builds in the next gate | |
+
+### Item 1: `hR_hd` / `hrep` / `hpfx` at `vOCSE` (`RDHr`, gated sj7-g80): run root DONE, non-root entries FINDING
+
+* Generic: **`liftF_pfx_items`**, **`runHd_pfx_items`** (every prefix of `CBChs.runHd … ops` carries the items of a
+  prefix of `ops`; no parse or fit premise, since `runHd` reads the longest well-stepped prefix and `liftF` stops at
+  the first non-fitting head), `items_len_eq`, **`rootQ_replay`** (a chain whose items are a prefix's, within `n`, is
+  fully asked by `jcNewOC domain key >>= jcOpsN n · ops`; via `InvR.trp_newP` / `trp_opsP` at a one-entry listing,
+  `FourCut.Pfx.jOpsOC_append4`).
+* At S: **`hRSE`** (`trI ℓ (runHd … cfg.key … (ropsS ((vOCSE … (Adv.run G)).run G)))`), **`hrepR_SE`** (premises
+  `hcst`, `ℓ ≤ nE`), `hlrR_SE`, `hpfxR_SE`, **`hpfx_SE`** (the bundle's `hpfx` at `chsW (wdB gS g hi)` from the
+  windows' head facts).
+* **FINDING J7-rep1** (posted 13:58Z): `hrep` at the tower, anchor and plan entries of `repJ` is false at `vOCSE` on
+  early-exit outputs: `chainOC` always asks the root's start, `repJ` lists all 26 blocks' three chains, and the pass
+  starts those transcripts only when block `k`'s terminal part runs. Recommended (a): extend the replay with each
+  block's tower record from a fresh `kO` start (TwPrim records the operations after the start) plus the anchor and
+  plan starts; `hT_hd G k := trI ℓ (runHd … (some kO) … (out.2.getD k []))`, `hA_hd = hP_hd := []`; every entry from
+  `rootQ_replay`. Awaiting a ruling.
+* Note posted for `hposN`: replay queries past `hRSE`'s cut (long `opsE`, early parse/fit stop) are on no listed
+  chain.
+
+### Item 2 (part): S's block windows and the window fields' `hw` (`BatWB`, gated sj7-g81)
+
+`isBWinRB_bndW` / `isBUWinRB_bndW` (transfer to `CBSeg.bndW` where `ub w = none`), **`gBJS`** (`BatMS.gRunSM` at
+`cxS`, `prMS`, `cfg.key`, `cfg.domain`, `jpos := 9`; per-block `Alk`/`T`/`mlk`/`F4`/`DS`/`wIO`/`gT`), `gBJS_root`,
+**`hwM_BJ`** (`SBFm.hcM_SS`'s `hw` verbatim at `wdB gS (gBJS …) hi`), **`hwLk_BJ`**, **`hwSc_BJ`**, **`hwRel_BJ`**.
+`hwin` is discharged at every `Wd` by `CBFor2.chsW_hwin` (existing, gated). Posted for J7c: the first rung's side
+event `BatRE.EvFirstAHS` at S with its arguments, bound `evFirstAHS_bound`, units `SideFitS3.evF_units`.
+
+### GdLen / MsgIn: status (not discharged this session)
+
+Both are asked only under `RunAcc ∧ evFirstG ∧ ¬ bndOf ∧ ¬ XwF`. `GdLen` reads the `.first` and `.bind` windows'
+heads (at S: `gT k .first` = `WdTwJ.wK2 … rungHdG …`, `gT k .bind`); its conjuncts are fixed-count facts (`a₁ ≤` the
+bind chain, whole-step boundaries at `a₁`, `aT`, `a₃`, `a₃ <` the first chain, standard items). `MsgIn` asks the plan
+and anchor chains' queries in `runF`'s log: on accepted runs the pass's terminal part asks them
+(`TermPos.anchorOps`, `ctxOps`, `jcContextOC_eq`), so it is satisfiable there; if J7-rep1 (a) is ruled, the replayed
+anchor/plan starts do not cover the three absorbs, so MsgIn still comes from the terminal part's run.
+
+### J7-rep1 RULED (a), assigned here (coordinator, about 14:00Z): `vOCSE2` (`RDSe2`)
+
+* **`repL key nT xs`** (fresh-start replays), `repL_bounded`, `repL_mem`; **`towRecs dT dA dP out`** (block `k`'s tower
+  record `out.2.getD k []` at `dT` for `k < 26`, then the anchor and plan starts), `towRecs_length`, `_memT/_memA/_memP`.
+* **`vOCSE2 cfg Lq sJ decOut d0 o0 nE kO nT dT dA dP b`** := `vOCSE … b >>= fun out => repL (some kO) nT (towRecs dT
+  dA dP out) >>= fun _ => ret out`. PREFIX LEMMAS: **`vOCSE2_run`** (output = `vOCSE`'s), **`vOCSE2_log`** (log =
+  `vOCSE`'s ++ the replays'), `vOCSE2_logPfx`, `adv2_run`, `vOCSE2_bounded` (`(bV + ((1 + nE) + 0)) + ((26 + 2)·(1 + nT) +
+  0)`).
+* Listings: `hRSE2` (`= RDHr.hRSE`, `hRSE2_eq`), **`hTSE2 … hkO G k`** (`trI ℓ (runHd … (some kO) … (out.2.getD k
+  []))`), anchor and plan `[]`. **`hrep_SE2`**: the bundle's WHOLE `hrep` at `vOCSE2` (premises: the four roots'
+  starts `hcR`/`hcT`/`hcA`/`hcP`, `ℓ ≤ nE`, `ℓ ≤ nT`); `hlr_SE2` (`hℓr`), `hpfxT_SE2`, **`hpfx_SE2`**.
+* At S: `dT := ascii firstOpeningProfile` (`TwPrim.jcFirstT0OCT`'s start; the record is the operations after it),
+  `dA := ascii "b6b-source-bat-outer-anchor"`, `dP := ascii "b6b-native-tower-plan"` (`TermPos`); the root map `st`
+  must send `cT`, `cA`, `cP` to these starts under `some kO` (distinct domains, so injectivity is possible).
+
+## Plan for the next session
+
+1. DONE (RDSe2, sj7-g82). The final instance's `vOC` is `vOCSE2`; instantiate `dT`/`dA`/`dP`, `kO`, `nT` and the root map at S.
+2. `gBJS` with S's `Alk`/`T`/`mlk`/`F4`/`DS` instantiated (check `F4`'s type against `(bSS ..).F4`), the IO twin window
+   once J7b posts the log-read `hcIO_SS`; `gT` at S (`wK2 … rungHdG` at `jSegS`, bind window `BatSZ`/`BatFz`).
+3. `GdLen` at S from `gT`'s heads and the fixed counts; `MsgIn` from the terminal part's run on accepted runs.
+4. The block reader for J7-blk1 once J7b gates SBLr (its `XRFrozen` now for every prefix).
+5. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
