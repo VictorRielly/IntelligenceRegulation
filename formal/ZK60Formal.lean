@@ -2026,3 +2026,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.FreshOpenJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshBlkSlotJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBUz
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCz
