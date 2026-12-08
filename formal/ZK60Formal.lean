@@ -2025,6 +2025,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenZS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedSl
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedSt
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedTwP
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedTwS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedDcI
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
