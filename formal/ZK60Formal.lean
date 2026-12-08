@@ -2025,3 +2025,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshBlkSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPw
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGL
