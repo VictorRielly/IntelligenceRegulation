@@ -2014,6 +2014,14 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrF
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDry
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWIoP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBNs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBXo
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshOpenJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncSJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshBlkSlotJ
