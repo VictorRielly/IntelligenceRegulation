@@ -2831,3 +2831,66 @@ sj8-g102 PASSED (1,833 source modules, AXIOMS OK 1,749 / 57,997, NONVACUITY OK 1
 2. Item 6 (J7's replay listings).
 
 - Session 39: `49689dddb` + `683ba4580` (sj8-g100); `d766459af` + `53c7af024` (sj8-g101); `38d847471` + `384f85eb4` (sj8-g102).
+
+## Session 40
+
+Ruling in force (coordinator, 2026-12-08): the privacy lane is unavailable, so this lane discharges
+`SealedFreshRJ.JDeployedSqueezeFreshSR` with `Coll = False` by query-log models of S's site contexts. Main line
+merged at start (already up to date). Disk about 340 GiB free.
+
+### Analysis: the premise is true at the deployed configuration, but not provable from `JConfigPinsS` alone
+
+* Every cover site's squeeze is on the RUN chain (key `cfg.key`): IN-C, the 26 blocks (`inBlockOf` absorbs into the
+  run transcript; no block root) and OUT-C. The tower, anchor and plan transcripts (`K_open`, constant starts,
+  `ForestJT`) and the joint opening (`K_joint`) carry no site; their queries, and every Merkle query under the stage
+  tag's keys, are key-separated from the run key (`KeySepJ.keySep_J`, `DeployedV2Inst.jDeployedConfigS_keySep`).
+* Run-key queries of 47 bytes are squeezes only: absorbs have at least 48 bytes, the start message has 86 at the
+  deployed domain (`jDeployedConfigS_dom`). Run squeezes before a site carry smaller counters, EXCEPT the position
+  tags: `posTag` squeezes a CLONE at counters `c` and `c + 1` and the run continues at `c`, so a later run squeeze at
+  `c` or `c + 1` repeats a tag query at some oracles. The tags' values reach only the frame bytes
+  (`emitBlockR`, `encodeInstalledJBlockR`: they are copied, never tested), so the site contexts do not read them;
+  the site models must LEAVE THE TAGS OUT. The privacy lane's `QLTop.pOC` / `QLTrace.traceOC` / `QLEmit.emitBlockOC`
+  ask the tags, so they cannot be used as site models unchanged (a tag-free slice of the trace is needed).
+* `JConfigPinsS` does not pin `cfg.domain` (a 35-byte domain makes the start message 47 bytes) or the run key's
+  separation from the tags and `K_open` / `K_joint`. The restated theorem will need these as PUBLIC configuration
+  pins; all hold at `jDeployedConfigS` (`jDeployedConfigS_keySep`, `jDeployedConfigS_dom`, `ForestJT.keyJ_ne`).
+  No soundness or completeness constant changes; completeness stays `≤ εcTarget = 2^-40`.
+
+### Part 1: the counter discipline of a query log (gate sj8-g105)
+
+sj8-g103 and sj8-g104 PASSED but without the root import (the file was built, not axiom- or NV-checked); sj8-g105
+PASSED with it (1,834 source modules, AXIOMS OK 1,750 / 58,039, NONVACUITY OK 1,017; zk_sj8-g105.out SHA-256
+`b9d581166b29b731…`). `561dbebb0` + root `2d1db0ddd`; `git diff` empty.
+
+`FreshLogJ` (new): `SqBelow` / `LogBelow` (every `k`-keyed 47-byte query is a squeeze below counter `n`), composition
+(`logBelow_bind`, `_obind`, `_ebind`, `_ret`, `_mono`), **`squeezeIn_not_mem`** (a log below `tr.counter` under
+`tr.key` never contains `tr`'s point, at every oracle), the primitives with counters and no-wrap hypotheses
+(`opSq`, **`logBelow_jOpsOC`**, `runOps_counter_toNat`, `logBelow_jcSqOC`, **`logBelow_jcChVecOC`**,
+`jcChVec_counter_toNat`, `logBelow_jcNewOC`, `logBelow_liftHashOC_key` / `_len` / `_sq`, `logBelow_posOC`), and
+**`squeezeFreshSR_of_log`**: `JDeployedSqueezeFreshSR .. (fun _ _ _ _ _ => False)` from site models
+`M c kind idx cs : OC (QB Lq) Dig (Option (Tr × Finset Dig))` with `hrun` (`deployedCtxSR = ctxOfTB (M ..).run G`) and
+`hlog` (at every oracle where `M` returns `(tr, B)`, its log is below `tr.counter` under `tr.key`). NV: after an
+absorb and a squeeze the next point is fresh; failure control: an un-advanced transcript's next point IS in its
+position tag's log.
+
+### What remains for "J8 COMPLETENESS DONE" (estimate)
+
+1. Tag-free slice of the trace prefix as a query-log model: start (`QLStart.clsStartOC`, root `honestRootS`), the
+   IN-C step and each block step with the tags replaced by constants, the state at each cursor
+   (`traceStateAtRC lrV2`), with `run` lemmas (state component and refusal only; the tags are not tested).
+2. `LogBelow` (with no-wrap from the query budget) for every privacy-lane model the slice uses: slot loops
+   (`QLSlot`, `QLStSlots`), heads, openings (`QLOpen`, `QLMask`, `QLOpenB`), verifier re-runs where the extractors
+   use them (`QLVerify*`; the prover's opening fork must end at a counter no later than the verifier's), block towers
+   (`K_open`: key-separated), encoders (tag keys).
+3. Per-family site models and `hrun` at S's objects: IN-C kinds 0-5 and its 9 collision sites, block kinds 2-4 and
+   `α`, OUT-C kinds 0-5 and its 130 collision sites.
+4. Restate `jDeployedSV_completeJ` with the new public pins, satisfiability at `admRunS` / `jDeployedConfigS`, NV.
+Size: estimated 6,000-10,000 lines (the `LogBelow` proofs follow the structure of the privacy lane's 14,207-line
+query-log layer); several sessions.
+
+### Plan (after session 40)
+
+1. Items 1-4 above, in order; the premise of `jDeployedSV_completeJ` stays OPEN until item 4.
+2. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 40: `561dbebb0` + `2d1db0ddd` (sj8-g105).
