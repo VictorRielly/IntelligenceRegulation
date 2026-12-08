@@ -2357,7 +2357,9 @@ AdmTokSJ, SealedCoverRJ); root-import conflicts only, both sides kept. `claude/s
 | `e83f9a507` | `JRunSoundClosure/RDHr.lean` | sj7-g80 PASSED (AXIOMS OK 1,903 modules / 60,186 decls, NONVACUITY OK 1,170; also built BatMS's root import) | `978d41142c9e38e1c31edee88ebc027bab0fe872e8edd9ef1dbf22939dc8cb83` |
 | `ee5924f4e` | root import of RDHr | built in sj7-g81 | |
 | `47e40d44a` | `JRunSoundClosure/BatWB.lean` | sj7-g81 PASSED (AXIOMS OK 1,904 modules / 60,200 decls, NONVACUITY OK 1,171) | `a8d27cd79e7163634702178611efe9d4bd850b902247eb82349e41e4517ac5f5` |
-| `a1c45302e` | root import of BatWB | builds in the next gate | |
+| `a1c45302e` | root import of BatWB | built in sj7-g82 | |
+| `f1f432efa` | `JRunSoundClosure/RDSe2.lean` | sj7-g82 PASSED (AXIOMS OK 1,905 modules / 60,228 decls, NONVACUITY OK 1,172) | `35cf49be42acbf41a8840e98d8123798e9ac7a012eeb4b3aa23a00288a47c2c7` |
+| `6ce4525b0` | root import of RDSe2 | builds in the next gate | |
 
 ### Item 1: `hR_hd` / `hrep` / `hpfx` at `vOCSE` (`RDHr`, gated sj7-g80): run root DONE, non-root entries FINDING
 
@@ -2395,10 +2397,24 @@ and anchor chains' queries in `runF`'s log: on accepted runs the pass's terminal
 (`TermPos.anchorOps`, `ctxOps`, `jcContextOC_eq`), so it is satisfiable there; if J7-rep1 (a) is ruled, the replayed
 anchor/plan starts do not cover the three absorbs, so MsgIn still comes from the terminal part's run.
 
+### J7-rep1 RULED (a), assigned here (coordinator, about 14:00Z): `vOCSE2` (`RDSe2`)
+
+* **`repL key nT xs`** (fresh-start replays), `repL_bounded`, `repL_mem`; **`towRecs dT dA dP out`** (block `k`'s tower
+  record `out.2.getD k []` at `dT` for `k < 26`, then the anchor and plan starts), `towRecs_length`, `_memT/_memA/_memP`.
+* **`vOCSE2 cfg Lq sJ decOut d0 o0 nE kO nT dT dA dP b`** := `vOCSE … b >>= fun out => repL (some kO) nT (towRecs dT
+  dA dP out) >>= fun _ => ret out`. PREFIX LEMMAS: **`vOCSE2_run`** (output = `vOCSE`'s), **`vOCSE2_log`** (log =
+  `vOCSE`'s ++ the replays'), `vOCSE2_logPfx`, `adv2_run`, `vOCSE2_bounded` (`(bV + ((1 + nE) + 0)) + ((26 + 2)·(1 + nT) +
+  0)`).
+* Listings: `hRSE2` (`= RDHr.hRSE`, `hRSE2_eq`), **`hTSE2 … hkO G k`** (`trI ℓ (runHd … (some kO) … (out.2.getD k
+  []))`), anchor and plan `[]`. **`hrep_SE2`**: the bundle's WHOLE `hrep` at `vOCSE2` (premises: the four roots'
+  starts `hcR`/`hcT`/`hcA`/`hcP`, `ℓ ≤ nE`, `ℓ ≤ nT`); `hlr_SE2` (`hℓr`), `hpfxT_SE2`, **`hpfx_SE2`**.
+* At S: `dT := ascii firstOpeningProfile` (`TwPrim.jcFirstT0OCT`'s start; the record is the operations after it),
+  `dA := ascii "b6b-source-bat-outer-anchor"`, `dP := ascii "b6b-native-tower-plan"` (`TermPos`); the root map `st`
+  must send `cT`, `cA`, `cP` to these starts under `some kO` (distinct domains, so injectivity is possible).
+
 ## Plan for the next session
 
-1. J7-rep1 per its ruling (if (a) and assigned here: a twin `vOCSE2` in a new RD* file with the per-block tower replay
-   and the anchor/plan starts, then `hrep` for all entries via `RDHr.rootQ_replay`).
+1. DONE (RDSe2, sj7-g82). The final instance's `vOC` is `vOCSE2`; instantiate `dT`/`dA`/`dP`, `kO`, `nT` and the root map at S.
 2. `gBJS` with S's `Alk`/`T`/`mlk`/`F4`/`DS` instantiated (check `F4`'s type against `(bSS ..).F4`), the IO twin window
    once J7b posts the log-read `hcIO_SS`; `gT` at S (`wK2 … rungHdG` at `jSegS`, bind window `BatSZ`/`BatFz`).
 3. `GdLen` at S from `gT`'s heads and the fixed counts; `MsgIn` from the terminal part's run on accepted runs.
