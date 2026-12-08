@@ -1604,6 +1604,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSF1
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunGBSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BundleSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinASJ
@@ -1696,6 +1697,11 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutC
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutD
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWTruS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutRd
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutCv
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutX
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutSat
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1828,3 +1834,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SlotSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSlotCoverRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InOpenRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG1RJ
