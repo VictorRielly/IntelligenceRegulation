@@ -1,0 +1,1606 @@
+# J7 instance lane (D108): record
+
+Branch `claude/seal-j7`, base `aafaeb40c`. Brief: put the census bound on the deployed J7 path with tight constants
+(target: constant at most `2^-95`), then build `J7FixedStmtVerifyData` at J piece by piece, then derive the LogUp size.
+
+## Commits
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `9c837baba` | `JTowerSound/FirstJointJT.lean` | sj7-g1 PASSED | `e6e58624a20efe2168f28fa5745bfe6e766498d18f1675c9d67aaae4ae3c3b23` |
+| `d58522924` | `JRunSoundClosure/ConstJT.lean` | sj7-g2 PASSED | `45fcf3487ee9244d150455c054569d6037ab4bcccb34f04639e75fde34554477` |
+| `bdca4f8a2` | `JRunSoundClosure/Stages/KnowJT.lean`, `Stages/KnowJTD.lean` | sj7-g3 PASSED | `72d0b9f75d47be3ab9a7b62cbf215efc22709105ed430244aaaa9193f49a9782` |
+| `db19c0413` | `JRunSoundClosure/LaterCodeJ.lean` | sj7-g4 PASSED | `71d8fbf01cb25c00147d0c3b856237eef97fe2783f9ffa5d219b98e44398bd21` |
+| `7949d3117` | root imports of the five files above | root builds | |
+| `3684d2845` | merge of `claude/seal-red` (`QRangeJ`, `RunQ100J`, `KnowQ100J`, `DeployedQ100J`; gated sred-g1, sred-g2) | | |
+| `bde493f81` | `JRunSoundClosure/Stages/CenDataJT.lean`, `JRunSoundClosure/TwinJT.lean` | sj7-g5 PASSED | `85a6d60af30dbecc23c8fe48c64a66e60204061e508fcea192820de8ce5ef7ba` |
+| `a7637ce87` | root imports of `CenDataJT`, `TwinJT` | root builds | |
+| `c00c7fe55` | `JRunSoundClosure/LkSizeJ.lean` | sj7-g6 PASSED | `0727623d810c1d621b66cce3b643030dcfad14eaded6e3dd2c06a252a53992b1` |
+| `8ae94f82b` | root import of `LkSizeJ` | root builds | |
+
+## 1. The constant (done)
+
+`KnowJTD.jrun_JH4F_closed_JT`: the closed J7 run soundness with the census bound on the path. `εCen`, `hCen` and
+`hCenLe` are gone. The bound is `ConstJT.εJT qa + εXo`, with `εXo = 0` at `Xo := ⊥` (`KnowJTD.prH_bot_le`), and
+`ConstJT.εJT_le_d105`: `εJT q ≤ q·2^-100 + 2^-95`.
+
+Breakdown, in units of `2^-128` (exact, from the definitions):
+
+| Part | Per query | Constant |
+|---|---|---|
+| Run, `CBSegL` 1x `c_T` (`ConstJT.rhsJ_units`) | `41545237` | `6281884127` = `56·41545237` + replay budget `3902934374` + collisions `2` + side events `sideN = 52416478` + guess `1` |
+| Joint first rung (`FirstJointJT.jointFirst_tight_le`) | `2^20 + 4` | `680·(2^20 + 3) + 1 = 713033721` (about `2^-98.59`) |
+| Joint later rungs (`ConstJT.laterJ_units`) | `capLJ = 831351` | window allowance `bLJ = 2^25` + collisions `2` + root terms `16` = `33554450` |
+| **Total `εJT`** | **`43425168`** (about `2^-102.63`, `< 2^28`) | **`7028472298`** (about `2^-95.289`, `< 2^33`) |
+
+Margin under `2^-95`: `1561462294` units (about `2^-97.46`).
+
+Evaluated per-query errors at J (`|K| = p²`): `εFirst ≤ (2^20 + 1)` (fold line `2^20/p²`; positions
+`(786569/2^20)^275 ≤ 2^-114`), `εBind ≤ 2`. Later rungs at their unique-decoding radii (`ljRad`: W2 `122820`, W3 `7620`,
+BASE `15300`) and `B = A = N`: W2 `max(2^18 + 1, 388855)`, W3 `max(2^14 + 1, 831351)`, BASE `max(2^15 + 1, 554685)`.
+The positions terms dominate (`((N − e − 1)/N)^120`); `ljCapL_J_le` proves the cap `831351`.
+
+What stays a premise for the constant (all public instance facts, none carries a conclusion):
+- `hBle : BCen ≤ 2^25·2^-128`, the joint later window's charge (like `hTwL`). Honest estimate: about `3.5·10^6` units
+  (W2 9 rounds, W3 8, BASE 2 at their own errors) or `19·capLJ ≈ 1.6·10^7` at the uniform cap.
+- `hqL : qaLater ≤ qa`, `hqL64`, `hTV : TV ≤ 2^64`; the pins `hev : ev = jcsEv`, `hX : X = <census source>`.
+- At `Xo := ⊥`, `hFCen` must produce `LaterFactsE` on every accepting run with `¬ W2GoodJ` (its fields are decode
+  and query-coverage facts; their construction is part of item 2).
+- The run part still contains `ConstJ`'s `2^20` allowances (Sc, Rel, IO, two stage slot windows) through `hRbud`.
+
+## 1b. The twin (done, gate sj7-g5)
+
+- `Stages/CenDataJT.J7CensusT`: the census premises of `KnowJTD.jrun_JH4F_closed_JT` as one structure, with the later
+  rungs' side event at probability `0` (`hXoB : prH XoCen ≤ 0`; so the bound has no `εXo`), the pins `hev`, `hX` and
+  J's numbers. `jrun_JH4F_closed_JTc`: the closed run at `εJT qa` from it.
+- `TwinJT.J7FixedStmtVerifyDataT`: `J7FixedStmtVerifyData` minus `εCen`, `hCen`, `hCenLe`, plus `hcardK`, `hbij`,
+  `h64`, `hL384`, `hLJ`, `hEv` and `cen : J7CensusT …`. No field states a soundness bound.
+- `TwinJT.jDeployed_verifyH_closed_JT_le`: per statement, `Pr[verify accepts s ∧ ¬ JRelD] ≤ εJT qa`. This is the
+  piece the adaptive lift consumes; its interface is the old one's (same `JDeployedStmtRelParams`, same `JRelD`).
+- `TwinJT.εJ95 q = q·2^-100 + 2^-95` and `jDeployed_knowledgeSound_JT` (`KnowledgeSound … εJ95`) under the UNCHANGED
+  `hStmtReduce` / `hExtractSound`. Interface only: those two premises are the reduction lane's items (the first
+  carries the adaptive conclusion, the second is unsatisfiable as stated). `hq64` also stays (`qa < 2^64`); the
+  reduction lane's `q < 2^100` twins replace it.
+
+**Finding (for the reduction lane's strengthened relation).** The census pins the relation's `X` to the joint
+source read from the log of `Adv.bind PreOC` (`hX`). So `JDeployedStmtRelParams.X` (adversary-free, per statement)
+can equal it for one adversary only: `stmtRel` cannot be adversary-free. The strengthened relation should take `X`
+(and the census source) from the transcript log, like the log-reading extractor.
+
+## 2. `J7FixedStmtVerifyDataT` at J: field status
+
+Constructed at J: the 15 census code premises and `hcap` (`LaterCodeJ`, sj7-g4); `hεmax` and the later caps
+(`ConstJT`). Pinned by the twin: `hev`, `hX`, `XoCen`.
+
+Not yet constructed. The central gap: **the window family `Wd : RunFS.Wins JWin5 …` has no concrete definition
+anywhere in the tree** (only the fixtures `CBSegL.fxWdJ`, `FinJ4F.fxWd2`). Every lane lemma takes the window's data
+equations as a premise (`CBBRB.IsBWinRB`, `CBBURB.IsBUWinRB`, `WinStL.IsStLkWin`, `WinStS.IsStSWin`,
+`WinStU.IsStUWin`, `CBOut.IsOutLkWin` / `IsOutSDWin`, `AsmInst.IsCenWin`, `JTowerSound.LaterKWin.IsLWinK`,
+`LaterKWin2.IsLWinK2`). So `he`, `hround`, `hstab`, `hdis`, `hwin`, `hpfx`, `hcovL`, the twelve covers, `hRw`,
+`hRbud`, `heFst` / `heLat`, `hTwF` / `hTwL` all wait on one construction. Also open: the forest data (`ι`, `st`,
+`hinj`, `hst`, `cR cT cA cP`, `cr`), the replay heads (`hR_hd …`, `hposN`, `hrep`), `hBr`, `hcsIO`, `hSide`, and the
+census structure's `PreOC` facts, `Jc`, `ArCen` / `WdCen` (an `IsLWinK2` window) and `hFCen`.
+
+Allowances (estimates; a proof needs the windows' round lists):
+- `hRbud` (`2^20` units each for `Sc`, `Rel`, `IO` and the two stage slot-and-define windows): `Sc` about
+  `443 rounds · 6 = 2658` units (the recount's 23 + 3 slots, `dmax 5`); `Rel` and `IO` are of the same order or
+  smaller; all below `2^13` (`ConstJ`'s header). Far inside `2^20`; no constant change expected.
+- `hBle` (`BCen ≤ 2^25` units): about `3.5·10^6` (W2 9 rounds, W3 8, BASE 2 at their own errors) up to
+  `19·capLJ ≈ 1.6·10^7`, below `2^25 ≈ 3.36·10^7`.
+
+## 3. LogUp size (derived, `LkSizeJ`, gate sj7-g6)
+
+From J's installed shape (`shShieldW16U1`) and the shape corpus's `LOOKUPS L:2,D:19,F:7,Q:6,Kv:6,S:7`:
+`N = |ι| + 2|π| = 32276480` range tuples `+ 2^19` exp `+ 2^21` ACT `= 34897920` (`nLkJ_eq`), and with
+`M = T_d = 127668` (an input: J's tables are not modelled), **`N + 2M = 35153256`** (`lkSizeJ`), the bound every
+W16R2 block statement already takes.
+
+**Finding.** `37774696` (ConstJ's `capB .lk − 1`, from the cost analysis) counts the exp and ACT queries twice
+(`N = 32276480 + 2·(2^19 + 2^21)`, `lkSizeJ_double`). LogUp's `N = |ι| + 2|π|` is the number of looked-up TUPLES;
+`π` is a helper pairing, not a two-tuple query (`CircuitHelpers`). The cap is therefore valid but loose by `2621440`
+units per round (`capLk_slack`, `lkSizeJ_cap`). Using the exact cap `35153257` would lower `Σ budN` by
+`26·3·2621440 = 204472320` and `runQ` by `2621440` (`56×` in the constant): `εJT`'s constant about `6677199338`
+units (`2^-95.36`) and per-query `40803728`. Not applied: ConstJ is an existing file.
+
+## Session 3
+
+Merged `claude/seal-red` (`JExtractX`, `JConfigPin`, gated sred-g3) at `d19bf3d34`; the main line had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `835ccbed6` | `JRunSoundClosure/ForestJT.lean`, `JTowerSound/CtInWR.lean` | sj7-g7 PASSED (1313 modules, 499 witnesses) | `f0545286eaef9126669fbb4bb4c22fd6e2a18579e6ce983128c4f44cad425b71` |
+| `84a686315` | root imports of `ForestJT`, `CtInWR` | root builds | |
+| `fb5d54ee3` | `Stages/KnowJTR.lean`, `Stages/KnowJTDR.lean`, `Stages/CenDataJTR.lean`, `TwinJTR.lean` | sj7-g8 PASSED (1317 modules, 503 witnesses) | `0ccf789586516c135df87f6663f738e04db8dff6a270eb84e31371c5f6a71e21` |
+| `0b4b3c48f` | root imports of the four twins | root builds | |
+
+### Finding (05:15Z): `hcovL` at `ctInW … (cr k)` cannot be supplied at J
+
+`RunFSLog.parRoot` returns the ROOT of the traced run chain. J's run is one transcript (`vOCJsF = vSingOCF`, one start;
+`rtJ` puts every block's run kinds on `cR`), so `parRoot = some cR` for every block, and `ctInW … (cr k)` with
+injective `cr` fails for the 25 blocks with `cr k ≠ cR` whenever their tower chains have a covered step. Affected:
+`J7FixedStmtVerifyData`, my `J7FixedStmtVerifyDataT`, `FinJ4F`'s `ctInW` variants, `KnowJT` / `KnowJTD` / `CenDataJT`'s
+closed theorems. Option (b) (no split) would raise the replay charge on the 26 tower chains about 26-fold (about
+`1.5·10^10` units, above `2^33`), breaking the `2^-95` budget. The coordinator ruled option (a).
+
+### Option (a), done (gate sj7-g8)
+
+- `CtInWR.ctInWR C toT iP iA f lbl cR lo hi k`: the traced run chain has root `cR` and length in block `k`'s span
+  `[lo k, hi k)`. `ctInWR_disj` / `ctInWR_wdCT_disj` from the ordering `hrg : k₁ < k₂ → hi k₁ ≤ lo k₂`;
+  `ctInWR_cov` is `ctInW_cov` at `cR` with the one added premise `lo k ≤ |τr| < hi k`.
+- Twins through `FinJ4F.jrun_JH4F` (generic in `ctP`): `KnowJTR.jrun_JH4F_closed_cen_unitsR`,
+  `KnowJTDR.jrun_JH4F_closed_JTR`, `CenDataJTR.jrun_JH4F_closed_JTcR`, `TwinJTR.J7FixedStmtVerifyDataTR` (fields `lo`,
+  `hi`, `hrg` for `cr`, `hcr`; `hcovL` at `ctInWR`), `TwinJTR.jDeployed_verifyH_closed_JTR_le` (`≤ εJT qa`, the
+  constant unchanged at `2^-95.289`), `TwinJTR.jDeployed_knowledgeSound_JTR` (same `hStmtReduce` / `hExtractSound`).
+- The reduction lane should consume `TwinJTR.J7FixedStmtVerifyDataTR` and `jDeployed_verifyH_closed_JTR_le` instead of
+  the `TwinJT` ones (same interface otherwise).
+
+### `ForestJT` (gate sj7-g7)
+
+`JRootT` = `run | tower | anchor | plan`; `stT key domain hL kO h64` (run `(key, startMsg domain)`, tower
+`(some kO, startMsg firstOpeningProfile)`, anchor `(some kO, startMsg "b6b-source-bat-outer-anchor")`, plan
+`(some kO, startMsg "b6b-native-tower-plan")`); `stT_inj` (needs `key ≠ some kO`; at J `keyJ_ne`), `stT_hst` (needs the
+run domain's `hs`, which `JDeployedStmtRelParams` carries), `KsT key kO` (run key and `K_open`; `ksT_J`: inside
+`KeySepJ.jKsJ` at J's pins), `forestJT`, `rootT_*` (the five distinctness facts). No block root exists.
+
+## 2'. `J7FixedStmtVerifyDataTR` at J: field status
+
+Constructed or constructible from gated pieces: `ι := JRootT`, `st`, `hinj`, `hst`, `Ks` (with `key = some litRunJ`,
+`kO = litOpenJ`), `cR cT cA cP` and `hRT hAR hAT hPR hPT` (`ForestJT`); `hrg` for any ordered spans; the census code
+premises and `hcap` (`LaterCodeJ`); `hεmax` and the later caps (`ConstJT`).
+
+Open:
+- `lo`, `hi` at J: block `k`'s run-chain span, and for `hcovL` the fact that block `k`'s bind state (the anchor's
+  absorbed run state) is reached at a run-chain length in `[lo k, hi k)` (from the run's operation counts:
+  `vSJ_ops_length`, the header and slot counts per block).
+- `Wd` (WdJT) and everything reading it: `he`, `hround`, `hstab`, `hdis`, `hwin`, `hpfx`, `hcovL`, the twelve covers,
+  `hRw`, `hRbud`, `heFst` / `heLat`, `hTwF` / `hTwL`. Note: the stage windows' `IsStLkWin` / `IsStSDWin` read the run
+  prover `Ap`, so `Wd` is built per adversary (as the bundle already is).
+- the replay heads (`hR_hd …`, `hposN`, `hrep`), `hBr`, `hcsIO`, `hSide`, the census structure's `PreOC` facts, `Jc`,
+  `WdCen`, `hFCen`.
+
+## Plan for the next session
+
+1. `WdJT` by kind group, each sub-file at most about 800 lines: (i) census and the run-root block kinds (`M`, `Lk`, `Sc`
+   via `CBBRB.IsBWinRB`; `Rel`, `IO` via `CBBURB.IsBUWinRB`) at `cR` with `kB := key`, `domain := cfg.domain`; (ii) the
+   stage windows (`WinStL.IsStLkWin` / `IsStSDWin` at `CBGrd.gOps`, OUT-C's `CBOut`); (iii) the tower kinds at `cT`
+   (`LaterKWin.IsLWinK` with `kB := some kO`, `domain := towerDom`; the first-rung and bind windows from
+   `FirstCtAsm` / `BindWin`). Each kind's `WinOK` from `CBWd.winOK_*` gives `he` / `hround` / `hstab`.
+2. `lo` / `hi` at J and the bind-position fact, then `hcovL` from `CtInWR.ctInWR_cov`.
+3. The covers and charges (`hRbud`, `hBle`) from the windows' round lists.
+
+## Session 4
+
+Merged `claude/seal-red` (`AdaptRelJ`, `QUnitsJ`, `AdaptRunJ`, `AdaptDataJ`, `AdaptDeployedJ`; gated sred-g4, sred-g5)
+by fast-forward to `38d8c1fc6`; the main line had nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `87638fcbd` | `JRunSoundClosure/WdRunJ.lean`, `JRunSoundClosure/WdStgJ.lean` | sj7-g9 PASSED (1324 modules, 510 witnesses) | `15e4eb3db5ad6871a061ac057eecafadb585cf0ee93837b9fccb87cd4c0d0c76` |
+| `8de3d171e` | root imports of `WdRunJ`, `WdStgJ` | root builds | |
+| `c335776f7` | `JRunSoundClosure/WdTwJ.lean` | sj7-g10 PASSED (1325 modules, 511 witnesses) | `9c6fe951ae5106085570be0505c8294f40f1e2014a02a01ab51e1f9288167923` |
+| `829edc48a` | root import of `WdTwJ` | root builds | |
+| `cc3a50740` | `JRunSoundClosure/WdAsmJ.lean` | sj7-g11 PASSED (1326 modules, 512 witnesses) | `96def89ad041c36acdf781b5dbd024cb6e0e041ef7bce6bc18afce09121ea321` |
+| `a4a5db7cc` | root import of `WdAsmJ` | root builds | |
+
+### The window family `WdJT` (item 1)
+
+- `WdRunJ.wdOf g`: the family whose window `w` is the one-window family `g w`; `WinOK`, `IsBWinRB`, `IsBUWinRB`,
+  `IsCenWin` transfer (`WdStgJ`: `IsStLkWin`, `IsStSDWin`, `IsOutLkWin`, `IsOutSDWin`; `WdTwJ`: `IsLWinK2`), so
+  `CBWd.wd_*` and the kinds' covers (`CBKindJ`, `CBStg`, `CBOut`, `FirstCtAsm`, `LaterCovW`) apply to it.
+- One-window families with their data equations by construction and `WinOK` with every `winOK_bRB` / `winOK_bURB`
+  premise discharged from the window cores (only public instance facts stay): `wM`, `wLk`, `wSc`, `wDef` (`Rel`, `IO`)
+  on the run prover's block projection; `wCen`, `wStLk`, `wStSD` (IN-C at `CBGrd.gOps`), `wOutLk`, `wOutSD`; `wK2`
+  (bind, first rung, later rungs: `CBTw.winOK_bindJ` / `winOK_ct` / `winOK_lj` apply at `wK2_is`).
+- `WdAsmJ.wdJT gS gB` (213 windows from stage and per-block components), `wdJT_root` (`hroot`), `wdJT_ok`, `wdJT_he`
+  (`he` at `εJ`), `wdJT_round`, `wdJT_stab` (`hround`, `hstab` in the bundle's form); per-kind caps at `εJ`.
+
+Caps proved against `ConstJ` (units `2^-128`): `M` `maskEps 34 23 ≤ 3245831` (binding term `(3071/4096)^256 =
+3245830.04`), `Sc` `scEps 5 ≤ 6`, `Rel` `5·scEps 80 ≤ 401`, `IO` `scEps 1 ≤ 2`, `Lk` `scEps 35422208 ≤ 37774697`,
+later rungs at the BLOCK shapes `ljCapL ≤ 2^18 + 1` (`laterV2`: W2 `2^15` wide, `138` checks, radius `114619`;
+positions terms about `11923`, `15617`, `12672`); stage: `2^19 + 1`, `2·scEps 4 ≤ 9`, `2^16 + 1`, `2·scEps 12 ≤ 25`.
+
+**Finding (Lk cap).** `WinCapLS.jLkCap = scEps 2^26` is `67108864` units, ABOVE `capB .lk = 37774697`. The exact
+`export_u1` count (`WdRunJ.lkE_u1J`: `5767168 + 2·14565376 + 2·262144 = 35422208`) is needed; with it the cap holds.
+No budget change.
+
+**Note (later rungs).** `ConstJ`'s per-block later cap `2^18 + 1` was the fold line only; the positions terms at the
+block shapes are below it (`WdTwJ.ljCapL_blk_le`), so the cap and the later budget stand. (The joint tower's
+`capLJ = 831351` is the census tower's W2 at `120` checks, a different shape.)
+
+**Reduction lane's request (05:26Z, 05:30Z).** When building the census data: state `hPre_match` / `hPre_w2` uniformly
+in the statement (every `s` and every frames with a `RunTrace` at `s`), and let `PreOC` read `(statement, frames)`.
+The window constructions here are generic in the adversary, the run prover and the statement.
+
+### `J7FixedStmtVerifyDataTR`: field status after session 4
+
+Constructed or derivable from gated pieces: `ι`, `st`, `hinj`, `hst`, `Ks`, the four roots and their distinctness,
+`hrg`, the census code premises, `hcap`, `hεmax`; `Wd := wdJT gS gB` with `hroot`, `he`, `hround`, `hstab` once the
+components' `WinOK` premises are met (all component `WinOK` lemmas exist; caps at `εJ` proved for every kind except
+`first` and `bind`).
+
+Open:
+- the components' instance data per block `k`: the `M` profile (`hdrLen_k`, `hdrSq_k`; `InstGeo.jcInst_pr`),
+  `Zh_k`, `sH_k`, `eI_k`, `f_k := projOut o0 k ∘ Prod.fst`, LogUp's readers, the `Rel` / `IO` schedules, `jpos`, `F4`
+  (all from `d.b4 k` and the run layout) and their public facts (`34 > 0`; slot degrees `≤ 5` by `WinCapJ.jPk_dmax`;
+  define degrees `≤ 80`; `hN_u1`; `jpos < hdrLen`);
+- the tower kinds' schedules and `CBTw`'s named code premises; the caps `εJ_first` (`2^21 + 1`), `εJ_bind` (`2`) at
+  J's block first-rung geometry;
+- `hdis`, `chs` / `hwin`, `hpfx`, `lo` / `hi` and the bind-position fact, `hcovL`, the covers, `hRw`, `hRbud`, `hBle`,
+  `heFst` / `heLat`, `hTwF` / `hTwL`, the replay heads, `hBr`, `hcsIO`, `hSide`, the census data.
+
+Round counts for `hRbud` (J100's `Rest100`, not yet tied to the windows): `Sc` `370` rounds `·6 = 2220`, `Rel` `426`
+draws `·401 = 170826`, `IO` `38` draws `·2 = 76` units, all below `2^20`.
+
+## Plan for the next session
+
+1. `εJ_first`, `εJ_bind` at J's block first-rung geometry (`TowerBackend.blockFirstGeometry`), as `FirstJointJT`'s
+   `εFirst_le_u` / `εBind_le_u` at the joint geometry.
+2. The per-block instance data (`gB k j` at `d.b4 k`, the run layout's header counts) and the public facts, so
+   `wdJT_ok` holds for every window; then `hdis` (bind windows' ranges), `chs := repJ` chains and `hwin`.
+3. `lo` / `hi` and the bind-position fact; `hcovL` by `ctInWR_cov`.
+4. Covers and charges (`hRbud` from the round counts above, `hBle`), then the census data with the reduction lane's
+   statement-uniform form.
+
+## Session 5
+
+Merged the main line (nothing new) and `claude/seal-red` (fast-forward to `3066f8115`: `CenA`, `EvJointA`, `CenFirstA`,
+`CenLaterA`, `FoldXJ`, `JrelLogJ`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `ed087c33a` | `JRunSoundClosure/CapFbJ.lean` | sj7-g12 PASSED (1335 modules, 521 witnesses) | `43997d1986b03b9b3005afc24a5f230fc9777ca7ac5c679a4180e83f46bf4556` |
+| `dd0db910a` | root import of `CapFbJ` | root builds | |
+| `2d6685fca` | `JRunSoundClosure/WdBlkJ.lean` | sj7-g14 PASSED (1336 modules, 522 witnesses; sj7-g13 passed before the `fxT` rename) | `c572029347e8836498bb00339af376aabaf7277dddd3b4b15d00b824443d7a6a` |
+| `4175613ba` | root import of `WdBlkJ` | root builds | |
+
+### Item 1 (done): the block first-rung and bind caps (`CapFbJ`)
+
+J's block first rung (`firstRungV2`; the shapes `shpAV2`, `shpHV2`: width `2^20`, `275` checks, code `2^21`, radius
+`524150`): `errR_le_first` / `errR_jfJL_le`: `errR ≤ εJ (.inr (k, .first)) = (2^21 + 1)·2^-128` (fold line binds;
+positions `(1573001/2^21)^275 ≈ 2^-114.1`); `errB_le_bind` / `errB_jfJL_le`: `errB ≤ 2·2^-128` for `wT ≤ 2^60`. So
+`CBTw.winOK_ct`'s and `winOK_bindJ`'s `hε` hold at `εJ`; ConstJ's caps stand; the constant is unchanged (`2^-95.289`).
+
+### Item 2 (part): one block's eight windows (`WdBlkJ`)
+
+`gRunJ` (block `k`'s windows: `M` `wM`, `Lk` `wLk` at export_u1's index types and escape count `35422208`, `Sc` `wSc`
+at `dmax 5`, `Rel` `wDef` over `w16r2RelH` (4 + 1 layers, escape `80`), `IO` `wDef` over one `ioDefSchedJ` (escape
+`1`); tower kinds given), **`gRunJ_ok`** (every window `WinOK`: `hN_u1`, `lkE_u1J`, slot degrees, `jcR4_hdeg` /
+`jcH4_hdeg`, `w16r2RelH_dg`, `ioDefSchedJ_indDeg` discharged), **`gRunJ_cap`** (every cap `≤ εJ (.inr (k, j))`),
+`gRunJ_root`, `hdm_jPk` (slot degrees at `jPk`). With `WdAsmJ.wdJT gS (fun k => gRunJ … (data k) (gT k))`,
+`wdJT_ok`/`wdJT_he`/`wdJT_round`/`wdJT_stab` follow once the tower kinds' `WinOK` (item 3) are supplied.
+Remaining public premises per block: the root start `hc`, `off kB = o`, `0 < nFunctionals` (at J `34`, `jPk_nFun`),
+`jpos < hdrLen`, the certified relation/helper degrees `≤ 80` (`algSp_dg`, `helperU1_dg`), `S = 23` (`jcInst_pr`).
+
+### FINDING (session 5): `b4.A` cannot be the same for every prover (finding 8 vs the covers)
+
+`BlkInst4` carries the block prover `A`; `BlkInst4.atG` keeps it, and every block cover (`CBKindJ.cbM_cover`,
+`cbRel_cover`, `cbLk_cover`, `cbIO_cover`, `cbSc_cover4`; `FirstCtAsm`, `LaterCovW`) needs, at the bundle's
+`bi := jb4At … d.b4 G k`, `hrun : bi.A.run G = f (Ap.run G)` and `hlog : (bi.A.runLog G).2 = (Ap.runLog G).2` for
+the adversary's run prover `Ap`. `JRelD` also reads `bi.A` (`BAcc`, `BSat`, `bcu`, `brt` via `cutsOf … bi.A G`). If
+`b4` is fixed before the prover (reduction finding 8), two adversaries with different block outputs at one `G` cannot
+both meet `hrun`, so the covers are unprovable for all but one prover. The windows themselves (item 2) read the run
+prover, not `bi.A`, and are not affected. Options:
+(a) `JrelJ` takes `bi` as a function of the transcript `(log, statement, frames)`, with `bi.A` the log-replay prover
+    (queries the run log's questions in order, returns the logged output); then `hrun`/`hlog` hold at `G` and the
+    covers' `∀ G'` premises (`hdec`, `hsq`) are about accepted outputs only;
+(b) keep `b4` per prover and have `Jrel` read only what `JRelD` uses of `A` (its log and output at `G`) from the
+    transcript: the same as (a) in effect, done in `JrelLogJ`;
+(c) change `RelInst.JRelD` to read the block cuts from the frames instead of `bi.A` (edits existing files).
+Recommendation: (a)/(b), in the reduction lane's `JrelLogJ`. Not FOR VICTOR (no constant change).
+
+### `J7FixedStmtVerifyDataTR`: field status after session 5
+
+New since session 4: the first-rung and bind caps (`CapFbJ`); every run-root block window `WinOK` at J's schedules
+with caps `≤ εJ` (`WdBlkJ`). Still open, in order: (2b) the assembly `wdJT gS (fun k => gRunJ … (data k) (gT k))`
+with the per-block data from `d.b4 k` (`jp`, `jpos`, `F4`) and `InstGeo.jcInst_pr`; (3) the tower kinds' `WinOK`
+(`winOK_ct`: `henc`, `hdm`, `h2`, `hmca` from `B6bFirstSound.firstCode_facts` at `firstRungV2` with `ptsK` injective,
+`LaterCodeJ.ptsK_inj_of`; `winOK_bindJ`; `winOK_lj`'s `hRl`); (4) `hdis`, `chs`/`hwin`, `hpfx`; (5) `lo`/`hi`,
+`hcovL`; (6) the covers (blocked in form by the session-5 finding on `b4.A`); (7) `hRw`/`hRbud`; (8) `hBle`;
+(9) the census data in the statement-uniform form (`CenA.J7CensusA`: `PreOC` on `(statement, frames)`, `hPreM`, `hPreW`).
+
+## Plan for the next session
+
+1. Item 2b: the assembled family at J (a file `WdJ`): `gB k := gRunJ … ((d.b4 k).jp-data) (gT k)`, `wdJT_ok`, `wdJT_he`,
+   `wdJT_round`, `wdJT_stab`, `wdJT_root` at `rtJ cR cT`, with the stage components `WdStgJ`.
+2. Item 3: `winOK_ct` at `jfJL` on `shpAV2` (`firstCode_facts firstRungV2`, `ptsK_inj_of`), `winOK_bindJ`, `winOK_lj`.
+3. Items 4-5, then 7-8; item 6 after the reduction lane answers the `b4.A` finding; item 9 last.
+
+## Session 6
+
+Merged the main line (nothing new) and `claude/seal-red` (fast-forward to `b62933dba`: `JrelLogLJ`, `JDeployedU`; then
+`b80080145`: `JrelLogBJ`, the log-replay block instances `b4Prv` / `b4Log`, gate sred-g10).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a8c70d577` | `JRunSoundClosure/WdJ.lean` | sj7-g15 PASSED (525 witnesses) | `09df437eeda3f5f749233a98820e9684801bf118d5604bcc1ba890919a916f90` |
+| `021fd8cfe` | root import of `WdJ` | root builds | |
+| `63768913f` | `JRunSoundClosure/TwOkJ.lean` | sj7-g16 PASSED (527 witnesses) | `e897782f09a530cdc170c4eee7b694e426f7d05eff3f118b76e085a6284809f9` |
+| `f4d7ff4b5` | `JRunSoundClosure/HdisJ.lean` | sj7-g17 PASSED (528 witnesses) | `57d6c42da24608cb5759d0966020d6a5969fdcce37bb0a68a6301754a0c329c9` |
+| `654eb6411` | root import of `TwOkJ` | in sj7-g17 | |
+| `cacc49ff3` | `JRunSoundClosure/ChgPotJ.lean` | sj7-g18 PASSED (529 witnesses) | `62dd7ab84a4272c323b4a4b2433ccff076379698df5a07ab1d4dcf2e7e032a31` |
+| (next) | root imports of `HdisJ`, `ChgPotJ` | root builds | |
+
+### Item 2b (done): the assembled family (`WdJ`)
+
+`wdJ = WdAsmJ.wdJT gS gBJ`, block `k`'s windows `WdBlkJ.gRunJ` at `J := (b4 k).jp`, `(b4 k).jpos`, `(b4 k).F4`, the `M`
+profile `prJ` (`S = 23`, `hdrLen := (b4 k).hdrLen`), relation layers `algSp`, helper layer `spHU1`, on J's forest
+`ForestJT.stT` at root `JRootT.run`. `gBJ_ok` discharges every per-block public fact: root start (`stT_run`), offset
+(`o := off key`), `34` functionals (`jPk_nFun`), `jpos < hdrLen` (`jpos_lt_hdrLen` from the run engine's pins
+`hjpos : (b4 k).jpos = Rt.hdr.length + 1`, `hhl : (b4 k).hdrLen = Rt.hdrLen bl k`), slot degrees `≤ 5`, relation and
+helper degrees `≤ 80`, `S = 23`. Pins kept: `hP : (b4 k).jp.P = jPk … k`, the header bounds of `jcInst_pr`.
+`wdJ_root`/`wdJ_ok`/`wdJ_he`/`wdJ_round`/`wdJ_stab`: the bundle's `hroot`, `he`, `hround`, `hstab`.
+
+### Item 3 (done): the tower kinds' `WinOK` (`TwOkJ`)
+
+`winOK_ctJ` (first rung on `cT`, `csT` at `jfJL` on a source shape of code `2^21`, `275` checks, radius `ljRad`:
+`henc`/`hdm`/`h2`/`hmca` from `ljCode_facts` with `ptsK` injective by the existing `FourCut.D4RX.twoAdicRoot21_toGF`,
+`hε` from `CapFbJ`, `hgy` from `FirstCtStab.gyF_fam` at `jfJL`'s reader, `jfLab_w2`); `winOK_bindV` (`errB`);
+`winOK_ljV` (block later rungs at `laterV2`: `hRl` from `LaterRbrJ.ljCsF_rbr` with `ljCodeV`, new
+`twoAdicRoot16_toGF`; cap `ljCapL_blk_le`). `jfShp_A`/`jfShp_H`: J's source shapes meet the premises. Left per window:
+root start, head shape, heads bound, `0 < sHd`, `1 ≤ sEnt`, position order, the bind's root-reader positions.
+
+### Item 4 (part): `hdis` (`HdisJ`)
+
+FINDING (resolved by `CBSeg`'s existing ruling): the bind window `wK2` has range `csIn sEnt` (unbounded above) and
+`sgJB` puts it in block `k`'s segment, so `hdis` fails on the unbounded family. The bundle's `Wd` must be
+`wdB := bndW (wdJT gS g) (ubJ hi)` (bind window cut at `hi k`). `wdB_ok` (WinOK when the bind heads carry fewer than
+`hi k` items), `hdisJ` / `wdB_hdis` (from ranges, OUT-C as the unbounded top segment, the bundle's own `hrg`),
+`gBJ_rg` (J's run-root kinds inside `[lo k, hi k)` from `lo k ≤ hdrLen_k`, `eI k ≤ hi k`). The same `lo`/`hi` serve
+`hcovL`'s `ctInWR`. Natural choice: `lo k := Rt.hdrLen bl k`, `hi k := lo (k+1)`, OUT-C from `hi 25`.
+
+### Item 7 (part): `hRw` (`ChgPotJ`, gate sj7-g18)
+
+`cW_le_pot` / `cW_le_potU`: a window's charge on any listed chain is at most its skeleton's round potential
+`potSk sk = Σ n_k·ε_k` (`CountW16Chain.vSumFrom_chargeC_nil_le`), for single and union (`Σ_{i<n}`) skeletons. So `hRw`
+holds at `bR w := potSk (skeleton of w)`; `hRbud` is the numeric comparison per kind (`RelW16Pos.sqSk_charge` gives
+`potSk (sqSk sxs) = sqND sxs·fibC/|Dig|` for `Lk`, `Rel`, `IO`; `Sc` via `slotSubs`; `M` via `maskCSubX`).
+
+### Coordinator notes received (06:55Z)
+
+- Stage covers: `hcl : ∀ G, CloseIn …` is unsatisfiable; restate in twins as `CloseIn G → …` at each oracle; the mass
+  of `Pr[accept ∧ ¬CloseIn]` goes to the reduction lane's `εX`.
+- Covers (item 6) at `JrelLogBJ.b4Prv` (`b4Prv_run`, `b4Prv_log` give `hrun`, `hlog`).
+- D109: J v2 changes only the Merkle leaf (salted `H(salt ‖ column)`); keep statements generic in the leaf hash.
+
+### Field status after session 6
+
+Constructed: `ι`, `st`, `hinj`, `hst`, `Ks`, roots and distinctness, `hrg`, `Wd := wdB …` with `hroot`, `he`, `hround`,
+`hstab` (given the stage windows' WinOK and the tower windows' positional premises), `hdis` (given the range facts),
+`hRw` (at `bR := potSk`), census code premises, `hcap`, `hεmax`.
+Open, in order: (7b) `hRbud` per kind (skeleton round counts vs `budN`); (8) `hBle`; (4') `chs`/`hwin`, `hpfx`;
+(5) `hcovL` at `ctInWR`; (6) covers at `b4Prv`, stage covers with `CloseIn G → …`; the stage windows' assembly `gS`
+(WinOK premises of `WdStgJ`); (9) census data; replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`.
+
+## Plan for the next session
+
+1. `hRbud`: per kind, `potSk` of the skeleton ≤ `budN` (`sqSk_charge` + `sqND` of `lkSxB` / `defSx` at J; `Sc` slot
+   rounds `370·6`; `M`: one mask sub-protocol, `n` rounds · `maskEps`); then `hBle`.
+2. The stage windows' assembly `gS` (`WdStgJ`'s WinOK premises at IN-C/OUT-C's parameters).
+3. `chs`/`hwin`/`hpfx` and `hcovL` at `lo k := Rt.hdrLen bl k`.
+4. Covers at `JrelLogBJ.b4Prv` (stage covers with `CloseIn G →`), then the census data.
+
+## Session 7
+
+Merged the main line (`ZK60_D109_SALTED_LEAF_BRIEF.md`, D109 in the decisions register) and `claude/seal-red`
+(`JDeployedUX`, gated sred-g12).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `9917a36b5` | `JRunSoundClosure/StgClJ.lean` | sj7-g19 PASSED (531 witnesses) | `5b7aec73a5d19c8033f1913600392f4e95fc8e28f40127acd068da07e163af0a` |
+| `3b212a0b2` | root import of `StgClJ` | root builds | |
+| `2ecf41e6c` | `JRunSoundClosure/RbudJ.lean` | sj7-g20 PASSED (532 witnesses) | `f4f716c27b6f9f31260f40e41cb50341a3d54b94781f997e30b6cc508fb644e1` |
+
+### Item 1 (done): IN-C's input closeness per oracle (`StgClJ`)
+
+`CloseInJ Hdr tag L h64 key domain hs hL s lg` (posted to the reduction lane 07:11Z): `CloseIn` of IN-C's input code
+at radius `768` inside `exX eo`, rows `exU eo`, `eo := epxOps tag L h64 key domain hs hL abRdIn 11 6 lg s`; the term of
+`cbInSd_cover`'s `hcl` and `CbInX`'s third conjunct, read on a log. `closeInJ_ret` (window prover's log = run prover's);
+`cbInSd_coverC` (the cover with `CloseInJ … →` per oracle); `hcInSd_cl` (such a cover is the bundle's `hcInSd` at
+`InSat' := InSat ∨ ¬ Cl`); `jrelD_cl`; `prH_split_cl` (`Pr[acc ∧ ¬Rel] ≤ Pr[acc ∧ ¬Rel'] + Pr[acc ∧ ¬Cl]`). No twin
+of the closure chain is needed for the closeness: the reduction lane instantiates `d.InSat` at `InSat'` and splits.
+
+### Item 2 (done): `hRbud` (`RbudJ`), FINDING 16 and the budget-generic chain
+
+Potentials at J (units `2^-128`, `scEps d ≈ d` units): `M` `3·maskEps 34 23 ≤ 3·3245831`; `Lk` `scEps(3·35422208)`;
+`Sc` `≤ scEps 1850` (J's slot list, decided); `Rel` with helpers `≤ scEps 170400`; `IO` `scEps 38`; bind one round at
+`errB ≤ 2`; OUT-C LogUp `scEps(2·2^16)`; the two stage slot-and-define windows `≤ scEps Nd` from their counts.
+`bRJ NdI NdO`, `hRbudJ` (every window within `budNC` for `NdI, NdO ≤ 1048000`).
+
+FINDING 16 (ruled option (b)): IN-C's LogUp window has `m = incHeadDraws = 15` rounds at `2^19`, not the `3`
+`ConstJ.budS .inLk` counted. `RbudJ.budNC` corrects that entry to `15·(2^19 + 1)`; `Σ budNC = 3909225842`.
+Budget-generic chain: `ConstJB` (`hBRL_J_CTB`, `rhsJ_unitsB`, `runCB`, `totCB`, `εJB`, `totJB_le`, `εJB_le_d105`;
+`totCB_NC`: `7034763766` units = `2^-95.2877`, margin `1555170826`), `Stages/KnowJTB.jrun_JH4F_closed_cen_unitsB`,
+`Stages/KnowJTDB.jrun_JH4F_closed_JTB`, `Stages/CenDataJTB.jrun_JH4F_closed_JTcB` (all generic in `bud`, `Bd`,
+`hbud`, `hbT`), `TwinJTB.J7FixedStmtVerifyDataTB` (`hRbud` against `budNC`),
+**`TwinJTB.jDeployed_verifyH_closed_JTB_le`** (`≤ εJB 3909225842 qa`), `jDeployed_knowledgeSound_JTB`.
+The reduction lane should switch from `TwinJTR` to `TwinJTB`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d4c9c1ec6` | `ConstJB.lean`, `Stages/KnowJTB.lean`, `Stages/KnowJTDB.lean`, `Stages/CenDataJTB.lean`, `TwinJTB.lean` | sj7-g21 PASSED (537 witnesses) | `3a66c4c01a654ac5eaabb061ce806a943caf70751590c633f910bae50698a5e1` |
+| `13b570691` | root imports of `RbudJ` and the five files above | root builds | |
+
+### Field status after session 7 (bundle `TwinJTB.J7FixedStmtVerifyDataTB`)
+
+Constructed or derivable: as after session 6, plus `hRbud` at `bR := bRJ NdI NdO` (`RbudJ.hRbudJ`), given the stage
+slot-and-define counts `NdI, NdO ≤ 1048000`; `hcInSd` in its closeness-per-oracle form (`StgClJ`).
+Open, in order:
+1. `hRw` at `bR := bRJ`: `ChgPotJ.cW_le_pot` / `cW_le_potU` through the family wrappers (`wdB_e`, `wdJT`, `wdOf`) to each
+   component window's `e`, then the per-kind potentials of `RbudJ` (pins: `hP`, `jPk_slots`, `jPk_draws`, `lkE_u1J`).
+2. `NdI`, `NdO` closed at J (IN-C and OUT-C stage geometry, `WinStS.stSch` and `stgDefsV` at J's `IncPub`/`OutcPub`;
+   the define parts are `≤ 4·80·451`, `≤ 8·80·451` by `Rest100.stgDefIn_le`/`stgDefOut_le`).
+3. `hBle` (`≤ 2^25`): needs the census tower window `WdCen` (with item 9).
+4. `gS` (the stage windows' WinOK premises of `WdStgJ`), `chs`/`hwin`/`hpfx`, `hcovL` at `ctInWR` with
+   `lo k := Rt.hdrLen bl k`, `hi k := lo (k + 1)`.
+5. Covers at `JrelLogBJ.b4Prv` (the IN-C cover through `StgClJ.cbInSd_coverC`), census data (statement-uniform), the
+   replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; then the bundle at J.
+
+## Plan for the next session
+
+1. `hRw` for `wdB` at `bRJ` (a file `RwJ`), then `NdI`/`NdO` at J.
+2. `gS`, `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Covers at `b4Prv`; census data; `hBle`; the remaining fields; the bundle `J7FixedStmtVerifyDataTB` at J.
+
+## Session 8
+
+Merged the main line (nothing new) and `claude/seal-red` to its gated root import `a4747b52c` (sred-g16: `FarClJ`,
+`ZeroDoomJ`, `ZeroCovJ`, `ZeroCostJ`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2f9045847` | `JRunSoundClosure/RwJ.lean`, `JRunSoundClosure/NdJ.lean` | sj7-g22 PASSED (549 witnesses) | `684ea9e9b685ffaecfac478211c55793bd40cb7540c7edcac68a32b9db5aefad` |
+| `9fd5ff929` | root imports of `RwJ`, `NdJ` | root builds | |
+| `9ac5ef78c` | `JRunSoundClosure/GsJ.lean` | sj7-g23 PASSED (550 witnesses) | `278ce58c46130acbbcd6c743514fa70345fecab8fd931fa93789c31729511274` |
+| (next) | root import of `GsJ` | root builds | |
+
+### Item 1 (done): `hRw` at `bR := bRJ` (`RwJ`)
+
+`EPot Wd w b`: window `w`'s error is `Σ_{i<n} csE Wr (sk i) εmax toT` with `Σ potSk (sk i) ≤ b`. `cW_le_ePot`
+(`ChgPotJ.cW_le_potU`), `hRw_of_ePot` (the bundle's `hRw` from `EPot` at every run-root window), `ePot_wdB` (through
+`HdisJ.wdB`: `bndW` cuts only ranges, `wdOf` reads components at `()`). Block kinds at J: `ePot_wM`, `ePot_wLk`
+(exact count `lkE_u1J`), `ePot_wSc`, `ePot_wRel`, `ePot_wIO`, `gRunJ_ePot`, `gBJ_ePot` (pins `hP`: `34` functionals,
+`jPk_slots`, `drwJ`). Bind: `ePot_bindK2` (`wK2` with `[⟨a, Jf.R₁, Jf.errB⟩]`, one round, `CapFbJ.errB_le_bind`).
+Stage windows: `ePot_wCen`, `ePot_wStLk`, `ePot_wOutLk` (`scEps (m·e)`), `ePot_wStSD`, `ePot_wOutSD` (`scEps Nd`).
+**`RwJ.hRwJ`**: the bundle's `hRw` for `wdB gS (gBJ …) hi` at `bRJ NdI NdO`, given each stage component's `EPot` at
+`bRJ (.inl s)` (from the stage lemmas once `gS` is fixed), each block's bind `EPot` at `2·uJ` (`ePot_bindK2`) and the
+`first`/`later` windows off the run root.
+
+### Item 2 (done): `NdI = 267`, `NdO = 666` (`NdJ`)
+
+`ndSD_eq`: a stage slot-and-define window's count is `Σ_{k<slots} stgN k·d_k + Σ_{k drawing} draws k·dg k`.
+`ndI_J` (IN-C at `clog2 inEpWords = 8`, `tiLog = 12`, `vocLog = 17`, `lt = 12`: slots `177` + defines `90` = **267**),
+`ndO_J` (OUT-C at `dBits = llo = ldo = ltab = lt = 12`: slots `292` + defines `374` = **666**), premises exactly the
+covers' (`StgSame P0 …`, the stage numbers). `ndI_J_le`: `≤ 2^20`, so the reduction lane's zero-event cost assumption
+holds (CONFIRMED, with margin: 267 vs 1,048,576). `hRbudJ_J`: `hRbudJ 267 666`.
+
+### Item 4 (part): the stage components `gSJ` (`GsJ`)
+
+`gSJ`: census `wCen`; IN-C LogUp `wStLk` (`m = 15`, `e = emax = 2^19`), IN-C slots-and-define `wStSD` (`m = 15`,
+`dg = sshDgI`, `emax = 4`), both on the guarded operations `gOps N`; OUT-C LogUp `wOutLk` (`m = 2`, `e = emax = 2^16`),
+OUT-C slots-and-define `wOutSD` (`dg = sshDgO`, `emax = 12`). `gSJ_root`; **`gSJ_ePot`** (every stage window within
+`bRJ 267 666`: this is `RwJ.hRwJ`'s `hS`, so the bundle's `hRw` holds at `bRJ 267 666`, within `budNC` by
+`NdJ.hRbudJ_J`); `εSJ`, `nSJ`, `gSJ_cap` (against `εJ`); **`gSJ_ok`** (`WinOK` at `(εSJ s, nSJ N s)`, the define
+escape counts `defE_I`/`defE_O` and slot degrees `slDeg` discharged at J from `StgSame` and the stage numbers).
+Left in `gSJ_ok` (public stage facts): root start, `off kS = o`, the head runs' and define runs' `Rbr`, the readers'
+`VwLoc`, the positions `hws`/`hwk`. The stage parameters (`hdrI`, `ΛI`, `s0I`, `P0I`, `hostI`, `ΦI`, `FI`, `s1I`, and
+OUT-C's) are to be taken from the covers' instantiation at J (item 6): `CBStg.cbInSd_cover` (`P0`, `15`,
+`Rt.hdr.length + 4`, `stgHostIn`, `sshΦIC …`, `stgFstIC …`, `s1`), `CBOut.cbOutLk_cover` / `cbOutSd_cover`.
+Consistency note: the family has ONE step rule `Wf`; IN-C's covers take `wRunJ cIn tl` for any `tl`, OUT-C's
+`wRunJ cIn (replicate gO 1 ++ tl)`, so choose `Wf := wRunJ cIn (replicate gO 1 ++ tl0)` for both.
+
+### Field status after session 8 (bundle `TwinJTB.J7FixedStmtVerifyDataTB`)
+
+Constructed or derivable: as after session 7, plus `hRw` at `bR := bRJ 267 666` (`RwJ.hRwJ` with `GsJ.gSJ_ePot` and
+`RwJ.ePot_bindK2`), `hRbud` at the same `bR` (`NdJ.hRbudJ_J`), the stage components `gS := gSJ …` with roots, caps and
+`WinOK` up to the public stage facts listed above.
+Open, in order:
+1. `hBle` (`BCen ≤ 2^25`): needs the census tower window `WdCen` (census data).
+2. `gSJ_ok`'s public stage facts at the covers' parameters; then `wdB_ok` / `hround` / `hstab` / `he` for the whole
+   family at `gS := gSJ`.
+3. `chs`/`hwin`/`hpfx` (FINDING 15 option (a): `CBChs.lpParse`, `headsRB_pfx`), `hcovL` at `ctInWR` with
+   `lo k := Rt.hdrLen bl k`, `hi k := lo (k + 1)`.
+4. Covers at `JrelLogBJ.b4Prv`; census data; replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`;
+   the bundle.
+
+## Plan for the next session
+
+1. Fix the stage parameters from the covers (`cbInSd_cover`, `cbStLk_cover` at IN-C, `cbOutLk_cover`,
+   `cbOutSd_cover`) and discharge `gSJ_ok`'s `Rbr`/`VwLoc`/position facts there (look for the covers' own proofs of
+   them in `CBStg`, `CBOut`, `WinStL`, `RunStgAlgList`); assemble `wdB gSJ gBJ hi`'s `WinOK` (`HdisJ.wdB_ok`).
+2. `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Census data with `WdCen` and `hBle`; covers at `b4Prv`; the remaining fields; the bundle at J.
+   Leads: `RunStgShieldLu.stgLkSqV_rbr` (Rbr from per-round `EscapesWithin`); the J-level `hLuStg` premise of
+   `RunStgShieldTopSJ` / `RunStgShieldClSJ` (IN-C `stgLkSqV 15 (pf.off 0 + 5) eI AbsS ΛI`, OUT-C
+   `stgLkSqV 2 (pf.off 27 + 2) eO AbsS ΛO`); reconcile its `hdrLen` with the covers' `Rt.hdr.length + 4`.
+   Reduction lane 08:57Z (sred-g17, `bec936d59`, FINDING 17): build the bundle's `hcInSd` with
+   `ZeroClJ.hcInSd_clZ` from a `cbInSd_coverC`-shaped cover and a `ZeroClJ.cbInSd_coverZ`-shaped cover; the
+   reduction lane takes `d.InSat := (InSat ∧ ZeroInJ …) ∨ ¬ CloseInJ …`. Merge `claude/seal-red` once its root import
+   is announced gated.
+
+## Session 9
+
+Merged the main line (nothing new) and `claude/seal-red` (`e0e1839f4`, root import of `ZeroClJ`, `OwnLogJ`,
+`SplitJTZ`, gate sred-g17; then its record `c9ee1cac8`). The session was cut once by a Claude Code restart (the first
+check of `GsOkJ` was killed, exit 143; re-run clean).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8fff3fecd` | `JRunSoundClosure/GsOkJ.lean` | sj7-g24 PASSED (554 witnesses) | `66ce632d243b59a85f6601854cab363e30e46c23153f37d6f03f248a1111fbc8` |
+| `4f13f77c9` | root import of `GsOkJ` | root builds | |
+| `7f27bbd75` | `JRunSoundClosure/CBOutS.lean` | sj7-g25 PASSED (555 witnesses, 1287 modules) | `6fa879fe5c78ee345e782783473bf36afc93ced716ec11d07e52d09823ac7a71` |
+| `09158d972` | root import of `CBOutS` | root builds | |
+
+### Item 1 (done for the stage windows): `gSJ_ok`'s premises at the covers' stage parameters (`GsOkJ`)
+
+`gSJc`: `GsJ.gSJ` at offset `0` and the covers' stage data: IN-C at header `H` (at J `Rt.hdr.length + 4`), LogUp
+`jcsi_ΛI … H xJ pos` from start `H + 1`, `sshΦIC` / `stgFstIC` (`jCsIOI … endpointClaim`, `ogStage`) from `H + 20`,
+`stgHostIn`; OUT-C at header `hdrO`, LogUp `shd_ΛO … hdrO` from `hdrO + 1`, `sshΦO` / `stgFstO` (`jCsIOO`) from
+`hdrO + 8`, `stgHostOut`. **`gSJc_ok`**: every stage window `WinOK` at `(εSJ s, nSJ N s)`, with every `Rbr`, `VwLoc` and
+position premise discharged by `WinStJ` (`stInLk_hR`, `stOutLk_hR`, `stInSD_hR`, `stOutSD_hR`, `stInLk_hΛ`,
+`stInSD_hΦ`, `stInSD_hF`, `stOutLk_hΛ`, `stOutSD_hΦ`, `stOutSD_hF`, `stLk_ws`, `stDef_ws`, `stDef_wk`). Left: public
+facts (`st c = (kS, …)`, at J `ForestJT.stT_run`; `off kS = 0`; `pos < H + 1`, at J `WinStJ.stIn_rootPos`;
+`pos < hdrO + 8`, the OUT-C cover's `hpos8`; `n0 ≤ H + 20`, `n0 ≤ hdrO + 8`; `StgSame`; `lt ≤ ogStage.lc`;
+`V ≤ 2^17`; `U² = 7`; the stage numbers). `gSJc_root`, `gSJc_ePot` (within `bRJ 267 666`), `gSJc_cap`.
+
+### FINDING 19 (09:25Z): the OUT-C covers' window start is before OUT-C's root
+
+`CBOut.cbOutLk_cover` and `cbOutSd_cover` fix both OUT-C windows' start at `sI = |(Rt.preOps … 26)| = hdrO − 2`
+(their `hsI`, and `hO : |preOps| + 2 = hdrO`). OUT-C's `A` root is absorbed at `hdrO`; `shd_ΛO … hdrO` reads it
+(`RunFSO.jcsf_vwLoc_ΛO` needs `hdrO < n`) and the define polynomials read up to `hdrO + 6`. So `VwLoc sI`, the
+`hstab` premise of `CBOut.winOK_outLk` / `winOK_outSd`, has no proof at `sI = hdrO − 2`: windows placed where the
+covers cover them are not `WinOK`, and windows that are `WinOK` (`GsOkJ`, at `hdrO + 1` / `hdrO + 8`) are not covered
+by the existing covers. `WinCvStL.stOutSDCover` itself allows any `s1, s2 ≤ hdrO + 9`; only the `CBOut` wrappers pin
+`sI`. Constant unchanged. Options:
+(a) twins `cbOutLk_coverS` / `cbOutSd_coverS` in a new file of mine at a start `s ≥ sI` with head count `sH'`
+    (`OKOut … sH' s N`): the proofs reuse `outF_ev`, `bR_start`, `out_parse_eq` (public) and `everSt_from_aux`,
+    `out_w1_to_wRunJ` (private, via `open private`; `out_w1_to_wRunJ`'s `hca` only needs `|pre| ≤ c.a`, which
+    `s ≥ sI` gives); the new piece is the head count: past `zhOut` every OUT-C operation is a one-item head, so
+    `sH' := |zhOut| + (s − sI)` gives `s` items (estimate about 300 lines);
+(b) the same twins with the head-count fact `(heads.take sH').items.length = s` as a named per-output premise (an
+    instance fact, like `hsI`), proved later.
+Recommendation (a). Not FOR VICTOR.
+
+**Ruled option (a) (coordinator, 09:50Z); done (`CBOutS`, gate sj7-g25).** `cbOutLk_coverS` / `cbOutSd_coverS`: `CBOut`'s
+covers with the start `sI` free above the boundary `sB = |P0 ++ blocks|` and the head count `sH = |zhOut| + (sI − sB)`;
+`cbOutSd_coverS` takes the LogUp start `sL` separately (both `≤ hdrO + 9`). The head count is proved
+(`out_head_len_s`, from `itemsAll_len`: a well-stepped parse's lifted heads carry `|stpsOps Z|` items, and `liftF_len`);
+the bound `sI ≤ |ops|` it needs comes from the window's event (`EvStLkJ` / `EvStSDJ`'s `s0 ≤ |ops|`). `CBOut`'s private
+helpers are reached by `open private`. At J: `sI := hdrO + 1` (LogUp), `hdrO + 8` (slots + define), as in `GsOkJ`.
+
+### Field status after session 9
+
+New: the stage components' `WinOK` with every window premise discharged (`GsOkJ.gSJc_ok`). Open, in order:
+1. The whole family's `WinOK` (`HdisJ.wdB_ok` over `WdJ.wdJ_ok` at `gS := gSJc …`, root `JRootT.run`): needs the tower
+   kinds' `WinOK` (`TwOkJ`; left per window: root start, head shape, heads bound, `0 < sHd`, `1 ≤ sEnt`, position
+   order, the bind's root-reader positions) and `nT k .bind < hi k`.
+2. The OUT-C cover twins (FINDING 19): done (`CBOutS`).
+3. `hBle`: no concrete census window `WdCen` exists in the tree (only `J7CensusT`'s field); the bound needs `WdCen`
+   (`IsLWinK2` at `ljCsF`), then `RepJ.vTotF_le_win` with `ChgPotJ.cW_le_potU` over `ljCsF`'s skeletons (W2, W3,
+   BASE rounds at their errors; estimate about `3.5·10^6` units against `2^25`).
+4. `chs`/`hwin`/`hpfx` (run chain `CBChs.runHd`; IN-C's single steps are well stepped by `CBStg.cbIn_hok`, so
+   `heads_lp_pfx` applies once IN-C's operations are a prefix of the run's; OUT-C's `headsOut` is well stepped by
+   `OKOut`), then `hcovL`.
+5. Covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`), census data, replay heads, `hBr`, `hcsIO`, `hSide`,
+   `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle.
+
+## Plan for the next session
+
+1. (done: `CBOutS`.)
+2. `wdB`'s `WinOK` at `gSJc` (a file `WdOkJ`), with `TwOkJ`'s positional premises discharged where J fixes them.
+3. `chs`/`hwin`/`hpfx`, `hcovL`; then `WdCen` and `hBle`; then the covers and the remaining fields.
+
+## Session 10
+
+Merged the main line (nothing new) and `claude/seal-red` (`ce4243c72`, root import of `InLenJ`, `FarTightJ`, `FarOwnJ`,
+`FarFoldJ`, `AdaptRunJRB`, `AdaptDataJRB`, gate sred-g18; record `a6c395a25`) as `9a8ecbedc`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d620f3c16` | `JRunSoundClosure/WdOkJ.lean` | sj7-g26 PASSED (562 witnesses) | `475c78ebc82d2cc8134cf46ef5be86f5c4b385514e9a0482bb8e92e6cafeb5b4` |
+| `f4bf649d5` | root import of `WdOkJ` | root builds | |
+| `0a81db737` | `JRunSoundClosure/CenWinJ.lean` | sj7-g27 PASSED (563 witnesses, 1295 modules) | `6bc7eba96b6b18e38d3f520b0b25c41f76a06fdc36ee101c532152f932a34913` |
+| `5e45abdfe` | root import of `CenWinJ` | root builds | |
+
+### Item 1 (done): the whole family's `WinOK` (`WdOkJ`)
+
+`wdBJ` (the bundle's `Wd`): `HdisJ.wdB (GsOkJ.gSJc …) (WdJ.gBJ … gT) hi`, the stage components on `JRootT.run` at stage
+key `key` (`Or.inl rfl : KsT key kO key`). **`wdBJ_ok`**: every window `WinOK` at
+`(εOfJ εSJ (εBJ … εTJ), nOfJ (nSJ N) (nBJ eI nT))`, `εTJ k j := εJ (.inr (k, j))`, from `gSJc_ok`'s public facts,
+the pins `hjpos`/`hhl`, the tower kinds' `WinOK` at `εTJ` (exactly what `TwOkJ.winOK_ctJ` / `winOK_bindV` /
+`winOK_ljV` prove for `wK2` windows) and the cut `nT k .bind < hi k`. **`wdBJ_round`**, **`wdBJ_stab`**, **`wdBJ_he`**
+(at `εJ`, `|K| = p²`, caps `gSJc_cap`), **`wdBJ_root`** (`rtJ JRootT.run JRootT.tower`, given the tower windows'
+roots): the bundle's `hround`, `hstab`, `he`, `hroot`. The cut: `nTB nT hi` sets the bind window's heads bound to
+`hi k − 1` (`nTB_bind_lt`, from `0 < hi k`); that bound is the `hhb` premise `winOK_bindV` takes at `n := hi k − 1`
+(the bind window's heads stay in block `k`'s span). Spans: `loJ k := Rt.hdrLen bl k`, `hiJ k := Rt.hdrLen bl (k + 1)`,
+`hiJ_pos`, **`hrgJ`** (the bundle's `hrg`, from `jBlksLen_mono`).
+
+### Item 3 (done, numeric part): census window and `hBle` (`CenWinJ`)
+
+`wCenJ` (`WdCen`: `WdTwJ.wK2` at `LaterFamJ.ljCsF`, root `c`, start `a2 − 1`; `wCenJ_is` is the census bundle's
+`hwinCen`), `chsCenJ o := [(c, hd o)]` (one chain; `chsCenJ_heads` = `hchsCen`, `chsCenJ_len` = `hℓCen` at `nH`,
+`chsCenJ_fLen` = `hnVCen` at `nH + 1`). `ljCsF_ns`: the six members' rounds are `r₂+2, 1, r₃+2, 1, 1, 1` (rungs `k + 3`,
+BASE `2`), so `ljCsF_rounds = r₂ + r₃ + 8`; `potSk_le` + `LaterPlug.ljSix_eps` give `potSk ≤ (r₂ + r₃ + 8)·εmax`
+(`potSk_ljCsF_le`); `vTotF_one_le` + `wCenJ_bnd`: the bundle's `hBCen` at `BCen := bCenJ s2 s3 εmax`. **`hBle_J`**: at the
+joint shapes (`rowVars` 6 and 5, `jointRounds = 19`) and `εmax ≤ capLJ` units (the bundle's `hεmax`),
+`BCen ≤ 19·831351 = 15795669 ≤ 2^25` units. The earlier 3.5·10^6 estimate was per-rung; the uniform-cap bound used
+here is looser but within `bLJ` with margin 17758763 units. Constant unchanged.
+
+### Field status after session 10
+
+Constructed or derivable, new: `Wd := wdBJ …` with `hroot`, `he`, `hround`, `hstab` (`WdOkJ`), `hrg` at `loJ`/`hiJ`;
+census `WdCen`, `chsCen`, `hchsCen`, `ℓCen`/`hℓCen`, `nVCen`/`hnVCen`, `BCen`/`hBCen`, `hBle` (`CenWinJ`).
+Open, in order:
+1. The tower windows `gT` at J's block tower data (`wK2` with `FirstCtSub.csT` / `BindWin.bindCs` / `ljCsF` at the
+   instance's `jfJL` parameters, as `FinJ4F.hcFirst_of_bat_jB` instantiates them), with `TwOkJ`'s window-level
+   position facts; `hdis` via `HdisJ.wdB_hdis` + `gBJ_rg` at `loJ`/`hiJ`.
+2. `chs`/`hwin`/`hpfx` (`CBChs.runHd`, `headsRB_pfx`, `heads_lp_pfx`; IN-C via `CBStg.cbIn_hok`, OUT-C via `OKOut`),
+   then `hcovL` at `ctInWR`.
+3. Covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`), the rest of the census data (statement-uniform), replay
+   heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle `J7FixedStmtVerifyDataTB` at J.
+
+## Plan for the next session
+
+1. `gT` concrete at J's block tower (a file `GtJ`), `hdis` at `loJ`/`hiJ`.
+2. `chs`/`hwin`/`hpfx`, `hcovL`.
+3. Census data fields beyond the window (`hFCen`, `Vx`, roots), covers, remaining fields, the bundle.
+
+## Session 11
+
+Merged the main line (nothing new) and `claude/seal-red` (`cce576a20`, `JPrivacy/JDeployedRB.lean`, gate sred-g19) as
+`5d29bc93f`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8787e042d` | `JRunSoundClosure/GtJ.lean`, `JRunSoundClosure/WdHdisJ.lean` | sj7-g28 PASSED (566 witnesses, 1298 modules) | `cd7a6a207737ba7daf360c71ee0d070f0fde4bb63b3a961d4eb614c0e5ae5f96` |
+| `1295e72f5` | root imports of `GtJ`, `WdHdisJ` | root builds | |
+
+### Item 1 (done): the tower windows `gT` at J's block tower (`GtJ`) and `hdis` (`WdHdisJ`)
+
+`GtJ.winOK_ctJR`: `TwOkJ.winOK_ctJ` with the window's reader oracle `A'` separate from the rung's `A`
+(`FinJ4F.hcFirst_of_bat_jB` instantiates the rung `jfI` on `(b4 k).A` and the window `csT` on `runF … chs`; `winOK_ctJ`
+forced the two equal). **`gTJ`**: per block `k`, the first-rung window (`wK2` on `JRootT.tower`, key `some kO`, `csT` at
+`jfJL` with radius `ljRad sA`, `B = 2^codeLog`, BAT label `jfBatLab kk`, reader `A'`), the bind window (`wK2` on
+`JRootT.run`, key `key`, `bindCs` at the same rung, entry start `a₁ k − 1` as `hcFirst_of_bat_jB`'s `hwB`), the
+later-rungs window (`wK2` on the tower root, `ljCsF` at `w2V`/`w3V`/`bV` with radii `ljRad`, `B = A = N`, the block
+prover's log `A k`, extractors `xLat`/`xLatU`/`xPair0` exactly as `hcLater_of_facts_jB`'s `hwin`). The rung's data
+per block: `a₁ a₂ xOf A Pb : Fin blocks → _` (at J: `i0J pr o`, `n1J pr P o + 1`, `xOfJP …`, `(b4 k).A`, `jPk … k`);
+uniform: `sA` (at J `shpAV2`, `TwOkJ.jfShp_A`), `mw kr wT kk tags nA dA dH posT rows coef xW2`. **`gTJ_first_ok`**,
+**`gTJ_bind_ok`**, **`gTJ_later_ok`**: `WdOkJ.wdBJ_ok`'s `hTf`/`hTb`/`hTl` at `εTJ`; `gTJ_root_*`: `wdBJ_root`'s root
+premises (rfl); `gTJ_bind_rg`: the bind's entries start at `a₁ k − 1`.
+`WdHdisJ.wdBJ_hdis`: the bundle's `hdis` for `wdBJ … gT … (hiJ Rt bl)` on `JRootT.run`, from `HdisJ.wdB_hdis` with
+`gBJ_rg` at `loJ`/`hiJ` (via the pin `hhl`), OUT-C's windows from `hdrO + 1` on (`hgO_J`), the spans ordered (`hrgJ`)
+and below `hdrO + 1` (`htopJ`). Premises: `eI k ≤ hiJ k`, the bind's entries from `loJ k` on (at `gTJ`:
+`gTJ_bind_rg` with `loJ k ≤ a₁ k − 1`), `Rt.hdrLen bl blocks ≤ hdrO + 1`. Constant unchanged; no new probability bound.
+
+Left at `gTJ` (public facts, none carrying a conclusion): per window the heads `hdF`/`hdB`/`hdL`, their `HdShape`,
+their bounds `nT`, `0 < sHd`, `1 ≤ sEnt`; the positions' order; `haR`/`hhR`; `hasMsgB 0`; `wT ≤ 2^60`.
+
+### Design note for item 2 (`chs`/`hwin`/`hpfx`), not yet a finding
+
+Lead: `CBFor2.chsW Wd o` (one chain per window, `(Wd.root w, Wd.heads w o)`) gives `hwin` outright (`chsW_hwin`), `hℓ`
+from the windows' heads bounds (`chsW_hℓ`, at `ℓ := max nT`), `hnV` from `chsW_fLen`. The comparability question then
+sits only in `hpfx`, at actual runs `G`: every run-root window's heads on `Adv.run G` (block windows `CBBRB.headsRB`,
+the stage windows, the bind) must be an item prefix of ONE run chain `hR_hd G`, e.g. `CBChs.runHd … (ops of the run)`.
+`headsRB_pfx` gives this when the block's parse operations are a prefix of the run's (`hpre`), which `OKRB` does not
+contain; whether `vOCJsF` builds the block outputs and the run's operations so that `hpre` holds on every run (not
+only accepting ones) is the first thing to check next session. If it does not, options: (a) twin block windows whose
+guard adds `hpre`; (b) `hpfx` on the windows' guarded heads with a run chain chosen per run among comparable heads.
+
+### Field status after session 11
+
+New: `gT := GtJ.gTJ …` with `hTf`/`hTb`/`hTl` and roots; `hdis` (`WdHdisJ.wdBJ_hdis`). Open, in order:
+1. `chs`/`hwin`/`hpfx`/`hℓ`/`hnV`/`hℓr` (design note above), then `hcovL` at `ctInWR`.
+2. The rest of the census data (`hFCen`, `Vx`, roots).
+3. Covers at `b4Prv`, replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle at J.
+
+## Plan for the next session
+
+1. `chs := chsW wdBJ` (`hwin`, `hℓ`, `hnV`); check `hpre` on every run for `hpfx` (design note); replay heads.
+2. `hcovL` at `ctInWR`; then the census data; then the covers and the remaining fields.
+
+## Session 12
+
+Merged the main line (nothing new) and `claude/seal-red` (`2df6721f8`, `FarDecJ`, gate sred-g20). Coordinator check on
+FINDING 20 (10:39Z): no J7 bound replays IN-C with a constant decoder or position tag (`cbInSd_cover` /
+`cbInSd_coverC` read the window prover's own log; census and budgets are potential units; the only replay query count
+is `hq64`'s `bVJ`, which sums the deployed decoder's `inB`); logged 10:41Z, no finding.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `aa4c84d36` | `JRunSoundClosure/RunOpsJ.lean`, `RunHdJ.lean`, `ChsJ.lean` | sj7-g29 PASSED (570 witnesses, 1302 modules) | `5085ce5591b9cffab7b442f5721b6eb0ef5e5d32218be4679b869c5351f67135` |
+| `dc1cdbdf7` | root imports of `RunOpsJ`, `RunHdJ`, `ChsJ` | root builds | |
+| `3938ddc6d` | `JRunSoundClosure/HpfxJ.lean` | sj7-g30 PASSED (571 witnesses, 1303 modules) | `99281cade60f3b3f8db675a85184b764bdbb47d2221208e12552628b9add7f8b` |
+| `29f8a69ee` | root import of `HpfxJ` | root builds | |
+
+### Item 1 (done for `chs`/`hwin`/`hℓ`/`hnV`/`hpfx`/`hℓr`): the design note settled, no finding
+
+**Answer: yes.** `vOCJsF` makes `headsRB_pfx`'s `hpre` hold on every run that reaches a block window.
+`RunOpsJ.vOCJsF_rec`: on every oracle every recorded `JOut` is `o0` or `jo.1.1 ++ jcPreOps J (fun _ => 23) i (jo.2,
+none)` is a prefix of the pass's final operations `.2.2` (the loop's operations only grow; a decoded block appends
+`jStageOps ++ jcPreOps ++ tower`). `hok` is not in `OKRB` (it needs `CBBR.ownOK`'s slot squeeze count `hsh`), but
+`RunHdJ.goodOJ_hsh` derives `hsh` from `GoodOJ` (`pr.W` reads `M`'s width `2S + 2` only at `cM + 1`; `S = 23`).
+`RunHdJ.headsRB_run` / `HpfxJ.headsRB_runG`: the block window's heads are a prefix of `CBChs.runHd` of the run's
+operations. Constant unchanged.
+
+Instance choices (J): `chs := chsW wdBJ` (`hwin`/`hℓ`/`hnV` by `CBFor2.chsW_hwin`/`chsW_hℓ`/`chsW_fLen`);
+`fK k a := joAt o0 (gRec P o0 a.1.1 a.2.2) k` (`HpfxJ.gRec`: the record kept when `RecOK` holds, so the property holds
+for EVERY output; `gRec_eq` + `vOCJsF_rec` make it the pass's record on real runs); `o0.1.1 = []`; IN-C
+`opsI ∘ fI := ChsJ.gSq cIn` of block `0`'s header operations (prefix by `RunOpsJ.recOK_hdr`, well stepped by
+`CBStg.cbIn_hok`); OUT-C `opsO ∘ fO := (·.2.2)`; bind heads `ChsJ.gHdG … (runHd … a.2.2)` (`HdShape`, bound and
+prefix by construction); rung heads `gHdG …` of a per-block tower chain `hTf k`; `hR_hd G := trI Stp ℓ (runHd …
+(run G).2.2)`, `hT_hd G k := trI Stp ℓ (hTf k)` (`ChsJ.pfx_trI`, `repJ_hℓ` give `hℓr`). **`HpfxJ.wdBJ_hpfx`**: the
+bundle's `hpfx` at `wdBJ` for every output.
+
+Premises left (instance facts, none carrying a conclusion): `hWr` per block (`CBRun.wRun_hWr` at J), the profile's
+`srcA`/`srcH`/`P` = the pass's `J k` (choose `J k := (b4 k).jp`'s), `o0`'s header length ≠ `(b4 k).hdrLen`,
+`off key = 0`, `hInOk` (`cbIn_hok` after `gSq`), the roots (`WdOkJ.wdBJ_root`), the heads within `ℓ` (`WinOK.hh` of
+`wdBJ_ok` with `ℓ` the max of `nOfJ`), the tower chain `hTf k` (fixed with the covers).
+
+### `hcovL` (open)
+
+Non-tower windows: `wdCT`'s `inW` is `Wd.inW`, given by `WinOK.cov` of `wdBJ_ok`. Rung windows (`first`, `later`) add
+`ctInWR … cR lo hi k P τ`: `CtInWR.ctInWR_cov` with the plan / anchor / run trace-back chains (`cP`, `cA`, `cR`;
+`hA_hd`, `hP_hd` in `repJ`), their indices `iP`, `iA`, `f`, and `hn` (the run chain's length at block `k`'s bind in
+`[loJ k, hiJ k)`). Needs the tower chain `hTf k` and the trace-back chains fixed first.
+
+## Plan for the next session
+
+1. `hcovL`: the non-tower part from `WinOK.cov`; fix `hTf k`, `hA_hd`, `hP_hd` (tower, anchor, plan chains of block
+   `k`) and discharge `ctInWR_cov`'s premises for the rungs.
+2. The rest of the census data (`hFCen`, `Vx`, roots).
+3. Covers at `b4Prv`, replay heads, `hBr`, `hcsIO`, `hSide`, `heFst`/`heLat`, `hTwF`/`hTwL`; the bundle at J.
+
+## Session 13
+
+Merged the main line (`43febdd6b`, D110 note only) and `claude/seal-red` (`b20de783d`: `FarDepJ`, `JDeployedRD`,
+`FarAdJ`, gate sred-g22; record) as `2312c0858`; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b141b420b` | `JRunSoundClosure/HcovJ.lean` | sj7-g31 PASSED (575 witnesses, 1307 modules) | `ed27f3c8df756451f700c6947f4872dc2d7e8ef89e2b3a6f11519a9b75e877bf` |
+| `0f409dc58` | root import of `HcovJ` | root builds | |
+
+### Item 1 (done in the generic form; the rung part blocked by FINDING 21): `hcovL` (`HcovJ`)
+
+**`HcovJ.hcovL_of`** (generic in the forest, steps, composite `A`, hit predicate): the bundle's `hcovL` from `WinOK.cov`'s
+form on every window plus a rung premise `hR` (`ctP` at `.first`/`.later` under `hcovL`'s own hypotheses);
+`wdCT_inW_of` (non-rung kinds read `Wd.inW` only; `ChainEnc.chainFrom_nil_map_fst` turns `τ` into the heads' items).
+**`HcovJ.rung_of_tr`**: `hR` at `ctP k := ctInWR … k.1` from **`RungTr`** (per block, rung kind and oracle: when the
+heads reach past the start, the chain of their prefix absorbs at position `0`, under `lbl`, a plan chain's digest; plan
+at `iP` the anchor's; anchor at `iA` the run chain's; the three chains' queries in `A`'s log; fuel; the run chain's
+length in `[lo k, hi k)`), by `CtInWR.ctInWR_cov` with `OC.runLog_answer` and `OC.runLog_bind` (`A`'s log is a prefix
+of `runF … A chs`'s, `log_sub_runF`). **`HcovJ.hcovL_J`**: the two combined at J's forest; at `wdBJ` the `hok` is
+`WdOkJ.wdBJ_ok`. `RungTr` is a fact of the verifier's deterministic computation at one oracle; no premise carries a
+conclusion. Constant unchanged; no probability bound.
+
+### FINDING 21 (logged 12:05:01Z): the rung windows' heads are not definable at `vOCJsF`'s output (T11 at the instance)
+
+The tower lane's FINDING T11 (2026-12-04, `zk60_claude_lean_j7_tower_20261204/RECORD.md`, session 37) stands at the
+J7 instance and was not resolved by the D108 `ctInWR` ruling (that ruling settled block disjointness, not the heads).
+`Wd.heads w : α → List ItF` reads only the output of `Adv.bind vOCJsF`: per block the `JOut` (run operations prefix,
+tower wire bytes `jo.1.2`, core), the per-block run operations, the final run operations. Block `k`'s tower chain
+(root `JRootT.tower`, key `some kOpen`) absorbs at position `0` the plan digest `cx` (`jcContextOC`, an oracle answer
+of the terminal part never absorbed on the run transcript), and later absorbs further oracle-derived values (e.g.
+`jcBlockT3Ops`' `ptarget`, from the fold's squeezed challenges). The output carries only the tower's terminal state
+(`jTowerOps`' `b6b-checked-tower-terminal`). So no output function gives the rung heads with the correct position-`0`
+item: `RungTr` (hence `hcovL`'s rung part), `FirstCtAsm.GdLen` (hcFirst's heads past `a₃`), `hcLater`,
+`heFst`/`heLat` and `hTwF`/`hTwL` all need them. (Session 12's `HpfxJ.wdBJ_hpfx` took the rung heads below a FIXED
+`hTf k`; that premise only holds for heads independent of the output, e.g. empty, and is to be retaken
+output-dependent once the heads are fixed; `ChsJ.wdB_hpfx` is already per output.)
+
+Options:
+- (a) RECOMMENDED: a twin of the block terminal part that also returns block `k`'s tower operation list (as `VSingF`
+  did for the run operations: same queries, same log, richer output), recorded in the twin pass's output; the rung
+  heads are then `liftF … (stpHeads 0 (opsStps towerOps))` under `some kOpen` (as `CBChs.runHd`), and `RungTr` follows
+  from the terminal part's run (`jcContextOC_eq`, `jcBindBlockOC_eq`). Needs a twin bundle over the new output type;
+  `FinJ4F`'s port lemmas carry over (log unchanged). Cost: twins of `jcFirstReplayOC`, `jcLaterChainOC`,
+  `jcTermTowerOCH` with value/log lemmas, about 600-1000 lines; the reduction lane instantiates the twin bundle.
+- (b) Log-reading heads: trace the tower chain back from the recorded terminal state in the run's log (a `RunFS`
+  change: heads reading `(output, log)`); larger change to the engine.
+- (c) Empty rung heads in `Wd` (then `hcovL`'s and `hpfx`'s rung parts are vacuous) and the rung bad events moved to
+  `Xw`, charged in `hSide`; needs a separate per-block tower bound inside `sideN·uJ`; may move the constant (FOR VICTOR
+  if it would exceed `2^-95`).
+
+### Field status after session 13
+
+New: `hcovL` reduced to `WinOK.cov` (from `WdOkJ.wdBJ_ok`) plus `RungTr` on the rung windows (`HcovJ.hcovL_J`).
+Blocked by FINDING 21 (awaiting a ruling): the rung heads `hdF`/`hdL` at `vOCJsF`'s output, hence `RungTr`, `hcFirst`,
+`hcLater`, `heFst`/`heLat`, `hTwF`/`hTwL`, and the output-dependent retake of `HpfxJ`'s `hTf`. Not blocked, open:
+census data (`hFCen`, `Vx`, roots `rW`/`r3f`/`rBf`/`rMf`, `TV`), covers at `b4Prv` (`hcInSd` via `ZeroClJ.hcInSd_clZ`),
+`hBr` (`BridgeH.Run.JcBrH`: no producer in the tree yet), `hcsIO`, `hSide`, the bundle.
+
+## Plan for the next session
+
+1. FINDING 21's ruling. Under (a): the twin terminal part recording each block's tower operations, the twin pass and
+   bundle, the rung heads from those operations, `RungTr` from `jcContextOC_eq`/`jcBindBlockOC_eq`, `HpfxJ`'s twin
+   with output-dependent `hTf`.
+2. Independent of the ruling: `hBr` (a `JcBrH` producer at `jb4Base d.b4`), `hcsIO`, `hcInSd` at `b4Prv`.
+3. Census data (`hFCen` from `LaterEvW.LaterFactsE` at the census window, `Vx`, roots); `hSide`; the bundle.
+
+### FINDING 21 ruled (coordinator): option (a); design for the next session
+
+Ruling received after the session-13 report: (a) APPROVED, (b) and (c) not taken. Design (checked against the tree):
+
+* Block `k`'s tower chain is ONE chain: `jcFirstT0OC` starts it fresh (root `JRootT.tower`, key `some kOpen`); the
+  later rungs continue the same transcript through `Batch.tr` (`jcReplayOC`, `jcVerifyBaseOC`: no fresh start, no
+  rekey). So one operation list per block suffices; rung heads `liftF … (some kOpen) (stpHeads 0 (opsStps ops))` as
+  `CBChs.runHd`, both rung windows reading prefixes of it.
+* Twins (value, ops) with `_fst` (value = the original's) and `_log` (same `runLog`) lemmas, bottom up: the Tr
+  primitives used on the tower transcript (`jOpsOC`, `jcAbOC`, `jcSqOC`, `jcChFp2OC`, `jcAdvanceOC`/`jcFoldRoundsOC`,
+  `jcIdxLoopOC`/`jcChIdxOC`, `jcDrawFieldOC`/`jcDrawsOC`), then `jcFirstT0OC`, `jcFirstReplayOC`, `jcReplayOC`,
+  `jcVerifyBaseOC`, `jcLaterChainOC`, `jcTermTowerOCH`, `jcTermOCH`, `jcBlkOC`/`blkOCJ`, the pass `vSingOCF` →
+  `vOCJsT` recording per block the tower operations (an extra `List (List Op)` component). `FirstOC.rep` is a field;
+  the twin takes a `FirstOCT` (a `FirstOC` plus `repT` with `repT_fst`, `repT_log`), instantiated at `jcFirstOC`.
+* `RungTr` from the terminal part's run: the plan digest by `TermPos.jcContextOC_eq`, the anchor by `jcBindBlockOC_eq`,
+  the run chain by `CBChs.runHd` of the run operations up to the bind (span from the block's header length).
+* The twin bundle `TwinJTT.J7FixedStmtVerifyDataTT` (same fields as `TwinJTB.J7FixedStmtVerifyDataTB` with
+  `vOCJsF` replaced by `vOCJsT` and the output type extended), its closed theorem by porting through `_log`.
+  Estimate 800-1200 lines over several files.
+
+## Session 14
+
+Merged the main line (nothing new) and `claude/seal-red` (`d80a11259`: seal-priv's query-log model parts 1-5, J8,
+tower completeness) as `f17e8e2d1`; no conflict. Coordinator notes received (Neon code readings 12:08:22Z, 12:27:34Z):
+build the twin generic in the leaf rule, with the wire decoders parameters, and keep `nonVacuitySpec` premises
+non-trivial (no `_ := True`). Both are done below. `JDeployedSU` (seal-red worktree, uncommitted) changes only `opensIn`;
+the twin pass does not touch it, so there is nothing to align beyond the leaf and the decoders.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b6f0b30f6` | `JRunSoundClosure/TwPrim.lean`, `TwRung.lean`, `TwTerm.lean`, `VSingT.lean`, `VSingTR.lean` | sj7-g32 PASSED (656 witnesses, axioms over 1389 modules) | `b70f834cbb38fc0691fe33fa34528e4f6a3547cb5c027f705986fc4b012bea61` |
+| `218455b54` | root imports of the five files | root builds | |
+| `af33bf99a` | merge of `claude/seal-priv` (`b2a09e3c8`: `LeafRuleRunC`, QL query-log parts 6-8; coordinator request for `LeafRuleRun`) | root builds | |
+| `a225217db` | `JRunSoundClosure/TwHead.lean` | sj7-g33 PASSED (662 witnesses, axioms over 1395 modules) | `79d1e5673b9073abe56193d438c5096bfe7d5190d221aa52f6872bf0448382d5` |
+| `8d97cd8e2` | root import of `TwHead` | root builds | |
+
+### Item 1 (done): the FINDING 21 twin, bottom up
+
+Design: a twin of `A : OC (QB L) Dig α` is `AT : OC (QB L) Dig (α × List Op)` with the same queries, returning also the
+operations it applied to the block's tower transcript. ONE equation ties them, `prj AT = A` (`prj` = bind with
+`ret ∘ fst`), an equation of oracle computations: it gives "same value" (`TwPrim.prj_run`, `run_of_prj`) and "same
+log" (`prj_log`, `log_of_prj`) at every oracle at once, as `VLogF` did for `vOCJsF`.
+
+* `TwPrim`: writer combinators `prj`, `wRet`, `wLift` (off-record computations: decode, bind, plan digest, column
+  checks), `wBind`, `wOBind`, `wOGuard`, `wOps` with their `prj_` equations; the transcript primitives `jcAbOCT`,
+  `jcSqOCT`, `jcChFp2OCT`, `jcDrawFieldOCT`, `jcAdvanceOCT`, `jcFoldRoundsOCT`, `jcIdxLoopOCT`, `jcChIdxOCT`,
+  `jcDrawStepOCT`, `jcDrawFoldOCT`, `jcDrawsOCT`, `jcFirstT0OCT` (the fresh start not recorded; `jcFirstT0OCT_rec`:
+  its record is the five absorbs `jcFirstT0Ops`).
+* `TwRung`: leaf-generic. `AuOC L` (column authenticator), `auLeaf lf` (from any leaf computation `lf : MTag → Dig →
+  List UInt8 → OC …`, the type of `JPrivacy.QLTree.LeafOC.oc`), `lfV1`, **`auLeaf_v1 : auLeaf lfV1 = jcAuthOC`**; the
+  column loops at an authenticator (`jcOldColsOCA`, `jcLaterColsOCA`, `jcBaseColsOCA`, each `= installed` at
+  `jcAuthOC`); twins `jcReplayOCT`, `jcVerifyBaseOCT`, `jcLaterChainOCT`, `jcFirstReplayOCT` (parameter `au`) with
+  `prj_… : prj (… jcAuthOC …) = installed`.
+* `TwTerm`: **`FirstOCT`** (`FirstOC` + `repT` + `repT_prj`; `repT_fst`, `repT_log` derived), **`jcFirstOCT`** (J's
+  installed first rung, `repT := jcFirstReplayOCT jcAuthOC`); `jcTermTowerOCHT`, `jcTermOCHT`, `jcBlkOCT`, `blkOCJT`
+  with `prj_jcTermTowerOCHT`, `prj_jcTermOCHT`, `prj_jcBlkOCT`, **`prj_blkOCJT`** (projection = `VInJ.blkOCJ` at
+  `F.toFirstOC`).
+* `VSingT`: `spStepT`/`spLoopT`/`outOCT`/`vSingOCT`, **`vSingOCT_proj`** (generic); at J **`vOCJsTG au … decIn decF
+  decOut …`** (authenticator AND the three wire decoders parameters: J v2 instantiates the same pass), `vOCJsT` (J's
+  installed decoders); at `jcAuthOC`: **`vOCJsT_proj`**, **`vOCJsT_fst`** (first component = `vOCJsF`'s value at
+  `F.toFirstOC`), **`vOCJsT_log`** (log = `vOCJsF`'s), `vOCJsT_log_vOCJs`, **`vOCJsT_bounded`** (`bVJ`), `runPT_proj`,
+  **`runPT_log`**, `runPT_run`. Output: `vOCJsF`'s output paired with a `List (List Op)` (per block the tower record,
+  `[]` for a block not decoded).
+* `VSingTR`: `recOC`, `spLoopT_rec`, `jcRecOC`, **`vSingOCT_rec`**, **`vOCJsTG_rec`** / `vOCJsT_rec` (block `k`'s
+  record = the replay of the run before block `k`, then block `k`'s record; the analogue of `vSingOCF_fin`).
+
+Constant unchanged (no bound touched; the log equality is exact). No premise; every `nonVacuitySpec` has a concrete
+premise and a failure control.
+
+Interface for the reduction lane (gated in sj7-g32): `VSingT.vOCJsT (au : AuOC L) domain key hdr Vi p cx0 V J nB d0
+tags cfg (F : TwTerm.FirstOCT L BlockSrc FPj) o0 segs : OC (QB L) Dig (((List JOut × Option (StageSeg ×
+OutWire.DecodedOutAttachment × Dig)) × List (List Op) × List Op) × List (List Op))`, and `vOCJsT_log G segs :
+((vOCJsT jcAuthOC … segs).runLog G).2 = ((vOCJsF … F.toFirstOC … segs).runLog G).2`; leaf-generic form `vOCJsTG`.
+`TwinJTT.J7FixedStmtVerifyDataTT` is NOT built yet (item 3).
+
+### Item 2 (part): the record's head (`TwHead`)
+
+`HdP` (refusal with the empty record, or a record starting with `parentOp cx = absorb "b6b-native-rung-parent" cx`),
+**`jcFirstReplayOCT_hd`**, `FirstOCTH` (+ `repT_hd`), **`jcFirstOCTH`** (J's installed first rung), and
+**`jcTermOCHT_hd`**: block `j`'s terminal twin records `[]`, or the wire decodes to `d`, the bind accepts with `r`, and
+the record starts with the absorb of `jcContextOC kOpen later r.2.1`'s value (the tower plan's digest). This is the
+position-`0` fact of `RungTr`; the chains' query membership in `A`'s log is next.
+
+### Field status after session 14
+
+Unblocked by the twin: the rung heads can now be defined at the output (`liftF … (some kOpen) (stpHeads 0 (opsStps
+(a.2.getD k [])))`). Open: `RungTr` (item 2), the twin bundle (item 3), `HpfxJ`'s twin (item 4), and the session-13
+list (census data, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`, `hSide`).
+
+## Plan for the next session
+
+1. `RungTr` from the record: the plan chain (`jcContextOC_eq`, `iP = 0`), the anchor chain (`jcBindBlockOC_eq`,
+   `anchorOps`, `iA = 1`), the run chain to the bind (`CBChs.runHd` of the run operations), and "queries in `A`'s
+   log" by `SoundRO.runLog_bind` down `vOCJsT`'s structure (`vOCJsTG_rec`'s replay: `inPre`, `jcLoopOC` to `k`, the
+   block step, `jcBlkOCT`, the terminal part). The same record also discharges `TermPos.TailPos` (the tower chain's
+   query-level replay) once a faithfulness lemma (`runOps` of the record = the tower transcript) is added.
+2. `TwinJTT.J7FixedStmtVerifyDataTT` at `runP Adv vOCJsT`, per the reduction lane's request (coordinator note after
+   12:59Z): state the bundle and its closed theorem GENERIC in `lr : LeafRule` / `LeafOC` and the verifier families
+   (`LeafRuleRun.runStepsR lr`, `wireBlockTowerR`, `wireJointTowerR`), with the v1 instance equal to today's by
+   per-piece `_eqV1` lemmas (no whole-run `rfl`) and an `lrV2` instance. Today the chain `FinJ4F` → `CenDataJTB` →
+   `TwinJTB` is fixed to the v1 families (`FinJ4F` alone names `vOCJsF` 114 times), so this is a multi-session port;
+   the twin pass is already leaf-generic (`vOCJsTG`). Post the generic signature to the reduction lane when gated.
+3. `HpfxJ` twin; then the session-13 list.
+
+## Session 15
+
+Merged the main line (nothing new) and `claude/seal-red` (`71695c8e0`: `PcsOkLJ`, `RtIncLJ`, `AliveSJ`, `SaltXJ`,
+`SaltEpxJ`, `JDeployedSU`; gates sred-g24, sred-g25) as `2385cb717`; no conflict. Coordinator relay (code reading
+13:18:25Z): four older files had `premises _ := True` (NV_TRIVIAL); fixed below, statements unchanged.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `1194fb572` | `JRunSoundClosure/RunG.lean`, `TwinJTT.lean`; NV fixes in `ChsJ.lean`, `HpfxJ.lean`, `RunHdJ.lean`, `RunOpsJ.lean` | sj7-g34 PASSED (670 witnesses, axioms over 1403 modules) | `b5f298e4f5c3b8161e6fc57b58d72862be0e2311f8342a3bfa77442cf9f915a6` |
+| `ae397a1e7` | root imports of `RunG`, `TwinJTT` | root builds | |
+| `1f84a8b5a` | `JRunSoundClosure/TwinJTTV1.lean` | sj7-g35 PASSED (671 witnesses, axioms over 1404 modules) | `143200db6caf793f010ad2bec1238d4d71dfa16bfe5e0dad3c7b765688436473` |
+| `d53ee389c` | root import of `TwinJTTV1` | root builds | |
+
+### Item 1 (type, closed theorem and v1 instance done; lr families open): the generic bundle
+
+Design: the closed chain's proofs read the v1 records only through (i) acceptance implies `RunAcc` at the records
+(`verifyReceiptH_adapt`) and (ii) the pass's query bound. So the chain is stated over ANY signature `Sg`, families
+`E R B I BT JT`, acceptance `Acc` with `hAcc : Acc G → RunAcc …`, and pass `vOC` (any output `α`, bound `bV`). This is
+strictly more generic than "generic in `lr`": a leaf rule enters only through the families (`runStepsR lr`,
+`wireBlockTowerR lr`, `wireJointTowerR lr`) and the pass (`VSingT.vOCJsTG`), and the constant does not depend on it.
+
+* `RunG`: `haccJG` (`haccJH4`'s case split), `jrunRelG` (`jrun_rel_inst5H4L`), **`jrunClosedG`** (the closed bound
+  `qa·runQ·2^-128 + runCB Bd·2^-128 + Pr[RunAcc ∧ ¬ CensusOK]`: the census term is EXPLICIT, so no premise states a
+  bound), `εCenJ` (v1's census part), `runCen_le_εJB` (run + census = `εJB Bd`).
+* `TwinJTT`: **`J7FixedStmtVerifyDataTT`** (TB's run fields over the parameters; census not a field; `hU`, `bV`, `hv`
+  added), **`jrunTT_le`**, **`jrunTT_le_εJB`** (census `≤ εCenJ qa` gives `εJB 3909225842 qa`, TB's constant).
+* NV fixes: `ChsJ`, `HpfxJ`, `RunHdJ`, `RunOpsJ` now take a concrete fixture with a pinning premise and keep their
+  failure controls.
+
+* `TwinJTTV1`: `cenJ_le` (v1's census data bounds the census term by `εCenJ qa`), **`ofTB`** (every
+  `J7FixedStmtVerifyDataTB` IS a `J7FixedStmtVerifyDataTT` at v1's records and `vOCJsF`; `hposN`/`hrep` ported by
+  `vOCJsF_log`, no whole-run `rfl`), **`jDeployed_verifyH_closed_TTv1_le`** (TwinJTB's exact statement and constant
+  proved through the generic chain).
+
+Constant unchanged. No finding.
+
+### Field status after session 15
+
+Unchanged from session 14 for the instance fields. The generic type, its closed theorem and the v1 instance are gated.
+
+## Plan for the next session
+
+1. Families at a leaf rule: `iRL lr V Ic` (needs a `jDecInI` twin at `decodeInstalledJInBytesR lr` and the IN-C
+   contract `RtIncL lr` from the reduction lane), `iBTL`, `iJTL`; their `_eqV1` lemmas from `LeafRuleV1Eq`
+   (`runStepsR_eqV1`, `wireBlockTowerR_eqV1`, `wireJointTowerR_eqV1`); the acceptance link `verifyReceiptHR lr →
+   RunAcc` by `AccT.accept_adapt` with the decoder link at `lr`; then the `lrV2` instance of the type.
+   The census term at `lr` (joint tower at `jointVerifyR lr`) is OPEN: v1's `cenJ_le` reads v1's `replay`/`verifyBase`.
+2. `RungTr` from the record (session-14 plan item 1), then `HpfxJ`'s twin, then the session-13 list.
+
+## Session 16
+
+Merged `claude/seal-red` (`81d493816`: `JEpLinkSU`, `CloseExtJ`, `JDeployedSUX`, `OwnLogSJ`, `FarTSJ`, `FarAdSJ`, gate
+sred-g27) and `claude/seal-priv` (`44c107ecf`: comment rewording, gate spriv-g24) as `69e9cc976`; the main line had
+nothing new; no conflict. Ownership: the reduction lane did NOT start S's record families (its record, session 16
+plan item 2: left to this lane), so they are built here. Coordinator ruling (after sred-g27): the census term at a
+leaf rule (former item 2) moves to the reduction lane; this lane keeps item 1 (families) and item 3.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4c43de242` | `JRunSoundClosure/FamLJ.lean`, `TwinJTTS.lean` | sj7-g36 PASSED (685 witnesses, axioms over 1418 modules) | `4c626bbc90324b807cc2430d4b2dc22ec68ff4c77d429f93f41dfefad4ba79e0` |
+| `82131fcd8` | root imports of `FamLJ`, `TwinJTTS` | root builds (sj7-b16c) | |
+
+### Item 1 (done): the families at a leaf rule and the `lrV2` instance
+
+* `FamLJ` (leaf-generic, no premise): the shaped IN-C decoder under `RtIncLJ.RtIncL lr` (`decodeJointIn_shapedL`,
+  **`jDecInL`**, `jDecInL_eq`: equal to `jDecIn` at any two contracts, `jDecInOC_runL`); at `runStepsR lr`:
+  **`jDecInIL`**, **`jDecInIL_map`**, **`decodeOutR_joint`**; the families **`iRL lr V Ic`**, **`iBTL lr V`**,
+  **`iJTL lr V`** (with v1's `iB`, `iI`, `iEH`, which read no leaf); the acceptance link **`verifyReceiptHR_adaptL`**
+  (`AccT.accept_adapt`, no premise); at `lrV1`: **`iRL_eqV1`**, **`iBTL_eqV1`**, **`iJTL_eqV1`**, `jDecInIL_eqV1`
+  (per piece, from `LeafRuleV1Eq`; no whole-run `rfl`).
+* `TwinJTTS`: **`jcIxJ`** (native packed index) with **`jcIxJ_hix`** (`rfl`: `CloseExtJ.planesOk_of_jrelD`'s `hix`, so
+  `ix` is PINNED, not a field); **`JDeployedStmtRelParamsS`** (S's relation parameters: `Ic : RtIncL lrV2`, J's cell
+  types, shapes `shieldShape (jcLyJ k)` and layouts `jcLayJ k` pinned); **`jDeployedSU_verify_runAcc`**;
+  **`jDeployedSU_verifyH_closed_TT_le`** (any generic bundle at S's families: `Pr[S verifies ∧ ¬ JRelD] ≤
+  qa·runQ·uJ + runCB 3909225842·uJ + census term`), **`jDeployedSU_verifyH_closed_TT_εJB`** (with the census term
+  `≤ εCenJ qa`: `εJB 3909225842 qa`, unchanged).
+
+Constant unchanged. No finding.
+
+Reduction-lane points (coordinator relay this session), status (posted on the log 13:55:31Z):
+* `hix`: DONE by pinning (`jcIxJ_hix`).
+* `hPb : (jb4Base d.b4 k).Pb = jcPbJ hR k`: `b4` is still a field of `JDeployedStmtRelParamsS`; holds by `rfl` once
+  `b4` is built at `jcBi4R` (instance work, open).
+* `hJ` (IN-C token words `jEpW` at `jOpsS`) and the IN-C covers `cbInSd_coverC` / `cbInSd_coverZ` at `epxOpsS`: these
+  are the bundle's `hcInLk` / `hcInSd` fields at S (`InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS`); `InSat` is a
+  free field today. Open with the field instances (item 3 list).
+* NOT built: an oracle form of the rule-`lr` IN-C opening reader (twin of `DecIO.groupReadOC` at `groupReadR lr`,
+  i.e. `expandOC` at the rule's leaf), needed for `jfa_far_adaptS`'s `hdi`/`nD` at `iRL lrV2`. `jDecInOC_runL` is the
+  decoder half; the reader half is open (owner to settle with the reduction lane).
+
+### Field status after session 16
+
+The bundle TYPE and its closed theorem are now instantiated at S's families. The instance fields are as after
+session 14 (open: `RungTr`, `HpfxJ`'s twin, `hBr`, `hcsIO`, `hcInSd` at `b4Prv`, census data, `hSide`).
+
+## Plan for the next session
+
+1. `RungTr` from the record (session-14 plan item 1): sub-piece order (a) the plan chain at one oracle from
+   `jcContextOC_eq` (fresh root `st cP`, `ctxOps`, position `iP = 0` absorbs the anchor's state), (b) the anchor chain
+   from `jcBindBlockOC_eq` (`anchorOps`, `iA = 1` absorbs the run transcript's state), (c) the run chain (`CBChs.runHd`
+   of the run operations up to the bind; length in block `k`'s span), (d) "queries in `A`'s log" by `runLog_bind`
+   down `vOCJsTG_rec`.
+2. The rule-`lr` reader OC (if the reduction lane does not take it), then `HpfxJ`'s twin, then the session-13 list at
+   S's families.
+
+## Session 17
+
+Merged `claude/seal-red` (`302098759`: `InNdSJ` with the leaf-rule IN-C reader, `CenXSJ`; gate sred-g28) as
+`24127330c`; the main line had nothing new; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4870ad71d` | `JRunSoundClosure/RungChJ.lean`, `RungTrJ.lean` | sj7-g37 PASSED (689 witnesses, axioms over 1424 modules) | `6296b18b77db07fa33584e30f139d1cf727a7438e62608e65a3386f9d5f342c0` |
+| `7d54b0809` | root imports of `RungChJ`, `RungTrJ` | root builds (sj7-b17) | |
+| `cb7640cbe` | `JRunSoundClosure/RungLogJ.lean` | sj7-g38 PASSED (690 witnesses, axioms over 1425 modules) | `a626a2a92a7ab98d46e9ad49dafb5b234f490e95b0e768b75a3595dc715fa8a2` |
+| `91a53a468` | `JRunSoundClosure/RungHdJ.lean` | sj7-g39 PASSED (691 witnesses, axioms over 1426 modules) | `edfdc75c24b78c79ceacec6fa1476cf5bdaf4c33f975d49072feebb51dfe9c4a` |
+| `013ac6944` | root imports of `RungLogJ`, `RungHdJ` | root builds (sj7-b18) | |
+
+### Item 1 (in progress): `RungTr` (`HcovJ.RungTr`)
+
+Bottom up, four files (all gated):
+
+* `RungChJ` (the three chains at one oracle, generic on J's forest): `liftF_full`, `chain_full`, `absAtR_std`,
+  `ctMsg_std`, `jOps_chain` (a replay from position `m` of a chain, at one-item steps), `newOps_chain` (a fresh
+  transcript and its operations), **`jcContextOC_chain`** (the plan chain on `cP`: last digest = the plan digest, its
+  queries in `jcContextOC`'s log, position `0` absorbs the parent; 3 items), **`jcBindBlockOC_chains`** (when the bind
+  accepts with `r`: the run chain `4 + n` items past `m` ends at `r.1`'s state; the anchor chain on `cA` ends at `r.2.1`,
+  position `1` absorbs `r.1`'s state; queries in the bind's log).
+* `RungTrJ`: **`TermW`** (the terminal part's witness per rung window and oracle: the heads' first item is the parent
+  absorb of `jcContextOC kO Gm r.2.1`'s value, the bind accepted from `outer` at position `m` of the run chain on `cR`
+  with the bind's items next, the chain so far / the bind / the plan logged in `A`'s log, the plan's and the anchor's
+  items fit, `lo k ≤ m + 4 + n < hi k`) and **`rungTr_of_termW`**: `TermW` gives `RungTr` at `iP = 0`, `iA = 1`,
+  `lbl = keyBytes (some kO) ++ "b6b-native-rung-parent"`, `4 ≤ f`, `hi k ≤ f`.
+* `RungLogJ`: `Sub` (log inclusion) and its combinators; `spLoopT_log`, `loop_log_pfx`, `inPre_sub`, `inPre_cases`,
+  **`jcRecOC_sub`** (block `k`'s record computation is logged in the pass), `recOC_cases`, `jcBlkOCT_term`,
+  `jcTermOCHT_sub`, **`vOCJsTG_recHd`** (block `k`'s record in `vOCJsTG`'s output is `[]` or starts with the plan
+  digest's absorb, the bind accepted with `r` from `tM` = the transcript after block `k`'s stage and pre-operations from
+  a loop state `t`, the bind's and the plan's queries in the pass's log).
+* `RungHdJ`: `flatMap_items_head`, `runHd_nil`, **`runHd_head`** (lifted step heads of operations starting with a fitting
+  absorb start with it), **`rungHd`** (block `k`'s rung heads: `ChsJ.gHdG` of `CBChs.runHd … (some kO) … (o.2.getD k [])`)
+  and **`rungHd_recHd`** (at J's pass, a nonempty prefix of the rung heads starts with the parent absorb of the plan
+  digest; bind accepted from `tM`; bind and plan logged in the pass). Premise: the parent absorb `Fits` (an `Rm`/`L`
+  pin). Fixture names repeat across namespaces as elsewhere in the tree (`fxHd_ok` also in `RunHd`).
+
+Constant unchanged (no bound touched). No finding.
+
+### `TermW` clause status (towards `RungTr` at the instance)
+
+DONE at the pass: the head (`RungHdJ.rungHd_recHd`, rung heads `rungHd … k o`), the bind's acceptance, the bind's and
+the plan's log (lift from the pass to `Adv.bind vOC` by `RungLogJ.sub_bind_r`). OPEN:
+1. The run chain at `tM`: `tM.key = some key`, `tM.state` = last digest of the run chain on `cR` at position `m`, the
+   chain's next items `bindOps ++ squeezes` (checked: `jTowerOps = bindOps ++ replicate (|va| + |vh|) squeeze ++ [two
+   absorbs]`, exactly `TermW`'s `hpfx` shape), the chain so far in the pass's log. Needs the run
+   transcript's faithfulness through `inPre` (fresh start, header, bind/IN-C), the loop's blocks (`jcOpsN 2` stage,
+   `jcOpsN (nB j)` pre-operations and tower operations) and the run heads `hR_hd` as the lifted step heads of the run
+   operations (`CBChs.runHd`); `jcOpsN n t ops = jOpsOC t (ops.take n)`, so it replays fully when `|ops| ≤ n`.
+2. The span: `loJ k ≤ m + 4 + n < hiJ k` (`WdOkJ.loJ k = Rt.hdrLen bl k`): the run operations' count before block
+   `k`'s bind.
+3. The fits (`Fits Rm L`) of `ctxOps`'s and `anchorOps`' items and of the parent absorb: instance pins on `Rm` (none
+   of `b6b-tower-parent`, `b6b-outer-profile-key`, `b6b-outer-state`, `b6b-native-rung-parent` a rekey label) and `L`.
+4. Then the rung part of `hcovL` by `HcovJ.hcovL_J` with `hTr` from `rungTr_of_termW`.
+
+## Plan for the next session
+
+1. `TermW`'s run-chain clauses (1, 2 above): the run transcript's faithfulness at `tM` and the span; then the fits at
+   S's `Rm`; assemble `RungTr` and the rung part of `hcovL` at `rungHd`.
+2. The `HpfxJ` twin (rung heads `rungHd` are output-dependent: `hT_hd G k` from the record).
+3. At S's families: `b4` at `jcBi4R` (gives `hPb`), `hcInLk`/`hcInSd` at `epxOpsS` with `InSat` stated (gives `hJ`;
+   the leaf-rule reader `InNdSJ.groupReadOCR` is available), `hBr`, `hcsIO`, census data, `hSide`; then the bundle at S.
+
+## Session 18
+
+Merged `claude/seal-red` (`7a93d32f0`: `CenVerSJ`, `CenLatSJ`, `CenLat2SJ`, `CenLat3SJ`, gate sred-g30) as
+`4a2230580`; the main line had nothing new; no conflict.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `12bfbf3cc` | `JRunSoundClosure/RungFitJ.lean`, `RunFaJ.lean` | sj7-g40 PASSED (698 witnesses, axioms over 1433 modules) | `adb90452aa0d8780950c637166da4616c2d92c3628e5e48964eb87eb593344df` |
+| `87a1700da` | `JRunSoundClosure/RunPassJ.lean`, `RungGJ.lean` | sj7-g41 PASSED (700 witnesses, axioms over 1435 modules) | `fffcd0b66d16d075a33258cd1dc09e909df9abc5b7854014ab3d54751e11b7cf` |
+| `7b6e4e9f5` | `JRunSoundClosure/HpfxTJ.lean` | sj7-g42 PASSED (701 witnesses, axioms over 1436 modules) | `e8bd6b40adb800b3659ef5efb5ffa509b4f7d0d1c9e622ad35c4e80a0cbb4e4f` |
+| `e2e1b12e7` | root imports of the five files | root builds (sj7-b19) | |
+
+### FINDING 22 (resolved in lane; logged 14:47:54Z): `TermW`'s span clause is false at ungated rung heads
+
+`RungHdJ.rungHd` is nonempty whenever block `k`'s terminal part records, whatever happened before block `k`. When an
+earlier block's segment is missing or its frame does not decode, the loop keeps its state, so block `k`'s operations
+start before `lo k` and its bind sits below `lo k`; when an earlier block's frame or tower operations exceed the cap
+`nB j`, the replayed transcript is not the replay of the recorded operations. At such runs, for an oracle without
+collisions, no run chain of length in `[lo k, hi k)` ends at the bind's state, so `TermW` (and `RungTr`) cannot hold.
+Fixed spans cannot repair it (with skipping, block `k + 1`'s bind can sit where block `k`'s does).
+
+Fix taken (a construction choice of this lane, no premise, no bound touched): the rung heads are GATED on a fact of the
+pass's own output, as the block windows are gated by `OKRB` on their header length (`RungGJ.GateR`): block `k`'s
+`JOut` carries at least `lo k` operations, no earlier decoded block was cut (`RunPassJ.NBo`: frame operations within
+`nB j`, per-block operations within `|JOut| + |frame| + nB j`), block `k`'s frame operations are within `nB k`, its
+per-block operations plus 2 end within `hi k`, and every item of them fits the forest under the run key. On an honest
+run every clause holds with `lo := loJ`, `hi := hiJ` (equalities). Gating only empties heads (window bounds, `hdis`,
+`hpfx` are prefix-closed). Alternative not taken: a different span notion (not available with fixed `lo`, `hi`).
+Coordinator to confirm.
+
+### Item 1 (done): the rest of `TermW`, and the rung part of `hcovL`
+
+* `RungFitJ`: **`RmPins R`** (`b6b-tower-parent`, `b6b-outer-profile-key`, `b6b-outer-state`, `b6b-native-rung-parent`
+  not rekey labels; met by `fun _ => false`, NOT by the code's `rekeyR`, which accepts three of them), **`ctx_fits`**,
+  **`anchor_fits`**, **`parent_fits`** at `256 ≤ L`.
+* `RunFaJ`: **`Fa`** (a loop state's transcript is the fresh replay of its operations, whose queries are in `B`'s log),
+  `fa_step`, `frOC_key`, `frOC_counter`, **`inPre_fa`** (premise `hIn`: IN-C's operations within `2 + inLen`;
+  `VInJ.jcIn_full` at J), `blkT_fst`, `blkT_snd`, **`blk_fa`**.
+* `RunPassJ`: `tail_dec`, `loop_dec`, `rec_dec`, `rec_nil`, `NBj`, **`loop_fa`**, **`NBo`**, `out_lists`,
+  **`pass_blk`** (block `k` in `vSingOCT` at `jcBlkOCT`: record `[]`, or its `JOut`, per-block operations, record and
+  a faithful `tM`, all from the pass's output).
+* `RungGJ`: **`GateR`**, **`rungHdG`**, `rungHdG_of`, **`runChain_of_fa`**, `log_lift`, **`termW_J`** (`TermW` at
+  `Adv.bind (vOCJsTG … (some kR) …)` for heads `rungHdG` with start `≥ 1`), **`rungTr_J`**, **`hcovL_JG`** (the
+  bundle's `hcovL` from `WinOK`, the rung roots `cT`, heads gated; `iP = 0`, `iA = 1`, label
+  `keyBytes (some kOpen) ++ "b6b-native-rung-parent"`).
+
+Premises of `hcovL_JG` (public facts or family choices, none carrying a conclusion): `hcR` (run root's start query,
+`ForestJT.stT` at `JRootT.run`), `Ks (some kR)`, `Ks (some kOpen)`, `RmPins Rm`, `256 ≤ L`, `hIn`, the plan and anchor
+roots' start queries (`ForestJT.stT_plan`, `stT_anchor`), `4 ≤ f`, `hi k ≤ f`, rung heads `rungHdG` with start `≥ 1`
+(`GtJ`'s `0 < sHdF k`), `WinOK` on every window, rung roots `cT`. Note: `GateR`'s fit clause needs the run's labels
+(including `b6b-checked-tower-terminal`) not rekey labels of `Rm` for honest runs to pass the gate: `Rm := fun _ =>
+false` gives that (completeness of coverage only; soundness does not need it).
+
+### Item 2 (done, gate sj7-g42): the `HpfxJ` twin
+
+`HpfxTJ`: **`rungHdG_pfx`** (gated heads a prefix of the record's lifted step heads), **`rungHdG_shape`**
+(`HdShape`: `GtJ.gTJ_first_ok`'s `hsh`), **`rungHdG_bnd`** (its `hhb`), **`wdBJ_hpfxT`** (`HpfxJ.wdBJ_hpfx` with block
+`k`'s tower chain `hTfA a k` read from the output; at J `hTfA a k := runHd … (some kOpen) … (a.2.getD k [])`, so
+`hTt` is `rungHdG_pfx` and `hT_hd G k := trI Stp ℓ (hTfA ((Adv.bind vOC).run G) k)`).
+
+Constant unchanged (no bound touched).
+
+### Field status after session 18
+
+Done at J's pass (generic in the leaf, so at S's `vOCJsTG` too): `RungTr` and the rung part of `hcovL` (`hcovL_JG`),
+`hpfx` with output-read tower chains (`wdBJ_hpfxT`), the rung heads' `HdShape` and bounds. Open (item 3): `b4` at
+S's `jcBi4R` (gives `hPb` by `rfl`; needs S's counterpart of `AsmJR.jInstJ` with all `jcBi4R` arguments: `jp`, the
+window prover `A`, `RD`, `rE`/`QE`/`XE4`, `Rm` rows, `ev`, `Xc4`, `msX`, `Pb := jcPbJ hR k`, `Bp`), the IN-C covers
+`hcInLk`/`hcInSd` at `epxOpsS` with `InSat` stated (gives `hJ`), `hBr` (`JcBrH`: block provers accept on every run
+trace and their IO records match), `hcsIO` (`JcCsIO4`), census data, `hSide`, then the bundle at S. Also open from the
+bundle: `hR_hd`/`hT_hd` listings' `hrep`/`hposN` (the tower listing is now `runHd` of the output's record).
+
+## Plan for the next session
+
+1. FINDING 22: get the coordinator's confirmation of the gating (`RungGJ.GateR`).
+2. `b4` at S (`jcBi4R` at S's instance data; `hPb` by `rfl`), then `hBr` and `hcsIO` at that `b4` (FinJ4's `JcBrHAt`,
+   `CBIO.cbHcsIOW`).
+3. The IN-C covers at `epxOpsS` with `InSat := (jcsInRel … ∧ ZeroInJS) ∨ ¬ CloseInJS` (gives `hJ`), census data,
+   `hSide`; then the bundle at S with its constructor posted.
+
+## Session 19
+
+Merged `claude/seal-red` twice (first as `96812cb79`: `CenVerSJ`, `CenLat*SJ`, `hLaterJ_instS`, `CenAuSJ`, `CenFjOCSJ`,
+`CenFjChSJ`, `CenFjBadSJ`; then fast-forward to `7b81ed0b9`: `CenFjEvSJ`, `CenFjSubSJ`, `CenFjInstSJ`, `CenCenSJ`,
+`CenCenTSJ`, gate sred-g34); the main line had nothing new; no conflict. No Lean file added this session (both
+coordinator checks first, as briefed; check (B) stops the construction).
+
+### Check (A): FINDING 22's gate does not make the cover vacuous where it matters (by argument; Lean pending)
+
+Where empty rung heads are harmless: `hcovL`, `hpfx`/`HpfxTJ`, `hdis` are prefix-closed (empty heads satisfy them
+trivially and only drop chains); `heFst`/`heLat`, `hTwF`/`hTwL`, `hℓr` are upper bounds (empty heads only lower the
+sums). Where they are NOT harmless: the bundle fields `hcFirst` and `hcLater` (`TwinJTT.J7FixedStmtVerifyDataTT`) must
+produce the rung window's event on `RunAcc ∧ bad`; their constructors read the rung heads (`FirstCtAsm.hcFirst_jB`'s
+`GdLen` asks `a₃ < |chain of the .first heads|`, its `hbat` and `MsgIn` read that chain; `LaterEvW.hcLater_jB` reads the
+`.later` heads). So the gate must hold on every run the bound counts (route 1); route 2 does not apply.
+
+Route 1 holds, by the run's FIXED operation counts (`JRunHdr`), given the pass-to-trace bridge that the `hBr` producer
+needs anyway (on a `JTrace T` of an accepted run the pass decodes T's frames and its loop state before block `k`
+carries `Rt.preOps mS T k`; no producer in the tree yet, as recorded in session 13). At `lo := WdOkJ.loJ`,
+`hi := WdOkJ.hiJ`, `nB k ≥ jBlkLen … k`, `R := fun _ => false`:
+1. `lo k ≤ |JOut_k|`: `jpre_length` (equality, `= JRt.hdrLen bl k`);
+2. `NBo j` for `j < k` and 3. frame operations `≤ nB k`: block `j` decoded (`JOut_j` nonempty), its frame and tower
+   operations are a part of `jBlkOps j`, whose count is `jBlkLen j` (`blockRun_ops_length`);
+4. `|per-block_k| + 2 ≤ hi k`: `|per-block_k| = |preOps (k+1)|`, so `+ 2 = hdrLen (k+1) = hiJ k` (`jpre_length` at
+   `k + 1 ≤ blocks`, the last block included);
+5. fits: every operation within `L` (`jpre_fit` with `hfitB`) and nothing rekey-shaped at `fun _ => false`.
+Planned Lean form: `gateR_of_trace` next to the `hBr` producer, with the accepted-run fixture (`rungHdG ≠ []`) and the
+honest-run evaluation at `loJ`/`hiJ`. Not built this session. No finding; the conditional is the `hBr` bridge.
+
+### Check (B): FINDING 23 (logged this session): no single rekey predicate serves the bundle
+
+The bundle has ONE `Rm` (`J7FixedStmtVerifyDataTT.Rm`, the forest `ForestJ.forestJ Rm Ks L`, every window, `GtJ`).
+A 32-byte absorb under label `l` fits the forest as a plain item only if `Rm l = false` and as a hand-off link
+(`NIt.rekey`) only if `Rm l = true`. Two parts of the planned bundle need opposite values on the same three labels
+`b6b-outer-state`, `b6b-tower-parent`, `b6b-native-rung-parent`:
+- **false needed**: the rung heads (`RungHdJ.rungHd`/`rungHdG`: the record's first item is the plain absorb
+  `b6b-native-rung-parent` of the plan digest; `liftF` stops at the first item that does not fit, so under `rekeyR`
+  the heads are `[]` on EVERY run, `RungFitJ.fxPar_fail`), `RungTr`/`hcovL` (`ctx_fits`, `anchor_fits`), `MsgIn`
+  (`absAtR` reads only plain absorbs), and `hcFirst_jB`'s `GdLen` (heads past `a₃`).
+- **true needed**: `hcFirst_jB`'s `hbat` (the `c_T` BAT member alive) as produced by `FirstCtBat.hbat_jB` →
+  `FirstCtCarry.batCt_carry` on `LaterChainA.batChain_JVA`, which carries aliveness from v1's NEST chain (the run
+  through the bind, then the three hand-offs as `rekey` links, then the tower): premises `hfA`/`hfC`/`hfF`
+  (`NIt.Fits R L (.rekey (some kOpen) _ l)`), restated in `FinJ4F.hcFirst_of_bat_jB`'s `hBatData`. These are only
+  demanded on `RunAcc ∧ evFirst ∧ ¬ bndOf ∧ ¬ XwF`, which is not contradictory, so they cannot hold vacuously.
+So `hcFirst_of_bat_jB` cannot be instantiated at the twin pass under any single predicate (its own `hgl`/`hmsg` need
+false, its `hBatData` true). Elsewhere: `rekeyR` is used only in `JTowerSound/FitJ.lean` (no downstream user; its
+`fits_opItems`/`fits_stps` are generic and hold trivially at `fun _ => false`, `rk_fits` fails there and is needed only
+by the nest route); `hcLater`'s route (`LaterEvW`, `LaterCov*`) has no rekey premise; the joint census forest uses its
+own `R_J := fun _ => false`. Constant untouched. Options:
+- (a) RECOMMENDED: `Rm := fun _ => false` everywhere (`RmPins` holds, the gate's fits hold on honest and accepted runs);
+  replace `hbat`'s producer by a forest-native one: `rdAlive` of `batCt` on the tower root `cT` read from the twin
+  pass's tower record (the tower is ONE fresh chain on `cT`, FINDING 21's design), i.e. twins of `LaterChainA.batChain_JV(A)`
+  and of `hbat_jB` without the nest prefix, and `hcFirst_of_bat_jB`'s `hBatData` without the three rekey fits and the
+  nest head count. Estimate 600-1200 lines (`LaterChainA` 373, `FirstCtCarry` 237, `FirstCtBat` 491 lines today).
+- (b) Keep `rekeyR`: rung heads as nest continuations with `rekey` items and the plan/anchor trace-back read through
+  rekey links; changes `CtInWR.ctInWR` (the D108 ruling's predicate, a bundle field shape), `RungTr`, `TermW`,
+  `MsgIn`; larger, and reopens a ruled design.
+- (c) Two forests (one per predicate) in one bundle: the bundle has one `Rm` and one chain encoding; a new bundle
+  shape and new port lemmas; not recommended.
+
+## Plan for the next session
+
+1. FINDING 23's ruling. Under (a): the forest-native `hbat` (twins of `batChain_JVA`, `hbat_jB`, `hcFirst_of_bat_jB`
+   at `Rm := fun _ => false`).
+2. Check (A)'s Lean form with the `hBr` bridge: `gateR_of_trace`, the accepted-run fixture, the honest evaluation.
+3. Then the briefed list: `b4` at S's `jcBi4R` (`hPb`), `hBr`/`hcsIO`, IN-C covers with `InSat`, census data (the
+   reduction lane's `CenCenTSJ.J7CensusTS`/`cenJL_le` is gated), `hSide`, the tower listing's `hrep`/`hposN`, the bundle.
+
+## Session 20
+
+Ruling on FINDING 23 (coordinator): option (a), `Rm := fun _ => false` everywhere, forest-native `hbat` producer.
+Merged the main line (root-import conflict resolved keeping both sides, `be9459a64`), `claude/seal-red` (`a571d1dd6`)
+and `claude/seal-j7b` (`c4918a3fe`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a19861aea` | `JRunSoundClosure/BatAlCt.lean`, `BatTwA.lean`, `BatTwJ.lean` | sj7-g43 PASSED (715 witnesses, axioms over 1448 modules) | `11c020bd30030a6843484f45686aefd6d9fa664731a25e2a271a0331f1593a16` |
+| `e19d9961c` | `JRunSoundClosure/BatFstJ.lean` | sj7-g44 PASSED (723 witnesses, axioms over 1456 modules) | `d45b0ff5a71d3e1ea6a11bf42c6132089124fdce648b8b6739aeab141e77a915` |
+
+### What is proved (no rekey fit anywhere)
+
+* `BatAlCt.batAlive_Ct`: the `c_T` BAT member `FirstCtSub.batCt` (statement read along the parent message, `stM`) is
+  alive on `hd ++ es ++ ins ++ (bat ++ Z)`, given the statement bridge (`stM … m = J.childX hN`, `J.childX hN = (x, θ)`,
+  cut agreements of `datB`/`uB` at `x`); `HalJ.batFin_JA` at `hN`, moved to `childT` by `FirstCtCarry.childT_St_of`.
+* `BatTwA`: `win_execF` (`win_execX` without `WinC`), `towPre`/`towStps` (the single tower chain on `c_T` through the
+  BAT: parent absorb, `firstT0` geometry, `firstStartT` shape/roots, segment 2, `blockT3`, BAT), `pre_seg1`,
+  `towT_split`, `towCut`, `len_s2`, `towT_forest` (a forest reading of a keyed std run is its keyed trace, any `R`),
+  `hcx_forest`, `hx_forest`, `roots_forest`, `tRem_bind_forest` (bind window's forest reading).
+* `BatTwJ.batTow_J`: twin of `LaterChainA.batChain_JVA`: on `JAccW`, `W2GoodA`, the installed first rung's ties, the
+  bind window's heads and `TowHd` at every executable value `TowV`, for every log extension `Rl` outside `EvFirstAH`
+  and every parent message with the statement bridge, `rdAlive (batCt (jfI … (i0J pr o) a₂ …) … 10 (9 + n2J + wB) …)`
+  on the `c_T` reading. Dropped vs. `batChain_JVA`: `hfA`/`hfC`/`hfF`, `hcnt`, `hctx`, `hgeo`, `h2ok`/`h2fit`,
+  `h3ok`/`h3fit`, `hl`, `hpA`/`hpC`/`hpF`.
+* `BatFstJ.hbat_jBF`: twin of `FirstCtBat.hbat_jB` (no nest shift `hdrop`/`hdl`/`hd0`, no rekey fits, header `o` per
+  oracle). `BatFstJ.towHd_rungHdG` (with `gHdG_towHd`, `liftF_valN`): `TowHd` at the bundle's gated `.first` heads
+  `rungHdG … (some kOpen) … k out`, `r` = the next `mH − |nHeads (towStps …)|` record heads, from `GateR`, the guard,
+  `mH ≥ |nHeads (towStps …)|` and the record prefix `stpsOps (towStps … tgt pt gens) <+: out.2.getD k []`.
+
+### Coordinator's TowHd check (note after sj7-g43)
+
+1. Heads: `hdF k o := RungGJ.rungHdG Rm Ks S kOpen hk (fun c => Wf (c + off (some kOpen))) sHd sEnt nH mH key J nB
+   loJ hiJ o0 k o` (the same heads `RungTr`/`hcovL_JG`/`HpfxTJ` use), with `sHd = sEnt = 1` (the parent absorb),
+   `mH = |nHeads (towStps …)|` (a constant at J: `rounds = G.k`, `|gens| = checks`), so `r = []`.
+2. `TowHd` for those heads: `towHd_rungHdG` (gated with BatFstJ), reducing it to (i) `GateR` (J7b's
+   `SBGate.gateR_of_ops`/`gateR_of_trace`, S twin under ruling J7b-1), (ii) the guard (item counts), (iii) the RECORD
+   PREFIX `stpsOps (towStps … cxJ tgt pt gens) <+:` block `k`'s tower record at the accepted run's values, with whole
+   steps and fits at `Rm := fun _ => false`. (iii) is a fact of the twin pass's deterministic computation
+   (`TwRung.jcFirstReplayOCT`'s record; head already `TwHead.jcFirstReplayOCT_hd`), NOT yet proved: next item.
+   Also needed there: `cxJ` (my plan digest via `ctxTr`) equals `jcContextOC … r.2.1`'s value (`TermPos` lemmas).
+3. Agreement: `RungTr`/`hcovL` and `MsgIn`'s `ctMsg` read position `0` = the parent absorb (`RungHdJ.rungHd_recHd`),
+   which is `towStps`'s first step; `GdLen`'s `c_T` part (`a₃ < |τT|`, whole steps at `aT = 10`, `a₃`) holds on
+   `towStps`'s trace (`BatTwA.towCut`) when `mH` covers `towStps`. One choice of heads serves all; no finding.
+
+### Ruling J7b-2 (tower-generic block verifier)
+
+`Bat*` reads the tower only through `JAccW` → `towerVerify` acceptance (`W2HandJ.jAccW_tv`/`jAccW_w2`) and then only the
+decode, the bind and the FIRST rung's replay (`towerVerify_ok_iff`; the later-chain conjunct is discarded). A thin
+restatement at `evFirstG` / `JAccWG` (lc := `laterChainR lrV2`) needs J7b's `JAccWG → towerVerifyG` hand-off; to do
+once J7b posts the signatures.
+
+## Plan for the next session
+
+1. The record prefix (iii) for block `k` at the twin pass (`jcFirstReplayOCT` record content on acceptance; `cxJ`
+   agreement), then `TowHd` at `hdF` closed.
+2. The `hcFirst` wiring at the bundle's form (`FirstCtAsm.hcFirst_jB` + `hbat_jBF`) and the `evFirstG` restatement.
+3. SW* items (coordinator assignment): IN-C covers `hcInLk`/`hcInSd` at `FinASJ.aF`, `InSatA`, `Ics` = `shdP_IinR`;
+   census data (`J7CensusTS`, `cenJL_le`, `Xw`, `hSide`); replay listings `hR_hd`/`hT_hd` with `hrep`/`hposN`.
+
+## Session 21
+
+Merged: nothing new at start; after sj7-g45, `claude/seal-red` (sred-g38, the lc-generic bundle `BundleLG.J7DataTQG`)
+and `claude/seal-j7b` (SBVer, SBBr, SBTrace, SBGateS, SBFix; root-import conflict kept both sides, `7c43219f8`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f7a8671cf` | `JRunSoundClosure/BatRecJ.lean`, `BatRecT.lean` | sj7-g45 PASSED (AXIOMS OK, NONVACUITY OK) | `8823c7ef6680bb3defc9bbf509f2017b896b255f862f6c171ec2fdbdaf33b3f9` |
+| `d4b1066c0` | root imports of BatRecJ, BatRecT (root builds, sj7-b24) | | |
+| `47b84ef2d` | `JRunSoundClosure/BatAccG.lean` | sj7-g46 PASSED (AXIOMS OK) | `c9bd90a1e80f338b678a34f79a73ddf89500cd47b4bc664dfcd04609174e2243` |
+
+### Item 1 (done): the record prefix and the `cxJ` agreement
+
+* `BatRecJ.frT_rec` (any column authenticator `au`, so D109's salted leaf too): an accepting first-rung twin
+  `jcFirstReplayOCT au …` records exactly `stpsOps (towStps P o parent tgt pt gens)` at its own values, which are the
+  executable's (`claimBatch`, `firstStartT ∘ firstT0` then `challengeFp2`, `foldRounds`, `challengeIndices`, the column
+  loop at `au`); premises `hm2`, `hwB` only. `frT_recV` (v1): the same record for EVERY `TowV`-style triple.
+  Supporting: twin-combinator inversion (`wOGuard_some`, `wOBind_some`, `wBind_eq`), records of the loops on success
+  (`foldT_rec`, `idxLoopT_rec`, `chIdxT_rec`, `drawStepT_rec`, `drawFoldT_rec`, `drawsT_rec`), `jcOldColsOCA_len`,
+  `towStps_ops` (the step list as the twin's operations).
+* `BatRecT.ctx_cxJ`: `jcContextOC P.kOpen P.Gg r.2.1` runs to `BatTwJ.cxJ` at an accepting bind of the transcript after
+  `vSJ` (`bind_parent`, `context_ctx`); `bind_ws`; `termT_pfx` (terminal twin record starts with the first rung
+  twin's); `acc_of_tv`; `termT_tow` (for every `TowV` triple the prefix holds at block `j`); `towHd_term` (`hTow` of
+  `hbat_jBF` at `rungHdG … k out` from `GateR`, the guard, `pass_blk`'s record equation).
+* OPEN, as named premises (facts, not conclusions): the HEADER IDENTIFICATION at block `k` (decoded rung `= o.rung`, roots,
+  `sc = (o.src, o.va, o.vh)`, `tM` = transcript after `vSJ pr o.jo`) is the pass-to-header bridge `hBr` (plan item);
+  `hok`/`hfit`/`hm` are profile facts at the bundle's `W` (`StpOK` widths of `towStps`: `W` at `K_open` counters `0..`
+  is `1` (ε), `1` per round, `m2`, `wB`; fits at `Rm = false` are length bounds).
+
+### Item 2/3 (started): `hcFirst` at `BundleLG.J7DataTQG`'s field (`SBVer.evFirstG LC`, `LC := laterChainR lrV2`)
+
+Coordinator note 16:08Z: state `hcFirst` exactly at the `J7DataTQG` field. Dependency scan of the v1 chain
+`FirstCtAsm.hcFirst_jB` + `BatFstJ.hbat_jBF`: `evFirst`/`JAccW` (v1, later chain inside `towerStep`) is consumed at
+(i) `W2HandJ.jAccW_tv` (towerVerify acceptance), (ii) `W2HandJ.jAccW_w2` (via `towerStep_w2`, W2's batch),
+(iii) `BatTwJ.batTow_J` (header length `hWa.1.1`, slot loop for `hal`, `hx_forest`), (iv) `BatTwA.win_execF`
+(`towerVerify_ok_iff`, first three conjuncts only), (v) `FirstCtSt.bindSt_false`/`bindDoom_st` via
+`InclJ.evFirst_atG_src` and `stmt_J` (header, slots, `¬ TowerTrue`), (vi) `hn'` (claims count on `JAccW`).
+Every one reads only the decode, the bind, the first rung's replay, the header and slot/mask checks; none reads the
+later chain's value. `W2GoodB` itself has no later chain (it is stated at `w2HandOf`). So the thin restatement is a
+set of G twins, no semantic change. Done this session (`BatAccG`, gate sj7-g46): `towerVerifyG_first` (decode/bind/first
+replay of an accepting `towerVerifyG lc`, any `lc`), `jAccWG_tv` (twin of (i)), `acc_of_tvG` (the `hacc` of
+`termT_tow` at every `lc`).
+
+## Plan for the next session
+
+1. G twins, in order: `towerStepG_w2` + `jAccWG_w2` (ii); `win_execFG` (iv, copy of `win_execF` from
+   `towerVerifyG_first`); `hx_forestG`/`roots_forestG` and `batTow_JG` (iii) in a new `Bat*` file; `hbat_jBFG`;
+   `evFirstG_atG_src` + `stmt_JG` + `bindDoom_stG` (v), then `hcFirst_jBG` (twin of `FirstCtAsm.hcFirst_jB` with
+   `hBad` at `evFirstG LC`), then the field form at `BundleLG.J7DataTQG` with `LC := laterChainR lrV2`, `Xw (.inr (k,
+   .first)) := XwF … X0`, per-oracle header `o` with `i0J pr o = a₁` (constant). Estimate 700-1200 lines.
+2. SW* items 4-6 at `J7DataTQG`'s fields (`hcInLk`/`hcInSd`, census, `hR_hd`/`hT_hd` with `hrep`/`hposN`).
+3. The `hBr` header identification for `termT_tow`/`towHd_term`; the profile facts `hok`/`hfit`/`hm` at J's `W`.
+
+## Session 22
+
+Merged: `claude/seal-red` (sred-g39, FinalCSJ/CenAS/CenLaterAS) and `claude/seal-j7b` (root-import conflict kept both
+sides, `a8f01d07b`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7811c6082` | `JRunSoundClosure/BatW2G.lean`, `BatTwG.lean`, `BatDoomG.lean`, `BatFstG.lean` | sj7-g47 PASSED (AXIOMS OK, NONVACUITY OK) | `a13d7d977b318113fac02a7f4fae1a6c4eb8b1a80c87cfa225dd6d53fb1bd8df` |
+| `933e0581c` | `JRunSoundClosure/BatFldG.lean`, `BatFldS.lean` | sj7-g48 PASSED (AXIOMS OK, NONVACUITY OK) | `c67b68c5214170d0d5770b59f119437983c6e00e5e20aa8704ddbe87af6cb636` |
+| `309bb84df` | root imports of the six files above (root builds, sj7-b30) | | |
+
+### Item 1 (done): generic-chain twins, every later chain `LC`
+
+No step reads the later chain's value; no premise added or dropped relative to v1.
+* `BatW2G`: `towerStepG_w2` (hand-off of an accepting generic tower step), `jAccWG_w2` (twin of `W2HandJ.jAccW_w2`),
+  `jAccC_of_WG` (core `StmtJ.JAccC` of `JAccWG`), `clJC_runC` (`clJC_run` from the core), `win_execFG`, `hx_forestG`.
+* `BatTwG.batTow_JG` (twin of `BatTwJ.batTow_J`); `BatFstG.hbat_jBFG` (twin of `BatFstJ.hbat_jBF`).
+* `BatDoomG`: `evFirstG_atG_src`, `stmt_JC` (stmt_J on the core, LC-free), `bindSt_falseG`, `bindDoom_stG`,
+  `hcFirst_jBG` (twin of `FirstCtAsm.hcFirst_jB`, `hBad` at `evFirstG LC`, `hn'` at `JAccWG LC`).
+
+### Item 2 (done): the field form
+
+* `BatFldG.hcFirst_fldG`: conclusion = `J7DataTQG.hcFirst`'s body at `Rm := fun _ => false`,
+  `Xw (.inr (k,.first)) := XwF … X0`, for every `LC`, families, `Adv`, `vOC`; per-oracle data `FstBatG` (header `o`
+  per oracle, `i0J pr o = a₁`, `aT = 10`, `a₃ = 9 + n2J P o + wB`). `BatFldS.hcFirst_fldS`: the S instance
+  (`LC := laterChainR lrV2`, `aF (s*S cfg) (aProj s0 A)`, `Adv := aProj s0 A`, `key := cfg.key`). Posted on the log.
+* Stated at J7DataTQG's CURRENT type. Ruling J7c-1 (b) may add guess / no-collision premises to the covers: then
+  XwF's guess and collision disjuncts are contradicted and `Xw` can shrink to `X0`; adapt once the reduction lane
+  posts the type.
+
+### Item 3 (done): open premises of `hcFirst_fldG` and owners
+
+* J7b, `hBr`: the header identification in `FstBatG` (`hA`, `hoA`/`hoH`, `hva`/`hvh`, `hse`/`hf`, `hdec`, `hsq`)
+  and `towHd_term`'s record facts (`hrec0`, `hd`, `hr`; `hacc` from `BatAccG.acc_of_tvG` + `jAccWG_tv`), which give
+  `hTow` through `BatRecT.towHd_term`.
+* J7 (me), once J7b fixes `Wf`: `hok` (StpOK of `towStps` under K_open: width 1 at counter 0 and at each fold round
+  `1 + j`, `m2` at `1 + rounds`, `wB` at `1 + rounds + m2`; `towPre` and `t3Stps ++ [batLb]` are absorb-only, use
+  `Widths.stpOK_ab`, `Widths.stpOK_folds`, an append lemma), `hfit` (item lengths at `Rm = false`), `hm`
+  (`mH ≥ |nHeads (towStps …)|`), `h1ok`/`h1fit` (block run + bind steps), from `JDeployedConstsJ`.
+* Windows / heads owners (J7b): `hwT`, `hwB`, `hshT`, `hshB`, `GdLen`, `BindHd`, `MsgIn`.
+
+### Item 6 (coordinator, moved from J7c): replay listings at S's pass, `RepS*` files
+
+* `RepSPos`: `vOCJsTG_log` (log of the recording pass at any `au`/decoders = log of `VSing.vSingOC` at the same
+  decoders and `prj ∘ blkOCJT au`), `hposN_JTG` (`PosN 56` from `vSingOCG_trp`'s premises; decoders' `PosN 0` named),
+  `hposN_JT` (J's installed decoders, discharged under `hsep`, any `au`).
+* `RepSInv`: `jcInC_countL`, `jcIn_fullL` (IN-C count/cap at `RtIncL lr`), `hposN_JRTG` (twin of `InvR.hposN_JR` at
+  `vOCJsTG` and `RtIncL lr`; left: `hc`, `hcst`, `hlH`, `hlIn`, `hI`/`hF`/`hO`, `hB`).
+* Commit `8c6d166b3` (`RepSPos.lean`, `RepSInv.lean`), gate sj7-g49 PASSED (AXIOMS OK, NONVACUITY OK), output SHA-256
+  `7138ea24d1918df1170a389ea70b070548546ae4d45d3d4af59ae206e7b13777`; root imports `9f912e731` (root builds, sj7-b32).
+
+## Plan for the next session
+
+1. Item 6 continued: (a) S's decoders' `PosN 0` facts (`hI`/`hF`/`hO`; at S's decoders, the KeysQ route if they are the
+   installed wire decoders; check what S's pass uses, which is still a free `vOC` in `FinalCSJ`); (b) `hB` (each block
+   on its guarded path keeps `AtP` at `prj ∘ blkOCJT au`, au := the lrV2 authenticator); (c) `hlH`/`hlIn` from the
+   run root listing `hR_hd G := trI Stp ℓ (runHd …)`; (d) `hrep`: NO v1 producer exists (`FinJ4F.hrep_port` only
+   ports). For the run root it should follow from the final `AtP` invariant (its last conjunct: the chain's queries up
+   to `pre` are in the log); for the tower chains `hT_hd G k` from block `k`'s recording computation. Estimate
+   800-1500 lines.
+2. `hok`/`hfit`/`hm` once J7b posts `Wf`.
+3. Adapt `hcFirst_fldG` to the reduction lane's J7c-1 restatement when posted.
+
+## Session 23
+
+Merged: `claude/seal-j7b` (with J7c's SWSide/SWInC; root-import conflict with `claude/seal-red` kept both sides,
+`0376e7f7a`), `claude/seal-red` (sred-g40, then sred-g41: `BundleSG.J7DataTQS`, the guarded bundle).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7372036cf` | `JRunSoundClosure/RepSRun.lean`, `RepSRoot.lean`, `BatFldSG.lean` | sj7-g50 PASSED (AXIOMS OK 1502 modules, NONVACUITY OK 769) | `0698d8b431d2b172cc9f045089c5912cca1dd34a3dc8a4501938a74042575364` |
+| `45e23de9c` | root imports of the three files above | root builds (sj7-b36) | |
+
+### Item 6 (run root done; the rest moves to the J8 lane)
+
+* `RepSRun` (generic in the chain encoding, components and invariant): the pass's actual values at `H` (`tnA`,
+  `t0A`, `x1A` = the state entering block 0 or `none` on an early exit, `sA … x j` = `jcLoopOC`'s state after `j`
+  blocks, `opsA … n` = the run's operations after `n` blocks, the header on an early exit), the loop's step equations
+  (`sA_succ_none`, `sA_succ_ref`, `sA_succ_blk`) and `sA_pfx` (operations after `j` blocks a prefix of those after
+  `n ≥ j`); **`vSingOCR_trp`**: `Trp (2·(nb + 2))` of `VSing.vSingOC` with a FINAL post-condition `Fn`, the block
+  fact asked only at the actual state `sA … x j` on block `j`'s path (no skip premise; unindexed invariant).
+* `RepSRoot`: **`hdsRA`** := `RunHd.hdsR … key hk (opsA … blocks)` (THE RUN ROOT'S LISTING `hR_hd G` at `H := G`);
+  `RootQ` (every query of a listed chain in a log), `hdr_pfx_opsA`, `len_hdsR`, `rootQ_of_atP`; **`root_trpR`**
+  (`Trp` with post-condition `RootQ` at `InvR.AtP`; `hNew`, `hHdr`, `hIn` (IN-C uncapped by `jcIn_fullL` at
+  `RtIncL lr`), the position tags and EVERY listing premise discharged); **`root_passT`**: at `vOCJsTG au …` (any
+  authenticator, decoders, first rung) `PosN 56` of the pass log after `P0` (THE `hposN` FIELD) and `RootQ` at
+  `P0 ++` the pass log (THE `hrep` FIELD AT `q = (cR, hR_hd G)`).
+* Open premises of `root_passT` (none carrying a conclusion): `hpar`/`hfit` (the run rule `Wf (c + off key)` parses
+  `opsA … blocks` and its items fit; from `Wf`), `hc`/`hcst` (`(cR, hdsRA …) ∈ rep`: `RepJ.repJ_memR`; `st cR` the
+  run's start), the decoders' `PosN 0` (`hI`, `hF`, `hO`; at S's salted-leaf decoders the KeysQ route needs every
+  decoder query outside `Ks`, FINDING J7c-2 context), and **`hBlk`**: from `AtP … P t pre` and the listing condition
+  `(opItems 0 (pre ++ block ops)).map (std key) <+: hdsRA items`, the block computation
+  `prj (blkOCJT au …) j fr t` keeps `AtP` at `pre ++ z.1` with `PosN 0`.
+
+### HAND-OFF TO THE J8 LANE (item 6, coordinator 17:01Z): exactly where it stopped
+
+1. `hBlk` (the block computation, per block): parts of `TwTerm.jcBlkOCT` in order: (a) `jcOpsN 2 t (jStageOps …)`,
+   (b) `jcSrcOCs` (check its queries: slot reads on the run transcript?), (c) `jcOpsN (nB j) t0 (jcPreOps …)`,
+   (d) the terminal part `jcTermOCHT au …`, (e) `jcOpsN (nB j) tM (jTowerOps …)`. (a), (c), (e) are run-chain replays
+   by `InvR.trp_opsP` once the caps do not cut (cap facts: `SBRep.JcLenRepG` shape, but needed at EVERY oracle on the
+   path, not only accepting traces; `RepSInv.jcIn_fullL` is the IN-C model). (d): v1 model
+   `TermPos.jcTermOCH_posOK` (bind on the run chain, anchor chain `cA`, plan chain `cP`, wire decode outside `Ks`,
+   tower chain via `TailPos`); a twin at `jcTermOCHT au` is needed (log equal through `prj`). `TailPos` (the tower
+   chain `cT`): from the RECORD (`TwPrim` twins record exactly the operations applied to the tower transcript, also
+   on failure); planned listing `hT_hd G k := trI Stp ℓ (hTfA ((Adv.bind vOC).run G) k)` (session-16 design,
+   `HpfxTJ`), i.e. the lifted heads of block `k`'s record under `off (some kOpen)`. Needed: a generic lemma "a twin
+   computation from a transcript at position `pre` of chain `c` asks only `RepAt` steps and ends at `pre ++ record`"
+   (by the twin combinators: `wRet`, `wLift` (no link query), `wBind`, `wOps` via `VPos.jOpsOC_posOK`, `jcSqOCT`).
+   Partial-step caution: `hrep` needs ALL listed queries in the log, so the record must end on a whole step of `Wf`;
+   at J `allowZero = true` (`JGeom`), so `jcDrawFieldOCT` never aborts inside the `wB` step; check every other
+   multi-squeeze step (`m2`, the index loop: fixed `ceil(n/4)` squeezes, no abort).
+2. `hT_hd`, `hA_hd`, `hP_hd` and their `hrep`: the tower chain from the record (as above), anchor/plan chains from
+   `TermPos.anchorOps`/`ctxOps` (fresh `kOpen` transcripts, three absorbs).
+3. `hpfx`, `hℓr`: `HpfxTJ.wdBJ_hpfxT` (v1 at J's pass, generic in the leaf) and the bound `ℓ`.
+4. Bundle form: `hposN`/`hrep` at `vOC := S's pass` = `(root_passT …).1`/`.2` with `P0 := (Adv.runLog G).2`, then
+   the three non-root chains' `hrep`.
+
+### Item 3 (done): `hcFirst` at the guarded bundle (`BundleSG.J7DataTQS`, sred-g41)
+
+`BatFldSG.xwF_guard` (generic: under `¬ FreshHitQ` and `NoCollL` of the run log, `Y ∨ XwF … X0` gives `Y ∨ X0`);
+**`BatFldSG.hcFirst_fldSG`**: `hcFirst_fldS`'s premises, conclusion = `J7DataTQS.hcFirst`'s body at block `k` with the
+two guards after `RunAcc` and **`Xw (.inr (k, .first)) := X0`** (the guess and collision disjuncts are gone, as the
+ruling allowed).
+
+### hok / hfit / hm
+
+Not started: J7b has not posted `Wf`. Per the coordinator (17:01Z), state them next with `Wf`'s per-counter values as
+named instance premises.
+
+## Window-system survey (new ownership from the next session, coordinator 17:01Z)
+
+Fields: `Rm := fun _ => false`, `Ks`, `off`, `Wf`, `hWf`, `hW64`, `ι`, `st`, `hinj`, `hst`, `Wd`, `cR`, `cT`, `cA`,
+`cP`, the five distinctness facts, `hroot`, `he`, `hdis`, `hround`, `hstab`, `chs`, `hwin`, `ℓ`, `hℓ`, `eFst`,
+`eLat`, `heFst`, `heLat`, `bR`, `hRw`, `hRbud`, `hTwF`, `hTwL`, `hcovL`.
+
+### Windows (`JWin5 = JStW4 ⊕ (Fin 26 × JBW8)`, 213) and their squeeze counters
+
+Counters move only on squeezes (`Exec.opsCtr`). Two keys are in the forest: the run key (`off = 0`) and `some kOpen`
+(`ForestJT.KsT`, `ksT_J`); every other query (Merkle, salted leaf) must be outside `Ks`.
+* Run transcript (run key, counters from 0): header, `bind_root` + IN-C (`cIn` squeezes, the first gap of
+  `CBHdrJ.gsJ cIn = (cIn + 822) :: replicate 25 822`), then per block `segJ 23 156 g = replicate g 1 ++ [1, 48, 64,
+  156]` (stage, `2·23 + 2`, 64, the tower ops `wT = 156`), then OUT-C and the tail `tl`. Rule `CBHdrJ.wRunJ cIn tl`
+  (`CBRun.wRun`); IN-C covers take `wRunJ cIn tl` for any `tl`, OUT-C's `wRunJ cIn (replicate gO 1 ++ tl)`:
+  choose `Wf := wRunJ cIn (replicate gO 1 ++ tl0)` (session-8 note).
+* Stage windows (`.inl`): `census` (`WdCen`, census data, reduction lane), `inLk` (IN-C LogUp, from header `H + 1`,
+  `H = Rt.hdr.length + 4`), `inSd` (slots/define from `H + 20`), `outLk` (from `hdrO + 1`), `outSd` (from
+  `hdrO + 8`); v1 instance `GsJ.gSJ` / `GsOkJ.gSJc` / `gSJc_ok` (WinOK, roots, `ePot` within `bRJ 267 666`). AT S:
+  IN-C's must use J7c's `SWExt.sshΦICG` / `stgFstICG` with `cx := cxS` (FINDING J7c-2), not v1's `sshΦIC`.
+* Block windows (`.inr (k, ·)`): `bind` (run key, guard at `a₁ - 1`, `a₁` the bind window end), `first` (tower key
+  `kOpen`, heads `RungGJ.rungHdG … k o` with `sHd = sEnt = 1`, `c_T` window from `aT = 10` to `a₃ = 9 + n2J P o + wB`),
+  `later`, `m`, `sc`, `rel`, `lk`, `io` (run key, block `k`'s segment `[lo k, hi k)` with `lo k := Rt.hdrLen bl k`).
+* Tower key rule: the record's steps `BatTwA.towStps = towPre (absorbs) ++ s2 (1 per fold round) ++ t3Stps ++
+  batStps wB`, i.e. widths `1` at counter `0` (ε) and each round `1 + j`, `m2` at `1 + rounds`, `wB` at
+  `1 + rounds + m2` (record, session 22). One `Wf` serves both keys only through `off`: put `off (some kOpen)` past the
+  run's runs, on a dedicated segment of `tl0` holding `[1, 1 × rounds, m2, wB, …]` (`wRun`'s docstring: "past the
+  tail's unit runs, the tower key"). Then `hok`/`hfit`/`hm` follow from that segment.
+
+### What exists (gated, this lane)
+
+`WdOkJ.wdBJ_ok`/`wdBJ_root` (block windows' WinOK and roots), `HdisJ.wdB_ok`, `RwJ.hRwJ` + `NdJ.hRbudJ_J` (`hRw`,
+`hRbud` at `bRJ 267 666`), `HcovJ.hcovL_J` and `RungGJ.hcovL_JG` (the rung part of `hcovL` via `RungTr`/`TermW`,
+heads `rungHdG` gated by `GateR`), `HpfxTJ` (`rungHdG_pfx`, `rungHdG_shape`, `rungHdG_bnd`, `wdBJ_hpfxT`), `CBChs`
+(`lpParse`, `headsRB_pfx`, chs/hwin design, FINDING 15 (a)), `ForestJT` (`stT_run`, `stT_plan`, `stT_anchor`,
+`KsT`), `WinStJ` (stage `Rbr`/`VwLoc`/positions), `BatFst*`/`BatFld*` (first-rung windows' facts).
+Open: one `Wf`/`off` at S, the census window, `he`/`hround`/`hstab` for the whole family at S's stage windows
+(J7c-2 generic forms), `eFst`/`eLat` with `heFst`/`heLat`, `hTwF`/`hTwL`, and `hcovL` beyond the rung part.
+
+## Plan for the next session
+
+1. Window system at S (new ownership): fix `Wf`/`off` (run rule plus the tower segment; post the exact definitions
+   for J7b); assemble `Wd` from `gSJc` at J7c's generic IN-C forms and `wdBJ`; `he`, `hdis`, `hround`, `hstab`,
+   `chs`/`hwin`/`ℓ`/`hℓ`, `bR`/`hRw`/`hRbud`, `eFst`/`eLat`, `hTwF`/`hTwL`, `hcovL`.
+2. `hok`/`hfit`/`hm`/`h1ok`/`h1fit` at that `Wf` (or with `Wf`'s per-counter values as named premises meanwhile).
+
+## Session 24
+
+Merged: `claude/seal-j7c` (sj7c-g4, `SWLam`). Window system at S (sole owner since the coordinator's 17:01Z
+assignment).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `92e464a53` | `JRunSoundClosure/WinSWf.lean`, `WinSEf.lean` | sj7-g52 PASSED (AXIOMS OK 1507 modules, NONVACUITY OK 772) | `f01a549eae6e512998ded418fd8a6492db383462481741c28074141ec010a78b` |
+| `91b156c62` | root imports of the two files above | built in sj7-g52 | |
+
+### Item 1 (done): `Wf` and `off`, POSTED
+
+`WinSWf` (namespace `ZK60.Lib.SegmentRun.JRunSoundClosure.WinSWf`):
+
+* `twS kr m2 wB lat := replicate (kr + 1) 1 ++ [m2, wB] ++ lat` (the tower key's runs: the first rung's `ε` and `kr`
+  fold rounds, `m2` positions, `wB` BAT draws; then the later rungs' `lat`, at J `LaterWidths.nsLat k₂ m₂₂ wB₂ k₃ m₂₃
+  wB₃ m2B`: W2, W3, BASE continue on `K_open`);
+* `tlWS gO kr m2 wB lat := replicate gO 1 ++ twS …`;
+* **`WfS cIn gO kr m2 wB lat := CBHdrJ.wRunJ cIn (tlWS gO kr m2 wB lat)`** (= `wRunJ cIn (replicate gO 1 ++ tl0)`,
+  `tl0 := twS …`);
+* **`offS kO cIn gO := JTower.offJ kO (oTS cIn gO)`**, `oTS cIn gO := CBRun.offT 23 156 (gsJ cIn) gO`, `oTS_eq`:
+  `= cIn + 28366 + gO`; `offS_open`, `offS_key` (`key ≠ some kO → offS … key = 0`, the run rule's offset `0`).
+
+Instance numbers (the bundle fixes them; none depends on `G`): `cIn = sqN P0` (run part before block 0: header,
+`bind_root`, IN-C), `gO ≥ sqN` of OUT-C and the tail, `kr = G.k` (`BatW2G`: `rounds.length = P.G.k`), `m2 = P.m2 =
+idxCnt checks checks`, `wB = P.wB = 1 + 2·|cols|`, `lat` the later rungs' runs.
+
+Proved: **`hWf_S`** (`0 < m2`, `0 < wB`, `lat` positive), **`hW64_S`** (`m2, wB, lat ≤ 2^64`), **`WfS_tow`** (at
+`K_open`, tower counter `c`, the rule reads `twS` at `c`), and the first-rung window's tower premises of
+`BatFstJ.towHd_rungHdG` / `BatFldG.FstBatG`'s `TowHd`: **`hok_S`** (`StpOK (fun c => WfS … (c + offS kO cIn gO (some
+P.kOpen))) 0 (towStps P o cx tgt pt gens)`, from `P.kOpen = kO`, `P.m2 = m2`, `P.wB = wB`, `rounds.length = kr`,
+positivity and `cIn + 28366 + gO + (kr + 1 + m2) < 2^64`), **`hfit_S`** (every item fits at `Rm := fun _ => false`,
+`2^20 ≤ L < 2^64`), **`hm_S`** (at most `16 + 2·kr + wB` heads: the head count `mH := 16 + 2·kr + wB`, from
+`|gens| ≤ |cols|` and `wB = 1 + 2·|cols|`), `towV_gens_le` (`TowV` gives `|gens| ≤ |cols|`).
+
+### FINDING J7-24 (Lean-checked, `WinSWf.h1ok_false`): `h1ok` / `BindHd` fail at the shared rule for blocks `k ≥ 1`
+
+`BatFldG.FstBatG` (`hBatData` of `BatFldSG.hcFirst_fldSG`) and `FirstCtAsm.BindHd` (`hbh`) ask
+`StpOK (fun c => Wf (c + off P.key)) 0 (vSJ pr o.jo ++ Y)` and bind heads `nHeads key 0 (vSJ pr o.jo ++ Y) ++ r`.
+`vSJ` steps block `k`'s CUMULATIVE header (`hdrSq = cIn + 1091·k`) one squeeze at a time; the shared run rule reads
+block `0`'s row-coefficient run `48` at counter `cIn + 823` (`WfS_M0`). So for every block output with at least
+`cIn + 824` header squeezes the premise is false (`h1ok_false`, any `Y`). Any single rule that keeps block `0`'s `M`
+run whole (the `M` windows need it, closure FINDING 8) has the same conflict; `off` cannot help (the run key's offset
+must be `0`). The same `h1ok` feeds the tower lane's segment-1 chain (`BatChainJ`/`BatChainX`: `segOK_J`, `len_seg1`,
+`tau3_eq`, `tgtJ_seg1`, `tRem_a2J`), so `hcFirst` at blocks `1..25` is not dischargeable as stated. Block `0` is fine.
+Options: (a) twin the segment-1 chain with the run through `M` given as a step list `Z₁` (any whole-step parse under
+`Wf` with `vSJ`'s operations: at J `CBHdrJ.zhJ` (`zhJ_ok`, `zhJ_ops`) for the header, unit steps for the roots and
+slots, `mStps`); the chain reads `vSJ` through its operations, item count (`i0J`) and fits, so the twin should be
+mechanical, spanning `BatChainJ`, `BatChainX`, `SegOK`, `FirstCtMsg`, `BatTwJ`, `BatFstJ`, `BatFldG`, `BatFldSG`
+(estimate 1–2 sessions); (b) heads from block `k`'s own segment start `pfxJ k` (chain lemmas generic in the start
+counter; larger); (c) separate per-block bind transcripts (contradicts the single run transcript). Recommendation (a).
+Not FOR VICTOR (the constant is unchanged).
+
+### Item 3 (part): `eFst` / `eLat`, `heFst` / `heLat` (done, `WinSEf`)
+
+`eFstS Wd := CBSegL.eTBlock Wd .first`, `eLatS Wd := eTBlock Wd .later` (supremum over the blocks, the tower half of
+`CBSegL.eSupJ`); `heFst_S`, `heLat_S` (any `Wd`, no premise); `eSupJ_cT`.
+
+### Window objects: status
+
+* `Ks := ForestJT.KsT key kO`, `ι := JRootT`, `st := stT key domain hL kO h64`, `hinj := stT_inj … hkey`,
+  `hst := stT_hst … hs`, `cR/cT/cA/cP := .run/.tower/.anchor/.plan`, `hRT … hPT := rootT_RT …` (ForestJT, gated
+  earlier; the constructor uses them directly).
+* `Wd`: `HdisJ.wdB gS (gBJ …) hi` with `hroot`/`he`/`hround`/`hstab` from `WdAsmJ.wdJT_root/he/round/stab` (generic in
+  the stage family). OPEN at S: the stage components' `WinOK` at S's IN-C readers (`SWLam.jcsi_ΛIG`, `SWExt.sshΦICG`,
+  `stgFstICG` at `cxS`): needs the twins of `WinStJ.stInLk_hR`, `stInLk_hΛ`, `stInSD_hR`, `stInSD_hΦ`, `stInSD_hF` at
+  the generic readers (J7c's FINDING J7c-2 stack); the tower kinds' `WinOK` (`hTf`/`hTb`/`hTl` of `WdOkJ`).
+* `hdis` (`HdisJ.wdB_hdis`), `hRw`/`hRbud` (`RwJ.hRwJ`, `NdJ.hRbudJ_J`), `hcovL` (`RungGJ.hcovL_JG`): generic in
+  `Wf`; apply at `WfS`.
+
+## Plan for the next session
+
+1. FINDING J7-24's ruling; under (a), the segment-1 twin at a whole-step parse `Z₁` (if assigned here).
+2. The S stage components: `GsJ.gSJ` at S's IN-C readers (`SWLam.jcsi_ΛIG`, `SWExt.sshΦICG`, `stgFstICG` at `cxS`)
+   and their `WinOK` once the `WinStJ` twins at the generic readers exist (J7c's stack); then `Wd := HdisJ.wdB gSS
+   (gBJ …) hi` and `hroot`/`he`/`hround`/`hstab` by `WdAsmJ.wdJT_*`.
+3. `hdis`, `hRw`/`hRbud`, `hcovL` at `WfS` (generic lemmas), `chs`/`hwin`/`ℓ`/`hℓ` with the run root listing
+   (`RepSRoot.hdsRA`) and J8's tower listings; `hTwF`/`hTwL` at `eFstS`/`eLatS` once `hT_hd` is fixed.
