@@ -676,3 +676,80 @@ coordinator.
    premises satisfiable at S (`SBFm.ownSat` pattern); post "J7b VD READY (own fields)".
 3. On the coordinator's ruling: the owner of the per-outcome facts at S (twins of `D4R.jcBlk4NH_R`'s discharges at
    `RD := jcRJS`); `co` per the estimate above.
+
+## Session 11 (2026-12-08)
+
+Merged `claude/seal-j7` @ `ab794a5f1` (sj7-g59: BatSP … BatST; contains `claude/seal-j8` @ `f96b0826e` sj8-g85 and
+`claude/seal-j7c` @ `f412fe533` sj7c-g10..g12) and `claude/seal-red` @ `c65e594d2` (sred-g64..g66); both clean, no
+existing Lean file changed (`git diff --diff-filter=M` on `formal/`: the root file only).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `406275ca1`, `4afe4f172` | merges of `claude/seal-j7`, `claude/seal-red` | no conflict | |
+| `d404c7511` | `JRunSoundClosure/SBPo.lean` | sj7b-g18 PASSED (AXIOMS OK, 1778-module scope; NONVACUITY OK) | `554f02a809cca3542da6914214592f9c54289dd718ffe04ec50f279219ece166` |
+| `5bd60d938` | `JRunSoundClosure/SBPo2.lean`, `SBPo3.lean` | sj7b-g19 PASSED | `4653f71dcf80094804a45d0eff3e2eb44169bac3a4ab042b3d4a1f88c14b6790` |
+| `af825e8aa` | `JRunSoundClosure/SBFr.lean` | sj7b-g20 PASSED | `9d2dae34bb67d130daeae2656160cc7533da7f0282ce30d38a8f7572987e1277` |
+| `7c135890c` | root imports of `SBPo`, `SBPo2`, `SBPo3`, `SBFr` | root built in sj7b-g20 | |
+
+### Done: item 1, the per-outcome fact twins at S (`SBPo`, `SBPo2`, `SBPo3`)
+
+* `SBPo` (any later chain `LC`): `AccTJ4G` (v1's `AccTJ4` at `SBRc.AccTJG LC`; `accTJ4G_v1` `rfl`), `jcSlotsDef_ofG`,
+  `jcAccTJ_unmaskG`, `jcSchedVan_of_formG`, `jcAlg_hvRG`, `jcAlg_hvHG`, `jcAccTJ4_maskedG`, and the diagonal fields
+  `jcHvR4HG`, `jcHvH4HG`, `jcHbr4HG`, `jcHgdR4HG`, `jcHgdH4HG`, `jcBga_canonG`, `jcHhr4HG` (`hdec` at
+  `JBlockAccG LC`). v1's facts read the acceptance only through the slot loop (`JAccW`'s 7th component), the block
+  acceptance and `OpenTrue`; `JAccWG LC` has the same components, so each twin is v1's proof.
+* `SBPo2`: `D4R.jcBlk4NH_R`'s assembly at `SBPo`: `hvR_R`, `hgdR_R`, `hvH_R`, `hgdH_R`, `hbr_R`, `hhr_R` over the
+  per-role family `jcDof4R` (any `RD` with `hρA`, `hVA`; instance equations `hxtE`, `hF4`, `hcs`).
+* `SBPo3`: S's installed parameter facts at `jPkR lr …` (`jPkR_kindS`, `jPkR_defS` for `k < 26` via
+  `SBPar.jPkR_defineV1` and v1's `jcPkAt_define` / `jcPbJ_hPk` at `cfg.hStmt₀`, `jPkR_lscS`, `jPkR_hNs`), S's mask
+  rows `RmS` with `hlinS` (at `SBFm.msXS`, width 512), `bS` (`b4SSw` at `ioIn/ioOut := cfg.P₀.ioIn/ioOut`, an instance
+  choice), `bS_hsl`, `bS_hdef`, `bS_hNs`, `bS_hdec`; `ownSatPo`: `hρA`, `hVA` at `BatRS.jcRJS` (`kr = 7`), `hlin` at
+  `RmS`/`msXS`, `h0` at `SBDc.fxO`.
+
+### Done: item 2 (part), `hcLk` per block at S (`SBFr.cbLk_coverS`)
+
+`SBRk.cbLk_coverG` at `(b4SSw … k).atG … G` with `Alk := AlkS`, `T := TU1`, `mlk := mlkS`, `HGd := SBHg.HGdS4` (the
+bundle's `hlp`), `hbr`, `hhr` and every instance premise discharged. Remaining named inputs: J7's window data.
+
+### FINDING (J7b-hdr1), posted on the log
+
+`SBRk.cbRel_coverG`'s `hdr1` (every schedule slot has a draw) is FALSE at S's (and v1's) `Rel` union schedule: slot
+`20` (0 draws, `shieldDrawList`) is in relation layer 0 and the helper layer (`SBFr.shieldDraws_20`, `relKs0_20`).
+Resolution (a), mine, no constant change: restrict each layer to the slots with draws (`SBFz.drawF`); a zero-draw
+slot's start claim follows from its zero-check on every accepting outcome (`SBFz.drawF_gd`, `gd_of_drawF`,
+`rs_some_of_acc`); `SBFrR.cbRel_coverS` is the cover at the restricted union `DSF`. J7's `Rel` window must be built
+at `DSF` (not at `DSb`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `311f0f869` | `JRunSoundClosure/SBFz.lean`, `SBFrR.lean` | sj7b-g21 PASSED (AXIOMS OK, 1783-module scope; NONVACUITY OK 1048 owned) | `30cd221b06b88a5d76fc9e1bd5b19fa11db04238693008f849f196f58c16ddae` |
+| `2c703c945` | root imports of `SBFz`, `SBFrR` | root built in sj7b-g21 | |
+| `917d1cd92`, `41ad3f9e9` | `JRunSoundClosure/SBFl.lean`; root import of `SBFl` | sj7b-g22 PASSED (1784-module scope; NONVACUITY OK 1049 owned) | `18b29bb81e059ec4947a4069b1782288d27edb5bbcb123face85ba805ea89b06` |
+
+### Done: item 2 (part), the fields `hcRel_SS`, `hcLk_SS` (`SBFl`)
+
+`SBVdS.J7RestS.hcRel` / `hcLk` at `b4SSw` (at `ioIn/ioOut := cfg.P₀.ioIn/ioOut`, `fHS`, `laterChainR lrV2`, `hlp :=
+SBHg.hlpSS`) without the three unused run guards, at any run prover computation `Ap`; `Or.inl` (no `Xw`). Named inputs:
+J7's window data per block (`Rel`'s `hw` AT `SBFrR.DSF`), this lane's satisfiable choices.
+
+### Open (status)
+
+* `hcSc` at S: per-block cover inputs all available EXCEPT `hEvalN`, which needs the IO agreement `hIO : JcIOAgree U P ev
+  k (xc4J xJ ..) (jcDof4R ..)` (v1: open under ruling (i), never discharged); `hpolyC` (`defineS_polyC` at
+  `bS_hdef`), `hdeg` (`EvJ4.jcHdeg4_polyS` with `progW16_shieldU1_okP`; needs `0 < endpointLogN` at `jPkR`) are
+  routine. Asked the coordinator for the IO owner.
+* `hcIO` at S: `hvIO`, `hA`, `hB`, `hXs` reduce to the choice of the endpoint matrices `XE4` against `xJ`, `ev` (same
+  ruling (i) question); `hvIO` needs a twin of `RunBlkU1Spec.formAt_ioDefSchedB_u1_of_sameAH` for slots 21/22 over
+  `jcDof4R` (plane of `XE4`'s `.inp`/`.out` in place of `bndPl`).
+* `vdSS3w` assembly, "J7b VD READY (own fields)": after Sc and IO.
+* census data `co`: waits for `kc` (reduction lane) and the IO ruling.
+
+## Plan for the next session
+
+1. On the coordinator's IO ruling: `hcSc` per block and field (`hpolyC`, `hdeg`, `hEvalN` with `hIO` named or
+   discharged), then `hcIO` (FormAt twin for slots 21/22 over `jcDof4R`, `hA` via `piB`, `hB`/`hXs` at the `XE4`
+   choice).
+2. `vdSS3w` constructor from this lane's fields (`SBRg`, `SBHg.hlpSS`, `SBLw.hcLater_jBS`, `SBFm.hcM_SS`,
+   `SBFl.hcRel_SS`, `SBFl.hcLk_SS`, Sc, IO), other lanes' fields named by owner; satisfiability at S; post "J7b VD
+   READY (own fields)".
+3. Census data `co` once `kc` is posted (plan the file split on the log first).
