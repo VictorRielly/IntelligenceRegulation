@@ -1547,3 +1547,44 @@ Design note (posted): at S take `rep G := chsCenJ` over the UNGUARDED lifted hea
 4. co at S: assemble `J7CenOpZ2 .. (auLeaf lrV2OC.oc) (attachmentCfg (kJS cfg) 21) (P2S ..) (aProj s0 A) q` from
    `SBCoT` (hPre, hqPre, hPreK, hPreT, hPreM, bV), SBSz (`hfitC_S`), SBWz (window, B), the reduction lane's
    `hPre_no_trace` / `hPreW` at PreOCS (transfer by `preOf_P2S`); then `SBCzS.cenSU_Z2` (gated) and post "J7b CO AT S" with the remaining parameter list.
+
+## Session 25 (2026-12-08)
+
+Merged `claude/seal-j7c` @ `a51fff31e` (= `claude/seal-j7`; contains `claude/seal-red` @ `c8b761189`: BatPb, BatPbS,
+sj7-g100); no conflict; no existing Lean file changed.
+
+### Item 1 (part): the records of an accepting joint verification (`SBRec`, gate sj7b-g54)
+
+Scoping finding (no FINDING, design only): `hFCen` needs `LaterChainFactsG.hτC` (the window heads' chain is
+`pre ++ K2 ++ K3 ++ KB ++ ZZ` with `K2 = opTrace .. (stpsOps (lStps ..))`), `hok2/3/B` (`StpOK` of `lStps`/`bStps`
+under `Wf (· + offK kk)`), and `hposE`/`hrep` need the parse of `cenOps` to be a known step list. No existing lemma
+identified the record of `jVerT` (BatRecJ.frT_rec covers only the block first rung `jcFirstReplayOCT`). `SBRec` does:
+
+* `fjStpsC ms rs w2 tgt pt gens := s2C .. (idxCnt sJ.checks sJ.checks) tgt ++ t3StpsC pt gens ++ batStpsC (1+2|gens|)`,
+  `fjStpsC_ops`, `lStps_ops`, `bStps_ops` (step lists as operations);
+* **`fjT_rec`**: an accepting `firstJointOCAT` (any `au`) records `stpsOps (fjStpsC fr.fold.maskSum fr.fold.rounds
+  fr.nextRoot tgt r2.2.1 gens)`, with `claimBatch .. = some (tgt, ts)`, the draw/fold/index/column run equations,
+  `|rounds| = sJ.rowVars`, `|r3.1| = |gens| = |fr.cols|`;
+* **`rpT_rec`** (later rung: `stpsOps (lStps T root b p (idxCnt c c) pt gens (1+2|gens|))`), **`bsT_rec`** (BASE:
+  `stpsOps (bStps .. (idxCnt c c))`), **`chainT_rec`** (W2 ++ W3 ++ BASE), **`jVerT_rec`** (first rung ++ chain);
+  `jcLaterColsOCA_len`, `jcSrcColsOCA_len`.
+* Lean hazard met: `wOBind_some` against a hypothesis whose transcript is `runOps (liftH G) b.tr ops` made the
+  unifier evaluate the absorbs (whnf timeout at 6M heartbeats); `generalize runOps (liftH G) b.tr ops = t0 at h ⊢`
+  first fixes it.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `81ba0d65e` | `JRunSoundClosure/SBRec.lean` | sj7b-g54 PASSED (2,133 source modules; 2,051 in axioms scope, AXIOMS OK; NONVACUITY OK; also built root `61eaba809` (SBCzS)) | `feca07228d150a4ed65d51a4678635d9b838fb2d4e24c4398f897e5c306cf6e1` |
+| `9e8897ee8` | root import of SBRec | builds in the next gate (sj7b-g55) | |
+
+## Plan for the next session (co at S, continued)
+
+1. `WfCen`/`offCen := 0` from the counter positions of the census step list `Zc := jointChildOps as .ab ++ fjStpsC ++
+   lStps W2 ++ lStps W3 ++ bStps` (`ε` at 0, fold rounds at 1..R, `m2J` at 1+R, `wBJ` at 1+R+m2J, then each rung's);
+   `StpOK WfCen 0 Zc` on acceptance (`|gens| = checks` by `SBOf.chIdx_len` and the guards); `parseR = Zc`
+   (`CBHdr.parseR_eq`); `a2 = |pre| + 4` etc. from `SBOf.offsets_of_pin`; `sHd`, `nH`.
+2. `hposE`/`hrep`: key-filtered replay of `jVerT` (`TailKs.RepPK` with ops := the record; twins of
+   `TailRep.repPK_replay/_base/_chain` at `au`, Merkle keys outside `some kJ` by `KeyTailS.auLeaf_keysQ` + `keySepJS`),
+   then `TailKs.posOK_repPK` at `rep G := chsCenJ () (hdBHS .. (cenOps kJ J)) ((A.bind RbC2).run G)`.
+3. `hBCen` (`SBWz.wCenZ_bnd2`), `hBle` (`hBle2_J`); `hwinCen`/`hchsCen` (`wCenZ_is`/`wCenZ_heads`), `hts`.
+4. `hFCen` outside `XcZ2` (LaterFirstVals, LaterChainFactsG at `Zc`'s trace, `SBVl` roots); then co at S.
