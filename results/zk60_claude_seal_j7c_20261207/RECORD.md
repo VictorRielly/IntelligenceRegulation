@@ -503,3 +503,57 @@ byte (needs `gSt`'s view structure). Until then `hcOutSd_S` is not stated.
    per-block `XwLS` arguments; the bounds `εI` (`xinSdS_bound` after OpnIS (C)), `εO` (OUT-C (C)), `εL`
    (`xwLS_bound`: `4·(collBound T Dig + (2T² + 2T)/|Dig|)`).
 3. The IN-C and OUT-C opening bounds once the reduction lane posts (C) for each.
+
+## Session 10
+
+Merged `claude/seal-j7` (sj7-g64..g67: BatSZ, BatWS, BatWR, BatSO), `claude/seal-j7b` (sj7b-g22..g23: SBFl, SBIa..SBIc),
+`claude/seal-j8` (sj8-g91..g93); no conflict, no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8ebaa5b7f` | `SWOutFF`, `SWOutCvF`, `SWOutXSF` | sj7c-g21 PASSED (1,823 modules / 58,822 decls, NONVACUITY OK 1090) | `32e0d630b6075c1fcb35417e856aa45e907744b9d2e3755f515921d641383317` |
+| `919960039` | `SWOutSdS` | sj7c-g22 PASSED (1,832 modules / 58,941 decls, NONVACUITY OK 1099) | `0670f9c563dbea81f31e6ae9ae83e3900e12f22faf7d0df43ffe669f2772ce0c` |
+
+1. **FINDING J7c-6 fix, option (a)** (`SWOutFF`, `SWOutCvF`, `SWOutXSF`): the OUT-C slots/define chain at a per-verdict
+   verifier family `F : ℕ → OutcV` (define polynomial `sshΦOG … F …`, slot polynomial `stgFstOG … (vdWout F) …`, opening
+   failure `StOutOpenFailF … F Vo …`), the reading's schedule `fun _ => Vo.bp` unchanged. Only two premises added, both
+   instance facts: `hFb : F b = Vo` and the read-back `hW`/`hVd : vdWout F (τ.take n0) = Vo` at the window prover's
+   transcript. The underlying `ssh_defAtV`, `ssh_defAllB`, `stgFR_termAt` were already generic in the view reader, so only
+   `jcsc_outc_slotsF` needed the read-back inside. `cbOutSd_coverSF` (start `sI ≥ sB`) subsumes `coverT` (`sI = sB`), so
+   no `coverT` twin.
+2. **`hcOutSd_S`** (`SWOutSdS`) at `OutSat := SWOutSat.OutSatVS`, `lkOut := SWOutLS.lkOutS`, `Xw (.inl .outSd) :=
+   XoutSdF` (supersedes `SWOutLS.XoutSdS`). Discharged inside: SWNumO's numbers, `hM`/`hgeom`/`hdecS`/`hfitB` (SBPar at
+   `SBInst.jpS`), `HOvO`, `hb` (from `not_outSatVS`), `hFb` (`rfl`), `hVd` (`vd_clsHdr`: header absorb 6), the refused
+   relation (`SBX.hX_XfS`, `CBStg.cbX_ret`, `cfg.hStmt₀`), the trace (`ZK60.J.accept_trace` at `TrOS`), `hpos8`. Named
+   inputs: `hPv` (public), `hdecO` (OUT-C decoder: canonical core of the stage slot shape; analog of IN-C's `hcan`, owed),
+   and the window system's (`hwd`, `hws`, `hwk`, per oracle/trace `hopsO`, `hfit`, `hnr`, `hN`).
+3. Root position at S is `9` (`JRt.rootPos = hdr.length + 1`, header 8): the window uses the literal `9`, defeq to
+   `(RtSS … s).rootPos` at every statement.
+
+Also gated: `13ce889b7` `WinSOut` sj7c-g23 PASSED (1,833 modules / 58,947 decls, NONVACUITY OK 1100; SHA-256
+`5659e9ce2e2c87d2728f90d785c47d058cd91f1d7beb1f45383685d8f9adb7ee`); root imports of `SWOutFF`, `SWOutCvF`, `SWOutXSF`,
+`SWOutSdS`, `WinSOut` committed separately (root builds, sj7c-b37, 5,265 jobs).
+
+### WinSOut
+
+- sj7c-g23: `WinSOut` (OUT-C window components at S `wOutSdS`, `wOutLkS`; `isOutSd_S`, `isOutLk_S`: the bundle family
+  `wdJT gS gB` meets `hcOutSd_S`'s `hwd` / `hcOutLk_S`'s `hw` when `gS .outSd` / `gS .outLk` are these, at J7's
+  `WfS cIn gO kr m2 wB lat` (= `wRunJ cIn (replicate gO 1 ++ twS …)`), `offS kO cIn gO`, root `.run`).
+
+## Plan for the next session
+
+1. (done this session: g23 commit and root imports.)
+2. `WinOK` of the OUT-C components (J7's `hSok` at `fS`/`stpS`): `WdStgJ.wOutSD_ok` / `wOutLk_ok` need at S: `hR`
+   (`stgDefsV … Rbr`; v1's `CBOut`/`CapStgJ` route), `he` (`sx.e ≤ emax`, OUT-C `emax = 12`, cap `capOutSd_J`), `hd`
+   (slot degrees `< gP`, `≤ emax`), `hoff` (`offS_key`, `key ≠ some kO`), `hΦ`/`hF` (`VwLoc sI`: `vwLoc_sshΦOG` needs
+   `sI ≥ hdrO + 9`?? check: `wOutSD_ok` asks `VwLoc sI`, `vwLoc_sshΦOG` gives `VwLoc (hdrO + 9)`; at `sI = hdrO + 8`
+   prove a `VwLoc (hdrO+8)` variant (n0 ≤ hdrO+8, rootPos 9 ≤ …) or start at `hdrO + 9`; FINDING 19's `GsOkJ` says slots +
+   define at `hdrO + 8`), `hws`, `hwk` (static, from `P0OS cfg`'s geometry: `stgDefPos`, draws). `hgS` caps:
+   `2·scEps 12 ≤ 25·uJ` (`WdStgJ.capOutSd_J`), `scEps 2^16 ≤ (2^16+1)·uJ` (`capOutLk_J`).
+3. IN-C components the same way (`WinSIn`: `wStSD`/`wStLk` at `P0S cfg`, `15`, `12`, `stgHostIn`, `sshΦICG … cxS …`,
+   `jcsi_ΛIG`, `Wf := WfS …` as `wRunJ cIn tl`), `isStSDWin_wdOf` / `isStLkWin_wdOf`; `hopsA`/`hsqA` from the window
+   prover's operations reader (`AsmInst.runP (aProj s0 A) (vOCS …)`, J7b's replay `pre0T`).
+4. OUT-C `hopsO` (the operations split at S) and `hdecO` (OUT-C decoder shape: `OutWire.decodeJointOut`).
+5. `hSide` at S's objects (`SWXw.XwS (XinSdS …) (XoutSdF …) xF (XwLS …)`), then the opening bounds after (C).
