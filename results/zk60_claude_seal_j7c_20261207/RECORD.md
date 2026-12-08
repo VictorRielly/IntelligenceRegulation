@@ -769,8 +769,48 @@ Root imports: `68ebd415c` (SWGn*, built in g37), `b1fd182fa` (SWLkG; built in g3
    Per-block parameters stay bundle parameters (J7: `BatSF.FstBatS`'s `(b4 k).A`, `aRoot`/`hRoot`, `firstVJS`; J7b:
    `XwLS`'s roots and replay), each needing `(A.bind V).Bounded T`, `T ≤ qa + 2^63`.
 
+## Session 16
+
+Merged at start: `claude/seal-red` @ `2f57a3f9c` (BatHdS, FinSUV, PreWG), `claude/seal-j7b` @ `9c0e9664d` (SBX*); later
+`claude/seal-j7` @ `2798d6288` (BatPin sj7-g88, RDOc) and `claude/seal-j7b` @ `82d7ceda0` (SBVl sj7b-g36, RootFS). No
+conflict; no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `248b407c2` | `SWIo4`, `SWIoS` | sj7c-g39 PASSED (AXIOMS OK 1,961 modules / 60,887 decls; NONVACUITY OK 1,228) | `5c8451b8b68b7d5c326b28c8ed16d5fe82c1dee0016c3c52638c693bf4e730bc` |
+| `eaf4d4c12` | `SWSdP` | sj7c-g41 PASSED (AXIOMS OK 1,971 modules / 61,096 decls; NONVACUITY OK 1,238; also built root `451fb0c69`; sj7c-g40 passed on the same tree before a doc-only fix) | `e0b18354e48e69c6e434d57752c91fa918e1780626441a5096290bc26f9754fd` |
+
+Root imports: `451fb0c69` (SWIo4, SWIoS; built in sj7c-g40/g41), `SWSdP`'s (next gate).
+
+1. **Ruling J7-io1 (a), the log-read IO schedule** (`SWIo4` generic, `SWIoS` at S). `SBIf.hcIO_SS`'s `hw` was at
+   `ioSchS … k G` (endpoint planes at `G`'s fourth cut): no fixed window meets it for every `G`. The window's
+   sub-protocols are now `SWIo4.ioSq4 := [21, 22].map (FourCut.Def.defSqJ4 … (ioPhi4 …) (fun _ => 1))`: each state reads
+   the fourth cut and J's root bytes off its own log and header (entry `jpos`), as `blockSchedXR4` does. Generic:
+   `defJ4_win`, `defJ4_event` (twin of `WinSq.defJ_event`), `cbDef4_ev` (twin of `CBKind.cbDef_ev`), `ioDefSchedJ_at4`
+   (rfl), `cbIO_coverG4` (twin of `SBRk.cbIO_coverG`, extra `hjpos : jpos < pr.hdrLen`). At S: `ioSqS` (`jpos = 9`,
+   endpoint planes `bInS`/`bOutS` as functions of the cut), window inputs `ioSqS_rbr`, `ioSqS_stab` (frozen at
+   `hdrLen + 11` entries), `cbIO_coverS4`, **`hcIO_SS4`** (`hcIO_SS` with `hw : ∀ k, IsBUWinRB … 1 (fun _ => sqAt U
+   (ioSqS … k) (Ap.bind (ret ∘ fk k))) …`, no oracle). Posted 15:01Z.
+2. **`hSide_SE2`'s public premises** (`SWSdP.hSide_SE2P`): at `kO := cfg.P₀.blockKey`, `cIn := |IN-C|.sq`,
+   `gO := |OUT-C|.sq` (708), `M = NI := 612`, `nO := 7`, `NO := hlS + 860`: `hv` (PfVS.hvIS), `hcan` (HcanS.hcanS), `hkey`
+   (BatWX.hkeyS), `hkO` (OpnOutE2.kO_offS), `hcIn`, `hgO`, `h64c` (`h64cS`), `hM`, `hNI`, `h6`, `hNO`, `hqI`/`hqO` (from
+   `qa < 2^100`), `hhf` (from `hp`) discharged. Left: `hp`, `hs`, `hL` (all three hold at the concrete
+   `DeployedV2Inst.jDeployedConfigS R`: `hpS_deployed`), `hd0` (`d0S_len`), `hW`/`hW64` (`WinSWf.hWf_S`/`hW64_S` at
+   `0 < m2`, `0 < wB`, positive `lat`, all `≤ 2^64`), the field facts, the adversary's budget.
+3. **Per-block pins at the shared `T := BatPin.TS qa = qa + 2^63`** (`SWSdP.hSide_SE2B`): first rung at J7's `BatPin`
+   (`absOfS`, `GfS` lanes 36/42, `AfS`, `rAS`, `rHS`, `VfS`; `pinF_bounded`), later rungs at J7b's `SBVl` (`AfS`, `rWB`,
+   `r3fB`, `rBfB`, `rMfB`, `VB laterV2` at `laterV2`'s shapes, `hLwS`; **`pinL_bounded`**: `qa + qPreS + nVL ≤ qa +
+   2^63`), tags `(cfg.pubAt sJ0).tags`. `hSide` at S is now unconditional beyond the public facts above and
+   `P0.Bounded qa`, `A.Bounded qa`, `qa < 2^100`. Constant unchanged (`sideN·uJ + (sQ3·qa + sF3)·uJ`).
+
+No finding this session. No premise carries a conclusion.
+
 ## Plan for the next session
 
-1. Post/collect the per-block pins from J7 / J7b (A, roots, V and the bound `T`) and instantiate `hSide_SE2` at them.
-2. Show the remaining premises of `hSide_SE2` / `hcOutLk_SWG` / `hcInSd_G` satisfiable at an accepting run (the
-   public facts hold at S; the per-block boundedness at J7/J7b's objects).
+1. Check J7's IO twin window against `hcIO_SS4`'s `hw` when posted (its `St` must be `ioSqS`'s, stability by
+   `ioSqS_stab`, rounds by `ioSqS_rbr`).
+2. Check that the cover side (J7's `FstBatS`, J7b's later cover) uses the SAME pins as `hSide_SE2B` (tags, `absOfS`,
+   `AfS` with `decOutS`, `VB laterV2`), and that `P0` is the bundle's prover (`aProj s0 A`).
+3. Remaining premises of `hcOutLk_SWG` / `hcInSd_G` satisfiable at an accepting run.

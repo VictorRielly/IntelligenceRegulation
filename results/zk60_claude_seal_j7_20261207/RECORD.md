@@ -2580,3 +2580,132 @@ line: nothing new. J7b's `xF` twins and log-read `hcIO_SS` are NOT gated yet (it
 2. `GdLen` / `MsgIn` at S from `hdwF` / `hdBF` on accepted runs.
 3. The block reader `childXH` and block `hF` once J7b's `xF` twins gate; the IO twin once `hcIO_SS` gates; then
    "J7 HCFIRST AT S READY"; J7b's block window and D fields.
+
+## Session 41
+
+Merged: `claude/seal-j7b` @ `9c0e9664d` (J7b's SBXa..SBXn, gated sj7b-g35: the `xF` twins `LaterChainFactsG` /
+`LaterFactsESG`, `hLaterJ_ASLG`, the census reader `childXH`, `tsLC`, `tsFrozenG_census`; contains `claude/seal-j7c` @
+`68ebd415c` (SWGnI/SWGnO/WinSGnO/SWGnW/SWGnE), `claude/seal-red` @ `2f57a3f9c` (PreWG), `claude/seal-j8` @ `522e7710b`
+(TagFreeStepJ/TraceJ/StateSJ, FreshTreeJ)). Clean merge. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `e14784eb3` | `JRunSoundClosure/RDOc.lean` | sj7-g87 PASSED (AXIOMS OK 1,958 modules / 60,867 decls; also built RDLn's root import a31607663) | `b140f81c4052631e1d66ba35105a304ce347ca0e95929c65280aa9205a3b9fef` |
+| `971c5f39f` | root import of RDOc | built in sj7-g88 | |
+| `36ecb81cf` | `JRunSoundClosure/BatPin.lean` | sj7-g88 PASSED (1,961 modules; NONVACUITY OK 1,226) | `bd56956dd2e95d26...` (full hash in the gate output file) |
+| `2798d6288` | root import of BatPin | built in sj7-g89 | |
+| `24cb8d5af` | `JRunSoundClosure/RDTw.lean` | sj7-g89 PASSED (1,962 modules; NONVACUITY OK 1,227; also built BatPin root 2798d6288) | `e3ccfb94567a9c815cc59b9dd86bd1890f0d43b9be0dc0f24090386566432a25` |
+| `d22071a58` | root import of RDTw | builds in the next gate | |
+
+### Item 1 DONE: `hO` at S's OUT-C decoder (`RDOc`, gated sj7-g87)
+
+* **`decOutS_len`**: every value `DecOutS.decOutS` returns, at every statement and oracle, has exactly `860` OUT-C
+  operations: `decodeJointOut_spec`, then `rt_decodeStage_spec` at `gOut` (core shape, `A`/`H` group counts; `gOut`
+  closes nothing, so `closes = []` and `xO` has no group), `rtPartStps_length`, `OutShS.pO_eqG`, `PfVS.pOS_len`.
+* **`OutQ`**, **`vSingOCF_outQ`**, **`vOCJsTG_outQ`**, **`vOCS_outDec`**: the recorded OUT-C decode is `none` or a run
+  of `decOut b.1`.
+* **`hO_S`** (no premise) and **`vOCS_opsELenS`**: at S's decoder `|opsE| ≤ NRS` at every input and oracle.
+
+### Item 2 DONE: the 26 tower records' length (`RDTw`, gated sj7-g89)
+
+Route: a record bound through the tower twins' own guards (no writer invariant needed: every recorded loop is
+bounded by a guard checked before it records). **`RecB A n`** with combinators; primitives (`recB_fold` `2·|ms|`,
+`recB_idx` the fuel, `recB_draws` `2 + 2·|gens|`, ...); **`recB_first`** `16 + 2·G.k + 5·G.a.checks`,
+**`recB_replay`** `10 + 2·rowVars + 5·checks`, **`recB_base`** `7 + checks`, **`recB_later`** (`nLat`),
+**`recB_blk`**; **`spLoopT_recB`**, **`vSingOCT_recB`**, **`vOCJsTG_recB`** (`AllLe N`). AT S: **`vOCS_towLen`**:
+every tower record `≤ nTS = 1,405 + 1,461 = 2,866` (`G.k = 7`, checks `275`; later `w2` rowVars 6 / checks 138,
+`w3` 6 / 120, base checks 120); **`vOCS_towLen_NRS`**: `|out.2.getD k []| ≤ NRS` (any OUT-C decoder). So neither
+replay cap (`nE`, `nT`) ever bites at S.
+
+### Coordinator requests handled
+
+* hSide_SE2 first-rung pins (`BatPin`, gated sj7-g88): `absOfS`, `AfS` (= `b4SSw .. k`'s `A` by `b4SSw_hbiA`), `rAS`,
+  `rHS`, `VfS` (`firstVJS` at `laterV2`, `RDRc.expS`, `275 36 42 21 21`), `hLaS`/`hLhS`, **`pinF_bounded`**:
+  `(AfS k).bind (VfS k)` bounded by **`TS qa := qa + 2^63`** (actual count `qa + qPreS + 24,200`). Proposed `TS` as
+  the ONE shared `T` to J7b (posted 14:55Z); awaiting J7b's confirmation.
+* FINDING J7b-anc1 at the block: NO finding (posted 14:57Z). The block reader will read the log of `(b4SSw .. k).A`
+  (prover, then the verifier's recording pass `vOCS`); `vOCS`'s terminal part asks the block bind
+  (`wLift (jcBindBlockOC ..)`, `jcContextOC`) on the run transcript whenever the tower decodes and the cap holds (every
+  accepted block run), charged as the pass's `bV` queries; misses only through PredW or a collision. The block side
+  is option (a) by construction (`Rb` is `vOCS`).
+
+### Item 3 (hpar / hfit at every oracle): analysis, not started in Lean
+
+Existing pieces: `BatHd.blkS_bSh` (every decoded block's projected ops are `bb.ops 23` with `BShJ bb`, at every
+oracle), `CBHdrJ.bOk_J`, `CBHdr.run_stpOK` / `hdr_stpOK`, and on traces `SWOpsOS.hopsO_SdSE` + `CBOut.out_parse_eq`.
+Plan: the at-every-oracle twin of `hopsO_SdSE`'s split (`ropsS = P0ops ++ bs.flatMap (BSh.ops 23)`, `sqN P0ops = cIn`,
+`|bs| ≤ 26`, `BsJ bs`) by a loop invariant over `spLoopF` with `blkS_bSh`, then `out_parse_eq` for OUT-C's tail
+(`708 ≤ 822` unit squeezes when `|bs| < 26`, the `gO` unit runs when `|bs| = 26`). hfit from `w0S_fit`'s pieces.
+
+## Plan for the next session
+
+1. Item 3: `hpar` / `hfit` for the run record at every oracle (the at-every-oracle split of `ropsS` via `spLoopF` +
+   `BatHd.blkS_bSh`, then `CBHdr.run_stpOK` / `CBOut.out_parse_eq`); the tower records' `hpar` / `hfit` at the tower
+   rule (the records are `BatRecJ.frT_rec`'s `towStps` on acceptance; off acceptance check whether a refused rung's
+   prefix still parses, else FINDING and count).
+2. The IO twin window (J7c's `SWIoS.hcIO_SS4` is GATED at sj7c-g39, commit 248b407c2): build `.inr (k, .io)` with
+   `IsBUWinRB … 1 (fun _ => sqAt U (ioSqS …) …)`, inputs `ioSqS_rbr`, `ioSqS_stab`, `defJ4_win`.
+3. `GdLen`, `MsgIn` at S; the block reader `childXH` and block `hF` on `LaterFactsESG` (reading `(b4SSw .. k).A`'s
+   log, per the anc1 answer); confirm the shared `TS` with J7b; then "J7 HCFIRST AT S READY"; J7b's six block window
+   fields and the block D fields.
+
+## Session 42
+
+Merged: `claude/seal-j7c` @ `3a2fb68e0` (contains `claude/seal-red` @ `682efe31f`: PredWR, RootFS, CenFjSubSP,
+CenFirstASG; `claude/seal-j7b` @ `82d7ceda0`: SBVl; `claude/seal-j8` @ `0dc6c1758`: FreshStepJ, FreshStartJ; J7c's
+SWIo4/SWIoS (`hcIO_SS4`, gated sj7c-g39), SWLkG, SWSdS). Clean merge. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f6673fe2f` | `JRunSoundClosure/RDPa.lean` | sj7-g90 PASSED (AXIOMS OK, 1,974 modules in scope; NONVACUITY OK 1,239) | `d5f2ac24b3477ea9aad68fc02e4131018c340897efb161790c8191729dbd335c` |
+| `ce1e96535` | root import of RDPa | built in sj7-g91 | |
+| `76eb04902` | `JRunSoundClosure/BatIo.lean` | sj7-g91 PASSED (AXIOMS OK, 1,975 modules in scope; NONVACUITY OK 1,240; also built RDPa root `ce1e96535`) | `c6521f9bfc6f8251b9bc75669d5e5abe6a91094215988fa66c58db7ffe74a542` |
+| `7265c74f8` | root import of BatIo | builds in the next gate | |
+
+### Item 3, part 1 DONE: `hpar` for the run record at every oracle (`RDPa`, gated sj7-g90). NO FINDING.
+
+* **`runParseJ`** (pure lists): `P0` (`cIn` squeezes) ++ at most 26 blocks of J's shape ++ a tail with `≤ 822`
+  squeezes (`≤ gO` when all 26 are present) parses exactly under `wRunJ cIn (gO units ++ tl)`. Fewer than 26 blocks:
+  the tail sits in the next block's 822 unit runs (`hdr_stpOK`, `bOk_J`; with no block, `P0 ++ tail` sits in block 0's
+  `cIn + 822` units); 26 blocks: `CBOut.out_parse_eq`.
+* **`RopsF`**, **`vSingOCF_ropsF`**, **`vOCJsTG_ropsF`**, **`vOCS_ropsF`**: at every oracle the pass's final operations
+  are `[]` with no OUT-C decode (IN-C absent or refused: `inPre`'s default), or `P0 ++ bs.flatMap (BSh.ops 23)` with
+  `sqN P0 = inSq` (`SBHs2.hinS`, no acceptance used), `|bs| ≤ 26`, `BsJ bs` (`BatHd.spLoopF_hdF` + `blkS_bSh`: an
+  undecoded frame adds nothing, so decoded blocks fill the first slots whatever their indices).
+* **`decOutS_sq`**: every value of S's OUT-C decoder has exactly `708` OUT-C squeezes, from the decoded core's shape
+  (`rt_decodeStage_spec`, `jso_slots_sq`, `InCnt.jcPartSq`, `pO_eqG`, `PfVS.pOS_sq`). **`opsE_formS`**, **`hpar_S`**:
+  the extended record `opsE` (= `ropsS (outE ..)`, the run chain's ops at `vOCSE` / `vOCSE2`) parses exactly under
+  `WfS (jIncPart (pDS cfg)).sq gO kr m2 wB lat` at `offS kO .. cfg.key` (`= 0` by `hkey`), for every `gO ≥ 708`.
+
+### Item 2 DONE: the IO twin window (`BatIo`)
+
+* **`wIO1 sxs`** (`bUWd`, one family, the schedule at `hdrLen + posH + 1`, error `scEps 1`), **`wIO1_is`**,
+  **`wIO1_ok`** (`WinOK` from `Rbr ∧ e ≤ 1`, the window, the frozen-state stability; as `wDef_ok`).
+* **`wIOS`** (block `k`'s IO window at `prMS`), **`hwIO_BJ`**: `SWIoS.hcIO_SS4`'s `hw` VERBATIM at
+  `wdB gS (BatWB.gBJS .. (wIO := wIOS .. sx) ..) hi`, window `.inr (k, .io)`, `sk k := fun _ => sqSk (sx k)`,
+  `εmax k := scEps 1` (cap: `WdRunJ.capIO_J`, `1·scEps 1 ≤ 2·uJ = εJ (.inr (k, .io))`).
+* At S: **`ioSqS_win`** (`SWIo4.defJ4_win` at `prMS`, `jpos = 9`), **`ioSqS_stab0`** (`ioSqS_stab` at the window start,
+  `posH = 10`), **`wIOS_ok`**: S's IO window at `sx k := ioSqS .. k.1 k.2` is `WinOK` (the `hBok` component for `.io`).
+* Final instance: `wIO := wIOS cfg sJ Lq U Rw Ks hk' off o Wf hW hW64 Zh sH eI c fk Ap (fun k => ioSqS Lq cfg sJ U xJ RD
+  hs hL k.1 k.2)` in `gBJSS`; `hcIO_SS4`'s `hw := hwIO_BJ ..`.
+
+### Not done this session (status)
+
+* Item 3 part 2, `hfit` at every oracle (the run record's ops fit `Lq`; then `opItems_fit` + `noRk` give
+  `NIt.Fits (fun _ => false)`): not started in Lean. Pieces: header `clsHdrOps_fit` (+ `hhf`), `jBindOps`, IN-C
+  (`rt_stagePre` fits + `mStps_fit` + `pcsStps_fit`, vector lengths from the JInSeg's CoreShape), blocks (re-run
+  `blkS_bSh`'s proof with `jDecode_spec`'s CoreShape: `jRootOps_fit`, `stFullOps_fit`, `mStps_fit`, `jTowerOps_fit` at
+  `|va| = 111`, `|vh| = 45`), OUT-C (as IN-C, from `rt_decodeStage_spec`'s shape). Expected NO finding (every length is
+  fixed by the decoders' shapes). The tower records' `hpar`/`hfit` at the tower rule also remain.
+* Items 3 (GdLen, MsgIn), 4 (block reader / block hF on `LaterFactsESG`), 5 (READY post; J7b's block window and D
+  fields): not started.
+
+## Plan for the next session
+
+1. `hfit` at every oracle for the run record (`RDPb`: a loop lemma "every recorded op satisfies P" over `spLoopF`, then
+   `vSingOCF`/`vOCJsTG`/`vOCS`, then the per-segment fits above); then the tower records' `hpar`/`hfit` at the tower
+   rule (records are `towStps` on acceptance; off acceptance check whether a refused rung's prefix parses, else
+   FINDING).
+2. `GdLen`, `MsgIn` at S from `hdwF` / `hdBF`.
+3. The block reader `childXH` and block `hF` on `LaterFactsESG` (log of `(b4SSw .. k).A`).
+4. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
