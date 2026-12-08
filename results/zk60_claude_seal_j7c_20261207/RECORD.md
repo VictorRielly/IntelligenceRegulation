@@ -339,3 +339,47 @@ declarations; `zk_sj7c-g9.out` SHA-256 `ddc4e60fc46432fd78521786aac1d5a57224b8c2
    `SWInC.hcInSd_A`; the verifier premises at `viDS cfg` (twins of `RunStgShieldIncNum`'s `shdN_*` at `shdP_incVR`).
 2. `hcInLk` via `FinJ4F.hcInLk_of_cbStg`; (f) the opening bound from `OpnIS.cbInS_open_bound` with `jcspi_inc_trueAtCG`.
 3. OUT-C covers, then `Xw` / `hSide`.
+
+## Session 7
+
+Merged `claude/seal-red` `113c906a0` (sred-g60) and `claude/seal-j7b` `0fb2ec19d` (sj7b-g10r), no conflict.
+
+1. **J7's window interface answered on the log** (exact `IsStSDWin` / `IsStLkWin` arguments my covers consume at S:
+   `Rm := fun _ => false`, `o := 0`, `Wf := WinSWf.WfS … = wRunJ cIn (tlWS …)`, `off := offS kO cIn gO`,
+   `P0 := SWNum.P0S cfg`, `m := 15`, stage header `12`, root position `9`, `rA := 41`, `csIO := jCsIOI U jcsEv
+   (SBX.xJB …) 9 (endpointClaimS …)`, start `s1 < 34`, LogUp start `s2 < 16`).
+2. **FINDING J7c-4 resolved by existing gated work**: J7b's `SBX.hX_XfS` (sj7b-g7) equates the bundle's matrix
+   `XfS … (PreOCS kc) s0 A` with `jcXW (xJB …) …` at the window prover `(aProj s0 A).bind (vOCS …)` on every accepted
+   run; `CensusOK` reads `X G` only. Condition for the reduction lane: instantiate `FinalCSJ3` at `PreOC := PreOCS kc`,
+   `vOC := vOCS …`.
+3. **`SWLog`** (gate sj7c-g10, commit `a8b9eff7f`): log transfer (b). `advSg`, `jcPreR_none_log`, `inPreD_log_pre`,
+   `win_log_S` (the window prover's log is `jcLg4 … (advSg s0 A) G ++ Rx` at the decoder `decNone`), `closeIn_win`,
+   `zeroIn_win`, `jOpsS_win`, `tokA_win`.
+4. **`SWNum`**: the IN-C verifier's numbers at `viDS cfg` (twins of `shdN_*` / `InstJ`), via generic `rfl` lemmas
+   (`bpI_draws`, `bpI_geom`, `stgSame_bp`, `P0S_same`). Hazard: `⟨rfl, rfl⟩` for `StgSame` between `(viDS cfg).bp` and
+   v1's `shdP_P0in` hit kernel deep recursion; go through `bpI_draws` / `bpI_geom` and the `pub`/`geo`/`blk` rfl lemmas.
+5. **`SWInCS.hcInSd_S`**: the bundle's `hcInSd` at S (families `aF … (aProj s0 A)`, `X := XfS … (PreOCS kc)`,
+   `InSat := InSatA … (piB K)`, `lkIn := lkInS`, `Xw (.inl .inSd) := XinSdS`); both branches (`¬ jcsInRel` by
+   `cbInSd_coverTP`, `¬ ZA` by `cbInSd_coverZSP`). Hazards: `exact` across `aF` families and fixed-statement families
+   timed out at whnf twice; convert with the generic `runAcc_aF` and `jcXW_congr … rfl rfl` instead.
+6. **`SWInCL.hcInLk_S`** (drafted): `lkInS` gives the LogUp window's event (`stLkPlug_ev`), no side event.
+
+Gates: **sj7c-g10 PASSED** (NONVACUITY OK 987, AXIOMS OK 1,720 modules / 57,495 decls; `zk_sj7c-g10.out` SHA-256
+`5e6a5636cf3c41b5864a008f9ce68a947ad7dd516cb94519f2c5c061d683e05c`), commit `a8b9eff7f` (`SWLog`).
+**sj7c-g11 PASSED** (NONVACUITY OK 989, AXIOMS OK 1,722 modules / 57,560 decls; `zk_sj7c-g11.out` SHA-256
+`f6aeb6ce3f3116c891a005180f3af7a6e226ce70fa81c028611e6eed0f7089e3`), commit `b335a62ff` (`SWNum`, `SWInCS`).
+
+**sj7c-g12 PASSED** (NONVACUITY OK 990, AXIOMS OK 1,723 modules / 57,564 decls; `zk_sj7c-g12.out` SHA-256
+`974dc153955886efa47e8cf25450de6af19578bd4a298ed9e42d6b1f6f14258b`), commit `aeb4c20db` (`SWInCL`). Root imports
+`6ce90d061` (root builds, sj7c-b17, 5,155 jobs).
+
+Inputs still owed by the window system (J7) to `hcInSd_S` / `hcInLk_S`: `hwd` (`IsStSDWin`), `hwl` (`IsStLkWin`), `hopsA`,
+`hsqA` at S's objects (arguments in the 08:32Z log entry); the bundle's `Wd`, `chs`, `off`, `Wf` are J7's.
+
+## Plan for the next session
+
+1. (f) the opening bound for `XinSdS` from the reduction lane's `OpnIS` once posted (with `SWTru.jcspi_inc_trueAtCG`).
+2. OUT-C covers at S (`hcOutLk`, `hcOutSd`): the twin of the IN-C stack for `outcVAtR` (S's `shdP_outcVR`), at the
+   bundle's `OutSatA`, with the verdict refusal from `DeployedV2V` (ii).
+3. `Xw` / `hSide`: `Xw (.inl .inSd) := XinSdS`, `Xw (.inl .inLk) := ⊥`, OUT-C's, and for each block `k`
+   `Xw (.inr (k, .later)) ⊇ CenSrcSJ.XwLS` (J7b's), `hSide ≤ sideN·uJ + εS`.
