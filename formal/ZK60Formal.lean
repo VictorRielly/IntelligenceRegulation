@@ -1593,6 +1593,12 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatRX
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatRJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatRD
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatRS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSP
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSV
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSC
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSH
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatST
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunGBSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BundleSJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinASJ
@@ -1668,6 +1674,10 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWCvD
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWZc
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWTru
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInCP
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWLog
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWNum
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInCS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInCL
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1757,6 +1767,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FixNXS2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FixNXS3
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnXS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnAlS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnDS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnIcS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnCvS
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkBalTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointRecTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointSiteTrueJ
@@ -1787,3 +1800,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.EmittedRunTraceRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.HAccSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.TraceStateRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSitesRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverHelpRJ
