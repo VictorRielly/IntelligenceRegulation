@@ -1895,3 +1895,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLwW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCo
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCa
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkEncodeRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ
