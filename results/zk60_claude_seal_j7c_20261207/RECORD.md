@@ -1139,3 +1139,69 @@ satisfiable in principle once `othS2` lists `ancP` / `plnP` (FINDING J7c-pos1 fi
    starts with `jStageOps`; checked draft for the generic part: `jcBlkOC_ne` by `unfold jcBlkOC; simp only [OC.run_bind];
    exact List.append_ne_nil_of_left_ne_nil (List.cons_ne_nil _ _) _`, then `prj_blkOCJT` / `run_of_prj`).
 3. Then the five window fields and block D data (session-20 plan items 2-3).
+
+## Session 23
+
+Merged at start: `claude/seal-j7` @ `0a6c97704` (contains `claude/seal-j7b` @ `1e7565abc` and `claude/seal-j8` @
+`c9d00c44d`: SBRec, BatTwT, BatTwH, BatSrcT, BatSrcS, SiteNoneJ, SiteHeadsJ, SiteInHeadJ); no conflict; no existing Lean
+file changed. `claude/seal-red`: nothing new.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `3b42ad370` (root `57cf0b25d`) | `SWRepA`, `SWRepB` | sj7c-g55 PASSED (2,157 source modules; AXIOMS OK 2,073 / 63,227; NONVACUITY OK 1,340; also built root `cb54a556b`) | `a16e15f8e3d34105955627fd5596981e6721c5c46f64a8fa39c3aca24c3029dc` |
+| `0529fcc18` (root `2db30eb99`) | `SWLpA` | sj7c-g56 PASSED (2,158 source modules; AXIOMS OK 2,074 / 63,235; NONVACUITY OK 1,341; also built root `57cf0b25d`) | `94bfc9f1aace478bf9623839883c764689ee08ebda0988e554d5ea535685914e` |
+
+1. **Item 1, `othS2` / `dry5` at the pass's own listings: done.**
+   - `SWRepA` (generic): `frmA_ran`, **`ancP_ran`**, **`plnP_ran`** (a non-empty anchor or plan listing belongs to a block
+     that runs, `RanP` after the entry); `ancA_len`, `plnA_len`, **`ancP_len`**, **`plnP_len`** (at most 3 items);
+     **`AqAP`** (block `k`'s anchor and plan chains' queries in a log), `aqAP_mono`; **`hne_JT`** (`root_trpRP`'s `hne`
+     at `blkOCJT`, every authenticator: discharged); **`root_passTP`** (`root_passT`'s path-pinned twin at
+     `vOCJsTG`: `PosN 56 ∧ RootQ ∧ FnP`).
+   - `SWRepB` (at S): `ancQ_of_fn`, `plnQ_of_fn` (generic); `blkSP` (S's block computation as `vOCS` runs it),
+     **`ancS`**, **`plnS`**, **`ancF`**, **`plnF`** (the listings at `(aProj s0 A).run G`), **`FnS`**, `ancS_q`,
+     `plnS_q`, `ancF_len`, `plnF_len`, `logS_lift`; **`othS2`** (`J7OthW` at S from `O'` at listings `hRSE2` / `hTSE2`
+     / `ancF` / `plnF`: `hℓr` by `repJ_hℓ` + `ancF_len` (3 ≤ NRS), `hrep` by `hrep_SE2` for run/tower/empty
+     anchor-plan and `FnS` + `logS_lift` for non-empty ones, `hpfx` by `hpfx_SE2`); **`dry5_badSUV`**.
+2. New named input `hFn : ∀ G, FnS … G (adv log ++ vOCS log)`: `root_passTP`'s third conclusion at S, to be
+   discharged together with `hposN` from the path-pinned `hBlk` at S (item 2). Satisfiable: `Aq` is what
+   `RungChJ.jcBindBlockOC_chains` (anchor, `anchorDom` = its domain) and `jcContextOC_chain` (plan) give for the
+   listed items (`SWAnL.anc_items` / `ctx_items`), at the actual run's log.
+3. **Item 2, first piece: the bridge's generic algebra.** `SWLpA`: **`spLoopT_sA`** (the recording loop
+   `VSingT.spLoopT`'s transcript and operations after `n` blocks ARE `RepSRun.sA` at the projected block computation:
+   the state `root_passTP` speaks about is the state `vOCJsTG` carries), `map_prefix_inj`, `itF_inj`,
+   **`items_pfx_of_map`** (two forest listings compare by their `.1.1` items: turns `hdsR_items` + `pfx_trI_runHd`
+   into the `ExtL` prefix).
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+### Note for item 2 (proof route, not a finding)
+
+`root_passTP` gives `PosN 56` at a listing containing `(run, hdsRA)` (`hdsRA` = heads of `opsA … blocks`); the bundle's
+listing has `hRSE2` (heads of `opsE` of the output). The `SWPosR.posN_ext` bridge needs `hdsRA`'s items to be a prefix
+of `hRSE2`'s. When IN-C decodes (`x1A = some x`), the output's operations are `(sA … x blocks).2 = opsA` (to prove
+from `SWOpsI.spLoopT_ops`-style induction), so the bridge holds (`hdsR_items`, `pfx_trI_runHd`, and an injective-map
+prefix lemma on `.1.1`). When IN-C is absent or refused, `RDPa.RopsF` says the output's operations are `[]`, so
+`hRSE2 = []` while the log holds the header's 8 absorbs (`clsHdrOps`): that case needs a direct count (8 ≤ 56), not
+the bridge.
+
+### Punch list (dry5)
+
+`dry5_badSUV` carries `O' hcR hcT hcA hcP hS hSi hB hBi hBT hposN hFn` and the window / block-D binders. Open for
+`hposN` + `hFn`: `hBlk` at S on the path (run-key part, `term_posOK_lst`, tower `TailPos`, `Aq` via
+`jcBindBlockOC_chains` / `jcContextOC_chain`), the decoders' `PosN 0` (`hI hF hO`), `hpar`/`hfit` at `opsA`, the
+ExtL bridge (IN-C decodes) and the header count (IN-C absent or refused). `hne` is discharged (`hne_JT`).
+
+## Plan for the next session
+
+1. `posFn_S`: `hposN ∧ hFn` at S from `root_passTP` at S's objects (rep0 := `(run, hdsRA) :: repJ …`), `posN_ext`
+   (IN-C decodes: the output's operations `(vOCS ..).run G).1.2.2 = opsA … blocks`: `SWOpsI.vSingOCT_ops`'s route
+   (`SBX.inPre_eqD`, `OpnICg.inPreD_runE`, `RepSRun.x1A_some`; needs `t0A G domain key hdr = runOps (liftH G)
+   (Tr.newKeyed (liftH G) domain key) hdr`, then `SWLpA.spLoopT_sA` at `nb = blocks`, then `outOCT` keeps `.1.1.2`),
+   the ExtL prefix by `RunHd.hdsR_items`, `SWPosR.pfx_trI_runHd` (pre := `opsA`, ops := `opsE`), `SWLpA.items_pfx_of_map`),
+   the header count (IN-C refused), then
+   `SWPosR.hposN_red` with `repE_posN` / `towR_posN` (tower records' length ≤ NRS still to cite or prove).
+2. `hBlk` at S on the path (as in the punch list), including `Aq` for the anchor and plan chains.
+3. The five window fields `hcLater hcM hcSc hcRel hcLk` at `ApSE2` / `gBJS` from J7b's `SBLwG.hcLater_jBSPG` and the
+   SBFm / SBIc / SBFl providers; J7's hcFirst when "J7 HCFIRST AT S READY" is posted.
