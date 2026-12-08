@@ -2648,3 +2648,64 @@ Plan: the at-every-oracle twin of `hopsO_SdSE`'s split (`ropsS = P0ops ++ bs.fla
 3. `GdLen`, `MsgIn` at S; the block reader `childXH` and block `hF` on `LaterFactsESG` (reading `(b4SSw .. k).A`'s
    log, per the anc1 answer); confirm the shared `TS` with J7b; then "J7 HCFIRST AT S READY"; J7b's six block window
    fields and the block D fields.
+
+## Session 42
+
+Merged: `claude/seal-j7c` @ `3a2fb68e0` (contains `claude/seal-red` @ `682efe31f`: PredWR, RootFS, CenFjSubSP,
+CenFirstASG; `claude/seal-j7b` @ `82d7ceda0`: SBVl; `claude/seal-j8` @ `0dc6c1758`: FreshStepJ, FreshStartJ; J7c's
+SWIo4/SWIoS (`hcIO_SS4`, gated sj7c-g39), SWLkG, SWSdS). Clean merge. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f6673fe2f` | `JRunSoundClosure/RDPa.lean` | sj7-g90 PASSED (AXIOMS OK, 1,974 modules in scope; NONVACUITY OK 1,239) | `d5f2ac24b3477ea9aad68fc02e4131018c340897efb161790c8191729dbd335c` |
+| `ce1e96535` | root import of RDPa | built in sj7-g91 | |
+| `76eb04902` | `JRunSoundClosure/BatIo.lean` | sj7-g91 PASSED (AXIOMS OK, 1,975 modules in scope; NONVACUITY OK 1,240; also built RDPa root `ce1e96535`) | `c6521f9bfc6f8251b9bc75669d5e5abe6a91094215988fa66c58db7ffe74a542` |
+| `7265c74f8` | root import of BatIo | builds in the next gate | |
+
+### Item 3, part 1 DONE: `hpar` for the run record at every oracle (`RDPa`, gated sj7-g90). NO FINDING.
+
+* **`runParseJ`** (pure lists): `P0` (`cIn` squeezes) ++ at most 26 blocks of J's shape ++ a tail with `≤ 822`
+  squeezes (`≤ gO` when all 26 are present) parses exactly under `wRunJ cIn (gO units ++ tl)`. Fewer than 26 blocks:
+  the tail sits in the next block's 822 unit runs (`hdr_stpOK`, `bOk_J`; with no block, `P0 ++ tail` sits in block 0's
+  `cIn + 822` units); 26 blocks: `CBOut.out_parse_eq`.
+* **`RopsF`**, **`vSingOCF_ropsF`**, **`vOCJsTG_ropsF`**, **`vOCS_ropsF`**: at every oracle the pass's final operations
+  are `[]` with no OUT-C decode (IN-C absent or refused: `inPre`'s default), or `P0 ++ bs.flatMap (BSh.ops 23)` with
+  `sqN P0 = inSq` (`SBHs2.hinS`, no acceptance used), `|bs| ≤ 26`, `BsJ bs` (`BatHd.spLoopF_hdF` + `blkS_bSh`: an
+  undecoded frame adds nothing, so decoded blocks fill the first slots whatever their indices).
+* **`decOutS_sq`**: every value of S's OUT-C decoder has exactly `708` OUT-C squeezes, from the decoded core's shape
+  (`rt_decodeStage_spec`, `jso_slots_sq`, `InCnt.jcPartSq`, `pO_eqG`, `PfVS.pOS_sq`). **`opsE_formS`**, **`hpar_S`**:
+  the extended record `opsE` (= `ropsS (outE ..)`, the run chain's ops at `vOCSE` / `vOCSE2`) parses exactly under
+  `WfS (jIncPart (pDS cfg)).sq gO kr m2 wB lat` at `offS kO .. cfg.key` (`= 0` by `hkey`), for every `gO ≥ 708`.
+
+### Item 2 DONE: the IO twin window (`BatIo`)
+
+* **`wIO1 sxs`** (`bUWd`, one family, the schedule at `hdrLen + posH + 1`, error `scEps 1`), **`wIO1_is`**,
+  **`wIO1_ok`** (`WinOK` from `Rbr ∧ e ≤ 1`, the window, the frozen-state stability; as `wDef_ok`).
+* **`wIOS`** (block `k`'s IO window at `prMS`), **`hwIO_BJ`**: `SWIoS.hcIO_SS4`'s `hw` VERBATIM at
+  `wdB gS (BatWB.gBJS .. (wIO := wIOS .. sx) ..) hi`, window `.inr (k, .io)`, `sk k := fun _ => sqSk (sx k)`,
+  `εmax k := scEps 1` (cap: `WdRunJ.capIO_J`, `1·scEps 1 ≤ 2·uJ = εJ (.inr (k, .io))`).
+* At S: **`ioSqS_win`** (`SWIo4.defJ4_win` at `prMS`, `jpos = 9`), **`ioSqS_stab0`** (`ioSqS_stab` at the window start,
+  `posH = 10`), **`wIOS_ok`**: S's IO window at `sx k := ioSqS .. k.1 k.2` is `WinOK` (the `hBok` component for `.io`).
+* Final instance: `wIO := wIOS cfg sJ Lq U Rw Ks hk' off o Wf hW hW64 Zh sH eI c fk Ap (fun k => ioSqS Lq cfg sJ U xJ RD
+  hs hL k.1 k.2)` in `gBJSS`; `hcIO_SS4`'s `hw := hwIO_BJ ..`.
+
+### Not done this session (status)
+
+* Item 3 part 2, `hfit` at every oracle (the run record's ops fit `Lq`; then `opItems_fit` + `noRk` give
+  `NIt.Fits (fun _ => false)`): not started in Lean. Pieces: header `clsHdrOps_fit` (+ `hhf`), `jBindOps`, IN-C
+  (`rt_stagePre` fits + `mStps_fit` + `pcsStps_fit`, vector lengths from the JInSeg's CoreShape), blocks (re-run
+  `blkS_bSh`'s proof with `jDecode_spec`'s CoreShape: `jRootOps_fit`, `stFullOps_fit`, `mStps_fit`, `jTowerOps_fit` at
+  `|va| = 111`, `|vh| = 45`), OUT-C (as IN-C, from `rt_decodeStage_spec`'s shape). Expected NO finding (every length is
+  fixed by the decoders' shapes). The tower records' `hpar`/`hfit` at the tower rule also remain.
+* Items 3 (GdLen, MsgIn), 4 (block reader / block hF on `LaterFactsESG`), 5 (READY post; J7b's block window and D
+  fields): not started.
+
+## Plan for the next session
+
+1. `hfit` at every oracle for the run record (`RDPb`: a loop lemma "every recorded op satisfies P" over `spLoopF`, then
+   `vSingOCF`/`vOCJsTG`/`vOCS`, then the per-segment fits above); then the tower records' `hpar`/`hfit` at the tower
+   rule (records are `towStps` on acceptance; off acceptance check whether a refused rung's prefix parses, else
+   FINDING).
+2. `GdLen`, `MsgIn` at S from `hdwF` / `hdBF`.
+3. The block reader `childXH` and block `hF` on `LaterFactsESG` (log of `(b4SSw .. k).A`).
+4. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
