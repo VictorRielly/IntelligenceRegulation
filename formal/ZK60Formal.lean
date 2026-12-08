@@ -1923,3 +1923,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSlotCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutOpenRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCollRJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.XsG
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.XsS
