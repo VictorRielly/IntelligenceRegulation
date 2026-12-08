@@ -2893,3 +2893,78 @@ type-checked by an application at `hcIO_SE2F` (needs the j7c merge).
 3. `FstBatS`'s other run conjuncts at S (`RDRc.runC_S` header; message chain from `TermPos`; `¬ EvFirstAHS` from
    `¬ XwF X0` at `X0 := xFS`), then M4 and the READY post.
 4. Block window / D fields (items 3-4 of the brief).
+
+## Session 46
+
+Merged: `claude/seal-j7c` @ `5549da23f` (SWRtA/SWRtS/SWIoE sj7c-g45, SWVdE sj7c-g46, record s18), `claude/seal-j7b` @
+`e9769d365` (SBUz/SBCz sj7b-g44, SBSz sj7b-g45, SBLwG sj7b-g46; only the root-import lines conflicted, both sides kept, no
+duplicates). `claude/seal-red`, `claude/seal-j8`: nothing new at session start. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b8b9d1296` | `JRunSoundClosure/BatTwW.lean` | sj7-g97 PASSED (AXIOMS OK 2,017 modules / 62,072; NONVACUITY OK 1,284; also built root `b32c03a35` and the merged j7c/j7b files) | `06e5b7ac9bf5df343cc0e8be2c3e5dc32e1c089d006b2e6be1290a38dfc87435` |
+| `ecdb35f7f` | root import of BatTwW | built in sj7-g99 | |
+| (none) | first draft of BatIoF, BatXF | sj7-g98 FAILED (build: BatXF `maximum recursion depth` at a local notation nesting another notation; nothing committed) | `0d364086eb2878f6659687d910fbab31728fea38aaac2d1d9e42fb0847b6584c` |
+| `cd52c5a50` | `JRunSoundClosure/BatIoF.lean`, `JRunSoundClosure/BatXF.lean` | sj7-g99 PASSED (AXIOMS OK 2,019 modules / 62,079; NONVACUITY OK 1,286; also built root `ecdb35f7f` BatTwW) | `9c5ac3fcb13512f8aa6f2cb42dede7202aa4fd9e41479049cda207d376cb3a56` |
+| `b8df2e158` | root imports of BatIoF, BatXF | builds in the next gate | |
+
+### Item 1 DONE: `towHd_termS` at S's rule with `hok`, `hm`, `hacc` discharged (`BatTwW`, gated sj7-g97). NO FINDING.
+
+* **`hacc_S`**: the leaf-rule replay at `cxJ` accepts on the RECORDED bind's draws `r.2.2`, from the block's tower
+  verifier acceptance `hv` (`towerVerifyG … (firstBlockR lrV2 …)`) by `BatRA.acc_of_tvR` and the recorded bind `hr`
+  (`TermPrim.jcBindBlockOC_run`: the recorded bind IS the verifier's bind).
+* **`hkr_S`**: an accepting replay has `PS.G.k` fold rounds (`BatRA.firstBlockReplayR_eq_some_iff`); so `hkr` needs
+  no `RDRn.rung_shapeR` (no decode/verify pair beyond `hv`).
+* **`towHd_termSW`**: `BatTwR.towHd_termS` at `Wf := WfS cIn gO PS.G.k m2 wB lat`, `off := offS PS.kOpen cIn gO`,
+  `mH := BatHdS.mHS PS`, with `hok` (`WinSWf.hok_S`; `0 < m2` from `hm2` by `idxCnt_pos` at `275` checks, `0 < wB`
+  from `hwB`), `hm` (`WinSWf.hm_S`; `|gens| ≤ |cols|` from `BatST.oldColsR_length`) and `hacc` discharged. New
+  premises: `h64` (rule constants fit `UInt64`) and the block's tower acceptance (`lc`, `expand`, `bytes`, `t'`,
+  `hdec`, `hv`; from `JAccWG` by `BatRA.jAccWG_tvR`). Remaining: `hgate`, `hg`, `hrec0`, `hcap`, `hd`, `hd1`, `hr`,
+  `haR`, `hhR`, `hsrc`, `hva`, `hvh`, `htM`, `hwT`, `hpk`, `hsq`, `hm2`, `hwB` (run facts of block `k`).
+* Note for the dry run: the bundle rule's `kr` must be instantiated at `PS.G.k`.
+
+### Item 3 (M4) DONE in final shape: `hcFirst_SX` (`BatXF`, sj7-g99). NO FINDING.
+
+* **`nEvF_S`**: `¬ SWSdS.xFS … k G` (at BatPin's objects: `AfS … P0`, `rAS`, `rHS`, `VfS`, `absOfS`, `GfS` lanes,
+  `hLaS`/`hLhS`) IS `FstBatS`'s side conjunct `¬ EvFirstAHS …` at block `k`'s prover `Ab`, `PS`, `laterV2`,
+  `RDRc.expS`, given `Ab = AfS … k` (at S `SBLs.b4SSw_hbiA`, `rfl` at `decOut := decOutS`).
+* **`hcFirst_SX`**: `BatHcS.hcFirst_SGL` at `P` with `hP : P = PS`, `domain := cfg.domain`, `tags := (cfg.pubAt sJ).tags`,
+  `X0 := xFS … (AfS … (aProj s0 A)) … k` (= `SWDry.XwFin (.inr (k, .first))` by `SWXw.XwS_first`, `rfl`), with
+  `hBatData` replaced by the weaker `hBatX`, which RECEIVES `¬ XwF … (fun _ => False)` and the side conjunct as
+  hypotheses. What remains of `hBatX` is `FstBatS`'s run conjuncts only.
+* Premises (classified): discharged at S by gated lemmas: `hkeyP` (`rfl`), `hbA` (`b4SSw_hbiA`), `hsE`/`hkT`
+  (`BatKP.hsE_S`/`hkT_S`), `hwT`/`hwB` (`BatHdS.hwT_F`/`hwB_F`), `hshT`/`hshB` (`BatHdS.hshT_F`/`hshB_S`), `hbh`
+  (`BatGd.bindHdZ_SA`), `hwin` (`CBFor2.chsW_hwin`), `hn'` (`BatSI.hn'_S`), `hcode` (`BatSI.hcodeS`), `htie`
+  (`BatSI.htieS`), `hn`/`hnQ`/`hle` (S's geometry); OPEN: `hBatX` (FstBatS's run conjuncts on accepted runs; `hTow`
+  via `BatTwW.towHd_termSW`, which still needs `hrec0` from `RunPassJ.pass_blk` and the header identification).
+
+### Item 4 (M2) DONE at type level: `hw_SE2F` (`BatIoF`, sj7-g99). NO FINDING.
+
+`SWIoE.hcIO_SE2F`'s premise `hw`, copied verbatim, at `Wd := wdB gS (gBJS … (wIOS … sx) gT) hi`, `sx k := ioSqS … k`,
+`Ap := ApSE2 …`, `fk k := fOutT o0 k`, `sk k := fun _ => sqSk (sx k)`, `εmax k := scEps 1`, is proved by
+`BatIo.hwIO_BJ` (only premise `hc`, the IO root's start message).
+
+### Hazard found (for the lane rules)
+
+A `local notation` (here `PS`, under `quotPrecheck false`) used inside a `variable` command elaborates its free
+identifiers to `sorry` SILENTLY (no error, only "declaration uses `sorry`"); the same notation in theorem binders is
+fine. Expand such notations by hand in `variable` lines. (Caught in BatXF's draft; nothing gated was affected: the
+axiom gate refuses `sorryAx`.) Second hazard: a `local notation` whose right side uses another local notation (`jI`
+containing `(PS)`) passed the single-file check but failed `lake build` with `maximum recursion depth` at the notation
+command (sj7-g98); keep the outer notation free of inner notations (BatXF now takes `P` with `hP : P = PS`).
+
+### Not done this session (status)
+
+* `hBatX` at S (FstBatS's run conjuncts on accepted runs): `hrec0` from `RunPassJ.pass_blk` (its `[]` branch must be
+  excluded by the pass reaching block `k`), the header identification (`haR` … `htM`) of the recording pass against
+  the run header `o`, the bind heads at `Z`, the message chain. Not started in Lean.
+* Item 5 (J7b's block window fields and block D fields with `SBLwG.tsFrozenG_oRd` / `hcLater_jBSPG` at the block
+  anchor reader): not started.
+
+## Plan for the next session
+
+1. `hrec0` at S: `RunPassJ.pass_blk` at S's recording pass, excluding the `[]` branch on accepted runs; then the
+   header identification, giving `hTow` of `FstBatS` at S via `BatTwW.towHd_termSW`.
+2. The other run conjuncts of `FstBatS` at S (run header `o`, bind heads at `Z`, message chain); then post "J7 HCFIRST
+   AT S READY" with `hcFirst_SX`.
+3. Block window / D fields with J7b's `SBLwG` at the block anchor reader.
