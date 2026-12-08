@@ -3100,3 +3100,87 @@ next gate). Checks were refused for about 40 minutes at the 40 GiB disk floor (3
 2. Item 2 (XsS with hX), as in the session-41 plan.
 3. hPreW / hPre_no_trace (a failure is a FINDING), hcan from `decOS`'s definition.
 4. The ENNReal unit lemmas `epsInS ≤ …·uJ`, `epsOutS ≤ …·uJ`, then the final theorem at SUV with `fixS3_final`.
+
+## Session 44 (the coordinator's order: hv for OUT-C, XsS with hX, hPreW / hPre_no_trace, hcan, the final theorem at SUV)
+
+Merged `claude/seal-j7` @ `3a9fca97f` (contains `claude/seal-j7b` @ `108c8aee0`, `claude/seal-j7c` @ `30f46a030`) and
+`claude/seal-j8` @ `cd463e4d0`; the main line was contained. Root-import conflict only (both sides kept, no duplicate).
+Gate sred-g77 PASSED on the merged tree (NONVACUITY OK 1143, AXIOMS OK 1876 modules / 59,695 declarations; it built
+root import `567c8df2a`).
+
+Rulings received: J7b-cen2 (the final theorem's `co` switches to `J7CenOpP`, not `J7CenOpW`, once J7b announces it
+gated); J7c-7 (the final instance's `vOC` becomes `vOCSE`). The vOCSE impact was posted on the log at 13:23Z:
+- unchanged: `kcS` / `PreOCS`, the `sOutRepS` agreement, the hoff counts, FixNXS3 / SideFitS3;
+- changes: `OpnOLg.logO_eqS` becomes a prefix identity, so `OpnOutBS.opnOC_mem` / `jcsOpenBndOutS` need a cut step;
+- fallback: at most +41,376 units (fixed part at most 7,461,566,744 < 2^33); not FOR VICTOR.
+
+### Gated sred-g78: `JRunSoundClosure/PfVS.lean` (item 1)
+Gate PASSED (NONVACUITY OK 1144, AXIOMS OK 1877 / 59,709; SHA-256 prefix `d7a2e1c1df1c9324`), commit `fce9a2cdf`
+(`git diff` empty), root import `8da30682a`.
+- **`hvOS`**: OUT-C's `(jsoPfI (hlS cfg sJ) (hqS cfg sJ) (pOS cfg)).Valid`, no premise.
+- **`hvIS`**: IN-C's `(jsoPfI 10 0 (pDS cfg)).Valid`, no premise.
+- Closed counts at `voS cfg 0` through `SWNumO`'s single-sided lemmas:
+  - `shapeLenO_S` 290, `shapeSqO_S` 173;
+  - `pOS_len` 860, `pOS_sq` 708, `pOS_sqs`;
+  - `hlS_eq` 40,990, `hqS_le`.
+
+### Gated sred-g79: `JRunSoundClosure/XsG.lean`, `JRunSoundClosure/XsS.lean` (item 2)
+Gate PASSED (NONVACUITY OK 1146, AXIOMS OK 1879 / 59,745; SHA-256 prefix `dd07fa14438c90a1`), commit `b5576802d`
+(`git diff` empty), root import `5d74c529c` (built by the next gate).
+- `XsG` (generic in the instance):
+  - `jointJ`: decode the attachment's bytes, then `jointAttOC`;
+  - **`XJ`**: `vStepsOC`'s components with `decInJS`, `vDecFrameOC`, OUT-C's decoder on bytes, IN-C on the shaped
+    segment;
+  - `vDecFrameOC_runV`, `jointJ_run`, **`XJ_runs`** (premises are field equations of the instance);
+  - `jInSeg_slots`, **`cJ`** (`vCosts` retyped, `PIn := True`), **`XJ_bounded`**.
+- `XsS` (at S):
+  - `PbS`, **`XsS`**, **`hXS_runs`** (no premise; block mask via `SBPar.jPkR_hPm`, the rest `rfl`);
+  - `gO_v`, `outcVB_v` (OUT-C costs are verdict-free), `cJ_voS`, **`csS`** (one statement-free cost record), `csS_eq`;
+  - **`hbS`**, **`hInS`**;
+  - **`kcTailS_le`** (`kcTailB ≤ 1,217,439` via `QLTopB.acceptB_shield` and `acceptB_const_eq`), **`fitS`**,
+    `qPreCS_le` (1,232,134);
+  - **`hPreS`**, **`hqPreS`**, **`hPreMS`** (J7CenOpS's `hPre` / `hqPre` / `hPreM` at the final replay; `hPreMS` needs
+    only `hdom`).
+- Hazards met:
+  - an elaborator `rfl` on `(voS v).bp.draws` / `.geom` hit maximum recursion; go through `SWNumO` field lemmas;
+  - a `rfl` between two `Costs` records with different `decIn` hit maximum recursion; use `simp only` unfolding per
+    field.
+
+### Item 3: FINDING red-W (posted 13:43Z)
+`SBC0.PreWC` is not provable as typed; it is likely false for some `G`.
+- The block W2 rung (`laterV2.w2`: `.w2`, rows 33, lanes 68, codeLog 18) has the joint W2's exact extraction shape
+  (`s2J`), under the same `V.tags`.
+- When `fr.nextRoot` is fresh, the label-free cut keeps the replay's block-tower queries.
+- A prover-side node query linking `r` to a replay subtree changes the table.
+- Options:
+  - (a) restate on a prediction good event (recommended; constant unchanged);
+  - (b) read the table on `advF`'s log only;
+  - (c) give the joint W2 a distinct tag (protocol change).
+
+`NoTraceC`: plausibly true under `noCollB` (only 47-byte squeeze-shaped queries matter: leaves are `32 + 8·rows`, nodes
+64; the bind label is absorbed only by the joint; key pins exclude `kJ`). It needs a replay-wide query-shape invariant.
+NOT started.
+
+### Status of the brief's items
+1. hv for OUT-C: DONE (g78; IN-C's too).
+2. XsS with hX: DONE (g79; hb, hIn and the fit too; J7CenOpS's hPre, hqPre, hPreM at the final replay).
+3. hPreW: FINDING red-W. hPre_no_trace: NOT started.
+4. hcan from decOS: NOT started. It needs a canonicity lemma for `decodeInstalledJInR`'s cores and closes; none exists
+   in the tree.
+5. Final theorem at SUV: NOT started. It waits on J7b's `J7CenOpP` (ruling J7b-cen2), the red-W ruling, and J7c's
+   `vOCSE` (ruling J7c-7).
+
+## Plan for the next session (replaces the session-43 plan)
+0. Root import `5d74c529c` (XsG, XsS) is built by the next gate.
+1. Apply the coordinator's red-W ruling. Under (a): state the prediction event, bound it, and prove `PreWC` on the
+   good event.
+2. `NoTraceC`: a replay-wide query-shape invariant, in this order:
+   - every 47-byte squeeze-shaped query is a replay transcript squeeze;
+   - its trace-back stays on replay chains;
+   - no bind label within 1,136 steps;
+   - no `kJ` key;
+   - the starts do not decode.
+3. `hcan` from `decOS`: core and close canonicity of `decodeInstalledJInR`.
+4. `vOCSE` (J7c-7): the cut step for `logO_eqS` / `opnOC_mem`.
+5. Final theorem at SUV with `J7CenOpP`, `fixS3_final`, `PfVS.hvOS` / `hvIS`, `XsS`'s replay facts; post the premise
+   list with owners; show every premise satisfiable.
