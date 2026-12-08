@@ -3300,3 +3300,68 @@ sj8-g114 PASSED (1,850 source modules, AXIOMS OK 1,766 / 58,375, NONVACUITY OK 1
 1. Items 1-2 of "What remains", in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 44: `ce33038c3` + `072c14fd4` (sj8-g113); `e5906f3d5` + `bfeb393c1` (sj8-g114).
+
+## Session 45
+
+Rulings in force (coordinator, 2026-12-08): as in session 44. Main line merged at start (already up to date).
+
+### Item 3 (brief), generic layer: per-site models from disciplined anchors (gate sj8-g115)
+
+sj8-g115 PASSED (1,851 source modules; zk_sj8-g115.out SHA-256 `aeb5bb7c79bfd6f4…`): `30d8ac8d9` + root `a24c47eee`;
+`git diff` empty.
+
+* `SiteTailJ`: `pairE E s` (an extractor's transcript and bad digests); **`siteCtxOfCR_eq`** (the site context is
+  `ctxOfTB` of `pairE`); **`squeezeFreshSR_of_disc`**: `JDeployedSqueezeFreshSR` (empty collision predicate) from
+  per-site models `M c kind idx cs : OC (QB Lq) Dig (Option (Tr × Finset Dig))` with (hrun) run = `pairE (siteCR lrV2
+  (dInstS ..) (dT0R ..) c kind idx) (dSampleS ..)` (S's actual objects), (hdisc) `Disc k G 0 0` on the reached
+  counter, (hkey) site transcript key `= k`, (hbud) fewer than `2^64` queries (`len_lt_of_bounded`);
+  **`anchorTail A step g`** (an anchor model naming a transcript and a value, then a guarded number of draws):
+  `disc_anchorTail`, `anchorTail_run` (`drawTrAt`, the draws), `anchorTail_key` (`chalVec_keyJ`),
+  `anchorTail_bounded`. Every site of the 28 cursors is an anchor followed by draws; one anchor model serves all its
+  sites.
+
+### Item 3 (brief): the run key and the walk's budget (gate sj8-g116)
+
+sj8-g116 PASSED (1,853 source modules, NONVACUITY OK 1,036; zk_sj8-g116.out SHA-256 `7b8002f860ee4f97…`):
+`af7500cdb` + root `b943ac510`; `git diff` empty.
+
+* `SiteKeyJ`: `nextChainB`, **`reach_of_traceStateFromRC`**, **`reach_of_traceStateAtRC`** (every state
+  `traceStateAtRC lr` names is `TraceReachableRC`: the converse of `traceStateAtRC_of_traceReachable`),
+  **`traceStateAtRC_key`** (its transcript carries `t0.key`, through `CensusReadyRJ.stateReadyT_reachableRC`),
+  **`stateKeyS`** (at S's objects the state's transcript key is `cfg.key` at every oracle, coins and cursor, when
+  `cfg.key.isSome`: the public pin `JConfigPinsS.keySome`). Discharges the state half of `hkey`.
+* `SiteStateJ`: `stateFromTF_bounded`, `enterTF_bounded`, `emitInTF_bounded`, `emitBlkTF_bounded`,
+  **`stepJTF_bounded`** (config kept abstract; a concrete config in the unifier timed out at whnf, as the rules warn),
+  `incSB_shield` (`≤ 104,952`), `blockSB_shield` (`≤ 9,368,081`), `stateBudgetS`, `stateBudgetS_lt`.
+
+No FINDING. Hazard met: `List.Chain` / `List.chain_cons` are unknown in this Mathlib (renamed); a local Bool chain
+`nextChainB` with `decide` works.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 45 | `SiteTailJ` (250), `SiteKeyJ` (151), `SiteStateJ` (173) | 574 freshness | 5,540 freshness |
+
+### What remains for "J8 COMPLETENESS DONE"
+
+1. **`stateAtS_bounded`** (`stateAtS .. cs c` bounded by `stateBudgetS`): plane tree (`planeTreeOC_bounded`,
+   `shdP_cin_depth`), `clsStartOC_bounded`, `tableTreeOC_bounded` (`QLJInst.jTokDepth`), `startOC_bounded`
+   (`startB_shield`, `startB_const_eq`), the walk (`stateFromTF_bounded` with `stepJTF_bounded` at the honest sample's
+   rows: prove the rows fact about `sampleD` first by `unfold sampleD; exact QLJInst.jRows ..`, as
+   `QLTop.tailDOC_bounded` does; `orderedCursors.length = 28`). Then `siteAtS` := `anchorTail (obind (stateAtS .. c) F)
+   step g` with disc (`disc_stateAtS_key` + `disc_obind` + `disc_anchorTail`), run (`stateAtS_run`), key (`stateKeyS`
+   plus F's anchor keeping the state's key), bounded. Estimate 200-300 lines.
+2. **Anchor models F per cursor** (the bulk): IN-C anchors from the entered state (`jBindOps`): head base
+   (`QLInC.incHeadOps_run`, kind 5), slot cursors `inSlotCurR i` (kinds 2, 4), in-slot sumcheck points (kind 3),
+   `afterM`/`afterA`/`afterH` (kinds 0, 1), collision extractors (`inCollAtR`); block anchors (`blkSiteAR`); OUT-C
+   anchors (`outSiteCR`, from the OUT-C stage model `QLOutC`). Each needs run = the anchor function at
+   `traceStateAtRC`, Disc from the state's counter (pieces exist in FreshIncJ/FreshOpenJ/FreshSlotJ/FreshTowerJ), key,
+   Bounded. Check whether each `bad` reads `P.H` (the model's `g` must be oracle-free). Estimate 2,000-4,500 lines.
+3. **Item 4** unchanged.
+
+### Plan (after session 45)
+
+1. "What remains" items 1-3 in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 45: `30d8ac8d9` + `a24c47eee` (sj8-g115); `af7500cdb` + `b943ac510` (sj8-g116).
