@@ -3330,3 +3330,54 @@ Gate PASSED (1927 modules; out SHA-256 prefix `7d1f6afee65b43de`), commit `23ea4
 2. NoTraceC: the replay-wide query-shape invariant (session-44 plan item 2).
 3. The final theorem at SUV: `knowledgeSound_of_runSoundX` at SUV with `suv_opensOut_acc`, `extSU`, `badSUV_leS`, and
    `co` := J7b's guarded census op once gated (cenSU twin needed). Then show every premise satisfiable.
+
+## Session 47 (the coordinator's order: the widened PredW and hroot at PreOCS, NoTraceC, the cenSU twin, the final theorem at SUV; mid-session ask: a guarded hFirstJ_AS for J7b)
+
+Merged `claude/seal-j7` @ `4320ce82f` (contains `claude/seal-j7c` and `claude/seal-j7b`) and `claude/seal-j8` @
+`3120ba432`; the main line was contained. No conflict. Gate sred-g89 PASSED on the merged tree (built root imports
+`4ca6fda50`, `d083a86bf`; out SHA-256 prefix `b158d51566a16cee`).
+
+### Gated sred-g90: `PredWR.lean`, `RootFS.lean`, `CenFjSubSP.lean`, `CenFirstASG.lean` (item 1 and the ask)
+Gate PASSED (1940 modules in the axioms scope; NONVACUITY OK 1205; out SHA-256 prefix `34b3d23a4e932bd2`), commit
+`183da2edd` (`git diff` empty), root import `336eb0141` (built by the next gate).
+- `PredWR` (the single widening, ruling 14:33Z): `outOfLog`, `outOfLog_append`, `rtOf`, `rtOf_append`,
+  **`PredWR qa rt`** `:= FreshHit (digsP qa ∪ rt)`, `predW_le_predWR`, `predWR_card` (`≤ 2qa + 1`),
+  **`predWR_prob_le_256`** (`(qa + qp)(2qa + 1)/2^256`), **`predWR_units`** (`≤ qa·uJ` at `1 ≤ qa`,
+  `qa + qp ≤ 2^126`: one unit per query, constant unchanged), `rootAns_good`, **`preWC_goodR`** (`preWC_good` with
+  `hroot` discharged for ANY replay, given a reader naming `r` on every extension of the prover's log).
+- `RootFS` (`hroot` at S): the OUT-C endpoint's attachment is a pure function of the frame bytes (`rdJHeader_rest`:
+  the header reads exactly `runHeader` bytes; `rdRestore_rest` / `jDecOpens_rest`: the retained openings' remaining
+  bytes do not depend on the expansion; **`attB`**, `attB_of_endpoint`, **`attB_of_out`**); **`rootFS`**,
+  **`rootFS_of_dec`**; **`rtRootS Vs A`**; **`preWCS`**: the guarded `hPreW` at S for EVERY replay, no premise beyond
+  `A.Bounded qa`.
+- `CenFjSubSP.jointFirstBad_sub_ev_jointSP`: `jointFirstBad_sub_ev_jointS` with its replay inputs at the one oracle
+  `G` (proof verbatim; 1459 lines, a mechanical copy of a gated proof).
+- `CenFirstASG`: **`hFirstJ_ASG`** (guarded `hPreW` at `s = (A.run G).1` and `¬ PredWR`; bound unchanged on the
+  event `∧ ¬ PredWR`), **`prH_guard`** (charge `Pr[PredWR]` once), **`predWR_bind_le`**.
+
+### NoTraceC (item 2): analysis, NOT started in Lean
+- `Ks_J` accepts every key, so every replay query is decoded by `forestJ1`. `traceFirstFromSq` needs a squeeze under
+  `kJ` (none if the replay's keys differ from `kJ`: run key, tag keys; KeySepJ). `traceBindAbs` starts from ANY
+  squeeze and traces back (fuel 1136) to a `"joint-classifier-final-source-root"` absorb.
+- Non-transcript replay queries cannot decode as squeezes: a squeeze link is exactly 47 bytes (`decodeLink`: 32 + 15),
+  a salted leaf is `32 + 8·rows`, a node or frontier query 64. Prover-chosen salts make leaves decode as links, so this
+  length argument is load-bearing.
+- Transcript squeezes (run key): under `noCollB`, the trace back follows the replay's own transcript chain (the first
+  answer of a chain digest is the same question), whose absorb labels are code-fixed; none is the final-source-root
+  label (that absorb is in `bindJoint`, after OUT-C). Needs a chain invariant over `PreOCS` (template: KeysQ's `AllQ`,
+  plus the transcript link property). Estimated 1-2 sessions.
+
+### Status of the brief's items
+1. Widened PredW and `hroot` at PreOCS: DONE (g90), for every replay.
+2. NoTraceC: analysis only (above).
+3. cenSU twin: NOT started (waits on J7b's log-read census op type).
+4. Final theorem at SUV: NOT stated (co not gated). Premise list as session 46's, with `hPreW` now DISCHARGED at S
+   by `RootFS.preWCS` and `Pr[PredWR]` charged once via `CenFirstASG.prH_guard`.
+
+## Plan for the next session (replaces the session-46 plan)
+0. Root import `336eb0141` is built by the next gate.
+1. NoTraceC: (a) generic: a query whose `ldec` item is not a squeeze gives both `none`; a squeeze not under `kJ` gives
+   `traceFirstFromSq = none`; (b) `AllQ` over `PreOCS`: every non-transcript query has length `≠ 47`; (c) the transcript
+   chain invariant and the label set for `traceBindAbs`.
+2. The cenSU twin once J7b posts the log-read census op; the final theorem at SUV with `co` as a parameter; show
+   every premise satisfiable.
