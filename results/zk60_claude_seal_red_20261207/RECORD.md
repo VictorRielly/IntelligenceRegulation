@@ -2562,3 +2562,72 @@ Audit ("at S"): `bndInS` uses `sES`/`sRS cfg (icsDS hL20 cfg)`/`sIS` read at `P`
 2. The fixed part re-stated with `qRIS`, `qROS` (post the numbers).
 3. The S cover twins for (A)-(C) (extraction at `cxS`, kinds data at `lrV2`, `ClmI`/`ClmO`), then BndI/BndO at S.
 4. The final theorem at SUV with `DeployedV2V` (ii).
+
+## Session 37 (the coordinator's order: qROS and bndOutS, then the OpnIS (A)-(C) event inclusion, then fixNX_le restated, then the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g76..g78; fast-forward to `1d3fcfd84`, which already contained this branch at
+`601a3007f`); the main line was already contained. `claude/seal-j7c`, `claude/seal-j7b`, `claude/seal-j7` announced no
+new gated work since the restart (J7c's `60365d783` is the earlier `agy-j7c-g1` batch the coordinator moved the branch
+to; its fixes are J7c's first item), so they were not merged. No `agy/*` branch was announced for merge.
+
+### Gated sred-g60: `JRunSoundClosure/BndOutS.lean`, `JRunSoundClosure/FixNXS2.lean`
+
+Gate sred-g60 PASSED (NONVACUITY OK 967, AXIOMS OK 1700 modules / 57,279 declarations; output SHA-256
+`7de9ea702816755047848fcf5b8c870ae110905c1c39693f62277d15f0f5f35f`; it also built root import `e2e0e8fef` and the
+merge of `claude/seal-j8`), commit `3c04d165a` (`git diff` of both files against it empty), root import `4edfa4cc1`
+(built by the next gate).
+
+- `BndOutS` (item 1, DONE): generic **`gBlk_bounded`** (the guarded block asks at most `jcBlkOC`'s budget),
+  **`gStep_bounded`**, **`gLoop_bounded`** (`n·c`), **`sOutRepT_bounded`**; at S **`gBlkS_bounded`** (`47,742`,
+  `QCntS.qbS_eq`), `qROS := 1,353,577`, **`qROS_eq`** (`1 + 8 + 2 + 14,080 + (2 + 602) + 26·(2 + 3,328 + 47,742) + (2 +
+  11,008)`), `qROS_pre` (`qROS = QCntS.qPreS`: the twin asks what the recording pass asks), **`sOutRepTS_bounded`**
+  (every block statement, statement, default source, part, profile counts and segment list), `hlS_const`, `hqS_const`
+  (OUT-C's profile counts are statement-free, through `SBPar.jpS_const`); **`bndOutS`** (OUT-C at S, at the prover's own
+  statement): for every kind at `jsoPfI (hlS cfg s0) (hqS cfg s0) (pOS cfg)` on the code's chain and every prover `P`
+  of `qa` queries, `Pr[RunAcc at S's families read at P's statement (aF sES/sRS/sBS/sIS/sBTS/sJTS, aSg P) ∧ K.Ev
+  (P.bind (atStmt fun s => sOutRepS Lq cfg s s d0 (pOS cfg)))] ≤ bndB K qa qROS 56`. Agreement on accepted runs:
+  `OutShS.sOutRepTS_agree_traceS` on the trace of the run at the prover's statement (the trace's block parameters are
+  `jpS cfg s` and its tower `fHS cfg s`, both read at that statement: `sBS`/`sBTS` unfold to them); `hoff`:
+  `OutTwS.sOutRepTS_hoff` with `OutPadS.hP0S s0 s` and `hpsOS`. Premises `hs`, `hL`, `hhf`, `hC`, `hL20`: public.
+- `FixNXS2` (item 3, DONE): **`fixNX2_eq`**: `ocsBase + 2·12,845,060 + 14,696·40 + 32·1,353,578 + 58·4,456,452 =
+  7,459,280,830` units of `2^-128` (`+563,280` IN-C, `+3,573,504` OUT-C against `FixNXS.fixNX_eq`); **`fixNX2_le`**:
+  `≤ 2^33`, about `2^-95.20` (`log2 = 32.7964`); `fixNX2_room`: `1,130,653,762` units left; `fixNX2_qRIS` (`qRIS cfg =
+  14,695`), `fixNX2_qROS`. Not FOR VICTOR (within `2^33`).
+
+Audit ("at S"): `bndOutS` reads `sES`/`sRS cfg (icsDS hL20 cfg)`/`sBS`/`sIS`/`sBTS`/`sJTS` at `P`'s statement,
+`sOutRepS`/`sOutRepTS` at `(s, s)` (`jpS cfg s`, `decOS`, `decFrameOCA lrV2OC`, `decOutS`, `blkS`/`gBlkS` at
+`auLeaf lrV2OC.oc`, `firstOCTA lrV2OC`, `jCfgV2`), the part `pOS cfg` (S's OUT-C verifier `outcVAtR lrV2`). No v1 object.
+No premise carries a conclusion.
+
+### Item 2 (the OpnIS (A)-(C) event inclusion): inventory and plan (not started in Lean)
+
+The v1 template is `StageOpen.BndI.jso_bndI` (and `BndO.jso_bndO`): on an accepted trace, the stage prover's
+operations (`jcRep_run`), the twin's output, the profile's goodness, then the cover `AlvI.jso_coverI` (three kinds
+doomed-and-alive, or no doomed `M`/`opA` entrant) and the good case `ClmI.jso_clmI`, outside the twin's two extraction
+events (`XI`). At S every leaf-dependent step changes; available on this branch at the salted leaf: `RtIncLJ`
+(`RtIncL`, `rt_mask_trR`, `jInc_opsR`, `MaskOkL`), `PcsOkLJ` (`RtPcsL`), `AliveSJ` (`RhXOkCS`, `eb_opB_aliveS`,
+`ex_xB_aliveS`), `OpXCSJ` (`RkPcsAtL`, `jfx_inc_opXCS`), `SaltXJ.sOpenX_fail_run`, `SWExt.cxS`, `SWOpen`
+(`JcsOpenInOkG`, `StInOpenFailG`). None of `AliveI`/`AlvI`/`ClmI`/`XI` has an S twin yet. Files, in order:
+1. `OpnXS` (~400 lines): `XI` at `cxS`: `jso_xokI_A`/`_H`/`jso_xmokI`/`jso_xokEI` twins outside the salted
+   extraction event of the IN-C twin `sInRepTS` (`sOpenX_fail_run`; constant `OpenCSJ.ocs_sx_u126`, unchanged);
+2. `OpnAlS` (~600 lines): `AliveI.jso_inc_opA`/`opH`/`M`/`opX` at `RtIncL lrV2` (`rt_mask_trR`, `RtPcsL`,
+   `jfx_inc_opXCS`), `AlvI.jso_alI_*`/`jso_coverI` twins (kinds data valid at `lrV2`'s readers: `jso_DI_valid` twin);
+3. `OpnClS` (~500 lines): `ClmI.jso_clmI` twin: `JcsOpenInOkG` at `cxS`, `SWEp.endpointClaimS`;
+4. `OpnIS` (~300 lines): (A) `jcsOpenEvInG`/`JcsOpenBndInG`, (C) `jcsOpenBndInS` (kinds by `BndTwS.bndInS` at
+   `nX = 2`, extraction terms), (B) `cbInS_open_bound` (needs the census-to-`StgTrueAtC` step at `cx`: asked of J7c,
+   SWRun);
+5. OUT-C: `ClmO` twin and `jcsOpenBndOutS` by `BndOutS.bndOutS`.
+Estimate unchanged: 1,500-2,500 lines, three to four sessions.
+
+### Status of the brief's items
+
+1. `qROS`, `bndOutS`: DONE (gated).
+2. OpnIS (A)-(C): NOT started in Lean (plan above).
+3. `fixNX_le` restated: DONE (`FixNXS2.fixNX2_le`: `7,459,280,830 ≤ 2^33`, about `2^-95.20`).
+4. Final theorem at SUV: NOT started (needs 2).
+
+## Plan for the next session (replaces the session-36 plan)
+
+0. Root imports of `BndOutS`, `FixNXS2` (committed after this gate) are built by the next gate (sred-g61).
+1. Item 2 in the order above: `OpnXS`, `OpnAlS`, `OpnClS`, `OpnIS`, then OUT-C's.
+2. The final theorem at SUV with `FixNXS2.fixNX2_le`, `DeployedV2V` (ii), `bndInS`, `bndOutS`.
