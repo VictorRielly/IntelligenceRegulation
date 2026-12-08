@@ -2420,3 +2420,53 @@ anchor/plan starts do not cover the three absorbs, so MsgIn still comes from the
 3. `GdLen` at S from `gT`'s heads and the fixed counts; `MsgIn` from the terminal part's run on accepted runs.
 4. The block reader for J7-blk1 once J7b gates SBLr (its `XRFrozen` now for every prefix).
 5. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.
+
+## Session 38
+
+Merged: `claude/seal-j7c` @ `1fe8b64cd` (contains `claude/seal-red` @ `ed9e2eef2`: PredW; `claude/seal-j7b` @
+`2cd73d314`: SBLr, gated sj7b-g31; `claude/seal-j8` @ `0075d217a`: SealedFreshRJ, CompleteSVJ; J7c's SWInSE, SWOutSE,
+SWOpsOS). Clean merge. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8b1557778` | `JRunSoundClosure/BatWX.lean` | sj7-g83 PASSED (AXIOMS OK 1,913 modules / 60,334 decls, NONVACUITY OK 1,180; also built RDSe2's root import) | `f9e98117adf309dc93a9b6988e554593c75ec15dd56081549a0c3e9cc5c44153` |
+| `0ee105e9b` | root import of BatWX | built in sj7-g84 | |
+| `143ae4139` | `JRunSoundClosure/BatTwS.lean` | sj7-g84 PASSED (AXIOMS OK 1,914 modules / 60,346 decls, NONVACUITY OK 1,181) | `2ca22cad23313c00cabae84170d82b8b4a9108b820cf0bf77208337ae0e5e670` |
+| `bb9723f40` | root import of BatTwS | builds in the next gate | |
+
+### Item 1 (part): S's lookup/score/define data in `gBJS`, the fields' `hw` at S, the root map (`BatWX`)
+
+* **`AlkSk`**, **`TSk`**, **`mlkSk`**, **`F4Sk`**, **`DSk`**: block `k`'s data at `SBIc.bSS .. k` (`ev := jcsEv`,
+  `XE4Sk`): `SBFr.AlkS`, `TU1`, `SBFr.mlkS`, `(bSS ..).F4`, `SBFrR.DSF`. **`gBJSS`** := `BatWB.gBJS` at them.
+* **`hwLk_BJS`**, **`hwSc_BJS`**, **`hwRel_BJS`**: the `hw` of `SBFl.hcLk_SS`, `SBIc.hcSc_SS`, `SBFl.hcRel_SS` at S's
+  choices and `Wd := wdB gS (gBJSS ..) hi`. Fit checked: a scratch copy applied each field theorem with `(hw := ..)`
+  and all three elaborated (check sj7-c9, not committed). `M`'s is `BatWB.hwM_BJ` (no lookup data).
+* **Root map at S** (instantiates `RDSe2`'s `dT`/`dA`/`dP`, `kO`): `kOS := (cfg.pubAt sJ).blockKey`, **`hkeyS`**
+  (`cfg.key ≠ some kOS` from `cfg.hkeys`: `some jV2StageTranscript ≠ some jV1OpeningTranscript`), `stS := ForestJT.stT
+  cfg.key cfg.domain hL kOS h64`, `stS_inj`, `stS_hst`, and **`hrep_SES`**: the bundle's whole `hrep` at `vOCSE2`,
+  roots `run/tower/anchor/plan`, domains `towerDom`/`anchorDom`/`planDom`, keys `KsT cfg.key kOS`, no mask rule.
+  Remaining premises: `ℓ ≤ nE`, `ℓ ≤ nT` only.
+
+### Item 1 (part): S's tower windows (`BatTwS`)
+
+* **`gTS J ..`** (generic in the first rung): `.first := wK2 cT kT .. (csT J .. A ..) (skT J ..) εmax sHd sEnt hdw`,
+  `.bind := wK2 c key .. (bindCs J) [⟨a₁, J.R₁, J.errB⟩] εB sHdB (a₁ - 1) hdB`, `.later := wL`.
+* **`hwT_gTS`**, **`hwB_gTS`**, and at S's family **`hwT_BJS`**, **`hwB_BJS`** (`gT := gTSk ..`): `hcFirst_fldSGS`'s
+  `hwT` / `hwB` at `wdJT gS (gBJSS ..)`, the tower kinds `rfl`. (BatSZ's note stands: `hcFirst` is applied at `wdJT`
+  and moved to `wdB` by `CBSeg.evWin_bndW`.)
+
+### Not done this session (status)
+
+* `J k := jI` at S (BatSS's `jfJLG` instance per block), `hdw := rungHdG ..`, `hdB := BatSZ.hdBS ..` with
+  `BatGd.consts_S`'s constants, `A := runF Fo Sj (runP (aProj s0 A) vOCSE2) chs`; `nT`, `ℓ` (hposN) not chosen.
+* `GdLen`, `MsgIn` (item 2), the J7-blk1 block reader (item 3), the IO twin (item 4: J7b's log-read `hcIO_SS` is not
+  gated yet), "J7 HCFIRST AT S READY", J7b's block window and D fields.
+
+## Plan for the next session
+
+1. `J k := jI` at S (BatSS's `jfJLG` at `cxSR`, `jSegS cfg.key kOS n cnt m2 wB`, `b4SSw .. k`), `hdw := rungHdG ..`
+   (`.first` heads, `hshT`), `hdB := BatSZ.hdBS ..` at `BatGd.consts_S` (`hshB` = `hdBS_shape`), `A := runF Fo Sj (runP
+   (aProj s0 A) vOCSE2) chs`, `chs` the replay listing; choose `nT`, `ℓ` and post the hposN choice.
+2. `GdLen`, `MsgIn` on accepted runs from those heads.
+3. J7-blk1 block reader against SBLr (`xRFrozen_oRd` at a header absorb `p < a₁`); the block hF.
+4. IO twin once J7b gates the log-read `hcIO_SS`; then "J7 HCFIRST AT S READY"; J7b's block window and D fields.
