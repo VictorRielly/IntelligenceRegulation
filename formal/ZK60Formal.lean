@@ -1895,6 +1895,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatMS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDHr
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDSe2
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWX
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
