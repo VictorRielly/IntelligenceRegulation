@@ -2223,3 +2223,125 @@ Ruling on J7b's FINDING J7b-cen1, option (a), acknowledged: the block LATER wind
    like `.rel` if they differ); `gT k .bind := wK2 … hdBS`, `.first := wK2 … rungHdG`, `.later` at `dW := ascii
    firstOpeningProfile`, `kB := some kO` (ruling J7b-cen1 (a)); then `hwin`, `GdLen`, `MsgIn`.
 3. "J7 HCFIRST AT S READY"; then the six window fields for J7b's `vdSS3wS` and its block D fields.
+
+## Session 35
+
+Merged (no conflicts): `claude/seal-j7c` @ `30f46a030` (SWDecO, WinSOk, WinSIn, SWRbrA/B/I, WinSRb, and J8's
+BlkEncodeRJ, BlkCoverRJ through it), `claude/seal-j7b` @ `108c8aee0` (SBC0, SBLwW, SBCw, SBCo, SBCa). `claude/seal-j8`,
+`claude/seal-red`, the main line: nothing beyond those.
+
+Rulings acknowledged on the log: J7b-cen2 (no later-facts provider of mine; none of RDTr/RDSv/RDFz/RDJp/BatSO states
+`hF`, a replay tuple, `evLaterG` or `lj_dec`; any block later facts I supply take the run-pinned shape); J7c-7 (after
+J7c gates `vOCSE` and its prefix lemma, I do `hR_hd` / `hrep` / `hpfx` at `vOCSE`'s rops); J7c's IN-C reader CONFIRMED
+(`opsI o fI := ChsJ.gSq cIn ((out.1.2.2).take M)`, `M := 10 + (jIncPart (pDS cfg)).len`, consistent with
+`SBHs2.hdrLenS_eq`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `dd6398f66` | `JRunSoundClosure/RDJp.lean` | sj7-g76 PASSED (AXIOMS OK 1,870 modules / 59,573 decls, NONVACUITY OK 1,137) | `41867571cf24167842a8d27fbd37986eadba132c591861722c5ca8b127dc5bff` |
+| `bff079a9e` | root import of RDJp | built in sj7-g77 | |
+| `c3452fbda` | `JRunSoundClosure/RDRn.lean` | sj7-g77 PASSED (AXIOMS OK 1,871 modules / 59,594 decls, NONVACUITY OK 1,138; also built RDJp's root import) | `6da914012922d4976cc84648ba049dc673a7733ae72285983c4d2b9ab26dc3a9` |
+| `0762ca9ef` | root import of RDRn | builds in the next gate | |
+
+### Item 1 DONE: `hsE` by `rfl` (`RDJp`, gated sj7-g76)
+
+`hsE_SS` (at `b4SS`), `hsE_SSw` (at `b4SSw`), `hsE_SSwF` (at the acceptance's parameters `{ (b4SSw .. k).jp with first
+:= fR }`), with `hP_SSwF`, `hsA_SSwF`, `hsH_SSwF`: all `rfl`, checked in Lean (5 s).
+
+The acceptance `evFirstG` gives is at `jcJpH (b4 k).jp fH G` (first rung replaced), while `FstBatS` / `BindHdZ` read
+`pr : JMProf (b4 k).jp`. Bridge: **`bi4F`** (instance with first rung replaced; `bi4F_*` all `rfl`), **`vSJ_congr`**,
+**`aM_congr`**, **`i0J_congr`** (read `J` only via `P`, `srcA`, `srcH`; `pr` only via `S`, `hdrLen`), **`bindHdZ_tr`**
+(moves `BatGd.bindHdZ_SA`'s conclusion to `(b4SSw k)` and its own `pr`), **`fstHdr_SS`** (`RDFz.fstHdr_SA` at
+`b4SSw .. k`, `hA`/`hP`/`hsA`/`hsH`/`hsE` discharged, conclusions at `prMS cfg sJ k hkb (b4SSw .. k).jp rfl`).
+
+### Item 2 (part): run conjuncts (`RDRn`, gated sj7-g77)
+
+* **`blkTr_ctrG`** (counter `cM + (2S + 67) + wT`), **`blkTr_ctrS`**: at S's profile and `wT = 156` the counter is
+  **`cntBS cfg k = inSq + 1091·(k + 1)`**: `FstBatS`'s counter conjunct at `P.cnt := cntBS cfg k`;
+* **`keyS`**: `cfg.key = some pk` (`cfg.hkeys.key`);
+* **`rungD`**, **`rungD_dec`**: choose `o.rung := rungD C.later (expand o.aRoot o.hRoot) o.jo.1.2 d`; the decode
+  conjunct then holds;
+* **`idx_len`**, **`rung_shapeR`**: on the accepting `towerVerifyG` (all inputs of `BatRA.win_execFR`) the rung has
+  `P.G.k` rounds and EXACTLY `P.G.a.checks` columns (power-of-two bound `2^codeLog`); **`wB_of_shape`**,
+  **`n2J_of_shape`**, **`wB_S`**: `P.wB = 551` (`275` checks) and `n2J P o = 3 + 2k + 1 + m2` are CONSTANTS, so
+  `a₃ := 9 + n2J P o + 551` is a fixed parameter (no finding).
+
+## Plan for the next session
+
+1. **`runC_S`** (compose, new file): at S's acceptance `hw : JAccWG LC cfg.key cfg.domain { (b4SSw .. k).jp with
+   first := fHS cfg sJ (liftH G) } ..`: (a) `srcE_acc`: `srcEval acc.claims.a acc.claims.h logupSumClaim = some sc`
+   (destructure as `BatRA.jAccWG_tvR`: `towerStepG`, `splitLast_concat`, `balanceOk`, the `srcEval` bind); (b)
+   `jAccWG_tvR` at `Jp := (b4SSw .. k).jp`, `f := fHS ..`, `src := sc`, `expand := firstDecodeR lrV2 (liftH G) tags
+   Gf`, `Gf := blockFirstGeometry kO n` (`hf` by `rfl` through `SBBr.firstS`), `hPm := SBHs2.prS_hPm`, `hd1` from
+   `goodS_acc`'s `CoreShape` + `SBPar.jpS_hgeom`, `htg`/`hcf` `rfl` (`b4SSw_hTgs`, `SBPar` `jpS` cfg); (c)
+   `rung_shapeR` at `P := jSegS cfg.key kO n (cntBS cfg k) m2 551`, `hsq := blkTr_ctrS` (with `GoodOJ`'s `sqN`,
+   `RunHdJ.goodOJ_hsh`), `hdec := rungD_dec`, `hpk := keyS`, `hwT` from `RDSv`'s `156`; conclude `FstBatS`'s
+   `mapShieldClaims = some o.src`, decode, counter, `wB`, `pk`, `slotShape` conjuncts at `o := ⟨run, roots, values, src
+   := sc, rung := rungD ..⟩`.
+2. `gBJS` (`BatWn.gRunS` at `SBFrR.DSF`, `jpos := 9`, IO vs `SBIf.ioSchS`, `.later` at `dW := ascii
+   firstOpeningProfile`, `kB := some kO`), `hwin`, `GdLen`, `MsgIn`; `hop`/`hhd` of `fstHdr_SS` are its value equations.
+3. After J7c gates `vOCSE`: `hR_hd` / `hrep` / `hpfx` at `vOCSE`'s rops.
+4. "J7 HCFIRST AT S READY"; the six block window fields for J7b's `vdSS3wS` and its D fields.
+
+## Session 36
+
+Merged: `claude/seal-red` @ `8da30682a` (PfVS, OpnAlOS, OpnClOS, OpnOXS, OpnOutBS), `claude/seal-j7c` @ `c17797548`
+(SWInBd), `claude/seal-j8` @ `98d156335` (OutDetSJ, OutSlotCoverRJ, OutOpenRJ, OutCollRJ; only the root-import lines
+conflicted, both sides kept). `claude/seal-j7b`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `0629e607f` | `JRunSoundClosure/RDRc.lean` | sj7-g78 PASSED (AXIOMS OK 1,885 modules / 59,839 decls, NONVACUITY OK 1,152) | `5946d5ad78da7a21cbeb056fa199fbf42f3dd94acdb984dfba6dd173e20d361f` |
+| `65423803e` | root import of RDRc | built in sj7-g79 | |
+| `662fde8b4` | `JRunSoundClosure/BatMS.lean` | sj7-g79 PASSED (AXIOMS OK 1,886 modules / 59,852 decls, NONVACUITY OK 1,153; also built RDRc's root import) | `911e4381864b9e64945368dad30d76ab273f6af408b4f79858195bd0393d5cbf` |
+| `656fd55e6` | root import of BatMS | builds in the next gate | |
+
+### Item 1 DONE: `runC_S` (`RDRc`, gated sj7-g78)
+
+* **`srcE_acc`** (generic): on every `JAccWG`, `J.srcEval acc.claims.a acc.claims.h J.P.logupSumClaim = some sc`.
+* **`expS tags Gf : FirstExpandOC L`**: `expandH H = firstDecodeR lrV2 H tags Gf` (what `SBBr.firstS` installs), run
+  `firstDecodeOC lrV2OC`, budget `firstWB`. This is the `E` of `FstBatS` at S (`fR scJ = firstBlockR … (E.expandH
+  (liftH G))` holds by `rfl` with `fR := fHS cfg sJ (liftH G)`).
+* **`oRC jo acc pv sc ex d : JHd`**: the run header (roots, acceptance values, `src := sc`, `rung := RDRn.rungD laterV2
+  (ex aR hR) jo.1.2 d`; previous digests `pv` free).
+* **`runC_G`** (generic `BlkInst4` with value equations `hA hP hsE htg hcf`; proof through `bi4F` so no defeq check
+  touches S's concrete instance: a first attempt directly at `b4SSw` hit maximum recursion on `GoodOJ.2.1`) and
+  **`runC_S`** (at `SBLs.b4SSw .. k`, all value equations by `rfl` / `b4SSw_run` / `b4SSw_srcEval` / `b4SSw_hTgs`):
+  from the acceptance at `{ (b4SSw .. k).jp with first := fHS cfg sJ (liftH G) }`, at `P := jSegS cfg.key kO n (cntBS
+  cfg k) m2 551`, `pr := prMS cfg sJ k hkb (b4SSw .. k).jp rfl`: ∃ `sc`, `mapShieldClaims … = some sc`, `srcEval … =
+  some sc`, the first-rung equation, `hd1`, `wT = |va| + |vh|`, `key = some pk`, the block counter `= cnt`, the decode
+  conjunct, `wB = 1 + 2|cols|`, `n2J = 3 + 2k + 1 + m2`. Every input of `RDRn.rung_shapeR` (`jAccWG_tvR`, `blkTr_ctrS`,
+  `rungD_dec`, `keyS`, `bat_len_shield`, `goodS_acc`) discharged; the remaining premises are the pass's standing facts.
+
+### Findings this session
+
+* **FINDING J7-blk1** (coordinator's J7b-cen3 check): the BLOCK later facts have the census defect (hts/hcx need the
+  first rung's weighted terms, whose draws `ws` bindBlock makes on the run transcript; the `.later` window's child
+  chain gets only the anchor digest and `tgt`). RULED (a), split accepted: J7b builds the generic log-read twins and
+  posts the reader interface; J7 supplies the block reader (ws from the bind window's 156 squeezes, BatSZ/BatFz; source
+  terms from the run's accepted claims) and the block twin of `hcLater_jBSW`'s `hF` instance.
+* **FINDING J7-io1** (posted 13:39Z, ruling pending): `SBIf.hcIO_SS`'s `hw : ∀ k G, IsBUWinRB … (ioSchS … k G) … Wd
+  …` is unsatisfiable for a fixed `Wd` (ioSchS's `bIn`/`bOut` read the fourth cut and root bytes at `G`; `St_eq` pins
+  the window's state as a function of the log). Recommended (a): a log-read IO schedule (Sc pattern,
+  `blockSchedXR4 … F4`), J7b's statement, J7's twin window.
+* Own observation (no premise affected): `BatWn.gRunS`'s `.m` is v1's `WdRunJ.wM` (`WinM.mCs` at v1's extractor),
+  while `SBFm.hcM_SS` needs `SBMw.mCsG … (cxS …)`; `BatMS` below supplies the salted `M` window.
+
+### Item 2 (part): `BatMS` (gated sj7-g79)
+
+* **`wMS`**, **`wMS_is`**, **`wMS_ok`**: `M`'s window at any extractor `cx` (twins of `wM`, `wM_is`, `wM_ok`, via
+  `SBMw.mFactsG`, `mW_winG`, `mStab0G`).
+* **`gRunSM`** (twin of `gRunS` with `.m := wMS … cx`, `.io := wIO` a parameter until J7-io1 is ruled),
+  `gRunSM_m`, `gRunSM_rel`, `gRunSM_root`, `gRunSM_ok`.
+
+## Plan for the next session
+
+1. Merge `claude/seal-j7c` (vOCSE, SWPassE @ `9f107f12f` / `4185be322` if not yet in). Item 3: `hR_hd` / `hrep` /
+   `hpfx` at `vOCSE`'s `rops := SWPassE.ropsS` (`ropsS_outE`, `vOCSE_run`, `vOCSE_log`, `vOCSE_tr`; `nE` covering
+   `|opsE|` at S).
+2. `gBJS k := gRunSM … (cxS cfg.P₀.stageTag Lq h64) (prMS cfg sJ k k.2 (jpS cfg sJ k) rfl) cfg.key … (DSF …) wIO
+   (gT k)` with `jpos := 9`, `F4 := (bSS … k).F4`, `Alk/T/mlk := SBFr.AlkS / TU1 / mlkS`; check each kind against
+   `hcM_SS` (sI `hdrLenS + 8`), `hcLk_SS`, `hcSc_SS`, `hcRel_SS` (`wdOf` transfer lemmas). `.io` after J7-io1.
+3. `hwin`, `GdLen`, `MsgIn` (never discharged, v1 included; they need the `.first` window `wK2 … rungHdG` at `jSegS`).
+4. The block reader for J7-blk1 once J7b posts the reader interface.
+5. "J7 HCFIRST AT S READY"; J7b's six block window fields and block D fields.

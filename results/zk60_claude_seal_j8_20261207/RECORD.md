@@ -2671,3 +2671,85 @@ twin), the writer (`OutRetainedHonest`, `OutValidateHonest`) at `packOutR lr`, a
 2. b4 rest: `OutBodyQ`/`outBodyQ_R_iff`, `HonestOutDetR` + `_S`; slot-level OUT-C cover; collision family; opening
    cover; writer and attachment at lr; `outc_cover_of_detOkR`.
 3. Admissible token, SV assembly (unchanged).
+
+## Session 38
+
+Main line merged at start (already up to date). Disk about 340 GiB free; every build, check and gate ran normally.
+
+### b3 (d)-(e): the block writer and the block cover (gate sj8-g96) — b3 DONE
+
+sj8-g96 PASSED (1,819 source modules, AXIOMS OK 1,735 / 57,750, NONVACUITY OK 1,002; zk_sj8-g96.out SHA-256
+`5d5b1070f5522600…`). `1487b568b` + root `33818a556`; `git diff` empty.
+
+`BlkEncodeRJ` (361, unchanged from session 37) and `BlkCoverRJ` (265; two proof fixes against the draft: a
+no-progress `dsimp`, and the tower equation closed by `rw [← he]; exact hTS`). **`blk_cover_of_detOkR`**: at a
+reachable block state of `shieldPlanRC lr` whose step refuses, a site of `BlkSitesRJ.blkSiteAR lr` fires; premises
+`ShieldU1Run`, `StateReady`, `TraceReachableRC lr`, `HonestBlkDetR lr` (holds at S), `BlkFactsR lr` (holds at S).
+
+### b4 (a)-(b): OUT-C sites, record bridge, helpers (gate sj8-g97)
+
+sj8-g97 PASSED (1,822 source modules, AXIOMS OK 1,738 / 57,821, NONVACUITY OK 1,005; SHA-256 `51cbb5398b11ab23…`).
+`e3af4316e` + root `cd463e4d0`; `git diff` empty. `OutSitesRJ` (220; lemma renamed `outCSiteExtractorR_bound_le`),
+`OutSwapRJ` (172), `OutCoverHelpRJ` (329), as drafted in session 37.
+
+### b4 (c)-(e): the OUT-C clause, slot loop and openings at lr (gate sj8-g98)
+
+sj8-g98 PASSED (1,825 source modules, AXIOMS OK 1,741 / 57,870, NONVACUITY OK 1,008; SHA-256 `8234bd388e42959e…`).
+`2f127a4a9` + root `9f6f26989`; `git diff` empty.
+
+* `OutDetSJ` (255): `OutBodyQ H lay s hd pairs census Q e D` (`hOutDet`'s body with the record, row width and slot
+  data abstracted), **`outBodyQ_swap`** (symbolic), **`outBodyQ_R_iff`** (rule-`lr` body = v1's at the same head, via
+  `outBpR_swap` / `outSlotGen_swap`, no cross-record defeq), **`HonestOutDetR lr P t0 s`**, `outBodyV_fromAdmissible`
+  (v1's head-generic clause lemmas), **`honestOutDetR_S`** (HOLDS at `dInstS` / `dSampleS` / `lrV2`, any start; no
+  premise beyond run shape).
+* `OutSlotCoverRJ` (502): `outAtLogR_swap`, `outcDefine_refuses_sitesR`, `slotShape_e_bound_outCR`, `outcNz_ltR`,
+  `outc_sel_claims_okR`, `out_loopErr_checksR`, `out_loopErr_none_coverR`, `out_loopErr_some_coverR`,
+  **`out_loopErr_coverR`** (premises `StateReady`, `traceStateAtRC lr`, `HonestOutDetR lr`, off the `α` guard).
+* `OutOpenRJ` (282): `outVR_maskVerify` / `outVR_pcsVerify_a/h`, `out_head_mR/aR/hR`, `outOpen_*R`,
+  **`HonestOutDataR lr P s`** (OUT-C tables, rows at the rule-`lr` record, mask / column honesty),
+  **`honestOutDataR_S`** (HOLDS at S, no premise), **`out_openM_A_H_coverR`** (honest openings accepted by
+  `maskFieldR_of_prove` / `pcsAtR_of_prove`, never through `checkOpening`).
+
+### b4 (f): the OUT-C collision family at lr (gate sj8-g99)
+
+sj8-g99 PASSED (1,826 source modules, AXIOMS OK 1,742 / 57,888, NONVACUITY OK 1,009; SHA-256 `753c71d3107124e0…`).
+`9d59c411f` + root `1a8ce2e5a`; `git diff` empty.
+
+`OutCollRJ` (202): `outHeadR`, `outCollAtR`, **`outSiteCR`** (the OUT-C family at rule `lr`: `outCSiteExtractorR`
+with kind-1 indices `24002 + q`, `q < 130`, replaced by the collision sites of `CollSiteJ.specOut`, as v1's
+`CollFireJ.siteExtractorC` at `.outC`), `outSiteCR_bound_le`, `outOld_not_firesR`, `outFiresCR`, `outc_mainR`,
+`outColl_firesR`, **`outColl_coverR`**.
+
+Premise classification so far for the OUT-C cover at S: `StateReady` / `traceStateAtRC` (reachability, discharged by
+the assembly), `HonestOutDetR lrV2` (holds at S: `honestOutDetR_S`), `HonestOutDataR lrV2` (holds at S:
+`honestOutDataR_S`). No privacy-lane premise. Completeness constant unchanged (`≤ 2^-40`).
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 38 | `BlkEncodeRJ` (361), `BlkCoverRJ` (265), `OutSitesRJ` (220), `OutSwapRJ` (172), `OutCoverHelpRJ` (329), `OutSlotCoverRJ` (502), `OutOpenRJ` (282), `OutCollRJ` (202); S's: `OutDetSJ` (255) | 2,333 twin (+255 S) | 12,454 twin / 13,726 with S's |
+
+### Plan (after session 38)
+
+1. b4 rest (about 900-1,200 lines):
+   (g) the writer at lr: `outc_validate_okR` (port of `OutValidateHonest.outc_validate_ok` with `endpointFromR lr`,
+       `OpenerLawsRJ.maskFromR_laws` / `pcsFromR_laws`; private helpers by `open private`),
+       `encodeInstalledJOutR_total` (twin of `OutEncodeHonest.encodeInstalledJOut_total` at `packOutR lr`, with an
+       `OutRetainedR` over `InTreeRJ.ConsistentTreeR`, as `InEncodeRJ.encodeInstalledJInR_total`), `outc_encode_okR`
+       and `outc_encode_ok_attachedR` (bytes from `produceJointTowerR lr`; needs a twin of
+       `OutEncodeHonest.produceJointTower_verified` / `jointBytes_length` at `jointVerifyXR lr`).
+   (h) the attachment at lr: `outc_source_of_reachableR` (induction over `TraceReachableRC`: start through
+       `Bookends.sealJSource_reads_filled` at `algorithmsR lr`, steps through a new `planStepR` seal-keeping lemma using
+       `Bookends.enterJIn_cuts`, the explicit `emitBlockR` state and `StepReadyRJ.writeJOutFrameR_cuts`); the joint
+       tower from `TowerOkR.towerOkJK_holdsR` (`.joint`) with `ClaimsRJ.JointClaimsJR` (holds at S via
+       `towerClaimsTJR_dSampleS`), `CensusTrueJ` at the state (`censusTrue_dSampleS`), and joint coins (a
+       `dSampleS` twin of `SampledCoinsJ.dSample_jointTowerCoins`); then a twin of
+       `OutEncodeHonest.attach_iff_produce` at `attachVerifiedR lr`.
+   (i) `OutCoverGCRJ`: `emitJOutR_refuses_of_ready` (from `StepReadyRJ.emitJOutR_local` / `writeJOutFrameR_cuts`),
+       `out_ownedOk_coverR` (with `outColl_coverR`, `out_openM_A_H_coverR`), `out_outOk_extractR`,
+       **`outc_cover_of_detOkR`** (conclusion: a site of `OutCollRJ.outSiteCR lr` fires).
+2. Admissible token, SV assembly (unchanged).
+- Session 38: `1487b568b` + `33818a556` (sj8-g96); `e3af4316e` + `cd463e4d0` (sj8-g97); `2f127a4a9` + `9f6f26989`
+  (sj8-g98); `9d59c411f` + `1a8ce2e5a` (sj8-g99).
+- Drafts for (g): `drafts_s38/OutValidateR_draft.lean` (unchecked port of `outc_validate_ok`, outside `formal/`).
