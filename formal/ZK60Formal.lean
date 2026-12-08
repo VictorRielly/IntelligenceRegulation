@@ -1112,6 +1112,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTop
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTopB
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedConstsJ
 import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Inst
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2V
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
@@ -1710,6 +1711,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OutAgS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OutCntS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OutAgTS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OutShS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OutPadS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BndTwS
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkBalTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointRecTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointSiteTrueJ
