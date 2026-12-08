@@ -1811,3 +1811,61 @@ Replied to J7c's `IsStSDWin` question (log 08:41:57Z): shape confirmed; `WfS` re
 3. `BatFstG`/`BatFldG`/`BatFldS`/`BatFldSG` twins with `Z`, instantiated at `b4SSw` with `RD := jcRJS ..`; satisfiable
    instance of every remaining premise; post "J7 HCFIRST AT S READY".
 4. Window system (hroot, he, hround, hstab, hdis, hRw, hRbud, hcovL at `WfS`; tower kinds' `WinOK`; `IsStSDWin` for J7c).
+
+## Session 28
+
+Merged (no conflicts, no existing Lean file changed): `claude/seal-red` @ `a60bd9c9b` (OpnXS, FixNXS3, OpnDS, OpnIcS,
+OpnCvS), `claude/seal-j7b` @ `bc3d2b75f` (SBHs, SBHs2, SBFm, SBHg), `claude/seal-j7c` @ `f412fe533` (SWNum, SWInCS,
+SWInCL), `claude/seal-j8` @ `f96b0826e` (TraceStateRJ, InSitesRJ, the b1 (c)-(d) modules, InCoverHelpRJ).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4cfbe0955` | `JRunSoundClosure/BatSP`, `BatSV`, `BatSC`, `BatSH`, `BatSB`, `BatST` | sj7-g59 PASSED (AXIOMS OK 1,760 modules / 57,893 decls, NONVACUITY OK 1,027) | `3a1f095e3079e40bf5a72d9446e99bac8e5ee6713ec27e9bcfb266fd060c17ac` |
+| `a302fd2b5` | root imports of the six files above | built in sj7-g59 | |
+| `e4c12db12` | `JRunSoundClosure/BatSD`, `BatSF1`, `BatSF`, `BatSS` | sj7-g60 PASSED (AXIOMS OK 1,776 modules / 58,157 decls, NONVACUITY OK 1,043) | `31808bd688770143e64f9e74fab43e74fd30fd71fa18f0a1a3d758d42b3c9654` |
+| `768a1c008` | root imports of the four files above | built in sj7-g60 | |
+
+### Item 1 (done): the BAT member at S's actual objects (`batTow_JGS`)
+
+The v1 chain under `BatTwG.batTow_JG` was twinned file by file; every v1 object on the path is replaced by S's:
+
+* `BatSP`: `jPk_lsc`, `jPkR_lsc` (the balance claim of `jPkR lr` is `jPk`'s, both `logupSumW16 c0`, never a closing
+  `rfl`), `towerClaims_lsc`, `CfJ_lsc`, `vfJ_lsc` (the first rung reads its block parameters only through the balance
+  claim), `jPkR_tower_alS` (alignment at `jPkR lr`, from `jPkR_logCols`, `jPkR_defineV1`).
+* `BatSV`: `oldColsR_fst/at`, `hgp_of_oldColsR`, `authR_len`; the salted verifier part `fvOpsS`, `sChk`,
+  **`firstVJS`** (decode, then the salted checks under `encS .a nA` / `encS .h nH`), `firstVJS_bounded`
+  (`E.q + n(dA+1) + n(dH+1)`), **`firstVJS_q`** (at every leaf rule).
+* `BatSC`: **`jfIG`** (`jfI` at the generic extractor), `jfJLG_C`, **`jfJLG_lsc`**, `hTt_JG`, **`hFU_authS`** (outside
+  `EvFirstAHS` at `cxSR`, from `BatRX.vxSR_folded_of_auth`), `gYP_w2AS`, `hrecv_goodAS` (at `Vw2AS`).
+* `BatSH` (generated from `HalJ`): `jfJLG_hWA`, `batFin_JAG`, `batAlive_JAG`; `BatSB` (from `BatAlCt`):
+  `batAlive_CtG`.
+* `BatST`: `oldColsR_length`, `replay_valsR`, **`TowVR lr`** (`TowV` at `oldColsR lr`), **`batTow_JGS`**
+  (`BatZT.batTow_JGZ` with `hP : Jp.P = jPkR lrV2 ..`, `hsrc`/`hnw` at `Jp.P`, `hPm` at `maskFieldR lrV2`, `hf` at
+  `firstBlockR lrV2`, `hW2 : W2GoodAS`, lane bounds `32 + 8·lanes ≤ L`, `hTow` at `TowVR lrV2`, side event
+  `EvFirstAHS .. (firstVJS ..)`; W2 through `SBBg.jAccWG_w2AS`).
+
+### Item 2 (done, gate sj7-g60): the field files at S's objects
+
+* `BatSD`: **`hcFirst_jBXZ`** (`BatRD.hcFirst_jBX` with `BindHdZ`, as `BatZD` did for v1).
+* `BatSF1`: **`hbat_jBFS`** (`BatZF1.hbat_jBFGZ` at S's objects; bind data frozen by `BatRJ.hdat_forestG` at `cxSR`).
+* `BatSF`: **`FstBatS`** (S's per-oracle data; `hLa`/`hLh` are parameters because `EvFirstAHS` needs their proofs),
+  **`hcFirst_fldGS`** (renamed from `hcFirst_fldS`: that name exists in `BatFldS`) at `jfJLG (cxSR ..) .. (b4 k).jp.P`;
+  the BAT member's `jfIG` is moved to the block's own first rung by `rw [hPeq, jfJLG_lsc ..]`.
+* `BatSS`: **`hcFirst_fldSS`**, **`hcFirst_fldSGS`** (S's families, `LC := laterChainR lrV2`, the guarded form of
+  `J7DataTQS.hcFirst`).
+
+### Not yet done (honest status)
+
+* "J7 HCFIRST AT S READY" is NOT posted: the remaining premises of `hcFirst_fldSGS` at `b4 := b4SSw ..` are not yet
+  shown satisfiable. Open: the windows `hwT`/`hwB` and head shapes (window system), `hwin`/`chs`, `hcode` (the code
+  tie; `jL.enc` does not read the extractor), `htie` (from `BatRS.jcRJS_tie` once `b4SSw`'s `RD := jcRJS ..`),
+  `hn'`, `hgl`, `hbh` (`BatZJ.zJ_ok`), `hmsg`, and `FstBatS` per oracle (from the acceptance, `evFirstG` and
+  `X0 := EvFirstAHS ..`), including `hTow` (`TowVR lrV2 → TowHd`, J8's tower listings).
+* Window system (item 3 of the brief): not started this session.
+
+## Plan for the next session
+
+1. Satisfiable instance of every remaining premise of `hcFirst_fldSGS` at `b4SSw` (list above), then post
+   "J7 HCFIRST AT S READY".
+2. Window system: generic lemmas at `WfS` (hroot, he, hround, hstab, hdis, hRw, hRbud, hcovL), the tower kinds'
+   `WinOK`, `IsStSDWin` for J7c, and J7b's D fields (log 08:43Z).
