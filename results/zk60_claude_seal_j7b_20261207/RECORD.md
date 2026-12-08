@@ -1361,3 +1361,63 @@ instance by `hX_fin`. Note: its docstring carries a timestamp (as do the older g
 3. `hPreK`/`hPreT` from the reduction lane's key clause at `PreOCS` (in progress there; `NoTrJk.keySepJS` gated).
 4. IO window check: J7c's `SWIoE.hcIO_SE` / `hcIO_SE2F` (posted) against J7's `BatIo` once J7 re-posts it.
 5. J7 instantiates `SBLwG.hcLater_jBSPG` / `tsFrozenG_oRd` with the block anchor reader; answer its questions.
+
+## Session 22 (2026-12-08)
+
+Merged `claude/seal-red` @ `0736bc7e5`, `claude/seal-j7c` @ `908a842bf`, `claude/seal-j7` @ `2395deb75`
+(`claude/seal-j8` @ `f38f5f4bb` already in); root-import conflicts kept both sides, no duplicate, every imported file
+exists (2,047 imports); no existing Lean file changed.
+
+### FINDING J7b-hd1 (posted 16:14:53Z; ruling option (a), 16:16Z)
+
+`co.hFCen` (SBCz.J7CenOpZ) was not satisfiable for ANY heads function: `LaterChainFactsG.hτC` equates the window
+heads' chain with `τ = pre ++ K2 ++ K3 ++ KB ++ ZZ`, and `K2`'s steps (`lStps`, `lt3Stps`) absorb `fpB [ptarget2]`
+(the fold result from the drawn `ε`) and the drawn positions in `gens2`. The heads are a function of the window
+computation's output `(A.bind (RbC ..)).run G`, and `RbC` stops at the anchor, so no output determines those
+messages. Ruling (a): the census replay also runs and RECORDS the joint later verification; `hdCen` := guarded lifted
+step heads of the recorded census ops; the replay's chain-step queries are freed by `rep` (the same one-chain
+listing), Merkle/leaf queries are non-links (keys ≠ `some kJ`); `B ≤ 2·19·capLJ ≤ 2^25`, `bV` inside the `2^26`
+room; constant unchanged. Option (b) (adaptive forest) declined.
+
+Route posted (16:16:14Z) after the coordinator's check-first: no existing recording pass runs the joint verification
+(`SBHBr.vOCS` = `vSingOCT`: IN, block frames with tower records, OUT-C decode; `SWPassE.vOCSE`: + run-chain replay;
+`RDSe2.vOCSE2`: + block tower records under `some kO`). Reusable: `TwRung.jcLaterChainOCT` (recording later chain,
+value `laterChainR lrV2` at `auLeaf (lrV2OC).oc`, `SBAuS.laterChainA_run`), the `TwPrim` recording primitives, the
+non-recording joint first rung `CenFjOCSJ.firstJointOCA`. New: a recording twin `firstJointOCAT` with its `prj`
+lemma, `RbC2`, its bound, the co twin with `rep`, `hpos` on the extension, heads, `hFCen`.
+
+### Item 1 (head-independent part): `SBWz`
+
+`ljZ_ns`, `ljZ_rounds` (19 rounds at J), `ljZ_eps`, `potSk_ljZ_le`; **`wCenZ`** (wK2 at `ljCsFLG`), **`wCenZ_is`**
+(`hwinCen`), **`wCenZ_heads`** (`hchsCen` at `CenWinJ.chsCenJ`; `hℓCen`/`hnVCen` by `chsCenJ_len`/`chsCenJ_fLen`),
+`sum_le_len`, **`wCenZ_bndL`** (any listing ≤ `|l|·bCenJ`), **`wCenZ_bnd`** (`hBCen`), **`wCenZ_bnd2`** (two listings ≤
+`2·bCenJ`), **`hBle2_J`** (`2·bCenJ s2J s3J εmax ≤ bLJ·u` for `εmax ≤ capLJ·u`: 31,591,338 ≤ 33,554,432),
+`hnV62_of`.
+
+### Item 4 (IO window check): NO FINDING
+
+`SWIoE.hcIO_SE2F.hw` is `BatIo.hwIO_BJ`'s conclusion at `Ap := ApSE2 ..`, `fk k := fOutT o0 k.1`,
+`sx k := ioSqS Lq cfg sJ U xJ RD hs hL k.1 k.2`, `sk k := fun _ => sqSk (sx k)`, `εmax k := scEps 1`,
+`Wd := wdB gS (gBJS .. (wIOS .. sx) gT) hi` (same profile, key, offsets, start `hdrLen + posH + 1`, root, cap 1);
+textual check, not type-checked.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `639e8f99d`, `8a1997d72`, `9eba1a269` | merges | root-import conflicts kept both sides | |
+| `75f980f0e` | `JRunSoundClosure/SBWz.lean` | sj7b-g47 PASSED (2,102 source modules; AXIOMS OK 2,018 / 62,087; NONVACUITY OK 1,285; also built SBLwG's root `de9343286`) | `9cdc9664aaf4e2e5a2c9df3e1ddbc1e32ede4ff119b449dd9b7426f1b1aad9fe` |
+| `7a33c18be` | root import of `SBWz` | builds in the next gate (sj7b-g48) | |
+
+## Plan for the next session (ruling (a) on J7b-hd1)
+
+1. `SBFjT`: recording twin `firstJointOCAT` of `CenFjOCSJ.firstJointOCA` from `TwPrim` (`wOGuard`, `wOps`,
+   `jcDrawFieldOCT`, `jcFoldRoundsOCT`, `jcChIdxOCT`, `jcDrawsOCT`), `prj_firstJointOCAT` (= `firstJointOCA`, so
+   `firstJointOCA_run` / `_bounded` carry over).
+2. `SBRb2`: `RbC2 := RbC`, then on `some` the recording joint verification (`firstJointOCAT`, then
+   `TwRung.jcLaterChainOCT (auLeaf (lrV2OC).oc) .. ⟨s2J, s3J, sBJ⟩`); output = RbC's plus the record; bound
+   `qPre + 1200 + 7500 + later chain's` (check `≤ 2^26` with `qPre ≤ 2^25`).
+3. Heads: `hdCen` := `BatSZ.hdBS`-pattern guarded lifted step heads of (child header ops ++ record) under
+   `some kJ`; `hshCen`, `hhbCen` by construction; `a2 .. aP` from the joint geometry (`SBOf.offsets_of_pin`).
+4. co twin `J7CenOpZ2` (Rb := RbC2, rep G := `chsCenJ .. ((A.bind RbC2).run G)`, `hB` via `SBWz.wCenZ_bnd2`,
+   `hBle` via `SBWz.hBle2_J`), its bound (same RHS), `hpos` on the extension (chain steps: RepAt; Merkle/leaf:
+   non-links by `NoTrJk.keySepJS`), `hrep`.
+5. `hFCen` outside `XcZ` at the recorded heads (`hτC` from the record; `ancTs` on the cut).
