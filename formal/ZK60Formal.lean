@@ -1994,3 +1994,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeStepJ
 import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeTraceJ
 import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeStateSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshTreeJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshStepJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshStartJ
