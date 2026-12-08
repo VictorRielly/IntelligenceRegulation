@@ -2828,3 +2828,68 @@ normalized comparison), so `BatIo.hwIO_BJ` still fits. The ApSE2 twin of `hcIO_S
 2. Instantiate `hcFirst_SGL` at the final instance (vOCSE2, ApSE2, aProj s0 A, gS := SWDry.gSS gc) and post READY.
 3. Block reader `childXH` and block `hF` on `LaterFactsESG`; J7b's block window and D fields.
 4. M2: re-check `hwIO_BJ` against the ApSE2 twin of `hcIO_SS4` when J7c posts it.
+
+## Session 45
+
+Merged: `claude/seal-red` @ `0736bc7e5` (NoTrD, CenFirstASE, RootPw sred-g96; NoTrJk, NoTrM sred-g97; it carries
+`claude/seal-j7b` @ `f05646a4f`: SBXo sj7b-g43). Only the root-import lines conflicted; both sides kept, the duplicate
+`SBPw` line dropped. The main line: nothing new. `claude/seal-j7c` (SWRtA/SWRtS/SWIoE sj7c-g45, SWVdE sj7c-g46) and
+J7b's `SBUz`/`SBCz` (sj7b-g44) are NOT merged yet (posted after the session's merge; merge next session).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `d8facb5c9` | `JRunSoundClosure/BatKP.lean`, `JRunSoundClosure/BatRecR.lean` | sj7-g95 PASSED (AXIOMS OK; NONVACUITY OK; also built BatHcS root `c45d69ced`) | `372694521333be1b48ead86831db85a60c48051b24cb00a954f8d67af3ffdb93` |
+| `e22cba675` | root imports of BatKP, BatRecR | built in sj7-g96 | |
+| `c9e9b5a4d` | `JRunSoundClosure/BatTwR.lean` | sj7-g96 PASSED (AXIOMS OK; NONVACUITY OK; also built root `e22cba675`) | `4c1b0d235148e644007debdcd6d9a1ed8b21b18ff5a4a6c4f034d8f27767193f` |
+| `b32c03a35` | root import of BatTwR | builds in the next gate | |
+
+### Item 1 DONE: `sEnt ≤ 10` and `kT = some P.kOpen` at S's values (`BatKP`, gated sj7-g95). NO FINDING.
+
+At S, `P := BatSI.jSegS cfg.key kO n cnt m2 wB` with `kO := (cfg.pubAt sJ).blockKey`, `n := (cfg.pubAt sJ).nttLog`
+(the block verifier's `K_open`, `RDRc.runC_S`); the `.first` window reads the tower root of `BatWX.stS`
+(`BatTwS.hwT_BJS` at `cT := JRootT.tower`); the heads are `BatHdS.hdwF` at the same `kO`.
+* **`towKey_S`** (`rfl`) and **`hkT_S`**: the root equation `hcT` at S's tower root FORCES `kT = some P.kOpen`.
+* **`cfgKOpen_S`**: `(jpS cfg sJ k).cfg.kOpen = P.kOpen` (window key = heads key = verifier key).
+* **`hsE_S`**: `HdShape hdwF .. 1 1`, `1 ≤ 10`, `1 < 10` (so `sEnt := 1`, also `hsT` at `aT = 10`).
+
+### Item 2 (part): the leaf-rule twins of the tower record prefix (`BatRecR`, gated sj7-g95)
+
+* **`frT_recR`** (twin of `BatRecJ.frT_recV` at `auLeaf lo.oc`, old columns `oldColsR lr`, via
+  `SBAuS.auLeaf_authOC`, `oldColsA_eq`, `QLFirst.oldColsOC_run`); **`termT_towR`** (prefix for every `BatST.TowVR lr`
+  triple; any terminal authenticator `au`; `hacc` at `firstBlockReplayR lr`); **`towHd_termR`** (`TowHd` at
+  `rungHdG … k out`). No v1 object (`oldCols`, `jcAuthOC`, `firstBlockReplay`) in any premise or conclusion.
+
+### Item 2 (part): `towHd_termR` at S's recording objects (`BatTwR`, gated sj7-g96)
+
+* **`hF_S`** (`rfl`): `(firstOCTA lrV2OC (cfg.pubAt sJ)).repT = jcFirstReplayOCT (auLeaf lrV2OC.oc) tags P.G
+  P.kOpen nttLog P.z` at `P := jSegS ..` (S's recording first rung IS the leaf-rule replay at `P`'s fields).
+* **`towHd_termS`**: `towHd_termR` at `lo := lrV2OC`, `au := auLeaf lrV2OC.oc` (the authenticator of S's recording
+  pass `vOCJsTG`, `BatOp`/`BatHd`), `F := firstOCTA lrV2OC (cfg.pubAt sJ)`, `cfg := jCfgV2 kO n`, `Rm := fun _ =>
+  false`, with `hF`, `hkO`, `hGg`, `hzB`, `hfit` discharged (`hF_S`, `BatSG.jSegS_cfg`, `WinSWf.hfit_S` from `2^20 ≤
+  Lq < 2^64`). Remaining premises (all run facts or S's window constants, none a conclusion): `hgate`, `hg`, `hok`,
+  `hm`, `hrec0`, `hcap`, `hd`, `hd1`, `hr`, `haR`, `hhR`, `hsrc`, `hva`, `hvh`, `htM`, `hwT`, `hpk`, `hsq`, `hm2`,
+  `hwB`, `hacc`.
+
+### Item 5 (M2 re-check at J7c's `SWIoE.hcIO_SE`): NO FINDING (textual)
+
+`SWIoE.hcIO_SE`'s `hw` premise is textually identical (whitespace-normalized) to `SWIoS.hcIO_SS4`'s, so
+`BatIo.hwIO_BJ` still fits (it is generic in the window prover `Ap`, so it applies at `Ap := ApSE2`). Not yet
+type-checked by an application at `hcIO_SE2F` (needs the j7c merge).
+
+### Not done this session (status)
+
+* Item 2 remainder: `hok`/`hm` at S's widths (`WinSWf.hok_S`/`hm_S`; `hkr` from `RDRn.rung_shapeR`, `|gens| ≤
+  |cols|` from `BatST.oldColsR_length`; S's `cIn`, `gO`, `lat`, `mH` to read off the window family), `hacc` from S's
+  acceptance (a `firstBlockReplayR lrV2` conjunct of `BatRA.win_execFR`), `hrec0` from `RunPassJ.pass_blk` at S's
+  pass, then the remaining `FstBatS` conjuncts (message chain, bind heads, `¬ EvFirstAHS`).
+* Items 3 (M4 alignment, READY post) and 4 (block window / D fields with `childXH`, `hF` as named parameters): not
+  started. J7b posted "J7b CO READY" (sj7b-g44) this session.
+
+## Plan for the next session
+
+1. Merge `claude/seal-j7c` (sj7c-g45/g46) and `claude/seal-j7b` (sj7b-g44); type-check `BatIo.hwIO_BJ` against
+   `SWIoE.hcIO_SE2F` (M2 final).
+2. `hok`/`hm`/`hacc`/`hrec0` at S for `towHd_termS` (see status), giving `FstBatS`'s `hTow` at S on accepted runs.
+3. `FstBatS`'s other run conjuncts at S (`RDRc.runC_S` header; message chain from `TermPos`; `¬ EvFirstAHS` from
+   `¬ XwF X0` at `X0 := xFS`), then M4 and the READY post.
+4. Block window / D fields (items 3-4 of the brief).
