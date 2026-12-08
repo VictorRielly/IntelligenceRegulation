@@ -2545,3 +2545,69 @@ no premise beyond the run-shape parameters). Twin-line total now 9,302 twin / 10
 
 Plan (after session 35, updated): b3 (a) DONE; next (b) the block slot-loop branch, then (c)-(e) as listed above.
 - Session 35 (cont.): `730a05721` + root `ea2eb91d1` (sj8-g92).
+
+## Session 36
+
+Main line merged at start (already up to date). `TowerOkR.TowerOkJKR` / `towerOkJK_holdsR` were already in the branch
+(merged with J7 earlier); used directly (no premise). Disk 40-41 GiB free.
+
+### b3 (b): the block slot-loop branch at rule lr (gate sj8-g93)
+
+sj8-g93 PASSED (1,814 source modules, AXIOMS OK 1,730 / 57,701, NONVACUITY OK 997; zk_sj8-g93.out SHA-256
+`497c780c2c4635a8…`). `47a78b93d` + root `7f43bddd7`; `git diff` empty.
+
+`BlkLoopRJ` (323): `blkQR_slotDefChecks`, `blkDefine_refuses_sitesR`, `blkNz_ltR`, `slotShape_e_bound_blkR`,
+`blk_sel_claims_okR`, `blk_loopErr_checksR` (v1's slot facts moved to the rule-`lr` record through the swap, single-sided),
+**`blk_loopErr_coverR`** (premises `StateReady`, `traceStateAtRC lr`, `HonestBlkDetR lr`, `blkAlphaGoodAtR lr`; a refused
+rule-`lr` slot loop fires a site of `blkSiteExtractorR lr`). Twin of `BlkCoverG1C.blk_loopErr_coverG`.
+
+### b3 (c) and the prover part of (e) (gate sj8-g94)
+
+sj8-g94 PASSED (1,816 source modules, AXIOMS OK 1,732 / 57,724, NONVACUITY OK 999; zk_sj8-g94.out SHA-256
+`78ceccfd65055735…`). `c117d7ca6` + root `5564f1dcd`; `git diff` empty.
+
+* `BlkDecompRJ` (216): **`ownedBlockRC_refuses`** (exact refusal decomposition of `ownedBlockProveRC lr H bad`: guards,
+  the `bad k bga` refusal, slot loop, post-loop steps with `towerStepR lr`); `blkR_rev2`, `blkR_towerOk`,
+  `blkR_preChecks`, `blkR_slotsLen`, `blkR_maskPath`, **`blkR_maskVerify`** (`= maskFieldR lr P.stageTag 23`),
+  `blkR_ro_m` (each by `SBPar.jPkR_cov2` at `lr` only).
+* `BlkOkRJ` (280): **`BlkFactsR lr P t0 s`** (premise structure: `blkCoins`, `blkCommit` (leaf-rule sources commit at
+  every draw), `blkClaims := ClaimsRJ.BlkClaimsJR lr`, `blkMHonest`); **`blk_prove_coverR`**: premises `ShieldU1Run
+  P.statement`, `StateReady`, `traceStateAtRC lr`, `HonestBlkDetR lr`, `BlkFactsR lr`; any refusal of
+  `ownedBlockProveRC lr P.H (shieldBad P)` at the canonical block state fires a site of `blkSiteAR lr` (guards never
+  refuse; `jBlkTabBad` -> `tabBad_firesR`; off the guard the `α` site; loop -> `blk_loopErr_coverR`; post-loop
+  contradiction with `maskFromR_fwd`, `bMaskR_laws`, `maskFieldR_of_prove`, `maskFieldR_key`, `towerOkJK_holdsR`).
+
+### BlkFactsR at S (gate sj8-g95)
+
+sj8-g95 PASSED (1,817 source modules, AXIOMS OK 1,733 / 57,733, NONVACUITY OK 1,000; zk_sj8-g95.out SHA-256
+`37d88e15dc582706…`). `70c772efc` + root `9da8048a8`; `git diff` empty.
+
+
+`BlkFactsSJ` (240): `commitAR_totalR`, `commitHR_total_of_wordsR` (via `CensusReadyRJ.commitRowsWithR_totalJ`),
+`blockSources_commitR`, `fromAdmissible_pads` (generic `rfl`; the S-level pad facts went to max recursion when
+unified directly against `dSampleS`), `dSampleS_blockCommitR`, `dSampleS_blkTowerCoins`, **`blkFactsR_S`**
+(`BlkFactsR lrV2` HOLDS at `dInstS` / `dSampleS`, every start transcript; premises: run shape only).
+
+Premise classification so far for the block cover at S: `ShieldU1Run R` (public run shape), `StateReady` /
+`traceStateAtRC` (reachability, discharged by the assembly), `HonestBlkDetR` (holds at S: `honestBlkDetR_S`),
+`BlkFactsR` (holds at S: `blkFactsR_S`). No privacy-lane premise. Completeness constant unchanged (`≤ 2^-40`).
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 36 | `BlkLoopRJ` (323), `BlkDecompRJ` (216), `BlkOkRJ` (280) | 819 twin (+240 S: `BlkFactsSJ`) | 10,121 twin / 11,138 with S's |
+
+### Plan (after session 36)
+
+1. b3 rest:
+   (d) the writer branch: `emitBlockR` at a ready state refuses only in the prover or in `encodeInstalledJBlockR lr`
+       (twin of `OwnedSlotRefusal.emitBlock_refuses_of_ready`); an ok-decomposition of `ownedBlockProveRC` (the frame
+       is `⟨aRoot, hRoot, maskRoot, slots, maskProof, towerBytes⟩`, ending = `towerStepR` output); writer totality
+       `blk_encode_okR` (twin of `BlockEncodeHonest.blk_encode_ok`: `encodeInstalledJBlock_total` with `packMaskR lr`;
+       pointers: `BlockWireRJ.packedMaskFitsR`, `restorePackedMaskR`, `OpenerLawsRJ.bMaskR_laws`,
+       `maskFromR_okJ`; tower length: a twin of `BlockTowerSize.towerStep_length` at `towerStepR lr`).
+   (e) `blk_cover_of_detOkR` at `planStepR lr (shieldPlanRC lr P) (.block k)`: prover branch = `blk_prove_coverR`,
+       writer branch = (d).
+2. b4 OUT-C, the admissible token, the SV assembly (unchanged).
+- Session 36: `47a78b93d` + `7f43bddd7` (sj8-g93); `c117d7ca6` + `5564f1dcd` (sj8-g94); `70c772efc` + `9da8048a8` (sj8-g95).
