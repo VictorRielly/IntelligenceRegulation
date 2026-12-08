@@ -2225,3 +2225,93 @@ with (ii) verify SV accepts → `s.verdict ≤ 1` ∧ verify S accepts, (iii) eq
    the twin; agreement on accepting runs; `hoff` at `nX_OUT = 56` (anything over 310 total is FOR VICTOR).
 2. Step (c) with the `StInOpenFailG … cxS` bound posted for the privacy lane.
 3. The final theorem at `SUV` with `fixNX_le`, verdict conjunct from the privacy lane's (ii).
+
+## Session 33 (the coordinator's order: the IN-C interface for the privacy lane first, then the guarded OUT-C twin, step (c), the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g66, including the reviewed `agy/priv` @ `41dc11657`): merge commit `a604e3a9b`; the
+main line was already contained. `JPrivacy/DeployedV2V.lean` (the verdict-checked protocol) was not yet announced gated.
+
+### Interface posted for the privacy lane (statement only, NOT proved, NOT gated)
+
+Posted on the log first. New file `JRunSoundClosure/OpnIS.lean` (namespace `…JRunSoundClosure.OpnIS`):
+- (A) `jcsOpenEvInG U cx epX key domain hs hL Cl Vi hdrLen lc h Q e rA rH S E R B I BT JT l segs A ops G :=
+  RunAcc … G ∧ Cl G ∧ ¬ SWOpen.JcsOpenInOkG U cx epX … G (A.runLog G).2 (opTrace (liftH G) (Tr.newKeyed (liftH G)
+  domain key) (ops (A.run G)))`, and `JcsOpenBndInG … ε := prH (jcsOpenEvInG …) ≤ ε` (twins of `Stages.OpenEv`'s,
+  `CloseIn` replaced by `Cl`);
+- (B) `cbInS_open_bound`: from `JcsOpenBndInG … (Rt.hdr.length + 4) ogStage.lc ogStage.h ogStage.Q ogStage.e rA rH S …
+  A ops ε`, `prH (RunAcc ∧ CensusOK (jcXr xJ … (wLog A)) ∧ Cl ∧ StInOpenFailG U cx epX … (jCsIOI U jcsEv xJ Rt.rootPos
+  epX) G (A.runLog G).2 (opTrace …)) ≤ ε` — exactly the body of the privacy lane's `SWStg.CbInXG`; premises as
+  `CBOpen.cbIn_open_bound`'s plus the census-to-`StgTrueAtC` step at `cx` (a twin of `PerInC.jcspi_inc_trueAtC`; asked
+  the privacy lane whether `SWRun` has it);
+- (C) `jcsOpenBndInS`: (A)'s premise at `cxS (cfg.pubAt s).maskTag Lq h64`, `SWEp.endpointClaimS …`,
+  `Cl := CloseInJS … (wLog (jcProver Adv (sInRepS Lq cfg s)))`, `viDS cfg`, `pDS cfg`, S's run objects, the prover
+  `jcProver Adv (sInRepS Lq cfg s)`, bound `epsInS qa := (qa·4,456,492 + 12,845,060 + 614·40 + 2·4,456,452)·2^-128`
+  (route (3), `nX = 2`; the units already in `FixNXS.fixNX_le`). The tag argument is to be confirmed against S's IN-C
+  opening rule when proved.
+
+### Gated sred-g53: `JRunSoundClosure/GBlkS.lean` (item 2, the guarded block)
+
+Gate sred-g53 PASSED (NONVACUITY OK 942, AXIOMS OK 1675 modules / 56,742 declarations; output SHA-256
+`84f42b89f7531dc818b14365a6b928bb82208fdf62d2440a9153b001683525b7`; it also built root import `076f8dc6a`), commit
+`97ba75aa1`, root import `f513f397c`.
+- **`gBlk`**: the caller's flag `p1` and `|pre| ≤ nB j` before anything; stage absorbs, source part, frame operations;
+  then the caller's flag `p2 sc` and `6 + |va| + |vh| ≤ nB j`; on success the terminal part and the tower operations,
+  output `stage ++ (pre ++ tower)`, `true`; on the second guard's failure output `stage ++ pre` (all asked), `false`; on
+  the first's nothing asked. So every operation asked is output (the design point: the source part's re-asks and the
+  frame operations are on chain even when the block stops).
+- **`gBlk_log_ok`**, **`gBlk_run_ok`** (both guards passing at the realized source value: `jcBlkOC`'s log and value);
+  `trpC_pin`, `trpC_prj`, `pfx_left`, `pfx_drop`, `tower_split`, `opsN_trpC`;
+- **`gBlk_trp`** (generic: when the block's output begins the rest of `W`, `PosC 0` and position `m + |output|`;
+  premises `hsrc`, `hterm`: the components' re-ask / position-keeping facts);
+- at S: `termS`, **`gBlkS`**, **`gBlkS_trp`** (component premises discharged by `SrcSkip.jcSrcOCs_log` and
+  `PosBlkS.termS_trpW`). Fixture: flag off asks nothing (`fx_off_log`); failure control: flag on asks the two stage
+  absorbs (`fx_on_log`).
+
+Audit ("at S"): `gBlkS` at `jpS cfg sJ`, `fun _ => 23`, `(cfg.pubAt s).blockDigest`, `nBS cfg sJ`,
+`jcSrcOCs (jpS cfg sJ) (nBS cfg sJ) d0`, `jcTermOCHT (auLeaf lrV2OC.oc) (cfg.pubAt sJ).tags (jCfgV2 …)
+(firstOCTA lrV2OC (cfg.pubAt s)) (nBS cfg sJ)` — the parameters of `SBHBr.vOCS`'s block computation. No v1 object.
+
+### Gated sred-g54: `JRunSoundClosure/GLoopS.lean` (item 2, the guarded loop)
+
+Gate sred-g54 PASSED (NONVACUITY OK 943, AXIOMS OK 1676 modules / 56,763 declarations; output SHA-256
+`57aa01b8650a589b9b5a8c939916e3a35d9e460f059b7d6ad7d5d574033c9e19`; it also built root import `f513f397c`), commit
+`c84b78934`, root import `c1fe1c683` (built by the next gate).
+
+- **`gStep`**, **`gLoop`** (`RepOC.jcLoopOC` with a guarded block receiving the asked operations and an alive flag;
+  nothing asked after the first block that stopped); `gStep_mono`, **`gLoop_mono`**; `trpC_ldec`;
+- **`gStep_trp`** (one step: at most `2` counted positions, the position tag's peeks), **`gLoop_trp`** (`2·n`);
+- at S: **`gLoopS`** (frame decoder `decFrameOCA lrV2OC (cfg.pubAt s)`, `posOC`, `gBlkS` with flags read from the
+  asked operations), **`gLoopS_trp`** (premises discharged by `posOC_bounded`, `KeyFrS.decFrS_ldec_none`,
+  `GBlkS.gBlkS_trp`). Fixture: one live step over a present segment logs exactly the two peeks (`fx_step_len`); failure
+  control: not within `1` (`fx_step_not1`).
+
+No premise carries a conclusion; nothing FOR VICTOR (constant unchanged, `nX_OUT = 56` still expected: IN-C's `2`,
+the loop's `26·2`, OUT-C's decode `2`).
+
+### Status of the brief's items
+
+1. Interface entry: DONE (posted; statement only).
+2. OUT-C twin: guarded block DONE (g53); guarded loop DONE (g54). NOT yet: the top level, the OUT-C items lemma,
+   agreement on accepting runs (incl. a loop agreement lemma), `hoff` at `nX = 56` (plan below).
+3. Step (c): NOT started; owes the posted `OpnIS` bound.
+4. Final theorem at SUV: NOT restated (waits on (c) and the privacy lane's `DeployedV2V`).
+
+## Plan for the next session (replaces the session-32 plan)
+
+0. Root import of `GLoopS` (`c1fe1c683`) is built by the next gate (sred-g55).
+1. The top level of OUT-C's twin and S's OUT-C stage prover by queries:
+   - `sOutRepS` (S's OUT-C stage prover: `SBX.inPreD`'s prefix with `posOC`/`decOS`, then `RepOC.jcLoopOC` with
+     `decFrameOCA lrV2OC` and `prj (blkOCJT …)` through 26 blocks, then `posOC` and `DecOutS.decOutS`, output
+     `y.2 ++ rtOutcFrame … ++ stageRootOps … ++ fullOps …` as `Stages.RunPvO.jcsRepO`);
+   - its twin: IN-C shape check (`RepTwI.okS`) with padding; `GLoopS.gLoopS` with the flags `f1`/`f2` = "the asked
+     operations plus stage ++ pre (resp. plus the tower operations) stay paddable to OUT-C's header count `hdrLenS cfg
+     sJ 26` and its squeeze count, every operation fitting `Lq`"; padding by squeezes then empty absorbs; OUT-C's decode
+     with a shape check (`StageOpen.ProfO.jso_outc_partOk`), else a constructed OUT-C datum (`RepTwI.padD`'s twin);
+   - the OUT-C items lemma (the `RepTwI.items_inC` twin from `StageOpen.ProfO`/`TrO`: on an output of OUT-C's profile
+     shape the profile transcript's items are the output's `opItems`), giving `hW` at `W :=` the twin's output;
+   - `hoff` at `nX = 56` via `PosCh.hoff_of_posC` (IN-C prefix 2 via `count_trpC`, loop `gLoopS_trp` at `n = 26`,
+     OUT-C decode 2, decoders via `trpC_ldec`);
+   - agreement on accepting runs (guards pass: the caps from `SBPar`/`sRS_hnB`, paddability exact on the honest
+     schedule; `gBlk_log_ok`/`gBlk_run_ok` per block, a loop agreement lemma `gLoop` vs `jcLoopOC`).
+2. Step (c): `OpnIS` (A)-(C) as posted, then BndO at the OUT-C twin.
+3. The final theorem at `SUV` with `fixNX_le`, verdict conjunct from `DeployedV2V` (ii).
