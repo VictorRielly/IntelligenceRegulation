@@ -1640,6 +1640,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.DecOutS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepChI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.KeyDecS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepTwI
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RepTwIT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FixNXS
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverBR
 import ZK60Formal.Lib.SegmentRun.JHonest.HonestDetOkGR
 import ZK60Formal.Lib.SegmentRun.JHonest.CursorJGR
