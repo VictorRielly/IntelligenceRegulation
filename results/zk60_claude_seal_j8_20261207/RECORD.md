@@ -1812,3 +1812,67 @@ Route to discharge it: `BlkBalJ.blk_sum_eq` (the balance is `logupSumW16 c0`, `S
 4. Item 6: J7's replay listings.
 
 - Session 26: merge `abb09de7d`; `e256ddf5d` + root `71ebf7fd8` (sj8-g66); `937df6082` + root `53eb58fb6` (sj8-g67).
+
+## Session 27
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait.
+
+### Item 3, block part: `hBal` DISCHARGED (gated)
+
+`8365961da` (+ root `6873ba6f6`); sj8-g68 PASSED (1,526 source modules, AXIOMS OK 1,441 modules / 50,876 declarations,
+709 NV witnesses; zk_sj8-g68.out SHA-256 `59dc140a3021d2f9…`).
+
+`BlkBalTrueJ`: closed `bal_parts` (`decide +kernel`: every part of `logupSumW16 c0` point-free, at least a row wide,
+row-aligned, inside the first `2604` rows, canonical coefficient), `legW_sum0` (point-free weights), `balZ_wf`,
+`bal_al`, `bal_sum_gen`, `part_eq`, **`bal_zero_ghost`** (the point-free reading on `blockOfWitness`'s `H` source is
+`0`: `blkU1_logupSumClaim_true` at `ghostBlkRnd`, `claimSem_legW`, `wordsH`), **`hBal_fromAdmissible`**,
+`blk_hTrue_adm`, `BlkClaimsJ` (the same text as `TowerClaimsJ.blkClaims`), `blkClaims_of_bal`, **`hBal_dSample`**,
+**`blkClaims_dSample`**. Premises: the run shape only (public). The block part of `TowerClaimsJ` is closed and
+leaf-independent.
+
+### FINDING 11 (posted; coordinator ruling: option (a))
+
+`TowerClaimsJ.jointClaims` (and `TowerFactsJ.jointClaims`) is unsatisfiable: it quantifies over every census meeting
+`CensusInv` (geometry and encodings only; a value is any canonical word), while the OUT-C loop's `cur1.census` keeps
+the input census, so changing one earlier entry's value keeps every antecedent and breaks `TowerClaimsTrue`. Every
+theorem taking `hTC` / `TowerFactsJ` (v1 chain, `jDeployed_complete_S2`, `_G4`) has an unsatisfiable premise. Ruling
+(a): in the restated chain at S the joint field takes a hypothesis `CensusTrueJ s census`, and a `StateReady` twin
+carries it, preserved by the IN-C, block and OUT-C pushes. Budget 1,500-2,200 lines. Further instructions: add one
+docstring line naming FINDING 11 to the v1 statements taking `hTC` / `TowerFactsJ` when restating (this conflicts with
+the lane rule "never modify existing Lean files"; ask the coordinator which wins before editing); before posting
+"J8 COMPLETENESS DONE", show every remaining premise satisfiable at the honest sample.
+
+### Item 5, joint part, generic piece: every selected push is true (gated)
+
+`8b19a2f09` (+ root `0a5bbffde`); sj8-g69 PASSED (1,527 source modules, AXIOMS OK 1,442 modules / 50,888 declarations,
+710 NV witnesses; zk_sj8-g69.out SHA-256 `ed79f23ad06bdc8d…`).
+
+`JointRecTrueJ` (stage-generic, leaf-independent): `getD_mapK`, **`evalPlaneTable_one`** (a one-slice table `(o, κ)`
+is `κ·Σ eq·plane_{o+i}`; its guard gives the point length and the fit), `recordOf_one`, `evJ`, `RecTrueJ` (value =
+`coef·evJ(wideOffset)` + `cm·(X(re) + U·X(im))`), `fillX`, **`rec_true`**, `checkSelected_record`, **`push_true`**
+(an accepted `proveFromPrepared` slot appends exactly `(pairs.next, record)` and the record is `RecTrueJ` of the filled
+source, given the cursor's agreement, `pairs.next < sites`, canonical challenges, point and consumed pair).
+
+### Plan (after session 27)
+
+1. Joint part, continued (in item 5's restated chain):
+   a. `jointCommit_data` (the joint source data is `filled.map fromBase`, as `BlkTowerTrueJ.blockSourceA_data`);
+   b. `site_tower_true`: `RecTrueJ shdP_U (fillX ..) x` and the `CensusInv` facts of `x` give
+      `TowerClaimsTrue (jointCfgJ P).geo.src (filled.map fromBase) 0 [((projectSite x).terms, (projectSite x).value)]`
+      (`BlkDotJ.initialWeights_some`, `TowerDense.dotK_initialWeights`, `FirstW.termAmt_toK`, `toK_dot`; three terms:
+      the data term at `wideOffset` with its point, the two mask terms of log `0`);
+   c. `SitesWellFormed` from `census.length = 54` and `CensusInv` (`FirstJointJCov.projectWide_terms_ok` gives the
+      bounds, kinds and canonicity; `WideExec.projectWide` is `some (c.map projectSite)` there);
+   d. `CensusTrueJ s census := ∀ x ∈ census, RecTrueJ shdP_U (fillX s.prepared s.unusedJoint) x`; the joint field
+      restated with it (`JointClaimsJ`), proved from (a)-(c) and `push_true` over the OUT-C loop (the canonicity
+      hypotheses from the cursor facts: `hPair` by `dDraws_coins`, challenges canonical, `SelShape` points);
+   e. the `StateReady` twin carrying `CensusTrueJ`, preserved by the IN-C, block and OUT-C pushes (`push_true` at each
+      stage's selected slot; the census starts empty).
+2. Item 5 per ruling (a) and the session-26 notes (covers over `shieldReceiptRC lr`, `jBlkTabBad` charged to the block α
+   site, honest openings at every `lr`, the `shieldReceipt_irrel_ready` twin at `lrV2`, `JConfigPins` at S, S's
+   objects), carrying the joint part above.
+3. The final theorem at SV, premise list classified, every premise shown satisfiable at the honest sample (new audit
+   rule), non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+4. Item 6: J7's replay listings.
+
+- Session 27: `8365961da` + root `6873ba6f6` (sj8-g68); `8b19a2f09` + root `0a5bbffde` (sj8-g69).
