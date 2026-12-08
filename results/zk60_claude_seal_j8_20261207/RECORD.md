@@ -1464,3 +1464,169 @@ probability term.
 3. Item 5 unchanged (final theorem at S, premise list, `nonVacuitySpec`).
 
 - Session 21: no Lean commit (disk pause).
+
+## Session 22
+
+Main line merged at start (already up to date). Disk 40.0-40.6 GiB free; no wait.
+
+### Item 1 (FINDING 9 inhabitation) DONE: claim keys, gated
+
+`8ea686574` (+ root `4df751f0b`): `ClaimKeyJ`, `InKeysJ`, `OutKeysJ`; sj8-g57 PASSED (1,498 source modules, AXIOMS OK
+1,413 modules / 50,015 declarations, 681 NV witnesses; zk_sj8-g57.out SHA-256 `f8c2646c6c525a45…`).
+
+Fixes to the session-21 drafts: `InKeysJ` opened `ProtocolClassify.shdP_incPub`; `OutKeysJ` imports `ClaimKeyJ` and
+`IncSelCJ` directly, annotates the binder types of `hrA` / `hrH`, and closes OUT-C slot 2 through `normT`
+(`pushedSyms_norm`, `tabsOkB_norm`). Cause, kept for later slots: the elaborator does not reduce a `Nat` `/` or `%`
+whose expression contains a free variable anywhere (here the slot-2 limb tables' mask rows sat in the same structure
+as their column offsets), so a closed evaluation by `rfl` / `decide` must first remove every free variable from the
+evaluated terms (normalize the tables, rewrite the layout numbers to literals).
+
+Posted on the log: `InKeysJ.inc_groups_J`, `OutKeysJ.outc_groups_J` (gated; no premise beyond the loop's success and
+the empty start).
+
+### Item 4, opening audit (gated)
+
+`cae54cdbe` (+ root `db8857a19`); sj8-g58 PASSED (1,501 source modules, AXIOMS OK 1,416 modules / 50,108
+declarations, 684 NV witnesses; zk_sj8-g58.out SHA-256 `3567721f390780c5…`).
+
+
+- `AuditJ` (generic): `pushedPrivs`, `Built`, **`jSlotClaims_built`** (J's claims loop appends exactly the built claims
+  of the pushed tables), `jStSlotProve_es`, **`advance_audit`** (the step's record has canonical extension challenges
+  off `0`, `1`, of the schedule's length: `HonestShield.slotProve_ok_struct`), `privAudB`, `slotAudB`, `normC`
+  (`pushedPrivs_normC`, `slotAudB_normC`), `touched`, `AudInv`, `built_audit` (from
+  `HonestShield.buildClaim_survivingAuditClaim`), **`audInv_step`**, `SlotAudOk`, **`loop_audInv`**, **`audit_final`**,
+  **`audit_final_sum`** (LogUp sum claim appended; `HonestShield.auditClaims_ok_of_surviving`).
+- `InAuditJ`: layout at J's IN-C logs (`aMaskBase = 33`, `hMaskBase = 68`, prefixes `[1, 1, 1, 0]` / `[0, 1, 1, 1]`,
+  `aProx = 39`, `hProx = 74`, zero-sum pair rows `66, 67`), `inc0_aud` .. `inc3_aud`, `inc_slotAud`, **`inc_audit`**,
+  **`inc_audit_J`** (at `inInstanceV P`, no premise).
+- `OutAuditJ`: OUT-C (`aMaskBase = 16`, `hMaskBase = 18`, prefixes `[1, 1, 11, 1, 1, 13, 1, 0]` /
+  `[0, 0, 0, 0, 1, 6, 1, 1]`, `aProx = 74`, `hProx = 36`, pair rows `16, 17`), `outc0_aud` .. `outc7_aud`,
+  `outc_slotAud`, **`outc_audit`**, **`outc_audit_J`**.
+
+No new probability term; no premise (public stage logs discharged inside).
+
+### Item 4, IO claim lists (gated)
+
+`4c4281e0e` (+ root `90760d5e2`); sj8-g59 PASSED (1,502 source modules, AXIOMS OK 1,417 modules / 50,134
+declarations, 685 NV witnesses; zk_sj8-g59.out SHA-256 `bcf9a3fc75b6b53b…`).
+
+`IoClaimsJ`: `jSlotClaims_keep` (a claims loop that pushes no table to `cm` keeps that list), `NoPushOk`,
+**`loop_keep`**, `inc_noOut`, **`inc_out_nil_J`** (IN-C: slot 1's output table is recorded, so `claims.out = []`),
+`outc_noIO`, **`outc_io_nil_J`** (OUT-C: `claims.inp = []`, `claims.out = []`). No premise beyond an empty start.
+
+Both audit theorems also give the claim counts (`3` / `3` at IN-C, `29` / `9` at OUT-C), which discharge the
+`≤ 16384` / `≤ 12000` count conjuncts.
+
+### Status of the post-loop conjuncts of `hInDet` / `hOutDet` (after session 22)
+
+| conjunct | status |
+|---|---|
+| `openingGroupsAt` success, count-or-collision, count sum | PROVED (`inc_groups_J`, `outc_groups_J`) |
+| `auditClaims` (`A`; `H` with the LogUp sum claim) | PROVED (`inc_audit_J`, `outc_audit_J`), gate sj8-g58 |
+| claim counts `≤ 16384` / `≤ 12000` | PROVED (counts in `inc_audit_J`, `outc_audit_J`) |
+| `fs.length = nFunctionals` | OPEN (route: `slotProve_ok_struct`'s functional increment, `slotFuncInc`, through the loop) |
+| `ClaimTrue` of every claim (`A`, `H` + sum claim, IN-C `inp`) | OPEN (route: J twin of `IncAccInv` through `advance_audit`'s `Built` lists and `claimTrue_iff_claimSem`) |
+| `claims.out = []`, OUT-C `claims.inp = []` | PROVED (`inc_out_nil_J`, `outc_io_nil_J`), gate sj8-g59 |
+| IN-C `inp` claim shape (one claim, three parts, rows, nonzero coefficients) | OPEN (slot 0's pushed `.inp` table; `buildClaim` parts) |
+| block `openingInput` | OPEN |
+
+## Plan (after session 22)
+
+1. Item 4, rest, per stage: `fs` length; the IN-C `inp` claim shape; `ClaimTrue`
+   (the largest piece); block `openingInput`; then assemble `HonestCursorJG3` at the honest sample with the session
+   13-18 pieces and this session's; `TowerClaimsJ`; public pins (`JDeployedConstsJ`); IN-C head facts.
+2. Item 5 unchanged (final theorem at S, premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE").
+3. Then the replay listings J7 handed off.
+
+Lesson for closed evaluations at a stage's define outputs: rewrite every layout number to a literal and remove the
+non-evaluated tables (`AuditJ.normC`, `OutKeysJ.normT`) before `decide` / `rfl`; a free variable anywhere in the
+evaluated term blocks `Nat` division and remainder.
+
+- Session 22: `8ea686574` + root `4df751f0b` (sj8-g57); `cae54cdbe` + root `db8857a19` (sj8-g58); `4c4281e0e` + root
+  `90760d5e2` (sj8-g59).
+
+## Session 23
+
+Main line merged at start (already up to date). Disk 40 GiB free throughout; no wait.
+
+### Item 4: functional count and the IN-C `inp` claim (gated)
+
+`9802ac6f9` (+ root `8cd873b9f`); sj8-g60 PASSED (1,504 source modules, AXIOMS OK 1,419 modules / 50,160 declarations,
+687 NV witnesses; zk_sj8-g60.out SHA-256 `362e0bb972503ee0…`).
+
+- `FsLenJ`: `jStSlotProve_fs`, **`advance_fs`**, **`loop_fs`** (the count grows by `HonestShield.famFuncInc` of the slot
+  kinds), `inc_famFuncInc` / `outc_famFuncInc` (by `rfl`: `8`, `14`), **`inc_fs_J`**, **`outc_fs_J`**, **`blk_fs_J`**
+  (`34`, through `BlkWireJ.blkP_eq`; premise `ShieldU1Run`). Discharges `fs.length = nFunctionals` at all three
+  stages from an empty start.
+- `InpClaimJ`: `loop_first`, **`loop_keep_ge`** (`IoClaimsJ.loop_keep` from a starting slot), `ceil_div_one`,
+  **`inpClaim_shape`** (an `inp` table with one unit slice at offset `0` and mask row `d`: parts at rows `(0, d)`,
+  `(d, d + 1)`, `(d + 1, d + 2)`, nonzero coefficients), `inc_noInp`, **`inc_inp`**, **`inc_inp_J`** (the IN-C `inp`
+  conjunct; J's `epLogN = 8`, `inEpWords = 256`, `epDataRows = 1`, all public, discharged inside).
+
+### Item 4: `ClaimTrue` (gated)
+
+`2034cf3d7` (+ root `aef914d61`); sj8-g61 PASSED (1,506 source modules, AXIOMS OK 1,421 modules / 50,193
+declarations, 689 NV witnesses; zk_sj8-g61.out SHA-256 `32dd19d9172609c4…`).
+
+- `ClaimTrueJ` (generic): `AllQ`, `allQ_empty`, `allQ_push`; `RecAt` (the `j`-th private table is the recorded lane
+  table), `selectedPrivate_recAt`; `TermsOk` (words agree with `stgPrivVals` off the recorded tables), **`set_termsOk`**,
+  **`patch_termsOk`**, `own_terms_cases`; **`jSlotClaims_true`** (J twin of `HonestShield.slotClaims_claimTrue`: the
+  claims loop keeps `AllQ Q` when every pushed word is its reader's value); `jStSlotProve_terms`, **`advance_terms`**
+  (a step runs the claims loop on the words of the slot data used: the stage's at pair `0`, or the owned slot's write
+  over the stage's); `csD` (the installed `ConcreteSlots.slotData`, any mask table), `csD_termsOk`, **`loop_true`**.
+- `ClaimTrueStagesJ`: `inQ`, `inQ_of` (by `claimTrue_iff_claimSem`; the reader `jInAssign` IS `Link.claimSem` on the
+  sample's rows, by `rfl`), **`inc_claimTrue`**, **`inc_claimTrue_conj`**; `outQ`, `outQ_of` (OUT-C's reader reads `H`
+  at the history's `[γ, α]`), **`outc_claimTrue`**, **`outc_claimTrue_conj`**.
+
+Premises of the `ClaimTrue` conjuncts, classified: the empty start (discharged by `slotStart`); `hSum` (the LogUp sum
+claim is `ClaimTrue` on the sample's `H` rows): **sampler fact**, to be discharged at the sample by
+`HonestShield.shdP_inc_logupSumClaim_true` (needs the tokens `< 131072`, from admissibility) and
+`shdP_outc_logupSumClaim_true`; `hHt` (OUT-C only: the sample's `H` table reads only the first two head draws):
+**sampler fact**, `rfl` at `NativeWiring.outOfWitness`. Nothing in "other". No new probability term.
+
+### Item 4: block `openingInput`, part 1 (balance and reduction; gated)
+
+`a0c5fe986` (+ root `17f255846`); sj8-g62 PASSED (1,507 source modules, AXIOMS OK 1,422 modules / 50,206
+declarations, 690 NV witnesses; zk_sj8-g62.out SHA-256 `5eb2b3a410ec007b…`).
+
+`BlkBalJ`: `splitLast_snoc`, `blk_srcEval` (J's block source map is `mapShieldClaims`, `rfl`), **`blk_sum_eq`** (the
+block LogUp sum claim is the closed claim `logupSumW16 c0` at every layer: `blkP_eq` + `W16U1.logupSumW16_cfgU1`),
+**`bal_ok`** (`balanceOk`), **`bal_terms`** (every one of its `88` parts is a data part of `H`), `bal_len` (all three
+by `decide +kernel`, a few seconds), **`mapShield_of_sites`**, **`blk_openingInput_of_sites`**: the block
+`openingInput` conjunct follows from `siteClaims shieldA claims.a = some _` and `siteClaims shieldH claims.h = some _`.
+Premise `ShieldU1Run` (public fact). No new probability term.
+
+### Status of the post-loop conjuncts (after session 23)
+
+| conjunct | status |
+|---|---|
+| `openingGroupsAt` success, count-or-collision, count sum | PROVED (session 22) |
+| `auditClaims`, claim counts | PROVED (session 22) |
+| `claims.out = []`, OUT-C `claims.inp = []` | PROVED (session 22) |
+| `fs.length = nFunctionals` (IN-C, OUT-C, blocks) | PROVED (`FsLenJ`), sj8-g60 |
+| IN-C `inp` claim shape | PROVED (`InpClaimJ.inc_inp_J`), sj8-g60 |
+| `ClaimTrue` (IN-C `A`, `H` + sum, `inp`; OUT-C `A`, `H` + sum) | PROVED up to the two sampler facts above (`ClaimTrueStagesJ`) |
+| block `openingInput` | REDUCED to the two `siteClaims` (`BlkBalJ`); `siteClaims` OPEN (plan below) |
+
+### Plan (after session 23)
+
+1. Block `siteClaims shieldA claims.a` / `shieldH claims.h` (then `BlkBalJ.blk_openingInput_of_sites`):
+   (a) `oneSite_built` (generic): `oneSite g (buildClaim P p pt cd cm v) = some ((p.maskRow - g.dataRows) / 2, _, v)`
+       for a table with `rowLog = legacyLog = 14`, `privRangeE` (slices nonempty and inside the data words, log `< 64`,
+       point of its log, even pair row in the virtual rows), `privAlE` (column + `2^min log 14 ≤ 2^14`), canonical
+       point, `cd = oneMinusProd es`, `cm = maskCoef es p.extRound` on non-degenerate canonical `es` (re `≠ 0`;
+       `(cm·1)·u = cm·u` by `fp2_mul_one`), canonical value `v` (`oneSite` is private: `open private`);
+   (b) the mask-row numbering: `DefW16.numProg` / `numTabs` give the `j`-th `A` (`H`) table of the program the row
+       `aBase + 2j` (`hBase + 2j`) by construction (`setRow`), so the loop's claims carry consecutive ordinals
+       `0, 1, ..`; an invariant through the loop (pushed `A` / `H` tables of slot `s` = the numbered slot's tables via
+       `defineS_ok`, `PrivS.eval` keeps `cm`, `maskRow`), with counts `cmCountS .a (rawProg c0) = 111`, `.h = 44`
+       (closed, `decide +kernel`); ordinals `= List.range n` give `Nodup` and the length guard;
+   (c) canonical values: the pushed word is `ofK` (`ofK_canon`); a variant of `ClaimTrueJ.jSlotClaims_true` whose
+       hypothesis gives `Q cm ⟨ps, ofK ..⟩`.
+2. Assemble `HonestCursorJG3` at the honest sample (sessions 13-18 pieces, session 22-23 pieces); discharge the
+   sampler facts (`hSum`, `hHt`, tokens `< 131072`); IN-C head facts (`ch.length = 15`, canonical).
+3. `TowerClaimsJ` (block: `TowerClaimsTrue` of `src.a`, `src.h` on the block sources and `BlockClaimsWellFormed`;
+   joint: `SitesWellFormed`, `TowerClaimsTrue` of the census), the public pins (`JDeployedConstsJ`).
+4. Item 5 (final theorem at S, premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE"); item 6 after it.
+
+- Session 23: `9802ac6f9` + root `8cd873b9f` (sj8-g60); `2034cf3d7` + root `aef914d61` (sj8-g61); `a0c5fe986` + root `17f255846` (sj8-g62).
