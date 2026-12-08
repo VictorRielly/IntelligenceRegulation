@@ -2979,3 +2979,106 @@ sj8-g108 PASSED (1,838 source modules, AXIOMS OK 1,754 / 58,091, NONVACUITY OK 1
 1. Items 2 (rest), 2-pins, 3, 4 above, in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 41: `91e24c9d4` + `3120ba432` (sj8-g106); `2af505824` + `cd9e92375` (sj8-g107); `2aa832d49` + `b0ff03e46` (sj8-g108).
+
+## Session 42
+
+Rulings in force (coordinator, 2026-12-08): as in session 41 (discharge `JDeployedSqueezeFreshSR` through
+`FreshLogJ.squeezeFreshSR_of_log`; the domain pin and the run-key separation from the tag keys, `K_open` and `K_joint`
+are public configuration facts, next to `JConfigPinsS`; completeness `≤ 2^-40`). Main line merged at start (already up
+to date). Disk about 339 GiB free.
+
+### Item 2 (a), (b), (c), (f): the composition invariant and the state walk (gate sj8-g109)
+
+sj8-g109 PASSED (1,840 source modules, AXIOMS OK 1,756 / 58,151, NONVACUITY OK 1,023; zk_sj8-g109.out SHA-256
+`f43347b3d425506e…`): `e31d26975` + root `0dc6c1758`; `git diff` empty.
+
+* `FreshStepJ`: **`Disc k G n e ctr A`** (from counter `n`, every counter `m` the result names (`ctr`, `none` on a
+  refusal) has `n + e ≤ m ≤ n + |log|` and the log below `m` under `k`, provided `n + |log| < 2^64`) and the exact form
+  **`DiscX k G n d ctr A`** (`m = n + d`, `d ≤ |log|`). The no-wrap proviso is discharged at the end from a query
+  budget (`OC.Bounded` + `OC.length_queries_le`; every squeeze is a query at `47 ≤ L`), so no counter bound per model
+  is needed. Composition: `disc_bind(T)`, `discX_bind(T)`, `disc_obind`, `disc_ebind`, `discX_ebind`, free prefixes
+  (`disc_bind_free`, `discX_bind_free`: trees, other keys), forks (`disc_fork`, `disc_ebind_fork`). Primitives at
+  `47 ≤ L`: `discX_jOpsOC`, `discX_jcAbOC`, `discX_jcSqOC`, `discX_jcChVecOC`, `discX_jcIdxLoopOC`,
+  `discX_jcChIdxOC` (`TailRep.idxSq`). **Bridge** from the soundness side's replay representations:
+  `discX_of_repP` (`SrcSkip.RepP`) and `discX_of_repPK` (`TailKs.RepPK`, `k ∈ Ks`): advance `opSq ops`.
+* `FreshStartJ`: `logBelow_treeOC`, `logBelow_jointCommitOC` (tower tags' keys `≠ k`), `discX_startOC` (the start keeps
+  its transcript), `discX_enterTF` (two absorbs), `disc_post`, `disc_emitInTF`, `disc_emitBlkTF`, `disc_stepTF`,
+  `disc_stateFromTF`, `disc_stateAtJTF`, and **`disc_stateAtS`**: `Disc k G 0 0 (oC tcS) (stateAtS .. cs c)` at every
+  oracle, coins and cursor, given the domain pin `(startMsg cfg.domain).length ≠ 47`, the plane / stage / tower tags'
+  leaf and node keys `≠ k` (stated for every statement root `x`, at `instS cfg ⟨cfg.hdr, x, v⟩`), and the two OPEN
+  stage hypotheses `hin` (IN-C stage `incStageOC` disciplined from its start transcript to its ending, every sample)
+  and `hblk` (block stage `blockStageOC`).
+
+### Item 2 (d), first part: the slot loops (gate sj8-g110)
+
+sj8-g110 PASSED (1,841 source modules, AXIOMS OK 1,757 / 58,193, NONVACUITY OK 1,024; zk_sj8-g110.out SHA-256
+`3552a628ec39b8cd…`): `6456c4a09` + root `0000856ac`; `git diff` empty.
+
+* `FreshSlotJ`: `discX_err`, `discX_post`, `discX_fork`, **`discX_side`** (a side replay from an earlier transcript,
+  ending no later than the current one), `discX_d_of_ok`, `opSq_append`, `opSq_scOps`, `allRet_run`; `slotSq P s =
+  draws + 1 + slotN P s`, `loopSq`; prover: `discX_scProveOC`, `discX_scChalOC`, **`discX_slotProveOC`** (the
+  challenge re-derivation is a side replay), **`discX_jStSlotProveOC`** (the routing draws are a fork),
+  `discX_ownedSlotOC`, `discX_advanceOC`, **`discX_proveLoopOC`** (`loopSq P elog m s`); verifier:
+  `discX_jcScVerifyOC` (acceptance fixes the round count), `jcJStSlotStepX_okD`, **`discX_jcStSlotStepOC`**,
+  **`discX_jcStSlotsLoopOC`** (`loopSq` over the slot list's length). So the IN-C and block prover slot loops (forks)
+  and the verifier re-runs from the same `tH` end at the SAME counter when the prover produced as many slots as the
+  verifier reads (`sr.1.length = ns`: the privacy lane's `ebind_bounded_dep` already uses this).
+
+### Fork check (brief item 2): no FINDING
+
+Every prover fork in the IN-C and block stages replays the run-key operations of the verifier re-run that follows it
+from the same transcript, so its end counter equals (or is below) the re-run's:
+* slot loop (IN-C `proveLoopOC` from `tH` vs `jcStSlotsLoopOC` from `tH`; block the same with `blockSlotsOC`): equal,
+  gated above;
+* mask (`maskProveOC` vs `maskFieldOC`/`maskVerifyOC` from the same `st.tr`): one squeeze, `2S + 2` draws, the index
+  loop (`idxSq mQ mQ`) on both sides (the verifier's Merkle checks are under the stage tag's keys);
+* `checkOpeningOC` (a verifier check whose transcript is dropped: `Σ counts + g.rows`) and `pcsStoredOC`
+  (`pcsProveOC`: `rhosBd T.rows.length (pGroups ..) + idxSq nQ nQ`) vs `pcsAtOC` (`pcsVerifyOC`: `rhosBd rows
+  (groupZclaims ..) + idxSq nQ nQ`): equal when the group counts agree (`HonestShieldZKProg.
+  openingGroupsAt_counts_eq_groupZclaims`, needs nonempty claim parts) and the table has `rows` rows (to be shown at
+  S, or read off the verifier's acceptance);
+* `checkTokenEpOC` then `pcsStoredOC` then `pcsAtOC` on the token table: the same pattern;
+* block tower: `produceBlockTowerOC` (prover, from `afterMask`) runs `jcBindBlockOC` and, at its end, the verifier
+  `towerVerifyOC` itself; `towerStepOC` re-runs `towerVerifyOC` from `afterMask`: identical run-key operations; the
+  rest is under `K_open` and the tower tags' keys.
+Caveat: the equalities for the PCS forks are not yet proved (they are the next piece); if the table-row equality
+fails at S the fork is longer than the re-run, which would be a FINDING.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 42 | `FreshStepJ` (441), `FreshStartJ` (299), `FreshSlotJ` (449) | 1,189 freshness | 2,347 freshness |
+
+### What remains for "J8 COMPLETENESS DONE" (estimate: 4,500-8,500 lines)
+
+1. **Item 2 (d) rest, IN-C stage** (`hin` of `disc_stateAtS`), file `FreshOpenJ` then `FreshIncJ`:
+   * a third notion for checks whose result carries no transcript (`checkOpeningOC`, `checkTokenEpOC`: `Except String
+     Unit`): `DiscL k G n d ok A := ok (A.run G) → n + |log| < 2^64 → LogBelow k (n + d) G A`, with an ebind-fork
+     lemma (`DiscL` fork, continuation `Disc` from the same `n` with `e ≥ d`) and `DiscX → DiscL`;
+   * exact pieces: `discX_rhosOC` (`rhosBd`), `discX_absorbVecsOC` (via an `ocFoldl` lemma), `discX_pcsProveOC`
+     (`idxD n b := if isPow2 b then idxSq n n else 0`), `discX_maskProveOC`, `discX_groupDrawsOC`, `discX_gdFoldOC`,
+     `discL_openingChallengesOC`, `discL_checkTokenEpOC`;
+   * verifier pieces with Merkle checks free under the stage tag's keys: `colsCheckOC`, `mColsOC` (`lrV2OC` leaf
+     queries `tag.leaf`, `jcFoldPathOC` node queries `tag.node`), then `disc(X)_pcsVerifyOC`, `pcsAtOC`,
+     `maskVerifyOC`, `maskFieldOC`;
+   * the PCS fork equalities (group counts, table rows at S);
+   * `openMAHOC`, then `incStageOC` (forks: slot loop with `sr.1.length = ns`).
+2. **Item 2 (e), block stage** (`hblk`): `nwCommitAOC` / `nwCommitHOC` (trees: free), `jOpsOC` heads, three squeezes,
+   slot loop fork (gated pieces), `blockSlotsOC`, mask fork, `towerOpenOC` fork vs `towerStepOC` (`towerVerifyOC`:
+   look for a `TailKs.RepPK` of it, `TailRep.repPK_tower`, `repPK_chain`; else prove `RepPK {run key}`), then
+   `blockStageOC`.
+3. **The pins structure** (`JFreshPinsS`): `(startMsg cfg.domain).length ≠ 47`; the run key differs from the plane tag's,
+   the stage tag's and the tower tags' leaf and node keys, `K_open` and `K_joint` (the key list `disc_stateAtS`
+   already names, plus the block towers'), shown at `jDeployedConfigS admRunS`.
+4. **Item 3**: per-site models (the cursor's stage prefix up to the site, built from the same pieces; the prover is run
+   slot by slot, interleaved with the verifier, so no slot fork passes a site inside the loop), `hrun`
+   (`stateAtS_run`), `hlog` (`disc_stateAtS` + the prefix's `Disc` + the budget `|log| < 2^64` from the pieces'
+   `Bounded` lemmas).
+5. **Item 4**: restate `jDeployedSV_completeJ`; classified premises; satisfiability at `admRunS`; NV.
+
+### Plan (after session 42)
+
+1. Items 1-5 above, in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 42: `e31d26975` + `0dc6c1758` (sj8-g109); `6456c4a09` + `0000856ac` (sj8-g110).
