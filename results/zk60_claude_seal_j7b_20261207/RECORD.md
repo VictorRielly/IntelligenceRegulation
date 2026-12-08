@@ -522,6 +522,8 @@ Merged `claude/seal-red` @ `113c906a0` (`668540a56`), `claude/seal-j7c` @ `f640c
 | `41bd61488` | root import of `SBBg` | root builds (sj7b-b42) | |
 | `54c8f5d70` | `JRunSoundClosure/SBDc.lean` | sj7b-g12 PASSED (AXIOMS OK 1729 modules / 57,545 decls; NONVACUITY OK 996 owned) | `d0ed331149e1864686aa2712b02b77a7947122616cf93553c4c559d9c4d26b5c` |
 | `85dc7f64c` | root import of `SBDc` | root builds (sj7b-b44) | |
+| `29fae98d4` | `JRunSoundClosure/SBHs.lean` | sj7b-g13 PASSED (AXIOMS OK 1730 modules / 57,557 decls; NONVACUITY OK 997 owned) | `6ead22119f6958062e4034a9b13bdbbff10ee27c9aed1ba98314420daee4fe46` |
+| `04af52f3e` | root import of `SBHs` | root builds (sj7b-b46) | |
 
 ### Done: item 1, `BatchGood` from `W2GoodAS` for J7 (`SBBg`)
 
@@ -555,18 +557,28 @@ J7's window system fixes `Rm := fun _ => false` (`WinSWf.hfit_S`), so every cove
 See the log entry of this session ("D-FIELD OWNERS"). J7b's remaining fields: the five field forms at `b4SSw` and
 `hsq`; `hlp`'s helper start claims `HGd`.
 
+### Done (gate sj7b-g13): `hsq`, part 1, the pass-level count (`SBHs`)
+
+* `RecJ`, `HdQ` (a header of `c0 + m·cL + 2` operations and `s0 + m·cS` squeezes for some `m ≤ i`);
+* **`spLoopF_cnt`** (the loop grows by whole decoded blocks; every recorded header satisfies `HdQ`), **`vSingOCF_hd`**
+  (the pass, with IN-C's counts `hin` on decoded segments; the default branches record `o0` only),
+  **`vSingOCF_hsq`**: a recorded header of the run's length `|hdr| + 2 + inLen + k·cL + 2` has exactly
+  `sqN hdr + inSq + k·cS` squeezes (`0 < cL`, `o0.1.1 = []`). Twin of `HdrRep.jcRep_hsq` on `VSingF.vSingOCF`.
+
 ## Plan for the next session
 
-1. **`hsq` at S** (twin of `HdrRep.jcRep_hsq` on the recording pass, new file `SBHs`): `RecJ` (per-entry predicate on
-   the whole `JOut`), a loop invariant on `spLoopF` (`∃ m ≤ n`, ops length `|x.2| + m·cL`, squeezes `sqN x.2 + m·cS`;
-   every decoded entry `i`'s header `∃ m ≤ i` with length `|x.2| + m·cL + 2`, squeezes `sqN x.2 + m·cS`), an `inPre`
-   lemma that exposes the decoded IN-C state `x = (t1, hdr ++ jBindOps … ++ inOps d.1)` (`RunOpsJ.inPre_pred` is too
-   weak: it quantifies over every `x`), then acceptance length `hdrLenS k` forces `m = k`. Inputs at S: per-block
-   counts for `prj (blkOCJT (auLeaf lrV2OC.oc) …)` (twin of `RunBrM4H.jcBlkOCS_count`; `TwTerm.prj_blkOCJT` is only
-   at `jcAuthOC`), `hd0` (a choice of `d0`), IN-C's `hin` (`InCnt.jcInC_count` needs `RtInc`; S has
-   `RtIncL lrV2`: twin or bridge). `pr.hdrSq := sqN hdr + (jIncPart p).sq + k·cS`.
+1. **`hsq` at S, part 2** (`SBHs2`): (a) the projection: block `k`'s output of `vOCS` is `vSingOCF`'s record at
+   `blkOC := fun j fr t => prj (blkOCJT (auLeaf lrV2OC.oc) …)` (`VSingT.vSingOCT_proj`, as in `SBDc.vOCJsTG_q`);
+   (b) `hc` at S: `TwTerm.prj_jcBlkOCT` (termOC := `prj ∘ jcTermOCHT`, `hT := rfl`) turns the block computation into
+   `jcBlkOC J (fun _ => 23) … (jcSrcOCs …)`, then `RunBrM4H.jcBlkOCS_count` (check `jcSrcOCs` vs `jcSrcOC`) with
+   `jpS_hdefA`/`jpS_hdefH`, `hd0` (a choice of `d0`) and the frame shape from `SBPar.sRS_hdecS`-style decode facts
+   (`SBDc.decS_cs` route); (c) `hin` at S: twin of `InCnt.jcInC_count` at `RtIncL lrV2` (fields `hgt`, `hgeomL`,
+   `hpre`, `hpsq` exist; `icsDS hL20 cfg s`); (d) `hdrLenS k = |hdr| + 2 + (jIncPart (pDS cfg)).len + k·cL + 2`
+   (`jBlksLen_const`-style, with `nBS` constant `cL`) and `pr.hdrSq := sqN hdr + (jIncPart (pDS cfg)).sq + k·cS`;
+   then `hsq` in `cbM_coverG`'s form.
 2. Field forms of `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` (window data named inputs, owner J7; `hdec` by
-   `SBDc.hdecS_bi`, `hlab` by `rfl`, `hsq` by item 1, `hms` from the choice `msX := fun _ cu rt ts => Link.msOfTab U
-   23 (colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`, `Xm := SBMs.EvXJS`, `hext := SBMs.mExtL_S`).
+   `SBDc.hdecS_bi`, `hlab` by `rfl` at `Rm := fun _ => false`, `hsq` by item 1, `hms` from the choice `msX := fun _ cu
+   rt ts => Link.msOfTab U 23 (colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`, `Xm := SBMs.EvXJS`, `hext :=
+   SBMs.mExtL_S`).
 3. Keep `vdSS3w` current; "J7b VD READY" when every D field has a constructed value whose premises are shown
    satisfiable at S.
