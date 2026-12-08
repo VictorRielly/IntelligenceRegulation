@@ -1761,3 +1761,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDecompRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkOkRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkFactsSJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkEncodeRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ
