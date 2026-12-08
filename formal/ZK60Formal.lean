@@ -2022,6 +2022,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.NoTrM
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedKW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedKT
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenZS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedSl
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedSt
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
