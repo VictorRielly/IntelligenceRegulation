@@ -453,3 +453,59 @@ rungs' census term (`CenLaterAS.hLaterJ_AS` on `CenLatXSJ.ljCoverXS`; at S `CenC
    `cbSc_cover4G`/`hlpS`/`loSJ`/`hiSJ`/`hrgSJ` to J7.
 2. The instance facts at `b4SS` above (`hdec`, `hsq`, `hlab` first), then field-form `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO`
    at `b4SS` with the window data as named inputs; keep `vdSS3` current.
+
+## Session 8 (2026-12-08)
+
+The lane was handed back to this lane after the privacy-lane hand-off made no commits. Switched the worktree from
+`agy/j7b` to `claude/seal-j7b` (same commit `3c29e9213`); merged `claude/seal-red` @ `601a3007f` (gated sred-g59, with
+`claude/seal-j8`'s gated work) as `4b8e95d58`, no conflict, no existing Lean file changed. The main line had nothing new;
+`claude/seal-j7c` had announced no gated work.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4b8e95d58` | merge of `claude/seal-red` (sred-g59) | no conflict | |
+| `c85c9d098` | `JRunSoundClosure/SBMw.lean`, `SBMp.lean`, `SBRc.lean`, `SBRk.lean`, `SBRg.lean`, `SBLw.lean`, `SBLs.lean`, `SBVw.lean` | sj7b-g10r PASSED (AXIOMS OK 1702 modules / 57,293 decls, NONVACUITY OK 969 owned; first attempt sj7b-g10 refused on disk, not content) | `5a713896f541bff044b3d928f48b405418849aa58a329d395a229019d42d960a` |
+| `55880ffba` | root imports of the eight | root builds (sj7b-b38) | |
+
+### Audit check of the session-7 drafts (S's actual objects)
+
+`SBMw`, `SBMp`, `SBRc`, `SBRk`, `SBRg` are generic in the leaf rule `lr`, the later chains `LC` and the extractor `cx`;
+their S instances are at `maskFieldR lrV2 tag 23` (`SBPar.jPkR_hPm`), `LC := laterChainR lrV2`, `cxS`, `SBMs.EvXJS` /
+`mExtL_S`, `fHS = firstBlockR lrV2`, `SBHBr.rtSJ` / `nBS`. The only v1 objects named are the `rfl` twin checks
+(`accTJ_eqG`, `evHlpJ_eqG`, `mCsG_v1`, `mSkG_v1`), none "at S". All five built unchanged (sj7b-b33).
+
+### Done: the W2Good ruling and `hcLater` (`SBLw`, `SBLs`, `SBVw`)
+
+* `SBLw`: **`W2GoodAS`** (`W2GoodB` at `CenSrcSJ.Vw2AS`), `towerStepG_w2L` (hand-off AND an accepting later chain, every
+  `lc`), `evLaterG_unpack`, `not_evLaterG_of_w2`, **`hcLater_jBS`** (twin of `LaterEvW.hcLater_jB` at `laterChainR
+  lrV2`, `lj_decR`, `CenLatJSJ.LaterFactsES`, `CenLatXSJ.ljCoverXS`: the window `(.inr (k, .later))` fires or `Xo ∨
+  XwLS`), `fitsB_2p20` (the salted fits of `laterV2`'s four shapes at `2^20`).
+* `SBLs`: `b4W`, **`w2S`** (block `k`'s `W2GoodAS` at its own `jp` with first rung `fHS`, its own prover, `laterV2.w2`
+  at `(cfg.pubAt sJ).tags`, radius `e2`), **`b4SSw`** (`SBVd.b4SS` with `W2Good := w2S`), `b4SSw_hW2` (`Iff.rfl`),
+  `b4SSw_hLat`/`hTgs`/`hNtt`/`hbiA`/`jp`/`jpos` (`rfl`), `b4SSw_run`, `b4SSw_log`; `laterV2`'s shape facts (`hn2V` …
+  `hBrV`, `hgeo2V`/`hgeo3V` at NTT `≥ 18`).
+* `SBVw`: **`vdSS3w`** (`SBVdS.vdS3` at `b4SSw`; every value equation discharged).
+* `SBLat.hcLater_b4SS` (at `W2Good := True`) is superseded; `vdSS3w` replaces `vdSS3` as the `vd` input.
+
+`hcLater` at `b4SSw` is `SBLw.hcLater_jBS` with `bi := b4SSw … k`, `Ar := P.bind (vOCS …)`, `fk := fOutT o0 k`,
+`(s2, s3, sB) := laterV2`'s, the instance premises above, and named inputs: the window `hwin` at the salted extractors
+and `hsh` (window system, owner J7), the first rung's `J` values `hp`/`heF`/`hm2`/`ht0` (J7, as for `hcFirst`), BASE's
+labels `hM0`/`hl0`/`hmP0`/`hlP`, `18 ≤ nttLog`, and the facts provider `hF` at `LaterFactsES` (as v1's `hcLater_jB`
+and the reduction lane's `hLaterJ_instS`). `Xo := Xw (.inr (k, .later))` with `XwLS … ⊆ Xw (.inr (k, .later))` (Xw:
+owner J7c).
+
+### Constant (posted): windows unchanged; per-block side events a NEW term (FOR VICTOR)
+
+The per-block later windows are already charged: `ConstJ.capB .later = 2^18 + 1` in the per-query max and
+`budNC (.inr (k, .later)) = budB .later` per block in `ConstJB.totCB` (`hbT_NC`; the bundle's `hTwL`). The per-block
+side events `XwLS` (four salted extraction failures per block, `CenSrcSJ.xwLS_bound`) are NOT in `ConstJ.sideN` (IN-C,
+OUT-C openings and the joint tower only); v1 never charged them because its `W2Good` was `True`. Bound: `26 ·
+4 · (collBound T Dig + (2T² + 2T)/2^256)`, about `260` units of `2^-128` at `T ≤ 2^64` (`≈ 2^-120`); room under
+`2^33` units after `FixNXS.fixNX_le`: `1,134,790,546`. So `≤ 2^-95` still holds, but it is a new term: FOR VICTOR
+before it is used (charge it in `εS` / `sF`, or in `sideN`).
+
+## Plan for the next session
+
+1. On Victor's ruling: the per-block `XwLS` term in `hSide` (with the Xw owner J7c).
+2. Field-form `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` from `SBMp.cbM_coverG`, `SBRk` (window data named inputs,
+   owner J7); the instance facts `hdec`, `hsq`, `hlab` at `JBlockAccG (laterChainR lrV2)`; keep `vdSS3w` current.
