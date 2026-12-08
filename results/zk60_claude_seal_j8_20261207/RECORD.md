@@ -3082,3 +3082,118 @@ fails at S the fork is longer than the re-run, which would be a FINDING.
 1. Items 1-5 above, in order. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 42: `e31d26975` + `0dc6c1758` (sj8-g109); `6456c4a09` + `0000856ac` (sj8-g110).
+
+## Session 43
+
+Rulings in force (coordinator, 2026-12-08): as in session 42 (discharge `JDeployedSqueezeFreshSR` through
+`FreshLogJ.squeezeFreshSR_of_log`; the domain pin and the run-key separation from the plane, stage, tower and joint tag
+keys, `K_open` and `K_joint` are public configuration facts; completeness `≤ 2^-40`). Main line merged at start
+(already up to date). Disk about 338 GiB free.
+
+### Item 1 (brief): the IN-C stage premise `hin` DISCHARGED at S (gate sj8-g111)
+
+sj8-g111 PASSED (1,844 source modules, AXIOMS OK 1,760 / 58,252, NONVACUITY OK 1,027; zk_sj8-g111.out SHA-256
+`3d291e11308bf984…`): `56fea9e28` + root `82445b741`; `git diff` empty.
+
+* `FreshOpenJ` (generic): **`DiscU k G n d ok A`** (upper discipline: on a result meeting `ok`, the log is below
+  `n + d`; for prover forks whose transcript is dropped and which need not advance exactly), `okEJ`, `discU_bindT`,
+  `discU_ebindX`, `discU_bind_ret`, forks **`disc_forkU`**, **`disc_ebind_forkU`**; `discU_jcChIdxOC` (the index draw
+  is below `idxSq n n` whether it accepts or not); **`discX_rhosOC`** (`rhosBd`), `discX_absorbVecsOC`,
+  **`discU_pcsProveOC`**, **`discU_pcsStoredOC`** (`rhosBd T.rows.length (pGroups ..) + idxSq nQ nQ`); the Merkle reads
+  are free under the tag's keys (`logBelow_jcHOC_key`, `logBelow_jcFoldPathOC`, `logBelow_colsCheckOC`; the leaf rule
+  stays generic: premise `hlo` on `lo.oc tag`); **`discX_pcsVerifyOC`**, **`discX_pcsAtOC`** (exactly `rhosBd rows
+  (groupZclaims ..) + idxSq q q` on acceptance); `discX_groupDrawsOC`, `discX_gdFoldOC`, `discU_openingChallengesOC`,
+  **`discU_checkOpeningOC`** (below `Σ` group sizes `+ rows`, the sizes counted by `groupZclaims` at ANY row count:
+  `HonestShield.openingGroupsAt_counts_eq_groupZclaims` with the audit's nonempty parts), **`discU_checkTokenEpOC`**
+  (`1 + data + 5`).
+* `FreshIncJ` (generic): `one_le_idxSq`, `stored_eq` (the prover's group list IS the verifier's when the table has the
+  verifier's rows and the shape its message log); the mask: `logBelow_mColsOC`, **`discX_maskVerifyOC`**,
+  **`discX_maskFieldOC`** (`1 + (2·S + 2) + idxSq mQ mQ`), **`discU_maskProveOC`**; **`disc_openMAHOC`** (mask fork
+  vs mask check, then per commitment: dropped check, dropped prover opening, PCS check, all from the SAME transcript);
+  **`disc_incStageOC`**: the whole IN-C stage model disciplined from its start transcript to its end, given the
+  stage tag's keys `≠ k`, `lay.ns ≤ 4`, the `A`/`H`/token tables at the verifier's row counts, `blk.checks = q`,
+  `ed.checks = eq`, `0 < eq`, `epDataRows + 5 ≤ epRows`. The prover slot loop is an exact fork re-run by the
+  verifier's loop over the SAME slot count (`QLBlockB.proveLoopOC_len`).
+* `FreshIncSJ` (at S): `incCfgR_facts` (at `shieldConfigR lrV2 P` for EVERY instance: `ns = 4 ≤ 4`, `aRows = 41`,
+  `hRows = 76`, `epRows = 6`, checks `256`, `1 + 5 ≤ 6`), `fromAdm_rows` (the honest sample's `A`, `H`, token tables
+  have `41`, `76`, `6` rows), `disc_incStageR`, `disc_incStageS` (S's configuration and S's honest sample `sampleD`),
+  **`disc_stateAtS_in`**: `disc_stateAtS` with `hin` DISCHARGED; `hblk` is now asked only at the honest sample.
+
+**Table-row check (brief): no FINDING.** The PCS fork equalities hold at S: `A` 41 = 41, `H` 76 = 76, token 6 = 6
+rows; message logs equal by definition (`lay.logN = pub.lt`); query counts 256 = 256; the mask's slot counts 4 = 4
+(IN-C) and 23 = 23 (block).
+
+**Correction to `FreshStartJ.disc_stateAtS` (session 42; not a protocol finding).** Its premise `hin` quantified over
+EVERY sample; that premise is false in general (a malformed sample whose table has more rows than the verifier reads
+makes the prover's dropped opening draw more challenges than the verifier's re-run, and an all-zero table passes the
+column checks), so it could never be discharged as typed. `disc_stateAtS_in` replaces it with the honest sample only.
+The gated `disc_stateAtS` is left as is (unused from now on); `hblk` gets the same restriction.
+
+### Interfaces published (gated sj8-g111)
+
+* `ZK60.Lib.SegmentRun.JHonest.FreshIncSJ.disc_stateAtS_in` (file `JHonest/FreshIncSJ.lean`): the tag-free state at
+  S's objects is `Disc k G 0 0` at every oracle, coins and cursor, given the domain pin, the plane / stage / tower tag
+  keys `≠ k`, and `hblk` at the honest sample.
+* `ZK60.Lib.SegmentRun.JHonest.FreshIncJ.disc_incStageOC` (generic IN-C stage discipline).
+
+### Item 2 (block stage `hblk`), piece 3: the block verifier's slot loop (gate sj8-g112)
+
+sj8-g112 PASSED (1,845 source modules, AXIOMS OK 1,761 / 58,261, NONVACUITY OK 1,028; zk_sj8-g112.out SHA-256
+`3a6526c97d1e984a…`): `e92e6fb18` + root `3b00f8060`; `git diff` empty.
+
+* `FreshBlkSlotJ`: `atLog_self` (`atLog P P.endpointLogN = P`, structure eta), `slotSq_atLog_self`,
+  **`discX_jcSlotStepOC`** (one BLOCK verifier slot, `SrcRep.jcSlotStepOC`, advances exactly `slotSq P s`, through
+  `SrcSkip.jcJSlotStepX_okD`), **`discX_jcSlotsLoopOC`** (`loopSq P (fun _ => P.endpointLogN)` over the slot list's
+  length: the prover's own `loopSq`), **`discX_blockSlotsOC`** (the stage's wrapper `QLBlock.blockSlotsOC`); for the
+  tower: **`logBelow_of_repPK`** (a `TailKs.RepPK Ks` replay from a transcript whose key is not `k`, `k ∈ Ks`, asks no
+  squeeze under `k`, whatever it returns: from `pfx` and `jOpsOC_allQ_key`).
+* Piece 3's FINDING candidate is CLEARED: the prover reads `atLog P P.endpointLogN`, which is `P`.
+* Piece 5's draw-count check is CLEARED: `openingInput` returns `csA.map value` and `hs.map value ++ [0]`, exactly the
+  values `towerStepOC` passes; `towerOpenOC` refuses unless the claims' values equal them; and the prover's inner
+  `towerVerifyOC` (end of `produceBlockTowerOC`) runs on the SAME inputs and bytes as the verifier's `towerStepOC`, so
+  its run-key queries are the verifier's.
+
+### Item 2 (block stage `hblk`): remaining analysis
+
+Pieces of `QLBlock.blockStageOC`, in order, with the route for each:
+1. `preChecks` (pure), `nwCommitAOC` / `nwCommitHOC` (`QLCommit.commitAOC` = `commitSourceOC`, `commitHOC` =
+   `commitRowsWithOC` under the tower tags: free by the gated `FreshStartJ.logBelow_commitRowsWithOC` and the
+   `commitSourceOC` case of `logBelow_jointCommitOC`), the mask tree (stage tag: free).
+2. `jOpsOC (jRootOpsA ..)`, three squeezes, `jOpsOC (jRootOpsH ..)`: exact (`discX_jOpsOC`, `discX_jcSqOC`).
+3. Slot loop fork: DONE (sj8-g112): prover `discX_proveLoopOC` vs verifier `discX_blockSlotsOC`, same `loopSq`.
+4. Mask: `maskProveOC .. 23` vs `maskFieldOC .. 23` (gated pieces apply, `23 ≤ 23`); `pathsDepth` pure.
+5. Tower fork: `towerOpenOC` (prover, `produceBlockTowerOC` from `afterMask`) vs `towerStepOC` (`towerVerifyOC` from
+   `afterMask`). Run-key operations on `afterMask` (key `k`): `jcBindBlockOC`'s four absorbs and `va.length +
+   vh.length` field draws, then (verifier) `absTermOC` absorbs; the prover's own inner `towerVerifyOC` is the same
+   computation. Everything else is under `K_open`-rooted transcripts and the tower tags' keys. Route: the soundness
+   side's `TailRep.repPK_tower` / `repPK_first` / `repPK_chain` with `Ks := {some kOpen, k}` (needs `KeySep (tags r)`
+   for both keys: the tower-tag pin), then `logBelow_of_repPK` (gated sj8-g112). The prover-only
+   pieces (`proveMaskedFoldOC`, `commitSourceOC`, `proveSuffixOC`, `firstEncodeOC`, `blockStartOC`) have no `RepPK`
+   yet: each needs a key lemma (all queries under `K_open`-rooted transcripts or tag keys). The draw counts agree
+   (checked above).
+6. `blockStageOC` assembly as `disc_incStageOC`; then `disc_blockStageS` at S's honest sample (block tables:
+   `blkU1TA_rows_len` 2504, `blkU1TH_rows_len` 2606 if any PCS fork appears; the tower opens no PCS) and
+   `disc_stateAtS_full` with both stage premises discharged.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 43 | `FreshOpenJ` (456), `FreshIncJ` (334), `FreshIncSJ` (179), `FreshBlkSlotJ` (185) | 1,154 freshness | 3,501 freshness |
+
+### What remains for "J8 COMPLETENESS DONE" (estimate: 3,600-7,300 lines)
+
+1. **Item 2 (e), block stage** (`hblk` of `disc_stateAtS_in`): pieces 1-6 above; the tower (piece 5) is the largest.
+2. **The pins structure** (`JFreshPinsS`): `(startMsg cfg.domain).length ≠ 47`; the run key differs from the plane
+   tag's, the stage tag's and the tower tags' leaf and node keys, `K_open` and `K_joint`; shown at
+   `jDeployedConfigS admRunS`. `disc_stateAtS_in` names: plane tag leaf/node, stage tag leaf/node, tower tags
+   leaf/node; the block stage will add `K_open` (and `K_joint` only if the joint commitment's transcript appears).
+3. **Item 3**: per-site models (`hrun` via `stateAtS_run`, `hlog` via `disc_stateAtS_in` + the prefix's `Disc` + the
+   query budget).
+4. **Item 4**: restate `jDeployedSV_completeJ`; classified premises; satisfiability at `admRunS`; NV.
+
+### Plan (after session 43)
+
+1. Items 1-4 above, in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 43: `56fea9e28` + `82445b741` (sj8-g111); `e92e6fb18` + `3b00f8060` (sj8-g112).
