@@ -376,3 +376,136 @@ twins need `goodOJ_accG` (a few lines from `SBMj.run_accJG`) and the restatement
    `CBKindJ.cbM_cover` (extractor-generic; the window owner J7 fixes the window at S over them), then `hcM` at `b4SS`.
 2. `goodOJ_accG`, then the Sc/Rel/Lk/IO cores at `JAccWG LC` (no extractor work) and `hcSc`/`hcRel`/`hcLk`/`hcIO`.
 3. `hrg` and the gate data from `SBGate.gateR_of_ops`; `fams`/`hFm`/`hW`/`h24` at `jcLyJ`; keep `vdSS3` current.
+
+## Session 7 (2026-12-07)
+
+Merged `claude/seal-j7` (`a4c97e206`: sj7-g52 WinSWf/WinSEf, with `claude/seal-j7c` sj7c-g6..g8, `claude/seal-j8`
+sj8-g54..g56 and `claude/seal-red` sred-g42) as `92e792f4a`, no conflict; `claude/seal-j7c`, `claude/seal-red`,
+`claude/seal-j8` and the main line had nothing further. No existing file this lane depends on changed.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `92e792f4a` | merge of `claude/seal-j7` (sj7-g52) | no conflict | |
+| none | no gate this session: disk at 39 GiB free (< 40), the guard queued every job; coordinator disk pause | | |
+
+Status: NOTHING below is gated or committed. `SBMw` was checked (sj7b-c1, exit 0) and `SBMp` built (sj7b-b31, with
+`SBMw`); both stay UNTRACKED in `formal/` (they compile; a gate will include them). `SBRc`, `SBRk`, `SBRg` were never
+checked (sj7b-b32 queued on disk) and were moved out of `formal/` to the lane scratch directory `sj7b/drafts/` (with
+copies of `SBMw`, `SBMp`). SHA-256: SBMw `acfc6b36…1faa`, SBMp `4398cf8f…3457`, SBRc `05f4dcca…57ed`, SBRk
+`a4fac861…016e`, SBRg `c65e3d8c…3e13`.
+
+### Drafted: item 1, the `M` window plug at `DmJG` (`SBMw`, `SBMp`)
+
+* `SBMw` (twins of `WinM` / `WinBF`'s `M` lemmas at any extractor `cx`): `colsMG_stable` (the table is frozen once the
+  first `hdrLen + 8` chain entries are logged: `cutO_stable`, extractor-free), `mCsG`, `mSkG` (`mCsG_v1`, `mSkG_v1`:
+  `= WinM.mCs`, `mSk` at `cxV1`, by `dmJG_v1`), `mCsG_mem`, `mW_winG`, `mW_roundG` (charge `maskEps`, as v1),
+  `mW_e_leG`, `mW_stabG`, `mW_startG`, `mW_endG`, `mW_eventG`, `evMJG_good`, `mFactsG`, `mStab0G`.
+* `SBMp`: `cbMJFG_mv`, `cbM_evG` (twin of `CBKind.cbM_ev`), **`cbM_coverG`** (`hcM` AT A BLOCK: `SBVer.evMG LC` at
+  `jcAtH bi fH G` gives the `M` window's `evWin` on the run prover or `Xm`; at S `Xm := SBMs.EvXJS` with
+  `hext := SBMs.mExtL_S`, `hms` by `rfl` at `msX := fun _ cu rt ts => Link.msOfTab U 23 (colsG (cxS tag L h64) 23 cu.2.1
+  rt.2.1) ts`), and the window for the window-system owner: **`wMG`**, `wMG_is`, **`wMG_ok`** (`WinOK` at cap
+  `maskEps nFunctionals S`, twin of `WdRunJ.wM_ok`; so `ConstJ.capB .m` (`WdRunJ.capM_J`) still bounds it).
+
+### Drafted (UNCHECKED): item 2, `hcSc` / `hcRel` / `hcLk` / `hcIO` at `JAccWG LC` (`SBRc`, `SBRk`)
+
+* `SBRc`: `goodOJ_accG` (from `SBMj.run_accJG`), `AccTJG` (`accTJ_eqG`: v1's at `laterChain`, `rfl`), `EvHlpJG`
+  (`evHlpJ_eqG`, `rfl`), `defCoverG`, `relCoverG`, `ioCoverG`, `hlpCoverG`, `relHCoverG`, `lkLCoverG`, `scCoverG`. The
+  conclusions are v1's window events (`EvDefF`, `EvLkF`, `EvScF`), which read neither the acceptance nor the mask
+  table, so v1's moves and plug-ins (`CBKind.cbDefF_mv` … `cbDef_ev`, `cbLk_ev`, `cbSc_ev`) apply unchanged.
+* `SBRk`: **`cbRel_coverG`**, **`cbLk_coverG`**, **`cbIO_coverG`**, **`cbSc_cover4G`** (twins of `CBKindJ`'s at
+  `evRelG` / `evLkG` / `evIOG` / `evScG LC`, `hPm` at `maskFieldR lr`, `hdec` / `hsq` at `JBlockAccG LC`).
+
+### Drafted (UNCHECKED): item 3 (part), shape fields and spans at S (`SBRg`)
+
+`famsS := famsLogUpW16U1`, `hFmS`, `hWS` (at `jcLyJ_mem`), `h24S` (`rfl`); `loSJ`, `hiSJ`, `hrgSJ` (`WdOkJ.loJ` /
+`hiJ` / `hrgJ` at `rtSJ`, `nBS`), `loSJ_eq` / `hiSJ_eq` (`= hdrLenS k`, `hdrLenS (k+1)`), `loSJ_ops` / `hiSJ_ops`
+(`gateR_of_ops`'s `lo`/`hi` at `c0 := 8 + 2 + |IN-C|`, `bl := nBS`); `hlpS` (the bundle's `hlp` := `EvHlpJG LC` at
+the oracle-indexed block instance, helper start claims `HGd k` a parameter). `iP`, `iA`, `f`, `lbl` are the first-rung
+count window's parameters: they must be the SAME values J7 passes to `BatFldSG.hcFirst_fldSG` (its `csT` window) and to
+`hcovL`'s `ctInWR`; owner J7 (window system).
+
+### Coordinator note answered: where the final theorem charges the later rungs
+
+`FinalCSJ3` takes `hCen : prH (RunAcc ∧ ¬ CensusOK …) ≤ εCenJ qa + qa·uJ` and adds it in the chain closed by
+`RunG.runCen_le_εJB`; `RunG.εCenJ q = q·fjQ·u + fjC·u + (q·capLJ·u + (bLJ + 18)·u)`, the last group being the later
+rungs' census term (`CenLaterAS.hLaterJ_AS` on `CenLatXSJ.ljCoverXS`; at S `CenCenSJ.jcs_census_bound_J7_tightS` with
+`CenLatJSJ.hLaterJ_instS`). So `hcLater_b4SS`'s empty block event is paid there. IN-C/OUT-C covers: owner J7c.
+
+### Named inputs of `D : SBVdS.J7RestS …` after session 7 (owners)
+
+* J7b: `hcLater` DONE (gated); `hcM` via `SBMp.cbM_coverG` (built, ungated) with `Xm := SBMs.EvXJS`; `hcSc`/`hcRel`/
+  `hcLk`/`hcIO` via `SBRk` (unchecked); `fams`/`hFm`/`hW`/`h24`/`lo`/`hi`/`hrg`/`hlp` via `SBRg` (unchecked); instance
+  facts still open at `b4SS`: `hdec`/`hsq` at `JBlockAccG (laterChainR lrV2)` (from `SBPar.sRS_core`/`sRS_hdecS`
+  plus canonicity), `hlab`, J6's per-outcome facts (`hvR`, `hgdR`, `hvH`, `hgdH`, `hbr`, `hhr`, `hvIO`, `hA`, `hB`,
+  `hXs`, `hpolyC`, `hEvalN`, `hdeg`), and the helper start claims `HGd`.
+* J7 (window system): `Wd` with its `M`/`Sc`/`Rel`/`Lk`/`IO` windows (`wMG` for `M`), `hw`/`hoff`/`hWr`/`hok`/`hrun`/
+  `hlog` per window, `iP`/`iA`/`f`/`lbl` (the same values as in `BatFldSG.hcFirst_fldSG`), `Rm`, `Ks`, `off`, `Wf`,
+  `chs`, `hround`, `hstab`, `hcovL`, …; `hcFirst` (`BatFldSG.hcFirst_fldSG`, needs the J7-24 twin for `k ≥ 1`).
+* J7c: `hcInLk`, `hcInSd`, `Xw`, `hSide`, `lkIn`, `lkOut`. J8: `hcOutLk`, `hcOutSd`, replay listings (`hR_hd`, `hT_hd`,
+  `hA_hd`, `hP_hd`, `hpfx`, `hℓr`, `hposN`, `hrep`). Reduction: `hU`, `bV`, `hv`, `nV`, `hnV`, `hA`, `hV`. `hX` done.
+
+## Plan for the next session
+
+1. When the guard admits jobs: build `SBMw`, `SBMp` (in `formal/`); copy `SBRc` into `formal/` and build it, then
+   `SBRk` (imports `SBRc`, `CBKindJ`) and `SBRg` (imports `SBHBr`, `SBRc`, `WdOkJ`, `AsmJ`, `RunShapeShieldU1`), from
+   `sj7b/drafts/` (if the scratch was cleared, rewrite them from this record: they are mechanical twins). Gate sj7b-g10
+   on all five, commit, root imports, post `cbM_coverG`/`wMG_ok`/`cbRel_coverG`/`cbLk_coverG`/`cbIO_coverG`/
+   `cbSc_cover4G`/`hlpS`/`loSJ`/`hiSJ`/`hrgSJ` to J7.
+2. The instance facts at `b4SS` above (`hdec`, `hsq`, `hlab` first), then field-form `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO`
+   at `b4SS` with the window data as named inputs; keep `vdSS3` current.
+
+## Session 8 (2026-12-08)
+
+The lane was handed back to this lane after the privacy-lane hand-off made no commits. Switched the worktree from
+`agy/j7b` to `claude/seal-j7b` (same commit `3c29e9213`); merged `claude/seal-red` @ `601a3007f` (gated sred-g59, with
+`claude/seal-j8`'s gated work) as `4b8e95d58`, no conflict, no existing Lean file changed. The main line had nothing new;
+`claude/seal-j7c` had announced no gated work.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4b8e95d58` | merge of `claude/seal-red` (sred-g59) | no conflict | |
+| `c85c9d098` | `JRunSoundClosure/SBMw.lean`, `SBMp.lean`, `SBRc.lean`, `SBRk.lean`, `SBRg.lean`, `SBLw.lean`, `SBLs.lean`, `SBVw.lean` | sj7b-g10r PASSED (AXIOMS OK 1702 modules / 57,293 decls, NONVACUITY OK 969 owned; first attempt sj7b-g10 refused on disk, not content) | `5a713896f541bff044b3d928f48b405418849aa58a329d395a229019d42d960a` |
+| `55880ffba` | root imports of the eight | root builds (sj7b-b38) | |
+
+### Audit check of the session-7 drafts (S's actual objects)
+
+`SBMw`, `SBMp`, `SBRc`, `SBRk`, `SBRg` are generic in the leaf rule `lr`, the later chains `LC` and the extractor `cx`;
+their S instances are at `maskFieldR lrV2 tag 23` (`SBPar.jPkR_hPm`), `LC := laterChainR lrV2`, `cxS`, `SBMs.EvXJS` /
+`mExtL_S`, `fHS = firstBlockR lrV2`, `SBHBr.rtSJ` / `nBS`. The only v1 objects named are the `rfl` twin checks
+(`accTJ_eqG`, `evHlpJ_eqG`, `mCsG_v1`, `mSkG_v1`), none "at S". All five built unchanged (sj7b-b33).
+
+### Done: the W2Good ruling and `hcLater` (`SBLw`, `SBLs`, `SBVw`)
+
+* `SBLw`: **`W2GoodAS`** (`W2GoodB` at `CenSrcSJ.Vw2AS`), `towerStepG_w2L` (hand-off AND an accepting later chain, every
+  `lc`), `evLaterG_unpack`, `not_evLaterG_of_w2`, **`hcLater_jBS`** (twin of `LaterEvW.hcLater_jB` at `laterChainR
+  lrV2`, `lj_decR`, `CenLatJSJ.LaterFactsES`, `CenLatXSJ.ljCoverXS`: the window `(.inr (k, .later))` fires or `Xo ∨
+  XwLS`), `fitsB_2p20` (the salted fits of `laterV2`'s four shapes at `2^20`).
+* `SBLs`: `b4W`, **`w2S`** (block `k`'s `W2GoodAS` at its own `jp` with first rung `fHS`, its own prover, `laterV2.w2`
+  at `(cfg.pubAt sJ).tags`, radius `e2`), **`b4SSw`** (`SBVd.b4SS` with `W2Good := w2S`), `b4SSw_hW2` (`Iff.rfl`),
+  `b4SSw_hLat`/`hTgs`/`hNtt`/`hbiA`/`jp`/`jpos` (`rfl`), `b4SSw_run`, `b4SSw_log`; `laterV2`'s shape facts (`hn2V` …
+  `hBrV`, `hgeo2V`/`hgeo3V` at NTT `≥ 18`).
+* `SBVw`: **`vdSS3w`** (`SBVdS.vdS3` at `b4SSw`; every value equation discharged).
+* `SBLat.hcLater_b4SS` (at `W2Good := True`) is superseded; `vdSS3w` replaces `vdSS3` as the `vd` input.
+
+`hcLater` at `b4SSw` is `SBLw.hcLater_jBS` with `bi := b4SSw … k`, `Ar := P.bind (vOCS …)`, `fk := fOutT o0 k`,
+`(s2, s3, sB) := laterV2`'s, the instance premises above, and named inputs: the window `hwin` at the salted extractors
+and `hsh` (window system, owner J7), the first rung's `J` values `hp`/`heF`/`hm2`/`ht0` (J7, as for `hcFirst`), BASE's
+labels `hM0`/`hl0`/`hmP0`/`hlP`, `18 ≤ nttLog`, and the facts provider `hF` at `LaterFactsES` (as v1's `hcLater_jB`
+and the reduction lane's `hLaterJ_instS`). `Xo := Xw (.inr (k, .later))` with `XwLS … ⊆ Xw (.inr (k, .later))` (Xw:
+owner J7c).
+
+### Constant (posted): windows unchanged; per-block side events a NEW term (FOR VICTOR)
+
+The per-block later windows are already charged: `ConstJ.capB .later = 2^18 + 1` in the per-query max and
+`budNC (.inr (k, .later)) = budB .later` per block in `ConstJB.totCB` (`hbT_NC`; the bundle's `hTwL`). The per-block
+side events `XwLS` (four salted extraction failures per block, `CenSrcSJ.xwLS_bound`) are NOT in `ConstJ.sideN` (IN-C,
+OUT-C openings and the joint tower only); v1 never charged them because its `W2Good` was `True`. Bound: `26 ·
+4 · (collBound T Dig + (2T² + 2T)/2^256)`, about `260` units of `2^-128` at `T ≤ 2^64` (`≈ 2^-120`); room under
+`2^33` units after `FixNXS.fixNX_le`: `1,134,790,546`. So `≤ 2^-95` still holds, but it is a new term: FOR VICTOR
+before it is used (charge it in `εS` / `sF`, or in `sideN`).
+
+## Plan for the next session
+
+1. On Victor's ruling: the per-block `XwLS` term in `hSide` (with the Xw owner J7c).
+2. Field-form `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` from `SBMp.cbM_coverG`, `SBRk` (window data named inputs,
+   owner J7); the instance facts `hdec`, `hsq`, `hlab` at `JBlockAccG (laterChainR lrV2)`; keep `vdSS3w` current.
