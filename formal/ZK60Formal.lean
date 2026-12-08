@@ -1785,3 +1785,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.FreshTreeJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshStepJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshStartJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshOpenJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshIncSJ
