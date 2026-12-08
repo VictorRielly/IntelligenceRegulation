@@ -3804,3 +3804,56 @@ hPV hVV hEF hPv hio d0 hd0 o0 h0 nI hnI`; free: `sJ0 s0 dBase rJ tJ rB tB`; budg
 2. `ksSUV`: the SUV twin of `FinalSJ.jDeployedSU_knowledgeSound` from a for-every-`A` family of `soundSUV7`'s
    conclusion, at εs `q·2^-100 + 2^-95`.
 3. Plug the other lanes' deliveries (J7 `gT`/`O`, J7c head facts and window fields, J7b `co`) as they land.
+
+## Session 55 (the coordinator's ruling on FINDING red-sc1: εJ_d111, the KnowledgeSound twin, the SUV seal; Zh sH eI hok)
+
+Merged `claude/seal-j7c` @ `6583da70a` (SWPosF, SWPosS, SWPosD) and `claude/seal-j7` @ `fe82c19b1` (BatXIn). No
+conflict; no existing Lean file changed.
+
+### Gated sred-g109: `FinD111.lean`, `RedKs.lean` (ruling items 2 and 1)
+PASSED (2184 modules; AXIOMS OK 2100 / 63650; NONVACUITY OK 1367; out SHA-256 prefix `e04d4c33a7cfd84b`), commit
+`d3ce75502`, root `9ae8b95c1`.
+- `FinD111.εJ_d111 q := q·2^-100 + 2^-95` (`= TwinJT.εJ95`, `rfl`); `d111_bound` (the gated
+  `(q·52,347,024 + 7,461,525,368)·2^-128 ≤ εJ_d111 q`, every `q`); `d111_bound_one` (a 0-query prover charged at
+  `qa = 1`); the gap `d111_vs_target_gap` (`¬ εJ_d111 0 ≤ εsTarget 0`, recorded as D105's), `target_le_d111`,
+  `d111_lt_d105`; `ksSUV_of` (per-adversary bound for `1 ≤ qa < 2^100` ⇒ `KnowledgeSound … SUV εJ_d111`).
+  `Statements.εsTarget` untouched.
+- `RedKs.ksSUV7`: the twin over `soundSUV7`, every lane item a family `∀ qa A, 1 ≤ qa → qa < 2^100 → A.Bounded qa → _`
+  (the item's type read off `soundSUV7` by unification).
+
+### Gated sred-g110: `RedHk.lean`, `RedD8.lean` (Zh sH eI hok; plug-in of J7c's posFn_SD)
+PASSED (2186 modules; AXIOMS OK 2102 / 63667; NONVACUITY OK 1369; SHA-256 prefix `18e457390043aa33`), commit
+`20a2e55d9`, root `429e7a6df`.
+- `ZhS` (whole-step parse of the recorded header at `oS`), `sHS := (hdrLenS k − 265k) + (posH + 1)`,
+  `eIS := hdrLenS k + 1389`, `eIS_le : eIS k ≤ hiSJ k` (for J7's hdis), `hokS` (premises `hL20 hL64 hd0 h0` only): the
+  header form from `BatHd.vOCS_hdr`, the core's shape from `SBDc.vOCS_rec`, both keyed on GoodOJ's header length
+  (a default output has an empty header). `CBEvR.okrb_of` with `BatWR.hokZ_WS`, `zhJ_parse`, `zhJ_len`, `vSJlen_S`.
+- `RedD8.soundSUV8` (= soundSUV7 at ZhS sHS eIS hokS, `hposN hFn := SWPosD.posFn_SD … hd0 hBlkS`), `RedD8.ksSUV8`.
+
+### Gated sred-g111: the SUV seal draft `FinSeal.lean` (ruling item 3)
+PASSED (2187 modules; AXIOMS OK 2103 / 63674; NONVACUITY OK 1370; SHA-256 prefix `dc31cf0daff571b8`), commit
+`deeea975b`, root `ba2d05144`.
+`jDeployedSUV_productionReadyL : ProductionReadyL (classifyModelP R) (classifyArithP R) SUV (jPublishedLeak R geom)
+εcTarget εJ_d111 εsTarget εzkTarget`, with `completeSUV_of_SV`, `zkSUV_of_S`, `semSUV_of_S` (transfers; ZK and semantic
+read only the prover). Parameter needs:
+- `complete`: DISCHARGED from J8's `CompleteSVJ.jDeployedSV_completeJ` (in tree) through `completeSUV_of_SV`; it brings
+  public `hRValid`, `hPins : JConfigPinsS R cfg` and the privacy lane's `hFresh` (squeeze freshness on v2 sites).
+- `binding` (`hbind : Binding … SUV εsTarget`, named parameter): v1's `jDeployed_binding` does NOT transfer. Equal
+  provers are irrelevant (Binding reads only `opensIn`/`opensOut`). Output clause: unchanged (`opensUnit`, HidOut
+  `Unit`), the v1 proof's second half applies verbatim. Input clause: SUV opens at radius 768 over
+  `saltedMerkleEncB` (D109 leaf); needs a salted twin of `RunExtractOpenU.opensU_diff` (`2·768 + n + Q ≤ N` at
+  `shdP_cin`) plus `ExecMerkleSalted.SaltedMerkleEnc.merkle_binding`, then `collBound (q + 2(depth+1)) ≤ εsTarget q`
+  (as `RunShapeProtocol.classifyUP_binding_target`). Unowned; the binding lane (J9) is the natural owner.
+- `zk`/`semantic`: from `W : DeployedV2Witness.JDeployedDagFSSaltWitnessS …` (privacy lane, paused): still needs
+  `pOC/hrun/hbd`, `FM/hP`, `D1`, `D2`, `build/hdecomp_some`, `dagSpec` (DeployedV2Witness header).
+- `sound`: `RedD8.ks8`, the lanes' ∀-A items (list in the log entry).
+- Not yet shown: the public premises of the seal satisfiable together at ONE run (pubSatSUV is at `jZeroRun`,
+  `jConfigPinsS_adm` at `admRunS`).
+
+## Plan for the next session (replaces the session-54 plan)
+0. Root imports `9ae8b95c1`, `429e7a6df` (and FinSeal's) build in the next gate.
+1. Merge J7b (`SBWb`), J7c (`SWBkT`), J8 (Site*Cur) when announced; plug delivered ∀-A items into `ks8`/`sealSUV8`.
+2. Public premises of `sealSUV8` satisfiable together at one run (`admRunS` or `jZeroRun`).
+3. If unowned after the coordinator's call: the salted radius-768 binding at SUV.
+4. FINDING J7c-fn1 (hFn / hBlkS unsatisfiable for an adversary whose binds never reach the anchor): on the ruling,
+   re-point RedFin/RedFx/RedD7/RedD8/FinSeal onto J7c's `dry5g_badSUV` / `posFn_SD2` (hFn's type FnS -> FnS2 only).
