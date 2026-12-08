@@ -2894,3 +2894,88 @@ query-log layer); several sessions.
 2. "J8 COMPLETENESS DONE" is not posted.
 
 - Session 40: `561dbebb0` + `2d1db0ddd` (sj8-g105).
+
+## Session 41
+
+Rulings in force (coordinator, 2026-12-08): this lane discharges `JDeployedSqueezeFreshSR` (privacy lane unavailable)
+through `FreshLogJ.squeezeFreshSR_of_log`; the two new public pins (start message not 47 bytes; run key separated from
+the stage-tag keys, `K_open`, `K_joint`) are accepted as public facts of the deployed configuration, to be added as a
+small pins structure next to `JConfigPinsS` and shown at `jDeployedConfigS` / `admRunS`; position tags stay out of the
+site models; completeness stays `≤ 2^-40`. Main line merged at start (already up to date). Disk about 340 GiB free.
+
+### Item 1: the tag-free model of the run's state (gates sj8-g106, sj8-g107) — item 1 DONE
+
+sj8-g106 PASSED (1,836 source modules, AXIOMS OK 1,752 / 58,074, NONVACUITY OK 1,019; zk_sj8-g106.out SHA-256
+`c2a4c8ce9454c57c…`): `91e24c9d4` + root `3120ba432`. sj8-g107 PASSED (1,837 modules, AXIOMS OK 1,753 / 58,079,
+NONVACUITY OK 1,020; SHA-256 `66da361baeb6ec34…`): `2af505824` + root `cd9e92375`. `git diff` empty for both.
+
+* `TagFreeStepJ` (generic): `enterTF` (the IN-C bind absorbs, no tag), **`emitInTF`** / **`emitBlkTF`** (the IN-C and
+  block emitters' STATE by queries without position tags) with run lemmas `= ((emitJInR / emitBlockR lr ..).mapError
+  _).map Prod.fst` given the stage model's run (`hp`) and the writer's acceptance of the stage prover's output (`hEnc`);
+  `stepTF`, **`stateFromTF`**, **`stateFromTF_run`** (`= traceStateFromRC lr` when every step before `c` runs to
+  `planStepR lr`'s state), `outC_not_mem_takeWhile`, `takeWhile_ordered` (only IN-C and blocks precede an active cursor,
+  so the OUT-C step is never modelled).
+* `TagFreeTraceJ` (deployed): `emitInJTF` / `emitBlkJTF` on the privacy lane's `QLInC.incStageOC` /
+  `QLBlock.blockStageOC`; `emitInJTF_runC` / `emitBlkJTF_runC` at a GENERIC configuration `C` and plan
+  `planRC lr {C with H := liftH G}` (a concrete `C` in the unifier timed out at whnf: keep `C` abstract and rewrite the
+  plan with `shieldPlanRC_instG`); `emitInJTF_run` / `emitBlkJTF_run` at `instG P0 G = {P0 with H := liftH G}` with
+  the writer premises discharged by `InCoverGCRJ.in_encode_contradictR` (data `HonestInDataR`) and
+  `BlkCoverRJ.blk_encode_contradictR` (no premise); **`stateAtJTF`** / **`stateAtJTF_run`**: `(stateAtJTF lo
+  (shieldConfigR lr P0) (shieldBad P0) lvTok s t0 c).run G = traceStateAtRC lr (instG P0 G) s t0 c` at every active
+  cursor. The model is oracle-free (configuration `shieldConfigR lr P0`).
+* `TagFreeStateSJ` (at S's objects): **`stateAtS`** (plane tree `planeTreeOC`, start `clsStartOC`, token tree
+  `tableTreeOC lrV2OC`, then `stateAtJTF` at `instS cfg stmt` and `sampleD`), `dSampleS_eq`, **`stateAtS_run`**:
+  `(stateAtS .. cs c).run G = traceStateAtRC lrV2 (dInstS ..) (dSampleS ..) (dT0R .. (dStmtS ..)) c` — S's instance,
+  sample and start transcript, the objects of `deployedCtxSR`; premise only `honestInDataR_S` (discharged).
+* Hazard (new): `rw [shieldConfigR_withH]` without explicit arguments rewrote `shieldConfigR lr P0` itself (eta matches
+  `P0` against `{?P with H := ?h}`); pass `shieldConfigR_withH lr P0 (liftH G)`.
+* Hazard (new): rewriting `shieldConfigR lr (instG ..)` inside `in_encode_contradictR`'s TYPE fails (motive not type
+  correct: `inSlot`'s type depends on the configuration); apply it unchanged and rewrite the goal's plan instead.
+
+### Item 2, first piece: the opening computations' counter discipline (gate sj8-g108)
+
+sj8-g108 PASSED (1,838 source modules, AXIOMS OK 1,754 / 58,091, NONVACUITY OK 1,021; zk_sj8-g108.out SHA-256
+`63ab846c50d695fe…`): `2aa832d49` + root `b0ff03e46`; `git diff` empty.
+
+* `FreshTreeJ`: `logBelow_ocMap`; `logBelow_levelUpOC`, **`logBelow_treeLevelsOC`** (a Merkle climb asks only node
+  queries); **`logBelow_tableTreeOC`** (`tableTreeOC lrV2OC`: below every counter under a key other than the tag's
+  leaf and node keys); **`logBelow_planeTreeOC`** (the input plane); `opSq_clsHdrOf` (the header is eight absorbs),
+  `clsStartOC_counter` (the start ends at counter `0`), **`logBelow_clsStartOC`** (below every counter under every key
+  when the start message is not 47 bytes: the domain pin). These cover the three steps of `stateAtS` before the trace.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 41 | `TagFreeStepJ` (248), `TagFreeTraceJ` (204), `TagFreeStateSJ` (114), `FreshTreeJ` (163) | 729 freshness | 1,158 freshness (with `FreshLogJ`, 429, s40) |
+
+### What remains for "J8 COMPLETENESS DONE" (estimate unchanged: 5,500-9,500 lines)
+
+1. **Item 2 (rest)**: `LogBelow` with counter bookkeeping for the trace prefix. Needed, in order:
+   (a) a composition invariant for state-returning steps: `LogBelow k (end counter)`, end counter `≥` start counter,
+   no wrap (from the query budget; the start counter is `0`, `clsStartOC_counter`); (b) `startOC` (the joint source
+   commitment `jointCommitOC`: keys `towerTags` / joint key, key-separated by the new pin); (c) `enterTF` (absorbs:
+   `logBelow_jOpsOC`); (d) the IN-C stage model `incStageOC` (trees: `logBelow_tableTreeOC`; head absorbs and draws:
+   `logBelow_jOpsOC`, `logBelow_jcChVecOC`; the slot loop `proveLoopOC` / `jcStSlotsLoopOC`; the openings `openMAHOC`,
+   `checkTokenEpOC`, `pcsStoredOC`, `pcsAtOC`: each prover fork must end at a counter no later than the verifier re-run
+   that follows it on the run transcript, else FINDING); (e) the block stage model `blockStageOC` (`nwCommitAOC` /
+   `nwCommitHOC`, the slot loop, `maskProveOC` then `maskFieldOC` (fork, then re-run from the same transcript),
+   `towerOpenOC` / `towerStepOC` (`K_open`)); (f) `stateFromTF` composition.
+2. **The pins structure** (`JFreshPinsS`: `(startMsg cfg.domain).length ≠ 47`; `KeySep cfg.P₀.stageTag cfg.key`;
+   the run key differs from the tower-tag keys, `K_open` and `K_joint`), next to `JConfigPinsS`, shown at
+   `jDeployedConfigS admRunS` (`jDeployedConfigS_dom`, `jDeployedConfigS_keySep`, `ForestJT.keyJ_ne`). Fix the exact key
+   list when (b) and (e) name the keys their models ask.
+3. **Item 3**: per-family site models from `stateAtS` (IN-C kinds 0-5 and its 9 collision sites, block kinds 2-6, OUT-C
+   kinds 0-5 and its 130 collision sites): the prefix of the cursor's stage up to the site (slot cursor
+   `proveSlotCursor`, the head `jIncSlotHead`, the opening checks `inCheckATrR` / `inCheckHTrR` / `inCheckEpTrR`), with
+   `hrun` (through `stateAtS_run`) and `hlog`. Checked so far: the IN-C kind-0/1 sites read only the verifier re-run
+   transcripts (`afterM`, `afterA`, `afterH`) after each prover fork, so no site context visibly asks its own point; this
+   depends on 1(d).
+4. **Item 4**: restate `jDeployedSV_completeJ` with `JDeployedSqueezeFreshSR` discharged and the pins satisfied at
+   `admRunS`; classified premise list; satisfiability; non-trivial NV.
+
+### Plan (after session 41)
+
+1. Items 2 (rest), 2-pins, 3, 4 above, in order. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 41: `91e24c9d4` + `3120ba432` (sj8-g106); `2af505824` + `cd9e92375` (sj8-g107); `2aa832d49` + `b0ff03e46` (sj8-g108).
