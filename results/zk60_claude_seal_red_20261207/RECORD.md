@@ -3507,3 +3507,54 @@ empty), root import `aff3039dc` (builds in the next gate).
    (start query at `cfg.key ≠ some kJ`); post "HPREK AT S DONE".
 3. `noTrace_PreOCS` at `XsS` with every premise discharged; post "NOTRACEC AT S DONE".
 4. cenSU twin on J7b's co; the final theorem at SUV with `PredWR'`, `1 ≤ qa`, `Lq < 2^64` classified.
+
+## Session 50 (the coordinator's order: hPreK / hPreT at PreOCS first, the remaining NTX fields, NoTraceC at S, the cenSU twin, the final theorem at SUV; mid-session: J7b CO READY 16:01Z, FINDING J7b-hd1 ruled (a) 16:16Z, PreOCS2 note)
+
+Merged `claude/seal-j7` / `claude/seal-j7b` twice (root-import conflict at `SiteTailJ` / `SBFjT`, `SBRb2`: kept both,
+no duplicate). Gate sred-g98 PASSED on the first merged tree (2005 modules in axioms scope; NONVACUITY OK 1270; out
+SHA-256 prefix `192bfbd177bc9acb`; built root `aff3039dc`).
+
+### Gated sred-g99: `RedKW.lean`, `RedKT.lean`, `CenZS.lean` (items 1 and 4)
+Gate PASSED (2035 modules, AXIOMS OK, 62499 decls; NONVACUITY OK 1302; out SHA-256 prefix `6f44c4db56efacbb`),
+commit `af6daa4a3` (`git diff` empty), root import `b32d72fb8` (builds in the next gate).
+- RedKW (generic in a key predicate `Kp`, NO fit assumed: an unfit absorb asks nothing and keeps the key): **`KeyW Kp Q
+  x`** (structural), `kw_bind`, `kw_mono`, `kw_allQ`, **`kw_log`**, `kw_ebind`, `kw_ebindR`, `kw_obind`; `kw_ops`,
+  `kw_new`, `kw_sq`, `kw_ab`, `kw_chVec`, `kw_idxLoop`, `kw_chIdx`, `kw_scLoop`, `kw_scVerify`; `kw_slotsLoop`,
+  `kw_stSlotsLoop` (with `jcJStSlotStepX_t'`); `kw_groupDraws`, `kw_gdFold`, `kw_openCh`, `kw_checkOpening`,
+  `kw_checkTokenEp`, `kw_rhos`, `kw_absorbVecs`, `colsCheckOC_mq`, `kw_pcsVerify`, `kw_pcsAt`; `kw_maskVerify`,
+  `kw_maskField`; **`kw_incVerify`**, `kw_outcSlots`, **`kw_outcVerify`**.
+- RedKT: per-oracle `KeyO`; `kw_bindBlock`, `kw_drawFields`, `kw_context`, `kw_absTerm`, `ko_firstReplay`,
+  `ko_laterChain`, **`ko_tower`**; `KJ`, `trpK`, `trpK_allQ`, `vDecFrameOC_kq`; **`ntxK`** (all 14 fields of
+  `NoTrW.NTXG (NK kJ) (TK kJ) (XsS Lq cfg s)`); `kcTailOC_trpGo`, `trK_ops`, `inPreD_trpK`, `preOCS_trpK`;
+  **`hPreK_S`**, **`hPreT_S`** (posted "HPREK AT S DONE"). Inputs: `2^20 ≤ Lq` and the pinned keys only.
+- CenZS (the cenSU twin, generic in the census data per the 16:16Z instruction): `cenRhs`, **`cenRhs_eq`**,
+  `CenEvS`, **`cenSUZ_le`** (input `hB : prH CenEvS ≤ cenRhs q`), `cenB_of_Z` (`J7CenOpZ.bound` gives `hB` at S).
+- Hazard found (now in this record): at OUT-C, any elaboration that met `ogeoA V` / `V.lay` (including
+  `refuseIf (… ≠ V.lay.nFunctionals)`-adjacent steps) evaluated `outcLay` and timed out even at 6M heartbeats;
+  `generalize ogeoA V = gA; generalize ogeoH V = gH; generalize V.lay = ly` right after `unfold outcVerifyOC` (as
+  `QLVStageB.outcVerifyOC_bounded` does) fixes it.
+
+### Status of the brief's items
+1. hPreK / hPreT at `PreOCS (kcS ..)`: DONE (g99). Per the coordinator's PreOCS2 note they stay at PreOCS.
+2. Remaining NTX fields at `NTq` (NoTraceC): NOT done. Analysis: the key clause needed no fit; `NTq` does (an unfit
+   absorb answers `zeroDig` with no query, and a later squeeze from it may be traced). Fit obligations at S's
+   geometry: (a) slots: `pb-term` absorbs `sp.terms` BEFORE `jcJSlotStepX` checks `terms.length = nPriv`, so the
+   obligation is `48 + |labPbTerm| + 16·nPriv(s) ≤ Lq` for every slot `s` of `PbS cfg k` (and the round polynomial
+   `16·(degree+1)`, degree from `slotShape`); (b) tower: `bindBlock`'s `va` / `vh` values absorbs (`16·|va|`, lengths
+   from `finishClaims`), and the tower's fresh transcripts at `blockKey` need a `TrOK`-style invariant for the
+   `blockKey` transcripts; (c) inC / outC: the PCS group vectors and proximity vector (lengths checked against the
+   geometry before absorbing? to verify), the stage slot loops as (a). The generic route: `NoTrW.TrStep` + a fit
+   invariant carried by the frame (from `decodeFrame`'s geometry) or a per-slot geometry bound at S.
+3. NoTraceC at S: waits on 2.
+4. cenSU twin: DONE generically (g99); co's S instance is J7b's.
+5. Final theorem at SUV: NOT started.
+
+## Plan for the next session (replaces the session-49 plan)
+0. Root import `b32d72fb8` (RedKW, RedKT, CenZS) is built by the next gate.
+1. NoTraceC's remaining NTX fields at `NTq` (slots, inC, outC, tower): first establish the fit facts at S's geometry
+   listed above (cheapest: a uniform bound `nPriv(s), degree(s) ≤ c` for `PbS cfg k` and the stage `bp`s); if a fit
+   depends on adversary data not checked before its absorb, report a FINDING with options (strengthen `NTX.slots`
+   with a frame-shape invariant from `decodeFrame`, or a TrOK variant tolerating dropped absorbs).
+2. `hin`'s IN-C ops, then `noTrace_PreOCS` at `XsS` with every premise discharged; post "NOTRACEC AT S DONE".
+3. The final theorem at SUV with `cenSUZ_le` (co's bound as input), `PredWR'`, `1 ≤ qa`, `Lq < 2^64` classified; use
+   J7c's dry run (`SWDry.dry_badSUV`, `vdDry`) as the template.
