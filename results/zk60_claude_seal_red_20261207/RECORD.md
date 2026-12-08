@@ -3272,3 +3272,61 @@ commit `960444d00` (`git diff` empty), root import `8f7aefb4b` (built by the nex
 3. PreWC on `¬ PredW` (walk lemma over `xLatS` / `colXS` at `cutAt absAny`; the replay's root-after-absorb invariant),
    NoTraceC (the replay-wide query-shape invariant).
 4. The final theorem at SUV with `co` (J7b's `J7CenOpP`) as a parameter until gated; satisfiability of every premise.
+
+## Session 46 (the coordinator's order: hlogE at vOCSE2 for OUT-C and IN-C, the SUV wrapper, PreWC on the good event, NoTraceC, the final theorem at SUV)
+
+Merged `claude/seal-j7` @ `934e14fd9`, `claude/seal-j7c` @ `c60f9f7a6`, `claude/seal-j7b` @ `14f68aa7e`,
+`claude/seal-j8` @ `1e8e8e638`; the main line was contained. No conflict. Gate sred-g85 PASSED on the merged tree (it
+built root import `8f7aefb4b`).
+
+### Gated sred-g86: `JRunSoundClosure/OpnOutE2.lean`, `JRunSoundClosure/OpnInW.lean` (item 1)
+Gate PASSED (1925 modules in the axioms scope; out SHA-256 prefix `afce725af8ee0f43`), commit `ee9f9bf1b` (`git diff`
+empty), root import `74bf4bef0` (built by sred-g87).
+- `OpnOutE2`: `repL_keys`, `keyOff_of_key`, **`ApSE2`** (`runP (aProj s0 A) (vOCSE2 ..)`), `apSE2_run`,
+  **`apSE2_bind_run`**, **`apSE2_log`**, **`hlogE_SE2`** (premise `hkO`: `some kO` off the stage tag's leaf and node
+  keys), **`kO_offS`** (`hkO` at S's `kO := cfg.P₀.blockKey` from the pinned v2 keys: no new pin), **`jcsOpenBndOutSE2`**,
+  **`jcsOpenBndOutSE2S`** (no premise beyond `jcsOpenBndOutSE`'s).
+- `OpnInW`: no endpoint append lemma is needed. `OpnInBS`'s cover and good case are already taken at the window
+  prover's log, which enters only as "the IN-C replay's log followed by more questions". So any window prover whose log
+  is `ApSS`'s followed by ANY questions keeps the argument. **`JIvW`**, **`opnIC_memW`**, **`jcsOpenBndInW`**,
+  `hlogI_SE`, `hlogI_SE2`, **`jcsOpenBndInSE`**, **`jcsOpenBndInSE2`** (its `hopsA` stated at `ApSE`, so J7c's
+  `SWOpsI.hopsA_SE` applies unchanged).
+- Constants unchanged (`epsOutS`, `epsInS`).
+
+### Gated sred-g87: `JRunSoundClosure/FinSUV.lean` (item 2)
+Gate PASSED (1926 modules; out SHA-256 prefix `3959aed22da9a5a4`), commit `dcd2d669b` (`git diff` empty), root import
+`4ca6fda50` (built by the next gate).
+- **`suv_verify_su`** (accepted at SUV ⇒ accepted at SU, at a statement of verdict `≤ 1`), `su_opensIn_suv`,
+  **`jRelX_suv_of_su`**, `suv_opensOut_acc`;
+- **`badSUV_leS`**: `FinalCSJ3.badSU_leS` at SUV over the bundle with `OutSat := SWOutSat.OutSatVS` (the run relation
+  carries the verdict bound). Same bound; same inputs (`vd`, `hCen`, `ff`).
+
+### Gated sred-g88: `JRunSoundClosure/PreWG.lean` (item 3)
+Gate PASSED (1927 modules; out SHA-256 prefix `7d1f6afee65b43de`), commit `23ea40ecd` (`git diff` empty), root import
+`d083a86bf` (built by the next gate).
+- generic (any salted encoding): **`findPre_append_of`**, `sNode_append_of`, `sLeaf_append_of`,
+  **`sDescP_append_of`**, `sDescP_end`, **`sOpenX_append_of`**;
+- the bounded encoding: **`digs2_nodeQ`** (a node's children are its `PredW.digs2` digests), `sNode_children`;
+- at the W2 table: **`xAns_of_good`**, **`vw2AS_append_good`**, `runLog_ans`, **`preWC_good`** (the guarded `hPreW`
+  shape: on `¬ PredW qa` of the combined log, `Vw2AS` on the combined log = on the prover's log).
+- Its one input `hroot`: every replay question before the replay's absorb of `r` that is answered by `r` has a prover
+  question answered by `r`. This is the replay's own invariant at `PreOCS`. OPEN.
+- Proposal for `hroot` (not done): the prover can choose `r` equal to a transcript digest the replay computes. If the
+  prover also asked that question, `hroot` holds. Otherwise the replay's first such question is a fresh query answered
+  by the prover's chosen `r`. Fold this into the prediction event: `F` = `digsP` plus the root decoded from the
+  prover's output, which the log prefix determines. The bound stays under one unit per query. Constant unchanged.
+
+### Status of the brief's items
+1. `hlogE` at vOCSE2 (OUT-C) and the IN-C opening at ApSE / vOCSE2: DONE (g86).
+2. SUV wrapper: DONE (g87).
+3. PreWC on the good event: DONE generically and at the W2 table (g88), modulo `hroot` at `PreOCS` (OPEN).
+4. NoTraceC: NOT started.
+5. Final theorem at SUV: NOT stated. `co` (J7b's guarded census op) is still not gated (FINDING J7b-cen4 is being
+   rebuilt). Premise list with owners: see the log entry of this session.
+
+## Plan for the next session (replaces the session-45 plan)
+0. Root imports `4ca6fda50` (FinSUV) and `d083a86bf` (PreWG) are built by the next gate.
+1. `hroot` at `PreOCS`: either show it from the replay's structure, or widen `PredW` with the prover's root (post it).
+2. NoTraceC: the replay-wide query-shape invariant (session-44 plan item 2).
+3. The final theorem at SUV: `knowledgeSound_of_runSoundX` at SUV with `suv_opensOut_acc`, `extSU`, `badSUV_leS`, and
+   `co` := J7b's guarded census op once gated (cenSU twin needed). Then show every premise satisfiable.

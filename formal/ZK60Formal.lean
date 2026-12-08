@@ -1736,6 +1736,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsOS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSOutE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWFitO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWTruO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWBndO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1899,6 +1901,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDHr
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDSe2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWX
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatTwS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHdS
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
@@ -1959,6 +1963,10 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OkOApp
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOutW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.EpsUnS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HcanS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOutE2
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnInW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSUV
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.PreWG
 import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutAttachRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGCRJ
@@ -1967,3 +1975,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.CompleteSVJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshLogJ
+import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeStepJ
+import ZK60Formal.Lib.SegmentRun.JHonest.TagFreeTraceJ
