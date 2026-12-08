@@ -436,3 +436,70 @@ unweakened relation (the reduction lane closes the gap by DeployedV2V (ii)). Opt
    `laterChainR lrV2` (`SBBr.iBTL_eqG`, rfl), `hM` from `SBTrace.maskOps_of_maskFieldR` + `SBPar.jPkR_hPm`.
 4. Item 8: `Xw` at S (IN-C `XinSdS`, `inLk` empty, OUT-C's, the 26 `XwLS`) and `hSide ≤ sideN·uJ + εS`.
 5. The OUT-C opening bound (side event `CbOutXG`'s, analog of `xinSdS_bound`) once the reduction lane posts OUT-C (C).
+
+## Session 9
+
+Merged `claude/seal-red` (through KcSB, sred-g69), `claude/seal-j7b` (sj7b-g19: SBPo2, SBPo3), `claude/seal-j7`
+(sj7-g62: BatSW) and `claude/seal-j8` (sj8-g89) as `28b273af4`; no conflict, no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `1bb56c363` | `SWOutXS` | sj7c-g18 PASSED (1,889 modules, NONVACUITY OK 1072) | `6e21d147efc558a694bf10b0231b25ec9f1fed83d7101c3279ac315bd24c96d5` |
+| `98d37c7d6` | `SWNumO` | sj7c-g19 PASSED (1,890 modules, NONVACUITY OK 1073) | `45d3e5164040dd1465a58ec79816c46d1712f0ecf3d8befe3e85e1dcba4d04f0` |
+| `fd0f66ac3` | `SWOutLS`, `SWXw` | sj7c-g20 PASSED (1,892 modules, NONVACUITY OK 1075) | `138eb63687f29c16dbc6d670b9be8b29031644f17c20213e18d906eafc29f0a9` |
+| `fbfa0e52e` | root imports of `SWOutXS`, `SWNumO`, `SWOutLS`, `SWXw` | root builds (sj7c-b32, 5,237 jobs) | |
+
+1. **`SWOutXS.cbOutSd_coverST`** (item 1): `SWOutX.cbOutSd_coverT` at a window start `sI ≥ sB` (`sB = |P0ops ++
+   blocks|`, head count `sH = |zhOut| + (sI − sB)`, LogUp start `sL ≤ hdrO + 9` separate), the twin of
+   `CBOutS.cbOutSd_coverS` (FINDING 19). `CBOutS.cbOutLk_coverS` is generic in `Λ`: no twin. J7's OUT-C windows are not
+   built yet (no `IsOutSDWin` / `IsOutLkWin` instance in the `Bat*` files), so any start `≥ sB` is served.
+2. **`SWNumO`** (item 2): `P0OS cfg := (voS cfg 0).bp`; `P0OS_same` (StgSame with v1's `shdP_P0out` through the generic
+   single-sided field lemmas `bpO_draws`, `bpO_geom`, `geomO_eq`; no v1 / rule-lr record meet); 37 numeric premises
+   `hP_O` … `hceps_O` at `Vo := voS cfg v`, `O := oPubS cfg`, `Rp := cfg.P₀.statement`. Left named: `hPv` (public,
+   `jZeroRun_outValid` meets it) and `hb : v ≤ 1` (from `OutSatVS`).
+3. **`SWOutLS`** (item 3, LogUp half): `lkOutS` (the bundle's `lkOut`: `EvStLkJ` at the statement's `voS`, `m = 2`,
+   header `hdrO`, `shd_ΛOG` at `cxS` and `oPubS`, start `sL`), `XoutSdS` (the bundle's `Xw (.inl .outSd)`: `CbOutXG` at
+   S's objects at the prover's statement), **`hcOutLk_S`** (via `cbOutLk_coverS`; window inputs `hw`, `hopsO`, `hfit`,
+   `hnr`, `hN`, `sL < hdrO + 4`, `sB ≤ sL`).
+4. **`SWXw`** (item 4): `xSS`, **`XwS xI xO xF xL`** (`Xw` at S: IN-C sd, OUT-C sd, per block first `xF k` and later
+   `xL k`; the LogUp windows and census empty), `sum_xSS_le`, **`hSide_S`** (sum `≤ Pr[xI] + Pr[xO] + Σ_k (Pr[xF k] +
+   Pr[xL k])`), **`hSide_S_le`**, **`hSide_S_SG`** (the field at allowance `sideN·uJ + εS` from `εI + εO + blocks·(εF +
+   εL) ≤ sideN·uJ + εS`).
+
+### FINDING J7c-6 (posted 09:43Z; window lane; no constant moves; not FOR VICTOR)
+
+The OUT-C slots/define cover chain (`SWOutRd.jcsr_outc_doom_runT`, `SWOutCv.stOut{U,S,SD}CoverT`, `SWOutX` /
+`SWOutXS`, and the `SWOutF` lemmas `jcspd_outc_termAtG`, `jcspd_outc_defAtG`, `jcsc_outc_slotsG`, `jcsc_outc_sumG`)
+fixes the verifier reader to a constant `fun _ => Vo` (as v1's `CBOut` did). At S, `Vo = voS cfg s.verdict` depends on
+the prover's statement, which varies with the oracle, and OUT-C's define reads the verdict, so no fixed bundle window
+meets `IsOutSDWin … (sshΦOG … (fun _ => Vo)) …` at every oracle: `hwd` is unsatisfiable for an adversary whose verdict
+varies. The model already has the reader: `vdWout F` reads the header's verdict byte (absorb 6 of `clsHdrOps`;
+`RunVerdictW.vdByte_eq`, `RunAbsHdr.ab_absAt_hdr`), and `SWOutF.jcso_doom_of_not_relG` is already generic in `F` with
+`hW : vdWout F (τ.take n0) = F b`. Fix (option (a), mine): the SD cover generic in `F` (window at `sshΦOG … (voS cfg)
+…`, `stgFstOG … (vdWout (voS cfg)) …`, `6 < n0`), `hW` from `RtSS`'s header (`hhdr := rfl`) and `b ≤ 1`. Cost: the
+four `SWOutF` lemmas above, `jcsr_outc_doom_runT`, the three `SWOutCv` covers and `cbOutSd_coverT/ST` twinned at `F`
+(`Vo := F b`); or one congruence lemma `EvStSDJ` at `Φ_F` from `Φ_const` on views whose prefix carries the verdict
+byte (needs `gSt`'s view structure). Until then `hcOutSd_S` is not stated.
+
+## Plan for the next session
+
+0. NEW ASSIGNMENT (coordinator, about 09:50Z): the IN-C and OUT-C stage window facts at my posted arguments, in new
+   `WinS*` files: `hwd` (`IsStSDWin` at `sshΦICG … cxS …`), `hwl` (`IsStLkWin` at `jcsi_ΛIG`), `hopsA`, `hsqA`, and the
+   OUT-C ones (`IsOutLkWin`, `IsOutSDWin` at `F := voS cfg` per J7c-6, `hopsO`, `hfit`, `hnr`, `hN`). Route: the window
+   predicates hold by construction with v1's generic one-window families (`WdStgJ.wStLk`/`wStSD`/`wOutLk`/`wOutSD`
+   and `wStLk_is` … `wOutSD_is`, transfers `isSt*Win_wdOf`) at S's arguments and `Wf := WinSWf.WfS …`,
+   `off := WinSWf.offS kO cIn gO`; `hopsA`/`hsqA`/`hopsO` need the ops reader of the window prover
+   `AsmInst.runP (aProj s0 A) (SBHBr.vOCS …)` (output `SBHBr.OutS`: its `List (List Op) × List Op` components are the
+   recorded per-segment operations; probably guarded by `CBGrd.gOps … N`), with the run's prefix `pre0T (RtSS s) T`
+   from the replay (`SBRep` / J7b's `ReplaysG`). First merge J7's WfS generic window lemmas when announced.
+1. FINDING J7c-6 fix: the `F`-generic OUT-C SD cover (start with `jcsr_outc_doom_runT` at `F`, then the four `SWOutF`
+   lemmas, then `SWOutCv`), then `hcOutSd_S` at `OutSat := SWOutSat.OutSatVS` with `SWNumO`'s numbers, the trace as
+   `JTraceG` at `laterChainR lrV2` (defeq: `sBS`/`sBTS` are `jBlockSteps`/`jBlockTowerG` by `SBBr.iBTL_eqG`), `hM` from
+   `SBTrace.maskOps_of_maskFieldR` + `SBPar.jPkR_hPm`, `hgeom`/`hdecS` from J7b's `SBPo3`, `hshO` from the decoder
+   (as `OutShS.hOutS`), window inputs as named inputs.
+2. `hSide` at S's objects: `XwS (XinSdS …) (XoutSdS …) xF (fun k => XwLS … k)` once J7 / J7b post `xF` and the
+   per-block `XwLS` arguments; the bounds `εI` (`xinSdS_bound` after OpnIS (C)), `εO` (OUT-C (C)), `εL`
+   (`xwLS_bound`: `4·(collBound T Dig + (2T² + 2T)/|Dig|)`).
+3. The IN-C and OUT-C opening bounds once the reduction lane posts (C) for each.
