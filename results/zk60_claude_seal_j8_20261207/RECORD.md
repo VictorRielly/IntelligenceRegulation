@@ -1693,3 +1693,50 @@ and should carry over unchanged in either route. Coordinator ruling wanted on (a
 3. Item 6: J7's replay listings.
 
 - Session 24: `1039e5766` + root `1686fd16b` (sj8-g63); `6980d9b41` + root `01ea77df1` (sj8-g64).
+
+## Session 25
+
+Resumed by the coordinator's FINDING 10 ruling: option (a). Restate the refusal-cover chain generic in the leaf rule
+and in the config, keeping the v1 instance equal by `rfl`. Then instantiate it at `jDeployedShieldProtocolS` /
+`JDeployedConfigS` at `lrV2` with the block refusal of `ownedBlockProveRC` / `LeafRuleRunC`. Conditions:
+- honest openings verify at every leaf rule (proved, not assumed);
+- the refusal sites and their charges stay unchanged, and the error stays `≤ 2^-40`;
+- the S statement names S's objects;
+- a non-trivial `nonVacuitySpec`;
+- `cfg` stays a parameter.
+
+Main line merged at start (already up to date).
+
+### Item 1 of session 25: the pins (gated)
+
+`3950a28d6` (+ root `93dca56e8`); sj8-g65 PASSED (1,512 source modules, AXIOMS OK 1,427 modules / 50,296 declarations,
+695 NV witnesses; zk_sj8-g65.out SHA-256 `df9e46149da17c7d…`).
+
+`CursorPinsJ`:
+- **`cursorJG3_pins`**: `HonestCursorJG3` at `dSample` from `JConfigPins cfg`, via `shieldInstanceOk_S`'s `hEmbFold` and `hV`.
+- **`jDeployed_complete_G4`**: `jDeployed_complete_G3` with `hCur` discharged, for v1's protocol. Premises:
+  - public facts: `hRValid`, `JConfigPins`, `BasePadsOk`, `BlockPadsOk`, and the run shape;
+  - `TowerClaimsJ` (item 3, open);
+  - `JDeployedSqueezeFreshSC` (the privacy lane's).
+
+### Item 5 estimate (posted on the log)
+
+Scope: 16 `JHonest` files (about 6,300 lines) read the v1 receipt (`shieldReceipt`, `shieldTrace`,
+`receiptFromAdmissible`, `ownedBlockProve`). The cursor and sample facts are leaf-independent. Route:
+1. Restate the covers over `shieldReceiptRC lr` (a `LeafRule` parameter, `cfg` generic). The v1 instance is equal by
+   `rfl` through `JPrivacy/LeafRuleV1Eq`.
+2. Charge the `LeafRuleRunC` refusal `jBlkTabBad` to the existing block `α` site: `jBlkTabBad = false →
+   blkU1AlphaBad = false` (`BlkTabBadJ.foldWd_mem_badJ`, `BlkWireJ.blkAlphaBad_false`). No new site.
+3. Prove honest openings at every `lr`; the twins `climbS_eq` and `honestInS_opens` exist for `lrV2`.
+4. Instantiate at `jDeployedShieldProtocolS`.
+
+Estimate: about 1,500 to 2,500 new lines over 4 to 6 sessions.
+
+### Plan (after session 25)
+
+1. Item 3: `TowerClaimsJ` (`SealedFactsS.lean:56`) and the remaining public pins (`JDeployedConstsJ`).
+2. Item 5, ruling (a), in the order above. First piece: the inventory of the 16 files by what they read of the receipt,
+   then the generic `refusal_hits_site` at `shieldReceiptRC lr`.
+3. Item 6: J7's replay listings.
+
+- Session 25: `3950a28d6` + root `93dca56e8` (sj8-g65).
