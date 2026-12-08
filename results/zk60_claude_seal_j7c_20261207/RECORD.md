@@ -258,3 +258,24 @@ memory (32 GiB) even after `unfold`; `jEpW tag ops = epWOf (shdP_cin Hdr tag) sh
    parameters statement-free; combine by `SWInC.hcInSd_A`. Then `hcInLk` via `FinJ4F.hcInLk_of_cbStg`. Window facts
    (`IsStSDWin`, `IsStLkWin` of `Wd` at S at `sshΦICG cxS`/`jcsi_ΛIG cxS`) are J7's.
 3. OUT-C (`outcVAtR`) on the same layer, then `Xw`/`hSide` at `εS`.
+
+## Session 5
+
+### 5.1 Nine IN-C trace / salted-endpoint / zero-cover modules gated (`agy-j7c-g1`)
+
+Checked and built all nine files in dependency order (`SWTr` fixed two minor elaboration/linter lines: `simp [Op.len]` and `(2 ^ 20 : ℕ)` in `nonVacuity`; the other eight compiled unchanged, zero cross-worktree name collisions, zero v1 object references):
+
+| File | Lines | Key exports |
+|---|---|---|
+| `SWTr.lean` | 182 | `bindPreT`, `pre0T`, `pre0T_v1`, `pre0T_G`, `jInHead_opsT`, `jcsr_hXT`, `jcsp_fit0T` |
+| `SWEp.lean` | 409 | `epUxVS`, `endpointClaimS`, `endpointClaimS_spec`, `endpointClaimS_loc`, `epUxVS_tokWO`, `epUxVS_nz`, `hXIS_of_closeIn`, `hXIS_at_pre0` |
+| `SWRdT.lean` | 224 | `jcsr_inc_rdT`, `jcsr_inc_doom_runT` |
+| `SWCvUT.lean` | 231 | `stInUCoverT` |
+| `SWCvLT.lean` | 232 | `stInSCoverT`, `stInSDCoverT` |
+| `SWStg.lean` | 212 | `CbInXG`, `cbInSd_coverT` |
+| `SWZd.lean` | 322 | `jz_hdzW_genG`, `jz_hdzW_opsS`, `jz_hrootT`, `jz_doom_runT` |
+| `SWCvD.lean` | 425 | `stInUCoverD`, `stInSCoverD`, `stInSDCoverD` |
+| `SWZc.lean` | 196 | `cbInSd_coverZS` |
+
+Gate `agy-j7c-g1`: `zk lean: PASSED` (1,607 source modules, ZKLEAN NONVACUITY OK 790 witnesses, AXIOMS OK 1,523 modules / 53,441 declarations + J4/J5; `zk_agy-j7c-g1.out` SHA-256 `a272b49a8fd78881c90e9c9a41178ebcae801bfed2d8be8ddba80fd431ed20dd`).
+
