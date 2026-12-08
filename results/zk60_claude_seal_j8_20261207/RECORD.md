@@ -2147,3 +2147,93 @@ Closure measurement: 47 modules, 30 leaf-touching, about 8,600 lines (many are d
    hypothesis, posting that interface).
 
 - Session 30: `89489d7e0` + root `da1dadd37` (sj8-g76); `c9217acf8` + root `99b679078` (sj8-g77); `7e62aff99` + root `0c85a1c60` (sj8-g78).
+
+## Session 31
+
+Main line merged at start (already up to date). `claude/seal-red` merged at its gated head `601a3007f` (sred-g59:
+`DeployedV2V` with (iii) `jDeployedSV_verify_eq_of_le` / `jDeployedSUV_verify_eq_of_le`, `jDeployedSV_prove`, and
+`DeployedV2Complete.jDeployedS_prove_ok_verifies`). Disk 42 GiB free; no wait.
+
+Finding while reading: the v2 prover publishes only frames its own verifier accepts (`verifiedPublicViewR`), so
+completeness is the probability that `shieldReceiptRC lrV2` returns `.ok`; `hAcc` (b1) is what rules out a refusal by
+that final self-check, and is still needed. The tower lane's `Tower*R` files (leaf-generic retained frontier
+`TowerPackR2`, tower completeness `TowerOkR`), the reduction lane's `PcsOkLJ` / `RtIncLJ` (leaf-generic `PcsOk` /
+`MaskOk`), `CenVerSJ.jointTowerR_verifyDecoded` and the privacy lane's `QLVComp.jBlockTowerR_verify` are reused
+read-only; with them b1 is smaller than the session-30 inventory.
+
+### Order b1 (a): honest openings accepted at lr (gated)
+
+`3e302875c`; sj8-g79 PASSED (1,783 source modules, NONVACUITY OK 966 owned; zk_sj8-g79.out SHA-256
+`b987741d7ad3bd61…`). Root import in the sj8-g80 commit.
+
+`OpenRJ`: `pathOfR_length`, **`verifyPathR_honest`**, `pcsProveR_eq`, **`pcsVerifyR_of_prove`**, `maskProveR_eq`,
+**`maskVerifyR_of_prove`**, **`pcsAtR_of_prove`**, **`pcsFieldR_of_prove`**, **`maskFieldR_of_prove`**. No step goes
+through `checkOpening`: acceptance is read off `pcsVerifyR_ok_iff` / `maskVerifyR_ok_iff`; every non-leaf conjunct is the
+v1 completeness of the same words, the Merkle conjunct is the leaf-rule path climb.
+
+### Order b1 (b): the IN-C and OUT-C frame round trips and readbacks at lr (checked, NOT gated: disk)
+
+`InWireRJ` (`decodeInstalledJInR_of_encode`, `FirstColRootR`), `FrontierRJ` (`nativeRootR_encColumn`,
+`packOutR_restores`), `OpenerLawsRJ` (`bOpenR_canon/_shape/_pathsDepth`, `bMaskR_laws`, `firstColRootR_honest`,
+`maskFromR_laws`, `pcsFromR_laws`), `DecodeOutRJ` (`decodeJointOutR_of_encode`, `decodeJointOutBytesR_of_encode`),
+`EndpointInRJ` (**`emitJInR_readbackN2`**), `EndpointOutRJ` (**`emitJOutR_readbackN2`**, read through
+`runStepsR lr`'s `decodeOut`, attached tower at `jointVerifyXR lr`), `BlockWireRJ` (`packedMaskFitsR`,
+**`decodeInstalledJBlockR_of_encode`**).
+
+These seven files and the eight root-import lines (with `OpenRJ`'s) are in the worktree, UNCOMMITTED: each passed a
+single-file check (`#print axioms` spot checks: `propext`, `Classical.choice`, `Quot.sound` only), and the modules built
+(`OpenerLawsRJ`, `DecodeOutRJ`, `InWireRJ`, `FrontierRJ`, `BlockWireRJ` by `build_wt`). Gate sj8-g80 ran 1,790 source
+modules through `zk-lean-names-14` (all OK) and was then REFUSED by the resource guard at `zk-lean-names-15`: the
+`/System/Volumes/VM` container had 39.5-39.6 GiB free, below the 40 GiB floor, for the whole hour (zk_sj8-g80.out SHA-256
+`79176d69ec36c078…`). Nothing deleted. Next session: re-run the gate (sj8-g81) on the unchanged tree once disk is
+above 40 GiB, then commit the seven files and the root-import lines separately.
+
+### Order b1 (c), blocks (drafts, not in `formal/`)
+
+`ReadbackBlockRJ` (`jBlockVerifyR`: J's decoded-block verifier with `towerStepR lr`; **`writtenBlockR_replay`** at
+`ownedBlockProveRC lr H bad`, the `bad` branch returning no frame), `EmittedBlockStepRJ`
+(**`blockRun_of_decodedReadR`**: a `BlockRun` at `jBlockTowerR lr`), `BlockFramePropsRJ` (`maskFromR_canon`,
+**`emitBlockR_readback`**), `BlockRunPubRJ` (**`blockRunR_pub`**: an emitted corrected block is an accepted block of
+`runStepsR lr` / `wireBlockTowerR lr`); `InstalledPremisesRJ` (`incDimsR`, `outcDimsR`, `algorithmsR_slotCanon`,
+`algorithmsR_blockMask`, `jointTowerR_verifyWire`). Saved outside the repository in the coordinator's private folder
+`sj8-drafts-s31/` (the session scratchpad is not durable). `ReadbackBlockRJ` passed a single-file check
+(`writtenBlockR_replay` axioms OK); the other four need their imports built first (`EmittedBlockStepRJ` was refused
+only for the missing `ReadbackBlockRJ` object file).
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+| 30 | `StepReadyRJ` (483), `CensusReadyRJ` (324), `ClaimsRJ` (380), `DriveRunRJ` (188) | 1,375 | 1,819 twin / 2,120 |
+| 31 | `OpenRJ` (332), `InWireRJ` (438), `FrontierRJ` (172), `BlockWireRJ` (178), `OpenerLawsRJ` (265), `DecodeOutRJ` (317), `EndpointInRJ` (310), `EndpointOutRJ` (280); blocks `ReadbackBlockRJ` (154), `EmittedBlockStepRJ` (142), `BlockFramePropsRJ` (184), `BlockRunPubRJ` (118) | 2,292 in the worktree (+ 598 block drafts, + InstalledPremisesRJ) | 4,111 twin in the worktree (332 committed) |
+
+Reuse of other lanes' leaf-generic files (`TowerPackR2`, `PcsOkLJ`, `RtIncLJ`, `CenVerSJ`, `QLVComp`, `Tower*R`) keeps b1
+well under the session-30 inventory (47 modules / 8,600 lines): b1 now needs about 600 more lines.
+
+### Plan (after session 31)
+
+0. Re-gate (sj8-g81) the seven uncommitted files + root imports; commit. Copy the five drafts from `sj8-drafts-s31/`
+   into `JHonest/` one at a time with `build_wt` / `check_wt` (order: `ReadbackBlockRJ`, `EmittedBlockStepRJ`,
+   `BlockFramePropsRJ`, `BlockRunPubRJ`, `InstalledPremisesRJ`), then gate.
+1. b1, the rest (about 600 lines):
+   a. (drafted) `InstalledPremisesRJ`: `incDims` / `outcDims` at `shdP_incVR` / `shdP_outcVR` (the `pub` / `blk` fields are v1's,
+      `incVAtR` changes only the verify fields: `exact` the v1 lemma); `algorithmsR_slotCanon` (`SlotCanonLaw.slotData_canon`,
+      the slot data of `algorithmsR` are `ConcreteSlots.slotData` as at v1); `algorithmsR_blockMask`
+      (`BlockFramePropsRJ.maskFromR_canon` at 23 slots); `jPkR` geometry facts (`NoLegacy`, `maskDom`: v1's, by `exact`).
+   b. (drafted, in `InstalledPremisesRJ`) `jointTowerR_verifyWire` (2 lines: `OutWire.decodeJointOut_spec` + `CenVerSJ.jointTowerR_verifyDecoded`).
+   c. `EmittedRunTraceRJ`: twin of `EmittedRunTrace.emittedRun_trace` / `emittedRun_accept` at
+      `shieldTraceRC lr P L s t` (`= (startOfRC ..).map (driveR ..)`, rfl), the `RunTrace` over `runStepsR lr`,
+      `jBlockSteps`, `RunPub.stageStepsPub` (defeq `WireVerify.stageSteps`), `wireBlockTowerR lr`, `wireJointTowerR lr`;
+      pieces: `EmittedRunTrace.start_some` (generic), `DriveRunRJ.drive_runR` / `emitJInR_keyed`,
+      `EndpointInRJ.emitJInR_readbackN2`, `BlockRunPubRJ.blockRunR_pub` (`hTower` and `hJ` by `rfl` at
+      `shieldPublicR lr`), `EndpointOutRJ.emitJOutR_readbackN2`, `StepReadyRJ.emitJOutR_local` / `writeJOutFrameR_cuts`,
+      `Bookends.finishJoint_trace`, (b); then `RunReplay.trace_accept` (generic) gives `verifyReceiptR lr = some ()`.
+   d. `hAcc` of `RefusalFrameRJ.release_refusal_coverRC` from (c) at the honest sample: DATA premises from
+      `InstalledPremises.fromAdmissible_tables`, entry flags / statement checks from S's public entry (`SampleSJ`).
+2. b2 IN-C cover, b3 block cover (`jBlkTabBad` on the existing block α site), b4 OUT-C cover.
+3. Assembly at SV through `DeployedV2V` (iii) `jDeployedSV_verify_eq_of_le` (merged, gated); premise classification;
+   satisfiability at the honest sample; `JDeployedSqueezeFreshSC` as a named privacy-lane premise shown satisfiable.
+4. Item 6.
+
+- Session 31: `3e302875c` (sj8-g79); sj8-g80 refused on disk (no Lean failure).
