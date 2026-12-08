@@ -736,3 +736,41 @@ in g35), and SWBndO's (next gate).
 3. Item 4, `hSide`: `SWXw.hSide_S_SG` at `xI := XinSdSE`, `xO := XoutSdFV`, `xF k := BatRE.EvFirstAHS …` (J7, posted
    13:55Z), `xL k := CenSrcSJ.XwLS …` (J7b, posted 13:55Z; its `rW`/`r3f`/`rBf`/`rMf`/`V` still bundle parameters), with
    `EpsUnS.epsOutS_units` / `epsInS_units` and the comparison into `sideN·uJ + εS`.
+
+## Session 15
+
+Merged `claude/seal-red` (sred-g86: `OpnOutE2` (ApSE2, apSE2_run/log, hlogE_SE2, kO_offS), `OpnInW` (jcsOpenBndInW,
+jcsOpenBndInSE2)) and `claude/seal-j7b` (sj7b-g34: `SBCx`); no conflict, no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7b130392e` | `SWGnI`, `SWGnO`, `WinSGnO`, `SWGnW`, `SWGnE` | sj7c-g36 PASSED (AXIOMS OK 1,936 modules; NONVACUITY OK 1,201) | `18fe261197b93b382840e4402fcd3382d42ac8c3f0daf52f7898bc127ca4a6e8` |
+| `13064ca6a` | `SWLkG` | sj7c-g37 PASSED (AXIOMS OK 1,937; NONVACUITY OK 1,202) | `6f6ebbdbacf3e0c6bb8b3d096694a844b8eb9b86cf4e715343379120fc1341a7` |
+| `8e674a18b` | `SWSdS` | sj7c-g38 PASSED (AXIOMS OK 1,938; NONVACUITY OK 1,203) | `cc65fc26245fa5a3344fc8150ec97d8837dc53d51a2fb7eb99405869df79bdfb` |
+
+Root imports: `68ebd415c` (SWGn*, built in g37), `b1fd182fa` (SWLkG; built in g38), SWSdS's (next gate).
+
+1. **Item 1 (ruling J7-rep1, generic restatement).** The `ApSE` pieces are restated ONCE at a window prover
+   `Ap : OC (QB Lq) Dig OutS` with prover facts `hAl` (log = `ApSS`'s ++ V), `hAr` (run = `ApSE`'s), `hAk` (`hAl` with
+   `KeyOff` tail): `SWGnI` (IN-C: `hX_XfG`, transfers, `lkInG`, `XinSdG`, `hcInSd_G`, `hopsA_G`, `inTrueStepG`,
+   `xinSdG_bound`), `SWGnO` (`lkOutG`, `XoutSdFG`, `hcOutSd_G`), `WinSGnO` (windows `wOutSdG`/`wOutLkG`, `isOut*_G`,
+   `WinOK`), `SWGnW` (`hcOutSd_SWG`, `XoutSdFVG`, `xoutSdFVG_bound`, `hcOutSd_SVG`); instances `SWGnE` (`hAl_SE`,
+   `hAl_SE2`, `hAr_SE2`, `hAk_SE`, `hAk_SE2`).
+2. **Item 3, IN-C half**: `SWGnE.xinSdSE_bound` / `xinSdSE2_bound` (`Pr[XinSdG … ApSE(2) …] ≤ epsInS … qa` at the IN-C
+   reader `gOps … (opsIS M cIn)`); OUT-C at `ApSE2`: `SWGnE.xoutSdFVE2_bound`.
+3. **Item 2, `hcOutLk` at `opsGS`** (`SWLkG.hcOutLk_SWG`): `SWOutLS.hcOutLk_S` asked the operations' split at EVERY
+   oracle, which the guarded reader lacks off traces; the bundle's field is conditioned on `RunAcc`, so the split is
+   taken on the accepted run's trace. `Xw (.inl .outLk)` empty.
+4. **Item 4, `hSide` at S** (`SWSdS`, sj7c-g38): `hSide_units` (exact unit sum), `xFS`/`xLS` (per-block
+   `EvFirstAHS` / `XwLS`), `xFS_units`, `xLS_units`, `hSide_SS`, `hSide_SE2` (xI/xO at `ApSE2`): allowance
+   `sideN·uJ + (sQ3·qa + sF3)·uJ`, `sQ3 = 8,913,632`, `sF3 = 297,543,202` (SideFitS3.fixS3_final, about `2^-95.20`).
+   Per-block parameters stay bundle parameters (J7: `BatSF.FstBatS`'s `(b4 k).A`, `aRoot`/`hRoot`, `firstVJS`; J7b:
+   `XwLS`'s roots and replay), each needing `(A.bind V).Bounded T`, `T ≤ qa + 2^63`.
+
+## Plan for the next session
+
+1. Post/collect the per-block pins from J7 / J7b (A, roots, V and the bound `T`) and instantiate `hSide_SE2` at them.
+2. Show the remaining premises of `hSide_SE2` / `hcOutLk_SWG` / `hcInSd_G` satisfiable at an accepting run (the
+   public facts hold at S; the per-block boundedness at J7/J7b's objects).
