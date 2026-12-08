@@ -1035,3 +1035,107 @@ No premise carries a conclusion. No finding. Constant unchanged.
    run key; ours (`forestJ` at `KsT`) also lists the `K_open` chains, so block tower queries need RepAt witnesses at
    `(cT, hTSE2 G k)`.
 5. `hpfx`'s window-head facts at J7's pinned `gS = gSS`, `gB = gBJS` (ask J7 whether its window analysis gives them).
+
+## Session 21
+
+Merged at start: `claude/seal-j7b` @ `6ea584e46` (SBPq, SBCz2, SBCoT, SBCzS); no conflict; no existing Lean file changed.
+`claude/seal-red`, `claude/seal-j7`, `claude/seal-j8`: nothing new.
+
+**FINDING J7c-pos1 (against this lane's own gated `SWRepS.othS`, posted 16:58Z; coordinator ruling: option (a)
+accepted, (b) declined, constant unchanged).** `othS`'s listings `hA_hd = hP_hd := []` make `hposN` unsatisfiable at
+any run whose blocks reach the bind: S's block config is `jCfgV2 (cfg.pubAt sJ).blockKey ..`, so `kOpen = kO`
+(`KeyTailS.pubAt_blockKey`); the terminal part (`TwTerm` lines 90-91) asks the anchor's three absorbs
+(`TermPos.anchorOps key r.1`) and the plan's three (`TermPos.ctxOps cfg.later r.2.1`) under `some kO ∈ KsT`: forest
+links of the roots `cA` / `cP` that no listed chain covers; 26 x 6 = 156 > 56. `RepJ.hBR_repJ` (no window rooted at
+`cA` / `cP`) confirms that listing them does not move the forest charge.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b441fef6d` (root `59e88db7e`) | `SWPosR` | sj7c-g52 PASSED (2,136 source modules; AXIOMS OK 2,052 / 62,874; NONVACUITY OK 1,319; also built root `214cf9a0a`) | `56f861dab926ab859ee487fc0a5078eefb84ff603f01d9db9c97dddb0eb07c49` |
+
+1. **Item 1, fix-independent parts of `hposN` at S: done.** `SWPosR`: `ExtL`, **`repAt_ext`**, **`posOK_ext`**,
+   **`posN_ext`** (the bridge from the recording pass's own run listing `hdsRA` to `hRSE2`: RepAt transfers along an
+   item-prefix extension of a listed chain of the same root), **`posN_append`**; on J's forest **`rep1_posN`**,
+   **`repL_posN`**, **`pfx_trI_runHd`** (parse + fit + `|ops| ≤ ℓ` give the items of every prefix inside the cut
+   heads); at the final pass **`ropsS_SE2`**, **`repE_posN`** (run replay `PosN 0` at `(cR, hRSE2 G) ∈ rep`),
+   **`towR_posN`** (tower records `PosN 0` at `(cT, hTSE2 G k) ∈ rep`; the anchor/plan starts at ANY listed chain of
+   their roots, so independent of the anchor/plan listing choice), **`hposN_red`** (`PosN n` of `vOCSE2`'s log after
+   `P` from `PosN n` of `vOCS`'s log and the two replay parts). Premises: parse/fit/length of the run and tower
+   records (S: `RDPa.hpar_S`, `RDPb.hfit_SR`, `RDOc.vOCS_opsELenS`, `SWTwS.hparT_SE2`, `hfitT_SE2`; the tower records'
+   length `≤ NRS` still to cite or prove), starts (`stT`, `rfl`), memberships (`repJ_mem*`).
+
+## Plan for the next session
+
+1. **The anchor/plan listings (ruling (a)).** Design note found this session: `RepSRoot.root_passT`'s `hBlk` is
+   quantified over EVERY `(P, j, fr, t, pre)` meeting `AtP` and the listing prefix, so a per-block anchor listing
+   indexed by block can only be matched if the block's bind end is an actual one (label-uniqueness over the run's
+   operations). Use instead `RepSRun.vSingOCR_trp` directly (its `hB` is PATH-PINNED: the block runs from the pass's
+   own state `sA H .. x j`, on `VSingG.PathF`), i.e. a twin of `RepSRoot.root_trpR` with the path-pinned block
+   premise. Then `hA_hd G j` / `hP_hd G j` := `liftF (some kO) (opItems 0 (anchorOps key r1_j))` /
+   `liftF .. (ctxOps laterV2 child_j)`, read either from the recording twin's output (ruling) or defined directly
+   from `sA G .. j` and the frame decoder at `G` (same listing, maybe less code: raise with the coordinator).
+2. `othS2` / `dry5_badSUV`: `othS` at those listings; `hrep` for the anchor/plan chains from the recording pass's own
+   log; `hpfx` unchanged (no window at `cA` / `cP`).
+3. `hBlk` at S on the path: `PosBlkS` for the run-key part, `TermPos.jcTermOCH_posOK` for anchor/plan (its `hpfxA`,
+   `hplan`), the tower chain's `TailPos` at `(cT, hTSE2 G j)`.
+4. Then the five window fields and block D data (session-20 plan items 2-3).
+
+## Session 22
+
+Merged at start: `claude/seal-red` @ `4fc6ce8c6` (contains `claude/seal-j7` @ `2d219162d` and `claude/seal-j8` @
+`5ec13058a`; NoTrB, RedSl, RedSt, BatPr, SiteAtJ); no conflict; no existing Lean file changed. `claude/seal-j7b`: nothing
+new.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `c984a6358` (root `9b2bcb608`) | `SWTmG`, `SWTrpP` | sj7c-g53 PASSED (AXIOMS OK, NONVACUITY OK; also built root `59e88db7e`) | `bd8ce7e9cd2caa78e2c0dd45246fe54748d9cf6de227d1110f8d407697e9360f` |
+| `5fc4ad105` (root `cb54a556b`) | `SWAnL` | sj7c-g54 PASSED (AXIOMS OK 2,063 / 63,075; NONVACUITY OK 1,330; also built root `9b2bcb608`) | `b8728f22e0afd1b2f16dcdd07145153dbc9015409f63fad214d3d7f73030dd31` |
+
+1. **Item 1, the path-pinned twin: done.** `SWTrpP.root_trpRP`: `RepSRoot.root_trpR` with `hBlk` asked only at the
+   pass's own states (`x1A … = some x`, block `j`'s `VSingG.PathF` at `sA H … x j`, `AtP` there, the block's items
+   inside the run listing), returning `AtP ∧ Aq j`; post-condition `RootQ ∧ FnP` (every block that ran has `Aq`).
+   `Aq` is a free monotone per-block fact: at S it will carry the block's anchor/plan chain queries into the log
+   (`hrep`). Extra premise `hne` (a block's value operations are non-empty; at J the stage absorbs come first).
+   Generic support: `RanP`, `sA_lt`, `sA_npfx`, `ExP`, `FnP`, `exP_mono`, `fnP_mono`, `fnP_none`, `exP_init`,
+   `exP_step`, `exP_fin`.
+2. **The guarded terminal part.** `TermPos.jcTermOCH_posOK` asks the anchor prefix fact unconditionally, which a listing
+   pinned to the run cannot meet where the anchor is never asked. `SWTmG.jcBindBlockOC_posOKG` /
+   `jcTermOCH_posOKG`: the same with the anchor and plan facts guarded by a decoded tower wire and an accepting bind
+   run (exactly where the code asks those chains), the anchor over `anchorOps key r.1`.
+3. **Item 1, the listings (direct definition, ruling J7c-pos1 (a) variant): done.** `SWAnL`: `tmA` (block `j`'s
+   source claims and transcript entering the terminal part, from the state `t`), `bndA` (the accepted bind under the
+   cap and a decoded wire, else `none`), `ancA` / `plnA` (the lifted items of `anchorOps key r.1` / `ctxOps cfg.later
+   r.2.1` under `some cfg.kOpen` at an accepting `r`, else `[]`), `frmA` (block `j`'s frame and state on the pass's
+   path), **`ancP` / `plnP`** (the pass's listings: functions of the oracle only, pinned to the actual run; `[]` off
+   the path); `frmA_path`, `ancP_path`, `plnP_path`, `bndA_eq`, `ancA_some`, `plnA_some`; `anc_items`, `ctx_items`,
+   `anc_pfx`, `ctx_pfx` (the listed items ARE the operations' items, `RunHd.heads_items` with `RungFitJ` fits);
+   **`term_posOK_lst`** (block `j`'s terminal part at `tmA` meets `PosOK` with no counted position when `ancA` /
+   `plnA` are listed: the per-block anchor/plan part of `hBlk`).
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+### Punch list (dry run, unchanged binders except as noted)
+
+`dry4_badSUV` still carries `O' hcR hcT hcA hcP hS hSi hB hBi hBT hposN` and the window / block-D binders; `hposN` is now
+satisfiable in principle once `othS2` lists `ancP` / `plnP` (FINDING J7c-pos1 fixed by construction). Open for
+`hposN`: `hBlk` at S on the path (run-key part, terminal part via `term_posOK_lst`, the tower chain's `TailPos`),
+`hne` at `blkOCJT`, the decoders' `PosN 0` (`hI hF hO`), and `hrep` for the anchor/plan chains via `Aq`.
+
+## Plan for the next session
+
+1. **`othS2` / `dry5_badSUV`**: `othS` with `hA_hd G k := ancP … G … k`, `hP_hd G k := plnP …` at S's pass inside
+   `vOCSE2` (`b := (aProj s0 A).run G`: `cfg.domain`, `cfg.key`, `clsHdrOf cfg.hw b.1`, `inOpsJ (viDS cfg) (pDS cfg)
+   rcCx0`, `decOS Lq cfg b.1`, `decFrameOCA lrV2OC (cfg.pubAt b.1)`, `jpS cfg sJ`, `(cfg.pubAt b.1).blockDigest`,
+   `nBS cfg sJ`, `d0`, `jCfgV2 (cfg.pubAt sJ).blockKey …`, `(firstOCTA lrV2OC (cfg.pubAt b.1)).toFirstOC`, `b.2`;
+   `hkO` from `KeyTailS.pubAt_blockKey`). `hℓr` for the new chains (3 items ≤ NRS). `hrep`: `(cA, [])` / `(cP, [])` by
+   the old route (towRecs start replays), non-empty listings from `root_trpRP`'s `FnP` with `Aq k P := ∀ z ∈ queries
+   of the anchor/plan chain of block k, z ∈ P` (RungChJ.`jcBindBlockOC_chains`, `jcContextOC_chain`).
+2. **`hBlk` at S on the path**: per block, the run-key pieces (`PosBlkS` / `PosCh` style for the forest), the terminal
+   part by `term_posOK_lst`, the tower chain's `TailPos` at `(cT, hTSE2 G j)`; `hne` at `blkOCJT` (first component
+   starts with `jStageOps`; checked draft for the generic part: `jcBlkOC_ne` by `unfold jcBlkOC; simp only [OC.run_bind];
+   exact List.append_ne_nil_of_left_ne_nil (List.cons_ne_nil _ _) _`, then `prj_blkOCJT` / `run_of_prj`).
+3. Then the five window fields and block D data (session-20 plan items 2-3).
