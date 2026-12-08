@@ -509,3 +509,64 @@ before it is used (charge it in `εS` / `sF`, or in `sideN`).
 1. On Victor's ruling: the per-block `XwLS` term in `hSide` (with the Xw owner J7c).
 2. Field-form `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` from `SBMp.cbM_coverG`, `SBRk` (window data named inputs,
    owner J7); the instance facts `hdec`, `hsq`, `hlab` at `JBlockAccG (laterChainR lrV2)`; keep `vdSS3w` current.
+
+## Session 9 (2026-12-08)
+
+Merged `claude/seal-red` @ `113c906a0` (`668540a56`), `claude/seal-j7c` @ `f640c88ce` (sj7c-g9, SWTru, SWInCP;
+`7f491c34d`) and `claude/seal-j7` @ `8e3dcd783` (sj7-g53, BatRA/BatZ*; fast-forward). No existing Lean file changed
+(`git diff --diff-filter=M` on `formal/`: the root file only).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `c832ef824` | `JRunSoundClosure/SBBg.lean` | sj7b-g11 PASSED (AXIOMS OK 1728 modules / 57,527 decls; NONVACUITY OK 995 owned) | `479fd7edc35a693630a2cdd5a168cd1e28cc4a349a3657f307bbdcf4d6a548f7` |
+| `41bd61488` | root import of `SBBg` | root builds (sj7b-b42) | |
+| `54c8f5d70` | `JRunSoundClosure/SBDc.lean` | sj7b-g12 PASSED (AXIOMS OK 1729 modules / 57,545 decls; NONVACUITY OK 996 owned) | `d0ed331149e1864686aa2712b02b77a7947122616cf93553c4c559d9c4d26b5c` |
+| `85dc7f64c` | root import of `SBDc` | root builds (sj7b-b44) | |
+
+### Done: item 1, `BatchGood` from `W2GoodAS` for J7 (`SBBg`)
+
+* **`jAccWG_w2R`**: the twin of `BatW2G.jAccWG_w2` at every leaf rule `lr` and table reader `Vw2` (same positional
+  arguments; `hPm` at `maskFieldR lr`, `hf` at `firstBlockR lr`, `hr` at `firstBlockReplayR lr`; proof v1's with
+  `BatRA.t5_vSJR`).
+* **`jAccWG_w2AS`**: at `SBLw.W2GoodAS` / `CenSrcSJ.Vw2AS`.
+* **`batchGood_b4SSw`**: at S's actual objects (block `k` of `b4SSw`, its own `W2Good`, `laterChainR lrV2`, `fHS`,
+  `firstBlockReplayR lrV2` at `cfg.pubAt sJ`'s tags / `blockFirstGeometry` / block key / NTT size / `allowZero = true`,
+  `jPkR_hPm`, W2's shape `laterV2.w2`, radius `e2`). Remaining premises: the acceptance, `pr.tag = stageTag`,
+  `pr.S = 23`, the core's slot count at most the geometry's, the executable's decode / bind / replay values.
+* NV: at the salted table on the empty log (zero table) the zero batch is `BatchGood`; failure control: the
+  zero-weight batch with target `fp2U` is not.
+
+### Done (gate sj7b-g12): item 3 (part), `hdec` at S (`SBDc`)
+
+* `RecQ` (every recorded output is `o0` or its core satisfies `Q`); **`spLoopF_q`**, **`vSingOCF_q`**,
+  **`vOCJsTG_q`** (the recording pass, generic in authenticator and decoders: via `VSingT.vSingOCT_proj`);
+* **`decS_cs`**: S's frame decoder (`SBAuS.decFrameOCA lrV2OC` at any statement) returns canonical cores of `jpS`'s
+  block shape (`decFrameOCA_run`, `SBPar.decodeFrameR_ref`, `ReplayDec.jcDecFrame_canon_shape`);
+* **`vOCS_rec`**, **`hdecS`**, **`hdecS_bi`** (`hdec` in `cbM_coverG`'s form at any block instance whose prover,
+  header length and parameters are S's block `k`'s). Named premise: `o0.1.1 = []` (a choice of the bundle's default
+  output, as in `RunHdJ`; then the acceptance's header length `hdrLenS k > 0` excludes `o0`).
+
+### `hlab` at S
+
+J7's window system fixes `Rm := fun _ => false` (`WinSWf.hfit_S`), so every cover's `hlab` is `fun _ _ _ => rfl`.
+
+### D-field owners for `vdSS3w` (posted on the log)
+
+See the log entry of this session ("D-FIELD OWNERS"). J7b's remaining fields: the five field forms at `b4SSw` and
+`hsq`; `hlp`'s helper start claims `HGd`.
+
+## Plan for the next session
+
+1. **`hsq` at S** (twin of `HdrRep.jcRep_hsq` on the recording pass, new file `SBHs`): `RecJ` (per-entry predicate on
+   the whole `JOut`), a loop invariant on `spLoopF` (`∃ m ≤ n`, ops length `|x.2| + m·cL`, squeezes `sqN x.2 + m·cS`;
+   every decoded entry `i`'s header `∃ m ≤ i` with length `|x.2| + m·cL + 2`, squeezes `sqN x.2 + m·cS`), an `inPre`
+   lemma that exposes the decoded IN-C state `x = (t1, hdr ++ jBindOps … ++ inOps d.1)` (`RunOpsJ.inPre_pred` is too
+   weak: it quantifies over every `x`), then acceptance length `hdrLenS k` forces `m = k`. Inputs at S: per-block
+   counts for `prj (blkOCJT (auLeaf lrV2OC.oc) …)` (twin of `RunBrM4H.jcBlkOCS_count`; `TwTerm.prj_blkOCJT` is only
+   at `jcAuthOC`), `hd0` (a choice of `d0`), IN-C's `hin` (`InCnt.jcInC_count` needs `RtInc`; S has
+   `RtIncL lrV2`: twin or bridge). `pr.hdrSq := sqN hdr + (jIncPart p).sq + k·cS`.
+2. Field forms of `hcM`/`hcSc`/`hcRel`/`hcLk`/`hcIO` at `b4SSw` (window data named inputs, owner J7; `hdec` by
+   `SBDc.hdecS_bi`, `hlab` by `rfl`, `hsq` by item 1, `hms` from the choice `msX := fun _ cu rt ts => Link.msOfTab U
+   23 (colsG (cxS tag L h64) 23 cu.2.1 rt.2.1) ts`, `Xm := SBMs.EvXJS`, `hext := SBMs.mExtL_S`).
+3. Keep `vdSS3w` current; "J7b VD READY" when every D field has a constructed value whose premises are shown
+   satisfiable at S.
