@@ -8,12 +8,13 @@ Profile J v2 (D109), the S bundle's item 4 (IN-C covers), part 21: **the zero co
   event or in `SWStg.CbInXG` through `SWCvD.stInSDCoverD`. With `SWStg.cbInSd_coverT` at the same endpoint, these are
   the two covers `SWInC.hcInSd_A` combines into the bundle's `hcInSd` at `FinalSJ.InSatA`.
 
-Named premises: `cbInSd_coverT`'s, minus `tokX` and `hXIp`, plus the statement `s` and the header identity `hhdr`
+Named premises: `cbInSd_coverT`'s, minus `tokX`, `hXIp` and the six the zero doom does not read (`hPV`, `hE`, `hd0`,
+`hbosP`, `hTP`, `hkP`), plus the statement `s` and the header identity `hhdr`
 (`Rt.hdr = clsHdrOf hw s`, `rfl` at `FarDepSJ.jRtIVL`); none carries a conclusion. No CloseIn premise is used by the
 doom (the closeness `Cl` only enters the side event).
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `ZeroDoomJ`'s (the word premise holds at `(0, 128)` and fails at
-`(0, 0)`).
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`): `hIv` and `hhdr` hold; the start
+bound holds at `33`, not at `34`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -72,10 +73,9 @@ theorem cbInSd_coverZS (key : Option Dig) (domain : List UInt8) (hs : decodeLink
     (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (hL64 : L < 2 ^ 64) (U : K)
     (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
     (hU : U ^ 2 = algebraMap GF K 7) (tag : MTag) (h64 : 64 ≤ L) (hrS : 32 + 8 * 6 ≤ L) (xE : ColEx L)
-    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (hPV : Rp.inp.Valid) (P0 : Block.BlockParams) (Vi : IncV)
+    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (P0 : Block.BlockParams) (Vi : IncV)
     (p : RtPart) (cx0 : IncCtx)
     (Epad : Fin Rp.inp.V → (Fin 12 → Bool) → GF)
-    (hE : ∀ (j : Fin Rp.inp.V) (i : shieldS0.Wid), Epad j (msbBits 12 i.val) = (Rp.inp.emb j i : GF))
     (n0 rA rH S : ℕ) (hrA : rA = 41)
     (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
     (E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof))
@@ -100,7 +100,7 @@ theorem cbInSd_coverZS (key : Option Dig) (domain : List UInt8) (hs : decodeLink
       ∧ 55 + 16 * Block.slotTerms (Vi.bp (incCtx Vi.pub ch)) k ≤ L)
     (hhost : ∀ ch k hist dr df, (Vi.bp (incCtx Vi.pub ch)).define k hist dr = .ok df →
       df.hosted = (stgHostIn k).map (fun x => (x.1, dr.getD x.2 Fp2.zero)))
-    (h3 : 3 < P0.geom.slots.length) (hd0 : 0 < P0.draws 0) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
+    (h3 : 3 < P0.geom.slots.length) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
     (hN : ∀ k, k < P0.geom.slots.length → 0 < stgN P0 k ∧ stgN P0 k * (Block.slotShape P0 k).2.2 + 2 ≤ 512)
     (hN64 : ∀ k, k < P0.geom.slots.length → stgN P0 k < 64)
     (hti : Vi.pub.tiLog = 12) (hvoc : Vi.pub.vocLog = 17) (htB : Vi.pub.tBits = 7) (hbIn : Vi.pub.bInLog = 19)
@@ -113,8 +113,6 @@ theorem cbInSd_coverZS (key : Option Dig) (domain : List UInt8) (hs : decodeLink
         = mleAt (fun c => algebraMap GF K (Epad v c)) (fun c : Fin 12 => (rEmb.getD c Fp2.zero).toK U))
     (hvP : Vi.pub.v = Rp.inp.V) (hV : Rp.inp.V ≤ 2 ^ 17) (htok : Vi.pub.tokens = 128)
     (hcq : ∀ t : shieldS0.Tok, Vi.pub.ctlQ t.val = decide (ctlPos Rp.inp t = 1))
-    (hbosP : Vi.pub.bos = Rp.inp.bos) (hTP : ∀ t : shieldS0.Tok, Vi.pub.isTemplate t.val = Rp.inp.isT t)
-    (hkP : ∀ t : shieldS0.Tok, Vi.pub.kappa t.val = Rp.inp.kap t)
     (hep : Vi.pub.epLogN = 8) (hpow : 2 ^ clog2 Vi.pub.inEpWords = Vi.pub.inEpWords)
     (hlw8 : clog2 Vi.pub.inEpWords = 8)
     (hn0 : n0 ≤ Rt.hdr.length + 4 + 20) (eI : ℕ)
@@ -169,10 +167,10 @@ theorem cbInSd_coverZS (key : Option Dig) (domain : List UInt8) (hs : decodeLink
   have hRD := jz_doom_runT key domain hs hL hL20 U hbij hU tag h64 hrS xE Rp P0 Vi p cx0 Epad n0 rA rH xJ hIv Rt hw s
     hhdr hin hm hP hgt (fun ch k hk' => (hgeomS ch k hk').1) h3.le hlt htok hep hpow hlw8 (fun _ => [])
     (jcsfF0 U P0 (fun _ => [])) eI (wLog (Ap.bind (fun a => OC.ret (f a)))) T (hcanT G T) rest hrest k i hnt hnz
-  rcases stInSDCoverD key domain hs hL hL20 U hbij hU xE Rp hPV P0 Vi p cx0 Epad hE n0 rA rH S hrA xJ hIv Rt
-    hin hm hP hgt (fun ch k hk' => (hgeomS ch k hk').1) h3 hd0 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc
-    hbos hkap hns hVV hEmb hvP hV htok hcq hbosP hTP hkP hep hpow hlw8 hn0 eI Rk 0 (wRunJ cIn tl) s1 s2
-    (Nat.le_of_lt hs1) h2 (Ap.bind (fun a => OC.ret (f a))) ops T (hcanT G T) rest hrest hops hok (hlabA G)
+  rcases stInSDCoverD key domain hs hL hL20 U hbij hU xE Rp P0 Vi p Epad n0 rA rH S hrA xJ Rt
+    hP hgt (fun ch k hk' => (hgeomS ch k hk').1) h3 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc
+    hbos hkap hns hVV hEmb hvP hV htok hcq hn0 eI Rk 0 (wRunJ cIn tl) s1 s2
+    (Nat.le_of_lt hs1) h2 (Ap.bind (fun a => OC.ret (f a))) ops T rest hrest hops hok (hlabA G)
     (endpointClaimS tag L h64 key domain hs hL hrS U) (epUxVS tag L h64 key domain hs hL 6 hrS)
     (endpointClaimS_spec tag L h64 key domain hs hL hrS U)
     (fun _ hn => endpointClaimS_loc tag L h64 key domain hs hL hrS U hn) hRD hnl with h | h
@@ -187,10 +185,35 @@ theorem cbInSd_coverZS (key : Option Dig) (domain : List UInt8) (hs : decodeLink
 
 end InC
 
-/-! Non-vacuity: `ZeroDoomJ`'s. -/
+/-! ## Non-vacuity at S's run schedule -/
 
-def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ.nonVacuitySpec
+section NonVacS
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ.nonVacuity
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS fxRtS_hdr fxRtS_inLen)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+
+/-- **Fixture at S's schedule**: the zero cover's slots + define start bound `s1 < Rt.hdr.length + 4 + (7 + 15)` holds at
+`33` and fails at `34` (S's header `8`). -/
+theorem fx_s1S (s : ClsStmt Unit) :
+    33 < (fxRtS s).hdr.length + 4 + (7 + 15) ∧ ¬ 34 < (fxRtS s).hdr.length + 4 + (7 + 15) := by
+  rw [fxRtS_hdr]; norm_num
+
+/-- Premises: `hIv` at S's stage family and `hhdr` at S's run schedule. Honest: the zero cover's start bound holds at
+`33` and fails at `34`. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := (∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t'))
+    ∧ (fxRtS s).hdr = clsHdrOf fxCfgS.hw s
+  honestAccepts s := 33 < (fxRtS s).hdr.length + 4 + (7 + 15) ∧ ¬ 34 < (fxRtS s).hdr.length + 4 + (7 + 15)
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, ⟨fx_hIvS _, rfl⟩, fx_s1S _⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWZc

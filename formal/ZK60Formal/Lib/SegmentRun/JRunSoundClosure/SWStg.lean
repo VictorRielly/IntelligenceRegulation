@@ -18,13 +18,18 @@ Named premises: `cbInSd_coverC`'s, plus `hIv` and the input endpoint's (`epX`, `
 all facts of the instance (at S discharged by `SWInC.sIS_inC`, `SWEp.endpointClaimS_spec`, `endpointClaimS_loc`,
 `hXIS_at_pre0`); none carries a conclusion. No probability bound here (the side event's bound is the openings' term).
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `CBOpen`'s (the subset step at a fixture with a member and a bound below
-`1`; the opening facts hold off the readings).
+* **`CbInXG_v1`**: at v1's extractor `cxV1`, endpoint `RunEp.endpointClaim`, closeness `CloseIn` and stage family,
+  `CbInXG` is `CBOpen.CbInX`.
+
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's objects (`fxCbS`: `cxS`, `SWEp.endpointClaimS`, `CloseInJS`, S's
+deployed IN-C verifier and run schedule `SWTr.fxRtS`): `hIv` holds at S's stage family, and S's side event is empty at a
+prover that asks no query (`fx_cbS_ret`).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWCvLT
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.StgClJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWEp
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -203,10 +208,104 @@ theorem cbInSd_coverT (key : Option Dig) (domain : List UInt8) (hs : decodeLink 
 
 end InC
 
-/-! ## Non-vacuity: `CBOpen`'s. -/
+/-! ## 3. At v1 the side event is `CBOpen.CbInX` -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.CBOpen.nonVacuitySpec
+section V1
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.CBOpen.nonVacuity
+variable {K : Type} [Field K] [Algebra GF K] [Fintype K] [DecidableEq K] {L : ℕ}
+variable {SrcC FP Blk WideClaims JointProof : Type}
+
+open ZK60.Lib.SegmentRun.JRunSoundClosure.Stages.RunEp (endpointClaim)
+
+/-- **`CbInXG` at v1's extractor, endpoint semantics, closeness, stage family, block stage and tower is
+`CBOpen.CbInX`** (through `SWOpen.stInOpenFailG_v1`). -/
+theorem CbInXG_v1 (U : K) (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domain : List UInt8)
+    (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) {Hdr : Type} (s : ClsStmt Hdr)
+    (Vi : IncV) (p : RtPart) (epRoot : Dig) (Vo : OutcV) (n0 rA rH S : ℕ)
+    (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
+    (E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof))
+    (R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof))
+    (JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof)
+    (J : ℕ → JParams SrcC FP) (tags : Role → MTag) (cfg : BlockCfg) (fH : (HIn → Dig) → SrcC → FirstBlock FP)
+    (l : ℕ) (segs : (QB L → Dig) → List (List UInt8))
+    (Rt : JRt key domain L E R (fun G => jStageStepsS (liftH G) Vi p epRoot Vo))
+    {β : Type} (A : OC (QB L) Dig β) (ops : β → List Op) (G : QB L → Dig) :
+    CbInXG U (cxV1 tag L h64) (endpointClaim tag L h64 key domain hs hL U) key domain hs hL
+        (fun G => let C := shdP_cin Hdr tag
+          let eo := epxOps tag L h64 key domain hs hL abRdIn 11 6 (N := 2 ^ 11) (A.runLog G).2 s
+          CloseIn (LinearMap.range (encLin (Q := C.Q) C.pts C.form)) 768 (exX eo) (exU eo))
+        Vi p n0 rA rH S xJ E R (fun G => jBlockSteps (liftH G) J) (fun G => jStageStepsS (liftH G) Vi p epRoot Vo)
+        (fun G => jBlockTower (liftH G) tags cfg (fH (liftH G))) JT l segs Rt A ops G
+      = CBOpen.CbInX U tag h64 key domain hs hL s Vi p epRoot Vo n0 rA rH S xJ E R JT J tags cfg fH l segs Rt A ops
+        G := by
+  unfold CbInXG CBOpen.CbInX
+  rw [stInOpenFailG_v1]
+
+end V1
+
+/-! ## 4. Non-vacuity at S's objects -/
+
+section NonVacS
+
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.B6b.TowerExec (BlockSrc SiteJ)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SigAd (SigJ)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hsS fx_hLS fx_hIvS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWEp (endpointClaimS fx_h64S fx_hrSS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SaltEpxJ (CloseInJS fx_closeInJS_nil)
+
+/-- **The side event at S's objects**: `CbInXG` at the salted extractor `cxS`, S's input endpoint `endpointClaimS`,
+the salted closeness `CloseInJS` at the prover's log, S's deployed IN-C verifier and profile and S's run schedule
+`SWTr.fxRtS` (query bound `2^20`), at any block stage, tower and prover. -/
+def fxCbS (tag : MTag) (U : GF) (s : ClsStmt Unit) (n0 rA rH S : ℕ)
+    (xJ : List (QB (2 ^ 20) × Dig) → Option (List UInt8) → ℕ → GF)
+    (B : (QB (2 ^ 20) → Dig) → BlockSteps (SigJ Dig (viDS fxCfgS) (pDS fxCfgS)))
+    (BT : (QB (2 ^ 20) → Dig) → ZK60.B6b.BlockTowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig
+      (BlockSrc × List Fp2 × List Fp2) (List UInt8))
+    (JT : (QB (2 ^ 20) → Dig) → ZK60.B6b.TowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig (List SiteJ) (List UInt8))
+    (l : ℕ) (segs : (QB (2 ^ 20) → Dig) → List (List UInt8)) {α : Type} (A : OC (QB (2 ^ 20)) Dig α)
+    (ops : α → List Op) (G : QB (2 ^ 20) → Dig) : Prop :=
+  CbInXG U (cxS tag (2 ^ 20) fx_h64S)
+    (endpointClaimS tag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS fx_hrSS U) fxCfgS.key
+    fxCfgS.domain fx_hsS fx_hLS
+    (fun G => CloseInJS Unit tag (2 ^ 20) fx_h64S fx_hrSS fxCfgS.key fxCfgS.domain fx_hsS fx_hLS s (wLog A G))
+    (viDS fxCfgS) (pDS fxCfgS) n0 rA rH S xJ _ _ B _ BT JT l segs (fxRtS s) A ops G
+
+/-- **Failure control at S**: a prover that asks no query never lands in S's side event (its log is empty, and
+`CloseInJS` fails at the empty log), so the event charges only the prover's own openings. -/
+theorem fx_cbS_ret (tag : MTag) (U : GF) (s : ClsStmt Unit) (n0 rA rH S : ℕ)
+    (xJ : List (QB (2 ^ 20) × Dig) → Option (List UInt8) → ℕ → GF)
+    (B : (QB (2 ^ 20) → Dig) → BlockSteps (SigJ Dig (viDS fxCfgS) (pDS fxCfgS)))
+    (BT : (QB (2 ^ 20) → Dig) → ZK60.B6b.BlockTowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig
+      (BlockSrc × List Fp2 × List Fp2) (List UInt8))
+    (JT : (QB (2 ^ 20) → Dig) → ZK60.B6b.TowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig (List SiteJ) (List UInt8))
+    (l : ℕ) (segs : (QB (2 ^ 20) → Dig) → List (List UInt8)) (G : QB (2 ^ 20) → Dig) :
+    ¬ fxCbS tag U s n0 rA rH S xJ B BT JT l segs (OC.ret () : OC (QB (2 ^ 20)) Dig Unit) (fun _ => []) G := by
+  rintro ⟨-, -, hcl, -⟩
+  exact fx_closeInJS_nil tag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS Unit fx_hrSS s hcl
+
+/-- Premises: `hIv` at S's stage family (the cover's stage premise at S's objects). Honest (failure control): S's side
+event is empty at a prover that asks no query, at every stage header, block stage and tower (`fx_cbS_ret`). -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t')
+  honestAccepts s := ∀ (tag : MTag) (U : GF) (n0 rA rH S : ℕ)
+    (xJ : List (QB (2 ^ 20) × Dig) → Option (List UInt8) → ℕ → GF)
+    (B : (QB (2 ^ 20) → Dig) → BlockSteps (SigJ Dig (viDS fxCfgS) (pDS fxCfgS)))
+    (BT : (QB (2 ^ 20) → Dig) → ZK60.B6b.BlockTowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig
+      (BlockSrc × List Fp2 × List Fp2) (List UInt8))
+    (JT : (QB (2 ^ 20) → Dig) → ZK60.B6b.TowerIface Tr (BlockSrc × Dig × List Fp2 × Tr) Dig (List SiteJ) (List UInt8))
+    (l : ℕ) (segs : (QB (2 ^ 20) → Dig) → List (List UInt8)) (G : QB (2 ^ 20) → Dig),
+    ¬ fxCbS tag U s n0 rA rH S xJ B BT JT l segs (OC.ret () : OC (QB (2 ^ 20)) Dig Unit) (fun _ => []) G
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, fx_hIvS _, fun tag U => fx_cbS_ret tag U _⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWStg

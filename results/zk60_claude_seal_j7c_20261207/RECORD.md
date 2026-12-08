@@ -279,3 +279,63 @@ Checked and built all nine files in dependency order (`SWTr` fixed two minor ela
 
 Gate `agy-j7c-g1`: `zk lean: PASSED` (1,607 source modules, ZKLEAN NONVACUITY OK 790 witnesses, AXIOMS OK 1,523 modules / 53,441 declarations + J4/J5; `zk_agy-j7c-g1.out` SHA-256 `a272b49a8fd78881c90e9c9a41178ebcae801bfed2d8be8ddba80fd431ed20dd`).
 
+
+## Session 6 (lane handed back to the coordinator's lane after the batch-1 review)
+
+Branch `claude/seal-j7c` moved to `agy/j7c` (`f4f7d2dcc`); merged `claude/seal-red` `601a3007f` (sred-g59: `DeployedV2V`,
+`OpnIS` interface, `BndTwS`) as `1ef8cc0fa`; the main line and `agy/priv` `41dc11657` were already contained.
+Disk wait: the guard refused one check for about two hours (VM volume 39.5 GiB < 40 GiB floor); nothing deleted.
+
+### Batch-1 review fixes (PASS_WITH_FIXES)
+
+Gate **sj7c-g9 PASSED** (1,789 source modules, NONVACUITY OK 972 witnesses, AXIOMS OK 1,705 modules / 57,273
+declarations; `zk_sj7c-g9.out` SHA-256 `ddc4e60fc46432fd78521786aac1d5a57224b8c279d0b73ee482125fb680aae4`).
+
+1. Non-vacuity at S's own objects in all nine modules (no v1 re-export left). Shared fixtures in `SWTr`: **`fxCfgS`**
+   (`DeployedV2Inst.jDeployedConfigS jZeroRun`), **`fxRtS`** (`FarDepSJ.jRtIVL lrV2` there, query bound `2^20`),
+   `fxRtS_hdr` (`8`), `fxRtS_inLen` (`602`), **`hIv_cfgS`** (`hIv` at any deployed configuration; stated generic because
+   the same statement at the concrete configuration hit maximum recursion depth), `fx_hIvS`. Per module: `SWTr.fx_pre0S`
+   (prefix count `614` and fit on every S trace; control: `L = 0`), `SWEp` (`endpointClaimS` local, salted extraction
+   zero at the empty log, `CloseInJS` fails there), `SWRdT.fxRdAt`/`fx_rdS` (IN-C's reading on every S trace), `SWCvUT`
+   (start bound `612`, not `613`), `SWCvLT` (`34`, not `35`), `SWCvD` (`fx_rdS` and the start bound), `SWZd` (`hhdr` by
+   `rfl`, word `(0,128)` off, `(0,0)` on), `SWZc` (`33`, not `34`), `SWStg.fxCbS`/`fx_cbS_ret` (S's side event is empty
+   at a prover that asks no query).
+2. `SWCvD`'s three covers drop `hPV hE hIv hin cx0 hm hd0 hbosP hTP hkP hep hpow hlw8 hcan`; `SWZc.cbInSd_coverZS` drops
+   `hPV hE hd0 hbosP hTP hkP` (none read).
+3. **`SWStg.CbInXG_v1`**: `CbInXG` at `cxV1`, `endpointClaim`, v1's `CloseIn` and v1's families is `CBOpen.CbInX`.
+4. Stale "(under `CloseIn` there)" in `SWCvUT` replaced.
+
+### New
+
+* `SWTru` (answer to the reduction lane's question: `SWRun` had no census-to-`StgTrueAtC` step):
+  **`jcspi_inc_trueAtCG`**, `PerInC.jcspi_inc_trueAtC` at an extractor `xE` and endpoint `epX` (premise `hcI` against
+  `epX`; `hok : SWOpen.JcsOpenInOkG …`; conclusion `StgTrueAtC … (stgCsvG U xE …) (stgMsvG U xE …)`).
+* `SWInCP`: **`cbInSd_coverTP`**, **`cbInSd_coverZSP`**: the two IN-C side covers POINTWISE in the oracle (prover
+  premises `hcanT`, `hopsA`, `hsqA`, `hlabA`, `hXIp` at the oracle `G` only). Needed because S's schedule `Rt` is a
+  statement's (`jRtIVL`, header `clsHdrOf hw s`) while the bundle's families read the prover's statement at each
+  oracle (`FinASJ.aF`); the originals' premises quantify over every oracle at one schedule.
+
+### Findings for the next steps (no constant moves)
+
+* (b) LOG TRANSFER is available: `OwnLogSJ.own_closeInJS`, `own_zeroInJS`, `own_epxOpsS` (at every log extending the
+  common replay log `jcLg4 … Adv G`, `CloseInJS`/`ZeroInJS`/`epxOpsS` equal the adversary's own log's; premises
+  `KeySep tag key`, `143 ≤ L`). What is missing is the window side: the IN-C window prover's log
+  `wLog (Ap.bind (ret ∘ f)) G` must be `jcLg4 … ++ Rx` (J7's window), and `jcLg4` takes a segments adversary
+  (`OC … (List (List UInt8))`) while the bundle's `Adv` at S is `aProj s0 A`.
+* (c) The covers' census matrix is `jcXW xJ absOf Ap E R segs` (cut `Block.cutO absOf` at the run's root
+  `jcRoot`); `CenFirstAS.xJS` reads `cutAt absAny (rootX (M.run G))` at the composed computation's root. They are not
+  of the same form, so `xJ := xJS` does not type; the bundle's `X` must be fixed as `jcXW xJ …` for some extractor
+  `xJ` of that shape, or a bridge `X G = jcXW xJ … G` proved. To agree with the census lane.
+* (d) Interface asked of J7 for the window `(.inl .inSd)`: `Ap := AsmInst.runP Adv vOC`, `f`, `ops` with, at each
+  oracle `G` and S trace `T` at the statement `σ G`: `ops (…run G) = pre0T (Rt (σ G)) T ++ rest` (fit), `sqN ≤ cIn +
+  822`, labels never rekeyed, and `IsStSDWin … P0 15 12 stgHostIn (sshΦICG U hbij (cxS …) P0 (viDS cfg) n0 12 15 …
+  (jCsIOI U jcsEv xJ rootPos (endpointClaimS …))) sshDgI (stgFstICG …) s1 emax Wd Ap f ops (.inl .inSd)` with
+  `s1 < 34`; the LogUp window `(.inl .inLk)` at `jcsi_ΛIG U (cxS …) …`.
+
+## Plan for the next session
+
+1. `hcInSd` at `BundleSG.J7DataTQS`'s field: at each `G`, `s := (aProj s0 A).run G).1`, `Rt := jRtIVL … s`, both
+   pointwise covers at `Cl := ClA` (transfer by `own_closeInJS` once (b)'s window log is fixed), combine by
+   `SWInC.hcInSd_A`; the verifier premises at `viDS cfg` (twins of `RunStgShieldIncNum`'s `shdN_*` at `shdP_incVR`).
+2. `hcInLk` via `FinJ4F.hcInLk_of_cbStg`; (f) the opening bound from `OpnIS.cbInS_open_bound` with `jcspi_inc_trueAtCG`.
+3. OUT-C covers, then `Xw` / `hSide`.

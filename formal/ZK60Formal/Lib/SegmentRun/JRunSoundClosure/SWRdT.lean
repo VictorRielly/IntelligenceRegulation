@@ -11,8 +11,9 @@ stage and block tower** (the trace-generic twins of `SWRd`).
   v1: `SWTr.pre0T_v1`, `bindPreT_v1`; at the generic tower `pre0T_G`). Proofs unchanged except for the three trace
   facts (`SWTr.jInHead_opsT`, `jcsr_hXT`).
 
-Premises: `SWRd`'s, none added. Non-vacuity: `SWRd`'s (`hIv` holds at v1's stage family; a refusing step is no
-accepted step).
+Premises: `SWRd`'s, none added. Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`):
+`hIv` holds at S's stage family and IN-C's reading exists on every trace (`fx_rdS`); control: a refusing step is no
+accepted step.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -215,10 +216,61 @@ theorem jcsr_inc_doom_runT (key : Option Dig) (domain : List UInt8) (hs : decode
 
 end InDoom
 
-/-! Non-vacuity: `SWRd`'s. -/
+/-! ## 3. Non-vacuity at S's run schedule -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.SWRd.nonVacuitySpec
+section NonVac
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.SWRd.nonVacuity
+variable {L : ℕ} {SrcC FP Blk WideClaims JointProof : Type}
+variable {key : Option Dig} {domain : List UInt8}
+
+/-- `jcsr_inc_rdT`'s conclusion at a run schedule `Rt` on every trace with a canonical core and every tail within `L`. -/
+def fxRdAt (Vi : IncV) (p : RtPart)
+    {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
+    {R : (QB L → Dig) → RunSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
+    {I : (QB L → Dig) → StageSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
+    (Rt : JRt key domain L E R I) : Prop :=
+  ∀ (G : QB L → Dig) (Bk : BlockSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof))
+    (BT : ZK60.B6b.BlockTowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig (SrcC × List Fp2 × List Fp2) (List UInt8))
+    (JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof) (l : ℕ)
+    (segs : (QB L → Dig) → List (List UInt8)) (T : ZK60.J.RunTrace (E G) (R G) Bk (I G) BT (JT G) l (segs G)),
+    Block.CoreCanon T.inSeg.1.core → ∀ rest : List Op, (∀ op ∈ rest, op.len ≤ L) →
+    ∃ ch rs, StgRd key domain L (fun ch => Vi.bp (incCtx Vi.pub ch)) (incHeadDraws Vi.pub) (Rt.hdr.length + 4)
+      (fun _ => (Fp2.zero, Fp2.zero, Fp2.zero)) G
+      (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (pre0T Rt T ++ rest))
+      (bindPreT Rt T ++ jIncFrameOps Vi) T.inSeg.1.core ch rs
+
+end NonVac
+
+section NonVacS
+
+open ZK60.ProtocolClassify (ClsStmt rcCx0)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+
+/-- **Fixture at S's schedule**: IN-C's reading exists on every trace of S's run (`jcsr_inc_rdT` at `SWTr.fxRtS`, `hIv`
+from `SWTr.fx_hIvS`, `hin` by `rfl` at `FarDepSJ.jRtIVL`). -/
+theorem fx_rdS (s : ClsStmt Unit) : fxRdAt (viDS fxCfgS) (pDS fxCfgS) (fxRtS s) :=
+  fun _ _ _ _ _ _ T hcan rest hrest =>
+    jcsr_inc_rdT (le_refl (2 ^ 20)) (viDS fxCfgS) (pDS fxCfgS) rcCx0 (fx_hIvS s) (fxRtS s) (fun _ => rfl) T hcan
+      rest hrest
+
+/-- Premises: `hIv` at S's stage family (`iI (pubAt s)`, S's deployed IN-C verifier). Honest: IN-C's reading at S's run
+schedule on every trace (`fx_rdS`); control: a refusing IN-C step (`none`) is no accepted step, so `hIv` reads a real
+acceptance. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t')
+  honestAccepts s := fxRdAt (viDS fxCfgS) (pDS fxCfgS) (fxRtS s)
+    ∧ ∀ a : Tr × List (Lane × TermClaim) × List ZK60.Exec.Block.ZClaim × Option Dig,
+      (none : Option (Tr × List (Lane × TermClaim) × List ZK60.Exec.Block.ZClaim × Option Dig)) ≠ some a
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, fx_hIvS _, fx_rdS _, fun _ h => by cases h⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWRdT

@@ -11,9 +11,12 @@ Here the reading and doom are a premise `hRD`, so one cover serves both of IN-C'
   window event, or the opening failure; without the LogUp event, the first or the last.
 
 `hRD` is a derived fact, not a conclusion: at a refused stage relation it is `SWRdT.jcsr_inc_doom_runT`'s conclusion,
-at a non-zero word past the tokens `SWZd.jz_doom_runT`'s. Other premises: `SWCvUT`'s, minus `tokX`, `hXI`, `hnot`.
+at a non-zero word past the tokens `SWZd.jz_doom_runT`'s. Other premises: `SWCvUT`'s, minus `tokX`, `hXI`, `hnot`
+and minus the premises only the reading and doom read (`hPV`, `hE`, `hIv`, `hin`, `cx0`, `hm`, `hd0`, `hbosP`, `hTP`,
+`hkP`, `hep`, `hpow`, `hlw8`, `hcan`): every remaining premise is used.
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `SWCvL`'s (the two windows' doom conjuncts have members).
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`): `hIv` holds at S's stage family,
+the reading half of `hRD` holds on every trace (`SWRdT.fx_rdS`), and the start bound holds at `612`, not at `613`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -62,10 +65,9 @@ theorem stInUCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (U : K)
     (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
     (hU : U ^ 2 = algebraMap GF K 7) (xE : ColEx L)
-    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (hPV : Rp.inp.Valid) (P0 : Block.BlockParams) (Vi : IncV)
-    (p : RtPart) (cx0 : IncCtx)
+    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (P0 : Block.BlockParams) (Vi : IncV)
+    (p : RtPart)
     (Epad : Fin Rp.inp.V → (Fin 12 → Bool) → GF)
-    (hE : ∀ (j : Fin Rp.inp.V) (i : shieldS0.Wid), Epad j (msbBits 12 i.val) = (Rp.inp.emb j i : GF))
     (n0 rA rH S : ℕ) (hrA : rA = 41)
     (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
@@ -76,17 +78,12 @@ theorem stInUCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     {Bk : BlockSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {BT : ZK60.B6b.BlockTowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig (SrcC × List Fp2 × List Fp2) (List UInt8)}
     {I : (QB L → Dig) → StageSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
-    (hIv : ∀ G seg t t' recs pend br, (I G).inC seg t = some (t', recs, pend, br) →
-      ∃ e, jIncVerify (liftH G) Vi e seg.1 t = .ok ((recs, pend), t'))
     (Rt : JRt key domain L E R I)
-    (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
-      = stpsOps (ZK60.ProtocolClassify.rtPartStps (jIncPart p) (jIncData Vi cx0 seg.1)))
-    (hm : incHeadDraws Vi.pub = 15)
     (hP : ∀ ch, StgSame P0 (Vi.bp (incCtx Vi.pub ch)))
     (hgt : ∀ ch, (Vi.bp (incCtx Vi.pub ch)).geom.slots.length = (Vi.bp (incCtx Vi.pub ch)).geom.terms.length)
     (hgeom : ∀ ch k, k < (Vi.bp (incCtx Vi.pub ch)).geom.slots.length →
       1 ≤ (Block.slotShape (Vi.bp (incCtx Vi.pub ch)) k).2.2)
-    (h3 : 3 < P0.geom.slots.length) (hd0 : 0 < P0.draws 0) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
+    (h3 : 3 < P0.geom.slots.length) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
     (hN : ∀ k, k < P0.geom.slots.length → 0 < stgN P0 k ∧ stgN P0 k * (Block.slotShape P0 k).2.2 + 2 ≤ 512)
     (hN64 : ∀ k, k < P0.geom.slots.length → stgN P0 k < 64)
     (hti : Vi.pub.tiLog = 12) (hvoc : Vi.pub.vocLog = 17) (htB : Vi.pub.tBits = 7) (hbIn : Vi.pub.bInLog = 19)
@@ -99,16 +96,12 @@ theorem stInUCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
         = mleAt (fun c => algebraMap GF K (Epad v c)) (fun c : Fin 12 => (rEmb.getD c Fp2.zero).toK U))
     (hvP : Vi.pub.v = Rp.inp.V) (hV : Rp.inp.V ≤ 2 ^ 17) (htok : Vi.pub.tokens = 128)
     (hcq : ∀ t : shieldS0.Tok, Vi.pub.ctlQ t.val = decide (ctlPos Rp.inp t = 1))
-    (hbosP : Vi.pub.bos = Rp.inp.bos) (hTP : ∀ t : shieldS0.Tok, Vi.pub.isTemplate t.val = Rp.inp.isT t)
-    (hkP : ∀ t : shieldS0.Tok, Vi.pub.kappa t.val = Rp.inp.kap t)
-    (hep : Vi.pub.epLogN = 8) (hpow : 2 ^ clog2 Vi.pub.inEpWords = Vi.pub.inEpWords)
-    (hlw8 : clog2 Vi.pub.inEpWords = 8)
     (hn0 : n0 ≤ Rt.hdr.length + 4 + 20) (eI : ℕ)
     -- the window (rekey predicate, the run key's offset and forest rule, start) and its prover
     (Rk : List UInt8 → Bool) (o : UInt64) (Wf : UInt64 → ℕ) (s0 : ℕ) {β : Type} (A : OC (QB L) Dig β)
     (ops : β → List Op) {G : QB L → Dig}
     (T : ZK60.J.RunTrace (E G) (R G) Bk (I G) BT (JT G) l (segs G))
-    (hcan : Block.CoreCanon T.inSeg.1.core) (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
+    (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
     (hops : ops (A.run G) = pre0T Rt T ++ rest)
     (hok : Link.StpOK (fun c => Wf (c + o)) 0 (Link.opsStps (ops (A.run G))))
     (hlab : ∀ lb x, Op.absorb lb x ∈ ops (A.run G) → Rk lb = false)
@@ -233,10 +226,9 @@ theorem stInSCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (U : K)
     (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
     (hU : U ^ 2 = algebraMap GF K 7) (xE : ColEx L)
-    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (hPV : Rp.inp.Valid) (P0 : Block.BlockParams) (Vi : IncV)
-    (p : RtPart) (cx0 : IncCtx)
+    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (P0 : Block.BlockParams) (Vi : IncV)
+    (p : RtPart)
     (Epad : Fin Rp.inp.V → (Fin 12 → Bool) → GF)
-    (hE : ∀ (j : Fin Rp.inp.V) (i : shieldS0.Wid), Epad j (msbBits 12 i.val) = (Rp.inp.emb j i : GF))
     (n0 rA rH S : ℕ) (hrA : rA = 41)
     (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
@@ -247,17 +239,12 @@ theorem stInSCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     {Bk : BlockSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {BT : ZK60.B6b.BlockTowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig (SrcC × List Fp2 × List Fp2) (List UInt8)}
     {I : (QB L → Dig) → StageSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
-    (hIv : ∀ G seg t t' recs pend br, (I G).inC seg t = some (t', recs, pend, br) →
-      ∃ e, jIncVerify (liftH G) Vi e seg.1 t = .ok ((recs, pend), t'))
     (Rt : JRt key domain L E R I)
-    (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
-      = stpsOps (ZK60.ProtocolClassify.rtPartStps (jIncPart p) (jIncData Vi cx0 seg.1)))
-    (hm : incHeadDraws Vi.pub = 15)
     (hP : ∀ ch, StgSame P0 (Vi.bp (incCtx Vi.pub ch)))
     (hgt : ∀ ch, (Vi.bp (incCtx Vi.pub ch)).geom.slots.length = (Vi.bp (incCtx Vi.pub ch)).geom.terms.length)
     (hgeom : ∀ ch k, k < (Vi.bp (incCtx Vi.pub ch)).geom.slots.length →
       1 ≤ (Block.slotShape (Vi.bp (incCtx Vi.pub ch)) k).2.2)
-    (h3 : 3 < P0.geom.slots.length) (hd0 : 0 < P0.draws 0) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
+    (h3 : 3 < P0.geom.slots.length) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
     (hN : ∀ k, k < P0.geom.slots.length → 0 < stgN P0 k ∧ stgN P0 k * (Block.slotShape P0 k).2.2 + 2 ≤ 512)
     (hN64 : ∀ k, k < P0.geom.slots.length → stgN P0 k < 64)
     (hti : Vi.pub.tiLog = 12) (hvoc : Vi.pub.vocLog = 17) (htB : Vi.pub.tBits = 7) (hbIn : Vi.pub.bInLog = 19)
@@ -270,10 +257,6 @@ theorem stInSCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
         = mleAt (fun c => algebraMap GF K (Epad v c)) (fun c : Fin 12 => (rEmb.getD c Fp2.zero).toK U))
     (hvP : Vi.pub.v = Rp.inp.V) (hV : Rp.inp.V ≤ 2 ^ 17) (htok : Vi.pub.tokens = 128)
     (hcq : ∀ t : shieldS0.Tok, Vi.pub.ctlQ t.val = decide (ctlPos Rp.inp t = 1))
-    (hbosP : Vi.pub.bos = Rp.inp.bos) (hTP : ∀ t : shieldS0.Tok, Vi.pub.isTemplate t.val = Rp.inp.isT t)
-    (hkP : ∀ t : shieldS0.Tok, Vi.pub.kappa t.val = Rp.inp.kap t)
-    (hep : Vi.pub.epLogN = 8) (hpow : 2 ^ clog2 Vi.pub.inEpWords = Vi.pub.inEpWords)
-    (hlw8 : clog2 Vi.pub.inEpWords = 8)
     (hn0 : n0 ≤ Rt.hdr.length + 4 + 20) (eI : ℕ)
     -- the windows (rekey predicate, the run key's offset and forest rule, the two starts) and their prover
     (Rk : List UInt8 → Bool) (o : UInt64) (Wf : UInt64 → ℕ) (s1 s2 : ℕ)
@@ -281,7 +264,7 @@ theorem stInSCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     {β : Type} (A : OC (QB L) Dig β)
     (ops : β → List Op) {G : QB L → Dig}
     (T : ZK60.J.RunTrace (E G) (R G) Bk (I G) BT (JT G) l (segs G))
-    (hcan : Block.CoreCanon T.inSeg.1.core) (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
+    (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
     (hops : ops (A.run G) = pre0T Rt T ++ rest)
     (hok : Link.StpOK (fun c => Wf (c + o)) 0 (Link.opsStps (ops (A.run G))))
     (hlab : ∀ lb x, Op.absorb lb x ∈ ops (A.run G) → Rk lb = false)
@@ -313,9 +296,9 @@ theorem stInSCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
     ∨ StInOpenFailG U xE epX key domain hs hL Vi n0 (Rt.hdr.length + 4) rA rH S
       (jCsIOI U jcsEv xJ Rt.rootPos epX) G (A.runLog G).2
       (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (ops (A.run G))) := by
-  rcases stInUCoverD key domain hs hL hL20 U hbij hU xE Rp hPV P0 Vi p cx0 Epad hE n0 rA rH S hrA xJ hIv Rt
-    hin hm hP hgt hgeom h3 hd0 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc hbos hkap hns hVV hEmb hvP
-    hV htok hcq hbosP hTP hkP hep hpow hlw8 hn0 eI Rk o Wf 0 A ops T hcan rest hrest hops hok hlab (Nat.zero_le _)
+  rcases stInUCoverD key domain hs hL hL20 U hbij hU xE Rp P0 Vi p Epad n0 rA rH S hrA xJ Rt
+    hP hgt hgeom h3 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc hbos hkap hns hVV hEmb hvP
+    hV htok hcq hn0 eI Rk o Wf 0 A ops T rest hrest hops hok hlab (Nat.zero_le _)
     epX XI hepX hepL hRD with hev | hx
   · exact (evStU_split U Rk key domain hs hL o Wf P0 _ 15 _ _ stgHostIn _ sshDgI eI _ _ 0 s1 s2 h1 h2 A ops G
       hev).elim Or.inl (fun h => Or.inr (Or.inl h))
@@ -328,10 +311,9 @@ theorem stInSDCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
     (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (U : K)
     (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
     (hU : U ^ 2 = algebraMap GF K 7) (xE : ColEx L)
-    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (hPV : Rp.inp.Valid) (P0 : Block.BlockParams) (Vi : IncV)
-    (p : RtPart) (cx0 : IncCtx)
+    (Rp : ZK60.RunShape.ClassifyRunPublicP shieldS0) (P0 : Block.BlockParams) (Vi : IncV)
+    (p : RtPart)
     (Epad : Fin Rp.inp.V → (Fin 12 → Bool) → GF)
-    (hE : ∀ (j : Fin Rp.inp.V) (i : shieldS0.Wid), Epad j (msbBits 12 i.val) = (Rp.inp.emb j i : GF))
     (n0 rA rH S : ℕ) (hrA : rA = 41)
     (xJ : List (QB L × Dig) → Option (List UInt8) → ℕ → K)
     {E : (QB L → Dig) → Entry (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
@@ -342,17 +324,12 @@ theorem stInSDCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
     {Bk : BlockSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
     {BT : ZK60.B6b.BlockTowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig (SrcC × List Fp2 × List Fp2) (List UInt8)}
     {I : (QB L → Dig) → StageSteps (jSig SrcC (List UInt8) (JInSeg Vi p) StageSeg Blk WideClaims JointProof)}
-    (hIv : ∀ G seg t t' recs pend br, (I G).inC seg t = some (t', recs, pend, br) →
-      ∃ e, jIncVerify (liftH G) Vi e seg.1 t = .ok ((recs, pend), t'))
     (Rt : JRt key domain L E R I)
-    (hin : ∀ seg : JInSeg Vi p, Rt.inOps seg
-      = stpsOps (ZK60.ProtocolClassify.rtPartStps (jIncPart p) (jIncData Vi cx0 seg.1)))
-    (hm : incHeadDraws Vi.pub = 15)
     (hP : ∀ ch, StgSame P0 (Vi.bp (incCtx Vi.pub ch)))
     (hgt : ∀ ch, (Vi.bp (incCtx Vi.pub ch)).geom.slots.length = (Vi.bp (incCtx Vi.pub ch)).geom.terms.length)
     (hgeom : ∀ ch k, k < (Vi.bp (incCtx Vi.pub ch)).geom.slots.length →
       1 ≤ (Block.slotShape (Vi.bp (incCtx Vi.pub ch)) k).2.2)
-    (h3 : 3 < P0.geom.slots.length) (hd0 : 0 < P0.draws 0) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
+    (h3 : 3 < P0.geom.slots.length) (hd1 : 0 < P0.draws 1) (hd2 : 0 < P0.draws 2)
     (hN : ∀ k, k < P0.geom.slots.length → 0 < stgN P0 k ∧ stgN P0 k * (Block.slotShape P0 k).2.2 + 2 ≤ 512)
     (hN64 : ∀ k, k < P0.geom.slots.length → stgN P0 k < 64)
     (hti : Vi.pub.tiLog = 12) (hvoc : Vi.pub.vocLog = 17) (htB : Vi.pub.tBits = 7) (hbIn : Vi.pub.bInLog = 19)
@@ -365,17 +342,13 @@ theorem stInSDCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
         = mleAt (fun c => algebraMap GF K (Epad v c)) (fun c : Fin 12 => (rEmb.getD c Fp2.zero).toK U))
     (hvP : Vi.pub.v = Rp.inp.V) (hV : Rp.inp.V ≤ 2 ^ 17) (htok : Vi.pub.tokens = 128)
     (hcq : ∀ t : shieldS0.Tok, Vi.pub.ctlQ t.val = decide (ctlPos Rp.inp t = 1))
-    (hbosP : Vi.pub.bos = Rp.inp.bos) (hTP : ∀ t : shieldS0.Tok, Vi.pub.isTemplate t.val = Rp.inp.isT t)
-    (hkP : ∀ t : shieldS0.Tok, Vi.pub.kappa t.val = Rp.inp.kap t)
-    (hep : Vi.pub.epLogN = 8) (hpow : 2 ^ clog2 Vi.pub.inEpWords = Vi.pub.inEpWords)
-    (hlw8 : clog2 Vi.pub.inEpWords = 8)
     (hn0 : n0 ≤ Rt.hdr.length + 4 + 20) (eI : ℕ)
     (Rk : List UInt8 → Bool) (o : UInt64) (Wf : UInt64 → ℕ) (s1 s2 : ℕ)
     (h1 : s1 ≤ Rt.hdr.length + 4 + (7 + 15)) (h2 : s2 ≤ Rt.hdr.length + 4 + (7 + 15))
     {β : Type} (A : OC (QB L) Dig β)
     (ops : β → List Op) {G : QB L → Dig}
     (T : ZK60.J.RunTrace (E G) (R G) Bk (I G) BT (JT G) l (segs G))
-    (hcan : Block.CoreCanon T.inSeg.1.core) (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
+    (rest : List Op) (hrest : ∀ op ∈ rest, op.len ≤ L)
     (hops : ops (A.run G) = pre0T Rt T ++ rest)
     (hok : Link.StpOK (fun c => Wf (c + o)) 0 (Link.opsStps (ops (A.run G))))
     (hlab : ∀ lb x, Op.absorb lb x ∈ ops (A.run G) → Rk lb = false)
@@ -407,19 +380,39 @@ theorem stInSDCoverD (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
     ∨ StInOpenFailG U xE epX key domain hs hL Vi n0 (Rt.hdr.length + 4) rA rH S
       (jCsIOI U jcsEv xJ Rt.rootPos epX) G (A.runLog G).2
       (opTrace (liftH G) (Tr.newKeyed (liftH G) domain key) (ops (A.run G))) := by
-  rcases stInSCoverD key domain hs hL hL20 U hbij hU xE Rp hPV P0 Vi p cx0 Epad hE n0 rA rH S hrA xJ hIv Rt
-    hin hm hP hgt hgeom h3 hd0 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc hbos hkap hns hVV hEmb hvP
-    hV htok hcq hbosP hTP hkP hep hpow hlw8 hn0 eI Rk o Wf s1 s2 h1 h2 A ops T hcan rest hrest hops hok hlab epX XI hepX hepL hRD with h | h | h
+  rcases stInSCoverD key domain hs hL hL20 U hbij hU xE Rp P0 Vi p Epad n0 rA rH S hrA xJ Rt
+    hP hgt hgeom h3 hd1 hd2 hN hN64 hti hvoc htB hbIn hGb hlt hlt12 hlc hbos hkap hns hVV hEmb hvP
+    hV htok hcq hn0 eI Rk o Wf s1 s2 h1 h2 A ops T rest hrest hops hok hlab epX XI hepX hepL hRD with h | h | h
   · exact Or.inl h
   · exact absurd h hnl
   · exact Or.inr h
 
 end InC
 
-/-! Non-vacuity: `SWCvL`'s. -/
+/-! ## Non-vacuity at S's run schedule -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvL.nonVacuitySpec
+section NonVacS
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvL.nonVacuity
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS fxRtS_hdr fxRtS_inLen)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWRdT (fxRdAt fx_rdS)
+
+/-- Premises: `hIv` at S's stage family. Honest: the reading half of `hRD` holds on every trace of S's run schedule
+(`SWRdT.fx_rdS`), and the union cover's start bound holds at `612` and fails at `613`. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t')
+  honestAccepts s := fxRdAt (viDS fxCfgS) (pDS fxCfgS) (fxRtS s)
+    ∧ 612 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen) ∧ ¬ 613 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen)
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, fx_hIvS _, fx_rdS _, (SWCvUT.fx_startS _).2⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvD

@@ -23,9 +23,9 @@ at the CHECKED salted extractor `SaltEpxJ.epxAtS` (one salted query per leaf):
   `epUxVS_tokWO` state the token word in `jEpW`'s form).
 
 No new premise: `CloseInJS` is the bundle's own disjunct (`FinalSJ.InSatA`'s `¬ ClA`). Non-vacuity (`nonVacuitySpec`,
-`nonVacuity`): `endpointClaimS_loc`'s side condition holds at IN-C's head bound for every header, and at the empty log
-the salted endpoint matrix is the decoding of the zero matrix (`fx_exUxS_nil`); failure control: `CloseInJS` fails at the
-empty log (`SaltEpxJ.fx_closeInJS_nil`), so `hXIS_of_closeIn`'s premise is a real constraint.
+`nonVacuity`), at S's deployed run key and domain (`SWTr.fxCfgS`) and pinned stage tag: `endpointClaimS` is local below
+every bound `1 < n`, and at the empty log the salted extraction is zero (`fx_exUxS_nil`); failure control: `CloseInJS`
+fails at the empty log (`SaltEpxJ.fx_closeInJS_nil`), so `hXIS_of_closeIn`'s premise is a real constraint.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -384,25 +384,34 @@ theorem fx_exUxS_nil {K : Type} [Field K] [Algebra GF K] (tag : MTag) (L : ℕ) 
   · simp only [fx_epxAtS_nil, exU, Option.map_none, Option.getD_none, map_zero]
     rfl
 
-/-- The component's non-vacuity: `endpointClaimS_loc`'s side condition holds at IN-C's head bound for every header
-length, and the salted endpoint matrix is zero at the empty log; failure control: `CloseInJS` (the premise of `hXIS_*`)
-fails at the empty log. -/
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fx_hsS fx_hLS)
+
+theorem fx_h64S : 64 ≤ 2 ^ 20 := by norm_num
+
+theorem fx_hrSS : 32 + 8 * 6 ≤ 2 ^ 20 := by norm_num
+
+/-- The component's non-vacuity at S's deployed run key and domain (`SWTr.fxCfgS`), query bound `2^20`, at a stage tag
+key-separated from the run key (S's pinned stage tag, `DeployedV2Inst.jDeployedConfigS_keySep`): S's input endpoint
+semantics `endpointClaimS` is local below every bound `1 < n` (the covers' `hepL`), and the salted extraction is zero at
+the empty log; failure control: `CloseInJS` (the premise of `hXIS_*`) fails at the empty log. -/
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := ℕ
-  premises L := 2 ^ 20 ≤ L
-  honestAccepts L := (∀ n : ℕ, 1 < n + 4 + (7 + 15))
-    ∧ (∀ (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domain : List UInt8)
-      (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (hrS : 32 + 8 * 6 ≤ L)
-      (hdr : List (TItem × Dig)),
-      exUxS (K := GF) tag L h64 key domain hs hL abRdIn 11 1 6 hrS (N := 2 ^ 11) [] hdr = 0)
-    ∧ ∀ (tag : MTag) (h64 : 64 ≤ L) (key : Option Dig) (domain : List UInt8)
-      (hs : decodeLink (startMsg domain) = none) (hL : (startMsg domain).length ≤ L) (hrS : 32 + 8 * 6 ≤ L)
-      (s : ClsStmt Unit), ¬ CloseInJS Unit tag L h64 hrS key domain hs hL s []
+  Fixture := MTag
+  premises tag := ZK60.HonestShield.KeySep tag fxCfgS.key
+  honestAccepts tag := (∀ (U : GF) (n : ℕ), 1 < n →
+      VwLoc n (endpointClaimS tag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS fx_hrSS U))
+    ∧ (∀ hdr : List (TItem × Dig),
+      exUxS (K := GF) tag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS abRdIn 11 1 6 fx_hrSS
+        (N := 2 ^ 11) [] hdr = 0)
+    ∧ ∀ s : ClsStmt Unit,
+      ¬ CloseInJS Unit tag (2 ^ 20) fx_h64S fx_hrSS fxCfgS.key fxCfgS.domain fx_hsS fx_hLS s []
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(2 ^ 20 : ℕ), (le_rfl : 2 ^ 20 ≤ 2 ^ 20), fun n => by omega,
-    fun tag h64 key domain hs hL hrS hdr => fx_exUxS_nil tag (2 ^ 20) h64 key domain hs hL hrS hdr,
-    fun tag h64 key domain hs hL hrS s => fx_closeInJS_nil tag (2 ^ 20) h64 key domain hs hL Unit hrS s⟩
+  ⟨fxCfgS.P₀.stageTag, ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Inst.jDeployedConfigS_keySep _,
+    fun U _ hn => endpointClaimS_loc fxCfgS.P₀.stageTag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS
+      fx_hrSS U hn,
+    fun hdr => fx_exUxS_nil fxCfgS.P₀.stageTag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS fx_hrSS hdr,
+    fun s => fx_closeInJS_nil fxCfgS.P₀.stageTag (2 ^ 20) fx_h64S fxCfgS.key fxCfgS.domain fx_hsS fx_hLS Unit
+      fx_hrSS s⟩
 
 end NonVac
 

@@ -6,7 +6,8 @@ tower** (the trace-generic twin of `SWCvU`).
   block stage and tower and the run's prefix `SWTr.pre0T Rt T` (S's trace is `SBTrace.JTraceG` at `laterChainR lrV2`).
   Proof unchanged except for `SWTr.jcsp_fit0T`.
 
-Premises: `SWCvU`'s, none added. Non-vacuity: `SWCvU`'s.
+Premises: `SWCvU`'s, none added. Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`):
+`hIv` holds at S's stage family; the start bound holds at `612`, not at `613`; the stage header sits at `12`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -53,7 +54,7 @@ stage family `I` / `hIv` of `SWRd.jcsr_inc_rdT`, the extractor `xE`, the endpoin
 `hepL`, the token words `tokX` and the endpoint read `hXI` at the window view as parameters; v1's `CloseIn` premise and
 `jcsr_inc_doom_run_cl` replaced by `hXI` and `SWRd.jcsr_inc_doom_runT`): on a trace `T` of J's accepted run, at a window prover `A` whose stage operations are J's
 operations up to IN-C's end followed by `rest` (`hops`), a refused `jcsInRel` at J's census matrix over the window log
-(under `CloseIn` there) gives IN-C's union window event `EvStUJ` (slots `stgFstICG …` hosted by `stgHostIn`), or IN-C's
+(given the endpoint read `hXI` at the window view) gives IN-C's union window event `EvStUJ` (slots `stgFstICG …` hosted by `stgHostIn`), or IN-C's
 opening failure at the window log. -/
 theorem stInUCoverT (key : Option Dig) (domain : List UInt8) (hs : decodeLink (startMsg domain) = none)
     (hL : (startMsg domain).length ≤ L) (hL20 : 2 ^ 20 ≤ L) (U : K)
@@ -222,10 +223,37 @@ theorem stInUCoverT (key : Option Dig) (domain : List UInt8) (hs : decodeLink (s
 
 end InC
 
-/-! Non-vacuity: `SWCvU`'s. -/
+/-! ## Non-vacuity at S's run schedule -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvU.nonVacuitySpec
+section NonVacS
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvU.nonVacuity
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS fxRtS_hdr fxRtS_inLen)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+
+/-- **Fixture at S's schedule**: the union cover's start bound `s0 ≤ Rt.hdr.length + (2 + Rt.inLen)` holds at `612` and
+fails at `613` (S's header `8`, IN-C `602`), and its stage header position is `12`. -/
+theorem fx_startS (s : ClsStmt Unit) :
+    (fxRtS s).hdr.length + 4 = 12 ∧ 612 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen)
+      ∧ ¬ 613 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen) := by
+  rw [fxRtS_hdr, fxRtS_inLen]; norm_num
+
+/-- Premises: `hIv` at S's stage family. Honest: at S's run schedule the union cover's window starts up to `612` and its
+stage header sits at `12` (control: `613` is past IN-C's end), and both stage union caps are below `1`. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t')
+  honestAccepts s := ((fxRtS s).hdr.length + 4 = 12 ∧ 612 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen)
+      ∧ ¬ 613 ≤ (fxRtS s).hdr.length + (2 + (fxRtS s).inLen))
+    ∧ ((3 : ℕ) : ENNReal) * WinSc.scEps (2 ^ 19) < 1
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, fx_hIvS _, fx_startS _, WinStU.stUCap_lt_one.1⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvUT

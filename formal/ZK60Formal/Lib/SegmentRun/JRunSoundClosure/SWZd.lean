@@ -13,8 +13,8 @@ extractor and at S's salted input endpoint** (the twins of `ZeroDoomJ`).
   clause) dooms IN-C there. The conclusion has the form of `SWRdT.jcsr_inc_doom_runT`'s.
 
 Named premises: `ZeroDoomJ`'s, with `hIv`; none carries a conclusion. No `CloseIn`: the doom holds at every log.
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `ZeroDoomJ`'s (the word premise holds at `(0, 128)` and fails at
-`(0, 0)`).
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`): `hhdr` holds by `rfl`; the word
+premise holds at `(0, 128)` and fails at `(0, 0)` (S's token-position map `shdP_epPos`).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -313,10 +313,28 @@ theorem jz_doom_runT (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
 
 end Run
 
-/-! Non-vacuity: `ZeroDoomJ`'s. -/
+/-! ## Non-vacuity at S's run schedule -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ.nonVacuitySpec
+section NonVacS
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ.nonVacuity
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS fxRtS_hdr fxRtS_inLen)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.ZeroDoomJ (jz_word_off jz_word_on)
+
+/-- Premises: the word `(0, 128)` is not a token position of S's endpoint (`shdP_epPos`, the map `jz_doom_runT`'s
+`hnt` reads). Honest: S's run schedule's header is the classifier header of the statement (`jz_doom_runT`'s `hhdr`, by
+`rfl` at `FarDepSJ.jRtIVL`); control: the word `(0, 0)` is a token position, so `hnt` is a real constraint. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises _ := ¬ ∃ t, shdP_epPos t = ((⟨0, by omega⟩ : Fin 1), (⟨128, by norm_num⟩ : Fin (2 ^ 8)))
+  honestAccepts s := (fxRtS s).hdr = clsHdrOf fxCfgS.hw s
+    ∧ ∃ t, shdP_epPos t = ((⟨0, by omega⟩ : Fin 1), (⟨0, by norm_num⟩ : Fin (2 ^ 8)))
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, jz_word_off, rfl, jz_word_on⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWZd

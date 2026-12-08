@@ -16,14 +16,20 @@ block stage `Bk` and block tower `BT`:
   **`jcsr_hXT`** (`RunRd.jcsr_hX`, through `jcRoot_trace`), **`jcsp_fit0T`** (`RunPv.jcsp_fit0`);
 * `pre0T_bindPre` (the prefix starts with the bind prefix).
 
-No premise. Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `bind_root`'s two absorbs fit `L = 2^20` (`jcsr_bind_fit`),
-so `jcsp_fit0T`'s fit clause is met by its middle part; failure control: at `L = 0` they do not fit (a `jBindOps`
-absorb has positive length).
+S's run schedule at the deployed configuration, shared by the IN-C stack's fixtures: **`fxCfgS`** (`DeployedV2Inst`'s
+`jDeployedConfigS jZeroRun`), **`fxRtS`** (`FarDepSJ.jRtIVL lrV2` there at query bound `2^20`), `fxRtS_hdr` (`8`),
+`fxRtS_inLen` (`602`), **`fx_hIvS`** (`hIv` at S's stage family `iI`).
+
+No premise. Non-vacuity (`nonVacuitySpec`, `nonVacuity`): at S's schedule every trace's prefix `pre0T` before block
+`0`'s stage absorbs fits `2^20` and counts `614` (`fx_pre0S`); failure control: at `L = 0` the bind absorbs do not fit
+(a `jBindOps` absorb has positive length).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.Stages.RunPv
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBTrace
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FarDepSJ
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Inst
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -152,13 +158,98 @@ theorem pre0T_G {LC : (HIn → Dig) → ZK60.Lib.SegmentRun.JRunSoundClosure.SBV
 
 end Inst
 
-/-! ## 3. Non-vacuity -/
+/-! ## 3. S's run schedule at the deployed configuration, and non-vacuity -/
+
+section FxS
+
+open ZK60.ProtocolClassify (ClsStmt clsHdrOps_length rcCx0)
+open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Inst (jDeployedConfigS jZeroRun jDeployedConfigS_hdr jDeployedConfigS_dom)
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (jRtIVL viDS pDS icsDS pubAt_inputS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.WireVerifyH (stagePub_inC)
+
+/-- S's deployed configuration at the zero-block run statement (`DeployedV2Inst`): every exported J v2 constant. -/
+abbrev fxCfgS := jDeployedConfigS jZeroRun
+
+theorem fx_hsS : decodeLink (startMsg fxCfgS.domain) = none := (jDeployedConfigS_dom jZeroRun).2.1
+
+theorem fx_hLS : (startMsg fxCfgS.domain).length ≤ 2 ^ 20 := by
+  rw [(jDeployedConfigS_dom jZeroRun).2.2]; norm_num
+
+theorem fx_hhfS (s : ClsStmt Unit) :
+    64 + ((fxCfgS.hw s.hdr).shape.length + (fxCfgS.hw s.hdr).params.length + (fxCfgS.hw s.hdr).chunk.length + 84)
+      ≤ 2 ^ 20 :=
+  (jDeployedConfigS_hdr jZeroRun (le_refl (2 ^ 20)) s.hdr).2.2.2
+
+/-- **S's run schedule at the deployed configuration** (query bound `2^20`): `FarDepSJ.jRtIVL` at rule `lrV2`, the
+`Rt` of the bundle's far facts (`FarDepSJ.farFactsS_dep`) at `jDeployedConfigS jZeroRun` and statement `s`. -/
+noncomputable def fxRtS (s : ClsStmt Unit) :=
+  jRtIVL lrV2 fxCfgS.key fxCfgS.domain fxCfgS.hw s (fx_hhfS s) (le_refl (2 ^ 20)) (fxCfgS.pubAt s) (viDS fxCfgS)
+    (pubAt_inputS fxCfgS s) (icsDS (le_refl (2 ^ 20)) fxCfgS s) rcCx0 fxCfgS.baseEntry
+
+/-- S's header is eight operations. -/
+theorem fxRtS_hdr (s : ClsStmt Unit) : (fxRtS s).hdr.length = 8 := clsHdrOps_length _ _ _
+
+/-- S's IN-C operations: `602` (`InNdSJ.jIncLen_S`). -/
+theorem fxRtS_inLen (s : ClsStmt Unit) : (fxRtS s).inLen = 602 := by
+  show (jIncPart (pDS fxCfgS)).len = 602
+  exact ZK60.Lib.SegmentRun.JRunSoundClosure.InNdSJ.jIncLen_S lrV2 fxCfgS.P₀.stageTag fxCfgS.P₀.statement
+    fxCfgS.P₀.embeddingDigest fxCfgS.P₀.embeddingFold fxCfgS.P₀.inRow
+
+/-- **`hIv` at S's stage family, at any deployed configuration** (`WireVerifyH.stagePub_inC`): an accepted IN-C step
+of `iI (pubAt s)` is an accepted `jIncVerify` at S's deployed IN-C verifier. -/
+theorem hIv_cfgS {Hdr PB Θ : Type} {R : ZK60.RunShape.ClassifyRunPublicP ZK60.RunShape.Shield.shieldS0} {Lq : ℕ}
+    (cfg : ZK60.Lib.SegmentRun.JPrivacy.DeployedV2.JDeployedConfigS Hdr PB Θ R) (s : ClsStmt Hdr) :
+    ∀ (G : QB Lq → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS cfg) (p := pDS cfg) (L := Lq) (cfg.pubAt s) G).inC seg t = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS cfg) e seg.1 t = .ok ((recs, pend), t') :=
+  fun G _ _ _ _ _ _ h => ⟨_, stagePub_inC (H := liftH G) (V := cfg.pubAt s) h⟩
+
+/-- `hIv` at S's stage family at the deployed configuration `fxCfgS` (`hIv_cfgS` applied). -/
+theorem fx_hIvS (s : ClsStmt Unit) :
+    ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t') :=
+  hIv_cfgS fxCfgS s
+
+end FxS
 
 section NonVac
 
-/-- **Fixture.** `bind_root`'s two absorbs fit `L = 2^20`. -/
-theorem fx_bind_fit (sd root : Dig) : ∀ op ∈ jBindOps sd root, op.len ≤ 2 ^ 20 :=
-  jcsr_bind_fit sd root le_rfl
+variable {L : ℕ} {SrcC FP Bytes InSeg OutSeg Blk WideClaims JointProof : Type}
+variable {key : Option Dig} {domain : List UInt8}
+  {E : (QB L → Dig) → Entry (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof)}
+  {R : (QB L → Dig) → RunSteps (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof)}
+  {I : (QB L → Dig) → StageSteps (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof)}
+
+/-- The prefix count of a run schedule: on every trace (any block stage, tower, joint tower, length and segments), the
+operations before block `0`'s two stage absorbs fit `L` and number `n`. -/
+def fxPre0Cnt (Rt : JRt key domain L E R I) (n : ℕ) : Prop :=
+  ∀ (G : QB L → Dig) (Bk : BlockSteps (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof))
+    (BT : ZK60.B6b.BlockTowerIface (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof).TS
+      (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof).CS (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof).Dig
+      (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof).SrcClaims
+      (jSig SrcC Bytes InSeg OutSeg Blk WideClaims JointProof).TowerProof)
+    (JT : (QB L → Dig) → ZK60.B6b.TowerIface Tr (SrcC × Dig × List Fp2 × Tr) Dig WideClaims JointProof) (l : ℕ)
+    (segs : (QB L → Dig) → List Bytes) (T : ZK60.J.RunTrace (E G) (R G) Bk (I G) BT (JT G) l (segs G)),
+    (∀ op ∈ pre0T Rt T ++ jStageOps 0 (Rt.bdig G 0), op.len ≤ L)
+      ∧ (pre0T Rt T ++ jStageOps 0 (Rt.bdig G 0)).length = n
+
+end NonVac
+
+section NonVacS
+
+open ZK60.ProtocolClassify (ClsStmt)
+
+/-- **Fixture at S's schedule**: every trace's prefix before block `0`'s stage absorbs fits `2^20` and has
+`8 + (2 + 602) + 2 = 614` operations (`jcsp_fit0T`, `fxRtS_hdr`, `fxRtS_inLen`). -/
+theorem fx_pre0S (s : ClsStmt Unit) : fxPre0Cnt (fxRtS s) 614 := by
+  intro G Bk BT JT l segs T
+  obtain ⟨h1, h2⟩ := jcsp_fit0T (le_refl (2 ^ 20)) (fxRtS s) T
+  refine ⟨h1, ?_⟩
+  rw [h2, fxRtS_hdr, fxRtS_inLen]
 
 /-- **Failure fixture.** At `L = 0` the first absorb of `bind_root` does not fit. -/
 theorem fx_bind_nofit (sd root : Dig) : ¬ ∀ op ∈ jBindOps sd root, op.len ≤ 0 := by
@@ -166,17 +257,18 @@ theorem fx_bind_nofit (sd root : Dig) : ¬ ∀ op ∈ jBindOps sd root, op.len �
   have h1 := h _ (List.mem_cons_self ..)
   simp [Op.len] at h1
 
-/-- Premises: a query bound of at least `2^20` bytes. Honest: `bind_root`'s absorbs fit (`fx_bind_fit`); control: at
-`L = 0` they do not (`fx_bind_nofit`). -/
+/-- Premises: S's deployed header fits `2^20` at the statement. Honest: at S's run schedule (`fxRtS`, the deployed
+configuration's `jRtIVL lrV2`) the prefix `pre0T` before block `0`'s stage absorbs fits and counts `614` on every
+trace; control: at `L = 0` the bind absorbs do not fit (`fx_bind_nofit`), so the fit clause is not automatic. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := ℕ
-  premises L := 2 ^ 20 ≤ L
-  honestAccepts L := (∀ sd root : Dig, ∀ op ∈ jBindOps sd root, op.len ≤ L)
-    ∧ ∀ sd root : Dig, ¬ ∀ op ∈ jBindOps sd root, op.len ≤ 0
+  Fixture := ClsStmt Unit
+  premises s := 64 + ((fxCfgS.hw s.hdr).shape.length + (fxCfgS.hw s.hdr).params.length
+    + (fxCfgS.hw s.hdr).chunk.length + 84) ≤ 2 ^ 20
+  honestAccepts s := fxPre0Cnt (fxRtS s) 614 ∧ ∀ sd root : Dig, ¬ ∀ op ∈ jBindOps sd root, op.len ≤ 0
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨(2 ^ 20 : ℕ), (le_rfl : 2 ^ 20 ≤ 2 ^ 20), fx_bind_fit, fx_bind_nofit⟩
+  ⟨⟨(), zeroDig, 0⟩, fx_hhfS _, fx_pre0S _, fx_bind_nofit⟩
 
-end NonVac
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr

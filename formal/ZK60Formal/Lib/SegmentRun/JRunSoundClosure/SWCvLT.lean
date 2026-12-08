@@ -5,7 +5,8 @@ tower** (the trace-generic twins of `SWCvL`).
 * **`stInSCoverT`**, **`stInSDCoverT`**: `SWCvL.stInSCoverT` / `stInSDCoverT` with the trace at any block stage and
   tower and the prefix `SWTr.pre0T Rt T`.
 
-Premises: `SWCvL`'s, none added. Non-vacuity: `SWCvL`'s.
+Premises: `SWCvL`'s, none added. Non-vacuity (`nonVacuitySpec`, `nonVacuity`), at S's run schedule (`SWTr.fxRtS`):
+`hIv` holds at S's stage family; the split start bound holds at `34`, not at `35`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -223,10 +224,35 @@ theorem stInSDCoverT (key : Option Dig) (domain : List UInt8) (hs : decodeLink (
 
 end InC
 
-/-! Non-vacuity: `SWCvL`'s. -/
+/-! ## Non-vacuity at S's run schedule -/
 
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvL.nonVacuitySpec
+section NonVacS
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvL.nonVacuity
+open ZK60.ProtocolClassify (ClsStmt)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SWTr (fxCfgS fxRtS fx_hIvS fxRtS_hdr fxRtS_inLen)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ (viDS pDS)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
+
+/-- **Fixture at S's schedule**: the split windows' start bound `s ≤ Rt.hdr.length + 4 + (7 + 15)` holds at `34` and
+fails at `35` (S's header `8`). -/
+theorem fx_splitS (s : ClsStmt Unit) :
+    34 ≤ (fxRtS s).hdr.length + 4 + (7 + 15) ∧ ¬ 35 ≤ (fxRtS s).hdr.length + 4 + (7 + 15) := by
+  rw [fxRtS_hdr]; norm_num
+
+/-- Premises: `hIv` at S's stage family. Honest: at S's run schedule the split windows start up to `34` (control: `35`
+is past the bound), and both stage union caps are below `1`. -/
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
+  Fixture := ClsStmt Unit
+  premises s := ∀ (G : QB (2 ^ 20) → Dig) seg t t' recs pend br,
+      (iI (Vi := viDS fxCfgS) (p := pDS fxCfgS) (L := 2 ^ 20) (fxCfgS.pubAt s) G).inC seg t
+        = some (t', recs, pend, br) →
+      ∃ e, jIncVerify (liftH G) (viDS fxCfgS) e seg.1 t = .ok ((recs, pend), t')
+  honestAccepts s := (34 ≤ (fxRtS s).hdr.length + 4 + (7 + 15) ∧ ¬ 35 ≤ (fxRtS s).hdr.length + 4 + (7 + 15))
+    ∧ ((3 : ℕ) : ENNReal) * WinSc.scEps (2 ^ 19) < 1
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ⟨⟨(), zeroDig, 0⟩, fx_hIvS _, fx_splitS _, WinStU.stUCap_lt_one.1⟩
+
+end NonVacS
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SWCvLT
