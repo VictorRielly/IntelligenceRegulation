@@ -644,3 +644,49 @@ Root imports: `9357e2c01` (SWInBd, built in g27), `4185be322` (SWPassE), and `cb
 3. OUT-C's side-event bound from `OpnOutBS.jcsOpenBndOutS` (needs `OutTrueStepF` at S, the OUT-C twin of
    `SWTruS.inTrueStepS`) once the reduction lane settles the cut to the extended log (its 13:23Z note).
 4. `hSide` at S's objects once J7/J7b post `xF` and the `XwLS` arguments.
+
+## Session 13
+
+Merged `claude/seal-red` (sred-g78: `PfVS`), `claude/seal-j7` (sj7-g77: `RDJp`, `RDRn`), `claude/seal-j7b` (sj7b-g29..g30:
+`SBCf`, `SBCp`, `SBCoP`, `SBLwP`, `SBRw`, `SBOf`), `claude/seal-j8` (sj8-g98..g99); no conflict, no existing Lean file
+changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `c3165eb81` | `SWOpsO` | sj7c-g29 PASSED (1,893 modules / 60,024 decls, NONVACUITY OK 1,160) | `0f29ad3c5b4b5cfad4eaf1aa31ef7687ac91751596cc6354e4d1d93257cc6123` |
+| `a6b337210` | `SWInSE`, `SWOutSE` | sj7c-g30 PASSED (1,895 modules / 60,044 decls, NONVACUITY OK 1,162) | `77f8b2216b3f337d85f3dc2c7b193f0dbf4e9074b8f24b764b4b897d341ccb83` |
+| `5f3906c73` | `SWOpsOS` | sj7c-g31 PASSED (1,896 modules / 60,050 decls, NONVACUITY OK 1,163) | `f232aec42000815724c93adc2e890ebf6c9230c385e2f360c08190d34c29fc07` |
+
+Root imports: `e8487839e` (SWOpsO, built in g30), `83a0b72b2` (SWInSE, SWOutSE, built in g31), `04198a6b3` (SWOpsOS; next gate).
+
+1. **`hopsO` at `ApSE`, reduction lane's form** (`SWOpsO`): `apSS_traceO` (on every trace `T : OutCntS.TrS … sJ (sOfA …)
+   blocks (aSg …) G`, any trace parameter statement `sJ`, `ropsS (ApSS … (decOutS Lq cfg) …).run G = W0S T` and the OUT-C
+   decode is `some o` with `o.1 = T.outSeg`; route of `OutAgTS.sOutRepTS_agree_trace`: generic `spLoopT_fst` (recording
+   loop state = `jcLoopOC`) and `vSingOCT_runT`, then `OutCntS.loopS_trace`, `DecOutS.decOutS_run`; S's block
+   parameters at `sJ0` vs the trace's `sJ` meet by `rfl`), `hopsO_SE` (by `apSE_run`: `ropsS (ApSE … .bind (ret ∘ id))
+   = W0S T ++ stpsOps (rtPartStps (jIncPart (pOS cfg)) (rtOutcData (voS cfg v) T.outSeg)) ++ []`; exactly
+   `OpnOutBS.jcsOpenBndOutS`'s `hopsO` at `ApSE`).
+2. **Restated at `ApSE`** (`SWInSE`, `SWOutSE`): `jcXW_ext` (J's matrix is read at the log cut at the decoded root, so a
+   longer log reads the same matrix once the shorter one absorbs the root, `cutAt_append`), `vOCS_rootMem` (the pass's
+   log absorbs the decoded root on every accepted run), **`hX_XfSE`** (hX at `vOCSE`), `win_log_SE`, `closeIn_winE`,
+   `zeroIn_winE`, `jOpsS_winE`, `tokA_winE`, `wLog_ApSE`; **`lkInSE`, `XinSdSE`, `hcInSd_SE`**; **`lkOutSE`, `XoutSdFE`,
+   `hcOutSd_SE`** (proofs are `hcInSd_S`'s / `hcOutSd_S`'s through the transfers; same named inputs, at `ApSE`).
+3. **`hcOutSd_SE`'s `hopsO` discharged** (`SWOpsOS.hopsO_SdSE`, `ops := ropsS`, `f := id`, decoder `decOutS`): `w0S_split`
+   (`W0S T` = the prefix before block 0 (squeezes `inSq`) ++ EXACTLY 26 blocks of J's shape `BsJ`: `BatHd.spLoopF_hdF` with
+   `BatHd.blkS_bSh` on the loop, count 26 from `w0S_sq` + `SBHs2.jpS_blk` (1091 per block) + `CBHdrJ.flatMap_sq_J`),
+   `ropsSE_trace`; the window constants are public: `cIn = (jIncPart (pDS cfg)).sq`, `hdrO = hlS + 2`, `sB = hlS`,
+   `sH + 6890 = hlS + (sI - sB)` (`CBOut.zhOut_len`), `(jIncPart (pOS cfg)).sq ≤ gO`; `hd0` (default source lengths
+   111/45, met by `SBHs2.d0F`). Satisfiable: `hlS = 40,990 ≥ 6890`; `hcOutSd_SE`'s `sB ≤ sI ≤ hdrO + 9` allows
+   `sI ∈ [hlS, hlS + 11]`.
+
+## Plan for the next session
+
+1. **OUT-C side event bound** (item 3): `OpnOS.OutTrueStepF` at S at the window prover `ApSE` (the OUT-C twin of
+   `SWTruS.inTrueStepS`: generic OUT-C IO bridge at a generic stage family, `jcspd_outc_trueAt` at `cxS` / family
+   `voS cfg`, hops from `SWOpsOS.ropsSE_trace` / `hopsO_SdSE`), then `Pr[XoutSdFE] ≤ ε` from (C) at `ApSE` once the
+   reduction lane posts its cut decision (not posted by 13:55Z).
+2. **`Pr[XinSdSE]`**: `SWTruS.xinSdS_bound`'s route at `ApSE` (`inTrueStepS` is generic in the prover; needs
+   `jcsOpenBndInS` at `ApSE`, the reduction lane's).
+3. **`hSide`** (item 4) once J7 / J7b post `xF` and the per-block `XwLS` arguments (asked on the log 13:55Z).

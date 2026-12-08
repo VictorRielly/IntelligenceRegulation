@@ -3184,3 +3184,91 @@ NOT started.
 4. `vOCSE` (J7c-7): the cut step for `logO_eqS` / `opnOC_mem`.
 5. Final theorem at SUV with `J7CenOpP`, `fixS3_final`, `PfVS.hvOS` / `hvIS`, `XsS`'s replay facts; post the premise
    list with owners; show every premise satisfiable.
+
+### Session 44, continued: ruling red-W (a) (coordinator, about 13:46Z): the prediction event, gated sred-g80
+- **`JRunSoundClosure/PredW.lean`** (GATED sred-g80):
+  - `digs2` (offsets 0 and 32), `digsP qa P` (the first `qa` entries), `digsP_card` (at most `2·qa`);
+  - **`PredW qa Lg := Sound.FreshHit (digsP qa) Lg`**;
+  - **`predW_prob_le`**: `Pr ≤ (qa+qp)·(2·qa)/|Dig|`, from `Sound.freshHit_prob_le`;
+  - **`predW_prob_le_256`**: `/2^256`;
+  - non-vacuity: a two-entry member, the bound below 1 at `qa = qp = 1`; failure control: the empty log is not a member.
+- Constant: at `qa + qp < 2^102` the term is at most `qa·2^-153`, so at most one unit of `2^-128` per query:
+  - per query `52,347,024 → 52,347,025`;
+  - fixed part `7,461,525,368`, unchanged (about `2^-95.20`); not FOR VICTOR.
+  - The ENNReal units lemma is still to write (next session, with the final theorem).
+- `PreWC` on the good event (plan, not proved). On `¬ PredW`, the W2 walk from `r` over `P ++ X` never uses an X
+  entry:
+  - the first X entry it could use answers a child digest of a P node query, which is excluded;
+  - a non-fresh X entry repeats a P query, so P's first occurrence wins;
+  - an X entry answering `r` itself comes after X's absorb of `r`, so the cut removes it. This needs the replay
+    invariant "X answers a W2 root only after absorbing it" (shared with the `NoTraceC` query-shape invariant).
+
+## Plan for the next session (replaces the plan above)
+0. Root imports `5d74c529c` (XsG, XsS) and the PredW root import `14387aabd` are built by the next gate.
+1. `PreWC` on `¬ PredW qa ((advF A).bind (PreOC ..))`, in J7b's guarded form once J7b posts it:
+   - the walk lemma over `xLatS` / `colXS` at `cutAt absAny`;
+   - the replay's root-after-absorb invariant.
+2. `NoTraceC`: the replay-wide query-shape invariant (session-44 plan item 2).
+3. The ENNReal units lemma for `predW_prob_le_256`, then `hcan` from `decOS`, the `vOCSE` cut step, and the final
+   theorem at SUV with `J7CenOpP`.
+
+## Session 45 (the coordinator's order: OUT-C's opening at vOCSE's log, the replay invariant / PreWC, NoTraceC, hcan, the final theorem at SUV)
+
+Merged `claude/seal-j7b` @ `2cd73d314` (root-import conflict only; both sides kept, no duplicate), `claude/seal-j7c`
+@ `83a0b72b2`, `claude/seal-j8` @ `0075d217a`; `claude/seal-j7` and the main line were contained. Gate sred-g81 PASSED on
+the merged tree (it built root import `14387aabd`).
+
+Coordinator message received mid-session: ruling on FINDING J7-rep1, the final instance's `vOC` becomes `vOCSE2` (J7's,
+not yet posted). Answered on the log (14:03Z): my pieces do not change in substance (see item 1).
+
+### Gated sred-g82: `JRunSoundClosure/OkOApp.lean`, `JRunSoundClosure/OpnOutW.lean` (item 1: the CUT STEP; no fallback)
+Commit `517d75c47` (`git diff` empty), root import `26c2dc172` (built by sred-g83). Out SHA-256 prefix `e09a738c7afde7ef`.
+- The argument: the cover is taken at `ApSS`'s log with the extended window's transcript; the kinds' and extraction
+  cases are `OpnOutBS`'s events unchanged; only the good case (`JcsOpenOutOkG`) moves to the extended log. It reads the
+  log only through `cxS` on root cuts; `sOpenX` accepts a found question only if it IS a node / leaf query (keys
+  `tag.node` / `tag.leaf`); a root absorbed in the prefix is cut inside it, otherwise the cut is the whole prefix plus
+  refused questions.
+- `OkOApp`: `NoSQ`, `sNode_append`, `sDescP_append`, `sLeaf_append`, `sOpenX_append` (namespaced; `OwnLogSJ` has
+  same-named lemmas in its own namespace), **`KeyOff`**, `keyOff_of_sep`, `keyOff_append`, `noSQ_of_off`,
+  `cxS_append_key`, `cutAt_self_none`, `cxS_cutO_app`, `uxG_app`, `stgCsvG_app`, `stgMsvG_app`,
+  **`jcsOpenOutOkG_app`** (iff).
+- `OpnOutW`: **`JOvW`** (the event at a generic window `W`), **`opnOC_memW`**, **`jcsOpenBndOutW`** (inputs `hlogE`:
+  `W`'s log is `ApSS`'s then a `KeyOff` part; `hopsO`), `repE_keys`, `hlogE_SE`, **`jcsOpenBndOutSE`** (at
+  `(ApSE …).bind (ret ∘ id)`, `ropsS`; every window input discharged: `SWOpsO.hopsO_SE`, `PfVS.hvOS`,
+  `SWDecO.hdecO_S`, `FarDepSJ.keySepS`). Bound `OpnOutBS.epsOutS`, unchanged.
+- vOCSE2: only a new `hlogE` (its extra questions under the run key or `some kO`: needs `kO ≠ stageTag.leaf/node`, a
+  pinned-key fact, and J7's prefix lemma).
+
+### Gated sred-g83: `JRunSoundClosure/EpsUnS.lean` (item 5's unit lemmas)
+Commit `efb0dd4e7` (`git diff` empty), root import `aa12058a7` (built by the next gate). Out SHA-256 prefix
+`c5e45d9abbc4def1`.
+- **`bndB_units`** (generic), **`epsOutS_units`** (`≤ (qa·4,456,500 + 327,378,116)·uJ`), **`epsInS_units`**
+  (`≤ (qa·4,456,508 + 12,845,060 + 2·4,456,452 + (qRIS + 1)·56)·uJ`), **`predW_units`**
+  (`(qa + qp)(2qa)/2^256 ≤ qa·uJ` for `qa + qp ≤ 2^127`). These are exactly `SideFitS3`'s `εO`, `εI` and the one unit
+  per query of ruling red-W (a).
+
+### Gated sred-g84: `JRunSoundClosure/HcanS.lean` (item 4)
+Gate PASSED (1914 modules in the axioms scope; out SHA-256 prefix `337acf150208db43`; it built root import `aa12058a7`),
+commit `960444d00` (`git diff` empty), root import `8f7aefb4b` (built by the next gate).
+- `shapeIn_some_ok`, `gIn_gtS`, **`hcanS`**: `FinalCSJ3`'s `hcan` at S with no premise (decOS's run is
+  `shapeIn` of `decodeInstalledJInR lrV2`; `decodeJointIn_stage`; `jcspo_dec_shape`; `jso_decodeStage_closes`).
+
+### Status of the brief's items
+1. OUT-C opening at vOCSE's log: DONE (cut step, constant unchanged). The IN-C twin at `ApSE` (`jcsOpenBndInS` is at
+   `ApSS`; J7c's `Pr[XinSdSE]` needs it) is NOT done: `JcsOpenInOkG` also reads the endpoint semantics (`epxHnS`), so
+   it needs an `epxHnS`-append lemma (template `OwnLogJ.epxAt_append_key`) besides `cxS_cutO_app`.
+2. Replay invariant / PreWC on the good event: NOT started this session.
+3. NoTraceC: NOT started.
+4. hcan from decOS: DONE (sred-g84).
+5. Final theorem at SUV: unit lemmas DONE. Premise list (owners) posted on the log. NOT done: the SUV wrapper
+   (`SUV.verify` → verdict ≤ 1 ∧ `SU.verify`, `DeployedV2V`; and `JRelX` at SUV ↔ at SU, field equalities only, mind the
+   cross-record defeq hazard), the theorem itself, and the satisfiability of every remaining premise.
+
+## Plan for the next session (replaces the session-44 plan)
+0. Root import `8f7aefb4b` (HcanS) is built by the next gate.
+1. IN-C (C) at `ApSE`: `epxHnS`-append under `KeyOff`, `jcsOpenInOkG_app`, `opnIC_memW` / `jcsOpenBndInW`,
+   `jcsOpenBndInSE` (template `OpnOutW`). Then `hlogE` at `vOCSE2` once J7 posts it (and `kO` off the stage tag).
+2. The SUV wrapper `badSUV_leS` from `FinalCSJ3.badSU_leS` and `DeployedV2V.jDeployedSUV_verify_some_sound`.
+3. PreWC on `¬ PredW` (walk lemma over `xLatS` / `colXS` at `cutAt absAny`; the replay's root-after-absorb invariant),
+   NoTraceC (the replay-wide query-shape invariant).
+4. The final theorem at SUV with `co` (J7b's `J7CenOpP`) as a parameter until gated; satisfiability of every premise.

@@ -2753,3 +2753,144 @@ the assembly), `HonestOutDetR lrV2` (holds at S: `honestOutDetR_S`), `HonestOutD
 - Session 38: `1487b568b` + `33818a556` (sj8-g96); `e3af4316e` + `cd463e4d0` (sj8-g97); `2f127a4a9` + `9f6f26989`
   (sj8-g98); `9d59c411f` + `1a8ce2e5a` (sj8-g99).
 - Drafts for (g): `drafts_s38/OutValidateR_draft.lean` (unchecked port of `outc_validate_ok`, outside `formal/`).
+
+## Session 39
+
+Main line merged at start (already up to date). Disk about 340 GiB free; every build, check and gate ran normally.
+
+### b4 (g)-(i) and item 4: the OUT-C writer, attachment and cover at lr; the admissible token (gate sj8-g100) — b4 DONE
+
+sj8-g100 PASSED (1,830 source modules, AXIOMS OK 1,746 / 57,965, NONVACUITY OK 1,013; zk_sj8-g100.out SHA-256
+`e1f7340a17620342…`). `49689dddb` + root `683ba4580`; `git diff` empty.
+
+* `OutEncodeRJ` (502): **`outc_validate_okR`** (the session-38 draft, checked as drafted), **`packOutR_total`** (twin of
+  `PackTotal.packOut_total`: `TowerPackR2.pack_totalR`, `FrontierRJ.nativeRootR_encColumn`), `OutRetainedR`,
+  **`encodeInstalledJOutR_total`**, `outRetained_maskFromR` / `outRetained_pcsFromR`, **`outc_encode_okR`**,
+  `jointBytes_lengthR`, **`outc_encode_ok_attachedR`** (bytes of `produceJointTowerR lr`, verified through the privacy
+  lane's gated `QLAttach.produceJointTowerR_verified`). Premises: table DATA and public facts only.
+* `OutAttachRJ` (300): **`planStepR_keeps`** (any plan), **`outc_source_of_reachableR`** (sealed source =
+  `jointCommitR lr` of the sealed filled planes at every `TraceReachableRC lr` state), `attach_iff_produceR` (from
+  `QLAttach.attachVerifiedR_algR`), `outVR_facts` / `outVR_bounds` (one-sided `OutSwapRJ` field lemmas, no cross-record
+  defeq), `outc_ending_keyedR` (`KeyRJ` keys), **`out_outOk_extractR`** (tower input from `towerOkJK_holdsR`, claims
+  from `ClaimsRJ.jointClaims_ofR`), **`dSampleS_jointTowerCoins`** (joint tower coins of S's sample shaped, no premise).
+* `OutCoverGCRJ` (317): `emitJOutR_refuses_of_ready`, `out_ownedOk_coverR`, **`outc_cover_of_detOkR`**: at a reachable
+  OUT-C state of `shieldPlanRC lr` whose step refuses, a site of `OutCollRJ.outSiteCR lr` fires. Premises:
+  `StateReady`, `TraceReachableRC lr`, `HonestOutDataR lr` (holds at S), `HonestOutDetR lr` (holds at S),
+  `JointCoinsOk s` (holds at S), `CensusTrueJ s st.joint.census` PINNED to the call-site state (holds at every
+  reachable state of S: `censusTrue_reachableRC`), the joint `TowerCoinsOk` of `s` (holds at S). No universally
+  quantified census premise; the earlier per-census `JointClaimsJ` field is not taken (derived from `JointCoinsOk`).
+* `AdmTokSJ` (365): **`admRunS`** (26 `export_u1` blocks, zero weights, unit exp table), `admRunS_shieldU1`,
+  `admRunS_valid`, **`admRunS_V`** (`inp.V = 131072`), **`admTokS`**, **`admTokS_admissible`**
+  (`classifySpecP admRunS admTokS = some 0`); restated from the privacy lane's draft (`jAdmRun` / `jAdmTok`, read
+  only) under this lane's names. NV failure control: the `2^17` out-of-vocabulary token is refused.
+
+### Item 5, part 1: the 28-cursor cover at lr (gate sj8-g101)
+
+sj8-g101 PASSED (1,831 source modules, AXIOMS OK 1,747 / 57,975, NONVACUITY OK 1,014; SHA-256 `63c1910fb7a5ed59…`).
+`d766459af` + root `53c7af024`; `git diff` empty.
+
+`SealedCoverRJ` (186): `siteCR lr P t0 c kind idx` (IN-C `inSiteCR`, block `blkSiteAR`, OUT-C `outSiteCR`),
+`siteCR_bound_le` (v1's per-kind bounds: same counts, total `≤ εcTarget = 2^-40` unchanged), `SealedPremisesRC`
+(`ShieldInstanceOk`, keyed `t0`, IN-C data / clause, block clause / facts, OUT-C data / clause, `JointCoinsOk`, joint
+tower coins), `sealedSiteFiresRC` (reserved site `(c, 2, 0)` outside the bundle, as v1), `sealedRC_fires`,
+**`sealedCoverRC`** (`InstalledLocalCoverRC lr Unit P t0` on `StateReady`; OUT-C census truth from reachability),
+**`sealedPremisesRC_S`** (the bundle HOLDS at `dInstS` / `dT0R` / `dSampleS` from `JConfigPinsS` and the run shape).
+
+### Item 5, parts 2-3: non-refusal at S and completeness at SV (gate sj8-g102)
+
+sj8-g102 PASSED (1,833 source modules, AXIOMS OK 1,749 / 57,997, NONVACUITY OK 1,016; SHA-256 `681edda8fb0602a1…`).
+`38d847471` + root `384f85eb4`; `git diff` empty.
+
+* `SealedFreshRJ` (272): `siteCtxOfCR` / `_card` / `_hit` over `siteCR`, `deployedCtxSR`, **`JDeployedSqueezeFreshSR`**
+  (the `JDeployedSqueezeFreshSC` text over the v2 contexts; privacy-lane premise), **`refusal_hits_siteSR`** (cover
+  `sealedCoverRC lrV2` swapped in by `shieldReceiptRC_irrel_ready`: no budget from `cfg.localReadyAt`; start from
+  `startOfRC_readyT`; `hAcc` from `emittedRun_acceptR` on `installedSampleOk_SS`; reserved site excluded by
+  `sealedPremisesRC_S`), **`jDeployedS_nonrefusal_le_freshR`** (`≤ εcTarget + collTotal`), `..._epsCTargetR`.
+* `CompleteSVJ` (177): `jDeployedSV_complete_of_nonrefusalJ` (through `jDeployedSV_prove_ok_verifies`, which reads
+  (iii) on the honest verdict `≤ 1`), **`jDeployedSV_completeJ`**: `Complete (classifyModelP R)
+  (jDeployedShieldProtocolSV ..) εcTarget`. Premises: PUBLIC `hRValid`, run shape (`hR`, `hWeights`, `hIn`, `hOut`),
+  `JConfigPinsS R cfg`; PRIVACY LANE `JDeployedSqueezeFreshSR .. (fun _ _ _ _ _ => False)` at every admissible input.
+  `jConfigPinsS_adm`: the public premises HOLD at `admRunS` with the privacy lane's `DeployedV2Inst.jDeployedConfigS`
+  (NV: admissible set nonempty, `admTokS` verdict `0`; failure control: `oobTokS` refused). `squeezeFreshSR_of_oc`:
+  the privacy-lane premise follows from a query-log computation of each v2 site context that never asks its own point
+  (twin of `squeezeFresh_of_oc`). OPEN: the satisfiability of `JDeployedSqueezeFreshSR` at the honest sample (the
+  `squeezeFreshSR_of_oc` hypotheses `hrun` / `hfresh` at S) is the privacy lane's; "J8 COMPLETENESS DONE" is not
+  posted until it is shown.
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 39 | `OutEncodeRJ` (502), `OutAttachRJ` (300), `OutCoverGCRJ` (317), `SealedCoverRJ` (186), `SealedFreshRJ` (272), `CompleteSVJ` (177); S's / item 4: `AdmTokSJ` (365) | 1,754 twin (+365) | 14,208 twin / 15,845 with S's |
+
+### Plan (after session 39)
+
+1. With the privacy lane: discharge `JDeployedSqueezeFreshSR` at S (`squeezeFreshSR_of_oc`: a query-log model of each
+   v2 site context, e.g. from the `QL*` / `pOC` models, with `hrun` and `hfresh`), or record it as a named privacy-lane
+   premise with a satisfiability witness; then post "J8 COMPLETENESS DONE".
+2. Item 6 (J7's replay listings).
+
+- Session 39: `49689dddb` + `683ba4580` (sj8-g100); `d766459af` + `53c7af024` (sj8-g101); `38d847471` + `384f85eb4` (sj8-g102).
+
+## Session 40
+
+Ruling in force (coordinator, 2026-12-08): the privacy lane is unavailable, so this lane discharges
+`SealedFreshRJ.JDeployedSqueezeFreshSR` with `Coll = False` by query-log models of S's site contexts. Main line
+merged at start (already up to date). Disk about 340 GiB free.
+
+### Analysis: the premise is true at the deployed configuration, but not provable from `JConfigPinsS` alone
+
+* Every cover site's squeeze is on the RUN chain (key `cfg.key`): IN-C, the 26 blocks (`inBlockOf` absorbs into the
+  run transcript; no block root) and OUT-C. The tower, anchor and plan transcripts (`K_open`, constant starts,
+  `ForestJT`) and the joint opening (`K_joint`) carry no site; their queries, and every Merkle query under the stage
+  tag's keys, are key-separated from the run key (`KeySepJ.keySep_J`, `DeployedV2Inst.jDeployedConfigS_keySep`).
+* Run-key queries of 47 bytes are squeezes only: absorbs have at least 48 bytes, the start message has 86 at the
+  deployed domain (`jDeployedConfigS_dom`). Run squeezes before a site carry smaller counters, EXCEPT the position
+  tags: `posTag` squeezes a CLONE at counters `c` and `c + 1` and the run continues at `c`, so a later run squeeze at
+  `c` or `c + 1` repeats a tag query at some oracles. The tags' values reach only the frame bytes
+  (`emitBlockR`, `encodeInstalledJBlockR`: they are copied, never tested), so the site contexts do not read them;
+  the site models must LEAVE THE TAGS OUT. The privacy lane's `QLTop.pOC` / `QLTrace.traceOC` / `QLEmit.emitBlockOC`
+  ask the tags, so they cannot be used as site models unchanged (a tag-free slice of the trace is needed).
+* `JConfigPinsS` does not pin `cfg.domain` (a 35-byte domain makes the start message 47 bytes) or the run key's
+  separation from the tags and `K_open` / `K_joint`. The restated theorem will need these as PUBLIC configuration
+  pins; all hold at `jDeployedConfigS` (`jDeployedConfigS_keySep`, `jDeployedConfigS_dom`, `ForestJT.keyJ_ne`).
+  No soundness or completeness constant changes; completeness stays `≤ εcTarget = 2^-40`.
+
+### Part 1: the counter discipline of a query log (gate sj8-g105)
+
+sj8-g103 and sj8-g104 PASSED but without the root import (the file was built, not axiom- or NV-checked); sj8-g105
+PASSED with it (1,834 source modules, AXIOMS OK 1,750 / 58,039, NONVACUITY OK 1,017; zk_sj8-g105.out SHA-256
+`b9d581166b29b731…`). `561dbebb0` + root `2d1db0ddd`; `git diff` empty.
+
+`FreshLogJ` (new): `SqBelow` / `LogBelow` (every `k`-keyed 47-byte query is a squeeze below counter `n`), composition
+(`logBelow_bind`, `_obind`, `_ebind`, `_ret`, `_mono`), **`squeezeIn_not_mem`** (a log below `tr.counter` under
+`tr.key` never contains `tr`'s point, at every oracle), the primitives with counters and no-wrap hypotheses
+(`opSq`, **`logBelow_jOpsOC`**, `runOps_counter_toNat`, `logBelow_jcSqOC`, **`logBelow_jcChVecOC`**,
+`jcChVec_counter_toNat`, `logBelow_jcNewOC`, `logBelow_liftHashOC_key` / `_len` / `_sq`, `logBelow_posOC`), and
+**`squeezeFreshSR_of_log`**: `JDeployedSqueezeFreshSR .. (fun _ _ _ _ _ => False)` from site models
+`M c kind idx cs : OC (QB Lq) Dig (Option (Tr × Finset Dig))` with `hrun` (`deployedCtxSR = ctxOfTB (M ..).run G`) and
+`hlog` (at every oracle where `M` returns `(tr, B)`, its log is below `tr.counter` under `tr.key`). NV: after an
+absorb and a squeeze the next point is fresh; failure control: an un-advanced transcript's next point IS in its
+position tag's log.
+
+### What remains for "J8 COMPLETENESS DONE" (estimate)
+
+1. Tag-free slice of the trace prefix as a query-log model: start (`QLStart.clsStartOC`, root `honestRootS`), the
+   IN-C step and each block step with the tags replaced by constants, the state at each cursor
+   (`traceStateAtRC lrV2`), with `run` lemmas (state component and refusal only; the tags are not tested).
+2. `LogBelow` (with no-wrap from the query budget) for every privacy-lane model the slice uses: slot loops
+   (`QLSlot`, `QLStSlots`), heads, openings (`QLOpen`, `QLMask`, `QLOpenB`), verifier re-runs where the extractors
+   use them (`QLVerify*`; the prover's opening fork must end at a counter no later than the verifier's), block towers
+   (`K_open`: key-separated), encoders (tag keys).
+3. Per-family site models and `hrun` at S's objects: IN-C kinds 0-5 and its 9 collision sites, block kinds 2-4 and
+   `α`, OUT-C kinds 0-5 and its 130 collision sites.
+4. Restate `jDeployedSV_completeJ` with the new public pins, satisfiability at `admRunS` / `jDeployedConfigS`, NV.
+Size: estimated 6,000-10,000 lines (the `LogBelow` proofs follow the structure of the privacy lane's 14,207-line
+query-log layer); several sessions.
+
+### Plan (after session 40)
+
+1. Items 1-4 above, in order; the premise of `jDeployedSV_completeJ` stays OPEN until item 4.
+2. "J8 COMPLETENESS DONE" is not posted.
+
+- Session 40: `561dbebb0` + `2d1db0ddd` (sj8-g105).
