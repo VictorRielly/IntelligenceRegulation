@@ -1869,3 +1869,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHb
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkDecompRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkOkRJ
