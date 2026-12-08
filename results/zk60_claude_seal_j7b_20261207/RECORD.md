@@ -753,3 +753,56 @@ J7's window data per block (`Rel`'s `hw` AT `SBFrR.DSF`), this lane's satisfiabl
    `SBFl.hcRel_SS`, `SBFl.hcLk_SS`, Sc, IO), other lanes' fields named by owner; satisfiability at S; post "J7b VD
    READY (own fields)".
 3. Census data `co` once `kc` is posted (plan the file split on the log first).
+
+## Session 12 (2026-12-08)
+
+Merged `claude/seal-red` @ `c6e280fb7` (sred-g69: KcS, KcSB), `claude/seal-j7c` @ `1bb56c363`, `claude/seal-j7` @
+`73e05e92a`, `claude/seal-j8` @ `829a95635`; all clean, no existing Lean file changed.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `18ff127ce` | `JRunSoundClosure/SBIa.lean`, `SBIb.lean`, `SBIc.lean` | sj7b-g23 PASSED (AXIOMS OK, 1813 modules; NONVACUITY OK 1080 owned) | `53fdc700a94091a2d650635c3f6f9fdc8a3e203d99b88dd324e0f7bee674899d` |
+| `b9ad1818b` | root imports of `SBIa`, `SBIb`, `SBIc` | root built in sj7b-g24 | |
+| `01cdbebae` | `JRunSoundClosure/SBId.lean`, `SBIe.lean`, `SBIf.lean` | sj7b-g24 PASSED (AXIOMS OK, 1816 modules; NONVACUITY OK 1083 owned) | `b691ee2cb44d00c08294db5916adc2e2a76ac9e955ef496c7335f01144783ba3` |
+| `f1eb92f19` | root imports of `SBId`, `SBIe`, `SBIf` | root built in sj7b-g25 | |
+| `d268d9913` | `JRunSoundClosure/SBVa.lean` | sj7b-g25 PASSED (AXIOMS OK, 1817 modules; NONVACUITY OK 1084 owned) | `9ecd713728e202880b2fbce1ac54aa174b13a99d29e2a578b84ae820c0d38d3d` |
+| `2cf81ad38` | root import of `SBVa` | root builds in the next gate | |
+
+### Done: the IO agreement (ruling: this lane's), `hcSc` at S (`SBIa`, `SBIb`, `SBIc`)
+
+* The endpoint matrices are laid out FROM J's matrix (`SBIa.ioMat`: plane `siteRow s` in rows `0..31`, the site's mask
+  pair in rows `mr`, `mr + 1`); **`SBIa.claimSem_ioMat`**: `claimSem` of the endpoint table's `build_claim` on that layout
+  is `ioSem U jcsEv X s` (canonical point of length 19, any coefficients).
+* `SBIb`: canonical-challenge twins `JcClaimsAgreeC`, `jcSlotEvalN_congrC`, `jcHEval4_polySC`, `JcIOAgreeC`,
+  `jcAgree_withIO4C` (v1's `JcIOAgree` quantified over every `rho`, `es`; `SlotEvalN` reads only canonical points);
+  the program's endpoint tables (`progU1_inpTab`, `progU1_outTab`); **`hIOC_U1`**; the instance choices `XE4S`, `rES`,
+  `QES`.
+* `SBIc`: `XE4Sk`, `bSS` (S's block instance at `ev := jcsEv`, `XE4Sk`), **`hEvalNS`**, `cbSc_coverS`, **`hcSc_SS`**,
+  `ioSatS`. NEW public-configuration premise `hio : 32 ≤ cfg.P₀.ioIn ∧ 32 ≤ cfg.P₀.ioOut` (the mask rows must clear
+  the 32 data rows); satisfiable at the deployed configuration (130/128, `ioSatS`); posted for the reduction lane.
+
+### Done: `hcIO` at S (`SBId`, `SBIe`, `SBIf`)
+
+* `SBId.formAt_ioJ` (slots 21/22 have `ioDefSchedJ`'s polynomial at ANY committed data), `hvIOS`, `hAS` (`π := piB K`,
+  `rfl`), `hBS` (`ix := jcIxJ`, via `SBIa.planeZ_row0` on the layout), `planeZ_layG`.
+* `SBIe.xJ_cut4GS` / `xJ_cut4S`: on accepted runs, J's matrix at block `k`'s fourth cut is the read matrix `jcXW`
+  (the matrix step of `SBIO.cbHcsIOWGS`); with `vdSS3`'s `hX` this is `hXs`.
+* `SBIf.cbIO_coverS`, **`hcIO_SS`** (RunAcc guard kept; named inputs: J7's window data, `hX`, `hhf`, own choices).
+
+### `vdSS3w` assembly (`SBVa`)
+
+* `J7WinS` (= `J7RestS` minus this lane's 14 fields; `lo`, `hi` parameters), `J7WinS.toRest`, `J7WinSS` (at S's final
+  choices: `ev := jcsEv`, `XE4Sk`, `π := piB K`, `ix := jcIxJ`, `lo/hi := SBRg.loSJ/hiSJ`), `DSS` (static fields filled:
+  `hrgSJ`, `famsS`, `hFmS`, `hWS`, `h24S`, `hlpSS`), **`vdSS3wS`** (`SBVw.vdSS3w` at `DSS W …` and `hX`; the six window
+  fields are its last arguments, supplied by `hcLater_jBS`, `hcM_SS`, `hcSc_SS`, `hcRel_SS`, `hcLk_SS`, `hcIO_SS` from
+  J7's per-block window data), **`ownSatS`** (own premises satisfiable at S).
+
+### Census data `co` (item 3): not started; file split planned and posted (see the log)
+
+## Plan for the next session
+
+1. Census data `co` at `J7CenOpS` against `KcS.kcS_hPreMS` (plan posted): SBC0 replay group, SBC1-3 joint first rung
+   and table data (reuse `CenFirstAS`), SBC4-6 census window system (reuse J7's `BatWS` objects), SBC7 `hFCen` and the
+   later values, SBC8 assembly `coS`.
+2. When J7 posts the block windows (`gBJS`), check that their window data meet the six field theorems' `hw` forms
+   (`Rel` at `SBFrR.DSF`, `IO` at `SBIf.ioSchS`, `Sc` at `blockSchedXR4 … 9 … F4`).
