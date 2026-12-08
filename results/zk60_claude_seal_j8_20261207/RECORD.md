@@ -2056,3 +2056,94 @@ Order per the FINDING 12 ruling (supersedes the option-conditional wording below
 
 - Session 29: `d86dbe7d4` + root `661f5396b` (sj8-g73); `8a9f4c586` + root `a63232ac0` (sj8-g74); `d46e0e8f5` + root
   `db2e7a980` (sj8-g75).
+
+## Session 30
+
+Main line merged at start (already up to date). Disk 42 GiB free throughout; no wait. `DeployedV2V` not announced
+gated (04:02Z: the reduction lane took it over from the privacy lane). Work per the FINDING 12 order.
+
+### Order 1: `StateReady` is a step invariant of the corrected plan (gated)
+
+`89489d7e0` (+ root `da1dadd37`); sj8-g76 PASSED (1,536 source modules, AXIOMS OK 1,451 modules / 51,076
+declarations, NONVACUITY OK 719 owned; zk_sj8-g76.out SHA-256 `8e84bd172983e41f…`).
+
+`StepReadyRJ`: **`blockRC_local_props`** (twin of the private `block_local_props` for `ownedBlockProveRC lr H bad`:
+the `bad` branch returns nothing; tower key by `KeyRJ.towerStepR_key`), `writeJOutFrameR_cuts`, `writeJOutFrameR_state`,
+`emitJOutR_local`, **`makePlanRC_step_preserves_stateReady`** (generic in `A` and `bad`; IN-C / OUT-C reuse the private
+`inc_local_props` / `outc_local_props` through `open private`: those endpoints are leaf-independent), `shdP_incVR_nsJ`,
+`shdP_outcVR_nsJ`, `jPkR_maskJ`, `jPkR_slotsJ`, `shieldPlanRC_step_preserves` (all key inputs at `shieldConfigR lr P`
+discharged from `KeyRJ`), **`stepInv_stateReadyRC lr P s t0 : StepInv lr P s (fun s c st => StateReady s.prepared
+s.unusedJoint t0 c st)`**, **`startOfRC_stateReady`** (keyed `t0`).
+
+### Order 1b: start totality and census truth along the corrected plan (gated, same gate)
+
+`CensusReadyRJ`: `commitRowsWithR_totalJ`, `commitJointSourceR_totalJ` (twins of the v1 commitment totality; the leaf
+enters only the column leaves), **`startOfRC_total`** (from `JointCoinsOk s`), `blockRC_local_true`,
+**`makePlanRC_step_censusTrue`**, `shieldPlanRC_step_preservesT`, **`stateReadyT_reachableRC`**,
+**`censusTrue_reachableRC`**, `startOfRC_readyT` (the start exists and meets `StateReadyT`).
+
+### Order 2: the claims facts over `cfgAlgsR lr` and at S (gated)
+
+`c9217acf8` (+ root `99b679078`); sj8-g77 PASSED (1,537 source modules, AXIOMS OK 1,452 modules / 51,107
+declarations, NONVACUITY OK 720 owned; zk_sj8-g77.out SHA-256 `51098738ef03d76d…`).
+
+`ClaimsRJ`: `jPkR_logupJ` (block `k`'s balance claim at every leaf rule is `logupSumW16 c0`), `blk_valReadR`,
+`blockSourceAR_data`, `blockSourceHR_data`, `blk_claimsTrue_JR`, `blk_hTrue_JR`, **`BlkClaimsJR`**,
+`blkClaims_of_balR`, `jointCommitR_data`, **`JointClaimsJR`**, `jointClaims_ofR`, **`TowerClaimsTJR`**,
+`towerClaimsTJR_of`, `hBal_dSampleS`, **`towerClaimsTJR_dSampleS`** (HOLDS at `dInstS` / `dSampleS` with NO premise),
+**`censusTrue_dSampleS`** (`hPins : JConfigPinsS R cfg`; every `TraceReachableRC lrV2` state from `dT0R` has a true
+census at `dSampleS`). Premise classification: none at S (v1's `BasePadsOk dBase` is gone).
+
+Hazard met (draft, not committed): closing `(jPkR lr ..).logupSumClaim = (jPk ..).logupSumClaim` by `rfl` after
+splitting the two layer matches hit kernel deep recursion at about 20 GiB (the kernel compares the two block parameter
+records field by field, `maskFieldR lr` against `maskField`). Each side equal to `logupSumW16 c0` through
+`Join.W16U1.logupSumW16_cfgU1` (by `exact`, per branch) is cheap.
+
+### Order b1, part 1: the run skeleton of honest acceptance (gate sj8-g78)
+
+`7e62aff99` (+ root `0c85a1c60`); sj8-g78 PASSED (1,538 source modules, AXIOMS OK 1,453 modules / 51,114
+declarations, NONVACUITY OK 721 owned; zk_sj8-g78.out SHA-256 `c124359ca1c0d93a…`).
+
+`DriveRunRJ`: **`drive_stepsR`** (a completed `driveR lr P L ω start`, step by step at `planStepR lr P`),
+`emitBlockR_keeps`, `step_keepsR`, **`drive_runR`** (binding and sealed source constant), `emitJInR_keyed`.
+
+### b1 inventory (for the next sessions)
+
+`EmittedRunTrace.emittedRun_trace` (the v1 honest acceptance) reads, beyond the run skeleton now twinned:
+* IN-C: `SlotCanonLaw.emitJIn_readbackN2` (encode/decode round trip of the IN-C frame through `RetainedFrontier`'s
+  expand/pack, plus the stage verifier's acceptance of the honest openings), `EndpointWireReadbackI.runStepsPub_decodeIn_of_ok`;
+* blocks: `BlockRunPub.blockRun_pub` (`BlockFirstWire`, `BlockFrameProps`, `ReadbackBlock`, `EmittedBlockStep`;
+  `InstalledPremises.algorithms_blockMask` / `_slotCanon`);
+* OUT-C: `SlotCanonLaw.emitJOut_readbackN2`, `RunPub.runStepsPub_decodeOut`, `WireVerify.jointTower_verifyWire`;
+* the replay `RunReplay.trace_accept` is generic in the step records (reusable as is: `verifyReceiptR lr H V` is
+  `ZK60.J.accept` at `runStepsR lr`, `stageSteps`, `wireBlockTowerR lr`, `wireJointTowerR lr`).
+Closure measurement: 47 modules, 30 leaf-touching, about 8,600 lines (many are definitions already twinned in
+`LeafRuleRun` / `LeafRuleProver`). Honest openings at `lr` (no `cfg.P₀.checkOpening`): the privacy lane's
+`QLOpen` / `QLMask` / `QLOpenAH` are query-log models of the honest openers (runs equal to `pcsProveR` / `maskProveR`
+/ `openM_A_H`, and budgets), NOT acceptance; the acceptance of honest openings at `lr` is a twin of `HonestOpenPcs` /
+`HonestOpenM` (the leaf enters `verifyColumnR lr` only).
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+| 30 | `StepReadyRJ` (483), `CensusReadyRJ` (324), `ClaimsRJ` (380), `DriveRunRJ` (188) | 1,375 | 1,819 twin / 2,120 |
+
+### Plan (after session 30)
+
+1. b1 honest acceptance at `lr` (order per the FINDING 12 ruling), next pieces in order:
+   a. the opening completeness at `lr` (honest `pcsProveR` / `maskProveR` openings pass `pcsVerifyR` / `maskVerifyR`;
+      twins of `HonestOpenPcs` / `HonestOpenM`), never through `cfg.P₀.checkOpening`;
+   b. the frame round trips at `lr` (`RetainedFrontier` expand/pack, `EndpointWireReadback(I)` decode-of-encode for
+      IN-C / OUT-C at `decodeInstalledJInR` / `encodeInstalledJInR`, `BlockFirstWire` at `decodeInstalledJBlockR`);
+   c. `SlotCanonLaw` / `BlockRunPub` / `RunPub` twins; then `emittedRun_traceR` / `emittedRun_acceptR` at
+      `shieldPlanRC lr P` (no hypothesis on `bad`: the block refusal only stops the run, and `hAcc` assumes the run
+      completed; its probability is charged in b3 on the block α site);
+   d. `hAcc` of `release_refusal_coverRC` from `emittedRun_acceptR` + `drive_runR`.
+2. b2 IN-C cover, b3 block cover (`jBlkTabBad` on the existing block α site), b4 OUT-C cover (each takes
+   `stepInv_stateReadyRC` / `censusTrue_reachableRC` / `TowerClaimsTJR` at S).
+3. Assembly at SV (through `DeployedV2V` (iii) if gated by then; otherwise over an abstract verifier with (iii) as a
+   hypothesis, posting that interface).
+
+- Session 30: `89489d7e0` + root `da1dadd37` (sj8-g76); `c9217acf8` + root `99b679078` (sj8-g77); `7e62aff99` + root `0c85a1c60` (sj8-g78).
