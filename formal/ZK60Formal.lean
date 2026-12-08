@@ -2037,6 +2037,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedGs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedD7
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinD111
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedKs
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedHk
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedD8
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
