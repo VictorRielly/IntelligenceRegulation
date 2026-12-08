@@ -1770,6 +1770,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnAlS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnDS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnIcS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnCvS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnClS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnIS
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkBalTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointRecTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.JointSiteTrueJ
