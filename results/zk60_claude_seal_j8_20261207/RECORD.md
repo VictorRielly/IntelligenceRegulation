@@ -1876,3 +1876,84 @@ source, given the cursor's agreement, `pairs.next < sites`, canonical challenges
 4. Item 6: J7's replay listings.
 
 - Session 27: `8365961da` + root `6873ba6f6` (sj8-g68); `8b19a2f09` + root `0a5bbffde` (sj8-g69).
+
+## Session 28
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait. `DeployedV2V` not yet announced
+gated on the log.
+
+### Item 5, joint part: the restated joint field PROVED (gated)
+
+`cd24859cf` (+ root `c90a25183`); sj8-g70 PASSED (1,529 source modules, AXIOMS OK 1,444 modules / 50,922 declarations,
+712 NV witnesses; zk_sj8-g70.out SHA-256 `d73dd49446c7f444…`).
+
+`JointSiteTrueJ` (leaf-independent): `jointCommit_data` (the joint commitment holds `filled.map fromBase`),
+`dataTerm_sum`, `maskTerm_sum`, **`site_sum`** (the three projected terms of a true record collect its value),
+`fillD_toK`, **`site_dotJ`**, `projectWide_some`, `site_facts`, **`census_towerTrue`** (a full, invariant, true census
+gives `TowerClaimsTrue` on J's source), **`census_sitesWF`** (a full invariant census gives `SitesWellFormed`; no truth
+needed).
+
+`JointLoopTrueJ` (stage-generic): `slot_es_canon`, `push_site_ok`, **`push_true2`** (`push_true` with every canonicity
+premise discharged: challenges from the slot's own check, the point from the census push's check, the pair from the
+filled words), `selCount`, `advance_true`, **`loop_trueJ`** (any stage's `proveLoop` keeps pair agreement and census
+truth; the census grows by `selCount`), `CensusTrueJ`, **`JointClaimsJ`** (the restated field: `TowerClaimsJ.jointClaims`
+plus the hypothesis `CensusTrueJ s census`), `selCount_outC`, **`jointClaims_of`** (`JointClaimsJ` from
+`JointCoinsOk s`, a sampler fact). The push-truth premises of the session-27 plan (canonical challenges, point, pair,
+cursor agreement) are all discharged inside; none remains.
+
+### Item 5, joint part: the `StateReady` twin (gated)
+
+`f73db48a1` (+ root `b73271c6b`); sj8-g71 PASSED (1,530 source modules, AXIOMS OK 1,445 modules / 50,941 declarations,
+713 NV witnesses; zk_sj8-g71.out SHA-256 `b54536284a6b2bba…`).
+
+`CensusReadyJ`: `CensusTrueAt`; `inc_local_true`, `block_local_true`, `outc_local_true` (each stage's local endpoint
+returns a true census from a true one; OUT-C through `InstalledCover28OutC.outc_ok_inv`, since unfolding `outc` with
+`simp` hit kernel deep recursion at about 20 GiB in a draft); **`makePlan_step_censusTrue`** (generic in the
+algorithms `A`, so it serves the leaf-rule twins); **`StateReadyT`** (`StateReady` and census truth);
+**`makePlan_step_preserves_stateReadyT`**; `RunReadyT`, `startOf_stateReadyT` (empty census at the start),
+**`stateReadyT_reachable`**, **`censusTrue_reachable`** (every reachable state of the installed plan, keyed entry
+transcript, `JointCoinsOk s`: `CensusTrueJ s st.joint.census`).
+
+FINDING 11 note (per the coordinator's answer): the v1 statements whose premise was unsatisfiable are
+`SealedFactsS.TowerClaimsJ.jointClaims` / `HonestTowerFacts.TowerFactsJ.jointClaims` and every theorem taking them
+(`SealedFactsS.jDeployed_complete_S2`, `CursorPinsJ.jDeployed_complete_G4`, the v1 chain through `TowerFactsJ`); the
+note is in the docstrings of `JointLoopTrueJ` and `TowerClaimsTJ`; the coordinator edits the v1 docstrings at the batch
+merge.
+
+### Status of the joint part
+
+DONE at the generic level: the restated field (`JointClaimsJ`) holds from `JointCoinsOk`, the census truth it needs
+holds at every reachable state, and the twin invariant is preserved at the `makePlan` level. What item 5 still owes on
+it: the OUT-C covers restated at S take `JointClaimsJ` (+ the block field) instead of `TowerFactsJ.jointClaims`, and
+pass `censusTrue_reachable` (or the twin's field) at the OUT-C state.
+
+### Item 5, joint part: the restated tower claim facts SATISFIED at the honest sample (gated)
+
+`52c55815f` (+ root `b088e9a89`); sj8-g72 PASSED (1,531 source modules, AXIOMS OK 1,446 modules / 50,952 declarations,
+714 NV witnesses; zk_sj8-g72.out SHA-256 `4bbeee83b40d8e63…`).
+
+`TowerClaimsRestJ`: **`TowerClaimsTJ`** (joint field `JointClaimsJ`, block field
+`BlkClaimsJ`, the same text as `TowerClaimsJ.blkClaims`); **`towerClaimsTJ_dSample`** (it HOLDS at `dInst` / `dSample`
+from `BasePadsOk dBase` and the run shape only: `jointClaims_of` + `dSample_jointCoins`, `blkClaims_dSample`);
+**`censusTrue_dSample`** (every reachable producer state at `dSample`, keyed entry transcript, has a true census). Both
+at v1's deployed sample; the S instance follows once item 5 fixes S's sample (the facts used, `JointCoinsOk` and the
+run shape, are leaf-independent). Premise classification: `BasePadsOk dBase` public; `JointCoinsOk` sampler (derived);
+nothing else.
+
+### Plan (after session 28)
+
+1. Item 5 per ruling (a) and the session-26 notes, now carrying the joint part:
+   a. inventory of the covers reading `TowerFactsJ` (`OutCover{B,G,GC,GR}`, `BlkCover{K,GK,GKC,GKR}`,
+      `SealedCover{B,G,GC,GR}`, `SealedFresh{B,S}`, `SampledCoinsJ`, `BlockCommitJ`) by what they read of the receipt;
+   b. restate the OUT-C cover over `shieldReceiptRC lr` with `TowerClaimsTJ` + the coin / commit fields in place of
+      `TowerFactsJ`, and `CensusReadyJ.censusTrue_reachable` (or `RunReadyT`) at the OUT-C state for the census-truth
+      hypothesis;
+   c. the rest of the session-26 list: `jBlkTabBad` charged to the block α site, honest openings at every `lr` (not via
+      `cfg.P₀.checkOpening`), the `shieldReceipt_irrel_ready` twin at `lrV2` (no budget from `cfg.localReadyAt`),
+      `JConfigPins` at S (`128` / `130`), S's objects throughout.
+2. The final theorem at SV (when `DeployedV2V` is announced gated): premise list classified, each premise shown
+   satisfiable at the honest sample, non-trivial `nonVacuitySpec`, then "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 28: `cd24859cf` + root `c90a25183` (sj8-g70); `f73db48a1` + root `b73271c6b` (sj8-g71); `52c55815f` + root
+  `b088e9a89` (sj8-g72).
