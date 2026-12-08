@@ -2529,3 +2529,54 @@ claim terms. Block reader and block `hF` wait for those twins.
    `bVJ` at S and post it.
 3. J7-blk1 block reader once J7b's `xF` twins gate (cen4 ruling); block `hF`.
 4. IO twin once J7b gates the log-read `hcIO_SS`; then "J7 HCFIRST AT S READY"; J7b's block window and D fields.
+
+## Session 40
+
+Merged: `claude/seal-j7c` @ `9985f32a5` (contains J7b's SBCx @ `381895f1e`, the reduction lane's OpnOutE2/OpnInW @
+`74bf4bef0`, J7c's SWTruO/SWBndO), `claude/seal-red` @ `4ca6fda50` (FinSUV). Clean merges. `claude/seal-j8`, the main
+line: nothing new. J7b's `xF` twins and log-read `hcIO_SS` are NOT gated yet (items 4 and 5 wait).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `e48340f68` | `JRunSoundClosure/RDLn.lean` | sj7-g86 PASSED (AXIOMS OK, NONVACUITY OK; also built BatHdS root import 1fbf76766) | `43c33ec25e2a4e4a14b923614226131cb2177cb849de6638212196ef99c5a6c9` |
+| `a31607663` | root import of RDLn | builds in the next gate | |
+
+### Item 1 DONE: S's `bV` and the query bound (`RDLn`, gated sj7-g86)
+
+* `bV = QCntS.qPreS = 1,353,577` (`vOCS_bounded`, OUT-C's decoder at its 11,008), `nO = 860` (`PfVS.pOS_len`).
+* **`NRS := qPreS + nOS = 1,354,437`** (`NRS_eq`), **`NRS_lt : NRS < 2^27`** (about 2^20.37): the hposN condition
+  holds, NOT FOR VICTOR.
+* **`bVE2S`** (vOCSE2_bounded's form at `nE = nT = NRS`) `= 40,632,279` (`bVE2S_eq`) `< 2^26` (`bVE2S_lt`);
+  **`vOCSE2S_bounded`**: the extended pass at S's caps is bounded by it (premise: OUT-C's decoder bounded by 11,008).
+  This enters `hV` (`≤ 2^63`) and the collision / PredW `qp` terms only; no counted position added (PosN stays 56).
+
+### Item 2 (part): the run record's length at every oracle (`RDLn`)
+
+* **`vSingOCF_opsLen`** (generic): the pass's operations are at most `|hdr| + 2 + inLen + nb·cL` at every oracle
+  (an undecoded segment or block adds none; `SBHs.spLoopF_cnt`). **`vOCJsTG_opsLen`**: on J's recording pass.
+* **`vOCS_ropsLen`**: AT S, every input and oracle, `|ropsS| ≤ 8 + 2 + 602 + 26·1553 = 40,990` (`SBHs2.hinS`,
+  `SBHs2.blkS_count`: the frame decoder enforces the geometry). **`opsE_len_le`**, **`vOCS_opsELen`**: `|opsE| ≤
+  41,850 ≤ NRS` given `hO : |outcOpsS| ≤ 860` (named; from the OUT-C decoder's geometry, `rtPartStps_length` needs the
+  decoded segment's group counts). So the replay cap `nE = NRS` never cuts the run record.
+
+### Item 2: what remains (status, no FINDING yet)
+
+* `hO` at S's OUT-C decoder (group counts of the decoded segment; `RunTrSched.rtPartStps_length`).
+* The 26 tower records `out.2.getD k []`: no length lemma exists. The record is `F.repT`'s operations then
+  `jcLaterChainOCT`'s on the decoded tower (`TwTerm.jcTermTowerOCHT`); a fixed bound needs the tower decoder's geometry
+  (first-rung `gens`, later rungs), or a writer invariant "each recorded op is one query of the pass" (every op fits:
+  `WinSWf.hfit_S` holds for any `gens`), giving `≤ bV`.
+* `hpar` / `hfit` at every oracle, analysis (not yet proved): the run rule `WfS` is per-block periodic after block 0
+  (`gsJ`: `cIn + 822`, then `822`), every decoded block has the same step pattern (1,553 ops, 1,091 squeezes), and an
+  undecoded block adds nothing, so `m` decoded blocks fill the first `m` block segments; OUT-C's `708` squeezes
+  (`PfVS.pOS_sq`) land in block `m`'s `822` unit squeezes when `m < 26` (unit runs split any squeeze pattern) and in
+  the tail when `m = 26`. I expect no FINDING; the proof is the per-block step decomposition on decoded frames (the
+  trace lemmas need only the decoder facts).
+
+## Plan for the next session
+
+1. `hO` at S's OUT-C decoder; the tower records' bound (tower decoder geometry, else the one-query-per-op writer
+   invariant); `hpar` / `hfit` for the run record at every oracle (per-block step decomposition, periodicity).
+2. `GdLen` / `MsgIn` at S from `hdwF` / `hdBF` on accepted runs.
+3. The block reader `childXH` and block `hF` once J7b's `xF` twins gate; the IO twin once `hcIO_SS` gates; then
+   "J7 HCFIRST AT S READY"; J7b's block window and D fields.
