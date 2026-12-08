@@ -1447,3 +1447,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutAuditJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IoClaimsJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FsLenJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InpClaimJ
+import ZK60Formal.Lib.SegmentRun.JHonest.ClaimTrueJ
+import ZK60Formal.Lib.SegmentRun.JHonest.ClaimTrueStagesJ
