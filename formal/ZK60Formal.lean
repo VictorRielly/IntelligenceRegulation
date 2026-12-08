@@ -2115,3 +2115,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SiteAtJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteInHeadJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteNoneJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteHeadsJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SiteCurJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SiteInCurJ
