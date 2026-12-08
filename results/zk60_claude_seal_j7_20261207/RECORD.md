@@ -2047,3 +2047,64 @@ earlier blocks; v1 gated this on the pass's output, `GateR`), `pr.hdrSq = cIn + 
    `.first` at `wK2 … rungHdG`) as `BatWS`'s `g`; `hwin`, `GdLen`, `MsgIn`.
 3. `FstBatS`'s run conjuncts (`hTow` with the tower listings, `wB`, `cnt`, `P.key = some pk`); then post
    "J7 HCFIRST AT S READY"; then J7b's remaining block D fields.
+
+## Session 32
+
+Merged (only root-import lines conflicted; both sides kept, no existing Lean file changed): `claude/seal-j7c` @
+`804b62d11` (SWOutLS, SWXw, and J8's BlkSitesRJ through it), `claude/seal-j8` @ `ea04f9824` (BlkDetSJ).
+`claude/seal-red`, `claude/seal-j7b`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `33fbbc550` | `JRunSoundClosure/BatHd.lean` | sj7-g68 PASSED (AXIOMS OK 1,825 modules / 58,870 decls, NONVACUITY OK 1,092) | `b2fc8c21f9a27a191f25c29d4c50c63fabcbd7a79c636f31fa795d0155bda706` |
+| `91f7d5304` | root import of BatHd | built in sj7-g68 | |
+| `383cfff24` | `JRunSoundClosure/BatOp.lean` | sj7-g69 PASSED (AXIOMS OK 1,826 modules / 58,888 decls, NONVACUITY OK 1,093) | `1b536fb5edf95f5fa0eccedeab175bed23bf1813ad29d4c86212d7c93c5b2711` |
+| `7aef30c4a` | root import of BatOp | built in sj7-g69 | |
+| `200fbcbcc` | `JRunSoundClosure/BatHb.lean` | sj7-g70 PASSED (AXIOMS OK 1,827 modules / 58,892 decls, NONVACUITY OK 1,094) | `29491f9e251ceb1a14075ea2126b438d4b7b28356d2007eef5bc674e7900cfd6` |
+| `3c4e48161` | root import of BatHb | built in sj7-g70 | |
+
+### Item 1 (part): the header form at S (`BatHd`, gated)
+
+* `vOCJsTG_eq` (`rfl`): S's pass `vOCJsTG` IS `vSingOCT … (jcBlkOCT J (fun _ => 23) V.blockDigest nB (jcSrcOCs J nB d0)
+  (jcTermOCHT au tags cfg F nB))`. Session 31's reading is now proved; `RunPassJ.pass_blk` applies to S's pass.
+* `blkS_bSh`: S's twin of `CBHdrJ.jcInstS_bSh` (parameters `jpS` = `jPkR lrV2`, cap `nBS`, decoder `decFrameOCA lrV2OC`
+  at any statement): every decoded frame's block computation returns the operations of a block of J's shape (`BShJ`).
+* Generic `HdF` / `spLoopF_hdF` / `vSingOCF_hdF` / `vOCJsTG_hdF` (the loop's operations are the start followed by whole
+  blocks of J's shape) and `hdF_exact` (the squeeze count `s0 + 1091·k` forces exactly `k` earlier blocks).
+* **`vOCS_hdr`**: block `k`'s recorded header at S, when it has length `hdrLenS k` (the first conjunct of block `k`'s
+  acceptance `JBlockAccG`), IS `hdrJ P0 bs k (blockDigest k)` with `sqN P0 = inSq`, `|bs| = k`, `BsJ bs`. The length
+  forces every earlier block to have decoded (`SBHs2.vOCS_hsq`), so no gate on earlier blocks is needed.
+
+### `hops` at S with no cut premise (`BatOp`, gated)
+
+`pass_blk`'s left disjunct (record `[]`) does not say the `JOut` is `o0`, and its cut premises `hNB`/`hpk` would need
+frame facts of every earlier block. `BatOp` instead pairs the `JOut`s with the per-block lists through the loop
+(`RecP`, generic in a block predicate `Qb`): **`vOCS_ops`** (block `k`'s `JOut` is `((opsK ++ jStageOps k d, fr.2),
+fr.1)` and its per-block list `opsK ++ (stage ++ (jcPreOps … ++ jTowerOps … va vh term))` with `|va| + |vh| = 156`)
+and **`vOCS_hops`** (`bindHdZ_zJS`'s `hops` at `wT = 156`, at any profile with `S = 23` and `jpS`'s `P`, `srcA`,
+`srcH`).
+
+### `hbh` at S's run (`BatHb`, gated sj7-g70)
+
+**`bindHdZ_S`**: `BindHdZ` at block `k`'s bind window at `WfS inSq …` / `offS kO inSq gO`, from `bindHdZ_zJS` with
+`hokZ` (`vOCS_hdr` + `BatWR.hokZ_WS`), `hWr` (`hWr_WS`), `hsh` (`RunHdJ.goodOJ_hsh`), `hw` (`hw_WS`), the split
+(`vOCS_hops`), `h64_S` proved. Remaining premises: value equations of the instance (`hA`: the block prover reads
+`fOutT o0 k` of `vOCS`; `hop`: the bind window's `opB` reads the per-block list; `hhd`: its heads are `hdBS`; the
+profile numbers `S = 23`, `hdrLen = hdrLenS k`, `hdrSq = inSq + k·1091` and `jpS`'s parameters, all `rfl` at `prMS` /
+`jpS`), free choices (`hd0`, `h0`, `hL20`, `k < 26`, `key ≠ some kO`), and three facts of the run: the guard `GdBS`,
+`GoodOJ` (from `SBRc.goodOJ_accG` at block `k`'s acceptance, which `evFirstG` carries), the fits of the per-block
+items (`RungGJ.GateR`'s last conjunct) and `|vSJ| ≤ a₁` (`a₁ := i0J pr o`).
+
+NOT YET SHOWN (honest status): the guard `GdBS` and the fits on an accepting run at S (so `bindHdZ_S`'s premises are
+typed, not yet shown satisfiable); `hcs` (`SBDc.decS_cs`) and `hsq` for `goodOJ_accG` are gated elsewhere but the
+composition is not built.
+
+## Plan for the next session
+
+1. The guard `GdBS` at S's run: choose `sHdB := |parseR hdr| + |ownX| + 5 + 3`, `e := a₁ - 1`, `n := hi k - 1`; prove the
+   first `sHdB` heads carry `|vSJ| + 3` items (`BindEvJ.bindHd_take` at `pre := parseR hdr ++ ownStps ++ opsStps (3 bind
+   absorbs)`, `zhJ_len`) and all heads at most `|opB|` items (`hi k ≥ |opB| + 1`, from `hdrLenS k + 1551`).
+2. The fits of the per-block items at S (`SBPar.jBlkOpsG_fit`, `L ≥ 2^20`), `GoodOJ` from `evFirstG` (`goodOJ_accG`
+   with `SBDc.decS_cs`, `SBHs2.vOCS_hsq`); then `hbh` with no run premise.
+3. `FstBatS`'s bind-heads conjunct (`fstZ_zJS`, `BatSO.rec_splitB` with the header `o` from the replay), then `gBJS`
+   (`.rel` at `SBFrR.DSF`), `hwin`, `GdLen`, `MsgIn`, the run conjuncts, "J7 HCFIRST AT S READY", J7b's D fields.
