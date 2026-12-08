@@ -1108,6 +1108,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.QLVComp
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLVerify
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLVerifyB
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLVerifyC
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTop
+import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTopB
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedConstsJ
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
