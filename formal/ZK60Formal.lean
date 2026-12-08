@@ -1111,6 +1111,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.QLVerifyC
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTop
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTopB
 import ZK60Formal.Lib.SegmentRun.JPrivacy.JDeployedConstsJ
+import ZK60Formal.Lib.SegmentRun.JPrivacy.DeployedV2Inst
 import ZK60Formal.Lib.SegmentRun.JTowerSound
 import ZK60Formal.Lib.SegmentRun.JTowerSound.W2Good
 import ZK60Formal.Lib.SegmentRun.JTowerSound.Vx
