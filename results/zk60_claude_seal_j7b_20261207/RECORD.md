@@ -920,3 +920,53 @@ joint first rung's item count: 8 child absorbs + `firstJointR`'s ops) to be fixe
    at `(some kJ, startMsg (ascii jointOpening))`; SBC7 `hFCen` in the pinned form (check that the census heads computed
    from the output meet `hτC` for the run's `T`); SBC8 assembly and satisfiability at S; post "J7b CO READY".
 2. J7's IO and Sc block windows against `SBIf.ioSchS` / `blockSchedXR4 … 9` when posted.
+
+## Session 15 (2026-12-08)
+
+Merged `claude/seal-red` @ `8da30682a`, `claude/seal-j7c` @ `4185be322`, `claude/seal-j7` @ `a404a56ad` (no conflicts;
+`claude/seal-j8` already in); no existing Lean file changed.
+
+### FINDING J7b-cen3 (posted about 13:36Z; ruling option (a), about 13:38Z; block twin J7-blk1, split ruling about 13:40Z)
+
+`co`'s `Jc` cannot be built as stated. `LaterFirstVals.hts : tsOf xθ = ts`, `.hwb` (W2 weights from `ts`) and
+`LaterChainFacts.hcx : J.childX (τ.take J.a₂) = some xθ` ask a HEADER-only reader (`JFirst.xOf₁`, `bindDraws`) to give
+the joint first rung's weighted terms. `firstJointR`'s `claimBatch` multiplies every site term by an outer draw `w ∈
+ws`; `bindJoint` absorbs the sites and draws `ws` on the OUTER transcript, and the census window's chain (the child
+from `Tr.newTagged (ascii jointOpening) kJ`) absorbs only the outer key, the anchor `t.state`, the draw count, the root
+and four shapes before `eps`. `Jc` is fixed before `G` and `hFCen` is for every `G`, so no header function works. The
+block has the same shape (J7's FINDING J7-blk1). Ruling (a): the bind statement is read from the prover LOG at the
+anchor by a cut reader; same family and bound. Split: this lane builds the generic twins once (parametric in the
+reader) and the census reader; J7 builds the block reader and the block `hF` instance.
+
+### Generic interface (posted 13:40Z) and piece 1 (`SBLr`)
+
+* `SBLr.jcAtL J0 xR P := { J0 with xOf₁ := xR P }` (`jcAtL_childX`, `jcAtL_a₂`, by `rfl`);
+* **`SBLr.XRFrozen R Ks off st hinj hst Wf hW hW64 a₁ xR`**: for every root `c`, chain `τ` (queries logged in `P`),
+  `P <+: P'`, step-family reading `Lr` of `τ` with `a₁ ≤ |τ|`: `∀ n, xR P' (Lr.take n) = xR P (Lr.take n)` (strengthened
+  from the posted `Lr.take a₁` form to every prefix: the rung states read `childX` at short prefixes too);
+* **`xRFrozen_oRd`**: a cut reader `fun P hdr => oRd A x dflt P (Block.absAt hdr p)` with `p < a₁` meets it;
+* `lmEq2_refl`, `lmEq2_trans`, `lmEq2_forall₂_trans` (to compose a reader congruence with `ljSix_mem`);
+* census reader: **`ancTs C sJ cut anc`** (`traceBindFromOuterAnchor`, then `claimBatch sJ.rowVars sJ.width true
+  [(0, sites.map (terms, value))] (ws.map challengeFp2Of)`), **`tsRdS A C sJ pA P hdr`**, **`tsRdS_frozen`**, `tsRdS_eq`.
+
+### Plan (the twins; several sessions)
+
+1. `ljSixCs` congruence in the W2 statement reader (`xOf`, `xOf'` equal at every prefix of the reading): twin of
+   `LaterMem.ljSix_mem`'s structure (`lm_head`, `lm_nextDat` uses), then `ljFamJL`/`ljStabJL` = `ljFamJ`/`ljStabJ` at
+   `ljCsFL P := ljCsF .. (jcAtL J0 xR P) .. P` with `hxR : XRFrozen ..` and `a₁ ≤ a2 - 1`, composed by `lmEq2_forall₂_trans`.
+   Check first that `fL (jcAtL J0 xR P)`'s reading and `w2BIn` do not use `xOf₁` (single-sided `rfl` lemmas).
+2. `ljCsF_rbrL` (pointwise at `jcAtL J0 xR P`), then `hLaterJ_ASL` (twin of `SBCp.hLaterJ_ASP`: `J0`, `xR`, `hxR`; facts
+   `LaterFactsES` at `J := jcAtL J0 xR Plog`, `Plog` the run's log).
+3. The census `J0` (joint labels, `wT = 0` bind round or the anchor's position as `a₁`; check `cRd` at width `0`), `pA`
+   (the anchor's chain position), the correctness of `ancTs` on accepting runs (`traceBindFromOuterAnchor_of_chain`;
+   a guessed-anchor run is a probability event: post its constant), then SBC4-8 at the twin.
+4. Ruling on J7's FINDING J7-io1 (about 13:46Z, option (a)): `SBIf.hcIO_SS`'s `hw` is for every `G`, but `ioSchS` reads
+   the fourth cut and the root bytes at `G` while the window is fixed before `G`. Restate `hcIO_SS` (new SB* file) at a
+   LOG-read IO schedule (the fourth cut read from the log as Sc's schedule does); J7 supplies the twin IO window. Not
+   started this session; do it alongside item 1 (read Sc's log-read schedule `blockSchedXR4 … 9` and
+   `SBRk.cbIO_coverG` first). No constant change expected.
+5. Ruling on the reduction lane's FINDING red-W (about 13:46Z): `hPreW` is not true for every oracle (a planted W2 node
+   digest the replay later answers). The next time `co`'s structure is touched (the twin of `SBCoP.J7CenOpP` at the
+   log-read facts, item 2), its `hPreW` field takes the GUARDED form (holds on the good event, outside the prediction bad
+   event). The reduction lane owns the bad event, its bound (under 1 unit) and `PreWC` on the good event. Nothing else
+   in `co` changes. (Existing files are not edited: the change lands in the new twin structure.)

@@ -3184,3 +3184,30 @@ NOT started.
 4. `vOCSE` (J7c-7): the cut step for `logO_eqS` / `opnOC_mem`.
 5. Final theorem at SUV with `J7CenOpP`, `fixS3_final`, `PfVS.hvOS` / `hvIS`, `XsS`'s replay facts; post the premise
    list with owners; show every premise satisfiable.
+
+### Session 44, continued: ruling red-W (a) (coordinator, about 13:46Z): the prediction event, gated sred-g80
+- **`JRunSoundClosure/PredW.lean`** (GATED sred-g80):
+  - `digs2` (offsets 0 and 32), `digsP qa P` (the first `qa` entries), `digsP_card` (at most `2·qa`);
+  - **`PredW qa Lg := Sound.FreshHit (digsP qa) Lg`**;
+  - **`predW_prob_le`**: `Pr ≤ (qa+qp)·(2·qa)/|Dig|`, from `Sound.freshHit_prob_le`;
+  - **`predW_prob_le_256`**: `/2^256`;
+  - non-vacuity: a two-entry member, the bound below 1 at `qa = qp = 1`; failure control: the empty log is not a member.
+- Constant: at `qa + qp < 2^102` the term is at most `qa·2^-153`, so at most one unit of `2^-128` per query:
+  - per query `52,347,024 → 52,347,025`;
+  - fixed part `7,461,525,368`, unchanged (about `2^-95.20`); not FOR VICTOR.
+  - The ENNReal units lemma is still to write (next session, with the final theorem).
+- `PreWC` on the good event (plan, not proved). On `¬ PredW`, the W2 walk from `r` over `P ++ X` never uses an X
+  entry:
+  - the first X entry it could use answers a child digest of a P node query, which is excluded;
+  - a non-fresh X entry repeats a P query, so P's first occurrence wins;
+  - an X entry answering `r` itself comes after X's absorb of `r`, so the cut removes it. This needs the replay
+    invariant "X answers a W2 root only after absorbing it" (shared with the `NoTraceC` query-shape invariant).
+
+## Plan for the next session (replaces the plan above)
+0. Root imports `5d74c529c` (XsG, XsS) and the PredW root import `14387aabd` are built by the next gate.
+1. `PreWC` on `¬ PredW qa ((advF A).bind (PreOC ..))`, in J7b's guarded form once J7b posts it:
+   - the walk lemma over `xLatS` / `colXS` at `cutAt absAny`;
+   - the replay's root-after-absorb invariant.
+2. `NoTraceC`: the replay-wide query-shape invariant (session-44 plan item 2).
+3. The ENNReal units lemma for `predW_prob_le_256`, then `hcan` from `decOS`, the `vOCSE` cut step, and the final
+   theorem at SUV with `J7CenOpP`.
