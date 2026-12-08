@@ -1421,3 +1421,68 @@ textual check, not type-checked.
    `hBle` via `SBWz.hBle2_J`), its bound (same RHS), `hpos` on the extension (chain steps: RepAt; Merkle/leaf:
    non-links by `NoTrJk.keySepJS`), `hrep`.
 5. `hFCen` outside `XcZ` at the recorded heads (`hτC` from the record; `ancTs` on the cut).
+
+## Session 23 (2026-12-08)
+
+Merged `claude/seal-j7` @ `ecdb35f7f` (BatTwW, sj7-g97) and `claude/seal-j8` @ `eab3a7f02` (FreshKeyJ, FreshKeyPJ,
+FreshTowerJ, FreshBlkJ, FreshPinsJ; sj8-g113/g114); `claude/seal-red`, `claude/seal-j7c` had nothing new; root-import
+conflicts kept both sides, no duplicate, every imported file exists (2,054 imports); no existing Lean file changed.
+
+### Item 1 done: the recording joint first rung (`SBFjT`)
+
+**`firstJointOCAT au tags C sites child ws root fr : OC (QB L) Dig (Option Batch × List Op)`** from the `TwPrim`
+primitives (the source-column loop is `wLift`, recorded `[]`); **`prj_firstJointOCAT`** (`prj … = firstJointOCA …`),
+`firstJointOCAT_fst`, `firstJointOCAT_log`, `bounded_of_prj` (a twin is bounded by its projection's budget),
+**`firstJointOCAT_bounded`** (`7500` under `CenAuSJ.AuContract`).
+
+### Item 2 done: `RbC2` and the room check (`SBRb2`); no finding
+
+* The run replay must return the later tail as well: **`PreOut2 := Tr × Dig × List SiteJ × LaterP × LaterTail`**;
+  `preOf P2` drops it (`dropT`) and is `RbC`'s `PreOC` (`preOf_run`, `preOf_log`, `preOf_bounded`). At S this is a
+  twin of `SBX.PreOCS (KcS.kcS ..)` whose `kcProj` also returns `decodeJoint`'s tail; then `preOf P2S = PreOCS (kcS ..)`
+  must be shown (an equation of computations), so `hPreK`/`hPreT`/`hPreM`/`hPreW` carry over.
+* **`jVerT`** (`firstJointOCAT`, then `TwRung.jcLaterChainOCT au tags nL J.later fr.nextRoot b2 tail`), **`RbC2 au
+  tags C nL P2 kJ J b : OC ((σ × List (List UInt8)) × RbOut × JRec)`**, `JRec := Option Tr × List Op`;
+  `RbC2_fst`, **`RbC2_snd`** (= `RbC (preOf P2)`'s result), **`RbC2_log`** (`RbC (preOf P2)`'s log `++ extLog`),
+  **`bindRbC2_prefix`**.
+* **`RbC2_bounded`** at `auLeaf lo.oc`: `qPre + (1200 + (7500 + chainB lo.bd J.later))`; **`chainJ_eq`**:
+  `chainB 1 shield3bOutJointGeo.later = 9289` (decide +kernel); **`bV2_room`**: `qPre ≤ 2^25 → bV ≤ 2^26`. The bV growth
+  (17,989 queries) FITS `SBUz.cenZ_units`' `qp ≤ 2^26` room: constant unchanged.
+
+### Item 3 (part): the guard on `RbC2` (`SBUz2`) and the heads (`SBHdC`)
+
+* `SBUz2`: **`XcZ2`** (PredWR' or a collision on `A.bind (RbC2 ..)`'s log), **`xcZ2_prob_le`** (`(qa+bV)(3qa+1)/2^256 +
+  collBound (qa+bV)`, `bV` as above), `predWR'_mono`, `noCollL_prefix`, **`not_xcZ_of_not_xcZ2`**, **`predWR_census2`**.
+  With `bV2_room` this is `cenZ_units` at `qp := bV`.
+* `SBHdC`: **`cenOps kJ J a`** (the child's 8 header absorbs `jointChildOps kJ key J root trial` at the outer key, then
+  the record `a.2.2.2`; `[]` on refusal), **`hdCen L kJ J Wf hW hW64 off sHd e n := BatSZ.hdBS R_J (KsC kJ) .. (some kJ)
+  rfl (cenOps kJ J) sHd e n`**, `hdCen_shape` (`hshCen`), `hdCen_hhb` (`hhbCen`), `hdCen_pos`, `hdCen_neg`,
+  `cenOps_some`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a05a924eb`, `a4f808112` | merges of `claude/seal-j7`, `claude/seal-j8` | root-import conflicts kept both sides | |
+| `d19398545` | `SBFjT.lean`, `SBRb2.lean` | sj7b-g48 PASSED (2,110 modules; AXIOMS OK 2,026 / 62,250; NONVACUITY OK 1,293; also built root `7a33c18be`) | `ee318a7f1a2a106a5feafa019c980baeb5e21a636e6beb26d41193fee8523dfa` |
+| `ffd27bd57` | root imports of SBFjT, SBRb2 | built in sj7b-g49 | |
+| `09f3c3b5e` | `SBUz2.lean`, `SBHdC.lean` | sj7b-g49 PASSED (2,112 modules; AXIOMS OK 2,028 / 62,277; NONVACUITY OK 1,295; also built root `ffd27bd57`) | `2cb92805c895b32d667a93843fd74a3b46db347f699cdf12c54fe0208f8f16f8` |
+| `a7ec5ee1c` | root imports of SBUz2, SBHdC | builds in the next gate (sj7b-g50) | |
+
+## Plan for the next session (ruling (a) on J7b-hd1, continued)
+
+1. Offsets: `a2 .. aP`, `sHd`, `nH` at the census chain (8 header absorbs, then the joint first rung's operations
+   at `sJ` with `gens.length = sJ.checks` on acceptance, then `K2`), from the joint geometry (`SBOf.offsets_of_pin`
+   pattern); the parse `parseR (Wf · + off (some kJ)) (cenOps ..)` by `CBHdr.parseR_eq` at an explicit step list
+   (`StpOK` = the absorbs' rule fit, the `hokZ` pattern), so `hdCen_pos` gives `stpHeads` of known steps.
+2. `J7CenOpZ2` (new file): `J7CenOpZ` with `P2` (and `preOf P2` wherever `PreOC` was), `Rb := RbC2 (auLeaf
+   (lrV2OC).oc) tg (attachmentCfg kJ nL) nL P2 kJ shield3bOutJointGeo`, `αCen := (ClsStmt Hdr × List (List UInt8)) ×
+   RbOut × JRec`, guard `XcZ2` (bound `xcZ2_prob_le`, first rung via `predWR_census2`), `bV := qPre + 17989`
+   (`bV2_room`), `rep G := chsCenJ () hdCen ((A.bind RbC2).run G)`, `B := 2·bCenJ` (`SBWz.wCenZ_bnd2`, `hBle2_J`).
+   Bound: the same right-hand side as `J7CenOpZ.bound` (`cenZ_units` at `qp := bV`).
+3. `hpos` on the extension: generalize `SBNs`'s `PZ` calculus with a RepAt disjunct; Merkle/leaf queries non-links
+   (keys ≠ `some kJ`, `NoTrJk.keySepJS` / `AuContract`), child-chain queries before `a2 - 1` uncharged (trace-back
+   shorter than the window start, `pz_bindJoint` pattern), later ones `RepAt` the listed census chain
+   (`TailKs.posOK_repPK` pattern, the record = the operations replayed); `hrep` (every listed chain query is in the
+   log: the replay asked them).
+4. `hFCen` outside `XcZ2` at the recorded heads (`hτC` from the record; `ancTs` on the cut).
+5. co at S: `P2S` (PreOCS twin with the tail, `preOf P2S = PreOCS (kcS ..)`), remaining parameters `hPreK`/`hPreT`
+   (reduction lane), then post "J7b CO AT S".
