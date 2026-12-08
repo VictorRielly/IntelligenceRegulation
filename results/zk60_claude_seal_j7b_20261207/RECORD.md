@@ -1486,3 +1486,64 @@ primitives (the source-column loop is `wLift`, recorded `[]`); **`prj_firstJoint
 4. `hFCen` outside `XcZ2` at the recorded heads (`hτC` from the record; `ancTs` on the cut).
 5. co at S: `P2S` (PreOCS twin with the tail, `preOf P2S = PreOCS (kcS ..)`), remaining parameters `hPreK`/`hPreT`
    (reduction lane), then post "J7b CO AT S".
+
+## Session 24 (2026-12-08)
+
+Merged `claude/seal-red` @ `bccfea662` (RedKW, RedKT, CenZS, sred-g99; SWDryW, SWCenZ, SWDry2 from J7c sj7c-g49) and
+`claude/seal-j8` @ `95e9447f5` (SiteKeyJ, SiteStateJ, sj8-g116); root-import conflict kept both sides, no duplicate,
+every imported file exists; no existing Lean file changed. Scope (coordinator, about 16:40Z): co at S only
+(J7CenOpZ2 per hd1, plus PreOCS2); the window fields at ApSE2 and the block D data went to J7c.
+
+### Item 1 done: the PreOCS twin (`SBPq`, gate sj7b-g50); same log, no finding
+
+* Generic: **`inPreD_map`** (a pure map after `SBX.inPreD` moves into its default and continuation), `drop3`,
+  **`PreOCS2 Lq cfg kc2`** (PreOCS's prefix, continuation with the later tail, result `PreOut2`), `prjK`,
+  **`preOf_PreOCS2`** (`preOf (PreOCS2 kc2) = PreOCS (prjK kc2)`, an equation of computations).
+* At S: `tlZ`, `tailOf`, `kcProj2`, **`kcS2`**, `prjK_kcS2`; the ruling's lemmas **`preOf_PreOCS2S`**
+  (`preOf (PreOCS2 Lq cfg (kcS2 ..)) = PreOCS Lq cfg (kcS ..)`), **`PreOCS2S_log`**, **`PreOCS2S_run`**,
+  **`PreOCS2S_bounded`**; **`kcS2_hPreM`** (the twin returns `(T.tr2, T.root, T.wc, fr, tail)` on a trace).
+  Every PreOC fact transfers by `rw [preOf_PreOCS2S]`.
+
+### Item 3 (generic part) done: `J7CenOpZ2` and its bound (`SBCz2`, gate sj7b-g51)
+
+* **`xcZ2_prob_gen`** (XcZ2's probability at any budget `bV`), **`hposC2`** (hLaterJ_ASLZn's hpos at
+  `Rb := RbC2 ..`: the RbC part by `SBNs.pz_RbC`, the verification part `extLog` by the field `hposE`).
+* **`J7CenOpZ2`**: J7CenOpZ with `P2` (facts at `preOf P2`), `bV`/`hRbB`/`hbV`, αCen with `JRec`, `rep`/`hℓr`/
+  `hposE`/`hrep`, `hBCen` over `rep G ++ chsCen ..`, `hFCen` outside `XcZ2`. **`J7CenOpZ2.bound`**: EXACTLY
+  J7CenOpZ.bound's right-hand side (`CenZS.cenRhs qa`), matrix at `A.bind (preOf P2)`.
+
+### Item 5 (part): the replay facts and budget at S (`SBCoT`, gate sj7b-g52) and the bridge (`SBCzS`, sj7b-g53)
+
+`P2S`, `preOf_P2S`, **`hPre2S`**, `hqPre2S`, **`hPreK2S`**, **`hPreT2S`** (RedKT through the projection),
+**`hPreM2S`**, `bVS`, **`hRbB_S`** (lrV2OC, `auContract_S`), **`hbV_S`**. `SBCzS`: **`cenB_of_Z2`** (J7CenOpZ2 at S's
+families gives `Pr[CenZS.CenEvS .. (preOf P2) ..] ≤ cenRhs q`), **`cenSU_Z2`** (the census slot `εCenJ q + q·uJ`).
+
+Design note (posted): at S take `rep G := chsCenJ` over the UNGUARDED lifted heads (`BatSZ.hdBHS`), not `hdCen`:
+`SBWz.wCenZ_bndL` bounds any one-chain listing, so `B = 2·bCenJ` holds and `RepAt` does not depend on the head guard.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `0b8ef6878` (+ fast-forward to `bccfea662`) | merges of `claude/seal-j8`, `claude/seal-red` | root-import conflict kept both sides | |
+| `0dc29a396` | `SBPq.lean` | sj7b-g50 PASSED (2,127 modules; AXIOMS OK 2,043 / 62,644; NONVACUITY OK 1,310; also built root `a7ec5ee1c`) | `6929d6fc2cc0c98133d76c2b8b83be71b5fea610dfe03c85bff526b0d837d948` |
+| `a72b7be1f` | root import of SBPq | built in sj7b-g51 | |
+| `8ada9f9c2` | `SBCz2.lean` | sj7b-g51 PASSED (2,128 modules; AXIOMS OK 2,044 / 62,763; NONVACUITY OK 1,311) | `238e7d63ce909a5ce3c3e460554f339ffc61cb2676311c01ecaa84fc619e4db5` |
+| `e35d6a279` | root import of SBCz2 | built in sj7b-g52 | |
+| `edc6bf88e` | `SBCoT.lean` | sj7b-g52 PASSED (2,129 modules; AXIOMS OK 2,045 / 62,775; NONVACUITY OK 1,312) | `6f7a33d9b34cd4c83531d3610c3d6056007ed6c86d1bb6e189c08b50c3a55720` |
+| `1febf0ddd` | root import of SBCoT | built in sj7b-g53 | |
+| `0130cfaab` | `SBCzS.lean` | sj7b-g53 PASSED (2,130 modules; AXIOMS OK 2,046 / 62,779; NONVACUITY OK 1,313) | `3672d798cde4e0c4c488c3078e779282f07f0d85997c1f243bc566f807cda0dd` |
+| `61eaba809` | root import of SBCzS | builds in the next gate (sj7b-g54) | |
+
+## Plan for the next session (co at S)
+
+1. Offsets `a2 .. aP`, `sHd`, `nH` at the census chain and the parse of `cenOps` (8 header absorbs, the first
+   rung's operations at `sJ`, then `K2`), `CBHdr.parseR_eq` at an explicit step list; `hdCen_pos` then gives
+   `stpHeads` of known steps (needed by `hwinCen`/`hFCen`).
+2. `hposE` and `hrep` at S with `rep G := chsCenJ () (hdBHS .. (cenOps kJ J)) ((A.bind RbC2).run G)`: verification
+   queries under keys other than `some kJ` (Merkle/leaf) are non-links (`pz_keys`); child-chain queries before the
+   window start are uncharged (trace-back shorter than `a2 - 1`, the `pz_hdr` pattern); later ones `RepAt` the listed
+   chain (the record = the operations replayed, `TailKs.posOK_repPK` pattern); `hrep` (the replay asked every listed
+   chain query). Then `hBCen` by `SBWz.wCenZ_bnd2`, `hBle` by `SBWz.hBle2_J`.
+3. `hFCen` outside `XcZ2` at the recorded heads (`hτC` from the record; `ancTs` on the cut).
+4. co at S: assemble `J7CenOpZ2 .. (auLeaf lrV2OC.oc) (attachmentCfg (kJS cfg) 21) (P2S ..) (aProj s0 A) q` from
+   `SBCoT` (hPre, hqPre, hPreK, hPreT, hPreM, bV), SBSz (`hfitC_S`), SBWz (window, B), the reduction lane's
+   `hPre_no_trace` / `hPreW` at PreOCS (transfer by `preOf_P2S`); then `SBCzS.cenSU_Z2` (gated) and post "J7b CO AT S" with the remaining parameter list.
