@@ -2074,5 +2074,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPq
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCz2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCoT
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCzS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBRec
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteKeyJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteStateJ
