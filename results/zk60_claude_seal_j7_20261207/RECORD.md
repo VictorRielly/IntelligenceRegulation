@@ -2968,3 +2968,59 @@ command (sj7-g98); keep the outer notation free of inner notations (BatXF now ta
 2. The other run conjuncts of `FstBatS` at S (run header `o`, bind heads at `Z`, message chain); then post "J7 HCFIRST
    AT S READY" with `hcFirst_SX`.
 3. Block window / D fields with J7b's `SBLwG` at the block anchor reader.
+
+## Session 47
+
+Merged: `claude/seal-j7c` @ `052f6e2e3` (SWVdF sj7c-g47, SWTwA/SWTwB/SWTwS sj7c-g48, record s19), `claude/seal-j7b` @
+`a4f808112` (SBWz sj7b-g47, record s22, its j8 merges; only the root-import lines conflicted, both sides kept, two
+duplicate lines dropped), `claude/seal-j8` @ `a24c47eee` (FreshKeyJ/FreshKeyPJ/FreshTowerJ/FreshBlkJ sj8-g113,
+FreshPinsJ sj8-g114, SiteTailJ sj8-g115). `claude/seal-red`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `e3d0954bc` | `JRunSoundClosure/BatPb.lean`, `JRunSoundClosure/BatPbS.lean` | sj7-g100 PASSED (2,116 source modules built; AXIOMS OK, 2,034 modules in scope; NONVACUITY OK; also built root `b8df2e158` BatIoF/BatXF and the merged j7c/j7b/j8 files) | `b01ddfd02f8090657cfe329df2a728eacb97df2c103b2625c07d7f974b632400` |
+| `78d08b1fd` | root imports of BatPb, BatPbS | builds in the next gate | |
+
+### Item 1 (part): `hrec0` at S on gated runs (`BatPb`, `BatPbS`, sj7-g100). NO FINDING.
+
+* **`BatPb.pass_blkO`**: `RunPassJ.pass_blk` with the `[]` branch strengthened: block `k`'s record is `[]` only where
+  block `k`'s `JOut` in the pass output is the default `o0` (IN prefix failed, segment missing, frame undecoded).
+* **`BatPb.pass_blkG`**: under `RungGJ.GateR R kR J nB lo hi o0 k (pass run)` with `0 < lo k` and `o0.1.1 = []`, the
+  `[]` branch is excluded (the gate's lower bound reads block `k`'s `JOut`): block `k` decoded `fr`, `JOut_k =
+  ((opsK ++ jStageOps k _, fr.2), fr.1)`, per-block ops `= opsK ++ stage ++ preOps ++ tower ops`, record `=
+  ((termOCT k fr sc tM).run G).2`, `Fa … (tM, …)`, `Sub`. Gate's `NBo`/cap conjuncts are `pass_blk`'s `hNB`/`hpk`.
+* **`BatPbS.hIn_S`** (`pass_blk`'s `hIn` at S from `jcInC_countL` at `icsDS`), **`firstOCTA_pub`** (`rfl`: the
+  recording first rung does not read the statement), **`termPS`** (S's terminal part at `nBS cfg sJ`),
+  **`rec0_S`** (at `vOCS … b`), **`rec0_SE2`** (at the final pass `vOCSE2 …`; `outE` keeps `.1.1`, `.1.2.1`, `.2`).
+  `rec0_S*`'s third conjunct IS `BatTwW.towHd_termSW`'s `hrec0` at `nBT := nBS cfg sJ`; its first conjunct gives the
+  block prover's output (`b4SSw_run`: `fOutT o0 k (vOCS ..)` = `JOut_k`), so `haR`/`hhR` hold by `rfl` for a header
+  `o` whose `jo` is the prover's output (`RDRc.oRC`).
+* At S, `o0.1.1 = []` is `runC_S`'s `h0`; `0 < lo k` holds at `lo := loGS = hdrLenS` (`hdrLenS k ≥ 1`).
+
+### Not done this session (status)
+
+* **`hgate` at S on accepted runs** (needed: off the gate the `.first` heads `hdwF` are `[]` and `TowHd` fails): route
+  `SBGateS.gateR_of_traceG` at S, which needs `PassRepG` at blocks `j ≤ k`. Its first clause (block `j`'s `JOut`) is
+  `SBRep.pass_replaysG` (at S: `SBHBr.replaysS`' premises); its SECOND clause (block `j`'s per-block operations
+  `= preOpsG (j+1)`) has no lemma yet: a twin `pass_opsG` from `RunPassJ.out_lists` (ops = loop at `j+1`) and
+  `SBRep.jcLoop_tracePG` through the IN prefix (as `jcRep_runPG`). Then S's `hfitB`, `hdefA`/`hdefH`, `hdecS`, `hnB`
+  (`nBS = jBlkLen`, equality), and a `JTraceG` on accepted runs.
+* `hg` (the head-count prefix), `hcap`, `hd`/`hd1`, `hr`, `hsrc`/`hva`/`hvh` (the pass's source `sc` against the
+  acceptance's claims), `htM` (from `rec0_S`'s `Fa`), then `FstBatS`'s other run conjuncts (bind heads at `Z`, message
+  chain). Item 2 (READY post) and item 3 (J7b's block window / D fields with `SBLwG`): not started.
+
+### Coordinator scope change and pin (acknowledged)
+
+Item 3 (J7b's block window / D fields) moved to J7c. J7's scope: `hBatX`, "J7 HCFIRST AT S READY", the `gS`/`gB`/`chs`
+pins and `hcIO_SE2F`'s window inputs via `BatIo` (J7c's punch list `SWDry2.dry2_badSUV`: O's `cR`..`hcovL`, `hcFirst`,
+`gS gB chs`, `hgI`..`hgK`, `hcIO_SE2F`'s `o Zh sH eI sk emax hoff hWr hw hok`). PIN: `WfS cIn gO kr m2 wB lat` at S
+with `kr = 7`, `m2 = 69`, `wB = 551`, `lat = SWTwB.rsLat laterV2` (`SWTwS.rsS_tw`). `BatTwW.towHd_termSW` takes `kr :=
+(PS).G.k`, so its instantiation needs `(PS).G.k = 7` (not in `BatPin.gfS_nums`; add it) and `idxCnt 275 275 = 69`.
+
+## Plan for the next session
+
+1. `pass_opsG` (PassRepG's second clause) generic, then `PassRepG` at S from `replaysS`' discharges and `hgate` at S
+   via `gateR_of_traceG` at `lo := loGS`, `hi := hiGS`, `nB := nBS`.
+2. Header identification for `towHd_termSW` from `rec0_SE2` + `runC_S` (`htM` from `Fa`; `hva`/`hvh`/`hsrc` from the
+   pass's source computation vs the acceptance's claims; `hd`/`hr` from the terminal part's run).
+3. `FstBatS`'s remaining conjuncts at the PIN; READY post; then the `gS`/`gB`/`chs` pins and `hcIO_SE2F`'s inputs.
