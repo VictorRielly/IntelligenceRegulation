@@ -944,3 +944,42 @@ No premise carries a conclusion. No finding for Victor. Item 3 not started: J7's
    `SWDryO.J7OthS`-style other fields plus this lane's eight, `hcIO` from `SWIoE.hcIO_SE2F`, adapted to the field's
    extra `FreshHitQ`/`NoCollL` hypotheses), and with J7's `hcFirst` at S once "J7 HCFIRST AT S READY" is posted;
    switch the prediction event to `PredWR'` when gated.
+
+## Session 19
+
+Merged at start: `claude/seal-red` @ `0736bc7e5`, `claude/seal-j7b` @ `c636a2bf6` (SBUz, SBCz: co), `claude/seal-j7` @
+`a6d10da25` (BatGL, BatHcS). Root-import conflict only (kept both sides, no duplicate); no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b4025b7a4` (root `908a842bf`) | `SWVdF` | sj7c-g47 PASSED (2,096 source modules; AXIOMS OK 2,012; NONVACUITY OK 1,279; also built root `b06560673`) | `fcedc03947776951a4558889f91f07ccd3a74d8148b3327be785b3c3ca3e82ca` |
+| `d885848dd` (root `8162352f9`) | `SWTwA`, `SWTwB`, `SWTwS` | sj7c-g48 PASSED (2,099 source modules; AXIOMS OK 2,017; NONVACUITY OK 1,282; also built root `908a842bf`) | `ce108fb2167234f255870a5f6a5dc0b75344e688ec55d8e11c2542006ea02753` |
+
+1. **Item 0 (`hlogA` at the final instance): no finding.** `hlogA` is not a premise of `vdSS3wSE2`: `SWVdE.vdSS3wE`
+   discharges it inside by `SBLs.b4SSw_log` (definition of `b4SSw`), with `hrun` (`b4SSw_run`), `hjp`/`hhl`/`hjpos`
+   (`rfl`) and `hcs` (`jcCsAHR`). It equates the block provers' log with the RECORDING pass's, never with `ApSE2`'s.
+   `SWVdF`: **`hlogA_fin`**, **`hrun_fin`** (at `P := aProj s0 A`, every oracle, no hypothesis); **`vdFin`**
+   (`vdSS3wSE2` at the final instance with `hX := hX_fin`: what remains is `W : J7WinSE … vOCSE2` and the six window
+   fields); **`statSatF`** (`∃ R, ShieldU1Run R ∧ R.Valid ∧ ∀ Lq ≥ 2^20`, `hhf`, `hs`, `hL`, `h64`, `hL2` together at
+   `jDeployedConfigS R`).
+2. **Item 2b (the 26 tower records' `hpar`/`hfit` at every oracle): no finding.** `SWTwA` (run shapes `ShR`/`PfxR`,
+   `stpOK_of_pfxR`, twin combinators `FullR`/`OkR`, `idx_rec`: the index loop records ONE run of `idxN n n`
+   squeezes; `draws_rec`: with zero draws allowed, the label absorb then ONE run of `1 + 2·|gens|`), `SWTwB`
+   (`okR_first`, `okR_replay`, `okR_base`, `okR_later`; `|gens| = checks` from the column loops' lengths and the cols
+   guard; batches keep `allowZero = true`; `pr_term`, `pr_blk`, `vOCJsTG_pr`), `SWTwS` (`rsS = twS 7 69 551 (rsLat
+   laterV2)`, `vOCS_towShape`, **`hparT_S`**, **`hfitT_S`**, **`hparT_SE2`**, **`hfitT_SE2`**; public premise
+   `cIn + 28366 + gO + 2866 < 2^64`). A refused guard or primitive stops between two runs at every oracle.
+
+No premise carries a conclusion. No finding for Victor. Constant unchanged.
+
+## Plan for the next session
+
+1. **Item 2, the dry-run re-run** (not started in Lean; design fixed): `SWDryW` = `J7OthW` (`SBVa.J7WinS` without this
+   lane's eight fields and `hcFirst`, window-system data as parameters, copied from `SWDryO.J7OthS` minus `hrg`, `fams`
+   … `hcIO`) and `toWinF` (fills the eight from `SWDry.vdDry`'s expressions, `hcFirst` an input); a per-block bridge
+   from `BatHcS.hcFirst_SGL` with M4 (`X0 → XwFin (.inr (k, .first))`) as a named premise; `SWDry2` = `vdDry2 :=
+   SWVdF.vdFin (toWinF …)` with `hcIO := SWIoE.hcIO_SE2F`, `cenSU_leZ` (the `FinalCSJ2.cenSU_le2` twin for
+   `SBCz.J7CenOpZ`, `1 ≤ qa`), `dry2_badSUV` (`FinSUV.badSUV_leS` at `b4 := b4SSw …`, `vOC := vOCSE2`, `X := XfS …
+   (PreOCS kc)`). Known pending: co's `hFCen` (FINDING J7b-hd1, ruled (a), J7b), M4 (J7), `hPb` at `b4SSw`.
