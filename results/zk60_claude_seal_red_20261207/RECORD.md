@@ -3381,3 +3381,69 @@ Gate PASSED (1940 modules in the axioms scope; NONVACUITY OK 1205; out SHA-256 p
    chain invariant and the label set for `traceBindAbs`.
 2. The cenSU twin once J7b posts the log-read census op; the final theorem at SUV with `co` as a parameter; show
    every premise satisfiable.
+
+## Session 48 (the coordinator's order: NoTraceC (chain invariant over PreOCS), the cenSU twin, the final theorem at SUV)
+
+Merged `claude/seal-j7c` @ `cd566fc35` and `claude/seal-j7` @ `2798d6288` (`claude/seal-j8` and the main line were
+contained). No conflict. Gate sred-g91 PASSED on the merged tree (1967 modules; built root import `336eb0141`).
+
+### The argument (replaces the session-47 analysis)
+`traceBindAbs` returns `some` only if `decBindOps` parses the traced absorbs, and a parsed bind segment ENDS with a
+`joint-classifier-final-part-count` or `joint-classifier-term-point` absorb. The traced items end with the item decoded
+from the query that `findPre` finds at the squeeze's state `d`; under collision freedom that is the replay's own query
+answered by `d`. So a replay squeeze is harmless when its state is the answer of a logged query that does not decode as
+such an absorb, whatever lies further back (no chain walk to the start is needed). `traceFirstFromSq` needs the key to
+be `some kJ`. Only 47-byte queries decode as squeezes (the length argument for the Merkle queries). Fits are real
+obligations: an absorb past `L` answers `zeroDig` with no query, and a squeeze right after it could be traced through a
+prover entry answered `zeroDig` (hPre_no_trace is stated at every oracle).
+
+### Gated sred-g92: `JRunSoundClosure/NoTrG.lean` (NoTraceC part 1, generic)
+Gate PASSED (1968 modules; NONVACUITY OK 1233; out SHA-256 prefix `617dbce9fa452035`), commit `328331a2e` (`git diff`
+empty), root import `9ad2518c4` (built by g93).
+- `BadL`, `decTermOps_tp`, `decTermsOps_split`, `decSiteOps_split`, `decSitesOps_last`, **`decBindOps_last`**;
+  `traceBackUntil_last`, `absPairsOf_last`;
+- `BadAbs`, `ShapeOK`, `NoSq`, **`NTq kJ Q y`**, `ntq_mono`, **`noSq_of_len`**, **`traceBindAbs_none`**,
+  **`traceFirstFromSq_none`**; `NTAfter`, `ntAfter_append`, **`noTrace_of_ntAfter`** (hPre_no_trace's exact form);
+- triples **`TrpN kJ Pre x Post`**, `trpN_ret`, `trpN_bind`, `trpN_mono`, `trpN_ask`, `AppM`, **`trpN_allQ`**;
+  **`TrOK kJ lg t`** (key not `some kJ`; state = answer of a logged `ShapeOK` query), `OpOK L op` (fits, label not
+  `BadL`), **`jOpsOC_trp`** (`L < 2^64`, `47 ≤ L`), `jcOpsN_trp`, **`jcNewOC_trp`**, **`posOC_trp`**.
+
+### Gated sred-g93: `JRunSoundClosure/NoTrK.lean`, `JRunSoundClosure/NoTrS.lean` (parts 2-3)
+Gate PASSED (1970 modules; NONVACUITY OK 1235; out SHA-256 prefix `5a18c3cdc9465904`), commit `e958011f2` (`git diff`
+empty), root import `f2b116903` (built by g94).
+- NoTrK (generic): `trpN_obind`, `trpN_obind_ret`, **`NTX kJ Iv X`** (14 component triples of a `StepsOC`),
+  `ofoldM_trpN`, **`blockStepOC_trpN`**, **`kcTailOC_trpN`**, **`inPreD_trpN`**, `noTrace_inPreD`.
+- NoTrS (at S): `kcS_trpN`, `PreOCS_trpN`, **`noTrace_PreOCS`**: hPre_no_trace at `PreOCS Lq cfg (kcS Lq cfg Xs Rp
+  Bp)` from `hL64 : Lq < 2^64`, `h47`, `hLJ`, `hs`, `hL`, `hkey`, `hhdr`, `hin` (bind + IN-C ops `OpOK`), `hdec` (decOS
+  keeps every frame), `hX : ∀ s, NTX kJ (TrOK kJ) (Xs s)`. None carries a conclusion.
+
+### Gated sred-g94: `JRunSoundClosure/NoTrP.lean` (part 4, first discharges at S)
+Gate PASSED (1971 modules; NONVACUITY OK 1236; out SHA-256 prefix `33376ded59f1c7dc`; built root `f2b116903`), commit
+`2ed14ff07` (`git diff` empty), root import `27667cd0a` (built by the next gate).
+- `badL_len`, `opOK_abs`, `hbindS`, `hstageS`, **`hhdrS`** (from `FarDepSJ.JHdrPinS`, `hL20`), `hsrcS`, `jcSqOC_trp`;
+  `jointKeyS`, **`hkeyNT`** (run key ≠ joint key from `cfg.hkeys`);
+- at `XsS`: `xsS_pos`, `xsS_bindRoot`, `xsS_absorbStage`, `xsS_absorbA`, `xsS_absorbH`, `xsS_absorbM`,
+  `xsS_challenges` (7 of NTX's 14 fields).
+
+### Status of the brief's items
+1. NoTraceC: REDUCED at S to named component facts (g93) and partly discharged (g94). OPEN (this lane): `hdec`
+   (decOS's queries `NoSq`: salted leaf `32 + 8·len`, node `64`; template `KeyDecS`'s keysQ chain, with lengths),
+   `hin`'s IN-C part (`inOpsJ` ops fit and labels, on every shaped segment), and NTX's `decodeFrame`, `decodeOut`
+   (Merkle, `NoSq`), `slots` (`jcSlotsLoopOC`, fits from the geometry), `maskVerify` (`maskFieldOC`), `tower`
+   (`towerVerifyOC`: fresh transcripts under `blockKey = jV1OpeningTranscript ≠ jJointOpeningTranscript`, Merkle at
+   tag keys), `inC` (`incVerifyOC`), `outC` (`outcVerifyOC`). Also `hL64 : Lq < 2^64` becomes a final-theorem premise
+   (public). Estimate 2-4 sessions.
+2. cenSU twin: NOT started. J7b's census op is being restructured under ruling J7b-anc1 (the census window's
+   computation becomes prover, then the replay Rb = PreOC then bindJointOC). Note for J7b: Rb's no-step premise is the
+   same shape as hPre_no_trace; NoTrG's TrpN/TrOK calculus and NoTrK's NTX/kcTailOC_trpN/inPreD_trpN carry over by
+   replacing `NTq` with the window-step predicate (it only needs prefix monotonicity).
+3. Final theorem at SUV: NOT stated (co not gated).
+
+## Plan for the next session (replaces the session-47 plan)
+0. Root import `27667cd0a` (NoTrP) is built by the next gate.
+1. NoTraceC remaining fields, cheapest first: `hdec` and NTX `decodeFrame` / `decodeOut` (length-tracking copies of
+   the keysQ chains of `KeyDecS` / `KeyFrS`: every Merkle query has length `≠ 47`); `maskVerify`; `slots`; `inC`,
+   `outC`; `tower` last. Then `hin`'s IN-C ops. Assemble `NTX kJ (TrOK kJ) (XsS Lq cfg s)` and `noTrace_PreOCS` at
+   `Xs := XsS`, `kJ := cfg.P₀.jointKey`.
+2. The cenSU twin once J7b posts the census op (after the anc1 restructure); the final theorem at SUV with `co` as a
+   parameter; satisfiability of every premise.
