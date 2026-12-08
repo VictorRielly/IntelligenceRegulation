@@ -1633,3 +1633,57 @@ Merged `claude/seal-j7` @ `2d219162d`, `claude/seal-red` @ `4fc6ce8c6`, `claude/
 3. `hBCen` (`SBWz.wCenZ_bnd2`), `hBle` (`hBle2_J`), `hwinCen`/`hchsCen` (`wCenZ_is`/`wCenZ_heads`), `hts`.
 4. `hFCen` outside `XcZ2`: LaterChainFactsG at `Zc`'s trace (`pre` = child ++ first-rung trace, `offK := fun _ => 0`,
    hok2/3/B by `stpOK_right` of `stpOK_Zc`, ha2.. by `SBZo`), the twin's gens/pt = PinR's (same oracle); then co at S.
+
+## Session 27 (2026-12-08)
+
+Merged `claude/seal-red` @ `2aaa4c51c` (RedTwP, RedTwS, RedDcI, sred-g104), `claude/seal-j7` @ `0a6c97704`,
+`claude/seal-j7c` @ `008e580d4` (`claude/seal-j8` already contained); no conflict; no existing Lean file changed.
+
+### Item 0 done: `hPre_no_trace` and `hPreW` at `P2S` (`SBNtW`, gate sj7b-g57)
+
+* **`hPreNT2S`** (`J7CenOpZ2.hPre_no_trace` at `P2S`, `kJ := kJS cfg`, `hLJ := fitJS hL20`): `RedDcI.noTraceC_S`
+  through `SBCoT.preOf_P2S`; premises `Lq < 2^64`, the domain pin, `JHdrPinS cfg.hw` (public).
+* **`hPreW2S`** (`J7CenOpZ2.hPreW` at `P2S`, `rt := RootFS.rtRootS cfg.pubAt A`): `RootFS.preWCS`. Form note (no
+  finding): the field is guarded by `¬ PredWR` (smaller event), so `RootPw.preWCS'` (guarded by `¬ PredWR'`) does
+  not fit it; its base `preWCS` does. The single prediction event charged is `PredWR' qa rt` inside `SBUz2.XcZ2`.
+
+### Item 1 done: the head guard on accepting runs (`SBGd`, gate sj7b-g58)
+
+`pfxC` (child absorbs ++ first rung ++ the second rung's first three absorbs), `restC`, **`zc_split`**,
+**`pfxC_len`** (`sHdC` steps), **`pfxC_ops_len`** (`a2C - 1` ops), **`pfxC_fit`** (S's geometry, `2^20 ≤ L`),
+**`gdC`** (`GdBS sHdC (a2C - 1) nHC` on an accepting `jVerT`, via `BindEvJ.bindHd_take` and, for the bound,
+`RDHr.liftF_pfx_items`, no fit premise on BASE), **`hdCen_acc`** (`hdCen = hdBHS` there).
+
+### Item 2 (part): the census run shape on EVERY run (`SBOk`, gate sj7b-g59)
+
+Design note for `hposE` / `hrep` (rep := `chsCenJ () (hdBHS ..)` per ruling): both quantify over ALL `G`, refused
+runs included. `hrep` would be false at a run whose recorded census ops do not parse whole-stepped under `WfC
+nsCen` (the fallback parse lists single steps whose squeeze heads expand to `WfC c` unasked squeezes). `SWTwA.OkR`
+settles this: **`okR_fjT`** (the joint first rung records `rsRep sJ` or a prefix, on every run; twin of
+`SWTwB.okR_replay`) and **`okR_jVerT`** (the joint verification records `nsCen J.later` or a prefix, with `okR_later`,
+public `LatOK J.later`). With `SWTwA.stpOK_sqLs` (prefix runs) every run's `child ++ record` is whole-stepped and
+fits, so `hdBHS`'s items ARE the run's census operation items (`RunHd.heads_items`).
+
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `5bbe62823` | `JRunSoundClosure/SBNtW.lean` | sj7b-g57 PASSED (2,161 source modules; AXIOMS OK 2,077 / 63,338; NONVACUITY OK 1,344; also built root `3e6b6474a` (SBZo)) | `5c72423bb246455852ce3b0997a81ae4e1ddb5432cfb2d17dd1a4c68e5b4c273` |
+| `c60fa1618` | root import of SBNtW | built in sj7b-g58 | |
+| `bb4a97c15` | `JRunSoundClosure/SBGd.lean` | sj7b-g58 PASSED (2,162 source modules; AXIOMS OK 2,078 / 63,356; NONVACUITY OK 1,345) | `0ec831cf46c3ed6f8c2ca8efc7550390d6c62ef727229067b9199d461433a7ca` |
+| `d949e3ee3` | root import of SBGd | built in sj7b-g59 | |
+| `04c340289` | `JRunSoundClosure/SBOk.lean` | sj7b-g59 PASSED (2,163 source modules; AXIOMS OK 2,079 / 63,360; NONVACUITY OK 1,346) | `40fa8eaedaaf82a0b2adef29e10eccc6017063514812c496d7838be4f986cb76` |
+| `cb87d80fc` | root import of SBOk | builds in the next gate (sj7b-g60) | |
+
+## Plan for the next session (co at S, continued)
+
+1. `hdC_items` (every run): `cenOps` = child ++ record, `ShR` of a prefix of `nsCen` (child via `SBSz.hfitC_S` /
+   `shR_absAll`), `StpOK (WfC nsCen) 0` by `stpOK_sqLs`, `parseR_eq`, `RunHd.heads_items` (fits from `ShR`'s lengths,
+   `opItems_fit`, `noRkJ`).
+2. `hposE`: per-G case split on `P2`/bind (extLog `[]` otherwise); `TailKs.RepPK` of `jVerT` from the child with ops :=
+   its record (Merkle keys outside `some kJ`: `KeyTailS.auLeaf_keysQ`, `keySepJS`), then `TailRep.posOK_ask` at
+   `m := 8` (child's start/absorbs from the bind, as in `SBNs.pz_RbC`), `chgF_of_ldec_none`. `hrep`: the chain's
+   queries are the bind's and the replay's (hdC_items).
+3. Window facts (`wCenZ_is/_heads/_bnd2`, `hBle2_J`), `hts`; 4. `hFCen`; 5. co at S, post "J7b CO AT S".
+6. (Coordinator, after CO AT S) the five window fields `hcLater`, `hcM`, `hcSc`, `hcRel`, `hcLk` at `ApSE2` / `gBJS`
+   (PIN kr = 7, m2 = 69, wB = 551, lat = rsLat laterV2) from `SBLwG.hcLater_jBSPG`, SBFm / SBIc / SBFl, for
+   `RedFin.dry5_badSUV`; post on the log.
