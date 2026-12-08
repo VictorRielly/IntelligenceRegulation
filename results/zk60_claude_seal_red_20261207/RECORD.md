@@ -2315,3 +2315,84 @@ the loop's `26·2`, OUT-C's decode `2`).
      schedule; `gBlk_log_ok`/`gBlk_run_ok` per block, a loop agreement lemma `gLoop` vs `jcLoopOC`).
 2. Step (c): `OpnIS` (A)-(C) as posted, then BndO at the OUT-C twin.
 3. The final theorem at `SUV` with `fixNX_le`, verdict conjunct from `DeployedV2V` (ii).
+
+## Session 34 (the coordinator's order: item 2's top level, then step (c) with `OpnIS` (A)-(C) and BndO, then the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g67): merge commit `dca87be4e`; the main line was already contained. No `agy/*` branch
+was announced for merge; `JPrivacy/DeployedV2V.lean` not yet announced gated.
+
+### Gated sred-g55: `JRunSoundClosure/OutTwS.lean` (item 2, the top level and `hoff` at `nX = 56`)
+
+Gate sred-g55 PASSED (NONVACUITY OK 945, AXIOMS OK 1678 modules / 56,851 declarations; output SHA-256
+`357ab7fb7aff1e97e755469ccd15d2a8ef177c8d5eddf5f66ef587c1973985f3`; it also built root import `c1fe1c683`), commit
+`5d77710a2`, root import `54ce32ba6`.
+
+- Padding: `Pad hl hq L a` (adding the missing squeezes keeps at most `hl` operations, at most `hq` squeezes, every
+  operation within `L`), `padH`, `fin`, `fin_length`, `fin_sq`, `fin_fit`, `fin_exact`, **`pad_pfx`** (prefix-closed),
+  `pad_shape`, `tower_mem`, **`tower_shape`** (the tower's operations are paddable whatever the terminal transcript, so
+  the second flag is computed before the terminal part runs).
+- **`sOutRep`** (OUT-C's stage prover by queries: `SBX.inPreD`'s prefix, `RepOC.jcLoopOC` through `nb` blocks, the
+  position tag, OUT-C's decoder; output `y.2 ++` OUT-C's part steps on the decoded datum, `[]` where a segment or decode
+  is missing), `okIn`, `selD`, `outT`, **`sOutRepT`** (the padded twin: IN-C kept when shaped and paddable, the guarded
+  loop `GLoopS.gLoop`, then the position tag and the decoder; output ALWAYS `outT a dd = fin a ++` part steps on a
+  shaped datum).
+- **`sOutRepT_out`** (output `outT a dd`, `hdr <+: a`, `Pad a`, `dd` shaped), **`outT_items`** (the OUT-C items lemma:
+  the profile transcript's items on `outT a dd` are its items, `ProfI.jso_rtTr_I` at `jsoPfI hl hq pO`), `trpC_seq`,
+  **`sOutRepT_trp`** (`PosC (2·nb + 4)`), **`sOutRepT_hoff`** (any kind at OUT-C's profile on the code's chain).
+- Generic: `gBlk_out`, `fl1`/`fl2` (the flags), **`gBlk_pad`**, **`gLoop_pad`** (the guarded block/loop keep the asked
+  operations paddable).
+- At S: `blkS` (`SBHBr.blkRepS`'s block computation), **`sOutRepS`**, `f1S`, `f2S`, **`sOutRepTS`**, and
+  **`sOutRepTS_hoff`**: for every `hl hq pO` with S's header paddable (`hP0`) and `preSq ≤ pre` (`hps`), every kind at
+  `jsoPfI hl hq pO` on the code's chain: at most `56` off-chain positions (IN-C's `2`, the loop's `26·2`, OUT-C's `2`).
+  `nX_OUT = 56` confirmed; the constant is unchanged (`FixNXS.fixNX_le`).
+
+Audit ("at S" = S's actual objects): `sOutRepS`/`sOutRepTS` use `clsHdrOf cfg.hw s`, `(cfg.pubAt s).stmtDigest`,
+`posOC`, `decOS Lq cfg s`, `decFrameOCA lrV2OC (cfg.pubAt s)`, `decOutS Lq cfg s`, S's OUT-C verifier
+`(cfg.pubAt s).output` (the one `WireVerify.stageSteps` runs), `inOpsJ (viDS cfg) (pDS cfg) rcCx0`,
+`prj (blkOCJT (auLeaf lrV2OC.oc) (jpS cfg sJ) …)`, `GBlkS.gBlkS`. No v1 object. `hl`, `hq`, `pO` are universally
+quantified (the kinds' profile at S picks them); `hP0`, `hps` are public count facts of that profile.
+
+### Gated sred-g56: `JRunSoundClosure/OutAgS.lean` (item 2, the loop agreement lemma)
+
+Gate sred-g56 PASSED (NONVACUITY OK 946, AXIOMS OK 1679 modules / 56,866 declarations; output SHA-256
+`2cdb9eadcb5b57c91e83bd30dc215a7c11a7bdbfc35b11413ed91b9fb69a91ba`; it also built root import `54ce32ba6`), commit
+`018cac7cf`, root import `30ce1005d` (built by the next gate).
+
+- `jcLoopOC_step_mono`, `gbF` (the guarded block with the flags `fl1`, `fl2`), `CapAt` (block `j`'s caps from the stage
+  prover's state: when its frame decodes, `|pre| ≤ nB j` and `6 + |va| + |vh| ≤ nB j` at the realized source value
+  `GBlkS.scAt`);
+- **`gLoop_agree`** (THE LOOP AGREEMENT LEMMA): with `CapAt` at every step of the stage prover's loop and its final
+  operations a prefix of a paddable `W0`, the guarded loop has `jcLoopOC`'s log and its value alive (each flag passes by
+  `pad_pfx`, the tower's by `tower_shape`; per block `GBlkS.gBlk_log_ok`/`gBlk_run_ok`). Fixture: one step's agreement
+  (`fx_agree1`); failure control: a dead loop stays dead (`fx_dead`).
+
+No premise carries a conclusion (`CapAt`, `Pad W0` are facts of accepted runs, to be discharged at S); nothing FOR
+VICTOR; the constant is unchanged.
+
+### Status of the brief's items
+
+1. Item 2 top level: S's OUT-C stage prover by queries (`sOutRepS`) DONE; its padded twin (`sOutRepTS`) DONE; the OUT-C
+   items lemma (`outT_items`) DONE; `hoff` at `nX = 56` (`sOutRepTS_hoff`) DONE; the loop agreement lemma
+   (`gLoop_agree`) DONE (generic). NOT yet: agreement on accepting runs AT S (`sOutRepTS` vs `sOutRepS` on every
+   `RunTrace` of S's objects), which needs, on S's traces:
+   (a) the counts: the stage prover's operations through the 26 blocks number `hl` with `hq` squeezes (pick
+       `hl := 8 + 2 + (jIncPart (pDS cfg)).len + jBlksLen (nBS cfg sJ) 26` and `hq` := their squeeze count; S's twin of
+       `HdrSq.jcBlkD_count` / `HdrRep.jcRep_hsq` for `blkS`), giving `Pad W0` and `hP0` (header paddable);
+   (b) `CapAt` along the loop from acceptance (`SBPar.sRS_hnB` and the frame caps, through `RepOC.jcRepOC_runH`-style
+       trace equations at S: `iRL_pos`, `decFrameOCA_run`);
+   (c) IN-C: `okS_of_acc` (exists) and `Pad (hdr ++ bind ++ inOps)` from (a) by `pad_pfx`;
+   (d) OUT-C's tail: the decoded OUT-C datum has `jIncPart pO`'s shape (`ProfO.jso_outc_partOk` at S's OUT-C contracts
+       `pA`, `pH` for `(cfg.pubAt s).output`), so `selD` keeps it and `fin_exact` removes the padding.
+   Estimate 500-800 lines, one to two sessions.
+2. Step (c): NOT started (`OpnIS` (A)-(C) as posted, unchanged; then BndO at `sOutRepTS` with `prob_le_bind`,
+   `hoff := sOutRepTS_hoff`).
+3. Final theorem at SUV: NOT started (`DeployedV2V` not yet announced gated).
+
+## Plan for the next session (replaces the session-33 plan)
+
+0. Root import of `OutAgS` (`30ce1005d`) is built by the next gate (sred-g57).
+1. Agreement at S (item 1 (a)-(d) above): first the counts (a), then caps (b), then the trace theorem
+   `sOutRepTS_agree_trace` (twin of `RepTwIT.sInRepTS_agree_trace`).
+2. Step (c): `OpnIS` (A)-(C) as posted (post any type change on the log first), then BndO with `prob_le_bind` at the
+   twins (`sInRepTS_hoff` at `nX = 2`, `sOutRepTS_hoff` at `nX = 56`).
+3. The final theorem at SUV with `FixNXS.fixNX_le`, verdict conjunct from `DeployedV2V` (ii), once announced gated.
