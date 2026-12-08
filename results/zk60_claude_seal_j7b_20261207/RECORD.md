@@ -1307,3 +1307,57 @@ single prediction event; **`predWR'_prob_le_256`** `(qa + qp)(3qa + 1)/2^256`, *
    `traceBindFromOuterAnchor_of_chain` on the cut; the cut is after RbC's bind chain unless PredWR' or a collision).
    Then post "J7b CO READY" with co's vOC statement (none; window = advF A then RbC).
 3. IO window check (J7's BatIo against J7c's hcIO_SS4 / SWIoP) when asked.
+
+## Session 21 (2026-12-08)
+
+Merged `claude/seal-red` @ `eceee97e5`, `claude/seal-j7c` @ `5f8aa3e09`, `claude/seal-j8` @ `f38f5f4bb`,
+`claude/seal-j7` @ `68afc69f5`; root-import conflicts kept both sides, no duplicate, every imported file exists; no
+existing Lean file changed.
+
+### Item 1 done: co (`SBUz`, `SBCz`, gate sj7b-g44)
+
+* `SBUz`: **`XcZ PreOC kJ J A qa rt G`** (the one census guard: `PredWR'` on `A.bind (RbC PreOC kJ J)`'s log or a
+  collision in it), `noColl_prob`, **`xcZ_prob_le`** (`(qa+qPre+1200)(3qa+1)/2^256 + collBound (qa+qPre+1200)`),
+  `xcB_small`, `cenZ_quad_large`, **`cenZ_units`** (later window bound at `nX = 0` + guard term `≤ qa·capLJ·u +
+  (bLJ+18)·u + qa·u` for `1 ≤ qa < 2^100`, `qp ≤ 2^26`, `nV ≤ 2^62`, `TV ≤ qa + 2^63`).
+* `SBCz`: `tsFrozenG_censusK` (census reader frozen at any window forest), **`J7CenOpZ`** (same parameters as
+  `J7CenOpP`; forest `forestC`, window computation `A` then `RbC PreOC kJ shield3bOutJointGeo`, `hpos` derived by
+  `SBNs.hposC`, `rep = []`, `X = ∅`; fields `hPreK`, `hPreT`, `hfitC`, `hL64`, `h9`, `rt`, guarded `hPreW`, `xF`,
+  `tsL`, `a₁`, `hts`, `ha1`, `hFCen` outside `XcZ`, `hnV62`, `hTV`), **`J7CenOpZ.bound`** (extra premise `1 ≤ qa`;
+  right-hand side exactly `J7CenOpP.bound`'s, i.e. the census slot `εCenJ qa + qa·uJ`). The guard's term sits in the
+  slot's `qa·u` (unused below `2^64` queries; above `2^63` the four quadratic terms plus the guard are `≤ 100·qa²`).
+
+### Item 2 (part): `SBSz` (gate sj7b-g45): `hfitC_S` (from `384 ≤ L`, `jointChildOps_bounds`), `h8_of_h9`.
+
+Posted "J7b CO READY" (16:01:40Z) with the statement, bound term and classified premise list.
+
+### Coordinator's added item (block reader / block hF): `SBLwG` (gate sj7b-g46)
+
+* **`tsFrozenG_oRd`**: any claim-terms reader `fun P xθ => g (oRd A x dflt P (Block.absAt xθ.1 pA))` is frozen at
+  `childXH a₁ Wc` for `pA < a₁`, at every window forest (the block reader for any anchor reader `x`);
+* **`hcLater_jBSPG`**: `SBLwP.hcLater_jBSP` on `ljCsFLG` (`xF`, `tsL`), `hF` returning `LaterFactsESG` at the claim terms
+  of the window's own log (`bi.A`'s then the forest's), pinned (`PinB`, replay equations, `PinR`), outside `Xo`.
+
+### Review of J7c's M1 twin (SWVdE, sj7c-g46): no finding. `hlogA` is discharged by `SBLs.b4SSw_log` inside
+`vdSS3wE` (not a premise); the window pass is a parameter (same proofs); `hX` is a matrix pin shown at the final
+instance by `hX_fin`. Note: its docstring carries a timestamp (as do the older gated SBXo/SBLwP docstrings).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `65104eb04`, `1dbb0d27e`, `f05646a4f` | merges | root-import conflicts kept both sides | |
+| `1ace9a824` | `SBUz.lean`, `SBCz.lean` | sj7b-g44 PASSED (AXIOMS OK 2,000 / 61,898; NONVACUITY OK 1,267) | `f75a37e4cc6d92683873492b2ec95b280dc7ecda5cf2d44772863f25d7abe584` |
+| `c636a2bf6` | root imports of SBUz, SBCz | built in sj7b-g45 | |
+| `ca89691b9` | `SBSz.lean` | sj7b-g45 PASSED (AXIOMS OK 2,001 / 61,903; NONVACUITY OK 1,268) | `760b4e7e34519458...` |
+| `0a75e2b8a` | root import of SBSz | built in sj7b-g46 | |
+| `0dcacce5a` | `SBLwG.lean` | sj7b-g46 PASSED (AXIOMS OK 2,002 / 61,907; NONVACUITY OK 1,269) | `f9bad4d5ed54b20d369e6bad2fe3969c61f23d469515fc9e8df7bbad8fa8a80b` |
+| `de9343286` | root import of SBLwG | builds in the next gate (sj7b-g47) | |
+
+## Plan for the next session
+
+1. co satisfiability at S, window combinatorics: build the census window at `SBHrC.jfJC` (`Jc`, `xF := childXH a₁ Wc`,
+   `tsL := tsLC ..` with `hts` from `SBCz.tsFrozenG_censusK`), offsets (`a2 ≥ 9`, `SBOf`), `WdCen`, `hdCen`, `chsCen`,
+   `hwinCen`, `hshCen`, `hhbCen`, `hchsCen`, `hℓCen`, `hnVCen`, `hBCen`/`hBle`, `hnV62`.
+2. `hFCen` outside `XcZ`: `ancTs` on the cut via `traceBindFromOuterAnchor_of_chain`; the bind chain is `RbC`'s.
+3. `hPreK`/`hPreT` from the reduction lane's key clause at `PreOCS` (in progress there; `NoTrJk.keySepJS` gated).
+4. IO window check: J7c's `SWIoE.hcIO_SE` / `hcIO_SE2F` (posted) against J7's `BatIo` once J7 re-posts it.
+5. J7 instantiates `SBLwG.hcLater_jBSPG` / `tsFrozenG_oRd` with the block anchor reader; answer its questions.
