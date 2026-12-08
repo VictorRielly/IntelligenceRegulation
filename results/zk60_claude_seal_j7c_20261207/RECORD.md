@@ -598,3 +598,49 @@ Disk: every guard job waited at the 40 GiB floor about 12:19Z-13:00Z (one check 
 2. OUT-C `hopsO` (same reader, through OUT-C).
 3. `hSide` at S's objects (`SWXw.XwS (XinSdS …) (XoutSdF …) xF (XwLS …)`).
 4. Opening bounds: IN-C from `jcsOpenBndInS`; OUT-C when `jcsOpenBndOutS` is posted.
+
+## Session 12
+
+Merged `claude/seal-red` (sred-g76: `OpnOutBS`, `OpnOXS`), `claude/seal-j7b` (sj7b-g28), `claude/seal-j7` (sj7-g75),
+`claude/seal-j8` (sj8-g97); root-import conflicts only (kept both sides), no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `6a21ec592` | `SWInBd` | sj7c-g26 PASSED (1,870 modules / 59,549 decls, NONVACUITY OK 1,137) | `60616fa33734152af87b6f0df878fbc89ed65ede2369b91d36094d10107b93c0` |
+| `9f107f12f` | `SWPassE` | sj7c-g27 PASSED (1,878 modules / 59,723 decls, NONVACUITY OK 1,145) | `6505e2e83c166edbb66542da73b26f934728a7d1ce802d2c97a4efa97c0ca9b8` |
+| `a66c21171` | `SWOpsI` | sj7c-g28 PASSED | `50637645c314d28cfe718e3e63dae7e13ec7fe5ecf0e7786d991aa5787d46ad5` |
+
+Root imports: `9357e2c01` (SWInBd, built in g27), `4185be322` (SWPassE), and `cb9821b5b` (SWOpsI; next gate).
+
+1. **Item (f) closed** (`SWInBd.xinSdS_boundS`): `Pr[XinSdS … (icsDS hL20 cfg sJ0).pH.rows (pDS cfg).S …] ≤
+   OpnInBS.epsInS … qa`, `SWTruS.xinSdS_bound` at the reduction lane's gated `OpnInBS.jcsOpenBndInS`. Inputs: public
+   facts, `hcan` in (C)'s form (CoreCanon ∧ HidingCanon; the reduction lane's), `hopsA` (now `SWOpsI.hopsA_SE`, at the
+   reader below).
+2. **FINDING J7c-7** (posted 13:21Z; ruled 13:22Z, option (a), owner J7c): S's pass `vOCS` stops at OUT-C's decode, so
+   J7's v1 OUT-C reader (`.2.2`, the run's operations through the blocks) has no OUT-C operation and both OUT-C covers'
+   `hopsO` were false on every accepting trace; a pure reader appending OUT-C's operations breaks `hrep` (the pass never
+   queries OUT-C's transcript). Fix (`SWPassE`): `vOCSE` = `vOCS`, then a fresh keyed transcript and the first `nE` of
+   `opsE = out.1.2.2 ++ outcOpsS cfg v out.1.1.2` (`outcOpsS` = OUT-C's part steps `stpsOps (rtPartStps (jIncPart (pOS
+   cfg)) (rtOutcData (voS cfg v) seg))`, `v` = the statement's verdict), returning `outE` (operations replaced, every
+   other field unchanged). Prefix lemmas `vOCSE_run`, `vOCSE_log`, `vOCSE_logPfx`, `outE_*`, `opsE_pfx`, `apSE_run`,
+   `apSE_log`, `apSE_logPfx`; `vOCSE_tr`, `vOCSE_bounded` (`bV + ((1 + nE) + 0)`); reader `ropsS := out.1.2.2`.
+3. **IN-C reader (confirmed by J7 13:25Z)** `SWOpsI.opsIS M cIn out := gSq cIn ((ropsS out).take M)`,
+   `M = 10 + (jIncPart (pDS cfg)).len`: `hsqA_SE` (any output), `hopsA_SE` (every trace at the extended prover `ApSE`,
+   `rest = []`; inputs `cfg.key ≠ some kO`, `cIn + 1091 < 2^64`, `(jIncPart (pDS cfg)).sq ≤ cIn + 822`, `M ≤ N`; all
+   public counts), from `spLoopT_ops`, `vSingOCT_ops`, `ropsS_pre0T`, `ropsSE_pre0T`, `pre0T_len`, `pre0T_sq`,
+   `pre0T_fit`.
+
+## Plan for the next session
+
+1. `hopsO` at `ApSE` (reduction's form, `rest = []`): on a trace `T : TrS`, `ApSS`'s operation state is `W0S T`
+   (`VSingT.spLoopT_proj` + `VSingF.spLoopF_run` to `jcLoopOC`, then `OutCntS.loopS_trace` / `blkS_eq` as in
+   `OutAgTS.sOutRepTS_agree_trace`) and its OUT-C decode is `some (T.outSeg, …)` (`T.hdecOut`, `iRL_pos`,
+   `DecOutS.decOutS_run`); then `ropsS (ApSE run) = W0S T ++ outcOpsS … (some …)` by `apSE_run`. Then the
+   `SWOutSdS.hcOutSd_S` form (`preOpsG` split into `P0ops ++ bs`, J7's `BsJ`).
+2. Restate the stage windows / covers at `ApSE` (the final prover) where they read the prover (`hcInSd_S`,
+   `hcOutSd_S`, `XinSdS`): transfer through the prefix lemmas.
+3. OUT-C's side-event bound from `OpnOutBS.jcsOpenBndOutS` (needs `OutTrueStepF` at S, the OUT-C twin of
+   `SWTruS.inTrueStepS`) once the reduction lane settles the cut to the extended log (its 13:23Z note).
+4. `hSide` at S's objects once J7/J7b post `xF` and the `XwLS` arguments.

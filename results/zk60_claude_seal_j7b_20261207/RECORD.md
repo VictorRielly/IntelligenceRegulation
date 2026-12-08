@@ -867,3 +867,56 @@ Checks sj7b-c2..c4 were REFUSED for disk (39.9 GiB); the gate ran after space wa
    system at the joint root (`WdCen`, `stCen`, `hwinCen`, `hshCen`, `hhbCen`, `BCen`), SBC7 `hFCen`, SBC8 assembly.
 2. J7's block windows against the `hw` forms (Rel at `SBFrR.DSF`: J7 posted `BatWn.hwRel_wdJT`, not yet checked
    here; IO at `SBIf.ioSchS`; Sc at `blockSchedXR4 … 9`); J7's block LATER windows against `SBLwW.hcLater_jBSW`.
+
+## Session 14 (2026-12-08)
+
+Merged `claude/seal-red` @ `016556098`, `claude/seal-j7c` @ `b17d6ed05`, `claude/seal-j7` @ `b926ed9b2`,
+`claude/seal-j8` @ `33818a556` (root-import conflicts only, both sides kept, no duplicate line; every imported file
+exists); no existing Lean file changed.
+
+### Item 1: the offsets `a2 .. aP`; FINDING J7b-cen2 (posted about 13:19Z; ruling option (a), about 13:21Z)
+
+On every accepting run the six offsets are geometry constants (one chain item per absorb/squeeze; `drawField` one
+squeeze; `challengeIndices n` exactly `ceil(n/4)` squeezes and `n` positions, no rejection; fold rounds guarded to
+`rowVars`; `|gens| = |pos| = checks` by the column guard). But every later facts provider (`SBCo.J7CenOpW.hFCen`,
+`CenOpAS.J7CenOpS.hFCen`, `CenLaterAS.hLaterJ_AS`'s `hF`, `LaterEvW.hcLater_jB`'s `hF`, this lane's `SBLw`/`SBLwW`
+`hF`) quantified over EVERY `ptarget2 ptarget3 gens2 gens3` (and `w2Root`/`b2`/`tail`) meeting only the replay
+equations; `LaterChainFacts.ha2`/`hb2` then pin `|gens2|` to two values. Lean evidence (`SBCf`):
+`lcf_gens_rigid`, `hFCen_forces_w2good` (any `J7CenOpW` forces `W2GoodJS` on every accepting run). Ruling (a): twins
+with `hF` at the run-pinned call-site values.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `116fb5ca8` .. `108c8aee0` | merges of the four lane branches | root conflicts resolved | |
+| `746481c90` | `JRunSoundClosure/SBCf.lean`, `SBRw.lean`, `SBCp.lean`, `SBCoP.lean`, `SBLwP.lean` | sj7b-g29 PASSED (AXIOMS OK 1874 modules / 59,678 decls; NONVACUITY OK 1141 owned) | `bc8d155b0e94e27b8b6a2c8f8fca4d36cd57154581816cc8c28f91b6656fc920` |
+| `a287da06f` | root imports of the five | root builds in the next gate | |
+
+* `SBCp.PinR` (an accepting replay's parts at given `ptarget`, `gens`), **`SBCp.hLaterJ_ASP`** (`hF` receives the run
+  trace `T` with `decodeJoint`/`bindJoint`/`firstJointR`/terminal equation, the replay equations, `PinR` at rungs 2
+  and 3);
+* **`SBCoP.J7CenOpP`** (+ `J7CenOpP.bound`, `J7CenOpW.bound`'s conclusion): the final theorem's `co` (reduction lane
+  switches by name);
+* `SBLwP.PinB` (W2GoodB's premises: slot loop, `M` opening, tower bytes, `w2HandOf`), `evLaterG_unpackP`,
+  **`SBLwP.hcLater_jBSP`** (J7 states the block facts provider in this form);
+* Item 5 (Rel): **`SBRw.hwRel_SS`**: `BatWn.hwRel_wdJT` at `prMS`, `cfg.key`, `cfg.domain`, `DSF` IS `SBFl.hcRel_SS`'s
+  `hw`; no mismatch. IO and Sc: J7 has not posted them yet.
+
+### Offsets constant on pinned data (`SBOf`, gate sj7b-g30 PASSED: AXIOMS OK 1875 modules / 59,697 decls; NONVACUITY OK 1142 owned; output SHA-256 `13c49b33565516aadfdcd7a41d9ae610430c09a09a869c04702ffcb525095c73`)
+
+`pin_lens` (accepting replay + `PinR`: `|gens| = checks`, `|rounds| = rowVars`), **`offsets_of_pin`**: every
+`LaterChainFacts` at pinned rungs 2 and 3 has `b2a = a2 + d2`, `a3 = a2 + k2`, `b3a = a3 + d3`, `aB + 1 = a3 + k3`,
+`aP = aB + 3` (closed forms in `rowVars`, `checks`, `idxCnt checks checks`). Open: `a2` itself (`= |pre| + 4`, the
+joint first rung's item count: 8 child absorbs + `firstJointR`'s ops) to be fixed with `Jc` in SBC1-3.
+
+| Commit | Files | Gate |
+|---|---|---|
+| `f5ebc305d` | `JRunSoundClosure/SBOf.lean` | sj7b-g30 PASSED (root of g29's imports built) |
+| `f2a087343` | root import of `SBOf` | root builds in the next gate |
+
+## Plan for the next session
+
+1. `co` at `SBCoP.J7CenOpP`: SBC1-3 `Jc` (`JFirst` of the joint first rung) and table data, with `a2` = 4 + the joint
+   first rung's item count (prove it constant from `firstJointR`'s decomposition); SBC4-6 the one-window census system
+   at `(some kJ, startMsg (ascii jointOpening))`; SBC7 `hFCen` in the pinned form (check that the census heads computed
+   from the output meet `hτC` for the run's `T`); SBC8 assembly and satisfiability at S; post "J7b CO READY".
+2. J7's IO and Sc block windows against `SBIf.ioSchS` / `blockSchedXR4 … 9` when posted.
