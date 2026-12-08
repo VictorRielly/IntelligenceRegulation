@@ -1845,3 +1845,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.InCoverGCRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSwapRJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWR
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatSO
