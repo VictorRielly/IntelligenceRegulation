@@ -814,3 +814,83 @@ No finding this session. No premise carries a conclusion.
 2. Check that the cover side (J7's `FstBatS`, J7b's later cover) uses the SAME pins as `hSide_SE2B` (tags, `absOfS`,
    `AfS` with `decOutS`, `VB laterV2`), and that `P0` is the bundle's prover (`aProj s0 A`).
 3. Remaining premises of `hcOutLk_SWG` / `hcInSd_G` satisfiable at an accepting run.
+
+## Session 17
+
+Merged at start: `claude/seal-red` @ `9ad2518c4` (NoTrG), `claude/seal-j7b` @ `9bd2e4b5e` (SBHrC, SBXr), `claude/seal-j7`
+@ `b86cdad00` (RDTw), `claude/seal-j8` @ `893661352` (FreshSlotJ); later `claude/seal-red` @ `d8b84b0d2` (NoTrK/S/P,
+with j7 @ `d44b21d70`: RDPa, BatIo; j7b: SBXz, SBRz, SBRb). Root-import conflicts only (kept both sides, no duplicate);
+no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `aeb5ee051` | `WinSGnI`, `SWDryO`, `SWDry` | sj7c-g42 PASSED (2,063 source modules; AXIOMS OK 1,981; NONVACUITY OK 1,246; also built root `261f18434`) | `73f30fe1da7bbcb9c3287cfb679802ef9fedce7429658b005a67002fac5f329f` |
+
+Root import: `9b32f6031` (WinSGnI, SWDryO, SWDry; built in sj7c-g43 on the merged tree).
+
+1. **Item 1, the integration dry run.** `SWDryO.J7OthS`: `BundleSG.J7DataTQS`'s fields minus this lane's eight, the
+   window-system data as parameters (declarations copied verbatim). `SWDry.vdDry`: a `J7DataTQS` at the FINAL
+   INSTANCE (`vOC := vOCSE2` at `decOutS`, `kO := cfg.P₀.blockKey`, prover `ApSE2`, `π := piB K`, `ix := jcIxJ`,
+   `ev := jcsEv`, `X := XfS … (PreOCS kc)`, `InSatA`, `OutSatVS`, `εS := (sQ3·qa + sF3)·uJ`; window system
+   `Rm := fun _ => false`, `KsT`, `offS`, `WfS (cInS) (gOS) …`, `JRootT`, `stT`, `Wd := HdisJ.wdB gS gB hi`) from `O`
+   and `lkIn := lkInG … ApSE2`, `lkOut := lkOutG … ApSE2`, `Xw := XwFin` (`hSide_SE2B`'s family, `P0 := aProj s0 A`),
+   `hSide := hSide_SE2B`, `hcInLk := WinSGnI.hcInLk_G`, `hcInSd := SWGnI.hcInSd_G`, `hcOutLk := SWLkG.hcOutLk_SWG`,
+   `hcOutSd := SWGnW.hcOutSd_SVG` (all at `ApSE2` via `hAl_SE2` / `hAr_SE2`; `wdB` vs `wdJT` by `evWin_bndW`).
+   **`dry_badSUV`**: `FinSUV.badSUV_leS` at `vd := vdDry …` TYPE-CHECKS (axioms propext, choice, Quot.sound).
+   `WinSGnI`: `WinSIn`'s IN-C windows at a generic prover (`wInSdG`, `wInLkG`, `isInSd_G`, `isInLk_G`, `wInSdG_ok`,
+   `wInLkG_ok`) and `hcInLk_G`.
+2. **Item 2.** `gSS gc` / `gSS_pins` (the four stage-component pins hold together for any census component),
+   `pubSatS` (hPV, hVV, hEF, hPv at `jDeployedConfigS jZeroRun`); every other premise of `hcInSd_G` / `hcOutLk_SWG`
+   is discharged inside `vdDry` (`hAl_SE2`, `hAr_SE2`, `HcanS.hcanS`, `offS_key`, `h64cS`, `hopsA_G`, `hsqA_SE`,
+   `isInSd_G`), or by `SWSdP.hpS_deployed` / `d0S_len`.
+3. **Mismatches (posted 15:29Z; no constant moves; not FOR VICTOR).**
+   * M1 (J7b / coordinator): `SBVa.vdSS3wS`, `J7WinSS`, `SBVw.vdSS3w`, `SBVdS.vdS3` fix `vOC := vOCS` (`hX` and
+     `hcsIOS`'s `hlogA` at `P.bind vOCS`): `vd := vdSS3wS` does not type at the ruled `vOC := vOCSE2`.
+   * M2 (this lane): `SWIoS.hcIO_SS4` (like `SBIf.hcIO_SS`) asks `hlog : (bSS k).A log = Ap log`; at `ApSE2` the log
+     is `ApSS`'s ++ V with V nonempty, so `hlog` is UNSATISFIABLE at the final instance. Used twice in
+     `SWIo4.cbIO_coverG4`: `cbDefF_mv` (equal logs) and `hc4` (`cutO` at the run's log). `hrun` holds at `ApSE2`
+     with `fk k := fOutT o0 k` (`outE` keeps `.1.1.1`).
+   * M3 (J7): the family's `gS` must be `SWDry.gSS gc` (all four stage windows at `ApSE2`).
+   * M4 (J7): `hcFirst` must conclude `Xw (.inr (k, .first))` = `XwFin`'s `xFS` at BatPin's pins and
+     `P0 = aProj s0 A`; BatPin's objects are those. Reader, OutSat, `T := TS qa` and `kO` agree.
+4. **Item 3**: J7's `BatIo.hwIO_BJ` (sj7-g91) is posted as `hcIO_SS4`'s `hw` verbatim (window `wIOS` at
+   `ioSqS`, stability `ioSqS_stab0`, rounds via `wIO1_ok`); not re-instantiated here, because M2 blocks `hcIO_SS4` at
+   `ApSE2` anyway. J7b's later cover uses SBVl's objects (its 14:58Z note), the same as `hSide_SE2B`.
+
+No premise carries a conclusion. No finding for Victor.
+
+## Plan for the next session
+
+1. **M2**: restate `hcIO_SS4` at a window prover whose log EXTENDS the block prover's (`hAl`-style): a prefix twin
+   of `cbDefF_mv` (the define event reads cuts absorbed in the prefix) and of `hc4` (`cutO` stable under extension
+   once the root `jr` is in the prefix, as `SWInSE.jcXW_ext`); then instantiate with J7's `hwIO_BJ` at `ApSE2`.
+2. Re-run the dry run when J7b restates `vdSS3wS` at `vOCSE2` (M1), and when J7 posts `hcFirst` at S (M4).
+
+### Session 17, continued (coordinator rulings 15:29:50Z: M1 and M2 are this lane's; M2 first)
+
+sj7c-g43 PASSED on the merged tree (2,071 source modules; AXIOMS OK 1,989; NONVACUITY OK 1,254; out SHA-256
+`afbcccebf8d95b38f85ac353a73dd6c43d9d8325546cc7455e5761b00b5069f4`; built root `9b32f6031`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `dfce0a261` (root `7e00ea2d4`) | `SWIoP` | sj7c-g44 PASSED (2,072 source modules; AXIOMS OK 1,990; NONVACUITY OK 1,255) | `db242ad0441b717266e1c4f98a28ecef1938cfea34c263e5442ef05421a31010` |
+
+**M2, generic part** (`SWIoP`): `RtAbs absOf Lg rt` (each root the core shows is absorbed in `Lg`), `cutO_ext`,
+`cuts3_ext` (`cutAt_append`), `evDefF_ext` (twin of `cbDefF_mv` for an EXTENDED log), **`cbIO_coverG4P`**
+(`cbIO_coverG4` with `hlog : Ap log = bi.A log ++ V` and the absorption facts `hRt` (block core's three roots) and
+`hJr` (J's root at `jpos`) in the block prover's log). A bare prefix premise is NOT enough: a cut at a root that the
+shorter log never absorbs is the whole log and moves under extension (the NV failure control); so `hRt`, `hJr` are
+needed, facts of the verifier's own run.
+
+## Plan for the next session (replaces the one above)
+
+1. **M2 at S**: `hRt`, `hJr` on accepted runs at block `k`'s prover `(P.bind vOCS).bind (ret ∘ fOutT o0 k)` (the
+   pass replays block `k`'s header, absorbing the core's `aRoot`, `maskRoot`, `hRoot` and J's root at entry `9`;
+   route of `SWInSE.vOCS_rootMem` per block, from the accepted trace); then `SWIoS.hcIO_SS4`'s twin through
+   `cbIO_coverS4`'s twin to `cbIO_coverG4P` at `Ap := ApSE2` (`hlog` from `hAl_SE2`, `V` from it; `hrun` with
+   `fk k := fOutT o0 k`, `outE` keeps `.1.1.1`); post for J7 (BatIo re-check).
+2. **M1**: an SW* twin of `SBVa.vdSS3wS` / `J7WinSS` at `vOC := vOCSE2` (runs by `vOCSE2_run`, logs by prefix,
+   every log-equality premise (`hcsIOS`'s `hlogA`, …) a prefix premise, the same absorption facts); J7b reviews.
+3. Re-run the dry run with the M1 twin and J7's `hcFirst` at S.
