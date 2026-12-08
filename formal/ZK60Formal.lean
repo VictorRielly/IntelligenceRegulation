@@ -1736,6 +1736,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsOS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSOutE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWFitO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWTruO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWBndO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1898,6 +1900,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatMS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDHr
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RDSe2
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWX
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatTwS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHdS
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkLoopRJ
@@ -1924,6 +1929,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLwP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBOf
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLr
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLj
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCl
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCx
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkEncodeRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSitesRJ

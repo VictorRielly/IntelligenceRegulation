@@ -970,3 +970,75 @@ reader) and the census reader; J7 builds the block reader and the block `hF` ins
    log-read facts, item 2), its `hPreW` field takes the GUARDED form (holds on the good event, outside the prediction bad
    event). The reduction lane owns the bad event, its bound (under 1 unit) and `PreWC` on the good event. Nothing else
    in `co` changes. (Existing files are not edited: the change lands in the new twin structure.)
+
+## Session 16 (2026-12-08)
+
+Merged `claude/seal-red` @ `0600028d6`, `claude/seal-j7c` @ `e8487839e`, `claude/seal-j7` @ `9906ed347`
+(`claude/seal-j8` @ `53c7af024` came in through J7); root-import conflicts only (both sides kept, no duplicate line,
+every imported file exists); no existing Lean file changed.
+
+Posted for J7c (coordinator's request): the per-block later side event at S is
+`CenSrcSJ.XwLS (cfg.pubAt sJ).tags Lq h64 laterV2.w2 laterV2.w3 laterV2.w4 hL2 hL3 hLB hLm (SBLs.b4SSw .. k).A
+(rW k) (r3f k) (rBf k) (rMf k) (V k)`; the same term in `hcLater_jBS`, `_jBSW`, `_jBSP` and the log-read twin (the
+roots and `V` are block `k`'s, pinned by `LaterFactsES.roots`, supplied by J7's block facts provider); bound
+`FixNXS3.xwLS_units` (16·qa + 16 units per block), `xw26_units` (416·qa + 416).
+
+### Route change for the log-read W2 statement (posted 14:08Z)
+
+The `SBLr.jcAtL` route (`J := J0 with xOf₁ := xR P`) needs `ljSixCs` congruent in its statement reader: the members
+then compare `ljW2 xOf` with `ljW2 xOf'` (records differing in one field) and the elaborator's definitional check
+timed out (1.2M heartbeats; FINDING 13's hazard). New route, same family, same bound, same reader premise: ONE first
+rung `J0` whose bind statement is the header (`xOf₁ := id`), and the LOG read moved into the claim terms
+`tsL P (h, θ) := f (xR P h, θ)`. `ljCsF` reads `tsOf` only through W2's incoming batch `w2BIn`, a `ljSixCs`
+parameter, so every comparison stays inside one record. `SBLr.jcAtL` stays gated but unused.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `2cd73d314` and parents | merges of the three lane branches | root conflicts resolved | |
+| `43df67580` | `JRunSoundClosure/SBLj.lean` | sj7b-g32 PASSED (AXIOMS OK 1904 modules / 60,229 decls; NONVACUITY OK 1171 owned; SBLr's root import built) | `37e1953c908ce7f07648909e17ba340cfa1b01fe77a37d0bc1abc99535aa76e6` |
+| `14f68aa7e` | root import of `SBLj` | root builds in the next gate | |
+
+`SBLj`: generic congruences of a later rung's hand-off data in the claim weights (`nextT_eq`, `nextDat_eq`,
+`baseDat_eq`, `nextWt_eq`, `baseH_eq`, `nextX_fst`, skeleton lemmas `head_sk2`, `bat_sk2`, `lbase_hsk`, `lbase_tsk`,
+one-sided `ljW2_xOf`/`ljW2_a`/`ljW3_xOf`/`ljW3_a`); **`ljSix_b`** (the six members under a change of W2's incoming
+batch, at every reading of a take-closed family); `ljSix_skb`; `w2Wts_eq`, **`w2BIn_ts`**, **`ljCsF_ts`**;
+`ljCsFL`; **`TsFrozen`**, **`tsFrozen_of_xR`** (from `SBLr.XRFrozen` at `xOf₁ = id`); **`ljFamJL`**, `ljStabJL`,
+**`ljCsF_rbrL`**, `ljSkL`, **`winOK_ljL`**.
+
+### Item 2: `hLaterJ_ASL` (`SBCl`)
+
+`wdFix`, `isLWinK2_fix`, **`wdFix_St`** (a window with its state read at another schedule; equal state at a log where
+the schedules agree), **`hLaterJ_ASL`** (`SBCp.hLaterJ_ASP`'s twin: window on `ljCsFL .. tsL`, `WinOK` from
+`winOK_ljL`, new premises `a₁`, `hts : TsFrozen ..`, `ha1`; `hF` returns `LaterFactsES` at `J0` and
+`tsL (advF A log ++ forest log)`; the cover `ljCoverXS` is applied at the fixed window `wdFix Wd .. (ljCsF .. (tsL Pl))`
+and transferred back by `wdFix_St`). Satisfiability: `hts` at the census by `tsFrozen_of_xR` + `SBLr.tsRdS_frozen`
+(`pA < a₁`); the guessed-anchor event goes into `hF`'s `Xo` slot (its bound `εXo`), so no premise carries a conclusion.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4364fd285` | `JRunSoundClosure/SBCl.lean` | sj7b-g33 PASSED (AXIOMS OK 1905 modules / 60,238 decls; NONVACUITY OK 1172 owned; root with `SBLj` built) | `521a162ddfd262aaf3a16046fe2ecbd7dc4e857eada16ff6d4c449923cb551dc` |
+| `dc65ab1e5` | root import of `SBCl` | root builds in the next gate | |
+
+### The guessed-anchor event (constant proposal, posted; not yet proved)
+
+The census reader cuts the prover's log at the anchor's first absorption and traces the bind back from there
+(`traceBindFromOuterAnchor_of_chain` needs every bind-chain query in the cut and `NoCollL`). It fails on an accepting
+run only if the prover's log names, before the query that answers it, a digest of the bind chain (the anchor or an
+earlier link): a prediction of a fresh oracle answer. As a `FreshHitQ` event with `F P y` the at most `|P|` digests
+named in `P`, `FSChain.freshHitQ_prob_le_gen` gives at most `T(T−1)/2 · 2^-256` (`T` the run's query bound), under
+one unit of `2^-128` for `T < 2^64`. It has red-W's shape ("the prover's log contains a digest that a later query
+answers"); one prediction event over the whole run can carry both (proposal to the reduction lane). It enters
+`hLaterJ_ASL`'s `Xo` slot. Fixed-part change at most one unit (far below the 2^33-unit FOR VICTOR threshold).
+
+## Plan for the next session
+
+1. Census `J0` (joint labels; bind window `a₁` = the anchor's absorb position + 1, `xOf₁ := id`; check `bindDraws`
+   at the joint bind round, `wT = 54`) and `pA` (the anchor's chain position in the census child chain: after the
+   key absorb). `tsL P (h, θ) := (SBLr.tsRdS (advF A) C sJ pA P h).getD []`; `hts` by `tsFrozen_of_xR` +
+   `tsRdS_frozen`.
+2. `ancTs` correctness on accepting runs outside the prediction event: `ancTs C sJ (cut) anchor = some ts` with `ts`
+   `firstJointR`'s terms (`traceBindFromOuterAnchor_of_chain`, the bind facts near `FirstJointJCov` line 7571); prove
+   the prediction bound (`freshHitQ_prob_le_gen`).
+3. SBC4–8: `co` at the twin of `SBCoP.J7CenOpP` on `SBCl.hLaterJ_ASL` with the GUARDED `hPreW` (red-W; wait for the
+   reduction lane's statement name); premises satisfiable at S; post "J7b CO READY".
+4. `hcIO_SS` at a log-read IO schedule (J7-io1); 5. check J7's IO and Sc windows when posted.
