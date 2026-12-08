@@ -1035,3 +1035,49 @@ No premise carries a conclusion. No finding. Constant unchanged.
    run key; ours (`forestJ` at `KsT`) also lists the `K_open` chains, so block tower queries need RepAt witnesses at
    `(cT, hTSE2 G k)`.
 5. `hpfx`'s window-head facts at J7's pinned `gS = gSS`, `gB = gBJS` (ask J7 whether its window analysis gives them).
+
+## Session 21
+
+Merged at start: `claude/seal-j7b` @ `6ea584e46` (SBPq, SBCz2, SBCoT, SBCzS); no conflict; no existing Lean file changed.
+`claude/seal-red`, `claude/seal-j7`, `claude/seal-j8`: nothing new.
+
+**FINDING J7c-pos1 (against this lane's own gated `SWRepS.othS`, posted 16:58Z; coordinator ruling: option (a)
+accepted, (b) declined, constant unchanged).** `othS`'s listings `hA_hd = hP_hd := []` make `hposN` unsatisfiable at
+any run whose blocks reach the bind: S's block config is `jCfgV2 (cfg.pubAt sJ).blockKey ..`, so `kOpen = kO`
+(`KeyTailS.pubAt_blockKey`); the terminal part (`TwTerm` lines 90-91) asks the anchor's three absorbs
+(`TermPos.anchorOps key r.1`) and the plan's three (`TermPos.ctxOps cfg.later r.2.1`) under `some kO ∈ KsT`: forest
+links of the roots `cA` / `cP` that no listed chain covers; 26 x 6 = 156 > 56. `RepJ.hBR_repJ` (no window rooted at
+`cA` / `cP`) confirms that listing them does not move the forest charge.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b441fef6d` (root `59e88db7e`) | `SWPosR` | sj7c-g52 PASSED (2,136 source modules; AXIOMS OK 2,052 / 62,874; NONVACUITY OK 1,319; also built root `214cf9a0a`) | `56f861dab926ab859ee487fc0a5078eefb84ff603f01d9db9c97dddb0eb07c49` |
+
+1. **Item 1, fix-independent parts of `hposN` at S: done.** `SWPosR`: `ExtL`, **`repAt_ext`**, **`posOK_ext`**,
+   **`posN_ext`** (the bridge from the recording pass's own run listing `hdsRA` to `hRSE2`: RepAt transfers along an
+   item-prefix extension of a listed chain of the same root), **`posN_append`**; on J's forest **`rep1_posN`**,
+   **`repL_posN`**, **`pfx_trI_runHd`** (parse + fit + `|ops| ≤ ℓ` give the items of every prefix inside the cut
+   heads); at the final pass **`ropsS_SE2`**, **`repE_posN`** (run replay `PosN 0` at `(cR, hRSE2 G) ∈ rep`),
+   **`towR_posN`** (tower records `PosN 0` at `(cT, hTSE2 G k) ∈ rep`; the anchor/plan starts at ANY listed chain of
+   their roots, so independent of the anchor/plan listing choice), **`hposN_red`** (`PosN n` of `vOCSE2`'s log after
+   `P` from `PosN n` of `vOCS`'s log and the two replay parts). Premises: parse/fit/length of the run and tower
+   records (S: `RDPa.hpar_S`, `RDPb.hfit_SR`, `RDOc.vOCS_opsELenS`, `SWTwS.hparT_SE2`, `hfitT_SE2`; the tower records'
+   length `≤ NRS` still to cite or prove), starts (`stT`, `rfl`), memberships (`repJ_mem*`).
+
+## Plan for the next session
+
+1. **The anchor/plan listings (ruling (a)).** Design note found this session: `RepSRoot.root_passT`'s `hBlk` is
+   quantified over EVERY `(P, j, fr, t, pre)` meeting `AtP` and the listing prefix, so a per-block anchor listing
+   indexed by block can only be matched if the block's bind end is an actual one (label-uniqueness over the run's
+   operations). Use instead `RepSRun.vSingOCR_trp` directly (its `hB` is PATH-PINNED: the block runs from the pass's
+   own state `sA H .. x j`, on `VSingG.PathF`), i.e. a twin of `RepSRoot.root_trpR` with the path-pinned block
+   premise. Then `hA_hd G j` / `hP_hd G j` := `liftF (some kO) (opItems 0 (anchorOps key r1_j))` /
+   `liftF .. (ctxOps laterV2 child_j)`, read either from the recording twin's output (ruling) or defined directly
+   from `sA G .. j` and the frame decoder at `G` (same listing, maybe less code: raise with the coordinator).
+2. `othS2` / `dry5_badSUV`: `othS` at those listings; `hrep` for the anchor/plan chains from the recording pass's own
+   log; `hpfx` unchanged (no window at `cA` / `cP`).
+3. `hBlk` at S on the path: `PosBlkS` for the run-key part, `TermPos.jcTermOCH_posOK` for anchor/plan (its `hpfxA`,
+   `hplan`), the tower chain's `TailPos` at `(cT, hTSE2 G j)`.
+4. Then the five window fields and block D data (session-20 plan items 2-3).
