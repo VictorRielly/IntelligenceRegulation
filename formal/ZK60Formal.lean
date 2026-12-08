@@ -2062,6 +2062,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPb
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPbS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPo
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGtS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHdI
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyPJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshTowerJ
