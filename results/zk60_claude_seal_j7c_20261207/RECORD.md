@@ -690,3 +690,49 @@ Root imports: `e8487839e` (SWOpsO, built in g30), `83a0b72b2` (SWInSE, SWOutSE, 
 2. **`Pr[XinSdSE]`**: `SWTruS.xinSdS_bound`'s route at `ApSE` (`inTrueStepS` is generic in the prover; needs
    `jcsOpenBndInS` at `ApSE`, the reduction lane's).
 3. **`hSide`** (item 4) once J7 / J7b post `xF` and the per-block `XwLS` arguments (asked on the log 13:55Z).
+
+## Session 14
+
+Merged `claude/seal-red` (sred-g80..g84: `PredW`, `OkOApp`, `OpnOutW`, `EpsUnS`, `HcanS`), `claude/seal-j7` (sj7-g80..g84:
+`RDHr`, `RDSe2` (vOCSE2), `BatWX`, `BatTwS`), `claude/seal-j7b` (sj7b-g31..g33: `SBLr`, `SBLj`, `SBCl`), `claude/seal-j8`
+(sj8-g101..g105); no conflict, no existing Lean file changed.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `546b2bf22` | `WinSOutE`, `SWFitO` | sj7c-g32 PASSED (AXIOMS OK 1,912 modules / 60,306 decls) | `1674b73909202bb9510a4a03fbbba77825aff0e283b75515f01b04ada4d1f977` |
+| `777561dbe` | `SWOutW` | sj7c-g33 PASSED (AXIOMS OK 1,913 / 60,309; NONVACUITY OK 1,180) | `5085a73a2d1e5125f2ffff645773d654f9c99fd6748273f11c07de68df3f4c76` |
+| `4daecc2c6` | `SWTruO` | sj7c-g34 PASSED (AXIOMS OK 1,925 / 60,526; NONVACUITY OK 1,192) | `1f5d01c4c9062157a13dba02dec8fe861478f632250ce1bea8bfa36510661cc6` |
+| `9ff369039` | `SWBndO` | sj7c-g35 PASSED (AXIOMS OK 1,926 / 60,531; NONVACUITY OK 1,193) | `179acd3796fb108ceb0dc360093d8d52dbc5efd792ce62843bc690a2e80bf264` |
+
+Root imports: `6d84f71ec` (WinSOutE, SWFitO; built in g33), `c60f9f7a6` (SWOutW; built in g34), `91641a467` (SWTruO; built
+in g35), and SWBndO's (next gate).
+
+1. **Item 1 done: `hcOutSd_SE`'s window inputs.** `WinSOutE`: WinSOut's OUT-C windows at `ApSE` (`wOutSdSE`, `wOutLkSE`),
+   `isOutSd_SE` / `isOutLk_SE` (the `hwd`), `wOutSdSE_okR` / `wOutLkSE_ok` (`WinOK`), `hws_SE` / `hwk_SE` (start
+   `hdrO + 8`). `SWFitO`: `hfit` / `hN` are asked at EVERY oracle, but the pass's operations only fit and parse
+   well-stepped on traces, so the OUT-C reader is GUARDED: `opsGd` (operations under `FitO` = fit and item count `≤ N`,
+   else `[]`), `opsGS := opsGd … (ropsS ·)`; `hfit_GS`, `hnr_GS` (rekey predicate `fun _ => false`), `hN_GS` hold at
+   every output; `opsGS_pfx` (a prefix of `ropsS`, so J7's `RDHr.hpfx_SE` still applies); `fitO_trace` (the guard holds
+   on traces at `N ≥ hlS + 860 = 41,850`: `w0S_fit`, `hOutS`, `CBOut.out_parse_eq`, `cntO_le` via `RDHr.liftF_pfx_items`);
+   `hopsO_GS`. `SWOutW.hcOutSd_SW`: `hcOutSd_SE` with every window input discharged (public premises only).
+2. **Item 2 done: `OutTrueStepF` at S** (`SWTruO`, prover-generic so it serves `ApSE` and the vOCSE2 prover):
+   `jcspd_outc_trueAtF`, `jio_out_viewT`, `cbOut_trueAtF`, `outTrueStepT`, `outTrueStepS`, `xoutSdF_mem`. Needs the
+   verdict below 256 (the header carries it as one byte; `vd_clsHdr`): the bundle's OUT-C side event is taken where the
+   verdict is at most 1 (a refused `OutSatVS` gives it).
+3. **Item 3, OUT-C half** (`SWBndO`, sj7c-g35): `XoutSdFV` (`XoutSdFE` at S's window
+   system, `rH = 38`, `S = 8`, the guarded reader, `verdict ≤ 1`), `xoutSdFV_bound` (`Pr ≤ OpnOutBS.epsOutS … qa` via
+   `OpnOutW.jcsOpenBndOutW` at the same prover and reader; constant unchanged), `hcOutSd_SV` (the cover with `XoutSdFV`).
+4. **vOCSE2 (J7-rep1)**: my gated `ApSE` pieces state the prover explicitly and need restating at the vOCSE2 prover; all
+   mechanical (output unchanged by `RDSe2.vOCSE2_run`, log grows by `vOCSE2_logPfx`). Posted 14:11Z.
+
+## Plan for the next session
+
+1. Restate at the vOCSE2 prover (one generic restatement at any window prover whose run equals `ApSE`'s and whose log
+   extends `ApSS`'s): SWInSE, SWOutSE, SWOpsI.hopsA_SE, SWOpsOS, WinSOutE, SWFitO, SWOutW, SWBndO; `hlogE` at vOCSE2
+   needs `kO` off the stage tag's leaf/node keys (the reduction lane's).
+2. Item 3, IN-C half: `Pr[XinSdSE]` once the reduction lane posts IN-C (C) at `ApSE` (its next item).
+3. Item 4, `hSide`: `SWXw.hSide_S_SG` at `xI := XinSdSE`, `xO := XoutSdFV`, `xF k := BatRE.EvFirstAHS …` (J7, posted
+   13:55Z), `xL k := CenSrcSJ.XwLS …` (J7b, posted 13:55Z; its `rW`/`r3f`/`rBf`/`rMf`/`V` still bundle parameters), with
+   `EpsUnS.epsOutS_units` / `epsInS_units` and the comparison into `sideN·uJ + εS`.
