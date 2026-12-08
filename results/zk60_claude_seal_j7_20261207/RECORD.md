@@ -3195,3 +3195,56 @@ SiteNoneJ, SiteHeadsJ sj8-g118..g120). No conflict. The main line: nothing new.
 2. `hdw` pin (`fun out => rungHdG … k out` as in `towHd_SXF`) and `Ar.run G = (vOCSE2 ..).run G`; then `hTow`.
 3. `FstBatS`'s other conjuncts (bind heads `BatFz`/`RDFz`, message chain, `i0J`/`aT`/`a₃`, static conjuncts from
    `runC_S` and `BatSG.jSegS_geo`), then `hBatX`, then the READY post.
+
+## Session 51
+
+Merged: `claude/seal-red` @ `14b0a89ab` (RedOq/RedFin sred-g105, RedMs sred-g106, RedPn/RedFx sred-g107; carries
+`claude/seal-j7b` @ `c60fa1618` SBNtW sj7b-g57 and `claude/seal-j8` SiteInSlotJ), `claude/seal-j7c` @ `3b42ad370`
+(SWAnL sj7c-g54, SWRepA/SWRepB sj7c-g55). No conflict. The main line: nothing new.
+
+Coordinator changes acknowledged this session: hcFirst is to be stated at `RD := RedPn.rdS (cfg.pubAt sJ0).tags Lq
+h64` (`kr = 7`, `e = 524150`, `Q = 256`), with `BatSI.htieS`'s `(PS).G.k` and `a.rows + h.rows` bridged by
+`RedPn.jSegS_k` / `jSegS_rows`; item 4 (gS/gB/chs pins, `hcIO_SE2F`'s window inputs) moved to the reduction lane.
+Scope now: `hBatX`; "J7 HCFIRST AT S READY" at `rdS`; `O : RedOq.J7OthQ` and `hcR..hcP` for `RedFx.soundSUV`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8d75dc3a4` | `JRunSoundClosure/BatXIn.lean` | sj7-g107 PASSED (2,177 source modules; AXIOMS OK, 2,093 modules / 63,580 decls; NONVACUITY OK 1,360; also built root `8e54b3d69` BatHgG/BatHgS) | `7dd19181392e85f5c30481f41c5a7c99dc62b12818f0981f014eec14f1474034` |
+| `584b17aa5` | root import of BatXIn | builds in the next gate | |
+
+### Item 1 (part): `FstBatS`'s acceptance conjuncts at S (`BatXIn`, sj7-g107). NO FINDING.
+
+* **The statement-uniformity check (plan step 1): PASSES, no finding.** `TrGS`'s block families are fixed at `sJ`;
+  RA reads them at `((aProj s0 A).run G).1`. S's block steps `iB (cfg.pubAt s)` and block tower `iBTL lrV2 (cfg.pubAt
+  s)` read only `blocksAt`, `tags`, `blockKey`, `nttLog`, which `pubAt` does not take from the statement
+  (`SBPar.jpS_const` is `rfl`). **`BatXIn.trGS_of`**: `RA` (at `viDS`, `pDS`, `icsDS`) gives `Nonempty (TrGS .. P G)`
+  by `accept_trace` directly.
+* **`runP_run`**: `(runP P v).run G = (v (P.run G)).run G` (the `Ar.run G` identification: at `vOC := vOCSE2 ..`,
+  `Ar.run G` is `(vOCSE2 .. ((aProj s0 A).run G)).run G`, the argument `towHd_SXF` reads at `Pr := aProj s0 A`).
+* **`hfit1_G`** (generic in the block instance) and **`vSJ_prF`**: `FstBatS`'s fits conjunct on every accepted block
+  at every key (`goodS_acc`, `recB_S`, `fitB_S`, `recA_S` at a constant reader `opB`); discharged inside `fstIn_S`.
+* **`fstIn_S`**: every `FstBatS` conjunct from `∃ fR bga rs acc` on, at `o := oRC ((b4SSw .. k).A.run G) acc pv sc
+  (exS G) dfl`. Remaining premises: run facts `hw`, `hW2`, `hsc` (from `evFirstG`), `T` (from `trGS_of`); public
+  choices `h0`, `hs`, `hL`, `hL64`, `hrA`, `hrH`, `hLa`, `hLh`; window pins `hhdF` (the `.first` heads are `rungHdG …`
+  at `(vOCSE2 ..).run G`, i.e. the `hdw` pin with `runP_run`) and `hrtF` (the `.first` root's start); `hnE` (handed to
+  `hBatX` by `hcFirst_SX`).
+* Hazards met: a `rfl` closing `(oRC X ..).jo.2.aRoot = (oRC X ..).aRoot` (and siblings) inside a large anonymous
+  constructor timed out at whnf; generic `rfl` lemmas (`oRC_*`) fixed it. `RDJp.vSJ_congr … rfl` between profiles at
+  `b4SSw .. k` and its `bi4F` variant hit maximum recursion depth; the generic `vSJ_prF` (any `bi`) closes it. The fits proof stated at the concrete `b4SSw .. k` ran out of the 32 GiB
+  cap in 143 s (sj7-c51g); stated generically in the block instance (`hfit1_G`) it checks in seconds.
+
+### Not done this session (status)
+
+* `FstBatS`'s outer conjuncts at S (OPEN): `i0J pr o = a₁`, `aT = 10`, `a₃ = 9 + n2J P o + P.wB` (`runC_S`'s `n2J`,
+  `RDFz.fstHdr_SA`), the bind window's `chs` membership and root, the bind heads at `Z` (`fstHdr_SA`, at the pass
+  `vOCS`: must be restated at the final pass `vOCSE2` via `vOCSE2_run`), the item bounds `s`, `f`, the message chain
+  and `m0`. Then `hBatX`, the READY post at `rdS` (with `htieS` bridged by `RedPn.jSegS_k`/`jSegS_rows`), `O`,
+  `hcR..hcP`.
+
+## Plan for the next session
+
+1. `FstBatS`'s outer conjuncts at S at the final pass (`vOCSE2`, `Ar := runP (aProj s0 A) (vOCSE2 ..)`): `fstHdr_SA`
+   through `vOCSE2_run`; `a₁`, `aT`, `a₃` pins; `chs` and roots from the bundle family; the message chain from the J7c
+   listings (`SWAnL`, `SWRepA`).
+2. `hBatX` from `fstIn_S` + item 1 with `T := trGS_of`, `hdw := hdwF`, `hhdF` by `runP_run`.
+3. READY post at `rdS`; then `O : J7OthQ` and `hcR..hcP` for `RedFx.soundSUV`.
