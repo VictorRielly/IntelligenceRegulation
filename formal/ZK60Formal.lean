@@ -1934,3 +1934,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutAttachRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGCRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.AdmTokSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CompleteSVJ
