@@ -1733,6 +1733,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsO
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWInSE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutSE
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOpsOS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSOutE
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWFitO
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWOutW
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.CenOpAS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinalCSJ2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RunSGE
@@ -1922,6 +1925,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCoP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLwP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBOf
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLr
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLj
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBCl
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkEncodeRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSitesRJ
@@ -1935,6 +1940,10 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutCollRJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.XsG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.XsS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.PredW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OkOApp
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOutW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.EpsUnS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HcanS
 import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutAttachRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGCRJ
@@ -1942,3 +1951,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AdmTokSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SealedFreshRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.CompleteSVJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FreshLogJ
