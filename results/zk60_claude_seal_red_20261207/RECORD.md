@@ -1927,3 +1927,81 @@ Unchanged from session 27 (groups 1-4); group 1 waits on the OUT-C decoder above
    `ZoneCodeFirst.fs_code_chain_first_log` interface, in files of about 800 lines.
 2. Then (b'): the replay-is-chain facts for `jcRep … 0` (IN-C) and `jcsRepO … 26` (OUT-C).
 3. Census data `co` when assigned.
+
+## Session 29 (the coordinator's ruling on FINDING 27: option (A); XInvJ first, then route (3)'s first-doom lemma)
+
+Merged nothing: the main line was already contained; `claude/seal-j8` had only a record commit; `claude/seal-priv` is
+not merged yet (needed for item 3, not started).
+
+### Item 1, XInvJ: checked and gated (sred-g44)
+
+The scratch check found one error (`JOut` unopened; fixed with `open ZK60.J.Blk (JOut)`). Kept under (A): the
+invariance lemmas are no longer on route (3)'s path, but S's kinds-data readers with the column extractor a parameter
+(`rkOpenG`, `rkDataG`, `ebDataGS` at the salted `cxS`) are the forms the S twins of the extraction side (session 26's
+part (d)) need, and the file depends on gated modules only. Audit rule of 2026-12-08 ("at S" at S's actual objects):
+XInvJ's S statements use `cxS`, `exUxS`, `ebOpenS` (salted); `rkOpenG_v1_Ux` is an explicit v1 comparison, not an
+S claim. QCntS's S statements use `jPkR lrV2`, `firstOCTA lrV2OC`. No finding.
+
+### Item 2, route (3) option (A): the first-doom count at `A.bind R` (drafted and checked; gate pending)
+
+Design choice (recorded as asked): Neon's board note (01:02Z) proposed charging post-adversary on-chain queries
+`firstCharge W (cs (L.take t))` and moving it to `cs L_AR` by cut stability. Not adopted as stated: `RunChainSched`'s
+`hcut` gives only `AgreeOn` (entered-doomed and alive alike), not equal skeletons (`sk`, `ε`), and `firstCharge` reads
+`c.sk`/`c.ε`, so the move would need a new skeleton-independence premise at every kind. Instead the charge after the
+adversary is the step's ESCAPE PROBABILITY (`escP`); the kind's existing `FirstKind.hstab` (L24-2's weak stability)
+moves it to the whole log exactly, and at the whole log it is at most the first-doom charge (the kind's rbr lemma), so
+the sum is at most `B` by `firstCharge_vSum_le`. Adopted from Neon's note: off-chain run-key link queries are tolerated
+at `εmax` each (`nX`, a counted premise), so the J discharge need not prove every replay link is on the chain.
+
+Gate sred-g45 PASSED (NONVACUITY OK 910, AXIOMS OK 1643 modules / 55,893 declarations; output SHA-256
+`325eb73e7ec5e0f25718db35ab6cf2244c68133a29a634938b8c6ffe611b929d`), commit `4d7d66c41`, root import `8a223f17f`.
+(Gate sred-g44: PASSED, NONVACUITY OK 900, AXIOMS OK 1633 modules; SHA-256
+`107bc23965501ef49b4757f5fadd5ede8d1a2da98ce115668a294d451e2f7f45`; commit `c18199a1f`, root import `e03f0a1fc`; it
+also built the pending root import `506826af3`.)
+
+`JRunSoundClosure/FDoomB.lean` (generic, any chain encoding):
+- `escP` (a step's escape probability from a doomed whole-step chain past the header), `posErrB` (charge: `εmax` at the
+  adversary's positions; after it, at a fresh query with no collision before it, `escP` at the traced-back chain; else
+  `0`), `posBadB`, **`posBadB_prob_le`**, `posErrB_le`, `escP_le`, `escP_congr`;
+- `OnChain` (the realized chain's link of item `m`, that chain's queries logged before), `OffAt` (a post-adversary
+  fresh, collision-free, link-decoding query of `A.bind R` that is not on the chain), `ReplayChain` (no `OffAt`),
+  `offFin_of_rc`;
+- **`posErrB_sum_le`**: the charges along `C.stepRun S heads (A.bind R)` are at most `(qa + nX)·εmax` plus
+  `vSumFrom (escP … L)` along the verifier's chain at the whole log (on-chain positions moved by `hstabW`, each item
+  once by `fresh_unique`; verifier positions are on the chain by construction; non-link queries cost `0`);
+- **`chain_sound_wide_seq_B`**: bound `(qa + nX)·εmax + B + collBound (qa + qR + ℓ + 1) + collBound (… + 1)`.
+`JRunSoundClosure/FDoomK.lean`: `bndB`, **`FirstKind.prob_le_bind`** (any kind, stage prover `A.bind R`, premise `hoff`
+only), **`FirstKind.prob_le_bind_rc`** (`ReplayChain`, `nX = 0`), `bndB_add` (`bndB … 0 + qR·εmax = K.bnd (qa + qR)`),
+`bndB_le_bnd`. Non-vacuity: FDoomB applies the main theorem on `FSChain.smallChain` (event member at the oracle `0`,
+bound `5/8 < 1`; failure control: a replay asking an off-chain link breaks `ReplayChain`); FDoomK: the premise side at
+that fixture and the units arithmetic at `qa = 2^64`, `qR = 2^25`.
+
+Interface (gated): `FDoomK.FirstKind.prob_le_bind (K : FirstKind Lq β) (A : OC (QB Lq) Dig α) (R : α → OC (QB Lq) Dig β)
+(qa) (hA : A.Bounded qa) (qR) (hRb : ∀ a, (R a).Bounded qR) (nX) (hoff : ∀ H, ∃ F : Finset ℕ, F.card ≤ nX ∧ ∀ t,
+FDoomB.OffAt K.C K.S K.heads A R H t → t ∈ F) : prH (K.Ev (A.bind R)) ≤ bndB K qa qR nX`.
+
+No premise carries a conclusion; nothing FOR VICTOR (the constant is unchanged: `oOS_fix`).
+
+### Item 3, S's OUT-C decoder by queries (gated sred-g46)
+
+Gate sred-g46 PASSED (NONVACUITY OK 911, AXIOMS OK 1644 modules / 55,902 declarations; output SHA-256
+`9958f85a12f2e3c4472c65f183c1f683fcb889a67f11e842ef31b45641a98ecf`), commit `3b981060e`, root import `d6c800dfc`.
+
+Merged `claude/seal-priv` (`a1de53830`, gated spriv-g49): merge commit `6d662ca8c`, no conflict.
+`JRunSoundClosure/DecOutS.lean`: **`decOutS`** (`QLVDec.decodeOutOC` at `lrV2OC`, the instance's mask tag, `DecIO.gOut`,
+`shield3bOutJointGeo`), **`decOutS_run`** (its run is `decodeJointOut` read with `expandOutR lrV2` at those: the S run
+verifier's `decodeOut` field, `LeafRuleRun`), `outGrpB_eq` (the privacy lane's group budget is `QCntS.outBR`),
+**`decOutS_bounded`** (`11,008`), **`vOCS_decOutS_bounded`** (S's recording pass with it: `qPreS = 1,353,577 ≤ 2^25`).
+Census group 1's `hPre`/`hqPre` no longer take the decoder as an argument.
+
+## Plan for the next session (replaces the session-28 plan)
+
+0. Root imports `e03f0a1fc` (built by g45) and `8a223f17f` (built by g46) are built; `d6c800dfc` is built by the next gate.
+1. (b') `hoff` at J for both stage provers: `ReplayChain` (or a counted `nX`) for IN-C's `jcProver Adv (jcRep … 0)` and
+   OUT-C's `jcProver Adv (jcsRepO … 26)` at the kinds' run chain (`rtRC2`/`rtRC1`, `chainEncB`): every run-key link
+   query of the replay is the realized chain's link of its item, the chain before it logged (the replay asks the
+   transcript in order; tag-keyed Merkle queries decode to `none` under `chainEncB`'s key check). Count first which
+   run-key queries are off the chain, if any (Neon's estimate allows `nX·εmax`; at `nX ≤ 56` still within 2^33).
+2. (c) The tight `BndI`/`BndO` twins on `FirstKind.prob_le_bind_rc` (collisions at size, as `FarTightJ`), then the
+   final theorem's fixed part `≤ 2^33` units in D105's form via `QCntS.oOS_fix`.
+3. Census group 1 with `vOCS_decOutS_bounded` (if assigned).
