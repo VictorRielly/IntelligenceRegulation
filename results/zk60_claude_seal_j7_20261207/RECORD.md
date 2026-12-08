@@ -2765,3 +2765,66 @@ WinSGnI, gated sj7c-g42; red's NoTrP). Clean merges. The main line: nothing new.
 3. The block reader `childXH` and block `hF` on `LaterFactsESG` (log of `(b4SSw .. k).A`).
 4. "J7 HCFIRST AT S READY" (concluding at XwFin's xFS, M4; gS := SWDry.gSS gc, M3); J7b's six block window fields and
    block D fields; re-check `hwIO_BJ` against the restated `hcIO_SS4` (M2).
+
+## Session 44
+
+Merged: `claude/seal-j7c` @ `5f8aa3e09` (J7c's SWIoP sj7c-g44 and record s17; J7b's SBNs sj7b-g41; J8's FreshOpenJ,
+FreshIncJ, FreshIncSJ sj8-g111, FreshBlkSlotJ sj8-g112), `claude/seal-j7b` @ `bb008749b` (SBPw, PredWR', sj7b-g42; only
+the root-import lines conflicted, both sides kept, no duplicates), `claude/seal-red` @ `911a79186` (NoTrW, NoTrF,
+sred-g95). `claude/seal-j8`: already contained. The main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `c2fd56934` | `JRunSoundClosure/BatGL.lean` | sj7-g93 PASSED (AXIOMS OK, 2,000 modules in scope; NONVACUITY OK; also built RDPb root `06f5970a3`) | `b4b110a10029e858dde7fa05771694cce69695bf2f2c37f0ea0bad5c9a6fbed1` |
+| `4fcd9f677` | root import of BatGL | built in sj7-g94 | |
+| `e2986696b` | `JRunSoundClosure/BatHcS.lean` | sj7-g94 PASSED (AXIOMS OK, 2,001 modules in scope; NONVACUITY OK) | `0d0d3d789c6df6366238fc6fba93aeddfc724f40cb23299721c730d059915c6d` |
+| `c45d69ced` | root import of BatHcS | builds in the next gate | |
+
+### Item 1 DONE: `GdLen` and `MsgIn` from the per-oracle data (`BatGL`, gated sj7-g93). NO FINDING.
+
+* Generic: **`gd_take`** (the window guard `∃ τ1, Forall₂ (RlE (RlF kS)) τ1 (τ.take s)` on a forest reading whose
+  heads start with `nHeads kS 0 Z`, `s ≤ |stpsOps Z|`), **`take_tr`**, **`len_aT`** (`towPre` + the target absorb = 10
+  operations), **`gdLen_of`**: `GdLen` at `a₁ = i0J pr o`, `aT = 10`, `a₃ = 9 + n2J P o + wB`, `kT = some K_open`, any
+  `sEnt ≤ 10`, from the bind heads at a whole-step parse `Z` (BatZB's inputs) and the `.first` heads
+  `nHeads (some K_open) 0 (towStps … tgt pt gens) ++ rT` with `wB = 1 + 2·|gens|`.
+* **`msgIn_of_fst`** (a projection of `FstBatS`) and **`gdLen_of_fst`** (at `sEnt ≤ 10`, `kT = some P.kOpen`): from
+  `BatSF.FstBatS` (`hcFirst_fldSGS`'s `hBatData`). The `TowVR lrV2` triple comes from the acceptance
+  (`BatRA.jAccWG_tvR`, `BatRA.win_execFR`), `|gens| = |cols|` from `BatST.oldColsR_length` and `|pos| = |cols|`;
+  `FstBatS`'s `TowHd` at that triple gives the `.first` heads. Every object S's (`TowVR lrV2`, `firstBlockR lrV2`).
+* Consequence: at the final instance `hgl` and `hmsg` are no longer independent premises; they follow from
+  `hBatData` (whose satisfiability at S is the remaining FstBatS discharge).
+
+### Item 2 (part): `hcFirst` at S without `hgl` / `hmsg` (`BatHcS`, gated sj7-g94)
+
+* **`hcFirst_SGL`**: `BatSS.hcFirst_fldSGS` with `hgl` and `hmsg` removed (supplied by `gdLen_of_fst` /
+  `msgIn_of_fst` from `hBatData`), the bind window fixed to `.inr (k, .bind)`, plus `hsE : sEnt ≤ 10`,
+  `hkT : kT = some P.kOpen`. Conclusion unchanged (`evWin … (.inr (k, .first)) G ∨ X0 G`, X0 free).
+* NOT YET "READY" (M4): the conclusion still has a free `X0`; M4 needs `X0 := xFS` at BatPin's objects, which needs
+  `FstBatS`'s `¬ EvFirstAHS` conjunct at `(b4SSw .. k).A` to be `xFS`'s at `AfS … (aProj s0 A) k`, `rAS`, `VfS`
+  (value equations of the instance), and `FstBatS`'s run conjuncts at S on accepted runs. Remaining premises of
+  `hcFirst_SGL` with an existing discharge at S: `hwT`/`hwB` (`BatHdS.hwT_F`/`hwB_F`), `hshT`/`hshB`
+  (`BatHdS.hshT_F`/`hshB_S`), `hbh` (`BatGd.bindHdZ_SA`), `hwin` (`CBFor2.chsW_hwin`), `hn'` (`BatSI.hn'_S`),
+  `hcode` (`BatSI.hcodeS`), `htie` (`BatSI.htieS`); open: `hBatData` (FstBatS's run conjuncts at S).
+
+### Item 5 (M2 re-check, generic part): NO FINDING
+
+J7c's `SWIoP.cbIO_coverG4P` (sj7c-g44) has a `hw` premise textually identical to `SWIo4.cbIO_coverG4`'s (whitespace-
+normalized comparison), so `BatIo.hwIO_BJ` still fits. The ApSE2 twin of `hcIO_SS4` is not posted yet; re-check then.
+
+### Not done this session (status)
+
+* Item 2 remainder: `FstBatS` at S on accepted runs (run header `o := RDRc.oRC …`, `runC_S` gives most value
+  conjuncts; `hTow` at S needs the leaf-rule twin of `BatRecT.towHd_term` at `TowVR lrV2`), then the M4 alignment of
+  `¬ EvFirstAHS` with `xFS`; then post "J7 HCFIRST AT S READY".
+* Items 3 (block reader `childXH`, block `hF` on `LaterFactsESG`) and 4 (J7b's six block window fields, block D
+  fields): not started.
+
+## Plan for the next session
+
+1. `FstBatS` at S: per-block `o` from `RDRc.runC_S`; `hTow` via a `TowVR lrV2` twin of `BatRecT.towHd_term` (record =
+   terminal twin's record, `RunPassJ.pass_blk`; `hok`/`hfit`/`hm` from `WinSWf.hok_S`/`hfit_S`/`hm_S`); the message
+   conjuncts from the terminal part's run (`TermPos`); `¬ EvFirstAHS` from `¬ XwF X0` at `X0 := xFS …` after the
+   value equations `(b4SSw .. k).A = AfS … k`, `firstVJS … = VfS … k`.
+2. Instantiate `hcFirst_SGL` at the final instance (vOCSE2, ApSE2, aProj s0 A, gS := SWDry.gSS gc) and post READY.
+3. Block reader `childXH` and block `hF` on `LaterFactsESG`; J7b's block window and D fields.
+4. M2: re-check `hwIO_BJ` against the ApSE2 twin of `hcIO_SS4` when J7c posts it.
