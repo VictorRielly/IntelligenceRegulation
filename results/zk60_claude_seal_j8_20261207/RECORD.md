@@ -1630,3 +1630,66 @@ Premise `ShieldU1Run` (public fact). No new probability term.
 4. Item 5 (final theorem at S, premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE"); item 6 after it.
 
 - Session 23: `9802ac6f9` + root `8cd873b9f` (sj8-g60); `2034cf3d7` + root `aef914d61` (sj8-g61); `a0c5fe986` + root `17f255846` (sj8-g62).
+
+## Session 24
+
+Main line merged at start (already up to date). Disk 43 GiB free throughout; no wait.
+
+### Item 4: block `openingInput` CLOSED (gated)
+
+`1039e5766` (+ root `1686fd16b`); sj8-g63 PASSED (1,510 source modules, AXIOMS OK 1,425 modules / 50,273 declarations,
+693 NV witnesses; zk_sj8-g63.out SHA-256 `7f93226fbd63df35…`).
+
+- `BlkSiteJ` (generic): `mapM_isSome`, `dataPart_some`, **`oneSite_of`** (a claim of the reserved-pair shape),
+  **`oneSite_built`** (a built claim of a ranged, aligned `A` / `H` table at row log `14`, canonical point,
+  non-degenerate canonical `es`, `extRound < |es|`, canonical value: ordinal `(maskRow - dataRows) / 2`); `SiteAt`
+  (the `j`-th claim, at a canonical value, is site `j`), `siteAt_snoc`, `mapM_ord`, **`siteClaims_of`**; `SiteFacts`,
+  **`siteAt_built`**, `rows_at`; `jStSlotProve_esRho`, **`advance_site`** (one step, with canonical `ρ` from
+  `scChal_canon`), `SlotSiteOk`, **`loop_siteAt`**.
+- `ValCanonJ`: **`jSlotClaims_ofK`**, **`loop_ofK`** (`ClaimTrueJ`'s loop with the hypothesis form `v = ofK (reader)`),
+  **`loop_valCanon`** (every pushed claim's value canonical).
+- `BlkSiteStagesJ`: **`numTabs_pushed`** (a numbered slot's pushed `A` / `H` tables sit at consecutive sites, by
+  induction, no evaluation), `preS`, `preS_succ`, **`numProg_slotTabs`**, `preS_congr`, `getD_tabs_congr`; closed
+  `rawExt_zero` (extension rounds below the schedule's: slots 8, 9 carry `extRound = 1` at `e = 2`), **`preS_total`**
+  (`111` / `44`); `blk_slotShape_e`, `blk_defineS_eq`, `blk_logCols`, **`blk_slotSiteOk`**, **`blk_sites_J`**,
+  **`blk_openingInput_J`**. Premises: `ShieldU1Run` (public fact), the empty start. No new probability term.
+
+### Item 2 (assembly): `HonestCursorJG3` HOLDS at the sampler's sample (gated)
+
+`6980d9b41` (+ root `01ea77df1`); sj8-g64 PASSED (1,511 source modules, 1,428 in the axioms scope, AXIOMS OK, 694 NV
+witnesses; zk_sj8-g64.out SHA-256 `28f33ca796a5b060…`).
+
+`CursorAsmJ`: `pushedPrivs_nil_count`, `pushedPrivs_nil_sel`, closed `rawIo_zero` (the block's `inp` / `out` tables
+only at slots `21` / `22`), `blk_noPush`, **`blk_io_nil_J`** (the block `claims.inp = [] ∧ claims.out = []`
+conjunct, previously unlisted); **`cursorJG3_fromAdmissible`** (every conjunct of `hInDet`, `hBlkDet`, `hOutDet` from
+the session 13-23 pieces); **`sampler_facts`**: `hSumIn` (by `shdP_inc_logupSumClaim_true`, tokens `< 131072` from
+`adm_tok_lt` + `hV`), `hSumOut` (`shdP_outc_logupSumClaim_true`), `hHt` (`rfl` at `outOfWitness`) DISCHARGED;
+**`cursorJG3_fromAdmissible'`**; **`cursorJG3_dSample`** (the exact form of `SealedFreshGC.jDeployed_complete_G3`'s
+`hCur`; `hPair` by `dDraws_coins`).
+
+Premises left, classified: `hEmb : (dInst ..).embeddingFold = embFoldL (dInst ..).statement.inp` and
+`hV : (dInst ..).statement.inp.V = 131072`: **public facts** (both in `SealedFreshS.JConfigPins`: `hEmbFold`, `hV`; the
+transport through `cfg.instAt` is the next small step). Sampler facts: none left. Other: none.
+
+### FINDING 10 (item 5 scope): the completeness chain is at v1's objects, not S's
+
+`SealedFreshGC.jDeployed_complete_G3` (and `SealedFreshS.jDeployed_complete_S`) conclude
+`Complete (classifyModelP R) (jDeployedShieldProtocol …) εcTarget` over `JDeployedConfig`, `dInst` / `dSample`
+(`jInstallFullSaltedDraws`), i.e. v1's protocol. S's protocol is `DeployedV2.jDeployedShieldProtocolS` over
+`JDeployedConfigS` (extends `JDeployedConfigR lrV2`), `honestRootS`, `jInstallFullSaltedDrawsS`, receipt via the
+leaf-generic `RC` path. `DeployedV2Complete` has the v2 release-safety / opening twins (`jDeployedS_prove_ok_verifies`)
+but no `Complete` theorem. So item 5 needs either (a) a v2 twin of the refusal-cover chain (`SealedCoverGC`,
+`SealedFreshGC`, `installedSampleOk_S`, `shieldInstanceOk_S`) at `cfgAlgs` of the v2 instance, or (b) a transport
+lemma: the v2 prover's refusal event equals v1's at the same `(G, cs)` except the salted leaf (D109: only the Merkle
+leaf changes), so `Complete` transfers. The cursor facts proved here are leaf-independent (`cfgAlgs P`, `NativeSample`)
+and should carry over unchanged in either route. Coordinator ruling wanted on (a) vs (b).
+
+### Plan (after session 24)
+
+1. `cursorJG3_dSample` from `JConfigPins` (transport `hEmbFold` / `hV` through `cfg.instAt`), then `TowerClaimsJ`
+   (`SealedFactsS.lean:56`) and the remaining public pins.
+2. Item 5 per the FINDING 10 ruling: the v2 completeness theorem at `jDeployedShieldProtocolS` at `lrV2`
+   (`iBTL lrV2 = jBlockTowerG (laterChainR lrV2)`), premise list, `nonVacuitySpec`, "J8 COMPLETENESS DONE".
+3. Item 6: J7's replay listings.
+
+- Session 24: `1039e5766` + root `1686fd16b` (sj8-g63); `6980d9b41` + root `01ea77df1` (sj8-g64).
