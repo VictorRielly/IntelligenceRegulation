@@ -1748,3 +1748,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SlotSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSwapRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSlotCoverRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InOpenRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InCoverG1RJ
