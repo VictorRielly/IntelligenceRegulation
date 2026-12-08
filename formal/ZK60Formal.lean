@@ -1943,6 +1943,7 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.EpsUnS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.HcanS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnOutE2
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnInW
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSUV
 import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutAttachRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGCRJ
