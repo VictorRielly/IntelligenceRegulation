@@ -1445,3 +1445,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AuditJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InAuditJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutAuditJ
 import ZK60Formal.Lib.SegmentRun.JHonest.IoClaimsJ
+import ZK60Formal.Lib.SegmentRun.JHonest.FsLenJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InpClaimJ
