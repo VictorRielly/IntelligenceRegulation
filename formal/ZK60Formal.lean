@@ -1744,3 +1744,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.HAccSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.TraceStateRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InSitesRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.InCoverHelpRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SlotSwapRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InSwapRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.InDetSJ
