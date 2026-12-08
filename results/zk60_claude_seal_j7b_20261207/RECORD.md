@@ -1102,3 +1102,63 @@ pattern; the run's entry 9 is J's root absorb, `jr4`).
    `SBCoP.J7CenOpP` on `SBXl.hLaterJ_ASLG` / `LaterFactsESG` with the guarded `hPreW` (needs the reduction lane's
    guarded first-rung bound); satisfiability at S; post "J7b CO READY".
 3. Item 2 above (J7-io1); 4. J7's IO and Sc windows against the `hw` forms.
+
+## Session 18 (2026-12-08)
+
+Merged `claude/seal-red` @ `2f57a3f9c`, `claude/seal-j7c` @ `68ebd415c`, `claude/seal-j7` @ `ad9e79378`,
+`claude/seal-j8` @ `522e7710b` (no conflicts; root imports checked: no duplicate, every imported file exists); no
+existing Lean file changed.
+
+### Coordinator's request (about 14:49Z): the per-block pins of the later side event `XwLS` (for J7c's `hSide_SE2`)
+
+`JRunSoundClosure/SBVl.lean` (gate sj7b-g36):
+
+* `colOC`, `colsOC`, **`VL tags L h64 s2 s3 sB hL2 hL3 hLB hLm t`** (the salted opening queries of a later tail's W2,
+  W3, BASE data and mask columns, at most `checks` per rung, a column only at the shape's word count and depth);
+* **`nVL s2 s3 sB`** = `s2.checks·(s2.codeLog+1) + s3.checks·(s3.codeLog+1) + sB.checks·2·(sB.codeLog+1)`,
+  `VL_bounded`, **`bind_VL_bounded`** (`A.Bounded qA` gives `(A.bind (VL .. ∘ tl)).Bounded (qA + nVL)`);
+* **`VL_q2`, `VL_q3`, `VL_qd`, `VL_qm`**: the four query fields of `LaterRootQueriesS` at `V := VL .. ∘ tl`, from the
+  column counts (`≤ checks`) and depths (`= codeLog`), both of which an accepted tail meets;
+* `rawFirstW2`, **`rawTower`**, **`rawTower_of_decode`**, **`firstDecodeR_w2`** (S's first decoder returns the raw root);
+* block pins at `o : JOut` (bytes `o.1.2`): **`tlB`, `rWB`, `r3fB`, `rBfB`, `rMfB`, `VB`**; **`rB_of_decode`** (on a tower
+  `decodeTower .. (firstDecodeR ..)` accepts: `tlB = t`, `rWB = fp.w2Root`, the three later roots);
+* **`blockT_bounded`**: block `k`'s prover `(P.bind V0).bind (ret ∘ f k)` (`b4Prv`'s form) then `VB` asks at most
+  `qa + qV + nVL` (ONE `T` for all blocks); `blockT_le` (`≤ qa + 2^63` when `qV, nVL ≤ 2^62`); `nVL_V2_le`
+  (`nVL laterV2.. ≤ 2^20`). At S: `qV := QCntS.qPreS` (`vOCS_bounded`) or `bVE2S` at `vOCSE2`.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | four lane branches | no conflicts | |
+| `ff04d216e` | `JRunSoundClosure/SBVl.lean` | sj7b-g36 PASSED (2042 source modules; AXIOMS OK 1960 modules; ZKLEAN NONVACUITY OK; root with `SBXa..SBXn` built) | `f506147c7b2b1dabab63e6cfedfabe318e9c92f8e483566406036e062d5e032f` |
+| `fdffc606b` | root import of `SBVl` | root builds in the next gate | |
+
+### FINDING J7b-anc1 (posted 14:55Z; ruling option (a), about 14:58Z; this lane owns it)
+
+The census terms reader (`SBLr.tsRdS`, `SBXn.tsLC`) reads `ancTs` on the PROVER's log; the outer bind chain (to the
+anchor) is computed by the verifier (`bindJoint` on `tr2`), so a prover that never queries it makes `tsLC = []` and
+`co.hFCen` false on its accepting, non-W2-good runs (not a prediction event). Ruling (a): the census window's
+computation is prover, then a deterministic replay `Rb` to the anchor (`PreOC`, then `bindJointOC` on its `tr2`), then
+the forest; the reader reads `Rb`'s bind chain; the prover alone is charged `εmax`.
+
+**Tool found (no new generic theorem needed):** `ChgJ.run_chain_sound_FR` is already the run-level theorem at
+`A.bind V` charging `qa·εmax + nX·εmax + B`, with the components' log free at positions that are non-links
+(`C.ldec = none`), in a counted set `X`, or replay steps of listed chains `rep H` (`RepAt`; `rep` may depend on the
+oracle). Plan: `V := Rb`, `rep H :=` the run transcript chain and the outer bind chain to the anchor (and the child's 8
+absorbs) as forest chains from roots added to the census root type (no window on them, so their `vTotF` is the census
+window's alone), `X := ∅`; Merkle hashes are non-links. Collision terms take `qa + bV + nV`, below one unit.
+
+## Plan for the next session
+
+1. Option (a) at the census: `ι` extended with the run root and the outer root; `Rb`; `rep`; `hpos` (each `Rb` query
+   a non-link or a replay step) and `hrep`; restate `hLaterJ_ASLG` at `run_chain_sound_FR` (twin, `Ar := advF A`,
+   `V := Rb`); the census reader on `proverLog (advF A .bind Rb)` (or the full log); ask the reduction lane on the log
+   whether PredWR needs the bind-chain digests (one widening, at most one unit per query) and share the no-step lemma
+   with its `NoTraceC`.
+2. Item 1: the census `J0` (joint labels: `jfLab`'s twin with `joint-classifier-fold-mask-sum`,
+   `b6b-source-fold-round`, `joint-classifier-w2-root-before-source-columns`, BAT `joint-classifier-w2-bat-weights`;
+   `t3` labels `joint-classifier-scalar-target`, `-sampled-source-index`, `-authenticated-source-and-u`) and `hrd`
+   by twins of `ReadJ.readH/readB`, `RdExec.rdH_exec/rdB_exec`, `FirstJ.jfJ_rdH/rdB`, `LaterHrd.fL_readAll_J`
+   (a label-substitution copy; `xOf₁ := id`, `SxF := List (TItem × Dig)`).
+3. `co` (twin of `SBCoP.J7CenOpP` on `LaterFactsESG`, guarded `hPreW`, guarded first-rung bound as a named parameter if
+   not posted); satisfiability at S after 1-2; the census `rW .. rMf`, `Vx` from `SBVl` at `s2J s3J sBJ`.
+4. Item 4 (J7-io1) moved to J7c (coordinator, 14:49Z).
