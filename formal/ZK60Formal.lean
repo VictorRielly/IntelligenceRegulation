@@ -1691,3 +1691,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.InpClaimJ
 import ZK60Formal.Lib.SegmentRun.JHonest.ClaimTrueJ
 import ZK60Formal.Lib.SegmentRun.JHonest.ClaimTrueStagesJ
 import ZK60Formal.Lib.SegmentRun.JHonest.BlkBalJ
+import ZK60Formal.Lib.SegmentRun.JHonest.ValCanonJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkSiteJ
+import ZK60Formal.Lib.SegmentRun.JHonest.BlkSiteStagesJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CursorAsmJ
+import ZK60Formal.Lib.SegmentRun.JHonest.CursorPinsJ
