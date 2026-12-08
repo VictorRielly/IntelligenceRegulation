@@ -2162,3 +2162,66 @@ No premise carries a conclusion; nothing FOR VICTOR (constant unchanged: `FixNXS
 2. Step (c) with the coordinator's addition: S's IN-C opening-failure bound stated at `SWOpen.StInOpenFailG … cxS`
    (Neon's `hSide`/`εS`), name and type posted on the log; then BndO.
 3. The final theorem with `fixNX_le`.
+
+## Session 32 (the coordinator's order: terminal-part keys, the OUT-C twin, step (c), the final theorem; ruling: the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g63..g65): merge commit `d8855d915`; the main line was already contained. No `agy/*`
+branch was announced for merge.
+
+### Gated sred-g51: `JRunSoundClosure/KeyTailS.lean` (item 1)
+
+Gate sred-g51 PASSED (NONVACUITY OK 936, AXIOMS OK 1669 modules / 56,532 declarations; output SHA-256
+`ab3fbaf6cf13d8e8c455c8e3ba7c72b7a6e780a2084f814afd1f0206784cfaa7`; it also built root import `883b32094`), commit
+`9da057a86`, root import `48c0b4ee8`.
+- Per-oracle twin triples `HT` (keys of the log in `Kp`, post-condition of the twin's value), `ht_wRet`, `ht_wLift`,
+  `ht_wBind`, `ht_wOBind`, `ht_wOGuard`, **`ht_rep`** (projection an `SrcSkip.RepP` replay), `ht_new`, `jcNewOC_kl`.
+- Column loops at an authenticator (`oldColsA_keysQ`, `laterColsA_keysQ`, `baseColsA_keysQ`), `auLeaf_keysQ`.
+- The batch-key invariant (`TwK kO tags`): `ht_replayT`, `ht_verifyBaseT`, **`ht_laterChainT`**, `ht_firstT0`,
+  **`ht_firstReplayT`**, **`ht_tailT`** (`tailT`: the first rung's recording replay, then the later chain),
+  `contextT_keys` (plan digest), `firstDecodeOC_keysQ`, `termTowerT_eq` (`rfl`: decode, bind, digest, tail).
+- At S: `pubAt_tags`, `pubAt_blockKey` (`rfl`), `twK_ne_pinned`, **`twK_ne_key`**, `hauS`, **`tailS_keys`**,
+  **`tailS_ldec_none`**, `contextS_ldec_none`, `decTowerS_ldec_none`.
+
+### sred-g52: `JRunSoundClosure/PosBlkS.lean` (item 2, the per-piece accounts of a block)
+
+Gate sred-g52 PASSED (NONVACUITY OK 937, AXIOMS OK 1670 modules / 56,551 declarations; output SHA-256
+`b84bc43effe2fb83791f4f9add13c16c5f70b1c1754bc0d0983428be6a84e551`; it also built root import `48c0b4ee8`), commit
+`1345fac1f`, root import `076f8dc6a` (built by the next gate).
+
+- `TrpW` (a `PosCh.TrpC` on a twin's value), `trpW_mono`, `trpW_wRet`, `trpW_wLift`, `trpW_wBind`, `trpW_wOBind`;
+  `trpC_ne`, `preW_key`.
+- **`opsN_trpW`** (stage absorbs, frame and tower operations within the cap), **`src_trpW`** (source part),
+  **`bind_trpC`** (the bind: re-ask of the four absorbs and draws, then the anchor under `some K_open`),
+  **`term_trpW`** (the whole terminal part, generic), **`termS_trpW`** (at S's objects). Every piece: NO counted
+  position. Premises are prefix facts of `W` (`hops`, `hbo`) and `hW`, which the guarded twin's output gives.
+
+Audit ("at S"): `termS_trpW` at `auLeaf lrV2OC.oc`, `(cfg.pubAt sJ).tags`, `jCfgV2 (cfg.pubAt sJ).blockKey …`,
+`firstOCTA lrV2OC (cfg.pubAt s)`, run key `cfg.key` via `cfg.hkeys`. No v1 object. No premise carries a conclusion.
+Constant unchanged (`FixNXS.fixNX_le`, `nX_OUT = 56` expected).
+
+### Coordinator ruling received (item 4)
+
+The final theorem is to be stated at the verdict-checked protocol `SUV` (`JPrivacy/DeployedV2V.lean`, the privacy lane's,
+with (ii) verify SV accepts → `s.verdict ≤ 1` ∧ verify S accepts, (iii) equal verifiers on `verdict ≤ 1`); discharge
+`hcOutSd`'s verdict conjunct from (ii), no new premise. Take that file when the log announces it gated.
+
+### Status of the brief's items
+
+1. Terminal-part keys at S: DONE (gated sred-g51), anchor keys inside `bind_trpC`.
+2. OUT-C twin: per-piece accounts DONE (PosBlkS). NOT yet: the guarded block (checks `|pre| ≤ nB j`, then after the
+   source `6 + |va| + |vh| ≤ nB j`; stops and pads otherwise), its composition (stage `opsN_trpW` at `n = 2`, source
+   `src_trpW`, pre `opsN_trpW`, terminal `termS_trpW`, tower `opsN_trpW`; position `m + |stage ++ pre ++ tower|`), the
+   26-block loop with the position tags (`count_trpC 2`) and frame decoders (`KeyFrS.decFrS_ldec_none`), OUT-C's
+   decode (`decOutS_ldec_none`), S's OUT-C stage prover by queries (the `jcsRepO` twin with `posOC`, `decOS`,
+   `decFrameOCA`, `decOutS`), agreement on accepting runs (needs the caps from acceptance, `sRS_hnB`), the padding to
+   OUT-C's profile shape, and `hoff` via `PosCh.hoff_of_posC` at `nX = 56`.
+3. Step (c): NOT started (the `StInOpenFailG … cxS` bound for the privacy lane still owed).
+4. Final theorem: NOT restated; at `SUV` per the ruling.
+
+## Plan for the next session (replaces the session-31 plan)
+
+0. Root import of `PosBlkS` (`076f8dc6a`) is built by the next gate (sred-g53).
+1. Guarded block twin and its composition triple from `PosBlkS`; then the loop, S's OUT-C stage prover by queries and
+   the twin; agreement on accepting runs; `hoff` at `nX_OUT = 56` (anything over 310 total is FOR VICTOR).
+2. Step (c) with the `StInOpenFailG … cxS` bound posted for the privacy lane.
+3. The final theorem at `SUV` with `fixNX_le`, verdict conjunct from the privacy lane's (ii).
