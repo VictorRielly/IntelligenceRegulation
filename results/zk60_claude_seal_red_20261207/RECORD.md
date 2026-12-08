@@ -2396,3 +2396,52 @@ VICTOR; the constant is unchanged.
 2. Step (c): `OpnIS` (A)-(C) as posted (post any type change on the log first), then BndO with `prob_le_bind` at the
    twins (`sInRepTS_hoff` at `nX = 2`, `sOutRepTS_hoff` at `nX = 56`).
 3. The final theorem at SUV with `FixNXS.fixNX_le`, verdict conjunct from `DeployedV2V` (ii), once announced gated.
+
+## Session 35 (the coordinator's order: agreement on accepting runs at S (a)-(d), then step (c), then the final theorem at SUV)
+
+Merged `claude/seal-j8` (gated sj8-g68..g70): merge commit `be67bb46a` (root-import conflict: both sides kept, no
+duplicates); the main line was already contained. No `agy/*` branch was announced for merge; `JPrivacy/DeployedV2V.lean`
+not yet announced gated.
+
+### Gated sred-g57: `JRunSoundClosure/OutCntS.lean`, `OutAgTS.lean` (item 1 (a)-(c))
+
+Gate sred-g57 PASSED (NONVACUITY OK 952, AXIOMS OK 1685 modules / 56,961 declarations; output SHA-256
+`3a7d4c7aa441147a64eaf04b0b854b5d315eb61b4b7172482ae9f68e90039cb6`; it also built root import `30ce1005d` and the
+merge), commit `d59a9a125`, root import `dad66f70e` (built by the next gate).
+
+- `OutCntS` (on every trace `T : TrS Lq hL20 cfg sJ s l segs G`, i.e. `SBTrace.JTraceG` at S's entry, run record, stage
+  steps and joint tower at `s`, block parameters `jpS cfg sJ`, later chain `laterChainR lrV2`, first rung `fHS cfg sJ`):
+  `sqBlks`, **`blockRun_sqG`** (generic: a block stage's ops have `HdrSq.jcBlkSq` squeezes), **`jpre_sqG`** (generic:
+  twin of `jpre_lengthG` for squeezes); `hlS cfg sJ = 8 + 2 + (jIncPart (pDS cfg)).len + jBlksLen (nBS cfg sJ) 26`,
+  `hqS cfg sJ = (jIncPart (pDS cfg)).sq + sqBlks (jcBlkSq (jpS cfg sJ) 23 jCntA jCntH) 26` (statement-free);
+  `W0S T = preOpsG (rtSJ …) 23 T 26`; **`w0S_len`**, **`w0S_sq`**, `w0S_fit`, **`w0S_pad`** (`Pad (hlS) (hqS) Lq (W0S T)`,
+  exact); `okS_trace`; **`loopS_trace`** (S's stage-prover loop on the trace); `blkS_eq` (`blkS` = `jcBlkOC` at
+  `jcSrcOCs`, `termS`); **`capAtS`** (`OutAgS.CapAt` at every block, from `sRS_hnB`, `jcBlkOps_splitG`, `jcSrcRepsG`).
+- `OutAgTS`: `jcLoopOC_mono`; **`sOutRepT_agree`** (generic agreement of the twin with `gbF` and the stage prover with
+  `jcBlkOC`); **`sOutRepTS_agree_trace`** (at S): for every trace `T` and `hOut : RtPartOk Lq (jIncPart pO)
+  (rtOutcData (cfg.pubAt s).output T.outSeg)`, `(sOutRepTS … pO (hlS cfg sJ) (hqS cfg sJ) (segs G)).runLog G =
+  (sOutRepS … pO (segs G)).runLog G` (premises also `hhf`, public, and `hL20`).
+
+Effect on `sOutRepTS_hoff`'s premises: at `(hl, hq) := (hlS cfg sJ, hqS cfg sJ)`, `hP0` (S's header paddable) follows by
+`OutTwS.pad_pfx` from `w0S_pad` on any trace (the header is a prefix of `W0S T`); as a statement-free fact it is
+`8 ≤ hlS`-style arithmetic (`sqN hdr = 0`, header fits by `hhf`), to be stated when `hoff` is used; `hps` is a fact of
+`pO` (`jso_pO_pre`-style, `preSq ≤ pre` for OUT-C's part). Both public.
+
+Audit ("at S"): `TrS` at `sES`/`sRS cfg (icsDS hL20 cfg)`/`sIS`/`sJTS` at `s`, `jpS cfg sJ`, `laterChainR lrV2`,
+`(cfg.pubAt sJ).tags`, `jCfgV2 (cfg.pubAt sJ).blockKey …`, `fHS cfg sJ` (as `SBHBr.replaysS`); decoders `decOS`,
+`decFrameOCA lrV2OC`, `decOutS`; blocks `blkRepS`. No v1 object. No premise carries a conclusion; nothing FOR VICTOR
+(constant unchanged).
+
+### Item (d) plan (OUT-C's datum shape at S; not started in Lean)
+
+`(cfg.pubAt s).output = LeafRuleExec.shdP_outcVR lrV2 P₀.stageTag P₀.statement P₀.weightsDigest P₀.outRow s.verdict`
+(`outcVAtR`: v1's `outcVAt` with `maskVerify := maskFieldR lrV2 tag 8`, `pcsVerify`/`bVerify` through `pcsAtR lrV2`).
+Pieces: (1) `jso_outc_partOkR`: twin of `ProfO.jso_outc_partOk` generic in the leaf rule (`RtIncLJ.rt_mask_trR`,
+`PcsOkLJ.RtPcsL.tr`), part `jsoPOR`; (2) S's contracts `pA`/`pH := PcsOkLJ.rcPcsAtR … tag 12 2 256 rows (rfl)`;
+`hcnt` (`nA = 29`, `nH = 10`), `hgt`, `hgeomLO` from v1's generic `rc_outcSlots_counts`, `rc_outcGeom_gt`,
+`rc_outcBounds` (the `bp`/`geom`/`lay` fields of `outcVAtR` are `outcVAt`'s); (3) a statement-free `pOS cfg` (`jsoPOR`
+at verdict `0`) with `jIncPart` equal at every verdict (`rc_outcV_geom`, `rc_shapeLen_congr`, `rc_outcV_draws`, as
+`rcOutcAt.hpre`/`hpsq`); (4) the forward OUT-C step (`stageStepsPub … .outC = some → jOutcVerify … = .ok`, twin of
+`Stages.RunRd.jcsr_outC_ok`); (5) the decoder's shape on `T.outSeg` (`OutWire.decodeJointOut_spec` →
+`decodeStage (gOut V)` → `RunPvO.jcspo_dec_shape`, `CoreShape` → `SlotsShape` and the group counts). Estimate 300-450
+lines, one session.
