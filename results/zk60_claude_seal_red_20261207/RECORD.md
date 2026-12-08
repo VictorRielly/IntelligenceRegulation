@@ -2722,3 +2722,78 @@ into it unchanged.
    twins and `jso_coverIS`, `OpnClS`, `OpnIS` (A)-(C) (four `xOpS_u126` terms at `P.bind (atStmt (sInRepXS Lq cfg))`,
    facts transferred by `bindX_log`), then OUT-C's.
 2. The final theorem at SUV with `FixNXS3.fixNX3_le`, `DeployedV2V` (ii), `bndInS`, `bndOutS`.
+
+## Session 39 (the coordinator's order: item 1's rest (ebDataS, AliveI/AlvI twins, OpnClS, OpnIS (A)-(C), OUT-C twins), then the final theorem at SUV)
+
+Merged `claude/seal-j7` @ `0398f9b4a` (contains `claude/seal-j7c` @ `a8b9eff7f` sj7c-g10, `claude/seal-j8` @ `711e9a6ce`
+sj8-g81..g84, `claude/seal-j7b` @ `59a96e865` sj7b-g11/g12) and `claude/seal-j7b` @ `29fae98d4` (sj7b-g13). No
+root-import conflict, no duplicate import line. Gate sred-g64 PASSED on the merged tree (1840 source modules,
+NONVACUITY OK 1023; it built root import `1765dea99`).
+
+### Gated sred-g65: `JRunSoundClosure/OpnDS.lean`, `OpnIcS.lean`, `OpnCvS.lean`
+
+Gate sred-g65 PASSED (NONVACUITY OK 1026, AXIOMS OK 1759 modules / 57,962 declarations; output SHA-256 prefix
+`31d53da2fa2b8a86`), commit `2b25477c6` (`git diff` of the three files against it empty), root import `a60bd9c9b`.
+
+- `OpnDS` (item 1 piece 2b): **`ebOpXS`**, **`ebDataS`** (the kinds data at S: `M` := `OpnAlS.rkMaskS`, `A`/`H` :=
+  `OpnAlS.rkOpenS`, part 0's closing opening := `AliveSJ.ebOpenS rdx g hr`, later closing openings `rkOpenS`),
+  `ebDataS_opX_zero/_succ`, `rkOpenS_valid`, `ebOpenS_valid`, **`ebDataS_valid`**; **`RhMWS`** / `rh_M_ofS`; `EsXW`,
+  **`es_hal_opB`**, **`es_hal_M`**; **`jsoDIS`** (IN-C's kinds data at S, extra parameter `hr : 32 + 8·rX ≤ Lq`),
+  **`jso_DIS_valid`** (at `I : RtIncL lrV2`, `RkPcsAtL lrV2` geometry). NV: endpoint/stage openings valid, depth 17 not.
+- `OpnIcS` (piece 2c): **`jso_inc_opAS`**, **`jso_inc_opHS`**, **`jso_inc_MS`** (AliveI twins at `RtIncL lrV2`,
+  `rt_mask_trR lrV2`, `MaskOkL lrV2` via `w16r2MCheckR_ok_iff`; conclusions `RhOpWSc` / `RhMWS` given `RhXOkS` /
+  `RhXMOkS`). The endpoint twin is the gated `OpXCSJ.jfx_inc_opXCS`.
+- `OpnCvS` (piece 2d): **`jso_alI_BS`**, **`jso_alI_MS`**, **`jso_alI_AS`**, **`jso_coverIS`** (IN-C's cover at
+  `jsoDIS`; extraction facts in the form `OpnXS.xokS_AH` / `xokS_M` / `xokS_X` deliver them).
+
+### Gated sred-g66: `JRunSoundClosure/OpnClS.lean`, `OpnIS.lean` (parts (A), (B))
+
+Gate sred-g66 PASSED (NONVACUITY OK 1028, AXIOMS OK 1761 modules / 57,989 declarations; output SHA-256 prefix
+`6f84de5fe767c75d`), commit `ef42a5faa` (`git diff` of both files empty), root import `c65e594d2`. `OpnISp`
+(`cbInG_mem`, `cbInG_open_boundP`: (B) pointwise, for oracle-indexed objects): gate sred-g67 PASSED (NONVACUITY OK
+1029, AXIOMS OK 1762 modules / 57,993 declarations; it built root import `c65e594d2`), commit `adb1130df`; its root
+import is built by the next gate.
+
+- `OpnClS` (piece 3): generic in the extractor **`ssh_AHAtG`**, **`ssh_MAtG`**; at S `wr_rkOpenS_sem`,
+  `wr_rkMaskS_sem`, `ssh_ebOpenS_sem`, `wrOSem_ebEpS`, `exUxS_hdr`, `exUxS_cut_self`, `epUxVS_view`; **`jso_clmI_AHS`**,
+  **`jso_clmI_MS`**, `jsoCsvES`, **`jso_clmI_EpS`**, **`jso_clmIS`**: `SWOpen.JcsOpenInOkG U (cxS tag Lq h64)
+  (SWEp.endpointClaimS tag Lq h64 key domain hs hL hrS U) key domain hs hL Vi (hl + 2) ogStage.lc ogStage.h ogStage.Q
+  ogStage.e I.pA.rows I.pH.rows p.S G lg (opTrace … (ops o))` in the good case (no doomed `M`/`opA` at `jsoDIS`).
+- `OpnIS` (A): **`jcsOpenEvInG`**, **`JcsOpenBndInG`** (as posted in session 33); (B): `InTrueStepG` (the
+  census-to-`StgTrueAtC` step at the window prover, an implication proved at v1 by `CBOpen.cbIn_trueAtC`),
+  **`cbInG_open_bound`** (`Pr[SWStg.CbInXG …] ≤ ε` from `JcsOpenBndInG … ε` and `InTrueStepG`).
+
+Audit ("at S"): every S object is S's (`cxS`, `colLeafR lrV2` via `RhXOkS`, `MaskOkL lrV2`, `RtIncL lrV2`,
+`endpointClaimS`, the checked salted `ebOpenS`); no v1 leaf object in an "at S" statement. No premise carries a
+conclusion. Constant unchanged (`FixNXS3.fixNX3_le`, 7,481,173,630 ≤ 2^33).
+
+### Type change for (C), posted on the log
+
+`SWInCS.XinSdS` (J7c, gated) is `SWStg.CbInXG` at the WINDOW prover `(ApSS …).bind (ret ∘ f)` with run objects read
+at `sOfA … G` (they vary with the oracle). So (C) is restated: the bound on `fun G => jcsOpenEvInG (S objects at
+sOfA … G) … (ApSS …).bind (ret ∘ f) ops G` (header 12, rA 41), not at `jcProver Adv (sInRepS …)`. `OpnISp.cbInG_mem`
+(drafted, checked) gives the pointwise inclusion for oracle-indexed objects. (C)'s proof is the BndI twin at the
+window prover: cover (`OpnCvS.jso_coverIS`) and good case (`OpnClS.jso_clmIS`) on accepted runs, kinds by
+`BndTwS.bndInS` at the replay `P.bind (atStmt (sInRepS …))` (route (3): cuts at the window prover's absorbed roots are
+unchanged by the appended replay), four `OpnXS.xOpS_u126` terms. Not started.
+
+### Status of the brief's items
+
+1. Item 1: ebDataS and validity DONE (g65); AliveI/AlvI twins DONE (g65); OpnClS DONE (g66); OpnIS (A), (B) DONE
+   (g66; pointwise (B) in g67); (C) NOT started (type change posted: window prover); OUT-C twins (ClmO/BndO at S) NOT
+   started.
+2. Item 3 (final theorem at SUV): NOT started; premise list with owners posted on the log (09:09Z). `co` is NOT the
+   only missing input: `vd` (J7b, VD not ready), (C) and OUT-C (this lane), `InTrueStepG` at S (owner question).
+
+## Plan for the next session (replaces the session-38 plan)
+
+0. Root import of `OpnISp` (committed after sred-g67) is built by the next gate (sred-g68).
+1. FIRST `KcS.lean`: `kcS Lq cfg sJ0 decOut d0 o0` (instance choices posted 09:11Z: vOCS's continuation after IN-C,
+   then a query-free projection to `(T.tr2, T.wc, fr)`); check `hPreW` / `hPre_no_trace` at it (a replay query that
+   can trace into `forestJ1` would be a FINDING); post the gated name for J7b's `co`.
+2. (C) `jcsOpenBndInS` at the window prover `(ApSS ..).bind (ret ∘ f)` (BndI twin): on accepted runs, the stage's
+   operations prefix (`hopsA` form, J7c's `SWTr.pre0T`), cover `OpnCvS.jso_coverIS`, good case `OpnClS.jso_clmIS`,
+   extraction facts `OpnXS.xokS_*` outside `XOpS` at the window prover, kinds by `BndTwS.bndInS` (route (3)).
+3. `InTrueStepG` at S if the coordinator assigns it here (twin of `CBOpen.cbIn_trueAtC` at `sIS` / `RtSS`).
+4. OUT-C: `ClmO` / `BndO` twins at S with `BndOutS.bndOutS`.
+5. Final theorem at SUV with `FixNXS3.fixNX3_le`, `DeployedV2V` (ii), `PreOC := SBX.PreOCS kc`, `vOC := SBHBr.vOCS`.
