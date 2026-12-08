@@ -1770,3 +1770,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.OutDetSJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutSlotCoverRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutOpenRJ
 import ZK60Formal.Lib.SegmentRun.JHonest.OutCollRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutEncodeRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutAttachRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.OutCoverGCRJ
+import ZK60Formal.Lib.SegmentRun.JHonest.AdmTokSJ
