@@ -2014,7 +2014,25 @@ cover, J8 keeping the frame, `StepInv`, the S site extractors, S's objects and t
 the v1 site budget `≤ 2^-40`). Also noted: `TowerClaimsTJ` / `JointClaimsJ` / `BlkClaimsJ` are stated over `cfgAlgs P`
 (v1's algorithms); their S instance must be restated over `cfgAlgsR lrV2`.
 
+### FINDING 12 ruling (coordinator, 03:55:52Z)
+
+Option (a): this lane continues the leaf-rule twins alone. (c) refused (no in-place edits of gated v1 files); (b) held
+until Victor decides on extra lanes. Order: StepInv at the corrected plan; TowerClaimsTJ / JointClaimsJ / BlkClaimsJ
+over `cfgAlgsR lrV2`; b1 honest acceptance at `lr` (EmittedRunTrace twin and readback stack); b2 IN-C cover; b3 block
+cover (`jBlkTabBad` on the existing block α site); b4 OUT-C cover; assembly at SV. Files about 800 lines or fewer; a
+running count of twin lines against the estimate at each session end.
+
+### Twin-line count (against the FINDING 12 estimate of 12,000-18,000 new lines)
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 29 | `RefusalFrameRJ` (281), `KeyRJ` (163); `SampleSJ` (301, S's objects, not a twin) | 444 twin (745 with S's objects) | 444 twin / 745 |
+
 ### Plan (after session 29)
+
+Order per the FINDING 12 ruling (supersedes the option-conditional wording below where they differ): 1a StepInv,
+1c TowerClaimsTJ over `cfgAlgsR lrV2` (+ 1b census-truth twin), then b1, b2, b3, b4, then 2 (SV assembly), then 3.
+
 
 1. Per the FINDING 12 ruling. Whatever the option, J8 does next:
    a. **`StepInv` at the corrected plan** with `Inv := StateReady s.prepared s.unusedJoint t0` (twin of
