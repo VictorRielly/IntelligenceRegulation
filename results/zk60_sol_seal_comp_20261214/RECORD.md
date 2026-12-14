@@ -55,3 +55,26 @@ No Lean source was edited between the full gate and either the proof or separate
 ## Remaining work
 
 Replace the named opening input with the separately gated opening models when delivered, then expose completeness with public premises alone. Until then this is **COMPLETENESS AT SV DONE (modulo opening sites)**. It does not assert final production readiness or zero knowledge.
+
+## Final opening integration and closed completeness
+
+This supersedes the preceding remaining-work paragraph. The gated opening packet was merged from `astra/seal-open` (helper `d87182047`, proof `ac72f38fa`, root `071834823`), with the root-import conflict resolved by keeping both import sets. The isolated merge is `26ae2ee1d`; no producer file changed.
+
+NEW `SolCompClosedJ.openingSites` constructs the entire named `OpeningSitesS` input for every token, accepted verdict, cursor, kind and active index. It selects the four original `SiteAtJ.SiteOkS` models, retaining IN kind-1 indices below 32772 and OUT kind-1 indices below 24002. The only inputs are the existing public domain and key pins.
+
+`SolCompClosedJ.jDeployedSV_complete` proves:
+
+```text
+R.Valid -> JConfigPinsS R cfg -> (startMsg cfg.domain).length != 47 ->
+Complete (classifyModelP R) (jDeployedShieldProtocolSV ... cfg dBase rJ tJ rB tB) epsilon_cTarget
+```
+
+There is no opening model, freshness, custody, honest-sample, arbitrary invariant or other conclusion-carrying premise. The target remains the existing `epsilon_cTarget = 2^-40`. `jDeployedSV_complete_adm` constructs all public premises at the actual deployed configuration and the admitted run, for every draw and rung choice, with no further hypothesis. Its module witness includes that complete conclusion, all public facts, a nonempty admissible token, the refused out-of-vocabulary token, a forbidden-domain control, positive hit mass, and a strict evaluated bound below one.
+
+Validation: focused `ssc-c8` PASS (guard `9e12c9c0b6b8`, child 0, 3 seconds, 4.21 GiB). Full `ssc-g3` PASS: 1,068 typed non-vacuity witnesses; AXIOMS 1,801 modules / 59,130 declarations, only `propext`, `Classical.choice`, `Quot.sound`. Separate corpus declaration audits passed (64 / 140 declarations). Two archived raw corpus inputs were absent and explicitly skipped; the standard advisory opt-out applied.
+
+Gate output SHA-256: `8b18f5cad5d403d4936366526d95091a7d2bfbf2222656c273d9df5045ed4953`.
+Closure source SHA-256: `7d70d870ea924535d9bd6bfce36ae87582603f6c0952644d0fc181fff63fdc20`.
+All 21 tracked producer/consumer Lean and root hashes remained unchanged through the gate and commits. No Lean edits occurred after the gate. Proof and root imports are committed separately. No push or downstream branch mutation.
+
+Status: COMPLETENESS AT SV CLOSED with public premises only, and a premise-free concrete admitted specialization. Coordinator review and downstream integration remain. Soundness and privacy obligations remain with their assigned lanes; this does not assert production readiness.
