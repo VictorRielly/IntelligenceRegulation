@@ -1809,3 +1809,16 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SiteBlkCurJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumIOJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumBlkJ
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenClaims
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenPrefix
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenTrees
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenPhase
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenData
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenShared
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenAt
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenAnchor
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenS
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSelect
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenExtract
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenZero
+import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSite
