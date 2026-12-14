@@ -37,3 +37,30 @@ No Lean source was edited between the full gate and the proof/root import commit
 3. Retain responsibility for closing the independent SV completeness opening parameter on `sol/seal-coll` when its final gated opening models arrive.
 
 Off-tree drafts are mirrored under this record's `drafts/ssp/`, untracked and never staged.
+
+## Guarded query coverage and generic recording block
+
+Three new modules close the component assembly below the actual-path instantiation.
+
+- `SolPosAqJ.termT_aqAPg_lst`: all nonempty canonical anchor/plan listings have every chain query in the actual projected recording terminal log. Successful cap/decode/bind branches use `RungChJ.jcBindBlockOC_chains`, `jcContextOC_chain` and `RungLogJ.jcTermOCHT_sub`. Every refusal branch has empty listings and meets the guarded contract without requesting a query. No unguarded query obligation is introduced.
+- `SolPosPrefixJ.tower_prefixes`: the listed tower operations imply the concatenated bind/draw prefix and the separate bind and draw prefixes, at the correct counter and offsets. The result uses operation-prefix algebra and `GBlkS.tower_split`, without evaluating distinct recursions.
+- `SolPosBlockJ.blkT_trp_lst`: combines the two components with the previously gated `termT_posOK_lst` through `SWBkT.blk_trpT`, yielding both the replay invariant and guarded `AqAPg` for the recording block. The remaining generic component inputs are code cap facts, listed-root membership, decoder key separation and tail position only under the actual cap guard. These must still be instantiated at S; this is not yet final `hBlkS` or `hFn`.
+
+The combined focused check `ssp-c14` PASS (guard `33b9316bf3d3`, child 0, 3 seconds, 4.20 GiB). The query component passed `ssp-c9`; prefix component passed `ssp-c13`. Initial failed checks were missing namespace imports or lambda beta-normalization, corrected before installation. No recovery placeholders remain.
+
+Full `ssp-g2` PASS: 1,391 typed owned witnesses; 2,124 main axiom modules / 63,972 declarations, only `propext`, `Classical.choice`, `Quot.sound`. Separate corpus declaration audits passed (64 / 140 declarations). Two absent archived raw corpus inputs explicitly skipped; advisory opt-out retained. Gate output SHA-256 `ae5f873e08b0bd151f97f6c2246b5ee82a5f86b19e8fc2a035a31bef3eb10765`.
+
+All eight owned Lean/root source hashes unchanged between the gate and both commits. Each module exports the existing nontrivial component witness and failure control; no probability constants changed. Proof/record and root imports committed separately.
+
+Remaining: instantiate the generic block triple at the actual S path and final tower/anchor/plan listing, discharge `hBlkS`, then apply `posFn_SD2` for every adversary. The configuration already proves `cfg.hkeys.key =` the equality pinning the run key to the deployed stage transcript, so no new key-satisfiability premise is needed. The window-field work remains as previously assigned. Independent completeness closure is now gated on `sol/seal-coll` (`64e8af72b`, root `589362960`), awaiting coordinator review/downstream integration.
+
+Source hashes:
+
+- `formal/ZK60Formal.lean`: `fb62496d64cab97cabf0788f28d33b8366e56e52425c44dfc5836a78583b28cb`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosAqJ.lean`: `54ec019ce0e0dee5bdacd9142ff829c8acc6d86283b5c78232b8132103630e10`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTailJ.lean`: `4ad51413eddb6b96d0b3bf52a24ac03b4ae490d3e254e1bb18197c727c350d14`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosListS.lean`: `a1f5337b138e7c8cad6c5bb02059142fd0302ec0864a686cc2725a844b70b9d8`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosPrefixJ.lean`: `210325db85a9de0b573c1cdeeb6e8743c5063d13082f3606ce48f4adb3c29199`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTermJ.lean`: `ec46743424a81452dfcfaed66c1a8a3f252d1da655d9357357b37f0c3ead336c`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
