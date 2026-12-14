@@ -3356,3 +3356,54 @@ wait on the ruling: `O.hcFirst` is `hcFirst_SX` at `hBatX`, which includes `FstM
    (`BatZB.bindPre_forestZ`). The log clauses come from `SWAnL.ancP`/`plnP` via `chs` and `HcovJ.log_sub_runF`.
    Then instantiate at S.
 3. `hBatX`, the READY post at `rdS`, then `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 54
+
+Started 2026-12-14 (interrupted by a process restart, resumed). Merges: nothing new on `claude/seal-red`,
+`claude/seal-j7c`, `claude/seal-j7b`, `claude/seal-j8` or the main line. Ruling on FINDING J7-s53: option (a)
+accepted provisionally.
+
+### Mandatory first step: NOTHING gated needs the two closing absorbs inside a bind window (posted on the log)
+
+* Window partition: `HdisJ` is disjointness from ranges only (bind cut at `hi k`); no coverage clause; the census
+  root is the null window (`RedGs.gcS`); `SBHdC.hdCen` uses the generic `BatSZ.hdBS`.
+* `PosN` / `hposN`: `VPos.PosOK` reads no window; its replay listing `hRSE2` is the run root over the whole extended
+  pass (`opsA … blocks` contains every block's operations, `BatOp.vOCS_ops`), so the closing absorbs are replayed there.
+* `RedGs.gBF`, `RedD7`, `RedD8`, `FinSeal` are generic in `gT`; the only fixed consumers of `hdBF` / `nBdS` / `gTSF`
+  are J7-lane files. J7c's `hB` (bind kind) is a binder; at the cut window it reads a prefix ending at a step boundary.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `81a27a5d5` | `JRunSoundClosure/BatTk.lean` | sj7-g109 PASSED (2,201 source modules; AXIOMS OK 2,117 modules / 63,933 decls; NONVACUITY OK 1,384) | `9ede30074187bda8048bbf690be6ab967a51d28afaf1dd6a58888bb565ca551b` |
+| `8a78db9ae` | root import of BatTk | builds in the next gate | |
+| `7d4703d3a` | `JRunSoundClosure/BatMsg.lean` | sj7-g110b PASSED (2,202 source modules; AXIOMS OK 2,118 modules / 63,943 decls; NONVACUITY OK 1,385; also built root `8a78db9ae`) | `423e78f45773fe62cec8299d1e42c6d1193b5a283ef7be6787b46baefa5f6cb7` |
+| `08e5fc9c1` | root import of BatMsg | builds in the next gate | |
+
+### Item 1 (a): the window ended at the draws (`BatTk`). NO FINDING.
+
+* `opBt n opB` (cut), `nBtS k := aMS k + 275`, `hdBFt` (twin of `BatHdS.hdBF` at the cut and cap `nBtS`),
+  `hshB_St`; `gdBS_St` (twin of `BatGd.gdBS_S`, `T := []`), `fstHdr_SAt` (twin of `RDFz.fstHdr_SA`: bind heads are
+  EXACTLY `nHeads (Z ++ (bindAb o ++ [.sq 156]))`); generic `hdBS_whole`, `fstZ_whole`.
+* New tower family for the reduction lane: `gTSF` at `hdB := hdBFt … nBtS` (posted).
+
+### Item 1 (FstMsg), generic part (`BatMsg`, sj7-g110b PASSED)
+
+* `msgCore`: `FstMsg` at `iP = 0`, `iA = 1`, `lbl = keyBytes (some kO) ++ "b6b-native-rung-parent"` from pass-level
+  facts: the `.first` window's first item is the plan digest's absorb (`hF`), the bind's run `hr` from a faithful
+  transcript (`hFa`, `RunFaJ.Fa`), fits, the bind and plan logs in the window run's log, the bind window's items are
+  the run chain's first `|ops| + 4 + n` items (`hBi`), the roots' starts, `4 ≤ f`; plus the `m0` conjunct `hm0` as a
+  premise. Helpers `ctMsg_take`, `itF_ext`, `opItems_takeB`, `liftF_take`, `hdBS_items`.
+
+## Plan for the next session
+
+1. `msgPass_S` (S instance of `msgCore` at `Ar := runP P (vOCSE2 ..)`): `BatPb.pass_blkG` with `BatPbS.hIn_S` and
+   `BatGtS.gate_S` (gate holds on every trace at any key) gives `fr sc tM opsK`, the record, `Fa`, and `Sub term pass`;
+   `TwHead.jcTermOCHT_hd` at a `FirstOCTH` wrapper of `SBAuS.firstOCTA` (`repT_hd := TwHead.jcFirstReplayOCT_hd` at
+   `auLeaf lrV2OC.oc`); `RungLogJ.jcTermOCHT_sub` for the bind/plan logs; logs lifted through `runP`, `RDSe2.vOCSE2_log`,
+   `SWPassE.vOCSE_log`, `HcovJ.log_sub_runF`; head via `RungHdJ.runHd_head`, `ChsJ.gHdG_pfx`,
+   `RungHdJ.flatMap_items_head`; `Fa` key via `cfg.hkeys.key`; `hBi` via `hdBS_items` + `liftF_take` with
+   `N + 2 = |opBk k|` and `JRunHdr.jTowerOps_length`. Empty-record case: `.first` heads `[]`, `ctMsg` is `none`.
+3. `hm0` (∃ m0): twin of `BatHgS.towHd_SXF` returning a `TowVR` triple (`BatTwW.hacc_S`, `BatRecT.bind_ws`,
+   `BatHgG.towVR_ex`), then `TowHd` gives nonempty `.first` heads starting with the parent absorb.
+4. `fstBatS_St` (twin of `BatXOt.fstBatS_S` at `hhdB := hdBFt`, `hfB : nBtS + 1 ≤ f`, `fstHdr_SAt`), discharging
+   `hMsg`; then `hBatX`, the READY post at `rdS`, `O`, `hcR..hcP`, `gT` for every `A`.
