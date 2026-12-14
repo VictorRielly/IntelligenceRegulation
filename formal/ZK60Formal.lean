@@ -2071,6 +2071,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWPosS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWPosD
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWBkT
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWBkS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWFnA
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWFnB
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBNs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBPw
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBXo
