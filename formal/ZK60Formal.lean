@@ -2173,3 +2173,12 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1BlockEnd
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1EpReask
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1SlotLoop
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FrontTab
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1HidJoint
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1BlkStage
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1OpenMAH
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1InCStage
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1OutCStage
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Emit
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Drive
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1Verify
+import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TopT
