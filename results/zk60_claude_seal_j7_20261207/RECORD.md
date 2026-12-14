@@ -3545,3 +3545,75 @@ read `A`), and prove `chsW Wd = chs₀` window by window (`rfl` per kind). Not s
    roots `JRootT.*`).
 3. Interfaces are at `d0 := SBHs2.d0F b0` (as `hBatX_S`, `fstBatS_St`); the reduction lane instantiates `ks9` there
    (`admRunS` already uses `d0F`).
+
+## Session 57
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `cfe11d635` (SBBp, SBCc, sj7b-g66), merge commit `712b73da0`, no
+conflict. `claude/seal-red`, `claude/seal-j7c`, the main line: nothing new.
+
+Ruling on FINDING J7-s56: option (a) accepted (twin the first-rung chain with the PREFIX premise in place of `hbiA`).
+
+Coordinator's request (position lane, hB/hBi producer identity and hBT): answered on the log before the main work
+(`(gT k .bind).heads () = SolPosBindS.bindHeads Lq cfg sJ k` will be `rfl`: `gT k .bind` is `gTSF`'s at `hdB := fun k
+=> BatTk.hdBFt` with exactly `bindHeads`' arguments, and `wK2`'s heads field is `heads _ := hd`; the `.first` heads,
+code and caps posted; the `.later` heads/`sHd`/`a2` asked of the census lane).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f1430fc08` | `JRunSoundClosure/BatPfx.lean`, `BatPfD.lean`, `BatPfB.lean`, `BatPfF.lean`, `BatPfS.lean`, `BatPfH.lean`, `BatPfT.lean`, `BatHcF.lean` | sj7-g114 PASSED (2,261 source modules; AXIOMS OK 2,177 modules / 64,616 decls; NONVACUITY OK 1,444; also built root `86a278c80` BatBhT) | `b794c691dff12b5a46d54c681525f65f138a72cbb8d202f75e6d63952ad8d366` |
+| `46e110330` | root import of the eight | builds in the next gate | |
+
+### Item 1 DONE: the prefix fact at S (`BatPfx`). NO FINDING.
+
+* **`runF_log_pre`**, **`runF_pfx`** (generic): the forest run logs the run prover first, so a prefix of the run
+  prover's log is a prefix of the forest run's log.
+* **`b4SSw_pfx`** (the prefix fact at S, every prover `Pr`, every `RD`, every oracle, no premise):
+  `∃ R0, ((runP Pr (vOCSE2 ..)).runLog G).2 = ((b4SSw .. k).A.runLog G).2 ++ R0` (`SBLs.b4SSw_log`,
+  `RDSe2.vOCSE2_log`, `SWPassE.vOCSE_log`, `OC.runLog_bind`); **`b4SSw_pfxF`** on the forest run. Shareable with the
+  census lane's `SBLwP.hcLater_jBSP` twin (posted).
+* Non-vacuity: a concrete pair of logs where the prefix holds; failure controls: the two logs differ (the equality
+  form fails there) and a non-prefix pair.
+
+### Item 2 DONE: the prefix twin of the first-rung chain and `hcFirst_St` at S (`BatPf*`, `BatHcF`). NO FINDING.
+
+* The twins were generated from the gated originals by `drafts/s57/gen_twins.py` (keeps opens, variables and local
+  notations; keeps only the twinned theorems, suffix `P`; drops the originals' definitions, which are opened from the
+  originals, e.g. `BatSF.FstBatS`): `BatPfD.hcFirst_jBXZP` (the bind's false start claim from `BatRD.bindSt_falseX` at
+  the run's log, a prefix extension by `BatPfx.runF_pfx`), `BatPfB.hbat_jBFSP` (the run's log `= block prover's log ++
+  R0` from `runF_pfx`, all the original read from `hbiA`), `BatPfF.hcFirst_fldGSP`, `BatPfS.hcFirst_fldSSP` /
+  `hcFirst_fldSGSP`, `BatPfH.hcFirst_SGLP`, `BatPfT.hcFirst_SXP`: in each, `(fk) (hbiA : (b4 k).A = Ar.bind (ret ∘
+  fk))` becomes `(hpfx : ∀ G, ∃ R0, (Ar.runLog G).2 = ((b4 k).A.runLog G).2 ++ R0)` (at the oracle in `hbat_jBFSP`).
+  Same conclusions. Searched the chain for other oracle-computation equalities: none besides `hbiA` (the S path
+  `hcFirst_SX → SGL → fldSGS → fldSS → fldGS → {jBXZ → bindDoom_stX, hbat_jBFS}`).
+* **`BatHcF.hcFirst_St`**: `hcFirst_SXP` at S's actual objects (`b4SSw ..` at `decOutS`, `SBHs2.d0F b0`, prover `aProj
+  s0 A`, `RD := RedPn.rdS`; first rung `fHS`; `jSegS .. (cntBS cfg k) 69 551`; `cxSR`; `jcEncGJ` at `524150`; `rA =
+  2502`, `rH = 2604`, `Q = 256`; W2 at `laterV2.w2`; `vOC := vOCSE2 ..`), conclusion at the bounded family `bndW Wd ub`
+  and `chs := chsW (bndW Wd ub)` (`HdisJ.wdB gS g hi` is `bndW (wdJT gS g) (ubJ hi)`), with `hpfx := b4SSw_pfx`,
+  `hbh := bindHdZ_St`, `hBatX := hBatX_S`, `hn' := hn'_S`, `hcode := hcodeS`, `htie := htieSR` (new: `htieS` at
+  `rdS`'s `kr = 7`, `rows = 76`, by rewriting `jSegS_k`, `jSegS_rows` first; the direct use timed out at whnf
+  comparing `(PSk k).G.k` with `7`), the shapes `hshT_F` / `hshB_Ft`, `hwin := chsW_hwin`, the head and root pins
+  read off `hwT` / `hwB` (`heads_eq`, `root_eq`); helpers `hnS`, `hnQS`, `hleS`, `hLaSk`, `hLhSk`, `haTS`.
+* Remaining premises (classified): window pins `hwT`, `hwB` (block `k`'s `.first` / `.bind` windows of `Wd`; at the
+  reduction lane's family: `BatHdS.hwT_F` / `hwB_F` at `Wd := wdJT gS (gBF .. gT)`); roots `hcA`, `hcP`
+  (`ForestJT.stT_anchor` / `stT_plan`); public constants `hL20`, `hL64`, `hhf`, `hs`, `hL`, `h0`, `hU`, `hfB`
+  (`f ≥ nBtS k + 1`); `B`, `εmax`, `εB` free (fixed by `gT`). None carries a conclusion; no constant moves.
+* Posted "J7 HCFIRST AT S READY" with the statement and the list (log, 22:59Z), with `BatPfx.b4SSw_pfx` posted for the
+  census lane's `SBLwP.hcLater_jBSP` twin.
+* Audit note: `hcFirst_SXP` still takes `hbA : (b4 k).A = AfS ..`, an equality of oracle computations, but it compares
+  the block prover with its own definition (`rfl` at `decOutS`), not with the run the final pass extends; discharged.
+
+### Not done this session (status)
+
+* `gT`, `O : J7OthQ`, `hcR..hcP`: not started in Lean. Open choices for `gT`: `B` (the MCA bad count of the first
+  rung's fold, read against `capB .first = 2^21 + 1`), `f ≥ 40989` (one `f` for all 26 blocks), `εmax`, `εB` (from
+  `ConstJ.capB`), `.later` (`wL`): heads, `sHd`, `a2` from the census lane's later window (asked on the log).
+
+## Plan for the next session
+
+1. `gT` (`BatHdS.gTSF` at S's objects: `off := offS cfg.P₀.blockKey ..`, `Ks := KsT cfg.key cfg.P₀.blockKey`, `WfS ..
+   7 69 551 (rsLat laterV2)`, `P k := PSk k`, `a₁S`, `a₂S`, `a₃S`, `aT = 10`, `iP = 0`, `iA = 1`, `lbl`, `sHd = sEnt =
+   1`, `hdw := hdwF ..`, `hdB := hdBFt ..` as `SolPosBindS.bindHeads`, `.later` from the census lane), built at
+   `chs₀ := chsW (wdB gS (gBF .. gT₀) hi)` with `gT₀` the same family at a placeholder listing; prove `chsW (wdB gS
+   (gBF .. gT) hi) = chs₀` (roots and heads do not read the listing; `cases w <;> rfl` per kind). Then `hwT` / `hwB`
+   from `hwT_F` / `hwB_F` and `hcFirst_St` at O's objects.
+2. `O : J7OthQ` from the gated `_WS` lemmas; `hcR..hcP` (`rfl` at the roots `JRootT.*`).

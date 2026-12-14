@@ -2120,6 +2120,14 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatMsP
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatXSt
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHbX
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatBhT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfx
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfD
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfB
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfH
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPfT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHcF
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshKeyPJ
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshTowerJ
@@ -2180,6 +2188,11 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosFinalS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosWinJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosStageS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosTowerS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosOpsJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBindS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosRunS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBindParseJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosFirstS
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoreJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoverJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollSiteJ
@@ -2202,3 +2215,8 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSite
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
 
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AstBindS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHcO
+
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatCoverG
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatHeadsS
