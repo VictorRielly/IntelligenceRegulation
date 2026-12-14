@@ -1868,3 +1868,52 @@ Design notes (no finding):
 4. **`LaterRootQueriesS`** at `Vx := SBVl.VL .. ∘ tl`, readers `rW .. rMf` off the frames (the joint wire's tail; the
    twin of `SBVl.rawTower` for the joint proof inside the last frame), `SBVl.VL_q2/q3/qd/qm`.
 5. `hFCen` = the three, co at S, post "J7b CO AT S"; then the block instance and the five window fields.
+
+## Session 31 (2026-12-14)
+
+Merged `claude/seal-red` @ `ab46baa6b` (the reviewed Sol / Astra deliveries; RedG6/RedG9/FinSl9) and `claude/seal-j7`
+@ `c2db69fdb` (BatTk, BatMsg; ruling J7-s53 (a)); no conflict; no existing Lean file changed.
+
+### Item 1 done: the bridge from the provider's pure values to the recording record (`SBBp`)
+
+* **`rpT_recP`** (`SBZc.rpT_recL` with the rung's run values kept), **`pin_of_recP`** (at `auLeaf lo.oc` those
+  values ARE `SBCp.PinR`), **`pinR_uniq`** (PinR pins `ptarget` and `gens`), **`chainT_recP`** (accepting recording
+  later chain at the leaf: pure `replayR`, `replayR`, `verifyBaseR`, `PinR` at rungs 2 and 3, the rung transcripts
+  `b3.tr`, `b4.tr` by `SBFa.recW_rpT`, the record);
+* **`jVerT_fst_leaf`** (the recording joint verification's result = `firstJointR >>= laterChainR`),
+  `cols_of_fjR`, `laterChainR_of`; **`cenOps_ZcP`** (`cenOps_Zc` with the later rungs pure and pinned and the
+  transcripts `b2.tr`, `b3.tr`, `b4.tr`);
+* **`bridgeC`**: on hFCen's premises (`(P2 b).run G = some (outer, root, wc, fr, tail)`, site facts, pure bind, first
+  rung, both later rungs, BASE, PinR at 2 and 3; public `hau : AuK (KsC kJ) (auLeaf lo.oc) tags`) the recording
+  census replay returns `(b, some ((outer, root, wc, fr), some (trial, child, ws)), record)`, the record accepts with
+  `terminal`, and the census operations are `Zc`'s AT THE PROVIDER'S `b2 b3 bB ptarget2/3 gens2/3`, with the first
+  rung's pure run equations, `child = runOps (newKeyed jointOpening (some kJ)) childOps` and the transcripts
+  `b2.tr`, `b3.tr`, `bB.tr`.
+
+### Item 2 (part): the chain's cut, whole steps and offsets at the census (`SBCc`)
+
+* **`tauC`**: on an accepting recording census replay at S's rule (offset `0`) the chain over `SBWs.hdCS` read
+  through `toTFK` IS `pre ++ (K2 ++ (K3 ++ KB))` (`pre` = keyed trace of the child's absorbs and the first rung from
+  the joint opening; `K2/K3/KB` from `b2.tr`, `b3.tr`, `b4.tr`): `LaterChainFactsG.hτC` + `hτR` with `ZZ := []`;
+* **`cutC`**: `hpre` (`tRem` of `pre` is `some 0`), `hok2`, `hok3`, `hokB` (at `offK := fun _ => 0`, `kk := some kJ`),
+  and the lengths giving `ha2`, `hb2`, `ha3`, `hb3`, `haB`, `haP` at `SBZo`'s `a2C .. aPC`.
+
+No finding; no premise carries a conclusion; constant unchanged.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | `claude/seal-red` @ `ab46baa6b`, `claude/seal-j7` @ `c2db69fdb` | no conflict | |
+| `e74286ff4` | `JRunSoundClosure/SBBp.lean`, `JRunSoundClosure/SBCc.lean` | sj7b-g66 PASSED (2,247 source modules; AXIOMS OK 2,163 / 64,545; NONVACUITY OK 1,430; also built root `a70c7ae71` (SBTc)) | `6a20ae3f0f0922a6d72b54d730d87f4c4ba01ad7399af6f9d1ea129d674860cf` |
+| `14ba32bc8` | root import of SBBp, SBCc | builds in the next gate (sj7b-g67) | |
+
+## Plan for the next session (the provider, continued)
+
+1. **`LaterChainFactsG` at the census** (new file): fields from `SBCc.tauC` / `cutC` and `SBBp.bridgeC`;
+   remaining fields: `hrd` (`SBHrC.fL_readAll_JC` with `hd` = first `a₂` entries of `pre`, `es`/`ins`/`bat` cut of
+   the first rung's trace from `child`, `T1 := child`, the first rung's values matched to `SBFv.lfv_fjR`'s `fv` by
+   `bridgeC`'s pure equations), `hcx` (`SBXn.childXH_some` at `xθ := (τ.take a₁, 0)`, `tRem` of a whole-step prefix,
+   `ZK60.Lib.SegmentRun.JTowerSound.LaterPos.tRem_pfx`), `ha2F` (reader constant), `hgd` (fits of the first `a2C - 1`
+   chain items, as `SBGd.gdC`'s `pfxC_fit` / `RDHr.liftF_pfx_items`).
+2. **Reader fact `hR`** at `tsL := SBXn.tsLC (A.bind RbC2) ..`: `traceBindFromOuterAnchor_of_chain` outside `XcZ2`.
+3. **`LaterRootQueriesS`** (`SBVl` roots), then `hFCen`, co at S, "J7b CO AT S"; then the block instance and the five
+   window fields.
