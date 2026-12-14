@@ -2152,3 +2152,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosTermJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosAqJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosPrefixJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBlockJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosPathS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosAtS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosFinalS
