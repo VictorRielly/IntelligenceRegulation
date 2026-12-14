@@ -2161,3 +2161,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosFinalS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosWinJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosStageS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosTowerS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosOpsJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBindS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosRunS
