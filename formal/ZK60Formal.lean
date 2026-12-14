@@ -2208,3 +2208,5 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSite
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
 
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AstBindS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGT
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHcO
