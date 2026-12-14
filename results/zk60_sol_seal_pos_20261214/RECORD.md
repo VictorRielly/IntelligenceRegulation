@@ -137,3 +137,21 @@ Source hashes:
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosWinJ.lean`: `4f4f6c00f5a47d37ed715b9405d46be6fecf8067a7949649eb803146df5815b9`
+
+## Actual run windows and truncated bind custody
+
+Following the coordinator's 21:48 UTC instruction, merged the gated J7 truncated-reader/message packet through root `08e5fc9c1` (merge `2cb9cae5c`). No producer source was changed.
+
+Three new modules advance the remaining window fields:
+
+- `SolPosOpsJ` proves that every per-block operation record is a prefix of the run operations, including failed or missing decoder branches. `final_block_cut_prefix` transports any cut of any recorded block list into the actual final `vOCSE2` run. `vOCS_recOK` and `final_recOK` establish the pre-terminal record invariant directly at the rule-lr S pass, using only the existing public fallback dimensions 111/45.
+- `SolPosRunS.hB_nonbind_final` closes `hB` for `.m`, `.lk`, `.sc`, `.rel`, and `.io` at the native `RedGs.gBF`, canonical `RedHk.ZhS/sHS/eIS`, final `vOCSE2`, and every adversary/oracle. `hBi_nonbind` closes their item cap on every output. Only the existing public `hd0` and empty fallback header are used; no acceptance or caller-prefix premise is introduced. `gBF_run_heads` normalizes only each heads projection, preserving the native schedules and computations.
+- `SolPosBindS.bindHeads_count` closes the item cap of J7's posted truncated `.bind` reader for every output. `bind_cut_eq` computes its public cut as `2163 + 1553*k`, at most 40988 across all 26 blocks, below `NRS = 1354437`. `bind_ops_prefix` places its exact cut operations in the actual final run, without acceptance or fallback premises.
+
+Scope: the complete `.bind` head-prefix field still requires a well-stepped parse bridge for the recorded cut. Operation custody alone does not imply this because `CBHdr.parseR` falls back to single steps if no well-stepped parse exists. No full `.bind` `hB`, arbitrary-family `hBT`, or final soundness closure is claimed by this checkpoint. The existing tower components remain available for the forthcoming concrete first/later family.
+
+Focused combined `ssp-c38` PASS, guard `dff27b766e85`: child 0, 14 seconds, 4.30 GiB. All ten printed core/final/non-vacuity declarations use only the standard axioms; the new prefix rejection control uses `propext` only. Earlier scratch errors were corrected before installation; no recovered proof hole remains in this passing probe.
+
+Installed modules and root build `ssp-b7` PASS, guard `2d9c85fb4a73`, child 0, 20 seconds, 8.00 GiB. An earlier build invocation used an invalid target name and exited before compilation; corrected without source changes.
+
+Full `ssp-g5` PASS: 2220 source modules, 1403 typed owned witnesses, 2136 axiom modules / 64084 standard-only declarations. J4/J5 corpus declaration audits 64/140 PASS. The same two archived raw corpus inputs are absent and explicitly skipped; standard advisory opt-out retained. Gate output SHA-256 `3b6ed5a71900cfae87775591dc4b1cc3364e52c32ac2fa7d5a0d8b41b3304fe2`. All 17 owned Lean/root source hashes frozen before the gate and unchanged afterward. No probability constant change or new caller-prefix premise. Separate root import commit; no push or other-owner mutation.
