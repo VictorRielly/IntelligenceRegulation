@@ -3407,3 +3407,64 @@ accepted provisionally.
    `BatHgG.towVR_ex`), then `TowHd` gives nonempty `.first` heads starting with the parent absorb.
 4. `fstBatS_St` (twin of `BatXOt.fstBatS_S` at `hhdB := hdBFt`, `hfB : nBtS + 1 ≤ f`, `fstHdr_SAt`), discharging
    `hMsg`; then `hBatX`, the READY post at `rdS`, `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 55
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `d7e0d3ee3` (sj7b-g62/g63; it carries `claude/seal-j7c` @ `6e07a1cd1`,
+sj7c-g62), merge commit `c2db69fdb`, no conflict. `claude/seal-red`, `claude/seal-j8`, the main line: nothing new. The
+coordinator's note on the seal-pos lane's checked (ungated) helper `SolPosMsgJ.parent_exists` was read: its argument (a
+nonempty first window whose first item is the parent's absorb has a parent message) is used inline in `msgPass_S`; the
+file is not imported.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f7450077f` | `JRunSoundClosure/BatHdV.lean`, `BatBIt.lean`, `BatMsP.lean`, `BatXSt.lean` | sj7-g111 PASSED (2,210 source modules; AXIOMS OK 2,126 modules / 64,014 decls; NONVACUITY OK 1,393; also built root `08e5fc9c1` BatMsg) | `50e079e38475703d65a00c001187621516b41ef711e9dbc3a7a33d89cec3334c` |
+| `9cb2cfe09` | root import of the four | built in sj7-g112 | |
+| `b8c806d58` | `JRunSoundClosure/BatHbX.lean` | sj7-g112 PASSED (2,211 source modules; AXIOMS OK 2,127 modules / 64,017 decls; NONVACUITY OK 1,394; also built root `9cb2cfe09`) | `98c5d2467c4664953a342db0da284279776f5d21b089ad8e4adb0baa9c96a74d` |
+| (next) | root import of BatHbX | builds in the next gate | |
+
+### Items 1-3: `FstMsg` at S, `hm0` at S, `FstBatS` at S with no message premise. NO FINDING.
+
+* **`BatHdV.towHd_SXV`** (item 2's twin of `BatHgS.towHd_SXF`): on every trace, `∃ pk tgt pt gens, TowHd …` at S's
+  objects; the `TowVR` triple is `BatHgG.towVR_ex`'s from `BatRecT.bind_ws` and `BatTwW.hacc_S` at the trace's block
+  run. **`towHd_ne`**: such heads are nonempty (first step = the parent's absorb, which fits).
+* **`BatBIt.bindIt_St`** (twin of `BatTk.gdBS_St`): the bind window's items at the cut are the first `N` lifted items
+  of the block's recorded operations, which number `N + 2`, all fitting.
+* **`BatMsP.msgPass_S`** (item 1, the S instance of `msgCore` at `Ar := runP Pr (vOCSE2 ..)`): `rec0_SubT`
+  (`rec0_SE2T` keeping `pass_blkG`'s `Sub`), `firstOCTHS` (S's recording first rung with the head form),
+  `jcTermOCHT_hd`'s right case forced by the nonempty heads (left case: record `[]`, heads `[]`, contradiction),
+  `cap_of_rec`, the logs through `jcTermOCHT_sub`, `vOCS ⊆ vOCSE ⊆ vOCSE2 ⊆ runP`, `HcovJ.log_sub_runF`; `hBi` from
+  `bindIt_St` with `nBtS = |ops| + 4 + 156` (lengths); `hm0` from the first item (no premise).
+* **`BatXSt.fstBatS_St`** (item 3's twin of `BatXOt.fstBatS_S`): at `hhdB := BatTk.hdBFt … nBtS`, `fstHdr_SAt` (rest
+  `[]`), `hfB : nBtS + 1 ≤ f`, message conjuncts from `msgPass_S` (`iP = 0`, `iA = 1`, `lbl = keyBytes (some K_open)
+  ++ "b6b-native-rung-parent"`). `hMsg` is gone.
+* Remaining premises of `fstBatS_St` (all classified): run facts `T`, `hw`, `hW2`, `hsc`, `hnE` (handed by
+  `hcFirst_SX`); window pins `hwin`, `hhdF`, `hhdB`, `hrtF`, `hrtB`, roots `hcP`, `hcA` (facts of the pinned forest:
+  `CBFor2.chsW_hwin`, `rfl`, `ForestJT.stT_tower` / `stT_run` / `stT_plan` / `stT_anchor`); public constants `rA`, `rH`,
+  `hLa`, `hLh`, `hfB`; standing choices `h0`, `hs`, `hL`, `hhf`, `hL64`. Satisfiable: every run fact is given by an
+  accepting run (`hw`, `hW2` from `evFirstG`, `hsc` from `RDRc.runC_S`, `T` from `trGS_of`); the pins are `rfl` at
+  the reduction lane's family.
+
+### Item 3 (assembly): `hBatX` at S (`BatHbX.hBatX_S`). NO FINDING.
+
+* `hBatX_S`: `∀ G, RunAcc (aF (sES ..) Pr) … (aSg Pr) G → evFirstG (laterChainR lrV2) U cfg.key cfg.domain hs hL k.1
+  (jcAtH (jb4At cfg.key cfg.domain hs hL BW G k.1) (fHS cfg sJ) G) G → ¬ EvFirstAHS … G → FstBatS …` at
+  `fstBatS_St`'s objects: the trace by `BatXIn.trGS_of`, `hw` and `W2Good` from `evFirstG` (definitionally the block's),
+  the source from `RDRc.runC_S`; `pv`, `dfl` free (zero values; `FstBatS` hides them). `hcFirst_SX`'s `hBatX` is
+  `fun G hRA hev _ _ hnE => hBatX_S … G hRA hev hnE` at `Pr := aProj s0 A`, `Vi := viDS cfg`, `prt := pDS cfg`,
+  `Ics := icsDS hL20 cfg`.
+
+### Not done this session (status)
+
+* "J7 HCFIRST AT S READY": not posted. `hcFirst_SX` at S still needs `hbh` (`BindHdZ`) at the cut window `hdBFt`
+  (twin of `BatGd.bindHdZ_SA` through `BatTk.gdBS_St` / `fstHdr_SAt`, `Y := bindAb o ++ [.sq 156]`, `r := []`), and the
+  window bounds `hwB` / `hshB` at the cut (`BatTk.hshB_St` exists; `hwB`'s `IsLWinK2` at `hdBFt` to check with the
+  reduction lane's `gTSF` family), then the assembly at `rdS`.
+* `O : RedOq.J7OthQ`, `hcR..hcP`, `gT` for every `A`: not started this session.
+
+## Plan for the next session
+
+1. `bindHdZ_SAt` (hbh at the cut window) and `hwB` at `hdBFt` (or confirm the reduction lane's at `gTSF`).
+2. `hcFirst_St`: `BatXF.hcFirst_SX` at S's objects with `hBatX := hBatX_S`, `hbh := bindHdZ_SAt`, `RD := RedPn.rdS`;
+   post "J7 HCFIRST AT S READY" with the exact statement and the classified premise list.
+3. `O`, `hcR..hcP`, `gT` for every `A`.
