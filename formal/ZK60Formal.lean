@@ -2040,6 +2040,9 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedKs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedHk
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedD8
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSeal
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedG6
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedG9
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSl9
 import ZK60Formal.Lib.SegmentRun.JHonest.FreshSlotJ
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.WinSGnI
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWDryO
