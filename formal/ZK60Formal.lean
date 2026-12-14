@@ -2145,3 +2145,7 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SiteBlkCurJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumIOJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumBlkJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosRecordJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosTailJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosListS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosTermJ
