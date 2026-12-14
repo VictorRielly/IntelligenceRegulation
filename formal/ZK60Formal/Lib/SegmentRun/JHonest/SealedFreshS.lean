@@ -264,9 +264,9 @@ structure JConfigPins {Hdr PB Θ : Type} {R : ClassifyRunPublicP shieldS0} (cfg 
   load : ∀ k < blocks, ∃ pub, cfg.R₀.load k = some pub ∧ cfg.R₀.stageOk k pub = true
   layout : ∀ k < blocks, cfg.R₀.layoutOk k = true
   hV : R.inp.V = 131072
-  hInRow : cfg.P₀.inRow = 32 ∧ cfg.P₀.ioIn = 34 ∨ cfg.P₀.inRow = 34 ∧ cfg.P₀.ioIn = 32
-  hIoOut : cfg.P₀.ioOut = 32 ∧ cfg.P₀.ioIn = 34 ∨ cfg.P₀.ioOut = 34 ∧ cfg.P₀.ioIn = 32
-  hOutRow : cfg.P₀.ioOut = 32 ∧ cfg.P₀.outRow = 34 ∨ cfg.P₀.ioOut = 34 ∧ cfg.P₀.outRow = 32
+  hInRow : cfg.P₀.inRow = 128 ∧ cfg.P₀.ioIn = 130
+  hIoOut : cfg.P₀.ioOut = 128 ∧ cfg.P₀.ioIn = 130
+  hOutRow : cfg.P₀.ioOut = 128 ∧ cfg.P₀.outRow = 130
   hEmbFold : cfg.P₀.embeddingFold = embFoldL R.inp
 
 section Final
@@ -336,23 +336,27 @@ theorem oldT0_forces_eq {Hdr PB Θ : Type} {Lq : ℕ} {R : ClassifyRunPublicP sh
 
 /-! ## Non-vacuity -/
 
-/-- The row / IO-lane pins are satisfiable together. -/
-theorem pins_shape_inst : ∃ inRow ioIn ioOut outRow : ℕ,
-    (inRow = 32 ∧ ioIn = 34 ∨ inRow = 34 ∧ ioIn = 32) ∧ (ioOut = 32 ∧ ioIn = 34 ∨ ioOut = 34 ∧ ioIn = 32) ∧
-      (ioOut = 32 ∧ outRow = 34 ∨ ioOut = 34 ∧ outRow = 32) :=
-  ⟨32, 34, 32, 34, Or.inl ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩⟩
+/-- The deployed boundary mask rows (W16B1 narrow rows, FINDING CFG-1): `(in_row, io_in, io_out, out_row)`. -/
+def deployedRows : ℕ × ℕ × ℕ × ℕ := (128, 130, 128, 130)
 
-/-- Failure fixture: equal IO-lane widths are refused by the pins. -/
-theorem pins_shape_refuses : ¬ ((32 : ℕ) = 32 ∧ (32 : ℕ) = 34 ∨ (32 : ℕ) = 34 ∧ (32 : ℕ) = 32) := by decide
+/-- The three row pins of `JConfigPins` / `ShieldInstanceOk`, on numbers. -/
+def RowPins (f : ℕ × ℕ × ℕ × ℕ) : Prop :=
+  (f.1 = 128 ∧ f.2.1 = 130) ∧ (f.2.2.1 = 128 ∧ f.2.1 = 130) ∧ (f.2.2.1 = 128 ∧ f.2.2.2 = 130)
+
+/-- The pins hold at the deployed values. -/
+theorem rowPins_deployed : RowPins deployedRows := ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+
+/-- Failure fixture: the W16R2 pattern `(32, 34, 32, 34)` is refused by the pins. -/
+theorem rowPins_refuses_w16r2 : ¬ RowPins (32, 34, 32, 34) := fun h => by
+  have := h.1.1
+  omega
 
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := ℕ × ℕ × ℕ × ℕ
-  premises f := f = (32, 34, 32, 34)
-  honestAccepts f := (f.1 = 32 ∧ f.2.1 = 34 ∨ f.1 = 34 ∧ f.2.1 = 32) ∧
-    (f.2.2.1 = 32 ∧ f.2.1 = 34 ∨ f.2.2.1 = 34 ∧ f.2.1 = 32) ∧
-    (f.2.2.1 = 32 ∧ f.2.2.2 = 34 ∨ f.2.2.1 = 34 ∧ f.2.2.2 = 32)
+  premises f := f = deployedRows
+  honestAccepts f := RowPins f ∧ ¬ RowPins (32, 34, 32, 34)
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨(32, 34, 32, 34), rfl, Or.inl ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩⟩
+  ⟨deployedRows, rfl, rowPins_deployed, rowPins_refuses_w16r2⟩
 
 end ZK60.Lib.SegmentRun.JHonest.SealedFreshS

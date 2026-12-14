@@ -281,11 +281,17 @@ theorem rowOf_append_fixture :
       rowOf ([Fp2.one, Fp2.zero] ++ [Fp2.zero, Fp2.one]) 2 0 = [Fp2.one, Fp2.zero] := by
   constructor <;> rfl
 
+/-- Non-vacuity: the union of a one-row A table and a one-row H table (width two); row `1` is H's row and row `0` is
+A's; failure control: row `1` is not A's row. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ := rowOf ([Fp2.one, Fp2.zero] ++ [Fp2.zero, Fp2.one]) 2 1 = [Fp2.zero, Fp2.one]
+  Fixture := List Fp2 × List Fp2
+  premises p := p = ([Fp2.one, Fp2.zero], [Fp2.zero, Fp2.one])
+  honestAccepts p := (rowOf (p.1 ++ p.2) 2 1 = p.2 ∧ rowOf (p.1 ++ p.2) 2 0 = p.1) ∧ rowOf (p.1 ++ p.2) 2 1 ≠ p.1
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec := ⟨(), trivial, rowOf_append_fixture.1⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, rowOf_append_fixture, ?_⟩
+  show rowOf ([Fp2.one, Fp2.zero] ++ [Fp2.zero, Fp2.one]) 2 1 ≠ [Fp2.one, Fp2.zero]
+  rw [rowOf_append_fixture.1]
+  decide +kernel
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBlockCol

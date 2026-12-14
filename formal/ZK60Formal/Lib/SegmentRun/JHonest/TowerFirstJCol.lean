@@ -193,13 +193,18 @@ theorem firstSwitchOk_joint (key : Dig) :
   show FirstSwitchOk OutWire.shield3bOutJointGeo.src OutWire.shield3bOutJointGeo.later.w2
   exact ⟨rfl, by decide, by decide, by decide, by decide, by decide⟩
 
+/-- Non-vacuity: the first switch's geometry at J's joint shapes (zero key); failure control: the source shape is
+not a valid next rung (its role is not `.w2`). -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Dig
-  premises _ := True
+  premises key := key = List.Vector.replicate 32 0
   honestAccepts key :=
-    FirstSwitchOk (InstalledProducer.attachmentCfg key 21).geo.src (InstalledProducer.attachmentCfg key 21).geo.later.w2
+    FirstSwitchOk (InstalledProducer.attachmentCfg key 21).geo.src (InstalledProducer.attachmentCfg key 21).geo.later.w2 ∧
+    ¬ FirstSwitchOk (InstalledProducer.attachmentCfg key 21).geo.src (InstalledProducer.attachmentCfg key 21).geo.src
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, firstSwitchOk_joint _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, firstSwitchOk_joint _, fun h => absurd h.nxtRole ?_⟩
+  show ¬ OutWire.shield3bOutJointGeo.src.role = .w2
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerFirstJCol

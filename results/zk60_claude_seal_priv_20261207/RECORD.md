@@ -1045,3 +1045,110 @@ unchanged after it. Checks spriv-c180..c217 (scratch files outside the tree).
    (`shieldConfigR_hM`). Plus the two bridges named in the brief (`shieldConfigR {P with H}`, `Hdr` vs `Unit`).
    300-600 lines.
 5. Numeric total against `qp = 365,332,542`: NOT EVALUATED (the instance budget, item 3, is its last missing term).
+
+## 19. Session 14 (the receipt verifier's instance budget; the top level by queries)
+
+Main line already merged at the session start (`origin/perf/zk-batch-optimizations` up to date).
+
+### 19.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate | Commit |
+|---|---|---|---|---|
+| `QLVerifyC.lean` | 315 | **`decodeStage_slots`** (a stage segment the pure codec accepts has `nSlotsG s = (s.g.slots.zip s.g.terms).length` slots, through `rdStageBody`/`rdCore`/`rdSlots_ok`); `decJointInOC_slots`, `decJOutOC_slots`, **`decodeInOC_slots`**, **`decodeOutOC_slots`** (the shape facts `PIn`/`POut`, `AllRet` on every answer); **`vSourceClaims_len`** (twin of `openingInput_len`: `nT` values); `vDecFrameOC_bounded`; **`vCosts`**, **`vBoundedBy`**, **`verifyOC_bounded`**: `(verifyOC lo V Pb …).Bounded (acceptB (vCosts lo.bd V Pb ilr iq ielr ieq olr oq))` | spriv-g49 PASSED (AXIOMS OK) | `01a3c5fb7` (+ root `32e13dc4a`) |
+
+### 19.2 FINDING 9 (coordinator note): the 139 collision sites
+
+This model supplies no per-site freshness facts yet, for any site. The future per-site context computations for
+`squeezeFresh_of_oc` (J8's `SealedFreshGC.JDeployedSqueezeFreshSC`) cover the 139 sites (IN-C kind-1 `32772..32780`,
+OUT-C `24002..24131`) with no new argument: `CollFireJ.inCollAt`/`outCollAt` squeeze at `scChalTrAt … (slotT4 …) c.kb`,
+the same squeeze family as the existing sumcheck-round sites (`InstalledCover28InC.lean:202`), and their context
+`c.val cur.recs` is a pure function of the cursor's earlier records. No finding.
+
+### 19.3 The top level (`QLTop.lean`, draft, NOT gated)
+
+Draft at `the lane scratch directory `spriv/QLTop.lean`` (about 300 lines; the session scratchpad, outside the tree). Content:
+`publishOC` (`publish` by queries) with run and budget; the bridges `instS` (`{cfg.P₀ with verdict, tokenRoot}`),
+`instAt_eq`, `shieldConfigR_withH`, `shieldPublicR_vInst`, `epTable_hdr` (the Hdr-vs-Unit bridge: `shdP_epTable` does
+not read the header type) — all `rfl`, CHECKED (spriv-c223); `sampleS`, `pubS`, `tailOC`, **`pOC`** (classify; the
+plane's leaves and levels once by `planeTreeOC`; `clsStartOC`; `traceOC` with the plane levels as `lvTok`; `verifyOC`;
+`publishOC`) — CHECKED (c223); `fromAdm_withH` (abstract `P`, `rfl`), `smp_eq`, `rcpt_eq`, `trace_eq`, `pub_eq`,
+`verify_shield_run` (the receipt verifier at an ABSTRACT deployed instance), `tailOC_run`, **`pOC_run`** (= `hrun`),
+`tailB`, `tailOC_bounded`, **`pOC_bounded_of`** (`hbd` from `∀ s t, 2^12 + (9 + tailB R cfg s t) ≤ n`): NOT YET CHECKED.
+
+Check history: c224-c229. Lessons:
+* `show` of the release's unfolded `match` hit max recursion; `rfl` of the whole `receiptFromAdmissibleRC` equation
+  too. Split into small `rfl` lemmas over ABSTRACT `P` (`fromAdm_withH`), then `congrArg … |>.trans`.
+* `unfold receiptFromAdmissibleRC` then `rw` fails ("target not type-correct at implicit transparency"): rewrite
+  through `congrArg` instead.
+* Passing `jHMi`/`jHPi`/… at the CONCRETE instance (`pubS R cfg s t`) to `verifyOC_run` timed out at `whnf` (1.2M
+  heartbeats; with the final `rfl`, 32.7 GiB, guard-killed twice: c227, c229). Fix in the draft: `verify_shield_run`
+  over an abstract `P`, used by `publishOC_run`. Bisection pending (c230 was refused: disk 39.4 GiB < 40).
+* `split` on `pOC`'s `match hv : classifySpecP R tok` splits the left side only; the right side's match needs a second
+  `split` with the contradictory branches closed from the two `heq`s (the `pOC_run` proof is still to be written in
+  that form).
+
+### 19.4 Remaining work (status) and plan
+
+1. Instance budget: DONE (`QLVerifyC.verifyOC_bounded`, g49).
+2. Top level: `pOC` CHECKED; `pOC_run` (`hrun`) and `pOC_bounded_of` DRAFTED, NOT CHECKED (disk below 40 GiB from
+   about 17:35Z). Next: bisect the 32 GiB term (the `tailOC_run` some-branch `rfl` or the `hTok` `rfl`), finish `pOC_run`
+   with the double `split`, gate, post the statements for the b1 lane.
+3. Numeric total: NOT EVALUATED. `hbd` needs `∀ s t, 4096 + (9 + tailB R cfg s t) ≤ qp = 365,332,542`. `tailB` reads
+   `shieldConfigR lrV2 (instS cfg s)` (only `R`'s shape, the stage tag and keys: not `s.inRoot`, not `t`), so the plan is
+   a lemma `tailB R cfg s t = N` per component (`startB_eq`, `driveJB` at the exported rows, `acceptB (vCosts …)`)
+   by `simp only` over the budget definitions and the J constants, with `R`'s shape from `ShieldU1Run` where a layout
+   reads it; then `N ≤ qp` by `norm_num`.
+
+### 19.5 Unchecked drafts at the disk pause (coordinator's pause, 2026-12-07; nothing under `formal/`)
+
+In the lane scratch directory `spriv/` (session scratchpad), in this order:
+1. `QLTop.lean` (about 330 lines). Imports `QLVerifyC` (g49), `QLTrace`, `QLJInst` (all gated). Checked parts (c223):
+   sections 1-2 and the definitions of section 3 up to `pOC`. Unchecked, in dependency order: `verify_shield_run`
+   (needs `QLVerify.verifyOC_run`, `QLJInst.jH*`, `QLBlockB.jPkR_maskVerify`); `fromAdm_withH`; `smp_eq`; `rcpt_eq`
+   (`smp_eq`); `trace_eq`; `pub_eq`; `tailOC_run` (all of these, `QLTrace.traceOC_run`, `QLTokTree.planeTree_tokTable`,
+   `epTable_hdr`); `pOC_run` (`tailOC_run`, `planeTreeOC_root`, `clsStartOC_run`; its body is still the probe with
+   `sorry`: to be rewritten with the double `split` of 19.3); `tailB`, `tailOC_bounded` (`traceOC_bounded`,
+   `QLJInst.jRows`, `publishOC_bounded`, `verifyOC_bounded`); `pOC_bounded_of` (`tailOC_bounded`, `planeTreeOC_bounded`,
+   `clsStartOC_bounded`).
+2. `QLTopA.lean`: the bisection copy of `QLTop.lean` with `tailOC_run`'s body replaced by `sorry` (never commit). First
+   check on relaunch: if it stays below 32 GiB, the blowup is in `tailOC_run` (its `hTok` `rfl` or the final `rfl`).
+3. `rec17.md`, `rec18.md`, `rec19.md`: record drafts (already merged here).
+
+Plan on relaunch: (a) check `QLTopA`, then `QLTop` (bisect `tailOC_run` with `sorry` per step if needed); (b) gate
+`QLTop` as spriv-g50 and post `pOC`/`pOC_run`/`pOC_bounded_of` for the b1 lane; (c) item 5 (19.4.3).
+
+## 20. Session 20 (top-level `pOC`, `pOC_run`, exact numeric total, and `pOC_bounded`)
+
+### 20.1 Pieces gated this session (files under `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/`)
+
+| File | Lines | Content | Gate |
+|---|---|---|---|
+| `QLTop.lean` | 611 | `publishOC` (`publishOC_run`, `publishOC_bounded`); `@[irreducible]` wrappers `pPlaneOC` (`pPlaneOC_eq`, `pPlaneOC_bounded_at`) and `pTraceOC` (`pTraceOC_eq`, `pTraceOC_run`, `pTraceOC_bounded`); abstract bridges `instS`, `instAt_eq`, `shieldConfigR_withH`, `pbOf`, `shieldPublicR_vInst`, `topEpTable_hdr`, `tokShape_shieldConfigR`, `stageTag_shieldConfigR`, `fromAdmissible_token`, `jInstallFullSaltedDrawsS_token`, `verify_shield_run`, `topOptView`, `tailCont`, `shieldTraceRC_withH`; `sampleD`, `pubS`, `tailDOC`, `topTailOC`, **`pOC`**; `fromAdm_withH`, `smpD_eq`, `shieldReceiptRC_some`, `rcptD_eq`, `tailDOC_run`, `topTailOC_run`, **`pOC_run`** (`= hrun` at `jDeployedShieldProtocolS`); `tailB`, `tailDOC_bounded`, `topTailOC_bounded`, **`pOC_bounded_of`**. | `agy-priv-g1` PASSED (AXIOMS OK, 1,418 modules / 601 NV) |
+| `QLTopB.lean` | 577 | Constant block/stage parameter witnesses `cBlkGeom`, `cBlkP`, `cIncPub`, `cOutcPub`, `cIncV`, `cOutcV`, `cCfg`, `cPub`; `topBlk_cov`/`topBlk_geom`/`topBlk_draws`/`topBlk_endpointLogN`/`topJcSlotsB_congr`; `topIncLay_eq`/`topIncDraws_eq`/`topIncHeadDraws_eq`/`topOutcLay_eq`/`topOutcDraws_eq`; `startB_shield`, `inJB_shield`, `blkJB_shield`, `outJB_shield`, `driveJB_shield`, `acceptB_shield`, **`tailB_eq`** (`tailB R cfg s t = tailBConst`); exact numeric equalities `startB_const_eq` (`2,097,152`), `inJB_const_eq` (`104,952`), `blkJB_const_eq` (`9,368,081`), `outJB_const_eq` (`822,928`), `driveJB_const_eq` (`244,497,986`), `blockB_const_eq` (`44,102`), `acceptB_const_eq` (`1,217,439`), `tailBConst_eq` (`247,812,577`), **`total_const_eq`** (`247,816,682`), **`total_const_le`** (`247,816,682 ≤ jZKShape.qp = 365,332,542`, headroom `117,515,860`), and **`pOC_bounded`** (`= hbd` at `jZKShape.qp`). | `agy-priv-g1` PASSED (AXIOMS OK, 1,418 modules / 601 NV) |
+
+### 20.2 Engineering notes (OOM / `whnf` resolution)
+
+1. **`cases P; rfl` on abstract `ShieldInstance`:** `fromAdm_withH`, `shieldConfigR_withH`, `shieldPublicR_vInst`,
+   `shieldTraceRC_withH`, and `tailAbs_run` keep `P : ShieldInstance` abstract and split `cases P` before comparing
+   `{ P with H := h }` terms, preventing the kernel from unfolding `shieldConfigR` across 26 blocks (32.7 GiB → 4.1 GiB).
+2. **`@[irreducible]` wrappers `pPlaneOC` and `pTraceOC`:** `OC.Bounded` is structurally recursive on `OC`; wrapping
+   `planeTreeOC` (2,048 leaves) and `traceOC` (`PreparedPairSource.filled`, 524,180 words) behind `@[irreducible]` defs
+   with `_eq`/`_run`/`_bounded` lemmas and a shared `tailCont` / `topOptView` keeps `QLTop.lean` at 3s / 4.08 GiB.
+3. **Exact numeric budget (`QLTopB.lean`):** `topIncLay_eq`/`topOutcLay_eq` reuse `shdP_incPub_logs`/`shdP_outcPub_logs`
+   instead of unfolding `clog2` during `whnf`, and `driveB_sum` keeps `inB`/`blkB`/`outB` abstract before rewriting the
+   exact `decide` counts (9s / 4.16 GiB). Total `pOC` query count: `4,096 + 9 + 2,097,152 + 104,952 + 26 * 9,368,081 + 822,928 + 1,217,439 = 247,816,682 ≤ 365,332,542 = jZKShape.qp`.
+
+### 20.3 Gate outputs
+
+- `agy-priv-g1`: `zk lean: PASSED` (1,418 source modules, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5 corpus checks, 601 NV witnesses; `zk_agy-priv-g1.out` SHA-256 `dd34a1a4e8bf73dfeecf75cf8d957510eec2c4f258d1f48823a67028e96c0776`).
+- `agy-priv-g2` (root imports `629b311eb`): `zk lean: PASSED` (1,418 source modules, 4,799 build jobs, AXIOMS OK 1,333 modules / 49,062 declarations + J4/J5, 601 NV witnesses; `zk_agy-priv-g2.out` SHA-256 `e2ebb0796dfe6fe6d2ebe1f840b11b0f7d4b10880f963e08f06e82910280aa7d`).
+- File SHA-256s: `QLTop.lean` `d7e5a98ce22ecc1d4f8ccd27d0cdfa6585553835e97597a13c56d64260d6e884`, `QLTopB.lean` `8ee43c621ef92e327d11097759744b137c23588a9291833d5740d42b7ed7d752`.
+
+## 21. Session 21 (deployed `JDeployedConfigS` inhabitant at J v2 constants)
+
+| File | Lines | Content | Gate |
+|---|---|---|---|
+| `DeployedV2Inst.lean` | 403 | `jV2Keys_match_export` (all 40 32-byte keys in `DeployedV2Keys` equal `JDeployedConstsJ` by `decide`); concrete `jBaseEntry`, `jPublicRunData`, `jDeployedHdrW`, `jShieldInstance`, non-vacuous `jLocalReadyAt` (`ready := fun _ _ => True`), and **`jDeployedConfigS R : JDeployedConfigS Unit Dig Unit R`** for any `R : ClassifyRunPublicP shieldS0`; full pin proofs (`jDeployedConfigS_keySep`, `_dom`, `_hdr`, `_entryFlags`, `_rowPins` `(128,130,128,130)`, `_runDataPins` across all 26 blocks, `_embFold`, `_localReady_true`); concrete valid `jZeroRun` + **`jDeployedConfigS_inhabited`** (`∃ R, ShieldU1Run R ∧ R.Valid ∧ R.inp.V = 131072 ∧ Nonempty (JDeployedConfigS Unit Dig Unit R)`); `jDeployedConfigS_pOC_exercise` exercising `QLTop.pOC`/`pOC_run`/`QLTopB.pOC_bounded` on `jDeployedConfigS jZeroRun` with discriminating failure controls (`stageOk 0 zeroDig = false`, legacy tag fails `KeySep`, 1-below-exact cap `247,816,681` fails). | `agy-priv-g3` PASSED (1,419 source modules, 602 NV, AXIOMS OK 1,334 modules / 49,100 decls + J4/J5; `zk_agy-priv-g3.out` SHA-256 `253e479249976e6f12f50a619aa0db07cc2479c8556255e9cc7779614fad7ec3`; file SHA-256 `d1b8ef9471f8082a0a5216029ec381e9203c776afcae97d75b3f9d2a9c0481d9`) |
+
+
+
