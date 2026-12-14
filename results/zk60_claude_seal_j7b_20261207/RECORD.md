@@ -1805,3 +1805,66 @@ premise). Item 3 is new work, several sessions; split it:
 5. The five window fields at `ApSE2` / `gBJSS` at the PIN for `RedD8.ksSUV8` from `SBLwG.hcLater_jBSPG` (needs its
    own `hF`: same provider as 3, block twin), `SBFm.hcM_SS`, `SBIc.hcSc_SS`, `SBFl.hcRel_SS`/`hcLk_SS` with J7's
    `BatWB.hwM_BJ`, `BatWX.hwSc_BJS`, `hwRel_BJS`, `hwLk_BJS`.
+
+## Session 30 (2026-12-14)
+
+No new gated work on `claude/seal-red`, `claude/seal-j7c`, `claude/seal-j7`, `claude/seal-j8` or the main line since
+session 29 (nothing to merge). The session was stopped once by a process restart; it resumed from the untracked drafts.
+
+### Item 1, part 1 done: `LaterFirstVals` from an accepted first rung (`SBFv`, gate sj7b-g64)
+
+* `foldRounds_pt_len` (the fold point gains one coordinate per round), `mapM_fstK`, **`srcColsR_fst`** (accepted
+  source columns' generators sit at the drawn positions);
+* **`lfv_of_bat`** (generic in `J`, the shapes, the reader `tsOf`): `ε` on `T`, the fold, the position draw, generators
+  at the positions and an accepted `firstBatchW` give a `LaterFirstVals` record whose fields ARE those values (20
+  field equations returned);
+* **`lfv_fjR`** (census): an accepting `firstJointR lr (liftH G) tags (attachmentCfg kJoint nttLog) ..` gives a
+  `LaterFirstVals J nttLog sJ sJ.maskWords tsOf s2J L b2 G` for every `J` with `J.kr = sJ.rowVars`, `J.t = sJ.checks`,
+  `J.h = sJ.codeLog` (all `rfl` at `SBHrC.jfJC .. sJ .. sJ.rowVars ..`) and the reader fact `hR` (at the statement
+  `xθ`, `tsOf` returns the run's `claimBatch` terms); it names `T` (child after the fold-target and mask-sum absorbs),
+  `rounds = fr.fold.rounds`, `x0`, `tw` (the W2 root absorb), the source columns, `t5 = jointT3 ..`, the census BAT
+  label, `z = true`, `xθ`, and the three read messages `fpB [maskSum]`, `fr.nextRoot.toList`,
+  `scalar,ordered-source-and-u` (exactly `SBHrC.fL_readAll_JC`'s, so `hrd` can be stated at them).
+
+### Item 1, part 2 (core) done: the window chain's reading is the recorded trace (`SBTc`, gate sj7b-g65)
+
+* `liftN_of_items`; **`forest_trace`**: at a root whose start is `(key, startMsg domain)`, the forest chain over items
+  whose nest items are `(opItems 0 ops).map (NIt.std key)`, read through `toTFK`, IS `opTrace (liftH G) (Tr.newKeyed
+  (liftH G) domain key) ops` read through `keyE key off` (`LaterChainFactsG.hτC` for every recorded operation list);
+  **`forest_trace_split`** (cut at an operation prefix, `hτR`'s shape). At the census the item premise is
+  `SBPe.hdC_items` and the root is `SBNs.stC`.
+
+Design notes (no finding):
+* The census reader `tsL := SBXn.tsLC (A.bind (RbC2 ..)) (forestC ..) sJ pA` (oRd over the prover AND the recording
+  pass, as `SBXr` fixed): on hFCen's log `(advF A).runLog ++ RbC2 log ++ forest log`, `proverLog` is the whole
+  `A.bind RbC2` log (`proverLog_runLog`), which holds the verifier's bind chain; `cutAt` stops at the anchor's first
+  absorb. If the prover absorbed the anchor before asking the bind chain's last squeeze, that squeeze is a fresh query
+  whose answer the prover named: `PredWR'`, inside `XcZ2`. Outside `XcZ2` the chain is in the cut and
+  `FirstJointJCov.traceBindFromOuterAnchor_of_chain` gives `ancTs = some ts` (the reader fact `hR` of `lfv_fjR`).
+* Bridge from hFCen's pure values to the recording record (`SBZc.cenOps_Zc`'s `b2, pt2, gens2, ..`): `hPreM` (P2 at
+  S returns `(T.tr2, T.root, T.wc, fr, tail)`, `SBCoT.hPreM2S`), `FirstJointJCov.bindJointOC_run`,
+  `SBFjT.firstJointOCAT_fst` + `CenFjOCSJ.firstJointOCA_run` (AuContract), and at S's leaf authenticator `SBAuS.laterChainA_run` (`(prj (jcLaterChainOCT (auLeaf lo.oc) ..)).run G
+  = laterChainR lr (liftH G) ..`), `SBAuS.prj_replayA`, `prj_verifyBaseA`. Every piece of the bridge exists.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `00d18c5bd` | `JRunSoundClosure/SBFv.lean` | sj7b-g64 PASSED (AXIOMS OK, NONVACUITY OK; also built root `2e5b6bcca` (SBWs)) | `0f067a4b053401d05d7240d7a6526c45732a837c99450e034ca8eca9ab349582` |
+| `bf27e918c` | root import of SBFv | built in sj7b-g65 | |
+| `a9ce3642c` | `JRunSoundClosure/SBTc.lean` | sj7b-g65 PASSED (AXIOMS OK, NONVACUITY OK) | `ed1e2de85aa4b2b273548c7bbd7809fab4b70110a84df6ffbdd906ffcb85eea5` |
+| `a70c7ae71` | root import of SBTc | builds in the next gate (sj7b-g66) | |
+
+## Plan for the next session (the provider, continued)
+
+1. **Bridge** (`SBBr2`-style, new file): on hFCen's premises at S, `(RbC2 .. (A.run G)).run G = (A.run G, some (dropT x,
+   some (trial, child, ws)), (jVerT ..).run G)` with `((jVerT ..).run G).1 = some terminal`, and `cenOps_Zc`'s record
+   values equal hFCen's (`b2`, `b3`, `bB`, `ptarget2/3`, `gens2/3` from `PinR` by determinism of the replays).
+2. **`LaterChainFactsG` at the census**: `offK := fun _ => 0`, `kk := some kJ`, `pre` = child ++ first rung trace
+   (`SBTc.forest_trace_split` at `Zc`'s operations, `SBPe.hdC_items` + `SBGd.hdCen_acc`), `K2/K3/KB` the rung traces
+   (`b2.tr` = the transcript after the first rung: `firstBatchW_eq`'s `t5`), `hok2/3/B` from `SBZc.stpOK_Zc`
+   (`stpOK_right`), `ha2..haP` from `SBZo`, `hpre` (`tRem` of whole steps), `hrd` by `SBHrC.fL_readAll_JC` at
+   `SBFv.lfv_fjR`'s named fields, `hcx` by `SBXn.childXH_some`, `hgd` (fits of the first `a2 - 1` items, `RlF`).
+3. **Reader fact `hR`** at `tsL := SBXn.tsLC (A.bind RbC2) ..`: `traceBindFromOuterAnchor_of_chain` on the cut log
+   outside `PredWR'` / with `NoCollL` (design note above).
+4. **`LaterRootQueriesS`** at `Vx := SBVl.VL .. ∘ tl`, readers `rW .. rMf` off the frames (the joint wire's tail; the
+   twin of `SBVl.rawTower` for the joint proof inside the last frame), `SBVl.VL_q2/q3/qd/qm`.
+5. `hFCen` = the three, co at S, post "J7b CO AT S"; then the block instance and the five window fields.
