@@ -3550,3 +3550,112 @@ Hazards met (for the rules file):
 - Session 47: `4ea567025` + `b65c4571f` (sj8-g119); `5c5cb9869` + `c9d00c44d` (sj8-g120); `eaff7e34a` + `00e5ec296`
   (sj8-g121); `60d9a0f2c` (sj8-g122) + root import line (builds at the next gate, sj8-g123).
 - No FINDING this session; nothing FOR VICTOR.
+
+## Session 48
+
+Rulings in force (coordinator, 2026-12-08): discharge `JDeployedSqueezeFreshSR` via FreshLogJ; public pins are
+configuration facts (the domain pin, `cfg.key.isSome`); completeness `≤ 2^-40`. Main line merged at start (already up
+to date).
+
+### Item 1 (brief): the OUT-C and block cursor anchors, kinds 2 and 4 (gate sj8-g123)
+
+sj8-g123 PASSED (1,862 source modules, AXIOMS OK 1,778 / 58,664, NONVACUITY OK 1,045; zk_sj8-g123.out SHA-256
+`85b08a8b1e2830cb…`; also built root `586fe53b3`): `7d89bd955` + root `e5beb4b89`; `git diff` empty.
+
+* `SiteOutCurJ`: `outHeadAt`, `outCurAt` (`outSlotCurR_eq`, `rfl`); **`outCurOC`** (trees, `outcHeadOps`, two draws,
+  `H` tree, `absorb_root(H)`, `slotCurOC` through `outLoopOC`), **`outCurOC_run`** (`algorithmsR_outc` for the roots,
+  `dsimp` with `algOut_withH` / `algOutSlot_withH` for the output record and slot data: a `rw` of the output record
+  failed with a motive error because the slot data's type depends on it), **`disc_outCurOC`**, `outCurOC_key`,
+  `outCurOC_bounded`, `outcSB_shield` (`≤ 822,928`), **`outCurB_le`** (slots `≤ 8`), `outCurB_step`; S layer;
+  **`outC4SiteOk`** (23 `outcNzList` entries, padding via `SiteNoneJ`), **`outC2SiteOk`** (8 sites).
+* `SiteBlkCurJ`: `blkCurAt` (`blkSlotCurR_eq`); `blkD` (the block slot data written without the hash), `midP`
+  (`((cfgAlgsRC lrV2 P).middle k).P = (shieldConfigR lrV2 P).middle k` by `dsimp [algorithmsR, bvR_P]`);
+  **`blkCurOC`** (`nwCommitAOC`, mask tree, `jStageOps ++ jRootOpsA`, three squeezes, `nwCommitHOC`, `jRootOpsH`,
+  `slotCurOC` through `blkLoopOC`), returning `(β, γ, α)`; **`blkCurOC_run`** (`jHdr_sq`, `jBga_sq`,
+  `jRootOpsA_core`/`jRootOpsH_core` normal forms, `dsimp [algorithmsR, bvR_*]`), **`disc_blkCurOC`**, `blkCurOC_key`,
+  `blkCurOC_bounded`, `blkSlots` (`23`), **`blkCurB_le`** (`≤ 9,368,081`), `blkCurB_step`; S layer;
+  **`blkC4SiteOk`** (16 `blkU1NzList` entries + padding), **`blkC2SiteOk`** (23 sites), every block.
+
+Hazard met (for the rules file): an `rfl` lemma `(algorithmsR lrV2 {C with H := h} ..).blockSlot = (algorithmsR lrV2 C
+..).blockSlot` (and `.middle k).P = C.middle k` beside it) ran the single-file check to the 32 GiB cap: the two sides'
+types differ through `blockVerifierR h` vs `blockVerifierR C.H`. Fix: write the slot data without the hash (`blkD`)
+and normalize the extractor side by `dsimp only [LeafRuleRun.algorithmsR, bvR_P]` (also `unfold` order matters:
+unfold `blkStartR` BEFORE `blkBgaR`, or the `blkBgaR` inside `blkStartR` stays folded).
+
+### Item 2 (brief): kind 3 at all three stages (gate sj8-g124)
+
+sj8-g124 PASSED (1,865 source modules, AXIOMS OK 1,781 / 58,718, NONVACUITY OK 1,048; SHA-256 `0af55ff4925b8af8…`;
+also built root `e5beb4b89`): `0e21e5e43` + root `c4dc85c50` (next gate); `git diff` empty.
+
+* `SiteSumJ` (generic): **`scPreOC n p t j`** (the prover's first `j` rounds, then the absorb of round `j`; the
+  prover's full slot would ask rounds past the site), **`scPreOC_run`** (= `scChalTrAt` over `scProve`'s rounds),
+  **`discX_scPreOC`** (exactly `j` squeezes), `scPreOC_bounded` (`2 n`), `scChalTrAt_key`; **`scSiteAt`** (the
+  extractors' body), **`scSiteOC`** (draws, `define`, `pb-slot`, CFS squeeze, `pb-scalar`, `scPreOC`) with
+  **`scSiteOC_run`**, **`disc_scSiteOC`** (exact), `scSiteOC_key`, **`scSiteOC_bounded`** (one slot's `jStPB`);
+  `pairE_unitDeg`.
+* `SiteSumIOJ`: `inSD`, `outSD`, `inC3At`, `outC3At`, **`pairE_inC3`**, **`pairE_outC3`**, `inCurB_step3`,
+  `outCurB_step3`, `jStPB_ctx` (an IN-C slot's budget does not read the head draws), `map_deg`; **`inC3SiteOk`**
+  (144 sites + padding), **`outC3SiteOk`** (144 + padding).
+* `SiteSumBlkJ`: `blkSD`, `blkC3At`, **`pairE_blkC3`** (extractor normalized by `dsimp [algorithmsR, bvR_P]` at ONE
+  instance, no cross-hash `rfl`), `blkCurB_step3`; **`blkC3SiteOk`** (138 + padding), every block.
+
+Hazard met: in a run lemma closing by `rfl` after `cases` on a sub-term, the pair side keeps `dSampleS`, which is NOT
+cheaply defeq to `sampleD … (jInstallFullSaltedDrawsS dBase cs)` (`dSampleS_eq` is a theorem): `rw [dSampleS_eq]`
+before the final `rfl`; and `cases scSiteAt _ …` generalizes only the syntactic occurrence (use a map lemma instead).
+
+### FINDING J8-coll1 (posted 18:22Z; FOR THE COORDINATOR; constant unchanged under option (a))
+
+The 9 IN-C and 130 OUT-C collision sites (`InCollRJ.inCollAtR`, `OutCollRJ.outCollAtR`) name a pair only when the WHOLE
+slot `c.jb` succeeds (`OwnedSchedule.advance … = .ok (sp, _)`). The site is round `c.kb < m`; `slotProve` then refuses
+if any later `ρ` (rounds `≥ m`) is `0` or `1`, which reads squeezes AFTER the site. So (i) no model has
+`run = pairE` with its log below the site counter (`SiteTailJ.squeezeFreshSR_of_disc`), and (ii) `ReprogInvariant`
+fails at those sites: reprogramming the oracle at the site point changes every later challenge, so for a suitable
+oracle the slot then refuses and the context becomes `none`; `JDeployedSqueezeFreshSR` with empty `Coll` is false
+there. Options: **(a) recommended**: prefix twins of the two collision extractors (cursor at `c.jb`, `define`, the
+honest `slotSP` rounds up to `c.kb` via the gated `SiteSumJ.scSiteAt`, same bad set `{c.val cur.recs}`); prove "old
+pair `= some p` → new pair `= some p`" (an accepted `advance` produces `slotSP`), so every old firing is a new firing,
+the cover theorems transfer, counts and per-site bounds (`kPer 1`) are unchanged, completeness stays `≤ 2^-40`; the
+completeness assembly uses the twin family. (b) put the post-site slot failure into `Coll`: unbounded, rejected. (c)
+weaken the privacy lane's `ReprogInvariant`: changes another lane's interface. Note also: the collision extractors'
+cursor uses `s.prepared`, the slot sites' `st.owner.sourceSeal.prepared` (the twin should use the honest run's).
+
+### Twin-line count
+
+| Session | Files | Lines | Running total |
+|---|---|---|---|
+| 48 | `SiteOutCurJ` (472), `SiteBlkCurJ` (508), `SiteSumJ` (225), `SiteSumIOJ` (368), `SiteSumBlkJ` (219) | 1,792 freshness | 9,470 freshness |
+
+### Site status after session 48 (`SiteOkS` per site)
+
+| Cursor / kind | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| IN-C | open (3) | open (32,772); 9 coll. FINDING J8-coll1; padding done | **done** (4) | **done** (144 + padding) | **done** (146) | **done** (13) | (none) |
+| block `k` | (none) | (none) | **done** (23) | **done** (138 + padding) | **done** (16 + padding) | **done** (α + 3 padding) | **done** (padding) |
+| OUT-C | open (2) | open (24,002); 130 coll. FINDING J8-coll1; padding done | **done** (8) | **done** (144 + padding) | **done** (23 + padding) | **done** (24) | (none) |
+
+### What remains for "J8 COMPLETENESS DONE"
+
+1. **Opening anchors** (IN-C kinds 0, 1 `< 32772`; OUT-C kinds 0, 1 `< 24002`). Checked: every one reads only a prefix
+   (the mask prover and check from the slot-4 / slot-8 cursor, then the `A` PCS prover and check, then `H`), so the
+   approach of `SiteInCurJ` applies: core model `cursor → M tree → QLMask.maskProveOC (fork, FreshIncJ.discU_maskProveOC)
+   → QLMaskV.maskFieldOC (exact, discX_maskFieldOC)` = `afterM`, then `A` tree → `QLOpenAH.pcsStoredOC` (fork,
+   `discU_pcsStoredOC`, with `stored_eq` and the S facts `FreshIncSJ.incCfgR_facts` / `fromAdm_rows`) →
+   `QLEpV.pcsAtOC` (exact, `discX_pcsAtOC`) = `afterA`, then `H` = `afterH`; run via `maskFromR_ok`,
+   `pcsStoredOC_run`, `QLJInst.jHMi/jHPi/jHMo/jHPo`. Step bound problem: 8 sites draw `nA + prox (+ 1)` or
+   `nH + prox` from the anchor (IN-C kind 1 indices 16384, 32769, kind 0 indices 0, 1; OUT-C kind 1 indices 12000,
+   24001, kind 0 indices 0, 1), and `siteOk_siteS` needs the step bounded; `nA = r1.acc.claims.a.length` needs a bound
+   at S: each accepted slot adds at most `#priv tabs = slotTerms P s` claims (`ExecBlockVerify.slotClaims`,
+   `slotDefChecks`), so a lemma chain `slotClaims` → `slotProve` → `jStSlotProve`/owned → `advance` →
+   `proveSlotCursor` gives `nA, nH ≤ Σ slotTerms` (estimate 250-400 lines); all other opening sites have bounded steps.
+   Estimate 900-1,500 lines in all.
+2. **Collision sites**: on the coordinator's ruling on FINDING J8-coll1 (option (a): about 300-500 lines).
+3. **Item 5**: one `∀ c kind idx, ∃ M, SiteOkS …` by cases (`SiteNoneJ`, the per-kind lemmas of sessions 46-48),
+   `squeezeFreshSR_of_siteOk`, restate `jDeployedSV_completeJ`; premise list, satisfiability at `jDeployedConfigS` /
+   `admRunS`, NV, `≤ 2^-40`.
+
+### Plan (after session 48)
+
+1. "What remains" items 1-3 in order (item 2 after the ruling). "J8 COMPLETENESS DONE" is not posted.
+
+- Session 48: `7d89bd955` + `e5beb4b89` (sj8-g123); `0e21e5e43` (sj8-g124) + root `c4dc85c50` (next gate).
+- FINDING J8-coll1 (coordinator); nothing FOR VICTOR (the constant is unchanged under the recommended option).
