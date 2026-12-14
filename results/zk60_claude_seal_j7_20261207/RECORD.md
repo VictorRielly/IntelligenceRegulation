@@ -3617,3 +3617,82 @@ code and caps posted; the `.later` heads/`sHd`/`a2` asked of the census lane).
    (gBF .. gT) hi) = chs₀` (roots and heads do not read the listing; `cases w <;> rfl` per kind). Then `hwT` / `hwB`
    from `hwT_F` / `hwB_F` and `hcFirst_St` at O's objects.
 2. `O : J7OthQ` from the gated `_WS` lemmas; `hcR..hcP` (`rfl` at the roots `JRootT.*`).
+
+## Session 58
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `afcff051d` (SBLc sj7b-g67, SBTb sj7b-g68), merge `b85b5b1e8`, no
+conflict; `sol/seal-pos` @ `2f3ff16f2` (the block later reader, ssp-g8, coordinator-reviewed PASS), merge
+`ce576a6d2` (root import conflict resolved keeping both sides, no duplicates). `claude/seal-red`, `claude/seal-j7c`,
+the main line: nothing new.
+
+Rulings in force: `f := 40989`, `B := 2^21` (the first rung's MCA bad count as `BatSW.errR_jfJLG_le` reads it,
+`2^codeLog`, against `capB .first = 2^21 + 1`), the block `.later` reader from the position lane.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `fe0811641` | `JRunSoundClosure/BatGT.lean`, `BatHcO.lean` | sj7-g115 PASSED (2,265 source modules; AXIOMS OK 2,181 modules / 64,650 decls; NONVACUITY OK 1,448; also built root `46e110330`) | `ee4c18f7d6750f35617cc485f20daa82cd33613a4c45621c788b4075011f522b` |
+| `aa08a4ecc` | root import of BatGT, BatHcO | built by sj7-g116 | |
+| `faf2cf0cd` | `JRunSoundClosure/BatGTL.lean`, `BatOth.lean`, `BatKs.lean` | sj7-g116 PASSED (2,275 source modules; AXIOMS OK 2,191 modules / 64,803 decls; NONVACUITY OK 1,458; also built root `aa08a4ecc` and the merged position-lane files) | `773dedbe751cb5a86368e210c40b4115fa404d5456525818df91028c1bd4c95c` |
+| `bc8df504c` | root import of BatGTL, BatOth, BatKs | built by sj7-g117 | |
+| `6e16f0c7b` | `JRunSoundClosure/BatRtS.lean` | sj7-g117 PASSED (2,276 source modules; AXIOMS OK 2,192 modules / 64,806 decls; NONVACUITY OK 1,459; also built root `bc8df504c`) | `2747bef2bcdf733f36e0fd5981e589f6d8ba6b7c7e8ac1f4c2130231be4f977f` |
+| `c09dd6175` | root import of BatRtS | builds in the next gate | |
+
+### Item 1 DONE: `gT` at the final family without a circular listing (`BatGT`). NO FINDING.
+
+* **`gTFin wL`** := `gTfam wL (runS ..)`: `BatHdS.gTSF` at S's actual objects (`O`'s `b4SSw ..`, `RedPn.rdS`,
+  `jSegS .. (cntBS cfg k) 69 551`, `cxSR`, `524150`, `B = 2^21`, `2502 / 2604 / 256`, W2 at `laterV2.w2`, `iP = 0`,
+  `iA = 1`, `f = 40989`, `lbl = keyBytes (some P₀.blockKey) ++ "b6b-native-rung-parent"`, `aT = 10`, `a₃S`, roots
+  `.tower` / `.run`, caps `capB .first · uJ`, `capB .bind · uJ`, `sHd = sEnt = 1`, `sHdBS`, `hdwF`, `BatTk.hdBFt ..
+  nBtS`). The `.first` window reads `runS` = the window run at the listing `chsF` = `chsW (wdJT gSF (gBF .. (gTfam wL
+  (OC.ret ()))))` (placeholder run).
+* **`chsW_gTFin`**: `chsW (bndW (wdJT gSF (gBF .. gTFin)) ub) = chsF` for every `ub` (generic `chsW_bndW_congr`;
+  `gBF_rh`: the block family reads `gT` only on the tower kinds; `gTfam_rh`: roots and heads do not read the run).
+* **`hfB_S`**: `nBtS k + 1 ≤ 40989` (`nBtS k = 2163 + 1553·k`).
+* Generic **`isLWin_chs`**: a first-rung window pin moves along an equation of listings (used instead of `rw`, which
+  works at instances transparency and would not see through `(cfg.pubAt sJ).blockKey = P₀.blockKey`).
+
+### Items 2-3 DONE: `hwT` / `hwB` at the final family, `O.hcFirst` in `ks9`'s exact form (`BatHcO`). NO FINDING.
+
+* **`hcFirst_O`**: `BatHcF.hcFirst_St` at `Wd := wdJT gSF (gBF .. gTFin)`, `ub := ubJ hiSJ`, the final pass
+  `vOCSE2 .. NRS P₀.blockKey NRS towerDom anchorDom planDom`, `d0 := SBHs2.d0F b0`, side family `SWDry.XwFin`, every
+  adversary; `hwT` by `BatHdS.hwT_F` (`rfl`) through `isLWin_chs (chsW_gTFin ..)`, `hwB` by `hwB_F` (`rfl`), roots by
+  `rfl`. So `hcFirst_St`'s window pins ARE satisfiable: they hold at the family the final theorem uses. Remaining
+  premises: public pins (`hdom`, `hp`, `hL64`, `h64`, `hU`, `hK`, `h0`) and `wL`.
+
+### Item 3 (assembly): `gT` with the `.later` reader, `O` split, the `ks9` plug (`BatGTL`, `BatOth`, `BatKs`).
+
+* **`BatGTL.wLS csL skL k`**: `wK2 .tower (some P₀.blockKey) offS WfS (csL k) (skL k) (capB .later · uJ) 584
+  (1203 − 1) (SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k)`; **`gTL`** = `gTFin (wLS ..)`; `hhd_L`, `hfirst_L` (`rfl`),
+  **`hBT_L`** (the position lane's `SolLatHeadsS.hBT_E` closes at `gTL`), `hwLr_L`, **`hwL_F`** (block `k`'s
+  `.later` window of the final family is `IsLWinK2` at the tower root with state `csL k`: the census lane's `hwin`
+  shape). `csL`/`skL` (the later cover's `ljCsF` state and skeleton at S) stay NAMED: nothing in `hcFirst`, the
+  listing or `hBT` reads them; the census lane's later cover fixes them.
+* **`BatOth.J7OthR`** (O's sixteen remaining fields `hroot he hdis hround hstab hℓ eFst eLat heFst heLat bR hRw hRbud
+  hTwF hTwL hcovL` at named roots and rung data) and **`J7OthR.toQ`** (supplies `cR cT cA cP`, separations, `iP iA f
+  lbl`, `hwin`, `hcFirst`).
+* **`BatKs.ksJ7`** / **`ksSUVJ7`**: `RedG9.ks9` at `d0 := d0F b0` with `gT := gTL`, `O := J7OthR.toQ .run .tower 0 1
+  40989 lbl (OR ..) .anchor .plan (decide ×5) (chsW_hwin _) (hcFirst_O ..)`, `hcR..hcP := rfl`. New binders: `csL`,
+  `skL`, `OR`. Axioms: only the three.
+
+### Item 4 (part of `OR`): `hroot` at S (`BatRtS.hroot_S`). NO FINDING.
+
+Every window of `wdB gSF (gBF .. gTL) hi` (any `hi`) sits on `rtJ .run .tower` (component by component, `rfl`).
+
+Posted on the log: the gated pieces (g115), then "J7 gT / O / hcR..hcP FOR THE REDUCTION LANE" (g116) with names,
+files and the remaining binders.
+
+### Not done this session (status)
+
+* `OR`'s fields other than `hroot` (`he hdis hround hstab hℓ eFst eLat heFst heLat bR hRw hRbud hTwF hTwL hcovL`):
+  open; `BatWS`'s `_WS` lemmas give them from the components' `WinOK` (`hSok`, `hBok`, `hnb`), ranges, `EPot`,
+  `RungTr`, and the replay budgets.
+* `csL` / `skL`: the census lane's (its later cover's `ljCsF` at S); plug when posted (`hwL_F` is their `hwin`).
+* `hBT`: `BatGTL.hBT_L` is at `vOCSE`; the reduction lane matches it to `ks9`'s `hBT` binder.
+
+## Plan for the next session
+
+1. A `J7OthR` twin without `hroot` (supply `hroot_S` in `toQ`), then `hRbud` (`bRJ NdI NdO`, `BatWS.hRbud_WS`),
+   `hRw` (`hRw_WS`, `EPot` per component), `he` / `hround` / `hstab` (`wdS_ok`: the components' `WinOK`; tower kinds
+   from `BatSW.winOK_ctJS` / `winOK_bindVS`), `hdis` (`hdis_WS` at `loSJ` / `hiSJ`), `hℓ` (heads bound `NRS`),
+   `hcovL` (`hcovL_WS`, `RungTr`), `eFst` / `eLat` / `heFst` / `heLat` / `hTwF` / `hTwL`.
+2. Plug the census lane's `csL` / `skL` into `ksJ7` when posted.
