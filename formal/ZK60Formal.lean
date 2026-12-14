@@ -1828,3 +1828,4 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSelect
 import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenExtract
 import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenZero
 import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSite
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
