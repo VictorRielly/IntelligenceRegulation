@@ -100,3 +100,40 @@ Final source hashes:
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTermJ.lean`: `ec46743424a81452dfcfaed66c1a8a3f252d1da655d9357357b37f0c3ead336c`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
+
+## Stage-window prefix and item-cap fields at the final family
+
+`claude/seal-red` at `777305035` is already an ancestor of the owned branch; no merge was required. NEW `SolPosWinJ`, `SolPosStageS`, `SolPosTowerS` add the remaining stage facts and the tower-prefix bridge.
+
+`SolPosWinJ.inHeads_prefix` and `outHeads_prefix` hold for every output: IN uses the guarded single-step reader with its squeeze cap; OUT uses its checked parse when accepted and the empty prefix on refusal. Their item counts are bounded by the code guards. No acceptance, geometry, caller-prefix or fit assumption is introduced.
+
+`SolPosStageS.gSF_heads` identifies only the heads field of `RedGs.gSF` with the five actual readers. `hS` / `hSi` prove the required prefix and size field for every output. `hS_final` / `hSi_final` specialize to the EXACT final pass `vOCSE2`, `Adv := aProj s0 A`, all replay caps `NRS` and the three installed domains, matching `SWFnA.othS2g`'s stage fields. The two IN windows use at most `MS = 612` items, the two OUT windows use at most `NOS = 41850`, and census heads are empty; both counts are proved below `NRS = 1354437`. Thus `hS` and `hSi` are CLOSED for every adversary, with no new caller premise.
+
+All stage inputs are public. The non-vacuity witness uses the actual deployed configuration, its proved domain pin, both guard caps, an admitted verdict-0 token, and refused out-of-vocabulary/nonempty-prefix controls. The existing concrete field construction `Hiding.adjoinRoot_finrank` plus `Hiding.fp2_bijective` supplies `U` and the bijection for `GF[u]/(u^2-7)` (also exercised by `Exec.Fp2.toK_bijective`); finiteness follows from the bijection with `GF x GF`. The generic head normalization does not impose any further property on the field model.
+
+Tower component status: `SolPosTowerS.rungG_below_cut` combines `HpfxTJ.rungHdG_pfx` and the guarded item cap through `ChsJ.pfx_trI`. `rungS_listed` places the canonical S rung reader below its ACTUAL final `hTSE2` listing, for every adversary/oracle and every shape whose item cap is at most `NRS`. `gBF_tower` proves the installed block family preserves `gT` exactly on `.first` / `.later`, independent of all other window data. These are constructive components, NOT a completed `hBT` for an arbitrary `gT`.
+
+The remaining `hBT` step must instantiate the actual J7 tower family and its head code/caps. The observed J7 tip `8a78db9ae` (proof `81a27a5d5`, `BatTk`) supplies the corrected cut bind reader/guard/header facts, not yet the final tower-family packet. No assumed head-prefix premise has been added, and the expressly authorized `hB / hBi` inputs remain named until that delivery. The first/later head code and public cap pins, rather than a conclusion-carrying prefix, are the needed integration interface.
+
+Focused combined `ssp-c27` PASS (guard `f7fbeb1025d9`, child 0, 9 seconds, 4.30 GiB); five printed final/core/non-vacuity declarations use only the standard three axioms. The initial check only missed the explicit public-run argument to the existing key-separation lemma; fixed before installation.
+
+Full `ssp-g4` PASS: 1,397 typed owned witnesses; 2,130 axiom modules / 64,015 declarations, only `propext`, `Classical.choice`, `Quot.sound`. Separate corpus declaration audits passed (64 / 140 declarations). Two absent archived raw corpus inputs explicitly skipped; standard advisory opt-out retained. Gate output SHA-256 `38f6d245625383793c9d6c6a5ddb74829a3e3168768fcbe7102fc03dd32246f3`.
+
+All 14 owned Lean/root source hashes unchanged through the gate and both commits. No source edit after the gate, separate root-import commit, no push/other-branch edit, and no constant increase. `hBT` and the J7 bind-window inputs remain OPEN; all other assigned position/stage fields and the independent completeness closure are delivered for coordinator review/integration.
+
+Source hashes:
+
+- `formal/ZK60Formal.lean`: `9133354e21661a489cc9efdc79487b6b2a04e3ab56d24a73cadf940865a9f884`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosAqJ.lean`: `54ec019ce0e0dee5bdacd9142ff829c8acc6d86283b5c78232b8132103630e10`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTowerS.lean`: `e1aecaca5ae593f197c8b46cc8ed00de2e142b33011f382b43743afdb0373f90`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosStageS.lean`: `420e77c7fb619c2aa3354506d13b0087cfd1c0210dfeb4a39368357df2b79ef6`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosAtS.lean`: `676e54be6070a51679370a2c33fdb3c768f2a01bc378f2dba7c830f2721f0813`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTailJ.lean`: `4ad51413eddb6b96d0b3bf52a24ac03b4ae490d3e254e1bb18197c727c350d14`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosPathS.lean`: `c3d79cbbc2dad708a3e5a23a17c46c7e0d3fdceb566e6866f27a7ae79c712170`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosListS.lean`: `a1f5337b138e7c8cad6c5bb02059142fd0302ec0864a686cc2725a844b70b9d8`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosFinalS.lean`: `841b73ae53ef3c61c256ecb6c3f305f78ce580c279230947d415c6d1731c18e9`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosPrefixJ.lean`: `210325db85a9de0b573c1cdeeb6e8743c5063d13082f3606ce48f4adb3c29199`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTermJ.lean`: `ec46743424a81452dfcfaed66c1a8a3f252d1da655d9357357b37f0c3ead336c`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosWinJ.lean`: `4f4f6c00f5a47d37ed715b9405d46be6fecf8067a7949649eb803146df5815b9`
