@@ -3857,3 +3857,45 @@ read only the prover). Parameter needs:
 3. If unowned after the coordinator's call: the salted radius-768 binding at SUV.
 4. FINDING J7c-fn1 (hFn / hBlkS unsatisfiable for an adversary whose binds never reach the anchor): on the ruling,
    re-point RedFin/RedFx/RedD7/RedD8/FinSeal onto J7c's `dry5g_badSUV` / `posFn_SD2` (hFn's type FnS -> FnS2 only).
+
+## Session 56 (the coordinator's order: merge the reviewed deliveries; re-point on J7c-fn1 (a); plug in posFn_closed, hS/hSi, binding, completeness; post the remaining parameters)
+
+Merged (no existing Lean file changed; root-import conflicts kept both sides, no duplicates): `claude/seal-j7c` @
+`6e07a1cd1` (SWFnA, SWFnB, SWTlA, SWTlS), `sol/seal-pos` @ `e0107853c` (SolPos*), `sol/seal-coll` @ `589362960`
+(SolColl*, SolComp*, with `astra/seal-open` @ `ac72f38fa`, AstOpen*), `astra/seal-bind` @ `10beb7ae5` (AstBindS).
+Merge commits `f489bfb5f`, `7f71e9fc3`.
+
+### Gated sred-g112: the merged tree (also builds root `ba2d05144` / FinSeal)
+PASSED (2235 source modules; AXIOMS OK 2151 / 64440; NONVACUITY OK 1418; out SHA-256 `138aee2119bedcb7…`) at
+`7f71e9fc3`.
+
+### Gated sred-g113: `RedG6.lean`, `RedG9.lean`, `FinSl9.lean` (items 2 and 3)
+PASSED (2238 source modules; AXIOMS OK 2154 / 64458; NONVACUITY OK 1421; out SHA-256 `0eb49ea933ff1c6b…`), commit
+`b11e62eb3`, root `e061f1432` (root module also built: `lake build ZK60Formal` OK).
+- `RedG6.dry6g_badSUV` / `dry7g_badSUV` / `soundSUV7g`: RedFx/RedD7 re-pointed onto `SWFnA.dry5g_badSUV` (hFn at
+  `FnS2`; every other argument unchanged).
+- `RedG9.hSE` / `hSiE`: hS / hSi of dry5g at `RedGs.gSF` and `vOCSE`, from `SolPosStageS.hS` / `hSi` (every output) and
+  `OC.run_bind` (`vOCSE2`'s output is `vOCSE`'s, so this is the fact of `hS_final` / `hSi_final`).
+- `RedG9.dry9_badSUV` / `soundSUV9`: dry7g at ZhS sHS eIS hokS, hS := hSE, hSi := hSiE, hposN / hFn :=
+  `SolPosFinalS.posFn_closed … hd0` (.1 / .2). `RedG9.ks9` / `ksSUV9`: KnowledgeSound at SUV, εJ_d111.
+- `FinSl9.sealSUV9` / `jDeployedSUV_productionReadyL9`: ProductionReadyL at SUV; complete := `FinSeal.completeSUV_of_SV`
+  of `SolCompClosedJ.jDeployedSV_complete … hRValid hPins (dom47S hdom)` (direction SV ⇒ SUV: same prover and
+  verifier, full opening ⇒ radius-768 opening; hFresh gone); binding := `AstBindS.jDeployedSUV_binding` (hbind gone);
+  sound := `RedG9.ks9`; zk / semantic unchanged (privacy lane's `W`).
+- Non-vacuity: FinSl9 at `admRunS` (R.Valid, JConfigPinsS, hdom, start length ≠ 47 at the deployed config;
+  failure control εJ_d111 2^100 ≥ 1); RedG9: SolPosFinalS's; RedG6: RedGs's.
+
+### Remaining parameters of `ksSUV9` / `sealSUV9`, by owner (each a family over `(qa, A)`)
+- window lane (J7): `gT`, `O`, `hcR`, `hcT`, `hcA`, `hcP`;
+- census lane (J7b): `co`, `hcLaterF`, `hcMF`, `hcScF`, `hcRelF`, `hcLkF`;
+- position lane (Sol): `hB`, `hBi`, `hBT`;
+- privacy lane (Neon, seal only): `W` (zk, semantic);
+- public: `hdom`, `hWeights`, `hIn`, `hOut`, `hd0`, `hPV`, `hVV`, `hEF`, `hPv`, `hnI`, `h0`, `hio`; seal also `hRValid`,
+  `hPins`. Gone since session 55: `hS`, `hSi`, `hBlkS` (hposN / hFn), `hFresh`, `hbind`.
+
+## Plan for the next session (replaces the session-55 plan)
+0. Root imports `e061f1432` (RedG6 / RedG9 / FinSl9) build in the next gate (`lake build ZK60Formal` already OK).
+1. Plug J7's gT (BatTk family, posted 21:48Z) / O / hcR..hcP, J7b's co and window fields, Sol's hB / hBi / hBT into
+   `ks9` / `sealSUV9` as they are reviewed.
+2. Public premises of `sealSUV9` satisfiable together at ONE run (`admRunS`: hdom, hRValid, hPins, hd0 at d0F are
+   shown; hPV hVV hEF hPv hnI h0 hio still at `jZeroRun` only).
