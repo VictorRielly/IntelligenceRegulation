@@ -3300,3 +3300,59 @@ already are (`BatXF.hcFirst_SX` takes `s0 A`; `BatXIn.fstIn_S`, `trGS_of`, `BatH
 1. `FstMsg` at S: the trace-back chains at the final pass (twins of `RungChJ.jcContextOC_chain`,
    `jcBindBlockOC_chains`, `RungTrJ.rungTr_of_termW` at S's terminal part, with J7c's anchor/plan listings).
 2. `hBatX` and the READY post; then `O` and `hcR..hcP` (for every `A`).
+
+## Session 53
+
+Started 2026-12-14. Merged: `claude/seal-j7c` @ `88ea08748` (SWFnA/SWFnB, sj7c-g61; ruling J7c-fn1 (a)), merge commit
+`c3f174a70`. `claude/seal-red`, `claude/seal-j7b`, `claude/seal-j8`, the main line: nothing new. No gate run this
+session (no new Lean file).
+
+### Item 1 (`hMsg : BatXOt.FstMsg ..`): STOPPED. FINDING J7-s53 (the bind window's digest is two absorbs past the anchor).
+
+* `FstMsg` (verbatim `FstBatS`'s message conjuncts, i.e. `FirstCtAsm.MsgIn`'s chain clause) asks an anchor chain `τa`
+  whose position `iA` absorbs `lastD` of the bind window's chain over ALL its heads, and (second conjunct) that a
+  parent message exists.
+* S's bind window (`BatHdS.hdBF` = `BatSZ.hdBS … (opBk k) (sHdBS k) (eBS k) (nBdS k)`, pinned by `gTSF`/`gBJSS`)
+  reads block `k`'s whole recorded list. At S's run that list is `vSJ` ++ the bind's four absorbs ++ the 156 draws ++
+  the two closing absorbs `b6b-checked-tower-terminal`, `b6b-checked-tower-draws` (`CBHdrJ.towAb2`;
+  `RDFz.fstZ_SAc`'s `hops`, `BatFz` line 161). The cap `nBdS = aM + 277 = i0J + 156 + 2` counts them, and
+  `fstZ_SAc`'s `rB` is their heads. So the window's chain ends two absorbs after the draws.
+* The code anchors at the state after the draws (`source.rs:288` `parent.absorb(b"b6b-outer-state", &tr.state())` in
+  `bind_with_zero_policy`; model `TermPrim.jcBindBlockOC`, `anchorOps key t`, `t` = outer after the draws). The
+  closing absorbs come later (`tower.rs:1147` `absorb_terminal`). They read the tower terminal, which is computed from
+  the anchor, so no order of the code can anchor the post-closing state.
+* Consequence: under `NoCollL` (a hypothesis `hBatX` receives) the only logged chain ending at the parent message
+  (the plan digest) is the plan chain, and the only one ending at its absorbed parent is the anchor chain. The anchor
+  absorbs `key`, `t.state` and the counter, and none of them is the window's final digest. So `FstMsg` fails on every
+  accepted, collision-free run at S, including the runs where `evFirstG` holds. `hBatX` (hence `hcFirst_SX`'s use and
+  `O.hcFirst`) cannot be discharged for every adversary as typed. It is false, not merely unproved.
+* What does hold (generic, `RungChJ.jcContextOC_chain` / `jcBindBlockOC_chains`): the anchor's position 1 absorbs the
+  run chain's digest at the PREFIX `take (m + 4 + n)` = `take (i0J + 156)` (= `aM + 275` items), and the plan's
+  position 0 absorbs the anchor's digest (`iP = 0`, `iA = 1`). `HcovJ.RungTr` / `ctInWR` (used by `J7OthQ.hcovL`)
+  already read the run chain at such a prefix inside the block span.
+
+Options (for the coordinator):
+* (a) (recommended; all in J7-lane files) end S's bind window at the bind's draws: new twins of `BatSZ.hdBS` /
+  `BatHdS.hdBF` / `gTSF` / `BatWX.gBJSS` at `opB := fun a => (opBk k a).take (aMS k + 275)` and cap
+  `n := aMS k + 275` (`sHdB`, `e = a₁ - 1` unchanged). Then `fstZ_zJS` holds with `T := []` (`rB = []`), and the
+  window's digest is exactly the anchored state. `BindHdZ`, `hshB`, `hwB` and `hwin` are generic in the heads and
+  survive. To check before ruling: no other lane relies on the bind window covering the two closing absorbs (the
+  `hdis`, `hℓ` and `hRw` budgets only get smaller; the last block's closing absorbs would lie in no bind window).
+  Cost: about two sessions (window twins, re-pin, `fstHdr_SA` twin at the truncated `opB`, then `FstMsg` by
+  `jcBindBlockOC_chains` + `jcContextOC_chain` + the J7c listings `SWAnL.ancP` / `plnP` for the log clauses).
+* (b) Restate `MsgIn` / `FstBatS`'s anchor clause at the bind chain's prefix `take (i0J + wT)`. This needs a twin of
+  `FirstCtAsm.hcFirst_jB` / `FirstCtPl.hrd_jB`'s use of `MsgIn` (JTowerSound, outside this lane). It is larger.
+* (c) Route `hcFirst` through `HcovJ.RungTr` (run-chain prefix in the block span, as `hcovL`). This is (b) in effect.
+
+No soundness constant moves; not FOR VICTOR. Items 2-4 (`hBatX`, the READY post, `O : J7OthQ`, `hcR..hcP`, `gT`)
+wait on the ruling: `O.hcFirst` is `hcFirst_SX` at `hBatX`, which includes `FstMsg`.
+
+## Plan for the next session
+
+1. On ruling (a): `BatSZ`/`BatHdS` twins with the truncated `opB` and `n := aMS k + 275`; `fstHdr_SA` twin
+   (`T := []`); re-pin `gBJSS`; `fstBatS_S` twin at the new window.
+2. `FstMsg` at the truncated window: generic lemma first. Its inputs are the `.first` heads' first item (the parent
+   absorb, `TwHead.jcTermOCHT_hd` twin at S), the accepting bind `bndA`, and `outer.state` = the prefix digest
+   (`BatZB.bindPre_forestZ`). The log clauses come from `SWAnL.ancP`/`plnP` via `chs` and `HcovJ.log_sub_runF`.
+   Then instantiate at S.
+3. `hBatX`, the READY post at `rdS`, then `O`, `hcR..hcP`, `gT` for every `A`.
