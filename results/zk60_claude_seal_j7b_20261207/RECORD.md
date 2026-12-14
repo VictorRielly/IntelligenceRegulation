@@ -1687,3 +1687,62 @@ fits, so `hdBHS`'s items ARE the run's census operation items (`RunHd.heads_item
 6. (Coordinator, after CO AT S) the five window fields `hcLater`, `hcM`, `hcSc`, `hcRel`, `hcLk` at `ApSE2` / `gBJS`
    (PIN kr = 7, m2 = 69, wB = 551, lat = rsLat laterV2) from `SBLwG.hcLater_jBSPG`, SBFm / SBIc / SBFl, for
    `RedFin.dry5_badSUV`; post on the log.
+
+## Session 28 (2026-12-08)
+
+Merged `claude/seal-j7c` @ `2522c6297` (contains `claude/seal-j7` @ `bd70f6cb1` and `claude/seal-red`: SWRepA,
+SWRepB sj7c-g55, SWLpA sj7c-g56, BatHgG/BatHgS sj7-g106) and `claude/seal-j8` @ `00e5ec296` (SiteCurJ, SiteInCurJ,
+sj8-g121); no conflict; no existing Lean file changed. Ruling red-sc1 (forall A, forall q) answered on the log: every
+gated J7b at-S piece is A-free or takes `A` (and `qa`, `hA`) explicitly.
+
+### Item 2 core: the recording joint verification's record is faithful on EVERY run (`SBFa`)
+
+* **`RecW Ks H A t out`** (the `Ks`-keyed log entries of `A` are the replay `jOpsOC t record`'s log; a transcript read
+  off the value is the replay's end), combinators `recW_ret/ops/lift/liftO/bind/bindT/bindO/oBindT/oGuard`, `recW_key`;
+* the recording primitives `recW_sq`, `recW_ab`, `recW_drawField`, `recW_adv`, `recW_fold`, `recW_idxLoop`,
+  `recW_chIdx`, `recW_drawStep`, `foldNone`, `recW_drawFold`, `recW_draws`;
+* **`AuK Ks au tags`** (the authenticator asks only outside `Ks`), `allQ_srcCols`, `allQ_laterCols`, `allQ_baseCols`;
+* **`recW_fjT`**, **`recW_rpT`**, **`recW_bsT`**, **`recW_chT`**, **`recW_jVerT`**, **`fKs_jVerT`**.
+
+### Items 1 and 2 done: `hdC_items`, `hposE`, `hrep` (`SBPe`)
+
+* run cases of `RbC2` / `extLog` / `RbC` (`RbC2_runN1/N2/SS`, `extLog_N1/N2/SS`, `RbC_logS`); **`bindDec`** (the
+  accepted bind's log ends with the child's fresh start and header absorbs; the child is their replay);
+* **`itemsCen`**, **`cenOps_shR`** (on EVERY run the census operations have the run shape of a prefix of
+  `nsCen J.later`: child absorbs by `hfitC`, record by `SBOk.okR_jVerT`), **`hdC_items`** (every run: the unguarded
+  heads' items ARE the census operations' items under the joint key);
+* **`repC kJ off o`**: `[((), hdBHS .. (cenOps ..) o)]` when the joint bind accepted, `[]` otherwise. Design note
+  (posted, no finding): `chsCenJ () (hdBHS ..)` on a run whose bind refused lists the empty chain, whose start query
+  was never asked, so `hrep` would be false there;
+* **`coreJ`** (accepted bind: the verification's log meets `PosOK` with no counted position after any prefix ending in
+  the census replay's log; every query of the listed chain is logged), **`hposE_C`**, **`hrep_C`** (the two
+  `J7CenOpZ2` fields at `rep := fun G => repC kJ off ((A.bind RbC2 ..).run G)`, for every `A`);
+* **`auK_leaf`**: `AuK (KsC kJ) (auLeaf lrV2OC.oc) tags` from `∀ r, KeySep (tags r) (some kJ)` (at S
+  `NoTrJk.keySepJS`).
+
+Premises of `hposE_C` / `hrep_C`: `2^16 ≤ L < 2^64`, `off (some kJ) = 0`, `hfitC` (at S `SBSz.hfitC_S`), `AuK` (at S
+`auK_leaf` + `keySepJS`). Public facts only; satisfiable at S by those providers.
+
+### Item 3 (part): the census listings' charge (`SBWb`, gate sj7b-g61)
+
+`repC_len` (at most one chain), `chsCenJ_length`, **`bnd_le2`**, **`hBCen_C`**: any window charging a listing `l` at
+most `|l|·B` (at S `SBWz.wCenZ_bndL`) charges `repC o' ++ chsCenJ () hd o` at most `2·B`; with `B := bCenJ s2J s3J
+εmax`, `hBle` is `SBWz.hBle2_J` (constant unchanged).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | `claude/seal-j7c` @ `2522c6297`, `claude/seal-j8` @ `00e5ec296` | no conflict | |
+| `cd7877e39` | `JRunSoundClosure/SBFa.lean`, `SBPe.lean` | sj7b-g60 PASSED (AXIOMS OK, NONVACUITY OK; also built root `cb87d80fc` (SBOk)) | `ac458f4c3a23b055d9daec8397491a0b1e8c9d712d834da01baca1ae16081581` |
+| `1e3656972` | root imports of SBFa, SBPe | built in sj7b-g61 | |
+| `e43342b1c` | `JRunSoundClosure/SBWb.lean` | sj7b-g61 PASSED (AXIOMS OK, NONVACUITY OK) | `d24bbb250ca7d7db2845900106dad858f9f09f4ff25f6d7a477eb17fb8c98101` |
+| `5626ba68c` | root import of SBWb | builds in the next gate (sj7b-g62) | |
+
+## Plan for the next session (co at S, continued)
+
+1. `hℓr`: items of `repC`'s chain = `|cenOps o|` (`hdC_items`) `= |childOps| + |record|`; `|record| = |jOpsOC child
+   record log|` (every op fits, `ShR`) `= |fKs jVerT log| ≤ |jVerT log| ≤` its budget (`SoundRO.runLog_length_le`,
+   `SBRb2` bounds); take `ℓCen` the max of that and `nHC`.
+2. Window at S: `WdCen := SBWz.wCenZ .. (hd := hdCen ..)`, `hwinCen` (`wCenZ_is`), `hchsCen` (`wCenZ_heads`),
+   `hℓCen`/`hnVCen` (`chsCenJ_len`/`_fLen` from `hdCen_hhb`), `hBCen` (`SBWb.hBCen_C` + `wCenZ_bndL`), `hBle`
+   (`hBle2_J`), `hshCen`/`hhbCen` (`hdCen_shape`/`_hhb`), offsets from `SBZo`, `hts`.
+3. `hFCen` outside `XcZ2`; 4. co at S for every `A` (ruling red-sc1), post "J7b CO AT S"; 5. the five window fields.
