@@ -1977,3 +1977,55 @@ existing Lean file changed. Coordinator ruling J7-s56 received (item 5: state th
    `hdrC[1]` (the anchor absorb).
 3. `LaterRootQueriesS` (`Vx`, readers `rW .. rMf`, the column queries), `hFCen`, "J7b CO AT S".
 4. Item 5 per ruling J7-s56: block instance and `hcLaterF` with the PREFIX premise (twin of `SBLwP.hcLater_jBSP`).
+
+## Session 33 (2026-12-14)
+
+Merged `claude/seal-j7` @ `712b73da0` (BatBhT sj7-g113, J7 record s56); no conflict; no existing Lean file changed.
+Ruling (b) on FINDING J7b-hR1 received (keep `XcZ2` and the constant; labelled reader; inclusion lemma).
+
+### Item 1 done: the labelled reader twins and the inclusion lemma (`SBLb`)
+
+* `absAtL`, **`cutRdL`**, **`oRdL`** (twins of `LaterFamJ.cutRdD` / `oRd`: the cut is at `absK l`, `l` the header
+  absorb's own keyed label; at S `keyBytes (some kJ) ++ "joint-classifier-outer-anchor"`, `SBAr.hdrC_anchor`);
+  frozen: `cutRdL_of_mem`, `oRdL_abs`, `xRFrozen_oRdL`, **`tsFrozenG_oRdL`** (twin of `SBLwG.tsFrozenG_oRd`);
+* **`tsRdSL`**, **`tsLCL`** (twins of `SBLr.tsRdS`, `SBXn.tsLC`), `tsRdSL_eq`, **`tsFrozenG_censusL`** (`hts` for the
+  labelled census terms at `childXH a₁`, every forest);
+* **`predWR'_of_absPre`** (the ruling's inclusion lemma): a prover entry (position `< qa`) absorbing `G q` under the
+  label, `q` logged, not the entry, first asked after it, is a fresh hit of `PredWR' qa rt`;
+* `first_before`, **`segQs_take`** (outside `PredWR'` a chain segment whose last query was asked before `j ≤ qa`, each
+  query naming its predecessor, was asked before `j`), **`cut_holds`** (the cut holds a region with no absorb of `r`).
+
+### Item 1 done: `hR` outside `XcZ2` (`SBAr`)
+
+* `keyBytes_app_inj`, `absK_key` (the joint key's label is asked under the joint key), `msg_take32`, `name_link`,
+  `absK_link_none`, `opsToIts_std`, `sqRangeIts_std`, `bindSitesOps_lbl` (no bind absorb uses the anchor label),
+  `chainLogSeg_mem`, `chainSeg_snd_acc`, `hdrC_anchor`;
+* **`tsRdSL_bind`** / **`hR_C`**: on `A.bind (RbC2 .. kJ shield3bOutJointGeo)` with `(P2 (A.run G)).run G = some x`, the
+  joint bind accepted (`bindJoint (liftH G) kJ shield3bOutJointGeo 54 x.1 x.2.1 x.2.2.1 = some (trial, child, ws)`),
+  outside `XcZ2 .. A qa rt G`: for the outer key, `tsLCL (A.bind (RbC2 ..)) C s 1 (log ++ R) (hdrC G kJ key x.2.1
+  trial, 0) = ts` whenever `claimBatch s.rowVars s.width true [(0, wc ..)] ws = some (tgt, ts)` (exactly `SBLc.lcfC`'s
+  `hR` at `tsOf := tsLCL ..`). Premises: `384 ≤ L`, the census encoder's link/start (`rfl` at
+  `FirstJointJCov.forestJ1 kJ hLJ`), `A.Bounded qa`, `hPreK` (at S `SBCoT.hPreK2S` via `SBRb2.preOf_log`), `heval :
+  projectWide c = some x.2.2.1` (at S `RunTrace.heval` with `SBCoT.hPreM2S`). Proof: the cut lands in the prover's
+  log (then the bind's last squeeze is first asked after the absorb: `PredWR'`; or the whole bind chain was asked
+  before it: `segQs_take`), never in the replay's (other keys) or the bind's own queries (other labels), else after
+  the bind chain (`cut_holds`); `bindJointOC_chain`'s trace-back on the cut (answers; `NoCollL` of a prefix).
+
+No finding; no premise carries a conclusion; constant unchanged.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merge | `claude/seal-j7` @ `712b73da0` | no conflict | |
+| `1a3e52bc1` | `JRunSoundClosure/SBLb.lean`, `JRunSoundClosure/SBAr.lean` | sj7b-g69 PASSED (2,257 source modules; AXIOMS OK 2,173 / 64,635; NONVACUITY OK 1,440; also built root `6bc84a9df` (SBTb)) | `a949e21b21a5fcea708508b8b8d1dcf7718499bfccdc9e6276cacab8d9de509a` |
+| `3d32b99dc` | root import of SBLb, SBAr | builds in the next gate (sj7b-g70) | |
+
+## Plan for the next session (co at S, continued)
+
+1. **`LaterRootQueriesS`** (`CenLatJSJ`): readers `rW r3f rBf rMf` off `Adv.run G` (the joint wire's tail inside the
+   last frame, twin of `SBVl.rawTower`), equal to `w2Root`, `tail.second/third.nextRoot`, `tail.base.maskRoot`; the
+   column queries `encS .. openQs` of `tail.second/third.cols`, `tail.base.cols` (data and mask) in `OC.queries G
+   (Adv.bind V)` (the recording verification's log: `SBFa` records, `SBRb2.RbC2_log`; `SBVl.VL_q2/q3/qd/qm`).
+2. **`hFCen`** = `lcfC` (with `hR := SBAr.hR_C` at `tsOf := SBLb.tsLCL (A.bind RbC2) (forestJ1 kJ hLJ) sJ 1`, `hts :=
+   SBLb.tsFrozenG_censusL`) + `LaterRootQueriesS`, outside `XcZ2`; at S `heval` from `RunTrace.heval`, `hPreK` from
+   `SBCoT.hPreK2S` + `SBRb2.preOf_log`, `hbind` with `ZK60.J.sites = 54`.
+3. co at S for every A; post "J7b CO AT S" (remaining parameters: public premises and `A.Bounded qa`, `1 ≤ qa < 2^100`).
