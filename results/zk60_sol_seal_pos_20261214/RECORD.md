@@ -64,3 +64,39 @@ Source hashes:
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTermJ.lean`: `ec46743424a81452dfcfaed66c1a8a3f252d1da655d9357357b37f0c3ead336c`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
 - `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
+
+## Actual S block contract and final position/query assembly
+
+The first two assigned soundness items are now closed. Three new modules instantiate the gated component proof at the actual S objects and final listing:
+
+- `SolPosPathS.first_dec_outside` proves the actual salted first-rung decoder asks outside both forest keys, from the deployed tag/run/opening-key pins. `anchor_path` and `plan_path` identify the actual `ancF` / `plnF` entry with the reached frame's canonical listing, without a future-success assumption.
+- `SolPosAtS.blocksS` constructs `SWPosF.BlkP` at guarded `SWFnA.AqAPg`, for an arbitrary adversary OC and every oracle. It uses `SWBkS.capsBlkS` at the returned frame, the exact block value, canonical anchor/plan membership and `SolPosListS.tailPosT_S_on_path`. The run-prefix entry and final tower/anchor/plan listings are those used by the existing pass induction. The existing `cfg.hkeys.key` supplies the concrete run key; no new key premise is introduced. `hlist`, caps, decoder separation, root membership and tail position are all discharged by code/path facts.
+- `SolPosFinalS.posFn_closed` supplies the final position and guarded query facts through `SWFnB.posFn_SD2`, with no `hBlkS`, `hposN`, `hFn`, `hlist` or other conclusion premise. Its result is `PosN 56` of the final `vOCSE2` pass at its `hRSE2` / `hTSE2` / `ancF` / `plnF` listing, and guarded `FnS2` at the adversary log followed by the recording pass log. The prover is `ApSE2`, `Adv := aProj s0 A`, for every adversary A. The leaf/authenticator, `jpS`, `jCfgV2` and first rung are S's actual rule objects.
+
+Remaining inputs of `posFn_closed` are public query-size/header/domain facts and the code's fixed fallback claim lengths: `2^20 <= Lq < 2^64`, `64 <= Lq`, `JHdrPinS cfg.hw`, non-link start message fitting `Lq`, and A/H fallback lengths 111/45. `positionPremises_atS` constructs every one at `DeployedV2Inst.jDeployedConfigS R`, `Lq := 2^20`, and `SBHs2.d0F` for every R. The final module witness specializes to the concrete admitted run, accepted token 0, refused out-of-vocabulary token and a fallback size of 110 as failure control. There is no acceptance or loose-invariant hypothesis to satisfy.
+
+Focused `ssp-c22` PASS (guard `9ffa54b2424f`, child 0, 3 seconds, 4.30 GiB), with independent printed axiom probes of `posFn_closed`, `positionPremises_atS` and `nonVacuity`: only `propext`, `Classical.choice`, `Quot.sound`. Earlier actual-path proof check `ssp-c19` passed. Missing names and two small closed length facts were corrected before final installation; no recovery placeholders remain.
+
+Full `ssp-g3` PASS: 1,394 typed owned witnesses; 2,127 axiom modules / 63,987 declarations, standard three only. Separate corpus declaration audits passed (64 / 140 declarations). Two absent archived raw corpus inputs explicitly skipped; standard advisory opt-out applied. Gate output SHA-256 `5dc299318ea153f22e4c28d512b831407fd3ffc3a36b67907c94ae9c8c83f0c9`.
+
+All 11 owned Lean/root source hashes unchanged through the gate and both commits. No Lean edit after the gate; proof/record and root imports committed separately. No probability constant changed, no push or downstream branch mutation.
+
+## Remaining assignment after the final position assembly
+
+Only item 3 remains in this lane: `hS`, `hSi`, `hBT` at `RedGs.gSF / gBF`, taking `hB / hBi` as the explicitly authorized named inputs until J7's truncated-bind-window packet arrives. Next work should merge the assigned gated reduction branch into the owned worktree, then add new `SolPos*.lean` only. Downstream reduction review/integration remains with its owner.
+
+Integration note: the observed reduction branch at `777305035` still names `SWPosD.posFn_SD` in `RedD8`. The accepted guarded-route ruling requires its owner to use `SWFnB.posFn_SD2` / the new `posFn_closed` (or pass the constructed `blocksS`) with the guarded `FnS2` consumers. This delivery does not claim the older unguarded interface. The independent SV completeness closure remains gated on `sol/seal-coll` (`64e8af72b`, root `589362960`) for coordinator review/downstream integration.
+
+Final source hashes:
+
+- `formal/ZK60Formal.lean`: `89486fbf7847dc4ba4e6b6f53c2178107def8a2ba217e9f91753d23465691213`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosAqJ.lean`: `54ec019ce0e0dee5bdacd9142ff829c8acc6d86283b5c78232b8132103630e10`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosAtS.lean`: `676e54be6070a51679370a2c33fdb3c768f2a01bc378f2dba7c830f2721f0813`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTailJ.lean`: `4ad51413eddb6b96d0b3bf52a24ac03b4ae490d3e254e1bb18197c727c350d14`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosPathS.lean`: `c3d79cbbc2dad708a3e5a23a17c46c7e0d3fdceb566e6866f27a7ae79c712170`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosListS.lean`: `a1f5337b138e7c8cad6c5bb02059142fd0302ec0864a686cc2725a844b70b9d8`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosFinalS.lean`: `841b73ae53ef3c61c256ecb6c3f305f78ce580c279230947d415c6d1731c18e9`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosPrefixJ.lean`: `210325db85a9de0b573c1cdeeb6e8743c5063d13082f3606ce48f4adb3c29199`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosTermJ.lean`: `ec46743424a81452dfcfaed66c1a8a3f252d1da655d9357357b37f0c3ead336c`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosBlockJ.lean`: `0c58c3d7fb2d3e9ad08e98f77f250735fe53936c9ed91c277d2108a32419d85b`
+- `formal/ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SolPosRecordJ.lean`: `b91b5365daaa295b7b1e739765098d2d38463892e3a78c9e699f1506c8adbc5e`
