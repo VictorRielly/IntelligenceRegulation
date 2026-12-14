@@ -1917,3 +1917,63 @@ No finding; no premise carries a conclusion; constant unchanged.
 2. **Reader fact `hR`** at `tsL := SBXn.tsLC (A.bind RbC2) ..`: `traceBindFromOuterAnchor_of_chain` outside `XcZ2`.
 3. **`LaterRootQueriesS`** (`SBVl` roots), then `hFCen`, co at S, "J7b CO AT S"; then the block instance and the five
    window fields.
+
+## Session 32 (2026-12-14)
+
+Merged `claude/seal-j7` @ `d34a15bce` (BatHdV, BatBIt, BatMsP, BatXSt sj7-g111, BatHbX sj7-g112); no conflict; no
+existing Lean file changed. Coordinator ruling J7-s56 received (item 5: state the block instance of the provider and
+`hcLaterF` with the PREFIX premise, the block prover's log a prefix of the window run's log, as a twin of
+`SBLwP.hcLater_jBSP`; never instantiate through `hbiA`).
+
+### Item 1 done: `LaterChainFactsG` at the census (`SBLc`, gate sj7b-g67)
+
+* `a3FC` (`13 + 2·rowVars + idxCnt + 2·checks`), **`hdrC`** (the child's keyed absorbs from the joint opening),
+  `s2C_run`, `s2C_len`, `t3C_len`, `take_trC`, `relE_ofC`, **`hgdC`** (the header guard at every cut);
+* **`lcfC`**: on hFCen's premises (`SBBp.bridgeC`'s) and the reader fact `hR` (at the statement `(hdrC .., 0)`, the
+  reader returns the run's claim terms), `∃ fv : LaterFirstVals (jfJC U hbij sJ hn hnQ sJ.maskWords e sJ.rowVars B wT
+  (WfC ..) 8 9 (some kJ) id datB uB gYP) nL sJ sJ.maskWords tsOf s2J L b2 G` with `Nonempty (LaterChainFactsG (xF :=
+  childXH 8 (WfC ..)) .. a3FC (jfBatLabC (some kJ)) .. (some kJ) (some kJ) a2C b2aC a3C b3aC aBC aPC Wd () a fr.nextRoot
+  b2 tail b3 bB pt2 pt3 gens2 gens3 G fv)`, for every census window `Wd` with `Wd.heads () a = hdCS L kJ (RbC2 ..).run G`
+  (`rfl` at `SBWz.wCenZ`). `hrd` by `SBHrC.fL_readAll_JC` and determinism of the first rung's draws (`ε`, the fold,
+  the positions, the source columns) between `lfv_fjR` and `bridgeC`; `hcx` by `childXH_some`.
+
+### Item 2: FINDING J7b-hR1 (reader fact not provable outside `XcZ2` as typed); generic piece `SBTb` (sj7b-g68)
+
+* `FirstJointJCov.traceBindFromOuterAnchor_of_chain` is in fixture form: its premises name the chain digests
+  `digOfNat n` (`hd_abs`, `hsq_chain.1`), false on oracle runs. **`SBTb.tbfoaG`** is its twin at any start digest
+  `d0`, anchor = the chain's last digest (premises: log entries are oracle answers, `NoCollL`, the chain's queries in
+  the log, the bind's shape).
+* FINDING: the census reader `tsLC` cuts the log at the FIRST absorb (any label, `absAny`) of the anchor
+  `r = trial.state`. The verifier's own queries before the bind's last squeeze absorb 32-byte proof data (the bind's
+  `final-source-root` absorb, `P2`'s replay of the outer transcript). If that data equals `r` while no prover query
+  names it, the cut ends before the bind chain, `ancTs` is `none`, `tsOf = [] ≠ ts`, and neither `PredWR' qa rt`
+  (names from the prover's first `qa` entries only) nor a collision holds. Such oracles exist for an adversary
+  whose proof carries a fixed root, so `hFCen` (hence `co`) is unsatisfiable pointwise on them.
+  Options: (a) widen the guard to `XcZ3 := FreshHit` with names from EVERY earlier entry (`digsP'` at the whole
+  log's bound `qa + bV`) `∨ ¬ NoCollL`; bound `N(3N+1)/2^256`, `N = qa + bV` (tiny change of the expression; twins of
+  `XcZ2`, `xcZ2_prob_le`, `J7CenOpZ2.bound`; `ksSUV9`'s `co` type changes); (b) recommended: keep `XcZ2` and cut the
+  reader at the first absorb of `r` UNDER THE LABEL `joint-classifier-outer-anchor` (a labelled twin of `oRd`/`tsLC`
+  and of `tsFrozenG_oRd`); the verifier absorbs that label only in the child header, after the bind; a prover query
+  absorbing `r` before the last squeeze is first asked is `PredWR'`. (b) changes ruling "tsL := SBXn.tsLC"; no constant
+  change.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merge | `claude/seal-j7` @ `d34a15bce` | no conflict | |
+| `d6b710438` | `JRunSoundClosure/SBLc.lean` | sj7b-g67 PASSED (2,253 source modules; AXIOMS OK 2,169 / 64,585; NONVACUITY OK 1,436; also built root `14ba32bc8` (SBBp, SBCc)) | `a240c4ea0b7812c1d1fcada097c3b9be7ba0bdd68545d584c195d2ecacaacbf7` |
+| `52ac32ad9` | root import of SBLc | builds in sj7b-g68 | |
+| `c18fe5287` | `JRunSoundClosure/SBTb.lean` | sj7b-g68 PASSED (2,254 source modules; AXIOMS OK 2,170 / 64,589; NONVACUITY OK 1,437; also built root `52ac32ad9` (SBLc)) | `e55b088117a96be9f5cb5074535aee5eb2fe94059ae1db9a795cbb18a5371010` |
+| `6bc84a9df` | root import of SBTb | builds in the next gate (sj7b-g69) | |
+
+## Plan for the next session (the provider, continued)
+
+0. Read the coordinator's ruling on FINDING J7b-hR1 (options (a) widened guard, (b) labelled cut reader).
+1. Under (b): a labelled twin of `oRd` / `SBXn.tsLC` cutting at the first `absK "joint-classifier-outer-anchor" r`
+   (check every label `P2S` and `bindSitesOps` absorb), its `TsFrozenG` (twin of `SBLwG.tsFrozenG_oRd` / `SBWs.hts_S`);
+   under (a): `XcZ3` with its bound and the `J7CenOpZ2` bound twin.
+2. The reader fact `hR` of `SBLc.lcfC` outside the guard: the bind chain as a `chainSeg` of the outer forest from
+   `outer.state` (`opsToIts key (bindSitesOps wc root)` then `54` squeezes; last digest `trial.state`), its queries in
+   `RbC2`'s log, the cut contains them (`PredWR'` / `NoCollL` otherwise), then `SBTb.tbfoaG` and `SBLr.tsRdS_eq` at
+   `hdrC[1]` (the anchor absorb).
+3. `LaterRootQueriesS` (`Vx`, readers `rW .. rMf`, the column queries), `hFCen`, "J7b CO AT S".
+4. Item 5 per ruling J7-s56: block instance and `hcLaterF` with the PREFIX premise (twin of `SBLwP.hcLater_jBSP`).
