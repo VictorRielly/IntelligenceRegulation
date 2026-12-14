@@ -1746,3 +1746,62 @@ most `|l|·B` (at S `SBWz.wCenZ_bndL`) charges `repC o' ++ chsCenJ () hd o` at m
    `hℓCen`/`hnVCen` (`chsCenJ_len`/`_fLen` from `hdCen_hhb`), `hBCen` (`SBWb.hBCen_C` + `wCenZ_bndL`), `hBle`
    (`hBle2_J`), `hshCen`/`hhbCen` (`hdCen_shape`/`_hhb`), offsets from `SBZo`, `hts`.
 3. `hFCen` outside `XcZ2`; 4. co at S for every `A` (ruling red-sc1), post "J7b CO AT S"; 5. the five window fields.
+
+## Session 29 (2026-12-14)
+
+Merged `claude/seal-j7c` @ `6e07a1cd1` (fast-forward; contains `claude/seal-red` @ `777305035` FinD111/RedKs/RedHk/RedD8/
+FinSeal and `claude/seal-j8` @ `0704157a0`; SWFnA/SWFnB, SWTlA/SWTlS) and `claude/seal-j7` @ `8a3af17f9` (BatXOt,
+FINDING J7-s53); no conflict; no existing Lean file changed.
+
+FINDING J7-s53 check (asked in the brief): nothing in this lane uses the block bind window's two closing absorbs. The
+census window reads the census forest's own operations (`SBHdC.hdCen` = `BatSZ.hdBS` at `cenOps kJ`, key `some kJ`:
+the joint child's eight header absorbs and the recording joint verification's record), never `opBk k`; the five block
+window fields sit at `gRunSM`'s own windows (M, Sc, Rel, Lk) and at J7's `gT k .later`, not at `.bind`.
+
+### Item 1 done: `hℓr` (`SBHl`)
+
+* **`cenOps_len_le`**: on EVERY run the census operations number at most `8 + bJ` (`bJ` bounds `jVerT`): the record's
+  operations fit (`SBOk.okR_jVerT`), so `|record| = |jOpsOC child record log|` (`RepTwI.jOpsOC_log_length`) `= |fKs
+  log|` (`SBFa.fKs_jVerT`; child keyed `some kJ` by `SBPe.bindDec`, `SWTlA.jcNewOC_key`) `≤ |log| ≤ bJ`;
+* **`hlr_C`** (generic, every `A`, any `ℓ ≥ 8 + bJ`), **`lJS`** (`= 16,797`, `lJS_eq`), **`hlr_S`** (S's
+  authenticator `auLeaf lrV2OC.oc`, `tgS cfg`, `kJS cfg`, `keySepJS`; every `A`, `P2`, `C`, `nL`).
+
+### Item 2 done: the window's run-independent fields at S (`SBWs`)
+
+`hWCS`, `hW64CS` (the rule `WfC (nsCen J.later)`), **`hdCS`** (heads: offset `0`, `sHdC`, entry `a2C - 1`, cap
+`nHC`), `hshCS`, `hhbCS`, **`nHC_le_lJS`** (one cap `ℓCen := lJS` for both listings), **`hlCen_S`**, **`hnVCen_S`**
+(`nVCen := nHC + 1`), `hnV62_S`, **`ofs_S`**, **`hBle_S`** (`BCen := 2·bCenJ s2J s3J (capLJ·uJ)`), **`hts_S`**
+(`TsFrozenG` at the census forest for every `oRd` log reader with `pA < a₁`, reader `childXH a₁`). `WdCen`,
+`hwinCen`, `hchsCen`, `hBCen` are then one-line applications of `SBWz.wCenZ` / `wCenZ_is` (`hc := rfl` at `stC`) /
+`wCenZ_heads` / `SBWb.hBCen_C` + `wCenZ_bndL` once `hFCen` fixes the schedule's reader parameters (`xF`, `Jc`, `a₃F`,
+`labF`, `mw`, `tsL`, `kk`, `hasMsgB`, `labB`, `relB`, `hmP`, `labP`, `dVr..dMn`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | `claude/seal-j7c` @ `6e07a1cd1` (ff), `claude/seal-j7` @ `8a3af17f9` | no conflict | |
+| `1a26e3abc` | `JRunSoundClosure/SBHl.lean` | sj7b-g62 PASSED (2,203 source modules; AXIOMS OK 2,119 / 63,950; NONVACUITY OK 1,386; also built root `5626ba68c` (SBWb)) | `733517a2f4a88a7fa029c68a24b5e4a32a9c37e4b43135d3467dd8b5f37f2dd0` |
+| `6762d2433` | root import of SBHl | built in sj7b-g63 | |
+| `7edcb72be` | `JRunSoundClosure/SBWs.lean` | sj7b-g63 PASSED (2,204 source modules; AXIOMS OK 2,120 / 63,964; NONVACUITY OK 1,387) | `446b226449315ecc1ce229e862c4957ac58755c2fa1af8e1e6f651ec93bd5e33` |
+| `2e5b6bcca` | root import of SBWs | builds in the next gate (sj7b-g64) | |
+
+## Plan for the next session (co at S, continued)
+
+No provider of `LaterFactsESG` (or v1's `LaterFactsES`) exists anywhere yet, block side included (`SBLwG` keeps `hF` a
+premise). Item 3 is new work, several sessions; split it:
+
+3a. `LaterFirstVals` at the accepted joint first rung (`firstJointR .. = some b2`; values `T, rounds, eps, x0, point,
+    ptarget, tw, pos, t5, label, gens, z, sc, tg, ps, w0, ts, m0, w2`; `SBRec`'s rung records, `SBOf.pin_lens`).
+3b. `LaterChainFactsG` at `SBZc.Zc`'s trace: `pre` = child ++ first-rung trace, `offK := fun _ => 0`, `K2/K3/KB` the
+    rung traces, `hok2/3/B` from `stpOK_Zc` (`stpOK_right`), `ha2..haP` from `SBZo` (`a2C` etc.), `hτC` from
+    `SBGd.hdCen_acc` + `SBPe.hdC_items` + `SBZc.cenOps_Zc`, `hgd` (fits, `RlF`), `hrd`/`hcx` fix the reader `Jc`
+    (`JFirst` at `sJ`), `a₃F`, `labF`, `xF := SBXn.childXH a₁ (WfC ..)`.
+3c. `LaterRootQueriesS`: `Vx`, `rW/r3f/rBf/rMf` read off `advF A`'s run; the column queries are in the recording
+    verification's log (`SBFa` records, `RbC2_log`).
+3d. `hFCen` = the three, outside `XcZ2`, at the claim terms `tsL` of the window's own log (an `oRd` reader, so `hts`
+    is `SBWs.hts_S`).
+4. co at S: assemble `J7CenOpZ2` from `SBCoT` (replay facts, `bV`), `SBNtW` (`hPre_no_trace`, `hPreW`), `SBSz`
+   (`hfitC`), `SBPe` (`hposE`, `hrep`), `SBHl` (`hℓr` at `ℓCen := lJS`), `SBWs` (window fields), `SBWb` (`hBCen`),
+   `hTV`/`hCmV` with `Vx`; post "J7b CO AT S" (premises: public facts and `A.Bounded qa`, `1 ≤ qa < 2^100`).
+5. The five window fields at `ApSE2` / `gBJSS` at the PIN for `RedD8.ksSUV8` from `SBLwG.hcLater_jBSPG` (needs its
+   own `hF`: same provider as 3, block twin), `SBFm.hcM_SS`, `SBIc.hcSc_SS`, `SBFl.hcRel_SS`/`hcLk_SS` with J7's
+   `BatWB.hwM_BJ`, `BatWX.hwSc_BJS`, `hwRel_BJS`, `hwLk_BJS`.

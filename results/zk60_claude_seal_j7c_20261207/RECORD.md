@@ -1314,3 +1314,48 @@ No premise carries a conclusion. One finding (J7c-fn1, above). Constant unchange
    `Aq` from `RungChJ.jcBindBlockOC_chains` / `jcContextOC_chain` and `RungLogJ.jcTermOCHT_sub` (non-empty listings).
 4. Item 2 (`hS hSi hB hBi hBT` at `gSF` / `gBF`): the four stage windows' heads (`SWDry.gSS`), the block family's
    (`BatWX.gBJSS`, IO window `wIOS`); `hBT` concerns J7's `gT`, so it is stated from J7's tower-window head fact.
+
+## Session 26
+
+Merged at start: `claude/seal-j7` @ `a6be7cad3` (contains `claude/seal-red` @ `777305035`: FinD111, RedKs, RedHk, RedD8,
+FinSeal; `claude/seal-j7b` @ `9f6fd1c07`; `claude/seal-j8` @ `0704157a0`); no conflict; no existing Lean file changed
+(root import lines only).
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7b113e6b2` (root `88ea08748`) | `SWFnA`, `SWFnB` | sj7c-g61 PASSED (2,199 source modules; AXIOMS OK 2,115 / 63,908; NONVACUITY OK 1,382; also built root `c0488353c`) | `afae32866d5303a476604f140516cca2394b610f0652f7e84d8e3d9605863a8b` |
+| `c3a9f9672` (root `40f06e61b`) | `SWTlA`, `SWTlS` | sj7c-g62 PASSED (2,201 source modules; AXIOMS OK 2,117 / 63,933; NONVACUITY OK 1,384; also built root `88ea08748`) | `42fac8e4492f2b71beea69f0d8785765f5d374c765fab007b7a43aff9d548f52` |
+
+1. **Ruling J7c-fn1 (a): done.** `SWFnA`: **`AqAPg`** (each anchor / plan clause only when its listing is non-empty),
+   `aqAPg_mono`, `aqAPg_of`, **`aqAPg_nil`**, `ancQ_of_fng`, `plnQ_of_fng`; at S **`FnS2`** (`FnS` at `AqAPg`), `fnS2_of`,
+   **`fnS2_nil`** (FnS2 at every log when every block's listings are empty: the adversary of the finding), `ancS2_q`,
+   `plnS2_q`, **`othS2g`**, **`dry5g_badSUV`** (same binders and order as `dry5_badSUV`; only `hFn`'s type changes).
+   `SWFnB`: **`posFn_S2`**, **`posFn_SD2`** (`hBlkS` at `AqAPg`). Interface posted on the log.
+2. **`TailPosT` at S: done up to the record's listing.** `SWTlA` (generic): **`RecF`** (a record faithful from its own
+   fresh start: refused with nothing keyed and the empty record, or the `Ks`-keyed log is the fresh start's log then the
+   record's replay from the fresh transcript), `recF_none`, `recF_oGuard`, `jcNewOC_key`, `recF_key`, **`recF_bind`**,
+   `recF_oBind`, `recF_new`, `recF_t0`; `recW_chFp2`, `allQ_oldCols`; **`recF_firstT`** (the recording first rung
+   `jcFirstReplayOCT`, every run), **`recF_tailT`** (the tower tail: first rung, then J7b's `SBFa.recW_chT`);
+   **`posOK_recF`**, **`tailPosT_of`**. `SWTlS` (at S): `roleK_ne_open`, **`auK_S`** (`AuK (KsT cfg.key
+   cfg.P₀.blockKey) (auLeaf lrV2OC.oc) tags` at S's tower tags, from `KeyTailS.hauS`, `twK_ne_key` and the pinned keys),
+   **`tailPosT_S`** (`TailPosT` at `stT`, `auLeaf lrV2OC.oc`, `(cfg.pubAt sJ).tags`, `jCfgV2 ..`, `firstOCTA lrV2OC
+   (cfg.pubAt s)`; S's first rung IS `jcFirstReplayOCT` by definition).
+   - Remaining premise `hlist`: at every decoded tower wire `d` and accepted bind `r`, `(JRootT.tower, hdsT) ∈ rep` with
+     the tail's record's items a prefix of `hdsT`'s. To discharge in the `hBlkS` assembly with `hdsT := hTSE2 G j`:
+     the record list's entry `j` is the tail's record (`VSingTR.vOCJsTG_rec`, `RungLogJ.inPre_cases` / `recOC_cases`
+     on the path, `jcBlkOCT_term`, `prj_termT_eq` with the cap), then `RunHd.heads_items` with `SWTwS.hparT_SE2` /
+     `hfitT_SE2` and no cut (`RDTw.vOCS_towLen_NRS`).
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+## Plan for the next session
+
+1. `hlist` at S as above (a lemma `recJ_tail`: on the path at block `j`, with decode `d` and bind `r` at the block's
+   `tmA` values, `((vOCS ..).run G).2.getD j [] = ((tailT ..).run G).2`), then `TailPosT` at S's actual block values.
+2. The S assembly of `hBlkS` (`SWPosF.BlkP` at `AqAPg`): `SWBkT.blk_trpT` at `blkOCJT (auLeaf ..)`, `SWBkS.capsBlkS`,
+   `hl` from BlkP's prefix and `blk_val`, `hT` from `termT_posOK` + `tailPosT_S` (+ `hdec`, anchor / plan listings via
+   `ancP_path` / `plnP_path`), the guarded `Aq` from `RungChJ.jcBindBlockOC_chains` / `jcContextOC_chain` and
+   `RungLogJ.jcTermOCHT_sub` (a non-empty listing means the bind accepted).
+3. `hS hSi hB hBi hBT` at `RedGs.gSF` / `gBF` (J7's tower-window head fact for `hBT`).
