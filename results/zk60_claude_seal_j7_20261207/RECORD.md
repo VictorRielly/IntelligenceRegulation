@@ -3468,3 +3468,80 @@ file is not imported.
 2. `hcFirst_St`: `BatXF.hcFirst_SX` at S's objects with `hBatX := hBatX_S`, `hbh := bindHdZ_SAt`, `RD := RedPn.rdS`;
    post "J7 HCFIRST AT S READY" with the exact statement and the classified premise list.
 3. `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 56
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `19593343a` (SBFv sj7b-g64, SBTc sj7b-g65; it carries
+`claude/seal-red` @ `ab46baa6b`, sred-g112/g113: RedG6, RedG9, FinSl9), merge commit `d34a15bce`, no conflict.
+`claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `25b453d69` | `JRunSoundClosure/BatBhT.lean` | sj7-g113 PASSED (2,251 source modules; AXIOMS OK 2,167 modules / 64,561 decls; NONVACUITY OK 1,434; also built root `98f57c410` BatHbX) | `c274d32433c8d5466ef925b5f111c62be3ae7ded6c351c3639fb54ecd4180117` |
+| `86a278c80` | root import of BatBhT | builds in the next gate | |
+
+### Item 1: `hbh` at the cut window (`BatBhT.bindHdZ_St`, every prover). NO FINDING.
+
+* **`bindHdZ_ofF`** (generic in the block instance): `BindHdZ` at `RDJp.bi4F bi fR` with S's profile at its
+  parameters gives `BindHdZ` at `bi` (`RDJp.bindHdZ_tr`, `vSJ_congr` with both profiles explicit; stated generically
+  because `vSJ_congr … rfl` at the concrete `b4SSw .. k` hits maximum recursion depth, as in session 51).
+* **`bindHdZ_St`**: on every oracle where block `k`'s first rung accepts (`hw`, the first conjunct of `evFirstG`),
+  `BindHdZ (fun _ => false) (KsT ..) WS (a₁S k) (PSk k).key (offS ..) (BW k) (prMS .. (BW k).jp rfl) Wd (.inr (k,
+  .bind)) (runP Pr (vOCSE2 ..)) G` at the pin `hhdB : Wd.heads (.inr (k, .bind)) = BatTk.hdBFt … nBtS k`. `Z` from
+  `BatTk.fstHdr_SAt`, `Y := bindAb o ++ [.sq 156]`, `r := []`; fits by `BatXIn.hfit1_G`; `|vSJ| = aM + 115 ≤ a₁S` by
+  `BatGd.vSJlen_S` and `aMS_eq`. Premises: `hw`, `hhdB`, `hL20`, `hL64`, `h0`, `hs`, `hL` (none carries a conclusion;
+  all met on every accepting run at the reduction lane's pin, where `hhdB` is `rfl`).
+
+### `hwB` at `hdBFt` (the question to the reduction lane, settled here)
+
+`BatHdS.hwB_F` is generic in the head family: at any family `g` whose block `k` `.bind` reads `gTSF … (hdB := fun k =>
+BatTk.hdBFt … nBtS)` (`rfl` at `gB := BatWX.gBJSS .. (gT := gTSF ..)`), `IsLWinK2 … (bindCs (jIk k)) [⟨a₁ k, …⟩] εB
+(sHdB k) (a₁ k - 1) (wdJT gS g) (hdB k) (.inr (k, .bind))` from `hc : st c = (key, ⟨startMsg domain, hL⟩)` (at S:
+`ForestJT.stT_run`). The reduction lane consumes `gT` only as a parameter (`RedGs.gBF … gT` → `BatWX.gBJSS`;
+`RedD7`, `RedG6`, `RedG9.ks9` pass it through), so nothing there changes. Note: `IsLWinK2.inW_eq` holds at `wdJT`,
+not at the bounded `HdisJ.wdB` (whose bind `inW` adds `|its| < hi k`); `hcFirst` is applied at `wdJT gS g` and moved to
+`wdB` by `CBSeg.evWin_bndW` (`Iff.rfl`).
+
+### Item 2 (`hcFirst_St` at O's objects): STOPPED. FINDING J7-s56 (`hbiA` is false at the final pass).
+
+* `BatXF.hcFirst_SX` (and the chain below it: `BatHcS.hcFirst_SGL`, `BatSS`, `BatSF`, `BatSD`/`BatZD`, `BatFstJ`/
+  `BatZF1`/`BatFstG`/`BatRD`/`BatSF1`/`BatDoomG`, down to `FirstCtSt`/`FirstCtBat`) takes
+  `hbiA : (b4 k).A = (runP Adv vOC).bind (fun a => OC.ret (fk a))`, an EQUALITY OF ORACLE COMPUTATIONS, with the same
+  `vOC` as its conclusion.
+* `O : RedOq.J7OthQ` fixes `b4 := b4SSw .. (aProj s0 A)` (`SWFnA`'s `b4F`), whose prover is
+  `(Adv.bind vOCS).bind (ret ∘ fOutT o0 k)` (`SBLs.b4SSw_hbiA`, `rfl`), and `vOC := vOCSE2 ..` (`vOCR`), which runs
+  `vOCS`, then `repE` (`jcNewOC` + `jcOpsN nE`) and `repL` (`jcNewOC` + `jcOpsN nT` per record). The right side has
+  query nodes the left side lacks, so `hbiA` holds for no `fk` (this is the J7c dry-run audit rule: at the final pass
+  the verifier extends the prover's log, so a log-equality premise is unsatisfiable).
+* Every use reads `hbiA` only as `rw [← hbiA]` after `FirstCtSt.runF_log_proj`, i.e. it needs only that the block
+  prover's log is a PREFIX of the window run's log: `∃ R0, ((runF C Stp Ar chs).runLog G).2 = (bi.A.runLog G).2 ++
+  R0`, which holds at O's objects (`b4SSw_log`, `vOCSE_log`, `vOCSE2_log`, `runF`'s log split).
+* Same premise in the census lane's later cover (`SBLwP.hcLater_jBSP`'s `hbiA`, `LaterEvW`): equally false at O's
+  objects (for the census lane).
+
+Options (for the coordinator):
+* (a) (recommended; new files in this lane only) twin the first-rung chain with `hpfx` (the prefix fact) in place of
+  `hbiA` (plus `hout : ∀ G, bi.A.run G = fk (Ar.run G)` if a use reads outputs), then `hcFirst_SXp` at O's objects;
+  discharge `hpfx` at S from the logs above. Cost about two to three sessions (the twins are first-line changes of
+  existing proofs, but the proofs are long).
+* (b) re-point O's block instances to a prover built from `vOCSE2` (makes `hbiA` `rfl`); touches every lane that uses
+  `b4F` (D data, census covers, position lane). Larger.
+
+No soundness constant moves; not FOR VICTOR. `hBatX_S` and `bindHdZ_St` do not use `hbiA` and stand.
+
+### Item 3 design note (`gT`): the `.first` window reads the run
+
+`gTSF`'s `.first` window state is `csT … A …` with `A := runF Fo Sj (runP Adv vOC) chs`, and O fixes
+`chs := CBFor2.chsW Wd` with `Wd := HdisJ.wdB gS (RedGs.gBF … gT) hiF`: `gT` cannot be defined with `chs := chsW Wd`
+(circular). Plan: build `gT` at `chs₀ := chsW Wd₀`, `Wd₀` the same family at a placeholder `A` (roots and heads do not
+read `A`), and prove `chsW Wd = chs₀` window by window (`rfl` per kind). Not started.
+
+## Plan for the next session
+
+1. On the ruling on FINDING J7-s56: (a) the prefix twins of the first-rung chain, then `hcFirst_St` at O's objects
+   (`hbh := bindHdZ_St`, `hBatX := hBatX_S`, `hwT`/`hwB` by `hwT_F`/`hwB_F` at `wdJT`, moved to `wdB` by
+   `evWin_bndW`), then the READY post.
+2. `gT` with `chs₀` (design note above); `O`'s other fields from the gated `_WS` lemmas; `hcR..hcP` (`rfl` at the
+   roots `JRootT.*`).
+3. Interfaces are at `d0 := SBHs2.d0F b0` (as `hBatX_S`, `fstBatS_St`); the reduction lane instantiates `ks9` there
+   (`admRunS` already uses `d0F`).
