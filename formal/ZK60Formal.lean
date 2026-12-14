@@ -1809,3 +1809,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SiteBlkCurJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumIOJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumBlkJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoreJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoverJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCollSiteJ
