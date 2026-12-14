@@ -1812,3 +1812,6 @@ import ZK60Formal.Lib.SegmentRun.JHonest.SiteSumBlkJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoreJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollCoverJ
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCollSiteJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCompSitesJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCompBoundJ
+import ZK60Formal.Lib.SegmentRun.JHonest.SolCompSVJ
