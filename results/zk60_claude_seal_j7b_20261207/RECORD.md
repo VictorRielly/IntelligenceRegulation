@@ -2375,3 +2375,62 @@ No premise carries a conclusion; the constant does not move.
 6. Then `hF` and `hcLaterF_BR` with no input; post "BLOCK LATER READY" listing `SBMhK.hcM_SE2H` (inputs `hw` at `sHM`,
    `hXw`), `SBLkH.hcLk_SE2H` (`hw` at `sHL`), `SBFfS.hcSc_SE` / `hcRel_SE` at `sHS` (with `RedHk.hokS`), `SBShF.hokM_S` /
    `hokLk_S`.
+
+## Session 39 (2026-12-15)
+
+Nothing new to merge (`origin/perf/zk-batch-optimizations`, `claude/seal-red`, `claude/seal-j7`, `claude/seal-j7c`
+already in).
+
+### Item 1 done: the provider on accepted runs (`SBKlR`, gate sj7b-g85)
+
+* **`BlkFactsSR`** (`SBKl.BlkFactsS` with `RunAcc ..` in front of the run guards; the route note of session 38),
+  **`blkFactsSR_of`**, **`hcLaterF_SR`** (`hcLater_prefixG` with `Acc := RunAcc ∧ ¬ FreshHitQ ∧ NoCollL`),
+  **`hcLaterF_BR`** (at `SBKr`'s block reader parameters; one input `hF : ∀ k, BlkFactsSR ..`).
+
+### Item 2 (part): the window chain is the record's trace (`SBLhB` sj7b-g86, `SBLhS` sj7b-g87)
+
+* `SBLhB` (generic): **`lpParse_exact`** / **`runHd_exact`** (the record heads of a whole-step list's operations are its
+  lifted heads), **`hgE_of`** (`gHdG` at ANY entry `sHd`/`sEnt` over a whole-step record, head cap `≥` its step count),
+  **`items_lift`** (`SBTc.forest_trace`'s `hits`), **`rungHdG_exact`** (gated rung heads = lifted record heads),
+  **`chain_rung`** (the chain over them = trace of the record, cut at any operation prefix).
+* `SBLhS` (S): **`len_le_ops`**, **`pfx_of_parse`**, **`chainL_S`**: on every trace `T : TrGS ..`, when block `k`'s record
+  at the final pass is `stpsOps (Zp ++ (lPre Tl rt b ++ X))` with `Zp` whole steps (`581` steps, `1199` ops), the chain
+  over `SolLatHeadsS.laterHeads k` is the trace of `Zp` from `towerDom`'s keyed start, then the rest's: the gate
+  (`BatGtS.gate_SE2`), the parse / fits / length bound (`SWTwS.hparT_SE2`, `hfitT_SE2`, `RDTw.vOCS_towLen`) discharged.
+  The entry split is `Zp ++ (lPre ..).take 3` (`584` heads, `1202` items: `lPre` is four absorbs).
+
+No finding; no premise carries a conclusion; the constant does not move.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `1f2594f42` | `JRunSoundClosure/SBKlR.lean` | sj7b-g85 PASSED (2,315 source modules; AXIOMS OK 2,231 / 65,210; NONVACUITY OK 1,498; also built root `a11dcd532` (SBTsB)) | `e510e8695d1594898020726d5d5562afb84664cdd8a678c430f0bfccf7fb3338` |
+| `acdd2d998` | root import of SBKlR | built in sj7b-g86 | |
+| `3e5593927` | `JRunSoundClosure/SBLhB.lean` | sj7b-g86 PASSED (2,316; AXIOMS OK 2,232 / 65,222; NONVACUITY OK 1,499) | `c04e5f3225369e95852e02cc4a9868329287fb138bd754711b2d2cc6f97a2189` |
+| `7c18c8227` | root import of SBLhB | built in sj7b-g87 | |
+| `8e85df9a7` | `JRunSoundClosure/SBLhS.lean` | sj7b-g87 PASSED (2,317; AXIOMS OK 2,233 / 65,228; NONVACUITY OK 1,500) | `90225ad8e495bc8c1ea984ae3829763a3c1347057c17a124e0ff6899c291c69d` |
+| `1ddad4a8b` | root import of SBLhS | builds in the next gate (sj7b-g88) | |
+
+## Plan for the next session (block later, continued)
+
+1. **The record identification `hrec` for `SBLhS.chainL_S`** on a trace `T` (`BatXIn.trGS_of` from `RunAcc`): block `k`'s
+   record at the final pass is `BatPr.recT_SE2`'s terminal part at `T.blk k`; `SBTsB.termT_splitP` (its `hch`: the
+   later chain's acceptance from the trace's tower acceptance, `BatTwT.tow_runG`) splits it into the first rung's replay
+   record (= `stpsOps (towStps P o cxJ tgt pt gens)`, `BatRecR.frT_recR` / `BatHgG.towVR_ex`, as `BatHgG.hg_termSW` does)
+   and the later chain's `lStps W2 ++ lStps W3 ++ bStps` at the record's values. `Zp := towStps ..`: `hZp` / `hZo` from
+   `BatHgG.nHeads_tow` / `ops_tow` (`G.k = 7`, `|gens| = 275`), `hokp` from `WinSWf.hok_S`.
+2. **Pin the record's later values to `BlkFactsSR`'s** (`w2Root`, `b2`, `tail` from `PinB` at the block prover's output;
+   `b3`, `bB` by determinism of `replayR`; `ptarget2/3`, `gens2/3` by `SBBp.pinR_uniq`): the hand-off `SBFvB.w2HandOf_rep`
+   and `BatSrcS.hdrT_S` / `BatSrcS.out_S` (the trace's block stage is the block prover's output on `T`).
+3. **Whole steps of the later part** (`hok2`, `hok3`, `hokB`, and `hpre`): twin of `SBZc.stpOK_WfC` / `sqLs_Zc` at S's
+   tower rule (`WfS .. 7 69 551 (rsLat laterV2)` via `SWTwA.stpOK_sqLs` and `WinSWf.WfS_tow`, as `SWTwS.hparT_S`): the
+   step list `towStps ++ lStps W2 ++ lStps W3 ++ bStps` has squeeze runs `SWTwS.rsS` at the run's lengths
+   (`SBZc.sqLs_lStps`, `sqLs_bStps`, `sqLs_rdStps` are generic; `sqLs (towStps ..)` is new: `towPre` absorbs, then
+   `1`, the fold rounds' `1`s, `m2`, `wB`), then split (`RunHdJ.stpOK_split`) at the counters `b2.tr.counter`
+   etc. (`opsCtr_stpsOps`).
+4. **`LaterChainFactsG` at the block**: `pre` / `K2` / `K3` / `KB` / `ZZ := []` from `chainL_S` and `opTrace_append`
+   (`b2.tr = runOps (newKeyed towerDom) (stpsOps towStps)` from the replay's transcript), the lengths vs `SBKs.b2aB ..
+   aPB` (twin of `SBCc.cutC`), `ha2F` (`J0B.a₂ = 10 ≤ 1203`), `hrd` (twin of `SBHrC.fL_readAll_JC` at `SBKr.jfJB`),
+   `hcx` (`SBXn.childXH_some 9`), `hgd` (every chain entry a one-key item, twin of `SBLc.hgdC`).
+5. **`first`** (`SBFvB.lfv_fbR` at `J0B`, reader fact at `SBKr.tsLB` by `SBRdB.parentRead_of_chains`) and **`roots`**
+   (`SBRqB.rootsP`); then `hF : ∀ k, SBKlR.BlkFactsSR ..` and `SBKlR.hcLaterF_BR` with no input; post "BLOCK LATER READY"
+   with what the reduction lane still supplies (`hw` at `SBShF.sHM` / `sHL` / `RedHk.sHS`, `hXw`, the family twin).
