@@ -3899,3 +3899,48 @@ PASSED (2238 source modules; AXIOMS OK 2154 / 64458; NONVACUITY OK 1421; out SHA
    `ks9` / `sealSUV9` as they are reviewed.
 2. Public premises of `sealSUV9` satisfiable together at ONE run (`admRunS`: hdom, hRValid, hPins, hd0 at d0F are
    shown; hPV hVV hEF hPv hnI h0 hio still at `jZeroRun` only).
+
+## Session 57 (the coordinator's order: merge J7 / J7b; the J7b-co1 re-point (ruling (a)); ksSUV10 / sealSUV10 with J7's and the position lane's pieces; the remaining parameters by owner; public premises at one run)
+
+Merged (no existing Lean file changed; no root-import conflict, no duplicate lines): `claude/seal-j7` @ `cd0830f71`
+(fast-forward; it already contained this lane's `ab46baa6b`, the position lane's reviewed `2f3ff16f2` and `2f37f135f`),
+then `claude/seal-j7b` @ `fab0d0c5f` (SBRq, SBHq, SBCq, SBCqS), merge commit `e9ac9267d`. No newer position-lane work
+was merged. `lake build ZK60Formal` on the merged tree: OK (5630 jobs; root `e061f1432` included).
+
+### Gated sred-g114: the merged tree, `RedCh.lean`, `RedCh9.lean`, `RedK10.lean`, `FinSl10.lean` (items 1-4)
+PASSED (2286 source modules; AXIOMS OK 2202 / 64925; NONVACUITY OK 1469; out SHA-256 `7701f39e64b77e10…`),
+commit `7fdc82bf7`, root `ae53c45cb` (root lines built in this gate; `e061f1432` also built here).
+- `RedCh.dry2h_badSUV` / `dry3h_badSUV` / `dry5h_badSUV`: twins of `SWDry2.dry2_badSUV`, `SWDry3.dry3_badSUV`,
+  `SWFnA.dry5g_badSUV` with the binder `co` replaced by the census TERM `hCen` (`FinSUV.badSUV_leS`'s census slot at
+  `XfS … (PreOCS kc)`); every other argument unchanged.
+- `RedCh9.dry6h_badSUV`: `RedG6.dry6g_badSUV` over `dry5h`, the census slot at `kc := KcS.kcS ..` SUPPLIED by
+  `SBCqS.cenSU_coS_kc Lq hL20 U hbij R cfg hU hL64 hdom hp hK s0 A qa hA0 hqa h1` (premises: chain binders only). The
+  `co` binder is gone. `dry7h_badSUV`, `dry9h_badSUV` / `soundSUV9h`, `ks9h` / `ksSUV9h`: RedG6 / RedG9 without `co`.
+- `RedK10.hhdB_L`: `(BatGTL.gTL … k .bind).heads () = SolPosBindS.bindHeads Lq cfg sJ0 k` (`rfl`).
+- `RedK10.ks10` / `ksSUV10`: `ks9h` at `d0 := SBHs2.d0F b0` (`hd0 := SBHs2.d0F_hd0 b0`), with J7's `BatKs.ksJ7`
+  plug-ins (`gT := BatGTL.gTL`, `O := BatOth.J7OthR.toQ … (BatHcO.hcFirst_O …)`, `hcR..hcP := rfl`) and the position
+  lane's `hB := SolPosBindParseJ.hB_E … hhdB_L … (d0F_hd0 b0) h0`, `hBi := SolPosBindParseJ.hBi_E … hhdB_L`,
+  `hBT := BatGTL.hBT_L` (= `SolLatHeadsS.hBT_E` at gTL). KnowledgeSound at SUV, `εJ_d111`.
+- `FinSl10.sealSUV10` / `jDeployedSUV_productionReadyL10`: `FinSl9.sealSUV9` with `sound := RedK10.ks10`.
+- `FinSl10.pubSatAdm`: every public premise of `sealSUV10` holds together at ONE run, `Lq = 2^20`, `R := admRunS`,
+  `cfg := jDeployedConfigS admRunS`: sizes, hR, hRValid, hWeights, hIn, hOut, hPins, hp, hdom, hPV, hVV, hEF, hPv,
+  hio, h0 (every core), hnI, the field (`RedFx.kSatS`). This closes the session-56 item.
+- Non-vacuity: FinSl10 at `admRunS` (every public premise; failure control εJ_d111 2^100 ≥ 1); RedK10 / RedCh9:
+  RedG9's; RedCh: SWCenZ's.
+
+### Remaining parameters of `ksSUV10` / `sealSUV10`, by owner (each a family over `(qa, A)` with `1 ≤ qa < 2^100`, `A.Bounded qa`)
+- window lane (J7): `OR` (`BatOth.J7OthR` at S: hroot, he, hdis, hround, hstab, eFst, eLat, heFst, heLat, bR, hRw,
+  hRbud, hTwF, hTwL, hcovL; 15 fields);
+- position lane (Sol): `csL`, `skL` (block `.later` windows' state / skeleton), and the five window fields
+  `hcLaterF`, `hcMF`, `hcScF`, `hcRelF`, `hcLkF`;
+- privacy lane (Neon, seal only): `W` (zk, semantic);
+- public (all satisfiable together, `FinSl10.pubSatAdm`): `hdom`, `hWeights`, `hIn`, `hOut`, `hPV`, `hVV`, `hEF`,
+  `hPv`, `hnI`, `h0`, `hio`, `hp`, `hR`, `hL20`, `hL64`, `h64`, `hU`, `hbij`, `hK`; seal also `hRValid`, `hPins`. Free
+  data: `sJ0`, `b0`, `o0`, `s0`, `nI`, `dBase`, `rJ`, `tJ`, `rB`, `tB`, `geom`.
+- Gone this session: `co` (census, via `cenSU_coS_kc`), `gT`, `O` (but `OR`), `hcR..hcP`, `hB`, `hBi`, `hBT`, `hd0`.
+
+## Plan for the next session (replaces the session-56 plan)
+1. Plug J7's `OR` (a `J7OthR` constructor at S, incl. `BatRtS.hroot_S`) into `ks10` / `sealSUV10` once gated and
+   reviewed.
+2. Plug the position lane's `csL` / `skL` and the five window fields once reviewed (only reviewed hashes).
+3. Plug the privacy lane's `W` once delivered.
