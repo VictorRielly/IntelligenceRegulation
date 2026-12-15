@@ -3944,3 +3944,65 @@ commit `7fdc82bf7`, root `ae53c45cb` (root lines built in this gate; `e061f1432`
    reviewed.
 2. Plug the position lane's `csL` / `skL` and the five window fields once reviewed (only reviewed hashes).
 3. Plug the privacy lane's `W` once delivered.
+
+## Session 58 (the coordinator's rulings: J7b-m1 (a) the M side slot; J7b-sH1 (a) per-kind head starts; integration ksSUV11 / sealSUV11)
+
+Merged (no existing Lean file changed; no root-import conflict, no duplicate lines): `claude/seal-j7` @ `8101e6d29`,
+then `claude/seal-j7b` @ `83efa0576` (fast-forward; it already contained J7's `8101e6d29`). `lake build ZK60Formal`
+on the merged tree: OK (5662 jobs).
+
+### Gated sred-g115: `RedXm.lean`, `RedCm.lean` (ruling (a) on FINDING J7b-m1, both parts)
+PASSED (2316 source modules; AXIOMS OK 2232 / 65239; NONVACUITY OK 1499; out SHA-256 `85b6bd87c182ab85…`),
+commit `32312211a`, root import `d0206e9ff` (root `ZK60Formal` built after the gate: 5664 jobs, OK).
+- `RedXm` (generic): `xMw xM` (the M slot: `xM k` at `(k, .m)`, nothing elsewhere), `XwM X xM w G := X w G ∨ xMw xM w G`,
+  `XwM_m` (the slot holds from `xM k`), `sum_XwM_le` (`Σ_{w≠census} Pr[XwM] ≤ Σ_{w≠census} Pr[X] + Σ_k Pr[xM k]`),
+  `hSide_XwM`; `J7WinS.withM W xM hSide'` (the window bundle with side family `XwM W.Xw xM` at a new allowance; the five
+  side-concluding fields are W's weakened by `Or.inl`); `b4Prv_bounded`; `extTerm_le` (for `2 ≤ n ≤ qa + 1,357,161`,
+  `qa < 2^100`: `26·(collBound n + (2n²+2n)/|Dig|) ≤ (qa+1)·2^-128`); `sQ4 := sQ3 + 1`, `sF4 := sF3 + 1`, `allowM`;
+  `d111m_units` (`52,347,025`, `7,461,525,369`), `d111m_bound`, `d111m_bound_lit`, `d111m_bound_one`
+  (`7,513,872,394 ≤ 2^33`), `ksSUV_ofM` (`FinD111.ksSUV_of` at the new allowance: KnowledgeSound at `εJ_d111`).
+- `RedCm` (at S): `hrS`, `xMS b4 k := SBMs.EvXJS cfg.P₀.stageTag Lq 23 h64 (hrS ..) cfg.key cfg.domain hs hL (b4 k.1).A`
+  (exactly the antecedent of the J7b lane's `SBMhK.hcM_SE2H` `hXw`, so `hXw := fun k G h => Or.inr h` at `XwM`);
+  `xMS_le` (block k's prover `b4SSw .. (aProj s0 A) ..` asks at most `qa + qPreS`, so `Pr[xMS k] ≤ extract_fail_jmS`'s
+  term at `q = qa + qPreS`); `hSide_MF` (`Σ_{w≠census} Pr[XwM XwFin xMS w] ≤ sideN·2^-128 + (sQ4·qa + sF4)·2^-128`);
+  `toWinM` (`SWDry2.toWinF` through `withM`); `dry2m_badSUV` / `dry3m_badSUV` / `dry5m_badSUV`
+  (`RedCh.dry2h/3h/5h` at `toWinM`, the IO field at `XwM`, `FinSUV.badSUV_leS` at `sQ4`, `sF4`; binders unchanged).
+- THE NEW EXACT BOUND: per adversary, `Pr[bad] ≤ (qa·52,347,025 + 7,461,525,369)·2^-128 ≤ εJ_d111 qa`
+  (was `52,347,024` / `7,461,525,368`); `0`-query provers: `7,513,872,394·2^-128 ≤ 2^-95`. The 26 extraction terms
+  total at most `104·T²·2^-256 ≤ (qa+1)·2^-128` with `T = qa + 1,357,161`. NOT FOR VICTOR (εJ_d111 holds; the per-query
+  term stays below `q·2^-100`: `52,347,025 ≤ 2^28`).
+- Non-vacuity: RedXm (the charge at `qa = 1`, `n = 1,357,162`; the new bound at `q = 1`; failure control at `n = 2^110`);
+  RedCm: RedXm's.
+
+### FINDING red-sH2 (ruling (a) on J7b-sH1 is not a re-instantiation): STOPPED item 2
+The tower windows of the final family carry the sHS family's LISTING: `BatGT.chsF` (BatGT.lean:217) is
+`chsW (wdJT gSF (RedGs.gBF .. (RedHk.sHS cfg sJ0) .. (gTfam .. (OC.ret ()))))`, `BatGT.runS` runs the window pass with
+`chsF`, `BatGT.gTFin` (so `BatGTL.gTL`) is `gTfam .. (runS ..)`, and `BatGT.chsW_gTFin` proves the family's listing is
+`chsF` only at sHS. Changing M's and Lk's head starts changes their heads (`CBFix.bWd`: `heads := headsRB .. sH ..`,
+nonempty exactly when OKRB holds, which at sHM / sHL it does on well-formed outputs), hence `chsW`, hence the run every
+window field reads (`evWin` reads `runF .. chs`). So at a per-kind family `gBK` the tower windows `gTL` are no longer the
+family's own fixed point: `gTFin`, `runS`, `chsF`, `chsW_gTFin` need twins at the gBK listing, and with them every
+fact stated through them: `BatHcO.hcFirst_O` (via `chsW_gTFin`, `BatHdS.hwT_F`/`hwB_F` at `runS`, not checked),
+`BatTwF.hTwF_S` (`runS`), `BatGTL.hwL_F`, the position lane's `SolPosRunS.blockHeads` (hardcodes `RedHk.sHS`) under
+`SolPosBindParseJ.hB_E`/`hBi_E`, `SolLatHeadsS.hBT_*`, J7b's `SBKl.BlkFactsS` (stated with `chsW WdF` at sHS), plus the
+direct twins `BatOkS.hBok_S` (gRunSM_ok takes one sH), `BatDisS.hgr_S`, `BatRwS.hBe_S`, `BatRtS.hroot_S`,
+`BatCvF.hcovL_F`, `BatWF.*`. Generic per-window lemmas exist (`wMS_ok/_is`, `wLk_ok/_is`, `BatRwS.ePot_wMS`,
+`RwJ.ePot_wLk`, `HpfxJ.headsRB_runG`), so no protocol or constant change is needed; it is a multi-lane twin of the
+tower family. Options for the coordinator: (a) twin the tower family at the gBK listing (owners: J7 for BatGT/BatGTL/
+BatHdS/BatTwF/BatHcO; the position lane for SolPosRunS/SolPosBindParseJ/SolLatHeadsS with an `sH` parameter; J7b for
+BlkFactsS; the reduction lane for gBK, hBok/hdis/hRw/hroot/hcovL twins and the assembly); (b) give the tower kinds
+a listing independent of the run-root kinds' heads (a ruling on the family design); (c) reopen J7b-sH1 option (b)
+(M's and Lk's windows at IO's item start; changes their covers). Constant unchanged under every option.
+
+### Item 3 (integration ksSUV11 / sealSUV11): NOT BUILT
+It depends on item 2: at the sHS family `hcMF` / `hcLkF` are unsatisfiable (J7b-sH1), so a ksSUV11 there would carry an
+unsatisfiable binder (audit rule). The pieces are ready to plug once the family is settled: item 1's chain
+(`RedCm.dry5m_badSUV`, `RedXm.ksSUV_ofM`), J7's `BatOVF.ksJ7W` field list (OR := `BatOV.J7OthV.toR` with the OV fields),
+J7b's `SBKr.csLB`/`skLB`/`hTl_B`, `SBKs.hskL_S`/`hpotL_S`, `SBFfS.hcRel_SE`/`hcSc_SE`, `SBMhK.hcM_SE2H`
+(with `hXw := fun k G h => Or.inr h` at `XwM`), `SBLkH.hcLk_SE2H`.
+
+## Plan for the next session (replaces the session-57 plan)
+1. On the coordinator's ruling on FINDING red-sH2: build gBK and the reduction lane's twins (hBok_K via the per-window
+   lemmas, hdis, hRw, hroot, hcovL, WdK_ok, he/hround/hstab/hℓ), then dry6m/dry7k/dry9k/ks9k over `RedCm.dry5m_badSUV`
+   and `RedXm.ksSUV_ofM`.
+2. Integration ksSUV11 / sealSUV11 once the tower-family twins (other lanes) are gated.
