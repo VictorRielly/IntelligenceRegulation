@@ -2240,3 +2240,75 @@ No finding; no premise carries a conclusion; the constant does not move.
        offsets `SBKs.b2aB` … `aPB`, `hrd` by a twin of `SBHrC.fL_readAll_JC` at `jfJB`, `hcx` by `childXH_some 9`,
        `hgd`).
 4. Post "BLOCK LATER READY" once 1-3 close.
+
+## Session 37 (2026-12-15)
+
+Nothing new to merge (`origin/perf/zk-batch-optimizations`, `claude/seal-red`, `claude/seal-j7`, `claude/seal-j7c`
+already in).
+
+### FINDING J7b-m1 (posted 04:16Z): `M`'s side event has no slot in the final side family
+
+`SBFm.hcM_SS` / `SBMpP.hcM_SSP` conclude `evWin .. (.inr (k, .m)) G ∨ Xw (.inr (k, .m)) G` and need `hXw : EvXJS ⊆
+Xw (.inr (k, .m))` (`SBMs.EvXJS`, the salted extraction failure at `M`'s root; bound `SBMs.extract_fail_jmS`, positive).
+At the final instance `Xw := SWDry.XwFin = SWXw.XwS ..`, whose `(k, .m)` member is `False` (`SWSide.xbJ`'s catch-all),
+and the field's run guards do not exclude `EvXJS` (`guessTgtJ` names link-decoded and absorbed digests, not Merkle
+kids; `NoCollL` covers only the collision half). So `hcMF` in `RedK10.ks10`'s form cannot come from `M`'s cover.
+Options posted: (a) an `M` slot in the side family with `blocks · extract_fail_jmS` added to `hSide`; (b) Merkle kids
+in the run guard's targets; (c) charge `EvXJS` in `M`'s window cap. `Sc`, `Rel`, `Lk` have no side event. Awaiting the
+coordinator's ruling.
+
+### Item 1 done up to the finding: `hMr` at S, `hcM` at the final window prover (`SBMfS`, gate sj7b-g79)
+
+* **`hMr_jc`** (generic, `SBMpR.hMr_of` at `jcPrH`; `chJ_jcPrH`, `aM_jcPrH` by `rfl`), **`hMr_S`** (at any S block
+  instance on every accepted run: `SWRtS.hRt_S`, `SBDc.hdecS_bi`, `SBHs2.hsqS_bi`, `prS_hPm`, the `SBPar` shapes);
+* **`hcM_SE`**: the `hcM` field at `b4SSw` at a window prover whose log extends the block provers' (`∃ V` prefix),
+  `hMr` discharged, so it takes `RunAcc`; **`hrunM_SE2`**, **`hlogM_SE2`** (at `ApSE2`, generic in the block instance
+  parameters), **`hcM_SE2F`** (at `ApSE2`). Remaining: `hw` (J7), `hok` at `hdrLenS k + 8`, `hXw` (FINDING J7b-m1).
+
+### Item 2 done: the `Sc`, `Rel`, `Lk` prefix twins with stability (`SBRkP` sj7b-g79; `SBFsP`, `SBFfS` sj7b-g80)
+
+* `SBRkP`: **`cutsOf_ext`**, **`cut4_ext`**, **`jr4_ext`**, **`evLkF_ext`**, **`evScF_ext`** (THE STABILITY: the events read
+  the log only through cuts at roots the prefix absorbs, and `Sc`'s fourth cut at J's root from the header), and
+  **`cbRel_coverGP`** (via `SWIoP.evDefF_ext`), **`cbLk_coverGP`**, **`cbSc_cover4GP`**;
+* `SBFsP`: **`cbRel_coverSP`**, **`cbLk_coverSP`**, **`cbSc_coverSP`** (the S covers verbatim, generated from the
+  originals' text with the final step through the GP twins);
+* `SBFfS`: **`hcRel_SE`**, **`hcLk_SE`**, **`hcSc_SE`** (the fields with the `∃ V` prefix `hlog`, `hhf`, `RunAcc`;
+  `hRt_S` / `hJr_S` discharged). At `ApSE2`: `hrun` by `SBMfS.hrunM_SE2` (`bS` is an abbrev of `b4SSw`) or
+  `SWIoE.hrun_SE2` (`bSS`), `hlog` by `hlogM_SE2` / `SWIoE.hlog_SE2`.
+
+FINDING J7b-blk1 is closed for `Sc`, `Rel`, `Lk` (no bound changes). Their remaining final inputs are J7's window data
+(`hw`, `hok` at the final family).
+
+### Item 3 (part a): `LaterRootQueriesS` at a block (`SBRqB`, see the table)
+
+* **`decodeTower_shape`**, **`rootsB`** (at any block prover whose bytes `decodeTower` accepts), **`w2HandOf_dec`**,
+  **`rootsP`** (from `SBLwP.PinB`, with `hfirst`, `hw2`, `hlat`; at S `SBVl.firstDecodeR_w2`, `rfl`, `rfl`).
+
+No premise carries a conclusion; the constant does not move. FINDING J7b-m1 is open (ruling needed).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `9602b8ea9` | `JRunSoundClosure/SBMfS.lean`, `SBRkP.lean` | sj7b-g79 PASSED (2,306 source modules; AXIOMS OK 2,222 / 65,162; NONVACUITY OK 1,489; also built root `66b913d06` (SBMpR)) | `687f0f899d703a57dee34b380e5a055695eb32829e7f11a274117113f8f29340` |
+| `0de5fff11` | root import of SBMfS, SBRkP | built in sj7b-g80 | |
+| `eb7503e38` | `JRunSoundClosure/SBFsP.lean`, `SBFfS.lean` | sj7b-g80 PASSED (2,308; AXIOMS OK 2,224 / 65,172; NONVACUITY OK 1,491) | `6592a2aadb3f19aae4ce7de166f276f013d6654c8c093da7d3b1ca1581c8a4f4` |
+| `9fbe41e3d` | root import of SBFsP, SBFfS | built in sj7b-g81 | |
+| `bf62616a7` | `JRunSoundClosure/SBRqB.lean` | sj7b-g81 PASSED (2,309; AXIOMS OK 2,225 / 65,178; NONVACUITY OK 1,492) | `fe78f56715b730c49980577114c2d79537c55e3664f141b5b2e566f4350d317b` |
+| `79b8673a2` | root import of SBRqB | builds in the next gate (sj7b-g82) | |
+
+## Plan for the next session (block later, continued)
+
+1. **FINDING J7b-m1**: apply the coordinator's ruling. Under (a): a side-family twin with an `M` slot (`xbJ`'s `.m :=
+   EvXJS` at block `k`'s prover `b4SSw (aProj s0 A) k`) and its sum term `blocks · extract_fail_jmS`, coordinated with
+   J7c (`XwFin`) and the reduction lane (`hSide`); then `hcMF := SBMfS.hcM_SE2F .. (hXw := fun _ _ h => h)`.
+2. **The provider `hF : ∀ k, SBKl.BlkFactsS ..` at `SBKr`'s parameters**:
+   (a) roots: `SBRqB.rootsP` at `J := (jcAtH ((BWS k).atG ..) (fHS cfg sJ0) G).jp`, `A := (BWS k).A`, `Gl := laterV2`,
+       `hfirst := fun sc aR hR first fp h => SBVl.firstDecodeR_w2 lrV2 (liftH G) _ _ aR hR first fp h`, `hw2`, `hlat`
+       by `rfl` (state it generically in the config, then apply: concrete-config hazards);
+   (b) `LaterFirstVals` at the block (`SBFv.lfv_of_bat` from `firstBlockReplayR`; the reader fact at `SBKr.tsLB` by
+       `SBRdB.parentRead_of_chains`, `LaterHrd.tsOfJ_eq`);
+   (c) `LaterChainFactsG` on the pass's recorded tower of block `k` (`SBTc.forest_trace(_split)`, offsets `SBKs.b2aB`
+       … `aPB`, `hrd` as a twin of `SBHrC.fL_readAll_JC` at `SBKr.jfJB`, `hcx` by `childXH_some 9`, `hgd`).
+3. The final field forms of `hcScF`, `hcRelF`, `hcLkF` at `RedK10.ks10`'s objects need J7's `hw` at the final family
+   (`BatWB.hwSc_BJ`, `hwRel_BJ`, `hwLk_BJ` through `isBWinRB_bndW` at `gBF`) and `hok` at each window's start index
+   (twins of `RedHk.hokS`): ask J7 or do them here if assigned.
+4. Post "BLOCK LATER READY" once 1-3 close.
