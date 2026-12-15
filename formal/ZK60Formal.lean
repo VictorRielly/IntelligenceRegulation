@@ -2240,3 +2240,6 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedK10
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSl10
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOkF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatTmS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatCvF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOVF
