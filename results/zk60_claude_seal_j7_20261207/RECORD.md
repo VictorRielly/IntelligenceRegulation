@@ -3909,3 +3909,58 @@ Pitfall: `f (x := v) ..` also fills the conclusion's `∀ k j` binders; pass sec
    .lk -> SBShF.sHL, else RedHk.sHS)`) and the twin of `RedG6.dry7g_badSUV` / `RedG9.ks9` over `gB`: twin
    `BatOVF.ksJ7W` / `BatKs.ksJ7` at it (`OV` fields from items 1a-1e). Check `hkw` is `rfl` there.
 3. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted (carried over from session 61).
+
+## Session 63
+
+Started 2026-12-15 (UTC). Merged: `claude/seal-red` @ `0d2b4af6c` (RedGk, RedG9k, RedK11, FinSl11, sred-g116),
+fast-forward; `lake build ZK60Formal` on the merged tree clean. `claude/seal-j7b`, `claude/seal-j7c`, the main line:
+nothing new beyond what seal-red carried.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `3fbb60aae` | `JRunSoundClosure/BatOkG.lean`, `BatDRG.lean`, `BatWFG.lean`, `BatCvG.lean`, `BatOVK.lean` | sj7-g125 PASSED (2,332 source modules; AXIOMS OK 2,248 modules / 65,368 decls; NONVACUITY OK 1,515) | `4094fbb2ab0e163c89f24bef08c846682256a735c02c6f68f1d1be16254d23dc` |
+| `6f77a1fcd` | root import of the five | `lake build ZK60Formal` clean; built again by sj7-g126 | |
+| `e59561d4f` | `JRunSoundClosure/BatPsG.lean`, `BatOVP.lean` | sj7-g126 PASSED (2,334 source modules; AXIOMS OK 2,250 modules / 65,386 decls; NONVACUITY OK 1,517; also built root `6f77a1fcd`) | `a708d61853cbf8e6108d3889125afc6f5e2bbb6d812bab9e5e8c63f534ddee35` |
+| `2ae535da2` | root import of BatPsG, BatOVP | `lake build ZK60Formal` clean; next gate rebuilds it | |
+
+### Item 1 DONE: the copy twins over `gB` + `sHK` + `hkw` (`rfl` at `BatGTG.gBK`). NO FINDING.
+
+* `BatOkG`: `hTfOk_LG`, `hTbOk_LG` (any `gB`; statement swap `gTL` -> `gTLG gB`, proofs unchanged).
+* `BatDRG`: `hTf_LG`, `hTl_LG`, `hTb_LG` (any `gB`), `hgb_LG` (`BatGTG.kw_bind`), `hdis_SG` (`BatRkG.hgr_SG`),
+  `hRw_SG` (`BatRkG.hBe_SG`). `hRbud` stays `BatRwS.hRbud_S` (generic in the family).
+* `BatWFG`: `hBok_LG` (`BatRkG.hBok_SG`), `WdFK` (the family `wdB gSF (gB (gTLG .. gB)) hiSJ`), `wdF_okG`, `he_FG`,
+  `hround_FG`, `hstab_FG`, `hℓ_FG` (caps/heads `BatWF.εTL/nTL/εBF/nBF`, family-free).
+* `BatCvG`: `hTr_FG`, `hcovL_FG`. Method: `obtain rfl : gB = BatGTG.gBK .. sHK := funext (hkw ..)` at the start of the
+  proof, after which the tower kinds pass through by definition and `BatCvF`'s proof text runs unchanged.
+
+### Item 2 DONE: `BatOVK.ksJ7WK` / `ksSUVJ7WK` at `RedK11.ks11`. NO FINDING.
+
+`OR := BatOV.J7OthV.toR .. OV (BatTfG.hroot_SG) (hTwL_SG) (hTwF_SG)` at `gB := RedK11.gBKS A`,
+`sHK := RedGk.sHKS`, `hkw := rfl`. Removes `OR`; adds `hskL`, `hpotL`, `hTl` (as `BatOVF.ksJ7W` did). Binders
+(checked by a meta listing): public, `csL skL hskL hpotL hTl`, `hB hBi`, `hcLaterF hcMF hcScF hcRelF hcLkF`.
+
+### Item 3 DONE: the position-lane twins at the per-kind family (`BatPsG`), and `BatOVP.ksJ7WP`. NO FINDING.
+
+* `BatPsG`: `blockHeadsH sH` (`SolPosRunS.blockHeads` with the start an argument; `blockHeadsH_S`: at `sHS` it is
+  `blockHeads`, `rfl`), `blockHeadsH_count`, `blockHeadsH_prefix` (any start; `HpfxJ.headsRB_runG`); over `gB` +
+  `hkw`: `gB_run_heads` (`∃ sI, heads = blockHeadsH (sHK j) k sI`), `hBi_nonbindG`, `hB_nonbind_finalG`; with `hhd`:
+  `hB_finalG`, `hBiG`, `hB_EG`, `hBi_EG`; `hhdB_LG` (`rfl` at `gTLG gB`). No position-lane file edited.
+* `BatOVP.ksJ7WP` / `ksSUVJ7WP`: `ksJ7WK` with `hB := BatPsG.hB_EG ..`, `hBi := BatPsG.hBi_EG ..` at
+  `gBKS A`, `gTLG .. (gBKS A)`. Removes `hB`, `hBi`; adds nothing.
+
+Remaining binders of `ksJ7WP`: the public premises (`hdom hWeights hIn hOut dBase rJ tJ rB tB hPV hVV hEF hPv hnI h0
+hio`, `hp hL64 hU hbij hK`); the census lane's `.later` items `csL skL hskL hpotL hTl`; the five window fields
+`hcLaterF hcMF hcScF hcRelF hcLkF`. A `sealSUV12` with `sound := BatOVP.ksJ7WP ..` (the reduction lane's FinSl file)
+leaves those plus `hRValid hPins W`.
+
+Method note: every twin was generated from the gated source by text substitution (scripts inline in the session),
+checked with `check_wt.sh` and `#print axioms` (3 s, about 4.3 GiB each); dependents were checked after
+`build_wt.sh` of the new modules. Pitfall: a Python f-string turns `NonVacuitySpec.{0}` into `.0`.
+
+## Plan for the next session
+
+1. If the reduction lane wants it: a `FinSl12`-style seal with `sound := BatOVP.ksJ7WP` (its file, or a Bat file on
+   request).
+2. Plug the census lane's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted; check `hTl`'s cap and
+   bound (`capB .later · uJ`, `itemCap`) and `hskL`/`hpotL` against the posted skeleton.
+3. Satisfiability witnesses for `hTl` / `hskL` / `hpotL` at the census lane's later cover, if the coordinator asks.
