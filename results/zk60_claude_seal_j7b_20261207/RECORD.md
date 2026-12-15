@@ -2029,3 +2029,84 @@ No finding; no premise carries a conclusion; constant unchanged.
    SBLb.tsFrozenG_censusL`) + `LaterRootQueriesS`, outside `XcZ2`; at S `heval` from `RunTrace.heval`, `hPreK` from
    `SBCoT.hPreK2S` + `SBRb2.preOf_log`, `hbind` with `ZK60.J.sites = 54`.
 3. co at S for every A; post "J7b CO AT S" (remaining parameters: public premises and `A.Bounded qa`, `1 ≤ qa < 2^100`).
+
+## Session 34 (2026-12-14)
+
+Merged `claude/seal-j7` @ `ce576a6d2` (BatGT, BatHcO sj7-g115; the block later reader from `sol/seal-pos` ssp-g8;
+the prefix twins BatPf* sj7-g114); no conflict; no existing Lean file changed. `claude/seal-red` @ `ab46baa6b` was
+already in.
+
+### Item 1 done: `LaterRootQueriesS` for the joint tower (`SBRq`, gate sj7b-g70)
+
+* the attachment's bytes: `rdU32_sfx`, `rdRestore_sfx`, `jOutRetainedRead_sfx`, `jDecOpens_sfx` (every frame
+  reader returns a suffix), **`jAtt js st b`** (the `js` bytes before the last `st`), **`endpoint_jAtt`**,
+  `jointOut_jAtt`, **`proof_jAtt`**: the rule-`lrV2` OUT-C attachment IS the 648,400 bytes before the 32-byte
+  trailer, at any geometry, expansion and oracle (no `outcLay` evaluation);
+* readers with no oracle and no statement: **`jdF`**, `tlF`, **`rWF`**, `r3fF`, `rBfF`, `rMfF`, **`VxF`** (`SBVl.VL`
+  at the decoded tail); **`jdF_of_trace`**;
+* the decoded tail's shape: `rdMany_all`, `rdBody_path`, `rdOpened_path`, `rdBaseCol_path`, `rdLater_shape`,
+  `rdBase_shape`, `TailShape`, `rdTail_shape`, **`decodeJoint_shape`** (exactly `checks` columns per rung, every path
+  at the rung's depth);
+* **`rootsC`** (`LaterRootQueriesS` at every prover whenever `jdF` of its frames is `(fr, tail)`), **`hCmV_F`**
+  (`(advF A).bind VxF` asks at most `qa + nVL s2J s3J sBJ`), `nVL_J_le` (`≤ 2^20`), **`hTV_F`**.
+
+### Item 2 done: `hFCen` outside `XcZ2` (`SBHq`, gate sj7b-g71)
+
+* `sites_54`; **`hFCenG`**: `J7CenOpZ2.hFCen`'s body at the census window's reader parameters (first-rung reader
+  `jfJC`, statement reader `childXH 8`, census rule `WfC`, `SBZo` offsets, labelled terms `tsLCL (A.bind RbC2 ..)
+  (forestJ1 kJ hLJ) sJ 1` of the window's own log, `SBRq` readers): `first`/`chain` from `SBLc.lcfC` (`hR` from
+  `SBAr.hR_C`, bind rewritten to `54`), `roots` from `SBRq.rootsC` at `jdF_of_trace`. Premises public: the instance
+  pins, the replay's keys and its output on a trace, the window's heads, `A.Bounded qa`.
+
+### Item 3 done: `co` at S for every adversary (`SBCq` sj7b-g72, `SBCqS` sj7b-g73)
+
+* `SBCq`: `WcJ`, `JcG` (first-rung reader at `e := 0`, `B := 0`, `wT := 1`, zero bind data: any choice is sound,
+  the bound `J7CenOpZ2.bound` does not read them), `RbG`, `tsG`, **`WdG`** (`SBWz.wCenZ` at the census reader
+  parameters), **`coG`**: `J7CenOpZ2` at `auLeaf lo.oc`, `attachmentCfg kJ nL`, generic in the replay's facts
+  (`hPre`, `hPre_no_trace`, `hPreM`, `hPreW` at `rt`, `hPreK`, `hPreT`, `hP2`, `hRbB`), the pins, `hau`, `ac`, the
+  verifier budget `bJ` (`8 + bJ ≤ lJS`), `|K'| = p²` (`hcapJ`), `A.Bounded qa`. Window fields from `SBWs`/`SBWz`
+  (`hchsCen` by the singleton listing), `rep := SBPe.repC` with `hposE_C`/`hrep_C`/`hlr_C`, `hBCen` by
+  `SBWb.hBCen_C` + `wCenZ_bndL`, `hts := SBLb.tsFrozenG_censusL` at `a₁ := 8`, `pA := 1`, later verifier/readers
+  `SBRq`, `TV := qa + nVL`, `hFCen := SBHq.hFCenG` (forest log and window given explicitly: an inferred `Rf`
+  hit a whnf timeout at 3.2M heartbeats).
+* `SBCqS`: **`hP2S`** (S's `P2S` on a trace, `SBPq.kcS2_hPreM`), **`coS`** (`coG` at S's actual objects:
+  `cfg.pubAt`, `cfg.baseEntry`, `cfg.hw`, `icsDS`, `tgS cfg`, `kJS cfg`, `21`, `lrV2OC`, `auContract_S`,
+  `auK_leaf`/`keySepJS`, `jVerT_bounded`, `P2S`, `aProj s0 A`; providers `SBCoT`, `SBNtW`, `RootFS.rtRootS`),
+  **`cenSU_coS`** (`SBCzS.cenSU_Z2` at `coS`), **`cenSU_coS_kc`** (the same slot at `PreOCS Lq cfg (kcS ..)`:
+  exactly `SWCenZ.cenSU_leZ`'s conclusion at the final chain's `kc`).
+* Remaining parameters of `coS`: `2^20 ≤ Lq < 2^64`, `cfg.domain = jRunDomainBytes`, `JHdrPinS cfg.hw`,
+  `|K'| = p²`, `A.Bounded qa`; `cenSU_coS_kc` adds `U² = 7`, `1 ≤ q < 2^100`. Public premises and the budget only.
+
+### Item 4: the plug (FINDING J7b-co1, for the reduction lane)
+
+`RedG9.ksSUV9`'s `co` slot has type `SBCz.J7CenOpZ .. (PreOCS Lq cfg kc) (aProj s0 A) qa` (through `SWDry2.dry2_badSUV`
+→ `SWCenZ.cenSU_leZ`), the census data FINDING J7b-hd1 showed unsatisfiable; it cannot be instantiated by `coS`
+(`J7CenOpZ2`). The chain reads `co` only through `cenSU_leZ`, whose conclusion is `cenSU_coS_kc`'s. Option (a): the
+reduction lane twins `dry2_badSUV` (and `SWRepB`/`SWFnA`/`RedG6`/`RedG9` above it) with the census term argument
+`hCen` in place of `co`, supplied at the pinned `kc := KcS.kcS ..` by `SBCqS.cenSU_coS_kc` (no new bound, constant
+unchanged). Not done here: those files are the reduction lane's.
+
+No premise carries a conclusion; the constant does not move.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merge | `claude/seal-j7` @ `ce576a6d2` | no conflict | |
+| `d9e1faa44` | `JRunSoundClosure/SBRq.lean` | sj7b-g70 PASSED (2,275 source modules; AXIOMS OK 2,191 / 64,837; NONVACUITY OK 1,458; also built root `3d32b99dc` (SBLb, SBAr)) | `372f19d7dcef2f2fe2c5dc8a981bcf47dcfe708bb79c46aa0766fcb1e15590ed` |
+| `283c02ec2` | root import of SBRq | built in sj7b-g71 | |
+| `49e226ad6` | `JRunSoundClosure/SBHq.lean` | sj7b-g71 PASSED (2,276; AXIOMS OK 2,192 / 64,841; NONVACUITY OK 1,459) | `8de9e5a02f6f01836d58c2bc29eeefdc1ed6338449d5c3bfd7f838f56a104ee0` |
+| `1a3436c74` | root import of SBHq | built in sj7b-g72 | |
+| `bce339ce6` | `JRunSoundClosure/SBCq.lean` | sj7b-g72 PASSED (2,277; AXIOMS OK 2,193 / 64,849; NONVACUITY OK 1,460) | `8d134f86de9292050e0f654beda7fc60b3a4cb836ec3cfdb2a8d669664483874` |
+| `f03499820` | root import of SBCq | built in sj7b-g73 | |
+| `b70beb72f` | `JRunSoundClosure/SBCqS.lean` | sj7b-g73 PASSED (2,278; AXIOMS OK 2,194 / 64,855; NONVACUITY OK 1,461) | `55e1b05472045f4c1248ccb964b13a1253aab8ff4315f21c8092bec53a162adc` |
+| `49dfbbbbe` | root import of SBCqS | builds in the next gate (sj7b-g74) | |
+
+## Plan for the next session
+
+0. Read the coordinator's ruling on FINDING J7b-co1 (the `co` slot of `ksSUV9` is the unsatisfiable `SBCz.J7CenOpZ`;
+   option (a): the reduction lane twins the chain with the census term `hCen := SBCqS.cenSU_coS_kc`).
+1. If assigned to J7b: new `SB*` twins of `SWDry2.dry2_badSUV` .. `RedG9.ks9` with `hCen` in place of `co` (or a
+   single file instantiating the reduction lane's twin), gate, post.
+2. Next gate (sj7b-g74) builds root `49dfbbbbe` (SBCqS).
+3. The five window fields at `ApSE2` stay with Sol's block provider (ruling J7-s56); `SBRq.rootsC` / `jdF` are
+   generic in the frames reader and may serve the block's `.later` window only with the block's own reader
+   (`SBVl.rawTower`).
