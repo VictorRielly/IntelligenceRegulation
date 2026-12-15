@@ -2255,6 +2255,8 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedCh
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedCh9
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedK10
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSl10
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedXm
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedCm
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOkF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatWF
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatTmS
