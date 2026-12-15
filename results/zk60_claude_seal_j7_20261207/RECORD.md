@@ -3802,3 +3802,54 @@ it (and on the census lane's `.later` `WinOK`).
 1. Coordinator ruling on FINDING J7-s60; then `.first`'s `WinOK` (`hTf`), `BatWS.wdS_ok` at the final family
    (`hnb := hnb_L`), `he` (`he_WS` with `gSJ_cap`, `hBcap_S`), `hround`, `hstab`, `hcovL` (`RungTr`), `hℓ`.
 2. `ksJ7V` with `OV` built from `hdis_S`, `hRw_S`, `hRbud_S` and the above; Sol's `.later` `WinOK` a named binder.
+
+## Session 61
+
+Started 2026-12-14. Merged: `claude/seal-red` @ `fbce6beb9` (RedCh, RedCh9, RedK10, FinSl10, sred-g114), merge
+`1c318685d`; root-import conflict resolved keeping both sides. `claude/seal-j7b`, `claude/seal-j7c`, the main line:
+nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `6fa27b6d2` | `JRunSoundClosure/BatOkF.lean`, `BatWF.lean` | sj7-g121 PASSED (2,294 source modules; AXIOMS OK 2,210 modules / 65,038 decls; NONVACUITY OK 1,477; also built root `2fe69a62c` and the merged seal-red files) | `be871cd6db506cd866a7da309ffa7604b1ab1a5084d4e81bea03c366ef6e4a7b` |
+| `abd7b4cc8` | root import of BatOkF, BatWF | built by sj7-g122 | |
+| `265f1cc31` | `JRunSoundClosure/BatTmS.lean`, `BatCvF.lean`, `BatOVF.lean` | sj7-g122 PASSED (2,297 source modules; AXIOMS OK 2,213 modules / 65,054 decls; NONVACUITY OK 1,480; also built root `abd7b4cc8`) | `5d3d2968488312e47275827665abb947278632a25d2107461f7bc8a0b369dee7` |
+| `52e29ff09` | root import of BatTmS, BatCvF, BatOVF | builds in the next gate | |
+
+### Ruling on FINDING J7-s60 (option (a)): no prefix twin was needed. NO FINDING.
+
+`FirstCtStab.gyF_fam` is generic in the prover. At the rung's own prover (the block prover `(b4SSw .. k).A`) it is
+exactly the W2 family premise `hgy` of `CBTw.winOK_ct`; `csT` keeps reading the window run. The s60 mismatch came from
+passing the window run to `gyF_fam`. **`BatOkF.winOK_ctE`** (generic) and **`hTfOk_L`** (gTL's `.first` WinOK at
+`capB .first · uJ`, heads `nHS`). No new premise; the constant is unchanged.
+
+### Items 2-3 DONE: `wdS_ok`, `he`, `hround`, `hstab`, `hℓ`, `hcovL` at the final family; `ksJ7W` with `OV` discharged. NO FINDING.
+
+* **`BatWF`**: `εTL`/`nTL` (tower caps `capB j · uJ`; heads `nHS`, `nBtS k`, `itemCap`), `εBF`/`nBF`, `hBok_L`,
+  **`wdF_ok`** (every window of `WdF = wdB gSF (gBF .. gTL) (hiSJ ..)` WinOK), **`he_F`**, **`hround_F`**,
+  **`hstab_F`**, **`hℓ_F`** (`ℓ = NRS` on `chsW WdF`: `MS_le_NRS`, `NOS_le_NRS`, `eIS_le_NRS`, `bind_cut_le_NRS`,
+  `cap_le_NRS`, `nHS = 1199`). Remaining input `hTl`: the `.later` window `wLS k` WinOK at `capB .later · uJ` /
+  `itemCap` (Sol's `.later` item; heads bound holds on every output by `HpfxTJ.rungHdG_bnd`).
+* **`BatTmS.termW_S`**: `RungTrJ.TermW` at the final pass `runP Pr (vOCSE2 ..)` for EVERY prover, for any rung window
+  whose heads are S's gated rung heads (`rungHdG` at `jpS`, `nBS`, `loGS`/`hiGS`, key `cfg.key`) with start `≥ 1`.
+  The gate comes from the nonempty gated heads (`rungHdG_of`), not from a trace (`rec0_SubG`: `rec0_SubT` with the
+  gate as premise). Span end `hiGS k − 3`: the gate leaves room for the squeezes and the two terminal absorbs, so the
+  run chain at the draws ends `≥ 4` items before `hiGS k`; this keeps block 25's run chain within `f = 40989`
+  (`hiGS 25 − 3 = 40989`; at `hiSJ 25 = 40992`, `hi ≤ f` fails, so the plain `rungTr_of_termW` at `hiSJ` would not
+  close).
+* **`BatCvF`**: `rungTr_mono` (generic), **`hTr_F`** (`RungTr` on `.first` and `.later` of `WdF` at the final pass,
+  `iP = 0`, `iA = 1`, `f = 40989`, roots `.run/.tower/.anchor/.plan`, span `[loSJ, hiSJ)`), **`hcovL_F`**
+  (`BatWS.hcovL_WS`).
+* **`BatOVF.ksJ7W`** / **`ksSUVJ7W`**: `BatOV.ksJ7V` with `OV := ⟨he_F, hdis_S, hround_F, hstab_F, hℓ_F, bRJ 267 666,
+  hRw_S, hRbud_S, hcovL_F⟩` for every `(qa, A)`. Binder `OV` replaced by `hTl`.
+
+Remaining binders of `ksJ7W`: the public pins (`hdom`, `hp`, `hL64`, `h64`, `hU`, `hK`, `h0`, `hWeights`, `hIn`,
+`hOut`, `dBase`, `rJ tJ rB tB`, `hd0`, `hPV`, `hVV`, `hEF`, `hPv`, `hnI`, `hio`); the census/position lane's `.later`
+items `csL`, `skL`, `hskL`, `hpotL`, `hTl`; the position lane's `hB hBi hBT`; the census lane's `co`; the window
+fields `hcLaterF hcMF hcScF hcRelF hcLkF`; the adversary budget (`1 ≤ qa < 2^100`, `A.Bounded qa`).
+
+## Plan for the next session
+
+1. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted; check `hTl`'s cap and bound match
+   (`capB .later · uJ`, `itemCap`).
+2. Satisfiability witnesses for `hTl` at the census lane's later cover, if the coordinator asks.
