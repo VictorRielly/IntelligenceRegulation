@@ -2602,3 +2602,91 @@ without `hF`, then post "BLOCK LATER READY" (remaining for the reduction lane: `
 4. **`hF`**: in `BlkFactsSG`, the trace `BatXIn.trGS_of`, `hw` from `evLaterG` (`obtain ⟨bga, rs, acc, hw, -⟩`),
    `hsc` from `runC_S`, `nttB k = 21 = (cfg.pubAt sJ0).nttLog` (`FinalCSJ2.nL_pin`, `rfl`); `pinB_rec`'s `hR3`.. are
    the provider's inputs at `nttLog k`. Then `SBKlP.ksJ7WPL` with `hF` discharged; post BLOCK LATER READY.
+
+## Session 42 (2026-12-15)
+
+Nothing new to merge (no new gated work on `claude/seal-j7` or `claude/seal-red` announced after session 41).
+
+### Item 1, the reader fact `hR` at the block: research point RESOLVED, no finding
+
+`lfv_fbR`'s `hR` at `tsOf := SBKr.tsLB A k ((bAS A k).runLog G).2 ++ Rl)`, `xθ := (τ.take 9, 0)` (the window chain's
+nine-absorb tower header, `xFB = childXH 9`) unfolds as follows, and every input comes from what `BlkFactsSG` supplies
+at the final instance (the trace `T := BatXIn.trGS_of ..` from `RunAcc`, the accepted block run `hw`/`hsc` from
+`evLaterG`, the window guards `¬ FreshHitQ` / `NoCollL` on the window log, `PinB`), with no premise quantified over
+unpinned values:
+
+1. `SBRdB.tsRead_run`: the header's position `0` absorbs `cx` under `keyBytes (some kO) ++ "b6b-native-rung-parent"`,
+   so the reader is `parentRead` on the BLOCK PROVER's log `(bAS A k).runLog` (`= (aProj s0 A).bind (vOCS ..)`'s log,
+   `SBLs.b4SSw_log`) cut at `cx`.
+2. `SBRdB.parentRead_of_chains` on that log: its guards follow from the window guards because the prover's log is a
+   prefix of the window log (`SBPrB.freshHitQ_pfx`, `FirstCtOrd.noColl_sub`); it needs the plan, anchor and run chains
+   with their queries in the prover's log, the plan's position `0` absorbing the anchor's digest, the anchor's
+   LABELLED position `1` the run chain's digest, fuel `40989`, and `cx` = the plan's last digest.
+3. The three chains on every trace (part 3, next): `BatMsP.rec0_SubT` (gate from `BatGtS.gate_SE2`, so no heads are
+   needed) gives `Fa` (the run chain's queries in `vOCS`'s log) and `Sub (termPS ..) (vOCS ..)`; `TwHead.jcTermOCHT_hd`
+   gives the record's head `absorb "b6b-native-rung-parent" (jcContextOC kO laterV2 r.2.1).run` and the bind `hr`
+   (the nil case is impossible: the record is `stpsOps (towStps ..) ++ ..` by `SBPnB.pinB_rec`, nonempty);
+   `RungLogJ.jcTermOCHT_sub` the bind and context logs; `RungGJ.runChain_of_fa` the run chain; then
+   `SBChB.chains_of_bind` (part 2). `cx = cxJ ..` (pinB_rec's `Zp` head) = the plan's last digest: both are the first
+   absorb's payload of the same record (`List.Vector.toList_injective`). The logs lift from `vOCS` to `bAS` by
+   `OC.runLog_bind`.
+4. `J.childX` (`J := BatTwF.JkS .. k`) on the run chain through the bind's draws: the reading is the keyed trace of
+   `ops ++ bindOps .. ++ replicate n squeeze` (`SBTc.forest_trace`, `BatMsP.jTow_split`); `BatTwA.hcx_forest` /
+   `hx_forest` (or their trace forms `BindRdJ.hcx_J` / `hx_J`) give `(xOf (take i0J), bdTh U 156 ws)` with the
+   statement's accumulator the acceptance's; `LaterHrd.tsOfJ_eq` (with `hsrc` as in `BatST`'s `hsrc'`, `hcb` from
+   `claimBatch` at `ws`, `hnw`, `hθ` from `bdTh`) gives `ts`. The identification of the record's ops / bind arguments
+   with the trace's (`vSJ pr o.jo ++ bindAb o`, `ws` of `pinB_hand`'s bind) goes through `BatGtS.passRep_S`
+   (`opsK = preOpsG T k`, `fr = T.fr`) and `BatPr.recT_SE2`, as `BatMsP.msgPass_S` / `BatTmS.termW_S` do.
+
+### Gated this session
+
+* `SBPrB` (generic, gate sj7b-g95): **`freshHitQ_pfx`**, **`anchorAt_std`**, **`anchorAt_chain`** (the anchor chain's
+  labelled position `1` is the outer state), **`tsRead_chains`** (the reader on `(A.runLog G).2 ++ Rl` is `xr` of the
+  run chain's reading, under the window guards on the extension and the three chains in `A`'s log),
+  **`blockTs_chains`** (the same at `SBRdB.blockTs`, given `hcx` and `hts`: the reader returns `ts`).
+* `SBChB` (generic, gate sj7b-g96): **`chains_of_bind`**: for any computation `B` whose log holds the run chain before
+  the bind, the bind's and the context's queries (exactly `RungTrJ.TermW`'s conjuncts without the window heads): the
+  plan chain (3 items, last digest `(jcContextOC kO Gm r.2.1).run`), the anchor chain (3 items, LABELLED position `1`
+  = the outer state after the draws), the run chain `chainFrom (hdsR.take (m + (4 + n)))` (last digest `r.1.state`),
+  all three with queries in `B`'s log, `absAtR τp 0` = the anchor's digest, `anchorAt kO τa` = the run chain's digest.
+
+No finding; no premise carries a conclusion; the constant does not move.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `a99fcc34a` | `JRunSoundClosure/SBPrB.lean` | sj7b-g95 PASSED (2,342 source modules; AXIOMS OK 2,258 / 65,439; NONVACUITY OK 1,525; also built root `2f1bf3a81` (SBAcB)) | `0fc2e61757463e3f64185488f4a03c298253a7bf9eed716a066d10fbcabc1a16` |
+| `673979156` | root import of SBPrB | built in sj7b-g96 | |
+| `e8718a489` | `JRunSoundClosure/SBChB.lean` | sj7b-g96 PASSED (2,343; AXIOMS OK 2,259 / 65,442; NONVACUITY OK 1,526) | `23720b078d85862d80f55f9e26c877ccd46a4e942697c6ea4f4195a2976392c3` |
+| `12c5f5137` | root import of SBChB | builds in the next gate (sj7b-g97) | |
+
+## Plan for the next session (block later, continued)
+
+Goal unchanged: `hF : ∀ k, SBKlP.BlkFactsSG .. (SBKr block reader params) (RedK11.gBKS .. A) k`, then `SBKlP.ksJ7WPL`
+without `hF`, then post "BLOCK LATER READY" (remaining for the reduction lane: `hcMF hcScF hcRelF hcLkF`). Item 1
+(`first`) needs parts 3 to 5 below; then items 2 to 4 of session 41's plan (unchanged: `LaterChainFactsG` twin of
+`SBLc.lcfC`, `roots` by `SBRqB.rootsP`, `hF`).
+
+3. **The three chains at S on every trace** (new file, twin of `BatTmS.termW_S`'s body with NO heads; keep the config
+   abstract, state at `Pr`, instantiate later at `aProj s0 A`): from `BatMsP.rec0_SubT .. T k` (`fr scR tM opsK q1..q5`),
+   `TwHead.jcTermOCHT_hd` at `firstOCTHS` (the nil case: contradiction with a NONEMPTY record, e.g. a premise
+   `hne : ((vOCSE2 ..).run G).2.getD k [] ≠ []`, discharged from `SBPnB.pinB_rec`'s record `stpsOps (towStps ..) ++ ..`),
+   `cap_of_rec`, `RungLogJ.jcTermOCHT_sub` (`hB`, `hC`), `RungLogJ.sub_trans .. q5`, the gate
+   `BatGtS.gate_SE2 .. (kR := cfg.key)` (conjuncts `hg1`, `hg4`, `hg5` as in `termW_S`), `RungGJ.runChain_of_fa` at
+   `cfg.key = some kR` (`cfg.hkeys.key`), then `SBChB.chains_of_bind` with `B := Pr.bind (vOCS ..)` (Sub of `vOCS` into
+   it by `OC.runLog_bind`: right part), `Gm := laterV2`, `hdsR := liftF .. (opItems 0 (ops ++ tw))`, `m := ops.length`,
+   fits `RungFitJ.ctx_fits` / `anchor_fits`, `hpfx` as `termW_S`'s first bullet (`jTow_split`, `opItems_map_pfx`).
+   Export: the three chains and links (`SBPrB.tsRead_chains`' premises at `A := bAS A k` via `SBLs.b4SSw_log`), fuel
+   (`τr.length + 1 ≤ 40989` from `hg4` and `BatCvF.hiGS3_le`), the record head `= .absorb "b6b-native-rung-parent"
+   (lastD plan).toList :: rest` (`q3`, `hrec`), `hdsR`'s items `= (opItems 0 (ops ++ tw)).map (NIt.std (some kR))`.
+4. **The run chain's statement** (new file): `ops ++ tw` IS the trace's: `BatGtS.passRep_S` (`opsK = preOpsG T k`,
+   `fr = T.fr` from `q1`), `q2` against `passRep_S`'s second conjunct (cancel the prefix, `jTow_split`) for the bind's
+   arguments; then the reading of `hdsR.take (|ops| + 4 + n)` is the keyed trace of `vSJ pr o.jo ++ bindAb o ++ [.sq
+   156]` (`SBTc.forest_trace`), `BatTwA.hcx_forest` / `hx_forest` (or the trace forms `BindRdJ.hcx_J` / `hx_J`) give
+   `JkS.childX` = `(xOf (take i0J), bdTh U 156 ws)` with the accumulator `acc`, and `LaterHrd.tsOfJ_eq` (`hsrc` as
+   `BatST`'s `hsrc'` via `BatSP.jPkR_lsc`, `hnw`, `hθ` from `bdTh`, `hcb` at `ws`) gives `ts`. `ws` here = `pinB_hand`'s
+   bind draws (same transcript `tM`, same bind ops). Check `G0S.a.rows = 36` (`tsOfJ`'s fixed second group) first.
+5. **`first` at the block** (new file): `SBFvB.lfv_fbR (J0B ..) (G0S ..) rfl rfl rfl hm G lrV2 tags kOpen 21 true o.src
+   (cxJ ..) ws o.aRoot o.hRoot o.rung b2 hacc (tsLB A k (log ++ Rl)) (τ.take 9, 0) hR m0 w2 mb` with `hacc` from
+   `SBAcB.acc_pinB`, `hR` from `SBPrB.blockTs_chains` (parts 3 and 4; `h0` from the window chain's head =
+   `cxJ` = the record head's digest, `List.Vector.toList_injective`), `hm` by `decide` on `G0S`; then determinism
+   against `pinB_rec`'s `TowVR` (as `SBLc.lcfC`'s `htg` .. `et5'`).
