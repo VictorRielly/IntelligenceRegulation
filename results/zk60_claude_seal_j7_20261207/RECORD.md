@@ -3696,3 +3696,52 @@ files and the remaining binders.
    from `BatSW.winOK_ctJS` / `winOK_bindVS`), `hdis` (`hdis_WS` at `loSJ` / `hiSJ`), `hℓ` (heads bound `NRS`),
    `hcovL` (`hcovL_WS`, `RungTr`), `eFst` / `eLat` / `heFst` / `heLat` / `hTwF` / `hTwL`.
 2. Plug the census lane's `csL` / `skL` into `ksJ7` when posted.
+
+## Session 59
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `4bf10a0f4` (SBLb, SBAr, sj7b-g69), merge `cd0830f71`, no conflict.
+`claude/seal-red`, `claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `81b1ead28` | `JRunSoundClosure/BatTwF.lean`, `BatOV.lean` | sj7-g118 PASSED (2,280 source modules; AXIOMS OK 2,196 modules / 64,896 decls; NONVACUITY OK 1,463; also built root `c09dd6175` and the merged J7b files) | `1eec3b3c3cc6230382249daec50f63d4cb3b619875f9decb7daa51b82977fef2` |
+| `75f837354` | root import of BatTwF, BatOV | builds in the next gate | |
+
+### Item 1 DONE: `hroot_S` wired (`BatOV`). Item 2 (part): `eFst eLat heFst heLat hTwF hTwL` at the final family. NO FINDING.
+
+* **`BatTwF.vSum_eTBlock_le`** (generic): if every block's `j` window has the same error `csE W sk εmax toT`, the tower
+  supremum `eTBlock Wd j` summed along ANY chain from `[]` is at most `potSk sk` (`vSumFrom_chargeC_nil_le`): the 26
+  blocks charge the same positions, no factor 26.
+* **`skS`**, **`skT_S`**: every block's first-rung tower skeleton at S is ONE list (`aT = 10`, `a₃S`, rounds `R2S`
+  and error `errS` read only the block-independent first geometry, `B = 2^21`, `e = 524150`). Proved by ONE-SIDED
+  normal forms (`R2_S`, `kr_S`, `eR_S`, `a3_S`, each `rfl` in seconds). HAZARD (new): a two-sided `rfl`
+  `(jIk .. k).R₂h = (jIk .. 0).R₂h` (also `.errR`, `.R₃`) timed out at whnf (1.6M heartbeats): compare each side to
+  an explicit normal form instead.
+* **`eF_S`**: block `k`'s `.first` error at `wdB gSF (gBF .. gTL) hi` (any `hi`, `csL`, `skL`, every `A`) is
+  `csE WS skS (capB .first·uJ) toTFK` (`HdisJ.wdB_e`, `BatHdS.hwT_F`'s `e_eq`, `skT_S`).
+* **`potS_le`**, **`hTwF_S`**: `potSk skS = (7 + 3)·errS ≤ 10·capB .first·uJ` (`BatHgS.gk7`, `CapFbJ.errR_le_first`), so
+  O's `hTwF` holds at `eFst := eFstS Wd` for every oracle and listing.
+* **`hTwL_S`**: O's `hTwL` at `eLat := eLatS Wd` from two facts of the `.later` skeletons: `hskL : ∀ k, skL k = skL 0`
+  and `hpotL : potSk (skL 0) ≤ budB .later·uJ` (the later cover's skeleton at `[]`; owner: the census/position lane
+  with `csL`, `skL`). Not conclusions; satisfiable when the later schedule is block-uniform within the design budget.
+* **`BatOV.J7OthV`** (O's nine fields left: `he hdis hround hstab hℓ bR hRw hRbud hcovL`), **`J7OthV.toR`**,
+  **`ksJ7V`** / **`ksSUVJ7V`**: `BatKs.ksJ7` with `OR := toR .run .tower 0 1 40989 lbl (OV ..) (hroot_S ..) (hTwL_S ..)
+  (hTwF_S ..)`. New binders `OV`, `hskL`, `hpotL` (replacing `OR`).
+
+### Not done this session (status)
+
+* `he hround hstab hℓ hcovL`: need `BatWS.wdS_ok` at the final family: `hSok` (`WdStgJ.wCen_ok`, `WinSGnI.wInLkG_ok`,
+  `wInSdG_ok`, `WinSGnO.wOutLkG_ok`, `wOutSdG_okR` with their public premises), `hBok` (`BatMS.gRunSM_ok`: `hkF`,
+  `hjpos`, `hdm`, `hdegS`/`hdgS` at `BatWX.DSk`, `hIO` = `BatIo.wIOS_ok`, `hTf` = `BatSW.winOK_ctJS`, `hTb` =
+  `BatSW.winOK_bindVS`, `hTl` = the `.later` window's `WinOK` at `csL`/`skL`: a third fact for the census lane, via
+  `CBTw.winOK_lj`), `hnb : nB k .bind < hiSJ k`; `hcovL` also `RungTr` on the rung kinds. Open.
+* `hdis`: `BatWS.hdis_WS` at `loSJ`/`hiSJ` from the components' ranges. Open.
+* `bR`/`hRw`/`hRbud`: `bR := RbudJ.bRJ NdI NdO`, `hRw` from `RwJ.EPot` per run-root component at S (the S twins of
+  `ePot_wM`/`ePot_wLk`/`ePot_wSc`/`ePot_wRel`/`ePot_wIO`/`ePot_bindK2`/stage `ePot_w*`), `hRbud` from `NdI, NdO ≤ 1048000`.
+  Open.
+
+## Plan for the next session
+
+1. `hRbud`/`bR`/`hRw` (EPot at S's components), then `hdis` (ranges at `loSJ`/`hiSJ`).
+2. The final family's `WinOK` (`hSok`, `hBok` with the `.later` `WinOK` as the census lane's third fact), then
+   `he`, `hround`, `hstab`, `hℓ`, `hcovL` (`RungTr`); `ksJ7` with `OV` discharged.
