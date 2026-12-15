@@ -4053,3 +4053,55 @@ commit `dfc6b54d1`, root import `7875771c7` (root `ZK60Formal` built after the g
    `hmsX := rfl` (msXS), `hr := RedCm.hrS`; drop hcMF's FreshHitQ / NoCollL antecedents. Same for `SBLkH.hcLk_SE2H`
    with `hwLk_K`. Check the run `AsmInst.runP (aProj s0 A) vOCSE2` against `ApSE2` through `apSE2_run`, not `rfl`.
 2. Plug J7's ksJ7W twin, the position lane's hB / hBi twins and J7b's hcLaterF / hcScF / hcRelF as they are gated.
+
+## Session 60 (the coordinator's order: merge J7b; `hcMF`, `hcLkF`, `hcScF`, `hcRelF` at `ksJ7WPL`'s objects; `ks12` / `sealSUV12`)
+
+Merged: `claude/seal-j7b` @ `21383b0a7` (fast-forward; it contains `claude/seal-j7` @ `44209289a`). `lake build
+ZK60Formal` on the merged tree: OK (5691 jobs).
+
+### Gated sred-g117: `RedK12.lean`, `FinSl12.lean` (items 1-3)
+PASSED (2345 source modules; AXIOMS OK 2261 / 65450; NONVACUITY OK 1528; out SHA-256 `32ecb593cb9b81a5…`),
+commit `8223e97e2`, root import `f03d2cada` (root `ZK60Formal` built after the gate: 5693 jobs, OK).
+- `RedK12.ks12` / `ksSUV12`: `SBKlP.ksJ7WPL` with the four block window fields discharged, for every `(qa, A)`, at
+  `ksJ7WPL`'s own objects (window family `wdB gSF (gBKS A gT) hiSJ`, `gT := BatHcG.gTLG .. csLB skLB (gBKS A)`, listing
+  `chsW`, forest starts `stT`, final pass `vOCSE2`, window prover `ApSE2`, adversary `aProj s0 A`); `Wd`, `chs`, `sk`,
+  `εmax`, `Xw` are left to unification with the field types (no new binder):
+  - `hcMF := SBMhK.hcM_SE2H` at S's block instance (`b4SSw .. jcsEv xJB rdS .. RmS msXS ..`), `hr := RedCm.hrS`,
+    `hhf := hhf_of_pinS`, `hd0 := SBHs2.d0F_hd0 b0`, `hmsX` by `rfl`, `hw := RedGk.hwM_K (gB := gBKS A) (hkw := rfl)
+    (hsM := rfl) (gT := gTLG ..)`, `hXw := RedXm.XwM_m _ (RedCm.xMS .. b4F)` (the field's side family `XwM XwFin xMS`);
+  - `hcLkF := SBLkH.hcLk_SE2H` with `hw := RedGk.hwLk_K .. (hsL := rfl)`, `hcard := RedGs.hcardS hK`,
+    `hρA := BatRS.jcRJS_hρA .. 7 76 524150 256 le_rfl`, `hVA := BatRS.jcRJS_hVA ..` (`rdS`'s role data);
+  - `hcScF := SBFfS.hcSc_SE` at `P := aProj s0 A`, `Ap := ApSE2 ..`, `fk := fOutT o0 ·`, S's window objects, `RedGs.oS`,
+    `RedHk.ZhS/sHS/eIS`, `hoff/hWr` (`RedGs`), `hw := RedGk.hwSc_K .. (hsSc := rfl)`, `hrun/hlog := SWIoE.hrun_SE2/
+    hlog_SE2` (the window log EXTENDS block `k`'s: a prefix fact), `hok := RedHk.hokS`, `hlin := SBPo3.hlinS`, `hio`;
+  - `hcRelF := SBFfS.hcRel_SE` likewise with `hw := RedGk.hwRel_K .. (hsRel := rfl)`, `hrun/hlog :=
+    SBMfS.hrunM_SE2/hlogM_SE2` (prefix), `hok := RedHk.hokS`, `hρA/hVA`, `hlin`.
+  The fields' `¬ FreshHitQ` / `NoCollL` antecedents are not used by any of the four producers (each concludes from
+  `RunAcc` and the block event), so they are ignored, not carried as binders. The window prover: every producer is
+  stated at `OpnOutE2.ApSE2`, a reducible `abbrev` for `runP (aProj s0 A) (vOCSE2 ..)` with exactly the field's
+  arguments, so the field's `AsmInst.runP (aProj s0 A) vOCSE2` is that term itself (no comparison of two different
+  computations, no `rfl` across runs; `apSE2_run` was not needed). Elaboration: 3 s, 4.3 GiB.
+- `FinSl12.sealSUV12` / `jDeployedSUV_productionReadyL12`: `sealSUV11`'s shape with `sound := RedK12.ks12`.
+  Axioms: propext, Classical.choice, Quot.sound only.
+- Non-vacuity: RedK12 SBKlP's (SBKr's); FinSl12 FinSl10's (admRunS, control at 2^100).
+- No new probability bound. No finding.
+
+### The binder list of `sealSUV12` (exact, from the elaborated type), by owner
+`Hdr PB Θ Lq hL20 R cfg hp K [Field K] [Fintype K] [DecidableEq K] [Algebra GF K] hL64 h64 U hU hbij hK sJ0 b0 o0 s0
+nI hR geom hdom hWeights hIn hOut dBase rJ tJ rB tB hPV hVV hEF hPv hnI h0 hio hF hRValid hPins W`.
+- census lane (J7b): `hF : ∀ qa A, 1 ≤ qa → qa < 2^100 → A.Bounded qa → ∀ k, SBKlP.BlkFactsSG .. (SBKr.xFB cfg)
+  (SBKr.J0B ..) .. (SBKr.tsLB ..) (RedK11.gBKS .. A) k` (the only remaining proof input of the soundness part);
+- privacy lane: `W : JDeployedDagFSSaltWitnessS Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB`;
+- public (jointly satisfiable at one run by `FinSl10.pubSatAdm`, which covers `hRValid` and `hPins`): the sizes
+  `hL20 hL64 h64`, `hR hRValid hWeights hIn hOut hPins hp hdom hPV hVV hEF hPv hio h0 hnI`, the field `K U hU hbij hK`;
+  free data `Hdr PB Θ cfg sJ0 b0 o0 s0 nI geom dBase rJ tJ rB tB`.
+- Gone since `sealSUV11`: `csL skL OR hB hBi hcLaterF` (the window lane and the census lane, through `ksJ7WPL`) and
+  `hcMF hcScF hcRelF hcLkF` (this session).
+- The bound is unchanged: the type is `ProductionReadyL .. εcTarget εJ_d111 εsTarget εzkTarget`, soundness through
+  `RedXm.ksSUV_ofM`; per adversary `(52,347,025·qa + 7,461,525,369)·2^-128 ≤ εJ_d111 qa` (`RedCm`), NOT FOR VICTOR.
+
+## Plan for the next session (replaces the session-59 plan)
+1. When the census lane gates the provider `hF` (`∀ qa A .. k, SBKlP.BlkFactsSG .. (gBKS A) k`), plug it into
+   `FinSl12.sealSUV12` in a new file (`FinSl13`), leaving only the public premises and `W`; check the provider's own
+   premises at the final instance (prefix facts, every adversary) before plugging.
+2. With the privacy lane's `W` construction, close the seal at `FinSl10.pubSatAdm`'s run.
