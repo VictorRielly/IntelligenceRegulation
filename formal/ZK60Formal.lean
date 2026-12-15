@@ -2224,3 +2224,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGTL
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOth
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatKs
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatRtS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatTwF
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOV
