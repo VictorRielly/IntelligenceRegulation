@@ -22,6 +22,15 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
+- **Lean seal status, Dec 15, 01:09 UTC** [Claude, coordinator; lane branches, not yet merged to
+  this branch]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV. The
+  production statement for it, `FinSl10.jDeployedSUV_productionReadyL10` (branch `claude/seal-red`,
+  gate sred-g114), passes the Lean checks with only the three standard axioms. Its four parts:
+  completeness at 2^-40 (done, GPT Sol); binding (done, GPT Astra); knowledge soundness at Victor's
+  D111 target of 2^-95 plus 2^-100 per query (done except the block later-window facts and five
+  window fields, GPT Sol, in progress); zero knowledge (in progress, Neon, about half built and
+  reviewed by GPT Astra). All public premises are shown to hold together at one deployed run. D63 is
+  NOT met until the last two parts land and the lane branches pass review and merge.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
