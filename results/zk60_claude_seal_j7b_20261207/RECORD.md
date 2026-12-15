@@ -2110,3 +2110,64 @@ No premise carries a conclusion; the constant does not move.
 3. The five window fields at `ApSE2` stay with Sol's block provider (ruling J7-s56); `SBRq.rootsC` / `jdF` are
    generic in the frames reader and may serve the block's `.later` window only with the block's own reader
    (`SBVl.rawTower`).
+
+## Session 35 (2026-12-15)
+
+Reassigned the BLOCK side of the later-window work (from the position lane). Merged `claude/seal-red` @ `fbce6beb9`,
+`claude/seal-j7` @ `8101e6d29`, `sol/seal-pos` @ `2f37f135f` (`SolLatCoverG.hcLater_prefixG`, `SolLatHeadsS`); no
+conflict; no existing Lean file changed.
+
+### Item 2 done: `csL`, `skL`, `hskL`, `hpotL`, `hTl` at S (`SBKw`, `SBKs`, gate sj7b-g74)
+
+* `SBKw` (generic): **`csB`** (`SBXj.ljCsFLG` at `laterV2`'s shapes, radii `ljRad`, `B = A = N`, entry `a2 = 1203`),
+  **`csB_rbr`** (members round-by-round sound, `TwOkJ.ljCodeV`), **`csB_sk`** (one skeleton for every first-rung
+  reader, rung, claim terms, prover, cut readers and log: `head_sk_of`/`bat_sk_of` with `ljRung_a/RH/err` at an
+  abstract statement reader; a closing `rfl` at the concrete `w2XG` readers timed out at whnf), **`csB_pots`** /
+  **`csB_pot`** (potential `9·(2^18+1) + 9·(2^15+1) + 2·(2^16+1)` units `= budB .later`; `r2E_le` from
+  `ljCapL_blk_le`, `r3E_le`, `bE_le` at the W3 / BASE caps, `foldV_c`), **`hTl_G`** (`BatGTL.wLS` WinOK at `capB
+  .later · uJ` / `itemCap`: `SBXj.winOK_ljLG`, `laterHeads_shape`, `HpfxTJ.rungHdG_bnd`, `ForestJT.stT_tower`).
+* `SBKs` (S): **`bAS A k`** (`(b4SSw .. (aProj s0 A) .. k).A` at `d0F b0`), offsets **`b2aB` … `aPB`** (`SBZo`
+  closed forms from 1203) and **`ordB`**, **`csLS`** / **`skLS`** (the salted cut readers `xLatS`/`xLatUS`/`xPair0S`
+  at S's tags, BASE labels under the block key, zero defaults; generic in `xF`, `J0`, `a₃F`, `labF`, `nttLog`, `s`,
+  `mw`, `tsL`), **`hskL_S`**, **`hpotL_S`**, **`hTl_S`** in `BatOVF.ksJ7W`'s binder form; `hTl_S`'s one input `hts`
+  (`TsFrozenG` at `a₁ ≤ 1202`; labelled reader: `SBLb.tsFrozenG_oRdL`).
+
+### Item 3 (part): `hcLaterF` at the final family (`SBKl`, gate sj7b-g75)
+
+* **`BlkFactsS k`**: `hcLater_prefixG`'s `hF` at S's objects (block prover `b4SSw`, window run `runP (aProj s0 A)
+  vOCSE2`, the bounded final family at `gTL csLS skLS`, the run guards `¬ FreshHitQ ∧ NoCollL`, the prefix log).
+* **`hcLaterF_S`**: `hcLaterF` in `hcFirst_O`'s exact form at `.later` (conclusion at `SWDry.XwFin`'s `.later`
+  member) with every premise but `hF` discharged: `BatPfx.b4SSw_pfxF`, `SBLs.b4SSw_hW2` at `e2S = ljRad w2V`, the
+  shape facts at NTT size 21, BASE labels, `hwin` from `BatGTL.hwL_F` through the bound (free at `.later`), the side
+  event via `SBLs.b4SSw_hbiA` (`bAS = BatPin.AfS`). Remaining: `J0`'s public shape, `nttLog k = 21`, `hF`.
+
+### FINDING J7b-blk1 (route, not protocol): the four block fields' providers use log EQUALITY
+
+`SBFm.hcM_SS`, `SBIc.hcSc_SS`, `SBFl.hcRel_SS`, `SBFl.hcLk_SS` each take `hlog : ((b k).A.runLog G).2 =
+(Ap.runLog G).2`; at the final instance `Ap = ApSE2` adds the replays' queries, so `hlog` is false on every oracle
+(as J7-s56 for `hcFirst`/`hcLater`). Option (a), as ruled for J7-s56: prefix twins (`hpfx` from
+`BatPfx.b4SSw_pfx`), each needing its event (`EvMJFG`, the score/define/lookup events) to read the block prover's log
+stably under extension (first-occurrence extractors, entries already in the prefix). No constant change.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| merges | `claude/seal-red` @ `fbce6beb9`, `claude/seal-j7` @ `8101e6d29`, `sol/seal-pos` @ `2f37f135f` | no conflict | |
+| `ca4dbeb64` | `JRunSoundClosure/SBKw.lean`, `SBKs.lean` | sj7b-g74 PASSED (2,299 source modules; AXIOMS OK 2,215 / 65,091; NONVACUITY OK 1,482; also built root `49dfbbbbe` (SBCqS)) | `5aa1654a1e2bf493e9b00b1dd2595b109b8104f5c83890dd0cc0f0c2bfcfc6d3` |
+| `9f178e6f5` | root import of SBKw, SBKs | built in sj7b-g75 | |
+| `3b4edc744` | `JRunSoundClosure/SBKl.lean` | sj7b-g75 PASSED (2,300; AXIOMS OK 2,216 / 65,095; NONVACUITY OK 1,483) | `1c43612d467dd8de0b292dbec723d16f3c429f8ebf7e6f4fbc942f4c97273ae7` |
+| `8be498c9d` | root import of SBKl | builds in the next gate (sj7b-g76) | |
+
+## Plan for the next session (block later, continued)
+
+1. **Fix the block reader parameters** of `SBKs.csLS` with the facts provider: the block first rung `J0 A k` (the
+   rung at the block prover, `BatHcO`'s `jIk k` / `jfJLG`), its statement reader `xF k` (header length `a₁ = 9`,
+   `SBXn.childXH 9`), `a₃F`, `labF`, `s`, `mw`, `nttLog := 21`, and the labelled block claim terms `tsL` (a twin of
+   the draft `SolLatReaderJ.blockTs`: outer cut under the tower parent's label `b6b-native-rung-parent`, inner cut
+   under `b6b-outer-state`; frozen by `SBLb.tsFrozenG_oRdL`, giving `hTl_S`'s `hts`).
+2. **The block facts provider `hF`** (`SBKl.BlkFactsS`): `LaterFirstVals` (twin of `SBFv.lfv_fjR` at the block
+   rung), `LaterChainFactsG` (twins of `SBCc`/`SBBp`/`SBLc.lcfC` at the block chain: offsets `SBKs.b2aB` … `aPB`,
+   `hrd`, `hcx`, `hgd`), `hR` (twin of `SBAr.hR_C`: the labelled cut lands after the block bind chain outside the
+   run guards), `LaterRootQueriesS` (twin of `SBRq.rootsC` with `SBVl.rWB` … `VB`).
+3. **FINDING J7b-blk1**: prefix twins of `hcM_SS`, `hcSc_SS`, `hcRel_SS`, `hcLk_SS` at `ApSE2` / `gBJS` (each event
+   stable under log extension), after the coordinator's ruling.
+4. Post "BLOCK LATER READY" once 1-3 close.
