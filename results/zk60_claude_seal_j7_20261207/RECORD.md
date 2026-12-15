@@ -3745,3 +3745,60 @@ Started 2026-12-14. Merged: `claude/seal-j7b` @ `4bf10a0f4` (SBLb, SBAr, sj7b-g6
 1. `hRbud`/`bR`/`hRw` (EPot at S's components), then `hdis` (ranges at `loSJ`/`hiSJ`).
 2. The final family's `WinOK` (`hSok`, `hBok` with the `.later` `WinOK` as the census lane's third fact), then
    `he`, `hround`, `hstab`, `hℓ`, `hcovL` (`RungTr`); `ksJ7` with `OV` discharged.
+
+## Session 60
+
+Started 2026-12-14. Merged: `claude/seal-red` @ `e9ac9267d` (carrying `claude/seal-j7b` @ `fab0d0c5f`: SBRq, SBHq, SBCq,
+SBCqS), merge `a77aa39f7`, no conflict. `claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b62086649` | `JRunSoundClosure/BatRwS.lean`, `BatDisS.lean` | sj7-g119 PASSED (2,286 source modules; AXIOMS OK 2,202 modules / 64,976 decls; NONVACUITY OK 1,469; also built root `75f837354` and the merged J7b files) | `0d253b234a5e7395787644946a00793b39c961f19d3937e216aa46bc4148d645` |
+| `5eeb761cc` | root import of BatRwS, BatDisS | built by sj7-g120 | |
+| `195dc28cf` | `JRunSoundClosure/BatOkS.lean`, `BatOkT.lean` | sj7-g120 PASSED (2,288 source modules; AXIOMS OK 2,204 modules / 64,992 decls; NONVACUITY OK 1,471; also built root `5eeb761cc`) | `1290e018e675a51de04f279dedb7e9a33317da8aa9dbe4147cd233b570e62c3d` |
+| `2fe69a62c` | root import of BatOkS, BatOkT | builds in the next gate | |
+
+### Item 1 DONE: `bR`, `hRw`, `hRbud` at the final family (`BatRwS`). NO FINDING.
+
+* `bR := RbudJ.bRJ 267 666`. **`hRw_S`**: for EVERY bind cut `hi`, chain encoder, steps and head listing, every run-root
+  window of `wdB gSF (gBF .. gTL) hi` is within `bRJ 267 666` (`RwJ.hRw_of_ePot`, `ePot_wdB`); no premise.
+  - stage (`hSe_S`): census `ePot_wCen`; IN-C LogUp `scEps (15·2^19)`; IN-C slots/defines `scEps 267` (`NdJ.ndI_J` at
+    `viDS`, `rcCx0`, `SWNum.hlw8_S/hti_S/hvoc_S/hlt12_S`); OUT-C LogUp `scEps (2·2^16)`; OUT-C `scEps 666` (`NdJ.ndO_J`
+    at `voS cfg 0`, `SWNumO.hP_O/hdB_O/hllo_O/hldo_O/hltab_O/hlt12_O`);
+  - block (`hBe_S`, any tower family): `M` at the salted extractor (`potMG`/`ePot_wMS`, the extractor is not read;
+    `jpS_nFun` = 34); `Lk`, `Sc` (`QCntS.jpS_slots`) as at J; `Rel` at `SBFrR.DSF` (`ePot_wDefS`: the filter keeps a
+    sublist of W16R2's layers, `hks_DSF`, `hdg_DSF`; `rel_nd`); `IO` at `ioSqS` (`ePot_wIO1`, `sqND_ioSq4` = 38);
+    bind (`hTb_L`: `RwJ.ePot_bindK2` at `BatTwF.JkS`, `wT = 156`).
+* **`hRbud_S`** = `NdJ.hRbudJ_J`.
+
+### Item 2 DONE: `hdis` (`BatDisS.hdis_S`). NO FINDING.
+
+At `wdB gSF (gBF .. gTL) (SBRg.hiSJ .. hhf ..)`, `hhf` the public pin (`FarDepSJ.hhf_of_pinS`): run-root block kinds in
+`[loSJ k, hiSJ k)` (`hgr_S`: starts after `hdrLenS k = loSJ k`, ends at `eIS k ≤ hiSJ k`), the bind from `a₁S k − 1 ≥
+hdrLenS k` (`hgb_L`), OUT-C from `hlS + 3` (`hgO_S`), spans ordered (`hrgSJ`), every span end `≤ hlS + 3` (`htop_S`).
+
+### Item 3 (part): the final family's `WinOK` (`BatOkS`, `BatOkT`).
+
+* **`hSok_S`**: every stage component of `gSF` is `WinOK` at `GsJ.εSJ s`, heads `nSS` (`MS` / `NOS`): premises the
+  public pins `hU`, `hVV`, `hnI` (all already ks9 binders).
+* **`hBok_S`** (any tower family `gT`): every block kind of `gBF .. gT` is `WinOK` at `εRunJ` / `nRunJ`, the tower
+  kinds' `WinOK` as inputs; **`hBcap_S`**: the caps within `εJ` (`gRunJ_cap`).
+* **`hTbOk_L`**: `gTL`'s bind window `WinOK` at `capB .bind · uJ`, heads `nBtS k` (`winOK_bindE`: `BatSW.winOK_bindVS`
+  at `e = ljRad sh = 524150`, `B = 2^21`); **`hnb_L`**: `nBtS k < hiSJ k`.
+
+### FINDING J7-s60 (blocker for `.first`'s `WinOK`, not shown false)
+
+`gTL`'s `.first` window is `wK2 .. (csT (jIk k) .. runS ..) (skT (jIk k) ..)`: the rung `jIk k` (`jfJLG`) is built at
+the BLOCK prover `(b4SSw .. k).A`, the window state `csT` reads the WINDOW RUN `runS`. The only `WinOK` route
+(`BatSW.winOK_ctJS` → `CBTw.winOK_ct`) needs the reader family `hgy` (`FirstCtStab.gyF_fam`) at ONE prover: the
+rung's `gYP` reads `proverLog (b4 k).A P`, the family reads `proverLog runS P` (checked: type mismatch at `hgy`; draft
+`drafts/s60/BatOkT_withFirst.lean`). Options: (a) a twin of `winOK_ct` / `gyF_fam` with the rung's prover's log a
+PREFIX of the run's (`BatPfx.b4SSw_pfx`), reads agreeing on the prefix; (b) build `.first`'s rung at the window run
+(changes `BatHcO.hcFirst_O`'s chain, which reads `jIk` at the block prover). `he`, `hround`, `hstab`, `hcovL` wait on
+it (and on the census lane's `.later` `WinOK`).
+
+## Plan for the next session
+
+1. Coordinator ruling on FINDING J7-s60; then `.first`'s `WinOK` (`hTf`), `BatWS.wdS_ok` at the final family
+   (`hnb := hnb_L`), `he` (`he_WS` with `gSJ_cap`, `hBcap_S`), `hround`, `hstab`, `hcovL` (`RungTr`), `hℓ`.
+2. `ksJ7V` with `OV` built from `hdis_S`, `hRw_S`, `hRbud_S` and the above; Sol's `.later` `WinOK` a named binder.
