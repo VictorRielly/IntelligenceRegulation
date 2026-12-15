@@ -2514,3 +2514,91 @@ hcLkF`, assembled from `SBMhK.hcM_SE2H`, `SBLkH.hcLk_SE2H`, `SBFfS.hcSc_SE` / `h
    `SBHrC.fL_readAll_JC` at `SBKr.jfJB`); `hcx` (`SBXn.childXH_some 9`); `hgd` (twin of `SBLc.hgdC`).
 3. **`first`** (`SBFvB.lfv_fbR` at `J0B`, reader fact at `SBKr.tsLB` by `SBRdB.parentRead_of_chains`) and **`roots`**
    (`SBRqB.rootsP`); then `hF` and `SBKlP.ksJ7WPL` with no `hF`; post "BLOCK LATER READY".
+
+## Session 41 (2026-12-15)
+
+Nothing new to merge (`claude/seal-j7` @ `44209289a` and `claude/seal-red` @ `0d2b4af6c` already in; no new gated
+work announced on the log).
+
+### Item 1 done: the provider's later values are the record's (`SBPnB`, gate sj7b-g91)
+
+* `w2HandOf_repS` (generic): `SBFvB.w2HandOf_rep` on claims `hs ++ [bal]`, also returning `J.srcEval ac hs bal = some
+  sc`;
+* **`pinB_hand`** (generic in `LC`, the first rung `f`, the mask leaf rule `lr`): on `JAccWG LC key domain { Jp with
+  first := f } .. (A.run G) bga rs acc` (with `pr`, `hPm`, `hd1`, `Jp.srcEval .. = some sc`) a pinned hand-off
+  `SBLwP.PinB key domain { Jp with first := f } A G b2 w2Root tail` decodes the run's bytes at `f sc`, binds on
+  `runOps (newKeyed domain key) (stpsOps (vSJ pr (A.run G)))` (`BatRA.t5_vSJR`), replays to `b2`, and `w2Root = (f
+  sc).w2Root fp`. NO TRACE NEEDED: this is also the route to the first rung's replay at `cxJ` (plan item 1 below);
+* **`pinB_rec`** (at S): `SBRsS.recS_split`'s premises + `PinB` at `{ (BW k).jp with first := fHS cfg sJ (liftH G) }`
+  `(BW k).A` + the two `replayR` (`b3`, `bB`) + the two `PinR` (`pt2 gens2`, `pt3 gens3`) at `(cfg.pubAt sJ).nttLog`
+  and `laterV2`'s shapes: `w2Root = o.rung.w2Root` and `∃ pk tgt pt gens`, `TowVR lrV2 ..`, `Zp := towStps (PSk k) o
+  (cxJ ..) tgt pt gens` (`581` steps, `1199` ops, whole steps from `0`), `b2.tr` = `Zp`'s transcript from the tower
+  start, bytes decode to `(o.rung, tail)`, `b3.tr`/`bB.tr` run on, and block `k`'s record at `vOCSE2` is `stpsOps Zp ++
+  (lStps W2 w2Root b2 tail.second .. pt2 gens2 .. ++ (lStps W3 .. b3 .. pt3 gens3 .. ++ bStps .. bB ..))` at the
+  PROVIDER's values. Proof: `recS_split`'s proof (copied) with the pinned decode / bind / replay identified with the
+  trace's (`htM`, `hjo`, `hfS`), then `b3`, `bB` by `replayR` determinism and `pt2 gens2 pt3 gens3` by `pinR_uniq`.
+
+### Item 2 (part): whole steps and `hrd` at the block (`SBStB` sj7b-g92, `SBHrB` sj7b-g93)
+
+* `SBStB`: `sqLs_abOnly`, **`sqLs_towStps`** (`1`, one `1` per fold round, `m2`, `wB`), **`stpOK_blk`** (`towStps ..
+  ++ (lStps W2 ++ (lStps W3 ++ bStps))` at `laterV2` is whole under `WfS cIn gO 7 69 551 (rsLat laterV2)` at `offS kO
+  cIn gO (some kO)` from `0`; premises: `7` fold rounds, `m2 = 69`, `wB = 551`, W2/W3 round counts = `rowVars`,
+  `cIn + 28366 + gO + 2866 < 2^64` (`SWPosS.h64TS`); its squeeze runs are exactly `twS`), **`stpOK_cut4`** (generic
+  cut at the transcripts: gives `hok2 hok3 hokB` at `b2.tr.counter` etc.), **`tRem_pre`** (`hpre`'s form);
+* `SBHrB`: `jfJB_rdH`, `jfJB_rdB`, **`fL_readAll_JB`** (`LaterHrd.fL_readAll_J` word for word at `SBKr.jfJB`, which is
+  `jfJC` with the block head labels `FirstJ.jfLab`, i.e. `jfJ`'s readers at a generic statement type).
+
+No finding; no premise carries a conclusion; the constant does not move. Every "at S" object is S's (`b4SSw`, `fHS`,
+`lrV2`, `maskFieldR lrV2` via `SBHs2.prS_hPm`, `vOCSE2`); no v1 object. `pinB_rec`'s premises are satisfiable on an
+accepting run (exactly what `BlkFactsSR` hands the provider, as for `recS_split`).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7541759b8` | `JRunSoundClosure/SBPnB.lean` | sj7b-g91 PASSED (2,338 source modules; AXIOMS OK 2,254 / 65,409; NONVACUITY OK 1,521; also built root `b76e3540c` (SBRsS)) | `9d6f15ef365d6c3a926746f27a64f1a032841c69d6c50a000ca8f249ad68fdda` |
+| `20cad7d1a` | root import of SBPnB | built in sj7b-g92 | |
+| `d6ede0d43` | `JRunSoundClosure/SBStB.lean` | sj7b-g92 PASSED (2,339; AXIOMS OK 2,255 / 65,421; NONVACUITY OK 1,522) | `603a7f60eb137a1fc0e41ddf17c943a14d56f919b8e8a95c31d311c7d31d169a` |
+| `8aa014806` | root import of SBStB | built in sj7b-g93 | |
+| `0c5d98703` | `JRunSoundClosure/SBHrB.lean` | sj7b-g93 PASSED (2,340; AXIOMS OK 2,256 / 65,426; NONVACUITY OK 1,523) | `5ccffb88c4205d442484202c8f009e02c2a3595007a17bc75a9829ceac73d8ce` |
+| `ea6377e98` | root import of SBHrB | built in sj7b-g94 | |
+| `951487a88` | `JRunSoundClosure/SBAcB.lean` | sj7b-g94 PASSED (2,341; AXIOMS OK 2,257 / 65,429; NONVACUITY OK 1,524) | `5793799abee224d112b2da07b768139b4ed8af14c12980210a133f2762029e48` |
+| `2f1bf3a81` | root import of SBAcB | `lake build ZK60Formal` clean (5,689 jobs); the next gate rebuilds it | |
+
+### Item 2 (part): the first rung's replay at `cxJ` from the pin (`SBAcB`, gate sj7b-g94)
+
+* **`acc_pinB`** (at S; `RDRc.runC_S`'s premises + `PinB`, NO trace): `∃ pk ws, (PSk k).key = some pk ∧
+  firstBlockReplayR lrV2 (liftH G) tags (PSk k).G (PSk k).kOpen nttLog (PSk k).z o.src (cxJ .. o pk) ws o.aRoot o.hRoot
+  o.rung = some b2 ∧ w2Root = o.rung.w2Root` (`pinB_hand`, `bind_parent`, `context_ctx`, as `BatRA.acc_of_tvR`). This
+  is `SBFvB.lfv_fbR`'s replay premise at the block (`(PSk k).G = BatTwF.G0S` by `rfl`).
+
+## Plan for the next session (block later, continued)
+
+Goal unchanged: `hF : ∀ k, SBKlP.BlkFactsSG .. (SBKr block reader params) (RedK11.gBKS .. A) k`, then `SBKlP.ksJ7WPL`
+without `hF`, then post "BLOCK LATER READY" (remaining for the reduction lane: `hcMF hcScF hcRelF hcLkF`).
+
+1. **`first` at the block** (new file): `SBFvB.lfv_fbR (J0B ..) (PSk k).G rfl rfl rfl hm G lrV2 tags (PSk k).kOpen 21
+   true o.src (cxJ ..) ws o.aRoot o.hRoot o.rung b2 hacc (tsLB A k (log ++ Rl)) (τ.take 9, 0) hR m0 w2 mb` with `hacc`
+   from `SBAcB.acc_pinB`; `hm` (fit of `G0S`) by `decide`/`norm_num` on the concrete geometry; `hR` (the reader fact
+   at `SBKr.tsLB`) via `SBRdB.parentRead_of_chains` (its premises: the window log `P` honest (`hP`), the run guards `¬ FreshHitQ`, `NoCollL` (both are
+   `BlkFactsSR`'s antecedents), the plan / anchor / run chains logged in `P`, `absAtR`/`anchorAt` links, fuel `f`;
+   conclusion `parentRead .. (cutAt (absK lbl) .. P) .. = xr (τr.map ..)`; this is the one open research point).
+   Then determinism against `pinB_rec`'s `TowVR` at the same `pk` (`(PSk k).key = some pk` is unique): `fv.rounds =
+   o.rung.fold.rounds`, `fv.ptarget = pt`, `fv.gens = gens`, `fv.T`/`fv.t1`/`fv.t2`/`fv.t3`/`fv.t5` the record's
+   transcripts (as `SBLc.lcfC` lines `htg` .. `et5'`, with `BatST.TowVR`'s fields).
+2. **`LaterChainFactsG` at the block** (new file, twin of `SBLc.lcfC`): `offK := offS P₀.blockKey (cInS) (gOS)`, `kk :=
+   some P₀.blockKey`, `pre := (opTrace (liftH G) (newKeyed towerDom kk) (stpsOps Zp)).map (keyE kk offK)`, `K2/K3/KB`
+   from `b2.tr`/`b3.tr`/`bB.tr` (pinB_rec), `ZZ := []`, `hτR` by `rfl`;
+   * `hpre`: `SBStB.tRem_pre` with pinB_rec's `Zp` StpOK;
+   * `hok2/hok3/hokB`: `SBStB.stpOK_blk` (`hkr` from `runC_S`'s `n2J` conjunct + `e7`; `h3`/`h4` from `SBOf.pin_lens`
+     on `hR3`/`hP3`; `h64` = `SWPosS.h64TS cfg`) then `SBStB.stpOK_cut4` (`t0 = newKeyed ..`, counter `0` by `rfl`);
+   * lengths `ha2 .. haP`: `pre.length = 1199` (pinB_rec), `SBOf.rsL_cnt`, `lt3_len`, `lStps_cnt`, `unfold SBKs.b2aB ..
+     SBZo.lN; omega` (`SolLatHeadsS.caps`: `a2 = 1203`); `ha2F`: `J0B.a₂ = 10`;
+   * `hrd`: `SBHrB.fL_readAll_JB` with the cut of `SBLc`'s `hrd` bullet (`hd` = the 9 tower-header absorbs `towPre` plus
+     the target absorb, `es`/`ins`/`bat` from `s2`/`t3Stps`/`batStps`), values matched by item 1's determinism;
+   * `hcx`: `SBXn.childXH_some 9 (SBKw.WfL cfg)` (`tRem` of the 9 absorbs is `some 0`, `tRem_pre` on `towPre`);
+   * `hτC`: `SBLhS.chainL_S` with `hrec` = pinB_rec's record (`lStps` begins with `lPre`: unfold `lStps`), then
+     `Block.opTrace_append` twice at `b3.tr`, `bB.tr`;
+   * `hgd`: `BatGL.relE_of` with `SBLhB.items_lift` (each chain entry a one-key item under `some P₀.blockKey`).
+3. **`roots`**: `SBRqB.rootsP laterV2 .. hfirst hw2 hlat hPin` (`hfirst` at S: `SBVl.firstDecodeR_w2`; `hw2`, `hlat`: `rfl`).
+4. **`hF`**: in `BlkFactsSG`, the trace `BatXIn.trGS_of`, `hw` from `evLaterG` (`obtain ⟨bga, rs, acc, hw, -⟩`),
+   `hsc` from `runC_S`, `nttB k = 21 = (cfg.pubAt sJ0).nttLog` (`FinalCSJ2.nL_pin`, `rfl`); `pinB_rec`'s `hR3`.. are
+   the provider's inputs at `nttLog k`. Then `SBKlP.ksJ7WPL` with `hF` discharged; post BLOCK LATER READY.
