@@ -3853,3 +3853,59 @@ fields `hcLaterF hcMF hcScF hcRelF hcLkF`; the adversary budget (`1 ≤ qa < 2^1
 1. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted; check `hTl`'s cap and bound match
    (`capB .later · uJ`, `itemCap`).
 2. Satisfiability witnesses for `hTl` at the census lane's later cover, if the coordinator asks.
+
+## Session 62
+
+Started 2026-12-15 (UTC). Merged: `claude/seal-red` @ `3e43c00c9` (contains seal-j7 `8101e6d29`, seal-j7b `83efa0576`;
+SBShF per-kind starts `sHM`/`sHL`, FINDING red-sH2) and `claude/seal-j7b` @ `e26e500f0` (SBKlR, SBLhB/SBLhS ...),
+merge `d67c763c3`; `lake build ZK60Formal` on the merged tree: completed (5,667 jobs). The main line was already
+contained.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7274e1196` | `JRunSoundClosure/BatGTG.lean`, `BatHcG.lean`, `BatTfG.lean` | sj7-g123 PASSED (2,322 source modules; AXIOMS OK 2,238 modules / 65,296 decls; NONVACUITY OK 1,505; also built the merged seal-red / seal-j7b files) | `670cdb66e57095371c0a686d1ee8105940071f22e061c528cb201e4840f10e53` |
+| `85f676016` | root import of BatGTG, BatHcG, BatTfG | built by sj7-g124 | |
+| `0b408f9a0` | `JRunSoundClosure/BatRkG.lean` | sj7-g124 PASSED (2,323 source modules; AXIOMS OK 2,239 modules / 65,304 decls; NONVACUITY OK 1,506; also built root `85f676016`) | `f30931c77bfd566fd9f4769cad141eab4f25b73f7040d12cd6d0160038b7b464` |
+| `757661a3b` | root import of BatRkG | `lake build ZK60Formal` clean (5,671 jobs); next gate rebuilds it | |
+
+### Item 1 DONE: BatGT generic in the block family (`BatGTG`). NO FINDING.
+
+`chsFG gB wL`, `runSG gB wL`, `gTFinG gB wL` (BatGT's objects with the block family a parameter); `chsW_gTFinG`
+over `hgB` (BatGT.gBF_rh's form); `chsFG_F` / `runSG_F` / `gTFinG_F`: at `gBF .. ZhS sHS eIS` they are BatGT's
+objects (`unfold` both sides then `rfl` / `rw`; no rfl across different functions). `hgB_gBF`: hgB at `gBF` at ANY
+start. Kind-wise families: `gBK sHK` (kind `j` of block `k` = kind `j` of `gBF .. ZhS (sHK j) eIS`), `gBK_S` (constant
+starts give `gBF .. sHS`), `hgB_K`; for any `gB` with `hkw : ∀ gT k j, gB gT k j = gBF .. ZhS (sHK j) eIS gT k j`:
+`hgB_kw`, `kw_first`/`kw_bind`/`kw_later` (tower kinds pass through), `kw_root`. Note: `RedKW.kw_bind` is a
+different declaration in another namespace; always write `BatGTG.kw_bind`.
+
+### Item 2 DONE: classification posted on the log (entry "CLASSIFICATION (red-sH2 option (a))").
+
+No lemma needs the M / Lk windows empty: the run-kind facts (`hBok_S`, `hgr_S`, `hBe_S`) never read the start.
+
+### Item 3 (part): own twins.
+
+* `BatHcG`: `gTLG`, `gTLG_F`, `hhd_LG`, `hfirst_LG`, `hwL_FG`, `hBT_LG`, `hcFirst_OG` (all over `gB` + `hkw`).
+* `BatTfG`: `eF_SG`, `hTwF_SG`, `hTwL_SG`, `hroot_SG`.
+* `BatRkG` (gated sj7-g124): `hBok_Sh`/`hgr_Sh`/`hBe_Sh` (any start `sH`) and `hBok_SG`/`hgr_SG`/`hBe_SG`
+  (gB + hkw).
+
+Method (cheap, reliable): generate each twin from the gated source by text substitution (scripts kept in
+`drafts/s62/tools/`: `mk_hcg.py`, `mk_tfg.py`, `mk_rkg.py`, `mk_rkg2.py`), check with `check_wt.sh` plus
+`#print axioms` lines (a silent check prints nothing). Every check took 3-6 s and about 4.4 GiB.
+Pitfall: `f (x := v) ..` also fills the conclusion's `∀ k j` binders; pass section arguments positionally instead.
+
+## Plan for the next session
+
+1. Copy twins (same method), in this order, each over `gB` + `sHK` + `hkw`:
+   a. `BatOkF.hTfOk_L` -> `hTfOk_LG` at `gTLG` (statement swap only; the proof never names `runS`), `BatOkT.hTbOk_L`
+      -> `hTbOk_LG`, `hnb_L` unchanged;
+   b. `BatDisS.hgb_L` (`kw_bind`), `hdis_S` -> `hdis_SG` (uses `BatRkG.hgr_SG`);
+   c. `BatRwS.hTf_L`/`hTl_L`/`hTb_L` at `gTLG`, `hRw_S`/`hRbud_S` -> `_SG` (uses `BatRkG.hBe_SG`);
+   d. `BatWF` (`hBok_L` via `BatRkG.hBok_SG`, `wdF_ok`, `he_F`, `hround_F`, `hstab_F`, `hℓ_F`) -> `BatWFG` style file
+      (check the name case-insensitively first);
+   e. `BatCvF.hTr_F` / `hcovL_F` (tower heads by `kw_first` / `kw_later`).
+   Keep each new file under about 300 lines; gate after each pair.
+2. When the reduction lane posts the per-kind family (suggested: `BatGTG.gBK` at `sHK := (.m -> SBShF.sHM,
+   .lk -> SBShF.sHL, else RedHk.sHS)`) and the twin of `RedG6.dry7g_badSUV` / `RedG9.ks9` over `gB`: twin
+   `BatOVF.ksJ7W` / `BatKs.ksJ7` at it (`OV` fields from items 1a-1e). Check `hkw` is `rfl` there.
+3. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted (carried over from session 61).
