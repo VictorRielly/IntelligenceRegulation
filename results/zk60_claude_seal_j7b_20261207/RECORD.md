@@ -2171,3 +2171,72 @@ stably under extension (first-occurrence extractors, entries already in the pref
 3. **FINDING J7b-blk1**: prefix twins of `hcM_SS`, `hcSc_SS`, `hcRel_SS`, `hcLk_SS` at `ApSE2` / `gBJS` (each event
    stable under log extension), after the coordinator's ruling.
 4. Post "BLOCK LATER READY" once 1-3 close.
+
+## Session 36 (2026-12-15)
+
+Nothing new to merge: `claude/seal-red` @ `fbce6beb9`, `claude/seal-j7` @ `8101e6d29`, `claude/seal-j7c` @ `6e07a1cd1`
+and the main line were already in. Ruling on FINDING J7b-blk1: option (a) accepted, with the stability condition
+(each of the four events stable when the replay suffix extends the log, or the same bound at the longer log).
+
+### Item 1 done: the block reader parameters (`SBRdB`, `SBKr`, gate sj7b-g76)
+
+* `SBRdB` (the position lane's checked draft, re-checked): **`blockTs`**, the labelled two-cut block claim reader
+  (outer cut under the tower header's own label `b6b-native-rung-parent`, trace plan and anchor, inner cut under
+  `keyBytes (some kO) ++ "b6b-outer-state"`, trace the run, `J.childX`, `LaterHrd.tsOfJ`); `parentRead_of_chains`;
+  **`blockTs_frozen`** (`TsFrozenG` at `childXH 9`).
+* `SBKr`: **`jfJB`** (`jfJC` at the block labels `FirstJ.jfLab`, generic statement type), **`J0B`** (block first
+  geometry `BatTwF.G0S`, `a₁ = 9`, `a₂ = 10`, `wT = 156`, radius `524150`, `B = 2^21`, rule `SBKw.WfL`, key `some
+  P₀.blockKey`, zero bind data), **`xFB`** (`childXH 9`), **`a₃FB`** (`BatHdS.a₃S`), **`labFB`** (`jfBatLab`),
+  **`nttB`** (`21`), **`sB`**, **`mwB`**, **`tsLB A k`** (`blockTs` at `BatTwF.JkS .. k`, S's forest and `toTFK`,
+  the block prover `SBKs.bAS`, fuel `40989`, `(b4SSw ..).jp.P`, `G0S.k`, `G0S.a.width`, `az = true`), **`csLB`**,
+  **`skLB`**; **`hTl_B`** (`hTl` with NO input), **`hcLaterF_B`** (`hcLaterF` at the final family, one input
+  `hF : ∀ k, SBKl.BlkFactsS ..` at these parameters).
+* Why `J0B` is not `JkS`: `LaterChainFactsG.ha2F` needs `J.a₂ ≤ pre.length + 4 = 1203` in the tower chain, while
+  `JkS`'s `a₂ = aMS k + 290` is a position in the block's OUTER chain (the bind window); and the later state's
+  statement type must be the header (`childXH 9`), as the census's. `JkS` is used where it belongs: inside `tsLB`,
+  whose `childX` reads the bind's statement and draws off the outer run chain.
+
+### Item 3 (part): `M`'s prefix twin with the stability proof (`SBMpP`, gate sj7b-g77)
+
+* `M`'s event reads the log ONLY through `SBMj.colsMG`, the log cut at the first absorb of `M`'s root (entry
+  `hdrLen + 6` of the statement `chJ.take aM`), in `GMJG` and in `maskCSubX` (whose state reads `xOf (τ.take aM)`).
+* **`subSt_toCSub_congr`**, **`dmJG_ext`** (`SWIoP.cutO_ext`), **`evMJFG_ext`**: THE STABILITY — `EvMJFG` moves from
+  the block prover to a computation with the same run whose log EXTENDS its log, given `hMr` (the cut root absorbed
+  in the prefix). The window's bound (`maskEps`, the skeleton) reads no log: the bound is the same.
+* **`cbM_coverGP`**, **`cbM_coverSP`**, **`hcM_SSP`** (`hcM_SS` with `hlog : ∀ k G, ∃ V, Ap log = bi.A log ++ V`,
+  from `BatPfx.b4SSw_pfx`, and `hMr` on the event).
+* `SBMpR` (gate sj7b-g78): **`absM_acc`** (on an accepted run `M`'s cut root IS the core's mask root,
+  `run_accJG` + `rootsAtJ_trace`), **`hMr_of`** (`hMr` from `SWIoP.RtAbs`; at S `SWRtS.hRt_S` on every accepted run).
+
+No finding; no premise carries a conclusion; the constant does not move.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b12023265` | `JRunSoundClosure/SBRdB.lean`, `SBKr.lean` | sj7b-g76 PASSED (2,302 source modules; AXIOMS OK 2,218 / 65,130; NONVACUITY OK 1,485; also built root `8be498c9d` (SBKl)) | `84aba4d9ac7a78fa4ab845e4bd46e2eb771601b9fb00a13e5de4699062cc5770` |
+| `c7bdd4b73` | root import of SBRdB, SBKr | built in sj7b-g77 | |
+| `06147bc9c` | `JRunSoundClosure/SBMpP.lean` | sj7b-g77 PASSED (2,303; AXIOMS OK 2,219 / 65,138; NONVACUITY OK 1,486) | `9bfd85c741af6ceb7e7189e18f33c0ecd90eac7fe01e16af189fc797c469e24b` |
+| `e2b641642` | root import of SBMpP | built in sj7b-g78 | |
+| `8330c351c` | `JRunSoundClosure/SBMpR.lean` | sj7b-g78 PASSED (2,304; AXIOMS OK 2,220 / 65,142; NONVACUITY OK 1,487; also built root `e2b641642` (SBMpP)) | `4519d0cf98ca0a20d2fc65cf1cd58bc2ef36295b717cfb3d4f1f95e883230df0` |
+| `66b913d06` | root import of SBMpR | builds in the next gate (sj7b-g79) | |
+
+## Plan for the next session (block later, continued)
+
+1. **`hMr` at S and `hcMF` at the final family**: from the field's `evMG` (its `∃ bga rs acc, JAccWG ..`) by
+   `SBMpR.hMr_of` with `hcs := SBDc.hdecS_bi`, `hsq := SBHs2.hsqS_bi`, `hRt := SWRtS.hRt_S` at `A := (b4SSw .. k).A`
+   (`hA` / `hlogA` from `SBLs.b4SSw_run` / `b4SSw_log`; `RunAcc` is the final field's premise); then `hcM_SSP` at
+   the final window prover `ApSE2` with `hrun := SWIoE.hrun_SE2`, `hlog := SWIoE.hlog_SE2` (exactly `hcM_SSP`'s
+   `∃ V` form), as `SWIoE.hcIO_SE2F` does for IO.
+2. **The other three prefix twins** (same stability argument): `EvScF`, `EvDefF`, `EvLkF` read the log only through
+   `cutsOf` (the cuts at the core's three roots, `SWIoP.cuts3_ext` given `RtAbs` = `hRt_S`) and, for `Sc`, `cut4` /
+   `jr4` at J's root (`hJr_S`). `SWIoP.evDefF_ext` exists; add `evScF_ext`, `evLkF_ext` (twins of
+   `CBKind.cbScF_mv` / `cbLkF_mv`), then `hcSc_SSP` (`SBIc`), `hcRel_SSP`, `hcLk_SSP` (`SBFl`).
+3. **Item 2, the provider `hF` (`SBKl.BlkFactsS` at `SBKr`'s parameters)**:
+   (a) `LaterRootQueriesS` at the block: `SBVl.rB_of_decode` from `PinB`'s `w2HandOf` (`decodeTower laterV2` at
+       `firstDecodeR lrV2`, `fHS`'s `decode` / `w2Root`), the queries by `SBVl.VL_q2/q3/qd/qm` from the decoded
+       tail's shape (a twin of `SBRq.decodeJoint_shape` for `decodeTower`'s tail);
+   (b) `LaterFirstVals` at the block (`SBFv.lfv_of_bat` from `firstBlockReplayR`, the reader fact at `tsLB` by
+       `SBRdB.parentRead_of_chains` and `LaterHrd.tsOfJ_eq`);
+   (c) `LaterChainFactsG` at the block chain (the pass's recorded tower of block `k`, `SBTc.forest_trace(_split)`,
+       offsets `SBKs.b2aB` … `aPB`, `hrd` by a twin of `SBHrC.fL_readAll_JC` at `jfJB`, `hcx` by `childXH_some 9`,
+       `hgd`).
+4. Post "BLOCK LATER READY" once 1-3 close.
