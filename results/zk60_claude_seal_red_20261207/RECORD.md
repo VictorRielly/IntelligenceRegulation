@@ -4006,3 +4006,50 @@ J7b's `SBKr.csLB`/`skLB`/`hTl_B`, `SBKs.hskL_S`/`hpotL_S`, `SBFfS.hcRel_SE`/`hcS
    lemmas, hdis, hRw, hroot, hcovL, WdK_ok, he/hround/hstab/hℓ), then dry6m/dry7k/dry9k/ks9k over `RedCm.dry5m_badSUV`
    and `RedXm.ksSUV_ofM`.
 2. Integration ksSUV11 / sealSUV11 once the tower-family twins (other lanes) are gated.
+
+## Session 59 (the coordinator's rulings on FINDING red-sH2 (a) and J7's classification: items 13 and 11)
+
+Merged: `claude/seal-j7` @ `c24bb142b` (fast-forward; it contains BatGTG, BatHcG, BatTfG, BatRkG, this lane's
+`3e43c00c9` and `claude/seal-j7b` @ `e26e500f0`). `lake build ZK60Formal` on the merged tree: OK (5671 jobs).
+
+### Gated sred-g116: `RedGk.lean`, `RedG9k.lean`, `RedK11.lean`, `FinSl11.lean` (items 1-4)
+PASSED (2327 source modules; AXIOMS OK 2243 / 65338; NONVACUITY OK 1510; out SHA-256 `474dcc3cc7d1880b…`),
+commit `dfc6b54d1`, root import `7875771c7` (root `ZK60Formal` built after the gate: 5675 jobs, OK).
+- `RedGk` (generic): `bURB_congr` / `bWRB_congr` (`IsBUWinRB` / `IsBWinRB` at `w` read the family only through `w`'s six
+  fields), `bURB_wdB_at` / `bWRB_wdB_at` (block window `(k, j)` of `HdisJ.wdB gS g hi` depends only on `g k j`).
+  At S: `sHKS cfg sJ0` (`.m ↦ SBShF.sHM`, `.lk ↦ SBShF.sHL`, else `RedHk.sHS`; `sHKS_io/_m/_lk` by `rfl`);
+  `kw_at gB sHK hkw j s (hsj : sHK j = s) gT k : gBF .. ZhS s eIS gT k j = gB gT k j`.
+- `RedGk.dry6m_badSUV`: `RedCh9.dry6h_badSUV` over `RedCm.dry5m_badSUV` (M side slot; census by `cenSU_coS_kc`).
+- `RedGk.dry7k_badSUV` / `soundSUV7k` (item 1, the dry7g twin, on the final chain): `dry7h` over `dry6m` with
+  `gB gT` in place of `gBF .. Zh sH eI gT`; new binders `gB`, `sHK`, `hkw` (BatGTG's form), `hsIO : sHK .io = sHS`;
+  `Zh/sH/eI` gone (IO inputs at `ZhS/sHS/eIS`; `hw := bURB_wdB_at .. .io (kw_at ..) (BatIoF.hw_SE2F ..)`).
+- `RedGk.hwM_K` / `hwLk_K` (item 3): `SBMhK.hcM_SE2H`'s / `SBLkH.hcLk_SE2H`'s `hw` at `wdB gSF (gB gT) hiSJ`:
+  `BatWB.hwM_BJ` at `sH := sHM` / `BatWX.hwLk_BJS` at `sH := sHL`, moved by `bWRB_wdB_at` + `kw_at` (inputs `hsM`,
+  `hsL`, `rfl` at `sHKS`); also `hwSc_K` / `hwRel_K` (`BatWX.hwSc_BJS` / `hwRel_BJS` at `sHS`). `hXw` for M needs no
+  new declaration: `fun k G h => RedXm.XwM_m _ (RedCm.xMS ..) k G h` (`Or.inr`).
+- `RedG9k.dry9k_badSUV` / `ks9k` / `ksSUV9k` (item 2): `dry7k` at `gB := BatGTG.gBK .. (sHKS cfg sJ0)`,
+  `hkw := fun _ _ _ => rfl`, `hsIO := rfl`, `hSE/hSiE`, `posFn_closed`, `hokS` (IO at `sHS`); `ks9k` via
+  `RedXm.ksSUV_ofM` (εJ_d111). It is the ks9 / ks9h twin the assembly needs; `RedD8.ks8` (the older J7c position route) needs no twin.
+- `RedK11.gBKS`, `ks11` / `ksSUV11` (item 4): `ks9k` at `d0 := d0F b0` with `gT := BatHcG.gTLG .. csL skL (gBKS A)`,
+  `O := J7OthR.toQ .. (OR ..) .. (BatHcG.hcFirst_OG .. (gBKS A) sHKS rfl h0)`, `hcR..hcP := rfl`,
+  `hBT := BatHcG.hBT_LG .. rfl`. `FinSl11.sealSUV11` / `jDeployedSUV_productionReadyL11`: `sealSUV10` with
+  `sound := ks11`. Axioms: propext, Classical.choice, Quot.sound only.
+- Non-vacuity: RedGk RedCm's (RedXm's); RedG9k / RedK11 RedG9's; FinSl11 FinSl10's (admRunS, control at 2^100).
+- No new probability bound; per adversary `(52,347,025·qa + 7,461,525,369)·2^-128 ≤ εJ_d111 qa` (RedCm). No finding.
+
+### Remaining binders of `sealSUV11` (each lane item a family over `(qa, A)`, `1 ≤ qa < 2^100`, `A.Bounded qa`)
+- window lane (J7): `csL`, `skL`, `OR` (to be discharged by J7's ksJ7W twin at ks11: copy twins hTfOk_L / hTbOk_L
+  at gTLG, hgb_L / hdis_S, BatRwS fields, BatWF, BatCvF; leaves `hTl`);
+- position lane: `hB`, `hBi` at `gBKS A` (blockHeads with an sH argument; requested from Sol);
+- census lane (J7b): `hcLaterF` (BlkFactsSR at gTLG); `hcMF`, `hcLkF`, `hcScF`, `hcRelF` (SBMhK / SBLkH /
+  SBFfS producers; their `hw` inputs are now `RedGk.hwM_K / hwLk_K / hwSc_K / hwRel_K`, `hXw` by `Or.inr`);
+- privacy lane: `W`;
+- public (`FinSl10.pubSatAdm`, unchanged): hdom hWeights hIn hOut hPV hVV hEF hPv hnI h0 hio hRValid hPins, sizes,
+  hp hU hbij hK hR; free data sJ0 b0 o0 s0 nI dBase rJ tJ rB tB geom. Adversary budget: inside ksSUV_ofM.
+
+## Plan for the next session (replaces the session-58 plan)
+1. Assemble `hcMF` and `hcLkF` at ks11's objects: `SBMhK.hcM_SE2H` with `Wd := wdB gSF (gBKS A gT) hiSJ`,
+   `chs := chsW Wd`, `st := stT ..`, `hw := RedGk.hwM_K .. rfl`, `Xw := XwM XwFin (xMS .. b4F)`, `hXw := Or.inr`,
+   `hmsX := rfl` (msXS), `hr := RedCm.hrS`; drop hcMF's FreshHitQ / NoCollL antecedents. Same for `SBLkH.hcLk_SE2H`
+   with `hwLk_K`. Check the run `AsmInst.runP (aProj s0 A) vOCSE2` against `ApSE2` through `apSE2_run`, not `rfl`.
+2. Plug J7's ksJ7W twin, the position lane's hB / hBi twins and J7b's hcLaterF / hcScF / hcRelF as they are gated.
