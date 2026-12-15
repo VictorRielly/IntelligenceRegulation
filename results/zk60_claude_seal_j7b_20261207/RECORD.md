@@ -2312,3 +2312,66 @@ No premise carries a conclusion; the constant does not move. FINDING J7b-m1 is o
    (`BatWB.hwSc_BJ`, `hwRel_BJ`, `hwLk_BJ` through `isBWinRB_bndW` at `gBF`) and `hok` at each window's start index
    (twins of `RedHk.hokS`): ask J7 or do them here if assigned.
 4. Post "BLOCK LATER READY" once 1-3 close.
+
+## Session 38 (2026-12-15)
+
+Nothing new to merge (`origin/perf/zk-batch-optimizations`, `claude/seal-red`, `claude/seal-j7`, `claude/seal-j7c`
+already in). Ruling on FINDING J7b-m1: option (a), owner the reduction lane; `hXw` stays `hcMF`'s one named input.
+
+### FINDING J7b-sH1 (posted 04:41Z; ruling (a) 04:43Z): one head start for five run-root kinds
+
+`RedGs.gBF` gets ONE head start `RedHk.sHS` (IO's: `(hdrLenS k − 265·k) + posH + 1`) for all run-root kinds
+(`BatMS.gRunSM`). A window's heads are `headsRB .. Zh sH sI eI`, nonempty only under `OKRB`, whose count conjunct says the
+first `sH` heads carry exactly `sI` items; `RedHk.hokS` puts that count at `hdrLenS k + 11`. So `M`'s guard (item start
+`hdrLenS k + 8`) and `Lk`'s (`hdrLen + 1`) FAIL wherever the guard's antecedents hold (`SBShF.okrb_sI_eq`,
+`hokM_sHS_false`, `hokLk_sHS_false`): `hcMF` / `hcLkF` could not come from the covers. Ruling (a): per-kind head starts
+`sHM k := (hdrLenS k − 265·k) + 8`, `sHL k := (hdrLenS k − 265·k) + 1`, `sHS` for Sc / Rel / IO; the family twin and its
+re-instantiation are the reduction lane's.
+
+### Done
+
+* `SBShF` (sj7b-g82): **`okrb_sI_eq`**, **`okrbS_jo_n`** / **`hokS_n`** (`RedHk`'s guard at any item offset `n ≤ posH + 1`),
+  **`sHM`**, **`sHL`**, **`hokM_S`**, **`hokLk_S`** (the guards at the per-kind head starts), the finding's evidence.
+* `SBFvB` (sj7b-g82): **`oldColsR_fstB`**, **`lfv_fbR`** (`LaterFirstVals` from an accepted `firstBlockReplayR lr`, reader
+  fact `hR` a premise as at the census), **`w2HandOf_rep`** (the hand-off's batch is the first rung's replay).
+* `SBMhK` (sj7b-g83): **`hcM_SE2H`** (`SBMfS.hcM_SE2F` at S's window objects, `ZhS` / `sHM` / `eIS`; `hoff`, `hWr`, `hok`
+  discharged; inputs `Wd`, `chs`, forest starts, `hw` at `sHM`, `Xw` / `hXw`).
+* `SBLkH` (sj7b-g83): **`hcLk_SE2H`** (`SBFfS.hcLk_SE` at `aProj s0 A`, `ApSE2`, `fOutT o0 k`, `ZhS` / `sHL` / `eIS`; `hoff`,
+  `hWr`, `hrun`, `hlog`, `hok` discharged; inputs `Wd`, `chs`, forest starts, `sk`, `εmax`, `hw` at `sHL`, `Xw`).
+* `SBTsB` (sj7b-g84): **`termT_split`** (an accepting terminal twin's record = the first rung's replay record ++ the later
+  chain's record), **`termT_splitP`** (at `auLeaf lo.oc`: the later part is W2's and W3's `lStps` and BASE's `bStps`
+  operations at values meeting `replayR`, `verifyBaseR` and `PinR`).
+
+No premise carries a conclusion; the constant does not move.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b039b3fa2` | `JRunSoundClosure/SBShF.lean`, `SBFvB.lean` | sj7b-g82 PASSED (2,311 source modules; AXIOMS OK 2,227 / 65,194; NONVACUITY OK 1,494; also built root `79b8673a2` (SBRqB)) | `0bfb9fe5113f661cd90bc45921552e5afa24b6ec464c2ce99ff9b217b29b012e` |
+| `9839deaee` | root import of SBShF, SBFvB | built in sj7b-g83 | |
+| `2d5175083` | `JRunSoundClosure/SBMhK.lean`, `SBLkH.lean` | sj7b-g83 PASSED (2,313; AXIOMS OK 2,229 / 65,200; NONVACUITY OK 1,496) | `92712950ef41f7dfbd0f8d42575f6b7efb7c8b6bca93b426f435ee9547c7e040` |
+| `9fe1a37a8` | root import of SBMhK, SBLkH | built in sj7b-g84 | |
+| `9b76eff52` | `JRunSoundClosure/SBTsB.lean` | sj7b-g84 PASSED (2,314; AXIOMS OK 2,230 / 65,204; NONVACUITY OK 1,497; also built root `9fe1a37a8` (SBMhK, SBLkH)) | `694872b41e3880fd3679a0649cc847a88e7395c4842b6d0caafc264b94023625` |
+| `a11dcd532` | root import of SBTsB | builds in the next gate (sj7b-g85) | |
+
+## Plan for the next session (block later, continued)
+
+1. **`BlkFactsS` needs `RunAcc`** (route note, my files): the pass's record of block `k` is identified only on a trace
+   (`BatPr.recT_SE2 .. (T : TrGS ..)`, `BatGtS.gate_SE2`), and `SBKl.BlkFactsS` has no acceptance premise. Twin in a new
+   file: `BlkFactsSR` (`BlkFactsS` with `RunAcc ..` added) and `hcLaterF_SR` (`SBKl.hcLaterF_S`'s proof with `Acc := RunAcc
+   ∧ guards`; `hcLater_prefixG`'s `hF` takes `Acc G`), then `hcLaterF_BR` (`SBKr.hcLaterF_B`'s twin).
+2. **The `.later` heads = the record's heads**: on a trace, `hgate` (`BatGtS.gate_SE2`), `hrec0` (`BatPr.recT_SE2`), the
+   gated heads `laterHeads` (`RungGJ.rungHdG` at `sHd = 584`, entry `a2 − 1 = 1202`) are `nHeads (some kO) 0` of the record
+   (`BatFstJ.towHd_rungHdG`'s twin at the later reader's parameters, as `BatRecR.towHd_termR` does for `.first`).
+3. **The record**: `SBTsB.termT_splitP` (later part, at `auLeaf lrV2OC.oc`, `hau` from `SBPe.auK_leaf`) and J7's
+   `BatRecR.frT_recR` / `BatTwR` (first part = `towStps` at `cxJ`, `BatTwW.hacc_S`), with `b2` the hand-off's batch
+   (`SBFvB.w2HandOf_rep`, `fHS`'s replay = `firstBlockReplayR lrV2`), the later values pinned to `BlkFactsS`'s by
+   `SBBp.pinR_uniq` and determinism of `replayR`.
+4. **`LaterChainFactsG`**: `hτC` / `hτR` by `SBTc.forest_trace_split` at the tower root (`ForestJT.stT_tower`), `pre` the
+   `towStps` trace (`1199` items, `BatWF.nHS_pF`), `K2/K3/KB`; `hok2/3/B` and lengths vs `SBKs.b2aB .. aPB`; `hpre`; `hrd`
+   (twin of `SBHrC.fL_readAll_JC` at `SBKr.jfJB`); `hcx` (`SBXn.childXH_some 9`); `hgd`.
+5. **`LaterFirstVals`**: `SBFvB.lfv_fbR` at `J0B`, `G0S` (`J0B.kr = G0S.k`, `t = 275`, `2^h = domain`, fit `hm`), with the
+   reader fact at `SBKr.tsLB` (`SBRdB.parentRead_of_chains` on the tower, anchor and run chains in the window log, outside
+   `FreshHitQ` / with `NoCollL`).
+6. Then `hF` and `hcLaterF_BR` with no input; post "BLOCK LATER READY" listing `SBMhK.hcM_SE2H` (inputs `hw` at `sHM`,
+   `hXw`), `SBLkH.hcLk_SE2H` (`hw` at `sHL`), `SBFfS.hcSc_SE` / `hcRel_SE` at `sHS` (with `RedHk.hokS`), `SBShF.hokM_S` /
+   `hokLk_S`.
