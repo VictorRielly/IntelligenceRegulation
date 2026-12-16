@@ -2300,11 +2300,9 @@ import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenExtract
 import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenZero
 import ZK60Formal.Lib.SegmentRun.JHonest.AstOpenSite
 import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
-
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AstBindS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGT
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHcO
-
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatCoverG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatHeadsS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGTL
@@ -2372,3 +2370,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOAtD
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOWit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAWit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAInst
+import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.AstAdmJoint
