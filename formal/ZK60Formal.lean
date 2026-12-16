@@ -2419,3 +2419,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCursorParts
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DPhaseValues
