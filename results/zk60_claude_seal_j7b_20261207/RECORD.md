@@ -2780,3 +2780,98 @@ reduction lane's `hcMF hcLkF hcScF hcRelF` are DONE in `RedK12`). Next gate: sj7
    then determinism against `pinB_rec`'s `TowVR` (as `SBLc.lcfC`'s `htg` .. `et5'`).
 6. Then session 41's items 2–4 (`LaterChainFactsG` twin of `SBLc.lcfC`, `roots` by `SBRqB.rootsP`, `hF`), then
    `SBFin13.lean` (`sealSUV12` with `hF`; no edit to `FinSl12`), post BLOCK LATER READY.
+
+## Session 44 (2026-12-16)
+
+Nothing to merge (`claude/seal-red` @ `269bfa627`, `claude/seal-j7` @ `44209289a` already in). Plan item 4b done in two
+files; items 5 and 6 open (plan below).
+
+### Part 4b, first half: `SBTrB.chainsS` with the outer transcript and the fits (`SBTrF`, gate sj7b-g100)
+
+`chainsS` exports `tM.key` only; reading the bind's draws off the run chain needs `tM` itself and the lifted items'
+fits, which `chainsS`'s proof has (`rec0_SubT`'s `Fa`, the gate's fifth conjunct) but does not export. `chainsS` cannot
+be edited, so **`chainsFS`** is its proof copied with two more conjuncts: `tM = runOps (liftH H) (Tr.newKeyed (liftH H)
+cfg.domain (some kR)) ops` (`RunFaJ.frOC_run`, `jOpsOC_run`, `Replay.jcNewOC_run`) and `∀ t ∈ opItems 0 (ops ++ tw),
+(NIt.std (some kR) t).Fits (fun _ => false) Lq`. Same premises as `chainsS`. Use `chainsFS` downstream (not `chainsS`).
+
+### Part 4b, second half: the reading at S (`SBRnB`, gate sj7b-g100)
+
+* **`bind_draws`** (generic): an accepted keyed `jcBindBlockOC` draws `|va| + |vh|` weights from `runOps outer (bindOps
+  ..)`, giving `(r.2.2, r.1)`;
+* **`wd1`**, **`wd1_heads`**: a one-window family with given heads (only to instantiate `BatTk.fstHdr_SAt`, whose
+  window family is universally quantified and whose `Z`/`hZ`/`h1ok`/`i0J` conjuncts do not read it);
+* **`readS`** (at S, every `Pr`, final pass `vOCSE2`): inputs `chainsFS`'s outputs (`q1`, `hops`, `htw`, `hsnap`, `hr`,
+  `htM`, `hfit`), the acceptance `hw` (the `BatMsP.msgPass_S` / `SBAcB.acc_pinB` form), `hkey`, `hkO : cfg.key ≠ some kO`
+  (`BatWX.hkeyS` at `kO := cfg.P₀.blockKey`), the run root `hcR`; the rung's free arguments (`hn hnQ mw e kr B a₂ kk xOf
+  datB uB gYP labA labH`) generic so that `JkS`'s instantiate them; `pv`, `dfl` only fill `oRC`'s unread fields.
+  Conclusions: (1) `sc.2.1.length + sc.2.2.length = 156`; (2) on the run chain's reading `τ` (the exact `chainsFS`
+  expression, `toTFK .. (offS kO (cInS cfg) (gOS cfg))`), `(jfJ U hbij (PSk k).G.a hn hnQ mw e kr B (PSk k).wT WS (a₁S
+  cfg sJ k) a₂ kk xOf datB uB gYP).childX τ = some (xOf (τ.take (a₁S k)), bdTh U (PSk k).wT r.2.2)`; (3) `(xOfJP
+  (PSk k).key labA labH (BW k).hdrLen ((BW k).hdrLen + 10) (clJC prBW (PSk k).key cfg.domain off (BW k).hdrLen)
+  (τ.take (a₁S k))).2.2 = acc`; (4) the acceptance's claim values number `156`; (5) `drawFields (liftH H) (runOps ..
+  (runOps .. (newKeyed .. cfg.domain cfg.key) (stpsOps (vSJ prBW jo))) (bindOps jo.aRoot jo.hRoot accA accH)) 156 true
+  = some (r.2.2, r.1)` (for the determinism of item 5 against `SBPnB.pinB_hand`'s bind).
+  Route: `SBLs.b4SSw_run` + `q1` give the `JOut`; `BatOp.vSJ_recS` gives `ops = stpsOps (vSJ prBW jo)`; `RDFz.recA_S`
+  (at `RDJp.bi4F`, `Ar := vOCS ..`, `opB := opBk k`, `hop := rfl`) gives the snapshot with the acceptance's values; the
+  tower part cancels, so `n = 156` and `bindOps fr sc = towAb1 jo acc` (`List.append_inj`); `SBTc.forest_trace` +
+  `BatMsg.liftF_take` + `RungChJ.liftF_full` give `hτ`; `BatTk.fstHdr_SAt` (at `wd1`) gives `Z`, `hZ`, `h1ok`, `i0J`;
+  `bind_draws` on `tM` gives `hws`; `SBCxB.hcx_trB` / `hx_trB` conclude.
+
+Hazards met (added to the drafts' notes; worth adding to the lane rules):
+* `rw [h] at e` where `h`'s left side is `stpsOps (vSJ pr ((BW k).A.run H))` and `e` also contains other `stpsOps ..`
+  terms ran past 32 GiB (kabstract's defeq tries against every `stpsOps` subterm and unfolds `vSJ` at the run): build
+  such equations by `Eq.trans` / `congrArg` / `congrArg₂`, and name the other blocks first with `obtain ⟨X, hX⟩ : ∃ X,
+  X = .. := ⟨_, rfl⟩` so `rw` only meets free variables.
+* `RDJp.prF_vSJ` (stated at `(bi4F ..).jp rfl`) against a term at `(bi4F ..).jp hPF` (hPF = `RDJp.hP_SSwF`) ran past 32
+  GiB (the s52 hazard again, through proof irrelevance); use `RDJp.vSJ_congr` with both profiles explicit, and the `S`
+  equation as `hSb.trans hSa.symm` of two `rfl`s at `= 23` (a bare `rfl` for `pr1.S = pr2.S` hit max recursion).
+* `include hL20 in` is needed when `hL20` is used only in the proof (the error showed as unknown identifier only after
+  a `sorry` cut; in the full file it surfaced as a memory kill).
+
+No finding; no premise carries a conclusion; every premise of `readS` is an output of `chainsFS` or a fact the provider
+already holds (`hw` from `evLaterG`, the key pins); the constant does not move. Every object is S's (`b4SSw`, `vOCSE2`,
+`jSegS`, `WfS`, `offS`, `laterChainR lrV2`, `fHS`); no v1 object.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b03c653db` | `JRunSoundClosure/SBTrF.lean` | sj7b-g100 PASSED (2,349 source modules; AXIOMS OK 2,265 / 65,467; NONVACUITY OK 1,532; also built root `3eb0df53d` (SBCxB)) | `04499d2f7f44da7b1675b5d39461e01e50ca240bdde39a86bdc4629c9af7a1f8` |
+| `7d1852500` | `JRunSoundClosure/SBRnB.lean` | sj7b-g100 (same run) | same |
+| `fee11e8a4` | root import of SBTrF, SBRnB | `lake build ZK60Formal` clean (5,697 jobs, sj7b-s44-root); gate builds it next (sj7b-g101) | |
+
+Checks before the gate: three drafts of `readS` were killed at the 32 GiB cap (the two hazards above); the committed form
+checks in about 4 s.
+
+## Plan for the next session (block later, continued)
+
+Goal unchanged: `hF : ∀ qa A .. k, SBKlP.BlkFactsSG .. (RedK11.gBKS .. A) k`, then `SBFin13.lean` (`FinSl12.sealSUV12`
+with `hF`, no edit to `FinSl12`), then post "BLOCK LATER READY" (remaining binders: `W` and the public premises).
+
+5. **`first` at the block** (new file; generic config, `Pr := aProj s0 A` only at the end; prove generically, then
+   instantiate):
+   a. `hne` from `SBPnB.pinB_rec` (the record is `stpsOps Zp ++ ..` with `(stpsOps Zp).length = 1199`, so nonempty);
+      `SBTrF.chainsFS` at the run root / plan / anchor roots of `SBKr`'s forest (`stT .. cfg.P₀.blockKey`, roots as in
+      `SBRqB` / session 42); `SBRnB.readS` on its outputs with `kO := cfg.P₀.blockKey`, `hkO := BatWX.hkeyS cfg sJ`.
+   b. `JkS` form of `readS`'s (2): `exact` with `JkS`'s `datLogG` / `uLogG` / `gYlog` filled by unification; if that
+      is slow, add a one-sided `rfl` lemma `(JkS .. k).childX = (jfJ .. ).childX` (BatTwF has `R2_S`, `kr_S` in this
+      style; never a two-sided `rfl` between two `jIk .. k` fields).
+   c. the bind determinism: `SBPnB.pinB_hand` gives `bindBlock (liftH G) Jp.cfg.kOpen (runOps .. (newKeyed ..
+      cfg.domain cfg.key) (stpsOps (vSJ prBW jo))) jo.aRoot jo.hRoot accA accH Jp.cfg.allowZero = some (tbP, parentP,
+      wsP)`; add a generic `bindBlock_draws` (`TermPrim.jcBindBlockOC_run` then `SBRnB.bind_draws`) to get the
+      `drawFields` form at `|accA| + |accH|` draws; with `readS`'s (4) and (5) (and `allowZero = true`,
+      `BatSG.jSegS_cfg`) `wsP = r.2.2` (`Option.some.inj`). `acc_pinB` hides `wsP`'s bind, so copy its body
+      (about 25 lines) into a twin that also exports `hbdP` and `src = sc` (`runC_S`'s first conjunct
+      `mapShieldClaims .. = some sc`).
+   d. `hts` by `LaterHrd.tsOfJ_eq (P := (BW k).jp.P)`: `hsrc` = `runC_S`'s first conjunct, `hcb` the `hR` premise
+      (`claimBatch (G0S).k (G0S).a.width true [(0, sc.a), (36, sc.h)] r.2.2`; rows `36` checked in session 43),
+      `hnw` from `BatSI.towerClaims_len_shield` (= 156), `θ := bdTh U 156 r.2.2`, `hθ := fun _ => rfl` (as `BatST`),
+      `hx` = `readS`'s (3) (`(BW k).hdrLen` is `hdrLenS` by `rfl`).
+   e. `hR` = `SBPrB.blockTs_chains` at `A := SBKs.bAS .. A k` (its log is `(aProj s0 A).bind (vOCS ..)`'s:
+      `SBLs.b4SSw_log`), chains / links / fuel from `chainsFS`, the window guards from `BlkFactsSG`'s antecedents moved
+      to the block prover's log (`SBPrB.freshHitQ_pfx`, `FirstCtOrd.noColl_sub`; the window log is the block log ++
+      `Rl`), `h0` (header position `0` = the plan digest's absorb: `chainsFS`'s record head and the window chain's
+      first item, as `BatMsP.msgPass_S`'s `hm0`), `hcx` from b, `hts` from d.
+   f. `SBFvB.lfv_fbR (J0B ..) (G0S ..) rfl rfl rfl hm ..` with `hacc` = the twin of c (`firstBlockReplayR .. src
+      (cxJ ..) wsP ..`), `hR` from e, `hm` by `decide` on `G0S`; then the determinism against `pinB_rec`'s `TowVR`
+      (as `SBLc.lcfC`'s `htg` .. `et5'`).
+6. Then `LaterChainFactsG` at the block (twin of `SBLc.lcfC`), `roots` (`SBRqB.rootsP`), `hF`, `SBFin13.lean`, post
+   BLOCK LATER READY.
