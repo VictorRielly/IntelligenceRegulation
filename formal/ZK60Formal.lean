@@ -2417,3 +2417,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDJCen
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSide
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCursorParts
