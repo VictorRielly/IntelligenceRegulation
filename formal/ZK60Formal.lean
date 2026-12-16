@@ -2426,3 +2426,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenOpen
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenClaim
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenTotal
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DMProof
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DMaskTerms
