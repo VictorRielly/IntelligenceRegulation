@@ -2364,3 +2364,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerDet
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1StageDet
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1FSModel
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1ExpSpec
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSShift2
