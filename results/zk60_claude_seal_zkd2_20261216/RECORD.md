@@ -99,6 +99,58 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   `shdU1_Pk0R_withV` (branch by branch, generic over the option values), **`jPkR_withV`**: `jPkR lr .. k =
   withV (jNoLeg (shdU1_Pk0 .. k)) (maskFieldR lr tag 23) (pcsFieldR lr tag covRowsW16)`.
 
+- szkd2-g8 (session 4) PASSED (2374 modules, AXIOMS OK 70697 decls, NONVACUITY OK 1641), commits `4958da047` (proof)
+  + `430365ea9` (root import), `git diff` empty: `ZkSD2IncF.lean` (segment 0's input half `f`, `hf`, `hstd`,
+  `hsumH`). AUDIT CHECK met, NO FINDING: the Level-1 pair coins `ω₁.2.1.2.1 : Fin sites → GF × GF` become canonical
+  `Fp2` words through `pairToFp2`, so `PairsCanon` holds at EVERY coin (`pairsCanon_L1`); the coin space is not
+  restricted. The run's IN-C cursor starts at the prepared source's start (`Bookends.freshJState`), and the take at
+  `(.inC, .output)` returns the site-`0` pair (`incPair_take`), so `incPairL1 ω₁ := pairsL1 ω₁ 0`. Interfaces:
+  `pairsL1`, `incPairL1` (`_canon`), `srcL1`, `pairsCanon_L1`, `incPair_take`, `incCfg`, `incChU`, `incBp`, `incEl`,
+  `incB0`, `incDfU`, `incTraj`, `incPlaneL1` (`_emb`), `incRndL1` (Level-2 slot fixed to a parameter `l2₀`: it feeds
+  only the `M` fields), `incAsgL1`, `incPolyL1`, **`incPolyL1_facts`**, `incN_eq`, **`incFL1`** (cast to
+  `shdP_L2Spec 0`), `seg0_kind`, **`incFL1_facts`**, **`incFL1_hsumH`**, `admOf`, `verdictOf_admOf`,
+  **`inc_premises_of_jAccepts`**. Premise `hPins : JConfigPinsS R cfg` (public pins; satisfiable at the deployed
+  configuration, `FinSl9`'s non-vacuity).
+
+- szkd2-g9 (session 4) PASSED (2375 modules, AXIOMS OK 70710 decls, NONVACUITY OK 1642), commits `37b83d3d1` (proof)
+  + `0c546a74f` (root import), `git diff` empty: `ZkSD2BlkF.lean`: `pJV` (normal form `withV (jNoLeg (shdU1_blkParams ..))
+  ..`; `define_pJV`, `slotD_pJV`, `slotN_pJV` by `rfl`), **`blk_unsel_facts`** (generic), `blk_lt`, `jMid_eq` (`rfl`),
+  **`jMid_withV`** (`jPkR_withV`, then `shdU1_Pk0_eq_blkParams` at `R` after `P.statement = R`), **`jMid_endpointLogN`**
+  (= 14: the plan's check), **`jBlk_unsel_facts`** (IndDegLE at every unselected slot; cube sum 0 at 3, 19, 20 under the
+  code guard `jBlkTabBad R k bga = false`, through `blkU1AlphaBad_false_of_tab`). NO FINDING.
+- szkd2-g10 (session 4): `ZkSD2BlkG.lean` (block objects at every input and Level-1 coin: `blkSeg`, `blkSeg_ns`,
+  `segP_segOf`, `segP_slotD` (decide), `drL1`, `pairAt`, `blkW`, `blkBgaU`, `blkB0`, `blkHistU`, `blkDfU`,
+  `blkPlaneL1`, `blkPolyL1`, `blkN_eq`, `blkD_eq`, `blkBga_canon`, **`blkPolyL1_unsel`**) PASSED (2376 modules,
+  AXIOMS OK 70734 decls, NONVACUITY OK 1643), commits `8867a1586` (proof) + `517121408` (root import), `git diff` empty.
+
+## Plan for the rest (session 4, replaces the session-3 list)
+
+1. DONE: IN-C input half `f`, `hf`, `hstd`, `hsumH` (szkd2-g8, `ZkSD2IncF`). Audit check met (pairs canonical at every
+   coin). `T`/`hterm` for IN-C stays in item 5.
+2. Blocks, unselected slots: DONE at J's own parameters (szkd2-g9, `ZkSD2BlkF`: `jMid_withV`, `jMid_endpointLogN`
+   (= 14, the plan's check), `jBlk_unsel_facts`); objects and unselected facts in `ZkSD2BlkG` (szkd2-g10):
+   `drL1 dBase l2₀ ω₁ := jInstallFullL1Draws (jInstallEpAndL2Draws dBase ω₁.1 l2₀) ω₁` (use it for EVERY stage's
+   table randomness: `.input.toR13` is `ZkSD2IncF.incRndL1` up to `l2₀ 0`), `pairAt ω₁ st ln` (the pair coin at the
+   lane's site), `blkW`, `blkBgaU`, `blkB0`, `blkHistU`, `blkDfU`, `blkPlaneL1`, `blkPolyL1`, `blkN_eq`, `blkD_eq`,
+   `blkPolyL1_unsel`.
+3. Blocks, remaining:
+   - premises from `jAccepts` (block part of `jAccepts_checks` (`shieldBad .. = false`) and `jAccepts_defs`, rewrite
+     `verdictOf (admOf e) = vd` as in `inc_premises_of_jAccepts`);
+   - host slots `2`, `14`-`18` (`hsumH`): `D2`'s `hdOf` is a FREE parameter of `ZkSDAsm.dPartA_of`, so D2 chooses it:
+     `νBlk k t j := ((blkDfU .. k t).hosted.lookup j).getD 0 |>.toK` (the code's hosted coefficients, read from the
+     answers). Show `w16Hosts (νBlk k) t` lists exactly `df.hosted`'s slots in order (`shdU1_blk_hosted_spec`: hosted
+     slots are `progW16`'s, which are `hostsOf t`), then the host identity from the legacy host lemma
+     (`BlkHostJ.blkPoly_eq_polyS` / `SlotKindsJ.host_maskArith`'s arithmetic part) with the hosted polynomials'
+     cube sums at the SAME `f` (private slots: `blk_poly_eq`);
+   - selected slots `21`, `22` (`Blk.selected`): the block plane bridge (`PlaneTermJ`, `BlkSelJ`), with
+     `pairAt ω₁ (.block k) (selected k t)`; standalone kinds need cube sum 0 there.
+   - segment form: cast with `blkN_eq`, `blkD_eq` (`Fin (shdSegNS (blkSeg k))`, `blkSeg_ns`).
+4. OUT-C: an `OutcV` analogue of `ZkSD2InC.incV_bp_withV`, then `OutcSlotsJ.outc_sa_maskArith` facts and the hosts
+   (`νOut2`, `νOut4` from the answers, same as blocks).
+5. `T`, `hterm` (largest): unchanged; first lemma: the readers (`incCsL` tables, block `readBlock`) do not read the
+   Level-2 `M` fields nor the tower salts / source pads (so `f` at `drL1` equals the run's at `cs`).
+6. Assembly `d2A` at `good := jAccepts`, `hdOf` := the answer readers of item 3.
+
 ## Plan for the rest (session 3, replaces the session-2 list)
 
 1. IN-C input half, remaining (next gate):
