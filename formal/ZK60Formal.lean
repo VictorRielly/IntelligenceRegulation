@@ -2353,6 +2353,23 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatCvG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOVK
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatPsG
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOVP
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolSealB1J
+import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DIndices
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEncoder
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenWeights
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHData
+
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHRows
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHRead
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHOpen
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFixedDraws
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DRhosReplay
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFreshOps
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DPaths
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTreeValues
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCheckDraws
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DOpenTrace
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1SliceCore
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerOps
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerSuffix
@@ -2380,7 +2397,12 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOAtD
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOWit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAWit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAInst
-import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DRefusal
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DClaimChecks
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DPcsProg
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DOpenProg
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DRunCuts
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DStageCuts
 import ZK60Formal.Lib.SegmentRun.JPrivacy.AstAdmJoint
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDTow
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSRemap
@@ -2403,3 +2425,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDPlace
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDJCen
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSide
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSelAcc
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
