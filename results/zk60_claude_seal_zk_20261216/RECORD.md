@@ -205,3 +205,80 @@ witness's), `jDeployedS_zkL_and_sem_d63_b1A (hRemap) (geom) (W)` with the conclu
    interface, [D] `D1 D2 build hdecomp_some` as named parameters typed at the [C] objects).
 3. The seal bridge twin of `SolSealB1J.sealSUV12_b1` taking `JDeployedB1WitnessSA` + `RemapStepJ` (Sol's file, 77 lines).
 4. Satisfiability at S of every remaining premise of the final statement (hPins, hdom, hfit: see session 1 audit note).
+
+## Session 3
+
+### Merge
+- `astra/seal-params` @ `f7705c1eb` (remap lemma `b789504ec` + its root import; [C] `AstParams`): merge commit
+  `6c9dfaf06` (root imports: both sides kept, no duplicates).
+- `claude/seal-j7b` @ `eda5b1e78` (statement 1, `SBHfB.hF_all`, `SBFin13`): merge commit `f8ea3a7c7`, no conflict.
+- `lake build ZK60Formal` (szk-b2): 5,786 jobs, 0 errors.
+
+### Cross-model check of the remap lemma (`AstAdmJoint.oneStep_of_admModelJ` against `ZkSAWit.RemapStepJ`)
+Same variable block and instances (`[Inhabited D]` explicit in both), same `o₀`, `hun`, `hstd`, `FM` over
+`{x // adm x}`, `hP`; `K` / `Kc` / `KUJ` and `hK` / `hKc` / `hUJ` textually identical to `oneStep_of_fsModelJ`'s, with
+`x` ranging over the admissible subtype (the counts mean the same per-input bounds); the error term is
+`oneStep_of_fsModelJ`'s character for character. No extra premise. Only difference: `hHV` quantifies over every pair
+`x, x'` with `x'.1 = standin ..`; the named hypothesis names `x' = ⟨standin .., (hstd x.1).mpr x.2⟩`; bridged by
+`Subtype.ext` (5 lines). The proof: remaps requests into the subtype with a fixed fallback, replaces the
+post-adversary by `A₂ a o₀` on refused requests, uses the unchanged `fs_stepJ`; empty subtype handled directly.
+Read in full: no gap found.
+
+### Gate szk-g8 (steps 2-4): `ZkSRemap`, `ZkSAsm`, `ZkSSeal14` (+ root import lines)
+PASSED: proof `af0929b37`, root `28d7d8665` (`git diff` empty after commit; pre-gate SHA-256 of all four files equal
+after the gate). 2,441 source modules, no placeholders; NONVACUITY OK 1,624; AXIOMS OK 2,357 modules / 70,194
+declarations, standard three only; J4 / J5 OK; the two archived corpus inputs absent and skipped (as before); gate
+output SHA-256 `445fff12..`. J10 (f8ea3a7c7..28d7d8665): PASS_WITH_SPOTLIGHTS, NV_TOY_ONLY on the three modules (their
+NV are the lemma fixture, the fit arithmetic and the public-premise sample, as in `SBFin13`). Name scan: no collisions.
+Single-file checks szk-c1 (ZkSRemap), szk-c3 (ZkSAsm), szk-c4 (ZkSSeal14): exit 0, no warnings; module builds szk-b3/b4/b5
+clean; `#print axioms` (szk-c5): standard three for `remapStepJ_holds`, `assembleS`, `jDeployedSUV_productionReadyL14D`.
+
+- `JPrivacy/ZkSRemap.lean`: `remapStepJ_holds : ZkSAWit.RemapStepJ` (from `AstAdmJoint.oneStep_of_admModelJ`,
+  `hHV` adapter by `Subtype.ext`); `jDeployedS_zkL_and_sem_d63_b1Adm (geom) (W : JDeployedB1WitnessSA ..)`: the `_b1J`
+  conclusion word for word, NO `hRemap` binder.
+- `JPrivacy/ZkSAsm.lean`: `DPartA .. B` (piece [D]: readers `jdOf bdOf hdOf` + `D1 D2 build hdecomp_some` typed at the
+  [C] objects `astJointRung (jdOf W v)` etc.); `assembleSA B Dp : JDeployedB1WitnessSA` (pOC/hrun/hbd from QLTop/QLTopB,
+  [B] from `B`, [C] from AstParams: `astKs`, `astQs`, `astHostCoeffs`, `astJoint_coins_eq`, `astBlk_coins_eq`);
+  `hdomS`, `hfitS` (bPartA's `hdom` / `hfit` from the seal's public `hdom`, `hp`, `hL20`); `bPartS hPins hdom hp`;
+  `assembleS hPins hdom hp Dp`.
+- `JRunSoundClosure/ZkSSeal14.lean`: `sealSUV14` / `jDeployedSUV_productionReadyL14` (FinSl12.sealSUV12's term with
+  `hF := SBHfB.hF_all ..` and ZK / semantic fields from `jDeployedS_zkL_and_sem_d63_b1Adm geom W` via
+  `FinSeal.zkSUV_of_S` / `semSUV_of_S`, `W : JDeployedB1WitnessSA`); `sealSUV14D` / `jDeployedSUV_productionReadyL14D`
+  (`W := ZkSAsm.assembleS .. hPins hdom hp Dp`).
+
+### Exact binders of `jDeployedSUV_productionReadyL14D` (from `#check`, szk-c5)
+Conclusion: `ProductionReadyL (classifyModelP R) (classifyArithP R) (jDeployedShieldProtocolSUV Lq hL20 R hR hWeights
+hIn hOut cfg dBase rJ tJ rB tB) (jPublishedLeak R geom) εcTarget εJ_d111 εsTarget εzkTarget`.
+Binders: `Lq hL20 R cfg hp`, field `K` with `hL64 h64 U hU hbij hK`, `sJ0 b0 o0 s0 nI hR geom hdom hWeights hIn hOut
+dBase rJ tJ rB tB`, `cfg.P₀.statement.inp.Valid`, `inp.V = 131072`, `embeddingFold = embFoldL ..`, `out.Valid`,
+`nI ≤ 32`, `o0.1.1 = []`, `32 ≤ ioIn ∧ 32 ≤ ioOut`, `R.Valid`, `hPins`, and `Dp : ZkSAsm.DPartA .. (bPartS .. hPins hdom
+hp)`. `jDeployedSUV_productionReadyL14`: the same with `W : JDeployedB1WitnessSA ..` in place of `Dp`. No `hF`, no
+`hRemap`, no old-type `W`.
+
+### Remaining premises and their status (step 5)
+1. Public premises (all but `Dp`): exactly `SBFin13.sealSUV13`'s; satisfiable together at `Lq = 2^20`, `R = admRunS`,
+   `cfg = jDeployedConfigS admRunS` (`FinSl10.pubSatAdm`, gated; audited with statement 1). The extra uses here
+   (`hdomS`, `hfitS`) are derived from `hdom`, `hp`, `hL20`, which `pubSatAdm` supplies.
+2. `Dp : DPartA ..` (piece [D], lane: GPT Sol, `SolB1D*`). Fields and what each needs:
+   - `jdOf bdOf hdOf`: the run's tower / host draws at the answer vector `v` (AstParams leaves them to the consumer:
+     "decoupled from the model's answer-vector indices"). Any function types-checks; `hdecomp_some` forces the actual
+     readers (Sol's challenge cursors, "independent parameters until the enclosing tagged program supplies them").
+   - `D1`: `JNativeL1DataB (AdmissibleFor R verdict) jInstalledEpSpec astKs (astJointRung (jdOf W v)) ..`;
+     `hcosJ`/`hhonJ`/`hcosB`/`hhonB` from `astJoint_coset`/`astJoint_honest`/`astBlk_coset`/`astBlk_honest`
+     (universal); `cosetHb := 7` (`cosetHb_ne_zero`); the claim identities `hclaimJ`/`hclaimB` and the endpoint data
+     are OPEN ([D]; AstParams: "optional tower claim identities are not part of this checkpoint").
+   - `D2`, `build`, `hdecomp_some`: OPEN ([D]). `hdecomp_some` reads `(bPartS ..).FM W`, which is `jB1FM ..` when an
+     admissible input exists (`ZkSAInst.bPartA_FM_adm`) and `emptyFM` otherwise (then `hdecomp_some` is vacuous;
+     `D1`/`D2` are still required at every `verdict`, over an empty `AdmissibleFor R verdict`).
+   - Note for the [D] lane: `D1`/`D2`/`build` are required at EVERY `verdict : ℕ` and every `v`, including verdicts
+     with no admissible input (data type empty: the `Dt`-indexed fields and the claim identities are vacuous;
+     `hcosJ`/`hhonJ`/`hcosB`/`hhonB` come from AstParams for every draw; `cmB := 1` meets `hcmB`; the PCS endpoint
+     data `PcsStdData` / `PcsAHData` must still be built at `astKs`).
+No finding: no premise carries a conclusion; constants and caps unchanged (`jZKShape`, a=30 b=29 c=28 r=64, εzkTarget).
+
+### Plan for the rest
+- Piece [D] (GPT Sol, `SolB1D*` on `sol/seal-zkb`): deliver a term of `ZkSAsm.DPartA .. (ZkSAsm.bPartS .. hPins hdom hp)`
+  (or of `DPartA .. B` for the `B` it prefers, then `assembleSA`). Plug-in: `ZkSSeal14.sealSUV14D .. Dp` becomes the seal
+  with no non-public binder; nothing else in this lane needs to change.
+- The draw readers are the one interface the parameter library left open; whoever proves `hdecomp_some` fixes them.
+- Optional: a sample `DPartA` at `admRunS` for an end-to-end non-vacuity of `sealSUV14D` once [D] lands.
