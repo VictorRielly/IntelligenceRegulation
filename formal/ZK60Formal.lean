@@ -2350,3 +2350,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DIndices
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEncoder
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenWeights
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHData
