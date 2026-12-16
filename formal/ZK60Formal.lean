@@ -2425,5 +2425,6 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDPlace
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDJCen
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSide
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSelAcc
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSelMap
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
