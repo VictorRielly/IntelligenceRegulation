@@ -195,3 +195,43 @@ the step base `b_i` in the whole run (IN-C output slot = site 0, block `k` input
 per-slot decomposition gives the step); (b) the table reader `pT_i v` (the existential `pT` of `step_selOk` made a
 function: `selectedPrivate lane 0` of the slot's definition at its draws and history), so `SelOf v i := (pT_i v,
 selRhoAt .. (b_i) s_i, selEsAt .. (b_i) s_i)`.
+
+
+## Session 4
+
+Merged `claude/seal-zkd2` @ `d3d068432` (`9724bcc13`) and `sol/seal-zkb` @ `dc13c6b25` (`19d49e2e7`; root-import
+conflict: kept both).
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g7 | `JPrivacy/ZkSDSelMap.lean` | ~500 | **`hSelAcc` at S, no premise beyond `jAccepts`**: `tabOf lane df` (the lane's `selectedPrivate` table), `step_rec`, **`step_sel`** (accepted selected step: `define` succeeds on the cursor's history and the step's draws `ZkSD2Def.slotDr`, and `SelOk (tabOf lane df, selRhoAt .., selEsAt ..)`; the table is the one `checkSelected` checked, via `SolB1DSelected.owned_step_selected`), `loopSel` / **`loop_selOk`** (every selected slot of an accepted loop), stage twins `jIncSlotsProg_sel` / `jIncGen_sel` / `jBlkGen_sel` / `jOutcSlotsProg_sel` / `jOutcGen_sel`, the site map `inSel` / `blkSel` / `outSel` / **`siteSel C u i`** (site 0 = IN-C slot 1 output; `2k+1` / `2(k+1)` = block `k` slot 21 input / 22 output; 53 = OUT-C slot 0 input), **`jAccepts_sel`** (at every `x`, `cs`, at `C := shieldConfigR lrV2 (dInstStatic cfg (verdictOf x))`), **`selOf cfg hx0 v`** (the `Sel` reader, at the reference input `Classical.choice hx0`) and **`selOf_ok`** |
+| szkd-g8 | `JPrivacy/ZkSDMsg.lean` | ~100 | **`jointMsgOf R hR hWeights hIn verdict d`** (the 27 planes of `d`'s trajectory, `ShieldSample.prepare`'s message), `jointMsgOf_length`, `blkState_congr`, **`sample_message`** (the deployed sample `dSampleStatic .. x cs` holds exactly `jointMsgOf .. verdict ⟨x.1, hx⟩`, every coin tuple) |
+| szkd-g8 | `JPrivacy/ZkSDBPlace.lean` | ~160 | `blkOff`, `blkLen_k`, `blkBase_eq`, `blk_tower`, `chain_at` (chain schedule on block `k`'s range), `run_chain`, **`run_blk`** (`jRunSchedJ p = blockTowerSchedJ k (blkBase k) (blkBase k - 1) p` on the tower range), `run_blk_eps`, `run_blk_bat`, failure control `run_blk_before_eps` |
+
+So the joint readers for `ZkSDSide.JointReaders` at S are: `good W v := jAccepts .. (v' W v)`, `u := extend (v' W v)`,
+`Sel := selOf cfg hx0 (v' W v)`, `hsel := selOf_ok ..`, `msg := jointMsgOf R hR hWeights hIn`, `hmsg :=
+jointMsgOf_length ..`, where `v' W v := fun i => v (Fin.cast (B.hk W).symm i)` (`BPartA.hk : (FM W).k = jZKShape.pts`).
+
+## Plan for the rest (session 4 update, in order)
+
+1. **Per-input agreement of the selections** (needed by `hdecomp_some`, not by `hSelAcc`): `siteSel (C x) u =
+   siteSel (C x0) u` for admissible `x`, `x0`. IN-C and blocks: `(shieldConfigR lrV2 P).input` / `.middle` are equal
+   across verdicts (`B1ShapeIndep.shieldConfigR_verdict_eq`, private: `open private`); OUT-C: `outcBp_verdict_shapeEq`
+   (`BlockParamsShapeEq` + `SlotDefShapeEq` on every `define`: private tables equal, so `selectedPrivate` equal) plus
+   the shape fields `draws` / `slotShape` / `slotN` / `endpointLogN` for `selRhoAt` / `selEsAt`. Also the run's plane
+   index: the selected step reads `sourcePlane prepared cur.pairs.next`; show `cur.pairs.next` = the site index at
+   each selected step (pairs cursor of the stage chain), so the run's terminal is `selTerm (selOf ..) (planeOf
+   (jointMsgOf ..) i)`.
+2. **Block term readers** `tA_k v`, `tH_k v` for `bdOf W v k := blkDrawsAt k (extend v) (blkBase k) tA tH`: the
+   value-free terms of the block's A / H claims (`cur1.acc.claims.a` / `.h` after the 23-slot loop) as functions of
+   `v` (the `AccShapeEq` of `ownedSlotsFixedProg_res_shape` keeps terms; read at the reference input as `selOf`).
+3. **Block census** `actB k` at `blkDrawsAt` (new `ZkSDBCen*.lean`, the compact-terminal twin of `ZkSDJCen`):
+   `cd` / `cm` from the slot challenges (`hcm : cm ≠ 0`: `maskCoef es r = es[r] · ∏_{j>r} (1 - e_j)`, nonzero by the code's no-`0`/no-`1` check on `es` (`SlotChecks.e_ok`) once the canonical-word product has no zero divisors (to prove; post a FINDING if not)); `eval d`
+   the A / H claim values of input `d`; `build` the packed A / H source (`blockSourceAR` / `blockSourceHR`) with mask
+   pairs and fill; `hclaim` from `ClaimsRJ.blk_hTrue_JR` (rule-lr form, `cfgAlgsR lrV2`) with `hBal` transferred from
+   `BlkBalTrueJ.hBal_fromAdmissible` by ONE-SIDED bridges: prove `((cfgAlgsR lrV2 P).middle k).P.logupSumClaim =
+   logupSumW16 c0` and the v1 side equal to the same normal form separately (hazard: never a v1 / rule-lr `rfl`;
+   precedent `SBFr.lean:213`). The balance claim (claim 156) adds `0`; the census's `batW` has the first 155.
+4. **`TowSide` at S**: `TowSide.ofReaders R bdOf Bk` with the joint readers above and `Bk := BlkCensus.pick (good) actB`;
+   type `ZkSDAsm.TowSide (fun W => Fin (B.FM W).k → Dig) (AdmissibleFor R)` exactly.
+5. D2 stays with the D2 lane.
