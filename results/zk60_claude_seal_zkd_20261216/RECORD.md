@@ -1,0 +1,177 @@
+# ZK-D lane record (piece [D]: D1 tower fields and D2), sessions 1-2
+
+Branch `claude/seal-zkd` (from `claude/seal-zk`, which already contains `astra/seal-params` through `f7705c1eb`).
+Gate prefix `szkd`. Owned files: `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/ZkSD*.lean`, this record, untracked
+`drafts/` beside it.
+
+Target: `ZkSAWit.JDeployedB1WitnessSA` fields `D1 W v verdict : JNativeL1DataB (AdmissibleFor R verdict)
+jInstalledEpSpec ks (rJv W v) (tJv W v) (rBv W v) (tBv W v)` (every field except `endpoints`) and
+`D2 W v verdict s : ShdSegL2Data GF shdP_K (AdmissibleFor R verdict) (JNativeL1Coins ..) (JNativeL1View ..)
+(D1 W v verdict).view (shdSegKind s) (shdSegHosts (hc W v) s) shdP_U 7 (shdP_L2Spec s) (qs s)`, at EVERY `v`.
+
+## Gated pieces
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g1 | `JPrivacy/ZkSDTow.lean` | 376 | `JointCensus`, `BlkCensus`, `TowData` (all D1 fields but `endpoints`), `TowData.withEp` (join with any endpoint part), `withEp_view` (rfl), `TowData.ofAst` (coset shift 7, coset and honesty from the parameter library at any draws), idle censuses, `JointCensus.pick` / `BlkCensus.pick` (actual census on the good set, idle elsewhere), tower laws, non-vacuity with failure control |
+
+| szkd-g2 | `JPrivacy/ZkSDAsm.lean` | 210 | `TowSide Vs Dts` (draw readers `jdOf` / `bdOf` + per-`v`, per-verdict censuses), `TowSide.D1` (exact `DPartA.D1` type), `D1_view`, `D1_cosetHb`, `TowSide.idle`, **`dPartA_of`** (builds `ZkSAsm.DPartA` from a tower side, `hdOf`, endpoints, `D2`, `build`, `hdecomp_some`; checked against `DPartA`), non-vacuity |
+
+Merged `claude/seal-zk` @ `28d7d8665` (assembly with `DPartA`) as `d4b99c652`.
+
+## Interface (gated in szkd-g1)
+
+```
+structure ZkSDTow.TowData (Dt) (rJ restJ rB restB)        -- cosetHb .. hclaimB, grouped
+def TowData.withEp (T : TowData Dt rJ restJ rB restB) (ep : JEndpointPcsData Dt E ks) :
+    JNativeL1DataB Dt E ks rJ restJ rB restB
+theorem TowData.withEp_view : (T.withEp ep).view d ω = (ep.view d ω.1, T.view d ω)   -- rfl
+def TowData.ofAst (dJ : JointTowerDraws) (dB : Fin blocks → BlkTowerDraws)
+    (J : JointCensus Dt (astJointRung dJ) (astJointTail dJ))
+    (B : ∀ k, BlkCensus Dt (astBlkRung (dB k)) (astBlkTail (dB k))) :
+    TowData Dt (astJointRung dJ) (astJointTail dJ) (astBlkRung ∘ dB) (astBlkTail ∘ dB)
+def JointCensus.pick (good : Prop) (act : good → JointCensus Dt rJ restJ) : JointCensus Dt rJ restJ
+def BlkCensus.pick  (good : Prop) (act : good → BlkCensus Dt rB restB) : BlkCensus Dt rB restB
+```
+
+So `D1 W v verdict := (TowData.ofAst (dJ v) (dB v) (JointCensus.pick (goodJ v) actJ) (fun k => BlkCensus.pick
+(goodB v k) (actB k))).withEp (endpoints W v verdict)`, with `rJv W v := astJointRung (dJ v)` etc.
+
+Refusal: the tower part exists at every `v`. Outside the named challenge condition `good` the census is the idle one
+(zero weights, zero source). That is sound for `hdecomp_some` only if every `v` outside `good` is refused (output
+constant in `x` and coins): a named obligation on the refusal split. `good` will consist ONLY of conditions the deployed
+code checks (no challenge equal to `0` or `1` at a selected terminal, `takePreparedTerminal`; nonzero mask coefficient,
+implied by the former).
+
+## Plan for the rest (in order)
+
+1. Draws from `v` (`TowSide.jdOf` / `bdOf`, and `hdOf` for D2): read off the fixed-schedule tower programs
+   (`B1TowerJnt.jointTowerFixedProgGen`: bind, prep, fold W2, index draws; block twin in `B1TowerBlk`). The `w` field
+   is NOT a draw: it is `initialWeights` of the batched claim terms (`jntPrepTuple`: `claimBatch` then
+   `initialWeights`), lifted to `shdP_K`; it must be shown to depend on the claims' terms only (coefficients,
+   points), not on their values, so that it is a function of `v` alone. `claimBatch` / `initialWeights` can fail
+   (`getD`): that is a refusal and belongs in `good`.
+2. Joint census `actJ` (54 sites): `tsJ d i` the selected terminal of site `i` (challenges from `v`, evaluation the
+   plane evaluation of input `d`), `buildJ d m fJ` the 27 planes and the filled mask row, `batWJ` from `v`,
+   `hclaimJ` from `JointRecTrueJ.rec_true` per site plus linearity of `rowClaim` in the weight table.
+3. Block census `actB k` (155 sites each): `cdB`/`cmB` from the terminal challenges, `evalB` the A / H claim
+   evaluations, `buildB` the packed A / H source with pairs and fills, `hclaimB` from `BlkTowerTrueJ.sites_true` /
+   `blk_hTrue_J` (the LogUp balance adds `0`) and the claim-weight tables.
+4. D2 (28 segments): the J analogue of the W16R2 construction (`HonestShieldU1ZKProgView.shdU1_D2_*_raw`), with `T`
+   read from the joint and block terminals in the tower view and the endpoint openings in the endpoint view.
+
+## Open points and obligations on other lanes
+
+* Refusal split (endpoint lane): for `dPartA_of`'s `hdecomp_some` at every `v` outside the tower side's `good`
+  predicate, the output must be constant in `x` and coins (so `build` may ignore the idle tower view there).
+* `ClaimHC.towerC_terms_J` is stated at `jPk` (v1); the block census at S needs the `jPkR lrV2` form or a one-sided
+  normal-form bridge (no v1 / rule-lr defeq).
+* D2 has no J v2 analogue of `FullRunTraceU1`; the slot facts must come from the B1 stage twins.
+* Empty verdicts: nothing in the tower side or the idle censuses needs an input; no finding.
+
+
+## Session 2
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g3 | `JPrivacy/ZkSDRead.lean` | 347 | position readers `chAt` / `idxAt` / `idxFin`; `rungAt`, `laterAt`, `baseLam`, `baseIdx`, suffix offsets; first-rung positions of the joint (`jointBatPos` .. `jointSuffixPos`) and block (`blkBatPos` .. `blkSuffixPos`) towers, tied to the programs' offsets (`jointIdxPos_eq`, `jointSuffixPos_eq`, `blkIdxPos_eq`, `blkSuffixPos_eq`); **`claimBatch_snd`** (on success the batch terms are `batchTerms` of the claims' terms and draws), **`batchW_values`** (the weight list does not depend on the claim values); **`jointDrawsAt u b terms`**, **`blkDrawsAt k u b tA tH`** (the library's draw records), `jointBase = jOutOpenBase + 389`, `blkBase k = jBlkBodyBase k + 1373`; `gJ_fits` .. `blkLater_fits` (deployed shapes = the library's rungs, by `decide`) |
+| szkd-g3 | `JPrivacy/ZkSDSched.lean` | 245 | every reader position is a SQUEEZE of the right transcript in the programs' own schedules: `later_eps/rho/idx/draws`, `base_lam/idx`, `suffix_w2/w3/base`, `joint_bat` (`.stage`), `joint_eps/rho/idx/draws` (`.jointOpen`), `joint_suffix`, `blk_*` (`.stage` / `.blkOpen`), `blk_suffix`; failure control: the position before `eps` is an absorb |
+| szkd-g4 | `JPrivacy/ZkSDTerm.lean` | 131 | `evalPlaneTable_isSome`, `terminalFor_isSome_eq` / **`terminalFor_isSome`** (equal plane lengths: both or neither), **`terminalFor_public`** (equal slices, log, point, before/own/after: the census's `hpubJ`), `sourcePlane_length` (`width`), `terminalFor_sourcePlane`; NO FINDING (failure is data-independent) |
+| szkd-g4 | `JPrivacy/ZkSDPlace.lean` | 82 | **`run_joint`**: `jRunSchedJ p = jointTowerSchedJ jointBase (jointBase - 1) p` on the joint tower's range; `run_joint_eps`, `run_joint_bat` (whole-run squeezes); failure control |
+
+Conventions fixed by the readers: fold point `rho j` = round `j`'s squeeze (round order; `eqW` and `rowEqWeight` both
+weigh entry `0` to the top row bit); `s` = `decodeChIdx` of the `(checks + 3) / 4` index squeezes; `sig`, `al t`, `be t`
+= the `draws` block's scalar and `(a, u)` pairs. The block record's `batW` (155 entries) takes the first 155 of the 156
+claim draws and is not read by `astBlkRung` / `astBlkTail` (the census's `batW` is the load-bearing table).
+
+### Refusal split, checked against GPT Sol's `SolB1DRefusal.model_refused_at`
+
+Sol refuses on `¬ jAccepts .. v`. The tower side will take `good v := jAccepts .. v` EXACTLY (not a separate list of
+challenge conditions), so every `v` outside `good` is refused by `model_refused_at` with no gap. The census on `good`
+then needs, from acceptance, `ChallengesOk` of every selected terminal (no challenge `0`/`1`: the code's
+`takePreparedTerminal` check) and the `claimBatch` / `initialWeights` success: an acceptance-transfer lemma
+(`jAccepts v -> code checks passed`), which is the same transfer Sol lists as priority (2).
+
+### `terminalFor` failure is data-independent (gated szkd-g4, `ZkSDTerm`)
+
+`OwnedSlot.terminalFor plane p rho es` refuses only on `es[p.extRound]?` and `evalPlaneTable`'s guards, which read
+the point's length and the plane's LENGTH; every joint plane has `width` words (`PreparedPairSource.messageLength`).
+So the refusal is a function of the challenges and the public table: NO FINDING. The draft proves `terminalFor_isSome`,
+`terminalFor_public` (equal slices, log, point, before/own/after: this is `hpubJ`) and `sourcePlane_length`.
+
+## Plan for the rest (in order; updated session 2)
+
+1. (done in szkd-g4: `ZkSDTerm`, `ZkSDPlace`.)
+2. Claim-terms readers (for `w`): `termsRef v` = the projected census terms (`WideExec.projectSite`) of the run at the
+   reference input `Classical.choice hx0` (as `jAccepts` is defined), read from the OUT-C slot cursor via the stage
+   results (`B1ShapeIndep.jOutcFixedProgGen_res_eq` / `jOutcOpenEndProg_res_eq` split points: the cursor is
+   `rSl.2.2.1` of `(jOutcSlotsProg .. before ..).res H v (base + jOutcHeadLen ..)`, `before` from the block chain's
+   result; both lemmas are `private`, so restate them through `open private` or re-prove the split); at any admissible input
+   the terms agree by the chain's `CensusShapeEq` (`B1StageShape`, `B1ShapeIndep.finishCensusProjection_shapeEq`), and
+   `batchW_values` then gives the same `w`. Block A/H claim terms likewise from the block body results.
+3. Whole-run placement: joint DONE (`ZkSDPlace.run_joint`); blocks through `jBlkChainSchedJ` (recursive; one lemma per block index).
+4. Joint census `actJ v (h : jAccepts v)`: `tsJ d i` from `terminalFor (sourcePlane (prep d) i) p rho es` (exists by
+   `terminalFor_isSome` from the reference input's success), `hpubJ` from `terminalFor_public`, `hokJ` from the
+   acceptance transfer, `buildJ` the 27 planes + filled mask row, `hclaimJ` from `JointRecTrueJ.rec_true` and
+   linearity of `rowClaim` in `w` (now `tableOf (termsWList ..)`).
+5. Block census as before (`ClaimHC` at `jPkR lrV2` or a one-sided bridge; never a v1 / rule-lr defeq).
+6. D2 is left to the D2 lane.
+
+## Next session (session 1 note, superseded by the plan above)
+
+Start at plan item 1 (draw readers), then item 2 (joint census), then item 3, then D2. Each piece in its own
+`ZkSD*.lean` file, about 400 lines, gated as `szkd-g3`, `szkd-g4`, ...
+
+Joint census basis (for item 2): `tsJ d i` is the `T` of `OwnedSlot.terminalFor (OwnedSlot.sourcePlane prep i) p rho es
+= some T`, and `JointRecTrueJ.rec_true` gives the per-site claim on the filled source. `terminalFor` is an `Option`:
+its failure must be shown to depend on `v` only (`es[p.extRound]?` and the guards of `evalPlaneTable`, which read the
+plane's length and the point's length, not the words); check this first, since a data-dependent failure would be a
+FINDING.
+
+
+## Session 3
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g5 | `JPrivacy/ZkSDJCen.lean` | ~470 | **the actual joint census** from per-site selections: `SiteSel` (selected table `p`, slot point `rho`, slot round challenges `es`), `selTerm s plane` (every field but `eval` from `s`; `hpubJ` holds by construction), `SelOk s` (value-free code checks), `terminalFor_sel` (under `SelOk`, on a `width`-word plane, `terminalFor` IS `selTerm`), `selRec` / `selTerms` / `jTerms` (the census records' projected terms, value-free), `prepOf` / `buildOf` (prepared and filled source at an input message, mask pairs, filler), `filled_maskPair`, **`joint_claim`** (the joint tower's claim on `buildOf msg m fJ` = `Σ_i chAt u (jointBatPos b i) · execTerminals (selTerm ..) m i` at EVERY message, mask-pair vector and filler), **`jointCensusOf u b Sel hsel msg hmsg : JointCensus Dt (astJointRung (jointDrawsAt u b (jTerms Sel))) (astJointTail ..)`**; NV: one-word selection passes, challenge `1` fails |
+| szkd-g5 | `JPrivacy/ZkSDSide.lean` | ~135 | `JointReaders Vs Dts` (`good`, `u`, `Sel`, `hsel : good -> SelOk`, `msg`, `hmsg`), **`TowSide.ofReaders R bdOf Bk : ZkSDAsm.TowSide Vs Dts`** (`jdOf := jointDrawsAt (u W v) jointBase (jTerms (Sel W v))`, `J := JointCensus.pick (good W v) (jointCensusOf ..)`), `ofReaders_J_pos/_neg/_tsJ/_jdOf`; NV: good / idle branches differ |
+
+### Plan change (item 1), with the reason
+
+The joint census's `tsJ d i` (a `SelectedTerminal`) needs the slot's table `p`, point `rho` and round challenges `es`,
+not only the census record's terms (`TermClaim` keeps `coef = κ·cd` and `mask = cm`, not `es`). So the reader is not
+"terms from the OUT-C cursor" but **the site selections `Sel v i = (p_i, rec_i.rho, rec_i.es)`**: `p_i` the selected
+private table of site `i`'s owned slot (`selectedPrivate lane 0 df.tabs`, public), `rec_i` that slot's `SlotRec`
+(main and extension challenges, squeezes at fixed answer positions; the D2 lane reads the same slot rounds). The
+weight table `w` then follows (`jTerms Sel`), with no reference input needed for the joint tower.
+
+### Named obligations (posted)
+
+* **hSelAcc** (acceptance transfer, joint sites): `∀ v, jAccepts .. v → ∀ i : Fin sites, ZkSDJCen.SelOk (SelOf v i)`.
+  Expected discharge: at the reference input, each owned slot's `ownedSlotPost` success (`B1StageOps`): `checkSelected
+  = .ok` gives `terminalFor = some` (owned round present, `evalPlaneTable` guards: point length, span fit) and `recordOf
+  = some` (one slice, log `< 2^32`); `pushAll` success gives the census push checks (canonical point). The challenge
+  clause (`es` canonical, none `0` / `1`) is the slot prover's own refusal (`slotProve` errors when `es.any (isZero ||
+  = 1)`; precedent `HonestShieldSegRefusal.slotProve_ok_struct`: every accepted slot has `e.Canon ∧ e ≠ 0 ∧ e ≠ 1` for
+  every `e ∈ r.es`); the J v2 fixed-program twin `HonestShieldZKFixedOps.slotProveFixedProg` carries the same guard (`if es.any (fun x =>
+  x.isZero || decide (x = Fp2.one)) then (none, [])`): CONFIRMED, no finding.
+* **msg reader**: `msgOf x` = the joint source message (27 planes, `planes * width` words) of input `x`, as the run's
+  prepared source holds it.
+* **SelOf reader**: positions of each site's owned slot in the whole run (IN-C, the 26 blocks, OUT-C).
+
+## Plan for the rest (session 3 update, in order)
+
+1. The `SelOf` / `msgOf` readers. Concrete route for `SelOf`: the stage slot loop's cursor keeps every slot's
+   `SlotRec` (`OwnedSchedule.SlotCursor.recs`: `draws`, `rho`, `es`). Site `i`'s owner is fixed by `Stage.site`
+   (IN-C output = site 0; block `k` input `2k + 1`, output `2(k + 1)`; OUT-C input = site 53). So `SelOf v i :=
+   (selectedPrivate lane 0 (P.define s (histOf β γ α recs<s) rec.draws).tabs, rec.rho, rec.es)` with `rec` the owned
+   slot's record in the stage's final cursor at the reference input (`Classical.choice hx0`, as `jAccepts`), and the
+   shape-independence of the stage results (`B1ShapeIndep`) carries it to every admissible input. `p` reads `define`'s
+   draws, so it is a function of `v` too. Gate result szkd-g5: 2449 sources, AXIOMS OK 2365 modules / 70488 decls
+   standard 3, NONVACUITY OK 1632, names OK, J4/J5 OK; proof `e65866e9e`, root `25ef4816c`. Then the `hSelAcc`
+   statement at S and the `hSelAcc` statement at S.
+2. Block whole-run placement through `jBlkChainSchedJ`.
+3. Block census at `blkDrawsAt`: the twin of `ZkSDJCen` with compact terminals (`cd`, `cm` from the slot challenges,
+   `eval` the A / H claim evaluations, the balance claim adding `0` on every input: needs the LogUp balance identity
+   under the code-checked alpha guard), one-sided bridges only (no v1 / rule-lr defeq).
+4. `TowSide` at S: `TowSide.ofReaders` with `good W v := jAccepts .. v` (through `hk`), the readers, block side.
