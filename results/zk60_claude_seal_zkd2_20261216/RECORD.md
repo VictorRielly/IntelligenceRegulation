@@ -69,10 +69,17 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   checks, every block `shieldBad .. k (blkBga ..) = false` + 23 slot checks, OUT-C `outcAlphaBad = false` + 8 slot
   checks, at every admissible `x` and coins). So `good v := jAccepts .. v` needs NO added condition: NO FINDING.
 
+- szkd2-g3 commits: proof `c0d5e427a`, root import `5faefd1cd` (git diff empty).
+- szkd2-g4 (session 2): `ZkSD2Fun.lean` (`termsK`, `fwtK`, `fwt_termsK`, `sum_get_map`, `sum_fin_map`,
+  **`mPub256_congr_terms`**: equal `termsK` lists give equal `mPub256`, values ignored) and `ZkSD2Rd.lean` (`segBlk`,
+  `segP`, `segSlot0`, `segSlotPos`, `segCs`, `segRhos`, `segP_slotN` (decide: J's slot variable counts are
+  `shdP_L2Spec`'s), `segRhos_length`, **`segChecks`**, **`segCs_ok`**, `segMaskBase`, `segTheta`, `segRs`, `segSq`,
+  `segIdx`, `segPubAt` (`_P`), **`pubOfAcc`**).
+
 ## Plan for the rest (session 2, replaces the list below it)
 
 1. DONE: derivation of the code-checked conditions from `jAccepts` (szkd2-g3).
-2. IN GATE szkd2-g4: `ZkSD2Fun.lean` (**`mPub256_congr_terms`**: `mPub256` reads the functionals only through
+2. GATE szkd2-g4 (see Gates): `ZkSD2Fun.lean` (**`mPub256_congr_terms`**: `mPub256` reads the functionals only through
    `termsK f = f.terms.map (t.1, t.2.map toK)`, values ignored; plan item 4) and `ZkSD2Rd.lean` (readers `segP`,
    `segSlotPos`, `segCs`, `segRhos` (+ `segRhos_length` from `segP_slotN`, decide), `segMaskBase`, `segTheta`,
    `segRs`, `segIdx` (positions of `HonestShield.zkBMaskFixedProg_res_eq`), `segChecks`, `segCs_ok`, `segPubAt`,
