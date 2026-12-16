@@ -2430,6 +2430,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2RdO
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2RdB
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2Trm
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2Pln
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2TGn
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2TIn
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDRead
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSched
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDTerm
