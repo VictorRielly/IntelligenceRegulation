@@ -76,6 +76,8 @@ implied by the former).
 |---|---|---|---|
 | szkd-g3 | `JPrivacy/ZkSDRead.lean` | 347 | position readers `chAt` / `idxAt` / `idxFin`; `rungAt`, `laterAt`, `baseLam`, `baseIdx`, suffix offsets; first-rung positions of the joint (`jointBatPos` .. `jointSuffixPos`) and block (`blkBatPos` .. `blkSuffixPos`) towers, tied to the programs' offsets (`jointIdxPos_eq`, `jointSuffixPos_eq`, `blkIdxPos_eq`, `blkSuffixPos_eq`); **`claimBatch_snd`** (on success the batch terms are `batchTerms` of the claims' terms and draws), **`batchW_values`** (the weight list does not depend on the claim values); **`jointDrawsAt u b terms`**, **`blkDrawsAt k u b tA tH`** (the library's draw records), `jointBase = jOutOpenBase + 389`, `blkBase k = jBlkBodyBase k + 1373`; `gJ_fits` .. `blkLater_fits` (deployed shapes = the library's rungs, by `decide`) |
 | szkd-g3 | `JPrivacy/ZkSDSched.lean` | 245 | every reader position is a SQUEEZE of the right transcript in the programs' own schedules: `later_eps/rho/idx/draws`, `base_lam/idx`, `suffix_w2/w3/base`, `joint_bat` (`.stage`), `joint_eps/rho/idx/draws` (`.jointOpen`), `joint_suffix`, `blk_*` (`.stage` / `.blkOpen`), `blk_suffix`; failure control: the position before `eps` is an absorb |
+| szkd-g4 | `JPrivacy/ZkSDTerm.lean` | 131 | `evalPlaneTable_isSome`, `terminalFor_isSome_eq` / **`terminalFor_isSome`** (equal plane lengths: both or neither), **`terminalFor_public`** (equal slices, log, point, before/own/after: the census's `hpubJ`), `sourcePlane_length` (`width`), `terminalFor_sourcePlane`; NO FINDING (failure is data-independent) |
+| szkd-g4 | `JPrivacy/ZkSDPlace.lean` | 82 | **`run_joint`**: `jRunSchedJ p = jointTowerSchedJ jointBase (jointBase - 1) p` on the joint tower's range; `run_joint_eps`, `run_joint_bat` (whole-run squeezes); failure control |
 
 Conventions fixed by the readers: fold point `rho j` = round `j`'s squeeze (round order; `eqW` and `rowEqWeight` both
 weigh entry `0` to the top row bit); `s` = `decodeChIdx` of the `(checks + 3) / 4` index squeezes; `sig`, `al t`, `be t`
@@ -90,7 +92,7 @@ then needs, from acceptance, `ChallengesOk` of every selected terminal (no chall
 `takePreparedTerminal` check) and the `claimBatch` / `initialWeights` success: an acceptance-transfer lemma
 (`jAccepts v -> code checks passed`), which is the same transfer Sol lists as priority (2).
 
-### `terminalFor` failure is data-independent (checked; draft `drafts/ZkSDTerm.lean`, next gate)
+### `terminalFor` failure is data-independent (gated szkd-g4, `ZkSDTerm`)
 
 `OwnedSlot.terminalFor plane p rho es` refuses only on `es[p.extRound]?` and `evalPlaneTable`'s guards, which read
 the point's length and the plane's LENGTH; every joint plane has `width` words (`PreparedPairSource.messageLength`).
@@ -99,7 +101,7 @@ So the refusal is a function of the challenges and the public table: NO FINDING.
 
 ## Plan for the rest (in order; updated session 2)
 
-1. Gate `ZkSDTerm` (szkd-g4).
+1. (done in szkd-g4: `ZkSDTerm`, `ZkSDPlace`.)
 2. Claim-terms readers (for `w`): `termsRef v` = the projected census terms (`WideExec.projectSite`) of the run at the
    reference input `Classical.choice hx0` (as `jAccepts` is defined), read from the OUT-C slot cursor via the stage
    results (`B1ShapeIndep.jOutcFixedProgGen_res_eq` / `jOutcOpenEndProg_res_eq` split points: the cursor is
@@ -107,8 +109,7 @@ So the refusal is a function of the challenges and the public table: NO FINDING.
    result; both lemmas are `private`, so restate them through `open private` or re-prove the split); at any admissible input
    the terms agree by the chain's `CensusShapeEq` (`B1StageShape`, `B1ShapeIndep.finishCensusProjection_shapeEq`), and
    `batchW_values` then gives the same `w`. Block A/H claim terms likewise from the block body results.
-3. Whole-run placement: `jRunSchedJ p = jointTowerSchedJ jointBase (jointBase - 1) p` on the joint range (through
-   `jOutcSchedJ`, `jOutcOpenEndSchedJ`); blocks through `jBlkChainSchedJ` (recursive; one lemma per block index).
+3. Whole-run placement: joint DONE (`ZkSDPlace.run_joint`); blocks through `jBlkChainSchedJ` (recursive; one lemma per block index).
 4. Joint census `actJ v (h : jAccepts v)`: `tsJ d i` from `terminalFor (sourcePlane (prep d) i) p rho es` (exists by
    `terminalFor_isSome` from the reference input's success), `hpubJ` from `terminalFor_public`, `hokJ` from the
    acceptance transfer, `buildJ` the 27 planes + filled mask row, `hclaimJ` from `JointRecTrueJ.rec_true` and
