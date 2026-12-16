@@ -3248,3 +3248,719 @@ Scope now: `hBatX`; "J7 HCFIRST AT S READY" at `rdS`; `O : RedOq.J7OthQ` and `hc
    listings (`SWAnL`, `SWRepA`).
 2. `hBatX` from `fstIn_S` + item 1 with `T := trGS_of`, `hdw := hdwF`, `hhdF` by `runP_run`.
 3. READY post at `rdS`; then `O : J7OthQ` and `hcR..hcP` for `RedFx.soundSUV`.
+
+## Session 52
+
+Started 2026-12-08; stopped by a usage limit, resumed 2026-12-14. Merged: `claude/seal-red` @ `777305035` (sred-g109..g111),
+`claude/seal-j7c` @ `d04a96d80` (sj7c-g58..g60), `claude/seal-j7b` @ `9f6fd1c07` (sj7b-g60/g61), `claude/seal-j8` @
+`0704157a0` (sj8-g123/g124). No conflict. The main line: nothing new.
+
+Coordinator ruling red-sc1 acknowledged on the log: every delivered item is stated for every adversary. My gated items
+already are (`BatXF.hcFirst_SX` takes `s0 A`; `BatXIn.fstIn_S`, `trGS_of`, `BatHgS.towHd_SXF` take any prover).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `108291cbc` | `JRunSoundClosure/BatXOt.lean` | sj7-g108 PASSED (2,198 source modules; AXIOMS OK, 2,114 modules / 63,899 decls; NONVACUITY OK 1,381; also built root `584b17aa5` BatXIn) | `169c908d76781132f874aa7ec4cb08fea1b5fcf1287f9562e21bdf8c528c47f9` |
+| `82097b04b` | root import of BatXOt | builds in the next gate | |
+
+### Item 1 (all but the message conjuncts) and item 2: `FstBatS` at S at the final pass (`BatXOt`). NO FINDING.
+
+* **`fstBatS_S`**: `FstBatS` at S's objects (`b4SSw ..`, `PSk k` at the PIN, `o := oRC ..`, `a₁ := a₁S k`, `aT := 10`,
+  `a₃ := a₃S (PSk k)`), for EVERY prover `Pr` and every run `Ar` of the final pass (`hAr : Ar.run G = (vOCSE2 ..
+  (Pr.run G)).run G`, e.g. `BatXIn.runP_run` at `Ar := runP Pr (vOCSE2 ..)`): `i0J = a₁S` (`RDFz.fstHdr_SA` +
+  `RDJp.i0J_congr`), `a₃` (`RDRc.runC_S`'s `n2J`), the bind window's listing (`hwin`), its root (`hrtB`), the bind
+  heads at `Z` (`fstHdr_SA` at the first-rung variant `RDJp.bi4F`, moved to the final pass by **`opBk_vOCSE2`**), the
+  item bound `s := a₁S k` (**`items_ge_nHeads`**), the fuel `f` (**`hdBS_items_le`**, `hfB : nBdS k + 1 ≤ f`), the
+  width, and the tail from **`fstIn_S2`**.
+* **Defect found in my own gated `BatXIn.fstIn_S` (sj7-g107)**: its conclusion's `∃ … (acc : Acc)` ALSO binds the
+  `acc` of `o := oRC .. acc ..`, so it is not `FstBatS`'s tail at a fixed `o` (true, but not usable). `fstIn_S2` is the
+  corrected statement (same proof, witness the given acceptance). No soundness consequence; `fstIn_S` stays as gated.
+* **Window pins (item 2)**: **`pin_wdB`**: block `k`'s kind-`j` window of `HdisJ.wdB gS gB hi` reads `gB k j`; at the
+  reduction lane's pin (`gB := BatWX.gBJSS .. (gT := BatHdS.gTSF ..)`, `.first := wK2 .tower .. hdwF`, `.bind := wK2
+  .run .. hdBF`), `hhdF`, `hhdB` and the roots are `rfl`, `hrtF` / `hrtB` are `ForestJT.stT_tower` / `stT_run`, and
+  `hwin` is `CBFor2.chsW_hwin`. They are facts of S's window system, not adversary inputs.
+* **OPEN (named premise `hMsg : FstMsg …`)**: `FstBatS`'s two message conjuncts (every parent message of the `.first`
+  window traces back through a plan and an anchor chain to the bind window's digest; `m0` exists). This is the
+  `RungTrJ.TermW` / `RungChJ.jcContextOC_chain` / `jcBindBlockOC_chains` work at S (not started at S). Until it is
+  discharged, `hBatX` and the READY post are not available.
+* Hazards met (for the lane rules): (1) two differently produced proofs of `(b4SSw ..).jp.P = (jpS ..).P` (an
+  elaborated `rfl` and `RDJp.hP_SSwF`) meeting in one unification ran out of the 32 GiB cap (`rw [← vSJ_prF] at hZ`
+  then the anonymous constructor; `i0J_pin` by unification); passing BOTH profiles explicitly to `RDJp.i0J_congr` /
+  `vSJ_congr` with `bi4F_P/srcA/srcH` and `S = 23` by `rfl` per side checks in seconds. (2) The scratch draft was
+  wiped while the session was stopped; drafts are now also copied to this record's `drafts/` (untracked).
+
+### Not done this session (status)
+
+* `FstMsg` at S (OPEN, see above), then `hBatX` (assembly: `BatXF.hcFirst_SX`'s `hBatX` from `fstBatS_S` with
+  `T := trGS_of`, `hhdF` / `hhdB` / roots by `pin_wdB`, `f` a public constant).
+* "J7 HCFIRST AT S READY" at `RedPn.rdS`, `O : RedOq.J7OthQ`, `hcR..hcP`: not started.
+
+## Plan for the next session
+
+1. `FstMsg` at S: the trace-back chains at the final pass (twins of `RungChJ.jcContextOC_chain`,
+   `jcBindBlockOC_chains`, `RungTrJ.rungTr_of_termW` at S's terminal part, with J7c's anchor/plan listings).
+2. `hBatX` and the READY post; then `O` and `hcR..hcP` (for every `A`).
+
+## Session 53
+
+Started 2026-12-14. Merged: `claude/seal-j7c` @ `88ea08748` (SWFnA/SWFnB, sj7c-g61; ruling J7c-fn1 (a)), merge commit
+`c3f174a70`. `claude/seal-red`, `claude/seal-j7b`, `claude/seal-j8`, the main line: nothing new. No gate run this
+session (no new Lean file).
+
+### Item 1 (`hMsg : BatXOt.FstMsg ..`): STOPPED. FINDING J7-s53 (the bind window's digest is two absorbs past the anchor).
+
+* `FstMsg` (verbatim `FstBatS`'s message conjuncts, i.e. `FirstCtAsm.MsgIn`'s chain clause) asks an anchor chain `τa`
+  whose position `iA` absorbs `lastD` of the bind window's chain over ALL its heads, and (second conjunct) that a
+  parent message exists.
+* S's bind window (`BatHdS.hdBF` = `BatSZ.hdBS … (opBk k) (sHdBS k) (eBS k) (nBdS k)`, pinned by `gTSF`/`gBJSS`)
+  reads block `k`'s whole recorded list. At S's run that list is `vSJ` ++ the bind's four absorbs ++ the 156 draws ++
+  the two closing absorbs `b6b-checked-tower-terminal`, `b6b-checked-tower-draws` (`CBHdrJ.towAb2`;
+  `RDFz.fstZ_SAc`'s `hops`, `BatFz` line 161). The cap `nBdS = aM + 277 = i0J + 156 + 2` counts them, and
+  `fstZ_SAc`'s `rB` is their heads. So the window's chain ends two absorbs after the draws.
+* The code anchors at the state after the draws (`source.rs:288` `parent.absorb(b"b6b-outer-state", &tr.state())` in
+  `bind_with_zero_policy`; model `TermPrim.jcBindBlockOC`, `anchorOps key t`, `t` = outer after the draws). The
+  closing absorbs come later (`tower.rs:1147` `absorb_terminal`). They read the tower terminal, which is computed from
+  the anchor, so no order of the code can anchor the post-closing state.
+* Consequence: under `NoCollL` (a hypothesis `hBatX` receives) the only logged chain ending at the parent message
+  (the plan digest) is the plan chain, and the only one ending at its absorbed parent is the anchor chain. The anchor
+  absorbs `key`, `t.state` and the counter, and none of them is the window's final digest. So `FstMsg` fails on every
+  accepted, collision-free run at S, including the runs where `evFirstG` holds. `hBatX` (hence `hcFirst_SX`'s use and
+  `O.hcFirst`) cannot be discharged for every adversary as typed. It is false, not merely unproved.
+* What does hold (generic, `RungChJ.jcContextOC_chain` / `jcBindBlockOC_chains`): the anchor's position 1 absorbs the
+  run chain's digest at the PREFIX `take (m + 4 + n)` = `take (i0J + 156)` (= `aM + 275` items), and the plan's
+  position 0 absorbs the anchor's digest (`iP = 0`, `iA = 1`). `HcovJ.RungTr` / `ctInWR` (used by `J7OthQ.hcovL`)
+  already read the run chain at such a prefix inside the block span.
+
+Options (for the coordinator):
+* (a) (recommended; all in J7-lane files) end S's bind window at the bind's draws: new twins of `BatSZ.hdBS` /
+  `BatHdS.hdBF` / `gTSF` / `BatWX.gBJSS` at `opB := fun a => (opBk k a).take (aMS k + 275)` and cap
+  `n := aMS k + 275` (`sHdB`, `e = a₁ - 1` unchanged). Then `fstZ_zJS` holds with `T := []` (`rB = []`), and the
+  window's digest is exactly the anchored state. `BindHdZ`, `hshB`, `hwB` and `hwin` are generic in the heads and
+  survive. To check before ruling: no other lane relies on the bind window covering the two closing absorbs (the
+  `hdis`, `hℓ` and `hRw` budgets only get smaller; the last block's closing absorbs would lie in no bind window).
+  Cost: about two sessions (window twins, re-pin, `fstHdr_SA` twin at the truncated `opB`, then `FstMsg` by
+  `jcBindBlockOC_chains` + `jcContextOC_chain` + the J7c listings `SWAnL.ancP` / `plnP` for the log clauses).
+* (b) Restate `MsgIn` / `FstBatS`'s anchor clause at the bind chain's prefix `take (i0J + wT)`. This needs a twin of
+  `FirstCtAsm.hcFirst_jB` / `FirstCtPl.hrd_jB`'s use of `MsgIn` (JTowerSound, outside this lane). It is larger.
+* (c) Route `hcFirst` through `HcovJ.RungTr` (run-chain prefix in the block span, as `hcovL`). This is (b) in effect.
+
+No soundness constant moves; not FOR VICTOR. Items 2-4 (`hBatX`, the READY post, `O : J7OthQ`, `hcR..hcP`, `gT`)
+wait on the ruling: `O.hcFirst` is `hcFirst_SX` at `hBatX`, which includes `FstMsg`.
+
+## Plan for the next session
+
+1. On ruling (a): `BatSZ`/`BatHdS` twins with the truncated `opB` and `n := aMS k + 275`; `fstHdr_SA` twin
+   (`T := []`); re-pin `gBJSS`; `fstBatS_S` twin at the new window.
+2. `FstMsg` at the truncated window: generic lemma first. Its inputs are the `.first` heads' first item (the parent
+   absorb, `TwHead.jcTermOCHT_hd` twin at S), the accepting bind `bndA`, and `outer.state` = the prefix digest
+   (`BatZB.bindPre_forestZ`). The log clauses come from `SWAnL.ancP`/`plnP` via `chs` and `HcovJ.log_sub_runF`.
+   Then instantiate at S.
+3. `hBatX`, the READY post at `rdS`, then `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 54
+
+Started 2026-12-14 (interrupted by a process restart, resumed). Merges: nothing new on `claude/seal-red`,
+`claude/seal-j7c`, `claude/seal-j7b`, `claude/seal-j8` or the main line. Ruling on FINDING J7-s53: option (a)
+accepted provisionally.
+
+### Mandatory first step: NOTHING gated needs the two closing absorbs inside a bind window (posted on the log)
+
+* Window partition: `HdisJ` is disjointness from ranges only (bind cut at `hi k`); no coverage clause; the census
+  root is the null window (`RedGs.gcS`); `SBHdC.hdCen` uses the generic `BatSZ.hdBS`.
+* `PosN` / `hposN`: `VPos.PosOK` reads no window; its replay listing `hRSE2` is the run root over the whole extended
+  pass (`opsA … blocks` contains every block's operations, `BatOp.vOCS_ops`), so the closing absorbs are replayed there.
+* `RedGs.gBF`, `RedD7`, `RedD8`, `FinSeal` are generic in `gT`; the only fixed consumers of `hdBF` / `nBdS` / `gTSF`
+  are J7-lane files. J7c's `hB` (bind kind) is a binder; at the cut window it reads a prefix ending at a step boundary.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `81a27a5d5` | `JRunSoundClosure/BatTk.lean` | sj7-g109 PASSED (2,201 source modules; AXIOMS OK 2,117 modules / 63,933 decls; NONVACUITY OK 1,384) | `9ede30074187bda8048bbf690be6ab967a51d28afaf1dd6a58888bb565ca551b` |
+| `8a78db9ae` | root import of BatTk | builds in the next gate | |
+| `7d4703d3a` | `JRunSoundClosure/BatMsg.lean` | sj7-g110b PASSED (2,202 source modules; AXIOMS OK 2,118 modules / 63,943 decls; NONVACUITY OK 1,385; also built root `8a78db9ae`) | `423e78f45773fe62cec8299d1e42c6d1193b5a283ef7be6787b46baefa5f6cb7` |
+| `08e5fc9c1` | root import of BatMsg | builds in the next gate | |
+
+### Item 1 (a): the window ended at the draws (`BatTk`). NO FINDING.
+
+* `opBt n opB` (cut), `nBtS k := aMS k + 275`, `hdBFt` (twin of `BatHdS.hdBF` at the cut and cap `nBtS`),
+  `hshB_St`; `gdBS_St` (twin of `BatGd.gdBS_S`, `T := []`), `fstHdr_SAt` (twin of `RDFz.fstHdr_SA`: bind heads are
+  EXACTLY `nHeads (Z ++ (bindAb o ++ [.sq 156]))`); generic `hdBS_whole`, `fstZ_whole`.
+* New tower family for the reduction lane: `gTSF` at `hdB := hdBFt … nBtS` (posted).
+
+### Item 1 (FstMsg), generic part (`BatMsg`, sj7-g110b PASSED)
+
+* `msgCore`: `FstMsg` at `iP = 0`, `iA = 1`, `lbl = keyBytes (some kO) ++ "b6b-native-rung-parent"` from pass-level
+  facts: the `.first` window's first item is the plan digest's absorb (`hF`), the bind's run `hr` from a faithful
+  transcript (`hFa`, `RunFaJ.Fa`), fits, the bind and plan logs in the window run's log, the bind window's items are
+  the run chain's first `|ops| + 4 + n` items (`hBi`), the roots' starts, `4 ≤ f`; plus the `m0` conjunct `hm0` as a
+  premise. Helpers `ctMsg_take`, `itF_ext`, `opItems_takeB`, `liftF_take`, `hdBS_items`.
+
+## Plan for the next session
+
+1. `msgPass_S` (S instance of `msgCore` at `Ar := runP P (vOCSE2 ..)`): `BatPb.pass_blkG` with `BatPbS.hIn_S` and
+   `BatGtS.gate_S` (gate holds on every trace at any key) gives `fr sc tM opsK`, the record, `Fa`, and `Sub term pass`;
+   `TwHead.jcTermOCHT_hd` at a `FirstOCTH` wrapper of `SBAuS.firstOCTA` (`repT_hd := TwHead.jcFirstReplayOCT_hd` at
+   `auLeaf lrV2OC.oc`); `RungLogJ.jcTermOCHT_sub` for the bind/plan logs; logs lifted through `runP`, `RDSe2.vOCSE2_log`,
+   `SWPassE.vOCSE_log`, `HcovJ.log_sub_runF`; head via `RungHdJ.runHd_head`, `ChsJ.gHdG_pfx`,
+   `RungHdJ.flatMap_items_head`; `Fa` key via `cfg.hkeys.key`; `hBi` via `hdBS_items` + `liftF_take` with
+   `N + 2 = |opBk k|` and `JRunHdr.jTowerOps_length`. Empty-record case: `.first` heads `[]`, `ctMsg` is `none`.
+3. `hm0` (∃ m0): twin of `BatHgS.towHd_SXF` returning a `TowVR` triple (`BatTwW.hacc_S`, `BatRecT.bind_ws`,
+   `BatHgG.towVR_ex`), then `TowHd` gives nonempty `.first` heads starting with the parent absorb.
+4. `fstBatS_St` (twin of `BatXOt.fstBatS_S` at `hhdB := hdBFt`, `hfB : nBtS + 1 ≤ f`, `fstHdr_SAt`), discharging
+   `hMsg`; then `hBatX`, the READY post at `rdS`, `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 55
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `d7e0d3ee3` (sj7b-g62/g63; it carries `claude/seal-j7c` @ `6e07a1cd1`,
+sj7c-g62), merge commit `c2db69fdb`, no conflict. `claude/seal-red`, `claude/seal-j8`, the main line: nothing new. The
+coordinator's note on the seal-pos lane's checked (ungated) helper `SolPosMsgJ.parent_exists` was read: its argument (a
+nonempty first window whose first item is the parent's absorb has a parent message) is used inline in `msgPass_S`; the
+file is not imported.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f7450077f` | `JRunSoundClosure/BatHdV.lean`, `BatBIt.lean`, `BatMsP.lean`, `BatXSt.lean` | sj7-g111 PASSED (2,210 source modules; AXIOMS OK 2,126 modules / 64,014 decls; NONVACUITY OK 1,393; also built root `08e5fc9c1` BatMsg) | `50e079e38475703d65a00c001187621516b41ef711e9dbc3a7a33d89cec3334c` |
+| `9cb2cfe09` | root import of the four | built in sj7-g112 | |
+| `b8c806d58` | `JRunSoundClosure/BatHbX.lean` | sj7-g112 PASSED (2,211 source modules; AXIOMS OK 2,127 modules / 64,017 decls; NONVACUITY OK 1,394; also built root `9cb2cfe09`) | `98c5d2467c4664953a342db0da284279776f5d21b089ad8e4adb0baa9c96a74d` |
+| (next) | root import of BatHbX | builds in the next gate | |
+
+### Items 1-3: `FstMsg` at S, `hm0` at S, `FstBatS` at S with no message premise. NO FINDING.
+
+* **`BatHdV.towHd_SXV`** (item 2's twin of `BatHgS.towHd_SXF`): on every trace, `∃ pk tgt pt gens, TowHd …` at S's
+  objects; the `TowVR` triple is `BatHgG.towVR_ex`'s from `BatRecT.bind_ws` and `BatTwW.hacc_S` at the trace's block
+  run. **`towHd_ne`**: such heads are nonempty (first step = the parent's absorb, which fits).
+* **`BatBIt.bindIt_St`** (twin of `BatTk.gdBS_St`): the bind window's items at the cut are the first `N` lifted items
+  of the block's recorded operations, which number `N + 2`, all fitting.
+* **`BatMsP.msgPass_S`** (item 1, the S instance of `msgCore` at `Ar := runP Pr (vOCSE2 ..)`): `rec0_SubT`
+  (`rec0_SE2T` keeping `pass_blkG`'s `Sub`), `firstOCTHS` (S's recording first rung with the head form),
+  `jcTermOCHT_hd`'s right case forced by the nonempty heads (left case: record `[]`, heads `[]`, contradiction),
+  `cap_of_rec`, the logs through `jcTermOCHT_sub`, `vOCS ⊆ vOCSE ⊆ vOCSE2 ⊆ runP`, `HcovJ.log_sub_runF`; `hBi` from
+  `bindIt_St` with `nBtS = |ops| + 4 + 156` (lengths); `hm0` from the first item (no premise).
+* **`BatXSt.fstBatS_St`** (item 3's twin of `BatXOt.fstBatS_S`): at `hhdB := BatTk.hdBFt … nBtS`, `fstHdr_SAt` (rest
+  `[]`), `hfB : nBtS + 1 ≤ f`, message conjuncts from `msgPass_S` (`iP = 0`, `iA = 1`, `lbl = keyBytes (some K_open)
+  ++ "b6b-native-rung-parent"`). `hMsg` is gone.
+* Remaining premises of `fstBatS_St` (all classified): run facts `T`, `hw`, `hW2`, `hsc`, `hnE` (handed by
+  `hcFirst_SX`); window pins `hwin`, `hhdF`, `hhdB`, `hrtF`, `hrtB`, roots `hcP`, `hcA` (facts of the pinned forest:
+  `CBFor2.chsW_hwin`, `rfl`, `ForestJT.stT_tower` / `stT_run` / `stT_plan` / `stT_anchor`); public constants `rA`, `rH`,
+  `hLa`, `hLh`, `hfB`; standing choices `h0`, `hs`, `hL`, `hhf`, `hL64`. Satisfiable: every run fact is given by an
+  accepting run (`hw`, `hW2` from `evFirstG`, `hsc` from `RDRc.runC_S`, `T` from `trGS_of`); the pins are `rfl` at
+  the reduction lane's family.
+
+### Item 3 (assembly): `hBatX` at S (`BatHbX.hBatX_S`). NO FINDING.
+
+* `hBatX_S`: `∀ G, RunAcc (aF (sES ..) Pr) … (aSg Pr) G → evFirstG (laterChainR lrV2) U cfg.key cfg.domain hs hL k.1
+  (jcAtH (jb4At cfg.key cfg.domain hs hL BW G k.1) (fHS cfg sJ) G) G → ¬ EvFirstAHS … G → FstBatS …` at
+  `fstBatS_St`'s objects: the trace by `BatXIn.trGS_of`, `hw` and `W2Good` from `evFirstG` (definitionally the block's),
+  the source from `RDRc.runC_S`; `pv`, `dfl` free (zero values; `FstBatS` hides them). `hcFirst_SX`'s `hBatX` is
+  `fun G hRA hev _ _ hnE => hBatX_S … G hRA hev hnE` at `Pr := aProj s0 A`, `Vi := viDS cfg`, `prt := pDS cfg`,
+  `Ics := icsDS hL20 cfg`.
+
+### Not done this session (status)
+
+* "J7 HCFIRST AT S READY": not posted. `hcFirst_SX` at S still needs `hbh` (`BindHdZ`) at the cut window `hdBFt`
+  (twin of `BatGd.bindHdZ_SA` through `BatTk.gdBS_St` / `fstHdr_SAt`, `Y := bindAb o ++ [.sq 156]`, `r := []`), and the
+  window bounds `hwB` / `hshB` at the cut (`BatTk.hshB_St` exists; `hwB`'s `IsLWinK2` at `hdBFt` to check with the
+  reduction lane's `gTSF` family), then the assembly at `rdS`.
+* `O : RedOq.J7OthQ`, `hcR..hcP`, `gT` for every `A`: not started this session.
+
+## Plan for the next session
+
+1. `bindHdZ_SAt` (hbh at the cut window) and `hwB` at `hdBFt` (or confirm the reduction lane's at `gTSF`).
+2. `hcFirst_St`: `BatXF.hcFirst_SX` at S's objects with `hBatX := hBatX_S`, `hbh := bindHdZ_SAt`, `RD := RedPn.rdS`;
+   post "J7 HCFIRST AT S READY" with the exact statement and the classified premise list.
+3. `O`, `hcR..hcP`, `gT` for every `A`.
+
+## Session 56
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `19593343a` (SBFv sj7b-g64, SBTc sj7b-g65; it carries
+`claude/seal-red` @ `ab46baa6b`, sred-g112/g113: RedG6, RedG9, FinSl9), merge commit `d34a15bce`, no conflict.
+`claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `25b453d69` | `JRunSoundClosure/BatBhT.lean` | sj7-g113 PASSED (2,251 source modules; AXIOMS OK 2,167 modules / 64,561 decls; NONVACUITY OK 1,434; also built root `98f57c410` BatHbX) | `c274d32433c8d5466ef925b5f111c62be3ae7ded6c351c3639fb54ecd4180117` |
+| `86a278c80` | root import of BatBhT | builds in the next gate | |
+
+### Item 1: `hbh` at the cut window (`BatBhT.bindHdZ_St`, every prover). NO FINDING.
+
+* **`bindHdZ_ofF`** (generic in the block instance): `BindHdZ` at `RDJp.bi4F bi fR` with S's profile at its
+  parameters gives `BindHdZ` at `bi` (`RDJp.bindHdZ_tr`, `vSJ_congr` with both profiles explicit; stated generically
+  because `vSJ_congr … rfl` at the concrete `b4SSw .. k` hits maximum recursion depth, as in session 51).
+* **`bindHdZ_St`**: on every oracle where block `k`'s first rung accepts (`hw`, the first conjunct of `evFirstG`),
+  `BindHdZ (fun _ => false) (KsT ..) WS (a₁S k) (PSk k).key (offS ..) (BW k) (prMS .. (BW k).jp rfl) Wd (.inr (k,
+  .bind)) (runP Pr (vOCSE2 ..)) G` at the pin `hhdB : Wd.heads (.inr (k, .bind)) = BatTk.hdBFt … nBtS k`. `Z` from
+  `BatTk.fstHdr_SAt`, `Y := bindAb o ++ [.sq 156]`, `r := []`; fits by `BatXIn.hfit1_G`; `|vSJ| = aM + 115 ≤ a₁S` by
+  `BatGd.vSJlen_S` and `aMS_eq`. Premises: `hw`, `hhdB`, `hL20`, `hL64`, `h0`, `hs`, `hL` (none carries a conclusion;
+  all met on every accepting run at the reduction lane's pin, where `hhdB` is `rfl`).
+
+### `hwB` at `hdBFt` (the question to the reduction lane, settled here)
+
+`BatHdS.hwB_F` is generic in the head family: at any family `g` whose block `k` `.bind` reads `gTSF … (hdB := fun k =>
+BatTk.hdBFt … nBtS)` (`rfl` at `gB := BatWX.gBJSS .. (gT := gTSF ..)`), `IsLWinK2 … (bindCs (jIk k)) [⟨a₁ k, …⟩] εB
+(sHdB k) (a₁ k - 1) (wdJT gS g) (hdB k) (.inr (k, .bind))` from `hc : st c = (key, ⟨startMsg domain, hL⟩)` (at S:
+`ForestJT.stT_run`). The reduction lane consumes `gT` only as a parameter (`RedGs.gBF … gT` → `BatWX.gBJSS`;
+`RedD7`, `RedG6`, `RedG9.ks9` pass it through), so nothing there changes. Note: `IsLWinK2.inW_eq` holds at `wdJT`,
+not at the bounded `HdisJ.wdB` (whose bind `inW` adds `|its| < hi k`); `hcFirst` is applied at `wdJT gS g` and moved to
+`wdB` by `CBSeg.evWin_bndW` (`Iff.rfl`).
+
+### Item 2 (`hcFirst_St` at O's objects): STOPPED. FINDING J7-s56 (`hbiA` is false at the final pass).
+
+* `BatXF.hcFirst_SX` (and the chain below it: `BatHcS.hcFirst_SGL`, `BatSS`, `BatSF`, `BatSD`/`BatZD`, `BatFstJ`/
+  `BatZF1`/`BatFstG`/`BatRD`/`BatSF1`/`BatDoomG`, down to `FirstCtSt`/`FirstCtBat`) takes
+  `hbiA : (b4 k).A = (runP Adv vOC).bind (fun a => OC.ret (fk a))`, an EQUALITY OF ORACLE COMPUTATIONS, with the same
+  `vOC` as its conclusion.
+* `O : RedOq.J7OthQ` fixes `b4 := b4SSw .. (aProj s0 A)` (`SWFnA`'s `b4F`), whose prover is
+  `(Adv.bind vOCS).bind (ret ∘ fOutT o0 k)` (`SBLs.b4SSw_hbiA`, `rfl`), and `vOC := vOCSE2 ..` (`vOCR`), which runs
+  `vOCS`, then `repE` (`jcNewOC` + `jcOpsN nE`) and `repL` (`jcNewOC` + `jcOpsN nT` per record). The right side has
+  query nodes the left side lacks, so `hbiA` holds for no `fk` (this is the J7c dry-run audit rule: at the final pass
+  the verifier extends the prover's log, so a log-equality premise is unsatisfiable).
+* Every use reads `hbiA` only as `rw [← hbiA]` after `FirstCtSt.runF_log_proj`, i.e. it needs only that the block
+  prover's log is a PREFIX of the window run's log: `∃ R0, ((runF C Stp Ar chs).runLog G).2 = (bi.A.runLog G).2 ++
+  R0`, which holds at O's objects (`b4SSw_log`, `vOCSE_log`, `vOCSE2_log`, `runF`'s log split).
+* Same premise in the census lane's later cover (`SBLwP.hcLater_jBSP`'s `hbiA`, `LaterEvW`): equally false at O's
+  objects (for the census lane).
+
+Options (for the coordinator):
+* (a) (recommended; new files in this lane only) twin the first-rung chain with `hpfx` (the prefix fact) in place of
+  `hbiA` (plus `hout : ∀ G, bi.A.run G = fk (Ar.run G)` if a use reads outputs), then `hcFirst_SXp` at O's objects;
+  discharge `hpfx` at S from the logs above. Cost about two to three sessions (the twins are first-line changes of
+  existing proofs, but the proofs are long).
+* (b) re-point O's block instances to a prover built from `vOCSE2` (makes `hbiA` `rfl`); touches every lane that uses
+  `b4F` (D data, census covers, position lane). Larger.
+
+No soundness constant moves; not FOR VICTOR. `hBatX_S` and `bindHdZ_St` do not use `hbiA` and stand.
+
+### Item 3 design note (`gT`): the `.first` window reads the run
+
+`gTSF`'s `.first` window state is `csT … A …` with `A := runF Fo Sj (runP Adv vOC) chs`, and O fixes
+`chs := CBFor2.chsW Wd` with `Wd := HdisJ.wdB gS (RedGs.gBF … gT) hiF`: `gT` cannot be defined with `chs := chsW Wd`
+(circular). Plan: build `gT` at `chs₀ := chsW Wd₀`, `Wd₀` the same family at a placeholder `A` (roots and heads do not
+read `A`), and prove `chsW Wd = chs₀` window by window (`rfl` per kind). Not started.
+
+## Plan for the next session
+
+1. On the ruling on FINDING J7-s56: (a) the prefix twins of the first-rung chain, then `hcFirst_St` at O's objects
+   (`hbh := bindHdZ_St`, `hBatX := hBatX_S`, `hwT`/`hwB` by `hwT_F`/`hwB_F` at `wdJT`, moved to `wdB` by
+   `evWin_bndW`), then the READY post.
+2. `gT` with `chs₀` (design note above); `O`'s other fields from the gated `_WS` lemmas; `hcR..hcP` (`rfl` at the
+   roots `JRootT.*`).
+3. Interfaces are at `d0 := SBHs2.d0F b0` (as `hBatX_S`, `fstBatS_St`); the reduction lane instantiates `ks9` there
+   (`admRunS` already uses `d0F`).
+
+## Session 57
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `cfe11d635` (SBBp, SBCc, sj7b-g66), merge commit `712b73da0`, no
+conflict. `claude/seal-red`, `claude/seal-j7c`, the main line: nothing new.
+
+Ruling on FINDING J7-s56: option (a) accepted (twin the first-rung chain with the PREFIX premise in place of `hbiA`).
+
+Coordinator's request (position lane, hB/hBi producer identity and hBT): answered on the log before the main work
+(`(gT k .bind).heads () = SolPosBindS.bindHeads Lq cfg sJ k` will be `rfl`: `gT k .bind` is `gTSF`'s at `hdB := fun k
+=> BatTk.hdBFt` with exactly `bindHeads`' arguments, and `wK2`'s heads field is `heads _ := hd`; the `.first` heads,
+code and caps posted; the `.later` heads/`sHd`/`a2` asked of the census lane).
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f1430fc08` | `JRunSoundClosure/BatPfx.lean`, `BatPfD.lean`, `BatPfB.lean`, `BatPfF.lean`, `BatPfS.lean`, `BatPfH.lean`, `BatPfT.lean`, `BatHcF.lean` | sj7-g114 PASSED (2,261 source modules; AXIOMS OK 2,177 modules / 64,616 decls; NONVACUITY OK 1,444; also built root `86a278c80` BatBhT) | `b794c691dff12b5a46d54c681525f65f138a72cbb8d202f75e6d63952ad8d366` |
+| `46e110330` | root import of the eight | builds in the next gate | |
+
+### Item 1 DONE: the prefix fact at S (`BatPfx`). NO FINDING.
+
+* **`runF_log_pre`**, **`runF_pfx`** (generic): the forest run logs the run prover first, so a prefix of the run
+  prover's log is a prefix of the forest run's log.
+* **`b4SSw_pfx`** (the prefix fact at S, every prover `Pr`, every `RD`, every oracle, no premise):
+  `∃ R0, ((runP Pr (vOCSE2 ..)).runLog G).2 = ((b4SSw .. k).A.runLog G).2 ++ R0` (`SBLs.b4SSw_log`,
+  `RDSe2.vOCSE2_log`, `SWPassE.vOCSE_log`, `OC.runLog_bind`); **`b4SSw_pfxF`** on the forest run. Shareable with the
+  census lane's `SBLwP.hcLater_jBSP` twin (posted).
+* Non-vacuity: a concrete pair of logs where the prefix holds; failure controls: the two logs differ (the equality
+  form fails there) and a non-prefix pair.
+
+### Item 2 DONE: the prefix twin of the first-rung chain and `hcFirst_St` at S (`BatPf*`, `BatHcF`). NO FINDING.
+
+* The twins were generated from the gated originals by `drafts/s57/gen_twins.py` (keeps opens, variables and local
+  notations; keeps only the twinned theorems, suffix `P`; drops the originals' definitions, which are opened from the
+  originals, e.g. `BatSF.FstBatS`): `BatPfD.hcFirst_jBXZP` (the bind's false start claim from `BatRD.bindSt_falseX` at
+  the run's log, a prefix extension by `BatPfx.runF_pfx`), `BatPfB.hbat_jBFSP` (the run's log `= block prover's log ++
+  R0` from `runF_pfx`, all the original read from `hbiA`), `BatPfF.hcFirst_fldGSP`, `BatPfS.hcFirst_fldSSP` /
+  `hcFirst_fldSGSP`, `BatPfH.hcFirst_SGLP`, `BatPfT.hcFirst_SXP`: in each, `(fk) (hbiA : (b4 k).A = Ar.bind (ret ∘
+  fk))` becomes `(hpfx : ∀ G, ∃ R0, (Ar.runLog G).2 = ((b4 k).A.runLog G).2 ++ R0)` (at the oracle in `hbat_jBFSP`).
+  Same conclusions. Searched the chain for other oracle-computation equalities: none besides `hbiA` (the S path
+  `hcFirst_SX → SGL → fldSGS → fldSS → fldGS → {jBXZ → bindDoom_stX, hbat_jBFS}`).
+* **`BatHcF.hcFirst_St`**: `hcFirst_SXP` at S's actual objects (`b4SSw ..` at `decOutS`, `SBHs2.d0F b0`, prover `aProj
+  s0 A`, `RD := RedPn.rdS`; first rung `fHS`; `jSegS .. (cntBS cfg k) 69 551`; `cxSR`; `jcEncGJ` at `524150`; `rA =
+  2502`, `rH = 2604`, `Q = 256`; W2 at `laterV2.w2`; `vOC := vOCSE2 ..`), conclusion at the bounded family `bndW Wd ub`
+  and `chs := chsW (bndW Wd ub)` (`HdisJ.wdB gS g hi` is `bndW (wdJT gS g) (ubJ hi)`), with `hpfx := b4SSw_pfx`,
+  `hbh := bindHdZ_St`, `hBatX := hBatX_S`, `hn' := hn'_S`, `hcode := hcodeS`, `htie := htieSR` (new: `htieS` at
+  `rdS`'s `kr = 7`, `rows = 76`, by rewriting `jSegS_k`, `jSegS_rows` first; the direct use timed out at whnf
+  comparing `(PSk k).G.k` with `7`), the shapes `hshT_F` / `hshB_Ft`, `hwin := chsW_hwin`, the head and root pins
+  read off `hwT` / `hwB` (`heads_eq`, `root_eq`); helpers `hnS`, `hnQS`, `hleS`, `hLaSk`, `hLhSk`, `haTS`.
+* Remaining premises (classified): window pins `hwT`, `hwB` (block `k`'s `.first` / `.bind` windows of `Wd`; at the
+  reduction lane's family: `BatHdS.hwT_F` / `hwB_F` at `Wd := wdJT gS (gBF .. gT)`); roots `hcA`, `hcP`
+  (`ForestJT.stT_anchor` / `stT_plan`); public constants `hL20`, `hL64`, `hhf`, `hs`, `hL`, `h0`, `hU`, `hfB`
+  (`f ≥ nBtS k + 1`); `B`, `εmax`, `εB` free (fixed by `gT`). None carries a conclusion; no constant moves.
+* Posted "J7 HCFIRST AT S READY" with the statement and the list (log, 22:59Z), with `BatPfx.b4SSw_pfx` posted for the
+  census lane's `SBLwP.hcLater_jBSP` twin.
+* Audit note: `hcFirst_SXP` still takes `hbA : (b4 k).A = AfS ..`, an equality of oracle computations, but it compares
+  the block prover with its own definition (`rfl` at `decOutS`), not with the run the final pass extends; discharged.
+
+### Not done this session (status)
+
+* `gT`, `O : J7OthQ`, `hcR..hcP`: not started in Lean. Open choices for `gT`: `B` (the MCA bad count of the first
+  rung's fold, read against `capB .first = 2^21 + 1`), `f ≥ 40989` (one `f` for all 26 blocks), `εmax`, `εB` (from
+  `ConstJ.capB`), `.later` (`wL`): heads, `sHd`, `a2` from the census lane's later window (asked on the log).
+
+## Plan for the next session
+
+1. `gT` (`BatHdS.gTSF` at S's objects: `off := offS cfg.P₀.blockKey ..`, `Ks := KsT cfg.key cfg.P₀.blockKey`, `WfS ..
+   7 69 551 (rsLat laterV2)`, `P k := PSk k`, `a₁S`, `a₂S`, `a₃S`, `aT = 10`, `iP = 0`, `iA = 1`, `lbl`, `sHd = sEnt =
+   1`, `hdw := hdwF ..`, `hdB := hdBFt ..` as `SolPosBindS.bindHeads`, `.later` from the census lane), built at
+   `chs₀ := chsW (wdB gS (gBF .. gT₀) hi)` with `gT₀` the same family at a placeholder listing; prove `chsW (wdB gS
+   (gBF .. gT) hi) = chs₀` (roots and heads do not read the listing; `cases w <;> rfl` per kind). Then `hwT` / `hwB`
+   from `hwT_F` / `hwB_F` and `hcFirst_St` at O's objects.
+2. `O : J7OthQ` from the gated `_WS` lemmas; `hcR..hcP` (`rfl` at the roots `JRootT.*`).
+
+## Session 58
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `afcff051d` (SBLc sj7b-g67, SBTb sj7b-g68), merge `b85b5b1e8`, no
+conflict; `sol/seal-pos` @ `2f3ff16f2` (the block later reader, ssp-g8, coordinator-reviewed PASS), merge
+`ce576a6d2` (root import conflict resolved keeping both sides, no duplicates). `claude/seal-red`, `claude/seal-j7c`,
+the main line: nothing new.
+
+Rulings in force: `f := 40989`, `B := 2^21` (the first rung's MCA bad count as `BatSW.errR_jfJLG_le` reads it,
+`2^codeLog`, against `capB .first = 2^21 + 1`), the block `.later` reader from the position lane.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `fe0811641` | `JRunSoundClosure/BatGT.lean`, `BatHcO.lean` | sj7-g115 PASSED (2,265 source modules; AXIOMS OK 2,181 modules / 64,650 decls; NONVACUITY OK 1,448; also built root `46e110330`) | `ee4c18f7d6750f35617cc485f20daa82cd33613a4c45621c788b4075011f522b` |
+| `aa08a4ecc` | root import of BatGT, BatHcO | built by sj7-g116 | |
+| `faf2cf0cd` | `JRunSoundClosure/BatGTL.lean`, `BatOth.lean`, `BatKs.lean` | sj7-g116 PASSED (2,275 source modules; AXIOMS OK 2,191 modules / 64,803 decls; NONVACUITY OK 1,458; also built root `aa08a4ecc` and the merged position-lane files) | `773dedbe751cb5a86368e210c40b4115fa404d5456525818df91028c1bd4c95c` |
+| `bc8df504c` | root import of BatGTL, BatOth, BatKs | built by sj7-g117 | |
+| `6e16f0c7b` | `JRunSoundClosure/BatRtS.lean` | sj7-g117 PASSED (2,276 source modules; AXIOMS OK 2,192 modules / 64,806 decls; NONVACUITY OK 1,459; also built root `bc8df504c`) | `2747bef2bcdf733f36e0fd5981e589f6d8ba6b7c7e8ac1f4c2130231be4f977f` |
+| `c09dd6175` | root import of BatRtS | builds in the next gate | |
+
+### Item 1 DONE: `gT` at the final family without a circular listing (`BatGT`). NO FINDING.
+
+* **`gTFin wL`** := `gTfam wL (runS ..)`: `BatHdS.gTSF` at S's actual objects (`O`'s `b4SSw ..`, `RedPn.rdS`,
+  `jSegS .. (cntBS cfg k) 69 551`, `cxSR`, `524150`, `B = 2^21`, `2502 / 2604 / 256`, W2 at `laterV2.w2`, `iP = 0`,
+  `iA = 1`, `f = 40989`, `lbl = keyBytes (some P₀.blockKey) ++ "b6b-native-rung-parent"`, `aT = 10`, `a₃S`, roots
+  `.tower` / `.run`, caps `capB .first · uJ`, `capB .bind · uJ`, `sHd = sEnt = 1`, `sHdBS`, `hdwF`, `BatTk.hdBFt ..
+  nBtS`). The `.first` window reads `runS` = the window run at the listing `chsF` = `chsW (wdJT gSF (gBF .. (gTfam wL
+  (OC.ret ()))))` (placeholder run).
+* **`chsW_gTFin`**: `chsW (bndW (wdJT gSF (gBF .. gTFin)) ub) = chsF` for every `ub` (generic `chsW_bndW_congr`;
+  `gBF_rh`: the block family reads `gT` only on the tower kinds; `gTfam_rh`: roots and heads do not read the run).
+* **`hfB_S`**: `nBtS k + 1 ≤ 40989` (`nBtS k = 2163 + 1553·k`).
+* Generic **`isLWin_chs`**: a first-rung window pin moves along an equation of listings (used instead of `rw`, which
+  works at instances transparency and would not see through `(cfg.pubAt sJ).blockKey = P₀.blockKey`).
+
+### Items 2-3 DONE: `hwT` / `hwB` at the final family, `O.hcFirst` in `ks9`'s exact form (`BatHcO`). NO FINDING.
+
+* **`hcFirst_O`**: `BatHcF.hcFirst_St` at `Wd := wdJT gSF (gBF .. gTFin)`, `ub := ubJ hiSJ`, the final pass
+  `vOCSE2 .. NRS P₀.blockKey NRS towerDom anchorDom planDom`, `d0 := SBHs2.d0F b0`, side family `SWDry.XwFin`, every
+  adversary; `hwT` by `BatHdS.hwT_F` (`rfl`) through `isLWin_chs (chsW_gTFin ..)`, `hwB` by `hwB_F` (`rfl`), roots by
+  `rfl`. So `hcFirst_St`'s window pins ARE satisfiable: they hold at the family the final theorem uses. Remaining
+  premises: public pins (`hdom`, `hp`, `hL64`, `h64`, `hU`, `hK`, `h0`) and `wL`.
+
+### Item 3 (assembly): `gT` with the `.later` reader, `O` split, the `ks9` plug (`BatGTL`, `BatOth`, `BatKs`).
+
+* **`BatGTL.wLS csL skL k`**: `wK2 .tower (some P₀.blockKey) offS WfS (csL k) (skL k) (capB .later · uJ) 584
+  (1203 − 1) (SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k)`; **`gTL`** = `gTFin (wLS ..)`; `hhd_L`, `hfirst_L` (`rfl`),
+  **`hBT_L`** (the position lane's `SolLatHeadsS.hBT_E` closes at `gTL`), `hwLr_L`, **`hwL_F`** (block `k`'s
+  `.later` window of the final family is `IsLWinK2` at the tower root with state `csL k`: the census lane's `hwin`
+  shape). `csL`/`skL` (the later cover's `ljCsF` state and skeleton at S) stay NAMED: nothing in `hcFirst`, the
+  listing or `hBT` reads them; the census lane's later cover fixes them.
+* **`BatOth.J7OthR`** (O's sixteen remaining fields `hroot he hdis hround hstab hℓ eFst eLat heFst heLat bR hRw hRbud
+  hTwF hTwL hcovL` at named roots and rung data) and **`J7OthR.toQ`** (supplies `cR cT cA cP`, separations, `iP iA f
+  lbl`, `hwin`, `hcFirst`).
+* **`BatKs.ksJ7`** / **`ksSUVJ7`**: `RedG9.ks9` at `d0 := d0F b0` with `gT := gTL`, `O := J7OthR.toQ .run .tower 0 1
+  40989 lbl (OR ..) .anchor .plan (decide ×5) (chsW_hwin _) (hcFirst_O ..)`, `hcR..hcP := rfl`. New binders: `csL`,
+  `skL`, `OR`. Axioms: only the three.
+
+### Item 4 (part of `OR`): `hroot` at S (`BatRtS.hroot_S`). NO FINDING.
+
+Every window of `wdB gSF (gBF .. gTL) hi` (any `hi`) sits on `rtJ .run .tower` (component by component, `rfl`).
+
+Posted on the log: the gated pieces (g115), then "J7 gT / O / hcR..hcP FOR THE REDUCTION LANE" (g116) with names,
+files and the remaining binders.
+
+### Not done this session (status)
+
+* `OR`'s fields other than `hroot` (`he hdis hround hstab hℓ eFst eLat heFst heLat bR hRw hRbud hTwF hTwL hcovL`):
+  open; `BatWS`'s `_WS` lemmas give them from the components' `WinOK` (`hSok`, `hBok`, `hnb`), ranges, `EPot`,
+  `RungTr`, and the replay budgets.
+* `csL` / `skL`: the census lane's (its later cover's `ljCsF` at S); plug when posted (`hwL_F` is their `hwin`).
+* `hBT`: `BatGTL.hBT_L` is at `vOCSE`; the reduction lane matches it to `ks9`'s `hBT` binder.
+
+## Plan for the next session
+
+1. A `J7OthR` twin without `hroot` (supply `hroot_S` in `toQ`), then `hRbud` (`bRJ NdI NdO`, `BatWS.hRbud_WS`),
+   `hRw` (`hRw_WS`, `EPot` per component), `he` / `hround` / `hstab` (`wdS_ok`: the components' `WinOK`; tower kinds
+   from `BatSW.winOK_ctJS` / `winOK_bindVS`), `hdis` (`hdis_WS` at `loSJ` / `hiSJ`), `hℓ` (heads bound `NRS`),
+   `hcovL` (`hcovL_WS`, `RungTr`), `eFst` / `eLat` / `heFst` / `heLat` / `hTwF` / `hTwL`.
+2. Plug the census lane's `csL` / `skL` into `ksJ7` when posted.
+
+## Session 59
+
+Started 2026-12-14. Merged: `claude/seal-j7b` @ `4bf10a0f4` (SBLb, SBAr, sj7b-g69), merge `cd0830f71`, no conflict.
+`claude/seal-red`, `claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `81b1ead28` | `JRunSoundClosure/BatTwF.lean`, `BatOV.lean` | sj7-g118 PASSED (2,280 source modules; AXIOMS OK 2,196 modules / 64,896 decls; NONVACUITY OK 1,463; also built root `c09dd6175` and the merged J7b files) | `1eec3b3c3cc6230382249daec50f63d4cb3b619875f9decb7daa51b82977fef2` |
+| `75f837354` | root import of BatTwF, BatOV | builds in the next gate | |
+
+### Item 1 DONE: `hroot_S` wired (`BatOV`). Item 2 (part): `eFst eLat heFst heLat hTwF hTwL` at the final family. NO FINDING.
+
+* **`BatTwF.vSum_eTBlock_le`** (generic): if every block's `j` window has the same error `csE W sk εmax toT`, the tower
+  supremum `eTBlock Wd j` summed along ANY chain from `[]` is at most `potSk sk` (`vSumFrom_chargeC_nil_le`): the 26
+  blocks charge the same positions, no factor 26.
+* **`skS`**, **`skT_S`**: every block's first-rung tower skeleton at S is ONE list (`aT = 10`, `a₃S`, rounds `R2S`
+  and error `errS` read only the block-independent first geometry, `B = 2^21`, `e = 524150`). Proved by ONE-SIDED
+  normal forms (`R2_S`, `kr_S`, `eR_S`, `a3_S`, each `rfl` in seconds). HAZARD (new): a two-sided `rfl`
+  `(jIk .. k).R₂h = (jIk .. 0).R₂h` (also `.errR`, `.R₃`) timed out at whnf (1.6M heartbeats): compare each side to
+  an explicit normal form instead.
+* **`eF_S`**: block `k`'s `.first` error at `wdB gSF (gBF .. gTL) hi` (any `hi`, `csL`, `skL`, every `A`) is
+  `csE WS skS (capB .first·uJ) toTFK` (`HdisJ.wdB_e`, `BatHdS.hwT_F`'s `e_eq`, `skT_S`).
+* **`potS_le`**, **`hTwF_S`**: `potSk skS = (7 + 3)·errS ≤ 10·capB .first·uJ` (`BatHgS.gk7`, `CapFbJ.errR_le_first`), so
+  O's `hTwF` holds at `eFst := eFstS Wd` for every oracle and listing.
+* **`hTwL_S`**: O's `hTwL` at `eLat := eLatS Wd` from two facts of the `.later` skeletons: `hskL : ∀ k, skL k = skL 0`
+  and `hpotL : potSk (skL 0) ≤ budB .later·uJ` (the later cover's skeleton at `[]`; owner: the census/position lane
+  with `csL`, `skL`). Not conclusions; satisfiable when the later schedule is block-uniform within the design budget.
+* **`BatOV.J7OthV`** (O's nine fields left: `he hdis hround hstab hℓ bR hRw hRbud hcovL`), **`J7OthV.toR`**,
+  **`ksJ7V`** / **`ksSUVJ7V`**: `BatKs.ksJ7` with `OR := toR .run .tower 0 1 40989 lbl (OV ..) (hroot_S ..) (hTwL_S ..)
+  (hTwF_S ..)`. New binders `OV`, `hskL`, `hpotL` (replacing `OR`).
+
+### Not done this session (status)
+
+* `he hround hstab hℓ hcovL`: need `BatWS.wdS_ok` at the final family: `hSok` (`WdStgJ.wCen_ok`, `WinSGnI.wInLkG_ok`,
+  `wInSdG_ok`, `WinSGnO.wOutLkG_ok`, `wOutSdG_okR` with their public premises), `hBok` (`BatMS.gRunSM_ok`: `hkF`,
+  `hjpos`, `hdm`, `hdegS`/`hdgS` at `BatWX.DSk`, `hIO` = `BatIo.wIOS_ok`, `hTf` = `BatSW.winOK_ctJS`, `hTb` =
+  `BatSW.winOK_bindVS`, `hTl` = the `.later` window's `WinOK` at `csL`/`skL`: a third fact for the census lane, via
+  `CBTw.winOK_lj`), `hnb : nB k .bind < hiSJ k`; `hcovL` also `RungTr` on the rung kinds. Open.
+* `hdis`: `BatWS.hdis_WS` at `loSJ`/`hiSJ` from the components' ranges. Open.
+* `bR`/`hRw`/`hRbud`: `bR := RbudJ.bRJ NdI NdO`, `hRw` from `RwJ.EPot` per run-root component at S (the S twins of
+  `ePot_wM`/`ePot_wLk`/`ePot_wSc`/`ePot_wRel`/`ePot_wIO`/`ePot_bindK2`/stage `ePot_w*`), `hRbud` from `NdI, NdO ≤ 1048000`.
+  Open.
+
+## Plan for the next session
+
+1. `hRbud`/`bR`/`hRw` (EPot at S's components), then `hdis` (ranges at `loSJ`/`hiSJ`).
+2. The final family's `WinOK` (`hSok`, `hBok` with the `.later` `WinOK` as the census lane's third fact), then
+   `he`, `hround`, `hstab`, `hℓ`, `hcovL` (`RungTr`); `ksJ7` with `OV` discharged.
+
+## Session 60
+
+Started 2026-12-14. Merged: `claude/seal-red` @ `e9ac9267d` (carrying `claude/seal-j7b` @ `fab0d0c5f`: SBRq, SBHq, SBCq,
+SBCqS), merge `a77aa39f7`, no conflict. `claude/seal-j7c`, the main line: nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `b62086649` | `JRunSoundClosure/BatRwS.lean`, `BatDisS.lean` | sj7-g119 PASSED (2,286 source modules; AXIOMS OK 2,202 modules / 64,976 decls; NONVACUITY OK 1,469; also built root `75f837354` and the merged J7b files) | `0d253b234a5e7395787644946a00793b39c961f19d3937e216aa46bc4148d645` |
+| `5eeb761cc` | root import of BatRwS, BatDisS | built by sj7-g120 | |
+| `195dc28cf` | `JRunSoundClosure/BatOkS.lean`, `BatOkT.lean` | sj7-g120 PASSED (2,288 source modules; AXIOMS OK 2,204 modules / 64,992 decls; NONVACUITY OK 1,471; also built root `5eeb761cc`) | `1290e018e675a51de04f279dedb7e9a33317da8aa9dbe4147cd233b570e62c3d` |
+| `2fe69a62c` | root import of BatOkS, BatOkT | builds in the next gate | |
+
+### Item 1 DONE: `bR`, `hRw`, `hRbud` at the final family (`BatRwS`). NO FINDING.
+
+* `bR := RbudJ.bRJ 267 666`. **`hRw_S`**: for EVERY bind cut `hi`, chain encoder, steps and head listing, every run-root
+  window of `wdB gSF (gBF .. gTL) hi` is within `bRJ 267 666` (`RwJ.hRw_of_ePot`, `ePot_wdB`); no premise.
+  - stage (`hSe_S`): census `ePot_wCen`; IN-C LogUp `scEps (15·2^19)`; IN-C slots/defines `scEps 267` (`NdJ.ndI_J` at
+    `viDS`, `rcCx0`, `SWNum.hlw8_S/hti_S/hvoc_S/hlt12_S`); OUT-C LogUp `scEps (2·2^16)`; OUT-C `scEps 666` (`NdJ.ndO_J`
+    at `voS cfg 0`, `SWNumO.hP_O/hdB_O/hllo_O/hldo_O/hltab_O/hlt12_O`);
+  - block (`hBe_S`, any tower family): `M` at the salted extractor (`potMG`/`ePot_wMS`, the extractor is not read;
+    `jpS_nFun` = 34); `Lk`, `Sc` (`QCntS.jpS_slots`) as at J; `Rel` at `SBFrR.DSF` (`ePot_wDefS`: the filter keeps a
+    sublist of W16R2's layers, `hks_DSF`, `hdg_DSF`; `rel_nd`); `IO` at `ioSqS` (`ePot_wIO1`, `sqND_ioSq4` = 38);
+    bind (`hTb_L`: `RwJ.ePot_bindK2` at `BatTwF.JkS`, `wT = 156`).
+* **`hRbud_S`** = `NdJ.hRbudJ_J`.
+
+### Item 2 DONE: `hdis` (`BatDisS.hdis_S`). NO FINDING.
+
+At `wdB gSF (gBF .. gTL) (SBRg.hiSJ .. hhf ..)`, `hhf` the public pin (`FarDepSJ.hhf_of_pinS`): run-root block kinds in
+`[loSJ k, hiSJ k)` (`hgr_S`: starts after `hdrLenS k = loSJ k`, ends at `eIS k ≤ hiSJ k`), the bind from `a₁S k − 1 ≥
+hdrLenS k` (`hgb_L`), OUT-C from `hlS + 3` (`hgO_S`), spans ordered (`hrgSJ`), every span end `≤ hlS + 3` (`htop_S`).
+
+### Item 3 (part): the final family's `WinOK` (`BatOkS`, `BatOkT`).
+
+* **`hSok_S`**: every stage component of `gSF` is `WinOK` at `GsJ.εSJ s`, heads `nSS` (`MS` / `NOS`): premises the
+  public pins `hU`, `hVV`, `hnI` (all already ks9 binders).
+* **`hBok_S`** (any tower family `gT`): every block kind of `gBF .. gT` is `WinOK` at `εRunJ` / `nRunJ`, the tower
+  kinds' `WinOK` as inputs; **`hBcap_S`**: the caps within `εJ` (`gRunJ_cap`).
+* **`hTbOk_L`**: `gTL`'s bind window `WinOK` at `capB .bind · uJ`, heads `nBtS k` (`winOK_bindE`: `BatSW.winOK_bindVS`
+  at `e = ljRad sh = 524150`, `B = 2^21`); **`hnb_L`**: `nBtS k < hiSJ k`.
+
+### FINDING J7-s60 (blocker for `.first`'s `WinOK`, not shown false)
+
+`gTL`'s `.first` window is `wK2 .. (csT (jIk k) .. runS ..) (skT (jIk k) ..)`: the rung `jIk k` (`jfJLG`) is built at
+the BLOCK prover `(b4SSw .. k).A`, the window state `csT` reads the WINDOW RUN `runS`. The only `WinOK` route
+(`BatSW.winOK_ctJS` → `CBTw.winOK_ct`) needs the reader family `hgy` (`FirstCtStab.gyF_fam`) at ONE prover: the
+rung's `gYP` reads `proverLog (b4 k).A P`, the family reads `proverLog runS P` (checked: type mismatch at `hgy`; draft
+`drafts/s60/BatOkT_withFirst.lean`). Options: (a) a twin of `winOK_ct` / `gyF_fam` with the rung's prover's log a
+PREFIX of the run's (`BatPfx.b4SSw_pfx`), reads agreeing on the prefix; (b) build `.first`'s rung at the window run
+(changes `BatHcO.hcFirst_O`'s chain, which reads `jIk` at the block prover). `he`, `hround`, `hstab`, `hcovL` wait on
+it (and on the census lane's `.later` `WinOK`).
+
+## Plan for the next session
+
+1. Coordinator ruling on FINDING J7-s60; then `.first`'s `WinOK` (`hTf`), `BatWS.wdS_ok` at the final family
+   (`hnb := hnb_L`), `he` (`he_WS` with `gSJ_cap`, `hBcap_S`), `hround`, `hstab`, `hcovL` (`RungTr`), `hℓ`.
+2. `ksJ7V` with `OV` built from `hdis_S`, `hRw_S`, `hRbud_S` and the above; Sol's `.later` `WinOK` a named binder.
+
+## Session 61
+
+Started 2026-12-14. Merged: `claude/seal-red` @ `fbce6beb9` (RedCh, RedCh9, RedK10, FinSl10, sred-g114), merge
+`1c318685d`; root-import conflict resolved keeping both sides. `claude/seal-j7b`, `claude/seal-j7c`, the main line:
+nothing new.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `6fa27b6d2` | `JRunSoundClosure/BatOkF.lean`, `BatWF.lean` | sj7-g121 PASSED (2,294 source modules; AXIOMS OK 2,210 modules / 65,038 decls; NONVACUITY OK 1,477; also built root `2fe69a62c` and the merged seal-red files) | `be871cd6db506cd866a7da309ffa7604b1ab1a5084d4e81bea03c366ef6e4a7b` |
+| `abd7b4cc8` | root import of BatOkF, BatWF | built by sj7-g122 | |
+| `265f1cc31` | `JRunSoundClosure/BatTmS.lean`, `BatCvF.lean`, `BatOVF.lean` | sj7-g122 PASSED (2,297 source modules; AXIOMS OK 2,213 modules / 65,054 decls; NONVACUITY OK 1,480; also built root `abd7b4cc8`) | `5d3d2968488312e47275827665abb947278632a25d2107461f7bc8a0b369dee7` |
+| `52e29ff09` | root import of BatTmS, BatCvF, BatOVF | builds in the next gate | |
+
+### Ruling on FINDING J7-s60 (option (a)): no prefix twin was needed. NO FINDING.
+
+`FirstCtStab.gyF_fam` is generic in the prover. At the rung's own prover (the block prover `(b4SSw .. k).A`) it is
+exactly the W2 family premise `hgy` of `CBTw.winOK_ct`; `csT` keeps reading the window run. The s60 mismatch came from
+passing the window run to `gyF_fam`. **`BatOkF.winOK_ctE`** (generic) and **`hTfOk_L`** (gTL's `.first` WinOK at
+`capB .first · uJ`, heads `nHS`). No new premise; the constant is unchanged.
+
+### Items 2-3 DONE: `wdS_ok`, `he`, `hround`, `hstab`, `hℓ`, `hcovL` at the final family; `ksJ7W` with `OV` discharged. NO FINDING.
+
+* **`BatWF`**: `εTL`/`nTL` (tower caps `capB j · uJ`; heads `nHS`, `nBtS k`, `itemCap`), `εBF`/`nBF`, `hBok_L`,
+  **`wdF_ok`** (every window of `WdF = wdB gSF (gBF .. gTL) (hiSJ ..)` WinOK), **`he_F`**, **`hround_F`**,
+  **`hstab_F`**, **`hℓ_F`** (`ℓ = NRS` on `chsW WdF`: `MS_le_NRS`, `NOS_le_NRS`, `eIS_le_NRS`, `bind_cut_le_NRS`,
+  `cap_le_NRS`, `nHS = 1199`). Remaining input `hTl`: the `.later` window `wLS k` WinOK at `capB .later · uJ` /
+  `itemCap` (Sol's `.later` item; heads bound holds on every output by `HpfxTJ.rungHdG_bnd`).
+* **`BatTmS.termW_S`**: `RungTrJ.TermW` at the final pass `runP Pr (vOCSE2 ..)` for EVERY prover, for any rung window
+  whose heads are S's gated rung heads (`rungHdG` at `jpS`, `nBS`, `loGS`/`hiGS`, key `cfg.key`) with start `≥ 1`.
+  The gate comes from the nonempty gated heads (`rungHdG_of`), not from a trace (`rec0_SubG`: `rec0_SubT` with the
+  gate as premise). Span end `hiGS k − 3`: the gate leaves room for the squeezes and the two terminal absorbs, so the
+  run chain at the draws ends `≥ 4` items before `hiGS k`; this keeps block 25's run chain within `f = 40989`
+  (`hiGS 25 − 3 = 40989`; at `hiSJ 25 = 40992`, `hi ≤ f` fails, so the plain `rungTr_of_termW` at `hiSJ` would not
+  close).
+* **`BatCvF`**: `rungTr_mono` (generic), **`hTr_F`** (`RungTr` on `.first` and `.later` of `WdF` at the final pass,
+  `iP = 0`, `iA = 1`, `f = 40989`, roots `.run/.tower/.anchor/.plan`, span `[loSJ, hiSJ)`), **`hcovL_F`**
+  (`BatWS.hcovL_WS`).
+* **`BatOVF.ksJ7W`** / **`ksSUVJ7W`**: `BatOV.ksJ7V` with `OV := ⟨he_F, hdis_S, hround_F, hstab_F, hℓ_F, bRJ 267 666,
+  hRw_S, hRbud_S, hcovL_F⟩` for every `(qa, A)`. Binder `OV` replaced by `hTl`.
+
+Remaining binders of `ksJ7W`: the public pins (`hdom`, `hp`, `hL64`, `h64`, `hU`, `hK`, `h0`, `hWeights`, `hIn`,
+`hOut`, `dBase`, `rJ tJ rB tB`, `hd0`, `hPV`, `hVV`, `hEF`, `hPv`, `hnI`, `hio`); the census/position lane's `.later`
+items `csL`, `skL`, `hskL`, `hpotL`, `hTl`; the position lane's `hB hBi hBT`; the census lane's `co`; the window
+fields `hcLaterF hcMF hcScF hcRelF hcLkF`; the adversary budget (`1 ≤ qa < 2^100`, `A.Bounded qa`).
+
+## Plan for the next session
+
+1. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted; check `hTl`'s cap and bound match
+   (`capB .later · uJ`, `itemCap`).
+2. Satisfiability witnesses for `hTl` at the census lane's later cover, if the coordinator asks.
+
+## Session 62
+
+Started 2026-12-15 (UTC). Merged: `claude/seal-red` @ `3e43c00c9` (contains seal-j7 `8101e6d29`, seal-j7b `83efa0576`;
+SBShF per-kind starts `sHM`/`sHL`, FINDING red-sH2) and `claude/seal-j7b` @ `e26e500f0` (SBKlR, SBLhB/SBLhS ...),
+merge `d67c763c3`; `lake build ZK60Formal` on the merged tree: completed (5,667 jobs). The main line was already
+contained.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7274e1196` | `JRunSoundClosure/BatGTG.lean`, `BatHcG.lean`, `BatTfG.lean` | sj7-g123 PASSED (2,322 source modules; AXIOMS OK 2,238 modules / 65,296 decls; NONVACUITY OK 1,505; also built the merged seal-red / seal-j7b files) | `670cdb66e57095371c0a686d1ee8105940071f22e061c528cb201e4840f10e53` |
+| `85f676016` | root import of BatGTG, BatHcG, BatTfG | built by sj7-g124 | |
+| `0b408f9a0` | `JRunSoundClosure/BatRkG.lean` | sj7-g124 PASSED (2,323 source modules; AXIOMS OK 2,239 modules / 65,304 decls; NONVACUITY OK 1,506; also built root `85f676016`) | `f30931c77bfd566fd9f4769cad141eab4f25b73f7040d12cd6d0160038b7b464` |
+| `757661a3b` | root import of BatRkG | `lake build ZK60Formal` clean (5,671 jobs); next gate rebuilds it | |
+
+### Item 1 DONE: BatGT generic in the block family (`BatGTG`). NO FINDING.
+
+`chsFG gB wL`, `runSG gB wL`, `gTFinG gB wL` (BatGT's objects with the block family a parameter); `chsW_gTFinG`
+over `hgB` (BatGT.gBF_rh's form); `chsFG_F` / `runSG_F` / `gTFinG_F`: at `gBF .. ZhS sHS eIS` they are BatGT's
+objects (`unfold` both sides then `rfl` / `rw`; no rfl across different functions). `hgB_gBF`: hgB at `gBF` at ANY
+start. Kind-wise families: `gBK sHK` (kind `j` of block `k` = kind `j` of `gBF .. ZhS (sHK j) eIS`), `gBK_S` (constant
+starts give `gBF .. sHS`), `hgB_K`; for any `gB` with `hkw : ∀ gT k j, gB gT k j = gBF .. ZhS (sHK j) eIS gT k j`:
+`hgB_kw`, `kw_first`/`kw_bind`/`kw_later` (tower kinds pass through), `kw_root`. Note: `RedKW.kw_bind` is a
+different declaration in another namespace; always write `BatGTG.kw_bind`.
+
+### Item 2 DONE: classification posted on the log (entry "CLASSIFICATION (red-sH2 option (a))").
+
+No lemma needs the M / Lk windows empty: the run-kind facts (`hBok_S`, `hgr_S`, `hBe_S`) never read the start.
+
+### Item 3 (part): own twins.
+
+* `BatHcG`: `gTLG`, `gTLG_F`, `hhd_LG`, `hfirst_LG`, `hwL_FG`, `hBT_LG`, `hcFirst_OG` (all over `gB` + `hkw`).
+* `BatTfG`: `eF_SG`, `hTwF_SG`, `hTwL_SG`, `hroot_SG`.
+* `BatRkG` (gated sj7-g124): `hBok_Sh`/`hgr_Sh`/`hBe_Sh` (any start `sH`) and `hBok_SG`/`hgr_SG`/`hBe_SG`
+  (gB + hkw).
+
+Method (cheap, reliable): generate each twin from the gated source by text substitution (scripts kept in
+`drafts/s62/tools/`: `mk_hcg.py`, `mk_tfg.py`, `mk_rkg.py`, `mk_rkg2.py`), check with `check_wt.sh` plus
+`#print axioms` lines (a silent check prints nothing). Every check took 3-6 s and about 4.4 GiB.
+Pitfall: `f (x := v) ..` also fills the conclusion's `∀ k j` binders; pass section arguments positionally instead.
+
+## Plan for the next session
+
+1. Copy twins (same method), in this order, each over `gB` + `sHK` + `hkw`:
+   a. `BatOkF.hTfOk_L` -> `hTfOk_LG` at `gTLG` (statement swap only; the proof never names `runS`), `BatOkT.hTbOk_L`
+      -> `hTbOk_LG`, `hnb_L` unchanged;
+   b. `BatDisS.hgb_L` (`kw_bind`), `hdis_S` -> `hdis_SG` (uses `BatRkG.hgr_SG`);
+   c. `BatRwS.hTf_L`/`hTl_L`/`hTb_L` at `gTLG`, `hRw_S`/`hRbud_S` -> `_SG` (uses `BatRkG.hBe_SG`);
+   d. `BatWF` (`hBok_L` via `BatRkG.hBok_SG`, `wdF_ok`, `he_F`, `hround_F`, `hstab_F`, `hℓ_F`) -> `BatWFG` style file
+      (check the name case-insensitively first);
+   e. `BatCvF.hTr_F` / `hcovL_F` (tower heads by `kw_first` / `kw_later`).
+   Keep each new file under about 300 lines; gate after each pair.
+2. When the reduction lane posts the per-kind family (suggested: `BatGTG.gBK` at `sHK := (.m -> SBShF.sHM,
+   .lk -> SBShF.sHL, else RedHk.sHS)`) and the twin of `RedG6.dry7g_badSUV` / `RedG9.ks9` over `gB`: twin
+   `BatOVF.ksJ7W` / `BatKs.ksJ7` at it (`OV` fields from items 1a-1e). Check `hkw` is `rfl` there.
+3. Plug Sol's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted (carried over from session 61).
+
+## Session 63
+
+Started 2026-12-15 (UTC). Merged: `claude/seal-red` @ `0d2b4af6c` (RedGk, RedG9k, RedK11, FinSl11, sred-g116),
+fast-forward; `lake build ZK60Formal` on the merged tree clean. `claude/seal-j7b`, `claude/seal-j7c`, the main line:
+nothing new beyond what seal-red carried.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `3fbb60aae` | `JRunSoundClosure/BatOkG.lean`, `BatDRG.lean`, `BatWFG.lean`, `BatCvG.lean`, `BatOVK.lean` | sj7-g125 PASSED (2,332 source modules; AXIOMS OK 2,248 modules / 65,368 decls; NONVACUITY OK 1,515) | `4094fbb2ab0e163c89f24bef08c846682256a735c02c6f68f1d1be16254d23dc` |
+| `6f77a1fcd` | root import of the five | `lake build ZK60Formal` clean; built again by sj7-g126 | |
+| `e59561d4f` | `JRunSoundClosure/BatPsG.lean`, `BatOVP.lean` | sj7-g126 PASSED (2,334 source modules; AXIOMS OK 2,250 modules / 65,386 decls; NONVACUITY OK 1,517; also built root `6f77a1fcd`) | `a708d61853cbf8e6108d3889125afc6f5e2bbb6d812bab9e5e8c63f534ddee35` |
+| `2ae535da2` | root import of BatPsG, BatOVP | `lake build ZK60Formal` clean; next gate rebuilds it | |
+
+### Item 1 DONE: the copy twins over `gB` + `sHK` + `hkw` (`rfl` at `BatGTG.gBK`). NO FINDING.
+
+* `BatOkG`: `hTfOk_LG`, `hTbOk_LG` (any `gB`; statement swap `gTL` -> `gTLG gB`, proofs unchanged).
+* `BatDRG`: `hTf_LG`, `hTl_LG`, `hTb_LG` (any `gB`), `hgb_LG` (`BatGTG.kw_bind`), `hdis_SG` (`BatRkG.hgr_SG`),
+  `hRw_SG` (`BatRkG.hBe_SG`). `hRbud` stays `BatRwS.hRbud_S` (generic in the family).
+* `BatWFG`: `hBok_LG` (`BatRkG.hBok_SG`), `WdFK` (the family `wdB gSF (gB (gTLG .. gB)) hiSJ`), `wdF_okG`, `he_FG`,
+  `hround_FG`, `hstab_FG`, `hℓ_FG` (caps/heads `BatWF.εTL/nTL/εBF/nBF`, family-free).
+* `BatCvG`: `hTr_FG`, `hcovL_FG`. Method: `obtain rfl : gB = BatGTG.gBK .. sHK := funext (hkw ..)` at the start of the
+  proof, after which the tower kinds pass through by definition and `BatCvF`'s proof text runs unchanged.
+
+### Item 2 DONE: `BatOVK.ksJ7WK` / `ksSUVJ7WK` at `RedK11.ks11`. NO FINDING.
+
+`OR := BatOV.J7OthV.toR .. OV (BatTfG.hroot_SG) (hTwL_SG) (hTwF_SG)` at `gB := RedK11.gBKS A`,
+`sHK := RedGk.sHKS`, `hkw := rfl`. Removes `OR`; adds `hskL`, `hpotL`, `hTl` (as `BatOVF.ksJ7W` did). Binders
+(checked by a meta listing): public, `csL skL hskL hpotL hTl`, `hB hBi`, `hcLaterF hcMF hcScF hcRelF hcLkF`.
+
+### Item 3 DONE: the position-lane twins at the per-kind family (`BatPsG`), and `BatOVP.ksJ7WP`. NO FINDING.
+
+* `BatPsG`: `blockHeadsH sH` (`SolPosRunS.blockHeads` with the start an argument; `blockHeadsH_S`: at `sHS` it is
+  `blockHeads`, `rfl`), `blockHeadsH_count`, `blockHeadsH_prefix` (any start; `HpfxJ.headsRB_runG`); over `gB` +
+  `hkw`: `gB_run_heads` (`∃ sI, heads = blockHeadsH (sHK j) k sI`), `hBi_nonbindG`, `hB_nonbind_finalG`; with `hhd`:
+  `hB_finalG`, `hBiG`, `hB_EG`, `hBi_EG`; `hhdB_LG` (`rfl` at `gTLG gB`). No position-lane file edited.
+* `BatOVP.ksJ7WP` / `ksSUVJ7WP`: `ksJ7WK` with `hB := BatPsG.hB_EG ..`, `hBi := BatPsG.hBi_EG ..` at
+  `gBKS A`, `gTLG .. (gBKS A)`. Removes `hB`, `hBi`; adds nothing.
+
+Remaining binders of `ksJ7WP`: the public premises (`hdom hWeights hIn hOut dBase rJ tJ rB tB hPV hVV hEF hPv hnI h0
+hio`, `hp hL64 hU hbij hK`); the census lane's `.later` items `csL skL hskL hpotL hTl`; the five window fields
+`hcLaterF hcMF hcScF hcRelF hcLkF`. A `sealSUV12` with `sound := BatOVP.ksJ7WP ..` (the reduction lane's FinSl file)
+leaves those plus `hRValid hPins W`.
+
+Method note: every twin was generated from the gated source by text substitution (scripts inline in the session),
+checked with `check_wt.sh` and `#print axioms` (3 s, about 4.3 GiB each); dependents were checked after
+`build_wt.sh` of the new modules. Pitfall: a Python f-string turns `NonVacuitySpec.{0}` into `.0`.
+
+## Plan for the next session
+
+1. If the reduction lane wants it: a `FinSl12`-style seal with `sound := BatOVP.ksJ7WP` (its file, or a Bat file on
+   request).
+2. Plug the census lane's `.later` items (`csL`, `skL`, `hskL`, `hpotL`, `hTl`) when posted; check `hTl`'s cap and
+   bound (`capB .later · uJ`, `itemCap`) and `hskL`/`hpotL` against the posted skeleton.
+3. Satisfiability witnesses for `hTl` / `hskL` / `hpotL` at the census lane's later cover, if the coordinator asks.

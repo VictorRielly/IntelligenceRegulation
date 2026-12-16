@@ -3857,3 +3857,251 @@ read only the prover). Parameter needs:
 3. If unowned after the coordinator's call: the salted radius-768 binding at SUV.
 4. FINDING J7c-fn1 (hFn / hBlkS unsatisfiable for an adversary whose binds never reach the anchor): on the ruling,
    re-point RedFin/RedFx/RedD7/RedD8/FinSeal onto J7c's `dry5g_badSUV` / `posFn_SD2` (hFn's type FnS -> FnS2 only).
+
+## Session 56 (the coordinator's order: merge the reviewed deliveries; re-point on J7c-fn1 (a); plug in posFn_closed, hS/hSi, binding, completeness; post the remaining parameters)
+
+Merged (no existing Lean file changed; root-import conflicts kept both sides, no duplicates): `claude/seal-j7c` @
+`6e07a1cd1` (SWFnA, SWFnB, SWTlA, SWTlS), `sol/seal-pos` @ `e0107853c` (SolPos*), `sol/seal-coll` @ `589362960`
+(SolColl*, SolComp*, with `astra/seal-open` @ `ac72f38fa`, AstOpen*), `astra/seal-bind` @ `10beb7ae5` (AstBindS).
+Merge commits `f489bfb5f`, `7f71e9fc3`.
+
+### Gated sred-g112: the merged tree (also builds root `ba2d05144` / FinSeal)
+PASSED (2235 source modules; AXIOMS OK 2151 / 64440; NONVACUITY OK 1418; out SHA-256 `138aee2119bedcb7…`) at
+`7f71e9fc3`.
+
+### Gated sred-g113: `RedG6.lean`, `RedG9.lean`, `FinSl9.lean` (items 2 and 3)
+PASSED (2238 source modules; AXIOMS OK 2154 / 64458; NONVACUITY OK 1421; out SHA-256 `0eb49ea933ff1c6b…`), commit
+`b11e62eb3`, root `e061f1432` (root module also built: `lake build ZK60Formal` OK).
+- `RedG6.dry6g_badSUV` / `dry7g_badSUV` / `soundSUV7g`: RedFx/RedD7 re-pointed onto `SWFnA.dry5g_badSUV` (hFn at
+  `FnS2`; every other argument unchanged).
+- `RedG9.hSE` / `hSiE`: hS / hSi of dry5g at `RedGs.gSF` and `vOCSE`, from `SolPosStageS.hS` / `hSi` (every output) and
+  `OC.run_bind` (`vOCSE2`'s output is `vOCSE`'s, so this is the fact of `hS_final` / `hSi_final`).
+- `RedG9.dry9_badSUV` / `soundSUV9`: dry7g at ZhS sHS eIS hokS, hS := hSE, hSi := hSiE, hposN / hFn :=
+  `SolPosFinalS.posFn_closed … hd0` (.1 / .2). `RedG9.ks9` / `ksSUV9`: KnowledgeSound at SUV, εJ_d111.
+- `FinSl9.sealSUV9` / `jDeployedSUV_productionReadyL9`: ProductionReadyL at SUV; complete := `FinSeal.completeSUV_of_SV`
+  of `SolCompClosedJ.jDeployedSV_complete … hRValid hPins (dom47S hdom)` (direction SV ⇒ SUV: same prover and
+  verifier, full opening ⇒ radius-768 opening; hFresh gone); binding := `AstBindS.jDeployedSUV_binding` (hbind gone);
+  sound := `RedG9.ks9`; zk / semantic unchanged (privacy lane's `W`).
+- Non-vacuity: FinSl9 at `admRunS` (R.Valid, JConfigPinsS, hdom, start length ≠ 47 at the deployed config;
+  failure control εJ_d111 2^100 ≥ 1); RedG9: SolPosFinalS's; RedG6: RedGs's.
+
+### Remaining parameters of `ksSUV9` / `sealSUV9`, by owner (each a family over `(qa, A)`)
+- window lane (J7): `gT`, `O`, `hcR`, `hcT`, `hcA`, `hcP`;
+- census lane (J7b): `co`, `hcLaterF`, `hcMF`, `hcScF`, `hcRelF`, `hcLkF`;
+- position lane (Sol): `hB`, `hBi`, `hBT`;
+- privacy lane (Neon, seal only): `W` (zk, semantic);
+- public: `hdom`, `hWeights`, `hIn`, `hOut`, `hd0`, `hPV`, `hVV`, `hEF`, `hPv`, `hnI`, `h0`, `hio`; seal also `hRValid`,
+  `hPins`. Gone since session 55: `hS`, `hSi`, `hBlkS` (hposN / hFn), `hFresh`, `hbind`.
+
+## Plan for the next session (replaces the session-55 plan)
+0. Root imports `e061f1432` (RedG6 / RedG9 / FinSl9) build in the next gate (`lake build ZK60Formal` already OK).
+1. Plug J7's gT (BatTk family, posted 21:48Z) / O / hcR..hcP, J7b's co and window fields, Sol's hB / hBi / hBT into
+   `ks9` / `sealSUV9` as they are reviewed.
+2. Public premises of `sealSUV9` satisfiable together at ONE run (`admRunS`: hdom, hRValid, hPins, hd0 at d0F are
+   shown; hPV hVV hEF hPv hnI h0 hio still at `jZeroRun` only).
+
+## Session 57 (the coordinator's order: merge J7 / J7b; the J7b-co1 re-point (ruling (a)); ksSUV10 / sealSUV10 with J7's and the position lane's pieces; the remaining parameters by owner; public premises at one run)
+
+Merged (no existing Lean file changed; no root-import conflict, no duplicate lines): `claude/seal-j7` @ `cd0830f71`
+(fast-forward; it already contained this lane's `ab46baa6b`, the position lane's reviewed `2f3ff16f2` and `2f37f135f`),
+then `claude/seal-j7b` @ `fab0d0c5f` (SBRq, SBHq, SBCq, SBCqS), merge commit `e9ac9267d`. No newer position-lane work
+was merged. `lake build ZK60Formal` on the merged tree: OK (5630 jobs; root `e061f1432` included).
+
+### Gated sred-g114: the merged tree, `RedCh.lean`, `RedCh9.lean`, `RedK10.lean`, `FinSl10.lean` (items 1-4)
+PASSED (2286 source modules; AXIOMS OK 2202 / 64925; NONVACUITY OK 1469; out SHA-256 `7701f39e64b77e10…`),
+commit `7fdc82bf7`, root `ae53c45cb` (root lines built in this gate; `e061f1432` also built here).
+- `RedCh.dry2h_badSUV` / `dry3h_badSUV` / `dry5h_badSUV`: twins of `SWDry2.dry2_badSUV`, `SWDry3.dry3_badSUV`,
+  `SWFnA.dry5g_badSUV` with the binder `co` replaced by the census TERM `hCen` (`FinSUV.badSUV_leS`'s census slot at
+  `XfS … (PreOCS kc)`); every other argument unchanged.
+- `RedCh9.dry6h_badSUV`: `RedG6.dry6g_badSUV` over `dry5h`, the census slot at `kc := KcS.kcS ..` SUPPLIED by
+  `SBCqS.cenSU_coS_kc Lq hL20 U hbij R cfg hU hL64 hdom hp hK s0 A qa hA0 hqa h1` (premises: chain binders only). The
+  `co` binder is gone. `dry7h_badSUV`, `dry9h_badSUV` / `soundSUV9h`, `ks9h` / `ksSUV9h`: RedG6 / RedG9 without `co`.
+- `RedK10.hhdB_L`: `(BatGTL.gTL … k .bind).heads () = SolPosBindS.bindHeads Lq cfg sJ0 k` (`rfl`).
+- `RedK10.ks10` / `ksSUV10`: `ks9h` at `d0 := SBHs2.d0F b0` (`hd0 := SBHs2.d0F_hd0 b0`), with J7's `BatKs.ksJ7`
+  plug-ins (`gT := BatGTL.gTL`, `O := BatOth.J7OthR.toQ … (BatHcO.hcFirst_O …)`, `hcR..hcP := rfl`) and the position
+  lane's `hB := SolPosBindParseJ.hB_E … hhdB_L … (d0F_hd0 b0) h0`, `hBi := SolPosBindParseJ.hBi_E … hhdB_L`,
+  `hBT := BatGTL.hBT_L` (= `SolLatHeadsS.hBT_E` at gTL). KnowledgeSound at SUV, `εJ_d111`.
+- `FinSl10.sealSUV10` / `jDeployedSUV_productionReadyL10`: `FinSl9.sealSUV9` with `sound := RedK10.ks10`.
+- `FinSl10.pubSatAdm`: every public premise of `sealSUV10` holds together at ONE run, `Lq = 2^20`, `R := admRunS`,
+  `cfg := jDeployedConfigS admRunS`: sizes, hR, hRValid, hWeights, hIn, hOut, hPins, hp, hdom, hPV, hVV, hEF, hPv,
+  hio, h0 (every core), hnI, the field (`RedFx.kSatS`). This closes the session-56 item.
+- Non-vacuity: FinSl10 at `admRunS` (every public premise; failure control εJ_d111 2^100 ≥ 1); RedK10 / RedCh9:
+  RedG9's; RedCh: SWCenZ's.
+
+### Remaining parameters of `ksSUV10` / `sealSUV10`, by owner (each a family over `(qa, A)` with `1 ≤ qa < 2^100`, `A.Bounded qa`)
+- window lane (J7): `OR` (`BatOth.J7OthR` at S: hroot, he, hdis, hround, hstab, eFst, eLat, heFst, heLat, bR, hRw,
+  hRbud, hTwF, hTwL, hcovL; 15 fields);
+- position lane (Sol): `csL`, `skL` (block `.later` windows' state / skeleton), and the five window fields
+  `hcLaterF`, `hcMF`, `hcScF`, `hcRelF`, `hcLkF`;
+- privacy lane (Neon, seal only): `W` (zk, semantic);
+- public (all satisfiable together, `FinSl10.pubSatAdm`): `hdom`, `hWeights`, `hIn`, `hOut`, `hPV`, `hVV`, `hEF`,
+  `hPv`, `hnI`, `h0`, `hio`, `hp`, `hR`, `hL20`, `hL64`, `h64`, `hU`, `hbij`, `hK`; seal also `hRValid`, `hPins`. Free
+  data: `sJ0`, `b0`, `o0`, `s0`, `nI`, `dBase`, `rJ`, `tJ`, `rB`, `tB`, `geom`.
+- Gone this session: `co` (census, via `cenSU_coS_kc`), `gT`, `O` (but `OR`), `hcR..hcP`, `hB`, `hBi`, `hBT`, `hd0`.
+
+## Plan for the next session (replaces the session-56 plan)
+1. Plug J7's `OR` (a `J7OthR` constructor at S, incl. `BatRtS.hroot_S`) into `ks10` / `sealSUV10` once gated and
+   reviewed.
+2. Plug the position lane's `csL` / `skL` and the five window fields once reviewed (only reviewed hashes).
+3. Plug the privacy lane's `W` once delivered.
+
+## Session 58 (the coordinator's rulings: J7b-m1 (a) the M side slot; J7b-sH1 (a) per-kind head starts; integration ksSUV11 / sealSUV11)
+
+Merged (no existing Lean file changed; no root-import conflict, no duplicate lines): `claude/seal-j7` @ `8101e6d29`,
+then `claude/seal-j7b` @ `83efa0576` (fast-forward; it already contained J7's `8101e6d29`). `lake build ZK60Formal`
+on the merged tree: OK (5662 jobs).
+
+### Gated sred-g115: `RedXm.lean`, `RedCm.lean` (ruling (a) on FINDING J7b-m1, both parts)
+PASSED (2316 source modules; AXIOMS OK 2232 / 65239; NONVACUITY OK 1499; out SHA-256 `85b6bd87c182ab85…`),
+commit `32312211a`, root import `d0206e9ff` (root `ZK60Formal` built after the gate: 5664 jobs, OK).
+- `RedXm` (generic): `xMw xM` (the M slot: `xM k` at `(k, .m)`, nothing elsewhere), `XwM X xM w G := X w G ∨ xMw xM w G`,
+  `XwM_m` (the slot holds from `xM k`), `sum_XwM_le` (`Σ_{w≠census} Pr[XwM] ≤ Σ_{w≠census} Pr[X] + Σ_k Pr[xM k]`),
+  `hSide_XwM`; `J7WinS.withM W xM hSide'` (the window bundle with side family `XwM W.Xw xM` at a new allowance; the five
+  side-concluding fields are W's weakened by `Or.inl`); `b4Prv_bounded`; `extTerm_le` (for `2 ≤ n ≤ qa + 1,357,161`,
+  `qa < 2^100`: `26·(collBound n + (2n²+2n)/|Dig|) ≤ (qa+1)·2^-128`); `sQ4 := sQ3 + 1`, `sF4 := sF3 + 1`, `allowM`;
+  `d111m_units` (`52,347,025`, `7,461,525,369`), `d111m_bound`, `d111m_bound_lit`, `d111m_bound_one`
+  (`7,513,872,394 ≤ 2^33`), `ksSUV_ofM` (`FinD111.ksSUV_of` at the new allowance: KnowledgeSound at `εJ_d111`).
+- `RedCm` (at S): `hrS`, `xMS b4 k := SBMs.EvXJS cfg.P₀.stageTag Lq 23 h64 (hrS ..) cfg.key cfg.domain hs hL (b4 k.1).A`
+  (exactly the antecedent of the J7b lane's `SBMhK.hcM_SE2H` `hXw`, so `hXw := fun k G h => Or.inr h` at `XwM`);
+  `xMS_le` (block k's prover `b4SSw .. (aProj s0 A) ..` asks at most `qa + qPreS`, so `Pr[xMS k] ≤ extract_fail_jmS`'s
+  term at `q = qa + qPreS`); `hSide_MF` (`Σ_{w≠census} Pr[XwM XwFin xMS w] ≤ sideN·2^-128 + (sQ4·qa + sF4)·2^-128`);
+  `toWinM` (`SWDry2.toWinF` through `withM`); `dry2m_badSUV` / `dry3m_badSUV` / `dry5m_badSUV`
+  (`RedCh.dry2h/3h/5h` at `toWinM`, the IO field at `XwM`, `FinSUV.badSUV_leS` at `sQ4`, `sF4`; binders unchanged).
+- THE NEW EXACT BOUND: per adversary, `Pr[bad] ≤ (qa·52,347,025 + 7,461,525,369)·2^-128 ≤ εJ_d111 qa`
+  (was `52,347,024` / `7,461,525,368`); `0`-query provers: `7,513,872,394·2^-128 ≤ 2^-95`. The 26 extraction terms
+  total at most `104·T²·2^-256 ≤ (qa+1)·2^-128` with `T = qa + 1,357,161`. NOT FOR VICTOR (εJ_d111 holds; the per-query
+  term stays below `q·2^-100`: `52,347,025 ≤ 2^28`).
+- Non-vacuity: RedXm (the charge at `qa = 1`, `n = 1,357,162`; the new bound at `q = 1`; failure control at `n = 2^110`);
+  RedCm: RedXm's.
+
+### FINDING red-sH2 (ruling (a) on J7b-sH1 is not a re-instantiation): STOPPED item 2
+The tower windows of the final family carry the sHS family's LISTING: `BatGT.chsF` (BatGT.lean:217) is
+`chsW (wdJT gSF (RedGs.gBF .. (RedHk.sHS cfg sJ0) .. (gTfam .. (OC.ret ()))))`, `BatGT.runS` runs the window pass with
+`chsF`, `BatGT.gTFin` (so `BatGTL.gTL`) is `gTfam .. (runS ..)`, and `BatGT.chsW_gTFin` proves the family's listing is
+`chsF` only at sHS. Changing M's and Lk's head starts changes their heads (`CBFix.bWd`: `heads := headsRB .. sH ..`,
+nonempty exactly when OKRB holds, which at sHM / sHL it does on well-formed outputs), hence `chsW`, hence the run every
+window field reads (`evWin` reads `runF .. chs`). So at a per-kind family `gBK` the tower windows `gTL` are no longer the
+family's own fixed point: `gTFin`, `runS`, `chsF`, `chsW_gTFin` need twins at the gBK listing, and with them every
+fact stated through them: `BatHcO.hcFirst_O` (via `chsW_gTFin`, `BatHdS.hwT_F`/`hwB_F` at `runS`, not checked),
+`BatTwF.hTwF_S` (`runS`), `BatGTL.hwL_F`, the position lane's `SolPosRunS.blockHeads` (hardcodes `RedHk.sHS`) under
+`SolPosBindParseJ.hB_E`/`hBi_E`, `SolLatHeadsS.hBT_*`, J7b's `SBKl.BlkFactsS` (stated with `chsW WdF` at sHS), plus the
+direct twins `BatOkS.hBok_S` (gRunSM_ok takes one sH), `BatDisS.hgr_S`, `BatRwS.hBe_S`, `BatRtS.hroot_S`,
+`BatCvF.hcovL_F`, `BatWF.*`. Generic per-window lemmas exist (`wMS_ok/_is`, `wLk_ok/_is`, `BatRwS.ePot_wMS`,
+`RwJ.ePot_wLk`, `HpfxJ.headsRB_runG`), so no protocol or constant change is needed; it is a multi-lane twin of the
+tower family. Options for the coordinator: (a) twin the tower family at the gBK listing (owners: J7 for BatGT/BatGTL/
+BatHdS/BatTwF/BatHcO; the position lane for SolPosRunS/SolPosBindParseJ/SolLatHeadsS with an `sH` parameter; J7b for
+BlkFactsS; the reduction lane for gBK, hBok/hdis/hRw/hroot/hcovL twins and the assembly); (b) give the tower kinds
+a listing independent of the run-root kinds' heads (a ruling on the family design); (c) reopen J7b-sH1 option (b)
+(M's and Lk's windows at IO's item start; changes their covers). Constant unchanged under every option.
+
+### Item 3 (integration ksSUV11 / sealSUV11): NOT BUILT
+It depends on item 2: at the sHS family `hcMF` / `hcLkF` are unsatisfiable (J7b-sH1), so a ksSUV11 there would carry an
+unsatisfiable binder (audit rule). The pieces are ready to plug once the family is settled: item 1's chain
+(`RedCm.dry5m_badSUV`, `RedXm.ksSUV_ofM`), J7's `BatOVF.ksJ7W` field list (OR := `BatOV.J7OthV.toR` with the OV fields),
+J7b's `SBKr.csLB`/`skLB`/`hTl_B`, `SBKs.hskL_S`/`hpotL_S`, `SBFfS.hcRel_SE`/`hcSc_SE`, `SBMhK.hcM_SE2H`
+(with `hXw := fun k G h => Or.inr h` at `XwM`), `SBLkH.hcLk_SE2H`.
+
+## Plan for the next session (replaces the session-57 plan)
+1. On the coordinator's ruling on FINDING red-sH2: build gBK and the reduction lane's twins (hBok_K via the per-window
+   lemmas, hdis, hRw, hroot, hcovL, WdK_ok, he/hround/hstab/hℓ), then dry6m/dry7k/dry9k/ks9k over `RedCm.dry5m_badSUV`
+   and `RedXm.ksSUV_ofM`.
+2. Integration ksSUV11 / sealSUV11 once the tower-family twins (other lanes) are gated.
+
+## Session 59 (the coordinator's rulings on FINDING red-sH2 (a) and J7's classification: items 13 and 11)
+
+Merged: `claude/seal-j7` @ `c24bb142b` (fast-forward; it contains BatGTG, BatHcG, BatTfG, BatRkG, this lane's
+`3e43c00c9` and `claude/seal-j7b` @ `e26e500f0`). `lake build ZK60Formal` on the merged tree: OK (5671 jobs).
+
+### Gated sred-g116: `RedGk.lean`, `RedG9k.lean`, `RedK11.lean`, `FinSl11.lean` (items 1-4)
+PASSED (2327 source modules; AXIOMS OK 2243 / 65338; NONVACUITY OK 1510; out SHA-256 `474dcc3cc7d1880b…`),
+commit `dfc6b54d1`, root import `7875771c7` (root `ZK60Formal` built after the gate: 5675 jobs, OK).
+- `RedGk` (generic): `bURB_congr` / `bWRB_congr` (`IsBUWinRB` / `IsBWinRB` at `w` read the family only through `w`'s six
+  fields), `bURB_wdB_at` / `bWRB_wdB_at` (block window `(k, j)` of `HdisJ.wdB gS g hi` depends only on `g k j`).
+  At S: `sHKS cfg sJ0` (`.m ↦ SBShF.sHM`, `.lk ↦ SBShF.sHL`, else `RedHk.sHS`; `sHKS_io/_m/_lk` by `rfl`);
+  `kw_at gB sHK hkw j s (hsj : sHK j = s) gT k : gBF .. ZhS s eIS gT k j = gB gT k j`.
+- `RedGk.dry6m_badSUV`: `RedCh9.dry6h_badSUV` over `RedCm.dry5m_badSUV` (M side slot; census by `cenSU_coS_kc`).
+- `RedGk.dry7k_badSUV` / `soundSUV7k` (item 1, the dry7g twin, on the final chain): `dry7h` over `dry6m` with
+  `gB gT` in place of `gBF .. Zh sH eI gT`; new binders `gB`, `sHK`, `hkw` (BatGTG's form), `hsIO : sHK .io = sHS`;
+  `Zh/sH/eI` gone (IO inputs at `ZhS/sHS/eIS`; `hw := bURB_wdB_at .. .io (kw_at ..) (BatIoF.hw_SE2F ..)`).
+- `RedGk.hwM_K` / `hwLk_K` (item 3): `SBMhK.hcM_SE2H`'s / `SBLkH.hcLk_SE2H`'s `hw` at `wdB gSF (gB gT) hiSJ`:
+  `BatWB.hwM_BJ` at `sH := sHM` / `BatWX.hwLk_BJS` at `sH := sHL`, moved by `bWRB_wdB_at` + `kw_at` (inputs `hsM`,
+  `hsL`, `rfl` at `sHKS`); also `hwSc_K` / `hwRel_K` (`BatWX.hwSc_BJS` / `hwRel_BJS` at `sHS`). `hXw` for M needs no
+  new declaration: `fun k G h => RedXm.XwM_m _ (RedCm.xMS ..) k G h` (`Or.inr`).
+- `RedG9k.dry9k_badSUV` / `ks9k` / `ksSUV9k` (item 2): `dry7k` at `gB := BatGTG.gBK .. (sHKS cfg sJ0)`,
+  `hkw := fun _ _ _ => rfl`, `hsIO := rfl`, `hSE/hSiE`, `posFn_closed`, `hokS` (IO at `sHS`); `ks9k` via
+  `RedXm.ksSUV_ofM` (εJ_d111). It is the ks9 / ks9h twin the assembly needs; `RedD8.ks8` (the older J7c position route) needs no twin.
+- `RedK11.gBKS`, `ks11` / `ksSUV11` (item 4): `ks9k` at `d0 := d0F b0` with `gT := BatHcG.gTLG .. csL skL (gBKS A)`,
+  `O := J7OthR.toQ .. (OR ..) .. (BatHcG.hcFirst_OG .. (gBKS A) sHKS rfl h0)`, `hcR..hcP := rfl`,
+  `hBT := BatHcG.hBT_LG .. rfl`. `FinSl11.sealSUV11` / `jDeployedSUV_productionReadyL11`: `sealSUV10` with
+  `sound := ks11`. Axioms: propext, Classical.choice, Quot.sound only.
+- Non-vacuity: RedGk RedCm's (RedXm's); RedG9k / RedK11 RedG9's; FinSl11 FinSl10's (admRunS, control at 2^100).
+- No new probability bound; per adversary `(52,347,025·qa + 7,461,525,369)·2^-128 ≤ εJ_d111 qa` (RedCm). No finding.
+
+### Remaining binders of `sealSUV11` (each lane item a family over `(qa, A)`, `1 ≤ qa < 2^100`, `A.Bounded qa`)
+- window lane (J7): `csL`, `skL`, `OR` (to be discharged by J7's ksJ7W twin at ks11: copy twins hTfOk_L / hTbOk_L
+  at gTLG, hgb_L / hdis_S, BatRwS fields, BatWF, BatCvF; leaves `hTl`);
+- position lane: `hB`, `hBi` at `gBKS A` (blockHeads with an sH argument; requested from Sol);
+- census lane (J7b): `hcLaterF` (BlkFactsSR at gTLG); `hcMF`, `hcLkF`, `hcScF`, `hcRelF` (SBMhK / SBLkH /
+  SBFfS producers; their `hw` inputs are now `RedGk.hwM_K / hwLk_K / hwSc_K / hwRel_K`, `hXw` by `Or.inr`);
+- privacy lane: `W`;
+- public (`FinSl10.pubSatAdm`, unchanged): hdom hWeights hIn hOut hPV hVV hEF hPv hnI h0 hio hRValid hPins, sizes,
+  hp hU hbij hK hR; free data sJ0 b0 o0 s0 nI dBase rJ tJ rB tB geom. Adversary budget: inside ksSUV_ofM.
+
+## Plan for the next session (replaces the session-58 plan)
+1. Assemble `hcMF` and `hcLkF` at ks11's objects: `SBMhK.hcM_SE2H` with `Wd := wdB gSF (gBKS A gT) hiSJ`,
+   `chs := chsW Wd`, `st := stT ..`, `hw := RedGk.hwM_K .. rfl`, `Xw := XwM XwFin (xMS .. b4F)`, `hXw := Or.inr`,
+   `hmsX := rfl` (msXS), `hr := RedCm.hrS`; drop hcMF's FreshHitQ / NoCollL antecedents. Same for `SBLkH.hcLk_SE2H`
+   with `hwLk_K`. Check the run `AsmInst.runP (aProj s0 A) vOCSE2` against `ApSE2` through `apSE2_run`, not `rfl`.
+2. Plug J7's ksJ7W twin, the position lane's hB / hBi twins and J7b's hcLaterF / hcScF / hcRelF as they are gated.
+
+## Session 60 (the coordinator's order: merge J7b; `hcMF`, `hcLkF`, `hcScF`, `hcRelF` at `ksJ7WPL`'s objects; `ks12` / `sealSUV12`)
+
+Merged: `claude/seal-j7b` @ `21383b0a7` (fast-forward; it contains `claude/seal-j7` @ `44209289a`). `lake build
+ZK60Formal` on the merged tree: OK (5691 jobs).
+
+### Gated sred-g117: `RedK12.lean`, `FinSl12.lean` (items 1-3)
+PASSED (2345 source modules; AXIOMS OK 2261 / 65450; NONVACUITY OK 1528; out SHA-256 `32ecb593cb9b81a5…`),
+commit `8223e97e2`, root import `f03d2cada` (root `ZK60Formal` built after the gate: 5693 jobs, OK).
+- `RedK12.ks12` / `ksSUV12`: `SBKlP.ksJ7WPL` with the four block window fields discharged, for every `(qa, A)`, at
+  `ksJ7WPL`'s own objects (window family `wdB gSF (gBKS A gT) hiSJ`, `gT := BatHcG.gTLG .. csLB skLB (gBKS A)`, listing
+  `chsW`, forest starts `stT`, final pass `vOCSE2`, window prover `ApSE2`, adversary `aProj s0 A`); `Wd`, `chs`, `sk`,
+  `εmax`, `Xw` are left to unification with the field types (no new binder):
+  - `hcMF := SBMhK.hcM_SE2H` at S's block instance (`b4SSw .. jcsEv xJB rdS .. RmS msXS ..`), `hr := RedCm.hrS`,
+    `hhf := hhf_of_pinS`, `hd0 := SBHs2.d0F_hd0 b0`, `hmsX` by `rfl`, `hw := RedGk.hwM_K (gB := gBKS A) (hkw := rfl)
+    (hsM := rfl) (gT := gTLG ..)`, `hXw := RedXm.XwM_m _ (RedCm.xMS .. b4F)` (the field's side family `XwM XwFin xMS`);
+  - `hcLkF := SBLkH.hcLk_SE2H` with `hw := RedGk.hwLk_K .. (hsL := rfl)`, `hcard := RedGs.hcardS hK`,
+    `hρA := BatRS.jcRJS_hρA .. 7 76 524150 256 le_rfl`, `hVA := BatRS.jcRJS_hVA ..` (`rdS`'s role data);
+  - `hcScF := SBFfS.hcSc_SE` at `P := aProj s0 A`, `Ap := ApSE2 ..`, `fk := fOutT o0 ·`, S's window objects, `RedGs.oS`,
+    `RedHk.ZhS/sHS/eIS`, `hoff/hWr` (`RedGs`), `hw := RedGk.hwSc_K .. (hsSc := rfl)`, `hrun/hlog := SWIoE.hrun_SE2/
+    hlog_SE2` (the window log EXTENDS block `k`'s: a prefix fact), `hok := RedHk.hokS`, `hlin := SBPo3.hlinS`, `hio`;
+  - `hcRelF := SBFfS.hcRel_SE` likewise with `hw := RedGk.hwRel_K .. (hsRel := rfl)`, `hrun/hlog :=
+    SBMfS.hrunM_SE2/hlogM_SE2` (prefix), `hok := RedHk.hokS`, `hρA/hVA`, `hlin`.
+  The fields' `¬ FreshHitQ` / `NoCollL` antecedents are not used by any of the four producers (each concludes from
+  `RunAcc` and the block event), so they are ignored, not carried as binders. The window prover: every producer is
+  stated at `OpnOutE2.ApSE2`, a reducible `abbrev` for `runP (aProj s0 A) (vOCSE2 ..)` with exactly the field's
+  arguments, so the field's `AsmInst.runP (aProj s0 A) vOCSE2` is that term itself (no comparison of two different
+  computations, no `rfl` across runs; `apSE2_run` was not needed). Elaboration: 3 s, 4.3 GiB.
+- `FinSl12.sealSUV12` / `jDeployedSUV_productionReadyL12`: `sealSUV11`'s shape with `sound := RedK12.ks12`.
+  Axioms: propext, Classical.choice, Quot.sound only.
+- Non-vacuity: RedK12 SBKlP's (SBKr's); FinSl12 FinSl10's (admRunS, control at 2^100).
+- No new probability bound. No finding.
+
+### The binder list of `sealSUV12` (exact, from the elaborated type), by owner
+`Hdr PB Θ Lq hL20 R cfg hp K [Field K] [Fintype K] [DecidableEq K] [Algebra GF K] hL64 h64 U hU hbij hK sJ0 b0 o0 s0
+nI hR geom hdom hWeights hIn hOut dBase rJ tJ rB tB hPV hVV hEF hPv hnI h0 hio hF hRValid hPins W`.
+- census lane (J7b): `hF : ∀ qa A, 1 ≤ qa → qa < 2^100 → A.Bounded qa → ∀ k, SBKlP.BlkFactsSG .. (SBKr.xFB cfg)
+  (SBKr.J0B ..) .. (SBKr.tsLB ..) (RedK11.gBKS .. A) k` (the only remaining proof input of the soundness part);
+- privacy lane: `W : JDeployedDagFSSaltWitnessS Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB`;
+- public (jointly satisfiable at one run by `FinSl10.pubSatAdm`, which covers `hRValid` and `hPins`): the sizes
+  `hL20 hL64 h64`, `hR hRValid hWeights hIn hOut hPins hp hdom hPV hVV hEF hPv hio h0 hnI`, the field `K U hU hbij hK`;
+  free data `Hdr PB Θ cfg sJ0 b0 o0 s0 nI geom dBase rJ tJ rB tB`.
+- Gone since `sealSUV11`: `csL skL OR hB hBi hcLaterF` (the window lane and the census lane, through `ksJ7WPL`) and
+  `hcMF hcScF hcRelF hcLkF` (this session).
+- The bound is unchanged: the type is `ProductionReadyL .. εcTarget εJ_d111 εsTarget εzkTarget`, soundness through
+  `RedXm.ksSUV_ofM`; per adversary `(52,347,025·qa + 7,461,525,369)·2^-128 ≤ εJ_d111 qa` (`RedCm`), NOT FOR VICTOR.
+
+## Plan for the next session (replaces the session-59 plan)
+1. When the census lane gates the provider `hF` (`∀ qa A .. k, SBKlP.BlkFactsSG .. (gBKS A) k`), plug it into
+   `FinSl12.sealSUV12` in a new file (`FinSl13`), leaving only the public premises and `W`; check the provider's own
+   premises at the final instance (prefix facts, every adversary) before plugging.
+2. With the privacy lane's `W` construction, close the seal at `FinSl10.pubSatAdm`'s run.

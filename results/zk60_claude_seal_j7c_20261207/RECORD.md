@@ -1261,3 +1261,101 @@ not quantified over unpinned values.
    operations (`jcOpsN (nB j) tM (jTowerOps …)`: trp_opsP). Compose with `trp_bind`; the `prj`/`blkOCJT` wrapper by
    `TwTerm.prj_jcBlkOCT` (as in `SWRepA.hne_JT`).
 2. `hS hSi hB hBi hBT` once the reduction lane posts the gS/gB pins (window heads `<+: rHdR (ropsS …)` at `vOCSE`).
+
+## Session 25
+
+Merged at start: `claude/seal-red` @ `a8f1b15a3` (RedGs, RedD7, RedPn, RedFx, SBOk and their dependencies), `claude/seal-j7`
+@ `fe82c19b1` (BatXIn), later `claude/seal-j7b` @ `cd7877e39` (SBFa, SBPe, SBWb); no conflict; no existing Lean file
+changed (root import lines only).
+
+### FINDING J7c-fn1 (posted to the coordinator; against my own gated FnS / posFn_S / posFn_SD)
+
+`SWRepB.FnS` asks `SWRepA.AqAP` for EVERY block that ran. When a block's bind is not reached or refuses (cap, tower
+wire decode refused, refused draw), `ancF G j = plnF G j = []`, and `FSChain.chainOC [] = ask C.start`: AqAP then
+demands the anchor and plan roots' START queries in `adv log ++ vOCS log`, which an adversary can avoid (no bind ever
+reaches the anchor). So `hFn` (and `hBlkS`, which implies it) is unsatisfiable at such A: `soundSUV7` cannot be
+instantiated for every A. Consumers use only the non-empty case (`ancS_q`, `plnS_q`). Recommended option (a): guarded
+`AqAPg` (each clause only for a non-empty listing), `FnS2`, twins `posFn_S2`, `posFn_SD2`, `othS2g`, `dry5g_badSUV` in
+this lane's files; the reduction lane re-points on `dry5g_badSUV`. Awaiting the ruling.
+
+### Second observation (not a finding): the terminal part at S
+
+S's pass runs `blkOCJT (auLeaf lrV2OC.oc) …`: its terminal part is the twin `jcTermOCHT au …`, whose projection is
+`jcTermOCH` only at `jcAuthOC` (`TwTerm.prj_jcTermOCHT`). So `TermPos.TailPos` and `SWAnL.term_posOK_lst` do not apply
+to S's block; this session's `SWBkT.termT_posOK` is the twin at any `au`, with the tail's `PosOK` named `TailPosT`.
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `4da69d94b` (root `8a4815504`) | `SWBkT` | sj7c-g59 PASSED (2,186 source modules; AXIOMS OK 2,102 / 63,713; NONVACUITY OK 1,369; also built root `0733c6374`) | `4b2e5d5d13f56b88145362e74886c0ba288318a307d0a5b55e554cb76268d5c2` |
+| `44eda28ca` (root `c0488353c`) | `SWBkS` | sj7c-g60 PASSED (2,187 source modules; AXIOMS OK 2,103 / 63,717; NONVACUITY OK 1,370; also built root `8a4815504`) | `36edc1c3780d7581d86b08668d8b1c6bb62f5374f6ea92667cda7187de207515` |
+
+1. `SWBkT` (generic, fix-independent): `opItems_pfx_app`, `trp_opsN`, `trp_srcS`, **`blk_trpT`** (one block of the
+   recording pass on the run chain: from `AtP` at its start to `AtP` after its operations plus a monotone `Aq` supplied
+   by the terminal part; premises the two caps at the run's values, the block's operations a prefix of the listed
+   items, and the terminal premise `hT`), **`prj_termT_eq`**, **`TailPosT`**, **`termT_posOK`** (`SWTmG.jcTermOCH_posOKG`'s
+   twin for `prj (jcTermOCHT au …)` at any `au`, the tower tail's `PosOK` named).
+2. `SWBkS` (at S): `blk_val` (the block's value at the run's `tmA` values), **`capsBlkS`** (both caps at S on every
+   decoded frame, from `SBHs2.blkS_count` and `nBS_c`; `blk_trpT`'s `hcap1` / `hcap2`).
+
+No premise carries a conclusion. One finding (J7c-fn1, above). Constant unchanged.
+
+## Plan for the next session
+
+1. Act on the ruling on J7c-fn1 (option (a): `AqAPg`, `FnS2`, `posFn_S2`, `posFn_SD2`, `othS2g`, `dry5g_badSUV`).
+2. `TailPosT` at S: a first-rung `RecW` for `jcFirstReplayOCT (auLeaf lrV2OC.oc)` (J7b's `SBFa` framework; `recW_chT`
+   for the later chain), so the tail's `Ks` log is the fresh start's plus the replay of its record; identify block `j`'s
+   tail record with `hTSE2 G j`'s record (`RungLogJ.jcBlkOCT_term`, `recOC_cases`), items by `RunHd.heads_items` with
+   `hfitT_SE2`, the cut by `RDTw.vOCS_towLen_NRS`; then `PosOK` on the tower root.
+3. The S assembly of `hBlkS`: `blk_trpT` at `blkOCJT (auLeaf …)` (unfold), `capsBlkS` from `PathF`, `hl` from `BlkP`'s
+   prefix and `blk_val`, `hT` from `termT_posOK` (`hdec` from `KeyTailS`/`KeyFrS` keys, `hs`/`hpre` from `AtP`, `hpfx1`/
+   `hpfx2` from `hl` and `GBlkS.tower_split`, anchor/plan listings by `ancP_path`/`plnP_path`, `anc_pfx`/`ctx_pfx`) and
+   `Aq` from `RungChJ.jcBindBlockOC_chains` / `jcContextOC_chain` and `RungLogJ.jcTermOCHT_sub` (non-empty listings).
+4. Item 2 (`hS hSi hB hBi hBT` at `gSF` / `gBF`): the four stage windows' heads (`SWDry.gSS`), the block family's
+   (`BatWX.gBJSS`, IO window `wIOS`); `hBT` concerns J7's `gT`, so it is stated from J7's tower-window head fact.
+
+## Session 26
+
+Merged at start: `claude/seal-j7` @ `a6be7cad3` (contains `claude/seal-red` @ `777305035`: FinD111, RedKs, RedHk, RedD8,
+FinSeal; `claude/seal-j7b` @ `9f6fd1c07`; `claude/seal-j8` @ `0704157a0`); no conflict; no existing Lean file changed
+(root import lines only).
+
+### Gated
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `7b113e6b2` (root `88ea08748`) | `SWFnA`, `SWFnB` | sj7c-g61 PASSED (2,199 source modules; AXIOMS OK 2,115 / 63,908; NONVACUITY OK 1,382; also built root `c0488353c`) | `afae32866d5303a476604f140516cca2394b610f0652f7e84d8e3d9605863a8b` |
+| `c3a9f9672` (root `40f06e61b`) | `SWTlA`, `SWTlS` | sj7c-g62 PASSED (2,201 source modules; AXIOMS OK 2,117 / 63,933; NONVACUITY OK 1,384; also built root `88ea08748`) | `42fac8e4492f2b71beea69f0d8785765f5d374c765fab007b7a43aff9d548f52` |
+
+1. **Ruling J7c-fn1 (a): done.** `SWFnA`: **`AqAPg`** (each anchor / plan clause only when its listing is non-empty),
+   `aqAPg_mono`, `aqAPg_of`, **`aqAPg_nil`**, `ancQ_of_fng`, `plnQ_of_fng`; at S **`FnS2`** (`FnS` at `AqAPg`), `fnS2_of`,
+   **`fnS2_nil`** (FnS2 at every log when every block's listings are empty: the adversary of the finding), `ancS2_q`,
+   `plnS2_q`, **`othS2g`**, **`dry5g_badSUV`** (same binders and order as `dry5_badSUV`; only `hFn`'s type changes).
+   `SWFnB`: **`posFn_S2`**, **`posFn_SD2`** (`hBlkS` at `AqAPg`). Interface posted on the log.
+2. **`TailPosT` at S: done up to the record's listing.** `SWTlA` (generic): **`RecF`** (a record faithful from its own
+   fresh start: refused with nothing keyed and the empty record, or the `Ks`-keyed log is the fresh start's log then the
+   record's replay from the fresh transcript), `recF_none`, `recF_oGuard`, `jcNewOC_key`, `recF_key`, **`recF_bind`**,
+   `recF_oBind`, `recF_new`, `recF_t0`; `recW_chFp2`, `allQ_oldCols`; **`recF_firstT`** (the recording first rung
+   `jcFirstReplayOCT`, every run), **`recF_tailT`** (the tower tail: first rung, then J7b's `SBFa.recW_chT`);
+   **`posOK_recF`**, **`tailPosT_of`**. `SWTlS` (at S): `roleK_ne_open`, **`auK_S`** (`AuK (KsT cfg.key
+   cfg.P₀.blockKey) (auLeaf lrV2OC.oc) tags` at S's tower tags, from `KeyTailS.hauS`, `twK_ne_key` and the pinned keys),
+   **`tailPosT_S`** (`TailPosT` at `stT`, `auLeaf lrV2OC.oc`, `(cfg.pubAt sJ).tags`, `jCfgV2 ..`, `firstOCTA lrV2OC
+   (cfg.pubAt s)`; S's first rung IS `jcFirstReplayOCT` by definition).
+   - Remaining premise `hlist`: at every decoded tower wire `d` and accepted bind `r`, `(JRootT.tower, hdsT) ∈ rep` with
+     the tail's record's items a prefix of `hdsT`'s. To discharge in the `hBlkS` assembly with `hdsT := hTSE2 G j`:
+     the record list's entry `j` is the tail's record (`VSingTR.vOCJsTG_rec`, `RungLogJ.inPre_cases` / `recOC_cases`
+     on the path, `jcBlkOCT_term`, `prj_termT_eq` with the cap), then `RunHd.heads_items` with `SWTwS.hparT_SE2` /
+     `hfitT_SE2` and no cut (`RDTw.vOCS_towLen_NRS`).
+
+No premise carries a conclusion. No finding. Constant unchanged.
+
+## Plan for the next session
+
+1. `hlist` at S as above (a lemma `recJ_tail`: on the path at block `j`, with decode `d` and bind `r` at the block's
+   `tmA` values, `((vOCS ..).run G).2.getD j [] = ((tailT ..).run G).2`), then `TailPosT` at S's actual block values.
+2. The S assembly of `hBlkS` (`SWPosF.BlkP` at `AqAPg`): `SWBkT.blk_trpT` at `blkOCJT (auLeaf ..)`, `SWBkS.capsBlkS`,
+   `hl` from BlkP's prefix and `blk_val`, `hT` from `termT_posOK` + `tailPosT_S` (+ `hdec`, anchor / plan listings via
+   `ancP_path` / `plnP_path`), the guarded `Aq` from `RungChJ.jcBindBlockOC_chains` / `jcContextOC_chain` and
+   `RungLogJ.jcTermOCHT_sub` (a non-empty listing means the bind accepted).
+3. `hS hSi hB hBi hBT` at `RedGs.gSF` / `gBF` (J7's tower-window head fact for `hBT`).
