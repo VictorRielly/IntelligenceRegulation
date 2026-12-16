@@ -52,15 +52,35 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   `CodeFsAt.ofSlotAcc`, `SegPub`, `SegPub.ofCode`, `SegPub.idle`, `SegInp`, `SegInp.idle`, `segL2`, `segL2_view`
   (rfl), `segIdle`, `segPick` (`_pos`, `_neg`), `d2Fam`, `d2A` (exact `ZkSDAsm.dPartA_of` `D2` type).
 
+- szkd2-g2 PASSED: `ZkSD2Code.lean` (246 L); 2445 sources, AXIOMS OK 2361 modules / 70418 decls standard 3,
+  NONVACUITY OK 1628. Interfaces: `slotKindOf`, `specBP` (`_kind`, `_slotShape`), `shdSegHosts_lt`, `specDfs`
+  (`_hosted`), `specTerms`, `specFs` (`_terms`), `CodeFsAt.spec` (`_fs`), `slotC_toK_ne_zero`, `SegPub.spec`
+  (`_P`: `mPub256 s (specFs s ν cs rhos) θ rs idx`). The block `α` guard: `BlkTabBridgeJ.blkU1AlphaBad_false_of_tab`
+  turns the code check `jBlkTabBad = false` into the legacy guard the block arithmetic carries.
+
 ## Plan for the rest
 
-1. `ZkSD2Code.lean` (drafted): geometry carrier `specBP`, `specDfs`, `specFs`, `CodeFsAt.spec`, `SegPub.spec`.
-2. Readers: positions of `cs`, `rhos`, `θ`, `rs`, `idx` per segment in the fixed schedule (`jIncSchedGen`,
-   `jBlkFixedProgGen`, `jOutcFixedProgGen` slot loops: draws, `pb-slot`, `c`, `pb-scalar`, rounds; mask opener:
-   `θ`, `q'`, `2S+2` coefficients, prox, 256 indices); `good` = the code-checked conditions above, shown implied
-   by `jAccepts` (refusal lane).
-3. Input half per segment kind (IN-C, block, OUT-C): `f` from J's installed slot polynomial, `hf`/`hstd`/`hsumH`
-   from the JHonest slot arithmetic under `good`, `T`/`hterm` from the sumcheck terminal identity at the claims
-   read off `D1.view`.
-4. Hand to the decomposition lane: `segL2_view`, `SegPub.spec_P`, and the fact that `P` depends on the functionals
-   only through their terms' `toK` values.
+1. DONE (szkd2-g2, see below): `ZkSD2Code.lean`: geometry carrier `specBP`, `specDfs`, `specFs`, `CodeFsAt.spec`,
+   `SegPub.spec` (public half from drawn `cs`, `rhos`, `θ`, `rs`, `idx` alone).
+2. Readers (`ZkSD2Rd`, est. 200-300 L). Every draw at answer position `p` is `challengeFp2Of (v p)` (as in
+   `B1StageProg.jIncAMHeadSliceSpecJ`). Positions: IN-C head draws `ch` at `jInBase + 4 + jIncAMHeadLen .. + 15`
+   (the `incCtx` input); IN-C slots at `b2 = jInBase + 4 + jIncAMHeadLen + treePtLen H + 3`, slot `t`'s block at
+   `b2 + slotsFixedLen jIncP0 0 t` (`slotsFixedSched jIncP0 0 4`), its `c` at `+ draws t + 1`, its round
+   challenges at `+ draws t + 3 + 2r + 1` (the precedent's `bjOf`, `ch0Of`, `rhoFullOf`); the mask opener
+   (`openMAHFixedProg` -> `zkBMaskFixedSched S`): `θ` at its base, `rs` at `+ 2 + j` (`2S + 2` of them), the `256`
+   indices from `idxsOf 12 v (base + 13)` (precedent `incU1MoBase`). Blocks: `jBlkBase + k * jBlkLen` with
+   `jBlkFixedProgGen`'s slot / mask bases; OUT-C: `jOutBase` with `jOutcFixedProgGen`'s. `good W v` := every
+   slot `c` not zero, every extension challenge not in `{0, 1}`, `incAlphaBad`/`outcAlphaBad`/`jBlkTabBad` false;
+   the refusal lane shows `¬ good → ¬ jAccepts` (v-only).
+3. Input half per kind (`ZkSD2In*`, est. 900-1,400 L): `f e ω₁ t` := `ConcreteSlots.slotPolynomial` (J's installed
+   slot polynomial, unmasked) at the segment's params, the claim reader of the input's tables built with the
+   Level-1 coins `ω₁`, the selected lane's plane and pair (joint site masks from `ω₁`), the slot definition
+   `define` returns at the drawn history; cast to `n t + 1` variables. `hf`, `hstd`: `IncSlotsJ.inc_legacy_facts`,
+   `OutcSlotsJ` (`outc_sa_maskArith`), `BlkSlotsJ` (`blk_sa_maskArith`) at `good`; `hsumH`: `SlotKindsJ`
+   (`host_maskArith`), `BlkHostJ`. `T t v₁` := `df.poly (tabVals .. (claims read off v₁))`: endpoint claims from
+   `v₁.1` (Sol's endpoint view: `te`, `inAH`, `outAH`), joint terminals `v₁.2.1.2.1 : Fin sites → K`, block
+   compact terminals `(v₁.2.2 k).2.1 : Fin blkTowerSites → K`; `hterm` is the sumcheck terminal identity at
+   `x = ρ` (precedent `incU1SlotPolyK_at_vecK_eq_fromView`), needing the view-claim facts of the endpoint data
+   (`hClaimVecOfView`-style) and the tower censuses' terminal facts.
+4. Hand to the decomposition lane: `segL2_view`, `SegPub.spec_P`, and that `mPub256` reads the functionals only
+   through their terms' `toK` values (to be stated).
