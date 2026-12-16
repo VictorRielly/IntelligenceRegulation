@@ -1,4 +1,4 @@
-# ZK-D lane record (piece [D]: D1 tower fields and D2), sessions 1-2
+# ZK-D lane record (piece [D]: D1 tower fields and D2), sessions 1-5
 
 Branch `claude/seal-zkd` (from `claude/seal-zk`, which already contains `astra/seal-params` through `f7705c1eb`).
 Gate prefix `szkd`. Owned files: `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/ZkSD*.lean`, this record, untracked
@@ -235,3 +235,57 @@ jointMsgOf_length ..`, where `v' W v := fun i => v (Fin.cast (B.hk W).symm i)` (
 4. **`TowSide` at S**: `TowSide.ofReaders R bdOf Bk` with the joint readers above and `Bk := BlkCensus.pick (good) actB`;
    type `ZkSDAsm.TowSide (fun W => Fin (B.FM W).k → Dig) (AdmissibleFor R)` exactly.
 5. D2 stays with the D2 lane.
+
+
+## Session 5
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g9 | `JPrivacy/ZkSDSelAt.lean` | 307 | **plan item 1**: `selectedPrivate_shapeEq`, `tabOf_shapeEq` (shape-equal tables select the same private table), `selRhoAt_congr` / `selEsAt_congr` / `slotDr_congr` (shape fields only), `inSel_congr`, `blkSel_congr`, `outDf_congr`, `outSel_eq` (normal form), **`outSel_congr`** (from `B1ShapeIndep.OutcBpShapeEq`), **`siteSel_congr`**, **`selOf_verdict`** (at EVERY verdict the deployed configuration's site map is `selOf`: `shieldConfigR_verdict_eq` via `open private`, `outcBp_verdict_shapeEq`), **`selOf_at`** (every admissible input); `take_site`, **`step_site`** (an accepted selected step is at its site index: `Stage.site stage lane = some cur.pairs.next`; it checked `tabOf lane df` on `sourcePlane prepared cur.pairs.next` with `selRhoAt` / `selEsAt`) |
+| szkd-g9 | `JPrivacy/ZkSDBSite.lean` | 305 | block census, site part: `dataParts`, `reCoef`, `dataSum`; `partVal_data`, `sum_partVal_data`, `balSum_data` (data parts read only data words); **`oneSite_reCoef`** (an accepted site claim's mask coefficient is canonical and NOT zero: the code's `oneSite` guard `re.coef ≠ 0`); **`site_compact`** (an accepted site claim's terms read `dataSum + cm · fp2 U mm` on a packed source whose pair at the claim's ordinal is `mm`); `dataC`, `pairsOf` / `pairsOf_at` (pair at ordinal `os[i]` is site `i`'s), **`packSource_some`**; `mapM_getElem`, `ordOf`, `ords`, **`siteClaims_at`** |
+| szkd-g9 | `JPrivacy/ZkSDBCen.lean` | 583 | **the block census** from a block selection `BlkSel` (`ac`, `hc`, `bal`: the arguments of `mapShieldClaims`): `srcOf`, **`tA S` / `tH S`** (the term readers for `blkDrawsAt`, as functions of the selection), `BlkSelOk` (the deployed `srcOk`), `site_ok`, **`cmOf_ne`** (`hcm`, no premise beyond `BlkSelOk`), `wordsA` / `wordsH` / `buildU` (packed A / H words of any input data, the 155 pairs at their ordinals, the filler), `batch_fit`, `site_val`, `bal_val`, **`blk_claim`** (the block tower claim at `blkDrawsAt k u b (tA S) (tH S)` is `Σ_i batW_i · compactTerminal U 1 (cm i) (eval d i) (m i)` for EVERY data, pair vector and fill, given `hBal`), **`blkCensusOf k u b S hS dA dH hBal : BlkCensus Dt (astBlkRung (blkDrawsAt k u b (tA S) (tH S))) (astBlkTail ..)`** |
+
+### Findings and audit notes (session 5)
+
+* `hcm` follows from a code check with no premise: the deployed block source map (`BlockSources.oneSite`, inside
+  `mapShieldClaims`, which the deployed block refuses on: `jBlkAssemble`'s `srcOk`) guards `re.coef ≠ 0` with
+  `re.coef` canonical; the census's `cm i` IS that coefficient, so `cm i ≠ 0` in `shdP_K`. NO FINDING. (The slot's
+  `maskCoef` route is not needed.)
+* `cd := 1`: the census carries the data reading `eval d i` with the slot's `cd` folded in (the claim's data parts
+  already carry the coefficient `κ·cd`); the hiding lemma needs only `cm ≠ 0`, and the view's compact terminal is the
+  same number (`cd·b + cm·pair`).
+* Consume-once is a code check: `siteClaims` refuses unless the ordinals are duplicate-free and one per layout site,
+  so `pairsOf` places each census pair at exactly one ordinal.
+* `hBal` is the ONLY input-dependent premise of the block census: the balance's point-free reading on the input's H
+  data is `0`. At S it comes from `BlkBalTrueJ.hBal_fromAdmissible` (any `(β, γ, α)`) at `P := dInstStatic cfg
+  (verdictOf x)` (`dSampleStatic` IS `ShieldSample.fromAdmissible` at that `P`), with the one-sided bridges
+  `((cfgAlgs P).middle k).P.logupSumClaim = logupSumW16 c0` and `ClaimsRJ.jPkR_logupJ` (rule-lr side), never a v1 /
+  rule-lr defeq; `balSum` on `dataC` words equals `balSum` on the sample's words through `toGF` (pointwise, any
+  data length).
+* Kernel hazards met (both avoided): a defeq check between two OUT-C configurations' `bp` (`rfl` for `loopHist V₂.bp
+  .. = loopHist V₁.bp ..`) hit kernel deep recursion; go through generic normal forms (`∀ P, loopHist P .. = ⟨..⟩`).
+  Unifying a structure field with `dataC ..` (a `List.ofFn` over 37M words) hit maximum recursion; `rw` to the
+  structure literal, `refine` with `?_` holes, `dsimp only`, then `exact`.
+
+Gate szkd-g9: zk lean PASSED (names OK, NONVACUITY OK, AXIOMS OK, J4 / J5 OK); proof `5c8936d13`, root `c08cc6fb5`.
+
+## Plan for the rest (session 5 update, in order)
+
+1. **Block selection reader at S** `blkSelOf cfg hx0 v k : ZkSDBCen.BlkSel`, from the answers (as `selOf`): fold the
+   23 slots of block `k` with `slotClaims (atLog P e) (selRhoAt ..) (selEsAt ..) 0 (loopDf ..).tabs` (zero values),
+   `bal := ((shieldConfigR lrV2 P).middle k).logupSumClaim`. Then (a) the run's `cur'.acc.claims` agree with it up to
+   values (parts equal, values canonical) at every admissible input: per step `acc' = slotAcc ..`
+   (`B1WireDet.slotProveFixedProg_res_some_det` / `HonestShieldZKTraceExtract.slotProveFixedProg_res_some`); (b)
+   `oneSite` / `siteClaims` / `mapShieldClaims` read only parts and value canonicity, so `BlkSelOk (blkSelOf ..)`
+   follows from the accepted run's `srcOk` (`jBlkAssemble`), from `jAccepts` through the block decomposition of
+   `ZkSDSelMap.jBlkGen_sel`.
+2. **Data readers and `hBal` at S**: `dA d := ((dSampleStatic .. ⟨d⟩ cs₀).middle k).a.data`, `dH d := (( .. ).middle
+   k).h (blkBga ..).data`; `hBal` as in the audit note above.
+3. **`TowSide` at S**: `TowSide.ofReaders R bdOf Bk` with the joint readers (session-4 note), `bdOf W v k :=
+   blkDrawsAt k (extend v') (blkBase k) (tA S) (tH S)` at `S := blkSelOf .. v' k`, `Bk := BlkCensus.pick (jAccepts ..
+   v') (fun h => blkCensusOf k (extend v') (blkBase k) S (hOk h) dA dH hBal)`, `good := jAccepts` through the
+   `BPartA.hk` cast; check against `ZkSDAsm.TowSide (fun W => Fin (B.FM W).k → Dig) (AdmissibleFor R)`; post TOWER
+   SIDE READY.
+4. For `hdecomp_some` (not this lane's TowSide, recorded for the assembler): `selOf_at` and `step_site` give the run's
+   joint terminal at site `i` as `selTerm (selOf ..) (planeOf (jointMsgOf ..) i)`; the block terminals need the run's
+   claims = `blkSelOf`'s up to values (item 1a) and `site_compact` at the run's actual pairs.
