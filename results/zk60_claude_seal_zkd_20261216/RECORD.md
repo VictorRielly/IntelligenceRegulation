@@ -175,3 +175,23 @@ weight table `w` then follows (`jTerms Sel`), with no reference input needed for
    `eval` the A / H claim evaluations, the balance claim adding `0` on every input: needs the LogUp balance identity
    under the code-checked alpha guard), one-sided bridges only (no v1 / rule-lr defeq).
 4. `TowSide` at S: `TowSide.ofReaders` with `good W v := jAccepts .. v` (through `hk`), the readers, block side.
+
+### Session 3, second piece: `hSelAcc` at one owned slot (gate szkd-g6)
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g6 | `JPrivacy/ZkSDSelAcc.lean` | 252 | `selOk_of_check` (challenge check + `terminalFor` + `recordOf` + canonical record point -> `SelOk`), `jStTail_rec`, `pushAll_one`, **`post_selOk`** (accepted `ownedSlotPost` at `sel = some lane` -> `SelOk` of the checked table with the slot record's `rho` / `es`), `selRhoFullAt` / `selRhoAt` / `selEsAt` (the slot's sumcheck challenges at `b + draws + 3 + 2r + 1`, the same positions as the D2 lane's `slotRPos`), **`step_selOk`** (accepted `ownedSlotStepProg` step at a selected slot -> `∃ pT, SelOk (pT, selRhoAt .., selEsAt ..)`) |
+
+Coordinator's direction (after szkd-g5): discharge `hSelAcc` from the D2 lane's acceptance lemmas. Done at the slot
+level with NO premise beyond the accepted step: every `SelOk` clause is covered (challenge canonicity from
+`challengeFp2Of`, no `0` / `1` from `slotProveFixedProg`'s guard via `slotProveFixedProg_res_some`, owned round /
+point length / span fit from `terminalFor`, one slice / log bound from `recordOf`, canonical point from `censusPush`'s
+`SiteClaimOk`). The D2 branch was not merged (not needed: the same code facts are read directly).
+
+What is left for `hSelAcc` at S (posted): (a) the site-to-slot map: for each site `i`, the stage, the slot index and
+the step base `b_i` in the whole run (IN-C output slot = site 0, block `k` input / output slots = sites `2k + 1` /
+`2(k + 1)`, OUT-C input slot = site 53), with `jAccepts v` -> that step's result is `some` (the D2 lane's
+`ZkSD2Run.jAccepts_checks` / `chain_some` / `tail_some` give the accepted stages and loops; `ownedSlots_some`'s
+per-slot decomposition gives the step); (b) the table reader `pT_i v` (the existential `pT` of `step_selOk` made a
+function: `selectedPrivate lane 0` of the slot's definition at its draws and history), so `SelOf v i := (pT_i v,
+selRhoAt .. (b_i) s_i, selEsAt .. (b_i) s_i)`.
