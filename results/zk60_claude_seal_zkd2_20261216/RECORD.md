@@ -76,6 +76,57 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   `shdP_L2Spec`'s), `segRhos_length`, **`segChecks`**, **`segCs_ok`**, `segMaskBase`, `segTheta`, `segRs`, `segSq`,
   `segIdx`, `segPubAt` (`_P`), **`pubOfAcc`**).
 
+- szkd2-g5 (session 3) PASSED (2373 modules, NONVACUITY OK 1638): `ZkSD2Def.lean` (473 L). Commits `a77ff069c`
+  (proof) + `72959dda2` (root import), `git diff` empty. Interfaces: `slotDr`, `loopDr`, `loopHist`, **`DefOk`**,
+  `ownedSlotStep_def`, **`ownedSlots_def`**, `jIncGen_def`, `jBlkGen_def`, `jOutcGen_def` (at the configuration's OWN
+  parameters `C.input.bp (incCtx ..)`, `C.middle k`, `C.output.bp`, not the `StgSame` twins), **`jAccepts_defs`**
+  (`jAccepts .. v` gives `DefOk` at all `4 + 26·23 + 8` slots), `loopDf` / `loopDf_spec` (each slot's definition as a
+  function of `v`: `define` on the history of the earlier slots' v-read draws). NO FINDING: `define` success is a
+  consequence of `jAccepts`, and the history holds only draws.
+- szkd2-g6 (session 3) PASSED (2374 modules, NONVACUITY OK 1639), commits `073025483` + `d3d068432` (root import),
+  `git diff` empty: `ZkSD2InC.lean` (299 L; IN-C slot arithmetic at J's own parameters). The watch item is met by a
+  GENERIC bridge: `IncV.bp` carries the verifier's `maskVerify` / `pcsVerify` (so J's rule-`lr` IN-C slot parameters
+  are NOT equal to `shdVi`'s; a direct `rfl` timed out at whnf, as the hazard predicts). `withV B mv pv` replaces only
+  those two fields; `draws/define/slotD/slotN/stgPrivVals/slotPolyK/slotPolynomial_withV` (generic `rfl` / induction:
+  none reads them); `incV_bp_withV` (two `IncV`s with equal `pub`, `geo`, `blk` have equal `bp` up to `withV`; proved
+  by destructuring the records, no concrete record unfolded); one-sided normal forms `incVR_*_nf` / `incV_*_nf`;
+  `jIn_premises` (J's IN-C verifier has `shdVi`'s `pub`/`geo`/`blk` at the config pin `hEmbFold`). Generic over `V`:
+  **`v_unsel_facts`** (slots 0, 2, 3), **`v_slot1_facts`** (slot 1 at a plane with `PlaneIsEmb` + fit and a canonical
+  pair, via `inc_slot1_poly_eq` / `inc_slot1_arith` at the ghost randomness), `v_slotND` (= `shdP_L2Spec 0`).
+
+- szkd2-g7 (session 3) PASSED (2375 modules, NONVACUITY OK 1640), commits `992a00353` + `fe4529af4` (root import),
+  `git diff` empty: `ZkSD2BlkV.lean` (block bridge): `jNoLeg_withV` (generic), `covParamsW16R_withV`,
+  `shdU1_Pk0R_withV` (branch by branch, generic over the option values), **`jPkR_withV`**: `jPkR lr .. k =
+  withV (jNoLeg (shdU1_Pk0 .. k)) (maskFieldR lr tag 23) (pcsFieldR lr tag covRowsW16)`.
+
+## Plan for the rest (session 3, replaces the session-2 list)
+
+1. IN-C input half, remaining (next gate):
+   - `f e ω₁ t := ConcreteSlots.slotPolynomial (atLog Pj (elogJ t)) (incCsL tag Rp ed e.1 (jTeCoinsToEpx ω₁.1.1)
+     (jIncCoinsToRand dBase.input ω₁.1.2.1 l2₀).toR13 ch) (jIncSel t) plane pair t (loopDf ..)`, cast along `v_slotND`
+     (`indDegLE_cast`, `cubeSum_cast`), at `ch := incHeadCh .. (extend v) jInBase`, `C := shieldConfigR lrV2 P0`.
+     The tables read only Level-1 coins (`ω₁.1.1` token, `ω₁.1.2.1` IN-C A/H) and `dBase`; the Level-2 slot of
+     `jIncCoinsToRand` feeds only the `M` table: fix `l2₀`, and give the decomposition lane the lemma that the A/H/token
+     tables do not read it.
+   - slot 1's `plane := ConcreteSlots.scheduledPlane (ShieldSample.prepare traj pr) .inC` (`IncSelJ.planeIsEmb_prepare`
+     gives `PlaneIsEmb` + fit at the honest trajectory) and `pair` := the pair the live cursor takes at `(.inC, .output)`
+     from the prepared source: needs a reader of that pair from `(e, ω₁)` and `PairsCanon` of the source (`IncSelJ`).
+     AUDIT CHECK: `hf`/`hstd` quantify over EVERY `ω₁`, so `PairsCanon` must hold at every Level-1 coin (expected: the
+     pairs are built from `GF` words, so canonical by construction); if it does not, that is a FINDING.
+   - premises from the run: `hbad` (`jAccepts_checks`), `hdef` (`jAccepts_defs` + `loopDf_spec`, `Nat.zero_add`),
+     `hdrLen` (`slotDr` length), `hdrCan` (`challengeFp2Of_canon`), `hEmb` (`JConfigPinsS.hEmbFold`), `hP`/`hV`
+     (`hIn`, `JConfigPinsS.hV`), `hx` (the admissible input). IN-C has no host slot (`hsumH` vacuous by kind).
+2. Blocks: the `withV` bridge is `ZkSD2BlkV.jPkR_withV` (szkd2-g7); `(shieldConfigR lrV2 P).middle k` is
+   `jPkR lrV2 P.stageTag P.ioIn P.ioOut P.checkOpening P.statement k.val` by `rfl` (one-sided). At `ShieldU1Run R` the
+   `shdU1_Pk0` branch is `shdU1_blkParams .. Ly Pb` (the calibrated layer). The block loop's slot log is
+   `(C.middle k).endpointLogN` (check it is `14`, the legacy `pJ`'s `atLog .. 14`). Then `BlkSlotsJ.blk_priv_maskArith`'s degree part (private), `blk_sa_maskArith`
+   (standalone 3, 19, 20) under `shieldBad .. = false` -> `BlkTabBridgeJ.blkU1AlphaBad_false_of_tab`, hosts from
+   `SlotKindsJ.host_maskArith` / `BlkHostJ`; the selected block lanes (`Blk.selected k`) need the block plane bridge.
+3. OUT-C: `OutcSlotsJ.outc_sa_maskArith`, same `withV` route for `shdP_outcVR` (an `OutcV` twin: prove an `OutcV`
+   analogue of `incV_bp_withV`).
+4. `T`, `hterm` (largest): unchanged from session 2's item 3 (Sol's endpoint view, tower views, `withEp_view`).
+5. Assembly `d2A` at `good := jAccepts`: unchanged.
+
 ## Plan for the rest (session 2, replaces the list below it)
 
 1. DONE: derivation of the code-checked conditions from `jAccepts` (szkd2-g3).
