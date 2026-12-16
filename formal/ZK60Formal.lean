@@ -2347,3 +2347,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1DriveH
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1VerifyH
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolSealB1J
 import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DIndices
