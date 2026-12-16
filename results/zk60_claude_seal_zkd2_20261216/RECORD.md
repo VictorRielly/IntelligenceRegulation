@@ -147,6 +147,51 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   `OutcV.bp` does not read `bd`, `stageIndex`, `bVerify`), `jOutV_eq`, `outcVR_*_nf` / `outcV_*_nf`, **`jOut_bp_withV`**
   (`(shieldConfigR lrV2 P).output.bp = withV (shdVo P.stageTag P.statement P.weightsDigest P.outRow P.verdict).bp ..`),
   `jOut_bLogN` (= 14). No OUT-C `bp` defeq is asked. NO FINDING.
+- szkd2-g14 (session 6) PASSED (2380 modules, AXIOMS OK 70835 decls, NONVACUITY OK 1647), commits `cf70e36b5` (proof)
+  + `f58edd5c5` (root import), `git diff` empty: `ZkSD2OutF.lean` (segment 27, OUT-C input half). Generic over an
+  `OutcV` with the legacy public data (`vO_bp`, one-sided): `vO_slot0` (selected; `outc_slot0_poly_eq` on the ghost
+  boundary table), `vO_priv` (1, 3: cube sum `outcPrivSum`), `vO_slot2` / `vO_slot4` (hosts: draw 5 / draw 14 times
+  the hosted private sum), `vO_sa` (5, 6, 7); the guard `outcAlphaBad = false` gives `halphaNe` (`outcAlpha_ne_u8K`).
+  Objects: `outChU`, `outB0`, `outBp`, `outHistU`, `outDfU`, `outWit` (`outcWitness_of_adm R hOut e.1`, `outWit_v`:
+  `v = vd`), `outRndL1 = (drL1 ..).output`, `outAsgL1` (legacy `outcCsL`), `outPlaneL1`, `outPolyL1` (pair
+  `pairAt ω₁ .outC (jOutcSel t)`), `jOut_log`, `outV_premises`. **Check met, NO FINDING**: `νOut2Of u`, `νOut4Of u`
+  read draws 5 / 14 of slots 2 / 4 at the fixed schedule `cCfg.output.bp`; `outDr_fixed` (StgSame) shows J's draws sit
+  there at EVERY verdict. `outPolyL1_facts`; segment: `segP_27`, `outN_eq`, `outD_eq`, `out_kind_sa`, `out_kind_host`,
+  `out_hosts`, **`outFL1`**, **`outFL1_facts`** (hf, hstd), **`outFL1_hsumH`** (any `hc` with `hc.νOut₂ = νOut2Of u`,
+  `hc.νOut₄ = νOut4Of u`), **`out_premises_of_jAccepts`**.
+- szkd2-g15 (session 6) PASSED (2381 modules, AXIOMS OK 70843 decls, NONVACUITY OK 1648), commits `b865cf69c` (proof)
+  + `66360e651` (root import), `git diff` empty: `ZkSD2RdO.lean` (T/hterm first lemma, endpoints): `outcCsL_l2`, `incCsL_l2` (the legacy
+  readers do not read the Level-2 `M` coins, `rfl`), `outcCsL_stmt` (statement congruence by `subst`),
+  **`jOutAssign_run`**, **`jInAssign_run`** (J's run readers at `dSampleStatic .. x cs` = the input half's readers at
+  every `ω₁` with `ω₁.1 = cs.1.1.1`; IN-C off `.out`).
+- szkd2-g16 (session 6) PASSED (2382 modules, AXIOMS OK 70848 decls, NONVACUITY OK 1649), commits `464abbe44` (proof)
+  + `f4f7f05d2` (root import), `git diff` empty: `ZkSD2RdB.lean`: `blkRd_stmt` (generic, `subst`), **`jBlkAssign_run`**
+  (`jBlkAssign (dSampleStatic .. x cs) k hist c z = blkRdJ (blkW .. k) ((drL1 dBase l2₀ ω₁).block k)
+  ((drL1 dBase l2₀ ω₁).compact k) hist c z` at `ω₁ := jL1CoinsEquiv hJ hB cs.1.1`). NO FINDING.
+
+## Plan for the rest (session 6, replaces the session-5 list)
+
+1. DONE: input halves `f`, `hf`, `hstd`, `hsumH` of all 28 segments (IN-C g8, blocks g9-g12, OUT-C g14).
+   Segment fields: s = 0: `incFL1` (`l2₀ : SegL2Coins .. (shdP_L2Spec 0)`, pass `l2₀ 0` of the full one); s = k + 1:
+   `blkFL1`; s = 27: `outFL1`. Premises: `inc_premises_of_jAccepts`, `blk_premises_of_jAccepts`,
+   `out_premises_of_jAccepts`.
+2. T/hterm, readers at the run (first lemma): endpoints DONE (g15); blocks DONE (g16, `ZkSD2RdB`: `blkRd_stmt`,
+   `jBlkAssign_run` at `ω₁ := jL1CoinsEquiv hJ hB cs.1.1`: a block sample's reader reads only the logical `A`/`H`
+   words, i.e. table data plus the compact pair / unused words (Level-1 coins in both draws), never `aPads`/`hPads`
+   (source pads), `aSalt`/`hSalt` (tower salts), the tower coins or `M`; the closing `rfl` checks in seconds). Still
+   open for the decomposition:
+   the run's plane and pairs = `srcL1 (incTraj ..) ω₁` up to the statement (`subst`-congruence as `outcCsL_stmt`), and
+   the cursor's take at each selected lane = `pairAt ω₁` (IN-C: `incPair_take`; blocks / OUT-C: a take lemma at the
+   cursor's site index, `SiteOutCurJ` / `BlkIoWireJ`).
+3. T/hterm proper: `T t v₁ := df.poly (tabVals (claims read off v₁))` at `x = ρ t`, `df` read from `v` (`loopDf`);
+   identity `slotPolynomial .. (ρ t) = df.poly (tabVals (reader at the ρ-points))` (precedent
+   `slotPolyK_at_vecK_eq_fromView`, HonestShieldZKProgHelpers); then reader value at a claim point = the view's opened
+   value: endpoint claims from Sol's `nativeEndpointsTotal` view (PARAMETER at type
+   `JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec AstParams.astKs`), block claims from the tower view
+   (merge `claude/seal-zkd` @ `bc1483de7`: `ZkSDTowAt.towSideAt`, `ZkSDSelAt`, `ZkSDBCen`; `withEp_view` rfl), selected
+   lanes' `.out` / `.inp` words from the joint terminals `v₁.2.1.2.1`. Watch: the needed "view value = reader value"
+   fact must be a field of the endpoint / tower data, not a new premise (else FINDING).
+4. Assembly `d2A` at `good := jAccepts`, `hdOf W v := ⟨νBlkOf cfg (extend v), νOut2Of (extend v), νOut4Of (extend v)⟩`.
 
 ## Plan for the rest (session 5, replaces the session-4 list)
 
