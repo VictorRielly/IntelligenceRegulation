@@ -332,3 +332,45 @@ Gate szkd-g10: zk lean PASSED (names OK, NONVACUITY OK, AXIOMS OK, J4 / J5 OK); 
 2. Joint side of `hdecomp_some`: `selOf_at`, `step_site` (session 5) give the run's joint terminal at site `i` as
    `selTerm (selOf ..) (planeOf (jointMsgOf ..) i)`.
 3. D2 stays with the D2 lane; `dPartA_of B (towSideAt B hdom hsh hx0) hdOf ep D2 build hdecomp_some` is the assembly.
+
+
+## Session 7
+
+Merged nothing new (main line already an ancestor). Work: the two tower-side lemmas the assembler's `hdecomp_some`
+consumes (GPT Sol asked the ZK-D lane to own them).
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g11 | `JPrivacy/ZkSDBRaw.lean` | ~230 | **(a) raw block data**: `taData_congr`, `hValK_congr`, `thData_congr` (the `A` data read only `aMask` / `aProx`, the `H` data only `hMask` / `hProx` / `hURaw`), `bow_a_data`, `bow_h_data`, `BlkDataEq`, `fromAdm_middle` (rfl), `fromAdm_a_data`, `fromAdm_h_data`, `instS_block_*` (single-sided rfl), `instS_dataEq`, `dss_a_data`, `dss_h_data`, **`raw_a`**, **`raw_h`** (for `y : AdmissibleFor R verdict`, `x := admOf y`, EVERY coins `cs` at any rungs, block `k`, draws `bga`: the run's sample's block data are `dAOf .. k verdict y` / `dHOf .. k bga verdict y`) |
+| szkd-g12 | `JPrivacy/ZkSDBOrd.lean` | ~330 | **the ordinals of the answer-read block claims**: `ord_built` (an accepted built claim's ordinal is `(maskRow - dataRows) / 2`, from `BlkDotJ.oneSite_facts`; no challenge premise), `rowsV` / `rowsR` (the pushed tables' rows at ANY history and draws; rule-lr through `BlkSwapRJ.blkQR_define` and `blkBpR_swap`, single-sided), `OrdInv`, `ordIs_built`, `ordInv_append`, **`loopCl_ord`** (every slot, accepted or not), `sorted_range`, `ords_range`, **`blkSelAt_ords`**, **`blkSelC_ords`**, **`blkSelOf_ords`** (`ords shieldA (blkSelOf ..).ac = List.range 111`, `ords shieldH .. = List.range 44`, premise `BlkSelOk`) |
+| szkd-g12 | `JPrivacy/ZkSDWords.lean` | ~440 | **(b) the run's words**: `pack_data`, `dataC_self`, `pairsOfA_range` / `pairsOfH_range`, `unused_eqA` / `unused_eqH`, `words_ofA` / `words_ofH`; run-sample fields `dss_a_pairs` / `_unused` / `dss_h_*` / `dss_a_facts` / `dss_h_facts` / `dss_jpairs` / `dss_unusedJoint`; **`blk_wordsA`**, **`blk_wordsH`**, `blk_build`; joint **`dss_prepared`**, `dss_message`, **`dss_sourcePlane`**, **`step_site_at`** |
+
+### Findings and audit notes (session 7)
+
+* NOT a finding, but load-bearing: the census places site `i`'s pair at its claim's ORDINAL (`pairsOf` at
+  `ords S.ac`), while the run's packed source has the compact coin `o` at position `o`. The two agree only because the
+  deployed ordinals are `range` (`blkSelOf_ords`); without that lemma `hdecomp_some` would be false at the accepted
+  `towSideAt` (two different tower transcripts). Proved from the deployed slot tables at every history and draws, so
+  `towSideAt` (szkd-g10) stands unchanged.
+* "At S": all objects are S's (`dSampleStatic` with `jInstallFullSaltedDrawsS`, `shieldConfigR lrV2`, `jPkR lrV2`
+  blocks); the v1 record enters only through `blkQR_define` / `blkBpR_swap` (single-sided normal forms and the
+  symbolic swap), never a v1 / rule-lr defeq.
+* Premises: `raw_a` / `raw_h` none; `blk_wordsA` / `blk_wordsH` / `blk_build` only `BlkSelOk (blkSelOf ..)` (given
+  by `blkSelOf_ok` on `jAccepts`, which is `bkAt`'s branch condition, so it holds wherever the census is the actual
+  one); joint lemmas none. No conclusion-carrying premise; nothing quantified over unpinned values.
+* Kernel / elaboration hazards met: `rfl` for `(blockOfWitness ..).a.unused = List.ofFn c.aUnused` hit MAXIMUM
+  RECURSION (the unifier unfolds `List.ofFn` over the 37M-long filler index while the projection is stuck); use
+  `rw [fromAdm_middle]; dsimp only [blockOfWitness]`. A defeq between `jointMsgOf .. ⟨(admOf y).1, y.2⟩` and a
+  projection of `prepOf (jointMsgOf .. y) ..` also hit maximum recursion; go through `prepOf_message` (generic rfl).
+* Housekeeping: one scratch test file of this session (drafts/t/T1.lean, untracked, created and removed in this
+  session) was deleted; nothing else was deleted.
+
+## Plan for the rest (session 7 update)
+
+1. Block terminal values (`hdecomp_some` view's `compactTerminals`): the run's site claim values at the run's pairs,
+   `cd = 1`, `cm = cmOf`, `eval = evalOf` (`ZkSDBSite.site_compact` at `blk_wordsA` / `blk_wordsH`), if the assembler
+   wants it from this lane.
+2. Joint, loop level: which accepted step serves site `i` (the stage loops' selected slots: IN-C slot 1, block slots
+   21 / 22, OUT-C slot 0) and its `(tabOf, ρ, e)` = `selOf cfg hx0 v i` (`loop_selOk`'s induction with `step_site_at`
+   instead of `step_sel`; `selOf_at`).
+3. D2 stays with the D2 lane.
