@@ -1,4 +1,4 @@
-# ZK-D lane record (piece [D]: D1 tower fields and D2), session 1
+# ZK-D lane record (piece [D]: D1 tower fields and D2), sessions 1-2
 
 Branch `claude/seal-zkd` (from `claude/seal-zk`, which already contains `astra/seal-params` through `f7705c1eb`).
 Gate prefix `szkd`. Owned files: `formal/ZK60Formal/Lib/SegmentRun/JPrivacy/ZkSD*.lean`, this record, untracked
@@ -69,7 +69,54 @@ implied by the former).
 * D2 has no J v2 analogue of `FullRunTraceU1`; the slot facts must come from the B1 stage twins.
 * Empty verdicts: nothing in the tower side or the idle censuses needs an input; no finding.
 
-## Next session
+
+## Session 2
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g3 | `JPrivacy/ZkSDRead.lean` | 347 | position readers `chAt` / `idxAt` / `idxFin`; `rungAt`, `laterAt`, `baseLam`, `baseIdx`, suffix offsets; first-rung positions of the joint (`jointBatPos` .. `jointSuffixPos`) and block (`blkBatPos` .. `blkSuffixPos`) towers, tied to the programs' offsets (`jointIdxPos_eq`, `jointSuffixPos_eq`, `blkIdxPos_eq`, `blkSuffixPos_eq`); **`claimBatch_snd`** (on success the batch terms are `batchTerms` of the claims' terms and draws), **`batchW_values`** (the weight list does not depend on the claim values); **`jointDrawsAt u b terms`**, **`blkDrawsAt k u b tA tH`** (the library's draw records), `jointBase = jOutOpenBase + 389`, `blkBase k = jBlkBodyBase k + 1373`; `gJ_fits` .. `blkLater_fits` (deployed shapes = the library's rungs, by `decide`) |
+| szkd-g3 | `JPrivacy/ZkSDSched.lean` | 245 | every reader position is a SQUEEZE of the right transcript in the programs' own schedules: `later_eps/rho/idx/draws`, `base_lam/idx`, `suffix_w2/w3/base`, `joint_bat` (`.stage`), `joint_eps/rho/idx/draws` (`.jointOpen`), `joint_suffix`, `blk_*` (`.stage` / `.blkOpen`), `blk_suffix`; failure control: the position before `eps` is an absorb |
+
+Conventions fixed by the readers: fold point `rho j` = round `j`'s squeeze (round order; `eqW` and `rowEqWeight` both
+weigh entry `0` to the top row bit); `s` = `decodeChIdx` of the `(checks + 3) / 4` index squeezes; `sig`, `al t`, `be t`
+= the `draws` block's scalar and `(a, u)` pairs. The block record's `batW` (155 entries) takes the first 155 of the 156
+claim draws and is not read by `astBlkRung` / `astBlkTail` (the census's `batW` is the load-bearing table).
+
+### Refusal split, checked against GPT Sol's `SolB1DRefusal.model_refused_at`
+
+Sol refuses on `¬ jAccepts .. v`. The tower side will take `good v := jAccepts .. v` EXACTLY (not a separate list of
+challenge conditions), so every `v` outside `good` is refused by `model_refused_at` with no gap. The census on `good`
+then needs, from acceptance, `ChallengesOk` of every selected terminal (no challenge `0`/`1`: the code's
+`takePreparedTerminal` check) and the `claimBatch` / `initialWeights` success: an acceptance-transfer lemma
+(`jAccepts v -> code checks passed`), which is the same transfer Sol lists as priority (2).
+
+### `terminalFor` failure is data-independent (checked; draft `drafts/ZkSDTerm.lean`, next gate)
+
+`OwnedSlot.terminalFor plane p rho es` refuses only on `es[p.extRound]?` and `evalPlaneTable`'s guards, which read
+the point's length and the plane's LENGTH; every joint plane has `width` words (`PreparedPairSource.messageLength`).
+So the refusal is a function of the challenges and the public table: NO FINDING. The draft proves `terminalFor_isSome`,
+`terminalFor_public` (equal slices, log, point, before/own/after: this is `hpubJ`) and `sourcePlane_length`.
+
+## Plan for the rest (in order; updated session 2)
+
+1. Gate `ZkSDTerm` (szkd-g4).
+2. Claim-terms readers (for `w`): `termsRef v` = the projected census terms (`WideExec.projectSite`) of the run at the
+   reference input `Classical.choice hx0` (as `jAccepts` is defined), read from the OUT-C slot cursor via the stage
+   results (`B1ShapeIndep.jOutcFixedProgGen_res_eq` / `jOutcOpenEndProg_res_eq` split points: the cursor is
+   `rSl.2.2.1` of `(jOutcSlotsProg .. before ..).res H v (base + jOutcHeadLen ..)`, `before` from the block chain's
+   result; both lemmas are `private`, so restate them through `open private` or re-prove the split); at any admissible input
+   the terms agree by the chain's `CensusShapeEq` (`B1StageShape`, `B1ShapeIndep.finishCensusProjection_shapeEq`), and
+   `batchW_values` then gives the same `w`. Block A/H claim terms likewise from the block body results.
+3. Whole-run placement: `jRunSchedJ p = jointTowerSchedJ jointBase (jointBase - 1) p` on the joint range (through
+   `jOutcSchedJ`, `jOutcOpenEndSchedJ`); blocks through `jBlkChainSchedJ` (recursive; one lemma per block index).
+4. Joint census `actJ v (h : jAccepts v)`: `tsJ d i` from `terminalFor (sourcePlane (prep d) i) p rho es` (exists by
+   `terminalFor_isSome` from the reference input's success), `hpubJ` from `terminalFor_public`, `hokJ` from the
+   acceptance transfer, `buildJ` the 27 planes + filled mask row, `hclaimJ` from `JointRecTrueJ.rec_true` and
+   linearity of `rowClaim` in `w` (now `tableOf (termsWList ..)`).
+5. Block census as before (`ClaimHC` at `jPkR lrV2` or a one-sided bridge; never a v1 / rule-lr defeq).
+6. D2 is left to the D2 lane.
+
+## Next session (session 1 note, superseded by the plan above)
 
 Start at plan item 1 (draw readers), then item 2 (joint census), then item 3, then D2. Each piece in its own
 `ZkSD*.lean` file, about 400 lines, gated as `szkd-g3`, `szkd-g4`, ...
