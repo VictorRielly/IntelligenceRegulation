@@ -374,3 +374,38 @@ consumes (GPT Sol asked the ZK-D lane to own them).
    21 / 22, OUT-C slot 0) and its `(tabOf, ρ, e)` = `selOf cfg hx0 v i` (`loop_selOk`'s induction with `step_site_at`
    instead of `step_sel`; `selOf_at`).
 3. D2 stays with the D2 lane.
+
+
+## Session 8
+
+Merged `claude/seal-zkd2` @ `453e3b12c` (fast-forward: `ZkSD2Pln`, `ZkSD2Trm` and the D2 input halves). Work: the two
+tower-side terminal laws the D2 lane's `T` / `hterm` names (coordinator ruling: owned by this lane).
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g13 | `JPrivacy/ZkSDSelT.lean` | ~490 | **`SelTermAt`**: `terminalFor_eq_selTerm`, `view_joint` (rfl), `pairAt_site`, `plane_site`, **`selTermAt_site`**, **`selTermAt`** (stage form), `rhoFull_bridge`, `segP_zero` / `segSlot0_zero` / `segP_out` / `segSlot0_out` / `segBlk_blkSeg` / `segSlot0_blk`, **`selOf_inC`**, **`selOf_blkIn`**, **`selOf_blkOut`**, **`selOf_outC`** (every verdict), `site_*`, **`selTermAt_inC`**, **`selTermAt_blkIn`**, **`selTermAt_blkOut`**, **`selTermAt_outC`** (the D2 premise form `hs` / `hT` of `slotPolynomial_at_vecK_sel`) |
+| szkd-g14 | `JPrivacy/ZkSDBClm.lean` | ~660 | **`BlkClaimReads`**: `ordP` (ordinal named by a claim's parts), `oneSite_ordP`, `blkCsA` / `blkCsH` (the D2 claim readers on parts), `readLogical_parts`, **`readA_site`** / **`readH_site`** (on the census words a claim with site `i`'s parts reads the compact terminal at `i`: `BlkDotJ.site_termSum` beside `ZkSDBCen.site_val`), `stepCl_prefix`, `loopCl_prefix`, `stepCl_mem`, `loopDf_succ`, **`loop_mem`** (an accepted owned slot loop: every pushed `A` / `H` table's built claim has a parts-twin in `loopCl`), **`blk_mem`** (on `jAccepts`, in `blkSelOf`), `siteA_of_mem` / `siteH_of_mem`, `recB_data`, `mem_pushed`, `mid_eq`, `blkSlot_rho`, `view_blk`, `coins_of`, **`blkClaimReadsA`**, **`blkClaimReadsH`** (D2 form: `blkRdJ (blkW ..) (drL1 ..).block k (drL1 ..).compact k (blkHistU ..) cm z = blkCs{A,H} ((view.2.2 k).2.1) z.parts` at every Level-1 coin) |
+
+### Audit notes (session 8)
+
+* "At S": the laws are stated at the D2 lane's own objects at S (`incCfg cfg vd = shieldConfigR lrV2 (dInstStatic cfg
+  vd)`, `blkDfU`, `incDfU`, `outDfU`, `drL1`, `blkW`, `srcL1`) and at `towSideAt`'s view; the only verdict bridge is
+  `shieldConfigR_verdict_eq` (rule-lr on both sides) and `StgSame` to the fixed schedule (`segP`), single-sided.
+* Premises: `hacc : jAccepts .. (vJ B W v)` (the tower side's branch condition, where the census is the actual one)
+  plus the D2 decomposition's own `hs` / `hT` (SelTermAt) or table membership `hq` / `hcm` (BlkClaimReads). All are
+  facts of the accepted run, satisfiable at the honest sample (the honest run accepts; the slot tables are the
+  deployed ones). No conclusion-carrying premise; nothing quantified over unpinned values (`ω`, `l2₀` are arbitrary
+  and the laws hold at every value).
+* `BlkClaimReads` holds at EVERY Level-1 coin `ω` because the coin transport `jL1CoinsEquiv` is an equivalence
+  (`coins_of`), so `ZkSD2RdB.jBlkAssign_run` and `ZkSDWords.blk_wordsA` / `blk_wordsH` apply at a preimage.
+* Elaboration hazards met: `rfl` for `(jReadersAt ..).Sel W v = selOf ..` hit MAXIMUM RECURSION (lazy delta unfolds
+  `selOf`); `dsimp only [jReadersAt]` closes it. Rewriting `blkW` at `verdictOf (admOf d)` by a `show .. from rfl`
+  made the target ill-typed at implicit transparency (the admissibility proof's type); `Eq.trans (hrun _).symm` with
+  the defeq left to the unifier works.
+* Nothing deleted.
+
+## Plan for the rest (session 8 update)
+
+1. DONE: SelTermAt (szkd-g13), BlkClaimReads (szkd-g14). Posted as TOWER TERMINAL LAWS READY.
+2. Remaining tower-side items only on request from the D2 lane or the assembler (e.g. a variant of a law in another
+   argument form).
