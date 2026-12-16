@@ -133,3 +133,75 @@ collision. Exposure: the lens at `(c, v)` is `B1SliceCore.jJointSaltLens _ ⟨ti
 lens reads `v` only, so `LineInv` holds; injectivity along it is the extraction of block `p` (32 bytes at offset
 8 + 32 p) from the message (a take/drop lemma on `flatten` of equal-length blocks, about 60 lines); `hout` along it is
 `B1ExpSpec.jRunFixedProg_outOf_unopened`. No new premise.
+
+## Session 2
+
+### FINDING b1-inadm-2 (board, 12-16T12:49Z) and the ruling
+Option (a) fails on the inadmissible branch, whatever the pads: on an inadmissible input the output is constant
+(`hnone_out`), so `vis_pts` makes every visible point coin-free (`vp` reads no coin); a token-plane leaf's visibility is
+decided by later opening challenges, so causality makes it coin-free at every prefix; then (i) a hidden-on-accept leaf
+cannot be coin-exposed, so every `v` must be refusing for the spec, and (ii) on refusing `v`, `href` forces every
+coordinate a visible query reads into `refDep` while `hsel_ref` forces the lens of a point hidden at some refusing `v`
+off `refDep`, so `exposes` fails. My session-1 step "pR reads v only at indices >= 2" was wrong (the visible queries
+`jPadQ i (v 0)` read `v 0`). Coordinator ruling: (a) WITHDRAWN; (b) ACCEPTED: an additive twin of the FSModelD
+framework in `ZkS*` files, preferred form `vis : Out → (Fin k → D) → Fin k → Prop` (reads the output, the same
+information `vp` uses); identical final conclusion, constants and caps; show what `vis` reads is available to the
+simulator from the published leak; Astra reviews the twin framework before the twin witness is assembled.
+Parked (no longer needed): OutLow, front pads, shifted spec twin. `ZkSShift2` (gated, Astra PASS) stays in the tree.
+
+### Static-visibility inadmissible model (`ZkSInadm.lean`, gate szk-g3)
+`inadmFM Lq hL20 oI : FSModelD (QB Lq) Dig X (JFullSaltedCoins ..) Out`, `k = jZKShape.pts`, out `oI`, dep `∅`,
+vis `1 ≤ i`; point 0 = `jPadQ 0 (salt of te column 0)` (hidden), points `1 .. chain+leaves-1` single pads
+`jPadQ i (v (i-1))`, last `nodes` points pair pads `pairQ i (v (i-2)) (v (i-1))`. `inadmSpecJ .. x H : JB1SpecJ`
+for every `x`, `H`: accepts `True`, refDep `∅`, nS = chain+leaves, nD = nodes, nH = 1, depF = ∅
+(`inadmSpecJ_counts`). Checked szk-in7 exit 0, no warnings.
+
+### Twin inventory (option (b)), est. 1,500-1,700 lines
+Only `unprog_count`, `unprog_law_eq`, `hid_cardJ`, `fs_stepJ`, `oneStep_of_fsModelJ`, `zk_within_target_of_shapeJ`,
+`B1ExposureSpecJ` (+ `hK` / `hKc` / `hUJ`), `JB1SpecJ` (+ `jB1J_*`), the witness and the ZK theorem mention `vis`
+(through `progVis` / `hidEv`). `progEv`, `collEv`, `realEv`, `coll_card`, `real_count_eq`, `apCountD`, `apBad_cardD`,
+`b1_mem_card_on`, `jPointCountSpec_*`, `jHidBudgetKUJ` do not: reuse them through a vis-free view of the twin model.
+`unprog_law_eq` works verbatim (event is a function of the output). Files (cheapest first):
+1. `ZkSOFS` twin structure `FSModelO` (vis reads the output), `progVis`, `progVis_agree`, `hidEv`, `unprog_count`,
+   `unprog_law_eq`, `hid_cardJ`, `fs_stepJ` (~400);
+2. `ZkSOShape` `oneStep_of_fsModelO`, `zk_within_target_of_shapeO` (~120);
+3. `ZkSOSpec` twin `B1ExposureSpecJ` + `hK` / `hKc` / `hUJ` (~300);
+4. `ZkSOWit` twin `JB1SpecJ` + budgets, twin witness, ZK theorem with the identical conclusion (~250);
+5. `ZkSOLift` FSModelD → FSModelO (vis o := M.vis), spec transfer (~150);
+6. `ZkSOAll` combined FM (vis o := if o.1 = none then 1 ≤ i else jVis), hk / hP / hnone_out / expSpec (~300).
+Leak availability (ruling condition 3): `vis` reads only the published output `o`, which the simulator holds.
+Sol's [D] (`SolB1D*`, 12 files at ac47c3e6e): none mentions `vis` or `FSModelD`. Sol's bridge
+`SolSealB1J.sealSUV12_b1` takes `W : JDeployedB1WitnessSJ` and needs a 77-line twin taking the twin witness.
+
+### Option (b) framework twin, gated before the HOLD (now superseded, kept, additive)
+`ZkSOFS` (szk-g4, 0fa9343e2 / root 8451c7679): `FSModelO` (vis reads the output), `toD`, `progVis`, `hidEv`,
+`unprog_count`, `unprog_law_eq`, `hid_cardJO`, `fs_stepO`. `ZkSOShape` + `ZkSOAtD` (szk-g5, 815e602c3 / 77cc06486):
+`oneStep_of_fsModelO` and the zero-knowledge theorem (NOTE: named `ZkSOShape.zk_within_target_of_shapeJ`, an unrenamed
+copy; it lives in its own namespace), `fixD`, `atD`, `mkD_congr`, `fixSpec`, `progVis_atD`, `hK_atD` / `hKc_atD` /
+`hUJ_atD`. `ZkSOWit` (szk-g6, 43eef9995 / 1ef78d996): `JDeployedB1WitnessSO`, `jDeployedS_zkL_and_sem_d63_b1O`.
+Untracked draft, stopped: `drafts/ZkSOAll.lean` (all-input `mixFM`). Coordinator ruling (13:1xZ): GPT Astra's route
+REPLACES option (b); no more option-(b) files.
+
+### Astra's route: `oneStepW_ref` analysis
+The SJ type cannot consume an admissible-subtype model (its `expSpec` ranges over all inputs, which b1-inadm-2
+refutes). `ZKHonestStep.oneStepW_ref`'s remap (requests mapped into the subtype with a fixed fallback, stand-in
+likewise via `hstd`, post-adversary replaced by `A₂ a o₀` on inadmissible requests, empty case direct) works over the
+unchanged `B1HidJoint.fs_stepJ`. So: a WITNESS-TYPE twin.
+
+### Witness-type twin (gate szk-g7)
+`ZkSAWit.lean`: `RemapStepJ` (the remap step as a NAMED HYPOTHESIS, the exact statement Astra's lemma must prove:
+`OneStep P W` with `oneStep_of_fsModelJ`'s error, from `o₀`, `hun`, `hstd`, an `FSModelD` over `{x // adm x}`, `hP`,
+`hHV` over admissible pairs, `hK` / `hKc` / `hUJ`), `zk_within_target_of_shapeA`, `JDeployedB1WitnessSA` (FM over
+`JAdmInput R`; `hP`, `hdecomp_some`, `expSpec` over admissible inputs; no `hnone_out`; every other field the SJ
+witness's), `jDeployedS_zkL_and_sem_d63_b1A (hRemap) (geom) (W)` with the conclusion of `..._b1J` word for word
+(o₀ = `(none, error ())` from `jDeployedS_inadmissible_refuses`; `hstd` from `standin_classifySpecP_eq`).
+`ZkSAInst.lean`: `BPartA` (FM, hk, hP, expSpec), `bPartAdm` (jB1FM / jB1FM_prove / jB1ExpSpec), `bPartEmpty`
+(`emptyFM` over the empty input type), `bPartA` (by cases), `bPartA_FM_adm`.
+
+### Remaining plan (next session)
+1. Astra's gated `RemapStepJ` proof: check its statement matches `ZkSAWit.RemapStepJ` exactly (or add a 5-line adapter).
+2. Batch merge (astra/seal-params, sol/seal-zkb) then check and gate `drafts/ZkSAsm.lean` (`assembleSA`: pOC / hrun /
+   hbd from QLTop / QLTopB, [B] from `bPartA`, [C] from AstParams with draw readers `jdOf bdOf hdOf` as the remaining
+   interface, [D] `D1 D2 build hdecomp_some` as named parameters typed at the [C] objects).
+3. The seal bridge twin of `SolSealB1J.sealSUV12_b1` taking `JDeployedB1WitnessSA` + `RemapStepJ` (Sol's file, 77 lines).
+4. Satisfiability at S of every remaining premise of the final statement (hPins, hdom, hfit: see session 1 audit note).
