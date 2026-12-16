@@ -200,6 +200,21 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   (root import), `git diff` empty. `ZkSD2Asm.lean` (assembly): `blkSeg_segBlk`, `l2Fix`, `hdOfAt`, `goodAt`, `pubOfV`,
   `incInp`, `blkInp`, `outInp`, `inpCast`, `inpAt`, **`d2At`**, `d2At_pos`. **D2 READY.**
 
+- szkd2-g21 (session 9) PASSED (5909 jobs, AXIOMS OK 2444 modules, +1 over g20), commits `4412e839b` (proof) +
+  `5d5b03848` (root import), `git diff` empty. `ZkSD2BlkL2.lean` (BLK-L2, requested by the decomposition lane for
+  `hdecomp_some`): `readBlock_congr`, `blkOfW_a`, `blkOfW_h`, `blkRdJ_congr`, `drL1_block_aMask` / `aProx` / `hURaw` /
+  `hMask` / `hProx`, `drL1_compact` (one-sided `rfl`), `blkRdJ_drL1`, **`blkPolyL1_l2`**, **`blkFL1_l2`** (no premise
+  beyond the run objects). Inventory: `blkPolyL1` reads `drL1 dBase l2 ω` only through `blkRdJ w (.block k) (.compact k)`
+  = `readBlock` of `blockOfWitness`, which reads only the `a` / `h` source words: `aMask`, `aProx`, `hMask`, `hProx`,
+  `hURaw` and the compact coins; `jBlkL2ToRand` installs `l2` only into the `M` fields. Reuses
+  `ZkSDBRaw.taData_congr` / `thData_congr`. NO FINDING.
+
+## Plan for the rest (session 9, replaces the session-8 list)
+
+1. DONE (g21): BLK-L2, `ZkSD2BlkL2.blkFL1_l2` / `blkPolyL1_l2`; the session-8 watch item 3 is CLOSED (whole-polynomial
+   independence of the Level-2 coins holds, unconditionally).
+2. Items 1, 2 and 4 of the session-8 list are unchanged: `d2At` is done; it goes to the `DPartA` assembly.
+
 ## Plan for the rest (session 8, replaces the session-7 list)
 
 1. DONE (g18-g20): `T` / `hterm` of all 28 segments and the assembly `d2At B hdom hsh hx0 hPins` at exactly
