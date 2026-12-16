@@ -161,7 +161,15 @@ weight table `w` then follows (`jTerms Sel`), with no reference input needed for
 
 ## Plan for the rest (session 3 update, in order)
 
-1. The `SelOf` / `msgOf` readers and the `hSelAcc` statement at S.
+1. The `SelOf` / `msgOf` readers. Concrete route for `SelOf`: the stage slot loop's cursor keeps every slot's
+   `SlotRec` (`OwnedSchedule.SlotCursor.recs`: `draws`, `rho`, `es`). Site `i`'s owner is fixed by `Stage.site`
+   (IN-C output = site 0; block `k` input `2k + 1`, output `2(k + 1)`; OUT-C input = site 53). So `SelOf v i :=
+   (selectedPrivate lane 0 (P.define s (histOf β γ α recs<s) rec.draws).tabs, rec.rho, rec.es)` with `rec` the owned
+   slot's record in the stage's final cursor at the reference input (`Classical.choice hx0`, as `jAccepts`), and the
+   shape-independence of the stage results (`B1ShapeIndep`) carries it to every admissible input. `p` reads `define`'s
+   draws, so it is a function of `v` too. Gate result szkd-g5: 2449 sources, AXIOMS OK 2365 modules / 70488 decls
+   standard 3, NONVACUITY OK 1632, names OK, J4/J5 OK; proof `e65866e9e`, root `25ef4816c`. Then the `hSelAcc`
+   statement at S and the `hSelAcc` statement at S.
 2. Block whole-run placement through `jBlkChainSchedJ`.
 3. Block census at `blkDrawsAt`: the twin of `ZkSDJCen` with compact terminals (`cd`, `cm` from the slot challenges,
    `eval` the A / H claim evaluations, the balance claim adding `0` on every input: needs the LogUp balance identity
