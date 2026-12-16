@@ -2690,3 +2690,93 @@ without `hF`, then post "BLOCK LATER READY" (remaining for the reduction lane: `
    `SBAcB.acc_pinB`, `hR` from `SBPrB.blockTs_chains` (parts 3 and 4; `h0` from the window chain's head =
    `cxJ` = the record head's digest, `List.Vector.toList_injective`), `hm` by `decide` on `G0S`; then determinism
    against `pinB_rec`'s `TowVR` (as `SBLc.lcfC`'s `htg` .. `et5'`).
+
+## Session 43 (2026-12-15)
+
+Merged `claude/seal-red` @ `269bfa627` (fast-forward of `21383b0a7`; adds `RedK12`, `FinSl12`); `lake build ZK60Formal`
+clean (5,693 jobs). Checked `G0S.a.rows = 36` (`shpAV2` = A's 36 rows; `BatXIn`'s acceptance conjunct already carries
+`(PSk k).G.a.rows = 36`): `tsOfJ`'s fixed second group `(36, src.h)` matches `firstBlock`'s `(G.a.rows, src.h)`. No
+finding.
+
+### Part 3 gated: the three chains at S on every trace (`SBTrB`, gate sj7b-g97)
+
+* **`logS_bind`**: a query of `vOCS ..`'s run is one of `Pr.bind (vOCS ..)`'s (`OC.runLog_bind`);
+* **`chainsS`** (at S, config abstract, every `Pr`, every trace `T : BatGtS.TrGS`, every `k`; forest generic in `Ks`,
+  `off`, `st` with roots `hcR` (run key `kR`, `hkey : cfg.key = some kR`), `hcP`, `hcA` (block key)): given **`hne`**
+  (block `k`'s record at `vOCSE2` is nonempty), there are `fr sc tM opsK ops tw r rest τp τa qsp qsa qsr` with the pass
+  state `= ((opsK ++ jStageOps .., fr.2), fr.1)`, `ops = opsK ++ (jStageOps .. ++ jcPreOps ..)`, `tw = jTowerOps
+  fr.1.aRoot fr.1.hRoot sc.2.1 sc.2.2 ((termPS ..).run H).1`, the snapshot `= ops ++ tw`, the record `= .absorb
+  "b6b-native-rung-parent" ((jcContextOC blockKey laterV2 r.2.1).run H).toList :: rest`, the bind `(jcBindBlockOC
+  blockKey tM fr.1.aRoot fr.1.hRoot sc.2.1 sc.2.2 true).run H = some r`, `tM.key = some kR`, the plan / anchor / run
+  chains (`Chain cP τp qsp`, `Chain cA τa qsa`, `Chain cR (chainFrom [] ((liftF .. (some kR) .. (opItems 0 (ops ++
+  tw))).take (ops.length + (4 + n)))) qsr`, `n = sc.2.1.length + sc.2.2.length`), all three logged in `(Pr.bind (vOCS
+  ..)).runLog` (= the block prover's log, `SBLs.b4SSw_log`), `absAtR τp 0 = anchor lastD`, `SBRdB.anchorAt blockKey τa
+  = run lastD`, `plan lastD = (jcContextOC ..).run H`, `τp.length = τa.length = 3`, `r.1.state = run lastD`, fuel
+  `τr.length + 1 ≤ 40989` (`BatCvF.hiGS3_le`). These are `SBPrB.tsRead_chains`' chain premises. `hne` is discharged at
+  the final instance either by `SBPnB.pinB_rec`'s record (`stpsOps (towStps ..) ++ ..`, nonempty) or, as `BatMsP.msgPass_S`
+  does, from `BatHdV.towHd_SXV` + `towHd_ne` + the gate.
+
+### Part 4a gated: the bind rung on a keyed trace (`SBCxB`, gate sj7b-g99)
+
+* **`hcx_trB`** (generic): for ANY reading `τ` with `τ.take (i0J pr o + P.wT) = (opTrace (liftH G) (newKeyed domain
+  P.key) (stpsOps (vSJ pr o.jo ++ (bindAb o ++ [.sq P.wT])))).map (keyE P.key off)`, at a whole-step parse `Z`
+  (`hZ : stpsOps Z = stpsOps (vSJ pr o.jo)`, `h1ok : StpOK (W (· + off P.key)) 0 (Z ++ (bindAb o ++ [.sq P.wT]))`) and
+  the accepting draws `hws`: `(jfJ .. W (i0J pr o) a₂ ..).childX τ = some (xOf (τ.take (i0J pr o)), bdTh U P.wT ws)`;
+* **`hx_trB`** (generic, `JAccWG LC`): `(xOfJP .. (clJC pr P.key domain off hdrLen) (τ.take (i0J pr o))).2.2 = acc`.
+
+Audit note: a first draft took `h1ok` at the UNIT-step form `vSJ pr o.jo ++ ..`, which FAILS at the shared rule for
+blocks `k ≥ 1` (FINDING J7-24, `WinSWf.h1ok_false`; `BatSD`'s header). It passed gate sj7b-g98 but was NOT committed;
+the committed form takes the parse `Z` as a parameter (`BatZB.hcx_forestZ`'s form), so at S it is satisfiable with
+`Z := parseR hdr ++ ownStps` (`BatSZ.zJT_ok`).
+
+No finding; no premise carries a conclusion; the constant does not move. Every "at S" object is S's (`vOCSE2`,
+`firstOCTHS`/`firstOCTA` at `lrV2OC`, `jCfgV2`, `laterV2`); no v1 object.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `8835dc9db` | `JRunSoundClosure/SBTrB.lean` | sj7b-g97 PASSED (2,346 source modules; AXIOMS OK 2,262 / 65,454; NONVACUITY OK 1,529; also built root `12c5f5137` (SBChB)) | `b883ff5ba854f97cc3c7a9300e0f00ae63b9f3cd3472a58a3b62722c6b54b8d6` |
+| `6382a3051` | root import of SBTrB | built in sj7b-g98 / g99 | |
+| (none) | unit-step draft of `SBCxB` | sj7b-g98 PASSED (2,347; NONVACUITY OK 1,530), superseded, not committed | `3e411742d41a897d51e3768019c67ac457ee19fd3c1148e67710871f8eac6355` |
+| `ec31a1ddc` | `JRunSoundClosure/SBCxB.lean` | sj7b-g99 PASSED (2,347; AXIOMS OK 2,263 / 65,458; NONVACUITY OK 1,530) | `47e29791188edeaeee033b12d56dd588b0120457961abbef9e6afa9ece09dfee` |
+| `3eb0df53d` | root import of SBCxB | builds in the next gate (sj7b-g100) | |
+
+## Plan for the next session (block later, continued)
+
+Goal unchanged: `hF : ∀ qa A k, SBKlP.BlkFactsSG .. (RedK11.gBKS .. A) k`, then `SBFin13.lean` instantiating
+`FinSl12.sealSUV12` with it, then post "BLOCK LATER READY" (remaining binders: `W` and the public premises; the
+reduction lane's `hcMF hcLkF hcScF hcRelF` are DONE in `RedK12`). Next gate: sj7b-g100 (also builds root `3eb0df53d`).
+
+4b. **The run chain's reading at S** (new file, at S, config abstract, at `Pr`; inputs: `chainsS`'s outputs and the
+   accepted block run `hw : JAccWG (laterChainR lrV2) cfg.key cfg.domain { (BW k).jp with first := fHS .. } ..` as in
+   `BatMsP.msgPass_S`):
+   * `ops = stpsOps (vSJ pr jo)` with `jo := (BW k).A.run H` (`SBLs.b4SSw_run`: `= fOutT o0 k ((vOCS ..).run H)`),
+     `pr := SBHs2.prMS cfg sJ k hk (BW k).jp hP` (`hP := RDJp.hP_SSwF`): `chainsS`'s pass state (`q1`, at `vOCSE2`;
+     move to `vOCS` with `vOCSE2_run`, `vOCSE_run` as `BatMsP.rec0_SubT` does, or `BatXOt.opBk_vOCSE2` for the
+     snapshot) then `BatOp.vSJ_recS` (`hS : pr.S = 23` by `rfl`, `hP`, `RDJp.hsA_SSwF`, `hsH_SSwF`);
+   * `n = 156`: `BatOp.vOCS_ops` (`va.length + vh.length = 156`) against `chainsS`'s snapshot: same pass state, so the
+     prefixes cancel (`List.append_cancel_left`), then `jTowerOps_length` both sides;
+   * `o : JHd := ⟨jo, fr.1.aRoot, fr.1.hRoot, sc.2.1, sc.2.2, ..⟩` (the remaining fields are not read by
+     `bindAb`/`i0J`); `stpsOps (bindAb o ++ [.sq 156]) = bindOps .. ++ replicate 156 squeeze` (unfold, `rfl` lemma);
+   * the reading: `τr.map (toTE (toTFK ..)) = (opTrace (liftH H) (newKeyed cfg.domain (some kR)) (stpsOps (vSJ pr jo ++
+     (bindAb o ++ [.sq 156])))).map (keyE (some kR) off)` by `SBTc.forest_trace` (`hits`: `liftF_full`, `List.map_take`,
+     `opItems` of `ops ++ tw` cut at `|ops| + 160` = `opItems 0 (ops ++ (bindOps .. ++ replicate ..))`,
+     `RungGJ.opItems_map_pfx`/`opItems_append`); `hτ` of `hcx_trB` is then `List.take_of_length_le`;
+   * `Z`, `hZ`, `h1ok`: copy `BatBIt.bindIt_St`'s internal steps (it does NOT export them): `goodS_acc` (from `hw`),
+     `hsh` (`RunHdJ.goodOJ_hsh`), `BatHd.vOCS_hdr`, `hokZ_WS`, `hWr_WS`, `hw_WS`, then `BatSZ.zJT_ok` at `ab :=
+     opsStps (towAb1 ..)`, `wT := 156`, `T := []`; export them in a new lemma (`bindIt_St`'s twin);
+   * `hws`: from `chainsS`'s bind `hr` (`TermPrim.jcBindBlockOC_run` = `bindBlock`, whose draws are `drawFields` on
+     `tM` after the four absorbs) and `tM = runOps (newKeyed ..) ops` (`Fa`'s first conjunct via `RunFaJ.frOC_run`;
+     `rec0_SubT`'s `q4`; or `BatRA.t5_vSJR`);
+   * JkS's fields: `JkS.childX` IS `jfJ`'s (`BatRJ.jfJLG` is `jfJ` with fixed `datB uB gYP`); check `a₁S cfg sJ k =
+     i0J pr o` (one-sided normal forms; `BatHdS.constsS`), `(PSk k).key = cfg.key`, `(PSk k).wT = 156`, `cInS cfg =
+     (jIncPart (pDS cfg)).sq` and the block key `(cfg.pubAt sJ).blockKey` vs `cfg.P₀.blockKey` (both used: `SBKr`
+     states the reader at `P₀`); hazard: no two-sided `rfl` across `jIk .. k` fields (s59), compare each to a normal form.
+   * then `hcx_trB` gives `hcx`, `hx_trB` gives the accumulator, `LaterHrd.tsOfJ_eq` (`hsrc` via `BatSP.jPkR_lsc` as
+     `BatST`'s `hsrc'`, `hnw`, `hθ` from `bdTh`, `hcb` from `claimBatch` at `ws` with `rows = 36`) gives `ts`.
+5. **`first` at the block** (unchanged from session 42's item 5): `SBFvB.lfv_fbR (J0B ..) (G0S ..) rfl rfl rfl hm ..
+   hacc (tsLB A k (log ++ Rl)) (τ.take 9, 0) hR ..`; `hacc` = `SBAcB.acc_pinB`; `hR` = `SBPrB.blockTs_chains` at `A :=
+   bAS A k` (log via `SBLs.b4SSw_log`; chains from `chainsS` at `Pr := aProj s0 A`; `hcx`/`hts` from 4b; `h0` from the
+   window chain's head = `cxJ` = the record head's digest, `List.Vector.toList_injective`); `hm` by `decide` on `G0S`;
+   then determinism against `pinB_rec`'s `TowVR` (as `SBLc.lcfC`'s `htg` .. `et5'`).
+6. Then session 41's items 2–4 (`LaterChainFactsG` twin of `SBLc.lcfC`, `roots` by `SBRqB.rootsP`, `hF`), then
+   `SBFin13.lean` (`sealSUV12` with `hF`; no edit to `FinSl12`), post BLOCK LATER READY.
