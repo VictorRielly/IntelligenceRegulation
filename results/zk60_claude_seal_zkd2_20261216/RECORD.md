@@ -58,7 +58,46 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   (`_P`: `mPub256 s (specFs s ν cs rhos) θ rs idx`). The block `α` guard: `BlkTabBridgeJ.blkU1AlphaBad_false_of_tab`
   turns the code check `jBlkTabBad = false` into the legacy guard the block arithmetic carries.
 
-## Plan for the rest
+- szkd2-b1 (session 2): merged `claude/seal-zkd` @ 736df202d (root imports: kept both); build of the merged tower
+  modules and own modules green (4965 jobs).
+- szkd2-g3 (session 2): `ZkSD2Acc.lean` (slot checks of an accepted owned slot loop), `ZkSD2Stg.lean` (per-stage:
+  IN-C, block, OUT-C), `ZkSD2Run.lean` (whole run from `jAccepts`). Interfaces: `ZkSD2Acc.slotCPos`, `slotRPos`,
+  `slotRhoFull`, `SlotChecks` (`c_ne`, `e_ok`, `c_canon_ne`), `ownedSlotStep_some`, `ownedSlots_some`;
+  `ZkSD2Stg.slotChecks_of_stgSame`, `incHeadCh`, `incSlotBase`, `jIncGen_some`, `blkBga`, `blkSlotBase`,
+  `jBlkGen_some`, `outcHeadCh`, `outcSlotBase`, `jOutcGen_some`; `ZkSD2Run.chain_some`, `tailOf_some`, `tail_some`,
+  **`jAccepts_checks`** (every code-checked condition of D2 from `jAccepts .. v`: IN-C `incAlphaBad = false` + 4 slot
+  checks, every block `shieldBad .. k (blkBga ..) = false` + 23 slot checks, OUT-C `outcAlphaBad = false` + 8 slot
+  checks, at every admissible `x` and coins). So `good v := jAccepts .. v` needs NO added condition: NO FINDING.
+
+## Plan for the rest (session 2, replaces the list below it)
+
+1. DONE: derivation of the code-checked conditions from `jAccepts` (szkd2-g3).
+2. IN GATE szkd2-g4: `ZkSD2Fun.lean` (**`mPub256_congr_terms`**: `mPub256` reads the functionals only through
+   `termsK f = f.terms.map (t.1, t.2.map toK)`, values ignored; plan item 4) and `ZkSD2Rd.lean` (readers `segP`,
+   `segSlotPos`, `segCs`, `segRhos` (+ `segRhos_length` from `segP_slotN`, decide), `segMaskBase`, `segTheta`,
+   `segRs`, `segIdx` (positions of `HonestShield.zkBMaskFixedProg_res_eq`), `segChecks`, `segCs_ok`, `segPubAt`,
+   **`pubOfAcc`**: the public half of every segment at every accepted `v`).
+3. NEXT, input half (`SegInp`) per kind, at `good v := jAccepts .. v`:
+   - IN-C (s = 0): `f` from `LoopArithJ`'s slot polynomial at J's IN-C params (`slotPolynomial_none_eq` off the
+     selected lane: slots 0, 2, 3; slot 1 is the selected lane, whose `.out` word is the plane terminal
+     `OwnedSlot.terminalFor`: needs the plane bridge `PlaneTermJ`). `hf`/`hstd` from `IncSlotsJ.inc_legacy_facts`
+     (premises: `ch` = `incHeadCh ..` (length 15, canonical: `challengeFp2Of_canon`), the guard
+     `incAlphaBad = false` (from `jAccepts_checks`), draws of the right count, `define` = `.ok df` — `define`'s success
+     is ALSO a code check: `slotProveFixedProg_res_some` gives it; extend `SlotChecks` with `define` success and the
+     `df` it returns, then thread it). CAUTION: `inc_legacy_facts` is stated at `shdVi tag Rp ..` (legacy instance);
+     the bridge to `shieldConfigR lrV2 P0`'s `input.bp` must be one-sided normal-form lemmas (no v1/rule-lr defeq).
+   - Blocks: `BlkSlotsJ.blk_sa_maskArith` (standalone slots 3, 19, 20), `BlkHostJ` / `SlotKindsJ.host_maskArith`
+     (hosts), with the guard `shieldBad .. k (blkBga ..) = false` (from `jAccepts_checks`;
+     `BlkTabBridgeJ.blkU1AlphaBad_false_of_tab` turns it into the legacy guard).
+   - OUT-C: `OutcSlotsJ.outc_sa_maskArith` with `outcAlphaBad (outcHeadCh ..) = false`.
+   - `T`, `hterm`: `T t v₁ := df.poly (tabVals .. (claims read off v₁))` at `x = ρ`; endpoint claims from Sol's
+     endpoint view `v₁.1`, joint terminals `v₁.2.1.2.1`, block compact terminals `(v₁.2.2 k).2.1`; precedent
+     `incU1SlotPolyK_at_vecK_eq_fromView`. Take Sol's endpoint field and the tower data as parameters at their
+     `DPartA` types.
+4. Assembly: `d2A` with `good W v := jAccepts .. v` (identify `Fin (B.FM W).k` with `Fin jZKShape.pts`),
+   `pub W v h s := pubOfAcc .. v h s (astHostCoeffs (hdOf W v))`, `inp` from item 3.
+
+## Plan for the rest (session 1)
 
 1. DONE (szkd2-g2, see below): `ZkSD2Code.lean`: geometry carrier `specBP`, `specDfs`, `specFs`, `CodeFsAt.spec`,
    `SegPub.spec` (public half from drawn `cs`, `rhos`, `θ`, `rs`, `idx` alone).
