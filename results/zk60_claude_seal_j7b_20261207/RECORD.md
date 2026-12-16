@@ -2972,3 +2972,70 @@ instantiate at `aProj s0 A` last.
    the forest `FS` (`stT ..`) with its run / plan / anchor indices (as `SBRqB`, session 42); the window guards from
    `BlkFactsSG`'s antecedents via `hRl` (window log = `(BWS k).A` log `++ Rl`; `runF .. (runP ..)` against `.bind`).
 6d. `SBFin13.lean`, post BLOCK LATER READY.
+
+## Session 46 (2026-12-16)
+
+Nothing to merge (brief: no merges needed). The two checks of session 45's plan, then plan items 6a to 6d, all done in
+three files. **`hF` is discharged; `FinSl12.sealSUV12` is instantiated without it (`SBFin13`).**
+
+Checks before 6a (both pass, no finding):
+1. `SBKw.WfL cfg` is the abbrev `WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2)`, the rule of `pinB_recK`'s
+   `StpOK` and of `SBStB.stpOK_blk`; the key offset `offS (PSk k).kOpen .. (some (PSk k).kOpen)` is `SBKlP`'s
+   `offS cfg.P₀.blockKey ..` at `kk = some cfg.P₀.blockKey` (`jSegS`'s `kOpen` is `(cfg.pubAt sJ).blockKey`,
+   `KeyTailS.pubAt_blockKey` by `rfl`); `towerDom` is `ascii firstOpeningProfile` (def).
+2. `JkS .. k` unfolds (abbrevs `JkS`, `jIk`, def `jfJLG`) to `jfJ` at `datLogG` / `uLogG` / `gYlog`, `a₂S`, `some
+   kOpen`, `Block.labA`/`labH`: `firstB_S`'s free arguments are filled by unification against an explicit expected
+   type `∃ fv : LaterFirstVals (J0B .. A k) (nttB k) (sB k) (mwB k) (tsLB .. A k (log ++ Rl)) w2V Lq b2 G, _`; it
+   checks in seconds (no one-sided `rfl` lemma needed).
+
+### 6a: the later chain's facts at the block (`SBLcF`, gate sj7b-g102)
+
+* generic: `lStps_eq`, **`fstT_eq`** (`firstStartT (firstT0 ..)` is the tower start after `towPre`, target, mask sum),
+  **`s2_run`**, **`pre_hd`** / `pre_hdZ` (the keyed trace of `towStps` starts with an absorb of `cx`), `tow_vals`,
+  `kr_of_n2J`, `len_flat2`, **`towStps_cnt`** (`17 + 2·|rounds| + 2·|gens|`), **`hrdB`** (`hrd` at `SBKr.jfJB` on the
+  tower record's trace, via `BatTwA.towT_split` / `towCut` and `SBHrB.fL_readAll_JB`);
+* at S: **`chainGd_S`** (`hgd`: on `chainL_S`'s premises every chain entry is a one-key item under the block key;
+  `SBLhB.rungHdG_exact`, `items_lift`, `BatGL.relE_of`), **`lcfB`** (`LaterChainFactsG` at the block: `xF :=
+  childXH 9 (WfL ..)`, reader `jfJB .. (WfL ..) 9 10 (some P₀.blockKey) ..`, S's forest/steps, offsets
+  `SolLatHeadsS.a2`, `SBKs.b2aB .. aPB`, any window whose root is the tower root and whose heads are `laterHeads k`;
+  inputs: `pinB_recK`'s outputs, `pin_lens`' counts, `fv` with `firstB_S`'s values). Every `hτC`/`hgd` object is
+  the final pass `vOCSE2` at the window's own root and heads.
+
+### 6b, 6c: roots and `hF` (`SBHfB`, gate sj7b-g102)
+
+* **`hF_B`** (at S, every `A`, `k`): `SBKlP.BlkFactsSG .. (SBKr reader) (RedK11.gBKS .. A) k`. Route: trace
+  `BatXIn.trGS_of`; `hw` from `evLaterG`; `sc`, `n2J` from `RDRc.runC_S`; `SBPnK.pinB_recK`; `SBOf.pin_lens`;
+  `firstB_S` at `J0B` (header = the window chain's first nine entries, `θ = 0`, guards moved by `hRl`); window root
+  and heads from `BatHcG.hwL_FG` at `gBKS` (`hkw := rfl`), the window passed as `wdB ..` (its root/heads are
+  `wdJT`'s by defeq; `wdJT` itself does NOT unify with `BlkFactsSG`'s `wdB`); `lcfB`; roots `SBRqB.rootsP` (`hfirst`
+  `SBVl.firstDecodeR_w2`, `hw2`, `hlat` by `rfl`).
+* **`hF_all`**: `hF_B` in the binder form of `SBKlP.ksJ7WPL` / `FinSl12.sealSUV12` (also GPT Sol's
+  `SolSealB1J.jDeployedSUV_productionReadyL12_b1`, same binder).
+* Premises: `hp`, `hdom`, `hL64`, `h64`, `hU`, `hbij`, `hK`, `h0` only, all already public binders of `sealSUV12`.
+
+### 6d: the seal without `hF` (`SBFin13`, gate sj7b-g102)
+
+**`sealSUV13`** / **`jDeployedSUV_productionReadyL13`**: `FinSl12.sealSUV12` (unedited) with `hF :=
+SBHfB.hF_all ..`. Remaining binders: the public premises (`hp`, `hL64`, `h64`, `hU`, `hbij`, `hK`, `hdom`,
+`hWeights`, `hIn`, `hOut`, `dBase rJ tJ rB tB`, `hPV`, `hVV`, `hEF`, `hPv`, `hnI`, `h0`, `hio`, `hRValid`, `hPins`;
+satisfiable together: `FinSl10.pubSatAdm`) and the privacy witness `W`.
+
+No finding; no premise carries a conclusion; the constant does not move. Every object is S's (`b4SSw`, `vOCSE2`,
+`aProj s0 A`, `gBKS`, `jSegS`, `WfS`, `offS`, `laterChainR lrV2`, `fHS`); no v1 object.
+
+| Commit | Files | Gate | Gate output SHA-256 |
+|---|---|---|---|
+| `f6ac32f03` | `JRunSoundClosure/SBLcF.lean` | sj7b-g102 PASSED (2,355 source modules; AXIOMS OK 2,271 / 65,502; NONVACUITY OK 1,538; also built root `21945dc03` (SBPnK, SBRtS, SBFbS)) | `7b8c01c1520d3aedf71e569eba8733b6bcddc7b4b088057650e82ba9089ae323` |
+| `a70b6a83f` | `JRunSoundClosure/SBHfB.lean` | sj7b-g102 (same run) | same |
+| `ee65b08de` | `JRunSoundClosure/SBFin13.lean` | sj7b-g102 (same run) | same |
+| `929f0d391` | root import of SBLcF, SBHfB, SBFin13 | `lake build ZK60Formal` clean (5,703 jobs, sj7b-s46-root); the next gate builds it | |
+
+Checks before the gate: every draft checked in seconds (peak about 4.3 GiB); no memory hazard met. Note for later
+lanes: a window built as `wdJT ..` does not unify with `BlkFactsSG`'s `wdB ..` at the structure level; pass the `wdB`
+window and use `hwL_FG`'s `root_eq` / `heads_eq` (defeq on those fields).
+
+## Plan for the next session
+
+The J7b lane's plan is complete: BLOCK LATER READY. Remaining for statement 1 (outside this lane): the privacy
+witness `W` (and, for the combined seal, GPT Sol's `SolSealB1J.jDeployedSUV_productionReadyL12_b1` takes `hF` by the
+same binder, so `SBHfB.hF_all ..` plugs in directly). Root `929f0d391` builds in the next gate of this worktree.
