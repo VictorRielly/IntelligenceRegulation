@@ -183,6 +183,39 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   (jL1CoinsEquiv hJ hB cs.1.1)`), **`take_pairAt`** (every successful take of a cursor agreeing with `srcL1 traj ω₁`
   returns `pairAt ω₁ stage (some lane)`), `incPairL1_eq`. NO FINDING.
 
+- szkd2-b3 (session 8): merged `claude/seal-zkd` @ `6a94531ed` (fast-forward) and `sol/seal-zkb` @ `f92027f40` (root
+  imports kept both); build of the merged dependencies green (5042 jobs).
+- szkd2-g18 (session 8) PASSED (2524 sources, AXIOMS OK 2442 modules, NONVACUITY OK, names OK), commits `216e3a62b`
+  (proof) + `06d56bb5c` (root import), `git diff` empty. `ZkSD2TGn.lean` (generic): `csSel`, `sel_last`,
+  `terminal_exists`, **`hterm_unsel`**, **`hterm_sel`** (the selected form takes the tower law as `hlaw`, an argument
+  the caller fills with the gated law). `ZkSD2TIn.lean` (segment 0): `segRhos_canon`, `v_slot1_shape`,
+  `v_slot1_tabs`, **`epTot`** (`nativeEndpointsTotal .. hPins.hV ..`), `epRdOf`, **`incTv`**, **`inc_hterm`**
+  (`InEpReads` off the lane, `selTermAt_inC` on it; both USED, no premise).
+- szkd2-g19 (session 8) PASSED (2526 sources, AXIOMS OK 2444 modules), commits `c7d062061` + `f87a12bba` (root
+  import), `git diff` empty. `ZkSD2TOu.lean` (segment 27): `vO_slot0_shape`, `vO_slot0_tabs`, **`outTv`**,
+  **`out_hterm`** (`OutEpReads`, `selTermAt_outC`). `ZkSD2TBk.lean` (blocks): `blkCsV` (`blkCsA` / `blkCsH` / `0` on
+  the endpoint commitments, which `readBlock` also reads as `0`), `jBlk_io_tabs` (one-sided `jMid_withV`), **`blkTv`**,
+  **`blk_hterm`** (`blkClaimReadsA/H`, `selTermAt_blkIn/Out`). Every law fit as gated: NO MISMATCH, NO FINDING.
+- szkd2-g20 (session 8) PASSED (2527 sources, AXIOMS OK 2445 modules), commits `f7434e575` (proof) + `57b77f083`
+  (root import), `git diff` empty. `ZkSD2Asm.lean` (assembly): `blkSeg_segBlk`, `l2Fix`, `hdOfAt`, `goodAt`, `pubOfV`,
+  `incInp`, `blkInp`, `outInp`, `inpCast`, `inpAt`, **`d2At`**, `d2At_pos`. **D2 READY.**
+
+## Plan for the rest (session 8, replaces the session-7 list)
+
+1. DONE (g18-g20): `T` / `hterm` of all 28 segments and the assembly `d2At B hdom hsh hx0 hPins` at exactly
+   `ZkSD2Pub.d2A`'s (so `DPartA.D2`'s) type, at `S := towSideAt B hdom hsh hx0`, `ep := epTot B hdom hsh hPins`,
+   `hdOf := hdOfAt B`, `good := goodAt` (= `jAccepts .. (vJ B W v)`).
+2. Premises of `d2At` (all public or chain-wide): the run objects, `B : BPartA ..` (piece [B]), `hdom`, `hsh` (public
+   length bounds, already premises of `jAccepts`), `hx0 : Nonempty (JAdmInput R)`, `hPins : JConfigPinsS R cfg`
+   (public pins; `hPins.hV` feeds `nativeEndpointsTotal`). No named law remains: `InEpReads`, `OutEpReads`,
+   `selTermAt_*`, `blkClaimReadsA/H` are applied inside `inc_hterm` / `out_hterm` / `blk_hterm`.
+3. Watch item for `hdecomp_some` (other lane): `f` is stated at the fixed Level-2 slot `l2Fix` in the table
+   randomness; the IN-C / OUT-C readers do not read it (`ZkSD2RdO.incCsL_l2` / `outcCsL_l2`, rfl); for the block
+   reader `blkRdJ .. (drL1 dBase l2 ω)` it is NOT rfl (probe szkd2-c6: `(drL1 dBase l2 ω).block k` differs by `l2`);
+   at the queried claims the reads are independent (`blkClaimReadsA/H` hold at every `l2₀`), whole-polynomial
+   independence is open. The decomposition must use it when it compares `f` with the run at its own Level-2 coins.
+4. Next: hand `d2At` to the `DPartA` assembly (`ZkSDAsm.dPartA_of` with `D1 := (towSideAt ..).D1 (epTot ..)`).
+
 ## Plan for the rest (session 7, replaces the session-6 list)
 
 1. DONE: input halves of all 28 segments (g8-g14); run readers (g15, g16); plane / pairs and take lemmas (g17,
