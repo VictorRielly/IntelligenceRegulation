@@ -15,6 +15,10 @@ jInstalledEpSpec ks (rJv W v) (tJv W v) (rBv W v) (tBv W v)` (every field except
 |---|---|---|---|
 | szkd-g1 | `JPrivacy/ZkSDTow.lean` | 376 | `JointCensus`, `BlkCensus`, `TowData` (all D1 fields but `endpoints`), `TowData.withEp` (join with any endpoint part), `withEp_view` (rfl), `TowData.ofAst` (coset shift 7, coset and honesty from the parameter library at any draws), idle censuses, `JointCensus.pick` / `BlkCensus.pick` (actual census on the good set, idle elsewhere), tower laws, non-vacuity with failure control |
 
+| szkd-g2 | `JPrivacy/ZkSDAsm.lean` | 210 | `TowSide Vs Dts` (draw readers `jdOf` / `bdOf` + per-`v`, per-verdict censuses), `TowSide.D1` (exact `DPartA.D1` type), `D1_view`, `D1_cosetHb`, `TowSide.idle`, **`dPartA_of`** (builds `ZkSAsm.DPartA` from a tower side, `hdOf`, endpoints, `D2`, `build`, `hdecomp_some`; checked against `DPartA`), non-vacuity |
+
+Merged `claude/seal-zk` @ `28d7d8665` (assembly with `DPartA`) as `d4b99c652`.
+
 ## Interface (gated in szkd-g1)
 
 ```
@@ -41,8 +45,12 @@ implied by the former).
 
 ## Plan for the rest (in order)
 
-1. Draws from `v`: `dJ v`, `dB v k` (the `w` field is NOT a draw: it is the batch weight table, computed from the
-   census records and `batW`; the actual census fixes it).
+1. Draws from `v` (`TowSide.jdOf` / `bdOf`, and `hdOf` for D2): read off the fixed-schedule tower programs
+   (`B1TowerJnt.jointTowerFixedProgGen`: bind, prep, fold W2, index draws; block twin in `B1TowerBlk`). The `w` field
+   is NOT a draw: it is `initialWeights` of the batched claim terms (`jntPrepTuple`: `claimBatch` then
+   `initialWeights`), lifted to `shdP_K`; it must be shown to depend on the claims' terms only (coefficients,
+   points), not on their values, so that it is a function of `v` alone. `claimBatch` / `initialWeights` can fail
+   (`getD`): that is a refusal and belongs in `good`.
 2. Joint census `actJ` (54 sites): `tsJ d i` the selected terminal of site `i` (challenges from `v`, evaluation the
    plane evaluation of input `d`), `buildJ d m fJ` the 27 planes and the filled mask row, `batWJ` from `v`,
    `hclaimJ` from `JointRecTrueJ.rec_true` per site plus linearity of `rowClaim` in the weight table.
@@ -51,3 +59,23 @@ implied by the former).
    `blk_hTrue_J` (the LogUp balance adds `0`) and the claim-weight tables.
 4. D2 (28 segments): the J analogue of the W16R2 construction (`HonestShieldU1ZKProgView.shdU1_D2_*_raw`), with `T`
    read from the joint and block terminals in the tower view and the endpoint openings in the endpoint view.
+
+## Open points and obligations on other lanes
+
+* Refusal split (endpoint lane): for `dPartA_of`'s `hdecomp_some` at every `v` outside the tower side's `good`
+  predicate, the output must be constant in `x` and coins (so `build` may ignore the idle tower view there).
+* `ClaimHC.towerC_terms_J` is stated at `jPk` (v1); the block census at S needs the `jPkR lrV2` form or a one-sided
+  normal-form bridge (no v1 / rule-lr defeq).
+* D2 has no J v2 analogue of `FullRunTraceU1`; the slot facts must come from the B1 stage twins.
+* Empty verdicts: nothing in the tower side or the idle censuses needs an input; no finding.
+
+## Next session
+
+Start at plan item 1 (draw readers), then item 2 (joint census), then item 3, then D2. Each piece in its own
+`ZkSD*.lean` file, about 400 lines, gated as `szkd-g3`, `szkd-g4`, ...
+
+Joint census basis (for item 2): `tsJ d i` is the `T` of `OwnedSlot.terminalFor (OwnedSlot.sourcePlane prep i) p rho es
+= some T`, and `JointRecTrueJ.rec_true` gives the per-site claim on the filled source. `terminalFor` is an `Option`:
+its failure must be shown to depend on `v` only (`es[p.extRound]?` and the guards of `evalPlaneTable`, which read the
+plane's length and the point's length, not the words); check this first, since a data-dependent failure would be a
+FINDING.
