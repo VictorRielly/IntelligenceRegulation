@@ -123,6 +123,54 @@ with `astQs s = 256`. J's block slots are `W16R2.shieldSlots = R13.shieldSlots` 
   `blkPlaneL1`, `blkPolyL1`, `blkN_eq`, `blkD_eq`, `blkBga_canon`, **`blkPolyL1_unsel`**) PASSED (2376 modules,
   AXIOMS OK 70734 decls, NONVACUITY OK 1643), commits `8867a1586` (proof) + `517121408` (root import), `git diff` empty.
 
+- szkd2-g11 (session 5) PASSED (2377 modules, AXIOMS OK 70767 decls, NONVACUITY OK 1644), commits `2d3092019` (proof)
+  + `3a48cfca1` (root import), `git diff` empty: `ZkSD2BlkH.lean` (block premises and HOST slots 2, 14-18).
+  **`blk_premises_of_jAccepts`** (block guard `shieldBad .. = false` and `DefOk` at all 23 slots, every block, from
+  `jAccepts .. v` at every verdict with an admissible input); `mid_vd`, `blkDfU_vd` (J's block parameters and the
+  answer-read definitions do not depend on the verdict: `dInstStatic` changes only `verdict`, `H`, `tokenRoot`);
+  `mid_define`; generic `mkRecs`, `histOf_mkRecs`, `spSum_take`, **`host_cube_legacy`** (legacy
+  `blkU1_host_cubeSum_eq_hosted` on the records of the answer-read draws, hosted sums identified with the hosted slots'
+  own polynomials through `blkPoly_eq_polyS`), **`blk_host_cube`** (normal form `pJV`), **`jBlk_host_cube`** (J's own
+  parameters, code guard); `loopDr_take`, `loopDr_getD`, `blkHistU_eq`, `blkDfU_spec`, **`blkPolyL1_host`**;
+  **`νBlkOf cfg u`** (host coefficients read from the answers, verdict-free: `blkDfU cfg 0`), **`blkFL1`** (block segment
+  `f`, cast to `shdP_L2Spec (k + 1)`), **`blkFL1_hsumH`** (via the legacy `blkU1_hosted_align`, at any `hc` with
+  `hc.νBlk = νBlkOf cfg u`: a definitional pin of `D2`'s free `hdOf`, rfl at assembly). NO FINDING.
+- szkd2-g12 (session 5) PASSED (2378 modules, AXIOMS OK 70780 decls, NONVACUITY OK 1645), commits `050b31300` (proof)
+  + `513710abb` (root import), `git diff` empty: `ZkSD2BlkS.lean` (block SELECTED slots 21, 22 and the block `hf` / `hstd`): generic
+  `blk_io21_facts` / `blk_io22_facts` (through `BlkIoJ.io_poly_eq`, the plane bridge; legacy `blkU1_slot21/22_cubeSum`
+  on the ghost boundary table), **`jBlk_io_facts`**, `pairAt_canon` (EVERY Level-1 coin), `blkPlane_in` / `blkPlane_out`
+  (the lane plane holds the block's input / output state at every input: `BlkIoWireJ.planeIsOut_site`),
+  **`blkPolyL1_io`**, `indDeg_castN`, `kind_sa`, **`blkFL1_facts`** (`hf` and `hstd` of every block segment). The tower
+  lane's merge was not needed (the selection at slots 21, 22 is the public `Blk.selected`). NO FINDING.
+- szkd2-g13 (session 5) PASSED (2379 modules, AXIOMS OK 70793 decls, NONVACUITY OK 1646), commits `58965fa53` (proof)
+  + `b08cfc452` (root import), `git diff` empty: `ZkSD2OutV.lean`: **`outcV_bp_withV`** (generic, by destructuring;
+  `OutcV.bp` does not read `bd`, `stageIndex`, `bVerify`), `jOutV_eq`, `outcVR_*_nf` / `outcV_*_nf`, **`jOut_bp_withV`**
+  (`(shieldConfigR lrV2 P).output.bp = withV (shdVo P.stageTag P.statement P.weightsDigest P.outRow P.verdict).bp ..`),
+  `jOut_bLogN` (= 14). No OUT-C `bp` defeq is asked. NO FINDING.
+
+## Plan for the rest (session 5, replaces the session-4 list)
+
+1. DONE: IN-C input half (szkd2-g8); blocks: unselected (g9, g10), premises + hosts (g11), selected + `hf`/`hstd` (g12).
+   Block segment `f := blkFL1 .. vd (extend v) e ω₁ k`, `hf`/`hstd` = `blkFL1_facts`, `hsumH` = `blkFL1_hsumH`, premises
+   `blk_premises_of_jAccepts`. NOTE for assembly: IN-C's `l2₀` is typed `SegL2Coins .. (shdP_L2Spec 0)`, the blocks'
+   `ShdL2Coins .. shdP_L2Spec`; both feed only `M` fields, pick one fixed value of each.
+2. OUT-C (segment 27; slots: 0 selected standalone, 1, 3 private, 2, 4 hosts of 1, 3, 5, 6, 7 standalone):
+   - normal form: DONE (szkd2-g13, `ZkSD2OutV.jOut_bp_withV`); next gate szkd2-g14;
+   - objects: the OUT-C witness of `e` (`OutcWitness R e.1` at `w.v = vd`), the OUT-C table randomness from
+     `drL1 .. ω₁` (find the `Draws` field `jOutAssign` reads), J's reader `MaskTrueStagesJ.jOutAssign` and
+     `OutcSlotsJ.jOutAssign_agrees` (legacy `outcCsL` at the empty boundary table), the answer-read history
+     `loopHist C.output.bp u (OutcV.bga ch).. [] outcB0 0 t` and `loopDf` (`jAccepts_defs`' third conjunct);
+   - facts: `outc_poly_eq` + legacy `outc_slot{1..7}_arith` (IndDeg, cube sums), guard: `outcAlphaBad ch = false` ->
+     `halphaNe` (precedent `OutcSlotsJ.outc_loopMaskArith_J`); slot 0: `OutcSlot0J.outc_slot0_poly_eq` with
+     `planeIsOut_prepare` (output state) and `pairAt_canon`;
+   - hosts: `νOut₂ / νOut₄` := the hosted coefficient of slot 2's / 4's answer-read definition (`[(1, κ)]`, `[(3, κ)]`),
+     verdict-dependence to check: slot 2's `ν` is draw `5` (`outcDefTZC`), slot 4's is draw `O.llo + 2` (`outcDefLZC`);
+     both positions should be verdict-free once `(rcVerdict pub v).llo` and `outcDraws` are shown verdict-free; read
+     them at a fixed verdict as `νBlkOf` does (`hdOf` is verdict-free), else a FINDING.
+3. `T`, `hterm` (largest): unchanged; first lemma: the readers (`incCsL` tables, block `readBlock`, `jOutAssign`) do not
+   read the Level-2 `M` fields nor the tower salts / source pads.
+4. Assembly `d2A` at `good := jAccepts`, `hdOf W v := ⟨νBlkOf cfg (extend v), νOut2, νOut4⟩`.
+
 ## Plan for the rest (session 4, replaces the session-3 list)
 
 1. DONE: IN-C input half `f`, `hf`, `hstd`, `hsumH` (szkd2-g8, `ZkSD2IncF`). Audit check met (pairs canonical at every
