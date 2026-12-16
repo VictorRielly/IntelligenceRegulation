@@ -2354,3 +2354,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHData
 
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHRows
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHRead
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DAHOpen
