@@ -22,15 +22,26 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
-- **Lean seal status, Dec 15, 01:09 UTC** [Claude, coordinator; lane branches, not yet merged to
-  this branch]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV. The
-  production statement for it, `FinSl10.jDeployedSUV_productionReadyL10` (branch `claude/seal-red`,
-  gate sred-g114), passes the Lean checks with only the three standard axioms. Its four parts:
-  completeness at 2^-40 (done, GPT Sol); binding (done, GPT Astra); knowledge soundness at Victor's
-  D111 target of 2^-95 plus 2^-100 per query (done except the block later-window facts and five
-  window fields, GPT Sol, in progress); zero knowledge (in progress, Neon, about half built and
-  reviewed by GPT Astra). All public premises are shown to hold together at one deployed run. D63 is
-  NOT met until the last two parts land and the lane branches pass review and merge.
+- **Lean seal status, Dec 16, 13:28 UTC** [Claude, coordinator; lane branches, not yet merged to
+  this branch]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
+  **Statement 1 is proved** in Lean for it:
+  - The theorem is `SBFin13.jDeployedSUV_productionReadyL13` (branch `claude/seal-j7b`, gate sj7b-g102,
+    only the three standard axioms).
+  - It states completeness at 2^-40, knowledge soundness at Victor's D111 target (2^-95 plus 2^-100 per
+    query; the approved statement's own target is 2^-100 plus 2^-100 per query) and binding.
+  - Every remaining premise is a public fact about the configuration.
+  - An independent read-only audit passed it the same day, with two caveats. The public premises are
+    shown to hold together only at a synthetic configuration, not yet at the deployed weights. The
+    Lean configuration still has to be checked against the Rust.
+  
+  **Zero knowledge (statement 2) is in progress.** Neon, its author, is out of quota until about
+  Dec 21, so the work is split:
+  - pieces [A] and [C] are done (Neon; GPT Astra);
+  - piece [B] is done apart from one lemma (Claude, from Neon's drafts; GPT Astra writing the lemma);
+  - piece [D] is well along (GPT Sol);
+  - the final assembly is under way.
+  
+  D63 is NOT met until zero knowledge lands and the lane branches pass review and merge.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
