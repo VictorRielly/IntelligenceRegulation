@@ -2367,3 +2367,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.B1ExpSpec
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSShift2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSInadm
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOFS
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOShape
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSOAtD
