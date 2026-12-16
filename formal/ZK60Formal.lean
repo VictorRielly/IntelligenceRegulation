@@ -2449,3 +2449,14 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDBOrd
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDWords
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCursorParts
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DPhaseValues
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DViewTransport
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DGlobalValues
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenOpen
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenClaim
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTokenTotal
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DMProof
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DMaskTerms
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndReaders
