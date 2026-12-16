@@ -2389,3 +2389,5 @@ import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.ZkSSeal14
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDAsm
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDRead
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSched
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDTerm
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDPlace
