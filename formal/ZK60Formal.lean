@@ -2435,5 +2435,7 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDBSel
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDBDat
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDTowAt
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDBRaw
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDBOrd
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDWords
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndpointGeom
