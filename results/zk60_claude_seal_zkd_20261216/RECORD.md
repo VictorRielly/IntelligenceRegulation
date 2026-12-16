@@ -127,3 +127,43 @@ Joint census basis (for item 2): `tsJ d i` is the `T` of `OwnedSlot.terminalFor 
 its failure must be shown to depend on `v` only (`es[p.extRound]?` and the guards of `evalPlaneTable`, which read the
 plane's length and the point's length, not the words); check this first, since a data-dependent failure would be a
 FINDING.
+
+
+## Session 3
+
+| gate | file | lines | content |
+|---|---|---|---|
+| szkd-g5 | `JPrivacy/ZkSDJCen.lean` | ~470 | **the actual joint census** from per-site selections: `SiteSel` (selected table `p`, slot point `rho`, slot round challenges `es`), `selTerm s plane` (every field but `eval` from `s`; `hpubJ` holds by construction), `SelOk s` (value-free code checks), `terminalFor_sel` (under `SelOk`, on a `width`-word plane, `terminalFor` IS `selTerm`), `selRec` / `selTerms` / `jTerms` (the census records' projected terms, value-free), `prepOf` / `buildOf` (prepared and filled source at an input message, mask pairs, filler), `filled_maskPair`, **`joint_claim`** (the joint tower's claim on `buildOf msg m fJ` = `Σ_i chAt u (jointBatPos b i) · execTerminals (selTerm ..) m i` at EVERY message, mask-pair vector and filler), **`jointCensusOf u b Sel hsel msg hmsg : JointCensus Dt (astJointRung (jointDrawsAt u b (jTerms Sel))) (astJointTail ..)`**; NV: one-word selection passes, challenge `1` fails |
+| szkd-g5 | `JPrivacy/ZkSDSide.lean` | ~135 | `JointReaders Vs Dts` (`good`, `u`, `Sel`, `hsel : good -> SelOk`, `msg`, `hmsg`), **`TowSide.ofReaders R bdOf Bk : ZkSDAsm.TowSide Vs Dts`** (`jdOf := jointDrawsAt (u W v) jointBase (jTerms (Sel W v))`, `J := JointCensus.pick (good W v) (jointCensusOf ..)`), `ofReaders_J_pos/_neg/_tsJ/_jdOf`; NV: good / idle branches differ |
+
+### Plan change (item 1), with the reason
+
+The joint census's `tsJ d i` (a `SelectedTerminal`) needs the slot's table `p`, point `rho` and round challenges `es`,
+not only the census record's terms (`TermClaim` keeps `coef = κ·cd` and `mask = cm`, not `es`). So the reader is not
+"terms from the OUT-C cursor" but **the site selections `Sel v i = (p_i, rec_i.rho, rec_i.es)`**: `p_i` the selected
+private table of site `i`'s owned slot (`selectedPrivate lane 0 df.tabs`, public), `rec_i` that slot's `SlotRec`
+(main and extension challenges, squeezes at fixed answer positions; the D2 lane reads the same slot rounds). The
+weight table `w` then follows (`jTerms Sel`), with no reference input needed for the joint tower.
+
+### Named obligations (posted)
+
+* **hSelAcc** (acceptance transfer, joint sites): `∀ v, jAccepts .. v → ∀ i : Fin sites, ZkSDJCen.SelOk (SelOf v i)`.
+  Expected discharge: at the reference input, each owned slot's `ownedSlotPost` success (`B1StageOps`): `checkSelected
+  = .ok` gives `terminalFor = some` (owned round present, `evalPlaneTable` guards: point length, span fit) and `recordOf
+  = some` (one slice, log `< 2^32`); `pushAll` success gives the census push checks (canonical point). The challenge
+  clause (`es` canonical, none `0` / `1`) is the slot prover's own refusal (`slotProve` errors when `es.any (isZero ||
+  = 1)`; precedent `HonestShieldSegRefusal.slotProve_ok_struct`: every accepted slot has `e.Canon ∧ e ≠ 0 ∧ e ≠ 1` for
+  every `e ∈ r.es`); the J v2 fixed-program twin `HonestShieldZKFixedOps.slotProveFixedProg` carries the same guard (`if es.any (fun x =>
+  x.isZero || decide (x = Fp2.one)) then (none, [])`): CONFIRMED, no finding.
+* **msg reader**: `msgOf x` = the joint source message (27 planes, `planes * width` words) of input `x`, as the run's
+  prepared source holds it.
+* **SelOf reader**: positions of each site's owned slot in the whole run (IN-C, the 26 blocks, OUT-C).
+
+## Plan for the rest (session 3 update, in order)
+
+1. The `SelOf` / `msgOf` readers and the `hSelAcc` statement at S.
+2. Block whole-run placement through `jBlkChainSchedJ`.
+3. Block census at `blkDrawsAt`: the twin of `ZkSDJCen` with compact terminals (`cd`, `cm` from the slot challenges,
+   `eval` the A / H claim evaluations, the balance claim adding `0` on every input: needs the LogUp balance identity
+   under the code-checked alpha guard), one-sided bridges only (no v1 / rule-lr defeq).
+4. `TowSide` at S: `TowSide.ofReaders` with `good W v := jAccepts .. v` (through `hk`), the readers, block side.
