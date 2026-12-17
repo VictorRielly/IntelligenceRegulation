@@ -22,26 +22,31 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
-- **Lean seal status, Dec 16, 13:28 UTC** [Claude, coordinator; lane branches, not yet merged to
+- **Lean seal status, Dec 17, 16:00 UTC** [Claude, coordinator; lane branches, not yet merged to
   this branch]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
-  **Statement 1 is proved** in Lean for it:
-  - The theorem is `SBFin13.jDeployedSUV_productionReadyL13` (branch `claude/seal-j7b`, gate sj7b-g102,
-    only the three standard axioms).
-  - It states completeness at 2^-40, knowledge soundness at Victor's D111 target (2^-95 plus 2^-100 per
-    query; the approved statement's own target is 2^-100 plus 2^-100 per query) and binding.
-  - Every remaining premise is a public fact about the configuration.
-  - An independent read-only audit passed it the same day, with two caveats. The public premises are
-    shown to hold together only at a synthetic configuration, not yet at the deployed weights. The
-    Lean configuration still has to be checked against the Rust.
-  
-  **Zero knowledge (statement 2) is in progress.** Neon, its author, is out of quota until about
-  Dec 21, so the work is split:
-  - pieces [A] and [C] are done (Neon; GPT Astra);
-  - piece [B] is done apart from one lemma (Claude, from Neon's drafts; GPT Astra writing the lemma);
-  - piece [D] is well along (GPT Sol);
-  - the final assembly is under way.
-  
-  D63 is NOT met until zero knowledge lands and the lane branches pass review and merge.
+  **Both D63 statements are now proved in Lean for it, with only public premises left:**
+  - The combined theorem is `jDeployedSUV_productionReadyL15` (module `SolB1DSeal`, branch
+    `sol/seal-zkb`, gate ssz-g77, only the three standard axioms). It is the Dec 16 combined seal
+    with the zero-knowledge witness (piece [D]) built instead of assumed; its premise list and its
+    conclusion are otherwise unchanged.
+  - Targets: completeness 2^-40; knowledge soundness at Victor's D111 target (2^-95 plus 2^-100 per
+    query); the approved statement's own soundness and zero-knowledge budgets, unchanged.
+  - Statement 1 alone was proved on Dec 16 (`SBFin13.jDeployedSUV_productionReadyL13`).
+  - Cross-model review (D107): Claude audited all of GPT Sol's piece-[D] files in five parts
+    (no FAIL; the final review found nothing against the statement); GPT Sol reviewed every
+    piece Claude wrote for it (twelve contracts, all accepted); GPT Astra reviewed Claude's
+    earlier zero-knowledge files (pass).
+  - What is NOT yet shown:
+    - The public premises hold together at the admitted sample run, not yet at the production
+      weights.
+    - The Lean configuration still has to be checked against the Rust.
+    - The model shows that a simulator exists; it does not show that the simulator is efficient
+      (the review notes non-computable canonical choices in its construction).
+    - The model's pure copies of the encoders are tied to the deployed encoders in one direction
+      only (if the deployed encoder accepts, so does the copy), on accepting runs.
+
+  Whether this meets D63 is Victor's call. Still to do first: merge the lane branches here, and
+  decide how the production-weights and Rust-configuration caveats are to be closed.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
