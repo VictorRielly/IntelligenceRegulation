@@ -2503,6 +2503,8 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerWeights
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW3
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBase1
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBase2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensus
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensusRun
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensusTerms
