@@ -45,8 +45,9 @@ earlier design and are kept as history.
     - The model's pure copies of the encoders are tied to the deployed encoders in one direction
       only (if the deployed encoder accepts, so does the copy), on accepting runs.
 
-  Whether this meets D63 is Victor's call. Still to do first: merge the lane branches here, and
-  decide how the production-weights and Rust-configuration caveats are to be closed.
+  **D63 is NOT yet met (Victor, Dec 17, D112):** it counts as met only once the public premises are
+  shown to hold at the production weights and the Lean configuration is checked against the Rust;
+  that work starts next. The proof is to be published after a neutral rename of the `SolB1D` modules.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
