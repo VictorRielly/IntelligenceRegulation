@@ -192,6 +192,24 @@ theorem mf_block (e : Ends)
     rw [r1, r2, r3, ← hsps, ← hmask]
     exact hE
 
+include ha in
+/-- The getter's success, exposed: at the actual accepted run, block `k`'s emitted frame is `mfBlockGet`
+at the CURRENT views, with some enclosing binding, wire start, end tag and tower bytes (those of `mf_block`). -/
+theorem mf_get_ok (e : Ends)
+    (he : EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (asAdm y) cs
+      (fun _ => zeroDig) (extend (vJ B W v)) e) (k : Fin blocks) :
+    ∃ (binding ws et : Dig) (tow : List UInt8) (fr : List UInt8),
+      e.stages.block.2.1[k.val]? = some fr ∧
+      mfBlockGet B hdom hsh hx0 W v vd
+        (((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v vd).view y (proofCoins B hdom hsh hx0 W v cs)) k
+        ((d2At B hdom hsh hx0 hPins W v vd (blkSeg k)).view y (proofCoins B hdom hsh hx0 W v cs) (cs.1.2 (blkSeg k)))
+        binding ws et tow = .ok fr := by
+  have h := mf_block B hdom hsh hx0 hPins W v vd ha y cs e he k
+  unfold mfBlockOk at h
+  obtain ⟨_, before, ws, q, _, _, _, _, _, hframe, _, _, _, _, _, _, _, _, _, _, hmf⟩ := h
+  dsimp only at hmf
+  exact ⟨before.binding, ws, q.2.2, _, q.2.1, hframe, hmf.2.2.2.2.2.2⟩
+
 /-- **MIDDLE FRAMES, combined.** One `Ends` of the accepted run carries the complete CURRENT first and
 BASE packet statement and, for EVERY block, the CURRENT middle frame equations at the SAME pinned witness. -/
 noncomputable def mfReady (e : Ends) : Prop :=
