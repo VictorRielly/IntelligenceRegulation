@@ -581,3 +581,83 @@ No new final premise: `mf_block` / `mf_get_ok` take `EndsOk` (and `goodAt`); `mf
   proved only for the separate existential witness of `SolB1DFramePublic.stages_public_context`; joining it to the
   `claimsPin` witness needs a combined chain induction (the privacy lane's global composition).
 - Not claimed: tower bytes reconstruction, later records, global binding / tags / chain concatenation, Dp, seal.
+
+# Tenth contract: COMBINED CHAIN (source custody + public context + public incoming tag, ONE induction)
+
+Contract: the privacy lane's CombinedChain-CONTRACT.md (15 lines). Files NEW `ZkSDXCC1.lean`, `ZkSDXCC2.lean`
+(namespaces `ZK60.Lib.SegmentRun.JPrivacy.ZkSDXCC1` / `ZkSDXCC2`). Base: claude/seal-zkdx at ef62bc263
+(contains the privacy lane's root 4694700bf and MF9).
+
+## Source map
+
+- `claimsPin_at`, `firstPacket_pinned`, `basePacket_pinned` and `mf_block` consume ONLY `(hsrc, hq, hframe)` of
+  the `stages_source_custody` witness; the first / BASE facts come from `firstPacket_block_current_core` /
+  `basePacket_block_current_core` at `(before, p.data, p.tr, hs)`. So the joined witness only has to carry
+  custody, context and incoming tag together; everything else is rebuilt at it.
+
+## ZkSDXCC1 (generic induction and actual stages)
+
+- `ccInTag u i := if i = 0 then posTagOfVJ u (jInOpenBase + 411) else posTagOfVJ u (jBlkBase + jBlkLen * i - 2)`
+  (`cc_in_tag_zero`, `cc_in_tag_succ`).
+- `ccInv source u i st ws := sourceCustody source st ∧ contextAt (publicContext u) st ∧ ws = ccInTag u i`.
+- `cc_chain_inv` (ONE induction over the ORIGINAL `jBlkChainFixedProg`, generic invariant `Inv : ℕ → RunState →
+  Dig → Prop` with a step law for the ORIGINAL `jBlkFixedProg` at `B0 + jBlkLen * k`): final `Inv (start+m) p.1
+  p.2.2`, and for every entered block ONE `∃ act bf prev q, Inv k bf prev ∧ stage equation ∧ p.2.1[k-start]? =
+  some q.2.1`.
+- `cc_step`: the step law for `ccInv` from `block_stage_source`, `block_stage_context`, `block_stage_tag`
+  (exact position via `Nat.mul_succ`).
+- `cc_input_tag`: the ORIGINAL input stage's emitted tag is `posTagOfVJ u (inputEndBase base + 411)`
+  (`inc_stage_witnesses`, `inc_end_value`, `input_assemble_context`, `input_end_tag`); `inputEndBase_global`.
+- `cc_stages` / `ccStagesOk` / `cc_stages_ok`: from `StagesOk` only: `ccInv .. 0 d.input`, `ccInv .. blocks
+  d.block`, and per block ONE witness with `ccInv .. k before ws`, the stage equation and frame position.
+- `cc_binding`: `ccInv → st.binding = (publicContext u).1`.
+- Control: `cc_encode_start_change` (changing only the wire start of an accepted frame changes or refuses the
+  ORIGINAL encoder's bytes), `ccStartControl` / `cc_start_control` at the getter.
+
+## ZkSDXCC2 (SAME ClaimsPin / MF existential at that witness)
+
+- `ccClaimsAt` / `cc_claims_of` (include ha; e, he, k, GIVEN active/before/ws/q, hsrc, hq): `claimsPin_at`'s
+  argument at the given witness (`claimsPin_native`, `claimsPin_normal`, `block_body_loop`, `block_loop_proofs`,
+  `block_list_view`, `claims_block_body`, `claimsPin_open`, `claims_source_of_opening`, `claims_opening_map`,
+  `claims_block_body_rel`, `claimsPin_prep`).
+- `ccBlockOk e k` = EXACTLY the `mfBlockOk` existential (all 13 facts + MF tail) with, INSIDE the same existential:
+  `contextAt (publicContext u) before`, `before.binding = (publicContext u).1`, `ws = ccInTag u k.val`,
+  `q.2.2 = ccInTag u (k.val + 1)`.
+- `cc_block (include ha) (e) (he : EndsOk ..) (k) : ccBlockOk .. e k`; `cc_to_mf : ccBlockOk → mfBlockOk` (same
+  witness).
+- `cc_get_public_ok (include ha) e he k`: `∃ tow fr, e.stages.block.2.1[k]? = some fr ∧ posTagOfVJ u (blkBase k +
+  blkTowerLen k) = ccInTag u (k+1) ∧ mfBlockGet x1 k x2 (publicContext u).1 (ccInTag u k) (posTagOfVJ u (blkBase k
+  + blkTowerLen k)) tow = .ok fr ∧ ∀ ws' ≠ ccInTag u k, mfBlockGet .. ws' .. tow ≠ .ok fr` (tower bytes explicit
+  native data; `ccBlockOk` names them as the native `blockTowerFixedProg` result).
+- `ccPublicGet`, `ccReady e := mfReady e ∧ ∀ k, ccBlockOk e k ∧ ccPublicGet e k`, `cc_ready : ∃ e, EndsOk ∧ ccReady`.
+
+## Non-vacuity
+
+REAL admRunS accepting vectors, universal in dBase / rungs / B / W / vd / y / cs. CC1: `ccStagesOk` at one `Ends`
+plus `ccStartControl`. CC2: `ccReady` (all 26 blocks) plus `ccStartControl`; the control is INSIDE at the actual
+run: `ccPublicGet` says no other incoming tag reproduces the actual emitted frame. Scope: getter control, not
+protocol refusal, not the final Dp NV.
+
+## Premises
+
+No new final premise: `cc_block` / `cc_get_public_ok` take `EndsOk` (and `goodAt`), `cc_ready` none. Helper
+inputs (the generic step law of `cc_chain_inv`; `hsrc` / `hq` of `cc_claims_of`) are discharged internally by
+`cc_step` / `cc_stages`. No paired witnesses; no before-state equality derived from frame equality.
+
+## Gates (tenth contract)
+
+- szkdx-c301..c305 draft checks (3-19 s, peak 4.43 GiB); c303 planted-error control caught; c305 axioms: 29
+  declarations, all within propext / Classical.choice / Quot.sound.
+- szkdx-b10a module build pass (ZkSDXCC1 14 s, ZkSDXCC2 2.7 s).
+- szkdx-g10 full gate PASS (build 5977 jobs; NONVACUITY OK 1779 owned; AXIOMS OK 2512 modules / 75057 decls;
+  names OK; J4 / J5 corpus OK). Commits 878217b59 (files), 90595cf8d (root imports). sha256 prefixes: ZkSDXCC1
+  4a963b6d, ZkSDXCC2 25261c69, root 139c21f4. `git diff HEAD -- formal` empty.
+- J10 ef62bc263..90595cf8d: szkdx-j10g fails only on the guard's own untracked
+  `results/zk60_resource_guard/history.jsonl` (not touched); szkdx-j10h `--allow-dirty` PASS, 2 modules, 29 decls,
+  19 theorems, NV STRONG / STRONG.
+
+## Remaining boundary (tenth contract)
+
+- Tower bytes stay explicit native data (the privacy lane substitutes its whole-block getter).
+- Not claimed: tower bytes reconstruction, later records, OUT stage tag/context joint with this witness beyond
+  `ccInv .. blocks d.block`, Dp, seal.
