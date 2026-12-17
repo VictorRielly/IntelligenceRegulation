@@ -52,3 +52,55 @@ slices of `SolB1DTowerCoins.towerCoins_tail_views`; salts are the sample's own.
 
 Nothing in the contract remains open. Not done here (the privacy lane keeps it): weights / terms,
 columns / wires / BASE line, block root cuts, frames, build / hdecomp_some / Dp / seal.
+
+# Second contract: outgoing coefficient-word algebra (all 6 installed transitions)
+
+Contract: the coordination-log entry of 2026-12-17T06:54:52Z (outgoing native weight algebra and
+public-reader instances). Coefficient algebra only: the pairs are the typed public reader draws,
+not the `.res` pairs of arbitrary OracleData.
+
+## Transitions
+
+| transition | old -> next | fill | Rung a | capacity |
+|---|---|---|---|---|
+| joint src | `jJointSrcShp -> jJointW2Shp` | 15823 | `ZK60.J.sourceRung` | `towerPack_capacity .. (Or.inl zkdxw_mem_jsrc)` |
+| joint W2 | `jJointW2Shp -> jJointW3Shp` | 771 | `ZK60.J.w2` | `.. (Or.inl zkdxw_mem_jw2)` |
+| joint W3 | `jJointW3Shp -> jJointW4Shp` | 773 | `ZK60.J.w3` | `.. (Or.inr zkdxw_mem_jw3)` |
+| block src | `jBlockSrcShp -> jBlockW2Shp` | 32203 | `firstRungV2` | `.. (Or.inl zkdxw_mem_bsrc)` |
+| block W2 | `jBlockW2Shp -> jBlockW3Shp` | 735 | `w2V2` | `.. (Or.inl zkdxw_mem_bw2)` |
+| block W3 | `jBlockW3Shp -> jBlockW4Shp` | 771 | `w3V2` | `.. (Or.inr zkdxw_mem_bw3)` |
+
+Guards derived inside (by `decide`): `old.codeLog <= 21`, `old.width < 2^64`,
+`a.foldRounds = old.rowVars`; `Rung a` fields equal the Shp fields definitionally; positions are
+on the domain from their type; U end + pads <= cells from the capacity proof.
+
+## Modules
+
+- `ZkSDXW1.lean` (generic): `zkdxw_words_eq` (a canonical list whose claim `dotK` on every cell
+  reading is `sum f j * y j` is `idealExtWords f`), `zkdxw_dotK_ideal`, `zkdxw_layout_sum`
+  (row-major claim at `matrixLayout` in data / pad / U / U-pad / fill order), `zkdxw_bat_claim`
+  (closed form of the model claim), `zkdxw_native_gen` (ORIGINAL `generatorWeights` succeeds on the
+  typed pairs; its claim through `towerDomain_eq_code`, `divK_eq`, `toK_ofK`), `zkdxw_generic`.
+- `ZkSDXW2.lean`: the six `zkdxw_{joint,block}_{src,w2,w3}` (any `d : RungDraws a`, any `W`, no
+  premise), `zkdxw_matrix_base`, and the six `zkdxw_ast_*` at AstParams' own `.P` (also: `out` is
+  the next rung's retained `.P.w` row-major, or the BASE row through the rung's `baseLayout`).
+- `ZkSDXW3.lean`: `ZkdxwJoint`, `ZkdxwBlk` (the raw statements, bundled), `zkdxw_towSideAt`
+  (for every `W v`: joint at `(towSideAt ..).jdOf W v`, every block `k` at `.bdOf W v k`).
+
+Point convention: the contract's `idealExtWords d.rho` is read as
+`idealExtWords (fun i : Fin a.foldRounds => d.rho i)` (the native fold point has `a.foldRounds`
+coordinates).
+
+## Gates (second contract)
+
+- szkdx-c9..c16: draft checks (combined file, 3-4 s each, peak 4.4 GiB); c13 negative control of
+  the checker (planted error caught).
+- szkdx-b4: module build ZkSDXW1/2/3, pass.
+- szkdx-ax2: 49 declarations; 48 use only propext / Classical.choice / Quot.sound, 1 uses none.
+- szkdx-g2: full gate, see the commit entry.
+
+## Remaining (second contract)
+
+Nothing open. Not claimed: `.res` weights of arbitrary OracleData equal the model (Sol keeps the
+`.res` pairs / indices / columns, first-rung addTerms vs cf, incoming coefficient threading, census,
+wires, build / hdecomp / Dp / seal).
