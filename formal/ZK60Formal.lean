@@ -2516,3 +2516,6 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DStageSource
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBlockSource
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBaseAt
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstFold
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt1
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt2
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt3
