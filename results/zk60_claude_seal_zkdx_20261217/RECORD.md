@@ -343,3 +343,77 @@ mask tree / salts / coins unchanged, no native `proveBaseLineR`).
 
 Nothing open. Not claimed (the privacy lane keeps it): claims / outer pinned to the run's opening
 input (audit item 3), current-view transport of the native readings, full frame and model assembly.
+
+# Seventh contract: native BASE to the CURRENT retained BASE view (BASE27)
+
+Contract: the privacy lane's `BaseView-CONTRACT.md` (23 lines) and its log entry of 2026-12-17T12:49:36Z.
+Merged `sol/seal-zkb@302550147` (read-only, `SolB1DClaimsPin` incl. `claimsPin_prep`) as a38d94c67
+(root import lines: both sides kept). Dependency build szkdx-b7m pass.
+
+## Map
+
+- D1 view BASE components (`JNativeL1View` / `ChainAt.view`): joint `x1.2.1.2.2.2.2.2.2`, block `k`
+  `(x1.2.2 k).2.2.2.2.2.2`; each is `baseView (towerDomain _) d.sBase (batWeight (W3 rung)) d.lam D4 z.2.2`
+  of the retained tail view at the CURRENT first carry head (`firstCarry_joint_view` / `_block_view`).
+- `ZkdxJointBaseEq` / `ZkdxBlockBaseEq` (third contract) at the ast tail chain and `proofCoins` tail coins
+  (`towerCoins_*_installed`), then each `baseView` argument is DERIVED:
+  domain = `towerDomain` (`towerDomain_eq_code`); sample = `baseIdx` reader (`towSideAt_jdOf` / `_bdOf`);
+  challenge = `baseLam` reader; weights: native r3 returned batch = retained BASE weights (`zkdxPkt_out` on
+  the W3 -> W4 rung + `zkdxw_ast_*_w3`, W3 inputs from the W2 rung as in the fourth contract);
+  W4 data: native r3 source rows = carry of the W3 carry of the CURRENT head through the SAME tail coins
+  (`zkdxJointTail` / `zkdxBlockTail` BASE post + one-row layout lemma); coins = the view's own `z.2.2`.
+- Trees / salts: r3's data oracle = the original fixed-answer commitment (`zkdx_later_oracle`), so its tree is
+  the stored tree read from the public answers and its salts the installed third-switch salts.
+
+## Modules
+
+| name | file | content |
+|---|---|---|
+| `bv_joint_view` / `bv_block_view` | BV1 / BV2 | closed form of the retained tail view's BASE component (`rfl`) |
+| `bvJointW4` / `bvBlockW4` | BV1 / BV2 | native r3 weights and W4 data read as the retained BASE weights / carried row |
+| `bvJointBaseCore` / `bvBlockBaseCore` | BV1 / BV2 | suffix BASE field = `towerBaseProofOfView` of the retained tail view's BASE component |
+| `bvJointGetAt` / `bvBlockGetAt` | BV1 / BV2 | pure getter at public positions (sample, mask root, stored trees, salts) |
+| `bvJointGet` / `bvBlockGet` | BV1 / BV2 | the getter on `x1 : proofRetainedL1 ..` (its BASE component only), `u = extend (vJ B W v)`, salts |
+| `bvJointAt` / `bvBlockAt` | BV1 / BV2 | the EXACT let chain of `zkdxEndJointAt` / `zkdxEndBlockAt`: that predicate AND `tail.1.base = gv` |
+| `bv_joint_site` / `bv_block_site` | BV1 / BV2 | at the SAME sample: suffix BASE = getter on the retained tail at `DJ2` / `DB2`; inputs: the two named Pkt predicates |
+| `bvJointOk` / `bv_joint` | BV1 | at `zkdxEndJointOk`'s arguments with `gv = bvJointGet (D1.view y (proofCoins ..))`; premise `EndsOk` only (Head/Batch inputs from `packetsAt_joint_at`) |
+| `bvBlockLowerOk` / `bv_block_lower` | BV2 | ANY before / outer, claims `data.1`; named lower input `hs : claimsRetainedSource x1 k x2 = some data` |
+| `bvBlockOk` / `bv_block` | BV2 | EXACTLY the `claimsPinAt e k` witness (before, frame, native A/M/H/body/end, `p`) AND `bvBlockLowerOk .. before p.data p.tr`; premise `EndsOk` only (`hs` discharged by `claimsPin_at`) |
+| `bv_blk_base` | BV2 | the tower base inside the original block prefix is `blkBase k` (`rfl`) |
+| `bvJointReady` / `bv_joint_ready`, `bvReady` / `bv_ready` | BV1 / BV2 | one `Ends`: `zkdxEndReady`, `claimsPinReady`, `bvJointOk`, all 26 `bvBlockOk` |
+
+## Proof notes (hazards met)
+
+- An elaborated `rfl` (even `Eq.refl _`) for `(Committed.mk S o).oracle = o` with `S = blkSrcA ((dSampleStatic ..).middle k)`
+  ran past 32 GiB; a generic rfl lemma (`bv_committed_oracle`) instantiated and used by `rw` is instant.
+- `dsimp only` on a goal exposing `(⟨S, prog.2.1⟩ : Committed).oracle.root` (block prefix results) ran past 32 GiB;
+  generalize the prefix results first and never `dsimp` the unfolded `bvBlockAt` goal (use `refine` + rewrites).
+- `Eq.trans` against a goal that differed from the site lemma by a GENUINE term (`prep.2.2.1` vs the U-prefix `take`)
+  timed out; give the site an explicit `uT` with `huT : uT = take ..`, and make every remaining mismatch syntactic.
+- Bind-result rewrites (`claims_weights_bind_draws`) are given fully explicit arguments.
+
+## Gates (seventh contract)
+
+- szkdx-c50..c100 draft checks (each 3 s at 4.4 GiB when clean; five bisections hit the 32 GiB cap and were stopped by
+  the guard); szkdx-b7a / b7b module builds pass (BV1 4.0 s, BV2 3.3 s).
+- szkdx-ax7: 55 new declarations, all within propext / Classical.choice / Quot.sound.
+- szkdx-g7: full gate PASS (build; NONVACUITY OK; AXIOMS OK 2505 modules; names OK; J4 / J5 corpus OK).
+  sha256 prefixes: ZkSDXBV1 4a49ec42, ZkSDXBV2 0e340346, root 1c091e55. Commits 2c4fe3bea (files),
+  e19edcb5a (root imports); `git diff HEAD -- formal` empty.
+- szkdx-j10b: J10 audit a38d94c67..e19edcb5a: the ONLY failure is environmental. The guard's own
+  untracked `results/zk60_resource_guard/history.jsonl` sits in the worktree (written during the gate; not
+  touched by this lane). szkdx-j10c, the same audit with `--allow-dirty`: PASS. 2 modules, 55 decls, 37 theorems,
+  NV STRONG / STRONG.
+
+## Non-vacuity (seventh contract)
+
+- BV1: REAL admRunS accepting vector: one `Ends` with `EndsOk`, `zkdxEndJointReady` and `bvJointOk`. The control
+  is inside the spec (`bvJointControl`): the joint getter itself gives different BASE packets for two retained
+  views differing only in the scalar, at every readout / positions / salts.
+- BV2: the same vector with `bvReady` (`zkdxEndReady`, `claimsPinReady`, `bvJointOk`, all 26 `bvBlockOk`). The
+  controls `bvJointControl` and `bvBlockControl` (the block getter at every block) are inside the spec.
+
+## Remaining (seventh contract)
+
+Nothing open. Not claimed (the privacy lane keeps it): COLUMN value transport (FIRST27 / later54), full
+packet / byte / frame / model assembly, the final seal.
