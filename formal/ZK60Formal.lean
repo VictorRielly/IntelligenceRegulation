@@ -2494,3 +2494,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerFold
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerRows
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerSource
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerProg
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins
