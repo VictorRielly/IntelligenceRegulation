@@ -12,7 +12,8 @@ Route (b1), piece [D]: **the good branch is inhabited at the deployed run** (hon
   is accepted. Completeness is `SolCompClosedJ.jDeployedSV_complete_adm` at `εcTarget < 1`; no other premise.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): at the admitted run, the admitted input's verdict is `0`, the start
-message and header fit `2^20`, and `exists_jAccepts_adm` holds. Failure controls: the out-of-vocabulary input is
+message and header fit `2^20`, `exists_jAccepts_adm` holds, the constant used is below `1` (`εcTarget < 1`) and the
+sure event has probability `1` (`prHC_fixture`, so `exists_of_prHC` applies to it at `ε = 0`). Failure controls: the out-of-vocabulary input is
 refused (`oobTokS_refused`, so it is no admissible input), and at `ε = 1` the probability bound holds for an empty
 event (`nonVacuity_discriminates`), so `exists_of_prHC` needs `ε < 1`.
 
@@ -150,21 +151,32 @@ theorem exists_jAccepts_adm (dBase : ShieldSample.Draws) (rJ : JJointFirstRung) 
 
 /-! ## Non-vacuity -/
 
+/-- The sure event has probability `1`, and the completeness constant is below `1`. -/
+theorem prHC_fixture :
+    prHC (Q := Bool) (D := Bool) (Coins := Bool) (fun _ _ => True) = 1 ∧ εcTarget < 1 := by
+  refine ⟨?_, InstalledRefusalBound.epsCTarget_lt_one⟩
+  unfold prHC
+  rw [PMF.toOuterMeasure_apply_eq_one_iff]
+  intro p _
+  trivial
+
 /-- Premises: the admitted run with its admitted input (verdict `0`) and the public sizes at `2^20`. Honest: every
-public draw and rung choice has an accepted answer vector at that run. -/
+public draw and rung choice has an accepted answer vector at that run; the sure event has probability `1` and the
+completeness constant is below `1`. -/
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := JAdmInput admRunS
   premises x := x.1 = admTokS ∧ verdictOf x = 0 ∧
     (startMsg (jDeployedConfigS admRunS).domain).length ≤ 2 ^ 20 ∧
     48 + abLabShape.length + ((jDeployedConfigS admRunS).hw (jDeployedConfigS admRunS).hdr).shape.length ≤ 2 ^ 20
-  honestAccepts x := ∀ (dBase : ShieldSample.Draws) (rJ : JJointFirstRung) (tJ : JJointTailChain)
+  honestAccepts x := (∀ (dBase : ShieldSample.Draws) (rJ : JJointFirstRung) (tJ : JJointTailChain)
     (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain),
     ∃ v, jAccepts (2 ^ 20) le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
-      (jDeployedConfigS admRunS) admDom admSh dBase ⟨x⟩ rJ tJ rB tB v
+      (jDeployedConfigS admRunS) admDom admSh dBase ⟨x⟩ rJ tJ rB tB v) ∧
+    prHC (Q := Bool) (D := Bool) (Coins := Bool) (fun _ _ => True) = 1 ∧ εcTarget < 1
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
   ⟨admX, ⟨rfl, admX_verdict, admDom, admSh⟩, fun dBase rJ tJ rB tB =>
-    exists_jAccepts_adm dBase rJ tJ rB tB ⟨admX⟩⟩
+    exists_jAccepts_adm dBase rJ tJ rB tB ⟨admX⟩, prHC_fixture⟩
 
 /-- **Failure controls**: the out-of-vocabulary input is no admissible input of `admRunS`; at `ε = 1` the probability
 bound holds for the empty event, which has no point. -/
