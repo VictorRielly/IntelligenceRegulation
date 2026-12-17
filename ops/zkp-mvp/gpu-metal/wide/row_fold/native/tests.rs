@@ -793,3 +793,229 @@ fn prove_attached_owned_matches_borrowed_proof_and_transcript() {
         .unwrap();
     assert_eq!(tr_ver.state(), tr_own.state());
 }
+
+#[test]
+fn d109_salted_column_tower_round_trip_tamper_and_cross_rule_refusal() {
+    use crate::RowUnion;
+    use zkp_core::hashtag::LeafRule;
+    use zkp_core::pcs::{Slice, ZClaim, ZPart};
+
+    let f = |a: u64, b: u64| Fp2::new(Fp::new(a), Fp::new(b));
+    let part = |offset: usize, log_size: u32, coef: Fp2, point: &[Fp2]| ZPart {
+        slice: Slice { offset, log_size },
+        coef,
+        point: point.to_vec(),
+    };
+    let eval_parts = |words: &[Fp], parts: &[ZPart]| -> Fp2 {
+        let mut value = Fp2::ZERO;
+        for p in parts {
+            let width = 1usize << p.slice.log_size;
+            for j in 0..width {
+                let eq = p.point.iter().enumerate().fold(Fp2::ONE, |w, (i, &x)| {
+                    let bit = (j >> (p.point.len() - 1 - i)) & 1;
+                    w.mul(if bit == 1 { x } else { Fp2::ONE.sub(x) })
+                });
+                value = value.add(p.coef.mul(eq).mul_base(words[p.slice.offset + j]));
+            }
+        }
+        value
+    };
+    let make_masked = |words: &[Fp], masks: &[Fp2], mut parts: Vec<ZPart>, site: usize| -> ZClaim {
+        let main = &parts[0];
+        let log = main.slice.log_size.min(2);
+        let tail = main.point[main.point.len() - log as usize..].to_vec();
+        let column = if main.slice.log_size < 2 {
+            main.slice.offset % 4
+        } else {
+            0
+        };
+        let offset = 16 + 8 * site + column;
+        let cm = f(23, 82);
+        let val = eval_parts(words, &parts).add(cm.mul(masks[site]));
+        parts.push(part(offset, log, cm, &tail));
+        parts.push(part(offset + 4, log, cm.mul(Fp2::U), &tail));
+        ZClaim { value: val, parts }
+    };
+
+    // OPENING_PROFILE_V2 is distinct from v1 OPENING_PROFILE and derives distinct leaf/node keys.
+    assert_ne!(OPENING_PROFILE, OPENING_PROFILE_V2);
+    assert_ne!(
+        Role::BaseMask.tag_with_rule(LeafRule::TwoStep).leaf_key(),
+        Role::BaseMask.tag_with_rule(LeafRule::SaltedColumn).leaf_key()
+    );
+    assert_eq!(
+        Role::BaseMask.tag_with_rule(LeafRule::SaltedColumn).leaf_rule(),
+        LeafRule::SaltedColumn
+    );
+
+    let a_s = super::SourceSchedule::new(2, 4, 2, 3).unwrap();
+    let h_s = super::SourceSchedule::new(2, 4, 1, 3).unwrap();
+    let a_raw: Vec<Fp> = (0..16).map(|i| Fp::new(1 + i)).collect();
+    let mut h_raw: Vec<Fp> = (0..16).map(|i| Fp::new(11 + 2 * i)).collect();
+    for base in [8, 12] {
+        h_raw[base + 3] = h_raw[base..base + 3]
+            .iter()
+            .fold(Fp::ZERO, |s, &x| s.add(x))
+            .neg();
+    }
+
+    let policy = PadPolicy {
+        words_per_row: 3,
+        sample_count: 3,
+    };
+    let mk_tower = || {
+        let geometry = Geometry::from_layouts(
+            RowUnion::new(a_s.layout(), h_s.layout()).unwrap(),
+            policy,
+            4,
+            8,
+            policy,
+            4,
+        )
+        .unwrap();
+        Tower::new(
+            geometry,
+            Code {
+                width: 8,
+                policy,
+                code_log: 5,
+            },
+            Code {
+                width: 32,
+                policy,
+                code_log: 6,
+            },
+        )
+        .unwrap()
+    };
+    let tower_v1 = mk_tower();
+    let tower_v2 = mk_tower().with_leaf_rule(LeafRule::SaltedColumn);
+    let ntt = NttTables::new(6);
+    let g1 = tower_v1.source_geometry();
+    let g2 = tower_v2.source_geometry();
+
+    let mut c_commit_v1 = Coins(ZkRng::new(0x7101, OPENING_PROFILE_V2.as_bytes()));
+    let (a_pack_v1, a_masks) = a_s
+        .prepare_data_and_site_masks(&a_raw, &mut c_commit_v1)
+        .unwrap();
+    let (h_pack_v1, h_masks) = h_s
+        .prepare_data_and_site_masks(&h_raw, &mut c_commit_v1)
+        .unwrap();
+    let a_v1 = g1
+        .commit_a_owned_with_committer(a_pack_v1, &ntt, &mut c_commit_v1, &CpuWideOracleCommitter)
+        .unwrap();
+    let h_v1 = g1
+        .commit_h_owned_with_committer(h_pack_v1, &ntt, &mut c_commit_v1, &CpuWideOracleCommitter)
+        .unwrap();
+
+    let mut c_commit_v2 = Coins(ZkRng::new(0x7101, OPENING_PROFILE_V2.as_bytes()));
+    let (a_pack_v2, _) = a_s
+        .prepare_data_and_site_masks(&a_raw, &mut c_commit_v2)
+        .unwrap();
+    let (h_pack_v2, _) = h_s
+        .prepare_data_and_site_masks(&h_raw, &mut c_commit_v2)
+        .unwrap();
+    let a_v2 = g2
+        .commit_a_owned_with_committer(a_pack_v2, &ntt, &mut c_commit_v2, &CpuWideOracleCommitter)
+        .unwrap();
+    let h_v2 = g2
+        .commit_h_owned_with_committer(h_pack_v2, &ntt, &mut c_commit_v2, &CpuWideOracleCommitter)
+        .unwrap();
+
+    // Exact RNG stream parity between TwoStep and SaltedColumn, with distinct commitment roots.
+    assert_eq!(c_commit_v2.0.next_u64(), c_commit_v1.0.next_u64());
+    assert_ne!(a_v2.root(), a_v1.root());
+    assert_ne!(h_v2.root(), h_v1.root());
+
+    let r = [f(6, 9), f(4, 58), f(71, 7)];
+    let ac = [
+        make_masked(&a_raw, &a_masks, vec![part(2, 1, f(3, 37), &r[..1])], 0),
+        make_masked(&a_raw, &a_masks, vec![part(4, 3, f(6, 20), &r)], 1),
+    ];
+    let hc = [make_masked(
+        &h_raw,
+        &h_masks,
+        vec![
+            part(0, 2, f(7, 21), &r[1..]),
+            part(4, 2, f(7, 21).mul(Fp2::U), &r[1..]),
+        ],
+        0,
+    )];
+    let balance = ZClaim {
+        parts: vec![part(8, 2, Fp2::ONE, &[]), part(12, 2, Fp2::U, &[])],
+        value: Fp2::ZERO,
+    };
+    let sc = super::SourceClaims::new(a_s, h_s, &ac, &hc, &balance).unwrap();
+
+    let tag = HashTag::for_profile("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3");
+    let mut tr_prove_v1 = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    let mut c_prove_v1 = Coins(ZkRng::new(0x7102, OPENING_PROFILE.as_bytes()));
+    let proof_v1 = tower_v1
+        .prove_attached_with_all_backends(
+            &sc,
+            &mut tr_prove_v1,
+            &a_v1,
+            &h_v1,
+            &ntt,
+            &mut c_prove_v1,
+            &CpuWideOracleCommitter,
+            &CpuWideRowEncoder,
+            &super::CpuRowFoldBackend,
+        )
+        .unwrap();
+
+    let mut tr_prove = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    let mut c_prove = Coins(ZkRng::new(0x7102, OPENING_PROFILE_V2.as_bytes()));
+    let proof_v2 = tower_v2
+        .prove_attached_with_all_backends(
+            &sc,
+            &mut tr_prove,
+            &a_v2,
+            &h_v2,
+            &ntt,
+            &mut c_prove,
+            &CpuWideOracleCommitter,
+            &CpuWideRowEncoder,
+            &super::CpuRowFoldBackend,
+        )
+        .unwrap();
+
+    // Positive verification under v2
+    let mut tr_ver = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    tower_v2
+        .verify_attached(&sc, &mut tr_ver, a_v2.root(), h_v2.root(), &proof_v2, &ntt)
+        .unwrap();
+    assert_eq!(tr_ver.state(), tr_prove.state());
+
+    // Cross-rule refusal in both directions: v2 proof under v1 tower AND v1 proof under v2 tower must fail
+    let mut tr_cross = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v1
+        .verify_attached(&sc, &mut tr_cross, a_v2.root(), h_v2.root(), &proof_v2, &ntt)
+        .is_err());
+    let mut tr_cross_rev = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_cross_rev, a_v1.root(), h_v1.root(), &proof_v1, &ntt)
+        .is_err());
+
+    // Tamper refusal: mutating an opened column word, salt, or path node must fail
+    let mut bad_word = proof_v2.clone();
+    bad_word.first.old_columns[0].a.words[0] = bad_word.first.old_columns[0].a.words[0].add(Fp::ONE);
+    let mut tr_bad_w = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_bad_w, a_v2.root(), h_v2.root(), &bad_word, &ntt)
+        .is_err());
+
+    let mut bad_salt = proof_v2.clone();
+    bad_salt.first.old_columns[0].a.salt[0] ^= 1;
+    let mut tr_bad_s = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_bad_s, a_v2.root(), h_v2.root(), &bad_salt, &ntt)
+        .is_err());
+
+    let mut bad_path = proof_v2.clone();
+    bad_path.first.old_columns[0].a.path[0][0] ^= 1;
+    let mut tr_bad_p = Transcript::new_tagged(b"salted-tower", *tag.transcript_key().unwrap());
+    assert!(tower_v2
+        .verify_attached(&sc, &mut tr_bad_p, a_v2.root(), h_v2.root(), &bad_path, &ntt)
+        .is_err());
+}

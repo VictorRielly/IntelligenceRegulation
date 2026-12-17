@@ -29,7 +29,7 @@ pub mod metal_first_fold;
 mod metal;
 #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
 pub use metal::{
-    batch_stats as metal_batch_stats, metal_commit, metal_commit_zk, metal_rounds, metal_rounds_cached,
+    batch_stats as metal_batch_stats, metal_commit, metal_commit_zk, metal_commit_zk_salted, metal_rounds, metal_rounds_cached,
     metal_rounds_owned, metal_rounds_owned_cached, pool_stats as metal_pool_stats, probe_field as metal_probe_field,
     slot_pipes_get_or_compile as metal_slot_pipes_get_or_compile, stats as metal_stats,
     sumcheck_stats as metal_sumcheck_stats, trace_on as metal_trace_on, CachedSlotPipes, MetalCommit, MetalRounds,
@@ -1069,7 +1069,7 @@ pub use seam::{backend, CudaBackend, DevStore};
 /// messages' pattern the CUDA seam uses.
 #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
 mod seam {
-    use super::metal::{enabled, metal_commit, metal_commit_zk, MetalCommit};
+    use super::metal::{enabled, metal_commit, metal_commit_zk, metal_commit_zk_salted, MetalCommit};
     use crate::field::{Fp, Fp2};
     use crate::merkle::Digest;
     use crate::ntt::NttTables;
@@ -1121,6 +1121,20 @@ mod seam {
                 Ok(x) => Some(x),
                 Err(e) => {
                     super::declined("[ZK60-METAL] keyed metal zk commit", &e);
+                    None
+                }
+            }
+        }
+        fn try_commit_zk_salted_keyed(
+            &self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, salts: &[[u8; 32]], leaf_key: &[u8; 32],
+        ) -> Option<(MetalCommit, Vec<Digest>)> {
+            if !enabled() {
+                return None;
+            }
+            match metal_commit_zk_salted(params, data, pads, pows, ntt, salts, leaf_key) {
+                Ok(x) => Some(x),
+                Err(e) => {
+                    super::declined("[ZK60-METAL] salted metal zk commit", &e);
                     None
                 }
             }

@@ -32,7 +32,7 @@ pub(super) const LLAMA_8B_LOGICAL_ROWS: usize = LLAMA_8B_PLANES + 1;
 pub(super) const LLAMA_8B_PHYSICAL_ROWS: usize = LLAMA_8B_LOGICAL_ROWS + 2;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct JointConfig {
+pub(crate) struct JointConfig {
     pub domain: &'static [u8],
     pub blocks: usize,
     pub planes: usize,
@@ -45,10 +45,11 @@ pub(super) struct JointConfig {
     pub fold_rounds: usize,
     pub destinations: [[u32; 4]; 3],
     pub has_endpoint_stages: bool,
+    pub leaf_rule: zkp_core::hashtag::LeafRule,
 }
 
 impl JointConfig {
-    pub(super) const SHIELD_3B: Self = Self {
+    pub(crate) const SHIELD_3B: Self = Self {
         domain: b"zk60-joint-classifier-boundary-layout-draft/1",
         blocks: BLOCKS,
         planes: PLANES,
@@ -61,6 +62,7 @@ impl JointConfig {
         fold_rounds: FOLD_ROUNDS,
         destinations: DESTINATIONS,
         has_endpoint_stages: true,
+        leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
     };
 
     pub(super) const LLAMA_8B_J31: Self = Self {
@@ -76,7 +78,13 @@ impl JointConfig {
         fold_rounds: FOLD_ROUNDS,
         destinations: DESTINATIONS,
         has_endpoint_stages: false,
+        leaf_rule: zkp_core::hashtag::LeafRule::TwoStep,
     };
+
+    pub(crate) const fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.leaf_rule = leaf_rule;
+        self
+    }
 
     pub(super) const fn width(self) -> usize { 1usize << self.width_log }
 
@@ -141,10 +149,8 @@ fn layout() -> Result<Layout, String> {
 fn adapter(err: impl std::fmt::Debug) -> String { format!("joint boundary claim adapter: {err:?}") }
 fn canonical(x: Fp2) -> bool { x.c0.0 < P && x.c1.0 < P }
 
-/// A serialized root cannot choose the placement of a plane, pair or U word.
-/// Invoke once before any stage/fork challenge is drawn.
-fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
-    if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
+/// Layout-binding statement digest hashed into `joint-boundary-statement`.
+pub(crate) fn statement_digest(config: JointConfig, context: &[u8; 32], scale: i32) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     h.update(config.domain);
     h.update(context);
@@ -163,7 +169,15 @@ fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale
             h.update(&(num as u64).to_le_bytes());
         }
     }
-    tr.absorb(b"joint-boundary-statement", h.finalize().as_bytes());
+    *h.finalize().as_bytes()
+}
+
+/// A serialized root cannot choose the placement of a plane, pair or U word.
+/// Invoke once before any stage/fork challenge is drawn.
+fn bind_root(config: JointConfig, tr: &mut Transcript, context: &[u8; 32], scale: i32, root: &[u8; 32]) -> Result<(), String> {
+    if tr.fs_key().is_none() { return Err("joint boundary: run transcript must already be profile-keyed".into()); }
+    let digest = statement_digest(config, context, scale);
+    tr.absorb(b"joint-boundary-statement", &digest);
     tr.absorb(b"joint-boundary-root", root);
     Ok(())
 }
@@ -559,7 +573,9 @@ pub(super) fn installed_tower_for(config: JointConfig) -> Result<JointTower, Str
         policy: PadPolicy { words_per_row: pads as usize, sample_count: checks as usize },
     });
     let tower = JointTower::new(config.layout()?, PadPolicy { words_per_row: config.source_pads, sample_count: config.source_pads },
-                                config.source_code_log, w2, w3, w4).map_err(adapter)?;
+                                config.source_code_log, w2, w3, w4)
+        .map_err(adapter)?
+        .with_leaf_rule(config.leaf_rule);
     let wire = tower.wire_shapes();
     if wire.source.physical_lanes() != config.physical_rows || wire.fold_rounds != [config.fold_rounds, 6, 5] {
         return Err("joint boundary: installed fold shape mismatch".into());
@@ -712,7 +728,10 @@ pub(super) struct VerifierRun {
 
 impl VerifierRun {
     pub(super) fn begin(root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
-        let config = JointConfig::SHIELD_3B;
+        Self::begin_with(JointConfig::SHIELD_3B, root, tr, context, scale)
+    }
+
+    pub(super) fn begin_with(config: JointConfig, root: [u8; 32], tr: &mut Transcript, context: &[u8; 32], scale: i32) -> Result<Self, String> {
         let tower = installed_tower_for(config)?;
         bind_root(config, tr, context, scale, &root)?;
         Ok(Self { tower, root, claims: ClaimCensus::new_with(config) })

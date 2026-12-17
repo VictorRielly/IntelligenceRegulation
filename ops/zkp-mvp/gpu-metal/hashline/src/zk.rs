@@ -839,8 +839,7 @@ pub fn mask_commit_tagged(specs: &[(usize, usize)], ntt: &NttTables, rng: &mut Z
         bu_refs.par_iter().zip(enc_bu.par_chunks_mut(dom)).for_each(|(c, dst)| {
             encode_coeffs_coset(ntt, c, &pows, dst);
         });
-        let leaves = pcs::hash_columns_keyed(&encoded, n_base, dom, tag.column_key());
-        let salted: Vec<Digest> = leaves.par_iter().zip(salts.par_iter()).map(|(l, s)| pcs::salt_leaf_keyed(l, s, tag.leaf_key())).collect();
+        let salted = pcs::leaves_for_columns(&encoded, n_base, dom, &salts, tag);
         let tree = MerkleTree::build_keyed(salted, tag.node_key());
         return MaskCommit { specs: specs.to_vec(), masks, a_coefs, encoded, b: (b_re, b_im), u: (u_re, u_im), salts, tree };
     }
@@ -869,8 +868,7 @@ pub fn mask_commit_tagged(specs: &[(usize, usize)], ntt: &NttTables, rng: &mut Z
         encode_coeffs_coset(ntt, c, &pows, &mut encoded[(base0 + k) * dom..(base0 + k + 1) * dom]);
     }
     let salts: Vec<[u8; 32]> = (0..dom).map(|_| rng.bytes32()).collect();
-    let leaves = pcs::hash_columns_keyed(&encoded, n_base, dom, tag.column_key());
-    let salted: Vec<Digest> = leaves.par_iter().zip(salts.par_iter()).map(|(l, s)| pcs::salt_leaf_keyed(l, s, tag.leaf_key())).collect();
+    let salted = pcs::leaves_for_columns(&encoded, n_base, dom, &salts, tag);
     let tree = MerkleTree::build_keyed(salted, tag.node_key());
     MaskCommit { specs: specs.to_vec(), masks, a_coefs, encoded, b: (b_re, b_im), u: (u_re, u_im), salts, tree }
 }
@@ -1265,7 +1263,7 @@ pub fn mask_verify_tagged(root: &Digest, specs: &[(usize, usize)], functionals: 
         // make the tree binding; the path length must be the tree's depth. Callers already check it (T-4); this
         // makes the check part of the verifier itself.
         if path.len() != MASK_LOG_DOM as usize { return Err(format!("mask: Merkle path for column {j} has {} entries; the tree is {MASK_LOG_DOM} deep", path.len())); }
-        let leaf = pcs::salt_leaf_keyed(&pcs_hash_column_keyed(col, tag.column_key()), salt, tag.leaf_key());
+        let leaf = pcs::leaf_for_column(col, salt, tag);
         if !MerkleTree::verify_path_keyed(root, *j, &leaf, path, tag.node_key()) { return Err(format!("mask: Merkle path for column {j} fails")); }
         let mut acc = Fp2::new(col[2 * specs.len()], col[2 * specs.len() + 1]);
         for s in 0..specs.len() {
@@ -1289,6 +1287,7 @@ fn pcs_hash_column(col: &[Fp]) -> Digest {
 /// [ZK60 D19, ruling T-1] `pcs_hash_column` under a tagged profile's COLUMN
 /// key. `pcs_hash_column` above keeps its own body; keyed BLAKE3 has no
 /// one-shot `blake3::hash` equivalent, so this builds the hasher.
+#[allow(dead_code)]
 fn pcs_hash_column_keyed(col: &[Fp], key: Option<&[u8; 32]>) -> Digest {
     let bytes: Vec<u8> = col.iter().flat_map(|v| v.to_bytes()).collect();
     let mut h = zkp_core::hashtag::hasher(key);

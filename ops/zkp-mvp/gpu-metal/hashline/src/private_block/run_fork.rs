@@ -518,7 +518,7 @@ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool, Optio
         if !allowed {
             return Err(format!("D90: {base} is an opt-in 8B compact+J31 development profile; use D55OptIn::dev_8b_joint_j31()"));
         }
-        let cfg = joint_boundary::JointConfig::LLAMA_8B_J31;
+        let cfg = joint_boundary::JointConfig::LLAMA_8B_J31.with_leaf_rule(rs.sh.hash_tag().leaf_rule());
         if rs.l != cfg.blocks {
             return Err(format!("D90: {base} requires L = {} blocks for J31, got {}", cfg.blocks, rs.l));
         }
@@ -526,7 +526,11 @@ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool, Optio
             return Err(format!("D90: {base} requires the compact /2 8B block shape"));
         }
         let tail = base.strip_prefix("hashline-zk-mr1/").ok_or_else(|| format!("D90: {base} is not a hashline-zk-mr1 profile"))?;
-        let p = RUN_PROFILE_D55_W16B6J_8B_T128_DEV;
+        let p = if base == RUN_PROFILE_W16B6J_8B_T128_DEV_V2 {
+            RUN_PROFILE_D55_W16B6J_8B_T128_DEV_V2
+        } else {
+            RUN_PROFILE_D55_W16B6J_8B_T128_DEV
+        };
         if p != format!("hashline-zk-mr1/{D55_DEV_J31_MARKER}{tail}") {
             return Err(format!("D90: dev J31 profile {p:?} disagrees with marker and base {base:?}"));
         }
@@ -536,7 +540,7 @@ fn fork_profile(rs: &RunShape, opt_in: &D55OptIn) -> Result<(String, bool, Optio
         return Ok((p.to_string(), false, Some(cfg)));
     }
     if opt_in.dev_joint_8b {
-        return Err(format!("D90: D55OptIn::dev_8b_joint_j31() admits only {RUN_PROFILE_W16B6J_8B_T128_DEV}, not {base}"));
+        return Err(format!("D90: D55OptIn::dev_8b_joint_j31() admits only {RUN_PROFILE_W16B6J_8B_T128_DEV} or {RUN_PROFILE_W16B6J_8B_T128_DEV_V2}, not {base}"));
     }
     let (profile, test_only) = match d55_run_profile(base) {
         Some(p) => {

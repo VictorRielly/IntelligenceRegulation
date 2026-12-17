@@ -10,7 +10,7 @@ use crate::{canonical, eq, Claim, ClaimKind, Layout, field::Fp,
 use std::borrow::Cow;
 use super::super::commit_switch_with;
 
-const JOINT_OPENING: &str = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1";
+pub const JOINT_OPENING: &str = "hashline-zk-mr1/b6b-joint-classifier-boundary-opening-dev-only/1";
 
 pub struct JointSource(CommittedSource<'static>);
 
@@ -55,6 +55,15 @@ impl JointTower {
         let third = Transition::new(second.next, Role::W4, w4)?;
         if third.next.rows != 1 { return Err(Error::Geometry); }
         Ok(Self { layout, source, w2, switch, second, third })
+    }
+
+    /// [D109] Select the leaf-hashing rule across every oracle in this joint tower.
+    pub fn with_leaf_rule(mut self, leaf_rule: zkp_core::hashtag::LeafRule) -> Self {
+        self.source = self.source.with_leaf_rule(leaf_rule);
+        self.w2 = self.w2.with_leaf_rule(leaf_rule);
+        self.second = self.second.with_leaf_rule(leaf_rule);
+        self.third = self.third.with_leaf_rule(leaf_rule);
+        self
     }
 
     pub fn wire_shapes(&self) -> JointWireShapes {

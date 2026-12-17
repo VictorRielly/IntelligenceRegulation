@@ -77,7 +77,7 @@ pub(crate) fn classify_headers() -> u64 {
     CLASSIFY_HEADERS.with(|c| c.get())
 }
 
-fn stage_block_is_the_statements(st: &ClassifyRunStatement, k: usize, blk: &BlockPublic, cs6: bool) -> Result<(), String> {
+pub(crate) fn stage_block_is_the_statements(st: &ClassifyRunStatement, k: usize, blk: &BlockPublic, cs6: bool) -> Result<(), String> {
     stage_block_is_the_statements_at(st, k, blk, &st.stage_shape(k)?, cs6)
 }
 

@@ -289,7 +289,7 @@ pub(crate) const CHUNK_OVERLAPS: [(&str, usize); 3] = [
 pub(crate) const W16R2_DEV_CHUNK_OVERLAPS: [(&str, usize); 1] = [(super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, 8)];
 
 pub(crate) fn chunk_overlap_of(run_profile: &str) -> Result<usize, String> {
-    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV) {
+    if matches!(run_profile, super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
         return Ok(8);
     }
     #[cfg(test)]
@@ -380,6 +380,7 @@ pub(crate) fn registered_classify_runs() -> Vec<(&'static str, Shape)> {
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V2, &r13_census_calibration(), 9, 20).expect("the W16B6B Shieldstral block shape")));
+    v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2, Shape::accuracy_trained(super::super::shape::W16B6B_SHIELD_T128_H24_V3, &r13_census_calibration(), 9, 20).expect("the W16B6B v3 Shieldstral block shape")));
     v.push((super::super::run::RUN_PROFILE_CLASSIFY_W16R2_RUNG_H24_TEST, Shape::accuracy_trained(super::super::shape::W16R2_RUNG_H24, &rung, 12, 20).expect("the W16R2 rung shape")));
     v
 }
@@ -1493,7 +1494,7 @@ impl ClassifyRunStatement {
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
         let mut whole_run = whole_run_of_classifier(sh, l, &cp);
-        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+        if matches!(rs.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
             super::classify_joint::account(&mut whole_run, l)?;
         }
         let base = sh.norm_calibration();
@@ -1570,7 +1571,7 @@ impl ClassifyRunStatement {
         }
         let in_spec = input_endpoint_spec(sh, context, &cp)?;
         let mut whole_run = whole_run_of_classifier(sh, l, &cp);
-        if rs.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV {
+        if matches!(rs.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
             super::classify_joint::account(&mut whole_run, l)?;
         }
         let base = sh.norm_calibration();
@@ -1712,7 +1713,7 @@ impl ClassifyRunStatement {
         v
     }
 
-    fn public_statement(&self) -> Digest {
+    pub(crate) fn public_statement(&self) -> Digest {
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-run-blocks/v1");
         for d in &self.block_digests {
@@ -1723,7 +1724,7 @@ impl ClassifyRunStatement {
         *h.finalize().as_bytes()
     }
 
-    fn calibration(&self) -> Digest {
+    pub(crate) fn calibration(&self) -> Digest {
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-calibration/v1");
         h.update(&self.model_identity);
@@ -1831,7 +1832,7 @@ impl ClassifyRunStatement {
         Ok(out)
     }
 
-    fn schedule_digest(&self) -> Result<Digest, String> {
+    pub(crate) fn schedule_digest(&self) -> Result<Digest, String> {
         let sh = self.sh();
         let mut h = blake3::Hasher::new();
         h.update(b"hashline/classify-run-schedule/v1");
@@ -1855,6 +1856,31 @@ impl ClassifyRunStatement {
         Ok(*h.finalize().as_bytes())
     }
 
+    pub(crate) fn shape_words(&self) -> [u64; 11] {
+        let sh = self.sh();
+        [
+            self.l() as u64,
+            sh.tokens as u64,
+            sh.width as u64,
+            sh.hidden as u64,
+            sh.q_heads as u64,
+            sh.kv_heads as u64,
+            sh.head_dim as u64,
+            self.cp.v as u64,
+            self.cp.p0() as u64,
+            self.cp.n as u64,
+            self.cp.policy.suffix.len() as u64,
+        ]
+    }
+
+    pub(crate) fn shape_bytes(&self) -> Vec<u8> {
+        let mut shape_bytes = Vec::with_capacity(11 * 8);
+        for v in self.shape_words() {
+            shape_bytes.extend_from_slice(&v.to_le_bytes());
+        }
+        shape_bytes
+    }
+
     /// **the run header, absorbed before any commitment exists** — the
     /// public verdict last, so a receipt read under the other verdict derives
     /// another transcript (strong Fiat-Shamir: the public output before any
@@ -1862,10 +1888,7 @@ impl ClassifyRunStatement {
     pub(crate) fn transcript(&self) -> Result<Transcript, String> {
         let sh = self.sh();
         let mut tr = protocol::tagged_transcript(sh, self.rs.profile().as_bytes());
-        let mut shape_bytes = Vec::with_capacity(11 * 8);
-        for v in [self.l(), sh.tokens, sh.width, sh.hidden, sh.q_heads, sh.kv_heads, sh.head_dim, self.cp.v, self.cp.p0(), self.cp.n, self.cp.policy.suffix.len()] {
-            shape_bytes.extend_from_slice(&(v as u64).to_le_bytes());
-        }
+        let shape_bytes = self.shape_bytes();
         tr.absorb(b"run-shape", &shape_bytes);
         tr.absorb(b"expected-IO", &self.expected_bytes());
         tr.absorb(b"public-statement", &self.public_statement());
@@ -1893,7 +1916,7 @@ impl ClassifyRunStatement {
     }
 
     pub(crate) fn is_joint(&self) -> bool {
-        self.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
+        matches!(self.profile(), super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2)
     }
 
     pub(crate) fn joint_in_geom<'a>(&self, lay: &'a StageLayout) -> StageSegGeom<'a> {

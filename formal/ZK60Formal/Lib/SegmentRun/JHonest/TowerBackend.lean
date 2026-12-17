@@ -75,12 +75,17 @@ theorem blockGeometry_fixture (key : Dig) :
     (1 + 2 * ZK60.B6b.rowVars shpHV2.rows = 13)
   decide
 
+/-- Non-vacuity: the installed block geometry at the zero key; failure control: the H-only mask count is not the
+A/H-union count, so the two cannot be confused. -/
 def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Dig
-  premises _ := True
-  honestAccepts k := (blockFirstGeometry k 21).uWords = 15 ∧ (blockFirstGeometry k 21).h.maskWords = 13
+  premises k := k = List.Vector.replicate 32 0
+  honestAccepts k := ((blockFirstGeometry k 21).uWords = 15 ∧ (blockFirstGeometry k 21).h.maskWords = 13) ∧
+    (blockFirstGeometry k 21).h.maskWords ≠ (blockFirstGeometry k 21).uWords
 
-theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
-  ⟨⟨List.replicate 32 0, by simp⟩, trivial, blockGeometry_fixture _⟩
+theorem nonVacuity : NonVacuityWitness nonVacuitySpec := by
+  refine ⟨_, rfl, blockGeometry_fixture _, ?_⟩
+  rw [(blockGeometry_fixture _).1, (blockGeometry_fixture _).2]
+  decide
 
 end ZK60.Lib.SegmentRun.JHonest.TowerBackend

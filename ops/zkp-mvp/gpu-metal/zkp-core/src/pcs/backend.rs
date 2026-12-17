@@ -90,6 +90,25 @@ pub trait Backend {
         None
     }
 
+    /// [D109] The tagged single-query salted-column hiding form: encode `data`
+    /// with `pads` on the coset given by `pows` and return the ALREADY-SALTED
+    /// Merkle leaves `H(leaf_key; salt || col_bytes)` (salt first). The default
+    /// declines to the CPU path.
+    #[allow(clippy::too_many_arguments)]
+    fn try_commit_zk_salted_keyed(
+        &self,
+        params: &PcsParams,
+        data: &[Fp],
+        pads: &[Fp],
+        pows: &[Fp],
+        ntt: &NttTables,
+        salts: &[[u8; 32]],
+        leaf_key: &[u8; 32],
+    ) -> Option<(Self::Store, Vec<Digest>)> {
+        let _ = (params, data, pads, pows, ntt, salts, leaf_key);
+        None
+    }
+
     /// The hiding form: encode `data` with the per-row `pads` on the coset
     /// given by `pows` (see `encode_row_zk`) and hash the UNSALTED columns;
     /// the caller salts the leaves. `None` = decline.

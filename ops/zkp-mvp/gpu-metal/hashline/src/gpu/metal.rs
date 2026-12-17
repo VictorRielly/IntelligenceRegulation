@@ -29,10 +29,13 @@ use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use zkp_core::pcs::PcsParams;
 
 const SRC: &str = include_str!("metal_kernels.metal");
-const KERNELS: [&str; 23] = [
+const KERNELS: [&str; 26] = [
     "k_ntt_head_pruned",
     "k_hash_chunk",
     "k_hash_merge",
+    "k_hash_cols_salted",
+    "k_hash_chunk_salted",
+    "k_hash_merge_salted",
     "k_fs_test",
     "k_sc_fs_step",
     "k_sc_part_reduce",
@@ -741,6 +744,39 @@ fn encode_hash(c: &Ctx, enc: &metal::ComputeCommandEncoderRef, e: &Buffer, leave
             enc.set_buffer(1, Some(leaves), 0);
             set_args(enc, 2, args);
             dispatch_2d(c, enc, "k_hash_cols", args.nn, 1);
+        }
+    }
+}
+
+/// [D109] single-query salted column leaves `H_leaf(salt || col_bytes)` on the device.
+fn encode_hash_salted(
+    c: &Ctx, enc: &metal::ComputeCommandEncoderRef, e: &Buffer, salts: &Buffer, leaves: &Buffer, cvs: Option<&Buffer>, args: &HashArgs,
+) {
+    let chunks = (32 + args.rows * 8).div_ceil(1024);
+    match (chunks == 1).then_some(leaves).or(cvs) {
+        Some(cv) if hash2_on() => {
+            let p = &c.pipes["k_hash_chunk_salted"];
+            enc.set_compute_pipeline_state(p);
+            enc.set_buffer(0, Some(e), 0);
+            enc.set_buffer(1, Some(salts), 0);
+            enc.set_buffer(2, Some(cv), 0);
+            enc.set_buffer(3, Some(leaves), 0);
+            set_args(enc, 4, args);
+            let tg = p.max_total_threads_per_threadgroup().min(64).min(args.nn.max(1));
+            enc.dispatch_threads(MTLSize::new(args.nn, chunks, 1), MTLSize::new(tg, 1, 1));
+            if chunks > 1 {
+                enc.set_buffer(0, Some(cv), 0);
+                enc.set_buffer(1, Some(leaves), 0);
+                set_args(enc, 2, args);
+                dispatch_2d(c, enc, "k_hash_merge_salted", args.nn, 1);
+            }
+        }
+        _ => {
+            enc.set_buffer(0, Some(e), 0);
+            enc.set_buffer(1, Some(salts), 0);
+            enc.set_buffer(2, Some(leaves), 0);
+            set_args(enc, 3, args);
+            dispatch_2d(c, enc, "k_hash_cols_salted", args.nn, 1);
         }
     }
 }
@@ -3814,12 +3850,29 @@ fn check_shape(params: &PcsParams, data: &[Fp], ntt: &NttTables) -> Result<(usiz
     Ok((n, nn, data.len() / n))
 }
 
+fn upload_salts(c: &Ctx, salts: &[[u8; 32]]) -> Result<PBuf, String> {
+    let buf = shared_buffer(c, (salts.len() * 32) as u64)?;
+    // SAFETY: `buf` holds at least `salts.len() * 32` bytes of CPU-visible shared memory not yet touched by the GPU.
+    let dst = unsafe { std::slice::from_raw_parts_mut(buf.contents() as *mut u8, salts.len() * 32) };
+    let src = unsafe { std::slice::from_raw_parts(salts.as_ptr() as *const u8, salts.len() * 32) };
+    dst.copy_from_slice(src);
+    Ok(buf)
+}
+
 fn commit_impl(
-    params: &PcsParams, data: &[Fp], ntt: &NttTables, init: Init, key: Option<&[u8; 32]>,
+    params: &PcsParams, data: &[Fp], ntt: &NttTables, init: Init, key: Option<&[u8; 32]>, salts: Option<&[[u8; 32]]>,
 ) -> Result<(MetalCommit, Vec<Digest>), String> {
     let t0 = std::time::Instant::now();
     let c = ctx()?;
     let (n, nn, rows) = check_shape(params, data, ntt)?;
+    if let Some(s) = salts {
+        if s.len() != nn {
+            return Err(format!("metal salted: salts length {} != nn {nn}", s.len()));
+        }
+        if key.is_none() {
+            return Err("metal salted: SaltedColumn requires a keyed leaf tag".into());
+        }
+    }
     let (log_n, log_nn) = (n.trailing_zeros(), nn.trailing_zeros());
     let rows64 = rows as u64;
     let timing = std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false);
@@ -3833,8 +3886,13 @@ fn commit_impl(
         let t = shared_buffer(c, (rows * n * 8) as u64)?;
         let e = shared_buffer(c, (rows * nn * 8) as u64)?;
         let leaves_buf = shared_buffer(c, (nn * 32) as u64)?;
+        let salts_buf = match salts {
+            Some(s) => Some(upload_salts(c, s)?),
+            None => None,
+        };
         // [A28] the chunks' chaining values of the two-pass hash (every word written before it is read)
-        let chunks = (rows * 8).div_ceil(1024);
+        let total_hash_bytes = if salts_buf.is_some() { 32 + rows * 8 } else { rows * 8 };
+        let chunks = total_hash_bytes.div_ceil(1024);
         let cvs = if hash2_on() && chunks > 1 { Some(shared_buffer(c, (nn * chunks * 32) as u64)?) } else { None };
         let t_setup = t0.elapsed().as_secs_f64();
         let zk_bufs = match &init {
@@ -3895,9 +3953,12 @@ fn commit_impl(
                         }
                     }
                 }
-                // [A28] the leaves in two passes (HL_A28_HASH; `k_hash_cols` with it off or one chunk a column)
+                // [A28] the leaves in two passes (HL_A28_HASH; `k_hash_cols[_salted]` with it off or one chunk a column)
                 let ha = HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw };
-                encode_hash(c, enc, &e, &leaves_buf, cvs.as_deref(), &ha);
+                match &salts_buf {
+                    Some(sb) => encode_hash_salted(c, enc, &e, sb, &leaves_buf, cvs.as_deref(), &ha),
+                    None => encode_hash(c, enc, &e, &leaves_buf, cvs.as_deref(), &ha),
+                }
                 return Ok(());
             }
             // M1 reference path (HL_METAL_STAGED=1): one dispatch per stage
@@ -3929,10 +3990,22 @@ fn commit_impl(
             }
             encode_stages(c, enc, &e, &tw_f, rows64, log_nn, ntt.max_log);
             // the column leaves
-            enc.set_buffer(0, Some(&e), 0);
-            enc.set_buffer(1, Some(&leaves_buf), 0);
-            set_args(enc, 2, &HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw });
-            dispatch_2d(c, enc, "k_hash_cols", nn as u64, 1);
+            let ha = HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw };
+            match &salts_buf {
+                Some(sb) => {
+                    enc.set_buffer(0, Some(&e), 0);
+                    enc.set_buffer(1, Some(sb), 0);
+                    enc.set_buffer(2, Some(&leaves_buf), 0);
+                    set_args(enc, 3, &ha);
+                    dispatch_2d(c, enc, "k_hash_cols_salted", nn as u64, 1);
+                }
+                None => {
+                    enc.set_buffer(0, Some(&e), 0);
+                    enc.set_buffer(1, Some(&leaves_buf), 0);
+                    set_args(enc, 2, &ha);
+                    dispatch_2d(c, enc, "k_hash_cols", nn as u64, 1);
+                }
+            }
             Ok(())
         })?;
         let t_gpu = t0.elapsed().as_secs_f64();
@@ -3959,7 +4032,10 @@ fn commit_impl(
                 })?;
                 let hash = part(&|enc| {
                     let ha = HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw };
-                    encode_hash(c, enc, &e2, &l2, cvs.as_deref(), &ha);
+                    match &salts_buf {
+                        Some(sb) => encode_hash_salted(c, enc, &e2, sb, &l2, cvs.as_deref(), &ha),
+                        None => encode_hash(c, enc, &e2, &l2, cvs.as_deref(), &ha),
+                    }
                 })?;
                 eprintln!(
                     "[ZK60-METAL] commit {rows} x 2^{log_n} -> 2^{log_nn} (fused_rs): setup {t_setup:.3} s, gpu total {:.3} s (fused_rs {frs:.3}, hash {hash:.3})",
@@ -3974,10 +4050,22 @@ fn commit_impl(
                     encode_fused(c, enc, &t2, None, None, &e2, &tw_f, hw_f, rows64, log_nn, log_n, MODE_PLAIN, 0, ntt.max_log, None);
                 })?;
                 let hash = part(&|enc| {
-                    enc.set_buffer(0, Some(&e2), 0);
-                    enc.set_buffer(1, Some(&l2), 0);
-                    set_args(enc, 2, &HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw });
-                    dispatch_2d(c, enc, "k_hash_cols", nn as u64, 1);
+                    let ha = HashArgs { rows: rows64, nn: nn as u64, keyed: key.is_some() as u32, pad0: 0, key: kw };
+                    match &salts_buf {
+                        Some(sb) => {
+                            enc.set_buffer(0, Some(&e2), 0);
+                            enc.set_buffer(1, Some(sb), 0);
+                            enc.set_buffer(2, Some(&l2), 0);
+                            set_args(enc, 3, &ha);
+                            dispatch_2d(c, enc, "k_hash_cols_salted", nn as u64, 1);
+                        }
+                        None => {
+                            enc.set_buffer(0, Some(&e2), 0);
+                            enc.set_buffer(1, Some(&l2), 0);
+                            set_args(enc, 2, &ha);
+                            dispatch_2d(c, enc, "k_hash_cols", nn as u64, 1);
+                        }
+                    }
                 })?;
                 eprintln!(
                     "[ZK60-METAL] commit {rows} x 2^{log_n} -> 2^{log_nn}: setup {t_setup:.3} s, gpu total {:.3} s (inverse {inv:.3}, init {init:.3}, forward {fwd:.3}, hash {hash:.3})",
@@ -4011,7 +4099,7 @@ fn commit_impl(
 
 /// `pcs::commit`'s encode-and-hash on the device.
 pub fn metal_commit(params: &PcsParams, data: &[Fp], ntt: &NttTables) -> Result<(MetalCommit, Vec<Digest>), String> {
-    commit_impl(params, data, ntt, Init::Plain, None)
+    commit_impl(params, data, ntt, Init::Plain, None, None)
 }
 
 /// `pcs::commit_zk*`'s coset encode-and-hash on the device (UNSALTED leaves;
@@ -4023,7 +4111,19 @@ pub fn metal_commit_zk(
     if q == 0 {
         return Err("metal zk: no pad symbols".into());
     }
-    commit_impl(params, data, ntt, Init::Zk { pads, pows, q }, key)
+    commit_impl(params, data, ntt, Init::Zk { pads, pows, q }, key, None)
+}
+
+/// [D109] `pcs::commit_zk_owned_with_tag` under [`zkp_core::hashtag::LeafRule::SaltedColumn`]:
+/// coset encode + single-query salted Merkle leaf `H_leaf(salt || col_bytes)` on the device.
+pub fn metal_commit_zk_salted(
+    params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, salts: &[[u8; 32]], leaf_key: &[u8; 32],
+) -> Result<(MetalCommit, Vec<Digest>), String> {
+    let q = if data.is_empty() { 0 } else { pads.len() / (data.len() / params.cols()).max(1) };
+    if q == 0 {
+        return Err("metal zk salted: no pad symbols".into());
+    }
+    commit_impl(params, data, ntt, Init::Zk { pads, pows, q }, Some(leaf_key), Some(salts))
 }
 
 // ------------------------------------------------------- M3: sumcheck rounds

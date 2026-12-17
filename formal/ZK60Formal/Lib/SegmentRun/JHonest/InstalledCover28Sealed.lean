@@ -1,4 +1,11 @@
 /-
+STATUS (cross-model audit, 2026-12-07; `results/zk60_claude_seal_audit_20261207/README.md`): this file is a
+CONDITIONAL ASSEMBLY, not a proof of the D63 statements for deployed Profile J. Soundness rests on the premises
+`J7FixedStmtVerifyData`, `hStmtReduce` and `hExtractSound`; completeness on `JDeployedSealedAligned` (whose
+`hSqueezeUnif` admits an oracle-dependent bad set and is unsatisfiable as stated); zero knowledge on
+`JDeployedInterleavedDagData`. None of these is constructed in the tree, and the soundness error used here
+(`q * 2^-100 + 2^-94`) is above D105's `2^-95` constant term. Read every "seal" / "closed" below with that in mind.
+
 Concrete J8 closure for the installed 28-frame Profile J honest producer (`NativeWiring.shieldPlan`):
 * `traceStateAt`, `traceStateAt_of_traceReachable`, `shieldReceipt_irrel_ready`: canonical trace-state
   extractor along `orderedCursors` from `ReleaseRefusal.startOf` and proof that `WireVerify.shieldReceipt`

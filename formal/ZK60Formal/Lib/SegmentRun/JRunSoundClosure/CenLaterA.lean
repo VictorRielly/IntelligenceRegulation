@@ -1,0 +1,268 @@
+/-
+Profile J (`w16b6j-dev-v1`), adaptive census, step 3: **the joint later rungs at a prover-chosen statement**.
+
+**`hLaterJ_A`**: `LaterJointJ.hLaterJ_inst` for an adaptive prover `A : OC _ _ (ClsStmt Hdr × frames)`: the probability
+that J's run is accepted at the prover's statement while the W2 batch there is not good is at most the same bound
+(`run_chain_sound_F` + `prH Xo` + `xwL_bound`). The probability parts are statement-free: the window run is over `Ar`
+(`advF A = Ar.bind (ret ∘ fk)`) and the tags and NTT size are uniform (`htg`, `hnL`). The cover is pointwise: at `G`,
+`joint_later_of_runTrace` at the prover's statement `(A.run G).1`, then `ljCoverX`. The per-oracle facts `hF` are
+stated at the adaptive run (a named input of the J7 instance lane, as in `hLaterJ_inst`).
+
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `LaterJointJ`'s (installed shapes; a positive-probability event below
+`1`).
+
+Only `propext`, `Classical.choice`, `Quot.sound`.
+-/
+import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterJointJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.EvJointA
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AdaptRelJ
+import ZK60Formal.Lib.NonVacuity
+
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+
+namespace ZK60.Lib.SegmentRun.JRunSoundClosure.CenLaterA
+
+open ZK60 ZK60.Sound ZK60.Exec ZK60.Exec.Block ZK60.Exec.StageV ZK60.J ZK60.J.Run
+open ZK60.Exec.Link (merkleEncV)
+open ZK60.B6b ZK60.B6b.TowerExec
+open Code (MinDist MCA CAOn)
+open ZK60.Circuit (GF gP)
+open ZK60.Lib.SegmentRun
+open ZK60.Lib.SegmentRun.JHonest
+open ZK60.Lib.SegmentRun.JHonest.WireVerify
+open ZK60.Lib.SegmentRun.JHonest.OutWire (shield3bOutJointGeo)
+open ZK60.Lib.SegmentRun.JHonest.InstalledProducer (attachmentCfg)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.WireVerifyH (entryAt iEH)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iR iB iI iBT iJT)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.SigAd (gIn adaptJT adaptJT_verify)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RunPub (wireJointTowerPub)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.RunFS (Wins runF forestOC fLen vTotF)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.WinRun (run_chain_sound_F eF_le_one)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.WinSt
+open ZK60.Lib.SegmentRun.JRunSoundClosure.WinNest (RlE)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.ForestJ (ItF forestJ)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.CBWd (WinOK)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.CBTw (winOK_lj)
+open ZK60.Lib.SegmentRun.JTower
+open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (rowBits)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterJ
+open ZK60.Lib.SegmentRun.JTowerSound.LaterSixJ
+open ZK60.Lib.SegmentRun.JTowerSound.LaterXCol
+open ZK60.Lib.SegmentRun.JTowerSound.LaterPlug (ljCapL)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterKWin (toTFK)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterKWin2 (IsLWinK2)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterFamJ (ljCsF cutRdD oRd absAny)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterSide (XwL xwL_bound)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterW2Any (Vw2A)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterDecJ (lj_dec)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterCovX (ljCoverX)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterCovW (lj_log)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterRbrJ (ljCsF_rbr)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterEvW (LaterFactsE)
+open ZK60.Lib.SegmentRun.JTowerSound.BindEvJ (HdShape evWin)
+open ZK60.ProtocolClassify (RtInc RtPart ClsHdrW ClsStmt)
+open ZK60.Lib.SegmentRun.JTowerSound.LaterJointJ
+open ZK60.Lib.SegmentRun.JRunSoundClosure.AdaptRelJ (aE aR aI aBT aJT aSegs)
+open ZK60.Lib.SegmentRun.JRunSoundClosure.EvJointA (advF advF_run)
+open scoped ENNReal
+
+section LaterA
+
+variable {PB : Type} {Vi : IncV} {p : RtPart} {L : ℕ} {Hdr : Type}
+variable {K : Type} [Field K] [Fintype K] [DecidableEq K] [Algebra GF K]
+  (U : K) (hU : U ^ 2 = algebraMap GF K 7)
+  (hbij : Function.Bijective (ZK60.Hiding.fp2 (F := GF) U))
+variable {μ ν Qc M₁ M₂ SxF Q : Type} [Fintype μ] [Fintype Qc]
+variable (J : JFirst K μ ν Qc M₁ M₂ SxF Q) (a₃F : ℕ) (labF : List UInt8) (mw : ℕ)
+  (tsOf : SxF × (Qc → K) → List WTerm)
+variable (e2J e3J B2J B3J : ℕ) (Wf : UInt64 → ℕ) (a2 b2a a3 b3a : ℕ) (kk : Option Dig)
+  (eBJ : ℕ) (AJ eAJ aB aP : ℕ) (hasMsgB : ℕ → Bool)
+  (labB : ℕ → List UInt8) (relB : List (TItem × Dig) → Prop) (hmP : ℕ → Bool) (labP : ℕ → List UInt8)
+variable (h64 : 64 ≤ L)
+  (dVr : (Fin s2J.rowVars → Bool) → Fin (2 ^ s2J.codeLog) → K)
+  (dur : Fin (2 ^ s2J.codeLog) → K)
+  (dVn : (Fin s3J.rowVars → Bool) → Fin (2 ^ s3J.codeLog) → K)
+  (dun : Fin (2 ^ s3J.codeLog) → K)
+  (dDn : Fin (2 ^ sBJ.codeLog) → K)
+  (dMn : Fin (2 ^ sBJ.codeLog) → K)
+variable (R : List UInt8 → Bool) (Ks : Option Dig → Prop) [DecidablePred Ks] (off : Option Dig → UInt64)
+  {ι : Type} (st : ι → QB L) (hinj : Function.Injective st) (hst : ∀ c, decodeLink (st c).2.1 = none)
+  (hW : ∀ k, 0 < Wf k) (hW64 : ∀ k, Wf k ≤ 2 ^ 64)
+
+include hU h64 in
+/-- **THE JOINT-TOWER LATER-RUNGS PROBABILITY BOUND (`hLaterJ_inst`)**:
+the probability that the installed receipt verifier accepts at `entryAt` while `W2GoodJ` fails is bounded by the
+1-window (`W := Unit`) `WinRun.run_chain_sound_F` bound on `ljCsF` (via `CBTw.winOK_lj` + `LaterRbrJ.ljCsF_rbr`) plus
+`prH Xo` and the four-root `LaterSide.xwL_bound`. -/
+theorem hLaterJ_A {α β : Type} (key : Option Dig) (domain : List UInt8)
+    (hL : (startMsg domain).length ≤ L) (kB : Option Dig) (εmax : ENNReal) (sHd nH : ℕ)
+    (Vs : ClsStmt Hdr → PublicInstance PB) (base : Entry (Layout PB)) (hw : Hdr → ClsHdrW)
+    (Ics : ∀ s, RtInc L (fun _ : Unit => Vi) (fun _ => gIn (Vs s)) p)
+    (tg : Role → MTag) (nL : ℕ) (htg : ∀ s, (Vs s).tags = tg) (hnL : ∀ s, (Vs s).nttLog = nL)
+    (A : OC (QB L) Dig (ClsStmt Hdr × List (List UInt8)))
+    (Ar : OC (QB L) Dig α) (chs : α → List (ι × List (ItF R Ks L)))
+    (fk : α → List (List UInt8)) (hAdvA : advF A = Ar.bind (fun o => OC.ret (fk o)))
+    (Wd : Wins Unit ι (ItF R Ks L) (QB L) Dig α) (hd : α → List (ItF R Ks L))
+    (hntt : 18 ≤ nL)
+    (hp : J.p = gP) (heF : HEq J.eF (Equiv.ofBijective (ZK60.Hiding.fp2 (F := GF) U) hbij))
+    (hm2 : J.m2 = idxCnt J.t J.t) (ht0 : 0 < J.t)
+    (ho0 : a2 ≤ b2a) (ho1 : b2a ≤ a3) (ho2 : a3 ≤ b3a) (ho3 : b3a ≤ aB) (ho4 : aB ≤ aP)
+    (hcap : ljCapL K s2J s3J sBJ B2J B3J e2J e3J AJ eAJ ≤ εmax)
+    (ha2 : 2 ≤ a2) (hM0 : hasMsgB 0 = true) (hl0 : labB 0 = keyBytes kk ++ ascii "b6b-base-targets")
+    (hmP0 : hmP 0 = true) (hlP : labP 0 = keyBytes kk ++ ascii "b6b-base-masked-pads")
+    (hs0 : 0 < sHd) (hsh : HdShape hd (stepsF R Ks L off Wf hW hW64) sHd (a2 - 1))
+    (hhb : ∀ a, ((hd a).flatMap (stepsF R Ks L off Wf hW hW64).items).length ≤ nH)
+    -- code parameters for `ljCsF_rbr`
+    {d2J : ℕ} (henc2 : Function.Injective (ljEncB (K := K) s2J hn2J))
+    (hd2 : MinDist (LinearMap.range (ljEncB (K := K) s2J hn2J)) d2J)
+    (h22 : 2 * e2J < d2J)
+    (hmca2 : MCA (LinearMap.range (ljEncB (K := K) s2J hn2J)) e2J B2J)
+    {d3J : ℕ} (henc3 : Function.Injective (ljEncB (K := K) s3J hn3J))
+    (hd3 : MinDist (LinearMap.range (ljEncB (K := K) s3J hn3J)) d3J)
+    (h23 : 2 * e3J < d3J)
+    (hmca3 : MCA (LinearMap.range (ljEncB (K := K) s3J hn3J)) e3J B3J)
+    {dBJ : ℕ} (hAJ : 1 ≤ AJ)
+    (hcaB : CAOn Unit (LinearMap.range (ljEncB (K := K) sBJ hnBJ)) eBJ AJ)
+    (hencB : Function.Injective (ljEncB (K := K) sBJ hnBJ))
+    (hdB : MinDist (LinearMap.range (ljEncB (K := K) sBJ hnBJ)) dBJ)
+    (h2B : 2 * eBJ < dBJ) (heBA : eBJ = eAJ)
+    -- window definition & query bounds
+    (hL2 : 8 * s2J.lanes ≤ L) (hL3 : 8 * s3J.lanes ≤ L) (hLB : 8 * sBJ.lanes ≤ L)
+    (hLm : 8 * (sBJ.withRole .baseMask).lanes ≤ L)
+    (hwin : IsLWinK2 R Ks st kB domain hL off Wf
+      (fun P' => ljCsF U hbij J a₃F labF nL sJ mw tsOf s2J s3J sBJ hn2J hn3J hnBJ hq2J hq3J e2J e3J B2J B3J Wf
+        a2 b2a a3 b3a kk eBJ hqBJ AJ eAJ aB aP hasMsgB labB relB hmP labP (advF A)
+        (xLat tg L h64 U s2J.role s2J.codeLog s2J.rowVars s2J.rows) dVr
+        (xLatU tg L h64 U s2J.role s2J.codeLog s2J.rows) dur
+        (xLat tg L h64 U s3J.role s3J.codeLog s3J.rowVars s3J.rows) dVn
+        (xLatU tg L h64 U s3J.role s3J.codeLog s3J.rows) dun
+        (xPair0 tg L h64 U sBJ.role sBJ.codeLog) dDn
+        (xPair0 tg L h64 U .baseMask sBJ.codeLog) dMn P')
+      ((ljCsF U hbij J a₃F labF nL sJ mw tsOf s2J s3J sBJ hn2J hn3J hnBJ hq2J hq3J e2J e3J B2J B3J Wf
+        a2 b2a a3 b3a kk eBJ hqBJ AJ eAJ aB aP hasMsgB labB relB hmP labP (advF A)
+        (xLat tg L h64 U s2J.role s2J.codeLog s2J.rowVars s2J.rows) dVr
+        (xLatU tg L h64 U s2J.role s2J.codeLog s2J.rows) dur
+        (xLat tg L h64 U s3J.role s3J.codeLog s3J.rowVars s3J.rows) dVn
+        (xLatU tg L h64 U s3J.role s3J.codeLog s3J.rows) dun
+        (xPair0 tg L h64 U sBJ.role sBJ.codeLog) dDn
+        (xPair0 tg L h64 U .baseMask sBJ.codeLog) dMn []).map CSub.sk)
+      εmax sHd (a2 - 1) Wd hd ())
+    (hchs : ∀ o, ∃ h0, (Wd.root (), h0) ∈ chs o ∧ Wd.heads () o <+: h0)
+    (ℓ : ℕ) (hℓ : ∀ o, ∀ q ∈ chs o, (q.2.flatMap (stepsF R Ks L off Wf hW hW64).items).length ≤ ℓ)
+    (nV : ℕ) (hnV : ∀ o, fLen (stepsF R Ks L off Wf hW hW64) (chs o) ≤ nV)
+    (B : ENNReal)
+    (hB : ∀ G o, vTotF (forestJ R Ks L st hinj hst)
+      (stepsF R Ks L off Wf hW hW64) Wd G [] (chs o) ≤ B)
+    (qa : ℕ) (hAr : Ar.Bounded qa)
+    -- side event, extractors, and per-oracle facts provider
+    (Vx : List (List UInt8) → OC (QB L) Dig β) (rW r3f rBf rMf : List (List UInt8) → Dig)
+    (TV : ℕ) (hCmV : ((advF A).bind Vx).Bounded TV)
+    (Xo : (QB L → Dig) → Prop) (εXo : ENNReal) (hXoB : prH Xo ≤ εXo)
+    (hF : ∀ G, RunAcc (aE (fun s => entryAt base domain key hw s) A) (aR Vs Ics A) (AdaptRelJ.aB Vs A) (aI Vs A) (aBT Vs A)
+        (aJT Vs A) blocks (aSegs A) G → ¬ W2GoodJ U h64 key domain (Vs (A.run G).1) base hw (A.run G).1 (Ics (A.run G).1) (advF A) e2J G → ¬ Xo G →
+      ∀ (fr : LaterP) (tail : LaterTail) (b2 b3 bB : Batch) (terminal : Tr) (ptarget2 ptarget3 : Fp2)
+        (gens2 gens3 : List (ℕ × Fp2 × Fp2)),
+        replay (liftH G) tg nL ⟨s2J, s3J⟩ fr.nextRoot b2 tail.second = some b3 →
+        replay (liftH G) tg nL ⟨s3J, sBJ⟩ tail.second.nextRoot b3 tail.third = some bB →
+        verifyBase (liftH G) tg sBJ tail.third.nextRoot bB tail.base = some terminal →
+        Nonempty (LaterFactsE J a₃F labF nL sJ mw tsOf s2J s3J sBJ L R Ks off st hinj hst Wf hW hW64 tg h64 kB kk
+          a2 b2a a3 b3a aB aP Wd () (Ar.run G) (advF A) Vx rW r3f rBf rMf fr.nextRoot b2 tail b3 bB ptarget2 ptarget3
+          gens2 gens3 G)) :
+    prH (fun G : QB L → Dig =>
+      RunAcc (aE (fun s => entryAt base domain key hw s) A) (aR Vs Ics A) (AdaptRelJ.aB Vs A) (aI Vs A) (aBT Vs A)
+        (aJT Vs A) blocks (aSegs A) G ∧ ¬ W2GoodJ U h64 key domain (Vs (A.run G).1) base hw (A.run G).1 (Ics (A.run G).1) (advF A) e2J G)
+      ≤ ((qa : ENNReal) * εmax + B + collBound (qa + nV) Dig + collBound (qa + nV + 1) Dig)
+        + (εXo + 4 * (collBound TV Dig + ((2 * TV * TV + (1 + 1) * TV : ℕ) : ENNReal) / Fintype.card Dig)) := by
+  have hok : WinOK (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) Wd εmax nH () :=
+    winOK_lj U hbij J a₃F labF nL sJ mw tsOf s2J s3J sBJ hn2J hn3J hnBJ hq2J hq3J e2J e3J B2J B3J Wf a2 b2a a3
+      b3a kk eBJ hqBJ AJ eAJ aB aP hasMsgB labB relB hmP labP (advF A)
+      (xLat tg L h64 U s2J.role s2J.codeLog s2J.rowVars s2J.rows) dVr
+      (xLatU tg L h64 U s2J.role s2J.codeLog s2J.rows) dur
+      (xLat tg L h64 U s3J.role s3J.codeLog s3J.rowVars s3J.rows) dVn
+      (xLatU tg L h64 U s3J.role s3J.codeLog s3J.rows) dun
+      (xPair0 tg L h64 U sBJ.role sBJ.codeLog) dDn
+      (xPair0 tg L h64 U .baseMask sBJ.codeLog) dMn
+      R Ks off st hinj hst hW hW64
+      (ljCsF_rbr U hbij J a₃F labF nL sJ mw tsOf s2J s3J sBJ hn2J hn3J hnBJ hq2J hq3J e2J e3J B2J B3J Wf a2 b2a
+        a3 b3a kk eBJ hqBJ AJ eAJ aB aP hasMsgB labB relB hmP labP (advF A) _ dVr _ dur _ dVn _ dun _ dDn _ dMn
+        hh2J henc2 hd2 h22 hmca2 hh3J henc3 hd3 h23 hmca3 hhBJ hAJ hcaB hencB hdB h2B heBA)
+      ho0 ho1 ho2 ho3 ho4 hcap ha2 hM0 hs0 hsh nH hhb hwin
+  have hfs := run_chain_sound_F (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) Wd εmax
+    (eF_le_one Wd εmax (fun _ => hok.e) (fun _ _ _ _ _ _ _ _ _ => rfl))
+    (fun _ => hok.round) (fun _ => hok.stab) (fun _ => hok.cov)
+    chs (fun _ => hchs) ℓ hℓ nV hnV B hB qa Ar hAr
+  have hxw := xwL_bound tg L h64 s2J s3J sBJ (advF A) rW r3f rBf rMf Vx TV hCmV
+  have hsub : ∀ G,
+      (RunAcc (aE (fun s => entryAt base domain key hw s) A) (aR Vs Ics A) (AdaptRelJ.aB Vs A) (aI Vs A) (aBT Vs A)
+        (aJT Vs A) blocks (aSegs A) G ∧ ¬ W2GoodJ U h64 key domain (Vs (A.run G).1) base hw (A.run G).1 (Ics (A.run G).1) (advF A) e2J G) →
+      (∃ w : Unit, ¬ Wd.St w ((runF (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) Ar chs).runLog G).2
+          (((forestJ R Ks L st hinj hst).toEnc (Wd.root w)).chainFrom G []
+            (((Wd.heads w (Ar.run G)).take (Wd.s w)).flatMap (stepsF R Ks L off Wf hW hW64).items))
+        ∧ Wd.St w ((runF (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) Ar chs).runLog G).2
+          (((forestJ R Ks L st hinj hst).toEnc (Wd.root w)).chainFrom G []
+            ((Wd.heads w (Ar.run G)).flatMap (stepsF R Ks L off Wf hW hW64).items)))
+      ∨ (Xo G ∨ XwL tg L h64 s2J s3J sBJ (advF A) rW r3f rBf rMf Vx G) := by
+    intro G ⟨hAcc, hng⟩
+    by_cases hXo : Xo G
+    · exact Or.inr (Or.inl hXo)
+    · have hAccF : RunAcc (iEH (entryAt base domain key hw (A.run G).1)) (iR (Vs (A.run G).1) (Ics (A.run G).1))
+          (iB (Vs (A.run G).1)) (iI (Vs (A.run G).1)) (iBT (Vs (A.run G).1)) (iJT (Vs (A.run G).1))
+          blocks (fun G => (advF A).run G) G := by
+        simp only [RunAcc, advF_run]
+        exact hAcc
+      obtain ⟨fr, tail, _, _, _, b2, terminal, hlater, hbad, _, _, _, _, _⟩ :=
+        joint_later_of_runTrace U h64 key domain (Vs (A.run G).1) base hw (A.run G).1 (Ics (A.run G).1) (advF A) e2J
+          G hAccF hng
+      rw [htg, hnL] at hlater
+      rw [htg] at hbad
+      obtain ⟨b3, bB, hR2, hR3, hvB, ⟨point2, ptarget2, t22, coeff2, pos2, t32, gens2, hf2, hpos2, hg2⟩,
+        ⟨point3, ptarget3, t23, coeff3, pos3, t33, gens3, hf3, hpos3, hg3⟩⟩ :=
+        lj_dec (liftH G) tg nL ⟨s2J, s3J, sBJ⟩ fr.nextRoot b2 tail terminal hlater
+      have hP : ((runF (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) Ar chs).runLog G).2
+          = ((advF A).runLog G).2 ++ ((forestOC (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64)
+            (chs (Ar.run G))).runLog G).2 := by
+        rw [hAdvA]; exact lj_log _ _ Ar chs fk G
+      obtain ⟨hFE⟩ := hF G hAcc hng hXo fr tail b2 b3 bB terminal ptarget2 ptarget3 gens2 gens3 hR2 hR3 hvB
+      have hcov := ljCoverX U hU hbij J a₃F labF nL sJ mw tsOf s2J s3J sBJ hn2J hn3J hnBJ hq2J hq3J e2J e3J
+        B2J B3J Wf a2 b2a a3 b3a kk eBJ hqBJ AJ eAJ aB aP hasMsgB labB relB hmP labP (advF A) tg h64 G
+        ((forestOC (forestJ R Ks L st hinj hst) (stepsF R Ks L off Wf hW hW64) (chs (Ar.run G))).runLog G).2
+        dVr dur dVn dun dDn dMn R Ks off st hinj hst hW hW64
+        (hgeo2J hntt) hrows2J hmw2J h642J (hgeo3J (by omega)) hrows3J hmw3J h643J hBrJ hp heF hm2 ht0
+        hFE.first.T hFE.first.rounds hFE.first.hkr hFE.first.eps hFE.first.t1 hFE.first.heps hFE.first.x0
+        hFE.first.point hFE.first.ptarget hFE.first.t2 hFE.first.c' hFE.first.hfr hFE.first.tw hFE.first.pos
+        hFE.first.t3 hFE.first.hpos hFE.first.t5 hFE.first.label hFE.first.gens hFE.first.hgf hFE.first.z
+        hFE.first.sc hFE.first.tg hFE.first.ps hFE.first.t' hFE.first.hbt hFE.first.w0 hFE.first.hgw hFE.first.hm
+        hFE.first.xθ hFE.first.ts hFE.first.hts hFE.first.m0 hFE.first.w2 hFE.first.mb
+        ⟨s2J, s3J⟩ fr.nextRoot b2 tail.second b3 rfl rfl hc2J hR2 point2 ptarget2 t22 coeff2 pos2 t32 gens2 hf2 hpos2 hg2
+        ⟨s3J, sBJ⟩ tail.second.nextRoot tail.third bB rfl rfl hc3J hR3 point3 ptarget3 t23 coeff3 pos3 t33 gens3 hf3
+        hpos3 hg3
+        tail.third.nextRoot tail.base terminal hvB hcBJ
+        hFE.chain.offK hFE.chain.pre hFE.chain.ZZ hFE.chain.K2 hFE.chain.K3 hFE.chain.KB hFE.chain.τ
+        hFE.chain.hK2 hFE.chain.hK3 hFE.chain.hKB hFE.chain.hτR hFE.chain.hpre hFE.chain.hok2 hFE.chain.hok3
+        hFE.chain.hokB hFE.chain.ha2 hFE.chain.hb2 hFE.chain.ha3 hFE.chain.hb3 hFE.chain.haB hFE.chain.haP
+        hFE.chain.ha2F hFE.chain.hrd hFE.chain.hcx
+        hFE.first.hr hFE.first.hwd hFE.first.hwb hbad
+        hM0 hl0 hmP0 hlP
+        _ rfl _ _ rfl rfl
+        hwin hsh (Ar.run G) hFE.chain.hτC hFE.chain.hgd
+        Vx rW r3f rBf rMf hFE.roots.hrW hFE.roots.hr3f hFE.roots.hrBf hFE.roots.hrMf rfl rfl
+        hL2 hL3 hLB hLm hFE.roots.hq2c hFE.roots.hq3c hFE.roots.hqd hFE.roots.hqm
+      rcases hcov with hwinEv | hXw
+      · exact Or.inl ⟨(), by rw [hP]; exact hwinEv⟩
+      · exact Or.inr (Or.inr hXw)
+  refine le_trans (jprH_mono hsub) ?_
+  refine le_trans (jprH_or _ _) ?_
+  exact add_le_add hfs (le_trans (jprH_or _ _) (add_le_add hXoB hxw))
+
+end LaterA
+
+/-! ## Non-vacuity -/
+
+/-- The component's non-vacuity is `LaterJointJ`'s. -/
+def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := ZK60.Lib.SegmentRun.JTowerSound.LaterJointJ.nonVacuitySpec
+
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
+  ZK60.Lib.SegmentRun.JTowerSound.LaterJointJ.nonVacuity
+
+end ZK60.Lib.SegmentRun.JRunSoundClosure.CenLaterA
