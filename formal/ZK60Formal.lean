@@ -2534,3 +2534,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBV2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DColView
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstPacket
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXLC1
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXLC2
