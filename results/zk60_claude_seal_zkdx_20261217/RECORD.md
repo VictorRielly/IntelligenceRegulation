@@ -417,3 +417,75 @@ Merged `sol/seal-zkb@302550147` (read-only, `SolB1DClaimsPin` incl. `claimsPin_p
 
 Nothing open. Not claimed (the privacy lane keeps it): COLUMN value transport (FIRST27 / later54), full
 packet / byte / frame / model assembly, the final seal.
+
+# Eighth contract: native later54 columns to the CURRENT retained later views (LATER COLS)
+
+Contract: the privacy lane's `LaterCols-CONTRACT.md` (21 lines) and its log entry of 2026-12-17T13:52:55Z.
+Merged `sol/seal-zkb@8d178480c` (read-only; `SolB1DColView`, `SolB1DFirstPacket`) as 241e7c31d (root import
+lines: both sides kept, deduplicated). Dependency build szkdx-b8m pass.
+
+## Map
+
+- D1 view chains: joint `x1.2.1.2.2.2` (first, second, third, BASE), block `k` `(x1.2.2 k).2.2.2`.
+  SECOND = joint `x1.2.1.2.2.2.2.1`, block `(x1.2.2 k).2.2.2.2.1`; THIRD = joint `x1.2.1.2.2.2.2.2.1`, block
+  `(x1.2.2 k).2.2.2.2.2.1`. Each is `laterView P G D c` of the retained tail at the CURRENT first carry head
+  (`firstCarry_joint_view` / `_block_view`): SECOND at `D2`, `headLaterCoins`; THIRD at the carry of `D2` through
+  the W2 layout and `tailW2Fill`, coins `tailW3Coins` (`lc_*_view2/3`, rfl).
+- Native side: `tail.1.second` / `tail.1.third` of the SAME `towerBytesSuffixAt` tuple as `zkdxEndJointAt` /
+  `zkdxEndBlockAt` (`lc_end_second/third_joint/block`), whose cols are `ZkSDXCol3.zkdxColJoint/BlockLaterCore`
+  (raw restorer), then `SolB1DColView.colView_source` (retained-value form) with fields DERIVED:
+  SECOND from the first-output head facts (`zkdxPkt_*_head`: data = `D2`, pads, U), THIRD from the W2 masked
+  post (`lcJointW3` / `lcBlockW3`: data = carry, pads / U / U pads = tail W3 coins); domain from
+  `colView_domain` on the draw record.
+- Trees / salts: W2 tree at the first fold position + 2 rowVars, W3 tree at `base2 + 6 + 2 W2.rowVars`; salts
+  first / second switch of `jInstallTowerSalts dBase cs.2` (the sample coins' own salts).
+
+## Modules
+
+| name | file | content |
+|---|---|---|
+| `lc_joint_view2/3`, `lc_block_view2/3` | LC1 / LC2 | closed forms of the retained SECOND / THIRD views (rfl) |
+| `lcJointW3`, `lcBlockW3` | LC1 / LC2 | exported W3 source readings (`colViewSourceFields`) of the native r2 output |
+| `lcJointCore`, `lcBlockCore` | LC1 / LC2 | r2 / r3 cols = `colViewCols` of the retained SECOND / THIRD views (abstract c1) |
+| `lc_end_second/third_joint/block` | LC1 / LC2 | suffix projections at explicit shape spellings |
+| `lcJointSecond/Third`, `lcBlockSecond/Third` | LC1 / LC2 | pure getters on `x1` (+ public positions/trees, salts, `k`) |
+| `lc_joint_site`, `lc_block_site` | LC1 / LC2 | sample sites (input: head predicate only) |
+| `lcJointAt` / `lcJointOk` / `lc_joint` | LC1 | EXACT `zkdxEndJointAt` lets, AND `tail.1.second.cols` / `third.cols` = getters; premise `EndsOk` |
+| `lcBlockAt` / `lcBlockLowerOk` / `lc_block_lower` | LC2 | any before/outer, claims `data.1`; named lower input `hs` |
+| `lcBlockOk` / `lc_block` | LC2 | the `claimsPinAt e k` witness AND, at its `before`, `p.data`, `p.tr`: `firstPacketBlockCurrentCore` (incCfg), `bvBlockLowerOk`, `lcBlockLowerOk`; `hs` discharged by `claimsPin_at` |
+| `lc_parts_joint_at`, `lc_parts_block_at` | LC2 | the SAME columns on `firstPacketJoint/BlockParts .tail` (b4 = base2) |
+| `lcJointReady` / `lc_joint_ready` | LC1 | `bvJointReady` and `lcJointOk` |
+| `lcReady` / `lc_ready` | LC2 | one `Ends`: `firstPacketReady`, `bvReady`, `lcJointOk`, all 26 `lcBlockOk` |
+
+## Non-vacuity
+
+- REAL admRunS accepting vectors (universal in dBase / rungs / B / W / vd / y / cs) with `lcJointReady` (LC1) and
+  `lcReady` (LC2). Controls INSIDE the specs: `lcJointShift2/3`, `lcBlockShift2/3 x k` raise ONE retained opened
+  data value (row 0, position 0) of the SECOND / THIRD view (block `k` only); the SAME full getter changes
+  (`lc_*_failure2/3`, first column's first two lanes, `colView_lanes_injective`). Getter controls only, not a
+  protocol refusal and not the final Dp NV.
+
+## Gates (eighth contract)
+
+- szkdx-c101..c114 draft checks (3-14 s, peak 4.42 GiB, no cap hit); c104 checker negative control (planted error caught).
+- szkdx-b8a / b8b module builds pass (LC1 4.1 s, LC2 3.8 s).
+- szkdx-ax8: 54 new declarations, all within propext / Classical.choice / Quot.sound.
+- szkdx-g8: full gate PASS (build; NONVACUITY OK 1774 owned; AXIOMS OK 2507 modules / 74974 decls; names OK;
+  J4 / J5 corpus OK). sha256 prefixes: ZkSDXLC1 9227ee1d, ZkSDXLC2 86268ecb, root add9d632. Commits 5d6f71cfe
+  (files), bed1c6f51 (root imports); `git diff HEAD -- formal` empty.
+- szkdx-j10d: J10 audit 241e7c31d..bed1c6f51: the ONLY failure is the guard's own untracked
+  `results/zk60_resource_guard/history.jsonl` (not touched). szkdx-j10e, same audit with `--allow-dirty`: PASS,
+  2 modules, 54 decls, 36 theorems, NV STRONG / STRONG.
+
+## Premises (eighth contract)
+
+No new final premise. `lc_joint` / `lc_block`: `EndsOk` only (and `goodAt`); `lc_ready`: none. The only lower
+input is the authorized `hs : claimsRetainedSource .. = some data` of `lc_block_lower`, discharged by
+`claimsPin_at` in `lc_block`. The sites take the named head predicate `ZkdxLaterHeadOpenJ/B`, supplied by
+`packetsAt_*_at` inside the run theorems.
+
+## Remaining (eighth contract)
+
+Nothing open. Not claimed (the privacy lane keeps it): the full later record / byte / frame / model assembly
+(replacing the explicit native tail in FirstPacketParts / Finish; `lc_parts_*_at` gives the columns there),
+DPartA.build / hdecomp_some / Dp / seal and the final Dp NV.
