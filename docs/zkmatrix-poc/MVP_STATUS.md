@@ -48,6 +48,9 @@ earlier design and are kept as history.
   **D63 is NOT yet met (Victor, Dec 17, D112):** it counts as met only once the public premises are
   shown to hold at the production weights and the Lean configuration is checked against the Rust;
   that work starts next. The proof is to be published after a neutral rename of the `SolB1D` modules.
+  Scope (Victor, Dec 17, D113): a J v2 production profile string is registered first; the seal must cover
+  every request header (three policies, n = 1 to 55, every chunk), not only the one exported header; the
+  production weights are tied to the proof by an external certificate script (too large for Lean's kernel).
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
