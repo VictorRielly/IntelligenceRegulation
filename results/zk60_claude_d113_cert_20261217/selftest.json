@@ -1,0 +1,57 @@
+{
+ "controls": [
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "baseline (layer 0 unmutated)",
+   "digest_matches_lean": true
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "BlockPublic.Valid.wq"
+   ],
+   "control": "one int8 weight (wq[0,0]) = -128",
+   "digest_matches_lean": false
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "BlockPublic.Valid.mq",
+    "Rust.narrow.m_q"
+   ],
+   "control": "one multiplier (m_q[0]) = 2^14 + 1",
+   "digest_matches_lean": false
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "one in-range data byte (wd_t[5,7]) changed by 1",
+   "digest_matches_lean": false
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "baseline token_io",
+   "digest_matches_lean": true
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "OutCPublic.Valid.w"
+   ],
+   "control": "margin[0] = -32768",
+   "digest_matches_lean": false
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "one embedding word changed",
+   "digest_matches_lean": false
+  }
+ ],
+ "in_memory_only": true,
+ "schema": "zk60-j-prod-cert-selftest/1",
+ "script_sha256": "432b0b332e66e46b879f422455c481c07078d18fdeb85b453202f81091f8e891",
+ "verdict": "PASS"
+}
