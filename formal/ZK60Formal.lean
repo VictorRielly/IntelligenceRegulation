@@ -2505,3 +2505,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW3
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensus
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensusRun
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensusTerms
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DCensusWeights
