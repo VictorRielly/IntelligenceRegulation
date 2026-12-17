@@ -2499,3 +2499,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerPack
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXRung
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXSites
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerWeights
