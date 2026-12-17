@@ -155,3 +155,58 @@ Branch merged `sol/seal-zkb@97bf1d9e7` (read-only) first.
   (2) `exact zkdxRead_ideal _` against `idealBaseMaskCoins ..` unfolded `List.ofFn` (max recursion);
   use the rfl field lemmas `zkdx_ideal_message/pads` and `zkdxRead_ideal_eq`.
 - szkdx-g3: full gate, see the commit entry.
+
+# Fourth contract: the 54 ORIGINAL later FoldP packets
+
+Contract: the privacy lane's `LaterPackets-CONTRACT.md` (33 lines) and its log entry of
+2026-12-17T09:53:15Z. Branch merged `sol/seal-zkb@fb825a6a4` (read-only, `SolB1DFirstFold`) first.
+
+## Target (each tower)
+
+`r2 = (laterRungFixedProg L hL cs tk 21 <s2,s3> tid3 c1 b2 coins.secondSwitch).res zeroH u base2`,
+`r3 = (laterRungFixedProg .. <s3,s4> tid4 r2.2.1 r2.2.2 coins.thirdSwitch).res zeroH u base3`,
+`base2 = jointSuffixPos jointBase` / `blkSuffixPos k (blkBase k)`, `base3 = base2 + laterRungLen <s2,s3> tid3`,
+`c1 = <r1.2.1, r1.2.2>` the ORIGINAL first FoldW2 output at tree `.inr .jointW2` / `.inr (.blkW2 k)`
+(any source oracle metadata, coefficient array, target / sum / eps / transcript, answers, base),
+`coins` the SAME `dSampleStatic` tower coins, `V = (astJointTail jd / astBlkTail bd).view D2 (proofCoins ..)` tail.
+Conclusion: `r2.1.fold = firstFoldOfView V.1 ∧ r3.1.fold = firstFoldOfView V.2.1`.
+
+## Modules
+
+- `ZkSDXPkt1.lean` (generic rung):
+  - `zkdxPkt_fold`: one ORIGINAL later rung's FoldP = `firstFoldModel C D (eps at base+5) (rho from base+6) U`
+    (`towerProg_later_fold` + `firstFold_packet`; any installed shape);
+  - `zkdxPkt_draws` (the `draws` block at fixed answers: scalar at `b+1`, pairs keep every position);
+  - `zkdxPkt_open` / `zkdxPkt_openAt` / `zkdxPkt_gens_map` (fixed-answer commitments open at every
+    position; the generator list keeps every decoded index);
+  - `zkdxPkt_out_res`, `zkdxPkt_out`: closed form of the ORIGINAL later rung's outgoing weights
+    (`laterWeights` of `generatorWeights` on the fixed-answer pairs, folded coefficients, public points,
+    `draws` scalar, public epsilon), from canonical batch / data / pads and an opening oracle.
+- `ZkSDXPkt2.lean`: the named producer predicates `ZkdxLaterHeadOpenJ/B`, `ZkdxLaterBatchOpenJ/B`
+  (exact contract form); `zkdxPktJointCore`, `zkdxPktBlockCore` (abstract `c1`, `z`, coins; W3's incoming
+  weights derived from the ORIGINAL W2 rung output via `zkdxPkt_out` + gated `zkdxw_ast_*_w2`);
+  satisfiability of the batch input at the retained matrix's row-major words.
+- `ZkSDXPkt3.lean`: first-output facts at the SAME `proofCoins` tail (`towerCoins_*_installed`),
+  the first-output oracle's openings, draw-record positions (`towSideAt_jdOf` / `_bdOf`), and the sites
+  `zkdx_joint_packets`, `zkdx_block_packets` (all 26 blocks, any H draw `bga`); packaged
+  `ZkdxPktJointOk` / `ZkdxPktBlockOk` with `zkdx_joint_ok` / `zkdx_block_ok`; NV at `admRunS`.
+
+## Inputs remaining
+
+ONLY the two named producer predicates per tower kind (hypotheses of the site theorems, no model
+field). Everything else (source validity, U, pads, fill, coin transport, oracle openings, draws,
+r3 coefficients) is derived internally. No extra producer type was needed.
+
+## Gates
+
+- szkdx-b7 dependency build; szkdx-c18..c40 draft checks (combined files, peak 4.46 GiB);
+  szkdx-b8 module build ZkSDXPkt1/2/3.
+- szkdx-ax4: 66 declarations, all within propext / Classical.choice / Quot.sound.
+- Hazards: (1) a concrete-geometry `rfl` for the FoldW2 oracle timed out at whnf; generic over `g` /
+  `G` it is instant (instantiate after). (2) An unassigned `?c1.source` in a core application ran to a
+  whnf timeout; name the first output with `obtain ⟨r1, hr1⟩ : ∃ r1, r1 = .. := ⟨_, rfl⟩` and pass
+  `c1` explicitly. (3) Anonymous-constructor proofs against `idealExtWords` (`List.ofFn`) hit max
+  recursion; `dsimp only [def]` first. (4) `dsimp only` reducing a `Committed` projection on one side
+  only made the packaged-claim `exact` time out; keep both spellings unreduced.
+- szkdx-g4: full gate, zk lean PASSED (AXIOMS OK); files sha256 f5c48f84 / c831d5a5 / fd94afd2, root 4695d309.
+  Commits 5f8327c69 (ZkSDXPkt1/2/3), root imports and this record follow it.
