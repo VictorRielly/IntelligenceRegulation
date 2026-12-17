@@ -210,3 +210,68 @@ r3 coefficients) is derived internally. No extra producer type was needed.
   only made the packaged-claim `exact` time out; keep both spellings unreduced.
 - szkdx-g4: full gate, zk lean PASSED (AXIOMS OK); files sha256 f5c48f84 / c831d5a5 / fd94afd2, root 4695d309.
   Commits 5f8327c69 (ZkSDXPkt1/2/3), root imports and this record follow it.
+
+# Fifth contract: ORIGINAL columns, roots, paths and salts (all 81 sites)
+
+Contract: `Columns-CONTRACT.md` (the privacy lane's decomposition drafts), coordination-log entry
+2026-12-17T11:21:12Z. Branch fast-forwarded to `sol/seal-zkb@23b021a07` (read-only use).
+
+## The restorer (ZkSDXCol1)
+
+- `zkdxCol s uWords tree salts position D P U UP : Col`: words `zkdxColWords` at
+  `TowerColumn.pointK s.codeLog position`, salt `salts position`, path
+  `SolB1DTowerBase.towerBaseStoredPath s.codeLog tree position`.
+- `zkdxColWords`: for each data row `r` (`List.finRange s.rows`), `zkdxLane (zkdxExt s.role)` of
+  `rungEval (D r) (P r) z` (`c0` of the canonical `ofK` word, plus `c1` for w2 / w3 / w4 / baseMask);
+  then, for h / joint / w2 / w3 (`zkdxWantU`), `zkdxLane true` of `rungEval (uWord U) UP z`.
+  No encoder, no column equality. `zkdxExt_eq` / `zkdxWantU_eq` tie the role tables to the
+  original private `extRows` / `wantMask`.
+- `zkdxCols` = `List.ofFn` over ordered positions (duplicates kept).
+
+## Generic theorems (ZkSDXCol1)
+
+| theorem | content |
+|---|---|
+| `zkdxCol_lane` | two encoded lanes of a canonical row at a domain position = `zkdxLane` of its `codeK` |
+| `zkdxCol_codeK` | `codeK` = `rungEval` of any K-reading of message / pads |
+| `zkdxCol_words` | physical encoded words of a source passing `sourceRowsOkWith` = restorer words at its readings |
+| `zkdxCol_meta` | commit res: shape `s`, root / tree of `levelsOfV v (jTreeDepth tid) base`, salts |
+| `zkdxCol_open` | generic opening: every `position < s.domain` opens to the restorer |
+| `zkdxCols_openAt` / `zkdxCols_pairOpen` / `zkdxCols_ofFn` | ordered opening loops |
+
+## Sites
+
+| file | theorem | sites |
+|---|---|---|
+| ZkSDXCol2 | `zkdx_joint_first_cols` (+ `zkdx_joint_source_meta`) | joint first cols at the accepted `sourceSeal` |
+| ZkSDXCol2 | `zkdxColBlockFirstCore`, `zkdx_block_first_cols`, `zkdx_block_first_cols_at` | 26 paired A / H first cols |
+| ZkSDXCol2 | `zkdxCol_joint_w2_root`, `zkdxCol_block_w2_root`, `zkdxCol_prefix_A/H` | W2 roots, prefix oracles |
+| ZkSDXCol3 | `zkdxColLater_res`, `zkdxCol_later_idx`, `zkdxColLater` | one original later rung |
+| ZkSDXCol3 | `zkdxColJointLaterCore`, `zkdx_joint_later_cols` | joint r2 / r3 cols + next roots |
+| ZkSDXCol3 | `zkdxColBlockLaterCore`, `zkdx_block_later_cols` | 26 blocks x r2 / r3 cols + next roots |
+
+Derived internally: joint source / oracle (`stageSource_joint`, `headAt`), joint source validity
+(`towerArray_joint_valid`), A / H validity (`dSampleStatic_invariants.blkSrcAOk / blkSrcHOk`, H at the
+union `jBlkFirstGeo.uWords`), first W2 validity / U (`zkdxPkt_joint_head` / `block_head`), r2.2.1
+validity (`zkdxJointTail` / `zkdxBlockTail`), oracles (`zkdxPkt_*_oracle`, `zkdx_later_oracle`),
+positions (`firstBatch_index_reader`, `zkdxCol_later_idx`). No producer family used.
+
+## Gates (fifth contract)
+
+- szkdx-b5: dependency build, pass. szkdx-c17..c25: draft checks (combined, 4-19 s, peak 4.4 GiB).
+- szkdx-g5: full gate PASS (build; NONVACUITY OK 1763 owned; AXIOMS OK 2496 modules / 74634 decls;
+  names OK; J4 / J5 corpus OK). sha256 prefixes: ZkSDXCol1 12690e68, ZkSDXCol2 d7e6b419,
+  ZkSDXCol3 ebc579cb, root 4f4da442. Commits f05a2bb4d (files), 49d6cd096 (root imports).
+- szkdx-ax5: 51 new declarations, all only propext / Classical.choice / Quot.sound (3 use none).
+
+## Non-vacuity (fifth contract)
+
+- Col1: REAL passing source (`zkdxNVShp`, `zkdxNVRows`, `sourceRowsOkWith` by `decide`): encoded words at
+  position 3 = restorer words; control: dropping the pad row fails the original check, position 8 is off-domain.
+- Col2: block 0's decoded first positions = the current reader's; control: A has no U lanes, H has two.
+- Col3: joint W2 -> W3 decoded positions = the current `laterAt` reader's; control: W2 and W3 codes differ.
+
+## Remaining (fifth contract)
+
+Nothing open. Not claimed (the privacy lane keeps it): packet consumption, parent cuts, the final
+transport of native matrix readings to the current retained views, full tower bytes and model.
