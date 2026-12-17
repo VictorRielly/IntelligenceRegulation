@@ -2522,3 +2522,6 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt3
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstBatch
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBatchAt
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol1
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol2
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol3
