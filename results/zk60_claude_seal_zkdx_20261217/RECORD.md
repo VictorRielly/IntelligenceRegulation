@@ -661,3 +661,62 @@ inputs (the generic step law of `cc_chain_inv`; `hsrc` / `hq` of `cc_claims_of`)
 - Tower bytes stay explicit native data (the privacy lane substitutes its whole-block getter).
 - Not claimed: tower bytes reconstruction, later records, OUT stage tag/context joint with this witness beyond
   `ccInv .. blocks d.block`, Dp, seal.
+
+# Eleventh contract: OUTPUT RECEIPT (actual model output, accepted envelope, chain length 26)
+
+Contract: the privacy lane's OutputReceipt contract (coordination-log entry of 2026-12-17T15:06:52Z). Base: merge
+of `sol/seal-zkb@9fa30deb4` (ad49e6401). Module `ZkSDXBO1.lean` (523 lines, sha256 eb20603e..).
+
+## Map
+
+`(B.FM W).out` is `FSModelD.out` of `modelD_of_slice` = `PProg.outOf (jRunFixedProg .. x cs) v`
+= `(jRunFixedProg .. x cs).res (fun _ => default) (extend v) 0`; `bPartA_FM_adm` at `hx0 := ⟨x⟩` gives
+`B.FM W = jB1FM ..`; `vJ B W v = castV (B.hk W) v`. `DPartA.hdecomp_some` reads `(B.FM W).out x cs v` at
+`B = ZkSAsm.bPartS .. = bPartA .. (hdomS ..) (hfitS ..)`.
+
+## Results (namespace `ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBO1`)
+
+1. All-v raw bridge, no acceptance premise:
+   - `bo_model_out hPins hdom hfit hsh W v x cs : ((bPartA ..).FM W).out x cs v =
+     (jRunFixedProg L hL R hR hW hIn hOut cfg hdom hsh dBase x cs).res (fun _ => default) (extend (vJ (bPartA ..) W v)) 0`
+     (`hsh` any proof, so the canonical one);
+   - `bo_model_out_H` (every oracle `H`, by `jRunFixedProg_resIndepH`); `bo_model_out_S` (at `ZkSAsm.bPartS`).
+   - Helpers: `bo_extend_castV` (one-sided cast removal by `subst`), `bo_slice_out` (generic `rfl` over the program and
+     its slice spec), `bo_model_out_gen` (any `M` with `hM : M = jB1FM ..`, by `subst`).
+2. Envelope at a GIVEN `e`:
+   - `boStmt cfg u verdict := ⟨cfg.hdr, (levelsOfV u 11 0).getRoot, verdict⟩` (public only);
+   - `bo_tail_env` (over `TailOps`) / `bo_tail_envOf` (over `jRunTailProgOf`): frames `i b o` explicit DATA;
+   - `bo_run_env .. (hd : StagesOk .. x cs H u d) : (jRunFixedProg ..).res H u 0 = (some (boStmt cfg u (verdictOf x)),
+     .ok (d.input.2.1 :: (d.block.2.1 ++ [d.output.2.1])))` (`run_tail`, original stage equations);
+   - `bo_ends_out hPins hdom hfit hsh W v x cs H e (he : EndsOk .. x cs H (extend (vJ B W v)) e) : (B.FM W).out x cs v =
+     (some (boStmt cfg (extend (vJ B W v)) (verdictOf x)), .ok (e.stages.input.2.1 :: (e.stages.block.2.1 ++
+     [e.stages.output.2.1])))`; `bo_ends_out_verdict` (verdict from `classifySpecP R x.1 = some verdict`).
+3. Length: `bo_chain_length` (one induction over the original chain), `bo_block_length` (StagesOk),
+   `bo_ends_length (he) : e.stages.block.2.1.length = 26`, `bo_ofFn` (length `blocks` + every `l[k]?` gives
+   `List.ofFn`).
+4. `boReady hPins hdom hfit W v x cs e := envelope ∧ length = 26`; `bo_ready_of (he)`; `bo_ready (ha : goodAt ..) y cs :
+   ∃ e, EndsOk .. (asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e ∧ ZkSDXCC2.ccReady .. e ∧ boReady .. (asAdm y) cs e`.
+5. `boControl out` (statement present, never `.error ()`, every receipt with a count other than 28 differs);
+   `bo_control_of`, `bo_control (boReady ..)`.
+
+## Non-vacuity
+
+REAL admRunS at the ACTUAL `bPartA .. jConfigPinsS_adm admDom admFit`, universal in dBase / rungs / W / vd / y / cs:
+an accepted `v`, ONE `e` with `EndsOk ∧ ccReady ∧ boReady`, and `boControl` of the same model output INSIDE
+`honestAccepts`. `nonVacuity_discriminates`: an envelope with an empty middle chain fails `boControl`.
+
+## Premises
+
+None new. The all-v bridge takes only the public `hPins hdom hfit hsh`; `bo_ends_out` takes the actual `EndsOk`;
+`bo_ready` takes `goodAt` only to obtain `EndsOk` (via `cc_ready`). Frame bytes stay explicit data in the generic
+helper; actual consumers discharge every run equation internally. No FINDING.
+
+## Gates (eleventh contract)
+
+- szkdx-c11a..c11d draft checks (c11a/b/c fixes: whnf timeout on a direct model `rfl`, max recursion on a
+  tail-program `rfl`, a whnf timeout on `.hdepInD` field access; c11d clean, peak 4.4 GiB); c11ax: 25 declarations,
+  all within propext / Classical.choice / Quot.sound.
+- szkdx-g11 full gate PASS (build 5979 jobs; NONVACUITY OK 1781 owned; AXIOMS OK; names; J4/J5).
+- J10 ad49e6401..f2361ad14: szkdx-j11 fails only on the guard's own untracked
+  `results/zk60_resource_guard/history.jsonl` (not touched); szkdx-j11b `--allow-dirty` PASS, 1 module, 27 decls,
+  23 theorems, NV STRONG.
