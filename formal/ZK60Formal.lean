@@ -2478,3 +2478,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DHostCode
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DMidCode
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSlotRounds
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSlotTerms
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSlotScalar
