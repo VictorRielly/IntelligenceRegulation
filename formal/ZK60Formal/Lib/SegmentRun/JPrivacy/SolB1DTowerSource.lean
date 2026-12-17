@@ -376,16 +376,16 @@ theorem towerSource_all (cs : JFullSaltedCoins rJ tJ rB tB) :
 /-- Component fixture: a visible nonzero source word and a genuinely nonzero extension pad
 whose installed base-coordinate word is zero. Final honest-S non-vacuity is reused elsewhere. -/
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    towerRowsMatrix 1 2 ([Fp.zero,Fp.one].map Fp2.fromBase) ⟨0,by decide⟩ ⟨1,by decide⟩ = 1 ∧
+  Fixture := List Fp2
+  premises words := words = [Fp.zero,Fp.one].map Fp2.fromBase
+  honestAccepts words :=
+    towerRowsMatrix 1 2 words ⟨0,by decide⟩ ⟨1,by decide⟩ = 1 ∧
     towerRowsMatrix 1 1 ((DeployedV2.idealBaseWords (fun _ : Fin 1 => fun _ : Fin 1 => shdP_U)).map Fp2.fromBase) =
       (fun _ _ => 0) ∧ shdP_U ≠ 0
 
 /-- The component retains actual source data and applies precisely the deployed pad projection. -/
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
-  refine ⟨(),trivial,?_,?_,B1Shear.shdP_U_ne_zero⟩
+  refine ⟨[Fp.zero,Fp.one].map Fp2.fromBase,rfl,?_,?_,B1Shear.shdP_U_ne_zero⟩
   · norm_num [towerRowsMatrix,Fp2.toK_fromBase,Fp.one,Fp.toGF]
   · rw [towerSource_pad_matrix]
     simp only [B1Shear.basePad_U]

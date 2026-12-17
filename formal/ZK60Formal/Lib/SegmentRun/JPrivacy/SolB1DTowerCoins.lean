@@ -388,17 +388,17 @@ noncomputable def towerCoinsFixture (changed : Bool) : ProverCommit.SwitchCoins 
 /-- Component witness uses the ORIGINAL native SwitchCoins fields: a nonzero filler,
 ordered extension-pad rows, exact U prefix/length, and its original salt function. -/
 noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    ((towerCoinsFixture false).unusedWords.getD 1 Fp2.zero).toK shdP_U = 1 ∧
-    SolB1DTowerRows.towerRowsMatrix 2 1 (towerCoinsFixture false).freshPads = towerCoinsFixtureLater.1 ∧
-    (towerCoinsFixture false).freshU.take 3 = idealExtWords towerCoinsFixtureLater.2.1 ∧
-    (towerCoinsFixture false).freshU.length = 4 ∧
-    (towerCoinsFixture false).salts 17 = SolB1DFixedDraws.fixtureOne
+  Fixture := ProverCommit.SwitchCoins
+  premises coins := coins = towerCoinsFixture false
+  honestAccepts coins :=
+    (coins.unusedWords.getD 1 Fp2.zero).toK shdP_U = 1 ∧
+    SolB1DTowerRows.towerRowsMatrix 2 1 coins.freshPads = towerCoinsFixtureLater.1 ∧
+    coins.freshU.take 3 = idealExtWords towerCoinsFixtureLater.2.1 ∧
+    coins.freshU.length = 4 ∧
+    coins.salts 17 = SolB1DFixedDraws.fixtureOne
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
-  refine ⟨(),trivial,?_,?_,?_,?_,?_⟩
+  refine ⟨towerCoinsFixture false,rfl,?_,?_,?_,?_,?_⟩
   · change ((idealExtWords (fun _ : Fin 2 => (1 : shdP_K))).getD 1 Fp2.zero).toK shdP_U = 1
     rw [SolB1DTowerBase.towerBaseWords_getD _ 1 (by decide),toK_ofK]
   · exact (towerCoins_switch_view (towerCoinsFixtureFill false) towerCoinsFixtureLater (fun _ => SolB1DFixedDraws.fixtureOne)).1
