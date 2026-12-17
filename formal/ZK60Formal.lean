@@ -2487,3 +2487,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DProofValues
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSourceRun
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndProofs
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DViewProofs
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFramePublic
