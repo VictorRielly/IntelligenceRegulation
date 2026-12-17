@@ -104,3 +104,54 @@ coordinates).
 Nothing open. Not claimed: `.res` weights of arbitrary OracleData equal the model (Sol keeps the
 `.res` pairs / indices / columns, first-rung addTerms vs cf, incoming coefficient threading, census,
 wires, build / hdecomp / Dp / seal).
+
+# Third contract: BASE line at the deployed fixed-answer program
+
+Contract: the coordination-log entry of 2026-12-17T08:20:06Z (audit 08:11:13Z, concern 1 / open item 2).
+Branch merged `sol/seal-zkb@97bf1d9e7` (read-only) first.
+
+## Map of `baseLineFixedProg` (B1TowerSuffix:1054) at fixed answers, from point `base`
+
+| step | points | value at fixed answers |
+|---|---|---|
+| mask commit `commitTowerTreeFixedProg tidMask (s.withRole .baseMask)` | `treePtLen tidMask` | `<s', root of levelsOfV v d base, enc(coins.message, coins.pads), coins.salts, merkleLevelsToArrays (levelsOfV v d base)>` |
+| 4 head absorbs | 4 | transcript only |
+| challenge | 1, at `base + treePtLen tidMask + 4` | `lam = challengeFp2Of (v ..)` (`zkdxBaseLam`) |
+| 2 response absorbs | 2 | transcript only |
+| indices | `(checks+3)/4`, from `base + baseLineIdxOff tidMask` | `decodeChIdx s.domain s.checks` of those words (`zkdxBaseIdx`, `zkdxBaseSample`) |
+| columns | 0 | `mapM (opening data.oracle, opening odMask)` |
+
+## Modules
+
+- `ZkSDXBase1.lean` (generic):
+  - readings `zkdxRead`, `zkdxRead_matrix`, `zkdxRead_ideal`, `zkdxRead_words`;
+  - `zkdx_dot_read`: the original masked target for ANY weight list (no length premise);
+  - `zkdx_open_res`: fixed-answer oracle openings = `towerBaseColumn` (words via a native commit at a
+    dummy oracle with the same rows; stored path on the fixed-answer tree; same salt);
+  - `zkdxBase_fields`: field form of `baseLineFixedProg(..).res(H,v,base).1`;
+  - `zkdxBase_res`: res `.1` = `towerBaseProofOfView` of `baseView` at `zkdxBaseLam`, `zkdxBaseSample`,
+    the readings of batch weights / data words / (coins.message, coins.pads, data pads), the data
+    oracle's tree and salts, the fixed-answer mask tree and coins.salts. Premises (exported facts):
+    `sourceRowsOk s data.source`, `data.oracle = (commitTowerTreeFixedProg .. tidD s s.maskWords data.source saltD).res H v bD`,
+    `TowerBase.BaseCoinsOk s coins`, role / rows / depth equations.
+- `ZkSDXBase2.lean`:
+  - `zkdx_later_oracle`: later rung `.2.1.oracle` = original commit res of its own `.2.1.source` at `base + 6 + 2*rowVars`;
+  - `zkdxBaseCut`: suffix BASE field = baseLine res on the SAME `r3.2.1 / r3.2.2 / coins.base` at `base4`;
+    `r3.2.1.oracle` commit fact; implication (source fact, coin shapes) -> reconstruction;
+  - `ZkdxJointBaseEq` / `ZkdxBlockBaseEq` (claims), `zkdxJointBaseCore` / `zkdxBlockBaseCore` (abstract c1, coins);
+  - `zkdx_joint_base`, `zkdx_block_base`: at the SAME `dSampleStatic` sample, installed tree ids, BASE sample
+    `tailBaseCoins`, NO caller premise (stage source = the tower arrays' sampler sources);
+  - OPEN producer input: `ZkdxBaseJointSourceOpen x cs src : src = towerArrayJoint ..`,
+    `ZkdxBaseBlockSourceOpen x cs k bga src : src = towerArrayBlock .. k bga`; transport corollaries
+    `zkdx_joint_base_actual`, `zkdx_block_base_actual`.
+
+## Gates
+
+- szkdx-b4/b5/b6 dependency and module builds pass; szkdx-c9..c17 single-file checks (Base1 14 s, Base2 5 s, peak 4.4 GiB).
+- szkdx-ax3: all 41 declarations use only propext / Classical.choice / Quot.sound.
+- Hazards found: (1) a let-fvar (from `intro`) compared against its expansion, or abbrev vs geometry
+  projection spelling (`jJointW4Shp` vs `G.w4`) inside `PProg.res` arguments, ran to whnf timeouts;
+  fixed by a generic cut over explicit shapes with `hG : G = <s2,s3,s4>` and claims packaged as defs.
+  (2) `exact zkdxRead_ideal _` against `idealBaseMaskCoins ..` unfolded `List.ofFn` (max recursion);
+  use the rfl field lemmas `zkdx_ideal_message/pads` and `zkdxRead_ideal_eq`.
+- szkdx-g3: full gate, see the commit entry.
