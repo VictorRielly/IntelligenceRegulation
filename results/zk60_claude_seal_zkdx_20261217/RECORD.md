@@ -720,3 +720,56 @@ helper; actual consumers discharge every run equation internally. No FINDING.
 - J10 ad49e6401..f2361ad14: szkdx-j11 fails only on the guard's own untracked
   `results/zk60_resource_guard/history.jsonl` (not touched); szkdx-j11b `--allow-dirty` PASS, 1 module, 27 decls,
   23 theorems, NV STRONG.
+
+# Twelfth contract: EMPTY-INPUT DPartA branch (scope EMPTY_BRANCH_ONLY, typed-data transport)
+
+Merge `sol/seal-zkb@d656a3d24` (contains `7105c71be`) as `a59169fc9`. Module `ZkSDXEM1.lean`
+(namespace `ZK60.Lib.SegmentRun.JPrivacy.ZkSDXEM1`, 381 lines).
+
+## Main signature
+
+`emptyDPartA (B : BPartA (Hdr := Hdr) (PB := PB) (Θ := Θ) Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB)
+  (hX : ¬ Nonempty (JAdmInput R)) : DPartA Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB B`
+(run parameters implicit), built by `ZkSDAsm.dPartA_of`, so D1 / D2 / build / hdecomp_some have the exact
+`DPartA` field types. No caller-supplied endpoint / tower / CFS data, no conclusion family, no new geometry.
+
+## Field table
+
+| `DPartA` field | value | genuine or `hX` |
+|---|---|---|
+| `jdOf` / `bdOf` | constant `ZkSDTow.zkdFixJ` / `zkdFixB` | constant canonical draw records |
+| `hdOf` | `ZkSD2Asm.hdOfAt B` (deployed host reader from the answers) | genuine |
+| `D1.endpoints` | `emEp R vd = ⟨(idleToken R vd).data, (idleAH R vd).input, .output⟩` (audited fixture token weights over `y ↦ y.val`; admRunS A/H template via `reindexPcs`) | genuine, total; `epTot_empty`: equals `epTot B hdom hsh hPins` in this branch |
+| `D1.cosetHb hCosetHb hcosJ hhonJ hcosB hhonB` | `TowData.ofAst`: `7`, `astJoint_coset/honest`, `astBlk_coset/honest` | genuine |
+| `D1` joint census `tsJ .. hclaimJ` | `JointCensus.idle` (claims proved at every input) | genuine |
+| `D1` block census `cdB cmB hcmB evalB buildB batWB hclaimB` | `BlkCensus.idle` (`cm = 1`, claims proved) | genuine |
+| `D2` static `hd hdc c hc ρ θ P hm hmF hy hsum hW hpad w hlay` | `segIdle` (`SegPub.idle`, `pubIdleP`, `shdP_M_pub_facts`, `segMaskW`) | genuine |
+| `D2` input `f hf hstd T hterm hsumH` | `SegInp.idle` (`f = 0`, `T = 0`, every claim proved for every input) | genuine, no `hX` |
+| `build` | fixed refusal `(none, .error ())` (`emRefused`) | constant |
+| `hdecomp_some` | `absurd ⟨x⟩ hX` | ELIMINATED by `hX` (only use) |
+
+## Other exports
+
+Readbacks (`rfl`): `emptyDPartA_jdOf/_bdOf/_hdOf/_endpoints/_cosetHb/_batWJ/_D2_c/_D2_P/_build`. Consistency:
+`tokenTotal_empty`, `ahTotal_empty`, `endpointsTotal_empty`, `epTot_empty`. Reusable domain substitution:
+`pcsStdReindex`, `epReindex`, `l1Reindex`, `segReindex` (+ `_view` rfl), `adm_isEmpty`, `admElim`.
+
+## Non-vacuity (EMPTY_BRANCH_ONLY)
+
+Premise: `Nonempty (AdmissibleFor admRunS vd)` (met at `0` by `fixtureInput`). Honest: the empty-branch Level-1
+data (`emD1Adm`) and endpoint data satisfy `jNativeL1B_law_eq` / `jEndpointPcs_law_eq` at every pair of inputs:
+the components are total, not built on emptiness. Controls: `nonVacuity_scope : ¬ ¬ Nonempty (JAdmInput admRunS)`
+(the branch premise is FALSE at admRunS: this constructor is not the REAL admRunS final Dp witness and does not
+close nonempty `hdecomp`); `nonVacuity_discriminates`: the fixed receipt fails `emAccepted`. `hX` is derived
+internally by the final constructor's branch; it is not a final premise. No concrete run with an empty admissible
+set is exhibited here.
+
+## Gates (twelfth contract)
+
+- szkdx-c12a (fixes: noncomputable, `isEmptyElim` motive, `0 : ℕ` fixture), szkdx-c12b clean; szkdx-c12ax: 36
+  declarations, all within propext / Classical.choice / Quot.sound (3 use none).
+- szkdx-g12 full gate PASS (build 5981 jobs; NONVACUITY OK 1783 owned; names; AXIOMS OK).
+- J10 a59169fc9..bba2e2ef5: szkdx-j12 fails only on the guard's own untracked
+  `results/zk60_resource_guard/history.jsonl` (not touched); szkdx-j12b `--allow-dirty` PASS, 1 module, 36 decls,
+  23 theorems, NV STRONG.
+- Commits: `48ef52021` (module), `bba2e2ef5` (root import); `git diff` empty after each.
