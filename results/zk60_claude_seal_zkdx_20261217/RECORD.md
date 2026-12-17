@@ -275,3 +275,71 @@ positions (`firstBatch_index_reader`, `zkdxCol_later_idx`). No producer family u
 
 Nothing open. Not claimed (the privacy lane keeps it): packet consumption, parent cuts, the final
 transport of native matrix readings to the current retained views, full tower bytes and model.
+
+# Sixth contract: actual native END and BASE composition (joint and all 26 blocks)
+
+Contract: the privacy lane's EndBase contract (closes the two CONCERNS of the cross-model audit of
+piece D, part 4: nothing consumed `baseAt_*`; no suffix cut from the end programs to the later
+rungs and BASE). Dependency: the privacy lane's original tower byte assembly (`SolB1DTowerBytes`,
+root fcfd5382e), merged read-only (fast-forward). Files: NEW `ZkSDXEnd1.lean`, `ZkSDXEnd2.lean`.
+
+## Statements
+
+| name | file | content |
+|---|---|---|
+| `zkdxEnd_second` / `zkdxEnd_third` / `zkdxEnd_base` | End1 | projection identities of `towerBytesSuffixAt`: `.1.second` / `.1.third` / `.1.base` are the original later rungs / BASE line at the suffix positions (`rfl`; third takes any spelling `T23` / `T34` of the pairs) |
+| `zkdxEnd_joint_pos` | End1 | the computed joint `b4` = `ZkSDRead.jointSuffixPos base` |
+| `zkdxEnd_block_pos` | End1 | the computed block `b4` = `ZkSDRead.blkSuffixPos k base` |
+| `zkdxEndJointAt` / `zkdx_end_joint_at` | End1 | generic joint predicate and helper (input: the stage-source BASE result for every first-fold input; discharged below) |
+| `zkdxEndJointOk` / `zkdx_end_joint` | End1 | joint at the run: source `e.stages.block.1.owner.sourceSeal.source`, claims / outer of the SAME `outEndAt` as `packetsAtJointOk`, `s.joint.switch`, `tailBaseCoins tJ ..`, `H = 0`, `u = extend (vJ B W v)`, `jointBase`; premise: `EndsOk` only; consumes `baseAt_joint` |
+| `zkdxEndJointReady` / `zkdx_end_joint_ready` | End1 | `towerBytesReady` and the joint, at one `Ends` (`include ha`) |
+| `zkdxEndBlockAt` / `zkdx_end_block_at` | End2 | generic block-`k` predicate and helper |
+| `zkdxEndBlockOk` / `zkdx_end_block` | End2 | block `k`, ANY `before` / claims / outer: `a = <blkSrcA (s.middle k), am.2.1>`, `h = <blkSrcH (s.middle k) hh.1, hh.2.1>` from the original A/M and H prefix programs at `jBlkBase + jBlkLen * k`; `hh.1 = blkBgaAt u k`; union source = `towerArrayBlock .. (blkBgaAt u k)`; `zkdxEndBlockAt` at `(s.middle k).tower`, `tailBaseCoins (tB k) ..`, `blkBase k`; no premise; consumes `blockSource_native` and `baseAt_block` at the SAME `hh.1` / `am.2.1` / `hh.2.1` |
+| `zkdxEndReady` / `zkdx_end_ready` | End2 | joint ready and all 26 blocks at one `Ends` |
+
+Each `zkdxEnd*At` predicate states, with every name exactly as in `towerBytesJointAt` /
+`towerBytesBlockAt` (`ws` / `prep` / `ep` / `fw` / `idx` / native batch `nb2`, `c1 = <fw.2.1, fw.2.2>`):
+`b4 = base2` (the suffix position); (joint only) `prep.2.2.1 = source.source.u.take maskWords`;
+the installed tower call's WHOLE `.res` = `towerBytes*Finish hL first ws.2 tail H u (base2 + suffixLen ..)`
+with `tail = towerBytesSuffixAt .. c1 nb2 coins H u base2`; `suffixFixedProg .. .res = tail`;
+`tail.1.second = r2.1`, `tail.1.third = r3.1` (r2 / r3 spelled as in `packetsAt*NativeOk`);
+`Zkdx*BaseEq .. c1 nb2 coins c H u base2`; and `tail.1.base` = the exact native-r3
+`towerBaseProofOfView (baseView ..)` right side of `Zkdx*BaseEq` (W4 data / weights / BASE sample /
+mask tree / salts / coins unchanged, no native `proveBaseLineR`).
+
+## Proof notes (hazards met)
+
+- Kernel / elaborator blow-ups (deterministic timeouts, 32 GiB) came from let-variables introduced
+  by `intro` over program results: the checks then unfold the programs. Fix: `dsimp only` (zeta),
+  rewrite with `towerBytes_native` and the position lemma, then `generalize` every program result
+  (ws, prep, ep, fw, idx) so every remaining check is syntactic.
+- The W3 projection against `<jJointW2Shp, jJointW3Shp>` (abbrev spelling) timed out through the
+  `Nat` offset `laterRungLen ..`: the projection lemma takes explicit `Trans` spellings (`rfl` at use).
+- The actual-run block theorem must not `intro` the prefix lets; `exact` on the unfolded goal works.
+- A control stated inline in a spec timed out on `exact`; packaged as a def (`zkdxEndControl`).
+
+## Gates (sixth contract)
+
+- szkdx-b6: dependency build (SolB1DTowerBytes, SolB1DBaseAt), pass.
+- szkdx-c26..c47: draft checks and bisections (each 3-25 s; two bisections hit the 32 GiB cap and were
+  stopped by the guard; the installed proofs check in 3 s at 4.4 GiB).
+- szkdx-ax6: 33 new declarations, all only propext / Classical.choice / Quot.sound.
+- szkdx-g6: full gate PASS (build; NONVACUITY OK 1767 owned; AXIOMS OK 2502 modules; names OK;
+  J4 / J5 corpus OK). sha256 prefixes: ZkSDXEnd1 4fca13ab, ZkSDXEnd2 0761f8aa, root a26dd3f4.
+  Commits 51a321d06 (files), 169d44e97 (root imports); `git diff HEAD -- formal` empty.
+- szkdx-j10: J10 audit fcfd5382e..169d44e97 PASS: 2 modules, 33 decls, 19 theorems, both NV STRONG,
+  0 fails / warnings / spotlights.
+
+## Non-vacuity (sixth contract)
+
+- End1: REAL admRunS accepting vector: one `Ends` with `EndsOk`, `towerBytesReady` and `zkdxEndJointOk`.
+  Control inside the spec (`zkdxEndControl`): the ORIGINAL `baseLineFixedProg` at the installed joint
+  W4 / base-mask ids gives different BASE responses at the fixed answers 1 and 0.
+- End2: the same vector with `zkdxEndReady` (joint and all 26 blocks, any `before` / claims / outer).
+  Control inside the spec (`zkdxEndControlB`): the same change at every block's W4 / base-mask ids.
+- Component witnesses; the final honest-S Dp NV is separate.
+
+## Remaining (sixth contract)
+
+Nothing open. Not claimed (the privacy lane keeps it): claims / outer pinned to the run's opening
+input (audit item 3), current-view transport of the native readings, full frame and model assembly.
