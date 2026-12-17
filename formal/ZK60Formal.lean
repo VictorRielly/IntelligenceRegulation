@@ -2491,3 +2491,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFramePublic
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndPayloads
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerBase
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerFold
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerRows
