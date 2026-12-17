@@ -2529,3 +2529,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol3
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerBytes
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXEnd1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXEnd2
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin
