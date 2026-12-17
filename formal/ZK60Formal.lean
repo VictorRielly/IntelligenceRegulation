@@ -2538,3 +2538,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBasePacket
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXLC1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXLC2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DWholeTower
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXMF1
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXMF2

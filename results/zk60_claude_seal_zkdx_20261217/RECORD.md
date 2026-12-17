@@ -489,3 +489,95 @@ input is the authorized `hs : claimsRetainedSource .. = some data` of `lc_block_
 Nothing open. Not claimed (the privacy lane keeps it): the full later record / byte / frame / model assembly
 (replacing the explicit native tail in FirstPacketParts / Finish; `lc_parts_*_at` gives the columns there),
 DPartA.build / hdecomp_some / Dp / seal and the final Dp NV.
+
+# Ninth contract: CURRENT middle frame payloads and original frame / root cuts (MIDDLE FRAMES)
+
+Contract: the privacy lane's `MiddleFrames-CONTRACT.md` (23 lines) and its log entry of 2026-12-17T14:19:26Z.
+Merged `sol/seal-zkb@4694700bf` (read-only; `SolB1DBasePacket`) as 88cc80e67 (root import lines: both sides
+kept, deduplicated). Dependency build szkdx-s9b1 pass.
+
+## Map
+
+- Native side: `claimsPinNativeOk.2.2` rewrites the accepted `jBlkFixedProg` result to `claimsPinEndAt`; its
+  `jBlkAssemble` call gives the frame (`SolB1DMidCode.mid_assemble_encoded`) and the end tag / context
+  (`SolB1DFramePublic.block_assemble_context`, `B1PackRes.posTagKeyed_res`).
+- Roots: A = `zkdxCol_prefix_A` + `commitTowerTreeFixedProg_res` (tree at `base + 2`); H = `zkdxCol_prefix_H` +
+  the same (tree at `base + jBlkCommitAMLen + 7 + 3`); M = `mid_commit_mtree` (`middleMaskTree`, depth 12 at
+  `base + 2 + treePtLen (blkA k)`); `base = jBlkBase + jBlkLen * k`; draw `jBlkDrawHProg_res_bga`. Committed-literal
+  projections only through `bv_committed_oracle`.
+- Slot list: `block_body_loop` + `block_loop_proofs` (at the SAME `sourceCustody`) + `block_list_view`.
+- Mask: `middle_body_nativeOpening` + `payload_mask_view` / `payload_mask_salts` (the D2 view's M component is
+  `mOpenView 7` of the public record at the original mask coins; salts retained).
+
+## Modules
+
+| name | file | content |
+|---|---|---|
+| `mf_end_encoded` | MF1 | generic: `claimsPinEndAt` success encodes `<a.root,h.root,mRoot,sps,mask,tower bytes>`; tag = public pos tag; context kept |
+| `mfNativeFrameOk` / `mf_native_frame` | MF1 | generic over tids / prefix state: inputs `claimsPinNativeOk` and the run equation only |
+| `mfRoots` (irreducible), `mf_roots_spec` | MF1 | the three public roots |
+| `mfMaskOf` | MF1 | `openMask256 (shdSegNS (blkSeg k)) (segIdx u (blkSeg k)) (middleMaskTree u k) x2.1.2 x2.2` |
+| `mfFrame`, `mfBlockGet` | MF1 | pure getter: original `encodeBlockJPure` at `((incCfg cfg vd).middle k).geom`, `true`, `k` |
+| `mf_encode_empty_tower`, `mf_encode_root_change` | MF1 | encoder controls (generic in the frame) |
+| `mfTowerControl` / `mfRootControl` | MF1 | the same controls on the getter |
+| `mfNativeAt` / `mf_native_at` | MF1 | generic cut at the actual accepted run (`claimsPin_at`) |
+| `mf_mroot` | MF2 | M root at the installed id = `middleMaskTree` root |
+| `mfBlockOk` / `mf_block` | MF2 | ALL `basePacketPinned` facts AND roots, draw, slot list, mask, end tag, context, getter equation |
+| `mfReady` / `mf_ready` | MF2 | one `Ends`: `basePacketReady` and all 26 `mfBlockOk` |
+| `mf_get_ok` | MF2 | the getter's success exposed at the accepted run (witness for the J10 partial-def check) |
+
+## Exact final types
+
+- `mfBlockGet B hdom hsh hx0 W v vd (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
+  (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (binding wireStart endTag : Dig)
+  (towerBytes : List UInt8) : Except String (List UInt8)` :=
+  `encodeBlockJPure ((incCfg cfg vd).middle k).geom true k (mfFrame .. x1 k x2 towerBytes) binding wireStart endTag`;
+  `mfFrame` = `⟨(mfRoots u k).1, (mfRoots u k).2.1, (mfRoots u k).2.2, List.ofFn (fun t => blockViewProof .. x1 k x2 t),
+  mfMaskOf B W v k x2, towerBytes⟩`, `u = extend (vJ B W v)`. `hPins` is not an argument (unused).
+- `mf_block (e) (he : EndsOk .. (asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e) (k) : mfBlockOk .. e k`
+  (`include ha`): the 13 `basePacketPinned` facts at the SAME `active before ws q p act t`, and with `am`, `hh` the
+  original A/M and H prefix results and `tow` the native `blockTowerFixedProg .. ⟨blkSrcA, am.2.1⟩ ⟨blkSrcH hh.1,
+  hh.2.1⟩ p.data.1 p.tr (s.middle k).tower` at `ZkSDRead.blkBase k`:
+  `(am.2.1.root, hh.2.1.root, am.2.2.getRoot) = mfRoots u k`, `hh.1 = blkBgaU u k`,
+  `p.sps = List.ofFn (blockViewProof .. x1 k x2)`, `p.mask = mfMaskOf .. k x2`,
+  `q.2.2 = posTagOfVJ u (ZkSDRead.blkBase k + blkTowerLen k)`, `frameContext q.1 = frameContext before`,
+  `mfBlockGet .. x1 k x2 before.binding ws q.2.2 tow.1 = .ok q.2.1`.
+- `mf_ready : ∃ e, EndsOk .. e ∧ (basePacketReady .. e ∧ ∀ k, mfBlockOk .. e k)`.
+
+## Non-vacuity
+
+- MF1: REAL admRunS accepting vectors (universal in dBase / rungs / B / W / vd / y / cs): one `Ends` with `EndsOk`
+  and `mfNativeAt` at all 26 blocks; MF2: the same with `mfReady`. Controls INSIDE both specs, at the actual
+  geometry: `mfTowerControl` (the getter with an empty tower is refused by the original encoder's `jValidates`)
+  and `mfRootControl` (replacing the getter frame's A root by any other word makes the original encoder's
+  output differ from the accepted bytes or refuse). Getter / encoder controls, not the final Dp NV.
+
+## Gates (ninth contract)
+
+- szkdx-s9b1 dependency build pass. szkdx-c201..c208 draft checks (3-14 s, peak 4.40 GiB); c206 planted-error
+  control caught. szkdx-b9a / b9b module builds pass (MF1 2.9 s, MF2 2.4 / 7.6 s).
+- szkdx-ax9: 29 declarations, all within propext / Classical.choice / Quot.sound (mf_get_ok covered by the gate).
+- szkdx-g9: full gate PASS (build 5975 jobs; NONVACUITY OK 1777 owned; AXIOMS OK 2510 modules / 75027 decls;
+  names OK; J4 / J5 corpus OK). Commits b884f9078 (files), fea52610d (root imports).
+- szkdx-g9b: full gate PASS after adding `mf_get_ok` (AXIOMS OK 75028 decls). Commit 937d8580d. sha256
+  prefixes: ZkSDXMF1 ced34740, ZkSDXMF2 fcbd80b9, root 749a024e. `git diff HEAD -- formal` empty.
+- J10 88cc80e67..fea52610d: only failure the guard's own untracked `results/zk60_resource_guard/history.jsonl`
+  (not touched); with `--allow-dirty` PASS_WITH_SPOTLIGHTS (UNWITNESSED_PARTIAL_DEF mfBlockGet: the witness was
+  folded inside `mfBlockOk`), fixed by `mf_get_ok`. J10 88cc80e67..937d8580d `--allow-dirty`: PASS, 2 modules,
+  30 decls, 18 theorems, NV STRONG / STRONG, no spotlights.
+
+## Premises (ninth contract)
+
+No new final premise: `mf_block` / `mf_get_ok` take `EndsOk` (and `goodAt`); `mf_ready` none. The generic
+`mf_native_frame` takes only `claimsPinNativeOk` and the run equation (original computation equations), and
+`mf_end_encoded` only the `claimsPinEndAt` success equation; both are discharged inside `mf_block` from the
+`basePacketPinned` witness. No lower `hs` was needed (the witness already carries the retained source).
+
+## Remaining boundary (ninth contract)
+
+- Enclosing data stays explicit: `before.binding`, `ws`, the end tag `q.2.2` and the tower bytes `tow.1`.
+- End tag: `q.2.2 = posTagOfVJ u (blkBase k + blkTowerLen k)` (public). Context: `frameContext q.1 =
+  frameContext before` and `sourceCustody s.prepared before` at the SAME witness. `before.binding = public` is
+  proved only for the separate existential witness of `SolB1DFramePublic.stages_public_context`; joining it to the
+  `claimsPin` witness needs a combined chain induction (the privacy lane's global composition).
+- Not claimed: tower bytes reconstruction, later records, global binding / tags / chain concatenation, Dp, seal.
