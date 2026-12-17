@@ -325,7 +325,8 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := Fp2
   premises a := a.Canon ∧ a ≠ Fp2.zero
   honestAccepts a := (hostCodeNVDf a).hosted =
-    (ZkSD2Code.specDfs ⟨27,by decide⟩ (hostCodeNVNu a) ⟨2,by decide⟩).hosted
+    (ZkSD2Code.specDfs ⟨27,by decide⟩ (hostCodeNVNu a) ⟨2,by decide⟩).hosted ∧
+    (hostCodeNVDf a).hosted ≠ [(3,a)]
 
 /-- This fixture exercises the actual hosted-list correspondence. -/
 theorem host_code_nv (a : Fp2) (ha : a.Canon) :
@@ -340,7 +341,7 @@ theorem host_code_nv (a : Fp2) (ha : a.Canon) :
     rfl
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨Fp2.one,⟨Fp2.canon_one,by decide⟩,host_code_nv Fp2.one Fp2.canon_one⟩
+  ⟨Fp2.one,⟨Fp2.canon_one,by decide⟩,host_code_nv Fp2.one Fp2.canon_one,by decide⟩
 
 /-- Moving the earlier-slot index changes the native hosted list. -/
 theorem nonVacuity_discriminates : (hostCodeNVDf Fp2.one).hosted ≠ [(3,Fp2.one)] := by decide

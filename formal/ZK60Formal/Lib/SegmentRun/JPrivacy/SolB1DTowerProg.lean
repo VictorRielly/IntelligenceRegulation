@@ -443,15 +443,15 @@ theorem towerProg_fixture_result (zeroMix : Bool) (v : ℕ → Dig) :
 
 /-- Component non-vacuity uses the ACTUAL fixed-answer loop and a decoded public challenge1. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
-  Fixture := Unit
-  premises _ := True
-  honestAccepts _ :=
-    (towerProgFixture false (fun _ => SolB1DFixedDraws.fixtureOne)).1 = [(Fp2.one,Fp2.zero)] ∧
-    (towerProgFixture false (fun _ => SolB1DFixedDraws.fixtureOne)).2.point = [Fp2.one] ∧
-    (towerProgFixture true (fun _ => SolB1DFixedDraws.fixtureOne)).1 = [(Fp2.zero,Fp2.zero)]
+  Fixture := ℕ → Dig
+  premises answers := answers = (fun _ => SolB1DFixedDraws.fixtureOne)
+  honestAccepts answers :=
+    (towerProgFixture false answers).1 = [(Fp2.one,Fp2.zero)] ∧
+    (towerProgFixture false answers).2.point = [Fp2.one] ∧
+    (towerProgFixture true answers).1 = [(Fp2.zero,Fp2.zero)]
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
-  refine ⟨(),trivial,?_,?_,?_⟩
+  refine ⟨(fun _ => SolB1DFixedDraws.fixtureOne),rfl,?_,?_,?_⟩
   · exact (towerProg_fixture_result false _).1
   · rw [(towerProg_fixture_result false _).2,SolB1DFixedDraws.fixture_one_decode]
   · exact (towerProg_fixture_result true _).1
