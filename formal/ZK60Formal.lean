@@ -2542,4 +2542,5 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXMF1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXMF2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCC1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCC2
+import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFrameTower
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBO1
