@@ -15,7 +15,7 @@ Lean constants are regenerated later, in another lane, after the module rename.
 | | value |
 |---|---|
 | run profile | `hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-prod-jv2/1` |
-| length | 74 bytes (the dev v2 string's length; transcript constructor `hashline-v1/` + profile = 86 bytes; Lean `startMsg` = 96 bytes, unchanged) |
+| length | 74 bytes (the dev v2 string's length; transcript constructor `hashline-v1/` + profile = 86 bytes; Lean `startMsg` = 86 bytes; corrected 2026-12-18, was written 96) |
 | hex | `686173686c696e652d7a6b2d6d72312f707269766174652d636c6173736966792d72756e2d736869656c64737472616c2d33622d743132382d77313662366a2d70726f642d6a76322f31` |
 | Rust constant | `run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2` |
 | block profile | `hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3` (`W16B6B_SHIELD_T128_H24_V3`, J v2's) |
@@ -134,7 +134,7 @@ read only); `$SCRATCH` a session scratch directory outside the repository. Every
 
 | file | bytes | SHA-256 |
 |---|---|---|
-| `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json` (schema `/2`) | 107,224 | `f6aa886daba430eaa8edac8bae4975ace117c77584318a18b49feee2e3e830df` |
+| `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json` (schema `/2`) | 107,224 | `6d4680b6e476dd649eed9f68f0530db6b4e7831ee6e5f07295e3bcc7b2ad5601` (was `f6aa886d…30df`; see correction) |
 | production re-export (scratch directory, not committed) | 107,224 | `f6aa886daba430eaa8edac8bae4975ace117c77584318a18b49feee2e3e830df` (`cmp` identical) |
 | dev v2 re-export (scratch, not committed) | 32,644 | `9847ad2e2bfada454873fa348ae4dab528779e69c2cb657f44935e11a7e8d957` |
 | dev v1 re-export (scratch, not committed) | 32,561 | `69ca2ce8d6b27a0f9935ec808ea570c4504f6d963a72b05f4fc61c50a5b1dbd3` |
@@ -299,3 +299,11 @@ constructor) at the export's statement objects; chunk words from `ChunkRef::deri
   J v1 dev `/1` (`shape::pre_f12_successor`).
 - The exporter's schema is `/2` for the production export; `scripts/zk60_gen_j_consts.py` reads
   schema `/1` fields, all still present at the same paths, plus a new top-level `d113` object.
+
+## Correction (2026-12-18)
+
+The exporter derived `start_msg_len = 22 + domain_len` (96) from a start tag that does not exist. The start message is
+`"hashline-v1/" || domain` (`Transcript::new`; Lean `startMsg`), 12 + 74 = 86 bytes. The formula is now `12 + domain_len`
+and `j_v2prod_config.json` was re-exported with the same command; the only change is `start_msg_len` 96 -> 86. New
+SHA-256 `6d4680b6e476dd649eed9f68f0530db6b4e7831ee6e5f07295e3bcc7b2ad5601` (old `f6aa886daba430eaa8edac8bae4975ace117c77584318a18b49feee2e3e830df`).
+The section 4 line for the re-export scratch copy records the pre-correction run. No protocol code or Lean proof used the field.

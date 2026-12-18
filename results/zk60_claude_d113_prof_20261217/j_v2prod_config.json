@@ -35,7 +35,7 @@
       "lhs": 2761,
       "lq_min": 1048576,
       "fits": true,
-      "start_msg_len": 96
+      "start_msg_len": 86
     }
   },
   "p0": {

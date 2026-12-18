@@ -173,8 +173,9 @@ fn export_inner(f: &[(String, String)]) -> Result<(), String> {
     let header_fits_lhs = 64 + (shape_bytes.len() + params_bytes.len() + chunk_bytes.len() + 84);
     let lq_min: usize = 1 << 20;
     let header_fits = header_fits_lhs <= lq_min;
-    // Lean `startMsg domain = ascii "hashline-zk/start/v1" ++ ...` (20 + 2 + domain_len)
-    let start_msg_len = 22 + domain_len;
+    // The start message is `b"hashline-v1/" || domain` (`Transcript::new`, zkp-core transcript.rs;
+    // Lean `startMsg = startTag ++ domain`, `startTag` = "hashline-v1/", 12 bytes).
+    let start_msg_len = 12 + domain_len;
 
     // ---- Keys and tags
     let run_key = stage_tag

@@ -24,8 +24,8 @@ What is linked (the lane record lists every row with its file and line):
 * section 7 the OUT-C scalars: the production threshold, final norm and limbs meet `OutCPublic.Valid` for every margin vector
   of the loader's class.
 
-Not linked (reported in the record): the generated `jStartMsgLen` (`96`) DISAGREES with Lean's start message length
-(`FarDepSJ.startLenDomS`, `86`, which matches the Rust transcript's `"hashline-v1/" ‖ domain`); the sequential boundary
+Not linked (reported in the record): the exporter's start message length formula was corrected (`jStartMsgLen` is
+`86`, linked by `lnk_startMsgLen`); the sequential boundary
 fields (D4); counts with no exported twin (the per-block replay budget `47,742`).
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): the table `natLinks` of linked numeric pairs holds entry for entry and the
@@ -348,9 +348,13 @@ theorem lnk_checkOpening (Rp : ClassifyRunPublicP shieldS0) (embDigest : Dig) (e
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **The start message** is `"hashline-v1/" ‖ domain` (`FarDepSJ.startLenDomS`: `86` bytes) at the generated domain's
-length `74`. The generated `jStartMsgLen` (`96`) is NOT this length and is not linked (see the lane record). -/
+length `74`. The exporter's formula for `jStartMsgLen` was corrected to `12 + domain length`. -/
 theorem lnk_startMsg : (startMsg jRunDomainBytes).length = startTag.length + jRunDomainLen :=
   ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ.startLenDomS.trans rfl
+
+/-- The generated `jStartMsgLen` is the length of Lean's start message at the generated domain. -/
+theorem lnk_startMsgLen : jStartMsgLen = (startMsg jRunDomainBytes).length :=
+  (rfl : jStartMsgLen = 86).trans ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ.startLenDomS.symm
 
 /-! ## 5. The query counts (D9) -/
 

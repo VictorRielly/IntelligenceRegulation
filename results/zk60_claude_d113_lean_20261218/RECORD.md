@@ -212,7 +212,7 @@ checks such as group sums). Reference counts in §6.
 
 ## 5. DISAGREEMENT and items left unlinked
 
-**DISAGREEMENT (not linked, no file changed):** the generated `jStartMsgLen : Nat := 96`
+**DISAGREEMENT (RESOLVED 2026-12-18 by the start-length fix commit on branch `claude/d113-lean`: exporter formula corrected to `12 + domain_len`, JSON and constants regenerated, `jStartMsgLen` = 86, linked by `lnk_startMsgLen`; the text below describes the state before the fix):** the generated `jStartMsgLen : Nat := 96`
 (`JDeployedConstsJ.lean:294`, from the exporter's `start_msg_len = 22 + domain_len`,
 `ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_j_config_export.rs:176-177`, whose comment names a
 `"hashline-zk/start/v1"` tag that exists nowhere) against Lean's start message, `startMsg domain = startTag ++ domain`
