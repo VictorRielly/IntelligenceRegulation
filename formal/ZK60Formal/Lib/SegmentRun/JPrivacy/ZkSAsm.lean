@@ -4,10 +4,10 @@ Route (b1), D110: **assembly of the admissible-input witness `ZkSAWit.JDeployedB
 * `pOC` / `hrun` / `hbd`: `QLTop.pOC`, `QLTop.pOC_run`, `QLTopB.pOC_bounded` (gated, no premise).
 * Piece [B] (`FM`, `hk`, `hP`, `expSpec`): a `ZkSAInst.BPartA`; at the deployed protocol `ZkSAInst.bPartA`, whose
   premises `hdom` / `hfit` come here from the seal's public premises (`hdomS`, `hfitS`): `bPartS`.
-* Piece [C] (`rJv tJv rBv tBv hJc hBc ks qs hc`): the parameter library (`AstParams`): the joint / block first rung
-  and tail chain built from the draw records `jdOf W v`, `bdOf W v k` (`astJointRung`, `astJointTail`, `astBlkRung`,
-  `astBlkTail`), the host coefficients from `hdOf W v` (`astHostCoeffs`), `ks = astKs`, `qs = astQs`, `hJc` / `hBc`
-  from `astJoint_coins_eq` / `astBlk_coins_eq` (equalities of the coin types at every parameter).
+* Piece [C] (`rJv tJv rBv tBv hJc hBc ks qs hc`): the parameter library (`PrvParams`): the joint / block first rung
+  and tail chain built from the draw records `jdOf W v`, `bdOf W v k` (`prvJointRung`, `prvJointTail`, `prvBlkRung`,
+  `prvBlkTail`), the host coefficients from `hdOf W v` (`prvHostCoeffs`), `ks = prvKs`, `qs = prvQs`, `hJc` / `hBc`
+  from `prvJoint_coins_eq` / `prvBlk_coins_eq` (equalities of the coin types at every parameter).
 * Piece [D] (`DPartA`): the draw readers `jdOf bdOf hdOf` (the run's draws at the answer vector `v`; the library
   leaves them to the consumer) and the four fields `D1 D2 build hdecomp_some`, typed exactly as the witness needs them
   at the [C] objects above. `DPartA` is a NAMED input: it carries no conclusion of the seal; `hdecomp_some` is the
@@ -24,7 +24,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAWit
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAInst
 import ZK60Formal.Lib.SegmentRun.JPrivacy.QLTopB
-import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.PrvParams
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FarDepSJ
 
 set_option autoImplicit false
@@ -65,7 +65,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1Witness hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1DepFS hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1HidJoint hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAWit (JDeployedB1WitnessSA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA bPartA)
@@ -82,37 +82,37 @@ variable {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
   (rB : Fin blocks → JBlkFirstRung) (tB : Fin blocks → JBlkTailChain)
 
 /-- **Piece [D] of the admissible-input witness at the parameter library's objects**: the draw readers and the four
-decomposition fields, typed exactly as `JDeployedB1WitnessSA` needs them for `rJv W v = astJointRung (jdOf W v)` etc. -/
+decomposition fields, typed exactly as `JDeployedB1WitnessSA` needs them for `rJv W v = prvJointRung (jdOf W v)` etc. -/
 structure DPartA (B : BPartA (Hdr := Hdr) (PB := PB) (Θ := Θ) Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB)
     where
   jdOf : (W : Unit) → (Fin (B.FM W).k → Dig) → JointTowerDraws
   bdOf : (W : Unit) → (Fin (B.FM W).k → Dig) → Fin blocks → BlkTowerDraws
   hdOf : (W : Unit) → (Fin (B.FM W).k → Dig) → HostDraws
   D1 : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    JNativeL1DataB (AdmissibleFor R verdict) jInstalledEpSpec astKs (astJointRung (jdOf W v))
-      (astJointTail (jdOf W v)) (fun k => astBlkRung (bdOf W v k)) (fun k => astBlkTail (bdOf W v k))
+    JNativeL1DataB (AdmissibleFor R verdict) jInstalledEpSpec prvKs (prvJointRung (jdOf W v))
+      (prvJointTail (jdOf W v)) (fun k => prvBlkRung (bdOf W v k)) (fun k => prvBlkTail (bdOf W v k))
   D2 : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) → (s : Fin 28) →
     ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung (jdOf W v)) (astJointTail (jdOf W v))
-        (fun k => astBlkRung (bdOf W v k)) (fun k => astBlkTail (bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung (jdOf W v)) (fun k => astBlkRung (bdOf W v k)))
-      (D1 W v verdict).view (shdSegKind s) (shdSegHosts (astHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
-      (shdP_L2Spec s) (astQs s)
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung (jdOf W v)) (prvJointTail (jdOf W v))
+        (fun k => prvBlkRung (bdOf W v k)) (fun k => prvBlkTail (bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (jdOf W v)) (fun k => prvBlkRung (bdOf W v k)))
+      (D1 W v verdict).view (shdSegKind s) (shdSegHosts (prvHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
+      (shdP_L2Spec s) (prvQs s)
   build : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    (JNativeL1View jInstalledEpSpec astKs (astJointRung (jdOf W v)) (fun k => astBlkRung (bdOf W v k)) ×
-      ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (astQs s))) × JTowerSaltCoins →
+    (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (jdOf W v)) (fun k => prvBlkRung (bdOf W v k)) ×
+      ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (prvQs s))) × JTowerSaltCoins →
     Option (ClsStmt Hdr) × Except Unit JFrames
   hdecomp_some : ∀ W v verdict (x : JAdmInput R) (hx : classifySpecP R x.1 = some verdict)
       (cs : JFullSaltedCoins rJ tJ rB tB),
     (B.FM W).out x cs v =
       build W v verdict
         (((D1 W v verdict).view ⟨x.1, hx⟩
-            (jL1CoinsEquiv (astJoint_coins_eq rJ (astJointRung (jdOf W v)) tJ (astJointTail (jdOf W v)))
-              (fun k => astBlk_coins_eq (rB k) (astBlkRung (bdOf W v k)) (tB k) (astBlkTail (bdOf W v k)))
+            (jL1CoinsEquiv (prvJoint_coins_eq rJ (prvJointRung (jdOf W v)) tJ (prvJointTail (jdOf W v)))
+              (fun k => prvBlk_coins_eq (rB k) (prvBlkRung (bdOf W v k)) (tB k) (prvBlkTail (bdOf W v k)))
               cs.1.1),
           fun s => (D2 W v verdict s).view ⟨x.1, hx⟩
-            (jL1CoinsEquiv (astJoint_coins_eq rJ (astJointRung (jdOf W v)) tJ (astJointTail (jdOf W v)))
-              (fun k => astBlk_coins_eq (rB k) (astBlkRung (bdOf W v k)) (tB k) (astBlkTail (bdOf W v k)))
+            (jL1CoinsEquiv (prvJoint_coins_eq rJ (prvJointRung (jdOf W v)) tJ (prvJointTail (jdOf W v)))
+              (fun k => prvBlk_coins_eq (rB k) (prvBlkRung (bdOf W v k)) (tB k) (prvBlkTail (bdOf W v k)))
               cs.1.1) (cs.1.2 s)),
          cs.2)
 
@@ -127,15 +127,15 @@ noncomputable def assembleSA
   FM := B.FM
   hk := B.hk
   hP := B.hP
-  rJv W v := astJointRung (Dp.jdOf W v)
-  tJv W v := astJointTail (Dp.jdOf W v)
-  rBv W v k := astBlkRung (Dp.bdOf W v k)
-  tBv W v k := astBlkTail (Dp.bdOf W v k)
-  hJc W v := astJoint_coins_eq rJ (astJointRung (Dp.jdOf W v)) tJ (astJointTail (Dp.jdOf W v))
-  hBc W v k := astBlk_coins_eq (rB k) (astBlkRung (Dp.bdOf W v k)) (tB k) (astBlkTail (Dp.bdOf W v k))
-  ks := astKs
-  qs := astQs
-  hc W v := astHostCoeffs (Dp.hdOf W v)
+  rJv W v := prvJointRung (Dp.jdOf W v)
+  tJv W v := prvJointTail (Dp.jdOf W v)
+  rBv W v k := prvBlkRung (Dp.bdOf W v k)
+  tBv W v k := prvBlkTail (Dp.bdOf W v k)
+  hJc W v := prvJoint_coins_eq rJ (prvJointRung (Dp.jdOf W v)) tJ (prvJointTail (Dp.jdOf W v))
+  hBc W v k := prvBlk_coins_eq (rB k) (prvBlkRung (Dp.bdOf W v k)) (tB k) (prvBlkTail (Dp.bdOf W v k))
+  ks := prvKs
+  qs := prvQs
+  hc W v := prvHostCoeffs (Dp.hdOf W v)
   D1 := Dp.D1
   D2 := Dp.D2
   build := Dp.build

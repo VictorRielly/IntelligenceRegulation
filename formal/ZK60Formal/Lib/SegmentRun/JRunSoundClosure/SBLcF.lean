@@ -11,8 +11,8 @@ facts `LaterChainFactsG` at the block** (the twin of `SBLc.lcfC` at the block's 
   transcripts `b2.tr`, `b3.tr`, `bB.tr`, the round and pair counts, and block `k`'s record at `vOCSE2`) and a
   `LaterFirstVals` record `fv` at the block reader `SBKr.jfJB` (rule `SBKw.WfL`, `a₁ = 9`, `a₂ = 10`, key
   `some P₀.blockKey`) whose values are the record's (`SBFbS.firstB_S`'s conclusions), at every window `Wd` whose
-  root is the tower root and whose heads are `SolLatHeadsS.laterHeads k`: a `LaterChainFactsG` record at
-  `xF := SBXn.childXH 9 (SBKw.WfL ..)`, S's forest, steps and offsets `SolLatHeadsS.a2`, `SBKs.b2aB .. aPB`.
+  root is the tower root and whose heads are `LatHeadsS.laterHeads k`: a `LaterChainFactsG` record at
+  `xF := SBXn.childXH 9 (SBKw.WfL ..)`, S's forest, steps and offsets `LatHeadsS.a2`, `SBKs.b2aB .. aPB`.
   `hτC` from `SBLhS.chainL_S`, `hpre` from `SBStB.tRem_pre`, `hok2/3/B` from `SBStB.stpOK_blk` and `stpOK_cut4`,
   `hrd` from `SBHrB.fL_readAll_JB` (cut as `SBLc.lcfC`), `hcx` from `SBXn.childXH_some`, `hgd` from `chainGd_S`.
 
@@ -297,9 +297,9 @@ theorem chainGd_S (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (P : OC (QB Lq) Dig (
     ∃ τ1 : List (ItB Lq × Dig), List.Forall₂ (RlE (RlF (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq
         (some cfg.P₀.blockKey))) τ1
       ((((forestJ (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq st hinj hst).toEnc c).chainFrom G []
-        ((SolLatHeadsS.laterHeads Lq cfg sJ o0 k
+        ((LatHeadsS.laterHeads Lq cfg sJ o0 k
           ((vOCSE2 cfg Lq sJ decOut d0 o0 nE cfg.P₀.blockKey nT dT dA dP (P.run G)).run G)).flatMap
-          (SolPosListS.stepsS Lq cfg).items)).take n) := by
+          (OpnPosListS.stepsS Lq cfg).items)).take n) := by
   -- the record's parse, fits and length (as `chainL_S`)
   obtain ⟨Z, hZ, hokZ⟩ := SWTwS.hparT_SE2 (Lq := Lq) (hL20 := hL20) (cfg := cfg) (sJ := sJ) (decOut := decOut)
     (d0 := d0) (o0 := o0) (cIn := cInS cfg) (gO := gOS cfg) (kO := cfg.P₀.blockKey) (nE := nE) (nT := nT)
@@ -323,11 +323,11 @@ theorem chainGd_S (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (P : OC (QB Lq) Dig (
   rw [← hZ] at hlen
   rw [hrec'] at hfitR
   have hs3 : (lPre Tl rt b).take 3 = [_, _, _] := rfl
-  unfold SolLatHeadsS.laterHeads SolPosListS.stepsS
+  unfold LatHeadsS.laterHeads OpnPosListS.stepsS
   rw [SBLhB.rungHdG_exact (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq
     (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) (WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2))
     (SWDry3.hW_S (cInS cfg) (gOS cfg)) (SWDry3.hW64_S (cInS cfg) (gOS cfg)) cfg.P₀.blockKey (Or.inr rfl)
-    SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1) SolLatHeadsS.itemCap SolLatHeadsS.headCap cfg.key (jpS cfg sJ)
+    LatHeadsS.sHd (LatHeadsS.a2 - 1) LatHeadsS.itemCap LatHeadsS.headCap cfg.key (jpS cfg sJ)
     (nBS cfg sJ) (BatHdS.loGS cfg sJ) (BatHdS.hiGS cfg sJ) o0 k.1 _ _ _ hgate hrec' hokZ hfitR
     (by rw [List.length_append, hZp, hs3]; rfl)
     (by rw [Link.stpsOps_append, List.length_append, hZo, hs3]; rfl)
@@ -409,14 +409,14 @@ theorem lcfB (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (Pr : OC (QB Lq) Dig (ClsS
     -- the window
     {W α : Type} (Wd : Wins W JRootT (ItF (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq) (QB Lq) Dig α)
     (w : W) (a : α) (hrt : st (Wd.root w) = (some cfg.P₀.blockKey, ⟨startMsg towerDom, hLT⟩))
-    (hhd : Wd.heads w a = SolLatHeadsS.laterHeads Lq cfg sJ o0 k
+    (hhd : Wd.heads w a = LatHeadsS.laterHeads Lq cfg sJ o0 k
       ((vOCSE2 cfg Lq sJ decOut d0 o0 nE cfg.P₀.blockKey nT dT dA dP (Pr.run G)).run G)) :
     Nonempty (LaterChainFactsG (xF := childXH 9 (SBKw.WfL cfg))
       (jfJB U hbij s hn hnQ mw e kr B wT (SBKw.WfL cfg) 9 10 (some cfg.P₀.blockKey) xOf datB uB gYP)
       a₃F (jfBatLab (some cfg.P₀.blockKey)) nttLog s mw tsOf laterV2.w2 laterV2.w3 laterV2.w4 Lq (fun _ => false)
       (KsT cfg.key cfg.P₀.blockKey) (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) st hinj hst (SBKw.WfL cfg)
       (SWDry3.hW_S (cInS cfg) (gOS cfg)) (SWDry3.hW64_S (cInS cfg) (gOS cfg)) (some cfg.P₀.blockKey)
-      (some cfg.P₀.blockKey) SolLatHeadsS.a2 SBKs.b2aB SBKs.a3B SBKs.b3aB SBKs.aBB SBKs.aPB Wd w a w2Root b2 tail b3
+      (some cfg.P₀.blockKey) LatHeadsS.a2 SBKs.b2aB SBKs.a3B SBKs.b3aB SBKs.aBB SBKs.aPB Wd w a w2Root b2 tail b3
       bB pt2 pt3 gens2 gens3 G fv) := by
   -- whole steps
   have hblk := SBStB.stpOK_blk (cInS cfg) (gOS cfg) cfg.P₀.blockKey P o cx tgt pt gens w2Root b2 b3 bB tail pt2 pt3
@@ -485,23 +485,23 @@ theorem lcfB (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (Pr : OC (QB Lq) Dig (ClsS
     rfl
   · -- hb2
     rw [hpl, SBOf.rsL_cnt, SBOf.lt3_len, h3, g2]
-    unfold SBKs.b2aB SolLatHeadsS.a2
+    unfold SBKs.b2aB LatHeadsS.a2
     omega
   · -- ha3
     rw [List.length_append, hpl, hK2l]
-    unfold SBKs.a3B SolLatHeadsS.a2
+    unfold SBKs.a3B LatHeadsS.a2
     omega
   · -- hb3
     rw [List.length_append, hpl, hK2l, SBOf.rsL_cnt, SBOf.lt3_len, h4, g3]
-    unfold SBKs.b3aB SBKs.a3B SolLatHeadsS.a2
+    unfold SBKs.b3aB SBKs.a3B LatHeadsS.a2
     omega
   · -- haB
     rw [List.length_append, List.length_append, hpl, hK2l, hK3l]
-    unfold SBKs.aBB SBKs.a3B SolLatHeadsS.a2 SBZo.lN
+    unfold SBKs.aBB SBKs.a3B LatHeadsS.a2 SBZo.lN
     omega
   · -- haP
     rw [List.length_append, List.length_append, hpl, hK2l, hK3l]
-    unfold SBKs.aPB SBKs.aBB SBKs.a3B SolLatHeadsS.a2 SBZo.lN
+    unfold SBKs.aPB SBKs.aBB SBKs.a3B LatHeadsS.a2 SBZo.lN
     omega
   · -- ha2F
     show 10 ≤ pre.length + 4

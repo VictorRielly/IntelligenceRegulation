@@ -1,7 +1,7 @@
 /-
 Profile J v2 (D109), lane J7b, the block facts provider (`SBKlR.BlkFactsSR`), the chain field, part 1 (generic):
 **the guarded heads of a whole-step record ARE its lifted heads, and their items are the record's items**, at any
-entry (`sHd` heads carrying `sEnt` items), so the block `.later` window (`SolLatHeadsS.laterHeads`: entry `584` heads,
+entry (`sHd` heads carrying `sEnt` items), so the block `.later` window (`LatHeadsS.laterHeads`: entry `584` heads,
 `1202` items, caps `2866`) reads the whole record of block `k` when the record parses into whole steps.
 
 * **`liftF_app`**: lifting a list whose first part fits is the lift of the first part, then of the rest;

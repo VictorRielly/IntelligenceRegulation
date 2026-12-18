@@ -121,14 +121,14 @@ theorem hTr_FG (h0 : o0.1.1 = []) (k : Fin blocks) (j : JBW8) (hj : j = .first �
       (BatHgG.nHS (BatWF.pFS cfg sJ0 k)) (BatHdS.mHS (BatWF.pFS cfg sJ0 k)) (fun _ => rfl) le_rfl H
   · exact BatTmS.termW_S Lq hL20 cfg sJ0 decOut d0 o0 _ _ _ _ _ _ h0 nE kT nT dT dA dP Pr (Or.inr rfl) _ hkey
       (Or.inl hkey.symm) (hL_of_domS hdom hL20) JRootT.run (by rw [ForestJT.stT_run, hkey]) _ k _
-      SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1) SolLatHeadsS.itemCap SolLatHeadsS.headCap (fun _ => rfl)
-      (by show 1 ≤ SolLatHeadsS.sHd; decide) H
+      LatHeadsS.sHd (LatHeadsS.a2 - 1) LatHeadsS.itemCap LatHeadsS.headCap (fun _ => rfl)
+      (by show 1 ≤ LatHeadsS.sHd; decide) H
 
 /-- The window run at the final pass. -/
 noncomputable abbrev ArF := runP Pr (vOCSE2 cfg Lq sJ0 decOut d0 o0 nE kT nT dT dA dP)
 
 variable (hTl : ∀ k, WinOK (fSF Lq hL20 R cfg hdom h64 sJ0) (stpSF Lq R cfg) (BatGTL.wLS Lq R cfg sJ0 o0 csL skL k)
-    ((capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap ())
+    ((capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap ())
   (hU : U ^ 2 = algebraMap GF K 7) (hVV : cfg.P₀.statement.inp.V = 131072) (hnI : nI ≤ 32)
 
 include hK hTl hU hVV hnI hhf hkw in

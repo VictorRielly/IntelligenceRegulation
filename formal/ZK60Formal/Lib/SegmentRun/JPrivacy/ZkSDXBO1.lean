@@ -12,7 +12,7 @@ accepted middle-chain length.
    (`bo_model_out_gen`), never by a definitional check across two model records.
 
 2. **Accepted envelope at a GIVEN `e`.** `bo_tail_env` is the generic three-stage envelope over
-   `SolB1DRunCuts.TailOps`, with the three frame values as explicit DATA; `bo_run_env` instantiates it at
+   `ZkDecRunCuts.TailOps`, with the three frame values as explicit DATA; `bo_run_env` instantiates it at
    the ORIGINAL stage programs (`run_tail`, `actualTailOps`) from `StagesOk`; `bo_ends_out`: an `EndsOk`
    witness `e` at the SAME `x` / `cs` / answers gives
    `(B.FM W).out x cs v = (some (boStmt cfg u (verdictOf x)), .ok (e.stages.input.2.1 ::
@@ -60,10 +60,10 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA bPartA bPartA_FM_adm)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (castV vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (goodAt)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DRunCuts
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecRunCuts
   (StageValue ChainValue TailOps tailForm tail_res tailCuts tailReceipt blockAfter outputAfter actualTailOps
     headAt run_tail)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Stages StagesOk Ends EndsOk asAdm verdict_asAdm)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Stages StagesOk Ends EndsOk asAdm verdict_asAdm)
 
 /-! ## 1. The all-v raw model bridge at the ACTUAL piece [B] -/
 

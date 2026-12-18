@@ -191,7 +191,7 @@ def BlkFactsSG (k : Fin blocks) : Prop :=
         (stT_hst cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64 (hs_of_domS hdom))
         (SBKw.WfL cfg) (SWDry3.hW_S (cInS cfg) (gOS cfg)) (SWDry3.hW64_S (cInS cfg) (gOS cfg))
         (cfg.pubAt sJ0).tags h64 (hLwS Lq hL20).1 (hLwS Lq hL20).2.1 (hLwS Lq hL20).2.2.1 (hLwS Lq hL20).2.2.2
-        (some cfg.P₀.blockKey) (some cfg.P₀.blockKey) SolLatHeadsS.a2 SBKs.b2aB SBKs.a3B SBKs.b3aB SBKs.aBB SBKs.aPB
+        (some cfg.P₀.blockKey) (some cfg.P₀.blockKey) LatHeadsS.a2 SBKs.b2aB SBKs.a3B SBKs.b3aB SBKs.aBB SBKs.aPB
         (WdG) (.inr (k, .later)) ((runP (aProj s0 A) (VF)).run G) (BWS k.1).A
         (VB laterV2 (cfg.pubAt sJ0).tags Lq h64 laterV2.w2 laterV2.w3 laterV2.w4 (hLwS Lq hL20).1
           (hLwS Lq hL20).2.1 (hLwS Lq hL20).2.2.1 (hLwS Lq hL20).2.2.2)
@@ -241,11 +241,11 @@ theorem hcLaterF_SG (hp0 : ∀ k, (J0 A k).p = gP)
     intro G'
     refine (SBLs.b4SSw_hW2 (k := k.1) (G := G') ..).trans ?_
     rw [RedPn.e2S_eq, WdTwJ.ljRad_w2V]
-  have h := SolLatCoverG.hcLater_prefixG (U := U) (hU := hU) (hbij := hbij) (J := J0 A k) (a₃F := a₃F k)
+  have h := LatCoverG.hcLater_prefixG (U := U) (hU := hU) (hbij := hbij) (J := J0 A k) (a₃F := a₃F k)
     (labF := labF k) (nttLog := nttLog k) (s := s k) (mw := mw k) (s2 := w2V) (s3 := w3V) (sB := bV)
     (hn2 := TwOkJ.hn2V) (hn3 := TwOkJ.hn3V) (hnB := TwOkJ.hnBV) (hq2 := TwOkJ.hq2V) (hq3 := TwOkJ.hq3V)
     (e2 := ljRad w2V) (e3 := ljRad w3V) (B2 := 2 ^ w2V.codeLog) (B3 := 2 ^ w3V.codeLog) (Wf := SBKw.WfL cfg)
-    (a2 := SolLatHeadsS.a2) (b2a := SBKs.b2aB) (a3 := SBKs.a3B) (b3a := SBKs.b3aB) (kk := some cfg.P₀.blockKey)
+    (a2 := LatHeadsS.a2) (b2a := SBKs.b2aB) (a3 := SBKs.a3B) (b3a := SBKs.b3aB) (kk := some cfg.P₀.blockKey)
     (eB := ljRad bV) (hqB := TwOkJ.hqBV) (A := 2 ^ bV.codeLog) (eA := ljRad bV) (aB := SBKs.aBB) (aP := SBKs.aPB)
     (hasMsgB := fun _ => true) (labB := fun _ => keyBytes (some cfg.P₀.blockKey) ++ ascii "b6b-base-targets")
     (relB := fun _ => True) (hmP := fun _ => true)
@@ -262,8 +262,8 @@ theorem hcLaterF_SG (hp0 : ∀ k, (J0 A k).p = gP)
     (key := cfg.key) (domain := cfg.domain) (hs := hs_of_domS hdom) (hL := hL_of_domS hdom hL20) (dW := towerDom)
     (hLW := hLT) (kB := some cfg.P₀.blockKey)
     (sk := SBKs.skLS Lq hL20 cfg h64 U hbij sJ0 b0 o0 s0 hR xF J0 a₃F labF nttLog s mw tsL A k)
-    (εmax := (capB .later : ℝ≥0∞) * uJ) (sHd := SolLatHeadsS.sHd) (Wd := WdG)
-    (hd := SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k) (Ar := runP (aProj s0 A) (VF)) (chs := chsW (WdG))
+    (εmax := (capB .later : ℝ≥0∞) * uJ) (sHd := LatHeadsS.sHd) (Wd := WdG)
+    (hd := LatHeadsS.laterHeads Lq cfg sJ0 o0 k) (Ar := runP (aProj s0 A) (VF)) (chs := chsW (WdG))
     (bi := (BWS) k.1) (fH := fHS cfg sJ0) (k := k)
     (hpfx := fun G' => BatPfx.b4SSw_pfxF (C := FS) (Stp := SS) (chs := chsW (WdG)) (k := k.1) (G := G') ..)
     (hLat := rfl) (hTgs := rfl) (hNtt := by rw [hntt k]; rfl) (hW2 := hW2)
@@ -274,7 +274,7 @@ theorem hcLaterF_SG (hp0 : ∀ k, (J0 A k).p = gP)
     (hM0 := rfl) (hl0 := rfl) (hmP0 := rfl) (hlP := rfl)
     (hwin := ⟨hwF.root_eq, (BatWB.bndW_inW_free rfl).trans hwF.inW_eq, hwF.St_eq, hwF.s_eq, hwF.heads_eq,
       hwF.e_eq⟩)
-    (hsh := SolLatHeadsS.laterHeads_shape Lq cfg sJ0 o0 k)
+    (hsh := LatHeadsS.laterHeads_shape Lq cfg sJ0 o0 k)
     (V := VB laterV2 (cfg.pubAt sJ0).tags Lq h64 laterV2.w2 laterV2.w3 laterV2.w4 (hLwS Lq hL20).1
       (hLwS Lq hL20).2.1 (hLwS Lq hL20).2.2.1 (hLwS Lq hL20).2.2.2)
     (rW := rWB laterV2) (r3f := r3fB laterV2) (rBf := rBfB laterV2) (rMf := rMfB laterV2)

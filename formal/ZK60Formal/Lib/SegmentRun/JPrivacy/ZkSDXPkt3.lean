@@ -23,21 +23,21 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins J
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
   (idealExtWords headLaterCoins jJointSrcShp jJointW2Shp jBlockSrcShp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (JointTowerDraws BlkTowerDraws astJointRung astJointTail astBlkRung astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (JointTowerDraws BlkTowerDraws prvJointRung prvJointTail prvBlkRung prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (laterRungFixedProg laterRungLen treePtLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (commitTowerTreeFixedProg)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape (commitTowerTreeFixedProg_ptLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1PackRes (foldRoundsFixedProg_ptLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayJoint towerArrayBlock)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFirstFold (firstFoldOfView)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayJoint towerArrayBlock)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFirstFold (firstFoldOfView)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (towSideAt vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofCoins)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofCoins)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXRung (zkdxMaskedPost)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt1 (zkdxPkt_open zkdxPkt_pairsOf_length)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt2
@@ -160,7 +160,7 @@ theorem zkdxPkt_joint_head (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     (tid : JTreeId) (od : OracleData) (coeff : List Fp2) (target sum eps : Fp2) (tr : Tr)
     (H1 : QB L → Dig) (v1 : ℕ → Dig) (base1 : ℕ) :
     let om := proofCoins B hdom hsh hx0 W v cs
-    let t := astJointTail ((towSideAt B hdom hsh hx0).jdOf W v)
+    let t := prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v)
     let coins := (dSampleStatic R hR hW hIn hOut cfg dBase x cs).joint.switch
     let source : Committed := ⟨towerArrayJoint hR hW hIn hOut cfg dBase x cs, od⟩
     let r1 := (B1TowerJnt.jointTowerFoldW2Prog L hL cs tid OutWire.shield3bOutJointGeo source coeff
@@ -168,15 +168,15 @@ theorem zkdxPkt_joint_head (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     sourceRowsOk jJointW2Shp r1.2.1 = true ∧ r1.2.1.u = towerCoinsU (headLaterCoins t om.2.1.2.2.2) ∧
       towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads r1.2.1.pads = (headLaterCoins t om.2.1.2.2.2).1 := by
   intro om t coins source r1
-  have he := SolB1DTowerArrays.towerArray_joint_projection hL cs tid source coeff target sum eps tr coins H1 v1 base1
-  have hf := SolB1DTowerArrays.towerArray_joint hR hW hIn hOut cfg dBase x cs
-  have hp := ZkSDXSites.zkdxJointFirst hL t om.2.1.2.2.2 (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+  have he := ZkDecTowerArrays.towerArray_joint_projection hL cs tid source coeff target sum eps tr coins H1 v1 base1
+  have hf := ZkDecTowerArrays.towerArray_joint hR hW hIn hOut cfg dBase x cs
+  have hp := ZkSDXSites.zkdxJointFirst hL t om.2.1.2.2.2 (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
     (jInstallTowerSalts dBase cs.2).joint.switch om.2.1.2.2.1.2 om.2.1.2.2.1.1 _ _ _ coins
-    (SolB1DTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs) hf.1 hf.2 coeff eps
+    (ZkDecTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs) hf.1 hf.2 coeff eps
     (sum.add (eps.mul target)) tr H1 v1 base1
   have hout := (congrArg (zkdxMaskedPost jJointSrcShp jJointW2Shp
-    (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v)).fl
-    (ZkSDXSites.zkdx_joint_src_mem (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))) source.source
+    (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v)).fl
+    (ZkSDXSites.zkdx_joint_src_mem (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))) source.source
     om.2.1.2.2.1.1.2.1 om.2.1.2.2.1.1.2.2 om.2.1.2.2.1.2 (headLaterCoins t om.2.1.2.2.2) v1 base1) he).mpr hp
   exact ⟨hout.1, hout.2.1, hout.2.2.2⟩
 
@@ -186,7 +186,7 @@ theorem zkdxPkt_block_head (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     (k : Fin ZK60.J.blocks) (bga : Fp2 × Fp2 × Fp2) (tid : JTreeId) (coeff : List Fp2)
     (target sum eps : Fp2) (tr : Tr) (H1 : QB L → Dig) (v1 : ℕ → Dig) (base1 : ℕ) :
     let om := proofCoins B hdom hsh hx0 W v cs
-    let t := astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)
+    let t := prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)
     let coins := ((dSampleStatic R hR hW hIn hOut cfg dBase x cs).middle k).tower
     let source := towerArrayBlock hR hW hIn hOut cfg dBase x cs k bga
     let r1 := (B1TowerBlk.blockTowerFoldW2Prog L hL cs tid ZkSDRead.gB jBlockSrcShp source coeff
@@ -194,15 +194,15 @@ theorem zkdxPkt_block_head (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     sourceRowsOk jBlockW2Shp r1.2.1 = true ∧ r1.2.1.u = towerCoinsU (headLaterCoins t (om.2.2 k).2.2.2) ∧
       towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads r1.2.1.pads = (headLaterCoins t (om.2.2 k).2.2.2).1 := by
   intro om t coins source r1
-  have he := SolB1DTowerArrays.towerArray_block_projection hL cs tid source coeff target sum eps tr coins H1 v1 base1
-  have hf := SolB1DTowerArrays.towerArray_block hR hW hIn hOut cfg dBase x cs k bga
-  have hp := ZkSDXSites.zkdxBlockFirst hL t (om.2.2 k).2.2.2 (astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+  have he := ZkDecTowerArrays.towerArray_block_projection hL cs tid source coeff target sum eps tr coins H1 v1 base1
+  have hf := ZkDecTowerArrays.towerArray_block hR hW hIn hOut cfg dBase x cs k bga
+  have hp := ZkSDXSites.zkdxBlockFirst hL t (om.2.2 k).2.2.2 (prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
     ((jInstallTowerSalts dBase cs.2).compact k).tower (om.2.2 k).2.2.1.2 (om.2.2 k).2.2.1.1 _ _ _ coins
-    (SolB1DTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k) hf.1 hf.2 coeff eps
+    (ZkDecTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k) hf.1 hf.2 coeff eps
     (sum.add (eps.mul target)) tr H1 v1 base1
   have hout := (congrArg (zkdxMaskedPost jBlockSrcShp jBlockW2Shp
-    (astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)).fl
-    (ZkSDXSites.zkdx_block_src_mem (astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))) source
+    (prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)).fl
+    (ZkSDXSites.zkdx_block_src_mem (prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))) source
     (om.2.2 k).2.2.1.1.2.1 (om.2.2 k).2.2.1.1.2.2 (om.2.2 k).2.2.1.2 (headLaterCoins t (om.2.2 k).2.2.2)
     v1 base1) he).mpr hp
   exact ⟨hout.1, hout.2.1, hout.2.2.2⟩
@@ -213,7 +213,7 @@ array, preprocessing values and answer data); `r2`, `r3` are the ORIGINAL later 
 actual suffix base `jointSuffixPos jointBase`, tree ids `.inr .jointW3` / `.inr .jointW4`, the
 SAME sample's `secondSwitch` / `thirdSwitch`, zero H and the public readout `u`. Then
 `r2`'s packet is the retained tail view's first packet and `r3`'s its second, `V` being the view
-of `astJointTail jd` at `DJ2` and the SAME `proofCoins` tail. Inputs: ONLY the two named
+of `prvJointTail jd` at `DJ2` and the SAME `proofCoins` tail. Inputs: ONLY the two named
 producer predicates. -/
 theorem zkdx_joint_packets (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     (od : OracleData) (coeff : List Fp2) (target sum eps : Fp2) (tr : Tr)
@@ -232,14 +232,14 @@ theorem zkdx_joint_packets (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     let base3 := base2 + laterRungLen ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3)
     let r3 := (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW3Shp, jJointW4Shp⟩ (.inr .jointW4)
       r2.2.1 r2.2.2 coins.thirdSwitch).res (fun _ => zeroDig) u base3
-    let V := (astJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
+    let V := (prvJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
     ZkdxLaterHeadOpenJ c1 DJ2 → ZkdxLaterBatchOpenJ b2 jd →
       r2.1.fold = firstFoldOfView V.1 ∧ r3.1.fold = firstFoldOfView V.2.1 := by
   dsimp only
   intro hH hB
   have hh := zkdxPkt_joint_head B hdom hsh hx0 W v x cs (.inr .jointW2) od coeff target sum eps tr H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
   dsimp only at hc
   have hop := zkdxPkt_joint_open hL cs ⟨towerArrayJoint hR hW hIn hOut cfg dBase x cs, od⟩ coeff
     ((towerArrayJoint hR hW hIn hOut cfg dBase x cs).u.take jJointSrcShp.maskWords) target sum eps tr
@@ -277,14 +277,14 @@ theorem zkdx_block_packets (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     let base3 := base2 + laterRungLen ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k))
     let r3 := (laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW3Shp, jBlockW4Shp⟩ (.inr (.blkW4 k))
       r2.2.1 r2.2.2 coins.thirdSwitch).res (fun _ => zeroDig) u base3
-    let V := (astBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2
+    let V := (prvBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2
     ZkdxLaterHeadOpenB c1 DB2 → ZkdxLaterBatchOpenB b2 bd →
       r2.1.fold = firstFoldOfView V.1 ∧ r3.1.fold = firstFoldOfView V.2.1 := by
   dsimp only
   intro hH hB
   have hh := zkdxPkt_block_head B hdom hsh hx0 W v x cs k bga (.inr (.blkW2 k)) coeff target sum eps tr H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
   dsimp only at hc
   have hop := zkdxPkt_block_open hL cs k (towerArrayBlock hR hW hIn hOut cfg dBase x cs k bga) coeff target sum eps tr
     ((dSampleStatic R hR hW hIn hOut cfg dBase x cs).middle k).tower H1 v1 base1
@@ -319,7 +319,7 @@ def ZkdxPktJointOk (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     let base3 := base2 + laterRungLen ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3)
     let r3 := (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW3Shp, jJointW4Shp⟩ (.inr .jointW4)
       r2.2.1 r2.2.2 coins.thirdSwitch).res (fun _ => zeroDig) u base3
-    let V := (astJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
+    let V := (prvJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
     ZkdxLaterHeadOpenJ c1 DJ2 ∧ ZkdxLaterBatchOpenJ b2 jd ∧
       r2.1.fold = firstFoldOfView V.1 ∧ r3.1.fold = firstFoldOfView V.2.1
 
@@ -341,7 +341,7 @@ def ZkdxPktBlockOk (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     let base3 := base2 + laterRungLen ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k))
     let r3 := (laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW3Shp, jBlockW4Shp⟩ (.inr (.blkW4 k))
       r2.2.1 r2.2.2 coins.thirdSwitch).res (fun _ => zeroDig) u base3
-    let V := (astBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2
+    let V := (prvBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2
     ZkdxLaterHeadOpenB c1 DB2 ∧ ZkdxLaterBatchOpenB b2 bd ∧
       r2.1.fold = firstFoldOfView V.1 ∧ r3.1.fold = firstFoldOfView V.2.1
 

@@ -5,7 +5,7 @@ alone) and an input half.
 
 * `mPub256`: the public data of one segment's `M` opening with ALL `256` drawn column indices, in order, repeats kept.
   The deployed opener (`LeafRuleProver.maskProveR`) maps over the `256` drawn indices with no deduplication, so the
-  opened point count is `256 = AstParams.astQs s` at every answer vector. Its message domain, pad positions and
+  opened point count is `256 = PrvParams.prvQs s` at every answer vector. Its message domain, pad positions and
   weights are `segMOpenPub`'s (`mPub256_y`, `mPub256_π`, `mPub256_Wre`, `mPub256_Wim`, `rfl`); its points are
   `x q = 7·ω₁₂^(idx q)` (`mPub256_x`). `mPub256_hy`, `mPub256_hsum`, `mPub256_hpad` come from `shdP_M_pub_facts`,
   whose pad lemma takes ANY sample map (repeated points need nothing more); `mPub256_hW`, `mPub256_hlay` from
@@ -424,7 +424,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1Witness hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1DepFS hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1HidJoint hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAWit (JDeployedB1WitnessSA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA bPartA)
@@ -446,7 +446,7 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
   {rB : Fin blocks → JBlkFirstRung} {tB : Fin blocks → JBlkTailChain}
 
 /-- **`D2` at the exact type `ZkSDAsm.dPartA_of` takes** (so `ZkSAsm.DPartA.D2`'s): the 28-segment family `d2Fam` at
-the tower side's Level-1 view, the host coefficients `astHostCoeffs (hdOf W v)` and the fixed count `astQs s = 256`.
+the tower side's Level-1 view, the host coefficients `prvHostCoeffs (hdOf W v)` and the fixed count `prvQs s = 256`.
 `good` is a condition on the answer vector alone; `pub` gives the public halves where it holds and `inp` the input
 halves at their `ρ`. -/
 noncomputable def d2A
@@ -454,28 +454,28 @@ noncomputable def d2A
     (S : TowSide (fun W => Fin (B.FM W).k → Dig) (AdmissibleFor R))
     (hdOf : (W : Unit) → (Fin (B.FM W).k → Dig) → HostDraws)
     (ep : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-      JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs)
+      JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs)
     (good : (W : Unit) → (Fin (B.FM W).k → Dig) → Prop)
-    (pub : (W : Unit) → (v : Fin (B.FM W).k → Dig) → good W v → (s : Fin 28) → SegPub s (astHostCoeffs (hdOf W v)))
+    (pub : (W : Unit) → (v : Fin (B.FM W).k → Dig) → good W v → (s : Fin 28) → SegPub s (prvHostCoeffs (hdOf W v)))
     (inp : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (h : good W v) → (verdict : ℕ) → (s : Fin 28) →
-      SegInp s (astHostCoeffs (hdOf W v)) (pub W v h s).ρ (AdmissibleFor R verdict)
-        (JNativeL1Coins jInstalledEpSpec (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-          (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k)))
-        (JNativeL1View jInstalledEpSpec astKs (astJointRung (S.jdOf W v)) (fun k => astBlkRung (S.bdOf W v k)))
+      SegInp s (prvHostCoeffs (hdOf W v)) (pub W v h s).ρ (AdmissibleFor R verdict)
+        (JNativeL1Coins jInstalledEpSpec (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+          (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k)))
+        (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (S.jdOf W v)) (fun k => prvBlkRung (S.bdOf W v k)))
         (S.D1 ep W v verdict).view) :
     (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) → (s : Fin 28) →
       ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
-        (JNativeL1Coins jInstalledEpSpec (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-          (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k)))
-        (JNativeL1View jInstalledEpSpec astKs (astJointRung (S.jdOf W v)) (fun k => astBlkRung (S.bdOf W v k)))
-        (S.D1 ep W v verdict).view (shdSegKind s) (shdSegHosts (astHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
-        (shdP_L2Spec s) (astQs s) :=
+        (JNativeL1Coins jInstalledEpSpec (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+          (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k)))
+        (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (S.jdOf W v)) (fun k => prvBlkRung (S.bdOf W v k)))
+        (S.D1 ep W v verdict).view (shdSegKind s) (shdSegHosts (prvHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
+        (shdP_L2Spec s) (prvQs s) :=
   d2Fam (Vs := fun W => Fin (B.FM W).k → Dig) (Dts := AdmissibleFor R)
-    (Ω₁ := fun W v => JNativeL1Coins jInstalledEpSpec (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-      (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k)))
+    (Ω₁ := fun W v => JNativeL1Coins jInstalledEpSpec (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+      (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k)))
     (V₁ := fun W v =>
-      JNativeL1View jInstalledEpSpec astKs (astJointRung (S.jdOf W v)) (fun k => astBlkRung (S.bdOf W v k)))
-    (fun W v verdict => (S.D1 ep W v verdict).view) (fun W v => astHostCoeffs (hdOf W v)) good pub inp
+      JNativeL1View jInstalledEpSpec prvKs (prvJointRung (S.jdOf W v)) (fun k => prvBlkRung (S.bdOf W v k)))
+    (fun W v verdict => (S.D1 ep W v verdict).view) (fun W v => prvHostCoeffs (hdOf W v)) good pub inp
 
 end Asm
 
@@ -498,7 +498,7 @@ theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
     fun s => ⟨segIdle s _ Empty Unit Unit _⟩⟩
 
 /-- **Failure control (fixed count)**: the deduplicated column count of the earlier W16R2 opener is NOT `256` at an
-index list that repeats one column, so the fixed count `astQs s = 256` needs the deployed opener's undeduplicated
+index list that repeats one column, so the fixed count `prvQs s = 256` needs the deployed opener's undeduplicated
 columns (`mPub256`). -/
 theorem nonVacuity_discriminates : (nodupCols (List.replicate 256 0)).length ≠ 256 := by decide
 

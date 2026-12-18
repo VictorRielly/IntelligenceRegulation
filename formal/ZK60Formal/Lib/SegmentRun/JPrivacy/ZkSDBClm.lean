@@ -74,8 +74,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins)
 open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Coins)
 open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jInstalledEpSpec)
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JEndpointPcsSpec JEndpointPcsOpenK JEndpointPcsData)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (astJointRung astJointTail astBlkRung astBlkTail astKs
-  astJoint_coins_eq astBlk_coins_eq)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (prvJointRung prvJointTail prvBlkRung prvBlkTail prvKs
+  prvJoint_coins_eq prvBlk_coins_eq)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun (shieldConfigR)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRunC (shieldBad)
@@ -492,8 +492,8 @@ variable {Vs : Unit → Type} {Dts : ℕ → Type}
 theorem view_blk {E : JEndpointPcsSpec} {ks : JEndpointPcsOpenK} (S : TowSide Vs Dts)
     (ep : (W : Unit) → Vs W → (verdict : ℕ) → JEndpointPcsData (Dts verdict) E ks)
     (W : Unit) (v : Vs W) (verdict : ℕ) (d : Dts verdict)
-    (ω : JNativeL1Coins E (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-      (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k))) (k : Fin blocks) :
+    (ω : JNativeL1Coins E (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+      (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k))) (k : Fin blocks) :
     (((S.D1 ep W v verdict).view d ω).2.2 k).2.1 =
       compactTerminals shdP_U (S.Bk W v verdict k).cd (S.Bk W v verdict k).cm ((S.Bk W v verdict k).eval d)
         (ω.2.2 k).2.1 := by
@@ -514,25 +514,25 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
   (hdom : (startMsg cfg.domain).length ≤ Lq)
   (hsh : 48 + abLabShape.length + (cfg.hw cfg.hdr).shape.length ≤ Lq) (hx0 : Nonempty (JAdmInput R))
   (ep : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs)
+    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs)
   (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (d : AdmissibleFor R verdict)
-  (ω : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+  (ω : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
   (hacc : jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v))
   (l2₀ : ShdL2Coins GF shdP_K shdP_L2Spec)
 
 include hacc
 
 /-- Every Level-1 coin is the transport of some full coin tuple's Level-1 part. -/
-theorem coins_of (ω' : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k))) :
+theorem coins_of (ω' : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k))) :
     ∃ cs : JFullSaltedCoins rJ tJ rB tB,
-      jL1CoinsEquiv (astJoint_coins_eq rJ _ tJ _) (fun k => astBlk_coins_eq (rB k) _ (tB k) _) cs.1.1 = ω' :=
-  ⟨(((jL1CoinsEquiv (astJoint_coins_eq rJ _ tJ _) (fun k => astBlk_coins_eq (rB k) _ (tB k) _)).symm ω',
+      jL1CoinsEquiv (prvJoint_coins_eq rJ _ tJ _) (fun k => prvBlk_coins_eq (rB k) _ (tB k) _) cs.1.1 = ω' :=
+  ⟨(((jL1CoinsEquiv (prvJoint_coins_eq rJ _ tJ _) (fun k => prvBlk_coins_eq (rB k) _ (tB k) _)).symm ω',
       (default : CompleteNativeCoinsBridge.JCompleteIdealCoins rJ tJ rB tB).2),
       (default : JFullSaltedCoins rJ tJ rB tB).2), Equiv.apply_symm_apply _ _⟩
 
@@ -573,11 +573,11 @@ theorem blkClaimReadsA (k : Fin blocks) (t : ℕ) (ht : t < 23) (q : Priv)
   rw [dif_pos hi]
   obtain ⟨cs, rfl⟩ := coins_of B hdom hsh hx0 W v hacc ω
   have hrun := ZkSD2RdB.jBlkAssign_run hR hWeights hIn hOut cfg dBase l2₀
-    (rJ' := astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (tJ' := astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (rB' := fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (tB' := fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)) (ZkSDBDat.admOf d) cs
-    (astJoint_coins_eq rJ _ tJ _) (fun k => astBlk_coins_eq (rB k) _ (tB k) _) k
+    (rJ' := prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (tJ' := prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (rB' := fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (tB' := fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)) (ZkSDBDat.admOf d) cs
+    (prvJoint_coins_eq rJ _ tJ _) (fun k => prvBlk_coins_eq (rB k) _ (tB k) _) k
     (blkHistU cfg verdict (extend (vJ B W v)) k t) .a
   refine Eq.trans (hrun _).symm ?_
   show ((readLogical shieldA ((dSampleStatic R hR hWeights hIn hOut cfg dBase (ZkSDBDat.admOf d) cs).middle k).a
@@ -622,11 +622,11 @@ theorem blkClaimReadsH (k : Fin blocks) (t : ℕ) (ht : t < 23) (q : Priv)
   rw [dif_pos hi]
   obtain ⟨cs, rfl⟩ := coins_of B hdom hsh hx0 W v hacc ω
   have hrun := ZkSD2RdB.jBlkAssign_run hR hWeights hIn hOut cfg dBase l2₀
-    (rJ' := astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (tJ' := astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (rB' := fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (tB' := fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)) (ZkSDBDat.admOf d) cs
-    (astJoint_coins_eq rJ _ tJ _) (fun k => astBlk_coins_eq (rB k) _ (tB k) _) k
+    (rJ' := prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (tJ' := prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (rB' := fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (tB' := fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)) (ZkSDBDat.admOf d) cs
+    (prvJoint_coins_eq rJ _ tJ _) (fun k => prvBlk_coins_eq (rB k) _ (tB k) _) k
     (blkHistU cfg verdict (extend (vJ B W v)) k t) .h
   refine Eq.trans (hrun _).symm ?_
   show ((readLogical shieldH (((dSampleStatic R hR hWeights hIn hOut cfg dBase (ZkSDBDat.admOf d) cs).middle k).h

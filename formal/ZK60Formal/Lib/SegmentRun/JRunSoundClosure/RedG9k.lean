@@ -5,7 +5,7 @@ Profile J v2 (D109), the reduction lane, the ruling on FINDING red-sH2 (option (
 
 * **`dry9k_badSUV`** / **`soundSUV9k`**: `RedCh9.dry9h_badSUV`'s twin over `RedGk.dry7k_badSUV` at `gB := gBK …
   sHKS`, `sHK := sHKS`, `hkw := rfl`, `hsIO := rfl`; as before `hS := RedG9.hSE`, `hSi := RedG9.hSiE`, `hposN`, `hFn`
-  from `SolPosFinalS.posFn_closed … hd0`, and the IO window's guard `hok := RedHk.hokS` (the IO kind keeps `sHS`);
+  from `OpnPosFinalS.posFn_closed … hd0`, and the IO window's guard `hok := RedHk.hokS` (the IO kind keeps `sHS`);
 * **`ks9k`** / **`ksSUV9k`**: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocolSUV …) FinD111.εJ_d111`
   from `dry9k_badSUV` at every adversary through `RedXm.ksSUV_ofM` (the M side slot's allowance `sQ4`, `sF4`), every
   remaining lane item a family over `(qa, A)` with `1 ≤ qa < 2^100` and `A.Bounded qa`: `gT O hcR hcT hcA hcP` (the
@@ -16,7 +16,7 @@ Profile J v2 (D109), the reduction lane, the ruling on FINDING red-sH2 (option (
 No premise carries a conclusion. No new probability bound: `RedCm`'s per-adversary bound
 `(52,347,025·qa + 7,461,525,369)·2^-128 ≤ εJ_d111 qa`.
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `SolPosFinalS`'s (via `RedG9`: every public position premise at the actual
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `OpnPosFinalS`'s (via `RedG9`: every public position premise at the actual
 deployed configuration, an admitted token; failure controls: an out-of-vocabulary token, a fallback claim of length
 110).
 
@@ -71,9 +71,9 @@ noncomputable def dry9k_badSUV (A : AdvS Hdr Lq) (qa : ℕ) :=
     (fun G s => RedG9.hSE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     (fun G s => RedG9.hSiE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     hB hBi hBT
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).1
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).2
     hcLaterF hcMF hcScF hcRelF hcLkF h0 hio
     (fun k G => RedHk.hokS Lq cfg sJ0 (DecOutS.decOutS Lq cfg) d0 o0 RDLn.NRS cfg.P₀.blockKey RDLn.NRS
@@ -109,7 +109,7 @@ theorem ksSUV9k : type_of% @ks9k := @ks9k
 
 /-! ## Non-vacuity -/
 
-/-- `RedG9`'s (`SolPosFinalS`'s, module header). -/
+/-- `RedG9`'s (`OpnPosFinalS`'s, module header). -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := RedG9.nonVacuitySpec
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := RedG9.nonVacuity

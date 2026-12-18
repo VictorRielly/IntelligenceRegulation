@@ -8,7 +8,7 @@ Profile J v2 (D109), lane J7b, the block side of the later-window work at the SU
 * the block chain's offsets **`b2aB`**, **`a3B`**, **`b3aB`**, **`aBB`**, **`aPB`** (the census closed forms of
   `SBZo` from the entry `a2 = 1203` at `laterV2`'s shapes) and their order **`ordB`**;
 * **`csLS A k`**: `SBKw.csB` at S's objects: prover `bAS A k`, the salted cut readers `CenXSJ.xLatS` / `xLatUS` /
-  `xPair0S` at S's tags and `laterV2`'s shapes (exactly the readers `SolLatCoverG.hcLater_prefixG`'s window takes),
+  `xPair0S` at S's tags and `laterV2`'s shapes (exactly the readers `LatCoverG.hcLater_prefixG`'s window takes),
   BASE's labels under the block key, zero defaults; generic in the first-rung reader `xF`, rung `J0`, its BAT data
   `a₃F`, `labF`, `nttLog`, `s`, `mw` and the claim terms `tsL` (the labelled block reader, chosen with the facts
   provider); **`skLS A k`**: its skeleton at the empty log;
@@ -68,11 +68,11 @@ open scoped ENNReal
 /-! ## 1. The block chain's offsets -/
 
 /-- W2's BAT-tail position: the entry plus W2's head. -/
-def b2aB : ℕ := SolLatHeadsS.a2 + (2 + 2 * laterV2.w2.rowVars + (1 + idxCnt laterV2.w2.checks laterV2.w2.checks)
+def b2aB : ℕ := LatHeadsS.a2 + (2 + 2 * laterV2.w2.rowVars + (1 + idxCnt laterV2.w2.checks laterV2.w2.checks)
   + (1 + 2 * laterV2.w2.checks))
 
 /-- W3's entry: the entry plus one later rung at W2's shape. -/
-def a3B : ℕ := SolLatHeadsS.a2 + SBZo.lN laterV2.w2
+def a3B : ℕ := LatHeadsS.a2 + SBZo.lN laterV2.w2
 
 def b3aB : ℕ := a3B + (2 + 2 * laterV2.w3.rowVars + (1 + idxCnt laterV2.w3.checks laterV2.w3.checks)
   + (1 + 2 * laterV2.w3.checks))
@@ -82,7 +82,7 @@ def aBB : ℕ := a3B + SBZo.lN laterV2.w3 - 1
 def aPB : ℕ := aBB + 3
 
 /-- **The offsets are ordered.** -/
-theorem ordB : SolLatHeadsS.a2 ≤ b2aB ∧ b2aB ≤ a3B ∧ a3B ≤ b3aB ∧ b3aB ≤ aBB ∧ aBB ≤ aPB := by
+theorem ordB : LatHeadsS.a2 ≤ b2aB ∧ b2aB ≤ a3B ∧ a3B ≤ b3aB ∧ b3aB ≤ aBB ∧ aBB ≤ aPB := by
   unfold aPB aBB b3aB a3B b2aB SBZo.lN
   omega
 
@@ -151,7 +151,7 @@ theorem hpotL_S (qa : ℕ) (A : AdvS Hdr Lq) (_ : 1 ≤ qa) (_ : qa < 2 ^ 100) (
 
 include hK in
 /-- **`hTl` AT S** (module header): given the claim terms' freezing at a header length `a₁ ≤ 1202`. -/
-theorem hTl_S (a₁ : ℕ) (ha1 : a₁ ≤ SolLatHeadsS.a2 - 1)
+theorem hTl_S (a₁ : ℕ) (ha1 : a₁ ≤ LatHeadsS.a2 - 1)
     (hts : ∀ (A : AdvS Hdr Lq) (k : Fin blocks), TsFrozenG (xF := xF k) (tsL A k) (SBKw.WfL cfg) (fun _ => false)
       (KsT cfg.key cfg.P₀.blockKey) (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg))
       (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64)
@@ -162,7 +162,7 @@ theorem hTl_S (a₁ : ℕ) (ha1 : a₁ ≤ SolLatHeadsS.a2 - 1)
     WinOK (BatOkS.fSF Lq hL20 R cfg hdom h64 sJ0) (BatOkS.stpSF Lq R cfg)
       (BatGTL.wLS Lq R cfg sJ0 o0 (csLS Lq hL20 cfg h64 U hbij sJ0 b0 o0 s0 hR xF J0 a₃F labF nttLog s mw tsL A)
         (skLS Lq hL20 cfg h64 U hbij sJ0 b0 o0 s0 hR xF J0 a₃F labF nttLog s mw tsL A) k)
-      ((ConstJ.capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap () :=
+      ((ConstJ.capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap () :=
   SBKw.hTl_G Lq hL20 R cfg hdom h64 U hbij hK sJ0 o0 (xF k) (J0 A k) (a₃F k) (labF k) (nttLog k) (s k) (mw k)
     (tsL A k) b2aB a3B b3aB (some cfg.P₀.blockKey) aBB aPB _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ k rfl rfl
     ordB.1 ordB.2.1 ordB.2.2.1 ordB.2.2.2.1 ordB.2.2.2.2 rfl a₁ (hts A k) ha1
@@ -175,10 +175,10 @@ end AtS
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := ℕ
   premises n := n = b2aB
-  honestAccepts n := SolLatHeadsS.a2 ≤ n ∧ ¬ (n ≤ SolLatHeadsS.a2)
+  honestAccepts n := LatHeadsS.a2 ≤ n ∧ ¬ (n ≤ LatHeadsS.a2)
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨b2aB, rfl, show SolLatHeadsS.a2 ≤ b2aB ∧ ¬ (b2aB ≤ SolLatHeadsS.a2) from by
+  ⟨b2aB, rfl, show LatHeadsS.a2 ≤ b2aB ∧ ¬ (b2aB ≤ LatHeadsS.a2) from by
     refine ⟨ordB.1, ?_⟩
     unfold b2aB
     omega⟩

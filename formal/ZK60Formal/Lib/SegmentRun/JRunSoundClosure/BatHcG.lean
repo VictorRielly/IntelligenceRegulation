@@ -10,7 +10,7 @@ the ruling's per-kind family).
 * **`hhd_LG`**, **`hfirst_LG`**: the producer identities (`rfl`, any `gB`);
 * **`hwL_FG`**: block `k`'s `.later` window of `wdJT gSF (gB gTLG)` is `IsLWinK2` at the tower root (`hkw`: the
   `.later` kind passes the tower window through);
-* **`hBT_LG`**: the position lane's `hBT` on the tower kinds of `gB gTLG` (`SolLatHeadsS.hBT_E`);
+* **`hBT_LG`**: the position lane's `hBT` on the tower kinds of `gB gTLG` (`LatHeadsS.hBT_E`);
 * **`hcFirst_OG`**: `BatHcO.hcFirst_O` with the final family `HdisJ.wdB gSF (gB (gTFinG gB wL)) hiSJ`: the listing
   rewritten by `BatGTG.chsW_gTFinG` (`hgB` from `hkw`), the pins `hwT` / `hwB` by `BatHdS.hwT_F` / `hwB_F` at the
   pass-throughs `BatGTG.kw_first` / `kw_bind`, the run `BatGTG.runSG gB wL`.
@@ -120,12 +120,12 @@ theorem gTLG_F :
 /-- **The `.later` producer identity** at every block family. -/
 theorem hhd_LG (k : Fin blocks) :
     (gTLG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB k .later).heads ()
-      = SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k := rfl
+      = LatHeadsS.laterHeads Lq cfg sJ0 o0 k := rfl
 
 /-- **The `.first` producer identity** at every block family. -/
 theorem hfirst_LG (k : Fin blocks) :
     (gTLG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB k .first).heads ()
-      = SolPosFirstS.firstHeads Lq cfg sJ0 o0 k := rfl
+      = OpnPosFirstS.firstHeads Lq cfg sJ0 o0 k := rfl
 
 variable (sHK : JBW8 → Fin blocks → ℕ)
   (hkw : ∀ gT k j, gB gT k j = RedGs.gBF Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR (RedHk.ZhS cfg)
@@ -138,22 +138,22 @@ theorem hwL_FG (hLT : (startMsg towerDom).length ≤ Lq) (k : Fin blocks) :
     IsLWinK2 (fun _ => false) (KsT cfg.key cfg.P₀.blockKey)
       (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64) (some cfg.P₀.blockKey) towerDom hLT
       (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) (WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2)) (csL k)
-      (skL k) ((capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1)
+      (skL k) ((capB .later : ℝ≥0∞) * uJ) LatHeadsS.sHd (LatHeadsS.a2 - 1)
       (wdJT (RedGs.gSF Lq hL20 R cfg hdom U hbij sJ0 d0 o0 s0 A nI)
         (gB (gTLG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB)))
-      (SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k) (.inr (k, .later)) :=
+      (LatHeadsS.laterHeads Lq cfg sJ0 o0 k) (.inr (k, .later)) :=
   BatSZ.hwK2_wdJT _ _ towerDom hLT _ _ _ _ _ _ _ _ _ _ k .later JRootT.tower
     ((BatGTG.kw_later gB sHK hkw _ k).trans rfl) rfl
 
 include hkw in
-/-- **The position lane's `hBT` (tower kinds) at `gB` and `gTLG`** (`SolLatHeadsS.hBT_E`; the tower kinds of `gB`
+/-- **The position lane's `hBT` (tower kinds) at `gB` and `gTLG`** (`LatHeadsS.hBT_E`; the tower kinds of `gB`
 are those of `gTLG`). -/
 theorem hBT_LG (G : QB Lq → Dig) (k : Fin blocks) (j : JBW8) (hj : CBForest.onT j = true) :
     (gB (gTLG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB) k j).heads ()
       (((AdaptDeployedJ.aProj s0 A).bind
         (SWPassE.vOCSE cfg Lq sJ0 (DecOutS.decOutS Lq cfg) d0 o0 NRS)).run G)
-      <+: SolPosListS.towerHeadsS Lq cfg sJ0 (DecOutS.decOutS Lq cfg) d0 o0 (AdaptDeployedJ.aProj s0 A) G k.1 := by
-  have h := SolLatHeadsS.hBT_E Lq cfg sJ0 o0 d0 hL20 hdom h64 U hbij hK s0 A hR
+      <+: OpnPosListS.towerHeadsS Lq cfg sJ0 (DecOutS.decOutS Lq cfg) d0 o0 (AdaptDeployedJ.aProj s0 A) G k.1 := by
+  have h := LatHeadsS.hBT_E Lq cfg sJ0 o0 d0 hL20 hdom h64 U hbij hK s0 A hR
     (gTLG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB)
     (hhd_LG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB)
     (hfirst_LG Lq hL20 R cfg hdom h64 U hbij sJ0 d0 o0 s0 A hR nI csL skL gB) G k j hj

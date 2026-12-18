@@ -5,7 +5,7 @@ both its words and the ORIGINAL `laterWeights` words are exactly the canonical i
 the model's batching weight `batWeight` at the carried-cell matrix layout (data, pads, U,
 U-pads, fill, row-major). Coefficient algebra only: the pairs are the typed public draws.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.PrvParams
 import ZK60Formal.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
 import ZK60Formal.Lib.SegmentRun.JTowerSound.LaterHw
 import ZK60Formal.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
@@ -88,22 +88,22 @@ theorem zkdxw_words_eq {m : ℕ} (W : List Fp2) (f : Fin m → shdP_K) (hl : W.l
 /-- A row-major claim at `matrixLayout`, split in the carried order: data, pads, U, U-pads, fill. -/
 theorem zkdxw_layout_sum {rr ww n Q k fl : ℕ} (h : rr * ww = n + (Q + ((2 * k + 1) + (Q + fl))))
     (g : Cells n Q k fl → shdP_K) (y : ℕ → shdP_K) :
-    ∑ j : Fin (rr * ww), g (AstParams.matrixLayout h (finProdFinEquiv.symm j)) * y j =
+    ∑ j : Fin (rr * ww), g (PrvParams.matrixLayout h (finProdFinEquiv.symm j)) * y j =
       ∑ j : Fin n, g (Sum.inl j) * y j
       + (∑ l : Fin Q, g (Sum.inr (Sum.inl l)) * y (n + l)
       + (∑ j : Fin (2 * k + 1), g (Sum.inr (Sum.inr (Sum.inl j))) * y (n + (Q + j))
       + (∑ l : Fin Q, g (Sum.inr (Sum.inr (Sum.inr (Sum.inl l)))) * y (n + (Q + ((2 * k + 1) + l)))
       + ∑ l : Fin fl, g (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))
           * y (n + (Q + ((2 * k + 1) + (Q + l))))))) := by
-  let e : Fin (rr * ww) ≃ Cells n Q k fl := (finCongr h).trans (AstParams.serialCells n Q k fl).symm
-  have he : ∀ j, AstParams.matrixLayout h (finProdFinEquiv.symm j) = e j := by
+  let e : Fin (rr * ww) ≃ Cells n Q k fl := (finCongr h).trans (PrvParams.serialCells n Q k fl).symm
+  have he : ∀ j, PrvParams.matrixLayout h (finProdFinEquiv.symm j) = e j := by
     intro j
-    simp only [AstParams.matrixLayout, Equiv.trans_apply, Equiv.apply_symm_apply, e]
-  have hy : ∀ j : Fin (rr * ww), (j : ℕ) = (AstParams.serialCells n Q k fl (e j) : ℕ) := by
+    simp only [PrvParams.matrixLayout, Equiv.trans_apply, Equiv.apply_symm_apply, e]
+  have hy : ∀ j : Fin (rr * ww), (j : ℕ) = (PrvParams.serialCells n Q k fl (e j) : ℕ) := by
     intro j
     simp only [e, Equiv.trans_apply, Equiv.apply_symm_apply, finCongr_apply, Fin.val_cast]
-  rw [Fintype.sum_equiv e (fun j => g (AstParams.matrixLayout h (finProdFinEquiv.symm j)) * y j)
-    (fun c => g c * y (AstParams.serialCells n Q k fl c : ℕ)) (fun j => by rw [he, ← hy])]
+  rw [Fintype.sum_equiv e (fun j => g (PrvParams.matrixLayout h (finProdFinEquiv.symm j)) * y j)
+    (fun c => g c * y (PrvParams.serialCells n Q k fl c : ℕ)) (fun j => by rw [he, ← hy])]
   simp only [Fintype.sum_sum_type]
   rfl
 
@@ -128,7 +128,7 @@ theorem zkdxw_seg_add {q m : ℕ} (A z : Fin q → shdP_K) (c : Fin m → shdP_K
 /-- **The model's row-major claim** of `batWeight P` at the matrix layout, in closed form. -/
 theorem zkdxw_bat_claim {r n q N Q k fl rr ww : ℕ} (P : LaterPub shdP_K r n q N)
     (h : rr * ww = n + (Q + ((2 * k + 1) + (Q + fl)))) (y : ℕ → shdP_K) :
-    ∑ j : Fin (rr * ww), batWeight P (AstParams.matrixLayout h (finProdFinEquiv.symm j)) * y j
+    ∑ j : Fin (rr * ww), batWeight P (PrvParams.matrixLayout h (finProdFinEquiv.symm j)) * y j
       = ∑ t, (P.al t * (∑ i ∈ range n, P.X (P.s t) ^ i * y i
             + (P.X (P.s t) ^ n - 1) * ∑ i ∈ range Q, P.X (P.s t) ^ i * y (n + i))
           + P.be t * (∑ i ∈ range (2 * k + 1), P.X (P.s t) ^ i * y (n + (Q + i))
@@ -170,7 +170,7 @@ theorem zkdxw_bat_claim {r n q N Q k fl rr ww : ℕ} (P : LaterPub shdP_K r n q 
 /-- **The ORIGINAL `generatorWeights` succeeds on the typed reader pairs** and its claim is the
 model's generator part, at the actual evaluation points. -/
 theorem zkdxw_native_gen {r q : ℕ} (old next : Shp) (P : LaterPub shdP_K r old.width q (2 ^ old.codeLog))
-    (hX : P.X = AstParams.towerDomain old.codeLog) (hlog : old.codeLog ≤ 21) (hn : old.width < 2 ^ 64)
+    (hX : P.X = PrvParams.towerDomain old.codeLog) (hlog : old.codeLog ≤ 21) (hn : old.width < 2 ^ 64)
     (hfit : old.width + old.pads + old.maskWords + old.pads ≤ next.rows * next.width) :
     ∃ gen, generatorWeights 21 old old.maskWords next
         (List.ofFn (fun t : Fin q => ((P.s t : ℕ), ofK shdP_U shdP_hbij (P.al t), ofK shdP_U shdP_hbij (P.be t))))
@@ -206,7 +206,7 @@ theorem zkdxw_native_gen {r q : ℕ} (old next : Shp) (P : LaterPub shdP_K r old
   rw [hd y, List.map_ofFn, List.sum_ofFn]
   refine Finset.sum_congr rfl fun t _ => ?_
   have hZ : algebraMap GF shdP_K (evalPt old.codeLog (P.s t : ℕ)).toGF = P.X (P.s t) := by
-    rw [hX, AstParams.towerDomain_eq_code _ (by omega)]
+    rw [hX, PrvParams.towerDomain_eq_code _ (by omega)]
   simp only [Function.comp_apply, toK_ofK, encCo]
   rw [divK_eq _ _ hn, hZ, hmw]
   have e1 : ∑ i ∈ range (2 * old.rowVars + 1), P.X (P.s t) ^ i * y (old.width + old.pads + i)
@@ -225,7 +225,7 @@ theorem zkdxw_native_gen {r q : ℕ} (old next : Shp) (P : LaterPub shdP_K r old
 count and is canonical, `gen` is the ideal words of the generator part (`batWeight` at `sig = 0`),
 and the ORIGINAL `laterWeights` vector is the ideal words of `batWeight P` at `matrixLayout hcap`. -/
 theorem zkdxw_generic {r q : ℕ} (old next : Shp) (fl kk : ℕ) (P : LaterPub shdP_K r old.width q (2 ^ old.codeLog))
-    (hX : P.X = AstParams.towerDomain old.codeLog) (hlog : old.codeLog ≤ 21) (hn : old.width < 2 ^ 64)
+    (hX : P.X = PrvParams.towerDomain old.codeLog) (hlog : old.codeLog ≤ 21) (hn : old.width < 2 ^ 64)
     (hk : kk = old.rowVars)
     (hcap : next.rows * next.width = old.width + (old.pads + ((2 * old.rowVars + 1) + (old.pads + fl))))
     (pairs : List (ℕ × Fp2 × Fp2))
@@ -237,9 +237,9 @@ theorem zkdxw_generic {r q : ℕ} (old next : Shp) (fl kk : ℕ) (P : LaterPub s
     generatorWeights 21 old old.maskWords next pairs = some gen ∧
       gen.length = next.rows * next.width ∧ (∀ x ∈ gen, x.Canon) ∧
       gen = idealExtWords (fun j : Fin (next.rows * next.width) =>
-        batWeight { P with sig := 0 } (AstParams.matrixLayout hcap (finProdFinEquiv.symm j))) ∧
+        batWeight { P with sig := 0 } (PrvParams.matrixLayout hcap (finProdFinEquiv.symm j))) ∧
       out = idealExtWords (fun j : Fin (next.rows * next.width) =>
-        batWeight P (AstParams.matrixLayout hcap (finProdFinEquiv.symm j))) := by
+        batWeight P (PrvParams.matrixLayout hcap (finProdFinEquiv.symm j))) := by
   have hmw : old.maskWords = 2 * old.rowVars + 1 := by
     show 1 + 2 * old.rowVars = _
     omega

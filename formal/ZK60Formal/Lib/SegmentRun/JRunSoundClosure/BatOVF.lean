@@ -7,7 +7,7 @@ knowledge-soundness theorem with `OV` discharged**.
   `BatWF.he_F`, `BatDisS.hdis_S`, `BatWF.hround_F`, `BatWF.hstab_F`, `BatWF.hℓ_F` (`ℓ = NRS`),
   `bR := RbudJ.bRJ 267 666`, `BatRwS.hRw_S`, `BatRwS.hRbud_S`, `BatCvF.hcovL_F` (at the final pass, every adversary).
   New binder in place of `OV`: `hTl`, block `k`'s `.later` window `BatGTL.wLS` is `WinOK` at
-  `capB .later · uJ` with heads bound `SolLatHeadsS.itemCap` (the later cover's round, stability and coverage facts
+  `capB .later · uJ` with heads bound `LatHeadsS.itemCap` (the later cover's round, stability and coverage facts
   at its state `csL` and skeleton `skL`; owned by the census/position lane with `csL`, `skL`, `hskL`, `hpotL`).
 
 No premise carries a conclusion. No probability bound; the constant does not move (`εJ_d111`).
@@ -101,7 +101,7 @@ noncomputable def ksJ7W :=
     (hTl : ∀ (qa : ℕ) (A : AdvS Hdr Lq) (h1 : 1 ≤ qa) (hqa : qa < 2 ^ 100) (hA0 : A.Bounded qa) (k : Fin blocks),
       WinOK (BatOkS.fSF Lq hL20 R cfg hdom h64 sJ0) (BatOkS.stpSF Lq R cfg)
         (BatGTL.wLS Lq R cfg sJ0 o0 (csL qa A h1 hqa hA0) (skL qa A h1 hqa hA0) k)
-        ((ConstJ.capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap ())
+        ((ConstJ.capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap ())
     (hB hBi hBT : ∀ (qa : ℕ) (A : AdvS Hdr Lq) (_ : 1 ≤ qa) (_ : qa < 2 ^ 100) (_ : A.Bounded qa), _)
     (co : ∀ (qa : ℕ) (A : AdvS Hdr Lq) (_ : 1 ≤ qa) (_ : qa < 2 ^ 100) (_ : A.Bounded qa), _)
     (hcLaterF hcMF hcScF hcRelF hcLkF :

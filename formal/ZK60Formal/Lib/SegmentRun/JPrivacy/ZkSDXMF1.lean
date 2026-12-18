@@ -18,8 +18,8 @@ public roots, its own slot list and mask opening and the native compact tower by
 Controls: the original encoder refuses an empty tower, and changing the A root word of an encoded
 frame changes or refuses the encoding.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBasePacket
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEndPayloads
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecBasePacket
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecEndPayloads
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol2
 
 set_option autoImplicit false
@@ -49,19 +49,19 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (d2At goodAt)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput jBlkBase)
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins JTreeId jTreeDepth)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofRetainedL1 blockViewProof)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofRetainedL1 blockViewProof)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2IncF (incCfg)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2BlkG (blkSeg)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DMidCode (middleMaskTree)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (astQs)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecMidCode (middleMaskTree)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (prvQs)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageProg
   (jBlkFixedProgGen jBlkCommitAMProg jBlkCommitAMLen jBlkDrawHProg jBlkDrawHLen jBlkLen blkSrcA blkSrcH posTagOfVJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageOps (encodeBlockJPure)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerBlk (blockTowerFixedProg blkTowerLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (treePtLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin (ClaimsPinData claimsPinEndAt claimsPinNativeOk)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFramePublic (frameContext)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DMProof (openMask256)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsPin (ClaimsPinData claimsPinEndAt claimsPinNativeOk)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFramePublic (frameContext)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecMProof (openMask256)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Rd (segIdx)
 open ZK60.J.Blk (JFrame jValidates jLimit)
 open ZK60.Lib.SegmentRun.JHonest.BlockWire (blockTowerCap)
@@ -91,9 +91,9 @@ theorem mf_end_encoded {L : ℕ} (hL : 2^20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
   unfold claimsPinEndAt at hq
   dsimp only at hq
   generalize htow : (blockTowerFixedProg L hL cs k a h p.data.1 p.tr (s.middle k).tower).res H u base = tow at hq ⊢
-  have hc := SolB1DFramePublic.block_assemble_context C k act before ws _ a.oracle.root h.oracle.root mRoot
+  have hc := ZkDecFramePublic.block_assemble_context C k act before ws _ a.oracle.root h.oracle.root mRoot
     p.sps p.cur p.mask tow.1 tow.2 q hq
-  have he := SolB1DMidCode.mid_assemble_encoded C k act before ws _ a.oracle.root h.oracle.root mRoot
+  have he := ZkDecMidCode.mid_assemble_encoded C k act before ws _ a.oracle.root h.oracle.root mRoot
     p.sps p.cur p.mask tow.1 tow.2 q hq
   rw [← hc.2] at he
   refine ⟨he, ?_, hc.1⟩
@@ -149,7 +149,7 @@ theorem mf_native_frame {L : ℕ} (hL : 2^20 ≤ L) (cs : JFullSaltedCoins rJ tJ
     rw [← hhh, ZkSDXCol2.zkdxCol_prefix_H hL cs tidH s k am.2.1.root am.2.2.getRoot am.1 H u
       (base + jBlkCommitAMLen tidA tidM), B1PackRes.commitTowerTreeFixedProg_res]
   have hM : am.2.2.getRoot = (levelsOfV u (jTreeDepth tidM) (base + 2 + treePtLen tidA)).getRoot := by
-    rw [← ham, SolB1DMidCode.mid_commit_mtree hL cs tidA tidM C s k before H u base]
+    rw [← ham, ZkDecMidCode.mid_commit_mtree hL cs tidA tidM C s k before H u base]
   have hB : hh.1 = ZkSD2Stg.blkBga tidA tidM u base := by
     rw [← hhh]
     exact ZkSD2Stg.jBlkDrawHProg_res_bga hL cs tidA tidM tidH s k _ _ _ H u base
@@ -255,27 +255,27 @@ theorem mf_roots_spec (u : ℕ → Dig) (k : Fin blocks) :
 /-- The pure CURRENT D2 M-opening of block `k`: the original 256-column opener at the public mask tree
 `middleMaskTree` and public sample `segIdx`, on the D2 view's M component and retained salts. -/
 noncomputable def mfMaskOf (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) : Block.MaskOpening :=
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) : Block.MaskOpening :=
   openMask256 (shdSegNS (blkSeg k)) (segIdx (extend (vJ B W v)) (blkSeg k))
     (middleMaskTree (extend (vJ B W v)) k) x2.1.2 x2.2
 
 /-- The pure CURRENT middle frame payload: public roots, the CURRENT ordered retained slot list, the
 CURRENT D2 M-opening and the explicit tower bytes. -/
 noncomputable def mfFrame (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (towerBytes : List UInt8) : JFrame :=
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (towerBytes : List UInt8) : JFrame :=
   ⟨(mfRoots (extend (vJ B W v)) k).1, (mfRoots (extend (vJ B W v)) k).2.1, (mfRoots (extend (vJ B W v)) k).2.2,
     List.ofFn (fun t => blockViewProof B hdom hsh hx0 W v vd x1 k x2 t), mfMaskOf B W v k x2, towerBytes⟩
 
 /-- The getter's tower field is its explicit tower-bytes argument. -/
 theorem mf_frame_tower (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (towerBytes : List UInt8) :
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (towerBytes : List UInt8) :
     (mfFrame B hdom hsh hx0 W v vd x1 k x2 towerBytes).tower = towerBytes := by
   unfold mfFrame
   rfl
 
 /-- The getter's A root field is the public A root. -/
 theorem mf_frame_aRoot (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (towerBytes : List UInt8) :
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (towerBytes : List UInt8) :
     (mfFrame B hdom hsh hx0 W v vd x1 k x2 towerBytes).aRoot = (mfRoots (extend (vJ B W v)) k).1 := by
   unfold mfFrame
   rfl
@@ -283,7 +283,7 @@ theorem mf_frame_aRoot (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks
 /-- **The pure CURRENT middle frame getter**: the ORIGINAL block encoder at the actual middle geometry,
 revision flag and index, on `mfFrame`; enclosing binding, wire start, end tag and tower bytes are data. -/
 noncomputable def mfBlockGet (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k)))
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k)))
     (binding wireStart endTag : Dig) (towerBytes : List UInt8) : Except String (List UInt8) :=
   encodeBlockJPure ((incCfg cfg vd).middle k).geom true k (mfFrame B hdom hsh hx0 W v vd x1 k x2 towerBytes)
     binding wireStart endTag
@@ -291,7 +291,7 @@ noncomputable def mfBlockGet (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin 
 /-- Getter control 1: the getter refuses an empty tower, at every block, view and enclosing data. -/
 def mfTowerControl : Prop :=
   ∀ (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (b ws et : Dig) (bytes : List UInt8),
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (b ws et : Dig) (bytes : List UInt8),
     mfBlockGet B hdom hsh hx0 W v vd x1 k x2 b ws et [] ≠ .ok bytes
 
 theorem mf_tower_control : mfTowerControl B hdom hsh hx0 W v vd := by
@@ -304,7 +304,7 @@ theorem mf_tower_control : mfTowerControl B hdom hsh hx0 W v vd := by
 encoded bytes. -/
 def mfRootControl : Prop :=
   ∀ (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (b ws et : Dig)
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (b ws et : Dig)
     (tow bytes : List UInt8) (a : Dig),
     a ≠ (mfRoots (extend (vJ B W v)) k).1 →
     mfBlockGet B hdom hsh hx0 W v vd x1 k x2 b ws et tow = .ok bytes →
@@ -327,8 +327,8 @@ end Getter
 section Run
 
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2TIn (epTot)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofCoins)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Ends EndsOk asAdm)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofCoins)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Ends EndsOk asAdm)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (dSampleStatic dInstStatic)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageProg (jBlkFixedProg)
 
@@ -365,8 +365,8 @@ theorem mf_native_at (e : Ends)
     (he : EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) (k : Fin blocks) :
     mfNativeAt B W v vd y cs e k := by
-  have hc := SolB1DClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k
-  unfold SolB1DClaimsPin.claimsPinAt at hc
+  have hc := ZkDecClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k
+  unfold ZkDecClaimsPin.claimsPinAt at hc
   obtain ⟨active, before, ws, q, p, _, _, _, hq, hframe, hpn, _⟩ := hc
   exact ⟨active, before, ws, q, p, hpn, hq, hframe,
     mf_native_frame hL cs (.inr (.blkA k)) (.inl (.segM (blkSeg k))) (.inr (.blkH k)) rfl (incCfg cfg vd)
@@ -378,7 +378,7 @@ end Run
 open ZK60.Lib.SegmentRun.JHonest.AdmTokSJ
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Inst (jDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSNVAcc (admX admDom admSh)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Ends EndsOk asAdm)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Ends EndsOk asAdm)
 
 /-- REAL accepting deployed vectors realize the generic native frame cut at every block of one `Ends`,
 for every admitted input, verdict and installed full coin; the getter's own controls (empty tower
@@ -405,7 +405,7 @@ theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
   obtain ⟨v, ha, _⟩ := ZkSNVGood.exists_goodBranches_adm dBase rJ tJ rB tB B ⟨admX⟩ W
   refine ⟨v, ha, fun vd y cs => ⟨?_, mf_tower_control B admDom admSh ⟨admX⟩ W v vd,
     mf_root_control B admDom admSh ⟨admX⟩ W v vd⟩⟩
-  obtain ⟨e, he, _⟩ := SolB1DClaimsPin.claimsPin_ready B admDom admSh ⟨admX⟩ CompleteSVJ.jConfigPinsS_adm W v vd
+  obtain ⟨e, he, _⟩ := ZkDecClaimsPin.claimsPin_ready B admDom admSh ⟨admX⟩ CompleteSVJ.jConfigPinsS_adm W v vd
     ha y cs
   exact ⟨e, he, fun k => mf_native_at B admDom admSh ⟨admX⟩ CompleteSVJ.jConfigPinsS_adm W v vd ha y cs e he k⟩
 

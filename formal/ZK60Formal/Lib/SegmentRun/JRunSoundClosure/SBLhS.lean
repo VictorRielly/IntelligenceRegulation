@@ -1,6 +1,6 @@
 /-
 Profile J v2 (D109), lane J7b, the block facts provider (`SBKlR.BlkFactsSR`), the chain field, part 2 (at S): **the
-block `.later` window's chain (`SolLatHeadsS.laterHeads` at the final pass `vOCSE2`) is the keyed trace of block `k`'s
+block `.later` window's chain (`LatHeadsS.laterHeads` at the final pass `vOCSE2`) is the keyed trace of block `k`'s
 record from the tower root, cut after its tower prefix** (`LaterChainFactsG.hτC` / `hτR`'s shape at S), on every
 trace of S's accepted run.
 
@@ -8,7 +8,7 @@ trace of S's accepted run.
 * **`pfx_of_parse`**: a whole-step prefix `Zp` of the record's operations, followed by three absorbs, is a prefix of
   the record's own parse (`CBChs.stpOK_pfx`);
 * **`chainL_S`**: at S's forest (any injective start map with the tower root at `(some kO, startMsg towerDom)`), S's
-  steps `SolPosListS.stepsS` and the final pass, when block `k`'s record is the operations of `Zp ++ (lPre .. ++ X)`
+  steps `OpnPosListS.stepsS` and the final pass, when block `k`'s record is the operations of `Zp ++ (lPre .. ++ X)`
   with `Zp` whole steps under S's rule (`581` steps, `1199` operations: the tower chain's counts, `BatHgG.nHeads_tow`,
   `ops_tow`), the chain over `laterHeads k` read through `toTFK` is the trace of `Zp` from the tower start, then the
   trace of the rest from the transcript `Zp` reaches. The gate (`BatGtS.gate_SE2`), the record's parse and fits
@@ -24,7 +24,7 @@ Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `SBLhB`'s.
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBLhB
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatHeadsS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LatHeadsS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWTwS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SWPosS
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatGtS
@@ -120,9 +120,9 @@ theorem chainL_S (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (P : OC (QB Lq) Dig (C
     (hrec : ((vOCSE2 cfg Lq sJ decOut d0 o0 nE cfg.P₀.blockKey nT dT dA dP (P.run G)).run G).2.getD k.1 []
       = Link.stpsOps (Zp ++ (lPre Tl rt b ++ X))) :
     (((forestJ (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq st hinj hst).toEnc .tower).chainFrom G []
-        ((SolLatHeadsS.laterHeads Lq cfg sJ o0 k
+        ((LatHeadsS.laterHeads Lq cfg sJ o0 k
           ((vOCSE2 cfg Lq sJ decOut d0 o0 nE cfg.P₀.blockKey nT dT dA dP (P.run G)).run G)).flatMap
-          (SolPosListS.stepsS Lq cfg).items)).map
+          (OpnPosListS.stepsS Lq cfg).items)).map
         (toTE (toTFK (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg))))
       = (opTrace (liftH G) (Tr.newKeyed (liftH G) towerDom (some cfg.P₀.blockKey)) (Link.stpsOps Zp)).map
           (keyE (some cfg.P₀.blockKey) (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)))
@@ -156,11 +156,11 @@ theorem chainL_S (hL64 : Lq < 2 ^ 64) (G : QB Lq → Dig) (P : OC (QB Lq) Dig (C
   have hsp : Link.stpsOps ((Zp ++ (lPre Tl rt b).take 3) ++ Z1)
       = Link.stpsOps Zp ++ Link.stpsOps (lPre Tl rt b ++ X) := by
     rw [hZ, hrec, Link.stpsOps_append]
-  unfold SolLatHeadsS.laterHeads SolPosListS.stepsS
+  unfold LatHeadsS.laterHeads OpnPosListS.stepsS
   exact SBLhB.chain_rung (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq
     (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) (WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2))
     (SWDry3.hW_S (cInS cfg) (gOS cfg)) (SWDry3.hW64_S (cInS cfg) (gOS cfg)) cfg.P₀.blockKey (Or.inr rfl)
-    SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1) SolLatHeadsS.itemCap SolLatHeadsS.headCap cfg.key (jpS cfg sJ)
+    LatHeadsS.sHd (LatHeadsS.a2 - 1) LatHeadsS.itemCap LatHeadsS.headCap cfg.key (jpS cfg sJ)
     (nBS cfg sJ) (BatHdS.loGS cfg sJ) (BatHdS.hiGS cfg sJ) o0 k.1 _ st hinj hst towerDom
     (by have h := hst .tower; rw [hc] at h; exact h) hLT .tower hc G _ _ hgate hrec' hokZ hfitR
     (by rw [List.length_append, hZp, hs3]; rfl)

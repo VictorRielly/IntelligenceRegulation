@@ -21,13 +21,13 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins J
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (idealExtWords headLaterCoins jJointW2Shp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
   (idealTowerCoins tailW3Coins jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (JointTowerDraws BlkTowerDraws jointW2 jointW3 astJointTail blkW2 blkW3 astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (JointTowerDraws BlkTowerDraws jointW2 jointW3 prvJointTail blkW2 blkW3 prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (laterRungFixedProg laterRungLen treePtLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsShapes towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerProg (towerProgRho towerProgPoints)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFirstFold (firstFoldOfView firstFoldModel)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsShapes towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerProg (towerProgRho towerProgPoints)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFirstFold (firstFoldOfView firstFoldModel)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXW1 (zkdxw_ideal_getD zkdxw_ideal_length zkdxw_ideal_canon)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt1
 open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (rowBits)
@@ -118,16 +118,16 @@ theorem zkdxPkt_jdraw (b : ℕ) : b + ZkSDRead.laterDrawOff jJointW2Shp (.inr .j
   omega
 
 /-- **The joint tower's two ORIGINAL later FoldP packets** over an abstract first output `c1`, any
-batch `b2`, the tail chain `astJointTail jd` and its coins `z`: W2 -> W3 at `base2` is the tail
+batch `b2`, the tail chain `prvJointTail jd` and its coins `z`: W2 -> W3 at `base2` is the tail
 view's first packet, W3 -> W4 at `base3` its second, with W3's incoming weights the ORIGINAL W2
 rung's output batch. Inputs: the first output's source facts (validity, U, pads, openings), the
 reader positions of `jd`, and the two named producer inputs. -/
 theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (jd : JointTowerDraws) (z : (astJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astJointTail jd) z)
+    (jd : JointTowerDraws) (z : (prvJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvJointTail jd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jJointW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astJointTail jd) z))
-    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (astJointTail jd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvJointTail jd) z))
+    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (prvJointTail jd) z).1)
     (hop : ∀ p < 2 ^ jJointW2Shp.codeLog, ∃ c : Col, ProverCommit.opening c1.oracle p = some c ∧
       jJointW2Shp.rows < (pairsOf c.words).length)
     (H : QB L → Dig) (u : ℕ → Dig) (base2 : ℕ)
@@ -141,22 +141,22 @@ theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
     let base3 := base2 + laterRungLen ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3)
     let r3 := (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW3Shp, jJointW4Shp⟩ (.inr .jointW4)
       r2.2.1 r2.2.2 coins.thirdSwitch).res H u base3
-    r2.1.fold = firstFoldOfView ((astJointTail jd).view D2 z).1 ∧
-      r3.1.fold = firstFoldOfView ((astJointTail jd).view D2 z).2.1 := by
+    r2.1.fold = firstFoldOfView ((prvJointTail jd).view D2 z).1 ∧
+      r3.1.fold = firstFoldOfView ((prvJointTail jd).view D2 z).2.1 := by
   dsimp only
-  have ht := ZkSDXSites.zkdxJointTail hL cs (astJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
+  have ht := ZkSDXSites.zkdxJointTail hL cs (prvJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
     c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨hok3, hu3, hM3, -⟩, -⟩ := ht
   unfold sourceRowsOk at hok hok3
-  obtain ⟨hd2, hp2⟩ := SolB1DTowerArrays.towerArray_row_facts jJointW2Shp c1.source jJointW2Shp.maskWords hok
-  have hU2 : c1.source.u.take jJointW2Shp.maskWords = idealExtWords (headLaterCoins (astJointTail jd) z).2.1 := by
+  obtain ⟨hd2, hp2⟩ := ZkDecTowerArrays.towerArray_row_facts jJointW2Shp c1.source jJointW2Shp.maskWords hok
+  have hU2 : c1.source.u.take jJointW2Shp.maskWords = idealExtWords (headLaterCoins (prvJointTail jd) z).2.1 := by
     rw [hu, show jJointW2Shp.maskWords = 2 * jJointW2Shp.rowVars + 1 by decide]
-    exact SolB1DTowerCoins.towerCoins_u_prefix _ _
+    exact ZkDecTowerCoins.towerCoins_u_prefix _ _
   refine ⟨?_, ?_⟩
   · refine (zkdxPkt_fold hL cs .jointOpen 21 jJointW2Shp jJointW3Shp zkdxPkt_mem_jw2 (.inr .jointW3) c1 b2
       coins.secondSwitch ⟨hB.1, hB.2.1⟩ hd2 _ _ hB.2.2 hH _ hU2 H u base2).trans ?_
-    show _ = firstFoldModel (jointW2 jd).P.w D2 jd.w2.eps jd.w2.rho (headLaterCoins (astJointTail jd) z).2.1
+    show _ = firstFoldModel (jointW2 jd).P.w D2 jd.w2.eps jd.w2.rho (headLaterCoins (prvJointTail jd) z).2.1
     rw [hw2]
     rfl
   · -- W3's incoming weights: the ORIGINAL W2 rung's output batch, read at the retained W3 matrix.
@@ -178,7 +178,7 @@ theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       refine congrArg idealExtWords ?_
       show _ = tabFold ZK60.J.w2.foldRounds (embedRows (fun i => rowBits ZK60.J.w2.foldRounds i.val)
         (jointW2 jd).P.w) jd.w2.rho
-      rw [SolB1DTowerFold.towerFold_embedded_row, hw2]
+      rw [ZkDecTowerFold.towerFold_embedded_row, hw2]
       rfl
     have ePt : towerProgPoints u (base2 + 6) jJointW2Shp.rowVars =
         idealExtWords (fun i : Fin ZK60.J.w2.foldRounds => jd.w2.rho i) := by
@@ -193,7 +193,7 @@ theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       rw [hw2]
       exact (zkdxPkt_chal _).symm
     rw [ePairs, eCf, ePt, eSig, eEps] at hout
-    have hW3 := hout.trans (ZkSDXW2.zkdxw_ast_joint_w2 jd).2.2.2.2.2
+    have hW3 := hout.trans (ZkSDXW2.zkdxw_prv_joint_w2 jd).2.2.2.2.2
     have hc3 : (((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) c1 b2
         coins.secondSwitch).res H u base2).2.2.weights.length = jJointW3Shp.rows * jJointW3Shp.width ∧
         ∀ x ∈ ((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) c1 b2
@@ -202,7 +202,7 @@ theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       exact ⟨zkdxw_ideal_length _, zkdxw_ideal_canon _⟩
     have hC3 := (congrArg (towerRowsMatrix jJointW3Shp.rows jJointW3Shp.width) hW3).trans
       (zkdxPkt_rows_ideal (r := jJointW3Shp.rows) (w := jJointW3Shp.width) (jointW3 jd).P.w)
-    obtain ⟨hd3, -⟩ := SolB1DTowerArrays.towerArray_row_facts jJointW3Shp _ jJointW3Shp.maskWords hok3
+    obtain ⟨hd3, -⟩ := ZkDecTowerArrays.towerArray_row_facts jJointW3Shp _ jJointW3Shp.maskWords hok3
     have eL : ZkSDXRung.zkdxW jJointW2Shp u (base2 + 6) = (jointW2 jd).P.L := by
       funext i
       show _ = rowEqWeight ZK60.J.w2.foldRounds jd.w2.rho (rowBits ZK60.J.w2.foldRounds i.val)
@@ -212,14 +212,14 @@ theorem zkdxPktJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
     rw [hH, hpad, eL] at hM3
     have hU3 : (((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) c1 b2
         coins.secondSwitch).res H u base2).2.1.source.u).take jJointW3Shp.maskWords =
-        idealExtWords (tailW3Coins (astJointTail jd) z).2.1 := by
+        idealExtWords (tailW3Coins (prvJointTail jd) z).2.1 := by
       rw [hu3, show jJointW3Shp.maskWords = 2 * jJointW3Shp.rowVars + 1 by decide]
-      exact SolB1DTowerCoins.towerCoins_u_prefix _ _
+      exact ZkDecTowerCoins.towerCoins_u_prefix _ _
     refine (zkdxPkt_fold hL cs .jointOpen 21 jJointW3Shp jJointW4Shp zkdxPkt_mem_jw3 (.inr .jointW4) _ _
       coins.thirdSwitch hc3 hd3 _ _ hC3 hM3 _ hU3 H u _).trans ?_
     show _ = firstFoldModel (jointW3 jd).P.w (fun i j => carryCells (jointW2 jd).P D2
-      (headLaterCoins (astJointTail jd) z) (IdealFullTowerDrawsBridge.tailW2Fill (astJointTail jd) z)
-      ((jointW2 jd).e (i, j))) jd.w3.eps jd.w3.rho (tailW3Coins (astJointTail jd) z).2.1
+      (headLaterCoins (prvJointTail jd) z) (IdealFullTowerDrawsBridge.tailW2Fill (prvJointTail jd) z)
+      ((jointW2 jd).e (i, j))) jd.w3.eps jd.w3.rho (tailW3Coins (prvJointTail jd) z).2.1
     rw [hw3]
     rfl
 
@@ -242,16 +242,16 @@ theorem zkdxPkt_bdraw (k : Fin ZK60.J.blocks) (b : ℕ) : b + ZkSDRead.laterDraw
   omega
 
 /-- **Every block tower's two ORIGINAL later FoldP packets** over an abstract first output `c1`, any
-batch `b2`, the tail chain `astBlkTail bd` and its coins `z`: W2 -> W3 at `base2` is the tail
+batch `b2`, the tail chain `prvBlkTail bd` and its coins `z`: W2 -> W3 at `base2` is the tail
 view's first packet, W3 -> W4 at `base3` its second, with W3's incoming weights the ORIGINAL W2
 rung's output batch. Inputs: the first output's source facts (validity, U, pads, openings), the
 reader positions of `bd`, and the two named producer inputs. -/
 theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (astBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astBlkTail bd) z)
+    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (prvBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvBlkTail bd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jBlockW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astBlkTail bd) z))
-    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (astBlkTail bd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvBlkTail bd) z))
+    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (prvBlkTail bd) z).1)
     (hop : ∀ p < 2 ^ jBlockW2Shp.codeLog, ∃ c : Col, ProverCommit.opening c1.oracle p = some c ∧
       jBlockW2Shp.rows < (pairsOf c.words).length)
     (H : QB L → Dig) (u : ℕ → Dig) (base2 : ℕ)
@@ -265,22 +265,22 @@ theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
     let base3 := base2 + laterRungLen ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k))
     let r3 := (laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW3Shp, jBlockW4Shp⟩ (.inr (.blkW4 k))
       r2.2.1 r2.2.2 coins.thirdSwitch).res H u base3
-    r2.1.fold = firstFoldOfView ((astBlkTail bd).view D2 z).1 ∧
-      r3.1.fold = firstFoldOfView ((astBlkTail bd).view D2 z).2.1 := by
+    r2.1.fold = firstFoldOfView ((prvBlkTail bd).view D2 z).1 ∧
+      r3.1.fold = firstFoldOfView ((prvBlkTail bd).view D2 z).2.1 := by
   dsimp only
-  have ht := ZkSDXSites.zkdxBlockTail hL cs (astBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k)) (.inr (.blkW4 k))
+  have ht := ZkSDXSites.zkdxBlockTail hL cs (prvBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k)) (.inr (.blkW4 k))
     c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨hok3, hu3, hM3, -⟩, -⟩ := ht
   unfold sourceRowsOk at hok hok3
-  obtain ⟨hd2, hp2⟩ := SolB1DTowerArrays.towerArray_row_facts jBlockW2Shp c1.source jBlockW2Shp.maskWords hok
-  have hU2 : c1.source.u.take jBlockW2Shp.maskWords = idealExtWords (headLaterCoins (astBlkTail bd) z).2.1 := by
+  obtain ⟨hd2, hp2⟩ := ZkDecTowerArrays.towerArray_row_facts jBlockW2Shp c1.source jBlockW2Shp.maskWords hok
+  have hU2 : c1.source.u.take jBlockW2Shp.maskWords = idealExtWords (headLaterCoins (prvBlkTail bd) z).2.1 := by
     rw [hu, show jBlockW2Shp.maskWords = 2 * jBlockW2Shp.rowVars + 1 by decide]
-    exact SolB1DTowerCoins.towerCoins_u_prefix _ _
+    exact ZkDecTowerCoins.towerCoins_u_prefix _ _
   refine ⟨?_, ?_⟩
   · refine (zkdxPkt_fold hL cs .blkOpen 21 jBlockW2Shp jBlockW3Shp zkdxPkt_mem_bw2 (.inr (.blkW3 k)) c1 b2
       coins.secondSwitch ⟨hB.1, hB.2.1⟩ hd2 _ _ hB.2.2 hH _ hU2 H u base2).trans ?_
-    show _ = firstFoldModel (blkW2 bd).P.w D2 bd.w2.eps bd.w2.rho (headLaterCoins (astBlkTail bd) z).2.1
+    show _ = firstFoldModel (blkW2 bd).P.w D2 bd.w2.eps bd.w2.rho (headLaterCoins (prvBlkTail bd) z).2.1
     rw [hw2]
     rfl
   · -- W3's incoming weights: the ORIGINAL W2 rung's output batch, read at the retained W3 matrix.
@@ -302,7 +302,7 @@ theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       refine congrArg idealExtWords ?_
       show _ = tabFold w2V2.foldRounds (embedRows (fun i => rowBits w2V2.foldRounds i.val)
         (blkW2 bd).P.w) bd.w2.rho
-      rw [SolB1DTowerFold.towerFold_embedded_row, hw2]
+      rw [ZkDecTowerFold.towerFold_embedded_row, hw2]
       rfl
     have ePt : towerProgPoints u (base2 + 6) jBlockW2Shp.rowVars =
         idealExtWords (fun i : Fin w2V2.foldRounds => bd.w2.rho i) := by
@@ -317,7 +317,7 @@ theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       rw [hw2]
       exact (zkdxPkt_chal _).symm
     rw [ePairs, eCf, ePt, eSig, eEps] at hout
-    have hW3 := hout.trans (ZkSDXW2.zkdxw_ast_block_w2 bd).2.2.2.2.2
+    have hW3 := hout.trans (ZkSDXW2.zkdxw_prv_block_w2 bd).2.2.2.2.2
     have hc3 : (((laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k)) c1 b2
         coins.secondSwitch).res H u base2).2.2.weights.length = jBlockW3Shp.rows * jBlockW3Shp.width ∧
         ∀ x ∈ ((laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k)) c1 b2
@@ -326,7 +326,7 @@ theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
       exact ⟨zkdxw_ideal_length _, zkdxw_ideal_canon _⟩
     have hC3 := (congrArg (towerRowsMatrix jBlockW3Shp.rows jBlockW3Shp.width) hW3).trans
       (zkdxPkt_rows_ideal (r := jBlockW3Shp.rows) (w := jBlockW3Shp.width) (blkW3 bd).P.w)
-    obtain ⟨hd3, -⟩ := SolB1DTowerArrays.towerArray_row_facts jBlockW3Shp _ jBlockW3Shp.maskWords hok3
+    obtain ⟨hd3, -⟩ := ZkDecTowerArrays.towerArray_row_facts jBlockW3Shp _ jBlockW3Shp.maskWords hok3
     have eL : ZkSDXRung.zkdxW jBlockW2Shp u (base2 + 6) = (blkW2 bd).P.L := by
       funext i
       show _ = rowEqWeight w2V2.foldRounds bd.w2.rho (rowBits w2V2.foldRounds i.val)
@@ -336,14 +336,14 @@ theorem zkdxPktBlockCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ
     rw [hH, hpad, eL] at hM3
     have hU3 : (((laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k)) c1 b2
         coins.secondSwitch).res H u base2).2.1.source.u).take jBlockW3Shp.maskWords =
-        idealExtWords (tailW3Coins (astBlkTail bd) z).2.1 := by
+        idealExtWords (tailW3Coins (prvBlkTail bd) z).2.1 := by
       rw [hu3, show jBlockW3Shp.maskWords = 2 * jBlockW3Shp.rowVars + 1 by decide]
-      exact SolB1DTowerCoins.towerCoins_u_prefix _ _
+      exact ZkDecTowerCoins.towerCoins_u_prefix _ _
     refine (zkdxPkt_fold hL cs .blkOpen 21 jBlockW3Shp jBlockW4Shp zkdxPkt_mem_bw3 (.inr (.blkW4 k)) _ _
       coins.thirdSwitch hc3 hd3 _ _ hC3 hM3 _ hU3 H u _).trans ?_
     show _ = firstFoldModel (blkW3 bd).P.w (fun i j => carryCells (blkW2 bd).P D2
-      (headLaterCoins (astBlkTail bd) z) (IdealFullTowerDrawsBridge.tailW2Fill (astBlkTail bd) z)
-      ((blkW2 bd).e (i, j))) bd.w3.eps bd.w3.rho (tailW3Coins (astBlkTail bd) z).2.1
+      (headLaterCoins (prvBlkTail bd) z) (IdealFullTowerDrawsBridge.tailW2Fill (prvBlkTail bd) z)
+      ((blkW2 bd).e (i, j))) bd.w3.eps bd.w3.rho (tailW3Coins (prvBlkTail bd) z).2.1
     rw [hw3]
     rfl
 

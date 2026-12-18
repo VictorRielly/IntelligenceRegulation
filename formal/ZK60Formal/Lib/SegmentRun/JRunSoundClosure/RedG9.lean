@@ -4,13 +4,13 @@ Profile J v2 (D109), the reduction lane: **the final theorem at SUV with the pos
 
 * **`hSE`** / **`hSiE`**: the stage-window fields `hS` / `hSi` of `SWFnA.dry5g_badSUV` at the window family
   `RedGs.gSF` (the stage heads at the adversary's output bound to the extended pass `vOCSE`, a prefix of the run heads
-  of that pass, with at most `NRS` items), from the position lane's `SolPosStageS.hS` / `hSi` (every output) and
+  of that pass, with at most `NRS` items), from the position lane's `OpnPosStageS.hS` / `hSi` (every output) and
   `OC.run_bind`. `vOCSE2`'s output is `vOCSE`'s (`RDSe2.vOCSE2_run`), so this is the same fact the position lane
-  states at the final pass (`SolPosStageS.hS_final` / `hSi_final`).
+  states at the final pass (`OpnPosStageS.hS_final` / `hSi_final`).
 * **`dry9_badSUV`**: `RedG6.dry7g_badSUV` at `Zh := RedHk.ZhS cfg`, `sH := RedHk.sHS cfg sJ0`,
   `eI := RedHk.eIS cfg sJ0`, `hok := RedHk.hokS …` (as `RedD8.dry8_badSUV`), `hS := hSE`, `hSi := hSiE`, and
-  `hposN`, `hFn` from the position lane's `SolPosFinalS.posFn_closed … hd0` (its `.1`, `.2`): every block premise of
-  `SWFnB.posFn_SD2` discharged at S's actual objects (`SolPosAtS.blocksS`), for every adversary.
+  `hposN`, `hFn` from the position lane's `OpnPosFinalS.posFn_closed … hd0` (its `.1`, `.2`): every block premise of
+  `SWFnB.posFn_SD2` discharged at S's actual objects (`OpnPosAtS.blocksS`), for every adversary.
 * **`ks9`** / **`ksSUV9`**: `KnowledgeSound (classifyModelP R) (jDeployedShieldProtocolSUV …) FinD111.εJ_d111` from
   `dry9_badSUV` at every adversary (`FinD111.ksSUV_of`), every remaining lane item a family over `(qa, A)` with
   `1 ≤ qa < 2^100` and `A.Bounded qa`: `gT O hcR hcT hcA hcP` (the window lane), `hB hBi hBT` (the position lane),
@@ -19,7 +19,7 @@ Profile J v2 (D109), the reduction lane: **the final theorem at SUV with the pos
 
 No premise carries a conclusion. No probability bound; the constant does not move (`εJ_d111`).
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `SolPosFinalS`'s (every public position premise at the actual deployed
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `OpnPosFinalS`'s (every public position premise at the actual deployed
 configuration, an admitted token; failure controls: an out-of-vocabulary token, a fallback claim of length 110).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
@@ -27,8 +27,8 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedG6
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedHk
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinD111
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosFinalS
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosStageS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosFinalS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosStageS
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -69,21 +69,21 @@ variable {Hdr PB Θ : Type} {R : ClassifyRunPublicP shieldS0} (Lq : ℕ) (hL20 :
   (A : AdvS Hdr Lq) (nI : ℕ)
 
 /-- **`hS` AT THE EXTENDED PASS**: the stage heads at the adversary's output bound to `vOCSE` are a prefix of that
-pass's run heads (the position lane's `SolPosStageS.hS` at that output). -/
+pass's run heads (the position lane's `OpnPosStageS.hS` at that output). -/
 theorem hSE (G : QB Lq → Dig) (s : JStW4) :
     (RedGs.gSF Lq hL20 R cfg hdom U hbij sJ0 d0 o0 s0 A nI s).heads ()
       (((aProj s0 A).bind (vOCSE cfg Lq sJ0 (decOutS Lq cfg) d0 o0 NRS)).run G)
-      <+: SolPosWinJ.runHeads Lq cfg
+      <+: OpnPosWinJ.runHeads Lq cfg
         ((vOCSE cfg Lq sJ0 (decOutS Lq cfg) d0 o0 NRS ((aProj s0 A).run G)).run G) := by
   rw [OC.run_bind]
-  exact SolPosStageS.hS Lq cfg hL20 hdom U hbij sJ0 d0 o0 s0 A nI _ s
+  exact OpnPosStageS.hS Lq cfg hL20 hdom U hbij sJ0 d0 o0 s0 A nI _ s
 
-/-- **`hSi` AT THE EXTENDED PASS**: those heads carry at most `NRS` items (the position lane's `SolPosStageS.hSi`). -/
+/-- **`hSi` AT THE EXTENDED PASS**: those heads carry at most `NRS` items (the position lane's `OpnPosStageS.hSi`). -/
 theorem hSiE (G : QB Lq → Dig) (s : JStW4) :
     (((RedGs.gSF Lq hL20 R cfg hdom U hbij sJ0 d0 o0 s0 A nI s).heads ()
       (((aProj s0 A).bind (vOCSE cfg Lq sJ0 (decOutS Lq cfg) d0 o0 NRS)).run G)).flatMap
-        (SolPosListS.stepsS Lq cfg).items).length ≤ NRS :=
-  SolPosStageS.hSi Lq cfg hL20 hdom U hbij sJ0 d0 o0 s0 A nI _ s
+        (OpnPosListS.stepsS Lq cfg).items).length ≤ NRS :=
+  OpnPosStageS.hSi Lq cfg hL20 hdom U hbij sJ0 d0 o0 s0 A nI _ s
 
 end Stage
 
@@ -102,7 +102,7 @@ variable (sJ0 : ClsStmt Hdr) (d0 : BlockSrc × List Fp2 × List Fp2) (o0 : JOut)
 set_option linter.defProp false in
 include hp hU hbij hK hL64 in
 /-- **THE DRY RUN WITH THE POSITION LANE'S DELIVERIES PLUGGED IN**: `RedG6.dry7g_badSUV` at `Zh := ZhS`, `sH := sHS`,
-`eI := eIS`, `hok := hokS`, `hS := hSE`, `hSi := hSiE`, `hposN`, `hFn` from `SolPosFinalS.posFn_closed … hd0`. A
+`eI := eIS`, `hok := hokS`, `hS := hSE`, `hSi := hSiE`, `hposN`, `hFn` from `OpnPosFinalS.posFn_closed … hd0`. A
 definition whose type is the theorem; its binder list is the punch list. -/
 noncomputable def dry9_badSUV (A : AdvS Hdr Lq) (qa : ℕ) :=
   fun (hdom : cfg.domain = ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ.jRunDomainBytes) hWeights hIn hOut dBase
@@ -114,9 +114,9 @@ noncomputable def dry9_badSUV (A : AdvS Hdr Lq) (qa : ℕ) :=
     (fun G s => hSE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     (fun G s => hSiE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     hB hBi hBT
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).1
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).2
     co hcLaterF hcMF hcScF hcRelF hcLkF h0 hio
     (fun k G => RedHk.hokS Lq cfg sJ0 (DecOutS.decOutS Lq cfg) d0 o0 RDLn.NRS cfg.P₀.blockKey RDLn.NRS
@@ -153,9 +153,9 @@ theorem ksSUV9 : type_of% @ks9 := @ks9
 
 /-! ## Non-vacuity -/
 
-/-- `SolPosFinalS`'s (module header). -/
-def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := SolPosFinalS.nonVacuitySpec
+/-- `OpnPosFinalS`'s (module header). -/
+def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := OpnPosFinalS.nonVacuitySpec
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := SolPosFinalS.nonVacuity
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := OpnPosFinalS.nonVacuity
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.RedG9

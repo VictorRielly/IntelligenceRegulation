@@ -25,11 +25,11 @@ open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
   (idealTowerCoins idealBaseSwitchCoins tailW2Fl tailW3Fl tailW2Fill tailW3Coins tailW3Fill tailBaseCoins
     jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp joint_w2_fl_eq joint_w3_fl_eq block_w2_fl_eq block_w3_fl_eq)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerPack
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayJoint towerArrayBlock towerArrayNext)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU towerCoins_sample_joint towerCoins_sample_block)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerProg (towerProgRho)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerPack
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayJoint towerArrayBlock towerArrayNext)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU towerCoins_sample_joint towerCoins_sample_block)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerProg (towerProgRho)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXRung
 open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (rowBits)
 open private fill_joint fill_block from ZK60Formal.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
@@ -200,7 +200,7 @@ theorem zkdx_joint_later {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jJointW2Shp.rows jJointW2Shp.width r1.2.1.data)
           (towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads r1.2.1.pads)
           (headLaterCoins tJ z).2.1 (headLaterCoins tJ z).2.2 (tailW2Fill tJ z)
-          (AstParams.matrixLayout (towerPack_capacity jJointW2Shp jJointW3Shp (tailW2Fl tJ)
+          (PrvParams.matrixLayout (towerPack_capacity jJointW2Shp jJointW3Shp (tailW2Fl tJ)
             (Or.inl (zkdx_joint_w2_mem tJ))) (i,j))) ∧
       towerRowsMatrix jJointW3Shp.rows jJointW3Shp.pads r2.2.1.source.pads = (tailW3Coins tJ z).1) ∧
     (sourceRowsOk jJointW4Shp r3.2.1.source = true ∧ r3.2.1.source.u = [] ∧
@@ -210,11 +210,11 @@ theorem zkdx_joint_later {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jJointW3Shp.rows jJointW3Shp.width r2.2.1.source.data)
           (towerRowsMatrix jJointW3Shp.rows jJointW3Shp.pads r2.2.1.source.pads)
           (tailW3Coins tJ z).2.1 (tailW3Coins tJ z).2.2 (tailW3Fill tJ z)
-          (AstParams.matrixLayout (towerPack_capacity jJointW3Shp jJointW4Shp (tailW3Fl tJ)
+          (PrvParams.matrixLayout (towerPack_capacity jJointW3Shp jJointW4Shp (tailW3Fl tJ)
             (Or.inr (zkdx_joint_w3_mem tJ))) (i,j))) ∧
       towerRowsMatrix 1 jJointW4Shp.pads r3.2.1.source.pads = (fun _ => (tailBaseCoins tJ z).2.2)) := by
   intro coins z source r1 c1 r2 base3 r3
-  obtain ⟨hok,hu⟩ := SolB1DTowerArrays.towerArray_joint_stage hR hW hIn hOut cfg dBase hL x cs tid od
+  obtain ⟨hok,hu⟩ := ZkDecTowerArrays.towerArray_joint_stage hR hW hIn hOut cfg dBase hL x cs tid od
     coeff target sum eps tr H v base1
   have hc := congrArg Prod.snd (towerCoins_sample_joint (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut)
     (cfg:=cfg) (dBase:=dBase) x cs)
@@ -247,7 +247,7 @@ theorem zkdx_block_later {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.width r1.2.1.data)
           (towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads r1.2.1.pads)
           (headLaterCoins (tB k) z).2.1 (headLaterCoins (tB k) z).2.2 (tailW2Fill (tB k) z)
-          (AstParams.matrixLayout (towerPack_capacity jBlockW2Shp jBlockW3Shp (tailW2Fl (tB k))
+          (PrvParams.matrixLayout (towerPack_capacity jBlockW2Shp jBlockW3Shp (tailW2Fl (tB k))
             (Or.inl (zkdx_block_w2_mem (tB k)))) (i,j))) ∧
       towerRowsMatrix jBlockW3Shp.rows jBlockW3Shp.pads r2.2.1.source.pads = (tailW3Coins (tB k) z).1) ∧
     (sourceRowsOk jBlockW4Shp r3.2.1.source = true ∧ r3.2.1.source.u = [] ∧
@@ -257,11 +257,11 @@ theorem zkdx_block_later {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jBlockW3Shp.rows jBlockW3Shp.width r2.2.1.source.data)
           (towerRowsMatrix jBlockW3Shp.rows jBlockW3Shp.pads r2.2.1.source.pads)
           (tailW3Coins (tB k) z).2.1 (tailW3Coins (tB k) z).2.2 (tailW3Fill (tB k) z)
-          (AstParams.matrixLayout (towerPack_capacity jBlockW3Shp jBlockW4Shp (tailW3Fl (tB k))
+          (PrvParams.matrixLayout (towerPack_capacity jBlockW3Shp jBlockW4Shp (tailW3Fl (tB k))
             (Or.inr (zkdx_block_w3_mem (tB k)))) (i,j))) ∧
       towerRowsMatrix 1 jBlockW4Shp.pads r3.2.1.source.pads = (fun _ => (tailBaseCoins (tB k) z).2.2)) := by
   intro coins z source r1 c1 r2 base3 r3
-  obtain ⟨hok,hu⟩ := SolB1DTowerArrays.towerArray_block_stage hR hW hIn hOut cfg dBase hL x cs k bga tid
+  obtain ⟨hok,hu⟩ := ZkDecTowerArrays.towerArray_block_stage hR hW hIn hOut cfg dBase hL x cs k bga tid
     coeff target sum eps tr H v base1
   have hc := congrArg Prod.snd (towerCoins_sample_block (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut)
     (cfg:=cfg) (dBase:=dBase) x cs k)
@@ -287,12 +287,12 @@ theorem zkdx_joint_first {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jJointSrcShp.rows jJointSrcShp.width source.source.data)
           (towerRowsMatrix jJointSrcShp.rows jJointSrcShp.pads source.source.pads)
           c.2.1 c.2.2 cs.1.1.2.1.2.2.1.2
-          (AstParams.matrixLayout (towerPack_capacity jJointSrcShp jJointW2Shp rJ.fl
+          (PrvParams.matrixLayout (towerPack_capacity jJointSrcShp jJointW2Shp rJ.fl
             (Or.inl (zkdx_joint_src_mem rJ))) (i,j))) ∧
       towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads r1.2.1.pads = (headLaterCoins tJ cs.1.1.2.1.2.2.2).1 := by
   intro coins source r1 c
-  have he := SolB1DTowerArrays.towerArray_joint_projection hL cs tid source coeff target sum eps tr coins H v base1
-  have hf := SolB1DTowerArrays.towerArray_joint hR hW hIn hOut cfg dBase x cs
+  have he := ZkDecTowerArrays.towerArray_joint_projection hL cs tid source coeff target sum eps tr coins H v base1
+  have hf := ZkDecTowerArrays.towerArray_joint hR hW hIn hOut cfg dBase x cs
   have hp := zkdxJointFirst hL tJ cs.1.1.2.1.2.2.2 rJ (jInstallTowerSalts dBase cs.2).joint.switch
     cs.1.1.2.1.2.2.1.2 c _ _ _ coins
     (towerCoins_sample_joint (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut) (cfg:=cfg) (dBase:=dBase) x cs)
@@ -319,12 +319,12 @@ theorem zkdx_block_first {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : J
           (towerRowsMatrix jBlockSrcShp.rows jBlockSrcShp.width source.data)
           (towerRowsMatrix jBlockSrcShp.rows jBlockSrcShp.pads source.pads)
           c.2.1 c.2.2 (cs.1.1.2.2 k).2.2.1.2
-          (AstParams.matrixLayout (towerPack_capacity jBlockSrcShp jBlockW2Shp (rB k).fl
+          (PrvParams.matrixLayout (towerPack_capacity jBlockSrcShp jBlockW2Shp (rB k).fl
             (Or.inl (zkdx_block_src_mem (rB k)))) (i,j))) ∧
       towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads r1.2.1.pads = (headLaterCoins (tB k) (cs.1.1.2.2 k).2.2.2).1 := by
   intro coins source r1 c
-  have he := SolB1DTowerArrays.towerArray_block_projection hL cs tid source coeff target sum eps tr coins H v base1
-  have hf := SolB1DTowerArrays.towerArray_block hR hW hIn hOut cfg dBase x cs k bga
+  have he := ZkDecTowerArrays.towerArray_block_projection hL cs tid source coeff target sum eps tr coins H v base1
+  have hf := ZkDecTowerArrays.towerArray_block hR hW hIn hOut cfg dBase x cs k bga
   have hp := zkdxBlockFirst hL (tB k) (cs.1.1.2.2 k).2.2.2 (rB k) ((jInstallTowerSalts dBase cs.2).compact k).tower
     (cs.1.1.2.2 k).2.2.1.2 c _ _ _ coins
     (towerCoins_sample_block (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut) (cfg:=cfg) (dBase:=dBase) x cs k)

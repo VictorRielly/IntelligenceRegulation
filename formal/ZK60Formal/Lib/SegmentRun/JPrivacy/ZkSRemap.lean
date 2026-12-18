@@ -2,7 +2,7 @@
 Route (b1), D110: **the remap step proved** and the D63 zero-knowledge theorem on admissible inputs with no remap
 binder.
 
-* `remapStepJ_holds : ZkSAWit.RemapStepJ`, from `AstAdmJoint.oneStep_of_admModelJ` (the refused-input lane's gated
+* `remapStepJ_holds : ZkSAWit.RemapStepJ`, from `PrvAdmJoint.oneStep_of_admModelJ` (the refused-input lane's gated
   lemma). The two statements agree binder for binder (same `o₀`, `hun`, `hstd`, `FM` over the admissible subtype, `hP`,
   the same three counts `K` / `Kc` / `KUJ` and the error of `B1HidJoint.oneStep_of_fsModelJ`), except the form of the
   honest-verifier law: the lemma quantifies over every admissible pair `x, x'` with `x'.1` the stand-in of `x.1`, the
@@ -20,7 +20,7 @@ the second input bit is not constant).
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSAWit
-import ZK60Formal.Lib.SegmentRun.JPrivacy.AstAdmJoint
+import ZK60Formal.Lib.SegmentRun.JPrivacy.PrvAdmJoint
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -43,11 +43,11 @@ open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JB
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS jDeployedShieldProtocolS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAWit (RemapStepJ JDeployedB1WitnessSA jDeployedS_zkL_and_sem_d63_b1A)
 
-/-- **The remap step, proved** (module header): `AstAdmJoint.oneStep_of_admModelJ` with the honest-verifier law
+/-- **The remap step, proved** (module header): `PrvAdmJoint.oneStep_of_admModelJ` with the honest-verifier law
 adapted by `Subtype.ext`. -/
 theorem remapStepJ_holds : RemapStepJ := by
   intro Q D Coins _ _ _ _ _ _ _ M P _ W adm o₀ hun hstd FM hP hHV K Kc KUJ hK hKc hUJ
-  refine AstAdmJoint.oneStep_of_admModelJ (P := P) W adm o₀ hun hstd FM hP ?_ K Kc KUJ hK hKc hUJ
+  refine PrvAdmJoint.oneStep_of_admModelJ (P := P) W adm o₀ hun hstd FM hP ?_ K Kc KUJ hK hKc hUJ
   intro x x' hx' v
   have e : x' = ⟨standin P W (M.publicPart (M.forward W x.1), P.leak x.1), (hstd x.1).mpr x.2⟩ := Subtype.ext hx'
   rw [e]
@@ -77,8 +77,8 @@ theorem jDeployedS_zkL_and_sem_d63_b1Adm {Hdr PB Θ : Type}
 /-! ## Non-vacuity -/
 
 /-- The refused-input lane's fixture for the lemma used here (module header). -/
-noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := AstAdmJoint.nonVacuitySpec
+noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := PrvAdmJoint.nonVacuitySpec
 
-theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := AstAdmJoint.nonVacuity
+theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := PrvAdmJoint.nonVacuity
 
 end ZK60.Lib.SegmentRun.JPrivacy.ZkSRemap

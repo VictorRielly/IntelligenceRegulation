@@ -1,6 +1,6 @@
 /-
 Profile J v2 (D109), lane J7b, the block side of the later-window work at the SUV seal, item 2 (`hTl`): **block `k`'s
-`.later` window `BatGTL.wLS` is `WinOK` at `capB .later · uJ` with heads bound `SolLatHeadsS.itemCap`**, for every
+`.later` window `BatGTL.wLS` is `WinOK` at `capB .later · uJ` with heads bound `LatHeadsS.itemCap`**, for every
 log-read later-rungs schedule `SBXj.ljCsFLG` at the block tower's later shapes (`JBlockInst.laterV2`: W2, W3, BASE at
 their unique-decoding radii `ljRad`, `B = A = N`), at S's step rule (the PIN `kr = 7`, `m2 = 69`, `wB = 551`,
 `lat = rsLat laterV2`), whose claim terms are frozen (`SBXj.TsFrozenG`, at the labelled reader by
@@ -12,7 +12,7 @@ their unique-decoding radii `ljRad`, `B = A = N`), at S's step rule (the PIN `kr
 * **`hTl_G`**: for any state `csL` and skeleton `skL` with `csL k = csB ..` and `skL k = (csB .. []).map CSub.sk`, the
   window `wLS csL skL k` is `WinOK (fSF ..) (stpSF ..) _ (capB .later · uJ) itemCap ()`: `SBXj.winOK_ljLG` with the
   round facts `SBXj.ljCsF_rbrLG` at the block codes `TwOkJ.ljCodeV`, the cap `WdTwJ.ljCapL_blk_le`, the head shape
-  `SolLatHeadsS.laterHeads_shape`, the heads bound `HpfxTJ.rungHdG_bnd`, the tower root `ForestJT.stT_tower`.
+  `LatHeadsS.laterHeads_shape`, the heads bound `HpfxTJ.rungHdG_bnd`, the tower root `ForestJT.stT_tower`.
 
 Premises (public facts of the schedule, none carrying a conclusion): the offsets' order `1203 ≤ b2a ≤ a3 ≤ b3a ≤ aB ≤
 aP`, BASE's first round a message (`hasMsgB 0`), the terms' freezing `hts` at a header length `a₁ ≤ 1202`, `|K| = p²`.
@@ -195,7 +195,7 @@ variable {γ : Type} (Adv : OC (QB L) Dig γ)
 /-- **The block later-rungs schedule** at `laterV2`'s shapes and radii, entry `a2 = 1203`, at the log `P`. -/
 noncomputable def csB (P : List (QB L × Dig)) : List (CSub Dig) :=
   ljCsFLG (xF := xF) U hbij J0 a₃F labF nttLog s mw tsL w2V w3V bV hn2V hn3V hnBV hq2V hq3V (ljRad w2V) (ljRad w3V)
-    (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) Wf SolLatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV (2 ^ bV.codeLog) (ljRad bV)
+    (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) Wf LatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV (2 ^ bV.codeLog) (ljRad bV)
     aB aP hasMsgB labB relB hmP labP Adv xVr dVr xur dur xVn dVn xun dun xDn dDn xMn dMn P
 
 /-- **Every member of the block schedule is round-by-round sound** (`ljCsF_rbrLG` at the block codes `ljCodeV`). -/
@@ -204,7 +204,7 @@ theorem csB_rbr (P : List (QB L × Dig)) :
       dur xVn dVn xun dun xDn dDn xMn dMn P, RbrWide c.R.n c.R.w c.St c.ε := by
   obtain ⟨⟨henc2, hd2, h22, hmca2⟩, ⟨henc3, hd3, h23, hmca3⟩, ⟨hA, hcaB, hencB, hdB, h2B⟩⟩ := ljCodeV (K := K)
   exact ljCsF_rbrLG (xF := xF) U hbij J0 a₃F labF nttLog s mw tsL w2V w3V bV hn2V hn3V hnBV hq2V hq3V (ljRad w2V)
-    (ljRad w3V) (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) Wf SolLatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV (2 ^ bV.codeLog)
+    (ljRad w3V) (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) Wf LatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV (2 ^ bV.codeLog)
     (ljRad bV) aB aP hasMsgB labB relB hmP labP Adv xVr dVr xur dur xVn dVn xun dun xDn dDn xMn dMn hh2V henc2 hd2 h22
     hmca2 hh3V henc3 hd3 h23 hmca3 hhBV hA hcaB hencB hdB h2B rfl P
 
@@ -299,21 +299,21 @@ theorem hTl_G (csL : Fin blocks → List (QB Lq × Dig) → List (CSub Dig)) (sk
       hmP labP Adv xVr dVr xur dur xVn dVn xun dun xDn dDn xMn dMn P)
     (hsk : skL k = (csB U hbij xF J0 a₃F labF nttLog s mw tsL (WfL cfg) b2a a3 b3a kk aB aP hasMsgB labB relB hmP labP
       Adv xVr dVr xur dur xVn dVn xun dun xDn dDn xMn dMn []).map CSub.sk)
-    (ho0 : SolLatHeadsS.a2 ≤ b2a) (ho1 : b2a ≤ a3) (ho2 : a3 ≤ b3a) (ho3 : b3a ≤ aB) (ho4 : aB ≤ aP)
+    (ho0 : LatHeadsS.a2 ≤ b2a) (ho1 : b2a ≤ a3) (ho2 : a3 ≤ b3a) (ho3 : b3a ≤ aB) (ho4 : aB ≤ aP)
     (hM0 : hasMsgB 0 = true) (a₁ : ℕ)
     (hts : TsFrozenG (xF := xF) tsL (WfL cfg) (fun _ => false) (KsT cfg.key cfg.P₀.blockKey)
       (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64)
       (stT_inj cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64 (BatWX.hkeyS cfg sJ0))
       (stT_hst cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64 (hs_of_domS hdom))
       (hW_S (cInS cfg) (gOS cfg)) (hW64_S (cInS cfg) (gOS cfg)) a₁)
-    (ha1 : a₁ ≤ SolLatHeadsS.a2 - 1) :
+    (ha1 : a₁ ≤ LatHeadsS.a2 - 1) :
     WinOK (BatOkS.fSF Lq hL20 R cfg hdom h64 sJ0) (BatOkS.stpSF Lq R cfg)
-      (BatGTL.wLS Lq R cfg sJ0 o0 csL skL k) ((ConstJ.capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap () := by
+      (BatGTL.wLS Lq R cfg sJ0 o0 csL skL k) ((ConstJ.capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap () := by
   have hLT : (startMsg towerDom).length ≤ Lq := by rw [ForestJT.towerDom_len]; omega
   unfold BatGTL.wLS
   rw [hcs, hsk]
   exact winOK_ljLG (xF := xF) U hbij J0 a₃F labF nttLog s mw tsL w2V w3V bV hn2V hn3V hnBV hq2V hq3V (ljRad w2V)
-    (ljRad w3V) (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) (WfL cfg) SolLatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV
+    (ljRad w3V) (2 ^ w2V.codeLog) (2 ^ w3V.codeLog) (WfL cfg) LatHeadsS.a2 b2a a3 b3a kk (ljRad bV) hqBV
     (2 ^ bV.codeLog) (ljRad bV) aB aP hasMsgB labB relB hmP labP Adv xVr dVr xur dur xVn dVn xun dun xDn dDn xMn dMn
     (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg))
     (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64)
@@ -323,7 +323,7 @@ theorem hTl_G (csL : Fin blocks → List (QB Lq × Dig) → List (CSub Dig)) (sk
     (csB_rbr U hbij xF J0 a₃F labF nttLog s mw tsL (WfL cfg) b2a a3 b3a kk aB aP hasMsgB labB relB hmP labP Adv xVr
       dVr xur dur xVn dVn xun dun xDn dDn xMn dMn)
     ho0 ho1 ho2 ho3 ho4 (ljCapL_blk_le K hK) a₁ hts ha1 (by decide) hM0 (by decide)
-    (SolLatHeadsS.laterHeads_shape Lq cfg sJ0 o0 k) SolLatHeadsS.itemCap
+    (LatHeadsS.laterHeads_shape Lq cfg sJ0 o0 k) LatHeadsS.itemCap
     (fun a => by apply HpfxTJ.rungHdG_bnd)
     (wK2_is JRootT.tower (some cfg.P₀.blockKey) _ _ _ _ _ _ _ _
       (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64) towerDom hLT
@@ -336,11 +336,11 @@ end AtS
 /-- The window premises at the block entry (`2 ≤ a2`, `0 < sHd`, `9 ≤ a2 − 1`); failure control: `a2 = 1`. -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := ℕ
-  premises n := n = SolLatHeadsS.a2
-  honestAccepts n := 2 ≤ n ∧ 0 < SolLatHeadsS.sHd ∧ 9 ≤ n - 1 ∧ ¬ (2 ≤ 1)
+  premises n := n = LatHeadsS.a2
+  honestAccepts n := 2 ≤ n ∧ 0 < LatHeadsS.sHd ∧ 9 ≤ n - 1 ∧ ¬ (2 ≤ 1)
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
-  ⟨SolLatHeadsS.a2, rfl, show 2 ≤ SolLatHeadsS.a2 ∧ 0 < SolLatHeadsS.sHd ∧ 9 ≤ SolLatHeadsS.a2 - 1 ∧ ¬ (2 ≤ 1)
+  ⟨LatHeadsS.a2, rfl, show 2 ≤ LatHeadsS.a2 ∧ 0 < LatHeadsS.sHd ∧ 9 ≤ LatHeadsS.a2 - 1 ∧ ¬ (2 ≤ 1)
     from by decide⟩
 
 end ZK60.Lib.SegmentRun.JRunSoundClosure.SBKw

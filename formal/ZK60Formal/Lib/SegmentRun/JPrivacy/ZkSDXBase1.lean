@@ -1,6 +1,6 @@
 /-
 BASE line at the deployed fixed-answer program. The original `baseLineFixedProg` result packet
-is the complete retained BASE proof `SolB1DTowerBase.towerBaseProofOfView` of the existing view
+is the complete retained BASE proof `ZkDecTowerBase.towerBaseProofOfView` of the existing view
 `baseView`, read from the fixed public challenge word at `base + treePtLen tidMask + 4`, the public
 sampled indices at `base + baseLineIdxOff tidMask`, the same committed data and the original
 base-mask coins and fixed-answer tree. No native sender and no `.run` is used.
@@ -10,7 +10,7 @@ only intermediate facts are exported premises: the source passes the original `s
 the data oracle is the original fixed-answer commitment of that source, and the base-mask coins
 have the original shapes. No premise on the batch.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerBase
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecTowerBase
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXSites
 
 set_option autoImplicit false
@@ -37,9 +37,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (trAbsOpsFixedProg trAbsOpsFixedPro
   decodeChIdx commitTowerTreeFixedProg)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape (chIdxFixedProg_ptLen commitTowerTreeFixedProg_ptLen decodeChIdx_lt)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (baseLineFixedProg treePtLen baseLineIdxOff decodeChIdx_length)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBase (towerBaseProofOfView towerBaseColumn towerBaseWords_length
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBase (towerBaseProofOfView towerBaseColumn towerBaseWords_length
   towerBaseWords_getD towerBase_response_words towerBase_mapM_packet)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
 
 /-! ## Readings -/
 
@@ -117,12 +117,12 @@ theorem zkdx_open_res (s : Shp) (hrole : s.role = .w4 ∨ s.role = .baseMask) (h
   have F := TowerBase.baseFacts_of s hrole hrows s.maskWords _ hok
   obtain ⟨o, hc, -, -⟩ := TowerCommitR.commitRowsWith_totalR lrV2 (fun _ => zeroDig) jV2TowerTags s
     s.maskWords _ salts hok (fun h => by rcases hrole with hr | hr <;> simp [hr] at h)
-  obtain ⟨col, ho, -, hw⟩ := SolB1DTowerBase.towerBase_open_words lrV2 (fun _ => zeroDig) jV2TowerTags s
+  obtain ⟨col, ho, -, hw⟩ := ZkDecTowerBase.towerBase_open_words lrV2 (fun _ => zeroDig) jV2TowerTags s
     hrole hrows D P u salts o hc F j hj
   have hw' := TowerColumn.opening_words o j col ho
   rw [(TowerCommitR.commitRowsWith_rowsR lrV2 _ _ s s.maskWords _ salts o hc).1] at hw'
   obtain ⟨path, -, hop⟩ := B1PackRes.proverCommit_opening_levelsOfV s root _ salts v b j hj
-  have hpath := (SolB1DTowerBase.towerBase_open_fields _ j _ hop).2
+  have hpath := (ZkDecTowerBase.towerBase_open_fields _ j _ hop).2
   dsimp only at hpath
   rw [hop, hpath]
   unfold towerBaseColumn
@@ -152,7 +152,7 @@ theorem zkdxBaseIdx_lt (s : Shp) (tidMask : JTreeId) (v : ℕ → Dig) (base : �
 
 /-- The public sampled indices as the view's sample map. -/
 def zkdxBaseSample (s : Shp) (tidMask : JTreeId) (v : ℕ → Dig) (base : ℕ) : Fin s.checks → Fin s.domain :=
-  SolB1DFixedDraws.sample (zkdxBaseIdx s tidMask v base) (zkdxBaseIdx_length s tidMask v base)
+  ZkDecFixedDraws.sample (zkdxBaseIdx s tidMask v base) (zkdxBaseIdx_length s tidMask v base)
     (zkdxBaseIdx_lt s tidMask v base)
 
 /-- The fixed-answer base-mask tree. -/
@@ -279,9 +279,9 @@ theorem zkdxBase_res {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
       (levelsOfV v (jTreeDepth tidMask) base).getRoot csalt v (jTreeDepth tidMask) base hdM j hjd
     erw [hm]
     rfl
-  have hvalues := SolB1DFixedDraws.sample_values (zkdxBaseIdx s tidMask v base)
+  have hvalues := ZkDecFixedDraws.sample_values (zkdxBaseIdx s tidMask v base)
     (zkdxBaseIdx_length s tidMask v base) (zkdxBaseIdx_lt s tidMask v base)
-  unfold towerBaseProofOfView SolB1DTowerBase.baseCoreOfView
+  unfold towerBaseProofOfView ZkDecTowerBase.baseCoreOfView
   congr 1
   · rw [zkdx_dot_read]
     rfl

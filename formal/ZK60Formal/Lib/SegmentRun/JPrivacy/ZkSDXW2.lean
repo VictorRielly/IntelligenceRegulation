@@ -1,12 +1,12 @@
 /-
 Outgoing later-rung coefficient words at the SIX installed transitions (joint source / W2 / W3,
-block source / W2 / W3), each at its ORIGINAL rung parameters `AstParams.rungPub a d W` for
+block source / W2 / W3), each at its ORIGINAL rung parameters `PrvParams.rungPub a d W` for
 arbitrary typed draws `d` and incoming weights `W`, with every numeric guard derived here; then
-the same raw words at AstParams' own retained parameters (`.P` of each rung), equal to the next
+the same raw words at PrvParams' own retained parameters (`.P` of each rung), equal to the next
 rung's retained weight matrix (or the BASE weight row). Coefficient algebra only.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW1
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerPack
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecTowerPack
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -21,9 +21,9 @@ open ZK60.HonestClassify (ofK)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
   (idealExtWords jJointSrcShp jJointW2Shp jBlockSrcShp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerPack (towerPackMasked towerPackBase towerPack_capacity)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (RungDraws JointTowerDraws BlkTowerDraws rungPub astJointRung jointW2 jointW3 astBlkRung blkW2 blkW3
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerPack (towerPackMasked towerPackBase towerPack_capacity)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (RungDraws JointTowerDraws BlkTowerDraws rungPub prvJointRung jointW2 jointW3 prvBlkRung blkW2 blkW3
     matrixLayout baseLayout)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXW1 (zkdxw_generic)
 
@@ -174,7 +174,7 @@ theorem zkdxw_block_w3 (d : RungDraws w3V2)
   exact zkdxw_generic jBlockW3Shp jBlockW4Shp 771 w3V2.foldRounds P rfl (by decide) (by decide)
     (by decide) _ pairs rfl gen rfl out rfl
 
-/-! ## AstParams' own retained parameters -/
+/-! ## PrvParams' own retained parameters -/
 
 /-- A single-row matrix layout is the BASE layout (row-major index read as the row position). -/
 theorem zkdxw_matrix_base {r w n Q k fl : ℕ} (h : r * w = n + (Q + ((2 * k + 1) + (Q + fl))))
@@ -183,9 +183,9 @@ theorem zkdxw_matrix_base {r w n Q k fl : ℕ} (h : r * w = n + (Q + ((2 * k + 1
   simp only [matrixLayout, baseLayout, Equiv.trans_apply, Equiv.apply_symm_apply]
   rfl
 
-/-- AstParams' own `(astJointRung jd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
-theorem zkdxw_ast_joint_src (jd : JointTowerDraws) :
-    let P := (astJointRung jd).P
+/-- PrvParams' own `(prvJointRung jd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
+theorem zkdxw_prv_joint_src (jd : JointTowerDraws) :
+    let P := (prvJointRung jd).P
     let pairs := List.ofFn (fun t : Fin ZK60.J.sourceRung.checks =>
       ((jd.first.s t).val, ofK shdP_U shdP_hbij (jd.first.al t), ofK shdP_U shdP_hbij (jd.first.be t)))
     let gen := (generatorWeights 21 jJointSrcShp jJointSrcShp.maskWords jJointW2Shp pairs).getD []
@@ -206,8 +206,8 @@ theorem zkdxw_ast_joint_src (jd : JointTowerDraws) :
   obtain ⟨h1, h2, h3, h4, h5⟩ := zkdxw_joint_src jd.first jd.w
   exact ⟨h1, h2, h3, h4, h5, h5.trans (congrArg idealExtWords (funext fun j => rfl))⟩
 
-/-- AstParams' own `(jointW2 jd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
-theorem zkdxw_ast_joint_w2 (jd : JointTowerDraws) :
+/-- PrvParams' own `(jointW2 jd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
+theorem zkdxw_prv_joint_w2 (jd : JointTowerDraws) :
     let P := (jointW2 jd).P
     let pairs := List.ofFn (fun t : Fin ZK60.J.w2.checks =>
       ((jd.w2.s t).val, ofK shdP_U shdP_hbij (jd.w2.al t), ofK shdP_U shdP_hbij (jd.w2.be t)))
@@ -229,8 +229,8 @@ theorem zkdxw_ast_joint_w2 (jd : JointTowerDraws) :
   obtain ⟨h1, h2, h3, h4, h5⟩ := zkdxw_joint_w2 jd.w2 (jointW2 jd).P.w
   exact ⟨h1, h2, h3, h4, h5, h5.trans (congrArg idealExtWords (funext fun j => rfl))⟩
 
-/-- AstParams' own `(jointW3 jd).P`: the raw words, and the BASE row's retained weights, through the rung's own BASE layout. -/
-theorem zkdxw_ast_joint_w3 (jd : JointTowerDraws) :
+/-- PrvParams' own `(jointW3 jd).P`: the raw words, and the BASE row's retained weights, through the rung's own BASE layout. -/
+theorem zkdxw_prv_joint_w3 (jd : JointTowerDraws) :
     let P := (jointW3 jd).P
     let pairs := List.ofFn (fun t : Fin ZK60.J.w3.checks =>
       ((jd.w3.s t).val, ofK shdP_U shdP_hbij (jd.w3.al t), ofK shdP_U shdP_hbij (jd.w3.be t)))
@@ -258,9 +258,9 @@ theorem zkdxw_ast_joint_w3 (jd : JointTowerDraws) :
     (towerPack_capacity jJointW3Shp jJointW4Shp 773 (Or.inr zkdxw_mem_jw3)) hb j]
   rfl
 
-/-- AstParams' own `(astBlkRung bd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
-theorem zkdxw_ast_block_src (bd : BlkTowerDraws) :
-    let P := (astBlkRung bd).P
+/-- PrvParams' own `(prvBlkRung bd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
+theorem zkdxw_prv_block_src (bd : BlkTowerDraws) :
+    let P := (prvBlkRung bd).P
     let pairs := List.ofFn (fun t : Fin firstRungV2.checks =>
       ((bd.first.s t).val, ofK shdP_U shdP_hbij (bd.first.al t), ofK shdP_U shdP_hbij (bd.first.be t)))
     let gen := (generatorWeights 21 jBlockSrcShp jBlockSrcShp.maskWords jBlockW2Shp pairs).getD []
@@ -281,8 +281,8 @@ theorem zkdxw_ast_block_src (bd : BlkTowerDraws) :
   obtain ⟨h1, h2, h3, h4, h5⟩ := zkdxw_block_src bd.first bd.w
   exact ⟨h1, h2, h3, h4, h5, h5.trans (congrArg idealExtWords (funext fun j => rfl))⟩
 
-/-- AstParams' own `(blkW2 bd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
-theorem zkdxw_ast_block_w2 (bd : BlkTowerDraws) :
+/-- PrvParams' own `(blkW2 bd).P`: the raw words, and the next rung's retained incoming weight matrix `.P.w`, row-major. -/
+theorem zkdxw_prv_block_w2 (bd : BlkTowerDraws) :
     let P := (blkW2 bd).P
     let pairs := List.ofFn (fun t : Fin w2V2.checks =>
       ((bd.w2.s t).val, ofK shdP_U shdP_hbij (bd.w2.al t), ofK shdP_U shdP_hbij (bd.w2.be t)))
@@ -304,8 +304,8 @@ theorem zkdxw_ast_block_w2 (bd : BlkTowerDraws) :
   obtain ⟨h1, h2, h3, h4, h5⟩ := zkdxw_block_w2 bd.w2 (blkW2 bd).P.w
   exact ⟨h1, h2, h3, h4, h5, h5.trans (congrArg idealExtWords (funext fun j => rfl))⟩
 
-/-- AstParams' own `(blkW3 bd).P`: the raw words, and the BASE row's retained weights, through the rung's own BASE layout. -/
-theorem zkdxw_ast_block_w3 (bd : BlkTowerDraws) :
+/-- PrvParams' own `(blkW3 bd).P`: the raw words, and the BASE row's retained weights, through the rung's own BASE layout. -/
+theorem zkdxw_prv_block_w3 (bd : BlkTowerDraws) :
     let P := (blkW3 bd).P
     let pairs := List.ofFn (fun t : Fin w3V2.checks =>
       ((bd.w3.s t).val, ofK shdP_U shdP_hbij (bd.w3.al t), ofK shdP_U shdP_hbij (bd.w3.be t)))

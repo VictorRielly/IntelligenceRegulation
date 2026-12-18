@@ -40,24 +40,24 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2TIn (epTot)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic dInstStatic jBlkBase)
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins JTreeId jTreeDepth)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofRetainedL1 proofCoins blockViewProof)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Ends EndsOk asAdm)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofRetainedL1 proofCoins blockViewProof)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Ends EndsOk asAdm)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2IncF (incCfg)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2BlkG (blkSeg blkBgaU blkB0)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DMidCode (middleMaskTree)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (astJointRung astJointTail astBlkRung astBlkTail astJoint_coins_eq astBlk_coins_eq astQs)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecMidCode (middleMaskTree)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (prvJointRung prvJointTail prvBlkRung prvBlkTail prvJoint_coins_eq prvBlk_coins_eq prvQs)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageProg
   (jBlkFixedProg jBlkBodyProg jBlkCommitAMProg jBlkCommitAMLen jBlkDrawHProg jBlkDrawHLen jBlkLen blkSrcA blkSrcH
     posTagOfVJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerBlk (blockTowerFixedProg blkTowerLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (treePtLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin (ClaimsPinData claimsPinNativeOk claimsPinPrepOk)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsAt (claimsRetainedBlock claimsRetainedSource)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DSourceRun (sourceCustody)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFramePublic (frameContext)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFirstPacket (firstPacketBlockCurrentCore)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DBasePacket (basePacketBlockCurrentCore)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsPin (ClaimsPinData claimsPinNativeOk claimsPinPrepOk)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsAt (claimsRetainedBlock claimsRetainedSource)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecSourceRun (sourceCustody)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFramePublic (frameContext)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFirstPacket (firstPacketBlockCurrentCore)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecBasePacket (basePacketBlockCurrentCore)
 open ZK60.Lib.SegmentRun.JHonest.BlockSources (mapShieldClaims)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun (algorithmsR)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
@@ -133,37 +133,37 @@ theorem mf_block (e : Ends)
     (he : EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) (k : Fin blocks) :
     mfBlockOk B hdom hsh hx0 hPins W v vd y cs e k := by
-  have hc := SolB1DBasePacket.basePacket_pinned B hdom hsh hx0 hPins W v vd ha y cs e he k
-  unfold SolB1DBasePacket.basePacketPinned at hc
+  have hc := ZkDecBasePacket.basePacket_pinned B hdom hsh hx0 hPins W v vd ha y cs e he k
+  unfold ZkDecBasePacket.basePacketPinned at hc
   obtain ⟨active, before, ws, q, p, act, t, hsrc, hq, hframe, hpn, hb, hcur, hs, huni, hm, hrel, hprep,
     hfirst, hbase⟩ := hc
   have hStg := B1StageRunIn.shieldConfigR_blk_stgSame (dInstStatic cfg vd)
   -- the CURRENT ordered slot list
-  have hl := SolB1DSourceRun.block_body_loop hL (incCfg cfg vd) hStg
+  have hl := ZkDecSourceRun.block_body_loop hL (incCfg cfg vd) hStg
     (dSampleStatic R hR hW hIn hOut cfg dBase (asAdm y) cs) k before act (blkBgaU (extend (vJ B W v)) k)
     (middleMaskTree (extend (vJ B W v)) k) t (fun _ => zeroDig) (extend (vJ B W v)) (blkB0 k)
     p.sps p.cur p.mask p.tr hb
-  unfold SolB1DMidCode.midBodySlots at hl
+  unfold ZkDecMidCode.midBodySlots at hl
   rw [hsrc.1] at hl
   let head : EndpointSlotHead := ⟨zeroDig, zeroDig, zeroDig, [], t⟩
-  have hv := SolB1DProofValues.block_loop_proofs hR hW hIn hOut cfg dBase
-    (astJoint_coins_eq rJ (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-      tJ (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v)))
-    (fun k => astBlk_coins_eq (rB k) (astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-      (tB k) (astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+  have hv := ZkDecProofValues.block_loop_proofs hR hW hIn hOut cfg dBase
+    (prvJoint_coins_eq rJ (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+      tJ (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v)))
+    (fun k => prvBlk_coins_eq (rB k) (prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+      (tB k) (prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
     vd y cs hL hdom hsh hx0 (vJ B W v) ha l2Fix k head before.owner.pairs before.joint.census
     (fun _ => zeroDig) act p.sps p.cur hsrc.2 (by rw [ZkSD2BlkG.segOf_ns]; exact hl)
-  have hsps := hv.trans (SolB1DViewProofs.block_list_view B hdom hsh hx0 hPins W v vd ha y cs k)
+  have hsps := hv.trans (ZkDecViewProofs.block_list_view B hdom hsh hx0 hPins W v vd ha y cs k)
   -- the CURRENT D2 M-opening
-  have hmo := SolB1DMidCode.middle_body_nativeOpening cfg vd hL hR hW hIn hOut hdom hsh dBase hx0 (vJ B W v) ha
+  have hmo := ZkDecMidCode.middle_body_nativeOpening cfg vd hL hR hW hIn hOut hdom hsh dBase hx0 (vJ B W v) ha
     y cs k before act (middleMaskTree (extend (vJ B W v)) k) t p.sps p.cur p.mask p.tr hb
   have hmask : p.mask = mfMaskOf B W v k
       ((d2At B hdom hsh hx0 hPins W v vd (blkSeg k)).view y (proofCoins B hdom hsh hx0 W v cs)
         (cs.1.2 (blkSeg k))) := by
     unfold mfMaskOf
-    rw [SolB1DEndPayloads.payload_mask_view B hdom hsh hx0 hPins W v vd ha y (proofCoins B hdom hsh hx0 W v cs)
+    rw [ZkDecEndPayloads.payload_mask_view B hdom hsh hx0 hPins W v vd ha y (proofCoins B hdom hsh hx0 W v cs)
         cs.1.2 (blkSeg k),
-      SolB1DEndPayloads.payload_mask_salts B hdom hsh hx0 hPins W v vd y (proofCoins B hdom hsh hx0 W v cs)
+      ZkDecEndPayloads.payload_mask_salts B hdom hsh hx0 hPins W v vd y (proofCoins B hdom hsh hx0 W v cs)
         cs.1.2 (blkSeg k)]
     exact hmo
   -- the generic native frame cut at the SAME witness
@@ -213,7 +213,7 @@ theorem mf_get_ok (e : Ends)
 /-- **MIDDLE FRAMES, combined.** One `Ends` of the accepted run carries the complete CURRENT first and
 BASE packet statement and, for EVERY block, the CURRENT middle frame equations at the SAME pinned witness. -/
 noncomputable def mfReady (e : Ends) : Prop :=
-  SolB1DBasePacket.basePacketReady B hdom hsh hx0 hPins W v vd y cs e ∧
+  ZkDecBasePacket.basePacketReady B hdom hsh hx0 hPins W v vd y cs e ∧
   ∀ k : Fin blocks, mfBlockOk B hdom hsh hx0 hPins W v vd y cs e k
 
 include ha in
@@ -221,7 +221,7 @@ include ha in
 theorem mf_ready :
     ∃ e : Ends, EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e ∧ mfReady B hdom hsh hx0 hPins W v vd y cs e := by
-  obtain ⟨e, he, hb⟩ := SolB1DBasePacket.basePacket_ready B hdom hsh hx0 hPins W v vd ha y cs
+  obtain ⟨e, he, hb⟩ := ZkDecBasePacket.basePacket_ready B hdom hsh hx0 hPins W v vd ha y cs
   exact ⟨e, he, hb, fun k => mf_block B hdom hsh hx0 hPins W v vd ha y cs e he k⟩
 
 open ZK60.Lib.SegmentRun.JHonest.AdmTokSJ

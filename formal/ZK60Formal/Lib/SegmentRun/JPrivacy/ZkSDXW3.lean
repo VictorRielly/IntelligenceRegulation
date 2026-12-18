@@ -2,7 +2,7 @@
 Outgoing later-rung coefficient words at the deployed tower side: for EVERY answer vector the
 public readers `towSideAt .. |>.jdOf` (joint) and `.bdOf .. k` (all 26 blocks) give draws at which
 the ORIGINAL generator / outgoing words of all three transitions of each of the 27 towers are the
-ideal words of `batWeight` at AstParams' own retained parameters. Coefficient algebra only.
+ideal words of `batWeight` at PrvParams' own retained parameters. Coefficient algebra only.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXW2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDTowAt
@@ -24,9 +24,9 @@ open ZK60.Lib.SegmentRun.JHonest
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
   (idealExtWords jJointSrcShp jJointW2Shp jBlockSrcShp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerPack (towerPackMasked towerPackBase towerPack_capacity)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (RungDraws JointTowerDraws BlkTowerDraws rungPub astJointRung jointW2 jointW3 astBlkRung blkW2 blkW3
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerPack (towerPackMasked towerPackBase towerPack_capacity)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (RungDraws JointTowerDraws BlkTowerDraws rungPub prvJointRung jointW2 jointW3 prvBlkRung blkW2 blkW3
     matrixLayout baseLayout)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXW2
 open ZK60.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge (AdmissibleFor)
@@ -38,7 +38,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (towSideAt)
 
 /-- The raw coefficient-word statements of the joint tower's three transitions at its draws. -/
 def ZkdxwJoint (jd : JointTowerDraws) : Prop :=
-  (let P := (astJointRung jd).P
+  (let P := (prvJointRung jd).P
     let pairs := List.ofFn (fun t : Fin ZK60.J.sourceRung.checks =>
       ((jd.first.s t).val, ofK shdP_U shdP_hbij (jd.first.al t), ofK shdP_U shdP_hbij (jd.first.be t)))
     let gen := (generatorWeights 21 jJointSrcShp jJointSrcShp.maskWords jJointW2Shp pairs).getD []
@@ -93,7 +93,7 @@ def ZkdxwJoint (jd : JointTowerDraws) : Prop :=
 
 /-- The raw coefficient-word statements of one block tower's three transitions at its draws. -/
 def ZkdxwBlk (bd : BlkTowerDraws) : Prop :=
-  (let P := (astBlkRung bd).P
+  (let P := (prvBlkRung bd).P
     let pairs := List.ofFn (fun t : Fin firstRungV2.checks =>
       ((bd.first.s t).val, ofK shdP_U shdP_hbij (bd.first.al t), ofK shdP_U shdP_hbij (bd.first.be t)))
     let gen := (generatorWeights 21 jBlockSrcShp jBlockSrcShp.maskWords jBlockW2Shp pairs).getD []
@@ -147,10 +147,10 @@ def ZkdxwBlk (bd : BlkTowerDraws) : Prop :=
           (by decide : jBlockW4Shp.rows * jBlockW4Shp.width = baseV2.width) j))))
 
 theorem zkdxw_joint_all (jd : JointTowerDraws) : ZkdxwJoint jd :=
-  ⟨zkdxw_ast_joint_src jd, zkdxw_ast_joint_w2 jd, zkdxw_ast_joint_w3 jd⟩
+  ⟨zkdxw_prv_joint_src jd, zkdxw_prv_joint_w2 jd, zkdxw_prv_joint_w3 jd⟩
 
 theorem zkdxw_blk_all (bd : BlkTowerDraws) : ZkdxwBlk bd :=
-  ⟨zkdxw_ast_block_src bd, zkdxw_ast_block_w2 bd, zkdxw_ast_block_w3 bd⟩
+  ⟨zkdxw_prv_block_src bd, zkdxw_prv_block_w2 bd, zkdxw_prv_block_w3 bd⟩
 
 section At
 
@@ -163,7 +163,7 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
 
 /-- **All 27 towers at the deployed public readers.** For every answer vector `v`, the joint
 draws `(towSideAt ..).jdOf W v` and every block's draws `(towSideAt ..).bdOf W v k` meet the raw
-coefficient-word statements of all three transitions, at AstParams' own retained parameters. -/
+coefficient-word statements of all three transitions, at PrvParams' own retained parameters. -/
 theorem zkdxw_towSideAt
     (B : BPartA (Hdr := Hdr) (PB := PB) (Θ := Θ) Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB)
     (hdom : (startMsg cfg.domain).length ≤ Lq)
@@ -202,7 +202,7 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
   refine ⟨false, rfl, zkdxw_joint_all _, ?_⟩
-  obtain ⟨h1, -⟩ := zkdxw_ast_joint_src zkdxwNvJoint
+  obtain ⟨h1, -⟩ := zkdxw_prv_joint_src zkdxwNvJoint
   show (generatorWeights 21 jJointSrcShp jJointSrcShp.maskWords jJointW2Shp zkdxwNvSrcPairs).isSome = true
   rw [zkdxwNvSrcPairs, h1]
   rfl

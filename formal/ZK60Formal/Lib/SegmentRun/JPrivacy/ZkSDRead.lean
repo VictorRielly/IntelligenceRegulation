@@ -51,7 +51,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1TowerJnt (jointOuterAbsLen jointTowerIdxDraw
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerBlk (blkTowerClaims blockTowerIdxDrawLen blkTowerW2Off
   blkTowerFirstIdxOff blkTowerSuffixOff blkTowerFirstTrLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1ShapeIndep (jOutOpenBase jBlkBodyBase)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (RungDraws JointTowerDraws BlkTowerDraws)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (RungDraws JointTowerDraws BlkTowerDraws)
 
 /-! ## 1. Reading one answer position -/
 
@@ -272,7 +272,7 @@ noncomputable def jointDrawsAt (u : ℕ → Dig) (b : ℕ) (terms : List (List T
     (jointSuffixPos b + suffixBaseOff shield3bOutJointGeo.later (.inr .jointW3) (.inr .jointW4)) _ _
 
 /-- **Block `k`'s draw record at tower base `b`** with its A and H claims' terms. The record's `batW` (`155`
-entries) is the first `155` of the `156` claim draws; it is not read by the rungs (`astBlkRung` / `astBlkTail`). -/
+entries) is the first `155` of the `156` claim draws; it is not read by the rungs (`prvBlkRung` / `prvBlkTail`). -/
 noncomputable def blkDrawsAt (k : Fin blocks) (u : ℕ → Dig) (b : ℕ)
     (tA tH : List (List TermJ)) : BlkTowerDraws where
   first := rungAt _ u (blkFirstEps b) (blkFirstFold b) (blkIdxPos k b) (blkDrawPos k b)

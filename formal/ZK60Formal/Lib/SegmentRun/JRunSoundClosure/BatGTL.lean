@@ -1,6 +1,6 @@
 /-
 D108, the S bundle's window system (the J7 instance lane): **the tower family `gT` with the block `.later` window
-read by the position lane's later reader** (`SolLatHeadsS.laterHeads`, entry `a2 = 1203`, `sHd = 584`).
+read by the position lane's later reader** (`LatHeadsS.laterHeads`, entry `a2 = 1203`, `sHd = 584`).
 
 * **`wLS csL skL k`**: block `k`'s `.later` window, the two-start keyed window (`WdTwJ.wK2`) on the tower root
   `.tower` under `some P₀.blockKey`, cap `capB .later · uJ`, heads `laterHeads k`, `sHd = 584`, entry `a2 - 1`; its
@@ -8,7 +8,7 @@ read by the position lane's later reader** (`SolLatHeadsS.laterHeads`, entry `a2
   parameters: no field of `O`'s `hcFirst`, no listing and no `hBT` reads them;
 * **`gTL csL skL`** (the item `gT`): `BatGT.gTFin … (wLS csL skL)`;
 * **`hhd_L`**, **`hfirst_L`**: the producer identities `(gT k .later).heads () = laterHeads k` and
-  `(gT k .first).heads () = SolPosFirstS.firstHeads k` (`rfl`), so the position lane's `SolLatHeadsS.hBT_E` closes at
+  `(gT k .first).heads () = OpnPosFirstS.firstHeads k` (`rfl`), so the position lane's `LatHeadsS.hBT_E` closes at
   `gTL` (**`hBT_L`**);
 * **`hwL_F`**: block `k`'s `.later` window of the final family `wdJT gSF (gBF .. gTL)` is `IsLWinK2` at the tower
   root (`ForestJT.stT_tower`) with state `csL k`, the shape of the census lane's `hwin` (`SBLwP` / `SBLwW`).
@@ -22,7 +22,7 @@ Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `BatGT`'s.
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatHcO
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolLatHeadsS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.LatHeadsS
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -75,7 +75,7 @@ noncomputable def wLS (k : Fin blocks) :
     Wins Unit JRootT (ItF (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq) (QB Lq) Dig OutS :=
   wK2 JRootT.tower (some cfg.P₀.blockKey) (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg))
     (WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2)) (csL k) (skL k) ((capB .later : ℝ≥0∞) * uJ)
-    SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1) (SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k)
+    LatHeadsS.sHd (LatHeadsS.a2 - 1) (LatHeadsS.laterHeads Lq cfg sJ0 o0 k)
 
 /-- **THE ITEM `gT`** with the block `.later` windows `wLS`. -/
 noncomputable def gTL : Fin blocks → JBW8 →
@@ -85,12 +85,12 @@ noncomputable def gTL : Fin blocks → JBW8 →
 /-- **The `.later` producer identity** (the position lane's `hhd`). -/
 theorem hhd_L (k : Fin blocks) :
     (gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL k .later).heads ()
-      = SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k := rfl
+      = LatHeadsS.laterHeads Lq cfg sJ0 o0 k := rfl
 
 /-- **The `.first` producer identity** (the position lane's `hfirst`). -/
 theorem hfirst_L (k : Fin blocks) :
     (gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL k .first).heads ()
-      = SolPosFirstS.firstHeads Lq cfg sJ0 o0 k := rfl
+      = OpnPosFirstS.firstHeads Lq cfg sJ0 o0 k := rfl
 
 /-- **The `.later` window is rooted at the tower root.** -/
 theorem hwLr_L (k : Fin blocks) : (wLS Lq R cfg sJ0 o0 csL skL k).root () = JRootT.tower := rfl
@@ -100,18 +100,18 @@ theorem hwL_F (hLT : (startMsg towerDom).length ≤ Lq) (k : Fin blocks) :
     IsLWinK2 (fun _ => false) (KsT cfg.key cfg.P₀.blockKey)
       (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64) (some cfg.P₀.blockKey) towerDom hLT
       (offS cfg.P₀.blockKey (cInS cfg) (gOS cfg)) (WfS (cInS cfg) (gOS cfg) 7 69 551 (rsLat laterV2)) (csL k)
-      (skL k) ((capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.sHd (SolLatHeadsS.a2 - 1)
+      (skL k) ((capB .later : ℝ≥0∞) * uJ) LatHeadsS.sHd (LatHeadsS.a2 - 1)
       (wdJT (RedGs.gSF Lq hL20 R cfg hdom U hbij sJ0 d0 o0 s0 A nI)
         (RedGs.gBF Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR (RedHk.ZhS cfg) (RedHk.sHS cfg sJ0)
           (RedHk.eIS cfg sJ0) (gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL)))
-      (SolLatHeadsS.laterHeads Lq cfg sJ0 o0 k) (.inr (k, .later)) :=
+      (LatHeadsS.laterHeads Lq cfg sJ0 o0 k) (.inr (k, .later)) :=
   BatSZ.hwK2_wdJT _ _ towerDom hLT _ _ _ _ _ _ _ _ _ _ k .later JRootT.tower rfl rfl
 
 set_option linter.defProp false in
-/-- **The position lane's `hBT` (tower kinds) at `gTL`** (`SolLatHeadsS.hBT_E` with `hhd_L`, `hfirst_L`). -/
+/-- **The position lane's `hBT` (tower kinds) at `gTL`** (`LatHeadsS.hBT_E` with `hhd_L`, `hfirst_L`). -/
 noncomputable def hBT_L :=
   fun (G : QB Lq → Dig) (k : Fin blocks) (j : JBW8) (hj : CBForest.onT j = true) =>
-    SolLatHeadsS.hBT_E Lq cfg sJ0 o0 d0 hL20 hdom h64 U hbij hK s0 A hR
+    LatHeadsS.hBT_E Lq cfg sJ0 o0 d0 hL20 hdom h64 U hbij hK s0 A hR
       (gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL)
       (hhd_L Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL)
       (hfirst_L Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL) G k j hj

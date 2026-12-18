@@ -8,11 +8,11 @@ condition `hX` is used in exactly one place, `hdecomp_some`, whose quantified ad
 
 * Draw readers: `jdOf`, `bdOf` are the constant fixed draw records `ZkSDTow.zkdFixJ` / `zkdFixB`; `hdOf` is the
   deployed host reader `ZkSD2Asm.hdOfAt B` (read from the answers, no admissible input needed).
-* `D1 := (emSide ..).D1 emEpF` (`ZkSDAsm.TowSide.idle` joined by `TowData.ofAst`): the deployed coset shift `7`, the
-  library's coset and honesty facts of all 27 towers (`astJoint_coset`, `astJoint_honest`, `astBlk_coset`,
-  `astBlk_honest`), the idle censuses (`zkdGoodTerm` terminals, mask coefficient `1`, zero batching weights; every
-  claim identity proved). Endpoints `emEp R vd`: the deployed fallback endpoint data `SolB1DTokenTotal.idleToken`
-  (audited fixture token weights over the actual token map `y ↦ y.val`) and `SolB1DGlobalParts.idleAH` (the actual
+* `D1 := (emSide ..).D1 emEpF` (`ZkSDAsm.TowSide.idle` joined by `TowData.ofPrv`): the deployed coset shift `7`, the
+  library's coset and honesty facts of all 27 towers (`prvJoint_coset`, `prvJoint_honest`, `prvBlk_coset`,
+  `prvBlk_honest`), the idle censuses (`zkdGoodTerm` terminals, mask coefficient `1`, zero batching weights; every
+  claim identity proved). Endpoints `emEp R vd`: the deployed fallback endpoint data `ZkDecTokenTotal.idleToken`
+  (audited fixture token weights over the actual token map `y ↦ y.val`) and `ZkDecGlobalParts.idleAH` (the actual
   `admRunS` A/H template `fixtureInputData` / `fixtureOutputData` reindexed by `reindexPcs`). `epTot_empty`: in this
   branch these ARE the final-instance endpoint family `ZkSD2TIn.epTot B hdom hsh hPins` (no new data).
 * `D2 W v vd s := ZkSD2Pub.segIdle ..`: the deployed fallback segment (`hd`/`hdc` from `shdP_L2_slot_bounds`,
@@ -72,7 +72,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1Witness hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1DepFS hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1HidJoint hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAsm (DPartA)
@@ -81,9 +81,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSDAsm (TowSide dPartA_of)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Pub (segIdle pubIdleP)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (hdOfAt)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2TIn (epTot)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTokenTotal (nativeTokenTotal nativeEndpointsTotal idleToken)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (NativeAH idleAH nativeAH_total reindexPcs)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DAHData (fixtureInput)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTokenTotal (nativeTokenTotal nativeEndpointsTotal idleToken)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (NativeAH idleAH nativeAH_total reindexPcs)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecAHData (fixtureInput)
 open ZK60.Lib.SegmentRun.JHonest.AdmTokSJ (admRunS admTokS admTokS_admissible)
 
 /-! ## 1. Domain substitution (reusable) -/
@@ -204,12 +204,12 @@ section Parts
 
 /-- The fallback endpoint data the deployed endpoint family uses without an admissible input. -/
 noncomputable def emEp (R : ClassifyRunPublicP shieldS0) (vd : ℕ) :
-    JEndpointPcsData (AdmissibleFor R vd) jInstalledEpSpec astKs :=
+    JEndpointPcsData (AdmissibleFor R vd) jInstalledEpSpec prvKs :=
   ⟨(idleToken R vd).data, (idleAH R vd).input, (idleAH R vd).output⟩
 
 /-- The endpoint family over any answer-vector family. -/
 noncomputable def emEpF (Vs : Unit → Type) (R : ClassifyRunPublicP shieldS0) :
-    (W : Unit) → Vs W → (vd : ℕ) → JEndpointPcsData (AdmissibleFor R vd) jInstalledEpSpec astKs :=
+    (W : Unit) → Vs W → (vd : ℕ) → JEndpointPcsData (AdmissibleFor R vd) jInstalledEpSpec prvKs :=
   fun _ _ vd => emEp R vd
 
 /-- The tower side: the idle censuses at the constant fixed draw records. -/
@@ -289,7 +289,7 @@ noncomputable def emptyDPartA
     (hX : ¬ Nonempty (JAdmInput R)) :
     DPartA Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB B :=
   dPartA_of B (emSide (fun W => Fin (B.FM W).k → Dig) R) (hdOfAt B) (emEpF (fun W => Fin (B.FM W).k → Dig) R)
-    (fun W v _vd s => segIdle s (astHostCoeffs (hdOfAt B W v)) _ _ _ _)
+    (fun W v _vd s => segIdle s (prvHostCoeffs (hdOfAt B W v)) _ _ _ _)
     (fun _ _ _ _ => emRefused Hdr)
     (fun _ _ _ x _ _ => absurd ⟨x⟩ hX)
 
@@ -319,9 +319,9 @@ theorem emptyDPartA_D2_P (W : Unit) (v : Fin (B.FM W).k → Dig) (vd : ℕ) (s :
     ((emptyDPartA B hX).D2 W v vd s).P = pubIdleP s := rfl
 
 theorem emptyDPartA_build (W : Unit) (v : Fin (B.FM W).k → Dig) (vd : ℕ)
-    (p : (JNativeL1View jInstalledEpSpec astKs (astJointRung ((emptyDPartA B hX).jdOf W v))
-        (fun k => astBlkRung ((emptyDPartA B hX).bdOf W v k)) ×
-      ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (astQs s))) × JTowerSaltCoins) :
+    (p : (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((emptyDPartA B hX).jdOf W v))
+        (fun k => prvBlkRung ((emptyDPartA B hX).bdOf W v k)) ×
+      ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (prvQs s))) × JTowerSaltCoins) :
     (emptyDPartA B hX).build W v vd p = (none, .error ()) := rfl
 
 /-- **In this branch the endpoints are the final-instance endpoint family `epTot`** (at any public `hdom`, `hsh`,
@@ -341,8 +341,8 @@ section NonVac
 
 /-- The empty-branch Level-1 data over the verdict class `vd` of `admRunS`. -/
 noncomputable def emD1Adm (vd : ℕ) :
-    JNativeL1DataB (AdmissibleFor admRunS vd) jInstalledEpSpec astKs (astJointRung zkdFixJ) (astJointTail zkdFixJ)
-      (fun _ => astBlkRung zkdFixB) (fun _ => astBlkTail zkdFixB) :=
+    JNativeL1DataB (AdmissibleFor admRunS vd) jInstalledEpSpec prvKs (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)
+      (fun _ => prvBlkRung zkdFixB) (fun _ => prvBlkTail zkdFixB) :=
   (emSide (fun _ => Unit) admRunS).D1 (emEpF (fun _ => Unit) admRunS) () () vd
 
 /-- Premise: the component domain is INHABITED (an actual admissible input of `admRunS`). Honest: the empty-branch
@@ -351,10 +351,10 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := ℕ
   premises vd := Nonempty (AdmissibleFor admRunS vd)
   honestAccepts vd := ∀ y y' : AdmissibleFor admRunS vd,
-    (PMF.uniformOfFintype (JNativeL1Coins jInstalledEpSpec (astJointRung zkdFixJ) (astJointTail zkdFixJ)
-        (fun _ => astBlkRung zkdFixB) (fun _ => astBlkTail zkdFixB))).map ((emD1Adm vd).view y)
-      = (PMF.uniformOfFintype (JNativeL1Coins jInstalledEpSpec (astJointRung zkdFixJ) (astJointTail zkdFixJ)
-        (fun _ => astBlkRung zkdFixB) (fun _ => astBlkTail zkdFixB))).map ((emD1Adm vd).view y') ∧
+    (PMF.uniformOfFintype (JNativeL1Coins jInstalledEpSpec (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)
+        (fun _ => prvBlkRung zkdFixB) (fun _ => prvBlkTail zkdFixB))).map ((emD1Adm vd).view y)
+      = (PMF.uniformOfFintype (JNativeL1Coins jInstalledEpSpec (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)
+        (fun _ => prvBlkRung zkdFixB) (fun _ => prvBlkTail zkdFixB))).map ((emD1Adm vd).view y') ∧
     (PMF.uniformOfFintype (JEndpointPcsCoins jInstalledEpSpec)).map ((emEp admRunS vd).view y)
       = (PMF.uniformOfFintype (JEndpointPcsCoins jInstalledEpSpec)).map ((emEp admRunS vd).view y')
 

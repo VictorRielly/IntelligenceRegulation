@@ -34,8 +34,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JB
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins JTreeId jTreeDepth)
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (merkleLevelsToArrays)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (commitTowerTreeFixedProg)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBase (towerBaseStoredPath)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBase (towerBaseStoredPath)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead)
 open private vget rowSlice lanes wantMask extRows read_canon encoded_canon
   from ZK60Formal.Lib.SegmentRun.JHonest.ProverCommit
@@ -248,7 +248,7 @@ theorem zkdxCol_open {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
   rw [B1PackRes.commitTowerTreeFixedProg_res, ← hd]
   obtain ⟨path, -, hop⟩ := B1PackRes.proverCommit_opening_levelsOfV s (levelsOfV v s.codeLog base).getRoot
     ((physicalRows s uWords src).map fun r => encodeCoeffRow s r.1 r.2) salts v base position hp
-  have hpath := (SolB1DTowerBase.towerBase_open_fields _ position _ hop).2
+  have hpath := (ZkDecTowerBase.towerBase_open_fields _ position _ hop).2
   dsimp only at hpath
   rw [hop, hpath]
   unfold zkdxCol

@@ -41,9 +41,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape (chIdxFixedProg_ptLen commitTower
   drawsFixedProg_ptLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (baseLineFixedProg laterRungFixedProg laterRungLen suffixFixedProg
   treePtLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBase (towerBaseProofOfView towerBaseWords_length towerBaseWords_canon)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayJoint towerArrayBlock)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoins_sample_joint towerCoins_sample_block towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBase (towerBaseProofOfView towerBaseWords_length towerBaseWords_canon)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayJoint towerArrayBlock)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoins_sample_joint towerCoins_sample_block towerCoinsU)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXRung (zkdxSuffixAddress)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1
 
@@ -139,7 +139,7 @@ theorem zkdxRead_ideal_eq {n m : ℕ} (h : m = n) (f : Fin m → shdP_K) :
 
 /-- Reading a one-row pad matrix that equals a constant row. -/
 theorem zkdx_read_row {n : ℕ} (l : List Fp2) (r : Fin n → shdP_K)
-    (h : SolB1DTowerRows.towerRowsMatrix 1 n l = fun _ => r) : zkdxRead (n := n) l = r := by
+    (h : ZkDecTowerRows.towerRowsMatrix 1 n l = fun _ => r) : zkdxRead (n := n) l = r := by
   rw [← zkdxRead_matrix, h]
 
 section Cores
@@ -277,7 +277,7 @@ theorem zkdx_joint_base {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : JF
       (source.source.u.take jJointSrcShp.maskWords) target sum eps tr coins).res H v base1
     ZkdxJointBaseEq hL cs ⟨r1.2.1,r1.2.2⟩ b2 coins (tailBaseCoins tJ z) H v base2 := by
   intro coins z source r1
-  obtain ⟨hok,hu⟩ := SolB1DTowerArrays.towerArray_joint_stage hR hW hIn hOut cfg dBase hL x cs tid od
+  obtain ⟨hok,hu⟩ := ZkDecTowerArrays.towerArray_joint_stage hR hW hIn hOut cfg dBase hL x cs tid od
     coeff target sum eps tr H v base1
   have hc := congrArg Prod.snd (towerCoins_sample_joint (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut)
     (cfg:=cfg) (dBase:=dBase) x cs)
@@ -299,7 +299,7 @@ theorem zkdx_block_base {L : ℕ} (hL : 2 ^ 20 ≤ L) (x : JAdmInput R) (cs : JF
       target sum eps tr coins).res H v base1
     ZkdxBlockBaseEq hL cs k ⟨r1.2.1,r1.2.2⟩ b2 coins (tailBaseCoins (tB k) z) H v base2 := by
   intro coins z source r1
-  obtain ⟨hok,hu⟩ := SolB1DTowerArrays.towerArray_block_stage hR hW hIn hOut cfg dBase hL x cs k bga tid
+  obtain ⟨hok,hu⟩ := ZkDecTowerArrays.towerArray_block_stage hR hW hIn hOut cfg dBase hL x cs k bga tid
     coeff target sum eps tr H v base1
   have hc := congrArg Prod.snd (towerCoins_sample_block (hR:=hR) (hW:=hW) (hIn:=hIn) (hOut:=hOut)
     (cfg:=cfg) (dBase:=dBase) x cs k)

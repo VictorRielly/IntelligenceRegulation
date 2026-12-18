@@ -15,8 +15,8 @@ A joint site's selection `SiteSel` is the selected private table, the slot point
 * **`joint_claim`**: the joint tower's claim on `buildOf msg m fJ` is `Σ_i batW_i · execTerminals (selTerm ..) m i`
   for EVERY message, mask-pair vector and filler (`initialWeights` dot product, `claimTerms` linearity,
   `JointSiteTrueJ.site_sum`, `JointRecTrueJ.rec_true`);
-* **`jointCensusOf u b Sel hsel msg hmsg`**: the census, `JointCensus Dt (astJointRung (jointDrawsAt u b (jTerms Sel)))
-  (astJointTail ..)`, with premises only `SelOk` of each site and the message lengths.
+* **`jointCensusOf u b Sel hsel msg hmsg`**: the census, `JointCensus Dt (prvJointRung (jointDrawsAt u b (jTerms Sel)))
+  (prvJointTail ..)`, with premises only `SelOk` of each site and the message lengths.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): a one-word selection passes `SelOk` and its terminal passes
 `ChallengesOk`; failure control: the same selection with challenge `1` fails `SelOk`.
@@ -52,7 +52,7 @@ open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (dotK)
 open ZK60.Lib.SegmentRun.JTowerSound.TermTab (rawTerms)
 open ZK60.Lib.SegmentRun.JPrivacy.TerminalBridge (ChallengesOk execTerminals pairToFp2 SameChallenges)
 open ZK60.Lib.SegmentRun.JPrivacy.B1L1Base (JJointBaseData liftB)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (JointTowerDraws astJointRung astJointTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (JointTowerDraws prvJointRung prvJointTail)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTow (JointCensus)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDRead (chAt fpAt jointBatPos jointDrawsAt tableOf termsWList batchTerms gJ)
 
@@ -337,7 +337,7 @@ theorem claim_cons_eq {a : ZK60.B6b.FoldShape} {l : List ZK60.B6b.FoldShape} {c 
     (r : ZK60.B6b.RungAt shdP_K a (ZK60.B6b.NextIdx l c)) (rest : ZK60.B6b.ChainAt shdP_K l c)
     (D : Fin a.r → Fin a.n → shdP_K) : (ZK60.B6b.ChainAt.cons r rest).claim D = rowClaim r.P.w D := rfl
 
-theorem astJointRung_w (d : JointTowerDraws) : (astJointRung d).P.w = d.w := rfl
+theorem prvJointRung_w (d : JointTowerDraws) : (prvJointRung d).P.w = d.w := rfl
 
 theorem jointDrawsAt_w (u : ℕ → Dig) (b : ℕ) (terms : List (List TermJ)) :
     (jointDrawsAt u b terms).w =
@@ -354,8 +354,8 @@ vector and filler, the tower's claim on the filled source is the batched termina
 theorem joint_claim (u : ℕ → Dig) (b : ℕ) (Sel : Fin sites → SiteSel) (hsel : ∀ i, SelOk (Sel i))
     (msg : List Fp) (hmsg : msg.length = planes * width) (m : Fin sites → GF × GF)
     (fJ : Fin pairFillerCount → GF) :
-    (ZK60.B6b.ChainAt.cons (astJointRung (jointDrawsAt u b (jTerms Sel)))
-        (astJointTail (jointDrawsAt u b (jTerms Sel)))).claim (liftB (buildOf msg hmsg m fJ)) =
+    (ZK60.B6b.ChainAt.cons (prvJointRung (jointDrawsAt u b (jTerms Sel)))
+        (prvJointTail (jointDrawsAt u b (jTerms Sel)))).claim (liftB (buildOf msg hmsg m fJ)) =
       ∑ i : Fin sites, chAt u (jointBatPos b i.val) *
         execTerminals shdP_U (fun i => selTerm (Sel i) (planeOf msg i.val)) m i := by
   set ts := batchTerms [(0, jTerms Sel)] (fpAt u (jointBatPos b 0) sites) with hts
@@ -376,7 +376,7 @@ theorem joint_claim (u : ℕ → Dig) (b : ℕ) (Sel : Fin sites → SiteSel) (h
   obtain ⟨hlen, -, hdot⟩ := TowerDense.dotK_initialWeights shdP_U gJ ts L hL hcan (fillX (prepOf msg hmsg m) fill)
   have hlen' : L.length = logicalRows * width := hlen
   have hgw : gJ.width = width := rfl
-  rw [claim_cons_eq, astJointRung_w, jointDrawsAt_w, hWL]
+  rw [claim_cons_eq, prvJointRung_w, jointDrawsAt_w, hWL]
   refine (rowClaim_dotK L hlen' msg hmsg m fJ).trans ?_
   rw [hdot, hts, batchTerms_eq, hgw, sum_flatMap, List.map_ofFn, List.sum_ofFn]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -394,7 +394,7 @@ theorem joint_claim (u : ℕ → Dig) (b : ℕ) (Sel : Fin sites → SiteSel) (h
 with messages `msg`. -/
 noncomputable def jointCensusOf {Dt : Type} (u : ℕ → Dig) (b : ℕ) (Sel : Fin sites → SiteSel)
     (hsel : ∀ i, SelOk (Sel i)) (msg : Dt → List Fp) (hmsg : ∀ d, (msg d).length = planes * width) :
-    JointCensus Dt (astJointRung (jointDrawsAt u b (jTerms Sel))) (astJointTail (jointDrawsAt u b (jTerms Sel))) where
+    JointCensus Dt (prvJointRung (jointDrawsAt u b (jTerms Sel))) (prvJointTail (jointDrawsAt u b (jTerms Sel))) where
   tsJ d i := selTerm (Sel i) (planeOf (msg d) i.val)
   hevalJ _ _ := selTerm_eval_canon _ _
   hokJ _ i := selTerm_ok (hsel i) _

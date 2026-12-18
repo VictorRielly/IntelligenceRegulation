@@ -12,7 +12,7 @@ U and U pads are DERIVED (`lcJointW3`): the W3 data is the carry of the CURRENT 
 SAME tail coins. The positions' domain is derived from the draw record (`colView_domain`).
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBV1
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DColView
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecColView
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -29,16 +29,16 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins J
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (idealExtWords headLaterCoins jJointW2Shp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
   (idealTowerCoins tailW2Fill tailW3Coins tailW3Fill tailBaseCoins jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (JointTowerDraws BlkTowerDraws jointW2 jointW3 astJointTail blkW2 blkW3 astBlkTail towerDomain)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (JointTowerDraws BlkTowerDraws jointW2 jointW3 prvJointTail blkW2 blkW3 prvBlkTail towerDomain)
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (merkleLevelsToArrays)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (laterRungFixedProg laterRungLen suffixFixedProg treePtLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (commitTowerTreeFixedProg)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt2 (ZkdxLaterHeadOpenJ ZkdxLaterHeadOpenB)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DColView (colViewCols colViewSourceFields)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecColView (colViewCols colViewSourceFields)
 open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (rowBits)
 open ZK60.HonestShield (levelsOfV)
 
@@ -46,31 +46,31 @@ open ZK60.HonestShield (levelsOfV)
 
 /-- The retained joint tail view's SECOND component (the W2 -> W3 transition view), in closed form. -/
 theorem lc_joint_view2 (jd : JointTowerDraws) (D2 : Fin jJointW2Shp.rows → Fin jJointW2Shp.width → shdP_K)
-    (z : (astJointTail jd).Coins) :
-    ((astJointTail jd).view D2 z).1 =
-      laterView (jointW2 jd).P (jointW2 jd).G D2 (headLaterCoins (astJointTail jd) z) := rfl
+    (z : (prvJointTail jd).Coins) :
+    ((prvJointTail jd).view D2 z).1 =
+      laterView (jointW2 jd).P (jointW2 jd).G D2 (headLaterCoins (prvJointTail jd) z) := rfl
 
 /-- The retained joint tail view's THIRD component (the W3 -> W4 transition view), in closed form: the
 W3 data is the carry of `D2` through the SAME tail coins and the W2 rung's own layout. -/
 theorem lc_joint_view3 (jd : JointTowerDraws) (D2 : Fin jJointW2Shp.rows → Fin jJointW2Shp.width → shdP_K)
-    (z : (astJointTail jd).Coins) :
-    ((astJointTail jd).view D2 z).2.1 =
+    (z : (prvJointTail jd).Coins) :
+    ((prvJointTail jd).view D2 z).2.1 =
       laterView (jointW3 jd).P (jointW3 jd).G
-        (fun i l => carryCells (jointW2 jd).P D2 (headLaterCoins (astJointTail jd) z) (tailW2Fill (astJointTail jd) z)
+        (fun i l => carryCells (jointW2 jd).P D2 (headLaterCoins (prvJointTail jd) z) (tailW2Fill (prvJointTail jd) z)
           ((jointW2 jd).e (i, l)))
-        (tailW3Coins (astJointTail jd) z) := rfl
+        (tailW3Coins (prvJointTail jd) z) := rfl
 
 /-- The joint W2 rung's opened points are on its code domain. -/
 theorem lc_joint_X2 (jd : JointTowerDraws) (t : Fin ZK60.J.w2.checks) :
     (jointW2 jd).P.X ((jointW2 jd).P.s t) =
       TowerColumn.pointK (K := shdP_K) jJointW2Shp.codeLog ((jointW2 jd).P.s t).val :=
-  SolB1DColView.colView_domain ZK60.J.w2 (by decide) jd.w2 _ t
+  ZkDecColView.colView_domain ZK60.J.w2 (by decide) jd.w2 _ t
 
 /-- The joint W3 rung's opened points are on its code domain. -/
 theorem lc_joint_X3 (jd : JointTowerDraws) (t : Fin ZK60.J.w3.checks) :
     (jointW3 jd).P.X ((jointW3 jd).P.s t) =
       TowerColumn.pointK (K := shdP_K) jJointW3Shp.codeLog ((jointW3 jd).P.s t).val :=
-  SolB1DColView.colView_domain ZK60.J.w3 (by decide) jd.w3 _ t
+  ZkDecColView.colView_domain ZK60.J.w3 (by decide) jd.w3 _ t
 
 section Cores
 
@@ -81,22 +81,22 @@ variable {rJ : JJointFirstRung} {tJ : JJointTailChain}
 ORIGINAL W2 -> W3 rung's returned W3 source reads as the retained THIRD view's input: data matrix = the
 carry of `D2` through the SAME tail coins and the W2 layout, pads / U / U pads = the SAME tail W3 coins. -/
 theorem lcJointW3 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (jd : JointTowerDraws) (z : (astJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astJointTail jd) z)
+    (jd : JointTowerDraws) (z : (prvJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvJointTail jd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jJointW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astJointTail jd) z))
-    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (astJointTail jd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvJointTail jd) z))
+    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (prvJointTail jd) z).1)
     (H : QB L → Dig) (u : ℕ → Dig) (base2 : ℕ)
     (hw2 : jd.w2 = ZkSDRead.laterAt ZK60.J.w2 jJointW2Shp (.inr .jointW3) u base2)
     (D2 : Fin jJointW2Shp.rows → Fin jJointW2Shp.width → shdP_K) (hH : ZkdxLaterHeadOpenJ c1 D2) :
     let r2 := (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) c1 b2
       coins.secondSwitch).res H u base2
     colViewSourceFields jJointW3Shp ZK60.J.w3.foldShape.k r2.2.1.source
-      (fun i l => carryCells (jointW2 jd).P D2 (headLaterCoins (astJointTail jd) z) (tailW2Fill (astJointTail jd) z)
+      (fun i l => carryCells (jointW2 jd).P D2 (headLaterCoins (prvJointTail jd) z) (tailW2Fill (prvJointTail jd) z)
         ((jointW2 jd).e (i, l)))
-      (tailW3Coins (astJointTail jd) z) := by
+      (tailW3Coins (prvJointTail jd) z) := by
   dsimp only
-  have ht := ZkSDXSites.zkdxJointTail hL cs (astJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
+  have ht := ZkSDXSites.zkdxJointTail hL cs (prvJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
     c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨-, hu3, hM3, hP3⟩, -⟩ := ht
@@ -107,7 +107,7 @@ theorem lcJointW3 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     rfl
   unfold ZkdxLaterHeadOpenJ at hH
   rw [hH, hpad, eL] at hM3
-  have hr := SolB1DColView.colView_u_read (tailW3Coins (astJointTail jd) z)
+  have hr := ZkDecColView.colView_u_read (tailW3Coins (prvJointTail jd) z)
   unfold colViewSourceFields
   refine ⟨?_, hP3, ?_, ?_⟩
   · rw [hM3]
@@ -118,16 +118,16 @@ theorem lcJointW3 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     exact hr.2
 
 /-- **Joint later-columns core.** On the same inputs as the joint later-packet core (abstract first output
-`c1`, tail coins `idealTowerCoins orig fill1 (astJointTail jd) z`, the W2 / W3 reader positions of `jd`):
+`c1`, tail coins `idealTowerCoins orig fill1 (prvJointTail jd) z`, the W2 / W3 reader positions of `jd`):
 the ENTIRE `cols` of the ORIGINAL W2 -> W3 rung is the retained-value column list of the retained tail
 view's SECOND component, and that of the W3 -> W4 rung of its THIRD component, at the original trees and
 the original first / second switch salts. -/
 theorem lcJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (jd : JointTowerDraws) (z : (astJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astJointTail jd) z)
+    (jd : JointTowerDraws) (z : (prvJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvJointTail jd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jJointW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astJointTail jd) z))
-    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (astJointTail jd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvJointTail jd) z))
+    (hpad : towerRowsMatrix jJointW2Shp.rows jJointW2Shp.pads c1.source.pads = (headLaterCoins (prvJointTail jd) z).1)
     (H1 : QB L → Dig) (v1 : ℕ → Dig) (b1 : ℕ)
     (hod : c1.oracle = (commitTowerTreeFixedProg L hL cs (.inr .jointW2) jJointW2Shp jJointW2Shp.maskWords
       c1.source coins.firstSwitch.salts).res H1 v1 b1)
@@ -143,11 +143,11 @@ theorem lcJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ r
       r2.2.1 r2.2.2 coins.thirdSwitch).res H u base3
     r2.1.cols = colViewCols jJointW2Shp (merkleLevelsToArrays (levelsOfV v1 (jTreeDepth (.inr .jointW2)) b1))
         orig.firstSwitch.salts (fun t : Fin ZK60.J.w2.checks => (jd.w2.s t).val)
-        ((astJointTail jd).view D2 z).1.2.2.1 ((astJointTail jd).view D2 z).1.2.2.2 ∧
+        ((prvJointTail jd).view D2 z).1.2.2.1 ((prvJointTail jd).view D2 z).1.2.2.2 ∧
       r3.1.cols = colViewCols jJointW3Shp
         (merkleLevelsToArrays (levelsOfV u (jTreeDepth (.inr .jointW3)) (base2 + 6 + 2 * jJointW2Shp.rowVars)))
         orig.secondSwitch.salts (fun t : Fin ZK60.J.w3.checks => (jd.w3.s t).val)
-        ((astJointTail jd).view D2 z).2.1.2.2.1 ((astJointTail jd).view D2 z).2.1.2.2.2 := by
+        ((prvJointTail jd).view D2 z).2.1.2.2.1 ((prvJointTail jd).view D2 z).2.1.2.2.2 := by
   dsimp only
   have hC := ZkSDXCol3.zkdxColJointLaterCore hL cs jd z orig fill1 coins hc c1 b2 hok hu H1 v1 b1 hod H u base2
     hw2 hw3
@@ -163,15 +163,15 @@ theorem lcJointCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ r
   obtain ⟨r2, hr2⟩ : ∃ r2, r2 = (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3)
       c1 b2 coins.secondSwitch).res H u base2 := ⟨_, rfl⟩
   rw [← hr2] at hC hF ⊢
-  have hr := SolB1DColView.colView_u_read (headLaterCoins (astJointTail jd) z)
+  have hr := ZkDecColView.colView_u_read (headLaterCoins (prvJointTail jd) z)
   refine ⟨?_, ?_⟩
   · rw [hC.1, hs1, lc_joint_view2]
-    exact SolB1DColView.colView_source jJointW2Shp _ _ (jointW2 jd).P (jointW2 jd).G c1.source D2
-      (headLaterCoins (astJointTail jd) z) (lc_joint_X2 jd)
+    exact ZkDecColView.colView_source jJointW2Shp _ _ (jointW2 jd).P (jointW2 jd).G c1.source D2
+      (headLaterCoins (prvJointTail jd) z) (lc_joint_X2 jd)
       ⟨hH, hpad, by rw [hu]; exact hr.1, by rw [hu]; exact hr.2⟩
   · rw [hC.2.2.1, hs2, lc_joint_view3]
-    exact SolB1DColView.colView_source jJointW3Shp _ _ (jointW3 jd).P (jointW3 jd).G r2.2.1.source _
-      (tailW3Coins (astJointTail jd) z) (lc_joint_X3 jd) hF
+    exact ZkDecColView.colView_source jJointW3Shp _ _ (jointW3 jd).P (jointW3 jd).G r2.2.1.source _
+      (tailW3Coins (prvJointTail jd) z) (lc_joint_X3 jd) hF
 
 end Cores
 
@@ -185,7 +185,7 @@ variable {rJ : JJointFirstRung} {tJ : JJointTailChain}
 /-- The joint suffix tuple's SECOND field is the original W2 -> W3 rung, spelled at the joint shapes. -/
 theorem lc_end_second_joint {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
     (w2 : Committed) (b2 : Batch) (coins : TowerCoins) (H : QB L → Dig) (u : ℕ → Dig) (base : ℕ) :
-    (SolB1DTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 OutWire.shield3bOutJointGeo.later (.inr .jointW3)
+    (ZkDecTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 OutWire.shield3bOutJointGeo.later (.inr .jointW3)
       (.inr .jointW4) (.inr .jointBaseMask) w2 b2 coins H u base).1.second =
       ((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) w2 b2
         coins.secondSwitch).res H u base).1 :=
@@ -195,7 +195,7 @@ theorem lc_end_second_joint {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins
 /-- The joint suffix tuple's THIRD field is the original W3 -> W4 rung on the W2 rung's output. -/
 theorem lc_end_third_joint {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
     (w2 : Committed) (b2 : Batch) (coins : TowerCoins) (H : QB L → Dig) (u : ℕ → Dig) (base : ℕ) :
-    (SolB1DTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 OutWire.shield3bOutJointGeo.later (.inr .jointW3)
+    (ZkDecTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 OutWire.shield3bOutJointGeo.later (.inr .jointW3)
       (.inr .jointW4) (.inr .jointBaseMask) w2 b2 coins H u base).1.third =
       ((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW3Shp, jJointW4Shp⟩ (.inr .jointW4)
         ((laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3) w2 b2
@@ -216,8 +216,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (towSideAt vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic)
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (goodAt)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofCoins proofRetainedL1)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayJoint)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofCoins proofRetainedL1)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayJoint)
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (jInstallTowerSalts)
 
 section Site
@@ -276,7 +276,7 @@ theorem lc_joint_site (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
     let base3 := base2 + laterRungLen ⟨jJointW2Shp, jJointW3Shp⟩ (.inr .jointW3)
     let r3 := (laterRungFixedProg L hL cs .jointOpen 21 ⟨jJointW3Shp, jJointW4Shp⟩ (.inr .jointW4)
       r2.2.1 r2.2.2 coins.thirdSwitch).res (fun _ => zeroDig) u base3
-    let V := (astJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
+    let V := (prvJointTail jd).view DJ2 (proofCoins B hdom hsh hx0 W v cs).2.1.2.2.2
     ZkdxLaterHeadOpenJ c1 DJ2 →
       r2.1.cols = colViewCols jJointW2Shp
           (merkleLevelsToArrays (levelsOfV v1 (jTreeDepth (.inr .jointW2))
@@ -292,7 +292,7 @@ theorem lc_joint_site (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
   subst huT
   have hh := ZkSDXPkt3.zkdxPkt_joint_head B hdom hsh hx0 W v x cs (.inr .jointW2) od coeff target sum eps tr H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
   dsimp only at hc
   have hod := ZkSDXPkt3.zkdxPkt_joint_oracle hL cs (.inr .jointW2) OutWire.shield3bOutJointGeo
     ⟨towerArrayJoint hR hW hIn hOut cfg dBase x cs, od⟩ coeff
@@ -343,7 +343,7 @@ noncomputable def lcJointAt {rJ : JJointFirstRung} {tJ : JJointTailChain}
   let c1 : Committed := ⟨fw.2.1,fw.2.2⟩
   let nb2 := jntMakeB2 g prep.1.2 fw.1.2.point ep.1 idx.2
   let base2 := ZkSDRead.jointSuffixPos base
-  let tail := SolB1DTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 g.later (.inr .jointW3) (.inr .jointW4)
+  let tail := ZkDecTowerBytes.towerBytesSuffixAt hL cs .jointOpen 21 g.later (.inr .jointW3) (.inr .jointW4)
     (.inr .jointBaseMask) c1 nb2 coins H u base2
   ZkSDXEnd1.zkdxEndJointAt hL cs source claims outer coins c H u base ∧
     tail.1.second.cols = g2 ∧ tail.1.third.cols = g3
@@ -363,12 +363,12 @@ variable {Hdr PB Theta : Type} {L : ℕ} {hL : 2 ^ 20 ≤ L}
 `zkdxEndJointOk` / `bvJointOk` (the actual `sourceSeal` source, the claims / outer transcript of the SAME
 `outEndAt`, the sample's joint switch coins, `H = 0`, `jointBase`), with `g2` / `g3` the pure joint getters
 on the EXACT current retained view and the original first / second switch salts. -/
-noncomputable def lcJointOk (e : SolB1DGlobalParts.Ends) : Prop :=
+noncomputable def lcJointOk (e : ZkDecGlobalParts.Ends) : Prop :=
   let u := extend (vJ B W v)
   let H : QB L → Dig := fun _ => zeroDig
-  let s := dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs
+  let s := dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs
   let before := e.stages.block.1
-  let eo := SolB1DStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd) s before
+  let eo := ZkDecStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd) s before
     e.output.am.1 e.output.slots.1 e.output.am.2.1 e.output.am.2.2.1
     e.output.slots.2.1 e.output.slots.2.2.1 e.output.slots.2.2.2 H u B1ShapeIndep.jOutOpenBase
   lcJointAt hL cs before.owner.sourceSeal.source eo.claims eo.mah.2 s.joint.switch
@@ -380,26 +380,26 @@ noncomputable def lcJointOk (e : SolB1DGlobalParts.Ends) : Prop :=
 
 include ha in
 /-- **Joint later-columns theorem.** From the accepted branch's `EndsOk` alone. -/
-theorem lc_joint (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem lc_joint (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) :
     lcJointOk B hdom hsh hx0 hPins W v vd y cs e := by
   have hE := ZkSDXEnd1.zkdx_end_joint B hdom hsh W v vd y cs e he
   have hP := fun (target sum : Fp2) (trial : Tr) =>
-    SolB1DPacketsAt.packetsAt_joint_at B hdom hsh hx0 hPins W v vd ha y cs e he target sum trial
-  have hs := SolB1DStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+    ZkDecPacketsAt.packetsAt_joint_at B hdom hsh hx0 hPins W v vd ha y cs e he target sum trial
+  have hs := ZkDecStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
     (fun _ => zeroDig) (extend (vJ B W v)) e.stages he.1
   have hsource := congrArg (fun c : Committed => c.source) hs
   dsimp only at hsource
-  have hrep := SolB1DFirstCarry.firstCarry_replace_source _ _ hsource
-  have hV := SolB1DFirstCarry.firstCarry_joint_view
+  have hrep := ZkDecFirstCarry.firstCarry_replace_source _ _ hsource
+  have hV := ZkDecFirstCarry.firstCarry_joint_view
     ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v vd) y (proofCoins B hdom hsh hx0 W v cs)
   unfold ZkSDXEnd1.zkdxEndJointOk at hE
-  unfold SolB1DPacketsAt.packetsAtJointOk at hP
+  unfold ZkDecPacketsAt.packetsAtJointOk at hP
   unfold lcJointOk lcJointAt
   dsimp only at hE hP ⊢
-  generalize heo : SolB1DStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd)
-    (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs) e.stages.block.1
+  generalize heo : ZkDecStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd)
+    (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs) e.stages.block.1
     e.output.am.1 e.output.slots.1 e.output.am.2.1 e.output.am.2.2.1
     e.output.slots.2.1 e.output.slots.2.2.1 e.output.slots.2.2.2 (fun _ => zeroDig) (extend (vJ B W v))
     B1ShapeIndep.jOutOpenBase = eo at hE hP ⊢
@@ -412,7 +412,7 @@ theorem lc_joint (e : SolB1DGlobalParts.Ends)
   generalize hprep : jntPrepTuple OutWire.shield3bOutJointGeo e.stages.block.1.owner.sourceSeal.source eo.claims ws.1 =
     prep at hP hu ⊢
   have hP1 := hP prep.1.1 prep.2.2.2 ws.2
-  unfold SolB1DPacketsAt.packetsAtJointNativeOk at hP1
+  unfold ZkDecPacketsAt.packetsAtJointNativeOk at hP1
   dsimp only at hP1
   have hpos : ZkSDRead.jointFirstFold ZkSDRead.jointBase + 2 * ZkSDRead.gJ.rowVars +
       B1TowerSuffix.treePtLen (.inr .jointW2) = ZkSDRead.jointBase + (B1TowerJnt.jointOuterAbsLen + ZK60.J.sites) + 10 +
@@ -429,7 +429,7 @@ theorem lc_joint (e : SolB1DGlobalParts.Ends)
   rw [hrep] at hP1 hu ⊢
   obtain ⟨hH, -, -, -⟩ := hP1
   rw [lc_end_second_joint, lc_end_third_joint]
-  have hsite := lc_joint_site B hdom hsh hx0 W v (SolB1DGlobalParts.asAdm y) cs
+  have hsite := lc_joint_site B hdom hsh hx0 W v (ZkDecGlobalParts.asAdm y) cs
     e.stages.block.1.owner.sourceSeal.source.oracle prep.2.1 prep.2.2.1 hu prep.1.1 prep.2.2.2 ep.1 ep.2
     (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.jointBase + (B1TowerJnt.jointOuterAbsLen + ZK60.J.sites) + 10)
   obtain ⟨h2, h3⟩ := hsite _ _ hH
@@ -439,15 +439,15 @@ theorem lc_joint (e : SolB1DGlobalParts.Ends)
   exact ⟨rfl, rfl⟩
 
 /-- The SAME accepted run's joint END/BASE composition, BASE view and later columns, at one `Ends`. -/
-noncomputable def lcJointReady (e : SolB1DGlobalParts.Ends) : Prop :=
+noncomputable def lcJointReady (e : ZkDecGlobalParts.Ends) : Prop :=
   ZkSDXBV1.bvJointReady B hdom hsh hx0 hPins W v vd y cs e ∧ lcJointOk B hdom hsh hx0 hPins W v vd y cs e
 
 include ha in
 /-- The accepted branch supplies one `Ends` with `EndsOk`, the joint END/BASE composition, the joint BASE
 view and the joint later columns. -/
 theorem lc_joint_ready :
-    ∃ e : SolB1DGlobalParts.Ends,
-      SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+    ∃ e : ZkDecGlobalParts.Ends,
+      ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
         (fun _ => zeroDig) (extend (vJ B W v)) e ∧ lcJointReady B hdom hsh hx0 hPins W v vd y cs e := by
   obtain ⟨e, he, hj⟩ := ZkSDXBV1.bv_joint_ready B hdom hsh hx0 hPins W v vd ha y cs
   exact ⟨e, he, hj, lc_joint B hdom hsh hx0 hPins W v vd ha y cs e he⟩
@@ -482,7 +482,7 @@ theorem lc_cols_head {q : ℕ} (s : Shp) (tree : List (Array Dig)) (salts : ℕ 
   unfold colViewCols
   rw [List.getElem?_ofFn]
   simp only [hq, ↓reduceDIte, Option.map_some]
-  unfold SolB1DColView.colViewWords
+  unfold ZkDecColView.colViewWords
   rw [hext]
   exact congrArg some (lc_flat_head hr (fun r => rows r ⟨0, hq⟩) _)
 
@@ -527,7 +527,7 @@ theorem lc_joint_failure2 (x : proofRetainedL1 B hdom hsh hx0 W v) (salt : ℕ �
   have e2 : (((lcJointSecond B hdom hsh hx0 W v x salt)[0]?).map (fun o : Opened => o.col.words.take 2)) =
       some (ZkSDXCol1.zkdxLane true (x.2.1.2.2.2.2.1.2.2.1 ⟨0, by decide⟩ ⟨0, by decide⟩)) :=
     lc_cols_head _ _ _ _ _ _ (by decide) (by decide) (by decide)
-  exact lc_bump_ne _ (SolB1DColView.colView_lanes_injective (Option.some.inj (e1.symm.trans (hm.trans e2))))
+  exact lc_bump_ne _ (ZkDecColView.colView_lanes_injective (Option.some.inj (e1.symm.trans (hm.trans e2))))
 
 /-- The SAME full joint THIRD getter detects that single retained value change, for any view and salts. -/
 theorem lc_joint_failure3 (x : proofRetainedL1 B hdom hsh hx0 W v) (salt : ℕ → Dig) :
@@ -542,7 +542,7 @@ theorem lc_joint_failure3 (x : proofRetainedL1 B hdom hsh hx0 W v) (salt : ℕ �
   have e2 : (((lcJointThird B hdom hsh hx0 W v x salt)[0]?).map (fun o : Opened => o.col.words.take 2)) =
       some (ZkSDXCol1.zkdxLane true (x.2.1.2.2.2.2.2.1.2.2.1 ⟨0, by decide⟩ ⟨0, by decide⟩)) :=
     lc_cols_head _ _ _ _ _ _ (by decide) (by decide) (by decide)
-  exact lc_bump_ne _ (SolB1DColView.colView_lanes_injective (Option.some.inj (e1.symm.trans (hm.trans e2))))
+  exact lc_bump_ne _ (ZkDecColView.colView_lanes_injective (Option.some.inj (e1.symm.trans (hm.trans e2))))
 
 end Control
 
@@ -563,9 +563,9 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
       admRunS_weightsValid admRunS_inValid admRunS_outValid (jDeployedConfigS admRunS) dBase rJ tJ rB tB)
     (W : Unit), ∃ v : Fin (B.FM W).k → Dig,
       goodAt B admDom admSh ⟨x⟩ W v ∧
-      (∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : SolB1DGlobalParts.Ends,
-        SolB1DGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
-          (jDeployedConfigS admRunS) admDom admSh dBase (SolB1DGlobalParts.asAdm y) cs
+      (∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : ZkDecGlobalParts.Ends,
+        ZkDecGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
+          (jDeployedConfigS admRunS) admDom admSh dBase (ZkDecGlobalParts.asAdm y) cs
           (fun _ => zeroDig) (extend (vJ B W v)) e ∧
         lcJointReady B admDom admSh ⟨x⟩ CompleteSVJ.jConfigPinsS_adm W v vd y cs e) ∧
       ∀ (x1 : proofRetainedL1 B admDom admSh ⟨x⟩ W v) (salt : ℕ → Dig),

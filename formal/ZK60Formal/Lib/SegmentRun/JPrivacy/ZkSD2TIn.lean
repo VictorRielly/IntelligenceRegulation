@@ -1,6 +1,6 @@
 /-
 Route (b1), D110, piece [D], `D2`, segment `0` (IN-C): **`T` and `hterm`** at the tower side `ZkSDTowAt.towSideAt`
-and the total endpoint family `epTot` (`SolB1DTokenTotal.nativeEndpointsTotal`), on `jAccepts`.
+and the total endpoint family `epTot` (`ZkDecTokenTotal.nativeEndpointsTotal`), on `jAccepts`.
 
 * `segRhos_canon`: the answer-read sumcheck challenges are canonical words;
 * **`v_slot1_tabs`** (generic over an IN-C verifier with the legacy public data, one-sided `withV` bridge): slot
@@ -12,7 +12,7 @@ and the total endpoint family `epTot` (`SolB1DTokenTotal.nativeEndpointsTotal`),
 * **`inc_hterm`**: on `jAccepts .. (vJ B W v)`, at every verdict, admissible input `d`, Level-1 coin `ω` and slot `t`,
   segment `0`'s slot polynomial `incFL1` at `ρ t = vecK .. (segRhos ..)` is `incTv` at the view's endpoint reader and
   the view's joint terminal at site `0`. Off the selected lane the endpoint reads are the endpoint-read law
-  (`SolB1DEpReads.InEpReads`); on the selected lane the view's joint terminal is the slot terminal
+  (`ZkDecEpReads.InEpReads`); on the selected lane the view's joint terminal is the slot terminal
   (`ZkSDSelT.selTermAt_inC`); no law is taken as a premise.
 
 Premises: `jAccepts .. (vJ B W v)` (the branch condition `D2` selects on) and `JConfigPinsS R cfg` (public pins).
@@ -24,7 +24,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2TGn
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSelT
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DEpReads
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecEpReads
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -49,7 +49,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JB
   JEndpointPcsData JEndpointPcsView)
 open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Coins)
 open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jInstalledEpSpec)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (astJointRung astJointTail astBlkRung astBlkTail astKs)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (prvJointRung prvJointTail prvBlkRung prvBlkTail prvKs)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.B1ShapeIndep (jAccepts)
 open ZK60.Lib.SegmentRun.JPrivacy.Schedule (jZKShape)
@@ -63,8 +63,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2IncF (incCfg incChU incBp incEl incB0 inc
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Def (DefOk loopDf_spec)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Trm (slotPolyFromViewJ)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2TGn (csSel hterm_unsel hterm_sel)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTokenTotal (nativeEndpointsTotal)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTotalReaders (endpointReadersTotal)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTokenTotal (nativeEndpointsTotal)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTotalReaders (endpointReadersTotal)
 
 /-! ## 1. Canonical challenges -/
 
@@ -165,20 +165,20 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
 /-- **The endpoint family at the final instance**: the total native endpoint data at every answer vector and
 verdict. -/
 noncomputable def epTot : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs :=
+    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs :=
   fun W v verdict => nativeEndpointsTotal hL20 R hR hWeights hIn hOut hPins.hV cfg hdom hsh dBase rJ tJ rB tB
     (vJ B W v) verdict
 
 variable (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (d : AdmissibleFor R verdict)
-  (ω : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+  (ω : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
   (hacc : jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v))
   (l2₀ : SegL2Coins GF shdP_K (shdP_L2Spec ⟨0, by decide⟩))
 
 /-- The view's endpoint readers (input, output) at the final instance. -/
-noncomputable def epRdOf (vw : JEndpointPcsView jInstalledEpSpec astKs) :=
+noncomputable def epRdOf (vw : JEndpointPcsView jInstalledEpSpec prvKs) :=
   endpointReadersTotal hL20 R hR hWeights hIn hOut cfg hdom hsh dBase (rJ := rJ) (tJ := tJ) (rB := rB) (tB := tB)
     (vJ B W v) verdict hPins.hV vw
 
@@ -217,7 +217,7 @@ theorem inc_hterm (t : Fin (shdSegNS ⟨0, by decide⟩)) :
           (maskCoef ((segRhos (extend (vJ B W v)) ⟨0, by decide⟩ t).drop
             (slotShape (atLog (incBp cfg verdict (extend (vJ B W v))) (incEl cfg verdict t.val)) t.val).1)
             p.extRound) Fp2.zero).parts :=
-    fun p hp hn => SolB1DEpReads.InEpReads hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 (vJ B W v) verdict hacc
+    fun p hp hn => ZkDecEpReads.InEpReads hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 (vJ B W v) verdict hacc
       hPins.hV d ω l2₀ t p hp hn
   show incPolyL1 hR hWeights hIn cfg dBase l2₀ verdict d ω (extend (vJ B W v)) t.val
       (vecK shdP_U (slotN (atLog (incBp cfg verdict (extend (vJ B W v))) (incEl cfg verdict t.val)) t.val)

@@ -9,7 +9,7 @@ at the native readings of the SAME `c1` source (for `r2`) and the SAME `r2.2.1` 
 `rungbase + 6 + 2 src.rowVars`. Validity, U, pads and openings are derived internally.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt3
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstBatch
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecFirstBatch
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBase2
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol1
 
@@ -32,21 +32,21 @@ open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge
   (idealExtWords headLaterCoins jJointSrcShp jJointW2Shp jBlockSrcShp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp
   idealTowerCoins)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (JointTowerDraws BlkTowerDraws astJointTail astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (JointTowerDraws BlkTowerDraws prvJointTail prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (JTrTag merkleLevelsToArrays)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (laterRungFixedProg laterRungLen treePtLen decodeChIdx_length)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (commitTowerTreeFixedProg)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape (commitTowerTreeFixedProg_ptLen chIdxFixedProg_ptLen
   drawsFixedProg_ptLen decodeChIdx_lt)
 open ZK60.Lib.SegmentRun.JPrivacy.B1PackRes (foldRoundsFixedProg_ptLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayJoint towerArrayBlock)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayJoint towerArrayBlock)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (towSideAt vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofCoins)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofCoins)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt1 (zkdxPktIdx zkdxPktIdxPos)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXCol1 (zkdxCol zkdxCols zkdxCol_open zkdxCol_meta zkdxCols_openAt
@@ -99,7 +99,7 @@ theorem zkdxCol_later_idx (a : Rung) (T : Trans) (tid : JTreeId) (u : ℕ → Di
   have hb : ∀ p ∈ zkdxPktIdx T tid u b, p < 2 ^ a.codeLog := by
     rw [hk]
     exact decodeChIdx_lt T.src.codeLog T.src.checks _
-  refine (SolB1DFirstBatch.firstBatch_positions_reader _ a.checks a.codeLog hl hb).trans ?_
+  refine (ZkDecFirstBatch.firstBatch_positions_reader _ a.checks a.codeLog hl hb).trans ?_
   rw [he]
   rfl
 
@@ -146,12 +146,12 @@ theorem zkdxColLater {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
 
 /-- The joint tower's two ORIGINAL later rungs' columns and next roots, over an abstract first
 output `c1` (valid at W2, U at the tail coins, oracle the original W2 commitment of its own
-source), any batch `b2` and the tail coins `coins = idealTowerCoins orig fill1 (astJointTail jd) z`. -/
+source), any batch `b2` and the tail coins `coins = idealTowerCoins orig fill1 (prvJointTail jd) z`. -/
 theorem zkdxColJointLaterCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (jd : JointTowerDraws) (z : (astJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astJointTail jd) z)
+    (jd : JointTowerDraws) (z : (prvJointTail jd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvJointTail jd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jJointW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astJointTail jd) z))
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvJointTail jd) z))
     (H1 : QB L → Dig) (v1 : ℕ → Dig) (b1 : ℕ)
     (hod : c1.oracle = (commitTowerTreeFixedProg L hL cs (.inr .jointW2) jJointW2Shp jJointW2Shp.maskWords
       c1.source coins.firstSwitch.salts).res H1 v1 b1)
@@ -181,7 +181,7 @@ theorem zkdxColJointLaterCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoi
         (zkdxRead (n := jJointW3Shp.pads) (r2.2.1.source.u.drop jJointW3Shp.maskWords)) ∧
       r3.1.nextRoot = (levelsOfV u (jTreeDepth (.inr .jointW4)) (base3 + 6 + 2 * jJointW3Shp.rowVars)).getRoot := by
   dsimp only
-  have ht := ZkSDXSites.zkdxJointTail hL cs (astJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
+  have ht := ZkSDXSites.zkdxJointTail hL cs (prvJointTail jd) z orig fill1 coins hc (.inr .jointW3) (.inr .jointW4)
     c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨hok3, -⟩, -⟩ := ht
@@ -203,10 +203,10 @@ theorem zkdxColJointLaterCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoi
 /-- Every block tower's two ORIGINAL later rungs' columns and next roots, over an abstract first
 output `c1` (any `k`). -/
 theorem zkdxColBlockLaterCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (k : Fin ZK60.J.blocks) (bd : BlkTowerDraws) (z : (astBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astBlkTail bd) z)
+    (k : Fin ZK60.J.blocks) (bd : BlkTowerDraws) (z : (prvBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvBlkTail bd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jBlockW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astBlkTail bd) z))
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvBlkTail bd) z))
     (H1 : QB L → Dig) (v1 : ℕ → Dig) (b1 : ℕ)
     (hod : c1.oracle = (commitTowerTreeFixedProg L hL cs (.inr (.blkW2 k)) jBlockW2Shp jBlockW2Shp.maskWords
       c1.source coins.firstSwitch.salts).res H1 v1 b1)
@@ -236,7 +236,7 @@ theorem zkdxColBlockLaterCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoi
         (zkdxRead (n := jBlockW3Shp.pads) (r2.2.1.source.u.drop jBlockW3Shp.maskWords)) ∧
       r3.1.nextRoot = (levelsOfV u (jTreeDepth (.inr (.blkW4 k))) (base3 + 6 + 2 * jBlockW3Shp.rowVars)).getRoot := by
   dsimp only
-  have ht := ZkSDXSites.zkdxBlockTail hL cs (astBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k))
+  have ht := ZkSDXSites.zkdxBlockTail hL cs (prvBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k))
     (.inr (.blkW4 k)) c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨hok3, -⟩, -⟩ := ht
@@ -315,7 +315,7 @@ theorem zkdx_joint_later_cols (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB 
   have hh := ZkSDXPkt3.zkdxPkt_joint_head B hdom hsh hx0 W v x cs (.inr .jointW2) od coeff target sum eps tr
     H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_joint_installed B hdom hsh hx0 W v x cs)
   dsimp only at hc
   have hod := ZkSDXPkt3.zkdxPkt_joint_oracle hL cs (.inr .jointW2) OutWire.shield3bOutJointGeo
     ⟨towerArrayJoint hR hW hIn hOut cfg dBase x cs, od⟩ coeff
@@ -371,7 +371,7 @@ theorem zkdx_block_later_cols (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB 
   have hh := ZkSDXPkt3.zkdxPkt_block_head B hdom hsh hx0 W v x cs k bga (.inr (.blkW2 k)) coeff target sum eps tr
     H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
   dsimp only at hc
   have hod := ZkSDXPkt3.zkdxPkt_block_oracle hL cs (.inr (.blkW2 k)) ZkSDRead.gB jBlockSrcShp
     (towerArrayBlock hR hW hIn hOut cfg dBase x cs k bga) coeff target sum eps tr

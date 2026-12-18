@@ -5,7 +5,7 @@ the answers, and their `ZkSDJCen.SelOk` from `jAccepts .. v` alone.
 * `tabOf lane df`: the selected private table of lane `lane` in a slot definition (`selectedPrivate lane 0`);
 * `step_rec`, **`step_sel`**: an accepted owned slot step at a selected slot defined its slot on the cursor's history
   and the step's draws (`ZkSD2Def.slotDr`), and the checked table is `tabOf lane` of that definition: the table
-  `checkSelected` checked (`SolB1DSelected.owned_step_selected`: the original `define` at the actual record draws),
+  `checkSelected` checked (`ZkDecSelected.owned_step_selected`: the original `define` at the actual record draws),
   with the record's point and extension challenges at their fixed answer positions;
 * `loopSel P elog lane u β γ α pre b s j`: slot `s + j`'s selection of a loop starting at `b`, read from the answers
   (`ZkSD2Def.loopDf`, `ZkSDSelAcc.selRhoAt` / `selEsAt`); **`loop_selOk`**: every selected slot of an accepted owned
@@ -26,7 +26,7 @@ is the fallback table.
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSD2Def
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSelected
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecSelected
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDSelAcc
 
 set_option autoImplicit false
@@ -131,7 +131,7 @@ theorem step_sel {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) (P : BlockParams) (elog : ℕ
       some p) :
     ∃ df, (atLog P (elog s)).define s (histOf beta gamma alpha cur.recs) (slotDr P u b s) = .ok df ∧
       SelOk (tabOf lane df, selRhoAt (atLog P (elog s)) u b s, selEsAt (atLog P (elog s)) u b s) := by
-  have hS := SolB1DSelected.owned_step_selected hL20 P elog sel D prepared stage beta gamma alpha s active cur lane
+  have hS := ZkDecSelected.owned_step_selected hL20 P elog sel D prepared stage beta gamma alpha s active cur lane
     hsel H u b p h
   dsimp only at hS
   obtain ⟨r, check, pair, next, cs', -, -, ⟨df, hdf, hspr⟩, hok, -, -, happ, -⟩ := hS

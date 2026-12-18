@@ -7,7 +7,7 @@ order, duplicates included). The emitted W2 roots are the original fixed-answer 
 exact public tree offsets. Oracle, shape and source facts are derived internally from the
 accepted stages, the original commit programs and the static sampler invariants.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstBatch
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecFirstBatch
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXPkt3
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXCol1
 
@@ -32,11 +32,11 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (commitTowerTreeFixedProg)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (treePtLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageProg (jBlkFirstGeo blkSrcA blkSrcH jBlkCommitAMProg jBlkDrawHProg
   jBlkCommitAMLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXCol1 (zkdxCol zkdxCols zkdxCol_open zkdxCol_meta zkdxCols_openAt
   zkdxCols_pairOpen zkdxCols_ofFn)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFirstBatch (firstBatch_index_reader firstBatch_block_geometry)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFirstBatch (firstBatch_index_reader firstBatch_block_geometry)
 open private openAt from ZK60Formal.Lib.SegmentRun.JHonest.ProverTower
 open private jointTowerIdxDrawProg_unpack blockTowerIdxDrawProg_unpack
   from ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerDet
@@ -147,7 +147,7 @@ noncomputable def zkdxColH (s : NativeSample) (k : Fin ZK60.J.blocks) (bga : Fp2
     (zkdxRead (n := jBlkFirstGeo.h.pads) ((blkSrcH (s.middle k) bga).u.drop jBlkFirstGeo.uWords))
 
 /-- **All 26 block towers' ORIGINAL paired first columns.** At the SAME original A / M / H prefix
-as `SolB1DFirstBatch.firstBatch_block_draws_prefix` (any config, prior state and base; installed
+as `ZkDecFirstBatch.firstBatch_block_draws_prefix` (any config, prior state and base; installed
 ids `.inr (.blkA k)`, `.inl (.segM (blkSeg k))`, `.inr (.blkH k)`; the ACTUAL static sample), ANY
 first fold state and W2 oracle, the COMPLETE `.1` of the original index/draw stage at
 `blkFirstFold (blkBase k) + 2 gB.k + treePtLen (.inr (.blkW2 k))` is the ordered list over the
@@ -266,26 +266,26 @@ variable {Hdr PB Theta : Type} {L : ℕ} {hL : 2 ^ 20 ≤ L}
 /-- The ACTUAL accepted joint source seal: its source is the sampled native rows, its oracle the
 original head commitment at `jSrcBase`, tree `.inr .jointSrc`, with that commitment's exact root,
 stored levels and the sample's source salts. Derived from the accepted stages. -/
-theorem zkdx_joint_source_meta (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem zkdx_joint_source_meta (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) :
     e.stages.block.1.owner.sourceSeal.source.source =
-        SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs ∧
+        ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs ∧
       e.stages.block.1.owner.sourceSeal.source.oracle.root =
         (levelsOfV (extend (vJ B W v)) (jTreeDepth (.inr .jointSrc)) B1RunProg.jSrcBase).getRoot ∧
       e.stages.block.1.owner.sourceSeal.source.oracle.tree =
         merkleLevelsToArrays (levelsOfV (extend (vJ B W v)) (jTreeDepth (.inr .jointSrc)) B1RunProg.jSrcBase) ∧
       e.stages.block.1.owner.sourceSeal.source.oracle.salts =
-        (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).joint.sourceSalt := by
-  have hs := SolB1DStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase
-    (SolB1DGlobalParts.asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e.stages he.1
+        (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).joint.sourceSalt := by
+  have hs := ZkDecStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase
+    (ZkDecGlobalParts.asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e.stages he.1
   dsimp only at hs
   rw [hs]
-  dsimp only [SolB1DRunCuts.headAt]
+  dsimp only [ZkDecRunCuts.headAt]
   have hm := zkdxCol_meta hL cs (.inr .jointSrc) OutWire.shield3bOutJointGeo.src
     OutWire.shield3bOutJointGeo.src.maskWords
-    (SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs)
-    (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).joint.sourceSalt
+    (ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs)
+    (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).joint.sourceSalt
     (fun _ => zeroDig) (extend (vJ B W v)) B1RunProg.jSrcBase
   exact ⟨rfl, hm.2.1, hm.2.2.1, hm.2.2.2⟩
 
@@ -295,15 +295,15 @@ original index/draw stage at `jointFirstFold jointBase + 2 gJ.rowVars + treePtLe
 (zero H, the public readout `u`) is the restorer list over the CURRENT `jd.first.s` positions at the
 accepted source's native readings, the original head tree at `jSrcBase` and the sample's source
 salts. No caller premise beyond the accepted run. -/
-theorem zkdx_joint_first_cols (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem zkdx_joint_first_cols (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) (st : RoundState) (odW2 : OracleData) :
     ((B1TowerJnt.jointTowerIdxDrawProg L hL OutWire.shield3bOutJointGeo e.stages.block.1.owner.sourceSeal.source
         st odW2).res (fun _ => zeroDig) (extend (vJ B W v))
         (ZkSDRead.jointFirstFold ZkSDRead.jointBase + 2 * ZkSDRead.gJ.rowVars + treePtLen (.inr .jointW2))).1 =
       zkdxCols OutWire.shield3bOutJointGeo.src OutWire.shield3bOutJointGeo.src.maskWords
         (merkleLevelsToArrays (levelsOfV (extend (vJ B W v)) (jTreeDepth (.inr .jointSrc)) B1RunProg.jSrcBase))
-        (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).joint.sourceSalt
+        (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).joint.sourceSalt
         (fun t : Fin ZK60.J.sourceRung.checks => (((towSideAt B hdom hsh hx0).jdOf W v).first.s t).val)
         (towerRowsMatrix OutWire.shield3bOutJointGeo.src.rows OutWire.shield3bOutJointGeo.src.width
           e.stages.block.1.owner.sourceSeal.source.source.data)
@@ -313,14 +313,14 @@ theorem zkdx_joint_first_cols (e : SolB1DGlobalParts.Ends)
           (e.stages.block.1.owner.sourceSeal.source.source.u.take OutWire.shield3bOutJointGeo.src.maskWords))
         (zkdxRead (n := OutWire.shield3bOutJointGeo.src.pads)
           (e.stages.block.1.owner.sourceSeal.source.source.u.drop OutWire.shield3bOutJointGeo.src.maskWords)) := by
-  have hs := SolB1DStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase
-    (SolB1DGlobalParts.asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e.stages he.1
+  have hs := ZkDecStageSource.stageSource_joint hL R hR hW hIn hOut cfg hdom hsh dBase
+    (ZkDecGlobalParts.asAdm y) cs (fun _ => zeroDig) (extend (vJ B W v)) e.stages he.1
   dsimp only at hs
   rw [hs]
   generalize hid : (B1TowerJnt.jointTowerIdxDrawProg L hL OutWire.shield3bOutJointGeo
-      ⟨SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs,
-        (SolB1DRunCuts.headAt hL cfg hdom hsh cs (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs)
-          (B1RunProg.verdictOf (SolB1DGlobalParts.asAdm y)) (fun _ => zeroDig) (extend (vJ B W v))).source⟩
+      ⟨ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs,
+        (ZkDecRunCuts.headAt hL cfg hdom hsh cs (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs)
+          (B1RunProg.verdictOf (ZkDecGlobalParts.asAdm y)) (fun _ => zeroDig) (extend (vJ B W v))).source⟩
       st odW2).res (fun _ => zeroDig) (extend (vJ B W v))
       (ZkSDRead.jointFirstFold ZkSDRead.jointBase + 2 * ZkSDRead.gJ.rowVars + treePtLen (.inr .jointW2)) = out
   rcases out with ⟨cols, dr⟩
@@ -334,30 +334,30 @@ theorem zkdx_joint_first_cols (e : SolB1DGlobalParts.Ends)
     ZkSDRead.gJ.checks ZkSDRead.gJ.codeLog
   dsimp only at hf
   have hop := zkdxCols_openAt
-    ⟨SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs,
-      (SolB1DRunCuts.headAt hL cfg hdom hsh cs (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs)
-        (B1RunProg.verdictOf (SolB1DGlobalParts.asAdm y)) (fun _ => zeroDig) (extend (vJ B W v))).source⟩
+    ⟨ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs,
+      (ZkDecRunCuts.headAt hL cfg hdom hsh cs (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs)
+        (B1RunProg.verdictOf (ZkDecGlobalParts.asAdm y)) (fun _ => zeroDig) (extend (vJ B W v))).source⟩
     (fun p => zkdxCol OutWire.shield3bOutJointGeo.src OutWire.shield3bOutJointGeo.src.maskWords
       (merkleLevelsToArrays (levelsOfV (extend (vJ B W v)) (jTreeDepth (.inr .jointSrc)) B1RunProg.jSrcBase))
-      (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).joint.sourceSalt p
+      (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).joint.sourceSalt p
       (towerRowsMatrix OutWire.shield3bOutJointGeo.src.rows OutWire.shield3bOutJointGeo.src.width
-        (SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).data)
+        (ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).data)
       (towerRowsMatrix OutWire.shield3bOutJointGeo.src.rows OutWire.shield3bOutJointGeo.src.pads
-        (SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).pads)
+        (ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).pads)
       (zkdxRead (n := OutWire.shield3bOutJointGeo.src.maskWords)
-        ((SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).u.take
+        ((ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).u.take
           OutWire.shield3bOutJointGeo.src.maskWords))
       (zkdxRead (n := OutWire.shield3bOutJointGeo.src.pads)
-        ((SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).u.drop
+        ((ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).u.drop
           OutWire.shield3bOutJointGeo.src.maskWords)))
     (ZkSDRead.idxAt (extend (vJ B W v)) (ZkSDRead.jointIdxPos ZkSDRead.jointBase) ZkSDRead.gJ.checks
       ZkSDRead.gJ.domain) (fun p hp => by
-      dsimp only [SolB1DRunCuts.headAt]
+      dsimp only [ZkDecRunCuts.headAt]
       exact zkdxCol_open hL cs (.inr .jointSrc) OutWire.shield3bOutJointGeo.src
         OutWire.shield3bOutJointGeo.src.maskWords
-        (SolB1DTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs)
+        (ZkDecTowerArrays.towerArrayJoint hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs)
         _ (fun _ => zeroDig) (extend (vJ B W v)) B1RunProg.jSrcBase rfl
-        (SolB1DTowerArrays.towerArray_joint_valid hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs)
+        (ZkDecTowerArrays.towerArray_joint_valid hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs)
         (fun _ => by decide) p (hf.2.1 p hp))
   dsimp only
   rw [hcols, hop, Option.getD_some, ZkSDTowAt.towSideAt_jdOf,

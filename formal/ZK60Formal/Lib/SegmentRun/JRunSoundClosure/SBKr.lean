@@ -3,7 +3,7 @@ Profile J v2 (D109), lane J7b, the block side of the later windows at the SUV se
 windows' first-rung reader parameters fixed at S** (`SBKs.csLS`'s `xF`, `J0`, `a₃F`, `labF`, `nttLog`, `s`, `mw`,
 `tsL`), and `hTl`, `hcLaterF` at them.
 
-The block's later chain is read off the pass's full recorded tower of block `k` (`SolLatHeadsS.laterHeads`): the
+The block's later chain is read off the pass's full recorded tower of block `k` (`LatHeadsS.laterHeads`): the
 tower header (`9` absorbs, the first under `b6b-native-rung-parent`), the first rung's head rounds (from position
 `10`), its BAT, then W2, W3 and BASE. The bind's draws are made on the block's outer transcript, so the header carries
 no bind round, and the first rung's claim terms are read from the LOG (ruling (b) on FINDING J7b-hR1, at the block:
@@ -205,10 +205,10 @@ theorem hTl_B (qa : ℕ) (A : AdvS Hdr Lq) (hqa : 1 ≤ qa) (hqa' : qa < 2 ^ 100
     WinOK (BatOkS.fSF Lq hL20 R cfg hdom h64 sJ0) (BatOkS.stpSF Lq R cfg)
       (BatGTL.wLS Lq R cfg sJ0 o0 (csLB Lq hL20 cfg hdom h64 U hbij sJ0 b0 o0 s0 hR A)
         (skLB Lq hL20 cfg hdom h64 U hbij sJ0 b0 o0 s0 hR A) k)
-      ((ConstJ.capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap () :=
+      ((ConstJ.capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap () :=
   SBKs.hTl_S Lq hL20 cfg hdom h64 U hbij hK sJ0 b0 o0 s0 hR (xFB cfg) (J0B Lq cfg U hbij sJ0) (a₃FB cfg sJ0)
     (labFB cfg) nttB (sB cfg sJ0) (mwB cfg sJ0) (tsLB Lq hL20 cfg hdom h64 U hbij sJ0 b0 o0 s0 hR) 9
-    (by unfold SolLatHeadsS.a2; omega)
+    (by unfold LatHeadsS.a2; omega)
     (fun A' k' => SBRdB.blockTs_frozen U hbij (JkS Lq hL20 R cfg hdom h64 U hbij sJ0 (SBHs2.d0F b0) o0 s0 A' hR k')
       _ _ _ _ _ _ _ _ _ (SBKw.WfL cfg) (fun _ => false) (KsT cfg.key cfg.P₀.blockKey)
       (stT cfg.key cfg.domain (hL_of_domS hdom hL20) cfg.P₀.blockKey h64)

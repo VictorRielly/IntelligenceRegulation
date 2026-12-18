@@ -3,7 +3,7 @@ Later tower rungs at fixed answers: the ORIGINAL later-rung program's emitted Fo
 and its outgoing batch weights in closed form, for any committed input at an installed fold
 shape whose oracle opens at every drawn index.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DFirstFold
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecFirstFold
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXSites
 
 set_option autoImplicit false
@@ -28,9 +28,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape
   (commitTowerTreeFixedProg_ptLen chIdxFixedProg_ptLen drawsFixedProg_ptLen decodeChIdx_lt physicalRows_length)
 open ZK60.Lib.SegmentRun.JPrivacy.B1PackRes (foldRoundsFixedProg_ptLen)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (treePtLen laterRungFixedProg decodeChIdx_length)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsShapes towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerProg (towerProgRho towerProgPoints)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFirstFold (firstFoldModel firstFold_packet)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsShapes towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerProg (towerProgRho towerProgPoints)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFirstFold (firstFoldModel firstFold_packet)
 open private trAbsOpsFixedProg_pad_ptLen from ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerShape
 open private openAt from ZK60Formal.Lib.SegmentRun.JHonest.ProverTower
 
@@ -57,7 +57,7 @@ theorem zkdxPkt_fold {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
     (H : QB L → Dig) (v : ℕ → Dig) (base : ℕ) :
     ((laterRungFixedProg L hL cs tk nttLog ⟨s,next⟩ tid data batch coins).res H v base).1.fold =
       firstFoldModel C D ((challengeFp2Of (v (base + 5))).toK shdP_U) (towerProgRho v (base + 6)) U := by
-  have h := SolB1DTowerProg.towerProg_later_fold hL cs tk nttLog ⟨s,next⟩ tid data batch coins H v base
+  have h := ZkDecTowerProg.towerProg_later_fold hL cs tk nttLog ⟨s,next⟩ tid data batch coins H v base
   dsimp only at h
   rw [h, hu, B1PackRes.trChallengeFp2Keyed_res]
   exact firstFold_packet hL tk s hs batch.weights data.source.data data.source.pads hc hd C D hC hD U _ _ _
@@ -281,10 +281,10 @@ theorem zkdxPkt_out {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ r
   obtain ⟨sum, tr, rowW, t3, tg, h⟩ := zkdxPkt_out_res hL cs tk nttLog ⟨s,next⟩ tid data batch coins H v base
   dsimp only at h
   rw [h]
-  have hcar := (SolB1DTowerProg.towerProg_carry_installed hL tk s hs batch.weights data.source.data
+  have hcar := (ZkDecTowerProg.towerProg_carry_installed hL tk s hs batch.weights data.source.data
     data.source.pads (data.source.u.take s.maskWords) hc hd hp (challengeFp2Of (v (base + 5))) sum tr
     H v (base + 6)).1
-  have hpt := SolB1DTowerProg.towerProg_points hL tk s.rowVars (data.source.u.take s.maskWords)
+  have hpt := ZkDecTowerProg.towerProg_points hL tk s.rowVars (data.source.u.take s.maskWords)
     (challengeFp2Of (v (base + 5))) H v s.rowVars
     ⟨[], sum, tr, padded s batch.weights, padded s data.source.data,
       data.source.pads ++ List.replicate ((2 ^ s.rowVars - s.rows) * s.pads) Fp2.zero⟩ (base + 6)
@@ -319,15 +319,15 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   premises gens := gens = [(5, Fp2.zero, Fp2.zero)]
   honestAccepts gens :=
     ((drawsFixedProg (2 ^ 20) le_rfl .jointOpen 1 ⟨zeroDig, 0, none⟩ (ascii "b6b-later-bat-weights")
-      (by decide +kernel) Fp2.zero gens).res (fun _ => zeroDig) (fun _ => SolB1DFixedDraws.fixtureOne) 0).2.2.1 =
+      (by decide +kernel) Fp2.zero gens).res (fun _ => zeroDig) (fun _ => ZkDecFixedDraws.fixtureOne) 0).2.2.1 =
       [(5, Fp2.one, Fp2.one)]
 
 theorem zkdxPkt_nv_res (g : ℕ) :
     ((drawsFixedProg (2 ^ 20) le_rfl .jointOpen 1 ⟨zeroDig, 0, none⟩ (ascii "b6b-later-bat-weights")
       (by decide +kernel) Fp2.zero [(g, Fp2.zero, Fp2.zero)]).res (fun _ => zeroDig)
-        (fun _ => SolB1DFixedDraws.fixtureOne) 0).2.2.1 = [(g, Fp2.one, Fp2.one)] := by
+        (fun _ => ZkDecFixedDraws.fixtureOne) 0).2.2.1 = [(g, Fp2.one, Fp2.one)] := by
   rw [(zkdxPkt_draws le_rfl .jointOpen 1 _ _ _ Fp2.zero [(g, Fp2.zero, Fp2.zero)] rfl _ _ 0).2]
-  rw [List.ofFn_succ, List.ofFn_zero, SolB1DFixedDraws.fixture_one_decode]
+  rw [List.ofFn_succ, List.ofFn_zero, ZkDecFixedDraws.fixture_one_decode]
   rfl
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=

@@ -41,12 +41,12 @@ open OwnedSchedule (SlotCursor)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageOps (encodeBlockJPure packMaskPure)
 open ZK60.Lib.SegmentRun.JPrivacy.B1StageProg hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (mkStartState jInBase jBlkBase)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DStageCuts hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecStageCuts hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JBlkFirstRung JBlkTailChain)
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins JTreeId jTreeDepth)
 open ZK60.Lib.SegmentRun.JPrivacy.QLTopB (cBlkP)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DSourceRun (sourceCustody)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DFramePublic (frameContext contextAt publicContext)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecSourceRun (sourceCustody)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecFramePublic (frameContext contextAt publicContext)
 open ZK60.Lib.SegmentRun.JPrivacy.B1ShapeIndep (jInOpenBase)
 open ZK60.J.Blk (JFrame jValidates jLimit)
 open ZK60.Lib.SegmentRun.JHonest.BlockWire (blockTowerCap)
@@ -168,9 +168,9 @@ theorem cc_step {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB
     (hI : ccInv s.prepared u k.val bf prev)
     (h : ((jBlkFixedProg L hL cs C bad s k act bf prev).res H u (jBlkBase + jBlkLen * k.val)).1 = some q) :
     ccInv s.prepared u (k.val + 1) q.1 q.2.2 := by
-  refine ⟨SolB1DSourceRun.block_stage_source hL cs C bad hStg s k act bf prev H u _ q hI.1 h,
-    (SolB1DFramePublic.block_stage_context hL cs C bad hStg s k act bf prev H u _ q h).trans hI.2.1,?_⟩
-  rw [SolB1DFramePublic.block_stage_tag hL cs C bad hStg s k act bf prev H u _ q h,cc_in_tag_succ]
+  refine ⟨ZkDecSourceRun.block_stage_source hL cs C bad hStg s k act bf prev H u _ q hI.1 h,
+    (ZkDecFramePublic.block_stage_context hL cs C bad hStg s k act bf prev H u _ q h).trans hI.2.1,?_⟩
+  rw [ZkDecFramePublic.block_stage_tag hL cs C bad hStg s k act bf prev H u _ q h,cc_in_tag_succ]
   apply congrArg (posTagOfVJ u)
   rw [Nat.mul_succ]
   omega
@@ -192,10 +192,10 @@ theorem cc_input_tag {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ 
   change (jIncAssemble C before c.bind.2 c.bind.1 e.tag c.slots.2.1 c.slots.2.2.1 e.mah.1 e.token.1 e.token.2).1 =
     some p at h
   rw [hs] at h
-  have ho := SolB1DFramePublic.input_assemble_context C before c.bind.2 c.bind.1 e.tag c.slots.2.1 sps e.cur
+  have ho := ZkDecFramePublic.input_assemble_context C before c.bind.2 c.bind.1 e.tag c.slots.2.1 sps e.cur
     e.mah.1 e.token.1 e.token.2 p h
   rw [ho.2]
-  exact SolB1DFramePublic.input_end_tag hL C s before tok c.am.1 c.slots.1 c.am.2.1 c.am.2.2.1 c.slots.2.1
+  exact ZkDecFramePublic.input_end_tag hL C s before tok c.am.1 c.slots.1 c.am.2.1 c.am.2.2.1 c.slots.2.1
     c.slots.2.2.1 c.slots.2.2.2 H u (inputEndBase base)
 
 /-! ## 4. The actual whole-stage run -/
@@ -207,7 +207,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic dInstStatic verdictOf)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun (shieldConfigR)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Stages StagesOk)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Stages StagesOk)
 
 /-- **Combined chain at the actual run.** From the original whole-stage success alone, the input
 stage's output satisfies ALL THREE facts at index 0 (fresh-state custody, `head_public_context`,
@@ -231,15 +231,15 @@ theorem cc_stages {Hdr PB Theta : Type} {L : ℕ} (hL : 2 ^ 20 ≤ L)
         ((jBlkFixedProg L hL cs C (LeafRuleRunC.shieldBad (dInstStatic cfg (verdictOf x))) s k act before ws).res
           H u (jBlkBase + jBlkLen * k.val)).1 = some q ∧ d.block.2.1[k.val]? = some q.2.1 := by
   intro s C
-  let h := SolB1DRunCuts.headAt hL cfg hdom hsh cs s (verdictOf x) H u
+  let h := ZkDecRunCuts.headAt hL cfg hdom hsh cs s (verdictOf x) H u
   have hInStg := B1StageRunIn.shieldConfigR_inc_stgSame (dInstStatic cfg (verdictOf x))
   have hBlkStg := B1StageRunIn.shieldConfigR_blk_stgSame (dInstStatic cfg (verdictOf x))
-  have hstart := SolB1DSourceRun.start_source_custody s h.header h.source
-  have hi := SolB1DSourceRun.input_stage_source hL cs C hInStg s h.token true
+  have hstart := ZkDecSourceRun.start_source_custody s h.header h.source
+  have hi := ZkDecSourceRun.input_stage_source hL cs C hInStg s h.token true
     (mkStartState s h.header h.source) H u jInBase d.input hstart hd.1
-  have hc := (SolB1DFramePublic.input_stage_context hL cs C hInStg s h.token true
+  have hc := (ZkDecFramePublic.input_stage_context hL cs C hInStg s h.token true
     (mkStartState s h.header h.source) H u jInBase d.input hd.1).trans
-    (SolB1DFramePublic.head_public_context hL cfg hdom hsh cs s (verdictOf x) H u)
+    (ZkDecFramePublic.head_public_context hL cfg hdom hsh cs s (verdictOf x) H u)
   have ht := cc_input_tag hL cs C hInStg s h.token true (mkStartState s h.header h.source) H u jInBase d.input hd.1
   rw [inputEndBase_global] at ht
   have hI0 : ccInv s.prepared u 0 d.input.1 d.input.2.2 := ⟨hi,hc,ht.trans (cc_in_tag_zero u).symm⟩
@@ -335,9 +335,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge (AdmissibleFor)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (goodAt)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofRetainedL1)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofRetainedL1)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2BlkG (blkSeg)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (astQs)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (prvQs)
 
 section Control
 
@@ -354,7 +354,7 @@ variable {Hdr PB Theta : Type} {L : ℕ} {hL : 2 ^ 20 ≤ L}
 `ccInTag u k` by ANY other word changes or refuses the ORIGINAL encoder's bytes. -/
 def ccStartControl : Prop :=
   ∀ (x1 : proofRetainedL1 B hdom hsh hx0 W v) (k : Fin blocks)
-    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (astQs (blkSeg k))) (b et : Dig)
+    (x2 : SegL2View GF shdP_K (shdP_L2Spec (blkSeg k)) (prvQs (blkSeg k))) (b et : Dig)
     (tow bytes : List UInt8) (ws' : Dig),
     ws' ≠ ccInTag (extend (vJ B W v)) k.val →
     ZkSDXMF1.mfBlockGet B hdom hsh hx0 W v vd x1 k x2 b (ccInTag (extend (vJ B W v)) k.val) et tow = .ok bytes →
@@ -370,7 +370,7 @@ end Control
 open ZK60.Lib.SegmentRun.JHonest.AdmTokSJ
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Inst (jDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSNVAcc (admX admDom admSh)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DGlobalParts (Ends EndsOk asAdm)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecGlobalParts (Ends EndsOk asAdm)
 
 /-- REAL accepting deployed vectors: one `Ends` whose original stages satisfy the combined chain
 statement (`ccStagesOk`: ONE witness per block with custody, public context and public incoming tag),
@@ -397,7 +397,7 @@ theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
   intro dBase rJ tJ rB tB B W
   obtain ⟨v, ha, _⟩ := ZkSNVGood.exists_goodBranches_adm dBase rJ tJ rB tB B ⟨admX⟩ W
   refine ⟨v, ha, fun vd y cs => ⟨?_, cc_start_control B admDom admSh ⟨admX⟩ W v vd⟩⟩
-  obtain ⟨e, he, _⟩ := SolB1DClaimsPin.claimsPin_ready B admDom admSh ⟨admX⟩ CompleteSVJ.jConfigPinsS_adm W v vd
+  obtain ⟨e, he, _⟩ := ZkDecClaimsPin.claimsPin_ready B admDom admSh ⟨admX⟩ CompleteSVJ.jConfigPinsS_adm W v vd
     ha y cs
   exact ⟨e, he, cc_stages_ok le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid
     admRunS_outValid (jDeployedConfigS admRunS) admDom admSh dBase (asAdm y) cs (fun _ => zeroDig)

@@ -12,7 +12,7 @@ reduction lane's `RedK11.ks11`).
   - `hroot`, `hTwL`, `hTwF` = `BatTfG.hroot_SG`, `hTwL_SG`, `hTwF_SG`.
   The binder `OR` of `ks11` is gone; new binders in its place: the census lane's `.later` facts `hskL` (one skeleton
   for every block), `hpotL` (its potential within `budB .later · uJ`) and `hTl` (block `k`'s `.later` window
-  `BatGTL.wLS csL skL` is `WinOK` at `capB .later · uJ`, heads bound `SolLatHeadsS.itemCap`), the same three as in
+  `BatGTL.wLS csL skL` is `WinOK` at `capB .later · uJ`, heads bound `LatHeadsS.itemCap`), the same three as in
   `BatOV.ksJ7V` / `BatOVF.ksJ7W`.
 
 No premise carries a conclusion. No probability bound; the constant does not move (`εJ_d111`).
@@ -107,7 +107,7 @@ noncomputable def ksJ7WK :=
     (hTl : ∀ (qa : ℕ) (A : AdvS Hdr Lq) (h1 : 1 ≤ qa) (hqa : qa < 2 ^ 100) (hA0 : A.Bounded qa) (k : Fin blocks),
       WinOK (BatOkS.fSF Lq hL20 R cfg hdom h64 sJ0) (BatOkS.stpSF Lq R cfg)
         (BatGTL.wLS Lq R cfg sJ0 o0 (csL qa A h1 hqa hA0) (skL qa A h1 hqa hA0) k)
-        ((ConstJ.capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap ())
+        ((ConstJ.capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap ())
     (hB hBi : ∀ (qa : ℕ) (A : AdvS Hdr Lq) (_ : 1 ≤ qa) (_ : qa < 2 ^ 100) (_ : A.Bounded qa), _)
     (hcLaterF hcMF hcScF hcRelF hcLkF :
       ∀ (qa : ℕ) (A : AdvS Hdr Lq) (_ : 1 ≤ qa) (_ : qa < 2 ^ 100) (_ : A.Bounded qa), _) =>

@@ -3,10 +3,10 @@ Route (b1), piece [D]: the tower side of the piece-[D] input `ZkSAsm.DPartA`, at
 
 * `TowSide Vs Dts`: the draw readers `jdOf` / `bdOf` (answer vector to the parameter library's joint and block draw
   records) and, at every answer vector and every verdict, the joint census and the 26 block censuses at the library's
-  rungs (`AstParams.astJointRung (jdOf W v)` etc.).
-* **`TowSide.D1`**: with any endpoint family it gives `JNativeL1DataB (Dts verdict) E ks (astJointRung (jdOf W v))
-  (astJointTail (jdOf W v)) (fun k => astBlkRung (bdOf W v k)) (fun k => astBlkTail (bdOf W v k))` at every `W`, `v`,
-  `verdict` (`ZkSDTow.TowData.ofAst` joined by `withEp`); `TowSide.D1_view` (rfl).
+  rungs (`PrvParams.prvJointRung (jdOf W v)` etc.).
+* **`TowSide.D1`**: with any endpoint family it gives `JNativeL1DataB (Dts verdict) E ks (prvJointRung (jdOf W v))
+  (prvJointTail (jdOf W v)) (fun k => prvBlkRung (bdOf W v k)) (fun k => prvBlkTail (bdOf W v k))` at every `W`, `v`,
+  `verdict` (`ZkSDTow.TowData.ofPrv` joined by `withEp`); `TowSide.D1_view` (rfl).
 * `TowSide.idle`: the tower side with idle censuses at any draw readers (every `v`, every verdict, also verdicts with
   no admissible input).
 * **`dPartA_of`**: a tower side, the host draw reader, an endpoint family, `D2`, `build` and `hdecomp_some` (typed at
@@ -59,7 +59,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.B1Witness hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1DepFS hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1HidJoint hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams hiding nonVacuitySpec nonVacuity
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams hiding nonVacuitySpec nonVacuity
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAWit (JDeployedB1WitnessSA)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA bPartA)
@@ -79,9 +79,9 @@ structure TowSide (Vs : Unit → Type) (Dts : ℕ → Type) where
   jdOf : (W : Unit) → Vs W → JointTowerDraws
   bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws
   J : (W : Unit) → (v : Vs W) → (verdict : ℕ) →
-    JointCensus (Dts verdict) (astJointRung (jdOf W v)) (astJointTail (jdOf W v))
+    JointCensus (Dts verdict) (prvJointRung (jdOf W v)) (prvJointTail (jdOf W v))
   Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-    BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k))
+    BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k))
 
 section Side
 
@@ -91,18 +91,18 @@ variable {Vs : Unit → Type} {Dts : ℕ → Type}
 noncomputable def TowSide.D1 {E : JEndpointPcsSpec} {ks : JEndpointPcsOpenK} (S : TowSide Vs Dts)
     (ep : (W : Unit) → Vs W → (verdict : ℕ) → JEndpointPcsData (Dts verdict) E ks)
     (W : Unit) (v : Vs W) (verdict : ℕ) :
-    JNativeL1DataB (Dts verdict) E ks (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-      (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k)) :=
-  (TowData.ofAst (S.jdOf W v) (S.bdOf W v) (S.J W v verdict) (S.Bk W v verdict)).withEp (ep W v verdict)
+    JNativeL1DataB (Dts verdict) E ks (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+      (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k)) :=
+  (TowData.ofPrv (S.jdOf W v) (S.bdOf W v) (S.J W v verdict) (S.Bk W v verdict)).withEp (ep W v verdict)
 
 theorem TowSide.D1_view {E : JEndpointPcsSpec} {ks : JEndpointPcsOpenK} (S : TowSide Vs Dts)
     (ep : (W : Unit) → Vs W → (verdict : ℕ) → JEndpointPcsData (Dts verdict) E ks)
     (W : Unit) (v : Vs W) (verdict : ℕ) (d : Dts verdict)
-    (ω : JNativeL1Coins E (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-      (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k))) :
+    (ω : JNativeL1Coins E (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+      (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k))) :
     (S.D1 ep W v verdict).view d ω =
       ((ep W v verdict).view d ω.1,
-        (TowData.ofAst (S.jdOf W v) (S.bdOf W v) (S.J W v verdict) (S.Bk W v verdict)).view d ω) := rfl
+        (TowData.ofPrv (S.jdOf W v) (S.bdOf W v) (S.J W v verdict) (S.Bk W v verdict)).view d ω) := rfl
 
 theorem TowSide.D1_cosetHb {E : JEndpointPcsSpec} {ks : JEndpointPcsOpenK} (S : TowSide Vs Dts)
     (ep : (W : Unit) → Vs W → (verdict : ℕ) → JEndpointPcsData (Dts verdict) E ks)
@@ -133,29 +133,29 @@ noncomputable def dPartA_of
     (S : TowSide (fun W => Fin (B.FM W).k → Dig) (AdmissibleFor R))
     (hdOf : (W : Unit) → (Fin (B.FM W).k → Dig) → HostDraws)
     (ep : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-      JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs)
+      JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs)
     (D2 : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) → (s : Fin 28) →
       ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
-        (JNativeL1Coins jInstalledEpSpec (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-          (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k)))
-        (JNativeL1View jInstalledEpSpec astKs (astJointRung (S.jdOf W v)) (fun k => astBlkRung (S.bdOf W v k)))
-        (S.D1 ep W v verdict).view (shdSegKind s) (shdSegHosts (astHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
-        (shdP_L2Spec s) (astQs s))
+        (JNativeL1Coins jInstalledEpSpec (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+          (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k)))
+        (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (S.jdOf W v)) (fun k => prvBlkRung (S.bdOf W v k)))
+        (S.D1 ep W v verdict).view (shdSegKind s) (shdSegHosts (prvHostCoeffs (hdOf W v)) s) shdP_U (7 : GF)
+        (shdP_L2Spec s) (prvQs s))
     (build : (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung (S.jdOf W v)) (fun k => astBlkRung (S.bdOf W v k)) ×
-        ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (astQs s))) × JTowerSaltCoins →
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung (S.jdOf W v)) (fun k => prvBlkRung (S.bdOf W v k)) ×
+        ((s : Fin 28) → SegL2View GF shdP_K (shdP_L2Spec s) (prvQs s))) × JTowerSaltCoins →
       Option (ClsStmt Hdr) × Except Unit JFrames)
     (hdecomp_some : ∀ W v verdict (x : JAdmInput R) (hx : classifySpecP R x.1 = some verdict)
         (cs : JFullSaltedCoins rJ tJ rB tB),
       (B.FM W).out x cs v =
         build W v verdict
           (((S.D1 ep W v verdict).view ⟨x.1, hx⟩
-              (jL1CoinsEquiv (astJoint_coins_eq rJ (astJointRung (S.jdOf W v)) tJ (astJointTail (S.jdOf W v)))
-                (fun k => astBlk_coins_eq (rB k) (astBlkRung (S.bdOf W v k)) (tB k) (astBlkTail (S.bdOf W v k)))
+              (jL1CoinsEquiv (prvJoint_coins_eq rJ (prvJointRung (S.jdOf W v)) tJ (prvJointTail (S.jdOf W v)))
+                (fun k => prvBlk_coins_eq (rB k) (prvBlkRung (S.bdOf W v k)) (tB k) (prvBlkTail (S.bdOf W v k)))
                 cs.1.1),
             fun s => (D2 W v verdict s).view ⟨x.1, hx⟩
-              (jL1CoinsEquiv (astJoint_coins_eq rJ (astJointRung (S.jdOf W v)) tJ (astJointTail (S.jdOf W v)))
-                (fun k => astBlk_coins_eq (rB k) (astBlkRung (S.bdOf W v k)) (tB k) (astBlkTail (S.bdOf W v k)))
+              (jL1CoinsEquiv (prvJoint_coins_eq rJ (prvJointRung (S.jdOf W v)) tJ (prvJointTail (S.jdOf W v)))
+                (fun k => prvBlk_coins_eq (rB k) (prvBlkRung (S.bdOf W v k)) (tB k) (prvBlkTail (S.bdOf W v k)))
                 cs.1.1) (cs.1.2 s)),
            cs.2)) :
     DPartA Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB B where
@@ -181,20 +181,20 @@ noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
     (zkdFixSide.J () v verdict).batWJ = 0 ∧ zkdFixSide.jdOf () v = zkdFixJ
   honestAccepts _ :=
     ((PMF.uniformOfFintype ((Fin pairFillerCount → GF) ×
-        ((Fin sites → GF × GF) × (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).Coins))).map
+        ((Fin sites → GF × GF) × (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).Coins))).map
         (fun z => (z.1,
           (execTerminals shdP_U ((zkdFixSide.J () true 0).tsJ false) z.2.1,
-            (z.2.2.1.2, (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).view
+            (z.2.2.1.2, (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).view
               (liftB ((zkdFixSide.J () true 0).buildJ false z.2.1 z.1))
-              (padsCoinsVia basePad (astJointRung zkdFixJ) (astJointTail zkdFixJ) z.2.2)))))
+              (padsCoinsVia basePad (prvJointRung zkdFixJ) (prvJointTail zkdFixJ) z.2.2)))))
       = (PMF.uniformOfFintype ((Fin pairFillerCount → GF) ×
-        ((Fin sites → GF × GF) × (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).Coins))).map
+        ((Fin sites → GF × GF) × (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).Coins))).map
         (fun z => (z.1,
           (execTerminals shdP_U ((zkdFixSide.J () true 0).tsJ true) z.2.1,
-            (z.2.2.1.2, (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).view
+            (z.2.2.1.2, (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).view
               (liftB ((zkdFixSide.J () true 0).buildJ true z.2.1 z.1))
-              (padsCoinsVia basePad (astJointRung zkdFixJ) (astJointTail zkdFixJ) z.2.2)))))) ∧
-    ∀ fB : OneBlkSourceFill, ¬ ((ChainAt.cons (astBlkRung zkdFixB) (astBlkTail zkdFixB)).claim
+              (padsCoinsVia basePad (prvJointRung zkdFixJ) (prvJointTail zkdFixJ) z.2.2)))))) ∧
+    ∀ fB : OneBlkSourceFill, ¬ ((ChainAt.cons (prvBlkRung zkdFixB) (prvBlkTail zkdFixB)).claim
       (liftB ((fun (_ : Bool) (_ : Fin blkTowerSites → GF × GF)
         (_ : OneBlkSourceFill) (_ : Fin firstRungV2.foldShape.r) (_ : Fin firstRungV2.foldShape.n) => (0 : GF))
         true 0 fB)) =
@@ -203,8 +203,8 @@ noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨(), fun _ _ => ⟨rfl, rfl⟩,
-    (TowData.ofAst zkdFixJ (fun _ => zkdFixB) (zkdFixSide.J () true 0) (zkdFixSide.Bk () true 0)).joint_law_eq
+    (TowData.ofPrv zkdFixJ (fun _ => zkdFixB) (zkdFixSide.J () true 0) (zkdFixSide.Bk () true 0)).joint_law_eq
       false true,
-    fun fB => bad_census_fails (astBlkRung zkdFixB) (astBlkTail zkdFixB) fB⟩
+    fun fB => bad_census_fails (prvBlkRung zkdFixB) (prvBlkTail zkdFixB) fB⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.ZkSDAsm

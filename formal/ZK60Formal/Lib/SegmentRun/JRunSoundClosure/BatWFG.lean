@@ -75,7 +75,7 @@ variable {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (R : ClassifyRunPu
     OutS) → Fin blocks → JBW8 → Wins Unit JRootT (ItF (fun _ => false) (KsT cfg.key cfg.P₀.blockKey) Lq) (QB Lq) Dig
     OutS)
   (hTl : ∀ k, WinOK (fSF Lq hL20 R cfg hdom h64 sJ0) (stpSF Lq R cfg) (BatGTL.wLS Lq R cfg sJ0 o0 csL skL k)
-    ((capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap ())
+    ((capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap ())
   (hhf : ∀ s : ClsStmt Hdr, 64 + ((cfg.hw s.hdr).shape.length + (cfg.hw s.hdr).params.length
     + (cfg.hw s.hdr).chunk.length + 84) ≤ Lq)
   (sHK : JBW8 → Fin blocks → ℕ)

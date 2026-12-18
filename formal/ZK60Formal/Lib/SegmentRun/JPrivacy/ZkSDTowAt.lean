@@ -45,7 +45,7 @@ open ZK60.Lib.SegmentRun.JHonest
 open ZK60.Lib.SegmentRun.JPrivacy.ShieldProtocolBridge (AdmissibleFor)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JBlkFirstRung JBlkTailChain)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (BlkTowerDraws astBlkRung astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (BlkTowerDraws prvBlkRung prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.B1ShapeIndep (jAccepts)
 open ZK60.Lib.SegmentRun.JPrivacy.Schedule (jZKShape)
@@ -103,7 +103,7 @@ noncomputable def bkAt
     (hdom : (startMsg cfg.domain).length ≤ Lq)
     (hsh : 48 + abLabShape.length + (cfg.hw cfg.hdr).shape.length ≤ Lq) (hx0 : Nonempty (JAdmInput R))
     (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (k : Fin blocks) :
-    BlkCensus (AdmissibleFor R verdict) (astBlkRung (bdAt B hx0 W v k)) (astBlkTail (bdAt B hx0 W v k)) :=
+    BlkCensus (AdmissibleFor R verdict) (prvBlkRung (bdAt B hx0 W v k)) (prvBlkTail (bdAt B hx0 W v k)) :=
   BlkCensus.pick (jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v)) fun h =>
     blkCensusOf k (extend (vJ B W v)) (blkBase k) (blkSelOf cfg hx0 (vJ B W v) k)
       (blkSelOf_ok Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 (vJ B W v) h k)

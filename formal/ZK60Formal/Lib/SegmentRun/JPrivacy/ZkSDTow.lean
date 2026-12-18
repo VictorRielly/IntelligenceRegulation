@@ -9,10 +9,10 @@ endpoint half so that one constructor joins them.
 * **`TowData.withEp`**: a tower part and any endpoint part `JEndpointPcsData Dt E ks` give the full
   `JNativeL1DataB Dt E ks rJ restJ rB restB`; `withEp_endpoints`, `withEp_tsJ`, `withEp_buildB` (field readback, `rfl`)
   and **`withEp_view`** (its view is the endpoint view beside `TowData.view`, `rfl`).
-* **`TowData.ofAst`**: at the deployed tower parameters of the parameter library (`AstParams.astJointRung` /
-  `astJointTail` / `astBlkRung` / `astBlkTail` over ANY draw records), the coset shift is the deployed `7`
-  (`AstParams.cosetHb`) and the coset / honesty facts are the library's (`astJoint_coset`, `astJoint_honest`,
-  `astBlk_coset`, `astBlk_honest`), so only the two censuses remain as inputs.
+* **`TowData.ofPrv`**: at the deployed tower parameters of the parameter library (`PrvParams.prvJointRung` /
+  `prvJointTail` / `prvBlkRung` / `prvBlkTail` over ANY draw records), the coset shift is the deployed `7`
+  (`PrvParams.cosetHb`) and the coset / honesty facts are the library's (`prvJoint_coset`, `prvJoint_honest`,
+  `prvBlk_coset`, `prvBlk_honest`), so only the two censuses remain as inputs.
 * `zkdGoodTerm` (a selected terminal whose one challenge is `2`), `JointCensus.idle`, `BlkCensus.idle`: a census with
   zero batching weights and a zero source, inhabited at EVERY rung and tail with no premise.
 * **`JointCensus.pick`, `BlkCensus.pick`**: the census at a value vector: the actual census where the named
@@ -29,7 +29,7 @@ source ignores a nonzero claimed terminal breaks the claim identity.
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.B1L1Base
-import ZK60Formal.Lib.SegmentRun.JPrivacy.AstParams
+import ZK60Formal.Lib.SegmentRun.JPrivacy.PrvParams
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -51,8 +51,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (OneBlkSourceFill JNative
 open ZK60.Lib.SegmentRun.JPrivacy.B1Shear (basePad)
 open ZK60.Lib.SegmentRun.JPrivacy.B1L1Base (JNativeL1DataB JJointBaseData JBlkBaseData liftB padsCoinsVia
   jExec54_boundaryTowerB_law_eq jBlockTowerV2B_law_eq)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (JointTowerDraws BlkTowerDraws RungDraws astJointRung astJointTail
-  astBlkRung astBlkTail astJoint_coset astJoint_honest astBlk_coset astBlk_honest cosetHb_ne_zero)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (JointTowerDraws BlkTowerDraws RungDraws prvJointRung prvJointTail
+  prvBlkRung prvBlkTail prvJoint_coset prvJoint_honest prvBlk_coset prvBlk_honest cosetHb_ne_zero)
 
 /-! ## 1. The census parts -/
 
@@ -205,23 +205,23 @@ end Join
 
 /-- **The tower part at the deployed tower parameters**: the coset shift is the deployed `7` and the coset and
 honesty facts are the parameter library's, at any draw records; the two censuses are the inputs. -/
-noncomputable def TowData.ofAst {Dt : Type} (dJ : JointTowerDraws) (dB : Fin blocks → BlkTowerDraws)
-    (J : JointCensus Dt (astJointRung dJ) (astJointTail dJ))
-    (B : (k : Fin blocks) → BlkCensus Dt (astBlkRung (dB k)) (astBlkTail (dB k))) :
-    TowData Dt (astJointRung dJ) (astJointTail dJ) (fun k => astBlkRung (dB k)) (fun k => astBlkTail (dB k)) where
-  cosetHb := AstParams.cosetHb
+noncomputable def TowData.ofPrv {Dt : Type} (dJ : JointTowerDraws) (dB : Fin blocks → BlkTowerDraws)
+    (J : JointCensus Dt (prvJointRung dJ) (prvJointTail dJ))
+    (B : (k : Fin blocks) → BlkCensus Dt (prvBlkRung (dB k)) (prvBlkTail (dB k))) :
+    TowData Dt (prvJointRung dJ) (prvJointTail dJ) (fun k => prvBlkRung (dB k)) (fun k => prvBlkTail (dB k)) where
+  cosetHb := PrvParams.cosetHb
   hCosetHb := cosetHb_ne_zero
-  hcosJ := astJoint_coset dJ
-  hhonJ := astJoint_honest dJ
+  hcosJ := prvJoint_coset dJ
+  hhonJ := prvJoint_honest dJ
   J := J
-  hcosB := fun k => astBlk_coset (dB k)
-  hhonB := fun k => astBlk_honest (dB k)
+  hcosB := fun k => prvBlk_coset (dB k)
+  hhonB := fun k => prvBlk_honest (dB k)
   B := B
 
-theorem TowData.ofAst_cosetHb {Dt : Type} (dJ : JointTowerDraws) (dB : Fin blocks → BlkTowerDraws)
-    (J : JointCensus Dt (astJointRung dJ) (astJointTail dJ))
-    (B : (k : Fin blocks) → BlkCensus Dt (astBlkRung (dB k)) (astBlkTail (dB k))) :
-    (TowData.ofAst dJ dB J B).cosetHb = 7 := rfl
+theorem TowData.ofPrv_cosetHb {Dt : Type} (dJ : JointTowerDraws) (dB : Fin blocks → BlkTowerDraws)
+    (J : JointCensus Dt (prvJointRung dJ) (prvJointTail dJ))
+    (B : (k : Fin blocks) → BlkCensus Dt (prvBlkRung (dB k)) (prvBlkTail (dB k))) :
+    (TowData.ofPrv dJ dB J B).cosetHb = 7 := rfl
 
 /-! ## 4. The idle census and the per-value-vector choice -/
 
@@ -315,9 +315,9 @@ noncomputable def zkdFixB : BlkTowerDraws :=
   ⟨zkdRungDraws _, zkdRungDraws _, zkdRungDraws _, fun _ _ => 1, fun _ => 1, 1, fun _ => ⟨0, Nat.two_pow_pos _⟩⟩
 
 /-- The idle tower part at the fixed draw records. -/
-noncomputable def zkdFixTow : TowData Bool (astJointRung zkdFixJ) (astJointTail zkdFixJ)
-    (fun _ => astBlkRung zkdFixB) (fun _ => astBlkTail zkdFixB) :=
-  TowData.ofAst zkdFixJ (fun _ => zkdFixB) JointCensus.idle (fun _ => BlkCensus.idle)
+noncomputable def zkdFixTow : TowData Bool (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)
+    (fun _ => prvBlkRung zkdFixB) (fun _ => prvBlkTail zkdFixB) :=
+  TowData.ofPrv zkdFixJ (fun _ => zkdFixB) JointCensus.idle (fun _ => BlkCensus.idle)
 
 /-- The first block site. -/
 def zkdSite0 : Fin blkTowerSites := ⟨0, by decide⟩
@@ -345,24 +345,24 @@ theorem bad_census_fails (rB : JBlkFirstRung) (restB : JBlkTailChain) (fB : OneB
 noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
   Fixture := Unit
   premises _ :=
-    (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).Coset (algebraMap GF shdP_K zkdFixTow.cosetHb) ∧
+    (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).Coset (algebraMap GF shdP_K zkdFixTow.cosetHb) ∧
     zkdFixTow.cosetHb = 7
   honestAccepts _ :=
     ((PMF.uniformOfFintype ((Fin pairFillerCount → GF) ×
-        ((Fin sites → GF × GF) × (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).Coins))).map
+        ((Fin sites → GF × GF) × (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).Coins))).map
         (fun z => (z.1,
           (execTerminals shdP_U (zkdFixTow.J.tsJ false) z.2.1,
-            (z.2.2.1.2, (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).view
+            (z.2.2.1.2, (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).view
               (liftB (zkdFixTow.J.buildJ false z.2.1 z.1))
-              (padsCoinsVia basePad (astJointRung zkdFixJ) (astJointTail zkdFixJ) z.2.2)))))
+              (padsCoinsVia basePad (prvJointRung zkdFixJ) (prvJointTail zkdFixJ) z.2.2)))))
       = (PMF.uniformOfFintype ((Fin pairFillerCount → GF) ×
-        ((Fin sites → GF × GF) × (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).Coins))).map
+        ((Fin sites → GF × GF) × (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).Coins))).map
         (fun z => (z.1,
           (execTerminals shdP_U (zkdFixTow.J.tsJ true) z.2.1,
-            (z.2.2.1.2, (ChainAt.cons (astJointRung zkdFixJ) (astJointTail zkdFixJ)).view
+            (z.2.2.1.2, (ChainAt.cons (prvJointRung zkdFixJ) (prvJointTail zkdFixJ)).view
               (liftB (zkdFixTow.J.buildJ true z.2.1 z.1))
-              (padsCoinsVia basePad (astJointRung zkdFixJ) (astJointTail zkdFixJ) z.2.2)))))) ∧
-    ∀ fB : OneBlkSourceFill, ¬ ((ChainAt.cons (astBlkRung zkdFixB) (astBlkTail zkdFixB)).claim
+              (padsCoinsVia basePad (prvJointRung zkdFixJ) (prvJointTail zkdFixJ) z.2.2)))))) ∧
+    ∀ fB : OneBlkSourceFill, ¬ ((ChainAt.cons (prvBlkRung zkdFixB) (prvBlkTail zkdFixB)).claim
       (liftB ((fun (_ : Bool) (_ : Fin blkTowerSites → GF × GF)
         (_ : OneBlkSourceFill) (_ : Fin firstRungV2.foldShape.r) (_ : Fin firstRungV2.foldShape.n) => (0 : GF))
         true 0 fB)) =
@@ -371,6 +371,6 @@ noncomputable def nonVacuitySpec : NonVacuitySpec.{0} where
 
 theorem nonVacuity : NonVacuityWitness nonVacuitySpec :=
   ⟨(), ⟨zkdFixTow.hcosJ, rfl⟩, zkdFixTow.joint_law_eq false true,
-    fun fB => bad_census_fails (astBlkRung zkdFixB) (astBlkTail zkdFixB) fB⟩
+    fun fB => bad_census_fails (prvBlkRung zkdFixB) (prvBlkTail zkdFixB) fB⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.ZkSDTow

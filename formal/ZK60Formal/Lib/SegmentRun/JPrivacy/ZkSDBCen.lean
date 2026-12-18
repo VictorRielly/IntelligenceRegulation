@@ -13,7 +13,7 @@ of `mapShieldClaims`, as the deployed block reads them after its slot loop). Fro
 * **`blk_claim`**: the block tower's claim on `buildU ..` is `Σ_i batW_i · compactTerminal U 1 (cm i) (eval d i) (m i)`
   at EVERY input data, mask-pair vector and filler, given the balance's point-free reading on the input's `H` data is
   `0` (`hBal`; the balance claim is weighted by the 156th draw and adds nothing);
-* **`blkCensusOf k u b S hS dA dH hBal : BlkCensus Dt (astBlkRung (blkDrawsAt k u b (tA S) (tH S))) (astBlkTail ..)`**,
+* **`blkCensusOf k u b S hS dA dH hBal : BlkCensus Dt (prvBlkRung (blkDrawsAt k u b (tA S) (tH S))) (prvBlkTail ..)`**,
   with `cd := 1` and `hcm` from the code's `oneSite` guard `re.coef ≠ 0` (no premise).
 
 The premises are `BlkSelOk S` (the block's source map accepted: a code check of the deployed block, `jBlkAssemble`'s
@@ -54,7 +54,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.Schedule (jBlkAFiller jBlkHFiller)
 open ZK60.Lib.SegmentRun.JPrivacy.B1L1Base (JBlkBaseData liftB)
 open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (OneBlkSourceFill)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerBlk (blkTowerClaims)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (BlkTowerDraws astBlkRung astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (BlkTowerDraws prvBlkRung prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTow (BlkCensus)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDRead (chAt fpAt blkBatPos blkDrawsAt tableOf termsWList batchTerms gB)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDJCen (fpAt_ofFn zip_ofFn claim_cons_eq chAt_eq)
@@ -485,7 +485,7 @@ theorem bal_val {S : BlkSel} (hS : BlkSelOk S) (lA lH : List Fp)
 
 /-! ## 6. The block claim and the census -/
 
-theorem astBlkRung_w (d : BlkTowerDraws) : (astBlkRung d).P.w = d.w := rfl
+theorem prvBlkRung_w (d : BlkTowerDraws) : (prvBlkRung d).P.w = d.w := rfl
 
 theorem blkDrawsAt_w (k : Fin blocks) (u : ℕ → Dig) (b : ℕ) (tA tH : List (List TermJ)) :
     (blkDrawsAt k u b tA tH).w =
@@ -508,8 +508,8 @@ filler (with the balance zero on the `H` data), the tower's claim on the union i
 theorem blk_claim (k : Fin blocks) (u : ℕ → Dig) (b : ℕ) (S : BlkSel) (hS : BlkSelOk S) (lA lH : List Fp)
     (hBal : balSum shdP_U shieldH ⟨dataC shieldH lH, [], []⟩ S.bal.parts = 0)
     (m : Fin blkTowerSites → GF × GF) (fB : OneBlkSourceFill) :
-    (ZK60.B6b.ChainAt.cons (astBlkRung (blkDrawsAt k u b (tA S) (tH S)))
-        (astBlkTail (blkDrawsAt k u b (tA S) (tH S)))).claim
+    (ZK60.B6b.ChainAt.cons (prvBlkRung (blkDrawsAt k u b (tA S) (tH S)))
+        (prvBlkTail (blkDrawsAt k u b (tA S) (tH S)))).claim
         (liftB (buildU (wordsA S lA m fB.1) (wordsH S lH m fB.2))) =
       ∑ i : Fin blkTowerSites, chAt u (blkBatPos b i.val) *
         compactTerminals shdP_U (fun _ => 1) (cmOf S) (evalOf S lA lH) m i := by
@@ -529,7 +529,7 @@ theorem blk_claim (k : Fin blocks) (u : ℕ → Dig) (b : ℕ) (S : BlkSel) (hS 
   have hfun : (TowerDense.termSum shdP_U (2 ^ 20) y ∘
       ZK60.Lib.SegmentRun.JTowerSound.TermTab.scaleT Fp2.one) = TowerDense.termSum shdP_U (2 ^ 20) y :=
     funext fun t => BlkDotJ.termSum_scaleOne shdP_U shdP_hU (2 ^ 20) _ t
-  rw [claim_cons_eq, astBlkRung_w, blkDrawsAt_w, hWL]
+  rw [claim_cons_eq, prvBlkRung_w, blkDrawsAt_w, hWL]
   refine (rowClaim_dotK_blk L hlen' _ _).trans ?_
   rw [hdot, hts, batch_sum hS, uWid, show blkTowerClaims = blkTowerSites + 1 from rfl, Fin.sum_univ_castSucc]
   simp only [Fin.coe_castSucc, Fin.val_last]
@@ -546,7 +546,7 @@ with `A` / `H` data `dA` / `dH`: `cd := 1`, `cm` the sites' mask coefficients, `
 the union, `batW` the record's batching draws. -/
 noncomputable def blkCensusOf {Dt : Type} (k : Fin blocks) (u : ℕ → Dig) (b : ℕ) (S : BlkSel) (hS : BlkSelOk S)
     (dA dH : Dt → List Fp) (hBal : ∀ d, balSum shdP_U shieldH ⟨dataC shieldH (dH d), [], []⟩ S.bal.parts = 0) :
-    BlkCensus Dt (astBlkRung (blkDrawsAt k u b (tA S) (tH S))) (astBlkTail (blkDrawsAt k u b (tA S) (tH S))) where
+    BlkCensus Dt (prvBlkRung (blkDrawsAt k u b (tA S) (tH S))) (prvBlkTail (blkDrawsAt k u b (tA S) (tH S))) where
   cd _ := 1
   cm := cmOf S
   hcm := cmOf_ne hS

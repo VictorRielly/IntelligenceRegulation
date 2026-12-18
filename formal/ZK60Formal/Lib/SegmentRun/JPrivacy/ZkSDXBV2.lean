@@ -13,7 +13,7 @@ same-run theorem discharges it with `claimsPin_at`.
 -/
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXBV1
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkSDXEnd2
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecClaimsPin
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -30,14 +30,14 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins J
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (idealExtWords headLaterCoins jJointW2Shp jBlockW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge
   (idealTowerCoins tailW2Fill tailW3Coins tailW3Fill tailBaseCoins jJointW3Shp jJointW4Shp jBlockW3Shp jBlockW4Shp)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams
-  (JointTowerDraws BlkTowerDraws jointW2 jointW3 astJointTail blkW2 blkW3 astBlkTail towerDomain)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams
+  (JointTowerDraws BlkTowerDraws jointW2 jointW3 prvJointTail blkW2 blkW3 prvBlkTail towerDomain)
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (merkleLevelsToArrays)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (laterRungFixedProg laterRungLen suffixFixedProg treePtLen)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerProg (towerProgPoints)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBase (towerBaseProofOfView towerBaseWords_getD)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerProg (towerProgPoints)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBase (towerBaseProofOfView towerBaseWords_getD)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXW1 (zkdxw_ideal_length zkdxw_ideal_canon)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt1
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXPkt2
@@ -45,7 +45,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead zkdxRead_matrix zkdxRead_
   zkdxBaseLam zkdxBaseIdx zkdxBaseIdx_length zkdxBaseIdx_lt)
 open ZK60.Lib.SegmentRun.JTowerSound.LaterWeights (rowBits)
 open private jntPrepTuple jntMakeB2 from ZK60Formal.Lib.SegmentRun.JPrivacy.B1TowerJnt
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerPack (towerPack_capacity)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerPack (towerPack_capacity)
 open ZK60.HonestShield (levelsOfV)
 
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBV1 (bv_layout_row bv_read_row bv_tail_base)
@@ -60,21 +60,21 @@ theorem bv_committed_oracle (s : SourceRows) (o : OracleData) : (Committed.mk s 
 
 /-- The retained block tail view's BASE component, in closed form. -/
 theorem bv_block_view (bd : BlkTowerDraws) (D2 : Fin jBlockW2Shp.rows → Fin jBlockW2Shp.width → shdP_K)
-    (z : (astBlkTail bd).Coins) :
-    ((astBlkTail bd).view D2 z).2.2 =
+    (z : (prvBlkTail bd).Coins) :
+    ((prvBlkTail bd).view D2 z).2.2 =
       ZK60.B6b.baseView (towerDomain baseV2.codeLog) bd.sBase
         (fun j => batWeight (blkW3 bd).P ((blkW3 bd).e j)) bd.lam
         (fun j => carryCells (blkW3 bd).P
-          (fun i l => carryCells (blkW2 bd).P D2 (headLaterCoins (astBlkTail bd) z) (tailW2Fill (astBlkTail bd) z)
+          (fun i l => carryCells (blkW2 bd).P D2 (headLaterCoins (prvBlkTail bd) z) (tailW2Fill (prvBlkTail bd) z)
             ((blkW2 bd).e (i, l)))
-          (tailW3Coins (astBlkTail bd) z) (tailW3Fill (astBlkTail bd) z) ((blkW3 bd).e j))
-        (tailBaseCoins (astBlkTail bd) z) := rfl
+          (tailW3Coins (prvBlkTail bd) z) (tailW3Fill (prvBlkTail bd) z) ((blkW3 bd).e j))
+        (tailBaseCoins (prvBlkTail bd) z) := rfl
 
 /-- The block W4 evaluation points are the retained BASE domain. -/
 theorem bv_block_X : (fun j : Fin jBlockW4Shp.domain => TowerColumn.pointK (K := shdP_K) jBlockW4Shp.codeLog j.val) =
     towerDomain baseV2.codeLog := by
   funext j
-  exact (AstParams.towerDomain_eq_code _ (by decide) j).symm
+  exact (PrvParams.towerDomain_eq_code _ (by decide) j).symm
 
 /-- The public BASE sample is the retained reader's sample. -/
 theorem bv_block_sample (k : Fin ZK60.J.blocks) (u : ℕ → Dig) (b : ℕ) :
@@ -87,15 +87,15 @@ theorem bv_block_sample (k : Fin ZK60.J.blocks) (u : ℕ → Dig) (b : ℕ) :
       ZK60.J.Blk.laterV2.w4.domain = zkdxBaseIdx jBlockW4Shp (.inr (.blkBaseMask k)) u b := by
     unfold ZkSDRead.idxAt zkdxBaseIdx B1TowerSuffix.baseLineIdxOff
     simp only [Nat.add_assoc]
-  unfold zkdxBaseSample ZkSDRead.baseIdx ZkSDRead.idxFin SolB1DFixedDraws.sample
+  unfold zkdxBaseSample ZkSDRead.baseIdx ZkSDRead.idxFin ZkDecFixedDraws.sample
   dsimp only
   rw [hl, List.getD_eq_getElem _ _ (by rw [zkdxBaseIdx_length]; exact t.isLt), Nat.mod_eq_of_lt]
   exact zkdxBaseIdx_lt _ _ _ _ _ (List.getElem_mem _)
 
 /-- The block BASE switch's one-row layout is the retained W3 rung's own layout. -/
 theorem bv_block_layout (bd : BlkTowerDraws) (j : Fin jBlockW4Shp.width) :
-    AstParams.matrixLayout (towerPack_capacity jBlockW3Shp jBlockW4Shp (IdealFullTowerDrawsBridge.tailW3Fl (astBlkTail bd))
-      (Or.inr (ZkSDXSites.zkdx_block_w3_mem (astBlkTail bd)))) (⟨0, by decide⟩, j) = (blkW3 bd).e j :=
+    PrvParams.matrixLayout (towerPack_capacity jBlockW3Shp jBlockW4Shp (IdealFullTowerDrawsBridge.tailW3Fl (prvBlkTail bd))
+      (Or.inr (ZkSDXSites.zkdx_block_w3_mem (prvBlkTail bd)))) (⟨0, by decide⟩, j) = (blkW3 bd).e j :=
   bv_layout_row _ _ _ rfl j
 
 /-- The BASE reader's offset inside a block suffix, spelled as the two later rung lengths. -/
@@ -143,7 +143,7 @@ noncomputable def bvBlockAt {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins
   let c1 : Committed := ⟨fw.2.1,fw.2.2⟩
   let nb2 := B1TowerBlk.blkMakeB2 g prep.2.1.2 fw.1.2.point ep.1 idx.2
   let base2 := ZkSDRead.blkSuffixPos k base
-  let tail := SolB1DTowerBytes.towerBytesSuffixAt hL cs .blkOpen 21 ZK60.J.Blk.laterV2 (.inr (.blkW3 k))
+  let tail := ZkDecTowerBytes.towerBytesSuffixAt hL cs .blkOpen 21 ZK60.J.Blk.laterV2 (.inr (.blkW3 k))
     (.inr (.blkW4 k)) (.inr (.blkBaseMask k)) c1 nb2 coins H u base2
   ZkSDXEnd2.zkdxEndBlockAt hL cs k a h claims outer coins c H u base ∧ tail.1.base = gv
 
@@ -151,11 +151,11 @@ noncomputable def bvBlockAt {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins
 W3 -> W4 rung's returned batch weights read as the retained BASE weights, and its returned W4 data
 reads as the retained tail view's carried BASE row (both carries at the SAME tail coins). -/
 theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (astBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astBlkTail bd) z)
+    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (prvBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvBlkTail bd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jBlockW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astBlkTail bd) z))
-    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (astBlkTail bd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvBlkTail bd) z))
+    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (prvBlkTail bd) z).1)
     (hop : ∀ p < 2 ^ jBlockW2Shp.codeLog, ∃ c : Col, ProverCommit.opening c1.oracle p = some c ∧
       jBlockW2Shp.rows < (pairsOf c.words).length)
     (H : QB L → Dig) (u : ℕ → Dig) (base2 : ℕ)
@@ -171,17 +171,17 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
       r2.2.1 r2.2.2 coins.thirdSwitch).res H u base3
     zkdxRead (n := jBlockW4Shp.width) r3.2.2.weights = (fun j => batWeight (blkW3 bd).P ((blkW3 bd).e j)) ∧
       zkdxRead (n := jBlockW4Shp.width) r3.2.1.source.data = (fun j => carryCells (blkW3 bd).P
-        (fun i l => carryCells (blkW2 bd).P D2 (headLaterCoins (astBlkTail bd) z) (tailW2Fill (astBlkTail bd) z)
+        (fun i l => carryCells (blkW2 bd).P D2 (headLaterCoins (prvBlkTail bd) z) (tailW2Fill (prvBlkTail bd) z)
           ((blkW2 bd).e (i, l)))
-        (tailW3Coins (astBlkTail bd) z) (tailW3Fill (astBlkTail bd) z) ((blkW3 bd).e j)) := by
+        (tailW3Coins (prvBlkTail bd) z) (tailW3Fill (prvBlkTail bd) z) ((blkW3 bd).e j)) := by
   dsimp only
-  have ht := ZkSDXSites.zkdxBlockTail hL cs (astBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k)) (.inr (.blkW4 k))
+  have ht := ZkSDXSites.zkdxBlockTail hL cs (prvBlkTail bd) z orig fill1 coins hc (.inr (.blkW3 k)) (.inr (.blkW4 k))
     c1 b2 hok hu H u base2
   dsimp only at ht
   obtain ⟨⟨hok3, hu3, hM3, hP3⟩, ⟨-, -, hM4, -⟩⟩ := ht
   have hok3' := hok3
   unfold sourceRowsOk at hok hok3
-  obtain ⟨hd2, hp2⟩ := SolB1DTowerArrays.towerArray_row_facts jBlockW2Shp c1.source jBlockW2Shp.maskWords hok
+  obtain ⟨hd2, hp2⟩ := ZkDecTowerArrays.towerArray_row_facts jBlockW2Shp c1.source jBlockW2Shp.maskWords hok
   -- the W2 -> W3 rung's returned batch (as in the later-packet core)
   have hout := zkdxPkt_out hL cs .blkOpen 21 jBlockW2Shp jBlockW3Shp zkdxPkt_mem_bw2 (.inr (.blkW3 k)) c1 b2
     coins.secondSwitch ⟨hB.1, hB.2.1⟩ hd2 hp2 hop H u base2
@@ -201,7 +201,7 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     refine congrArg idealExtWords ?_
     show _ = tabFold w2V2.foldRounds (embedRows (fun i => rowBits w2V2.foldRounds i.val)
       (blkW2 bd).P.w) bd.w2.rho
-    rw [SolB1DTowerFold.towerFold_embedded_row, hw2]
+    rw [ZkDecTowerFold.towerFold_embedded_row, hw2]
     rfl
   have ePt : towerProgPoints u (base2 + 6) jBlockW2Shp.rowVars =
       idealExtWords (fun i : Fin w2V2.foldRounds => bd.w2.rho i) := by
@@ -216,7 +216,7 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     rw [hw2]
     exact (zkdxPkt_chal _).symm
   rw [ePairs, eCf, ePt, eSig, eEps] at hout
-  have hW3 := hout.trans (ZkSDXW2.zkdxw_ast_block_w2 bd).2.2.2.2.2
+  have hW3 := hout.trans (ZkSDXW2.zkdxw_prv_block_w2 bd).2.2.2.2.2
   obtain ⟨r2, hr2⟩ : ∃ r2, r2 = (laterRungFixedProg L hL cs .blkOpen 21 ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k))
       c1 b2 coins.secondSwitch).res H u base2 := ⟨_, rfl⟩
   have hor2 := ZkSDXBase2.zkdx_later_oracle hL cs .blkOpen 21 ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k)) c1 b2
@@ -227,7 +227,7 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     exact ⟨zkdxw_ideal_length _, zkdxw_ideal_canon _⟩
   have hC3 := (congrArg (towerRowsMatrix jBlockW3Shp.rows jBlockW3Shp.width) hW3).trans
     (zkdxPkt_rows_ideal (r := jBlockW3Shp.rows) (w := jBlockW3Shp.width) (blkW3 bd).P.w)
-  obtain ⟨hd3, hp3⟩ := SolB1DTowerArrays.towerArray_row_facts jBlockW3Shp _ jBlockW3Shp.maskWords hok3
+  obtain ⟨hd3, hp3⟩ := ZkDecTowerArrays.towerArray_row_facts jBlockW3Shp _ jBlockW3Shp.maskWords hok3
   have hop3 : ∀ p < 2 ^ jBlockW3Shp.codeLog, ∃ c : Col, ProverCommit.opening r2.2.1.oracle p = some c ∧
       jBlockW3Shp.rows < (pairsOf c.words).length := by
     intro p hp
@@ -255,7 +255,7 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     refine congrArg idealExtWords ?_
     show _ = tabFold w3V2.foldRounds (embedRows (fun i => rowBits w3V2.foldRounds i.val)
       (blkW3 bd).P.w) bd.w3.rho
-    rw [SolB1DTowerFold.towerFold_embedded_row, hw3]
+    rw [ZkDecTowerFold.towerFold_embedded_row, hw3]
     rfl
   have ePt3 : towerProgPoints u (base2 + laterRungLen ⟨jBlockW2Shp, jBlockW3Shp⟩ (.inr (.blkW3 k)) + 6)
       jBlockW3Shp.rowVars = idealExtWords (fun i : Fin w3V2.foldRounds => bd.w3.rho i) := by
@@ -271,7 +271,7 @@ theorem bvBlockW4 {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB 
     rw [hw3]
     exact (zkdxPkt_chal _).symm
   rw [ePairs3, eCf3, ePt3, eSig3, eEps3] at hout3
-  have hW4 := hout3.trans (ZkSDXW2.zkdxw_ast_block_w3 bd).2.2.2.2.2
+  have hW4 := hout3.trans (ZkSDXW2.zkdxw_prv_block_w3 bd).2.2.2.2.2
   refine ⟨?_, ?_⟩
   · rw [hW4]
     funext j
@@ -303,11 +303,11 @@ the ORIGINAL suffix's BASE field is the retained proof of the retained tail view
 at the public sampled indices, the fixed-answer W4 data tree and base-mask tree, and the original
 third-switch / base-mask salts. -/
 theorem bvBlockBaseCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ tJ rB tB)
-    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (astBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
-    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (astBlkTail bd) z)
+    (bd : BlkTowerDraws) (k : Fin ZK60.J.blocks) (z : (prvBlkTail bd).Coins) (orig : TowerCoins) {fl1 : ℕ}
+    (fill1 : Fin fl1 → shdP_K) (coins : TowerCoins) (hc : coins = idealTowerCoins orig fill1 (prvBlkTail bd) z)
     (c1 : Committed) (b2 : Batch) (hok : sourceRowsOk jBlockW2Shp c1.source = true)
-    (hu : c1.source.u = towerCoinsU (headLaterCoins (astBlkTail bd) z))
-    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (astBlkTail bd) z).1)
+    (hu : c1.source.u = towerCoinsU (headLaterCoins (prvBlkTail bd) z))
+    (hpad : towerRowsMatrix jBlockW2Shp.rows jBlockW2Shp.pads c1.source.pads = (headLaterCoins (prvBlkTail bd) z).1)
     (hop : ∀ p < 2 ^ jBlockW2Shp.codeLog, ∃ c : Col, ProverCommit.opening c1.oracle p = some c ∧
       jBlockW2Shp.rows < (pairsOf c.words).length)
     (H : QB L → Dig) (u : ℕ → Dig) (base2 : ℕ)
@@ -329,9 +329,9 @@ theorem bvBlockBaseCore {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins rJ 
         (zkdxMaskTree (.inr (.blkBaseMask k)) u base4).getRoot jBlockW4Shp.codeLog jBlockW4Shp.codeLog
         (merkleLevelsToArrays (levelsOfV u (jTreeDepth (.inr (.blkW4 k))) (base3 + 6 + 2 * jBlockW3Shp.rowVars)))
         (merkleLevelsToArrays (zkdxMaskTree (.inr (.blkBaseMask k)) u base4))
-        orig.thirdSwitch.salts orig.base.salts ((astBlkTail bd).view D2 z).2.2 := by
+        orig.thirdSwitch.salts orig.base.salts ((prvBlkTail bd).view D2 z).2.2 := by
   dsimp only
-  have hE := ZkSDXBase2.zkdxBlockBaseCore hL cs k (astBlkTail bd) z orig fill1 coins hc c1 b2 hok hu H u base2
+  have hE := ZkSDXBase2.zkdxBlockBaseCore hL cs k (prvBlkTail bd) z orig fill1 coins hc c1 b2 hok hu H u base2
   unfold ZkSDXBase2.ZkdxBlockBaseEq at hE
   dsimp only at hE
   have hW := bvBlockW4 hL cs bd k z orig fill1 coins hc c1 b2 hok hu hpad hop H u base2 hw2 hw3 D2 hH hB
@@ -383,7 +383,7 @@ end Cores
 /-- **Block `k` BASE getter at public positions** (pure), as `bvJointGetAt` at block `k`'s W4 /
 base-mask tree ids. -/
 noncomputable def bvBlockGetAt (k : Fin ZK60.J.blocks) (u : ℕ → Dig) (b3 b4 : ℕ) (saltData saltMask : ℕ → Dig)
-    (vw : SolB1DTowerBase.TowerBaseView jBlockW4Shp.width jBlockW4Shp.pads jBlockW4Shp.checks) : BaseP :=
+    (vw : ZkDecTowerBase.TowerBaseView jBlockW4Shp.width jBlockW4Shp.pads jBlockW4Shp.checks) : BaseP :=
   towerBaseProofOfView (fun i => (zkdxBaseSample jBlockW4Shp (.inr (.blkBaseMask k)) u b4 i).val)
     (zkdxMaskTree (.inr (.blkBaseMask k)) u b4).getRoot jBlockW4Shp.codeLog jBlockW4Shp.codeLog
     (merkleLevelsToArrays (levelsOfV u (jTreeDepth (.inr (.blkW4 k))) (b3 + 6 + 2 * jBlockW3Shp.rowVars)))
@@ -397,8 +397,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTowAt (towSideAt vJ)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput dSampleStatic)
 open ZK60.Lib.SegmentRun.JHonest.SampleSJ (JConfigPinsS)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (goodAt)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DViewProofs (proofCoins proofRetainedL1)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayBlock)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecViewProofs (proofCoins proofRetainedL1)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayBlock)
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (jInstallTowerSalts)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (jBlockSrcShp)
 
@@ -450,14 +450,14 @@ theorem bv_block_site (x : JAdmInput R) (cs : JFullSaltedCoins rJ tJ rB tB)
         bvBlockGetAt k u base3 (base3 + laterRungLen ⟨jBlockW3Shp, jBlockW4Shp⟩ (.inr (.blkW4 k)))
           ((jInstallTowerSalts dBase cs.2).compact k).tower.thirdSwitch.salts
           ((jInstallTowerSalts dBase cs.2).compact k).tower.base.salts
-          ((astBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2).2.2 := by
+          ((prvBlkTail bd).view DB2 ((proofCoins B hdom hsh hx0 W v cs).2.2 k).2.2.2).2.2 := by
   dsimp only
   intro hH hB
   subst hs
   have hh := ZkSDXPkt3.zkdxPkt_block_head B hdom hsh hx0 W v x cs k bga (.inr (.blkW2 k)) coeff target sum eps tr
     H1 v1 base1
   dsimp only at hh
-  have hc := congrArg Prod.snd (SolB1DTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
+  have hc := congrArg Prod.snd (ZkDecTowerCoins.towerCoins_block_installed B hdom hsh hx0 W v x cs k)
   dsimp only at hc
   have hop := ZkSDXPkt3.zkdxPkt_block_open hL cs k (towerArrayBlock hR hW hIn hOut cfg dBase x cs k bga) coeff
     target sum eps tr ((dSampleStatic R hR hW hIn hOut cfg dBase x cs).middle k).tower H1 v1 base1
@@ -480,7 +480,7 @@ section Run
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2TIn (epTot)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2BlkG (blkSeg)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2Asm (d2At)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsAt (ClaimsSourceData claimsRetainedSource)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsAt (ClaimsSourceData claimsRetainedSource)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBV1 (bvView)
 
 variable {Hdr PB Theta : Type} {L : ℕ} {hL : 2 ^ 20 ≤ L}
@@ -502,7 +502,7 @@ noncomputable def bvBlockLowerOk (k : Fin ZK60.J.blocks) (before : WireRun.RunSt
     (data : ClaimsSourceData) (outer : Tr) : Prop :=
   let u := extend (vJ B W v)
   let H : QB L → Dig := fun _ => zeroDig
-  let s := dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs
+  let s := dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs
   let C := LeafRuleRun.shieldConfigR LeafRuleExec.lrV2 (B1RunProg.dInstStatic cfg vd)
   let prefixBase := B1RunProg.jBlkBase + B1StageProg.jBlkLen * k.val
   let am := (B1StageProg.jBlkCommitAMProg L hL cs (.inr (.blkA k)) (.inl (.segM (blkSeg k))) C s k
@@ -520,8 +520,8 @@ noncomputable def bvBlockLowerOk (k : Fin ZK60.J.blocks) (before : WireRun.RunSt
 include ha in
 /-- **Block BASE view, lower helper.** For ANY prefix state and outer transcript, at claims `data.1`
 where `data` is the CURRENT retained source datum (the named temporary lower input `hs`). -/
-theorem bv_block_lower (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem bv_block_lower (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) (k : Fin ZK60.J.blocks) (before : WireRun.RunState Committed)
     (data : ClaimsSourceData) (outer : Tr)
     (hs : claimsRetainedSource B hdom hsh hx0 W v vd
@@ -531,19 +531,19 @@ theorem bv_block_lower (e : SolB1DGlobalParts.Ends)
     bvBlockLowerOk B hdom hsh hx0 hPins W v vd y cs k before data outer := by
   have hE := ZkSDXEnd2.zkdx_end_block B W v vd y cs k before data.1 outer
   have hP := fun (target sum : Fp2) (trial : Tr) =>
-    SolB1DPacketsAt.packetsAt_block_at B hdom hsh hx0 hPins W v vd ha y cs e he k before outer target sum trial
-  have hV := congrArg (fun t => t.2.2) (SolB1DFirstCarry.firstCarry_block_view
+    ZkDecPacketsAt.packetsAt_block_at B hdom hsh hx0 hPins W v vd ha y cs e he k before outer target sum trial
+  have hV := congrArg (fun t => t.2.2) (ZkDecFirstCarry.firstCarry_block_view
     ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v vd) y (proofCoins B hdom hsh hx0 W v cs) k)
   unfold ZkSDXEnd2.zkdxEndBlockOk at hE
-  unfold SolB1DPacketsAt.packetsAtBlockPrefixOk at hP
+  unfold ZkDecPacketsAt.packetsAtBlockPrefixOk at hP
   unfold bvBlockLowerOk
   dsimp only at hE hP ⊢
   generalize ham : (B1StageProg.jBlkCommitAMProg L hL cs (.inr (.blkA k)) (.inl (.segM (blkSeg k)))
     (LeafRuleRun.shieldConfigR LeafRuleExec.lrV2 (B1RunProg.dInstStatic cfg vd))
-    (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs) k before).res (fun _ => zeroDig)
+    (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs) k before).res (fun _ => zeroDig)
     (extend (vJ B W v)) (B1RunProg.jBlkBase + B1StageProg.jBlkLen * k.val) = am at hE hP ⊢
   generalize hhh : (B1StageProg.jBlkDrawHProg L hL cs (.inr (.blkH k))
-    (dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs) k am.2.1.root am.2.2.getRoot am.1).res
+    (dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs) k am.2.1.root am.2.2.getRoot am.1).res
     (fun _ => zeroDig) (extend (vJ B W v))
     (B1RunProg.jBlkBase + B1StageProg.jBlkLen * k.val +
       B1StageProg.jBlkCommitAMLen (.inr (.blkA k)) (.inl (.segM (blkSeg k)))) = hh at hE hP ⊢
@@ -553,25 +553,25 @@ theorem bv_block_lower (e : SolB1DGlobalParts.Ends)
   rw [hbga] at hun ⊢
   have hun1 := hun (ZkSDRead.fpAt (extend (vJ B W v)) (ZkSDRead.blkBatPos (ZkSDRead.blkBase k) 0)
     B1TowerBlk.blkTowerClaims)
-  have eA := bv_committed_oracle (B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k)) am.2.1
-  have eH := bv_committed_oracle (B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k)) hh.2.1
+  have eA := bv_committed_oracle (B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k)) am.2.1
+  have eH := bv_committed_oracle (B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k)) hh.2.1
   rw [eA, eH]
-  have hbd := SolB1DClaimsWeights.claims_weights_bind_draws hL am.2.1.root hh.2.1.root (data.1.a.map Prod.snd)
+  have hbd := ZkDecClaimsWeights.claims_weights_bind_draws hL am.2.1.root hh.2.1.root (data.1.a.map Prod.snd)
     (data.1.h.map Prod.snd) outer (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.blkBase k)
   rw [hbd]
   generalize hws : (B1TowerBlk.blockTowerBindProg L hL am.2.1.root hh.2.1.root (data.1.a.map Prod.snd)
     (data.1.h.map Prod.snd) outer).res (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.blkBase k) = ws
   generalize hprep : B1TowerBlk.blkPrepTuple (TowerBackend.blockFirstGeometry DeployedV2Keys.jV1OpeningTranscript 21) (ProverBlockTower.unionShape (TowerBackend.blockFirstGeometry DeployedV2Keys.jV1OpeningTranscript 21))
-    ⟨B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k), am.2.1⟩ ⟨B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k), hh.2.1⟩ data.1 (ZkSDRead.fpAt (extend (vJ B W v)) (ZkSDRead.blkBatPos (ZkSDRead.blkBase k) 0) B1TowerBlk.blkTowerClaims) = prep
+    ⟨B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k), am.2.1⟩ ⟨B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k), hh.2.1⟩ data.1 (ZkSDRead.fpAt (extend (vJ B W v)) (ZkSDRead.blkBatPos (ZkSDRead.blkBase k) 0) B1TowerBlk.blkTowerClaims) = prep
   have hprepS : B1TowerBlk.blkPrepTuple ZkSDRead.gB (ProverBlockTower.unionShape ZkSDRead.gB)
-      ⟨B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k), am.2.1⟩ ⟨B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k), hh.2.1⟩ data.1 (ZkSDRead.fpAt (extend (vJ B W v)) (ZkSDRead.blkBatPos (ZkSDRead.blkBase k) 0) B1TowerBlk.blkTowerClaims) = prep := hprep
-  have hsrc : prep.1 = towerArrayBlock hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs k (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k) := by
+      ⟨B1StageProg.blkSrcA ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k), am.2.1⟩ ⟨B1StageProg.blkSrcH ((dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs).middle k) (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k), hh.2.1⟩ data.1 (ZkSDRead.fpAt (extend (vJ B W v)) (ZkSDRead.blkBatPos (ZkSDRead.blkBase k) 0) B1TowerBlk.blkTowerClaims) = prep := hprep
+  have hsrc : prep.1 = towerArrayBlock hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs k (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k) := by
     rw [← hprepS]
     exact hun1
   obtain ⟨-, data', hd', hP2⟩ := hP prep.2.1.1 prep.2.2.2 ws.2
   obtain rfl : data = data' := (Option.some.inj (hd'.symm.trans hs)).symm
   dsimp only at hP2
-  rw [SolB1DClaimsWeights.claims_weights_bind_draws hL am.2.1.root hh.2.1.root data.2.1 data.2.2 outer
+  rw [ZkDecClaimsWeights.claims_weights_bind_draws hL am.2.1.root hh.2.1.root data.2.1 data.2.2 outer
     (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.blkBase k)] at hP2
   rw [hprepS] at hP2
   have hk : ZkSDRead.gB.k = jBlockSrcShp.rowVars := by decide +kernel
@@ -588,10 +588,10 @@ theorem bv_block_lower (e : SolB1DGlobalParts.Ends)
   generalize hep : (B1TowerBlk.blockTowerPrepProg L hL ZkSDRead.gB am.2.1.root hh.2.1.root ws.2 prep.2.1.1
     prep.2.2.2).res (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.blkBase k + (4 + B1TowerBlk.blkTowerClaims)) =
     ep at hP2 ⊢
-  unfold SolB1DPacketsAt.packetsAtBlockNativeOk at hP2
+  unfold ZkDecPacketsAt.packetsAtBlockNativeOk at hP2
   obtain ⟨hH, hB, -, -⟩ := hP2
   rw [bv_tail_base]
-  have hsite := bv_block_site B hdom hsh hx0 W v (SolB1DGlobalParts.asAdm y) cs k
+  have hsite := bv_block_site B hdom hsh hx0 W v (ZkDecGlobalParts.asAdm y) cs k
     (ZkSDBDat.blkBgaAt (extend (vJ B W v)) k) prep.1 hsrc prep.2.2.1 prep.2.1.1 prep.2.2.2 ep.1 ep.2
     (fun _ => zeroDig) (extend (vJ B W v)) (ZkSDRead.blkBase k + (4 + B1TowerBlk.blkTowerClaims) + 17)
   rw [hsite _ _ hH hB]
@@ -604,10 +604,10 @@ theorem bv_blk_base (k : Fin ZK60.J.blocks) :
         B1StageProg.jBlkCommitAMLen (.inr (.blkA k)) (.inl (.segM (blkSeg k))) +
         B1StageProg.jBlkDrawHLen (.inr (.blkH k)) + 1373 = ZkSDRead.blkBase k := rfl
 
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsPin (claimsPinNativeOk claimsPinPrepOk)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DClaimsAt (claimsRetainedBlock)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DSourceRun (sourceCustody)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DMidCode (middleMaskTree)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsPin (claimsPinNativeOk claimsPinPrepOk)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecClaimsAt (claimsRetainedBlock)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecSourceRun (sourceCustody)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecMidCode (middleMaskTree)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2BlkG (blkBgaU blkB0)
 open ZK60.Lib.SegmentRun.JHonest.BlockSources (mapShieldClaims)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2IncF (incCfg)
@@ -616,15 +616,15 @@ open ZK60.Lib.SegmentRun.JPrivacy.ZkSD2IncF (incCfg)
 original chain entry `before`, its emitted frame, the native A/M/H/body/end, the retained source
 `p.data` and its uniqueness), together with `bvBlockLowerOk` at THAT `before`, claims `p.data.1` and
 outer transcript `p.tr`: the SAME `(before, p)` the original end call hands to the compact tower. -/
-noncomputable def bvBlockOk (e : SolB1DGlobalParts.Ends) (k : Fin ZK60.J.blocks) : Prop :=
+noncomputable def bvBlockOk (e : ZkDecGlobalParts.Ends) (k : Fin ZK60.J.blocks) : Prop :=
   let u := extend (vJ B W v)
-  let s := dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs
+  let s := dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs
   let C := incCfg cfg vd
   let x1 := ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v vd).view y (proofCoins B hdom hsh hx0 W v cs)
   let x2 := (d2At B hdom hsh hx0 hPins W v vd (blkSeg k)).view y (proofCoins B hdom hsh hx0 W v cs) (cs.1.2 (blkSeg k))
   ∃ (active : Bool) (before : WireRun.RunState Committed) (ws : Dig)
     (q : WireRun.RunState Committed × ZK60.Lib.SegmentRun.JRunInterface.Frame × Dig)
-    (p : SolB1DClaimsPin.ClaimsPinData) (act : Bool) (t : Tr),
+    (p : ZkDecClaimsPin.ClaimsPinData) (act : Bool) (t : Tr),
     sourceCustody s.prepared before ∧
     ((B1StageProg.jBlkFixedProg L hL cs C (LeafRuleRunC.shieldBad (B1RunProg.dInstStatic cfg vd)) s k active before
       ws).res (fun _ => zeroDig) u (B1RunProg.jBlkBase+B1StageProg.jBlkLen*k.val)).1 = some q ∧
@@ -646,12 +646,12 @@ include ha in
 /-- **Block BASE view theorem, every block.** From the accepted branch's `EndsOk` alone: the
 `claimsPinAt` witness is constructed by `claimsPin_at`, and its retained source discharges the lower
 helper's named input internally. -/
-theorem bv_block (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem bv_block (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) (k : Fin ZK60.J.blocks) :
     bvBlockOk B hdom hsh hx0 hPins W v vd y cs e k := by
-  have hc := SolB1DClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k
-  unfold SolB1DClaimsPin.claimsPinAt at hc
+  have hc := ZkDecClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k
+  unfold ZkDecClaimsPin.claimsPinAt at hc
   obtain ⟨active, before, ws, q, p, act, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := hc
   unfold bvBlockOk
   exact ⟨active, before, ws, q, p, act, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
@@ -662,20 +662,20 @@ theorem bv_block (e : SolB1DGlobalParts.Ends)
 /-- **BASE VIEW, combined.** One `Ends` of the accepted run carries the END/BASE composition (byte
 assembly, joint and all 26 blocks), the pinned compact sources, the joint BASE view equation and,
 for EVERY block, the BASE view equation at the SAME `claimsPinAt` witness. -/
-noncomputable def bvReady (e : SolB1DGlobalParts.Ends) : Prop :=
+noncomputable def bvReady (e : ZkDecGlobalParts.Ends) : Prop :=
   ZkSDXEnd2.zkdxEndReady B hdom hsh hx0 hPins W v vd y cs e ∧
-  SolB1DClaimsPin.claimsPinReady B hdom hsh hx0 hPins W v vd y cs e ∧
+  ZkDecClaimsPin.claimsPinReady B hdom hsh hx0 hPins W v vd y cs e ∧
   ZkSDXBV1.bvJointOk B hdom hsh hx0 hPins W v vd y cs e ∧
   ∀ k : Fin ZK60.J.blocks, bvBlockOk B hdom hsh hx0 hPins W v vd y cs e k
 
 include ha in
 /-- The accepted branch supplies one `Ends` with `EndsOk` and the combined BASE view statement. -/
 theorem bv_ready :
-    ∃ e : SolB1DGlobalParts.Ends,
-      SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+    ∃ e : ZkDecGlobalParts.Ends,
+      ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
         (fun _ => zeroDig) (extend (vJ B W v)) e ∧ bvReady B hdom hsh hx0 hPins W v vd y cs e := by
   obtain ⟨e, he, hz⟩ := ZkSDXEnd2.zkdx_end_ready B hdom hsh hx0 hPins W v vd ha y cs
-  exact ⟨e, he, hz, ⟨hz.1.1, fun k => SolB1DClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k⟩,
+  exact ⟨e, he, hz, ⟨hz.1.1, fun k => ZkDecClaimsPin.claimsPin_at B hdom hsh hx0 hPins W v vd ha y cs e he k⟩,
     ZkSDXBV1.bv_joint B hdom hsh hx0 hPins W v vd ha y cs e he,
     fun k => bv_block B hdom hsh hx0 hPins W v vd ha y cs e he k⟩
 
@@ -685,7 +685,7 @@ end Run
 
 /-- Control views: two retained block BASE views differing ONLY in the masked-target scalar. -/
 noncomputable def bvBlockNVView (changed : Bool) :
-    SolB1DTowerBase.TowerBaseView jBlockW4Shp.width jBlockW4Shp.pads jBlockW4Shp.checks :=
+    ZkDecTowerBase.TowerBaseView jBlockW4Shp.width jBlockW4Shp.pads jBlockW4Shp.checks :=
   (if changed then 1 else 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0)
 
 /-- The block getter's own value-change control, at EVERY block, public readout, positions and salts. -/
@@ -717,9 +717,9 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
       admRunS_weightsValid admRunS_inValid admRunS_outValid (jDeployedConfigS admRunS) dBase rJ tJ rB tB)
     (W : Unit), ∃ v : Fin (B.FM W).k → Dig,
       goodAt B admDom admSh ⟨x⟩ W v ∧
-      ∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : SolB1DGlobalParts.Ends,
-        SolB1DGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
-          (jDeployedConfigS admRunS) admDom admSh dBase (SolB1DGlobalParts.asAdm y) cs
+      ∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : ZkDecGlobalParts.Ends,
+        ZkDecGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
+          (jDeployedConfigS admRunS) admDom admSh dBase (ZkDecGlobalParts.asAdm y) cs
           (fun _ => zeroDig) (extend (vJ B W v)) e ∧
         bvReady B admDom admSh ⟨x⟩ CompleteSVJ.jConfigPinsS_adm W v vd y cs e) ∧
     ZkSDXBV1.bvJointControl ∧ bvBlockControl

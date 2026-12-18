@@ -6,13 +6,13 @@ Profile J v2 (D109), the reduction lane: **the D63 top level at SUV with the del
 * **`dom47S`**: the domain pin `hdom` gives the completeness lane's start-length premise (`86 ≠ 47`).
 * **`sealSUV9`** / **`jDeployedSUV_productionReadyL9`**: the record with
   - `circuit`: `shieldU1_circuitIff` (discharged);
-  - `complete`: DISCHARGED from the completeness lane's closed `SolCompClosedJ.jDeployedSV_complete` (public premises
+  - `complete`: DISCHARGED from the completeness lane's closed `HonCompClosedJ.jDeployedSV_complete` (public premises
     `hRValid`, `hPins`, and `dom47S hdom`; no freshness or site premise) through `FinSeal.completeSUV_of_SV`: SUV has
     SV's prover and verifier and the same accepted-output event, and every full input opening is a radius-768 one
     (`DeployedV2V.jDeployedSUV_opensIn_of`), so the transfer goes from SV to SUV;
   - `sound`: `RedG9.ks9` (the guarded route, with the position lane's `hposN`, `hFn`, `hS`, `hSi` plugged in; the
     window, position and census lanes' remaining items for every adversary, `εJ_d111`);
-  - `binding`: DISCHARGED from the binding lane's `AstBindS.jDeployedSUV_binding` (no premise beyond the protocol's
+  - `binding`: DISCHARGED from the binding lane's `PrvBindS.jDeployedSUV_binding` (no premise beyond the protocol's
     own parameters);
   - `zk`, `semantic`: from the privacy lane's v2 premise `W : DeployedV2Witness.JDeployedDagFSSaltWitnessS …`
     (`jDeployedS_zkL_and_sem_d63`, transferred by `FinSeal.zkSUV_of_S` / `semSUV_of_S`).
@@ -28,8 +28,8 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.FinSeal
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedG9
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.AstBindS
-import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.PrvBindS
+import ZK60Formal.Lib.SegmentRun.JHonest.HonCompClosedJ
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -89,11 +89,11 @@ noncomputable def sealSUV9 :=
       cfg dBase rJ tJ rB tB) =>
   (⟨shieldU1_circuitIff R hR hIn hOut hWeights,
     FinSeal.completeSUV_of_SV Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB
-      (SolCompClosedJ.jDeployedSV_complete Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB hRValid hPins
+      (HonCompClosedJ.jDeployedSV_complete Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB hRValid hPins
         (dom47S hdom)),
     RedG9.ks9 Lq hL20 R cfg hp hL64 h64 U hU hbij hK sJ0 d0 o0 s0 nI hR hdom hWeights hIn hOut dBase rJ tJ rB tB hd0
       hPV hVV hEF hPv hnI h0 hio gT O hcR hcT hcA hcP hB hBi hBT co hcLaterF hcMF hcScF hcRelF hcLkF,
-    AstBindS.jDeployedSUV_binding Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB,
+    PrvBindS.jDeployedSUV_binding Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB,
     FinSeal.zkSUV_of_S Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB (jPublishedLeak R geom)
       (ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Witness.jDeployedS_zkL_and_sem_d63 geom W).1,
     FinSeal.semSUV_of_S Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB (jPublishedLeak R geom)

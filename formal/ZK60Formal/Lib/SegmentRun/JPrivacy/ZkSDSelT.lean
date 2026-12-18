@@ -57,7 +57,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JB
 open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Coins)
 open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jInstalledEpSpec)
 open ZK60.Lib.SegmentRun.JPrivacy.TerminalBridge (pairToFp2 execTerminals)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (astJointRung astJointTail astBlkRung astBlkTail astKs)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (prvJointRung prvJointTail prvBlkRung prvBlkTail prvKs)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
 open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun (shieldConfigR)
 open ZK60.Lib.SegmentRun.JPrivacy.QLTopB (cCfg cBlkP)
@@ -109,8 +109,8 @@ variable {Vs : Unit → Type} {Dts : ℕ → Type}
 theorem view_joint {E : JEndpointPcsSpec} {ks : JEndpointPcsOpenK} (S : TowSide Vs Dts)
     (ep : (W : Unit) → Vs W → (verdict : ℕ) → JEndpointPcsData (Dts verdict) E ks)
     (W : Unit) (v : Vs W) (verdict : ℕ) (d : Dts verdict)
-    (ω : JNativeL1Coins E (astJointRung (S.jdOf W v)) (astJointTail (S.jdOf W v))
-      (fun k => astBlkRung (S.bdOf W v k)) (fun k => astBlkTail (S.bdOf W v k))) :
+    (ω : JNativeL1Coins E (prvJointRung (S.jdOf W v)) (prvJointTail (S.jdOf W v))
+      (fun k => prvBlkRung (S.bdOf W v k)) (fun k => prvBlkTail (S.bdOf W v k))) :
     ((S.D1 ep W v verdict).view d ω).2.1.2.1 = execTerminals shdP_U ((S.J W v verdict).tsJ d) ω.2.1.2.1 := by
   rw [TowSide.D1_view]
   rfl
@@ -157,15 +157,15 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
   (hdom : (startMsg cfg.domain).length ≤ Lq)
   (hsh : 48 + abLabShape.length + (cfg.hw cfg.hdr).shape.length ≤ Lq) (hx0 : Nonempty (JAdmInput R))
   (ep : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs)
+    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs)
 
 /-- **The view's joint terminal at site `i`** on `jAccepts`: the value at site `i`'s pair coin of any terminal
 `terminalFor` returns for the answer-read selection on the input's plane `i`. -/
 theorem selTermAt_site (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (d : AdmissibleFor R verdict)
-    (ω : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-      (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-      (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-      (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+    (ω : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+      (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+      (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+      (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
     (hacc : jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v))
     (i : Fin sites) (Tm : SelectedTerminal)
     (hT : terminalFor (planeOf (jointMsgOf R hR hWeights hIn verdict d) i.val) (selOf cfg hx0 (vJ B W v) i).1
@@ -183,10 +183,10 @@ theorem selTermAt_site (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (
 site `i`, the view's joint terminal at `i` is the value at `pairAt ω st (some lane)` of the terminal `terminalFor`
 returns on the scheduled plane of the input half's source. -/
 theorem selTermAt (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (d : AdmissibleFor R verdict)
-    (ω : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-      (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-      (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-      (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+    (ω : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+      (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+      (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+      (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
     (hacc : jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v))
     (st : Stage) (lane : Lane) (i : Fin sites) (hs : st.site lane = some i.val)
     (p : Priv) (rho es : List Fp2) (hsel : selOf cfg hx0 (vJ B W v) i = (p, rho, es)) (Tm : SelectedTerminal)
@@ -396,12 +396,12 @@ variable {Hdr PB Θ : Type} {Lq : ℕ} {hL20 : 2 ^ 20 ≤ Lq}
   (hdom : (startMsg cfg.domain).length ≤ Lq)
   (hsh : 48 + abLabShape.length + (cfg.hw cfg.hdr).shape.length ≤ Lq) (hx0 : Nonempty (JAdmInput R))
   (ep : (W : Unit) → (Fin (B.FM W).k → Dig) → (verdict : ℕ) →
-    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec astKs)
+    JEndpointPcsData (AdmissibleFor R verdict) jInstalledEpSpec prvKs)
   (W : Unit) (v : Fin (B.FM W).k → Dig) (verdict : ℕ) (d : AdmissibleFor R verdict)
-  (ω : JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-    (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-    (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-    (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+  (ω : JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+    (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+    (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+    (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
   (hacc : jAccepts Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB (vJ B W v))
 
 include hacc

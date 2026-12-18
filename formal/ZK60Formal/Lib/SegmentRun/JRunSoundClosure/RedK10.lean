@@ -3,14 +3,14 @@ Profile J v2 (D109), the reduction lane: **the final knowledge-soundness theorem
 discharged and the window and position lanes' deliveries plugged in** (`ks10`, `ksSUV10`).
 
 * **`hhdB_L`**: the bind producer identity at the window lane's tower family `BatGTL.gTL`:
-  `(gTL … k .bind).heads () = SolPosBindS.bindHeads … k` (`rfl`), the position lane's `hhd` for its bind fields;
+  `(gTL … k .bind).heads () = OpnPosBindS.bindHeads … k` (`rfl`), the position lane's `hhd` for its bind fields;
 * **`ks10`** / **`ksSUV10`**: `RedCh9.ks9h` (census slot discharged by `SBCqS.cenSU_coS_kc`) at `d0 := SBHs2.d0F b0`
   (`hd0 := SBHs2.d0F_hd0 b0`), with, for every `(qa, A)` (`1 ≤ qa < 2^100`, `A.Bounded qa`):
   - `gT := BatGTL.gTL …`, `O := BatOth.J7OthR.toQ … (OR qa A ..) … (BatHcO.hcFirst_O …)`, `hcR` … `hcP` by `rfl`
     (exactly the window lane's `BatKs.ksJ7` plug-ins);
-  - `hB := SolPosBindParseJ.hB_E … hhdB_L …`, `hBi := SolPosBindParseJ.hBi_E … hhdB_L …` (the position lane's bind
+  - `hB := OpnPosBindParseJ.hB_E … hhdB_L …`, `hBi := OpnPosBindParseJ.hBi_E … hhdB_L …` (the position lane's bind
     fields at the extended pass `vOCSE`, the consumer the chain reads), `hBT := BatGTL.hBT_L …` (the position lane's
-    `SolLatHeadsS.hBT_E` at `gTL`).
+    `LatHeadsS.hBT_E` at `gTL`).
   A definition whose type is the theorem; its binder list is the punch list: the public premises, `h0`, the window
   lane's `csL`, `skL` (the block `.later` windows' state and skeleton) and `OR` (O's remaining window fields), and the
   census lane's five window fields `hcLaterF hcMF hcScF hcRelF hcLkF`.
@@ -23,7 +23,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.RedCh9
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatKs
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBindParseJ
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosBindParseJ
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -63,7 +63,7 @@ variable {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (R : ClassifyRunPu
 /-- **The bind producer identity at `gTL`** (the position lane's `hhd` for `hB_E` / `hBi_E`). -/
 theorem hhdB_L (k : Fin blocks) :
     (BatGTL.gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 d0 o0 s0 A hR nI csL skL k .bind).heads ()
-      = SolPosBindS.bindHeads Lq cfg sJ0 k := rfl
+      = OpnPosBindS.bindHeads Lq cfg sJ0 k := rfl
 
 end Bind
 
@@ -102,13 +102,13 @@ noncomputable def ks10 :=
       (BatHcO.hcFirst_O Lq hL20 R cfg hp hdom hL64 h64 U hU hbij hK sJ0 b0 o0 s0 A hR nI
         (BatGTL.wLS Lq R cfg sJ0 o0 (csL qa A h1 hqa hA0) (skL qa A h1 hqa hA0)) h0))
     (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl)
-    (fun qa A h1 hqa hA0 G k j hj => SolPosBindParseJ.hB_E Lq hL20 cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0
+    (fun qa A h1 hqa hA0 G k j hj => OpnPosBindParseJ.hB_E Lq hL20 cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0
       A hR (BatGTL.gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0 A hR nI (csL qa A h1 hqa hA0)
         (skL qa A h1 hqa hA0))
       (hhdB_L Lq hL20 R cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0 A hR nI (csL qa A h1 hqa hA0)
         (skL qa A h1 hqa hA0))
       (SBHs2.d0F_hd0 b0) h0 G k j hj)
-    (fun qa A h1 hqa hA0 G k j hj => SolPosBindParseJ.hBi_E Lq hL20 cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0
+    (fun qa A h1 hqa hA0 G k j hj => OpnPosBindParseJ.hBi_E Lq hL20 cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0
       A hR (BatGTL.gTL Lq hL20 R cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0 A hR nI (csL qa A h1 hqa hA0)
         (skL qa A h1 hqa hA0))
       (hhdB_L Lq hL20 R cfg hdom h64 U hbij hK sJ0 (SBHs2.d0F b0) o0 s0 A hR nI (csL qa A h1 hqa hA0)

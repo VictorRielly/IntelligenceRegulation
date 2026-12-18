@@ -30,7 +30,7 @@ class, so the seal does not apply to it.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DSeal
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecSeal
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdWitS
 import ZK60Formal.Lib.NonVacuity
 
@@ -57,7 +57,7 @@ open ZK60.Lib.SegmentRun.JPrivacy.Leakage (JChunkGeom jPublishedLeak)
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JBlkFirstRung JBlkTailChain)
 open ZK60.Lib.SegmentRun.JPrivacy.ProdShapeS
 open ZK60.Lib.SegmentRun.JPrivacy.ProdWitS (prodTokA prodTokB prodTok_two prodTok_sameView)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DSeal (sealSUV15)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecSeal (sealSUV15)
 
 section Seal
 

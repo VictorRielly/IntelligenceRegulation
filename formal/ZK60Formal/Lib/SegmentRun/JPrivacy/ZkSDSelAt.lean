@@ -269,7 +269,7 @@ theorem step_site {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) (P : BlockParams) (elog : �
           (histOf beta gamma alpha cur.recs) r = .ok check ∧
         check.table = tabOf lane df ∧ r.2.1.rho = selRhoAt (atLog P (elog s)) u b s ∧
         r.2.1.es = selEsAt (atLog P (elog s)) u b s := by
-  have hS := SolB1DSelected.owned_step_selected hL20 P elog sel D prepared stage beta gamma alpha s active cur lane
+  have hS := ZkDecSelected.owned_step_selected hL20 P elog sel D prepared stage beta gamma alpha s active cur lane
     hsel H u b p h
   dsimp only at hS
   obtain ⟨r, check, pair, next, cs', -, htk, ⟨df, hdf, hspr⟩, -, hchk, -, happ, -⟩ := hS

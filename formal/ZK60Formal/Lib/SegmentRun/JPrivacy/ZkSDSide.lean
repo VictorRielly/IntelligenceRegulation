@@ -10,7 +10,7 @@ Route (b1), piece [D]: the tower side (`ZkSDAsm.TowSide`) with the ACTUAL joint 
 * `ofReaders_J_pos`, `ofReaders_J_neg`, `ofReaders_tsJ` (on `good`, the terminals are `selTerm` of the site's
   selection on the input's plane), `ofReaders_jdOf` (rfl).
 
-So at S, with `good W v := jAccepts .. v`, every `v` outside `good` is refused (`SolB1DRefusal.model_refused_at`), and
+So at S, with `good W v := jAccepts .. v`, every `v` outside `good` is refused (`ZkDecRefusal.model_refused_at`), and
 on `good` the only obligations left on the joint side are the readers `Sel` / `msg` and `hsel` (the acceptance
 transfer of the site checks).
 
@@ -32,8 +32,8 @@ namespace ZK60.Lib.SegmentRun.JPrivacy.ZkSDSide
 open ZK60 ZK60.Exec ZK60.J
 open ZK60.Lib (NonVacuitySpec NonVacuityWitness)
 open ZK60.Lib.SegmentRun.JHonest
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (JointTowerDraws BlkTowerDraws astJointRung astJointTail astBlkRung
-  astBlkTail)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (JointTowerDraws BlkTowerDraws prvJointRung prvJointTail prvBlkRung
+  prvBlkTail)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDTow (JointCensus BlkCensus)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDAsm (TowSide)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDRead (jointDrawsAt jointBase)
@@ -58,24 +58,24 @@ noncomputable def JointReaders.jdOf (R : JointReaders Vs Dts) (W : Unit) (v : Vs
 
 /-- **The joint census at an answer vector and verdict**: the actual one on `good`, the idle one elsewhere. -/
 noncomputable def JointReaders.census (R : JointReaders Vs Dts) (W : Unit) (v : Vs W) (verdict : ℕ) :
-    JointCensus (Dts verdict) (astJointRung (R.jdOf W v)) (astJointTail (R.jdOf W v)) :=
+    JointCensus (Dts verdict) (prvJointRung (R.jdOf W v)) (prvJointTail (R.jdOf W v)) :=
   JointCensus.pick (R.good W v) fun h =>
     jointCensusOf (R.u W v) jointBase (R.Sel W v) (R.hsel W v h) (R.msg verdict) (R.hmsg verdict)
 
 /-- **The tower side from the joint readers** and the block draw readers and censuses. -/
 noncomputable def TowSide.ofReaders (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws)
     (Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-      BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k))) : TowSide Vs Dts :=
+      BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k))) : TowSide Vs Dts :=
   ⟨R.jdOf, bdOf, R.census, Bk⟩
 
 theorem ofReaders_jdOf (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws)
     (Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-      BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k))) (W : Unit) (v : Vs W) :
+      BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k))) (W : Unit) (v : Vs W) :
     (TowSide.ofReaders R bdOf Bk).jdOf W v = jointDrawsAt (R.u W v) jointBase (jTerms (R.Sel W v)) := rfl
 
 theorem ofReaders_J_pos (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws)
     (Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-      BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k)))
+      BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k)))
     (W : Unit) (v : Vs W) (verdict : ℕ) (h : R.good W v) :
     (TowSide.ofReaders R bdOf Bk).J W v verdict =
       jointCensusOf (R.u W v) jointBase (R.Sel W v) (R.hsel W v h) (R.msg verdict) (R.hmsg verdict) :=
@@ -83,7 +83,7 @@ theorem ofReaders_J_pos (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W �
 
 theorem ofReaders_J_neg (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws)
     (Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-      BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k)))
+      BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k)))
     (W : Unit) (v : Vs W) (verdict : ℕ) (h : ¬ R.good W v) :
     (TowSide.ofReaders R bdOf Bk).J W v verdict = JointCensus.idle :=
   JointCensus.pick_neg _ h
@@ -91,7 +91,7 @@ theorem ofReaders_J_neg (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W �
 /-- On `good`, the joint terminals are the selections' terminals on the input's planes. -/
 theorem ofReaders_tsJ (R : JointReaders Vs Dts) (bdOf : (W : Unit) → Vs W → Fin blocks → BlkTowerDraws)
     (Bk : (W : Unit) → (v : Vs W) → (verdict : ℕ) → (k : Fin blocks) →
-      BlkCensus (Dts verdict) (astBlkRung (bdOf W v k)) (astBlkTail (bdOf W v k)))
+      BlkCensus (Dts verdict) (prvBlkRung (bdOf W v k)) (prvBlkTail (bdOf W v k)))
     (W : Unit) (v : Vs W) (verdict : ℕ) (h : R.good W v) (d : Dts verdict) (i : Fin sites) :
     ((TowSide.ofReaders R bdOf Bk).J W v verdict).tsJ d i = selTerm (R.Sel W v i) (planeOf (R.msg verdict d) i.val) := by
   rw [ofReaders_J_pos R bdOf Bk W v verdict h]

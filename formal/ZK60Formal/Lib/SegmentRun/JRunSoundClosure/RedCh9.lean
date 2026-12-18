@@ -12,7 +12,7 @@ Definitions whose types are the theorems; their binder lists are the punch list.
 
 No premise carries a conclusion. No new probability bound; the constant does not move (`εJ_d111`).
 
-Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `SolPosFinalS`'s (via `RedG9`).
+Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `OpnPosFinalS`'s (via `RedG9`).
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
@@ -168,9 +168,9 @@ noncomputable def dry9h_badSUV (A : AdvS Hdr Lq) (qa : ℕ) :=
     (fun G s => RedG9.hSE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     (fun G s => RedG9.hSiE Lq hL20 cfg hdom U hbij sJ0 d0 o0 s0 A nI G s)
     hB hBi hBT
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).1
-    (SolPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
+    (OpnPosFinalS.posFn_closed Lq hL20 R cfg hp (hs_of_domS hdom) (hL_of_domS hdom hL20) hL64 h64 sJ0 d0 o0 s0 A
       hd0).2
     hcLaterF hcMF hcScF hcRelF hcLkF h0 hio
     (fun k G => RedHk.hokS Lq cfg sJ0 (DecOutS.decOutS Lq cfg) d0 o0 RDLn.NRS cfg.P₀.blockKey RDLn.NRS
@@ -206,7 +206,7 @@ theorem ksSUV9h : type_of% @ks9h := @ks9h
 
 /-! ## Non-vacuity -/
 
-/-- `RedG9`'s (`SolPosFinalS`'s, module header). -/
+/-- `RedG9`'s (`OpnPosFinalS`'s, module header). -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} := RedG9.nonVacuitySpec
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := RedG9.nonVacuity

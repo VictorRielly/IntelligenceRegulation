@@ -4,7 +4,7 @@ fields `he`, `hround`, `hstab`, `hℓ` at the final family** `HdisJ.wdB gSF (gBF
 the PIN `7 / 69 / 551`, `rsLat laterV2`).
 
 * **`εTL`**, **`nTL`**: the tower kinds' caps (`capB j · uJ`) and heads bounds (`.first`: `nHS`; `.bind`: `nBtS k`;
-  `.later`: the later reader's item cap `SolLatHeadsS.itemCap`); **`εBF`**, **`nBF`**: the block kinds'
+  `.later`: the later reader's item cap `LatHeadsS.itemCap`); **`εBF`**, **`nBF`**: the block kinds'
   (`WdBlkJ.εRunJ` / `nRunJ` at `εTL` / `nTL`);
 * **`hBok_L`**: every block kind of `gBF .. gTL` is `WinOK` (`BatOkS.hBok_S` with `BatOkF.hTfOk_L`,
   `BatOkT.hTbOk_L` and the `.later` window's `WinOK` at `capB .later · uJ` / `itemCap`, a NAMED input `hTl`: the
@@ -24,9 +24,9 @@ control: a cap-`1` census component misses the cap premise).
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
 import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.BatOkF
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosRunS
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosStageS
-import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SolPosBindS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosRunS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosStageS
+import ZK60Formal.Lib.SegmentRun.JRunSoundClosure.OpnPosBindS
 import ZK60Formal.Lib.NonVacuity
 
 set_option autoImplicit false
@@ -83,7 +83,7 @@ noncomputable abbrev pFS (k : Fin blocks) :=
 noncomputable def nTL (k : Fin blocks) : JBW8 → ℕ
   | .first => BatHgG.nHS (pFS cfg sJ0 k)
   | .bind => BatTk.nBtS cfg sJ0 k.1
-  | .later => SolLatHeadsS.itemCap
+  | .later => LatHeadsS.itemCap
   | _ => 0
 
 theorem nHS_pF (k : Fin blocks) : BatHgG.nHS (pFS cfg sJ0 k) = 1199 := by
@@ -97,8 +97,8 @@ theorem nTL_le_NRS (k : Fin blocks) (j : JBW8) : nTL cfg sJ0 k j ≤ RDLn.NRS :=
   · show BatHgG.nHS (pFS cfg sJ0 k) ≤ RDLn.NRS
     rw [nHS_pF, RDLn.NRS_eq]
     decide
-  · exact SolPosBindS.bind_cut_le_NRS cfg sJ0 k
-  · exact SolLatHeadsS.cap_le_NRS
+  · exact OpnPosBindS.bind_cut_le_NRS cfg sJ0 k
+  · exact LatHeadsS.cap_le_NRS
   all_goals exact Nat.zero_le _
 
 /-- The block kinds' heads bounds. -/
@@ -107,17 +107,17 @@ noncomputable def nBF (k : Fin blocks) (j : JBW8) : ℕ := WdBlkJ.nRunJ (RedHk.e
 /-- **Every window's heads bound is at most `NRS`.** -/
 theorem nF_le_NRS : ∀ w, nOfJ (nSS R cfg sJ0) (nBF cfg sJ0) w ≤ RDLn.NRS
   | .inl .census => Nat.zero_le _
-  | .inl .inLk => SolPosStageS.MS_le_NRS cfg
-  | .inl .inSd => SolPosStageS.MS_le_NRS cfg
-  | .inl .outLk => SolPosStageS.NOS_le_NRS cfg sJ0
-  | .inl .outSd => SolPosStageS.NOS_le_NRS cfg sJ0
+  | .inl .inLk => OpnPosStageS.MS_le_NRS cfg
+  | .inl .inSd => OpnPosStageS.MS_le_NRS cfg
+  | .inl .outLk => OpnPosStageS.NOS_le_NRS cfg sJ0
+  | .inl .outSd => OpnPosStageS.NOS_le_NRS cfg sJ0
   | .inr (k, j) => by
     show WdBlkJ.nRunJ (RedHk.eIS cfg sJ0 k) (nTL cfg sJ0 k) j ≤ RDLn.NRS
     cases j
     · exact nTL_le_NRS cfg sJ0 k .first
     · exact nTL_le_NRS cfg sJ0 k .bind
     · exact nTL_le_NRS cfg sJ0 k .later
-    all_goals exact SolPosRunS.eIS_le_NRS cfg sJ0 k
+    all_goals exact OpnPosRunS.eIS_le_NRS cfg sJ0 k
 
 end Num
 
@@ -134,7 +134,7 @@ variable {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (R : ClassifyRunPu
   (hR : ShieldU1Run R) (nI : ℕ)
   (csL : Fin blocks → List (QB Lq × Dig) → List (CSub Dig)) (skL : Fin blocks → List CSk)
   (hTl : ∀ k, WinOK (fSF Lq hL20 R cfg hdom h64 sJ0) (stpSF Lq R cfg) (BatGTL.wLS Lq R cfg sJ0 o0 csL skL k)
-    ((capB .later : ℝ≥0∞) * uJ) SolLatHeadsS.itemCap ())
+    ((capB .later : ℝ≥0∞) * uJ) LatHeadsS.itemCap ())
   (hhf : ∀ s : ClsStmt Hdr, 64 + ((cfg.hw s.hdr).shape.length + (cfg.hw s.hdr).params.length
     + (cfg.hw s.hdr).chunk.length + 84) ≤ Lq)
 

@@ -12,8 +12,8 @@ positions, and its BASE field is the retained proof of the existing view (`ZkdxJ
 consumed from the stage-source BASE theorem at the SAME first fold). Native bytes still include the
 original child results: this is not the final view-only decomposition.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerBytes
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DBaseAt
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecTowerBytes
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecBaseAt
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -31,9 +31,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins J
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (JTrTag merkleLevelsToArrays)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerSuffix (suffixFixedProg suffixLen laterRungFixedProg laterRungLen
   baseLineFixedProg)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBytes (towerBytesSuffixAt towerBytesJointFinish towerBytes_suffix
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBytes (towerBytesSuffixAt towerBytesJointFinish towerBytes_suffix
   towerBytes_native)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerBase (towerBaseProofOfView)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerBase (towerBaseProofOfView)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (jJointSrcShp jJointW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (jJointW3Shp jJointW4Shp tailBaseCoins)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSDXBase1 (zkdxRead zkdxBaseSample zkdxMaskTree zkdxBaseLam zkdxBase_fields)
@@ -176,12 +176,12 @@ theorem zkdx_end_joint_at {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins r
     (c : ZK60.B6b.BaseCoins shdP_K jJointW4Shp.width jJointW4Shp.pads)
     (H : QB L → Dig) (u : ℕ → Dig) (base : ℕ)
     (hJ0 : ∀ (coeff : List Fp2) (target sum eps : Fp2) (tr : Tr) (base1 : ℕ) (b2 : Batch) (base2 : ℕ),
-      SolB1DBaseAt.baseAtJointResult hL cs (.inr .jointW2) source coins coeff target sum eps tr base1 b2 c H u base2) :
+      ZkDecBaseAt.baseAtJointResult hL cs (.inr .jointW2) source coins coeff target sum eps tr base1 b2 c H u base2) :
     zkdxEndJointAt hL cs source claims outer coins c H u base := by
   unfold zkdxEndJointAt
   dsimp only
   rw [(towerBytes_native hL cs).1 source claims outer coins H u base]
-  unfold SolB1DTowerBytes.towerBytesJointAt
+  unfold ZkDecTowerBytes.towerBytesJointAt
   dsimp only
   rw [zkdxEnd_joint_pos base]
   have hu : (jntPrepTuple OutWire.shield3bOutJointGeo source claims
@@ -192,7 +192,7 @@ theorem zkdx_end_joint_at {L : ℕ} (hL : 2 ^ 20 ≤ L) (cs : JFullSaltedCoins r
   generalize ((B1TowerJnt.jointTowerPrepProg L hL OutWire.shield3bOutJointGeo source.oracle.root ws.2
     prep.1.1 prep.2.2.2).res H u (base + (B1TowerJnt.jointOuterAbsLen + ZK60.J.sites))) = ep
   have hJ1 := hJ0 prep.2.1 prep.1.1 prep.2.2.2 ep.1 ep.2 (base + (B1TowerJnt.jointOuterAbsLen + ZK60.J.sites) + 10)
-  unfold SolB1DBaseAt.baseAtJointResult at hJ1
+  unfold ZkDecBaseAt.baseAtJointResult at hJ1
   rw [← hu] at hJ1
   generalize ((B1TowerJnt.jointTowerFoldW2Prog L hL cs (.inr .jointW2) OutWire.shield3bOutJointGeo source
     prep.2.1 prep.2.2.1 prep.1.1 prep.2.2.2 ep.1 ep.2 coins).res H u
@@ -238,12 +238,12 @@ variable {Hdr PB Theta : Type} {L : ℕ} {hL : 2^20 ≤ L}
 /-- **Joint END/BASE at the SAME accepted run**: `zkdxEndJointAt` at the actual `sourceSeal` source,
 the claims / outer transcript of the SAME `outEndAt` as the packet consumer, the sample's own joint
 switch coins, the sample's own BASE coins, `H = 0`, the run's answers and `jointBase`. -/
-noncomputable def zkdxEndJointOk (e : SolB1DGlobalParts.Ends) : Prop :=
+noncomputable def zkdxEndJointOk (e : ZkDecGlobalParts.Ends) : Prop :=
   let u := extend (vJ B W v)
   let H : QB L → Dig := fun _ => zeroDig
-  let s := dSampleStatic R hR hW hIn hOut cfg dBase (SolB1DGlobalParts.asAdm y) cs
+  let s := dSampleStatic R hR hW hIn hOut cfg dBase (ZkDecGlobalParts.asAdm y) cs
   let before := e.stages.block.1
-  let eo := SolB1DStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd) s before
+  let eo := ZkDecStageCuts.outEndAt hL cs (ZkSD2IncF.incCfg cfg vd) s before
     e.output.am.1 e.output.slots.1 e.output.am.2.1 e.output.am.2.2.1
     e.output.slots.2.1 e.output.slots.2.2.1 e.output.slots.2.2.2 H u B1ShapeIndep.jOutOpenBase
   zkdxEndJointAt hL cs before.owner.sourceSeal.source eo.claims eo.mah.2 s.joint.switch
@@ -253,8 +253,8 @@ noncomputable def zkdxEndJointOk (e : SolB1DGlobalParts.Ends) : Prop :=
 theorem `baseAt_joint` is consumed at the SAME native first-fold inputs (`prep.2.1`, `prep.1.1`,
 `prep.2.2.2`, `ep.1`, `ep.2`, first-fold base), native batch and computed suffix base; the suffix
 address is the existing one (no duplicated suffix proof). -/
-theorem zkdx_end_joint (e : SolB1DGlobalParts.Ends)
-    (he : SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+theorem zkdx_end_joint (e : ZkDecGlobalParts.Ends)
+    (he : ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
       (fun _ => zeroDig) (extend (vJ B W v)) e) :
     zkdxEndJointOk B W v vd y cs e := by
   unfold zkdxEndJointOk
@@ -262,22 +262,22 @@ theorem zkdx_end_joint (e : SolB1DGlobalParts.Ends)
   exact zkdx_end_joint_at hL cs before.owner.sourceSeal.source eo.claims eo.mah.2 s.joint.switch
     (tailBaseCoins tJ cs.1.1.2.1.2.2.2) H u ZkSDRead.jointBase
     (fun coeff target sum eps tr base1 b2 base2 =>
-      SolB1DBaseAt.baseAt_joint hR hW hIn hOut cfg dBase hL hdom hsh (SolB1DGlobalParts.asAdm y) cs H u
+      ZkDecBaseAt.baseAt_joint hR hW hIn hOut cfg dBase hL hdom hsh (ZkDecGlobalParts.asAdm y) cs H u
         e.stages he.1 (.inr .jointW2) coeff target sum eps tr base1 b2 base2)
 
 /-- The SAME accepted run's complete native byte assembly (packets, parent cuts, first encoders) together
 with the joint END/BASE composition at the SAME `Ends`. -/
-noncomputable def zkdxEndJointReady (e : SolB1DGlobalParts.Ends) : Prop :=
-  SolB1DTowerBytes.towerBytesReady B hdom hsh hx0 hPins W v vd y cs e ∧ zkdxEndJointOk B W v vd y cs e
+noncomputable def zkdxEndJointReady (e : ZkDecGlobalParts.Ends) : Prop :=
+  ZkDecTowerBytes.towerBytesReady B hdom hsh hx0 hPins W v vd y cs e ∧ zkdxEndJointOk B W v vd y cs e
 
 include ha in
 /-- The accepted branch supplies one `Ends` with `EndsOk`, the original byte assembly and the joint
 END/BASE composition. -/
 theorem zkdx_end_joint_ready :
-    ∃ e : SolB1DGlobalParts.Ends,
-      SolB1DGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (SolB1DGlobalParts.asAdm y) cs
+    ∃ e : ZkDecGlobalParts.Ends,
+      ZkDecGlobalParts.EndsOk hL R hR hW hIn hOut cfg hdom hsh dBase (ZkDecGlobalParts.asAdm y) cs
         (fun _ => zeroDig) (extend (vJ B W v)) e ∧ zkdxEndJointReady B hdom hsh hx0 hPins W v vd y cs e := by
-  obtain ⟨e, he, ht⟩ := SolB1DTowerBytes.towerBytes_ready B hdom hsh hx0 hPins W v vd ha y cs
+  obtain ⟨e, he, ht⟩ := ZkDecTowerBytes.towerBytes_ready B hdom hsh hx0 hPins W v vd ha y cs
   exact ⟨e, he, ht, zkdx_end_joint B hdom hsh W v vd y cs e he⟩
 
 /-! ## Non-vacuity -/
@@ -297,7 +297,7 @@ def zkdxEndControl {rJ : JJointFirstRung} {tJ : JJointTailChain}
     {rB : Fin ZK60.J.blocks → JBlkFirstRung} {tB : Fin ZK60.J.blocks → JBlkTailChain}
     (cs : JFullSaltedCoins rJ tJ rB tB) : Prop :=
   ((baseLineFixedProg (2^20) le_rfl cs .jointOpen jJointW4Shp (.inr .jointBaseMask) zkdxEndNVData zkdxEndNVBatch
-        zkdxEndNVCoins).res (fun _ => zeroDig) (fun _ => SolB1DFixedDraws.fixtureOne) 0).1.msg ≠
+        zkdxEndNVCoins).res (fun _ => zeroDig) (fun _ => ZkDecFixedDraws.fixtureOne) 0).1.msg ≠
       ((baseLineFixedProg (2^20) le_rfl cs .jointOpen jJointW4Shp (.inr .jointBaseMask) zkdxEndNVData zkdxEndNVBatch
         zkdxEndNVCoins).res (fun _ => zeroDig) (fun _ => zeroDig) 0).1.msg
 
@@ -311,7 +311,7 @@ theorem zkdxEnd_base_failure {rJ : JJointFirstRung} {tJ : JJointTailChain}
   rw [zkdxBase_fields, zkdxBase_fields]
   dsimp only
   unfold zkdxBaseLam
-  rw [SolB1DFixedDraws.fixture_one_decode]
+  rw [ZkDecFixedDraws.fixture_one_decode]
   decide +kernel
 
 open ZK60.Lib.SegmentRun.JHonest.AdmTokSJ
@@ -330,9 +330,9 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
       admRunS_weightsValid admRunS_inValid admRunS_outValid (jDeployedConfigS admRunS) dBase rJ tJ rB tB)
     (W : Unit), ∃ v : Fin (B.FM W).k → Dig,
       goodAt B admDom admSh ⟨x⟩ W v ∧
-      ∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : SolB1DGlobalParts.Ends,
-        SolB1DGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
-          (jDeployedConfigS admRunS) admDom admSh dBase (SolB1DGlobalParts.asAdm y) cs
+      ∀ vd (y : AdmissibleFor admRunS vd) (cs : JFullSaltedCoins rJ tJ rB tB), ∃ e : ZkDecGlobalParts.Ends,
+        ZkDecGlobalParts.EndsOk le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid admRunS_outValid
+          (jDeployedConfigS admRunS) admDom admSh dBase (ZkDecGlobalParts.asAdm y) cs
           (fun _ => zeroDig) (extend (vJ B W v)) e ∧
         zkdxEndJointReady B admDom admSh ⟨x⟩ CompleteSVJ.jConfigPinsS_adm W v vd y cs e) ∧
     ∀ (rJ : JJointFirstRung) (tJ : JJointTailChain) (rB : Fin ZK60.J.blocks → JBlkFirstRung)

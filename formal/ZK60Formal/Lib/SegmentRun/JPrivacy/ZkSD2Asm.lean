@@ -44,8 +44,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JBlkFirstRung JBlkTailChain)
 open ZK60.Lib.SegmentRun.JPrivacy.NativeSourceAndTrace (JNativeL1Coins JNativeL1View)
 open ZK60.Lib.SegmentRun.JPrivacy.CompleteNativeCoinsBridge (jInstalledEpSpec)
-open ZK60.Lib.SegmentRun.JPrivacy.AstParams (HostDraws astHostCoeffs astJointRung astJointTail astBlkRung
-  astBlkTail astKs astQs)
+open ZK60.Lib.SegmentRun.JPrivacy.PrvParams (HostDraws prvHostCoeffs prvJointRung prvJointTail prvBlkRung
+  prvBlkTail prvKs prvQs)
 open ZK60.Lib.SegmentRun.JPrivacy.B1RunProg (JAdmInput)
 open ZK60.Lib.SegmentRun.JPrivacy.B1ShapeIndep (jAccepts)
 open ZK60.Lib.SegmentRun.JPrivacy.ZkSAInst (BPartA)
@@ -96,7 +96,7 @@ def goodAt (W : Unit) (v : Fin (B.FM W).k → Dig) : Prop :=
 
 /-- **The public halves** at an accepted answer vector. -/
 noncomputable def pubOfV (W : Unit) (v : Fin (B.FM W).k → Dig) (h : goodAt B hdom hsh hx0 W v) (s : Fin 28) :
-    SegPub s (astHostCoeffs (hdOfAt B W v)) :=
+    SegPub s (prvHostCoeffs (hdOfAt B W v)) :=
   pubOfAcc Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 (vJ B W v) h s _
 
 /-! ## 3. The input halves -/
@@ -105,14 +105,14 @@ variable (W : Unit) (v : Fin (B.FM W).k → Dig) (h : goodAt B hdom hsh hx0 W v)
 
 /-- **Segment `0`'s input half.** -/
 noncomputable def incInp :
-    SegInp ⟨0, by decide⟩ (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h ⟨0, by decide⟩).ρ
+    SegInp ⟨0, by decide⟩ (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h ⟨0, by decide⟩).ρ
       (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view where
   f e ω t := incFL1 hR hWeights hIn cfg hPins dBase (l2Fix ⟨0, by decide⟩) verdict (extend (vJ B W v)) e ω t
   hf e ω t := by
@@ -130,14 +130,14 @@ noncomputable def incInp :
 
 /-- **Block segment `k + 1`'s input half.** -/
 noncomputable def blkInp (k : Fin blocks) :
-    SegInp (blkSeg k) (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h (blkSeg k)).ρ
+    SegInp (blkSeg k) (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h (blkSeg k)).ρ
       (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view where
   f e ω t := blkFL1 hR hWeights hIn cfg dBase l2Fix verdict (extend (vJ B W v)) e ω k t
   hf e ω t := by
@@ -159,14 +159,14 @@ noncomputable def blkInp (k : Fin blocks) :
 
 /-- **Segment `27`'s input half.** -/
 noncomputable def outInp :
-    SegInp ⟨27, by decide⟩ (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h ⟨27, by decide⟩).ρ
+    SegInp ⟨27, by decide⟩ (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h ⟨27, by decide⟩).ρ
       (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view where
   f e ω t := outFL1 hR hWeights hIn hOut cfg dBase l2Fix verdict (extend (vJ B W v)) e ω t
   hf e ω t := by
@@ -187,34 +187,34 @@ noncomputable def outInp :
 
 /-- Transport of an input half along an equation of segment indices. -/
 noncomputable def inpCast {s s' : Fin 28} (hs : s = s')
-    (x : SegInp s (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s).ρ (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+    (x : SegInp s (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s).ρ (AdmissibleFor R verdict)
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view) :
-    SegInp s' (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s').ρ (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+    SegInp s' (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s').ρ (AdmissibleFor R verdict)
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view := by
   subst hs
   exact x
 
 /-- **Segment `s`'s input half**, by its kind. -/
 noncomputable def inpAt (s : Fin 28) :
-    SegInp s (astHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s).ρ (AdmissibleFor R verdict)
-      (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-        (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-      (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-        (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+    SegInp s (prvHostCoeffs (hdOfAt B W v)) (pubOfV B hdom hsh hx0 W v h s).ρ (AdmissibleFor R verdict)
+      (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+        (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+      (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+        (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
       ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view :=
   if h0 : s.val = 0 then
     inpCast B hdom hsh hx0 hPins W v h verdict (Fin.ext h0.symm) (incInp B hdom hsh hx0 hPins W v h verdict)
@@ -246,14 +246,14 @@ noncomputable def d2At
     (hPins : JConfigPinsS R cfg) :
     (W : Unit) → (v : Fin (B.FM W).k → Dig) → (verdict : ℕ) → (s : Fin 28) →
       ShdSegL2Data GF shdP_K (AdmissibleFor R verdict)
-        (JNativeL1Coins jInstalledEpSpec (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-          (astJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
-          (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
-          (fun k => astBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
-        (JNativeL1View jInstalledEpSpec astKs (astJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
-          (fun k => astBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
+        (JNativeL1Coins jInstalledEpSpec (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+          (prvJointTail ((towSideAt B hdom hsh hx0).jdOf W v))
+          (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k))
+          (fun k => prvBlkTail ((towSideAt B hdom hsh hx0).bdOf W v k)))
+        (JNativeL1View jInstalledEpSpec prvKs (prvJointRung ((towSideAt B hdom hsh hx0).jdOf W v))
+          (fun k => prvBlkRung ((towSideAt B hdom hsh hx0).bdOf W v k)))
         ((towSideAt B hdom hsh hx0).D1 (epTot B hdom hsh hPins) W v verdict).view (shdSegKind s)
-        (shdSegHosts (astHostCoeffs (hdOfAt B W v)) s) shdP_U (7 : GF) (shdP_L2Spec s) (astQs s) :=
+        (shdSegHosts (prvHostCoeffs (hdOfAt B W v)) s) shdP_U (7 : GF) (shdP_L2Spec s) (prvQs s) :=
   d2A B (towSideAt B hdom hsh hx0) (hdOfAt B) (epTot B hdom hsh hPins) (goodAt B hdom hsh hx0)
     (pubOfV B hdom hsh hx0) (fun W v h verdict s => inpAt B hdom hsh hx0 hPins W v h verdict s)
 

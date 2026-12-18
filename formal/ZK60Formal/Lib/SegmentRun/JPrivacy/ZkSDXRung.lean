@@ -3,7 +3,7 @@ Later tower rungs: the original fixed-answer later-rung program returns the orig
 switchPack source, valid at the next shape, with its exact fresh U, carried data matrix and
 fresh pad matrix. Generic over the rung's committed input, batch and coins.
 -/
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -21,11 +21,11 @@ open ZK60.Lib.SegmentRun.JPrivacy.Level1View (JJointFirstRung JJointTailChain JB
 open ZK60.Lib.SegmentRun.JPrivacy.FullSaltedCoinsCountBridge (JFullSaltedCoins JTreeId)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealL1DrawsBridge (idealExtWords idealSwitchCoins jJointSrcShp jJointW2Shp)
 open ZK60.Lib.SegmentRun.JPrivacy.IdealFullTowerDrawsBridge (idealBaseSwitchCoins)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerPack
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerArrays (towerArrayNext towerArrayFold towerArray_row_facts)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerCoins (towerCoinsU)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerRows (towerRowsMatrix)
-open ZK60.Lib.SegmentRun.JPrivacy.SolB1DTowerProg (towerProgRho)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerPack
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerArrays (towerArrayNext towerArrayFold towerArray_row_facts)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerCoins (towerCoinsU)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerRows (towerRowsMatrix)
+open ZK60.Lib.SegmentRun.JPrivacy.ZkDecTowerProg (towerProgRho)
 open ZK60.Lib.SegmentRun.JPrivacy.B1SliceCore (JTrTag)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerOps (foldRoundsFixedProg)
 open ZK60.Lib.SegmentRun.JPrivacy.B1TowerShape (laterRungFixedProg_ptLen baseLineFixedProg_ptLen)
@@ -45,7 +45,7 @@ def zkdxMaskedPost (old next : Shp) (fl : ℕ) (hs : (old,next,fl) ∈ towerPack
     towerRowsMatrix next.rows next.width nx.data = (fun i j =>
       towerPackCells (zkdxW old v fb) (towerRowsMatrix old.rows old.width prev.data)
         (towerRowsMatrix old.rows old.pads prev.pads) U UP fill
-        (AstParams.matrixLayout (towerPack_capacity old next fl (Or.inl hs)) (i,j))) ∧
+        (PrvParams.matrixLayout (towerPack_capacity old next fl (Or.inl hs)) (i,j))) ∧
     towerRowsMatrix next.rows next.pads nx.pads = fresh.1
 
 /-- Post-condition of one BASE (unmasked) switch (`old -> next`): no fresh U, and the single
@@ -58,7 +58,7 @@ def zkdxBasePost (old next : Shp) (fl : ℕ) (hs : (old,next,fl) ∈ towerPackBa
     towerRowsMatrix next.rows next.width nx.data = (fun i j =>
       towerPackCells (zkdxW old v fb) (towerRowsMatrix old.rows old.width prev.data)
         (towerRowsMatrix old.rows old.pads prev.pads) U UP fill
-        (AstParams.matrixLayout (towerPack_capacity old next fl (Or.inr hs)) (i,j))) ∧
+        (PrvParams.matrixLayout (towerPack_capacity old next fl (Or.inr hs)) (i,j))) ∧
     towerRowsMatrix 1 next.pads nx.pads = (fun _ => fresh.2.2)
 
 /-- The original masked switch after the SAME fixed-answer fold, from ANY source valid at `old`
@@ -80,7 +80,7 @@ theorem zkdxMaskedNextF {L : ℕ} (hL : 2 ^ 20 ≤ L) (tk : JTrTag)
   subst hu
   have hut : (idealExtWords U ++ idealExtWords UP).take old.maskWords = idealExtWords U := by
     rw [hm]
-    exact SolB1DTowerCoins.towerCoins_u_prefix U UP
+    exact ZkDecTowerCoins.towerCoins_u_prefix U UP
   obtain ⟨rs,hk,hM,hP,_,hv⟩ := towerPack_masked_model hL tk old next fl hs coeff data pads hd hp
     U UP fill fresh salts eps sum tr H v base
   have hf := towerPack_result_fields old next _ _ _ rs hk
@@ -125,7 +125,7 @@ theorem zkdxBaseNext {L : ℕ} (hL : 2 ^ 20 ≤ L) (tk : JTrTag)
   subst hu
   have hut : (idealExtWords U ++ idealExtWords UP).take old.maskWords = idealExtWords U := by
     rw [hm]
-    exact SolB1DTowerCoins.towerCoins_u_prefix U UP
+    exact ZkDecTowerCoins.towerCoins_u_prefix U UP
   obtain ⟨rs,hk,hM,hP,hu0,hv⟩ := towerPack_base_model hL tk old next fl hs coeff data pads hd hp
     U UP fill fresh salts eps sum tr H v base
   have he : towerArrayNext hL tk old next coeff ⟨data,pads,idealExtWords U ++ idealExtWords UP⟩
@@ -225,7 +225,7 @@ noncomputable def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
       rows.u = towerCoinsU towerPackFixtureFresh ∧ sourceRowsOk jJointW2Shp rows = true
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec := by
-  obtain ⟨changed,hch,rows,hk,_,hok⟩ := SolB1DTowerPack.nonVacuity
+  obtain ⟨changed,hch,rows,hk,_,hok⟩ := ZkDecTowerPack.nonVacuity
   change changed = false at hch
   subst changed
   refine ⟨false,rfl,rows,hk,?_,hok⟩

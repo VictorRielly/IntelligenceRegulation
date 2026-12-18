@@ -429,7 +429,7 @@ theorem lnk_longest_le : jLongestHashInputBytes ≤ 2 ^ 20 := by decide
 /-- Every listed candidate is at most the longest. -/
 theorem lnk_longest_max : ∀ b ∈ jLongestHashInputCandidatesBytes, b ≤ jLongestHashInputBytes := by decide
 
-/-- **The longest input is Lean's absorb message** of the `pcs-prox` label over a vector of the stage `Dim`'s length
+/-- **The longest listed candidate is Lean's absorb message** of the `pcs-prox` label over a vector of the stage `Dim`'s length
 (`16` bytes per `Fp2`): `32 + 8 + 8 + 8 + 16 · (2^12 + 256) = 69,688`. -/
 theorem lnk_longest_absorb (st : Dig) (data : List UInt8) (hd : data.length = 16 * shdP_stgDim.vec) :
     (absorbMsg st jLongestHashInputLabelBytes data).length = jLongestHashInputBytes := by

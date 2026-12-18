@@ -6,10 +6,10 @@ Route (b1), piece [D]: **the good branch is inhabited at the deployed run** (hon
 * **`exists_jAccepts_of_complete`**: at any run statement and configuration with the pins and the public sizes,
   an admissible input `x` and completeness of the SV protocol at a constant below `1` give an answer vector `v`
   with `jAccepts .. v`: the honest answers (`chainVals`) of `jB1FM` at an oracle and coins at which the honest
-  receipt is accepted (`jB1FM_prove`, `jDeployedSV_prove`, `SolB1DRefusal.model_accepts_iff`);
+  receipt is accepted (`jB1FM_prove`, `jDeployedSV_prove`, `ZkDecRefusal.model_accepts_iff`);
 * **`exists_jAccepts_adm`**: at `Lq = 2^20`, `R := admRunS`, `cfg := jDeployedConfigS admRunS`, the admitted input
   `admX` (`admTokS`, verdict `0`), every public draw `dBase` and every rung choice `rJ tJ rB tB`, some answer vector
-  is accepted. Completeness is `SolCompClosedJ.jDeployedSV_complete_adm` at `εcTarget < 1`; no other premise.
+  is accepted. Completeness is `HonCompClosedJ.jDeployedSV_complete_adm` at `εcTarget < 1`; no other premise.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): at the admitted run, the admitted input's verdict is `0`, the start
 message and header fit `2^20`, `exists_jAccepts_adm` holds, the constant used is below `1` (`εcTarget < 1`) and the
@@ -19,8 +19,8 @@ event (`nonVacuity_discriminates`), so `exists_of_prHC` needs `ε < 1`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/
-import ZK60Formal.Lib.SegmentRun.JHonest.SolCompClosedJ
-import ZK60Formal.Lib.SegmentRun.JPrivacy.SolB1DRefusal
+import ZK60Formal.Lib.SegmentRun.JHonest.HonCompClosedJ
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ZkDecRefusal
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -108,7 +108,7 @@ theorem exists_jAccepts_of_complete (hPins : JConfigPinsS R cfg)
   have hok := svVerify_isOk Lq hL20 R hR hWeights hIn hOut cfg dBase rJ tJ rB tB G () _ _ hver
   rw [jDeployedSV_prove, ← jB1FM_prove Lq hL20 R hR hWeights hIn hOut cfg hPins hdom hfit dBase hx0 G x c] at hok
   refine ⟨chainVals ((jB1FM Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB).pts x c G) G, ?_⟩
-  rw [SolB1DRefusal.model_accepts_iff Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB x c]
+  rw [ZkDecRefusal.model_accepts_iff Lq hL20 R hR hWeights hIn hOut cfg hdom hsh dBase hx0 rJ tJ rB tB x c]
   exact hok
 
 end Gen
@@ -147,7 +147,7 @@ theorem exists_jAccepts_adm (dBase : ShieldSample.Draws) (rJ : JJointFirstRung) 
   exists_jAccepts_of_complete (2 ^ 20) le_rfl admRunS admRunS_shieldU1 admRunS_weightsValid admRunS_inValid
     admRunS_outValid (jDeployedConfigS admRunS) dBase rJ tJ rB tB CompleteSVJ.jConfigPinsS_adm admDom admFit admSh
     admX hx0 InstalledRefusalBound.epsCTarget_lt_one
-    (SolCompClosedJ.jDeployedSV_complete_adm (2 ^ 20) le_rfl dBase rJ tJ rB tB)
+    (HonCompClosedJ.jDeployedSV_complete_adm (2 ^ 20) le_rfl dBase rJ tJ rB tB)
 
 /-! ## Non-vacuity -/
 
