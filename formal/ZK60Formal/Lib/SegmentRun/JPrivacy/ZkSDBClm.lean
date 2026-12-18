@@ -26,8 +26,7 @@ claimed at EVERY Level-1 coin `ω` (through the coin transport `jL1CoinsEquiv`, 
 `ZkSD2RdB.jBlkAssign_run`).
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): `ordP` reads ordinal `1` from parts whose mask part sits at legacy row
-`2`; failure control (`nonVacuity_discriminates`): row `3` (an odd, imaginary row) reads the same ordinal, so the row
-parity is not read (the guard is `oneSite`'s).
+`2`; failure control (`nonVacuity_discriminates`): parts whose mask part sits at row `4` do not read ordinal `1`.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
 -/

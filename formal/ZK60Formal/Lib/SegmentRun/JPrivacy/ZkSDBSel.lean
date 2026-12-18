@@ -1,7 +1,7 @@
 /-
 Route (b1), piece [D], the block selection reader: each block's census selection (`ZkSDBCen.BlkSel`) read from the
-answers alone, its code check `BlkSelOk` from `jAccepts`, and the run's claims equal to it up to values at every
-admissible input.
+answers alone, its code check `BlkSelOk` from `jAccepts` at every admissible input, and an accepted block's claims equal to
+it up to values.
 
 * `PartsZ`, `ClRel`: two claim bundles with equal parts claim by claim on the `A` and `H` lists, the second valued `0`;
 * **`jSlotClaims_rel`**: the code's per-slot claims loop (`ZK60.J.Blk.jSlotClaims`) with the prover's terms and with
@@ -17,7 +17,8 @@ admissible input.
   claims are `ClRel` to it;
 * **`blkSelC C u k`**, **`blkSelOf cfg hx0 v k`** (the reader at the reference input's configuration, as `jAccepts`),
   `blkSelC_congr`, **`blkSelOf_verdict`** (every verdict's configuration reads the same selection), **`jAccepts_blk`**
-  (at every admissible input and coins: `BlkSelOk` and the run's claims `ClRel` to the reader) and **`blkSelOf_ok`**.
+  (on `jAccepts`, at every admissible input and coins: `BlkSelOk` of the reader's selection, and only that; the run's
+  claims being `ClRel` to the reader is the second half of `jBlkGen_cl`, not restated there) and **`blkSelOf_ok`**.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): one pushed claim with equal parts and a zero reader value is `ClRel`;
 failure control: the same pair in the other order fails `PartsZ` (the reader's value is not `0`).
@@ -463,8 +464,8 @@ theorem blkSelC_congr {C₁ C₂ : NativeConfig} (h : C₁.middle = C₂.middle)
   rw [h]
 
 /-- **`jAccepts` at the deployed run, block side**: at every admissible input `x` and coins `cs`, block `k`'s
-answer-read selection passes `BlkSelOk`, and the run's block slot loop accepted with claims equal to it up to
-values. -/
+answer-read selection passes `BlkSelOk`. (That the run's slot loop accepted with claims equal to it up to values is
+`jBlkGen_cl`'s second conclusion; it is not part of this statement.) -/
 theorem jAccepts_blk {Hdr PB Θ : Type} (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq)
     (R : ClassifyRunPublicP shieldS0) (hR : ShieldU1Run R) (hWeights : ∀ b ∈ R.blks, b.pub.Valid)
     (hIn : R.inp.Valid) (hOut : R.out.Valid) (cfg : JDeployedConfigS Hdr PB Θ R)

@@ -1,5 +1,5 @@
 /-
-Profile J v2 (D109), lane J7b, the coordinator's ruling of about 15:36Z (ONE census guard `Xc`, paid once): **the
+Profile J v2 (D109), lane J7b, the coordinator's ruling (ONE census guard `Xc`, paid once): **the
 later-rungs bound on the event outside the guard** (`SBXz.hLaterJ_ASLZ` with the event `... ∧ ¬ Xo G` and no `εXo`
 term), so the census guard's probability enters the census bound exactly once.
 

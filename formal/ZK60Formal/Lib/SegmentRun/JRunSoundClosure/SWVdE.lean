@@ -1,5 +1,5 @@
 /-
-Profile J v2 (D109), mismatch M1 (the coordinator's 15:29:50Z ruling): **the twin of `SBVa.vdSS3wS` / `J7WinSS` at the
+Profile J v2 (D109), mismatch M1 (the coordinator's ruling): **the twin of `SBVa.vdSS3wS` / `J7WinSS` at the
 final instance's pass `vOC := RDSe2.vOCSE2`**.
 
 `SBVdS.vdS3`, `SBVw.vdSS3w`, `SBVa.J7WinSS`, `SBVa.DSS` and `SBVa.vdSS3wS` fix the bundle's window pass to

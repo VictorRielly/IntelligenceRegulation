@@ -258,3 +258,26 @@ lane.
 - The production profile's own record (`results/zk60_claude_d113_prof_20261217/RECORD.md` §1) says "Lean `startMsg` =
   96 bytes"; Lean's is 86.
 - The generated file is now 1,705 lines (generated, not hand-written).
+
+## 8. Correction (2026-12-18)
+
+The same-model audit of this record (D107) found that sections 1 to 3 stop before the last commit of the lane.
+
+- **Commit `3986f14b0`** (after `f41706014`): the exporter's start-message formula became `12 + domain length`; the
+  production export and the constants were regenerated (`jStartMsgLen` `96` to `86`) and `lnk_startMsgLen` was added.
+  This settles the first item of section 7.
+- **Gate `startlen-g1`: PASSED** (2603 source modules, 5984 jobs, non-vacuity OK with 1786 witnesses, axioms OK over 2519
+  modules and 75,617 declarations, standard three only). Log SHA-256
+  `bb919abbe913aecce9fe7813bb04eae1b6b2e806d33b4eefacf22aa4859229ec`.
+- **SHA-256 at `3986f14b0`** (section 3's "new" hash `8629212d…023f` is the state at `4d1a63a05`):
+
+| file | SHA-256 |
+|---|---|
+| `JPrivacy/JDeployedConstsJ.lean` | `f25eff3c7f7f25268cdedd759052ecae127eb73d83b3326f64e78b315b2b8a86` |
+| `JPrivacy/JConstsLinkJ.lean` | `4cc1dafa34543b885f7c743a351a35864bc2563e6c58287a3af08a1946d3cbe4` |
+| `j_v2prod_config.json` (the source) | `6d4680b6e476dd649eed9f68f0530db6b4e7831ee6e5f07295e3bcc7b2ad5601` |
+
+- **D7 wording.** Section 4.6's "longest" input is the longest of the exporter's eight listed candidates, not a census of
+  every absorb site. The docstrings now say so.
+- Both Lean files changed again afterwards, in docstrings only; the hashes after that are in
+  `results/zk60_claude_d113_wit_20261218/RECORD.md`.
