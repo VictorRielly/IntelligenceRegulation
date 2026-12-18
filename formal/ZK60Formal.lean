@@ -58,6 +58,7 @@ import ZK60Formal.CircuitRopeAct
 import ZK60Formal.CircuitStage
 import ZK60Formal.CircuitMasked
 import ZK60Formal.CircuitBlock
+import ZK60Formal.CircuitBlockFirst
 import ZK60Formal.L1Check
 import ZK60Formal.ModelOut
 import ZK60Formal.CircuitOut
@@ -2553,3 +2554,4 @@ import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdShapeS
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdWitS
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdSealS
 import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdHonestS
+import ZK60Formal.Lib.SegmentRun.JPrivacy.ProdSelFirstS

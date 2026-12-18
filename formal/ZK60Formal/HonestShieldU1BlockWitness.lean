@@ -29,6 +29,7 @@ What this file proves (complete proofs; standard Lean foundations only; zero `so
      `blkU1Mult_sum_fiber_all`, `blkU1Mult_sum_fiber`, `blkU1Mult_logup_sum`, and
      `blkU1Mult_logup_sum_16`.
 -/
+import ZK60Formal.CircuitBlockFirst
 import ZK60Formal.HonestShieldBlockWitness
 import ZK60Formal.BlockW16U1LookBase
 import ZK60Formal.BlockW16U1LookRel
@@ -53,7 +54,7 @@ open ZK60.Circuit (gP GF InRange Word16 WordS8 Word24 RemW16 CodeTable ExpTable 
   word16_iff word24_iff remW16_iff expQuery_iff actQuery_iff
   codeTable_range_iff codeTable_exp_iff codeTable_act_iff obind_eq_some)
 open ZK60.Block (BlockShape BlockPublic BlockWit BlockSat blockSpec blockSat_iff blockSpec_class
-  i16 flipQ flipK)
+  i16 flipQ flipK SelFirst blockSat_first)
 open ZK60.Layout.R13 (val_lt_of_inRange)
 open ZK60.Exec.Block (BlockParams Cm CmData tupK)
 open ZK60.Exec.Block.Join.W16 (aPl)
@@ -878,12 +879,13 @@ private structure BlkU1SatExt (Ly : ShieldLayer) (Pb : BlockPublic (shieldShape 
 private theorem blkU1SatExt_exists (Ly : ShieldLayer) (hLy : Ly ∈ shieldExportU1)
     (Pb : BlockPublic (shieldShape Ly)) (hPb : Pb.Valid) (hAct0 : Pb.act 0 2048 = 0)
     (xIn xOut : shieldS0.Pos → ℤ) (hxIn : ∀ p, i16 (xIn p)) (hspec : blockSpec Pb xIn = some xOut) :
-    Nonempty (BlkU1SatExt Ly Pb xIn xOut) := by
+    ∃ ext : BlkU1SatExt Ly Pb xIn xOut, SelFirst ext.w := by
   have hS : (shieldShape Ly).Valid := shieldU1_shapes_valid Ly hLy
   have hW : W16Widths (shieldShape Ly) famsLogUpW16U1 := shieldU1_shapes_w16Widths Ly hLy
   have hxOut : ∀ p, i16 (xOut p) := blockSpec_class Pb xIn xOut hspec
-  obtain ⟨w, hw⟩ :=
+  obtain ⟨w₀, hw₀⟩ :=
     (blockSat_iff hS Pb hPb xIn hxIn (fun p => (xOut p : GF))).mpr ⟨xOut, hspec, hxOut, fun _ => rfl⟩
+  obtain ⟨w, hw, hfirst⟩ := blockSat_first Pb _ _ w₀ hw₀
   choose dsqAw a1Aw a2Aw hNA_isq hdA24 ha1A24 ha2A24 using fun t => (hw.normA t).1
   choose nrw nsw hNA_div hnrW hnsW using fun p : shieldS0.Pos => ((hw.normA p.1).2 p.2).1
   choose dsqMw a1Mw a2Mw hNM_isq hdM24 ha1M24 ha2M24 using fun t => (hw.normM t).1
@@ -933,7 +935,7 @@ private theorem blkU1SatExt_exists (Ly : ShieldLayer) (hLy : Ly ∈ shieldExport
     srw := srw, sgw := sgw, hSM_div := hSM_div,
     hsr16 := fun p => (remW16_iff _ (srw p)).mp (hsrW p),
     hsg16 := fun p => (remW16_iff _ (sgw p)).mp (hsgW p),
-    hP13 := fun p => ((hw.softmax (p.1, p.2.1)).2.2.2.2.2 p.2.2).2 }⟩
+    hP13 := fun p => ((hw.softmax (p.1, p.2.1)).2.2.2.2.2 p.2.2).2 }, hfirst⟩
 
 private def blkU1WitnessData {Ly : ShieldLayer} {Pb : BlockPublic (shieldShape Ly)}
     {xIn xOut : shieldS0.Pos → ℤ} (ext : BlkU1SatExt Ly Pb xIn xOut) :
@@ -1468,12 +1470,13 @@ private theorem blkU1Witness_hIO {Ly : ShieldLayer} {Pb : BlockPublic (shieldSha
          fun p => onD_dPos Ly (fun q => (xOut q : GF)) p⟩
 
 /-- **Extract a full `BlkU1Witness` from `blockSpec Pb xIn = some xOut`**
-(reusing `CircuitBlock.blockSat_iff`, `shieldU1_shapes_valid`, and `shieldU1_shapes_w16Widths`). -/
+(reusing `CircuitBlock.blockSat_iff`, `shieldU1_shapes_valid`, and `shieldU1_shapes_w16Widths`). Its softmax selector marks
+the first live maximum of every row, as the code's does (`blkU1Witness_of_spec_first`; D114, limit 6). -/
 noncomputable def blkU1Witness_of_spec (Ly : ShieldLayer) (hLy : Ly ∈ shieldExportU1)
     (Pb : BlockPublic (shieldShape Ly)) (hPb : Pb.Valid) (hAct0 : Pb.act 0 2048 = 0)
     (xIn xOut : shieldS0.Pos → ℤ) (hxIn : ∀ p, i16 (xIn p)) (hspec : blockSpec Pb xIn = some xOut) :
     BlkU1Witness Ly Pb xIn xOut :=
-  let ext := Classical.choice (blkU1SatExt_exists Ly hLy Pb hPb hAct0 xIn xOut hxIn hspec)
+  let ext := Classical.choose (blkU1SatExt_exists Ly hLy Pb hPb hAct0 xIn xOut hxIn hspec)
   let E := blkU1WitnessData ext
   ⟨E, u1LimbPlaneOf E.la, u1LimbPlaneOf E.lm, u1LimbPlaneOf_active E.la, u1LimbPlaneOf_active E.lm,
     u1LimbPlaneOf_byte E.la (fun _ _ _ => gfByte_inRange8 _ _ _),
@@ -1481,6 +1484,20 @@ noncomputable def blkU1Witness_of_spec (Ly : ShieldLayer) (hLy : Ly ∈ shieldEx
     blkU1Witness_hRels ext, blkU1Witness_hLook ext, blkU1Witness_hPadD ext, blkU1Witness_hPadF ext,
     ⟨u1LimbPlaneOf_pad E.la, u1LimbPlaneOf_pad E.lm⟩,
     blkU1Witness_hIO ext, hAct0, hLy, hPb⟩
+
+/-- **The selector plane of a block witness marks the first live maximum**: its score and selector planes are, at the
+logical points, those of a block solution with `SelFirst`. -/
+def BlkU1First (Ly : ShieldLayer) (E : W16Data CtU1 CwU1 CgU1 CjU1 CdU1 CfU1) : Prop :=
+  ∃ w : BlockWit (shieldShape Ly), SelFirst w
+    ∧ (∀ x, E.S8 x = w.S8 (blkSlotInv x.1, blkTokInv x.2.1, blkTokInv x.2.2))
+    ∧ ∀ x, E.ZSEL x = w.ZSEL (blkSlotInv x.1, blkTokInv x.2.1, blkTokInv x.2.2)
+
+/-- **The chosen block witness marks the first live maximum in every softmax row** (D114, limit 6). -/
+theorem blkU1Witness_of_spec_first (Ly : ShieldLayer) (hLy : Ly ∈ shieldExportU1)
+    (Pb : BlockPublic (shieldShape Ly)) (hPb : Pb.Valid) (hAct0 : Pb.act 0 2048 = 0)
+    (xIn xOut : shieldS0.Pos → ℤ) (hxIn : ∀ p, i16 (xIn p)) (hspec : blockSpec Pb xIn = some xOut) :
+    BlkU1First Ly (blkU1Witness_of_spec Ly hLy Pb hPb hAct0 xIn xOut hxIn hspec).E :=
+  ⟨_, Classical.choose_spec (blkU1SatExt_exists Ly hLy Pb hPb hAct0 xIn xOut hxIn hspec), fun _ => rfl, fun _ => rfl⟩
 
 end BlockWitness
 
