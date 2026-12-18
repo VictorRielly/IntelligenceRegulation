@@ -37,4 +37,6 @@ uniqueness theorem.
 | `HonestShieldU1BlockWitness.lean` | sha256 `e4b1dcf776e1bb7f3549badbb071e2279eba7dbddcb653e375c46a71f4199578` |
 | `ProdSelFirstS.lean` | sha256 `1a8fffd4c19e99725b885f9003b05b755c41290ccb5e804ccda08e3d55b4747a` |
 
-Independent reviews (D107): pending.
+Independent reviews (D107), both at `831ff3524`, neither author having read the other's: GPT Sol, PASS on all four questions (review
+sha256 `7896fc6dd9d1d18eb144c7a030d53260137f12b8e6454c491a44a29b9e45eef9`); GPT Astra, PASS on all four (review sha256
+`c0764af22ee35bf7c970afdec2ecd7f1cef6c8f4e5f3d08022b2dd2d652bf43a`). Both read the existing gate log and ran no new gate.
