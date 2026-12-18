@@ -22,7 +22,7 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
-- **Lean seal status, Dec 18, 11:45 UTC** [Claude, coordinator]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
+- **Lean seal status, Dec 18, 12:15 UTC** [Claude, coordinator]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
   **Both D63 statements are now proved in Lean for it, with only public premises left:**
   - The combined theorem is `jDeployedSUV_productionReadyL15` (module `SolB1DSeal`, branch
     `sol/seal-zkb`, gate ssz-g77, only the three standard axioms). It is the Dec 16 combined seal
@@ -36,8 +36,11 @@ earlier design and are kept as history.
     piece Claude wrote for it (twelve contracts, all accepted); GPT Astra reviewed Claude's
     earlier zero-knowledge files (pass).
   - What is NOT yet shown:
-    - The public premises hold together in Lean at an admitted sample run that has only one
-      admissible input. A production-shaped example (n = 55, at least two inputs) is in progress.
+    - That the production weights meet the model-data premises is a script's certificate, not a
+      Lean theorem. In Lean the premises are shown to hold together at a run of the production
+      shape (n = 55) with synthetic weights and two different admissible inputs.
+    - No premise ties the request header to the model run: the theorem holds for any header with a
+      production request's word lengths, whichever run it is paired with.
     - The model shows that a simulator exists; it does not show that the simulator is efficient
       (the review notes non-computable canonical choices in its construction).
     - The model's pure copies of the encoders are tied to the deployed encoders in one direction
@@ -53,14 +56,17 @@ earlier design and are kept as history.
       a script's check, not a Lean proof.
     - Done: the Lean-against-Rust check. 90 link theorems tie hand-typed Lean constants to the exported
       values, and a read-only check of six possible mismatches found none that affects the seal.
-    - Done: the seal covers every production request header (three policies, every n, every chunk).
+    - Done: the seal covers every header with a production request's word lengths (three policies,
+      every n, every chunk). That real requests have those lengths comes from the Rust export.
     - Done, testing and not proof: one honest production receipt was proved and accepted (97 bits,
       31.3 MB).
-    - In progress: the production-shaped Lean example.
+    - Done: the seal at every run that meets five facts about the model data, and the
+      production-shaped example above.
     - Reviewed (D107): the Lean changes merged so far for this were audited by a fresh Claude reviewer
       (no FAIL) and, independently, by GPT Astra on Dec 18 (PASS, no proof finding). The link from the
       Rust export to the Lean constants is outside evidence, not a Lean proof. The production-shaped
-      example gets the same two reviews when it is done.
+      example was reviewed by GPT Astra only (PASS).
+    - Still open: Victor's decision on whether D63 is now met, and the neutral rename before publishing.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final

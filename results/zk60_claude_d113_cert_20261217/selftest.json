@@ -52,6 +52,6 @@
  ],
  "in_memory_only": true,
  "schema": "zk60-j-prod-cert-selftest/1",
- "script_sha256": "432b0b332e66e46b879f422455c481c07078d18fdeb85b453202f81091f8e891",
+ "script_sha256": "c040fa65dabec6cf587804f4d53e1e58ed9ddaa183108cc1d658e3050a9a408d",
  "verdict": "PASS"
 }

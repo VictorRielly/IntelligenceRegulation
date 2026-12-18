@@ -4,22 +4,30 @@ Lane `claude/d113-cert`, base `claude/seal-batch` @ d92f04d51. Nothing here is a
 soundness. The certificate ties the production files to the Lean constants and to the Lean class rules;
 the Lean seal supplies the rest. Read-only on the export; no data file written; no Lean file edited.
 
+**Re-issued 2026-12-18** against the final production constants. The first issue (certificate `286853c3...`,
+script `432b0b33...`) read the development profile's config JSON and the constants file before it was regenerated
+from the production export. This issue reads `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json`
+(`6d4680b6...`) and `JDeployedConstsJ.lean` (`daa1387e...`). Only the script's two defaults and its text labels
+changed; `--b3` gives the helper's path when it is not in cargo's default target folder. Guarded runs: full
+(8 s, 1.27 GiB), a repeat (byte-identical), the self-test (7 of 7), and a control on a scratch copy of the
+constants with one byte of block digest 0 changed (exit 1, failing on exactly `block_digest[0]`).
+
 ## Result
 
 **PASS.** 28 of 28 digests match the Lean constants byte for byte. Every clause holds on the data
 (67 clause keys, 609 input files, 4,249,132,083 bytes hashed). `--self-test`: 7 of 7 negative controls behave
-as expected. The certificate JSON is byte-identical on three runs.
+as expected. The certificate JSON is byte-identical on repeated runs.
 
 | artifact | SHA-256 |
 |---|---|
-| `j_prod_cert.json` (98,598 bytes) | `286853c37d2618384d85b8420c4f40756556f76fe29516e49f74fad720ce52f8` |
-| `selftest.json` (1,264 bytes) | `d62ba4fe02ad288231e2ca2c950663393d811d17cbb71f7a02de9768a08a5ac8` |
-| `scripts/zk60_check_j_prod_cert.py` | `432b0b332e66e46b879f422455c481c07078d18fdeb85b453202f81091f8e891` |
+| `j_prod_cert.json` (98,639 bytes) | `cc2f73553bc3ae4f7430cad5beb4ff380dc0ca05ee2e34f18b5f01007ff64d43` |
+| `selftest.json` (1,264 bytes) | `f0bb43482181cd8f084346fba1eda04b67c3ae9ba2bcaf1490ef5adef89330ec` |
+| `scripts/zk60_check_j_prod_cert.py` | `c040fa65dabec6cf587804f4d53e1e58ed9ddaa183108cc1d658e3050a9a408d` |
 | `.../hashline/examples/zk60_b3sum.rs` | `4b07311b484f432038dc3fb5aeb8f0b549f201d0cdd7163b6830e56b7b1bc0c2` |
 
 The certificate holds the script's own hash, the Lean file's hash, the config JSON's hash, the classify.rs
 hash (policy ids), the built example's hash, the SHA-256 and byte count of all 609 input files, the 28
-digests (recomputed, expected, framed byte count, and the `j_v2_config.json` value, which agrees too), and
+digests (recomputed, expected, framed byte count, and the config JSON's value, which agrees too), and
 every clause with count, min, max, per-layer min/max and failing layers. It carries no weight, table or
 embedding value beyond min/max. `profile.json` = `9464388091d8...ce20a` (pinned).
 
@@ -27,7 +35,7 @@ embedding value beyond min/max. `profile.json` = `9464388091d8...ce20a` (pinned)
 
 ```
 # BLAKE3 primitive: one example, only the blake3 crate (Cargo.lock unchanged; git status shows no change to it)
-CARGO_TARGET_DIR=$HOME/zk60-private/claude-coordinator-20261128/d113-cert-target \
+CARGO_TARGET_DIR=<build-dir> \
 python3 scripts/zk60_resource_guard.py run --class build --label claude-d113-cert-build --need-gib 8 --cap-gib 16 \
   --max-secs 3000 --wait-secs 3600 --result-json build.guard.json --log build.log -- \
   /opt/homebrew/bin/cargo build --release --offline --locked -j 8 \
@@ -42,7 +50,7 @@ python3 scripts/zk60_resource_guard.py run --class cpu --label claude-d113-cert-
   python3 scripts/zk60_check_j_prod_cert.py --json-out results/zk60_claude_d113_cert_20261217/j_prod_cert.json
 ```
 Defaults: export `~/zk60-artifacts/astra-merged-w16r2-slget05j/verifier-export-w16r2-94643880`, Lean file
-`JDeployedConstsJ.lean`, config `j_v2_config.json`, example under the target dir above.
+`JDeployedConstsJ.lean`, config `j_v2prod_config.json`, example in cargo's default target folder (else `--b3`).
 
 ## Guard receipts (watchdog-only guard; peak RSS is the sum sampled at 0.5 s)
 
