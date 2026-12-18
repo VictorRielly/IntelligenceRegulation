@@ -44,9 +44,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_EXPORT = Path.home() / "zk60-artifacts/astra-merged-w16r2-slget05j/verifier-export-w16r2-94643880"
 DEFAULT_LEAN = REPO / "formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean"
-DEFAULT_CONFIG = REPO / "results/zk60_agy_j_config_export_20261207/j_v2_config.json"
+DEFAULT_CONFIG = REPO / "results/zk60_claude_d113_prof_20261217/j_v2prod_config.json"
 DEFAULT_CLASSIFY_RS = REPO / "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs"
-DEFAULT_B3 = Path.home() / "zk60-private/claude-coordinator-20261128/d113-cert-target/release/examples/zk60_b3sum"
+DEFAULT_B3 = REPO / "ops/zkp-mvp/gpu-metal/hashline/target/release/examples/zk60_b3sum"  # cargo's default; else --b3
 
 EXPECTED_PROFILE_SHA = "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a"
 GOLDILOCKS_P = (1 << 64) - (1 << 32) + 1  # CircuitField.lean: gP
@@ -527,8 +527,8 @@ def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict
     cl.add("InPublic.Valid.emb", -(1 << 15) <= emin and emax <= (1 << 15) - 1, emb.size, emin, emax, "int16 range (holds by the file's dtype; extremes reported)", None, lean="emb", on="embedding_int16.bin")
     pmax = max(policy["prefix"] + policy["suffix"])
     cl.add("InPublic.Valid.kap", pmax < V and len(policy["prefix"]) == 72 and len(policy["suffix"]) == 1, len(policy["prefix"]) + len(policy["suffix"]), min(policy["prefix"] + policy["suffix"]), pmax,
-           "every template id < V (policy shieldstral-1.0-3b-moderate-sexual/1, read from classify.rs text; lengths 72 + 1 as in j_v2_config.json)", None, lean="kap", on="NO FILE: Rust source constants CATEGORY_TEMPLATE_HEAD/QUERY_SEXUAL/CATEGORY_TEMPLATE_TAIL + suffix")
-    cl.add("InPublic.Valid.ns", policy["num_special"] < V and policy["num_special"] == int(cfg["p0"]["embedding_fold"]["num_special"]), 1, policy["num_special"], policy["num_special"], "ns < V (ns = num_special = 1000)", None, lean="ns", on="NO FILE: Rust Policy.num_special, equal to j_v2_config.json p0.embedding_fold.num_special")
+           "every template id < V (policy shieldstral-1.0-3b-moderate-sexual/1, read from classify.rs text; lengths 72 + 1 as in the exported config JSON)", None, lean="kap", on="NO FILE: Rust source constants CATEGORY_TEMPLATE_HEAD/QUERY_SEXUAL/CATEGORY_TEMPLATE_TAIL + suffix")
+    cl.add("InPublic.Valid.ns", policy["num_special"] < V and policy["num_special"] == int(cfg["p0"]["embedding_fold"]["num_special"]), 1, policy["num_special"], policy["num_special"], "ns < V (ns = num_special = 1000)", None, lean="ns", on="NO FILE: Rust Policy.num_special, equal to the exported config JSON p0.embedding_fold.num_special")
     # emb_digest
     emb_chunks = [EMB_DOMAIN, u64(V), u64(d)]
     raw = memoryview(emb).cast("B")
@@ -561,7 +561,7 @@ def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict
     cthr = int(cj["threshold_c"])
     limbs = int(re.search(r"byte-limbs=(\d+)", cfg["params_ascii_source"]).group(1))
     same = (int(fn["g0"]), int(fn["cn"]), int(fn["tn"]), int(fn["ceps"])) == (cfn["g0"], cfn["cn"], cfn["tn"], cfn["ceps"]) == (127, 1024, 10, 2439) and cthr == int(cfg["p0"]["embedding_fold"]["margin_threshold_c"]) == 0
-    cl.add("OutCPublic.Valid.scalars_match_config", same and limbs == 5, 6, None, None, "classifier.json final_norm/c == j_v2_config.json parameter line (g0 127, cn 1024, ceps 2439, tn 10, c 0, byte-limbs 5)", None, on="classifier.json, j_v2_config.json p0 + params_ascii")
+    cl.add("OutCPublic.Valid.scalars_match_config", same and limbs == 5, 6, None, None, "classifier.json final_norm/c == the exported config JSON parameter line (g0 127, cn 1024, ceps 2439, tn 10, c 0, byte-limbs 5)", None, on="classifier.json, the exported config JSON p0 + params_ascii")
     cl.add("OutCPublic.Valid.c", abs(cthr) <= (1 << 33), 1, cthr, cthr, "|c| <= 2^33", None, lean="c", on="classifier.json threshold_c")
     cl.add("OutCPublic.Valid.g0a", 1 <= int(fn["g0"]), 1, fn["g0"], fn["g0"], "1 <= g0", None, lean="g0a", on="classifier.json final_norm.g0")
     cl.add("OutCPublic.Valid.g0b", int(fn["g0"]) <= 127, 1, fn["g0"], fn["g0"], "g0 <= 127", None, lean="g0b", on="classifier.json final_norm.g0")
@@ -571,7 +571,7 @@ def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict
     cl.add("OutCPublic.Valid.cepsb", int(fn["ceps"]) <= (1 << 40), 1, fn["ceps"], fn["ceps"], "ceps <= 2^40", None, lean="cepsb", on="classifier.json final_norm.ceps")
     cl.add("OutCPublic.Valid.tn", 0 <= int(fn["tn"]) <= 16, 1, fn["tn"], fn["tn"], "tn <= 16", None, lean="tn", on="classifier.json final_norm.tn")
     marg_max = n * 127 * 32767
-    cl.add("OutCPublic.Valid.win", marg_max + (1 << 33) + 1 <= (1 << (8 * limbs)), 1, limbs, limbs, "marginMax n + 2^33 + 1 <= 2^(8 limbs), limbs = 5, n = 3072", None, lean="win", on="n from margin file, limbs from j_v2_config.json parameter line (byte-limbs=5)")
+    cl.add("OutCPublic.Valid.win", marg_max + (1 << 33) + 1 <= (1 << (8 * limbs)), 1, limbs, limbs, "marginMax n + 2^33 + 1 <= 2^(8 limbs), limbs = 5, n = 3072", None, lean="win", on="n from margin file, limbs from the exported config JSON parameter line (byte-limbs=5)")
     cl.add("OutCPublic.Valid.nowrap", (1 << (8 * limbs)) + marg_max + (1 << 33) + 1 < GOLDILOCKS_P, 1, limbs, limbs, "2^(8 limbs) + marginMax n + 2^33 + 1 < gP", None, lean="nowrap", on="same")
     wd_chunks = [W_DOMAIN, u64(n), marg.astype("<i2").tobytes()]
     hx, nb = b3.digest(iter(wd_chunks))

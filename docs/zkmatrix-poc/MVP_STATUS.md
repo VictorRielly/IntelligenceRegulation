@@ -22,8 +22,7 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
-- **Lean seal status, Dec 17, 16:00 UTC** [Claude, coordinator; lane branches, not yet merged to
-  this branch]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
+- **Lean seal status, Dec 18, 11:45 UTC** [Claude, coordinator]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
   **Both D63 statements are now proved in Lean for it, with only public premises left:**
   - The combined theorem is `jDeployedSUV_productionReadyL15` (module `SolB1DSeal`, branch
     `sol/seal-zkb`, gate ssz-g77, only the three standard axioms). It is the Dec 16 combined seal
@@ -37,20 +36,29 @@ earlier design and are kept as history.
     piece Claude wrote for it (twelve contracts, all accepted); GPT Astra reviewed Claude's
     earlier zero-knowledge files (pass).
   - What is NOT yet shown:
-    - The public premises hold together at the admitted sample run, not yet at the production
-      weights.
-    - The Lean configuration still has to be checked against the Rust.
+    - The public premises hold together in Lean at an admitted sample run that has only one
+      admissible input. A production-shaped example (n = 55, at least two inputs) is in progress.
     - The model shows that a simulator exists; it does not show that the simulator is efficient
       (the review notes non-computable canonical choices in its construction).
     - The model's pure copies of the encoders are tied to the deployed encoders in one direction
       only (if the deployed encoder accepts, so does the copy), on accepting runs.
 
-  **D63 is NOT yet met (Victor, Dec 17, D112):** it counts as met only once the public premises are
-  shown to hold at the production weights and the Lean configuration is checked against the Rust;
-  that work starts next. The proof is to be published after a neutral rename of the `SolB1D` modules.
-  Scope (Victor, Dec 17, D113): a J v2 production profile string is registered first; the seal must cover
-  every request header (three policies, n = 1 to 55, every chunk), not only the one exported header; the
-  production weights are tied to the proof by an external certificate script (too large for Lean's kernel).
+  **D63 is NOT yet met (Victor, Dec 17, D112).** It counts as met only once the public premises are
+  shown to hold at the production weights and the Lean configuration is checked against the Rust.
+  Progress on the scope Victor set (D113), as of Dec 18:
+    - Done: the J v2 production run profile is registered in the Rust, behind its own switch and never
+      a default; the Lean constants now come from its export (full prover suite 1,096 passed, 0 failed).
+    - Done: the production weights certificate. All 28 digests recomputed from the weight files equal
+      the Lean constants, and every class rule passes (`scripts/zk60_check_j_prod_cert.py`). This is
+      a script's check, not a Lean proof.
+    - Done: the Lean-against-Rust check. 90 link theorems tie hand-typed Lean constants to the exported
+      values, and a read-only check of six possible mismatches found none that affects the seal.
+    - Done: the seal covers every production request header (three policies, every n, every chunk).
+    - Done, testing and not proof: one honest production receipt was proved and accepted (97 bits,
+      31.3 MB).
+    - In progress: the production-shaped Lean example.
+    - Still needed before production: the Lean work of Dec 17-18 was audited by a fresh Claude reviewer
+      only (no FAIL); a different model must re-audit it (D107).
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
