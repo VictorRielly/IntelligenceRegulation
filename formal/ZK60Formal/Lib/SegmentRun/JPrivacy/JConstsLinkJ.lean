@@ -18,18 +18,19 @@ What is linked (the lane record lists every row with its file and line):
   (`epDataRows`, `epRows`; item D4 of D112: the sequential boundary fields are not read in joint mode, not linked);
 * section 5 the query counts (D9): the IN-C decoder (`14,080`; the two-query leaf's `15,104`), the block frame (`3,328`),
   OUT-C's decoder (`11,008`), the IN-C part (`602`), the far replay prefix (`613`), the block source trees (`12,100`);
-* section 6 D7: the longest single keyed BLAKE3 input (`69,688` bytes, the stage PCS `pcs-prox` absorb) is Lean's `absorbMsg`
-  length at the stage `Dim`'s vector, and it is at most `2^20`; the request-header family (D113 (2)): its longest
-  header fits `2^20`, and the exported header's lengths;
+* section 6 D7: the longest of the exporter's eight listed candidates for a single keyed BLAKE3 input (`69,688` bytes, the
+  stage PCS `pcs-prox` absorb) is Lean's `absorbMsg` length at the stage `Dim`'s vector, and it is at most `2^20` (the
+  list is not a census of every absorb site); the start message's length (`jStartMsgLen` is `86`, `lnk_startMsgLen`; the
+  exporter's formula for it was corrected); the request-header family (D113 (2)): its longest header fits `2^20`, and the
+  exported header's lengths;
 * section 7 the OUT-C scalars: the production threshold, final norm and limbs meet `OutCPublic.Valid` for every margin vector
   of the loader's class.
 
-Not linked (reported in the record): the exporter's start message length formula was corrected (`jStartMsgLen` is
-`86`, linked by `lnk_startMsgLen`); the sequential boundary
-fields (D4); counts with no exported twin (the per-block replay budget `47,742`).
+Not linked (reported in the record): the sequential boundary fields (D4); counts with no exported twin (the per-block
+replay budget `47,742`).
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): the table `natLinks` of linked numeric pairs holds entry for entry and the
-longest hash input fits `2^20`; failure control: the table extended by the two-query leaf's IN-C decoder count paired
+longest listed hash input fits `2^20`; failure control: the table extended by the two-query leaf's IN-C decoder count paired
 with the production count is refuted.
 
 Only `propext`, `Classical.choice`, `Quot.sound`.
@@ -421,7 +422,8 @@ theorem lnk_sourceTreeQueries {PB : Type} {L : ℕ} (V : PublicInstance PB) :
 
 /-! ## 6. The longest hash input (D7) and the request-header family (D113 (2)) -/
 
-/-- **D7: the longest single keyed BLAKE3 input fits `2^20`**, the smallest `Lq` the seal admits. -/
+/-- **D7: the longest of the exporter's listed candidates** for a single keyed BLAKE3 input **fits `2^20`**, the smallest
+`Lq` the seal admits. The list has eight candidates chosen by the exporter; it is not a census of every absorb site. -/
 theorem lnk_longest_le : jLongestHashInputBytes ≤ 2 ^ 20 := by decide
 
 /-- Every listed candidate is at most the longest. -/

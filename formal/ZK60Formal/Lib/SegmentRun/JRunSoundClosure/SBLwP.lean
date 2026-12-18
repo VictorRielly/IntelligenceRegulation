@@ -1,5 +1,5 @@
 /-
-Profile J v2 (D109), lane J7b, option (a) of FINDING J7b-cen2 (the coordinator's ruling of about 13:21Z): **the
+Profile J v2 (D109), lane J7b, option (a) of FINDING J7b-cen2 (the coordinator's ruling): **the
 block-`k` later cover with the facts provider pinned to the run**.
 
 `SBLwW.hcLater_jBSW`'s `hF` asks for a `LaterFactsES` record for EVERY `w2Root b2 tail` and `ptarget2 ptarget3 gens2

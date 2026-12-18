@@ -290,7 +290,7 @@ def jHdrFitsLqMin : Nat := 1048576
 /-- Whether the run header fits `Lq >= 2^20`. -/
 def jHdrFits : Bool := true
 
-/-- `22 + domain_len`. -/
+/-- `12 + domain_len` (`"hashline-v1/"`, then the domain). -/
 def jStartMsgLen : Nat := 86
 
 /-! ## 3. Keys and Tags (`DeployedV2Keys` / `KeySepJ`) -/

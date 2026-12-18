@@ -519,7 +519,7 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
     emit_nat_def(out, "jHdrFitsLhs", hdr_fit["lhs"], "`64 + (shape.length + params.length + chunk.length + 84)`.")
     emit_nat_def(out, "jHdrFitsLqMin", hdr_fit["lq_min"], "Minimum `Lq` bound `2^20 = 1,048,576`.")
     emit_bool_def(out, "jHdrFits", hdr_fit["fits"], "Whether the run header fits `Lq >= 2^20`.")
-    emit_nat_def(out, "jStartMsgLen", hdr_fit["start_msg_len"], "`22 + domain_len`.")
+    emit_nat_def(out, "jStartMsgLen", hdr_fit["start_msg_len"], "`12 + domain_len` (`\"hashline-v1/\"`, then the domain).")
 
     out.extend(["/-! ## 3. Keys and Tags (`DeployedV2Keys` / `KeySepJ`) -/", ""])
     emit_bool_def(out, "jRunKeyPresent", kt["run_key_present"], "Whether `cfg.key` is `some _`.")
