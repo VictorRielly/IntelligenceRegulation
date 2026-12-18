@@ -22,10 +22,10 @@ earlier design and are kept as history.
   speed, and neither has a privacy acceptance.
 - **Not production.** Nothing is called production before its two Lean statements are proved (D63);
   see 3.
-- **Lean seal status, Dec 18, 12:15 UTC** [Claude, coordinator]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
+- **Lean seal status, Dec 18, 17:40 UTC** [Claude, coordinator]. Target: profile J v2 (D109 salted leaf) with the verdict check, called SUV.
   **Both D63 statements are now proved in Lean for it, with only public premises left:**
-  - The combined theorem is `jDeployedSUV_productionReadyL15` (module `SolB1DSeal`, branch
-    `sol/seal-zkb`, gate ssz-g77, only the three standard axioms). It is the Dec 16 combined seal
+  - The combined theorem is `jDeployedSUV_productionReadyL15` (module `ZkDecSeal`, named
+    `SolB1DSeal` until Dec 18; gate ssz-g77, only the three standard axioms). It is the Dec 16 combined seal
     with the zero-knowledge witness (piece [D]) built instead of assumed; its premise list and its
     conclusion are otherwise unchanged.
   - Targets: completeness 2^-40; knowledge soundness at Victor's D111 target (2^-95 plus 2^-100 per
@@ -46,9 +46,10 @@ earlier design and are kept as history.
     - The model's pure copies of the encoders are tied to the deployed encoders in one direction
       only (if the deployed encoder accepts, so does the copy), on accepting runs.
 
-  **D63 is NOT yet met (Victor, Dec 17, D112).** It counts as met only once the public premises are
-  shown to hold at the production weights and the Lean configuration is checked against the Rust.
-  Progress on the scope Victor set (D113), as of Dec 18:
+  **D63 is met for J v2 SUV, with limits (Victor, Dec 18, D114).** The limits are the four items above
+  and one more: Lean has no honest prover run at the production-shaped example. The ruling covers this
+  profile only, deploys nothing, and leaves the app on its installed profile. What was checked first, on
+  the scope Victor set (D112, D113):
     - Done: the J v2 production run profile is registered in the Rust, behind its own switch and never
       a default; the Lean constants now come from its export (full prover suite 1,096 passed, 0 failed).
     - Done: the production weights certificate. All 28 digests recomputed from the weight files equal
@@ -66,7 +67,9 @@ earlier design and are kept as history.
       (no FAIL) and, independently, by GPT Astra on Dec 18 (PASS, no proof finding). The link from the
       Rust export to the Lean constants is outside evidence, not a Lean proof. The production-shaped
       example was reviewed by GPT Astra only (PASS).
-    - Still open: Victor's decision on whether D63 is now met, and the neutral rename before publishing.
+    - The 127 Lean modules named after agents were given neutral names on Dec 18 before publishing. The
+      change is names only: undoing the name map gives back the earlier files byte for byte, apart from one
+      corrected comment (`results/zk60_claude_neutral_rename_20261218/`).
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
